@@ -1,0 +1,127 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 0, 'Commanders': 0}",0,10
+2,1,14:53,51,pass,Pass Complete,Cowboys,3,10,25,25,"{'Cowboys': 0, 'Commanders': 0}",0,10
+3,1,14:02,10,pass,Pass Incomplete,Cowboys,4,10,25,25,"{'Cowboys': 0, 'Commanders': 0}",0,11
+4,1,13:52,7,punt,Punt landed at 89,Cowboys,1,10,25,11,"{'Cowboys': 0, 'Commanders': 0}",0,10
+5,1,13:45,43,run,Run,Commanders,1,10,11,28,"{'Cowboys': 0, 'Commanders': 0}",17,11
+6,1,13:02,53,pass,Pass Complete,Commanders,2,6,28,32,"{'Cowboys': 0, 'Commanders': 0}",4,11
+7,1,12:09,38,pass,Pass Complete,Commanders,3,6,32,32,"{'Cowboys': 0, 'Commanders': 0}",0,11
+8,1,11:31,42,run,Run,Commanders,1,10,32,44,"{'Cowboys': 0, 'Commanders': 0}",12,11
+9,1,10:49,41,run,Run,Commanders,1,10,44,60,"{'Cowboys': 0, 'Commanders': 0}",16,11
+10,1,10:08,54,pass,Pass Complete (Big Play),Commanders,1,10,60,94,"{'Cowboys': 0, 'Commanders': 0}",34,11
+11,1,09:14,41,run,Run,Commanders,1,10,94,25,"{'Cowboys': 0, 'Commanders': 7}",9,11
+12,1,08:33,45,run,Run,Cowboys,2,3,25,32,"{'Cowboys': 0, 'Commanders': 7}",7,11
+13,1,07:48,34,run,Run,Cowboys,1,10,32,43,"{'Cowboys': 0, 'Commanders': 7}",11,11
+14,1,07:14,40,run,Run,Cowboys,2,1,43,52,"{'Cowboys': 0, 'Commanders': 7}",9,11
+15,1,06:34,32,run,Run,Cowboys,1,10,52,61,"{'Cowboys': 0, 'Commanders': 7}",9,12
+16,1,06:02,52,pass,Pass Complete,Cowboys,2,10,61,61,"{'Cowboys': 0, 'Commanders': 7}",0,11
+17,1,05:10,55,pass,Pass Complete,Cowboys,3,10,61,61,"{'Cowboys': 0, 'Commanders': 7}",0,11
+18,1,04:15,38,run,Run,Cowboys,4,2,61,69,"{'Cowboys': 0, 'Commanders': 7}",8,10
+19,1,03:37,7,pass,Pass Incomplete,Cowboys,1,10,69,31,"{'Cowboys': 0, 'Commanders': 7}",0,12
+20,1,03:30,41,run,Run,Commanders,1,10,31,45,"{'Cowboys': 0, 'Commanders': 7}",14,10
+21,1,02:49,39,pass,Pass Complete,Commanders,2,10,45,45,"{'Cowboys': 0, 'Commanders': 7}",0,11
+22,1,02:10,6,pass,Pass Incomplete,Commanders,3,10,45,45,"{'Cowboys': 0, 'Commanders': 7}",0,11
+23,1,02:04,49,run,Run,Commanders,1,10,45,62,"{'Cowboys': 0, 'Commanders': 7}",17,10
+24,1,01:15,50,pass,Pass Complete,Commanders,2,10,62,62,"{'Cowboys': 0, 'Commanders': 7}",0,11
+25,1,00:25,46,pass,Pass Complete,Commanders,3,10,62,62,"{'Cowboys': 0, 'Commanders': 7}",0,10
+26,2,15:00,45,pass,Pass Complete,Commanders,4,10,62,62,"{'Cowboys': 0, 'Commanders': 7}",0,11
+27,2,14:15,9,kick,Field Goal Good,Commanders,1,10,62,25,"{'Cowboys': 0, 'Commanders': 10}",0,11
+28,2,14:06,8,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 0, 'Commanders': 10}",0,10
+29,2,13:58,31,run,Run,Cowboys,1,10,25,40,"{'Cowboys': 0, 'Commanders': 10}",15,10
+30,2,13:27,45,run,Run,Cowboys,2,2,40,48,"{'Cowboys': 0, 'Commanders': 10}",8,11
+31,2,12:42,5,pass,Pass Incomplete,Cowboys,3,2,48,48,"{'Cowboys': 0, 'Commanders': 10}",0,12
+32,2,12:37,7,pass,Pass Incomplete,Cowboys,4,2,48,48,"{'Cowboys': 0, 'Commanders': 10}",0,11
+33,2,12:30,30,run,Run,Cowboys,1,10,48,54,"{'Cowboys': 0, 'Commanders': 10}",6,11
+34,2,12:00,49,run,Run,Cowboys,1,10,54,65,"{'Cowboys': 0, 'Commanders': 10}",11,11
+35,2,11:11,41,run,Run,Cowboys,1,10,65,79,"{'Cowboys': 0, 'Commanders': 10}",14,11
+36,2,10:30,6,pass,Pass Incomplete,Cowboys,2,10,79,79,"{'Cowboys': 0, 'Commanders': 10}",0,11
+37,2,10:24,42,pass,Pass Complete,Cowboys,3,10,79,79,"{'Cowboys': 0, 'Commanders': 10}",0,11
+38,2,09:42,42,run,Run,Cowboys,1,10,79,94,"{'Cowboys': 0, 'Commanders': 10}",15,10
+39,2,09:00,45,pass,Pass Complete,Cowboys,2,10,94,94,"{'Cowboys': 0, 'Commanders': 10}",0,11
+40,2,08:15,48,run,Run,Cowboys,1,10,94,25,"{'Cowboys': 7, 'Commanders': 10}",6,10
+41,2,07:27,30,run,Run,Commanders,1,10,25,35,"{'Cowboys': 7, 'Commanders': 10}",10,10
+42,2,06:57,31,run,Run,Commanders,1,10,35,55,"{'Cowboys': 7, 'Commanders': 10}",20,11
+43,2,06:26,38,run,Run,Commanders,1,10,55,69,"{'Cowboys': 7, 'Commanders': 10}",14,11
+44,2,05:48,40,pass,Pass Complete,Commanders,2,10,69,69,"{'Cowboys': 7, 'Commanders': 10}",0,11
+45,2,05:08,37,run,Run,Commanders,1,10,69,82,"{'Cowboys': 7, 'Commanders': 10}",13,11
+46,2,04:31,31,run,Run,Commanders,2,1,82,91,"{'Cowboys': 7, 'Commanders': 10}",9,11
+47,2,04:00,6,pass,Pass Incomplete,Commanders,3,1,91,91,"{'Cowboys': 7, 'Commanders': 10}",0,22
+48,2,03:54,36,pass,Pass Complete (Big Play),Commanders,1,10,91,25,"{'Cowboys': 7, 'Commanders': 17}",16,12
+49,2,03:18,8,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 7, 'Commanders': 17}",0,11
+50,2,03:10,35,pass,Pass Complete (Big Play),Cowboys,1,10,25,42,"{'Cowboys': 7, 'Commanders': 17}",17,10
+51,2,02:35,7,pass,Pass Incomplete,Cowboys,2,10,42,42,"{'Cowboys': 7, 'Commanders': 17}",0,10
+52,2,02:28,9,pass,Pass Incomplete,Cowboys,3,10,42,42,"{'Cowboys': 7, 'Commanders': 17}",0,11
+53,2,02:19,41,run,Run,Cowboys,4,4,42,48,"{'Cowboys': 7, 'Commanders': 17}",6,11
+54,2,01:38,9,punt,Punt Touchback,Cowboys,1,10,48,20,"{'Cowboys': 7, 'Commanders': 17}",0,11
+55,2,01:29,50,pass,Pass Complete (Big Play),Commanders,1,10,20,60,"{'Cowboys': 7, 'Commanders': 17}",40,10
+56,2,00:39,10,pass,Pass Incomplete,Commanders,2,10,60,60,"{'Cowboys': 7, 'Commanders': 17}",0,11
+57,2,00:29,48,run,Run,Commanders,1,10,60,74,"{'Cowboys': 7, 'Commanders': 17}",14,10
+58,3,15:00,55,pass,Pass Complete,Commanders,2,6,74,78,"{'Cowboys': 7, 'Commanders': 17}",4,11
+59,3,14:05,9,pass,Pass Incomplete,Commanders,3,6,78,78,"{'Cowboys': 7, 'Commanders': 17}",0,11
+60,3,13:56,31,run,Run,Commanders,1,10,78,92,"{'Cowboys': 7, 'Commanders': 17}",14,11
+61,3,13:25,36,run,Run,Commanders,1,10,92,25,"{'Cowboys': 7, 'Commanders': 24}",17,11
+62,3,12:49,8,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 7, 'Commanders': 24}",0,11
+63,3,12:41,7,pass,Pass Incomplete,Cowboys,3,10,25,25,"{'Cowboys': 7, 'Commanders': 24}",0,11
+64,3,12:34,49,run,Run,Cowboys,1,10,25,37,"{'Cowboys': 7, 'Commanders': 24}",12,10
+65,3,11:45,36,run,Run,Cowboys,2,2,37,45,"{'Cowboys': 7, 'Commanders': 24}",8,11
+66,3,11:09,36,run,Run,Cowboys,1,10,45,52,"{'Cowboys': 7, 'Commanders': 24}",7,12
+67,3,10:33,44,run,Run,Cowboys,1,10,52,65,"{'Cowboys': 7, 'Commanders': 24}",13,11
+68,3,09:49,31,run,Run,Cowboys,1,10,65,78,"{'Cowboys': 7, 'Commanders': 24}",13,11
+69,3,09:18,9,pass,Pass Incomplete,Cowboys,2,10,78,78,"{'Cowboys': 7, 'Commanders': 24}",0,11
+70,3,09:09,48,run,Run,Cowboys,1,10,78,88,"{'Cowboys': 7, 'Commanders': 24}",10,11
+71,3,08:21,55,pass,Pass Complete,Cowboys,2,10,88,88,"{'Cowboys': 7, 'Commanders': 24}",0,11
+72,3,07:26,8,pass,Pass Incomplete,Cowboys,3,10,88,88,"{'Cowboys': 7, 'Commanders': 24}",0,10
+73,3,07:18,34,run,Run,Cowboys,1,10,88,25,"{'Cowboys': 14, 'Commanders': 24}",12,11
+74,3,06:44,5,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Cowboys': 14, 'Commanders': 24}",0,10
+75,3,06:39,7,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Cowboys': 14, 'Commanders': 24}",0,10
+76,3,06:32,7,pass,Pass Incomplete,Commanders,4,10,25,25,"{'Cowboys': 14, 'Commanders': 24}",0,11
+77,3,06:25,8,punt,Punt Touchback,Commanders,1,10,25,20,"{'Cowboys': 14, 'Commanders': 24}",0,11
+78,3,06:17,39,run,Run,Cowboys,2,1,20,29,"{'Cowboys': 14, 'Commanders': 24}",9,10
+79,3,05:38,5,pass,Pass Incomplete,Cowboys,3,1,29,29,"{'Cowboys': 14, 'Commanders': 24}",0,12
+80,3,05:33,45,pass,Pass Complete,Cowboys,4,1,29,29,"{'Cowboys': 14, 'Commanders': 24}",0,11
+81,3,04:48,9,pass,Pass Incomplete,Cowboys,1,10,29,71,"{'Cowboys': 14, 'Commanders': 24}",0,12
+82,3,04:39,50,run,Run,Commanders,2,4,71,77,"{'Cowboys': 14, 'Commanders': 24}",6,11
+83,3,03:49,10,pass,Pass Incomplete,Commanders,3,4,77,77,"{'Cowboys': 14, 'Commanders': 24}",0,11
+84,3,03:39,35,run,Run,Commanders,1,10,77,93,"{'Cowboys': 14, 'Commanders': 24}",16,11
+85,3,03:04,33,run,Run,Commanders,1,10,93,25,"{'Cowboys': 14, 'Commanders': 31}",18,10
+86,3,02:31,30,run,Run,Cowboys,1,10,25,35,"{'Cowboys': 14, 'Commanders': 31}",10,11
+87,3,02:01,35,run,Run,Cowboys,1,10,35,47,"{'Cowboys': 14, 'Commanders': 31}",12,10
+88,3,01:26,46,run,Run,Cowboys,2,4,47,53,"{'Cowboys': 14, 'Commanders': 31}",6,11
+89,3,00:40,10,pass,Pass Incomplete,Cowboys,3,4,53,53,"{'Cowboys': 14, 'Commanders': 31}",0,11
+90,3,00:30,37,pass,Pass Complete (Big Play),Cowboys,1,10,53,92,"{'Cowboys': 14, 'Commanders': 31}",39,11
+91,4,15:00,39,pass,Pass Complete,Cowboys,2,10,92,92,"{'Cowboys': 14, 'Commanders': 31}",0,11
+92,4,14:21,39,pass,Pass Complete,Cowboys,3,10,92,92,"{'Cowboys': 14, 'Commanders': 31}",0,11
+93,4,13:42,10,pass,Pass Incomplete,Cowboys,4,10,92,92,"{'Cowboys': 14, 'Commanders': 31}",0,11
+94,4,13:32,6,kick,Field Goal Good,Cowboys,1,10,92,25,"{'Cowboys': 17, 'Commanders': 31}",0,11
+95,4,13:26,8,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Cowboys': 17, 'Commanders': 31}",0,11
+96,4,13:18,7,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Cowboys': 17, 'Commanders': 31}",0,10
+97,4,13:11,44,run,Run,Commanders,1,10,25,42,"{'Cowboys': 17, 'Commanders': 31}",17,10
+98,4,12:27,50,run,Run,Commanders,1,10,42,58,"{'Cowboys': 17, 'Commanders': 31}",16,11
+99,4,11:37,44,run,Run,Commanders,1,10,58,69,"{'Cowboys': 17, 'Commanders': 31}",11,11
+100,4,10:53,5,pass,Pass Incomplete,Commanders,2,10,69,69,"{'Cowboys': 17, 'Commanders': 31}",0,10
+101,4,10:48,31,run,Run,Commanders,1,10,69,83,"{'Cowboys': 17, 'Commanders': 31}",14,10
+102,4,10:17,45,run,Run,Commanders,1,10,83,97,"{'Cowboys': 17, 'Commanders': 31}",14,11
+103,4,09:32,43,pass,Pass Complete,Commanders,1,10,97,25,"{'Cowboys': 17, 'Commanders': 38}",4,11
+104,4,08:49,7,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 17, 'Commanders': 38}",0,11
+105,4,08:42,42,pass,Pass Complete,Cowboys,3,10,25,25,"{'Cowboys': 17, 'Commanders': 38}",0,11
+106,4,08:00,38,pass,Pass Complete,Cowboys,4,10,25,25,"{'Cowboys': 17, 'Commanders': 38}",0,10
+107,4,07:22,10,punt,Punt landed at 94,Cowboys,1,10,25,6,"{'Cowboys': 17, 'Commanders': 38}",0,11
+108,4,07:12,7,pass,Pass Incomplete,Commanders,2,10,6,6,"{'Cowboys': 17, 'Commanders': 38}",0,10
+109,4,07:05,7,pass,Pass Incomplete,Commanders,3,10,6,6,"{'Cowboys': 17, 'Commanders': 38}",0,11
+110,4,06:58,8,pass,Pass Incomplete,Commanders,4,10,6,6,"{'Cowboys': 17, 'Commanders': 38}",0,11
+111,4,06:50,8,punt,Punt landed at 93,Commanders,1,10,6,7,"{'Cowboys': 17, 'Commanders': 38}",0,11
+112,4,06:42,40,run,Run,Cowboys,1,10,7,17,"{'Cowboys': 17, 'Commanders': 38}",10,11
+113,4,06:02,33,run,Run,Cowboys,1,10,17,36,"{'Cowboys': 17, 'Commanders': 38}",19,10
+114,4,05:29,9,pass,Pass Incomplete,Cowboys,2,10,36,36,"{'Cowboys': 17, 'Commanders': 38}",0,10
+115,4,05:20,6,pass,Pass Incomplete,Cowboys,3,10,36,36,"{'Cowboys': 17, 'Commanders': 38}",0,10
+116,4,05:14,10,pass,Pass Incomplete,Cowboys,4,10,36,36,"{'Cowboys': 17, 'Commanders': 38}",0,10
+117,4,05:04,8,punt,Punt landed at 100,Cowboys,1,10,36,0,"{'Cowboys': 17, 'Commanders': 38}",0,11
+118,4,04:56,40,run,Run,Commanders,2,1,0,9,"{'Cowboys': 17, 'Commanders': 38}",9,11
+119,4,04:16,46,run,Run,Commanders,1,10,9,23,"{'Cowboys': 17, 'Commanders': 38}",14,12
+120,4,03:30,6,pass,Pass Incomplete,Commanders,2,10,23,23,"{'Cowboys': 17, 'Commanders': 38}",0,10
+121,4,03:24,43,pass,Pass Complete (Big Play),Commanders,1,10,23,46,"{'Cowboys': 17, 'Commanders': 38}",23,10
+122,4,02:41,44,run,Run,Commanders,1,10,46,56,"{'Cowboys': 17, 'Commanders': 38}",10,11
+123,4,01:57,33,run,Run,Commanders,1,10,56,66,"{'Cowboys': 17, 'Commanders': 38}",10,11
+124,4,01:24,6,pass,Pass Incomplete,Commanders,2,10,66,66,"{'Cowboys': 17, 'Commanders': 38}",0,10
+125,4,01:18,38,pass,Pass Complete,Commanders,3,9,66,67,"{'Cowboys': 17, 'Commanders': 38}",1,11
+126,4,00:40,44,pass,Pass Complete,Commanders,4,9,67,67,"{'Cowboys': 17, 'Commanders': 38}",0,12

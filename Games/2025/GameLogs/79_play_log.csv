@@ -1,0 +1,139 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,run,Run,Chargers,1,10,25,45,"{'Chargers': 0, 'Ravens': 0}",20,11
+2,1,14:19,5,pass,Pass Incomplete,Chargers,2,10,45,45,"{'Chargers': 0, 'Ravens': 0}",0,11
+3,1,14:14,9,pass,Pass Incomplete,Chargers,3,10,45,45,"{'Chargers': 0, 'Ravens': 0}",0,11
+4,1,14:05,5,pass,Pass Incomplete,Chargers,4,10,45,45,"{'Chargers': 0, 'Ravens': 0}",0,10
+5,1,14:00,9,punt,Punt Touchback,Chargers,1,10,45,20,"{'Chargers': 0, 'Ravens': 0}",0,10
+6,1,13:51,9,pass,Pass Incomplete,Ravens,2,10,20,20,"{'Chargers': 0, 'Ravens': 0}",0,10
+7,1,13:42,49,run,Run,Ravens,1,10,20,41,"{'Chargers': 0, 'Ravens': 0}",21,10
+8,1,12:53,37,pass,Pass Complete,Ravens,2,8,41,43,"{'Chargers': 0, 'Ravens': 0}",2,11
+9,1,12:16,36,pass,Pass Complete,Ravens,3,8,43,43,"{'Chargers': 0, 'Ravens': 0}",0,11
+10,1,11:40,46,run,Run,Ravens,1,10,43,56,"{'Chargers': 0, 'Ravens': 0}",13,11
+11,1,10:54,46,run,Run,Ravens,1,10,56,71,"{'Chargers': 0, 'Ravens': 0}",15,10
+12,1,10:08,47,pass,Pass Complete,Ravens,2,10,71,71,"{'Chargers': 0, 'Ravens': 0}",0,10
+13,1,09:21,49,run,Run,Ravens,1,10,71,82,"{'Chargers': 0, 'Ravens': 0}",11,11
+14,1,08:32,43,pass,Pass Complete,Ravens,2,10,82,82,"{'Chargers': 0, 'Ravens': 0}",0,10
+15,1,07:49,40,pass,Pass Complete,Ravens,3,10,82,82,"{'Chargers': 0, 'Ravens': 0}",0,11
+16,1,07:09,30,run,Run,Ravens,1,10,82,98,"{'Chargers': 0, 'Ravens': 0}",16,11
+17,1,06:39,9,pass,Pass Incomplete,Ravens,2,10,98,98,"{'Chargers': 0, 'Ravens': 0}",0,11
+18,1,06:30,31,run,Run,Ravens,1,10,98,25,"{'Chargers': 0, 'Ravens': 7}",20,10
+19,1,05:59,49,run,Run,Chargers,1,10,25,37,"{'Chargers': 0, 'Ravens': 7}",12,11
+20,1,05:10,9,pass,Pass Incomplete,Chargers,2,10,37,37,"{'Chargers': 0, 'Ravens': 7}",0,11
+21,1,05:01,53,pass,Pass Complete,Chargers,3,10,37,37,"{'Chargers': 0, 'Ravens': 7}",0,11
+22,1,04:08,31,run,Run,Chargers,4,2,37,45,"{'Chargers': 0, 'Ravens': 7}",8,10
+23,1,03:37,37,run,Run,Chargers,1,10,45,56,"{'Chargers': 0, 'Ravens': 7}",11,12
+24,1,03:00,50,run,Run,Chargers,2,5,56,61,"{'Chargers': 0, 'Ravens': 7}",5,11
+25,1,02:10,46,pass,Pass Complete (Big Play),Chargers,1,10,61,99,"{'Chargers': 0, 'Ravens': 7}",38,11
+26,1,01:24,43,pass,Pass Complete,Chargers,2,10,99,99,"{'Chargers': 0, 'Ravens': 7}",0,11
+27,1,00:41,6,pass,Pass Incomplete,Chargers,3,10,99,99,"{'Chargers': 0, 'Ravens': 7}",0,10
+28,1,00:35,5,pass,Pass Incomplete,Chargers,4,10,99,99,"{'Chargers': 0, 'Ravens': 7}",0,11
+29,1,00:30,7,kick,Field Goal Good,Chargers,1,10,99,25,"{'Chargers': 3, 'Ravens': 7}",0,11
+30,1,00:23,41,run,Run,Ravens,1,10,25,39,"{'Chargers': 3, 'Ravens': 7}",14,10
+31,2,15:00,52,pass,Pass Complete,Ravens,2,10,39,39,"{'Chargers': 3, 'Ravens': 7}",0,11
+32,2,14:08,41,pass,Pass Complete,Ravens,3,10,39,39,"{'Chargers': 3, 'Ravens': 7}",0,11
+33,2,13:27,7,pass,Pass Incomplete,Ravens,4,10,39,39,"{'Chargers': 3, 'Ravens': 7}",0,11
+34,2,13:20,9,punt,Punt Touchback,Ravens,1,10,39,20,"{'Chargers': 3, 'Ravens': 7}",0,11
+35,2,13:11,5,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chargers': 3, 'Ravens': 7}",0,10
+36,2,13:06,49,run,Run,Chargers,1,10,20,31,"{'Chargers': 3, 'Ravens': 7}",11,11
+37,2,12:17,6,pass,Pass Incomplete,Chargers,2,10,31,31,"{'Chargers': 3, 'Ravens': 7}",0,11
+38,2,12:11,43,pass,Pass Complete,Chargers,3,10,31,31,"{'Chargers': 3, 'Ravens': 7}",0,11
+39,2,11:28,31,run,Run,Chargers,1,10,31,43,"{'Chargers': 3, 'Ravens': 7}",12,11
+40,2,10:57,6,pass,Pass Incomplete,Chargers,2,10,43,43,"{'Chargers': 3, 'Ravens': 7}",0,10
+41,2,10:51,6,pass,Pass Incomplete,Chargers,3,10,43,43,"{'Chargers': 3, 'Ravens': 7}",0,11
+42,2,10:45,6,pass,Pass Incomplete,Chargers,4,10,43,43,"{'Chargers': 3, 'Ravens': 7}",0,10
+43,2,10:39,7,punt,Punt Touchback,Chargers,1,10,43,20,"{'Chargers': 3, 'Ravens': 7}",0,10
+44,2,10:32,33,run,Run,Ravens,1,10,20,35,"{'Chargers': 3, 'Ravens': 7}",15,11
+45,2,09:59,6,pass,Pass Incomplete,Ravens,2,10,35,35,"{'Chargers': 3, 'Ravens': 7}",0,11
+46,2,09:53,36,run,Run,Ravens,1,10,35,49,"{'Chargers': 3, 'Ravens': 7}",14,10
+47,2,09:17,46,run,Run,Ravens,1,10,49,65,"{'Chargers': 3, 'Ravens': 7}",16,11
+48,2,08:31,47,pass,Pass Complete,Ravens,2,10,65,65,"{'Chargers': 3, 'Ravens': 7}",0,10
+49,2,07:44,48,run,Run,Ravens,1,10,65,78,"{'Chargers': 3, 'Ravens': 7}",13,11
+50,2,06:56,8,pass,Pass Incomplete,Ravens,2,10,78,78,"{'Chargers': 3, 'Ravens': 7}",0,11
+51,2,06:48,9,pass,Pass Incomplete,Ravens,3,10,78,78,"{'Chargers': 3, 'Ravens': 7}",0,10
+52,2,06:39,49,run,Run,Ravens,1,10,78,88,"{'Chargers': 3, 'Ravens': 7}",10,10
+53,2,05:50,42,pass,Pass Complete,Ravens,2,10,88,88,"{'Chargers': 3, 'Ravens': 7}",0,11
+54,2,05:08,31,run,Run,Ravens,1,10,88,99,"{'Chargers': 3, 'Ravens': 7}",11,10
+55,2,04:37,6,pass,Pass Incomplete,Ravens,2,10,99,99,"{'Chargers': 3, 'Ravens': 7}",0,11
+56,2,04:31,6,pass,Pass Incomplete,Ravens,3,10,99,99,"{'Chargers': 3, 'Ravens': 7}",0,11
+57,2,04:25,43,pass,Pass Complete (Big Play),Ravens,1,10,99,25,"{'Chargers': 3, 'Ravens': 14}",40,11
+58,2,03:42,5,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 3, 'Ravens': 14}",0,11
+59,2,03:37,36,run,Run,Chargers,1,10,25,38,"{'Chargers': 3, 'Ravens': 14}",13,11
+60,2,03:01,42,run,Run,Chargers,1,10,38,49,"{'Chargers': 3, 'Ravens': 14}",11,11
+61,2,02:19,8,pass,Pass Incomplete,Chargers,2,10,49,49,"{'Chargers': 3, 'Ravens': 14}",0,11
+62,2,02:11,50,pass,Pass Complete,Chargers,3,10,49,49,"{'Chargers': 3, 'Ravens': 14}",0,11
+63,2,01:21,8,pass,Pass Incomplete,Chargers,4,10,49,49,"{'Chargers': 3, 'Ravens': 14}",0,11
+64,2,01:13,10,punt,Punt Touchback,Chargers,1,10,49,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+65,2,01:03,5,pass,Pass Incomplete,Ravens,2,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+66,2,00:58,37,pass,Pass Complete,Ravens,3,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+67,2,00:21,5,pass,Pass Incomplete,Ravens,4,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+68,2,00:16,10,punt,Punt Touchback,Ravens,1,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+69,2,00:06,10,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+70,3,15:00,50,pass,Pass Complete,Chargers,3,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+71,3,14:10,47,pass,Pass Complete,Chargers,4,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+72,3,13:23,10,punt,Punt Touchback,Chargers,1,10,20,20,"{'Chargers': 3, 'Ravens': 14}",0,11
+73,3,13:13,30,run,Run,Ravens,1,10,20,35,"{'Chargers': 3, 'Ravens': 14}",15,11
+74,3,12:43,42,run,Run,Ravens,2,3,35,42,"{'Chargers': 3, 'Ravens': 14}",7,11
+75,3,12:01,10,pass,Pass Incomplete,Ravens,3,3,42,42,"{'Chargers': 3, 'Ravens': 14}",0,11
+76,3,11:51,37,run,Run,Ravens,1,10,42,54,"{'Chargers': 3, 'Ravens': 14}",12,11
+77,3,11:14,7,pass,Pass Incomplete,Ravens,2,10,54,54,"{'Chargers': 3, 'Ravens': 14}",0,11
+78,3,11:07,7,pass,Pass Incomplete,Ravens,3,10,54,54,"{'Chargers': 3, 'Ravens': 14}",0,11
+79,3,11:00,35,run,Run,Ravens,1,10,54,68,"{'Chargers': 3, 'Ravens': 14}",14,10
+80,3,10:25,6,pass,Pass Incomplete,Ravens,2,10,68,68,"{'Chargers': 3, 'Ravens': 14}",0,11
+81,3,10:19,43,run,Run,Ravens,1,10,68,85,"{'Chargers': 3, 'Ravens': 14}",17,10
+82,3,09:36,49,run,Run,Ravens,1,10,85,95,"{'Chargers': 3, 'Ravens': 14}",10,11
+83,3,08:47,42,run,Run,Ravens,1,10,95,25,"{'Chargers': 3, 'Ravens': 21}",10,11
+84,3,08:05,5,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 3, 'Ravens': 21}",0,11
+85,3,08:00,6,pass,Pass Incomplete,Chargers,3,10,25,25,"{'Chargers': 3, 'Ravens': 21}",0,10
+86,3,07:54,7,pass,Pass Incomplete,Chargers,4,10,25,25,"{'Chargers': 3, 'Ravens': 21}",0,11
+87,3,07:47,5,punt,Punt Touchback,Chargers,1,10,25,20,"{'Chargers': 3, 'Ravens': 21}",0,11
+88,3,07:42,45,run,Run,Ravens,1,10,20,32,"{'Chargers': 3, 'Ravens': 21}",12,11
+89,3,06:57,10,pass,Pass Incomplete,Ravens,2,10,32,32,"{'Chargers': 3, 'Ravens': 21}",0,11
+90,3,06:47,9,pass,Pass Incomplete,Ravens,3,10,32,32,"{'Chargers': 3, 'Ravens': 21}",0,10
+91,3,06:38,31,run,Run,Ravens,1,10,32,42,"{'Chargers': 3, 'Ravens': 21}",10,11
+92,3,06:07,5,pass,Pass Incomplete,Ravens,2,10,42,42,"{'Chargers': 3, 'Ravens': 21}",0,11
+93,3,06:02,40,run,Run,Ravens,1,10,42,52,"{'Chargers': 3, 'Ravens': 21}",10,11
+94,3,05:22,6,pass,Pass Incomplete,Ravens,2,10,52,52,"{'Chargers': 3, 'Ravens': 21}",0,11
+95,3,05:16,46,run,Run,Ravens,1,10,52,62,"{'Chargers': 3, 'Ravens': 21}",10,10
+96,3,04:30,45,pass,Pass Complete,Ravens,2,10,62,62,"{'Chargers': 3, 'Ravens': 21}",0,11
+97,3,03:45,9,pass,Pass Incomplete,Ravens,3,10,62,62,"{'Chargers': 3, 'Ravens': 21}",0,11
+98,3,03:36,45,run,Run,Ravens,1,10,62,80,"{'Chargers': 3, 'Ravens': 21}",18,10
+99,3,02:51,49,pass,Pass Complete,Ravens,2,10,80,80,"{'Chargers': 3, 'Ravens': 21}",0,10
+100,3,02:02,50,run,Run,Ravens,1,10,80,97,"{'Chargers': 3, 'Ravens': 21}",17,11
+101,3,01:12,5,pass,Pass Incomplete,Ravens,2,10,97,97,"{'Chargers': 3, 'Ravens': 21}",0,10
+102,3,01:07,32,run,Run,Ravens,1,10,97,25,"{'Chargers': 3, 'Ravens': 28}",15,10
+103,3,00:35,10,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 3, 'Ravens': 28}",0,11
+104,3,00:25,50,pass,Pass Complete,Chargers,3,10,25,25,"{'Chargers': 3, 'Ravens': 28}",0,10
+105,4,15:00,34,run,Run,Chargers,1,10,25,42,"{'Chargers': 3, 'Ravens': 28}",17,11
+106,4,14:26,41,run,Run,Chargers,1,10,42,58,"{'Chargers': 3, 'Ravens': 28}",16,10
+107,4,13:45,10,pass,Pass Incomplete,Chargers,2,10,58,58,"{'Chargers': 3, 'Ravens': 28}",0,11
+108,4,13:35,54,pass,Pass Complete,Chargers,3,10,58,58,"{'Chargers': 3, 'Ravens': 28}",0,10
+109,4,12:41,7,pass,Pass Incomplete,Chargers,4,10,58,58,"{'Chargers': 3, 'Ravens': 28}",0,11
+110,4,12:34,9,kick,Field Goal Missed,Chargers,1,10,58,25,"{'Chargers': 3, 'Ravens': 28}",0,11
+111,4,12:25,30,run,Run,Ravens,1,10,25,38,"{'Chargers': 3, 'Ravens': 28}",13,10
+112,4,11:55,5,pass,Pass Incomplete,Ravens,2,10,38,38,"{'Chargers': 3, 'Ravens': 28}",0,10
+113,4,11:50,9,pass,Pass Incomplete,Ravens,3,10,38,38,"{'Chargers': 3, 'Ravens': 28}",0,11
+114,4,11:41,46,run,Run,Ravens,1,10,38,50,"{'Chargers': 3, 'Ravens': 28}",12,11
+115,4,10:55,9,pass,Pass Incomplete,Ravens,2,10,50,50,"{'Chargers': 3, 'Ravens': 28}",0,11
+116,4,10:46,10,pass,Pass Incomplete,Ravens,3,10,50,50,"{'Chargers': 3, 'Ravens': 28}",0,11
+117,4,10:36,40,pass,Pass Complete,Ravens,4,10,50,50,"{'Chargers': 3, 'Ravens': 28}",0,11
+118,4,09:56,10,punt,Punt Touchback,Ravens,1,10,50,20,"{'Chargers': 3, 'Ravens': 28}",0,10
+119,4,09:46,10,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chargers': 3, 'Ravens': 28}",0,11
+120,4,09:36,41,run,Run,Chargers,1,10,20,34,"{'Chargers': 3, 'Ravens': 28}",14,11
+121,4,08:55,55,pass,Pass Complete,Chargers,2,10,34,34,"{'Chargers': 3, 'Ravens': 28}",0,10
+122,4,08:00,8,pass,Pass Incomplete,Chargers,3,10,34,34,"{'Chargers': 3, 'Ravens': 28}",0,11
+123,4,07:52,39,pass,Pass Complete,Chargers,4,10,34,34,"{'Chargers': 3, 'Ravens': 28}",0,11
+124,4,07:13,9,punt,Punt Touchback,Chargers,1,10,34,20,"{'Chargers': 3, 'Ravens': 28}",0,11
+125,4,07:04,45,run,Run,Ravens,1,10,20,39,"{'Chargers': 3, 'Ravens': 28}",19,11
+126,4,06:19,6,pass,Pass Incomplete,Ravens,2,10,39,39,"{'Chargers': 3, 'Ravens': 28}",0,10
+127,4,06:13,36,run,Run,Ravens,1,10,39,55,"{'Chargers': 3, 'Ravens': 28}",16,11
+128,4,05:37,53,pass,Pass Complete,Ravens,2,10,55,55,"{'Chargers': 3, 'Ravens': 28}",0,11
+129,4,04:44,45,run,Run,Ravens,3,1,55,64,"{'Chargers': 3, 'Ravens': 28}",9,11
+130,4,03:59,51,pass,Pass Complete (Big Play),Ravens,1,10,64,84,"{'Chargers': 3, 'Ravens': 28}",20,22
+131,4,03:08,40,run,Run,Ravens,2,1,84,93,"{'Chargers': 3, 'Ravens': 28}",9,10
+132,4,02:28,35,run,Run,Ravens,1,10,93,25,"{'Chargers': 3, 'Ravens': 35}",16,12
+133,4,01:53,35,run,Run,Chargers,1,10,25,40,"{'Chargers': 3, 'Ravens': 35}",15,10
+134,4,01:18,6,pass,Pass Incomplete,Chargers,2,10,40,40,"{'Chargers': 3, 'Ravens': 35}",0,11
+135,4,01:12,50,pass,Pass Complete,Chargers,3,10,40,40,"{'Chargers': 3, 'Ravens': 35}",0,11
+136,4,00:22,6,pass,Pass Incomplete,Chargers,4,10,40,40,"{'Chargers': 3, 'Ravens': 35}",0,10
+137,4,00:16,10,punt,Punt Touchback,Chargers,1,10,40,20,"{'Chargers': 3, 'Ravens': 35}",0,11
+138,4,00:06,9,pass,Pass Incomplete,Ravens,2,10,20,20,"{'Chargers': 3, 'Ravens': 35}",0,10

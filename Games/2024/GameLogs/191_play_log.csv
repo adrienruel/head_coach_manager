@@ -1,0 +1,137 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 0, 'Eagles': 0}",0,11
+2,1,14:54,5,pass,Pass Incomplete,Saints,3,10,25,25,"{'Saints': 0, 'Eagles': 0}",0,11
+3,1,14:49,9,pass,Pass Incomplete,Saints,4,10,25,25,"{'Saints': 0, 'Eagles': 0}",0,10
+4,1,14:40,5,punt,Punt Touchback,Saints,1,10,25,20,"{'Saints': 0, 'Eagles': 0}",0,11
+5,1,14:35,50,pass,Pass Complete,Eagles,2,10,20,20,"{'Saints': 0, 'Eagles': 0}",0,11
+6,1,13:45,33,run,Run,Eagles,1,10,20,35,"{'Saints': 0, 'Eagles': 0}",15,11
+7,1,13:12,36,run,Run,Eagles,1,10,35,55,"{'Saints': 0, 'Eagles': 0}",20,11
+8,1,12:36,38,run,Run,Eagles,1,10,55,77,"{'Saints': 0, 'Eagles': 0}",22,10
+9,1,11:58,5,pass,Pass Incomplete,Eagles,2,10,77,77,"{'Saints': 0, 'Eagles': 0}",0,11
+10,1,11:53,8,pass,Pass Incomplete,Eagles,3,10,77,77,"{'Saints': 0, 'Eagles': 0}",0,11
+11,1,11:45,33,run,Run,Eagles,1,10,77,91,"{'Saints': 0, 'Eagles': 0}",14,10
+12,1,11:12,34,run,Run,Eagles,1,10,91,25,"{'Saints': 0, 'Eagles': 7}",13,11
+13,1,10:38,47,run,Run,Saints,1,10,25,40,"{'Saints': 0, 'Eagles': 7}",15,10
+14,1,09:51,5,pass,Pass Incomplete,Saints,2,10,40,40,"{'Saints': 0, 'Eagles': 7}",0,11
+15,1,09:46,48,pass,Pass Complete,Saints,3,10,40,40,"{'Saints': 0, 'Eagles': 7}",0,11
+16,1,08:58,6,pass,Pass Incomplete,Saints,4,10,40,40,"{'Saints': 0, 'Eagles': 7}",0,10
+17,1,08:52,7,punt,Punt Touchback,Saints,1,10,40,20,"{'Saints': 0, 'Eagles': 7}",0,10
+18,1,08:45,42,run,Run,Eagles,2,3,20,27,"{'Saints': 0, 'Eagles': 7}",7,11
+19,1,08:03,50,pass,Pass Complete (Big Play),Eagles,1,10,27,43,"{'Saints': 0, 'Eagles': 7}",16,11
+20,1,07:13,46,pass,Pass Complete (Big Play),Eagles,1,10,43,73,"{'Saints': 0, 'Eagles': 7}",30,11
+21,1,06:27,38,run,Run,Eagles,1,10,73,84,"{'Saints': 0, 'Eagles': 7}",11,11
+22,1,05:49,50,run,Run,Eagles,1,10,84,95,"{'Saints': 0, 'Eagles': 7}",11,11
+23,1,04:59,9,pass,Pass Incomplete,Eagles,2,10,95,95,"{'Saints': 0, 'Eagles': 7}",0,10
+24,1,04:50,45,run,Run,Eagles,1,10,95,25,"{'Saints': 0, 'Eagles': 14}",14,10
+25,1,04:05,34,run,Run,Saints,1,10,25,37,"{'Saints': 0, 'Eagles': 14}",12,11
+26,1,03:31,52,pass,Pass Complete,Saints,2,10,37,37,"{'Saints': 0, 'Eagles': 14}",0,11
+27,1,02:39,7,pass,Pass Incomplete,Saints,3,10,37,37,"{'Saints': 0, 'Eagles': 14}",0,11
+28,1,02:32,40,run,Run,Saints,1,10,37,48,"{'Saints': 0, 'Eagles': 14}",11,11
+29,1,01:52,45,run,Run,Saints,2,2,48,56,"{'Saints': 0, 'Eagles': 14}",8,11
+30,1,01:07,9,pass,Pass Incomplete,Saints,3,2,56,56,"{'Saints': 0, 'Eagles': 14}",0,11
+31,1,00:58,5,pass,Pass Incomplete,Saints,4,2,56,56,"{'Saints': 0, 'Eagles': 14}",0,11
+32,1,00:53,37,run,Run,Saints,1,10,56,69,"{'Saints': 0, 'Eagles': 14}",13,12
+33,1,00:16,7,pass,Pass Incomplete,Saints,2,10,69,69,"{'Saints': 0, 'Eagles': 14}",0,11
+34,1,00:09,7,pass,Pass Incomplete,Saints,3,10,69,69,"{'Saints': 0, 'Eagles': 14}",0,11
+35,1,00:02,37,pass,Pass Complete (Big Play),Saints,1,10,69,89,"{'Saints': 0, 'Eagles': 14}",20,10
+36,2,15:00,46,pass,Pass Complete,Saints,2,10,89,89,"{'Saints': 0, 'Eagles': 14}",0,11
+37,2,14:14,7,pass,Pass Incomplete,Saints,3,10,89,89,"{'Saints': 0, 'Eagles': 14}",0,10
+38,2,14:07,47,pass,Pass Complete,Saints,4,10,89,89,"{'Saints': 0, 'Eagles': 14}",0,11
+39,2,13:20,7,kick,Field Goal Good,Saints,1,10,89,25,"{'Saints': 3, 'Eagles': 14}",0,10
+40,2,13:13,8,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Saints': 3, 'Eagles': 14}",0,11
+41,2,13:05,8,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Saints': 3, 'Eagles': 14}",0,11
+42,2,12:57,6,pass,Pass Incomplete,Eagles,4,10,25,25,"{'Saints': 3, 'Eagles': 14}",0,10
+43,2,12:51,6,punt,Punt Touchback,Eagles,1,10,25,20,"{'Saints': 3, 'Eagles': 14}",0,10
+44,2,12:45,43,run,Run,Saints,1,10,20,36,"{'Saints': 3, 'Eagles': 14}",16,11
+45,2,12:02,32,run,Run,Saints,1,10,36,52,"{'Saints': 3, 'Eagles': 14}",16,10
+46,2,11:30,8,pass,Pass Incomplete,Saints,2,10,52,52,"{'Saints': 3, 'Eagles': 14}",0,11
+47,2,11:22,9,pass,Pass Incomplete,Saints,3,10,52,52,"{'Saints': 3, 'Eagles': 14}",0,11
+48,2,11:13,6,pass,Pass Incomplete,Saints,4,10,52,52,"{'Saints': 3, 'Eagles': 14}",0,10
+49,2,11:07,5,punt,Punt Touchback,Saints,1,10,52,20,"{'Saints': 3, 'Eagles': 14}",0,11
+50,2,11:02,52,pass,Pass Complete,Eagles,2,10,20,20,"{'Saints': 3, 'Eagles': 14}",0,11
+51,2,10:10,49,run,Run,Eagles,1,10,20,33,"{'Saints': 3, 'Eagles': 14}",13,11
+52,2,09:21,9,pass,Pass Incomplete,Eagles,2,10,33,33,"{'Saints': 3, 'Eagles': 14}",0,11
+53,2,09:12,10,pass,Pass Incomplete,Eagles,3,10,33,33,"{'Saints': 3, 'Eagles': 14}",0,10
+54,2,09:02,34,run,Run,Eagles,1,10,33,50,"{'Saints': 3, 'Eagles': 14}",17,11
+55,2,08:28,37,pass,Pass Complete,Eagles,2,6,50,54,"{'Saints': 3, 'Eagles': 14}",4,10
+56,2,07:51,39,pass,Pass Complete,Eagles,3,6,54,54,"{'Saints': 3, 'Eagles': 14}",0,11
+57,2,07:12,50,run,Run,Eagles,1,10,54,68,"{'Saints': 3, 'Eagles': 14}",14,11
+58,2,06:22,33,run,Run,Eagles,1,10,68,87,"{'Saints': 3, 'Eagles': 14}",19,11
+59,2,05:49,8,pass,Pass Incomplete,Eagles,2,10,87,87,"{'Saints': 3, 'Eagles': 14}",0,11
+60,2,05:41,36,pass,Pass Complete,Eagles,3,10,87,87,"{'Saints': 3, 'Eagles': 14}",0,10
+61,2,05:05,48,run,Run,Eagles,1,10,87,98,"{'Saints': 3, 'Eagles': 14}",11,11
+62,2,04:17,48,run,Run,Eagles,1,10,98,25,"{'Saints': 3, 'Eagles': 21}",9,11
+63,2,03:29,48,run,Run,Saints,1,10,25,37,"{'Saints': 3, 'Eagles': 21}",12,11
+64,2,02:41,9,pass,Pass Incomplete,Saints,2,10,37,37,"{'Saints': 3, 'Eagles': 21}",0,11
+65,2,02:32,42,run,Run,Saints,1,10,37,51,"{'Saints': 3, 'Eagles': 21}",14,11
+66,2,01:50,10,pass,Pass Incomplete,Saints,2,10,51,51,"{'Saints': 3, 'Eagles': 21}",0,11
+67,2,01:40,10,pass,Pass Incomplete,Saints,3,10,51,51,"{'Saints': 3, 'Eagles': 21}",0,11
+68,2,01:30,6,pass,Pass Incomplete,Saints,4,10,51,51,"{'Saints': 3, 'Eagles': 21}",0,11
+69,2,01:24,9,punt,Punt Touchback,Saints,1,10,51,20,"{'Saints': 3, 'Eagles': 21}",0,11
+70,2,01:15,38,run,Run,Eagles,1,10,20,38,"{'Saints': 3, 'Eagles': 21}",18,11
+71,2,00:37,33,run,Run,Eagles,1,10,38,49,"{'Saints': 3, 'Eagles': 21}",11,11
+72,2,00:04,43,pass,Pass Complete,Eagles,2,10,49,49,"{'Saints': 3, 'Eagles': 21}",0,11
+73,3,15:00,6,pass,Pass Incomplete,Eagles,3,10,49,49,"{'Saints': 3, 'Eagles': 21}",0,11
+74,3,14:54,8,pass,Pass Incomplete,Eagles,4,10,49,49,"{'Saints': 3, 'Eagles': 21}",0,10
+75,3,14:46,6,punt,Punt Touchback,Eagles,1,10,49,20,"{'Saints': 3, 'Eagles': 21}",0,11
+76,3,14:40,44,pass,Pass Complete (Big Play),Saints,1,10,20,46,"{'Saints': 3, 'Eagles': 21}",26,10
+77,3,13:56,6,pass,Pass Incomplete,Saints,2,10,46,46,"{'Saints': 3, 'Eagles': 21}",0,11
+78,3,13:50,51,pass,Pass Complete (Big Play),Saints,1,10,46,69,"{'Saints': 3, 'Eagles': 21}",23,10
+79,3,12:59,51,pass,Pass Complete,Saints,2,10,69,69,"{'Saints': 3, 'Eagles': 21}",0,11
+80,3,12:08,9,pass,Pass Incomplete,Saints,3,10,69,69,"{'Saints': 3, 'Eagles': 21}",0,11
+81,3,11:59,7,pass,Pass Incomplete,Saints,4,10,69,69,"{'Saints': 3, 'Eagles': 21}",0,11
+82,3,11:52,6,kick,Field Goal Good,Saints,1,10,69,25,"{'Saints': 6, 'Eagles': 21}",0,11
+83,3,11:46,51,pass,Pass Complete,Eagles,2,9,25,26,"{'Saints': 6, 'Eagles': 21}",1,10
+84,3,10:55,53,pass,Pass Complete,Eagles,3,9,26,26,"{'Saints': 6, 'Eagles': 21}",0,11
+85,3,10:02,8,pass,Pass Incomplete,Eagles,4,9,26,26,"{'Saints': 6, 'Eagles': 21}",0,11
+86,3,09:54,7,punt,Punt Touchback,Eagles,1,10,26,20,"{'Saints': 6, 'Eagles': 21}",0,11
+87,3,09:47,32,run,Run,Saints,1,10,20,33,"{'Saints': 6, 'Eagles': 21}",13,11
+88,3,09:15,32,run,Run,Saints,1,10,33,47,"{'Saints': 6, 'Eagles': 21}",14,11
+89,3,08:43,9,pass,Pass Incomplete,Saints,2,10,47,47,"{'Saints': 6, 'Eagles': 21}",0,11
+90,3,08:34,46,run,Run,Saints,1,10,47,60,"{'Saints': 6, 'Eagles': 21}",13,11
+91,3,07:48,44,run,Run,Saints,1,10,60,79,"{'Saints': 6, 'Eagles': 21}",19,11
+92,3,07:04,30,run,Run,Saints,2,1,79,88,"{'Saints': 6, 'Eagles': 21}",9,10
+93,3,06:34,37,run,Run,Saints,1,10,88,25,"{'Saints': 13, 'Eagles': 21}",25,22
+94,3,05:57,9,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Saints': 13, 'Eagles': 21}",0,10
+95,3,05:48,9,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Saints': 13, 'Eagles': 21}",0,10
+96,3,05:39,51,pass,Pass Complete (Big Play),Eagles,1,10,25,45,"{'Saints': 13, 'Eagles': 21}",20,11
+97,3,04:48,51,pass,Pass Complete (Big Play),Eagles,1,10,45,64,"{'Saints': 13, 'Eagles': 21}",19,11
+98,3,03:57,10,pass,Pass Incomplete,Eagles,2,10,64,64,"{'Saints': 13, 'Eagles': 21}",0,10
+99,3,03:47,5,pass,Pass Incomplete,Eagles,3,10,64,64,"{'Saints': 13, 'Eagles': 21}",0,10
+100,3,03:42,39,run,Run,Eagles,1,10,64,79,"{'Saints': 13, 'Eagles': 21}",15,10
+101,3,03:03,35,pass,Pass Complete,Eagles,2,10,79,79,"{'Saints': 13, 'Eagles': 21}",0,10
+102,3,02:28,5,pass,Pass Incomplete,Eagles,3,10,79,79,"{'Saints': 13, 'Eagles': 21}",0,10
+103,3,02:23,47,pass,Pass Complete,Eagles,4,10,79,79,"{'Saints': 13, 'Eagles': 21}",0,11
+104,3,01:36,7,kick,Field Goal Good,Eagles,1,10,79,25,"{'Saints': 13, 'Eagles': 24}",0,11
+105,3,01:29,31,run,Run,Saints,2,1,25,34,"{'Saints': 13, 'Eagles': 24}",9,10
+106,3,00:58,6,pass,Pass Incomplete,Saints,3,1,34,34,"{'Saints': 13, 'Eagles': 24}",0,12
+107,3,00:52,31,run,Run,Saints,1,10,34,47,"{'Saints': 13, 'Eagles': 24}",13,11
+108,3,00:21,43,pass,Pass Complete,Saints,2,10,47,47,"{'Saints': 13, 'Eagles': 24}",0,10
+109,4,15:00,34,run,Run,Saints,1,10,47,58,"{'Saints': 13, 'Eagles': 24}",11,10
+110,4,14:26,44,pass,Pass Complete,Saints,2,10,58,58,"{'Saints': 13, 'Eagles': 24}",0,11
+111,4,13:42,44,run,Run,Saints,3,3,58,65,"{'Saints': 13, 'Eagles': 24}",7,11
+112,4,12:58,6,pass,Pass Incomplete,Saints,4,3,65,65,"{'Saints': 13, 'Eagles': 24}",0,12
+113,4,12:52,10,kick,Field Goal Good,Saints,1,10,65,25,"{'Saints': 16, 'Eagles': 24}",0,11
+114,4,12:42,45,run,Run,Eagles,1,10,25,43,"{'Saints': 16, 'Eagles': 24}",18,11
+115,4,11:57,54,pass,Pass Complete,Eagles,2,10,43,43,"{'Saints': 16, 'Eagles': 24}",0,11
+116,4,11:03,47,pass,Pass Complete,Eagles,3,10,43,43,"{'Saints': 16, 'Eagles': 24}",0,11
+117,4,10:16,9,pass,Pass Incomplete,Eagles,4,10,43,43,"{'Saints': 16, 'Eagles': 24}",0,10
+118,4,10:07,6,punt,Punt Touchback,Eagles,1,10,43,20,"{'Saints': 16, 'Eagles': 24}",0,11
+119,4,10:01,38,run,Run,Saints,1,10,20,30,"{'Saints': 16, 'Eagles': 24}",10,10
+120,4,09:23,5,pass,Pass Incomplete,Saints,2,10,30,30,"{'Saints': 16, 'Eagles': 24}",0,11
+121,4,09:18,9,pass,Pass Incomplete,Saints,3,10,30,30,"{'Saints': 16, 'Eagles': 24}",0,11
+122,4,09:09,31,run,Run,Saints,4,2,30,38,"{'Saints': 16, 'Eagles': 24}",8,11
+123,4,08:38,42,pass,Pass Complete,Saints,1,10,38,62,"{'Saints': 16, 'Eagles': 24}",0,11
+124,4,07:56,46,run,Run,Eagles,1,10,62,81,"{'Saints': 16, 'Eagles': 24}",19,11
+125,4,07:10,40,run,Run,Eagles,2,1,81,90,"{'Saints': 16, 'Eagles': 24}",9,11
+126,4,06:30,35,run,Run,Eagles,1,10,90,25,"{'Saints': 16, 'Eagles': 31}",17,11
+127,4,05:55,38,pass,Pass Complete,Saints,2,10,25,25,"{'Saints': 16, 'Eagles': 31}",0,10
+128,4,05:17,48,pass,Pass Complete,Saints,3,10,25,25,"{'Saints': 16, 'Eagles': 31}",0,11
+129,4,04:29,42,pass,Pass Complete,Saints,4,10,25,25,"{'Saints': 16, 'Eagles': 31}",0,11
+130,4,03:47,10,punt,Punt Touchback,Saints,1,10,25,20,"{'Saints': 16, 'Eagles': 31}",0,11
+131,4,03:37,34,run,Run,Eagles,1,10,20,31,"{'Saints': 16, 'Eagles': 31}",11,11
+132,4,03:03,43,run,Run,Eagles,1,10,31,46,"{'Saints': 16, 'Eagles': 31}",15,11
+133,4,02:20,33,run,Run,Eagles,2,2,46,54,"{'Saints': 16, 'Eagles': 31}",8,11
+134,4,01:47,40,pass,Pass Complete,Eagles,3,2,54,54,"{'Saints': 16, 'Eagles': 31}",0,22
+135,4,01:07,43,run,Run,Eagles,1,10,54,73,"{'Saints': 16, 'Eagles': 31}",19,22
+136,4,00:24,44,pass,Pass Complete,Eagles,2,10,73,73,"{'Saints': 16, 'Eagles': 31}",0,11

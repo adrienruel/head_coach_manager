@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,pass,Pass Complete (Big Play),Colts,1,10,25,57,"{'Colts': 0, 'Chiefs': 0}",32,11
+2,1,14:19,48,run,Run,Colts,1,10,57,67,"{'Colts': 0, 'Chiefs': 0}",10,10
+3,1,13:31,10,pass,Pass Incomplete,Colts,2,10,67,67,"{'Colts': 0, 'Chiefs': 0}",0,11
+4,1,13:21,30,run,Run,Colts,3,1,67,76,"{'Colts': 0, 'Chiefs': 0}",9,11
+5,1,12:51,32,run,Run,Colts,1,10,76,88,"{'Colts': 0, 'Chiefs': 0}",12,11
+6,1,12:19,5,pass,Pass Incomplete,Colts,2,10,88,88,"{'Colts': 0, 'Chiefs': 0}",0,11
+7,1,12:14,36,pass,Pass Complete (Big Play),Colts,1,10,88,25,"{'Colts': 7, 'Chiefs': 0}",21,11
+8,1,11:38,37,pass,Pass Complete,Chiefs,2,10,25,25,"{'Colts': 7, 'Chiefs': 0}",0,11
+9,1,11:01,10,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Colts': 7, 'Chiefs': 0}",0,10
+10,1,10:51,7,pass,Pass Incomplete,Chiefs,4,10,25,25,"{'Colts': 7, 'Chiefs': 0}",0,11
+11,1,10:44,7,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Colts': 7, 'Chiefs': 0}",0,11
+12,1,10:37,42,run,Run,Colts,1,10,20,32,"{'Colts': 7, 'Chiefs': 0}",12,11
+13,1,09:55,42,run,Run,Colts,1,10,32,42,"{'Colts': 7, 'Chiefs': 0}",10,11
+14,1,09:13,50,pass,Pass Complete,Colts,2,10,42,42,"{'Colts': 7, 'Chiefs': 0}",0,10
+15,1,08:23,43,run,Run,Colts,3,2,42,50,"{'Colts': 7, 'Chiefs': 0}",8,11
+16,1,07:40,33,run,Run,Colts,1,10,50,73,"{'Colts': 7, 'Chiefs': 0}",23,22
+17,1,07:07,39,run,Run,Colts,1,10,73,85,"{'Colts': 7, 'Chiefs': 0}",12,11
+18,1,06:28,43,run,Run,Colts,1,10,85,25,"{'Colts': 14, 'Chiefs': 0}",17,11
+19,1,05:45,10,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Colts': 14, 'Chiefs': 0}",0,11
+20,1,05:35,46,run,Run,Chiefs,3,4,25,31,"{'Colts': 14, 'Chiefs': 0}",6,11
+21,1,04:49,7,pass,Pass Incomplete,Chiefs,4,4,31,31,"{'Colts': 14, 'Chiefs': 0}",0,11
+22,1,04:42,8,punt,Punt Touchback,Chiefs,1,10,31,20,"{'Colts': 14, 'Chiefs': 0}",0,11
+23,1,04:34,38,pass,Pass Complete,Colts,2,10,20,20,"{'Colts': 14, 'Chiefs': 0}",0,10
+24,1,03:56,48,pass,Pass Complete,Colts,3,10,20,20,"{'Colts': 14, 'Chiefs': 0}",0,11
+25,1,03:08,45,run,Run,Colts,1,10,20,32,"{'Colts': 14, 'Chiefs': 0}",12,11
+26,1,02:23,47,run,Run,Colts,1,10,32,49,"{'Colts': 14, 'Chiefs': 0}",17,11
+27,1,01:36,49,run,Run,Colts,1,10,49,66,"{'Colts': 14, 'Chiefs': 0}",17,11
+28,1,00:47,49,run,Run,Colts,1,10,66,81,"{'Colts': 14, 'Chiefs': 0}",15,11
+29,2,15:00,5,pass,Pass Incomplete,Colts,2,10,81,81,"{'Colts': 14, 'Chiefs': 0}",0,11
+30,2,14:55,10,pass,Pass Incomplete,Colts,3,10,81,81,"{'Colts': 14, 'Chiefs': 0}",0,10
+31,2,14:45,37,run,Run,Colts,1,10,81,95,"{'Colts': 14, 'Chiefs': 0}",14,11
+32,2,14:08,34,run,Run,Colts,1,10,95,25,"{'Colts': 21, 'Chiefs': 0}",17,10
+33,2,13:34,48,run,Run,Chiefs,1,10,25,36,"{'Colts': 21, 'Chiefs': 0}",11,11
+34,2,12:46,49,run,Run,Chiefs,1,10,36,50,"{'Colts': 21, 'Chiefs': 0}",14,11
+35,2,11:57,32,run,Run,Chiefs,2,5,50,55,"{'Colts': 21, 'Chiefs': 0}",5,11
+36,2,11:25,37,run,Run,Chiefs,1,10,55,61,"{'Colts': 21, 'Chiefs': 0}",6,11
+37,2,10:48,30,run,Run,Chiefs,2,6,61,65,"{'Colts': 21, 'Chiefs': 0}",4,11
+38,2,10:18,9,pass,Pass Incomplete,Chiefs,3,6,65,65,"{'Colts': 21, 'Chiefs': 0}",0,11
+39,2,10:09,7,pass,Pass Incomplete,Chiefs,4,6,65,65,"{'Colts': 21, 'Chiefs': 0}",0,11
+40,2,10:02,9,kick,Field Goal Good,Chiefs,1,10,65,25,"{'Colts': 21, 'Chiefs': 3}",0,12
+41,2,09:53,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 21, 'Chiefs': 3}",0,11
+42,2,09:43,43,pass,Pass Complete,Colts,3,10,25,25,"{'Colts': 21, 'Chiefs': 3}",0,11
+43,2,09:00,37,run,Run,Colts,1,10,25,47,"{'Colts': 21, 'Chiefs': 3}",22,11
+44,2,08:23,51,pass,Pass Complete,Colts,2,10,47,47,"{'Colts': 21, 'Chiefs': 3}",0,11
+45,2,07:32,47,run,Run,Colts,1,10,47,61,"{'Colts': 21, 'Chiefs': 3}",14,11
+46,2,06:45,6,pass,Pass Incomplete,Colts,2,10,61,61,"{'Colts': 21, 'Chiefs': 3}",0,10
+47,2,06:39,41,pass,Pass Complete (Big Play),Colts,1,10,61,78,"{'Colts': 21, 'Chiefs': 3}",17,11
+48,2,05:58,6,pass,Pass Incomplete,Colts,2,10,78,78,"{'Colts': 21, 'Chiefs': 3}",0,10
+49,2,05:52,10,pass,Pass Incomplete,Colts,3,10,78,78,"{'Colts': 21, 'Chiefs': 3}",0,11
+50,2,05:42,48,run,Run,Colts,1,10,78,91,"{'Colts': 21, 'Chiefs': 3}",13,10
+51,2,04:54,10,pass,Pass Incomplete,Colts,2,10,91,91,"{'Colts': 21, 'Chiefs': 3}",0,10
+52,2,04:44,45,run,Run,Colts,1,10,91,25,"{'Colts': 28, 'Chiefs': 3}",16,11
+53,2,03:59,5,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Colts': 28, 'Chiefs': 3}",0,10
+54,2,03:54,8,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Colts': 28, 'Chiefs': 3}",0,10
+55,2,03:46,7,pass,Pass Incomplete,Chiefs,4,10,25,25,"{'Colts': 28, 'Chiefs': 3}",0,11
+56,2,03:39,9,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Colts': 28, 'Chiefs': 3}",0,11
+57,2,03:30,42,run,Run,Colts,1,10,20,36,"{'Colts': 28, 'Chiefs': 3}",16,10
+58,2,02:48,46,run,Run,Colts,1,10,36,51,"{'Colts': 28, 'Chiefs': 3}",15,11
+59,2,02:02,40,run,Run,Colts,1,10,51,69,"{'Colts': 28, 'Chiefs': 3}",18,11
+60,2,01:22,10,pass,Pass Incomplete,Colts,2,10,69,69,"{'Colts': 28, 'Chiefs': 3}",0,11
+61,2,01:12,39,pass,Pass Complete,Colts,3,10,69,69,"{'Colts': 28, 'Chiefs': 3}",0,10
+62,2,00:33,32,run,Run,Colts,4,3,69,76,"{'Colts': 28, 'Chiefs': 3}",7,11
+63,2,00:01,7,kick,Field Goal Good,Colts,1,10,76,25,"{'Colts': 31, 'Chiefs': 3}",0,11
+64,3,15:00,53,pass,Pass Complete,Chiefs,2,10,25,25,"{'Colts': 31, 'Chiefs': 3}",0,10
+65,3,14:07,7,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Colts': 31, 'Chiefs': 3}",0,10
+66,3,14:00,7,pass,Pass Incomplete,Chiefs,4,10,25,25,"{'Colts': 31, 'Chiefs': 3}",0,10
+67,3,13:53,7,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Colts': 31, 'Chiefs': 3}",0,11
+68,3,13:46,34,run,Run,Colts,1,10,20,38,"{'Colts': 31, 'Chiefs': 3}",18,11
+69,3,13:12,40,run,Run,Colts,1,10,38,59,"{'Colts': 31, 'Chiefs': 3}",21,11
+70,3,12:32,8,pass,Pass Incomplete,Colts,2,10,59,59,"{'Colts': 31, 'Chiefs': 3}",0,11
+71,3,12:24,8,pass,Pass Incomplete,Colts,3,10,59,59,"{'Colts': 31, 'Chiefs': 3}",0,11
+72,3,12:16,9,pass,Pass Incomplete,Colts,4,10,59,59,"{'Colts': 31, 'Chiefs': 3}",0,11
+73,3,12:07,6,kick,Field Goal Good,Colts,1,10,59,25,"{'Colts': 34, 'Chiefs': 3}",0,11
+74,3,12:01,36,pass,Pass Complete,Chiefs,2,10,25,25,"{'Colts': 34, 'Chiefs': 3}",0,11
+75,3,11:25,39,run,Run,Chiefs,3,2,25,33,"{'Colts': 34, 'Chiefs': 3}",8,11
+76,3,10:46,39,run,Run,Chiefs,1,10,33,37,"{'Colts': 34, 'Chiefs': 3}",4,12
+77,3,10:07,51,pass,Pass Complete (Big Play),Chiefs,1,10,37,57,"{'Colts': 34, 'Chiefs': 3}",20,11
+78,3,09:16,46,run,Run,Chiefs,1,10,57,67,"{'Colts': 34, 'Chiefs': 3}",10,11
+79,3,08:30,10,pass,Pass Incomplete,Chiefs,2,10,67,67,"{'Colts': 34, 'Chiefs': 3}",0,10
+80,3,08:20,40,pass,Pass Complete,Chiefs,3,10,67,67,"{'Colts': 34, 'Chiefs': 3}",0,11
+81,3,07:40,9,pass,Pass Incomplete,Chiefs,4,10,67,67,"{'Colts': 34, 'Chiefs': 3}",0,11
+82,3,07:31,6,kick,Field Goal Good,Chiefs,1,10,67,25,"{'Colts': 34, 'Chiefs': 6}",0,10
+83,3,07:25,50,pass,Pass Complete (Big Play),Colts,1,10,25,62,"{'Colts': 34, 'Chiefs': 6}",37,10
+84,3,06:35,42,run,Run,Colts,1,10,62,75,"{'Colts': 34, 'Chiefs': 6}",13,11
+85,3,05:53,9,pass,Pass Incomplete,Colts,2,10,75,75,"{'Colts': 34, 'Chiefs': 6}",0,11
+86,3,05:44,31,run,Run,Colts,1,10,75,87,"{'Colts': 34, 'Chiefs': 6}",12,11
+87,3,05:13,8,pass,Pass Incomplete,Colts,2,10,87,87,"{'Colts': 34, 'Chiefs': 6}",0,11
+88,3,05:05,8,pass,Pass Incomplete,Colts,3,10,87,87,"{'Colts': 34, 'Chiefs': 6}",0,11
+89,3,04:57,8,pass,Pass Incomplete,Colts,4,10,87,87,"{'Colts': 34, 'Chiefs': 6}",0,11
+90,3,04:49,8,kick,Field Goal Good,Colts,1,10,87,25,"{'Colts': 37, 'Chiefs': 6}",0,11
+91,3,04:41,44,pass,Pass Complete,Chiefs,2,10,25,25,"{'Colts': 37, 'Chiefs': 6}",0,11
+92,3,03:57,51,pass,Pass Complete,Chiefs,3,10,25,25,"{'Colts': 37, 'Chiefs': 6}",0,11
+93,3,03:06,37,run,Run,Chiefs,4,2,25,33,"{'Colts': 37, 'Chiefs': 6}",8,11
+94,3,02:29,30,run,Run,Chiefs,1,10,33,37,"{'Colts': 37, 'Chiefs': 6}",4,11
+95,3,01:59,9,pass,Pass Incomplete,Chiefs,2,10,37,37,"{'Colts': 37, 'Chiefs': 6}",0,10
+96,3,01:50,9,pass,Pass Incomplete,Chiefs,3,10,37,37,"{'Colts': 37, 'Chiefs': 6}",0,11
+97,3,01:41,40,run,Run,Chiefs,1,10,37,48,"{'Colts': 37, 'Chiefs': 6}",11,10
+98,3,01:01,45,pass,Pass Complete,Chiefs,2,10,48,48,"{'Colts': 37, 'Chiefs': 6}",0,11
+99,3,00:16,33,run,Run,Chiefs,3,2,48,56,"{'Colts': 37, 'Chiefs': 6}",8,11
+100,4,15:00,43,pass,Pass Complete,Chiefs,4,2,56,56,"{'Colts': 37, 'Chiefs': 6}",0,11
+101,4,14:17,5,pass,Pass Incomplete,Chiefs,1,10,56,44,"{'Colts': 37, 'Chiefs': 6}",0,11
+102,4,14:12,51,pass,Pass Complete (Big Play),Colts,1,10,44,80,"{'Colts': 37, 'Chiefs': 6}",36,11
+103,4,13:21,49,pass,Pass Complete,Colts,2,8,80,82,"{'Colts': 37, 'Chiefs': 6}",2,11
+104,4,12:32,8,pass,Pass Incomplete,Colts,3,8,82,82,"{'Colts': 37, 'Chiefs': 6}",0,12
+105,4,12:24,35,run,Run,Colts,1,10,82,98,"{'Colts': 37, 'Chiefs': 6}",16,11
+106,4,11:49,45,run,Run,Colts,1,10,98,25,"{'Colts': 44, 'Chiefs': 6}",12,11
+107,4,11:04,39,pass,Pass Complete (Big Play),Chiefs,1,10,25,64,"{'Colts': 44, 'Chiefs': 6}",39,11
+108,4,10:25,6,pass,Pass Incomplete,Chiefs,2,10,64,64,"{'Colts': 44, 'Chiefs': 6}",0,10
+109,4,10:19,39,pass,Pass Complete,Chiefs,3,10,64,64,"{'Colts': 44, 'Chiefs': 6}",0,11
+110,4,09:40,10,pass,Pass Incomplete,Chiefs,4,10,64,64,"{'Colts': 44, 'Chiefs': 6}",0,10
+111,4,09:30,10,kick,Field Goal Good,Chiefs,1,10,64,25,"{'Colts': 44, 'Chiefs': 9}",0,10
+112,4,09:20,44,run,Run,Colts,1,10,25,36,"{'Colts': 44, 'Chiefs': 9}",11,11
+113,4,08:36,35,run,Run,Colts,1,10,36,47,"{'Colts': 44, 'Chiefs': 9}",11,10
+114,4,08:01,47,pass,Pass Complete,Colts,2,10,47,47,"{'Colts': 44, 'Chiefs': 9}",0,11
+115,4,07:14,7,pass,Pass Incomplete,Colts,3,10,47,47,"{'Colts': 44, 'Chiefs': 9}",0,11
+116,4,07:07,48,run,Run,Colts,1,10,47,57,"{'Colts': 44, 'Chiefs': 9}",10,10
+117,4,06:19,6,pass,Pass Incomplete,Colts,2,10,57,57,"{'Colts': 44, 'Chiefs': 9}",0,10
+118,4,06:13,10,pass,Pass Incomplete,Colts,3,10,57,57,"{'Colts': 44, 'Chiefs': 9}",0,11
+119,4,06:03,32,run,Run,Colts,1,10,57,73,"{'Colts': 44, 'Chiefs': 9}",16,11
+120,4,05:31,10,pass,Pass Incomplete,Colts,2,10,73,73,"{'Colts': 44, 'Chiefs': 9}",0,11
+121,4,05:21,32,run,Run,Colts,1,10,73,90,"{'Colts': 44, 'Chiefs': 9}",17,11
+122,4,04:49,6,pass,Pass Incomplete,Colts,2,10,90,90,"{'Colts': 44, 'Chiefs': 9}",0,10
+123,4,04:43,8,pass,Pass Incomplete,Colts,3,10,90,90,"{'Colts': 44, 'Chiefs': 9}",0,10
+124,4,04:35,35,pass,Pass Complete,Colts,4,10,90,90,"{'Colts': 44, 'Chiefs': 9}",0,10
+125,4,04:00,9,kick,Field Goal Good,Colts,1,10,90,25,"{'Colts': 47, 'Chiefs': 9}",0,11
+126,4,03:51,44,pass,Pass Complete,Chiefs,2,10,25,25,"{'Colts': 47, 'Chiefs': 9}",0,10
+127,4,03:07,10,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Colts': 47, 'Chiefs': 9}",0,10
+128,4,02:57,39,run,Run,Chiefs,1,10,25,39,"{'Colts': 47, 'Chiefs': 9}",14,11
+129,4,02:18,43,pass,Pass Complete (Big Play),Chiefs,1,10,39,64,"{'Colts': 47, 'Chiefs': 9}",25,11
+130,4,01:35,30,run,Run,Chiefs,1,10,64,77,"{'Colts': 47, 'Chiefs': 9}",13,11
+131,4,01:05,9,pass,Pass Incomplete,Chiefs,2,10,77,77,"{'Colts': 47, 'Chiefs': 9}",0,11
+132,4,00:56,40,run,Run,Chiefs,1,10,77,87,"{'Colts': 47, 'Chiefs': 9}",10,11
+133,4,00:16,30,run,Run,Chiefs,2,6,87,91,"{'Colts': 47, 'Chiefs': 9}",4,11

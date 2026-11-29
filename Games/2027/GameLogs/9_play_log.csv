@@ -1,0 +1,139 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,pass,Pass Complete,Patriots,2,10,25,25,"{'Patriots': 0, 'Titans': 0}",0,10
+2,1,14:25,51,pass,Pass Complete,Patriots,3,10,25,25,"{'Patriots': 0, 'Titans': 0}",0,10
+3,1,13:34,35,pass,Pass Complete,Patriots,4,10,25,25,"{'Patriots': 0, 'Titans': 0}",0,11
+4,1,12:59,5,punt,Punt Touchback,Patriots,1,10,25,20,"{'Patriots': 0, 'Titans': 0}",0,10
+5,1,12:54,36,run,Run,Titans,1,10,20,31,"{'Patriots': 0, 'Titans': 0}",11,10
+6,1,12:18,8,pass,Pass Incomplete,Titans,2,10,31,31,"{'Patriots': 0, 'Titans': 0}",0,10
+7,1,12:10,9,pass,Pass Incomplete,Titans,3,10,31,31,"{'Patriots': 0, 'Titans': 0}",0,11
+8,1,12:01,30,run,Run,Titans,1,10,31,44,"{'Patriots': 0, 'Titans': 0}",13,11
+9,1,11:31,37,run,Run,Titans,1,10,44,62,"{'Patriots': 0, 'Titans': 0}",18,11
+10,1,10:54,6,pass,Pass Incomplete,Titans,2,10,62,62,"{'Patriots': 0, 'Titans': 0}",0,11
+11,1,10:48,35,run,Run,Titans,3,5,62,67,"{'Patriots': 0, 'Titans': 0}",5,11
+12,1,10:13,8,pass,Pass Incomplete,Titans,4,5,67,67,"{'Patriots': 0, 'Titans': 0}",0,11
+13,1,10:05,7,kick,Field Goal Good,Titans,1,10,67,25,"{'Patriots': 0, 'Titans': 3}",0,11
+14,1,09:58,7,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 0, 'Titans': 3}",0,11
+15,1,09:51,6,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Patriots': 0, 'Titans': 3}",0,11
+16,1,09:45,35,pass,Pass Complete,Patriots,4,10,25,25,"{'Patriots': 0, 'Titans': 3}",0,11
+17,1,09:10,10,punt,Punt Touchback,Patriots,1,10,25,20,"{'Patriots': 0, 'Titans': 3}",0,11
+18,1,09:00,37,pass,Pass Complete,Titans,2,9,20,21,"{'Patriots': 0, 'Titans': 3}",1,11
+19,1,08:23,46,pass,Pass Complete,Titans,3,9,21,21,"{'Patriots': 0, 'Titans': 3}",0,11
+20,1,07:37,37,pass,Pass Complete,Titans,4,9,21,21,"{'Patriots': 0, 'Titans': 3}",0,11
+21,1,07:00,8,punt,Punt Touchback,Titans,1,10,21,20,"{'Patriots': 0, 'Titans': 3}",0,12
+22,1,06:52,36,run,Run,Patriots,1,10,20,36,"{'Patriots': 0, 'Titans': 3}",16,11
+23,1,06:16,6,pass,Pass Incomplete,Patriots,2,10,36,36,"{'Patriots': 0, 'Titans': 3}",0,11
+24,1,06:10,39,run,Run,Patriots,3,1,36,45,"{'Patriots': 0, 'Titans': 3}",9,10
+25,1,05:31,48,run,Run,Patriots,1,10,45,57,"{'Patriots': 0, 'Titans': 3}",12,12
+26,1,04:43,46,pass,Pass Complete,Patriots,2,10,57,57,"{'Patriots': 0, 'Titans': 3}",0,11
+27,1,03:57,10,pass,Pass Incomplete,Patriots,3,10,57,57,"{'Patriots': 0, 'Titans': 3}",0,11
+28,1,03:47,9,pass,Pass Incomplete,Patriots,4,10,57,57,"{'Patriots': 0, 'Titans': 3}",0,11
+29,1,03:38,10,kick,Field Goal Good,Patriots,1,10,57,25,"{'Patriots': 3, 'Titans': 3}",0,11
+30,1,03:28,6,pass,Pass Incomplete,Titans,2,10,25,25,"{'Patriots': 3, 'Titans': 3}",0,11
+31,1,03:22,51,pass,Pass Complete,Titans,3,10,25,25,"{'Patriots': 3, 'Titans': 3}",0,11
+32,1,02:31,5,pass,Pass Incomplete,Titans,4,10,25,25,"{'Patriots': 3, 'Titans': 3}",0,11
+33,1,02:26,10,punt,Punt Touchback,Titans,1,10,25,20,"{'Patriots': 3, 'Titans': 3}",0,11
+34,1,02:16,44,run,Run,Patriots,2,7,20,23,"{'Patriots': 3, 'Titans': 3}",3,11
+35,1,01:32,32,run,Run,Patriots,1,10,23,33,"{'Patriots': 3, 'Titans': 3}",10,12
+36,1,01:00,7,pass,Pass Incomplete,Patriots,2,10,33,33,"{'Patriots': 3, 'Titans': 3}",0,11
+37,1,00:53,37,pass,Pass Complete,Patriots,3,10,33,33,"{'Patriots': 3, 'Titans': 3}",0,10
+38,1,00:16,44,run,Run,Patriots,1,10,33,46,"{'Patriots': 3, 'Titans': 3}",13,10
+39,2,15:00,49,run,Run,Patriots,1,10,46,56,"{'Patriots': 3, 'Titans': 3}",10,11
+40,2,14:11,9,pass,Pass Incomplete,Patriots,2,10,56,56,"{'Patriots': 3, 'Titans': 3}",0,11
+41,2,14:02,53,pass,Pass Complete,Patriots,3,10,56,56,"{'Patriots': 3, 'Titans': 3}",0,11
+42,2,13:09,32,run,Run,Patriots,4,5,56,61,"{'Patriots': 3, 'Titans': 3}",5,11
+43,2,12:37,9,kick,Field Goal Missed,Patriots,1,10,61,25,"{'Patriots': 3, 'Titans': 3}",0,11
+44,2,12:28,30,run,Run,Titans,1,10,25,40,"{'Patriots': 3, 'Titans': 3}",15,10
+45,2,11:58,50,run,Run,Titans,2,2,40,48,"{'Patriots': 3, 'Titans': 3}",8,11
+46,2,11:08,8,pass,Pass Incomplete,Titans,3,2,48,48,"{'Patriots': 3, 'Titans': 3}",0,11
+47,2,11:00,51,pass,Pass Complete,Titans,4,2,48,48,"{'Patriots': 3, 'Titans': 3}",0,12
+48,2,10:09,33,run,Run,Titans,1,10,48,60,"{'Patriots': 3, 'Titans': 3}",12,11
+49,2,09:36,51,pass,Pass Complete,Titans,2,10,60,60,"{'Patriots': 3, 'Titans': 3}",0,10
+50,2,08:45,47,run,Run,Titans,1,10,60,72,"{'Patriots': 3, 'Titans': 3}",12,11
+51,2,07:58,45,pass,Pass Complete (Big Play),Titans,1,10,72,25,"{'Patriots': 3, 'Titans': 10}",29,11
+52,2,07:13,39,run,Run,Patriots,1,10,25,37,"{'Patriots': 3, 'Titans': 10}",12,11
+53,2,06:34,50,run,Run,Patriots,1,10,37,51,"{'Patriots': 3, 'Titans': 10}",14,11
+54,2,05:44,7,pass,Pass Incomplete,Patriots,2,10,51,51,"{'Patriots': 3, 'Titans': 10}",0,11
+55,2,05:37,36,run,Run,Patriots,3,3,51,58,"{'Patriots': 3, 'Titans': 10}",7,10
+56,2,05:01,9,pass,Pass Incomplete,Patriots,4,3,58,58,"{'Patriots': 3, 'Titans': 10}",0,12
+57,2,04:52,8,kick,Field Goal Good,Patriots,1,10,58,25,"{'Patriots': 6, 'Titans': 10}",0,11
+58,2,04:44,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Patriots': 6, 'Titans': 10}",0,10
+59,2,04:37,10,pass,Pass Incomplete,Titans,3,10,25,25,"{'Patriots': 6, 'Titans': 10}",0,11
+60,2,04:27,8,pass,Pass Incomplete,Titans,4,10,25,25,"{'Patriots': 6, 'Titans': 10}",0,11
+61,2,04:19,6,punt,Punt Touchback,Titans,1,10,25,20,"{'Patriots': 6, 'Titans': 10}",0,11
+62,2,04:13,9,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 6, 'Titans': 10}",0,10
+63,2,04:04,7,pass,Pass Incomplete,Patriots,3,10,20,20,"{'Patriots': 6, 'Titans': 10}",0,10
+64,2,03:57,8,pass,Pass Incomplete,Patriots,4,10,20,20,"{'Patriots': 6, 'Titans': 10}",0,11
+65,2,03:49,9,punt,Punt Touchback,Patriots,1,10,20,20,"{'Patriots': 6, 'Titans': 10}",0,11
+66,2,03:40,9,pass,Pass Incomplete,Titans,2,10,20,20,"{'Patriots': 6, 'Titans': 10}",0,11
+67,2,03:31,43,run,Run,Titans,1,10,20,38,"{'Patriots': 6, 'Titans': 10}",18,11
+68,2,02:48,7,pass,Pass Incomplete,Titans,2,10,38,38,"{'Patriots': 6, 'Titans': 10}",0,11
+69,2,02:41,34,run,Run,Titans,1,10,38,52,"{'Patriots': 6, 'Titans': 10}",14,11
+70,2,02:07,40,run,Run,Titans,1,10,52,63,"{'Patriots': 6, 'Titans': 10}",11,11
+71,2,01:27,52,pass,Pass Complete,Titans,2,10,63,63,"{'Patriots': 6, 'Titans': 10}",0,11
+72,2,00:35,39,pass,Pass Complete (Big Play),Titans,1,10,63,95,"{'Patriots': 6, 'Titans': 10}",32,10
+73,3,15:00,37,run,Run,Titans,1,10,95,25,"{'Patriots': 6, 'Titans': 17}",12,11
+74,3,14:23,8,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 6, 'Titans': 17}",0,11
+75,3,14:15,36,pass,Pass Complete,Patriots,3,10,25,25,"{'Patriots': 6, 'Titans': 17}",0,11
+76,3,13:39,37,pass,Pass Complete,Patriots,4,4,25,31,"{'Patriots': 6, 'Titans': 17}",6,11
+77,3,13:02,7,punt,Punt Touchback,Patriots,1,10,31,20,"{'Patriots': 6, 'Titans': 17}",0,11
+78,3,12:55,6,pass,Pass Incomplete,Titans,2,10,20,20,"{'Patriots': 6, 'Titans': 17}",0,10
+79,3,12:49,7,pass,Pass Incomplete,Titans,3,10,20,20,"{'Patriots': 6, 'Titans': 17}",0,11
+80,3,12:42,8,pass,Pass Incomplete,Titans,4,10,20,20,"{'Patriots': 6, 'Titans': 17}",0,11
+81,3,12:34,6,punt,Punt Touchback,Titans,1,10,20,20,"{'Patriots': 6, 'Titans': 17}",0,11
+82,3,12:28,35,run,Run,Patriots,2,3,20,27,"{'Patriots': 6, 'Titans': 17}",7,10
+83,3,11:53,40,run,Run,Patriots,1,10,27,36,"{'Patriots': 6, 'Titans': 17}",9,11
+84,3,11:13,33,run,Run,Patriots,1,10,36,53,"{'Patriots': 6, 'Titans': 17}",17,11
+85,3,10:40,10,pass,Pass Incomplete,Patriots,2,10,53,53,"{'Patriots': 6, 'Titans': 17}",0,11
+86,3,10:30,5,pass,Pass Incomplete,Patriots,3,10,53,53,"{'Patriots': 6, 'Titans': 17}",0,11
+87,3,10:25,5,pass,Pass Incomplete,Patriots,4,10,53,53,"{'Patriots': 6, 'Titans': 17}",0,11
+88,3,10:20,8,punt,Punt Touchback,Patriots,1,10,53,20,"{'Patriots': 6, 'Titans': 17}",0,11
+89,3,10:12,35,pass,Pass Complete,Titans,2,10,20,20,"{'Patriots': 6, 'Titans': 17}",0,11
+90,3,09:37,47,pass,Pass Complete (Big Play),Titans,1,10,20,48,"{'Patriots': 6, 'Titans': 17}",28,11
+91,3,08:50,35,pass,Pass Complete,Titans,2,10,48,48,"{'Patriots': 6, 'Titans': 17}",0,11
+92,3,08:15,35,run,Run,Titans,1,10,48,62,"{'Patriots': 6, 'Titans': 17}",14,11
+93,3,07:40,48,run,Run,Titans,1,10,62,77,"{'Patriots': 6, 'Titans': 17}",15,11
+94,3,06:52,10,pass,Pass Incomplete,Titans,2,10,77,77,"{'Patriots': 6, 'Titans': 17}",0,10
+95,3,06:42,51,pass,Pass Complete (Big Play),Titans,1,10,77,25,"{'Patriots': 6, 'Titans': 24}",30,11
+96,3,05:51,35,pass,Pass Complete,Patriots,2,10,25,25,"{'Patriots': 6, 'Titans': 24}",0,11
+97,3,05:16,45,run,Run,Patriots,1,10,25,39,"{'Patriots': 6, 'Titans': 24}",14,10
+98,3,04:31,37,pass,Pass Complete,Patriots,2,10,39,39,"{'Patriots': 6, 'Titans': 24}",0,11
+99,3,03:54,5,pass,Pass Incomplete,Patriots,3,10,39,39,"{'Patriots': 6, 'Titans': 24}",0,11
+100,3,03:49,46,run,Run,Patriots,4,4,39,45,"{'Patriots': 6, 'Titans': 24}",6,11
+101,3,03:03,9,punt,Punt Touchback,Patriots,1,10,45,20,"{'Patriots': 6, 'Titans': 24}",0,11
+102,3,02:54,39,run,Run,Titans,1,10,20,36,"{'Patriots': 6, 'Titans': 24}",16,11
+103,3,02:15,37,pass,Pass Complete (Big Play),Titans,1,10,36,65,"{'Patriots': 6, 'Titans': 24}",29,11
+104,3,01:38,10,pass,Pass Incomplete,Titans,2,10,65,65,"{'Patriots': 6, 'Titans': 24}",0,11
+105,3,01:28,48,run,Run,Titans,1,10,65,79,"{'Patriots': 6, 'Titans': 24}",14,11
+106,3,00:40,52,pass,Pass Complete,Titans,2,10,79,79,"{'Patriots': 6, 'Titans': 24}",0,11
+107,4,15:00,35,run,Run,Titans,3,1,79,88,"{'Patriots': 6, 'Titans': 24}",9,10
+108,4,14:25,31,run,Run,Titans,1,10,88,25,"{'Patriots': 6, 'Titans': 31}",17,22
+109,4,13:54,48,run,Run,Patriots,1,10,25,37,"{'Patriots': 6, 'Titans': 31}",12,10
+110,4,13:06,53,pass,Pass Complete,Patriots,2,10,37,37,"{'Patriots': 6, 'Titans': 31}",0,11
+111,4,12:13,49,pass,Pass Complete,Patriots,1,10,37,47,"{'Patriots': 6, 'Titans': 31}",10,10
+112,4,11:24,8,pass,Pass Incomplete,Patriots,2,10,47,47,"{'Patriots': 6, 'Titans': 31}",0,11
+113,4,11:16,5,pass,Pass Incomplete,Patriots,3,10,47,47,"{'Patriots': 6, 'Titans': 31}",0,11
+114,4,11:11,30,run,Run,Patriots,1,10,47,64,"{'Patriots': 6, 'Titans': 31}",17,11
+115,4,10:41,35,run,Run,Patriots,2,6,64,68,"{'Patriots': 6, 'Titans': 31}",4,11
+116,4,10:06,42,run,Run,Patriots,1,10,68,81,"{'Patriots': 6, 'Titans': 31}",13,11
+117,4,09:24,39,run,Run,Patriots,2,3,81,88,"{'Patriots': 6, 'Titans': 31}",7,11
+118,4,08:45,33,run,Run,Patriots,1,10,88,93,"{'Patriots': 6, 'Titans': 31}",5,12
+119,4,08:12,36,run,Run,Patriots,1,10,93,25,"{'Patriots': 13, 'Titans': 31}",12,11
+120,4,07:36,44,run,Run,Titans,1,10,25,36,"{'Patriots': 13, 'Titans': 31}",11,11
+121,4,06:52,10,pass,Pass Incomplete,Titans,2,10,36,36,"{'Patriots': 13, 'Titans': 31}",0,10
+122,4,06:42,32,run,Run,Titans,1,10,36,47,"{'Patriots': 13, 'Titans': 31}",11,10
+123,4,06:10,5,pass,Pass Incomplete,Titans,2,10,47,47,"{'Patriots': 13, 'Titans': 31}",0,11
+124,4,06:05,55,pass,Pass Complete,Titans,3,10,47,47,"{'Patriots': 13, 'Titans': 31}",0,11
+125,4,05:10,10,pass,Pass Incomplete,Titans,4,10,47,47,"{'Patriots': 13, 'Titans': 31}",0,11
+126,4,05:00,10,punt,Punt Touchback,Titans,1,10,47,20,"{'Patriots': 13, 'Titans': 31}",0,11
+127,4,04:50,6,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 13, 'Titans': 31}",0,11
+128,4,04:44,40,pass,Pass Complete,Patriots,3,10,20,20,"{'Patriots': 13, 'Titans': 31}",0,11
+129,4,04:04,5,pass,Pass Incomplete,Patriots,4,10,20,20,"{'Patriots': 13, 'Titans': 31}",0,11
+130,4,03:59,6,punt,Punt Touchback,Patriots,1,10,20,20,"{'Patriots': 13, 'Titans': 31}",0,11
+131,4,03:53,33,run,Run,Titans,1,10,20,30,"{'Patriots': 13, 'Titans': 31}",10,11
+132,4,03:20,54,pass,Pass Complete,Titans,2,10,30,30,"{'Patriots': 13, 'Titans': 31}",0,10
+133,4,02:26,40,pass,Pass Complete,Titans,3,10,30,30,"{'Patriots': 13, 'Titans': 31}",0,11
+134,4,01:46,50,pass,Pass Complete,Titans,4,10,30,30,"{'Patriots': 13, 'Titans': 31}",0,11
+135,4,00:56,6,punt,Punt Touchback,Titans,1,10,30,20,"{'Patriots': 13, 'Titans': 31}",0,11
+136,4,00:50,9,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 13, 'Titans': 31}",0,11
+137,4,00:41,9,pass,Pass Incomplete,Patriots,3,10,20,20,"{'Patriots': 13, 'Titans': 31}",0,11
+138,4,00:32,43,run,Run,Patriots,4,3,20,27,"{'Patriots': 13, 'Titans': 31}",7,11

@@ -1,0 +1,114 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,42,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 0, 'Chargers': 0}",0,10
+2,1,14:18,49,run,Run,Bengals,1,10,25,42,"{'Bengals': 0, 'Chargers': 0}",17,11
+3,1,13:29,52,pass,Pass Complete,Bengals,2,10,42,42,"{'Bengals': 0, 'Chargers': 0}",0,11
+4,1,12:37,44,run,Run,Bengals,3,2,42,50,"{'Bengals': 0, 'Chargers': 0}",8,10
+5,1,11:53,8,pass,Pass Incomplete,Bengals,4,2,50,50,"{'Bengals': 0, 'Chargers': 0}",0,11
+6,1,11:45,44,run,Run,Bengals,1,10,50,68,"{'Bengals': 0, 'Chargers': 0}",18,11
+7,1,11:01,39,run,Run,Bengals,1,10,68,87,"{'Bengals': 0, 'Chargers': 0}",19,11
+8,1,10:22,10,pass,Pass Incomplete,Bengals,2,10,87,87,"{'Bengals': 0, 'Chargers': 0}",0,11
+9,1,10:12,39,pass,Pass Complete,Bengals,3,9,87,88,"{'Bengals': 0, 'Chargers': 0}",1,11
+10,1,09:33,41,run,Run,Bengals,1,10,88,25,"{'Bengals': 7, 'Chargers': 0}",14,11
+11,1,08:52,9,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Bengals': 7, 'Chargers': 0}",0,10
+12,1,08:43,49,run,Run,Chargers,1,10,25,40,"{'Bengals': 7, 'Chargers': 0}",15,11
+13,1,07:54,35,run,Run,Chargers,2,1,40,49,"{'Bengals': 7, 'Chargers': 0}",9,11
+14,1,07:19,10,pass,Pass Incomplete,Chargers,3,1,49,49,"{'Bengals': 7, 'Chargers': 0}",0,12
+15,1,07:09,32,run,Run,Chargers,1,10,49,62,"{'Bengals': 7, 'Chargers': 0}",13,12
+16,1,06:37,48,run,Run,Chargers,1,10,62,72,"{'Bengals': 7, 'Chargers': 0}",10,11
+17,1,05:49,42,pass,Pass Complete,Chargers,2,10,72,72,"{'Bengals': 7, 'Chargers': 0}",0,10
+18,1,05:07,6,pass,Pass Incomplete,Chargers,3,10,72,72,"{'Bengals': 7, 'Chargers': 0}",0,10
+19,1,05:01,30,run,Run,Chargers,1,10,72,88,"{'Bengals': 7, 'Chargers': 0}",16,10
+20,1,04:31,49,pass,Pass Complete,Chargers,2,10,88,88,"{'Bengals': 7, 'Chargers': 0}",0,11
+21,1,03:42,10,pass,Pass Incomplete,Chargers,3,10,88,88,"{'Bengals': 7, 'Chargers': 0}",0,11
+22,1,03:32,41,run,Run,Chargers,1,10,88,25,"{'Bengals': 7, 'Chargers': 7}",12,11
+23,1,02:51,53,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 7, 'Chargers': 7}",0,10
+24,1,01:58,44,pass,Pass Complete,Bengals,3,6,25,29,"{'Bengals': 7, 'Chargers': 7}",4,11
+25,1,01:14,54,pass,Pass Complete,Bengals,4,6,29,29,"{'Bengals': 7, 'Chargers': 7}",0,11
+26,1,00:20,5,punt,Punt Touchback,Bengals,1,10,29,20,"{'Bengals': 7, 'Chargers': 7}",0,11
+27,1,00:15,37,run,Run,Chargers,1,10,20,32,"{'Bengals': 7, 'Chargers': 7}",12,11
+28,2,15:00,35,run,Run,Chargers,2,2,32,40,"{'Bengals': 7, 'Chargers': 7}",8,11
+29,2,14:25,40,pass,Pass Complete,Chargers,1,10,40,42,"{'Bengals': 7, 'Chargers': 7}",2,11
+30,2,13:45,42,run,Run,Chargers,1,10,42,53,"{'Bengals': 7, 'Chargers': 7}",11,10
+31,2,13:03,53,pass,Pass Complete,Chargers,2,10,53,53,"{'Bengals': 7, 'Chargers': 7}",0,11
+32,2,12:10,36,run,Run,Chargers,1,10,53,70,"{'Bengals': 7, 'Chargers': 7}",17,11
+33,2,11:34,42,run,Run,Chargers,2,1,70,79,"{'Bengals': 7, 'Chargers': 7}",9,11
+34,2,10:52,30,run,Run,Chargers,1,10,79,96,"{'Bengals': 7, 'Chargers': 7}",17,22
+35,2,10:22,48,pass,Pass Complete,Chargers,2,10,96,96,"{'Bengals': 7, 'Chargers': 7}",0,11
+36,2,09:34,43,pass,Pass Complete,Chargers,3,10,96,96,"{'Bengals': 7, 'Chargers': 7}",0,11
+37,2,08:51,50,pass,Pass Complete,Chargers,4,10,96,96,"{'Bengals': 7, 'Chargers': 7}",0,11
+38,2,08:01,8,kick,Field Goal Good,Chargers,1,10,96,25,"{'Bengals': 7, 'Chargers': 10}",0,10
+39,2,07:53,44,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 7, 'Chargers': 10}",0,11
+40,2,07:09,10,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Bengals': 7, 'Chargers': 10}",0,11
+41,2,06:59,10,pass,Pass Incomplete,Bengals,4,10,25,25,"{'Bengals': 7, 'Chargers': 10}",0,10
+42,2,06:49,10,punt,Punt Touchback,Bengals,1,10,25,20,"{'Bengals': 7, 'Chargers': 10}",0,10
+43,2,06:39,34,run,Run,Chargers,1,10,20,33,"{'Bengals': 7, 'Chargers': 10}",13,11
+44,2,06:05,30,run,Run,Chargers,1,10,33,45,"{'Bengals': 7, 'Chargers': 10}",12,11
+45,2,05:35,36,run,Run,Chargers,1,10,45,60,"{'Bengals': 7, 'Chargers': 10}",15,11
+46,2,04:59,39,run,Run,Chargers,2,1,60,69,"{'Bengals': 7, 'Chargers': 10}",9,11
+47,2,04:20,32,run,Run,Chargers,1,10,69,83,"{'Bengals': 7, 'Chargers': 10}",14,11
+48,2,03:48,43,run,Run,Chargers,1,10,83,96,"{'Bengals': 7, 'Chargers': 10}",13,11
+49,2,03:05,49,run,Run,Chargers,1,10,96,25,"{'Bengals': 7, 'Chargers': 17}",11,10
+50,2,02:16,42,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 7, 'Chargers': 17}",0,11
+51,2,01:34,5,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Bengals': 7, 'Chargers': 17}",0,11
+52,2,01:29,34,run,Run,Bengals,1,10,25,42,"{'Bengals': 7, 'Chargers': 17}",17,10
+53,2,00:55,10,pass,Pass Incomplete,Bengals,2,10,42,42,"{'Bengals': 7, 'Chargers': 17}",0,11
+54,2,00:45,9,pass,Pass Incomplete,Bengals,3,10,42,42,"{'Bengals': 7, 'Chargers': 17}",0,11
+55,2,00:36,6,pass,Pass Incomplete,Bengals,4,10,42,42,"{'Bengals': 7, 'Chargers': 17}",0,11
+56,2,00:30,10,punt,Punt Touchback,Bengals,1,10,42,20,"{'Bengals': 7, 'Chargers': 17}",0,11
+57,2,00:20,39,run,Run,Chargers,2,2,20,28,"{'Bengals': 7, 'Chargers': 17}",8,10
+58,3,15:00,9,pass,Pass Incomplete,Chargers,3,2,28,28,"{'Bengals': 7, 'Chargers': 17}",0,12
+59,3,14:51,42,run,Run,Chargers,1,10,28,37,"{'Bengals': 7, 'Chargers': 17}",9,12
+60,3,14:09,9,pass,Pass Incomplete,Chargers,2,10,37,37,"{'Bengals': 7, 'Chargers': 17}",0,10
+61,3,14:00,48,pass,Pass Complete (Big Play),Chargers,1,10,37,52,"{'Bengals': 7, 'Chargers': 17}",15,11
+62,3,13:12,44,pass,Pass Complete,Chargers,2,10,52,52,"{'Bengals': 7, 'Chargers': 17}",0,11
+63,3,12:28,9,pass,Pass Incomplete,Chargers,3,10,52,52,"{'Bengals': 7, 'Chargers': 17}",0,11
+64,3,12:19,9,pass,Pass Incomplete,Chargers,4,10,52,52,"{'Bengals': 7, 'Chargers': 17}",0,11
+65,3,12:10,10,punt,Punt Touchback,Chargers,1,10,52,20,"{'Bengals': 7, 'Chargers': 17}",0,11
+66,3,12:00,35,pass,Pass Complete (Big Play),Bengals,1,10,20,36,"{'Bengals': 7, 'Chargers': 17}",16,10
+67,3,11:25,45,pass,Pass Complete,Bengals,2,10,36,36,"{'Bengals': 7, 'Chargers': 17}",0,10
+68,3,10:40,38,run,Run,Bengals,1,10,36,53,"{'Bengals': 7, 'Chargers': 17}",17,11
+69,3,10:02,52,pass,Pass Complete,Bengals,2,5,53,58,"{'Bengals': 7, 'Chargers': 17}",5,11
+70,3,09:10,46,run,Run,Bengals,1,10,58,71,"{'Bengals': 7, 'Chargers': 17}",13,11
+71,3,08:24,31,run,Run,Bengals,1,10,71,84,"{'Bengals': 7, 'Chargers': 17}",13,11
+72,3,07:53,7,pass,Pass Incomplete,Bengals,2,10,84,84,"{'Bengals': 7, 'Chargers': 17}",0,11
+73,3,07:46,47,pass,Pass Complete,Bengals,3,10,84,84,"{'Bengals': 7, 'Chargers': 17}",0,11
+74,3,06:59,45,run,Run,Bengals,1,10,84,94,"{'Bengals': 7, 'Chargers': 17}",10,10
+75,3,06:14,9,pass,Pass Incomplete,Bengals,2,10,94,94,"{'Bengals': 7, 'Chargers': 17}",0,10
+76,3,06:05,54,pass,Pass Complete,Bengals,3,10,94,94,"{'Bengals': 7, 'Chargers': 17}",0,11
+77,3,05:11,49,run,Run,Bengals,1,10,94,25,"{'Bengals': 14, 'Chargers': 17}",9,11
+78,3,04:22,42,run,Run,Chargers,1,10,25,40,"{'Bengals': 14, 'Chargers': 17}",15,11
+79,3,03:40,39,pass,Pass Complete,Chargers,2,10,40,40,"{'Bengals': 14, 'Chargers': 17}",0,11
+80,3,03:01,8,pass,Pass Incomplete,Chargers,3,10,40,40,"{'Bengals': 14, 'Chargers': 17}",0,11
+81,3,02:53,40,run,Run,Chargers,1,10,40,57,"{'Bengals': 14, 'Chargers': 17}",17,10
+82,3,02:13,49,run,Run,Chargers,1,10,57,70,"{'Bengals': 14, 'Chargers': 17}",13,10
+83,3,01:24,48,pass,Pass Complete,Chargers,2,10,70,70,"{'Bengals': 14, 'Chargers': 17}",0,10
+84,3,00:36,37,run,Run,Chargers,1,10,70,89,"{'Bengals': 14, 'Chargers': 17}",19,11
+85,4,15:00,51,pass,Pass Complete,Chargers,2,10,89,89,"{'Bengals': 14, 'Chargers': 17}",0,11
+86,4,14:09,9,pass,Pass Incomplete,Chargers,3,10,89,89,"{'Bengals': 14, 'Chargers': 17}",0,10
+87,4,14:00,47,run,Run,Chargers,4,7,89,92,"{'Bengals': 14, 'Chargers': 17}",3,11
+88,4,13:13,7,kick,Field Goal Good,Chargers,1,10,92,25,"{'Bengals': 14, 'Chargers': 20}",0,11
+89,4,13:06,51,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 14, 'Chargers': 20}",0,10
+90,4,12:15,48,run,Run,Bengals,1,10,25,42,"{'Bengals': 14, 'Chargers': 20}",17,10
+91,4,11:27,10,pass,Pass Incomplete,Bengals,2,10,42,42,"{'Bengals': 14, 'Chargers': 20}",0,11
+92,4,11:17,33,run,Run,Bengals,1,10,42,54,"{'Bengals': 14, 'Chargers': 20}",12,11
+93,4,10:44,7,pass,Pass Incomplete,Bengals,2,10,54,54,"{'Bengals': 14, 'Chargers': 20}",0,11
+94,4,10:37,54,pass,Pass Complete,Bengals,3,10,54,54,"{'Bengals': 14, 'Chargers': 20}",0,11
+95,4,09:43,6,pass,Pass Incomplete,Bengals,4,10,54,54,"{'Bengals': 14, 'Chargers': 20}",0,11
+96,4,09:37,6,punt,Punt Touchback,Bengals,1,10,54,20,"{'Bengals': 14, 'Chargers': 20}",0,11
+97,4,09:31,39,pass,Pass Complete,Chargers,2,10,20,20,"{'Bengals': 14, 'Chargers': 20}",0,11
+98,4,08:52,55,pass,Pass Complete,Chargers,3,10,20,20,"{'Bengals': 14, 'Chargers': 20}",0,11
+99,4,07:57,50,pass,Pass Complete (Big Play),Chargers,1,10,20,41,"{'Bengals': 14, 'Chargers': 20}",21,10
+100,4,07:07,10,pass,Pass Incomplete,Chargers,2,10,41,41,"{'Bengals': 14, 'Chargers': 20}",0,11
+101,4,06:57,31,run,Run,Chargers,1,10,41,53,"{'Bengals': 14, 'Chargers': 20}",12,11
+102,4,06:26,53,pass,Pass Complete,Chargers,2,10,53,53,"{'Bengals': 14, 'Chargers': 20}",0,11
+103,4,05:33,32,run,Run,Chargers,1,10,53,69,"{'Bengals': 14, 'Chargers': 20}",16,11
+104,4,05:01,47,run,Run,Chargers,1,10,69,82,"{'Bengals': 14, 'Chargers': 20}",13,11
+105,4,04:14,7,pass,Pass Incomplete,Chargers,2,10,82,82,"{'Bengals': 14, 'Chargers': 20}",0,11
+106,4,04:07,10,pass,Pass Incomplete,Chargers,3,10,82,82,"{'Bengals': 14, 'Chargers': 20}",0,11
+107,4,03:57,47,run,Run,Chargers,1,10,82,97,"{'Bengals': 14, 'Chargers': 20}",15,11
+108,4,03:10,36,pass,Pass Complete,Chargers,1,10,97,25,"{'Bengals': 14, 'Chargers': 27}",3,10
+109,4,02:34,7,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 14, 'Chargers': 27}",0,11
+110,4,02:27,42,pass,Pass Complete,Bengals,3,10,25,25,"{'Bengals': 14, 'Chargers': 27}",0,11
+111,4,01:45,48,run,Run,Bengals,1,10,25,41,"{'Bengals': 14, 'Chargers': 27}",16,11
+112,4,00:57,49,run,Run,Bengals,1,10,41,54,"{'Bengals': 14, 'Chargers': 27}",13,10
+113,4,00:08,8,pass,Pass Incomplete,Bengals,2,10,54,54,"{'Bengals': 14, 'Chargers': 27}",0,11

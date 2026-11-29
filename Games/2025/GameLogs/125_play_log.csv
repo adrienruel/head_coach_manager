@@ -1,0 +1,138 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 0, 'Eagles': 0}",0,10
+2,1,14:50,10,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 0, 'Eagles': 0}",0,11
+3,1,14:40,43,run,Run,Texans,1,10,25,41,"{'Texans': 0, 'Eagles': 0}",16,11
+4,1,13:57,8,pass,Pass Incomplete,Texans,2,10,41,41,"{'Texans': 0, 'Eagles': 0}",0,11
+5,1,13:49,47,run,Run,Texans,1,10,41,56,"{'Texans': 0, 'Eagles': 0}",15,11
+6,1,13:02,36,pass,Pass Complete,Texans,2,10,56,56,"{'Texans': 0, 'Eagles': 0}",0,11
+7,1,12:26,10,pass,Pass Incomplete,Texans,3,10,56,56,"{'Texans': 0, 'Eagles': 0}",0,11
+8,1,12:16,34,run,Run,Texans,1,10,56,67,"{'Texans': 0, 'Eagles': 0}",11,11
+9,1,11:42,32,run,Run,Texans,1,10,67,79,"{'Texans': 0, 'Eagles': 0}",12,10
+10,1,11:10,7,pass,Pass Incomplete,Texans,2,10,79,79,"{'Texans': 0, 'Eagles': 0}",0,10
+11,1,11:03,31,run,Run,Texans,1,10,79,94,"{'Texans': 0, 'Eagles': 0}",15,10
+12,1,10:32,44,run,Run,Texans,1,10,94,25,"{'Texans': 7, 'Eagles': 0}",10,11
+13,1,09:48,10,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Texans': 7, 'Eagles': 0}",0,11
+14,1,09:38,9,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Texans': 7, 'Eagles': 0}",0,11
+15,1,09:29,41,pass,Pass Complete,Eagles,4,10,25,25,"{'Texans': 7, 'Eagles': 0}",0,11
+16,1,08:48,5,punt,Punt Touchback,Eagles,1,10,25,20,"{'Texans': 7, 'Eagles': 0}",0,11
+17,1,08:43,8,pass,Pass Incomplete,Texans,2,10,20,20,"{'Texans': 7, 'Eagles': 0}",0,11
+18,1,08:35,35,pass,Pass Complete,Texans,3,7,20,23,"{'Texans': 7, 'Eagles': 0}",3,11
+19,1,08:00,41,pass,Pass Complete,Texans,4,7,23,23,"{'Texans': 7, 'Eagles': 0}",0,11
+20,1,07:19,6,punt,Punt landed at 100,Texans,1,10,23,0,"{'Texans': 7, 'Eagles': 0}",0,11
+21,1,07:13,7,pass,Pass Incomplete,Eagles,2,10,0,0,"{'Texans': 7, 'Eagles': 0}",0,11
+22,1,07:06,34,run,Run,Eagles,1,10,0,13,"{'Texans': 7, 'Eagles': 0}",13,11
+23,1,06:32,9,pass,Pass Incomplete,Eagles,2,10,13,13,"{'Texans': 7, 'Eagles': 0}",0,11
+24,1,06:23,6,pass,Pass Incomplete,Eagles,3,10,13,13,"{'Texans': 7, 'Eagles': 0}",0,10
+25,1,06:17,54,pass,Pass Complete,Eagles,4,10,13,13,"{'Texans': 7, 'Eagles': 0}",0,11
+26,1,05:23,5,punt,Punt Touchback,Eagles,1,10,13,20,"{'Texans': 7, 'Eagles': 0}",0,10
+27,1,05:18,41,pass,Pass Complete,Texans,2,10,20,20,"{'Texans': 7, 'Eagles': 0}",0,11
+28,1,04:37,40,run,Run,Texans,3,3,20,27,"{'Texans': 7, 'Eagles': 0}",7,11
+29,1,03:57,37,pass,Pass Complete,Texans,4,3,27,27,"{'Texans': 7, 'Eagles': 0}",0,22
+30,1,03:20,6,punt,Punt Touchback,Texans,1,10,27,20,"{'Texans': 7, 'Eagles': 0}",0,11
+31,1,03:14,54,pass,Pass Complete,Eagles,2,10,20,20,"{'Texans': 7, 'Eagles': 0}",0,10
+32,1,02:20,35,run,Run,Eagles,1,10,20,34,"{'Texans': 7, 'Eagles': 0}",14,11
+33,1,01:45,6,pass,Pass Incomplete,Eagles,2,10,34,34,"{'Texans': 7, 'Eagles': 0}",0,11
+34,1,01:39,44,pass,Pass Complete,Eagles,3,10,34,34,"{'Texans': 7, 'Eagles': 0}",0,11
+35,1,00:55,50,pass,Pass Complete,Eagles,4,10,34,34,"{'Texans': 7, 'Eagles': 0}",0,10
+36,1,00:05,5,punt,Punt Touchback,Eagles,1,10,34,20,"{'Texans': 7, 'Eagles': 0}",0,11
+37,2,15:00,42,run,Run,Texans,1,10,20,32,"{'Texans': 7, 'Eagles': 0}",12,10
+38,2,14:18,9,pass,Pass Incomplete,Texans,2,10,32,32,"{'Texans': 7, 'Eagles': 0}",0,11
+39,2,14:09,51,pass,Pass Complete (Big Play),Texans,1,10,32,61,"{'Texans': 7, 'Eagles': 0}",29,11
+40,2,13:18,5,pass,Pass Incomplete,Texans,2,10,61,61,"{'Texans': 7, 'Eagles': 0}",0,10
+41,2,13:13,44,run,Run,Texans,1,10,61,77,"{'Texans': 7, 'Eagles': 0}",16,10
+42,2,12:29,31,run,Run,Texans,2,2,77,85,"{'Texans': 7, 'Eagles': 0}",8,11
+43,2,11:58,35,pass,Pass Complete,Texans,3,2,85,85,"{'Texans': 7, 'Eagles': 0}",0,22
+44,2,11:23,10,pass,Pass Incomplete,Texans,4,2,85,85,"{'Texans': 7, 'Eagles': 0}",0,12
+45,2,11:13,50,pass,Pass Complete,Texans,1,10,85,15,"{'Texans': 7, 'Eagles': 0}",0,11
+46,2,10:23,10,pass,Pass Incomplete,Eagles,2,10,15,15,"{'Texans': 7, 'Eagles': 0}",0,11
+47,2,10:13,9,pass,Pass Incomplete,Eagles,3,10,15,15,"{'Texans': 7, 'Eagles': 0}",0,11
+48,2,10:04,48,pass,Pass Complete (Big Play),Eagles,1,10,15,33,"{'Texans': 7, 'Eagles': 0}",18,11
+49,2,09:16,9,pass,Pass Incomplete,Eagles,2,10,33,33,"{'Texans': 7, 'Eagles': 0}",0,10
+50,2,09:07,33,run,Run,Eagles,1,10,33,45,"{'Texans': 7, 'Eagles': 0}",12,10
+51,2,08:34,40,run,Run,Eagles,1,10,45,59,"{'Texans': 7, 'Eagles': 0}",14,11
+52,2,07:54,9,pass,Pass Incomplete,Eagles,2,10,59,59,"{'Texans': 7, 'Eagles': 0}",0,11
+53,2,07:45,44,pass,Pass Complete,Eagles,3,10,59,59,"{'Texans': 7, 'Eagles': 0}",0,11
+54,2,07:01,31,run,Run,Eagles,1,10,59,74,"{'Texans': 7, 'Eagles': 0}",15,11
+55,2,06:30,37,pass,Pass Complete,Eagles,2,9,74,75,"{'Texans': 7, 'Eagles': 0}",1,11
+56,2,05:53,43,pass,Pass Complete,Eagles,3,9,75,75,"{'Texans': 7, 'Eagles': 0}",0,12
+57,2,05:10,9,pass,Pass Incomplete,Eagles,4,9,75,75,"{'Texans': 7, 'Eagles': 0}",0,11
+58,2,05:01,8,kick,Field Goal Good,Eagles,1,10,75,25,"{'Texans': 7, 'Eagles': 3}",0,11
+59,2,04:53,30,run,Run,Texans,1,10,25,37,"{'Texans': 7, 'Eagles': 3}",12,11
+60,2,04:23,51,pass,Pass Complete,Texans,2,10,37,37,"{'Texans': 7, 'Eagles': 3}",0,11
+61,2,03:32,30,run,Run,Texans,1,10,37,47,"{'Texans': 7, 'Eagles': 3}",10,11
+62,2,03:02,6,pass,Pass Incomplete,Texans,2,10,47,47,"{'Texans': 7, 'Eagles': 3}",0,11
+63,2,02:56,46,run,Run,Texans,1,10,47,66,"{'Texans': 7, 'Eagles': 3}",19,11
+64,2,02:10,10,pass,Pass Incomplete,Texans,2,10,66,66,"{'Texans': 7, 'Eagles': 3}",0,11
+65,2,02:00,46,run,Run,Texans,1,10,66,77,"{'Texans': 7, 'Eagles': 3}",11,11
+66,2,01:14,9,pass,Pass Incomplete,Texans,2,10,77,77,"{'Texans': 7, 'Eagles': 3}",0,11
+67,2,01:05,44,run,Run,Texans,3,3,77,84,"{'Texans': 7, 'Eagles': 3}",7,11
+68,2,00:21,39,run,Run,Texans,1,10,84,90,"{'Texans': 7, 'Eagles': 3}",6,12
+69,3,15:00,47,pass,Pass Complete,Texans,2,10,90,90,"{'Texans': 7, 'Eagles': 3}",0,11
+70,3,14:13,34,run,Run,Texans,1,10,90,25,"{'Texans': 14, 'Eagles': 3}",11,11
+71,3,13:39,30,run,Run,Eagles,1,10,25,39,"{'Texans': 14, 'Eagles': 3}",14,11
+72,3,13:09,5,pass,Pass Incomplete,Eagles,2,10,39,39,"{'Texans': 14, 'Eagles': 3}",0,11
+73,3,13:04,9,pass,Pass Incomplete,Eagles,3,10,39,39,"{'Texans': 14, 'Eagles': 3}",0,11
+74,3,12:55,41,pass,Pass Complete,Eagles,4,10,39,39,"{'Texans': 14, 'Eagles': 3}",0,11
+75,3,12:14,6,punt,Punt Touchback,Eagles,1,10,39,20,"{'Texans': 14, 'Eagles': 3}",0,10
+76,3,12:08,36,pass,Pass Complete,Texans,2,9,20,21,"{'Texans': 14, 'Eagles': 3}",1,11
+77,3,11:32,8,pass,Pass Incomplete,Texans,3,9,21,21,"{'Texans': 14, 'Eagles': 3}",0,11
+78,3,11:24,41,run,Run,Texans,4,6,21,24,"{'Texans': 14, 'Eagles': 3}",3,11
+79,3,10:43,5,punt,Punt landed at 100,Texans,1,10,24,0,"{'Texans': 14, 'Eagles': 3}",0,12
+80,3,10:38,5,pass,Pass Incomplete,Eagles,2,10,0,0,"{'Texans': 14, 'Eagles': 3}",0,11
+81,3,10:33,35,pass,Pass Complete,Eagles,3,10,0,0,"{'Texans': 14, 'Eagles': 3}",0,11
+82,3,09:58,9,pass,Pass Incomplete,Eagles,4,10,0,0,"{'Texans': 14, 'Eagles': 3}",0,11
+83,3,09:49,6,punt,Punt landed at 97,Eagles,1,10,0,3,"{'Texans': 14, 'Eagles': 3}",0,11
+84,3,09:43,36,pass,Pass Complete,Texans,2,10,3,3,"{'Texans': 14, 'Eagles': 3}",0,11
+85,3,09:07,46,pass,Pass Complete,Texans,3,8,3,5,"{'Texans': 14, 'Eagles': 3}",2,10
+86,3,08:21,55,pass,Pass Complete,Texans,4,8,5,5,"{'Texans': 14, 'Eagles': 3}",0,11
+87,3,07:26,10,punt,Punt landed at 100,Texans,1,10,5,0,"{'Texans': 14, 'Eagles': 3}",0,11
+88,3,07:16,8,pass,Pass Incomplete,Eagles,2,10,0,0,"{'Texans': 14, 'Eagles': 3}",0,10
+89,3,07:08,54,pass,Pass Complete,Eagles,3,10,0,0,"{'Texans': 14, 'Eagles': 3}",0,10
+90,3,06:14,44,run,Run,Eagles,1,10,0,14,"{'Texans': 14, 'Eagles': 3}",14,11
+91,3,05:30,8,pass,Pass Incomplete,Eagles,2,10,14,14,"{'Texans': 14, 'Eagles': 3}",0,10
+92,3,05:22,6,pass,Pass Incomplete,Eagles,3,10,14,14,"{'Texans': 14, 'Eagles': 3}",0,11
+93,3,05:16,41,run,Run,Eagles,1,10,14,29,"{'Texans': 14, 'Eagles': 3}",15,11
+94,3,04:35,5,pass,Pass Incomplete,Eagles,2,10,29,29,"{'Texans': 14, 'Eagles': 3}",0,11
+95,3,04:30,47,run,Run,Eagles,1,10,29,43,"{'Texans': 14, 'Eagles': 3}",14,11
+96,3,03:43,7,pass,Pass Incomplete,Eagles,2,10,43,43,"{'Texans': 14, 'Eagles': 3}",0,11
+97,3,03:36,42,run,Run,Eagles,1,10,43,57,"{'Texans': 14, 'Eagles': 3}",14,11
+98,3,02:54,6,pass,Pass Incomplete,Eagles,2,10,57,57,"{'Texans': 14, 'Eagles': 3}",0,10
+99,3,02:48,10,pass,Pass Incomplete,Eagles,3,10,57,57,"{'Texans': 14, 'Eagles': 3}",0,10
+100,3,02:38,42,pass,Pass Complete,Eagles,4,10,57,57,"{'Texans': 14, 'Eagles': 3}",0,11
+101,3,01:56,5,kick,Field Goal Good,Eagles,1,10,57,25,"{'Texans': 14, 'Eagles': 6}",0,11
+102,3,01:51,50,run,Run,Texans,1,10,25,39,"{'Texans': 14, 'Eagles': 6}",14,11
+103,3,01:01,35,run,Run,Texans,1,10,39,54,"{'Texans': 14, 'Eagles': 6}",15,10
+104,3,00:26,55,pass,Pass Complete (Big Play),Texans,1,10,54,79,"{'Texans': 14, 'Eagles': 6}",25,11
+105,4,15:00,6,pass,Pass Incomplete,Texans,2,10,79,79,"{'Texans': 14, 'Eagles': 6}",0,10
+106,4,14:54,5,pass,Pass Incomplete,Texans,3,10,79,79,"{'Texans': 14, 'Eagles': 6}",0,10
+107,4,14:49,53,pass,Pass Complete,Texans,4,10,79,79,"{'Texans': 14, 'Eagles': 6}",0,11
+108,4,13:56,5,kick,Field Goal Missed,Texans,1,10,79,25,"{'Texans': 14, 'Eagles': 6}",0,10
+109,4,13:51,53,pass,Pass Complete,Eagles,2,10,25,25,"{'Texans': 14, 'Eagles': 6}",0,11
+110,4,12:58,38,run,Run,Eagles,1,10,25,36,"{'Texans': 14, 'Eagles': 6}",11,10
+111,4,12:20,37,pass,Pass Complete,Eagles,2,10,36,36,"{'Texans': 14, 'Eagles': 6}",0,11
+112,4,11:43,37,run,Run,Eagles,1,10,36,48,"{'Texans': 14, 'Eagles': 6}",12,10
+113,4,11:06,5,pass,Pass Incomplete,Eagles,2,10,48,48,"{'Texans': 14, 'Eagles': 6}",0,10
+114,4,11:01,46,run,Run,Eagles,1,10,48,59,"{'Texans': 14, 'Eagles': 6}",11,11
+115,4,10:15,42,run,Run,Eagles,1,10,59,69,"{'Texans': 14, 'Eagles': 6}",10,11
+116,4,09:33,5,pass,Pass Incomplete,Eagles,2,10,69,69,"{'Texans': 14, 'Eagles': 6}",0,11
+117,4,09:28,10,pass,Pass Incomplete,Eagles,3,10,69,69,"{'Texans': 14, 'Eagles': 6}",0,11
+118,4,09:18,32,run,Run,Eagles,4,1,69,78,"{'Texans': 14, 'Eagles': 6}",9,10
+119,4,08:46,34,run,Run,Eagles,1,10,78,95,"{'Texans': 14, 'Eagles': 6}",17,11
+120,4,08:12,5,pass,Pass Incomplete,Eagles,2,10,95,95,"{'Texans': 14, 'Eagles': 6}",0,11
+121,4,08:07,44,pass,Pass Complete,Eagles,3,10,95,95,"{'Texans': 14, 'Eagles': 6}",0,10
+122,4,07:23,36,run,Run,Eagles,1,10,95,25,"{'Texans': 14, 'Eagles': 13}",8,11
+123,4,06:47,35,run,Run,Texans,1,10,25,40,"{'Texans': 14, 'Eagles': 13}",15,10
+124,4,06:12,45,run,Run,Texans,1,10,40,55,"{'Texans': 14, 'Eagles': 13}",15,11
+125,4,05:27,52,pass,Pass Complete (Big Play),Texans,1,10,55,76,"{'Texans': 14, 'Eagles': 13}",21,11
+126,4,04:35,34,run,Run,Texans,2,4,76,82,"{'Texans': 14, 'Eagles': 13}",6,11
+127,4,04:01,55,pass,Pass Complete,Texans,3,4,82,82,"{'Texans': 14, 'Eagles': 13}",0,11
+128,4,03:06,6,pass,Pass Incomplete,Texans,4,4,82,82,"{'Texans': 14, 'Eagles': 13}",0,11
+129,4,03:00,5,kick,Field Goal Good,Texans,1,10,82,25,"{'Texans': 17, 'Eagles': 13}",0,12
+130,4,02:55,5,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Texans': 17, 'Eagles': 13}",0,10
+131,4,02:50,35,run,Run,Eagles,1,10,25,36,"{'Texans': 17, 'Eagles': 13}",11,11
+132,4,02:15,5,pass,Pass Incomplete,Eagles,2,10,36,36,"{'Texans': 17, 'Eagles': 13}",0,10
+133,4,02:10,31,run,Run,Eagles,3,1,36,45,"{'Texans': 17, 'Eagles': 13}",9,11
+134,4,01:39,43,pass,Pass Complete,Eagles,4,1,45,45,"{'Texans': 17, 'Eagles': 13}",0,22
+135,4,00:56,5,pass,Pass Incomplete,Eagles,1,10,45,55,"{'Texans': 17, 'Eagles': 13}",0,11
+136,4,00:51,42,pass,Pass Complete,Texans,2,10,55,55,"{'Texans': 17, 'Eagles': 13}",0,11
+137,4,00:09,43,pass,Pass Complete,Texans,3,10,55,55,"{'Texans': 17, 'Eagles': 13}",0,11

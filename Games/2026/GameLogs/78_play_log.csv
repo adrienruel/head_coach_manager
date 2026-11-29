@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 0, 'Buccaneers': 0}",0,11
+2,1,14:12,41,run,Run,Browns,1,10,25,42,"{'Browns': 0, 'Buccaneers': 0}",17,11
+3,1,13:31,42,run,Run,Browns,2,3,42,49,"{'Browns': 0, 'Buccaneers': 0}",7,11
+4,1,12:49,45,run,Run,Browns,1,10,49,67,"{'Browns': 0, 'Buccaneers': 0}",18,22
+5,1,12:04,10,pass,Pass Incomplete,Browns,2,10,67,67,"{'Browns': 0, 'Buccaneers': 0}",0,10
+6,1,11:54,9,pass,Pass Incomplete,Browns,3,10,67,67,"{'Browns': 0, 'Buccaneers': 0}",0,11
+7,1,11:45,42,run,Run,Browns,1,10,67,79,"{'Browns': 0, 'Buccaneers': 0}",12,10
+8,1,11:03,43,run,Run,Browns,1,10,79,92,"{'Browns': 0, 'Buccaneers': 0}",13,10
+9,1,10:20,37,run,Run,Browns,1,10,92,25,"{'Browns': 7, 'Buccaneers': 0}",13,10
+10,1,09:43,41,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Browns': 7, 'Buccaneers': 0}",0,10
+11,1,09:02,7,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Browns': 7, 'Buccaneers': 0}",0,10
+12,1,08:55,8,pass,Pass Incomplete,Buccaneers,4,10,25,25,"{'Browns': 7, 'Buccaneers': 0}",0,11
+13,1,08:47,8,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Browns': 7, 'Buccaneers': 0}",0,11
+14,1,08:39,5,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 7, 'Buccaneers': 0}",0,10
+15,1,08:34,45,run,Run,Browns,1,10,20,35,"{'Browns': 7, 'Buccaneers': 0}",15,11
+16,1,07:49,31,run,Run,Browns,1,10,35,50,"{'Browns': 7, 'Buccaneers': 0}",15,11
+17,1,07:18,51,pass,Pass Complete (Big Play),Browns,1,10,50,68,"{'Browns': 7, 'Buccaneers': 0}",18,10
+18,1,06:27,48,run,Run,Browns,1,10,68,82,"{'Browns': 7, 'Buccaneers': 0}",14,10
+19,1,05:39,8,pass,Pass Incomplete,Browns,2,10,82,82,"{'Browns': 7, 'Buccaneers': 0}",0,10
+20,1,05:31,46,run,Run,Browns,1,10,82,94,"{'Browns': 7, 'Buccaneers': 0}",12,11
+21,1,04:45,49,run,Run,Browns,1,10,94,25,"{'Browns': 14, 'Buccaneers': 0}",14,10
+22,1,03:56,42,run,Run,Buccaneers,1,10,25,39,"{'Browns': 14, 'Buccaneers': 0}",14,11
+23,1,03:14,9,pass,Pass Incomplete,Buccaneers,2,10,39,39,"{'Browns': 14, 'Buccaneers': 0}",0,11
+24,1,03:05,5,pass,Pass Incomplete,Buccaneers,3,10,39,39,"{'Browns': 14, 'Buccaneers': 0}",0,11
+25,1,03:00,31,run,Run,Buccaneers,1,10,39,52,"{'Browns': 14, 'Buccaneers': 0}",13,10
+26,1,02:29,32,run,Run,Buccaneers,1,10,52,64,"{'Browns': 14, 'Buccaneers': 0}",12,11
+27,1,01:57,8,pass,Pass Incomplete,Buccaneers,2,10,64,64,"{'Browns': 14, 'Buccaneers': 0}",0,11
+28,1,01:49,35,run,Run,Buccaneers,1,10,64,81,"{'Browns': 14, 'Buccaneers': 0}",17,10
+29,1,01:14,42,run,Run,Buccaneers,1,10,81,92,"{'Browns': 14, 'Buccaneers': 0}",11,11
+30,1,00:32,7,pass,Pass Incomplete,Buccaneers,2,10,92,92,"{'Browns': 14, 'Buccaneers': 0}",0,10
+31,1,00:25,10,pass,Pass Incomplete,Buccaneers,3,10,92,92,"{'Browns': 14, 'Buccaneers': 0}",0,10
+32,1,00:15,55,pass,Pass Complete,Buccaneers,4,7,92,95,"{'Browns': 14, 'Buccaneers': 0}",3,11
+33,2,15:00,7,kick,Field Goal Good,Buccaneers,1,10,95,25,"{'Browns': 14, 'Buccaneers': 3}",0,11
+34,2,14:53,47,run,Run,Browns,2,2,25,33,"{'Browns': 14, 'Buccaneers': 3}",8,11
+35,2,14:06,37,run,Run,Browns,1,10,33,43,"{'Browns': 14, 'Buccaneers': 3}",10,11
+36,2,13:29,41,pass,Pass Complete (Big Play),Browns,1,10,43,66,"{'Browns': 14, 'Buccaneers': 3}",23,10
+37,2,12:48,9,pass,Pass Incomplete,Browns,2,10,66,66,"{'Browns': 14, 'Buccaneers': 3}",0,11
+38,2,12:39,6,pass,Pass Incomplete,Browns,3,10,66,66,"{'Browns': 14, 'Buccaneers': 3}",0,10
+39,2,12:33,31,run,Run,Browns,1,10,66,78,"{'Browns': 14, 'Buccaneers': 3}",12,10
+40,2,12:02,45,pass,Pass Complete (Big Play),Browns,1,10,78,97,"{'Browns': 14, 'Buccaneers': 3}",19,11
+41,2,11:17,36,run,Run,Browns,1,10,97,25,"{'Browns': 21, 'Buccaneers': 3}",12,10
+42,2,10:41,6,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Browns': 21, 'Buccaneers': 3}",0,11
+43,2,10:35,6,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Browns': 21, 'Buccaneers': 3}",0,11
+44,2,10:29,36,pass,Pass Complete,Buccaneers,4,10,25,25,"{'Browns': 21, 'Buccaneers': 3}",0,11
+45,2,09:53,7,punt,Punt landed at 97,Buccaneers,1,10,25,3,"{'Browns': 21, 'Buccaneers': 3}",0,11
+46,2,09:46,46,run,Run,Browns,1,10,3,19,"{'Browns': 21, 'Buccaneers': 3}",16,10
+47,2,09:00,7,pass,Pass Incomplete,Browns,2,10,19,19,"{'Browns': 21, 'Buccaneers': 3}",0,11
+48,2,08:53,40,pass,Pass Complete,Browns,3,10,19,19,"{'Browns': 21, 'Buccaneers': 3}",0,11
+49,2,08:13,37,pass,Pass Complete,Browns,4,10,19,19,"{'Browns': 21, 'Buccaneers': 3}",0,10
+50,2,07:36,5,punt,Punt Touchback,Browns,1,10,19,20,"{'Browns': 21, 'Buccaneers': 3}",0,10
+51,2,07:31,6,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Browns': 21, 'Buccaneers': 3}",0,11
+52,2,07:25,42,pass,Pass Complete,Buccaneers,3,10,20,20,"{'Browns': 21, 'Buccaneers': 3}",0,11
+53,2,06:43,31,run,Run,Buccaneers,1,10,20,30,"{'Browns': 21, 'Buccaneers': 3}",10,11
+54,2,06:12,40,run,Run,Buccaneers,1,10,30,47,"{'Browns': 21, 'Buccaneers': 3}",17,10
+55,2,05:32,7,pass,Pass Incomplete,Buccaneers,2,10,47,47,"{'Browns': 21, 'Buccaneers': 3}",0,11
+56,2,05:25,36,pass,Pass Complete,Buccaneers,3,10,47,47,"{'Browns': 21, 'Buccaneers': 3}",0,10
+57,2,04:49,53,pass,Pass Complete (Big Play),Buccaneers,1,10,47,69,"{'Browns': 21, 'Buccaneers': 3}",22,10
+58,2,03:56,48,run,Run,Buccaneers,2,2,69,77,"{'Browns': 21, 'Buccaneers': 3}",8,10
+59,2,03:08,35,run,Run,Buccaneers,1,10,77,93,"{'Browns': 21, 'Buccaneers': 3}",16,11
+60,2,02:33,39,run,Run,Buccaneers,1,10,93,25,"{'Browns': 21, 'Buccaneers': 10}",11,11
+61,2,01:54,42,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 21, 'Buccaneers': 10}",0,11
+62,2,01:12,33,run,Run,Browns,1,10,25,40,"{'Browns': 21, 'Buccaneers': 10}",15,10
+63,2,00:39,37,run,Run,Browns,2,1,40,49,"{'Browns': 21, 'Buccaneers': 10}",9,10
+64,2,00:02,9,pass,Pass Incomplete,Browns,3,1,49,49,"{'Browns': 21, 'Buccaneers': 10}",0,11
+65,3,15:00,39,run,Run,Browns,1,10,49,64,"{'Browns': 21, 'Buccaneers': 10}",15,11
+66,3,14:21,41,run,Run,Browns,1,10,64,80,"{'Browns': 21, 'Buccaneers': 10}",16,10
+67,3,13:40,49,run,Run,Browns,2,2,80,88,"{'Browns': 21, 'Buccaneers': 10}",8,11
+68,3,12:51,43,run,Run,Browns,1,10,88,25,"{'Browns': 28, 'Buccaneers': 10}",13,12
+69,3,12:08,10,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Browns': 28, 'Buccaneers': 10}",0,11
+70,3,11:58,6,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Browns': 28, 'Buccaneers': 10}",0,11
+71,3,11:52,10,pass,Pass Incomplete,Buccaneers,4,10,25,25,"{'Browns': 28, 'Buccaneers': 10}",0,11
+72,3,11:42,9,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Browns': 28, 'Buccaneers': 10}",0,11
+73,3,11:33,43,run,Run,Browns,1,10,20,31,"{'Browns': 28, 'Buccaneers': 10}",11,11
+74,3,10:50,45,pass,Pass Complete,Browns,2,8,31,33,"{'Browns': 28, 'Buccaneers': 10}",2,11
+75,3,10:05,35,run,Run,Browns,1,10,33,47,"{'Browns': 28, 'Buccaneers': 10}",14,11
+76,3,09:30,38,run,Run,Browns,2,2,47,55,"{'Browns': 28, 'Buccaneers': 10}",8,11
+77,3,08:52,9,pass,Pass Incomplete,Browns,3,2,55,55,"{'Browns': 28, 'Buccaneers': 10}",0,22
+78,3,08:43,38,run,Run,Browns,1,10,55,63,"{'Browns': 28, 'Buccaneers': 10}",8,11
+79,3,08:05,30,run,Run,Browns,1,10,63,86,"{'Browns': 28, 'Buccaneers': 10}",23,11
+80,3,07:35,10,pass,Pass Incomplete,Browns,2,10,86,86,"{'Browns': 28, 'Buccaneers': 10}",0,11
+81,3,07:25,6,pass,Pass Incomplete,Browns,3,10,86,86,"{'Browns': 28, 'Buccaneers': 10}",0,10
+82,3,07:19,6,pass,Pass Incomplete,Browns,4,10,86,86,"{'Browns': 28, 'Buccaneers': 10}",0,11
+83,3,07:13,7,kick,Field Goal Good,Browns,1,10,86,25,"{'Browns': 31, 'Buccaneers': 10}",0,11
+84,3,07:06,41,run,Run,Buccaneers,1,10,25,42,"{'Browns': 31, 'Buccaneers': 10}",17,11
+85,3,06:25,40,pass,Pass Complete,Buccaneers,2,9,42,43,"{'Browns': 31, 'Buccaneers': 10}",1,11
+86,3,05:45,50,pass,Pass Complete,Buccaneers,3,9,43,43,"{'Browns': 31, 'Buccaneers': 10}",0,11
+87,3,04:55,30,run,Run,Buccaneers,1,10,43,58,"{'Browns': 31, 'Buccaneers': 10}",15,11
+88,3,04:25,10,pass,Pass Incomplete,Buccaneers,2,10,58,58,"{'Browns': 31, 'Buccaneers': 10}",0,11
+89,3,04:15,46,pass,Pass Complete,Buccaneers,3,10,58,58,"{'Browns': 31, 'Buccaneers': 10}",0,11
+90,3,03:29,52,pass,Pass Complete,Buccaneers,4,10,58,58,"{'Browns': 31, 'Buccaneers': 10}",0,10
+91,3,02:37,9,kick,Field Goal Good,Buccaneers,1,10,58,25,"{'Browns': 31, 'Buccaneers': 13}",0,11
+92,3,02:28,5,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 31, 'Buccaneers': 13}",0,10
+93,3,02:23,40,run,Run,Browns,1,10,25,36,"{'Browns': 31, 'Buccaneers': 13}",11,11
+94,3,01:43,47,pass,Pass Complete,Browns,2,10,36,36,"{'Browns': 31, 'Buccaneers': 13}",0,10
+95,3,00:56,5,pass,Pass Incomplete,Browns,3,10,36,36,"{'Browns': 31, 'Buccaneers': 13}",0,10
+96,3,00:51,46,pass,Pass Complete,Browns,4,10,36,36,"{'Browns': 31, 'Buccaneers': 13}",0,11
+97,3,00:05,9,punt,Punt Touchback,Browns,1,10,36,20,"{'Browns': 31, 'Buccaneers': 13}",0,10
+98,4,15:00,41,run,Run,Buccaneers,1,10,20,34,"{'Browns': 31, 'Buccaneers': 13}",14,11
+99,4,14:19,6,pass,Pass Incomplete,Buccaneers,2,10,34,34,"{'Browns': 31, 'Buccaneers': 13}",0,10
+100,4,14:13,37,pass,Pass Complete,Buccaneers,3,10,34,34,"{'Browns': 31, 'Buccaneers': 13}",0,11
+101,4,13:36,49,run,Run,Buccaneers,1,10,34,48,"{'Browns': 31, 'Buccaneers': 13}",14,11
+102,4,12:47,50,pass,Pass Complete,Buccaneers,2,10,48,48,"{'Browns': 31, 'Buccaneers': 13}",0,11
+103,4,11:57,9,pass,Pass Incomplete,Buccaneers,3,10,48,48,"{'Browns': 31, 'Buccaneers': 13}",0,11
+104,4,11:48,44,pass,Pass Complete,Buccaneers,4,10,48,48,"{'Browns': 31, 'Buccaneers': 13}",0,10
+105,4,11:04,6,punt,Punt Touchback,Buccaneers,1,10,48,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+106,4,10:58,8,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+107,4,10:50,50,pass,Pass Complete,Browns,3,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,10
+108,4,10:00,54,pass,Pass Complete,Browns,4,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+109,4,09:06,7,punt,Punt Touchback,Browns,1,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+110,4,08:59,42,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,10
+111,4,08:17,9,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,10
+112,4,08:08,6,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+113,4,08:02,7,punt,Punt Touchback,Buccaneers,1,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+114,4,07:55,9,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,11
+115,4,07:46,35,pass,Pass Complete,Browns,3,10,20,20,"{'Browns': 31, 'Buccaneers': 13}",0,10
+116,4,07:11,40,run,Run,Browns,1,10,20,31,"{'Browns': 31, 'Buccaneers': 13}",11,11
+117,4,06:31,45,pass,Pass Complete (Big Play),Browns,1,10,31,58,"{'Browns': 31, 'Buccaneers': 13}",27,11
+118,4,05:46,47,pass,Pass Complete,Browns,2,10,58,58,"{'Browns': 31, 'Buccaneers': 13}",0,11
+119,4,04:59,43,pass,Pass Complete,Browns,3,10,58,58,"{'Browns': 31, 'Buccaneers': 13}",0,11
+120,4,04:16,52,pass,Pass Complete,Browns,4,10,58,58,"{'Browns': 31, 'Buccaneers': 13}",0,11
+121,4,03:24,7,kick,Field Goal Good,Browns,1,10,58,25,"{'Browns': 34, 'Buccaneers': 13}",0,11
+122,4,03:17,10,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Browns': 34, 'Buccaneers': 13}",0,11
+123,4,03:07,10,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Browns': 34, 'Buccaneers': 13}",0,10
+124,4,02:57,39,pass,Pass Complete,Buccaneers,4,10,25,25,"{'Browns': 34, 'Buccaneers': 13}",0,11
+125,4,02:18,10,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Browns': 34, 'Buccaneers': 13}",0,11
+126,4,02:08,47,run,Run,Browns,1,10,20,33,"{'Browns': 34, 'Buccaneers': 13}",13,10
+127,4,01:21,37,run,Run,Browns,1,10,33,45,"{'Browns': 34, 'Buccaneers': 13}",12,11
+128,4,00:44,36,run,Run,Browns,1,10,45,58,"{'Browns': 34, 'Buccaneers': 13}",13,11
+129,4,00:08,45,run,Run,Browns,1,10,58,71,"{'Browns': 34, 'Buccaneers': 13}",13,11

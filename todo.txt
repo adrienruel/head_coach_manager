@@ -1,0 +1,3 @@
+coaches
+players trades ( type of tradable players : overpriced, not needed, contract expiring)
+players re-signing

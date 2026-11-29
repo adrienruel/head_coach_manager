@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,run,Run,Buccaneers,1,10,25,41,"{'Buccaneers': 0, 'Panthers': 0}",16,10
+2,1,14:16,10,pass,Pass Incomplete,Buccaneers,2,10,41,41,"{'Buccaneers': 0, 'Panthers': 0}",0,11
+3,1,14:06,35,run,Run,Buccaneers,1,10,41,54,"{'Buccaneers': 0, 'Panthers': 0}",13,11
+4,1,13:31,35,pass,Pass Complete (Big Play),Buccaneers,1,10,54,76,"{'Buccaneers': 0, 'Panthers': 0}",22,10
+5,1,12:56,35,run,Run,Buccaneers,1,10,76,89,"{'Buccaneers': 0, 'Panthers': 0}",13,11
+6,1,12:21,40,pass,Pass Complete,Buccaneers,2,10,89,89,"{'Buccaneers': 0, 'Panthers': 0}",0,10
+7,1,11:41,6,pass,Pass Incomplete,Buccaneers,3,10,89,89,"{'Buccaneers': 0, 'Panthers': 0}",0,10
+8,1,11:35,46,run,Run,Buccaneers,4,4,89,95,"{'Buccaneers': 0, 'Panthers': 0}",6,11
+9,1,10:49,6,kick,Field Goal Good,Buccaneers,1,10,95,25,"{'Buccaneers': 3, 'Panthers': 0}",0,11
+10,1,10:43,45,run,Run,Panthers,1,10,25,38,"{'Buccaneers': 3, 'Panthers': 0}",13,11
+11,1,09:58,45,run,Run,Panthers,1,10,38,49,"{'Buccaneers': 3, 'Panthers': 0}",11,10
+12,1,09:13,7,pass,Pass Incomplete,Panthers,2,10,49,49,"{'Buccaneers': 3, 'Panthers': 0}",0,11
+13,1,09:06,46,pass,Pass Complete (Big Play),Panthers,1,10,49,83,"{'Buccaneers': 3, 'Panthers': 0}",34,10
+14,1,08:20,42,run,Run,Panthers,2,1,83,92,"{'Buccaneers': 3, 'Panthers': 0}",9,11
+15,1,07:38,37,run,Run,Panthers,1,10,92,25,"{'Buccaneers': 3, 'Panthers': 7}",10,12
+16,1,07:01,8,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+17,1,06:53,9,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+18,1,06:44,10,pass,Pass Incomplete,Buccaneers,4,10,25,25,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+19,1,06:34,10,punt,Punt landed at 99,Buccaneers,1,10,25,1,"{'Buccaneers': 3, 'Panthers': 7}",0,10
+20,1,06:24,7,pass,Pass Incomplete,Panthers,2,10,1,1,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+21,1,06:17,8,pass,Pass Incomplete,Panthers,3,10,1,1,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+22,1,06:09,7,pass,Pass Incomplete,Panthers,4,10,1,1,"{'Buccaneers': 3, 'Panthers': 7}",0,10
+23,1,06:02,6,punt,Punt landed at 67,Panthers,1,10,1,33,"{'Buccaneers': 3, 'Panthers': 7}",0,10
+24,1,05:56,39,pass,Pass Complete,Buccaneers,2,10,33,33,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+25,1,05:17,9,pass,Pass Incomplete,Buccaneers,3,10,33,33,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+26,1,05:08,37,pass,Pass Complete,Buccaneers,4,10,33,33,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+27,1,04:31,9,punt,Punt Touchback,Buccaneers,1,10,33,20,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+28,1,04:22,33,run,Run,Panthers,2,3,20,27,"{'Buccaneers': 3, 'Panthers': 7}",7,11
+29,1,03:49,33,run,Run,Panthers,1,10,27,35,"{'Buccaneers': 3, 'Panthers': 7}",8,11
+30,1,03:16,38,pass,Pass Complete,Panthers,2,10,35,35,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+31,1,02:38,10,pass,Pass Incomplete,Panthers,3,10,35,35,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+32,1,02:28,42,pass,Pass Complete,Panthers,4,6,35,39,"{'Buccaneers': 3, 'Panthers': 7}",4,11
+33,1,01:46,10,punt,Punt Touchback,Panthers,1,10,39,20,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+34,1,01:36,7,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+35,1,01:29,9,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Buccaneers': 3, 'Panthers': 7}",0,10
+36,1,01:20,36,run,Run,Buccaneers,4,2,20,28,"{'Buccaneers': 3, 'Panthers': 7}",8,10
+37,1,00:44,36,run,Run,Buccaneers,1,10,28,43,"{'Buccaneers': 3, 'Panthers': 7}",15,11
+38,1,00:08,5,pass,Pass Incomplete,Buccaneers,2,10,43,43,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+39,1,00:03,9,pass,Pass Incomplete,Buccaneers,3,10,43,43,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+40,2,15:00,30,run,Run,Buccaneers,1,10,43,62,"{'Buccaneers': 3, 'Panthers': 7}",19,11
+41,2,14:30,8,pass,Pass Incomplete,Buccaneers,2,10,62,62,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+42,2,14:22,52,pass,Pass Complete,Buccaneers,3,10,62,62,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+43,2,13:30,48,run,Run,Buccaneers,1,10,62,75,"{'Buccaneers': 3, 'Panthers': 7}",13,11
+44,2,12:42,9,pass,Pass Incomplete,Buccaneers,2,10,75,75,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+45,2,12:33,45,run,Run,Buccaneers,1,10,75,88,"{'Buccaneers': 3, 'Panthers': 7}",13,11
+46,2,11:48,5,pass,Pass Incomplete,Buccaneers,2,10,88,88,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+47,2,11:43,8,pass,Pass Incomplete,Buccaneers,3,10,88,88,"{'Buccaneers': 3, 'Panthers': 7}",0,10
+48,2,11:35,47,pass,Pass Complete,Buccaneers,4,10,88,88,"{'Buccaneers': 3, 'Panthers': 7}",0,11
+49,2,10:48,9,kick,Field Goal Good,Buccaneers,1,10,88,25,"{'Buccaneers': 6, 'Panthers': 7}",0,11
+50,2,10:39,50,run,Run,Panthers,1,10,25,39,"{'Buccaneers': 6, 'Panthers': 7}",14,11
+51,2,09:49,5,pass,Pass Incomplete,Panthers,2,10,39,39,"{'Buccaneers': 6, 'Panthers': 7}",0,11
+52,2,09:44,40,pass,Pass Complete (Big Play),Panthers,1,10,39,58,"{'Buccaneers': 6, 'Panthers': 7}",19,11
+53,2,09:04,5,pass,Pass Incomplete,Panthers,2,10,58,58,"{'Buccaneers': 6, 'Panthers': 7}",0,11
+54,2,08:59,54,pass,Pass Complete,Panthers,3,10,58,58,"{'Buccaneers': 6, 'Panthers': 7}",0,11
+55,2,08:05,6,pass,Pass Incomplete,Panthers,4,10,58,58,"{'Buccaneers': 6, 'Panthers': 7}",0,10
+56,2,07:59,6,kick,Field Goal Good,Panthers,1,10,58,25,"{'Buccaneers': 6, 'Panthers': 10}",0,11
+57,2,07:53,47,run,Run,Buccaneers,1,10,25,44,"{'Buccaneers': 6, 'Panthers': 10}",19,10
+58,2,07:06,9,pass,Pass Incomplete,Buccaneers,2,10,44,44,"{'Buccaneers': 6, 'Panthers': 10}",0,11
+59,2,06:57,49,run,Run,Buccaneers,1,10,44,59,"{'Buccaneers': 6, 'Panthers': 10}",15,10
+60,2,06:08,51,pass,Pass Complete,Buccaneers,2,10,59,59,"{'Buccaneers': 6, 'Panthers': 10}",0,11
+61,2,05:17,30,run,Run,Buccaneers,1,10,59,73,"{'Buccaneers': 6, 'Panthers': 10}",14,11
+62,2,04:47,49,pass,Pass Complete,Buccaneers,2,10,73,73,"{'Buccaneers': 6, 'Panthers': 10}",0,11
+63,2,03:58,34,run,Run,Buccaneers,1,10,73,86,"{'Buccaneers': 6, 'Panthers': 10}",13,11
+64,2,03:24,36,run,Run,Buccaneers,1,10,86,25,"{'Buccaneers': 13, 'Panthers': 10}",17,10
+65,2,02:48,44,run,Run,Panthers,2,1,25,34,"{'Buccaneers': 13, 'Panthers': 10}",9,11
+66,2,02:04,50,run,Run,Panthers,1,10,34,52,"{'Buccaneers': 13, 'Panthers': 10}",18,22
+67,2,01:14,8,pass,Pass Incomplete,Panthers,2,10,52,52,"{'Buccaneers': 13, 'Panthers': 10}",0,11
+68,2,01:06,38,pass,Pass Complete,Panthers,3,10,52,52,"{'Buccaneers': 13, 'Panthers': 10}",0,10
+69,2,00:28,34,run,Run,Panthers,4,7,52,55,"{'Buccaneers': 13, 'Panthers': 10}",3,11
+70,3,15:00,6,kick,Field Goal Good,Panthers,1,10,55,25,"{'Buccaneers': 13, 'Panthers': 13}",0,11
+71,3,14:54,42,run,Run,Buccaneers,1,10,25,43,"{'Buccaneers': 13, 'Panthers': 13}",18,11
+72,3,14:12,36,pass,Pass Complete,Buccaneers,2,10,43,43,"{'Buccaneers': 13, 'Panthers': 13}",0,11
+73,3,13:36,5,pass,Pass Incomplete,Buccaneers,3,10,43,43,"{'Buccaneers': 13, 'Panthers': 13}",0,11
+74,3,13:31,32,run,Run,Buccaneers,1,10,43,55,"{'Buccaneers': 13, 'Panthers': 13}",12,11
+75,3,12:59,48,run,Run,Buccaneers,2,1,55,64,"{'Buccaneers': 13, 'Panthers': 13}",9,11
+76,3,12:11,9,pass,Pass Incomplete,Buccaneers,3,1,64,64,"{'Buccaneers': 13, 'Panthers': 13}",0,12
+77,3,12:02,41,run,Run,Buccaneers,1,10,64,80,"{'Buccaneers': 13, 'Panthers': 13}",16,11
+78,3,11:21,35,run,Run,Buccaneers,1,10,80,96,"{'Buccaneers': 13, 'Panthers': 13}",16,11
+79,3,10:46,46,run,Run,Buccaneers,1,10,96,25,"{'Buccaneers': 20, 'Panthers': 13}",19,11
+80,3,10:00,33,run,Run,Panthers,2,6,25,29,"{'Buccaneers': 20, 'Panthers': 13}",4,11
+81,3,09:27,38,run,Run,Panthers,3,2,29,33,"{'Buccaneers': 20, 'Panthers': 13}",4,11
+82,3,08:49,37,pass,Pass Complete,Panthers,4,2,33,33,"{'Buccaneers': 20, 'Panthers': 13}",0,11
+83,3,08:12,45,pass,Pass Complete (Big Play),Panthers,1,10,33,50,"{'Buccaneers': 20, 'Panthers': 13}",17,12
+84,3,07:27,9,pass,Pass Incomplete,Panthers,2,10,50,50,"{'Buccaneers': 20, 'Panthers': 13}",0,11
+85,3,07:18,32,run,Run,Panthers,1,10,50,63,"{'Buccaneers': 20, 'Panthers': 13}",13,11
+86,3,06:46,40,pass,Pass Complete,Panthers,2,10,63,63,"{'Buccaneers': 20, 'Panthers': 13}",0,10
+87,3,06:06,35,pass,Pass Complete (Big Play),Panthers,1,10,63,85,"{'Buccaneers': 20, 'Panthers': 13}",22,11
+88,3,05:31,37,run,Run,Panthers,2,4,85,91,"{'Buccaneers': 20, 'Panthers': 13}",6,10
+89,3,04:54,49,run,Run,Panthers,1,10,91,25,"{'Buccaneers': 20, 'Panthers': 20}",15,11
+90,3,04:05,54,pass,Pass Complete,Buccaneers,2,7,25,28,"{'Buccaneers': 20, 'Panthers': 20}",3,11
+91,3,03:11,37,run,Run,Buccaneers,1,10,28,42,"{'Buccaneers': 20, 'Panthers': 20}",14,11
+92,3,02:34,45,run,Run,Buccaneers,1,10,42,52,"{'Buccaneers': 20, 'Panthers': 20}",10,11
+93,3,01:49,42,run,Run,Buccaneers,1,10,52,74,"{'Buccaneers': 20, 'Panthers': 20}",22,10
+94,3,01:07,8,pass,Pass Incomplete,Buccaneers,2,10,74,74,"{'Buccaneers': 20, 'Panthers': 20}",0,10
+95,3,00:59,49,pass,Pass Complete,Buccaneers,3,7,74,77,"{'Buccaneers': 20, 'Panthers': 20}",3,11
+96,3,00:10,41,run,Run,Buccaneers,1,10,77,91,"{'Buccaneers': 20, 'Panthers': 20}",14,11
+97,4,15:00,8,pass,Pass Incomplete,Buccaneers,2,10,91,91,"{'Buccaneers': 20, 'Panthers': 20}",0,11
+98,4,14:52,7,pass,Pass Incomplete,Buccaneers,3,10,91,91,"{'Buccaneers': 20, 'Panthers': 20}",0,10
+99,4,14:45,9,pass,Pass Incomplete,Buccaneers,4,10,91,91,"{'Buccaneers': 20, 'Panthers': 20}",0,10
+100,4,14:36,10,kick,Field Goal Good,Buccaneers,1,10,91,25,"{'Buccaneers': 23, 'Panthers': 20}",0,10
+101,4,14:26,43,pass,Pass Complete,Panthers,2,10,25,25,"{'Buccaneers': 23, 'Panthers': 20}",0,10
+102,4,13:43,43,run,Run,Panthers,3,3,25,32,"{'Buccaneers': 23, 'Panthers': 20}",7,11
+103,4,13:00,48,run,Run,Panthers,1,10,32,43,"{'Buccaneers': 23, 'Panthers': 20}",11,12
+104,4,12:12,53,pass,Pass Complete,Panthers,2,10,43,43,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+105,4,11:19,41,run,Run,Panthers,3,4,43,49,"{'Buccaneers': 23, 'Panthers': 20}",6,11
+106,4,10:38,6,pass,Pass Incomplete,Panthers,4,4,49,49,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+107,4,10:32,8,punt,Punt Touchback,Panthers,1,10,49,20,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+108,4,10:24,51,pass,Pass Complete,Buccaneers,2,9,20,21,"{'Buccaneers': 23, 'Panthers': 20}",1,11
+109,4,09:33,36,pass,Pass Complete (Big Play),Buccaneers,1,10,21,40,"{'Buccaneers': 23, 'Panthers': 20}",19,11
+110,4,08:57,45,run,Run,Buccaneers,2,1,40,49,"{'Buccaneers': 23, 'Panthers': 20}",9,10
+111,4,08:12,40,pass,Pass Complete,Buccaneers,3,1,49,49,"{'Buccaneers': 23, 'Panthers': 20}",0,12
+112,4,07:32,48,run,Run,Buccaneers,1,10,49,68,"{'Buccaneers': 23, 'Panthers': 20}",19,12
+113,4,06:44,43,pass,Pass Complete (Big Play),Buccaneers,1,10,68,86,"{'Buccaneers': 23, 'Panthers': 20}",18,11
+114,4,06:01,5,pass,Pass Incomplete,Buccaneers,2,10,86,86,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+115,4,05:56,7,pass,Pass Incomplete,Buccaneers,3,10,86,86,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+116,4,05:49,35,run,Run,Buccaneers,1,10,86,98,"{'Buccaneers': 23, 'Panthers': 20}",12,10
+117,4,05:14,8,pass,Pass Incomplete,Buccaneers,2,10,98,98,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+118,4,05:06,9,pass,Pass Incomplete,Buccaneers,3,10,98,98,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+119,4,04:57,43,pass,Pass Complete,Buccaneers,4,10,98,98,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+120,4,04:14,5,kick,Field Goal Missed,Buccaneers,1,10,98,25,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+121,4,04:09,44,run,Run,Panthers,1,10,25,35,"{'Buccaneers': 23, 'Panthers': 20}",10,11
+122,4,03:25,55,pass,Pass Complete (Big Play),Panthers,1,10,35,68,"{'Buccaneers': 23, 'Panthers': 20}",33,11
+123,4,02:30,8,pass,Pass Incomplete,Panthers,2,10,68,68,"{'Buccaneers': 23, 'Panthers': 20}",0,11
+124,4,02:22,37,run,Run,Panthers,3,2,68,76,"{'Buccaneers': 23, 'Panthers': 20}",8,11
+125,4,01:45,45,run,Run,Panthers,1,10,76,88,"{'Buccaneers': 23, 'Panthers': 20}",12,12
+126,4,01:00,50,run,Run,Panthers,1,10,88,25,"{'Buccaneers': 23, 'Panthers': 27}",13,11
+127,4,00:10,31,run,Run,Buccaneers,2,1,25,34,"{'Buccaneers': 23, 'Panthers': 27}",9,10

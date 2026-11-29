@@ -1,0 +1,139 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,36,pass,Pass Complete,Titans,2,10,25,25,"{'Titans': 0, 'Jaguars': 0}",0,11
+2,1,14:24,40,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 0, 'Jaguars': 0}",0,11
+3,1,13:44,41,run,Run,Titans,4,4,25,31,"{'Titans': 0, 'Jaguars': 0}",6,11
+4,1,13:03,7,punt,Punt Touchback,Titans,1,10,31,20,"{'Titans': 0, 'Jaguars': 0}",0,11
+5,1,12:56,54,pass,Pass Complete (Big Play),Jaguars,1,10,20,57,"{'Titans': 0, 'Jaguars': 0}",37,10
+6,1,12:02,35,pass,Pass Complete,Jaguars,2,10,57,57,"{'Titans': 0, 'Jaguars': 0}",0,11
+7,1,11:27,8,pass,Pass Incomplete,Jaguars,3,10,57,57,"{'Titans': 0, 'Jaguars': 0}",0,11
+8,1,11:19,47,run,Run,Jaguars,1,10,57,69,"{'Titans': 0, 'Jaguars': 0}",12,11
+9,1,10:32,10,pass,Pass Incomplete,Jaguars,2,10,69,69,"{'Titans': 0, 'Jaguars': 0}",0,10
+10,1,10:22,6,pass,Pass Incomplete,Jaguars,3,10,69,69,"{'Titans': 0, 'Jaguars': 0}",0,11
+11,1,10:16,42,run,Run,Jaguars,4,6,69,73,"{'Titans': 0, 'Jaguars': 0}",4,11
+12,1,09:34,5,kick,Field Goal Good,Jaguars,1,10,73,25,"{'Titans': 0, 'Jaguars': 3}",0,11
+13,1,09:29,52,pass,Pass Complete,Titans,2,10,25,25,"{'Titans': 0, 'Jaguars': 3}",0,11
+14,1,08:37,50,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 0, 'Jaguars': 3}",0,11
+15,1,07:47,10,pass,Pass Incomplete,Titans,4,10,25,25,"{'Titans': 0, 'Jaguars': 3}",0,10
+16,1,07:37,7,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 0, 'Jaguars': 3}",0,11
+17,1,07:30,31,run,Run,Jaguars,1,10,20,34,"{'Titans': 0, 'Jaguars': 3}",14,11
+18,1,06:59,42,run,Run,Jaguars,1,10,34,52,"{'Titans': 0, 'Jaguars': 3}",18,11
+19,1,06:17,34,run,Run,Jaguars,2,1,52,61,"{'Titans': 0, 'Jaguars': 3}",9,10
+20,1,05:43,39,run,Run,Jaguars,1,10,61,75,"{'Titans': 0, 'Jaguars': 3}",14,11
+21,1,05:04,41,run,Run,Jaguars,1,10,75,89,"{'Titans': 0, 'Jaguars': 3}",14,11
+22,1,04:23,46,run,Run,Jaguars,1,10,89,25,"{'Titans': 0, 'Jaguars': 10}",11,11
+23,1,03:37,5,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 0, 'Jaguars': 10}",0,10
+24,1,03:32,9,pass,Pass Incomplete,Titans,3,10,25,25,"{'Titans': 0, 'Jaguars': 10}",0,11
+25,1,03:23,46,run,Run,Titans,1,10,25,35,"{'Titans': 0, 'Jaguars': 10}",10,11
+26,1,02:37,35,run,Run,Titans,1,10,35,47,"{'Titans': 0, 'Jaguars': 10}",12,10
+27,1,02:02,55,pass,Pass Complete,Titans,2,10,47,47,"{'Titans': 0, 'Jaguars': 10}",0,11
+28,1,01:07,48,pass,Pass Complete,Titans,3,10,47,47,"{'Titans': 0, 'Jaguars': 10}",0,10
+29,1,00:19,5,pass,Pass Incomplete,Titans,4,10,47,47,"{'Titans': 0, 'Jaguars': 10}",0,11
+30,1,00:14,10,punt,Punt Touchback,Titans,1,10,47,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+31,1,00:04,53,pass,Pass Complete,Jaguars,2,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,10
+32,2,15:00,47,pass,Pass Complete,Jaguars,3,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+33,2,14:13,30,run,Run,Jaguars,1,10,20,34,"{'Titans': 0, 'Jaguars': 10}",14,11
+34,2,13:43,34,run,Run,Jaguars,2,1,34,43,"{'Titans': 0, 'Jaguars': 10}",9,11
+35,2,13:09,42,run,Run,Jaguars,1,10,43,53,"{'Titans': 0, 'Jaguars': 10}",10,12
+36,2,12:27,6,pass,Pass Incomplete,Jaguars,2,10,53,53,"{'Titans': 0, 'Jaguars': 10}",0,11
+37,2,12:21,10,pass,Pass Incomplete,Jaguars,3,10,53,53,"{'Titans': 0, 'Jaguars': 10}",0,11
+38,2,12:11,8,pass,Pass Incomplete,Jaguars,4,10,53,53,"{'Titans': 0, 'Jaguars': 10}",0,11
+39,2,12:03,6,punt,Punt Touchback,Jaguars,1,10,53,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+40,2,11:57,9,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+41,2,11:48,42,pass,Pass Complete,Titans,3,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+42,2,11:06,35,pass,Pass Complete,Titans,4,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,10
+43,2,10:31,10,punt,Punt Touchback,Titans,1,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+44,2,10:21,35,run,Run,Jaguars,1,10,20,36,"{'Titans': 0, 'Jaguars': 10}",16,11
+45,2,09:46,9,pass,Pass Incomplete,Jaguars,2,10,36,36,"{'Titans': 0, 'Jaguars': 10}",0,10
+46,2,09:37,30,run,Run,Jaguars,1,10,36,46,"{'Titans': 0, 'Jaguars': 10}",10,11
+47,2,09:07,5,pass,Pass Incomplete,Jaguars,2,10,46,46,"{'Titans': 0, 'Jaguars': 10}",0,11
+48,2,09:02,6,pass,Pass Incomplete,Jaguars,3,10,46,46,"{'Titans': 0, 'Jaguars': 10}",0,11
+49,2,08:56,6,pass,Pass Incomplete,Jaguars,4,10,46,46,"{'Titans': 0, 'Jaguars': 10}",0,11
+50,2,08:50,8,punt,Punt Touchback,Jaguars,1,10,46,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+51,2,08:42,7,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+52,2,08:35,43,pass,Pass Complete,Titans,3,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+53,2,07:52,39,run,Run,Titans,1,10,20,30,"{'Titans': 0, 'Jaguars': 10}",10,11
+54,2,07:13,34,run,Run,Titans,2,3,30,37,"{'Titans': 0, 'Jaguars': 10}",7,11
+55,2,06:39,6,pass,Pass Incomplete,Titans,3,3,37,37,"{'Titans': 0, 'Jaguars': 10}",0,12
+56,2,06:33,7,pass,Pass Incomplete,Titans,4,3,37,37,"{'Titans': 0, 'Jaguars': 10}",0,11
+57,2,06:26,8,punt,Punt Touchback,Titans,1,10,37,20,"{'Titans': 0, 'Jaguars': 10}",0,12
+58,2,06:18,38,run,Run,Jaguars,1,10,20,31,"{'Titans': 0, 'Jaguars': 10}",11,11
+59,2,05:40,8,pass,Pass Incomplete,Jaguars,2,10,31,31,"{'Titans': 0, 'Jaguars': 10}",0,11
+60,2,05:32,54,pass,Pass Complete,Jaguars,3,10,31,31,"{'Titans': 0, 'Jaguars': 10}",0,11
+61,2,04:38,8,pass,Pass Incomplete,Jaguars,4,10,31,31,"{'Titans': 0, 'Jaguars': 10}",0,11
+62,2,04:30,9,punt,Punt Touchback,Jaguars,1,10,31,20,"{'Titans': 0, 'Jaguars': 10}",0,10
+63,2,04:21,45,pass,Pass Complete,Titans,2,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+64,2,03:36,6,pass,Pass Incomplete,Titans,3,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+65,2,03:30,7,pass,Pass Incomplete,Titans,4,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,10
+66,2,03:23,6,punt,Punt Touchback,Titans,1,10,20,20,"{'Titans': 0, 'Jaguars': 10}",0,11
+67,2,03:17,50,run,Run,Jaguars,1,10,20,34,"{'Titans': 0, 'Jaguars': 10}",14,10
+68,2,02:27,49,pass,Pass Complete,Jaguars,2,10,34,34,"{'Titans': 0, 'Jaguars': 10}",0,11
+69,2,01:38,46,pass,Pass Complete (Big Play),Jaguars,1,10,34,57,"{'Titans': 0, 'Jaguars': 10}",23,11
+70,2,00:52,48,pass,Pass Complete,Jaguars,2,10,57,57,"{'Titans': 0, 'Jaguars': 10}",0,10
+71,2,00:04,36,run,Run,Jaguars,1,10,57,73,"{'Titans': 0, 'Jaguars': 10}",16,11
+72,3,15:00,45,pass,Pass Complete,Jaguars,2,10,73,73,"{'Titans': 0, 'Jaguars': 10}",0,11
+73,3,14:15,45,run,Run,Jaguars,1,10,73,85,"{'Titans': 0, 'Jaguars': 10}",12,11
+74,3,13:30,32,run,Run,Jaguars,1,10,85,25,"{'Titans': 0, 'Jaguars': 17}",25,11
+75,3,12:58,41,run,Run,Titans,1,10,25,39,"{'Titans': 0, 'Jaguars': 17}",14,11
+76,3,12:17,54,pass,Pass Complete (Big Play),Titans,1,10,39,76,"{'Titans': 0, 'Jaguars': 17}",37,11
+77,3,11:23,33,run,Run,Titans,2,3,76,83,"{'Titans': 0, 'Jaguars': 17}",7,11
+78,3,10:50,5,pass,Pass Incomplete,Titans,3,3,83,83,"{'Titans': 0, 'Jaguars': 17}",0,11
+79,3,10:45,10,pass,Pass Incomplete,Titans,4,3,83,83,"{'Titans': 0, 'Jaguars': 17}",0,12
+80,3,10:35,6,kick,Field Goal Good,Titans,1,10,83,25,"{'Titans': 3, 'Jaguars': 17}",0,11
+81,3,10:29,7,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Titans': 3, 'Jaguars': 17}",0,11
+82,3,10:22,47,run,Run,Jaguars,3,2,25,33,"{'Titans': 3, 'Jaguars': 17}",8,10
+83,3,09:35,8,pass,Pass Incomplete,Jaguars,4,2,33,33,"{'Titans': 3, 'Jaguars': 17}",0,11
+84,3,09:27,31,run,Run,Jaguars,1,10,33,48,"{'Titans': 3, 'Jaguars': 17}",15,11
+85,3,08:56,36,run,Run,Jaguars,1,10,48,62,"{'Titans': 3, 'Jaguars': 17}",14,11
+86,3,08:20,44,run,Run,Jaguars,1,10,62,77,"{'Titans': 3, 'Jaguars': 17}",15,10
+87,3,07:36,46,pass,Pass Complete,Jaguars,2,10,77,77,"{'Titans': 3, 'Jaguars': 17}",0,10
+88,3,06:50,6,pass,Pass Incomplete,Jaguars,3,10,77,77,"{'Titans': 3, 'Jaguars': 17}",0,11
+89,3,06:44,38,run,Run,Jaguars,1,10,77,89,"{'Titans': 3, 'Jaguars': 17}",12,11
+90,3,06:06,5,pass,Pass Incomplete,Jaguars,2,10,89,89,"{'Titans': 3, 'Jaguars': 17}",0,10
+91,3,06:01,39,run,Run,Jaguars,3,4,89,95,"{'Titans': 3, 'Jaguars': 17}",6,10
+92,3,05:22,7,pass,Pass Incomplete,Jaguars,4,4,95,95,"{'Titans': 3, 'Jaguars': 17}",0,11
+93,3,05:15,5,kick,Field Goal Missed,Jaguars,1,10,95,25,"{'Titans': 3, 'Jaguars': 17}",0,12
+94,3,05:10,48,pass,Pass Complete (Big Play),Titans,1,10,25,45,"{'Titans': 3, 'Jaguars': 17}",20,11
+95,3,04:22,40,run,Run,Titans,2,1,45,54,"{'Titans': 3, 'Jaguars': 17}",9,11
+96,3,03:42,33,run,Run,Titans,1,10,54,55,"{'Titans': 3, 'Jaguars': 17}",1,12
+97,3,03:09,6,pass,Pass Incomplete,Titans,2,10,55,55,"{'Titans': 3, 'Jaguars': 17}",0,11
+98,3,03:03,44,run,Run,Titans,3,3,55,62,"{'Titans': 3, 'Jaguars': 17}",7,11
+99,3,02:19,45,run,Run,Titans,1,10,62,75,"{'Titans': 3, 'Jaguars': 17}",13,12
+100,3,01:34,5,pass,Pass Incomplete,Titans,2,10,75,75,"{'Titans': 3, 'Jaguars': 17}",0,11
+101,3,01:29,52,pass,Pass Complete,Titans,3,10,75,75,"{'Titans': 3, 'Jaguars': 17}",0,11
+102,3,00:37,32,run,Run,Titans,4,6,75,79,"{'Titans': 3, 'Jaguars': 17}",4,11
+103,3,00:05,6,kick,Field Goal Good,Titans,1,10,79,25,"{'Titans': 6, 'Jaguars': 17}",0,11
+104,4,15:00,42,run,Run,Jaguars,1,10,25,38,"{'Titans': 6, 'Jaguars': 17}",13,10
+105,4,14:18,9,pass,Pass Incomplete,Jaguars,2,10,38,38,"{'Titans': 6, 'Jaguars': 17}",0,11
+106,4,14:09,45,run,Run,Jaguars,1,10,38,49,"{'Titans': 6, 'Jaguars': 17}",11,10
+107,4,13:24,36,run,Run,Jaguars,1,10,49,63,"{'Titans': 6, 'Jaguars': 17}",14,11
+108,4,12:48,9,pass,Pass Incomplete,Jaguars,2,10,63,63,"{'Titans': 6, 'Jaguars': 17}",0,11
+109,4,12:39,40,run,Run,Jaguars,3,1,63,72,"{'Titans': 6, 'Jaguars': 17}",9,11
+110,4,11:59,37,run,Run,Jaguars,1,10,72,82,"{'Titans': 6, 'Jaguars': 17}",10,11
+111,4,11:22,37,run,Run,Jaguars,1,10,82,97,"{'Titans': 6, 'Jaguars': 17}",15,11
+112,4,10:45,7,pass,Pass Incomplete,Jaguars,2,10,97,97,"{'Titans': 6, 'Jaguars': 17}",0,10
+113,4,10:38,50,pass,Pass Complete,Jaguars,3,10,97,97,"{'Titans': 6, 'Jaguars': 17}",0,11
+114,4,09:48,38,pass,Pass Complete,Jaguars,4,10,97,97,"{'Titans': 6, 'Jaguars': 17}",0,10
+115,4,09:10,6,kick,Field Goal Good,Jaguars,1,10,97,25,"{'Titans': 6, 'Jaguars': 20}",0,11
+116,4,09:04,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 6, 'Jaguars': 20}",0,11
+117,4,08:57,49,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 6, 'Jaguars': 20}",0,11
+118,4,08:08,10,pass,Pass Incomplete,Titans,4,10,25,25,"{'Titans': 6, 'Jaguars': 20}",0,10
+119,4,07:58,6,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 6, 'Jaguars': 20}",0,11
+120,4,07:52,45,pass,Pass Complete,Jaguars,2,10,20,20,"{'Titans': 6, 'Jaguars': 20}",0,11
+121,4,07:07,7,pass,Pass Incomplete,Jaguars,3,10,20,20,"{'Titans': 6, 'Jaguars': 20}",0,11
+122,4,07:00,42,run,Run,Jaguars,1,10,20,33,"{'Titans': 6, 'Jaguars': 20}",13,10
+123,4,06:18,9,pass,Pass Incomplete,Jaguars,2,10,33,33,"{'Titans': 6, 'Jaguars': 20}",0,11
+124,4,06:09,35,run,Run,Jaguars,1,10,33,44,"{'Titans': 6, 'Jaguars': 20}",11,11
+125,4,05:34,7,pass,Pass Incomplete,Jaguars,2,10,44,44,"{'Titans': 6, 'Jaguars': 20}",0,11
+126,4,05:27,47,run,Run,Jaguars,1,10,44,54,"{'Titans': 6, 'Jaguars': 20}",10,11
+127,4,04:40,33,run,Run,Jaguars,1,10,54,68,"{'Titans': 6, 'Jaguars': 20}",14,10
+128,4,04:07,5,pass,Pass Incomplete,Jaguars,2,10,68,68,"{'Titans': 6, 'Jaguars': 20}",0,11
+129,4,04:02,7,pass,Pass Incomplete,Jaguars,3,10,68,68,"{'Titans': 6, 'Jaguars': 20}",0,11
+130,4,03:55,46,run,Run,Jaguars,4,4,68,74,"{'Titans': 6, 'Jaguars': 20}",6,11
+131,4,03:09,5,kick,Field Goal Good,Jaguars,1,10,74,25,"{'Titans': 6, 'Jaguars': 23}",0,11
+132,4,03:04,9,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 6, 'Jaguars': 23}",0,11
+133,4,02:55,49,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 6, 'Jaguars': 23}",0,10
+134,4,02:06,7,pass,Pass Incomplete,Titans,4,10,25,25,"{'Titans': 6, 'Jaguars': 23}",0,11
+135,4,01:59,7,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 6, 'Jaguars': 23}",0,11
+136,4,01:52,44,run,Run,Jaguars,1,10,20,38,"{'Titans': 6, 'Jaguars': 23}",18,10
+137,4,01:08,45,pass,Pass Complete,Jaguars,2,10,38,38,"{'Titans': 6, 'Jaguars': 23}",0,10
+138,4,00:23,33,run,Run,Jaguars,1,10,38,52,"{'Titans': 6, 'Jaguars': 23}",14,10

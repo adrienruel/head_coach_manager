@@ -1,0 +1,131 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,run,Run,Commanders,1,10,25,37,"{'Commanders': 0, '49ers': 0}",12,11
+2,1,14:20,47,pass,Pass Complete,Commanders,2,10,37,37,"{'Commanders': 0, '49ers': 0}",0,11
+3,1,13:33,37,run,Run,Commanders,1,10,37,51,"{'Commanders': 0, '49ers': 0}",14,11
+4,1,12:56,39,pass,Pass Complete,Commanders,2,10,51,51,"{'Commanders': 0, '49ers': 0}",0,10
+5,1,12:17,38,pass,Pass Complete,Commanders,3,10,51,51,"{'Commanders': 0, '49ers': 0}",0,11
+6,1,11:39,8,pass,Pass Incomplete,Commanders,4,10,51,51,"{'Commanders': 0, '49ers': 0}",0,11
+7,1,11:31,10,punt,Punt Touchback,Commanders,1,10,51,20,"{'Commanders': 0, '49ers': 0}",0,11
+8,1,11:21,45,run,Run,49ers,2,3,20,27,"{'Commanders': 0, '49ers': 0}",7,11
+9,1,10:36,31,run,Run,49ers,1,10,27,45,"{'Commanders': 0, '49ers': 0}",18,11
+10,1,10:05,38,run,Run,49ers,1,10,45,62,"{'Commanders': 0, '49ers': 0}",17,11
+11,1,09:27,45,run,Run,49ers,1,10,62,73,"{'Commanders': 0, '49ers': 0}",11,11
+12,1,08:42,9,pass,Pass Incomplete,49ers,2,10,73,73,"{'Commanders': 0, '49ers': 0}",0,11
+13,1,08:33,52,pass,Pass Complete (Big Play),49ers,1,10,73,94,"{'Commanders': 0, '49ers': 0}",21,11
+14,1,07:41,10,pass,Pass Incomplete,49ers,2,10,94,94,"{'Commanders': 0, '49ers': 0}",0,11
+15,1,07:31,8,pass,Pass Incomplete,49ers,3,10,94,94,"{'Commanders': 0, '49ers': 0}",0,11
+16,1,07:23,31,run,Run,49ers,1,10,94,25,"{'Commanders': 0, '49ers': 7}",9,11
+17,1,06:52,47,pass,Pass Complete (Big Play),Commanders,1,10,25,52,"{'Commanders': 0, '49ers': 7}",27,10
+18,1,06:05,45,run,Run,Commanders,1,10,52,64,"{'Commanders': 0, '49ers': 7}",12,11
+19,1,05:20,8,pass,Pass Incomplete,Commanders,2,10,64,64,"{'Commanders': 0, '49ers': 7}",0,10
+20,1,05:12,48,run,Run,Commanders,3,1,64,73,"{'Commanders': 0, '49ers': 7}",9,11
+21,1,04:24,9,pass,Pass Incomplete,Commanders,4,1,73,73,"{'Commanders': 0, '49ers': 7}",0,11
+22,1,04:15,39,run,Run,Commanders,1,10,73,83,"{'Commanders': 0, '49ers': 7}",10,12
+23,1,03:36,50,run,Run,Commanders,1,10,83,96,"{'Commanders': 0, '49ers': 7}",13,10
+24,1,02:46,39,pass,Pass Complete,Commanders,2,10,96,96,"{'Commanders': 0, '49ers': 7}",0,11
+25,1,02:07,32,run,Run,Commanders,1,10,96,25,"{'Commanders': 7, '49ers': 7}",16,11
+26,1,01:35,6,pass,Pass Incomplete,49ers,2,10,25,25,"{'Commanders': 7, '49ers': 7}",0,11
+27,1,01:29,36,run,Run,49ers,1,10,25,38,"{'Commanders': 7, '49ers': 7}",13,11
+28,1,00:53,37,pass,Pass Complete,49ers,2,10,38,38,"{'Commanders': 7, '49ers': 7}",0,11
+29,1,00:16,30,run,Run,49ers,1,10,38,54,"{'Commanders': 7, '49ers': 7}",16,10
+30,2,15:00,37,pass,Pass Complete,49ers,2,7,54,57,"{'Commanders': 7, '49ers': 7}",3,11
+31,2,14:23,42,pass,Pass Complete,49ers,3,7,57,57,"{'Commanders': 7, '49ers': 7}",0,11
+32,2,13:41,41,run,Run,49ers,1,10,57,67,"{'Commanders': 7, '49ers': 7}",10,11
+33,2,13:00,50,pass,Pass Complete,49ers,2,10,67,67,"{'Commanders': 7, '49ers': 7}",0,10
+34,2,12:10,7,pass,Pass Incomplete,49ers,3,10,67,67,"{'Commanders': 7, '49ers': 7}",0,11
+35,2,12:03,9,pass,Pass Incomplete,49ers,4,10,67,67,"{'Commanders': 7, '49ers': 7}",0,11
+36,2,11:54,6,kick,Field Goal Missed,49ers,1,10,67,25,"{'Commanders': 7, '49ers': 7}",0,11
+37,2,11:48,47,run,Run,Commanders,2,2,25,33,"{'Commanders': 7, '49ers': 7}",8,11
+38,2,11:01,7,pass,Pass Incomplete,Commanders,3,2,33,33,"{'Commanders': 7, '49ers': 7}",0,12
+39,2,10:54,8,pass,Pass Incomplete,Commanders,4,2,33,33,"{'Commanders': 7, '49ers': 7}",0,11
+40,2,10:46,6,pass,Pass Incomplete,Commanders,1,10,33,67,"{'Commanders': 7, '49ers': 7}",0,11
+41,2,10:40,48,run,Run,49ers,1,10,67,78,"{'Commanders': 7, '49ers': 7}",11,11
+42,2,09:52,36,pass,Pass Complete,49ers,2,10,78,78,"{'Commanders': 7, '49ers': 7}",0,10
+43,2,09:16,36,run,Run,49ers,1,10,78,93,"{'Commanders': 7, '49ers': 7}",15,11
+44,2,08:40,34,run,Run,49ers,1,10,93,25,"{'Commanders': 7, '49ers': 14}",12,11
+45,2,08:06,35,pass,Pass Complete,Commanders,2,10,25,25,"{'Commanders': 7, '49ers': 14}",0,11
+46,2,07:31,30,run,Run,Commanders,1,10,25,38,"{'Commanders': 7, '49ers': 14}",13,10
+47,2,07:01,37,run,Run,Commanders,1,10,38,54,"{'Commanders': 7, '49ers': 14}",16,11
+48,2,06:24,40,pass,Pass Complete,Commanders,2,10,54,54,"{'Commanders': 7, '49ers': 14}",0,11
+49,2,05:44,45,run,Run,Commanders,1,10,54,66,"{'Commanders': 7, '49ers': 14}",12,11
+50,2,04:59,44,run,Run,Commanders,1,10,66,84,"{'Commanders': 7, '49ers': 14}",18,11
+51,2,04:15,54,pass,Pass Complete,Commanders,2,10,84,84,"{'Commanders': 7, '49ers': 14}",0,11
+52,2,03:21,51,pass,Pass Complete,Commanders,3,10,84,84,"{'Commanders': 7, '49ers': 14}",0,11
+53,2,02:30,9,pass,Pass Incomplete,Commanders,4,10,84,84,"{'Commanders': 7, '49ers': 14}",0,11
+54,2,02:21,8,kick,Field Goal Good,Commanders,1,10,84,25,"{'Commanders': 10, '49ers': 14}",0,11
+55,2,02:13,9,pass,Pass Incomplete,49ers,2,10,25,25,"{'Commanders': 10, '49ers': 14}",0,11
+56,2,02:04,10,pass,Pass Incomplete,49ers,3,10,25,25,"{'Commanders': 10, '49ers': 14}",0,11
+57,2,01:54,35,pass,Pass Complete,49ers,4,10,25,25,"{'Commanders': 10, '49ers': 14}",0,11
+58,2,01:19,5,punt,Punt Touchback,49ers,1,10,25,20,"{'Commanders': 10, '49ers': 14}",0,11
+59,2,01:14,30,run,Run,Commanders,1,10,20,30,"{'Commanders': 10, '49ers': 14}",10,11
+60,2,00:44,7,pass,Pass Incomplete,Commanders,2,10,30,30,"{'Commanders': 10, '49ers': 14}",0,11
+61,2,00:37,37,run,Run,Commanders,1,10,30,43,"{'Commanders': 10, '49ers': 14}",13,11
+62,3,15:00,6,pass,Pass Incomplete,Commanders,2,10,43,43,"{'Commanders': 10, '49ers': 14}",0,10
+63,3,14:54,46,run,Run,Commanders,1,10,43,54,"{'Commanders': 10, '49ers': 14}",11,10
+64,3,14:08,37,run,Run,Commanders,1,10,54,67,"{'Commanders': 10, '49ers': 14}",13,11
+65,3,13:31,9,pass,Pass Incomplete,Commanders,2,10,67,67,"{'Commanders': 10, '49ers': 14}",0,11
+66,3,13:22,55,pass,Pass Complete,Commanders,3,10,67,67,"{'Commanders': 10, '49ers': 14}",0,11
+67,3,12:27,43,pass,Pass Complete,Commanders,4,10,67,67,"{'Commanders': 10, '49ers': 14}",0,10
+68,3,11:44,9,kick,Field Goal Good,Commanders,1,10,67,25,"{'Commanders': 13, '49ers': 14}",0,11
+69,3,11:35,46,pass,Pass Complete,49ers,2,10,25,25,"{'Commanders': 13, '49ers': 14}",0,11
+70,3,10:49,10,pass,Pass Incomplete,49ers,3,10,25,25,"{'Commanders': 13, '49ers': 14}",0,10
+71,3,10:39,34,run,Run,49ers,1,10,25,42,"{'Commanders': 13, '49ers': 14}",17,11
+72,3,10:05,9,pass,Pass Incomplete,49ers,2,10,42,42,"{'Commanders': 13, '49ers': 14}",0,11
+73,3,09:56,10,pass,Pass Incomplete,49ers,3,10,42,42,"{'Commanders': 13, '49ers': 14}",0,11
+74,3,09:46,43,pass,Pass Complete,49ers,4,10,42,42,"{'Commanders': 13, '49ers': 14}",0,11
+75,3,09:03,5,punt,Punt Touchback,49ers,1,10,42,20,"{'Commanders': 13, '49ers': 14}",0,11
+76,3,08:58,37,pass,Pass Complete,Commanders,2,10,20,20,"{'Commanders': 13, '49ers': 14}",0,11
+77,3,08:21,38,run,Run,Commanders,1,10,20,34,"{'Commanders': 13, '49ers': 14}",14,10
+78,3,07:43,46,run,Run,Commanders,1,10,34,47,"{'Commanders': 13, '49ers': 14}",13,11
+79,3,06:57,6,pass,Pass Incomplete,Commanders,2,10,47,47,"{'Commanders': 13, '49ers': 14}",0,11
+80,3,06:51,38,run,Run,Commanders,3,2,47,55,"{'Commanders': 13, '49ers': 14}",8,11
+81,3,06:13,44,run,Run,Commanders,1,10,55,63,"{'Commanders': 13, '49ers': 14}",8,12
+82,3,05:29,6,pass,Pass Incomplete,Commanders,2,10,63,63,"{'Commanders': 13, '49ers': 14}",0,11
+83,3,05:23,36,pass,Pass Complete,Commanders,3,10,63,63,"{'Commanders': 13, '49ers': 14}",0,11
+84,3,04:47,44,run,Run,Commanders,1,10,63,77,"{'Commanders': 13, '49ers': 14}",14,11
+85,3,04:03,10,pass,Pass Incomplete,Commanders,2,10,77,77,"{'Commanders': 13, '49ers': 14}",0,10
+86,3,03:53,52,pass,Pass Complete (Big Play),Commanders,1,10,77,97,"{'Commanders': 13, '49ers': 14}",20,11
+87,3,03:01,55,pass,Pass Complete,Commanders,2,10,97,97,"{'Commanders': 13, '49ers': 14}",0,10
+88,3,02:06,10,pass,Pass Incomplete,Commanders,3,10,97,97,"{'Commanders': 13, '49ers': 14}",0,11
+89,3,01:56,35,run,Run,Commanders,1,10,97,25,"{'Commanders': 20, '49ers': 14}",15,10
+90,3,01:21,5,pass,Pass Incomplete,49ers,2,10,25,25,"{'Commanders': 20, '49ers': 14}",0,11
+91,3,01:16,43,pass,Pass Complete (Big Play),49ers,1,10,25,50,"{'Commanders': 20, '49ers': 14}",25,10
+92,3,00:33,40,run,Run,49ers,2,4,50,56,"{'Commanders': 20, '49ers': 14}",6,11
+93,4,15:00,6,pass,Pass Incomplete,49ers,3,4,56,56,"{'Commanders': 20, '49ers': 14}",0,12
+94,4,14:54,44,pass,Pass Complete,49ers,1,10,56,60,"{'Commanders': 20, '49ers': 14}",4,11
+95,4,14:10,49,pass,Pass Complete (Big Play),49ers,1,10,60,81,"{'Commanders': 20, '49ers': 14}",21,11
+96,4,13:21,42,run,Run,49ers,1,10,81,97,"{'Commanders': 20, '49ers': 14}",16,10
+97,4,12:39,5,pass,Pass Incomplete,49ers,2,10,97,97,"{'Commanders': 20, '49ers': 14}",0,11
+98,4,12:34,5,pass,Pass Incomplete,49ers,3,10,97,97,"{'Commanders': 20, '49ers': 14}",0,11
+99,4,12:29,9,pass,Pass Incomplete,49ers,4,10,97,97,"{'Commanders': 20, '49ers': 14}",0,11
+100,4,12:20,8,kick,Field Goal Good,49ers,1,10,97,25,"{'Commanders': 20, '49ers': 17}",0,10
+101,4,12:12,34,run,Run,Commanders,1,10,25,37,"{'Commanders': 20, '49ers': 17}",12,11
+102,4,11:38,8,pass,Pass Incomplete,Commanders,2,10,37,37,"{'Commanders': 20, '49ers': 17}",0,11
+103,4,11:30,43,pass,Pass Complete,Commanders,3,10,37,37,"{'Commanders': 20, '49ers': 17}",0,11
+104,4,10:47,46,run,Run,Commanders,1,10,37,47,"{'Commanders': 20, '49ers': 17}",10,11
+105,4,10:01,5,pass,Pass Incomplete,Commanders,2,10,47,47,"{'Commanders': 20, '49ers': 17}",0,11
+106,4,09:56,42,run,Run,Commanders,3,3,47,54,"{'Commanders': 20, '49ers': 17}",7,11
+107,4,09:14,48,run,Run,Commanders,1,10,54,66,"{'Commanders': 20, '49ers': 17}",12,11
+108,4,08:26,36,run,Run,Commanders,1,10,66,83,"{'Commanders': 20, '49ers': 17}",17,10
+109,4,07:50,7,pass,Pass Incomplete,Commanders,2,10,83,83,"{'Commanders': 20, '49ers': 17}",0,11
+110,4,07:43,43,pass,Pass Complete,Commanders,3,10,83,83,"{'Commanders': 20, '49ers': 17}",0,11
+111,4,07:00,40,run,Run,Commanders,1,10,83,94,"{'Commanders': 20, '49ers': 17}",11,10
+112,4,06:20,45,run,Run,Commanders,1,10,94,25,"{'Commanders': 27, '49ers': 17}",19,10
+113,4,05:35,6,pass,Pass Incomplete,49ers,2,10,25,25,"{'Commanders': 27, '49ers': 17}",0,11
+114,4,05:29,9,pass,Pass Incomplete,49ers,3,10,25,25,"{'Commanders': 27, '49ers': 17}",0,11
+115,4,05:20,10,pass,Pass Incomplete,49ers,4,10,25,25,"{'Commanders': 27, '49ers': 17}",0,11
+116,4,05:10,7,punt,Punt Touchback,49ers,1,10,25,20,"{'Commanders': 27, '49ers': 17}",0,11
+117,4,05:03,34,run,Run,Commanders,1,10,20,35,"{'Commanders': 27, '49ers': 17}",15,11
+118,4,04:29,39,pass,Pass Complete,Commanders,2,10,35,35,"{'Commanders': 27, '49ers': 17}",0,11
+119,4,03:50,9,pass,Pass Incomplete,Commanders,3,10,35,35,"{'Commanders': 27, '49ers': 17}",0,10
+120,4,03:41,5,pass,Pass Incomplete,Commanders,4,10,35,35,"{'Commanders': 27, '49ers': 17}",0,11
+121,4,03:36,8,punt,Punt Touchback,Commanders,1,10,35,20,"{'Commanders': 27, '49ers': 17}",0,11
+122,4,03:28,43,run,Run,49ers,1,10,20,30,"{'Commanders': 27, '49ers': 17}",10,11
+123,4,02:45,9,pass,Pass Incomplete,49ers,2,10,30,30,"{'Commanders': 27, '49ers': 17}",0,11
+124,4,02:36,51,pass,Pass Complete,49ers,3,10,30,30,"{'Commanders': 27, '49ers': 17}",0,10
+125,4,01:45,38,pass,Pass Complete,49ers,4,10,30,30,"{'Commanders': 27, '49ers': 17}",0,10
+126,4,01:07,8,punt,Punt Touchback,49ers,1,10,30,20,"{'Commanders': 27, '49ers': 17}",0,11
+127,4,00:59,9,pass,Pass Incomplete,Commanders,2,10,20,20,"{'Commanders': 27, '49ers': 17}",0,11
+128,4,00:50,33,run,Run,Commanders,1,10,20,33,"{'Commanders': 27, '49ers': 17}",13,11
+129,4,00:17,5,pass,Pass Incomplete,Commanders,2,10,33,33,"{'Commanders': 27, '49ers': 17}",0,11
+130,4,00:12,44,pass,Pass Complete,Commanders,3,5,33,38,"{'Commanders': 27, '49ers': 17}",5,10

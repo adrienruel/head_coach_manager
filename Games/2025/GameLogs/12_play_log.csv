@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,pass,Pass Complete,Lions,2,10,25,25,"{'Lions': 0, 'Patriots': 0}",0,11
+2,1,14:22,40,run,Run,Lions,1,10,25,40,"{'Lions': 0, 'Patriots': 0}",15,10
+3,1,13:42,45,pass,Pass Complete,Lions,2,10,40,40,"{'Lions': 0, 'Patriots': 0}",0,11
+4,1,12:57,42,run,Run,Lions,1,10,40,54,"{'Lions': 0, 'Patriots': 0}",14,11
+5,1,12:15,7,pass,Pass Incomplete,Lions,2,10,54,54,"{'Lions': 0, 'Patriots': 0}",0,11
+6,1,12:08,9,pass,Pass Incomplete,Lions,3,10,54,54,"{'Lions': 0, 'Patriots': 0}",0,11
+7,1,11:59,38,run,Run,Lions,1,10,54,73,"{'Lions': 0, 'Patriots': 0}",19,11
+8,1,11:21,42,pass,Pass Complete,Lions,2,10,73,73,"{'Lions': 0, 'Patriots': 0}",0,11
+9,1,10:39,7,pass,Pass Incomplete,Lions,3,10,73,73,"{'Lions': 0, 'Patriots': 0}",0,10
+10,1,10:32,7,pass,Pass Incomplete,Lions,4,10,73,73,"{'Lions': 0, 'Patriots': 0}",0,11
+11,1,10:25,9,kick,Field Goal Missed,Lions,1,10,73,25,"{'Lions': 0, 'Patriots': 0}",0,11
+12,1,10:16,53,pass,Pass Complete,Patriots,2,10,25,25,"{'Lions': 0, 'Patriots': 0}",0,11
+13,1,09:23,50,run,Run,Patriots,1,10,25,37,"{'Lions': 0, 'Patriots': 0}",12,10
+14,1,08:33,10,pass,Pass Incomplete,Patriots,2,10,37,37,"{'Lions': 0, 'Patriots': 0}",0,11
+15,1,08:23,6,pass,Pass Incomplete,Patriots,3,10,37,37,"{'Lions': 0, 'Patriots': 0}",0,11
+16,1,08:17,47,pass,Pass Complete,Patriots,4,10,37,37,"{'Lions': 0, 'Patriots': 0}",0,10
+17,1,07:30,7,punt,Punt Touchback,Patriots,1,10,37,20,"{'Lions': 0, 'Patriots': 0}",0,11
+18,1,07:23,46,run,Run,Lions,1,10,20,33,"{'Lions': 0, 'Patriots': 0}",13,11
+19,1,06:37,31,run,Run,Lions,1,10,33,48,"{'Lions': 0, 'Patriots': 0}",15,11
+20,1,06:06,9,pass,Pass Incomplete,Lions,2,10,48,48,"{'Lions': 0, 'Patriots': 0}",0,11
+21,1,05:57,7,pass,Pass Incomplete,Lions,3,10,48,48,"{'Lions': 0, 'Patriots': 0}",0,11
+22,1,05:50,43,pass,Pass Complete,Lions,4,10,48,48,"{'Lions': 0, 'Patriots': 0}",0,11
+23,1,05:07,5,punt,Punt Touchback,Lions,1,10,48,20,"{'Lions': 0, 'Patriots': 0}",0,11
+24,1,05:02,31,run,Run,Patriots,2,5,20,25,"{'Lions': 0, 'Patriots': 0}",5,11
+25,1,04:31,5,pass,Pass Incomplete,Patriots,3,5,25,25,"{'Lions': 0, 'Patriots': 0}",0,11
+26,1,04:26,10,pass,Pass Incomplete,Patriots,4,5,25,25,"{'Lions': 0, 'Patriots': 0}",0,11
+27,1,04:16,7,punt,Punt Touchback,Patriots,1,10,25,20,"{'Lions': 0, 'Patriots': 0}",0,11
+28,1,04:09,48,pass,Pass Complete,Lions,2,10,20,20,"{'Lions': 0, 'Patriots': 0}",0,10
+29,1,03:21,7,pass,Pass Incomplete,Lions,3,10,20,20,"{'Lions': 0, 'Patriots': 0}",0,11
+30,1,03:14,10,pass,Pass Incomplete,Lions,4,10,20,20,"{'Lions': 0, 'Patriots': 0}",0,11
+31,1,03:04,10,punt,Punt landed at 100,Lions,1,10,20,0,"{'Lions': 0, 'Patriots': 0}",0,11
+32,1,02:54,50,pass,Pass Complete,Patriots,2,10,0,0,"{'Lions': 0, 'Patriots': 0}",0,11
+33,1,02:04,7,pass,Pass Incomplete,Patriots,3,10,0,0,"{'Lions': 0, 'Patriots': 0}",0,11
+34,1,01:57,32,run,Run,Patriots,4,3,0,7,"{'Lions': 0, 'Patriots': 0}",7,11
+35,1,01:25,7,punt,Punt Touchback,Patriots,1,10,7,20,"{'Lions': 0, 'Patriots': 0}",0,12
+36,1,01:18,8,pass,Pass Incomplete,Lions,2,10,20,20,"{'Lions': 0, 'Patriots': 0}",0,11
+37,1,01:10,39,run,Run,Lions,1,10,20,30,"{'Lions': 0, 'Patriots': 0}",10,11
+38,1,00:31,42,run,Run,Lions,2,1,30,39,"{'Lions': 0, 'Patriots': 0}",9,11
+39,2,15:00,7,pass,Pass Incomplete,Lions,3,1,39,39,"{'Lions': 0, 'Patriots': 0}",0,22
+40,2,14:53,8,pass,Pass Incomplete,Lions,4,1,39,39,"{'Lions': 0, 'Patriots': 0}",0,12
+41,2,14:45,50,run,Run,Lions,1,10,39,51,"{'Lions': 0, 'Patriots': 0}",12,11
+42,2,13:55,50,run,Run,Lions,1,10,51,64,"{'Lions': 0, 'Patriots': 0}",13,11
+43,2,13:05,8,pass,Pass Incomplete,Lions,2,10,64,64,"{'Lions': 0, 'Patriots': 0}",0,11
+44,2,12:57,10,pass,Pass Incomplete,Lions,3,10,64,64,"{'Lions': 0, 'Patriots': 0}",0,11
+45,2,12:47,55,pass,Pass Complete,Lions,4,10,64,64,"{'Lions': 0, 'Patriots': 0}",0,10
+46,2,11:52,6,kick,Field Goal Missed,Lions,1,10,64,25,"{'Lions': 0, 'Patriots': 0}",0,11
+47,2,11:46,47,run,Run,Patriots,2,3,25,32,"{'Lions': 0, 'Patriots': 0}",7,10
+48,2,10:59,40,run,Run,Patriots,1,10,32,40,"{'Lions': 0, 'Patriots': 0}",8,11
+49,2,10:19,9,pass,Pass Incomplete,Patriots,2,10,40,40,"{'Lions': 0, 'Patriots': 0}",0,11
+50,2,10:10,39,pass,Pass Complete (Big Play),Patriots,1,10,40,67,"{'Lions': 0, 'Patriots': 0}",27,11
+51,2,09:31,5,pass,Pass Incomplete,Patriots,2,10,67,67,"{'Lions': 0, 'Patriots': 0}",0,11
+52,2,09:26,37,run,Run,Patriots,3,2,67,75,"{'Lions': 0, 'Patriots': 0}",8,11
+53,2,08:49,48,run,Run,Patriots,1,10,75,80,"{'Lions': 0, 'Patriots': 0}",5,11
+54,2,08:01,33,run,Run,Patriots,2,7,80,83,"{'Lions': 0, 'Patriots': 0}",3,11
+55,2,07:28,9,pass,Pass Incomplete,Patriots,3,7,83,83,"{'Lions': 0, 'Patriots': 0}",0,11
+56,2,07:19,40,run,Run,Patriots,1,10,83,91,"{'Lions': 0, 'Patriots': 0}",8,11
+57,2,06:39,48,pass,Pass Complete,Patriots,2,10,91,91,"{'Lions': 0, 'Patriots': 0}",0,11
+58,2,05:51,10,pass,Pass Incomplete,Patriots,3,10,91,91,"{'Lions': 0, 'Patriots': 0}",0,11
+59,2,05:41,9,pass,Pass Incomplete,Patriots,4,10,91,91,"{'Lions': 0, 'Patriots': 0}",0,10
+60,2,05:32,7,kick,Field Goal Missed,Patriots,1,10,91,25,"{'Lions': 0, 'Patriots': 0}",0,11
+61,2,05:25,35,run,Run,Lions,1,10,25,42,"{'Lions': 0, 'Patriots': 0}",17,11
+62,2,04:50,38,run,Run,Lions,1,10,42,54,"{'Lions': 0, 'Patriots': 0}",12,11
+63,2,04:12,42,pass,Pass Complete,Lions,2,10,54,54,"{'Lions': 0, 'Patriots': 0}",0,10
+64,2,03:30,6,pass,Pass Incomplete,Lions,3,10,54,54,"{'Lions': 0, 'Patriots': 0}",0,11
+65,2,03:24,8,pass,Pass Incomplete,Lions,4,10,54,54,"{'Lions': 0, 'Patriots': 0}",0,11
+66,2,03:16,7,punt,Punt Touchback,Lions,1,10,54,20,"{'Lions': 0, 'Patriots': 0}",0,11
+67,2,03:09,39,run,Run,Patriots,2,2,20,28,"{'Lions': 0, 'Patriots': 0}",8,11
+68,2,02:30,42,run,Run,Patriots,1,10,28,39,"{'Lions': 0, 'Patriots': 0}",11,11
+69,2,01:48,35,pass,Pass Complete,Patriots,2,10,39,39,"{'Lions': 0, 'Patriots': 0}",0,11
+70,2,01:13,7,pass,Pass Incomplete,Patriots,3,10,39,39,"{'Lions': 0, 'Patriots': 0}",0,10
+71,2,01:06,38,pass,Pass Complete (Big Play),Patriots,1,10,39,79,"{'Lions': 0, 'Patriots': 0}",40,10
+72,2,00:28,6,pass,Pass Incomplete,Patriots,2,10,79,79,"{'Lions': 0, 'Patriots': 0}",0,10
+73,2,00:22,33,run,Run,Patriots,1,10,79,89,"{'Lions': 0, 'Patriots': 0}",10,10
+74,3,15:00,34,run,Run,Patriots,2,1,89,98,"{'Lions': 0, 'Patriots': 0}",9,10
+75,3,14:26,42,run,Run,Patriots,1,10,98,25,"{'Lions': 0, 'Patriots': 7}",8,11
+76,3,13:44,38,run,Run,Lions,1,10,25,38,"{'Lions': 0, 'Patriots': 7}",13,11
+77,3,13:06,32,run,Run,Lions,1,10,38,55,"{'Lions': 0, 'Patriots': 7}",17,11
+78,3,12:34,6,pass,Pass Incomplete,Lions,2,10,55,55,"{'Lions': 0, 'Patriots': 7}",0,11
+79,3,12:28,31,run,Run,Lions,1,10,55,75,"{'Lions': 0, 'Patriots': 7}",20,10
+80,3,11:57,47,run,Run,Lions,1,10,75,86,"{'Lions': 0, 'Patriots': 7}",11,11
+81,3,11:10,42,run,Run,Lions,1,10,86,25,"{'Lions': 7, 'Patriots': 7}",18,11
+82,3,10:28,49,pass,Pass Complete,Patriots,2,10,25,25,"{'Lions': 7, 'Patriots': 7}",0,11
+83,3,09:39,7,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Lions': 7, 'Patriots': 7}",0,11
+84,3,09:32,30,run,Run,Patriots,1,10,25,36,"{'Lions': 7, 'Patriots': 7}",11,11
+85,3,09:02,50,run,Run,Patriots,2,6,36,40,"{'Lions': 7, 'Patriots': 7}",4,11
+86,3,08:12,8,pass,Pass Incomplete,Patriots,3,6,40,40,"{'Lions': 7, 'Patriots': 7}",0,12
+87,3,08:04,46,run,Run,Patriots,1,10,40,47,"{'Lions': 7, 'Patriots': 7}",7,11
+88,3,07:18,10,pass,Pass Incomplete,Patriots,2,10,47,47,"{'Lions': 7, 'Patriots': 7}",0,11
+89,3,07:08,38,run,Run,Patriots,1,10,47,60,"{'Lions': 7, 'Patriots': 7}",13,10
+90,3,06:30,37,run,Run,Patriots,1,10,60,73,"{'Lions': 7, 'Patriots': 7}",13,10
+91,3,05:53,5,pass,Pass Incomplete,Patriots,2,10,73,73,"{'Lions': 7, 'Patriots': 7}",0,11
+92,3,05:48,31,run,Run,Patriots,3,7,73,76,"{'Lions': 7, 'Patriots': 7}",3,11
+93,3,05:17,32,run,Run,Patriots,1,10,76,86,"{'Lions': 7, 'Patriots': 7}",10,11
+94,3,04:45,6,pass,Pass Incomplete,Patriots,2,10,86,86,"{'Lions': 7, 'Patriots': 7}",0,11
+95,3,04:39,49,pass,Pass Complete (Big Play),Patriots,1,10,86,25,"{'Lions': 7, 'Patriots': 14}",17,10
+96,3,03:50,8,pass,Pass Incomplete,Lions,2,10,25,25,"{'Lions': 7, 'Patriots': 14}",0,10
+97,3,03:42,8,pass,Pass Incomplete,Lions,3,10,25,25,"{'Lions': 7, 'Patriots': 14}",0,11
+98,3,03:34,46,pass,Pass Complete,Lions,4,10,25,25,"{'Lions': 7, 'Patriots': 14}",0,10
+99,3,02:48,6,punt,Punt Touchback,Lions,1,10,25,20,"{'Lions': 7, 'Patriots': 14}",0,11
+100,3,02:42,46,run,Run,Patriots,2,3,20,27,"{'Lions': 7, 'Patriots': 14}",7,10
+101,3,01:56,45,pass,Pass Complete,Patriots,3,3,27,27,"{'Lions': 7, 'Patriots': 14}",0,12
+102,3,01:11,7,pass,Pass Incomplete,Patriots,4,3,27,27,"{'Lions': 7, 'Patriots': 14}",0,11
+103,3,01:04,8,punt,Punt Touchback,Patriots,1,10,27,20,"{'Lions': 7, 'Patriots': 14}",0,22
+104,3,00:56,37,run,Run,Lions,1,10,20,32,"{'Lions': 7, 'Patriots': 14}",12,11
+105,3,00:19,45,run,Run,Lions,1,10,32,48,"{'Lions': 7, 'Patriots': 14}",16,11
+106,4,15:00,35,pass,Pass Complete,Lions,2,10,48,48,"{'Lions': 7, 'Patriots': 14}",0,11
+107,4,14:25,38,pass,Pass Complete (Big Play),Lions,1,10,48,80,"{'Lions': 7, 'Patriots': 14}",32,11
+108,4,13:47,47,pass,Pass Complete,Lions,2,10,80,80,"{'Lions': 7, 'Patriots': 14}",0,11
+109,4,13:00,49,pass,Pass Complete,Lions,3,10,80,80,"{'Lions': 7, 'Patriots': 14}",0,10
+110,4,12:11,37,run,Run,Lions,1,10,80,90,"{'Lions': 7, 'Patriots': 14}",10,11
+111,4,11:34,40,run,Run,Lions,1,10,90,25,"{'Lions': 14, 'Patriots': 14}",17,11
+112,4,10:54,50,run,Run,Patriots,1,10,25,35,"{'Lions': 14, 'Patriots': 14}",10,11
+113,4,10:04,36,run,Run,Patriots,2,5,35,40,"{'Lions': 14, 'Patriots': 14}",5,10
+114,4,09:28,42,run,Run,Patriots,1,10,40,47,"{'Lions': 14, 'Patriots': 14}",7,11
+115,4,08:46,42,run,Run,Patriots,1,10,47,63,"{'Lions': 14, 'Patriots': 14}",16,10
+116,4,08:04,9,pass,Pass Incomplete,Patriots,2,10,63,63,"{'Lions': 14, 'Patriots': 14}",0,11
+117,4,07:55,42,run,Run,Patriots,1,10,63,74,"{'Lions': 14, 'Patriots': 14}",11,11
+118,4,07:13,5,pass,Pass Incomplete,Patriots,2,10,74,74,"{'Lions': 14, 'Patriots': 14}",0,11
+119,4,07:08,5,pass,Pass Incomplete,Patriots,3,10,74,74,"{'Lions': 14, 'Patriots': 14}",0,11
+120,4,07:03,40,pass,Pass Complete,Patriots,4,10,74,74,"{'Lions': 14, 'Patriots': 14}",0,11
+121,4,06:23,7,kick,Field Goal Good,Patriots,1,10,74,25,"{'Lions': 14, 'Patriots': 17}",0,10
+122,4,06:16,39,pass,Pass Complete,Lions,2,10,25,25,"{'Lions': 14, 'Patriots': 17}",0,10
+123,4,05:37,7,pass,Pass Incomplete,Lions,3,10,25,25,"{'Lions': 14, 'Patriots': 17}",0,11
+124,4,05:30,10,pass,Pass Incomplete,Lions,4,10,25,25,"{'Lions': 14, 'Patriots': 17}",0,11
+125,4,05:20,9,punt,Punt Touchback,Lions,1,10,25,20,"{'Lions': 14, 'Patriots': 17}",0,11
+126,4,05:11,35,run,Run,Patriots,2,6,20,24,"{'Lions': 14, 'Patriots': 17}",4,10
+127,4,04:36,53,pass,Pass Complete,Patriots,3,6,24,24,"{'Lions': 14, 'Patriots': 17}",0,11
+128,4,03:43,40,run,Run,Patriots,1,10,24,32,"{'Lions': 14, 'Patriots': 17}",8,11
+129,4,03:03,47,pass,Pass Complete,Patriots,2,10,32,32,"{'Lions': 14, 'Patriots': 17}",0,10
+130,4,02:16,39,pass,Pass Complete (Big Play),Patriots,1,10,32,70,"{'Lions': 14, 'Patriots': 17}",38,11
+131,4,01:37,49,run,Run,Patriots,2,12,70,68,"{'Lions': 14, 'Patriots': 17}",-2,11
+132,4,00:48,40,run,Run,Patriots,3,3,68,77,"{'Lions': 14, 'Patriots': 17}",9,10
+133,4,00:08,9,pass,Pass Incomplete,Patriots,4,3,77,77,"{'Lions': 14, 'Patriots': 17}",0,11

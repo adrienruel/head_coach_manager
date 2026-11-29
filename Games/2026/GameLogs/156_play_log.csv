@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Broncos': 0, 'Giants': 0}",0,11
+2,1,14:51,9,pass,Pass Incomplete,Broncos,3,10,25,25,"{'Broncos': 0, 'Giants': 0}",0,11
+3,1,14:42,10,pass,Pass Incomplete,Broncos,4,10,25,25,"{'Broncos': 0, 'Giants': 0}",0,11
+4,1,14:32,7,punt,Punt Touchback,Broncos,1,10,25,20,"{'Broncos': 0, 'Giants': 0}",0,11
+5,1,14:25,9,pass,Pass Incomplete,Giants,2,10,20,20,"{'Broncos': 0, 'Giants': 0}",0,11
+6,1,14:16,53,pass,Pass Complete,Giants,3,10,20,20,"{'Broncos': 0, 'Giants': 0}",0,10
+7,1,13:23,34,run,Run,Giants,1,10,20,35,"{'Broncos': 0, 'Giants': 0}",15,10
+8,1,12:49,30,run,Run,Giants,2,1,35,44,"{'Broncos': 0, 'Giants': 0}",9,10
+9,1,12:19,30,run,Run,Giants,1,10,44,53,"{'Broncos': 0, 'Giants': 0}",9,11
+10,1,11:49,53,pass,Pass Complete,Giants,2,10,53,53,"{'Broncos': 0, 'Giants': 0}",0,10
+11,1,10:56,34,run,Run,Giants,3,2,53,61,"{'Broncos': 0, 'Giants': 0}",8,11
+12,1,10:22,45,pass,Pass Complete,Giants,4,2,61,61,"{'Broncos': 0, 'Giants': 0}",0,22
+13,1,09:37,44,pass,Pass Complete,Giants,1,10,61,39,"{'Broncos': 0, 'Giants': 0}",0,22
+14,1,08:53,37,run,Run,Broncos,1,10,39,55,"{'Broncos': 0, 'Giants': 0}",16,11
+15,1,08:16,35,run,Run,Broncos,1,10,55,65,"{'Broncos': 0, 'Giants': 0}",10,10
+16,1,07:41,45,pass,Pass Complete,Broncos,2,10,65,65,"{'Broncos': 0, 'Giants': 0}",0,11
+17,1,06:56,37,run,Run,Broncos,1,10,65,79,"{'Broncos': 0, 'Giants': 0}",14,11
+18,1,06:19,50,run,Run,Broncos,2,2,79,87,"{'Broncos': 0, 'Giants': 0}",8,11
+19,1,05:29,38,run,Run,Broncos,1,10,87,25,"{'Broncos': 7, 'Giants': 0}",24,22
+20,1,04:51,5,pass,Pass Incomplete,Giants,2,10,25,25,"{'Broncos': 7, 'Giants': 0}",0,11
+21,1,04:46,49,run,Run,Giants,3,1,25,34,"{'Broncos': 7, 'Giants': 0}",9,11
+22,1,03:57,48,pass,Pass Complete,Giants,4,1,34,34,"{'Broncos': 7, 'Giants': 0}",0,12
+23,1,03:09,34,run,Run,Giants,1,10,34,44,"{'Broncos': 7, 'Giants': 0}",10,12
+24,1,02:35,6,pass,Pass Incomplete,Giants,2,10,44,44,"{'Broncos': 7, 'Giants': 0}",0,10
+25,1,02:29,30,run,Run,Giants,3,4,44,50,"{'Broncos': 7, 'Giants': 0}",6,11
+26,1,01:59,53,pass,Pass Complete,Giants,4,4,50,50,"{'Broncos': 7, 'Giants': 0}",0,11
+27,1,01:06,6,punt,Punt Touchback,Giants,1,10,50,20,"{'Broncos': 7, 'Giants': 0}",0,11
+28,1,01:00,46,pass,Pass Complete,Broncos,2,10,20,20,"{'Broncos': 7, 'Giants': 0}",0,11
+29,1,00:14,39,run,Run,Broncos,1,10,20,31,"{'Broncos': 7, 'Giants': 0}",11,10
+30,2,15:00,10,pass,Pass Incomplete,Broncos,2,10,31,31,"{'Broncos': 7, 'Giants': 0}",0,11
+31,2,14:50,41,run,Run,Broncos,3,1,31,40,"{'Broncos': 7, 'Giants': 0}",9,11
+32,2,14:09,41,pass,Pass Complete,Broncos,4,1,40,40,"{'Broncos': 7, 'Giants': 0}",0,22
+33,2,13:28,9,pass,Pass Incomplete,Broncos,1,10,40,60,"{'Broncos': 7, 'Giants': 0}",0,12
+34,2,13:19,5,pass,Pass Incomplete,Giants,2,10,60,60,"{'Broncos': 7, 'Giants': 0}",0,11
+35,2,13:14,10,pass,Pass Incomplete,Giants,3,10,60,60,"{'Broncos': 7, 'Giants': 0}",0,11
+36,2,13:04,52,pass,Pass Complete,Giants,4,10,60,60,"{'Broncos': 7, 'Giants': 0}",0,10
+37,2,12:12,10,kick,Field Goal Missed,Giants,1,10,60,25,"{'Broncos': 7, 'Giants': 0}",0,11
+38,2,12:02,34,run,Run,Broncos,1,10,25,42,"{'Broncos': 7, 'Giants': 0}",17,11
+39,2,11:28,47,run,Run,Broncos,2,1,42,51,"{'Broncos': 7, 'Giants': 0}",9,11
+40,2,10:41,53,pass,Pass Complete (Big Play),Broncos,1,10,51,71,"{'Broncos': 7, 'Giants': 0}",20,12
+41,2,09:48,38,run,Run,Broncos,1,10,71,88,"{'Broncos': 7, 'Giants': 0}",17,11
+42,2,09:10,36,run,Run,Broncos,1,10,88,25,"{'Broncos': 14, 'Giants': 0}",12,10
+43,2,08:34,46,pass,Pass Complete,Giants,2,10,25,25,"{'Broncos': 14, 'Giants': 0}",0,11
+44,2,07:48,9,pass,Pass Incomplete,Giants,3,10,25,25,"{'Broncos': 14, 'Giants': 0}",0,11
+45,2,07:39,37,run,Run,Giants,4,1,25,34,"{'Broncos': 14, 'Giants': 0}",9,11
+46,2,07:02,38,run,Run,Giants,1,10,34,42,"{'Broncos': 14, 'Giants': 0}",8,12
+47,2,06:24,7,pass,Pass Incomplete,Giants,2,10,42,42,"{'Broncos': 14, 'Giants': 0}",0,10
+48,2,06:17,9,pass,Pass Incomplete,Giants,3,10,42,42,"{'Broncos': 14, 'Giants': 0}",0,10
+49,2,06:08,51,pass,Pass Complete,Giants,4,10,42,42,"{'Broncos': 14, 'Giants': 0}",0,11
+50,2,05:17,9,punt,Punt Touchback,Giants,1,10,42,20,"{'Broncos': 14, 'Giants': 0}",0,11
+51,2,05:08,38,run,Run,Broncos,1,10,20,40,"{'Broncos': 14, 'Giants': 0}",20,10
+52,2,04:30,48,pass,Pass Complete,Broncos,2,10,40,40,"{'Broncos': 14, 'Giants': 0}",0,10
+53,2,03:42,34,run,Run,Broncos,1,10,40,57,"{'Broncos': 14, 'Giants': 0}",17,10
+54,2,03:08,36,run,Run,Broncos,1,10,57,72,"{'Broncos': 14, 'Giants': 0}",15,11
+55,2,02:32,44,pass,Pass Complete (Big Play),Broncos,1,10,72,25,"{'Broncos': 21, 'Giants': 0}",38,11
+56,2,01:48,7,pass,Pass Incomplete,Giants,2,10,25,25,"{'Broncos': 21, 'Giants': 0}",0,10
+57,2,01:41,31,run,Run,Giants,3,4,25,31,"{'Broncos': 21, 'Giants': 0}",6,10
+58,2,01:10,7,pass,Pass Incomplete,Giants,4,4,31,31,"{'Broncos': 21, 'Giants': 0}",0,12
+59,2,01:03,5,punt,Punt Touchback,Giants,1,10,31,20,"{'Broncos': 21, 'Giants': 0}",0,11
+60,2,00:58,41,run,Run,Broncos,2,3,20,27,"{'Broncos': 21, 'Giants': 0}",7,10
+61,2,00:17,8,pass,Pass Incomplete,Broncos,3,3,27,27,"{'Broncos': 21, 'Giants': 0}",0,12
+62,2,00:09,45,pass,Pass Complete (Big Play),Broncos,1,10,27,46,"{'Broncos': 21, 'Giants': 0}",19,22
+63,3,15:00,42,run,Run,Broncos,1,10,46,62,"{'Broncos': 21, 'Giants': 0}",16,11
+64,3,14:18,8,pass,Pass Incomplete,Broncos,2,10,62,62,"{'Broncos': 21, 'Giants': 0}",0,10
+65,3,14:10,30,run,Run,Broncos,1,10,62,77,"{'Broncos': 21, 'Giants': 0}",15,10
+66,3,13:40,47,pass,Pass Complete (Big Play),Broncos,1,10,77,25,"{'Broncos': 28, 'Giants': 0}",35,11
+67,3,12:53,36,run,Run,Giants,1,10,25,36,"{'Broncos': 28, 'Giants': 0}",11,11
+68,3,12:17,33,run,Run,Giants,1,10,36,47,"{'Broncos': 28, 'Giants': 0}",11,10
+69,3,11:44,10,pass,Pass Incomplete,Giants,2,10,47,47,"{'Broncos': 28, 'Giants': 0}",0,11
+70,3,11:34,5,pass,Pass Incomplete,Giants,3,10,47,47,"{'Broncos': 28, 'Giants': 0}",0,11
+71,3,11:29,34,run,Run,Giants,1,10,47,57,"{'Broncos': 28, 'Giants': 0}",10,10
+72,3,10:55,36,pass,Pass Complete,Giants,2,10,57,57,"{'Broncos': 28, 'Giants': 0}",0,11
+73,3,10:19,9,pass,Pass Incomplete,Giants,3,10,57,57,"{'Broncos': 28, 'Giants': 0}",0,10
+74,3,10:10,32,run,Run,Giants,4,1,57,66,"{'Broncos': 28, 'Giants': 0}",9,11
+75,3,09:38,32,run,Run,Giants,1,10,66,84,"{'Broncos': 28, 'Giants': 0}",18,22
+76,3,09:06,7,pass,Pass Incomplete,Giants,2,10,84,84,"{'Broncos': 28, 'Giants': 0}",0,11
+77,3,08:59,45,run,Run,Giants,1,10,84,94,"{'Broncos': 28, 'Giants': 0}",10,11
+78,3,08:14,8,pass,Pass Incomplete,Giants,2,10,94,94,"{'Broncos': 28, 'Giants': 0}",0,10
+79,3,08:06,9,pass,Pass Incomplete,Giants,3,10,94,94,"{'Broncos': 28, 'Giants': 0}",0,11
+80,3,07:57,45,run,Run,Giants,1,10,94,25,"{'Broncos': 28, 'Giants': 7}",19,11
+81,3,07:12,5,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Broncos': 28, 'Giants': 7}",0,11
+82,3,07:07,30,run,Run,Broncos,1,10,25,42,"{'Broncos': 28, 'Giants': 7}",17,10
+83,3,06:37,44,pass,Pass Complete (Big Play),Broncos,1,10,42,67,"{'Broncos': 28, 'Giants': 7}",25,11
+84,3,05:53,6,pass,Pass Incomplete,Broncos,2,10,67,67,"{'Broncos': 28, 'Giants': 7}",0,10
+85,3,05:47,7,pass,Pass Incomplete,Broncos,3,10,67,67,"{'Broncos': 28, 'Giants': 7}",0,10
+86,3,05:40,47,run,Run,Broncos,1,10,67,82,"{'Broncos': 28, 'Giants': 7}",15,11
+87,3,04:53,40,pass,Pass Complete,Broncos,2,10,82,82,"{'Broncos': 28, 'Giants': 7}",0,10
+88,3,04:13,44,run,Run,Broncos,1,10,82,92,"{'Broncos': 28, 'Giants': 7}",10,11
+89,3,03:29,34,run,Run,Broncos,1,10,92,25,"{'Broncos': 35, 'Giants': 7}",14,11
+90,3,02:55,48,pass,Pass Complete,Giants,2,10,25,25,"{'Broncos': 35, 'Giants': 7}",0,10
+91,3,02:07,6,pass,Pass Incomplete,Giants,3,10,25,25,"{'Broncos': 35, 'Giants': 7}",0,10
+92,3,02:01,50,run,Run,Giants,1,10,25,40,"{'Broncos': 35, 'Giants': 7}",15,11
+93,3,01:11,44,run,Run,Giants,2,3,40,47,"{'Broncos': 35, 'Giants': 7}",7,11
+94,3,00:27,10,pass,Pass Incomplete,Giants,3,3,47,47,"{'Broncos': 35, 'Giants': 7}",0,11
+95,3,00:17,7,pass,Pass Incomplete,Giants,4,3,47,47,"{'Broncos': 35, 'Giants': 7}",0,12
+96,3,00:10,5,punt,Punt Touchback,Giants,1,10,47,20,"{'Broncos': 35, 'Giants': 7}",0,11
+97,3,00:05,34,run,Run,Broncos,1,10,20,38,"{'Broncos': 35, 'Giants': 7}",18,11
+98,4,15:00,8,pass,Pass Incomplete,Broncos,2,10,38,38,"{'Broncos': 35, 'Giants': 7}",0,11
+99,4,14:52,32,run,Run,Broncos,1,10,38,53,"{'Broncos': 35, 'Giants': 7}",15,11
+100,4,14:20,39,run,Run,Broncos,1,10,53,63,"{'Broncos': 35, 'Giants': 7}",10,11
+101,4,13:41,32,run,Run,Broncos,1,10,63,80,"{'Broncos': 35, 'Giants': 7}",17,11
+102,4,13:09,38,pass,Pass Complete,Broncos,2,10,80,80,"{'Broncos': 35, 'Giants': 7}",0,11
+103,4,12:31,6,pass,Pass Incomplete,Broncos,3,10,80,80,"{'Broncos': 35, 'Giants': 7}",0,10
+104,4,12:25,37,pass,Pass Complete,Broncos,4,10,80,80,"{'Broncos': 35, 'Giants': 7}",0,11
+105,4,11:48,7,kick,Field Goal Good,Broncos,1,10,80,25,"{'Broncos': 38, 'Giants': 7}",0,11
+106,4,11:41,10,pass,Pass Incomplete,Giants,2,10,25,25,"{'Broncos': 38, 'Giants': 7}",0,11
+107,4,11:31,48,pass,Pass Complete,Giants,3,10,25,25,"{'Broncos': 38, 'Giants': 7}",0,11
+108,4,10:43,46,run,Run,Giants,4,1,25,34,"{'Broncos': 38, 'Giants': 7}",9,11
+109,4,09:57,35,run,Run,Giants,1,10,34,43,"{'Broncos': 38, 'Giants': 7}",9,11
+110,4,09:22,43,run,Run,Giants,2,3,43,50,"{'Broncos': 38, 'Giants': 7}",7,10
+111,4,08:39,46,pass,Pass Complete,Giants,3,3,50,50,"{'Broncos': 38, 'Giants': 7}",0,11
+112,4,07:53,52,pass,Pass Complete,Giants,4,3,50,50,"{'Broncos': 38, 'Giants': 7}",0,12
+113,4,07:01,9,punt,Punt Touchback,Giants,1,10,50,20,"{'Broncos': 38, 'Giants': 7}",0,11
+114,4,06:52,8,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Broncos': 38, 'Giants': 7}",0,11
+115,4,06:44,30,run,Run,Broncos,1,10,20,33,"{'Broncos': 38, 'Giants': 7}",13,11
+116,4,06:14,35,pass,Pass Complete,Broncos,2,10,33,33,"{'Broncos': 38, 'Giants': 7}",0,11
+117,4,05:39,44,pass,Pass Complete,Broncos,3,9,33,34,"{'Broncos': 38, 'Giants': 7}",1,11
+118,4,04:55,52,pass,Pass Complete,Broncos,4,9,34,34,"{'Broncos': 38, 'Giants': 7}",0,11
+119,4,04:03,9,punt,Punt Touchback,Broncos,1,10,34,20,"{'Broncos': 38, 'Giants': 7}",0,11
+120,4,03:54,44,pass,Pass Complete (Big Play),Giants,1,10,20,44,"{'Broncos': 38, 'Giants': 7}",24,11
+121,4,03:10,31,run,Run,Giants,1,10,44,59,"{'Broncos': 38, 'Giants': 7}",15,10
+122,4,02:39,6,pass,Pass Incomplete,Giants,2,10,59,59,"{'Broncos': 38, 'Giants': 7}",0,11
+123,4,02:33,42,run,Run,Giants,1,10,59,69,"{'Broncos': 38, 'Giants': 7}",10,10
+124,4,01:51,32,run,Run,Giants,1,10,69,86,"{'Broncos': 38, 'Giants': 7}",17,11
+125,4,01:19,10,pass,Pass Incomplete,Giants,2,10,86,86,"{'Broncos': 38, 'Giants': 7}",0,10
+126,4,01:09,31,run,Run,Giants,3,1,86,95,"{'Broncos': 38, 'Giants': 7}",9,11
+127,4,00:38,31,run,Run,Giants,1,10,95,25,"{'Broncos': 38, 'Giants': 14}",9,11
+128,4,00:07,50,run,Run,Broncos,1,10,25,40,"{'Broncos': 38, 'Giants': 14}",15,11

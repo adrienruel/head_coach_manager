@@ -1,0 +1,133 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,run,Run,Cowboys,1,10,25,37,"{'Cowboys': 0, 'Saints': 0}",12,11
+2,1,14:25,54,pass,Pass Complete,Cowboys,2,10,37,37,"{'Cowboys': 0, 'Saints': 0}",0,10
+3,1,13:31,37,run,Run,Cowboys,1,10,37,48,"{'Cowboys': 0, 'Saints': 0}",11,11
+4,1,12:54,49,pass,Pass Complete (Big Play),Cowboys,1,10,48,76,"{'Cowboys': 0, 'Saints': 0}",28,11
+5,1,12:05,40,pass,Pass Complete,Cowboys,2,10,76,76,"{'Cowboys': 0, 'Saints': 0}",0,10
+6,1,11:25,30,run,Run,Cowboys,3,2,76,84,"{'Cowboys': 0, 'Saints': 0}",8,11
+7,1,10:55,43,run,Run,Cowboys,1,10,84,98,"{'Cowboys': 0, 'Saints': 0}",14,11
+8,1,10:12,47,run,Run,Cowboys,1,10,98,25,"{'Cowboys': 7, 'Saints': 0}",11,11
+9,1,09:25,8,pass,Pass Incomplete,Saints,2,10,25,25,"{'Cowboys': 7, 'Saints': 0}",0,11
+10,1,09:17,44,run,Run,Saints,3,4,25,31,"{'Cowboys': 7, 'Saints': 0}",6,11
+11,1,08:33,40,run,Run,Saints,1,10,31,40,"{'Cowboys': 7, 'Saints': 0}",9,11
+12,1,07:53,31,run,Run,Saints,1,10,40,51,"{'Cowboys': 7, 'Saints': 0}",11,11
+13,1,07:22,6,pass,Pass Incomplete,Saints,2,10,51,51,"{'Cowboys': 7, 'Saints': 0}",0,10
+14,1,07:16,54,pass,Pass Complete (Big Play),Saints,1,10,51,90,"{'Cowboys': 7, 'Saints': 0}",39,10
+15,1,06:22,32,run,Run,Saints,1,10,90,25,"{'Cowboys': 7, 'Saints': 7}",14,10
+16,1,05:50,48,run,Run,Cowboys,1,10,25,42,"{'Cowboys': 7, 'Saints': 7}",17,10
+17,1,05:02,49,pass,Pass Complete (Big Play),Cowboys,1,10,42,71,"{'Cowboys': 7, 'Saints': 7}",29,11
+18,1,04:13,46,run,Run,Cowboys,1,10,71,89,"{'Cowboys': 7, 'Saints': 7}",18,10
+19,1,03:27,34,run,Run,Cowboys,1,10,89,99,"{'Cowboys': 7, 'Saints': 7}",10,11
+20,1,02:53,42,pass,Pass Complete,Cowboys,2,10,99,99,"{'Cowboys': 7, 'Saints': 7}",0,10
+21,1,02:11,9,pass,Pass Incomplete,Cowboys,3,10,99,99,"{'Cowboys': 7, 'Saints': 7}",0,11
+22,1,02:02,9,pass,Pass Incomplete,Cowboys,4,10,99,99,"{'Cowboys': 7, 'Saints': 7}",0,11
+23,1,01:53,7,kick,Field Goal Good,Cowboys,1,10,99,25,"{'Cowboys': 10, 'Saints': 7}",0,11
+24,1,01:46,46,run,Run,Saints,1,10,25,36,"{'Cowboys': 10, 'Saints': 7}",11,10
+25,1,01:00,45,run,Run,Saints,1,10,36,49,"{'Cowboys': 10, 'Saints': 7}",13,11
+26,1,00:15,45,pass,Pass Complete,Saints,2,10,49,49,"{'Cowboys': 10, 'Saints': 7}",0,10
+27,2,15:00,40,run,Run,Saints,1,10,49,60,"{'Cowboys': 10, 'Saints': 7}",11,11
+28,2,14:20,7,pass,Pass Incomplete,Saints,2,10,60,60,"{'Cowboys': 10, 'Saints': 7}",0,11
+29,2,14:13,42,run,Run,Saints,1,10,60,71,"{'Cowboys': 10, 'Saints': 7}",11,10
+30,2,13:31,48,pass,Pass Complete,Saints,2,10,71,71,"{'Cowboys': 10, 'Saints': 7}",0,11
+31,2,12:43,40,pass,Pass Complete,Saints,3,5,71,76,"{'Cowboys': 10, 'Saints': 7}",5,10
+32,2,12:03,6,pass,Pass Incomplete,Saints,4,5,76,76,"{'Cowboys': 10, 'Saints': 7}",0,11
+33,2,11:57,10,kick,Field Goal Good,Saints,1,10,76,25,"{'Cowboys': 10, 'Saints': 10}",0,11
+34,2,11:47,37,pass,Pass Complete,Cowboys,2,10,25,25,"{'Cowboys': 10, 'Saints': 10}",0,11
+35,2,11:10,6,pass,Pass Incomplete,Cowboys,3,10,25,25,"{'Cowboys': 10, 'Saints': 10}",0,10
+36,2,11:04,32,run,Run,Cowboys,1,10,25,39,"{'Cowboys': 10, 'Saints': 10}",14,11
+37,2,10:32,41,pass,Pass Complete,Cowboys,2,10,39,39,"{'Cowboys': 10, 'Saints': 10}",0,11
+38,2,09:51,9,pass,Pass Incomplete,Cowboys,3,10,39,39,"{'Cowboys': 10, 'Saints': 10}",0,11
+39,2,09:42,10,pass,Pass Incomplete,Cowboys,4,10,39,39,"{'Cowboys': 10, 'Saints': 10}",0,11
+40,2,09:32,7,punt,Punt Touchback,Cowboys,1,10,39,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+41,2,09:25,7,pass,Pass Incomplete,Saints,2,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+42,2,09:18,41,pass,Pass Complete,Saints,3,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+43,2,08:37,9,pass,Pass Incomplete,Saints,4,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+44,2,08:28,9,punt,Punt Touchback,Saints,1,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+45,2,08:19,7,pass,Pass Incomplete,Cowboys,2,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+46,2,08:12,5,pass,Pass Incomplete,Cowboys,3,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,10
+47,2,08:07,50,pass,Pass Complete,Cowboys,4,10,20,20,"{'Cowboys': 10, 'Saints': 10}",0,11
+48,2,07:17,9,punt,Punt landed at 95,Cowboys,1,10,20,5,"{'Cowboys': 10, 'Saints': 10}",0,10
+49,2,07:08,45,run,Run,Saints,2,5,5,10,"{'Cowboys': 10, 'Saints': 10}",5,10
+50,2,06:23,7,pass,Pass Incomplete,Saints,3,5,10,10,"{'Cowboys': 10, 'Saints': 10}",0,11
+51,2,06:16,50,pass,Pass Complete,Saints,4,5,10,10,"{'Cowboys': 10, 'Saints': 10}",0,11
+52,2,05:26,9,punt,Punt landed at 94,Saints,1,10,10,6,"{'Cowboys': 10, 'Saints': 10}",0,11
+53,2,05:17,10,pass,Pass Incomplete,Cowboys,2,10,6,6,"{'Cowboys': 10, 'Saints': 10}",0,11
+54,2,05:07,39,run,Run,Cowboys,1,10,6,17,"{'Cowboys': 10, 'Saints': 10}",11,11
+55,2,04:28,43,run,Run,Cowboys,2,4,17,23,"{'Cowboys': 10, 'Saints': 10}",6,11
+56,2,03:45,38,pass,Pass Complete,Cowboys,3,4,23,23,"{'Cowboys': 10, 'Saints': 10}",0,12
+57,2,03:07,52,pass,Pass Complete,Cowboys,4,3,23,24,"{'Cowboys': 10, 'Saints': 10}",1,11
+58,2,02:15,10,punt,Punt landed at 99,Cowboys,1,10,24,1,"{'Cowboys': 10, 'Saints': 10}",0,11
+59,2,02:05,38,pass,Pass Complete,Saints,2,10,1,1,"{'Cowboys': 10, 'Saints': 10}",0,10
+60,2,01:27,33,run,Run,Saints,1,10,1,16,"{'Cowboys': 10, 'Saints': 10}",15,11
+61,2,00:54,50,pass,Pass Complete (Big Play),Saints,1,10,16,52,"{'Cowboys': 10, 'Saints': 10}",36,11
+62,2,00:04,6,pass,Pass Incomplete,Saints,2,10,52,52,"{'Cowboys': 10, 'Saints': 10}",0,10
+63,3,15:00,50,run,Run,Saints,1,10,52,67,"{'Cowboys': 10, 'Saints': 10}",15,10
+64,3,14:10,6,pass,Pass Incomplete,Saints,2,10,67,67,"{'Cowboys': 10, 'Saints': 10}",0,11
+65,3,14:04,54,pass,Pass Complete (Big Play),Saints,1,10,67,82,"{'Cowboys': 10, 'Saints': 10}",15,11
+66,3,13:10,41,run,Run,Saints,1,10,82,92,"{'Cowboys': 10, 'Saints': 10}",10,11
+67,3,12:29,6,pass,Pass Incomplete,Saints,2,10,92,92,"{'Cowboys': 10, 'Saints': 10}",0,11
+68,3,12:23,10,pass,Pass Incomplete,Saints,3,10,92,92,"{'Cowboys': 10, 'Saints': 10}",0,11
+69,3,12:13,10,pass,Pass Incomplete,Saints,4,10,92,92,"{'Cowboys': 10, 'Saints': 10}",0,11
+70,3,12:03,8,kick,Field Goal Good,Saints,1,10,92,25,"{'Cowboys': 10, 'Saints': 13}",0,10
+71,3,11:55,45,run,Run,Cowboys,1,10,25,41,"{'Cowboys': 10, 'Saints': 13}",16,10
+72,3,11:10,50,pass,Pass Complete,Cowboys,2,10,41,41,"{'Cowboys': 10, 'Saints': 13}",0,10
+73,3,10:20,41,pass,Pass Complete,Cowboys,3,10,41,41,"{'Cowboys': 10, 'Saints': 13}",0,10
+74,3,09:39,51,pass,Pass Complete,Cowboys,4,10,41,41,"{'Cowboys': 10, 'Saints': 13}",0,11
+75,3,08:48,8,punt,Punt Touchback,Cowboys,1,10,41,20,"{'Cowboys': 10, 'Saints': 13}",0,11
+76,3,08:40,37,run,Run,Saints,2,1,20,29,"{'Cowboys': 10, 'Saints': 13}",9,11
+77,3,08:03,39,pass,Pass Complete,Saints,3,1,29,29,"{'Cowboys': 10, 'Saints': 13}",0,22
+78,3,07:24,35,run,Run,Saints,1,10,29,43,"{'Cowboys': 10, 'Saints': 13}",14,22
+79,3,06:49,6,pass,Pass Incomplete,Saints,2,10,43,43,"{'Cowboys': 10, 'Saints': 13}",0,11
+80,3,06:43,30,run,Run,Saints,1,10,43,54,"{'Cowboys': 10, 'Saints': 13}",11,10
+81,3,06:13,32,run,Run,Saints,2,4,54,60,"{'Cowboys': 10, 'Saints': 13}",6,11
+82,3,05:41,52,pass,Pass Complete,Saints,3,4,60,60,"{'Cowboys': 10, 'Saints': 13}",0,11
+83,3,04:49,7,pass,Pass Incomplete,Saints,4,4,60,60,"{'Cowboys': 10, 'Saints': 13}",0,11
+84,3,04:42,9,kick,Field Goal Good,Saints,1,10,60,25,"{'Cowboys': 10, 'Saints': 16}",0,11
+85,3,04:33,36,pass,Pass Complete,Cowboys,2,10,25,25,"{'Cowboys': 10, 'Saints': 16}",0,10
+86,3,03:57,10,pass,Pass Incomplete,Cowboys,3,10,25,25,"{'Cowboys': 10, 'Saints': 16}",0,11
+87,3,03:47,44,pass,Pass Complete,Cowboys,4,10,25,25,"{'Cowboys': 10, 'Saints': 16}",0,10
+88,3,03:03,6,punt,Punt landed at 98,Cowboys,1,10,25,2,"{'Cowboys': 10, 'Saints': 16}",0,11
+89,3,02:57,9,pass,Pass Incomplete,Saints,2,10,2,2,"{'Cowboys': 10, 'Saints': 16}",0,11
+90,3,02:48,7,pass,Pass Incomplete,Saints,3,10,2,2,"{'Cowboys': 10, 'Saints': 16}",0,11
+91,3,02:41,45,run,Run,Saints,1,10,2,21,"{'Cowboys': 10, 'Saints': 16}",19,10
+92,3,01:56,7,pass,Pass Incomplete,Saints,2,10,21,21,"{'Cowboys': 10, 'Saints': 16}",0,10
+93,3,01:49,44,run,Run,Saints,1,10,21,33,"{'Cowboys': 10, 'Saints': 16}",12,10
+94,3,01:05,37,run,Run,Saints,1,10,33,43,"{'Cowboys': 10, 'Saints': 16}",10,11
+95,3,00:28,6,pass,Pass Incomplete,Saints,2,10,43,43,"{'Cowboys': 10, 'Saints': 16}",0,10
+96,3,00:22,55,pass,Pass Complete,Saints,3,10,43,43,"{'Cowboys': 10, 'Saints': 16}",0,10
+97,4,15:00,36,run,Run,Saints,1,10,43,53,"{'Cowboys': 10, 'Saints': 16}",10,11
+98,4,14:24,8,pass,Pass Incomplete,Saints,2,10,53,53,"{'Cowboys': 10, 'Saints': 16}",0,11
+99,4,14:16,5,pass,Pass Incomplete,Saints,3,10,53,53,"{'Cowboys': 10, 'Saints': 16}",0,11
+100,4,14:11,42,pass,Pass Complete,Saints,4,10,53,53,"{'Cowboys': 10, 'Saints': 16}",0,11
+101,4,13:29,10,punt,Punt Touchback,Saints,1,10,53,20,"{'Cowboys': 10, 'Saints': 16}",0,10
+102,4,13:19,8,pass,Pass Incomplete,Cowboys,2,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,11
+103,4,13:11,9,pass,Pass Incomplete,Cowboys,3,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,11
+104,4,13:02,6,pass,Pass Incomplete,Cowboys,4,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,10
+105,4,12:56,9,punt,Punt landed at 90,Cowboys,1,10,20,10,"{'Cowboys': 10, 'Saints': 16}",0,11
+106,4,12:47,50,run,Run,Saints,1,10,10,21,"{'Cowboys': 10, 'Saints': 16}",11,11
+107,4,11:57,8,pass,Pass Incomplete,Saints,2,10,21,21,"{'Cowboys': 10, 'Saints': 16}",0,10
+108,4,11:49,39,pass,Pass Complete,Saints,3,10,21,21,"{'Cowboys': 10, 'Saints': 16}",0,11
+109,4,11:10,47,pass,Pass Complete (Big Play),Saints,1,10,21,47,"{'Cowboys': 10, 'Saints': 16}",26,10
+110,4,10:23,8,pass,Pass Incomplete,Saints,2,10,47,47,"{'Cowboys': 10, 'Saints': 16}",0,11
+111,4,10:15,6,pass,Pass Incomplete,Saints,3,10,47,47,"{'Cowboys': 10, 'Saints': 16}",0,11
+112,4,10:09,55,pass,Pass Complete,Saints,4,10,47,47,"{'Cowboys': 10, 'Saints': 16}",0,11
+113,4,09:14,8,punt,Punt Touchback,Saints,1,10,47,20,"{'Cowboys': 10, 'Saints': 16}",0,11
+114,4,09:06,35,run,Run,Cowboys,1,10,20,30,"{'Cowboys': 10, 'Saints': 16}",10,11
+115,4,08:31,36,pass,Pass Complete,Cowboys,2,10,30,30,"{'Cowboys': 10, 'Saints': 16}",0,11
+116,4,07:55,10,pass,Pass Incomplete,Cowboys,3,10,30,30,"{'Cowboys': 10, 'Saints': 16}",0,11
+117,4,07:45,37,pass,Pass Complete,Cowboys,4,10,30,30,"{'Cowboys': 10, 'Saints': 16}",0,10
+118,4,07:08,6,punt,Punt Touchback,Cowboys,1,10,30,20,"{'Cowboys': 10, 'Saints': 16}",0,10
+119,4,07:02,52,pass,Pass Complete,Saints,2,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,10
+120,4,06:10,45,pass,Pass Complete,Saints,3,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,11
+121,4,05:25,7,pass,Pass Incomplete,Saints,4,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,11
+122,4,05:18,6,punt,Punt Touchback,Saints,1,10,20,20,"{'Cowboys': 10, 'Saints': 16}",0,11
+123,4,05:12,47,run,Run,Cowboys,1,10,20,30,"{'Cowboys': 10, 'Saints': 16}",10,11
+124,4,04:25,6,pass,Pass Incomplete,Cowboys,2,10,30,30,"{'Cowboys': 10, 'Saints': 16}",0,10
+125,4,04:19,49,run,Run,Cowboys,1,10,30,40,"{'Cowboys': 10, 'Saints': 16}",10,11
+126,4,03:30,40,pass,Pass Complete,Cowboys,2,10,40,40,"{'Cowboys': 10, 'Saints': 16}",0,11
+127,4,02:50,10,pass,Pass Incomplete,Cowboys,3,10,40,40,"{'Cowboys': 10, 'Saints': 16}",0,11
+128,4,02:40,33,run,Run,Cowboys,1,10,40,53,"{'Cowboys': 10, 'Saints': 16}",13,11
+129,4,02:07,48,pass,Pass Complete,Cowboys,2,10,53,53,"{'Cowboys': 10, 'Saints': 16}",0,11
+130,4,01:19,42,run,Run,Cowboys,3,4,53,59,"{'Cowboys': 10, 'Saints': 16}",6,11
+131,4,00:37,35,run,Run,Cowboys,1,10,59,72,"{'Cowboys': 10, 'Saints': 16}",13,11
+132,4,00:02,38,run,Run,Cowboys,1,10,72,89,"{'Cowboys': 10, 'Saints': 16}",17,11

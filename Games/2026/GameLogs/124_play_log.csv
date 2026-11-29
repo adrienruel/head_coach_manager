@@ -1,0 +1,148 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,32,run,Run,Titans,1,10,25,39,"{'Titans': 0, 'Chiefs': 0}",14,11
+2,1,14:28,8,pass,Pass Incomplete,Titans,2,10,39,39,"{'Titans': 0, 'Chiefs': 0}",0,11
+3,1,14:20,8,pass,Pass Incomplete,Titans,3,10,39,39,"{'Titans': 0, 'Chiefs': 0}",0,11
+4,1,14:12,34,run,Run,Titans,1,10,39,52,"{'Titans': 0, 'Chiefs': 0}",13,11
+5,1,13:38,50,pass,Pass Complete,Titans,2,10,52,52,"{'Titans': 0, 'Chiefs': 0}",0,10
+6,1,12:48,6,pass,Pass Incomplete,Titans,3,10,52,52,"{'Titans': 0, 'Chiefs': 0}",0,11
+7,1,12:42,47,pass,Pass Complete,Titans,4,10,52,52,"{'Titans': 0, 'Chiefs': 0}",0,10
+8,1,11:55,6,punt,Punt Touchback,Titans,1,10,52,20,"{'Titans': 0, 'Chiefs': 0}",0,11
+9,1,11:49,36,pass,Pass Complete,Chiefs,2,9,20,21,"{'Titans': 0, 'Chiefs': 0}",1,10
+10,1,11:13,42,pass,Pass Complete,Chiefs,3,9,21,21,"{'Titans': 0, 'Chiefs': 0}",0,12
+11,1,10:31,45,run,Run,Chiefs,1,10,21,34,"{'Titans': 0, 'Chiefs': 0}",13,11
+12,1,09:46,5,pass,Pass Incomplete,Chiefs,2,10,34,34,"{'Titans': 0, 'Chiefs': 0}",0,11
+13,1,09:41,35,pass,Pass Complete,Chiefs,3,10,34,34,"{'Titans': 0, 'Chiefs': 0}",0,11
+14,1,09:06,44,pass,Pass Complete,Chiefs,4,10,34,34,"{'Titans': 0, 'Chiefs': 0}",0,11
+15,1,08:22,9,punt,Punt Touchback,Chiefs,1,10,34,20,"{'Titans': 0, 'Chiefs': 0}",0,11
+16,1,08:13,5,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 0, 'Chiefs': 0}",0,11
+17,1,08:08,7,pass,Pass Incomplete,Titans,3,10,20,20,"{'Titans': 0, 'Chiefs': 0}",0,10
+18,1,08:01,8,pass,Pass Incomplete,Titans,4,10,20,20,"{'Titans': 0, 'Chiefs': 0}",0,10
+19,1,07:53,8,punt,Punt Touchback,Titans,1,10,20,20,"{'Titans': 0, 'Chiefs': 0}",0,11
+20,1,07:45,40,run,Run,Chiefs,2,2,20,28,"{'Titans': 0, 'Chiefs': 0}",8,11
+21,1,07:05,10,pass,Pass Incomplete,Chiefs,3,2,28,28,"{'Titans': 0, 'Chiefs': 0}",0,12
+22,1,06:55,38,run,Run,Chiefs,1,10,28,40,"{'Titans': 0, 'Chiefs': 0}",12,11
+23,1,06:17,39,pass,Pass Complete,Chiefs,2,10,40,40,"{'Titans': 0, 'Chiefs': 0}",0,10
+24,1,05:38,40,pass,Pass Complete,Chiefs,3,10,40,40,"{'Titans': 0, 'Chiefs': 0}",0,11
+25,1,04:58,33,run,Run,Chiefs,1,10,40,56,"{'Titans': 0, 'Chiefs': 0}",16,10
+26,1,04:25,47,run,Run,Chiefs,1,10,56,74,"{'Titans': 0, 'Chiefs': 0}",18,11
+27,1,03:38,6,pass,Pass Incomplete,Chiefs,2,10,74,74,"{'Titans': 0, 'Chiefs': 0}",0,11
+28,1,03:32,8,pass,Pass Incomplete,Chiefs,3,10,74,74,"{'Titans': 0, 'Chiefs': 0}",0,11
+29,1,03:24,50,pass,Pass Complete,Chiefs,4,10,74,74,"{'Titans': 0, 'Chiefs': 0}",0,11
+30,1,02:34,5,kick,Field Goal Good,Chiefs,1,10,74,25,"{'Titans': 0, 'Chiefs': 3}",0,10
+31,1,02:29,6,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 0, 'Chiefs': 3}",0,10
+32,1,02:23,40,run,Run,Titans,1,10,25,37,"{'Titans': 0, 'Chiefs': 3}",12,11
+33,1,01:43,46,run,Run,Titans,2,3,37,44,"{'Titans': 0, 'Chiefs': 3}",7,11
+34,1,00:57,10,pass,Pass Incomplete,Titans,3,3,44,44,"{'Titans': 0, 'Chiefs': 3}",0,11
+35,1,00:47,6,pass,Pass Incomplete,Titans,4,3,44,44,"{'Titans': 0, 'Chiefs': 3}",0,11
+36,1,00:41,6,punt,Punt Touchback,Titans,1,10,44,20,"{'Titans': 0, 'Chiefs': 3}",0,11
+37,1,00:35,5,pass,Pass Incomplete,Chiefs,2,10,20,20,"{'Titans': 0, 'Chiefs': 3}",0,10
+38,1,00:30,6,pass,Pass Incomplete,Chiefs,3,10,20,20,"{'Titans': 0, 'Chiefs': 3}",0,10
+39,1,00:24,5,pass,Pass Incomplete,Chiefs,4,10,20,20,"{'Titans': 0, 'Chiefs': 3}",0,11
+40,1,00:19,5,punt,Punt Touchback,Chiefs,1,10,20,20,"{'Titans': 0, 'Chiefs': 3}",0,11
+41,1,00:14,36,run,Run,Titans,2,2,20,28,"{'Titans': 0, 'Chiefs': 3}",8,11
+42,2,15:00,7,pass,Pass Incomplete,Titans,3,2,28,28,"{'Titans': 0, 'Chiefs': 3}",0,22
+43,2,14:53,41,run,Run,Titans,1,10,28,37,"{'Titans': 0, 'Chiefs': 3}",9,11
+44,2,14:12,39,pass,Pass Complete,Titans,2,10,37,37,"{'Titans': 0, 'Chiefs': 3}",0,10
+45,2,13:33,48,run,Run,Titans,1,10,37,47,"{'Titans': 0, 'Chiefs': 3}",10,11
+46,2,12:45,6,pass,Pass Incomplete,Titans,2,10,47,47,"{'Titans': 0, 'Chiefs': 3}",0,11
+47,2,12:39,48,run,Run,Titans,3,1,47,56,"{'Titans': 0, 'Chiefs': 3}",9,10
+48,2,11:51,7,pass,Pass Incomplete,Titans,4,1,56,56,"{'Titans': 0, 'Chiefs': 3}",0,12
+49,2,11:44,31,run,Run,Titans,1,10,56,67,"{'Titans': 0, 'Chiefs': 3}",11,11
+50,2,11:13,51,pass,Pass Complete,Titans,2,10,67,67,"{'Titans': 0, 'Chiefs': 3}",0,11
+51,2,10:22,36,pass,Pass Complete,Titans,3,10,67,67,"{'Titans': 0, 'Chiefs': 3}",0,11
+52,2,09:46,8,pass,Pass Incomplete,Titans,4,10,67,67,"{'Titans': 0, 'Chiefs': 3}",0,11
+53,2,09:38,8,kick,Field Goal Good,Titans,1,10,67,25,"{'Titans': 3, 'Chiefs': 3}",0,11
+54,2,09:30,43,run,Run,Chiefs,2,3,25,32,"{'Titans': 3, 'Chiefs': 3}",7,11
+55,2,08:47,39,run,Run,Chiefs,1,10,32,42,"{'Titans': 3, 'Chiefs': 3}",10,11
+56,2,08:08,36,run,Run,Chiefs,2,4,42,48,"{'Titans': 3, 'Chiefs': 3}",6,10
+57,2,07:32,6,pass,Pass Incomplete,Chiefs,3,4,48,48,"{'Titans': 3, 'Chiefs': 3}",0,11
+58,2,07:26,37,run,Run,Chiefs,1,10,48,57,"{'Titans': 3, 'Chiefs': 3}",9,11
+59,2,06:49,5,pass,Pass Incomplete,Chiefs,2,10,57,57,"{'Titans': 3, 'Chiefs': 3}",0,11
+60,2,06:44,10,pass,Pass Incomplete,Chiefs,3,10,57,57,"{'Titans': 3, 'Chiefs': 3}",0,10
+61,2,06:34,8,pass,Pass Incomplete,Chiefs,4,10,57,57,"{'Titans': 3, 'Chiefs': 3}",0,10
+62,2,06:26,9,kick,Field Goal Missed,Chiefs,1,10,57,25,"{'Titans': 3, 'Chiefs': 3}",0,11
+63,2,06:17,42,run,Run,Titans,1,10,25,37,"{'Titans': 3, 'Chiefs': 3}",12,11
+64,2,05:35,33,run,Run,Titans,1,10,37,50,"{'Titans': 3, 'Chiefs': 3}",13,11
+65,2,05:02,45,pass,Pass Complete,Titans,2,10,50,50,"{'Titans': 3, 'Chiefs': 3}",0,11
+66,2,04:17,9,pass,Pass Incomplete,Titans,3,10,50,50,"{'Titans': 3, 'Chiefs': 3}",0,10
+67,2,04:08,6,pass,Pass Incomplete,Titans,4,10,50,50,"{'Titans': 3, 'Chiefs': 3}",0,11
+68,2,04:02,6,punt,Punt Touchback,Titans,1,10,50,20,"{'Titans': 3, 'Chiefs': 3}",0,11
+69,2,03:56,8,pass,Pass Incomplete,Chiefs,2,10,20,20,"{'Titans': 3, 'Chiefs': 3}",0,11
+70,2,03:48,39,pass,Pass Complete,Chiefs,3,10,20,20,"{'Titans': 3, 'Chiefs': 3}",0,11
+71,2,03:09,7,pass,Pass Incomplete,Chiefs,4,10,20,20,"{'Titans': 3, 'Chiefs': 3}",0,11
+72,2,03:02,7,punt,Punt Touchback,Chiefs,1,10,20,20,"{'Titans': 3, 'Chiefs': 3}",0,11
+73,2,02:55,50,run,Run,Titans,2,6,20,24,"{'Titans': 3, 'Chiefs': 3}",4,11
+74,2,02:05,5,pass,Pass Incomplete,Titans,3,6,24,24,"{'Titans': 3, 'Chiefs': 3}",0,11
+75,2,02:00,6,pass,Pass Incomplete,Titans,4,6,24,24,"{'Titans': 3, 'Chiefs': 3}",0,12
+76,2,01:54,10,punt,Punt Touchback,Titans,1,10,24,20,"{'Titans': 3, 'Chiefs': 3}",0,11
+77,2,01:44,45,pass,Pass Complete,Chiefs,2,4,20,26,"{'Titans': 3, 'Chiefs': 3}",6,11
+78,2,00:59,50,run,Run,Chiefs,1,10,26,39,"{'Titans': 3, 'Chiefs': 3}",13,11
+79,2,00:09,10,pass,Pass Incomplete,Chiefs,2,10,39,39,"{'Titans': 3, 'Chiefs': 3}",0,11
+80,3,15:00,32,run,Run,Chiefs,1,10,39,51,"{'Titans': 3, 'Chiefs': 3}",12,11
+81,3,14:28,47,run,Run,Chiefs,1,10,51,63,"{'Titans': 3, 'Chiefs': 3}",12,10
+82,3,13:41,10,pass,Pass Incomplete,Chiefs,2,10,63,63,"{'Titans': 3, 'Chiefs': 3}",0,10
+83,3,13:31,8,pass,Pass Incomplete,Chiefs,3,10,63,63,"{'Titans': 3, 'Chiefs': 3}",0,11
+84,3,13:23,8,pass,Pass Incomplete,Chiefs,4,10,63,63,"{'Titans': 3, 'Chiefs': 3}",0,11
+85,3,13:15,6,kick,Field Goal Missed,Chiefs,1,10,63,25,"{'Titans': 3, 'Chiefs': 3}",0,11
+86,3,13:09,40,run,Run,Titans,2,1,25,34,"{'Titans': 3, 'Chiefs': 3}",9,10
+87,3,12:29,8,pass,Pass Incomplete,Titans,3,1,34,34,"{'Titans': 3, 'Chiefs': 3}",0,22
+88,3,12:21,7,pass,Pass Incomplete,Titans,4,1,34,34,"{'Titans': 3, 'Chiefs': 3}",0,11
+89,3,12:14,40,run,Run,Titans,1,10,34,45,"{'Titans': 3, 'Chiefs': 3}",11,12
+90,3,11:34,44,pass,Pass Complete,Titans,2,10,45,45,"{'Titans': 3, 'Chiefs': 3}",0,10
+91,3,10:50,46,run,Run,Titans,3,3,45,52,"{'Titans': 3, 'Chiefs': 3}",7,11
+92,3,10:04,7,pass,Pass Incomplete,Titans,4,3,52,52,"{'Titans': 3, 'Chiefs': 3}",0,12
+93,3,09:57,7,punt,Punt Touchback,Titans,1,10,52,20,"{'Titans': 3, 'Chiefs': 3}",0,12
+94,3,09:50,30,run,Run,Chiefs,2,1,20,29,"{'Titans': 3, 'Chiefs': 3}",9,10
+95,3,09:20,43,pass,Pass Complete,Chiefs,3,1,29,29,"{'Titans': 3, 'Chiefs': 3}",0,12
+96,3,08:37,9,pass,Pass Incomplete,Chiefs,4,1,29,29,"{'Titans': 3, 'Chiefs': 3}",0,22
+97,3,08:28,33,run,Run,Chiefs,1,10,29,36,"{'Titans': 3, 'Chiefs': 3}",7,11
+98,3,07:55,31,run,Run,Chiefs,1,10,36,49,"{'Titans': 3, 'Chiefs': 3}",13,11
+99,3,07:24,40,pass,Pass Complete,Chiefs,2,10,49,49,"{'Titans': 3, 'Chiefs': 3}",0,11
+100,3,06:44,47,run,Run,Chiefs,1,10,49,60,"{'Titans': 3, 'Chiefs': 3}",11,11
+101,3,05:57,41,run,Run,Chiefs,2,5,60,65,"{'Titans': 3, 'Chiefs': 3}",5,11
+102,3,05:16,32,run,Run,Chiefs,1,10,65,71,"{'Titans': 3, 'Chiefs': 3}",6,12
+103,3,04:44,5,pass,Pass Incomplete,Chiefs,2,10,71,71,"{'Titans': 3, 'Chiefs': 3}",0,10
+104,3,04:39,10,pass,Pass Incomplete,Chiefs,3,10,71,71,"{'Titans': 3, 'Chiefs': 3}",0,11
+105,3,04:29,36,run,Run,Chiefs,4,1,71,80,"{'Titans': 3, 'Chiefs': 3}",9,11
+106,3,03:53,33,run,Run,Chiefs,1,10,80,92,"{'Titans': 3, 'Chiefs': 3}",12,11
+107,3,03:20,44,pass,Pass Complete,Chiefs,2,10,92,92,"{'Titans': 3, 'Chiefs': 3}",0,11
+108,3,02:36,6,pass,Pass Incomplete,Chiefs,3,10,92,92,"{'Titans': 3, 'Chiefs': 3}",0,11
+109,3,02:30,47,run,Run,Chiefs,1,10,92,25,"{'Titans': 3, 'Chiefs': 10}",14,11
+110,3,01:43,5,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 3, 'Chiefs': 10}",0,11
+111,3,01:38,53,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 3, 'Chiefs': 10}",0,10
+112,3,00:45,38,pass,Pass Complete,Titans,4,10,25,25,"{'Titans': 3, 'Chiefs': 10}",0,11
+113,3,00:07,10,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 3, 'Chiefs': 10}",0,10
+114,4,15:00,31,run,Run,Chiefs,2,3,20,27,"{'Titans': 3, 'Chiefs': 10}",7,11
+115,4,14:29,7,pass,Pass Incomplete,Chiefs,3,3,27,27,"{'Titans': 3, 'Chiefs': 10}",0,22
+116,4,14:22,7,pass,Pass Incomplete,Chiefs,4,3,27,27,"{'Titans': 3, 'Chiefs': 10}",0,22
+117,4,14:15,9,punt,Punt Touchback,Chiefs,1,10,27,20,"{'Titans': 3, 'Chiefs': 10}",0,11
+118,4,14:06,10,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 3, 'Chiefs': 10}",0,10
+119,4,13:56,33,run,Run,Titans,1,10,20,32,"{'Titans': 3, 'Chiefs': 10}",12,10
+120,4,13:23,38,run,Run,Titans,1,10,32,42,"{'Titans': 3, 'Chiefs': 10}",10,11
+121,4,12:45,10,pass,Pass Incomplete,Titans,2,10,42,42,"{'Titans': 3, 'Chiefs': 10}",0,10
+122,4,12:35,50,pass,Pass Complete,Titans,3,10,42,42,"{'Titans': 3, 'Chiefs': 10}",0,11
+123,4,11:45,48,pass,Pass Complete (Big Play),Titans,1,10,42,67,"{'Titans': 3, 'Chiefs': 10}",25,11
+124,4,10:57,34,run,Run,Titans,1,10,67,79,"{'Titans': 3, 'Chiefs': 10}",12,11
+125,4,10:23,32,run,Run,Titans,2,6,79,83,"{'Titans': 3, 'Chiefs': 10}",4,11
+126,4,09:51,45,pass,Pass Complete,Titans,3,6,83,83,"{'Titans': 3, 'Chiefs': 10}",0,11
+127,4,09:06,7,pass,Pass Incomplete,Titans,4,6,83,83,"{'Titans': 3, 'Chiefs': 10}",0,11
+128,4,08:59,8,kick,Field Goal Good,Titans,1,10,83,25,"{'Titans': 6, 'Chiefs': 10}",0,11
+129,4,08:51,10,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Titans': 6, 'Chiefs': 10}",0,11
+130,4,08:41,50,run,Run,Chiefs,3,8,25,27,"{'Titans': 6, 'Chiefs': 10}",2,10
+131,4,07:51,8,pass,Pass Incomplete,Chiefs,4,8,27,27,"{'Titans': 6, 'Chiefs': 10}",0,11
+132,4,07:43,9,punt,Punt Touchback,Chiefs,1,10,27,20,"{'Titans': 6, 'Chiefs': 10}",0,11
+133,4,07:34,53,pass,Pass Complete,Titans,2,10,20,20,"{'Titans': 6, 'Chiefs': 10}",0,10
+134,4,06:41,49,pass,Pass Complete,Titans,3,10,20,20,"{'Titans': 6, 'Chiefs': 10}",0,11
+135,4,05:52,36,pass,Pass Complete,Titans,4,10,20,20,"{'Titans': 6, 'Chiefs': 10}",0,11
+136,4,05:16,5,punt,Punt Touchback,Titans,1,10,20,20,"{'Titans': 6, 'Chiefs': 10}",0,10
+137,4,05:11,47,run,Run,Chiefs,2,1,20,29,"{'Titans': 6, 'Chiefs': 10}",9,11
+138,4,04:24,7,pass,Pass Incomplete,Chiefs,3,1,29,29,"{'Titans': 6, 'Chiefs': 10}",0,22
+139,4,04:17,34,run,Run,Chiefs,1,10,29,44,"{'Titans': 6, 'Chiefs': 10}",15,22
+140,4,03:43,42,pass,Pass Complete,Chiefs,2,10,44,44,"{'Titans': 6, 'Chiefs': 10}",0,11
+141,4,03:01,46,run,Run,Chiefs,1,10,44,59,"{'Titans': 6, 'Chiefs': 10}",15,11
+142,4,02:15,7,pass,Pass Incomplete,Chiefs,2,10,59,59,"{'Titans': 6, 'Chiefs': 10}",0,10
+143,4,02:08,38,run,Run,Chiefs,3,3,59,66,"{'Titans': 6, 'Chiefs': 10}",7,11
+144,4,01:30,5,pass,Pass Incomplete,Chiefs,4,3,66,66,"{'Titans': 6, 'Chiefs': 10}",0,11
+145,4,01:25,9,kick,Field Goal Missed,Chiefs,1,10,66,25,"{'Titans': 6, 'Chiefs': 10}",0,11
+146,4,01:16,50,run,Run,Titans,1,10,25,36,"{'Titans': 6, 'Chiefs': 10}",11,10
+147,4,00:26,39,run,Run,Titans,2,3,36,43,"{'Titans': 6, 'Chiefs': 10}",7,11

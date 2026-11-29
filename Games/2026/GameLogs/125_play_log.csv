@@ -1,0 +1,135 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 0, 'Chargers': 0}",0,10
+2,1,14:53,33,run,Run,Titans,3,2,25,33,"{'Titans': 0, 'Chargers': 0}",8,11
+3,1,14:20,48,pass,Pass Complete,Titans,4,2,33,33,"{'Titans': 0, 'Chargers': 0}",0,12
+4,1,13:32,8,pass,Pass Incomplete,Titans,1,10,33,67,"{'Titans': 0, 'Chargers': 0}",0,11
+5,1,13:24,53,pass,Pass Complete (Big Play),Chargers,1,10,67,87,"{'Titans': 0, 'Chargers': 0}",20,11
+6,1,12:31,10,pass,Pass Incomplete,Chargers,2,10,87,87,"{'Titans': 0, 'Chargers': 0}",0,11
+7,1,12:21,7,pass,Pass Incomplete,Chargers,3,10,87,87,"{'Titans': 0, 'Chargers': 0}",0,11
+8,1,12:14,35,run,Run,Chargers,4,6,87,91,"{'Titans': 0, 'Chargers': 0}",4,11
+9,1,11:39,10,kick,Field Goal Good,Chargers,1,10,91,25,"{'Titans': 0, 'Chargers': 3}",0,11
+10,1,11:29,6,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 0, 'Chargers': 3}",0,11
+11,1,11:23,41,run,Run,Titans,1,10,25,38,"{'Titans': 0, 'Chargers': 3}",13,10
+12,1,10:42,10,pass,Pass Incomplete,Titans,2,10,38,38,"{'Titans': 0, 'Chargers': 3}",0,11
+13,1,10:32,7,pass,Pass Incomplete,Titans,3,10,38,38,"{'Titans': 0, 'Chargers': 3}",0,11
+14,1,10:25,49,pass,Pass Complete,Titans,4,10,38,38,"{'Titans': 0, 'Chargers': 3}",0,10
+15,1,09:36,9,punt,Punt Touchback,Titans,1,10,38,20,"{'Titans': 0, 'Chargers': 3}",0,10
+16,1,09:27,30,run,Run,Chargers,2,1,20,29,"{'Titans': 0, 'Chargers': 3}",9,11
+17,1,08:57,45,run,Run,Chargers,1,10,29,38,"{'Titans': 0, 'Chargers': 3}",9,12
+18,1,08:12,8,pass,Pass Incomplete,Chargers,2,10,38,38,"{'Titans': 0, 'Chargers': 3}",0,11
+19,1,08:04,36,run,Run,Chargers,1,10,38,48,"{'Titans': 0, 'Chargers': 3}",10,10
+20,1,07:28,35,run,Run,Chargers,2,1,48,57,"{'Titans': 0, 'Chargers': 3}",9,11
+21,1,06:53,37,run,Run,Chargers,1,10,57,69,"{'Titans': 0, 'Chargers': 3}",12,12
+22,1,06:16,8,pass,Pass Incomplete,Chargers,2,10,69,69,"{'Titans': 0, 'Chargers': 3}",0,11
+23,1,06:08,5,pass,Pass Incomplete,Chargers,3,10,69,69,"{'Titans': 0, 'Chargers': 3}",0,11
+24,1,06:03,7,pass,Pass Incomplete,Chargers,4,10,69,69,"{'Titans': 0, 'Chargers': 3}",0,10
+25,1,05:56,8,kick,Field Goal Good,Chargers,1,10,69,25,"{'Titans': 0, 'Chargers': 6}",0,11
+26,1,05:48,10,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 0, 'Chargers': 6}",0,11
+27,1,05:38,47,run,Run,Titans,1,10,25,41,"{'Titans': 0, 'Chargers': 6}",16,11
+28,1,04:51,41,run,Run,Titans,1,10,41,53,"{'Titans': 0, 'Chargers': 6}",12,11
+29,1,04:10,49,run,Run,Titans,1,10,53,67,"{'Titans': 0, 'Chargers': 6}",14,10
+30,1,03:21,52,pass,Pass Complete,Titans,2,10,67,67,"{'Titans': 0, 'Chargers': 6}",0,11
+31,1,02:29,7,pass,Pass Incomplete,Titans,3,10,67,67,"{'Titans': 0, 'Chargers': 6}",0,11
+32,1,02:22,36,run,Run,Titans,1,10,67,78,"{'Titans': 0, 'Chargers': 6}",11,10
+33,1,01:46,50,run,Run,Titans,1,10,78,90,"{'Titans': 0, 'Chargers': 6}",12,11
+34,1,00:56,9,pass,Pass Incomplete,Titans,2,10,90,90,"{'Titans': 0, 'Chargers': 6}",0,11
+35,1,00:47,10,pass,Pass Incomplete,Titans,3,10,90,90,"{'Titans': 0, 'Chargers': 6}",0,11
+36,1,00:37,6,pass,Pass Incomplete,Titans,4,10,90,90,"{'Titans': 0, 'Chargers': 6}",0,11
+37,1,00:31,7,kick,Field Goal Good,Titans,1,10,90,25,"{'Titans': 3, 'Chargers': 6}",0,10
+38,1,00:24,44,run,Run,Chargers,1,10,25,41,"{'Titans': 3, 'Chargers': 6}",16,11
+39,2,15:00,7,pass,Pass Incomplete,Chargers,2,10,41,41,"{'Titans': 3, 'Chargers': 6}",0,11
+40,2,14:53,5,pass,Pass Incomplete,Chargers,3,10,41,41,"{'Titans': 3, 'Chargers': 6}",0,11
+41,2,14:48,46,pass,Pass Complete,Chargers,4,10,41,41,"{'Titans': 3, 'Chargers': 6}",0,11
+42,2,14:02,5,punt,Punt Touchback,Chargers,1,10,41,20,"{'Titans': 3, 'Chargers': 6}",0,11
+43,2,13:57,34,run,Run,Titans,2,4,20,26,"{'Titans': 3, 'Chargers': 6}",6,11
+44,2,13:23,43,run,Run,Titans,1,10,26,35,"{'Titans': 3, 'Chargers': 6}",9,11
+45,2,12:40,9,pass,Pass Incomplete,Titans,2,10,35,35,"{'Titans': 3, 'Chargers': 6}",0,11
+46,2,12:31,9,pass,Pass Incomplete,Titans,3,10,35,35,"{'Titans': 3, 'Chargers': 6}",0,11
+47,2,12:22,8,pass,Pass Incomplete,Titans,4,10,35,35,"{'Titans': 3, 'Chargers': 6}",0,11
+48,2,12:14,7,punt,Punt Touchback,Titans,1,10,35,20,"{'Titans': 3, 'Chargers': 6}",0,10
+49,2,12:07,30,run,Run,Chargers,2,6,20,24,"{'Titans': 3, 'Chargers': 6}",4,11
+50,2,11:37,48,run,Run,Chargers,1,10,24,49,"{'Titans': 3, 'Chargers': 6}",25,11
+51,2,10:49,36,run,Run,Chargers,1,10,49,66,"{'Titans': 3, 'Chargers': 6}",17,10
+52,2,10:13,10,pass,Pass Incomplete,Chargers,2,10,66,66,"{'Titans': 3, 'Chargers': 6}",0,10
+53,2,10:03,35,run,Run,Chargers,1,10,66,80,"{'Titans': 3, 'Chargers': 6}",14,10
+54,2,09:28,32,run,Run,Chargers,2,5,80,85,"{'Titans': 3, 'Chargers': 6}",5,11
+55,2,08:56,37,pass,Pass Complete,Chargers,3,5,85,85,"{'Titans': 3, 'Chargers': 6}",0,11
+56,2,08:19,8,pass,Pass Incomplete,Chargers,4,5,85,85,"{'Titans': 3, 'Chargers': 6}",0,11
+57,2,08:11,8,kick,Field Goal Good,Chargers,1,10,85,25,"{'Titans': 3, 'Chargers': 9}",0,11
+58,2,08:03,48,run,Run,Titans,1,10,25,37,"{'Titans': 3, 'Chargers': 9}",12,11
+59,2,07:15,39,pass,Pass Complete,Titans,2,10,37,37,"{'Titans': 3, 'Chargers': 9}",0,10
+60,2,06:36,43,pass,Pass Complete (Big Play),Titans,1,10,37,73,"{'Titans': 3, 'Chargers': 9}",36,11
+61,2,05:53,6,pass,Pass Incomplete,Titans,2,10,73,73,"{'Titans': 3, 'Chargers': 9}",0,11
+62,2,05:47,43,pass,Pass Complete,Titans,3,10,73,73,"{'Titans': 3, 'Chargers': 9}",0,11
+63,2,05:04,31,run,Run,Titans,4,3,73,80,"{'Titans': 3, 'Chargers': 9}",7,11
+64,2,04:33,5,kick,Field Goal Good,Titans,1,10,80,25,"{'Titans': 6, 'Chargers': 9}",0,11
+65,2,04:28,45,pass,Pass Complete,Chargers,2,10,25,25,"{'Titans': 6, 'Chargers': 9}",0,11
+66,2,03:43,42,run,Run,Chargers,1,10,25,38,"{'Titans': 6, 'Chargers': 9}",13,11
+67,2,03:01,40,run,Run,Chargers,1,10,38,56,"{'Titans': 6, 'Chargers': 9}",18,11
+68,2,02:21,49,run,Run,Chargers,1,10,56,66,"{'Titans': 6, 'Chargers': 9}",10,10
+69,2,01:32,41,run,Run,Chargers,1,10,66,83,"{'Titans': 6, 'Chargers': 9}",17,11
+70,2,00:51,44,run,Run,Chargers,2,1,83,92,"{'Titans': 6, 'Chargers': 9}",9,11
+71,2,00:07,40,run,Run,Chargers,1,10,92,25,"{'Titans': 6, 'Chargers': 16}",15,11
+72,3,15:00,6,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 6, 'Chargers': 16}",0,11
+73,3,14:54,48,pass,Pass Complete (Big Play),Titans,1,10,25,63,"{'Titans': 6, 'Chargers': 16}",38,11
+74,3,14:06,10,pass,Pass Incomplete,Titans,2,10,63,63,"{'Titans': 6, 'Chargers': 16}",0,11
+75,3,13:56,46,run,Run,Titans,1,10,63,76,"{'Titans': 6, 'Chargers': 16}",13,11
+76,3,13:10,35,pass,Pass Complete,Titans,2,10,76,76,"{'Titans': 6, 'Chargers': 16}",0,11
+77,3,12:35,42,pass,Pass Complete,Titans,3,10,76,76,"{'Titans': 6, 'Chargers': 16}",0,11
+78,3,11:53,35,pass,Pass Complete,Titans,4,10,76,76,"{'Titans': 6, 'Chargers': 16}",0,11
+79,3,11:18,10,kick,Field Goal Good,Titans,1,10,76,25,"{'Titans': 9, 'Chargers': 16}",0,11
+80,3,11:08,37,run,Run,Chargers,1,10,25,41,"{'Titans': 9, 'Chargers': 16}",16,10
+81,3,10:31,40,pass,Pass Complete,Chargers,2,10,41,41,"{'Titans': 9, 'Chargers': 16}",0,11
+82,3,09:51,44,pass,Pass Complete,Chargers,3,10,41,41,"{'Titans': 9, 'Chargers': 16}",0,11
+83,3,09:07,7,pass,Pass Incomplete,Chargers,4,10,41,41,"{'Titans': 9, 'Chargers': 16}",0,11
+84,3,09:00,9,punt,Punt Touchback,Chargers,1,10,41,20,"{'Titans': 9, 'Chargers': 16}",0,11
+85,3,08:51,42,run,Run,Titans,1,10,20,37,"{'Titans': 9, 'Chargers': 16}",17,10
+86,3,08:09,48,pass,Pass Complete (Big Play),Titans,1,10,37,76,"{'Titans': 9, 'Chargers': 16}",39,11
+87,3,07:21,44,run,Run,Titans,1,10,76,92,"{'Titans': 9, 'Chargers': 16}",16,11
+88,3,06:37,35,pass,Pass Complete,Titans,2,10,92,92,"{'Titans': 9, 'Chargers': 16}",0,11
+89,3,06:02,7,pass,Pass Incomplete,Titans,3,10,92,92,"{'Titans': 9, 'Chargers': 16}",0,11
+90,3,05:55,38,run,Run,Titans,1,10,92,25,"{'Titans': 16, 'Chargers': 16}",11,10
+91,3,05:17,40,run,Run,Chargers,1,10,25,37,"{'Titans': 16, 'Chargers': 16}",12,10
+92,3,04:37,45,run,Run,Chargers,1,10,37,49,"{'Titans': 16, 'Chargers': 16}",12,10
+93,3,03:52,45,run,Run,Chargers,1,10,49,59,"{'Titans': 16, 'Chargers': 16}",10,11
+94,3,03:07,50,pass,Pass Complete (Big Play),Chargers,1,10,59,81,"{'Titans': 16, 'Chargers': 16}",22,11
+95,3,02:17,40,pass,Pass Complete,Chargers,2,10,81,81,"{'Titans': 16, 'Chargers': 16}",0,11
+96,3,01:37,34,run,Run,Chargers,3,6,81,85,"{'Titans': 16, 'Chargers': 16}",4,11
+97,3,01:03,8,pass,Pass Incomplete,Chargers,4,6,85,85,"{'Titans': 16, 'Chargers': 16}",0,11
+98,3,00:55,7,kick,Field Goal Good,Chargers,1,10,85,25,"{'Titans': 16, 'Chargers': 19}",0,11
+99,3,00:48,45,pass,Pass Complete (Big Play),Titans,1,10,25,59,"{'Titans': 16, 'Chargers': 19}",34,11
+100,3,00:03,36,run,Run,Titans,1,10,59,69,"{'Titans': 16, 'Chargers': 19}",10,11
+101,4,15:00,39,pass,Pass Complete (Big Play),Titans,1,10,69,94,"{'Titans': 16, 'Chargers': 19}",25,10
+102,4,14:21,46,run,Run,Titans,1,10,94,25,"{'Titans': 23, 'Chargers': 19}",7,11
+103,4,13:35,36,pass,Pass Complete,Chargers,2,10,25,25,"{'Titans': 23, 'Chargers': 19}",0,11
+104,4,12:59,36,run,Run,Chargers,1,10,25,35,"{'Titans': 23, 'Chargers': 19}",10,10
+105,4,12:23,49,pass,Pass Complete,Chargers,2,9,35,36,"{'Titans': 23, 'Chargers': 19}",1,11
+106,4,11:34,8,pass,Pass Incomplete,Chargers,3,9,36,36,"{'Titans': 23, 'Chargers': 19}",0,11
+107,4,11:26,37,pass,Pass Complete (Big Play),Chargers,1,10,36,61,"{'Titans': 23, 'Chargers': 19}",25,11
+108,4,10:49,33,run,Run,Chargers,1,10,61,74,"{'Titans': 23, 'Chargers': 19}",13,11
+109,4,10:16,50,pass,Pass Complete (Big Play),Chargers,1,10,74,90,"{'Titans': 23, 'Chargers': 19}",16,11
+110,4,09:26,8,pass,Pass Incomplete,Chargers,2,10,90,90,"{'Titans': 23, 'Chargers': 19}",0,11
+111,4,09:18,41,run,Run,Chargers,3,2,90,98,"{'Titans': 23, 'Chargers': 19}",8,10
+112,4,08:37,36,run,Run,Chargers,1,10,98,25,"{'Titans': 23, 'Chargers': 26}",12,11
+113,4,08:01,30,run,Run,Titans,1,10,25,36,"{'Titans': 23, 'Chargers': 26}",11,11
+114,4,07:31,48,pass,Pass Complete,Titans,2,7,36,39,"{'Titans': 23, 'Chargers': 26}",3,11
+115,4,06:43,45,pass,Pass Complete,Titans,3,7,39,39,"{'Titans': 23, 'Chargers': 26}",0,12
+116,4,05:58,44,pass,Pass Complete,Titans,4,7,39,39,"{'Titans': 23, 'Chargers': 26}",0,12
+117,4,05:14,7,punt,Punt Touchback,Titans,1,10,39,20,"{'Titans': 23, 'Chargers': 26}",0,11
+118,4,05:07,39,run,Run,Chargers,1,10,20,31,"{'Titans': 23, 'Chargers': 26}",11,11
+119,4,04:28,7,pass,Pass Incomplete,Chargers,2,10,31,31,"{'Titans': 23, 'Chargers': 26}",0,11
+120,4,04:21,44,run,Run,Chargers,1,10,31,45,"{'Titans': 23, 'Chargers': 26}",14,11
+121,4,03:37,41,pass,Pass Complete,Chargers,2,10,45,45,"{'Titans': 23, 'Chargers': 26}",0,10
+122,4,02:56,6,pass,Pass Incomplete,Chargers,3,10,45,45,"{'Titans': 23, 'Chargers': 26}",0,11
+123,4,02:50,7,pass,Pass Incomplete,Chargers,4,10,45,45,"{'Titans': 23, 'Chargers': 26}",0,10
+124,4,02:43,8,punt,Punt Touchback,Chargers,1,10,45,20,"{'Titans': 23, 'Chargers': 26}",0,11
+125,4,02:35,10,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 23, 'Chargers': 26}",0,11
+126,4,02:25,5,pass,Pass Incomplete,Titans,3,10,20,20,"{'Titans': 23, 'Chargers': 26}",0,11
+127,4,02:20,10,pass,Pass Incomplete,Titans,4,10,20,20,"{'Titans': 23, 'Chargers': 26}",0,10
+128,4,02:10,9,punt,Punt Touchback,Titans,1,10,20,20,"{'Titans': 23, 'Chargers': 26}",0,11
+129,4,02:01,38,pass,Pass Complete (Big Play),Chargers,1,10,20,56,"{'Titans': 23, 'Chargers': 26}",36,11
+130,4,01:23,6,pass,Pass Incomplete,Chargers,2,10,56,56,"{'Titans': 23, 'Chargers': 26}",0,11
+131,4,01:17,5,pass,Pass Incomplete,Chargers,3,10,56,56,"{'Titans': 23, 'Chargers': 26}",0,11
+132,4,01:12,41,pass,Pass Complete,Chargers,4,10,56,56,"{'Titans': 23, 'Chargers': 26}",0,11
+133,4,00:31,9,kick,Field Goal Missed,Chargers,1,10,56,25,"{'Titans': 23, 'Chargers': 26}",0,11
+134,4,00:22,40,pass,Pass Complete (Big Play),Titans,1,10,25,63,"{'Titans': 23, 'Chargers': 26}",38,11

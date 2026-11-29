@@ -1,0 +1,121 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,31,run,Run,Titans,1,10,25,35,"{'Titans': 0, 'Cardinals': 0}",10,11
+2,1,14:29,40,pass,Pass Complete,Titans,2,10,35,35,"{'Titans': 0, 'Cardinals': 0}",0,11
+3,1,13:49,10,pass,Pass Incomplete,Titans,3,10,35,35,"{'Titans': 0, 'Cardinals': 0}",0,11
+4,1,13:39,6,pass,Pass Incomplete,Titans,4,10,35,35,"{'Titans': 0, 'Cardinals': 0}",0,11
+5,1,13:33,5,punt,Punt Touchback,Titans,1,10,35,20,"{'Titans': 0, 'Cardinals': 0}",0,11
+6,1,13:28,46,run,Run,Cardinals,1,10,20,38,"{'Titans': 0, 'Cardinals': 0}",18,11
+7,1,12:42,35,pass,Pass Complete,Cardinals,2,10,38,38,"{'Titans': 0, 'Cardinals': 0}",0,10
+8,1,12:07,5,pass,Pass Incomplete,Cardinals,3,10,38,38,"{'Titans': 0, 'Cardinals': 0}",0,10
+9,1,12:02,46,run,Run,Cardinals,1,10,38,53,"{'Titans': 0, 'Cardinals': 0}",15,11
+10,1,11:16,38,pass,Pass Complete,Cardinals,2,10,53,53,"{'Titans': 0, 'Cardinals': 0}",0,10
+11,1,10:38,43,run,Run,Cardinals,1,10,53,72,"{'Titans': 0, 'Cardinals': 0}",19,10
+12,1,09:55,36,run,Run,Cardinals,1,10,72,86,"{'Titans': 0, 'Cardinals': 0}",14,10
+13,1,09:19,34,run,Run,Cardinals,1,10,86,25,"{'Titans': 0, 'Cardinals': 7}",20,11
+14,1,08:45,38,run,Run,Titans,1,10,25,38,"{'Titans': 0, 'Cardinals': 7}",13,10
+15,1,08:07,44,run,Run,Titans,1,10,38,55,"{'Titans': 0, 'Cardinals': 7}",17,10
+16,1,07:23,55,pass,Pass Complete (Big Play),Titans,1,10,55,86,"{'Titans': 0, 'Cardinals': 7}",31,11
+17,1,06:28,32,run,Run,Titans,2,1,86,95,"{'Titans': 0, 'Cardinals': 7}",9,11
+18,1,05:56,37,run,Run,Titans,1,10,95,25,"{'Titans': 7, 'Cardinals': 7}",15,12
+19,1,05:19,40,run,Run,Cardinals,1,10,25,38,"{'Titans': 7, 'Cardinals': 7}",13,10
+20,1,04:39,50,pass,Pass Complete,Cardinals,2,10,38,38,"{'Titans': 7, 'Cardinals': 7}",0,10
+21,1,03:49,9,pass,Pass Incomplete,Cardinals,3,10,38,38,"{'Titans': 7, 'Cardinals': 7}",0,11
+22,1,03:40,49,pass,Pass Complete,Cardinals,4,10,38,38,"{'Titans': 7, 'Cardinals': 7}",0,10
+23,1,02:51,7,punt,Punt Touchback,Cardinals,1,10,38,20,"{'Titans': 7, 'Cardinals': 7}",0,10
+24,1,02:44,10,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 7, 'Cardinals': 7}",0,10
+25,1,02:34,36,run,Run,Titans,3,1,20,29,"{'Titans': 7, 'Cardinals': 7}",9,11
+26,1,01:58,5,pass,Pass Incomplete,Titans,4,1,29,29,"{'Titans': 7, 'Cardinals': 7}",0,22
+27,1,01:53,41,run,Run,Titans,1,10,29,44,"{'Titans': 7, 'Cardinals': 7}",15,22
+28,1,01:12,39,run,Run,Titans,1,10,44,58,"{'Titans': 7, 'Cardinals': 7}",14,11
+29,1,00:33,50,pass,Pass Complete,Titans,2,10,58,58,"{'Titans': 7, 'Cardinals': 7}",0,11
+30,2,15:00,53,pass,Pass Complete,Titans,3,10,58,58,"{'Titans': 7, 'Cardinals': 7}",0,11
+31,2,14:07,30,run,Run,Titans,1,10,58,69,"{'Titans': 7, 'Cardinals': 7}",11,10
+32,2,13:37,10,pass,Pass Incomplete,Titans,2,10,69,69,"{'Titans': 7, 'Cardinals': 7}",0,11
+33,2,13:27,6,pass,Pass Incomplete,Titans,3,10,69,69,"{'Titans': 7, 'Cardinals': 7}",0,11
+34,2,13:21,7,pass,Pass Incomplete,Titans,4,10,69,69,"{'Titans': 7, 'Cardinals': 7}",0,11
+35,2,13:14,7,kick,Field Goal Good,Titans,1,10,69,25,"{'Titans': 10, 'Cardinals': 7}",0,10
+36,2,13:07,10,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Titans': 10, 'Cardinals': 7}",0,11
+37,2,12:57,9,pass,Pass Incomplete,Cardinals,3,10,25,25,"{'Titans': 10, 'Cardinals': 7}",0,10
+38,2,12:48,8,pass,Pass Incomplete,Cardinals,4,10,25,25,"{'Titans': 10, 'Cardinals': 7}",0,11
+39,2,12:40,7,punt,Punt Touchback,Cardinals,1,10,25,20,"{'Titans': 10, 'Cardinals': 7}",0,11
+40,2,12:33,5,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 10, 'Cardinals': 7}",0,10
+41,2,12:28,50,run,Run,Titans,3,1,20,29,"{'Titans': 10, 'Cardinals': 7}",9,11
+42,2,11:38,46,run,Run,Titans,1,10,29,37,"{'Titans': 10, 'Cardinals': 7}",8,12
+43,2,10:52,51,pass,Pass Complete,Titans,2,10,37,37,"{'Titans': 10, 'Cardinals': 7}",0,11
+44,2,10:01,44,run,Run,Titans,1,10,37,51,"{'Titans': 10, 'Cardinals': 7}",14,10
+45,2,09:17,38,run,Run,Titans,2,1,51,60,"{'Titans': 10, 'Cardinals': 7}",9,11
+46,2,08:39,35,run,Run,Titans,1,10,60,72,"{'Titans': 10, 'Cardinals': 7}",12,11
+47,2,08:04,37,pass,Pass Complete,Titans,2,10,72,72,"{'Titans': 10, 'Cardinals': 7}",0,10
+48,2,07:27,45,run,Run,Titans,1,10,72,86,"{'Titans': 10, 'Cardinals': 7}",14,11
+49,2,06:42,35,pass,Pass Complete,Titans,2,10,86,86,"{'Titans': 10, 'Cardinals': 7}",0,11
+50,2,06:07,36,pass,Pass Complete,Titans,3,10,86,86,"{'Titans': 10, 'Cardinals': 7}",0,11
+51,2,05:31,41,run,Run,Titans,1,10,86,25,"{'Titans': 17, 'Cardinals': 7}",15,10
+52,2,04:50,8,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Titans': 17, 'Cardinals': 7}",0,11
+53,2,04:42,10,pass,Pass Incomplete,Cardinals,3,10,25,25,"{'Titans': 17, 'Cardinals': 7}",0,10
+54,2,04:32,33,run,Run,Cardinals,1,10,25,43,"{'Titans': 17, 'Cardinals': 7}",18,11
+55,2,03:59,32,run,Run,Cardinals,1,10,43,55,"{'Titans': 17, 'Cardinals': 7}",12,11
+56,2,03:27,37,run,Run,Cardinals,1,10,55,72,"{'Titans': 17, 'Cardinals': 7}",17,10
+57,2,02:50,32,run,Run,Cardinals,1,10,72,86,"{'Titans': 17, 'Cardinals': 7}",14,11
+58,2,02:18,50,run,Run,Cardinals,1,10,86,25,"{'Titans': 17, 'Cardinals': 14}",15,11
+59,2,01:28,10,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 17, 'Cardinals': 14}",0,10
+60,2,01:18,40,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 17, 'Cardinals': 14}",0,11
+61,2,00:38,36,pass,Pass Complete,Titans,4,10,25,25,"{'Titans': 17, 'Cardinals': 14}",0,11
+62,2,00:02,8,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 17, 'Cardinals': 14}",0,11
+63,3,15:00,52,pass,Pass Complete,Cardinals,2,10,20,20,"{'Titans': 17, 'Cardinals': 14}",0,11
+64,3,14:08,7,pass,Pass Incomplete,Cardinals,3,10,20,20,"{'Titans': 17, 'Cardinals': 14}",0,11
+65,3,14:01,46,run,Run,Cardinals,1,10,20,34,"{'Titans': 17, 'Cardinals': 14}",14,11
+66,3,13:15,7,pass,Pass Incomplete,Cardinals,2,10,34,34,"{'Titans': 17, 'Cardinals': 14}",0,10
+67,3,13:08,47,run,Run,Cardinals,1,10,34,49,"{'Titans': 17, 'Cardinals': 14}",15,10
+68,3,12:21,44,run,Run,Cardinals,1,10,49,65,"{'Titans': 17, 'Cardinals': 14}",16,11
+69,3,11:37,45,run,Run,Cardinals,1,10,65,85,"{'Titans': 17, 'Cardinals': 14}",20,11
+70,3,10:52,8,pass,Pass Incomplete,Cardinals,2,10,85,85,"{'Titans': 17, 'Cardinals': 14}",0,10
+71,3,10:44,51,pass,Pass Complete,Cardinals,3,10,85,85,"{'Titans': 17, 'Cardinals': 14}",0,11
+72,3,09:53,7,pass,Pass Incomplete,Cardinals,4,10,85,85,"{'Titans': 17, 'Cardinals': 14}",0,11
+73,3,09:46,6,kick,Field Goal Good,Cardinals,1,10,85,25,"{'Titans': 17, 'Cardinals': 17}",0,11
+74,3,09:40,39,run,Run,Titans,1,10,25,35,"{'Titans': 17, 'Cardinals': 17}",10,11
+75,3,09:01,34,run,Run,Titans,1,10,35,47,"{'Titans': 17, 'Cardinals': 17}",12,11
+76,3,08:27,40,run,Run,Titans,1,10,47,61,"{'Titans': 17, 'Cardinals': 17}",14,11
+77,3,07:47,32,run,Run,Titans,1,10,61,74,"{'Titans': 17, 'Cardinals': 17}",13,11
+78,3,07:15,44,run,Run,Titans,1,10,74,85,"{'Titans': 17, 'Cardinals': 17}",11,11
+79,3,06:31,55,pass,Pass Complete,Titans,2,10,85,85,"{'Titans': 17, 'Cardinals': 17}",0,10
+80,3,05:36,45,run,Run,Titans,1,10,85,98,"{'Titans': 17, 'Cardinals': 17}",13,11
+81,3,04:51,8,pass,Pass Incomplete,Titans,2,10,98,98,"{'Titans': 17, 'Cardinals': 17}",0,11
+82,3,04:43,45,pass,Pass Complete,Titans,3,10,98,98,"{'Titans': 17, 'Cardinals': 17}",0,11
+83,3,03:58,53,pass,Pass Complete,Titans,4,10,98,98,"{'Titans': 17, 'Cardinals': 17}",0,11
+84,3,03:05,8,kick,Field Goal Good,Titans,1,10,98,25,"{'Titans': 20, 'Cardinals': 17}",0,11
+85,3,02:57,40,run,Run,Cardinals,1,10,25,36,"{'Titans': 20, 'Cardinals': 17}",11,11
+86,3,02:17,7,pass,Pass Incomplete,Cardinals,2,10,36,36,"{'Titans': 20, 'Cardinals': 17}",0,10
+87,3,02:10,33,run,Run,Cardinals,1,10,36,50,"{'Titans': 20, 'Cardinals': 17}",14,10
+88,3,01:37,8,pass,Pass Incomplete,Cardinals,2,10,50,50,"{'Titans': 20, 'Cardinals': 17}",0,10
+89,3,01:29,30,run,Run,Cardinals,1,10,50,68,"{'Titans': 20, 'Cardinals': 17}",18,11
+90,3,00:59,49,pass,Pass Complete,Cardinals,2,10,68,68,"{'Titans': 20, 'Cardinals': 17}",0,10
+91,3,00:10,41,run,Run,Cardinals,1,10,68,88,"{'Titans': 20, 'Cardinals': 17}",20,11
+92,4,15:00,42,run,Run,Cardinals,1,10,88,25,"{'Titans': 20, 'Cardinals': 24}",17,11
+93,4,14:18,46,pass,Pass Complete,Titans,2,10,25,25,"{'Titans': 20, 'Cardinals': 24}",0,11
+94,4,13:32,37,run,Run,Titans,1,10,25,38,"{'Titans': 20, 'Cardinals': 24}",13,10
+95,4,12:55,44,run,Run,Titans,2,2,38,46,"{'Titans': 20, 'Cardinals': 24}",8,11
+96,4,12:11,33,run,Run,Titans,1,10,46,56,"{'Titans': 20, 'Cardinals': 24}",10,11
+97,4,11:38,43,run,Run,Titans,1,10,56,70,"{'Titans': 20, 'Cardinals': 24}",14,11
+98,4,10:55,44,run,Run,Titans,1,10,70,84,"{'Titans': 20, 'Cardinals': 24}",14,11
+99,4,10:11,5,pass,Pass Incomplete,Titans,2,10,84,84,"{'Titans': 20, 'Cardinals': 24}",0,11
+100,4,10:06,7,pass,Pass Incomplete,Titans,3,10,84,84,"{'Titans': 20, 'Cardinals': 24}",0,11
+101,4,09:59,55,pass,Pass Complete,Titans,4,10,84,84,"{'Titans': 20, 'Cardinals': 24}",0,11
+102,4,09:04,8,kick,Field Goal Good,Titans,1,10,84,25,"{'Titans': 23, 'Cardinals': 24}",0,11
+103,4,08:56,37,run,Run,Cardinals,1,10,25,40,"{'Titans': 23, 'Cardinals': 24}",15,11
+104,4,08:19,6,pass,Pass Incomplete,Cardinals,2,10,40,40,"{'Titans': 23, 'Cardinals': 24}",0,11
+105,4,08:13,35,pass,Pass Complete,Cardinals,3,10,40,40,"{'Titans': 23, 'Cardinals': 24}",0,11
+106,4,07:38,48,run,Run,Cardinals,1,10,40,50,"{'Titans': 23, 'Cardinals': 24}",10,11
+107,4,06:50,5,pass,Pass Incomplete,Cardinals,2,10,50,50,"{'Titans': 23, 'Cardinals': 24}",0,11
+108,4,06:45,9,pass,Pass Incomplete,Cardinals,3,10,50,50,"{'Titans': 23, 'Cardinals': 24}",0,11
+109,4,06:36,38,run,Run,Cardinals,1,10,50,60,"{'Titans': 23, 'Cardinals': 24}",10,11
+110,4,05:58,48,run,Run,Cardinals,1,10,60,79,"{'Titans': 23, 'Cardinals': 24}",19,11
+111,4,05:10,38,run,Run,Cardinals,1,10,79,95,"{'Titans': 23, 'Cardinals': 24}",16,11
+112,4,04:32,49,run,Run,Cardinals,1,10,95,25,"{'Titans': 23, 'Cardinals': 31}",16,10
+113,4,03:43,8,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 23, 'Cardinals': 31}",0,11
+114,4,03:35,40,pass,Pass Complete,Titans,3,10,25,25,"{'Titans': 23, 'Cardinals': 31}",0,11
+115,4,02:55,55,pass,Pass Complete,Titans,4,10,25,25,"{'Titans': 23, 'Cardinals': 31}",0,11
+116,4,02:00,9,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 23, 'Cardinals': 31}",0,11
+117,4,01:51,31,run,Run,Cardinals,1,10,20,32,"{'Titans': 23, 'Cardinals': 31}",12,11
+118,4,01:20,39,run,Run,Cardinals,1,10,32,46,"{'Titans': 23, 'Cardinals': 31}",14,11
+119,4,00:41,8,pass,Pass Incomplete,Cardinals,2,10,46,46,"{'Titans': 23, 'Cardinals': 31}",0,11
+120,4,00:33,44,pass,Pass Complete,Cardinals,3,10,46,46,"{'Titans': 23, 'Cardinals': 31}",0,10

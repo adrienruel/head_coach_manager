@@ -1,0 +1,133 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 0, 'Eagles': 0}",0,10
+2,1,14:53,33,run,Run,Titans,3,3,25,32,"{'Titans': 0, 'Eagles': 0}",7,11
+3,1,14:20,10,pass,Pass Incomplete,Titans,4,3,32,32,"{'Titans': 0, 'Eagles': 0}",0,12
+4,1,14:10,5,punt,Punt Touchback,Titans,1,10,32,20,"{'Titans': 0, 'Eagles': 0}",0,11
+5,1,14:05,31,run,Run,Eagles,1,10,20,32,"{'Titans': 0, 'Eagles': 0}",12,11
+6,1,13:34,53,pass,Pass Complete,Eagles,2,10,32,32,"{'Titans': 0, 'Eagles': 0}",0,11
+7,1,12:41,49,pass,Pass Complete,Eagles,3,10,32,32,"{'Titans': 0, 'Eagles': 0}",0,11
+8,1,11:52,8,pass,Pass Incomplete,Eagles,4,10,32,32,"{'Titans': 0, 'Eagles': 0}",0,11
+9,1,11:44,6,punt,Punt Touchback,Eagles,1,10,32,20,"{'Titans': 0, 'Eagles': 0}",0,11
+10,1,11:38,37,pass,Pass Complete,Titans,2,5,20,25,"{'Titans': 0, 'Eagles': 0}",5,11
+11,1,11:01,52,pass,Pass Complete,Titans,3,5,25,25,"{'Titans': 0, 'Eagles': 0}",0,11
+12,1,10:09,38,pass,Pass Complete,Titans,4,5,25,25,"{'Titans': 0, 'Eagles': 0}",0,11
+13,1,09:31,6,punt,Punt Touchback,Titans,1,10,25,20,"{'Titans': 0, 'Eagles': 0}",0,11
+14,1,09:25,7,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Titans': 0, 'Eagles': 0}",0,11
+15,1,09:18,40,pass,Pass Complete,Eagles,3,10,20,20,"{'Titans': 0, 'Eagles': 0}",0,10
+16,1,08:38,7,pass,Pass Incomplete,Eagles,4,10,20,20,"{'Titans': 0, 'Eagles': 0}",0,11
+17,1,08:31,7,punt,Punt Touchback,Eagles,1,10,20,20,"{'Titans': 0, 'Eagles': 0}",0,11
+18,1,08:24,47,pass,Pass Complete,Titans,2,10,20,20,"{'Titans': 0, 'Eagles': 0}",0,11
+19,1,07:37,32,run,Run,Titans,3,4,20,26,"{'Titans': 0, 'Eagles': 0}",6,11
+20,1,07:05,46,run,Run,Titans,1,10,26,36,"{'Titans': 0, 'Eagles': 0}",10,11
+21,1,06:19,33,run,Run,Titans,1,10,36,47,"{'Titans': 0, 'Eagles': 0}",11,11
+22,1,05:46,54,pass,Pass Complete,Titans,2,10,47,47,"{'Titans': 0, 'Eagles': 0}",0,11
+23,1,04:52,44,pass,Pass Complete,Titans,3,10,47,47,"{'Titans': 0, 'Eagles': 0}",0,10
+24,1,04:08,6,pass,Pass Incomplete,Titans,4,10,47,47,"{'Titans': 0, 'Eagles': 0}",0,10
+25,1,04:02,5,punt,Punt Touchback,Titans,1,10,47,20,"{'Titans': 0, 'Eagles': 0}",0,11
+26,1,03:57,40,run,Run,Eagles,1,10,20,31,"{'Titans': 0, 'Eagles': 0}",11,11
+27,1,03:17,35,run,Run,Eagles,1,10,31,42,"{'Titans': 0, 'Eagles': 0}",11,10
+28,1,02:42,42,run,Run,Eagles,1,10,42,57,"{'Titans': 0, 'Eagles': 0}",15,11
+29,1,02:00,37,pass,Pass Complete,Eagles,2,10,57,57,"{'Titans': 0, 'Eagles': 0}",0,11
+30,1,01:23,42,pass,Pass Complete,Eagles,3,10,57,57,"{'Titans': 0, 'Eagles': 0}",0,11
+31,1,00:41,7,pass,Pass Incomplete,Eagles,4,10,57,57,"{'Titans': 0, 'Eagles': 0}",0,11
+32,1,00:34,9,kick,Field Goal Good,Eagles,1,10,57,25,"{'Titans': 0, 'Eagles': 3}",0,10
+33,1,00:25,39,run,Run,Titans,2,3,25,32,"{'Titans': 0, 'Eagles': 3}",7,11
+34,2,15:00,42,run,Run,Titans,1,10,32,39,"{'Titans': 0, 'Eagles': 3}",7,11
+35,2,14:18,40,run,Run,Titans,2,1,39,48,"{'Titans': 0, 'Eagles': 3}",9,10
+36,2,13:38,49,run,Run,Titans,1,10,48,61,"{'Titans': 0, 'Eagles': 3}",13,12
+37,2,12:49,30,run,Run,Titans,2,3,61,68,"{'Titans': 0, 'Eagles': 3}",7,11
+38,2,12:19,5,pass,Pass Incomplete,Titans,3,3,68,68,"{'Titans': 0, 'Eagles': 3}",0,22
+39,2,12:14,8,pass,Pass Incomplete,Titans,4,3,68,68,"{'Titans': 0, 'Eagles': 3}",0,22
+40,2,12:06,8,kick,Field Goal Good,Titans,1,10,68,25,"{'Titans': 3, 'Eagles': 3}",0,22
+41,2,11:58,5,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Titans': 3, 'Eagles': 3}",0,11
+42,2,11:53,9,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Titans': 3, 'Eagles': 3}",0,10
+43,2,11:44,46,pass,Pass Complete,Eagles,4,10,25,25,"{'Titans': 3, 'Eagles': 3}",0,10
+44,2,10:58,5,punt,Punt Touchback,Eagles,1,10,25,20,"{'Titans': 3, 'Eagles': 3}",0,10
+45,2,10:53,50,run,Run,Titans,2,3,20,27,"{'Titans': 3, 'Eagles': 3}",7,11
+46,2,10:03,6,pass,Pass Incomplete,Titans,3,3,27,27,"{'Titans': 3, 'Eagles': 3}",0,12
+47,2,09:57,38,run,Run,Titans,1,10,27,38,"{'Titans': 3, 'Eagles': 3}",11,11
+48,2,09:19,51,pass,Pass Complete,Titans,2,9,38,39,"{'Titans': 3, 'Eagles': 3}",1,11
+49,2,08:28,47,pass,Pass Complete,Titans,3,9,39,39,"{'Titans': 3, 'Eagles': 3}",0,11
+50,2,07:41,48,run,Run,Titans,1,10,39,60,"{'Titans': 3, 'Eagles': 3}",21,11
+51,2,06:53,42,run,Run,Titans,1,10,60,72,"{'Titans': 3, 'Eagles': 3}",12,11
+52,2,06:11,39,run,Run,Titans,1,10,72,84,"{'Titans': 3, 'Eagles': 3}",12,11
+53,2,05:32,5,pass,Pass Incomplete,Titans,2,10,84,84,"{'Titans': 3, 'Eagles': 3}",0,11
+54,2,05:27,41,run,Run,Titans,3,3,84,91,"{'Titans': 3, 'Eagles': 3}",7,10
+55,2,04:46,7,pass,Pass Incomplete,Titans,4,3,91,91,"{'Titans': 3, 'Eagles': 3}",0,12
+56,2,04:39,6,kick,Field Goal Good,Titans,1,10,91,25,"{'Titans': 6, 'Eagles': 3}",0,22
+57,2,04:33,7,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Titans': 6, 'Eagles': 3}",0,10
+58,2,04:26,37,run,Run,Eagles,1,10,25,39,"{'Titans': 6, 'Eagles': 3}",14,10
+59,2,03:49,44,run,Run,Eagles,1,10,39,58,"{'Titans': 6, 'Eagles': 3}",19,11
+60,2,03:05,33,run,Run,Eagles,1,10,58,75,"{'Titans': 6, 'Eagles': 3}",17,11
+61,2,02:32,37,run,Run,Eagles,2,1,75,84,"{'Titans': 6, 'Eagles': 3}",9,11
+62,2,01:55,52,pass,Pass Complete,Eagles,3,1,84,84,"{'Titans': 6, 'Eagles': 3}",0,12
+63,2,01:03,5,pass,Pass Incomplete,Eagles,4,1,84,84,"{'Titans': 6, 'Eagles': 3}",0,11
+64,2,00:58,45,run,Run,Eagles,1,10,84,94,"{'Titans': 6, 'Eagles': 3}",10,12
+65,2,00:13,7,pass,Pass Incomplete,Eagles,2,10,94,94,"{'Titans': 6, 'Eagles': 3}",0,10
+66,2,00:06,36,pass,Pass Complete,Eagles,3,10,94,94,"{'Titans': 6, 'Eagles': 3}",0,11
+67,3,15:00,42,run,Run,Eagles,4,5,94,99,"{'Titans': 6, 'Eagles': 3}",5,10
+68,3,14:18,8,kick,Field Goal Good,Eagles,1,10,99,25,"{'Titans': 6, 'Eagles': 6}",0,11
+69,3,14:10,42,run,Run,Titans,1,10,25,40,"{'Titans': 6, 'Eagles': 6}",15,10
+70,3,13:28,35,pass,Pass Complete,Titans,2,9,40,41,"{'Titans': 6, 'Eagles': 6}",1,11
+71,3,12:53,37,pass,Pass Complete,Titans,3,9,41,41,"{'Titans': 6, 'Eagles': 6}",0,11
+72,3,12:16,37,pass,Pass Complete (Big Play),Titans,1,10,41,65,"{'Titans': 6, 'Eagles': 6}",24,11
+73,3,11:39,41,run,Run,Titans,1,10,65,80,"{'Titans': 6, 'Eagles': 6}",15,11
+74,3,10:58,50,run,Run,Titans,1,10,80,95,"{'Titans': 6, 'Eagles': 6}",15,11
+75,3,10:08,5,pass,Pass Incomplete,Titans,2,10,95,95,"{'Titans': 6, 'Eagles': 6}",0,11
+76,3,10:03,54,pass,Pass Complete,Titans,3,10,95,95,"{'Titans': 6, 'Eagles': 6}",0,11
+77,3,09:09,46,run,Run,Titans,1,10,95,25,"{'Titans': 13, 'Eagles': 6}",13,11
+78,3,08:23,7,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Titans': 13, 'Eagles': 6}",0,11
+79,3,08:16,35,run,Run,Eagles,1,10,25,36,"{'Titans': 13, 'Eagles': 6}",11,11
+80,3,07:41,32,run,Run,Eagles,1,10,36,48,"{'Titans': 13, 'Eagles': 6}",12,11
+81,3,07:09,38,pass,Pass Complete,Eagles,2,10,48,48,"{'Titans': 13, 'Eagles': 6}",0,11
+82,3,06:31,38,run,Run,Eagles,1,10,48,62,"{'Titans': 13, 'Eagles': 6}",14,10
+83,3,05:53,36,run,Run,Eagles,2,1,62,71,"{'Titans': 13, 'Eagles': 6}",9,11
+84,3,05:17,40,run,Run,Eagles,1,10,71,84,"{'Titans': 13, 'Eagles': 6}",13,11
+85,3,04:37,39,pass,Pass Complete,Eagles,2,10,84,84,"{'Titans': 13, 'Eagles': 6}",0,10
+86,3,03:58,5,pass,Pass Incomplete,Eagles,3,10,84,84,"{'Titans': 13, 'Eagles': 6}",0,11
+87,3,03:53,39,run,Run,Eagles,1,10,84,97,"{'Titans': 13, 'Eagles': 6}",13,11
+88,3,03:14,37,run,Run,Eagles,1,10,97,25,"{'Titans': 13, 'Eagles': 13}",11,10
+89,3,02:37,46,run,Run,Titans,1,10,25,35,"{'Titans': 13, 'Eagles': 13}",10,11
+90,3,01:51,50,run,Run,Titans,1,10,35,48,"{'Titans': 13, 'Eagles': 13}",13,11
+91,3,01:01,30,run,Run,Titans,2,3,48,55,"{'Titans': 13, 'Eagles': 13}",7,11
+92,3,00:31,36,pass,Pass Complete,Titans,3,3,55,55,"{'Titans': 13, 'Eagles': 13}",0,11
+93,4,15:00,45,run,Run,Titans,1,10,55,64,"{'Titans': 13, 'Eagles': 13}",9,12
+94,4,14:15,43,run,Run,Titans,1,10,64,79,"{'Titans': 13, 'Eagles': 13}",15,11
+95,4,13:32,9,pass,Pass Incomplete,Titans,2,10,79,79,"{'Titans': 13, 'Eagles': 13}",0,11
+96,4,13:23,54,pass,Pass Complete,Titans,3,10,79,79,"{'Titans': 13, 'Eagles': 13}",0,10
+97,4,12:29,41,run,Run,Titans,1,10,79,90,"{'Titans': 13, 'Eagles': 13}",11,10
+98,4,11:48,39,run,Run,Titans,2,3,90,97,"{'Titans': 13, 'Eagles': 13}",7,11
+99,4,11:09,55,pass,Pass Complete,Titans,1,10,97,25,"{'Titans': 20, 'Eagles': 13}",4,22
+100,4,10:14,50,pass,Pass Complete (Big Play),Eagles,1,10,25,51,"{'Titans': 20, 'Eagles': 13}",26,11
+101,4,09:24,5,pass,Pass Incomplete,Eagles,2,10,51,51,"{'Titans': 20, 'Eagles': 13}",0,11
+102,4,09:19,40,pass,Pass Complete,Eagles,3,10,51,51,"{'Titans': 20, 'Eagles': 13}",0,11
+103,4,08:39,5,pass,Pass Incomplete,Eagles,4,10,51,51,"{'Titans': 20, 'Eagles': 13}",0,11
+104,4,08:34,6,punt,Punt Touchback,Eagles,1,10,51,20,"{'Titans': 20, 'Eagles': 13}",0,11
+105,4,08:28,8,pass,Pass Incomplete,Titans,2,10,20,20,"{'Titans': 20, 'Eagles': 13}",0,11
+106,4,08:20,34,run,Run,Titans,1,10,20,30,"{'Titans': 20, 'Eagles': 13}",10,11
+107,4,07:46,42,pass,Pass Complete,Titans,2,10,30,30,"{'Titans': 20, 'Eagles': 13}",0,10
+108,4,07:04,10,pass,Pass Incomplete,Titans,3,10,30,30,"{'Titans': 20, 'Eagles': 13}",0,10
+109,4,06:54,45,run,Run,Titans,1,10,30,41,"{'Titans': 20, 'Eagles': 13}",11,11
+110,4,06:09,5,pass,Pass Incomplete,Titans,2,10,41,41,"{'Titans': 20, 'Eagles': 13}",0,11
+111,4,06:04,7,pass,Pass Incomplete,Titans,3,10,41,41,"{'Titans': 20, 'Eagles': 13}",0,11
+112,4,05:57,10,pass,Pass Incomplete,Titans,4,10,41,41,"{'Titans': 20, 'Eagles': 13}",0,10
+113,4,05:47,8,punt,Punt Touchback,Titans,1,10,41,20,"{'Titans': 20, 'Eagles': 13}",0,10
+114,4,05:39,37,run,Run,Eagles,1,10,20,36,"{'Titans': 20, 'Eagles': 13}",16,11
+115,4,05:02,7,pass,Pass Incomplete,Eagles,2,10,36,36,"{'Titans': 20, 'Eagles': 13}",0,11
+116,4,04:55,9,pass,Pass Incomplete,Eagles,3,10,36,36,"{'Titans': 20, 'Eagles': 13}",0,11
+117,4,04:46,37,run,Run,Eagles,1,10,36,52,"{'Titans': 20, 'Eagles': 13}",16,11
+118,4,04:09,42,run,Run,Eagles,1,10,52,64,"{'Titans': 20, 'Eagles': 13}",12,11
+119,4,03:27,9,pass,Pass Incomplete,Eagles,2,10,64,64,"{'Titans': 20, 'Eagles': 13}",0,11
+120,4,03:18,31,run,Run,Eagles,1,10,64,83,"{'Titans': 20, 'Eagles': 13}",19,11
+121,4,02:47,6,pass,Pass Incomplete,Eagles,2,10,83,83,"{'Titans': 20, 'Eagles': 13}",0,11
+122,4,02:41,40,run,Run,Eagles,1,10,83,93,"{'Titans': 20, 'Eagles': 13}",10,11
+123,4,02:01,45,run,Run,Eagles,1,10,93,25,"{'Titans': 20, 'Eagles': 20}",9,11
+124,4,01:16,53,pass,Pass Complete,Titans,2,10,25,25,"{'Titans': 20, 'Eagles': 20}",0,10
+125,4,00:23,41,run,Run,Titans,1,10,25,36,"{'Titans': 20, 'Eagles': 20}",11,10
+126,5,15:00,50,run,Run,Titans,2,1,36,45,"{'Titans': 20, 'Eagles': 20}",9,11
+127,5,14:10,45,run,Run,Titans,1,10,45,53,"{'Titans': 20, 'Eagles': 20}",8,11
+128,5,13:25,32,run,Run,Titans,1,10,53,63,"{'Titans': 20, 'Eagles': 20}",10,11
+129,5,12:53,8,pass,Pass Incomplete,Titans,2,10,63,63,"{'Titans': 20, 'Eagles': 20}",0,11
+130,5,12:45,45,pass,Pass Complete,Titans,3,9,63,64,"{'Titans': 20, 'Eagles': 20}",1,10
+131,5,12:00,5,pass,Pass Incomplete,Titans,4,9,64,64,"{'Titans': 20, 'Eagles': 20}",0,11
+132,5,11:55,5,kick,Field Goal Good,Titans,1,10,64,25,"{'Titans': 23, 'Eagles': 20}",0,11

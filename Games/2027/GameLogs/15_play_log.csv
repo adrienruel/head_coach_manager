@@ -1,0 +1,142 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 0, 'Patriots': 0}",0,10
+2,1,14:50,9,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Chiefs': 0, 'Patriots': 0}",0,11
+3,1,14:41,10,pass,Pass Incomplete,Chiefs,4,10,25,25,"{'Chiefs': 0, 'Patriots': 0}",0,11
+4,1,14:31,5,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Chiefs': 0, 'Patriots': 0}",0,10
+5,1,14:26,55,pass,Pass Complete,Patriots,1,10,20,30,"{'Chiefs': 0, 'Patriots': 0}",10,10
+6,1,13:31,42,run,Run,Patriots,1,10,30,42,"{'Chiefs': 0, 'Patriots': 0}",12,10
+7,1,12:49,47,pass,Pass Complete (Big Play),Patriots,1,10,42,76,"{'Chiefs': 0, 'Patriots': 0}",34,10
+8,1,12:02,39,pass,Pass Complete (Big Play),Patriots,1,10,76,94,"{'Chiefs': 0, 'Patriots': 0}",18,10
+9,1,11:23,45,pass,Pass Complete,Patriots,2,10,94,94,"{'Chiefs': 0, 'Patriots': 0}",0,11
+10,1,10:38,44,run,Run,Patriots,3,6,94,98,"{'Chiefs': 0, 'Patriots': 0}",4,11
+11,1,09:54,37,run,Run,Patriots,1,10,98,25,"{'Chiefs': 0, 'Patriots': 7}",4,12
+12,1,09:17,5,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 0, 'Patriots': 7}",0,11
+13,1,09:12,38,run,Run,Chiefs,1,10,25,42,"{'Chiefs': 0, 'Patriots': 7}",17,11
+14,1,08:34,30,run,Run,Chiefs,1,10,42,57,"{'Chiefs': 0, 'Patriots': 7}",15,11
+15,1,08:04,39,run,Run,Chiefs,1,10,57,72,"{'Chiefs': 0, 'Patriots': 7}",15,11
+16,1,07:25,38,run,Run,Chiefs,1,10,72,88,"{'Chiefs': 0, 'Patriots': 7}",16,11
+17,1,06:47,7,pass,Pass Incomplete,Chiefs,2,10,88,88,"{'Chiefs': 0, 'Patriots': 7}",0,11
+18,1,06:40,38,run,Run,Chiefs,1,10,88,25,"{'Chiefs': 7, 'Patriots': 7}",12,10
+19,1,06:02,42,run,Run,Patriots,1,10,25,36,"{'Chiefs': 7, 'Patriots': 7}",11,10
+20,1,05:20,43,run,Run,Patriots,2,1,36,45,"{'Chiefs': 7, 'Patriots': 7}",9,11
+21,1,04:37,40,run,Run,Patriots,1,10,45,55,"{'Chiefs': 7, 'Patriots': 7}",10,11
+22,1,03:57,42,run,Run,Patriots,2,4,55,61,"{'Chiefs': 7, 'Patriots': 7}",6,11
+23,1,03:15,10,pass,Pass Incomplete,Patriots,3,4,61,61,"{'Chiefs': 7, 'Patriots': 7}",0,11
+24,1,03:05,9,pass,Pass Incomplete,Patriots,4,4,61,61,"{'Chiefs': 7, 'Patriots': 7}",0,12
+25,1,02:56,6,kick,Field Goal Good,Patriots,1,10,61,25,"{'Chiefs': 7, 'Patriots': 10}",0,11
+26,1,02:50,36,run,Run,Chiefs,1,10,25,39,"{'Chiefs': 7, 'Patriots': 10}",14,11
+27,1,02:14,5,pass,Pass Incomplete,Chiefs,2,10,39,39,"{'Chiefs': 7, 'Patriots': 10}",0,10
+28,1,02:09,9,pass,Pass Incomplete,Chiefs,3,10,39,39,"{'Chiefs': 7, 'Patriots': 10}",0,11
+29,1,02:00,51,pass,Pass Complete,Chiefs,4,10,39,39,"{'Chiefs': 7, 'Patriots': 10}",0,11
+30,1,01:09,7,punt,Punt Touchback,Chiefs,1,10,39,20,"{'Chiefs': 7, 'Patriots': 10}",0,11
+31,1,01:02,55,pass,Pass Complete,Patriots,2,8,20,22,"{'Chiefs': 7, 'Patriots': 10}",2,11
+32,1,00:07,5,pass,Pass Incomplete,Patriots,3,8,22,22,"{'Chiefs': 7, 'Patriots': 10}",0,11
+33,1,00:02,38,pass,Pass Complete,Patriots,4,8,22,22,"{'Chiefs': 7, 'Patriots': 10}",0,11
+34,2,15:00,9,punt,Punt Touchback,Patriots,1,10,22,20,"{'Chiefs': 7, 'Patriots': 10}",0,11
+35,2,14:51,49,run,Run,Chiefs,1,10,20,36,"{'Chiefs': 7, 'Patriots': 10}",16,11
+36,2,14:02,37,pass,Pass Complete,Chiefs,2,10,36,36,"{'Chiefs': 7, 'Patriots': 10}",0,10
+37,2,13:25,39,pass,Pass Complete,Chiefs,3,10,36,36,"{'Chiefs': 7, 'Patriots': 10}",0,11
+38,2,12:46,34,run,Run,Chiefs,1,10,36,48,"{'Chiefs': 7, 'Patriots': 10}",12,11
+39,2,12:12,9,pass,Pass Incomplete,Chiefs,2,10,48,48,"{'Chiefs': 7, 'Patriots': 10}",0,11
+40,2,12:03,46,pass,Pass Complete,Chiefs,3,10,48,48,"{'Chiefs': 7, 'Patriots': 10}",0,11
+41,2,11:17,7,pass,Pass Incomplete,Chiefs,4,10,48,48,"{'Chiefs': 7, 'Patriots': 10}",0,11
+42,2,11:10,10,punt,Punt Touchback,Chiefs,1,10,48,20,"{'Chiefs': 7, 'Patriots': 10}",0,11
+43,2,11:00,9,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Chiefs': 7, 'Patriots': 10}",0,11
+44,2,10:51,47,pass,Pass Complete,Patriots,3,9,20,21,"{'Chiefs': 7, 'Patriots': 10}",1,11
+45,2,10:04,45,run,Run,Patriots,1,10,21,30,"{'Chiefs': 7, 'Patriots': 10}",9,12
+46,2,09:19,9,pass,Pass Incomplete,Patriots,2,10,30,30,"{'Chiefs': 7, 'Patriots': 10}",0,11
+47,2,09:10,5,pass,Pass Incomplete,Patriots,3,10,30,30,"{'Chiefs': 7, 'Patriots': 10}",0,10
+48,2,09:05,7,pass,Pass Incomplete,Patriots,4,10,30,30,"{'Chiefs': 7, 'Patriots': 10}",0,10
+49,2,08:58,8,punt,Punt Touchback,Patriots,1,10,30,20,"{'Chiefs': 7, 'Patriots': 10}",0,11
+50,2,08:50,32,run,Run,Chiefs,1,10,20,36,"{'Chiefs': 7, 'Patriots': 10}",16,11
+51,2,08:18,47,run,Run,Chiefs,1,10,36,48,"{'Chiefs': 7, 'Patriots': 10}",12,10
+52,2,07:31,8,pass,Pass Incomplete,Chiefs,2,10,48,48,"{'Chiefs': 7, 'Patriots': 10}",0,10
+53,2,07:23,9,pass,Pass Incomplete,Chiefs,3,10,48,48,"{'Chiefs': 7, 'Patriots': 10}",0,11
+54,2,07:14,51,pass,Pass Complete (Big Play),Chiefs,1,10,48,85,"{'Chiefs': 7, 'Patriots': 10}",37,10
+55,2,06:23,33,run,Run,Chiefs,1,10,85,99,"{'Chiefs': 7, 'Patriots': 10}",14,10
+56,2,05:50,34,run,Run,Chiefs,1,10,99,25,"{'Chiefs': 14, 'Patriots': 10}",7,11
+57,2,05:16,40,pass,Pass Complete,Patriots,2,10,25,25,"{'Chiefs': 14, 'Patriots': 10}",0,11
+58,2,04:36,35,pass,Pass Complete,Patriots,3,8,25,27,"{'Chiefs': 14, 'Patriots': 10}",2,10
+59,2,04:01,42,pass,Pass Complete,Patriots,4,8,27,27,"{'Chiefs': 14, 'Patriots': 10}",0,11
+60,2,03:19,10,punt,Punt Touchback,Patriots,1,10,27,20,"{'Chiefs': 14, 'Patriots': 10}",0,11
+61,2,03:09,45,run,Run,Chiefs,1,10,20,35,"{'Chiefs': 14, 'Patriots': 10}",15,11
+62,2,02:24,10,pass,Pass Incomplete,Chiefs,2,10,35,35,"{'Chiefs': 14, 'Patriots': 10}",0,10
+63,2,02:14,5,pass,Pass Incomplete,Chiefs,3,10,35,35,"{'Chiefs': 14, 'Patriots': 10}",0,11
+64,2,02:09,5,pass,Pass Incomplete,Chiefs,4,10,35,35,"{'Chiefs': 14, 'Patriots': 10}",0,10
+65,2,02:04,9,punt,Punt Touchback,Chiefs,1,10,35,20,"{'Chiefs': 14, 'Patriots': 10}",0,11
+66,2,01:55,52,pass,Pass Complete (Big Play),Patriots,1,10,20,59,"{'Chiefs': 14, 'Patriots': 10}",39,11
+67,2,01:03,8,pass,Pass Incomplete,Patriots,2,10,59,59,"{'Chiefs': 14, 'Patriots': 10}",0,11
+68,2,00:55,6,pass,Pass Incomplete,Patriots,3,10,59,59,"{'Chiefs': 14, 'Patriots': 10}",0,11
+69,2,00:49,7,pass,Pass Incomplete,Patriots,4,10,59,59,"{'Chiefs': 14, 'Patriots': 10}",0,10
+70,2,00:42,10,kick,Field Goal Good,Patriots,1,10,59,25,"{'Chiefs': 14, 'Patriots': 13}",0,10
+71,2,00:32,41,run,Run,Chiefs,1,10,25,42,"{'Chiefs': 14, 'Patriots': 13}",17,11
+72,3,15:00,43,run,Run,Chiefs,1,10,42,53,"{'Chiefs': 14, 'Patriots': 13}",11,11
+73,3,14:17,35,run,Run,Chiefs,2,3,53,60,"{'Chiefs': 14, 'Patriots': 13}",7,11
+74,3,13:42,10,pass,Pass Incomplete,Chiefs,3,3,60,60,"{'Chiefs': 14, 'Patriots': 13}",0,12
+75,3,13:32,8,pass,Pass Incomplete,Chiefs,4,3,60,60,"{'Chiefs': 14, 'Patriots': 13}",0,12
+76,3,13:24,5,kick,Field Goal Missed,Chiefs,1,10,60,25,"{'Chiefs': 14, 'Patriots': 13}",0,12
+77,3,13:19,42,pass,Pass Complete (Big Play),Patriots,1,10,25,52,"{'Chiefs': 14, 'Patriots': 13}",27,11
+78,3,12:37,8,pass,Pass Incomplete,Patriots,2,10,52,52,"{'Chiefs': 14, 'Patriots': 13}",0,11
+79,3,12:29,31,run,Run,Patriots,3,1,52,61,"{'Chiefs': 14, 'Patriots': 13}",9,11
+80,3,11:58,41,run,Run,Patriots,1,10,61,67,"{'Chiefs': 14, 'Patriots': 13}",6,12
+81,3,11:17,38,run,Run,Patriots,1,10,67,78,"{'Chiefs': 14, 'Patriots': 13}",11,11
+82,3,10:39,38,run,Run,Patriots,2,2,78,86,"{'Chiefs': 14, 'Patriots': 13}",8,11
+83,3,10:01,45,run,Run,Patriots,1,10,86,25,"{'Chiefs': 14, 'Patriots': 20}",15,22
+84,3,09:16,6,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 14, 'Patriots': 20}",0,10
+85,3,09:10,35,run,Run,Chiefs,1,10,25,43,"{'Chiefs': 14, 'Patriots': 20}",18,11
+86,3,08:35,40,run,Run,Chiefs,1,10,43,54,"{'Chiefs': 14, 'Patriots': 20}",11,11
+87,3,07:55,7,pass,Pass Incomplete,Chiefs,2,10,54,54,"{'Chiefs': 14, 'Patriots': 20}",0,11
+88,3,07:48,53,pass,Pass Complete,Chiefs,3,10,54,54,"{'Chiefs': 14, 'Patriots': 20}",0,11
+89,3,06:55,5,pass,Pass Incomplete,Chiefs,4,10,54,54,"{'Chiefs': 14, 'Patriots': 20}",0,10
+90,3,06:50,5,punt,Punt Touchback,Chiefs,1,10,54,20,"{'Chiefs': 14, 'Patriots': 20}",0,10
+91,3,06:45,34,run,Run,Patriots,2,5,20,25,"{'Chiefs': 14, 'Patriots': 20}",5,11
+92,3,06:11,7,pass,Pass Incomplete,Patriots,3,5,25,25,"{'Chiefs': 14, 'Patriots': 20}",0,11
+93,3,06:04,32,run,Run,Patriots,1,10,25,33,"{'Chiefs': 14, 'Patriots': 20}",8,11
+94,3,05:32,5,pass,Pass Incomplete,Patriots,2,10,33,33,"{'Chiefs': 14, 'Patriots': 20}",0,10
+95,3,05:27,31,run,Run,Patriots,1,10,33,51,"{'Chiefs': 14, 'Patriots': 20}",18,10
+96,3,04:56,50,run,Run,Patriots,2,6,51,55,"{'Chiefs': 14, 'Patriots': 20}",4,10
+97,3,04:06,31,run,Run,Patriots,1,10,55,61,"{'Chiefs': 14, 'Patriots': 20}",6,11
+98,3,03:35,34,run,Run,Patriots,2,2,61,69,"{'Chiefs': 14, 'Patriots': 20}",8,11
+99,3,03:01,7,pass,Pass Incomplete,Patriots,3,2,69,69,"{'Chiefs': 14, 'Patriots': 20}",0,12
+100,3,02:54,49,run,Run,Patriots,1,10,69,75,"{'Chiefs': 14, 'Patriots': 20}",6,11
+101,3,02:05,37,run,Run,Patriots,1,10,75,86,"{'Chiefs': 14, 'Patriots': 20}",11,10
+102,3,01:28,10,pass,Pass Incomplete,Patriots,2,10,86,86,"{'Chiefs': 14, 'Patriots': 20}",0,10
+103,3,01:18,37,run,Run,Patriots,1,10,86,98,"{'Chiefs': 14, 'Patriots': 20}",12,10
+104,3,00:41,7,pass,Pass Incomplete,Patriots,2,10,98,98,"{'Chiefs': 14, 'Patriots': 20}",0,11
+105,3,00:34,49,pass,Pass Complete,Patriots,3,10,98,98,"{'Chiefs': 14, 'Patriots': 20}",0,10
+106,4,15:00,7,pass,Pass Incomplete,Patriots,4,10,98,98,"{'Chiefs': 14, 'Patriots': 20}",0,11
+107,4,14:53,5,kick,Field Goal Good,Patriots,1,10,98,25,"{'Chiefs': 14, 'Patriots': 23}",0,11
+108,4,14:48,5,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 14, 'Patriots': 23}",0,11
+109,4,14:43,36,pass,Pass Complete,Chiefs,3,10,25,25,"{'Chiefs': 14, 'Patriots': 23}",0,10
+110,4,14:07,8,pass,Pass Incomplete,Chiefs,4,10,25,25,"{'Chiefs': 14, 'Patriots': 23}",0,11
+111,4,13:59,9,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Chiefs': 14, 'Patriots': 23}",0,10
+112,4,13:50,8,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Chiefs': 14, 'Patriots': 23}",0,11
+113,4,13:42,55,pass,Pass Complete,Patriots,3,10,20,20,"{'Chiefs': 14, 'Patriots': 23}",0,10
+114,4,12:47,46,run,Run,Patriots,4,2,20,28,"{'Chiefs': 14, 'Patriots': 23}",8,10
+115,4,12:01,5,pass,Pass Incomplete,Patriots,1,10,28,72,"{'Chiefs': 14, 'Patriots': 23}",0,11
+116,4,11:56,55,pass,Pass Complete (Big Play),Chiefs,1,10,72,96,"{'Chiefs': 14, 'Patriots': 23}",24,10
+117,4,11:01,6,pass,Pass Incomplete,Chiefs,2,10,96,96,"{'Chiefs': 14, 'Patriots': 23}",0,11
+118,4,10:55,7,pass,Pass Incomplete,Chiefs,3,10,96,96,"{'Chiefs': 14, 'Patriots': 23}",0,10
+119,4,10:48,39,pass,Pass Complete,Chiefs,4,10,96,96,"{'Chiefs': 14, 'Patriots': 23}",0,11
+120,4,10:09,10,kick,Field Goal Good,Chiefs,1,10,96,25,"{'Chiefs': 17, 'Patriots': 23}",0,10
+121,4,09:59,10,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Chiefs': 17, 'Patriots': 23}",0,11
+122,4,09:49,10,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Chiefs': 17, 'Patriots': 23}",0,11
+123,4,09:39,40,run,Run,Patriots,4,1,25,34,"{'Chiefs': 17, 'Patriots': 23}",9,11
+124,4,08:59,44,run,Run,Patriots,1,10,34,66,"{'Chiefs': 17, 'Patriots': 23}",0,12
+125,4,08:15,31,run,Run,Chiefs,1,10,66,85,"{'Chiefs': 17, 'Patriots': 23}",19,10
+126,4,07:44,6,pass,Pass Incomplete,Chiefs,2,10,85,85,"{'Chiefs': 17, 'Patriots': 23}",0,11
+127,4,07:38,30,run,Run,Chiefs,1,10,85,98,"{'Chiefs': 17, 'Patriots': 23}",13,11
+128,4,07:08,44,run,Run,Chiefs,1,10,98,25,"{'Chiefs': 24, 'Patriots': 23}",11,11
+129,4,06:24,46,run,Run,Patriots,1,10,25,38,"{'Chiefs': 24, 'Patriots': 23}",13,11
+130,4,05:38,10,pass,Pass Incomplete,Patriots,2,10,38,38,"{'Chiefs': 24, 'Patriots': 23}",0,11
+131,4,05:28,5,pass,Pass Incomplete,Patriots,3,10,38,38,"{'Chiefs': 24, 'Patriots': 23}",0,10
+132,4,05:23,49,run,Run,Patriots,4,1,38,47,"{'Chiefs': 24, 'Patriots': 23}",9,11
+133,4,04:34,5,pass,Pass Incomplete,Patriots,1,10,47,53,"{'Chiefs': 24, 'Patriots': 23}",0,11
+134,4,04:29,45,run,Run,Chiefs,1,10,53,66,"{'Chiefs': 24, 'Patriots': 23}",13,11
+135,4,03:44,41,run,Run,Chiefs,2,3,66,73,"{'Chiefs': 24, 'Patriots': 23}",7,11
+136,4,03:03,7,pass,Pass Incomplete,Chiefs,3,3,73,73,"{'Chiefs': 24, 'Patriots': 23}",0,11
+137,4,02:56,35,run,Run,Chiefs,1,10,73,81,"{'Chiefs': 24, 'Patriots': 23}",8,11
+138,4,02:21,30,run,Run,Chiefs,2,2,81,89,"{'Chiefs': 24, 'Patriots': 23}",8,11
+139,4,01:51,39,run,Run,Chiefs,1,10,89,25,"{'Chiefs': 31, 'Patriots': 23}",19,22
+140,4,01:12,48,run,Run,Patriots,2,4,25,31,"{'Chiefs': 31, 'Patriots': 23}",6,11
+141,4,00:24,35,pass,Pass Complete,Patriots,3,4,31,31,"{'Chiefs': 31, 'Patriots': 23}",0,11

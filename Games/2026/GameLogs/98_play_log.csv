@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,pass,Pass Complete,Vikings,2,10,25,25,"{'Vikings': 0, 'Colts': 0}",0,10
+2,1,14:10,42,run,Run,Vikings,3,4,25,31,"{'Vikings': 0, 'Colts': 0}",6,10
+3,1,13:28,7,pass,Pass Incomplete,Vikings,4,4,31,31,"{'Vikings': 0, 'Colts': 0}",0,11
+4,1,13:21,10,punt,Punt Touchback,Vikings,1,10,31,20,"{'Vikings': 0, 'Colts': 0}",0,11
+5,1,13:11,45,pass,Pass Complete,Colts,2,8,20,22,"{'Vikings': 0, 'Colts': 0}",2,11
+6,1,12:26,43,pass,Pass Complete,Colts,3,8,22,22,"{'Vikings': 0, 'Colts': 0}",0,11
+7,1,11:43,47,run,Run,Colts,1,10,22,41,"{'Vikings': 0, 'Colts': 0}",19,11
+8,1,10:56,46,run,Run,Colts,1,10,41,57,"{'Vikings': 0, 'Colts': 0}",16,10
+9,1,10:10,48,run,Run,Colts,1,10,57,70,"{'Vikings': 0, 'Colts': 0}",13,10
+10,1,09:22,5,pass,Pass Incomplete,Colts,2,10,70,70,"{'Vikings': 0, 'Colts': 0}",0,11
+11,1,09:17,7,pass,Pass Incomplete,Colts,3,10,70,70,"{'Vikings': 0, 'Colts': 0}",0,10
+12,1,09:10,41,pass,Pass Complete,Colts,4,10,70,70,"{'Vikings': 0, 'Colts': 0}",0,11
+13,1,08:29,5,kick,Field Goal Good,Colts,1,10,70,25,"{'Vikings': 0, 'Colts': 3}",0,10
+14,1,08:24,36,run,Run,Vikings,1,10,25,36,"{'Vikings': 0, 'Colts': 3}",11,11
+15,1,07:48,44,pass,Pass Complete,Vikings,2,10,36,36,"{'Vikings': 0, 'Colts': 3}",0,11
+16,1,07:04,46,run,Run,Vikings,1,10,36,56,"{'Vikings': 0, 'Colts': 3}",20,11
+17,1,06:18,48,pass,Pass Complete,Vikings,2,10,56,56,"{'Vikings': 0, 'Colts': 3}",0,11
+18,1,05:30,49,run,Run,Vikings,1,10,56,70,"{'Vikings': 0, 'Colts': 3}",14,10
+19,1,04:41,33,run,Run,Vikings,2,6,70,74,"{'Vikings': 0, 'Colts': 3}",4,11
+20,1,04:08,52,pass,Pass Complete,Vikings,3,6,74,74,"{'Vikings': 0, 'Colts': 3}",0,11
+21,1,03:16,41,run,Run,Vikings,4,1,74,79,"{'Vikings': 0, 'Colts': 3}",5,11
+22,1,02:35,44,run,Run,Vikings,1,10,79,88,"{'Vikings': 0, 'Colts': 3}",9,12
+23,1,01:51,8,pass,Pass Incomplete,Vikings,2,10,88,88,"{'Vikings': 0, 'Colts': 3}",0,11
+24,1,01:43,31,run,Run,Vikings,1,10,88,25,"{'Vikings': 7, 'Colts': 3}",16,10
+25,1,01:12,40,run,Run,Colts,1,10,25,49,"{'Vikings': 7, 'Colts': 3}",24,10
+26,1,00:32,32,run,Run,Colts,1,10,49,66,"{'Vikings': 7, 'Colts': 3}",17,11
+27,2,15:00,8,pass,Pass Incomplete,Colts,2,10,66,66,"{'Vikings': 7, 'Colts': 3}",0,11
+28,2,14:52,54,pass,Pass Complete,Colts,3,10,66,66,"{'Vikings': 7, 'Colts': 3}",0,10
+29,2,13:58,7,pass,Pass Incomplete,Colts,4,10,66,66,"{'Vikings': 7, 'Colts': 3}",0,10
+30,2,13:51,7,kick,Field Goal Missed,Colts,1,10,66,25,"{'Vikings': 7, 'Colts': 3}",0,11
+31,2,13:44,40,pass,Pass Complete,Vikings,2,10,25,25,"{'Vikings': 7, 'Colts': 3}",0,11
+32,2,13:04,44,run,Run,Vikings,3,1,25,34,"{'Vikings': 7, 'Colts': 3}",9,10
+33,2,12:20,43,run,Run,Vikings,1,10,34,46,"{'Vikings': 7, 'Colts': 3}",12,22
+34,2,11:37,47,run,Run,Vikings,2,4,46,52,"{'Vikings': 7, 'Colts': 3}",6,10
+35,2,10:50,37,run,Run,Vikings,1,10,52,70,"{'Vikings': 7, 'Colts': 3}",18,11
+36,2,10:13,31,run,Run,Vikings,2,2,70,78,"{'Vikings': 7, 'Colts': 3}",8,11
+37,2,09:42,40,pass,Pass Complete,Vikings,3,2,78,78,"{'Vikings': 7, 'Colts': 3}",0,11
+38,2,09:02,10,pass,Pass Incomplete,Vikings,4,2,78,78,"{'Vikings': 7, 'Colts': 3}",0,11
+39,2,08:52,31,run,Run,Vikings,1,10,78,85,"{'Vikings': 7, 'Colts': 3}",7,12
+40,2,08:21,34,run,Run,Vikings,1,10,85,97,"{'Vikings': 7, 'Colts': 3}",12,10
+41,2,07:47,8,pass,Pass Incomplete,Vikings,2,10,97,97,"{'Vikings': 7, 'Colts': 3}",0,11
+42,2,07:39,39,run,Run,Vikings,1,10,97,25,"{'Vikings': 14, 'Colts': 3}",16,10
+43,2,07:00,9,pass,Pass Incomplete,Colts,2,10,25,25,"{'Vikings': 14, 'Colts': 3}",0,11
+44,2,06:51,49,run,Run,Colts,1,10,25,41,"{'Vikings': 14, 'Colts': 3}",16,10
+45,2,06:02,37,pass,Pass Complete,Colts,2,10,41,41,"{'Vikings': 14, 'Colts': 3}",0,11
+46,2,05:25,50,pass,Pass Complete,Colts,3,10,41,41,"{'Vikings': 14, 'Colts': 3}",0,11
+47,2,04:35,8,pass,Pass Incomplete,Colts,4,10,41,41,"{'Vikings': 14, 'Colts': 3}",0,11
+48,2,04:27,7,punt,Punt Touchback,Colts,1,10,41,20,"{'Vikings': 14, 'Colts': 3}",0,11
+49,2,04:20,38,run,Run,Vikings,2,1,20,29,"{'Vikings': 14, 'Colts': 3}",9,10
+50,2,03:42,48,run,Run,Vikings,1,10,29,39,"{'Vikings': 14, 'Colts': 3}",10,11
+51,2,02:54,47,run,Run,Vikings,2,2,39,47,"{'Vikings': 14, 'Colts': 3}",8,11
+52,2,02:07,40,pass,Pass Complete,Vikings,3,2,47,47,"{'Vikings': 14, 'Colts': 3}",0,12
+53,2,01:27,49,run,Run,Vikings,1,10,47,52,"{'Vikings': 14, 'Colts': 3}",5,12
+54,2,00:38,44,run,Run,Vikings,2,4,52,58,"{'Vikings': 14, 'Colts': 3}",6,10
+55,3,15:00,6,pass,Pass Incomplete,Vikings,3,4,58,58,"{'Vikings': 14, 'Colts': 3}",0,11
+56,3,14:54,9,pass,Pass Incomplete,Vikings,4,4,58,58,"{'Vikings': 14, 'Colts': 3}",0,11
+57,3,14:45,9,kick,Field Goal Good,Vikings,1,10,58,25,"{'Vikings': 17, 'Colts': 3}",0,11
+58,3,14:36,38,pass,Pass Complete,Colts,2,10,25,25,"{'Vikings': 17, 'Colts': 3}",0,11
+59,3,13:58,46,pass,Pass Complete (Big Play),Colts,1,10,25,54,"{'Vikings': 17, 'Colts': 3}",29,11
+60,3,13:12,6,pass,Pass Incomplete,Colts,2,10,54,54,"{'Vikings': 17, 'Colts': 3}",0,11
+61,3,13:06,48,run,Run,Colts,1,10,54,72,"{'Vikings': 17, 'Colts': 3}",18,11
+62,3,12:18,42,run,Run,Colts,1,10,72,90,"{'Vikings': 17, 'Colts': 3}",18,11
+63,3,11:36,33,run,Run,Colts,1,10,90,25,"{'Vikings': 17, 'Colts': 10}",13,11
+64,3,11:03,8,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 17, 'Colts': 10}",0,10
+65,3,10:55,41,run,Run,Vikings,3,5,25,30,"{'Vikings': 17, 'Colts': 10}",5,11
+66,3,10:14,50,run,Run,Vikings,1,10,30,37,"{'Vikings': 17, 'Colts': 10}",7,11
+67,3,09:24,9,pass,Pass Incomplete,Vikings,2,10,37,37,"{'Vikings': 17, 'Colts': 10}",0,11
+68,3,09:15,49,pass,Pass Complete,Vikings,3,10,37,37,"{'Vikings': 17, 'Colts': 10}",0,10
+69,3,08:26,49,run,Run,Vikings,4,1,37,46,"{'Vikings': 17, 'Colts': 10}",9,11
+70,3,07:37,40,run,Run,Vikings,1,10,46,50,"{'Vikings': 17, 'Colts': 10}",4,11
+71,3,06:57,36,run,Run,Vikings,2,1,50,59,"{'Vikings': 17, 'Colts': 10}",9,10
+72,3,06:21,10,pass,Pass Incomplete,Vikings,3,1,59,59,"{'Vikings': 17, 'Colts': 10}",0,12
+73,3,06:11,41,run,Run,Vikings,1,10,59,62,"{'Vikings': 17, 'Colts': 10}",3,12
+74,3,05:30,46,pass,Pass Complete (Big Play),Vikings,1,10,62,90,"{'Vikings': 17, 'Colts': 10}",28,11
+75,3,04:44,46,pass,Pass Complete,Vikings,2,9,90,91,"{'Vikings': 17, 'Colts': 10}",1,10
+76,3,03:58,51,pass,Pass Complete,Vikings,3,7,91,93,"{'Vikings': 17, 'Colts': 10}",2,11
+77,3,03:07,51,pass,Pass Complete (Big Play),Vikings,1,10,93,25,"{'Vikings': 24, 'Colts': 10}",17,11
+78,3,02:16,41,pass,Pass Complete (Big Play),Colts,1,10,25,54,"{'Vikings': 24, 'Colts': 10}",29,11
+79,3,01:35,43,run,Run,Colts,1,10,54,72,"{'Vikings': 24, 'Colts': 10}",18,11
+80,3,00:52,9,pass,Pass Incomplete,Colts,2,10,72,72,"{'Vikings': 24, 'Colts': 10}",0,11
+81,3,00:43,49,pass,Pass Complete,Colts,3,10,72,72,"{'Vikings': 24, 'Colts': 10}",0,11
+82,4,15:00,35,pass,Pass Complete (Big Play),Colts,1,10,72,25,"{'Vikings': 24, 'Colts': 17}",30,11
+83,4,14:25,6,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 24, 'Colts': 17}",0,10
+84,4,14:19,6,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Vikings': 24, 'Colts': 17}",0,11
+85,4,14:13,6,pass,Pass Incomplete,Vikings,4,10,25,25,"{'Vikings': 24, 'Colts': 17}",0,11
+86,4,14:07,6,punt,Punt Touchback,Vikings,1,10,25,20,"{'Vikings': 24, 'Colts': 17}",0,11
+87,4,14:01,49,pass,Pass Complete,Colts,2,10,20,20,"{'Vikings': 24, 'Colts': 17}",0,11
+88,4,13:12,44,pass,Pass Complete,Colts,3,10,20,20,"{'Vikings': 24, 'Colts': 17}",0,10
+89,4,12:28,43,run,Run,Colts,1,10,20,35,"{'Vikings': 24, 'Colts': 17}",15,11
+90,4,11:45,7,pass,Pass Incomplete,Colts,2,10,35,35,"{'Vikings': 24, 'Colts': 17}",0,11
+91,4,11:38,6,pass,Pass Incomplete,Colts,3,10,35,35,"{'Vikings': 24, 'Colts': 17}",0,10
+92,4,11:32,7,pass,Pass Incomplete,Colts,4,10,35,35,"{'Vikings': 24, 'Colts': 17}",0,11
+93,4,11:25,9,punt,Punt Touchback,Colts,1,10,35,20,"{'Vikings': 24, 'Colts': 17}",0,11
+94,4,11:16,7,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Vikings': 24, 'Colts': 17}",0,11
+95,4,11:09,6,pass,Pass Incomplete,Vikings,3,10,20,20,"{'Vikings': 24, 'Colts': 17}",0,10
+96,4,11:03,37,run,Run,Vikings,4,1,20,29,"{'Vikings': 24, 'Colts': 17}",9,10
+97,4,10:26,37,pass,Pass Complete,Vikings,1,10,29,71,"{'Vikings': 24, 'Colts': 17}",0,11
+98,4,09:49,9,pass,Pass Incomplete,Colts,2,10,71,71,"{'Vikings': 24, 'Colts': 17}",0,11
+99,4,09:40,33,run,Run,Colts,3,3,71,78,"{'Vikings': 24, 'Colts': 17}",7,11
+100,4,09:07,48,pass,Pass Complete,Colts,4,2,78,79,"{'Vikings': 24, 'Colts': 17}",1,11
+101,4,08:19,7,pass,Pass Incomplete,Colts,1,10,79,21,"{'Vikings': 24, 'Colts': 17}",0,12
+102,4,08:12,45,run,Run,Vikings,1,10,21,37,"{'Vikings': 24, 'Colts': 17}",16,10
+103,4,07:27,49,pass,Pass Complete,Vikings,2,10,37,37,"{'Vikings': 24, 'Colts': 17}",0,11
+104,4,06:38,5,pass,Pass Incomplete,Vikings,3,10,37,37,"{'Vikings': 24, 'Colts': 17}",0,10
+105,4,06:33,6,pass,Pass Incomplete,Vikings,4,10,37,37,"{'Vikings': 24, 'Colts': 17}",0,11
+106,4,06:27,10,punt,Punt Touchback,Vikings,1,10,37,20,"{'Vikings': 24, 'Colts': 17}",0,11
+107,4,06:17,32,run,Run,Colts,1,10,20,33,"{'Vikings': 24, 'Colts': 17}",13,11
+108,4,05:45,41,run,Run,Colts,1,10,33,52,"{'Vikings': 24, 'Colts': 17}",19,10
+109,4,05:04,30,run,Run,Colts,1,10,52,63,"{'Vikings': 24, 'Colts': 17}",11,11
+110,4,04:34,8,pass,Pass Incomplete,Colts,2,10,63,63,"{'Vikings': 24, 'Colts': 17}",0,11
+111,4,04:26,41,run,Run,Colts,1,10,63,78,"{'Vikings': 24, 'Colts': 17}",15,10
+112,4,03:45,45,run,Run,Colts,1,10,78,97,"{'Vikings': 24, 'Colts': 17}",19,11
+113,4,03:00,47,pass,Pass Complete,Colts,2,10,97,97,"{'Vikings': 24, 'Colts': 17}",0,11
+114,4,02:13,44,run,Run,Colts,1,10,97,25,"{'Vikings': 24, 'Colts': 24}",9,11
+115,4,01:29,41,pass,Pass Complete,Vikings,2,10,25,25,"{'Vikings': 24, 'Colts': 24}",0,11
+116,4,00:48,31,run,Run,Vikings,3,4,25,31,"{'Vikings': 24, 'Colts': 24}",6,11
+117,4,00:17,42,run,Run,Vikings,4,1,31,34,"{'Vikings': 24, 'Colts': 24}",3,12
+118,5,15:00,5,pass,Pass Incomplete,Vikings,1,10,34,66,"{'Vikings': 24, 'Colts': 24}",0,11
+119,5,14:55,35,pass,Pass Complete,Colts,2,10,66,66,"{'Vikings': 24, 'Colts': 24}",0,10
+120,5,14:20,7,pass,Pass Incomplete,Colts,3,10,66,66,"{'Vikings': 24, 'Colts': 24}",0,11
+121,5,14:13,5,pass,Pass Incomplete,Colts,4,10,66,66,"{'Vikings': 24, 'Colts': 24}",0,10
+122,5,14:08,10,kick,Field Goal Missed,Colts,1,10,66,25,"{'Vikings': 24, 'Colts': 24}",0,10
+123,5,13:58,49,pass,Pass Complete (Big Play),Vikings,1,10,25,64,"{'Vikings': 24, 'Colts': 24}",39,10
+124,5,13:09,5,pass,Pass Incomplete,Vikings,2,10,64,64,"{'Vikings': 24, 'Colts': 24}",0,11
+125,5,13:04,55,pass,Pass Complete,Vikings,3,10,64,64,"{'Vikings': 24, 'Colts': 24}",0,10
+126,5,12:09,42,pass,Pass Complete,Vikings,4,10,64,64,"{'Vikings': 24, 'Colts': 24}",0,11
+127,5,11:27,5,kick,Field Goal Good,Vikings,1,10,64,25,"{'Vikings': 27, 'Colts': 24}",0,11

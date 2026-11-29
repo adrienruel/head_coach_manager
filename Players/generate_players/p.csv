@@ -1,0 +1,51 @@
+,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
+0,TARNEY  Poul,B,B-,B,,,,,,82.70588235294117,Balanced,26,4,P,B
+1,TWILLEY  Nealy,D+,B-,A-,,,,,,86.05882352941177,Balanced,23,2,P,A-
+2,DRINNON  Wain,D+,C+,A-,,,,,,84.17647058823529,Big Foot Punter,28,5,P,B+
+3,VISOSO  Wayland,F,C,B+,,,,,,78.88235294117646,Big Foot Punter,26,2,P,C+
+4,SERIGNE  Kirk,F,B-,D+,,,,,,72.17647058823529,Placement Kicker,23,0,P,F
+5,HAYSLEY  Orazio,A-,B-,C+,,,,,,79.35294117647058,Placement Kicker,33,9,P,B-
+6,FULD  Nolan,B-,D,B,,,,,,73.35294117647058,Balanced,34,10,P,D-
+7,CRAVEN  Rafe,B,B-,B,,,,,,82.52941176470588,Big Foot Punter,26,3,P,B
+8,DEVIN  Lorne,C+,C+,B,,,,,,80.29411764705883,Big Foot Punter,28,5,P,B-
+9,RANUM  Selby,B+,D+,A,,,,,,80.05882352941177,Big Foot Punter,30,9,P,B-
+10,KID  Corby,C-,D,D,,,,,,62.294117647058826,Balanced,24,0,P,F
+11,NEIMARK  Elton,A-,B+,D+,,,,,,78.41176470588235,Balanced,34,9,P,C+
+12,STARA  Hervey,A+,D,A-,,,,,,77.82352941176471,Big Foot Punter,29,6,P,C
+13,STULBERG  Windham,D+,B+,C,,,,,,81.05882352941177,Balanced,27,3,P,B
+14,FURCRON  Joab,D-,C-,C+,,,,,,72.41176470588235,Placement Kicker,25,2,P,F
+15,BESSEN  Carleigh,B,C+,B+,,,,,,82.64705882352942,Balanced,24,2,P,B
+16,END  Hans,B,C-,B,,,,,,76.41176470588235,Placement Kicker,27,6,P,C-
+17,SONENBERG  Grady,F,D+,C+,,,,,,68.47058823529412,Balanced,26,2,P,F
+18,SON  Otis,A-,C+,A-,,,,,,84.88235294117646,Big Foot Punter,25,0,P,B+
+19,PAJUELO  Taylor,D,D,A,,,,,,77.88235294117646,Balanced,27,2,P,C
+20,PESTANA  Rupert,D,B-,B,,,,,,82.70588235294117,Big Foot Punter,28,6,P,B
+21,SECOSKY  Barthel,A-,C,B+,,,,,,80.64705882352942,Big Foot Punter,23,0,P,B-
+22,LOPEZMENDEZ  Kelwin,C,C+,C-,,,,,,72.05882352941177,Balanced,25,1,P,F
+23,MAGO  Lane,B-,B,C-,,,,,,77.17647058823529,Placement Kicker,26,1,P,C
+24,LINCON  Jakob,F,C+,D+,,,,,,68.41176470588235,Placement Kicker,24,2,P,F
+25,METRY  Rudyard,D,B-,D+,,,,,,73.11764705882352,Placement Kicker,31,8,P,D-
+26,LISTERMAN  Tarrant,B+,B-,A+,,,,,,89.94117647058823,Big Foot Punter,30,8,P,A+
+27,BEETLER  Paddy,B-,C,B+,,,,,,82.0,Big Foot Punter,31,9,P,B
+28,HEGSTAD  Desmund,C+,C+,C+,,,,,,75.47058823529412,Placement Kicker,31,10,P,D+
+29,GURSKI  Chet,C,C-,A-,,,,,,80.11764705882354,Big Foot Punter,27,2,P,B-
+30,MEYERHOFFER  Quincey,B+,B-,B,,,,,,84.17647058823529,Big Foot Punter,28,3,P,B+
+31,URQUIDI  Aldric,F,C+,A-,,,,,,81.76470588235294,Big Foot Punter,35,14,P,B
+32,TROMBLE  Davon,D-,B,A,,,,,,88.58823529411765,Big Foot Punter,26,4,P,A
+33,GLADNEY  Alec,A,D+,D+,,,,,,67.82352941176471,Placement Kicker,25,2,P,F
+34,VANLANINGHAM  Pepe,C-,C,C,,,,,,71.23529411764706,Placement Kicker,25,2,P,F
+35,DELSORDO  Nicholas,C+,C,A,,,,,,84.88235294117646,Big Foot Punter,28,5,P,B+
+36,MERGET  Avraham,B,C+,D+,,,,,,70.41176470588235,Placement Kicker,21,0,P,F
+37,PEYNADO  Leroy,B,C+,A+,,,,,,87.41176470588235,Big Foot Punter,30,9,P,A
+38,ZABROWSKI  Montgomery,F,D+,C,,,,,,67.41176470588235,Balanced,30,7,P,F
+39,SWENEY  Shalom,D,D+,D,,,,,,63.705882352941174,Placement Kicker,27,2,P,F
+40,GARGIULO  Billy,D-,D+,A,,,,,,79.0,Big Foot Punter,25,3,P,B-
+41,BATTISTO  Filipe,C+,A,A,,,,,,94.94117647058823,Balanced,22,0,P,A+
+42,SONNY  Henrik,B,C,D,,,,,,67.52941176470588,Balanced,26,2,P,F
+43,GYAMFI  Merrick,C-,B-,B,,,,,,82.23529411764706,Big Foot Punter,28,5,P,B
+44,GIDENKO  Hadrian,C,C-,B-,,,,,,72.94117647058823,Balanced,27,6,P,F
+45,DESMEDT  Standford,C+,C+,D,,,,,,70.0,Placement Kicker,36,11,P,F
+46,JUNELL  Hart,F,C-,C-,,,,,,68.0,Placement Kicker,32,8,P,F
+47,SINGEWALD  Rinaldo,F,C,D,,,,,,65.58823529411765,Placement Kicker,28,5,P,F
+48,TANZINI  Laird,A-,D,A,,,,,,78.76470588235294,Big Foot Punter,27,5,P,C+
+49,MUDRAK  Victor,B,C-,D+,,,,,,67.17647058823529,Placement Kicker,30,7,P,F

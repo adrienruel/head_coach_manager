@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,run,Run,Buccaneers,1,10,25,38,"{'Buccaneers': 0, 'Patriots': 0}",13,11
+2,1,14:19,38,run,Run,Buccaneers,1,10,38,51,"{'Buccaneers': 0, 'Patriots': 0}",13,10
+3,1,13:41,52,pass,Pass Complete (Big Play),Buccaneers,1,10,51,73,"{'Buccaneers': 0, 'Patriots': 0}",22,11
+4,1,12:49,38,run,Run,Buccaneers,1,10,73,86,"{'Buccaneers': 0, 'Patriots': 0}",13,11
+5,1,12:11,49,run,Run,Buccaneers,1,10,86,25,"{'Buccaneers': 7, 'Patriots': 0}",21,11
+6,1,11:22,39,run,Run,Patriots,2,3,25,32,"{'Buccaneers': 7, 'Patriots': 0}",7,10
+7,1,10:43,10,pass,Pass Incomplete,Patriots,3,3,32,32,"{'Buccaneers': 7, 'Patriots': 0}",0,22
+8,1,10:33,8,pass,Pass Incomplete,Patriots,4,3,32,32,"{'Buccaneers': 7, 'Patriots': 0}",0,11
+9,1,10:25,10,punt,Punt Touchback,Patriots,1,10,32,20,"{'Buccaneers': 7, 'Patriots': 0}",0,12
+10,1,10:15,47,run,Run,Buccaneers,1,10,20,32,"{'Buccaneers': 7, 'Patriots': 0}",12,10
+11,1,09:28,38,run,Run,Buccaneers,1,10,32,43,"{'Buccaneers': 7, 'Patriots': 0}",11,10
+12,1,08:50,6,pass,Pass Incomplete,Buccaneers,2,10,43,43,"{'Buccaneers': 7, 'Patriots': 0}",0,11
+13,1,08:44,43,run,Run,Buccaneers,1,10,43,54,"{'Buccaneers': 7, 'Patriots': 0}",11,10
+14,1,08:01,38,pass,Pass Complete,Buccaneers,2,10,54,54,"{'Buccaneers': 7, 'Patriots': 0}",0,11
+15,1,07:23,46,run,Run,Buccaneers,1,10,54,64,"{'Buccaneers': 7, 'Patriots': 0}",10,10
+16,1,06:37,6,pass,Pass Incomplete,Buccaneers,2,10,64,64,"{'Buccaneers': 7, 'Patriots': 0}",0,11
+17,1,06:31,46,run,Run,Buccaneers,1,10,64,80,"{'Buccaneers': 7, 'Patriots': 0}",16,11
+18,1,05:45,43,run,Run,Buccaneers,1,10,80,98,"{'Buccaneers': 7, 'Patriots': 0}",18,10
+19,1,05:02,48,pass,Pass Complete (Big Play),Buccaneers,1,10,98,25,"{'Buccaneers': 14, 'Patriots': 0}",31,11
+20,1,04:14,6,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Buccaneers': 14, 'Patriots': 0}",0,10
+21,1,04:08,41,pass,Pass Complete (Big Play),Patriots,1,10,25,49,"{'Buccaneers': 14, 'Patriots': 0}",24,11
+22,1,03:27,43,run,Run,Patriots,2,1,49,58,"{'Buccaneers': 14, 'Patriots': 0}",9,11
+23,1,02:44,10,pass,Pass Incomplete,Patriots,3,1,58,58,"{'Buccaneers': 14, 'Patriots': 0}",0,11
+24,1,02:34,47,run,Run,Patriots,1,10,58,73,"{'Buccaneers': 14, 'Patriots': 0}",15,22
+25,1,01:47,6,pass,Pass Incomplete,Patriots,2,10,73,73,"{'Buccaneers': 14, 'Patriots': 0}",0,11
+26,1,01:41,52,pass,Pass Complete,Patriots,3,10,73,73,"{'Buccaneers': 14, 'Patriots': 0}",0,11
+27,1,00:49,9,pass,Pass Incomplete,Patriots,4,10,73,73,"{'Buccaneers': 14, 'Patriots': 0}",0,11
+28,1,00:40,10,kick,Field Goal Good,Patriots,1,10,73,25,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+29,1,00:30,35,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+30,2,15:00,55,pass,Pass Complete,Buccaneers,3,10,25,25,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+31,2,14:05,9,pass,Pass Incomplete,Buccaneers,4,10,25,25,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+32,2,13:56,9,punt,Punt landed at 100,Buccaneers,1,10,25,0,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+33,2,13:47,30,run,Run,Patriots,2,1,0,9,"{'Buccaneers': 14, 'Patriots': 3}",9,11
+34,2,13:17,47,run,Run,Patriots,1,10,9,14,"{'Buccaneers': 14, 'Patriots': 3}",5,12
+35,2,12:30,5,pass,Pass Incomplete,Patriots,2,10,14,14,"{'Buccaneers': 14, 'Patriots': 3}",0,10
+36,2,12:25,43,pass,Pass Complete (Big Play),Patriots,1,10,14,48,"{'Buccaneers': 14, 'Patriots': 3}",34,11
+37,2,11:42,52,pass,Pass Complete,Patriots,2,7,48,51,"{'Buccaneers': 14, 'Patriots': 3}",3,11
+38,2,10:50,5,pass,Pass Incomplete,Patriots,3,7,51,51,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+39,2,10:45,46,run,Run,Patriots,1,10,51,58,"{'Buccaneers': 14, 'Patriots': 3}",7,12
+40,2,09:59,43,run,Run,Patriots,2,4,58,64,"{'Buccaneers': 14, 'Patriots': 3}",6,10
+41,2,09:16,10,pass,Pass Incomplete,Patriots,3,4,64,64,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+42,2,09:06,5,pass,Pass Incomplete,Patriots,4,4,64,64,"{'Buccaneers': 14, 'Patriots': 3}",0,11
+43,2,09:01,7,kick,Field Goal Good,Patriots,1,10,64,25,"{'Buccaneers': 14, 'Patriots': 6}",0,11
+44,2,08:54,42,pass,Pass Complete,Buccaneers,2,4,25,31,"{'Buccaneers': 14, 'Patriots': 6}",6,11
+45,2,08:12,37,run,Run,Buccaneers,1,10,31,46,"{'Buccaneers': 14, 'Patriots': 6}",15,12
+46,2,07:35,5,pass,Pass Incomplete,Buccaneers,2,10,46,46,"{'Buccaneers': 14, 'Patriots': 6}",0,11
+47,2,07:30,5,pass,Pass Incomplete,Buccaneers,3,10,46,46,"{'Buccaneers': 14, 'Patriots': 6}",0,11
+48,2,07:25,31,run,Run,Buccaneers,1,10,46,58,"{'Buccaneers': 14, 'Patriots': 6}",12,11
+49,2,06:54,38,run,Run,Buccaneers,1,10,58,70,"{'Buccaneers': 14, 'Patriots': 6}",12,11
+50,2,06:16,53,pass,Pass Complete,Buccaneers,2,10,70,70,"{'Buccaneers': 14, 'Patriots': 6}",0,11
+51,2,05:23,10,pass,Pass Incomplete,Buccaneers,3,10,70,70,"{'Buccaneers': 14, 'Patriots': 6}",0,11
+52,2,05:13,7,pass,Pass Incomplete,Buccaneers,4,10,70,70,"{'Buccaneers': 14, 'Patriots': 6}",0,11
+53,2,05:06,5,kick,Field Goal Good,Buccaneers,1,10,70,25,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+54,2,05:01,49,pass,Pass Complete,Patriots,2,10,25,25,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+55,2,04:12,9,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+56,2,04:03,41,pass,Pass Complete,Patriots,4,10,25,25,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+57,2,03:22,6,punt,Punt Touchback,Patriots,1,10,25,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+58,2,03:16,9,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+59,2,03:07,46,run,Run,Buccaneers,1,10,20,35,"{'Buccaneers': 17, 'Patriots': 6}",15,11
+60,2,02:21,38,run,Run,Buccaneers,1,10,35,46,"{'Buccaneers': 17, 'Patriots': 6}",11,10
+61,2,01:43,7,pass,Pass Incomplete,Buccaneers,2,10,46,46,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+62,2,01:36,9,pass,Pass Incomplete,Buccaneers,3,10,46,46,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+63,2,01:27,30,run,Run,Buccaneers,1,10,46,62,"{'Buccaneers': 17, 'Patriots': 6}",16,11
+64,2,00:57,6,pass,Pass Incomplete,Buccaneers,2,10,62,62,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+65,2,00:51,5,pass,Pass Incomplete,Buccaneers,3,10,62,62,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+66,2,00:46,7,pass,Pass Incomplete,Buccaneers,4,10,62,62,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+67,2,00:39,5,kick,Field Goal Missed,Buccaneers,1,10,62,25,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+68,2,00:34,40,run,Run,Patriots,2,3,25,32,"{'Buccaneers': 17, 'Patriots': 6}",7,11
+69,3,15:00,9,pass,Pass Incomplete,Patriots,3,3,32,32,"{'Buccaneers': 17, 'Patriots': 6}",0,12
+70,3,14:51,39,pass,Pass Complete,Patriots,4,2,32,33,"{'Buccaneers': 17, 'Patriots': 6}",1,11
+71,3,14:12,46,run,Run,Patriots,1,10,33,45,"{'Buccaneers': 17, 'Patriots': 6}",12,12
+72,3,13:26,51,pass,Pass Complete,Patriots,2,10,45,45,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+73,3,12:35,40,run,Run,Patriots,3,3,45,52,"{'Buccaneers': 17, 'Patriots': 6}",7,11
+74,3,11:55,47,pass,Pass Complete,Patriots,4,3,52,52,"{'Buccaneers': 17, 'Patriots': 6}",0,12
+75,3,11:08,10,punt,Punt Touchback,Patriots,1,10,52,20,"{'Buccaneers': 17, 'Patriots': 6}",0,12
+76,3,10:58,46,pass,Pass Complete (Big Play),Buccaneers,1,10,20,51,"{'Buccaneers': 17, 'Patriots': 6}",31,11
+77,3,10:12,7,pass,Pass Incomplete,Buccaneers,2,10,51,51,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+78,3,10:05,35,pass,Pass Complete,Buccaneers,3,10,51,51,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+79,3,09:30,39,pass,Pass Complete,Buccaneers,4,10,51,51,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+80,3,08:51,6,punt,Punt Touchback,Buccaneers,1,10,51,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+81,3,08:45,44,run,Run,Patriots,2,2,20,28,"{'Buccaneers': 17, 'Patriots': 6}",8,11
+82,3,08:01,47,pass,Pass Complete,Patriots,3,2,28,28,"{'Buccaneers': 17, 'Patriots': 6}",0,12
+83,3,07:14,46,pass,Pass Complete,Patriots,4,2,28,28,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+84,3,06:28,50,run,Run,Patriots,1,10,28,42,"{'Buccaneers': 17, 'Patriots': 6}",14,11
+85,3,05:38,9,pass,Pass Incomplete,Patriots,2,10,42,42,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+86,3,05:29,43,pass,Pass Complete,Patriots,3,10,42,42,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+87,3,04:46,5,pass,Pass Incomplete,Patriots,4,10,42,42,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+88,3,04:41,5,punt,Punt Touchback,Patriots,1,10,42,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+89,3,04:36,41,run,Run,Buccaneers,1,10,20,36,"{'Buccaneers': 17, 'Patriots': 6}",16,11
+90,3,03:55,8,pass,Pass Incomplete,Buccaneers,2,10,36,36,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+91,3,03:47,6,pass,Pass Incomplete,Buccaneers,3,10,36,36,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+92,3,03:41,39,run,Run,Buccaneers,1,10,36,52,"{'Buccaneers': 17, 'Patriots': 6}",16,11
+93,3,03:02,7,pass,Pass Incomplete,Buccaneers,2,10,52,52,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+94,3,02:55,55,pass,Pass Complete,Buccaneers,3,10,52,52,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+95,3,02:00,48,pass,Pass Complete,Buccaneers,4,10,52,52,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+96,3,01:12,6,punt,Punt Touchback,Buccaneers,1,10,52,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+97,3,01:06,43,pass,Pass Complete,Patriots,2,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+98,3,00:23,6,pass,Pass Incomplete,Patriots,3,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+99,3,00:17,37,run,Run,Patriots,4,5,20,25,"{'Buccaneers': 17, 'Patriots': 6}",5,10
+100,4,15:00,6,punt,Punt Touchback,Patriots,1,10,25,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+101,4,14:54,50,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+102,4,14:04,8,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+103,4,13:56,46,pass,Pass Complete,Buccaneers,4,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+104,4,13:10,7,punt,Punt landed at 91,Buccaneers,1,10,20,9,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+105,4,13:03,30,run,Run,Patriots,1,10,9,21,"{'Buccaneers': 17, 'Patriots': 6}",12,10
+106,4,12:33,5,pass,Pass Incomplete,Patriots,2,10,21,21,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+107,4,12:28,36,run,Run,Patriots,1,10,21,35,"{'Buccaneers': 17, 'Patriots': 6}",14,10
+108,4,11:52,7,pass,Pass Incomplete,Patriots,2,10,35,35,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+109,4,11:45,33,run,Run,Patriots,1,10,35,48,"{'Buccaneers': 17, 'Patriots': 6}",13,11
+110,4,11:12,46,run,Run,Patriots,2,7,48,51,"{'Buccaneers': 17, 'Patriots': 6}",3,11
+111,4,10:26,31,run,Run,Patriots,1,10,51,62,"{'Buccaneers': 17, 'Patriots': 6}",11,11
+112,4,09:55,5,pass,Pass Incomplete,Patriots,2,10,62,62,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+113,4,09:50,55,pass,Pass Complete,Patriots,3,10,62,62,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+114,4,08:55,46,pass,Pass Complete,Patriots,4,10,62,62,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+115,4,08:09,6,kick,Field Goal Missed,Patriots,1,10,62,25,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+116,4,08:03,10,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+117,4,07:53,50,run,Run,Buccaneers,1,10,25,44,"{'Buccaneers': 17, 'Patriots': 6}",19,10
+118,4,07:03,52,pass,Pass Complete,Buccaneers,2,10,44,44,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+119,4,06:11,48,pass,Pass Complete,Buccaneers,3,10,44,44,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+120,4,05:23,41,pass,Pass Complete,Buccaneers,4,10,44,44,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+121,4,04:42,5,punt,Punt Touchback,Buccaneers,1,10,44,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+122,4,04:37,49,pass,Pass Complete,Patriots,2,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+123,4,03:48,35,run,Run,Patriots,3,1,20,29,"{'Buccaneers': 17, 'Patriots': 6}",9,11
+124,4,03:13,40,run,Run,Patriots,1,10,29,42,"{'Buccaneers': 17, 'Patriots': 6}",13,11
+125,4,02:33,5,pass,Pass Incomplete,Patriots,2,10,42,42,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+126,4,02:28,5,pass,Pass Incomplete,Patriots,3,10,42,42,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+127,4,02:23,51,pass,Pass Complete,Patriots,4,10,42,42,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+128,4,01:32,9,punt,Punt Touchback,Patriots,1,10,42,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+129,4,01:23,5,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,10
+130,4,01:18,7,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+131,4,01:11,31,run,Run,Buccaneers,1,10,20,36,"{'Buccaneers': 17, 'Patriots': 6}",16,11
+132,4,00:40,6,pass,Pass Incomplete,Buccaneers,2,10,36,36,"{'Buccaneers': 17, 'Patriots': 6}",0,11
+133,4,00:34,41,run,Run,Buccaneers,3,1,36,45,"{'Buccaneers': 17, 'Patriots': 6}",9,10

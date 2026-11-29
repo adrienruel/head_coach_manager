@@ -1,0 +1,120 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,39,run,Run,Jets,2,1,25,34,"{'Jets': 0, 'Colts': 0}",9,11
+2,1,14:21,45,run,Run,Jets,1,10,34,46,"{'Jets': 0, 'Colts': 0}",12,11
+3,1,13:36,35,run,Run,Jets,1,10,46,61,"{'Jets': 0, 'Colts': 0}",15,10
+4,1,13:01,5,pass,Pass Incomplete,Jets,2,10,61,61,"{'Jets': 0, 'Colts': 0}",0,10
+5,1,12:56,6,pass,Pass Incomplete,Jets,3,10,61,61,"{'Jets': 0, 'Colts': 0}",0,11
+6,1,12:50,48,pass,Pass Complete,Jets,4,10,61,61,"{'Jets': 0, 'Colts': 0}",0,11
+7,1,12:02,9,kick,Field Goal Missed,Jets,1,10,61,25,"{'Jets': 0, 'Colts': 0}",0,10
+8,1,11:53,32,run,Run,Colts,1,10,25,42,"{'Jets': 0, 'Colts': 0}",17,10
+9,1,11:21,9,pass,Pass Incomplete,Colts,2,10,42,42,"{'Jets': 0, 'Colts': 0}",0,11
+10,1,11:12,38,run,Run,Colts,1,10,42,59,"{'Jets': 0, 'Colts': 0}",17,11
+11,1,10:34,6,pass,Pass Incomplete,Colts,2,10,59,59,"{'Jets': 0, 'Colts': 0}",0,11
+12,1,10:28,40,pass,Pass Complete (Big Play),Colts,1,10,59,77,"{'Jets': 0, 'Colts': 0}",18,11
+13,1,09:48,46,run,Run,Colts,1,10,77,88,"{'Jets': 0, 'Colts': 0}",11,11
+14,1,09:02,8,pass,Pass Incomplete,Colts,2,10,88,88,"{'Jets': 0, 'Colts': 0}",0,10
+15,1,08:54,44,pass,Pass Complete,Colts,3,9,88,89,"{'Jets': 0, 'Colts': 0}",1,11
+16,1,08:10,33,run,Run,Colts,1,10,89,25,"{'Jets': 0, 'Colts': 7}",14,11
+17,1,07:37,38,pass,Pass Complete,Jets,2,10,25,25,"{'Jets': 0, 'Colts': 7}",0,11
+18,1,06:59,48,run,Run,Jets,1,10,25,40,"{'Jets': 0, 'Colts': 7}",15,11
+19,1,06:11,7,pass,Pass Incomplete,Jets,2,10,40,40,"{'Jets': 0, 'Colts': 7}",0,11
+20,1,06:04,48,pass,Pass Complete,Jets,3,10,40,40,"{'Jets': 0, 'Colts': 7}",0,11
+21,1,05:16,42,run,Run,Jets,1,10,40,55,"{'Jets': 0, 'Colts': 7}",15,10
+22,1,04:34,39,run,Run,Jets,2,1,55,64,"{'Jets': 0, 'Colts': 7}",9,11
+23,1,03:55,7,pass,Pass Incomplete,Jets,3,1,64,64,"{'Jets': 0, 'Colts': 7}",0,11
+24,1,03:48,30,run,Run,Jets,1,10,64,75,"{'Jets': 0, 'Colts': 7}",11,12
+25,1,03:18,52,pass,Pass Complete (Big Play),Jets,1,10,75,94,"{'Jets': 0, 'Colts': 7}",19,10
+26,1,02:26,32,run,Run,Jets,1,10,94,25,"{'Jets': 7, 'Colts': 7}",14,11
+27,1,01:54,40,run,Run,Colts,1,10,25,37,"{'Jets': 7, 'Colts': 7}",12,11
+28,1,01:14,46,run,Run,Colts,1,10,37,50,"{'Jets': 7, 'Colts': 7}",13,11
+29,1,00:28,6,pass,Pass Incomplete,Colts,2,10,50,50,"{'Jets': 7, 'Colts': 7}",0,11
+30,1,00:22,49,run,Run,Colts,1,10,50,65,"{'Jets': 7, 'Colts': 7}",15,11
+31,2,15:00,41,pass,Pass Complete,Colts,2,10,65,65,"{'Jets': 7, 'Colts': 7}",0,10
+32,2,14:19,40,run,Run,Colts,1,10,65,84,"{'Jets': 7, 'Colts': 7}",19,11
+33,2,13:39,41,run,Run,Colts,1,10,84,25,"{'Jets': 7, 'Colts': 14}",18,11
+34,2,12:58,10,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 7, 'Colts': 14}",0,11
+35,2,12:48,7,pass,Pass Incomplete,Jets,3,10,25,25,"{'Jets': 7, 'Colts': 14}",0,10
+36,2,12:41,49,pass,Pass Complete,Jets,4,8,25,27,"{'Jets': 7, 'Colts': 14}",2,11
+37,2,11:52,6,punt,Punt Touchback,Jets,1,10,27,20,"{'Jets': 7, 'Colts': 14}",0,11
+38,2,11:46,38,pass,Pass Complete,Colts,2,7,20,23,"{'Jets': 7, 'Colts': 14}",3,10
+39,2,11:08,48,run,Run,Colts,1,10,23,40,"{'Jets': 7, 'Colts': 14}",17,11
+40,2,10:20,36,run,Run,Colts,1,10,40,55,"{'Jets': 7, 'Colts': 14}",15,11
+41,2,09:44,43,run,Run,Colts,1,10,55,75,"{'Jets': 7, 'Colts': 14}",20,11
+42,2,09:01,41,run,Run,Colts,1,10,75,87,"{'Jets': 7, 'Colts': 14}",12,10
+43,2,08:20,39,run,Run,Colts,1,10,87,25,"{'Jets': 7, 'Colts': 21}",16,10
+44,2,07:41,37,run,Run,Jets,1,10,25,38,"{'Jets': 7, 'Colts': 21}",13,11
+45,2,07:04,9,pass,Pass Incomplete,Jets,2,10,38,38,"{'Jets': 7, 'Colts': 21}",0,11
+46,2,06:55,8,pass,Pass Incomplete,Jets,3,10,38,38,"{'Jets': 7, 'Colts': 21}",0,11
+47,2,06:47,44,run,Run,Jets,1,10,38,54,"{'Jets': 7, 'Colts': 21}",16,11
+48,2,06:03,44,pass,Pass Complete,Jets,2,10,54,54,"{'Jets': 7, 'Colts': 21}",0,11
+49,2,05:19,36,pass,Pass Complete,Jets,3,10,54,54,"{'Jets': 7, 'Colts': 21}",0,11
+50,2,04:43,36,run,Run,Jets,1,10,54,69,"{'Jets': 7, 'Colts': 21}",15,11
+51,2,04:07,5,pass,Pass Incomplete,Jets,2,10,69,69,"{'Jets': 7, 'Colts': 21}",0,11
+52,2,04:02,39,run,Run,Jets,1,10,69,80,"{'Jets': 7, 'Colts': 21}",11,11
+53,2,03:23,40,run,Run,Jets,1,10,80,96,"{'Jets': 7, 'Colts': 21}",16,11
+54,2,02:43,34,run,Run,Jets,1,10,96,25,"{'Jets': 14, 'Colts': 21}",16,10
+55,2,02:09,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Jets': 14, 'Colts': 21}",0,11
+56,2,01:59,8,pass,Pass Incomplete,Colts,3,10,25,25,"{'Jets': 14, 'Colts': 21}",0,11
+57,2,01:51,10,pass,Pass Incomplete,Colts,4,10,25,25,"{'Jets': 14, 'Colts': 21}",0,10
+58,2,01:41,7,punt,Punt Touchback,Colts,1,10,25,20,"{'Jets': 14, 'Colts': 21}",0,10
+59,2,01:34,50,pass,Pass Complete (Big Play),Jets,1,10,20,43,"{'Jets': 14, 'Colts': 21}",23,10
+60,2,00:44,40,run,Run,Jets,1,10,43,56,"{'Jets': 14, 'Colts': 21}",13,11
+61,2,00:04,44,pass,Pass Complete,Jets,2,7,56,59,"{'Jets': 14, 'Colts': 21}",3,10
+62,3,15:00,10,pass,Pass Incomplete,Jets,3,7,59,59,"{'Jets': 14, 'Colts': 21}",0,11
+63,3,14:50,39,pass,Pass Complete (Big Play),Jets,1,10,59,88,"{'Jets': 14, 'Colts': 21}",29,11
+64,3,14:11,50,run,Run,Jets,1,10,88,25,"{'Jets': 21, 'Colts': 21}",15,11
+65,3,13:21,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Jets': 21, 'Colts': 21}",0,10
+66,3,13:11,35,run,Run,Colts,1,10,25,37,"{'Jets': 21, 'Colts': 21}",12,11
+67,3,12:36,47,pass,Pass Complete,Colts,2,5,37,42,"{'Jets': 21, 'Colts': 21}",5,10
+68,3,11:49,52,pass,Pass Complete,Colts,3,5,42,42,"{'Jets': 21, 'Colts': 21}",0,11
+69,3,10:57,47,run,Run,Colts,1,10,42,62,"{'Jets': 21, 'Colts': 21}",20,11
+70,3,10:10,10,pass,Pass Incomplete,Colts,2,10,62,62,"{'Jets': 21, 'Colts': 21}",0,11
+71,3,10:00,37,run,Run,Colts,3,4,62,68,"{'Jets': 21, 'Colts': 21}",6,11
+72,3,09:23,35,run,Run,Colts,1,10,68,81,"{'Jets': 21, 'Colts': 21}",13,12
+73,3,08:48,44,run,Run,Colts,1,10,81,96,"{'Jets': 21, 'Colts': 21}",15,11
+74,3,08:04,41,run,Run,Colts,1,10,96,25,"{'Jets': 21, 'Colts': 28}",13,10
+75,3,07:23,43,pass,Pass Complete,Jets,2,10,25,25,"{'Jets': 21, 'Colts': 28}",0,11
+76,3,06:40,35,run,Run,Jets,1,10,25,44,"{'Jets': 21, 'Colts': 28}",19,11
+77,3,06:05,49,run,Run,Jets,2,1,44,53,"{'Jets': 21, 'Colts': 28}",9,11
+78,3,05:16,51,pass,Pass Complete,Jets,3,1,53,53,"{'Jets': 21, 'Colts': 28}",0,22
+79,3,04:25,46,run,Run,Jets,1,10,53,75,"{'Jets': 21, 'Colts': 28}",22,22
+80,3,03:39,5,pass,Pass Incomplete,Jets,2,10,75,75,"{'Jets': 21, 'Colts': 28}",0,11
+81,3,03:34,35,run,Run,Jets,1,10,75,89,"{'Jets': 21, 'Colts': 28}",14,11
+82,3,02:59,42,pass,Pass Complete (Big Play),Jets,1,10,89,25,"{'Jets': 28, 'Colts': 28}",30,11
+83,3,02:17,45,run,Run,Colts,1,10,25,40,"{'Jets': 28, 'Colts': 28}",15,11
+84,3,01:32,34,run,Run,Colts,1,10,40,62,"{'Jets': 28, 'Colts': 28}",22,11
+85,3,00:58,8,pass,Pass Incomplete,Colts,2,10,62,62,"{'Jets': 28, 'Colts': 28}",0,11
+86,3,00:50,6,pass,Pass Incomplete,Colts,3,10,62,62,"{'Jets': 28, 'Colts': 28}",0,11
+87,3,00:44,48,run,Run,Colts,1,10,62,76,"{'Jets': 28, 'Colts': 28}",14,10
+88,4,15:00,36,run,Run,Colts,1,10,76,91,"{'Jets': 28, 'Colts': 28}",15,11
+89,4,14:24,45,run,Run,Colts,1,10,91,25,"{'Jets': 28, 'Colts': 35}",15,11
+90,4,13:39,55,pass,Pass Complete,Jets,2,10,25,25,"{'Jets': 28, 'Colts': 35}",0,11
+91,4,12:44,10,pass,Pass Incomplete,Jets,3,10,25,25,"{'Jets': 28, 'Colts': 35}",0,11
+92,4,12:34,41,pass,Pass Complete,Jets,4,10,25,25,"{'Jets': 28, 'Colts': 35}",0,11
+93,4,11:53,9,punt,Punt Touchback,Jets,1,10,25,20,"{'Jets': 28, 'Colts': 35}",0,11
+94,4,11:44,32,run,Run,Colts,1,10,20,34,"{'Jets': 28, 'Colts': 35}",14,10
+95,4,11:12,36,run,Run,Colts,1,10,34,51,"{'Jets': 28, 'Colts': 35}",17,11
+96,4,10:36,48,run,Run,Colts,1,10,51,65,"{'Jets': 28, 'Colts': 35}",14,10
+97,4,09:48,38,pass,Pass Complete (Big Play),Colts,1,10,65,81,"{'Jets': 28, 'Colts': 35}",16,11
+98,4,09:10,8,pass,Pass Incomplete,Colts,2,10,81,81,"{'Jets': 28, 'Colts': 35}",0,11
+99,4,09:02,8,pass,Pass Incomplete,Colts,3,10,81,81,"{'Jets': 28, 'Colts': 35}",0,11
+100,4,08:54,46,pass,Pass Complete,Colts,4,10,81,81,"{'Jets': 28, 'Colts': 35}",0,11
+101,4,08:08,5,kick,Field Goal Good,Colts,1,10,81,25,"{'Jets': 28, 'Colts': 38}",0,10
+102,4,08:03,47,pass,Pass Complete,Jets,2,10,25,25,"{'Jets': 28, 'Colts': 38}",0,11
+103,4,07:16,31,run,Run,Jets,1,10,25,40,"{'Jets': 28, 'Colts': 38}",15,11
+104,4,06:45,6,pass,Pass Incomplete,Jets,2,10,40,40,"{'Jets': 28, 'Colts': 38}",0,10
+105,4,06:39,9,pass,Pass Incomplete,Jets,3,10,40,40,"{'Jets': 28, 'Colts': 38}",0,11
+106,4,06:30,9,pass,Pass Incomplete,Jets,4,10,40,40,"{'Jets': 28, 'Colts': 38}",0,10
+107,4,06:21,8,punt,Punt Touchback,Jets,1,10,40,20,"{'Jets': 28, 'Colts': 38}",0,10
+108,4,06:13,8,pass,Pass Incomplete,Colts,2,10,20,20,"{'Jets': 28, 'Colts': 38}",0,11
+109,4,06:05,7,pass,Pass Incomplete,Colts,3,10,20,20,"{'Jets': 28, 'Colts': 38}",0,10
+110,4,05:58,35,run,Run,Colts,1,10,20,32,"{'Jets': 28, 'Colts': 38}",12,11
+111,4,05:23,9,pass,Pass Incomplete,Colts,2,10,32,32,"{'Jets': 28, 'Colts': 38}",0,11
+112,4,05:14,37,pass,Pass Complete,Colts,3,1,32,41,"{'Jets': 28, 'Colts': 38}",9,11
+113,4,04:37,35,run,Run,Colts,1,10,41,53,"{'Jets': 28, 'Colts': 38}",12,12
+114,4,04:02,52,pass,Pass Complete,Colts,2,10,53,53,"{'Jets': 28, 'Colts': 38}",0,11
+115,4,03:10,36,pass,Pass Complete,Colts,3,10,53,53,"{'Jets': 28, 'Colts': 38}",0,11
+116,4,02:34,37,run,Run,Colts,1,10,53,75,"{'Jets': 28, 'Colts': 38}",22,11
+117,4,01:57,52,pass,Pass Complete,Colts,2,5,75,80,"{'Jets': 28, 'Colts': 38}",5,11
+118,4,01:05,43,run,Run,Colts,1,10,80,94,"{'Jets': 28, 'Colts': 38}",14,12
+119,4,00:22,36,pass,Pass Complete,Colts,2,10,94,94,"{'Jets': 28, 'Colts': 38}",0,11

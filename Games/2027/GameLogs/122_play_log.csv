@@ -1,0 +1,125 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 0, '49ers': 0}",0,11
+2,1,14:20,37,run,Run,Texans,1,10,25,37,"{'Texans': 0, '49ers': 0}",12,11
+3,1,13:43,35,run,Run,Texans,1,10,37,53,"{'Texans': 0, '49ers': 0}",16,10
+4,1,13:08,9,pass,Pass Incomplete,Texans,2,10,53,53,"{'Texans': 0, '49ers': 0}",0,11
+5,1,12:59,55,pass,Pass Complete,Texans,3,10,53,53,"{'Texans': 0, '49ers': 0}",0,11
+6,1,12:04,6,pass,Pass Incomplete,Texans,4,10,53,53,"{'Texans': 0, '49ers': 0}",0,11
+7,1,11:58,8,punt,Punt Touchback,Texans,1,10,53,20,"{'Texans': 0, '49ers': 0}",0,11
+8,1,11:50,40,run,Run,49ers,1,10,20,37,"{'Texans': 0, '49ers': 0}",17,10
+9,1,11:10,38,pass,Pass Complete,49ers,2,10,37,37,"{'Texans': 0, '49ers': 0}",0,10
+10,1,10:32,55,pass,Pass Complete,49ers,3,10,37,37,"{'Texans': 0, '49ers': 0}",0,10
+11,1,09:37,45,run,Run,49ers,4,1,37,46,"{'Texans': 0, '49ers': 0}",9,10
+12,1,08:52,33,run,Run,49ers,1,10,46,60,"{'Texans': 0, '49ers': 0}",14,12
+13,1,08:19,39,pass,Pass Complete,49ers,2,10,60,60,"{'Texans': 0, '49ers': 0}",0,11
+14,1,07:40,10,pass,Pass Incomplete,49ers,3,10,60,60,"{'Texans': 0, '49ers': 0}",0,11
+15,1,07:30,42,run,Run,49ers,1,10,60,83,"{'Texans': 0, '49ers': 0}",23,10
+16,1,06:48,41,run,Run,49ers,1,10,83,95,"{'Texans': 0, '49ers': 0}",12,11
+17,1,06:07,38,run,Run,49ers,1,10,95,25,"{'Texans': 0, '49ers': 7}",18,10
+18,1,05:29,10,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 0, '49ers': 7}",0,10
+19,1,05:19,40,run,Run,Texans,3,3,25,32,"{'Texans': 0, '49ers': 7}",7,11
+20,1,04:39,45,run,Run,Texans,1,10,32,43,"{'Texans': 0, '49ers': 7}",11,11
+21,1,03:54,7,pass,Pass Incomplete,Texans,2,10,43,43,"{'Texans': 0, '49ers': 7}",0,10
+22,1,03:47,7,pass,Pass Incomplete,Texans,3,10,43,43,"{'Texans': 0, '49ers': 7}",0,11
+23,1,03:40,36,run,Run,Texans,1,10,43,63,"{'Texans': 0, '49ers': 7}",20,11
+24,1,03:04,41,run,Run,Texans,1,10,63,73,"{'Texans': 0, '49ers': 7}",10,11
+25,1,02:23,7,pass,Pass Incomplete,Texans,2,10,73,73,"{'Texans': 0, '49ers': 7}",0,11
+26,1,02:16,47,pass,Pass Complete,Texans,3,10,73,73,"{'Texans': 0, '49ers': 7}",0,10
+27,1,01:29,8,pass,Pass Incomplete,Texans,4,10,73,73,"{'Texans': 0, '49ers': 7}",0,11
+28,1,01:21,8,kick,Field Goal Good,Texans,1,10,73,25,"{'Texans': 3, '49ers': 7}",0,10
+29,1,01:13,8,pass,Pass Incomplete,49ers,2,10,25,25,"{'Texans': 3, '49ers': 7}",0,10
+30,1,01:05,5,pass,Pass Incomplete,49ers,3,10,25,25,"{'Texans': 3, '49ers': 7}",0,11
+31,1,01:00,44,pass,Pass Complete (Big Play),49ers,1,10,25,41,"{'Texans': 3, '49ers': 7}",16,11
+32,1,00:16,47,pass,Pass Complete (Big Play),49ers,1,10,41,68,"{'Texans': 3, '49ers': 7}",27,11
+33,2,15:00,36,pass,Pass Complete (Big Play),49ers,1,10,68,86,"{'Texans': 3, '49ers': 7}",18,11
+34,2,14:24,35,run,Run,49ers,1,10,86,25,"{'Texans': 3, '49ers': 14}",14,11
+35,2,13:49,7,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 3, '49ers': 14}",0,11
+36,2,13:42,45,run,Run,Texans,3,2,25,33,"{'Texans': 3, '49ers': 14}",8,11
+37,2,12:57,48,run,Run,Texans,1,10,33,49,"{'Texans': 3, '49ers': 14}",16,11
+38,2,12:09,55,pass,Pass Complete,Texans,2,8,49,51,"{'Texans': 3, '49ers': 14}",2,10
+39,2,11:14,35,run,Run,Texans,1,10,51,63,"{'Texans': 3, '49ers': 14}",12,11
+40,2,10:39,47,run,Run,Texans,1,10,63,74,"{'Texans': 3, '49ers': 14}",11,10
+41,2,09:52,50,run,Run,Texans,2,2,74,82,"{'Texans': 3, '49ers': 14}",8,11
+42,2,09:02,6,pass,Pass Incomplete,Texans,3,2,82,82,"{'Texans': 3, '49ers': 14}",0,11
+43,2,08:56,42,run,Run,Texans,1,10,82,89,"{'Texans': 3, '49ers': 14}",7,12
+44,2,08:14,41,pass,Pass Complete,Texans,2,10,89,89,"{'Texans': 3, '49ers': 14}",0,10
+45,2,07:33,10,pass,Pass Incomplete,Texans,3,10,89,89,"{'Texans': 3, '49ers': 14}",0,11
+46,2,07:23,42,run,Run,Texans,1,10,89,25,"{'Texans': 10, '49ers': 14}",13,11
+47,2,06:41,9,pass,Pass Incomplete,49ers,2,10,25,25,"{'Texans': 10, '49ers': 14}",0,11
+48,2,06:32,10,pass,Pass Incomplete,49ers,3,10,25,25,"{'Texans': 10, '49ers': 14}",0,11
+49,2,06:22,10,pass,Pass Incomplete,49ers,4,10,25,25,"{'Texans': 10, '49ers': 14}",0,11
+50,2,06:12,6,punt,Punt Touchback,49ers,1,10,25,20,"{'Texans': 10, '49ers': 14}",0,10
+51,2,06:06,6,pass,Pass Incomplete,Texans,2,10,20,20,"{'Texans': 10, '49ers': 14}",0,10
+52,2,06:00,5,pass,Pass Incomplete,Texans,3,10,20,20,"{'Texans': 10, '49ers': 14}",0,11
+53,2,05:55,35,run,Run,Texans,1,10,20,34,"{'Texans': 10, '49ers': 14}",14,11
+54,2,05:20,10,pass,Pass Incomplete,Texans,2,10,34,34,"{'Texans': 10, '49ers': 14}",0,11
+55,2,05:10,54,pass,Pass Complete,Texans,3,10,34,34,"{'Texans': 10, '49ers': 14}",0,11
+56,2,04:16,9,pass,Pass Incomplete,Texans,4,10,34,34,"{'Texans': 10, '49ers': 14}",0,11
+57,2,04:07,9,punt,Punt Touchback,Texans,1,10,34,20,"{'Texans': 10, '49ers': 14}",0,11
+58,2,03:58,7,pass,Pass Incomplete,49ers,2,10,20,20,"{'Texans': 10, '49ers': 14}",0,11
+59,2,03:51,51,pass,Pass Complete (Big Play),49ers,1,10,20,43,"{'Texans': 10, '49ers': 14}",23,10
+60,2,03:00,33,run,Run,49ers,2,1,43,52,"{'Texans': 10, '49ers': 14}",9,11
+61,2,02:27,45,run,Run,49ers,1,10,52,71,"{'Texans': 10, '49ers': 14}",19,22
+62,2,01:42,6,pass,Pass Incomplete,49ers,2,10,71,71,"{'Texans': 10, '49ers': 14}",0,10
+63,2,01:36,46,pass,Pass Complete,49ers,3,10,71,71,"{'Texans': 10, '49ers': 14}",0,11
+64,2,00:50,45,run,Run,49ers,1,10,71,81,"{'Texans': 10, '49ers': 14}",10,11
+65,2,00:05,8,pass,Pass Incomplete,49ers,2,10,81,81,"{'Texans': 10, '49ers': 14}",0,11
+66,3,15:00,49,run,Run,49ers,1,10,81,91,"{'Texans': 10, '49ers': 14}",10,11
+67,3,14:11,38,run,Run,49ers,1,10,91,25,"{'Texans': 10, '49ers': 21}",20,10
+68,3,13:33,35,run,Run,Texans,2,1,25,34,"{'Texans': 10, '49ers': 21}",9,11
+69,3,12:58,42,run,Run,Texans,1,10,34,58,"{'Texans': 10, '49ers': 21}",24,22
+70,3,12:16,9,pass,Pass Incomplete,Texans,2,10,58,58,"{'Texans': 10, '49ers': 21}",0,11
+71,3,12:07,38,run,Run,Texans,3,2,58,66,"{'Texans': 10, '49ers': 21}",8,11
+72,3,11:29,10,pass,Pass Incomplete,Texans,4,2,66,66,"{'Texans': 10, '49ers': 21}",0,12
+73,3,11:19,46,run,Run,Texans,1,10,66,87,"{'Texans': 10, '49ers': 21}",21,11
+74,3,10:33,48,pass,Pass Complete,Texans,2,10,87,87,"{'Texans': 10, '49ers': 21}",0,10
+75,3,09:45,51,pass,Pass Complete,Texans,3,10,87,87,"{'Texans': 10, '49ers': 21}",0,11
+76,3,08:54,38,pass,Pass Complete,Texans,4,10,87,87,"{'Texans': 10, '49ers': 21}",0,11
+77,3,08:16,8,kick,Field Goal Good,Texans,1,10,87,25,"{'Texans': 13, '49ers': 21}",0,10
+78,3,08:08,31,run,Run,49ers,1,10,25,37,"{'Texans': 13, '49ers': 21}",12,10
+79,3,07:37,41,run,Run,49ers,1,10,37,56,"{'Texans': 13, '49ers': 21}",19,11
+80,3,06:56,5,pass,Pass Incomplete,49ers,2,10,56,56,"{'Texans': 13, '49ers': 21}",0,11
+81,3,06:51,49,pass,Pass Complete,49ers,3,9,56,57,"{'Texans': 13, '49ers': 21}",1,10
+82,3,06:02,10,pass,Pass Incomplete,49ers,4,9,57,57,"{'Texans': 13, '49ers': 21}",0,11
+83,3,05:52,7,kick,Field Goal Good,49ers,1,10,57,25,"{'Texans': 13, '49ers': 24}",0,11
+84,3,05:45,42,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 13, '49ers': 24}",0,11
+85,3,05:03,39,pass,Pass Complete,Texans,3,10,25,25,"{'Texans': 13, '49ers': 24}",0,11
+86,3,04:24,5,pass,Pass Incomplete,Texans,4,10,25,25,"{'Texans': 13, '49ers': 24}",0,10
+87,3,04:19,5,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 13, '49ers': 24}",0,10
+88,3,04:14,48,pass,Pass Complete,49ers,2,10,20,20,"{'Texans': 13, '49ers': 24}",0,11
+89,3,03:26,31,run,Run,49ers,1,10,20,33,"{'Texans': 13, '49ers': 24}",13,10
+90,3,02:55,41,pass,Pass Complete,49ers,2,10,33,33,"{'Texans': 13, '49ers': 24}",0,11
+91,3,02:14,31,run,Run,49ers,1,10,33,50,"{'Texans': 13, '49ers': 24}",17,10
+92,3,01:43,37,pass,Pass Complete,49ers,2,10,50,50,"{'Texans': 13, '49ers': 24}",0,11
+93,3,01:06,9,pass,Pass Incomplete,49ers,3,10,50,50,"{'Texans': 13, '49ers': 24}",0,11
+94,3,00:57,50,pass,Pass Complete,49ers,4,10,50,50,"{'Texans': 13, '49ers': 24}",0,10
+95,3,00:07,10,punt,Punt Touchback,49ers,1,10,50,20,"{'Texans': 13, '49ers': 24}",0,11
+96,4,15:00,7,pass,Pass Incomplete,Texans,2,10,20,20,"{'Texans': 13, '49ers': 24}",0,10
+97,4,14:53,39,pass,Pass Complete,Texans,3,6,20,24,"{'Texans': 13, '49ers': 24}",4,11
+98,4,14:14,6,pass,Pass Incomplete,Texans,4,6,24,24,"{'Texans': 13, '49ers': 24}",0,11
+99,4,14:08,8,punt,Punt Touchback,Texans,1,10,24,20,"{'Texans': 13, '49ers': 24}",0,11
+100,4,14:00,44,run,Run,49ers,1,10,20,37,"{'Texans': 13, '49ers': 24}",17,11
+101,4,13:16,36,run,Run,49ers,1,10,37,54,"{'Texans': 13, '49ers': 24}",17,11
+102,4,12:40,36,run,Run,49ers,1,10,54,71,"{'Texans': 13, '49ers': 24}",17,10
+103,4,12:04,50,pass,Pass Complete,49ers,2,10,71,71,"{'Texans': 13, '49ers': 24}",0,11
+104,4,11:14,36,run,Run,49ers,1,10,71,81,"{'Texans': 13, '49ers': 24}",10,11
+105,4,10:38,34,run,Run,49ers,2,2,81,89,"{'Texans': 13, '49ers': 24}",8,11
+106,4,10:04,44,pass,Pass Complete,49ers,3,2,89,89,"{'Texans': 13, '49ers': 24}",0,11
+107,4,09:20,39,pass,Pass Complete,49ers,4,2,89,89,"{'Texans': 13, '49ers': 24}",0,11
+108,4,08:41,48,run,Run,49ers,1,10,89,25,"{'Texans': 13, '49ers': 31}",14,12
+109,4,07:53,43,run,Run,Texans,1,10,25,36,"{'Texans': 13, '49ers': 31}",11,11
+110,4,07:10,9,pass,Pass Incomplete,Texans,2,10,36,36,"{'Texans': 13, '49ers': 31}",0,11
+111,4,07:01,31,run,Run,Texans,3,5,36,41,"{'Texans': 13, '49ers': 31}",5,10
+112,4,06:30,47,pass,Pass Complete,Texans,4,5,41,41,"{'Texans': 13, '49ers': 31}",0,11
+113,4,05:43,6,punt,Punt Touchback,Texans,1,10,41,20,"{'Texans': 13, '49ers': 31}",0,11
+114,4,05:37,44,pass,Pass Complete,49ers,2,10,20,20,"{'Texans': 13, '49ers': 31}",0,10
+115,4,04:53,36,run,Run,49ers,1,10,20,33,"{'Texans': 13, '49ers': 31}",13,11
+116,4,04:17,6,pass,Pass Incomplete,49ers,2,10,33,33,"{'Texans': 13, '49ers': 31}",0,10
+117,4,04:11,39,run,Run,49ers,1,10,33,46,"{'Texans': 13, '49ers': 31}",13,11
+118,4,03:32,32,run,Run,49ers,1,10,46,60,"{'Texans': 13, '49ers': 31}",14,11
+119,4,03:00,35,pass,Pass Complete,49ers,2,10,60,60,"{'Texans': 13, '49ers': 31}",0,11
+120,4,02:25,32,run,Run,49ers,1,10,60,71,"{'Texans': 13, '49ers': 31}",11,11
+121,4,01:53,9,pass,Pass Incomplete,49ers,2,10,71,71,"{'Texans': 13, '49ers': 31}",0,11
+122,4,01:44,10,pass,Pass Incomplete,49ers,3,10,71,71,"{'Texans': 13, '49ers': 31}",0,11
+123,4,01:34,49,run,Run,49ers,1,10,71,83,"{'Texans': 13, '49ers': 31}",12,11
+124,4,00:45,49,run,Run,49ers,1,10,83,25,"{'Texans': 13, '49ers': 38}",18,10

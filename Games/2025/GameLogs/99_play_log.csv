@@ -1,0 +1,124 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,run,Run,Broncos,1,10,25,39,"{'Broncos': 0, 'Bengals': 0}",14,10
+2,1,14:19,31,run,Run,Broncos,2,1,39,48,"{'Broncos': 0, 'Bengals': 0}",9,11
+3,1,13:48,8,pass,Pass Incomplete,Broncos,3,1,48,48,"{'Broncos': 0, 'Bengals': 0}",0,11
+4,1,13:40,43,pass,Pass Complete,Broncos,4,1,48,48,"{'Broncos': 0, 'Bengals': 0}",0,12
+5,1,12:57,55,pass,Pass Complete,Broncos,1,10,48,52,"{'Broncos': 0, 'Bengals': 0}",0,11
+6,1,12:02,49,run,Run,Bengals,1,10,52,64,"{'Broncos': 0, 'Bengals': 0}",12,11
+7,1,11:13,48,run,Run,Bengals,1,10,64,80,"{'Broncos': 0, 'Bengals': 0}",16,11
+8,1,10:25,46,pass,Pass Complete,Bengals,2,10,80,80,"{'Broncos': 0, 'Bengals': 0}",0,10
+9,1,09:39,10,pass,Pass Incomplete,Bengals,3,10,80,80,"{'Broncos': 0, 'Bengals': 0}",0,10
+10,1,09:29,38,pass,Pass Complete,Bengals,4,10,80,80,"{'Broncos': 0, 'Bengals': 0}",0,11
+11,1,08:51,6,kick,Field Goal Good,Bengals,1,10,80,25,"{'Broncos': 0, 'Bengals': 3}",0,11
+12,1,08:45,39,run,Run,Broncos,1,10,25,38,"{'Broncos': 0, 'Bengals': 3}",13,11
+13,1,08:06,10,pass,Pass Incomplete,Broncos,2,10,38,38,"{'Broncos': 0, 'Bengals': 3}",0,11
+14,1,07:56,54,pass,Pass Complete,Broncos,3,2,38,46,"{'Broncos': 0, 'Bengals': 3}",8,10
+15,1,07:02,40,run,Run,Broncos,1,10,46,69,"{'Broncos': 0, 'Bengals': 3}",23,22
+16,1,06:22,54,pass,Pass Complete,Broncos,2,10,69,69,"{'Broncos': 0, 'Bengals': 3}",0,11
+17,1,05:28,10,pass,Pass Incomplete,Broncos,3,10,69,69,"{'Broncos': 0, 'Bengals': 3}",0,11
+18,1,05:18,6,pass,Pass Incomplete,Broncos,4,10,69,69,"{'Broncos': 0, 'Bengals': 3}",0,11
+19,1,05:12,5,kick,Field Goal Good,Broncos,1,10,69,25,"{'Broncos': 3, 'Bengals': 3}",0,10
+20,1,05:07,10,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Broncos': 3, 'Bengals': 3}",0,11
+21,1,04:57,36,run,Run,Bengals,3,6,25,29,"{'Broncos': 3, 'Bengals': 3}",4,11
+22,1,04:21,5,pass,Pass Incomplete,Bengals,4,6,29,29,"{'Broncos': 3, 'Bengals': 3}",0,11
+23,1,04:16,7,punt,Punt Touchback,Bengals,1,10,29,20,"{'Broncos': 3, 'Bengals': 3}",0,11
+24,1,04:09,43,run,Run,Broncos,1,10,20,34,"{'Broncos': 3, 'Bengals': 3}",14,11
+25,1,03:26,33,run,Run,Broncos,1,10,34,47,"{'Broncos': 3, 'Bengals': 3}",13,11
+26,1,02:53,38,run,Run,Broncos,2,3,47,54,"{'Broncos': 3, 'Bengals': 3}",7,10
+27,1,02:15,10,pass,Pass Incomplete,Broncos,3,3,54,54,"{'Broncos': 3, 'Bengals': 3}",0,12
+28,1,02:05,40,run,Run,Broncos,1,10,54,61,"{'Broncos': 3, 'Bengals': 3}",7,12
+29,1,01:25,36,run,Run,Broncos,1,10,61,72,"{'Broncos': 3, 'Bengals': 3}",11,11
+30,1,00:49,5,pass,Pass Incomplete,Broncos,2,10,72,72,"{'Broncos': 3, 'Bengals': 3}",0,10
+31,1,00:44,35,run,Run,Broncos,1,10,72,82,"{'Broncos': 3, 'Bengals': 3}",10,11
+32,1,00:09,39,pass,Pass Complete,Broncos,2,10,82,82,"{'Broncos': 3, 'Bengals': 3}",0,10
+33,2,15:00,44,run,Run,Broncos,1,10,82,92,"{'Broncos': 3, 'Bengals': 3}",10,11
+34,2,14:16,35,pass,Pass Complete,Broncos,2,7,92,95,"{'Broncos': 3, 'Bengals': 3}",3,11
+35,2,13:41,49,pass,Pass Complete,Broncos,3,7,95,95,"{'Broncos': 3, 'Bengals': 3}",0,11
+36,2,12:52,45,run,Run,Broncos,1,10,95,25,"{'Broncos': 10, 'Bengals': 3}",7,11
+37,2,12:07,45,run,Run,Bengals,2,1,25,34,"{'Broncos': 10, 'Bengals': 3}",9,10
+38,2,11:22,49,run,Run,Bengals,1,10,34,46,"{'Broncos': 10, 'Bengals': 3}",12,11
+39,2,10:33,37,pass,Pass Complete (Big Play),Bengals,1,10,46,64,"{'Broncos': 10, 'Bengals': 3}",18,11
+40,2,09:56,9,pass,Pass Incomplete,Bengals,2,10,64,64,"{'Broncos': 10, 'Bengals': 3}",0,10
+41,2,09:47,42,pass,Pass Complete,Bengals,3,7,64,67,"{'Broncos': 10, 'Bengals': 3}",3,11
+42,2,09:05,6,pass,Pass Incomplete,Bengals,4,7,67,67,"{'Broncos': 10, 'Bengals': 3}",0,11
+43,2,08:59,7,kick,Field Goal Good,Bengals,1,10,67,25,"{'Broncos': 10, 'Bengals': 6}",0,11
+44,2,08:52,33,run,Run,Broncos,1,10,25,44,"{'Broncos': 10, 'Bengals': 6}",19,11
+45,2,08:19,6,pass,Pass Incomplete,Broncos,2,10,44,44,"{'Broncos': 10, 'Bengals': 6}",0,11
+46,2,08:13,44,run,Run,Broncos,1,10,44,56,"{'Broncos': 10, 'Bengals': 6}",12,11
+47,2,07:29,40,run,Run,Broncos,1,10,56,69,"{'Broncos': 10, 'Bengals': 6}",13,11
+48,2,06:49,39,run,Run,Broncos,1,10,69,88,"{'Broncos': 10, 'Bengals': 6}",19,11
+49,2,06:10,55,pass,Pass Complete,Broncos,2,10,88,88,"{'Broncos': 10, 'Bengals': 6}",0,11
+50,2,05:15,38,run,Run,Broncos,3,1,88,97,"{'Broncos': 10, 'Bengals': 6}",9,10
+51,2,04:37,50,pass,Pass Complete,Broncos,4,1,97,97,"{'Broncos': 10, 'Bengals': 6}",0,12
+52,2,03:47,43,run,Run,Broncos,1,10,97,25,"{'Broncos': 17, 'Bengals': 6}",15,11
+53,2,03:04,35,pass,Pass Complete,Bengals,2,10,25,25,"{'Broncos': 17, 'Bengals': 6}",0,11
+54,2,02:29,8,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Broncos': 17, 'Bengals': 6}",0,11
+55,2,02:21,5,pass,Pass Incomplete,Bengals,4,10,25,25,"{'Broncos': 17, 'Bengals': 6}",0,10
+56,2,02:16,9,punt,Punt Touchback,Bengals,1,10,25,20,"{'Broncos': 17, 'Bengals': 6}",0,11
+57,2,02:07,41,run,Run,Broncos,1,10,20,35,"{'Broncos': 17, 'Bengals': 6}",15,11
+58,2,01:26,10,pass,Pass Incomplete,Broncos,2,10,35,35,"{'Broncos': 17, 'Bengals': 6}",0,11
+59,2,01:16,38,run,Run,Broncos,1,10,35,53,"{'Broncos': 17, 'Bengals': 6}",18,11
+60,2,00:38,36,run,Run,Broncos,1,10,53,63,"{'Broncos': 17, 'Bengals': 6}",10,11
+61,2,00:02,7,pass,Pass Incomplete,Broncos,2,10,63,63,"{'Broncos': 17, 'Bengals': 6}",0,11
+62,3,15:00,43,run,Run,Broncos,1,10,63,77,"{'Broncos': 17, 'Bengals': 6}",14,10
+63,3,14:17,32,run,Run,Broncos,1,10,77,89,"{'Broncos': 17, 'Bengals': 6}",12,11
+64,3,13:45,8,pass,Pass Incomplete,Broncos,2,10,89,89,"{'Broncos': 17, 'Bengals': 6}",0,11
+65,3,13:37,43,run,Run,Broncos,1,10,89,99,"{'Broncos': 17, 'Bengals': 6}",10,11
+66,3,12:54,39,run,Run,Broncos,1,10,99,25,"{'Broncos': 24, 'Bengals': 6}",9,11
+67,3,12:15,30,run,Run,Bengals,1,10,25,38,"{'Broncos': 24, 'Bengals': 6}",13,11
+68,3,11:45,43,run,Run,Bengals,1,10,38,48,"{'Broncos': 24, 'Bengals': 6}",10,11
+69,3,11:02,35,run,Run,Bengals,1,10,48,59,"{'Broncos': 24, 'Bengals': 6}",11,11
+70,3,10:27,39,run,Run,Bengals,1,10,59,71,"{'Broncos': 24, 'Bengals': 6}",12,11
+71,3,09:48,38,run,Run,Bengals,1,10,71,82,"{'Broncos': 24, 'Bengals': 6}",11,11
+72,3,09:10,7,pass,Pass Incomplete,Bengals,2,10,82,82,"{'Broncos': 24, 'Bengals': 6}",0,11
+73,3,09:03,35,pass,Pass Complete,Bengals,3,7,82,85,"{'Broncos': 24, 'Bengals': 6}",3,10
+74,3,08:28,47,run,Run,Bengals,1,10,85,95,"{'Broncos': 24, 'Bengals': 6}",10,12
+75,3,07:41,38,run,Run,Bengals,1,10,95,25,"{'Broncos': 24, 'Bengals': 13}",14,10
+76,3,07:03,30,run,Run,Broncos,1,10,25,40,"{'Broncos': 24, 'Bengals': 13}",15,11
+77,3,06:33,54,pass,Pass Complete,Broncos,2,10,40,40,"{'Broncos': 24, 'Bengals': 13}",0,11
+78,3,05:39,6,pass,Pass Incomplete,Broncos,3,10,40,40,"{'Broncos': 24, 'Bengals': 13}",0,11
+79,3,05:33,35,run,Run,Broncos,1,10,40,51,"{'Broncos': 24, 'Bengals': 13}",11,11
+80,3,04:58,7,pass,Pass Incomplete,Broncos,2,10,51,51,"{'Broncos': 24, 'Bengals': 13}",0,11
+81,3,04:51,7,pass,Pass Incomplete,Broncos,3,10,51,51,"{'Broncos': 24, 'Bengals': 13}",0,11
+82,3,04:44,51,pass,Pass Complete,Broncos,4,10,51,51,"{'Broncos': 24, 'Bengals': 13}",0,11
+83,3,03:53,9,punt,Punt Touchback,Broncos,1,10,51,20,"{'Broncos': 24, 'Bengals': 13}",0,10
+84,3,03:44,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Broncos': 24, 'Bengals': 13}",0,10
+85,3,03:36,6,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Broncos': 24, 'Bengals': 13}",0,11
+86,3,03:30,9,pass,Pass Incomplete,Bengals,4,10,20,20,"{'Broncos': 24, 'Bengals': 13}",0,10
+87,3,03:21,5,punt,Punt landed at 100,Bengals,1,10,20,0,"{'Broncos': 24, 'Bengals': 13}",0,10
+88,3,03:16,48,pass,Pass Complete,Broncos,2,10,0,0,"{'Broncos': 24, 'Bengals': 13}",0,11
+89,3,02:28,7,pass,Pass Incomplete,Broncos,3,10,0,0,"{'Broncos': 24, 'Bengals': 13}",0,11
+90,3,02:21,10,pass,Pass Incomplete,Broncos,4,10,0,0,"{'Broncos': 24, 'Bengals': 13}",0,11
+91,3,02:11,5,punt,Punt landed at 86,Broncos,1,10,0,14,"{'Broncos': 24, 'Bengals': 13}",0,10
+92,3,02:06,48,pass,Pass Complete (Big Play),Bengals,1,10,14,36,"{'Broncos': 24, 'Bengals': 13}",22,11
+93,3,01:18,6,pass,Pass Incomplete,Bengals,2,10,36,36,"{'Broncos': 24, 'Bengals': 13}",0,10
+94,3,01:12,53,pass,Pass Complete,Bengals,3,10,36,36,"{'Broncos': 24, 'Bengals': 13}",0,10
+95,3,00:19,48,run,Run,Bengals,1,10,36,47,"{'Broncos': 24, 'Bengals': 13}",11,11
+96,4,15:00,32,run,Run,Bengals,1,10,47,58,"{'Broncos': 24, 'Bengals': 13}",11,11
+97,4,14:28,31,run,Run,Bengals,2,1,58,67,"{'Broncos': 24, 'Bengals': 13}",9,10
+98,4,13:57,33,run,Run,Bengals,1,10,67,76,"{'Broncos': 24, 'Bengals': 13}",9,11
+99,4,13:24,36,pass,Pass Complete (Big Play),Bengals,1,10,76,96,"{'Broncos': 24, 'Bengals': 13}",20,10
+100,4,12:48,53,pass,Pass Complete,Bengals,2,10,96,96,"{'Broncos': 24, 'Bengals': 13}",0,11
+101,4,11:55,9,pass,Pass Incomplete,Bengals,3,10,96,96,"{'Broncos': 24, 'Bengals': 13}",0,10
+102,4,11:46,49,pass,Pass Complete,Bengals,4,10,96,96,"{'Broncos': 24, 'Bengals': 13}",0,11
+103,4,10:57,9,kick,Field Goal Good,Bengals,1,10,96,25,"{'Broncos': 24, 'Bengals': 16}",0,10
+104,4,10:48,50,run,Run,Broncos,1,10,25,43,"{'Broncos': 24, 'Bengals': 16}",18,11
+105,4,09:58,5,pass,Pass Incomplete,Broncos,2,10,43,43,"{'Broncos': 24, 'Bengals': 16}",0,11
+106,4,09:53,5,pass,Pass Incomplete,Broncos,3,10,43,43,"{'Broncos': 24, 'Bengals': 16}",0,10
+107,4,09:48,50,run,Run,Broncos,1,10,43,58,"{'Broncos': 24, 'Bengals': 16}",15,10
+108,4,08:58,47,run,Run,Broncos,1,10,58,69,"{'Broncos': 24, 'Bengals': 16}",11,11
+109,4,08:11,55,pass,Pass Complete,Broncos,2,10,69,69,"{'Broncos': 24, 'Bengals': 16}",0,11
+110,4,07:16,49,run,Run,Broncos,1,10,69,79,"{'Broncos': 24, 'Bengals': 16}",10,11
+111,4,06:27,48,pass,Pass Complete,Broncos,2,10,79,79,"{'Broncos': 24, 'Bengals': 16}",0,11
+112,4,05:39,5,pass,Pass Incomplete,Broncos,3,10,79,79,"{'Broncos': 24, 'Bengals': 16}",0,10
+113,4,05:34,41,pass,Pass Complete,Broncos,4,10,79,79,"{'Broncos': 24, 'Bengals': 16}",0,11
+114,4,04:53,9,kick,Field Goal Good,Broncos,1,10,79,25,"{'Broncos': 27, 'Bengals': 16}",0,10
+115,4,04:44,49,run,Run,Bengals,1,10,25,37,"{'Broncos': 27, 'Bengals': 16}",12,11
+116,4,03:55,10,pass,Pass Incomplete,Bengals,2,10,37,37,"{'Broncos': 27, 'Bengals': 16}",0,11
+117,4,03:45,41,run,Run,Bengals,1,10,37,50,"{'Broncos': 27, 'Bengals': 16}",13,10
+118,4,03:04,32,run,Run,Bengals,1,10,50,61,"{'Broncos': 27, 'Bengals': 16}",11,11
+119,4,02:32,49,pass,Pass Complete,Bengals,2,10,61,61,"{'Broncos': 27, 'Bengals': 16}",0,11
+120,4,01:43,38,pass,Pass Complete,Bengals,3,10,61,61,"{'Broncos': 27, 'Bengals': 16}",0,10
+121,4,01:05,52,pass,Pass Complete (Big Play),Bengals,1,10,61,99,"{'Broncos': 27, 'Bengals': 16}",38,11
+122,4,00:13,9,pass,Pass Incomplete,Bengals,2,10,99,99,"{'Broncos': 27, 'Bengals': 16}",0,11
+123,4,00:04,10,pass,Pass Incomplete,Bengals,3,10,99,99,"{'Broncos': 27, 'Bengals': 16}",0,11

@@ -1,0 +1,321 @@
+,name,awareness,speed,trucking,elusiveness,carrying,size,durability,learning,stamina,catching,route running,pass_block_footwork,pass_block_strenght,run_block_footwork,run_block_strength,grade,type,age,exp,position,espn_grade
+0,VIDINHA  Arthur,A+,B,A+,F,C+,A-,B-,B,A,B,C+,F,F,F,D-,81.0909090909091,Tall,26,2,WR,B
+1,PASSARETTI  Wiley,D,B+,B-,A-,D,C+,B-,B-,A,B-,B-,A,A,B+,A-,78.26136363636361,Speedster,37,14,WR,C+
+2,BADIE  Sherman,C+,B,F,C,B+,C+,D+,C+,C+,C,B+,B+,C,B-,C,77.01136363636364,Speedster,25,3,WR,C
+3,BARRIERA  Maynard,C,B,D-,B,F,B,B,B-,C-,B,A-,B+,F,B,F,80.36363636363635,Balanced,32,9,WR,B-
+4,FALLETTI  Zachery,B,A,F,A+,D-,D+,C-,B+,B-,C,B-,C-,D+,D,F,76.04545454545455,Balanced,34,10,WR,C-
+5,MONTONE  Shorty,C+,A,B+,C-,D-,B+,B,C+,C-,D+,C,D,D,F,D,76.6590909090909,Speedster,26,2,WR,C-
+6,ORDAKOWSKI  Clemente,B+,C+,A,A+,B-,B+,D+,C-,B+,C-,C-,D+,D,D,F,72.60227272727273,Tall,21,0,WR,F
+7,WISNESKI  Giffy,C-,B+,D-,D-,B+,D,C-,D+,B-,A+,A-,D,F,C-,D,79.9659090909091,Route Runner,22,1,WR,B-
+8,REMP  Berkeley,B-,B+,B,F,B,D,C+,A-,B,C-,C,F,F,F,F,72.77272727272727,Balanced,25,3,WR,F
+9,ZIMBARDO  Hurley,B+,B,B,A+,B+,C+,A-,B,B+,A-,A-,A,F,A,F,81.97727272727272,Balanced,24,1,WR,B
+10,DUPEA  Ingemar,B-,B,B-,A,B-,B+,D+,A-,B+,A-,C,A+,A-,A-,A+,78.15909090909089,Balanced,29,5,WR,C+
+11,GORNIAK  Rustin,C+,B,D-,F,D+,D+,B+,D+,A,A-,B-,A+,F,D-,F,77.35227272727273,Route Runner,25,4,WR,C
+12,TRUMPY  Alberto,C,A-,B,B,D+,B-,C,A,B-,C+,C+,F,B,F,B,77.88636363636363,Speedster,29,4,WR,C
+13,VOLBERT  Mervin,A-,B-,D-,D-,D+,B-,A-,A+,B,C-,C+,A-,B+,A-,A,75.69318181818181,Balanced,21,0,WR,D+
+14,BLACHFORD  Lynn,D,A,A+,D+,B+,A-,A-,A,A,B+,C,D-,A-,F,B,82.93181818181816,Tall,21,0,WR,B
+15,DIBLASI  Menard,B,A,D,C-,C-,A-,B-,C-,C,C,B+,D+,F,D,F,81.59090909090908,Tall,32,10,WR,B
+16,ELECCION  Luis,D+,A,F,C,D+,A,C-,C-,A,A-,A,F,B,D+,B+,85.1022727272727,Balanced,24,1,WR,A-
+17,GRIPPANDO  Arlo,A-,A-,B+,A-,F,C,C,B-,A-,B+,C-,A+,C-,A+,D,80.17045454545455,Speedster,30,7,WR,B-
+18,HAMAN  Kendal,D,A+,B+,B+,C,C+,C+,C+,B-,B-,C,D,A+,D,A+,78.48863636363637,Speedster,33,11,WR,C+
+19,MUSSETT  Yigal,A+,C+,F,C+,D+,B-,B-,C-,B,B,A,D,B+,F,A-,81.5,Route Runner,24,0,WR,B
+20,OSU  Corby,A+,B+,B-,B+,D+,D+,C,C-,C+,C+,C-,D,A,D,A+,75.07954545454545,Speedster,21,0,WR,D+
+21,ATTALLA  Jean-Lou,B-,A,F,B,B,A,C-,B+,D,C+,C,D,A,F,A+,80.06818181818183,Speedster,25,3,WR,B-
+22,CROSLAND  Sivert,D+,A-,F,C-,B-,A-,D,C-,B-,C-,D+,A,C+,B+,B+,73.4659090909091,Tall,21,0,WR,D-
+23,SANTURRI  Cameron,B,B,F,F,B-,D+,B,B,A,A-,B+,D-,C+,F,B-,80.01136363636363,Route Runner,25,4,WR,B-
+24,PECOR  Aleksandrs,A,C+,D-,D,F,B-,A,D+,D+,A,A-,A+,A+,A-,A-,80.30681818181816,Route Runner,28,3,WR,B-
+25,PITRA  Cooper,B-,A,A,D-,B,A-,B+,B-,D+,B+,B-,B+,B+,A+,B,80.82954545454547,Tall,33,10,WR,B-
+26,BARKAS  Rajeev,D+,C+,F,D-,D+,A+,C+,D+,B-,C-,D+,A,D,B+,F,71.21590909090908,Tall,21,0,WR,F
+27,POPO  Mario,D,C+,F,F,D+,D,D+,C,A,A-,B+,C-,F,C,F,75.70454545454545,Route Runner,23,0,WR,D+
+28,DERIENZO  Thorny,A,B+,F,A-,F,D,D+,B-,B,B-,B+,A,A+,A+,F,80.0340909090909,Speedster,29,7,WR,B-
+29,TAGLER  Rainer,C,B-,B+,A+,D,C+,A,C-,C-,B+,A-,A+,F,A,A+,77.38636363636364,Route Runner,27,5,WR,C
+30,ESCHENBRENNER  Adams,B-,B,B,D,C+,B-,B,C,D+,B,A-,A+,B+,A+,A,78.55681818181817,Route Runner,33,12,WR,C+
+31,KINTZELE  Creighton,C-,B,A-,D,C,A-,A-,B-,B-,C+,C,F,C-,D-,D+,78.03409090909092,Balanced,30,7,WR,C+
+32,CALLAIS  Lorne,A+,A-,B,C+,C-,A,B-,B+,B+,C+,B-,F,B,F,A,82.20454545454547,Speedster,21,0,WR,B
+33,TORGESON  Brinkley,B+,B+,F,C+,C+,B+,C-,C+,C-,B-,C-,D,A+,D-,A+,77.39772727272725,Tall,21,0,WR,C
+34,SANTIZO  Munmro,C-,A-,A-,C+,D+,C-,C,A-,C,B-,B+,A-,F,A+,A+,78.61363636363636,Speedster,31,9,WR,C+
+35,LEFORT  Zorro,C-,A-,D-,C,C,C-,C,C+,D,C+,B+,A-,A+,A+,F,76.88636363636364,Balanced,24,1,WR,C-
+36,ZIEGERT  Guillermo,B-,A,A+,C,C+,C+,A-,C+,C-,D+,B+,A+,F,F,A+,78.97727272727273,Speedster,26,4,WR,C+
+37,KRITES  Heathcliff,B,A-,F,B,B+,B-,C+,A-,D,B+,C-,A,F,F,A+,79.52272727272727,Speedster,30,9,WR,B-
+38,SUOZZI  Egbert,A-,B-,A+,F,B+,D,D+,A-,D,B-,B+,A,D-,A,F,75.17045454545453,Route Runner,34,10,WR,D+
+39,RINGQUIST  Colin,A,B,D-,D-,C,B-,B+,C,D,A,B-,A+,D,A-,D,79.69318181818183,Route Runner,24,3,WR,B-
+40,GOLDBLUM  Giff,B-,A-,D,C+,F,A-,B,A,C-,B+,B,D+,D,D-,D-,84.38636363636361,Speedster,21,0,WR,B+
+41,MARENTETTE  Thorny,C+,A-,F,C,D,A,B,D+,A,B-,C-,B,F,B+,F,79.55681818181819,Speedster,24,3,WR,B-
+42,VENTOLA  Sergent,A,B+,F,D+,B,C+,A,A,D+,C-,B+,A,B+,D-,B,78.85227272727273,Balanced,29,8,WR,C+
+43,FRANCIOSE  Connolly,D+,B,A,D,C+,D+,A-,D+,C+,A+,B,A,C,A-,D,79.02272727272727,Balanced,24,3,WR,B-
+44,SCHMIDLING  Ronen,B-,B,B,D+,B-,D+,A,B,C-,A,A-,A+,A,B+,A+,81.20454545454544,Route Runner,29,4,WR,B
+45,BEGIC  Vassily,A-,B,B+,B-,C,C+,C-,B,C-,B+,B+,C,D,C-,D,81.30681818181819,Route Runner,26,1,WR,B
+46,TRAEGER  Graham,D,B,B+,C+,F,B,A,B+,D+,B-,B-,D-,A+,F,A,78.55681818181817,Speedster,25,3,WR,C+
+47,LEGLEITER  Garry,C,B+,A-,F,B-,D+,B-,C-,B-,C,B+,D,A-,F,A+,74.11363636363636,Balanced,29,7,WR,D
+48,BANASZEK  Anders,C,B-,C+,C+,C+,B,A-,A+,C-,C+,C+,D-,B,F,B-,77.8409090909091,Tall,28,4,WR,C
+49,NURCZYK  Calhoun,A-,A,B+,C+,D,A,B+,B,C-,C,C-,D,D-,D,D+,80.87499999999999,Tall,32,10,WR,B-
+50,WILDENSTEIN  Buster,C+,A-,B-,C+,C,B,C+,B-,A-,C-,B,D,F,D,F,79.82954545454544,Speedster,24,3,WR,B-
+51,FURTICK  Martin,D,C+,D-,F,B,C-,B+,B-,A-,B,A-,D,D,D+,D-,78.32954545454544,Route Runner,31,8,WR,C+
+52,CONSIGLI  Paco,A-,A-,F,C,B-,C,B-,C,B-,B,B+,B-,F,B,A+,81.20454545454547,Speedster,25,0,WR,B
+53,HURLBERT  Donovan,A,B,A+,B,C-,B+,A-,C+,D+,C-,A-,C-,C,D,C,81.90909090909092,Balanced,24,1,WR,B
+54,STEICHEN  Bradford,B+,A-,C+,B-,B+,B,B+,B-,A,C,B,B,D-,B-,D,81.68181818181817,Balanced,25,2,WR,B
+55,MAGINNIS  Haven,D,A-,A+,A+,F,A-,A-,A-,C+,B,C,F,C-,A+,D-,78.75,Tall,27,2,WR,C+
+56,BRANCO  Dwight,D,B+,F,D+,C-,C-,C+,B-,B-,C,C-,F,F,F,F,72.49999999999999,Balanced,27,4,WR,F
+57,FLUCKIGER  Tailor,B,B,A+,C+,D+,D,B,D+,C,A,A,A-,D+,A-,D-,81.73863636363636,Route Runner,24,0,WR,B
+58,KLAFTER  Bealle,A,B,D-,C-,C-,D+,B+,A-,D+,A+,B+,F,D-,F,F,82.81818181818181,Route Runner,29,5,WR,B
+59,GARO  Garey,A,C+,B,F,B+,C-,A+,B,C+,A-,A+,D-,C,F,D-,81.92045454545455,Route Runner,27,2,WR,B
+60,SOCKWELL  Higgins,B-,B-,D-,C-,D-,B-,B,C,D,B+,B+,D,A-,D,A-,77.89772727272727,Route Runner,24,3,WR,C
+61,CRAGIN  Lorenzo,B+,A-,B,F,F,A,A,B-,C-,C,B+,B-,D,B-,C-,80.49999999999999,Tall,26,5,WR,B-
+62,PANES  Say,C-,B+,A-,C-,B+,B+,C-,C+,D+,A+,B,B+,B,A+,B,80.27272727272727,Route Runner,24,0,WR,B-
+63,FLEECE  Darby,C+,A-,F,B,B-,A,D+,A,B,C+,A-,B+,D+,A-,D,83.47727272727275,Balanced,37,15,WR,B+
+64,ORENGO  Sutton,B,A+,A+,A-,F,B-,B,B+,A,C-,B+,D,B+,D-,B,83.32954545454547,Speedster,25,1,WR,B+
+65,SHOR  Wallas,B+,C+,B,F,C+,C+,B-,A+,C-,B+,A,A,A,A,A-,79.1590909090909,Route Runner,24,1,WR,B-
+66,NESSMAN  Rafe,A,B,A+,D+,D,D+,C-,B+,B-,A-,B,A-,A,A-,B+,79.125,Route Runner,25,3,WR,B-
+67,BITGOOD  Abe,D,A+,F,D-,B+,A,D+,C-,B,B+,A+,C-,A-,D+,A-,84.22727272727272,Balanced,24,2,WR,B+
+68,CROAK  Lars,B-,C+,A,A+,C,C-,A+,D+,C-,B+,C-,F,F,F,D+,76.20454545454545,Balanced,21,0,WR,C-
+69,DITROLIO  Worth,D,A,A+,B+,B-,B-,D+,D,C-,D+,D+,A+,C-,F,D,72.97727272727272,Speedster,28,3,WR,F
+70,BURBEE  Tadeas,A-,B-,A+,C+,B+,A-,D+,B+,B,C+,C+,B,C,A,C-,79.59090909090908,Tall,24,2,WR,B-
+71,NAKAMICHI  Samuel,B+,B-,A,F,F,D+,B,D,D,A-,B,D+,A,D,A+,75.56818181818181,Route Runner,22,1,WR,D+
+72,MAGNANI  Jude,A,B-,B-,F,B+,D+,B-,C+,C-,B+,A,F,D,A-,D-,78.8181818181818,Route Runner,22,0,WR,C+
+73,KARRE  Quentin,B+,B,B,A+,D,B-,C,D,A-,A,C,A+,D-,A,C-,76.81818181818181,Balanced,22,1,WR,C-
+74,BORGSTROM  Brody,B-,B+,D,A+,C+,B+,C-,B+,A-,C-,B+,A+,F,A-,F,81.61363636363636,Speedster,25,4,WR,B
+75,SIAW  Isaak,B+,A,F,B-,C-,C+,D+,D,C,B-,C,B,D-,B-,F,76.48863636363636,Speedster,23,2,WR,C-
+76,TATARKA  Darren,D,B+,F,D+,C+,D,C-,A,D+,C-,B+,F,B+,F,A,73.88636363636361,Balanced,22,1,WR,D-
+77,PERDIEU  Christiano,A+,C+,F,A+,C-,C+,B-,C,A-,A-,A-,D+,C-,C,D+,81.1590909090909,Route Runner,23,0,WR,B
+78,YUNK  Bret,D,B,B+,D-,B+,B,C+,C,C,A-,C+,D+,A+,C-,D-,77.42045454545456,Balanced,26,3,WR,C
+79,BENTING  Ravi,A-,B+,F,A-,B-,C+,B+,C+,D,B,C,A-,A+,A,A+,79.38636363636364,Speedster,27,6,WR,B-
+80,PAUER  Mel,B+,B-,A,F,C-,B+,D+,B-,C,A,A+,A,F,A-,A+,82.17045454545455,Balanced,28,6,WR,B
+81,PERITORE  Wendel,C,A-,F,D-,B+,A,A-,B-,C-,C,C-,F,F,F,A,77.0,Tall,26,2,WR,C
+82,KRIVDA  Cary,C-,A+,B+,B-,D+,A-,C,D,A-,C,B,D-,A-,D+,A+,80.60227272727273,Speedster,21,0,WR,B-
+83,KUANG  Jabez,B,C+,A+,F,B,D+,C+,A,A+,A,C,A-,D+,A-,C-,77.39772727272728,Balanced,23,0,WR,C
+84,BUMBACA  Jean-Lou,D+,B+,A-,F,C-,C,B+,A,B+,C-,C,D-,D+,D,D,74.77272727272728,Balanced,21,0,WR,D
+85,LANCER  Piggy,A,B+,B+,A,C,D+,C-,D+,B-,B+,D+,D-,F,C-,D-,73.29545454545452,Balanced,30,6,WR,D-
+86,RETTENMAIER  Rickey,D,B,B-,C,C,B-,C-,C+,B-,C+,B,B+,B,A,A-,75.97727272727275,Speedster,27,5,WR,D+
+87,SCHRAD  Abelard,A-,B,B,F,D,B+,D,A-,A+,B,C,B,B,A-,B+,76.85227272727272,Tall,25,4,WR,C-
+88,SKALKA  Boniface,D+,B-,A,A+,C+,B+,D+,D+,D,A-,A-,D,A-,D-,B+,76.92045454545456,Route Runner,29,8,WR,C-
+89,MUSTIN  Otho,C,B,F,D,C,A+,C-,A+,C-,B-,C-,F,A,F,B,76.86363636363637,Balanced,28,5,WR,C-
+90,PATTESON  Lenny,A-,B,A+,C+,D,B+,B-,C-,A-,C-,B+,D-,B-,D+,B,79.71590909090908,Tall,23,1,WR,B-
+91,NOTEWARE  August,B-,A,B,B-,C-,B,D+,A,A-,A,C-,F,D-,F,D+,82.54545454545455,Balanced,28,4,WR,B
+92,PITZNER  Melvyn,D,A,D-,B,B,B+,A-,D+,C,C-,D+,A-,D,A-,F,76.0909090909091,Speedster,31,6,WR,C-
+93,SANCHE  Billy,A-,B+,F,D-,C+,A-,A-,B-,B-,B-,C+,D+,D,D,D+,81.35227272727272,Tall,24,2,WR,B
+94,HANDLEN  Maynard,C+,B,B-,C-,B-,A-,D,A+,A,C+,C,F,D-,D-,F,78.11363636363636,Speedster,28,7,WR,C+
+95,MANSI  Ulises,C,B,B-,B,D,D+,A,A,B+,C-,C,B,B,B,B,74.61363636363637,Balanced,25,2,WR,D
+96,SCHACTER  Antonin,A-,B+,D-,C,B+,C-,D+,A,C+,B+,B,D-,D+,D-,D+,81.38636363636364,Speedster,24,1,WR,B
+97,KRISTICH  Ruperto,B-,B,D-,D+,B+,B,C-,A-,C+,A,A-,F,D,F,D,84.17045454545453,Route Runner,23,0,WR,B+
+98,GUATEMALA  Lazarus,B,C+,B,A+,B-,A,C+,B+,C,C,B-,B+,A-,A-,A,75.375,Tall,22,0,WR,D+
+99,PATERRA  Derick,B+,A,F,A-,B,A-,B,D,A,B+,B,A+,C,A-,C,86.52272727272728,Speedster,33,10,WR,A-
+100,BODREY  Maddie,A,A,B+,A+,D+,B,C-,D+,A,A-,A-,A+,A-,F,B,87.02272727272727,Balanced,30,5,WR,A
+101,VANIDERSTINE  Cris,D,B+,F,F,B-,A-,B-,A,B+,B,B,B,B-,B,B-,80.23863636363635,Tall,25,2,WR,B-
+102,DLUHY  Dallas,C-,A,C+,C,D,A-,A-,B,D+,B,B+,B+,D-,B,D,82.06818181818181,Speedster,29,8,WR,B
+103,CASTIELLO  Aharon,B-,B-,F,D+,C-,C,B+,D+,A-,B+,B,A,A-,F,A-,78.09090909090908,Balanced,21,0,WR,C+
+104,FRYHOVER  Chevalier,B-,C+,F,F,D,C,A,D,D,A,A+,F,A,D-,B-,79.20454545454545,Route Runner,23,2,WR,B-
+105,DILEO  Garvey,B,B,A-,C+,B+,B-,A-,C,A,A,A+,B,A-,B+,B+,85.03409090909089,Balanced,25,2,WR,A-
+106,RENZETTI  Thibaut,C-,A-,A,F,D+,D,C+,A-,B+,C,C-,B-,F,A-,F,72.27272727272725,Balanced,24,2,WR,F
+107,ROSEBAUGH  Erny,B+,B+,D-,D+,B-,A-,A,A+,D+,C+,B+,A,D+,F,F,83.47727272727273,Tall,27,3,WR,B+
+108,HENNEY  Jaime,C,A,A+,B+,D,A+,D+,A,C+,B,B,A-,A,B+,B+,83.84090909090908,Speedster,23,2,WR,B+
+109,DODARO  Hodge,A,B-,D,F,B+,B,A-,B+,B,A-,B-,F,D-,D+,D+,81.80681818181819,Route Runner,21,0,WR,B
+110,SODERGREN  Schroeder,D+,B+,D-,A+,D+,A-,C,C-,B+,C,C,B+,C-,A-,F,74.77272727272725,Tall,27,2,WR,D
+111,OSHANA  Maddie,C+,B-,B-,C+,D,B-,B-,B+,A-,B+,B,A-,F,B-,D-,79.98863636363639,Route Runner,23,0,WR,B-
+112,DEGUTIS  Rikki,B+,B+,A,F,D-,C-,D,A-,B,B,B,A+,B-,F,B+,76.87499999999999,Route Runner,29,7,WR,C-
+113,STRAWBRIDGE  Artur,D+,A-,F,A,C,B-,D,B-,C+,B+,C-,A+,C-,A,D,78.62500000000001,Speedster,25,2,WR,C+
+114,PERCOSKI  Mickie,B+,B,F,D,F,B+,B-,D+,B,B+,B-,D-,D-,F,D+,80.38636363636365,Route Runner,24,1,WR,B-
+115,MIRANDE  Apollo,A,C+,A+,A+,B-,B+,B+,A-,B,B,B+,F,D+,F,D+,80.67045454545455,Tall,29,4,WR,B-
+116,MONSIVAIZ  Andrew,C,B+,B-,C,D,B+,C+,D,C-,C+,C,A-,A+,B+,A-,74.88636363636364,Tall,33,12,WR,D
+117,MENACHO  Ulrick,B+,A-,A,B+,C,D,B+,B+,C+,C+,B+,B,B,B-,B,79.87499999999999,Balanced,26,2,WR,B-
+118,BARAYUGA  Rodrigo,C,B+,D,B-,B-,A-,B+,D,B-,C+,D+,A,D-,A-,F,76.95454545454547,Speedster,28,5,WR,C-
+119,JEDZINIAK  Aub,B,B-,C+,A+,C+,D,A-,C-,C-,B-,B+,B+,D,B+,D+,74.22727272727273,Route Runner,31,7,WR,D
+120,AUGARE  Whitaker,B-,B+,F,C+,D-,D+,B,A-,C,A,A-,A,D+,A+,D+,82.70454545454547,Route Runner,29,5,WR,B
+121,GOUDGE  Gerold,C+,C+,C+,F,B-,B+,D,A,D,C-,B+,A+,D,A-,F,73.98863636363636,Balanced,28,3,WR,D-
+122,LUIZZI  Les,C+,B+,B-,C,F,D+,D,B,D,B,C+,D,A,D,A+,74.62500000000001,Speedster,27,2,WR,D
+123,RATELIFF  Marlin,B,C+,C+,D+,C-,B-,C,C-,B-,C+,A,F,D-,A+,F,77.85227272727273,Balanced,27,2,WR,C
+124,JUILFS  Ignaz,A+,A,B-,F,D-,B-,D+,B,C+,C+,A-,F,C,D+,D,80.35227272727273,Balanced,28,6,WR,B-
+125,SIDDONS  Gamaliel,C,B+,D-,C+,B-,A,A-,A,C-,B-,B-,B+,B,B+,A,82.13636363636364,Tall,23,2,WR,B
+126,TAMMINGA  Harwell,A,A-,F,B+,D+,C+,D+,A-,C-,B+,C-,D-,B-,F,B+,79.27272727272727,Speedster,22,1,WR,B-
+127,DITZIG  Eric,A,B+,B-,C-,C,D,B,A,C+,B,B-,B+,A,B+,A-,78.20454545454545,Route Runner,24,3,WR,C+
+128,EVERSON  Dimitris,B,B-,B-,D-,D+,C,D,A-,C-,C+,C-,D-,D,F,C-,72.20454545454545,Balanced,29,4,WR,F
+129,KROSSCHELL  Hailey,A+,B+,D-,D+,C-,A,D+,C-,A,B-,C,A+,F,F,D,80.40909090909092,Tall,27,5,WR,B-
+130,LANIE  Rourke,B-,B+,A+,C,B+,D,A-,C-,D+,C,C+,C+,A+,B,A+,74.06818181818181,Speedster,22,1,WR,D
+131,CHESHIER  Pinchas,C,A-,A-,F,C-,C,B-,D+,A-,A,C-,D-,D+,D+,D-,78.49999999999999,Balanced,25,1,WR,C+
+132,BRAHA  Hersch,A-,B-,B+,C+,F,B-,D+,D+,A-,B,B,D-,A+,F,F,78.6590909090909,Route Runner,27,5,WR,C+
+133,DOELLMAN  Marlo,C+,B-,C+,A+,F,C+,B-,C,B+,A+,B-,D-,D,D,A+,78.40909090909092,Route Runner,28,7,WR,C+
+134,GRAMZA  Kory,C,A-,F,F,B-,B,A,C-,C,C+,C,A-,C-,A-,D,76.57954545454544,Tall,22,1,WR,C-
+135,OKIMOTO  French,C,A,D-,A,C+,C-,D,A,B,C-,D+,B-,F,A-,D,75.86363636363636,Speedster,25,1,WR,D+
+136,WEBBE  Arvy,D+,A,C+,C-,B,B,B-,D+,A,B,C-,B+,D-,B,D,78.625,Tall,33,11,WR,C+
+137,BOZEMAN  Alister,A-,A,A,C,B,C-,D+,A-,D+,A,A-,F,F,D,A+,84.43181818181817,Balanced,24,1,WR,B+
+138,PAVLISH  Milo,B-,A,A,C,B+,D+,B,C-,B,B,B,D+,D,F,D-,80.76136363636363,Speedster,24,0,WR,B-
+139,WIESELER  Morty,A,C+,F,A+,B+,C+,C+,C-,C,D+,C,D,B,D,B+,70.52272727272725,Balanced,26,5,WR,F
+140,GORBUNOV  Wilbert,D,A,B-,D,C,B+,D+,D+,B,B,D+,C-,D,C-,D,77.1590909090909,Tall,27,2,WR,C
+141,IAEA  Titus,A,B,D,D-,C,D,D+,A,A-,B-,B-,A-,F,A,F,76.99999999999999,Route Runner,22,0,WR,C-
+142,WIAFE  Inigo,B,C+,B-,C-,C-,A-,A,A-,C,B-,B,B+,A+,B+,A-,80.14772727272727,Tall,25,0,WR,B-
+143,RUPEL  Fonzie,B-,C+,B+,C-,C+,A-,C+,A,D,B+,C+,A+,B+,A+,C+,78.4318181818182,Tall,24,3,WR,C+
+144,DAHLBY  Lucio,C+,B-,D,A,C+,A-,B,A,B+,C,C,F,F,F,A-,76.21590909090908,Tall,28,5,WR,C-
+145,STAGNER  Saxon,A,A-,F,C,D+,B+,B-,D+,C,B-,B,B+,A,B-,A+,80.68181818181819,Speedster,27,6,WR,B-
+146,SPITERI  Godwin,D,B,A+,B,D+,C,C+,D,B,B-,B-,B-,C+,B-,B-,74.93181818181819,Balanced,23,1,WR,D
+147,MANTEUFEL  Pascale,C-,A,D-,B+,F,B+,A,A,D,D+,B,A+,A-,A,B-,80.04545454545453,Speedster,27,3,WR,B-
+148,ALLUMBAUGH  Reg,B,A-,F,A+,C-,A,B+,D,D,B,C-,D+,D+,D-,D,77.89772727272727,Tall,21,0,WR,C
+149,SMETAK  Cosmo,B-,B,A-,A+,D-,B+,C-,C,A+,B,B+,F,D+,A+,D+,79.05681818181817,Route Runner,22,1,WR,B-
+150,HOPLER  Morse,A,A-,D,B+,D+,A-,B,B+,D+,C,C-,D,D-,D-,D+,80.57954545454544,Speedster,38,14,WR,B-
+151,CASTRODALE  Connor,A,A,B-,B+,D-,B+,C,C,B-,C+,A-,D-,D+,D-,D,84.29545454545456,Balanced,27,5,WR,B+
+152,USON  Calvin,A-,A,A,A,B+,B-,C-,B,C-,A-,A,A,C-,F,D+,86.85227272727275,Balanced,27,4,WR,A-
+153,FALTER  Hewitt,C+,A-,B-,A-,C,B+,D+,D+,C-,A-,A,C+,A-,C+,A+,83.38636363636363,Balanced,21,0,WR,B+
+154,RADICKE  Nestor,C,A+,B-,F,B-,B+,C,C+,A-,C-,B-,F,F,A+,F,77.99999999999999,Tall,23,2,WR,C
+155,TABACCHI  Trip,C-,B+,F,D+,F,A,A-,A+,B-,C,B+,F,D-,F,D+,82.18181818181819,Tall,26,2,WR,B
+156,OBLENIS  Rutherford,A-,B-,F,B-,C+,A-,C,C,C,C+,B+,B,D,B,F,79.44318181818181,Tall,22,0,WR,B-
+157,ESTEVANE  Bernhard,C,A+,B,B,B-,B-,A-,C,C+,A-,A,A+,A+,F,A+,85.9090909090909,Balanced,25,4,WR,A-
+158,BARNICKEL  Broddy,B-,A-,B,C,C+,C,A-,A,A,B+,B+,D+,F,D,D-,84.63636363636364,Speedster,24,2,WR,B+
+159,KATULA  Webb,D+,B-,B+,D,D,B+,A-,C,B,A-,A-,D+,B+,C-,A+,81.82954545454542,Route Runner,29,7,WR,B
+160,LABOE  Sig,C-,B-,A-,A,D,C,B,B-,B-,A-,B-,F,D,F,F,80.51136363636364,Balanced,25,1,WR,B-
+161,HORATH  Zerk,B,B-,F,C,D,C-,B-,C+,B-,B+,A-,A,A-,F,A,79.60227272727272,Route Runner,27,3,WR,B-
+162,HOI  Barron,B,B+,A+,C,F,B-,A,A-,A,A,A,A-,B,A+,A,86.48863636363633,Route Runner,21,0,WR,A-
+163,NERAT  Lauren,C,B,D,C,F,B,A,B,B+,C,B,A-,A+,B+,A-,78.875,Speedster,29,6,WR,C+
+164,LANNES  Samson,C+,B,B+,B+,B,D,A,D+,D,D+,B,D-,D-,D-,D-,74.42045454545455,Balanced,24,1,WR,D
+165,SCHOTTMILLER  Sandy,D,B+,B-,B,D+,D+,C-,B+,D,D+,C+,D-,A+,D,B+,72.44318181818181,Speedster,32,9,WR,F
+166,MALETZ  Chase,B-,B,C+,A+,F,C+,B+,B,A-,B,B+,D+,B,D-,B-,78.60227272727272,Route Runner,25,1,WR,C+
+167,POTRYKUS  Meredith,C-,B+,B-,D-,C-,B-,D,B-,A-,A-,B-,B-,B+,B+,B+,77.875,Balanced,29,8,WR,C
+168,PARISOT  Broderick,C-,A,F,C-,C-,A,D+,A-,C-,B+,A,B-,A,B+,B,83.63636363636363,Balanced,23,1,WR,B+
+169,REGINELLI  Maximilien,D,B-,A,C-,B,C,D,D,C+,A,B,D-,F,D,F,76.48863636363635,Route Runner,30,8,WR,C-
+170,MONTIQUE  Goddard,D,C+,D-,F,C+,A+,C-,A-,A,B-,B+,A,F,A-,D-,79.54545454545453,Tall,22,0,WR,B-
+171,DEARDURFF  Yance,B,A,A-,C-,F,B+,B+,B-,B-,B,B-,F,D+,F,D+,82.65909090909092,Tall,30,6,WR,B
+172,WENZLER  Cortese,C+,A-,A,B+,C+,A,C-,B-,B-,B+,A-,D-,C-,D+,D+,86.60227272727272,Balanced,26,5,WR,A-
+173,JOCKISCH  Frans,D+,B,B,C-,D-,B,B+,B,C,B-,B-,A+,F,A+,A,77.35227272727272,Route Runner,28,6,WR,C
+174,WATTLES  Matthiew,C-,A-,B+,B-,B-,C,C+,B,A-,B+,B,B,B+,B,A-,80.7840909090909,Speedster,22,0,WR,B-
+175,KARPIAK  Valentin,A-,A+,D-,B,D+,C-,C-,B,B,A-,A-,C-,A,D,A+,85.27272727272725,Balanced,22,0,WR,A-
+176,ISAKOV  Lawton,D+,B,A-,C-,C+,D+,B+,A-,A-,A-,B,C,D-,C-,F,80.69318181818183,Route Runner,27,6,WR,B-
+177,MORANCY  Zorro,C,A,A,C,D+,C-,D,D,C-,A,A-,A-,A,A+,B,80.03409090909088,Balanced,30,5,WR,B-
+178,SATTERLEY  Jerrie,C+,B-,A+,C,D,D,A,B,B+,B+,B-,A+,B+,A-,B+,77.75,Route Runner,24,0,WR,C
+179,DUSAK  Jermaine,C+,B,F,F,D+,A-,B+,C-,A,B-,D+,B+,D-,B+,F,76.49999999999999,Tall,25,0,WR,C-
+180,LAGACE  Lennie,B-,B+,B,F,D+,B,B+,B-,C-,B,B-,F,D,A+,D+,78.07954545454544,Tall,21,0,WR,C+
+181,GABIOLA  Jud,A-,B+,C+,B+,C+,B-,B,A+,A-,C,C,D+,F,D+,F,80.42045454545455,Balanced,25,2,WR,B-
+182,SAEVANG  Dante,C,B+,C+,B,C+,B-,B,D,B,D+,C,D-,A+,F,F,75.39772727272727,Speedster,24,2,WR,D+
+183,BOUCARD  Flinn,B+,A-,D-,D-,B+,C+,B,B-,D,B,A,A+,D-,D-,D-,81.95454545454545,Balanced,26,4,WR,B
+184,DICKENSHEETS  Garvin,A-,B+,F,C+,B+,A-,A-,B+,B+,B,C+,D-,F,D+,D-,83.53409090909089,Speedster,26,4,WR,B+
+185,CAI  Pete,D+,B,D-,C-,D,C-,B-,B,C-,A,B-,D,F,C-,F,78.87499999999997,Route Runner,25,2,WR,C+
+186,BARDO  Ari,D+,B-,F,D+,F,B-,D+,D,D+,B,B,B-,A+,B,A,74.21590909090908,Balanced,25,4,WR,D
+187,VIGIL  Rusty,B,A-,D,D-,C,A+,C-,C+,D+,C,C,A-,A,F,B,76.625,Tall,28,7,WR,C-
+188,TRENKLER  Hastings,A-,A-,A,C,B-,A,C-,B,D,B+,C+,D-,A,D,B,82.20454545454545,Tall,27,4,WR,B
+189,ORSETTI  Kim,A+,A+,F,B,D+,C+,C+,A+,B,C+,B-,D,B,D+,B-,82.72727272727272,Speedster,33,12,WR,B
+190,NEMIROVSKY  Harrison,B,A,B+,D,C,B+,A,B,B+,B,C-,A-,F,F,D-,81.35227272727272,Tall,26,5,WR,B
+191,MAGINOT  Park,C-,B+,B,B-,F,B+,C-,C-,B,B,B+,A-,D-,B,F,80.17045454545453,Route Runner,28,7,WR,B-
+192,JOHNSONWILLIAM  Nevins,D,C+,C+,F,D,B,C,B,D,C+,B+,F,B-,F,B+,74.05681818181817,Tall,24,0,WR,D
+193,KADISH  Peirce,B-,B-,B+,C,D-,A,D,A,D+,B+,C+,F,A-,F,A+,78.30681818181817,Tall,29,6,WR,C+
+194,BUTLER  Salomo,B-,B,B+,A,B-,A,C,B+,A-,B+,A,F,D-,F,D-,86.95454545454544,Balanced,25,3,WR,A-
+195,SAPPER  Kane,A,C+,F,F,B+,D,A,C-,A,B+,A-,C-,A+,D-,D-,80.13636363636364,Route Runner,24,2,WR,B-
+196,BARTOSCH  Winthrop,A-,B+,B-,F,C-,C+,C+,C+,C-,B-,B+,F,D,D,C-,78.36363636363637,Route Runner,24,1,WR,C+
+197,BRENTLEY  Georgie,A-,B+,F,F,B,C,B-,B+,B+,B,A,F,A-,F,A+,82.06818181818183,Route Runner,25,1,WR,B
+198,SHIFFLETTE  Tally,C,A+,F,D+,D+,B+,B,B,B,B+,B-,D-,A+,D-,F,82.73863636363635,Tall,27,5,WR,B
+199,HAMREN  Amadeus,A-,B-,B,D-,D+,B-,D,C-,C+,A-,A,D-,F,F,F,79.60227272727272,Route Runner,28,7,WR,B-
+200,SOOKNANAN  Andrew,D,B+,B,A+,D+,B+,B-,C-,A-,B-,C,D+,F,C,D,76.14772727272727,Balanced,26,1,WR,C-
+201,BORNHAUSER  Rayner,C+,B+,F,C,C-,B+,A,A,C-,B,B+,A,A,A,A+,82.28409090909089,Route Runner,26,5,WR,B
+202,TELANDER  Zollie,C-,A,D,A-,D+,B,B+,B,A-,C-,C-,D+,D-,C-,D+,79.31818181818183,Speedster,23,0,WR,B-
+203,OTTINGER  Richardo,A+,C+,D,F,F,C,A+,B-,B+,A-,A-,A+,F,A-,D-,81.65909090909089,Route Runner,22,0,WR,B
+204,MAJERCZAK  Alexander,B+,A-,B,C+,D,B+,C,B-,A,C-,B,C-,D+,C,C-,81.15909090909089,Tall,21,0,WR,B
+205,KRASKY  Merry,C,B,F,F,F,B+,A+,C,C+,B-,B,D-,D+,D-,D-,79.11363636363637,Route Runner,30,9,WR,B-
+206,UDO  Locke,C,A,A+,B-,D,A,C,C-,C-,B-,C+,B,F,B-,D-,79.2272727272727,Speedster,28,4,WR,B-
+207,RITTNER  Barry,C-,A-,D-,D-,F,A-,B-,D+,B,C-,C,A+,A-,A+,A-,74.40909090909092,Tall,22,0,WR,D
+208,MOVSESIAN  Johnny,B-,B,D,B,C+,D+,A-,C-,B+,C+,C-,B-,D-,A-,D,75.76136363636361,Speedster,21,0,WR,D+
+209,JELLEY  Tome,D,A-,F,F,C+,A-,B-,A-,B-,B-,B,C-,C-,D,C-,80.98863636363635,Tall,22,1,WR,B-
+210,RADHAKRISHNAN  Gabriell,B+,B+,F,A-,C+,D+,C+,C-,C-,B,A-,A,D+,A,C,80.55681818181817,Balanced,26,2,WR,B-
+211,BERTSCHY  Bartel,C,B+,D,C,C,D,B,C+,A-,A-,A+,A,F,A+,F,82.01136363636361,Route Runner,23,2,WR,B
+212,LASSABE  Douglas,C,B,B-,C,C+,D+,A-,B+,C-,A-,A-,D,B,D+,A-,80.29545454545455,Route Runner,23,0,WR,B-
+213,BOSSEN  Curt,C-,A,A-,D+,C+,A,A+,B+,B,B,C-,F,A-,D-,B+,81.78409090909092,Tall,22,0,WR,B
+214,ASAD  Neel,C+,A,B,A+,D-,B,C,C-,C+,B+,C-,A-,F,B+,D-,79.69318181818181,Speedster,23,1,WR,B-
+215,TIERNEY  Jeth,A-,A-,A+,C+,C,B-,C+,B,A-,B+,B-,D-,A+,F,A-,82.48863636363636,Speedster,33,10,WR,B
+216,CARBONA  Mathias,A-,C+,B+,F,B+,C,A+,B,C-,A-,A,F,D,F,C,81.78409090909092,Route Runner,30,5,WR,B
+217,MAVIN  Percy,A+,B,A+,F,F,B-,A,D+,B-,C+,D+,B-,D+,B+,D,74.0,Balanced,28,5,WR,D
+218,DAG  Raimund,C-,B+,B-,C+,B,B+,C,C+,B-,C-,D+,B-,F,B-,F,74.30681818181817,Speedster,24,3,WR,D
+219,DICOB  Gardener,C+,A-,A,A+,B+,A,C+,B-,D+,B-,C+,A+,D-,A+,D-,78.19318181818181,Tall,22,0,WR,C+
+220,WEIT  Kelly,A-,B,A,F,D,D+,C-,A-,C+,B,C+,D,F,D-,F,75.48863636363636,Balanced,29,7,WR,D+
+221,PETRACEK  Tull,A,C+,D-,A+,C+,A-,A,C-,D+,B,B-,D+,B-,F,B+,77.63636363636363,Tall,23,1,WR,C
+222,MCCALLUM  Gil,B+,B,B-,F,C+,A,A+,C-,C+,B-,B-,F,D,A+,F,80.19318181818181,Tall,30,7,WR,B-
+223,HENNINGFELD  Tucky,D,A-,A+,F,D+,B,A-,D+,C,B-,B-,D,B,F,A+,76.39772727272728,Tall,28,4,WR,C-
+224,NEEDS  Bary,B-,C+,A-,C-,C,D,B+,B-,C-,B-,B+,A,B-,B+,B+,75.4659090909091,Route Runner,23,2,WR,D+
+225,PENNYWITT  Salem,B,C+,F,C+,F,B,B+,A-,D,A,B-,F,A-,D-,A+,80.0,Balanced,21,0,WR,B-
+226,NEWBY  Jakob,A,B-,B-,F,B+,D+,B+,A,D+,B+,B+,D,D+,D+,D+,78.47727272727273,Route Runner,22,1,WR,C+
+227,KAZMIR  Clancy,B-,C+,D-,C-,F,B+,D+,B+,B,B-,C-,A,B+,F,B-,74.64772727272728,Tall,25,4,WR,D
+228,RAJAH  Kristos,D,B,D-,C+,D-,B-,C-,A-,B-,A,B-,A,D,F,C-,79.82954545454545,Route Runner,24,2,WR,B-
+229,BREHMER  Lucius,B,B-,B-,A,C+,A-,B-,A-,B+,B,B,D+,A,D,A,79.76136363636364,Tall,22,0,WR,B-
+230,RAIDER  Len,A+,B-,B,F,C-,A,B+,A+,B+,A-,D+,D+,B+,C-,A-,80.2840909090909,Balanced,32,8,WR,B-
+231,HERL  Dorian,B-,B-,D-,A+,F,A,A,B+,D+,C,C,D,A-,D-,A-,75.54545454545455,Tall,25,0,WR,D+
+232,GIRODAT  Wittie,B-,B+,A,C+,D-,B-,C-,B,A-,C,D+,F,A,F,A+,75.48863636363636,Speedster,26,4,WR,D+
+233,EHRENFRIED  Michele,A-,B-,B,B-,F,A+,C-,B+,A,D+,B,A+,D-,A,D+,79.48863636363636,Balanced,29,5,WR,B-
+234,NAERT  Tommie,C-,B-,D,D-,C-,B+,C-,A-,D+,C+,B,B-,F,A-,F,75.4659090909091,Tall,27,2,WR,D+
+235,HOFFART  Archon,B+,B,F,D-,C-,C-,D,B,D,B-,B+,D,D-,C-,D-,76.88636363636361,Balanced,25,0,WR,C-
+236,WESSELHOFF  Antony,D,B,C+,D,D,C,A-,B,D,C,B-,D,D-,D+,A+,74.11363636363636,Balanced,29,6,WR,D
+237,KINDLEY  Cyrille,B-,B,F,D+,D,A-,C,C+,B-,B+,C-,D+,F,D+,D-,78.25,Tall,22,1,WR,C+
+238,LUCIC  Hervey,C-,B-,D-,D-,B-,B,C+,B+,C+,A+,B-,B+,F,B,F,79.97727272727273,Balanced,29,5,WR,B-
+239,BLAY  Ewan,C,A,D-,B+,B,A-,C+,C,C,C-,C,F,A,F,B+,78.56818181818181,Speedster,24,2,WR,C+
+240,BENVENUTI  Johnathon,C-,B+,A,C-,F,D+,B,D+,D+,B,A,A-,B+,B,A,76.87499999999999,Balanced,24,0,WR,C-
+241,LACINSKI  Ryan,C+,B+,F,F,D+,C-,C,B-,D+,B-,B,D+,C-,C,D,76.84090909090908,Route Runner,29,5,WR,C-
+242,WADAS  Levi,D+,B+,F,C,B,D+,C,A,B-,B+,B,D,C,F,C,80.125,Route Runner,21,0,WR,B-
+243,LEGASSIE  Oren,B,B+,A,F,F,D+,C-,A,B-,A,B,D-,C-,F,C-,80.0340909090909,Route Runner,26,5,WR,B-
+244,SPITZMILLER  Bela,C,B,A+,F,D+,A-,D+,A-,A-,C+,C+,D-,F,F,F,76.87499999999997,Tall,26,5,WR,C-
+245,PLOMBON  Marlon,B-,B-,F,B-,C,B-,C,B-,B+,A,B+,A-,A+,A,F,81.98863636363636,Route Runner,32,7,WR,B
+246,PERSHING  Easton,A-,A+,D-,D+,C-,B,C-,A+,A,B,C,B+,F,B+,A+,82.0,Tall,22,0,WR,B
+247,TARABAY  Wilhelm,A,A,A+,C+,B-,A,A+,A-,C-,D+,B,B+,B,B+,A,82.37499999999999,Speedster,24,1,WR,B
+248,CHO  Sebastiano,A,B-,F,B-,D-,A+,A-,C-,B,C+,C,A,F,B+,A,78.88636363636364,Balanced,21,0,WR,C+
+249,MILGRAM  Humbert,D+,B,D-,F,C,C+,C-,C+,D+,A-,A-,B+,D,A+,F,78.03409090909092,Route Runner,26,3,WR,C+
+250,GUELDE  Taber,A,B+,A,C-,D,A+,D,D+,D+,B-,D+,D-,D,F,D,76.27272727272725,Tall,22,1,WR,C-
+251,GEROULD  Terencio,B+,A,A,D-,D+,D+,A,D+,C-,B+,A,F,A,A,A,81.04545454545453,Balanced,22,0,WR,B
+252,HICHBORN  Ashton,C+,A-,D-,D+,B,B+,A-,B-,C-,C-,C+,D,A+,D,A,77.82954545454545,Tall,27,4,WR,C
+253,MERLIS  Powell,A+,A,F,B-,B+,C,C+,A-,C-,C,C+,D,F,D-,A,79.2840909090909,Speedster,23,0,WR,B-
+254,WALNER  Taite,A,A,C+,D-,D,B,A-,B+,B-,B,B,A,A,A,A+,81.85227272727272,Balanced,24,2,WR,B
+255,EFFLER  Temp,A-,B,D,A,B-,C+,A,B+,B+,B+,A+,C-,F,C-,F,84.12499999999999,Route Runner,24,0,WR,B+
+256,SMITHMYER  Remus,B+,A,D-,F,D-,B,D,A-,C+,D+,C-,F,C-,F,C-,75.19318181818183,Tall,25,4,WR,D+
+257,SHARIER  Allin,B+,A,B+,C,B-,D+,D+,B-,B-,B,C-,D,B,D+,A-,77.38636363636363,Balanced,25,0,WR,C
+258,BALT  Carlos,B+,B+,A,B,B,C+,C-,A-,A-,B-,D+,C,A+,C-,F,79.05681818181817,Speedster,23,2,WR,B-
+259,ROSEL  Randal,C-,B+,A-,B+,C,C-,C,B+,B-,C-,B-,C,C-,D,C,77.4090909090909,Speedster,30,7,WR,C
+260,RUSKO  Randolf,D,B,A,B-,B-,A-,A+,D+,A-,B-,B-,A,F,B+,F,79.97727272727272,Balanced,27,6,WR,B-
+261,ZIELONKA  Saunder,C-,B,A,D,C-,B,D,B+,A+,B,A-,D,D-,F,D-,81.31818181818181,Balanced,21,0,WR,B
+262,GIRLINGHOUSE  Benn,B+,B,B-,D,C-,B+,D,A,C+,A,A,C-,D,F,F,84.47727272727273,Balanced,25,2,WR,B+
+263,BADAWI  Mickey,B,A-,F,B-,C-,D+,D+,A,D+,B,C-,B,D,A,D,77.14772727272727,Balanced,25,4,WR,C
+264,FORDER  Janos,A-,B,A-,C+,D-,C-,C+,B-,D,B,A,F,A+,F,F,80.04545454545455,Route Runner,28,7,WR,B-
+265,SEELBACH  Ephrayim,A,B+,B,F,D+,B,D+,D+,A,B-,B-,D-,F,D,F,78.3522727272727,Route Runner,22,0,WR,C+
+266,RISS  Delbert,A+,C+,F,B-,B,D+,D+,D,A,A-,A,F,A+,A-,A,80.23863636363635,Route Runner,27,4,WR,B-
+267,MACWILLIAMS  Vito,C,B+,F,B,F,B+,C+,C,C-,C+,B+,A,B+,A+,B+,78.55681818181817,Speedster,24,2,WR,C+
+268,GILLES  Dougie,D+,B-,A-,A+,B-,D+,C+,B-,B,B+,A,F,C+,A,B,76.5909090909091,Balanced,21,0,WR,C-
+269,NYARI  Andros,A-,B-,B-,C+,C+,D,C-,A-,C+,B-,B-,A,F,A,D+,75.63636363636364,Balanced,21,0,WR,D+
+270,FEUER  Barr,C,A-,F,D,D-,B+,B+,B+,C,A,B+,B+,A,A+,F,83.49999999999999,Balanced,24,0,WR,B+
+271,DENEKE  Jae,C+,C+,A-,A+,C+,B-,B+,B,B-,A,B-,D,D+,F,D+,78.77272727272727,Route Runner,26,2,WR,C+
+272,KRENIK  Stanton,C-,A,B+,D+,C+,B+,B+,D,C+,B+,C-,B+,B+,A-,A,77.54545454545455,Tall,27,3,WR,C
+273,SAMBLANET  Jermain,D+,A,D,A+,B,A,A,B+,C+,B+,B+,A,F,A,F,83.27272727272725,Tall,22,1,WR,B+
+274,OBERENDER  Lucio,A,A-,F,C+,D-,B,C,B-,D,C,B+,F,B+,A+,A,78.72727272727273,Speedster,24,0,WR,C+
+275,MOSKOW  Hadleigh,D+,A,D-,D+,C-,B,A,C,B+,B-,C-,C,D-,C-,D-,79.82954545454545,Tall,26,3,WR,B-
+276,PRUITT  Simon,A,B-,F,F,C-,D,A-,C,B+,B+,C+,B,D+,B+,F,76.67045454545456,Balanced,25,0,WR,C-
+277,PAETZ  Nunzio,A-,C+,A-,D-,D,C,A,A-,D,A-,B+,F,F,D,F,80.10227272727272,Route Runner,25,3,WR,B-
+278,ROADMAN  Georgy,D,A-,B+,C+,C+,B+,A-,B-,B,C,C-,B,A,B,A-,77.17045454545455,Speedster,25,2,WR,C
+279,SAP  Hailey,B+,A-,D,D+,B+,A-,A,B,A+,B+,B,A-,F,A-,F,85.92045454545453,Tall,25,0,WR,A-
+280,SHELFORD  Tomkin,D,B+,D,C+,F,C+,C,D+,C,A,B-,D-,A-,D-,A,78.51136363636361,Route Runner,21,0,WR,C+
+281,CURY  Petey,D,C+,C+,F,D,B-,B+,D+,B+,B-,A,D-,F,F,D-,77.0340909090909,Route Runner,23,1,WR,C
+282,BUELIN  Reynolds,A-,B+,C+,C,B,C-,C+,A,B,C-,C,F,A+,F,F,76.06818181818181,Speedster,22,1,WR,C-
+283,BOWMASTER  Quentin,D,B+,A-,C,B,B,C,D+,A,B+,D+,F,F,D-,F,77.53409090909089,Speedster,26,4,WR,C
+284,VANDELLEN  Shelley,D+,A+,F,B+,D+,C-,A,D+,C+,B-,B-,F,F,F,F,79.32954545454544,Speedster,28,4,WR,B-
+285,CIOLLI  Pepito,A,B+,C+,D+,C,A,B+,B+,B+,B+,C,D-,B+,D-,A-,82.70454545454545,Tall,26,1,WR,B
+286,LAHNA  Paten,D+,B,B+,D+,D,B,A-,B-,D+,B,A-,A,A-,F,B+,79.82954545454544,Route Runner,21,0,WR,B-
+287,GORDE  Carl,C-,A+,B,A+,D-,B+,B-,C-,C,A+,C-,A,A-,F,B,82.24999999999999,Balanced,33,8,WR,B
+288,MARONGE  Lonny,A+,B-,B,C+,F,D,B-,C+,A-,A-,B-,A-,D+,B+,D,78.5909090909091,Route Runner,27,6,WR,C+
+289,HOHE  Geraldo,A,A,A+,A-,D-,A-,B,C+,B+,D+,C,A-,F,F,A,79.2840909090909,Speedster,23,2,WR,B-
+290,LEVERT  Olaf,A,A,B+,F,C,B,C,D,C,B+,B+,D+,A-,C-,C+,80.23863636363637,Balanced,32,11,WR,B-
+291,PARRINGTON  Noach,B+,B+,B+,D,C+,B,A+,B-,B-,A,A-,F,D-,F,D,85.86363636363636,Route Runner,25,1,WR,A-
+292,PETROCCHI  Heathcliff,B-,A-,B,C-,D,B+,A-,B+,D+,C,D+,A,B+,B,A,76.02272727272727,Tall,22,1,WR,C-
+293,BERKEY  Barde,C-,A-,A-,B-,B,B+,A-,C+,C-,B,B-,D,B+,D+,B-,81.42045454545453,Speedster,25,3,WR,B
+294,TRIZZINO  Gale,D,C+,A+,D,D+,D,B-,D,D+,A-,C+,D,C-,D-,D-,72.65909090909089,Balanced,23,0,WR,F
+295,YUKSEL  Joel,C-,A,A-,A+,B+,B-,C,B+,D+,C,B+,F,F,D-,F,81.42045454545455,Speedster,24,2,WR,B
+296,BRUCKMAN  Ernst,C+,A,B+,C+,D+,D,A,B+,C+,C-,C,F,B+,D-,A+,75.79545454545453,Speedster,28,7,WR,D+
+297,FINWALL  Harrison,C,C+,A-,C+,F,C,B-,A-,A-,A+,B+,B,D-,B+,F,81.46590909090911,Route Runner,24,1,WR,B
+298,BARBIERE  Krishna,C+,B+,C+,D-,B-,B-,C,A,D+,A,A-,F,A,F,F,82.1022727272727,Route Runner,34,10,WR,B
+299,HEIDLER  Albert,B+,B-,B+,C+,B-,D+,D+,C-,D,B,A-,A,D-,A-,D+,76.74999999999999,Route Runner,26,4,WR,C-
+300,REGINO  West,B,B,B-,C+,B-,B-,A,C-,B-,A+,B,F,A,A+,F,82.7159090909091,Route Runner,29,4,WR,B
+301,KOMAREK  Samuele,C-,B+,B-,D,D-,A-,B+,B,C,C+,C,F,C-,D,D,77.17045454545453,Tall,27,6,WR,C
+302,ALTLAND  Caldwell,B+,B-,D-,A,D+,D,C-,B-,A-,A+,A-,B+,A-,B,A-,78.23863636363636,Balanced,27,6,WR,C+
+303,SROUR  Andri,B+,B+,A,F,F,B+,C-,D,B+,B,A,B+,C-,A,D-,81.24999999999999,Route Runner,24,2,WR,B
+304,CARSTON  Wally,B+,C+,A-,D,C,A-,C+,D,B-,C+,B+,D-,A-,F,A,77.3409090909091,Tall,29,6,WR,C
+305,STRATTAN  Martainn,B-,B,B,B,D+,C+,B,C-,B+,B-,A,D-,F,F,F,81.28409090909089,Balanced,25,1,WR,B
+306,RAMPRASAD  Ben,D,A+,D-,C-,D,D+,B+,C,C+,A-,B,D,F,D-,F,80.22727272727272,Balanced,28,4,WR,B-
+307,CASTRUCCI  Evan,A-,C+,F,A,D,C-,B,A,B-,D+,B,B+,A,A,A-,76.19318181818183,Balanced,26,5,WR,C-
+308,WINKELSPECHT  Orlando,A,B+,F,F,B+,A-,B-,B+,A-,B+,C+,D+,B+,D,B-,81.99999999999999,Balanced,23,0,WR,B
+309,SUEYOSHI  Lex,A-,B,B+,F,D+,D,B-,D+,B,B-,B-,A-,F,F,F,73.74999999999997,Balanced,28,4,WR,D-
+310,GUMMOW  Drake,D,A-,F,C-,D-,B+,A+,C-,B,C,C-,A,D,D-,C,76.68181818181819,Tall,25,4,WR,C-
+311,STANDINGBEAR  Oswald,B-,A+,D,F,C+,A-,B,B-,B,C,B,D-,D+,F,D,81.23863636363636,Tall,23,2,WR,B
+312,AMADEI  Ricardo,C+,B,A+,B+,D+,C-,C+,C-,B,A,B,A-,A,B+,F,80.2840909090909,Balanced,28,6,WR,B-
+313,VANAERNAM  Willard,B-,A,F,B,C-,C+,A-,D,A-,C,C,B,D-,B-,D,78.20454545454545,Balanced,29,7,WR,C+
+314,EBERSBERGER  Gail,B,A,B,F,D-,A-,B+,D+,A-,C-,B-,D+,D+,D,D+,78.61363636363636,Balanced,32,7,WR,C+
+315,KUEPER  Forrest,A-,B-,B+,A+,D,D,C-,C+,B,A-,C,D+,A+,C-,A-,74.98863636363635,Balanced,26,5,WR,D
+316,GUL  Lorne,D+,B,B-,B+,B-,A-,C+,C-,A,A-,C,A+,D-,A-,F,80.02272727272725,Balanced,27,4,WR,B-
+317,KREIBICH  Christophe,B,B,D,C+,B+,A-,B,C+,A-,B,B,D+,F,F,D,83.7159090909091,Tall,23,0,WR,B+
+318,COULTON  Sammy,C-,B+,B+,B,D-,A-,C+,A-,B,C,C,F,F,F,A+,78.06818181818183,Speedster,28,5,WR,C+
+319,AYE  Durward,B+,A-,A+,C,B,D,C-,D,C-,A-,C-,F,B,D+,A-,75.69318181818181,Balanced,25,1,WR,D+

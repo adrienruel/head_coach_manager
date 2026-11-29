@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete (Big Play),Seahawks,1,10,25,64,"{'Seahawks': 0, 'Saints': 0}",39,11
+2,1,14:17,37,pass,Pass Complete,Seahawks,2,10,64,64,"{'Seahawks': 0, 'Saints': 0}",0,10
+3,1,13:40,53,pass,Pass Complete,Seahawks,3,10,64,64,"{'Seahawks': 0, 'Saints': 0}",0,11
+4,1,12:47,49,run,Run,Seahawks,1,10,64,77,"{'Seahawks': 0, 'Saints': 0}",13,11
+5,1,11:58,36,run,Run,Seahawks,2,1,77,86,"{'Seahawks': 0, 'Saints': 0}",9,11
+6,1,11:22,44,run,Run,Seahawks,1,10,86,98,"{'Seahawks': 0, 'Saints': 0}",12,11
+7,1,10:38,42,run,Run,Seahawks,1,10,98,25,"{'Seahawks': 7, 'Saints': 0}",14,10
+8,1,09:56,7,pass,Pass Incomplete,Saints,2,10,25,25,"{'Seahawks': 7, 'Saints': 0}",0,11
+9,1,09:49,37,run,Run,Saints,1,10,25,39,"{'Seahawks': 7, 'Saints': 0}",14,11
+10,1,09:12,39,pass,Pass Complete,Saints,2,10,39,39,"{'Seahawks': 7, 'Saints': 0}",0,11
+11,1,08:33,6,pass,Pass Incomplete,Saints,3,10,39,39,"{'Seahawks': 7, 'Saints': 0}",0,10
+12,1,08:27,45,run,Run,Saints,4,3,39,46,"{'Seahawks': 7, 'Saints': 0}",7,11
+13,1,07:42,7,punt,Punt Touchback,Saints,1,10,46,20,"{'Seahawks': 7, 'Saints': 0}",0,22
+14,1,07:35,50,run,Run,Seahawks,1,10,20,40,"{'Seahawks': 7, 'Saints': 0}",20,10
+15,1,06:45,10,pass,Pass Incomplete,Seahawks,2,10,40,40,"{'Seahawks': 7, 'Saints': 0}",0,10
+16,1,06:35,31,run,Run,Seahawks,3,1,40,49,"{'Seahawks': 7, 'Saints': 0}",9,11
+17,1,06:04,35,run,Run,Seahawks,1,10,49,68,"{'Seahawks': 7, 'Saints': 0}",19,22
+18,1,05:29,30,run,Run,Seahawks,2,2,68,76,"{'Seahawks': 7, 'Saints': 0}",8,10
+19,1,04:59,45,pass,Pass Complete,Seahawks,3,2,76,76,"{'Seahawks': 7, 'Saints': 0}",0,11
+20,1,04:14,6,pass,Pass Incomplete,Seahawks,4,2,76,76,"{'Seahawks': 7, 'Saints': 0}",0,11
+21,1,04:08,47,pass,Pass Complete,Seahawks,1,10,76,79,"{'Seahawks': 7, 'Saints': 0}",3,11
+22,1,03:21,55,pass,Pass Complete,Seahawks,2,10,79,79,"{'Seahawks': 7, 'Saints': 0}",0,10
+23,1,02:26,39,run,Run,Seahawks,1,10,79,89,"{'Seahawks': 7, 'Saints': 0}",10,11
+24,1,01:47,39,run,Run,Seahawks,1,10,89,25,"{'Seahawks': 14, 'Saints': 0}",15,11
+25,1,01:08,45,run,Run,Saints,1,10,25,36,"{'Seahawks': 14, 'Saints': 0}",11,11
+26,1,00:23,46,run,Run,Saints,1,10,36,47,"{'Seahawks': 14, 'Saints': 0}",11,11
+27,2,15:00,7,pass,Pass Incomplete,Saints,2,10,47,47,"{'Seahawks': 14, 'Saints': 0}",0,10
+28,2,14:53,41,pass,Pass Complete,Saints,3,3,47,54,"{'Seahawks': 14, 'Saints': 0}",7,11
+29,2,14:12,41,pass,Pass Complete,Saints,4,3,54,54,"{'Seahawks': 14, 'Saints': 0}",0,22
+30,2,13:31,7,punt,Punt Touchback,Saints,1,10,54,20,"{'Seahawks': 14, 'Saints': 0}",0,11
+31,2,13:24,10,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Seahawks': 14, 'Saints': 0}",0,11
+32,2,13:14,50,pass,Pass Complete,Seahawks,3,10,20,20,"{'Seahawks': 14, 'Saints': 0}",0,10
+33,2,12:24,44,run,Run,Seahawks,1,10,20,33,"{'Seahawks': 14, 'Saints': 0}",13,10
+34,2,11:40,38,run,Run,Seahawks,1,10,33,43,"{'Seahawks': 14, 'Saints': 0}",10,11
+35,2,11:02,35,run,Run,Seahawks,1,10,43,57,"{'Seahawks': 14, 'Saints': 0}",14,10
+36,2,10:27,43,run,Run,Seahawks,1,10,57,74,"{'Seahawks': 14, 'Saints': 0}",17,11
+37,2,09:44,7,pass,Pass Incomplete,Seahawks,2,10,74,74,"{'Seahawks': 14, 'Saints': 0}",0,11
+38,2,09:37,41,run,Run,Seahawks,3,2,74,82,"{'Seahawks': 14, 'Saints': 0}",8,10
+39,2,08:56,49,run,Run,Seahawks,1,10,82,98,"{'Seahawks': 14, 'Saints': 0}",16,11
+40,2,08:07,6,pass,Pass Incomplete,Seahawks,2,10,98,98,"{'Seahawks': 14, 'Saints': 0}",0,11
+41,2,08:01,37,pass,Pass Complete (Big Play),Seahawks,1,10,98,25,"{'Seahawks': 21, 'Saints': 0}",30,11
+42,2,07:24,8,pass,Pass Incomplete,Saints,2,10,25,25,"{'Seahawks': 21, 'Saints': 0}",0,11
+43,2,07:16,8,pass,Pass Incomplete,Saints,3,10,25,25,"{'Seahawks': 21, 'Saints': 0}",0,10
+44,2,07:08,10,pass,Pass Incomplete,Saints,4,10,25,25,"{'Seahawks': 21, 'Saints': 0}",0,10
+45,2,06:58,6,punt,Punt Touchback,Saints,1,10,25,20,"{'Seahawks': 21, 'Saints': 0}",0,10
+46,2,06:52,8,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Seahawks': 21, 'Saints': 0}",0,11
+47,2,06:44,38,pass,Pass Complete,Seahawks,3,10,20,20,"{'Seahawks': 21, 'Saints': 0}",0,11
+48,2,06:06,10,pass,Pass Incomplete,Seahawks,4,10,20,20,"{'Seahawks': 21, 'Saints': 0}",0,10
+49,2,05:56,10,punt,Punt landed at 97,Seahawks,1,10,20,3,"{'Seahawks': 21, 'Saints': 0}",0,11
+50,2,05:46,9,pass,Pass Incomplete,Saints,2,10,3,3,"{'Seahawks': 21, 'Saints': 0}",0,11
+51,2,05:37,44,pass,Pass Complete,Saints,3,10,3,3,"{'Seahawks': 21, 'Saints': 0}",0,11
+52,2,04:53,47,run,Run,Saints,1,10,3,13,"{'Seahawks': 21, 'Saints': 0}",10,11
+53,2,04:06,44,run,Run,Saints,1,10,13,25,"{'Seahawks': 21, 'Saints': 0}",12,10
+54,2,03:22,7,pass,Pass Incomplete,Saints,2,10,25,25,"{'Seahawks': 21, 'Saints': 0}",0,11
+55,2,03:15,49,pass,Pass Complete,Saints,3,7,25,28,"{'Seahawks': 21, 'Saints': 0}",3,11
+56,2,02:26,46,run,Run,Saints,1,10,28,37,"{'Seahawks': 21, 'Saints': 0}",9,11
+57,2,01:40,47,run,Run,Saints,2,1,37,46,"{'Seahawks': 21, 'Saints': 0}",9,11
+58,2,00:53,8,pass,Pass Incomplete,Saints,3,1,46,46,"{'Seahawks': 21, 'Saints': 0}",0,11
+59,2,00:45,49,pass,Pass Complete (Big Play),Saints,1,10,46,69,"{'Seahawks': 21, 'Saints': 0}",23,22
+60,3,15:00,10,pass,Pass Incomplete,Saints,2,10,69,69,"{'Seahawks': 21, 'Saints': 0}",0,10
+61,3,14:50,37,pass,Pass Complete,Saints,3,10,69,69,"{'Seahawks': 21, 'Saints': 0}",0,11
+62,3,14:13,43,run,Run,Saints,4,1,69,78,"{'Seahawks': 21, 'Saints': 0}",9,11
+63,3,13:30,47,run,Run,Saints,1,10,78,90,"{'Seahawks': 21, 'Saints': 0}",12,11
+64,3,12:43,5,pass,Pass Incomplete,Saints,2,10,90,90,"{'Seahawks': 21, 'Saints': 0}",0,11
+65,3,12:38,9,pass,Pass Incomplete,Saints,3,10,90,90,"{'Seahawks': 21, 'Saints': 0}",0,11
+66,3,12:29,38,run,Run,Saints,1,10,90,25,"{'Seahawks': 21, 'Saints': 7}",11,11
+67,3,11:51,45,pass,Pass Complete,Seahawks,2,10,25,25,"{'Seahawks': 21, 'Saints': 7}",0,11
+68,3,11:06,41,run,Run,Seahawks,1,10,25,39,"{'Seahawks': 21, 'Saints': 7}",14,11
+69,3,10:25,30,run,Run,Seahawks,2,1,39,48,"{'Seahawks': 21, 'Saints': 7}",9,11
+70,3,09:55,38,pass,Pass Complete,Seahawks,3,1,48,48,"{'Seahawks': 21, 'Saints': 7}",0,12
+71,3,09:17,36,run,Run,Seahawks,1,10,48,65,"{'Seahawks': 21, 'Saints': 7}",17,12
+72,3,08:41,35,run,Run,Seahawks,1,10,65,78,"{'Seahawks': 21, 'Saints': 7}",13,10
+73,3,08:06,35,run,Run,Seahawks,1,10,78,89,"{'Seahawks': 21, 'Saints': 7}",11,11
+74,3,07:31,35,run,Run,Seahawks,1,10,89,25,"{'Seahawks': 28, 'Saints': 7}",12,10
+75,3,06:56,40,pass,Pass Complete (Big Play),Saints,1,10,25,66,"{'Seahawks': 28, 'Saints': 7}",41,11
+76,3,06:16,8,pass,Pass Incomplete,Saints,2,10,66,66,"{'Seahawks': 28, 'Saints': 7}",0,10
+77,3,06:08,10,pass,Pass Incomplete,Saints,3,10,66,66,"{'Seahawks': 28, 'Saints': 7}",0,11
+78,3,05:58,33,run,Run,Saints,4,4,66,72,"{'Seahawks': 28, 'Saints': 7}",6,11
+79,3,05:25,8,kick,Field Goal Good,Saints,1,10,72,25,"{'Seahawks': 28, 'Saints': 10}",0,11
+80,3,05:17,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Seahawks': 28, 'Saints': 10}",0,11
+81,3,05:08,45,run,Run,Seahawks,1,10,25,40,"{'Seahawks': 28, 'Saints': 10}",15,11
+82,3,04:23,6,pass,Pass Incomplete,Seahawks,2,10,40,40,"{'Seahawks': 28, 'Saints': 10}",0,10
+83,3,04:17,8,pass,Pass Incomplete,Seahawks,3,10,40,40,"{'Seahawks': 28, 'Saints': 10}",0,11
+84,3,04:09,37,pass,Pass Complete,Seahawks,4,10,40,40,"{'Seahawks': 28, 'Saints': 10}",0,11
+85,3,03:32,8,punt,Punt Touchback,Seahawks,1,10,40,20,"{'Seahawks': 28, 'Saints': 10}",0,10
+86,3,03:24,9,pass,Pass Incomplete,Saints,2,10,20,20,"{'Seahawks': 28, 'Saints': 10}",0,11
+87,3,03:15,9,pass,Pass Incomplete,Saints,3,10,20,20,"{'Seahawks': 28, 'Saints': 10}",0,11
+88,3,03:06,8,pass,Pass Incomplete,Saints,4,10,20,20,"{'Seahawks': 28, 'Saints': 10}",0,11
+89,3,02:58,7,punt,Punt landed at 98,Saints,1,10,20,2,"{'Seahawks': 28, 'Saints': 10}",0,11
+90,3,02:51,43,pass,Pass Complete,Seahawks,2,10,2,2,"{'Seahawks': 28, 'Saints': 10}",0,11
+91,3,02:08,44,run,Run,Seahawks,1,10,2,15,"{'Seahawks': 28, 'Saints': 10}",13,11
+92,3,01:24,30,run,Run,Seahawks,1,10,15,26,"{'Seahawks': 28, 'Saints': 10}",11,11
+93,3,00:54,6,pass,Pass Incomplete,Seahawks,2,10,26,26,"{'Seahawks': 28, 'Saints': 10}",0,10
+94,3,00:48,49,pass,Pass Complete,Seahawks,3,10,26,26,"{'Seahawks': 28, 'Saints': 10}",0,11
+95,4,15:00,40,pass,Pass Complete (Big Play),Seahawks,1,10,26,53,"{'Seahawks': 28, 'Saints': 10}",27,11
+96,4,14:20,45,run,Run,Seahawks,1,10,53,65,"{'Seahawks': 28, 'Saints': 10}",12,10
+97,4,13:35,40,run,Run,Seahawks,1,10,65,80,"{'Seahawks': 28, 'Saints': 10}",15,11
+98,4,12:55,49,pass,Pass Complete,Seahawks,2,10,80,80,"{'Seahawks': 28, 'Saints': 10}",0,11
+99,4,12:06,42,pass,Pass Complete,Seahawks,3,10,80,80,"{'Seahawks': 28, 'Saints': 10}",0,11
+100,4,11:24,10,pass,Pass Incomplete,Seahawks,4,10,80,80,"{'Seahawks': 28, 'Saints': 10}",0,11
+101,4,11:14,8,kick,Field Goal Good,Seahawks,1,10,80,25,"{'Seahawks': 31, 'Saints': 10}",0,10
+102,4,11:06,10,pass,Pass Incomplete,Saints,2,10,25,25,"{'Seahawks': 31, 'Saints': 10}",0,10
+103,4,10:56,32,run,Run,Saints,3,1,25,34,"{'Seahawks': 31, 'Saints': 10}",9,10
+104,4,10:24,8,pass,Pass Incomplete,Saints,4,1,34,34,"{'Seahawks': 31, 'Saints': 10}",0,22
+105,4,10:16,45,run,Run,Saints,1,10,34,58,"{'Seahawks': 31, 'Saints': 10}",24,22
+106,4,09:31,31,run,Run,Saints,1,10,58,73,"{'Seahawks': 31, 'Saints': 10}",15,11
+107,4,09:00,53,pass,Pass Complete,Saints,2,10,73,73,"{'Seahawks': 31, 'Saints': 10}",0,11
+108,4,08:07,36,run,Run,Saints,3,1,73,82,"{'Seahawks': 31, 'Saints': 10}",9,11
+109,4,07:31,10,pass,Pass Incomplete,Saints,4,1,82,82,"{'Seahawks': 31, 'Saints': 10}",0,11
+110,4,07:21,48,pass,Pass Complete,Saints,1,10,82,18,"{'Seahawks': 31, 'Saints': 10}",0,11
+111,4,06:33,9,pass,Pass Incomplete,Seahawks,2,10,18,18,"{'Seahawks': 31, 'Saints': 10}",0,11
+112,4,06:24,48,run,Run,Seahawks,1,10,18,33,"{'Seahawks': 31, 'Saints': 10}",15,11
+113,4,05:36,35,run,Run,Seahawks,1,10,33,48,"{'Seahawks': 31, 'Saints': 10}",15,10
+114,4,05:01,8,pass,Pass Incomplete,Seahawks,2,10,48,48,"{'Seahawks': 31, 'Saints': 10}",0,11
+115,4,04:53,38,pass,Pass Complete,Seahawks,3,5,48,53,"{'Seahawks': 31, 'Saints': 10}",5,11
+116,4,04:15,43,pass,Pass Complete,Seahawks,4,5,53,53,"{'Seahawks': 31, 'Saints': 10}",0,11
+117,4,03:32,9,punt,Punt Touchback,Seahawks,1,10,53,20,"{'Seahawks': 31, 'Saints': 10}",0,11
+118,4,03:23,6,pass,Pass Incomplete,Saints,2,10,20,20,"{'Seahawks': 31, 'Saints': 10}",0,10
+119,4,03:17,43,run,Run,Saints,1,10,20,30,"{'Seahawks': 31, 'Saints': 10}",10,11
+120,4,02:34,9,pass,Pass Incomplete,Saints,2,10,30,30,"{'Seahawks': 31, 'Saints': 10}",0,11
+121,4,02:25,44,pass,Pass Complete,Saints,3,10,30,30,"{'Seahawks': 31, 'Saints': 10}",0,11
+122,4,01:41,10,pass,Pass Incomplete,Saints,4,10,30,30,"{'Seahawks': 31, 'Saints': 10}",0,10
+123,4,01:31,7,punt,Punt Touchback,Saints,1,10,30,20,"{'Seahawks': 31, 'Saints': 10}",0,11
+124,4,01:24,35,pass,Pass Complete,Seahawks,2,10,20,20,"{'Seahawks': 31, 'Saints': 10}",0,10
+125,4,00:49,34,run,Run,Seahawks,1,10,20,33,"{'Seahawks': 31, 'Saints': 10}",13,10
+126,4,00:15,9,pass,Pass Incomplete,Seahawks,2,10,33,33,"{'Seahawks': 31, 'Saints': 10}",0,11
+127,4,00:06,39,run,Run,Seahawks,1,10,33,49,"{'Seahawks': 31, 'Saints': 10}",16,11

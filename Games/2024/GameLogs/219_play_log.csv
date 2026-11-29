@@ -1,0 +1,114 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,run,Run,Seahawks,2,1,25,34,"{'Seahawks': 0, 'Lions': 0}",9,10
+2,1,14:12,44,run,Run,Seahawks,1,10,34,45,"{'Seahawks': 0, 'Lions': 0}",11,11
+3,1,13:28,45,pass,Pass Complete,Seahawks,2,10,45,45,"{'Seahawks': 0, 'Lions': 0}",0,10
+4,1,12:43,39,run,Run,Seahawks,1,10,45,61,"{'Seahawks': 0, 'Lions': 0}",16,11
+5,1,12:04,8,pass,Pass Incomplete,Seahawks,2,10,61,61,"{'Seahawks': 0, 'Lions': 0}",0,10
+6,1,11:56,43,pass,Pass Complete,Seahawks,3,10,61,61,"{'Seahawks': 0, 'Lions': 0}",0,11
+7,1,11:13,43,run,Run,Seahawks,1,10,61,77,"{'Seahawks': 0, 'Lions': 0}",16,11
+8,1,10:30,8,pass,Pass Incomplete,Seahawks,2,10,77,77,"{'Seahawks': 0, 'Lions': 0}",0,11
+9,1,10:22,54,pass,Pass Complete,Seahawks,3,10,77,77,"{'Seahawks': 0, 'Lions': 0}",0,11
+10,1,09:28,50,run,Run,Seahawks,1,10,77,87,"{'Seahawks': 0, 'Lions': 0}",10,10
+11,1,08:38,54,pass,Pass Complete,Seahawks,2,10,87,87,"{'Seahawks': 0, 'Lions': 0}",0,10
+12,1,07:44,43,run,Run,Seahawks,1,10,87,25,"{'Seahawks': 7, 'Lions': 0}",17,10
+13,1,07:01,37,run,Run,Lions,2,1,25,34,"{'Seahawks': 7, 'Lions': 0}",9,11
+14,1,06:24,35,run,Run,Lions,1,10,34,40,"{'Seahawks': 7, 'Lions': 0}",6,12
+15,1,05:49,10,pass,Pass Incomplete,Lions,2,10,40,40,"{'Seahawks': 7, 'Lions': 0}",0,11
+16,1,05:39,42,pass,Pass Complete,Lions,3,10,40,40,"{'Seahawks': 7, 'Lions': 0}",0,10
+17,1,04:57,10,pass,Pass Incomplete,Lions,4,10,40,40,"{'Seahawks': 7, 'Lions': 0}",0,11
+18,1,04:47,9,punt,Punt Touchback,Lions,1,10,40,20,"{'Seahawks': 7, 'Lions': 0}",0,11
+19,1,04:38,35,run,Run,Seahawks,1,10,20,35,"{'Seahawks': 7, 'Lions': 0}",15,11
+20,1,04:03,51,pass,Pass Complete (Big Play),Seahawks,1,10,35,54,"{'Seahawks': 7, 'Lions': 0}",19,11
+21,1,03:12,39,run,Run,Seahawks,2,2,54,62,"{'Seahawks': 7, 'Lions': 0}",8,11
+22,1,02:33,37,run,Run,Seahawks,3,1,62,63,"{'Seahawks': 7, 'Lions': 0}",1,12
+23,1,01:56,9,pass,Pass Incomplete,Seahawks,4,1,63,63,"{'Seahawks': 7, 'Lions': 0}",0,22
+24,1,01:47,6,pass,Pass Incomplete,Seahawks,1,10,63,37,"{'Seahawks': 7, 'Lions': 0}",0,12
+25,1,01:41,53,pass,Pass Complete,Lions,2,10,37,37,"{'Seahawks': 7, 'Lions': 0}",0,11
+26,1,00:48,43,pass,Pass Complete,Lions,3,10,37,37,"{'Seahawks': 7, 'Lions': 0}",0,11
+27,1,00:05,46,run,Run,Lions,4,1,37,46,"{'Seahawks': 7, 'Lions': 0}",9,11
+28,2,15:00,41,run,Run,Lions,1,10,46,62,"{'Seahawks': 7, 'Lions': 0}",16,11
+29,2,14:19,5,pass,Pass Incomplete,Lions,2,10,62,62,"{'Seahawks': 7, 'Lions': 0}",0,11
+30,2,14:14,34,run,Run,Lions,3,2,62,70,"{'Seahawks': 7, 'Lions': 0}",8,10
+31,2,13:40,50,pass,Pass Complete,Lions,4,2,70,70,"{'Seahawks': 7, 'Lions': 0}",0,22
+32,2,12:50,6,pass,Pass Incomplete,Lions,1,10,70,30,"{'Seahawks': 7, 'Lions': 0}",0,12
+33,2,12:44,42,run,Run,Seahawks,1,10,30,42,"{'Seahawks': 7, 'Lions': 0}",12,11
+34,2,12:02,40,pass,Pass Complete,Seahawks,2,10,42,42,"{'Seahawks': 7, 'Lions': 0}",0,11
+35,2,11:22,5,pass,Pass Incomplete,Seahawks,3,10,42,42,"{'Seahawks': 7, 'Lions': 0}",0,10
+36,2,11:17,40,run,Run,Seahawks,1,10,42,57,"{'Seahawks': 7, 'Lions': 0}",15,10
+37,2,10:37,48,run,Run,Seahawks,1,10,57,71,"{'Seahawks': 7, 'Lions': 0}",14,10
+38,2,09:49,43,run,Run,Seahawks,1,10,71,83,"{'Seahawks': 7, 'Lions': 0}",12,11
+39,2,09:06,44,pass,Pass Complete,Seahawks,2,10,83,83,"{'Seahawks': 7, 'Lions': 0}",0,10
+40,2,08:22,39,pass,Pass Complete,Seahawks,3,10,83,83,"{'Seahawks': 7, 'Lions': 0}",0,11
+41,2,07:43,40,pass,Pass Complete (Big Play),Seahawks,1,10,83,25,"{'Seahawks': 14, 'Lions': 0}",40,11
+42,2,07:03,8,pass,Pass Incomplete,Lions,2,10,25,25,"{'Seahawks': 14, 'Lions': 0}",0,11
+43,2,06:55,50,pass,Pass Complete,Lions,3,10,25,25,"{'Seahawks': 14, 'Lions': 0}",0,11
+44,2,06:05,40,run,Run,Lions,1,10,25,47,"{'Seahawks': 14, 'Lions': 0}",22,11
+45,2,05:25,37,pass,Pass Complete,Lions,2,10,47,47,"{'Seahawks': 14, 'Lions': 0}",0,11
+46,2,04:48,7,pass,Pass Incomplete,Lions,3,10,47,47,"{'Seahawks': 14, 'Lions': 0}",0,10
+47,2,04:41,31,run,Run,Lions,1,10,47,63,"{'Seahawks': 14, 'Lions': 0}",16,11
+48,2,04:10,35,pass,Pass Complete,Lions,2,6,63,67,"{'Seahawks': 14, 'Lions': 0}",4,10
+49,2,03:35,10,pass,Pass Incomplete,Lions,3,6,67,67,"{'Seahawks': 14, 'Lions': 0}",0,11
+50,2,03:25,31,run,Run,Lions,1,10,67,73,"{'Seahawks': 14, 'Lions': 0}",6,11
+51,2,02:54,40,pass,Pass Complete,Lions,2,10,73,73,"{'Seahawks': 14, 'Lions': 0}",0,11
+52,2,02:14,55,pass,Pass Complete,Lions,3,10,73,73,"{'Seahawks': 14, 'Lions': 0}",0,10
+53,2,01:19,42,run,Run,Lions,1,10,73,88,"{'Seahawks': 14, 'Lions': 0}",15,10
+54,2,00:37,6,pass,Pass Incomplete,Lions,2,10,88,88,"{'Seahawks': 14, 'Lions': 0}",0,11
+55,2,00:31,30,run,Run,Lions,1,10,88,25,"{'Seahawks': 14, 'Lions': 7}",13,11
+56,2,00:01,6,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Seahawks': 14, 'Lions': 7}",0,11
+57,3,15:00,10,pass,Pass Incomplete,Seahawks,3,10,25,25,"{'Seahawks': 14, 'Lions': 7}",0,10
+58,3,14:50,39,run,Run,Seahawks,1,10,25,39,"{'Seahawks': 14, 'Lions': 7}",14,10
+59,3,14:11,39,run,Run,Seahawks,2,3,39,46,"{'Seahawks': 14, 'Lions': 7}",7,11
+60,3,13:32,45,pass,Pass Complete,Seahawks,3,3,46,46,"{'Seahawks': 14, 'Lions': 7}",0,12
+61,3,12:47,7,pass,Pass Incomplete,Seahawks,4,3,46,46,"{'Seahawks': 14, 'Lions': 7}",0,11
+62,3,12:40,9,punt,Punt Touchback,Seahawks,1,10,46,20,"{'Seahawks': 14, 'Lions': 7}",0,11
+63,3,12:31,44,run,Run,Lions,1,10,20,38,"{'Seahawks': 14, 'Lions': 7}",18,11
+64,3,11:47,36,run,Run,Lions,2,1,38,47,"{'Seahawks': 14, 'Lions': 7}",9,11
+65,3,11:11,8,pass,Pass Incomplete,Lions,3,1,47,47,"{'Seahawks': 14, 'Lions': 7}",0,22
+66,3,11:03,50,run,Run,Lions,1,10,47,59,"{'Seahawks': 14, 'Lions': 7}",12,11
+67,3,10:13,49,run,Run,Lions,1,10,59,71,"{'Seahawks': 14, 'Lions': 7}",12,11
+68,3,09:24,37,pass,Pass Complete,Lions,2,10,71,71,"{'Seahawks': 14, 'Lions': 7}",0,11
+69,3,08:47,41,run,Run,Lions,1,10,71,85,"{'Seahawks': 14, 'Lions': 7}",14,11
+70,3,08:06,37,run,Run,Lions,1,10,85,98,"{'Seahawks': 14, 'Lions': 7}",13,11
+71,3,07:29,35,pass,Pass Complete (Big Play),Lions,1,10,98,25,"{'Seahawks': 14, 'Lions': 14}",16,10
+72,3,06:54,34,run,Run,Seahawks,1,10,25,35,"{'Seahawks': 14, 'Lions': 14}",10,11
+73,3,06:20,44,pass,Pass Complete (Big Play),Seahawks,1,10,35,54,"{'Seahawks': 14, 'Lions': 14}",19,11
+74,3,05:36,45,pass,Pass Complete,Seahawks,2,9,54,55,"{'Seahawks': 14, 'Lions': 14}",1,11
+75,3,04:51,36,pass,Pass Complete,Seahawks,3,9,55,55,"{'Seahawks': 14, 'Lions': 14}",0,11
+76,3,04:15,41,pass,Pass Complete (Big Play),Seahawks,1,10,55,82,"{'Seahawks': 14, 'Lions': 14}",27,11
+77,3,03:34,10,pass,Pass Incomplete,Seahawks,2,10,82,82,"{'Seahawks': 14, 'Lions': 14}",0,11
+78,3,03:24,5,pass,Pass Incomplete,Seahawks,3,10,82,82,"{'Seahawks': 14, 'Lions': 14}",0,10
+79,3,03:19,5,pass,Pass Incomplete,Seahawks,4,10,82,82,"{'Seahawks': 14, 'Lions': 14}",0,11
+80,3,03:14,5,kick,Field Goal Good,Seahawks,1,10,82,25,"{'Seahawks': 17, 'Lions': 14}",0,11
+81,3,03:09,9,pass,Pass Incomplete,Lions,2,10,25,25,"{'Seahawks': 17, 'Lions': 14}",0,10
+82,3,03:00,43,run,Run,Lions,1,10,25,39,"{'Seahawks': 17, 'Lions': 14}",14,10
+83,3,02:17,45,run,Run,Lions,1,10,39,50,"{'Seahawks': 17, 'Lions': 14}",11,11
+84,3,01:32,42,run,Run,Lions,1,10,50,61,"{'Seahawks': 17, 'Lions': 14}",11,11
+85,3,00:50,9,pass,Pass Incomplete,Lions,2,10,61,61,"{'Seahawks': 17, 'Lions': 14}",0,10
+86,3,00:41,54,pass,Pass Complete (Big Play),Lions,1,10,61,90,"{'Seahawks': 17, 'Lions': 14}",29,11
+87,4,15:00,34,run,Run,Lions,1,10,90,25,"{'Seahawks': 17, 'Lions': 21}",12,11
+88,4,14:26,40,run,Run,Seahawks,1,10,25,36,"{'Seahawks': 17, 'Lions': 21}",11,11
+89,4,13:46,38,pass,Pass Complete,Seahawks,2,10,36,36,"{'Seahawks': 17, 'Lions': 21}",0,11
+90,4,13:08,44,run,Run,Seahawks,1,10,36,53,"{'Seahawks': 17, 'Lions': 21}",17,11
+91,4,12:24,41,run,Run,Seahawks,1,10,53,73,"{'Seahawks': 17, 'Lions': 21}",20,10
+92,4,11:43,6,pass,Pass Incomplete,Seahawks,2,10,73,73,"{'Seahawks': 17, 'Lions': 21}",0,11
+93,4,11:37,36,pass,Pass Complete (Big Play),Seahawks,1,10,73,90,"{'Seahawks': 17, 'Lions': 21}",17,11
+94,4,11:01,49,run,Run,Seahawks,1,10,90,25,"{'Seahawks': 24, 'Lions': 21}",10,10
+95,4,10:12,6,pass,Pass Incomplete,Lions,2,10,25,25,"{'Seahawks': 24, 'Lions': 21}",0,10
+96,4,10:06,50,run,Run,Lions,1,10,25,36,"{'Seahawks': 24, 'Lions': 21}",11,11
+97,4,09:16,30,run,Run,Lions,1,10,36,50,"{'Seahawks': 24, 'Lions': 21}",14,11
+98,4,08:46,39,run,Run,Lions,2,5,50,55,"{'Seahawks': 24, 'Lions': 21}",5,11
+99,4,08:07,41,run,Run,Lions,1,10,55,64,"{'Seahawks': 24, 'Lions': 21}",9,11
+100,4,07:26,5,pass,Pass Incomplete,Lions,2,10,64,64,"{'Seahawks': 24, 'Lions': 21}",0,11
+101,4,07:21,44,pass,Pass Complete,Lions,3,10,64,64,"{'Seahawks': 24, 'Lions': 21}",0,11
+102,4,06:37,42,pass,Pass Complete,Lions,4,10,64,64,"{'Seahawks': 24, 'Lions': 21}",0,11
+103,4,05:55,6,kick,Field Goal Good,Lions,1,10,64,25,"{'Seahawks': 24, 'Lions': 24}",0,11
+104,4,05:49,37,pass,Pass Complete,Seahawks,2,10,25,25,"{'Seahawks': 24, 'Lions': 24}",0,11
+105,4,05:12,39,run,Run,Seahawks,1,10,25,39,"{'Seahawks': 24, 'Lions': 24}",14,11
+106,4,04:33,51,pass,Pass Complete,Seahawks,2,10,39,39,"{'Seahawks': 24, 'Lions': 24}",0,10
+107,4,03:42,32,run,Run,Seahawks,1,10,39,53,"{'Seahawks': 24, 'Lions': 24}",14,11
+108,4,03:10,31,run,Run,Seahawks,2,3,53,60,"{'Seahawks': 24, 'Lions': 24}",7,10
+109,4,02:39,38,pass,Pass Complete (Big Play),Seahawks,1,10,60,94,"{'Seahawks': 24, 'Lions': 24}",34,11
+110,4,02:01,9,pass,Pass Incomplete,Seahawks,2,10,94,94,"{'Seahawks': 24, 'Lions': 24}",0,11
+111,4,01:52,47,pass,Pass Complete,Seahawks,3,10,94,94,"{'Seahawks': 24, 'Lions': 24}",0,11
+112,4,01:05,39,run,Run,Seahawks,1,10,94,25,"{'Seahawks': 31, 'Lions': 24}",9,10
+113,4,00:26,41,pass,Pass Complete (Big Play),Lions,1,10,25,60,"{'Seahawks': 31, 'Lions': 24}",35,11

@@ -1,0 +1,145 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,8,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 0, 'Commanders': 0}",0,11
+2,1,14:52,37,pass,Pass Complete,Panthers,3,10,25,25,"{'Panthers': 0, 'Commanders': 0}",0,11
+3,1,14:15,42,pass,Pass Complete,Panthers,4,10,25,25,"{'Panthers': 0, 'Commanders': 0}",0,11
+4,1,13:33,10,punt,Punt landed at 96,Panthers,1,10,25,4,"{'Panthers': 0, 'Commanders': 0}",0,11
+5,1,13:23,9,pass,Pass Incomplete,Commanders,2,10,4,4,"{'Panthers': 0, 'Commanders': 0}",0,11
+6,1,13:14,5,pass,Pass Incomplete,Commanders,3,10,4,4,"{'Panthers': 0, 'Commanders': 0}",0,11
+7,1,13:09,49,pass,Pass Complete,Commanders,4,10,4,4,"{'Panthers': 0, 'Commanders': 0}",0,11
+8,1,12:20,7,punt,Punt Touchback,Commanders,1,10,4,20,"{'Panthers': 0, 'Commanders': 0}",0,11
+9,1,12:13,8,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 0, 'Commanders': 0}",0,11
+10,1,12:05,9,pass,Pass Incomplete,Panthers,3,10,20,20,"{'Panthers': 0, 'Commanders': 0}",0,11
+11,1,11:56,10,pass,Pass Incomplete,Panthers,4,10,20,20,"{'Panthers': 0, 'Commanders': 0}",0,11
+12,1,11:46,7,punt,Punt landed at 90,Panthers,1,10,20,10,"{'Panthers': 0, 'Commanders': 0}",0,11
+13,1,11:39,53,pass,Pass Complete,Commanders,2,10,10,10,"{'Panthers': 0, 'Commanders': 0}",0,11
+14,1,10:46,5,pass,Pass Incomplete,Commanders,3,10,10,10,"{'Panthers': 0, 'Commanders': 0}",0,11
+15,1,10:41,10,pass,Pass Incomplete,Commanders,4,10,10,10,"{'Panthers': 0, 'Commanders': 0}",0,11
+16,1,10:31,9,punt,Punt Touchback,Commanders,1,10,10,20,"{'Panthers': 0, 'Commanders': 0}",0,11
+17,1,10:22,10,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 0, 'Commanders': 0}",0,11
+18,1,10:12,38,pass,Pass Complete,Panthers,3,10,20,20,"{'Panthers': 0, 'Commanders': 0}",0,10
+19,1,09:34,43,run,Run,Panthers,1,10,20,37,"{'Panthers': 0, 'Commanders': 0}",17,11
+20,1,08:51,5,pass,Pass Incomplete,Panthers,2,10,37,37,"{'Panthers': 0, 'Commanders': 0}",0,10
+21,1,08:46,41,run,Run,Panthers,1,10,37,48,"{'Panthers': 0, 'Commanders': 0}",11,11
+22,1,08:05,35,run,Run,Panthers,1,10,48,61,"{'Panthers': 0, 'Commanders': 0}",13,10
+23,1,07:30,34,run,Run,Panthers,1,10,61,72,"{'Panthers': 0, 'Commanders': 0}",11,11
+24,1,06:56,41,pass,Pass Complete,Panthers,2,10,72,72,"{'Panthers': 0, 'Commanders': 0}",0,11
+25,1,06:15,37,run,Run,Panthers,3,8,72,74,"{'Panthers': 0, 'Commanders': 0}",2,10
+26,1,05:38,33,run,Run,Panthers,1,10,74,83,"{'Panthers': 0, 'Commanders': 0}",9,11
+27,1,05:05,10,pass,Pass Incomplete,Panthers,2,10,83,83,"{'Panthers': 0, 'Commanders': 0}",0,11
+28,1,04:55,49,pass,Pass Complete,Panthers,3,10,83,83,"{'Panthers': 0, 'Commanders': 0}",0,11
+29,1,04:06,8,pass,Pass Incomplete,Panthers,4,10,83,83,"{'Panthers': 0, 'Commanders': 0}",0,11
+30,1,03:58,6,kick,Field Goal Good,Panthers,1,10,83,25,"{'Panthers': 3, 'Commanders': 0}",0,11
+31,1,03:52,5,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Panthers': 3, 'Commanders': 0}",0,11
+32,1,03:47,31,run,Run,Commanders,3,1,25,34,"{'Panthers': 3, 'Commanders': 0}",9,11
+33,1,03:16,36,run,Run,Commanders,1,10,34,50,"{'Panthers': 3, 'Commanders': 0}",16,22
+34,1,02:40,40,run,Run,Commanders,2,1,50,59,"{'Panthers': 3, 'Commanders': 0}",9,11
+35,1,02:00,31,run,Run,Commanders,1,10,59,71,"{'Panthers': 3, 'Commanders': 0}",12,11
+36,1,01:29,36,run,Run,Commanders,1,10,71,88,"{'Panthers': 3, 'Commanders': 0}",17,11
+37,1,00:53,46,run,Run,Commanders,1,10,88,25,"{'Panthers': 3, 'Commanders': 7}",14,11
+38,1,00:07,40,run,Run,Panthers,2,4,25,31,"{'Panthers': 3, 'Commanders': 7}",6,11
+39,2,15:00,6,pass,Pass Incomplete,Panthers,3,4,31,31,"{'Panthers': 3, 'Commanders': 7}",0,12
+40,2,14:54,36,pass,Pass Complete,Panthers,4,1,31,34,"{'Panthers': 3, 'Commanders': 7}",3,11
+41,2,14:18,41,run,Run,Panthers,1,10,34,51,"{'Panthers': 3, 'Commanders': 7}",17,11
+42,2,13:37,44,pass,Pass Complete,Panthers,2,5,51,56,"{'Panthers': 3, 'Commanders': 7}",5,11
+43,2,12:53,9,pass,Pass Incomplete,Panthers,3,5,56,56,"{'Panthers': 3, 'Commanders': 7}",0,11
+44,2,12:44,45,run,Run,Panthers,1,10,56,67,"{'Panthers': 3, 'Commanders': 7}",11,11
+45,2,11:59,9,pass,Pass Incomplete,Panthers,2,10,67,67,"{'Panthers': 3, 'Commanders': 7}",0,11
+46,2,11:50,8,pass,Pass Incomplete,Panthers,3,10,67,67,"{'Panthers': 3, 'Commanders': 7}",0,10
+47,2,11:42,34,run,Run,Panthers,1,10,67,82,"{'Panthers': 3, 'Commanders': 7}",15,10
+48,2,11:08,10,pass,Pass Incomplete,Panthers,2,10,82,82,"{'Panthers': 3, 'Commanders': 7}",0,11
+49,2,10:58,53,pass,Pass Complete (Big Play),Panthers,1,10,82,25,"{'Panthers': 10, 'Commanders': 7}",25,10
+50,2,10:05,9,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Panthers': 10, 'Commanders': 7}",0,11
+51,2,09:56,35,pass,Pass Complete,Commanders,3,10,25,25,"{'Panthers': 10, 'Commanders': 7}",0,11
+52,2,09:21,5,pass,Pass Incomplete,Commanders,4,10,25,25,"{'Panthers': 10, 'Commanders': 7}",0,11
+53,2,09:16,5,punt,Punt Touchback,Commanders,1,10,25,20,"{'Panthers': 10, 'Commanders': 7}",0,10
+54,2,09:11,35,run,Run,Panthers,1,10,20,36,"{'Panthers': 10, 'Commanders': 7}",16,10
+55,2,08:36,37,run,Run,Panthers,1,10,36,46,"{'Panthers': 10, 'Commanders': 7}",10,11
+56,2,07:59,48,run,Run,Panthers,2,4,46,52,"{'Panthers': 10, 'Commanders': 7}",6,11
+57,2,07:11,43,run,Run,Panthers,1,10,52,58,"{'Panthers': 10, 'Commanders': 7}",6,12
+58,2,06:28,9,pass,Pass Incomplete,Panthers,2,10,58,58,"{'Panthers': 10, 'Commanders': 7}",0,11
+59,2,06:19,5,pass,Pass Incomplete,Panthers,3,10,58,58,"{'Panthers': 10, 'Commanders': 7}",0,11
+60,2,06:14,8,pass,Pass Incomplete,Panthers,4,10,58,58,"{'Panthers': 10, 'Commanders': 7}",0,11
+61,2,06:06,5,kick,Field Goal Good,Panthers,1,10,58,25,"{'Panthers': 13, 'Commanders': 7}",0,10
+62,2,06:01,44,run,Run,Commanders,1,10,25,38,"{'Panthers': 13, 'Commanders': 7}",13,10
+63,2,05:17,46,run,Run,Commanders,1,10,38,55,"{'Panthers': 13, 'Commanders': 7}",17,11
+64,2,04:31,46,run,Run,Commanders,1,10,55,69,"{'Panthers': 13, 'Commanders': 7}",14,11
+65,2,03:45,53,pass,Pass Complete,Commanders,2,2,69,77,"{'Panthers': 13, 'Commanders': 7}",8,10
+66,2,02:52,44,pass,Pass Complete,Commanders,3,2,77,77,"{'Panthers': 13, 'Commanders': 7}",0,11
+67,2,02:08,6,pass,Pass Incomplete,Commanders,4,2,77,77,"{'Panthers': 13, 'Commanders': 7}",0,11
+68,2,02:02,36,run,Run,Commanders,1,10,77,97,"{'Panthers': 13, 'Commanders': 7}",20,22
+69,2,01:26,6,pass,Pass Incomplete,Commanders,2,10,97,97,"{'Panthers': 13, 'Commanders': 7}",0,10
+70,2,01:20,35,run,Run,Commanders,1,10,97,25,"{'Panthers': 13, 'Commanders': 14}",15,11
+71,2,00:45,6,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 13, 'Commanders': 14}",0,11
+72,2,00:39,8,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 13, 'Commanders': 14}",0,10
+73,2,00:31,6,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 13, 'Commanders': 14}",0,11
+74,2,00:25,6,punt,Punt landed at 93,Panthers,1,10,25,7,"{'Panthers': 13, 'Commanders': 14}",0,11
+75,2,00:19,5,pass,Pass Incomplete,Commanders,2,10,7,7,"{'Panthers': 13, 'Commanders': 14}",0,10
+76,2,00:14,35,pass,Pass Complete,Commanders,3,10,7,7,"{'Panthers': 13, 'Commanders': 14}",0,11
+77,3,15:00,8,pass,Pass Incomplete,Commanders,4,10,7,7,"{'Panthers': 13, 'Commanders': 14}",0,11
+78,3,14:52,10,punt,Punt Touchback,Commanders,1,10,7,20,"{'Panthers': 13, 'Commanders': 14}",0,11
+79,3,14:42,6,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 13, 'Commanders': 14}",0,10
+80,3,14:36,49,run,Run,Panthers,1,10,20,34,"{'Panthers': 13, 'Commanders': 14}",14,10
+81,3,13:47,46,run,Run,Panthers,1,10,34,45,"{'Panthers': 13, 'Commanders': 14}",11,11
+82,3,13:01,36,run,Run,Panthers,1,10,45,55,"{'Panthers': 13, 'Commanders': 14}",10,11
+83,3,12:25,8,pass,Pass Incomplete,Panthers,2,10,55,55,"{'Panthers': 13, 'Commanders': 14}",0,11
+84,3,12:17,37,pass,Pass Complete,Panthers,3,10,55,55,"{'Panthers': 13, 'Commanders': 14}",0,10
+85,3,11:40,48,run,Run,Panthers,4,1,55,64,"{'Panthers': 13, 'Commanders': 14}",9,10
+86,3,10:52,33,run,Run,Panthers,1,10,64,80,"{'Panthers': 13, 'Commanders': 14}",16,22
+87,3,10:19,5,pass,Pass Incomplete,Panthers,2,10,80,80,"{'Panthers': 13, 'Commanders': 14}",0,11
+88,3,10:14,38,run,Run,Panthers,1,10,80,92,"{'Panthers': 13, 'Commanders': 14}",12,11
+89,3,09:36,6,pass,Pass Incomplete,Panthers,2,10,92,92,"{'Panthers': 13, 'Commanders': 14}",0,11
+90,3,09:30,51,pass,Pass Complete,Panthers,3,10,92,92,"{'Panthers': 13, 'Commanders': 14}",0,11
+91,3,08:39,39,run,Run,Panthers,4,4,92,98,"{'Panthers': 13, 'Commanders': 14}",6,11
+92,3,08:00,6,kick,Field Goal Good,Panthers,1,10,98,25,"{'Panthers': 16, 'Commanders': 14}",0,12
+93,3,07:54,7,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Panthers': 16, 'Commanders': 14}",0,11
+94,3,07:47,9,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Panthers': 16, 'Commanders': 14}",0,11
+95,3,07:38,48,pass,Pass Complete,Commanders,4,10,25,25,"{'Panthers': 16, 'Commanders': 14}",0,11
+96,3,06:50,7,punt,Punt Touchback,Commanders,1,10,25,20,"{'Panthers': 16, 'Commanders': 14}",0,11
+97,3,06:43,36,run,Run,Panthers,2,1,20,29,"{'Panthers': 16, 'Commanders': 14}",9,11
+98,3,06:07,45,run,Run,Panthers,1,10,29,41,"{'Panthers': 16, 'Commanders': 14}",12,11
+99,3,05:22,41,pass,Pass Complete,Panthers,2,10,41,41,"{'Panthers': 16, 'Commanders': 14}",0,11
+100,3,04:41,35,run,Run,Panthers,3,1,41,50,"{'Panthers': 16, 'Commanders': 14}",9,11
+101,3,04:06,8,pass,Pass Incomplete,Panthers,4,1,50,50,"{'Panthers': 16, 'Commanders': 14}",0,11
+102,3,03:58,8,pass,Pass Incomplete,Panthers,1,10,50,50,"{'Panthers': 16, 'Commanders': 14}",0,22
+103,3,03:50,6,pass,Pass Incomplete,Commanders,2,10,50,50,"{'Panthers': 16, 'Commanders': 14}",0,11
+104,3,03:44,35,run,Run,Commanders,1,10,50,61,"{'Panthers': 16, 'Commanders': 14}",11,11
+105,3,03:09,50,run,Run,Commanders,1,10,61,76,"{'Panthers': 16, 'Commanders': 14}",15,11
+106,3,02:19,37,run,Run,Commanders,2,1,76,85,"{'Panthers': 16, 'Commanders': 14}",9,11
+107,3,01:42,45,pass,Pass Complete,Commanders,3,1,85,85,"{'Panthers': 16, 'Commanders': 14}",0,12
+108,3,00:57,42,run,Run,Commanders,1,10,85,98,"{'Panthers': 16, 'Commanders': 14}",13,11
+109,3,00:15,35,pass,Pass Complete,Commanders,2,10,98,98,"{'Panthers': 16, 'Commanders': 14}",0,10
+110,4,15:00,32,run,Run,Commanders,1,10,98,25,"{'Panthers': 16, 'Commanders': 21}",15,10
+111,4,14:28,9,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 16, 'Commanders': 21}",0,11
+112,4,14:19,10,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 16, 'Commanders': 21}",0,11
+113,4,14:09,41,pass,Pass Complete,Panthers,4,10,25,25,"{'Panthers': 16, 'Commanders': 21}",0,11
+114,4,13:28,7,punt,Punt landed at 93,Panthers,1,10,25,7,"{'Panthers': 16, 'Commanders': 21}",0,10
+115,4,13:21,44,run,Run,Commanders,1,10,7,20,"{'Panthers': 16, 'Commanders': 21}",13,11
+116,4,12:37,48,run,Run,Commanders,2,2,20,28,"{'Panthers': 16, 'Commanders': 21}",8,10
+117,4,11:49,8,pass,Pass Incomplete,Commanders,3,2,28,28,"{'Panthers': 16, 'Commanders': 21}",0,12
+118,4,11:41,9,pass,Pass Incomplete,Commanders,4,2,28,28,"{'Panthers': 16, 'Commanders': 21}",0,11
+119,4,11:32,41,run,Run,Commanders,1,10,28,35,"{'Panthers': 16, 'Commanders': 21}",7,12
+120,4,10:51,43,run,Run,Commanders,1,10,35,48,"{'Panthers': 16, 'Commanders': 21}",13,11
+121,4,10:08,10,pass,Pass Incomplete,Commanders,2,10,48,48,"{'Panthers': 16, 'Commanders': 21}",0,11
+122,4,09:58,46,pass,Pass Complete,Commanders,3,10,48,48,"{'Panthers': 16, 'Commanders': 21}",0,11
+123,4,09:12,6,pass,Pass Incomplete,Commanders,4,10,48,48,"{'Panthers': 16, 'Commanders': 21}",0,11
+124,4,09:06,8,punt,Punt Touchback,Commanders,1,10,48,20,"{'Panthers': 16, 'Commanders': 21}",0,11
+125,4,08:58,39,run,Run,Panthers,1,10,20,32,"{'Panthers': 16, 'Commanders': 21}",12,11
+126,4,08:19,47,pass,Pass Complete,Panthers,2,8,32,34,"{'Panthers': 16, 'Commanders': 21}",2,10
+127,4,07:32,8,pass,Pass Incomplete,Panthers,3,8,34,34,"{'Panthers': 16, 'Commanders': 21}",0,11
+128,4,07:24,7,pass,Pass Incomplete,Panthers,4,8,34,34,"{'Panthers': 16, 'Commanders': 21}",0,11
+129,4,07:17,10,punt,Punt landed at 98,Panthers,1,10,34,2,"{'Panthers': 16, 'Commanders': 21}",0,11
+130,4,07:07,10,pass,Pass Incomplete,Commanders,2,10,2,2,"{'Panthers': 16, 'Commanders': 21}",0,11
+131,4,06:57,35,pass,Pass Complete,Commanders,3,10,2,2,"{'Panthers': 16, 'Commanders': 21}",0,11
+132,4,06:22,6,pass,Pass Incomplete,Commanders,4,10,2,2,"{'Panthers': 16, 'Commanders': 21}",0,11
+133,4,06:16,7,punt,Punt Touchback,Commanders,1,10,2,20,"{'Panthers': 16, 'Commanders': 21}",0,11
+134,4,06:09,7,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 16, 'Commanders': 21}",0,10
+135,4,06:02,37,pass,Pass Complete,Panthers,3,10,20,20,"{'Panthers': 16, 'Commanders': 21}",0,11
+136,4,05:25,35,pass,Pass Complete,Panthers,4,10,20,20,"{'Panthers': 16, 'Commanders': 21}",0,10
+137,4,04:50,9,punt,Punt landed at 84,Panthers,1,10,20,16,"{'Panthers': 16, 'Commanders': 21}",0,10
+138,4,04:41,50,run,Run,Commanders,1,10,16,29,"{'Panthers': 16, 'Commanders': 21}",13,10
+139,4,03:51,50,pass,Pass Complete,Commanders,2,10,29,29,"{'Panthers': 16, 'Commanders': 21}",0,11
+140,4,03:01,49,pass,Pass Complete,Commanders,3,10,29,29,"{'Panthers': 16, 'Commanders': 21}",0,11
+141,4,02:12,53,pass,Pass Complete,Commanders,4,10,29,29,"{'Panthers': 16, 'Commanders': 21}",0,11
+142,4,01:19,7,punt,Punt Touchback,Commanders,1,10,29,20,"{'Panthers': 16, 'Commanders': 21}",0,10
+143,4,01:12,30,run,Run,Panthers,1,10,20,31,"{'Panthers': 16, 'Commanders': 21}",11,10
+144,4,00:42,54,pass,Pass Complete (Big Play),Panthers,1,10,31,65,"{'Panthers': 16, 'Commanders': 21}",34,10

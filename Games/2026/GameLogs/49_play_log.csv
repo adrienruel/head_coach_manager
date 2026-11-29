@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,47,run,Run,Cardinals,1,10,25,37,"{'Cardinals': 0, 'Jets': 0}",12,11
+2,1,14:13,7,pass,Pass Incomplete,Cardinals,2,10,37,37,"{'Cardinals': 0, 'Jets': 0}",0,10
+3,1,14:06,39,run,Run,Cardinals,1,10,37,51,"{'Cardinals': 0, 'Jets': 0}",14,11
+4,1,13:27,55,pass,Pass Complete (Big Play),Cardinals,1,10,51,80,"{'Cardinals': 0, 'Jets': 0}",29,11
+5,1,12:32,42,pass,Pass Complete,Cardinals,2,10,80,80,"{'Cardinals': 0, 'Jets': 0}",0,10
+6,1,11:50,9,pass,Pass Incomplete,Cardinals,3,10,80,80,"{'Cardinals': 0, 'Jets': 0}",0,10
+7,1,11:41,36,run,Run,Cardinals,1,10,80,97,"{'Cardinals': 0, 'Jets': 0}",17,11
+8,1,11:05,38,pass,Pass Complete,Cardinals,2,10,97,97,"{'Cardinals': 0, 'Jets': 0}",0,11
+9,1,10:27,36,pass,Pass Complete,Cardinals,3,10,97,97,"{'Cardinals': 0, 'Jets': 0}",0,11
+10,1,09:51,46,run,Run,Cardinals,1,10,97,25,"{'Cardinals': 7, 'Jets': 0}",5,11
+11,1,09:05,36,pass,Pass Complete,Jets,2,10,25,25,"{'Cardinals': 7, 'Jets': 0}",0,11
+12,1,08:29,47,pass,Pass Complete,Jets,3,10,25,25,"{'Cardinals': 7, 'Jets': 0}",0,11
+13,1,07:42,9,pass,Pass Incomplete,Jets,4,10,25,25,"{'Cardinals': 7, 'Jets': 0}",0,11
+14,1,07:33,10,punt,Punt Touchback,Jets,1,10,25,20,"{'Cardinals': 7, 'Jets': 0}",0,10
+15,1,07:23,39,pass,Pass Complete,Cardinals,2,9,20,21,"{'Cardinals': 7, 'Jets': 0}",1,11
+16,1,06:44,8,pass,Pass Incomplete,Cardinals,3,9,21,21,"{'Cardinals': 7, 'Jets': 0}",0,11
+17,1,06:36,38,run,Run,Cardinals,1,10,21,35,"{'Cardinals': 7, 'Jets': 0}",14,11
+18,1,05:58,5,pass,Pass Incomplete,Cardinals,2,10,35,35,"{'Cardinals': 7, 'Jets': 0}",0,10
+19,1,05:53,41,run,Run,Cardinals,3,2,35,43,"{'Cardinals': 7, 'Jets': 0}",8,11
+20,1,05:12,54,pass,Pass Complete,Cardinals,4,2,43,43,"{'Cardinals': 7, 'Jets': 0}",0,12
+21,1,04:18,36,run,Run,Cardinals,1,10,43,51,"{'Cardinals': 7, 'Jets': 0}",8,11
+22,1,03:42,5,pass,Pass Incomplete,Cardinals,2,10,51,51,"{'Cardinals': 7, 'Jets': 0}",0,11
+23,1,03:37,46,run,Run,Cardinals,1,10,51,70,"{'Cardinals': 7, 'Jets': 0}",19,11
+24,1,02:51,45,run,Run,Cardinals,2,4,70,76,"{'Cardinals': 7, 'Jets': 0}",6,11
+25,1,02:06,39,pass,Pass Complete,Cardinals,3,4,76,76,"{'Cardinals': 7, 'Jets': 0}",0,11
+26,1,01:27,6,pass,Pass Incomplete,Cardinals,4,4,76,76,"{'Cardinals': 7, 'Jets': 0}",0,11
+27,1,01:21,9,kick,Field Goal Good,Cardinals,1,10,76,25,"{'Cardinals': 10, 'Jets': 0}",0,11
+28,1,01:12,53,pass,Pass Complete,Jets,2,10,25,25,"{'Cardinals': 10, 'Jets': 0}",0,10
+29,1,00:19,5,pass,Pass Incomplete,Jets,3,10,25,25,"{'Cardinals': 10, 'Jets': 0}",0,11
+30,1,00:14,51,pass,Pass Complete,Jets,4,10,25,25,"{'Cardinals': 10, 'Jets': 0}",0,11
+31,2,15:00,7,punt,Punt Touchback,Jets,1,10,25,20,"{'Cardinals': 10, 'Jets': 0}",0,11
+32,2,14:53,46,pass,Pass Complete,Cardinals,2,10,20,20,"{'Cardinals': 10, 'Jets': 0}",0,11
+33,2,14:07,7,pass,Pass Incomplete,Cardinals,3,10,20,20,"{'Cardinals': 10, 'Jets': 0}",0,10
+34,2,14:00,37,run,Run,Cardinals,1,10,20,34,"{'Cardinals': 10, 'Jets': 0}",14,11
+35,2,13:23,6,pass,Pass Incomplete,Cardinals,2,10,34,34,"{'Cardinals': 10, 'Jets': 0}",0,11
+36,2,13:17,41,pass,Pass Complete,Cardinals,3,10,34,34,"{'Cardinals': 10, 'Jets': 0}",0,11
+37,2,12:36,6,pass,Pass Incomplete,Cardinals,4,10,34,34,"{'Cardinals': 10, 'Jets': 0}",0,10
+38,2,12:30,8,punt,Punt Touchback,Cardinals,1,10,34,20,"{'Cardinals': 10, 'Jets': 0}",0,11
+39,2,12:22,40,pass,Pass Complete,Jets,2,10,20,20,"{'Cardinals': 10, 'Jets': 0}",0,11
+40,2,11:42,6,pass,Pass Incomplete,Jets,3,10,20,20,"{'Cardinals': 10, 'Jets': 0}",0,11
+41,2,11:36,41,run,Run,Jets,4,3,20,27,"{'Cardinals': 10, 'Jets': 0}",7,11
+42,2,10:55,8,punt,Punt Touchback,Jets,1,10,27,20,"{'Cardinals': 10, 'Jets': 0}",0,12
+43,2,10:47,8,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 10, 'Jets': 0}",0,11
+44,2,10:39,40,run,Run,Cardinals,1,10,20,31,"{'Cardinals': 10, 'Jets': 0}",11,11
+45,2,09:59,6,pass,Pass Incomplete,Cardinals,2,10,31,31,"{'Cardinals': 10, 'Jets': 0}",0,11
+46,2,09:53,40,run,Run,Cardinals,1,10,31,47,"{'Cardinals': 10, 'Jets': 0}",16,11
+47,2,09:13,37,run,Run,Cardinals,1,10,47,59,"{'Cardinals': 10, 'Jets': 0}",12,11
+48,2,08:36,5,pass,Pass Incomplete,Cardinals,2,10,59,59,"{'Cardinals': 10, 'Jets': 0}",0,11
+49,2,08:31,37,run,Run,Cardinals,3,1,59,68,"{'Cardinals': 10, 'Jets': 0}",9,11
+50,2,07:54,48,run,Run,Cardinals,1,10,68,79,"{'Cardinals': 10, 'Jets': 0}",11,11
+51,2,07:06,30,run,Run,Cardinals,1,10,79,91,"{'Cardinals': 10, 'Jets': 0}",12,11
+52,2,06:36,47,run,Run,Cardinals,1,10,91,25,"{'Cardinals': 17, 'Jets': 0}",9,11
+53,2,05:49,37,pass,Pass Complete,Jets,2,10,25,25,"{'Cardinals': 17, 'Jets': 0}",0,11
+54,2,05:12,38,pass,Pass Complete,Jets,3,10,25,25,"{'Cardinals': 17, 'Jets': 0}",0,11
+55,2,04:34,39,pass,Pass Complete,Jets,4,10,25,25,"{'Cardinals': 17, 'Jets': 0}",0,11
+56,2,03:55,9,punt,Punt Touchback,Jets,1,10,25,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+57,2,03:46,7,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+58,2,03:39,46,pass,Pass Complete,Cardinals,3,10,20,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+59,2,02:53,36,pass,Pass Complete,Cardinals,4,10,20,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+60,2,02:17,10,punt,Punt Touchback,Cardinals,1,10,20,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+61,2,02:07,37,run,Run,Jets,1,10,20,31,"{'Cardinals': 17, 'Jets': 0}",11,11
+62,2,01:30,50,pass,Pass Complete,Jets,2,10,31,31,"{'Cardinals': 17, 'Jets': 0}",0,11
+63,2,00:40,45,run,Run,Jets,1,10,31,42,"{'Cardinals': 17, 'Jets': 0}",11,11
+64,3,15:00,47,pass,Pass Complete,Jets,2,10,42,42,"{'Cardinals': 17, 'Jets': 0}",0,10
+65,3,14:13,8,pass,Pass Incomplete,Jets,3,10,42,42,"{'Cardinals': 17, 'Jets': 0}",0,11
+66,3,14:05,6,pass,Pass Incomplete,Jets,4,10,42,42,"{'Cardinals': 17, 'Jets': 0}",0,11
+67,3,13:59,8,punt,Punt Touchback,Jets,1,10,42,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+68,3,13:51,46,run,Run,Cardinals,1,10,20,37,"{'Cardinals': 17, 'Jets': 0}",17,11
+69,3,13:05,50,run,Run,Cardinals,1,10,37,50,"{'Cardinals': 17, 'Jets': 0}",13,11
+70,3,12:15,7,pass,Pass Incomplete,Cardinals,2,10,50,50,"{'Cardinals': 17, 'Jets': 0}",0,11
+71,3,12:08,6,pass,Pass Incomplete,Cardinals,3,10,50,50,"{'Cardinals': 17, 'Jets': 0}",0,11
+72,3,12:02,9,pass,Pass Incomplete,Cardinals,4,10,50,50,"{'Cardinals': 17, 'Jets': 0}",0,11
+73,3,11:53,8,punt,Punt Touchback,Cardinals,1,10,50,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+74,3,11:45,47,pass,Pass Complete,Jets,2,8,20,22,"{'Cardinals': 17, 'Jets': 0}",2,11
+75,3,10:58,36,pass,Pass Complete,Jets,3,8,22,22,"{'Cardinals': 17, 'Jets': 0}",0,11
+76,3,10:22,36,pass,Pass Complete,Jets,4,8,22,22,"{'Cardinals': 17, 'Jets': 0}",0,11
+77,3,09:46,8,punt,Punt Touchback,Jets,1,10,22,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+78,3,09:38,49,run,Run,Cardinals,1,10,20,33,"{'Cardinals': 17, 'Jets': 0}",13,10
+79,3,08:49,45,pass,Pass Complete,Cardinals,2,10,33,33,"{'Cardinals': 17, 'Jets': 0}",0,10
+80,3,08:04,5,pass,Pass Incomplete,Cardinals,3,10,33,33,"{'Cardinals': 17, 'Jets': 0}",0,10
+81,3,07:59,37,run,Run,Cardinals,1,10,33,43,"{'Cardinals': 17, 'Jets': 0}",10,10
+82,3,07:22,44,pass,Pass Complete,Cardinals,2,10,43,43,"{'Cardinals': 17, 'Jets': 0}",0,11
+83,3,06:38,9,pass,Pass Incomplete,Cardinals,3,10,43,43,"{'Cardinals': 17, 'Jets': 0}",0,11
+84,3,06:29,52,pass,Pass Complete,Cardinals,4,10,43,43,"{'Cardinals': 17, 'Jets': 0}",0,11
+85,3,05:37,8,punt,Punt Touchback,Cardinals,1,10,43,20,"{'Cardinals': 17, 'Jets': 0}",0,11
+86,3,05:29,34,run,Run,Jets,1,10,20,35,"{'Cardinals': 17, 'Jets': 0}",15,11
+87,3,04:55,9,pass,Pass Incomplete,Jets,2,10,35,35,"{'Cardinals': 17, 'Jets': 0}",0,11
+88,3,04:46,45,run,Run,Jets,1,10,35,50,"{'Cardinals': 17, 'Jets': 0}",15,10
+89,3,04:01,49,run,Run,Jets,1,10,50,60,"{'Cardinals': 17, 'Jets': 0}",10,11
+90,3,03:12,30,run,Run,Jets,1,10,60,72,"{'Cardinals': 17, 'Jets': 0}",12,11
+91,3,02:42,49,pass,Pass Complete,Jets,2,10,72,72,"{'Cardinals': 17, 'Jets': 0}",0,11
+92,3,01:53,39,pass,Pass Complete (Big Play),Jets,1,10,72,87,"{'Cardinals': 17, 'Jets': 0}",15,10
+93,3,01:14,54,pass,Pass Complete,Jets,2,10,87,87,"{'Cardinals': 17, 'Jets': 0}",0,10
+94,3,00:20,5,pass,Pass Incomplete,Jets,3,10,87,87,"{'Cardinals': 17, 'Jets': 0}",0,11
+95,3,00:15,7,pass,Pass Incomplete,Jets,4,10,87,87,"{'Cardinals': 17, 'Jets': 0}",0,10
+96,3,00:08,7,kick,Field Goal Good,Jets,1,10,87,25,"{'Cardinals': 17, 'Jets': 3}",0,10
+97,3,00:01,48,run,Run,Cardinals,1,10,25,36,"{'Cardinals': 17, 'Jets': 3}",11,11
+98,4,15:00,7,pass,Pass Incomplete,Cardinals,2,10,36,36,"{'Cardinals': 17, 'Jets': 3}",0,10
+99,4,14:53,34,run,Run,Cardinals,1,10,36,49,"{'Cardinals': 17, 'Jets': 3}",13,11
+100,4,14:19,35,pass,Pass Complete,Cardinals,2,10,49,49,"{'Cardinals': 17, 'Jets': 3}",0,11
+101,4,13:44,7,pass,Pass Incomplete,Cardinals,3,10,49,49,"{'Cardinals': 17, 'Jets': 3}",0,11
+102,4,13:37,5,pass,Pass Incomplete,Cardinals,4,10,49,49,"{'Cardinals': 17, 'Jets': 3}",0,10
+103,4,13:32,5,punt,Punt Touchback,Cardinals,1,10,49,20,"{'Cardinals': 17, 'Jets': 3}",0,11
+104,4,13:27,8,pass,Pass Incomplete,Jets,2,10,20,20,"{'Cardinals': 17, 'Jets': 3}",0,11
+105,4,13:19,37,run,Run,Jets,1,10,20,37,"{'Cardinals': 17, 'Jets': 3}",17,10
+106,4,12:42,40,run,Run,Jets,1,10,37,48,"{'Cardinals': 17, 'Jets': 3}",11,11
+107,4,12:02,49,run,Run,Jets,2,2,48,56,"{'Cardinals': 17, 'Jets': 3}",8,11
+108,4,11:13,35,run,Run,Jets,1,10,56,67,"{'Cardinals': 17, 'Jets': 3}",11,12
+109,4,10:38,47,pass,Pass Complete,Jets,2,10,67,67,"{'Cardinals': 17, 'Jets': 3}",0,11
+110,4,09:51,44,run,Run,Jets,1,10,67,80,"{'Cardinals': 17, 'Jets': 3}",13,11
+111,4,09:07,48,run,Run,Jets,1,10,80,95,"{'Cardinals': 17, 'Jets': 3}",15,11
+112,4,08:19,10,pass,Pass Incomplete,Jets,2,10,95,95,"{'Cardinals': 17, 'Jets': 3}",0,11
+113,4,08:09,5,pass,Pass Incomplete,Jets,3,10,95,95,"{'Cardinals': 17, 'Jets': 3}",0,11
+114,4,08:04,48,run,Run,Jets,1,10,95,25,"{'Cardinals': 17, 'Jets': 10}",13,11
+115,4,07:16,6,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 17, 'Jets': 10}",0,11
+116,4,07:10,32,run,Run,Cardinals,1,10,25,35,"{'Cardinals': 17, 'Jets': 10}",10,11
+117,4,06:38,38,run,Run,Cardinals,1,10,35,46,"{'Cardinals': 17, 'Jets': 10}",11,11
+118,4,06:00,48,run,Run,Cardinals,1,10,46,62,"{'Cardinals': 17, 'Jets': 10}",16,11
+119,4,05:12,8,pass,Pass Incomplete,Cardinals,2,10,62,62,"{'Cardinals': 17, 'Jets': 10}",0,10
+120,4,05:04,38,pass,Pass Complete (Big Play),Cardinals,1,10,62,87,"{'Cardinals': 17, 'Jets': 10}",25,11
+121,4,04:26,43,run,Run,Cardinals,1,10,87,97,"{'Cardinals': 17, 'Jets': 10}",10,10
+122,4,03:43,44,run,Run,Cardinals,1,10,97,25,"{'Cardinals': 24, 'Jets': 10}",14,11
+123,4,02:59,52,pass,Pass Complete,Jets,2,9,25,26,"{'Cardinals': 24, 'Jets': 10}",1,10
+124,4,02:07,6,pass,Pass Incomplete,Jets,3,9,26,26,"{'Cardinals': 24, 'Jets': 10}",0,11
+125,4,02:01,7,pass,Pass Incomplete,Jets,4,9,26,26,"{'Cardinals': 24, 'Jets': 10}",0,11
+126,4,01:54,6,punt,Punt Touchback,Jets,1,10,26,20,"{'Cardinals': 24, 'Jets': 10}",0,12
+127,4,01:48,47,run,Run,Cardinals,1,10,20,30,"{'Cardinals': 24, 'Jets': 10}",10,11
+128,4,01:01,34,run,Run,Cardinals,1,10,30,40,"{'Cardinals': 24, 'Jets': 10}",10,11
+129,4,00:27,43,pass,Pass Complete,Cardinals,2,7,40,43,"{'Cardinals': 24, 'Jets': 10}",3,10

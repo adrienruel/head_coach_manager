@@ -1,0 +1,133 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,10
+2,1,14:51,52,pass,Pass Complete,Patriots,3,8,25,27,"{'Patriots': 0, 'Colts': 0}",2,11
+3,1,13:59,6,pass,Pass Incomplete,Patriots,4,8,27,27,"{'Patriots': 0, 'Colts': 0}",0,11
+4,1,13:53,9,punt,Punt Touchback,Patriots,1,10,27,20,"{'Patriots': 0, 'Colts': 0}",0,11
+5,1,13:44,34,run,Run,Colts,1,10,20,37,"{'Patriots': 0, 'Colts': 0}",17,11
+6,1,13:10,6,pass,Pass Incomplete,Colts,2,10,37,37,"{'Patriots': 0, 'Colts': 0}",0,10
+7,1,13:04,46,run,Run,Colts,1,10,37,52,"{'Patriots': 0, 'Colts': 0}",15,11
+8,1,12:18,6,pass,Pass Incomplete,Colts,2,10,52,52,"{'Patriots': 0, 'Colts': 0}",0,11
+9,1,12:12,9,pass,Pass Incomplete,Colts,3,10,52,52,"{'Patriots': 0, 'Colts': 0}",0,11
+10,1,12:03,34,run,Run,Colts,1,10,52,62,"{'Patriots': 0, 'Colts': 0}",10,11
+11,1,11:29,30,run,Run,Colts,1,10,62,76,"{'Patriots': 0, 'Colts': 0}",14,11
+12,1,10:59,31,run,Run,Colts,2,3,76,83,"{'Patriots': 0, 'Colts': 0}",7,11
+13,1,10:28,9,pass,Pass Incomplete,Colts,3,3,83,83,"{'Patriots': 0, 'Colts': 0}",0,22
+14,1,10:19,48,pass,Pass Complete,Colts,4,3,83,83,"{'Patriots': 0, 'Colts': 0}",0,12
+15,1,09:31,7,kick,Field Goal Missed,Colts,1,10,83,25,"{'Patriots': 0, 'Colts': 0}",0,12
+16,1,09:24,6,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,11
+17,1,09:18,41,pass,Pass Complete,Patriots,3,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,11
+18,1,08:37,40,pass,Pass Complete,Patriots,4,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,10
+19,1,07:57,9,punt,Punt Touchback,Patriots,1,10,25,20,"{'Patriots': 0, 'Colts': 0}",0,10
+20,1,07:48,55,pass,Pass Complete,Colts,2,10,20,20,"{'Patriots': 0, 'Colts': 0}",0,11
+21,1,06:53,44,run,Run,Colts,1,10,20,38,"{'Patriots': 0, 'Colts': 0}",18,11
+22,1,06:09,8,pass,Pass Incomplete,Colts,2,10,38,38,"{'Patriots': 0, 'Colts': 0}",0,11
+23,1,06:01,39,run,Run,Colts,1,10,38,55,"{'Patriots': 0, 'Colts': 0}",17,11
+24,1,05:22,46,pass,Pass Complete,Colts,2,10,55,55,"{'Patriots': 0, 'Colts': 0}",0,11
+25,1,04:36,55,pass,Pass Complete,Colts,3,10,55,55,"{'Patriots': 0, 'Colts': 0}",0,10
+26,1,03:41,6,pass,Pass Incomplete,Colts,4,10,55,55,"{'Patriots': 0, 'Colts': 0}",0,10
+27,1,03:35,9,kick,Field Goal Missed,Colts,1,10,55,25,"{'Patriots': 0, 'Colts': 0}",0,11
+28,1,03:26,41,pass,Pass Complete,Patriots,2,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,10
+29,1,02:45,8,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,10
+30,1,02:37,37,pass,Pass Complete,Patriots,4,10,25,25,"{'Patriots': 0, 'Colts': 0}",0,11
+31,1,02:00,5,punt,Punt Touchback,Patriots,1,10,25,20,"{'Patriots': 0, 'Colts': 0}",0,11
+32,1,01:55,40,run,Run,Colts,2,3,20,27,"{'Patriots': 0, 'Colts': 0}",7,11
+33,1,01:15,5,pass,Pass Incomplete,Colts,3,3,27,27,"{'Patriots': 0, 'Colts': 0}",0,11
+34,1,01:10,37,run,Run,Colts,1,10,27,44,"{'Patriots': 0, 'Colts': 0}",17,11
+35,1,00:33,41,run,Run,Colts,1,10,44,59,"{'Patriots': 0, 'Colts': 0}",15,11
+36,2,15:00,9,pass,Pass Incomplete,Colts,2,10,59,59,"{'Patriots': 0, 'Colts': 0}",0,11
+37,2,14:51,37,run,Run,Colts,1,10,59,79,"{'Patriots': 0, 'Colts': 0}",20,11
+38,2,14:14,31,run,Run,Colts,1,10,79,91,"{'Patriots': 0, 'Colts': 0}",12,11
+39,2,13:43,43,pass,Pass Complete,Colts,2,10,91,91,"{'Patriots': 0, 'Colts': 0}",0,11
+40,2,13:00,30,run,Run,Colts,1,10,91,25,"{'Patriots': 0, 'Colts': 7}",16,11
+41,2,12:30,5,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 0, 'Colts': 7}",0,10
+42,2,12:25,8,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Patriots': 0, 'Colts': 7}",0,11
+43,2,12:17,30,run,Run,Patriots,1,10,25,44,"{'Patriots': 0, 'Colts': 7}",19,11
+44,2,11:47,50,run,Run,Patriots,1,10,44,58,"{'Patriots': 0, 'Colts': 7}",14,10
+45,2,10:57,43,run,Run,Patriots,1,10,58,68,"{'Patriots': 0, 'Colts': 7}",10,11
+46,2,10:14,35,run,Run,Patriots,2,1,68,77,"{'Patriots': 0, 'Colts': 7}",9,11
+47,2,09:39,52,pass,Pass Complete,Patriots,3,1,77,77,"{'Patriots': 0, 'Colts': 7}",0,12
+48,2,08:47,49,pass,Pass Complete,Patriots,4,1,77,77,"{'Patriots': 0, 'Colts': 7}",0,12
+49,2,07:58,41,run,Run,Patriots,1,10,77,90,"{'Patriots': 0, 'Colts': 7}",13,11
+50,2,07:17,6,pass,Pass Incomplete,Patriots,2,10,90,90,"{'Patriots': 0, 'Colts': 7}",0,11
+51,2,07:11,31,run,Run,Patriots,1,10,90,25,"{'Patriots': 7, 'Colts': 7}",14,10
+52,2,06:40,30,run,Run,Colts,1,10,25,35,"{'Patriots': 7, 'Colts': 7}",10,11
+53,2,06:10,50,run,Run,Colts,1,10,35,52,"{'Patriots': 7, 'Colts': 7}",17,11
+54,2,05:20,10,pass,Pass Incomplete,Colts,2,10,52,52,"{'Patriots': 7, 'Colts': 7}",0,10
+55,2,05:10,42,pass,Pass Complete (Big Play),Colts,1,10,52,72,"{'Patriots': 7, 'Colts': 7}",20,11
+56,2,04:28,8,pass,Pass Incomplete,Colts,2,10,72,72,"{'Patriots': 7, 'Colts': 7}",0,11
+57,2,04:20,49,run,Run,Colts,1,10,72,86,"{'Patriots': 7, 'Colts': 7}",14,10
+58,2,03:31,44,run,Run,Colts,1,10,86,99,"{'Patriots': 7, 'Colts': 7}",13,11
+59,2,02:47,5,pass,Pass Incomplete,Colts,2,10,99,99,"{'Patriots': 7, 'Colts': 7}",0,11
+60,2,02:42,5,pass,Pass Incomplete,Colts,3,10,99,99,"{'Patriots': 7, 'Colts': 7}",0,11
+61,2,02:37,9,pass,Pass Incomplete,Colts,4,10,99,99,"{'Patriots': 7, 'Colts': 7}",0,11
+62,2,02:28,5,kick,Field Goal Good,Colts,1,10,99,25,"{'Patriots': 7, 'Colts': 10}",0,10
+63,2,02:23,32,run,Run,Patriots,1,10,25,38,"{'Patriots': 7, 'Colts': 10}",13,11
+64,2,01:51,30,run,Run,Patriots,2,3,38,45,"{'Patriots': 7, 'Colts': 10}",7,11
+65,2,01:21,45,pass,Pass Complete,Patriots,3,3,45,45,"{'Patriots': 7, 'Colts': 10}",0,11
+66,2,00:36,39,run,Run,Patriots,1,10,45,62,"{'Patriots': 7, 'Colts': 10}",17,22
+67,3,15:00,34,run,Run,Patriots,1,10,62,80,"{'Patriots': 7, 'Colts': 10}",18,11
+68,3,14:26,38,pass,Pass Complete,Patriots,2,10,80,80,"{'Patriots': 7, 'Colts': 10}",0,11
+69,3,13:48,10,pass,Pass Incomplete,Patriots,3,10,80,80,"{'Patriots': 7, 'Colts': 10}",0,11
+70,3,13:38,42,pass,Pass Complete,Patriots,4,10,80,80,"{'Patriots': 7, 'Colts': 10}",0,11
+71,3,12:56,10,kick,Field Goal Good,Patriots,1,10,80,25,"{'Patriots': 10, 'Colts': 10}",0,10
+72,3,12:46,36,pass,Pass Complete,Colts,2,4,25,31,"{'Patriots': 10, 'Colts': 10}",6,11
+73,3,12:10,6,pass,Pass Incomplete,Colts,3,4,31,31,"{'Patriots': 10, 'Colts': 10}",0,11
+74,3,12:04,6,pass,Pass Incomplete,Colts,4,4,31,31,"{'Patriots': 10, 'Colts': 10}",0,11
+75,3,11:58,8,punt,Punt Touchback,Colts,1,10,31,20,"{'Patriots': 10, 'Colts': 10}",0,11
+76,3,11:50,39,run,Run,Patriots,1,10,20,34,"{'Patriots': 10, 'Colts': 10}",14,11
+77,3,11:11,37,pass,Pass Complete,Patriots,2,10,34,34,"{'Patriots': 10, 'Colts': 10}",0,11
+78,3,10:34,6,pass,Pass Incomplete,Patriots,3,10,34,34,"{'Patriots': 10, 'Colts': 10}",0,11
+79,3,10:28,36,run,Run,Patriots,1,10,34,46,"{'Patriots': 10, 'Colts': 10}",12,11
+80,3,09:52,46,pass,Pass Complete,Patriots,2,10,46,46,"{'Patriots': 10, 'Colts': 10}",0,11
+81,3,09:06,7,pass,Pass Incomplete,Patriots,3,10,46,46,"{'Patriots': 10, 'Colts': 10}",0,11
+82,3,08:59,37,pass,Pass Complete,Patriots,4,10,46,46,"{'Patriots': 10, 'Colts': 10}",0,10
+83,3,08:22,9,punt,Punt Touchback,Patriots,1,10,46,20,"{'Patriots': 10, 'Colts': 10}",0,11
+84,3,08:13,10,pass,Pass Incomplete,Colts,2,10,20,20,"{'Patriots': 10, 'Colts': 10}",0,11
+85,3,08:03,41,run,Run,Colts,1,10,20,33,"{'Patriots': 10, 'Colts': 10}",13,11
+86,3,07:22,46,run,Run,Colts,2,1,33,42,"{'Patriots': 10, 'Colts': 10}",9,11
+87,3,06:36,48,run,Run,Colts,1,10,42,59,"{'Patriots': 10, 'Colts': 10}",17,11
+88,3,05:48,34,run,Run,Colts,1,10,59,75,"{'Patriots': 10, 'Colts': 10}",16,10
+89,3,05:14,38,pass,Pass Complete,Colts,2,10,75,75,"{'Patriots': 10, 'Colts': 10}",0,11
+90,3,04:36,39,run,Run,Colts,3,2,75,83,"{'Patriots': 10, 'Colts': 10}",8,11
+91,3,03:57,38,run,Run,Colts,1,10,83,25,"{'Patriots': 10, 'Colts': 17}",19,12
+92,3,03:19,50,run,Run,Patriots,1,10,25,39,"{'Patriots': 10, 'Colts': 17}",14,11
+93,3,02:29,34,run,Run,Patriots,1,10,39,56,"{'Patriots': 10, 'Colts': 17}",17,11
+94,3,01:55,39,run,Run,Patriots,1,10,56,69,"{'Patriots': 10, 'Colts': 17}",13,10
+95,3,01:16,9,pass,Pass Incomplete,Patriots,2,10,69,69,"{'Patriots': 10, 'Colts': 17}",0,10
+96,3,01:07,46,pass,Pass Complete,Patriots,3,10,69,69,"{'Patriots': 10, 'Colts': 17}",0,11
+97,3,00:21,49,pass,Pass Complete,Patriots,4,10,69,69,"{'Patriots': 10, 'Colts': 17}",0,11
+98,4,15:00,8,kick,Field Goal Good,Patriots,1,10,69,25,"{'Patriots': 13, 'Colts': 17}",0,11
+99,4,14:52,49,pass,Pass Complete,Colts,2,10,25,25,"{'Patriots': 13, 'Colts': 17}",0,10
+100,4,14:03,9,pass,Pass Incomplete,Colts,3,10,25,25,"{'Patriots': 13, 'Colts': 17}",0,11
+101,4,13:54,8,pass,Pass Incomplete,Colts,4,10,25,25,"{'Patriots': 13, 'Colts': 17}",0,11
+102,4,13:46,10,punt,Punt Touchback,Colts,1,10,25,20,"{'Patriots': 13, 'Colts': 17}",0,10
+103,4,13:36,31,run,Run,Patriots,1,10,20,31,"{'Patriots': 13, 'Colts': 17}",11,11
+104,4,13:05,5,pass,Pass Incomplete,Patriots,2,10,31,31,"{'Patriots': 13, 'Colts': 17}",0,11
+105,4,13:00,8,pass,Pass Incomplete,Patriots,3,10,31,31,"{'Patriots': 13, 'Colts': 17}",0,10
+106,4,12:52,8,pass,Pass Incomplete,Patriots,4,10,31,31,"{'Patriots': 13, 'Colts': 17}",0,10
+107,4,12:44,9,punt,Punt Touchback,Patriots,1,10,31,20,"{'Patriots': 13, 'Colts': 17}",0,11
+108,4,12:35,41,run,Run,Colts,1,10,20,35,"{'Patriots': 13, 'Colts': 17}",15,11
+109,4,11:54,36,pass,Pass Complete,Colts,2,10,35,35,"{'Patriots': 13, 'Colts': 17}",0,11
+110,4,11:18,8,pass,Pass Incomplete,Colts,3,10,35,35,"{'Patriots': 13, 'Colts': 17}",0,11
+111,4,11:10,31,run,Run,Colts,1,10,35,50,"{'Patriots': 13, 'Colts': 17}",15,10
+112,4,10:39,6,pass,Pass Incomplete,Colts,2,10,50,50,"{'Patriots': 13, 'Colts': 17}",0,11
+113,4,10:33,48,pass,Pass Complete,Colts,3,6,50,54,"{'Patriots': 13, 'Colts': 17}",4,11
+114,4,09:45,8,pass,Pass Incomplete,Colts,4,6,54,54,"{'Patriots': 13, 'Colts': 17}",0,11
+115,4,09:37,9,punt,Punt Touchback,Colts,1,10,54,20,"{'Patriots': 13, 'Colts': 17}",0,11
+116,4,09:28,8,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 13, 'Colts': 17}",0,11
+117,4,09:20,37,pass,Pass Complete,Patriots,3,8,20,22,"{'Patriots': 13, 'Colts': 17}",2,11
+118,4,08:43,41,run,Run,Patriots,1,10,22,34,"{'Patriots': 13, 'Colts': 17}",12,11
+119,4,08:02,36,run,Run,Patriots,1,10,34,45,"{'Patriots': 13, 'Colts': 17}",11,10
+120,4,07:26,50,pass,Pass Complete,Patriots,2,10,45,45,"{'Patriots': 13, 'Colts': 17}",0,11
+121,4,06:36,6,pass,Pass Incomplete,Patriots,3,10,45,45,"{'Patriots': 13, 'Colts': 17}",0,11
+122,4,06:30,49,run,Run,Patriots,1,10,45,58,"{'Patriots': 13, 'Colts': 17}",13,10
+123,4,05:41,55,pass,Pass Complete (Big Play),Patriots,1,10,58,97,"{'Patriots': 13, 'Colts': 17}",39,11
+124,4,04:46,36,run,Run,Patriots,1,10,97,25,"{'Patriots': 20, 'Colts': 17}",8,11
+125,4,04:10,37,run,Run,Colts,1,10,25,40,"{'Patriots': 20, 'Colts': 17}",15,11
+126,4,03:33,33,run,Run,Colts,1,10,40,54,"{'Patriots': 20, 'Colts': 17}",14,11
+127,4,03:00,50,pass,Pass Complete,Colts,2,10,54,54,"{'Patriots': 20, 'Colts': 17}",0,11
+128,4,02:10,9,pass,Pass Incomplete,Colts,3,10,54,54,"{'Patriots': 20, 'Colts': 17}",0,11
+129,4,02:01,43,run,Run,Colts,1,10,54,71,"{'Patriots': 20, 'Colts': 17}",17,11
+130,4,01:18,7,pass,Pass Incomplete,Colts,2,10,71,71,"{'Patriots': 20, 'Colts': 17}",0,11
+131,4,01:11,47,run,Run,Colts,1,10,71,86,"{'Patriots': 20, 'Colts': 17}",15,11
+132,4,00:24,35,pass,Pass Complete,Colts,2,8,86,88,"{'Patriots': 20, 'Colts': 17}",2,10

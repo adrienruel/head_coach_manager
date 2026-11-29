@@ -1,0 +1,123 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 0, 'Cardinals': 0}",0,10
+2,1,14:55,41,run,Run,Panthers,1,10,25,43,"{'Panthers': 0, 'Cardinals': 0}",18,10
+3,1,14:14,46,run,Run,Panthers,1,10,43,56,"{'Panthers': 0, 'Cardinals': 0}",13,11
+4,1,13:28,6,pass,Pass Incomplete,Panthers,2,10,56,56,"{'Panthers': 0, 'Cardinals': 0}",0,11
+5,1,13:22,50,pass,Pass Complete,Panthers,3,10,56,56,"{'Panthers': 0, 'Cardinals': 0}",0,11
+6,1,12:32,48,run,Run,Panthers,1,10,56,70,"{'Panthers': 0, 'Cardinals': 0}",14,11
+7,1,11:44,47,run,Run,Panthers,1,10,70,83,"{'Panthers': 0, 'Cardinals': 0}",13,11
+8,1,10:57,38,run,Run,Panthers,1,10,83,93,"{'Panthers': 0, 'Cardinals': 0}",10,10
+9,1,10:19,8,pass,Pass Incomplete,Panthers,2,10,93,93,"{'Panthers': 0, 'Cardinals': 0}",0,11
+10,1,10:11,10,pass,Pass Incomplete,Panthers,3,10,93,93,"{'Panthers': 0, 'Cardinals': 0}",0,11
+11,1,10:01,33,run,Run,Panthers,1,10,93,25,"{'Panthers': 7, 'Cardinals': 0}",10,11
+12,1,09:28,8,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Panthers': 7, 'Cardinals': 0}",0,11
+13,1,09:20,43,pass,Pass Complete,Cardinals,3,10,25,25,"{'Panthers': 7, 'Cardinals': 0}",0,11
+14,1,08:37,5,pass,Pass Incomplete,Cardinals,4,10,25,25,"{'Panthers': 7, 'Cardinals': 0}",0,10
+15,1,08:32,10,punt,Punt landed at 92,Cardinals,1,10,25,8,"{'Panthers': 7, 'Cardinals': 0}",0,11
+16,1,08:22,9,pass,Pass Incomplete,Panthers,2,10,8,8,"{'Panthers': 7, 'Cardinals': 0}",0,11
+17,1,08:13,47,pass,Pass Complete,Panthers,3,10,8,8,"{'Panthers': 7, 'Cardinals': 0}",0,10
+18,1,07:26,42,run,Run,Panthers,1,10,8,18,"{'Panthers': 7, 'Cardinals': 0}",10,11
+19,1,06:44,38,pass,Pass Complete,Panthers,2,6,18,22,"{'Panthers': 7, 'Cardinals': 0}",4,11
+20,1,06:06,32,run,Run,Panthers,1,10,22,36,"{'Panthers': 7, 'Cardinals': 0}",14,11
+21,1,05:34,46,pass,Pass Complete,Panthers,2,10,36,36,"{'Panthers': 7, 'Cardinals': 0}",0,11
+22,1,04:48,48,run,Run,Panthers,1,10,36,48,"{'Panthers': 7, 'Cardinals': 0}",12,10
+23,1,04:00,6,pass,Pass Incomplete,Panthers,2,10,48,48,"{'Panthers': 7, 'Cardinals': 0}",0,11
+24,1,03:54,5,pass,Pass Incomplete,Panthers,3,10,48,48,"{'Panthers': 7, 'Cardinals': 0}",0,11
+25,1,03:49,10,pass,Pass Incomplete,Panthers,4,10,48,48,"{'Panthers': 7, 'Cardinals': 0}",0,11
+26,1,03:39,6,punt,Punt Touchback,Panthers,1,10,48,20,"{'Panthers': 7, 'Cardinals': 0}",0,11
+27,1,03:33,44,run,Run,Cardinals,1,10,20,34,"{'Panthers': 7, 'Cardinals': 0}",14,11
+28,1,02:49,52,pass,Pass Complete (Big Play),Cardinals,1,10,34,52,"{'Panthers': 7, 'Cardinals': 0}",18,11
+29,1,01:57,8,pass,Pass Incomplete,Cardinals,2,10,52,52,"{'Panthers': 7, 'Cardinals': 0}",0,10
+30,1,01:49,51,pass,Pass Complete,Cardinals,3,10,52,52,"{'Panthers': 7, 'Cardinals': 0}",0,11
+31,1,00:58,49,run,Run,Cardinals,1,10,52,62,"{'Panthers': 7, 'Cardinals': 0}",10,11
+32,1,00:09,46,run,Run,Cardinals,1,10,62,72,"{'Panthers': 7, 'Cardinals': 0}",10,10
+33,2,15:00,5,pass,Pass Incomplete,Cardinals,2,10,72,72,"{'Panthers': 7, 'Cardinals': 0}",0,10
+34,2,14:55,55,pass,Pass Complete,Cardinals,3,10,72,72,"{'Panthers': 7, 'Cardinals': 0}",0,11
+35,2,14:00,8,pass,Pass Incomplete,Cardinals,4,10,72,72,"{'Panthers': 7, 'Cardinals': 0}",0,11
+36,2,13:52,7,kick,Field Goal Good,Cardinals,1,10,72,25,"{'Panthers': 7, 'Cardinals': 3}",0,10
+37,2,13:45,44,run,Run,Panthers,1,10,25,38,"{'Panthers': 7, 'Cardinals': 3}",13,11
+38,2,13:01,9,pass,Pass Incomplete,Panthers,2,10,38,38,"{'Panthers': 7, 'Cardinals': 3}",0,10
+39,2,12:52,38,run,Run,Panthers,1,10,38,48,"{'Panthers': 7, 'Cardinals': 3}",10,10
+40,2,12:14,49,pass,Pass Complete,Panthers,2,10,48,48,"{'Panthers': 7, 'Cardinals': 3}",0,10
+41,2,11:25,31,run,Run,Panthers,3,6,48,52,"{'Panthers': 7, 'Cardinals': 3}",4,11
+42,2,10:54,34,run,Run,Panthers,1,10,52,65,"{'Panthers': 7, 'Cardinals': 3}",13,11
+43,2,10:20,6,pass,Pass Incomplete,Panthers,2,10,65,65,"{'Panthers': 7, 'Cardinals': 3}",0,10
+44,2,10:14,39,run,Run,Panthers,3,3,65,72,"{'Panthers': 7, 'Cardinals': 3}",7,11
+45,2,09:35,54,pass,Pass Complete (Big Play),Panthers,1,10,72,25,"{'Panthers': 14, 'Cardinals': 3}",33,22
+46,2,08:41,41,run,Run,Cardinals,2,2,25,33,"{'Panthers': 14, 'Cardinals': 3}",8,11
+47,2,08:00,45,run,Run,Cardinals,1,10,33,44,"{'Panthers': 14, 'Cardinals': 3}",11,11
+48,2,07:15,8,pass,Pass Incomplete,Cardinals,2,10,44,44,"{'Panthers': 14, 'Cardinals': 3}",0,10
+49,2,07:07,9,pass,Pass Incomplete,Cardinals,3,10,44,44,"{'Panthers': 14, 'Cardinals': 3}",0,10
+50,2,06:58,6,pass,Pass Incomplete,Cardinals,4,10,44,44,"{'Panthers': 14, 'Cardinals': 3}",0,10
+51,2,06:52,10,punt,Punt Touchback,Cardinals,1,10,44,20,"{'Panthers': 14, 'Cardinals': 3}",0,10
+52,2,06:42,43,pass,Pass Complete (Big Play),Panthers,1,10,20,38,"{'Panthers': 14, 'Cardinals': 3}",18,11
+53,2,05:59,48,run,Run,Panthers,2,1,38,47,"{'Panthers': 14, 'Cardinals': 3}",9,11
+54,2,05:11,6,pass,Pass Incomplete,Panthers,3,1,47,47,"{'Panthers': 14, 'Cardinals': 3}",0,11
+55,2,05:05,50,run,Run,Panthers,1,10,47,56,"{'Panthers': 14, 'Cardinals': 3}",9,11
+56,2,04:15,10,pass,Pass Incomplete,Panthers,2,10,56,56,"{'Panthers': 14, 'Cardinals': 3}",0,11
+57,2,04:05,8,pass,Pass Incomplete,Panthers,3,10,56,56,"{'Panthers': 14, 'Cardinals': 3}",0,10
+58,2,03:57,39,run,Run,Panthers,1,10,56,69,"{'Panthers': 14, 'Cardinals': 3}",13,11
+59,2,03:18,41,run,Run,Panthers,1,10,69,82,"{'Panthers': 14, 'Cardinals': 3}",13,10
+60,2,02:37,32,run,Run,Panthers,2,3,82,89,"{'Panthers': 14, 'Cardinals': 3}",7,10
+61,2,02:05,37,run,Run,Panthers,1,10,89,25,"{'Panthers': 21, 'Cardinals': 3}",12,11
+62,2,01:28,38,pass,Pass Complete,Cardinals,2,10,25,25,"{'Panthers': 21, 'Cardinals': 3}",0,10
+63,2,00:50,34,run,Run,Cardinals,3,2,25,33,"{'Panthers': 21, 'Cardinals': 3}",8,10
+64,2,00:16,47,run,Run,Cardinals,1,10,33,56,"{'Panthers': 21, 'Cardinals': 3}",23,22
+65,3,15:00,45,run,Run,Cardinals,1,10,56,70,"{'Panthers': 21, 'Cardinals': 3}",14,10
+66,3,14:15,39,pass,Pass Complete,Cardinals,2,10,70,70,"{'Panthers': 21, 'Cardinals': 3}",0,11
+67,3,13:36,36,pass,Pass Complete,Cardinals,3,10,70,70,"{'Panthers': 21, 'Cardinals': 3}",0,11
+68,3,13:00,44,run,Run,Cardinals,4,2,70,78,"{'Panthers': 21, 'Cardinals': 3}",8,11
+69,3,12:16,43,run,Run,Cardinals,1,10,78,89,"{'Panthers': 21, 'Cardinals': 3}",11,11
+70,3,11:33,46,run,Run,Cardinals,2,3,89,96,"{'Panthers': 21, 'Cardinals': 3}",7,10
+71,3,10:47,8,pass,Pass Incomplete,Cardinals,3,3,96,96,"{'Panthers': 21, 'Cardinals': 3}",0,11
+72,3,10:39,32,run,Run,Cardinals,1,10,96,25,"{'Panthers': 21, 'Cardinals': 10}",23,22
+73,3,10:07,43,run,Run,Panthers,2,5,25,30,"{'Panthers': 21, 'Cardinals': 10}",5,11
+74,3,09:24,43,run,Run,Panthers,1,10,30,42,"{'Panthers': 21, 'Cardinals': 10}",12,12
+75,3,08:41,31,run,Run,Panthers,1,10,42,58,"{'Panthers': 21, 'Cardinals': 10}",16,11
+76,3,08:10,7,pass,Pass Incomplete,Panthers,2,10,58,58,"{'Panthers': 21, 'Cardinals': 10}",0,11
+77,3,08:03,5,pass,Pass Incomplete,Panthers,3,10,58,58,"{'Panthers': 21, 'Cardinals': 10}",0,10
+78,3,07:58,37,run,Run,Panthers,1,10,58,68,"{'Panthers': 21, 'Cardinals': 10}",10,11
+79,3,07:21,50,pass,Pass Complete,Panthers,2,10,68,68,"{'Panthers': 21, 'Cardinals': 10}",0,10
+80,3,06:31,38,run,Run,Panthers,1,10,68,81,"{'Panthers': 21, 'Cardinals': 10}",13,11
+81,3,05:53,6,pass,Pass Incomplete,Panthers,2,10,81,81,"{'Panthers': 21, 'Cardinals': 10}",0,11
+82,3,05:47,35,run,Run,Panthers,1,10,81,91,"{'Panthers': 21, 'Cardinals': 10}",10,11
+83,3,05:12,6,pass,Pass Incomplete,Panthers,2,10,91,91,"{'Panthers': 21, 'Cardinals': 10}",0,11
+84,3,05:06,43,run,Run,Panthers,3,4,91,97,"{'Panthers': 21, 'Cardinals': 10}",6,11
+85,3,04:23,45,pass,Pass Complete,Panthers,4,4,97,97,"{'Panthers': 21, 'Cardinals': 10}",0,11
+86,3,03:38,8,kick,Field Goal Good,Panthers,1,10,97,25,"{'Panthers': 24, 'Cardinals': 10}",0,11
+87,3,03:30,37,run,Run,Cardinals,1,10,25,44,"{'Panthers': 24, 'Cardinals': 10}",19,11
+88,3,02:53,49,pass,Pass Complete,Cardinals,2,9,44,45,"{'Panthers': 24, 'Cardinals': 10}",1,11
+89,3,02:04,50,run,Run,Cardinals,1,10,45,54,"{'Panthers': 24, 'Cardinals': 10}",9,12
+90,3,01:14,46,pass,Pass Complete (Big Play),Cardinals,1,10,54,78,"{'Panthers': 24, 'Cardinals': 10}",24,11
+91,3,00:28,9,pass,Pass Incomplete,Cardinals,2,10,78,78,"{'Panthers': 24, 'Cardinals': 10}",0,11
+92,3,00:19,36,pass,Pass Complete,Cardinals,3,10,78,78,"{'Panthers': 24, 'Cardinals': 10}",0,11
+93,4,15:00,42,pass,Pass Complete,Cardinals,4,10,78,78,"{'Panthers': 24, 'Cardinals': 10}",0,10
+94,4,14:18,10,kick,Field Goal Good,Cardinals,1,10,78,25,"{'Panthers': 24, 'Cardinals': 13}",0,10
+95,4,14:08,44,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 24, 'Cardinals': 13}",0,11
+96,4,13:24,37,run,Run,Panthers,3,4,25,31,"{'Panthers': 24, 'Cardinals': 13}",6,11
+97,4,12:47,55,pass,Pass Complete,Panthers,4,4,31,31,"{'Panthers': 24, 'Cardinals': 13}",0,11
+98,4,11:52,8,punt,Punt landed at 99,Panthers,1,10,31,1,"{'Panthers': 24, 'Cardinals': 13}",0,12
+99,4,11:44,45,pass,Pass Complete,Cardinals,2,9,1,2,"{'Panthers': 24, 'Cardinals': 13}",1,11
+100,4,10:59,52,pass,Pass Complete,Cardinals,3,9,2,2,"{'Panthers': 24, 'Cardinals': 13}",0,11
+101,4,10:07,36,pass,Pass Complete,Cardinals,4,9,2,2,"{'Panthers': 24, 'Cardinals': 13}",0,11
+102,4,09:31,9,punt,Punt landed at 62,Cardinals,1,10,2,38,"{'Panthers': 24, 'Cardinals': 13}",0,12
+103,4,09:22,38,run,Run,Panthers,1,10,38,51,"{'Panthers': 24, 'Cardinals': 13}",13,10
+104,4,08:44,5,pass,Pass Incomplete,Panthers,2,10,51,51,"{'Panthers': 24, 'Cardinals': 13}",0,11
+105,4,08:39,8,pass,Pass Incomplete,Panthers,3,10,51,51,"{'Panthers': 24, 'Cardinals': 13}",0,11
+106,4,08:31,54,pass,Pass Complete,Panthers,4,10,51,51,"{'Panthers': 24, 'Cardinals': 13}",0,11
+107,4,07:37,5,punt,Punt Touchback,Panthers,1,10,51,20,"{'Panthers': 24, 'Cardinals': 13}",0,10
+108,4,07:32,42,run,Run,Cardinals,2,2,20,28,"{'Panthers': 24, 'Cardinals': 13}",8,11
+109,4,06:50,5,pass,Pass Incomplete,Cardinals,3,2,28,28,"{'Panthers': 24, 'Cardinals': 13}",0,11
+110,4,06:45,5,pass,Pass Incomplete,Cardinals,4,2,28,28,"{'Panthers': 24, 'Cardinals': 13}",0,22
+111,4,06:40,7,pass,Pass Incomplete,Cardinals,1,10,28,72,"{'Panthers': 24, 'Cardinals': 13}",0,11
+112,4,06:33,47,pass,Pass Complete,Panthers,2,10,72,72,"{'Panthers': 24, 'Cardinals': 13}",0,10
+113,4,05:46,52,pass,Pass Complete,Panthers,3,4,72,78,"{'Panthers': 24, 'Cardinals': 13}",6,11
+114,4,04:54,34,run,Run,Panthers,1,10,78,84,"{'Panthers': 24, 'Cardinals': 13}",6,11
+115,4,04:20,51,pass,Pass Complete,Panthers,2,10,84,84,"{'Panthers': 24, 'Cardinals': 13}",0,11
+116,4,03:29,5,pass,Pass Incomplete,Panthers,3,10,84,84,"{'Panthers': 24, 'Cardinals': 13}",0,10
+117,4,03:24,51,pass,Pass Complete,Panthers,4,10,84,84,"{'Panthers': 24, 'Cardinals': 13}",0,11
+118,4,02:33,9,kick,Field Goal Missed,Panthers,1,10,84,25,"{'Panthers': 24, 'Cardinals': 13}",0,11
+119,4,02:24,7,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Panthers': 24, 'Cardinals': 13}",0,10
+120,4,02:17,40,run,Run,Cardinals,3,2,25,33,"{'Panthers': 24, 'Cardinals': 13}",8,11
+121,4,01:37,52,pass,Pass Complete,Cardinals,4,2,33,33,"{'Panthers': 24, 'Cardinals': 13}",0,12
+122,4,00:45,52,pass,Pass Complete,Cardinals,1,10,33,67,"{'Panthers': 24, 'Cardinals': 13}",0,12

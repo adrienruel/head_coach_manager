@@ -1,0 +1,148 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,52,pass,Pass Complete,Steelers,2,10,25,25,"{'Steelers': 0, 'Chargers': 0}",0,10
+2,1,14:08,5,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Steelers': 0, 'Chargers': 0}",0,11
+3,1,14:03,7,pass,Pass Incomplete,Steelers,4,10,25,25,"{'Steelers': 0, 'Chargers': 0}",0,11
+4,1,13:56,5,punt,Punt Touchback,Steelers,1,10,25,20,"{'Steelers': 0, 'Chargers': 0}",0,11
+5,1,13:51,39,pass,Pass Complete,Chargers,2,10,20,20,"{'Steelers': 0, 'Chargers': 0}",0,11
+6,1,13:12,50,run,Run,Chargers,1,10,20,32,"{'Steelers': 0, 'Chargers': 0}",12,11
+7,1,12:22,41,pass,Pass Complete (Big Play),Chargers,1,10,32,62,"{'Steelers': 0, 'Chargers': 0}",30,10
+8,1,11:41,44,run,Run,Chargers,1,10,62,74,"{'Steelers': 0, 'Chargers': 0}",12,11
+9,1,10:57,44,pass,Pass Complete (Big Play),Chargers,1,10,74,94,"{'Steelers': 0, 'Chargers': 0}",20,11
+10,1,10:13,34,run,Run,Chargers,1,10,94,25,"{'Steelers': 0, 'Chargers': 7}",11,11
+11,1,09:39,49,pass,Pass Complete,Steelers,2,10,25,25,"{'Steelers': 0, 'Chargers': 7}",0,11
+12,1,08:50,31,run,Run,Steelers,1,10,25,39,"{'Steelers': 0, 'Chargers': 7}",14,11
+13,1,08:19,5,pass,Pass Incomplete,Steelers,2,10,39,39,"{'Steelers': 0, 'Chargers': 7}",0,10
+14,1,08:14,43,run,Run,Steelers,1,10,39,49,"{'Steelers': 0, 'Chargers': 7}",10,10
+15,1,07:31,5,pass,Pass Incomplete,Steelers,2,10,49,49,"{'Steelers': 0, 'Chargers': 7}",0,11
+16,1,07:26,43,run,Run,Steelers,1,10,49,63,"{'Steelers': 0, 'Chargers': 7}",14,11
+17,1,06:43,55,pass,Pass Complete,Steelers,2,10,63,63,"{'Steelers': 0, 'Chargers': 7}",0,11
+18,1,05:48,6,pass,Pass Incomplete,Steelers,3,10,63,63,"{'Steelers': 0, 'Chargers': 7}",0,11
+19,1,05:42,37,pass,Pass Complete,Steelers,4,10,63,63,"{'Steelers': 0, 'Chargers': 7}",0,11
+20,1,05:05,8,kick,Field Goal Missed,Steelers,1,10,63,25,"{'Steelers': 0, 'Chargers': 7}",0,10
+21,1,04:57,35,run,Run,Chargers,1,10,25,39,"{'Steelers': 0, 'Chargers': 7}",14,11
+22,1,04:22,36,run,Run,Chargers,1,10,39,52,"{'Steelers': 0, 'Chargers': 7}",13,11
+23,1,03:46,35,run,Run,Chargers,2,1,52,61,"{'Steelers': 0, 'Chargers': 7}",9,11
+24,1,03:11,5,pass,Pass Incomplete,Chargers,3,1,61,61,"{'Steelers': 0, 'Chargers': 7}",0,12
+25,1,03:06,48,run,Run,Chargers,1,10,61,68,"{'Steelers': 0, 'Chargers': 7}",7,12
+26,1,02:18,37,pass,Pass Complete,Chargers,2,10,68,68,"{'Steelers': 0, 'Chargers': 7}",0,11
+27,1,01:41,35,run,Run,Chargers,1,10,68,80,"{'Steelers': 0, 'Chargers': 7}",12,11
+28,1,01:06,36,run,Run,Chargers,2,5,80,85,"{'Steelers': 0, 'Chargers': 7}",5,11
+29,1,00:30,47,pass,Pass Complete (Big Play),Chargers,1,10,85,25,"{'Steelers': 0, 'Chargers': 14}",23,11
+30,2,15:00,39,run,Run,Steelers,1,10,25,41,"{'Steelers': 0, 'Chargers': 14}",16,10
+31,2,14:21,5,pass,Pass Incomplete,Steelers,2,10,41,41,"{'Steelers': 0, 'Chargers': 14}",0,11
+32,2,14:16,45,pass,Pass Complete,Steelers,3,10,41,41,"{'Steelers': 0, 'Chargers': 14}",0,10
+33,2,13:31,42,run,Run,Steelers,4,6,41,45,"{'Steelers': 0, 'Chargers': 14}",4,11
+34,2,12:49,10,punt,Punt Touchback,Steelers,1,10,45,20,"{'Steelers': 0, 'Chargers': 14}",0,11
+35,2,12:39,43,run,Run,Chargers,1,10,20,34,"{'Steelers': 0, 'Chargers': 14}",14,11
+36,2,11:56,54,pass,Pass Complete,Chargers,2,10,34,34,"{'Steelers': 0, 'Chargers': 14}",0,10
+37,2,11:02,8,pass,Pass Incomplete,Chargers,3,10,34,34,"{'Steelers': 0, 'Chargers': 14}",0,11
+38,2,10:54,40,pass,Pass Complete,Chargers,4,10,34,34,"{'Steelers': 0, 'Chargers': 14}",0,10
+39,2,10:14,9,punt,Punt Touchback,Chargers,1,10,34,20,"{'Steelers': 0, 'Chargers': 14}",0,11
+40,2,10:05,6,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Steelers': 0, 'Chargers': 14}",0,10
+41,2,09:59,53,pass,Pass Complete,Steelers,3,10,20,20,"{'Steelers': 0, 'Chargers': 14}",0,10
+42,2,09:06,36,run,Run,Steelers,1,10,20,33,"{'Steelers': 0, 'Chargers': 14}",13,11
+43,2,08:30,35,run,Run,Steelers,2,2,33,41,"{'Steelers': 0, 'Chargers': 14}",8,11
+44,2,07:55,43,run,Run,Steelers,1,10,41,50,"{'Steelers': 0, 'Chargers': 14}",9,11
+45,2,07:12,36,run,Run,Steelers,1,10,50,62,"{'Steelers': 0, 'Chargers': 14}",12,11
+46,2,06:36,5,pass,Pass Incomplete,Steelers,2,10,62,62,"{'Steelers': 0, 'Chargers': 14}",0,11
+47,2,06:31,46,run,Run,Steelers,1,10,62,77,"{'Steelers': 0, 'Chargers': 14}",15,10
+48,2,05:45,52,pass,Pass Complete,Steelers,2,10,77,77,"{'Steelers': 0, 'Chargers': 14}",0,10
+49,2,04:53,41,run,Run,Steelers,1,10,77,88,"{'Steelers': 0, 'Chargers': 14}",11,10
+50,2,04:12,10,pass,Pass Incomplete,Steelers,2,10,88,88,"{'Steelers': 0, 'Chargers': 14}",0,10
+51,2,04:02,36,pass,Pass Complete,Steelers,3,9,88,89,"{'Steelers': 0, 'Chargers': 14}",1,10
+52,2,03:26,40,pass,Pass Complete,Steelers,4,9,89,89,"{'Steelers': 0, 'Chargers': 14}",0,11
+53,2,02:46,7,kick,Field Goal Good,Steelers,1,10,89,25,"{'Steelers': 3, 'Chargers': 14}",0,11
+54,2,02:39,36,run,Run,Chargers,1,10,25,38,"{'Steelers': 3, 'Chargers': 14}",13,11
+55,2,02:03,54,pass,Pass Complete,Chargers,2,10,38,38,"{'Steelers': 3, 'Chargers': 14}",0,11
+56,2,01:09,38,pass,Pass Complete (Big Play),Chargers,1,10,38,56,"{'Steelers': 3, 'Chargers': 14}",18,11
+57,2,00:31,9,pass,Pass Incomplete,Chargers,2,10,56,56,"{'Steelers': 3, 'Chargers': 14}",0,11
+58,2,00:22,6,pass,Pass Incomplete,Chargers,3,10,56,56,"{'Steelers': 3, 'Chargers': 14}",0,10
+59,2,00:16,44,pass,Pass Complete,Chargers,4,10,56,56,"{'Steelers': 3, 'Chargers': 14}",0,11
+60,3,15:00,9,kick,Field Goal Missed,Chargers,1,10,56,25,"{'Steelers': 3, 'Chargers': 14}",0,11
+61,3,14:51,45,pass,Pass Complete,Steelers,2,10,25,25,"{'Steelers': 3, 'Chargers': 14}",0,10
+62,3,14:06,8,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Steelers': 3, 'Chargers': 14}",0,11
+63,3,13:58,48,pass,Pass Complete,Steelers,4,10,25,25,"{'Steelers': 3, 'Chargers': 14}",0,11
+64,3,13:10,10,punt,Punt Touchback,Steelers,1,10,25,20,"{'Steelers': 3, 'Chargers': 14}",0,11
+65,3,13:00,48,run,Run,Chargers,1,10,20,36,"{'Steelers': 3, 'Chargers': 14}",16,10
+66,3,12:12,8,pass,Pass Incomplete,Chargers,2,10,36,36,"{'Steelers': 3, 'Chargers': 14}",0,11
+67,3,12:04,33,run,Run,Chargers,1,10,36,48,"{'Steelers': 3, 'Chargers': 14}",12,11
+68,3,11:31,31,run,Run,Chargers,2,3,48,55,"{'Steelers': 3, 'Chargers': 14}",7,11
+69,3,11:00,8,pass,Pass Incomplete,Chargers,3,3,55,55,"{'Steelers': 3, 'Chargers': 14}",0,11
+70,3,10:52,9,pass,Pass Incomplete,Chargers,4,3,55,55,"{'Steelers': 3, 'Chargers': 14}",0,11
+71,3,10:43,5,kick,Field Goal Good,Chargers,1,10,55,25,"{'Steelers': 3, 'Chargers': 17}",0,11
+72,3,10:38,40,run,Run,Steelers,1,10,25,40,"{'Steelers': 3, 'Chargers': 17}",15,11
+73,3,09:58,7,pass,Pass Incomplete,Steelers,2,10,40,40,"{'Steelers': 3, 'Chargers': 17}",0,11
+74,3,09:51,7,pass,Pass Incomplete,Steelers,3,10,40,40,"{'Steelers': 3, 'Chargers': 17}",0,10
+75,3,09:44,8,pass,Pass Incomplete,Steelers,4,10,40,40,"{'Steelers': 3, 'Chargers': 17}",0,10
+76,3,09:36,6,punt,Punt Touchback,Steelers,1,10,40,20,"{'Steelers': 3, 'Chargers': 17}",0,11
+77,3,09:30,8,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Steelers': 3, 'Chargers': 17}",0,11
+78,3,09:22,41,run,Run,Chargers,3,1,20,29,"{'Steelers': 3, 'Chargers': 17}",9,11
+79,3,08:41,46,run,Run,Chargers,1,10,29,37,"{'Steelers': 3, 'Chargers': 17}",8,12
+80,3,07:55,39,run,Run,Chargers,1,10,37,52,"{'Steelers': 3, 'Chargers': 17}",15,10
+81,3,07:16,40,pass,Pass Complete,Chargers,2,10,52,52,"{'Steelers': 3, 'Chargers': 17}",0,11
+82,3,06:36,49,pass,Pass Complete,Chargers,3,10,52,52,"{'Steelers': 3, 'Chargers': 17}",0,11
+83,3,05:47,7,pass,Pass Incomplete,Chargers,4,10,52,52,"{'Steelers': 3, 'Chargers': 17}",0,11
+84,3,05:40,6,punt,Punt Touchback,Chargers,1,10,52,20,"{'Steelers': 3, 'Chargers': 17}",0,11
+85,3,05:34,44,run,Run,Steelers,1,10,20,34,"{'Steelers': 3, 'Chargers': 17}",14,11
+86,3,04:50,30,run,Run,Steelers,2,1,34,43,"{'Steelers': 3, 'Chargers': 17}",9,10
+87,3,04:20,50,run,Run,Steelers,1,10,43,53,"{'Steelers': 3, 'Chargers': 17}",10,12
+88,3,03:30,42,pass,Pass Complete,Steelers,2,10,53,53,"{'Steelers': 3, 'Chargers': 17}",0,10
+89,3,02:48,8,pass,Pass Incomplete,Steelers,3,10,53,53,"{'Steelers': 3, 'Chargers': 17}",0,10
+90,3,02:40,10,pass,Pass Incomplete,Steelers,4,10,53,53,"{'Steelers': 3, 'Chargers': 17}",0,10
+91,3,02:30,8,punt,Punt Touchback,Steelers,1,10,53,20,"{'Steelers': 3, 'Chargers': 17}",0,11
+92,3,02:22,44,run,Run,Chargers,1,10,20,30,"{'Steelers': 3, 'Chargers': 17}",10,11
+93,3,01:38,41,pass,Pass Complete,Chargers,2,10,30,30,"{'Steelers': 3, 'Chargers': 17}",0,11
+94,3,00:57,49,pass,Pass Complete,Chargers,3,10,30,30,"{'Steelers': 3, 'Chargers': 17}",0,11
+95,3,00:08,9,pass,Pass Incomplete,Chargers,4,10,30,30,"{'Steelers': 3, 'Chargers': 17}",0,10
+96,4,15:00,9,punt,Punt Touchback,Chargers,1,10,30,20,"{'Steelers': 3, 'Chargers': 17}",0,11
+97,4,14:51,10,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Steelers': 3, 'Chargers': 17}",0,11
+98,4,14:41,39,run,Run,Steelers,3,1,20,29,"{'Steelers': 3, 'Chargers': 17}",9,11
+99,4,14:02,6,pass,Pass Incomplete,Steelers,4,1,29,29,"{'Steelers': 3, 'Chargers': 17}",0,22
+100,4,13:56,35,run,Run,Steelers,1,10,29,35,"{'Steelers': 3, 'Chargers': 17}",6,11
+101,4,13:21,40,run,Run,Steelers,2,1,35,44,"{'Steelers': 3, 'Chargers': 17}",9,11
+102,4,12:41,6,pass,Pass Incomplete,Steelers,3,1,44,44,"{'Steelers': 3, 'Chargers': 17}",0,11
+103,4,12:35,36,pass,Pass Complete,Steelers,4,1,44,44,"{'Steelers': 3, 'Chargers': 17}",0,12
+104,4,11:59,34,run,Run,Steelers,1,10,44,55,"{'Steelers': 3, 'Chargers': 17}",11,12
+105,4,11:25,6,pass,Pass Incomplete,Steelers,2,10,55,55,"{'Steelers': 3, 'Chargers': 17}",0,11
+106,4,11:19,32,run,Run,Steelers,1,10,55,66,"{'Steelers': 3, 'Chargers': 17}",11,10
+107,4,10:47,48,pass,Pass Complete,Steelers,2,4,66,72,"{'Steelers': 3, 'Chargers': 17}",6,10
+108,4,09:59,38,run,Run,Steelers,1,10,72,83,"{'Steelers': 3, 'Chargers': 17}",11,11
+109,4,09:21,35,run,Run,Steelers,1,10,83,95,"{'Steelers': 3, 'Chargers': 17}",12,11
+110,4,08:46,41,run,Run,Steelers,1,10,95,25,"{'Steelers': 10, 'Chargers': 17}",13,11
+111,4,08:05,7,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Steelers': 10, 'Chargers': 17}",0,11
+112,4,07:58,10,pass,Pass Incomplete,Chargers,3,10,25,25,"{'Steelers': 10, 'Chargers': 17}",0,10
+113,4,07:48,9,pass,Pass Incomplete,Chargers,4,10,25,25,"{'Steelers': 10, 'Chargers': 17}",0,11
+114,4,07:39,10,punt,Punt Touchback,Chargers,1,10,25,20,"{'Steelers': 10, 'Chargers': 17}",0,11
+115,4,07:29,37,pass,Pass Complete,Steelers,2,10,20,20,"{'Steelers': 10, 'Chargers': 17}",0,11
+116,4,06:52,47,run,Run,Steelers,1,10,20,43,"{'Steelers': 10, 'Chargers': 17}",23,10
+117,4,06:05,7,pass,Pass Incomplete,Steelers,2,10,43,43,"{'Steelers': 10, 'Chargers': 17}",0,11
+118,4,05:58,48,pass,Pass Complete,Steelers,3,10,43,43,"{'Steelers': 10, 'Chargers': 17}",0,10
+119,4,05:10,52,pass,Pass Complete,Steelers,4,9,43,44,"{'Steelers': 10, 'Chargers': 17}",1,11
+120,4,04:18,9,punt,Punt Touchback,Steelers,1,10,44,20,"{'Steelers': 10, 'Chargers': 17}",0,11
+121,4,04:09,50,run,Run,Chargers,2,1,20,29,"{'Steelers': 10, 'Chargers': 17}",9,11
+122,4,03:19,9,pass,Pass Incomplete,Chargers,3,1,29,29,"{'Steelers': 10, 'Chargers': 17}",0,11
+123,4,03:10,39,pass,Pass Complete,Chargers,4,1,29,29,"{'Steelers': 10, 'Chargers': 17}",0,22
+124,4,02:31,33,run,Run,Chargers,1,10,29,71,"{'Steelers': 10, 'Chargers': 17}",0,11
+125,4,01:58,47,run,Run,Steelers,1,10,71,88,"{'Steelers': 10, 'Chargers': 17}",17,11
+126,4,01:11,40,run,Run,Steelers,2,1,88,97,"{'Steelers': 10, 'Chargers': 17}",9,11
+127,4,00:31,6,pass,Pass Incomplete,Steelers,3,1,97,97,"{'Steelers': 10, 'Chargers': 17}",0,12
+128,4,00:25,43,pass,Pass Complete (Big Play),Steelers,1,10,97,25,"{'Steelers': 17, 'Chargers': 17}",26,11
+129,5,15:00,47,pass,Pass Complete,Chargers,2,10,25,25,"{'Steelers': 17, 'Chargers': 17}",0,11
+130,5,14:13,47,run,Run,Chargers,1,10,25,39,"{'Steelers': 17, 'Chargers': 17}",14,11
+131,5,13:26,42,pass,Pass Complete,Chargers,2,10,39,39,"{'Steelers': 17, 'Chargers': 17}",0,11
+132,5,12:44,49,run,Run,Chargers,3,7,39,42,"{'Steelers': 17, 'Chargers': 17}",3,11
+133,5,11:55,39,run,Run,Chargers,1,10,42,51,"{'Steelers': 17, 'Chargers': 17}",9,11
+134,5,11:16,40,pass,Pass Complete,Chargers,2,10,51,51,"{'Steelers': 17, 'Chargers': 17}",0,10
+135,5,10:36,45,pass,Pass Complete,Chargers,3,10,51,51,"{'Steelers': 17, 'Chargers': 17}",0,10
+136,5,09:51,51,pass,Pass Complete,Chargers,4,10,51,51,"{'Steelers': 17, 'Chargers': 17}",0,11
+137,5,09:00,8,punt,Punt Touchback,Chargers,1,10,51,20,"{'Steelers': 17, 'Chargers': 17}",0,10
+138,5,08:52,8,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Steelers': 17, 'Chargers': 17}",0,10
+139,5,08:44,7,pass,Pass Incomplete,Steelers,3,10,20,20,"{'Steelers': 17, 'Chargers': 17}",0,11
+140,5,08:37,7,pass,Pass Incomplete,Steelers,4,10,20,20,"{'Steelers': 17, 'Chargers': 17}",0,11
+141,5,08:30,7,punt,Punt Touchback,Steelers,1,10,20,20,"{'Steelers': 17, 'Chargers': 17}",0,11
+142,5,08:23,47,pass,Pass Complete,Chargers,2,2,20,28,"{'Steelers': 17, 'Chargers': 17}",8,11
+143,5,07:36,31,run,Run,Chargers,1,10,28,40,"{'Steelers': 17, 'Chargers': 17}",12,22
+144,5,07:05,48,run,Run,Chargers,2,1,40,49,"{'Steelers': 17, 'Chargers': 17}",9,11
+145,5,06:17,7,pass,Pass Incomplete,Chargers,3,1,49,49,"{'Steelers': 17, 'Chargers': 17}",0,12
+146,5,06:10,42,pass,Pass Complete (Big Play),Chargers,1,10,49,88,"{'Steelers': 17, 'Chargers': 17}",39,11
+147,5,05:28,38,pass,Pass Complete (Big Play),Chargers,1,10,88,25,"{'Steelers': 17, 'Chargers': 24}",40,11

@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Lions,2,10,25,25,"{'Lions': 0, 'Vikings': 0}",0,11
+2,1,14:51,10,pass,Pass Incomplete,Lions,3,10,25,25,"{'Lions': 0, 'Vikings': 0}",0,10
+3,1,14:41,49,run,Run,Lions,1,10,25,42,"{'Lions': 0, 'Vikings': 0}",17,11
+4,1,13:52,50,run,Run,Lions,1,10,42,54,"{'Lions': 0, 'Vikings': 0}",12,10
+5,1,13:02,10,pass,Pass Incomplete,Lions,2,10,54,54,"{'Lions': 0, 'Vikings': 0}",0,11
+6,1,12:52,5,pass,Pass Incomplete,Lions,3,10,54,54,"{'Lions': 0, 'Vikings': 0}",0,11
+7,1,12:47,33,run,Run,Lions,1,10,54,73,"{'Lions': 0, 'Vikings': 0}",19,11
+8,1,12:14,45,run,Run,Lions,1,10,73,88,"{'Lions': 0, 'Vikings': 0}",15,11
+9,1,11:29,39,run,Run,Lions,1,10,88,25,"{'Lions': 7, 'Vikings': 0}",16,11
+10,1,10:50,53,pass,Pass Complete,Vikings,2,10,25,25,"{'Lions': 7, 'Vikings': 0}",0,11
+11,1,09:57,37,run,Run,Vikings,3,7,25,28,"{'Lions': 7, 'Vikings': 0}",3,11
+12,1,09:20,39,run,Run,Vikings,4,1,28,34,"{'Lions': 7, 'Vikings': 0}",6,12
+13,1,08:41,37,pass,Pass Complete,Vikings,1,10,34,66,"{'Lions': 7, 'Vikings': 0}",0,11
+14,1,08:04,38,pass,Pass Complete,Lions,2,10,66,66,"{'Lions': 7, 'Vikings': 0}",0,11
+15,1,07:26,39,run,Run,Lions,1,10,66,80,"{'Lions': 7, 'Vikings': 0}",14,11
+16,1,06:47,6,pass,Pass Incomplete,Lions,2,10,80,80,"{'Lions': 7, 'Vikings': 0}",0,10
+17,1,06:41,50,pass,Pass Complete,Lions,3,10,80,80,"{'Lions': 7, 'Vikings': 0}",0,11
+18,1,05:51,10,pass,Pass Incomplete,Lions,4,10,80,80,"{'Lions': 7, 'Vikings': 0}",0,11
+19,1,05:41,10,kick,Field Goal Good,Lions,1,10,80,25,"{'Lions': 10, 'Vikings': 0}",0,10
+20,1,05:31,7,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Lions': 10, 'Vikings': 0}",0,10
+21,1,05:24,5,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Lions': 10, 'Vikings': 0}",0,11
+22,1,05:19,48,run,Run,Vikings,4,5,25,30,"{'Lions': 10, 'Vikings': 0}",5,11
+23,1,04:31,9,punt,Punt Touchback,Vikings,1,10,30,20,"{'Lions': 10, 'Vikings': 0}",0,11
+24,1,04:22,35,pass,Pass Complete,Lions,2,10,20,20,"{'Lions': 10, 'Vikings': 0}",0,10
+25,1,03:47,46,run,Run,Lions,1,10,20,34,"{'Lions': 10, 'Vikings': 0}",14,11
+26,1,03:01,39,pass,Pass Complete,Lions,2,10,34,34,"{'Lions': 10, 'Vikings': 0}",0,11
+27,1,02:22,50,run,Run,Lions,1,10,34,47,"{'Lions': 10, 'Vikings': 0}",13,10
+28,1,01:32,41,pass,Pass Complete,Lions,2,3,47,54,"{'Lions': 10, 'Vikings': 0}",7,11
+29,1,00:51,8,pass,Pass Incomplete,Lions,3,3,54,54,"{'Lions': 10, 'Vikings': 0}",0,11
+30,1,00:43,37,pass,Pass Complete,Lions,4,3,54,54,"{'Lions': 10, 'Vikings': 0}",0,11
+31,1,00:06,5,punt,Punt Touchback,Lions,1,10,54,20,"{'Lions': 10, 'Vikings': 0}",0,11
+32,1,00:01,30,run,Run,Vikings,2,1,20,29,"{'Lions': 10, 'Vikings': 0}",9,11
+33,2,15:00,30,run,Run,Vikings,1,10,29,36,"{'Lions': 10, 'Vikings': 0}",7,11
+34,2,14:30,35,run,Run,Vikings,2,7,36,39,"{'Lions': 10, 'Vikings': 0}",3,11
+35,2,13:55,38,run,Run,Vikings,1,10,39,54,"{'Lions': 10, 'Vikings': 0}",15,11
+36,2,13:17,46,run,Run,Vikings,2,3,54,61,"{'Lions': 10, 'Vikings': 0}",7,11
+37,2,12:31,54,pass,Pass Complete,Vikings,3,3,61,61,"{'Lions': 10, 'Vikings': 0}",0,11
+38,2,11:37,46,run,Run,Vikings,1,10,61,74,"{'Lions': 10, 'Vikings': 0}",13,11
+39,2,10:51,39,run,Run,Vikings,1,10,74,84,"{'Lions': 10, 'Vikings': 0}",10,11
+40,2,10:12,10,pass,Pass Incomplete,Vikings,2,10,84,84,"{'Lions': 10, 'Vikings': 0}",0,10
+41,2,10:02,40,run,Run,Vikings,3,3,84,91,"{'Lions': 10, 'Vikings': 0}",7,11
+42,2,09:22,47,run,Run,Vikings,1,10,91,97,"{'Lions': 10, 'Vikings': 0}",6,12
+43,2,08:35,9,pass,Pass Incomplete,Vikings,2,10,97,97,"{'Lions': 10, 'Vikings': 0}",0,11
+44,2,08:26,43,run,Run,Vikings,1,10,97,25,"{'Lions': 10, 'Vikings': 7}",13,10
+45,2,07:43,47,pass,Pass Complete,Lions,2,10,25,25,"{'Lions': 10, 'Vikings': 7}",0,11
+46,2,06:56,37,pass,Pass Complete,Lions,3,10,25,25,"{'Lions': 10, 'Vikings': 7}",0,10
+47,2,06:19,43,pass,Pass Complete,Lions,4,10,25,25,"{'Lions': 10, 'Vikings': 7}",0,10
+48,2,05:36,5,punt,Punt Touchback,Lions,1,10,25,20,"{'Lions': 10, 'Vikings': 7}",0,11
+49,2,05:31,8,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,11
+50,2,05:23,7,pass,Pass Incomplete,Vikings,3,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,11
+51,2,05:16,41,pass,Pass Complete,Vikings,4,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,10
+52,2,04:35,6,punt,Punt Touchback,Vikings,1,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,11
+53,2,04:29,5,pass,Pass Incomplete,Lions,2,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,10
+54,2,04:24,49,pass,Pass Complete,Lions,3,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,11
+55,2,03:35,6,pass,Pass Incomplete,Lions,4,10,20,20,"{'Lions': 10, 'Vikings': 7}",0,11
+56,2,03:29,8,punt,Punt landed at 92,Lions,1,10,20,8,"{'Lions': 10, 'Vikings': 7}",0,11
+57,2,03:21,51,pass,Pass Complete (Big Play),Vikings,1,10,8,43,"{'Lions': 10, 'Vikings': 7}",35,11
+58,2,02:30,7,pass,Pass Incomplete,Vikings,2,10,43,43,"{'Lions': 10, 'Vikings': 7}",0,11
+59,2,02:23,55,pass,Pass Complete (Big Play),Vikings,1,10,43,78,"{'Lions': 10, 'Vikings': 7}",35,11
+60,2,01:28,35,run,Run,Vikings,1,10,78,90,"{'Lions': 10, 'Vikings': 7}",12,11
+61,2,00:53,47,run,Run,Vikings,2,2,90,98,"{'Lions': 10, 'Vikings': 7}",8,11
+62,2,00:06,44,run,Run,Vikings,1,10,98,25,"{'Lions': 10, 'Vikings': 14}",10,22
+63,3,15:00,35,pass,Pass Complete (Big Play),Lions,1,10,25,59,"{'Lions': 10, 'Vikings': 14}",34,10
+64,3,14:25,10,pass,Pass Incomplete,Lions,2,10,59,59,"{'Lions': 10, 'Vikings': 14}",0,10
+65,3,14:15,46,run,Run,Lions,1,10,59,74,"{'Lions': 10, 'Vikings': 14}",15,10
+66,3,13:29,48,run,Run,Lions,1,10,74,84,"{'Lions': 10, 'Vikings': 14}",10,11
+67,3,12:41,10,pass,Pass Incomplete,Lions,2,10,84,84,"{'Lions': 10, 'Vikings': 14}",0,11
+68,3,12:31,33,run,Run,Lions,1,10,84,96,"{'Lions': 10, 'Vikings': 14}",12,11
+69,3,11:58,45,pass,Pass Complete,Lions,2,10,96,96,"{'Lions': 10, 'Vikings': 14}",0,11
+70,3,11:13,7,pass,Pass Incomplete,Lions,3,10,96,96,"{'Lions': 10, 'Vikings': 14}",0,11
+71,3,11:06,7,pass,Pass Incomplete,Lions,4,10,96,96,"{'Lions': 10, 'Vikings': 14}",0,11
+72,3,10:59,10,kick,Field Goal Missed,Lions,1,10,96,25,"{'Lions': 10, 'Vikings': 14}",0,11
+73,3,10:49,39,pass,Pass Complete,Vikings,2,10,25,25,"{'Lions': 10, 'Vikings': 14}",0,10
+74,3,10:10,10,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Lions': 10, 'Vikings': 14}",0,10
+75,3,10:00,41,run,Run,Vikings,4,6,25,29,"{'Lions': 10, 'Vikings': 14}",4,11
+76,3,09:19,5,punt,Punt Touchback,Vikings,1,10,29,20,"{'Lions': 10, 'Vikings': 14}",0,11
+77,3,09:14,10,pass,Pass Incomplete,Lions,2,10,20,20,"{'Lions': 10, 'Vikings': 14}",0,11
+78,3,09:04,41,pass,Pass Complete,Lions,3,10,20,20,"{'Lions': 10, 'Vikings': 14}",0,11
+79,3,08:23,35,run,Run,Lions,1,10,20,33,"{'Lions': 10, 'Vikings': 14}",13,11
+80,3,07:48,8,pass,Pass Incomplete,Lions,2,10,33,33,"{'Lions': 10, 'Vikings': 14}",0,10
+81,3,07:40,41,run,Run,Lions,3,1,33,42,"{'Lions': 10, 'Vikings': 14}",9,10
+82,3,06:59,10,pass,Pass Incomplete,Lions,4,1,42,42,"{'Lions': 10, 'Vikings': 14}",0,22
+83,3,06:49,5,pass,Pass Incomplete,Lions,1,10,42,58,"{'Lions': 10, 'Vikings': 14}",0,11
+84,3,06:44,31,run,Run,Vikings,1,10,58,68,"{'Lions': 10, 'Vikings': 14}",10,11
+85,3,06:13,40,run,Run,Vikings,1,10,68,78,"{'Lions': 10, 'Vikings': 14}",10,11
+86,3,05:33,40,run,Run,Vikings,1,10,78,89,"{'Lions': 10, 'Vikings': 14}",11,10
+87,3,04:53,46,run,Run,Vikings,1,10,89,25,"{'Lions': 10, 'Vikings': 21}",13,11
+88,3,04:07,5,pass,Pass Incomplete,Lions,2,10,25,25,"{'Lions': 10, 'Vikings': 21}",0,11
+89,3,04:02,44,run,Run,Lions,3,1,25,34,"{'Lions': 10, 'Vikings': 21}",9,11
+90,3,03:18,9,pass,Pass Incomplete,Lions,4,1,34,34,"{'Lions': 10, 'Vikings': 21}",0,11
+91,3,03:09,31,run,Run,Lions,1,10,34,44,"{'Lions': 10, 'Vikings': 21}",10,11
+92,3,02:38,6,pass,Pass Incomplete,Lions,2,10,44,44,"{'Lions': 10, 'Vikings': 21}",0,11
+93,3,02:32,35,run,Run,Lions,3,3,44,51,"{'Lions': 10, 'Vikings': 21}",7,11
+94,3,01:57,34,run,Run,Lions,1,10,51,59,"{'Lions': 10, 'Vikings': 21}",8,11
+95,3,01:23,45,run,Run,Lions,2,2,59,67,"{'Lions': 10, 'Vikings': 21}",8,11
+96,3,00:38,6,pass,Pass Incomplete,Lions,3,2,67,67,"{'Lions': 10, 'Vikings': 21}",0,11
+97,3,00:32,33,run,Run,Lions,1,10,67,77,"{'Lions': 10, 'Vikings': 21}",10,11
+98,4,15:00,8,pass,Pass Incomplete,Lions,2,10,77,77,"{'Lions': 10, 'Vikings': 21}",0,10
+99,4,14:52,30,run,Run,Lions,1,10,77,94,"{'Lions': 10, 'Vikings': 21}",17,10
+100,4,14:22,7,pass,Pass Incomplete,Lions,2,10,94,94,"{'Lions': 10, 'Vikings': 21}",0,11
+101,4,14:15,39,pass,Pass Complete,Lions,3,10,94,94,"{'Lions': 10, 'Vikings': 21}",0,11
+102,4,13:36,37,pass,Pass Complete,Lions,4,10,94,94,"{'Lions': 10, 'Vikings': 21}",0,10
+103,4,12:59,6,kick,Field Goal Good,Lions,1,10,94,25,"{'Lions': 13, 'Vikings': 21}",0,10
+104,4,12:53,45,run,Run,Vikings,2,2,25,33,"{'Lions': 13, 'Vikings': 21}",8,11
+105,4,12:08,7,pass,Pass Incomplete,Vikings,3,2,33,33,"{'Lions': 13, 'Vikings': 21}",0,11
+106,4,12:01,53,pass,Pass Complete,Vikings,4,2,33,33,"{'Lions': 13, 'Vikings': 21}",0,12
+107,4,11:08,44,pass,Pass Complete,Vikings,1,10,33,67,"{'Lions': 13, 'Vikings': 21}",0,12
+108,4,10:24,41,run,Run,Lions,1,10,67,86,"{'Lions': 13, 'Vikings': 21}",19,10
+109,4,09:43,47,run,Run,Lions,1,10,86,25,"{'Lions': 20, 'Vikings': 21}",14,10
+110,4,08:56,10,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Lions': 20, 'Vikings': 21}",0,11
+111,4,08:46,44,run,Run,Vikings,3,1,25,34,"{'Lions': 20, 'Vikings': 21}",9,11
+112,4,08:02,6,pass,Pass Incomplete,Vikings,4,1,34,34,"{'Lions': 20, 'Vikings': 21}",0,11
+113,4,07:56,44,run,Run,Vikings,1,10,34,41,"{'Lions': 20, 'Vikings': 21}",7,11
+114,4,07:12,48,pass,Pass Complete,Vikings,2,10,41,41,"{'Lions': 20, 'Vikings': 21}",0,10
+115,4,06:24,38,run,Run,Vikings,3,3,41,48,"{'Lions': 20, 'Vikings': 21}",7,10
+116,4,05:46,48,run,Run,Vikings,1,10,48,56,"{'Lions': 20, 'Vikings': 21}",8,11
+117,4,04:58,49,pass,Pass Complete,Vikings,2,10,56,56,"{'Lions': 20, 'Vikings': 21}",0,11
+118,4,04:09,48,run,Run,Vikings,1,10,56,67,"{'Lions': 20, 'Vikings': 21}",11,11
+119,4,03:21,34,run,Run,Vikings,2,7,67,70,"{'Lions': 20, 'Vikings': 21}",3,11
+120,4,02:47,39,run,Run,Vikings,1,10,70,77,"{'Lions': 20, 'Vikings': 21}",7,12
+121,4,02:08,34,run,Run,Vikings,2,2,77,85,"{'Lions': 20, 'Vikings': 21}",8,10
+122,4,01:34,6,pass,Pass Incomplete,Vikings,3,2,85,85,"{'Lions': 20, 'Vikings': 21}",0,22
+123,4,01:28,8,pass,Pass Incomplete,Vikings,4,2,85,85,"{'Lions': 20, 'Vikings': 21}",0,11
+124,4,01:20,6,pass,Pass Incomplete,Vikings,1,10,85,15,"{'Lions': 20, 'Vikings': 21}",0,11
+125,4,01:14,42,run,Run,Lions,1,10,15,28,"{'Lions': 20, 'Vikings': 21}",13,11
+126,4,00:32,7,pass,Pass Incomplete,Lions,2,10,28,28,"{'Lions': 20, 'Vikings': 21}",0,11
+127,4,00:25,52,pass,Pass Complete,Lions,3,10,28,28,"{'Lions': 20, 'Vikings': 21}",0,10

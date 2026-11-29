@@ -1,0 +1,126 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,36,run,Run,Jets,2,2,25,33,"{'Jets': 0, 'Titans': 0}",8,10
+2,1,14:24,53,pass,Pass Complete,Jets,3,2,33,33,"{'Jets': 0, 'Titans': 0}",0,11
+3,1,13:31,41,run,Run,Jets,1,10,33,48,"{'Jets': 0, 'Titans': 0}",15,11
+4,1,12:50,7,pass,Pass Incomplete,Jets,2,10,48,48,"{'Jets': 0, 'Titans': 0}",0,11
+5,1,12:43,50,run,Run,Jets,1,10,48,59,"{'Jets': 0, 'Titans': 0}",11,11
+6,1,11:53,48,pass,Pass Complete,Jets,2,10,59,59,"{'Jets': 0, 'Titans': 0}",0,11
+7,1,11:05,46,pass,Pass Complete,Jets,3,10,59,59,"{'Jets': 0, 'Titans': 0}",0,11
+8,1,10:19,7,pass,Pass Incomplete,Jets,4,10,59,59,"{'Jets': 0, 'Titans': 0}",0,11
+9,1,10:12,10,kick,Field Goal Good,Jets,1,10,59,25,"{'Jets': 3, 'Titans': 0}",0,11
+10,1,10:02,50,run,Run,Titans,1,10,25,38,"{'Jets': 3, 'Titans': 0}",13,11
+11,1,09:12,48,run,Run,Titans,2,2,38,46,"{'Jets': 3, 'Titans': 0}",8,11
+12,1,08:24,5,pass,Pass Incomplete,Titans,3,2,46,46,"{'Jets': 3, 'Titans': 0}",0,11
+13,1,08:19,36,pass,Pass Complete,Titans,4,2,46,46,"{'Jets': 3, 'Titans': 0}",0,22
+14,1,07:43,31,run,Run,Titans,1,10,46,56,"{'Jets': 3, 'Titans': 0}",10,11
+15,1,07:12,8,pass,Pass Incomplete,Titans,2,10,56,56,"{'Jets': 3, 'Titans': 0}",0,11
+16,1,07:04,32,run,Run,Titans,1,10,56,66,"{'Jets': 3, 'Titans': 0}",10,11
+17,1,06:32,48,run,Run,Titans,1,10,66,82,"{'Jets': 3, 'Titans': 0}",16,11
+18,1,05:44,35,run,Run,Titans,1,10,82,93,"{'Jets': 3, 'Titans': 0}",11,11
+19,1,05:09,45,pass,Pass Complete,Titans,2,10,93,93,"{'Jets': 3, 'Titans': 0}",0,11
+20,1,04:24,48,run,Run,Titans,1,10,93,25,"{'Jets': 3, 'Titans': 7}",16,10
+21,1,03:36,10,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 3, 'Titans': 7}",0,11
+22,1,03:26,39,run,Run,Jets,1,10,25,37,"{'Jets': 3, 'Titans': 7}",12,10
+23,1,02:47,39,pass,Pass Complete,Jets,2,10,37,37,"{'Jets': 3, 'Titans': 7}",0,11
+24,1,02:08,38,pass,Pass Complete,Jets,3,10,37,37,"{'Jets': 3, 'Titans': 7}",0,10
+25,1,01:30,37,pass,Pass Complete (Big Play),Jets,1,10,37,63,"{'Jets': 3, 'Titans': 7}",26,11
+26,1,00:53,42,pass,Pass Complete,Jets,2,10,63,63,"{'Jets': 3, 'Titans': 7}",0,10
+27,1,00:11,5,pass,Pass Incomplete,Jets,3,10,63,63,"{'Jets': 3, 'Titans': 7}",0,11
+28,1,00:06,39,pass,Pass Complete,Jets,4,10,63,63,"{'Jets': 3, 'Titans': 7}",0,11
+29,2,15:00,6,kick,Field Goal Good,Jets,1,10,63,25,"{'Jets': 6, 'Titans': 7}",0,11
+30,2,14:54,37,run,Run,Titans,2,6,25,29,"{'Jets': 6, 'Titans': 7}",4,11
+31,2,14:17,54,pass,Pass Complete,Titans,3,6,29,29,"{'Jets': 6, 'Titans': 7}",0,11
+32,2,13:23,7,pass,Pass Incomplete,Titans,4,6,29,29,"{'Jets': 6, 'Titans': 7}",0,11
+33,2,13:16,5,punt,Punt Touchback,Titans,1,10,29,20,"{'Jets': 6, 'Titans': 7}",0,11
+34,2,13:11,5,pass,Pass Incomplete,Jets,2,10,20,20,"{'Jets': 6, 'Titans': 7}",0,11
+35,2,13:06,44,pass,Pass Complete,Jets,3,10,20,20,"{'Jets': 6, 'Titans': 7}",0,11
+36,2,12:22,5,pass,Pass Incomplete,Jets,4,10,20,20,"{'Jets': 6, 'Titans': 7}",0,11
+37,2,12:17,10,punt,Punt Touchback,Jets,1,10,20,20,"{'Jets': 6, 'Titans': 7}",0,10
+38,2,12:07,40,run,Run,Titans,1,10,20,30,"{'Jets': 6, 'Titans': 7}",10,11
+39,2,11:27,46,run,Run,Titans,2,1,30,39,"{'Jets': 6, 'Titans': 7}",9,11
+40,2,10:41,38,pass,Pass Complete,Titans,3,1,39,39,"{'Jets': 6, 'Titans': 7}",0,11
+41,2,10:03,5,pass,Pass Incomplete,Titans,4,1,39,39,"{'Jets': 6, 'Titans': 7}",0,11
+42,2,09:58,37,run,Run,Titans,1,10,39,52,"{'Jets': 6, 'Titans': 7}",13,22
+43,2,09:21,54,pass,Pass Complete,Titans,2,10,52,52,"{'Jets': 6, 'Titans': 7}",0,11
+44,2,08:27,36,run,Run,Titans,1,10,52,66,"{'Jets': 6, 'Titans': 7}",14,11
+45,2,07:51,6,pass,Pass Incomplete,Titans,2,10,66,66,"{'Jets': 6, 'Titans': 7}",0,11
+46,2,07:45,8,pass,Pass Incomplete,Titans,3,10,66,66,"{'Jets': 6, 'Titans': 7}",0,10
+47,2,07:37,45,pass,Pass Complete,Titans,4,6,66,70,"{'Jets': 6, 'Titans': 7}",4,11
+48,2,06:52,10,kick,Field Goal Good,Titans,1,10,70,25,"{'Jets': 6, 'Titans': 10}",0,11
+49,2,06:42,51,pass,Pass Complete (Big Play),Jets,1,10,25,45,"{'Jets': 6, 'Titans': 10}",20,11
+50,2,05:51,50,run,Run,Jets,1,10,45,56,"{'Jets': 6, 'Titans': 10}",11,10
+51,2,05:01,8,pass,Pass Incomplete,Jets,2,10,56,56,"{'Jets': 6, 'Titans': 10}",0,10
+52,2,04:53,45,pass,Pass Complete,Jets,3,10,56,56,"{'Jets': 6, 'Titans': 10}",0,10
+53,2,04:08,47,run,Run,Jets,1,10,56,75,"{'Jets': 6, 'Titans': 10}",19,11
+54,2,03:21,39,pass,Pass Complete,Jets,2,10,75,75,"{'Jets': 6, 'Titans': 10}",0,11
+55,2,02:42,36,run,Run,Jets,1,10,75,91,"{'Jets': 6, 'Titans': 10}",16,10
+56,2,02:06,53,pass,Pass Complete,Jets,2,10,91,91,"{'Jets': 6, 'Titans': 10}",0,11
+57,2,01:13,9,pass,Pass Incomplete,Jets,3,10,91,91,"{'Jets': 6, 'Titans': 10}",0,11
+58,2,01:04,6,pass,Pass Incomplete,Jets,4,10,91,91,"{'Jets': 6, 'Titans': 10}",0,11
+59,2,00:58,8,kick,Field Goal Good,Jets,1,10,91,25,"{'Jets': 9, 'Titans': 10}",0,11
+60,2,00:50,43,run,Run,Titans,1,10,25,39,"{'Jets': 9, 'Titans': 10}",14,11
+61,2,00:07,33,run,Run,Titans,1,10,39,51,"{'Jets': 9, 'Titans': 10}",12,11
+62,3,15:00,33,run,Run,Titans,1,10,51,62,"{'Jets': 9, 'Titans': 10}",11,10
+63,3,14:27,47,run,Run,Titans,1,10,62,73,"{'Jets': 9, 'Titans': 10}",11,11
+64,3,13:40,37,pass,Pass Complete (Big Play),Titans,1,10,73,25,"{'Jets': 9, 'Titans': 17}",33,11
+65,3,13:03,50,run,Run,Jets,1,10,25,42,"{'Jets': 9, 'Titans': 17}",17,11
+66,3,12:13,5,pass,Pass Incomplete,Jets,2,10,42,42,"{'Jets': 9, 'Titans': 17}",0,11
+67,3,12:08,5,pass,Pass Incomplete,Jets,3,10,42,42,"{'Jets': 9, 'Titans': 17}",0,10
+68,3,12:03,32,run,Run,Jets,1,10,42,52,"{'Jets': 9, 'Titans': 17}",10,10
+69,3,11:31,39,run,Run,Jets,1,10,52,70,"{'Jets': 9, 'Titans': 17}",18,11
+70,3,10:52,52,pass,Pass Complete,Jets,2,10,70,70,"{'Jets': 9, 'Titans': 17}",0,11
+71,3,10:00,48,pass,Pass Complete,Jets,3,10,70,70,"{'Jets': 9, 'Titans': 17}",0,11
+72,3,09:12,43,run,Run,Jets,1,10,70,87,"{'Jets': 9, 'Titans': 17}",17,11
+73,3,08:29,53,pass,Pass Complete (Big Play),Jets,1,10,87,25,"{'Jets': 16, 'Titans': 17}",16,11
+74,3,07:36,9,pass,Pass Incomplete,Titans,2,10,25,25,"{'Jets': 16, 'Titans': 17}",0,11
+75,3,07:27,44,pass,Pass Complete,Titans,3,10,25,25,"{'Jets': 16, 'Titans': 17}",0,11
+76,3,06:43,7,pass,Pass Incomplete,Titans,4,10,25,25,"{'Jets': 16, 'Titans': 17}",0,11
+77,3,06:36,10,punt,Punt Touchback,Titans,1,10,25,20,"{'Jets': 16, 'Titans': 17}",0,10
+78,3,06:26,37,run,Run,Jets,1,10,20,34,"{'Jets': 16, 'Titans': 17}",14,11
+79,3,05:49,32,run,Run,Jets,1,10,34,52,"{'Jets': 16, 'Titans': 17}",18,10
+80,3,05:17,39,run,Run,Jets,2,2,52,60,"{'Jets': 16, 'Titans': 17}",8,11
+81,3,04:38,9,pass,Pass Incomplete,Jets,3,2,60,60,"{'Jets': 16, 'Titans': 17}",0,11
+82,3,04:29,39,run,Run,Jets,1,10,60,74,"{'Jets': 16, 'Titans': 17}",14,12
+83,3,03:50,48,pass,Pass Complete (Big Play),Jets,1,10,74,93,"{'Jets': 16, 'Titans': 17}",19,11
+84,3,03:02,6,pass,Pass Incomplete,Jets,2,10,93,93,"{'Jets': 16, 'Titans': 17}",0,10
+85,3,02:56,36,run,Run,Jets,1,10,93,25,"{'Jets': 23, 'Titans': 17}",16,11
+86,3,02:20,36,run,Run,Titans,2,3,25,32,"{'Jets': 23, 'Titans': 17}",7,10
+87,3,01:44,35,run,Run,Titans,1,10,32,51,"{'Jets': 23, 'Titans': 17}",19,22
+88,3,01:09,35,pass,Pass Complete,Titans,2,10,51,51,"{'Jets': 23, 'Titans': 17}",0,10
+89,3,00:34,7,pass,Pass Incomplete,Titans,3,10,51,51,"{'Jets': 23, 'Titans': 17}",0,10
+90,3,00:27,6,pass,Pass Incomplete,Titans,4,10,51,51,"{'Jets': 23, 'Titans': 17}",0,11
+91,3,00:21,8,punt,Punt Touchback,Titans,1,10,51,20,"{'Jets': 23, 'Titans': 17}",0,11
+92,3,00:13,51,pass,Pass Complete,Jets,2,10,20,20,"{'Jets': 23, 'Titans': 17}",0,10
+93,4,15:00,10,pass,Pass Incomplete,Jets,3,10,20,20,"{'Jets': 23, 'Titans': 17}",0,11
+94,4,14:50,41,run,Run,Jets,1,10,20,31,"{'Jets': 23, 'Titans': 17}",11,11
+95,4,14:09,10,pass,Pass Incomplete,Jets,2,10,31,31,"{'Jets': 23, 'Titans': 17}",0,10
+96,4,13:59,5,pass,Pass Incomplete,Jets,3,10,31,31,"{'Jets': 23, 'Titans': 17}",0,11
+97,4,13:54,8,pass,Pass Incomplete,Jets,4,10,31,31,"{'Jets': 23, 'Titans': 17}",0,10
+98,4,13:46,5,punt,Punt Touchback,Jets,1,10,31,20,"{'Jets': 23, 'Titans': 17}",0,11
+99,4,13:41,7,pass,Pass Incomplete,Titans,2,10,20,20,"{'Jets': 23, 'Titans': 17}",0,10
+100,4,13:34,30,run,Run,Titans,3,1,20,29,"{'Jets': 23, 'Titans': 17}",9,10
+101,4,13:04,10,pass,Pass Incomplete,Titans,4,1,29,29,"{'Jets': 23, 'Titans': 17}",0,12
+102,4,12:54,50,run,Run,Titans,1,10,29,37,"{'Jets': 23, 'Titans': 17}",8,12
+103,4,12:04,39,pass,Pass Complete,Titans,2,10,37,37,"{'Jets': 23, 'Titans': 17}",0,11
+104,4,11:25,54,pass,Pass Complete,Titans,3,10,37,37,"{'Jets': 23, 'Titans': 17}",0,11
+105,4,10:31,41,run,Run,Titans,4,2,37,45,"{'Jets': 23, 'Titans': 17}",8,11
+106,4,09:50,44,run,Run,Titans,1,10,45,58,"{'Jets': 23, 'Titans': 17}",13,22
+107,4,09:06,44,run,Run,Titans,1,10,58,69,"{'Jets': 23, 'Titans': 17}",11,10
+108,4,08:22,9,pass,Pass Incomplete,Titans,2,10,69,69,"{'Jets': 23, 'Titans': 17}",0,11
+109,4,08:13,33,run,Run,Titans,1,10,69,79,"{'Jets': 23, 'Titans': 17}",10,11
+110,4,07:40,37,pass,Pass Complete,Titans,2,10,79,79,"{'Jets': 23, 'Titans': 17}",0,11
+111,4,07:03,9,pass,Pass Incomplete,Titans,3,10,79,79,"{'Jets': 23, 'Titans': 17}",0,11
+112,4,06:54,48,run,Run,Titans,1,10,79,97,"{'Jets': 23, 'Titans': 17}",18,10
+113,4,06:06,34,run,Run,Titans,1,10,97,25,"{'Jets': 23, 'Titans': 24}",13,10
+114,4,05:32,41,run,Run,Jets,1,10,25,37,"{'Jets': 23, 'Titans': 24}",12,11
+115,4,04:51,38,run,Run,Jets,1,10,37,49,"{'Jets': 23, 'Titans': 24}",12,11
+116,4,04:13,44,run,Run,Jets,1,10,49,59,"{'Jets': 23, 'Titans': 24}",10,10
+117,4,03:29,7,pass,Pass Incomplete,Jets,2,10,59,59,"{'Jets': 23, 'Titans': 24}",0,11
+118,4,03:22,7,pass,Pass Incomplete,Jets,3,10,59,59,"{'Jets': 23, 'Titans': 24}",0,10
+119,4,03:15,6,pass,Pass Incomplete,Jets,4,10,59,59,"{'Jets': 23, 'Titans': 24}",0,11
+120,4,03:09,5,kick,Field Goal Good,Jets,1,10,59,25,"{'Jets': 26, 'Titans': 24}",0,11
+121,4,03:04,54,pass,Pass Complete (Big Play),Titans,1,10,25,47,"{'Jets': 26, 'Titans': 24}",22,11
+122,4,02:10,39,run,Run,Titans,1,10,47,58,"{'Jets': 26, 'Titans': 24}",11,10
+123,4,01:31,9,pass,Pass Incomplete,Titans,2,10,58,58,"{'Jets': 26, 'Titans': 24}",0,10
+124,4,01:22,45,run,Run,Titans,1,10,58,68,"{'Jets': 26, 'Titans': 24}",10,11
+125,4,00:37,49,pass,Pass Complete,Titans,2,10,68,68,"{'Jets': 26, 'Titans': 24}",0,11

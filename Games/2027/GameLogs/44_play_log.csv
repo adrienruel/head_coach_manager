@@ -1,0 +1,121 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,run,Run,Jets,1,10,25,35,"{'Jets': 0, 'Texans': 0}",10,10
+2,1,14:25,43,run,Run,Jets,1,10,35,47,"{'Jets': 0, 'Texans': 0}",12,10
+3,1,13:42,36,pass,Pass Complete (Big Play),Jets,1,10,47,67,"{'Jets': 0, 'Texans': 0}",20,10
+4,1,13:06,48,pass,Pass Complete,Jets,2,10,67,67,"{'Jets': 0, 'Texans': 0}",0,11
+5,1,12:18,48,run,Run,Jets,1,10,67,82,"{'Jets': 0, 'Texans': 0}",15,10
+6,1,11:30,35,run,Run,Jets,1,10,82,97,"{'Jets': 0, 'Texans': 0}",15,11
+7,1,10:55,34,run,Run,Jets,1,10,97,25,"{'Jets': 7, 'Texans': 0}",17,10
+8,1,10:21,38,pass,Pass Complete,Texans,2,10,25,25,"{'Jets': 7, 'Texans': 0}",0,10
+9,1,09:43,39,run,Run,Texans,1,10,25,39,"{'Jets': 7, 'Texans': 0}",14,11
+10,1,09:04,41,run,Run,Texans,1,10,39,49,"{'Jets': 7, 'Texans': 0}",10,11
+11,1,08:23,36,pass,Pass Complete,Texans,2,10,49,49,"{'Jets': 7, 'Texans': 0}",0,11
+12,1,07:47,44,run,Run,Texans,1,10,49,64,"{'Jets': 7, 'Texans': 0}",15,11
+13,1,07:03,37,run,Run,Texans,1,10,64,77,"{'Jets': 7, 'Texans': 0}",13,11
+14,1,06:26,32,run,Run,Texans,1,10,77,93,"{'Jets': 7, 'Texans': 0}",16,10
+15,1,05:54,34,run,Run,Texans,1,10,93,25,"{'Jets': 7, 'Texans': 7}",13,11
+16,1,05:20,5,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 7, 'Texans': 7}",0,11
+17,1,05:15,5,pass,Pass Incomplete,Jets,3,10,25,25,"{'Jets': 7, 'Texans': 7}",0,11
+18,1,05:10,47,run,Run,Jets,1,10,25,36,"{'Jets': 7, 'Texans': 7}",11,11
+19,1,04:23,41,pass,Pass Complete,Jets,2,10,36,36,"{'Jets': 7, 'Texans': 7}",0,10
+20,1,03:42,40,run,Run,Jets,1,10,36,49,"{'Jets': 7, 'Texans': 7}",13,11
+21,1,03:02,7,pass,Pass Incomplete,Jets,2,10,49,49,"{'Jets': 7, 'Texans': 7}",0,10
+22,1,02:55,30,run,Run,Jets,1,10,49,62,"{'Jets': 7, 'Texans': 7}",13,11
+23,1,02:25,32,run,Run,Jets,1,10,62,74,"{'Jets': 7, 'Texans': 7}",12,11
+24,1,01:53,10,pass,Pass Incomplete,Jets,2,10,74,74,"{'Jets': 7, 'Texans': 7}",0,11
+25,1,01:43,30,run,Run,Jets,1,10,74,88,"{'Jets': 7, 'Texans': 7}",14,11
+26,1,01:13,7,pass,Pass Incomplete,Jets,2,10,88,88,"{'Jets': 7, 'Texans': 7}",0,11
+27,1,01:06,37,run,Run,Jets,1,10,88,99,"{'Jets': 7, 'Texans': 7}",11,11
+28,1,00:29,8,pass,Pass Incomplete,Jets,2,10,99,99,"{'Jets': 7, 'Texans': 7}",0,11
+29,1,00:21,35,run,Run,Jets,1,10,99,25,"{'Jets': 14, 'Texans': 7}",11,11
+30,2,15:00,46,run,Run,Texans,1,10,25,41,"{'Jets': 14, 'Texans': 7}",16,10
+31,2,14:14,52,pass,Pass Complete,Texans,2,10,41,41,"{'Jets': 14, 'Texans': 7}",0,11
+32,2,13:22,42,run,Run,Texans,1,10,41,51,"{'Jets': 14, 'Texans': 7}",10,11
+33,2,12:40,45,run,Run,Texans,1,10,51,62,"{'Jets': 14, 'Texans': 7}",11,11
+34,2,11:55,31,run,Run,Texans,1,10,62,73,"{'Jets': 14, 'Texans': 7}",11,11
+35,2,11:24,6,pass,Pass Incomplete,Texans,2,10,73,73,"{'Jets': 14, 'Texans': 7}",0,11
+36,2,11:18,53,pass,Pass Complete,Texans,3,10,73,73,"{'Jets': 14, 'Texans': 7}",0,10
+37,2,10:25,40,pass,Pass Complete,Texans,4,10,73,73,"{'Jets': 14, 'Texans': 7}",0,11
+38,2,09:45,7,kick,Field Goal Good,Texans,1,10,73,25,"{'Jets': 14, 'Texans': 10}",0,10
+39,2,09:38,44,pass,Pass Complete,Jets,2,7,25,28,"{'Jets': 14, 'Texans': 10}",3,11
+40,2,08:54,36,pass,Pass Complete,Jets,3,7,28,28,"{'Jets': 14, 'Texans': 10}",0,11
+41,2,08:18,44,run,Run,Jets,1,10,28,41,"{'Jets': 14, 'Texans': 10}",13,11
+42,2,07:34,32,run,Run,Jets,1,10,41,52,"{'Jets': 14, 'Texans': 10}",11,11
+43,2,07:02,36,run,Run,Jets,1,10,52,70,"{'Jets': 14, 'Texans': 10}",18,11
+44,2,06:26,47,pass,Pass Complete,Jets,2,10,70,70,"{'Jets': 14, 'Texans': 10}",0,11
+45,2,05:39,37,run,Run,Jets,1,10,70,85,"{'Jets': 14, 'Texans': 10}",15,11
+46,2,05:02,10,pass,Pass Incomplete,Jets,2,10,85,85,"{'Jets': 14, 'Texans': 10}",0,11
+47,2,04:52,47,run,Run,Jets,1,10,85,25,"{'Jets': 21, 'Texans': 10}",16,11
+48,2,04:05,8,pass,Pass Incomplete,Texans,2,10,25,25,"{'Jets': 21, 'Texans': 10}",0,11
+49,2,03:57,42,run,Run,Texans,1,10,25,38,"{'Jets': 21, 'Texans': 10}",13,11
+50,2,03:15,10,pass,Pass Incomplete,Texans,2,10,38,38,"{'Jets': 21, 'Texans': 10}",0,11
+51,2,03:05,40,pass,Pass Complete (Big Play),Texans,1,10,38,70,"{'Jets': 21, 'Texans': 10}",32,11
+52,2,02:25,35,pass,Pass Complete,Texans,2,10,70,70,"{'Jets': 21, 'Texans': 10}",0,11
+53,2,01:50,6,pass,Pass Incomplete,Texans,3,10,70,70,"{'Jets': 21, 'Texans': 10}",0,11
+54,2,01:44,7,pass,Pass Incomplete,Texans,4,10,70,70,"{'Jets': 21, 'Texans': 10}",0,11
+55,2,01:37,9,kick,Field Goal Good,Texans,1,10,70,25,"{'Jets': 21, 'Texans': 13}",0,11
+56,2,01:28,6,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 21, 'Texans': 13}",0,10
+57,2,01:22,49,run,Run,Jets,1,10,25,40,"{'Jets': 21, 'Texans': 13}",15,10
+58,2,00:33,10,pass,Pass Incomplete,Jets,2,10,40,40,"{'Jets': 21, 'Texans': 13}",0,11
+59,2,00:23,38,pass,Pass Complete (Big Play),Jets,1,10,40,77,"{'Jets': 21, 'Texans': 13}",37,10
+60,3,15:00,35,pass,Pass Complete (Big Play),Jets,1,10,77,25,"{'Jets': 28, 'Texans': 13}",40,11
+61,3,14:25,54,pass,Pass Complete,Texans,2,10,25,25,"{'Jets': 28, 'Texans': 13}",0,11
+62,3,13:31,5,pass,Pass Incomplete,Texans,3,10,25,25,"{'Jets': 28, 'Texans': 13}",0,11
+63,3,13:26,45,run,Run,Texans,1,10,25,44,"{'Jets': 28, 'Texans': 13}",19,10
+64,3,12:41,39,run,Run,Texans,1,10,44,56,"{'Jets': 28, 'Texans': 13}",12,10
+65,3,12:02,30,run,Run,Texans,1,10,56,72,"{'Jets': 28, 'Texans': 13}",16,11
+66,3,11:32,7,pass,Pass Incomplete,Texans,2,10,72,72,"{'Jets': 28, 'Texans': 13}",0,11
+67,3,11:25,7,pass,Pass Incomplete,Texans,3,10,72,72,"{'Jets': 28, 'Texans': 13}",0,11
+68,3,11:18,8,pass,Pass Incomplete,Texans,4,10,72,72,"{'Jets': 28, 'Texans': 13}",0,11
+69,3,11:10,10,kick,Field Goal Good,Texans,1,10,72,25,"{'Jets': 28, 'Texans': 16}",0,11
+70,3,11:00,49,pass,Pass Complete,Jets,2,10,25,25,"{'Jets': 28, 'Texans': 16}",0,11
+71,3,10:11,38,run,Run,Jets,1,10,25,45,"{'Jets': 28, 'Texans': 16}",20,10
+72,3,09:33,33,run,Run,Jets,1,10,45,58,"{'Jets': 28, 'Texans': 16}",13,11
+73,3,09:00,10,pass,Pass Incomplete,Jets,2,10,58,58,"{'Jets': 28, 'Texans': 16}",0,10
+74,3,08:50,49,pass,Pass Complete (Big Play),Jets,1,10,58,91,"{'Jets': 28, 'Texans': 16}",33,11
+75,3,08:01,34,run,Run,Jets,1,10,91,25,"{'Jets': 35, 'Texans': 16}",16,11
+76,3,07:27,42,run,Run,Texans,1,10,25,41,"{'Jets': 35, 'Texans': 16}",16,11
+77,3,06:45,38,pass,Pass Complete (Big Play),Texans,1,10,41,78,"{'Jets': 35, 'Texans': 16}",37,11
+78,3,06:07,40,pass,Pass Complete,Texans,2,10,78,78,"{'Jets': 35, 'Texans': 16}",0,11
+79,3,05:27,52,pass,Pass Complete,Texans,3,10,78,78,"{'Jets': 35, 'Texans': 16}",0,11
+80,3,04:35,38,run,Run,Texans,1,10,78,92,"{'Jets': 35, 'Texans': 16}",14,11
+81,3,03:57,9,pass,Pass Incomplete,Texans,2,10,92,92,"{'Jets': 35, 'Texans': 16}",0,11
+82,3,03:48,37,run,Run,Texans,1,10,92,25,"{'Jets': 35, 'Texans': 23}",15,10
+83,3,03:11,48,run,Run,Jets,1,10,25,41,"{'Jets': 35, 'Texans': 23}",16,10
+84,3,02:23,40,run,Run,Jets,1,10,41,59,"{'Jets': 35, 'Texans': 23}",18,10
+85,3,01:43,38,run,Run,Jets,1,10,59,76,"{'Jets': 35, 'Texans': 23}",17,11
+86,3,01:05,7,pass,Pass Incomplete,Jets,2,10,76,76,"{'Jets': 35, 'Texans': 23}",0,10
+87,3,00:58,38,pass,Pass Complete (Big Play),Jets,1,10,76,25,"{'Jets': 42, 'Texans': 23}",26,11
+88,3,00:20,34,run,Run,Texans,1,10,25,38,"{'Jets': 42, 'Texans': 23}",13,11
+89,4,15:00,35,run,Run,Texans,1,10,38,52,"{'Jets': 42, 'Texans': 23}",14,11
+90,4,14:25,46,run,Run,Texans,1,10,52,63,"{'Jets': 42, 'Texans': 23}",11,11
+91,4,13:39,49,pass,Pass Complete,Texans,2,10,63,63,"{'Jets': 42, 'Texans': 23}",0,11
+92,4,12:50,42,run,Run,Texans,1,10,63,73,"{'Jets': 42, 'Texans': 23}",10,11
+93,4,12:08,41,run,Run,Texans,2,1,73,82,"{'Jets': 42, 'Texans': 23}",9,11
+94,4,11:27,52,pass,Pass Complete,Texans,3,1,82,82,"{'Jets': 42, 'Texans': 23}",0,11
+95,4,10:35,32,run,Run,Texans,1,10,82,95,"{'Jets': 42, 'Texans': 23}",13,11
+96,4,10:03,36,run,Run,Texans,1,10,95,25,"{'Jets': 42, 'Texans': 30}",15,11
+97,4,09:27,9,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 42, 'Texans': 30}",0,11
+98,4,09:18,49,pass,Pass Complete,Jets,3,10,25,25,"{'Jets': 42, 'Texans': 30}",0,10
+99,4,08:29,39,run,Run,Jets,1,10,25,35,"{'Jets': 42, 'Texans': 30}",10,11
+100,4,07:50,40,run,Run,Jets,2,1,35,44,"{'Jets': 42, 'Texans': 30}",9,11
+101,4,07:10,45,pass,Pass Complete,Jets,1,10,44,45,"{'Jets': 42, 'Texans': 30}",1,11
+102,4,06:25,5,pass,Pass Incomplete,Jets,2,10,45,45,"{'Jets': 42, 'Texans': 30}",0,11
+103,4,06:20,7,pass,Pass Incomplete,Jets,3,10,45,45,"{'Jets': 42, 'Texans': 30}",0,11
+104,4,06:13,40,pass,Pass Complete,Jets,4,10,45,45,"{'Jets': 42, 'Texans': 30}",0,10
+105,4,05:33,6,punt,Punt Touchback,Jets,1,10,45,20,"{'Jets': 42, 'Texans': 30}",0,11
+106,4,05:27,7,pass,Pass Incomplete,Texans,2,10,20,20,"{'Jets': 42, 'Texans': 30}",0,11
+107,4,05:20,7,pass,Pass Incomplete,Texans,3,10,20,20,"{'Jets': 42, 'Texans': 30}",0,11
+108,4,05:13,9,pass,Pass Incomplete,Texans,4,10,20,20,"{'Jets': 42, 'Texans': 30}",0,11
+109,4,05:04,8,punt,Punt Touchback,Texans,1,10,20,20,"{'Jets': 42, 'Texans': 30}",0,10
+110,4,04:56,6,pass,Pass Incomplete,Jets,2,10,20,20,"{'Jets': 42, 'Texans': 30}",0,10
+111,4,04:50,38,pass,Pass Complete,Jets,3,10,20,20,"{'Jets': 42, 'Texans': 30}",0,11
+112,4,04:12,34,run,Run,Jets,1,10,20,37,"{'Jets': 42, 'Texans': 30}",17,11
+113,4,03:38,5,pass,Pass Incomplete,Jets,2,10,37,37,"{'Jets': 42, 'Texans': 30}",0,11
+114,4,03:33,36,pass,Pass Complete,Jets,3,10,37,37,"{'Jets': 42, 'Texans': 30}",0,11
+115,4,02:57,44,pass,Pass Complete,Jets,4,10,37,37,"{'Jets': 42, 'Texans': 30}",0,11
+116,4,02:13,7,punt,Punt Touchback,Jets,1,10,37,20,"{'Jets': 42, 'Texans': 30}",0,11
+117,4,02:06,30,run,Run,Texans,2,3,20,27,"{'Jets': 42, 'Texans': 30}",7,10
+118,4,01:36,40,run,Run,Texans,1,10,27,39,"{'Jets': 42, 'Texans': 30}",12,12
+119,4,00:56,6,pass,Pass Incomplete,Texans,2,10,39,39,"{'Jets': 42, 'Texans': 30}",0,11
+120,4,00:50,55,pass,Pass Complete,Texans,3,10,39,39,"{'Jets': 42, 'Texans': 30}",0,11

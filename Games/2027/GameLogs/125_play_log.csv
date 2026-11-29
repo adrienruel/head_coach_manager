@@ -1,0 +1,124 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 0, 'Cardinals': 0}",0,11
+2,1,14:51,7,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 0, 'Cardinals': 0}",0,11
+3,1,14:44,48,pass,Pass Complete,Texans,4,10,25,25,"{'Texans': 0, 'Cardinals': 0}",0,11
+4,1,13:56,5,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 0, 'Cardinals': 0}",0,11
+5,1,13:51,6,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Texans': 0, 'Cardinals': 0}",0,11
+6,1,13:45,55,pass,Pass Complete,Cardinals,3,10,20,20,"{'Texans': 0, 'Cardinals': 0}",0,10
+7,1,12:50,8,pass,Pass Incomplete,Cardinals,4,10,20,20,"{'Texans': 0, 'Cardinals': 0}",0,11
+8,1,12:42,8,punt,Punt Touchback,Cardinals,1,10,20,20,"{'Texans': 0, 'Cardinals': 0}",0,11
+9,1,12:34,33,run,Run,Texans,1,10,20,40,"{'Texans': 0, 'Cardinals': 0}",20,11
+10,1,12:01,50,pass,Pass Complete,Texans,2,10,40,40,"{'Texans': 0, 'Cardinals': 0}",0,11
+11,1,11:11,10,pass,Pass Incomplete,Texans,3,10,40,40,"{'Texans': 0, 'Cardinals': 0}",0,11
+12,1,11:01,7,pass,Pass Incomplete,Texans,4,10,40,40,"{'Texans': 0, 'Cardinals': 0}",0,11
+13,1,10:54,10,punt,Punt Touchback,Texans,1,10,40,20,"{'Texans': 0, 'Cardinals': 0}",0,10
+14,1,10:44,42,run,Run,Cardinals,1,10,20,34,"{'Texans': 0, 'Cardinals': 0}",14,11
+15,1,10:02,10,pass,Pass Incomplete,Cardinals,2,10,34,34,"{'Texans': 0, 'Cardinals': 0}",0,11
+16,1,09:52,5,pass,Pass Incomplete,Cardinals,3,10,34,34,"{'Texans': 0, 'Cardinals': 0}",0,10
+17,1,09:47,40,run,Run,Cardinals,1,10,34,50,"{'Texans': 0, 'Cardinals': 0}",16,10
+18,1,09:07,43,run,Run,Cardinals,1,10,50,61,"{'Texans': 0, 'Cardinals': 0}",11,10
+19,1,08:24,5,pass,Pass Incomplete,Cardinals,2,10,61,61,"{'Texans': 0, 'Cardinals': 0}",0,10
+20,1,08:19,36,run,Run,Cardinals,1,10,61,76,"{'Texans': 0, 'Cardinals': 0}",15,11
+21,1,07:43,52,pass,Pass Complete,Cardinals,2,10,76,76,"{'Texans': 0, 'Cardinals': 0}",0,11
+22,1,06:51,32,run,Run,Cardinals,1,10,76,94,"{'Texans': 0, 'Cardinals': 0}",18,11
+23,1,06:19,10,pass,Pass Incomplete,Cardinals,2,10,94,94,"{'Texans': 0, 'Cardinals': 0}",0,11
+24,1,06:09,45,pass,Pass Complete,Cardinals,3,10,94,94,"{'Texans': 0, 'Cardinals': 0}",0,11
+25,1,05:24,50,run,Run,Cardinals,1,10,94,25,"{'Texans': 0, 'Cardinals': 7}",12,10
+26,1,04:34,44,pass,Pass Complete (Big Play),Texans,1,10,25,54,"{'Texans': 0, 'Cardinals': 7}",29,11
+27,1,03:50,49,run,Run,Texans,1,10,54,69,"{'Texans': 0, 'Cardinals': 7}",15,10
+28,1,03:01,5,pass,Pass Incomplete,Texans,2,10,69,69,"{'Texans': 0, 'Cardinals': 7}",0,11
+29,1,02:56,35,run,Run,Texans,3,2,69,77,"{'Texans': 0, 'Cardinals': 7}",8,11
+30,1,02:21,8,pass,Pass Incomplete,Texans,4,2,77,77,"{'Texans': 0, 'Cardinals': 7}",0,22
+31,1,02:13,42,run,Run,Texans,1,10,77,87,"{'Texans': 0, 'Cardinals': 7}",10,12
+32,1,01:31,48,run,Run,Texans,1,10,87,97,"{'Texans': 0, 'Cardinals': 7}",10,11
+33,1,00:43,37,pass,Pass Complete,Texans,2,10,97,97,"{'Texans': 0, 'Cardinals': 7}",0,11
+34,1,00:06,6,pass,Pass Incomplete,Texans,3,10,97,97,"{'Texans': 0, 'Cardinals': 7}",0,11
+35,2,15:00,50,pass,Pass Complete,Texans,4,10,97,97,"{'Texans': 0, 'Cardinals': 7}",0,11
+36,2,14:10,10,kick,Field Goal Missed,Texans,1,10,97,25,"{'Texans': 0, 'Cardinals': 7}",0,11
+37,2,14:00,48,run,Run,Cardinals,1,10,25,45,"{'Texans': 0, 'Cardinals': 7}",20,11
+38,2,13:12,52,pass,Pass Complete,Cardinals,2,10,45,45,"{'Texans': 0, 'Cardinals': 7}",0,10
+39,2,12:20,48,pass,Pass Complete,Cardinals,3,10,45,45,"{'Texans': 0, 'Cardinals': 7}",0,11
+40,2,11:32,9,pass,Pass Incomplete,Cardinals,4,10,45,45,"{'Texans': 0, 'Cardinals': 7}",0,11
+41,2,11:23,6,punt,Punt Touchback,Cardinals,1,10,45,20,"{'Texans': 0, 'Cardinals': 7}",0,10
+42,2,11:17,53,pass,Pass Complete,Texans,2,10,20,20,"{'Texans': 0, 'Cardinals': 7}",0,11
+43,2,10:24,36,run,Run,Texans,3,2,20,28,"{'Texans': 0, 'Cardinals': 7}",8,10
+44,2,09:48,36,pass,Pass Complete (Big Play),Texans,1,10,28,62,"{'Texans': 0, 'Cardinals': 7}",34,22
+45,2,09:12,36,run,Run,Texans,1,10,62,77,"{'Texans': 0, 'Cardinals': 7}",15,10
+46,2,08:36,9,pass,Pass Incomplete,Texans,2,10,77,77,"{'Texans': 0, 'Cardinals': 7}",0,11
+47,2,08:27,42,run,Run,Texans,1,10,77,93,"{'Texans': 0, 'Cardinals': 7}",16,11
+48,2,07:45,44,pass,Pass Complete,Texans,2,10,93,93,"{'Texans': 0, 'Cardinals': 7}",0,11
+49,2,07:01,9,pass,Pass Incomplete,Texans,3,10,93,93,"{'Texans': 0, 'Cardinals': 7}",0,11
+50,2,06:52,48,pass,Pass Complete,Texans,4,10,93,93,"{'Texans': 0, 'Cardinals': 7}",0,11
+51,2,06:04,8,kick,Field Goal Good,Texans,1,10,93,25,"{'Texans': 3, 'Cardinals': 7}",0,11
+52,2,05:56,46,run,Run,Cardinals,1,10,25,41,"{'Texans': 3, 'Cardinals': 7}",16,10
+53,2,05:10,7,pass,Pass Incomplete,Cardinals,2,10,41,41,"{'Texans': 3, 'Cardinals': 7}",0,10
+54,2,05:03,42,run,Run,Cardinals,1,10,41,61,"{'Texans': 3, 'Cardinals': 7}",20,11
+55,2,04:21,44,run,Run,Cardinals,1,10,61,77,"{'Texans': 3, 'Cardinals': 7}",16,11
+56,2,03:37,40,run,Run,Cardinals,1,10,77,93,"{'Texans': 3, 'Cardinals': 7}",16,10
+57,2,02:57,36,pass,Pass Complete,Cardinals,2,10,93,93,"{'Texans': 3, 'Cardinals': 7}",0,11
+58,2,02:21,6,pass,Pass Incomplete,Cardinals,3,10,93,93,"{'Texans': 3, 'Cardinals': 7}",0,11
+59,2,02:15,44,run,Run,Cardinals,1,10,93,25,"{'Texans': 3, 'Cardinals': 14}",16,11
+60,2,01:31,54,pass,Pass Complete,Texans,2,3,25,32,"{'Texans': 3, 'Cardinals': 14}",7,11
+61,2,00:37,55,pass,Pass Complete,Texans,3,3,32,32,"{'Texans': 3, 'Cardinals': 14}",0,11
+62,3,15:00,47,pass,Pass Complete,Texans,4,3,32,32,"{'Texans': 3, 'Cardinals': 14}",0,12
+63,3,14:13,8,punt,Punt Touchback,Texans,1,10,32,20,"{'Texans': 3, 'Cardinals': 14}",0,11
+64,3,14:05,50,run,Run,Cardinals,1,10,20,40,"{'Texans': 3, 'Cardinals': 14}",20,11
+65,3,13:15,6,pass,Pass Incomplete,Cardinals,2,10,40,40,"{'Texans': 3, 'Cardinals': 14}",0,11
+66,3,13:09,51,pass,Pass Complete,Cardinals,3,6,40,44,"{'Texans': 3, 'Cardinals': 14}",4,11
+67,3,12:18,35,run,Run,Cardinals,1,10,44,61,"{'Texans': 3, 'Cardinals': 14}",17,11
+68,3,11:43,39,pass,Pass Complete,Cardinals,2,10,61,61,"{'Texans': 3, 'Cardinals': 14}",0,11
+69,3,11:04,52,pass,Pass Complete,Cardinals,3,10,61,61,"{'Texans': 3, 'Cardinals': 14}",0,10
+70,3,10:12,36,pass,Pass Complete,Cardinals,4,10,61,61,"{'Texans': 3, 'Cardinals': 14}",0,10
+71,3,09:36,10,kick,Field Goal Missed,Cardinals,1,10,61,25,"{'Texans': 3, 'Cardinals': 14}",0,11
+72,3,09:26,54,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 3, 'Cardinals': 14}",0,11
+73,3,08:32,45,pass,Pass Complete,Texans,3,10,25,25,"{'Texans': 3, 'Cardinals': 14}",0,11
+74,3,07:47,5,pass,Pass Incomplete,Texans,4,10,25,25,"{'Texans': 3, 'Cardinals': 14}",0,11
+75,3,07:42,7,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 3, 'Cardinals': 14}",0,11
+76,3,07:35,6,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Texans': 3, 'Cardinals': 14}",0,11
+77,3,07:29,35,run,Run,Cardinals,1,10,20,37,"{'Texans': 3, 'Cardinals': 14}",17,11
+78,3,06:54,45,run,Run,Cardinals,1,10,37,48,"{'Texans': 3, 'Cardinals': 14}",11,11
+79,3,06:09,9,pass,Pass Incomplete,Cardinals,2,10,48,48,"{'Texans': 3, 'Cardinals': 14}",0,11
+80,3,06:00,37,run,Run,Cardinals,1,10,48,64,"{'Texans': 3, 'Cardinals': 14}",16,11
+81,3,05:23,50,run,Run,Cardinals,1,10,64,76,"{'Texans': 3, 'Cardinals': 14}",12,11
+82,3,04:33,8,pass,Pass Incomplete,Cardinals,2,10,76,76,"{'Texans': 3, 'Cardinals': 14}",0,11
+83,3,04:25,43,run,Run,Cardinals,1,10,76,94,"{'Texans': 3, 'Cardinals': 14}",18,11
+84,3,03:42,42,pass,Pass Complete,Cardinals,2,10,94,94,"{'Texans': 3, 'Cardinals': 14}",0,11
+85,3,03:00,55,pass,Pass Complete (Big Play),Cardinals,1,10,94,25,"{'Texans': 3, 'Cardinals': 21}",39,11
+86,3,02:05,36,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 3, 'Cardinals': 21}",0,11
+87,3,01:29,35,pass,Pass Complete,Texans,3,10,25,25,"{'Texans': 3, 'Cardinals': 21}",0,11
+88,3,00:54,47,run,Run,Texans,1,10,25,39,"{'Texans': 3, 'Cardinals': 21}",14,11
+89,3,00:07,9,pass,Pass Incomplete,Texans,2,10,39,39,"{'Texans': 3, 'Cardinals': 21}",0,11
+90,4,15:00,6,pass,Pass Incomplete,Texans,3,10,39,39,"{'Texans': 3, 'Cardinals': 21}",0,11
+91,4,14:54,30,run,Run,Texans,1,10,39,51,"{'Texans': 3, 'Cardinals': 21}",12,10
+92,4,14:24,5,pass,Pass Incomplete,Texans,2,10,51,51,"{'Texans': 3, 'Cardinals': 21}",0,11
+93,4,14:19,30,run,Run,Texans,1,10,51,64,"{'Texans': 3, 'Cardinals': 21}",13,11
+94,4,13:49,40,run,Run,Texans,1,10,64,78,"{'Texans': 3, 'Cardinals': 21}",14,10
+95,4,13:09,47,run,Run,Texans,1,10,78,90,"{'Texans': 3, 'Cardinals': 21}",12,10
+96,4,12:22,9,pass,Pass Incomplete,Texans,2,10,90,90,"{'Texans': 3, 'Cardinals': 21}",0,10
+97,4,12:13,49,run,Run,Texans,1,10,90,25,"{'Texans': 10, 'Cardinals': 21}",17,10
+98,4,11:24,44,pass,Pass Complete (Big Play),Cardinals,1,10,25,57,"{'Texans': 10, 'Cardinals': 21}",32,11
+99,4,10:40,47,pass,Pass Complete (Big Play),Cardinals,1,10,57,81,"{'Texans': 10, 'Cardinals': 21}",24,11
+100,4,09:53,45,pass,Pass Complete,Cardinals,2,10,81,81,"{'Texans': 10, 'Cardinals': 21}",0,11
+101,4,09:08,8,pass,Pass Incomplete,Cardinals,3,10,81,81,"{'Texans': 10, 'Cardinals': 21}",0,11
+102,4,09:00,41,pass,Pass Complete,Cardinals,4,10,81,81,"{'Texans': 10, 'Cardinals': 21}",0,11
+103,4,08:19,6,kick,Field Goal Good,Cardinals,1,10,81,25,"{'Texans': 10, 'Cardinals': 24}",0,10
+104,4,08:13,32,run,Run,Texans,1,10,25,38,"{'Texans': 10, 'Cardinals': 24}",13,10
+105,4,07:41,5,pass,Pass Incomplete,Texans,2,10,38,38,"{'Texans': 10, 'Cardinals': 24}",0,10
+106,4,07:36,8,pass,Pass Incomplete,Texans,3,10,38,38,"{'Texans': 10, 'Cardinals': 24}",0,11
+107,4,07:28,8,pass,Pass Incomplete,Texans,4,10,38,38,"{'Texans': 10, 'Cardinals': 24}",0,11
+108,4,07:20,9,punt,Punt Touchback,Texans,1,10,38,20,"{'Texans': 10, 'Cardinals': 24}",0,10
+109,4,07:11,45,run,Run,Cardinals,1,10,20,35,"{'Texans': 10, 'Cardinals': 24}",15,11
+110,4,06:26,55,pass,Pass Complete,Cardinals,2,10,35,35,"{'Texans': 10, 'Cardinals': 24}",0,11
+111,4,05:31,42,run,Run,Cardinals,1,10,35,53,"{'Texans': 10, 'Cardinals': 24}",18,11
+112,4,04:49,8,pass,Pass Incomplete,Cardinals,2,10,53,53,"{'Texans': 10, 'Cardinals': 24}",0,11
+113,4,04:41,36,pass,Pass Complete,Cardinals,3,10,53,53,"{'Texans': 10, 'Cardinals': 24}",0,10
+114,4,04:05,34,run,Run,Cardinals,1,10,53,69,"{'Texans': 10, 'Cardinals': 24}",16,11
+115,4,03:31,5,pass,Pass Incomplete,Cardinals,2,10,69,69,"{'Texans': 10, 'Cardinals': 24}",0,11
+116,4,03:26,48,run,Run,Cardinals,1,10,69,85,"{'Texans': 10, 'Cardinals': 24}",16,11
+117,4,02:38,49,run,Run,Cardinals,1,10,85,25,"{'Texans': 10, 'Cardinals': 31}",16,11
+118,4,01:49,36,run,Run,Texans,1,10,25,40,"{'Texans': 10, 'Cardinals': 31}",15,11
+119,4,01:13,5,pass,Pass Incomplete,Texans,2,10,40,40,"{'Texans': 10, 'Cardinals': 31}",0,11
+120,4,01:08,10,pass,Pass Incomplete,Texans,3,10,40,40,"{'Texans': 10, 'Cardinals': 31}",0,11
+121,4,00:58,39,run,Run,Texans,4,3,40,47,"{'Texans': 10, 'Cardinals': 31}",7,11
+122,4,00:19,6,punt,Punt Touchback,Texans,1,10,47,20,"{'Texans': 10, 'Cardinals': 31}",0,22
+123,4,00:13,42,pass,Pass Complete,Cardinals,2,10,20,20,"{'Texans': 10, 'Cardinals': 31}",0,11

@@ -1,0 +1,135 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Cowboys': 0}",0,11
+2,1,14:50,45,pass,Pass Complete,Packers,3,10,25,25,"{'Packers': 0, 'Cowboys': 0}",0,11
+3,1,14:05,49,run,Run,Packers,1,10,25,44,"{'Packers': 0, 'Cowboys': 0}",19,10
+4,1,13:16,38,pass,Pass Complete,Packers,2,10,44,44,"{'Packers': 0, 'Cowboys': 0}",0,11
+5,1,12:38,9,pass,Pass Incomplete,Packers,3,10,44,44,"{'Packers': 0, 'Cowboys': 0}",0,11
+6,1,12:29,8,pass,Pass Incomplete,Packers,4,10,44,44,"{'Packers': 0, 'Cowboys': 0}",0,10
+7,1,12:21,9,punt,Punt Touchback,Packers,1,10,44,20,"{'Packers': 0, 'Cowboys': 0}",0,11
+8,1,12:12,6,pass,Pass Incomplete,Cowboys,2,10,20,20,"{'Packers': 0, 'Cowboys': 0}",0,10
+9,1,12:06,5,pass,Pass Incomplete,Cowboys,3,10,20,20,"{'Packers': 0, 'Cowboys': 0}",0,10
+10,1,12:01,9,pass,Pass Incomplete,Cowboys,4,10,20,20,"{'Packers': 0, 'Cowboys': 0}",0,11
+11,1,11:52,10,punt,Punt landed at 99,Cowboys,1,10,20,1,"{'Packers': 0, 'Cowboys': 0}",0,11
+12,1,11:42,9,pass,Pass Incomplete,Packers,2,10,1,1,"{'Packers': 0, 'Cowboys': 0}",0,11
+13,1,11:33,48,pass,Pass Complete,Packers,3,10,1,1,"{'Packers': 0, 'Cowboys': 0}",0,11
+14,1,10:45,8,pass,Pass Incomplete,Packers,4,10,1,1,"{'Packers': 0, 'Cowboys': 0}",0,10
+15,1,10:37,9,punt,Punt landed at 80,Packers,1,10,1,20,"{'Packers': 0, 'Cowboys': 0}",0,11
+16,1,10:28,46,run,Run,Cowboys,2,3,20,27,"{'Packers': 0, 'Cowboys': 0}",7,11
+17,1,09:42,49,pass,Pass Complete,Cowboys,3,3,27,27,"{'Packers': 0, 'Cowboys': 0}",0,22
+18,1,08:53,5,pass,Pass Incomplete,Cowboys,4,3,27,27,"{'Packers': 0, 'Cowboys': 0}",0,11
+19,1,08:48,10,punt,Punt landed at 97,Cowboys,1,10,27,3,"{'Packers': 0, 'Cowboys': 0}",0,22
+20,1,08:38,39,pass,Pass Complete (Big Play),Packers,1,10,3,25,"{'Packers': 0, 'Cowboys': 0}",22,11
+21,1,07:59,8,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Cowboys': 0}",0,11
+22,1,07:51,8,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 0, 'Cowboys': 0}",0,11
+23,1,07:43,7,pass,Pass Incomplete,Packers,4,10,25,25,"{'Packers': 0, 'Cowboys': 0}",0,10
+24,1,07:36,6,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 0, 'Cowboys': 0}",0,11
+25,1,07:30,41,run,Run,Cowboys,1,10,20,33,"{'Packers': 0, 'Cowboys': 0}",13,11
+26,1,06:49,50,run,Run,Cowboys,2,4,33,39,"{'Packers': 0, 'Cowboys': 0}",6,11
+27,1,05:59,10,pass,Pass Incomplete,Cowboys,3,4,39,39,"{'Packers': 0, 'Cowboys': 0}",0,11
+28,1,05:49,5,pass,Pass Incomplete,Cowboys,4,4,39,39,"{'Packers': 0, 'Cowboys': 0}",0,11
+29,1,05:44,7,punt,Punt Touchback,Cowboys,1,10,39,20,"{'Packers': 0, 'Cowboys': 0}",0,11
+30,1,05:37,39,pass,Pass Complete,Packers,2,10,20,20,"{'Packers': 0, 'Cowboys': 0}",0,10
+31,1,04:58,44,run,Run,Packers,1,10,20,34,"{'Packers': 0, 'Cowboys': 0}",14,11
+32,1,04:14,8,pass,Pass Incomplete,Packers,2,10,34,34,"{'Packers': 0, 'Cowboys': 0}",0,11
+33,1,04:06,39,run,Run,Packers,3,3,34,41,"{'Packers': 0, 'Cowboys': 0}",7,10
+34,1,03:27,48,run,Run,Packers,1,10,41,54,"{'Packers': 0, 'Cowboys': 0}",13,12
+35,1,02:39,32,run,Run,Packers,2,1,54,63,"{'Packers': 0, 'Cowboys': 0}",9,11
+36,1,02:07,35,run,Run,Packers,1,10,63,80,"{'Packers': 0, 'Cowboys': 0}",17,11
+37,1,01:32,49,pass,Pass Complete (Big Play),Packers,1,10,80,25,"{'Packers': 7, 'Cowboys': 0}",24,11
+38,1,00:43,6,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Packers': 7, 'Cowboys': 0}",0,10
+39,1,00:37,49,pass,Pass Complete,Cowboys,3,10,25,25,"{'Packers': 7, 'Cowboys': 0}",0,10
+40,2,15:00,40,run,Run,Cowboys,1,10,25,38,"{'Packers': 7, 'Cowboys': 0}",13,10
+41,2,14:20,36,run,Run,Cowboys,1,10,38,51,"{'Packers': 7, 'Cowboys': 0}",13,11
+42,2,13:44,43,run,Run,Cowboys,1,10,51,66,"{'Packers': 7, 'Cowboys': 0}",15,11
+43,2,13:01,31,run,Run,Cowboys,2,2,66,74,"{'Packers': 7, 'Cowboys': 0}",8,11
+44,2,12:30,38,run,Run,Cowboys,1,10,74,85,"{'Packers': 7, 'Cowboys': 0}",11,12
+45,2,11:52,10,pass,Pass Incomplete,Cowboys,2,10,85,85,"{'Packers': 7, 'Cowboys': 0}",0,10
+46,2,11:42,39,run,Run,Cowboys,1,10,85,25,"{'Packers': 7, 'Cowboys': 7}",16,10
+47,2,11:03,35,run,Run,Packers,1,10,25,39,"{'Packers': 7, 'Cowboys': 7}",14,11
+48,2,10:28,50,run,Run,Packers,1,10,39,53,"{'Packers': 7, 'Cowboys': 7}",14,11
+49,2,09:38,33,run,Run,Packers,1,10,53,64,"{'Packers': 7, 'Cowboys': 7}",11,11
+50,2,09:05,52,pass,Pass Complete,Packers,2,10,64,64,"{'Packers': 7, 'Cowboys': 7}",0,11
+51,2,08:13,40,run,Run,Packers,3,2,64,72,"{'Packers': 7, 'Cowboys': 7}",8,11
+52,2,07:33,8,pass,Pass Incomplete,Packers,4,2,72,72,"{'Packers': 7, 'Cowboys': 7}",0,11
+53,2,07:25,31,run,Run,Packers,1,10,72,87,"{'Packers': 7, 'Cowboys': 7}",15,12
+54,2,06:54,45,run,Run,Packers,2,5,87,92,"{'Packers': 7, 'Cowboys': 7}",5,11
+55,2,06:09,43,run,Run,Packers,1,10,92,25,"{'Packers': 14, 'Cowboys': 7}",15,11
+56,2,05:26,35,run,Run,Cowboys,2,5,25,30,"{'Packers': 14, 'Cowboys': 7}",5,11
+57,2,04:51,40,pass,Pass Complete,Cowboys,3,5,30,30,"{'Packers': 14, 'Cowboys': 7}",0,12
+58,2,04:11,9,pass,Pass Incomplete,Cowboys,4,5,30,30,"{'Packers': 14, 'Cowboys': 7}",0,11
+59,2,04:02,10,punt,Punt Touchback,Cowboys,1,10,30,20,"{'Packers': 14, 'Cowboys': 7}",0,11
+60,2,03:52,50,run,Run,Packers,1,10,20,30,"{'Packers': 14, 'Cowboys': 7}",10,11
+61,2,03:02,36,run,Run,Packers,1,10,30,48,"{'Packers': 14, 'Cowboys': 7}",18,10
+62,2,02:26,6,pass,Pass Incomplete,Packers,2,10,48,48,"{'Packers': 14, 'Cowboys': 7}",0,11
+63,2,02:20,7,pass,Pass Incomplete,Packers,3,10,48,48,"{'Packers': 14, 'Cowboys': 7}",0,10
+64,2,02:13,35,run,Run,Packers,1,10,48,59,"{'Packers': 14, 'Cowboys': 7}",11,11
+65,2,01:38,7,pass,Pass Incomplete,Packers,2,10,59,59,"{'Packers': 14, 'Cowboys': 7}",0,11
+66,2,01:31,48,pass,Pass Complete,Packers,3,10,59,59,"{'Packers': 14, 'Cowboys': 7}",0,11
+67,2,00:43,52,pass,Pass Complete,Packers,4,10,59,59,"{'Packers': 14, 'Cowboys': 7}",0,11
+68,3,15:00,10,kick,Field Goal Good,Packers,1,10,59,25,"{'Packers': 17, 'Cowboys': 7}",0,11
+69,3,14:50,7,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Packers': 17, 'Cowboys': 7}",0,11
+70,3,14:43,36,pass,Pass Complete,Cowboys,3,10,25,25,"{'Packers': 17, 'Cowboys': 7}",0,11
+71,3,14:07,7,pass,Pass Incomplete,Cowboys,4,10,25,25,"{'Packers': 17, 'Cowboys': 7}",0,11
+72,3,14:00,8,punt,Punt landed at 99,Cowboys,1,10,25,1,"{'Packers': 17, 'Cowboys': 7}",0,11
+73,3,13:52,41,pass,Pass Complete,Packers,2,10,1,1,"{'Packers': 17, 'Cowboys': 7}",0,11
+74,3,13:11,44,run,Run,Packers,1,10,1,18,"{'Packers': 17, 'Cowboys': 7}",17,10
+75,3,12:27,10,pass,Pass Incomplete,Packers,2,10,18,18,"{'Packers': 17, 'Cowboys': 7}",0,11
+76,3,12:17,47,run,Run,Packers,1,10,18,35,"{'Packers': 17, 'Cowboys': 7}",17,11
+77,3,11:30,5,pass,Pass Incomplete,Packers,2,10,35,35,"{'Packers': 17, 'Cowboys': 7}",0,10
+78,3,11:25,47,pass,Pass Complete,Packers,3,7,35,38,"{'Packers': 17, 'Cowboys': 7}",3,11
+79,3,10:38,51,pass,Pass Complete,Packers,4,7,38,38,"{'Packers': 17, 'Cowboys': 7}",0,11
+80,3,09:47,10,punt,Punt Touchback,Packers,1,10,38,20,"{'Packers': 17, 'Cowboys': 7}",0,11
+81,3,09:37,49,run,Run,Cowboys,1,10,20,32,"{'Packers': 17, 'Cowboys': 7}",12,11
+82,3,08:48,50,pass,Pass Complete,Cowboys,2,10,32,32,"{'Packers': 17, 'Cowboys': 7}",0,11
+83,3,07:58,7,pass,Pass Incomplete,Cowboys,3,10,32,32,"{'Packers': 17, 'Cowboys': 7}",0,11
+84,3,07:51,30,run,Run,Cowboys,4,2,32,40,"{'Packers': 17, 'Cowboys': 7}",8,11
+85,3,07:21,55,pass,Pass Complete,Cowboys,1,10,40,60,"{'Packers': 17, 'Cowboys': 7}",0,11
+86,3,06:26,5,pass,Pass Incomplete,Packers,2,10,60,60,"{'Packers': 17, 'Cowboys': 7}",0,11
+87,3,06:21,7,pass,Pass Incomplete,Packers,3,10,60,60,"{'Packers': 17, 'Cowboys': 7}",0,11
+88,3,06:14,32,run,Run,Packers,1,10,60,75,"{'Packers': 17, 'Cowboys': 7}",15,11
+89,3,05:42,33,run,Run,Packers,1,10,75,94,"{'Packers': 17, 'Cowboys': 7}",19,10
+90,3,05:09,39,run,Run,Packers,1,10,94,25,"{'Packers': 24, 'Cowboys': 7}",15,11
+91,3,04:30,35,run,Run,Cowboys,2,1,25,34,"{'Packers': 24, 'Cowboys': 7}",9,10
+92,3,03:55,43,run,Run,Cowboys,1,10,34,42,"{'Packers': 24, 'Cowboys': 7}",8,12
+93,3,03:12,54,pass,Pass Complete,Cowboys,2,10,42,42,"{'Packers': 24, 'Cowboys': 7}",0,10
+94,3,02:18,40,run,Run,Cowboys,1,10,42,55,"{'Packers': 24, 'Cowboys': 7}",13,11
+95,3,01:38,7,pass,Pass Incomplete,Cowboys,2,10,55,55,"{'Packers': 24, 'Cowboys': 7}",0,11
+96,3,01:31,6,pass,Pass Incomplete,Cowboys,3,10,55,55,"{'Packers': 24, 'Cowboys': 7}",0,11
+97,3,01:25,9,pass,Pass Incomplete,Cowboys,4,10,55,55,"{'Packers': 24, 'Cowboys': 7}",0,10
+98,3,01:16,7,kick,Field Goal Missed,Cowboys,1,10,55,25,"{'Packers': 24, 'Cowboys': 7}",0,11
+99,3,01:09,5,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 24, 'Cowboys': 7}",0,10
+100,3,01:04,10,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 24, 'Cowboys': 7}",0,11
+101,3,00:54,38,run,Run,Packers,1,10,25,39,"{'Packers': 24, 'Cowboys': 7}",14,11
+102,3,00:16,7,pass,Pass Incomplete,Packers,2,10,39,39,"{'Packers': 24, 'Cowboys': 7}",0,10
+103,3,00:09,55,pass,Pass Complete,Packers,3,2,39,47,"{'Packers': 24, 'Cowboys': 7}",8,10
+104,4,15:00,30,run,Run,Packers,1,10,47,61,"{'Packers': 24, 'Cowboys': 7}",14,22
+105,4,14:30,32,run,Run,Packers,1,10,61,75,"{'Packers': 24, 'Cowboys': 7}",14,11
+106,4,13:58,36,run,Run,Packers,1,10,75,85,"{'Packers': 24, 'Cowboys': 7}",10,11
+107,4,13:22,44,run,Run,Packers,1,10,85,98,"{'Packers': 24, 'Cowboys': 7}",13,11
+108,4,12:38,41,pass,Pass Complete,Packers,2,10,98,98,"{'Packers': 24, 'Cowboys': 7}",0,11
+109,4,11:57,35,run,Run,Packers,1,10,98,25,"{'Packers': 31, 'Cowboys': 7}",12,11
+110,4,11:22,36,run,Run,Cowboys,1,10,25,39,"{'Packers': 31, 'Cowboys': 7}",14,11
+111,4,10:46,31,run,Run,Cowboys,2,2,39,47,"{'Packers': 31, 'Cowboys': 7}",8,11
+112,4,10:15,35,run,Run,Cowboys,1,10,47,61,"{'Packers': 31, 'Cowboys': 7}",14,12
+113,4,09:40,9,pass,Pass Incomplete,Cowboys,2,10,61,61,"{'Packers': 31, 'Cowboys': 7}",0,11
+114,4,09:31,38,pass,Pass Complete,Cowboys,3,10,61,61,"{'Packers': 31, 'Cowboys': 7}",0,11
+115,4,08:53,7,pass,Pass Incomplete,Cowboys,4,10,61,61,"{'Packers': 31, 'Cowboys': 7}",0,10
+116,4,08:46,5,kick,Field Goal Missed,Cowboys,1,10,61,25,"{'Packers': 31, 'Cowboys': 7}",0,11
+117,4,08:41,45,run,Run,Packers,1,10,25,36,"{'Packers': 31, 'Cowboys': 7}",11,11
+118,4,07:56,5,pass,Pass Incomplete,Packers,2,10,36,36,"{'Packers': 31, 'Cowboys': 7}",0,11
+119,4,07:51,47,run,Run,Packers,1,10,36,54,"{'Packers': 31, 'Cowboys': 7}",18,11
+120,4,07:04,41,pass,Pass Complete,Packers,2,10,54,54,"{'Packers': 31, 'Cowboys': 7}",0,11
+121,4,06:23,45,pass,Pass Complete,Packers,3,7,54,57,"{'Packers': 31, 'Cowboys': 7}",3,11
+122,4,05:38,50,run,Run,Packers,1,10,57,69,"{'Packers': 31, 'Cowboys': 7}",12,11
+123,4,04:48,46,run,Run,Packers,1,10,69,84,"{'Packers': 31, 'Cowboys': 7}",15,10
+124,4,04:02,6,pass,Pass Incomplete,Packers,2,10,84,84,"{'Packers': 31, 'Cowboys': 7}",0,11
+125,4,03:56,52,pass,Pass Complete,Packers,3,10,84,84,"{'Packers': 31, 'Cowboys': 7}",0,10
+126,4,03:04,6,pass,Pass Incomplete,Packers,4,10,84,84,"{'Packers': 31, 'Cowboys': 7}",0,11
+127,4,02:58,7,kick,Field Goal Good,Packers,1,10,84,25,"{'Packers': 34, 'Cowboys': 7}",0,11
+128,4,02:51,10,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Packers': 34, 'Cowboys': 7}",0,11
+129,4,02:41,9,pass,Pass Incomplete,Cowboys,3,10,25,25,"{'Packers': 34, 'Cowboys': 7}",0,10
+130,4,02:32,44,run,Run,Cowboys,1,10,25,36,"{'Packers': 34, 'Cowboys': 7}",11,10
+131,4,01:48,38,run,Run,Cowboys,2,1,36,45,"{'Packers': 34, 'Cowboys': 7}",9,11
+132,4,01:10,40,pass,Pass Complete (Big Play),Cowboys,1,10,45,66,"{'Packers': 34, 'Cowboys': 7}",21,11
+133,4,00:30,10,pass,Pass Incomplete,Cowboys,2,10,66,66,"{'Packers': 34, 'Cowboys': 7}",0,10
+134,4,00:20,50,run,Run,Cowboys,3,3,66,73,"{'Packers': 34, 'Cowboys': 7}",7,10

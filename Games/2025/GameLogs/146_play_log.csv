@@ -1,0 +1,138 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 0, 'Falcons': 0}",0,11
+2,1,14:50,9,pass,Pass Incomplete,Chargers,3,10,25,25,"{'Chargers': 0, 'Falcons': 0}",0,11
+3,1,14:41,40,run,Run,Chargers,1,10,25,40,"{'Chargers': 0, 'Falcons': 0}",15,10
+4,1,14:01,42,run,Run,Chargers,1,10,40,50,"{'Chargers': 0, 'Falcons': 0}",10,11
+5,1,13:19,43,run,Run,Chargers,2,1,50,59,"{'Chargers': 0, 'Falcons': 0}",9,11
+6,1,12:36,36,pass,Pass Complete,Chargers,3,1,59,59,"{'Chargers': 0, 'Falcons': 0}",0,11
+7,1,12:00,9,pass,Pass Incomplete,Chargers,4,1,59,59,"{'Chargers': 0, 'Falcons': 0}",0,12
+8,1,11:51,38,run,Run,Chargers,1,10,59,67,"{'Chargers': 0, 'Falcons': 0}",8,11
+9,1,11:13,9,pass,Pass Incomplete,Chargers,2,10,67,67,"{'Chargers': 0, 'Falcons': 0}",0,10
+10,1,11:04,42,run,Run,Chargers,3,3,67,74,"{'Chargers': 0, 'Falcons': 0}",7,11
+11,1,10:22,41,run,Run,Chargers,1,10,74,83,"{'Chargers': 0, 'Falcons': 0}",9,11
+12,1,09:41,52,pass,Pass Complete,Chargers,2,10,83,83,"{'Chargers': 0, 'Falcons': 0}",0,11
+13,1,08:49,8,pass,Pass Incomplete,Chargers,3,10,83,83,"{'Chargers': 0, 'Falcons': 0}",0,10
+14,1,08:41,40,run,Run,Chargers,1,10,83,95,"{'Chargers': 0, 'Falcons': 0}",12,11
+15,1,08:01,44,pass,Pass Complete,Chargers,2,10,95,95,"{'Chargers': 0, 'Falcons': 0}",0,11
+16,1,07:17,42,run,Run,Chargers,1,10,95,25,"{'Chargers': 7, 'Falcons': 0}",8,11
+17,1,06:35,54,pass,Pass Complete,Falcons,2,10,25,25,"{'Chargers': 7, 'Falcons': 0}",0,10
+18,1,05:41,49,pass,Pass Complete (Big Play),Falcons,1,10,25,41,"{'Chargers': 7, 'Falcons': 0}",16,11
+19,1,04:52,40,run,Run,Falcons,1,10,41,55,"{'Chargers': 7, 'Falcons': 0}",14,10
+20,1,04:12,32,run,Run,Falcons,1,10,55,74,"{'Chargers': 7, 'Falcons': 0}",19,10
+21,1,03:40,55,pass,Pass Complete,Falcons,2,10,74,74,"{'Chargers': 7, 'Falcons': 0}",0,10
+22,1,02:45,49,run,Run,Falcons,1,10,74,88,"{'Chargers': 7, 'Falcons': 0}",14,11
+23,1,01:56,37,pass,Pass Complete,Falcons,2,10,88,88,"{'Chargers': 7, 'Falcons': 0}",0,10
+24,1,01:19,43,run,Run,Falcons,1,10,88,25,"{'Chargers': 7, 'Falcons': 7}",15,11
+25,1,00:36,36,pass,Pass Complete,Chargers,2,10,25,25,"{'Chargers': 7, 'Falcons': 7}",0,11
+26,2,15:00,6,pass,Pass Incomplete,Chargers,3,10,25,25,"{'Chargers': 7, 'Falcons': 7}",0,11
+27,2,14:54,47,run,Run,Chargers,4,4,25,31,"{'Chargers': 7, 'Falcons': 7}",6,11
+28,2,14:07,8,punt,Punt Touchback,Chargers,1,10,31,20,"{'Chargers': 7, 'Falcons': 7}",0,12
+29,2,13:59,43,run,Run,Falcons,1,10,20,38,"{'Chargers': 7, 'Falcons': 7}",18,11
+30,2,13:16,54,pass,Pass Complete,Falcons,2,10,38,38,"{'Chargers': 7, 'Falcons': 7}",0,11
+31,2,12:22,34,run,Run,Falcons,1,10,38,50,"{'Chargers': 7, 'Falcons': 7}",12,11
+32,2,11:48,10,pass,Pass Incomplete,Falcons,2,10,50,50,"{'Chargers': 7, 'Falcons': 7}",0,10
+33,2,11:38,7,pass,Pass Incomplete,Falcons,3,10,50,50,"{'Chargers': 7, 'Falcons': 7}",0,11
+34,2,11:31,10,pass,Pass Incomplete,Falcons,4,10,50,50,"{'Chargers': 7, 'Falcons': 7}",0,11
+35,2,11:21,6,punt,Punt Touchback,Falcons,1,10,50,20,"{'Chargers': 7, 'Falcons': 7}",0,11
+36,2,11:15,50,pass,Pass Complete,Chargers,2,10,20,20,"{'Chargers': 7, 'Falcons': 7}",0,11
+37,2,10:25,42,run,Run,Chargers,3,1,20,29,"{'Chargers': 7, 'Falcons': 7}",9,11
+38,2,09:43,7,pass,Pass Incomplete,Chargers,4,1,29,29,"{'Chargers': 7, 'Falcons': 7}",0,11
+39,2,09:36,35,run,Run,Chargers,1,10,29,34,"{'Chargers': 7, 'Falcons': 7}",5,11
+40,2,09:01,8,pass,Pass Incomplete,Chargers,2,10,34,34,"{'Chargers': 7, 'Falcons': 7}",0,10
+41,2,08:53,39,pass,Pass Complete,Chargers,3,10,34,34,"{'Chargers': 7, 'Falcons': 7}",0,11
+42,2,08:14,49,run,Run,Chargers,4,2,34,42,"{'Chargers': 7, 'Falcons': 7}",8,11
+43,2,07:25,44,run,Run,Chargers,1,10,42,54,"{'Chargers': 7, 'Falcons': 7}",12,11
+44,2,06:41,9,pass,Pass Incomplete,Chargers,2,10,54,54,"{'Chargers': 7, 'Falcons': 7}",0,11
+45,2,06:32,34,run,Run,Chargers,3,2,54,62,"{'Chargers': 7, 'Falcons': 7}",8,10
+46,2,05:58,9,pass,Pass Incomplete,Chargers,4,2,62,62,"{'Chargers': 7, 'Falcons': 7}",0,11
+47,2,05:49,42,run,Run,Chargers,1,10,62,79,"{'Chargers': 7, 'Falcons': 7}",17,22
+48,2,05:07,40,run,Run,Chargers,1,10,79,95,"{'Chargers': 7, 'Falcons': 7}",16,11
+49,2,04:27,31,run,Run,Chargers,1,10,95,25,"{'Chargers': 14, 'Falcons': 7}",11,11
+50,2,03:56,9,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Chargers': 14, 'Falcons': 7}",0,11
+51,2,03:47,48,run,Run,Falcons,3,3,25,32,"{'Chargers': 14, 'Falcons': 7}",7,11
+52,2,02:59,7,pass,Pass Incomplete,Falcons,4,3,32,32,"{'Chargers': 14, 'Falcons': 7}",0,11
+53,2,02:52,10,punt,Punt Touchback,Falcons,1,10,32,20,"{'Chargers': 14, 'Falcons': 7}",0,11
+54,2,02:42,49,run,Run,Chargers,1,10,20,35,"{'Chargers': 14, 'Falcons': 7}",15,11
+55,2,01:53,52,pass,Pass Complete,Chargers,2,10,35,35,"{'Chargers': 14, 'Falcons': 7}",0,11
+56,2,01:01,5,pass,Pass Incomplete,Chargers,3,10,35,35,"{'Chargers': 14, 'Falcons': 7}",0,11
+57,2,00:56,48,run,Run,Chargers,4,4,35,41,"{'Chargers': 14, 'Falcons': 7}",6,11
+58,2,00:08,8,punt,Punt Touchback,Chargers,1,10,41,20,"{'Chargers': 14, 'Falcons': 7}",0,11
+59,3,15:00,43,pass,Pass Complete,Falcons,2,10,20,20,"{'Chargers': 14, 'Falcons': 7}",0,11
+60,3,14:17,48,run,Run,Falcons,1,10,20,36,"{'Chargers': 14, 'Falcons': 7}",16,11
+61,3,13:29,50,run,Run,Falcons,1,10,36,46,"{'Chargers': 14, 'Falcons': 7}",10,11
+62,3,12:39,37,run,Run,Falcons,1,10,46,56,"{'Chargers': 14, 'Falcons': 7}",10,11
+63,3,12:02,40,run,Run,Falcons,1,10,56,72,"{'Chargers': 14, 'Falcons': 7}",16,11
+64,3,11:22,5,pass,Pass Incomplete,Falcons,2,10,72,72,"{'Chargers': 14, 'Falcons': 7}",0,11
+65,3,11:17,9,pass,Pass Incomplete,Falcons,3,10,72,72,"{'Chargers': 14, 'Falcons': 7}",0,10
+66,3,11:08,34,run,Run,Falcons,1,10,72,90,"{'Chargers': 14, 'Falcons': 7}",18,11
+67,3,10:34,7,pass,Pass Incomplete,Falcons,2,10,90,90,"{'Chargers': 14, 'Falcons': 7}",0,10
+68,3,10:27,52,pass,Pass Complete,Falcons,3,10,90,90,"{'Chargers': 14, 'Falcons': 7}",0,11
+69,3,09:35,46,run,Run,Falcons,1,10,90,25,"{'Chargers': 14, 'Falcons': 14}",16,10
+70,3,08:49,6,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 14, 'Falcons': 14}",0,11
+71,3,08:43,51,pass,Pass Complete (Big Play),Chargers,1,10,25,41,"{'Chargers': 14, 'Falcons': 14}",16,10
+72,3,07:52,5,pass,Pass Incomplete,Chargers,2,10,41,41,"{'Chargers': 14, 'Falcons': 14}",0,11
+73,3,07:47,8,pass,Pass Incomplete,Chargers,3,10,41,41,"{'Chargers': 14, 'Falcons': 14}",0,11
+74,3,07:39,38,run,Run,Chargers,4,2,41,49,"{'Chargers': 14, 'Falcons': 14}",8,10
+75,3,07:01,52,pass,Pass Complete,Chargers,1,10,49,51,"{'Chargers': 14, 'Falcons': 14}",0,11
+76,3,06:09,47,run,Run,Falcons,1,10,51,67,"{'Chargers': 14, 'Falcons': 14}",16,11
+77,3,05:22,40,pass,Pass Complete,Falcons,2,10,67,67,"{'Chargers': 14, 'Falcons': 14}",0,10
+78,3,04:42,47,run,Run,Falcons,1,10,67,77,"{'Chargers': 14, 'Falcons': 14}",10,11
+79,3,03:55,44,run,Run,Falcons,2,1,77,86,"{'Chargers': 14, 'Falcons': 14}",9,10
+80,3,03:11,37,run,Run,Falcons,1,10,86,99,"{'Chargers': 14, 'Falcons': 14}",13,12
+81,3,02:34,35,run,Run,Falcons,1,10,99,25,"{'Chargers': 14, 'Falcons': 21}",18,10
+82,3,01:59,42,run,Run,Chargers,1,10,25,35,"{'Chargers': 14, 'Falcons': 21}",10,11
+83,3,01:17,36,pass,Pass Complete,Chargers,2,10,35,35,"{'Chargers': 14, 'Falcons': 21}",0,11
+84,3,00:41,31,run,Run,Chargers,3,3,35,42,"{'Chargers': 14, 'Falcons': 21}",7,11
+85,3,00:10,10,pass,Pass Incomplete,Chargers,4,3,42,42,"{'Chargers': 14, 'Falcons': 21}",0,11
+86,4,15:00,10,punt,Punt Touchback,Chargers,1,10,42,20,"{'Chargers': 14, 'Falcons': 21}",0,22
+87,4,14:50,8,pass,Pass Incomplete,Falcons,2,10,20,20,"{'Chargers': 14, 'Falcons': 21}",0,11
+88,4,14:42,46,run,Run,Falcons,1,10,20,36,"{'Chargers': 14, 'Falcons': 21}",16,11
+89,4,13:56,8,pass,Pass Incomplete,Falcons,2,10,36,36,"{'Chargers': 14, 'Falcons': 21}",0,11
+90,4,13:48,52,pass,Pass Complete,Falcons,3,10,36,36,"{'Chargers': 14, 'Falcons': 21}",0,10
+91,4,12:56,42,run,Run,Falcons,1,10,36,50,"{'Chargers': 14, 'Falcons': 21}",14,11
+92,4,12:14,5,pass,Pass Incomplete,Falcons,2,10,50,50,"{'Chargers': 14, 'Falcons': 21}",0,11
+93,4,12:09,7,pass,Pass Incomplete,Falcons,3,10,50,50,"{'Chargers': 14, 'Falcons': 21}",0,11
+94,4,12:02,7,pass,Pass Incomplete,Falcons,4,10,50,50,"{'Chargers': 14, 'Falcons': 21}",0,10
+95,4,11:55,6,punt,Punt Touchback,Falcons,1,10,50,20,"{'Chargers': 14, 'Falcons': 21}",0,11
+96,4,11:49,30,run,Run,Chargers,2,3,20,27,"{'Chargers': 14, 'Falcons': 21}",7,11
+97,4,11:19,44,pass,Pass Complete,Chargers,3,3,27,27,"{'Chargers': 14, 'Falcons': 21}",0,12
+98,4,10:35,30,run,Run,Chargers,1,10,27,39,"{'Chargers': 14, 'Falcons': 21}",12,11
+99,4,10:05,53,pass,Pass Complete,Chargers,2,10,39,39,"{'Chargers': 14, 'Falcons': 21}",0,10
+100,4,09:12,8,pass,Pass Incomplete,Chargers,3,10,39,39,"{'Chargers': 14, 'Falcons': 21}",0,11
+101,4,09:04,47,run,Run,Chargers,1,10,39,49,"{'Chargers': 14, 'Falcons': 21}",10,11
+102,4,08:17,41,run,Run,Chargers,1,10,49,60,"{'Chargers': 14, 'Falcons': 21}",11,10
+103,4,07:36,45,pass,Pass Complete,Chargers,2,10,60,60,"{'Chargers': 14, 'Falcons': 21}",0,11
+104,4,06:51,40,pass,Pass Complete,Chargers,3,10,60,60,"{'Chargers': 14, 'Falcons': 21}",0,11
+105,4,06:11,43,run,Run,Chargers,4,1,60,69,"{'Chargers': 14, 'Falcons': 21}",9,11
+106,4,05:28,48,run,Run,Chargers,1,10,69,75,"{'Chargers': 14, 'Falcons': 21}",6,12
+107,4,04:40,5,pass,Pass Incomplete,Chargers,2,10,75,75,"{'Chargers': 14, 'Falcons': 21}",0,11
+108,4,04:35,33,run,Run,Chargers,1,10,75,88,"{'Chargers': 14, 'Falcons': 21}",13,11
+109,4,04:02,5,pass,Pass Incomplete,Chargers,2,10,88,88,"{'Chargers': 14, 'Falcons': 21}",0,10
+110,4,03:57,42,run,Run,Chargers,1,10,88,99,"{'Chargers': 14, 'Falcons': 21}",11,11
+111,4,03:15,38,pass,Pass Complete,Chargers,2,10,99,99,"{'Chargers': 14, 'Falcons': 21}",0,10
+112,4,02:37,10,pass,Pass Incomplete,Chargers,3,10,99,99,"{'Chargers': 14, 'Falcons': 21}",0,11
+113,4,02:27,47,run,Run,Chargers,1,10,99,25,"{'Chargers': 21, 'Falcons': 21}",13,11
+114,4,01:40,39,pass,Pass Complete,Falcons,2,10,25,25,"{'Chargers': 21, 'Falcons': 21}",0,11
+115,4,01:01,36,run,Run,Falcons,1,10,25,41,"{'Chargers': 21, 'Falcons': 21}",16,10
+116,4,00:25,10,pass,Pass Incomplete,Falcons,2,10,41,41,"{'Chargers': 21, 'Falcons': 21}",0,10
+117,4,00:15,44,pass,Pass Complete,Falcons,3,10,41,41,"{'Chargers': 21, 'Falcons': 21}",0,10
+118,5,15:00,48,run,Run,Falcons,1,10,41,53,"{'Chargers': 21, 'Falcons': 21}",12,10
+119,5,14:12,46,run,Run,Falcons,1,10,53,68,"{'Chargers': 21, 'Falcons': 21}",15,11
+120,5,13:26,37,pass,Pass Complete,Falcons,2,10,68,68,"{'Chargers': 21, 'Falcons': 21}",0,11
+121,5,12:49,10,pass,Pass Incomplete,Falcons,3,10,68,68,"{'Chargers': 21, 'Falcons': 21}",0,11
+122,5,12:39,31,run,Run,Falcons,4,1,68,77,"{'Chargers': 21, 'Falcons': 21}",9,11
+123,5,12:08,5,pass,Pass Incomplete,Falcons,1,10,77,23,"{'Chargers': 21, 'Falcons': 21}",0,11
+124,5,12:03,5,pass,Pass Incomplete,Chargers,2,10,23,23,"{'Chargers': 21, 'Falcons': 21}",0,11
+125,5,11:58,36,run,Run,Chargers,3,4,23,29,"{'Chargers': 21, 'Falcons': 21}",6,11
+126,5,11:22,6,pass,Pass Incomplete,Chargers,4,4,29,29,"{'Chargers': 21, 'Falcons': 21}",0,11
+127,5,11:16,6,punt,Punt Touchback,Chargers,1,10,29,20,"{'Chargers': 21, 'Falcons': 21}",0,11
+128,5,11:10,35,pass,Pass Complete,Falcons,2,10,20,20,"{'Chargers': 21, 'Falcons': 21}",0,11
+129,5,10:35,37,pass,Pass Complete,Falcons,3,10,20,20,"{'Chargers': 21, 'Falcons': 21}",0,11
+130,5,09:58,35,run,Run,Falcons,1,10,20,37,"{'Chargers': 21, 'Falcons': 21}",17,10
+131,5,09:23,35,run,Run,Falcons,1,10,37,54,"{'Chargers': 21, 'Falcons': 21}",17,11
+132,5,08:48,43,pass,Pass Complete,Falcons,2,10,54,54,"{'Chargers': 21, 'Falcons': 21}",0,11
+133,5,08:05,34,run,Run,Falcons,1,10,54,73,"{'Chargers': 21, 'Falcons': 21}",19,11
+134,5,07:31,50,run,Run,Falcons,1,10,73,84,"{'Chargers': 21, 'Falcons': 21}",11,11
+135,5,06:41,5,pass,Pass Incomplete,Falcons,2,10,84,84,"{'Chargers': 21, 'Falcons': 21}",0,10
+136,5,06:36,5,pass,Pass Incomplete,Falcons,3,10,84,84,"{'Chargers': 21, 'Falcons': 21}",0,10
+137,5,06:31,48,pass,Pass Complete (Big Play),Falcons,1,10,84,25,"{'Chargers': 21, 'Falcons': 28}",17,11

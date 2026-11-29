@@ -1,0 +1,131 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 0, 'Texans': 0}",0,10
+2,1,14:51,9,pass,Pass Incomplete,Dolphins,3,10,25,25,"{'Dolphins': 0, 'Texans': 0}",0,11
+3,1,14:42,34,run,Run,Dolphins,1,10,25,37,"{'Dolphins': 0, 'Texans': 0}",12,10
+4,1,14:08,6,pass,Pass Incomplete,Dolphins,2,10,37,37,"{'Dolphins': 0, 'Texans': 0}",0,11
+5,1,14:02,40,run,Run,Dolphins,1,10,37,49,"{'Dolphins': 0, 'Texans': 0}",12,11
+6,1,13:22,7,pass,Pass Incomplete,Dolphins,2,10,49,49,"{'Dolphins': 0, 'Texans': 0}",0,10
+7,1,13:15,55,pass,Pass Complete,Dolphins,3,10,49,49,"{'Dolphins': 0, 'Texans': 0}",0,11
+8,1,12:20,30,run,Run,Dolphins,1,10,49,60,"{'Dolphins': 0, 'Texans': 0}",11,11
+9,1,11:50,45,pass,Pass Complete,Dolphins,2,10,60,60,"{'Dolphins': 0, 'Texans': 0}",0,11
+10,1,11:05,9,pass,Pass Incomplete,Dolphins,3,10,60,60,"{'Dolphins': 0, 'Texans': 0}",0,10
+11,1,10:56,5,pass,Pass Incomplete,Dolphins,4,10,60,60,"{'Dolphins': 0, 'Texans': 0}",0,11
+12,1,10:51,10,kick,Field Goal Missed,Dolphins,1,10,60,25,"{'Dolphins': 0, 'Texans': 0}",0,10
+13,1,10:41,51,pass,Pass Complete,Texans,2,10,25,25,"{'Dolphins': 0, 'Texans': 0}",0,11
+14,1,09:50,37,pass,Pass Complete,Texans,3,10,25,25,"{'Dolphins': 0, 'Texans': 0}",0,11
+15,1,09:13,7,pass,Pass Incomplete,Texans,4,10,25,25,"{'Dolphins': 0, 'Texans': 0}",0,10
+16,1,09:06,7,punt,Punt Touchback,Texans,1,10,25,20,"{'Dolphins': 0, 'Texans': 0}",0,11
+17,1,08:59,54,pass,Pass Complete,Dolphins,2,10,20,20,"{'Dolphins': 0, 'Texans': 0}",0,11
+18,1,08:05,9,pass,Pass Incomplete,Dolphins,3,10,20,20,"{'Dolphins': 0, 'Texans': 0}",0,11
+19,1,07:56,30,run,Run,Dolphins,1,10,20,33,"{'Dolphins': 0, 'Texans': 0}",13,11
+20,1,07:26,5,pass,Pass Incomplete,Dolphins,2,10,33,33,"{'Dolphins': 0, 'Texans': 0}",0,11
+21,1,07:21,52,pass,Pass Complete,Dolphins,3,8,33,35,"{'Dolphins': 0, 'Texans': 0}",2,11
+22,1,06:29,30,run,Run,Dolphins,1,10,35,45,"{'Dolphins': 0, 'Texans': 0}",10,11
+23,1,05:59,46,run,Run,Dolphins,2,5,45,50,"{'Dolphins': 0, 'Texans': 0}",5,11
+24,1,05:13,9,pass,Pass Incomplete,Dolphins,3,5,50,50,"{'Dolphins': 0, 'Texans': 0}",0,11
+25,1,05:04,36,run,Run,Dolphins,1,10,50,62,"{'Dolphins': 0, 'Texans': 0}",12,11
+26,1,04:28,47,run,Run,Dolphins,1,10,62,80,"{'Dolphins': 0, 'Texans': 0}",18,11
+27,1,03:41,41,pass,Pass Complete,Dolphins,2,10,80,80,"{'Dolphins': 0, 'Texans': 0}",0,11
+28,1,03:00,37,run,Run,Dolphins,1,10,80,95,"{'Dolphins': 0, 'Texans': 0}",15,11
+29,1,02:23,5,pass,Pass Incomplete,Dolphins,2,10,95,95,"{'Dolphins': 0, 'Texans': 0}",0,11
+30,1,02:18,51,pass,Pass Complete,Dolphins,3,10,95,95,"{'Dolphins': 0, 'Texans': 0}",0,11
+31,1,01:27,40,pass,Pass Complete,Dolphins,4,10,95,95,"{'Dolphins': 0, 'Texans': 0}",0,11
+32,1,00:47,9,kick,Field Goal Good,Dolphins,1,10,95,25,"{'Dolphins': 3, 'Texans': 0}",0,11
+33,1,00:38,8,pass,Pass Incomplete,Texans,2,10,25,25,"{'Dolphins': 3, 'Texans': 0}",0,11
+34,1,00:30,44,run,Run,Texans,1,10,25,39,"{'Dolphins': 3, 'Texans': 0}",14,10
+35,2,15:00,35,pass,Pass Complete,Texans,2,10,39,39,"{'Dolphins': 3, 'Texans': 0}",0,11
+36,2,14:25,43,pass,Pass Complete,Texans,3,10,39,39,"{'Dolphins': 3, 'Texans': 0}",0,11
+37,2,13:42,45,pass,Pass Complete,Texans,4,10,39,39,"{'Dolphins': 3, 'Texans': 0}",0,11
+38,2,12:57,10,punt,Punt Touchback,Texans,1,10,39,20,"{'Dolphins': 3, 'Texans': 0}",0,11
+39,2,12:47,38,pass,Pass Complete,Dolphins,2,10,20,20,"{'Dolphins': 3, 'Texans': 0}",0,10
+40,2,12:09,47,run,Run,Dolphins,1,10,20,30,"{'Dolphins': 3, 'Texans': 0}",10,11
+41,2,11:22,36,run,Run,Dolphins,1,10,30,40,"{'Dolphins': 3, 'Texans': 0}",10,11
+42,2,10:46,6,pass,Pass Incomplete,Dolphins,2,10,40,40,"{'Dolphins': 3, 'Texans': 0}",0,11
+43,2,10:40,9,pass,Pass Incomplete,Dolphins,3,10,40,40,"{'Dolphins': 3, 'Texans': 0}",0,11
+44,2,10:31,10,pass,Pass Incomplete,Dolphins,4,10,40,40,"{'Dolphins': 3, 'Texans': 0}",0,11
+45,2,10:21,6,punt,Punt Touchback,Dolphins,1,10,40,20,"{'Dolphins': 3, 'Texans': 0}",0,10
+46,2,10:15,41,run,Run,Texans,2,1,20,29,"{'Dolphins': 3, 'Texans': 0}",9,11
+47,2,09:34,40,run,Run,Texans,1,10,29,32,"{'Dolphins': 3, 'Texans': 0}",3,12
+48,2,08:54,40,run,Run,Texans,2,3,32,39,"{'Dolphins': 3, 'Texans': 0}",7,11
+49,2,08:14,8,pass,Pass Incomplete,Texans,3,3,39,39,"{'Dolphins': 3, 'Texans': 0}",0,12
+50,2,08:06,44,run,Run,Texans,1,10,39,44,"{'Dolphins': 3, 'Texans': 0}",5,12
+51,2,07:22,30,run,Run,Texans,1,10,44,54,"{'Dolphins': 3, 'Texans': 0}",10,11
+52,2,06:52,31,run,Run,Texans,1,10,54,64,"{'Dolphins': 3, 'Texans': 0}",10,11
+53,2,06:21,6,pass,Pass Incomplete,Texans,2,10,64,64,"{'Dolphins': 3, 'Texans': 0}",0,11
+54,2,06:15,32,run,Run,Texans,3,3,64,71,"{'Dolphins': 3, 'Texans': 0}",7,11
+55,2,05:43,38,run,Run,Texans,1,10,71,78,"{'Dolphins': 3, 'Texans': 0}",7,12
+56,2,05:05,47,run,Run,Texans,2,1,78,87,"{'Dolphins': 3, 'Texans': 0}",9,10
+57,2,04:18,48,run,Run,Texans,1,10,87,97,"{'Dolphins': 3, 'Texans': 0}",10,12
+58,2,03:30,7,pass,Pass Incomplete,Texans,2,10,97,97,"{'Dolphins': 3, 'Texans': 0}",0,10
+59,2,03:23,7,pass,Pass Incomplete,Texans,3,10,97,97,"{'Dolphins': 3, 'Texans': 0}",0,11
+60,2,03:16,36,run,Run,Texans,1,10,97,25,"{'Dolphins': 3, 'Texans': 7}",8,11
+61,2,02:40,43,pass,Pass Complete,Dolphins,2,10,25,25,"{'Dolphins': 3, 'Texans': 7}",0,11
+62,2,01:57,8,pass,Pass Incomplete,Dolphins,3,10,25,25,"{'Dolphins': 3, 'Texans': 7}",0,11
+63,2,01:49,41,run,Run,Dolphins,1,10,25,35,"{'Dolphins': 3, 'Texans': 7}",10,10
+64,2,01:08,45,run,Run,Dolphins,2,2,35,43,"{'Dolphins': 3, 'Texans': 7}",8,11
+65,2,00:23,39,pass,Pass Complete (Big Play),Dolphins,1,10,43,63,"{'Dolphins': 3, 'Texans': 7}",20,12
+66,3,15:00,43,run,Run,Dolphins,2,4,63,69,"{'Dolphins': 3, 'Texans': 7}",6,11
+67,3,14:17,10,pass,Pass Incomplete,Dolphins,3,4,69,69,"{'Dolphins': 3, 'Texans': 7}",0,11
+68,3,14:07,44,run,Run,Dolphins,1,10,69,83,"{'Dolphins': 3, 'Texans': 7}",14,11
+69,3,13:23,5,pass,Pass Incomplete,Dolphins,2,10,83,83,"{'Dolphins': 3, 'Texans': 7}",0,11
+70,3,13:18,40,run,Run,Dolphins,3,1,83,92,"{'Dolphins': 3, 'Texans': 7}",9,11
+71,3,12:38,35,run,Run,Dolphins,1,10,92,25,"{'Dolphins': 10, 'Texans': 7}",15,22
+72,3,12:03,6,pass,Pass Incomplete,Texans,2,10,25,25,"{'Dolphins': 10, 'Texans': 7}",0,10
+73,3,11:57,39,run,Run,Texans,1,10,25,37,"{'Dolphins': 10, 'Texans': 7}",12,11
+74,3,11:18,43,run,Run,Texans,1,10,37,50,"{'Dolphins': 10, 'Texans': 7}",13,10
+75,3,10:35,38,run,Run,Texans,1,10,50,64,"{'Dolphins': 10, 'Texans': 7}",14,11
+76,3,09:57,5,pass,Pass Incomplete,Texans,2,10,64,64,"{'Dolphins': 10, 'Texans': 7}",0,10
+77,3,09:52,31,run,Run,Texans,1,10,64,81,"{'Dolphins': 10, 'Texans': 7}",17,10
+78,3,09:21,43,pass,Pass Complete,Texans,2,10,81,81,"{'Dolphins': 10, 'Texans': 7}",0,11
+79,3,08:38,6,pass,Pass Incomplete,Texans,3,10,81,81,"{'Dolphins': 10, 'Texans': 7}",0,11
+80,3,08:32,46,pass,Pass Complete,Texans,4,10,81,81,"{'Dolphins': 10, 'Texans': 7}",0,11
+81,3,07:46,8,kick,Field Goal Good,Texans,1,10,81,25,"{'Dolphins': 10, 'Texans': 10}",0,11
+82,3,07:38,48,pass,Pass Complete,Dolphins,2,10,25,25,"{'Dolphins': 10, 'Texans': 10}",0,11
+83,3,06:50,46,pass,Pass Complete,Dolphins,3,10,25,25,"{'Dolphins': 10, 'Texans': 10}",0,10
+84,3,06:04,31,run,Run,Dolphins,1,10,25,37,"{'Dolphins': 10, 'Texans': 10}",12,10
+85,3,05:33,50,run,Run,Dolphins,1,10,37,47,"{'Dolphins': 10, 'Texans': 10}",10,11
+86,3,04:43,36,run,Run,Dolphins,2,2,47,55,"{'Dolphins': 10, 'Texans': 10}",8,11
+87,3,04:07,48,run,Run,Dolphins,1,10,55,75,"{'Dolphins': 10, 'Texans': 10}",20,22
+88,3,03:19,50,pass,Pass Complete,Dolphins,2,10,75,75,"{'Dolphins': 10, 'Texans': 10}",0,11
+89,3,02:29,33,run,Run,Dolphins,3,1,75,84,"{'Dolphins': 10, 'Texans': 10}",9,11
+90,3,01:56,43,run,Run,Dolphins,1,10,84,97,"{'Dolphins': 10, 'Texans': 10}",13,11
+91,3,01:13,6,pass,Pass Incomplete,Dolphins,2,10,97,97,"{'Dolphins': 10, 'Texans': 10}",0,10
+92,3,01:07,9,pass,Pass Incomplete,Dolphins,3,10,97,97,"{'Dolphins': 10, 'Texans': 10}",0,11
+93,3,00:58,49,pass,Pass Complete,Dolphins,4,10,97,97,"{'Dolphins': 10, 'Texans': 10}",0,10
+94,3,00:09,8,kick,Field Goal Good,Dolphins,1,10,97,25,"{'Dolphins': 13, 'Texans': 10}",0,10
+95,3,00:01,31,run,Run,Texans,2,6,25,29,"{'Dolphins': 13, 'Texans': 10}",4,11
+96,4,15:00,6,pass,Pass Incomplete,Texans,3,6,29,29,"{'Dolphins': 13, 'Texans': 10}",0,11
+97,4,14:54,43,run,Run,Texans,1,10,29,39,"{'Dolphins': 13, 'Texans': 10}",10,12
+98,4,14:11,55,pass,Pass Complete,Texans,2,10,39,39,"{'Dolphins': 13, 'Texans': 10}",0,10
+99,4,13:16,7,pass,Pass Incomplete,Texans,3,10,39,39,"{'Dolphins': 13, 'Texans': 10}",0,10
+100,4,13:09,38,run,Run,Texans,4,1,39,48,"{'Dolphins': 13, 'Texans': 10}",9,11
+101,4,12:31,36,run,Run,Texans,1,10,48,56,"{'Dolphins': 13, 'Texans': 10}",8,22
+102,4,11:55,47,pass,Pass Complete,Texans,2,10,56,56,"{'Dolphins': 13, 'Texans': 10}",0,11
+103,4,11:08,9,pass,Pass Incomplete,Texans,3,10,56,56,"{'Dolphins': 13, 'Texans': 10}",0,10
+104,4,10:59,8,pass,Pass Incomplete,Texans,4,10,56,56,"{'Dolphins': 13, 'Texans': 10}",0,10
+105,4,10:51,7,kick,Field Goal Good,Texans,1,10,56,25,"{'Dolphins': 13, 'Texans': 13}",0,11
+106,4,10:44,8,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 13, 'Texans': 13}",0,10
+107,4,10:36,31,run,Run,Dolphins,1,10,25,38,"{'Dolphins': 13, 'Texans': 13}",13,11
+108,4,10:05,34,run,Run,Dolphins,1,10,38,50,"{'Dolphins': 13, 'Texans': 13}",12,10
+109,4,09:31,34,run,Run,Dolphins,2,1,50,59,"{'Dolphins': 13, 'Texans': 13}",9,11
+110,4,08:57,8,pass,Pass Incomplete,Dolphins,3,1,59,59,"{'Dolphins': 13, 'Texans': 13}",0,11
+111,4,08:49,45,run,Run,Dolphins,1,10,59,75,"{'Dolphins': 13, 'Texans': 13}",16,22
+112,4,08:04,36,run,Run,Dolphins,2,3,75,82,"{'Dolphins': 13, 'Texans': 13}",7,11
+113,4,07:28,8,pass,Pass Incomplete,Dolphins,3,3,82,82,"{'Dolphins': 13, 'Texans': 13}",0,11
+114,4,07:20,6,pass,Pass Incomplete,Dolphins,4,3,82,82,"{'Dolphins': 13, 'Texans': 13}",0,11
+115,4,07:14,6,kick,Field Goal Good,Dolphins,1,10,82,25,"{'Dolphins': 16, 'Texans': 13}",0,11
+116,4,07:08,38,pass,Pass Complete (Big Play),Texans,1,10,25,40,"{'Dolphins': 16, 'Texans': 13}",15,11
+117,4,06:30,42,run,Run,Texans,1,10,40,52,"{'Dolphins': 16, 'Texans': 13}",12,11
+118,4,05:48,33,run,Run,Texans,2,1,52,61,"{'Dolphins': 16, 'Texans': 13}",9,11
+119,4,05:15,36,pass,Pass Complete,Texans,3,1,61,61,"{'Dolphins': 16, 'Texans': 13}",0,22
+120,4,04:39,48,pass,Pass Complete,Texans,4,1,61,61,"{'Dolphins': 16, 'Texans': 13}",0,11
+121,4,03:51,5,pass,Pass Incomplete,Texans,1,10,61,39,"{'Dolphins': 16, 'Texans': 13}",0,22
+122,4,03:46,53,pass,Pass Complete,Dolphins,2,10,39,39,"{'Dolphins': 16, 'Texans': 13}",0,10
+123,4,02:53,46,pass,Pass Complete,Dolphins,3,10,39,39,"{'Dolphins': 16, 'Texans': 13}",0,11
+124,4,02:07,38,run,Run,Dolphins,1,10,39,51,"{'Dolphins': 16, 'Texans': 13}",12,10
+125,4,01:29,51,pass,Pass Complete (Big Play),Dolphins,1,10,51,81,"{'Dolphins': 16, 'Texans': 13}",30,11
+126,4,00:38,6,pass,Pass Incomplete,Dolphins,2,10,81,81,"{'Dolphins': 16, 'Texans': 13}",0,10
+127,4,00:32,10,pass,Pass Incomplete,Dolphins,3,10,81,81,"{'Dolphins': 16, 'Texans': 13}",0,11
+128,4,00:22,7,pass,Pass Incomplete,Dolphins,4,10,81,81,"{'Dolphins': 16, 'Texans': 13}",0,10
+129,4,00:15,10,kick,Field Goal Missed,Dolphins,1,10,81,25,"{'Dolphins': 16, 'Texans': 13}",0,11
+130,4,00:05,7,pass,Pass Incomplete,Texans,2,10,25,25,"{'Dolphins': 16, 'Texans': 13}",0,11

@@ -1,0 +1,148 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,36,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 0, 'Seahawks': 0}",0,11
+2,1,14:24,47,pass,Pass Complete,Packers,3,10,25,25,"{'Packers': 0, 'Seahawks': 0}",0,11
+3,1,13:37,9,pass,Pass Incomplete,Packers,4,10,25,25,"{'Packers': 0, 'Seahawks': 0}",0,10
+4,1,13:28,9,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 0, 'Seahawks': 0}",0,11
+5,1,13:19,49,pass,Pass Complete (Big Play),Seahawks,1,10,20,37,"{'Packers': 0, 'Seahawks': 0}",17,11
+6,1,12:30,42,run,Run,Seahawks,1,10,37,47,"{'Packers': 0, 'Seahawks': 0}",10,11
+7,1,11:48,32,run,Run,Seahawks,2,3,47,54,"{'Packers': 0, 'Seahawks': 0}",7,11
+8,1,11:16,38,pass,Pass Complete,Seahawks,3,3,54,54,"{'Packers': 0, 'Seahawks': 0}",0,11
+9,1,10:38,10,pass,Pass Incomplete,Seahawks,4,3,54,54,"{'Packers': 0, 'Seahawks': 0}",0,11
+10,1,10:28,7,punt,Punt Touchback,Seahawks,1,10,54,20,"{'Packers': 0, 'Seahawks': 0}",0,12
+11,1,10:21,37,run,Run,Packers,2,1,20,29,"{'Packers': 0, 'Seahawks': 0}",9,11
+12,1,09:44,6,pass,Pass Incomplete,Packers,3,1,29,29,"{'Packers': 0, 'Seahawks': 0}",0,12
+13,1,09:38,6,pass,Pass Incomplete,Packers,4,1,29,29,"{'Packers': 0, 'Seahawks': 0}",0,11
+14,1,09:32,39,run,Run,Packers,1,10,29,38,"{'Packers': 0, 'Seahawks': 0}",9,11
+15,1,08:53,46,run,Run,Packers,2,1,38,47,"{'Packers': 0, 'Seahawks': 0}",9,11
+16,1,08:07,9,pass,Pass Incomplete,Packers,3,1,47,47,"{'Packers': 0, 'Seahawks': 0}",0,12
+17,1,07:58,10,pass,Pass Incomplete,Packers,4,1,47,47,"{'Packers': 0, 'Seahawks': 0}",0,11
+18,1,07:48,48,run,Run,Packers,1,10,47,56,"{'Packers': 0, 'Seahawks': 0}",9,12
+19,1,07:00,7,pass,Pass Incomplete,Packers,2,10,56,56,"{'Packers': 0, 'Seahawks': 0}",0,11
+20,1,06:53,6,pass,Pass Incomplete,Packers,3,10,56,56,"{'Packers': 0, 'Seahawks': 0}",0,11
+21,1,06:47,37,pass,Pass Complete,Packers,4,10,56,56,"{'Packers': 0, 'Seahawks': 0}",0,11
+22,1,06:10,10,kick,Field Goal Good,Packers,1,10,56,25,"{'Packers': 3, 'Seahawks': 0}",0,10
+23,1,06:00,6,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Packers': 3, 'Seahawks': 0}",0,10
+24,1,05:54,47,pass,Pass Complete,Seahawks,3,10,25,25,"{'Packers': 3, 'Seahawks': 0}",0,10
+25,1,05:07,9,pass,Pass Incomplete,Seahawks,4,10,25,25,"{'Packers': 3, 'Seahawks': 0}",0,11
+26,1,04:58,6,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Packers': 3, 'Seahawks': 0}",0,11
+27,1,04:52,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 3, 'Seahawks': 0}",0,11
+28,1,04:45,46,run,Run,Packers,1,10,20,30,"{'Packers': 3, 'Seahawks': 0}",10,11
+29,1,03:59,34,run,Run,Packers,1,10,30,40,"{'Packers': 3, 'Seahawks': 0}",10,11
+30,1,03:25,47,run,Run,Packers,1,10,40,54,"{'Packers': 3, 'Seahawks': 0}",14,10
+31,1,02:38,37,run,Run,Packers,1,10,54,71,"{'Packers': 3, 'Seahawks': 0}",17,11
+32,1,02:01,36,pass,Pass Complete,Packers,2,10,71,71,"{'Packers': 3, 'Seahawks': 0}",0,11
+33,1,01:25,41,run,Run,Packers,3,3,71,78,"{'Packers': 3, 'Seahawks': 0}",7,11
+34,1,00:44,41,run,Run,Packers,1,10,78,86,"{'Packers': 3, 'Seahawks': 0}",8,11
+35,1,00:03,6,pass,Pass Incomplete,Packers,2,10,86,86,"{'Packers': 3, 'Seahawks': 0}",0,10
+36,2,15:00,36,run,Run,Packers,1,10,86,96,"{'Packers': 3, 'Seahawks': 0}",10,11
+37,2,14:24,47,pass,Pass Complete,Packers,2,10,96,96,"{'Packers': 3, 'Seahawks': 0}",0,11
+38,2,13:37,35,pass,Pass Complete,Packers,1,10,96,25,"{'Packers': 10, 'Seahawks': 0}",5,11
+39,2,13:02,47,pass,Pass Complete (Big Play),Seahawks,1,10,25,46,"{'Packers': 10, 'Seahawks': 0}",21,11
+40,2,12:15,7,pass,Pass Incomplete,Seahawks,2,10,46,46,"{'Packers': 10, 'Seahawks': 0}",0,11
+41,2,12:08,50,pass,Pass Complete,Seahawks,3,10,46,46,"{'Packers': 10, 'Seahawks': 0}",0,11
+42,2,11:18,5,pass,Pass Incomplete,Seahawks,4,10,46,46,"{'Packers': 10, 'Seahawks': 0}",0,11
+43,2,11:13,9,punt,Punt Touchback,Seahawks,1,10,46,20,"{'Packers': 10, 'Seahawks': 0}",0,11
+44,2,11:04,5,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 10, 'Seahawks': 0}",0,11
+45,2,10:59,40,pass,Pass Complete,Packers,3,10,20,20,"{'Packers': 10, 'Seahawks': 0}",0,11
+46,2,10:19,47,run,Run,Packers,1,10,20,35,"{'Packers': 10, 'Seahawks': 0}",15,11
+47,2,09:32,33,run,Run,Packers,1,10,35,47,"{'Packers': 10, 'Seahawks': 0}",12,10
+48,2,08:59,40,pass,Pass Complete,Packers,2,10,47,47,"{'Packers': 10, 'Seahawks': 0}",0,10
+49,2,08:19,45,run,Run,Packers,1,10,47,61,"{'Packers': 10, 'Seahawks': 0}",14,10
+50,2,07:34,31,run,Run,Packers,2,2,61,69,"{'Packers': 10, 'Seahawks': 0}",8,11
+51,2,07:03,6,pass,Pass Incomplete,Packers,3,2,69,69,"{'Packers': 10, 'Seahawks': 0}",0,22
+52,2,06:57,46,pass,Pass Complete (Big Play),Packers,1,10,69,25,"{'Packers': 17, 'Seahawks': 0}",35,12
+53,2,06:11,7,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Packers': 17, 'Seahawks': 0}",0,10
+54,2,06:04,55,pass,Pass Complete (Big Play),Seahawks,1,10,25,46,"{'Packers': 17, 'Seahawks': 0}",21,10
+55,2,05:09,34,run,Run,Seahawks,2,3,46,53,"{'Packers': 17, 'Seahawks': 0}",7,11
+56,2,04:35,39,run,Run,Seahawks,1,10,53,66,"{'Packers': 17, 'Seahawks': 0}",13,22
+57,2,03:56,5,pass,Pass Incomplete,Seahawks,2,10,66,66,"{'Packers': 17, 'Seahawks': 0}",0,11
+58,2,03:51,41,pass,Pass Complete,Seahawks,3,10,66,66,"{'Packers': 17, 'Seahawks': 0}",0,10
+59,2,03:10,10,pass,Pass Incomplete,Seahawks,4,10,66,66,"{'Packers': 17, 'Seahawks': 0}",0,11
+60,2,03:00,10,kick,Field Goal Missed,Seahawks,1,10,66,25,"{'Packers': 17, 'Seahawks': 0}",0,11
+61,2,02:50,32,run,Run,Packers,2,1,25,34,"{'Packers': 17, 'Seahawks': 0}",9,11
+62,2,02:18,38,run,Run,Packers,1,10,34,40,"{'Packers': 17, 'Seahawks': 0}",6,12
+63,2,01:40,47,run,Run,Packers,1,10,40,53,"{'Packers': 17, 'Seahawks': 0}",13,11
+64,2,00:53,10,pass,Pass Incomplete,Packers,2,10,53,53,"{'Packers': 17, 'Seahawks': 0}",0,11
+65,2,00:43,42,run,Run,Packers,3,4,53,59,"{'Packers': 17, 'Seahawks': 0}",6,11
+66,2,00:01,54,pass,Pass Complete,Packers,4,4,59,59,"{'Packers': 17, 'Seahawks': 0}",0,11
+67,3,15:00,7,kick,Field Goal Missed,Packers,1,10,59,25,"{'Packers': 17, 'Seahawks': 0}",0,12
+68,3,14:53,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Packers': 17, 'Seahawks': 0}",0,10
+69,3,14:44,55,pass,Pass Complete,Seahawks,3,10,25,25,"{'Packers': 17, 'Seahawks': 0}",0,11
+70,3,13:49,40,pass,Pass Complete,Seahawks,4,10,25,25,"{'Packers': 17, 'Seahawks': 0}",0,11
+71,3,13:09,6,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+72,3,13:03,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+73,3,12:56,5,pass,Pass Incomplete,Packers,3,10,20,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+74,3,12:51,47,pass,Pass Complete,Packers,4,6,20,24,"{'Packers': 17, 'Seahawks': 0}",4,10
+75,3,12:04,7,punt,Punt Touchback,Packers,1,10,24,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+76,3,11:57,9,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Packers': 17, 'Seahawks': 0}",0,10
+77,3,11:48,6,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+78,3,11:42,36,run,Run,Seahawks,1,10,20,34,"{'Packers': 17, 'Seahawks': 0}",14,11
+79,3,11:06,7,pass,Pass Incomplete,Seahawks,2,10,34,34,"{'Packers': 17, 'Seahawks': 0}",0,11
+80,3,10:59,7,pass,Pass Incomplete,Seahawks,3,10,34,34,"{'Packers': 17, 'Seahawks': 0}",0,11
+81,3,10:52,42,pass,Pass Complete,Seahawks,4,10,34,34,"{'Packers': 17, 'Seahawks': 0}",0,11
+82,3,10:10,8,punt,Punt Touchback,Seahawks,1,10,34,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+83,3,10:02,31,run,Run,Packers,1,10,20,34,"{'Packers': 17, 'Seahawks': 0}",14,11
+84,3,09:31,39,run,Run,Packers,1,10,34,50,"{'Packers': 17, 'Seahawks': 0}",16,11
+85,3,08:52,6,pass,Pass Incomplete,Packers,2,10,50,50,"{'Packers': 17, 'Seahawks': 0}",0,11
+86,3,08:46,51,pass,Pass Complete,Packers,3,6,50,54,"{'Packers': 17, 'Seahawks': 0}",4,10
+87,3,07:55,7,pass,Pass Incomplete,Packers,4,6,54,54,"{'Packers': 17, 'Seahawks': 0}",0,11
+88,3,07:48,8,punt,Punt Touchback,Packers,1,10,54,20,"{'Packers': 17, 'Seahawks': 0}",0,11
+89,3,07:40,41,pass,Pass Complete (Big Play),Seahawks,1,10,20,56,"{'Packers': 17, 'Seahawks': 0}",36,11
+90,3,06:59,30,run,Run,Seahawks,2,5,56,61,"{'Packers': 17, 'Seahawks': 0}",5,10
+91,3,06:29,6,pass,Pass Incomplete,Seahawks,3,5,61,61,"{'Packers': 17, 'Seahawks': 0}",0,11
+92,3,06:23,5,pass,Pass Incomplete,Seahawks,4,5,61,61,"{'Packers': 17, 'Seahawks': 0}",0,12
+93,3,06:18,7,kick,Field Goal Missed,Seahawks,1,10,61,25,"{'Packers': 17, 'Seahawks': 0}",0,11
+94,3,06:11,52,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 17, 'Seahawks': 0}",0,10
+95,3,05:19,46,run,Run,Packers,3,1,25,34,"{'Packers': 17, 'Seahawks': 0}",9,10
+96,3,04:33,9,pass,Pass Incomplete,Packers,4,1,34,34,"{'Packers': 17, 'Seahawks': 0}",0,22
+97,3,04:24,9,pass,Pass Incomplete,Packers,1,10,34,66,"{'Packers': 17, 'Seahawks': 0}",0,11
+98,3,04:15,37,pass,Pass Complete,Seahawks,2,10,66,66,"{'Packers': 17, 'Seahawks': 0}",0,10
+99,3,03:38,6,pass,Pass Incomplete,Seahawks,3,10,66,66,"{'Packers': 17, 'Seahawks': 0}",0,11
+100,3,03:32,8,pass,Pass Incomplete,Seahawks,4,10,66,66,"{'Packers': 17, 'Seahawks': 0}",0,11
+101,3,03:24,8,kick,Field Goal Good,Seahawks,1,10,66,25,"{'Packers': 17, 'Seahawks': 3}",0,11
+102,3,03:16,9,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 17, 'Seahawks': 3}",0,10
+103,3,03:07,7,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 17, 'Seahawks': 3}",0,11
+104,3,03:00,40,pass,Pass Complete,Packers,4,10,25,25,"{'Packers': 17, 'Seahawks': 3}",0,10
+105,3,02:20,10,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+106,3,02:10,9,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+107,3,02:01,6,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,10
+108,3,01:55,6,pass,Pass Incomplete,Seahawks,4,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+109,3,01:49,8,punt,Punt Touchback,Seahawks,1,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+110,3,01:41,6,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+111,3,01:35,6,pass,Pass Incomplete,Packers,3,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+112,3,01:29,53,pass,Pass Complete,Packers,4,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,11
+113,3,00:36,5,punt,Punt Touchback,Packers,1,10,20,20,"{'Packers': 17, 'Seahawks': 3}",0,10
+114,3,00:31,31,run,Run,Seahawks,1,10,20,38,"{'Packers': 17, 'Seahawks': 3}",18,11
+115,4,15:00,44,run,Run,Seahawks,1,10,38,50,"{'Packers': 17, 'Seahawks': 3}",12,11
+116,4,14:16,52,pass,Pass Complete,Seahawks,2,10,50,50,"{'Packers': 17, 'Seahawks': 3}",0,10
+117,4,13:24,46,run,Run,Seahawks,3,1,50,59,"{'Packers': 17, 'Seahawks': 3}",9,11
+118,4,12:38,10,pass,Pass Incomplete,Seahawks,4,1,59,59,"{'Packers': 17, 'Seahawks': 3}",0,12
+119,4,12:28,36,pass,Pass Complete,Seahawks,1,10,59,41,"{'Packers': 17, 'Seahawks': 3}",0,11
+120,4,11:52,46,run,Run,Packers,1,10,41,55,"{'Packers': 17, 'Seahawks': 3}",14,11
+121,4,11:06,39,pass,Pass Complete,Packers,2,10,55,55,"{'Packers': 17, 'Seahawks': 3}",0,10
+122,4,10:27,35,pass,Pass Complete,Packers,3,10,55,55,"{'Packers': 17, 'Seahawks': 3}",0,11
+123,4,09:52,43,run,Run,Packers,1,10,55,66,"{'Packers': 17, 'Seahawks': 3}",11,11
+124,4,09:09,10,pass,Pass Incomplete,Packers,2,10,66,66,"{'Packers': 17, 'Seahawks': 3}",0,11
+125,4,08:59,8,pass,Pass Incomplete,Packers,3,10,66,66,"{'Packers': 17, 'Seahawks': 3}",0,10
+126,4,08:51,31,run,Run,Packers,4,4,66,72,"{'Packers': 17, 'Seahawks': 3}",6,11
+127,4,08:20,6,kick,Field Goal Good,Packers,1,10,72,25,"{'Packers': 20, 'Seahawks': 3}",0,11
+128,4,08:14,50,run,Run,Seahawks,1,10,25,35,"{'Packers': 20, 'Seahawks': 3}",10,10
+129,4,07:24,38,run,Run,Seahawks,2,3,35,42,"{'Packers': 20, 'Seahawks': 3}",7,10
+130,4,06:46,8,pass,Pass Incomplete,Seahawks,3,3,42,42,"{'Packers': 20, 'Seahawks': 3}",0,11
+131,4,06:38,8,pass,Pass Incomplete,Seahawks,4,3,42,42,"{'Packers': 20, 'Seahawks': 3}",0,11
+132,4,06:30,8,punt,Punt Touchback,Seahawks,1,10,42,20,"{'Packers': 20, 'Seahawks': 3}",0,11
+133,4,06:22,30,run,Run,Packers,2,1,20,29,"{'Packers': 20, 'Seahawks': 3}",9,11
+134,4,05:52,43,run,Run,Packers,1,10,29,49,"{'Packers': 20, 'Seahawks': 3}",20,22
+135,4,05:09,41,run,Run,Packers,2,3,49,56,"{'Packers': 20, 'Seahawks': 3}",7,11
+136,4,04:28,42,run,Run,Packers,1,10,56,63,"{'Packers': 20, 'Seahawks': 3}",7,12
+137,4,03:46,8,pass,Pass Incomplete,Packers,2,10,63,63,"{'Packers': 20, 'Seahawks': 3}",0,11
+138,4,03:38,42,run,Run,Packers,1,10,63,80,"{'Packers': 20, 'Seahawks': 3}",17,10
+139,4,02:56,10,pass,Pass Incomplete,Packers,2,10,80,80,"{'Packers': 20, 'Seahawks': 3}",0,11
+140,4,02:46,10,pass,Pass Incomplete,Packers,3,10,80,80,"{'Packers': 20, 'Seahawks': 3}",0,11
+141,4,02:36,9,pass,Pass Incomplete,Packers,4,10,80,80,"{'Packers': 20, 'Seahawks': 3}",0,11
+142,4,02:27,9,kick,Field Goal Good,Packers,1,10,80,25,"{'Packers': 23, 'Seahawks': 3}",0,11
+143,4,02:18,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Packers': 23, 'Seahawks': 3}",0,11
+144,4,02:09,46,run,Run,Seahawks,1,10,25,38,"{'Packers': 23, 'Seahawks': 3}",13,11
+145,4,01:23,6,pass,Pass Incomplete,Seahawks,2,10,38,38,"{'Packers': 23, 'Seahawks': 3}",0,11
+146,4,01:17,43,run,Run,Seahawks,3,3,38,45,"{'Packers': 23, 'Seahawks': 3}",7,11
+147,4,00:34,48,pass,Pass Complete,Seahawks,4,3,45,45,"{'Packers': 23, 'Seahawks': 3}",0,11

@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,run,Run,Colts,1,10,25,35,"{'Colts': 0, 'Cardinals': 0}",10,11
+2,1,14:11,42,pass,Pass Complete,Colts,2,10,35,35,"{'Colts': 0, 'Cardinals': 0}",0,11
+3,1,13:29,41,pass,Pass Complete,Colts,3,9,35,36,"{'Colts': 0, 'Cardinals': 0}",1,10
+4,1,12:48,48,pass,Pass Complete,Colts,4,9,36,36,"{'Colts': 0, 'Cardinals': 0}",0,11
+5,1,12:00,6,punt,Punt Touchback,Colts,1,10,36,20,"{'Colts': 0, 'Cardinals': 0}",0,11
+6,1,11:54,8,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Colts': 0, 'Cardinals': 0}",0,10
+7,1,11:46,47,run,Run,Cardinals,1,10,20,35,"{'Colts': 0, 'Cardinals': 0}",15,11
+8,1,10:59,7,pass,Pass Incomplete,Cardinals,2,10,35,35,"{'Colts': 0, 'Cardinals': 0}",0,10
+9,1,10:52,43,run,Run,Cardinals,1,10,35,51,"{'Colts': 0, 'Cardinals': 0}",16,11
+10,1,10:09,54,pass,Pass Complete (Big Play),Cardinals,1,10,51,91,"{'Colts': 0, 'Cardinals': 0}",40,11
+11,1,09:15,55,pass,Pass Complete,Cardinals,2,10,91,91,"{'Colts': 0, 'Cardinals': 0}",0,10
+12,1,08:20,6,pass,Pass Incomplete,Cardinals,3,10,91,91,"{'Colts': 0, 'Cardinals': 0}",0,11
+13,1,08:14,50,pass,Pass Complete,Cardinals,4,10,91,91,"{'Colts': 0, 'Cardinals': 0}",0,10
+14,1,07:24,5,kick,Field Goal Good,Cardinals,1,10,91,25,"{'Colts': 0, 'Cardinals': 3}",0,11
+15,1,07:19,45,run,Run,Colts,1,10,25,46,"{'Colts': 0, 'Cardinals': 3}",21,11
+16,1,06:34,42,pass,Pass Complete (Big Play),Colts,1,10,46,75,"{'Colts': 0, 'Cardinals': 3}",29,10
+17,1,05:52,10,pass,Pass Incomplete,Colts,2,10,75,75,"{'Colts': 0, 'Cardinals': 3}",0,11
+18,1,05:42,42,pass,Pass Complete,Colts,3,10,75,75,"{'Colts': 0, 'Cardinals': 3}",0,10
+19,1,05:00,49,run,Run,Colts,1,10,75,93,"{'Colts': 0, 'Cardinals': 3}",18,10
+20,1,04:11,9,pass,Pass Incomplete,Colts,2,10,93,93,"{'Colts': 0, 'Cardinals': 3}",0,11
+21,1,04:02,40,run,Run,Colts,1,10,93,25,"{'Colts': 7, 'Cardinals': 3}",10,11
+22,1,03:22,10,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Colts': 7, 'Cardinals': 3}",0,11
+23,1,03:12,35,pass,Pass Complete,Cardinals,3,10,25,25,"{'Colts': 7, 'Cardinals': 3}",0,10
+24,1,02:37,32,run,Run,Cardinals,1,10,25,43,"{'Colts': 7, 'Cardinals': 3}",18,10
+25,1,02:05,8,pass,Pass Incomplete,Cardinals,2,10,43,43,"{'Colts': 7, 'Cardinals': 3}",0,10
+26,1,01:57,35,run,Run,Cardinals,1,10,43,64,"{'Colts': 7, 'Cardinals': 3}",21,10
+27,1,01:22,49,run,Run,Cardinals,1,10,64,77,"{'Colts': 7, 'Cardinals': 3}",13,11
+28,1,00:33,35,pass,Pass Complete (Big Play),Cardinals,1,10,77,25,"{'Colts': 7, 'Cardinals': 10}",35,11
+29,2,15:00,52,pass,Pass Complete (Big Play),Colts,1,10,25,54,"{'Colts': 7, 'Cardinals': 10}",29,11
+30,2,14:08,43,run,Run,Colts,1,10,54,69,"{'Colts': 7, 'Cardinals': 10}",15,11
+31,2,13:25,9,pass,Pass Incomplete,Colts,2,10,69,69,"{'Colts': 7, 'Cardinals': 10}",0,11
+32,2,13:16,35,run,Run,Colts,1,10,69,81,"{'Colts': 7, 'Cardinals': 10}",12,10
+33,2,12:41,42,run,Run,Colts,1,10,81,93,"{'Colts': 7, 'Cardinals': 10}",12,11
+34,2,11:59,40,run,Run,Colts,1,10,93,25,"{'Colts': 14, 'Cardinals': 10}",13,10
+35,2,11:19,9,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Colts': 14, 'Cardinals': 10}",0,10
+36,2,11:10,31,run,Run,Cardinals,1,10,25,40,"{'Colts': 14, 'Cardinals': 10}",15,11
+37,2,10:39,8,pass,Pass Incomplete,Cardinals,2,10,40,40,"{'Colts': 14, 'Cardinals': 10}",0,10
+38,2,10:31,46,pass,Pass Complete (Big Play),Cardinals,1,10,40,68,"{'Colts': 14, 'Cardinals': 10}",28,11
+39,2,09:45,37,run,Run,Cardinals,1,10,68,84,"{'Colts': 14, 'Cardinals': 10}",16,10
+40,2,09:08,9,pass,Pass Incomplete,Cardinals,2,10,84,84,"{'Colts': 14, 'Cardinals': 10}",0,11
+41,2,08:59,46,run,Run,Cardinals,1,10,84,98,"{'Colts': 14, 'Cardinals': 10}",14,11
+42,2,08:13,5,pass,Pass Incomplete,Cardinals,2,10,98,98,"{'Colts': 14, 'Cardinals': 10}",0,11
+43,2,08:08,40,run,Run,Cardinals,1,10,98,25,"{'Colts': 14, 'Cardinals': 17}",13,11
+44,2,07:28,48,run,Run,Colts,1,10,25,37,"{'Colts': 14, 'Cardinals': 17}",12,11
+45,2,06:40,37,pass,Pass Complete,Colts,2,10,37,37,"{'Colts': 14, 'Cardinals': 17}",0,10
+46,2,06:03,6,pass,Pass Incomplete,Colts,3,10,37,37,"{'Colts': 14, 'Cardinals': 17}",0,11
+47,2,05:57,9,pass,Pass Incomplete,Colts,4,10,37,37,"{'Colts': 14, 'Cardinals': 17}",0,11
+48,2,05:48,10,punt,Punt Touchback,Colts,1,10,37,20,"{'Colts': 14, 'Cardinals': 17}",0,11
+49,2,05:38,48,run,Run,Cardinals,1,10,20,36,"{'Colts': 14, 'Cardinals': 17}",16,11
+50,2,04:50,46,run,Run,Cardinals,1,10,36,51,"{'Colts': 14, 'Cardinals': 17}",15,11
+51,2,04:04,6,pass,Pass Incomplete,Cardinals,2,10,51,51,"{'Colts': 14, 'Cardinals': 17}",0,11
+52,2,03:58,32,run,Run,Cardinals,1,10,51,72,"{'Colts': 14, 'Cardinals': 17}",21,10
+53,2,03:26,49,run,Run,Cardinals,1,10,72,86,"{'Colts': 14, 'Cardinals': 17}",14,11
+54,2,02:37,10,pass,Pass Incomplete,Cardinals,2,10,86,86,"{'Colts': 14, 'Cardinals': 17}",0,10
+55,2,02:27,43,run,Run,Cardinals,1,10,86,25,"{'Colts': 14, 'Cardinals': 24}",14,11
+56,2,01:44,46,run,Run,Colts,1,10,25,39,"{'Colts': 14, 'Cardinals': 24}",14,11
+57,2,00:58,38,run,Run,Colts,1,10,39,52,"{'Colts': 14, 'Cardinals': 24}",13,11
+58,2,00:20,10,pass,Pass Incomplete,Colts,2,10,52,52,"{'Colts': 14, 'Cardinals': 24}",0,11
+59,2,00:10,45,run,Run,Colts,1,10,52,65,"{'Colts': 14, 'Cardinals': 24}",13,11
+60,3,15:00,44,run,Run,Colts,1,10,65,83,"{'Colts': 14, 'Cardinals': 24}",18,11
+61,3,14:16,45,pass,Pass Complete (Big Play),Colts,1,10,83,25,"{'Colts': 21, 'Cardinals': 24}",21,11
+62,3,13:31,36,run,Run,Cardinals,1,10,25,48,"{'Colts': 21, 'Cardinals': 24}",23,11
+63,3,12:55,43,run,Run,Cardinals,1,10,48,65,"{'Colts': 21, 'Cardinals': 24}",17,10
+64,3,12:12,43,run,Run,Cardinals,1,10,65,83,"{'Colts': 21, 'Cardinals': 24}",18,11
+65,3,11:29,50,run,Run,Cardinals,1,10,83,98,"{'Colts': 21, 'Cardinals': 24}",15,10
+66,3,10:39,36,pass,Pass Complete,Cardinals,2,10,98,98,"{'Colts': 21, 'Cardinals': 24}",0,11
+67,3,10:03,6,pass,Pass Incomplete,Cardinals,3,10,98,98,"{'Colts': 21, 'Cardinals': 24}",0,11
+68,3,09:57,39,pass,Pass Complete (Big Play),Cardinals,1,10,98,25,"{'Colts': 21, 'Cardinals': 31}",23,10
+69,3,09:18,38,pass,Pass Complete,Colts,2,10,25,25,"{'Colts': 21, 'Cardinals': 31}",0,11
+70,3,08:40,40,run,Run,Colts,1,10,25,42,"{'Colts': 21, 'Cardinals': 31}",17,11
+71,3,08:00,41,run,Run,Colts,1,10,42,57,"{'Colts': 21, 'Cardinals': 31}",15,11
+72,3,07:19,43,pass,Pass Complete,Colts,2,10,57,57,"{'Colts': 21, 'Cardinals': 31}",0,10
+73,3,06:36,35,run,Run,Colts,1,10,57,79,"{'Colts': 21, 'Cardinals': 31}",22,11
+74,3,06:01,51,pass,Pass Complete,Colts,2,8,79,81,"{'Colts': 21, 'Cardinals': 31}",2,11
+75,3,05:10,54,pass,Pass Complete,Colts,3,8,81,81,"{'Colts': 21, 'Cardinals': 31}",0,12
+76,3,04:16,52,pass,Pass Complete,Colts,4,8,81,81,"{'Colts': 21, 'Cardinals': 31}",0,11
+77,3,03:24,9,kick,Field Goal Good,Colts,1,10,81,25,"{'Colts': 24, 'Cardinals': 31}",0,11
+78,3,03:15,33,run,Run,Cardinals,1,10,25,42,"{'Colts': 24, 'Cardinals': 31}",17,11
+79,3,02:42,7,pass,Pass Incomplete,Cardinals,2,10,42,42,"{'Colts': 24, 'Cardinals': 31}",0,11
+80,3,02:35,40,pass,Pass Complete,Cardinals,3,10,42,42,"{'Colts': 24, 'Cardinals': 31}",0,11
+81,3,01:55,5,pass,Pass Incomplete,Cardinals,4,10,42,42,"{'Colts': 24, 'Cardinals': 31}",0,10
+82,3,01:50,5,punt,Punt Touchback,Cardinals,1,10,42,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+83,3,01:45,50,pass,Pass Complete,Colts,2,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+84,3,00:55,8,pass,Pass Incomplete,Colts,3,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,10
+85,3,00:47,37,run,Run,Colts,1,10,20,39,"{'Colts': 24, 'Cardinals': 31}",19,11
+86,3,00:10,49,pass,Pass Complete,Colts,2,7,39,42,"{'Colts': 24, 'Cardinals': 31}",3,11
+87,4,15:00,10,pass,Pass Incomplete,Colts,3,7,42,42,"{'Colts': 24, 'Cardinals': 31}",0,11
+88,4,14:50,31,run,Run,Colts,1,10,42,56,"{'Colts': 24, 'Cardinals': 31}",14,11
+89,4,14:19,36,pass,Pass Complete,Colts,2,9,56,57,"{'Colts': 24, 'Cardinals': 31}",1,10
+90,4,13:43,34,run,Run,Colts,1,10,57,72,"{'Colts': 24, 'Cardinals': 31}",15,12
+91,4,13:09,9,pass,Pass Incomplete,Colts,2,10,72,72,"{'Colts': 24, 'Cardinals': 31}",0,11
+92,4,13:00,42,run,Run,Colts,3,1,72,81,"{'Colts': 24, 'Cardinals': 31}",9,11
+93,4,12:18,6,pass,Pass Incomplete,Colts,4,1,81,81,"{'Colts': 24, 'Cardinals': 31}",0,22
+94,4,12:12,35,pass,Pass Complete,Colts,1,10,81,19,"{'Colts': 24, 'Cardinals': 31}",0,11
+95,4,11:37,35,pass,Pass Complete,Cardinals,2,10,19,19,"{'Colts': 24, 'Cardinals': 31}",0,11
+96,4,11:02,7,pass,Pass Incomplete,Cardinals,3,10,19,19,"{'Colts': 24, 'Cardinals': 31}",0,10
+97,4,10:55,6,pass,Pass Incomplete,Cardinals,4,10,19,19,"{'Colts': 24, 'Cardinals': 31}",0,11
+98,4,10:49,5,punt,Punt Touchback,Cardinals,1,10,19,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+99,4,10:44,32,run,Run,Colts,1,10,20,35,"{'Colts': 24, 'Cardinals': 31}",15,11
+100,4,10:12,6,pass,Pass Incomplete,Colts,2,10,35,35,"{'Colts': 24, 'Cardinals': 31}",0,11
+101,4,10:06,9,pass,Pass Incomplete,Colts,3,10,35,35,"{'Colts': 24, 'Cardinals': 31}",0,11
+102,4,09:57,40,pass,Pass Complete,Colts,4,10,35,35,"{'Colts': 24, 'Cardinals': 31}",0,11
+103,4,09:17,9,punt,Punt Touchback,Colts,1,10,35,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+104,4,09:08,41,pass,Pass Complete,Cardinals,2,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+105,4,08:27,10,pass,Pass Incomplete,Cardinals,3,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,10
+106,4,08:17,5,pass,Pass Incomplete,Cardinals,4,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+107,4,08:12,8,punt,Punt Touchback,Cardinals,1,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,10
+108,4,08:04,6,pass,Pass Incomplete,Colts,2,10,20,20,"{'Colts': 24, 'Cardinals': 31}",0,11
+109,4,07:58,47,run,Run,Colts,1,10,20,32,"{'Colts': 24, 'Cardinals': 31}",12,10
+110,4,07:11,8,pass,Pass Incomplete,Colts,2,10,32,32,"{'Colts': 24, 'Cardinals': 31}",0,11
+111,4,07:03,43,pass,Pass Complete,Colts,3,10,32,32,"{'Colts': 24, 'Cardinals': 31}",0,10
+112,4,06:20,35,run,Run,Colts,1,10,32,48,"{'Colts': 24, 'Cardinals': 31}",16,11
+113,4,05:45,47,run,Run,Colts,1,10,48,60,"{'Colts': 24, 'Cardinals': 31}",12,11
+114,4,04:58,5,pass,Pass Incomplete,Colts,2,10,60,60,"{'Colts': 24, 'Cardinals': 31}",0,11
+115,4,04:53,33,run,Run,Colts,1,10,60,78,"{'Colts': 24, 'Cardinals': 31}",18,11
+116,4,04:20,54,pass,Pass Complete,Colts,2,10,78,78,"{'Colts': 24, 'Cardinals': 31}",0,10
+117,4,03:26,36,run,Run,Colts,1,10,78,91,"{'Colts': 24, 'Cardinals': 31}",13,11
+118,4,02:50,39,run,Run,Colts,1,10,91,25,"{'Colts': 31, 'Cardinals': 31}",18,11
+119,4,02:11,37,run,Run,Cardinals,1,10,25,39,"{'Colts': 31, 'Cardinals': 31}",14,10
+120,4,01:34,7,pass,Pass Incomplete,Cardinals,2,10,39,39,"{'Colts': 31, 'Cardinals': 31}",0,10
+121,4,01:27,42,run,Run,Cardinals,1,10,39,58,"{'Colts': 31, 'Cardinals': 31}",19,10
+122,4,00:45,55,pass,Pass Complete,Cardinals,2,10,58,58,"{'Colts': 31, 'Cardinals': 31}",0,11
+123,5,15:00,6,pass,Pass Incomplete,Cardinals,3,10,58,58,"{'Colts': 31, 'Cardinals': 31}",0,11
+124,5,14:54,7,pass,Pass Incomplete,Cardinals,4,10,58,58,"{'Colts': 31, 'Cardinals': 31}",0,11
+125,5,14:47,9,kick,Field Goal Missed,Cardinals,1,10,58,25,"{'Colts': 31, 'Cardinals': 31}",0,11
+126,5,14:38,53,pass,Pass Complete (Big Play),Colts,1,10,25,63,"{'Colts': 31, 'Cardinals': 31}",38,11
+127,5,13:45,9,pass,Pass Incomplete,Colts,2,10,63,63,"{'Colts': 31, 'Cardinals': 31}",0,11
+128,5,13:36,32,run,Run,Colts,3,1,63,72,"{'Colts': 31, 'Cardinals': 31}",9,11
+129,5,13:04,7,pass,Pass Incomplete,Colts,4,1,72,72,"{'Colts': 31, 'Cardinals': 31}",0,12
+130,5,12:57,43,run,Run,Colts,1,10,72,86,"{'Colts': 31, 'Cardinals': 31}",14,12
+131,5,12:14,30,run,Run,Colts,1,10,86,25,"{'Colts': 38, 'Cardinals': 31}",14,11

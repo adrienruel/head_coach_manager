@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+2,1,14:17,39,run,Run,Buccaneers,1,10,25,39,"{'Buccaneers': 0, 'Seahawks': 0}",14,10
+3,1,13:38,6,pass,Pass Incomplete,Buccaneers,2,10,39,39,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+4,1,13:32,9,pass,Pass Incomplete,Buccaneers,3,10,39,39,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+5,1,13:23,10,pass,Pass Incomplete,Buccaneers,4,10,39,39,"{'Buccaneers': 0, 'Seahawks': 0}",0,10
+6,1,13:13,7,punt,Punt Touchback,Buccaneers,1,10,39,20,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+7,1,13:06,5,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+8,1,13:01,10,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+9,1,12:51,44,run,Run,Seahawks,1,10,20,32,"{'Buccaneers': 0, 'Seahawks': 0}",12,10
+10,1,12:07,43,run,Run,Seahawks,1,10,32,45,"{'Buccaneers': 0, 'Seahawks': 0}",13,10
+11,1,11:24,10,pass,Pass Incomplete,Seahawks,2,10,45,45,"{'Buccaneers': 0, 'Seahawks': 0}",0,10
+12,1,11:14,54,pass,Pass Complete,Seahawks,3,10,45,45,"{'Buccaneers': 0, 'Seahawks': 0}",0,10
+13,1,10:20,6,pass,Pass Incomplete,Seahawks,4,10,45,45,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+14,1,10:14,5,punt,Punt Touchback,Seahawks,1,10,45,20,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+15,1,10:09,44,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+16,1,09:25,35,pass,Pass Complete (Big Play),Buccaneers,1,10,20,36,"{'Buccaneers': 0, 'Seahawks': 0}",16,11
+17,1,08:50,43,run,Run,Buccaneers,1,10,36,53,"{'Buccaneers': 0, 'Seahawks': 0}",17,11
+18,1,08:07,7,pass,Pass Incomplete,Buccaneers,2,10,53,53,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+19,1,08:00,48,run,Run,Buccaneers,3,6,53,57,"{'Buccaneers': 0, 'Seahawks': 0}",4,11
+20,1,07:12,32,run,Run,Buccaneers,1,10,57,70,"{'Buccaneers': 0, 'Seahawks': 0}",13,11
+21,1,06:40,45,pass,Pass Complete,Buccaneers,2,9,70,71,"{'Buccaneers': 0, 'Seahawks': 0}",1,11
+22,1,05:55,6,pass,Pass Incomplete,Buccaneers,3,9,71,71,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+23,1,05:49,5,pass,Pass Incomplete,Buccaneers,4,9,71,71,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+24,1,05:44,8,kick,Field Goal Missed,Buccaneers,1,10,71,25,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+25,1,05:36,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+26,1,05:27,47,pass,Pass Complete (Big Play),Seahawks,1,10,25,43,"{'Buccaneers': 0, 'Seahawks': 0}",18,11
+27,1,04:40,31,run,Run,Seahawks,1,10,43,63,"{'Buccaneers': 0, 'Seahawks': 0}",20,11
+28,1,04:09,47,run,Run,Seahawks,1,10,63,74,"{'Buccaneers': 0, 'Seahawks': 0}",11,11
+29,1,03:22,37,run,Run,Seahawks,2,1,74,83,"{'Buccaneers': 0, 'Seahawks': 0}",9,11
+30,1,02:45,45,pass,Pass Complete,Seahawks,3,1,83,83,"{'Buccaneers': 0, 'Seahawks': 0}",0,11
+31,1,02:00,43,run,Run,Seahawks,1,10,83,25,"{'Buccaneers': 0, 'Seahawks': 7}",18,11
+32,1,01:17,37,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+33,1,00:40,51,pass,Pass Complete,Buccaneers,3,10,25,25,"{'Buccaneers': 0, 'Seahawks': 7}",0,10
+34,2,15:00,5,pass,Pass Incomplete,Buccaneers,4,10,25,25,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+35,2,14:55,10,punt,Punt landed at 100,Buccaneers,1,10,25,0,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+36,2,14:45,39,pass,Pass Complete,Seahawks,2,10,0,0,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+37,2,14:06,33,run,Run,Seahawks,1,10,0,17,"{'Buccaneers': 0, 'Seahawks': 7}",17,10
+38,2,13:33,5,pass,Pass Incomplete,Seahawks,2,10,17,17,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+39,2,13:28,49,pass,Pass Complete,Seahawks,3,10,17,17,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+40,2,12:39,7,pass,Pass Incomplete,Seahawks,4,10,17,17,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+41,2,12:32,8,punt,Punt Touchback,Seahawks,1,10,17,20,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+42,2,12:24,43,run,Run,Buccaneers,1,10,20,33,"{'Buccaneers': 0, 'Seahawks': 7}",13,11
+43,2,11:41,35,run,Run,Buccaneers,1,10,33,50,"{'Buccaneers': 0, 'Seahawks': 7}",17,10
+44,2,11:06,40,run,Run,Buccaneers,2,3,50,57,"{'Buccaneers': 0, 'Seahawks': 7}",7,11
+45,2,10:26,46,pass,Pass Complete,Buccaneers,3,3,57,57,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+46,2,09:40,50,run,Run,Buccaneers,1,10,57,71,"{'Buccaneers': 0, 'Seahawks': 7}",14,11
+47,2,08:50,33,run,Run,Buccaneers,1,10,71,83,"{'Buccaneers': 0, 'Seahawks': 7}",12,10
+48,2,08:17,53,pass,Pass Complete,Buccaneers,2,10,83,83,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+49,2,07:24,6,pass,Pass Incomplete,Buccaneers,3,10,83,83,"{'Buccaneers': 0, 'Seahawks': 7}",0,11
+50,2,07:18,34,run,Run,Buccaneers,1,10,83,97,"{'Buccaneers': 0, 'Seahawks': 7}",14,11
+51,2,06:44,38,run,Run,Buccaneers,1,10,97,25,"{'Buccaneers': 7, 'Seahawks': 7}",18,11
+52,2,06:06,5,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Buccaneers': 7, 'Seahawks': 7}",0,11
+53,2,06:01,36,run,Run,Seahawks,1,10,25,38,"{'Buccaneers': 7, 'Seahawks': 7}",13,11
+54,2,05:25,33,run,Run,Seahawks,2,3,38,45,"{'Buccaneers': 7, 'Seahawks': 7}",7,11
+55,2,04:52,43,pass,Pass Complete,Seahawks,3,3,45,45,"{'Buccaneers': 7, 'Seahawks': 7}",0,12
+56,2,04:09,8,pass,Pass Incomplete,Seahawks,4,3,45,45,"{'Buccaneers': 7, 'Seahawks': 7}",0,12
+57,2,04:01,6,punt,Punt Touchback,Seahawks,1,10,45,20,"{'Buccaneers': 7, 'Seahawks': 7}",0,11
+58,2,03:55,6,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Buccaneers': 7, 'Seahawks': 7}",0,11
+59,2,03:49,46,run,Run,Buccaneers,1,10,20,34,"{'Buccaneers': 7, 'Seahawks': 7}",14,10
+60,2,03:03,10,pass,Pass Incomplete,Buccaneers,2,10,34,34,"{'Buccaneers': 7, 'Seahawks': 7}",0,10
+61,2,02:53,33,run,Run,Buccaneers,1,10,34,45,"{'Buccaneers': 7, 'Seahawks': 7}",11,10
+62,2,02:20,39,run,Run,Buccaneers,1,10,45,55,"{'Buccaneers': 7, 'Seahawks': 7}",10,11
+63,2,01:41,43,pass,Pass Complete (Big Play),Buccaneers,1,10,55,93,"{'Buccaneers': 7, 'Seahawks': 7}",38,10
+64,2,00:58,9,pass,Pass Incomplete,Buccaneers,2,10,93,93,"{'Buccaneers': 7, 'Seahawks': 7}",0,11
+65,2,00:49,49,pass,Pass Complete,Buccaneers,3,10,93,93,"{'Buccaneers': 7, 'Seahawks': 7}",0,11
+66,3,15:00,49,run,Run,Buccaneers,1,10,93,25,"{'Buccaneers': 14, 'Seahawks': 7}",16,11
+67,3,14:11,37,run,Run,Seahawks,1,10,25,40,"{'Buccaneers': 14, 'Seahawks': 7}",15,11
+68,3,13:34,42,pass,Pass Complete,Seahawks,2,10,40,40,"{'Buccaneers': 14, 'Seahawks': 7}",0,11
+69,3,12:52,39,pass,Pass Complete,Seahawks,3,10,40,40,"{'Buccaneers': 14, 'Seahawks': 7}",0,11
+70,3,12:13,48,run,Run,Seahawks,1,10,40,51,"{'Buccaneers': 14, 'Seahawks': 7}",11,11
+71,3,11:25,8,pass,Pass Incomplete,Seahawks,2,10,51,51,"{'Buccaneers': 14, 'Seahawks': 7}",0,11
+72,3,11:17,35,pass,Pass Complete,Seahawks,3,6,51,55,"{'Buccaneers': 14, 'Seahawks': 7}",4,11
+73,3,10:42,47,pass,Pass Complete,Seahawks,4,5,55,56,"{'Buccaneers': 14, 'Seahawks': 7}",1,11
+74,3,09:55,6,kick,Field Goal Good,Seahawks,1,10,56,25,"{'Buccaneers': 14, 'Seahawks': 10}",0,11
+75,3,09:49,34,run,Run,Buccaneers,1,10,25,38,"{'Buccaneers': 14, 'Seahawks': 10}",13,11
+76,3,09:15,31,run,Run,Buccaneers,1,10,38,53,"{'Buccaneers': 14, 'Seahawks': 10}",15,11
+77,3,08:44,54,pass,Pass Complete,Buccaneers,2,7,53,56,"{'Buccaneers': 14, 'Seahawks': 10}",3,11
+78,3,07:50,47,run,Run,Buccaneers,1,10,56,75,"{'Buccaneers': 14, 'Seahawks': 10}",19,11
+79,3,07:03,6,pass,Pass Incomplete,Buccaneers,2,10,75,75,"{'Buccaneers': 14, 'Seahawks': 10}",0,11
+80,3,06:57,35,pass,Pass Complete (Big Play),Buccaneers,1,10,75,25,"{'Buccaneers': 21, 'Seahawks': 10}",31,11
+81,3,06:22,36,run,Run,Seahawks,1,10,25,36,"{'Buccaneers': 21, 'Seahawks': 10}",11,11
+82,3,05:46,37,run,Run,Seahawks,1,10,36,49,"{'Buccaneers': 21, 'Seahawks': 10}",13,11
+83,3,05:09,8,pass,Pass Incomplete,Seahawks,2,10,49,49,"{'Buccaneers': 21, 'Seahawks': 10}",0,10
+84,3,05:01,6,pass,Pass Incomplete,Seahawks,3,10,49,49,"{'Buccaneers': 21, 'Seahawks': 10}",0,10
+85,3,04:55,41,run,Run,Seahawks,1,10,49,66,"{'Buccaneers': 21, 'Seahawks': 10}",17,11
+86,3,04:14,45,run,Run,Seahawks,2,1,66,75,"{'Buccaneers': 21, 'Seahawks': 10}",9,11
+87,3,03:29,47,pass,Pass Complete,Seahawks,3,1,75,75,"{'Buccaneers': 21, 'Seahawks': 10}",0,12
+88,3,02:42,8,pass,Pass Incomplete,Seahawks,4,1,75,75,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+89,3,02:34,54,pass,Pass Complete,Seahawks,1,10,75,25,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+90,3,01:40,7,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+91,3,01:33,6,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+92,3,01:27,55,pass,Pass Complete,Buccaneers,4,10,25,25,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+93,3,00:32,9,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Buccaneers': 21, 'Seahawks': 10}",0,10
+94,3,00:23,49,run,Run,Seahawks,1,10,20,31,"{'Buccaneers': 21, 'Seahawks': 10}",11,10
+95,4,15:00,35,pass,Pass Complete (Big Play),Seahawks,1,10,31,63,"{'Buccaneers': 21, 'Seahawks': 10}",32,10
+96,4,14:25,44,pass,Pass Complete,Seahawks,2,10,63,63,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+97,4,13:41,9,pass,Pass Incomplete,Seahawks,3,10,63,63,"{'Buccaneers': 21, 'Seahawks': 10}",0,10
+98,4,13:32,6,pass,Pass Incomplete,Seahawks,4,10,63,63,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+99,4,13:26,6,kick,Field Goal Missed,Seahawks,1,10,63,25,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+100,4,13:20,9,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 21, 'Seahawks': 10}",0,10
+101,4,13:11,30,run,Run,Buccaneers,1,10,25,38,"{'Buccaneers': 21, 'Seahawks': 10}",13,11
+102,4,12:41,32,run,Run,Buccaneers,1,10,38,49,"{'Buccaneers': 21, 'Seahawks': 10}",11,11
+103,4,12:09,49,pass,Pass Complete (Big Play),Buccaneers,1,10,49,79,"{'Buccaneers': 21, 'Seahawks': 10}",30,11
+104,4,11:20,6,pass,Pass Incomplete,Buccaneers,2,10,79,79,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+105,4,11:14,33,run,Run,Buccaneers,3,2,79,87,"{'Buccaneers': 21, 'Seahawks': 10}",8,10
+106,4,10:41,8,pass,Pass Incomplete,Buccaneers,4,2,87,87,"{'Buccaneers': 21, 'Seahawks': 10}",0,11
+107,4,10:33,42,run,Run,Buccaneers,1,10,87,25,"{'Buccaneers': 28, 'Seahawks': 10}",16,11
+108,4,09:51,5,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+109,4,09:46,9,pass,Pass Incomplete,Seahawks,3,10,25,25,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+110,4,09:37,6,pass,Pass Incomplete,Seahawks,4,10,25,25,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+111,4,09:31,9,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+112,4,09:22,10,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+113,4,09:12,36,run,Run,Buccaneers,3,2,20,28,"{'Buccaneers': 28, 'Seahawks': 10}",8,11
+114,4,08:36,43,pass,Pass Complete,Buccaneers,1,10,28,36,"{'Buccaneers': 28, 'Seahawks': 10}",8,11
+115,4,07:53,49,pass,Pass Complete,Buccaneers,2,10,36,36,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+116,4,07:04,33,run,Run,Buccaneers,1,10,36,47,"{'Buccaneers': 28, 'Seahawks': 10}",11,11
+117,4,06:31,54,pass,Pass Complete,Buccaneers,2,10,47,47,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+118,4,05:37,31,run,Run,Buccaneers,1,10,47,60,"{'Buccaneers': 28, 'Seahawks': 10}",13,11
+119,4,05:06,5,pass,Pass Incomplete,Buccaneers,2,10,60,60,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+120,4,05:01,41,run,Run,Buccaneers,1,10,60,79,"{'Buccaneers': 28, 'Seahawks': 10}",19,10
+121,4,04:20,46,pass,Pass Complete,Buccaneers,2,10,79,79,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+122,4,03:34,42,pass,Pass Complete,Buccaneers,3,10,79,79,"{'Buccaneers': 28, 'Seahawks': 10}",0,11
+123,4,02:52,33,run,Run,Buccaneers,4,4,79,85,"{'Buccaneers': 28, 'Seahawks': 10}",6,11
+124,4,02:19,10,kick,Field Goal Good,Buccaneers,1,10,85,25,"{'Buccaneers': 31, 'Seahawks': 10}",0,11
+125,4,02:09,43,pass,Pass Complete (Big Play),Seahawks,1,10,25,42,"{'Buccaneers': 31, 'Seahawks': 10}",17,11
+126,4,01:26,38,run,Run,Seahawks,1,10,42,55,"{'Buccaneers': 31, 'Seahawks': 10}",13,11
+127,4,00:48,36,pass,Pass Complete,Seahawks,2,10,55,55,"{'Buccaneers': 31, 'Seahawks': 10}",0,10
+128,4,00:12,47,pass,Pass Complete (Big Play),Seahawks,1,10,55,88,"{'Buccaneers': 31, 'Seahawks': 10}",33,11

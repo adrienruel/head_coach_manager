@@ -1,0 +1,120 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,run,Run,Packers,1,10,25,42,"{'Packers': 0, 'Ravens': 0}",17,10
+2,1,14:16,5,pass,Pass Incomplete,Packers,2,10,42,42,"{'Packers': 0, 'Ravens': 0}",0,10
+3,1,14:11,7,pass,Pass Incomplete,Packers,3,10,42,42,"{'Packers': 0, 'Ravens': 0}",0,11
+4,1,14:04,36,run,Run,Packers,1,10,42,57,"{'Packers': 0, 'Ravens': 0}",15,11
+5,1,13:28,7,pass,Pass Incomplete,Packers,2,10,57,57,"{'Packers': 0, 'Ravens': 0}",0,11
+6,1,13:21,6,pass,Pass Incomplete,Packers,3,10,57,57,"{'Packers': 0, 'Ravens': 0}",0,11
+7,1,13:15,37,pass,Pass Complete (Big Play),Packers,1,10,57,83,"{'Packers': 0, 'Ravens': 0}",26,11
+8,1,12:38,49,pass,Pass Complete,Packers,2,6,83,87,"{'Packers': 0, 'Ravens': 0}",4,10
+9,1,11:49,45,run,Run,Packers,1,10,87,98,"{'Packers': 0, 'Ravens': 0}",11,11
+10,1,11:04,5,pass,Pass Incomplete,Packers,2,10,98,98,"{'Packers': 0, 'Ravens': 0}",0,11
+11,1,10:59,47,run,Run,Packers,1,10,98,25,"{'Packers': 7, 'Ravens': 0}",11,11
+12,1,10:12,33,run,Run,Ravens,1,10,25,43,"{'Packers': 7, 'Ravens': 0}",18,11
+13,1,09:39,8,pass,Pass Incomplete,Ravens,2,10,43,43,"{'Packers': 7, 'Ravens': 0}",0,11
+14,1,09:31,6,pass,Pass Incomplete,Ravens,3,10,43,43,"{'Packers': 7, 'Ravens': 0}",0,11
+15,1,09:25,50,run,Run,Ravens,1,10,43,59,"{'Packers': 7, 'Ravens': 0}",16,10
+16,1,08:35,5,pass,Pass Incomplete,Ravens,2,10,59,59,"{'Packers': 7, 'Ravens': 0}",0,11
+17,1,08:30,43,run,Run,Ravens,1,10,59,75,"{'Packers': 7, 'Ravens': 0}",16,11
+18,1,07:47,7,pass,Pass Incomplete,Ravens,2,10,75,75,"{'Packers': 7, 'Ravens': 0}",0,10
+19,1,07:40,44,pass,Pass Complete,Ravens,3,10,75,75,"{'Packers': 7, 'Ravens': 0}",0,11
+20,1,06:56,6,pass,Pass Incomplete,Ravens,4,10,75,75,"{'Packers': 7, 'Ravens': 0}",0,11
+21,1,06:50,7,kick,Field Goal Good,Ravens,1,10,75,25,"{'Packers': 7, 'Ravens': 3}",0,11
+22,1,06:43,47,run,Run,Packers,2,3,25,32,"{'Packers': 7, 'Ravens': 3}",7,11
+23,1,05:56,41,pass,Pass Complete,Packers,3,3,32,32,"{'Packers': 7, 'Ravens': 3}",0,12
+24,1,05:15,55,pass,Pass Complete,Packers,4,3,32,32,"{'Packers': 7, 'Ravens': 3}",0,22
+25,1,04:20,9,punt,Punt Touchback,Packers,1,10,32,20,"{'Packers': 7, 'Ravens': 3}",0,11
+26,1,04:11,41,pass,Pass Complete,Ravens,2,10,20,20,"{'Packers': 7, 'Ravens': 3}",0,11
+27,1,03:30,37,pass,Pass Complete (Big Play),Ravens,1,10,20,38,"{'Packers': 7, 'Ravens': 3}",18,10
+28,1,02:53,44,pass,Pass Complete,Ravens,2,10,38,38,"{'Packers': 7, 'Ravens': 3}",0,11
+29,1,02:09,31,run,Run,Ravens,1,10,38,56,"{'Packers': 7, 'Ravens': 3}",18,11
+30,1,01:38,10,pass,Pass Incomplete,Ravens,2,10,56,56,"{'Packers': 7, 'Ravens': 3}",0,11
+31,1,01:28,36,pass,Pass Complete,Ravens,3,10,56,56,"{'Packers': 7, 'Ravens': 3}",0,11
+32,1,00:52,37,run,Run,Ravens,1,10,56,67,"{'Packers': 7, 'Ravens': 3}",11,11
+33,1,00:15,6,pass,Pass Incomplete,Ravens,2,10,67,67,"{'Packers': 7, 'Ravens': 3}",0,11
+34,1,00:09,8,pass,Pass Incomplete,Ravens,3,10,67,67,"{'Packers': 7, 'Ravens': 3}",0,10
+35,1,00:01,9,pass,Pass Incomplete,Ravens,4,10,67,67,"{'Packers': 7, 'Ravens': 3}",0,11
+36,2,15:00,5,kick,Field Goal Missed,Ravens,1,10,67,25,"{'Packers': 7, 'Ravens': 3}",0,11
+37,2,14:55,53,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 7, 'Ravens': 3}",0,10
+38,2,14:02,40,run,Run,Packers,1,10,25,40,"{'Packers': 7, 'Ravens': 3}",15,11
+39,2,13:22,6,pass,Pass Incomplete,Packers,2,10,40,40,"{'Packers': 7, 'Ravens': 3}",0,11
+40,2,13:16,55,pass,Pass Complete,Packers,3,10,40,40,"{'Packers': 7, 'Ravens': 3}",0,11
+41,2,12:21,9,pass,Pass Incomplete,Packers,4,10,40,40,"{'Packers': 7, 'Ravens': 3}",0,11
+42,2,12:12,10,punt,Punt Touchback,Packers,1,10,40,20,"{'Packers': 7, 'Ravens': 3}",0,10
+43,2,12:02,42,pass,Pass Complete (Big Play),Ravens,1,10,20,56,"{'Packers': 7, 'Ravens': 3}",36,11
+44,2,11:20,6,pass,Pass Incomplete,Ravens,2,10,56,56,"{'Packers': 7, 'Ravens': 3}",0,11
+45,2,11:14,43,run,Run,Ravens,1,10,56,67,"{'Packers': 7, 'Ravens': 3}",11,10
+46,2,10:31,47,pass,Pass Complete,Ravens,2,10,67,67,"{'Packers': 7, 'Ravens': 3}",0,11
+47,2,09:44,45,run,Run,Ravens,1,10,67,79,"{'Packers': 7, 'Ravens': 3}",12,11
+48,2,08:59,35,pass,Pass Complete,Ravens,2,10,79,79,"{'Packers': 7, 'Ravens': 3}",0,11
+49,2,08:24,50,pass,Pass Complete,Ravens,3,10,79,79,"{'Packers': 7, 'Ravens': 3}",0,10
+50,2,07:34,30,run,Run,Ravens,1,10,79,89,"{'Packers': 7, 'Ravens': 3}",10,11
+51,2,07:04,8,pass,Pass Incomplete,Ravens,2,10,89,89,"{'Packers': 7, 'Ravens': 3}",0,11
+52,2,06:56,55,pass,Pass Complete,Ravens,3,10,89,89,"{'Packers': 7, 'Ravens': 3}",0,11
+53,2,06:01,39,run,Run,Ravens,1,10,89,25,"{'Packers': 7, 'Ravens': 10}",14,11
+54,2,05:22,38,run,Run,Packers,1,10,25,36,"{'Packers': 7, 'Ravens': 10}",11,10
+55,2,04:44,37,pass,Pass Complete,Packers,2,10,36,36,"{'Packers': 7, 'Ravens': 10}",0,11
+56,2,04:07,48,run,Run,Packers,1,10,36,58,"{'Packers': 7, 'Ravens': 10}",22,10
+57,2,03:19,7,pass,Pass Incomplete,Packers,2,10,58,58,"{'Packers': 7, 'Ravens': 10}",0,10
+58,2,03:12,49,pass,Pass Complete (Big Play),Packers,1,10,58,91,"{'Packers': 7, 'Ravens': 10}",33,11
+59,2,02:23,42,run,Run,Packers,1,10,91,25,"{'Packers': 14, 'Ravens': 10}",16,10
+60,2,01:41,51,pass,Pass Complete,Ravens,2,10,25,25,"{'Packers': 14, 'Ravens': 10}",0,11
+61,2,00:50,9,pass,Pass Incomplete,Ravens,3,10,25,25,"{'Packers': 14, 'Ravens': 10}",0,11
+62,2,00:41,51,pass,Pass Complete,Ravens,4,10,25,25,"{'Packers': 14, 'Ravens': 10}",0,11
+63,3,15:00,10,punt,Punt Touchback,Ravens,1,10,25,20,"{'Packers': 14, 'Ravens': 10}",0,11
+64,3,14:50,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 14, 'Ravens': 10}",0,11
+65,3,14:43,55,pass,Pass Complete,Packers,3,10,20,20,"{'Packers': 14, 'Ravens': 10}",0,11
+66,3,13:48,7,pass,Pass Incomplete,Packers,4,10,20,20,"{'Packers': 14, 'Ravens': 10}",0,11
+67,3,13:41,6,punt,Punt Touchback,Packers,1,10,20,20,"{'Packers': 14, 'Ravens': 10}",0,11
+68,3,13:35,47,run,Run,Ravens,1,10,20,31,"{'Packers': 14, 'Ravens': 10}",11,10
+69,3,12:48,46,pass,Pass Complete,Ravens,2,10,31,31,"{'Packers': 14, 'Ravens': 10}",0,10
+70,3,12:02,53,pass,Pass Complete,Ravens,3,10,31,31,"{'Packers': 14, 'Ravens': 10}",0,10
+71,3,11:09,46,pass,Pass Complete,Ravens,4,10,31,31,"{'Packers': 14, 'Ravens': 10}",0,11
+72,3,10:23,6,punt,Punt Touchback,Ravens,1,10,31,20,"{'Packers': 14, 'Ravens': 10}",0,10
+73,3,10:17,40,run,Run,Packers,1,10,20,31,"{'Packers': 14, 'Ravens': 10}",11,11
+74,3,09:37,30,run,Run,Packers,1,10,31,46,"{'Packers': 14, 'Ravens': 10}",15,10
+75,3,09:07,44,pass,Pass Complete (Big Play),Packers,1,10,46,83,"{'Packers': 14, 'Ravens': 10}",37,11
+76,3,08:23,49,run,Run,Packers,1,10,83,97,"{'Packers': 14, 'Ravens': 10}",14,11
+77,3,07:34,9,pass,Pass Incomplete,Packers,2,10,97,97,"{'Packers': 14, 'Ravens': 10}",0,10
+78,3,07:25,48,pass,Pass Complete,Packers,3,10,97,97,"{'Packers': 14, 'Ravens': 10}",0,11
+79,3,06:37,10,pass,Pass Incomplete,Packers,4,10,97,97,"{'Packers': 14, 'Ravens': 10}",0,11
+80,3,06:27,5,kick,Field Goal Good,Packers,1,10,97,25,"{'Packers': 17, 'Ravens': 10}",0,11
+81,3,06:22,42,run,Run,Ravens,1,10,25,41,"{'Packers': 17, 'Ravens': 10}",16,10
+82,3,05:40,48,run,Run,Ravens,1,10,41,55,"{'Packers': 17, 'Ravens': 10}",14,11
+83,3,04:52,31,run,Run,Ravens,1,10,55,68,"{'Packers': 17, 'Ravens': 10}",13,10
+84,3,04:21,43,pass,Pass Complete,Ravens,2,10,68,68,"{'Packers': 17, 'Ravens': 10}",0,11
+85,3,03:38,49,run,Run,Ravens,1,10,68,78,"{'Packers': 17, 'Ravens': 10}",10,10
+86,3,02:49,41,pass,Pass Complete,Ravens,2,10,78,78,"{'Packers': 17, 'Ravens': 10}",0,11
+87,3,02:08,41,run,Run,Ravens,1,10,78,90,"{'Packers': 17, 'Ravens': 10}",12,11
+88,3,01:27,6,pass,Pass Incomplete,Ravens,2,10,90,90,"{'Packers': 17, 'Ravens': 10}",0,11
+89,3,01:21,8,pass,Pass Incomplete,Ravens,3,10,90,90,"{'Packers': 17, 'Ravens': 10}",0,11
+90,3,01:13,34,run,Run,Ravens,1,10,90,25,"{'Packers': 17, 'Ravens': 17}",12,10
+91,3,00:39,32,run,Run,Packers,2,4,25,31,"{'Packers': 17, 'Ravens': 17}",6,11
+92,3,00:07,7,pass,Pass Incomplete,Packers,3,4,31,31,"{'Packers': 17, 'Ravens': 17}",0,12
+93,4,15:00,44,run,Run,Packers,1,10,31,52,"{'Packers': 17, 'Ravens': 17}",21,11
+94,4,14:16,8,pass,Pass Incomplete,Packers,2,10,52,52,"{'Packers': 17, 'Ravens': 17}",0,11
+95,4,14:08,35,pass,Pass Complete (Big Play),Packers,1,10,52,84,"{'Packers': 17, 'Ravens': 17}",32,11
+96,4,13:33,36,run,Run,Packers,1,10,84,95,"{'Packers': 17, 'Ravens': 17}",11,11
+97,4,12:57,5,pass,Pass Incomplete,Packers,2,10,95,95,"{'Packers': 17, 'Ravens': 17}",0,11
+98,4,12:52,44,pass,Pass Complete,Packers,3,10,95,95,"{'Packers': 17, 'Ravens': 17}",0,11
+99,4,12:08,40,run,Run,Packers,1,10,95,25,"{'Packers': 24, 'Ravens': 17}",11,11
+100,4,11:28,46,pass,Pass Complete,Ravens,2,10,25,25,"{'Packers': 24, 'Ravens': 17}",0,11
+101,4,10:42,46,run,Run,Ravens,1,10,25,35,"{'Packers': 24, 'Ravens': 17}",10,10
+102,4,09:56,31,run,Run,Ravens,1,10,35,46,"{'Packers': 24, 'Ravens': 17}",11,11
+103,4,09:25,46,run,Run,Ravens,1,10,46,58,"{'Packers': 24, 'Ravens': 17}",12,10
+104,4,08:39,42,run,Run,Ravens,1,10,58,69,"{'Packers': 24, 'Ravens': 17}",11,11
+105,4,07:57,7,pass,Pass Incomplete,Ravens,2,10,69,69,"{'Packers': 24, 'Ravens': 17}",0,11
+106,4,07:50,55,pass,Pass Complete,Ravens,3,10,69,69,"{'Packers': 24, 'Ravens': 17}",0,10
+107,4,06:55,49,run,Run,Ravens,4,4,69,75,"{'Packers': 24, 'Ravens': 17}",6,11
+108,4,06:06,8,kick,Field Goal Good,Ravens,1,10,75,25,"{'Packers': 24, 'Ravens': 20}",0,11
+109,4,05:58,52,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 24, 'Ravens': 20}",0,11
+110,4,05:06,39,run,Run,Packers,1,10,25,40,"{'Packers': 24, 'Ravens': 20}",15,10
+111,4,04:27,49,run,Run,Packers,2,3,40,47,"{'Packers': 24, 'Ravens': 20}",7,11
+112,4,03:38,8,pass,Pass Incomplete,Packers,3,3,47,47,"{'Packers': 24, 'Ravens': 20}",0,22
+113,4,03:30,38,run,Run,Packers,1,10,47,61,"{'Packers': 24, 'Ravens': 20}",14,12
+114,4,02:52,41,pass,Pass Complete (Big Play),Packers,1,10,61,94,"{'Packers': 24, 'Ravens': 20}",33,10
+115,4,02:11,37,pass,Pass Complete,Packers,2,10,94,94,"{'Packers': 24, 'Ravens': 20}",0,11
+116,4,01:34,9,pass,Pass Incomplete,Packers,3,10,94,94,"{'Packers': 24, 'Ravens': 20}",0,11
+117,4,01:25,40,pass,Pass Complete,Packers,4,10,94,94,"{'Packers': 24, 'Ravens': 20}",0,11
+118,4,00:45,5,kick,Field Goal Good,Packers,1,10,94,25,"{'Packers': 27, 'Ravens': 20}",0,11
+119,4,00:40,45,pass,Pass Complete,Ravens,2,10,25,25,"{'Packers': 27, 'Ravens': 20}",0,10

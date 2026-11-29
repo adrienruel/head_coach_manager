@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,33,run,Run,Steelers,1,10,25,39,"{'Steelers': 0, 'Broncos': 0}",14,11
+2,1,14:27,34,run,Run,Steelers,2,2,39,47,"{'Steelers': 0, 'Broncos': 0}",8,11
+3,1,13:53,50,pass,Pass Complete,Steelers,3,2,47,47,"{'Steelers': 0, 'Broncos': 0}",0,22
+4,1,13:03,38,pass,Pass Complete,Steelers,4,2,47,47,"{'Steelers': 0, 'Broncos': 0}",0,12
+5,1,12:25,41,run,Run,Steelers,1,10,47,55,"{'Steelers': 0, 'Broncos': 0}",8,12
+6,1,11:44,6,pass,Pass Incomplete,Steelers,2,10,55,55,"{'Steelers': 0, 'Broncos': 0}",0,11
+7,1,11:38,35,pass,Pass Complete,Steelers,3,10,55,55,"{'Steelers': 0, 'Broncos': 0}",0,11
+8,1,11:03,37,pass,Pass Complete,Steelers,4,10,55,55,"{'Steelers': 0, 'Broncos': 0}",0,11
+9,1,10:26,5,kick,Field Goal Missed,Steelers,1,10,55,25,"{'Steelers': 0, 'Broncos': 0}",0,11
+10,1,10:21,9,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Steelers': 0, 'Broncos': 0}",0,11
+11,1,10:12,42,pass,Pass Complete,Broncos,3,10,25,25,"{'Steelers': 0, 'Broncos': 0}",0,11
+12,1,09:30,30,run,Run,Broncos,1,10,25,39,"{'Steelers': 0, 'Broncos': 0}",14,10
+13,1,09:00,48,pass,Pass Complete,Broncos,2,10,39,39,"{'Steelers': 0, 'Broncos': 0}",0,11
+14,1,08:12,32,run,Run,Broncos,1,10,39,50,"{'Steelers': 0, 'Broncos': 0}",11,10
+15,1,07:40,40,run,Run,Broncos,1,10,50,67,"{'Steelers': 0, 'Broncos': 0}",17,11
+16,1,07:00,49,run,Run,Broncos,1,10,67,81,"{'Steelers': 0, 'Broncos': 0}",14,11
+17,1,06:11,41,run,Run,Broncos,1,10,81,95,"{'Steelers': 0, 'Broncos': 0}",14,10
+18,1,05:30,5,pass,Pass Incomplete,Broncos,2,10,95,95,"{'Steelers': 0, 'Broncos': 0}",0,11
+19,1,05:25,38,run,Run,Broncos,1,10,95,25,"{'Steelers': 0, 'Broncos': 7}",7,10
+20,1,04:47,6,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 0, 'Broncos': 7}",0,11
+21,1,04:41,33,run,Run,Steelers,3,1,25,34,"{'Steelers': 0, 'Broncos': 7}",9,10
+22,1,04:08,8,pass,Pass Incomplete,Steelers,4,1,34,34,"{'Steelers': 0, 'Broncos': 7}",0,12
+23,1,04:00,6,pass,Pass Incomplete,Steelers,1,10,34,66,"{'Steelers': 0, 'Broncos': 7}",0,22
+24,1,03:54,50,pass,Pass Complete,Broncos,2,10,66,66,"{'Steelers': 0, 'Broncos': 7}",0,11
+25,1,03:04,43,pass,Pass Complete,Broncos,3,10,66,66,"{'Steelers': 0, 'Broncos': 7}",0,10
+26,1,02:21,43,run,Run,Broncos,1,10,66,79,"{'Steelers': 0, 'Broncos': 7}",13,10
+27,1,01:38,45,run,Run,Broncos,1,10,79,93,"{'Steelers': 0, 'Broncos': 7}",14,11
+28,1,00:53,50,run,Run,Broncos,1,10,93,25,"{'Steelers': 0, 'Broncos': 14}",10,11
+29,1,00:03,8,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 0, 'Broncos': 14}",0,10
+30,2,15:00,5,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Steelers': 0, 'Broncos': 14}",0,11
+31,2,14:55,55,pass,Pass Complete (Big Play),Steelers,1,10,25,64,"{'Steelers': 0, 'Broncos': 14}",39,11
+32,2,14:00,55,pass,Pass Complete,Steelers,2,10,64,64,"{'Steelers': 0, 'Broncos': 14}",0,11
+33,2,13:05,30,run,Run,Steelers,1,10,64,80,"{'Steelers': 0, 'Broncos': 14}",16,11
+34,2,12:35,9,pass,Pass Incomplete,Steelers,2,10,80,80,"{'Steelers': 0, 'Broncos': 14}",0,11
+35,2,12:26,30,run,Run,Steelers,3,3,80,87,"{'Steelers': 0, 'Broncos': 14}",7,10
+36,2,11:56,7,pass,Pass Incomplete,Steelers,4,3,87,87,"{'Steelers': 0, 'Broncos': 14}",0,11
+37,2,11:49,10,kick,Field Goal Good,Steelers,1,10,87,25,"{'Steelers': 3, 'Broncos': 14}",0,11
+38,2,11:39,45,pass,Pass Complete,Broncos,2,7,25,28,"{'Steelers': 3, 'Broncos': 14}",3,11
+39,2,10:54,8,pass,Pass Incomplete,Broncos,3,7,28,28,"{'Steelers': 3, 'Broncos': 14}",0,11
+40,2,10:46,10,pass,Pass Incomplete,Broncos,4,7,28,28,"{'Steelers': 3, 'Broncos': 14}",0,12
+41,2,10:36,5,punt,Punt Touchback,Broncos,1,10,28,20,"{'Steelers': 3, 'Broncos': 14}",0,11
+42,2,10:31,35,run,Run,Steelers,1,10,20,33,"{'Steelers': 3, 'Broncos': 14}",13,10
+43,2,09:56,6,pass,Pass Incomplete,Steelers,2,10,33,33,"{'Steelers': 3, 'Broncos': 14}",0,11
+44,2,09:50,9,pass,Pass Incomplete,Steelers,3,10,33,33,"{'Steelers': 3, 'Broncos': 14}",0,11
+45,2,09:41,40,pass,Pass Complete,Steelers,4,2,33,41,"{'Steelers': 3, 'Broncos': 14}",8,10
+46,2,09:01,5,pass,Pass Incomplete,Steelers,1,10,41,59,"{'Steelers': 3, 'Broncos': 14}",0,22
+47,2,08:56,8,pass,Pass Incomplete,Broncos,2,10,59,59,"{'Steelers': 3, 'Broncos': 14}",0,10
+48,2,08:48,35,run,Run,Broncos,1,10,59,76,"{'Steelers': 3, 'Broncos': 14}",17,11
+49,2,08:13,42,run,Run,Broncos,1,10,76,86,"{'Steelers': 3, 'Broncos': 14}",10,11
+50,2,07:31,47,pass,Pass Complete,Broncos,2,10,86,86,"{'Steelers': 3, 'Broncos': 14}",0,10
+51,2,06:44,54,pass,Pass Complete,Broncos,3,7,86,89,"{'Steelers': 3, 'Broncos': 14}",3,10
+52,2,05:50,48,pass,Pass Complete,Broncos,4,7,89,89,"{'Steelers': 3, 'Broncos': 14}",0,11
+53,2,05:02,7,kick,Field Goal Good,Broncos,1,10,89,25,"{'Steelers': 3, 'Broncos': 17}",0,11
+54,2,04:55,45,run,Run,Steelers,1,10,25,41,"{'Steelers': 3, 'Broncos': 17}",16,11
+55,2,04:10,37,pass,Pass Complete,Steelers,2,10,41,41,"{'Steelers': 3, 'Broncos': 17}",0,11
+56,2,03:33,10,pass,Pass Incomplete,Steelers,3,10,41,41,"{'Steelers': 3, 'Broncos': 17}",0,10
+57,2,03:23,6,pass,Pass Incomplete,Steelers,4,10,41,41,"{'Steelers': 3, 'Broncos': 17}",0,10
+58,2,03:17,5,punt,Punt Touchback,Steelers,1,10,41,20,"{'Steelers': 3, 'Broncos': 17}",0,10
+59,2,03:12,37,pass,Pass Complete,Broncos,2,10,20,20,"{'Steelers': 3, 'Broncos': 17}",0,11
+60,2,02:35,10,pass,Pass Incomplete,Broncos,3,10,20,20,"{'Steelers': 3, 'Broncos': 17}",0,11
+61,2,02:25,51,pass,Pass Complete,Broncos,4,10,20,20,"{'Steelers': 3, 'Broncos': 17}",0,10
+62,2,01:34,9,punt,Punt Touchback,Broncos,1,10,20,20,"{'Steelers': 3, 'Broncos': 17}",0,11
+63,2,01:25,41,pass,Pass Complete,Steelers,2,10,20,20,"{'Steelers': 3, 'Broncos': 17}",0,11
+64,2,00:44,44,pass,Pass Complete,Steelers,3,10,20,20,"{'Steelers': 3, 'Broncos': 17}",0,10
+65,3,15:00,40,run,Run,Steelers,1,10,20,34,"{'Steelers': 3, 'Broncos': 17}",14,10
+66,3,14:20,36,run,Run,Steelers,1,10,34,52,"{'Steelers': 3, 'Broncos': 17}",18,10
+67,3,13:44,38,run,Run,Steelers,2,4,52,58,"{'Steelers': 3, 'Broncos': 17}",6,11
+68,3,13:06,5,pass,Pass Incomplete,Steelers,3,4,58,58,"{'Steelers': 3, 'Broncos': 17}",0,11
+69,3,13:01,34,run,Run,Steelers,1,10,58,70,"{'Steelers': 3, 'Broncos': 17}",12,11
+70,3,12:27,5,pass,Pass Incomplete,Steelers,2,10,70,70,"{'Steelers': 3, 'Broncos': 17}",0,11
+71,3,12:22,40,pass,Pass Complete,Steelers,3,10,70,70,"{'Steelers': 3, 'Broncos': 17}",0,11
+72,3,11:42,7,pass,Pass Incomplete,Steelers,4,10,70,70,"{'Steelers': 3, 'Broncos': 17}",0,10
+73,3,11:35,7,kick,Field Goal Good,Steelers,1,10,70,25,"{'Steelers': 6, 'Broncos': 17}",0,11
+74,3,11:28,39,pass,Pass Complete,Broncos,2,7,25,28,"{'Steelers': 6, 'Broncos': 17}",3,11
+75,3,10:49,7,pass,Pass Incomplete,Broncos,3,7,28,28,"{'Steelers': 6, 'Broncos': 17}",0,12
+76,3,10:42,39,run,Run,Broncos,1,10,28,39,"{'Steelers': 6, 'Broncos': 17}",11,11
+77,3,10:03,42,pass,Pass Complete,Broncos,2,10,39,39,"{'Steelers': 6, 'Broncos': 17}",0,11
+78,3,09:21,33,run,Run,Broncos,3,2,39,47,"{'Steelers': 6, 'Broncos': 17}",8,11
+79,3,08:48,46,run,Run,Broncos,1,10,47,62,"{'Steelers': 6, 'Broncos': 17}",15,11
+80,3,08:02,35,run,Run,Broncos,1,10,62,77,"{'Steelers': 6, 'Broncos': 17}",15,11
+81,3,07:27,5,pass,Pass Incomplete,Broncos,2,10,77,77,"{'Steelers': 6, 'Broncos': 17}",0,11
+82,3,07:22,8,pass,Pass Incomplete,Broncos,3,10,77,77,"{'Steelers': 6, 'Broncos': 17}",0,10
+83,3,07:14,7,pass,Pass Incomplete,Broncos,4,10,77,77,"{'Steelers': 6, 'Broncos': 17}",0,11
+84,3,07:07,10,kick,Field Goal Good,Broncos,1,10,77,25,"{'Steelers': 6, 'Broncos': 20}",0,11
+85,3,06:57,38,run,Run,Steelers,1,10,25,36,"{'Steelers': 6, 'Broncos': 20}",11,11
+86,3,06:19,45,run,Run,Steelers,2,1,36,45,"{'Steelers': 6, 'Broncos': 20}",9,10
+87,3,05:34,46,pass,Pass Complete,Steelers,3,1,45,45,"{'Steelers': 6, 'Broncos': 20}",0,22
+88,3,04:48,39,run,Run,Steelers,1,10,45,52,"{'Steelers': 6, 'Broncos': 20}",7,12
+89,3,04:09,42,run,Run,Steelers,1,10,52,62,"{'Steelers': 6, 'Broncos': 20}",10,11
+90,3,03:27,44,pass,Pass Complete,Steelers,2,10,62,62,"{'Steelers': 6, 'Broncos': 20}",0,11
+91,3,02:43,41,run,Run,Steelers,1,10,62,74,"{'Steelers': 6, 'Broncos': 20}",12,11
+92,3,02:02,42,run,Run,Steelers,2,3,74,81,"{'Steelers': 6, 'Broncos': 20}",7,11
+93,3,01:20,50,run,Run,Steelers,1,10,81,93,"{'Steelers': 6, 'Broncos': 20}",12,12
+94,3,00:30,7,pass,Pass Incomplete,Steelers,2,10,93,93,"{'Steelers': 6, 'Broncos': 20}",0,11
+95,3,00:23,30,run,Run,Steelers,1,10,93,25,"{'Steelers': 13, 'Broncos': 20}",12,11
+96,4,15:00,53,pass,Pass Complete,Broncos,2,10,25,25,"{'Steelers': 13, 'Broncos': 20}",0,10
+97,4,14:07,9,pass,Pass Incomplete,Broncos,3,10,25,25,"{'Steelers': 13, 'Broncos': 20}",0,11
+98,4,13:58,31,run,Run,Broncos,1,10,25,35,"{'Steelers': 13, 'Broncos': 20}",10,11
+99,4,13:27,45,pass,Pass Complete,Broncos,2,10,35,35,"{'Steelers': 13, 'Broncos': 20}",0,10
+100,4,12:42,10,pass,Pass Incomplete,Broncos,3,10,35,35,"{'Steelers': 13, 'Broncos': 20}",0,11
+101,4,12:32,33,run,Run,Broncos,4,2,35,43,"{'Steelers': 13, 'Broncos': 20}",8,10
+102,4,11:59,37,run,Run,Broncos,1,10,43,51,"{'Steelers': 13, 'Broncos': 20}",8,12
+103,4,11:22,33,run,Run,Broncos,1,10,51,66,"{'Steelers': 13, 'Broncos': 20}",15,11
+104,4,10:49,7,pass,Pass Incomplete,Broncos,2,10,66,66,"{'Steelers': 13, 'Broncos': 20}",0,11
+105,4,10:42,46,pass,Pass Complete,Broncos,3,10,66,66,"{'Steelers': 13, 'Broncos': 20}",0,11
+106,4,09:56,49,run,Run,Broncos,1,10,66,81,"{'Steelers': 13, 'Broncos': 20}",15,10
+107,4,09:07,34,run,Run,Broncos,1,10,81,92,"{'Steelers': 13, 'Broncos': 20}",11,11
+108,4,08:33,52,pass,Pass Complete,Broncos,2,10,92,92,"{'Steelers': 13, 'Broncos': 20}",0,11
+109,4,07:41,39,run,Run,Broncos,3,3,92,99,"{'Steelers': 13, 'Broncos': 20}",7,11
+110,4,07:02,39,run,Run,Broncos,1,10,99,25,"{'Steelers': 13, 'Broncos': 27}",13,11
+111,4,06:23,10,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 13, 'Broncos': 27}",0,11
+112,4,06:13,46,pass,Pass Complete,Steelers,3,10,25,25,"{'Steelers': 13, 'Broncos': 27}",0,11
+113,4,05:27,9,pass,Pass Incomplete,Steelers,4,10,25,25,"{'Steelers': 13, 'Broncos': 27}",0,11
+114,4,05:18,8,punt,Punt Touchback,Steelers,1,10,25,20,"{'Steelers': 13, 'Broncos': 27}",0,10
+115,4,05:10,7,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Steelers': 13, 'Broncos': 27}",0,11
+116,4,05:03,8,pass,Pass Incomplete,Broncos,3,10,20,20,"{'Steelers': 13, 'Broncos': 27}",0,10
+117,4,04:55,49,pass,Pass Complete,Broncos,4,10,20,20,"{'Steelers': 13, 'Broncos': 27}",0,10
+118,4,04:06,5,punt,Punt Touchback,Broncos,1,10,20,20,"{'Steelers': 13, 'Broncos': 27}",0,11
+119,4,04:01,37,pass,Pass Complete,Steelers,2,10,20,20,"{'Steelers': 13, 'Broncos': 27}",0,10
+120,4,03:24,50,run,Run,Steelers,1,10,20,34,"{'Steelers': 13, 'Broncos': 27}",14,11
+121,4,02:34,9,pass,Pass Incomplete,Steelers,2,10,34,34,"{'Steelers': 13, 'Broncos': 27}",0,11
+122,4,02:25,45,pass,Pass Complete,Steelers,3,10,34,34,"{'Steelers': 13, 'Broncos': 27}",0,11
+123,4,01:40,9,pass,Pass Incomplete,Steelers,4,10,34,34,"{'Steelers': 13, 'Broncos': 27}",0,11
+124,4,01:31,6,punt,Punt Touchback,Steelers,1,10,34,20,"{'Steelers': 13, 'Broncos': 27}",0,11
+125,4,01:25,35,run,Run,Broncos,1,10,20,33,"{'Steelers': 13, 'Broncos': 27}",13,11
+126,4,00:50,33,run,Run,Broncos,1,10,33,47,"{'Steelers': 13, 'Broncos': 27}",14,11
+127,4,00:17,41,pass,Pass Complete (Big Play),Broncos,1,10,47,64,"{'Steelers': 13, 'Broncos': 27}",17,10

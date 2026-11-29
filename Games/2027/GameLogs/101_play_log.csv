@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,pass,Pass Complete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Colts': 0}",0,11
+2,1,14:16,46,run,Run,Jaguars,3,5,25,30,"{'Jaguars': 0, 'Colts': 0}",5,11
+3,1,13:30,6,pass,Pass Incomplete,Jaguars,4,5,30,30,"{'Jaguars': 0, 'Colts': 0}",0,12
+4,1,13:24,10,punt,Punt Touchback,Jaguars,1,10,30,20,"{'Jaguars': 0, 'Colts': 0}",0,12
+5,1,13:14,34,run,Run,Colts,1,10,20,35,"{'Jaguars': 0, 'Colts': 0}",15,10
+6,1,12:40,36,run,Run,Colts,1,10,35,47,"{'Jaguars': 0, 'Colts': 0}",12,11
+7,1,12:04,55,pass,Pass Complete,Colts,2,10,47,47,"{'Jaguars': 0, 'Colts': 0}",0,11
+8,1,11:09,8,pass,Pass Incomplete,Colts,3,10,47,47,"{'Jaguars': 0, 'Colts': 0}",0,11
+9,1,11:01,34,run,Run,Colts,1,10,47,60,"{'Jaguars': 0, 'Colts': 0}",13,11
+10,1,10:27,8,pass,Pass Incomplete,Colts,2,10,60,60,"{'Jaguars': 0, 'Colts': 0}",0,11
+11,1,10:19,53,pass,Pass Complete (Big Play),Colts,1,10,60,90,"{'Jaguars': 0, 'Colts': 0}",30,11
+12,1,09:26,30,run,Run,Colts,1,10,90,25,"{'Jaguars': 0, 'Colts': 7}",13,10
+13,1,08:56,48,run,Run,Jaguars,1,10,25,39,"{'Jaguars': 0, 'Colts': 7}",14,10
+14,1,08:08,53,pass,Pass Complete,Jaguars,2,10,39,39,"{'Jaguars': 0, 'Colts': 7}",0,11
+15,1,07:15,36,run,Run,Jaguars,1,10,39,55,"{'Jaguars': 0, 'Colts': 7}",16,11
+16,1,06:39,6,pass,Pass Incomplete,Jaguars,2,10,55,55,"{'Jaguars': 0, 'Colts': 7}",0,10
+17,1,06:33,53,pass,Pass Complete,Jaguars,3,10,55,55,"{'Jaguars': 0, 'Colts': 7}",0,10
+18,1,05:40,10,pass,Pass Incomplete,Jaguars,4,10,55,55,"{'Jaguars': 0, 'Colts': 7}",0,11
+19,1,05:30,5,kick,Field Goal Good,Jaguars,1,10,55,25,"{'Jaguars': 3, 'Colts': 7}",0,10
+20,1,05:25,48,pass,Pass Complete,Colts,2,10,25,25,"{'Jaguars': 3, 'Colts': 7}",0,11
+21,1,04:37,52,pass,Pass Complete,Colts,3,10,25,25,"{'Jaguars': 3, 'Colts': 7}",0,11
+22,1,03:45,6,pass,Pass Incomplete,Colts,4,10,25,25,"{'Jaguars': 3, 'Colts': 7}",0,10
+23,1,03:39,9,punt,Punt landed at 97,Colts,1,10,25,3,"{'Jaguars': 3, 'Colts': 7}",0,11
+24,1,03:30,6,pass,Pass Incomplete,Jaguars,2,10,3,3,"{'Jaguars': 3, 'Colts': 7}",0,10
+25,1,03:24,44,run,Run,Jaguars,1,10,3,14,"{'Jaguars': 3, 'Colts': 7}",11,11
+26,1,02:40,40,pass,Pass Complete,Jaguars,2,10,14,14,"{'Jaguars': 3, 'Colts': 7}",0,11
+27,1,02:00,8,pass,Pass Incomplete,Jaguars,3,10,14,14,"{'Jaguars': 3, 'Colts': 7}",0,10
+28,1,01:52,42,pass,Pass Complete,Jaguars,4,4,14,20,"{'Jaguars': 3, 'Colts': 7}",6,11
+29,1,01:10,7,punt,Punt Touchback,Jaguars,1,10,20,20,"{'Jaguars': 3, 'Colts': 7}",0,11
+30,1,01:03,9,pass,Pass Incomplete,Colts,2,10,20,20,"{'Jaguars': 3, 'Colts': 7}",0,11
+31,1,00:54,39,run,Run,Colts,1,10,20,33,"{'Jaguars': 3, 'Colts': 7}",13,11
+32,1,00:15,49,run,Run,Colts,2,1,33,42,"{'Jaguars': 3, 'Colts': 7}",9,11
+33,2,15:00,8,pass,Pass Incomplete,Colts,3,1,42,42,"{'Jaguars': 3, 'Colts': 7}",0,22
+34,2,14:52,50,run,Run,Colts,1,10,42,59,"{'Jaguars': 3, 'Colts': 7}",17,22
+35,2,14:02,45,pass,Pass Complete,Colts,2,10,59,59,"{'Jaguars': 3, 'Colts': 7}",0,10
+36,2,13:17,44,run,Run,Colts,1,10,59,75,"{'Jaguars': 3, 'Colts': 7}",16,10
+37,2,12:33,30,run,Run,Colts,1,10,75,95,"{'Jaguars': 3, 'Colts': 7}",20,11
+38,2,12:03,9,pass,Pass Incomplete,Colts,2,10,95,95,"{'Jaguars': 3, 'Colts': 7}",0,10
+39,2,11:54,35,pass,Pass Complete,Colts,3,10,95,95,"{'Jaguars': 3, 'Colts': 7}",0,11
+40,2,11:19,43,pass,Pass Complete,Colts,4,10,95,95,"{'Jaguars': 3, 'Colts': 7}",0,11
+41,2,10:36,9,kick,Field Goal Good,Colts,1,10,95,25,"{'Jaguars': 3, 'Colts': 10}",0,10
+42,2,10:27,44,run,Run,Jaguars,1,10,25,35,"{'Jaguars': 3, 'Colts': 10}",10,11
+43,2,09:43,9,pass,Pass Incomplete,Jaguars,2,10,35,35,"{'Jaguars': 3, 'Colts': 10}",0,11
+44,2,09:34,43,run,Run,Jaguars,1,10,35,47,"{'Jaguars': 3, 'Colts': 10}",12,11
+45,2,08:51,7,pass,Pass Incomplete,Jaguars,2,10,47,47,"{'Jaguars': 3, 'Colts': 10}",0,10
+46,2,08:44,49,pass,Pass Complete,Jaguars,3,10,47,47,"{'Jaguars': 3, 'Colts': 10}",0,11
+47,2,07:55,37,pass,Pass Complete,Jaguars,4,10,47,47,"{'Jaguars': 3, 'Colts': 10}",0,10
+48,2,07:18,9,punt,Punt Touchback,Jaguars,1,10,47,20,"{'Jaguars': 3, 'Colts': 10}",0,11
+49,2,07:09,7,pass,Pass Incomplete,Colts,2,10,20,20,"{'Jaguars': 3, 'Colts': 10}",0,11
+50,2,07:02,45,run,Run,Colts,3,4,20,26,"{'Jaguars': 3, 'Colts': 10}",6,11
+51,2,06:17,33,run,Run,Colts,1,10,26,38,"{'Jaguars': 3, 'Colts': 10}",12,11
+52,2,05:44,49,pass,Pass Complete (Big Play),Colts,1,10,38,72,"{'Jaguars': 3, 'Colts': 10}",34,11
+53,2,04:55,10,pass,Pass Incomplete,Colts,2,10,72,72,"{'Jaguars': 3, 'Colts': 10}",0,11
+54,2,04:45,49,run,Run,Colts,1,10,72,86,"{'Jaguars': 3, 'Colts': 10}",14,11
+55,2,03:56,9,pass,Pass Incomplete,Colts,2,10,86,86,"{'Jaguars': 3, 'Colts': 10}",0,11
+56,2,03:47,39,run,Run,Colts,3,1,86,95,"{'Jaguars': 3, 'Colts': 10}",9,10
+57,2,03:08,43,pass,Pass Complete,Colts,4,1,95,95,"{'Jaguars': 3, 'Colts': 10}",0,22
+58,2,02:25,46,run,Run,Colts,1,10,95,25,"{'Jaguars': 3, 'Colts': 17}",19,22
+59,2,01:39,50,run,Run,Jaguars,1,10,25,35,"{'Jaguars': 3, 'Colts': 17}",10,11
+60,2,00:49,43,run,Run,Jaguars,2,5,35,40,"{'Jaguars': 3, 'Colts': 17}",5,11
+61,2,00:06,8,pass,Pass Incomplete,Jaguars,3,5,40,40,"{'Jaguars': 3, 'Colts': 17}",0,11
+62,3,15:00,38,run,Run,Jaguars,1,10,40,50,"{'Jaguars': 3, 'Colts': 17}",10,12
+63,3,14:22,6,pass,Pass Incomplete,Jaguars,2,10,50,50,"{'Jaguars': 3, 'Colts': 17}",0,10
+64,3,14:16,6,pass,Pass Incomplete,Jaguars,3,10,50,50,"{'Jaguars': 3, 'Colts': 17}",0,11
+65,3,14:10,6,pass,Pass Incomplete,Jaguars,4,10,50,50,"{'Jaguars': 3, 'Colts': 17}",0,10
+66,3,14:04,7,punt,Punt Touchback,Jaguars,1,10,50,20,"{'Jaguars': 3, 'Colts': 17}",0,11
+67,3,13:57,32,run,Run,Colts,2,1,20,29,"{'Jaguars': 3, 'Colts': 17}",9,11
+68,3,13:25,10,pass,Pass Incomplete,Colts,3,1,29,29,"{'Jaguars': 3, 'Colts': 17}",0,12
+69,3,13:15,39,pass,Pass Complete,Colts,4,1,29,29,"{'Jaguars': 3, 'Colts': 17}",0,11
+70,3,12:36,41,run,Run,Colts,1,10,29,42,"{'Jaguars': 3, 'Colts': 17}",13,11
+71,3,11:55,8,pass,Pass Incomplete,Colts,2,10,42,42,"{'Jaguars': 3, 'Colts': 17}",0,11
+72,3,11:47,8,pass,Pass Incomplete,Colts,3,10,42,42,"{'Jaguars': 3, 'Colts': 17}",0,10
+73,3,11:39,6,pass,Pass Incomplete,Colts,4,10,42,42,"{'Jaguars': 3, 'Colts': 17}",0,11
+74,3,11:33,7,punt,Punt Touchback,Colts,1,10,42,20,"{'Jaguars': 3, 'Colts': 17}",0,11
+75,3,11:26,50,run,Run,Jaguars,2,4,20,26,"{'Jaguars': 3, 'Colts': 17}",6,11
+76,3,10:36,35,run,Run,Jaguars,1,10,26,40,"{'Jaguars': 3, 'Colts': 17}",14,11
+77,3,10:01,43,run,Run,Jaguars,2,3,40,47,"{'Jaguars': 3, 'Colts': 17}",7,11
+78,3,09:18,10,pass,Pass Incomplete,Jaguars,3,3,47,47,"{'Jaguars': 3, 'Colts': 17}",0,11
+79,3,09:08,35,pass,Pass Complete,Jaguars,4,3,47,47,"{'Jaguars': 3, 'Colts': 17}",0,11
+80,3,08:33,5,punt,Punt Touchback,Jaguars,1,10,47,20,"{'Jaguars': 3, 'Colts': 17}",0,11
+81,3,08:28,53,pass,Pass Complete,Colts,2,10,20,20,"{'Jaguars': 3, 'Colts': 17}",0,11
+82,3,07:35,10,pass,Pass Incomplete,Colts,3,10,20,20,"{'Jaguars': 3, 'Colts': 17}",0,10
+83,3,07:25,7,pass,Pass Incomplete,Colts,4,10,20,20,"{'Jaguars': 3, 'Colts': 17}",0,11
+84,3,07:18,6,punt,Punt landed at 95,Colts,1,10,20,5,"{'Jaguars': 3, 'Colts': 17}",0,10
+85,3,07:12,30,run,Run,Jaguars,2,2,5,13,"{'Jaguars': 3, 'Colts': 17}",8,11
+86,3,06:42,5,pass,Pass Incomplete,Jaguars,3,2,13,13,"{'Jaguars': 3, 'Colts': 17}",0,11
+87,3,06:37,43,pass,Pass Complete,Jaguars,4,2,13,13,"{'Jaguars': 3, 'Colts': 17}",0,12
+88,3,05:54,32,run,Run,Jaguars,1,10,13,89,"{'Jaguars': 3, 'Colts': 17}",-2,11
+89,3,05:22,39,run,Run,Colts,1,10,89,25,"{'Jaguars': 3, 'Colts': 24}",13,11
+90,3,04:43,42,pass,Pass Complete,Jaguars,2,10,25,25,"{'Jaguars': 3, 'Colts': 24}",0,10
+91,3,04:01,38,run,Run,Jaguars,3,1,25,34,"{'Jaguars': 3, 'Colts': 24}",9,11
+92,3,03:23,8,pass,Pass Incomplete,Jaguars,4,1,34,34,"{'Jaguars': 3, 'Colts': 24}",0,12
+93,3,03:15,42,pass,Pass Complete,Jaguars,1,10,34,36,"{'Jaguars': 3, 'Colts': 24}",2,11
+94,3,02:33,47,pass,Pass Complete,Jaguars,2,10,36,36,"{'Jaguars': 3, 'Colts': 24}",0,10
+95,3,01:46,6,pass,Pass Incomplete,Jaguars,3,10,36,36,"{'Jaguars': 3, 'Colts': 24}",0,11
+96,3,01:40,31,run,Run,Jaguars,1,10,36,54,"{'Jaguars': 3, 'Colts': 24}",18,11
+97,3,01:09,10,pass,Pass Incomplete,Jaguars,2,10,54,54,"{'Jaguars': 3, 'Colts': 24}",0,11
+98,3,00:59,38,pass,Pass Complete (Big Play),Jaguars,1,10,54,78,"{'Jaguars': 3, 'Colts': 24}",24,11
+99,3,00:21,9,pass,Pass Incomplete,Jaguars,2,10,78,78,"{'Jaguars': 3, 'Colts': 24}",0,10
+100,3,00:12,37,run,Run,Jaguars,1,10,78,90,"{'Jaguars': 3, 'Colts': 24}",12,10
+101,4,15:00,37,pass,Pass Complete,Jaguars,2,10,90,90,"{'Jaguars': 3, 'Colts': 24}",0,11
+102,4,14:23,52,pass,Pass Complete,Jaguars,3,5,90,95,"{'Jaguars': 3, 'Colts': 24}",5,10
+103,4,13:31,8,pass,Pass Incomplete,Jaguars,4,5,95,95,"{'Jaguars': 3, 'Colts': 24}",0,11
+104,4,13:23,9,kick,Field Goal Good,Jaguars,1,10,95,25,"{'Jaguars': 6, 'Colts': 24}",0,11
+105,4,13:14,30,run,Run,Colts,1,10,25,38,"{'Jaguars': 6, 'Colts': 24}",13,11
+106,4,12:44,54,pass,Pass Complete,Colts,2,10,38,38,"{'Jaguars': 6, 'Colts': 24}",0,11
+107,4,11:50,49,run,Run,Colts,1,10,38,55,"{'Jaguars': 6, 'Colts': 24}",17,10
+108,4,11:01,10,pass,Pass Incomplete,Colts,2,10,55,55,"{'Jaguars': 6, 'Colts': 24}",0,10
+109,4,10:51,33,run,Run,Colts,1,10,55,69,"{'Jaguars': 6, 'Colts': 24}",14,11
+110,4,10:18,38,run,Run,Colts,1,10,69,84,"{'Jaguars': 6, 'Colts': 24}",15,11
+111,4,09:40,8,pass,Pass Incomplete,Colts,2,10,84,84,"{'Jaguars': 6, 'Colts': 24}",0,11
+112,4,09:32,44,pass,Pass Complete,Colts,1,10,84,95,"{'Jaguars': 6, 'Colts': 24}",11,10
+113,4,08:48,48,pass,Pass Complete,Colts,2,10,95,95,"{'Jaguars': 6, 'Colts': 24}",0,10
+114,4,08:00,39,run,Run,Colts,1,10,95,25,"{'Jaguars': 6, 'Colts': 31}",16,11
+115,4,07:21,41,run,Run,Jaguars,2,4,25,31,"{'Jaguars': 6, 'Colts': 31}",6,11
+116,4,06:40,47,pass,Pass Complete,Jaguars,3,4,31,31,"{'Jaguars': 6, 'Colts': 31}",0,11
+117,4,05:53,47,run,Run,Jaguars,1,10,31,47,"{'Jaguars': 6, 'Colts': 31}",16,12
+118,4,05:06,9,pass,Pass Incomplete,Jaguars,2,10,47,47,"{'Jaguars': 6, 'Colts': 31}",0,11
+119,4,04:57,38,run,Run,Jaguars,1,10,47,58,"{'Jaguars': 6, 'Colts': 31}",11,10
+120,4,04:19,40,pass,Pass Complete,Jaguars,2,9,58,59,"{'Jaguars': 6, 'Colts': 31}",1,11
+121,4,03:39,36,run,Run,Jaguars,1,10,59,69,"{'Jaguars': 6, 'Colts': 31}",10,11
+122,4,03:03,46,run,Run,Jaguars,1,10,69,82,"{'Jaguars': 6, 'Colts': 31}",13,11
+123,4,02:17,50,run,Run,Jaguars,1,10,82,96,"{'Jaguars': 6, 'Colts': 31}",14,11
+124,4,01:27,6,pass,Pass Incomplete,Jaguars,2,10,96,96,"{'Jaguars': 6, 'Colts': 31}",0,11
+125,4,01:21,10,pass,Pass Incomplete,Jaguars,3,10,96,96,"{'Jaguars': 6, 'Colts': 31}",0,11
+126,4,01:11,49,pass,Pass Complete,Jaguars,1,10,96,25,"{'Jaguars': 13, 'Colts': 31}",7,11
+127,4,00:22,44,pass,Pass Complete,Colts,2,8,25,27,"{'Jaguars': 13, 'Colts': 31}",2,10

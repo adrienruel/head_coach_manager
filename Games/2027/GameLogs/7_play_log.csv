@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,45,run,Run,Patriots,1,10,25,37,"{'Patriots': 0, 'Jaguars': 0}",12,11
+2,1,14:15,7,pass,Pass Incomplete,Patriots,2,10,37,37,"{'Patriots': 0, 'Jaguars': 0}",0,11
+3,1,14:08,32,run,Run,Patriots,1,10,37,52,"{'Patriots': 0, 'Jaguars': 0}",15,10
+4,1,13:36,6,pass,Pass Incomplete,Patriots,2,10,52,52,"{'Patriots': 0, 'Jaguars': 0}",0,11
+5,1,13:30,36,run,Run,Patriots,3,2,52,60,"{'Patriots': 0, 'Jaguars': 0}",8,11
+6,1,12:54,7,pass,Pass Incomplete,Patriots,4,2,60,60,"{'Patriots': 0, 'Jaguars': 0}",0,12
+7,1,12:47,37,pass,Pass Complete,Patriots,1,10,60,40,"{'Patriots': 0, 'Jaguars': 0}",0,12
+8,1,12:10,45,run,Run,Jaguars,1,10,40,55,"{'Patriots': 0, 'Jaguars': 0}",15,11
+9,1,11:25,31,run,Run,Jaguars,1,10,55,68,"{'Patriots': 0, 'Jaguars': 0}",13,10
+10,1,10:54,43,run,Run,Jaguars,1,10,68,80,"{'Patriots': 0, 'Jaguars': 0}",12,11
+11,1,10:11,5,pass,Pass Incomplete,Jaguars,2,10,80,80,"{'Patriots': 0, 'Jaguars': 0}",0,11
+12,1,10:06,39,pass,Pass Complete,Jaguars,3,10,80,80,"{'Patriots': 0, 'Jaguars': 0}",0,11
+13,1,09:27,40,pass,Pass Complete,Jaguars,4,9,80,81,"{'Patriots': 0, 'Jaguars': 0}",1,10
+14,1,08:47,8,kick,Field Goal Good,Jaguars,1,10,81,25,"{'Patriots': 0, 'Jaguars': 3}",0,11
+15,1,08:39,41,pass,Pass Complete (Big Play),Patriots,1,10,25,45,"{'Patriots': 0, 'Jaguars': 3}",20,10
+16,1,07:58,50,run,Run,Patriots,1,10,45,61,"{'Patriots': 0, 'Jaguars': 3}",16,10
+17,1,07:08,44,pass,Pass Complete,Patriots,2,10,61,61,"{'Patriots': 0, 'Jaguars': 3}",0,10
+18,1,06:24,43,run,Run,Patriots,3,7,61,64,"{'Patriots': 0, 'Jaguars': 3}",3,11
+19,1,05:41,6,pass,Pass Incomplete,Patriots,4,7,64,64,"{'Patriots': 0, 'Jaguars': 3}",0,11
+20,1,05:35,10,kick,Field Goal Missed,Patriots,1,10,64,25,"{'Patriots': 0, 'Jaguars': 3}",0,11
+21,1,05:25,8,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Patriots': 0, 'Jaguars': 3}",0,10
+22,1,05:17,7,pass,Pass Incomplete,Jaguars,3,10,25,25,"{'Patriots': 0, 'Jaguars': 3}",0,11
+23,1,05:10,10,pass,Pass Incomplete,Jaguars,4,10,25,25,"{'Patriots': 0, 'Jaguars': 3}",0,11
+24,1,05:00,7,punt,Punt Touchback,Jaguars,1,10,25,20,"{'Patriots': 0, 'Jaguars': 3}",0,10
+25,1,04:53,5,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 0, 'Jaguars': 3}",0,11
+26,1,04:48,46,pass,Pass Complete,Patriots,3,10,20,20,"{'Patriots': 0, 'Jaguars': 3}",0,11
+27,1,04:02,37,run,Run,Patriots,4,4,20,26,"{'Patriots': 0, 'Jaguars': 3}",6,10
+28,1,03:25,9,punt,Punt Touchback,Patriots,1,10,26,20,"{'Patriots': 0, 'Jaguars': 3}",0,11
+29,1,03:16,5,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Patriots': 0, 'Jaguars': 3}",0,11
+30,1,03:11,48,pass,Pass Complete,Jaguars,3,9,20,21,"{'Patriots': 0, 'Jaguars': 3}",1,11
+31,1,02:23,9,pass,Pass Incomplete,Jaguars,4,9,21,21,"{'Patriots': 0, 'Jaguars': 3}",0,11
+32,1,02:14,9,punt,Punt Touchback,Jaguars,1,10,21,20,"{'Patriots': 0, 'Jaguars': 3}",0,11
+33,1,02:05,7,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 0, 'Jaguars': 3}",0,10
+34,1,01:58,30,run,Run,Patriots,3,5,20,25,"{'Patriots': 0, 'Jaguars': 3}",5,10
+35,1,01:28,41,pass,Pass Complete,Patriots,4,5,25,25,"{'Patriots': 0, 'Jaguars': 3}",0,11
+36,1,00:47,10,punt,Punt Touchback,Patriots,1,10,25,20,"{'Patriots': 0, 'Jaguars': 3}",0,11
+37,1,00:37,50,run,Run,Jaguars,1,10,20,32,"{'Patriots': 0, 'Jaguars': 3}",12,11
+38,2,15:00,45,run,Run,Jaguars,1,10,32,43,"{'Patriots': 0, 'Jaguars': 3}",11,11
+39,2,14:15,37,run,Run,Jaguars,1,10,43,55,"{'Patriots': 0, 'Jaguars': 3}",12,11
+40,2,13:38,55,pass,Pass Complete,Jaguars,2,10,55,55,"{'Patriots': 0, 'Jaguars': 3}",0,11
+41,2,12:43,41,pass,Pass Complete,Jaguars,3,10,55,55,"{'Patriots': 0, 'Jaguars': 3}",0,11
+42,2,12:02,10,pass,Pass Incomplete,Jaguars,4,10,55,55,"{'Patriots': 0, 'Jaguars': 3}",0,11
+43,2,11:52,5,kick,Field Goal Good,Jaguars,1,10,55,25,"{'Patriots': 0, 'Jaguars': 6}",0,11
+44,2,11:47,31,run,Run,Patriots,2,1,25,34,"{'Patriots': 0, 'Jaguars': 6}",9,11
+45,2,11:16,7,pass,Pass Incomplete,Patriots,3,1,34,34,"{'Patriots': 0, 'Jaguars': 6}",0,11
+46,2,11:09,45,run,Run,Patriots,1,10,34,38,"{'Patriots': 0, 'Jaguars': 6}",4,12
+47,2,10:24,47,run,Run,Patriots,2,5,38,43,"{'Patriots': 0, 'Jaguars': 6}",5,11
+48,2,09:37,36,pass,Pass Complete,Patriots,3,5,43,43,"{'Patriots': 0, 'Jaguars': 6}",0,11
+49,2,09:01,8,pass,Pass Incomplete,Patriots,4,5,43,43,"{'Patriots': 0, 'Jaguars': 6}",0,12
+50,2,08:53,10,punt,Punt Touchback,Patriots,1,10,43,20,"{'Patriots': 0, 'Jaguars': 6}",0,11
+51,2,08:43,9,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Patriots': 0, 'Jaguars': 6}",0,10
+52,2,08:34,39,pass,Pass Complete (Big Play),Jaguars,1,10,20,52,"{'Patriots': 0, 'Jaguars': 6}",32,11
+53,2,07:55,47,pass,Pass Complete (Big Play),Jaguars,1,10,52,74,"{'Patriots': 0, 'Jaguars': 6}",22,11
+54,2,07:08,45,run,Run,Jaguars,1,10,74,86,"{'Patriots': 0, 'Jaguars': 6}",12,11
+55,2,06:23,10,pass,Pass Incomplete,Jaguars,2,10,86,86,"{'Patriots': 0, 'Jaguars': 6}",0,10
+56,2,06:13,49,pass,Pass Complete,Jaguars,3,10,86,86,"{'Patriots': 0, 'Jaguars': 6}",0,11
+57,2,05:24,39,run,Run,Jaguars,1,10,86,25,"{'Patriots': 0, 'Jaguars': 13}",15,10
+58,2,04:45,44,pass,Pass Complete,Patriots,2,9,25,26,"{'Patriots': 0, 'Jaguars': 13}",1,10
+59,2,04:01,46,run,Run,Patriots,1,10,26,41,"{'Patriots': 0, 'Jaguars': 13}",15,11
+60,2,03:15,7,pass,Pass Incomplete,Patriots,2,10,41,41,"{'Patriots': 0, 'Jaguars': 13}",0,11
+61,2,03:08,42,run,Run,Patriots,3,5,41,46,"{'Patriots': 0, 'Jaguars': 13}",5,10
+62,2,02:26,35,run,Run,Patriots,1,10,46,60,"{'Patriots': 0, 'Jaguars': 13}",14,11
+63,2,01:51,43,pass,Pass Complete,Patriots,2,10,60,60,"{'Patriots': 0, 'Jaguars': 13}",0,10
+64,2,01:08,9,pass,Pass Incomplete,Patriots,3,10,60,60,"{'Patriots': 0, 'Jaguars': 13}",0,11
+65,2,00:59,45,run,Run,Patriots,4,3,60,67,"{'Patriots': 0, 'Jaguars': 13}",7,11
+66,2,00:14,8,kick,Field Goal Good,Patriots,1,10,67,25,"{'Patriots': 3, 'Jaguars': 13}",0,12
+67,2,00:06,38,pass,Pass Complete,Jaguars,2,10,25,25,"{'Patriots': 3, 'Jaguars': 13}",0,11
+68,3,15:00,8,pass,Pass Incomplete,Jaguars,3,10,25,25,"{'Patriots': 3, 'Jaguars': 13}",0,11
+69,3,14:52,49,pass,Pass Complete,Jaguars,4,10,25,25,"{'Patriots': 3, 'Jaguars': 13}",0,10
+70,3,14:03,5,punt,Punt Touchback,Jaguars,1,10,25,20,"{'Patriots': 3, 'Jaguars': 13}",0,10
+71,3,13:58,42,pass,Pass Complete,Patriots,2,10,20,20,"{'Patriots': 3, 'Jaguars': 13}",0,11
+72,3,13:16,49,pass,Pass Complete,Patriots,3,10,20,20,"{'Patriots': 3, 'Jaguars': 13}",0,11
+73,3,12:27,44,run,Run,Patriots,1,10,20,32,"{'Patriots': 3, 'Jaguars': 13}",12,11
+74,3,11:43,39,run,Run,Patriots,1,10,32,44,"{'Patriots': 3, 'Jaguars': 13}",12,10
+75,3,11:04,49,pass,Pass Complete (Big Play),Patriots,1,10,44,73,"{'Patriots': 3, 'Jaguars': 13}",29,11
+76,3,10:15,9,pass,Pass Incomplete,Patriots,2,10,73,73,"{'Patriots': 3, 'Jaguars': 13}",0,11
+77,3,10:06,45,pass,Pass Complete,Patriots,3,5,73,78,"{'Patriots': 3, 'Jaguars': 13}",5,11
+78,3,09:21,47,run,Run,Patriots,1,10,78,84,"{'Patriots': 3, 'Jaguars': 13}",6,11
+79,3,08:34,6,pass,Pass Incomplete,Patriots,2,10,84,84,"{'Patriots': 3, 'Jaguars': 13}",0,11
+80,3,08:28,43,run,Run,Patriots,3,4,84,90,"{'Patriots': 3, 'Jaguars': 13}",6,11
+81,3,07:45,8,pass,Pass Incomplete,Patriots,4,4,90,90,"{'Patriots': 3, 'Jaguars': 13}",0,11
+82,3,07:37,8,kick,Field Goal Good,Patriots,1,10,90,25,"{'Patriots': 6, 'Jaguars': 13}",0,11
+83,3,07:29,9,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Patriots': 6, 'Jaguars': 13}",0,11
+84,3,07:20,9,pass,Pass Incomplete,Jaguars,3,10,25,25,"{'Patriots': 6, 'Jaguars': 13}",0,11
+85,3,07:11,42,run,Run,Jaguars,1,10,25,39,"{'Patriots': 6, 'Jaguars': 13}",14,11
+86,3,06:29,9,pass,Pass Incomplete,Jaguars,2,10,39,39,"{'Patriots': 6, 'Jaguars': 13}",0,11
+87,3,06:20,44,run,Run,Jaguars,1,10,39,53,"{'Patriots': 6, 'Jaguars': 13}",14,11
+88,3,05:36,10,pass,Pass Incomplete,Jaguars,2,10,53,53,"{'Patriots': 6, 'Jaguars': 13}",0,11
+89,3,05:26,35,run,Run,Jaguars,1,10,53,69,"{'Patriots': 6, 'Jaguars': 13}",16,11
+90,3,04:51,50,pass,Pass Complete (Big Play),Jaguars,1,10,69,25,"{'Patriots': 6, 'Jaguars': 20}",38,10
+91,3,04:01,8,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 6, 'Jaguars': 20}",0,11
+92,3,03:53,10,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Patriots': 6, 'Jaguars': 20}",0,11
+93,3,03:43,45,pass,Pass Complete (Big Play),Patriots,1,10,25,57,"{'Patriots': 6, 'Jaguars': 20}",32,10
+94,3,02:58,10,pass,Pass Incomplete,Patriots,2,10,57,57,"{'Patriots': 6, 'Jaguars': 20}",0,10
+95,3,02:48,47,run,Run,Patriots,3,8,57,59,"{'Patriots': 6, 'Jaguars': 20}",2,11
+96,3,02:01,37,run,Run,Patriots,4,1,59,66,"{'Patriots': 6, 'Jaguars': 20}",7,11
+97,3,01:24,6,pass,Pass Incomplete,Patriots,1,10,66,34,"{'Patriots': 6, 'Jaguars': 20}",0,11
+98,3,01:18,55,pass,Pass Complete,Jaguars,2,10,34,34,"{'Patriots': 6, 'Jaguars': 20}",0,11
+99,3,00:23,45,pass,Pass Complete,Jaguars,3,10,34,34,"{'Patriots': 6, 'Jaguars': 20}",0,10
+100,4,15:00,5,pass,Pass Incomplete,Jaguars,4,10,34,34,"{'Patriots': 6, 'Jaguars': 20}",0,11
+101,4,14:55,9,punt,Punt Touchback,Jaguars,1,10,34,20,"{'Patriots': 6, 'Jaguars': 20}",0,11
+102,4,14:46,40,pass,Pass Complete,Patriots,2,10,20,20,"{'Patriots': 6, 'Jaguars': 20}",0,11
+103,4,14:06,40,run,Run,Patriots,3,7,20,23,"{'Patriots': 6, 'Jaguars': 20}",3,11
+104,4,13:26,47,pass,Pass Complete,Patriots,4,7,23,23,"{'Patriots': 6, 'Jaguars': 20}",0,11
+105,4,12:39,6,punt,Punt Touchback,Patriots,1,10,23,20,"{'Patriots': 6, 'Jaguars': 20}",0,11
+106,4,12:33,39,run,Run,Jaguars,1,10,20,31,"{'Patriots': 6, 'Jaguars': 20}",11,11
+107,4,11:54,30,run,Run,Jaguars,1,10,31,43,"{'Patriots': 6, 'Jaguars': 20}",12,11
+108,4,11:24,9,pass,Pass Incomplete,Jaguars,2,10,43,43,"{'Patriots': 6, 'Jaguars': 20}",0,10
+109,4,11:15,41,pass,Pass Complete,Jaguars,3,10,43,43,"{'Patriots': 6, 'Jaguars': 20}",0,10
+110,4,10:34,7,pass,Pass Incomplete,Jaguars,4,10,43,43,"{'Patriots': 6, 'Jaguars': 20}",0,11
+111,4,10:27,5,punt,Punt Touchback,Jaguars,1,10,43,20,"{'Patriots': 6, 'Jaguars': 20}",0,11
+112,4,10:22,9,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Patriots': 6, 'Jaguars': 20}",0,11
+113,4,10:13,49,pass,Pass Complete (Big Play),Patriots,1,10,20,50,"{'Patriots': 6, 'Jaguars': 20}",30,11
+114,4,09:24,39,pass,Pass Complete,Patriots,2,10,50,50,"{'Patriots': 6, 'Jaguars': 20}",0,11
+115,4,08:45,7,pass,Pass Incomplete,Patriots,3,10,50,50,"{'Patriots': 6, 'Jaguars': 20}",0,10
+116,4,08:38,36,run,Run,Patriots,4,1,50,59,"{'Patriots': 6, 'Jaguars': 20}",9,10
+117,4,08:02,46,run,Run,Patriots,1,10,59,76,"{'Patriots': 6, 'Jaguars': 20}",17,22
+118,4,07:16,36,run,Run,Patriots,1,10,76,88,"{'Patriots': 6, 'Jaguars': 20}",12,10
+119,4,06:40,50,run,Run,Patriots,2,6,88,92,"{'Patriots': 6, 'Jaguars': 20}",4,11
+120,4,05:50,51,pass,Pass Complete,Patriots,3,6,92,92,"{'Patriots': 6, 'Jaguars': 20}",0,12
+121,4,04:59,9,pass,Pass Incomplete,Patriots,4,6,92,92,"{'Patriots': 6, 'Jaguars': 20}",0,11
+122,4,04:50,8,kick,Field Goal Good,Patriots,1,10,92,25,"{'Patriots': 9, 'Jaguars': 20}",0,11
+123,4,04:42,41,run,Run,Jaguars,2,1,25,34,"{'Patriots': 9, 'Jaguars': 20}",9,11
+124,4,04:01,52,pass,Pass Complete,Jaguars,3,1,34,34,"{'Patriots': 9, 'Jaguars': 20}",0,11
+125,4,03:09,10,pass,Pass Incomplete,Jaguars,4,1,34,34,"{'Patriots': 9, 'Jaguars': 20}",0,11
+126,4,02:59,7,pass,Pass Incomplete,Jaguars,1,10,34,66,"{'Patriots': 9, 'Jaguars': 20}",0,11
+127,4,02:52,44,run,Run,Patriots,2,5,66,71,"{'Patriots': 9, 'Jaguars': 20}",5,10
+128,4,02:08,44,run,Run,Patriots,1,10,71,77,"{'Patriots': 9, 'Jaguars': 20}",6,11
+129,4,01:24,10,pass,Pass Incomplete,Patriots,2,10,77,77,"{'Patriots': 9, 'Jaguars': 20}",0,11
+130,4,01:14,48,run,Run,Patriots,3,5,77,82,"{'Patriots': 9, 'Jaguars': 20}",5,11
+131,4,00:26,5,pass,Pass Incomplete,Patriots,4,5,82,82,"{'Patriots': 9, 'Jaguars': 20}",0,11
+132,4,00:21,5,kick,Field Goal Good,Patriots,1,10,82,25,"{'Patriots': 12, 'Jaguars': 20}",0,11
+133,4,00:16,47,run,Run,Jaguars,1,10,25,38,"{'Patriots': 12, 'Jaguars': 20}",13,11

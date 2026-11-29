@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 0, 'Steelers': 0}",0,11
+2,1,14:10,9,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 0, 'Steelers': 0}",0,11
+3,1,14:01,36,pass,Pass Complete,Browns,4,5,25,30,"{'Browns': 0, 'Steelers': 0}",5,11
+4,1,13:25,5,punt,Punt Touchback,Browns,1,10,30,20,"{'Browns': 0, 'Steelers': 0}",0,11
+5,1,13:20,54,pass,Pass Complete,Steelers,2,10,20,20,"{'Browns': 0, 'Steelers': 0}",0,11
+6,1,12:26,43,run,Run,Steelers,3,3,20,27,"{'Browns': 0, 'Steelers': 0}",7,11
+7,1,11:43,35,pass,Pass Complete,Steelers,1,10,27,34,"{'Browns': 0, 'Steelers': 0}",7,12
+8,1,11:08,32,run,Run,Steelers,1,10,34,48,"{'Browns': 0, 'Steelers': 0}",14,11
+9,1,10:36,6,pass,Pass Incomplete,Steelers,2,10,48,48,"{'Browns': 0, 'Steelers': 0}",0,11
+10,1,10:30,32,run,Run,Steelers,1,10,48,61,"{'Browns': 0, 'Steelers': 0}",13,10
+11,1,09:58,9,pass,Pass Incomplete,Steelers,2,10,61,61,"{'Browns': 0, 'Steelers': 0}",0,11
+12,1,09:49,5,pass,Pass Incomplete,Steelers,3,10,61,61,"{'Browns': 0, 'Steelers': 0}",0,11
+13,1,09:44,48,run,Run,Steelers,1,10,61,74,"{'Browns': 0, 'Steelers': 0}",13,11
+14,1,08:56,40,run,Run,Steelers,1,10,74,87,"{'Browns': 0, 'Steelers': 0}",13,11
+15,1,08:16,52,pass,Pass Complete,Steelers,2,10,87,87,"{'Browns': 0, 'Steelers': 0}",0,11
+16,1,07:24,50,pass,Pass Complete,Steelers,3,10,87,87,"{'Browns': 0, 'Steelers': 0}",0,11
+17,1,06:34,31,run,Run,Steelers,4,1,87,96,"{'Browns': 0, 'Steelers': 0}",9,11
+18,1,06:03,35,run,Run,Steelers,1,10,96,25,"{'Browns': 0, 'Steelers': 7}",16,12
+19,1,05:28,36,run,Run,Browns,1,10,25,42,"{'Browns': 0, 'Steelers': 7}",17,11
+20,1,04:52,7,pass,Pass Incomplete,Browns,2,10,42,42,"{'Browns': 0, 'Steelers': 7}",0,10
+21,1,04:45,9,pass,Pass Incomplete,Browns,3,10,42,42,"{'Browns': 0, 'Steelers': 7}",0,11
+22,1,04:36,30,run,Run,Browns,1,10,42,54,"{'Browns': 0, 'Steelers': 7}",12,11
+23,1,04:06,5,pass,Pass Incomplete,Browns,2,10,54,54,"{'Browns': 0, 'Steelers': 7}",0,10
+24,1,04:01,34,run,Run,Browns,1,10,54,67,"{'Browns': 0, 'Steelers': 7}",13,11
+25,1,03:27,6,pass,Pass Incomplete,Browns,2,10,67,67,"{'Browns': 0, 'Steelers': 7}",0,11
+26,1,03:21,38,run,Run,Browns,1,10,67,82,"{'Browns': 0, 'Steelers': 7}",15,10
+27,1,02:43,50,pass,Pass Complete (Big Play),Browns,1,10,82,25,"{'Browns': 7, 'Steelers': 7}",32,11
+28,1,01:53,43,run,Run,Steelers,1,10,25,38,"{'Browns': 7, 'Steelers': 7}",13,11
+29,1,01:10,31,run,Run,Steelers,1,10,38,48,"{'Browns': 7, 'Steelers': 7}",10,11
+30,1,00:39,36,run,Run,Steelers,1,10,48,59,"{'Browns': 7, 'Steelers': 7}",11,11
+31,1,00:03,6,pass,Pass Incomplete,Steelers,2,10,59,59,"{'Browns': 7, 'Steelers': 7}",0,11
+32,2,15:00,50,run,Run,Steelers,1,10,59,69,"{'Browns': 7, 'Steelers': 7}",10,11
+33,2,14:10,52,pass,Pass Complete,Steelers,2,10,69,69,"{'Browns': 7, 'Steelers': 7}",0,10
+34,2,13:18,45,pass,Pass Complete,Steelers,3,10,69,69,"{'Browns': 7, 'Steelers': 7}",0,11
+35,2,12:33,38,pass,Pass Complete,Steelers,4,10,69,69,"{'Browns': 7, 'Steelers': 7}",0,10
+36,2,11:55,6,kick,Field Goal Good,Steelers,1,10,69,25,"{'Browns': 7, 'Steelers': 10}",0,10
+37,2,11:49,5,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 7, 'Steelers': 10}",0,11
+38,2,11:44,54,pass,Pass Complete,Browns,3,10,25,25,"{'Browns': 7, 'Steelers': 10}",0,11
+39,2,10:50,9,pass,Pass Incomplete,Browns,4,10,25,25,"{'Browns': 7, 'Steelers': 10}",0,11
+40,2,10:41,10,punt,Punt Touchback,Browns,1,10,25,20,"{'Browns': 7, 'Steelers': 10}",0,11
+41,2,10:31,9,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Browns': 7, 'Steelers': 10}",0,11
+42,2,10:22,46,run,Run,Steelers,3,1,20,29,"{'Browns': 7, 'Steelers': 10}",9,10
+43,2,09:36,44,run,Run,Steelers,1,10,29,42,"{'Browns': 7, 'Steelers': 10}",13,12
+44,2,08:52,10,pass,Pass Incomplete,Steelers,2,10,42,42,"{'Browns': 7, 'Steelers': 10}",0,11
+45,2,08:42,6,pass,Pass Incomplete,Steelers,3,10,42,42,"{'Browns': 7, 'Steelers': 10}",0,11
+46,2,08:36,7,pass,Pass Incomplete,Steelers,4,10,42,42,"{'Browns': 7, 'Steelers': 10}",0,11
+47,2,08:29,8,punt,Punt Touchback,Steelers,1,10,42,20,"{'Browns': 7, 'Steelers': 10}",0,11
+48,2,08:21,45,pass,Pass Complete,Browns,2,10,20,20,"{'Browns': 7, 'Steelers': 10}",0,11
+49,2,07:36,7,pass,Pass Incomplete,Browns,3,10,20,20,"{'Browns': 7, 'Steelers': 10}",0,11
+50,2,07:29,8,pass,Pass Incomplete,Browns,4,10,20,20,"{'Browns': 7, 'Steelers': 10}",0,10
+51,2,07:21,9,punt,Punt Touchback,Browns,1,10,20,20,"{'Browns': 7, 'Steelers': 10}",0,11
+52,2,07:12,37,run,Run,Steelers,2,1,20,29,"{'Browns': 7, 'Steelers': 10}",9,10
+53,2,06:35,38,run,Run,Steelers,1,10,29,43,"{'Browns': 7, 'Steelers': 10}",14,11
+54,2,05:57,42,run,Run,Steelers,1,10,43,57,"{'Browns': 7, 'Steelers': 10}",14,11
+55,2,05:15,36,run,Run,Steelers,1,10,57,72,"{'Browns': 7, 'Steelers': 10}",15,11
+56,2,04:39,40,pass,Pass Complete (Big Play),Steelers,1,10,72,94,"{'Browns': 7, 'Steelers': 10}",22,11
+57,2,03:59,41,run,Run,Steelers,2,5,94,99,"{'Browns': 7, 'Steelers': 10}",5,11
+58,2,03:18,5,pass,Pass Incomplete,Steelers,3,5,99,99,"{'Browns': 7, 'Steelers': 10}",0,11
+59,2,03:13,33,run,Run,Steelers,1,10,99,25,"{'Browns': 7, 'Steelers': 17}",12,11
+60,2,02:40,42,run,Run,Browns,1,10,25,44,"{'Browns': 7, 'Steelers': 17}",19,11
+61,2,01:58,40,pass,Pass Complete,Browns,2,8,44,46,"{'Browns': 7, 'Steelers': 17}",2,11
+62,2,01:18,32,run,Run,Browns,1,10,46,62,"{'Browns': 7, 'Steelers': 17}",16,11
+63,2,00:46,46,run,Run,Browns,1,10,62,79,"{'Browns': 7, 'Steelers': 17}",17,11
+64,3,15:00,31,run,Run,Browns,1,10,79,91,"{'Browns': 7, 'Steelers': 17}",12,11
+65,3,14:29,37,run,Run,Browns,1,10,91,25,"{'Browns': 14, 'Steelers': 17}",16,11
+66,3,13:52,40,run,Run,Steelers,2,1,25,34,"{'Browns': 14, 'Steelers': 17}",9,11
+67,3,13:12,49,run,Run,Steelers,1,10,34,43,"{'Browns': 14, 'Steelers': 17}",9,11
+68,3,12:23,6,pass,Pass Incomplete,Steelers,2,10,43,43,"{'Browns': 14, 'Steelers': 17}",0,11
+69,3,12:17,7,pass,Pass Incomplete,Steelers,3,10,43,43,"{'Browns': 14, 'Steelers': 17}",0,10
+70,3,12:10,7,pass,Pass Incomplete,Steelers,4,10,43,43,"{'Browns': 14, 'Steelers': 17}",0,10
+71,3,12:03,7,punt,Punt Touchback,Steelers,1,10,43,20,"{'Browns': 14, 'Steelers': 17}",0,11
+72,3,11:56,8,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 14, 'Steelers': 17}",0,11
+73,3,11:48,36,run,Run,Browns,1,10,20,30,"{'Browns': 14, 'Steelers': 17}",10,10
+74,3,11:12,7,pass,Pass Incomplete,Browns,2,10,30,30,"{'Browns': 14, 'Steelers': 17}",0,10
+75,3,11:05,9,pass,Pass Incomplete,Browns,3,10,30,30,"{'Browns': 14, 'Steelers': 17}",0,11
+76,3,10:56,38,run,Run,Browns,1,10,30,48,"{'Browns': 14, 'Steelers': 17}",18,11
+77,3,10:18,52,pass,Pass Complete (Big Play),Browns,1,10,48,71,"{'Browns': 14, 'Steelers': 17}",23,11
+78,3,09:26,37,run,Run,Browns,1,10,71,85,"{'Browns': 14, 'Steelers': 17}",14,11
+79,3,08:49,39,run,Run,Browns,1,10,85,98,"{'Browns': 14, 'Steelers': 17}",13,10
+80,3,08:10,6,pass,Pass Incomplete,Browns,2,10,98,98,"{'Browns': 14, 'Steelers': 17}",0,10
+81,3,08:04,52,pass,Pass Complete,Browns,3,10,98,98,"{'Browns': 14, 'Steelers': 17}",0,11
+82,3,07:12,46,run,Run,Browns,1,10,98,25,"{'Browns': 21, 'Steelers': 17}",17,11
+83,3,06:26,35,pass,Pass Complete (Big Play),Steelers,1,10,25,57,"{'Browns': 21, 'Steelers': 17}",32,10
+84,3,05:51,9,pass,Pass Incomplete,Steelers,2,10,57,57,"{'Browns': 21, 'Steelers': 17}",0,10
+85,3,05:42,8,pass,Pass Incomplete,Steelers,3,10,57,57,"{'Browns': 21, 'Steelers': 17}",0,11
+86,3,05:34,45,run,Run,Steelers,1,10,57,70,"{'Browns': 21, 'Steelers': 17}",13,11
+87,3,04:49,40,run,Run,Steelers,1,10,70,84,"{'Browns': 21, 'Steelers': 17}",14,11
+88,3,04:09,39,pass,Pass Complete,Steelers,2,10,84,84,"{'Browns': 21, 'Steelers': 17}",0,11
+89,3,03:30,35,pass,Pass Complete,Steelers,3,10,84,84,"{'Browns': 21, 'Steelers': 17}",0,10
+90,3,02:55,50,run,Run,Steelers,1,10,84,97,"{'Browns': 21, 'Steelers': 17}",13,10
+91,3,02:05,7,pass,Pass Incomplete,Steelers,2,10,97,97,"{'Browns': 21, 'Steelers': 17}",0,10
+92,3,01:58,9,pass,Pass Incomplete,Steelers,3,10,97,97,"{'Browns': 21, 'Steelers': 17}",0,11
+93,3,01:49,46,run,Run,Steelers,1,10,97,25,"{'Browns': 21, 'Steelers': 24}",17,11
+94,3,01:03,33,run,Run,Browns,1,10,25,40,"{'Browns': 21, 'Steelers': 24}",15,10
+95,3,00:30,41,pass,Pass Complete (Big Play),Browns,1,10,40,59,"{'Browns': 21, 'Steelers': 24}",19,10
+96,4,15:00,42,pass,Pass Complete,Browns,2,10,59,59,"{'Browns': 21, 'Steelers': 24}",0,11
+97,4,14:18,50,run,Run,Browns,1,10,59,77,"{'Browns': 21, 'Steelers': 24}",18,11
+98,4,13:28,30,run,Run,Browns,1,10,77,92,"{'Browns': 21, 'Steelers': 24}",15,11
+99,4,12:58,48,run,Run,Browns,1,10,92,25,"{'Browns': 28, 'Steelers': 24}",11,11
+100,4,12:10,7,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Browns': 28, 'Steelers': 24}",0,11
+101,4,12:03,7,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Browns': 28, 'Steelers': 24}",0,11
+102,4,11:56,9,pass,Pass Incomplete,Steelers,4,10,25,25,"{'Browns': 28, 'Steelers': 24}",0,11
+103,4,11:47,7,punt,Punt Touchback,Steelers,1,10,25,20,"{'Browns': 28, 'Steelers': 24}",0,11
+104,4,11:40,42,run,Run,Browns,1,10,20,37,"{'Browns': 28, 'Steelers': 24}",17,11
+105,4,10:58,32,run,Run,Browns,1,10,37,50,"{'Browns': 28, 'Steelers': 24}",13,11
+106,4,10:26,47,pass,Pass Complete,Browns,2,10,50,50,"{'Browns': 28, 'Steelers': 24}",0,11
+107,4,09:39,8,pass,Pass Incomplete,Browns,3,10,50,50,"{'Browns': 28, 'Steelers': 24}",0,10
+108,4,09:31,47,run,Run,Browns,1,10,50,65,"{'Browns': 28, 'Steelers': 24}",15,10
+109,4,08:44,46,run,Run,Browns,1,10,65,78,"{'Browns': 28, 'Steelers': 24}",13,10
+110,4,07:58,45,run,Run,Browns,1,10,78,92,"{'Browns': 28, 'Steelers': 24}",14,11
+111,4,07:13,9,pass,Pass Incomplete,Browns,2,10,92,92,"{'Browns': 28, 'Steelers': 24}",0,11
+112,4,07:04,47,run,Run,Browns,1,10,92,25,"{'Browns': 35, 'Steelers': 24}",16,11
+113,4,06:17,32,run,Run,Steelers,1,10,25,36,"{'Browns': 35, 'Steelers': 24}",11,11
+114,4,05:45,9,pass,Pass Incomplete,Steelers,2,10,36,36,"{'Browns': 35, 'Steelers': 24}",0,11
+115,4,05:36,30,run,Run,Steelers,1,10,36,46,"{'Browns': 35, 'Steelers': 24}",10,10
+116,4,05:06,44,pass,Pass Complete,Steelers,2,10,46,46,"{'Browns': 35, 'Steelers': 24}",0,11
+117,4,04:22,7,pass,Pass Incomplete,Steelers,3,10,46,46,"{'Browns': 35, 'Steelers': 24}",0,10
+118,4,04:15,30,run,Run,Steelers,4,5,46,51,"{'Browns': 35, 'Steelers': 24}",5,11
+119,4,03:45,6,punt,Punt Touchback,Steelers,1,10,51,20,"{'Browns': 35, 'Steelers': 24}",0,11
+120,4,03:39,7,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 35, 'Steelers': 24}",0,10
+121,4,03:32,33,run,Run,Browns,1,10,20,37,"{'Browns': 35, 'Steelers': 24}",17,11
+122,4,02:59,39,run,Run,Browns,1,10,37,53,"{'Browns': 35, 'Steelers': 24}",16,11
+123,4,02:20,7,pass,Pass Incomplete,Browns,2,10,53,53,"{'Browns': 35, 'Steelers': 24}",0,11
+124,4,02:13,7,pass,Pass Incomplete,Browns,3,10,53,53,"{'Browns': 35, 'Steelers': 24}",0,11
+125,4,02:06,49,run,Run,Browns,4,6,53,57,"{'Browns': 35, 'Steelers': 24}",4,11
+126,4,01:17,9,kick,Field Goal Missed,Browns,1,10,57,25,"{'Browns': 35, 'Steelers': 24}",0,12
+127,4,01:08,39,pass,Pass Complete (Big Play),Steelers,1,10,25,52,"{'Browns': 35, 'Steelers': 24}",27,11
+128,4,00:29,31,run,Run,Steelers,2,2,52,60,"{'Browns': 35, 'Steelers': 24}",8,11

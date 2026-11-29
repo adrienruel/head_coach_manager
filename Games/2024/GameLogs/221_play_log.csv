@@ -1,0 +1,135 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 0, 'Lions': 0}",0,11
+2,1,14:53,5,pass,Pass Incomplete,Cardinals,3,10,25,25,"{'Cardinals': 0, 'Lions': 0}",0,10
+3,1,14:48,47,run,Run,Cardinals,1,10,25,41,"{'Cardinals': 0, 'Lions': 0}",16,10
+4,1,14:01,10,pass,Pass Incomplete,Cardinals,2,10,41,41,"{'Cardinals': 0, 'Lions': 0}",0,11
+5,1,13:51,46,pass,Pass Complete,Cardinals,3,10,41,41,"{'Cardinals': 0, 'Lions': 0}",0,10
+6,1,13:05,36,run,Run,Cardinals,4,4,41,47,"{'Cardinals': 0, 'Lions': 0}",6,11
+7,1,12:29,5,punt,Punt Touchback,Cardinals,1,10,47,20,"{'Cardinals': 0, 'Lions': 0}",0,11
+8,1,12:24,35,pass,Pass Complete,Lions,2,10,20,20,"{'Cardinals': 0, 'Lions': 0}",0,11
+9,1,11:49,39,run,Run,Lions,3,6,20,24,"{'Cardinals': 0, 'Lions': 0}",4,10
+10,1,11:10,40,pass,Pass Complete,Lions,4,6,24,24,"{'Cardinals': 0, 'Lions': 0}",0,11
+11,1,10:30,6,punt,Punt landed at 99,Lions,1,10,24,1,"{'Cardinals': 0, 'Lions': 0}",0,11
+12,1,10:24,30,run,Run,Cardinals,1,10,1,14,"{'Cardinals': 0, 'Lions': 0}",13,11
+13,1,09:54,7,pass,Pass Incomplete,Cardinals,2,10,14,14,"{'Cardinals': 0, 'Lions': 0}",0,10
+14,1,09:47,40,run,Run,Cardinals,3,3,14,21,"{'Cardinals': 0, 'Lions': 0}",7,11
+15,1,09:07,36,run,Run,Cardinals,1,10,21,29,"{'Cardinals': 0, 'Lions': 0}",8,12
+16,1,08:31,38,pass,Pass Complete,Cardinals,2,5,29,34,"{'Cardinals': 0, 'Lions': 0}",5,11
+17,1,07:53,32,run,Run,Cardinals,1,10,34,41,"{'Cardinals': 0, 'Lions': 0}",7,12
+18,1,07:21,7,pass,Pass Incomplete,Cardinals,2,10,41,41,"{'Cardinals': 0, 'Lions': 0}",0,11
+19,1,07:14,37,run,Run,Cardinals,1,10,41,53,"{'Cardinals': 0, 'Lions': 0}",12,11
+20,1,06:37,5,pass,Pass Incomplete,Cardinals,2,10,53,53,"{'Cardinals': 0, 'Lions': 0}",0,10
+21,1,06:32,8,pass,Pass Incomplete,Cardinals,3,10,53,53,"{'Cardinals': 0, 'Lions': 0}",0,10
+22,1,06:24,8,pass,Pass Incomplete,Cardinals,4,10,53,53,"{'Cardinals': 0, 'Lions': 0}",0,10
+23,1,06:16,5,punt,Punt Touchback,Cardinals,1,10,53,20,"{'Cardinals': 0, 'Lions': 0}",0,11
+24,1,06:11,5,pass,Pass Incomplete,Lions,2,10,20,20,"{'Cardinals': 0, 'Lions': 0}",0,10
+25,1,06:06,49,run,Run,Lions,1,10,20,35,"{'Cardinals': 0, 'Lions': 0}",15,10
+26,1,05:17,42,pass,Pass Complete,Lions,2,10,35,35,"{'Cardinals': 0, 'Lions': 0}",0,11
+27,1,04:35,35,run,Run,Lions,3,3,35,42,"{'Cardinals': 0, 'Lions': 0}",7,11
+28,1,04:00,9,pass,Pass Incomplete,Lions,4,3,42,42,"{'Cardinals': 0, 'Lions': 0}",0,12
+29,1,03:51,6,punt,Punt Touchback,Lions,1,10,42,20,"{'Cardinals': 0, 'Lions': 0}",0,22
+30,1,03:45,8,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 0, 'Lions': 0}",0,10
+31,1,03:37,5,pass,Pass Incomplete,Cardinals,3,10,20,20,"{'Cardinals': 0, 'Lions': 0}",0,11
+32,1,03:32,8,pass,Pass Incomplete,Cardinals,4,10,20,20,"{'Cardinals': 0, 'Lions': 0}",0,10
+33,1,03:24,6,punt,Punt landed at 84,Cardinals,1,10,20,16,"{'Cardinals': 0, 'Lions': 0}",0,11
+34,1,03:18,37,run,Run,Lions,1,10,16,28,"{'Cardinals': 0, 'Lions': 0}",12,11
+35,1,02:41,44,run,Run,Lions,2,3,28,35,"{'Cardinals': 0, 'Lions': 0}",7,11
+36,1,01:57,51,pass,Pass Complete,Lions,3,3,35,35,"{'Cardinals': 0, 'Lions': 0}",0,11
+37,1,01:06,40,run,Run,Lions,1,10,35,43,"{'Cardinals': 0, 'Lions': 0}",8,12
+38,1,00:26,6,pass,Pass Incomplete,Lions,2,10,43,43,"{'Cardinals': 0, 'Lions': 0}",0,10
+39,1,00:20,47,pass,Pass Complete,Lions,3,10,43,43,"{'Cardinals': 0, 'Lions': 0}",0,11
+40,2,15:00,47,run,Run,Lions,4,4,43,49,"{'Cardinals': 0, 'Lions': 0}",6,11
+41,2,14:13,6,punt,Punt Touchback,Lions,1,10,49,20,"{'Cardinals': 0, 'Lions': 0}",0,11
+42,2,14:07,10,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 0, 'Lions': 0}",0,11
+43,2,13:57,30,run,Run,Cardinals,3,3,20,27,"{'Cardinals': 0, 'Lions': 0}",7,11
+44,2,13:27,9,pass,Pass Incomplete,Cardinals,4,3,27,27,"{'Cardinals': 0, 'Lions': 0}",0,11
+45,2,13:18,6,punt,Punt landed at 93,Cardinals,1,10,27,7,"{'Cardinals': 0, 'Lions': 0}",0,11
+46,2,13:12,10,pass,Pass Incomplete,Lions,2,10,7,7,"{'Cardinals': 0, 'Lions': 0}",0,10
+47,2,13:02,9,pass,Pass Incomplete,Lions,3,10,7,7,"{'Cardinals': 0, 'Lions': 0}",0,11
+48,2,12:53,7,pass,Pass Incomplete,Lions,4,10,7,7,"{'Cardinals': 0, 'Lions': 0}",0,10
+49,2,12:46,8,punt,Punt landed at 95,Lions,1,10,7,5,"{'Cardinals': 0, 'Lions': 0}",0,10
+50,2,12:38,5,pass,Pass Incomplete,Cardinals,2,10,5,5,"{'Cardinals': 0, 'Lions': 0}",0,10
+51,2,12:33,47,pass,Pass Complete,Cardinals,3,10,5,5,"{'Cardinals': 0, 'Lions': 0}",0,10
+52,2,11:46,5,pass,Pass Incomplete,Cardinals,4,10,5,5,"{'Cardinals': 0, 'Lions': 0}",0,11
+53,2,11:41,6,punt,Punt landed at 69,Cardinals,1,10,5,31,"{'Cardinals': 0, 'Lions': 0}",0,11
+54,2,11:35,30,run,Run,Lions,2,3,31,38,"{'Cardinals': 0, 'Lions': 0}",7,10
+55,2,11:05,9,pass,Pass Incomplete,Lions,3,3,38,38,"{'Cardinals': 0, 'Lions': 0}",0,11
+56,2,10:56,49,pass,Pass Complete,Lions,1,10,38,43,"{'Cardinals': 0, 'Lions': 0}",5,12
+57,2,10:07,44,run,Run,Lions,1,10,43,55,"{'Cardinals': 0, 'Lions': 0}",12,11
+58,2,09:23,32,run,Run,Lions,1,10,55,67,"{'Cardinals': 0, 'Lions': 0}",12,11
+59,2,08:51,7,pass,Pass Incomplete,Lions,2,10,67,67,"{'Cardinals': 0, 'Lions': 0}",0,11
+60,2,08:44,9,pass,Pass Incomplete,Lions,3,10,67,67,"{'Cardinals': 0, 'Lions': 0}",0,11
+61,2,08:35,10,pass,Pass Incomplete,Lions,4,10,67,67,"{'Cardinals': 0, 'Lions': 0}",0,10
+62,2,08:25,7,kick,Field Goal Good,Lions,1,10,67,25,"{'Cardinals': 0, 'Lions': 3}",0,11
+63,2,08:18,40,run,Run,Cardinals,2,1,25,34,"{'Cardinals': 0, 'Lions': 3}",9,11
+64,2,07:38,41,run,Run,Cardinals,1,10,34,53,"{'Cardinals': 0, 'Lions': 3}",19,22
+65,2,06:57,38,run,Run,Cardinals,1,10,53,64,"{'Cardinals': 0, 'Lions': 3}",11,10
+66,2,06:19,30,run,Run,Cardinals,1,10,64,76,"{'Cardinals': 0, 'Lions': 3}",12,11
+67,2,05:49,50,run,Run,Cardinals,1,10,76,88,"{'Cardinals': 0, 'Lions': 3}",12,10
+68,2,04:59,6,pass,Pass Incomplete,Cardinals,2,10,88,88,"{'Cardinals': 0, 'Lions': 3}",0,10
+69,2,04:53,36,run,Run,Cardinals,1,10,88,25,"{'Cardinals': 7, 'Lions': 3}",16,10
+70,2,04:17,49,pass,Pass Complete,Lions,2,10,25,25,"{'Cardinals': 7, 'Lions': 3}",0,10
+71,2,03:28,55,pass,Pass Complete,Lions,3,3,25,32,"{'Cardinals': 7, 'Lions': 3}",7,11
+72,2,02:33,36,run,Run,Lions,1,10,32,43,"{'Cardinals': 7, 'Lions': 3}",11,22
+73,2,01:57,5,pass,Pass Incomplete,Lions,2,10,43,43,"{'Cardinals': 7, 'Lions': 3}",0,11
+74,2,01:52,39,run,Run,Lions,1,10,43,66,"{'Cardinals': 7, 'Lions': 3}",23,11
+75,2,01:13,48,pass,Pass Complete,Lions,2,10,66,66,"{'Cardinals': 7, 'Lions': 3}",0,11
+76,2,00:25,52,pass,Pass Complete (Big Play),Lions,1,10,66,25,"{'Cardinals': 7, 'Lions': 10}",35,11
+77,3,15:00,50,pass,Pass Complete,Cardinals,2,8,25,27,"{'Cardinals': 7, 'Lions': 10}",2,11
+78,3,14:10,46,pass,Pass Complete,Cardinals,3,8,27,27,"{'Cardinals': 7, 'Lions': 10}",0,11
+79,3,13:24,36,run,Run,Cardinals,1,10,27,38,"{'Cardinals': 7, 'Lions': 10}",11,11
+80,3,12:48,46,run,Run,Cardinals,2,5,38,43,"{'Cardinals': 7, 'Lions': 10}",5,11
+81,3,12:02,45,pass,Pass Complete,Cardinals,3,5,43,43,"{'Cardinals': 7, 'Lions': 10}",0,11
+82,3,11:17,10,pass,Pass Incomplete,Cardinals,4,5,43,43,"{'Cardinals': 7, 'Lions': 10}",0,11
+83,3,11:07,7,punt,Punt Touchback,Cardinals,1,10,43,20,"{'Cardinals': 7, 'Lions': 10}",0,12
+84,3,11:00,9,pass,Pass Incomplete,Lions,2,10,20,20,"{'Cardinals': 7, 'Lions': 10}",0,11
+85,3,10:51,42,run,Run,Lions,1,10,20,30,"{'Cardinals': 7, 'Lions': 10}",10,10
+86,3,10:09,49,run,Run,Lions,2,1,30,39,"{'Cardinals': 7, 'Lions': 10}",9,11
+87,3,09:20,32,run,Run,Lions,1,10,39,50,"{'Cardinals': 7, 'Lions': 10}",11,12
+88,3,08:48,37,run,Run,Lions,1,10,50,64,"{'Cardinals': 7, 'Lions': 10}",14,10
+89,3,08:11,51,pass,Pass Complete,Lions,2,10,64,64,"{'Cardinals': 7, 'Lions': 10}",0,10
+90,3,07:20,55,pass,Pass Complete,Lions,3,10,64,64,"{'Cardinals': 7, 'Lions': 10}",0,11
+91,3,06:25,40,pass,Pass Complete,Lions,4,10,64,64,"{'Cardinals': 7, 'Lions': 10}",0,10
+92,3,05:45,10,kick,Field Goal Good,Lions,1,10,64,25,"{'Cardinals': 7, 'Lions': 13}",0,10
+93,3,05:35,40,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 7, 'Lions': 13}",0,10
+94,3,04:55,51,pass,Pass Complete,Cardinals,3,10,25,25,"{'Cardinals': 7, 'Lions': 13}",0,11
+95,3,04:04,7,pass,Pass Incomplete,Cardinals,4,10,25,25,"{'Cardinals': 7, 'Lions': 13}",0,10
+96,3,03:57,6,punt,Punt landed at 90,Cardinals,1,10,25,10,"{'Cardinals': 7, 'Lions': 13}",0,11
+97,3,03:51,10,pass,Pass Incomplete,Lions,2,10,10,10,"{'Cardinals': 7, 'Lions': 13}",0,11
+98,3,03:41,55,pass,Pass Complete,Lions,3,10,10,10,"{'Cardinals': 7, 'Lions': 13}",0,11
+99,3,02:46,6,pass,Pass Incomplete,Lions,4,10,10,10,"{'Cardinals': 7, 'Lions': 13}",0,11
+100,3,02:40,5,punt,Punt Touchback,Lions,1,10,10,20,"{'Cardinals': 7, 'Lions': 13}",0,11
+101,3,02:35,47,pass,Pass Complete,Cardinals,2,10,20,20,"{'Cardinals': 7, 'Lions': 13}",0,11
+102,3,01:48,36,pass,Pass Complete,Cardinals,3,10,20,20,"{'Cardinals': 7, 'Lions': 13}",0,11
+103,3,01:12,42,run,Run,Cardinals,1,10,20,35,"{'Cardinals': 7, 'Lions': 13}",15,11
+104,3,00:30,7,pass,Pass Incomplete,Cardinals,2,10,35,35,"{'Cardinals': 7, 'Lions': 13}",0,11
+105,3,00:23,32,run,Run,Cardinals,1,10,35,46,"{'Cardinals': 7, 'Lions': 13}",11,11
+106,4,15:00,48,pass,Pass Complete,Cardinals,2,10,46,46,"{'Cardinals': 7, 'Lions': 13}",0,10
+107,4,14:12,46,pass,Pass Complete,Cardinals,3,10,46,46,"{'Cardinals': 7, 'Lions': 13}",0,11
+108,4,13:26,6,pass,Pass Incomplete,Cardinals,4,10,46,46,"{'Cardinals': 7, 'Lions': 13}",0,11
+109,4,13:20,9,punt,Punt Touchback,Cardinals,1,10,46,20,"{'Cardinals': 7, 'Lions': 13}",0,11
+110,4,13:11,49,run,Run,Lions,1,10,20,32,"{'Cardinals': 7, 'Lions': 13}",12,10
+111,4,12:22,54,pass,Pass Complete,Lions,2,10,32,32,"{'Cardinals': 7, 'Lions': 13}",0,11
+112,4,11:28,30,run,Run,Lions,1,10,32,44,"{'Cardinals': 7, 'Lions': 13}",12,11
+113,4,10:58,30,run,Run,Lions,2,9,44,45,"{'Cardinals': 7, 'Lions': 13}",1,10
+114,4,10:28,36,run,Run,Lions,1,10,45,57,"{'Cardinals': 7, 'Lions': 13}",12,11
+115,4,09:52,37,run,Run,Lions,1,10,57,67,"{'Cardinals': 7, 'Lions': 13}",10,11
+116,4,09:15,6,pass,Pass Incomplete,Lions,2,10,67,67,"{'Cardinals': 7, 'Lions': 13}",0,10
+117,4,09:09,39,run,Run,Lions,1,10,67,78,"{'Cardinals': 7, 'Lions': 13}",11,11
+118,4,08:30,40,pass,Pass Complete,Lions,2,10,78,78,"{'Cardinals': 7, 'Lions': 13}",0,11
+119,4,07:50,43,run,Run,Lions,1,10,78,90,"{'Cardinals': 7, 'Lions': 13}",12,11
+120,4,07:07,50,run,Run,Lions,2,1,90,99,"{'Cardinals': 7, 'Lions': 13}",9,10
+121,4,06:17,33,run,Run,Lions,1,10,99,25,"{'Cardinals': 7, 'Lions': 20}",16,11
+122,4,05:44,53,pass,Pass Complete (Big Play),Cardinals,1,10,25,56,"{'Cardinals': 7, 'Lions': 20}",31,11
+123,4,04:51,32,run,Run,Cardinals,1,10,56,68,"{'Cardinals': 7, 'Lions': 20}",12,11
+124,4,04:19,7,pass,Pass Incomplete,Cardinals,2,10,68,68,"{'Cardinals': 7, 'Lions': 20}",0,10
+125,4,04:12,7,pass,Pass Incomplete,Cardinals,3,10,68,68,"{'Cardinals': 7, 'Lions': 20}",0,11
+126,4,04:05,10,pass,Pass Incomplete,Cardinals,4,10,68,68,"{'Cardinals': 7, 'Lions': 20}",0,10
+127,4,03:55,6,kick,Field Goal Good,Cardinals,1,10,68,25,"{'Cardinals': 10, 'Lions': 20}",0,10
+128,4,03:49,7,pass,Pass Incomplete,Lions,2,10,25,25,"{'Cardinals': 10, 'Lions': 20}",0,11
+129,4,03:42,45,run,Run,Lions,3,2,25,33,"{'Cardinals': 10, 'Lions': 20}",8,11
+130,4,02:57,46,run,Run,Lions,1,10,33,50,"{'Cardinals': 10, 'Lions': 20}",17,22
+131,4,02:11,41,run,Run,Lions,1,10,50,67,"{'Cardinals': 10, 'Lions': 20}",17,11
+132,4,01:30,50,run,Run,Lions,1,10,67,85,"{'Cardinals': 10, 'Lions': 20}",18,11
+133,4,00:40,10,pass,Pass Incomplete,Lions,2,10,85,85,"{'Cardinals': 10, 'Lions': 20}",0,11
+134,4,00:30,45,run,Run,Lions,1,10,85,96,"{'Cardinals': 10, 'Lions': 20}",11,11

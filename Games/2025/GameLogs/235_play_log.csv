@@ -1,0 +1,117 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 0, 'Buccaneers': 0}",0,11
+2,1,14:51,5,pass,Pass Incomplete,Saints,3,10,25,25,"{'Saints': 0, 'Buccaneers': 0}",0,11
+3,1,14:46,37,pass,Pass Complete (Big Play),Saints,1,10,25,51,"{'Saints': 0, 'Buccaneers': 0}",26,10
+4,1,14:09,5,pass,Pass Incomplete,Saints,2,10,51,51,"{'Saints': 0, 'Buccaneers': 0}",0,11
+5,1,14:04,45,run,Run,Saints,1,10,51,61,"{'Saints': 0, 'Buccaneers': 0}",10,11
+6,1,13:19,47,pass,Pass Complete,Saints,2,10,61,61,"{'Saints': 0, 'Buccaneers': 0}",0,11
+7,1,12:32,36,run,Run,Saints,3,2,61,69,"{'Saints': 0, 'Buccaneers': 0}",8,11
+8,1,11:56,5,pass,Pass Incomplete,Saints,4,2,69,69,"{'Saints': 0, 'Buccaneers': 0}",0,22
+9,1,11:51,50,run,Run,Saints,1,10,69,81,"{'Saints': 0, 'Buccaneers': 0}",12,12
+10,1,11:01,46,run,Run,Saints,1,10,81,94,"{'Saints': 0, 'Buccaneers': 0}",13,10
+11,1,10:15,10,pass,Pass Incomplete,Saints,2,10,94,94,"{'Saints': 0, 'Buccaneers': 0}",0,11
+12,1,10:05,5,pass,Pass Incomplete,Saints,3,10,94,94,"{'Saints': 0, 'Buccaneers': 0}",0,11
+13,1,10:00,45,run,Run,Saints,1,10,94,25,"{'Saints': 7, 'Buccaneers': 0}",19,10
+14,1,09:15,38,pass,Pass Complete,Buccaneers,2,7,25,28,"{'Saints': 7, 'Buccaneers': 0}",3,11
+15,1,08:37,30,run,Run,Buccaneers,1,10,28,40,"{'Saints': 7, 'Buccaneers': 0}",12,11
+16,1,08:07,36,run,Run,Buccaneers,1,10,40,54,"{'Saints': 7, 'Buccaneers': 0}",14,11
+17,1,07:31,38,pass,Pass Complete,Buccaneers,2,10,54,54,"{'Saints': 7, 'Buccaneers': 0}",0,11
+18,1,06:53,39,run,Run,Buccaneers,1,10,54,67,"{'Saints': 7, 'Buccaneers': 0}",13,11
+19,1,06:14,35,run,Run,Buccaneers,2,3,67,74,"{'Saints': 7, 'Buccaneers': 0}",7,11
+20,1,05:39,53,pass,Pass Complete (Big Play),Buccaneers,1,10,74,25,"{'Saints': 7, 'Buccaneers': 7}",48,11
+21,1,04:46,9,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 7, 'Buccaneers': 7}",0,10
+22,1,04:37,7,pass,Pass Incomplete,Saints,3,10,25,25,"{'Saints': 7, 'Buccaneers': 7}",0,10
+23,1,04:30,6,pass,Pass Incomplete,Saints,4,10,25,25,"{'Saints': 7, 'Buccaneers': 7}",0,11
+24,1,04:24,9,punt,Punt Touchback,Saints,1,10,25,20,"{'Saints': 7, 'Buccaneers': 7}",0,10
+25,1,04:15,40,pass,Pass Complete,Buccaneers,2,9,20,21,"{'Saints': 7, 'Buccaneers': 7}",1,10
+26,1,03:35,48,run,Run,Buccaneers,1,10,21,35,"{'Saints': 7, 'Buccaneers': 7}",14,11
+27,1,02:47,46,run,Run,Buccaneers,1,10,35,49,"{'Saints': 7, 'Buccaneers': 7}",14,10
+28,1,02:01,51,pass,Pass Complete,Buccaneers,2,10,49,49,"{'Saints': 7, 'Buccaneers': 7}",0,11
+29,1,01:10,34,run,Run,Buccaneers,1,10,49,66,"{'Saints': 7, 'Buccaneers': 7}",17,11
+30,1,00:36,35,run,Run,Buccaneers,1,10,66,79,"{'Saints': 7, 'Buccaneers': 7}",13,11
+31,1,00:01,10,pass,Pass Incomplete,Buccaneers,2,10,79,79,"{'Saints': 7, 'Buccaneers': 7}",0,11
+32,2,15:00,45,pass,Pass Complete,Buccaneers,3,10,79,79,"{'Saints': 7, 'Buccaneers': 7}",0,11
+33,2,14:15,48,run,Run,Buccaneers,1,10,79,94,"{'Saints': 7, 'Buccaneers': 7}",15,11
+34,2,13:27,9,pass,Pass Incomplete,Buccaneers,2,10,94,94,"{'Saints': 7, 'Buccaneers': 7}",0,11
+35,2,13:18,41,run,Run,Buccaneers,1,10,94,25,"{'Saints': 7, 'Buccaneers': 14}",14,10
+36,2,12:37,45,run,Run,Saints,1,10,25,39,"{'Saints': 7, 'Buccaneers': 14}",14,11
+37,2,11:52,32,run,Run,Saints,2,1,39,48,"{'Saints': 7, 'Buccaneers': 14}",9,10
+38,2,11:20,35,run,Run,Saints,1,10,48,66,"{'Saints': 7, 'Buccaneers': 14}",18,22
+39,2,10:45,46,pass,Pass Complete,Saints,2,10,66,66,"{'Saints': 7, 'Buccaneers': 14}",0,10
+40,2,09:59,37,pass,Pass Complete,Saints,3,10,66,66,"{'Saints': 7, 'Buccaneers': 14}",0,11
+41,2,09:22,40,pass,Pass Complete,Saints,4,10,66,66,"{'Saints': 7, 'Buccaneers': 14}",0,11
+42,2,08:42,9,kick,Field Goal Missed,Saints,1,10,66,25,"{'Saints': 7, 'Buccaneers': 14}",0,10
+43,2,08:33,46,run,Run,Buccaneers,1,10,25,38,"{'Saints': 7, 'Buccaneers': 14}",13,10
+44,2,07:47,42,pass,Pass Complete,Buccaneers,2,10,38,38,"{'Saints': 7, 'Buccaneers': 14}",0,10
+45,2,07:05,44,run,Run,Buccaneers,1,10,38,56,"{'Saints': 7, 'Buccaneers': 14}",18,10
+46,2,06:21,8,pass,Pass Incomplete,Buccaneers,2,10,56,56,"{'Saints': 7, 'Buccaneers': 14}",0,11
+47,2,06:13,6,pass,Pass Incomplete,Buccaneers,3,10,56,56,"{'Saints': 7, 'Buccaneers': 14}",0,11
+48,2,06:07,50,run,Run,Buccaneers,1,10,56,73,"{'Saints': 7, 'Buccaneers': 14}",17,10
+49,2,05:17,6,pass,Pass Incomplete,Buccaneers,2,10,73,73,"{'Saints': 7, 'Buccaneers': 14}",0,11
+50,2,05:11,48,pass,Pass Complete,Buccaneers,3,7,73,76,"{'Saints': 7, 'Buccaneers': 14}",3,11
+51,2,04:23,55,pass,Pass Complete (Big Play),Buccaneers,1,10,76,25,"{'Saints': 7, 'Buccaneers': 21}",39,11
+52,2,03:28,7,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 7, 'Buccaneers': 21}",0,11
+53,2,03:21,43,run,Run,Saints,1,10,25,41,"{'Saints': 7, 'Buccaneers': 21}",16,11
+54,2,02:38,7,pass,Pass Incomplete,Saints,2,10,41,41,"{'Saints': 7, 'Buccaneers': 21}",0,10
+55,2,02:31,9,pass,Pass Incomplete,Saints,3,10,41,41,"{'Saints': 7, 'Buccaneers': 21}",0,10
+56,2,02:22,39,run,Run,Saints,1,10,41,52,"{'Saints': 7, 'Buccaneers': 21}",11,11
+57,2,01:43,45,run,Run,Saints,1,10,52,71,"{'Saints': 7, 'Buccaneers': 21}",19,11
+58,2,00:58,47,run,Run,Saints,1,10,71,83,"{'Saints': 7, 'Buccaneers': 21}",12,11
+59,2,00:11,35,pass,Pass Complete,Saints,2,10,83,83,"{'Saints': 7, 'Buccaneers': 21}",0,11
+60,3,15:00,55,pass,Pass Complete,Saints,3,10,83,83,"{'Saints': 7, 'Buccaneers': 21}",0,10
+61,3,14:05,33,run,Run,Saints,1,10,83,25,"{'Saints': 14, 'Buccaneers': 21}",17,10
+62,3,13:32,45,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Saints': 14, 'Buccaneers': 21}",0,11
+63,3,12:47,54,pass,Pass Complete,Buccaneers,3,10,25,25,"{'Saints': 14, 'Buccaneers': 21}",0,10
+64,3,11:53,43,pass,Pass Complete,Buccaneers,4,10,25,25,"{'Saints': 14, 'Buccaneers': 21}",0,11
+65,3,11:10,8,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Saints': 14, 'Buccaneers': 21}",0,10
+66,3,11:02,49,pass,Pass Complete,Saints,2,10,20,20,"{'Saints': 14, 'Buccaneers': 21}",0,11
+67,3,10:13,48,run,Run,Saints,1,10,20,37,"{'Saints': 14, 'Buccaneers': 21}",17,10
+68,3,09:25,9,pass,Pass Incomplete,Saints,2,10,37,37,"{'Saints': 14, 'Buccaneers': 21}",0,11
+69,3,09:16,43,pass,Pass Complete,Saints,3,10,37,37,"{'Saints': 14, 'Buccaneers': 21}",0,11
+70,3,08:33,48,pass,Pass Complete (Big Play),Saints,1,10,37,62,"{'Saints': 14, 'Buccaneers': 21}",25,10
+71,3,07:45,37,run,Run,Saints,1,10,62,80,"{'Saints': 14, 'Buccaneers': 21}",18,11
+72,3,07:08,50,run,Run,Saints,1,10,80,97,"{'Saints': 14, 'Buccaneers': 21}",17,11
+73,3,06:18,46,run,Run,Saints,1,10,97,25,"{'Saints': 21, 'Buccaneers': 21}",13,11
+74,3,05:32,46,run,Run,Buccaneers,1,10,25,42,"{'Saints': 21, 'Buccaneers': 21}",17,10
+75,3,04:46,40,run,Run,Buccaneers,1,10,42,56,"{'Saints': 21, 'Buccaneers': 21}",14,11
+76,3,04:06,31,run,Run,Buccaneers,1,10,56,76,"{'Saints': 21, 'Buccaneers': 21}",20,11
+77,3,03:35,46,run,Run,Buccaneers,1,10,76,90,"{'Saints': 21, 'Buccaneers': 21}",14,11
+78,3,02:49,44,pass,Pass Complete,Buccaneers,2,10,90,90,"{'Saints': 21, 'Buccaneers': 21}",0,10
+79,3,02:05,34,run,Run,Buccaneers,1,10,90,25,"{'Saints': 21, 'Buccaneers': 28}",13,10
+80,3,01:31,5,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 21, 'Buccaneers': 28}",0,11
+81,3,01:26,41,pass,Pass Complete,Saints,3,10,25,25,"{'Saints': 21, 'Buccaneers': 28}",0,10
+82,3,00:45,55,pass,Pass Complete,Saints,4,10,25,25,"{'Saints': 21, 'Buccaneers': 28}",0,10
+83,4,15:00,9,punt,Punt Touchback,Saints,1,10,25,20,"{'Saints': 21, 'Buccaneers': 28}",0,11
+84,4,14:51,8,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Saints': 21, 'Buccaneers': 28}",0,11
+85,4,14:43,7,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Saints': 21, 'Buccaneers': 28}",0,11
+86,4,14:36,31,run,Run,Buccaneers,1,10,20,33,"{'Saints': 21, 'Buccaneers': 28}",13,10
+87,4,14:05,7,pass,Pass Incomplete,Buccaneers,2,10,33,33,"{'Saints': 21, 'Buccaneers': 28}",0,10
+88,4,13:58,10,pass,Pass Incomplete,Buccaneers,3,10,33,33,"{'Saints': 21, 'Buccaneers': 28}",0,11
+89,4,13:48,32,run,Run,Buccaneers,1,10,33,45,"{'Saints': 21, 'Buccaneers': 28}",12,11
+90,4,13:16,46,run,Run,Buccaneers,1,10,45,58,"{'Saints': 21, 'Buccaneers': 28}",13,11
+91,4,12:30,7,pass,Pass Incomplete,Buccaneers,2,10,58,58,"{'Saints': 21, 'Buccaneers': 28}",0,11
+92,4,12:23,51,pass,Pass Complete (Big Play),Buccaneers,1,10,58,77,"{'Saints': 21, 'Buccaneers': 28}",19,11
+93,4,11:32,37,pass,Pass Complete (Big Play),Buccaneers,1,10,77,25,"{'Saints': 21, 'Buccaneers': 35}",36,10
+94,4,10:55,49,run,Run,Saints,1,10,25,37,"{'Saints': 21, 'Buccaneers': 35}",12,10
+95,4,10:06,47,pass,Pass Complete,Saints,2,10,37,37,"{'Saints': 21, 'Buccaneers': 35}",0,10
+96,4,09:19,5,pass,Pass Incomplete,Saints,3,10,37,37,"{'Saints': 21, 'Buccaneers': 35}",0,11
+97,4,09:14,7,pass,Pass Incomplete,Saints,4,10,37,37,"{'Saints': 21, 'Buccaneers': 35}",0,11
+98,4,09:07,6,punt,Punt Touchback,Saints,1,10,37,20,"{'Saints': 21, 'Buccaneers': 35}",0,11
+99,4,09:01,9,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Saints': 21, 'Buccaneers': 35}",0,11
+100,4,08:52,6,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Saints': 21, 'Buccaneers': 35}",0,11
+101,4,08:46,6,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Saints': 21, 'Buccaneers': 35}",0,10
+102,4,08:40,8,punt,Punt Touchback,Buccaneers,1,10,20,20,"{'Saints': 21, 'Buccaneers': 35}",0,10
+103,4,08:32,42,run,Run,Saints,1,10,20,33,"{'Saints': 21, 'Buccaneers': 35}",13,11
+104,4,07:50,48,run,Run,Saints,1,10,33,48,"{'Saints': 21, 'Buccaneers': 35}",15,11
+105,4,07:02,48,pass,Pass Complete (Big Play),Saints,1,10,48,69,"{'Saints': 21, 'Buccaneers': 35}",21,11
+106,4,06:14,45,run,Run,Saints,1,10,69,80,"{'Saints': 21, 'Buccaneers': 35}",11,10
+107,4,05:29,49,pass,Pass Complete,Saints,2,10,80,80,"{'Saints': 21, 'Buccaneers': 35}",0,11
+108,4,04:40,38,pass,Pass Complete,Saints,3,10,80,80,"{'Saints': 21, 'Buccaneers': 35}",0,11
+109,4,04:02,33,run,Run,Saints,4,4,80,86,"{'Saints': 21, 'Buccaneers': 35}",6,11
+110,4,03:29,10,kick,Field Goal Good,Saints,1,10,86,25,"{'Saints': 24, 'Buccaneers': 35}",0,11
+111,4,03:19,9,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Saints': 24, 'Buccaneers': 35}",0,11
+112,4,03:10,37,run,Run,Buccaneers,1,10,25,45,"{'Saints': 24, 'Buccaneers': 35}",20,11
+113,4,02:33,43,run,Run,Buccaneers,1,10,45,63,"{'Saints': 24, 'Buccaneers': 35}",18,10
+114,4,01:50,42,run,Run,Buccaneers,1,10,63,78,"{'Saints': 24, 'Buccaneers': 35}",15,10
+115,4,01:08,48,run,Run,Buccaneers,1,10,78,96,"{'Saints': 24, 'Buccaneers': 35}",18,11
+116,4,00:20,32,run,Run,Buccaneers,1,10,96,25,"{'Saints': 24, 'Buccaneers': 42}",15,11

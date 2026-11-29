@@ -1,0 +1,140 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,run,Run,Bengals,1,10,25,37,"{'Bengals': 0, 'Jets': 0}",12,11
+2,1,14:16,41,run,Run,Bengals,1,10,37,50,"{'Bengals': 0, 'Jets': 0}",13,11
+3,1,13:35,40,run,Run,Bengals,1,10,50,61,"{'Bengals': 0, 'Jets': 0}",11,11
+4,1,12:55,36,run,Run,Bengals,1,10,61,74,"{'Bengals': 0, 'Jets': 0}",13,10
+5,1,12:19,38,run,Run,Bengals,1,10,74,87,"{'Bengals': 0, 'Jets': 0}",13,10
+6,1,11:41,45,pass,Pass Complete,Bengals,2,10,87,87,"{'Bengals': 0, 'Jets': 0}",0,11
+7,1,10:56,5,pass,Pass Incomplete,Bengals,3,10,87,87,"{'Bengals': 0, 'Jets': 0}",0,11
+8,1,10:51,54,pass,Pass Complete,Bengals,4,10,87,87,"{'Bengals': 0, 'Jets': 0}",0,11
+9,1,09:57,5,kick,Field Goal Good,Bengals,1,10,87,25,"{'Bengals': 3, 'Jets': 0}",0,11
+10,1,09:52,37,pass,Pass Complete,Jets,2,10,25,25,"{'Bengals': 3, 'Jets': 0}",0,11
+11,1,09:15,45,run,Run,Jets,3,4,25,31,"{'Bengals': 3, 'Jets': 0}",6,11
+12,1,08:30,39,run,Run,Jets,1,10,31,39,"{'Bengals': 3, 'Jets': 0}",8,11
+13,1,07:51,7,pass,Pass Incomplete,Jets,2,10,39,39,"{'Bengals': 3, 'Jets': 0}",0,11
+14,1,07:44,9,pass,Pass Incomplete,Jets,3,10,39,39,"{'Bengals': 3, 'Jets': 0}",0,11
+15,1,07:35,52,pass,Pass Complete,Jets,4,10,39,39,"{'Bengals': 3, 'Jets': 0}",0,10
+16,1,06:43,5,punt,Punt Touchback,Jets,1,10,39,20,"{'Bengals': 3, 'Jets': 0}",0,11
+17,1,06:38,49,run,Run,Bengals,1,10,20,33,"{'Bengals': 3, 'Jets': 0}",13,10
+18,1,05:49,54,pass,Pass Complete (Big Play),Bengals,1,10,33,68,"{'Bengals': 3, 'Jets': 0}",35,11
+19,1,04:55,5,pass,Pass Incomplete,Bengals,2,10,68,68,"{'Bengals': 3, 'Jets': 0}",0,11
+20,1,04:50,45,run,Run,Bengals,1,10,68,83,"{'Bengals': 3, 'Jets': 0}",15,11
+21,1,04:05,6,pass,Pass Incomplete,Bengals,2,10,83,83,"{'Bengals': 3, 'Jets': 0}",0,11
+22,1,03:59,41,run,Run,Bengals,1,10,83,25,"{'Bengals': 10, 'Jets': 0}",17,10
+23,1,03:18,35,run,Run,Jets,1,10,25,37,"{'Bengals': 10, 'Jets': 0}",12,11
+24,1,02:43,8,pass,Pass Incomplete,Jets,2,10,37,37,"{'Bengals': 10, 'Jets': 0}",0,10
+25,1,02:35,10,pass,Pass Incomplete,Jets,3,10,37,37,"{'Bengals': 10, 'Jets': 0}",0,11
+26,1,02:25,49,run,Run,Jets,1,10,37,51,"{'Bengals': 10, 'Jets': 0}",14,10
+27,1,01:36,31,run,Run,Jets,1,10,51,63,"{'Bengals': 10, 'Jets': 0}",12,11
+28,1,01:05,47,run,Run,Jets,1,10,63,79,"{'Bengals': 10, 'Jets': 0}",16,10
+29,1,00:18,47,run,Run,Jets,1,10,79,89,"{'Bengals': 10, 'Jets': 0}",10,10
+30,2,15:00,31,run,Run,Jets,1,10,89,25,"{'Bengals': 10, 'Jets': 7}",15,11
+31,2,14:29,51,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 10, 'Jets': 7}",0,11
+32,2,13:38,7,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Bengals': 10, 'Jets': 7}",0,11
+33,2,13:31,7,pass,Pass Incomplete,Bengals,4,10,25,25,"{'Bengals': 10, 'Jets': 7}",0,11
+34,2,13:24,5,punt,Punt Touchback,Bengals,1,10,25,20,"{'Bengals': 10, 'Jets': 7}",0,11
+35,2,13:19,6,pass,Pass Incomplete,Jets,2,10,20,20,"{'Bengals': 10, 'Jets': 7}",0,10
+36,2,13:13,34,run,Run,Jets,1,10,20,32,"{'Bengals': 10, 'Jets': 7}",12,11
+37,2,12:39,48,pass,Pass Complete (Big Play),Jets,1,10,32,66,"{'Bengals': 10, 'Jets': 7}",34,10
+38,2,11:51,10,pass,Pass Incomplete,Jets,2,10,66,66,"{'Bengals': 10, 'Jets': 7}",0,10
+39,2,11:41,38,pass,Pass Complete,Jets,3,10,66,66,"{'Bengals': 10, 'Jets': 7}",0,11
+40,2,11:03,42,pass,Pass Complete,Jets,4,10,66,66,"{'Bengals': 10, 'Jets': 7}",0,11
+41,2,10:21,8,kick,Field Goal Missed,Jets,1,10,66,25,"{'Bengals': 10, 'Jets': 7}",0,11
+42,2,10:13,33,run,Run,Bengals,1,10,25,35,"{'Bengals': 10, 'Jets': 7}",10,11
+43,2,09:40,43,pass,Pass Complete,Bengals,2,10,35,35,"{'Bengals': 10, 'Jets': 7}",0,10
+44,2,08:57,38,pass,Pass Complete,Bengals,3,10,35,35,"{'Bengals': 10, 'Jets': 7}",0,11
+45,2,08:19,7,pass,Pass Incomplete,Bengals,4,10,35,35,"{'Bengals': 10, 'Jets': 7}",0,11
+46,2,08:12,6,punt,Punt Touchback,Bengals,1,10,35,20,"{'Bengals': 10, 'Jets': 7}",0,10
+47,2,08:06,10,pass,Pass Incomplete,Jets,2,10,20,20,"{'Bengals': 10, 'Jets': 7}",0,11
+48,2,07:56,31,run,Run,Jets,1,10,20,36,"{'Bengals': 10, 'Jets': 7}",16,11
+49,2,07:25,10,pass,Pass Incomplete,Jets,2,10,36,36,"{'Bengals': 10, 'Jets': 7}",0,10
+50,2,07:15,10,pass,Pass Incomplete,Jets,3,10,36,36,"{'Bengals': 10, 'Jets': 7}",0,11
+51,2,07:05,7,pass,Pass Incomplete,Jets,4,10,36,36,"{'Bengals': 10, 'Jets': 7}",0,11
+52,2,06:58,5,punt,Punt Touchback,Jets,1,10,36,20,"{'Bengals': 10, 'Jets': 7}",0,11
+53,2,06:53,38,pass,Pass Complete,Bengals,1,10,20,30,"{'Bengals': 10, 'Jets': 7}",10,11
+54,2,06:15,45,pass,Pass Complete,Bengals,2,10,30,30,"{'Bengals': 10, 'Jets': 7}",0,10
+55,2,05:30,39,pass,Pass Complete (Big Play),Bengals,1,10,30,66,"{'Bengals': 10, 'Jets': 7}",36,10
+56,2,04:51,43,run,Run,Bengals,2,2,66,74,"{'Bengals': 10, 'Jets': 7}",8,11
+57,2,04:08,38,pass,Pass Complete (Big Play),Bengals,1,10,74,98,"{'Bengals': 10, 'Jets': 7}",24,11
+58,2,03:30,30,run,Run,Bengals,1,10,98,25,"{'Bengals': 17, 'Jets': 7}",11,11
+59,2,03:00,7,pass,Pass Incomplete,Jets,2,10,25,25,"{'Bengals': 17, 'Jets': 7}",0,11
+60,2,02:53,30,run,Run,Jets,1,10,25,36,"{'Bengals': 17, 'Jets': 7}",11,11
+61,2,02:23,41,pass,Pass Complete,Jets,2,10,36,36,"{'Bengals': 17, 'Jets': 7}",0,11
+62,2,01:42,8,pass,Pass Incomplete,Jets,3,10,36,36,"{'Bengals': 17, 'Jets': 7}",0,11
+63,2,01:34,46,run,Run,Jets,1,10,36,49,"{'Bengals': 17, 'Jets': 7}",13,10
+64,2,00:48,36,run,Run,Jets,1,10,49,65,"{'Bengals': 17, 'Jets': 7}",16,11
+65,2,00:12,44,run,Run,Jets,1,10,65,77,"{'Bengals': 17, 'Jets': 7}",12,11
+66,3,15:00,44,run,Run,Jets,2,2,77,85,"{'Bengals': 17, 'Jets': 7}",8,10
+67,3,14:16,5,pass,Pass Incomplete,Jets,3,2,85,85,"{'Bengals': 17, 'Jets': 7}",0,11
+68,3,14:11,46,run,Run,Jets,1,10,85,96,"{'Bengals': 17, 'Jets': 7}",11,12
+69,3,13:25,48,run,Run,Jets,1,10,96,25,"{'Bengals': 17, 'Jets': 14}",10,11
+70,3,12:37,36,pass,Pass Complete (Big Play),Bengals,1,10,25,51,"{'Bengals': 17, 'Jets': 14}",26,11
+71,3,12:01,6,pass,Pass Incomplete,Bengals,2,10,51,51,"{'Bengals': 17, 'Jets': 14}",0,11
+72,3,11:55,47,run,Run,Bengals,3,2,51,59,"{'Bengals': 17, 'Jets': 14}",8,10
+73,3,11:08,9,pass,Pass Incomplete,Bengals,4,2,59,59,"{'Bengals': 17, 'Jets': 14}",0,11
+74,3,10:59,8,pass,Pass Incomplete,Bengals,1,10,59,41,"{'Bengals': 17, 'Jets': 14}",0,12
+75,3,10:51,5,pass,Pass Incomplete,Jets,2,10,41,41,"{'Bengals': 17, 'Jets': 14}",0,11
+76,3,10:46,9,pass,Pass Incomplete,Jets,3,10,41,41,"{'Bengals': 17, 'Jets': 14}",0,11
+77,3,10:37,41,pass,Pass Complete (Big Play),Jets,1,10,41,56,"{'Bengals': 17, 'Jets': 14}",15,11
+78,3,09:56,36,pass,Pass Complete,Jets,2,10,56,56,"{'Bengals': 17, 'Jets': 14}",0,11
+79,3,09:20,44,pass,Pass Complete,Jets,3,10,56,56,"{'Bengals': 17, 'Jets': 14}",0,11
+80,3,08:36,36,run,Run,Jets,4,1,56,65,"{'Bengals': 17, 'Jets': 14}",9,11
+81,3,08:00,50,pass,Pass Complete,Jets,1,10,65,35,"{'Bengals': 17, 'Jets': 14}",0,12
+82,3,07:10,9,pass,Pass Incomplete,Bengals,2,10,35,35,"{'Bengals': 17, 'Jets': 14}",0,11
+83,3,07:01,10,pass,Pass Incomplete,Bengals,3,10,35,35,"{'Bengals': 17, 'Jets': 14}",0,11
+84,3,06:51,31,run,Run,Bengals,1,10,35,53,"{'Bengals': 17, 'Jets': 14}",18,11
+85,3,06:20,5,pass,Pass Incomplete,Bengals,2,10,53,53,"{'Bengals': 17, 'Jets': 14}",0,11
+86,3,06:15,43,pass,Pass Complete (Big Play),Bengals,1,10,53,80,"{'Bengals': 17, 'Jets': 14}",27,11
+87,3,05:32,6,pass,Pass Incomplete,Bengals,2,10,80,80,"{'Bengals': 17, 'Jets': 14}",0,10
+88,3,05:26,8,pass,Pass Incomplete,Bengals,3,10,80,80,"{'Bengals': 17, 'Jets': 14}",0,10
+89,3,05:18,42,pass,Pass Complete,Bengals,4,10,80,80,"{'Bengals': 17, 'Jets': 14}",0,10
+90,3,04:36,10,kick,Field Goal Good,Bengals,1,10,80,25,"{'Bengals': 20, 'Jets': 14}",0,11
+91,3,04:26,48,pass,Pass Complete,Jets,2,10,25,25,"{'Bengals': 20, 'Jets': 14}",0,10
+92,3,03:38,41,run,Run,Jets,1,10,25,36,"{'Bengals': 20, 'Jets': 14}",11,11
+93,3,02:57,34,run,Run,Jets,2,1,36,45,"{'Bengals': 20, 'Jets': 14}",9,10
+94,3,02:23,38,run,Run,Jets,1,10,45,58,"{'Bengals': 20, 'Jets': 14}",13,11
+95,3,01:45,9,pass,Pass Incomplete,Jets,2,10,58,58,"{'Bengals': 20, 'Jets': 14}",0,11
+96,3,01:36,48,run,Run,Jets,1,10,58,68,"{'Bengals': 20, 'Jets': 14}",10,11
+97,3,00:48,47,run,Run,Jets,1,10,68,81,"{'Bengals': 20, 'Jets': 14}",13,11
+98,3,00:01,47,pass,Pass Complete,Jets,2,10,81,81,"{'Bengals': 20, 'Jets': 14}",0,10
+99,4,15:00,39,pass,Pass Complete,Jets,3,9,81,82,"{'Bengals': 20, 'Jets': 14}",1,10
+100,4,14:21,50,pass,Pass Complete,Jets,4,9,82,82,"{'Bengals': 20, 'Jets': 14}",0,11
+101,4,13:31,5,kick,Field Goal Good,Jets,1,10,82,25,"{'Bengals': 20, 'Jets': 17}",0,11
+102,4,13:26,5,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 20, 'Jets': 17}",0,11
+103,4,13:21,7,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Bengals': 20, 'Jets': 17}",0,11
+104,4,13:14,35,run,Run,Bengals,1,10,25,42,"{'Bengals': 20, 'Jets': 17}",17,10
+105,4,12:39,38,run,Run,Bengals,1,10,42,56,"{'Bengals': 20, 'Jets': 17}",14,11
+106,4,12:01,53,pass,Pass Complete,Bengals,2,10,56,56,"{'Bengals': 20, 'Jets': 17}",0,11
+107,4,11:08,5,pass,Pass Incomplete,Bengals,3,10,56,56,"{'Bengals': 20, 'Jets': 17}",0,11
+108,4,11:03,7,pass,Pass Incomplete,Bengals,4,10,56,56,"{'Bengals': 20, 'Jets': 17}",0,11
+109,4,10:56,9,kick,Field Goal Missed,Bengals,1,10,56,25,"{'Bengals': 20, 'Jets': 17}",0,11
+110,4,10:47,6,pass,Pass Incomplete,Jets,2,10,25,25,"{'Bengals': 20, 'Jets': 17}",0,11
+111,4,10:41,8,pass,Pass Incomplete,Jets,3,10,25,25,"{'Bengals': 20, 'Jets': 17}",0,11
+112,4,10:33,38,pass,Pass Complete,Jets,4,10,25,25,"{'Bengals': 20, 'Jets': 17}",0,11
+113,4,09:55,8,punt,Punt Touchback,Jets,1,10,25,20,"{'Bengals': 20, 'Jets': 17}",0,10
+114,4,09:47,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+115,4,09:39,7,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+116,4,09:32,6,pass,Pass Incomplete,Bengals,4,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+117,4,09:26,5,punt,Punt Touchback,Bengals,1,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+118,4,09:21,39,pass,Pass Complete,Jets,2,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+119,4,08:42,38,pass,Pass Complete,Jets,3,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+120,4,08:04,38,run,Run,Jets,1,10,20,33,"{'Bengals': 20, 'Jets': 17}",13,11
+121,4,07:26,8,pass,Pass Incomplete,Jets,2,10,33,33,"{'Bengals': 20, 'Jets': 17}",0,11
+122,4,07:18,38,pass,Pass Complete,Jets,3,10,33,33,"{'Bengals': 20, 'Jets': 17}",0,11
+123,4,06:40,46,pass,Pass Complete,Jets,4,10,33,33,"{'Bengals': 20, 'Jets': 17}",0,11
+124,4,05:54,9,punt,Punt Touchback,Jets,1,10,33,20,"{'Bengals': 20, 'Jets': 17}",0,11
+125,4,05:45,9,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+126,4,05:36,41,pass,Pass Complete,Bengals,3,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+127,4,04:55,44,run,Run,Bengals,4,3,20,27,"{'Bengals': 20, 'Jets': 17}",7,11
+128,4,04:11,6,punt,Punt Touchback,Bengals,1,10,27,20,"{'Bengals': 20, 'Jets': 17}",0,11
+129,4,04:05,8,pass,Pass Incomplete,Jets,2,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+130,4,03:57,9,pass,Pass Incomplete,Jets,3,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+131,4,03:48,48,pass,Pass Complete,Jets,4,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+132,4,03:00,5,punt,Punt Touchback,Jets,1,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+133,4,02:55,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+134,4,02:47,5,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+135,4,02:42,53,pass,Pass Complete,Bengals,4,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+136,4,01:49,8,punt,Punt Touchback,Bengals,1,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+137,4,01:41,54,pass,Pass Complete,Jets,2,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,10
+138,4,00:47,7,pass,Pass Incomplete,Jets,3,10,20,20,"{'Bengals': 20, 'Jets': 17}",0,11
+139,4,00:40,42,run,Run,Jets,1,10,20,36,"{'Bengals': 20, 'Jets': 17}",16,11

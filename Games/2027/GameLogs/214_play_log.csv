@@ -1,0 +1,116 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,run,Run,Packers,2,2,25,33,"{'Packers': 0, 'Cardinals': 0}",8,10
+2,1,14:22,42,run,Run,Packers,1,10,33,50,"{'Packers': 0, 'Cardinals': 0}",17,22
+3,1,13:40,33,run,Run,Packers,1,10,50,61,"{'Packers': 0, 'Cardinals': 0}",11,11
+4,1,13:07,35,run,Run,Packers,2,1,61,70,"{'Packers': 0, 'Cardinals': 0}",9,11
+5,1,12:32,10,pass,Pass Incomplete,Packers,3,1,70,70,"{'Packers': 0, 'Cardinals': 0}",0,11
+6,1,12:22,30,run,Run,Packers,1,10,70,77,"{'Packers': 0, 'Cardinals': 0}",7,11
+7,1,11:52,8,pass,Pass Incomplete,Packers,2,10,77,77,"{'Packers': 0, 'Cardinals': 0}",0,10
+8,1,11:44,53,pass,Pass Complete,Packers,3,10,77,77,"{'Packers': 0, 'Cardinals': 0}",0,11
+9,1,10:51,34,run,Run,Packers,1,10,77,87,"{'Packers': 0, 'Cardinals': 0}",10,11
+10,1,10:17,32,run,Run,Packers,2,1,87,96,"{'Packers': 0, 'Cardinals': 0}",9,11
+11,1,09:45,55,pass,Pass Complete,Packers,1,10,96,98,"{'Packers': 0, 'Cardinals': 0}",2,12
+12,1,08:50,50,run,Run,Packers,1,10,98,25,"{'Packers': 7, 'Cardinals': 0}",14,11
+13,1,08:00,7,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Packers': 7, 'Cardinals': 0}",0,10
+14,1,07:53,37,run,Run,Cardinals,1,10,25,42,"{'Packers': 7, 'Cardinals': 0}",17,10
+15,1,07:16,32,run,Run,Cardinals,1,10,42,53,"{'Packers': 7, 'Cardinals': 0}",11,10
+16,1,06:44,45,pass,Pass Complete,Cardinals,2,10,53,53,"{'Packers': 7, 'Cardinals': 0}",0,11
+17,1,05:59,55,pass,Pass Complete,Cardinals,3,10,53,53,"{'Packers': 7, 'Cardinals': 0}",0,11
+18,1,05:04,41,run,Run,Cardinals,1,10,53,67,"{'Packers': 7, 'Cardinals': 0}",14,11
+19,1,04:23,9,pass,Pass Incomplete,Cardinals,2,10,67,67,"{'Packers': 7, 'Cardinals': 0}",0,11
+20,1,04:14,38,run,Run,Cardinals,1,10,67,81,"{'Packers': 7, 'Cardinals': 0}",14,11
+21,1,03:36,32,run,Run,Cardinals,1,10,81,93,"{'Packers': 7, 'Cardinals': 0}",12,10
+22,1,03:04,45,pass,Pass Complete,Cardinals,2,10,93,93,"{'Packers': 7, 'Cardinals': 0}",0,11
+23,1,02:19,40,run,Run,Cardinals,1,10,93,25,"{'Packers': 7, 'Cardinals': 7}",10,11
+24,1,01:39,50,run,Run,Packers,1,10,25,41,"{'Packers': 7, 'Cardinals': 7}",16,10
+25,1,00:49,39,run,Run,Packers,1,10,41,52,"{'Packers': 7, 'Cardinals': 7}",11,11
+26,1,00:10,41,run,Run,Packers,2,5,52,57,"{'Packers': 7, 'Cardinals': 7}",5,11
+27,2,15:00,53,pass,Pass Complete,Packers,3,5,57,57,"{'Packers': 7, 'Cardinals': 7}",0,11
+28,2,14:07,34,run,Run,Packers,1,10,57,65,"{'Packers': 7, 'Cardinals': 7}",8,11
+29,2,13:33,10,pass,Pass Incomplete,Packers,2,10,65,65,"{'Packers': 7, 'Cardinals': 7}",0,10
+30,2,13:23,37,run,Run,Packers,3,7,65,68,"{'Packers': 7, 'Cardinals': 7}",3,11
+31,2,12:46,36,run,Run,Packers,1,10,68,78,"{'Packers': 7, 'Cardinals': 7}",10,11
+32,2,12:10,35,pass,Pass Complete,Packers,2,10,78,78,"{'Packers': 7, 'Cardinals': 7}",0,10
+33,2,11:35,43,pass,Pass Complete,Packers,3,10,78,78,"{'Packers': 7, 'Cardinals': 7}",0,10
+34,2,10:52,44,pass,Pass Complete,Packers,4,10,78,78,"{'Packers': 7, 'Cardinals': 7}",0,11
+35,2,10:08,7,kick,Field Goal Good,Packers,1,10,78,25,"{'Packers': 10, 'Cardinals': 7}",0,11
+36,2,10:01,7,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Packers': 10, 'Cardinals': 7}",0,11
+37,2,09:54,9,pass,Pass Incomplete,Cardinals,3,10,25,25,"{'Packers': 10, 'Cardinals': 7}",0,10
+38,2,09:45,37,pass,Pass Complete,Cardinals,4,10,25,25,"{'Packers': 10, 'Cardinals': 7}",0,11
+39,2,09:08,9,punt,Punt landed at 100,Cardinals,1,10,25,0,"{'Packers': 10, 'Cardinals': 7}",0,11
+40,2,08:59,5,pass,Pass Incomplete,Packers,2,10,0,0,"{'Packers': 10, 'Cardinals': 7}",0,11
+41,2,08:54,9,pass,Pass Incomplete,Packers,3,10,0,0,"{'Packers': 10, 'Cardinals': 7}",0,11
+42,2,08:45,48,run,Run,Packers,4,1,0,9,"{'Packers': 10, 'Cardinals': 7}",9,10
+43,2,07:57,10,pass,Pass Incomplete,Packers,1,10,9,91,"{'Packers': 10, 'Cardinals': 7}",0,22
+44,2,07:47,52,pass,Pass Complete,Cardinals,2,10,91,91,"{'Packers': 10, 'Cardinals': 7}",0,11
+45,2,06:55,8,pass,Pass Incomplete,Cardinals,3,10,91,91,"{'Packers': 10, 'Cardinals': 7}",0,11
+46,2,06:47,32,run,Run,Cardinals,1,10,91,25,"{'Packers': 10, 'Cardinals': 14}",17,11
+47,2,06:15,39,run,Run,Packers,1,10,25,37,"{'Packers': 10, 'Cardinals': 14}",12,11
+48,2,05:36,8,pass,Pass Incomplete,Packers,2,10,37,37,"{'Packers': 10, 'Cardinals': 14}",0,10
+49,2,05:28,7,pass,Pass Incomplete,Packers,3,10,37,37,"{'Packers': 10, 'Cardinals': 14}",0,10
+50,2,05:21,52,pass,Pass Complete,Packers,4,10,37,37,"{'Packers': 10, 'Cardinals': 14}",0,10
+51,2,04:29,6,punt,Punt Touchback,Packers,1,10,37,20,"{'Packers': 10, 'Cardinals': 14}",0,11
+52,2,04:23,41,run,Run,Cardinals,1,10,20,31,"{'Packers': 10, 'Cardinals': 14}",11,11
+53,2,03:42,46,pass,Pass Complete,Cardinals,2,10,31,31,"{'Packers': 10, 'Cardinals': 14}",0,11
+54,2,02:56,52,pass,Pass Complete,Cardinals,3,10,31,31,"{'Packers': 10, 'Cardinals': 14}",0,11
+55,2,02:04,46,run,Run,Cardinals,4,2,31,39,"{'Packers': 10, 'Cardinals': 14}",8,10
+56,2,01:18,6,pass,Pass Incomplete,Cardinals,1,10,39,61,"{'Packers': 10, 'Cardinals': 14}",0,12
+57,2,01:12,41,pass,Pass Complete,Packers,2,10,61,61,"{'Packers': 10, 'Cardinals': 14}",0,11
+58,2,00:31,9,pass,Pass Incomplete,Packers,3,10,61,61,"{'Packers': 10, 'Cardinals': 14}",0,11
+59,2,00:22,44,pass,Pass Complete,Packers,4,10,61,61,"{'Packers': 10, 'Cardinals': 14}",0,10
+60,3,15:00,10,kick,Field Goal Missed,Packers,1,10,61,25,"{'Packers': 10, 'Cardinals': 14}",0,11
+61,3,14:50,50,run,Run,Cardinals,1,10,25,36,"{'Packers': 10, 'Cardinals': 14}",11,11
+62,3,14:00,44,pass,Pass Complete,Cardinals,2,10,36,36,"{'Packers': 10, 'Cardinals': 14}",0,11
+63,3,13:16,50,run,Run,Cardinals,1,10,36,49,"{'Packers': 10, 'Cardinals': 14}",13,11
+64,3,12:26,30,run,Run,Cardinals,1,10,49,61,"{'Packers': 10, 'Cardinals': 14}",12,10
+65,3,11:56,10,pass,Pass Incomplete,Cardinals,2,10,61,61,"{'Packers': 10, 'Cardinals': 14}",0,11
+66,3,11:46,5,pass,Pass Incomplete,Cardinals,3,10,61,61,"{'Packers': 10, 'Cardinals': 14}",0,10
+67,3,11:41,43,pass,Pass Complete (Big Play),Cardinals,1,10,61,79,"{'Packers': 10, 'Cardinals': 14}",18,11
+68,3,10:58,6,pass,Pass Incomplete,Cardinals,2,10,79,79,"{'Packers': 10, 'Cardinals': 14}",0,11
+69,3,10:52,7,pass,Pass Incomplete,Cardinals,3,10,79,79,"{'Packers': 10, 'Cardinals': 14}",0,11
+70,3,10:45,10,pass,Pass Incomplete,Cardinals,4,10,79,79,"{'Packers': 10, 'Cardinals': 14}",0,11
+71,3,10:35,6,kick,Field Goal Good,Cardinals,1,10,79,25,"{'Packers': 10, 'Cardinals': 17}",0,11
+72,3,10:29,52,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 10, 'Cardinals': 17}",0,11
+73,3,09:37,44,pass,Pass Complete,Packers,3,10,25,25,"{'Packers': 10, 'Cardinals': 17}",0,11
+74,3,08:53,42,run,Run,Packers,1,10,25,36,"{'Packers': 10, 'Cardinals': 17}",11,11
+75,3,08:11,50,run,Run,Packers,1,10,36,50,"{'Packers': 10, 'Cardinals': 17}",14,11
+76,3,07:21,37,run,Run,Packers,1,10,50,62,"{'Packers': 10, 'Cardinals': 17}",12,11
+77,3,06:44,51,pass,Pass Complete,Packers,2,10,62,62,"{'Packers': 10, 'Cardinals': 17}",0,11
+78,3,05:53,41,pass,Pass Complete,Packers,3,10,62,62,"{'Packers': 10, 'Cardinals': 17}",0,11
+79,3,05:12,39,pass,Pass Complete,Packers,4,10,62,62,"{'Packers': 10, 'Cardinals': 17}",0,10
+80,3,04:33,6,kick,Field Goal Good,Packers,1,10,62,25,"{'Packers': 13, 'Cardinals': 17}",0,11
+81,3,04:27,52,pass,Pass Complete,Cardinals,2,10,25,25,"{'Packers': 13, 'Cardinals': 17}",0,10
+82,3,03:35,41,pass,Pass Complete,Cardinals,3,10,25,25,"{'Packers': 13, 'Cardinals': 17}",0,11
+83,3,02:54,45,run,Run,Cardinals,1,10,25,37,"{'Packers': 13, 'Cardinals': 17}",12,11
+84,3,02:09,45,pass,Pass Complete,Cardinals,2,10,37,37,"{'Packers': 13, 'Cardinals': 17}",0,11
+85,3,01:24,49,run,Run,Cardinals,1,10,37,51,"{'Packers': 13, 'Cardinals': 17}",14,11
+86,3,00:35,42,run,Run,Cardinals,1,10,51,62,"{'Packers': 13, 'Cardinals': 17}",11,11
+87,4,15:00,32,run,Run,Cardinals,2,1,62,71,"{'Packers': 13, 'Cardinals': 17}",9,10
+88,4,14:28,45,run,Run,Cardinals,1,10,71,88,"{'Packers': 13, 'Cardinals': 17}",17,22
+89,4,13:43,41,run,Run,Cardinals,1,10,88,25,"{'Packers': 13, 'Cardinals': 24}",13,10
+90,4,13:02,37,run,Run,Packers,1,10,25,36,"{'Packers': 13, 'Cardinals': 24}",11,11
+91,4,12:25,30,run,Run,Packers,1,10,36,48,"{'Packers': 13, 'Cardinals': 24}",12,11
+92,4,11:55,32,run,Run,Packers,2,1,48,57,"{'Packers': 13, 'Cardinals': 24}",9,11
+93,4,11:23,53,pass,Pass Complete,Packers,3,1,57,57,"{'Packers': 13, 'Cardinals': 24}",0,11
+94,4,10:30,8,pass,Pass Incomplete,Packers,4,1,57,57,"{'Packers': 13, 'Cardinals': 24}",0,11
+95,4,10:22,9,pass,Pass Incomplete,Packers,1,10,57,43,"{'Packers': 13, 'Cardinals': 24}",0,22
+96,4,10:13,8,pass,Pass Incomplete,Cardinals,2,10,43,43,"{'Packers': 13, 'Cardinals': 24}",0,11
+97,4,10:05,52,pass,Pass Complete,Cardinals,3,10,43,43,"{'Packers': 13, 'Cardinals': 24}",0,11
+98,4,09:13,50,pass,Pass Complete,Cardinals,4,8,43,45,"{'Packers': 13, 'Cardinals': 24}",2,10
+99,4,08:23,5,punt,Punt Touchback,Cardinals,1,10,45,20,"{'Packers': 13, 'Cardinals': 24}",0,12
+100,4,08:18,37,run,Run,Packers,1,10,20,34,"{'Packers': 13, 'Cardinals': 24}",14,11
+101,4,07:41,5,pass,Pass Incomplete,Packers,2,10,34,34,"{'Packers': 13, 'Cardinals': 24}",0,11
+102,4,07:36,45,run,Run,Packers,3,1,34,43,"{'Packers': 13, 'Cardinals': 24}",9,10
+103,4,06:51,37,run,Run,Packers,1,10,43,47,"{'Packers': 13, 'Cardinals': 24}",4,12
+104,4,06:14,10,pass,Pass Incomplete,Packers,2,10,47,47,"{'Packers': 13, 'Cardinals': 24}",0,11
+105,4,06:04,35,run,Run,Packers,1,10,47,60,"{'Packers': 13, 'Cardinals': 24}",13,11
+106,4,05:29,41,run,Run,Packers,2,3,60,67,"{'Packers': 13, 'Cardinals': 24}",7,11
+107,4,04:48,35,pass,Pass Complete,Packers,3,3,67,67,"{'Packers': 13, 'Cardinals': 24}",0,11
+108,4,04:13,35,pass,Pass Complete,Packers,4,3,67,67,"{'Packers': 13, 'Cardinals': 24}",0,11
+109,4,03:38,10,kick,Field Goal Good,Packers,1,10,67,25,"{'Packers': 16, 'Cardinals': 24}",0,11
+110,4,03:28,30,run,Run,Cardinals,1,10,25,37,"{'Packers': 16, 'Cardinals': 24}",12,11
+111,4,02:58,49,run,Run,Cardinals,1,10,37,53,"{'Packers': 16, 'Cardinals': 24}",16,10
+112,4,02:09,39,run,Run,Cardinals,1,10,53,64,"{'Packers': 16, 'Cardinals': 24}",11,10
+113,4,01:30,40,run,Run,Cardinals,1,10,64,74,"{'Packers': 16, 'Cardinals': 24}",10,11
+114,4,00:50,42,pass,Pass Complete,Cardinals,2,10,74,74,"{'Packers': 16, 'Cardinals': 24}",0,11
+115,4,00:08,48,pass,Pass Complete,Cardinals,3,10,74,74,"{'Packers': 16, 'Cardinals': 24}",0,11

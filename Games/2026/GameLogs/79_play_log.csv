@@ -1,0 +1,116 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,run,Run,Browns,1,10,25,36,"{'Browns': 0, 'Panthers': 0}",11,11
+2,1,14:22,49,run,Run,Browns,1,10,36,46,"{'Browns': 0, 'Panthers': 0}",10,10
+3,1,13:33,7,pass,Pass Incomplete,Browns,2,10,46,46,"{'Browns': 0, 'Panthers': 0}",0,11
+4,1,13:26,8,pass,Pass Incomplete,Browns,3,10,46,46,"{'Browns': 0, 'Panthers': 0}",0,10
+5,1,13:18,37,pass,Pass Complete (Big Play),Browns,1,10,46,78,"{'Browns': 0, 'Panthers': 0}",32,11
+6,1,12:41,5,pass,Pass Incomplete,Browns,2,10,78,78,"{'Browns': 0, 'Panthers': 0}",0,10
+7,1,12:36,43,pass,Pass Complete,Browns,3,10,78,78,"{'Browns': 0, 'Panthers': 0}",0,11
+8,1,11:53,34,run,Run,Browns,4,1,78,87,"{'Browns': 0, 'Panthers': 0}",9,11
+9,1,11:19,49,run,Run,Browns,1,10,87,25,"{'Browns': 7, 'Panthers': 0}",15,11
+10,1,10:30,42,pass,Pass Complete,Panthers,2,10,25,25,"{'Browns': 7, 'Panthers': 0}",0,11
+11,1,09:48,9,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Browns': 7, 'Panthers': 0}",0,11
+12,1,09:39,9,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Browns': 7, 'Panthers': 0}",0,10
+13,1,09:30,7,punt,Punt Touchback,Panthers,1,10,25,20,"{'Browns': 7, 'Panthers': 0}",0,11
+14,1,09:23,46,run,Run,Browns,1,10,20,35,"{'Browns': 7, 'Panthers': 0}",15,10
+15,1,08:37,44,run,Run,Browns,1,10,35,49,"{'Browns': 7, 'Panthers': 0}",14,11
+16,1,07:53,44,run,Run,Browns,1,10,49,64,"{'Browns': 7, 'Panthers': 0}",15,11
+17,1,07:09,54,pass,Pass Complete,Browns,2,10,64,64,"{'Browns': 7, 'Panthers': 0}",0,11
+18,1,06:15,42,run,Run,Browns,1,10,64,75,"{'Browns': 7, 'Panthers': 0}",11,10
+19,1,05:33,32,run,Run,Browns,1,10,75,87,"{'Browns': 7, 'Panthers': 0}",12,11
+20,1,05:01,7,pass,Pass Incomplete,Browns,2,10,87,87,"{'Browns': 7, 'Panthers': 0}",0,11
+21,1,04:54,49,pass,Pass Complete,Browns,3,10,87,87,"{'Browns': 7, 'Panthers': 0}",0,11
+22,1,04:05,42,run,Run,Browns,1,10,87,97,"{'Browns': 7, 'Panthers': 0}",10,11
+23,1,03:23,34,run,Run,Browns,1,10,97,25,"{'Browns': 14, 'Panthers': 0}",13,11
+24,1,02:49,31,run,Run,Panthers,1,10,25,44,"{'Browns': 14, 'Panthers': 0}",19,11
+25,1,02:18,36,run,Run,Panthers,1,10,44,60,"{'Browns': 14, 'Panthers': 0}",16,11
+26,1,01:42,47,pass,Pass Complete,Panthers,2,10,60,60,"{'Browns': 14, 'Panthers': 0}",0,11
+27,1,00:55,7,pass,Pass Incomplete,Panthers,3,10,60,60,"{'Browns': 14, 'Panthers': 0}",0,11
+28,1,00:48,43,run,Run,Panthers,1,10,60,71,"{'Browns': 14, 'Panthers': 0}",11,11
+29,1,00:05,42,run,Run,Panthers,1,10,71,90,"{'Browns': 14, 'Panthers': 0}",19,11
+30,2,15:00,43,run,Run,Panthers,1,10,90,25,"{'Browns': 14, 'Panthers': 7}",16,11
+31,2,14:17,36,run,Run,Browns,1,10,25,40,"{'Browns': 14, 'Panthers': 7}",15,10
+32,2,13:41,47,pass,Pass Complete,Browns,2,10,40,40,"{'Browns': 14, 'Panthers': 7}",0,11
+33,2,12:54,48,run,Run,Browns,1,10,40,53,"{'Browns': 14, 'Panthers': 7}",13,11
+34,2,12:06,41,run,Run,Browns,1,10,53,70,"{'Browns': 14, 'Panthers': 7}",17,10
+35,2,11:25,49,run,Run,Browns,2,2,70,78,"{'Browns': 14, 'Panthers': 7}",8,11
+36,2,10:36,36,pass,Pass Complete,Browns,3,2,78,78,"{'Browns': 14, 'Panthers': 7}",0,12
+37,2,10:00,55,pass,Pass Complete,Browns,4,2,78,78,"{'Browns': 14, 'Panthers': 7}",0,12
+38,2,09:05,50,run,Run,Browns,1,10,78,86,"{'Browns': 14, 'Panthers': 7}",8,12
+39,2,08:15,7,pass,Pass Incomplete,Browns,2,10,86,86,"{'Browns': 14, 'Panthers': 7}",0,11
+40,2,08:08,35,run,Run,Browns,1,10,86,25,"{'Browns': 21, 'Panthers': 7}",15,10
+41,2,07:33,6,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Browns': 21, 'Panthers': 7}",0,11
+42,2,07:27,49,pass,Pass Complete (Big Play),Panthers,1,10,25,44,"{'Browns': 21, 'Panthers': 7}",19,11
+43,2,06:38,46,run,Run,Panthers,1,10,44,62,"{'Browns': 21, 'Panthers': 7}",18,11
+44,2,05:52,6,pass,Pass Incomplete,Panthers,2,10,62,62,"{'Browns': 21, 'Panthers': 7}",0,10
+45,2,05:46,9,pass,Pass Incomplete,Panthers,3,10,62,62,"{'Browns': 21, 'Panthers': 7}",0,10
+46,2,05:37,36,run,Run,Panthers,1,10,62,76,"{'Browns': 21, 'Panthers': 7}",14,11
+47,2,05:01,8,pass,Pass Incomplete,Panthers,2,10,76,76,"{'Browns': 21, 'Panthers': 7}",0,11
+48,2,04:53,6,pass,Pass Incomplete,Panthers,3,10,76,76,"{'Browns': 21, 'Panthers': 7}",0,11
+49,2,04:47,6,pass,Pass Incomplete,Panthers,4,10,76,76,"{'Browns': 21, 'Panthers': 7}",0,10
+50,2,04:41,10,kick,Field Goal Good,Panthers,1,10,76,25,"{'Browns': 21, 'Panthers': 10}",0,11
+51,2,04:31,8,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 21, 'Panthers': 10}",0,11
+52,2,04:23,32,run,Run,Browns,1,10,25,40,"{'Browns': 21, 'Panthers': 10}",15,11
+53,2,03:51,38,run,Run,Browns,1,10,40,51,"{'Browns': 21, 'Panthers': 10}",11,11
+54,2,03:13,55,pass,Pass Complete,Browns,2,10,51,51,"{'Browns': 21, 'Panthers': 10}",0,11
+55,2,02:18,55,pass,Pass Complete,Browns,3,10,51,51,"{'Browns': 21, 'Panthers': 10}",0,11
+56,2,01:23,53,pass,Pass Complete,Browns,4,10,51,51,"{'Browns': 21, 'Panthers': 10}",0,11
+57,2,00:30,10,punt,Punt Touchback,Browns,1,10,51,20,"{'Browns': 21, 'Panthers': 10}",0,10
+58,2,00:20,49,pass,Pass Complete,Panthers,2,10,20,20,"{'Browns': 21, 'Panthers': 10}",0,10
+59,3,15:00,49,pass,Pass Complete,Panthers,3,10,20,20,"{'Browns': 21, 'Panthers': 10}",0,11
+60,3,14:11,47,pass,Pass Complete (Big Play),Panthers,1,10,20,46,"{'Browns': 21, 'Panthers': 10}",26,11
+61,3,13:24,43,run,Run,Panthers,1,10,46,61,"{'Browns': 21, 'Panthers': 10}",15,10
+62,3,12:41,8,pass,Pass Incomplete,Panthers,2,10,61,61,"{'Browns': 21, 'Panthers': 10}",0,11
+63,3,12:33,6,pass,Pass Incomplete,Panthers,3,10,61,61,"{'Browns': 21, 'Panthers': 10}",0,11
+64,3,12:27,50,run,Run,Panthers,1,10,61,78,"{'Browns': 21, 'Panthers': 10}",17,11
+65,3,11:37,50,run,Run,Panthers,1,10,78,90,"{'Browns': 21, 'Panthers': 10}",12,11
+66,3,10:47,40,pass,Pass Complete,Panthers,2,10,90,90,"{'Browns': 21, 'Panthers': 10}",0,10
+67,3,10:07,10,pass,Pass Incomplete,Panthers,3,10,90,90,"{'Browns': 21, 'Panthers': 10}",0,11
+68,3,09:57,37,pass,Pass Complete,Panthers,4,10,90,90,"{'Browns': 21, 'Panthers': 10}",0,11
+69,3,09:20,10,kick,Field Goal Missed,Panthers,1,10,90,25,"{'Browns': 21, 'Panthers': 10}",0,10
+70,3,09:10,47,run,Run,Browns,1,10,25,39,"{'Browns': 21, 'Panthers': 10}",14,10
+71,3,08:23,5,pass,Pass Incomplete,Browns,2,10,39,39,"{'Browns': 21, 'Panthers': 10}",0,11
+72,3,08:18,31,run,Run,Browns,1,10,39,52,"{'Browns': 21, 'Panthers': 10}",13,11
+73,3,07:47,8,pass,Pass Incomplete,Browns,2,10,52,52,"{'Browns': 21, 'Panthers': 10}",0,11
+74,3,07:39,5,pass,Pass Incomplete,Browns,3,10,52,52,"{'Browns': 21, 'Panthers': 10}",0,11
+75,3,07:34,41,pass,Pass Complete,Browns,4,10,52,52,"{'Browns': 21, 'Panthers': 10}",0,11
+76,3,06:53,6,punt,Punt Touchback,Browns,1,10,52,20,"{'Browns': 21, 'Panthers': 10}",0,11
+77,3,06:47,44,pass,Pass Complete,Panthers,2,10,20,20,"{'Browns': 21, 'Panthers': 10}",0,11
+78,3,06:03,46,run,Run,Panthers,1,10,20,36,"{'Browns': 21, 'Panthers': 10}",16,11
+79,3,05:17,53,pass,Pass Complete (Big Play),Panthers,1,10,36,56,"{'Browns': 21, 'Panthers': 10}",20,11
+80,3,04:24,9,pass,Pass Incomplete,Panthers,2,10,56,56,"{'Browns': 21, 'Panthers': 10}",0,11
+81,3,04:15,41,pass,Pass Complete,Panthers,3,10,56,56,"{'Browns': 21, 'Panthers': 10}",0,10
+82,3,03:34,36,pass,Pass Complete,Panthers,4,10,56,56,"{'Browns': 21, 'Panthers': 10}",0,11
+83,3,02:58,8,kick,Field Goal Good,Panthers,1,10,56,25,"{'Browns': 21, 'Panthers': 13}",0,11
+84,3,02:50,42,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 21, 'Panthers': 13}",0,10
+85,3,02:08,35,run,Run,Browns,3,1,25,34,"{'Browns': 21, 'Panthers': 13}",9,11
+86,3,01:33,30,run,Run,Browns,1,10,34,54,"{'Browns': 21, 'Panthers': 13}",20,11
+87,3,01:03,48,run,Run,Browns,1,10,54,66,"{'Browns': 21, 'Panthers': 13}",12,11
+88,3,00:15,9,pass,Pass Incomplete,Browns,2,10,66,66,"{'Browns': 21, 'Panthers': 13}",0,11
+89,3,00:06,50,pass,Pass Complete,Browns,3,10,66,66,"{'Browns': 21, 'Panthers': 13}",0,11
+90,4,15:00,45,pass,Pass Complete,Browns,4,10,66,66,"{'Browns': 21, 'Panthers': 13}",0,10
+91,4,14:15,9,kick,Field Goal Missed,Browns,1,10,66,25,"{'Browns': 21, 'Panthers': 13}",0,11
+92,4,14:06,55,pass,Pass Complete,Panthers,2,10,25,25,"{'Browns': 21, 'Panthers': 13}",0,11
+93,4,13:11,44,run,Run,Panthers,1,10,25,41,"{'Browns': 21, 'Panthers': 13}",16,11
+94,4,12:27,40,run,Run,Panthers,2,2,41,49,"{'Browns': 21, 'Panthers': 13}",8,11
+95,4,11:47,42,pass,Pass Complete,Panthers,3,2,49,49,"{'Browns': 21, 'Panthers': 13}",0,12
+96,4,11:05,5,pass,Pass Incomplete,Panthers,4,2,49,49,"{'Browns': 21, 'Panthers': 13}",0,11
+97,4,11:00,51,pass,Pass Complete,Panthers,1,10,49,51,"{'Browns': 21, 'Panthers': 13}",0,11
+98,4,10:09,45,pass,Pass Complete (Big Play),Browns,1,10,51,78,"{'Browns': 21, 'Panthers': 13}",27,11
+99,4,09:24,9,pass,Pass Incomplete,Browns,2,10,78,78,"{'Browns': 21, 'Panthers': 13}",0,10
+100,4,09:15,6,pass,Pass Incomplete,Browns,3,10,78,78,"{'Browns': 21, 'Panthers': 13}",0,10
+101,4,09:09,7,pass,Pass Incomplete,Browns,4,10,78,78,"{'Browns': 21, 'Panthers': 13}",0,11
+102,4,09:02,9,kick,Field Goal Good,Browns,1,10,78,25,"{'Browns': 24, 'Panthers': 13}",0,11
+103,4,08:53,10,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Browns': 24, 'Panthers': 13}",0,11
+104,4,08:43,42,run,Run,Panthers,1,10,25,36,"{'Browns': 24, 'Panthers': 13}",11,11
+105,4,08:01,37,run,Run,Panthers,1,10,36,53,"{'Browns': 24, 'Panthers': 13}",17,10
+106,4,07:24,42,run,Run,Panthers,1,10,53,63,"{'Browns': 24, 'Panthers': 13}",10,11
+107,4,06:42,49,pass,Pass Complete,Panthers,2,10,63,63,"{'Browns': 24, 'Panthers': 13}",0,10
+108,4,05:53,50,run,Run,Panthers,1,10,63,74,"{'Browns': 24, 'Panthers': 13}",11,10
+109,4,05:03,37,pass,Pass Complete,Panthers,2,10,74,74,"{'Browns': 24, 'Panthers': 13}",0,11
+110,4,04:26,40,run,Run,Panthers,3,2,74,82,"{'Browns': 24, 'Panthers': 13}",8,10
+111,4,03:46,45,pass,Pass Complete,Panthers,4,2,82,82,"{'Browns': 24, 'Panthers': 13}",0,12
+112,4,03:01,45,run,Run,Panthers,1,10,82,90,"{'Browns': 24, 'Panthers': 13}",8,12
+113,4,02:16,49,run,Run,Panthers,1,10,90,25,"{'Browns': 24, 'Panthers': 20}",10,11
+114,4,01:27,38,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 24, 'Panthers': 20}",0,11
+115,4,00:49,52,pass,Pass Complete,Browns,3,10,25,25,"{'Browns': 24, 'Panthers': 20}",0,11

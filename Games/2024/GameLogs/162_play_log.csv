@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,37,run,Run,Giants,2,4,25,31,"{'Giants': 0, 'Commanders': 0}",6,11
+2,1,14:23,7,pass,Pass Incomplete,Giants,3,4,31,31,"{'Giants': 0, 'Commanders': 0}",0,11
+3,1,14:16,43,pass,Pass Complete,Giants,4,4,31,31,"{'Giants': 0, 'Commanders': 0}",0,12
+4,1,13:33,8,punt,Punt Touchback,Giants,1,10,31,20,"{'Giants': 0, 'Commanders': 0}",0,11
+5,1,13:25,38,run,Run,Commanders,1,10,20,39,"{'Giants': 0, 'Commanders': 0}",19,10
+6,1,12:47,10,pass,Pass Incomplete,Commanders,2,10,39,39,"{'Giants': 0, 'Commanders': 0}",0,11
+7,1,12:37,9,pass,Pass Incomplete,Commanders,3,10,39,39,"{'Giants': 0, 'Commanders': 0}",0,11
+8,1,12:28,47,run,Run,Commanders,1,10,39,51,"{'Giants': 0, 'Commanders': 0}",12,11
+9,1,11:41,5,pass,Pass Incomplete,Commanders,2,10,51,51,"{'Giants': 0, 'Commanders': 0}",0,10
+10,1,11:36,33,run,Run,Commanders,3,2,51,59,"{'Giants': 0, 'Commanders': 0}",8,11
+11,1,11:03,51,pass,Pass Complete (Big Play),Commanders,1,10,59,77,"{'Giants': 0, 'Commanders': 0}",18,12
+12,1,10:12,37,run,Run,Commanders,1,10,77,90,"{'Giants': 0, 'Commanders': 0}",13,11
+13,1,09:35,7,pass,Pass Incomplete,Commanders,2,10,90,90,"{'Giants': 0, 'Commanders': 0}",0,10
+14,1,09:28,44,pass,Pass Complete,Commanders,3,10,90,90,"{'Giants': 0, 'Commanders': 0}",0,11
+15,1,08:44,8,pass,Pass Incomplete,Commanders,4,10,90,90,"{'Giants': 0, 'Commanders': 0}",0,11
+16,1,08:36,6,kick,Field Goal Good,Commanders,1,10,90,25,"{'Giants': 0, 'Commanders': 3}",0,11
+17,1,08:30,9,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 0, 'Commanders': 3}",0,10
+18,1,08:21,8,pass,Pass Incomplete,Giants,3,10,25,25,"{'Giants': 0, 'Commanders': 3}",0,10
+19,1,08:13,48,run,Run,Giants,4,5,25,30,"{'Giants': 0, 'Commanders': 3}",5,11
+20,1,07:25,9,punt,Punt Touchback,Giants,1,10,30,20,"{'Giants': 0, 'Commanders': 3}",0,11
+21,1,07:16,41,run,Run,Commanders,2,3,20,27,"{'Giants': 0, 'Commanders': 3}",7,11
+22,1,06:35,36,pass,Pass Complete (Big Play),Commanders,1,10,27,58,"{'Giants': 0, 'Commanders': 3}",31,11
+23,1,05:59,45,pass,Pass Complete,Commanders,2,10,58,58,"{'Giants': 0, 'Commanders': 3}",0,11
+24,1,05:14,7,pass,Pass Incomplete,Commanders,3,10,58,58,"{'Giants': 0, 'Commanders': 3}",0,11
+25,1,05:07,43,pass,Pass Complete,Commanders,4,10,58,58,"{'Giants': 0, 'Commanders': 3}",0,11
+26,1,04:24,10,kick,Field Goal Good,Commanders,1,10,58,25,"{'Giants': 0, 'Commanders': 6}",0,11
+27,1,04:14,31,run,Run,Giants,1,10,25,38,"{'Giants': 0, 'Commanders': 6}",13,11
+28,1,03:43,44,run,Run,Giants,1,10,38,51,"{'Giants': 0, 'Commanders': 6}",13,11
+29,1,02:59,51,pass,Pass Complete,Giants,2,4,51,57,"{'Giants': 0, 'Commanders': 6}",6,11
+30,1,02:08,6,pass,Pass Incomplete,Giants,3,4,57,57,"{'Giants': 0, 'Commanders': 6}",0,11
+31,1,02:02,51,pass,Pass Complete,Giants,4,4,57,57,"{'Giants': 0, 'Commanders': 6}",0,11
+32,1,01:11,9,kick,Field Goal Missed,Giants,1,10,57,25,"{'Giants': 0, 'Commanders': 6}",0,11
+33,1,01:02,40,run,Run,Commanders,1,10,25,41,"{'Giants': 0, 'Commanders': 6}",16,11
+34,1,00:22,50,run,Run,Commanders,2,2,41,49,"{'Giants': 0, 'Commanders': 6}",8,11
+35,2,15:00,33,run,Run,Commanders,1,10,49,69,"{'Giants': 0, 'Commanders': 6}",20,22
+36,2,14:27,41,pass,Pass Complete,Commanders,2,10,69,69,"{'Giants': 0, 'Commanders': 6}",0,10
+37,2,13:46,9,pass,Pass Incomplete,Commanders,3,10,69,69,"{'Giants': 0, 'Commanders': 6}",0,10
+38,2,13:37,35,pass,Pass Complete,Commanders,4,10,69,69,"{'Giants': 0, 'Commanders': 6}",0,10
+39,2,13:02,5,kick,Field Goal Good,Commanders,1,10,69,25,"{'Giants': 0, 'Commanders': 9}",0,10
+40,2,12:57,10,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 0, 'Commanders': 9}",0,11
+41,2,12:47,31,run,Run,Giants,1,10,25,39,"{'Giants': 0, 'Commanders': 9}",14,10
+42,2,12:16,46,run,Run,Giants,1,10,39,52,"{'Giants': 0, 'Commanders': 9}",13,11
+43,2,11:30,39,pass,Pass Complete,Giants,2,10,52,52,"{'Giants': 0, 'Commanders': 9}",0,10
+44,2,10:51,50,run,Run,Giants,1,10,52,62,"{'Giants': 0, 'Commanders': 9}",10,11
+45,2,10:01,48,pass,Pass Complete,Giants,2,10,62,62,"{'Giants': 0, 'Commanders': 9}",0,10
+46,2,09:13,30,run,Run,Giants,3,5,62,67,"{'Giants': 0, 'Commanders': 9}",5,11
+47,2,08:43,43,run,Run,Giants,1,10,67,75,"{'Giants': 0, 'Commanders': 9}",8,11
+48,2,08:00,45,run,Run,Giants,1,10,75,88,"{'Giants': 0, 'Commanders': 9}",13,11
+49,2,07:15,44,pass,Pass Complete,Giants,2,10,88,88,"{'Giants': 0, 'Commanders': 9}",0,11
+50,2,06:31,54,pass,Pass Complete,Giants,3,10,88,88,"{'Giants': 0, 'Commanders': 9}",0,11
+51,2,05:37,5,pass,Pass Incomplete,Giants,4,10,88,88,"{'Giants': 0, 'Commanders': 9}",0,11
+52,2,05:32,10,kick,Field Goal Missed,Giants,1,10,88,25,"{'Giants': 0, 'Commanders': 9}",0,11
+53,2,05:22,51,pass,Pass Complete,Commanders,2,10,25,25,"{'Giants': 0, 'Commanders': 9}",0,11
+54,2,04:31,40,run,Run,Commanders,1,10,25,37,"{'Giants': 0, 'Commanders': 9}",12,11
+55,2,03:51,42,run,Run,Commanders,1,10,37,48,"{'Giants': 0, 'Commanders': 9}",11,11
+56,2,03:09,8,pass,Pass Incomplete,Commanders,2,10,48,48,"{'Giants': 0, 'Commanders': 9}",0,11
+57,2,03:01,32,run,Run,Commanders,1,10,48,59,"{'Giants': 0, 'Commanders': 9}",11,10
+58,2,02:29,45,pass,Pass Complete,Commanders,2,10,59,59,"{'Giants': 0, 'Commanders': 9}",0,11
+59,2,01:44,45,pass,Pass Complete,Commanders,3,10,59,59,"{'Giants': 0, 'Commanders': 9}",0,11
+60,2,00:59,6,pass,Pass Incomplete,Commanders,4,10,59,59,"{'Giants': 0, 'Commanders': 9}",0,11
+61,2,00:53,10,kick,Field Goal Missed,Commanders,1,10,59,25,"{'Giants': 0, 'Commanders': 9}",0,11
+62,2,00:43,52,pass,Pass Complete,Giants,2,6,25,29,"{'Giants': 0, 'Commanders': 9}",4,11
+63,3,15:00,43,pass,Pass Complete,Giants,3,6,29,29,"{'Giants': 0, 'Commanders': 9}",0,11
+64,3,14:17,5,pass,Pass Incomplete,Giants,4,6,29,29,"{'Giants': 0, 'Commanders': 9}",0,11
+65,3,14:12,8,punt,Punt Touchback,Giants,1,10,29,20,"{'Giants': 0, 'Commanders': 9}",0,11
+66,3,14:04,10,pass,Pass Incomplete,Commanders,2,10,20,20,"{'Giants': 0, 'Commanders': 9}",0,11
+67,3,13:54,30,run,Run,Commanders,1,10,20,36,"{'Giants': 0, 'Commanders': 9}",16,10
+68,3,13:24,50,run,Run,Commanders,2,3,36,43,"{'Giants': 0, 'Commanders': 9}",7,11
+69,3,12:34,8,pass,Pass Incomplete,Commanders,3,3,43,43,"{'Giants': 0, 'Commanders': 9}",0,11
+70,3,12:26,5,pass,Pass Incomplete,Commanders,4,3,43,43,"{'Giants': 0, 'Commanders': 9}",0,22
+71,3,12:21,10,punt,Punt Touchback,Commanders,1,10,43,20,"{'Giants': 0, 'Commanders': 9}",0,12
+72,3,12:11,35,run,Run,Giants,2,1,20,29,"{'Giants': 0, 'Commanders': 9}",9,11
+73,3,11:36,51,pass,Pass Complete,Giants,3,1,29,29,"{'Giants': 0, 'Commanders': 9}",0,12
+74,3,10:45,6,pass,Pass Incomplete,Giants,4,1,29,29,"{'Giants': 0, 'Commanders': 9}",0,12
+75,3,10:39,31,run,Run,Giants,1,10,29,44,"{'Giants': 0, 'Commanders': 9}",15,11
+76,3,10:08,37,pass,Pass Complete,Giants,2,10,44,44,"{'Giants': 0, 'Commanders': 9}",0,11
+77,3,09:31,42,run,Run,Giants,1,10,44,56,"{'Giants': 0, 'Commanders': 9}",12,11
+78,3,08:49,41,run,Run,Giants,2,2,56,64,"{'Giants': 0, 'Commanders': 9}",8,10
+79,3,08:08,10,pass,Pass Incomplete,Giants,3,2,64,64,"{'Giants': 0, 'Commanders': 9}",0,11
+80,3,07:58,36,run,Run,Giants,1,10,64,71,"{'Giants': 0, 'Commanders': 9}",7,11
+81,3,07:22,41,run,Run,Giants,1,10,71,81,"{'Giants': 0, 'Commanders': 9}",10,11
+82,3,06:41,5,pass,Pass Incomplete,Giants,2,10,81,81,"{'Giants': 0, 'Commanders': 9}",0,11
+83,3,06:36,10,pass,Pass Incomplete,Giants,3,10,81,81,"{'Giants': 0, 'Commanders': 9}",0,11
+84,3,06:26,6,pass,Pass Incomplete,Giants,4,10,81,81,"{'Giants': 0, 'Commanders': 9}",0,11
+85,3,06:20,10,kick,Field Goal Good,Giants,1,10,81,25,"{'Giants': 3, 'Commanders': 9}",0,11
+86,3,06:10,7,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Giants': 3, 'Commanders': 9}",0,11
+87,3,06:03,52,pass,Pass Complete,Commanders,3,10,25,25,"{'Giants': 3, 'Commanders': 9}",0,11
+88,3,05:11,31,run,Run,Commanders,1,10,25,48,"{'Giants': 3, 'Commanders': 9}",23,11
+89,3,04:40,44,run,Run,Commanders,1,10,48,61,"{'Giants': 3, 'Commanders': 9}",13,11
+90,3,03:56,9,pass,Pass Incomplete,Commanders,2,10,61,61,"{'Giants': 3, 'Commanders': 9}",0,11
+91,3,03:47,47,run,Run,Commanders,1,10,61,79,"{'Giants': 3, 'Commanders': 9}",18,11
+92,3,03:00,5,pass,Pass Incomplete,Commanders,2,10,79,79,"{'Giants': 3, 'Commanders': 9}",0,10
+93,3,02:55,39,run,Run,Commanders,1,10,79,95,"{'Giants': 3, 'Commanders': 9}",16,11
+94,3,02:16,10,pass,Pass Incomplete,Commanders,2,10,95,95,"{'Giants': 3, 'Commanders': 9}",0,11
+95,3,02:06,42,run,Run,Commanders,1,10,95,25,"{'Giants': 3, 'Commanders': 16}",12,11
+96,3,01:24,38,run,Run,Giants,2,7,25,28,"{'Giants': 3, 'Commanders': 16}",3,11
+97,3,00:46,38,pass,Pass Complete,Giants,3,7,28,28,"{'Giants': 3, 'Commanders': 16}",0,11
+98,3,00:08,42,run,Run,Giants,1,10,28,39,"{'Giants': 3, 'Commanders': 16}",11,11
+99,4,15:00,6,pass,Pass Incomplete,Giants,2,10,39,39,"{'Giants': 3, 'Commanders': 16}",0,11
+100,4,14:54,49,pass,Pass Complete,Giants,3,10,39,39,"{'Giants': 3, 'Commanders': 16}",0,11
+101,4,14:05,45,pass,Pass Complete,Giants,4,10,39,39,"{'Giants': 3, 'Commanders': 16}",0,11
+102,4,13:20,6,punt,Punt Touchback,Giants,1,10,39,20,"{'Giants': 3, 'Commanders': 16}",0,10
+103,4,13:14,49,run,Run,Commanders,2,1,20,29,"{'Giants': 3, 'Commanders': 16}",9,10
+104,4,12:25,5,pass,Pass Incomplete,Commanders,3,1,29,29,"{'Giants': 3, 'Commanders': 16}",0,11
+105,4,12:20,50,pass,Pass Complete,Commanders,4,1,29,29,"{'Giants': 3, 'Commanders': 16}",0,11
+106,4,11:30,49,run,Run,Commanders,1,10,29,32,"{'Giants': 3, 'Commanders': 16}",3,12
+107,4,10:41,36,run,Run,Commanders,1,10,32,49,"{'Giants': 3, 'Commanders': 16}",17,11
+108,4,10:05,37,run,Run,Commanders,2,2,49,57,"{'Giants': 3, 'Commanders': 16}",8,11
+109,4,09:28,42,run,Run,Commanders,1,10,57,72,"{'Giants': 3, 'Commanders': 16}",15,22
+110,4,08:46,34,run,Run,Commanders,2,1,72,81,"{'Giants': 3, 'Commanders': 16}",9,10
+111,4,08:12,5,pass,Pass Incomplete,Commanders,3,1,81,81,"{'Giants': 3, 'Commanders': 16}",0,11
+112,4,08:07,45,run,Run,Commanders,1,10,81,90,"{'Giants': 3, 'Commanders': 16}",9,11
+113,4,07:22,50,run,Run,Commanders,1,10,90,25,"{'Giants': 3, 'Commanders': 23}",11,11
+114,4,06:32,8,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 3, 'Commanders': 23}",0,11
+115,4,06:24,42,pass,Pass Complete,Giants,3,10,25,25,"{'Giants': 3, 'Commanders': 23}",0,11
+116,4,05:42,5,pass,Pass Incomplete,Giants,4,10,25,25,"{'Giants': 3, 'Commanders': 23}",0,11
+117,4,05:37,10,punt,Punt landed at 93,Giants,1,10,25,7,"{'Giants': 3, 'Commanders': 23}",0,11
+118,4,05:27,37,pass,Pass Complete,Commanders,2,10,7,7,"{'Giants': 3, 'Commanders': 23}",0,11
+119,4,04:50,8,pass,Pass Incomplete,Commanders,3,10,7,7,"{'Giants': 3, 'Commanders': 23}",0,11
+120,4,04:42,34,run,Run,Commanders,4,1,7,16,"{'Giants': 3, 'Commanders': 23}",9,11
+121,4,04:08,54,pass,Pass Complete,Commanders,1,10,16,17,"{'Giants': 3, 'Commanders': 23}",1,12
+122,4,03:14,40,pass,Pass Complete,Commanders,2,10,17,17,"{'Giants': 3, 'Commanders': 23}",0,11
+123,4,02:34,9,pass,Pass Incomplete,Commanders,3,10,17,17,"{'Giants': 3, 'Commanders': 23}",0,10
+124,4,02:25,44,pass,Pass Complete,Commanders,4,10,17,17,"{'Giants': 3, 'Commanders': 23}",0,10
+125,4,01:41,10,punt,Punt Touchback,Commanders,1,10,17,20,"{'Giants': 3, 'Commanders': 23}",0,10
+126,4,01:31,38,run,Run,Giants,1,10,20,31,"{'Giants': 3, 'Commanders': 23}",11,11
+127,4,00:53,47,pass,Pass Complete,Giants,2,10,31,31,"{'Giants': 3, 'Commanders': 23}",0,11
+128,4,00:06,31,run,Run,Giants,1,10,31,47,"{'Giants': 3, 'Commanders': 23}",16,10

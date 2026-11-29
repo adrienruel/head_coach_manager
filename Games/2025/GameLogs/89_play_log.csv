@@ -1,0 +1,116 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,pass,Pass Complete,Cardinals,2,7,25,28,"{'Cardinals': 0, 'Browns': 0}",3,10
+2,1,14:11,31,run,Run,Cardinals,1,10,28,38,"{'Cardinals': 0, 'Browns': 0}",10,11
+3,1,13:40,7,pass,Pass Incomplete,Cardinals,2,10,38,38,"{'Cardinals': 0, 'Browns': 0}",0,11
+4,1,13:33,46,run,Run,Cardinals,1,10,38,50,"{'Cardinals': 0, 'Browns': 0}",12,10
+5,1,12:47,6,pass,Pass Incomplete,Cardinals,2,10,50,50,"{'Cardinals': 0, 'Browns': 0}",0,11
+6,1,12:41,53,pass,Pass Complete,Cardinals,3,10,50,50,"{'Cardinals': 0, 'Browns': 0}",0,11
+7,1,11:48,7,pass,Pass Incomplete,Cardinals,4,10,50,50,"{'Cardinals': 0, 'Browns': 0}",0,11
+8,1,11:41,8,punt,Punt Touchback,Cardinals,1,10,50,20,"{'Cardinals': 0, 'Browns': 0}",0,11
+9,1,11:33,38,pass,Pass Complete,Browns,2,10,20,20,"{'Cardinals': 0, 'Browns': 0}",0,11
+10,1,10:55,55,pass,Pass Complete,Browns,3,10,20,20,"{'Cardinals': 0, 'Browns': 0}",0,11
+11,1,10:00,41,run,Run,Browns,1,10,20,31,"{'Cardinals': 0, 'Browns': 0}",11,11
+12,1,09:19,49,run,Run,Browns,1,10,31,45,"{'Cardinals': 0, 'Browns': 0}",14,11
+13,1,08:30,6,pass,Pass Incomplete,Browns,2,10,45,45,"{'Cardinals': 0, 'Browns': 0}",0,10
+14,1,08:24,40,run,Run,Browns,1,10,45,56,"{'Cardinals': 0, 'Browns': 0}",11,11
+15,1,07:44,35,run,Run,Browns,1,10,56,73,"{'Cardinals': 0, 'Browns': 0}",17,11
+16,1,07:09,44,pass,Pass Complete,Browns,2,10,73,73,"{'Cardinals': 0, 'Browns': 0}",0,11
+17,1,06:25,6,pass,Pass Incomplete,Browns,3,10,73,73,"{'Cardinals': 0, 'Browns': 0}",0,11
+18,1,06:19,37,run,Run,Browns,1,10,73,85,"{'Cardinals': 0, 'Browns': 0}",12,11
+19,1,05:42,44,pass,Pass Complete,Browns,2,10,85,85,"{'Cardinals': 0, 'Browns': 0}",0,11
+20,1,04:58,52,pass,Pass Complete,Browns,3,10,85,85,"{'Cardinals': 0, 'Browns': 0}",0,11
+21,1,04:06,34,run,Run,Browns,1,10,85,25,"{'Cardinals': 0, 'Browns': 7}",17,10
+22,1,03:32,35,run,Run,Cardinals,1,10,25,36,"{'Cardinals': 0, 'Browns': 7}",11,10
+23,1,02:57,50,run,Run,Cardinals,2,1,36,45,"{'Cardinals': 0, 'Browns': 7}",9,11
+24,1,02:07,35,run,Run,Cardinals,1,10,45,63,"{'Cardinals': 0, 'Browns': 7}",18,11
+25,1,01:32,38,run,Run,Cardinals,1,10,63,74,"{'Cardinals': 0, 'Browns': 7}",11,10
+26,1,00:54,10,pass,Pass Incomplete,Cardinals,2,10,74,74,"{'Cardinals': 0, 'Browns': 7}",0,11
+27,1,00:44,30,run,Run,Cardinals,1,10,74,89,"{'Cardinals': 0, 'Browns': 7}",15,11
+28,1,00:14,55,pass,Pass Complete,Cardinals,2,10,89,89,"{'Cardinals': 0, 'Browns': 7}",0,11
+29,2,15:00,44,run,Run,Cardinals,1,10,89,25,"{'Cardinals': 7, 'Browns': 7}",14,11
+30,2,14:16,8,pass,Pass Incomplete,Browns,2,10,25,25,"{'Cardinals': 7, 'Browns': 7}",0,11
+31,2,14:08,45,run,Run,Browns,1,10,25,39,"{'Cardinals': 7, 'Browns': 7}",14,11
+32,2,13:23,48,pass,Pass Complete,Browns,2,10,39,39,"{'Cardinals': 7, 'Browns': 7}",0,10
+33,2,12:35,5,pass,Pass Incomplete,Browns,3,10,39,39,"{'Cardinals': 7, 'Browns': 7}",0,11
+34,2,12:30,46,run,Run,Browns,1,10,39,51,"{'Cardinals': 7, 'Browns': 7}",12,11
+35,2,11:44,48,run,Run,Browns,1,10,51,65,"{'Cardinals': 7, 'Browns': 7}",14,11
+36,2,10:56,49,run,Run,Browns,1,10,65,79,"{'Cardinals': 7, 'Browns': 7}",14,11
+37,2,10:07,35,run,Run,Browns,1,10,79,94,"{'Cardinals': 7, 'Browns': 7}",15,11
+38,2,09:32,48,run,Run,Browns,1,10,94,25,"{'Cardinals': 7, 'Browns': 14}",12,10
+39,2,08:44,10,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 7, 'Browns': 14}",0,11
+40,2,08:34,7,pass,Pass Incomplete,Cardinals,3,10,25,25,"{'Cardinals': 7, 'Browns': 14}",0,10
+41,2,08:27,54,pass,Pass Complete,Cardinals,4,10,25,25,"{'Cardinals': 7, 'Browns': 14}",0,11
+42,2,07:33,6,punt,Punt Touchback,Cardinals,1,10,25,20,"{'Cardinals': 7, 'Browns': 14}",0,11
+43,2,07:27,39,pass,Pass Complete,Browns,2,10,20,20,"{'Cardinals': 7, 'Browns': 14}",0,11
+44,2,06:48,9,pass,Pass Incomplete,Browns,3,10,20,20,"{'Cardinals': 7, 'Browns': 14}",0,11
+45,2,06:39,38,run,Run,Browns,1,10,20,35,"{'Cardinals': 7, 'Browns': 14}",15,11
+46,2,06:01,31,run,Run,Browns,1,10,35,46,"{'Cardinals': 7, 'Browns': 14}",11,11
+47,2,05:30,8,pass,Pass Incomplete,Browns,2,10,46,46,"{'Cardinals': 7, 'Browns': 14}",0,10
+48,2,05:22,33,run,Run,Browns,1,10,46,66,"{'Cardinals': 7, 'Browns': 14}",20,10
+49,2,04:49,31,run,Run,Browns,1,10,66,84,"{'Cardinals': 7, 'Browns': 14}",18,11
+50,2,04:18,55,pass,Pass Complete (Big Play),Browns,1,10,84,25,"{'Cardinals': 7, 'Browns': 21}",40,11
+51,2,03:23,10,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 7, 'Browns': 21}",0,11
+52,2,03:13,30,run,Run,Cardinals,1,10,25,36,"{'Cardinals': 7, 'Browns': 21}",11,11
+53,2,02:43,32,run,Run,Cardinals,1,10,36,47,"{'Cardinals': 7, 'Browns': 21}",11,10
+54,2,02:11,51,pass,Pass Complete,Cardinals,2,10,47,47,"{'Cardinals': 7, 'Browns': 21}",0,10
+55,2,01:20,43,run,Run,Cardinals,1,10,47,60,"{'Cardinals': 7, 'Browns': 21}",13,10
+56,2,00:37,9,pass,Pass Incomplete,Cardinals,2,10,60,60,"{'Cardinals': 7, 'Browns': 21}",0,10
+57,2,00:28,41,run,Run,Cardinals,1,10,60,78,"{'Cardinals': 7, 'Browns': 21}",18,11
+58,3,15:00,39,pass,Pass Complete,Cardinals,2,10,78,78,"{'Cardinals': 7, 'Browns': 21}",0,11
+59,3,14:21,39,run,Run,Cardinals,1,10,78,92,"{'Cardinals': 7, 'Browns': 21}",14,10
+60,3,13:42,50,run,Run,Cardinals,1,10,92,25,"{'Cardinals': 14, 'Browns': 21}",10,10
+61,3,12:52,41,run,Run,Browns,1,10,25,41,"{'Cardinals': 14, 'Browns': 21}",16,11
+62,3,12:11,35,pass,Pass Complete,Browns,2,10,41,41,"{'Cardinals': 14, 'Browns': 21}",0,10
+63,3,11:36,53,pass,Pass Complete,Browns,3,8,41,43,"{'Cardinals': 14, 'Browns': 21}",2,10
+64,3,10:43,5,pass,Pass Incomplete,Browns,4,8,43,43,"{'Cardinals': 14, 'Browns': 21}",0,11
+65,3,10:38,10,punt,Punt Touchback,Browns,1,10,43,20,"{'Cardinals': 14, 'Browns': 21}",0,12
+66,3,10:28,49,pass,Pass Complete,Cardinals,2,10,20,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+67,3,09:39,36,pass,Pass Complete (Big Play),Cardinals,1,10,20,36,"{'Cardinals': 14, 'Browns': 21}",16,11
+68,3,09:03,10,pass,Pass Incomplete,Cardinals,2,10,36,36,"{'Cardinals': 14, 'Browns': 21}",0,11
+69,3,08:53,6,pass,Pass Incomplete,Cardinals,3,10,36,36,"{'Cardinals': 14, 'Browns': 21}",0,11
+70,3,08:47,46,run,Run,Cardinals,1,10,36,51,"{'Cardinals': 14, 'Browns': 21}",15,11
+71,3,08:01,38,pass,Pass Complete,Cardinals,2,10,51,51,"{'Cardinals': 14, 'Browns': 21}",0,10
+72,3,07:23,36,pass,Pass Complete,Cardinals,3,10,51,51,"{'Cardinals': 14, 'Browns': 21}",0,10
+73,3,06:47,43,pass,Pass Complete,Cardinals,4,10,51,51,"{'Cardinals': 14, 'Browns': 21}",0,11
+74,3,06:04,8,punt,Punt Touchback,Cardinals,1,10,51,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+75,3,05:56,43,pass,Pass Complete,Browns,2,10,20,20,"{'Cardinals': 14, 'Browns': 21}",0,10
+76,3,05:13,5,pass,Pass Incomplete,Browns,3,10,20,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+77,3,05:08,55,pass,Pass Complete,Browns,4,6,20,24,"{'Cardinals': 14, 'Browns': 21}",4,11
+78,3,04:13,9,punt,Punt Touchback,Browns,1,10,24,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+79,3,04:04,35,pass,Pass Complete,Cardinals,2,10,20,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+80,3,03:29,45,pass,Pass Complete,Cardinals,3,10,20,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+81,3,02:44,48,pass,Pass Complete,Cardinals,4,3,20,27,"{'Cardinals': 14, 'Browns': 21}",7,10
+82,3,01:56,9,punt,Punt Touchback,Cardinals,1,10,27,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+83,3,01:47,5,pass,Pass Incomplete,Browns,2,10,20,20,"{'Cardinals': 14, 'Browns': 21}",0,11
+84,3,01:42,43,run,Run,Browns,1,10,20,37,"{'Cardinals': 14, 'Browns': 21}",17,11
+85,3,00:59,7,pass,Pass Incomplete,Browns,2,10,37,37,"{'Cardinals': 14, 'Browns': 21}",0,11
+86,3,00:52,31,run,Run,Browns,1,10,37,56,"{'Cardinals': 14, 'Browns': 21}",19,11
+87,3,00:21,48,pass,Pass Complete,Browns,2,10,56,56,"{'Cardinals': 14, 'Browns': 21}",0,10
+88,4,15:00,47,pass,Pass Complete,Browns,3,10,56,56,"{'Cardinals': 14, 'Browns': 21}",0,11
+89,4,14:13,33,run,Run,Browns,1,10,56,67,"{'Cardinals': 14, 'Browns': 21}",11,11
+90,4,13:40,8,pass,Pass Incomplete,Browns,2,10,67,67,"{'Cardinals': 14, 'Browns': 21}",0,11
+91,4,13:32,49,pass,Pass Complete,Browns,3,9,67,68,"{'Cardinals': 14, 'Browns': 21}",1,11
+92,4,12:43,40,run,Run,Browns,1,10,68,83,"{'Cardinals': 14, 'Browns': 21}",15,11
+93,4,12:03,41,run,Run,Browns,1,10,83,95,"{'Cardinals': 14, 'Browns': 21}",12,10
+94,4,11:22,41,run,Run,Browns,1,10,95,25,"{'Cardinals': 14, 'Browns': 28}",11,11
+95,4,10:41,33,run,Run,Cardinals,1,10,25,37,"{'Cardinals': 14, 'Browns': 28}",12,11
+96,4,10:08,46,pass,Pass Complete,Cardinals,2,10,37,37,"{'Cardinals': 14, 'Browns': 28}",0,10
+97,4,09:22,8,pass,Pass Incomplete,Cardinals,3,10,37,37,"{'Cardinals': 14, 'Browns': 28}",0,10
+98,4,09:14,42,pass,Pass Complete (Big Play),Cardinals,1,10,37,70,"{'Cardinals': 14, 'Browns': 28}",33,11
+99,4,08:32,42,run,Run,Cardinals,1,10,70,80,"{'Cardinals': 14, 'Browns': 28}",10,10
+100,4,07:50,40,run,Run,Cardinals,1,10,80,94,"{'Cardinals': 14, 'Browns': 28}",14,11
+101,4,07:10,6,pass,Pass Incomplete,Cardinals,2,10,94,94,"{'Cardinals': 14, 'Browns': 28}",0,11
+102,4,07:04,32,run,Run,Cardinals,1,10,94,25,"{'Cardinals': 21, 'Browns': 28}",12,10
+103,4,06:32,52,pass,Pass Complete,Browns,2,7,25,28,"{'Cardinals': 21, 'Browns': 28}",3,11
+104,4,05:40,52,pass,Pass Complete,Browns,3,7,28,28,"{'Cardinals': 21, 'Browns': 28}",0,11
+105,4,04:48,42,pass,Pass Complete,Browns,4,7,28,28,"{'Cardinals': 21, 'Browns': 28}",0,11
+106,4,04:06,10,punt,Punt Touchback,Browns,1,10,28,20,"{'Cardinals': 21, 'Browns': 28}",0,12
+107,4,03:56,5,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 21, 'Browns': 28}",0,11
+108,4,03:51,44,pass,Pass Complete,Cardinals,3,10,20,20,"{'Cardinals': 21, 'Browns': 28}",0,10
+109,4,03:07,10,pass,Pass Incomplete,Cardinals,4,10,20,20,"{'Cardinals': 21, 'Browns': 28}",0,11
+110,4,02:57,6,punt,Punt Touchback,Cardinals,1,10,20,20,"{'Cardinals': 21, 'Browns': 28}",0,10
+111,4,02:51,30,run,Run,Browns,1,10,20,32,"{'Cardinals': 21, 'Browns': 28}",12,10
+112,4,02:21,36,run,Run,Browns,1,10,32,45,"{'Cardinals': 21, 'Browns': 28}",13,10
+113,4,01:45,34,run,Run,Browns,1,10,45,60,"{'Cardinals': 21, 'Browns': 28}",15,11
+114,4,01:11,43,pass,Pass Complete,Browns,2,10,60,60,"{'Cardinals': 21, 'Browns': 28}",0,10
+115,4,00:28,48,run,Run,Browns,1,10,60,71,"{'Cardinals': 21, 'Browns': 28}",11,10

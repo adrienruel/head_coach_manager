@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 0, 'Bengals': 0}",0,10
+2,1,14:50,35,pass,Pass Complete,Browns,3,3,25,32,"{'Browns': 0, 'Bengals': 0}",7,11
+3,1,14:15,40,pass,Pass Complete,Browns,4,3,32,32,"{'Browns': 0, 'Bengals': 0}",0,22
+4,1,13:35,7,punt,Punt Touchback,Browns,1,10,32,20,"{'Browns': 0, 'Bengals': 0}",0,11
+5,1,13:28,43,run,Run,Bengals,2,1,20,29,"{'Browns': 0, 'Bengals': 0}",9,11
+6,1,12:45,37,run,Run,Bengals,1,10,29,38,"{'Browns': 0, 'Bengals': 0}",9,11
+7,1,12:08,6,pass,Pass Incomplete,Bengals,2,10,38,38,"{'Browns': 0, 'Bengals': 0}",0,11
+8,1,12:02,7,pass,Pass Incomplete,Bengals,3,10,38,38,"{'Browns': 0, 'Bengals': 0}",0,11
+9,1,11:55,38,run,Run,Bengals,4,3,38,45,"{'Browns': 0, 'Bengals': 0}",7,11
+10,1,11:17,9,punt,Punt Touchback,Bengals,1,10,45,20,"{'Browns': 0, 'Bengals': 0}",0,22
+11,1,11:08,39,run,Run,Browns,1,10,20,33,"{'Browns': 0, 'Bengals': 0}",13,10
+12,1,10:29,40,pass,Pass Complete,Browns,2,10,33,33,"{'Browns': 0, 'Bengals': 0}",0,11
+13,1,09:49,52,pass,Pass Complete,Browns,3,10,33,33,"{'Browns': 0, 'Bengals': 0}",0,10
+14,1,08:57,10,pass,Pass Incomplete,Browns,4,10,33,33,"{'Browns': 0, 'Bengals': 0}",0,11
+15,1,08:47,7,punt,Punt Touchback,Browns,1,10,33,20,"{'Browns': 0, 'Bengals': 0}",0,10
+16,1,08:40,41,pass,Pass Complete (Big Play),Bengals,1,10,20,58,"{'Browns': 0, 'Bengals': 0}",38,11
+17,1,07:59,31,run,Run,Bengals,2,3,58,65,"{'Browns': 0, 'Bengals': 0}",7,11
+18,1,07:28,45,pass,Pass Complete,Bengals,1,10,65,72,"{'Browns': 0, 'Bengals': 0}",7,12
+19,1,06:43,33,run,Run,Bengals,1,10,72,84,"{'Browns': 0, 'Bengals': 0}",12,11
+20,1,06:10,8,pass,Pass Incomplete,Bengals,2,10,84,84,"{'Browns': 0, 'Bengals': 0}",0,11
+21,1,06:02,46,pass,Pass Complete,Bengals,3,10,84,84,"{'Browns': 0, 'Bengals': 0}",0,11
+22,1,05:16,54,pass,Pass Complete,Bengals,4,10,84,84,"{'Browns': 0, 'Bengals': 0}",0,11
+23,1,04:22,6,kick,Field Goal Good,Bengals,1,10,84,25,"{'Browns': 0, 'Bengals': 3}",0,10
+24,1,04:16,32,run,Run,Browns,1,10,25,35,"{'Browns': 0, 'Bengals': 3}",10,11
+25,1,03:44,10,pass,Pass Incomplete,Browns,2,10,35,35,"{'Browns': 0, 'Bengals': 3}",0,11
+26,1,03:34,42,pass,Pass Complete,Browns,3,10,35,35,"{'Browns': 0, 'Bengals': 3}",0,11
+27,1,02:52,35,pass,Pass Complete,Browns,4,10,35,35,"{'Browns': 0, 'Bengals': 3}",0,10
+28,1,02:17,8,punt,Punt Touchback,Browns,1,10,35,20,"{'Browns': 0, 'Bengals': 3}",0,10
+29,1,02:09,40,run,Run,Bengals,1,10,20,30,"{'Browns': 0, 'Bengals': 3}",10,10
+30,1,01:29,37,pass,Pass Complete,Bengals,2,10,30,30,"{'Browns': 0, 'Bengals': 3}",0,11
+31,1,00:52,10,pass,Pass Incomplete,Bengals,3,10,30,30,"{'Browns': 0, 'Bengals': 3}",0,10
+32,1,00:42,45,pass,Pass Complete,Bengals,4,10,30,30,"{'Browns': 0, 'Bengals': 3}",0,11
+33,2,15:00,10,punt,Punt Touchback,Bengals,1,10,30,20,"{'Browns': 0, 'Bengals': 3}",0,11
+34,2,14:50,9,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 0, 'Bengals': 3}",0,11
+35,2,14:41,45,pass,Pass Complete,Browns,3,10,20,20,"{'Browns': 0, 'Bengals': 3}",0,11
+36,2,13:56,7,pass,Pass Incomplete,Browns,4,10,20,20,"{'Browns': 0, 'Bengals': 3}",0,10
+37,2,13:49,8,punt,Punt Touchback,Browns,1,10,20,20,"{'Browns': 0, 'Bengals': 3}",0,11
+38,2,13:41,49,run,Run,Bengals,1,10,20,34,"{'Browns': 0, 'Bengals': 3}",14,11
+39,2,12:52,7,pass,Pass Incomplete,Bengals,2,10,34,34,"{'Browns': 0, 'Bengals': 3}",0,10
+40,2,12:45,42,run,Run,Bengals,1,10,34,51,"{'Browns': 0, 'Bengals': 3}",17,11
+41,2,12:03,36,run,Run,Bengals,1,10,51,61,"{'Browns': 0, 'Bengals': 3}",10,11
+42,2,11:27,41,pass,Pass Complete (Big Play),Bengals,1,10,61,87,"{'Browns': 0, 'Bengals': 3}",26,11
+43,2,10:46,10,pass,Pass Incomplete,Bengals,2,10,87,87,"{'Browns': 0, 'Bengals': 3}",0,10
+44,2,10:36,40,run,Run,Bengals,1,10,87,98,"{'Browns': 0, 'Bengals': 3}",11,11
+45,2,09:56,43,pass,Pass Complete,Bengals,2,10,98,98,"{'Browns': 0, 'Bengals': 3}",0,10
+46,2,09:13,46,pass,Pass Complete,Bengals,3,10,98,98,"{'Browns': 0, 'Bengals': 3}",0,11
+47,2,08:27,38,run,Run,Bengals,1,10,98,25,"{'Browns': 0, 'Bengals': 10}",9,11
+48,2,07:49,52,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 0, 'Bengals': 10}",0,10
+49,2,06:57,36,run,Run,Browns,1,10,25,35,"{'Browns': 0, 'Bengals': 10}",10,11
+50,2,06:21,10,pass,Pass Incomplete,Browns,2,10,35,35,"{'Browns': 0, 'Bengals': 10}",0,11
+51,2,06:11,39,pass,Pass Complete,Browns,3,10,35,35,"{'Browns': 0, 'Bengals': 10}",0,10
+52,2,05:32,39,run,Run,Browns,1,10,35,49,"{'Browns': 0, 'Bengals': 10}",14,11
+53,2,04:53,48,run,Run,Browns,2,2,49,57,"{'Browns': 0, 'Bengals': 10}",8,10
+54,2,04:05,47,run,Run,Browns,1,10,57,71,"{'Browns': 0, 'Bengals': 10}",14,12
+55,2,03:18,49,pass,Pass Complete,Browns,2,10,71,71,"{'Browns': 0, 'Bengals': 10}",0,11
+56,2,02:29,52,pass,Pass Complete,Browns,3,10,71,71,"{'Browns': 0, 'Bengals': 10}",0,11
+57,2,01:37,6,pass,Pass Incomplete,Browns,4,10,71,71,"{'Browns': 0, 'Bengals': 10}",0,10
+58,2,01:31,5,kick,Field Goal Good,Browns,1,10,71,25,"{'Browns': 3, 'Bengals': 10}",0,11
+59,2,01:26,9,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Browns': 3, 'Bengals': 10}",0,11
+60,2,01:17,35,run,Run,Bengals,1,10,25,36,"{'Browns': 3, 'Bengals': 10}",11,11
+61,2,00:42,48,pass,Pass Complete,Bengals,2,10,36,36,"{'Browns': 3, 'Bengals': 10}",0,11
+62,3,15:00,9,pass,Pass Incomplete,Bengals,3,10,36,36,"{'Browns': 3, 'Bengals': 10}",0,10
+63,3,14:51,47,run,Run,Bengals,1,10,36,46,"{'Browns': 3, 'Bengals': 10}",10,11
+64,3,14:04,44,run,Run,Bengals,2,3,46,53,"{'Browns': 3, 'Bengals': 10}",7,11
+65,3,13:20,46,run,Run,Bengals,1,10,53,63,"{'Browns': 3, 'Bengals': 10}",10,11
+66,3,12:34,46,run,Run,Bengals,1,10,63,73,"{'Browns': 3, 'Bengals': 10}",10,11
+67,3,11:48,9,pass,Pass Incomplete,Bengals,2,10,73,73,"{'Browns': 3, 'Bengals': 10}",0,10
+68,3,11:39,50,run,Run,Bengals,1,10,73,86,"{'Browns': 3, 'Bengals': 10}",13,11
+69,3,10:49,47,run,Run,Bengals,2,3,86,93,"{'Browns': 3, 'Bengals': 10}",7,11
+70,3,10:02,36,pass,Pass Complete,Bengals,3,3,93,93,"{'Browns': 3, 'Bengals': 10}",0,12
+71,3,09:26,48,pass,Pass Complete (Big Play),Bengals,1,10,93,25,"{'Browns': 3, 'Bengals': 17}",28,22
+72,3,08:38,6,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 3, 'Bengals': 17}",0,11
+73,3,08:32,8,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 3, 'Bengals': 17}",0,10
+74,3,08:24,45,pass,Pass Complete,Browns,4,10,25,25,"{'Browns': 3, 'Bengals': 17}",0,11
+75,3,07:39,9,punt,Punt Touchback,Browns,1,10,25,20,"{'Browns': 3, 'Bengals': 17}",0,11
+76,3,07:30,47,run,Run,Bengals,1,10,20,32,"{'Browns': 3, 'Bengals': 17}",12,11
+77,3,06:43,31,run,Run,Bengals,1,10,32,46,"{'Browns': 3, 'Bengals': 17}",14,11
+78,3,06:12,44,run,Run,Bengals,1,10,46,61,"{'Browns': 3, 'Bengals': 17}",15,11
+79,3,05:28,41,pass,Pass Complete,Bengals,2,9,61,62,"{'Browns': 3, 'Bengals': 17}",1,11
+80,3,04:47,51,pass,Pass Complete,Bengals,3,9,62,62,"{'Browns': 3, 'Bengals': 17}",0,11
+81,3,03:56,5,pass,Pass Incomplete,Bengals,4,9,62,62,"{'Browns': 3, 'Bengals': 17}",0,12
+82,3,03:51,9,kick,Field Goal Good,Bengals,1,10,62,25,"{'Browns': 3, 'Bengals': 20}",0,11
+83,3,03:42,32,run,Run,Browns,2,2,25,33,"{'Browns': 3, 'Bengals': 20}",8,11
+84,3,03:10,45,run,Run,Browns,1,10,33,40,"{'Browns': 3, 'Bengals': 20}",7,11
+85,3,02:25,37,run,Run,Browns,2,3,40,47,"{'Browns': 3, 'Bengals': 20}",7,10
+86,3,01:48,51,pass,Pass Complete,Browns,3,3,47,47,"{'Browns': 3, 'Bengals': 20}",0,12
+87,3,00:57,34,run,Run,Browns,1,10,47,59,"{'Browns': 3, 'Bengals': 20}",12,12
+88,3,00:23,30,run,Run,Browns,1,10,59,72,"{'Browns': 3, 'Bengals': 20}",13,10
+89,4,15:00,6,pass,Pass Incomplete,Browns,2,10,72,72,"{'Browns': 3, 'Bengals': 20}",0,11
+90,4,14:54,5,pass,Pass Incomplete,Browns,3,10,72,72,"{'Browns': 3, 'Bengals': 20}",0,11
+91,4,14:49,10,pass,Pass Incomplete,Browns,4,10,72,72,"{'Browns': 3, 'Bengals': 20}",0,10
+92,4,14:39,5,kick,Field Goal Good,Browns,1,10,72,25,"{'Browns': 6, 'Bengals': 20}",0,11
+93,4,14:34,5,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Browns': 6, 'Bengals': 20}",0,11
+94,4,14:29,10,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Browns': 6, 'Bengals': 20}",0,11
+95,4,14:19,48,pass,Pass Complete,Bengals,4,10,25,25,"{'Browns': 6, 'Bengals': 20}",0,11
+96,4,13:31,7,punt,Punt Touchback,Bengals,1,10,25,20,"{'Browns': 6, 'Bengals': 20}",0,10
+97,4,13:24,32,run,Run,Browns,1,10,20,34,"{'Browns': 6, 'Bengals': 20}",14,11
+98,4,12:52,35,run,Run,Browns,2,2,34,42,"{'Browns': 6, 'Bengals': 20}",8,10
+99,4,12:17,39,pass,Pass Complete (Big Play),Browns,1,10,42,71,"{'Browns': 6, 'Bengals': 20}",29,12
+100,4,11:38,39,pass,Pass Complete,Browns,2,10,71,71,"{'Browns': 6, 'Bengals': 20}",0,11
+101,4,10:59,6,pass,Pass Incomplete,Browns,3,10,71,71,"{'Browns': 6, 'Bengals': 20}",0,11
+102,4,10:53,30,run,Run,Browns,1,10,71,85,"{'Browns': 6, 'Bengals': 20}",14,10
+103,4,10:23,43,run,Run,Browns,2,1,85,94,"{'Browns': 6, 'Bengals': 20}",9,11
+104,4,09:40,38,run,Run,Browns,1,10,94,25,"{'Browns': 13, 'Bengals': 20}",12,22
+105,4,09:02,6,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Browns': 13, 'Bengals': 20}",0,11
+106,4,08:56,5,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Browns': 13, 'Bengals': 20}",0,10
+107,4,08:51,52,pass,Pass Complete,Bengals,4,9,25,26,"{'Browns': 13, 'Bengals': 20}",1,11
+108,4,07:59,5,punt,Punt Touchback,Bengals,1,10,26,20,"{'Browns': 13, 'Bengals': 20}",0,11
+109,4,07:54,49,run,Run,Browns,1,10,20,31,"{'Browns': 13, 'Bengals': 20}",11,11
+110,4,07:05,46,run,Run,Browns,1,10,31,54,"{'Browns': 13, 'Bengals': 20}",23,11
+111,4,06:19,42,run,Run,Browns,1,10,54,66,"{'Browns': 13, 'Bengals': 20}",12,10
+112,4,05:37,40,pass,Pass Complete,Browns,2,10,66,66,"{'Browns': 13, 'Bengals': 20}",0,10
+113,4,04:57,9,pass,Pass Incomplete,Browns,3,10,66,66,"{'Browns': 13, 'Bengals': 20}",0,10
+114,4,04:48,47,run,Run,Browns,1,10,66,83,"{'Browns': 13, 'Bengals': 20}",17,11
+115,4,04:01,44,run,Run,Browns,1,10,83,94,"{'Browns': 13, 'Bengals': 20}",11,10
+116,4,03:17,31,run,Run,Browns,1,10,94,25,"{'Browns': 20, 'Bengals': 20}",7,11
+117,4,02:46,53,pass,Pass Complete,Bengals,2,10,25,25,"{'Browns': 20, 'Bengals': 20}",0,11
+118,4,01:53,7,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Browns': 20, 'Bengals': 20}",0,11
+119,4,01:46,54,pass,Pass Complete,Bengals,4,10,25,25,"{'Browns': 20, 'Bengals': 20}",0,10
+120,4,00:52,8,punt,Punt Touchback,Bengals,1,10,25,20,"{'Browns': 20, 'Bengals': 20}",0,11
+121,4,00:44,36,run,Run,Browns,1,10,20,37,"{'Browns': 20, 'Bengals': 20}",17,11
+122,4,00:08,9,pass,Pass Incomplete,Browns,2,10,37,37,"{'Browns': 20, 'Bengals': 20}",0,11
+123,5,15:00,36,pass,Pass Complete,Browns,3,10,37,37,"{'Browns': 20, 'Bengals': 20}",0,10
+124,5,14:24,43,run,Run,Browns,4,1,37,46,"{'Browns': 20, 'Bengals': 20}",9,10
+125,5,13:41,50,run,Run,Browns,1,10,46,64,"{'Browns': 20, 'Bengals': 20}",18,11
+126,5,12:51,46,run,Run,Browns,1,10,64,76,"{'Browns': 20, 'Bengals': 20}",12,11
+127,5,12:05,45,run,Run,Browns,1,10,76,89,"{'Browns': 20, 'Bengals': 20}",13,11
+128,5,11:20,5,pass,Pass Incomplete,Browns,2,10,89,89,"{'Browns': 20, 'Bengals': 20}",0,10
+129,5,11:15,47,pass,Pass Complete (Big Play),Browns,1,10,89,25,"{'Browns': 27, 'Bengals': 20}",40,11

@@ -1,0 +1,137 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Dolphins': 0}",0,11
+2,1,14:53,43,run,Run,Packers,3,5,25,30,"{'Packers': 0, 'Dolphins': 0}",5,11
+3,1,14:10,10,pass,Pass Incomplete,Packers,4,5,30,30,"{'Packers': 0, 'Dolphins': 0}",0,12
+4,1,14:00,9,punt,Punt Touchback,Packers,1,10,30,20,"{'Packers': 0, 'Dolphins': 0}",0,12
+5,1,13:51,35,run,Run,Dolphins,1,10,20,35,"{'Packers': 0, 'Dolphins': 0}",15,11
+6,1,13:16,9,pass,Pass Incomplete,Dolphins,2,10,35,35,"{'Packers': 0, 'Dolphins': 0}",0,11
+7,1,13:07,10,pass,Pass Incomplete,Dolphins,3,10,35,35,"{'Packers': 0, 'Dolphins': 0}",0,11
+8,1,12:57,41,run,Run,Dolphins,1,10,35,47,"{'Packers': 0, 'Dolphins': 0}",12,11
+9,1,12:16,9,pass,Pass Incomplete,Dolphins,2,10,47,47,"{'Packers': 0, 'Dolphins': 0}",0,10
+10,1,12:07,46,run,Run,Dolphins,1,10,47,61,"{'Packers': 0, 'Dolphins': 0}",14,11
+11,1,11:21,6,pass,Pass Incomplete,Dolphins,2,10,61,61,"{'Packers': 0, 'Dolphins': 0}",0,11
+12,1,11:15,36,run,Run,Dolphins,3,1,61,70,"{'Packers': 0, 'Dolphins': 0}",9,11
+13,1,10:39,32,run,Run,Dolphins,1,10,70,83,"{'Packers': 0, 'Dolphins': 0}",13,11
+14,1,10:07,9,pass,Pass Incomplete,Dolphins,2,10,83,83,"{'Packers': 0, 'Dolphins': 0}",0,11
+15,1,09:58,9,pass,Pass Incomplete,Dolphins,3,10,83,83,"{'Packers': 0, 'Dolphins': 0}",0,11
+16,1,09:49,43,run,Run,Dolphins,1,10,83,99,"{'Packers': 0, 'Dolphins': 0}",16,10
+17,1,09:06,42,pass,Pass Complete,Dolphins,2,10,99,99,"{'Packers': 0, 'Dolphins': 0}",0,10
+18,1,08:24,39,pass,Pass Complete (Big Play),Dolphins,1,10,99,25,"{'Packers': 0, 'Dolphins': 7}",16,11
+19,1,07:45,50,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 0, 'Dolphins': 7}",0,11
+20,1,06:55,6,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 0, 'Dolphins': 7}",0,11
+21,1,06:49,36,run,Run,Packers,1,10,25,36,"{'Packers': 0, 'Dolphins': 7}",11,11
+22,1,06:13,36,run,Run,Packers,1,10,36,47,"{'Packers': 0, 'Dolphins': 7}",11,11
+23,1,05:37,9,pass,Pass Incomplete,Packers,2,10,47,47,"{'Packers': 0, 'Dolphins': 7}",0,11
+24,1,05:28,31,run,Run,Packers,1,10,47,58,"{'Packers': 0, 'Dolphins': 7}",11,11
+25,1,04:57,49,pass,Pass Complete (Big Play),Packers,1,10,58,78,"{'Packers': 0, 'Dolphins': 7}",20,11
+26,1,04:08,30,run,Run,Packers,2,3,78,85,"{'Packers': 0, 'Dolphins': 7}",7,10
+27,1,03:38,9,pass,Pass Incomplete,Packers,3,3,85,85,"{'Packers': 0, 'Dolphins': 7}",0,12
+28,1,03:29,50,run,Run,Packers,1,10,85,97,"{'Packers': 0, 'Dolphins': 7}",12,11
+29,1,02:39,45,pass,Pass Complete,Packers,2,10,97,97,"{'Packers': 0, 'Dolphins': 7}",0,11
+30,1,01:54,39,pass,Pass Complete,Packers,3,10,97,97,"{'Packers': 0, 'Dolphins': 7}",0,10
+31,1,01:15,43,pass,Pass Complete (Big Play),Packers,1,10,97,25,"{'Packers': 7, 'Dolphins': 7}",22,11
+32,1,00:32,10,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Packers': 7, 'Dolphins': 7}",0,11
+33,1,00:22,48,pass,Pass Complete (Big Play),Dolphins,1,10,25,50,"{'Packers': 7, 'Dolphins': 7}",25,11
+34,2,15:00,49,run,Run,Dolphins,1,10,50,63,"{'Packers': 7, 'Dolphins': 7}",13,11
+35,2,14:11,31,run,Run,Dolphins,1,10,63,74,"{'Packers': 7, 'Dolphins': 7}",11,10
+36,2,13:40,8,pass,Pass Incomplete,Dolphins,2,10,74,74,"{'Packers': 7, 'Dolphins': 7}",0,11
+37,2,13:32,37,run,Run,Dolphins,3,7,74,77,"{'Packers': 7, 'Dolphins': 7}",3,11
+38,2,12:55,9,pass,Pass Incomplete,Dolphins,4,7,77,77,"{'Packers': 7, 'Dolphins': 7}",0,11
+39,2,12:46,7,kick,Field Goal Good,Dolphins,1,10,77,25,"{'Packers': 7, 'Dolphins': 10}",0,11
+40,2,12:39,49,run,Run,Packers,1,10,25,35,"{'Packers': 7, 'Dolphins': 10}",10,11
+41,2,11:50,6,pass,Pass Incomplete,Packers,2,10,35,35,"{'Packers': 7, 'Dolphins': 10}",0,11
+42,2,11:44,54,pass,Pass Complete,Packers,3,10,35,35,"{'Packers': 7, 'Dolphins': 10}",0,11
+43,2,10:50,6,pass,Pass Incomplete,Packers,4,10,35,35,"{'Packers': 7, 'Dolphins': 10}",0,11
+44,2,10:44,8,punt,Punt Touchback,Packers,1,10,35,20,"{'Packers': 7, 'Dolphins': 10}",0,11
+45,2,10:36,38,run,Run,Dolphins,1,10,20,32,"{'Packers': 7, 'Dolphins': 10}",12,11
+46,2,09:58,36,pass,Pass Complete (Big Play),Dolphins,1,10,32,58,"{'Packers': 7, 'Dolphins': 10}",26,11
+47,2,09:22,6,pass,Pass Incomplete,Dolphins,2,10,58,58,"{'Packers': 7, 'Dolphins': 10}",0,11
+48,2,09:16,31,run,Run,Dolphins,1,10,58,71,"{'Packers': 7, 'Dolphins': 10}",13,11
+49,2,08:45,42,run,Run,Dolphins,1,10,71,84,"{'Packers': 7, 'Dolphins': 10}",13,10
+50,2,08:03,33,run,Run,Dolphins,1,10,84,97,"{'Packers': 7, 'Dolphins': 10}",13,11
+51,2,07:30,51,pass,Pass Complete,Dolphins,2,10,97,97,"{'Packers': 7, 'Dolphins': 10}",0,10
+52,2,06:39,7,pass,Pass Incomplete,Dolphins,3,10,97,97,"{'Packers': 7, 'Dolphins': 10}",0,10
+53,2,06:32,9,pass,Pass Incomplete,Dolphins,4,10,97,97,"{'Packers': 7, 'Dolphins': 10}",0,11
+54,2,06:23,5,kick,Field Goal Good,Dolphins,1,10,97,25,"{'Packers': 7, 'Dolphins': 13}",0,10
+55,2,06:18,38,run,Run,Packers,2,2,25,33,"{'Packers': 7, 'Dolphins': 13}",8,11
+56,2,05:40,35,run,Run,Packers,1,10,33,52,"{'Packers': 7, 'Dolphins': 13}",19,22
+57,2,05:05,44,pass,Pass Complete,Packers,2,10,52,52,"{'Packers': 7, 'Dolphins': 13}",0,10
+58,2,04:21,7,pass,Pass Incomplete,Packers,3,10,52,52,"{'Packers': 7, 'Dolphins': 13}",0,11
+59,2,04:14,8,pass,Pass Incomplete,Packers,4,10,52,52,"{'Packers': 7, 'Dolphins': 13}",0,11
+60,2,04:06,6,punt,Punt Touchback,Packers,1,10,52,20,"{'Packers': 7, 'Dolphins': 13}",0,10
+61,2,04:00,48,run,Run,Dolphins,1,10,20,31,"{'Packers': 7, 'Dolphins': 13}",11,11
+62,2,03:12,47,pass,Pass Complete (Big Play),Dolphins,1,10,31,60,"{'Packers': 7, 'Dolphins': 13}",29,11
+63,2,02:25,34,run,Run,Dolphins,1,10,60,73,"{'Packers': 7, 'Dolphins': 13}",13,10
+64,2,01:51,6,pass,Pass Incomplete,Dolphins,2,10,73,73,"{'Packers': 7, 'Dolphins': 13}",0,10
+65,2,01:45,55,pass,Pass Complete,Dolphins,3,10,73,73,"{'Packers': 7, 'Dolphins': 13}",0,11
+66,2,00:50,45,run,Run,Dolphins,1,10,73,84,"{'Packers': 7, 'Dolphins': 13}",11,11
+67,2,00:05,50,pass,Pass Complete,Dolphins,2,10,84,84,"{'Packers': 7, 'Dolphins': 13}",0,11
+68,3,15:00,6,pass,Pass Incomplete,Dolphins,3,10,84,84,"{'Packers': 7, 'Dolphins': 13}",0,11
+69,3,14:54,6,pass,Pass Incomplete,Dolphins,4,10,84,84,"{'Packers': 7, 'Dolphins': 13}",0,11
+70,3,14:48,5,kick,Field Goal Good,Dolphins,1,10,84,25,"{'Packers': 7, 'Dolphins': 16}",0,11
+71,3,14:43,46,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 7, 'Dolphins': 16}",0,11
+72,3,13:57,30,run,Run,Packers,3,2,25,33,"{'Packers': 7, 'Dolphins': 16}",8,11
+73,3,13:27,9,pass,Pass Incomplete,Packers,4,2,33,33,"{'Packers': 7, 'Dolphins': 16}",0,12
+74,3,13:18,53,pass,Pass Complete,Packers,1,10,33,67,"{'Packers': 7, 'Dolphins': 16}",0,22
+75,3,12:25,42,run,Run,Dolphins,1,10,67,79,"{'Packers': 7, 'Dolphins': 16}",12,10
+76,3,11:43,31,run,Run,Dolphins,1,10,79,91,"{'Packers': 7, 'Dolphins': 16}",12,11
+77,3,11:12,33,run,Run,Dolphins,1,10,91,25,"{'Packers': 7, 'Dolphins': 23}",11,10
+78,3,10:39,36,run,Run,Packers,1,10,25,35,"{'Packers': 7, 'Dolphins': 23}",10,10
+79,3,10:03,7,pass,Pass Incomplete,Packers,2,10,35,35,"{'Packers': 7, 'Dolphins': 23}",0,11
+80,3,09:56,5,pass,Pass Incomplete,Packers,3,10,35,35,"{'Packers': 7, 'Dolphins': 23}",0,11
+81,3,09:51,51,pass,Pass Complete,Packers,4,10,35,35,"{'Packers': 7, 'Dolphins': 23}",0,10
+82,3,09:00,5,punt,Punt Touchback,Packers,1,10,35,20,"{'Packers': 7, 'Dolphins': 23}",0,10
+83,3,08:55,50,pass,Pass Complete,Dolphins,2,10,20,20,"{'Packers': 7, 'Dolphins': 23}",0,11
+84,3,08:05,53,pass,Pass Complete,Dolphins,3,10,20,20,"{'Packers': 7, 'Dolphins': 23}",0,10
+85,3,07:12,44,run,Run,Dolphins,1,10,20,31,"{'Packers': 7, 'Dolphins': 23}",11,11
+86,3,06:28,8,pass,Pass Incomplete,Dolphins,2,10,31,31,"{'Packers': 7, 'Dolphins': 23}",0,11
+87,3,06:20,36,pass,Pass Complete,Dolphins,3,10,31,31,"{'Packers': 7, 'Dolphins': 23}",0,11
+88,3,05:44,44,run,Run,Dolphins,1,10,31,44,"{'Packers': 7, 'Dolphins': 23}",13,10
+89,3,05:00,31,run,Run,Dolphins,2,1,44,53,"{'Packers': 7, 'Dolphins': 23}",9,10
+90,3,04:29,5,pass,Pass Incomplete,Dolphins,3,1,53,53,"{'Packers': 7, 'Dolphins': 23}",0,11
+91,3,04:24,10,pass,Pass Incomplete,Dolphins,4,1,53,53,"{'Packers': 7, 'Dolphins': 23}",0,11
+92,3,04:14,7,pass,Pass Incomplete,Dolphins,1,10,53,47,"{'Packers': 7, 'Dolphins': 23}",0,12
+93,3,04:07,54,pass,Pass Complete (Big Play),Packers,1,10,47,63,"{'Packers': 7, 'Dolphins': 23}",16,11
+94,3,03:13,55,pass,Pass Complete,Packers,2,10,63,63,"{'Packers': 7, 'Dolphins': 23}",0,11
+95,3,02:18,48,pass,Pass Complete,Packers,3,10,63,63,"{'Packers': 7, 'Dolphins': 23}",0,11
+96,3,01:30,35,run,Run,Packers,1,10,63,76,"{'Packers': 7, 'Dolphins': 23}",13,11
+97,3,00:55,39,pass,Pass Complete,Packers,2,10,76,76,"{'Packers': 7, 'Dolphins': 23}",0,10
+98,3,00:16,30,run,Run,Packers,1,10,76,87,"{'Packers': 7, 'Dolphins': 23}",11,11
+99,4,15:00,5,pass,Pass Incomplete,Packers,2,10,87,87,"{'Packers': 7, 'Dolphins': 23}",0,11
+100,4,14:55,9,pass,Pass Incomplete,Packers,3,10,87,87,"{'Packers': 7, 'Dolphins': 23}",0,10
+101,4,14:46,5,pass,Pass Incomplete,Packers,4,10,87,87,"{'Packers': 7, 'Dolphins': 23}",0,10
+102,4,14:41,7,kick,Field Goal Missed,Packers,1,10,87,25,"{'Packers': 7, 'Dolphins': 23}",0,11
+103,4,14:34,7,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Packers': 7, 'Dolphins': 23}",0,11
+104,4,14:27,51,pass,Pass Complete,Dolphins,3,10,25,25,"{'Packers': 7, 'Dolphins': 23}",0,10
+105,4,13:36,47,pass,Pass Complete,Dolphins,4,10,25,25,"{'Packers': 7, 'Dolphins': 23}",0,11
+106,4,12:49,10,punt,Punt Touchback,Dolphins,1,10,25,20,"{'Packers': 7, 'Dolphins': 23}",0,11
+107,4,12:39,39,run,Run,Packers,2,4,20,26,"{'Packers': 7, 'Dolphins': 23}",6,10
+108,4,12:00,36,run,Run,Packers,1,10,26,35,"{'Packers': 7, 'Dolphins': 23}",9,11
+109,4,11:24,8,pass,Pass Incomplete,Packers,2,10,35,35,"{'Packers': 7, 'Dolphins': 23}",0,11
+110,4,11:16,45,run,Run,Packers,1,10,35,49,"{'Packers': 7, 'Dolphins': 23}",14,11
+111,4,10:31,10,pass,Pass Incomplete,Packers,2,10,49,49,"{'Packers': 7, 'Dolphins': 23}",0,10
+112,4,10:21,40,pass,Pass Complete,Packers,3,7,49,52,"{'Packers': 7, 'Dolphins': 23}",3,11
+113,4,09:41,47,run,Run,Packers,1,10,52,71,"{'Packers': 7, 'Dolphins': 23}",19,12
+114,4,08:54,31,run,Run,Packers,2,1,71,80,"{'Packers': 7, 'Dolphins': 23}",9,10
+115,4,08:23,30,run,Run,Packers,1,10,80,91,"{'Packers': 7, 'Dolphins': 23}",11,12
+116,4,07:53,52,pass,Pass Complete,Packers,2,10,91,91,"{'Packers': 7, 'Dolphins': 23}",0,11
+117,4,07:01,6,pass,Pass Incomplete,Packers,3,10,91,91,"{'Packers': 7, 'Dolphins': 23}",0,11
+118,4,06:55,31,run,Run,Packers,1,10,91,25,"{'Packers': 14, 'Dolphins': 23}",12,10
+119,4,06:24,5,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Packers': 14, 'Dolphins': 23}",0,11
+120,4,06:19,44,run,Run,Dolphins,1,10,25,37,"{'Packers': 14, 'Dolphins': 23}",12,11
+121,4,05:35,37,run,Run,Dolphins,1,10,37,52,"{'Packers': 14, 'Dolphins': 23}",15,11
+122,4,04:58,10,pass,Pass Incomplete,Dolphins,2,10,52,52,"{'Packers': 14, 'Dolphins': 23}",0,11
+123,4,04:48,45,run,Run,Dolphins,1,10,52,64,"{'Packers': 14, 'Dolphins': 23}",12,11
+124,4,04:03,34,run,Run,Dolphins,1,10,64,75,"{'Packers': 14, 'Dolphins': 23}",11,11
+125,4,03:29,8,pass,Pass Incomplete,Dolphins,2,10,75,75,"{'Packers': 14, 'Dolphins': 23}",0,11
+126,4,03:21,45,pass,Pass Complete,Dolphins,3,10,75,75,"{'Packers': 14, 'Dolphins': 23}",0,11
+127,4,02:36,9,pass,Pass Incomplete,Dolphins,4,10,75,75,"{'Packers': 14, 'Dolphins': 23}",0,10
+128,4,02:27,5,kick,Field Goal Good,Dolphins,1,10,75,25,"{'Packers': 14, 'Dolphins': 26}",0,11
+129,4,02:22,6,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 14, 'Dolphins': 26}",0,11
+130,4,02:16,7,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 14, 'Dolphins': 26}",0,11
+131,4,02:09,7,pass,Pass Incomplete,Packers,4,10,25,25,"{'Packers': 14, 'Dolphins': 26}",0,11
+132,4,02:02,10,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 14, 'Dolphins': 26}",0,11
+133,4,01:52,45,run,Run,Dolphins,1,10,20,33,"{'Packers': 14, 'Dolphins': 26}",13,11
+134,4,01:07,44,pass,Pass Complete (Big Play),Dolphins,1,10,33,67,"{'Packers': 14, 'Dolphins': 26}",34,11
+135,4,00:23,8,pass,Pass Incomplete,Dolphins,2,10,67,67,"{'Packers': 14, 'Dolphins': 26}",0,10
+136,4,00:15,42,pass,Pass Complete,Dolphins,3,10,67,67,"{'Packers': 14, 'Dolphins': 26}",0,10

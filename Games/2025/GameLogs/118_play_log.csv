@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,run,Run,Jaguars,1,10,25,39,"{'Jaguars': 0, 'Eagles': 0}",14,11
+2,1,14:11,46,pass,Pass Complete,Jaguars,2,10,39,39,"{'Jaguars': 0, 'Eagles': 0}",0,10
+3,1,13:25,45,run,Run,Jaguars,3,3,39,46,"{'Jaguars': 0, 'Eagles': 0}",7,11
+4,1,12:40,43,run,Run,Jaguars,1,10,46,53,"{'Jaguars': 0, 'Eagles': 0}",7,11
+5,1,11:57,43,run,Run,Jaguars,1,10,53,66,"{'Jaguars': 0, 'Eagles': 0}",13,11
+6,1,11:14,45,run,Run,Jaguars,1,10,66,84,"{'Jaguars': 0, 'Eagles': 0}",18,11
+7,1,10:29,5,pass,Pass Incomplete,Jaguars,2,10,84,84,"{'Jaguars': 0, 'Eagles': 0}",0,11
+8,1,10:24,38,pass,Pass Complete,Jaguars,3,10,84,84,"{'Jaguars': 0, 'Eagles': 0}",0,10
+9,1,09:46,35,pass,Pass Complete,Jaguars,4,10,84,84,"{'Jaguars': 0, 'Eagles': 0}",0,11
+10,1,09:11,10,kick,Field Goal Good,Jaguars,1,10,84,25,"{'Jaguars': 3, 'Eagles': 0}",0,11
+11,1,09:01,43,pass,Pass Complete,Eagles,2,7,25,28,"{'Jaguars': 3, 'Eagles': 0}",3,11
+12,1,08:18,6,pass,Pass Incomplete,Eagles,3,7,28,28,"{'Jaguars': 3, 'Eagles': 0}",0,11
+13,1,08:12,46,run,Run,Eagles,1,10,28,35,"{'Jaguars': 3, 'Eagles': 0}",7,12
+14,1,07:26,39,run,Run,Eagles,2,6,35,39,"{'Jaguars': 3, 'Eagles': 0}",4,11
+15,1,06:47,47,run,Run,Eagles,3,2,39,43,"{'Jaguars': 3, 'Eagles': 0}",4,11
+16,1,06:00,10,pass,Pass Incomplete,Eagles,4,2,43,43,"{'Jaguars': 3, 'Eagles': 0}",0,22
+17,1,05:50,42,run,Run,Eagles,1,10,43,57,"{'Jaguars': 3, 'Eagles': 0}",14,11
+18,1,05:08,32,run,Run,Eagles,1,10,57,71,"{'Jaguars': 3, 'Eagles': 0}",14,11
+19,1,04:36,41,pass,Pass Complete,Eagles,2,3,71,78,"{'Jaguars': 3, 'Eagles': 0}",7,10
+20,1,03:55,7,pass,Pass Incomplete,Eagles,3,3,78,78,"{'Jaguars': 3, 'Eagles': 0}",0,12
+21,1,03:48,7,pass,Pass Incomplete,Eagles,4,3,78,78,"{'Jaguars': 3, 'Eagles': 0}",0,11
+22,1,03:41,10,kick,Field Goal Missed,Eagles,1,10,78,25,"{'Jaguars': 3, 'Eagles': 0}",0,11
+23,1,03:31,47,run,Run,Jaguars,1,10,25,39,"{'Jaguars': 3, 'Eagles': 0}",14,11
+24,1,02:44,41,run,Run,Jaguars,2,4,39,45,"{'Jaguars': 3, 'Eagles': 0}",6,11
+25,1,02:03,45,pass,Pass Complete,Jaguars,3,4,45,45,"{'Jaguars': 3, 'Eagles': 0}",0,11
+26,1,01:18,30,run,Run,Jaguars,1,10,45,52,"{'Jaguars': 3, 'Eagles': 0}",7,12
+27,1,00:48,5,pass,Pass Incomplete,Jaguars,2,10,52,52,"{'Jaguars': 3, 'Eagles': 0}",0,11
+28,1,00:43,35,pass,Pass Complete,Jaguars,3,10,52,52,"{'Jaguars': 3, 'Eagles': 0}",0,11
+29,1,00:08,40,run,Run,Jaguars,4,3,52,59,"{'Jaguars': 3, 'Eagles': 0}",7,11
+30,2,15:00,9,kick,Field Goal Missed,Jaguars,1,10,59,25,"{'Jaguars': 3, 'Eagles': 0}",0,11
+31,2,14:51,40,pass,Pass Complete (Big Play),Eagles,1,10,25,44,"{'Jaguars': 3, 'Eagles': 0}",19,11
+32,2,14:11,33,run,Run,Eagles,2,1,44,53,"{'Jaguars': 3, 'Eagles': 0}",9,10
+33,2,13:38,5,pass,Pass Incomplete,Eagles,3,1,53,53,"{'Jaguars': 3, 'Eagles': 0}",0,11
+34,2,13:33,44,run,Run,Eagles,1,10,53,64,"{'Jaguars': 3, 'Eagles': 0}",11,11
+35,2,12:49,10,pass,Pass Incomplete,Eagles,2,10,64,64,"{'Jaguars': 3, 'Eagles': 0}",0,11
+36,2,12:39,55,pass,Pass Complete,Eagles,3,9,64,65,"{'Jaguars': 3, 'Eagles': 0}",1,10
+37,2,11:44,10,pass,Pass Incomplete,Eagles,4,9,65,65,"{'Jaguars': 3, 'Eagles': 0}",0,12
+38,2,11:34,7,kick,Field Goal Good,Eagles,1,10,65,25,"{'Jaguars': 3, 'Eagles': 3}",0,11
+39,2,11:27,43,pass,Pass Complete,Jaguars,2,10,25,25,"{'Jaguars': 3, 'Eagles': 3}",0,10
+40,2,10:44,10,pass,Pass Incomplete,Jaguars,3,10,25,25,"{'Jaguars': 3, 'Eagles': 3}",0,10
+41,2,10:34,47,run,Run,Jaguars,4,4,25,31,"{'Jaguars': 3, 'Eagles': 3}",6,11
+42,2,09:47,6,punt,Punt Touchback,Jaguars,1,10,31,20,"{'Jaguars': 3, 'Eagles': 3}",0,11
+43,2,09:41,44,run,Run,Eagles,1,10,20,35,"{'Jaguars': 3, 'Eagles': 3}",15,11
+44,2,08:57,49,pass,Pass Complete,Eagles,2,10,35,35,"{'Jaguars': 3, 'Eagles': 3}",0,11
+45,2,08:08,38,run,Run,Eagles,1,10,35,46,"{'Jaguars': 3, 'Eagles': 3}",11,11
+46,2,07:30,30,run,Run,Eagles,1,10,46,59,"{'Jaguars': 3, 'Eagles': 3}",13,11
+47,2,07:00,31,run,Run,Eagles,2,7,59,62,"{'Jaguars': 3, 'Eagles': 3}",3,11
+48,2,06:29,46,pass,Pass Complete (Big Play),Eagles,1,10,62,87,"{'Jaguars': 3, 'Eagles': 3}",25,11
+49,2,05:43,45,run,Run,Eagles,1,10,87,97,"{'Jaguars': 3, 'Eagles': 3}",10,11
+50,2,04:58,41,pass,Pass Complete,Eagles,2,10,97,97,"{'Jaguars': 3, 'Eagles': 3}",0,11
+51,2,04:17,7,pass,Pass Incomplete,Eagles,3,10,97,97,"{'Jaguars': 3, 'Eagles': 3}",0,11
+52,2,04:10,50,run,Run,Eagles,1,10,97,25,"{'Jaguars': 3, 'Eagles': 10}",12,11
+53,2,03:20,33,run,Run,Jaguars,1,10,25,39,"{'Jaguars': 3, 'Eagles': 10}",14,11
+54,2,02:47,38,run,Run,Jaguars,1,10,39,49,"{'Jaguars': 3, 'Eagles': 10}",10,11
+55,2,02:09,55,pass,Pass Complete,Jaguars,2,10,49,49,"{'Jaguars': 3, 'Eagles': 10}",0,11
+56,2,01:14,5,pass,Pass Incomplete,Jaguars,3,10,49,49,"{'Jaguars': 3, 'Eagles': 10}",0,11
+57,2,01:09,35,run,Run,Jaguars,1,10,49,61,"{'Jaguars': 3, 'Eagles': 10}",12,11
+58,2,00:34,30,run,Run,Jaguars,1,10,61,72,"{'Jaguars': 3, 'Eagles': 10}",11,11
+59,2,00:04,10,pass,Pass Incomplete,Jaguars,2,10,72,72,"{'Jaguars': 3, 'Eagles': 10}",0,11
+60,3,15:00,45,run,Run,Jaguars,1,10,72,85,"{'Jaguars': 3, 'Eagles': 10}",13,11
+61,3,14:15,46,run,Run,Jaguars,1,10,85,97,"{'Jaguars': 3, 'Eagles': 10}",12,11
+62,3,13:29,50,run,Run,Jaguars,1,10,97,25,"{'Jaguars': 10, 'Eagles': 10}",15,10
+63,3,12:39,37,run,Run,Eagles,1,10,25,37,"{'Jaguars': 10, 'Eagles': 10}",12,11
+64,3,12:02,49,run,Run,Eagles,2,2,37,45,"{'Jaguars': 10, 'Eagles': 10}",8,11
+65,3,11:13,31,run,Run,Eagles,1,10,45,58,"{'Jaguars': 10, 'Eagles': 10}",13,22
+66,3,10:42,6,pass,Pass Incomplete,Eagles,2,10,58,58,"{'Jaguars': 10, 'Eagles': 10}",0,10
+67,3,10:36,43,pass,Pass Complete,Eagles,3,10,58,58,"{'Jaguars': 10, 'Eagles': 10}",0,11
+68,3,09:53,41,pass,Pass Complete,Eagles,4,10,58,58,"{'Jaguars': 10, 'Eagles': 10}",0,11
+69,3,09:12,10,kick,Field Goal Missed,Eagles,1,10,58,25,"{'Jaguars': 10, 'Eagles': 10}",0,11
+70,3,09:02,8,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 10, 'Eagles': 10}",0,11
+71,3,08:54,54,pass,Pass Complete,Jaguars,3,10,25,25,"{'Jaguars': 10, 'Eagles': 10}",0,11
+72,3,08:00,6,pass,Pass Incomplete,Jaguars,4,10,25,25,"{'Jaguars': 10, 'Eagles': 10}",0,11
+73,3,07:54,9,punt,Punt Touchback,Jaguars,1,10,25,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+74,3,07:45,44,pass,Pass Complete,Eagles,2,9,20,21,"{'Jaguars': 10, 'Eagles': 10}",1,10
+75,3,07:01,38,run,Run,Eagles,3,5,21,25,"{'Jaguars': 10, 'Eagles': 10}",4,11
+76,3,06:23,10,pass,Pass Incomplete,Eagles,4,5,25,25,"{'Jaguars': 10, 'Eagles': 10}",0,11
+77,3,06:13,6,punt,Punt Touchback,Eagles,1,10,25,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+78,3,06:07,10,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+79,3,05:57,46,pass,Pass Complete,Jaguars,3,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,10
+80,3,05:11,10,pass,Pass Incomplete,Jaguars,4,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,10
+81,3,05:01,5,punt,Punt Touchback,Jaguars,1,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+82,3,04:56,8,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+83,3,04:48,42,pass,Pass Complete,Eagles,3,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,10
+84,3,04:06,35,run,Run,Eagles,1,10,20,30,"{'Jaguars': 10, 'Eagles': 10}",10,11
+85,3,03:31,5,pass,Pass Incomplete,Eagles,2,10,30,30,"{'Jaguars': 10, 'Eagles': 10}",0,11
+86,3,03:26,48,run,Run,Eagles,1,10,30,41,"{'Jaguars': 10, 'Eagles': 10}",11,11
+87,3,02:38,8,pass,Pass Incomplete,Eagles,2,10,41,41,"{'Jaguars': 10, 'Eagles': 10}",0,11
+88,3,02:30,6,pass,Pass Incomplete,Eagles,3,10,41,41,"{'Jaguars': 10, 'Eagles': 10}",0,11
+89,3,02:24,5,pass,Pass Incomplete,Eagles,4,10,41,41,"{'Jaguars': 10, 'Eagles': 10}",0,11
+90,3,02:19,10,punt,Punt Touchback,Eagles,1,10,41,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+91,3,02:09,49,pass,Pass Complete,Jaguars,2,9,20,21,"{'Jaguars': 10, 'Eagles': 10}",1,11
+92,3,01:20,10,pass,Pass Incomplete,Jaguars,3,9,21,21,"{'Jaguars': 10, 'Eagles': 10}",0,11
+93,3,01:10,46,pass,Pass Complete,Jaguars,4,7,21,23,"{'Jaguars': 10, 'Eagles': 10}",2,11
+94,3,00:24,7,punt,Punt Touchback,Jaguars,1,10,23,20,"{'Jaguars': 10, 'Eagles': 10}",0,12
+95,3,00:17,8,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+96,3,00:09,6,pass,Pass Incomplete,Eagles,3,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+97,3,00:03,7,pass,Pass Incomplete,Eagles,4,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+98,4,15:00,9,punt,Punt Touchback,Eagles,1,10,20,20,"{'Jaguars': 10, 'Eagles': 10}",0,11
+99,4,14:51,37,run,Run,Jaguars,2,1,20,29,"{'Jaguars': 10, 'Eagles': 10}",9,11
+100,4,14:14,31,run,Run,Jaguars,1,10,29,39,"{'Jaguars': 10, 'Eagles': 10}",10,11
+101,4,13:43,39,run,Run,Jaguars,1,10,39,49,"{'Jaguars': 10, 'Eagles': 10}",10,10
+102,4,13:04,50,run,Run,Jaguars,2,2,49,57,"{'Jaguars': 10, 'Eagles': 10}",8,11
+103,4,12:14,41,run,Run,Jaguars,1,10,57,69,"{'Jaguars': 10, 'Eagles': 10}",12,11
+104,4,11:33,6,pass,Pass Incomplete,Jaguars,2,10,69,69,"{'Jaguars': 10, 'Eagles': 10}",0,11
+105,4,11:27,46,run,Run,Jaguars,3,2,69,77,"{'Jaguars': 10, 'Eagles': 10}",8,10
+106,4,10:41,8,pass,Pass Incomplete,Jaguars,4,2,77,77,"{'Jaguars': 10, 'Eagles': 10}",0,11
+107,4,10:33,44,run,Run,Jaguars,1,10,77,86,"{'Jaguars': 10, 'Eagles': 10}",9,11
+108,4,09:49,50,run,Run,Jaguars,2,1,86,95,"{'Jaguars': 10, 'Eagles': 10}",9,11
+109,4,08:59,6,pass,Pass Incomplete,Jaguars,3,1,95,95,"{'Jaguars': 10, 'Eagles': 10}",0,12
+110,4,08:53,9,pass,Pass Incomplete,Jaguars,4,1,95,95,"{'Jaguars': 10, 'Eagles': 10}",0,12
+111,4,08:44,41,pass,Pass Complete (Big Play),Jaguars,1,10,95,25,"{'Jaguars': 17, 'Eagles': 10}",23,11
+112,4,08:03,31,run,Run,Eagles,1,10,25,37,"{'Jaguars': 17, 'Eagles': 10}",12,10
+113,4,07:32,45,run,Run,Eagles,1,10,37,47,"{'Jaguars': 17, 'Eagles': 10}",10,11
+114,4,06:47,8,pass,Pass Incomplete,Eagles,2,10,47,47,"{'Jaguars': 17, 'Eagles': 10}",0,10
+115,4,06:39,42,run,Run,Eagles,1,10,47,60,"{'Jaguars': 17, 'Eagles': 10}",13,10
+116,4,05:57,9,pass,Pass Incomplete,Eagles,2,10,60,60,"{'Jaguars': 17, 'Eagles': 10}",0,11
+117,4,05:48,53,pass,Pass Complete,Eagles,3,10,60,60,"{'Jaguars': 17, 'Eagles': 10}",0,11
+118,4,04:55,37,pass,Pass Complete,Eagles,4,10,60,60,"{'Jaguars': 17, 'Eagles': 10}",0,11
+119,4,04:18,9,kick,Field Goal Missed,Eagles,1,10,60,25,"{'Jaguars': 17, 'Eagles': 10}",0,10
+120,4,04:09,7,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 17, 'Eagles': 10}",0,11
+121,4,04:02,53,pass,Pass Complete,Jaguars,3,10,25,25,"{'Jaguars': 17, 'Eagles': 10}",0,11
+122,4,03:09,50,pass,Pass Complete,Jaguars,4,10,25,25,"{'Jaguars': 17, 'Eagles': 10}",0,11
+123,4,02:19,10,punt,Punt Touchback,Jaguars,1,10,25,20,"{'Jaguars': 17, 'Eagles': 10}",0,10
+124,4,02:09,51,pass,Pass Complete,Eagles,2,10,20,20,"{'Jaguars': 17, 'Eagles': 10}",0,11
+125,4,01:18,49,run,Run,Eagles,3,2,20,28,"{'Jaguars': 17, 'Eagles': 10}",8,10
+126,4,00:29,8,pass,Pass Incomplete,Eagles,4,2,28,28,"{'Jaguars': 17, 'Eagles': 10}",0,12
+127,4,00:21,37,run,Run,Eagles,1,10,28,45,"{'Jaguars': 17, 'Eagles': 10}",17,11

@@ -1,0 +1,124 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,39,run,Run,Seahawks,1,10,25,41,"{'Seahawks': 0, 'Steelers': 0}",16,10
+2,1,14:21,8,pass,Pass Incomplete,Seahawks,2,10,41,41,"{'Seahawks': 0, 'Steelers': 0}",0,10
+3,1,14:13,39,pass,Pass Complete,Seahawks,3,10,41,41,"{'Seahawks': 0, 'Steelers': 0}",0,11
+4,1,13:34,45,run,Run,Seahawks,1,10,41,54,"{'Seahawks': 0, 'Steelers': 0}",13,10
+5,1,12:49,8,pass,Pass Incomplete,Seahawks,2,10,54,54,"{'Seahawks': 0, 'Steelers': 0}",0,11
+6,1,12:41,39,run,Run,Seahawks,1,10,54,73,"{'Seahawks': 0, 'Steelers': 0}",19,10
+7,1,12:02,5,pass,Pass Incomplete,Seahawks,2,10,73,73,"{'Seahawks': 0, 'Steelers': 0}",0,11
+8,1,11:57,43,pass,Pass Complete,Seahawks,3,10,73,73,"{'Seahawks': 0, 'Steelers': 0}",0,11
+9,1,11:14,39,run,Run,Seahawks,1,10,73,84,"{'Seahawks': 0, 'Steelers': 0}",11,10
+10,1,10:35,31,run,Run,Seahawks,1,10,84,97,"{'Seahawks': 0, 'Steelers': 0}",13,11
+11,1,10:04,10,pass,Pass Incomplete,Seahawks,2,10,97,97,"{'Seahawks': 0, 'Steelers': 0}",0,11
+12,1,09:54,6,pass,Pass Incomplete,Seahawks,3,10,97,97,"{'Seahawks': 0, 'Steelers': 0}",0,11
+13,1,09:48,40,run,Run,Seahawks,1,10,97,25,"{'Seahawks': 7, 'Steelers': 0}",16,10
+14,1,09:08,8,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Seahawks': 7, 'Steelers': 0}",0,11
+15,1,09:00,49,run,Run,Steelers,1,10,25,37,"{'Seahawks': 7, 'Steelers': 0}",12,11
+16,1,08:11,35,run,Run,Steelers,1,10,37,52,"{'Seahawks': 7, 'Steelers': 0}",15,11
+17,1,07:36,9,pass,Pass Incomplete,Steelers,2,10,52,52,"{'Seahawks': 7, 'Steelers': 0}",0,11
+18,1,07:27,44,pass,Pass Complete,Steelers,3,10,52,52,"{'Seahawks': 7, 'Steelers': 0}",0,11
+19,1,06:43,35,pass,Pass Complete,Steelers,4,10,52,52,"{'Seahawks': 7, 'Steelers': 0}",0,10
+20,1,06:08,7,punt,Punt Touchback,Steelers,1,10,52,20,"{'Seahawks': 7, 'Steelers': 0}",0,10
+21,1,06:01,44,pass,Pass Complete,Seahawks,2,10,20,20,"{'Seahawks': 7, 'Steelers': 0}",0,10
+22,1,05:17,36,run,Run,Seahawks,1,10,20,38,"{'Seahawks': 7, 'Steelers': 0}",18,11
+23,1,04:41,49,run,Run,Seahawks,1,10,38,54,"{'Seahawks': 7, 'Steelers': 0}",16,11
+24,1,03:52,54,pass,Pass Complete,Seahawks,2,10,54,54,"{'Seahawks': 7, 'Steelers': 0}",0,10
+25,1,02:58,50,pass,Pass Complete,Seahawks,3,10,54,54,"{'Seahawks': 7, 'Steelers': 0}",0,11
+26,1,02:08,45,run,Run,Seahawks,1,10,54,64,"{'Seahawks': 7, 'Steelers': 0}",10,11
+27,1,01:23,41,run,Run,Seahawks,2,4,64,70,"{'Seahawks': 7, 'Steelers': 0}",6,11
+28,1,00:42,33,run,Run,Seahawks,1,10,70,85,"{'Seahawks': 7, 'Steelers': 0}",15,11
+29,1,00:09,7,pass,Pass Incomplete,Seahawks,2,10,85,85,"{'Seahawks': 7, 'Steelers': 0}",0,10
+30,1,00:02,9,pass,Pass Incomplete,Seahawks,3,10,85,85,"{'Seahawks': 7, 'Steelers': 0}",0,10
+31,2,15:00,37,run,Run,Seahawks,1,10,85,96,"{'Seahawks': 7, 'Steelers': 0}",11,11
+32,2,14:23,5,pass,Pass Incomplete,Seahawks,2,10,96,96,"{'Seahawks': 7, 'Steelers': 0}",0,11
+33,2,14:18,43,pass,Pass Complete,Seahawks,3,10,96,96,"{'Seahawks': 7, 'Steelers': 0}",0,11
+34,2,13:35,10,pass,Pass Incomplete,Seahawks,4,10,96,96,"{'Seahawks': 7, 'Steelers': 0}",0,11
+35,2,13:25,5,kick,Field Goal Good,Seahawks,1,10,96,25,"{'Seahawks': 10, 'Steelers': 0}",0,10
+36,2,13:20,36,pass,Pass Complete,Steelers,2,10,25,25,"{'Seahawks': 10, 'Steelers': 0}",0,10
+37,2,12:44,40,pass,Pass Complete,Steelers,3,6,25,29,"{'Seahawks': 10, 'Steelers': 0}",4,11
+38,2,12:04,33,run,Run,Steelers,1,10,29,43,"{'Seahawks': 10, 'Steelers': 0}",14,11
+39,2,11:31,6,pass,Pass Incomplete,Steelers,2,10,43,43,"{'Seahawks': 10, 'Steelers': 0}",0,10
+40,2,11:25,55,pass,Pass Complete,Steelers,3,7,43,46,"{'Seahawks': 10, 'Steelers': 0}",3,11
+41,2,10:30,45,pass,Pass Complete,Steelers,4,7,46,46,"{'Seahawks': 10, 'Steelers': 0}",0,11
+42,2,09:45,9,punt,Punt Touchback,Steelers,1,10,46,20,"{'Seahawks': 10, 'Steelers': 0}",0,12
+43,2,09:36,42,run,Run,Seahawks,2,2,20,28,"{'Seahawks': 10, 'Steelers': 0}",8,10
+44,2,08:54,30,run,Run,Seahawks,1,10,28,44,"{'Seahawks': 10, 'Steelers': 0}",16,11
+45,2,08:24,47,run,Run,Seahawks,2,3,44,51,"{'Seahawks': 10, 'Steelers': 0}",7,10
+46,2,07:37,46,pass,Pass Complete,Seahawks,3,3,51,51,"{'Seahawks': 10, 'Steelers': 0}",0,12
+47,2,06:51,9,pass,Pass Incomplete,Seahawks,4,3,51,51,"{'Seahawks': 10, 'Steelers': 0}",0,11
+48,2,06:42,9,punt,Punt Touchback,Seahawks,1,10,51,20,"{'Seahawks': 10, 'Steelers': 0}",0,12
+49,2,06:33,36,run,Run,Steelers,1,10,20,33,"{'Seahawks': 10, 'Steelers': 0}",13,11
+50,2,05:57,8,pass,Pass Incomplete,Steelers,2,10,33,33,"{'Seahawks': 10, 'Steelers': 0}",0,11
+51,2,05:49,45,run,Run,Steelers,1,10,33,50,"{'Seahawks': 10, 'Steelers': 0}",17,10
+52,2,05:04,41,pass,Pass Complete,Steelers,2,10,50,50,"{'Seahawks': 10, 'Steelers': 0}",0,11
+53,2,04:23,46,run,Run,Steelers,1,10,50,62,"{'Seahawks': 10, 'Steelers': 0}",12,11
+54,2,03:37,48,run,Run,Steelers,1,10,62,75,"{'Seahawks': 10, 'Steelers': 0}",13,11
+55,2,02:49,46,run,Run,Steelers,1,10,75,93,"{'Seahawks': 10, 'Steelers': 0}",18,11
+56,2,02:03,44,pass,Pass Complete,Steelers,2,9,93,94,"{'Seahawks': 10, 'Steelers': 0}",1,11
+57,2,01:19,7,pass,Pass Incomplete,Steelers,3,9,94,94,"{'Seahawks': 10, 'Steelers': 0}",0,12
+58,2,01:12,30,run,Run,Steelers,1,10,94,25,"{'Seahawks': 10, 'Steelers': 7}",17,11
+59,2,00:42,42,run,Run,Seahawks,1,10,25,37,"{'Seahawks': 10, 'Steelers': 7}",12,10
+60,3,15:00,39,run,Run,Seahawks,1,10,37,52,"{'Seahawks': 10, 'Steelers': 7}",15,11
+61,3,14:21,38,run,Run,Seahawks,1,10,52,63,"{'Seahawks': 10, 'Steelers': 7}",11,11
+62,3,13:43,5,pass,Pass Incomplete,Seahawks,2,10,63,63,"{'Seahawks': 10, 'Steelers': 7}",0,10
+63,3,13:38,6,pass,Pass Incomplete,Seahawks,3,10,63,63,"{'Seahawks': 10, 'Steelers': 7}",0,11
+64,3,13:32,36,run,Run,Seahawks,1,10,63,81,"{'Seahawks': 10, 'Steelers': 7}",18,11
+65,3,12:56,38,run,Run,Seahawks,1,10,81,98,"{'Seahawks': 10, 'Steelers': 7}",17,11
+66,3,12:18,31,run,Run,Seahawks,1,10,98,25,"{'Seahawks': 17, 'Steelers': 7}",17,11
+67,3,11:47,31,run,Run,Steelers,1,10,25,35,"{'Seahawks': 17, 'Steelers': 7}",10,11
+68,3,11:16,31,run,Run,Steelers,1,10,35,49,"{'Seahawks': 17, 'Steelers': 7}",14,11
+69,3,10:45,49,run,Run,Steelers,1,10,49,65,"{'Seahawks': 17, 'Steelers': 7}",16,10
+70,3,09:56,53,pass,Pass Complete,Steelers,2,10,65,65,"{'Seahawks': 17, 'Steelers': 7}",0,11
+71,3,09:03,10,pass,Pass Incomplete,Steelers,3,10,65,65,"{'Seahawks': 17, 'Steelers': 7}",0,11
+72,3,08:53,39,pass,Pass Complete,Steelers,4,10,65,65,"{'Seahawks': 17, 'Steelers': 7}",0,11
+73,3,08:14,10,kick,Field Goal Missed,Steelers,1,10,65,25,"{'Seahawks': 17, 'Steelers': 7}",0,10
+74,3,08:04,43,pass,Pass Complete,Seahawks,2,10,25,25,"{'Seahawks': 17, 'Steelers': 7}",0,10
+75,3,07:21,7,pass,Pass Incomplete,Seahawks,3,10,25,25,"{'Seahawks': 17, 'Steelers': 7}",0,10
+76,3,07:14,7,pass,Pass Incomplete,Seahawks,4,10,25,25,"{'Seahawks': 17, 'Steelers': 7}",0,11
+77,3,07:07,9,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Seahawks': 17, 'Steelers': 7}",0,10
+78,3,06:58,30,run,Run,Steelers,2,3,20,27,"{'Seahawks': 17, 'Steelers': 7}",7,11
+79,3,06:28,54,pass,Pass Complete,Steelers,3,3,27,27,"{'Seahawks': 17, 'Steelers': 7}",0,12
+80,3,05:34,7,pass,Pass Incomplete,Steelers,4,3,27,27,"{'Seahawks': 17, 'Steelers': 7}",0,11
+81,3,05:27,10,punt,Punt Touchback,Steelers,1,10,27,20,"{'Seahawks': 17, 'Steelers': 7}",0,12
+82,3,05:17,31,run,Run,Seahawks,1,10,20,30,"{'Seahawks': 17, 'Steelers': 7}",10,11
+83,3,04:46,5,pass,Pass Incomplete,Seahawks,2,10,30,30,"{'Seahawks': 17, 'Steelers': 7}",0,11
+84,3,04:41,7,pass,Pass Incomplete,Seahawks,3,10,30,30,"{'Seahawks': 17, 'Steelers': 7}",0,11
+85,3,04:34,9,pass,Pass Incomplete,Seahawks,4,10,30,30,"{'Seahawks': 17, 'Steelers': 7}",0,11
+86,3,04:25,10,punt,Punt Touchback,Seahawks,1,10,30,20,"{'Seahawks': 17, 'Steelers': 7}",0,11
+87,3,04:15,39,run,Run,Steelers,1,10,20,34,"{'Seahawks': 17, 'Steelers': 7}",14,10
+88,3,03:36,50,pass,Pass Complete,Steelers,2,9,34,35,"{'Seahawks': 17, 'Steelers': 7}",1,11
+89,3,02:46,32,run,Run,Steelers,1,10,35,52,"{'Seahawks': 17, 'Steelers': 7}",17,11
+90,3,02:14,47,run,Run,Steelers,1,10,52,69,"{'Seahawks': 17, 'Steelers': 7}",17,11
+91,3,01:27,36,pass,Pass Complete,Steelers,2,10,69,69,"{'Seahawks': 17, 'Steelers': 7}",0,11
+92,3,00:51,49,run,Run,Steelers,1,10,69,82,"{'Seahawks': 17, 'Steelers': 7}",13,10
+93,3,00:02,6,pass,Pass Incomplete,Steelers,2,10,82,82,"{'Seahawks': 17, 'Steelers': 7}",0,10
+94,4,15:00,35,run,Run,Steelers,1,10,82,25,"{'Seahawks': 17, 'Steelers': 14}",18,11
+95,4,14:25,54,pass,Pass Complete,Seahawks,2,10,25,25,"{'Seahawks': 17, 'Steelers': 14}",0,11
+96,4,13:31,47,pass,Pass Complete,Seahawks,3,10,25,25,"{'Seahawks': 17, 'Steelers': 14}",0,10
+97,4,12:44,5,pass,Pass Incomplete,Seahawks,4,10,25,25,"{'Seahawks': 17, 'Steelers': 14}",0,11
+98,4,12:39,8,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Seahawks': 17, 'Steelers': 14}",0,10
+99,4,12:31,39,pass,Pass Complete,Steelers,2,10,20,20,"{'Seahawks': 17, 'Steelers': 14}",0,10
+100,4,11:52,10,pass,Pass Incomplete,Steelers,3,10,20,20,"{'Seahawks': 17, 'Steelers': 14}",0,11
+101,4,11:42,32,run,Run,Steelers,4,1,20,29,"{'Seahawks': 17, 'Steelers': 14}",9,10
+102,4,11:10,35,run,Run,Steelers,1,10,29,35,"{'Seahawks': 17, 'Steelers': 14}",6,12
+103,4,10:35,34,run,Run,Steelers,1,10,35,47,"{'Seahawks': 17, 'Steelers': 14}",12,11
+104,4,10:01,35,run,Run,Steelers,1,10,47,64,"{'Seahawks': 17, 'Steelers': 14}",17,11
+105,4,09:26,43,run,Run,Steelers,1,10,64,77,"{'Seahawks': 17, 'Steelers': 14}",13,11
+106,4,08:43,50,run,Run,Steelers,1,10,77,93,"{'Seahawks': 17, 'Steelers': 14}",16,11
+107,4,07:53,6,pass,Pass Incomplete,Steelers,2,10,93,93,"{'Seahawks': 17, 'Steelers': 14}",0,11
+108,4,07:47,39,pass,Pass Complete,Steelers,3,10,93,93,"{'Seahawks': 17, 'Steelers': 14}",0,11
+109,4,07:08,8,pass,Pass Incomplete,Steelers,4,10,93,93,"{'Seahawks': 17, 'Steelers': 14}",0,11
+110,4,07:00,8,kick,Field Goal Good,Steelers,1,10,93,25,"{'Seahawks': 17, 'Steelers': 17}",0,11
+111,4,06:52,51,pass,Pass Complete (Big Play),Seahawks,1,10,25,49,"{'Seahawks': 17, 'Steelers': 17}",24,11
+112,4,06:01,40,run,Run,Seahawks,1,10,49,60,"{'Seahawks': 17, 'Steelers': 17}",11,11
+113,4,05:21,7,pass,Pass Incomplete,Seahawks,2,10,60,60,"{'Seahawks': 17, 'Steelers': 17}",0,11
+114,4,05:14,43,run,Run,Seahawks,1,10,60,70,"{'Seahawks': 17, 'Steelers': 17}",10,10
+115,4,04:31,50,run,Run,Seahawks,1,10,70,84,"{'Seahawks': 17, 'Steelers': 17}",14,10
+116,4,03:41,10,pass,Pass Incomplete,Seahawks,2,10,84,84,"{'Seahawks': 17, 'Steelers': 17}",0,10
+117,4,03:31,34,run,Run,Seahawks,3,1,84,93,"{'Seahawks': 17, 'Steelers': 17}",9,10
+118,4,02:57,10,pass,Pass Incomplete,Seahawks,4,1,93,93,"{'Seahawks': 17, 'Steelers': 17}",0,12
+119,4,02:47,38,run,Run,Seahawks,1,10,93,25,"{'Seahawks': 24, 'Steelers': 17}",22,22
+120,4,02:09,41,pass,Pass Complete,Steelers,2,9,25,26,"{'Seahawks': 24, 'Steelers': 17}",1,11
+121,4,01:28,44,pass,Pass Complete,Steelers,3,8,26,27,"{'Seahawks': 24, 'Steelers': 17}",1,11
+122,4,00:44,43,run,Run,Steelers,1,10,27,35,"{'Seahawks': 24, 'Steelers': 17}",8,11
+123,4,00:01,37,run,Run,Steelers,1,10,35,47,"{'Seahawks': 24, 'Steelers': 17}",12,11

@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,pass,Pass Complete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Commanders': 0}",0,10
+2,1,14:20,32,run,Run,Jaguars,3,1,25,34,"{'Jaguars': 0, 'Commanders': 0}",9,10
+3,1,13:48,8,pass,Pass Incomplete,Jaguars,4,1,34,34,"{'Jaguars': 0, 'Commanders': 0}",0,11
+4,1,13:40,45,run,Run,Jaguars,1,10,34,50,"{'Jaguars': 0, 'Commanders': 0}",16,22
+5,1,12:55,42,pass,Pass Complete (Big Play),Jaguars,1,10,50,67,"{'Jaguars': 0, 'Commanders': 0}",17,10
+6,1,12:13,9,pass,Pass Incomplete,Jaguars,2,10,67,67,"{'Jaguars': 0, 'Commanders': 0}",0,11
+7,1,12:04,7,pass,Pass Incomplete,Jaguars,3,10,67,67,"{'Jaguars': 0, 'Commanders': 0}",0,11
+8,1,11:57,30,run,Run,Jaguars,1,10,67,78,"{'Jaguars': 0, 'Commanders': 0}",11,10
+9,1,11:27,10,pass,Pass Incomplete,Jaguars,2,10,78,78,"{'Jaguars': 0, 'Commanders': 0}",0,11
+10,1,11:17,9,pass,Pass Incomplete,Jaguars,3,10,78,78,"{'Jaguars': 0, 'Commanders': 0}",0,11
+11,1,11:08,6,pass,Pass Incomplete,Jaguars,4,10,78,78,"{'Jaguars': 0, 'Commanders': 0}",0,11
+12,1,11:02,10,kick,Field Goal Good,Jaguars,1,10,78,25,"{'Jaguars': 3, 'Commanders': 0}",0,10
+13,1,10:52,10,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Jaguars': 3, 'Commanders': 0}",0,11
+14,1,10:42,50,run,Run,Commanders,1,10,25,40,"{'Jaguars': 3, 'Commanders': 0}",15,10
+15,1,09:52,45,pass,Pass Complete,Commanders,2,10,40,40,"{'Jaguars': 3, 'Commanders': 0}",0,11
+16,1,09:07,39,pass,Pass Complete,Commanders,3,10,40,40,"{'Jaguars': 3, 'Commanders': 0}",0,11
+17,1,08:28,47,pass,Pass Complete,Commanders,4,10,40,40,"{'Jaguars': 3, 'Commanders': 0}",0,11
+18,1,07:41,10,punt,Punt Touchback,Commanders,1,10,40,20,"{'Jaguars': 3, 'Commanders': 0}",0,11
+19,1,07:31,42,run,Run,Jaguars,1,10,20,33,"{'Jaguars': 3, 'Commanders': 0}",13,10
+20,1,06:49,6,pass,Pass Incomplete,Jaguars,2,10,33,33,"{'Jaguars': 3, 'Commanders': 0}",0,11
+21,1,06:43,41,run,Run,Jaguars,3,3,33,40,"{'Jaguars': 3, 'Commanders': 0}",7,11
+22,1,06:02,5,pass,Pass Incomplete,Jaguars,4,3,40,40,"{'Jaguars': 3, 'Commanders': 0}",0,11
+23,1,05:57,6,punt,Punt Touchback,Jaguars,1,10,40,20,"{'Jaguars': 3, 'Commanders': 0}",0,11
+24,1,05:51,49,pass,Pass Complete,Commanders,2,10,20,20,"{'Jaguars': 3, 'Commanders': 0}",0,11
+25,1,05:02,44,run,Run,Commanders,3,4,20,26,"{'Jaguars': 3, 'Commanders': 0}",6,11
+26,1,04:18,34,run,Run,Commanders,1,10,26,41,"{'Jaguars': 3, 'Commanders': 0}",15,11
+27,1,03:44,37,run,Run,Commanders,1,10,41,51,"{'Jaguars': 3, 'Commanders': 0}",10,11
+28,1,03:07,9,pass,Pass Incomplete,Commanders,2,10,51,51,"{'Jaguars': 3, 'Commanders': 0}",0,11
+29,1,02:58,43,pass,Pass Complete,Commanders,3,7,51,54,"{'Jaguars': 3, 'Commanders': 0}",3,10
+30,1,02:15,49,run,Run,Commanders,1,10,54,63,"{'Jaguars': 3, 'Commanders': 0}",9,12
+31,1,01:26,8,pass,Pass Incomplete,Commanders,2,10,63,63,"{'Jaguars': 3, 'Commanders': 0}",0,10
+32,1,01:18,38,pass,Pass Complete (Big Play),Commanders,1,10,63,80,"{'Jaguars': 3, 'Commanders': 0}",17,10
+33,1,00:40,9,pass,Pass Incomplete,Commanders,2,10,80,80,"{'Jaguars': 3, 'Commanders': 0}",0,11
+34,1,00:31,42,run,Run,Commanders,3,2,80,88,"{'Jaguars': 3, 'Commanders': 0}",8,10
+35,2,15:00,10,pass,Pass Incomplete,Commanders,4,2,88,88,"{'Jaguars': 3, 'Commanders': 0}",0,11
+36,2,14:50,8,pass,Pass Incomplete,Commanders,1,10,88,12,"{'Jaguars': 3, 'Commanders': 0}",0,12
+37,2,14:42,33,run,Run,Jaguars,2,5,12,17,"{'Jaguars': 3, 'Commanders': 0}",5,11
+38,2,14:09,32,run,Run,Jaguars,1,10,17,27,"{'Jaguars': 3, 'Commanders': 0}",10,11
+39,2,13:37,34,run,Run,Jaguars,2,4,27,33,"{'Jaguars': 3, 'Commanders': 0}",6,11
+40,2,13:03,33,run,Run,Jaguars,1,10,33,42,"{'Jaguars': 3, 'Commanders': 0}",9,12
+41,2,12:30,46,run,Run,Jaguars,1,10,42,52,"{'Jaguars': 3, 'Commanders': 0}",10,11
+42,2,11:44,6,pass,Pass Incomplete,Jaguars,2,10,52,52,"{'Jaguars': 3, 'Commanders': 0}",0,11
+43,2,11:38,55,pass,Pass Complete,Jaguars,3,10,52,52,"{'Jaguars': 3, 'Commanders': 0}",0,11
+44,2,10:43,43,run,Run,Jaguars,4,1,52,61,"{'Jaguars': 3, 'Commanders': 0}",9,11
+45,2,10:00,53,pass,Pass Complete,Jaguars,1,10,61,39,"{'Jaguars': 3, 'Commanders': 0}",0,11
+46,2,09:07,47,pass,Pass Complete,Commanders,2,10,39,39,"{'Jaguars': 3, 'Commanders': 0}",0,11
+47,2,08:20,38,pass,Pass Complete (Big Play),Commanders,1,10,39,79,"{'Jaguars': 3, 'Commanders': 0}",40,11
+48,2,07:42,8,pass,Pass Incomplete,Commanders,2,10,79,79,"{'Jaguars': 3, 'Commanders': 0}",0,10
+49,2,07:34,49,run,Run,Commanders,1,10,79,91,"{'Jaguars': 3, 'Commanders': 0}",12,11
+50,2,06:45,40,pass,Pass Complete,Commanders,2,10,91,91,"{'Jaguars': 3, 'Commanders': 0}",0,11
+51,2,06:05,37,pass,Pass Complete,Commanders,3,10,91,91,"{'Jaguars': 3, 'Commanders': 0}",0,11
+52,2,05:28,43,run,Run,Commanders,1,10,91,25,"{'Jaguars': 3, 'Commanders': 7}",20,10
+53,2,04:45,5,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 3, 'Commanders': 7}",0,10
+54,2,04:40,10,pass,Pass Incomplete,Jaguars,3,10,25,25,"{'Jaguars': 3, 'Commanders': 7}",0,11
+55,2,04:30,44,run,Run,Jaguars,4,4,25,31,"{'Jaguars': 3, 'Commanders': 7}",6,10
+56,2,03:46,10,punt,Punt Touchback,Jaguars,1,10,31,20,"{'Jaguars': 3, 'Commanders': 7}",0,11
+57,2,03:36,42,run,Run,Commanders,1,10,20,33,"{'Jaguars': 3, 'Commanders': 7}",13,11
+58,2,02:54,39,pass,Pass Complete,Commanders,2,10,33,33,"{'Jaguars': 3, 'Commanders': 7}",0,11
+59,2,02:15,46,pass,Pass Complete,Commanders,3,10,33,33,"{'Jaguars': 3, 'Commanders': 7}",0,11
+60,2,01:29,36,run,Run,Commanders,4,1,33,42,"{'Jaguars': 3, 'Commanders': 7}",9,11
+61,2,00:53,31,run,Run,Commanders,1,10,42,49,"{'Jaguars': 3, 'Commanders': 7}",7,12
+62,2,00:22,42,run,Run,Commanders,1,10,49,61,"{'Jaguars': 3, 'Commanders': 7}",12,11
+63,3,15:00,6,pass,Pass Incomplete,Commanders,2,10,61,61,"{'Jaguars': 3, 'Commanders': 7}",0,11
+64,3,14:54,6,pass,Pass Incomplete,Commanders,3,10,61,61,"{'Jaguars': 3, 'Commanders': 7}",0,11
+65,3,14:48,6,pass,Pass Incomplete,Commanders,4,10,61,61,"{'Jaguars': 3, 'Commanders': 7}",0,11
+66,3,14:42,9,kick,Field Goal Good,Commanders,1,10,61,25,"{'Jaguars': 3, 'Commanders': 10}",0,11
+67,3,14:33,6,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 3, 'Commanders': 10}",0,11
+68,3,14:27,49,run,Run,Jaguars,1,10,25,40,"{'Jaguars': 3, 'Commanders': 10}",15,10
+69,3,13:38,45,pass,Pass Complete,Jaguars,2,10,40,40,"{'Jaguars': 3, 'Commanders': 10}",0,11
+70,3,12:53,34,run,Run,Jaguars,1,10,40,52,"{'Jaguars': 3, 'Commanders': 10}",12,11
+71,3,12:19,49,run,Run,Jaguars,1,10,52,66,"{'Jaguars': 3, 'Commanders': 10}",14,11
+72,3,11:30,8,pass,Pass Incomplete,Jaguars,2,10,66,66,"{'Jaguars': 3, 'Commanders': 10}",0,10
+73,3,11:22,10,pass,Pass Incomplete,Jaguars,3,10,66,66,"{'Jaguars': 3, 'Commanders': 10}",0,10
+74,3,11:12,38,pass,Pass Complete,Jaguars,4,10,66,66,"{'Jaguars': 3, 'Commanders': 10}",0,11
+75,3,10:34,9,kick,Field Goal Good,Jaguars,1,10,66,25,"{'Jaguars': 6, 'Commanders': 10}",0,10
+76,3,10:25,8,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Jaguars': 6, 'Commanders': 10}",0,11
+77,3,10:17,43,run,Run,Commanders,1,10,25,41,"{'Jaguars': 6, 'Commanders': 10}",16,11
+78,3,09:34,9,pass,Pass Incomplete,Commanders,2,10,41,41,"{'Jaguars': 6, 'Commanders': 10}",0,11
+79,3,09:25,39,pass,Pass Complete,Commanders,3,10,41,41,"{'Jaguars': 6, 'Commanders': 10}",0,10
+80,3,08:46,46,run,Run,Commanders,4,1,41,50,"{'Jaguars': 6, 'Commanders': 10}",9,11
+81,3,08:00,45,run,Run,Commanders,1,10,50,57,"{'Jaguars': 6, 'Commanders': 10}",7,12
+82,3,07:15,8,pass,Pass Incomplete,Commanders,2,10,57,57,"{'Jaguars': 6, 'Commanders': 10}",0,11
+83,3,07:07,7,pass,Pass Incomplete,Commanders,3,10,57,57,"{'Jaguars': 6, 'Commanders': 10}",0,11
+84,3,07:00,47,pass,Pass Complete,Commanders,4,8,57,59,"{'Jaguars': 6, 'Commanders': 10}",2,10
+85,3,06:13,9,kick,Field Goal Good,Commanders,1,10,59,25,"{'Jaguars': 6, 'Commanders': 13}",0,12
+86,3,06:04,30,run,Run,Jaguars,1,10,25,37,"{'Jaguars': 6, 'Commanders': 13}",12,11
+87,3,05:34,9,pass,Pass Incomplete,Jaguars,2,10,37,37,"{'Jaguars': 6, 'Commanders': 13}",0,11
+88,3,05:25,43,run,Run,Jaguars,1,10,37,48,"{'Jaguars': 6, 'Commanders': 13}",11,10
+89,3,04:42,36,pass,Pass Complete,Jaguars,2,10,48,48,"{'Jaguars': 6, 'Commanders': 13}",0,11
+90,3,04:06,5,pass,Pass Incomplete,Jaguars,3,10,48,48,"{'Jaguars': 6, 'Commanders': 13}",0,10
+91,3,04:01,35,pass,Pass Complete,Jaguars,4,10,48,48,"{'Jaguars': 6, 'Commanders': 13}",0,11
+92,3,03:26,10,punt,Punt Touchback,Jaguars,1,10,48,20,"{'Jaguars': 6, 'Commanders': 13}",0,10
+93,3,03:16,32,run,Run,Commanders,1,10,20,31,"{'Jaguars': 6, 'Commanders': 13}",11,11
+94,3,02:44,53,pass,Pass Complete,Commanders,2,10,31,31,"{'Jaguars': 6, 'Commanders': 13}",0,10
+95,3,01:51,8,pass,Pass Incomplete,Commanders,3,10,31,31,"{'Jaguars': 6, 'Commanders': 13}",0,11
+96,3,01:43,45,run,Run,Commanders,4,2,31,39,"{'Jaguars': 6, 'Commanders': 13}",8,11
+97,3,00:58,9,pass,Pass Incomplete,Commanders,1,10,39,61,"{'Jaguars': 6, 'Commanders': 13}",0,22
+98,3,00:49,6,pass,Pass Incomplete,Jaguars,2,10,61,61,"{'Jaguars': 6, 'Commanders': 13}",0,11
+99,3,00:43,42,run,Run,Jaguars,3,2,61,69,"{'Jaguars': 6, 'Commanders': 13}",8,11
+100,3,00:01,41,pass,Pass Complete,Jaguars,1,10,69,71,"{'Jaguars': 6, 'Commanders': 13}",2,12
+101,4,15:00,36,run,Run,Jaguars,1,10,71,81,"{'Jaguars': 6, 'Commanders': 13}",10,11
+102,4,14:24,41,pass,Pass Complete (Big Play),Jaguars,1,10,81,25,"{'Jaguars': 13, 'Commanders': 13}",34,11
+103,4,13:43,47,run,Run,Commanders,1,10,25,37,"{'Jaguars': 13, 'Commanders': 13}",12,11
+104,4,12:56,54,pass,Pass Complete,Commanders,2,10,37,37,"{'Jaguars': 13, 'Commanders': 13}",0,10
+105,4,12:02,34,run,Run,Commanders,1,10,37,48,"{'Jaguars': 13, 'Commanders': 13}",11,11
+106,4,11:28,30,run,Run,Commanders,1,10,48,59,"{'Jaguars': 13, 'Commanders': 13}",11,11
+107,4,10:58,40,run,Run,Commanders,1,10,59,72,"{'Jaguars': 13, 'Commanders': 13}",13,11
+108,4,10:18,40,pass,Pass Complete,Commanders,2,10,72,72,"{'Jaguars': 13, 'Commanders': 13}",0,11
+109,4,09:38,50,pass,Pass Complete,Commanders,3,10,72,72,"{'Jaguars': 13, 'Commanders': 13}",0,10
+110,4,08:48,6,pass,Pass Incomplete,Commanders,4,10,72,72,"{'Jaguars': 13, 'Commanders': 13}",0,11
+111,4,08:42,7,kick,Field Goal Good,Commanders,1,10,72,25,"{'Jaguars': 13, 'Commanders': 16}",0,10
+112,4,08:35,46,run,Run,Jaguars,2,1,25,34,"{'Jaguars': 13, 'Commanders': 16}",9,10
+113,4,07:49,31,run,Run,Jaguars,1,10,34,44,"{'Jaguars': 13, 'Commanders': 16}",10,11
+114,4,07:18,10,pass,Pass Incomplete,Jaguars,2,10,44,44,"{'Jaguars': 13, 'Commanders': 16}",0,11
+115,4,07:08,6,pass,Pass Incomplete,Jaguars,3,10,44,44,"{'Jaguars': 13, 'Commanders': 16}",0,11
+116,4,07:02,42,pass,Pass Complete,Jaguars,4,9,44,45,"{'Jaguars': 13, 'Commanders': 16}",1,11
+117,4,06:20,5,punt,Punt Touchback,Jaguars,1,10,45,20,"{'Jaguars': 13, 'Commanders': 16}",0,11
+118,4,06:15,49,pass,Pass Complete (Big Play),Commanders,1,10,20,36,"{'Jaguars': 13, 'Commanders': 16}",16,11
+119,4,05:26,39,run,Run,Commanders,1,10,36,51,"{'Jaguars': 13, 'Commanders': 16}",15,10
+120,4,04:47,42,pass,Pass Complete,Commanders,2,10,51,51,"{'Jaguars': 13, 'Commanders': 16}",0,11
+121,4,04:05,6,pass,Pass Incomplete,Commanders,3,10,51,51,"{'Jaguars': 13, 'Commanders': 16}",0,10
+122,4,03:59,44,run,Run,Commanders,1,10,51,62,"{'Jaguars': 13, 'Commanders': 16}",11,11
+123,4,03:15,34,run,Run,Commanders,1,10,62,77,"{'Jaguars': 13, 'Commanders': 16}",15,11
+124,4,02:41,7,pass,Pass Incomplete,Commanders,2,10,77,77,"{'Jaguars': 13, 'Commanders': 16}",0,11
+125,4,02:34,35,run,Run,Commanders,1,10,77,90,"{'Jaguars': 13, 'Commanders': 16}",13,11
+126,4,01:59,35,run,Run,Commanders,2,1,90,99,"{'Jaguars': 13, 'Commanders': 16}",9,11
+127,4,01:24,10,pass,Pass Incomplete,Commanders,3,1,99,99,"{'Jaguars': 13, 'Commanders': 16}",0,11
+128,4,01:14,30,run,Run,Commanders,1,10,99,25,"{'Jaguars': 13, 'Commanders': 23}",3,11
+129,4,00:44,48,pass,Pass Complete,Jaguars,2,8,25,27,"{'Jaguars': 13, 'Commanders': 23}",2,10

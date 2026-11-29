@@ -1,0 +1,137 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,47,pass,Pass Complete,Rams,2,10,25,25,"{'Rams': 0, 'Lions': 0}",0,10
+2,1,14:13,9,pass,Pass Incomplete,Rams,3,10,25,25,"{'Rams': 0, 'Lions': 0}",0,10
+3,1,14:04,10,pass,Pass Incomplete,Rams,4,10,25,25,"{'Rams': 0, 'Lions': 0}",0,11
+4,1,13:54,6,punt,Punt Touchback,Rams,1,10,25,20,"{'Rams': 0, 'Lions': 0}",0,11
+5,1,13:48,33,run,Run,Lions,1,10,20,30,"{'Rams': 0, 'Lions': 0}",10,11
+6,1,13:15,50,pass,Pass Complete,Lions,2,10,30,30,"{'Rams': 0, 'Lions': 0}",0,11
+7,1,12:25,33,run,Run,Lions,1,10,30,41,"{'Rams': 0, 'Lions': 0}",11,11
+8,1,11:52,50,pass,Pass Complete,Lions,2,10,41,41,"{'Rams': 0, 'Lions': 0}",0,11
+9,1,11:02,10,pass,Pass Incomplete,Lions,3,10,41,41,"{'Rams': 0, 'Lions': 0}",0,11
+10,1,10:52,7,pass,Pass Incomplete,Lions,4,10,41,41,"{'Rams': 0, 'Lions': 0}",0,10
+11,1,10:45,10,punt,Punt Touchback,Lions,1,10,41,20,"{'Rams': 0, 'Lions': 0}",0,11
+12,1,10:35,45,pass,Pass Complete,Rams,2,10,20,20,"{'Rams': 0, 'Lions': 0}",0,11
+13,1,09:50,8,pass,Pass Incomplete,Rams,3,10,20,20,"{'Rams': 0, 'Lions': 0}",0,10
+14,1,09:42,30,run,Run,Rams,1,10,20,33,"{'Rams': 0, 'Lions': 0}",13,11
+15,1,09:12,38,run,Run,Rams,1,10,33,46,"{'Rams': 0, 'Lions': 0}",13,11
+16,1,08:34,46,run,Run,Rams,1,10,46,58,"{'Rams': 0, 'Lions': 0}",12,11
+17,1,07:48,46,run,Run,Rams,1,10,58,74,"{'Rams': 0, 'Lions': 0}",16,11
+18,1,07:02,41,run,Run,Rams,1,10,74,87,"{'Rams': 0, 'Lions': 0}",13,10
+19,1,06:21,30,run,Run,Rams,1,10,87,25,"{'Rams': 7, 'Lions': 0}",13,11
+20,1,05:51,5,pass,Pass Incomplete,Lions,2,10,25,25,"{'Rams': 7, 'Lions': 0}",0,11
+21,1,05:46,40,run,Run,Lions,1,10,25,41,"{'Rams': 7, 'Lions': 0}",16,10
+22,1,05:06,10,pass,Pass Incomplete,Lions,2,10,41,41,"{'Rams': 7, 'Lions': 0}",0,11
+23,1,04:56,7,pass,Pass Incomplete,Lions,3,10,41,41,"{'Rams': 7, 'Lions': 0}",0,11
+24,1,04:49,38,run,Run,Lions,1,10,41,58,"{'Rams': 7, 'Lions': 0}",17,11
+25,1,04:11,31,run,Run,Lions,1,10,58,77,"{'Rams': 7, 'Lions': 0}",19,10
+26,1,03:40,5,pass,Pass Incomplete,Lions,2,10,77,77,"{'Rams': 7, 'Lions': 0}",0,11
+27,1,03:35,30,run,Run,Lions,1,10,77,93,"{'Rams': 7, 'Lions': 0}",16,10
+28,1,03:05,52,pass,Pass Complete,Lions,2,10,93,93,"{'Rams': 7, 'Lions': 0}",0,11
+29,1,02:13,41,pass,Pass Complete,Lions,3,10,93,93,"{'Rams': 7, 'Lions': 0}",0,10
+30,1,01:32,7,pass,Pass Incomplete,Lions,4,10,93,93,"{'Rams': 7, 'Lions': 0}",0,11
+31,1,01:25,10,kick,Field Goal Good,Lions,1,10,93,25,"{'Rams': 7, 'Lions': 3}",0,11
+32,1,01:15,41,pass,Pass Complete,Rams,2,8,25,27,"{'Rams': 7, 'Lions': 3}",2,11
+33,1,00:34,8,pass,Pass Incomplete,Rams,3,8,27,27,"{'Rams': 7, 'Lions': 3}",0,11
+34,1,00:26,6,pass,Pass Incomplete,Rams,4,8,27,27,"{'Rams': 7, 'Lions': 3}",0,11
+35,1,00:20,5,punt,Punt Touchback,Rams,1,10,27,20,"{'Rams': 7, 'Lions': 3}",0,11
+36,1,00:15,41,run,Run,Lions,1,10,20,34,"{'Rams': 7, 'Lions': 3}",14,11
+37,2,15:00,39,pass,Pass Complete,Lions,2,10,34,34,"{'Rams': 7, 'Lions': 3}",0,11
+38,2,14:21,6,pass,Pass Incomplete,Lions,3,10,34,34,"{'Rams': 7, 'Lions': 3}",0,11
+39,2,14:15,7,pass,Pass Incomplete,Lions,4,10,34,34,"{'Rams': 7, 'Lions': 3}",0,11
+40,2,14:08,7,punt,Punt Touchback,Lions,1,10,34,20,"{'Rams': 7, 'Lions': 3}",0,11
+41,2,14:01,45,run,Run,Rams,1,10,20,31,"{'Rams': 7, 'Lions': 3}",11,11
+42,2,13:16,39,run,Run,Rams,1,10,31,46,"{'Rams': 7, 'Lions': 3}",15,11
+43,2,12:37,32,run,Run,Rams,1,10,46,58,"{'Rams': 7, 'Lions': 3}",12,11
+44,2,12:05,6,pass,Pass Incomplete,Rams,2,10,58,58,"{'Rams': 7, 'Lions': 3}",0,11
+45,2,11:59,42,run,Run,Rams,1,10,58,72,"{'Rams': 7, 'Lions': 3}",14,11
+46,2,11:17,7,pass,Pass Incomplete,Rams,2,10,72,72,"{'Rams': 7, 'Lions': 3}",0,11
+47,2,11:10,6,pass,Pass Incomplete,Rams,3,10,72,72,"{'Rams': 7, 'Lions': 3}",0,11
+48,2,11:04,10,pass,Pass Incomplete,Rams,4,10,72,72,"{'Rams': 7, 'Lions': 3}",0,11
+49,2,10:54,10,kick,Field Goal Good,Rams,1,10,72,25,"{'Rams': 10, 'Lions': 3}",0,11
+50,2,10:44,5,pass,Pass Incomplete,Lions,2,10,25,25,"{'Rams': 10, 'Lions': 3}",0,10
+51,2,10:39,10,pass,Pass Incomplete,Lions,3,10,25,25,"{'Rams': 10, 'Lions': 3}",0,10
+52,2,10:29,7,pass,Pass Incomplete,Lions,4,10,25,25,"{'Rams': 10, 'Lions': 3}",0,11
+53,2,10:22,8,punt,Punt Touchback,Lions,1,10,25,20,"{'Rams': 10, 'Lions': 3}",0,10
+54,2,10:14,32,run,Run,Rams,2,1,20,29,"{'Rams': 10, 'Lions': 3}",9,11
+55,2,09:42,7,pass,Pass Incomplete,Rams,3,1,29,29,"{'Rams': 10, 'Lions': 3}",0,11
+56,2,09:35,9,pass,Pass Incomplete,Rams,4,1,29,29,"{'Rams': 10, 'Lions': 3}",0,11
+57,2,09:26,48,run,Run,Rams,1,10,29,33,"{'Rams': 10, 'Lions': 3}",4,12
+58,2,08:38,30,run,Run,Rams,1,10,33,46,"{'Rams': 10, 'Lions': 3}",13,10
+59,2,08:08,39,run,Run,Rams,1,10,46,62,"{'Rams': 10, 'Lions': 3}",16,10
+60,2,07:29,5,pass,Pass Incomplete,Rams,2,10,62,62,"{'Rams': 10, 'Lions': 3}",0,11
+61,2,07:24,52,pass,Pass Complete,Rams,3,9,62,63,"{'Rams': 10, 'Lions': 3}",1,11
+62,2,06:32,40,run,Run,Rams,4,1,63,71,"{'Rams': 10, 'Lions': 3}",8,12
+63,2,05:52,50,run,Run,Rams,1,10,71,79,"{'Rams': 10, 'Lions': 3}",8,11
+64,2,05:02,49,run,Run,Rams,1,10,79,91,"{'Rams': 10, 'Lions': 3}",12,10
+65,2,04:13,39,pass,Pass Complete,Rams,2,6,91,95,"{'Rams': 10, 'Lions': 3}",4,10
+66,2,03:34,43,pass,Pass Complete,Rams,3,6,95,95,"{'Rams': 10, 'Lions': 3}",0,11
+67,2,02:51,46,run,Run,Rams,1,10,95,25,"{'Rams': 17, 'Lions': 3}",7,12
+68,2,02:05,40,run,Run,Lions,1,10,25,41,"{'Rams': 17, 'Lions': 3}",16,10
+69,2,01:25,45,pass,Pass Complete,Lions,2,10,41,41,"{'Rams': 17, 'Lions': 3}",0,10
+70,2,00:40,36,pass,Pass Complete,Lions,3,8,41,43,"{'Rams': 17, 'Lions': 3}",2,10
+71,2,00:04,54,pass,Pass Complete,Lions,4,4,43,47,"{'Rams': 17, 'Lions': 3}",4,11
+72,3,15:00,10,punt,Punt Touchback,Lions,1,10,47,20,"{'Rams': 17, 'Lions': 3}",0,11
+73,3,14:50,34,run,Run,Rams,1,10,20,35,"{'Rams': 17, 'Lions': 3}",15,11
+74,3,14:16,42,pass,Pass Complete,Rams,2,10,35,35,"{'Rams': 17, 'Lions': 3}",0,11
+75,3,13:34,44,run,Run,Rams,1,10,35,45,"{'Rams': 17, 'Lions': 3}",10,11
+76,3,12:50,42,pass,Pass Complete,Rams,2,10,45,45,"{'Rams': 17, 'Lions': 3}",0,11
+77,3,12:08,45,run,Run,Rams,1,10,45,55,"{'Rams': 17, 'Lions': 3}",10,10
+78,3,11:23,40,run,Run,Rams,2,1,55,64,"{'Rams': 17, 'Lions': 3}",9,11
+79,3,10:43,35,pass,Pass Complete,Rams,3,1,64,64,"{'Rams': 17, 'Lions': 3}",0,22
+80,3,10:08,37,run,Run,Rams,1,10,64,73,"{'Rams': 17, 'Lions': 3}",9,11
+81,3,09:31,39,run,Run,Rams,2,1,73,82,"{'Rams': 17, 'Lions': 3}",9,10
+82,3,08:52,8,pass,Pass Incomplete,Rams,3,1,82,82,"{'Rams': 17, 'Lions': 3}",0,22
+83,3,08:44,7,pass,Pass Incomplete,Rams,4,1,82,82,"{'Rams': 17, 'Lions': 3}",0,12
+84,3,08:37,35,run,Run,Rams,1,10,82,93,"{'Rams': 17, 'Lions': 3}",11,12
+85,3,08:02,49,run,Run,Rams,1,10,93,25,"{'Rams': 24, 'Lions': 3}",15,11
+86,3,07:13,49,run,Run,Lions,2,3,25,32,"{'Rams': 24, 'Lions': 3}",7,11
+87,3,06:24,44,run,Run,Lions,1,10,32,46,"{'Rams': 24, 'Lions': 3}",14,12
+88,3,05:40,10,pass,Pass Incomplete,Lions,2,10,46,46,"{'Rams': 24, 'Lions': 3}",0,11
+89,3,05:30,7,pass,Pass Incomplete,Lions,3,10,46,46,"{'Rams': 24, 'Lions': 3}",0,11
+90,3,05:23,10,pass,Pass Incomplete,Lions,4,10,46,46,"{'Rams': 24, 'Lions': 3}",0,11
+91,3,05:13,10,punt,Punt Touchback,Lions,1,10,46,20,"{'Rams': 24, 'Lions': 3}",0,11
+92,3,05:03,39,run,Run,Rams,1,10,20,37,"{'Rams': 24, 'Lions': 3}",17,10
+93,3,04:24,47,run,Run,Rams,1,10,37,52,"{'Rams': 24, 'Lions': 3}",15,10
+94,3,03:37,45,pass,Pass Complete,Rams,2,10,52,52,"{'Rams': 24, 'Lions': 3}",0,11
+95,3,02:52,39,pass,Pass Complete,Rams,3,10,52,52,"{'Rams': 24, 'Lions': 3}",0,11
+96,3,02:13,39,pass,Pass Complete,Rams,4,10,52,52,"{'Rams': 24, 'Lions': 3}",0,10
+97,3,01:34,5,punt,Punt Touchback,Rams,1,10,52,20,"{'Rams': 24, 'Lions': 3}",0,10
+98,3,01:29,46,run,Run,Lions,1,10,20,30,"{'Rams': 24, 'Lions': 3}",10,11
+99,3,00:43,6,pass,Pass Incomplete,Lions,2,10,30,30,"{'Rams': 24, 'Lions': 3}",0,11
+100,3,00:37,36,pass,Pass Complete,Lions,3,10,30,30,"{'Rams': 24, 'Lions': 3}",0,10
+101,3,00:01,6,pass,Pass Incomplete,Lions,4,10,30,30,"{'Rams': 24, 'Lions': 3}",0,10
+102,4,15:00,10,punt,Punt Touchback,Lions,1,10,30,20,"{'Rams': 24, 'Lions': 3}",0,11
+103,4,14:50,5,pass,Pass Incomplete,Rams,2,10,20,20,"{'Rams': 24, 'Lions': 3}",0,11
+104,4,14:45,54,pass,Pass Complete,Rams,3,10,20,20,"{'Rams': 24, 'Lions': 3}",0,10
+105,4,13:51,42,run,Run,Rams,1,10,20,32,"{'Rams': 24, 'Lions': 3}",12,11
+106,4,13:09,37,pass,Pass Complete,Rams,2,10,32,32,"{'Rams': 24, 'Lions': 3}",0,11
+107,4,12:32,41,pass,Pass Complete,Rams,3,10,32,32,"{'Rams': 24, 'Lions': 3}",0,11
+108,4,11:51,54,pass,Pass Complete (Big Play),Rams,1,10,32,64,"{'Rams': 24, 'Lions': 3}",32,10
+109,4,10:57,47,pass,Pass Complete,Rams,2,10,64,64,"{'Rams': 24, 'Lions': 3}",0,11
+110,4,10:10,7,pass,Pass Incomplete,Rams,3,10,64,64,"{'Rams': 24, 'Lions': 3}",0,10
+111,4,10:03,8,pass,Pass Incomplete,Rams,4,10,64,64,"{'Rams': 24, 'Lions': 3}",0,11
+112,4,09:55,9,kick,Field Goal Good,Rams,1,10,64,25,"{'Rams': 27, 'Lions': 3}",0,11
+113,4,09:46,41,pass,Pass Complete (Big Play),Lions,1,10,25,42,"{'Rams': 27, 'Lions': 3}",17,11
+114,4,09:05,8,pass,Pass Incomplete,Lions,2,10,42,42,"{'Rams': 27, 'Lions': 3}",0,11
+115,4,08:57,10,pass,Pass Incomplete,Lions,3,10,42,42,"{'Rams': 27, 'Lions': 3}",0,10
+116,4,08:47,30,run,Run,Lions,1,10,42,58,"{'Rams': 27, 'Lions': 3}",16,11
+117,4,08:17,5,pass,Pass Incomplete,Lions,2,10,58,58,"{'Rams': 27, 'Lions': 3}",0,11
+118,4,08:12,9,pass,Pass Incomplete,Lions,3,10,58,58,"{'Rams': 27, 'Lions': 3}",0,10
+119,4,08:03,36,pass,Pass Complete,Lions,4,10,58,58,"{'Rams': 27, 'Lions': 3}",0,11
+120,4,07:27,8,kick,Field Goal Missed,Lions,1,10,58,25,"{'Rams': 27, 'Lions': 3}",0,11
+121,4,07:19,42,pass,Pass Complete,Rams,2,10,25,25,"{'Rams': 27, 'Lions': 3}",0,11
+122,4,06:37,7,pass,Pass Incomplete,Rams,3,10,25,25,"{'Rams': 27, 'Lions': 3}",0,10
+123,4,06:30,31,run,Run,Rams,1,10,25,42,"{'Rams': 27, 'Lions': 3}",17,10
+124,4,05:59,43,pass,Pass Complete,Rams,2,10,42,42,"{'Rams': 27, 'Lions': 3}",0,10
+125,4,05:16,5,pass,Pass Incomplete,Rams,3,10,42,42,"{'Rams': 27, 'Lions': 3}",0,11
+126,4,05:11,7,pass,Pass Incomplete,Rams,4,10,42,42,"{'Rams': 27, 'Lions': 3}",0,11
+127,4,05:04,5,punt,Punt Touchback,Rams,1,10,42,20,"{'Rams': 27, 'Lions': 3}",0,11
+128,4,04:59,48,pass,Pass Complete (Big Play),Lions,1,10,20,54,"{'Rams': 27, 'Lions': 3}",34,11
+129,4,04:11,42,pass,Pass Complete,Lions,2,10,54,54,"{'Rams': 27, 'Lions': 3}",0,11
+130,4,03:29,10,pass,Pass Incomplete,Lions,3,10,54,54,"{'Rams': 27, 'Lions': 3}",0,10
+131,4,03:19,46,pass,Pass Complete,Lions,4,10,54,54,"{'Rams': 27, 'Lions': 3}",0,11
+132,4,02:33,5,punt,Punt Touchback,Lions,1,10,54,20,"{'Rams': 27, 'Lions': 3}",0,10
+133,4,02:28,5,pass,Pass Incomplete,Rams,2,10,20,20,"{'Rams': 27, 'Lions': 3}",0,11
+134,4,02:23,44,run,Run,Rams,3,1,20,29,"{'Rams': 27, 'Lions': 3}",9,11
+135,4,01:39,51,pass,Pass Complete,Rams,4,1,29,29,"{'Rams': 27, 'Lions': 3}",0,22
+136,4,00:48,55,pass,Pass Complete,Rams,1,10,29,71,"{'Rams': 27, 'Lions': 3}",0,11

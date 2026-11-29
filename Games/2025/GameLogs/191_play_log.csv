@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 0, 'Seahawks': 0}",0,10
+2,1,14:54,41,run,Run,Eagles,1,10,25,44,"{'Eagles': 0, 'Seahawks': 0}",19,11
+3,1,14:13,10,pass,Pass Incomplete,Eagles,2,10,44,44,"{'Eagles': 0, 'Seahawks': 0}",0,11
+4,1,14:03,51,pass,Pass Complete,Eagles,3,10,44,44,"{'Eagles': 0, 'Seahawks': 0}",0,10
+5,1,13:12,44,run,Run,Eagles,1,10,44,56,"{'Eagles': 0, 'Seahawks': 0}",12,11
+6,1,12:28,55,pass,Pass Complete,Eagles,2,8,56,58,"{'Eagles': 0, 'Seahawks': 0}",2,10
+7,1,11:33,34,run,Run,Eagles,1,10,58,72,"{'Eagles': 0, 'Seahawks': 0}",14,11
+8,1,10:59,5,pass,Pass Incomplete,Eagles,2,10,72,72,"{'Eagles': 0, 'Seahawks': 0}",0,11
+9,1,10:54,44,run,Run,Eagles,1,10,72,89,"{'Eagles': 0, 'Seahawks': 0}",17,10
+10,1,10:10,50,run,Run,Eagles,1,10,89,25,"{'Eagles': 7, 'Seahawks': 0}",13,10
+11,1,09:20,8,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Eagles': 7, 'Seahawks': 0}",0,11
+12,1,09:12,33,run,Run,Seahawks,1,10,25,35,"{'Eagles': 7, 'Seahawks': 0}",10,11
+13,1,08:39,42,pass,Pass Complete,Seahawks,2,10,35,35,"{'Eagles': 7, 'Seahawks': 0}",0,10
+14,1,07:57,39,pass,Pass Complete,Seahawks,3,9,35,36,"{'Eagles': 7, 'Seahawks': 0}",1,11
+15,1,07:18,7,pass,Pass Incomplete,Seahawks,4,9,36,36,"{'Eagles': 7, 'Seahawks': 0}",0,11
+16,1,07:11,7,punt,Punt Touchback,Seahawks,1,10,36,20,"{'Eagles': 7, 'Seahawks': 0}",0,11
+17,1,07:04,43,run,Run,Eagles,1,10,20,38,"{'Eagles': 7, 'Seahawks': 0}",18,11
+18,1,06:21,33,run,Run,Eagles,1,10,38,49,"{'Eagles': 7, 'Seahawks': 0}",11,10
+19,1,05:48,55,pass,Pass Complete (Big Play),Eagles,1,10,49,89,"{'Eagles': 7, 'Seahawks': 0}",40,11
+20,1,04:53,43,run,Run,Eagles,2,5,89,94,"{'Eagles': 7, 'Seahawks': 0}",5,10
+21,1,04:10,48,pass,Pass Complete (Big Play),Eagles,1,10,94,25,"{'Eagles': 14, 'Seahawks': 0}",33,11
+22,1,03:22,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Eagles': 14, 'Seahawks': 0}",0,10
+23,1,03:13,41,pass,Pass Complete,Seahawks,3,10,25,25,"{'Eagles': 14, 'Seahawks': 0}",0,11
+24,1,02:32,48,pass,Pass Complete,Seahawks,4,7,25,28,"{'Eagles': 14, 'Seahawks': 0}",3,11
+25,1,01:44,5,punt,Punt Touchback,Seahawks,1,10,28,20,"{'Eagles': 14, 'Seahawks': 0}",0,11
+26,1,01:39,52,pass,Pass Complete,Eagles,2,10,20,20,"{'Eagles': 14, 'Seahawks': 0}",0,11
+27,1,00:47,46,run,Run,Eagles,1,10,20,33,"{'Eagles': 14, 'Seahawks': 0}",13,11
+28,1,00:01,45,pass,Pass Complete,Eagles,2,10,33,33,"{'Eagles': 14, 'Seahawks': 0}",0,11
+29,2,15:00,35,pass,Pass Complete,Eagles,3,10,33,33,"{'Eagles': 14, 'Seahawks': 0}",0,11
+30,2,14:25,9,pass,Pass Incomplete,Eagles,4,10,33,33,"{'Eagles': 14, 'Seahawks': 0}",0,11
+31,2,14:16,5,punt,Punt Touchback,Eagles,1,10,33,20,"{'Eagles': 14, 'Seahawks': 0}",0,10
+32,2,14:11,7,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Eagles': 14, 'Seahawks': 0}",0,11
+33,2,14:04,47,run,Run,Seahawks,1,10,20,30,"{'Eagles': 14, 'Seahawks': 0}",10,11
+34,2,13:17,54,pass,Pass Complete,Seahawks,2,10,30,30,"{'Eagles': 14, 'Seahawks': 0}",0,11
+35,2,12:23,44,run,Run,Seahawks,1,10,30,46,"{'Eagles': 14, 'Seahawks': 0}",16,11
+36,2,11:39,8,pass,Pass Incomplete,Seahawks,2,10,46,46,"{'Eagles': 14, 'Seahawks': 0}",0,11
+37,2,11:31,6,pass,Pass Incomplete,Seahawks,3,10,46,46,"{'Eagles': 14, 'Seahawks': 0}",0,10
+38,2,11:25,7,pass,Pass Incomplete,Seahawks,4,10,46,46,"{'Eagles': 14, 'Seahawks': 0}",0,10
+39,2,11:18,6,punt,Punt Touchback,Seahawks,1,10,46,20,"{'Eagles': 14, 'Seahawks': 0}",0,11
+40,2,11:12,50,pass,Pass Complete,Eagles,2,10,20,20,"{'Eagles': 14, 'Seahawks': 0}",0,10
+41,2,10:22,9,pass,Pass Incomplete,Eagles,3,10,20,20,"{'Eagles': 14, 'Seahawks': 0}",0,11
+42,2,10:13,47,run,Run,Eagles,1,10,20,35,"{'Eagles': 14, 'Seahawks': 0}",15,11
+43,2,09:26,7,pass,Pass Incomplete,Eagles,2,10,35,35,"{'Eagles': 14, 'Seahawks': 0}",0,11
+44,2,09:19,44,pass,Pass Complete (Big Play),Eagles,1,10,35,71,"{'Eagles': 14, 'Seahawks': 0}",36,11
+45,2,08:35,40,run,Run,Eagles,1,10,71,81,"{'Eagles': 14, 'Seahawks': 0}",10,11
+46,2,07:55,6,pass,Pass Incomplete,Eagles,2,10,81,81,"{'Eagles': 14, 'Seahawks': 0}",0,11
+47,2,07:49,45,run,Run,Eagles,1,10,81,94,"{'Eagles': 14, 'Seahawks': 0}",13,10
+48,2,07:04,34,run,Run,Eagles,1,10,94,25,"{'Eagles': 21, 'Seahawks': 0}",13,11
+49,2,06:30,33,run,Run,Seahawks,1,10,25,36,"{'Eagles': 21, 'Seahawks': 0}",11,10
+50,2,05:57,46,run,Run,Seahawks,1,10,36,46,"{'Eagles': 21, 'Seahawks': 0}",10,11
+51,2,05:11,5,pass,Pass Incomplete,Seahawks,2,10,46,46,"{'Eagles': 21, 'Seahawks': 0}",0,11
+52,2,05:06,51,pass,Pass Complete,Seahawks,3,7,46,49,"{'Eagles': 21, 'Seahawks': 0}",3,11
+53,2,04:15,5,pass,Pass Incomplete,Seahawks,4,7,49,49,"{'Eagles': 21, 'Seahawks': 0}",0,11
+54,2,04:10,6,punt,Punt Touchback,Seahawks,1,10,49,20,"{'Eagles': 21, 'Seahawks': 0}",0,11
+55,2,04:04,45,pass,Pass Complete,Eagles,2,10,20,20,"{'Eagles': 21, 'Seahawks': 0}",0,11
+56,2,03:19,38,run,Run,Eagles,3,2,20,28,"{'Eagles': 21, 'Seahawks': 0}",8,11
+57,2,02:41,37,pass,Pass Complete,Eagles,4,2,28,28,"{'Eagles': 21, 'Seahawks': 0}",0,12
+58,2,02:04,34,run,Run,Eagles,1,10,28,37,"{'Eagles': 21, 'Seahawks': 0}",9,12
+59,2,01:30,8,pass,Pass Incomplete,Eagles,2,10,37,37,"{'Eagles': 21, 'Seahawks': 0}",0,11
+60,2,01:22,44,run,Run,Eagles,3,2,37,45,"{'Eagles': 21, 'Seahawks': 0}",8,11
+61,2,00:38,39,run,Run,Eagles,1,10,45,57,"{'Eagles': 21, 'Seahawks': 0}",12,11
+62,3,15:00,10,pass,Pass Incomplete,Eagles,2,10,57,57,"{'Eagles': 21, 'Seahawks': 0}",0,10
+63,3,14:50,45,run,Run,Eagles,1,10,57,74,"{'Eagles': 21, 'Seahawks': 0}",17,10
+64,3,14:05,10,pass,Pass Incomplete,Eagles,2,10,74,74,"{'Eagles': 21, 'Seahawks': 0}",0,11
+65,3,13:55,9,pass,Pass Incomplete,Eagles,3,10,74,74,"{'Eagles': 21, 'Seahawks': 0}",0,11
+66,3,13:46,44,run,Run,Eagles,1,10,74,89,"{'Eagles': 21, 'Seahawks': 0}",15,10
+67,3,13:02,9,pass,Pass Incomplete,Eagles,2,10,89,89,"{'Eagles': 21, 'Seahawks': 0}",0,11
+68,3,12:53,6,pass,Pass Incomplete,Eagles,3,10,89,89,"{'Eagles': 21, 'Seahawks': 0}",0,11
+69,3,12:47,38,run,Run,Eagles,1,10,89,99,"{'Eagles': 21, 'Seahawks': 0}",10,10
+70,3,12:09,9,pass,Pass Incomplete,Eagles,2,10,99,99,"{'Eagles': 21, 'Seahawks': 0}",0,11
+71,3,12:00,46,run,Run,Eagles,1,10,99,25,"{'Eagles': 28, 'Seahawks': 0}",18,11
+72,3,11:14,41,pass,Pass Complete,Seahawks,2,10,25,25,"{'Eagles': 28, 'Seahawks': 0}",0,10
+73,3,10:33,47,pass,Pass Complete,Seahawks,3,8,25,27,"{'Eagles': 28, 'Seahawks': 0}",2,10
+74,3,09:46,10,pass,Pass Incomplete,Seahawks,4,8,27,27,"{'Eagles': 28, 'Seahawks': 0}",0,11
+75,3,09:36,5,punt,Punt Touchback,Seahawks,1,10,27,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+76,3,09:31,10,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+77,3,09:21,35,pass,Pass Complete,Eagles,3,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+78,3,08:46,41,pass,Pass Complete,Eagles,4,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+79,3,08:05,10,punt,Punt Touchback,Eagles,1,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+80,3,07:55,5,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+81,3,07:50,55,pass,Pass Complete,Seahawks,3,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+82,3,06:55,5,pass,Pass Incomplete,Seahawks,4,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,10
+83,3,06:50,6,punt,Punt Touchback,Seahawks,1,10,20,20,"{'Eagles': 28, 'Seahawks': 0}",0,11
+84,3,06:44,41,run,Run,Eagles,1,10,20,31,"{'Eagles': 28, 'Seahawks': 0}",11,10
+85,3,06:03,45,run,Run,Eagles,1,10,31,43,"{'Eagles': 28, 'Seahawks': 0}",12,11
+86,3,05:18,55,pass,Pass Complete,Eagles,2,10,43,43,"{'Eagles': 28, 'Seahawks': 0}",0,10
+87,3,04:23,49,run,Run,Eagles,1,10,43,59,"{'Eagles': 28, 'Seahawks': 0}",16,10
+88,3,03:34,37,run,Run,Eagles,2,2,59,67,"{'Eagles': 28, 'Seahawks': 0}",8,10
+89,3,02:57,9,pass,Pass Incomplete,Eagles,3,2,67,67,"{'Eagles': 28, 'Seahawks': 0}",0,11
+90,3,02:48,8,pass,Pass Incomplete,Eagles,4,2,67,67,"{'Eagles': 28, 'Seahawks': 0}",0,22
+91,3,02:40,36,run,Run,Eagles,1,10,67,82,"{'Eagles': 28, 'Seahawks': 0}",15,22
+92,3,02:04,38,run,Run,Eagles,1,10,82,94,"{'Eagles': 28, 'Seahawks': 0}",12,10
+93,3,01:26,8,pass,Pass Incomplete,Eagles,2,10,94,94,"{'Eagles': 28, 'Seahawks': 0}",0,11
+94,3,01:18,33,run,Run,Eagles,1,10,94,25,"{'Eagles': 35, 'Seahawks': 0}",11,10
+95,3,00:45,41,run,Run,Seahawks,1,10,25,37,"{'Eagles': 35, 'Seahawks': 0}",12,11
+96,3,00:04,39,pass,Pass Complete,Seahawks,2,10,37,37,"{'Eagles': 35, 'Seahawks': 0}",0,10
+97,4,15:00,41,pass,Pass Complete,Seahawks,3,7,37,40,"{'Eagles': 35, 'Seahawks': 0}",3,10
+98,4,14:19,5,pass,Pass Incomplete,Seahawks,4,7,40,40,"{'Eagles': 35, 'Seahawks': 0}",0,11
+99,4,14:14,6,punt,Punt Touchback,Seahawks,1,10,40,20,"{'Eagles': 35, 'Seahawks': 0}",0,12
+100,4,14:08,46,pass,Pass Complete,Eagles,2,10,20,20,"{'Eagles': 35, 'Seahawks': 0}",0,10
+101,4,13:22,44,pass,Pass Complete (Big Play),Eagles,1,10,20,57,"{'Eagles': 35, 'Seahawks': 0}",37,10
+102,4,12:38,50,run,Run,Eagles,1,10,57,73,"{'Eagles': 35, 'Seahawks': 0}",16,11
+103,4,11:48,8,pass,Pass Incomplete,Eagles,2,10,73,73,"{'Eagles': 35, 'Seahawks': 0}",0,11
+104,4,11:40,34,run,Run,Eagles,3,1,73,82,"{'Eagles': 35, 'Seahawks': 0}",9,11
+105,4,11:06,32,run,Run,Eagles,1,10,82,91,"{'Eagles': 35, 'Seahawks': 0}",9,12
+106,4,10:34,32,run,Run,Eagles,1,10,91,25,"{'Eagles': 42, 'Seahawks': 0}",14,11
+107,4,10:02,50,run,Run,Seahawks,2,3,25,32,"{'Eagles': 42, 'Seahawks': 0}",7,11
+108,4,09:12,10,pass,Pass Incomplete,Seahawks,3,3,32,32,"{'Eagles': 42, 'Seahawks': 0}",0,12
+109,4,09:02,9,pass,Pass Incomplete,Seahawks,4,3,32,32,"{'Eagles': 42, 'Seahawks': 0}",0,22
+110,4,08:53,8,punt,Punt Touchback,Seahawks,1,10,32,20,"{'Eagles': 42, 'Seahawks': 0}",0,11
+111,4,08:45,47,run,Run,Eagles,1,10,20,31,"{'Eagles': 42, 'Seahawks': 0}",11,10
+112,4,07:58,46,run,Run,Eagles,1,10,31,46,"{'Eagles': 42, 'Seahawks': 0}",15,10
+113,4,07:12,9,pass,Pass Incomplete,Eagles,2,10,46,46,"{'Eagles': 42, 'Seahawks': 0}",0,11
+114,4,07:03,6,pass,Pass Incomplete,Eagles,3,10,46,46,"{'Eagles': 42, 'Seahawks': 0}",0,10
+115,4,06:57,52,pass,Pass Complete,Eagles,4,8,46,48,"{'Eagles': 42, 'Seahawks': 0}",2,11
+116,4,06:05,10,punt,Punt Touchback,Eagles,1,10,48,20,"{'Eagles': 42, 'Seahawks': 0}",0,11
+117,4,05:55,49,pass,Pass Complete,Seahawks,2,10,20,20,"{'Eagles': 42, 'Seahawks': 0}",0,11
+118,4,05:06,9,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Eagles': 42, 'Seahawks': 0}",0,10
+119,4,04:57,47,run,Run,Seahawks,1,10,20,37,"{'Eagles': 42, 'Seahawks': 0}",17,11
+120,4,04:10,8,pass,Pass Incomplete,Seahawks,2,10,37,37,"{'Eagles': 42, 'Seahawks': 0}",0,10
+121,4,04:02,45,pass,Pass Complete,Seahawks,3,10,37,37,"{'Eagles': 42, 'Seahawks': 0}",0,11
+122,4,03:17,48,run,Run,Seahawks,1,10,37,50,"{'Eagles': 42, 'Seahawks': 0}",13,11
+123,4,02:29,45,run,Run,Seahawks,1,10,50,61,"{'Eagles': 42, 'Seahawks': 0}",11,10
+124,4,01:44,5,pass,Pass Incomplete,Seahawks,2,10,61,61,"{'Eagles': 42, 'Seahawks': 0}",0,10
+125,4,01:39,7,pass,Pass Incomplete,Seahawks,3,10,61,61,"{'Eagles': 42, 'Seahawks': 0}",0,10
+126,4,01:32,6,pass,Pass Incomplete,Seahawks,4,10,61,61,"{'Eagles': 42, 'Seahawks': 0}",0,11
+127,4,01:26,7,kick,Field Goal Good,Seahawks,1,10,61,25,"{'Eagles': 42, 'Seahawks': 3}",0,11
+128,4,01:19,36,run,Run,Eagles,1,10,25,39,"{'Eagles': 42, 'Seahawks': 3}",14,11
+129,4,00:43,5,pass,Pass Incomplete,Eagles,2,10,39,39,"{'Eagles': 42, 'Seahawks': 3}",0,11
+130,4,00:38,30,run,Run,Eagles,1,10,39,51,"{'Eagles': 42, 'Seahawks': 3}",12,11
+131,4,00:08,41,run,Run,Eagles,2,10,51,51,"{'Eagles': 42, 'Seahawks': 3}",0,11

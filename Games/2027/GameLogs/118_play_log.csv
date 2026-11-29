@@ -1,0 +1,135 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Cardinals': 0}",0,10
+2,1,14:51,42,run,Run,Jaguars,3,2,25,33,"{'Jaguars': 0, 'Cardinals': 0}",8,10
+3,1,14:09,5,pass,Pass Incomplete,Jaguars,4,2,33,33,"{'Jaguars': 0, 'Cardinals': 0}",0,22
+4,1,14:04,10,pass,Pass Incomplete,Jaguars,1,10,33,67,"{'Jaguars': 0, 'Cardinals': 0}",0,12
+5,1,13:54,41,pass,Pass Complete,Cardinals,2,10,67,67,"{'Jaguars': 0, 'Cardinals': 0}",0,11
+6,1,13:13,41,run,Run,Cardinals,1,10,67,79,"{'Jaguars': 0, 'Cardinals': 0}",12,11
+7,1,12:32,33,run,Run,Cardinals,1,10,79,94,"{'Jaguars': 0, 'Cardinals': 0}",15,10
+8,1,11:59,8,pass,Pass Incomplete,Cardinals,2,10,94,94,"{'Jaguars': 0, 'Cardinals': 0}",0,11
+9,1,11:51,45,run,Run,Cardinals,1,10,94,25,"{'Jaguars': 0, 'Cardinals': 7}",13,11
+10,1,11:06,8,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Cardinals': 7}",0,10
+11,1,10:58,31,run,Run,Jaguars,1,10,25,38,"{'Jaguars': 0, 'Cardinals': 7}",13,11
+12,1,10:27,10,pass,Pass Incomplete,Jaguars,2,10,38,38,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+13,1,10:17,35,pass,Pass Complete,Jaguars,3,10,38,38,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+14,1,09:42,32,run,Run,Jaguars,4,4,38,44,"{'Jaguars': 0, 'Cardinals': 7}",6,11
+15,1,09:10,8,punt,Punt Touchback,Jaguars,1,10,44,20,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+16,1,09:02,5,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Jaguars': 0, 'Cardinals': 7}",0,10
+17,1,08:57,42,run,Run,Cardinals,1,10,20,31,"{'Jaguars': 0, 'Cardinals': 7}",11,11
+18,1,08:15,5,pass,Pass Incomplete,Cardinals,2,10,31,31,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+19,1,08:10,9,pass,Pass Incomplete,Cardinals,3,10,31,31,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+20,1,08:01,54,pass,Pass Complete,Cardinals,4,10,31,31,"{'Jaguars': 0, 'Cardinals': 7}",0,10
+21,1,07:07,9,punt,Punt Touchback,Cardinals,1,10,31,20,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+22,1,06:58,41,pass,Pass Complete (Big Play),Jaguars,1,10,20,40,"{'Jaguars': 0, 'Cardinals': 7}",20,11
+23,1,06:17,6,pass,Pass Incomplete,Jaguars,2,10,40,40,"{'Jaguars': 0, 'Cardinals': 7}",0,10
+24,1,06:11,30,run,Run,Jaguars,1,10,40,51,"{'Jaguars': 0, 'Cardinals': 7}",11,11
+25,1,05:41,55,pass,Pass Complete (Big Play),Jaguars,1,10,51,72,"{'Jaguars': 0, 'Cardinals': 7}",21,11
+26,1,04:46,37,run,Run,Jaguars,2,4,72,78,"{'Jaguars': 0, 'Cardinals': 7}",6,11
+27,1,04:09,38,pass,Pass Complete,Jaguars,3,4,78,78,"{'Jaguars': 0, 'Cardinals': 7}",0,11
+28,1,03:31,50,run,Run,Jaguars,1,10,78,93,"{'Jaguars': 0, 'Cardinals': 7}",15,11
+29,1,02:41,9,pass,Pass Incomplete,Jaguars,2,10,93,93,"{'Jaguars': 0, 'Cardinals': 7}",0,10
+30,1,02:32,32,run,Run,Jaguars,1,10,93,25,"{'Jaguars': 7, 'Cardinals': 7}",8,11
+31,1,02:00,39,run,Run,Cardinals,1,10,25,36,"{'Jaguars': 7, 'Cardinals': 7}",11,10
+32,1,01:21,10,pass,Pass Incomplete,Cardinals,2,10,36,36,"{'Jaguars': 7, 'Cardinals': 7}",0,11
+33,1,01:11,10,pass,Pass Incomplete,Cardinals,3,10,36,36,"{'Jaguars': 7, 'Cardinals': 7}",0,11
+34,1,01:01,33,run,Run,Cardinals,1,10,36,51,"{'Jaguars': 7, 'Cardinals': 7}",15,10
+35,1,00:28,46,run,Run,Cardinals,2,4,51,57,"{'Jaguars': 7, 'Cardinals': 7}",6,11
+36,2,15:00,8,pass,Pass Incomplete,Cardinals,3,4,57,57,"{'Jaguars': 7, 'Cardinals': 7}",0,11
+37,2,14:52,43,run,Run,Cardinals,1,10,57,67,"{'Jaguars': 7, 'Cardinals': 7}",10,11
+38,2,14:09,31,run,Run,Cardinals,1,10,67,83,"{'Jaguars': 7, 'Cardinals': 7}",16,10
+39,2,13:38,39,run,Run,Cardinals,1,10,83,96,"{'Jaguars': 7, 'Cardinals': 7}",13,10
+40,2,12:59,7,pass,Pass Incomplete,Cardinals,2,10,96,96,"{'Jaguars': 7, 'Cardinals': 7}",0,11
+41,2,12:52,50,run,Run,Cardinals,1,10,96,25,"{'Jaguars': 7, 'Cardinals': 14}",10,10
+42,2,12:02,10,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+43,2,11:52,49,run,Run,Jaguars,1,10,25,37,"{'Jaguars': 7, 'Cardinals': 14}",12,11
+44,2,11:03,32,run,Run,Jaguars,1,10,37,48,"{'Jaguars': 7, 'Cardinals': 14}",11,10
+45,2,10:31,44,pass,Pass Complete,Jaguars,2,10,48,48,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+46,2,09:47,10,pass,Pass Incomplete,Jaguars,3,10,48,48,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+47,2,09:37,5,pass,Pass Incomplete,Jaguars,4,10,48,48,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+48,2,09:32,7,punt,Punt Touchback,Jaguars,1,10,48,20,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+49,2,09:25,43,pass,Pass Complete,Cardinals,2,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+50,2,08:42,44,run,Run,Cardinals,1,10,20,30,"{'Jaguars': 7, 'Cardinals': 14}",10,11
+51,2,07:58,7,pass,Pass Incomplete,Cardinals,2,10,30,30,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+52,2,07:51,36,pass,Pass Complete,Cardinals,3,10,30,30,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+53,2,07:15,5,pass,Pass Incomplete,Cardinals,4,10,30,30,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+54,2,07:10,8,punt,Punt Touchback,Cardinals,1,10,30,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+55,2,07:02,31,run,Run,Jaguars,1,10,20,31,"{'Jaguars': 7, 'Cardinals': 14}",11,11
+56,2,06:31,44,pass,Pass Complete,Jaguars,2,10,31,31,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+57,2,05:47,10,pass,Pass Incomplete,Jaguars,3,10,31,31,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+58,2,05:37,9,pass,Pass Incomplete,Jaguars,4,10,31,31,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+59,2,05:28,10,punt,Punt Touchback,Jaguars,1,10,31,20,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+60,2,05:18,49,pass,Pass Complete,Cardinals,2,6,20,24,"{'Jaguars': 7, 'Cardinals': 14}",4,11
+61,2,04:29,55,pass,Pass Complete,Cardinals,3,6,24,24,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+62,2,03:34,10,pass,Pass Incomplete,Cardinals,4,6,24,24,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+63,2,03:24,7,punt,Punt Touchback,Cardinals,1,10,24,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+64,2,03:17,8,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+65,2,03:09,37,pass,Pass Complete,Jaguars,3,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+66,2,02:32,6,pass,Pass Incomplete,Jaguars,4,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+67,2,02:26,7,punt,Punt landed at 99,Jaguars,1,10,20,1,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+68,2,02:19,47,pass,Pass Complete,Cardinals,2,10,1,1,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+69,2,01:32,44,run,Run,Cardinals,1,10,1,15,"{'Jaguars': 7, 'Cardinals': 14}",14,10
+70,2,00:48,47,run,Run,Cardinals,1,10,15,28,"{'Jaguars': 7, 'Cardinals': 14}",13,11
+71,2,00:01,39,run,Run,Cardinals,1,10,28,42,"{'Jaguars': 7, 'Cardinals': 14}",14,10
+72,3,15:00,53,pass,Pass Complete,Cardinals,2,10,42,42,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+73,3,14:07,43,run,Run,Cardinals,1,10,42,54,"{'Jaguars': 7, 'Cardinals': 14}",12,11
+74,3,13:24,52,pass,Pass Complete,Cardinals,2,9,54,55,"{'Jaguars': 7, 'Cardinals': 14}",1,11
+75,3,12:32,38,run,Run,Cardinals,1,10,55,70,"{'Jaguars': 7, 'Cardinals': 14}",15,11
+76,3,11:54,53,pass,Pass Complete,Cardinals,2,9,70,71,"{'Jaguars': 7, 'Cardinals': 14}",1,11
+77,3,11:01,49,run,Run,Cardinals,1,10,71,82,"{'Jaguars': 7, 'Cardinals': 14}",11,11
+78,3,10:12,46,pass,Pass Complete,Cardinals,2,10,82,82,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+79,3,09:26,9,pass,Pass Incomplete,Cardinals,3,10,82,82,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+80,3,09:17,8,pass,Pass Incomplete,Cardinals,4,10,82,82,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+81,3,09:09,10,kick,Field Goal Missed,Cardinals,1,10,82,25,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+82,3,08:59,6,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+83,3,08:53,50,pass,Pass Complete,Jaguars,3,10,25,25,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+84,3,08:03,49,pass,Pass Complete,Jaguars,4,7,25,28,"{'Jaguars': 7, 'Cardinals': 14}",3,11
+85,3,07:14,9,punt,Punt Touchback,Jaguars,1,10,28,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+86,3,07:05,38,pass,Pass Complete,Cardinals,2,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+87,3,06:27,49,run,Run,Cardinals,1,10,20,38,"{'Jaguars': 7, 'Cardinals': 14}",18,10
+88,3,05:38,54,pass,Pass Complete,Cardinals,2,10,38,38,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+89,3,04:44,5,pass,Pass Incomplete,Cardinals,3,10,38,38,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+90,3,04:39,9,pass,Pass Incomplete,Cardinals,4,10,38,38,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+91,3,04:30,9,punt,Punt Touchback,Cardinals,1,10,38,20,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+92,3,04:21,7,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+93,3,04:14,7,pass,Pass Incomplete,Jaguars,3,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+94,3,04:07,9,pass,Pass Incomplete,Jaguars,4,10,20,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+95,3,03:58,7,punt,Punt landed at 100,Jaguars,1,10,20,0,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+96,3,03:51,10,pass,Pass Incomplete,Cardinals,2,10,0,0,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+97,3,03:41,44,pass,Pass Complete,Cardinals,3,10,0,0,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+98,3,02:57,9,pass,Pass Incomplete,Cardinals,4,10,0,0,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+99,3,02:48,8,punt,Punt landed at 81,Cardinals,1,10,0,19,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+100,3,02:40,7,pass,Pass Incomplete,Jaguars,2,10,19,19,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+101,3,02:33,48,run,Run,Jaguars,3,5,19,24,"{'Jaguars': 7, 'Cardinals': 14}",5,10
+102,3,01:45,47,run,Run,Jaguars,1,10,24,33,"{'Jaguars': 7, 'Cardinals': 14}",9,11
+103,3,00:58,33,run,Run,Jaguars,1,10,33,44,"{'Jaguars': 7, 'Cardinals': 14}",11,11
+104,3,00:25,5,pass,Pass Incomplete,Jaguars,2,10,44,44,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+105,3,00:20,43,pass,Pass Complete,Jaguars,3,10,44,44,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+106,4,15:00,7,pass,Pass Incomplete,Jaguars,4,10,44,44,"{'Jaguars': 7, 'Cardinals': 14}",0,10
+107,4,14:53,7,punt,Punt Touchback,Jaguars,1,10,44,20,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+108,4,14:46,41,run,Run,Cardinals,2,1,20,29,"{'Jaguars': 7, 'Cardinals': 14}",9,11
+109,4,14:05,41,run,Run,Cardinals,1,10,29,49,"{'Jaguars': 7, 'Cardinals': 14}",20,11
+110,4,13:24,54,pass,Pass Complete,Cardinals,2,4,49,55,"{'Jaguars': 7, 'Cardinals': 14}",6,11
+111,4,12:30,55,pass,Pass Complete,Cardinals,3,4,55,55,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+112,4,11:35,39,run,Run,Cardinals,1,10,55,64,"{'Jaguars': 7, 'Cardinals': 14}",9,12
+113,4,10:56,31,run,Run,Cardinals,1,10,64,76,"{'Jaguars': 7, 'Cardinals': 14}",12,10
+114,4,10:25,7,pass,Pass Incomplete,Cardinals,2,10,76,76,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+115,4,10:18,10,pass,Pass Incomplete,Cardinals,3,10,76,76,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+116,4,10:08,9,pass,Pass Incomplete,Cardinals,4,10,76,76,"{'Jaguars': 7, 'Cardinals': 14}",0,11
+117,4,09:59,6,kick,Field Goal Good,Cardinals,1,10,76,25,"{'Jaguars': 7, 'Cardinals': 17}",0,11
+118,4,09:53,46,pass,Pass Complete,Jaguars,2,10,25,25,"{'Jaguars': 7, 'Cardinals': 17}",0,11
+119,4,09:07,41,pass,Pass Complete (Big Play),Jaguars,1,10,25,53,"{'Jaguars': 7, 'Cardinals': 17}",28,10
+120,4,08:26,45,pass,Pass Complete,Jaguars,2,10,53,53,"{'Jaguars': 7, 'Cardinals': 17}",0,11
+121,4,07:41,38,run,Run,Jaguars,3,2,53,61,"{'Jaguars': 7, 'Cardinals': 17}",8,10
+122,4,07:03,10,pass,Pass Incomplete,Jaguars,4,2,61,61,"{'Jaguars': 7, 'Cardinals': 17}",0,11
+123,4,06:53,32,run,Run,Jaguars,1,10,61,71,"{'Jaguars': 7, 'Cardinals': 17}",10,12
+124,4,06:21,47,run,Run,Jaguars,1,10,71,84,"{'Jaguars': 7, 'Cardinals': 17}",13,10
+125,4,05:34,6,pass,Pass Incomplete,Jaguars,2,10,84,84,"{'Jaguars': 7, 'Cardinals': 17}",0,10
+126,4,05:28,30,run,Run,Jaguars,1,10,84,25,"{'Jaguars': 14, 'Cardinals': 17}",16,11
+127,4,04:58,46,run,Run,Cardinals,1,10,25,40,"{'Jaguars': 14, 'Cardinals': 17}",15,11
+128,4,04:12,42,pass,Pass Complete,Cardinals,2,10,40,40,"{'Jaguars': 14, 'Cardinals': 17}",0,10
+129,4,03:30,6,pass,Pass Incomplete,Cardinals,3,10,40,40,"{'Jaguars': 14, 'Cardinals': 17}",0,10
+130,4,03:24,31,run,Run,Cardinals,4,2,40,48,"{'Jaguars': 14, 'Cardinals': 17}",8,11
+131,4,02:53,43,run,Run,Cardinals,1,10,48,63,"{'Jaguars': 14, 'Cardinals': 17}",15,11
+132,4,02:10,55,pass,Pass Complete,Cardinals,2,10,63,63,"{'Jaguars': 14, 'Cardinals': 17}",0,11
+133,4,01:15,36,pass,Pass Complete,Cardinals,3,10,63,63,"{'Jaguars': 14, 'Cardinals': 17}",0,10
+134,4,00:39,48,run,Run,Cardinals,4,1,63,72,"{'Jaguars': 14, 'Cardinals': 17}",9,11

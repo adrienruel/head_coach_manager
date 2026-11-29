@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,46,run,Run,Rams,1,10,25,40,"{'Rams': 0, 'Steelers': 0}",15,11
+2,1,14:14,41,pass,Pass Complete,Rams,2,10,40,40,"{'Rams': 0, 'Steelers': 0}",0,10
+3,1,13:33,44,run,Run,Rams,1,10,40,54,"{'Rams': 0, 'Steelers': 0}",14,11
+4,1,12:49,30,run,Run,Rams,1,10,54,67,"{'Rams': 0, 'Steelers': 0}",13,11
+5,1,12:19,5,pass,Pass Incomplete,Rams,2,10,67,67,"{'Rams': 0, 'Steelers': 0}",0,11
+6,1,12:14,10,pass,Pass Incomplete,Rams,3,10,67,67,"{'Rams': 0, 'Steelers': 0}",0,11
+7,1,12:04,34,run,Run,Rams,1,10,67,81,"{'Rams': 0, 'Steelers': 0}",14,11
+8,1,11:30,32,run,Run,Rams,2,3,81,88,"{'Rams': 0, 'Steelers': 0}",7,10
+9,1,10:58,48,pass,Pass Complete,Rams,3,3,88,88,"{'Rams': 0, 'Steelers': 0}",0,22
+10,1,10:10,8,pass,Pass Incomplete,Rams,4,3,88,88,"{'Rams': 0, 'Steelers': 0}",0,11
+11,1,10:02,8,kick,Field Goal Good,Rams,1,10,88,25,"{'Rams': 3, 'Steelers': 0}",0,12
+12,1,09:54,50,run,Run,Steelers,1,10,25,45,"{'Rams': 3, 'Steelers': 0}",20,10
+13,1,09:04,32,run,Run,Steelers,1,10,45,59,"{'Rams': 3, 'Steelers': 0}",14,11
+14,1,08:32,42,pass,Pass Complete,Steelers,2,10,59,59,"{'Rams': 3, 'Steelers': 0}",0,11
+15,1,07:50,35,run,Run,Steelers,1,10,59,73,"{'Rams': 3, 'Steelers': 0}",14,11
+16,1,07:15,45,run,Run,Steelers,1,10,73,92,"{'Rams': 3, 'Steelers': 0}",19,10
+17,1,06:30,37,run,Run,Steelers,1,10,92,25,"{'Rams': 3, 'Steelers': 7}",17,11
+18,1,05:53,53,pass,Pass Complete,Rams,2,10,25,25,"{'Rams': 3, 'Steelers': 7}",0,10
+19,1,05:00,7,pass,Pass Incomplete,Rams,3,10,25,25,"{'Rams': 3, 'Steelers': 7}",0,11
+20,1,04:53,48,run,Run,Rams,4,2,25,33,"{'Rams': 3, 'Steelers': 7}",8,11
+21,1,04:05,8,pass,Pass Incomplete,Rams,1,10,33,67,"{'Rams': 3, 'Steelers': 7}",0,11
+22,1,03:57,7,pass,Pass Incomplete,Steelers,2,10,67,67,"{'Rams': 3, 'Steelers': 7}",0,10
+23,1,03:50,51,pass,Pass Complete,Steelers,3,10,67,67,"{'Rams': 3, 'Steelers': 7}",0,11
+24,1,02:59,44,run,Run,Steelers,1,10,67,84,"{'Rams': 3, 'Steelers': 7}",17,11
+25,1,02:15,38,run,Run,Steelers,1,10,84,97,"{'Rams': 3, 'Steelers': 7}",13,10
+26,1,01:37,7,pass,Pass Incomplete,Steelers,2,10,97,97,"{'Rams': 3, 'Steelers': 7}",0,11
+27,1,01:30,41,run,Run,Steelers,1,10,97,25,"{'Rams': 3, 'Steelers': 14}",16,11
+28,1,00:49,49,run,Run,Rams,2,1,25,34,"{'Rams': 3, 'Steelers': 14}",9,11
+29,2,15:00,44,run,Run,Rams,1,10,34,52,"{'Rams': 3, 'Steelers': 14}",18,12
+30,2,14:16,35,run,Run,Rams,1,10,52,67,"{'Rams': 3, 'Steelers': 14}",15,11
+31,2,13:41,31,run,Run,Rams,1,10,67,77,"{'Rams': 3, 'Steelers': 14}",10,11
+32,2,13:10,48,pass,Pass Complete,Rams,2,10,77,77,"{'Rams': 3, 'Steelers': 14}",0,11
+33,2,12:22,40,run,Run,Rams,1,10,77,88,"{'Rams': 3, 'Steelers': 14}",11,10
+34,2,11:42,44,run,Run,Rams,1,10,88,25,"{'Rams': 10, 'Steelers': 14}",13,10
+35,2,10:58,48,pass,Pass Complete,Steelers,2,10,25,25,"{'Rams': 10, 'Steelers': 14}",0,10
+36,2,10:10,44,pass,Pass Complete,Steelers,3,10,25,25,"{'Rams': 10, 'Steelers': 14}",0,10
+37,2,09:26,45,run,Run,Steelers,1,10,25,40,"{'Rams': 10, 'Steelers': 14}",15,11
+38,2,08:41,5,pass,Pass Incomplete,Steelers,2,10,40,40,"{'Rams': 10, 'Steelers': 14}",0,11
+39,2,08:36,8,pass,Pass Incomplete,Steelers,3,10,40,40,"{'Rams': 10, 'Steelers': 14}",0,11
+40,2,08:28,55,pass,Pass Complete,Steelers,4,10,40,40,"{'Rams': 10, 'Steelers': 14}",0,11
+41,2,07:33,9,punt,Punt Touchback,Steelers,1,10,40,20,"{'Rams': 10, 'Steelers': 14}",0,11
+42,2,07:24,32,run,Run,Rams,1,10,20,33,"{'Rams': 10, 'Steelers': 14}",13,11
+43,2,06:52,35,run,Run,Rams,1,10,33,50,"{'Rams': 10, 'Steelers': 14}",17,10
+44,2,06:17,46,pass,Pass Complete (Big Play),Rams,1,10,50,90,"{'Rams': 10, 'Steelers': 14}",40,11
+45,2,05:31,42,run,Run,Rams,1,10,90,25,"{'Rams': 17, 'Steelers': 14}",17,10
+46,2,04:49,43,pass,Pass Complete,Steelers,2,10,25,25,"{'Rams': 17, 'Steelers': 14}",0,10
+47,2,04:06,6,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Rams': 17, 'Steelers': 14}",0,10
+48,2,04:00,39,run,Run,Steelers,1,10,25,37,"{'Rams': 17, 'Steelers': 14}",12,11
+49,2,03:21,41,run,Run,Steelers,2,1,37,46,"{'Rams': 17, 'Steelers': 14}",9,10
+50,2,02:40,44,run,Run,Steelers,1,10,46,67,"{'Rams': 17, 'Steelers': 14}",21,11
+51,2,01:56,33,run,Run,Steelers,1,10,67,80,"{'Rams': 17, 'Steelers': 14}",13,11
+52,2,01:23,6,pass,Pass Incomplete,Steelers,2,10,80,80,"{'Rams': 17, 'Steelers': 14}",0,10
+53,2,01:17,39,run,Run,Steelers,1,10,80,94,"{'Rams': 17, 'Steelers': 14}",14,11
+54,2,00:38,5,pass,Pass Incomplete,Steelers,2,10,94,94,"{'Rams': 17, 'Steelers': 14}",0,11
+55,2,00:33,42,run,Run,Steelers,1,10,94,25,"{'Rams': 17, 'Steelers': 21}",16,10
+56,3,15:00,6,pass,Pass Incomplete,Rams,2,10,25,25,"{'Rams': 17, 'Steelers': 21}",0,10
+57,3,14:54,6,pass,Pass Incomplete,Rams,3,10,25,25,"{'Rams': 17, 'Steelers': 21}",0,11
+58,3,14:48,45,pass,Pass Complete,Rams,4,5,25,30,"{'Rams': 17, 'Steelers': 21}",5,10
+59,3,14:03,5,punt,Punt Touchback,Rams,1,10,30,20,"{'Rams': 17, 'Steelers': 21}",0,12
+60,3,13:58,45,run,Run,Steelers,1,10,20,35,"{'Rams': 17, 'Steelers': 21}",15,11
+61,3,13:13,6,pass,Pass Incomplete,Steelers,2,10,35,35,"{'Rams': 17, 'Steelers': 21}",0,11
+62,3,13:07,44,pass,Pass Complete (Big Play),Steelers,1,10,35,70,"{'Rams': 17, 'Steelers': 21}",35,11
+63,3,12:23,52,pass,Pass Complete (Big Play),Steelers,1,10,70,25,"{'Rams': 17, 'Steelers': 28}",39,10
+64,3,11:31,47,run,Run,Rams,1,10,25,39,"{'Rams': 17, 'Steelers': 28}",14,10
+65,3,10:44,48,run,Run,Rams,1,10,39,51,"{'Rams': 17, 'Steelers': 28}",12,11
+66,3,09:56,10,pass,Pass Incomplete,Rams,2,10,51,51,"{'Rams': 17, 'Steelers': 28}",0,10
+67,3,09:46,32,run,Run,Rams,3,4,51,57,"{'Rams': 17, 'Steelers': 28}",6,11
+68,3,09:14,39,run,Run,Rams,1,10,57,65,"{'Rams': 17, 'Steelers': 28}",8,12
+69,3,08:35,47,pass,Pass Complete,Rams,2,10,65,65,"{'Rams': 17, 'Steelers': 28}",0,11
+70,3,07:48,49,pass,Pass Complete,Rams,3,10,65,65,"{'Rams': 17, 'Steelers': 28}",0,11
+71,3,06:59,49,pass,Pass Complete,Rams,4,8,65,67,"{'Rams': 17, 'Steelers': 28}",2,11
+72,3,06:10,10,kick,Field Goal Missed,Rams,1,10,67,25,"{'Rams': 17, 'Steelers': 28}",0,12
+73,3,06:00,49,run,Run,Steelers,1,10,25,38,"{'Rams': 17, 'Steelers': 28}",13,10
+74,3,05:11,49,run,Run,Steelers,1,10,38,53,"{'Rams': 17, 'Steelers': 28}",15,10
+75,3,04:22,5,pass,Pass Incomplete,Steelers,2,10,53,53,"{'Rams': 17, 'Steelers': 28}",0,11
+76,3,04:17,35,pass,Pass Complete,Steelers,3,10,53,53,"{'Rams': 17, 'Steelers': 28}",0,10
+77,3,03:42,47,pass,Pass Complete,Steelers,4,10,53,53,"{'Rams': 17, 'Steelers': 28}",0,11
+78,3,02:55,7,punt,Punt Touchback,Steelers,1,10,53,20,"{'Rams': 17, 'Steelers': 28}",0,11
+79,3,02:48,45,run,Run,Rams,1,10,20,33,"{'Rams': 17, 'Steelers': 28}",13,11
+80,3,02:03,46,pass,Pass Complete,Rams,2,10,33,33,"{'Rams': 17, 'Steelers': 28}",0,11
+81,3,01:17,35,pass,Pass Complete,Rams,3,10,33,33,"{'Rams': 17, 'Steelers': 28}",0,11
+82,3,00:42,48,pass,Pass Complete,Rams,4,10,33,33,"{'Rams': 17, 'Steelers': 28}",0,11
+83,4,15:00,9,punt,Punt Touchback,Rams,1,10,33,20,"{'Rams': 17, 'Steelers': 28}",0,10
+84,4,14:51,47,run,Run,Steelers,1,10,20,30,"{'Rams': 17, 'Steelers': 28}",10,10
+85,4,14:04,48,pass,Pass Complete,Steelers,2,10,30,30,"{'Rams': 17, 'Steelers': 28}",0,11
+86,4,13:16,42,run,Run,Steelers,1,10,30,50,"{'Rams': 17, 'Steelers': 28}",20,11
+87,4,12:34,49,pass,Pass Complete,Steelers,2,10,50,50,"{'Rams': 17, 'Steelers': 28}",0,11
+88,4,11:45,36,run,Run,Steelers,1,10,50,61,"{'Rams': 17, 'Steelers': 28}",11,10
+89,4,11:09,42,run,Run,Steelers,1,10,61,81,"{'Rams': 17, 'Steelers': 28}",20,10
+90,4,10:27,49,run,Run,Steelers,2,2,81,89,"{'Rams': 17, 'Steelers': 28}",8,11
+91,4,09:38,55,pass,Pass Complete,Steelers,3,2,89,89,"{'Rams': 17, 'Steelers': 28}",0,11
+92,4,08:43,37,run,Run,Steelers,1,10,89,25,"{'Rams': 17, 'Steelers': 35}",18,11
+93,4,08:06,49,run,Run,Rams,1,10,25,39,"{'Rams': 17, 'Steelers': 35}",14,10
+94,4,07:17,41,run,Run,Rams,1,10,39,55,"{'Rams': 17, 'Steelers': 35}",16,11
+95,4,06:36,5,pass,Pass Incomplete,Rams,2,10,55,55,"{'Rams': 17, 'Steelers': 35}",0,11
+96,4,06:31,10,pass,Pass Incomplete,Rams,3,10,55,55,"{'Rams': 17, 'Steelers': 35}",0,11
+97,4,06:21,9,pass,Pass Incomplete,Rams,4,10,55,55,"{'Rams': 17, 'Steelers': 35}",0,10
+98,4,06:12,10,kick,Field Goal Missed,Rams,1,10,55,25,"{'Rams': 17, 'Steelers': 35}",0,10
+99,4,06:02,10,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Rams': 17, 'Steelers': 35}",0,10
+100,4,05:52,41,pass,Pass Complete,Steelers,3,10,25,25,"{'Rams': 17, 'Steelers': 35}",0,10
+101,4,05:11,35,run,Run,Steelers,1,10,25,42,"{'Rams': 17, 'Steelers': 35}",17,11
+102,4,04:36,8,pass,Pass Incomplete,Steelers,2,10,42,42,"{'Rams': 17, 'Steelers': 35}",0,10
+103,4,04:28,33,run,Run,Steelers,1,10,42,53,"{'Rams': 17, 'Steelers': 35}",11,10
+104,4,03:55,42,pass,Pass Complete,Steelers,2,10,53,53,"{'Rams': 17, 'Steelers': 35}",0,10
+105,4,03:13,52,pass,Pass Complete,Steelers,3,10,53,53,"{'Rams': 17, 'Steelers': 35}",0,11
+106,4,02:21,50,run,Run,Steelers,1,10,53,69,"{'Rams': 17, 'Steelers': 35}",16,11
+107,4,01:31,39,pass,Pass Complete,Steelers,2,8,69,71,"{'Rams': 17, 'Steelers': 35}",2,10
+108,4,00:52,45,run,Run,Steelers,1,10,71,89,"{'Rams': 17, 'Steelers': 35}",18,12
+109,4,00:07,5,pass,Pass Incomplete,Steelers,2,10,89,89,"{'Rams': 17, 'Steelers': 35}",0,11
+110,4,00:02,38,run,Run,Steelers,3,2,89,97,"{'Rams': 17, 'Steelers': 35}",8,11

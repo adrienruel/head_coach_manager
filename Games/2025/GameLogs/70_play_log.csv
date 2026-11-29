@@ -1,0 +1,120 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,run,Run,Bengals,2,2,25,33,"{'Bengals': 0, 'Ravens': 0}",8,11
+2,1,14:19,37,run,Run,Bengals,1,10,33,44,"{'Bengals': 0, 'Ravens': 0}",11,12
+3,1,13:42,42,run,Run,Bengals,1,10,44,58,"{'Bengals': 0, 'Ravens': 0}",14,11
+4,1,13:00,41,run,Run,Bengals,1,10,58,73,"{'Bengals': 0, 'Ravens': 0}",15,11
+5,1,12:19,8,pass,Pass Incomplete,Bengals,2,10,73,73,"{'Bengals': 0, 'Ravens': 0}",0,11
+6,1,12:11,34,run,Run,Bengals,1,10,73,84,"{'Bengals': 0, 'Ravens': 0}",11,11
+7,1,11:37,37,pass,Pass Complete,Bengals,2,10,84,84,"{'Bengals': 0, 'Ravens': 0}",0,10
+8,1,11:00,40,run,Run,Bengals,3,1,84,93,"{'Bengals': 0, 'Ravens': 0}",9,11
+9,1,10:20,9,pass,Pass Incomplete,Bengals,4,1,93,93,"{'Bengals': 0, 'Ravens': 0}",0,12
+10,1,10:11,48,pass,Pass Complete,Bengals,1,10,93,7,"{'Bengals': 0, 'Ravens': 0}",0,12
+11,1,09:23,45,pass,Pass Complete,Ravens,2,10,7,7,"{'Bengals': 0, 'Ravens': 0}",0,11
+12,1,08:38,35,run,Run,Ravens,1,10,7,20,"{'Bengals': 0, 'Ravens': 0}",13,11
+13,1,08:03,46,run,Run,Ravens,1,10,20,32,"{'Bengals': 0, 'Ravens': 0}",12,10
+14,1,07:17,5,pass,Pass Incomplete,Ravens,2,10,32,32,"{'Bengals': 0, 'Ravens': 0}",0,11
+15,1,07:12,38,run,Run,Ravens,3,3,32,39,"{'Bengals': 0, 'Ravens': 0}",7,11
+16,1,06:34,31,run,Run,Ravens,1,10,39,49,"{'Bengals': 0, 'Ravens': 0}",10,11
+17,1,06:03,52,pass,Pass Complete,Ravens,2,10,49,49,"{'Bengals': 0, 'Ravens': 0}",0,10
+18,1,05:11,35,pass,Pass Complete,Ravens,3,10,49,49,"{'Bengals': 0, 'Ravens': 0}",0,11
+19,1,04:36,39,run,Run,Ravens,1,10,49,67,"{'Bengals': 0, 'Ravens': 0}",18,10
+20,1,03:57,45,run,Run,Ravens,1,10,67,84,"{'Bengals': 0, 'Ravens': 0}",17,11
+21,1,03:12,33,run,Run,Ravens,1,10,84,98,"{'Bengals': 0, 'Ravens': 0}",14,11
+22,1,02:39,42,pass,Pass Complete,Ravens,2,10,98,98,"{'Bengals': 0, 'Ravens': 0}",0,11
+23,1,01:57,7,pass,Pass Incomplete,Ravens,3,10,98,98,"{'Bengals': 0, 'Ravens': 0}",0,11
+24,1,01:50,10,pass,Pass Incomplete,Ravens,4,10,98,98,"{'Bengals': 0, 'Ravens': 0}",0,10
+25,1,01:40,8,kick,Field Goal Good,Ravens,1,10,98,25,"{'Bengals': 0, 'Ravens': 3}",0,11
+26,1,01:32,36,run,Run,Bengals,1,10,25,37,"{'Bengals': 0, 'Ravens': 3}",12,10
+27,1,00:56,5,pass,Pass Incomplete,Bengals,2,10,37,37,"{'Bengals': 0, 'Ravens': 3}",0,10
+28,1,00:51,46,run,Run,Bengals,1,10,37,48,"{'Bengals': 0, 'Ravens': 3}",11,11
+29,1,00:05,32,run,Run,Bengals,1,10,48,60,"{'Bengals': 0, 'Ravens': 3}",12,10
+30,2,15:00,7,pass,Pass Incomplete,Bengals,2,10,60,60,"{'Bengals': 0, 'Ravens': 3}",0,11
+31,2,14:53,54,pass,Pass Complete,Bengals,3,10,60,60,"{'Bengals': 0, 'Ravens': 3}",0,11
+32,2,13:59,37,pass,Pass Complete,Bengals,4,5,60,65,"{'Bengals': 0, 'Ravens': 3}",5,11
+33,2,13:22,5,kick,Field Goal Missed,Bengals,1,10,65,25,"{'Bengals': 0, 'Ravens': 3}",0,11
+34,2,13:17,5,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Bengals': 0, 'Ravens': 3}",0,11
+35,2,13:12,32,run,Run,Ravens,1,10,25,35,"{'Bengals': 0, 'Ravens': 3}",10,11
+36,2,12:40,10,pass,Pass Incomplete,Ravens,2,10,35,35,"{'Bengals': 0, 'Ravens': 3}",0,11
+37,2,12:30,40,run,Run,Ravens,1,10,35,50,"{'Bengals': 0, 'Ravens': 3}",15,11
+38,2,11:50,10,pass,Pass Incomplete,Ravens,2,10,50,50,"{'Bengals': 0, 'Ravens': 3}",0,11
+39,2,11:40,7,pass,Pass Incomplete,Ravens,3,10,50,50,"{'Bengals': 0, 'Ravens': 3}",0,11
+40,2,11:33,35,run,Run,Ravens,4,5,50,55,"{'Bengals': 0, 'Ravens': 3}",5,11
+41,2,10:58,7,kick,Field Goal Missed,Ravens,1,10,55,25,"{'Bengals': 0, 'Ravens': 3}",0,11
+42,2,10:51,10,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 0, 'Ravens': 3}",0,11
+43,2,10:41,37,run,Run,Bengals,3,2,25,33,"{'Bengals': 0, 'Ravens': 3}",8,11
+44,2,10:04,52,pass,Pass Complete,Bengals,4,2,33,33,"{'Bengals': 0, 'Ravens': 3}",0,12
+45,2,09:12,35,run,Run,Bengals,1,10,33,45,"{'Bengals': 0, 'Ravens': 3}",12,12
+46,2,08:37,10,pass,Pass Incomplete,Bengals,2,10,45,45,"{'Bengals': 0, 'Ravens': 3}",0,10
+47,2,08:27,41,pass,Pass Complete (Big Play),Bengals,1,10,45,68,"{'Bengals': 0, 'Ravens': 3}",23,11
+48,2,07:46,6,pass,Pass Incomplete,Bengals,2,10,68,68,"{'Bengals': 0, 'Ravens': 3}",0,11
+49,2,07:40,10,pass,Pass Incomplete,Bengals,3,10,68,68,"{'Bengals': 0, 'Ravens': 3}",0,11
+50,2,07:30,33,run,Run,Bengals,1,10,68,84,"{'Bengals': 0, 'Ravens': 3}",16,11
+51,2,06:57,49,pass,Pass Complete,Bengals,2,10,84,84,"{'Bengals': 0, 'Ravens': 3}",0,11
+52,2,06:08,52,pass,Pass Complete,Bengals,3,10,84,84,"{'Bengals': 0, 'Ravens': 3}",0,11
+53,2,05:16,10,pass,Pass Incomplete,Bengals,4,10,84,84,"{'Bengals': 0, 'Ravens': 3}",0,10
+54,2,05:06,10,kick,Field Goal Good,Bengals,1,10,84,25,"{'Bengals': 3, 'Ravens': 3}",0,11
+55,2,04:56,9,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Bengals': 3, 'Ravens': 3}",0,11
+56,2,04:47,37,run,Run,Ravens,1,10,25,35,"{'Bengals': 3, 'Ravens': 3}",10,10
+57,2,04:10,8,pass,Pass Incomplete,Ravens,2,10,35,35,"{'Bengals': 3, 'Ravens': 3}",0,11
+58,2,04:02,48,run,Run,Ravens,1,10,35,49,"{'Bengals': 3, 'Ravens': 3}",14,11
+59,2,03:14,44,pass,Pass Complete,Ravens,2,10,49,49,"{'Bengals': 3, 'Ravens': 3}",0,10
+60,2,02:30,39,run,Run,Ravens,1,10,49,62,"{'Bengals': 3, 'Ravens': 3}",13,10
+61,2,01:51,49,pass,Pass Complete,Ravens,2,10,62,62,"{'Bengals': 3, 'Ravens': 3}",0,10
+62,2,01:02,40,run,Run,Ravens,3,1,62,71,"{'Bengals': 3, 'Ravens': 3}",9,11
+63,2,00:22,44,run,Run,Ravens,1,10,71,82,"{'Bengals': 3, 'Ravens': 3}",11,11
+64,3,15:00,33,run,Run,Ravens,2,1,82,91,"{'Bengals': 3, 'Ravens': 3}",9,10
+65,3,14:27,37,run,Run,Ravens,1,10,91,25,"{'Bengals': 3, 'Ravens': 10}",18,11
+66,3,13:50,38,run,Run,Bengals,1,10,25,44,"{'Bengals': 3, 'Ravens': 10}",19,11
+67,3,13:12,31,run,Run,Bengals,1,10,44,56,"{'Bengals': 3, 'Ravens': 10}",12,10
+68,3,12:41,47,pass,Pass Complete,Bengals,2,10,56,56,"{'Bengals': 3, 'Ravens': 10}",0,10
+69,3,11:54,31,run,Run,Bengals,1,10,56,72,"{'Bengals': 3, 'Ravens': 10}",16,10
+70,3,11:23,49,pass,Pass Complete,Bengals,2,10,72,72,"{'Bengals': 3, 'Ravens': 10}",0,10
+71,3,10:34,39,run,Run,Bengals,3,2,72,80,"{'Bengals': 3, 'Ravens': 10}",8,11
+72,3,09:55,50,run,Run,Bengals,1,10,80,93,"{'Bengals': 3, 'Ravens': 10}",13,11
+73,3,09:05,51,pass,Pass Complete,Bengals,2,10,93,93,"{'Bengals': 3, 'Ravens': 10}",0,11
+74,3,08:14,43,run,Run,Bengals,1,10,93,25,"{'Bengals': 10, 'Ravens': 10}",18,11
+75,3,07:31,9,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Bengals': 10, 'Ravens': 10}",0,11
+76,3,07:22,50,run,Run,Ravens,1,10,25,35,"{'Bengals': 10, 'Ravens': 10}",10,11
+77,3,06:32,10,pass,Pass Incomplete,Ravens,2,10,35,35,"{'Bengals': 10, 'Ravens': 10}",0,11
+78,3,06:22,50,pass,Pass Complete (Big Play),Ravens,1,10,35,64,"{'Bengals': 10, 'Ravens': 10}",29,11
+79,3,05:32,43,run,Run,Ravens,1,10,64,76,"{'Bengals': 10, 'Ravens': 10}",12,11
+80,3,04:49,36,run,Run,Ravens,2,2,76,84,"{'Bengals': 10, 'Ravens': 10}",8,11
+81,3,04:13,41,pass,Pass Complete,Ravens,3,2,84,84,"{'Bengals': 10, 'Ravens': 10}",0,22
+82,3,03:32,41,run,Run,Ravens,1,10,84,95,"{'Bengals': 10, 'Ravens': 10}",11,11
+83,3,02:51,10,pass,Pass Incomplete,Ravens,2,10,95,95,"{'Bengals': 10, 'Ravens': 10}",0,10
+84,3,02:41,50,pass,Pass Complete,Ravens,3,10,95,95,"{'Bengals': 10, 'Ravens': 10}",0,11
+85,3,01:51,5,pass,Pass Incomplete,Ravens,4,10,95,95,"{'Bengals': 10, 'Ravens': 10}",0,11
+86,3,01:46,6,kick,Field Goal Good,Ravens,1,10,95,25,"{'Bengals': 10, 'Ravens': 13}",0,10
+87,3,01:40,32,run,Run,Bengals,1,10,25,38,"{'Bengals': 10, 'Ravens': 13}",13,11
+88,3,01:08,8,pass,Pass Incomplete,Bengals,2,10,38,38,"{'Bengals': 10, 'Ravens': 13}",0,11
+89,3,01:00,49,pass,Pass Complete,Bengals,3,10,38,38,"{'Bengals': 10, 'Ravens': 13}",0,10
+90,3,00:11,38,pass,Pass Complete,Bengals,4,10,38,38,"{'Bengals': 10, 'Ravens': 13}",0,11
+91,4,15:00,8,punt,Punt Touchback,Bengals,1,10,38,20,"{'Bengals': 10, 'Ravens': 13}",0,11
+92,4,14:52,36,run,Run,Ravens,1,10,20,34,"{'Bengals': 10, 'Ravens': 13}",14,11
+93,4,14:16,39,run,Run,Ravens,2,1,34,43,"{'Bengals': 10, 'Ravens': 13}",9,10
+94,4,13:37,10,pass,Pass Incomplete,Ravens,3,1,43,43,"{'Bengals': 10, 'Ravens': 13}",0,12
+95,4,13:27,8,pass,Pass Incomplete,Ravens,4,1,43,43,"{'Bengals': 10, 'Ravens': 13}",0,22
+96,4,13:19,33,run,Run,Ravens,1,10,43,53,"{'Bengals': 10, 'Ravens': 13}",10,11
+97,4,12:46,47,pass,Pass Complete,Ravens,2,10,53,53,"{'Bengals': 10, 'Ravens': 13}",0,11
+98,4,11:59,46,pass,Pass Complete,Ravens,3,10,53,53,"{'Bengals': 10, 'Ravens': 13}",0,11
+99,4,11:13,46,run,Run,Ravens,1,10,53,71,"{'Bengals': 10, 'Ravens': 13}",18,10
+100,4,10:27,43,run,Run,Ravens,1,10,71,83,"{'Bengals': 10, 'Ravens': 13}",12,11
+101,4,09:44,31,run,Run,Ravens,1,10,83,97,"{'Bengals': 10, 'Ravens': 13}",14,11
+102,4,09:13,38,run,Run,Ravens,1,10,97,25,"{'Bengals': 10, 'Ravens': 20}",10,11
+103,4,08:35,50,pass,Pass Complete,Bengals,2,2,25,33,"{'Bengals': 10, 'Ravens': 20}",8,11
+104,4,07:45,35,run,Run,Bengals,1,10,33,49,"{'Bengals': 10, 'Ravens': 20}",16,12
+105,4,07:10,37,pass,Pass Complete,Bengals,2,10,49,49,"{'Bengals': 10, 'Ravens': 20}",0,11
+106,4,06:33,48,run,Run,Bengals,1,10,49,69,"{'Bengals': 10, 'Ravens': 20}",20,11
+107,4,05:45,44,pass,Pass Complete (Big Play),Bengals,1,10,69,25,"{'Bengals': 17, 'Ravens': 20}",33,11
+108,4,05:01,49,pass,Pass Complete,Ravens,2,10,25,25,"{'Bengals': 17, 'Ravens': 20}",0,11
+109,4,04:12,8,pass,Pass Incomplete,Ravens,3,10,25,25,"{'Bengals': 17, 'Ravens': 20}",0,11
+110,4,04:04,5,pass,Pass Incomplete,Ravens,4,10,25,25,"{'Bengals': 17, 'Ravens': 20}",0,10
+111,4,03:59,7,punt,Punt Touchback,Ravens,1,10,25,20,"{'Bengals': 17, 'Ravens': 20}",0,11
+112,4,03:52,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 17, 'Ravens': 20}",0,10
+113,4,03:44,34,run,Run,Bengals,1,10,20,33,"{'Bengals': 17, 'Ravens': 20}",13,10
+114,4,03:10,36,run,Run,Bengals,1,10,33,50,"{'Bengals': 17, 'Ravens': 20}",17,11
+115,4,02:34,5,pass,Pass Incomplete,Bengals,2,10,50,50,"{'Bengals': 17, 'Ravens': 20}",0,11
+116,4,02:29,48,pass,Pass Complete,Bengals,3,5,50,55,"{'Bengals': 17, 'Ravens': 20}",5,10
+117,4,01:41,40,run,Run,Bengals,1,10,55,67,"{'Bengals': 17, 'Ravens': 20}",12,11
+118,4,01:01,32,run,Run,Bengals,1,10,67,78,"{'Bengals': 17, 'Ravens': 20}",11,11
+119,4,00:29,43,run,Run,Bengals,1,10,78,89,"{'Bengals': 17, 'Ravens': 20}",11,11

@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 0, 'Eagles': 0}",0,11
+2,1,14:50,10,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Commanders': 0, 'Eagles': 0}",0,11
+3,1,14:40,49,pass,Pass Complete (Big Play),Commanders,1,10,25,51,"{'Commanders': 0, 'Eagles': 0}",26,11
+4,1,13:51,46,run,Run,Commanders,1,10,51,62,"{'Commanders': 0, 'Eagles': 0}",11,11
+5,1,13:05,52,pass,Pass Complete,Commanders,2,10,62,62,"{'Commanders': 0, 'Eagles': 0}",0,10
+6,1,12:13,40,pass,Pass Complete,Commanders,3,10,62,62,"{'Commanders': 0, 'Eagles': 0}",0,11
+7,1,11:33,10,pass,Pass Incomplete,Commanders,4,10,62,62,"{'Commanders': 0, 'Eagles': 0}",0,11
+8,1,11:23,7,kick,Field Goal Good,Commanders,1,10,62,25,"{'Commanders': 3, 'Eagles': 0}",0,11
+9,1,11:16,7,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Commanders': 3, 'Eagles': 0}",0,11
+10,1,11:09,5,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Commanders': 3, 'Eagles': 0}",0,11
+11,1,11:04,48,run,Run,Eagles,4,2,25,33,"{'Commanders': 3, 'Eagles': 0}",8,11
+12,1,10:16,50,pass,Pass Complete,Eagles,1,10,33,67,"{'Commanders': 3, 'Eagles': 0}",0,22
+13,1,09:26,45,pass,Pass Complete,Commanders,2,10,67,67,"{'Commanders': 3, 'Eagles': 0}",0,11
+14,1,08:41,35,pass,Pass Complete,Commanders,3,10,67,67,"{'Commanders': 3, 'Eagles': 0}",0,10
+15,1,08:06,41,run,Run,Commanders,1,10,67,78,"{'Commanders': 3, 'Eagles': 0}",11,11
+16,1,07:25,47,pass,Pass Complete,Commanders,2,8,78,80,"{'Commanders': 3, 'Eagles': 0}",2,11
+17,1,06:38,49,pass,Pass Complete,Commanders,3,8,80,80,"{'Commanders': 3, 'Eagles': 0}",0,11
+18,1,05:49,32,run,Run,Commanders,1,10,80,94,"{'Commanders': 3, 'Eagles': 0}",14,11
+19,1,05:17,46,run,Run,Commanders,1,10,94,25,"{'Commanders': 10, 'Eagles': 0}",19,11
+20,1,04:31,47,run,Run,Eagles,1,10,25,35,"{'Commanders': 10, 'Eagles': 0}",10,11
+21,1,03:44,33,run,Run,Eagles,2,1,35,44,"{'Commanders': 10, 'Eagles': 0}",9,11
+22,1,03:11,8,pass,Pass Incomplete,Eagles,3,1,44,44,"{'Commanders': 10, 'Eagles': 0}",0,22
+23,1,03:03,8,pass,Pass Incomplete,Eagles,4,1,44,44,"{'Commanders': 10, 'Eagles': 0}",0,12
+24,1,02:55,5,pass,Pass Incomplete,Eagles,1,10,44,56,"{'Commanders': 10, 'Eagles': 0}",0,11
+25,1,02:50,48,pass,Pass Complete,Commanders,2,10,56,56,"{'Commanders': 10, 'Eagles': 0}",0,11
+26,1,02:02,36,run,Run,Commanders,3,3,56,63,"{'Commanders': 10, 'Eagles': 0}",7,11
+27,1,01:26,5,pass,Pass Incomplete,Commanders,4,3,63,63,"{'Commanders': 10, 'Eagles': 0}",0,11
+28,1,01:21,10,kick,Field Goal Good,Commanders,1,10,63,25,"{'Commanders': 13, 'Eagles': 0}",0,12
+29,1,01:11,10,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Commanders': 13, 'Eagles': 0}",0,11
+30,1,01:01,38,run,Run,Eagles,1,10,25,36,"{'Commanders': 13, 'Eagles': 0}",11,10
+31,1,00:23,5,pass,Pass Incomplete,Eagles,2,10,36,36,"{'Commanders': 13, 'Eagles': 0}",0,11
+32,1,00:18,39,pass,Pass Complete,Eagles,3,5,36,41,"{'Commanders': 13, 'Eagles': 0}",5,10
+33,2,15:00,40,run,Run,Eagles,1,10,41,50,"{'Commanders': 13, 'Eagles': 0}",9,11
+34,2,14:20,40,run,Run,Eagles,2,2,50,58,"{'Commanders': 13, 'Eagles': 0}",8,11
+35,2,13:40,54,pass,Pass Complete,Eagles,3,2,58,58,"{'Commanders': 13, 'Eagles': 0}",0,11
+36,2,12:46,5,pass,Pass Incomplete,Eagles,4,2,58,58,"{'Commanders': 13, 'Eagles': 0}",0,11
+37,2,12:41,40,run,Run,Eagles,1,10,58,74,"{'Commanders': 13, 'Eagles': 0}",16,11
+38,2,12:01,8,pass,Pass Incomplete,Eagles,2,10,74,74,"{'Commanders': 13, 'Eagles': 0}",0,11
+39,2,11:53,5,pass,Pass Incomplete,Eagles,3,10,74,74,"{'Commanders': 13, 'Eagles': 0}",0,10
+40,2,11:48,8,pass,Pass Incomplete,Eagles,4,10,74,74,"{'Commanders': 13, 'Eagles': 0}",0,11
+41,2,11:40,10,kick,Field Goal Good,Eagles,1,10,74,25,"{'Commanders': 13, 'Eagles': 3}",0,10
+42,2,11:30,54,pass,Pass Complete,Commanders,2,8,25,27,"{'Commanders': 13, 'Eagles': 3}",2,11
+43,2,10:36,7,pass,Pass Incomplete,Commanders,3,8,27,27,"{'Commanders': 13, 'Eagles': 3}",0,11
+44,2,10:29,5,pass,Pass Incomplete,Commanders,4,8,27,27,"{'Commanders': 13, 'Eagles': 3}",0,11
+45,2,10:24,5,punt,Punt Touchback,Commanders,1,10,27,20,"{'Commanders': 13, 'Eagles': 3}",0,12
+46,2,10:19,5,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Commanders': 13, 'Eagles': 3}",0,11
+47,2,10:14,44,pass,Pass Complete,Eagles,3,6,20,24,"{'Commanders': 13, 'Eagles': 3}",4,11
+48,2,09:30,51,pass,Pass Complete (Big Play),Eagles,1,10,24,59,"{'Commanders': 13, 'Eagles': 3}",35,11
+49,2,08:39,32,run,Run,Eagles,1,10,59,70,"{'Commanders': 13, 'Eagles': 3}",11,10
+50,2,08:07,39,run,Run,Eagles,2,1,70,79,"{'Commanders': 13, 'Eagles': 3}",9,11
+51,2,07:28,8,pass,Pass Incomplete,Eagles,3,1,79,79,"{'Commanders': 13, 'Eagles': 3}",0,12
+52,2,07:20,10,pass,Pass Incomplete,Eagles,4,1,79,79,"{'Commanders': 13, 'Eagles': 3}",0,11
+53,2,07:10,31,run,Run,Eagles,1,10,79,90,"{'Commanders': 13, 'Eagles': 3}",11,11
+54,2,06:39,39,run,Run,Eagles,1,10,90,25,"{'Commanders': 13, 'Eagles': 10}",11,11
+55,2,06:00,48,run,Run,Commanders,1,10,25,37,"{'Commanders': 13, 'Eagles': 10}",12,11
+56,2,05:12,6,pass,Pass Incomplete,Commanders,2,10,37,37,"{'Commanders': 13, 'Eagles': 10}",0,10
+57,2,05:06,31,run,Run,Commanders,3,2,37,45,"{'Commanders': 13, 'Eagles': 10}",8,11
+58,2,04:35,44,pass,Pass Complete,Commanders,4,2,45,45,"{'Commanders': 13, 'Eagles': 10}",0,12
+59,2,03:51,45,pass,Pass Complete,Commanders,1,10,45,55,"{'Commanders': 13, 'Eagles': 10}",0,11
+60,2,03:06,10,pass,Pass Incomplete,Eagles,2,10,55,55,"{'Commanders': 13, 'Eagles': 10}",0,11
+61,2,02:56,55,pass,Pass Complete,Eagles,3,10,55,55,"{'Commanders': 13, 'Eagles': 10}",0,10
+62,2,02:01,48,run,Run,Eagles,1,10,55,67,"{'Commanders': 13, 'Eagles': 10}",12,10
+63,2,01:13,47,run,Run,Eagles,2,3,67,74,"{'Commanders': 13, 'Eagles': 10}",7,11
+64,2,00:26,37,run,Run,Eagles,1,10,74,84,"{'Commanders': 13, 'Eagles': 10}",10,12
+65,3,15:00,33,run,Run,Eagles,1,10,84,25,"{'Commanders': 13, 'Eagles': 17}",18,10
+66,3,14:27,40,run,Run,Commanders,2,1,25,34,"{'Commanders': 13, 'Eagles': 17}",9,11
+67,3,13:47,54,pass,Pass Complete,Commanders,1,10,34,36,"{'Commanders': 13, 'Eagles': 17}",2,11
+68,3,12:53,5,pass,Pass Incomplete,Commanders,2,10,36,36,"{'Commanders': 13, 'Eagles': 17}",0,10
+69,3,12:48,50,run,Run,Commanders,3,1,36,45,"{'Commanders': 13, 'Eagles': 17}",9,11
+70,3,11:58,50,pass,Pass Complete (Big Play),Commanders,1,10,45,71,"{'Commanders': 13, 'Eagles': 17}",26,11
+71,3,11:08,33,run,Run,Commanders,2,7,71,74,"{'Commanders': 13, 'Eagles': 17}",3,10
+72,3,10:35,10,pass,Pass Incomplete,Commanders,3,7,74,74,"{'Commanders': 13, 'Eagles': 17}",0,11
+73,3,10:25,35,run,Run,Commanders,4,3,74,78,"{'Commanders': 13, 'Eagles': 17}",4,11
+74,3,09:50,7,kick,Field Goal Good,Commanders,1,10,78,25,"{'Commanders': 16, 'Eagles': 17}",0,11
+75,3,09:43,49,run,Run,Eagles,2,2,25,33,"{'Commanders': 16, 'Eagles': 17}",8,11
+76,3,08:54,10,pass,Pass Incomplete,Eagles,3,2,33,33,"{'Commanders': 16, 'Eagles': 17}",0,11
+77,3,08:44,5,pass,Pass Incomplete,Eagles,4,2,33,33,"{'Commanders': 16, 'Eagles': 17}",0,22
+78,3,08:39,42,run,Run,Eagles,1,10,33,42,"{'Commanders': 16, 'Eagles': 17}",9,11
+79,3,07:57,46,run,Run,Eagles,1,10,42,55,"{'Commanders': 16, 'Eagles': 17}",13,10
+80,3,07:11,40,run,Run,Eagles,2,1,55,64,"{'Commanders': 16, 'Eagles': 17}",9,10
+81,3,06:31,38,run,Run,Eagles,1,10,64,79,"{'Commanders': 16, 'Eagles': 17}",15,11
+82,3,05:53,5,pass,Pass Incomplete,Eagles,2,10,79,79,"{'Commanders': 16, 'Eagles': 17}",0,11
+83,3,05:48,50,pass,Pass Complete,Eagles,3,10,79,79,"{'Commanders': 16, 'Eagles': 17}",0,11
+84,3,04:58,51,pass,Pass Complete,Eagles,4,10,79,79,"{'Commanders': 16, 'Eagles': 17}",0,10
+85,3,04:07,6,kick,Field Goal Good,Eagles,1,10,79,25,"{'Commanders': 16, 'Eagles': 20}",0,11
+86,3,04:01,9,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 16, 'Eagles': 20}",0,11
+87,3,03:52,7,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Commanders': 16, 'Eagles': 20}",0,11
+88,3,03:45,35,pass,Pass Complete,Commanders,4,10,25,25,"{'Commanders': 16, 'Eagles': 20}",0,11
+89,3,03:10,7,punt,Punt Touchback,Commanders,1,10,25,20,"{'Commanders': 16, 'Eagles': 20}",0,11
+90,3,03:03,43,run,Run,Eagles,1,10,20,30,"{'Commanders': 16, 'Eagles': 20}",10,11
+91,3,02:20,38,run,Run,Eagles,2,1,30,39,"{'Commanders': 16, 'Eagles': 20}",9,11
+92,3,01:42,7,pass,Pass Incomplete,Eagles,3,1,39,39,"{'Commanders': 16, 'Eagles': 20}",0,11
+93,3,01:35,8,pass,Pass Incomplete,Eagles,4,1,39,39,"{'Commanders': 16, 'Eagles': 20}",0,22
+94,3,01:27,45,run,Run,Eagles,1,10,39,62,"{'Commanders': 16, 'Eagles': 20}",23,22
+95,3,00:42,36,pass,Pass Complete,Eagles,2,9,62,63,"{'Commanders': 16, 'Eagles': 20}",1,11
+96,3,00:06,35,run,Run,Eagles,1,10,63,78,"{'Commanders': 16, 'Eagles': 20}",15,11
+97,4,15:00,30,run,Run,Eagles,1,10,78,89,"{'Commanders': 16, 'Eagles': 20}",11,10
+98,4,14:30,5,pass,Pass Incomplete,Eagles,2,10,89,89,"{'Commanders': 16, 'Eagles': 20}",0,10
+99,4,14:25,9,pass,Pass Incomplete,Eagles,3,10,89,89,"{'Commanders': 16, 'Eagles': 20}",0,11
+100,4,14:16,49,run,Run,Eagles,4,2,89,97,"{'Commanders': 16, 'Eagles': 20}",8,10
+101,4,13:27,35,pass,Pass Complete,Eagles,1,10,97,25,"{'Commanders': 16, 'Eagles': 27}",6,11
+102,4,12:52,10,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 16, 'Eagles': 27}",0,11
+103,4,12:42,31,run,Run,Commanders,3,2,25,33,"{'Commanders': 16, 'Eagles': 27}",8,11
+104,4,12:11,5,pass,Pass Incomplete,Commanders,4,2,33,33,"{'Commanders': 16, 'Eagles': 27}",0,22
+105,4,12:06,33,run,Run,Commanders,1,10,33,56,"{'Commanders': 16, 'Eagles': 27}",23,22
+106,4,11:33,5,pass,Pass Incomplete,Commanders,2,10,56,56,"{'Commanders': 16, 'Eagles': 27}",0,11
+107,4,11:28,5,pass,Pass Incomplete,Commanders,3,10,56,56,"{'Commanders': 16, 'Eagles': 27}",0,10
+108,4,11:23,54,pass,Pass Complete,Commanders,4,10,56,56,"{'Commanders': 16, 'Eagles': 27}",0,11
+109,4,10:29,5,kick,Field Goal Good,Commanders,1,10,56,25,"{'Commanders': 19, 'Eagles': 27}",0,11
+110,4,10:24,50,run,Run,Eagles,1,10,25,35,"{'Commanders': 19, 'Eagles': 27}",10,11
+111,4,09:34,7,pass,Pass Incomplete,Eagles,2,10,35,35,"{'Commanders': 19, 'Eagles': 27}",0,11
+112,4,09:27,9,pass,Pass Incomplete,Eagles,3,10,35,35,"{'Commanders': 19, 'Eagles': 27}",0,11
+113,4,09:18,8,pass,Pass Incomplete,Eagles,4,10,35,35,"{'Commanders': 19, 'Eagles': 27}",0,11
+114,4,09:10,6,punt,Punt Touchback,Eagles,1,10,35,20,"{'Commanders': 19, 'Eagles': 27}",0,10
+115,4,09:04,35,pass,Pass Complete,Commanders,2,10,20,20,"{'Commanders': 19, 'Eagles': 27}",0,11
+116,4,08:29,36,pass,Pass Complete,Commanders,3,1,20,29,"{'Commanders': 19, 'Eagles': 27}",9,11
+117,4,07:53,42,run,Run,Commanders,1,10,29,38,"{'Commanders': 19, 'Eagles': 27}",9,12
+118,4,07:11,36,run,Run,Commanders,1,10,38,53,"{'Commanders': 19, 'Eagles': 27}",15,11
+119,4,06:35,7,pass,Pass Incomplete,Commanders,2,10,53,53,"{'Commanders': 19, 'Eagles': 27}",0,10
+120,4,06:28,40,pass,Pass Complete,Commanders,3,7,53,56,"{'Commanders': 19, 'Eagles': 27}",3,11
+121,4,05:48,34,run,Run,Commanders,1,10,56,65,"{'Commanders': 19, 'Eagles': 27}",9,11
+122,4,05:14,53,pass,Pass Complete,Commanders,2,10,65,65,"{'Commanders': 19, 'Eagles': 27}",0,11
+123,4,04:21,33,run,Run,Commanders,3,3,65,72,"{'Commanders': 19, 'Eagles': 27}",7,11
+124,4,03:48,46,pass,Pass Complete,Commanders,4,3,72,72,"{'Commanders': 19, 'Eagles': 27}",0,22
+125,4,03:02,8,kick,Field Goal Good,Commanders,1,10,72,25,"{'Commanders': 22, 'Eagles': 27}",0,12
+126,4,02:54,50,run,Run,Eagles,2,1,25,34,"{'Commanders': 22, 'Eagles': 27}",9,11
+127,4,02:04,45,pass,Pass Complete (Big Play),Eagles,1,10,34,51,"{'Commanders': 22, 'Eagles': 27}",17,22
+128,4,01:19,5,pass,Pass Incomplete,Eagles,2,10,51,51,"{'Commanders': 22, 'Eagles': 27}",0,11
+129,4,01:14,9,pass,Pass Incomplete,Eagles,3,10,51,51,"{'Commanders': 22, 'Eagles': 27}",0,10
+130,4,01:05,33,run,Run,Eagles,1,10,51,64,"{'Commanders': 22, 'Eagles': 27}",13,11
+131,4,00:32,33,run,Run,Eagles,2,8,64,66,"{'Commanders': 22, 'Eagles': 27}",2,11

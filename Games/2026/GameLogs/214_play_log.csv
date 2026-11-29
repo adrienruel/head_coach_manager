@@ -1,0 +1,135 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 0, 'Bears': 0}",0,11
+2,1,14:12,6,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 0, 'Bears': 0}",0,11
+3,1,14:06,7,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 0, 'Bears': 0}",0,11
+4,1,13:59,10,punt,Punt Touchback,Panthers,1,10,25,20,"{'Panthers': 0, 'Bears': 0}",0,11
+5,1,13:49,8,pass,Pass Incomplete,Bears,2,10,20,20,"{'Panthers': 0, 'Bears': 0}",0,11
+6,1,13:41,43,pass,Pass Complete,Bears,3,10,20,20,"{'Panthers': 0, 'Bears': 0}",0,10
+7,1,12:58,41,pass,Pass Complete,Bears,4,10,20,20,"{'Panthers': 0, 'Bears': 0}",0,11
+8,1,12:17,10,punt,Punt landed at 90,Bears,1,10,20,10,"{'Panthers': 0, 'Bears': 0}",0,11
+9,1,12:07,7,pass,Pass Incomplete,Panthers,2,10,10,10,"{'Panthers': 0, 'Bears': 0}",0,11
+10,1,12:00,5,pass,Pass Incomplete,Panthers,3,10,10,10,"{'Panthers': 0, 'Bears': 0}",0,11
+11,1,11:55,49,run,Run,Panthers,1,10,10,21,"{'Panthers': 0, 'Bears': 0}",11,11
+12,1,11:06,32,run,Run,Panthers,1,10,21,35,"{'Panthers': 0, 'Bears': 0}",14,10
+13,1,10:34,52,pass,Pass Complete,Panthers,2,10,35,35,"{'Panthers': 0, 'Bears': 0}",0,11
+14,1,09:42,39,pass,Pass Complete,Panthers,3,10,35,35,"{'Panthers': 0, 'Bears': 0}",0,10
+15,1,09:03,46,pass,Pass Complete (Big Play),Panthers,1,10,35,75,"{'Panthers': 0, 'Bears': 0}",40,11
+16,1,08:17,5,pass,Pass Incomplete,Panthers,2,10,75,75,"{'Panthers': 0, 'Bears': 0}",0,11
+17,1,08:12,10,pass,Pass Incomplete,Panthers,3,10,75,75,"{'Panthers': 0, 'Bears': 0}",0,11
+18,1,08:02,40,run,Run,Panthers,1,10,75,97,"{'Panthers': 0, 'Bears': 0}",22,11
+19,1,07:22,5,pass,Pass Incomplete,Panthers,2,10,97,97,"{'Panthers': 0, 'Bears': 0}",0,11
+20,1,07:17,51,pass,Pass Complete,Panthers,3,10,97,97,"{'Panthers': 0, 'Bears': 0}",0,11
+21,1,06:26,7,pass,Pass Incomplete,Panthers,4,10,97,97,"{'Panthers': 0, 'Bears': 0}",0,11
+22,1,06:19,5,kick,Field Goal Good,Panthers,1,10,97,25,"{'Panthers': 3, 'Bears': 0}",0,11
+23,1,06:14,39,pass,Pass Complete,Bears,2,10,25,25,"{'Panthers': 3, 'Bears': 0}",0,10
+24,1,05:35,35,run,Run,Bears,1,10,25,37,"{'Panthers': 3, 'Bears': 0}",12,11
+25,1,05:00,45,pass,Pass Complete,Bears,2,6,37,41,"{'Panthers': 3, 'Bears': 0}",4,11
+26,1,04:15,45,pass,Pass Complete,Bears,3,6,41,41,"{'Panthers': 3, 'Bears': 0}",0,11
+27,1,03:30,43,run,Run,Bears,1,10,41,58,"{'Panthers': 3, 'Bears': 0}",17,11
+28,1,02:47,48,run,Run,Bears,2,1,58,67,"{'Panthers': 3, 'Bears': 0}",9,11
+29,1,01:59,43,pass,Pass Complete,Bears,3,1,67,67,"{'Panthers': 3, 'Bears': 0}",0,11
+30,1,01:16,48,run,Run,Bears,1,10,67,85,"{'Panthers': 3, 'Bears': 0}",18,22
+31,1,00:28,49,run,Run,Bears,1,10,85,97,"{'Panthers': 3, 'Bears': 0}",12,11
+32,2,15:00,45,run,Run,Bears,1,10,97,25,"{'Panthers': 3, 'Bears': 7}",9,11
+33,2,14:15,10,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 3, 'Bears': 7}",0,10
+34,2,14:05,8,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 3, 'Bears': 7}",0,11
+35,2,13:57,7,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 3, 'Bears': 7}",0,10
+36,2,13:50,9,punt,Punt Touchback,Panthers,1,10,25,20,"{'Panthers': 3, 'Bears': 7}",0,11
+37,2,13:41,9,pass,Pass Incomplete,Bears,2,10,20,20,"{'Panthers': 3, 'Bears': 7}",0,10
+38,2,13:32,8,pass,Pass Incomplete,Bears,3,10,20,20,"{'Panthers': 3, 'Bears': 7}",0,11
+39,2,13:24,47,pass,Pass Complete,Bears,4,10,20,20,"{'Panthers': 3, 'Bears': 7}",0,11
+40,2,12:37,5,punt,Punt landed at 86,Bears,1,10,20,14,"{'Panthers': 3, 'Bears': 7}",0,11
+41,2,12:32,10,pass,Pass Incomplete,Panthers,2,10,14,14,"{'Panthers': 3, 'Bears': 7}",0,10
+42,2,12:22,10,pass,Pass Incomplete,Panthers,3,10,14,14,"{'Panthers': 3, 'Bears': 7}",0,11
+43,2,12:12,54,pass,Pass Complete (Big Play),Panthers,1,10,14,48,"{'Panthers': 3, 'Bears': 7}",34,10
+44,2,11:18,34,run,Run,Panthers,1,10,48,60,"{'Panthers': 3, 'Bears': 7}",12,11
+45,2,10:44,53,pass,Pass Complete,Panthers,2,10,60,60,"{'Panthers': 3, 'Bears': 7}",0,10
+46,2,09:51,35,run,Run,Panthers,1,10,60,71,"{'Panthers': 3, 'Bears': 7}",11,11
+47,2,09:16,41,run,Run,Panthers,1,10,71,85,"{'Panthers': 3, 'Bears': 7}",14,11
+48,2,08:35,34,run,Run,Panthers,1,10,85,25,"{'Panthers': 10, 'Bears': 7}",18,11
+49,2,08:01,6,pass,Pass Incomplete,Bears,2,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,11
+50,2,07:55,10,pass,Pass Incomplete,Bears,3,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,11
+51,2,07:45,41,run,Run,Bears,1,10,25,35,"{'Panthers': 10, 'Bears': 7}",10,11
+52,2,07:04,48,pass,Pass Complete,Bears,2,10,35,35,"{'Panthers': 10, 'Bears': 7}",0,11
+53,2,06:16,5,pass,Pass Incomplete,Bears,3,10,35,35,"{'Panthers': 10, 'Bears': 7}",0,11
+54,2,06:11,36,run,Run,Bears,1,10,35,48,"{'Panthers': 10, 'Bears': 7}",13,10
+55,2,05:35,54,pass,Pass Complete,Bears,2,10,48,48,"{'Panthers': 10, 'Bears': 7}",0,11
+56,2,04:41,52,pass,Pass Complete,Bears,3,10,48,48,"{'Panthers': 10, 'Bears': 7}",0,10
+57,2,03:49,55,pass,Pass Complete,Bears,4,10,48,48,"{'Panthers': 10, 'Bears': 7}",0,11
+58,2,02:54,5,punt,Punt Touchback,Bears,1,10,48,20,"{'Panthers': 10, 'Bears': 7}",0,11
+59,2,02:49,41,pass,Pass Complete (Big Play),Panthers,1,10,20,58,"{'Panthers': 10, 'Bears': 7}",38,11
+60,2,02:08,10,pass,Pass Incomplete,Panthers,2,10,58,58,"{'Panthers': 10, 'Bears': 7}",0,11
+61,2,01:58,40,pass,Pass Complete,Panthers,3,10,58,58,"{'Panthers': 10, 'Bears': 7}",0,11
+62,2,01:18,5,pass,Pass Incomplete,Panthers,4,10,58,58,"{'Panthers': 10, 'Bears': 7}",0,10
+63,2,01:13,9,kick,Field Goal Missed,Panthers,1,10,58,25,"{'Panthers': 10, 'Bears': 7}",0,11
+64,2,01:04,44,pass,Pass Complete,Bears,2,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,11
+65,2,00:20,7,pass,Pass Incomplete,Bears,3,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,10
+66,2,00:13,52,pass,Pass Complete,Bears,4,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,10
+67,3,15:00,5,punt,Punt landed at 93,Bears,1,10,25,7,"{'Panthers': 10, 'Bears': 7}",0,11
+68,3,14:55,10,pass,Pass Incomplete,Panthers,2,10,7,7,"{'Panthers': 10, 'Bears': 7}",0,10
+69,3,14:45,36,run,Run,Panthers,1,10,7,25,"{'Panthers': 10, 'Bears': 7}",18,11
+70,3,14:09,10,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,11
+71,3,13:59,9,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,10
+72,3,13:50,10,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 10, 'Bears': 7}",0,11
+73,3,13:40,10,punt,Punt Touchback,Panthers,1,10,25,20,"{'Panthers': 10, 'Bears': 7}",0,11
+74,3,13:30,37,run,Run,Bears,1,10,20,36,"{'Panthers': 10, 'Bears': 7}",16,11
+75,3,12:53,6,pass,Pass Incomplete,Bears,2,10,36,36,"{'Panthers': 10, 'Bears': 7}",0,10
+76,3,12:47,37,run,Run,Bears,3,3,36,43,"{'Panthers': 10, 'Bears': 7}",7,10
+77,3,12:10,40,pass,Pass Complete (Big Play),Bears,1,10,43,63,"{'Panthers': 10, 'Bears': 7}",20,11
+78,3,11:30,10,pass,Pass Incomplete,Bears,2,10,63,63,"{'Panthers': 10, 'Bears': 7}",0,10
+79,3,11:20,9,pass,Pass Incomplete,Bears,3,10,63,63,"{'Panthers': 10, 'Bears': 7}",0,11
+80,3,11:11,41,run,Run,Bears,1,10,63,76,"{'Panthers': 10, 'Bears': 7}",13,11
+81,3,10:30,5,pass,Pass Incomplete,Bears,2,10,76,76,"{'Panthers': 10, 'Bears': 7}",0,11
+82,3,10:25,36,run,Run,Bears,1,10,76,87,"{'Panthers': 10, 'Bears': 7}",11,11
+83,3,09:49,47,run,Run,Bears,1,10,87,25,"{'Panthers': 10, 'Bears': 14}",13,11
+84,3,09:02,48,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 10, 'Bears': 14}",0,10
+85,3,08:14,52,pass,Pass Complete,Panthers,3,10,25,25,"{'Panthers': 10, 'Bears': 14}",0,11
+86,3,07:22,9,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 10, 'Bears': 14}",0,11
+87,3,07:13,6,punt,Punt Touchback,Panthers,1,10,25,20,"{'Panthers': 10, 'Bears': 14}",0,11
+88,3,07:07,49,pass,Pass Complete,Bears,2,10,20,20,"{'Panthers': 10, 'Bears': 14}",0,10
+89,3,06:18,6,pass,Pass Incomplete,Bears,3,10,20,20,"{'Panthers': 10, 'Bears': 14}",0,11
+90,3,06:12,6,pass,Pass Incomplete,Bears,4,10,20,20,"{'Panthers': 10, 'Bears': 14}",0,11
+91,3,06:06,9,punt,Punt landed at 86,Bears,1,10,20,14,"{'Panthers': 10, 'Bears': 14}",0,11
+92,3,05:57,47,pass,Pass Complete,Panthers,2,10,14,14,"{'Panthers': 10, 'Bears': 14}",0,10
+93,3,05:10,37,pass,Pass Complete,Panthers,3,10,14,14,"{'Panthers': 10, 'Bears': 14}",0,11
+94,3,04:33,43,run,Run,Panthers,1,10,14,25,"{'Panthers': 10, 'Bears': 14}",11,10
+95,3,03:50,44,run,Run,Panthers,1,10,25,44,"{'Panthers': 10, 'Bears': 14}",19,11
+96,3,03:06,43,run,Run,Panthers,1,10,44,59,"{'Panthers': 10, 'Bears': 14}",15,10
+97,3,02:23,40,run,Run,Panthers,1,10,59,76,"{'Panthers': 10, 'Bears': 14}",17,10
+98,3,01:43,48,pass,Pass Complete,Panthers,2,10,76,76,"{'Panthers': 10, 'Bears': 14}",0,11
+99,3,00:55,10,pass,Pass Incomplete,Panthers,3,10,76,76,"{'Panthers': 10, 'Bears': 14}",0,11
+100,3,00:45,34,run,Run,Panthers,1,10,76,87,"{'Panthers': 10, 'Bears': 14}",11,11
+101,3,00:11,55,pass,Pass Complete,Panthers,2,10,87,87,"{'Panthers': 10, 'Bears': 14}",0,10
+102,4,15:00,50,run,Run,Panthers,1,10,87,25,"{'Panthers': 17, 'Bears': 14}",15,11
+103,4,14:10,37,run,Run,Bears,1,10,25,40,"{'Panthers': 17, 'Bears': 14}",15,10
+104,4,13:33,6,pass,Pass Incomplete,Bears,2,10,40,40,"{'Panthers': 17, 'Bears': 14}",0,11
+105,4,13:27,32,run,Run,Bears,1,10,40,53,"{'Panthers': 17, 'Bears': 14}",13,10
+106,4,12:55,44,pass,Pass Complete (Big Play),Bears,1,10,53,89,"{'Panthers': 17, 'Bears': 14}",36,11
+107,4,12:11,5,pass,Pass Incomplete,Bears,2,10,89,89,"{'Panthers': 17, 'Bears': 14}",0,10
+108,4,12:06,55,pass,Pass Complete,Bears,3,10,89,89,"{'Panthers': 17, 'Bears': 14}",0,11
+109,4,11:11,42,pass,Pass Complete (Big Play),Bears,1,10,89,25,"{'Panthers': 17, 'Bears': 21}",39,10
+110,4,10:29,44,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 17, 'Bears': 21}",0,11
+111,4,09:45,8,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 17, 'Bears': 21}",0,11
+112,4,09:37,43,run,Run,Panthers,1,10,25,41,"{'Panthers': 17, 'Bears': 21}",16,11
+113,4,08:54,34,run,Run,Panthers,1,10,41,58,"{'Panthers': 17, 'Bears': 21}",17,11
+114,4,08:20,6,pass,Pass Incomplete,Panthers,2,10,58,58,"{'Panthers': 17, 'Bears': 21}",0,11
+115,4,08:14,35,pass,Pass Complete,Panthers,3,10,58,58,"{'Panthers': 17, 'Bears': 21}",0,11
+116,4,07:39,36,pass,Pass Complete,Panthers,4,10,58,58,"{'Panthers': 17, 'Bears': 21}",0,10
+117,4,07:03,5,kick,Field Goal Good,Panthers,1,10,58,25,"{'Panthers': 20, 'Bears': 21}",0,11
+118,4,06:58,8,pass,Pass Incomplete,Bears,2,10,25,25,"{'Panthers': 20, 'Bears': 21}",0,10
+119,4,06:50,9,pass,Pass Incomplete,Bears,3,10,25,25,"{'Panthers': 20, 'Bears': 21}",0,11
+120,4,06:41,48,pass,Pass Complete,Bears,4,10,25,25,"{'Panthers': 20, 'Bears': 21}",0,10
+121,4,05:53,8,punt,Punt landed at 97,Bears,1,10,25,3,"{'Panthers': 20, 'Bears': 21}",0,11
+122,4,05:45,5,pass,Pass Incomplete,Panthers,2,10,3,3,"{'Panthers': 20, 'Bears': 21}",0,10
+123,4,05:40,7,pass,Pass Incomplete,Panthers,3,10,3,3,"{'Panthers': 20, 'Bears': 21}",0,10
+124,4,05:33,6,pass,Pass Incomplete,Panthers,4,10,3,3,"{'Panthers': 20, 'Bears': 21}",0,11
+125,4,05:27,6,punt,Punt landed at 91,Panthers,1,10,3,9,"{'Panthers': 20, 'Bears': 21}",0,11
+126,4,05:21,49,pass,Pass Complete,Bears,2,10,9,9,"{'Panthers': 20, 'Bears': 21}",0,11
+127,4,04:32,34,run,Run,Bears,1,10,9,27,"{'Panthers': 20, 'Bears': 21}",18,11
+128,4,03:58,8,pass,Pass Incomplete,Bears,2,10,27,27,"{'Panthers': 20, 'Bears': 21}",0,11
+129,4,03:50,44,run,Run,Bears,1,10,27,40,"{'Panthers': 20, 'Bears': 21}",13,11
+130,4,03:06,38,pass,Pass Complete,Bears,2,10,40,40,"{'Panthers': 20, 'Bears': 21}",0,10
+131,4,02:28,43,run,Run,Bears,1,10,40,53,"{'Panthers': 20, 'Bears': 21}",13,10
+132,4,01:45,50,pass,Pass Complete,Bears,2,9,53,54,"{'Panthers': 20, 'Bears': 21}",1,11
+133,4,00:55,54,pass,Pass Complete,Bears,3,9,54,54,"{'Panthers': 20, 'Bears': 21}",0,12
+134,4,00:01,6,pass,Pass Incomplete,Bears,4,9,54,54,"{'Panthers': 20, 'Bears': 21}",0,11

@@ -1,0 +1,126 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,37,run,Run,Falcons,1,10,25,37,"{'Falcons': 0, 'Buccaneers': 0}",12,11
+2,1,14:23,43,pass,Pass Complete,Falcons,2,10,37,37,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+3,1,13:40,9,pass,Pass Incomplete,Falcons,3,10,37,37,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+4,1,13:31,47,run,Run,Falcons,1,10,37,50,"{'Falcons': 0, 'Buccaneers': 0}",13,11
+5,1,12:44,8,pass,Pass Incomplete,Falcons,2,10,50,50,"{'Falcons': 0, 'Buccaneers': 0}",0,10
+6,1,12:36,9,pass,Pass Incomplete,Falcons,3,10,50,50,"{'Falcons': 0, 'Buccaneers': 0}",0,10
+7,1,12:27,35,pass,Pass Complete,Falcons,4,10,50,50,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+8,1,11:52,8,punt,Punt Touchback,Falcons,1,10,50,20,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+9,1,11:44,53,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+10,1,10:51,10,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+11,1,10:41,32,run,Run,Buccaneers,4,3,20,27,"{'Falcons': 0, 'Buccaneers': 0}",7,11
+12,1,10:09,5,punt,Punt Touchback,Buccaneers,1,10,27,20,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+13,1,10:04,32,run,Run,Falcons,1,10,20,35,"{'Falcons': 0, 'Buccaneers': 0}",15,11
+14,1,09:32,50,pass,Pass Complete,Falcons,1,10,35,48,"{'Falcons': 0, 'Buccaneers': 0}",13,10
+15,1,08:42,36,pass,Pass Complete,Falcons,2,10,48,48,"{'Falcons': 0, 'Buccaneers': 0}",0,11
+16,1,08:06,38,pass,Pass Complete,Falcons,3,9,48,49,"{'Falcons': 0, 'Buccaneers': 0}",1,11
+17,1,07:28,30,run,Run,Falcons,1,10,49,60,"{'Falcons': 0, 'Buccaneers': 0}",11,11
+18,1,06:58,47,run,Run,Falcons,1,10,60,78,"{'Falcons': 0, 'Buccaneers': 0}",18,11
+19,1,06:11,47,run,Run,Falcons,1,10,78,91,"{'Falcons': 0, 'Buccaneers': 0}",13,10
+20,1,05:24,6,pass,Pass Incomplete,Falcons,2,10,91,91,"{'Falcons': 0, 'Buccaneers': 0}",0,10
+21,1,05:18,6,pass,Pass Incomplete,Falcons,3,10,91,91,"{'Falcons': 0, 'Buccaneers': 0}",0,10
+22,1,05:12,42,run,Run,Falcons,1,10,91,25,"{'Falcons': 7, 'Buccaneers': 0}",12,11
+23,1,04:30,43,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Falcons': 7, 'Buccaneers': 0}",0,11
+24,1,03:47,35,run,Run,Buccaneers,1,10,25,38,"{'Falcons': 7, 'Buccaneers': 0}",13,11
+25,1,03:12,42,run,Run,Buccaneers,1,10,38,50,"{'Falcons': 7, 'Buccaneers': 0}",12,11
+26,1,02:30,43,run,Run,Buccaneers,1,10,50,62,"{'Falcons': 7, 'Buccaneers': 0}",12,11
+27,1,01:47,7,pass,Pass Incomplete,Buccaneers,2,10,62,62,"{'Falcons': 7, 'Buccaneers': 0}",0,11
+28,1,01:40,9,pass,Pass Incomplete,Buccaneers,3,10,62,62,"{'Falcons': 7, 'Buccaneers': 0}",0,11
+29,1,01:31,44,run,Run,Buccaneers,1,10,62,72,"{'Falcons': 7, 'Buccaneers': 0}",10,11
+30,1,00:47,40,pass,Pass Complete,Buccaneers,2,10,72,72,"{'Falcons': 7, 'Buccaneers': 0}",0,10
+31,1,00:07,8,pass,Pass Incomplete,Buccaneers,3,10,72,72,"{'Falcons': 7, 'Buccaneers': 0}",0,11
+32,2,15:00,44,run,Run,Buccaneers,1,10,72,87,"{'Falcons': 7, 'Buccaneers': 0}",15,11
+33,2,14:16,9,pass,Pass Incomplete,Buccaneers,2,10,87,87,"{'Falcons': 7, 'Buccaneers': 0}",0,11
+34,2,14:07,39,pass,Pass Complete,Buccaneers,3,10,87,87,"{'Falcons': 7, 'Buccaneers': 0}",0,10
+35,2,13:28,30,run,Run,Buccaneers,1,10,87,25,"{'Falcons': 7, 'Buccaneers': 7}",14,11
+36,2,12:58,34,run,Run,Falcons,1,10,25,35,"{'Falcons': 7, 'Buccaneers': 7}",10,10
+37,2,12:24,39,run,Run,Falcons,2,1,35,44,"{'Falcons': 7, 'Buccaneers': 7}",9,11
+38,2,11:45,47,run,Run,Falcons,1,10,44,53,"{'Falcons': 7, 'Buccaneers': 7}",9,12
+39,2,10:58,39,pass,Pass Complete,Falcons,2,10,53,53,"{'Falcons': 7, 'Buccaneers': 7}",0,11
+40,2,10:19,46,run,Run,Falcons,1,10,53,72,"{'Falcons': 7, 'Buccaneers': 7}",19,10
+41,2,09:33,42,run,Run,Falcons,1,10,72,83,"{'Falcons': 7, 'Buccaneers': 7}",11,10
+42,2,08:51,36,pass,Pass Complete,Falcons,2,10,83,83,"{'Falcons': 7, 'Buccaneers': 7}",0,11
+43,2,08:15,45,pass,Pass Complete,Falcons,3,10,83,83,"{'Falcons': 7, 'Buccaneers': 7}",0,11
+44,2,07:30,43,run,Run,Falcons,1,10,83,99,"{'Falcons': 7, 'Buccaneers': 7}",16,11
+45,2,06:47,41,pass,Pass Complete,Falcons,1,10,99,25,"{'Falcons': 14, 'Buccaneers': 7}",2,11
+46,2,06:06,46,pass,Pass Complete (Big Play),Buccaneers,1,10,25,45,"{'Falcons': 14, 'Buccaneers': 7}",20,11
+47,2,05:20,9,pass,Pass Incomplete,Buccaneers,2,10,45,45,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+48,2,05:11,5,pass,Pass Incomplete,Buccaneers,3,10,45,45,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+49,2,05:06,36,run,Run,Buccaneers,4,3,45,52,"{'Falcons': 14, 'Buccaneers': 7}",7,11
+50,2,04:30,9,punt,Punt Touchback,Buccaneers,1,10,52,20,"{'Falcons': 14, 'Buccaneers': 7}",0,12
+51,2,04:21,8,pass,Pass Incomplete,Falcons,2,10,20,20,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+52,2,04:13,47,pass,Pass Complete,Falcons,3,10,20,20,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+53,2,03:26,44,run,Run,Falcons,1,10,20,36,"{'Falcons': 14, 'Buccaneers': 7}",16,11
+54,2,02:42,41,run,Run,Falcons,1,10,36,50,"{'Falcons': 14, 'Buccaneers': 7}",14,10
+55,2,02:01,46,run,Run,Falcons,1,10,50,68,"{'Falcons': 14, 'Buccaneers': 7}",18,10
+56,2,01:15,9,pass,Pass Incomplete,Falcons,2,10,68,68,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+57,2,01:06,7,pass,Pass Incomplete,Falcons,3,10,68,68,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+58,2,00:59,8,pass,Pass Incomplete,Falcons,4,10,68,68,"{'Falcons': 14, 'Buccaneers': 7}",0,11
+59,2,00:51,10,kick,Field Goal Good,Falcons,1,10,68,25,"{'Falcons': 17, 'Buccaneers': 7}",0,10
+60,2,00:41,39,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Falcons': 17, 'Buccaneers': 7}",0,11
+61,2,00:02,38,run,Run,Buccaneers,1,10,25,35,"{'Falcons': 17, 'Buccaneers': 7}",10,10
+62,3,15:00,38,pass,Pass Complete,Buccaneers,2,8,35,37,"{'Falcons': 17, 'Buccaneers': 7}",2,11
+63,3,14:22,7,pass,Pass Incomplete,Buccaneers,3,8,37,37,"{'Falcons': 17, 'Buccaneers': 7}",0,12
+64,3,14:15,9,pass,Pass Incomplete,Buccaneers,4,8,37,37,"{'Falcons': 17, 'Buccaneers': 7}",0,11
+65,3,14:06,5,punt,Punt Touchback,Buccaneers,1,10,37,20,"{'Falcons': 17, 'Buccaneers': 7}",0,11
+66,3,14:01,30,run,Run,Falcons,1,10,20,37,"{'Falcons': 17, 'Buccaneers': 7}",17,11
+67,3,13:31,41,run,Run,Falcons,2,2,37,45,"{'Falcons': 17, 'Buccaneers': 7}",8,11
+68,3,12:50,50,run,Run,Falcons,1,10,45,57,"{'Falcons': 17, 'Buccaneers': 7}",12,11
+69,3,12:00,44,pass,Pass Complete,Falcons,2,9,57,58,"{'Falcons': 17, 'Buccaneers': 7}",1,11
+70,3,11:16,36,run,Run,Falcons,1,10,58,74,"{'Falcons': 17, 'Buccaneers': 7}",16,12
+71,3,10:40,6,pass,Pass Incomplete,Falcons,2,10,74,74,"{'Falcons': 17, 'Buccaneers': 7}",0,11
+72,3,10:34,41,run,Run,Falcons,3,3,74,81,"{'Falcons': 17, 'Buccaneers': 7}",7,11
+73,3,09:53,38,run,Run,Falcons,1,10,81,92,"{'Falcons': 17, 'Buccaneers': 7}",11,11
+74,3,09:15,46,pass,Pass Complete (Big Play),Falcons,1,10,92,25,"{'Falcons': 24, 'Buccaneers': 7}",23,11
+75,3,08:29,35,run,Run,Buccaneers,1,10,25,43,"{'Falcons': 24, 'Buccaneers': 7}",18,11
+76,3,07:54,51,pass,Pass Complete,Buccaneers,2,3,43,50,"{'Falcons': 24, 'Buccaneers': 7}",7,10
+77,3,07:03,6,pass,Pass Incomplete,Buccaneers,3,3,50,50,"{'Falcons': 24, 'Buccaneers': 7}",0,22
+78,3,06:57,52,pass,Pass Complete,Buccaneers,4,3,50,50,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+79,3,06:05,9,punt,Punt Touchback,Buccaneers,1,10,50,20,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+80,3,05:56,37,pass,Pass Complete,Falcons,2,10,20,20,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+81,3,05:19,35,pass,Pass Complete,Falcons,3,3,20,27,"{'Falcons': 24, 'Buccaneers': 7}",7,10
+82,3,04:44,43,run,Run,Falcons,1,10,27,39,"{'Falcons': 24, 'Buccaneers': 7}",12,11
+83,3,04:01,44,pass,Pass Complete,Falcons,2,9,39,40,"{'Falcons': 24, 'Buccaneers': 7}",1,11
+84,3,03:17,42,pass,Pass Complete,Falcons,3,9,40,40,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+85,3,02:35,7,pass,Pass Incomplete,Falcons,4,9,40,40,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+86,3,02:28,6,punt,Punt Touchback,Falcons,1,10,40,20,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+87,3,02:22,46,run,Run,Buccaneers,1,10,20,37,"{'Falcons': 24, 'Buccaneers': 7}",17,10
+88,3,01:36,43,pass,Pass Complete,Buccaneers,2,10,37,37,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+89,3,00:53,31,run,Run,Buccaneers,3,1,37,46,"{'Falcons': 24, 'Buccaneers': 7}",9,10
+90,3,00:22,33,run,Run,Buccaneers,1,10,46,64,"{'Falcons': 24, 'Buccaneers': 7}",18,22
+91,4,15:00,40,run,Run,Buccaneers,1,10,64,77,"{'Falcons': 24, 'Buccaneers': 7}",13,10
+92,4,14:20,7,pass,Pass Incomplete,Buccaneers,2,10,77,77,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+93,4,14:13,40,run,Run,Buccaneers,1,10,77,90,"{'Falcons': 24, 'Buccaneers': 7}",13,10
+94,4,13:33,44,pass,Pass Complete,Buccaneers,2,10,90,90,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+95,4,12:49,39,pass,Pass Complete,Buccaneers,3,10,90,90,"{'Falcons': 24, 'Buccaneers': 7}",0,11
+96,4,12:10,50,run,Run,Buccaneers,1,10,90,25,"{'Falcons': 24, 'Buccaneers': 14}",17,10
+97,4,11:20,36,pass,Pass Complete,Falcons,2,10,25,25,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+98,4,10:44,34,run,Run,Falcons,1,10,25,37,"{'Falcons': 24, 'Buccaneers': 14}",12,11
+99,4,10:10,43,pass,Pass Complete,Falcons,2,10,37,37,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+100,4,09:27,42,pass,Pass Complete,Falcons,3,5,37,42,"{'Falcons': 24, 'Buccaneers': 14}",5,10
+101,4,08:45,46,pass,Pass Complete,Falcons,4,5,42,42,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+102,4,07:59,9,punt,Punt Touchback,Falcons,1,10,42,20,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+103,4,07:50,5,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+104,4,07:45,45,pass,Pass Complete,Buccaneers,3,10,20,20,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+105,4,07:00,5,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+106,4,06:55,6,punt,Punt landed at 97,Buccaneers,1,10,20,3,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+107,4,06:49,52,pass,Pass Complete,Falcons,2,10,3,3,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+108,4,05:57,10,pass,Pass Incomplete,Falcons,3,10,3,3,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+109,4,05:47,6,pass,Pass Incomplete,Falcons,4,10,3,3,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+110,4,05:41,10,punt,Punt landed at 65,Falcons,1,10,3,35,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+111,4,05:31,46,run,Run,Buccaneers,1,10,35,49,"{'Falcons': 24, 'Buccaneers': 14}",14,11
+112,4,04:45,10,pass,Pass Incomplete,Buccaneers,2,10,49,49,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+113,4,04:35,33,run,Run,Buccaneers,1,10,49,62,"{'Falcons': 24, 'Buccaneers': 14}",13,11
+114,4,04:02,6,pass,Pass Incomplete,Buccaneers,2,10,62,62,"{'Falcons': 24, 'Buccaneers': 14}",0,11
+115,4,03:56,5,pass,Pass Incomplete,Buccaneers,3,10,62,62,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+116,4,03:51,45,pass,Pass Complete,Buccaneers,4,10,62,62,"{'Falcons': 24, 'Buccaneers': 14}",0,10
+117,4,03:06,5,kick,Field Goal Good,Buccaneers,1,10,62,25,"{'Falcons': 24, 'Buccaneers': 17}",0,11
+118,4,03:01,10,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Falcons': 24, 'Buccaneers': 17}",0,11
+119,4,02:51,10,pass,Pass Incomplete,Falcons,3,10,25,25,"{'Falcons': 24, 'Buccaneers': 17}",0,11
+120,4,02:41,6,pass,Pass Incomplete,Falcons,4,10,25,25,"{'Falcons': 24, 'Buccaneers': 17}",0,11
+121,4,02:35,8,punt,Punt landed at 91,Falcons,1,10,25,9,"{'Falcons': 24, 'Buccaneers': 17}",0,10
+122,4,02:27,48,run,Run,Buccaneers,2,1,9,18,"{'Falcons': 24, 'Buccaneers': 17}",9,11
+123,4,01:39,35,pass,Pass Complete,Buccaneers,3,1,18,18,"{'Falcons': 24, 'Buccaneers': 17}",0,12
+124,4,01:04,42,pass,Pass Complete,Buccaneers,4,1,18,18,"{'Falcons': 24, 'Buccaneers': 17}",0,11
+125,4,00:22,42,run,Run,Buccaneers,1,10,18,24,"{'Falcons': 24, 'Buccaneers': 17}",6,11

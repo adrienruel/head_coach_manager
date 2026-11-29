@@ -1,0 +1,105 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 0, '49ers': 0}",0,11
+2,1,14:54,52,pass,Pass Complete,Vikings,3,10,25,25,"{'Vikings': 0, '49ers': 0}",0,11
+3,1,14:02,50,run,Run,Vikings,1,10,25,39,"{'Vikings': 0, '49ers': 0}",14,10
+4,1,13:12,32,run,Run,Vikings,1,10,39,53,"{'Vikings': 0, '49ers': 0}",14,11
+5,1,12:40,38,run,Run,Vikings,2,3,53,60,"{'Vikings': 0, '49ers': 0}",7,11
+6,1,12:02,46,pass,Pass Complete,Vikings,3,3,60,60,"{'Vikings': 0, '49ers': 0}",0,11
+7,1,11:16,31,run,Run,Vikings,1,10,60,73,"{'Vikings': 0, '49ers': 0}",13,11
+8,1,10:45,9,pass,Pass Incomplete,Vikings,2,10,73,73,"{'Vikings': 0, '49ers': 0}",0,11
+9,1,10:36,37,run,Run,Vikings,3,5,73,78,"{'Vikings': 0, '49ers': 0}",5,10
+10,1,09:59,38,run,Run,Vikings,1,10,78,84,"{'Vikings': 0, '49ers': 0}",6,11
+11,1,09:21,46,run,Run,Vikings,2,5,84,89,"{'Vikings': 0, '49ers': 0}",5,10
+12,1,08:35,9,pass,Pass Incomplete,Vikings,3,5,89,89,"{'Vikings': 0, '49ers': 0}",0,11
+13,1,08:26,51,pass,Pass Complete,Vikings,4,5,89,89,"{'Vikings': 0, '49ers': 0}",0,11
+14,1,07:35,10,kick,Field Goal Good,Vikings,1,10,89,25,"{'Vikings': 3, '49ers': 0}",0,11
+15,1,07:25,7,pass,Pass Incomplete,49ers,2,10,25,25,"{'Vikings': 3, '49ers': 0}",0,11
+16,1,07:18,10,pass,Pass Incomplete,49ers,3,10,25,25,"{'Vikings': 3, '49ers': 0}",0,10
+17,1,07:08,47,run,Run,49ers,1,10,25,40,"{'Vikings': 3, '49ers': 0}",15,11
+18,1,06:21,44,pass,Pass Complete,49ers,2,10,40,40,"{'Vikings': 3, '49ers': 0}",0,10
+19,1,05:37,54,pass,Pass Complete,49ers,3,10,40,40,"{'Vikings': 3, '49ers': 0}",0,11
+20,1,04:43,30,run,Run,49ers,1,10,40,56,"{'Vikings': 3, '49ers': 0}",16,11
+21,1,04:13,48,run,Run,49ers,1,10,56,76,"{'Vikings': 3, '49ers': 0}",20,10
+22,1,03:25,36,run,Run,49ers,1,10,76,88,"{'Vikings': 3, '49ers': 0}",12,11
+23,1,02:49,37,pass,Pass Complete,49ers,2,10,88,88,"{'Vikings': 3, '49ers': 0}",0,11
+24,1,02:12,6,pass,Pass Incomplete,49ers,3,10,88,88,"{'Vikings': 3, '49ers': 0}",0,11
+25,1,02:06,40,run,Run,49ers,1,10,88,98,"{'Vikings': 3, '49ers': 0}",10,10
+26,1,01:26,44,pass,Pass Complete (Big Play),49ers,1,10,98,25,"{'Vikings': 3, '49ers': 7}",20,11
+27,1,00:42,43,run,Run,Vikings,1,10,25,35,"{'Vikings': 3, '49ers': 7}",10,10
+28,2,15:00,49,run,Run,Vikings,1,10,35,45,"{'Vikings': 3, '49ers': 7}",10,10
+29,2,14:11,43,pass,Pass Complete,Vikings,2,10,45,45,"{'Vikings': 3, '49ers': 7}",0,11
+30,2,13:28,38,run,Run,Vikings,1,10,45,56,"{'Vikings': 3, '49ers': 7}",11,11
+31,2,12:50,6,pass,Pass Incomplete,Vikings,2,10,56,56,"{'Vikings': 3, '49ers': 7}",0,11
+32,2,12:44,43,pass,Pass Complete (Big Play),Vikings,1,10,56,87,"{'Vikings': 3, '49ers': 7}",31,11
+33,2,12:01,5,pass,Pass Incomplete,Vikings,2,10,87,87,"{'Vikings': 3, '49ers': 7}",0,11
+34,2,11:56,51,pass,Pass Complete (Big Play),Vikings,1,10,87,25,"{'Vikings': 10, '49ers': 7}",37,11
+35,2,11:05,49,pass,Pass Complete,49ers,2,10,25,25,"{'Vikings': 10, '49ers': 7}",0,11
+36,2,10:16,6,pass,Pass Incomplete,49ers,3,10,25,25,"{'Vikings': 10, '49ers': 7}",0,11
+37,2,10:10,6,pass,Pass Incomplete,49ers,4,10,25,25,"{'Vikings': 10, '49ers': 7}",0,10
+38,2,10:04,8,punt,Punt Touchback,49ers,1,10,25,20,"{'Vikings': 10, '49ers': 7}",0,11
+39,2,09:56,48,run,Run,Vikings,2,2,20,28,"{'Vikings': 10, '49ers': 7}",8,10
+40,2,09:08,52,pass,Pass Complete,Vikings,3,2,28,28,"{'Vikings': 10, '49ers': 7}",0,22
+41,2,08:16,43,run,Run,Vikings,1,10,28,32,"{'Vikings': 10, '49ers': 7}",4,11
+42,2,07:33,46,pass,Pass Complete,Vikings,2,7,32,35,"{'Vikings': 10, '49ers': 7}",3,10
+43,2,06:47,37,run,Run,Vikings,1,10,35,44,"{'Vikings': 10, '49ers': 7}",9,12
+44,2,06:10,51,pass,Pass Complete,Vikings,2,10,44,44,"{'Vikings': 10, '49ers': 7}",0,11
+45,2,05:19,54,pass,Pass Complete,Vikings,3,7,44,47,"{'Vikings': 10, '49ers': 7}",3,10
+46,2,04:25,46,pass,Pass Complete,Vikings,4,7,47,47,"{'Vikings': 10, '49ers': 7}",0,11
+47,2,03:39,5,punt,Punt Touchback,Vikings,1,10,47,20,"{'Vikings': 10, '49ers': 7}",0,11
+48,2,03:34,5,pass,Pass Incomplete,49ers,2,10,20,20,"{'Vikings': 10, '49ers': 7}",0,11
+49,2,03:29,36,run,Run,49ers,1,10,20,36,"{'Vikings': 10, '49ers': 7}",16,11
+50,2,02:53,6,pass,Pass Incomplete,49ers,2,10,36,36,"{'Vikings': 10, '49ers': 7}",0,11
+51,2,02:47,47,pass,Pass Complete,49ers,3,10,36,36,"{'Vikings': 10, '49ers': 7}",0,11
+52,2,02:00,46,run,Run,49ers,1,10,36,56,"{'Vikings': 10, '49ers': 7}",20,10
+53,2,01:14,31,run,Run,49ers,1,10,56,67,"{'Vikings': 10, '49ers': 7}",11,11
+54,2,00:43,36,run,Run,49ers,1,10,67,88,"{'Vikings': 10, '49ers': 7}",21,10
+55,2,00:07,44,pass,Pass Complete (Big Play),49ers,1,10,88,25,"{'Vikings': 10, '49ers': 14}",15,11
+56,3,15:00,46,run,Run,Vikings,1,10,25,40,"{'Vikings': 10, '49ers': 14}",15,11
+57,3,14:14,51,pass,Pass Complete,Vikings,2,10,40,40,"{'Vikings': 10, '49ers': 14}",0,10
+58,3,13:23,8,pass,Pass Incomplete,Vikings,3,10,40,40,"{'Vikings': 10, '49ers': 14}",0,11
+59,3,13:15,42,pass,Pass Complete,Vikings,4,10,40,40,"{'Vikings': 10, '49ers': 14}",0,11
+60,3,12:33,7,punt,Punt Touchback,Vikings,1,10,40,20,"{'Vikings': 10, '49ers': 14}",0,10
+61,3,12:26,44,run,Run,49ers,1,10,20,31,"{'Vikings': 10, '49ers': 14}",11,11
+62,3,11:42,49,pass,Pass Complete (Big Play),49ers,1,10,31,55,"{'Vikings': 10, '49ers': 14}",24,11
+63,3,10:53,33,run,Run,49ers,1,10,55,66,"{'Vikings': 10, '49ers': 14}",11,10
+64,3,10:20,5,pass,Pass Incomplete,49ers,2,10,66,66,"{'Vikings': 10, '49ers': 14}",0,11
+65,3,10:15,47,run,Run,49ers,1,10,66,77,"{'Vikings': 10, '49ers': 14}",11,11
+66,3,09:28,47,run,Run,49ers,1,10,77,99,"{'Vikings': 10, '49ers': 14}",22,10
+67,3,08:41,52,pass,Pass Complete,49ers,2,10,99,99,"{'Vikings': 10, '49ers': 14}",0,11
+68,3,07:49,50,pass,Pass Complete,49ers,3,10,99,99,"{'Vikings': 10, '49ers': 14}",0,10
+69,3,06:59,44,pass,Pass Complete,49ers,4,10,99,99,"{'Vikings': 10, '49ers': 14}",0,10
+70,3,06:15,9,kick,Field Goal Good,49ers,1,10,99,25,"{'Vikings': 10, '49ers': 17}",0,10
+71,3,06:06,7,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 10, '49ers': 17}",0,11
+72,3,05:59,43,pass,Pass Complete,Vikings,3,10,25,25,"{'Vikings': 10, '49ers': 17}",0,11
+73,3,05:16,49,run,Run,Vikings,4,4,25,31,"{'Vikings': 10, '49ers': 17}",6,11
+74,3,04:27,8,punt,Punt Touchback,Vikings,1,10,31,20,"{'Vikings': 10, '49ers': 17}",0,11
+75,3,04:19,42,pass,Pass Complete,49ers,2,10,20,20,"{'Vikings': 10, '49ers': 17}",0,11
+76,3,03:37,5,pass,Pass Incomplete,49ers,3,10,20,20,"{'Vikings': 10, '49ers': 17}",0,11
+77,3,03:32,44,run,Run,49ers,1,10,20,37,"{'Vikings': 10, '49ers': 17}",17,11
+78,3,02:48,51,pass,Pass Complete,49ers,2,10,37,37,"{'Vikings': 10, '49ers': 17}",0,11
+79,3,01:57,35,run,Run,49ers,1,10,37,52,"{'Vikings': 10, '49ers': 17}",15,10
+80,3,01:22,42,run,Run,49ers,1,10,52,69,"{'Vikings': 10, '49ers': 17}",17,10
+81,3,00:40,41,run,Run,49ers,2,1,69,78,"{'Vikings': 10, '49ers': 17}",9,11
+82,4,15:00,50,run,Run,49ers,1,10,78,96,"{'Vikings': 10, '49ers': 17}",18,11
+83,4,14:10,44,run,Run,49ers,1,10,96,25,"{'Vikings': 10, '49ers': 24}",18,11
+84,4,13:26,52,pass,Pass Complete,Vikings,2,10,25,25,"{'Vikings': 10, '49ers': 24}",0,11
+85,4,12:34,39,pass,Pass Complete,Vikings,3,10,25,25,"{'Vikings': 10, '49ers': 24}",0,10
+86,4,11:55,41,run,Run,Vikings,4,4,25,31,"{'Vikings': 10, '49ers': 24}",6,10
+87,4,11:14,7,punt,Punt Touchback,Vikings,1,10,31,20,"{'Vikings': 10, '49ers': 24}",0,11
+88,4,11:07,35,pass,Pass Complete,49ers,2,10,20,20,"{'Vikings': 10, '49ers': 24}",0,10
+89,4,10:32,43,run,Run,49ers,1,10,20,40,"{'Vikings': 10, '49ers': 24}",20,11
+90,4,09:49,48,run,Run,49ers,1,10,40,55,"{'Vikings': 10, '49ers': 24}",15,10
+91,4,09:01,40,run,Run,49ers,1,10,55,72,"{'Vikings': 10, '49ers': 24}",17,10
+92,4,08:21,36,pass,Pass Complete,49ers,2,10,72,72,"{'Vikings': 10, '49ers': 24}",0,10
+93,4,07:45,52,pass,Pass Complete,49ers,3,10,72,72,"{'Vikings': 10, '49ers': 24}",0,10
+94,4,06:53,43,run,Run,49ers,1,10,72,87,"{'Vikings': 10, '49ers': 24}",15,11
+95,4,06:10,39,run,Run,49ers,1,10,87,25,"{'Vikings': 10, '49ers': 31}",13,11
+96,4,05:31,53,pass,Pass Complete,Vikings,2,10,25,25,"{'Vikings': 10, '49ers': 31}",0,11
+97,4,04:38,39,pass,Pass Complete,Vikings,3,10,25,25,"{'Vikings': 10, '49ers': 31}",0,10
+98,4,03:59,49,run,Run,Vikings,4,8,25,27,"{'Vikings': 10, '49ers': 31}",2,11
+99,4,03:10,8,punt,Punt Touchback,Vikings,1,10,27,20,"{'Vikings': 10, '49ers': 31}",0,12
+100,4,03:02,36,run,Run,49ers,1,10,20,31,"{'Vikings': 10, '49ers': 31}",11,11
+101,4,02:26,30,run,Run,49ers,1,10,31,46,"{'Vikings': 10, '49ers': 31}",15,11
+102,4,01:56,44,run,Run,49ers,1,10,46,71,"{'Vikings': 10, '49ers': 31}",25,11
+103,4,01:12,52,pass,Pass Complete,49ers,2,10,71,71,"{'Vikings': 10, '49ers': 31}",0,11
+104,4,00:20,39,run,Run,49ers,1,10,71,81,"{'Vikings': 10, '49ers': 31}",10,11

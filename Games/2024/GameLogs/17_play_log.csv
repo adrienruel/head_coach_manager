@@ -1,0 +1,148 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,run,Run,Bills,1,10,25,40,"{'Bills': 0, 'Dolphins': 0}",15,11
+2,1,14:17,5,pass,Pass Incomplete,Bills,2,10,40,40,"{'Bills': 0, 'Dolphins': 0}",0,10
+3,1,14:12,8,pass,Pass Incomplete,Bills,3,10,40,40,"{'Bills': 0, 'Dolphins': 0}",0,10
+4,1,14:04,9,pass,Pass Incomplete,Bills,4,10,40,40,"{'Bills': 0, 'Dolphins': 0}",0,11
+5,1,13:55,5,punt,Punt Touchback,Bills,1,10,40,20,"{'Bills': 0, 'Dolphins': 0}",0,10
+6,1,13:50,40,run,Run,Dolphins,1,10,20,34,"{'Bills': 0, 'Dolphins': 0}",14,11
+7,1,13:10,9,pass,Pass Incomplete,Dolphins,2,10,34,34,"{'Bills': 0, 'Dolphins': 0}",0,11
+8,1,13:01,31,run,Run,Dolphins,3,5,34,39,"{'Bills': 0, 'Dolphins': 0}",5,10
+9,1,12:30,44,pass,Pass Complete (Big Play),Dolphins,1,10,39,67,"{'Bills': 0, 'Dolphins': 0}",28,11
+10,1,11:46,5,pass,Pass Incomplete,Dolphins,2,10,67,67,"{'Bills': 0, 'Dolphins': 0}",0,11
+11,1,11:41,36,run,Run,Dolphins,1,10,67,79,"{'Bills': 0, 'Dolphins': 0}",12,10
+12,1,11:05,41,pass,Pass Complete,Dolphins,2,10,79,79,"{'Bills': 0, 'Dolphins': 0}",0,11
+13,1,10:24,52,pass,Pass Complete,Dolphins,3,10,79,79,"{'Bills': 0, 'Dolphins': 0}",0,11
+14,1,09:32,37,run,Run,Dolphins,1,10,79,90,"{'Bills': 0, 'Dolphins': 0}",11,11
+15,1,08:55,48,run,Run,Dolphins,1,10,90,25,"{'Bills': 0, 'Dolphins': 7}",11,11
+16,1,08:07,7,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 0, 'Dolphins': 7}",0,11
+17,1,08:00,30,run,Run,Bills,3,3,25,32,"{'Bills': 0, 'Dolphins': 7}",7,11
+18,1,07:30,7,pass,Pass Incomplete,Bills,4,3,32,32,"{'Bills': 0, 'Dolphins': 7}",0,11
+19,1,07:23,7,punt,Punt Touchback,Bills,1,10,32,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+20,1,07:16,35,pass,Pass Complete (Big Play),Dolphins,1,10,20,44,"{'Bills': 0, 'Dolphins': 7}",24,11
+21,1,06:41,10,pass,Pass Incomplete,Dolphins,2,10,44,44,"{'Bills': 0, 'Dolphins': 7}",0,11
+22,1,06:31,8,pass,Pass Incomplete,Dolphins,3,10,44,44,"{'Bills': 0, 'Dolphins': 7}",0,11
+23,1,06:23,54,pass,Pass Complete,Dolphins,4,10,44,44,"{'Bills': 0, 'Dolphins': 7}",0,11
+24,1,05:29,10,punt,Punt Touchback,Dolphins,1,10,44,20,"{'Bills': 0, 'Dolphins': 7}",0,10
+25,1,05:19,35,pass,Pass Complete,Bills,2,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+26,1,04:44,9,pass,Pass Incomplete,Bills,3,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+27,1,04:35,9,pass,Pass Incomplete,Bills,4,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+28,1,04:26,8,punt,Punt Touchback,Bills,1,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+29,1,04:18,8,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,10
+30,1,04:10,9,pass,Pass Incomplete,Dolphins,3,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+31,1,04:01,41,pass,Pass Complete,Dolphins,4,10,20,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+32,1,03:20,9,punt,Punt landed at 94,Dolphins,1,10,20,6,"{'Bills': 0, 'Dolphins': 7}",0,11
+33,1,03:11,53,pass,Pass Complete,Bills,2,8,6,8,"{'Bills': 0, 'Dolphins': 7}",2,11
+34,1,02:18,8,pass,Pass Incomplete,Bills,3,8,8,8,"{'Bills': 0, 'Dolphins': 7}",0,11
+35,1,02:10,50,pass,Pass Complete,Bills,4,8,8,8,"{'Bills': 0, 'Dolphins': 7}",0,11
+36,1,01:20,8,punt,Punt Touchback,Bills,1,10,8,20,"{'Bills': 0, 'Dolphins': 7}",0,11
+37,1,01:12,37,run,Run,Dolphins,1,10,20,31,"{'Bills': 0, 'Dolphins': 7}",11,11
+38,1,00:35,43,run,Run,Dolphins,2,4,31,37,"{'Bills': 0, 'Dolphins': 7}",6,11
+39,2,15:00,51,pass,Pass Complete (Big Play),Dolphins,1,10,37,54,"{'Bills': 0, 'Dolphins': 7}",17,11
+40,2,14:09,43,pass,Pass Complete (Big Play),Dolphins,1,10,54,91,"{'Bills': 0, 'Dolphins': 7}",37,11
+41,2,13:26,6,pass,Pass Incomplete,Dolphins,2,10,91,91,"{'Bills': 0, 'Dolphins': 7}",0,11
+42,2,13:20,9,pass,Pass Incomplete,Dolphins,3,10,91,91,"{'Bills': 0, 'Dolphins': 7}",0,11
+43,2,13:11,44,run,Run,Dolphins,1,10,91,25,"{'Bills': 0, 'Dolphins': 14}",9,11
+44,2,12:27,5,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 0, 'Dolphins': 14}",0,11
+45,2,12:22,32,run,Run,Bills,1,10,25,36,"{'Bills': 0, 'Dolphins': 14}",11,11
+46,2,11:50,39,run,Run,Bills,2,3,36,43,"{'Bills': 0, 'Dolphins': 14}",7,11
+47,2,11:11,40,run,Run,Bills,1,10,43,47,"{'Bills': 0, 'Dolphins': 14}",4,11
+48,2,10:31,50,pass,Pass Complete (Big Play),Bills,1,10,47,76,"{'Bills': 0, 'Dolphins': 14}",29,11
+49,2,09:41,39,run,Run,Bills,2,2,76,84,"{'Bills': 0, 'Dolphins': 14}",8,11
+50,2,09:02,42,run,Run,Bills,1,10,84,25,"{'Bills': 7, 'Dolphins': 14}",17,22
+51,2,08:20,35,run,Run,Dolphins,1,10,25,35,"{'Bills': 7, 'Dolphins': 14}",10,10
+52,2,07:45,44,run,Run,Dolphins,1,10,35,48,"{'Bills': 7, 'Dolphins': 14}",13,11
+53,2,07:01,6,pass,Pass Incomplete,Dolphins,2,10,48,48,"{'Bills': 7, 'Dolphins': 14}",0,10
+54,2,06:55,10,pass,Pass Incomplete,Dolphins,3,10,48,48,"{'Bills': 7, 'Dolphins': 14}",0,11
+55,2,06:45,10,pass,Pass Incomplete,Dolphins,4,10,48,48,"{'Bills': 7, 'Dolphins': 14}",0,11
+56,2,06:35,10,punt,Punt Touchback,Dolphins,1,10,48,20,"{'Bills': 7, 'Dolphins': 14}",0,11
+57,2,06:25,36,run,Run,Bills,1,10,20,33,"{'Bills': 7, 'Dolphins': 14}",13,10
+58,2,05:49,8,pass,Pass Incomplete,Bills,2,10,33,33,"{'Bills': 7, 'Dolphins': 14}",0,11
+59,2,05:41,37,pass,Pass Complete,Bills,3,9,33,34,"{'Bills': 7, 'Dolphins': 14}",1,11
+60,2,05:04,9,pass,Pass Incomplete,Bills,4,9,34,34,"{'Bills': 7, 'Dolphins': 14}",0,12
+61,2,04:55,5,punt,Punt Touchback,Bills,1,10,34,20,"{'Bills': 7, 'Dolphins': 14}",0,12
+62,2,04:50,48,run,Run,Dolphins,1,10,20,34,"{'Bills': 7, 'Dolphins': 14}",14,10
+63,2,04:02,49,pass,Pass Complete,Dolphins,2,10,34,34,"{'Bills': 7, 'Dolphins': 14}",0,10
+64,2,03:13,7,pass,Pass Incomplete,Dolphins,3,10,34,34,"{'Bills': 7, 'Dolphins': 14}",0,11
+65,2,03:06,35,pass,Pass Complete,Dolphins,4,10,34,34,"{'Bills': 7, 'Dolphins': 14}",0,10
+66,2,02:31,9,punt,Punt Touchback,Dolphins,1,10,34,20,"{'Bills': 7, 'Dolphins': 14}",0,10
+67,2,02:22,7,pass,Pass Incomplete,Bills,2,10,20,20,"{'Bills': 7, 'Dolphins': 14}",0,10
+68,2,02:15,44,run,Run,Bills,3,1,20,29,"{'Bills': 7, 'Dolphins': 14}",9,11
+69,2,01:31,34,run,Run,Bills,1,10,29,47,"{'Bills': 7, 'Dolphins': 14}",18,22
+70,2,00:57,47,run,Run,Bills,2,3,47,54,"{'Bills': 7, 'Dolphins': 14}",7,11
+71,2,00:10,8,pass,Pass Incomplete,Bills,3,3,54,54,"{'Bills': 7, 'Dolphins': 14}",0,22
+72,2,00:02,50,pass,Pass Complete,Bills,4,3,54,54,"{'Bills': 7, 'Dolphins': 14}",0,11
+73,3,15:00,6,punt,Punt Touchback,Bills,1,10,54,20,"{'Bills': 7, 'Dolphins': 14}",0,22
+74,3,14:54,10,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Bills': 7, 'Dolphins': 14}",0,10
+75,3,14:44,44,pass,Pass Complete (Big Play),Dolphins,1,10,20,57,"{'Bills': 7, 'Dolphins': 14}",37,11
+76,3,14:00,6,pass,Pass Incomplete,Dolphins,2,10,57,57,"{'Bills': 7, 'Dolphins': 14}",0,11
+77,3,13:54,5,pass,Pass Incomplete,Dolphins,3,10,57,57,"{'Bills': 7, 'Dolphins': 14}",0,11
+78,3,13:49,6,pass,Pass Incomplete,Dolphins,4,10,57,57,"{'Bills': 7, 'Dolphins': 14}",0,11
+79,3,13:43,5,kick,Field Goal Good,Dolphins,1,10,57,25,"{'Bills': 7, 'Dolphins': 17}",0,11
+80,3,13:38,50,pass,Pass Complete (Big Play),Bills,1,10,25,52,"{'Bills': 7, 'Dolphins': 17}",27,11
+81,3,12:48,40,run,Run,Bills,1,10,52,63,"{'Bills': 7, 'Dolphins': 17}",11,11
+82,3,12:08,8,pass,Pass Incomplete,Bills,2,10,63,63,"{'Bills': 7, 'Dolphins': 17}",0,11
+83,3,12:00,45,run,Run,Bills,1,10,63,74,"{'Bills': 7, 'Dolphins': 17}",11,10
+84,3,11:15,49,run,Run,Bills,1,10,74,90,"{'Bills': 7, 'Dolphins': 17}",16,11
+85,3,10:26,33,run,Run,Bills,1,10,90,25,"{'Bills': 14, 'Dolphins': 17}",13,10
+86,3,09:53,6,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Bills': 14, 'Dolphins': 17}",0,11
+87,3,09:47,48,run,Run,Dolphins,3,5,25,30,"{'Bills': 14, 'Dolphins': 17}",5,11
+88,3,08:59,33,run,Run,Dolphins,4,4,30,31,"{'Bills': 14, 'Dolphins': 17}",1,12
+89,3,08:26,9,punt,Punt Touchback,Dolphins,1,10,31,20,"{'Bills': 14, 'Dolphins': 17}",0,12
+90,3,08:17,45,run,Run,Bills,1,10,20,34,"{'Bills': 14, 'Dolphins': 17}",14,10
+91,3,07:32,33,run,Run,Bills,2,1,34,43,"{'Bills': 14, 'Dolphins': 17}",9,11
+92,3,06:59,40,pass,Pass Complete,Bills,3,1,43,43,"{'Bills': 14, 'Dolphins': 17}",0,11
+93,3,06:19,48,run,Run,Bills,1,10,43,48,"{'Bills': 14, 'Dolphins': 17}",5,12
+94,3,05:31,5,pass,Pass Incomplete,Bills,2,10,48,48,"{'Bills': 14, 'Dolphins': 17}",0,10
+95,3,05:26,5,pass,Pass Incomplete,Bills,3,10,48,48,"{'Bills': 14, 'Dolphins': 17}",0,11
+96,3,05:21,5,pass,Pass Incomplete,Bills,4,10,48,48,"{'Bills': 14, 'Dolphins': 17}",0,10
+97,3,05:16,6,punt,Punt Touchback,Bills,1,10,48,20,"{'Bills': 14, 'Dolphins': 17}",0,11
+98,3,05:10,35,run,Run,Dolphins,1,10,20,31,"{'Bills': 14, 'Dolphins': 17}",11,11
+99,3,04:35,9,pass,Pass Incomplete,Dolphins,2,10,31,31,"{'Bills': 14, 'Dolphins': 17}",0,10
+100,3,04:26,8,pass,Pass Incomplete,Dolphins,3,10,31,31,"{'Bills': 14, 'Dolphins': 17}",0,11
+101,3,04:18,7,pass,Pass Incomplete,Dolphins,4,10,31,31,"{'Bills': 14, 'Dolphins': 17}",0,11
+102,3,04:11,8,punt,Punt Touchback,Dolphins,1,10,31,20,"{'Bills': 14, 'Dolphins': 17}",0,11
+103,3,04:03,41,run,Run,Bills,1,10,20,32,"{'Bills': 14, 'Dolphins': 17}",12,11
+104,3,03:22,37,pass,Pass Complete,Bills,2,10,32,32,"{'Bills': 14, 'Dolphins': 17}",0,11
+105,3,02:45,8,pass,Pass Incomplete,Bills,3,10,32,32,"{'Bills': 14, 'Dolphins': 17}",0,11
+106,3,02:37,7,pass,Pass Incomplete,Bills,4,10,32,32,"{'Bills': 14, 'Dolphins': 17}",0,11
+107,3,02:30,6,punt,Punt Touchback,Bills,1,10,32,20,"{'Bills': 14, 'Dolphins': 17}",0,10
+108,3,02:24,40,pass,Pass Complete,Dolphins,2,10,20,20,"{'Bills': 14, 'Dolphins': 17}",0,10
+109,3,01:44,5,pass,Pass Incomplete,Dolphins,3,10,20,20,"{'Bills': 14, 'Dolphins': 17}",0,11
+110,3,01:39,5,pass,Pass Incomplete,Dolphins,4,10,20,20,"{'Bills': 14, 'Dolphins': 17}",0,11
+111,3,01:34,10,punt,Punt landed at 92,Dolphins,1,10,20,8,"{'Bills': 14, 'Dolphins': 17}",0,11
+112,3,01:24,47,run,Run,Bills,1,10,8,23,"{'Bills': 14, 'Dolphins': 17}",15,10
+113,3,00:37,35,run,Run,Bills,1,10,23,33,"{'Bills': 14, 'Dolphins': 17}",10,11
+114,3,00:02,38,run,Run,Bills,1,10,33,45,"{'Bills': 14, 'Dolphins': 17}",12,10
+115,4,15:00,9,pass,Pass Incomplete,Bills,2,10,45,45,"{'Bills': 14, 'Dolphins': 17}",0,11
+116,4,14:51,33,run,Run,Bills,1,10,45,58,"{'Bills': 14, 'Dolphins': 17}",13,10
+117,4,14:18,49,run,Run,Bills,2,2,58,66,"{'Bills': 14, 'Dolphins': 17}",8,11
+118,4,13:29,39,run,Run,Bills,1,10,66,72,"{'Bills': 14, 'Dolphins': 17}",6,11
+119,4,12:50,10,pass,Pass Incomplete,Bills,2,10,72,72,"{'Bills': 14, 'Dolphins': 17}",0,11
+120,4,12:40,48,pass,Pass Complete,Bills,3,10,72,72,"{'Bills': 14, 'Dolphins': 17}",0,11
+121,4,11:52,48,run,Run,Bills,1,10,72,84,"{'Bills': 14, 'Dolphins': 17}",12,10
+122,4,11:04,36,run,Run,Bills,1,10,84,94,"{'Bills': 14, 'Dolphins': 17}",10,11
+123,4,10:28,52,pass,Pass Complete,Bills,2,10,94,94,"{'Bills': 14, 'Dolphins': 17}",0,11
+124,4,09:36,37,pass,Pass Complete,Bills,3,7,94,97,"{'Bills': 14, 'Dolphins': 17}",3,11
+125,4,08:59,31,run,Run,Bills,1,10,97,25,"{'Bills': 21, 'Dolphins': 17}",8,11
+126,4,08:28,10,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Bills': 21, 'Dolphins': 17}",0,11
+127,4,08:18,32,run,Run,Dolphins,1,10,25,38,"{'Bills': 21, 'Dolphins': 17}",13,11
+128,4,07:46,35,run,Run,Dolphins,2,2,38,46,"{'Bills': 21, 'Dolphins': 17}",8,11
+129,4,07:11,35,pass,Pass Complete (Big Play),Dolphins,1,10,46,74,"{'Bills': 21, 'Dolphins': 17}",28,11
+130,4,06:36,8,pass,Pass Incomplete,Dolphins,2,10,74,74,"{'Bills': 21, 'Dolphins': 17}",0,11
+131,4,06:28,6,pass,Pass Incomplete,Dolphins,3,10,74,74,"{'Bills': 21, 'Dolphins': 17}",0,11
+132,4,06:22,6,pass,Pass Incomplete,Dolphins,4,10,74,74,"{'Bills': 21, 'Dolphins': 17}",0,10
+133,4,06:16,8,kick,Field Goal Good,Dolphins,1,10,74,25,"{'Bills': 21, 'Dolphins': 20}",0,11
+134,4,06:08,10,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 21, 'Dolphins': 20}",0,10
+135,4,05:58,7,pass,Pass Incomplete,Bills,3,10,25,25,"{'Bills': 21, 'Dolphins': 20}",0,11
+136,4,05:51,38,pass,Pass Complete,Bills,4,10,25,25,"{'Bills': 21, 'Dolphins': 20}",0,10
+137,4,05:13,7,punt,Punt Touchback,Bills,1,10,25,20,"{'Bills': 21, 'Dolphins': 20}",0,11
+138,4,05:06,7,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Bills': 21, 'Dolphins': 20}",0,10
+139,4,04:59,6,pass,Pass Incomplete,Dolphins,3,10,20,20,"{'Bills': 21, 'Dolphins': 20}",0,11
+140,4,04:53,47,run,Run,Dolphins,1,10,20,31,"{'Bills': 21, 'Dolphins': 20}",11,11
+141,4,04:06,40,run,Run,Dolphins,1,10,31,44,"{'Bills': 21, 'Dolphins': 20}",13,11
+142,4,03:26,48,run,Run,Dolphins,2,7,44,47,"{'Bills': 21, 'Dolphins': 20}",3,10
+143,4,02:38,36,pass,Pass Complete,Dolphins,3,7,47,47,"{'Bills': 21, 'Dolphins': 20}",0,11
+144,4,02:02,50,pass,Pass Complete,Dolphins,4,7,47,47,"{'Bills': 21, 'Dolphins': 20}",0,12
+145,4,01:12,8,punt,Punt Touchback,Dolphins,1,10,47,20,"{'Bills': 21, 'Dolphins': 20}",0,11
+146,4,01:04,30,run,Run,Bills,2,4,20,26,"{'Bills': 21, 'Dolphins': 20}",6,10
+147,4,00:34,44,pass,Pass Complete (Big Play),Bills,1,10,26,56,"{'Bills': 21, 'Dolphins': 20}",30,11

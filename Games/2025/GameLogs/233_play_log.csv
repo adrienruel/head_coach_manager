@@ -1,0 +1,121 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,pass,Pass Complete,Falcons,2,10,25,25,"{'Falcons': 0, 'Panthers': 0}",0,11
+2,1,14:25,45,run,Run,Falcons,1,10,25,42,"{'Falcons': 0, 'Panthers': 0}",17,11
+3,1,13:40,37,run,Run,Falcons,1,10,42,53,"{'Falcons': 0, 'Panthers': 0}",11,11
+4,1,13:03,44,run,Run,Falcons,1,10,53,70,"{'Falcons': 0, 'Panthers': 0}",17,10
+5,1,12:19,6,pass,Pass Incomplete,Falcons,2,10,70,70,"{'Falcons': 0, 'Panthers': 0}",0,11
+6,1,12:13,9,pass,Pass Incomplete,Falcons,3,10,70,70,"{'Falcons': 0, 'Panthers': 0}",0,11
+7,1,12:04,45,run,Run,Falcons,1,10,70,80,"{'Falcons': 0, 'Panthers': 0}",10,10
+8,1,11:19,37,pass,Pass Complete,Falcons,2,10,80,80,"{'Falcons': 0, 'Panthers': 0}",0,11
+9,1,10:42,43,pass,Pass Complete,Falcons,3,10,80,80,"{'Falcons': 0, 'Panthers': 0}",0,10
+10,1,09:59,9,pass,Pass Incomplete,Falcons,4,10,80,80,"{'Falcons': 0, 'Panthers': 0}",0,10
+11,1,09:50,8,kick,Field Goal Good,Falcons,1,10,80,25,"{'Falcons': 3, 'Panthers': 0}",0,11
+12,1,09:42,7,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Falcons': 3, 'Panthers': 0}",0,11
+13,1,09:35,8,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Falcons': 3, 'Panthers': 0}",0,11
+14,1,09:27,46,run,Run,Panthers,1,10,25,37,"{'Falcons': 3, 'Panthers': 0}",12,10
+15,1,08:41,37,pass,Pass Complete,Panthers,2,8,37,39,"{'Falcons': 3, 'Panthers': 0}",2,11
+16,1,08:04,38,run,Run,Panthers,1,10,39,47,"{'Falcons': 3, 'Panthers': 0}",8,11
+17,1,07:26,7,pass,Pass Incomplete,Panthers,2,10,47,47,"{'Falcons': 3, 'Panthers': 0}",0,10
+18,1,07:19,49,run,Run,Panthers,3,1,47,56,"{'Falcons': 3, 'Panthers': 0}",9,11
+19,1,06:30,8,pass,Pass Incomplete,Panthers,4,1,56,56,"{'Falcons': 3, 'Panthers': 0}",0,12
+20,1,06:22,35,pass,Pass Complete,Panthers,1,10,56,44,"{'Falcons': 3, 'Panthers': 0}",0,11
+21,1,05:47,5,pass,Pass Incomplete,Falcons,2,10,44,44,"{'Falcons': 3, 'Panthers': 0}",0,11
+22,1,05:42,37,pass,Pass Complete,Falcons,3,10,44,44,"{'Falcons': 3, 'Panthers': 0}",0,11
+23,1,05:05,41,pass,Pass Complete,Falcons,4,10,44,44,"{'Falcons': 3, 'Panthers': 0}",0,10
+24,1,04:24,7,punt,Punt Touchback,Falcons,1,10,44,20,"{'Falcons': 3, 'Panthers': 0}",0,11
+25,1,04:17,52,pass,Pass Complete,Panthers,2,10,20,20,"{'Falcons': 3, 'Panthers': 0}",0,11
+26,1,03:25,34,run,Run,Panthers,1,10,20,32,"{'Falcons': 3, 'Panthers': 0}",12,11
+27,1,02:51,47,run,Run,Panthers,1,10,32,48,"{'Falcons': 3, 'Panthers': 0}",16,11
+28,1,02:04,10,pass,Pass Incomplete,Panthers,2,10,48,48,"{'Falcons': 3, 'Panthers': 0}",0,11
+29,1,01:54,7,pass,Pass Incomplete,Panthers,3,10,48,48,"{'Falcons': 3, 'Panthers': 0}",0,11
+30,1,01:47,37,run,Run,Panthers,4,2,48,56,"{'Falcons': 3, 'Panthers': 0}",8,11
+31,1,01:10,39,run,Run,Panthers,1,10,56,70,"{'Falcons': 3, 'Panthers': 0}",14,11
+32,1,00:31,6,pass,Pass Incomplete,Panthers,2,10,70,70,"{'Falcons': 3, 'Panthers': 0}",0,10
+33,1,00:25,9,pass,Pass Incomplete,Panthers,3,10,70,70,"{'Falcons': 3, 'Panthers': 0}",0,10
+34,1,00:16,47,pass,Pass Complete,Panthers,4,10,70,70,"{'Falcons': 3, 'Panthers': 0}",0,11
+35,2,15:00,10,kick,Field Goal Good,Panthers,1,10,70,25,"{'Falcons': 3, 'Panthers': 3}",0,11
+36,2,14:50,39,run,Run,Falcons,1,10,25,42,"{'Falcons': 3, 'Panthers': 3}",17,10
+37,2,14:11,41,run,Run,Falcons,1,10,42,56,"{'Falcons': 3, 'Panthers': 3}",14,10
+38,2,13:30,46,run,Run,Falcons,1,10,56,66,"{'Falcons': 3, 'Panthers': 3}",10,11
+39,2,12:44,40,run,Run,Falcons,1,10,66,83,"{'Falcons': 3, 'Panthers': 3}",17,11
+40,2,12:04,40,pass,Pass Complete (Big Play),Falcons,1,10,83,25,"{'Falcons': 10, 'Panthers': 3}",37,11
+41,2,11:24,40,run,Run,Panthers,1,10,25,35,"{'Falcons': 10, 'Panthers': 3}",10,11
+42,2,10:44,36,run,Run,Panthers,1,10,35,46,"{'Falcons': 10, 'Panthers': 3}",11,11
+43,2,10:08,42,run,Run,Panthers,1,10,46,60,"{'Falcons': 10, 'Panthers': 3}",14,11
+44,2,09:26,33,run,Run,Panthers,1,10,60,75,"{'Falcons': 10, 'Panthers': 3}",15,11
+45,2,08:53,46,run,Run,Panthers,1,10,75,89,"{'Falcons': 10, 'Panthers': 3}",14,10
+46,2,08:07,41,run,Run,Panthers,2,1,89,98,"{'Falcons': 10, 'Panthers': 3}",9,10
+47,2,07:26,41,run,Run,Panthers,1,10,98,25,"{'Falcons': 10, 'Panthers': 10}",18,11
+48,2,06:45,50,run,Run,Falcons,1,10,25,39,"{'Falcons': 10, 'Panthers': 10}",14,10
+49,2,05:55,10,pass,Pass Incomplete,Falcons,2,10,39,39,"{'Falcons': 10, 'Panthers': 10}",0,10
+50,2,05:45,10,pass,Pass Incomplete,Falcons,3,10,39,39,"{'Falcons': 10, 'Panthers': 10}",0,11
+51,2,05:35,53,pass,Pass Complete,Falcons,4,10,39,39,"{'Falcons': 10, 'Panthers': 10}",0,10
+52,2,04:42,7,punt,Punt Touchback,Falcons,1,10,39,20,"{'Falcons': 10, 'Panthers': 10}",0,11
+53,2,04:35,34,run,Run,Panthers,1,10,20,34,"{'Falcons': 10, 'Panthers': 10}",14,11
+54,2,04:01,38,pass,Pass Complete (Big Play),Panthers,1,10,34,58,"{'Falcons': 10, 'Panthers': 10}",24,11
+55,2,03:23,49,run,Run,Panthers,1,10,58,68,"{'Falcons': 10, 'Panthers': 10}",10,11
+56,2,02:34,50,run,Run,Panthers,1,10,68,80,"{'Falcons': 10, 'Panthers': 10}",12,11
+57,2,01:44,39,run,Run,Panthers,1,10,80,96,"{'Falcons': 10, 'Panthers': 10}",16,10
+58,2,01:05,10,pass,Pass Incomplete,Panthers,2,10,96,96,"{'Falcons': 10, 'Panthers': 10}",0,11
+59,2,00:55,38,run,Run,Panthers,1,10,96,25,"{'Falcons': 10, 'Panthers': 17}",16,11
+60,2,00:17,49,run,Run,Falcons,1,10,25,41,"{'Falcons': 10, 'Panthers': 17}",16,10
+61,3,15:00,47,run,Run,Falcons,1,10,41,57,"{'Falcons': 10, 'Panthers': 17}",16,11
+62,3,14:13,38,run,Run,Falcons,2,2,57,65,"{'Falcons': 10, 'Panthers': 17}",8,11
+63,3,13:35,41,run,Run,Falcons,1,10,65,77,"{'Falcons': 10, 'Panthers': 17}",12,11
+64,3,12:54,40,pass,Pass Complete,Falcons,2,10,77,77,"{'Falcons': 10, 'Panthers': 17}",0,11
+65,3,12:14,45,pass,Pass Complete,Falcons,3,10,77,77,"{'Falcons': 10, 'Panthers': 17}",0,11
+66,3,11:29,50,run,Run,Falcons,1,10,77,92,"{'Falcons': 10, 'Panthers': 17}",15,11
+67,3,10:39,45,run,Run,Falcons,1,10,92,25,"{'Falcons': 17, 'Panthers': 17}",13,11
+68,3,09:54,32,run,Run,Panthers,2,1,25,34,"{'Falcons': 17, 'Panthers': 17}",9,11
+69,3,09:22,49,run,Run,Panthers,1,10,34,41,"{'Falcons': 17, 'Panthers': 17}",7,12
+70,3,08:33,5,pass,Pass Incomplete,Panthers,2,10,41,41,"{'Falcons': 17, 'Panthers': 17}",0,11
+71,3,08:28,6,pass,Pass Incomplete,Panthers,3,10,41,41,"{'Falcons': 17, 'Panthers': 17}",0,11
+72,3,08:22,5,pass,Pass Incomplete,Panthers,4,10,41,41,"{'Falcons': 17, 'Panthers': 17}",0,11
+73,3,08:17,9,punt,Punt Touchback,Panthers,1,10,41,20,"{'Falcons': 17, 'Panthers': 17}",0,10
+74,3,08:08,39,run,Run,Falcons,1,10,20,30,"{'Falcons': 17, 'Panthers': 17}",10,11
+75,3,07:29,31,run,Run,Falcons,1,10,30,41,"{'Falcons': 17, 'Panthers': 17}",11,11
+76,3,06:58,10,pass,Pass Incomplete,Falcons,2,10,41,41,"{'Falcons': 17, 'Panthers': 17}",0,11
+77,3,06:48,36,pass,Pass Complete,Falcons,3,10,41,41,"{'Falcons': 17, 'Panthers': 17}",0,11
+78,3,06:12,30,run,Run,Falcons,4,1,41,50,"{'Falcons': 17, 'Panthers': 17}",9,11
+79,3,05:42,10,pass,Pass Incomplete,Falcons,1,10,50,50,"{'Falcons': 17, 'Panthers': 17}",0,11
+80,3,05:32,9,pass,Pass Incomplete,Panthers,2,10,50,50,"{'Falcons': 17, 'Panthers': 17}",0,11
+81,3,05:23,5,pass,Pass Incomplete,Panthers,3,10,50,50,"{'Falcons': 17, 'Panthers': 17}",0,11
+82,3,05:18,10,pass,Pass Incomplete,Panthers,4,10,50,50,"{'Falcons': 17, 'Panthers': 17}",0,11
+83,3,05:08,10,punt,Punt Touchback,Panthers,1,10,50,20,"{'Falcons': 17, 'Panthers': 17}",0,10
+84,3,04:58,36,pass,Pass Complete,Falcons,2,10,20,20,"{'Falcons': 17, 'Panthers': 17}",0,10
+85,3,04:22,45,pass,Pass Complete,Falcons,3,10,20,20,"{'Falcons': 17, 'Panthers': 17}",0,10
+86,3,03:37,49,run,Run,Falcons,1,10,20,30,"{'Falcons': 17, 'Panthers': 17}",10,11
+87,3,02:48,44,run,Run,Falcons,1,10,30,43,"{'Falcons': 17, 'Panthers': 17}",13,11
+88,3,02:04,9,pass,Pass Incomplete,Falcons,2,10,43,43,"{'Falcons': 17, 'Panthers': 17}",0,11
+89,3,01:55,5,pass,Pass Incomplete,Falcons,3,10,43,43,"{'Falcons': 17, 'Panthers': 17}",0,11
+90,3,01:50,50,run,Run,Falcons,1,10,43,55,"{'Falcons': 17, 'Panthers': 17}",12,11
+91,3,01:00,42,pass,Pass Complete,Falcons,2,10,55,55,"{'Falcons': 17, 'Panthers': 17}",0,10
+92,3,00:18,35,pass,Pass Complete,Falcons,3,10,55,55,"{'Falcons': 17, 'Panthers': 17}",0,11
+93,4,15:00,10,pass,Pass Incomplete,Falcons,4,10,55,55,"{'Falcons': 17, 'Panthers': 17}",0,11
+94,4,14:50,6,kick,Field Goal Good,Falcons,1,10,55,25,"{'Falcons': 20, 'Panthers': 17}",0,11
+95,4,14:44,44,run,Run,Panthers,1,10,25,36,"{'Falcons': 20, 'Panthers': 17}",11,11
+96,4,14:00,38,run,Run,Panthers,1,10,36,50,"{'Falcons': 20, 'Panthers': 17}",14,10
+97,4,13:22,44,pass,Pass Complete,Panthers,2,10,50,50,"{'Falcons': 20, 'Panthers': 17}",0,11
+98,4,12:38,38,run,Run,Panthers,1,10,50,62,"{'Falcons': 20, 'Panthers': 17}",12,11
+99,4,12:00,52,pass,Pass Complete,Panthers,2,10,62,62,"{'Falcons': 20, 'Panthers': 17}",0,11
+100,4,11:08,32,run,Run,Panthers,1,10,62,78,"{'Falcons': 20, 'Panthers': 17}",16,10
+101,4,10:36,48,pass,Pass Complete,Panthers,2,9,78,79,"{'Falcons': 20, 'Panthers': 17}",1,10
+102,4,09:48,31,run,Run,Panthers,3,1,79,87,"{'Falcons': 20, 'Panthers': 17}",8,11
+103,4,09:17,8,pass,Pass Incomplete,Panthers,4,1,87,87,"{'Falcons': 20, 'Panthers': 17}",0,11
+104,4,09:09,42,run,Run,Panthers,1,10,87,95,"{'Falcons': 20, 'Panthers': 17}",8,11
+105,4,08:27,33,run,Run,Panthers,1,10,95,25,"{'Falcons': 20, 'Panthers': 24}",15,11
+106,4,07:54,8,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Falcons': 20, 'Panthers': 24}",0,11
+107,4,07:46,31,run,Run,Falcons,1,10,25,35,"{'Falcons': 20, 'Panthers': 24}",10,11
+108,4,07:15,46,run,Run,Falcons,1,10,35,52,"{'Falcons': 20, 'Panthers': 24}",17,11
+109,4,06:29,35,run,Run,Falcons,1,10,52,64,"{'Falcons': 20, 'Panthers': 24}",12,11
+110,4,05:54,36,pass,Pass Complete (Big Play),Falcons,1,10,64,90,"{'Falcons': 20, 'Panthers': 24}",26,11
+111,4,05:18,38,run,Run,Falcons,1,10,90,25,"{'Falcons': 27, 'Panthers': 24}",14,10
+112,4,04:40,34,run,Run,Panthers,1,10,25,39,"{'Falcons': 27, 'Panthers': 24}",14,11
+113,4,04:06,6,pass,Pass Incomplete,Panthers,2,10,39,39,"{'Falcons': 27, 'Panthers': 24}",0,10
+114,4,04:00,42,run,Run,Panthers,1,10,39,53,"{'Falcons': 27, 'Panthers': 24}",14,10
+115,4,03:18,42,pass,Pass Complete,Panthers,2,10,53,53,"{'Falcons': 27, 'Panthers': 24}",0,11
+116,4,02:36,46,run,Run,Panthers,1,10,53,67,"{'Falcons': 27, 'Panthers': 24}",14,11
+117,4,01:50,43,pass,Pass Complete,Panthers,2,10,67,67,"{'Falcons': 27, 'Panthers': 24}",0,11
+118,4,01:07,5,pass,Pass Incomplete,Panthers,3,10,67,67,"{'Falcons': 27, 'Panthers': 24}",0,10
+119,4,01:02,44,run,Run,Panthers,1,10,67,86,"{'Falcons': 27, 'Panthers': 24}",19,11
+120,4,00:18,52,pass,Pass Complete,Panthers,2,10,86,86,"{'Falcons': 27, 'Panthers': 24}",0,11

@@ -1,0 +1,120 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,pass,Pass Complete,49ers,2,10,25,25,"{'49ers': 0, 'Seahawks': 0}",0,11
+2,1,14:16,32,run,Run,49ers,1,10,25,36,"{'49ers': 0, 'Seahawks': 0}",11,11
+3,1,13:44,42,run,Run,49ers,1,10,36,50,"{'49ers': 0, 'Seahawks': 0}",14,11
+4,1,13:02,38,pass,Pass Complete,49ers,2,10,50,50,"{'49ers': 0, 'Seahawks': 0}",0,10
+5,1,12:24,10,pass,Pass Incomplete,49ers,3,10,50,50,"{'49ers': 0, 'Seahawks': 0}",0,11
+6,1,12:14,50,run,Run,49ers,1,10,50,62,"{'49ers': 0, 'Seahawks': 0}",12,10
+7,1,11:24,45,pass,Pass Complete,49ers,2,10,62,62,"{'49ers': 0, 'Seahawks': 0}",0,10
+8,1,10:39,5,pass,Pass Incomplete,49ers,3,10,62,62,"{'49ers': 0, 'Seahawks': 0}",0,10
+9,1,10:34,32,run,Run,49ers,4,4,62,68,"{'49ers': 0, 'Seahawks': 0}",6,11
+10,1,10:02,10,kick,Field Goal Good,49ers,1,10,68,25,"{'49ers': 3, 'Seahawks': 0}",0,12
+11,1,09:52,6,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'49ers': 3, 'Seahawks': 0}",0,11
+12,1,09:46,40,pass,Pass Complete (Big Play),Seahawks,1,10,25,40,"{'49ers': 3, 'Seahawks': 0}",15,11
+13,1,09:06,10,pass,Pass Incomplete,Seahawks,2,10,40,40,"{'49ers': 3, 'Seahawks': 0}",0,10
+14,1,08:56,47,pass,Pass Complete,Seahawks,3,10,40,40,"{'49ers': 3, 'Seahawks': 0}",0,10
+15,1,08:09,42,run,Run,Seahawks,4,4,40,46,"{'49ers': 3, 'Seahawks': 0}",6,11
+16,1,07:27,6,punt,Punt Touchback,Seahawks,1,10,46,20,"{'49ers': 3, 'Seahawks': 0}",0,11
+17,1,07:21,47,pass,Pass Complete,49ers,2,10,20,20,"{'49ers': 3, 'Seahawks': 0}",0,10
+18,1,06:34,52,pass,Pass Complete (Big Play),49ers,1,10,20,53,"{'49ers': 3, 'Seahawks': 0}",33,11
+19,1,05:42,7,pass,Pass Incomplete,49ers,2,10,53,53,"{'49ers': 3, 'Seahawks': 0}",0,11
+20,1,05:35,46,run,Run,49ers,1,10,53,64,"{'49ers': 3, 'Seahawks': 0}",11,10
+21,1,04:49,48,pass,Pass Complete,49ers,2,10,64,64,"{'49ers': 3, 'Seahawks': 0}",0,11
+22,1,04:01,6,pass,Pass Incomplete,49ers,3,10,64,64,"{'49ers': 3, 'Seahawks': 0}",0,11
+23,1,03:55,46,pass,Pass Complete,49ers,4,10,64,64,"{'49ers': 3, 'Seahawks': 0}",0,10
+24,1,03:09,10,kick,Field Goal Missed,49ers,1,10,64,25,"{'49ers': 3, 'Seahawks': 0}",0,10
+25,1,02:59,50,run,Run,Seahawks,1,10,25,35,"{'49ers': 3, 'Seahawks': 0}",10,11
+26,1,02:09,43,pass,Pass Complete (Big Play),Seahawks,1,10,35,74,"{'49ers': 3, 'Seahawks': 0}",39,10
+27,1,01:26,49,run,Run,Seahawks,1,10,74,89,"{'49ers': 3, 'Seahawks': 0}",15,11
+28,1,00:37,42,run,Run,Seahawks,1,10,89,25,"{'49ers': 3, 'Seahawks': 7}",15,11
+29,2,15:00,45,run,Run,49ers,2,4,25,31,"{'49ers': 3, 'Seahawks': 7}",6,11
+30,2,14:15,45,run,Run,49ers,1,10,31,39,"{'49ers': 3, 'Seahawks': 7}",8,11
+31,2,13:30,50,run,Run,49ers,2,8,39,41,"{'49ers': 3, 'Seahawks': 7}",2,10
+32,2,12:40,40,run,Run,49ers,1,10,41,49,"{'49ers': 3, 'Seahawks': 7}",8,11
+33,2,12:00,45,pass,Pass Complete,49ers,2,10,49,49,"{'49ers': 3, 'Seahawks': 7}",0,11
+34,2,11:15,31,run,Run,49ers,1,10,49,61,"{'49ers': 3, 'Seahawks': 7}",12,10
+35,2,10:44,38,run,Run,49ers,2,3,61,68,"{'49ers': 3, 'Seahawks': 7}",7,11
+36,2,10:06,44,pass,Pass Complete,49ers,3,3,68,68,"{'49ers': 3, 'Seahawks': 7}",0,11
+37,2,09:22,43,pass,Pass Complete,49ers,4,3,68,68,"{'49ers': 3, 'Seahawks': 7}",0,12
+38,2,08:39,7,kick,Field Goal Good,49ers,1,10,68,25,"{'49ers': 6, 'Seahawks': 7}",0,12
+39,2,08:32,32,run,Run,Seahawks,1,10,25,41,"{'49ers': 6, 'Seahawks': 7}",16,10
+40,2,08:00,40,pass,Pass Complete,Seahawks,2,10,41,41,"{'49ers': 6, 'Seahawks': 7}",0,10
+41,2,07:20,8,pass,Pass Incomplete,Seahawks,3,10,41,41,"{'49ers': 6, 'Seahawks': 7}",0,11
+42,2,07:12,5,pass,Pass Incomplete,Seahawks,4,10,41,41,"{'49ers': 6, 'Seahawks': 7}",0,11
+43,2,07:07,7,punt,Punt Touchback,Seahawks,1,10,41,20,"{'49ers': 6, 'Seahawks': 7}",0,10
+44,2,07:00,9,pass,Pass Incomplete,49ers,2,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+45,2,06:51,42,pass,Pass Complete,49ers,3,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+46,2,06:09,37,pass,Pass Complete,49ers,4,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+47,2,05:32,10,punt,Punt Touchback,49ers,1,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+48,2,05:22,41,pass,Pass Complete,Seahawks,2,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+49,2,04:41,39,pass,Pass Complete,Seahawks,3,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+50,2,04:02,45,pass,Pass Complete,Seahawks,4,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+51,2,03:17,7,punt,Punt Touchback,Seahawks,1,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+52,2,03:10,8,pass,Pass Incomplete,49ers,2,10,20,20,"{'49ers': 6, 'Seahawks': 7}",0,11
+53,2,03:02,36,run,Run,49ers,1,10,20,31,"{'49ers': 6, 'Seahawks': 7}",11,11
+54,2,02:26,44,run,Run,49ers,2,1,31,40,"{'49ers': 6, 'Seahawks': 7}",9,11
+55,2,01:42,7,pass,Pass Incomplete,49ers,3,1,40,40,"{'49ers': 6, 'Seahawks': 7}",0,11
+56,2,01:35,37,run,Run,49ers,1,10,40,55,"{'49ers': 6, 'Seahawks': 7}",15,12
+57,2,00:58,47,run,Run,49ers,2,2,55,63,"{'49ers': 6, 'Seahawks': 7}",8,11
+58,2,00:11,6,pass,Pass Incomplete,49ers,3,2,63,63,"{'49ers': 6, 'Seahawks': 7}",0,11
+59,2,00:05,55,pass,Pass Complete (Big Play),49ers,1,10,63,87,"{'49ers': 6, 'Seahawks': 7}",24,12
+60,3,15:00,7,pass,Pass Incomplete,49ers,2,10,87,87,"{'49ers': 6, 'Seahawks': 7}",0,11
+61,3,14:53,8,pass,Pass Incomplete,49ers,3,10,87,87,"{'49ers': 6, 'Seahawks': 7}",0,10
+62,3,14:45,8,pass,Pass Incomplete,49ers,4,10,87,87,"{'49ers': 6, 'Seahawks': 7}",0,11
+63,3,14:37,9,kick,Field Goal Good,49ers,1,10,87,25,"{'49ers': 9, 'Seahawks': 7}",0,10
+64,3,14:28,46,pass,Pass Complete,Seahawks,2,10,25,25,"{'49ers': 9, 'Seahawks': 7}",0,11
+65,3,13:42,6,pass,Pass Incomplete,Seahawks,3,10,25,25,"{'49ers': 9, 'Seahawks': 7}",0,11
+66,3,13:36,46,run,Run,Seahawks,1,10,25,35,"{'49ers': 9, 'Seahawks': 7}",10,10
+67,3,12:50,8,pass,Pass Incomplete,Seahawks,2,10,35,35,"{'49ers': 9, 'Seahawks': 7}",0,11
+68,3,12:42,39,pass,Pass Complete (Big Play),Seahawks,1,10,35,66,"{'49ers': 9, 'Seahawks': 7}",31,11
+69,3,12:03,41,run,Run,Seahawks,2,4,66,72,"{'49ers': 9, 'Seahawks': 7}",6,11
+70,3,11:22,51,pass,Pass Complete,Seahawks,3,4,72,72,"{'49ers': 9, 'Seahawks': 7}",0,11
+71,3,10:31,30,run,Run,Seahawks,1,10,72,80,"{'49ers': 9, 'Seahawks': 7}",8,12
+72,3,10:01,46,run,Run,Seahawks,1,10,80,91,"{'49ers': 9, 'Seahawks': 7}",11,11
+73,3,09:15,43,run,Run,Seahawks,1,10,91,25,"{'49ers': 9, 'Seahawks': 14}",15,10
+74,3,08:32,50,run,Run,49ers,1,10,25,38,"{'49ers': 9, 'Seahawks': 14}",13,11
+75,3,07:42,35,run,Run,49ers,2,2,38,46,"{'49ers': 9, 'Seahawks': 14}",8,11
+76,3,07:07,47,run,Run,49ers,1,10,46,64,"{'49ers': 9, 'Seahawks': 14}",18,11
+77,3,06:20,37,run,Run,49ers,1,10,64,79,"{'49ers': 9, 'Seahawks': 14}",15,11
+78,3,05:43,31,run,Run,49ers,1,10,79,90,"{'49ers': 9, 'Seahawks': 14}",11,11
+79,3,05:12,49,pass,Pass Complete,49ers,2,10,90,90,"{'49ers': 9, 'Seahawks': 14}",0,10
+80,3,04:23,36,run,Run,49ers,1,10,90,25,"{'49ers': 16, 'Seahawks': 14}",14,10
+81,3,03:47,37,pass,Pass Complete,Seahawks,2,10,25,25,"{'49ers': 16, 'Seahawks': 14}",0,11
+82,3,03:10,7,pass,Pass Incomplete,Seahawks,3,10,25,25,"{'49ers': 16, 'Seahawks': 14}",0,11
+83,3,03:03,9,pass,Pass Incomplete,Seahawks,4,10,25,25,"{'49ers': 16, 'Seahawks': 14}",0,11
+84,3,02:54,10,punt,Punt Touchback,Seahawks,1,10,25,20,"{'49ers': 16, 'Seahawks': 14}",0,10
+85,3,02:44,48,run,Run,49ers,2,3,20,27,"{'49ers': 16, 'Seahawks': 14}",7,11
+86,3,01:56,55,pass,Pass Complete,49ers,3,3,27,27,"{'49ers': 16, 'Seahawks': 14}",0,11
+87,3,01:01,48,run,Run,49ers,1,10,27,42,"{'49ers': 16, 'Seahawks': 14}",15,11
+88,3,00:13,40,run,Run,49ers,1,10,42,53,"{'49ers': 16, 'Seahawks': 14}",11,11
+89,4,15:00,50,run,Run,49ers,1,10,53,63,"{'49ers': 16, 'Seahawks': 14}",10,11
+90,4,14:10,45,run,Run,49ers,2,1,63,72,"{'49ers': 16, 'Seahawks': 14}",9,10
+91,4,13:25,32,run,Run,49ers,1,10,72,80,"{'49ers': 16, 'Seahawks': 14}",8,11
+92,4,12:53,6,pass,Pass Incomplete,49ers,2,10,80,80,"{'49ers': 16, 'Seahawks': 14}",0,11
+93,4,12:47,8,pass,Pass Incomplete,49ers,3,10,80,80,"{'49ers': 16, 'Seahawks': 14}",0,11
+94,4,12:39,34,run,Run,49ers,4,2,80,88,"{'49ers': 16, 'Seahawks': 14}",8,10
+95,4,12:05,30,run,Run,49ers,1,10,88,96,"{'49ers': 16, 'Seahawks': 14}",8,12
+96,4,11:35,32,run,Run,49ers,1,10,96,25,"{'49ers': 23, 'Seahawks': 14}",12,11
+97,4,11:03,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'49ers': 23, 'Seahawks': 14}",0,11
+98,4,10:54,39,pass,Pass Complete (Big Play),Seahawks,1,10,25,50,"{'49ers': 23, 'Seahawks': 14}",25,11
+99,4,10:15,55,pass,Pass Complete,Seahawks,2,10,50,50,"{'49ers': 23, 'Seahawks': 14}",0,11
+100,4,09:20,10,pass,Pass Incomplete,Seahawks,3,10,50,50,"{'49ers': 23, 'Seahawks': 14}",0,10
+101,4,09:10,49,pass,Pass Complete,Seahawks,4,10,50,50,"{'49ers': 23, 'Seahawks': 14}",0,11
+102,4,08:21,9,punt,Punt Touchback,Seahawks,1,10,50,20,"{'49ers': 23, 'Seahawks': 14}",0,11
+103,4,08:12,47,pass,Pass Complete,49ers,2,10,20,20,"{'49ers': 23, 'Seahawks': 14}",0,10
+104,4,07:25,38,pass,Pass Complete,49ers,3,10,20,20,"{'49ers': 23, 'Seahawks': 14}",0,11
+105,4,06:47,49,run,Run,49ers,1,10,20,32,"{'49ers': 23, 'Seahawks': 14}",12,10
+106,4,05:58,30,run,Run,49ers,1,10,32,46,"{'49ers': 23, 'Seahawks': 14}",14,11
+107,4,05:28,45,run,Run,49ers,1,10,46,59,"{'49ers': 23, 'Seahawks': 14}",13,11
+108,4,04:43,5,pass,Pass Incomplete,49ers,2,10,59,59,"{'49ers': 23, 'Seahawks': 14}",0,11
+109,4,04:38,42,pass,Pass Complete,49ers,3,10,59,59,"{'49ers': 23, 'Seahawks': 14}",0,11
+110,4,03:56,36,run,Run,49ers,4,2,59,67,"{'49ers': 23, 'Seahawks': 14}",8,11
+111,4,03:20,46,run,Run,49ers,1,10,67,84,"{'49ers': 23, 'Seahawks': 14}",17,22
+112,4,02:34,8,pass,Pass Incomplete,49ers,2,10,84,84,"{'49ers': 23, 'Seahawks': 14}",0,11
+113,4,02:26,8,pass,Pass Incomplete,49ers,3,10,84,84,"{'49ers': 23, 'Seahawks': 14}",0,10
+114,4,02:18,40,run,Run,49ers,4,1,84,93,"{'49ers': 23, 'Seahawks': 14}",9,11
+115,4,01:38,6,pass,Pass Incomplete,49ers,1,10,93,7,"{'49ers': 23, 'Seahawks': 14}",0,11
+116,4,01:32,34,run,Run,Seahawks,1,10,7,17,"{'49ers': 23, 'Seahawks': 14}",10,10
+117,4,00:58,46,pass,Pass Complete,Seahawks,2,10,17,17,"{'49ers': 23, 'Seahawks': 14}",0,10
+118,4,00:12,9,pass,Pass Incomplete,Seahawks,3,10,17,17,"{'49ers': 23, 'Seahawks': 14}",0,11
+119,4,00:03,41,run,Run,Seahawks,1,10,17,27,"{'49ers': 23, 'Seahawks': 14}",10,10

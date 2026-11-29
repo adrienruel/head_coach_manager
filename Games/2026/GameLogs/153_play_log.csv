@@ -1,0 +1,139 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,run,Run,Raiders,1,10,25,39,"{'Raiders': 0, 'Cowboys': 0}",14,10
+2,1,14:22,35,pass,Pass Complete,Raiders,2,10,39,39,"{'Raiders': 0, 'Cowboys': 0}",0,10
+3,1,13:47,46,run,Run,Raiders,3,1,39,48,"{'Raiders': 0, 'Cowboys': 0}",9,11
+4,1,13:01,52,pass,Pass Complete (Big Play),Raiders,1,10,48,76,"{'Raiders': 0, 'Cowboys': 0}",28,11
+5,1,12:09,51,pass,Pass Complete,Raiders,2,10,76,76,"{'Raiders': 0, 'Cowboys': 0}",0,11
+6,1,11:18,42,run,Run,Raiders,3,3,76,83,"{'Raiders': 0, 'Cowboys': 0}",7,11
+7,1,10:36,47,run,Run,Raiders,1,10,83,97,"{'Raiders': 0, 'Cowboys': 0}",14,11
+8,1,09:49,5,pass,Pass Incomplete,Raiders,2,10,97,97,"{'Raiders': 0, 'Cowboys': 0}",0,10
+9,1,09:44,7,pass,Pass Incomplete,Raiders,3,10,97,97,"{'Raiders': 0, 'Cowboys': 0}",0,11
+10,1,09:37,5,pass,Pass Incomplete,Raiders,4,10,97,97,"{'Raiders': 0, 'Cowboys': 0}",0,10
+11,1,09:32,6,kick,Field Goal Good,Raiders,1,10,97,25,"{'Raiders': 3, 'Cowboys': 0}",0,11
+12,1,09:26,7,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Raiders': 3, 'Cowboys': 0}",0,11
+13,1,09:19,47,run,Run,Cowboys,1,10,25,37,"{'Raiders': 3, 'Cowboys': 0}",12,11
+14,1,08:32,54,pass,Pass Complete,Cowboys,2,10,37,37,"{'Raiders': 3, 'Cowboys': 0}",0,11
+15,1,07:38,8,pass,Pass Incomplete,Cowboys,3,10,37,37,"{'Raiders': 3, 'Cowboys': 0}",0,11
+16,1,07:30,36,run,Run,Cowboys,1,10,37,48,"{'Raiders': 3, 'Cowboys': 0}",11,11
+17,1,06:54,37,pass,Pass Complete,Cowboys,2,10,48,48,"{'Raiders': 3, 'Cowboys': 0}",0,11
+18,1,06:17,51,pass,Pass Complete,Cowboys,3,10,48,48,"{'Raiders': 3, 'Cowboys': 0}",0,11
+19,1,05:26,40,run,Run,Cowboys,1,10,48,64,"{'Raiders': 3, 'Cowboys': 0}",16,11
+20,1,04:46,7,pass,Pass Incomplete,Cowboys,2,10,64,64,"{'Raiders': 3, 'Cowboys': 0}",0,11
+21,1,04:39,37,run,Run,Cowboys,1,10,64,76,"{'Raiders': 3, 'Cowboys': 0}",12,11
+22,1,04:02,33,run,Run,Cowboys,1,10,76,94,"{'Raiders': 3, 'Cowboys': 0}",18,11
+23,1,03:29,10,pass,Pass Incomplete,Cowboys,2,10,94,94,"{'Raiders': 3, 'Cowboys': 0}",0,11
+24,1,03:19,31,run,Run,Cowboys,1,10,94,25,"{'Raiders': 3, 'Cowboys': 7}",7,11
+25,1,02:48,32,run,Run,Raiders,2,1,25,34,"{'Raiders': 3, 'Cowboys': 7}",9,11
+26,1,02:16,9,pass,Pass Incomplete,Raiders,3,1,34,34,"{'Raiders': 3, 'Cowboys': 7}",0,22
+27,1,02:07,9,pass,Pass Incomplete,Raiders,4,1,34,34,"{'Raiders': 3, 'Cowboys': 7}",0,22
+28,1,01:58,32,run,Run,Raiders,1,10,34,48,"{'Raiders': 3, 'Cowboys': 7}",14,11
+29,1,01:26,9,pass,Pass Incomplete,Raiders,2,10,48,48,"{'Raiders': 3, 'Cowboys': 7}",0,11
+30,1,01:17,44,run,Run,Raiders,1,10,48,58,"{'Raiders': 3, 'Cowboys': 7}",10,10
+31,1,00:33,8,pass,Pass Incomplete,Raiders,2,10,58,58,"{'Raiders': 3, 'Cowboys': 7}",0,11
+32,1,00:25,10,pass,Pass Incomplete,Raiders,3,10,58,58,"{'Raiders': 3, 'Cowboys': 7}",0,11
+33,1,00:15,40,run,Run,Raiders,1,10,58,71,"{'Raiders': 3, 'Cowboys': 7}",13,11
+34,2,15:00,41,run,Run,Raiders,1,10,71,87,"{'Raiders': 3, 'Cowboys': 7}",16,11
+35,2,14:19,42,pass,Pass Complete,Raiders,2,10,87,87,"{'Raiders': 3, 'Cowboys': 7}",0,11
+36,2,13:37,5,pass,Pass Incomplete,Raiders,3,10,87,87,"{'Raiders': 3, 'Cowboys': 7}",0,11
+37,2,13:32,10,pass,Pass Incomplete,Raiders,4,10,87,87,"{'Raiders': 3, 'Cowboys': 7}",0,11
+38,2,13:22,10,kick,Field Goal Good,Raiders,1,10,87,25,"{'Raiders': 6, 'Cowboys': 7}",0,11
+39,2,13:12,44,run,Run,Cowboys,2,4,25,31,"{'Raiders': 6, 'Cowboys': 7}",6,11
+40,2,12:28,6,pass,Pass Incomplete,Cowboys,3,4,31,31,"{'Raiders': 6, 'Cowboys': 7}",0,11
+41,2,12:22,45,run,Run,Cowboys,1,10,31,41,"{'Raiders': 6, 'Cowboys': 7}",10,11
+42,2,11:37,37,run,Run,Cowboys,1,10,41,53,"{'Raiders': 6, 'Cowboys': 7}",12,11
+43,2,11:00,52,pass,Pass Complete,Cowboys,2,10,53,53,"{'Raiders': 6, 'Cowboys': 7}",0,11
+44,2,10:08,5,pass,Pass Incomplete,Cowboys,3,10,53,53,"{'Raiders': 6, 'Cowboys': 7}",0,11
+45,2,10:03,6,pass,Pass Incomplete,Cowboys,4,10,53,53,"{'Raiders': 6, 'Cowboys': 7}",0,11
+46,2,09:57,5,punt,Punt Touchback,Cowboys,1,10,53,20,"{'Raiders': 6, 'Cowboys': 7}",0,10
+47,2,09:52,30,run,Run,Raiders,2,1,20,29,"{'Raiders': 6, 'Cowboys': 7}",9,10
+48,2,09:22,30,run,Run,Raiders,1,10,29,44,"{'Raiders': 6, 'Cowboys': 7}",15,11
+49,2,08:52,6,pass,Pass Incomplete,Raiders,2,10,44,44,"{'Raiders': 6, 'Cowboys': 7}",0,11
+50,2,08:46,32,run,Run,Raiders,1,10,44,58,"{'Raiders': 6, 'Cowboys': 7}",14,11
+51,2,08:14,7,pass,Pass Incomplete,Raiders,2,10,58,58,"{'Raiders': 6, 'Cowboys': 7}",0,10
+52,2,08:07,10,pass,Pass Incomplete,Raiders,3,10,58,58,"{'Raiders': 6, 'Cowboys': 7}",0,11
+53,2,07:57,8,pass,Pass Incomplete,Raiders,4,10,58,58,"{'Raiders': 6, 'Cowboys': 7}",0,11
+54,2,07:49,10,kick,Field Goal Missed,Raiders,1,10,58,25,"{'Raiders': 6, 'Cowboys': 7}",0,10
+55,2,07:39,8,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Raiders': 6, 'Cowboys': 7}",0,11
+56,2,07:31,49,run,Run,Cowboys,1,10,25,44,"{'Raiders': 6, 'Cowboys': 7}",19,11
+57,2,06:42,37,run,Run,Cowboys,1,10,44,57,"{'Raiders': 6, 'Cowboys': 7}",13,11
+58,2,06:05,7,pass,Pass Incomplete,Cowboys,2,10,57,57,"{'Raiders': 6, 'Cowboys': 7}",0,11
+59,2,05:58,50,pass,Pass Complete,Cowboys,3,10,57,57,"{'Raiders': 6, 'Cowboys': 7}",0,11
+60,2,05:08,9,pass,Pass Incomplete,Cowboys,4,10,57,57,"{'Raiders': 6, 'Cowboys': 7}",0,11
+61,2,04:59,5,kick,Field Goal Good,Cowboys,1,10,57,25,"{'Raiders': 6, 'Cowboys': 10}",0,11
+62,2,04:54,8,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Raiders': 6, 'Cowboys': 10}",0,11
+63,2,04:46,6,pass,Pass Incomplete,Raiders,3,10,25,25,"{'Raiders': 6, 'Cowboys': 10}",0,11
+64,2,04:40,44,pass,Pass Complete (Big Play),Raiders,1,10,25,43,"{'Raiders': 6, 'Cowboys': 10}",18,10
+65,2,03:56,39,pass,Pass Complete,Raiders,2,10,43,43,"{'Raiders': 6, 'Cowboys': 10}",0,11
+66,2,03:17,5,pass,Pass Incomplete,Raiders,3,10,43,43,"{'Raiders': 6, 'Cowboys': 10}",0,11
+67,2,03:12,47,pass,Pass Complete,Raiders,4,10,43,43,"{'Raiders': 6, 'Cowboys': 10}",0,11
+68,2,02:25,6,punt,Punt Touchback,Raiders,1,10,43,20,"{'Raiders': 6, 'Cowboys': 10}",0,11
+69,2,02:19,52,pass,Pass Complete,Cowboys,2,10,20,20,"{'Raiders': 6, 'Cowboys': 10}",0,11
+70,2,01:27,39,run,Run,Cowboys,1,10,20,36,"{'Raiders': 6, 'Cowboys': 10}",16,10
+71,2,00:48,33,run,Run,Cowboys,1,10,36,47,"{'Raiders': 6, 'Cowboys': 10}",11,11
+72,2,00:15,6,pass,Pass Incomplete,Cowboys,2,10,47,47,"{'Raiders': 6, 'Cowboys': 10}",0,11
+73,2,00:09,36,run,Run,Cowboys,1,10,47,57,"{'Raiders': 6, 'Cowboys': 10}",10,11
+74,3,15:00,7,pass,Pass Incomplete,Cowboys,2,10,57,57,"{'Raiders': 6, 'Cowboys': 10}",0,11
+75,3,14:53,37,run,Run,Cowboys,1,10,57,68,"{'Raiders': 6, 'Cowboys': 10}",11,10
+76,3,14:16,41,run,Run,Cowboys,2,3,68,75,"{'Raiders': 6, 'Cowboys': 10}",7,10
+77,3,13:35,5,pass,Pass Incomplete,Cowboys,3,3,75,75,"{'Raiders': 6, 'Cowboys': 10}",0,11
+78,3,13:30,45,pass,Pass Complete,Cowboys,1,10,75,80,"{'Raiders': 6, 'Cowboys': 10}",5,12
+79,3,12:45,43,run,Run,Cowboys,2,2,80,88,"{'Raiders': 6, 'Cowboys': 10}",8,10
+80,3,12:02,40,run,Run,Cowboys,1,10,88,99,"{'Raiders': 6, 'Cowboys': 10}",11,11
+81,3,11:22,9,pass,Pass Incomplete,Cowboys,2,10,99,99,"{'Raiders': 6, 'Cowboys': 10}",0,11
+82,3,11:13,46,pass,Pass Complete,Cowboys,3,10,99,99,"{'Raiders': 6, 'Cowboys': 10}",0,11
+83,3,10:27,8,pass,Pass Incomplete,Cowboys,4,10,99,99,"{'Raiders': 6, 'Cowboys': 10}",0,11
+84,3,10:19,6,kick,Field Goal Good,Cowboys,1,10,99,25,"{'Raiders': 6, 'Cowboys': 13}",0,11
+85,3,10:13,32,run,Run,Raiders,1,10,25,35,"{'Raiders': 6, 'Cowboys': 13}",10,10
+86,3,09:41,52,pass,Pass Complete,Raiders,2,10,35,35,"{'Raiders': 6, 'Cowboys': 13}",0,11
+87,3,08:49,47,run,Run,Raiders,1,10,35,51,"{'Raiders': 6, 'Cowboys': 13}",16,11
+88,3,08:02,5,pass,Pass Incomplete,Raiders,2,10,51,51,"{'Raiders': 6, 'Cowboys': 13}",0,11
+89,3,07:57,40,pass,Pass Complete,Raiders,3,10,51,51,"{'Raiders': 6, 'Cowboys': 13}",0,11
+90,3,07:17,35,pass,Pass Complete,Raiders,4,10,51,51,"{'Raiders': 6, 'Cowboys': 13}",0,11
+91,3,06:42,8,punt,Punt Touchback,Raiders,1,10,51,20,"{'Raiders': 6, 'Cowboys': 13}",0,11
+92,3,06:34,10,pass,Pass Incomplete,Cowboys,2,10,20,20,"{'Raiders': 6, 'Cowboys': 13}",0,11
+93,3,06:24,7,pass,Pass Incomplete,Cowboys,3,10,20,20,"{'Raiders': 6, 'Cowboys': 13}",0,11
+94,3,06:17,50,pass,Pass Complete,Cowboys,4,10,20,20,"{'Raiders': 6, 'Cowboys': 13}",0,11
+95,3,05:27,5,punt,Punt landed at 97,Cowboys,1,10,20,3,"{'Raiders': 6, 'Cowboys': 13}",0,11
+96,3,05:22,7,pass,Pass Incomplete,Raiders,2,10,3,3,"{'Raiders': 6, 'Cowboys': 13}",0,11
+97,3,05:15,50,run,Run,Raiders,1,10,3,16,"{'Raiders': 6, 'Cowboys': 13}",13,11
+98,3,04:25,5,pass,Pass Incomplete,Raiders,2,10,16,16,"{'Raiders': 6, 'Cowboys': 13}",0,11
+99,3,04:20,32,run,Run,Raiders,1,10,16,36,"{'Raiders': 6, 'Cowboys': 13}",20,11
+100,3,03:48,38,run,Run,Raiders,1,10,36,47,"{'Raiders': 6, 'Cowboys': 13}",11,11
+101,3,03:10,34,run,Run,Raiders,1,10,47,58,"{'Raiders': 6, 'Cowboys': 13}",11,11
+102,3,02:36,36,run,Run,Raiders,1,10,58,73,"{'Raiders': 6, 'Cowboys': 13}",15,11
+103,3,02:00,40,run,Run,Raiders,1,10,73,84,"{'Raiders': 6, 'Cowboys': 13}",11,10
+104,3,01:20,41,run,Run,Raiders,2,1,84,93,"{'Raiders': 6, 'Cowboys': 13}",9,11
+105,3,00:39,5,pass,Pass Incomplete,Raiders,3,1,93,93,"{'Raiders': 6, 'Cowboys': 13}",0,11
+106,3,00:34,34,run,Run,Raiders,1,10,93,25,"{'Raiders': 13, 'Cowboys': 13}",14,12
+107,4,15:00,41,run,Run,Cowboys,1,10,25,38,"{'Raiders': 13, 'Cowboys': 13}",13,10
+108,4,14:19,6,pass,Pass Incomplete,Cowboys,2,10,38,38,"{'Raiders': 13, 'Cowboys': 13}",0,11
+109,4,14:13,48,pass,Pass Complete,Cowboys,3,10,38,38,"{'Raiders': 13, 'Cowboys': 13}",0,11
+110,4,13:25,44,run,Run,Cowboys,1,10,38,52,"{'Raiders': 13, 'Cowboys': 13}",14,11
+111,4,12:41,6,pass,Pass Incomplete,Cowboys,2,10,52,52,"{'Raiders': 13, 'Cowboys': 13}",0,11
+112,4,12:35,30,run,Run,Cowboys,1,10,52,65,"{'Raiders': 13, 'Cowboys': 13}",13,11
+113,4,12:05,9,pass,Pass Incomplete,Cowboys,2,10,65,65,"{'Raiders': 13, 'Cowboys': 13}",0,11
+114,4,11:56,43,run,Run,Cowboys,1,10,65,80,"{'Raiders': 13, 'Cowboys': 13}",15,10
+115,4,11:13,7,pass,Pass Incomplete,Cowboys,2,10,80,80,"{'Raiders': 13, 'Cowboys': 13}",0,11
+116,4,11:06,46,run,Run,Cowboys,1,10,80,94,"{'Raiders': 13, 'Cowboys': 13}",14,10
+117,4,10:20,9,pass,Pass Incomplete,Cowboys,2,10,94,94,"{'Raiders': 13, 'Cowboys': 13}",0,11
+118,4,10:11,9,pass,Pass Incomplete,Cowboys,3,10,94,94,"{'Raiders': 13, 'Cowboys': 13}",0,11
+119,4,10:02,8,pass,Pass Incomplete,Cowboys,4,10,94,94,"{'Raiders': 13, 'Cowboys': 13}",0,11
+120,4,09:54,5,kick,Field Goal Good,Cowboys,1,10,94,25,"{'Raiders': 13, 'Cowboys': 16}",0,10
+121,4,09:49,36,pass,Pass Complete,Raiders,2,10,25,25,"{'Raiders': 13, 'Cowboys': 16}",0,10
+122,4,09:13,55,pass,Pass Complete,Raiders,3,5,25,30,"{'Raiders': 13, 'Cowboys': 16}",5,11
+123,4,08:18,10,pass,Pass Incomplete,Raiders,4,5,30,30,"{'Raiders': 13, 'Cowboys': 16}",0,12
+124,4,08:08,7,punt,Punt Touchback,Raiders,1,10,30,20,"{'Raiders': 13, 'Cowboys': 16}",0,11
+125,4,08:01,38,pass,Pass Complete,Cowboys,2,10,20,20,"{'Raiders': 13, 'Cowboys': 16}",0,10
+126,4,07:23,9,pass,Pass Incomplete,Cowboys,3,10,20,20,"{'Raiders': 13, 'Cowboys': 16}",0,11
+127,4,07:14,10,pass,Pass Incomplete,Cowboys,4,10,20,20,"{'Raiders': 13, 'Cowboys': 16}",0,11
+128,4,07:04,9,punt,Punt landed at 94,Cowboys,1,10,20,6,"{'Raiders': 13, 'Cowboys': 16}",0,11
+129,4,06:55,48,run,Run,Raiders,1,10,6,16,"{'Raiders': 13, 'Cowboys': 16}",10,11
+130,4,06:07,10,pass,Pass Incomplete,Raiders,2,10,16,16,"{'Raiders': 13, 'Cowboys': 16}",0,11
+131,4,05:57,42,run,Run,Raiders,1,10,16,30,"{'Raiders': 13, 'Cowboys': 16}",14,10
+132,4,05:15,42,run,Run,Raiders,1,10,30,43,"{'Raiders': 13, 'Cowboys': 16}",13,11
+133,4,04:33,48,run,Run,Raiders,1,10,43,58,"{'Raiders': 13, 'Cowboys': 16}",15,11
+134,4,03:45,48,pass,Pass Complete,Raiders,2,10,58,58,"{'Raiders': 13, 'Cowboys': 16}",0,11
+135,4,02:57,41,pass,Pass Complete,Raiders,3,10,58,58,"{'Raiders': 13, 'Cowboys': 16}",0,11
+136,4,02:16,48,run,Run,Raiders,4,1,58,67,"{'Raiders': 13, 'Cowboys': 16}",9,11
+137,4,01:28,48,run,Run,Raiders,1,10,67,83,"{'Raiders': 13, 'Cowboys': 16}",16,11
+138,4,00:40,45,pass,Pass Complete,Raiders,2,10,83,83,"{'Raiders': 13, 'Cowboys': 16}",0,11

@@ -1,0 +1,136 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,52,pass,Pass Complete (Big Play),Bills,1,10,25,55,"{'Bills': 0, 'Colts': 0}",30,10
+2,1,14:08,30,run,Run,Bills,1,10,55,69,"{'Bills': 0, 'Colts': 0}",14,11
+3,1,13:38,43,pass,Pass Complete,Bills,2,10,69,69,"{'Bills': 0, 'Colts': 0}",0,11
+4,1,12:55,9,pass,Pass Incomplete,Bills,3,10,69,69,"{'Bills': 0, 'Colts': 0}",0,11
+5,1,12:46,50,run,Run,Bills,1,10,69,80,"{'Bills': 0, 'Colts': 0}",11,11
+6,1,11:56,32,run,Run,Bills,1,10,80,92,"{'Bills': 0, 'Colts': 0}",12,10
+7,1,11:24,8,pass,Pass Incomplete,Bills,2,10,92,92,"{'Bills': 0, 'Colts': 0}",0,10
+8,1,11:16,40,run,Run,Bills,1,10,92,25,"{'Bills': 7, 'Colts': 0}",9,11
+9,1,10:36,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Bills': 7, 'Colts': 0}",0,10
+10,1,10:26,42,run,Run,Colts,1,10,25,35,"{'Bills': 7, 'Colts': 0}",10,11
+11,1,09:44,9,pass,Pass Incomplete,Colts,2,10,35,35,"{'Bills': 7, 'Colts': 0}",0,11
+12,1,09:35,40,pass,Pass Complete,Colts,3,10,35,35,"{'Bills': 7, 'Colts': 0}",0,11
+13,1,08:55,8,pass,Pass Incomplete,Colts,4,10,35,35,"{'Bills': 7, 'Colts': 0}",0,11
+14,1,08:47,7,punt,Punt Touchback,Colts,1,10,35,20,"{'Bills': 7, 'Colts': 0}",0,11
+15,1,08:40,7,pass,Pass Incomplete,Bills,2,10,20,20,"{'Bills': 7, 'Colts': 0}",0,11
+16,1,08:33,46,pass,Pass Complete,Bills,3,10,20,20,"{'Bills': 7, 'Colts': 0}",0,11
+17,1,07:47,31,run,Run,Bills,1,10,20,32,"{'Bills': 7, 'Colts': 0}",12,11
+18,1,07:16,43,run,Run,Bills,1,10,32,48,"{'Bills': 7, 'Colts': 0}",16,11
+19,1,06:33,39,pass,Pass Complete,Bills,2,10,48,48,"{'Bills': 7, 'Colts': 0}",0,10
+20,1,05:54,7,pass,Pass Incomplete,Bills,3,10,48,48,"{'Bills': 7, 'Colts': 0}",0,11
+21,1,05:47,7,pass,Pass Incomplete,Bills,4,10,48,48,"{'Bills': 7, 'Colts': 0}",0,10
+22,1,05:40,9,punt,Punt Touchback,Bills,1,10,48,20,"{'Bills': 7, 'Colts': 0}",0,10
+23,1,05:31,36,pass,Pass Complete,Colts,2,10,20,20,"{'Bills': 7, 'Colts': 0}",0,10
+24,1,04:55,8,pass,Pass Incomplete,Colts,3,10,20,20,"{'Bills': 7, 'Colts': 0}",0,10
+25,1,04:47,41,run,Run,Colts,1,10,20,35,"{'Bills': 7, 'Colts': 0}",15,10
+26,1,04:06,46,pass,Pass Complete,Colts,2,10,35,35,"{'Bills': 7, 'Colts': 0}",0,11
+27,1,03:20,47,run,Run,Colts,1,10,35,48,"{'Bills': 7, 'Colts': 0}",13,11
+28,1,02:33,7,pass,Pass Incomplete,Colts,2,10,48,48,"{'Bills': 7, 'Colts': 0}",0,11
+29,1,02:26,43,pass,Pass Complete,Colts,3,10,48,48,"{'Bills': 7, 'Colts': 0}",0,11
+30,1,01:43,5,pass,Pass Incomplete,Colts,4,10,48,48,"{'Bills': 7, 'Colts': 0}",0,10
+31,1,01:38,8,punt,Punt Touchback,Colts,1,10,48,20,"{'Bills': 7, 'Colts': 0}",0,11
+32,1,01:30,38,pass,Pass Complete,Bills,2,10,20,20,"{'Bills': 7, 'Colts': 0}",0,11
+33,1,00:52,38,pass,Pass Complete,Bills,3,10,20,20,"{'Bills': 7, 'Colts': 0}",0,11
+34,1,00:14,7,pass,Pass Incomplete,Bills,4,10,20,20,"{'Bills': 7, 'Colts': 0}",0,11
+35,1,00:07,7,punt,Punt Touchback,Bills,1,10,20,20,"{'Bills': 7, 'Colts': 0}",0,11
+36,2,15:00,45,run,Run,Colts,1,10,20,38,"{'Bills': 7, 'Colts': 0}",18,11
+37,2,14:15,7,pass,Pass Incomplete,Colts,2,10,38,38,"{'Bills': 7, 'Colts': 0}",0,10
+38,2,14:08,40,run,Run,Colts,1,10,38,52,"{'Bills': 7, 'Colts': 0}",14,11
+39,2,13:28,10,pass,Pass Incomplete,Colts,2,10,52,52,"{'Bills': 7, 'Colts': 0}",0,11
+40,2,13:18,7,pass,Pass Incomplete,Colts,3,10,52,52,"{'Bills': 7, 'Colts': 0}",0,11
+41,2,13:11,34,run,Run,Colts,1,10,52,64,"{'Bills': 7, 'Colts': 0}",12,11
+42,2,12:37,39,pass,Pass Complete,Colts,2,10,64,64,"{'Bills': 7, 'Colts': 0}",0,11
+43,2,11:58,52,pass,Pass Complete,Colts,3,10,64,64,"{'Bills': 7, 'Colts': 0}",0,10
+44,2,11:06,10,pass,Pass Incomplete,Colts,4,10,64,64,"{'Bills': 7, 'Colts': 0}",0,10
+45,2,10:56,10,kick,Field Goal Good,Colts,1,10,64,25,"{'Bills': 7, 'Colts': 3}",0,11
+46,2,10:46,38,pass,Pass Complete,Bills,2,10,25,25,"{'Bills': 7, 'Colts': 3}",0,10
+47,2,10:08,52,pass,Pass Complete,Bills,3,10,25,25,"{'Bills': 7, 'Colts': 3}",0,11
+48,2,09:16,36,pass,Pass Complete,Bills,4,10,25,25,"{'Bills': 7, 'Colts': 3}",0,11
+49,2,08:40,6,punt,Punt Touchback,Bills,1,10,25,20,"{'Bills': 7, 'Colts': 3}",0,11
+50,2,08:34,55,pass,Pass Complete,Colts,2,10,20,20,"{'Bills': 7, 'Colts': 3}",0,11
+51,2,07:39,10,pass,Pass Incomplete,Colts,3,10,20,20,"{'Bills': 7, 'Colts': 3}",0,11
+52,2,07:29,7,pass,Pass Incomplete,Colts,4,10,20,20,"{'Bills': 7, 'Colts': 3}",0,11
+53,2,07:22,7,punt,Punt landed at 95,Colts,1,10,20,5,"{'Bills': 7, 'Colts': 3}",0,10
+54,2,07:15,42,run,Run,Bills,1,10,5,23,"{'Bills': 7, 'Colts': 3}",18,11
+55,2,06:33,7,pass,Pass Incomplete,Bills,2,10,23,23,"{'Bills': 7, 'Colts': 3}",0,11
+56,2,06:26,41,pass,Pass Complete,Bills,3,10,23,23,"{'Bills': 7, 'Colts': 3}",0,10
+57,2,05:45,38,run,Run,Bills,1,10,23,39,"{'Bills': 7, 'Colts': 3}",16,11
+58,2,05:07,47,pass,Pass Complete (Big Play),Bills,1,10,39,58,"{'Bills': 7, 'Colts': 3}",19,10
+59,2,04:20,48,pass,Pass Complete,Bills,2,10,58,58,"{'Bills': 7, 'Colts': 3}",0,10
+60,2,03:32,10,pass,Pass Incomplete,Bills,3,10,58,58,"{'Bills': 7, 'Colts': 3}",0,10
+61,2,03:22,9,pass,Pass Incomplete,Bills,4,10,58,58,"{'Bills': 7, 'Colts': 3}",0,11
+62,2,03:13,6,kick,Field Goal Missed,Bills,1,10,58,25,"{'Bills': 7, 'Colts': 3}",0,11
+63,2,03:07,31,run,Run,Colts,1,10,25,43,"{'Bills': 7, 'Colts': 3}",18,10
+64,2,02:36,6,pass,Pass Incomplete,Colts,2,10,43,43,"{'Bills': 7, 'Colts': 3}",0,11
+65,2,02:30,46,run,Run,Colts,1,10,43,62,"{'Bills': 7, 'Colts': 3}",19,10
+66,2,01:44,35,run,Run,Colts,1,10,62,74,"{'Bills': 7, 'Colts': 3}",12,10
+67,2,01:09,49,run,Run,Colts,2,3,74,81,"{'Bills': 7, 'Colts': 3}",7,11
+68,2,00:20,41,run,Run,Colts,1,10,81,25,"{'Bills': 7, 'Colts': 10}",19,22
+69,3,15:00,9,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 7, 'Colts': 10}",0,11
+70,3,14:51,7,pass,Pass Incomplete,Bills,3,10,25,25,"{'Bills': 7, 'Colts': 10}",0,10
+71,3,14:44,9,pass,Pass Incomplete,Bills,4,10,25,25,"{'Bills': 7, 'Colts': 10}",0,11
+72,3,14:35,7,punt,Punt Touchback,Bills,1,10,25,20,"{'Bills': 7, 'Colts': 10}",0,10
+73,3,14:28,10,pass,Pass Incomplete,Colts,2,10,20,20,"{'Bills': 7, 'Colts': 10}",0,11
+74,3,14:18,8,pass,Pass Incomplete,Colts,3,10,20,20,"{'Bills': 7, 'Colts': 10}",0,11
+75,3,14:10,6,pass,Pass Incomplete,Colts,4,10,20,20,"{'Bills': 7, 'Colts': 10}",0,10
+76,3,14:04,9,punt,Punt landed at 100,Colts,1,10,20,0,"{'Bills': 7, 'Colts': 10}",0,11
+77,3,13:55,43,run,Run,Bills,1,10,0,13,"{'Bills': 7, 'Colts': 10}",13,11
+78,3,13:12,53,pass,Pass Complete,Bills,2,10,13,13,"{'Bills': 7, 'Colts': 10}",0,11
+79,3,12:19,46,run,Run,Bills,1,10,13,23,"{'Bills': 7, 'Colts': 10}",10,11
+80,3,11:33,7,pass,Pass Incomplete,Bills,2,10,23,23,"{'Bills': 7, 'Colts': 10}",0,11
+81,3,11:26,44,run,Run,Bills,1,10,23,41,"{'Bills': 7, 'Colts': 10}",18,10
+82,3,10:42,6,pass,Pass Incomplete,Bills,2,10,41,41,"{'Bills': 7, 'Colts': 10}",0,11
+83,3,10:36,43,run,Run,Bills,1,10,41,57,"{'Bills': 7, 'Colts': 10}",16,11
+84,3,09:53,10,pass,Pass Incomplete,Bills,2,10,57,57,"{'Bills': 7, 'Colts': 10}",0,10
+85,3,09:43,5,pass,Pass Incomplete,Bills,3,10,57,57,"{'Bills': 7, 'Colts': 10}",0,11
+86,3,09:38,43,pass,Pass Complete,Bills,4,10,57,57,"{'Bills': 7, 'Colts': 10}",0,11
+87,3,08:55,6,kick,Field Goal Missed,Bills,1,10,57,25,"{'Bills': 7, 'Colts': 10}",0,10
+88,3,08:49,45,pass,Pass Complete,Colts,2,10,25,25,"{'Bills': 7, 'Colts': 10}",0,10
+89,3,08:04,39,run,Run,Colts,1,10,25,44,"{'Bills': 7, 'Colts': 10}",19,10
+90,3,07:25,48,pass,Pass Complete,Colts,2,10,44,44,"{'Bills': 7, 'Colts': 10}",0,10
+91,3,06:37,34,run,Run,Colts,3,2,44,52,"{'Bills': 7, 'Colts': 10}",8,11
+92,3,06:03,40,pass,Pass Complete,Colts,4,2,52,52,"{'Bills': 7, 'Colts': 10}",0,22
+93,3,05:23,50,run,Run,Colts,1,10,52,64,"{'Bills': 7, 'Colts': 10}",12,11
+94,3,04:33,8,pass,Pass Incomplete,Colts,2,10,64,64,"{'Bills': 7, 'Colts': 10}",0,11
+95,3,04:25,47,run,Run,Colts,1,10,64,87,"{'Bills': 7, 'Colts': 10}",23,10
+96,3,03:38,9,pass,Pass Incomplete,Colts,2,10,87,87,"{'Bills': 7, 'Colts': 10}",0,11
+97,3,03:29,44,pass,Pass Complete,Colts,3,10,87,87,"{'Bills': 7, 'Colts': 10}",0,11
+98,3,02:45,6,pass,Pass Incomplete,Colts,4,10,87,87,"{'Bills': 7, 'Colts': 10}",0,11
+99,3,02:39,8,kick,Field Goal Good,Colts,1,10,87,25,"{'Bills': 7, 'Colts': 13}",0,11
+100,3,02:31,52,pass,Pass Complete,Bills,2,10,25,25,"{'Bills': 7, 'Colts': 13}",0,11
+101,3,01:39,44,pass,Pass Complete,Bills,3,10,25,25,"{'Bills': 7, 'Colts': 13}",0,11
+102,3,00:55,46,run,Run,Bills,1,10,25,48,"{'Bills': 7, 'Colts': 13}",23,11
+103,3,00:09,38,run,Run,Bills,1,10,48,62,"{'Bills': 7, 'Colts': 13}",14,11
+104,4,15:00,45,run,Run,Bills,1,10,62,77,"{'Bills': 7, 'Colts': 13}",15,11
+105,4,14:15,31,run,Run,Bills,1,10,77,88,"{'Bills': 7, 'Colts': 13}",11,11
+106,4,13:44,41,run,Run,Bills,1,10,88,99,"{'Bills': 7, 'Colts': 13}",11,11
+107,4,13:03,5,pass,Pass Incomplete,Bills,2,10,99,99,"{'Bills': 7, 'Colts': 13}",0,10
+108,4,12:58,53,pass,Pass Complete,Bills,3,10,99,99,"{'Bills': 7, 'Colts': 13}",0,10
+109,4,12:05,42,run,Run,Bills,1,10,99,25,"{'Bills': 14, 'Colts': 13}",22,11
+110,4,11:23,8,pass,Pass Incomplete,Colts,2,10,25,25,"{'Bills': 14, 'Colts': 13}",0,11
+111,4,11:15,36,run,Run,Colts,1,10,25,41,"{'Bills': 14, 'Colts': 13}",16,11
+112,4,10:39,44,pass,Pass Complete,Colts,2,10,41,41,"{'Bills': 14, 'Colts': 13}",0,11
+113,4,09:55,5,pass,Pass Incomplete,Colts,3,10,41,41,"{'Bills': 14, 'Colts': 13}",0,11
+114,4,09:50,8,pass,Pass Incomplete,Colts,4,10,41,41,"{'Bills': 14, 'Colts': 13}",0,11
+115,4,09:42,10,punt,Punt Touchback,Colts,1,10,41,20,"{'Bills': 14, 'Colts': 13}",0,11
+116,4,09:32,31,run,Run,Bills,2,2,20,28,"{'Bills': 14, 'Colts': 13}",8,11
+117,4,09:01,36,run,Run,Bills,1,10,28,44,"{'Bills': 14, 'Colts': 13}",16,12
+118,4,08:25,41,run,Run,Bills,1,10,44,59,"{'Bills': 14, 'Colts': 13}",15,11
+119,4,07:44,6,pass,Pass Incomplete,Bills,2,10,59,59,"{'Bills': 14, 'Colts': 13}",0,10
+120,4,07:38,49,pass,Pass Complete,Bills,3,10,59,59,"{'Bills': 14, 'Colts': 13}",0,10
+121,4,06:49,52,pass,Pass Complete,Bills,4,9,59,60,"{'Bills': 14, 'Colts': 13}",1,10
+122,4,05:57,8,kick,Field Goal Good,Bills,1,10,60,25,"{'Bills': 17, 'Colts': 13}",0,12
+123,4,05:49,35,run,Run,Colts,2,2,25,33,"{'Bills': 17, 'Colts': 13}",8,11
+124,4,05:14,10,pass,Pass Incomplete,Colts,3,2,33,33,"{'Bills': 17, 'Colts': 13}",0,11
+125,4,05:04,50,run,Run,Colts,1,10,33,52,"{'Bills': 17, 'Colts': 13}",19,22
+126,4,04:14,52,pass,Pass Complete,Colts,2,10,52,52,"{'Bills': 17, 'Colts': 13}",0,11
+127,4,03:22,38,pass,Pass Complete,Colts,3,10,52,52,"{'Bills': 17, 'Colts': 13}",0,11
+128,4,02:44,7,pass,Pass Incomplete,Colts,4,10,52,52,"{'Bills': 17, 'Colts': 13}",0,10
+129,4,02:37,7,punt,Punt Touchback,Colts,1,10,52,20,"{'Bills': 17, 'Colts': 13}",0,11
+130,4,02:30,53,pass,Pass Complete,Bills,2,10,20,20,"{'Bills': 17, 'Colts': 13}",0,10
+131,4,01:37,35,pass,Pass Complete (Big Play),Bills,1,10,20,60,"{'Bills': 17, 'Colts': 13}",40,11
+132,4,01:02,8,pass,Pass Incomplete,Bills,2,10,60,60,"{'Bills': 17, 'Colts': 13}",0,11
+133,4,00:54,33,run,Run,Bills,1,10,60,76,"{'Bills': 17, 'Colts': 13}",16,10
+134,4,00:21,10,pass,Pass Incomplete,Bills,2,10,76,76,"{'Bills': 17, 'Colts': 13}",0,11
+135,4,00:11,47,run,Run,Bills,1,10,76,87,"{'Bills': 17, 'Colts': 13}",11,11

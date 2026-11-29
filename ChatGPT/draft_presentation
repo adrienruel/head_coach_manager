@@ -1,0 +1,7 @@
+import pandas
+
+df = pandas.read_csv("Players/all_prospects.csv")
+
+
+df = df.sort_values("grade")
+print(df.head(10))

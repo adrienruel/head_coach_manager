@@ -1,0 +1,145 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 0, 'Patriots': 0}",0,10
+2,1,14:10,6,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 0, 'Patriots': 0}",0,11
+3,1,14:04,6,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 0, 'Patriots': 0}",0,11
+4,1,13:58,8,punt,Punt landed at 98,Panthers,1,10,25,2,"{'Panthers': 0, 'Patriots': 0}",0,11
+5,1,13:50,5,pass,Pass Incomplete,Patriots,2,10,2,2,"{'Panthers': 0, 'Patriots': 0}",0,11
+6,1,13:45,5,pass,Pass Incomplete,Patriots,3,10,2,2,"{'Panthers': 0, 'Patriots': 0}",0,11
+7,1,13:40,46,run,Run,Patriots,4,1,2,11,"{'Panthers': 0, 'Patriots': 0}",9,10
+8,1,12:54,50,pass,Pass Complete (Big Play),Patriots,1,10,11,45,"{'Panthers': 0, 'Patriots': 0}",34,22
+9,1,12:04,43,run,Run,Patriots,2,5,45,50,"{'Panthers': 0, 'Patriots': 0}",5,11
+10,1,11:21,5,pass,Pass Incomplete,Patriots,3,5,50,50,"{'Panthers': 0, 'Patriots': 0}",0,11
+11,1,11:16,33,run,Run,Patriots,4,1,50,54,"{'Panthers': 0, 'Patriots': 0}",4,11
+12,1,10:43,38,run,Run,Patriots,1,10,54,64,"{'Panthers': 0, 'Patriots': 0}",10,22
+13,1,10:05,10,pass,Pass Incomplete,Patriots,2,10,64,64,"{'Panthers': 0, 'Patriots': 0}",0,11
+14,1,09:55,50,pass,Pass Complete,Patriots,3,10,64,64,"{'Panthers': 0, 'Patriots': 0}",0,10
+15,1,09:05,33,run,Run,Patriots,4,1,64,73,"{'Panthers': 0, 'Patriots': 0}",9,10
+16,1,08:32,46,run,Run,Patriots,1,10,73,83,"{'Panthers': 0, 'Patriots': 0}",10,11
+17,1,07:46,42,pass,Pass Complete,Patriots,2,7,83,86,"{'Panthers': 0, 'Patriots': 0}",3,11
+18,1,07:04,41,run,Run,Patriots,1,10,86,99,"{'Panthers': 0, 'Patriots': 0}",13,11
+19,1,06:23,7,pass,Pass Incomplete,Patriots,2,10,99,99,"{'Panthers': 0, 'Patriots': 0}",0,11
+20,1,06:16,7,pass,Pass Incomplete,Patriots,3,10,99,99,"{'Panthers': 0, 'Patriots': 0}",0,11
+21,1,06:09,5,pass,Pass Incomplete,Patriots,4,10,99,99,"{'Panthers': 0, 'Patriots': 0}",0,11
+22,1,06:04,8,kick,Field Goal Good,Patriots,1,10,99,25,"{'Panthers': 0, 'Patriots': 3}",0,11
+23,1,05:56,52,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 0, 'Patriots': 3}",0,11
+24,1,05:04,5,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 0, 'Patriots': 3}",0,11
+25,1,04:59,10,pass,Pass Incomplete,Panthers,4,10,25,25,"{'Panthers': 0, 'Patriots': 3}",0,11
+26,1,04:49,7,punt,Punt Touchback,Panthers,1,10,25,20,"{'Panthers': 0, 'Patriots': 3}",0,10
+27,1,04:42,6,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Panthers': 0, 'Patriots': 3}",0,11
+28,1,04:36,8,pass,Pass Incomplete,Patriots,3,10,20,20,"{'Panthers': 0, 'Patriots': 3}",0,11
+29,1,04:28,43,run,Run,Patriots,4,7,20,23,"{'Panthers': 0, 'Patriots': 3}",3,11
+30,1,03:45,8,punt,Punt Touchback,Patriots,1,10,23,20,"{'Panthers': 0, 'Patriots': 3}",0,11
+31,1,03:37,9,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 0, 'Patriots': 3}",0,10
+32,1,03:28,38,pass,Pass Complete (Big Play),Panthers,1,10,20,40,"{'Panthers': 0, 'Patriots': 3}",20,10
+33,1,02:50,9,pass,Pass Incomplete,Panthers,2,10,40,40,"{'Panthers': 0, 'Patriots': 3}",0,10
+34,1,02:41,44,pass,Pass Complete (Big Play),Panthers,1,10,40,60,"{'Panthers': 0, 'Patriots': 3}",20,11
+35,1,01:57,41,pass,Pass Complete,Panthers,2,10,60,60,"{'Panthers': 0, 'Patriots': 3}",0,11
+36,1,01:16,9,pass,Pass Incomplete,Panthers,3,10,60,60,"{'Panthers': 0, 'Patriots': 3}",0,11
+37,1,01:07,9,pass,Pass Incomplete,Panthers,4,10,60,60,"{'Panthers': 0, 'Patriots': 3}",0,11
+38,1,00:58,7,kick,Field Goal Missed,Panthers,1,10,60,25,"{'Panthers': 0, 'Patriots': 3}",0,11
+39,1,00:51,48,run,Run,Patriots,1,10,25,37,"{'Panthers': 0, 'Patriots': 3}",12,10
+40,1,00:03,8,pass,Pass Incomplete,Patriots,2,10,37,37,"{'Panthers': 0, 'Patriots': 3}",0,10
+41,2,15:00,49,run,Run,Patriots,1,10,37,54,"{'Panthers': 0, 'Patriots': 3}",17,10
+42,2,14:11,36,pass,Pass Complete,Patriots,2,10,54,54,"{'Panthers': 0, 'Patriots': 3}",0,11
+43,2,13:35,43,pass,Pass Complete,Patriots,3,10,54,54,"{'Panthers': 0, 'Patriots': 3}",0,11
+44,2,12:52,43,run,Run,Patriots,1,10,54,69,"{'Panthers': 0, 'Patriots': 3}",15,11
+45,2,12:09,9,pass,Pass Incomplete,Patriots,2,10,69,69,"{'Panthers': 0, 'Patriots': 3}",0,11
+46,2,12:00,50,pass,Pass Complete,Patriots,3,10,69,69,"{'Panthers': 0, 'Patriots': 3}",0,10
+47,2,11:10,40,run,Run,Patriots,1,10,69,80,"{'Panthers': 0, 'Patriots': 3}",11,10
+48,2,10:30,33,run,Run,Patriots,1,10,80,96,"{'Panthers': 0, 'Patriots': 3}",16,11
+49,2,09:57,50,pass,Pass Complete,Patriots,2,10,96,96,"{'Panthers': 0, 'Patriots': 3}",0,10
+50,2,09:07,40,pass,Pass Complete,Patriots,3,9,96,97,"{'Panthers': 0, 'Patriots': 3}",1,11
+51,2,08:27,36,pass,Pass Complete,Patriots,4,9,97,97,"{'Panthers': 0, 'Patriots': 3}",0,11
+52,2,07:51,9,kick,Field Goal Good,Patriots,1,10,97,25,"{'Panthers': 0, 'Patriots': 6}",0,12
+53,2,07:42,10,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 0, 'Patriots': 6}",0,10
+54,2,07:32,41,run,Run,Panthers,1,10,25,36,"{'Panthers': 0, 'Patriots': 6}",11,11
+55,2,06:51,42,run,Run,Panthers,1,10,36,48,"{'Panthers': 0, 'Patriots': 6}",12,11
+56,2,06:09,5,pass,Pass Incomplete,Panthers,2,10,48,48,"{'Panthers': 0, 'Patriots': 6}",0,11
+57,2,06:04,10,pass,Pass Incomplete,Panthers,3,10,48,48,"{'Panthers': 0, 'Patriots': 6}",0,11
+58,2,05:54,36,run,Run,Panthers,4,3,48,55,"{'Panthers': 0, 'Patriots': 6}",7,10
+59,2,05:18,6,kick,Field Goal Missed,Panthers,1,10,55,25,"{'Panthers': 0, 'Patriots': 6}",0,11
+60,2,05:12,45,pass,Pass Complete,Patriots,2,10,25,25,"{'Panthers': 0, 'Patriots': 6}",0,11
+61,2,04:27,43,pass,Pass Complete,Patriots,3,10,25,25,"{'Panthers': 0, 'Patriots': 6}",0,11
+62,2,03:44,6,pass,Pass Incomplete,Patriots,4,10,25,25,"{'Panthers': 0, 'Patriots': 6}",0,10
+63,2,03:38,8,punt,Punt Touchback,Patriots,1,10,25,20,"{'Panthers': 0, 'Patriots': 6}",0,10
+64,2,03:30,8,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 0, 'Patriots': 6}",0,11
+65,2,03:22,37,pass,Pass Complete (Big Play),Panthers,1,10,20,47,"{'Panthers': 0, 'Patriots': 6}",27,11
+66,2,02:45,5,pass,Pass Incomplete,Panthers,2,10,47,47,"{'Panthers': 0, 'Patriots': 6}",0,11
+67,2,02:40,51,pass,Pass Complete,Panthers,3,10,47,47,"{'Panthers': 0, 'Patriots': 6}",0,11
+68,2,01:49,6,pass,Pass Incomplete,Panthers,4,10,47,47,"{'Panthers': 0, 'Patriots': 6}",0,10
+69,2,01:43,7,punt,Punt Touchback,Panthers,1,10,47,20,"{'Panthers': 0, 'Patriots': 6}",0,11
+70,2,01:36,31,run,Run,Patriots,2,1,20,29,"{'Panthers': 0, 'Patriots': 6}",9,11
+71,2,01:05,8,pass,Pass Incomplete,Patriots,3,1,29,29,"{'Panthers': 0, 'Patriots': 6}",0,11
+72,2,00:57,37,run,Run,Patriots,1,10,29,36,"{'Panthers': 0, 'Patriots': 6}",7,12
+73,2,00:20,8,pass,Pass Incomplete,Patriots,2,10,36,36,"{'Panthers': 0, 'Patriots': 6}",0,11
+74,2,00:12,10,pass,Pass Incomplete,Patriots,3,10,36,36,"{'Panthers': 0, 'Patriots': 6}",0,11
+75,2,00:02,38,run,Run,Patriots,1,10,36,48,"{'Panthers': 0, 'Patriots': 6}",12,11
+76,3,15:00,52,pass,Pass Complete,Patriots,2,10,48,48,"{'Panthers': 0, 'Patriots': 6}",0,11
+77,3,14:08,47,run,Run,Patriots,1,10,48,60,"{'Panthers': 0, 'Patriots': 6}",12,10
+78,3,13:21,54,pass,Pass Complete,Patriots,2,10,60,60,"{'Panthers': 0, 'Patriots': 6}",0,11
+79,3,12:27,55,pass,Pass Complete,Patriots,3,9,60,61,"{'Panthers': 0, 'Patriots': 6}",1,11
+80,3,11:32,39,pass,Pass Complete,Patriots,4,8,61,62,"{'Panthers': 0, 'Patriots': 6}",1,11
+81,3,10:53,8,kick,Field Goal Good,Patriots,1,10,62,25,"{'Panthers': 0, 'Patriots': 9}",0,11
+82,3,10:45,55,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 0, 'Patriots': 9}",0,10
+83,3,09:50,53,pass,Pass Complete,Panthers,3,10,25,25,"{'Panthers': 0, 'Patriots': 9}",0,11
+84,3,08:57,41,run,Run,Panthers,4,5,25,30,"{'Panthers': 0, 'Patriots': 9}",5,11
+85,3,08:16,6,punt,Punt Touchback,Panthers,1,10,30,20,"{'Panthers': 0, 'Patriots': 9}",0,12
+86,3,08:10,7,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Panthers': 0, 'Patriots': 9}",0,11
+87,3,08:03,10,pass,Pass Incomplete,Patriots,3,10,20,20,"{'Panthers': 0, 'Patriots': 9}",0,11
+88,3,07:53,43,run,Run,Patriots,1,10,20,34,"{'Panthers': 0, 'Patriots': 9}",14,11
+89,3,07:10,6,pass,Pass Incomplete,Patriots,2,10,34,34,"{'Panthers': 0, 'Patriots': 9}",0,10
+90,3,07:04,41,pass,Pass Complete,Patriots,3,5,34,39,"{'Panthers': 0, 'Patriots': 9}",5,11
+91,3,06:23,6,pass,Pass Incomplete,Patriots,4,5,39,39,"{'Panthers': 0, 'Patriots': 9}",0,11
+92,3,06:17,8,punt,Punt Touchback,Patriots,1,10,39,20,"{'Panthers': 0, 'Patriots': 9}",0,12
+93,3,06:09,40,pass,Pass Complete,Panthers,2,5,20,25,"{'Panthers': 0, 'Patriots': 9}",5,10
+94,3,05:29,44,run,Run,Panthers,1,10,25,40,"{'Panthers': 0, 'Patriots': 9}",15,11
+95,3,04:45,37,run,Run,Panthers,1,10,40,52,"{'Panthers': 0, 'Patriots': 9}",12,11
+96,3,04:08,8,pass,Pass Incomplete,Panthers,2,10,52,52,"{'Panthers': 0, 'Patriots': 9}",0,11
+97,3,04:00,10,pass,Pass Incomplete,Panthers,3,10,52,52,"{'Panthers': 0, 'Patriots': 9}",0,10
+98,3,03:50,9,pass,Pass Incomplete,Panthers,4,10,52,52,"{'Panthers': 0, 'Patriots': 9}",0,11
+99,3,03:41,7,punt,Punt Touchback,Panthers,1,10,52,20,"{'Panthers': 0, 'Patriots': 9}",0,11
+100,3,03:34,51,pass,Pass Complete,Patriots,2,10,20,20,"{'Panthers': 0, 'Patriots': 9}",0,11
+101,3,02:43,43,pass,Pass Complete,Patriots,3,7,20,23,"{'Panthers': 0, 'Patriots': 9}",3,11
+102,3,02:00,7,pass,Pass Incomplete,Patriots,4,7,23,23,"{'Panthers': 0, 'Patriots': 9}",0,11
+103,3,01:53,7,punt,Punt Touchback,Patriots,1,10,23,20,"{'Panthers': 0, 'Patriots': 9}",0,11
+104,3,01:46,8,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 0, 'Patriots': 9}",0,10
+105,3,01:38,50,run,Run,Panthers,1,10,20,36,"{'Panthers': 0, 'Patriots': 9}",16,11
+106,3,00:48,35,run,Run,Panthers,1,10,36,47,"{'Panthers': 0, 'Patriots': 9}",11,11
+107,3,00:13,10,pass,Pass Incomplete,Panthers,2,10,47,47,"{'Panthers': 0, 'Patriots': 9}",0,10
+108,3,00:03,32,run,Run,Panthers,1,10,47,63,"{'Panthers': 0, 'Patriots': 9}",16,11
+109,4,15:00,10,pass,Pass Incomplete,Panthers,2,10,63,63,"{'Panthers': 0, 'Patriots': 9}",0,11
+110,4,14:50,47,pass,Pass Complete,Panthers,3,10,63,63,"{'Panthers': 0, 'Patriots': 9}",0,11
+111,4,14:03,6,pass,Pass Incomplete,Panthers,4,10,63,63,"{'Panthers': 0, 'Patriots': 9}",0,11
+112,4,13:57,8,kick,Field Goal Missed,Panthers,1,10,63,25,"{'Panthers': 0, 'Patriots': 9}",0,11
+113,4,13:49,8,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Panthers': 0, 'Patriots': 9}",0,11
+114,4,13:41,35,run,Run,Patriots,1,10,25,42,"{'Panthers': 0, 'Patriots': 9}",17,11
+115,4,13:06,6,pass,Pass Incomplete,Patriots,2,10,42,42,"{'Panthers': 0, 'Patriots': 9}",0,10
+116,4,13:00,5,pass,Pass Incomplete,Patriots,3,10,42,42,"{'Panthers': 0, 'Patriots': 9}",0,11
+117,4,12:55,44,run,Run,Patriots,1,10,42,56,"{'Panthers': 0, 'Patriots': 9}",14,10
+118,4,12:11,30,run,Run,Patriots,2,3,56,63,"{'Panthers': 0, 'Patriots': 9}",7,11
+119,4,11:41,5,pass,Pass Incomplete,Patriots,3,3,63,63,"{'Panthers': 0, 'Patriots': 9}",0,12
+120,4,11:36,47,pass,Pass Complete,Patriots,4,3,63,63,"{'Panthers': 0, 'Patriots': 9}",0,12
+121,4,10:49,8,kick,Field Goal Missed,Patriots,1,10,63,25,"{'Panthers': 0, 'Patriots': 9}",0,11
+122,4,10:41,30,run,Run,Panthers,2,5,25,30,"{'Panthers': 0, 'Patriots': 9}",5,11
+123,4,10:11,7,pass,Pass Incomplete,Panthers,3,5,30,30,"{'Panthers': 0, 'Patriots': 9}",0,11
+124,4,10:04,10,pass,Pass Incomplete,Panthers,4,5,30,30,"{'Panthers': 0, 'Patriots': 9}",0,11
+125,4,09:54,5,punt,Punt Touchback,Panthers,1,10,30,20,"{'Panthers': 0, 'Patriots': 9}",0,11
+126,4,09:49,38,run,Run,Patriots,1,10,20,30,"{'Panthers': 0, 'Patriots': 9}",10,11
+127,4,09:11,7,pass,Pass Incomplete,Patriots,2,10,30,30,"{'Panthers': 0, 'Patriots': 9}",0,11
+128,4,09:04,10,pass,Pass Incomplete,Patriots,3,10,30,30,"{'Panthers': 0, 'Patriots': 9}",0,11
+129,4,08:54,49,run,Run,Patriots,1,10,30,42,"{'Panthers': 0, 'Patriots': 9}",12,10
+130,4,08:05,44,pass,Pass Complete (Big Play),Patriots,1,10,42,75,"{'Panthers': 0, 'Patriots': 9}",33,11
+131,4,07:21,9,pass,Pass Incomplete,Patriots,2,10,75,75,"{'Panthers': 0, 'Patriots': 9}",0,10
+132,4,07:12,32,run,Run,Patriots,3,1,75,84,"{'Panthers': 0, 'Patriots': 9}",9,10
+133,4,06:40,49,pass,Pass Complete,Patriots,4,1,84,84,"{'Panthers': 0, 'Patriots': 9}",0,12
+134,4,05:51,50,run,Run,Patriots,1,10,84,93,"{'Panthers': 0, 'Patriots': 9}",9,22
+135,4,05:01,6,pass,Pass Incomplete,Patriots,2,10,93,93,"{'Panthers': 0, 'Patriots': 9}",0,11
+136,4,04:55,50,run,Run,Patriots,1,10,93,25,"{'Panthers': 0, 'Patriots': 16}",11,10
+137,4,04:05,36,run,Run,Panthers,1,10,25,40,"{'Panthers': 0, 'Patriots': 16}",15,11
+138,4,03:29,33,run,Run,Panthers,1,10,40,60,"{'Panthers': 0, 'Patriots': 16}",20,10
+139,4,02:56,51,pass,Pass Complete (Big Play),Panthers,1,10,60,86,"{'Panthers': 0, 'Patriots': 16}",26,10
+140,4,02:05,5,pass,Pass Incomplete,Panthers,2,10,86,86,"{'Panthers': 0, 'Patriots': 16}",0,11
+141,4,02:00,46,run,Run,Panthers,1,10,86,25,"{'Panthers': 7, 'Patriots': 16}",15,11
+142,4,01:14,54,pass,Pass Complete,Patriots,2,10,25,25,"{'Panthers': 7, 'Patriots': 16}",0,11
+143,4,00:20,7,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Panthers': 7, 'Patriots': 16}",0,11
+144,4,00:13,35,run,Run,Patriots,4,1,25,34,"{'Panthers': 7, 'Patriots': 16}",9,10

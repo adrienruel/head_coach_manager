@@ -1,0 +1,147 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Raiders': 0, 'Saints': 0}",0,10
+2,1,14:54,39,run,Run,Raiders,1,10,25,37,"{'Raiders': 0, 'Saints': 0}",12,10
+3,1,14:15,48,run,Run,Raiders,1,10,37,53,"{'Raiders': 0, 'Saints': 0}",16,10
+4,1,13:27,42,run,Run,Raiders,1,10,53,64,"{'Raiders': 0, 'Saints': 0}",11,10
+5,1,12:45,30,run,Run,Raiders,1,10,64,75,"{'Raiders': 0, 'Saints': 0}",11,10
+6,1,12:15,5,pass,Pass Incomplete,Raiders,2,10,75,75,"{'Raiders': 0, 'Saints': 0}",0,10
+7,1,12:10,7,pass,Pass Incomplete,Raiders,3,10,75,75,"{'Raiders': 0, 'Saints': 0}",0,11
+8,1,12:03,7,pass,Pass Incomplete,Raiders,4,10,75,75,"{'Raiders': 0, 'Saints': 0}",0,10
+9,1,11:56,5,kick,Field Goal Good,Raiders,1,10,75,25,"{'Raiders': 3, 'Saints': 0}",0,10
+10,1,11:51,37,pass,Pass Complete,Saints,2,10,25,25,"{'Raiders': 3, 'Saints': 0}",0,11
+11,1,11:14,5,pass,Pass Incomplete,Saints,3,10,25,25,"{'Raiders': 3, 'Saints': 0}",0,11
+12,1,11:09,43,run,Run,Saints,1,10,25,42,"{'Raiders': 3, 'Saints': 0}",17,11
+13,1,10:26,8,pass,Pass Incomplete,Saints,2,10,42,42,"{'Raiders': 3, 'Saints': 0}",0,10
+14,1,10:18,7,pass,Pass Incomplete,Saints,3,10,42,42,"{'Raiders': 3, 'Saints': 0}",0,11
+15,1,10:11,47,pass,Pass Complete,Saints,4,10,42,42,"{'Raiders': 3, 'Saints': 0}",0,11
+16,1,09:24,7,punt,Punt Touchback,Saints,1,10,42,20,"{'Raiders': 3, 'Saints': 0}",0,11
+17,1,09:17,7,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,11
+18,1,09:10,8,pass,Pass Incomplete,Raiders,3,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,11
+19,1,09:02,8,pass,Pass Incomplete,Raiders,4,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,10
+20,1,08:54,7,punt,Punt Touchback,Raiders,1,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,11
+21,1,08:47,45,pass,Pass Complete,Saints,2,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,10
+22,1,08:02,37,run,Run,Saints,1,10,20,36,"{'Raiders': 3, 'Saints': 0}",16,10
+23,1,07:25,46,pass,Pass Complete,Saints,2,10,36,36,"{'Raiders': 3, 'Saints': 0}",0,11
+24,1,06:39,8,pass,Pass Incomplete,Saints,3,10,36,36,"{'Raiders': 3, 'Saints': 0}",0,11
+25,1,06:31,39,pass,Pass Complete,Saints,4,10,36,36,"{'Raiders': 3, 'Saints': 0}",0,10
+26,1,05:52,9,punt,Punt Touchback,Saints,1,10,36,20,"{'Raiders': 3, 'Saints': 0}",0,11
+27,1,05:43,9,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,11
+28,1,05:34,40,pass,Pass Complete,Raiders,3,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,10
+29,1,04:54,9,pass,Pass Incomplete,Raiders,4,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,10
+30,1,04:45,5,punt,Punt Touchback,Raiders,1,10,20,20,"{'Raiders': 3, 'Saints': 0}",0,11
+31,1,04:40,30,run,Run,Saints,1,10,20,37,"{'Raiders': 3, 'Saints': 0}",17,11
+32,1,04:10,36,pass,Pass Complete,Saints,2,10,37,37,"{'Raiders': 3, 'Saints': 0}",0,10
+33,1,03:34,46,pass,Pass Complete,Saints,3,10,37,37,"{'Raiders': 3, 'Saints': 0}",0,11
+34,1,02:48,35,pass,Pass Complete,Saints,4,10,37,37,"{'Raiders': 3, 'Saints': 0}",0,10
+35,1,02:13,7,punt,Punt Touchback,Saints,1,10,37,20,"{'Raiders': 3, 'Saints': 0}",0,11
+36,1,02:06,42,pass,Pass Complete,Raiders,2,8,20,22,"{'Raiders': 3, 'Saints': 0}",2,11
+37,1,01:24,46,pass,Pass Complete (Big Play),Raiders,1,10,22,41,"{'Raiders': 3, 'Saints': 0}",19,12
+38,1,00:38,8,pass,Pass Incomplete,Raiders,2,10,41,41,"{'Raiders': 3, 'Saints': 0}",0,11
+39,1,00:30,7,pass,Pass Incomplete,Raiders,3,10,41,41,"{'Raiders': 3, 'Saints': 0}",0,11
+40,1,00:23,50,run,Run,Raiders,1,10,41,55,"{'Raiders': 3, 'Saints': 0}",14,11
+41,2,15:00,32,run,Run,Raiders,1,10,55,67,"{'Raiders': 3, 'Saints': 0}",12,11
+42,2,14:28,10,pass,Pass Incomplete,Raiders,2,10,67,67,"{'Raiders': 3, 'Saints': 0}",0,11
+43,2,14:18,36,run,Run,Raiders,3,2,67,75,"{'Raiders': 3, 'Saints': 0}",8,10
+44,2,13:42,50,run,Run,Raiders,1,10,75,84,"{'Raiders': 3, 'Saints': 0}",9,12
+45,2,12:52,38,pass,Pass Complete,Raiders,2,10,84,84,"{'Raiders': 3, 'Saints': 0}",0,11
+46,2,12:14,5,pass,Pass Incomplete,Raiders,3,10,84,84,"{'Raiders': 3, 'Saints': 0}",0,10
+47,2,12:09,34,run,Run,Raiders,1,10,84,98,"{'Raiders': 3, 'Saints': 0}",14,11
+48,2,11:35,38,run,Run,Raiders,1,10,98,25,"{'Raiders': 10, 'Saints': 0}",13,11
+49,2,10:57,8,pass,Pass Incomplete,Saints,2,10,25,25,"{'Raiders': 10, 'Saints': 0}",0,11
+50,2,10:49,42,pass,Pass Complete,Saints,3,10,25,25,"{'Raiders': 10, 'Saints': 0}",0,11
+51,2,10:07,10,pass,Pass Incomplete,Saints,4,10,25,25,"{'Raiders': 10, 'Saints': 0}",0,11
+52,2,09:57,10,punt,Punt Touchback,Saints,1,10,25,20,"{'Raiders': 10, 'Saints': 0}",0,11
+53,2,09:47,52,pass,Pass Complete,Raiders,2,8,20,22,"{'Raiders': 10, 'Saints': 0}",2,11
+54,2,08:55,50,run,Run,Raiders,1,10,22,33,"{'Raiders': 10, 'Saints': 0}",11,11
+55,2,08:05,47,pass,Pass Complete (Big Play),Raiders,1,10,33,48,"{'Raiders': 10, 'Saints': 0}",15,11
+56,2,07:18,9,pass,Pass Incomplete,Raiders,2,10,48,48,"{'Raiders': 10, 'Saints': 0}",0,11
+57,2,07:09,8,pass,Pass Incomplete,Raiders,3,10,48,48,"{'Raiders': 10, 'Saints': 0}",0,10
+58,2,07:01,10,pass,Pass Incomplete,Raiders,4,10,48,48,"{'Raiders': 10, 'Saints': 0}",0,10
+59,2,06:51,6,punt,Punt Touchback,Raiders,1,10,48,20,"{'Raiders': 10, 'Saints': 0}",0,10
+60,2,06:45,33,run,Run,Saints,1,10,20,32,"{'Raiders': 10, 'Saints': 0}",12,10
+61,2,06:12,9,pass,Pass Incomplete,Saints,2,10,32,32,"{'Raiders': 10, 'Saints': 0}",0,11
+62,2,06:03,38,pass,Pass Complete,Saints,3,10,32,32,"{'Raiders': 10, 'Saints': 0}",0,11
+63,2,05:25,9,pass,Pass Incomplete,Saints,4,10,32,32,"{'Raiders': 10, 'Saints': 0}",0,10
+64,2,05:16,8,punt,Punt Touchback,Saints,1,10,32,20,"{'Raiders': 10, 'Saints': 0}",0,11
+65,2,05:08,7,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Raiders': 10, 'Saints': 0}",0,11
+66,2,05:01,31,run,Run,Raiders,1,10,20,35,"{'Raiders': 10, 'Saints': 0}",15,10
+67,2,04:30,44,pass,Pass Complete,Raiders,2,10,35,35,"{'Raiders': 10, 'Saints': 0}",0,10
+68,2,03:46,10,pass,Pass Incomplete,Raiders,3,10,35,35,"{'Raiders': 10, 'Saints': 0}",0,11
+69,2,03:36,50,pass,Pass Complete,Raiders,4,10,35,35,"{'Raiders': 10, 'Saints': 0}",0,11
+70,2,02:46,10,punt,Punt Touchback,Raiders,1,10,35,20,"{'Raiders': 10, 'Saints': 0}",0,10
+71,2,02:36,9,pass,Pass Incomplete,Saints,2,10,20,20,"{'Raiders': 10, 'Saints': 0}",0,10
+72,2,02:27,41,pass,Pass Complete,Saints,3,10,20,20,"{'Raiders': 10, 'Saints': 0}",0,11
+73,2,01:46,40,run,Run,Saints,1,10,20,33,"{'Raiders': 10, 'Saints': 0}",13,10
+74,2,01:06,33,run,Run,Saints,1,10,33,50,"{'Raiders': 10, 'Saints': 0}",17,11
+75,2,00:33,31,run,Run,Saints,1,10,50,61,"{'Raiders': 10, 'Saints': 0}",11,11
+76,2,00:02,44,pass,Pass Complete,Saints,2,10,61,61,"{'Raiders': 10, 'Saints': 0}",0,11
+77,3,15:00,36,run,Run,Saints,1,10,61,76,"{'Raiders': 10, 'Saints': 0}",15,10
+78,3,14:24,9,pass,Pass Incomplete,Saints,2,10,76,76,"{'Raiders': 10, 'Saints': 0}",0,11
+79,3,14:15,43,run,Run,Saints,1,10,76,90,"{'Raiders': 10, 'Saints': 0}",14,11
+80,3,13:32,38,pass,Pass Complete,Saints,2,10,90,90,"{'Raiders': 10, 'Saints': 0}",0,11
+81,3,12:54,8,pass,Pass Incomplete,Saints,3,10,90,90,"{'Raiders': 10, 'Saints': 0}",0,11
+82,3,12:46,46,run,Run,Saints,1,10,90,25,"{'Raiders': 10, 'Saints': 7}",13,11
+83,3,12:00,6,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Raiders': 10, 'Saints': 7}",0,11
+84,3,11:54,44,run,Run,Raiders,1,10,25,38,"{'Raiders': 10, 'Saints': 7}",13,11
+85,3,11:10,51,pass,Pass Complete,Raiders,2,10,38,38,"{'Raiders': 10, 'Saints': 7}",0,11
+86,3,10:19,48,pass,Pass Complete (Big Play),Raiders,1,10,38,57,"{'Raiders': 10, 'Saints': 7}",19,11
+87,3,09:31,52,pass,Pass Complete,Raiders,2,10,57,57,"{'Raiders': 10, 'Saints': 7}",0,11
+88,3,08:39,35,run,Run,Raiders,3,2,57,65,"{'Raiders': 10, 'Saints': 7}",8,11
+89,3,08:04,5,pass,Pass Incomplete,Raiders,4,2,65,65,"{'Raiders': 10, 'Saints': 7}",0,12
+90,3,07:59,50,run,Run,Raiders,1,10,65,71,"{'Raiders': 10, 'Saints': 7}",6,12
+91,3,07:09,30,run,Run,Raiders,1,10,71,82,"{'Raiders': 10, 'Saints': 7}",11,11
+92,3,06:39,7,pass,Pass Incomplete,Raiders,2,10,82,82,"{'Raiders': 10, 'Saints': 7}",0,11
+93,3,06:32,31,run,Run,Raiders,1,10,82,95,"{'Raiders': 10, 'Saints': 7}",13,11
+94,3,06:01,46,run,Run,Raiders,1,10,95,25,"{'Raiders': 17, 'Saints': 7}",5,10
+95,3,05:15,6,pass,Pass Incomplete,Saints,2,10,25,25,"{'Raiders': 17, 'Saints': 7}",0,11
+96,3,05:09,5,pass,Pass Incomplete,Saints,3,10,25,25,"{'Raiders': 17, 'Saints': 7}",0,11
+97,3,05:04,9,pass,Pass Incomplete,Saints,4,10,25,25,"{'Raiders': 17, 'Saints': 7}",0,11
+98,3,04:55,8,punt,Punt Touchback,Saints,1,10,25,20,"{'Raiders': 17, 'Saints': 7}",0,11
+99,3,04:47,10,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Raiders': 17, 'Saints': 7}",0,10
+100,3,04:37,39,pass,Pass Complete,Raiders,3,10,20,20,"{'Raiders': 17, 'Saints': 7}",0,10
+101,3,03:58,33,run,Run,Raiders,1,10,20,30,"{'Raiders': 17, 'Saints': 7}",10,11
+102,3,03:25,51,pass,Pass Complete,Raiders,2,10,30,30,"{'Raiders': 17, 'Saints': 7}",0,10
+103,3,02:34,39,run,Run,Raiders,1,10,30,42,"{'Raiders': 17, 'Saints': 7}",12,10
+104,3,01:55,47,pass,Pass Complete,Raiders,2,10,42,42,"{'Raiders': 17, 'Saints': 7}",0,11
+105,3,01:08,55,pass,Pass Complete (Big Play),Raiders,1,10,42,80,"{'Raiders': 17, 'Saints': 7}",38,11
+106,3,00:13,42,pass,Pass Complete,Raiders,2,6,80,84,"{'Raiders': 17, 'Saints': 7}",4,10
+107,4,15:00,47,pass,Pass Complete,Raiders,3,6,84,84,"{'Raiders': 17, 'Saints': 7}",0,11
+108,4,14:13,50,pass,Pass Complete,Raiders,4,6,84,84,"{'Raiders': 17, 'Saints': 7}",0,12
+109,4,13:23,8,kick,Field Goal Good,Raiders,1,10,84,25,"{'Raiders': 20, 'Saints': 7}",0,11
+110,4,13:15,38,pass,Pass Complete,Saints,2,10,25,25,"{'Raiders': 20, 'Saints': 7}",0,11
+111,4,12:37,8,pass,Pass Incomplete,Saints,3,10,25,25,"{'Raiders': 20, 'Saints': 7}",0,11
+112,4,12:29,35,pass,Pass Complete,Saints,4,10,25,25,"{'Raiders': 20, 'Saints': 7}",0,11
+113,4,11:54,7,punt,Punt Touchback,Saints,1,10,25,20,"{'Raiders': 20, 'Saints': 7}",0,11
+114,4,11:47,42,run,Run,Raiders,1,10,20,32,"{'Raiders': 20, 'Saints': 7}",12,11
+115,4,11:05,38,run,Run,Raiders,1,10,32,42,"{'Raiders': 20, 'Saints': 7}",10,10
+116,4,10:27,8,pass,Pass Incomplete,Raiders,2,10,42,42,"{'Raiders': 20, 'Saints': 7}",0,11
+117,4,10:19,49,run,Run,Raiders,1,10,42,58,"{'Raiders': 20, 'Saints': 7}",16,10
+118,4,09:30,10,pass,Pass Incomplete,Raiders,2,10,58,58,"{'Raiders': 20, 'Saints': 7}",0,10
+119,4,09:20,31,run,Run,Raiders,3,2,58,66,"{'Raiders': 20, 'Saints': 7}",8,11
+120,4,08:49,9,pass,Pass Incomplete,Raiders,4,2,66,66,"{'Raiders': 20, 'Saints': 7}",0,11
+121,4,08:40,42,run,Run,Raiders,1,10,66,82,"{'Raiders': 20, 'Saints': 7}",16,22
+122,4,07:58,5,pass,Pass Incomplete,Raiders,2,10,82,82,"{'Raiders': 20, 'Saints': 7}",0,10
+123,4,07:53,39,run,Run,Raiders,1,10,82,98,"{'Raiders': 20, 'Saints': 7}",16,11
+124,4,07:14,41,pass,Pass Complete (Big Play),Raiders,1,10,98,25,"{'Raiders': 27, 'Saints': 7}",28,10
+125,4,06:33,47,run,Run,Saints,1,10,25,39,"{'Raiders': 27, 'Saints': 7}",14,11
+126,4,05:46,10,pass,Pass Incomplete,Saints,2,10,39,39,"{'Raiders': 27, 'Saints': 7}",0,11
+127,4,05:36,6,pass,Pass Incomplete,Saints,3,10,39,39,"{'Raiders': 27, 'Saints': 7}",0,11
+128,4,05:30,31,run,Run,Saints,1,10,39,52,"{'Raiders': 27, 'Saints': 7}",13,11
+129,4,04:59,33,run,Run,Saints,1,10,52,67,"{'Raiders': 27, 'Saints': 7}",15,11
+130,4,04:26,8,pass,Pass Incomplete,Saints,2,10,67,67,"{'Raiders': 27, 'Saints': 7}",0,11
+131,4,04:18,5,pass,Pass Incomplete,Saints,3,10,67,67,"{'Raiders': 27, 'Saints': 7}",0,11
+132,4,04:13,37,pass,Pass Complete,Saints,4,8,67,69,"{'Raiders': 27, 'Saints': 7}",2,11
+133,4,03:36,5,kick,Field Goal Good,Saints,1,10,69,25,"{'Raiders': 27, 'Saints': 10}",0,11
+134,4,03:31,5,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Raiders': 27, 'Saints': 10}",0,11
+135,4,03:26,39,run,Run,Raiders,3,2,25,33,"{'Raiders': 27, 'Saints': 10}",8,11
+136,4,02:47,6,pass,Pass Incomplete,Raiders,4,2,33,33,"{'Raiders': 27, 'Saints': 10}",0,12
+137,4,02:41,36,run,Run,Raiders,1,10,33,40,"{'Raiders': 27, 'Saints': 10}",7,12
+138,4,02:05,7,pass,Pass Incomplete,Raiders,2,10,40,40,"{'Raiders': 27, 'Saints': 10}",0,10
+139,4,01:58,8,pass,Pass Incomplete,Raiders,3,10,40,40,"{'Raiders': 27, 'Saints': 10}",0,11
+140,4,01:50,5,pass,Pass Incomplete,Raiders,4,10,40,40,"{'Raiders': 27, 'Saints': 10}",0,11
+141,4,01:45,9,punt,Punt Touchback,Raiders,1,10,40,20,"{'Raiders': 27, 'Saints': 10}",0,11
+142,4,01:36,9,pass,Pass Incomplete,Saints,2,10,20,20,"{'Raiders': 27, 'Saints': 10}",0,10
+143,4,01:27,35,run,Run,Saints,1,10,20,35,"{'Raiders': 27, 'Saints': 10}",15,11
+144,4,00:52,5,pass,Pass Incomplete,Saints,2,10,35,35,"{'Raiders': 27, 'Saints': 10}",0,11
+145,4,00:47,8,pass,Pass Incomplete,Saints,3,10,35,35,"{'Raiders': 27, 'Saints': 10}",0,11
+146,4,00:39,48,run,Run,Saints,1,10,35,46,"{'Raiders': 27, 'Saints': 10}",11,11

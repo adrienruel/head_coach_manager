@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,51,pass,Pass Complete,Jets,2,10,25,25,"{'Jets': 0, 'Patriots': 0}",0,10
+2,1,14:09,7,pass,Pass Incomplete,Jets,3,10,25,25,"{'Jets': 0, 'Patriots': 0}",0,10
+3,1,14:02,46,pass,Pass Complete (Big Play),Jets,1,10,25,48,"{'Jets': 0, 'Patriots': 0}",23,10
+4,1,13:16,5,pass,Pass Incomplete,Jets,2,10,48,48,"{'Jets': 0, 'Patriots': 0}",0,11
+5,1,13:11,5,pass,Pass Incomplete,Jets,3,10,48,48,"{'Jets': 0, 'Patriots': 0}",0,10
+6,1,13:06,37,pass,Pass Complete,Jets,4,10,48,48,"{'Jets': 0, 'Patriots': 0}",0,10
+7,1,12:29,9,punt,Punt Touchback,Jets,1,10,48,20,"{'Jets': 0, 'Patriots': 0}",0,10
+8,1,12:20,43,run,Run,Patriots,2,10,20,20,"{'Jets': 0, 'Patriots': 0}",0,11
+9,1,11:37,46,pass,Pass Complete,Patriots,3,10,20,20,"{'Jets': 0, 'Patriots': 0}",0,11
+10,1,10:51,49,pass,Pass Complete (Big Play),Patriots,1,10,20,39,"{'Jets': 0, 'Patriots': 0}",19,11
+11,1,10:02,34,run,Run,Patriots,1,10,39,52,"{'Jets': 0, 'Patriots': 0}",13,11
+12,1,09:28,7,pass,Pass Incomplete,Patriots,2,10,52,52,"{'Jets': 0, 'Patriots': 0}",0,11
+13,1,09:21,47,run,Run,Patriots,3,1,52,61,"{'Jets': 0, 'Patriots': 0}",9,11
+14,1,08:34,35,run,Run,Patriots,1,10,61,72,"{'Jets': 0, 'Patriots': 0}",11,22
+15,1,07:59,37,pass,Pass Complete (Big Play),Patriots,1,10,72,92,"{'Jets': 0, 'Patriots': 0}",20,10
+16,1,07:22,7,pass,Pass Incomplete,Patriots,2,10,92,92,"{'Jets': 0, 'Patriots': 0}",0,10
+17,1,07:15,55,pass,Pass Complete,Patriots,3,10,92,92,"{'Jets': 0, 'Patriots': 0}",0,11
+18,1,06:20,38,pass,Pass Complete,Patriots,4,9,92,93,"{'Jets': 0, 'Patriots': 0}",1,10
+19,1,05:42,6,kick,Field Goal Good,Patriots,1,10,93,25,"{'Jets': 0, 'Patriots': 3}",0,11
+20,1,05:36,36,run,Run,Jets,1,10,25,41,"{'Jets': 0, 'Patriots': 3}",16,11
+21,1,05:00,10,pass,Pass Incomplete,Jets,2,10,41,41,"{'Jets': 0, 'Patriots': 3}",0,11
+22,1,04:50,38,run,Run,Jets,1,10,41,57,"{'Jets': 0, 'Patriots': 3}",16,10
+23,1,04:12,32,run,Run,Jets,1,10,57,67,"{'Jets': 0, 'Patriots': 3}",10,11
+24,1,03:40,7,pass,Pass Incomplete,Jets,2,10,67,67,"{'Jets': 0, 'Patriots': 3}",0,11
+25,1,03:33,42,run,Run,Jets,1,10,67,80,"{'Jets': 0, 'Patriots': 3}",13,11
+26,1,02:51,9,pass,Pass Incomplete,Jets,2,10,80,80,"{'Jets': 0, 'Patriots': 3}",0,11
+27,1,02:42,36,pass,Pass Complete,Jets,3,10,80,80,"{'Jets': 0, 'Patriots': 3}",0,11
+28,1,02:06,9,pass,Pass Incomplete,Jets,4,10,80,80,"{'Jets': 0, 'Patriots': 3}",0,11
+29,1,01:57,9,kick,Field Goal Good,Jets,1,10,80,25,"{'Jets': 3, 'Patriots': 3}",0,11
+30,1,01:48,42,run,Run,Patriots,2,1,25,34,"{'Jets': 3, 'Patriots': 3}",9,11
+31,1,01:06,5,pass,Pass Incomplete,Patriots,3,1,34,34,"{'Jets': 3, 'Patriots': 3}",0,22
+32,1,01:01,45,run,Run,Patriots,1,10,34,47,"{'Jets': 3, 'Patriots': 3}",13,11
+33,1,00:16,40,pass,Pass Complete,Patriots,2,10,47,47,"{'Jets': 3, 'Patriots': 3}",0,10
+34,2,15:00,49,pass,Pass Complete,Patriots,3,8,47,49,"{'Jets': 3, 'Patriots': 3}",2,11
+35,2,14:11,49,run,Run,Patriots,4,1,49,56,"{'Jets': 3, 'Patriots': 3}",7,11
+36,2,13:22,44,run,Run,Patriots,1,10,56,68,"{'Jets': 3, 'Patriots': 3}",12,11
+37,2,12:38,6,pass,Pass Incomplete,Patriots,2,10,68,68,"{'Jets': 3, 'Patriots': 3}",0,10
+38,2,12:32,7,pass,Pass Incomplete,Patriots,3,10,68,68,"{'Jets': 3, 'Patriots': 3}",0,10
+39,2,12:25,37,pass,Pass Complete (Big Play),Patriots,1,10,68,25,"{'Jets': 3, 'Patriots': 10}",37,11
+40,2,11:48,34,run,Run,Jets,2,5,25,30,"{'Jets': 3, 'Patriots': 10}",5,10
+41,2,11:14,9,pass,Pass Incomplete,Jets,3,5,30,30,"{'Jets': 3, 'Patriots': 10}",0,11
+42,2,11:05,45,pass,Pass Complete,Jets,4,5,30,30,"{'Jets': 3, 'Patriots': 10}",0,11
+43,2,10:20,6,punt,Punt Touchback,Jets,1,10,30,20,"{'Jets': 3, 'Patriots': 10}",0,11
+44,2,10:14,43,run,Run,Patriots,2,6,20,24,"{'Jets': 3, 'Patriots': 10}",4,11
+45,2,09:31,52,pass,Pass Complete,Patriots,3,6,24,24,"{'Jets': 3, 'Patriots': 10}",0,12
+46,2,08:39,9,pass,Pass Incomplete,Patriots,4,6,24,24,"{'Jets': 3, 'Patriots': 10}",0,11
+47,2,08:30,10,punt,Punt Touchback,Patriots,1,10,24,20,"{'Jets': 3, 'Patriots': 10}",0,12
+48,2,08:20,10,pass,Pass Incomplete,Jets,2,10,20,20,"{'Jets': 3, 'Patriots': 10}",0,10
+49,2,08:10,51,pass,Pass Complete,Jets,3,2,20,28,"{'Jets': 3, 'Patriots': 10}",8,11
+50,2,07:19,38,run,Run,Jets,1,10,28,40,"{'Jets': 3, 'Patriots': 10}",12,11
+51,2,06:41,36,pass,Pass Complete (Big Play),Jets,1,10,40,60,"{'Jets': 3, 'Patriots': 10}",20,10
+52,2,06:05,45,pass,Pass Complete,Jets,2,10,60,60,"{'Jets': 3, 'Patriots': 10}",0,11
+53,2,05:20,9,pass,Pass Incomplete,Jets,3,10,60,60,"{'Jets': 3, 'Patriots': 10}",0,11
+54,2,05:11,45,pass,Pass Complete,Jets,4,8,60,62,"{'Jets': 3, 'Patriots': 10}",2,10
+55,2,04:26,10,kick,Field Goal Good,Jets,1,10,62,25,"{'Jets': 6, 'Patriots': 10}",0,11
+56,2,04:16,31,run,Run,Patriots,2,3,25,32,"{'Jets': 6, 'Patriots': 10}",7,10
+57,2,03:45,44,run,Run,Patriots,1,10,32,43,"{'Jets': 6, 'Patriots': 10}",11,11
+58,2,03:01,33,run,Run,Patriots,2,4,43,49,"{'Jets': 6, 'Patriots': 10}",6,11
+59,2,02:28,43,run,Run,Patriots,1,10,49,56,"{'Jets': 6, 'Patriots': 10}",7,11
+60,2,01:45,5,pass,Pass Incomplete,Patriots,2,10,56,56,"{'Jets': 6, 'Patriots': 10}",0,10
+61,2,01:40,36,pass,Pass Complete,Patriots,3,9,56,57,"{'Jets': 6, 'Patriots': 10}",1,11
+62,2,01:04,35,run,Run,Patriots,1,10,57,67,"{'Jets': 6, 'Patriots': 10}",10,12
+63,2,00:29,5,pass,Pass Incomplete,Patriots,2,10,67,67,"{'Jets': 6, 'Patriots': 10}",0,10
+64,2,00:24,35,run,Run,Patriots,3,5,67,72,"{'Jets': 6, 'Patriots': 10}",5,11
+65,3,15:00,49,pass,Pass Complete,Patriots,4,4,72,73,"{'Jets': 6, 'Patriots': 10}",1,11
+66,3,14:11,5,kick,Field Goal Good,Patriots,1,10,73,25,"{'Jets': 6, 'Patriots': 13}",0,12
+67,3,14:06,39,run,Run,Jets,1,10,25,40,"{'Jets': 6, 'Patriots': 13}",15,11
+68,3,13:27,45,pass,Pass Complete,Jets,2,10,40,40,"{'Jets': 6, 'Patriots': 13}",0,11
+69,3,12:42,5,pass,Pass Incomplete,Jets,3,10,40,40,"{'Jets': 6, 'Patriots': 13}",0,10
+70,3,12:37,6,pass,Pass Incomplete,Jets,4,10,40,40,"{'Jets': 6, 'Patriots': 13}",0,10
+71,3,12:31,10,punt,Punt Touchback,Jets,1,10,40,20,"{'Jets': 6, 'Patriots': 13}",0,10
+72,3,12:21,9,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Jets': 6, 'Patriots': 13}",0,11
+73,3,12:12,38,run,Run,Patriots,3,6,20,24,"{'Jets': 6, 'Patriots': 13}",4,10
+74,3,11:34,7,pass,Pass Incomplete,Patriots,4,6,24,24,"{'Jets': 6, 'Patriots': 13}",0,12
+75,3,11:27,8,punt,Punt Touchback,Patriots,1,10,24,20,"{'Jets': 6, 'Patriots': 13}",0,11
+76,3,11:19,5,pass,Pass Incomplete,Jets,2,10,20,20,"{'Jets': 6, 'Patriots': 13}",0,11
+77,3,11:14,41,run,Run,Jets,1,10,20,37,"{'Jets': 6, 'Patriots': 13}",17,10
+78,3,10:33,38,run,Run,Jets,1,10,37,53,"{'Jets': 6, 'Patriots': 13}",16,11
+79,3,09:55,6,pass,Pass Incomplete,Jets,2,10,53,53,"{'Jets': 6, 'Patriots': 13}",0,11
+80,3,09:49,53,pass,Pass Complete,Jets,3,10,53,53,"{'Jets': 6, 'Patriots': 13}",0,11
+81,3,08:56,32,run,Run,Jets,1,10,53,68,"{'Jets': 6, 'Patriots': 13}",15,11
+82,3,08:24,37,pass,Pass Complete (Big Play),Jets,1,10,68,25,"{'Jets': 13, 'Patriots': 13}",38,11
+83,3,07:47,42,run,Run,Patriots,2,3,25,32,"{'Jets': 13, 'Patriots': 13}",7,11
+84,3,07:05,42,pass,Pass Complete,Patriots,3,3,32,32,"{'Jets': 13, 'Patriots': 13}",0,11
+85,3,06:23,50,pass,Pass Complete,Patriots,4,3,32,32,"{'Jets': 13, 'Patriots': 13}",0,11
+86,3,05:33,10,punt,Punt Touchback,Patriots,1,10,32,20,"{'Jets': 13, 'Patriots': 13}",0,11
+87,3,05:23,10,pass,Pass Incomplete,Jets,2,10,20,20,"{'Jets': 13, 'Patriots': 13}",0,11
+88,3,05:13,7,pass,Pass Incomplete,Jets,3,10,20,20,"{'Jets': 13, 'Patriots': 13}",0,10
+89,3,05:06,34,run,Run,Jets,4,1,20,29,"{'Jets': 13, 'Patriots': 13}",9,11
+90,3,04:32,49,run,Run,Jets,1,10,29,42,"{'Jets': 13, 'Patriots': 13}",13,11
+91,3,03:43,7,pass,Pass Incomplete,Jets,2,10,42,42,"{'Jets': 13, 'Patriots': 13}",0,11
+92,3,03:36,38,run,Run,Jets,1,10,42,56,"{'Jets': 13, 'Patriots': 13}",14,10
+93,3,02:58,52,pass,Pass Complete,Jets,2,10,56,56,"{'Jets': 13, 'Patriots': 13}",0,11
+94,3,02:06,39,run,Run,Jets,3,3,56,63,"{'Jets': 13, 'Patriots': 13}",7,11
+95,3,01:27,42,pass,Pass Complete,Jets,4,3,63,63,"{'Jets': 13, 'Patriots': 13}",0,22
+96,3,00:45,10,kick,Field Goal Missed,Jets,1,10,63,25,"{'Jets': 13, 'Patriots': 13}",0,11
+97,3,00:35,10,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Jets': 13, 'Patriots': 13}",0,11
+98,3,00:25,49,run,Run,Patriots,3,5,25,30,"{'Jets': 13, 'Patriots': 13}",5,11
+99,4,15:00,31,run,Run,Patriots,4,2,30,33,"{'Jets': 13, 'Patriots': 13}",3,11
+100,4,14:29,52,pass,Pass Complete (Big Play),Patriots,1,10,33,49,"{'Jets': 13, 'Patriots': 13}",16,11
+101,4,13:37,10,pass,Pass Incomplete,Patriots,2,10,49,49,"{'Jets': 13, 'Patriots': 13}",0,10
+102,4,13:27,49,run,Run,Patriots,3,6,49,53,"{'Jets': 13, 'Patriots': 13}",4,11
+103,4,12:38,43,pass,Pass Complete,Patriots,4,6,53,53,"{'Jets': 13, 'Patriots': 13}",0,11
+104,4,11:55,5,punt,Punt Touchback,Patriots,1,10,53,20,"{'Jets': 13, 'Patriots': 13}",0,11
+105,4,11:50,48,run,Run,Jets,1,10,20,33,"{'Jets': 13, 'Patriots': 13}",13,11
+106,4,11:02,44,run,Run,Jets,1,10,33,47,"{'Jets': 13, 'Patriots': 13}",14,11
+107,4,10:18,41,run,Run,Jets,1,10,47,66,"{'Jets': 13, 'Patriots': 13}",19,11
+108,4,09:37,33,run,Run,Jets,1,10,66,85,"{'Jets': 13, 'Patriots': 13}",19,11
+109,4,09:04,38,pass,Pass Complete (Big Play),Jets,1,10,85,25,"{'Jets': 20, 'Patriots': 13}",18,11
+110,4,08:26,49,run,Run,Patriots,2,1,25,34,"{'Jets': 20, 'Patriots': 13}",9,10
+111,4,07:37,37,run,Run,Patriots,1,10,34,38,"{'Jets': 20, 'Patriots': 13}",4,11
+112,4,07:00,45,pass,Pass Complete,Patriots,2,10,38,38,"{'Jets': 20, 'Patriots': 13}",0,10
+113,4,06:15,48,run,Run,Patriots,1,10,38,49,"{'Jets': 20, 'Patriots': 13}",11,11
+114,4,05:27,8,pass,Pass Incomplete,Patriots,2,10,49,49,"{'Jets': 20, 'Patriots': 13}",0,11
+115,4,05:19,49,run,Run,Patriots,3,5,49,54,"{'Jets': 20, 'Patriots': 13}",5,11
+116,4,04:30,5,pass,Pass Incomplete,Patriots,4,5,54,54,"{'Jets': 20, 'Patriots': 13}",0,11
+117,4,04:25,8,punt,Punt Touchback,Patriots,1,10,54,20,"{'Jets': 20, 'Patriots': 13}",0,11
+118,4,04:17,55,pass,Pass Complete,Jets,2,10,20,20,"{'Jets': 20, 'Patriots': 13}",0,11
+119,4,03:22,38,run,Run,Jets,1,10,20,38,"{'Jets': 20, 'Patriots': 13}",18,10
+120,4,02:44,10,pass,Pass Incomplete,Jets,2,10,38,38,"{'Jets': 20, 'Patriots': 13}",0,11
+121,4,02:34,44,run,Run,Jets,1,10,38,55,"{'Jets': 20, 'Patriots': 13}",17,11
+122,4,01:50,42,run,Run,Jets,1,10,55,74,"{'Jets': 20, 'Patriots': 13}",19,10
+123,4,01:08,10,pass,Pass Incomplete,Jets,2,10,74,74,"{'Jets': 20, 'Patriots': 13}",0,11
+124,4,00:58,42,run,Run,Jets,1,10,74,87,"{'Jets': 20, 'Patriots': 13}",13,11
+125,4,00:16,8,pass,Pass Incomplete,Jets,2,10,87,87,"{'Jets': 20, 'Patriots': 13}",0,10
+126,4,00:08,6,pass,Pass Incomplete,Jets,3,10,87,87,"{'Jets': 20, 'Patriots': 13}",0,11
+127,4,00:02,7,pass,Pass Incomplete,Jets,4,10,87,87,"{'Jets': 20, 'Patriots': 13}",0,11

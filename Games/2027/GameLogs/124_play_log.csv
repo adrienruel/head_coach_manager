@@ -1,0 +1,139 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 0, 'Rams': 0}",0,10
+2,1,14:54,55,pass,Pass Complete,Texans,3,10,25,25,"{'Texans': 0, 'Rams': 0}",0,10
+3,1,13:59,10,pass,Pass Incomplete,Texans,4,10,25,25,"{'Texans': 0, 'Rams': 0}",0,11
+4,1,13:49,10,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 0, 'Rams': 0}",0,11
+5,1,13:39,39,run,Run,Rams,1,10,20,32,"{'Texans': 0, 'Rams': 0}",12,11
+6,1,13:00,49,run,Run,Rams,2,7,32,35,"{'Texans': 0, 'Rams': 0}",3,11
+7,1,12:11,37,run,Run,Rams,1,10,35,42,"{'Texans': 0, 'Rams': 0}",7,11
+8,1,11:34,6,pass,Pass Incomplete,Rams,2,10,42,42,"{'Texans': 0, 'Rams': 0}",0,11
+9,1,11:28,10,pass,Pass Incomplete,Rams,3,10,42,42,"{'Texans': 0, 'Rams': 0}",0,11
+10,1,11:18,48,run,Run,Rams,4,1,42,51,"{'Texans': 0, 'Rams': 0}",9,11
+11,1,10:30,44,run,Run,Rams,1,10,51,53,"{'Texans': 0, 'Rams': 0}",2,12
+12,1,09:46,8,pass,Pass Incomplete,Rams,2,10,53,53,"{'Texans': 0, 'Rams': 0}",0,11
+13,1,09:38,44,pass,Pass Complete,Rams,3,10,53,53,"{'Texans': 0, 'Rams': 0}",0,11
+14,1,08:54,8,pass,Pass Incomplete,Rams,4,10,53,53,"{'Texans': 0, 'Rams': 0}",0,11
+15,1,08:46,5,punt,Punt Touchback,Rams,1,10,53,20,"{'Texans': 0, 'Rams': 0}",0,11
+16,1,08:41,45,pass,Pass Complete,Texans,2,10,20,20,"{'Texans': 0, 'Rams': 0}",0,11
+17,1,07:56,32,run,Run,Texans,1,10,20,30,"{'Texans': 0, 'Rams': 0}",10,11
+18,1,07:24,40,pass,Pass Complete,Texans,2,10,30,30,"{'Texans': 0, 'Rams': 0}",0,11
+19,1,06:44,54,pass,Pass Complete,Texans,3,10,30,30,"{'Texans': 0, 'Rams': 0}",0,11
+20,1,05:50,35,run,Run,Texans,1,10,30,41,"{'Texans': 0, 'Rams': 0}",11,10
+21,1,05:15,6,pass,Pass Incomplete,Texans,2,10,41,41,"{'Texans': 0, 'Rams': 0}",0,11
+22,1,05:09,44,run,Run,Texans,1,10,41,56,"{'Texans': 0, 'Rams': 0}",15,11
+23,1,04:25,9,pass,Pass Incomplete,Texans,2,10,56,56,"{'Texans': 0, 'Rams': 0}",0,11
+24,1,04:16,41,run,Run,Texans,1,10,56,67,"{'Texans': 0, 'Rams': 0}",11,11
+25,1,03:35,9,pass,Pass Incomplete,Texans,2,10,67,67,"{'Texans': 0, 'Rams': 0}",0,11
+26,1,03:26,41,run,Run,Texans,1,10,67,78,"{'Texans': 0, 'Rams': 0}",11,11
+27,1,02:45,35,pass,Pass Complete,Texans,2,10,78,78,"{'Texans': 0, 'Rams': 0}",0,10
+28,1,02:10,7,pass,Pass Incomplete,Texans,3,10,78,78,"{'Texans': 0, 'Rams': 0}",0,10
+29,1,02:03,37,run,Run,Texans,4,3,78,85,"{'Texans': 0, 'Rams': 0}",7,11
+30,1,01:26,6,kick,Field Goal Good,Texans,1,10,85,25,"{'Texans': 3, 'Rams': 0}",0,12
+31,1,01:20,38,run,Run,Rams,1,10,25,39,"{'Texans': 3, 'Rams': 0}",14,11
+32,1,00:42,41,run,Run,Rams,1,10,39,50,"{'Texans': 3, 'Rams': 0}",11,11
+33,1,00:01,41,run,Run,Rams,1,10,50,63,"{'Texans': 3, 'Rams': 0}",13,10
+34,2,15:00,9,pass,Pass Incomplete,Rams,2,10,63,63,"{'Texans': 3, 'Rams': 0}",0,11
+35,2,14:51,9,pass,Pass Incomplete,Rams,3,10,63,63,"{'Texans': 3, 'Rams': 0}",0,11
+36,2,14:42,5,pass,Pass Incomplete,Rams,4,10,63,63,"{'Texans': 3, 'Rams': 0}",0,10
+37,2,14:37,5,kick,Field Goal Missed,Rams,1,10,63,25,"{'Texans': 3, 'Rams': 0}",0,10
+38,2,14:32,8,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 3, 'Rams': 0}",0,11
+39,2,14:24,10,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 3, 'Rams': 0}",0,10
+40,2,14:14,6,pass,Pass Incomplete,Texans,4,10,25,25,"{'Texans': 3, 'Rams': 0}",0,10
+41,2,14:08,8,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 3, 'Rams': 0}",0,11
+42,2,14:00,8,pass,Pass Incomplete,Rams,2,10,20,20,"{'Texans': 3, 'Rams': 0}",0,10
+43,2,13:52,36,run,Run,Rams,3,1,20,29,"{'Texans': 3, 'Rams': 0}",9,11
+44,2,13:16,37,pass,Pass Complete,Rams,4,1,29,29,"{'Texans': 3, 'Rams': 0}",0,12
+45,2,12:39,8,pass,Pass Incomplete,Rams,1,10,29,71,"{'Texans': 3, 'Rams': 0}",0,11
+46,2,12:31,5,pass,Pass Incomplete,Texans,2,10,71,71,"{'Texans': 3, 'Rams': 0}",0,11
+47,2,12:26,55,pass,Pass Complete,Texans,3,10,71,71,"{'Texans': 3, 'Rams': 0}",0,11
+48,2,11:31,49,pass,Pass Complete,Texans,4,10,71,71,"{'Texans': 3, 'Rams': 0}",0,11
+49,2,10:42,6,kick,Field Goal Good,Texans,1,10,71,25,"{'Texans': 6, 'Rams': 0}",0,11
+50,2,10:36,39,pass,Pass Complete,Rams,2,10,25,25,"{'Texans': 6, 'Rams': 0}",0,10
+51,2,09:57,7,pass,Pass Incomplete,Rams,3,10,25,25,"{'Texans': 6, 'Rams': 0}",0,11
+52,2,09:50,48,run,Run,Rams,1,10,25,42,"{'Texans': 6, 'Rams': 0}",17,10
+53,2,09:02,8,pass,Pass Incomplete,Rams,2,10,42,42,"{'Texans': 6, 'Rams': 0}",0,10
+54,2,08:54,45,run,Run,Rams,3,1,42,51,"{'Texans': 6, 'Rams': 0}",9,11
+55,2,08:09,10,pass,Pass Incomplete,Rams,4,1,51,51,"{'Texans': 6, 'Rams': 0}",0,22
+56,2,07:59,37,run,Run,Rams,1,10,51,60,"{'Texans': 6, 'Rams': 0}",9,11
+57,2,07:22,10,pass,Pass Incomplete,Rams,2,10,60,60,"{'Texans': 6, 'Rams': 0}",0,11
+58,2,07:12,45,run,Run,Rams,1,10,60,74,"{'Texans': 6, 'Rams': 0}",14,11
+59,2,06:27,7,pass,Pass Incomplete,Rams,2,10,74,74,"{'Texans': 6, 'Rams': 0}",0,11
+60,2,06:20,50,run,Run,Rams,3,4,74,80,"{'Texans': 6, 'Rams': 0}",6,11
+61,2,05:30,6,pass,Pass Incomplete,Rams,4,4,80,80,"{'Texans': 6, 'Rams': 0}",0,11
+62,2,05:24,5,kick,Field Goal Good,Rams,1,10,80,25,"{'Texans': 6, 'Rams': 3}",0,11
+63,2,05:19,41,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 6, 'Rams': 3}",0,11
+64,2,04:38,47,run,Run,Texans,1,10,25,42,"{'Texans': 6, 'Rams': 3}",17,10
+65,2,03:51,42,run,Run,Texans,1,10,42,57,"{'Texans': 6, 'Rams': 3}",15,11
+66,2,03:09,7,pass,Pass Incomplete,Texans,2,10,57,57,"{'Texans': 6, 'Rams': 3}",0,10
+67,2,03:02,47,run,Run,Texans,1,10,57,72,"{'Texans': 6, 'Rams': 3}",15,11
+68,2,02:15,5,pass,Pass Incomplete,Texans,2,10,72,72,"{'Texans': 6, 'Rams': 3}",0,11
+69,2,02:10,38,pass,Pass Complete,Texans,3,10,72,72,"{'Texans': 6, 'Rams': 3}",0,11
+70,2,01:32,39,run,Run,Texans,4,2,72,80,"{'Texans': 6, 'Rams': 3}",8,11
+71,2,00:53,33,run,Run,Texans,1,10,80,25,"{'Texans': 13, 'Rams': 3}",21,22
+72,2,00:20,42,pass,Pass Complete,Rams,2,10,25,25,"{'Texans': 13, 'Rams': 3}",0,11
+73,3,15:00,44,pass,Pass Complete (Big Play),Rams,1,10,25,60,"{'Texans': 13, 'Rams': 3}",35,11
+74,3,14:16,6,pass,Pass Incomplete,Rams,2,10,60,60,"{'Texans': 13, 'Rams': 3}",0,11
+75,3,14:10,10,pass,Pass Incomplete,Rams,3,10,60,60,"{'Texans': 13, 'Rams': 3}",0,11
+76,3,14:00,50,run,Run,Rams,1,10,60,70,"{'Texans': 13, 'Rams': 3}",10,10
+77,3,13:10,9,pass,Pass Incomplete,Rams,2,10,70,70,"{'Texans': 13, 'Rams': 3}",0,11
+78,3,13:01,44,run,Run,Rams,1,10,70,80,"{'Texans': 13, 'Rams': 3}",10,10
+79,3,12:17,35,pass,Pass Complete,Rams,2,10,80,80,"{'Texans': 13, 'Rams': 3}",0,11
+80,3,11:42,41,pass,Pass Complete,Rams,3,10,80,80,"{'Texans': 13, 'Rams': 3}",0,11
+81,3,11:01,9,pass,Pass Incomplete,Rams,4,10,80,80,"{'Texans': 13, 'Rams': 3}",0,11
+82,3,10:52,5,kick,Field Goal Good,Rams,1,10,80,25,"{'Texans': 13, 'Rams': 6}",0,10
+83,3,10:47,44,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 13, 'Rams': 6}",0,11
+84,3,10:03,8,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 13, 'Rams': 6}",0,10
+85,3,09:55,49,run,Run,Texans,1,10,25,41,"{'Texans': 13, 'Rams': 6}",16,11
+86,3,09:06,55,pass,Pass Complete,Texans,2,10,41,41,"{'Texans': 13, 'Rams': 6}",0,11
+87,3,08:11,8,pass,Pass Incomplete,Texans,3,10,41,41,"{'Texans': 13, 'Rams': 6}",0,11
+88,3,08:03,8,pass,Pass Incomplete,Texans,4,10,41,41,"{'Texans': 13, 'Rams': 6}",0,11
+89,3,07:55,8,punt,Punt Touchback,Texans,1,10,41,20,"{'Texans': 13, 'Rams': 6}",0,11
+90,3,07:47,6,pass,Pass Incomplete,Rams,2,10,20,20,"{'Texans': 13, 'Rams': 6}",0,11
+91,3,07:41,48,run,Run,Rams,1,10,20,32,"{'Texans': 13, 'Rams': 6}",12,11
+92,3,06:53,38,run,Run,Rams,1,10,32,47,"{'Texans': 13, 'Rams': 6}",15,11
+93,3,06:15,8,pass,Pass Incomplete,Rams,2,10,47,47,"{'Texans': 13, 'Rams': 6}",0,11
+94,3,06:07,48,pass,Pass Complete,Rams,3,10,47,47,"{'Texans': 13, 'Rams': 6}",0,10
+95,3,05:19,9,pass,Pass Incomplete,Rams,4,10,47,47,"{'Texans': 13, 'Rams': 6}",0,11
+96,3,05:10,9,punt,Punt Touchback,Rams,1,10,47,20,"{'Texans': 13, 'Rams': 6}",0,11
+97,3,05:01,7,pass,Pass Incomplete,Texans,2,10,20,20,"{'Texans': 13, 'Rams': 6}",0,10
+98,3,04:54,10,pass,Pass Incomplete,Texans,3,10,20,20,"{'Texans': 13, 'Rams': 6}",0,11
+99,3,04:44,40,run,Run,Texans,1,10,20,36,"{'Texans': 13, 'Rams': 6}",16,11
+100,3,04:04,49,run,Run,Texans,1,10,36,49,"{'Texans': 13, 'Rams': 6}",13,11
+101,3,03:15,9,pass,Pass Incomplete,Texans,2,10,49,49,"{'Texans': 13, 'Rams': 6}",0,11
+102,3,03:06,47,run,Run,Texans,1,10,49,60,"{'Texans': 13, 'Rams': 6}",11,11
+103,3,02:19,47,run,Run,Texans,1,10,60,76,"{'Texans': 13, 'Rams': 6}",16,10
+104,3,01:32,6,pass,Pass Incomplete,Texans,2,10,76,76,"{'Texans': 13, 'Rams': 6}",0,11
+105,3,01:26,46,pass,Pass Complete,Texans,3,10,76,76,"{'Texans': 13, 'Rams': 6}",0,11
+106,3,00:40,36,run,Run,Texans,1,10,76,89,"{'Texans': 13, 'Rams': 6}",13,11
+107,3,00:04,7,pass,Pass Incomplete,Texans,2,10,89,89,"{'Texans': 13, 'Rams': 6}",0,11
+108,4,15:00,46,run,Run,Texans,1,10,89,25,"{'Texans': 20, 'Rams': 6}",14,11
+109,4,14:14,39,run,Run,Rams,1,10,25,36,"{'Texans': 20, 'Rams': 6}",11,11
+110,4,13:35,31,run,Run,Rams,1,10,36,50,"{'Texans': 20, 'Rams': 6}",14,11
+111,4,13:04,49,run,Run,Rams,2,1,50,59,"{'Texans': 20, 'Rams': 6}",9,10
+112,4,12:15,37,run,Run,Rams,1,10,59,74,"{'Texans': 20, 'Rams': 6}",15,12
+113,4,11:38,37,run,Run,Rams,1,10,74,84,"{'Texans': 20, 'Rams': 6}",10,10
+114,4,11:01,8,pass,Pass Incomplete,Rams,2,10,84,84,"{'Texans': 20, 'Rams': 6}",0,11
+115,4,10:53,49,run,Run,Rams,1,10,84,98,"{'Texans': 20, 'Rams': 6}",14,11
+116,4,10:04,5,pass,Pass Incomplete,Rams,2,10,98,98,"{'Texans': 20, 'Rams': 6}",0,10
+117,4,09:59,8,pass,Pass Incomplete,Rams,3,10,98,98,"{'Texans': 20, 'Rams': 6}",0,11
+118,4,09:51,39,pass,Pass Complete,Rams,4,10,98,98,"{'Texans': 20, 'Rams': 6}",0,10
+119,4,09:12,5,kick,Field Goal Good,Rams,1,10,98,25,"{'Texans': 20, 'Rams': 9}",0,11
+120,4,09:07,41,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 20, 'Rams': 9}",0,10
+121,4,08:26,10,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 20, 'Rams': 9}",0,10
+122,4,08:16,32,run,Run,Texans,1,10,25,42,"{'Texans': 20, 'Rams': 9}",17,11
+123,4,07:44,40,run,Run,Texans,1,10,42,56,"{'Texans': 20, 'Rams': 9}",14,10
+124,4,07:04,7,pass,Pass Incomplete,Texans,2,10,56,56,"{'Texans': 20, 'Rams': 9}",0,10
+125,4,06:57,41,pass,Pass Complete,Texans,3,10,56,56,"{'Texans': 20, 'Rams': 9}",0,11
+126,4,06:16,6,pass,Pass Incomplete,Texans,4,10,56,56,"{'Texans': 20, 'Rams': 9}",0,11
+127,4,06:10,8,kick,Field Goal Good,Texans,1,10,56,25,"{'Texans': 23, 'Rams': 9}",0,11
+128,4,06:02,48,pass,Pass Complete,Rams,2,10,25,25,"{'Texans': 23, 'Rams': 9}",0,11
+129,4,05:14,31,run,Run,Rams,1,10,25,39,"{'Texans': 23, 'Rams': 9}",14,10
+130,4,04:43,53,pass,Pass Complete,Rams,2,10,39,39,"{'Texans': 23, 'Rams': 9}",0,10
+131,4,03:50,5,pass,Pass Incomplete,Rams,3,10,39,39,"{'Texans': 23, 'Rams': 9}",0,11
+132,4,03:45,8,pass,Pass Incomplete,Rams,4,10,39,39,"{'Texans': 23, 'Rams': 9}",0,11
+133,4,03:37,8,punt,Punt Touchback,Rams,1,10,39,20,"{'Texans': 23, 'Rams': 9}",0,11
+134,4,03:29,43,pass,Pass Complete,Texans,2,10,20,20,"{'Texans': 23, 'Rams': 9}",0,11
+135,4,02:46,38,run,Run,Texans,1,10,20,33,"{'Texans': 23, 'Rams': 9}",13,11
+136,4,02:08,30,run,Run,Texans,1,10,33,48,"{'Texans': 23, 'Rams': 9}",15,10
+137,4,01:38,51,pass,Pass Complete,Texans,2,10,48,48,"{'Texans': 23, 'Rams': 9}",0,11
+138,4,00:47,55,pass,Pass Complete,Texans,3,10,48,48,"{'Texans': 23, 'Rams': 9}",0,11

@@ -1,0 +1,136 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,run,Run,Browns,1,10,25,37,"{'Browns': 0, 'Raiders': 0}",12,11
+2,1,14:22,6,pass,Pass Incomplete,Browns,2,10,37,37,"{'Browns': 0, 'Raiders': 0}",0,11
+3,1,14:16,9,pass,Pass Incomplete,Browns,3,10,37,37,"{'Browns': 0, 'Raiders': 0}",0,11
+4,1,14:07,10,pass,Pass Incomplete,Browns,4,10,37,37,"{'Browns': 0, 'Raiders': 0}",0,11
+5,1,13:57,8,punt,Punt Touchback,Browns,1,10,37,20,"{'Browns': 0, 'Raiders': 0}",0,11
+6,1,13:49,49,run,Run,Raiders,2,4,20,26,"{'Browns': 0, 'Raiders': 0}",6,11
+7,1,13:00,43,pass,Pass Complete,Raiders,3,4,26,26,"{'Browns': 0, 'Raiders': 0}",0,11
+8,1,12:17,53,pass,Pass Complete,Raiders,4,4,26,26,"{'Browns': 0, 'Raiders': 0}",0,11
+9,1,11:24,6,punt,Punt Touchback,Raiders,1,10,26,20,"{'Browns': 0, 'Raiders': 0}",0,11
+10,1,11:18,35,pass,Pass Complete,Browns,2,10,20,20,"{'Browns': 0, 'Raiders': 0}",0,11
+11,1,10:43,38,pass,Pass Complete (Big Play),Browns,1,10,20,49,"{'Browns': 0, 'Raiders': 0}",29,10
+12,1,10:05,31,run,Run,Browns,1,10,49,60,"{'Browns': 0, 'Raiders': 0}",11,10
+13,1,09:34,6,pass,Pass Incomplete,Browns,2,10,60,60,"{'Browns': 0, 'Raiders': 0}",0,10
+14,1,09:28,36,pass,Pass Complete,Browns,3,10,60,60,"{'Browns': 0, 'Raiders': 0}",0,11
+15,1,08:52,47,run,Run,Browns,1,10,60,75,"{'Browns': 0, 'Raiders': 0}",15,11
+16,1,08:05,40,run,Run,Browns,1,10,75,90,"{'Browns': 0, 'Raiders': 0}",15,11
+17,1,07:25,48,pass,Pass Complete,Browns,2,10,90,90,"{'Browns': 0, 'Raiders': 0}",0,11
+18,1,06:37,8,pass,Pass Incomplete,Browns,3,10,90,90,"{'Browns': 0, 'Raiders': 0}",0,11
+19,1,06:29,37,run,Run,Browns,1,10,90,25,"{'Browns': 7, 'Raiders': 0}",11,11
+20,1,05:52,9,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Browns': 7, 'Raiders': 0}",0,10
+21,1,05:43,53,pass,Pass Complete,Raiders,3,8,25,27,"{'Browns': 7, 'Raiders': 0}",2,11
+22,1,04:50,41,run,Run,Raiders,1,10,27,37,"{'Browns': 7, 'Raiders': 0}",10,12
+23,1,04:09,7,pass,Pass Incomplete,Raiders,2,10,37,37,"{'Browns': 7, 'Raiders': 0}",0,11
+24,1,04:02,6,pass,Pass Incomplete,Raiders,3,10,37,37,"{'Browns': 7, 'Raiders': 0}",0,11
+25,1,03:56,8,pass,Pass Incomplete,Raiders,4,10,37,37,"{'Browns': 7, 'Raiders': 0}",0,10
+26,1,03:48,6,punt,Punt Touchback,Raiders,1,10,37,20,"{'Browns': 7, 'Raiders': 0}",0,10
+27,1,03:42,8,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 7, 'Raiders': 0}",0,11
+28,1,03:34,36,run,Run,Browns,1,10,20,31,"{'Browns': 7, 'Raiders': 0}",11,11
+29,1,02:58,48,run,Run,Browns,1,10,31,49,"{'Browns': 7, 'Raiders': 0}",18,10
+30,1,02:10,47,run,Run,Browns,1,10,49,64,"{'Browns': 7, 'Raiders': 0}",15,10
+31,1,01:23,30,run,Run,Browns,2,2,64,72,"{'Browns': 7, 'Raiders': 0}",8,10
+32,1,00:53,36,pass,Pass Complete,Browns,3,2,72,72,"{'Browns': 7, 'Raiders': 0}",0,12
+33,1,00:17,39,pass,Pass Complete,Browns,4,2,72,72,"{'Browns': 7, 'Raiders': 0}",0,22
+34,2,15:00,51,pass,Pass Complete,Browns,1,10,72,28,"{'Browns': 7, 'Raiders': 0}",0,11
+35,2,14:09,38,pass,Pass Complete,Raiders,2,6,28,32,"{'Browns': 7, 'Raiders': 0}",4,11
+36,2,13:31,34,run,Run,Raiders,1,10,32,46,"{'Browns': 7, 'Raiders': 0}",14,11
+37,2,12:57,8,pass,Pass Incomplete,Raiders,2,10,46,46,"{'Browns': 7, 'Raiders': 0}",0,10
+38,2,12:49,48,run,Run,Raiders,3,5,46,51,"{'Browns': 7, 'Raiders': 0}",5,11
+39,2,12:01,9,pass,Pass Incomplete,Raiders,4,5,51,51,"{'Browns': 7, 'Raiders': 0}",0,11
+40,2,11:52,6,punt,Punt Touchback,Raiders,1,10,51,20,"{'Browns': 7, 'Raiders': 0}",0,11
+41,2,11:46,41,run,Run,Browns,1,10,20,32,"{'Browns': 7, 'Raiders': 0}",12,11
+42,2,11:05,38,pass,Pass Complete,Browns,2,10,32,32,"{'Browns': 7, 'Raiders': 0}",0,10
+43,2,10:27,7,pass,Pass Incomplete,Browns,3,10,32,32,"{'Browns': 7, 'Raiders': 0}",0,11
+44,2,10:20,42,pass,Pass Complete,Browns,4,10,32,32,"{'Browns': 7, 'Raiders': 0}",0,11
+45,2,09:38,6,punt,Punt Touchback,Browns,1,10,32,20,"{'Browns': 7, 'Raiders': 0}",0,10
+46,2,09:32,43,run,Run,Raiders,2,8,20,22,"{'Browns': 7, 'Raiders': 0}",2,10
+47,2,08:49,5,pass,Pass Incomplete,Raiders,3,8,22,22,"{'Browns': 7, 'Raiders': 0}",0,12
+48,2,08:44,35,pass,Pass Complete (Big Play),Raiders,1,10,22,49,"{'Browns': 7, 'Raiders': 0}",27,11
+49,2,08:09,55,pass,Pass Complete (Big Play),Raiders,1,10,49,70,"{'Browns': 7, 'Raiders': 0}",21,10
+50,2,07:14,10,pass,Pass Incomplete,Raiders,2,10,70,70,"{'Browns': 7, 'Raiders': 0}",0,11
+51,2,07:04,34,run,Run,Raiders,1,10,70,80,"{'Browns': 7, 'Raiders': 0}",10,11
+52,2,06:30,31,run,Run,Raiders,2,4,80,86,"{'Browns': 7, 'Raiders': 0}",6,11
+53,2,05:59,9,pass,Pass Incomplete,Raiders,3,4,86,86,"{'Browns': 7, 'Raiders': 0}",0,11
+54,2,05:50,51,pass,Pass Complete,Raiders,4,4,86,86,"{'Browns': 7, 'Raiders': 0}",0,12
+55,2,04:59,7,kick,Field Goal Good,Raiders,1,10,86,25,"{'Browns': 7, 'Raiders': 3}",0,11
+56,2,04:52,6,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 7, 'Raiders': 3}",0,10
+57,2,04:46,5,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 7, 'Raiders': 3}",0,10
+58,2,04:41,6,pass,Pass Incomplete,Browns,4,10,25,25,"{'Browns': 7, 'Raiders': 3}",0,10
+59,2,04:35,8,punt,Punt Touchback,Browns,1,10,25,20,"{'Browns': 7, 'Raiders': 3}",0,10
+60,2,04:27,30,run,Run,Raiders,2,1,20,29,"{'Browns': 7, 'Raiders': 3}",9,10
+61,2,03:57,30,run,Run,Raiders,1,10,29,41,"{'Browns': 7, 'Raiders': 3}",12,11
+62,2,03:27,49,pass,Pass Complete (Big Play),Raiders,1,10,41,71,"{'Browns': 7, 'Raiders': 3}",30,10
+63,2,02:38,10,pass,Pass Incomplete,Raiders,2,10,71,71,"{'Browns': 7, 'Raiders': 3}",0,11
+64,2,02:28,9,pass,Pass Incomplete,Raiders,3,10,71,71,"{'Browns': 7, 'Raiders': 3}",0,10
+65,2,02:19,5,pass,Pass Incomplete,Raiders,4,10,71,71,"{'Browns': 7, 'Raiders': 3}",0,10
+66,2,02:14,10,kick,Field Goal Good,Raiders,1,10,71,25,"{'Browns': 7, 'Raiders': 6}",0,10
+67,2,02:04,39,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 7, 'Raiders': 6}",0,10
+68,2,01:25,6,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 7, 'Raiders': 6}",0,11
+69,2,01:19,35,pass,Pass Complete,Browns,4,10,25,25,"{'Browns': 7, 'Raiders': 6}",0,11
+70,2,00:44,9,punt,Punt Touchback,Browns,1,10,25,20,"{'Browns': 7, 'Raiders': 6}",0,10
+71,2,00:35,39,run,Run,Raiders,2,2,20,28,"{'Browns': 7, 'Raiders': 6}",8,11
+72,3,15:00,7,pass,Pass Incomplete,Raiders,3,2,28,28,"{'Browns': 7, 'Raiders': 6}",0,11
+73,3,14:53,36,run,Run,Raiders,1,10,28,48,"{'Browns': 7, 'Raiders': 6}",20,22
+74,3,14:17,39,pass,Pass Complete,Raiders,2,10,48,48,"{'Browns': 7, 'Raiders': 6}",0,11
+75,3,13:38,47,run,Run,Raiders,1,10,48,60,"{'Browns': 7, 'Raiders': 6}",12,10
+76,3,12:51,35,run,Run,Raiders,1,10,60,72,"{'Browns': 7, 'Raiders': 6}",12,10
+77,3,12:16,40,run,Run,Raiders,1,10,72,84,"{'Browns': 7, 'Raiders': 6}",12,10
+78,3,11:36,10,pass,Pass Incomplete,Raiders,2,10,84,84,"{'Browns': 7, 'Raiders': 6}",0,11
+79,3,11:26,48,pass,Pass Complete,Raiders,3,5,84,89,"{'Browns': 7, 'Raiders': 6}",5,11
+80,3,10:38,51,pass,Pass Complete,Raiders,4,5,89,89,"{'Browns': 7, 'Raiders': 6}",0,11
+81,3,09:47,8,kick,Field Goal Good,Raiders,1,10,89,25,"{'Browns': 7, 'Raiders': 9}",0,11
+82,3,09:39,7,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 7, 'Raiders': 9}",0,11
+83,3,09:32,10,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 7, 'Raiders': 9}",0,10
+84,3,09:22,10,pass,Pass Incomplete,Browns,4,10,25,25,"{'Browns': 7, 'Raiders': 9}",0,11
+85,3,09:12,8,punt,Punt Touchback,Browns,1,10,25,20,"{'Browns': 7, 'Raiders': 9}",0,10
+86,3,09:04,5,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Browns': 7, 'Raiders': 9}",0,11
+87,3,08:59,47,run,Run,Raiders,1,10,20,32,"{'Browns': 7, 'Raiders': 9}",12,11
+88,3,08:12,41,run,Run,Raiders,1,10,32,45,"{'Browns': 7, 'Raiders': 9}",13,11
+89,3,07:31,48,run,Run,Raiders,2,1,45,54,"{'Browns': 7, 'Raiders': 9}",9,11
+90,3,06:43,36,run,Run,Raiders,1,10,54,68,"{'Browns': 7, 'Raiders': 9}",14,11
+91,3,06:07,47,pass,Pass Complete,Raiders,2,10,68,68,"{'Browns': 7, 'Raiders': 9}",0,11
+92,3,05:20,46,pass,Pass Complete,Raiders,3,10,68,68,"{'Browns': 7, 'Raiders': 9}",0,10
+93,3,04:34,5,pass,Pass Incomplete,Raiders,4,10,68,68,"{'Browns': 7, 'Raiders': 9}",0,11
+94,3,04:29,10,kick,Field Goal Good,Raiders,1,10,68,25,"{'Browns': 7, 'Raiders': 12}",0,11
+95,3,04:19,9,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 7, 'Raiders': 12}",0,11
+96,3,04:10,37,run,Run,Browns,1,10,25,43,"{'Browns': 7, 'Raiders': 12}",18,11
+97,3,03:33,7,pass,Pass Incomplete,Browns,2,10,43,43,"{'Browns': 7, 'Raiders': 12}",0,11
+98,3,03:26,7,pass,Pass Incomplete,Browns,3,10,43,43,"{'Browns': 7, 'Raiders': 12}",0,11
+99,3,03:19,45,pass,Pass Complete,Browns,4,10,43,43,"{'Browns': 7, 'Raiders': 12}",0,11
+100,3,02:34,10,punt,Punt Touchback,Browns,1,10,43,20,"{'Browns': 7, 'Raiders': 12}",0,11
+101,3,02:24,9,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Browns': 7, 'Raiders': 12}",0,10
+102,3,02:15,48,run,Run,Raiders,1,10,20,30,"{'Browns': 7, 'Raiders': 12}",10,10
+103,3,01:27,9,pass,Pass Incomplete,Raiders,2,10,30,30,"{'Browns': 7, 'Raiders': 12}",0,11
+104,3,01:18,35,run,Run,Raiders,1,10,30,42,"{'Browns': 7, 'Raiders': 12}",12,11
+105,3,00:43,38,pass,Pass Complete,Raiders,2,10,42,42,"{'Browns': 7, 'Raiders': 12}",0,11
+106,3,00:05,38,run,Run,Raiders,1,10,42,55,"{'Browns': 7, 'Raiders': 12}",13,11
+107,4,15:00,10,pass,Pass Incomplete,Raiders,2,10,55,55,"{'Browns': 7, 'Raiders': 12}",0,11
+108,4,14:50,38,pass,Pass Complete,Raiders,3,8,55,57,"{'Browns': 7, 'Raiders': 12}",2,10
+109,4,14:12,9,pass,Pass Incomplete,Raiders,4,8,57,57,"{'Browns': 7, 'Raiders': 12}",0,11
+110,4,14:03,9,kick,Field Goal Missed,Raiders,1,10,57,25,"{'Browns': 7, 'Raiders': 12}",0,12
+111,4,13:54,42,pass,Pass Complete,Browns,2,10,25,25,"{'Browns': 7, 'Raiders': 12}",0,11
+112,4,13:12,30,run,Run,Browns,1,10,25,43,"{'Browns': 7, 'Raiders': 12}",18,11
+113,4,12:42,34,run,Run,Browns,1,10,43,60,"{'Browns': 7, 'Raiders': 12}",17,10
+114,4,12:08,45,run,Run,Browns,1,10,60,73,"{'Browns': 7, 'Raiders': 12}",13,11
+115,4,11:23,46,run,Run,Browns,1,10,73,90,"{'Browns': 7, 'Raiders': 12}",17,11
+116,4,10:37,39,run,Run,Browns,1,10,90,25,"{'Browns': 14, 'Raiders': 12}",16,10
+117,4,09:58,53,pass,Pass Complete,Raiders,2,10,25,25,"{'Browns': 14, 'Raiders': 12}",0,11
+118,4,09:05,53,pass,Pass Complete,Raiders,3,10,25,25,"{'Browns': 14, 'Raiders': 12}",0,11
+119,4,08:12,9,pass,Pass Incomplete,Raiders,4,10,25,25,"{'Browns': 14, 'Raiders': 12}",0,11
+120,4,08:03,6,punt,Punt Touchback,Raiders,1,10,25,20,"{'Browns': 14, 'Raiders': 12}",0,10
+121,4,07:57,40,pass,Pass Complete,Browns,2,10,20,20,"{'Browns': 14, 'Raiders': 12}",0,10
+122,4,07:17,9,pass,Pass Incomplete,Browns,3,10,20,20,"{'Browns': 14, 'Raiders': 12}",0,11
+123,4,07:08,47,run,Run,Browns,1,10,20,41,"{'Browns': 14, 'Raiders': 12}",21,10
+124,4,06:21,53,pass,Pass Complete,Browns,2,10,41,41,"{'Browns': 14, 'Raiders': 12}",0,11
+125,4,05:28,48,pass,Pass Complete,Browns,3,10,41,41,"{'Browns': 14, 'Raiders': 12}",0,11
+126,4,04:40,33,run,Run,Browns,1,10,41,53,"{'Browns': 14, 'Raiders': 12}",12,11
+127,4,04:07,6,pass,Pass Incomplete,Browns,2,10,53,53,"{'Browns': 14, 'Raiders': 12}",0,10
+128,4,04:01,41,pass,Pass Complete,Browns,3,10,53,53,"{'Browns': 14, 'Raiders': 12}",0,11
+129,4,03:20,53,pass,Pass Complete,Browns,4,10,53,53,"{'Browns': 14, 'Raiders': 12}",0,11
+130,4,02:27,6,punt,Punt Touchback,Browns,1,10,53,20,"{'Browns': 14, 'Raiders': 12}",0,11
+131,4,02:21,5,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Browns': 14, 'Raiders': 12}",0,11
+132,4,02:16,48,run,Run,Raiders,1,10,20,35,"{'Browns': 14, 'Raiders': 12}",15,11
+133,4,01:28,50,run,Run,Raiders,1,10,35,50,"{'Browns': 14, 'Raiders': 12}",15,11
+134,4,00:38,8,pass,Pass Incomplete,Raiders,2,10,50,50,"{'Browns': 14, 'Raiders': 12}",0,11
+135,4,00:30,46,run,Run,Raiders,3,2,50,58,"{'Browns': 14, 'Raiders': 12}",8,11

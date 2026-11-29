@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,36,run,Run,Texans,1,10,25,42,"{'Texans': 0, 'Commanders': 0}",17,10
+2,1,14:24,8,pass,Pass Incomplete,Texans,2,10,42,42,"{'Texans': 0, 'Commanders': 0}",0,10
+3,1,14:16,39,pass,Pass Complete,Texans,3,10,42,42,"{'Texans': 0, 'Commanders': 0}",0,11
+4,1,13:37,5,pass,Pass Incomplete,Texans,4,10,42,42,"{'Texans': 0, 'Commanders': 0}",0,11
+5,1,13:32,8,punt,Punt Touchback,Texans,1,10,42,20,"{'Texans': 0, 'Commanders': 0}",0,11
+6,1,13:24,55,pass,Pass Complete (Big Play),Commanders,1,10,20,60,"{'Texans': 0, 'Commanders': 0}",40,11
+7,1,12:29,9,pass,Pass Incomplete,Commanders,2,10,60,60,"{'Texans': 0, 'Commanders': 0}",0,10
+8,1,12:20,41,pass,Pass Complete,Commanders,3,10,60,60,"{'Texans': 0, 'Commanders': 0}",0,10
+9,1,11:39,49,run,Run,Commanders,1,10,60,70,"{'Texans': 0, 'Commanders': 0}",10,11
+10,1,10:50,55,pass,Pass Complete,Commanders,2,10,70,70,"{'Texans': 0, 'Commanders': 0}",0,10
+11,1,09:55,47,pass,Pass Complete,Commanders,3,10,70,70,"{'Texans': 0, 'Commanders': 0}",0,11
+12,1,09:08,6,pass,Pass Incomplete,Commanders,4,10,70,70,"{'Texans': 0, 'Commanders': 0}",0,11
+13,1,09:02,7,kick,Field Goal Good,Commanders,1,10,70,25,"{'Texans': 0, 'Commanders': 3}",0,11
+14,1,08:55,33,run,Run,Texans,1,10,25,35,"{'Texans': 0, 'Commanders': 3}",10,10
+15,1,08:22,49,pass,Pass Complete,Texans,2,10,35,35,"{'Texans': 0, 'Commanders': 3}",0,11
+16,1,07:33,42,run,Run,Texans,3,5,35,40,"{'Texans': 0, 'Commanders': 3}",5,10
+17,1,06:51,8,pass,Pass Incomplete,Texans,4,5,40,40,"{'Texans': 0, 'Commanders': 3}",0,11
+18,1,06:43,8,punt,Punt Touchback,Texans,1,10,40,20,"{'Texans': 0, 'Commanders': 3}",0,11
+19,1,06:35,32,run,Run,Commanders,2,2,20,28,"{'Texans': 0, 'Commanders': 3}",8,11
+20,1,06:03,5,pass,Pass Incomplete,Commanders,3,2,28,28,"{'Texans': 0, 'Commanders': 3}",0,11
+21,1,05:58,44,run,Run,Commanders,1,10,28,42,"{'Texans': 0, 'Commanders': 3}",14,11
+22,1,05:14,51,pass,Pass Complete (Big Play),Commanders,1,10,42,74,"{'Texans': 0, 'Commanders': 3}",32,10
+23,1,04:23,36,run,Run,Commanders,1,10,74,84,"{'Texans': 0, 'Commanders': 3}",10,11
+24,1,03:47,45,run,Run,Commanders,1,10,84,25,"{'Texans': 0, 'Commanders': 10}",19,11
+25,1,03:02,41,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 0, 'Commanders': 10}",0,11
+26,1,02:21,38,pass,Pass Complete (Big Play),Texans,1,10,25,54,"{'Texans': 0, 'Commanders': 10}",29,10
+27,1,01:43,32,run,Run,Texans,1,10,54,67,"{'Texans': 0, 'Commanders': 10}",13,11
+28,1,01:11,30,run,Run,Texans,1,10,67,78,"{'Texans': 0, 'Commanders': 10}",11,11
+29,1,00:41,34,run,Run,Texans,1,10,78,95,"{'Texans': 0, 'Commanders': 10}",17,11
+30,1,00:07,49,pass,Pass Complete,Texans,2,10,95,95,"{'Texans': 0, 'Commanders': 10}",0,11
+31,2,15:00,38,run,Run,Texans,1,10,95,25,"{'Texans': 7, 'Commanders': 10}",13,11
+32,2,14:22,5,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Texans': 7, 'Commanders': 10}",0,10
+33,2,14:17,47,run,Run,Commanders,3,2,25,33,"{'Texans': 7, 'Commanders': 10}",8,11
+34,2,13:30,9,pass,Pass Incomplete,Commanders,4,2,33,33,"{'Texans': 7, 'Commanders': 10}",0,11
+35,2,13:21,8,pass,Pass Incomplete,Commanders,1,10,33,67,"{'Texans': 7, 'Commanders': 10}",0,22
+36,2,13:13,41,pass,Pass Complete (Big Play),Texans,1,10,67,94,"{'Texans': 7, 'Commanders': 10}",27,11
+37,2,12:32,37,pass,Pass Complete,Texans,2,10,94,94,"{'Texans': 7, 'Commanders': 10}",0,11
+38,2,11:55,37,run,Run,Texans,1,10,94,25,"{'Texans': 14, 'Commanders': 10}",7,11
+39,2,11:18,10,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Texans': 14, 'Commanders': 10}",0,10
+40,2,11:08,32,run,Run,Commanders,1,10,25,38,"{'Texans': 14, 'Commanders': 10}",13,10
+41,2,10:36,35,pass,Pass Complete (Big Play),Commanders,1,10,38,78,"{'Texans': 14, 'Commanders': 10}",40,11
+42,2,10:01,54,pass,Pass Complete,Commanders,2,10,78,78,"{'Texans': 14, 'Commanders': 10}",0,11
+43,2,09:07,53,pass,Pass Complete,Commanders,3,10,78,78,"{'Texans': 14, 'Commanders': 10}",0,11
+44,2,08:14,45,run,Run,Commanders,4,2,78,86,"{'Texans': 14, 'Commanders': 10}",8,11
+45,2,07:29,8,pass,Pass Incomplete,Commanders,1,10,86,14,"{'Texans': 14, 'Commanders': 10}",0,12
+46,2,07:21,10,pass,Pass Incomplete,Texans,2,10,14,14,"{'Texans': 14, 'Commanders': 10}",0,10
+47,2,07:11,53,pass,Pass Complete (Big Play),Texans,1,10,14,46,"{'Texans': 14, 'Commanders': 10}",32,11
+48,2,06:18,5,pass,Pass Incomplete,Texans,2,10,46,46,"{'Texans': 14, 'Commanders': 10}",0,11
+49,2,06:13,47,pass,Pass Complete,Texans,3,10,46,46,"{'Texans': 14, 'Commanders': 10}",0,11
+50,2,05:26,40,pass,Pass Complete (Big Play),Texans,1,10,46,69,"{'Texans': 14, 'Commanders': 10}",23,11
+51,2,04:46,40,run,Run,Texans,1,10,69,85,"{'Texans': 14, 'Commanders': 10}",16,10
+52,2,04:06,7,pass,Pass Incomplete,Texans,2,10,85,85,"{'Texans': 14, 'Commanders': 10}",0,10
+53,2,03:59,7,pass,Pass Incomplete,Texans,3,10,85,85,"{'Texans': 14, 'Commanders': 10}",0,11
+54,2,03:52,34,run,Run,Texans,4,2,85,93,"{'Texans': 14, 'Commanders': 10}",8,11
+55,2,03:18,54,pass,Pass Complete,Texans,1,10,93,7,"{'Texans': 14, 'Commanders': 10}",0,11
+56,2,02:24,52,pass,Pass Complete,Commanders,2,10,7,7,"{'Texans': 14, 'Commanders': 10}",0,11
+57,2,01:32,9,pass,Pass Incomplete,Commanders,3,10,7,7,"{'Texans': 14, 'Commanders': 10}",0,11
+58,2,01:23,5,pass,Pass Incomplete,Commanders,4,10,7,7,"{'Texans': 14, 'Commanders': 10}",0,10
+59,2,01:18,6,punt,Punt landed at 95,Commanders,1,10,7,5,"{'Texans': 14, 'Commanders': 10}",0,11
+60,2,01:12,40,run,Run,Texans,1,10,5,17,"{'Texans': 14, 'Commanders': 10}",12,10
+61,2,00:32,40,run,Run,Texans,1,10,17,27,"{'Texans': 14, 'Commanders': 10}",10,11
+62,3,15:00,48,pass,Pass Complete,Texans,2,10,27,27,"{'Texans': 14, 'Commanders': 10}",0,10
+63,3,14:12,7,pass,Pass Incomplete,Texans,3,10,27,27,"{'Texans': 14, 'Commanders': 10}",0,10
+64,3,14:05,46,run,Run,Texans,1,10,27,38,"{'Texans': 14, 'Commanders': 10}",11,11
+65,3,13:19,31,run,Run,Texans,2,2,38,46,"{'Texans': 14, 'Commanders': 10}",8,11
+66,3,12:48,37,run,Run,Texans,1,10,46,56,"{'Texans': 14, 'Commanders': 10}",10,11
+67,3,12:11,38,run,Run,Texans,1,10,56,69,"{'Texans': 14, 'Commanders': 10}",13,10
+68,3,11:33,10,pass,Pass Incomplete,Texans,2,10,69,69,"{'Texans': 14, 'Commanders': 10}",0,11
+69,3,11:23,52,pass,Pass Complete (Big Play),Texans,1,10,69,25,"{'Texans': 21, 'Commanders': 10}",31,11
+70,3,10:31,9,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Texans': 21, 'Commanders': 10}",0,11
+71,3,10:22,6,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Texans': 21, 'Commanders': 10}",0,11
+72,3,10:16,49,run,Run,Commanders,1,10,25,40,"{'Texans': 21, 'Commanders': 10}",15,11
+73,3,09:27,35,run,Run,Commanders,1,10,40,53,"{'Texans': 21, 'Commanders': 10}",13,10
+74,3,08:52,42,run,Run,Commanders,1,10,53,66,"{'Texans': 21, 'Commanders': 10}",13,11
+75,3,08:10,10,pass,Pass Incomplete,Commanders,2,10,66,66,"{'Texans': 21, 'Commanders': 10}",0,10
+76,3,08:00,44,run,Run,Commanders,1,10,66,78,"{'Texans': 21, 'Commanders': 10}",12,10
+77,3,07:16,5,pass,Pass Incomplete,Commanders,2,10,78,78,"{'Texans': 21, 'Commanders': 10}",0,10
+78,3,07:11,6,pass,Pass Incomplete,Commanders,3,10,78,78,"{'Texans': 21, 'Commanders': 10}",0,11
+79,3,07:05,39,run,Run,Commanders,1,10,78,90,"{'Texans': 21, 'Commanders': 10}",12,11
+80,3,06:26,9,pass,Pass Incomplete,Commanders,2,10,90,90,"{'Texans': 21, 'Commanders': 10}",0,11
+81,3,06:17,48,pass,Pass Complete,Commanders,3,10,90,90,"{'Texans': 21, 'Commanders': 10}",0,11
+82,3,05:29,30,run,Run,Commanders,1,10,90,25,"{'Texans': 21, 'Commanders': 17}",18,11
+83,3,04:59,48,pass,Pass Complete (Big Play),Texans,1,10,25,60,"{'Texans': 21, 'Commanders': 17}",35,11
+84,3,04:11,44,run,Run,Texans,1,10,60,72,"{'Texans': 21, 'Commanders': 17}",12,11
+85,3,03:27,7,pass,Pass Incomplete,Texans,2,10,72,72,"{'Texans': 21, 'Commanders': 17}",0,11
+86,3,03:20,37,run,Run,Texans,1,10,72,83,"{'Texans': 21, 'Commanders': 17}",11,10
+87,3,02:43,55,pass,Pass Complete,Texans,2,10,83,83,"{'Texans': 21, 'Commanders': 17}",0,10
+88,3,01:48,35,pass,Pass Complete,Texans,3,10,83,83,"{'Texans': 21, 'Commanders': 17}",0,11
+89,3,01:13,9,pass,Pass Incomplete,Texans,4,10,83,83,"{'Texans': 21, 'Commanders': 17}",0,11
+90,3,01:04,10,kick,Field Goal Good,Texans,1,10,83,25,"{'Texans': 24, 'Commanders': 17}",0,11
+91,3,00:54,6,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Texans': 24, 'Commanders': 17}",0,10
+92,3,00:48,43,pass,Pass Complete,Commanders,3,10,25,25,"{'Texans': 24, 'Commanders': 17}",0,10
+93,3,00:05,50,pass,Pass Complete,Commanders,4,10,25,25,"{'Texans': 24, 'Commanders': 17}",0,11
+94,4,15:00,5,punt,Punt Touchback,Commanders,1,10,25,20,"{'Texans': 24, 'Commanders': 17}",0,11
+95,4,14:55,49,run,Run,Texans,2,3,20,27,"{'Texans': 24, 'Commanders': 17}",7,11
+96,4,14:06,40,pass,Pass Complete,Texans,3,3,27,27,"{'Texans': 24, 'Commanders': 17}",0,11
+97,4,13:26,48,run,Run,Texans,1,10,27,34,"{'Texans': 24, 'Commanders': 17}",7,11
+98,4,12:38,50,run,Run,Texans,1,10,34,47,"{'Texans': 24, 'Commanders': 17}",13,11
+99,4,11:48,41,pass,Pass Complete,Texans,2,10,47,47,"{'Texans': 24, 'Commanders': 17}",0,10
+100,4,11:07,36,run,Run,Texans,1,10,47,62,"{'Texans': 24, 'Commanders': 17}",15,11
+101,4,10:31,33,run,Run,Texans,2,2,62,70,"{'Texans': 24, 'Commanders': 17}",8,10
+102,4,09:58,5,pass,Pass Incomplete,Texans,3,2,70,70,"{'Texans': 24, 'Commanders': 17}",0,12
+103,4,09:53,44,pass,Pass Complete,Texans,4,2,70,70,"{'Texans': 24, 'Commanders': 17}",0,11
+104,4,09:09,5,pass,Pass Incomplete,Texans,1,10,70,30,"{'Texans': 24, 'Commanders': 17}",0,12
+105,4,09:04,40,pass,Pass Complete,Commanders,2,10,30,30,"{'Texans': 24, 'Commanders': 17}",0,11
+106,4,08:24,47,pass,Pass Complete (Big Play),Commanders,1,10,30,57,"{'Texans': 24, 'Commanders': 17}",27,11
+107,4,07:37,52,pass,Pass Complete,Commanders,2,10,57,57,"{'Texans': 24, 'Commanders': 17}",0,10
+108,4,06:45,46,run,Run,Commanders,1,10,57,73,"{'Texans': 24, 'Commanders': 17}",16,11
+109,4,05:59,5,pass,Pass Incomplete,Commanders,2,10,73,73,"{'Texans': 24, 'Commanders': 17}",0,11
+110,4,05:54,9,pass,Pass Incomplete,Commanders,3,10,73,73,"{'Texans': 24, 'Commanders': 17}",0,11
+111,4,05:45,39,run,Run,Commanders,1,10,73,88,"{'Texans': 24, 'Commanders': 17}",15,10
+112,4,05:06,30,run,Run,Commanders,1,10,88,25,"{'Texans': 24, 'Commanders': 24}",14,11
+113,4,04:36,9,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 24, 'Commanders': 24}",0,11
+114,4,04:27,50,run,Run,Texans,1,10,25,40,"{'Texans': 24, 'Commanders': 24}",15,10
+115,4,03:37,36,run,Run,Texans,1,10,40,56,"{'Texans': 24, 'Commanders': 24}",16,10
+116,4,03:01,44,run,Run,Texans,1,10,56,69,"{'Texans': 24, 'Commanders': 24}",13,11
+117,4,02:17,9,pass,Pass Incomplete,Texans,2,10,69,69,"{'Texans': 24, 'Commanders': 24}",0,11
+118,4,02:08,5,pass,Pass Incomplete,Texans,3,10,69,69,"{'Texans': 24, 'Commanders': 24}",0,11
+119,4,02:03,5,pass,Pass Incomplete,Texans,4,10,69,69,"{'Texans': 24, 'Commanders': 24}",0,10
+120,4,01:58,9,kick,Field Goal Missed,Texans,1,10,69,25,"{'Texans': 24, 'Commanders': 24}",0,10
+121,4,01:49,41,run,Run,Commanders,1,10,25,36,"{'Texans': 24, 'Commanders': 24}",11,11
+122,4,01:08,46,run,Run,Commanders,1,10,36,51,"{'Texans': 24, 'Commanders': 24}",15,11
+123,4,00:22,33,run,Run,Commanders,2,2,51,59,"{'Texans': 24, 'Commanders': 24}",8,11
+124,5,15:00,9,pass,Pass Incomplete,Commanders,3,2,59,59,"{'Texans': 24, 'Commanders': 24}",0,11
+125,5,14:51,8,pass,Pass Incomplete,Commanders,4,2,59,59,"{'Texans': 24, 'Commanders': 24}",0,11
+126,5,14:43,43,run,Run,Commanders,1,10,59,73,"{'Texans': 24, 'Commanders': 24}",14,11
+127,5,14:00,43,run,Run,Commanders,1,10,73,88,"{'Texans': 24, 'Commanders': 24}",15,10
+128,5,13:17,5,pass,Pass Incomplete,Commanders,2,10,88,88,"{'Texans': 24, 'Commanders': 24}",0,11
+129,5,13:12,8,pass,Pass Incomplete,Commanders,3,10,88,88,"{'Texans': 24, 'Commanders': 24}",0,11
+130,5,13:04,35,pass,Pass Complete,Commanders,4,10,88,88,"{'Texans': 24, 'Commanders': 24}",0,11
+131,5,12:29,5,kick,Field Goal Good,Commanders,1,10,88,25,"{'Texans': 24, 'Commanders': 27}",0,10

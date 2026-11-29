@@ -1,0 +1,141 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,8,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 0, 'Buccaneers': 0}",0,11
+2,1,14:52,49,run,Run,Bengals,3,1,25,34,"{'Bengals': 0, 'Buccaneers': 0}",9,11
+3,1,14:03,5,pass,Pass Incomplete,Bengals,4,1,34,34,"{'Bengals': 0, 'Buccaneers': 0}",0,12
+4,1,13:58,7,pass,Pass Incomplete,Bengals,1,10,34,66,"{'Bengals': 0, 'Buccaneers': 0}",0,22
+5,1,13:51,51,pass,Pass Complete,Buccaneers,2,10,66,66,"{'Bengals': 0, 'Buccaneers': 0}",0,11
+6,1,13:00,8,pass,Pass Incomplete,Buccaneers,3,10,66,66,"{'Bengals': 0, 'Buccaneers': 0}",0,11
+7,1,12:52,5,pass,Pass Incomplete,Buccaneers,4,10,66,66,"{'Bengals': 0, 'Buccaneers': 0}",0,10
+8,1,12:47,10,kick,Field Goal Good,Buccaneers,1,10,66,25,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+9,1,12:37,9,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+10,1,12:28,35,run,Run,Bengals,3,4,25,31,"{'Bengals': 0, 'Buccaneers': 3}",6,11
+11,1,11:53,49,pass,Pass Complete,Bengals,4,4,31,31,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+12,1,11:04,10,punt,Punt Touchback,Bengals,1,10,31,20,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+13,1,10:54,50,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+14,1,10:04,9,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+15,1,09:55,33,run,Run,Buccaneers,1,10,20,32,"{'Bengals': 0, 'Buccaneers': 3}",12,11
+16,1,09:22,5,pass,Pass Incomplete,Buccaneers,2,10,32,32,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+17,1,09:17,7,pass,Pass Incomplete,Buccaneers,3,10,32,32,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+18,1,09:10,47,pass,Pass Complete,Buccaneers,4,10,32,32,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+19,1,08:23,5,punt,Punt Touchback,Buccaneers,1,10,32,20,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+20,1,08:18,36,run,Run,Bengals,1,10,20,30,"{'Bengals': 0, 'Buccaneers': 3}",10,11
+21,1,07:42,46,run,Run,Bengals,1,10,30,46,"{'Bengals': 0, 'Buccaneers': 3}",16,11
+22,1,06:56,6,pass,Pass Incomplete,Bengals,2,10,46,46,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+23,1,06:50,43,pass,Pass Complete,Bengals,3,10,46,46,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+24,1,06:07,46,run,Run,Bengals,1,10,46,59,"{'Bengals': 0, 'Buccaneers': 3}",13,11
+25,1,05:21,9,pass,Pass Incomplete,Bengals,2,10,59,59,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+26,1,05:12,10,pass,Pass Incomplete,Bengals,3,10,59,59,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+27,1,05:02,45,pass,Pass Complete,Bengals,4,10,59,59,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+28,1,04:17,8,kick,Field Goal Missed,Bengals,1,10,59,25,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+29,1,04:09,8,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+30,1,04:01,5,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+31,1,03:56,40,pass,Pass Complete,Buccaneers,4,10,25,25,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+32,1,03:16,7,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+33,1,03:09,44,run,Run,Bengals,2,1,20,29,"{'Bengals': 0, 'Buccaneers': 3}",9,11
+34,1,02:25,34,run,Run,Bengals,1,10,29,39,"{'Bengals': 0, 'Buccaneers': 3}",10,11
+35,1,01:51,37,pass,Pass Complete,Bengals,2,10,39,39,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+36,1,01:14,9,pass,Pass Incomplete,Bengals,3,10,39,39,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+37,1,01:05,47,pass,Pass Complete,Bengals,4,10,39,39,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+38,1,00:18,7,punt,Punt Touchback,Bengals,1,10,39,20,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+39,1,00:11,9,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+40,1,00:02,43,pass,Pass Complete,Buccaneers,3,10,20,20,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+41,2,15:00,52,pass,Pass Complete (Big Play),Buccaneers,1,10,20,38,"{'Bengals': 0, 'Buccaneers': 3}",18,11
+42,2,14:08,10,pass,Pass Incomplete,Buccaneers,2,10,38,38,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+43,2,13:58,33,run,Run,Buccaneers,1,10,38,54,"{'Bengals': 0, 'Buccaneers': 3}",16,10
+44,2,13:25,10,pass,Pass Incomplete,Buccaneers,2,10,54,54,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+45,2,13:15,10,pass,Pass Incomplete,Buccaneers,3,10,54,54,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+46,2,13:05,7,pass,Pass Incomplete,Buccaneers,4,10,54,54,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+47,2,12:58,6,punt,Punt Touchback,Buccaneers,1,10,54,20,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+48,2,12:52,40,run,Run,Bengals,2,2,20,28,"{'Bengals': 0, 'Buccaneers': 3}",8,11
+49,2,12:12,9,pass,Pass Incomplete,Bengals,3,2,28,28,"{'Bengals': 0, 'Buccaneers': 3}",0,22
+50,2,12:03,9,pass,Pass Incomplete,Bengals,4,2,28,28,"{'Bengals': 0, 'Buccaneers': 3}",0,22
+51,2,11:54,35,run,Run,Bengals,1,10,28,40,"{'Bengals': 0, 'Buccaneers': 3}",12,11
+52,2,11:19,39,run,Run,Bengals,1,10,40,52,"{'Bengals': 0, 'Buccaneers': 3}",12,10
+53,2,10:40,45,pass,Pass Complete,Bengals,2,7,52,55,"{'Bengals': 0, 'Buccaneers': 3}",3,10
+54,2,09:55,7,pass,Pass Incomplete,Bengals,3,7,55,55,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+55,2,09:48,53,pass,Pass Complete,Bengals,4,7,55,55,"{'Bengals': 0, 'Buccaneers': 3}",0,12
+56,2,08:55,8,kick,Field Goal Missed,Bengals,1,10,55,25,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+57,2,08:47,42,run,Run,Buccaneers,1,10,25,41,"{'Bengals': 0, 'Buccaneers': 3}",16,10
+58,2,08:05,45,pass,Pass Complete,Buccaneers,2,10,41,41,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+59,2,07:20,5,pass,Pass Incomplete,Buccaneers,3,10,41,41,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+60,2,07:15,37,pass,Pass Complete (Big Play),Buccaneers,1,10,41,69,"{'Bengals': 0, 'Buccaneers': 3}",28,11
+61,2,06:38,7,pass,Pass Incomplete,Buccaneers,2,10,69,69,"{'Bengals': 0, 'Buccaneers': 3}",0,11
+62,2,06:31,30,run,Run,Buccaneers,1,10,69,82,"{'Bengals': 0, 'Buccaneers': 3}",13,11
+63,2,06:01,55,pass,Pass Complete,Buccaneers,2,10,82,82,"{'Bengals': 0, 'Buccaneers': 3}",0,10
+64,2,05:06,40,run,Run,Buccaneers,1,10,82,25,"{'Bengals': 0, 'Buccaneers': 10}",20,10
+65,2,04:26,6,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+66,2,04:20,45,pass,Pass Complete,Bengals,3,10,25,25,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+67,2,03:35,50,pass,Pass Complete,Bengals,4,10,25,25,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+68,2,02:45,8,punt,Punt Touchback,Bengals,1,10,25,20,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+69,2,02:37,8,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+70,2,02:29,10,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+71,2,02:19,7,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+72,2,02:12,8,punt,Punt Touchback,Buccaneers,1,10,20,20,"{'Bengals': 0, 'Buccaneers': 10}",0,10
+73,2,02:04,45,run,Run,Bengals,1,10,20,31,"{'Bengals': 0, 'Buccaneers': 10}",11,11
+74,2,01:19,49,pass,Pass Complete,Bengals,2,10,31,31,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+75,2,00:30,43,run,Run,Bengals,3,1,31,40,"{'Bengals': 0, 'Buccaneers': 10}",9,11
+76,3,15:00,39,pass,Pass Complete (Big Play),Bengals,1,10,40,78,"{'Bengals': 0, 'Buccaneers': 10}",38,11
+77,3,14:21,6,pass,Pass Incomplete,Bengals,2,10,78,78,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+78,3,14:15,6,pass,Pass Incomplete,Bengals,3,10,78,78,"{'Bengals': 0, 'Buccaneers': 10}",0,10
+79,3,14:09,10,pass,Pass Incomplete,Bengals,4,10,78,78,"{'Bengals': 0, 'Buccaneers': 10}",0,11
+80,3,13:59,5,kick,Field Goal Good,Bengals,1,10,78,25,"{'Bengals': 3, 'Buccaneers': 10}",0,10
+81,3,13:54,7,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Bengals': 3, 'Buccaneers': 10}",0,11
+82,3,13:47,47,run,Run,Buccaneers,1,10,25,41,"{'Bengals': 3, 'Buccaneers': 10}",16,11
+83,3,13:00,43,pass,Pass Complete,Buccaneers,2,10,41,41,"{'Bengals': 3, 'Buccaneers': 10}",0,11
+84,3,12:17,8,pass,Pass Incomplete,Buccaneers,3,10,41,41,"{'Bengals': 3, 'Buccaneers': 10}",0,10
+85,3,12:09,6,pass,Pass Incomplete,Buccaneers,4,10,41,41,"{'Bengals': 3, 'Buccaneers': 10}",0,10
+86,3,12:03,7,punt,Punt Touchback,Buccaneers,1,10,41,20,"{'Bengals': 3, 'Buccaneers': 10}",0,11
+87,3,11:56,7,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 3, 'Buccaneers': 10}",0,10
+88,3,11:49,5,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Bengals': 3, 'Buccaneers': 10}",0,11
+89,3,11:44,5,pass,Pass Incomplete,Bengals,4,10,20,20,"{'Bengals': 3, 'Buccaneers': 10}",0,11
+90,3,11:39,10,punt,Punt Touchback,Bengals,1,10,20,20,"{'Bengals': 3, 'Buccaneers': 10}",0,11
+91,3,11:29,52,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Bengals': 3, 'Buccaneers': 10}",0,10
+92,3,10:37,42,run,Run,Buccaneers,1,10,20,40,"{'Bengals': 3, 'Buccaneers': 10}",20,11
+93,3,09:55,42,run,Run,Buccaneers,1,10,40,60,"{'Bengals': 3, 'Buccaneers': 10}",20,10
+94,3,09:13,51,pass,Pass Complete (Big Play),Buccaneers,1,10,60,95,"{'Bengals': 3, 'Buccaneers': 10}",35,10
+95,3,08:22,44,run,Run,Buccaneers,1,10,95,25,"{'Bengals': 3, 'Buccaneers': 17}",14,10
+96,3,07:38,6,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 3, 'Buccaneers': 17}",0,10
+97,3,07:32,46,run,Run,Bengals,3,2,25,33,"{'Bengals': 3, 'Buccaneers': 17}",8,11
+98,3,06:46,48,pass,Pass Complete,Bengals,4,2,33,33,"{'Bengals': 3, 'Buccaneers': 17}",0,12
+99,3,05:58,9,pass,Pass Incomplete,Bengals,1,10,33,67,"{'Bengals': 3, 'Buccaneers': 17}",0,12
+100,3,05:49,36,pass,Pass Complete,Buccaneers,2,10,67,67,"{'Bengals': 3, 'Buccaneers': 17}",0,11
+101,3,05:13,47,run,Run,Buccaneers,3,2,67,75,"{'Bengals': 3, 'Buccaneers': 17}",8,10
+102,3,04:26,50,pass,Pass Complete,Buccaneers,4,2,75,75,"{'Bengals': 3, 'Buccaneers': 17}",0,12
+103,3,03:36,41,pass,Pass Complete,Buccaneers,1,10,75,25,"{'Bengals': 3, 'Buccaneers': 17}",0,11
+104,3,02:55,10,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 3, 'Buccaneers': 17}",0,11
+105,3,02:45,43,run,Run,Bengals,1,10,25,36,"{'Bengals': 3, 'Buccaneers': 17}",11,11
+106,3,02:02,35,pass,Pass Complete (Big Play),Bengals,1,10,36,51,"{'Bengals': 3, 'Buccaneers': 17}",15,10
+107,3,01:27,45,run,Run,Bengals,1,10,51,63,"{'Bengals': 3, 'Buccaneers': 17}",12,10
+108,3,00:42,47,run,Run,Bengals,1,10,63,78,"{'Bengals': 3, 'Buccaneers': 17}",15,11
+109,4,15:00,51,pass,Pass Complete,Bengals,2,10,78,78,"{'Bengals': 3, 'Buccaneers': 17}",0,11
+110,4,14:09,52,pass,Pass Complete,Bengals,3,10,78,78,"{'Bengals': 3, 'Buccaneers': 17}",0,11
+111,4,13:17,6,pass,Pass Incomplete,Bengals,4,10,78,78,"{'Bengals': 3, 'Buccaneers': 17}",0,11
+112,4,13:11,10,kick,Field Goal Good,Bengals,1,10,78,25,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+113,4,13:01,8,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+114,4,12:53,8,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+115,4,12:45,10,pass,Pass Incomplete,Buccaneers,4,10,25,25,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+116,4,12:35,10,punt,Punt Touchback,Buccaneers,1,10,25,20,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+117,4,12:25,34,run,Run,Bengals,1,10,20,34,"{'Bengals': 6, 'Buccaneers': 17}",14,11
+118,4,11:51,53,pass,Pass Complete,Bengals,2,10,34,34,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+119,4,10:58,7,pass,Pass Incomplete,Bengals,3,10,34,34,"{'Bengals': 6, 'Buccaneers': 17}",0,10
+120,4,10:51,8,pass,Pass Incomplete,Bengals,4,10,34,34,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+121,4,10:43,9,punt,Punt Touchback,Bengals,1,10,34,20,"{'Bengals': 6, 'Buccaneers': 17}",0,11
+122,4,10:34,32,run,Run,Buccaneers,2,2,20,28,"{'Bengals': 6, 'Buccaneers': 17}",8,11
+123,4,10:02,40,run,Run,Buccaneers,1,10,28,45,"{'Bengals': 6, 'Buccaneers': 17}",17,11
+124,4,09:22,31,run,Run,Buccaneers,1,10,45,59,"{'Bengals': 6, 'Buccaneers': 17}",14,11
+125,4,08:51,43,run,Run,Buccaneers,1,10,59,72,"{'Bengals': 6, 'Buccaneers': 17}",13,10
+126,4,08:08,52,pass,Pass Complete,Buccaneers,2,10,72,72,"{'Bengals': 6, 'Buccaneers': 17}",0,10
+127,4,07:16,46,run,Run,Buccaneers,1,10,72,85,"{'Bengals': 6, 'Buccaneers': 17}",13,11
+128,4,06:30,39,pass,Pass Complete (Big Play),Buccaneers,1,10,85,25,"{'Bengals': 6, 'Buccaneers': 24}",30,11
+129,4,05:51,8,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 6, 'Buccaneers': 24}",0,11
+130,4,05:43,32,run,Run,Bengals,1,10,25,40,"{'Bengals': 6, 'Buccaneers': 24}",15,10
+131,4,05:11,5,pass,Pass Incomplete,Bengals,2,10,40,40,"{'Bengals': 6, 'Buccaneers': 24}",0,10
+132,4,05:06,48,pass,Pass Complete,Bengals,3,10,40,40,"{'Bengals': 6, 'Buccaneers': 24}",0,11
+133,4,04:18,6,pass,Pass Incomplete,Bengals,4,10,40,40,"{'Bengals': 6, 'Buccaneers': 24}",0,11
+134,4,04:12,6,punt,Punt Touchback,Bengals,1,10,40,20,"{'Bengals': 6, 'Buccaneers': 24}",0,10
+135,4,04:06,42,pass,Pass Complete (Big Play),Buccaneers,1,10,20,50,"{'Bengals': 6, 'Buccaneers': 24}",30,10
+136,4,03:24,47,pass,Pass Complete (Big Play),Buccaneers,1,10,50,71,"{'Bengals': 6, 'Buccaneers': 24}",21,10
+137,4,02:37,48,run,Run,Buccaneers,1,10,71,89,"{'Bengals': 6, 'Buccaneers': 24}",18,10
+138,4,01:49,50,run,Run,Buccaneers,1,10,89,25,"{'Bengals': 6, 'Buccaneers': 31}",11,11
+139,4,00:59,46,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 6, 'Buccaneers': 31}",0,11
+140,4,00:13,33,run,Run,Bengals,3,1,25,34,"{'Bengals': 6, 'Buccaneers': 31}",9,11

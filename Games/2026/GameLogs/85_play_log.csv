@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,30,run,Run,Bengals,1,10,25,36,"{'Bengals': 0, 'Panthers': 0}",11,11
+2,1,14:30,6,pass,Pass Incomplete,Bengals,2,10,36,36,"{'Bengals': 0, 'Panthers': 0}",0,11
+3,1,14:24,43,run,Run,Bengals,1,10,36,51,"{'Bengals': 0, 'Panthers': 0}",15,11
+4,1,13:41,7,pass,Pass Incomplete,Bengals,2,10,51,51,"{'Bengals': 0, 'Panthers': 0}",0,11
+5,1,13:34,36,run,Run,Bengals,3,8,51,53,"{'Bengals': 0, 'Panthers': 0}",2,10
+6,1,12:58,9,pass,Pass Incomplete,Bengals,4,8,53,53,"{'Bengals': 0, 'Panthers': 0}",0,11
+7,1,12:49,5,punt,Punt Touchback,Bengals,1,10,53,20,"{'Bengals': 0, 'Panthers': 0}",0,11
+8,1,12:44,49,run,Run,Panthers,2,1,20,29,"{'Bengals': 0, 'Panthers': 0}",9,10
+9,1,11:55,38,run,Run,Panthers,1,10,29,39,"{'Bengals': 0, 'Panthers': 0}",10,11
+10,1,11:17,47,run,Run,Panthers,2,4,39,45,"{'Bengals': 0, 'Panthers': 0}",6,11
+11,1,10:30,43,pass,Pass Complete,Panthers,3,4,45,45,"{'Bengals': 0, 'Panthers': 0}",0,11
+12,1,09:47,35,run,Run,Panthers,1,10,45,63,"{'Bengals': 0, 'Panthers': 0}",18,11
+13,1,09:12,42,run,Run,Panthers,1,10,63,76,"{'Bengals': 0, 'Panthers': 0}",13,11
+14,1,08:30,55,pass,Pass Complete,Panthers,2,10,76,76,"{'Bengals': 0, 'Panthers': 0}",0,10
+15,1,07:35,36,run,Run,Panthers,1,10,76,94,"{'Bengals': 0, 'Panthers': 0}",18,10
+16,1,06:59,7,pass,Pass Incomplete,Panthers,2,10,94,94,"{'Bengals': 0, 'Panthers': 0}",0,11
+17,1,06:52,6,pass,Pass Incomplete,Panthers,3,10,94,94,"{'Bengals': 0, 'Panthers': 0}",0,11
+18,1,06:46,7,pass,Pass Incomplete,Panthers,4,10,94,94,"{'Bengals': 0, 'Panthers': 0}",0,11
+19,1,06:39,9,kick,Field Goal Good,Panthers,1,10,94,25,"{'Bengals': 0, 'Panthers': 3}",0,11
+20,1,06:30,8,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 0, 'Panthers': 3}",0,11
+21,1,06:22,8,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Bengals': 0, 'Panthers': 3}",0,10
+22,1,06:14,39,run,Run,Bengals,1,10,25,36,"{'Bengals': 0, 'Panthers': 3}",11,11
+23,1,05:35,48,run,Run,Bengals,1,10,36,49,"{'Bengals': 0, 'Panthers': 3}",13,10
+24,1,04:47,36,run,Run,Bengals,1,10,49,65,"{'Bengals': 0, 'Panthers': 3}",16,11
+25,1,04:11,6,pass,Pass Incomplete,Bengals,2,10,65,65,"{'Bengals': 0, 'Panthers': 3}",0,11
+26,1,04:05,49,pass,Pass Complete,Bengals,3,10,65,65,"{'Bengals': 0, 'Panthers': 3}",0,11
+27,1,03:16,46,run,Run,Bengals,1,10,65,79,"{'Bengals': 0, 'Panthers': 3}",14,10
+28,1,02:30,48,pass,Pass Complete,Bengals,2,10,79,79,"{'Bengals': 0, 'Panthers': 3}",0,11
+29,1,01:42,50,run,Run,Bengals,1,10,79,92,"{'Bengals': 0, 'Panthers': 3}",13,10
+30,1,00:52,5,pass,Pass Incomplete,Bengals,2,10,92,92,"{'Bengals': 0, 'Panthers': 3}",0,10
+31,1,00:47,46,run,Run,Bengals,1,10,92,25,"{'Bengals': 7, 'Panthers': 3}",14,11
+32,1,00:01,6,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Bengals': 7, 'Panthers': 3}",0,10
+33,2,15:00,38,pass,Pass Complete,Panthers,3,10,25,25,"{'Bengals': 7, 'Panthers': 3}",0,11
+34,2,14:22,48,run,Run,Panthers,1,10,25,38,"{'Bengals': 7, 'Panthers': 3}",13,11
+35,2,13:34,7,pass,Pass Incomplete,Panthers,2,10,38,38,"{'Bengals': 7, 'Panthers': 3}",0,11
+36,2,13:27,34,run,Run,Panthers,1,10,38,55,"{'Bengals': 7, 'Panthers': 3}",17,11
+37,2,12:53,10,pass,Pass Incomplete,Panthers,2,10,55,55,"{'Bengals': 7, 'Panthers': 3}",0,11
+38,2,12:43,10,pass,Pass Incomplete,Panthers,3,10,55,55,"{'Bengals': 7, 'Panthers': 3}",0,11
+39,2,12:33,7,pass,Pass Incomplete,Panthers,4,10,55,55,"{'Bengals': 7, 'Panthers': 3}",0,11
+40,2,12:26,10,kick,Field Goal Missed,Panthers,1,10,55,25,"{'Bengals': 7, 'Panthers': 3}",0,10
+41,2,12:16,31,run,Run,Bengals,2,6,25,29,"{'Bengals': 7, 'Panthers': 3}",4,11
+42,2,11:45,53,pass,Pass Complete,Bengals,3,6,29,29,"{'Bengals': 7, 'Panthers': 3}",0,12
+43,2,10:52,39,pass,Pass Complete,Bengals,4,6,29,29,"{'Bengals': 7, 'Panthers': 3}",0,11
+44,2,10:13,6,punt,Punt Touchback,Bengals,1,10,29,20,"{'Bengals': 7, 'Panthers': 3}",0,11
+45,2,10:07,9,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Bengals': 7, 'Panthers': 3}",0,11
+46,2,09:58,50,run,Run,Panthers,1,10,20,34,"{'Bengals': 7, 'Panthers': 3}",14,11
+47,2,09:08,10,pass,Pass Incomplete,Panthers,2,10,34,34,"{'Bengals': 7, 'Panthers': 3}",0,10
+48,2,08:58,50,pass,Pass Complete (Big Play),Panthers,1,10,34,54,"{'Bengals': 7, 'Panthers': 3}",20,10
+49,2,08:08,45,run,Run,Panthers,1,10,54,65,"{'Bengals': 7, 'Panthers': 3}",11,11
+50,2,07:23,53,pass,Pass Complete (Big Play),Panthers,1,10,65,98,"{'Bengals': 7, 'Panthers': 3}",33,11
+51,2,06:30,53,pass,Pass Complete,Panthers,2,10,98,98,"{'Bengals': 7, 'Panthers': 3}",0,11
+52,2,05:37,40,pass,Pass Complete,Panthers,1,10,98,25,"{'Bengals': 7, 'Panthers': 10}",4,11
+53,2,04:57,40,run,Run,Bengals,1,10,25,36,"{'Bengals': 7, 'Panthers': 10}",11,11
+54,2,04:17,38,run,Run,Bengals,1,10,36,52,"{'Bengals': 7, 'Panthers': 10}",16,10
+55,2,03:39,6,pass,Pass Incomplete,Bengals,2,10,52,52,"{'Bengals': 7, 'Panthers': 10}",0,11
+56,2,03:33,40,run,Run,Bengals,3,1,52,61,"{'Bengals': 7, 'Panthers': 10}",9,11
+57,2,02:53,50,run,Run,Bengals,1,10,61,74,"{'Bengals': 7, 'Panthers': 10}",13,12
+58,2,02:03,50,run,Run,Bengals,1,10,74,84,"{'Bengals': 7, 'Panthers': 10}",10,11
+59,2,01:13,39,run,Run,Bengals,1,10,84,98,"{'Bengals': 7, 'Panthers': 10}",14,11
+60,2,00:34,43,pass,Pass Complete,Bengals,2,10,98,98,"{'Bengals': 7, 'Panthers': 10}",0,10
+61,3,15:00,46,run,Run,Bengals,1,10,98,25,"{'Bengals': 14, 'Panthers': 10}",7,11
+62,3,14:14,38,run,Run,Panthers,1,10,25,37,"{'Bengals': 14, 'Panthers': 10}",12,11
+63,3,13:36,7,pass,Pass Incomplete,Panthers,2,10,37,37,"{'Bengals': 14, 'Panthers': 10}",0,10
+64,3,13:29,46,run,Run,Panthers,1,10,37,48,"{'Bengals': 14, 'Panthers': 10}",11,11
+65,3,12:43,43,run,Run,Panthers,1,10,48,59,"{'Bengals': 14, 'Panthers': 10}",11,11
+66,3,12:00,5,pass,Pass Incomplete,Panthers,2,10,59,59,"{'Bengals': 14, 'Panthers': 10}",0,10
+67,3,11:55,10,pass,Pass Incomplete,Panthers,3,10,59,59,"{'Bengals': 14, 'Panthers': 10}",0,11
+68,3,11:45,46,run,Run,Panthers,1,10,59,73,"{'Bengals': 14, 'Panthers': 10}",14,10
+69,3,10:59,46,pass,Pass Complete,Panthers,2,10,73,73,"{'Bengals': 14, 'Panthers': 10}",0,11
+70,3,10:13,50,pass,Pass Complete,Panthers,3,10,73,73,"{'Bengals': 14, 'Panthers': 10}",0,11
+71,3,09:23,39,run,Run,Panthers,1,10,73,89,"{'Bengals': 14, 'Panthers': 10}",16,10
+72,3,08:44,47,pass,Pass Complete,Panthers,2,10,89,89,"{'Bengals': 14, 'Panthers': 10}",0,11
+73,3,07:57,37,pass,Pass Complete,Panthers,3,10,89,89,"{'Bengals': 14, 'Panthers': 10}",0,10
+74,3,07:20,36,run,Run,Panthers,1,10,89,25,"{'Bengals': 14, 'Panthers': 17}",13,11
+75,3,06:44,48,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 14, 'Panthers': 17}",0,10
+76,3,05:56,45,run,Run,Bengals,3,4,25,31,"{'Bengals': 14, 'Panthers': 17}",6,10
+77,3,05:11,7,pass,Pass Incomplete,Bengals,4,4,31,31,"{'Bengals': 14, 'Panthers': 17}",0,11
+78,3,05:04,5,punt,Punt Touchback,Bengals,1,10,31,20,"{'Bengals': 14, 'Panthers': 17}",0,11
+79,3,04:59,6,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Bengals': 14, 'Panthers': 17}",0,11
+80,3,04:53,42,pass,Pass Complete,Panthers,3,10,20,20,"{'Bengals': 14, 'Panthers': 17}",0,10
+81,3,04:11,54,pass,Pass Complete,Panthers,4,10,20,20,"{'Bengals': 14, 'Panthers': 17}",0,11
+82,3,03:17,9,punt,Punt Touchback,Panthers,1,10,20,20,"{'Bengals': 14, 'Panthers': 17}",0,11
+83,3,03:08,43,pass,Pass Complete (Big Play),Bengals,1,10,20,58,"{'Bengals': 14, 'Panthers': 17}",38,11
+84,3,02:25,7,pass,Pass Incomplete,Bengals,2,10,58,58,"{'Bengals': 14, 'Panthers': 17}",0,11
+85,3,02:18,55,pass,Pass Complete,Bengals,3,10,58,58,"{'Bengals': 14, 'Panthers': 17}",0,11
+86,3,01:23,43,run,Run,Bengals,1,10,58,69,"{'Bengals': 14, 'Panthers': 17}",11,11
+87,3,00:40,47,run,Run,Bengals,1,10,69,80,"{'Bengals': 14, 'Panthers': 17}",11,11
+88,4,15:00,10,pass,Pass Incomplete,Bengals,2,10,80,80,"{'Bengals': 14, 'Panthers': 17}",0,11
+89,4,14:50,9,pass,Pass Incomplete,Bengals,3,10,80,80,"{'Bengals': 14, 'Panthers': 17}",0,10
+90,4,14:41,38,pass,Pass Complete,Bengals,4,10,80,80,"{'Bengals': 14, 'Panthers': 17}",0,11
+91,4,14:03,8,kick,Field Goal Good,Bengals,1,10,80,25,"{'Bengals': 17, 'Panthers': 17}",0,11
+92,4,13:55,35,run,Run,Panthers,2,2,25,33,"{'Bengals': 17, 'Panthers': 17}",8,11
+93,4,13:20,31,run,Run,Panthers,1,10,33,56,"{'Bengals': 17, 'Panthers': 17}",23,22
+94,4,12:49,35,run,Run,Panthers,1,10,56,73,"{'Bengals': 17, 'Panthers': 17}",17,10
+95,4,12:14,42,pass,Pass Complete,Panthers,2,10,73,73,"{'Bengals': 17, 'Panthers': 17}",0,10
+96,4,11:32,7,pass,Pass Incomplete,Panthers,3,10,73,73,"{'Bengals': 17, 'Panthers': 17}",0,11
+97,4,11:25,6,pass,Pass Incomplete,Panthers,4,10,73,73,"{'Bengals': 17, 'Panthers': 17}",0,11
+98,4,11:19,8,kick,Field Goal Good,Panthers,1,10,73,25,"{'Bengals': 17, 'Panthers': 20}",0,11
+99,4,11:11,10,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 17, 'Panthers': 20}",0,11
+100,4,11:01,32,run,Run,Bengals,1,10,25,37,"{'Bengals': 17, 'Panthers': 20}",12,10
+101,4,10:29,35,run,Run,Bengals,1,10,37,48,"{'Bengals': 17, 'Panthers': 20}",11,11
+102,4,09:54,6,pass,Pass Incomplete,Bengals,2,10,48,48,"{'Bengals': 17, 'Panthers': 20}",0,11
+103,4,09:48,52,pass,Pass Complete,Bengals,3,10,48,48,"{'Bengals': 17, 'Panthers': 20}",0,11
+104,4,08:56,47,pass,Pass Complete,Bengals,4,10,48,48,"{'Bengals': 17, 'Panthers': 20}",0,11
+105,4,08:09,8,punt,Punt Touchback,Bengals,1,10,48,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+106,4,08:01,6,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+107,4,07:55,46,pass,Pass Complete,Panthers,3,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+108,4,07:09,9,pass,Pass Incomplete,Panthers,4,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+109,4,07:00,9,punt,Punt Touchback,Panthers,1,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+110,4,06:51,35,pass,Pass Complete,Bengals,2,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+111,4,06:16,5,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,10
+112,4,06:11,6,pass,Pass Incomplete,Bengals,4,10,20,20,"{'Bengals': 17, 'Panthers': 20}",0,11
+113,4,06:05,6,punt,Punt landed at 98,Bengals,1,10,20,2,"{'Bengals': 17, 'Panthers': 20}",0,11
+114,4,05:59,47,pass,Pass Complete,Panthers,2,10,2,2,"{'Bengals': 17, 'Panthers': 20}",0,11
+115,4,05:12,7,pass,Pass Incomplete,Panthers,3,10,2,2,"{'Bengals': 17, 'Panthers': 20}",0,11
+116,4,05:05,9,pass,Pass Incomplete,Panthers,4,10,2,2,"{'Bengals': 17, 'Panthers': 20}",0,10
+117,4,04:56,10,punt,Punt landed at 73,Panthers,1,10,2,27,"{'Bengals': 17, 'Panthers': 20}",0,11
+118,4,04:46,44,pass,Pass Complete,Bengals,2,10,27,27,"{'Bengals': 17, 'Panthers': 20}",0,11
+119,4,04:02,41,run,Run,Bengals,3,2,27,35,"{'Bengals': 17, 'Panthers': 20}",8,11
+120,4,03:21,47,pass,Pass Complete,Bengals,4,2,35,35,"{'Bengals': 17, 'Panthers': 20}",0,12
+121,4,02:34,38,run,Run,Bengals,1,10,35,51,"{'Bengals': 17, 'Panthers': 20}",16,22
+122,4,01:56,43,pass,Pass Complete (Big Play),Bengals,1,10,51,82,"{'Bengals': 17, 'Panthers': 20}",31,11
+123,4,01:13,8,pass,Pass Incomplete,Bengals,2,10,82,82,"{'Bengals': 17, 'Panthers': 20}",0,10
+124,4,01:05,8,pass,Pass Incomplete,Bengals,3,10,82,82,"{'Bengals': 17, 'Panthers': 20}",0,10
+125,4,00:57,41,run,Run,Bengals,1,10,82,96,"{'Bengals': 17, 'Panthers': 20}",14,10
+126,4,00:16,6,pass,Pass Incomplete,Bengals,2,10,96,96,"{'Bengals': 17, 'Panthers': 20}",0,11
+127,4,00:10,42,pass,Pass Complete,Bengals,3,10,96,96,"{'Bengals': 17, 'Panthers': 20}",0,11

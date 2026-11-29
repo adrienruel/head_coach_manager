@@ -1,0 +1,141 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 0, 'Chargers': 0}",0,11
+2,1,14:54,10,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Chiefs': 0, 'Chargers': 0}",0,10
+3,1,14:44,47,pass,Pass Complete,Chiefs,4,10,25,25,"{'Chiefs': 0, 'Chargers': 0}",0,10
+4,1,13:57,6,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Chiefs': 0, 'Chargers': 0}",0,10
+5,1,13:51,7,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+6,1,13:44,9,pass,Pass Incomplete,Chargers,3,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+7,1,13:35,51,pass,Pass Complete,Chargers,4,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+8,1,12:44,8,punt,Punt Touchback,Chargers,1,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+9,1,12:36,37,pass,Pass Complete,Chiefs,2,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,10
+10,1,11:59,54,pass,Pass Complete,Chiefs,3,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+11,1,11:05,52,pass,Pass Complete,Chiefs,4,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+12,1,10:13,5,punt,Punt Touchback,Chiefs,1,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+13,1,10:08,53,pass,Pass Complete (Big Play),Chargers,1,10,20,47,"{'Chiefs': 0, 'Chargers': 0}",27,11
+14,1,09:15,8,pass,Pass Incomplete,Chargers,2,10,47,47,"{'Chiefs': 0, 'Chargers': 0}",0,11
+15,1,09:07,8,pass,Pass Incomplete,Chargers,3,10,47,47,"{'Chiefs': 0, 'Chargers': 0}",0,10
+16,1,08:59,9,pass,Pass Incomplete,Chargers,4,10,47,47,"{'Chiefs': 0, 'Chargers': 0}",0,11
+17,1,08:50,8,punt,Punt Touchback,Chargers,1,10,47,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+18,1,08:42,6,pass,Pass Incomplete,Chiefs,2,10,20,20,"{'Chiefs': 0, 'Chargers': 0}",0,11
+19,1,08:36,37,pass,Pass Complete (Big Play),Chiefs,1,10,20,50,"{'Chiefs': 0, 'Chargers': 0}",30,11
+20,1,07:59,48,pass,Pass Complete,Chiefs,2,10,50,50,"{'Chiefs': 0, 'Chargers': 0}",0,11
+21,1,07:11,43,run,Run,Chiefs,1,10,50,64,"{'Chiefs': 0, 'Chargers': 0}",14,11
+22,1,06:28,52,pass,Pass Complete,Chiefs,2,10,64,64,"{'Chiefs': 0, 'Chargers': 0}",0,10
+23,1,05:36,39,run,Run,Chiefs,3,2,64,72,"{'Chiefs': 0, 'Chargers': 0}",8,10
+24,1,04:57,47,run,Run,Chiefs,1,10,72,92,"{'Chiefs': 0, 'Chargers': 0}",20,22
+25,1,04:10,33,run,Run,Chiefs,1,10,92,25,"{'Chiefs': 7, 'Chargers': 0}",8,11
+26,1,03:37,46,pass,Pass Complete,Chargers,2,10,25,25,"{'Chiefs': 7, 'Chargers': 0}",0,10
+27,1,02:51,46,run,Run,Chargers,1,10,25,36,"{'Chiefs': 7, 'Chargers': 0}",11,10
+28,1,02:05,8,pass,Pass Incomplete,Chargers,2,10,36,36,"{'Chiefs': 7, 'Chargers': 0}",0,11
+29,1,01:57,37,run,Run,Chargers,1,10,36,49,"{'Chiefs': 7, 'Chargers': 0}",13,10
+30,1,01:20,46,run,Run,Chargers,1,10,49,61,"{'Chiefs': 7, 'Chargers': 0}",12,10
+31,1,00:34,6,pass,Pass Incomplete,Chargers,2,10,61,61,"{'Chiefs': 7, 'Chargers': 0}",0,11
+32,1,00:28,48,run,Run,Chargers,1,10,61,71,"{'Chiefs': 7, 'Chargers': 0}",10,11
+33,2,15:00,43,pass,Pass Complete,Chargers,2,10,71,71,"{'Chiefs': 7, 'Chargers': 0}",0,11
+34,2,14:17,7,pass,Pass Incomplete,Chargers,3,10,71,71,"{'Chiefs': 7, 'Chargers': 0}",0,11
+35,2,14:10,36,run,Run,Chargers,4,3,71,78,"{'Chiefs': 7, 'Chargers': 0}",7,11
+36,2,13:34,6,kick,Field Goal Missed,Chargers,1,10,78,25,"{'Chiefs': 7, 'Chargers': 0}",0,22
+37,2,13:28,5,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 7, 'Chargers': 0}",0,10
+38,2,13:23,30,run,Run,Chiefs,1,10,25,37,"{'Chiefs': 7, 'Chargers': 0}",12,11
+39,2,12:53,6,pass,Pass Incomplete,Chiefs,2,10,37,37,"{'Chiefs': 7, 'Chargers': 0}",0,11
+40,2,12:47,7,pass,Pass Incomplete,Chiefs,3,10,37,37,"{'Chiefs': 7, 'Chargers': 0}",0,11
+41,2,12:40,7,pass,Pass Incomplete,Chiefs,4,10,37,37,"{'Chiefs': 7, 'Chargers': 0}",0,10
+42,2,12:33,10,punt,Punt Touchback,Chiefs,1,10,37,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+43,2,12:23,5,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+44,2,12:18,8,pass,Pass Incomplete,Chargers,3,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+45,2,12:10,7,pass,Pass Incomplete,Chargers,4,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+46,2,12:03,5,punt,Punt Touchback,Chargers,1,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+47,2,11:58,9,pass,Pass Incomplete,Chiefs,2,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,10
+48,2,11:49,5,pass,Pass Incomplete,Chiefs,3,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+49,2,11:44,9,pass,Pass Incomplete,Chiefs,4,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,10
+50,2,11:35,7,punt,Punt Touchback,Chiefs,1,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,10
+51,2,11:28,50,run,Run,Chargers,2,3,20,27,"{'Chiefs': 7, 'Chargers': 0}",7,11
+52,2,10:38,6,pass,Pass Incomplete,Chargers,3,3,27,27,"{'Chiefs': 7, 'Chargers': 0}",0,12
+53,2,10:32,52,pass,Pass Complete,Chargers,4,3,27,27,"{'Chiefs': 7, 'Chargers': 0}",0,11
+54,2,09:40,10,punt,Punt Touchback,Chargers,1,10,27,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+55,2,09:30,35,pass,Pass Complete,Chiefs,2,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+56,2,08:55,36,pass,Pass Complete,Chiefs,3,10,20,20,"{'Chiefs': 7, 'Chargers': 0}",0,11
+57,2,08:19,48,run,Run,Chiefs,1,10,20,31,"{'Chiefs': 7, 'Chargers': 0}",11,11
+58,2,07:31,44,run,Run,Chiefs,1,10,31,44,"{'Chiefs': 7, 'Chargers': 0}",13,10
+59,2,06:47,10,pass,Pass Incomplete,Chiefs,2,10,44,44,"{'Chiefs': 7, 'Chargers': 0}",0,11
+60,2,06:37,6,pass,Pass Incomplete,Chiefs,3,10,44,44,"{'Chiefs': 7, 'Chargers': 0}",0,11
+61,2,06:31,34,run,Run,Chiefs,4,1,44,53,"{'Chiefs': 7, 'Chargers': 0}",9,11
+62,2,05:57,48,run,Run,Chiefs,1,10,53,67,"{'Chiefs': 7, 'Chargers': 0}",14,22
+63,2,05:09,40,pass,Pass Complete,Chiefs,2,10,67,67,"{'Chiefs': 7, 'Chargers': 0}",0,11
+64,2,04:29,9,pass,Pass Incomplete,Chiefs,3,10,67,67,"{'Chiefs': 7, 'Chargers': 0}",0,11
+65,2,04:20,45,run,Run,Chiefs,1,10,67,77,"{'Chiefs': 7, 'Chargers': 0}",10,10
+66,2,03:35,46,run,Run,Chiefs,2,3,77,84,"{'Chiefs': 7, 'Chargers': 0}",7,10
+67,2,02:49,35,pass,Pass Complete,Chiefs,3,3,84,84,"{'Chiefs': 7, 'Chargers': 0}",0,22
+68,2,02:14,5,pass,Pass Incomplete,Chiefs,4,3,84,84,"{'Chiefs': 7, 'Chargers': 0}",0,12
+69,2,02:09,5,kick,Field Goal Good,Chiefs,1,10,84,25,"{'Chiefs': 10, 'Chargers': 0}",0,11
+70,2,02:04,50,pass,Pass Complete,Chargers,2,10,25,25,"{'Chiefs': 10, 'Chargers': 0}",0,10
+71,2,01:14,10,pass,Pass Incomplete,Chargers,3,10,25,25,"{'Chiefs': 10, 'Chargers': 0}",0,11
+72,2,01:04,44,run,Run,Chargers,4,1,25,34,"{'Chiefs': 10, 'Chargers': 0}",9,11
+73,2,00:20,41,pass,Pass Complete,Chargers,1,10,34,66,"{'Chiefs': 10, 'Chargers': 0}",0,22
+74,3,15:00,6,pass,Pass Incomplete,Chiefs,2,10,66,66,"{'Chiefs': 10, 'Chargers': 0}",0,10
+75,3,14:54,38,pass,Pass Complete,Chiefs,3,10,66,66,"{'Chiefs': 10, 'Chargers': 0}",0,10
+76,3,14:16,10,pass,Pass Incomplete,Chiefs,4,10,66,66,"{'Chiefs': 10, 'Chargers': 0}",0,11
+77,3,14:06,8,kick,Field Goal Missed,Chiefs,1,10,66,25,"{'Chiefs': 10, 'Chargers': 0}",0,11
+78,3,13:58,42,pass,Pass Complete,Chargers,2,10,25,25,"{'Chiefs': 10, 'Chargers': 0}",0,10
+79,3,13:16,47,run,Run,Chargers,1,10,25,40,"{'Chiefs': 10, 'Chargers': 0}",15,11
+80,3,12:29,43,pass,Pass Complete (Big Play),Chargers,1,10,40,61,"{'Chiefs': 10, 'Chargers': 0}",21,10
+81,3,11:46,42,run,Run,Chargers,1,10,61,71,"{'Chiefs': 10, 'Chargers': 0}",10,11
+82,3,11:04,46,run,Run,Chargers,2,1,71,80,"{'Chiefs': 10, 'Chargers': 0}",9,10
+83,3,10:18,47,pass,Pass Complete,Chargers,3,1,80,80,"{'Chiefs': 10, 'Chargers': 0}",0,11
+84,3,09:31,47,pass,Pass Complete,Chargers,4,1,80,80,"{'Chiefs': 10, 'Chargers': 0}",0,12
+85,3,08:44,51,pass,Pass Complete,Chargers,1,10,80,20,"{'Chiefs': 10, 'Chargers': 0}",0,12
+86,3,07:53,5,pass,Pass Incomplete,Chiefs,2,10,20,20,"{'Chiefs': 10, 'Chargers': 0}",0,10
+87,3,07:48,38,pass,Pass Complete (Big Play),Chiefs,1,10,20,59,"{'Chiefs': 10, 'Chargers': 0}",39,11
+88,3,07:10,46,run,Run,Chiefs,1,10,59,73,"{'Chiefs': 10, 'Chargers': 0}",14,10
+89,3,06:24,50,run,Run,Chiefs,2,2,73,81,"{'Chiefs': 10, 'Chargers': 0}",8,11
+90,3,05:34,41,run,Run,Chiefs,1,10,81,96,"{'Chiefs': 10, 'Chargers': 0}",15,11
+91,3,04:53,5,pass,Pass Incomplete,Chiefs,2,10,96,96,"{'Chiefs': 10, 'Chargers': 0}",0,11
+92,3,04:48,49,pass,Pass Complete,Chiefs,3,10,96,96,"{'Chiefs': 10, 'Chargers': 0}",0,11
+93,3,03:59,31,run,Run,Chiefs,1,10,96,25,"{'Chiefs': 17, 'Chargers': 0}",12,11
+94,3,03:28,35,run,Run,Chargers,1,10,25,37,"{'Chiefs': 17, 'Chargers': 0}",12,11
+95,3,02:53,35,run,Run,Chargers,2,5,37,42,"{'Chiefs': 17, 'Chargers': 0}",5,11
+96,3,02:18,9,pass,Pass Incomplete,Chargers,3,5,42,42,"{'Chiefs': 17, 'Chargers': 0}",0,11
+97,3,02:09,33,run,Run,Chargers,1,10,42,50,"{'Chiefs': 17, 'Chargers': 0}",8,11
+98,3,01:36,42,run,Run,Chargers,1,10,50,62,"{'Chiefs': 17, 'Chargers': 0}",12,11
+99,3,00:54,37,pass,Pass Complete,Chargers,2,10,62,62,"{'Chiefs': 17, 'Chargers': 0}",0,11
+100,3,00:17,41,run,Run,Chargers,3,3,62,69,"{'Chiefs': 17, 'Chargers': 0}",7,10
+101,4,15:00,9,pass,Pass Incomplete,Chargers,4,3,69,69,"{'Chiefs': 17, 'Chargers': 0}",0,11
+102,4,14:51,8,kick,Field Goal Good,Chargers,1,10,69,25,"{'Chiefs': 17, 'Chargers': 3}",0,11
+103,4,14:43,10,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 17, 'Chargers': 3}",0,11
+104,4,14:33,10,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Chiefs': 17, 'Chargers': 3}",0,11
+105,4,14:23,34,run,Run,Chiefs,1,10,25,37,"{'Chiefs': 17, 'Chargers': 3}",12,10
+106,4,13:49,30,run,Run,Chiefs,1,10,37,49,"{'Chiefs': 17, 'Chargers': 3}",12,10
+107,4,13:19,30,run,Run,Chiefs,1,10,49,65,"{'Chiefs': 17, 'Chargers': 3}",16,10
+108,4,12:49,48,pass,Pass Complete,Chiefs,2,10,65,65,"{'Chiefs': 17, 'Chargers': 3}",0,10
+109,4,12:01,10,pass,Pass Incomplete,Chiefs,3,10,65,65,"{'Chiefs': 17, 'Chargers': 3}",0,11
+110,4,11:51,5,pass,Pass Incomplete,Chiefs,4,10,65,65,"{'Chiefs': 17, 'Chargers': 3}",0,10
+111,4,11:46,7,kick,Field Goal Missed,Chiefs,1,10,65,25,"{'Chiefs': 17, 'Chargers': 3}",0,11
+112,4,11:39,45,pass,Pass Complete (Big Play),Chargers,1,10,25,59,"{'Chiefs': 17, 'Chargers': 3}",34,11
+113,4,10:54,8,pass,Pass Incomplete,Chargers,2,10,59,59,"{'Chiefs': 17, 'Chargers': 3}",0,10
+114,4,10:46,5,pass,Pass Incomplete,Chargers,3,10,59,59,"{'Chiefs': 17, 'Chargers': 3}",0,10
+115,4,10:41,37,run,Run,Chargers,1,10,59,70,"{'Chiefs': 17, 'Chargers': 3}",11,11
+116,4,10:04,40,pass,Pass Complete,Chargers,2,10,70,70,"{'Chiefs': 17, 'Chargers': 3}",0,10
+117,4,09:24,50,run,Run,Chargers,3,4,70,76,"{'Chiefs': 17, 'Chargers': 3}",6,11
+118,4,08:34,40,pass,Pass Complete,Chargers,4,4,76,76,"{'Chiefs': 17, 'Chargers': 3}",0,11
+119,4,07:54,8,kick,Field Goal Good,Chargers,1,10,76,25,"{'Chiefs': 17, 'Chargers': 6}",0,11
+120,4,07:46,45,run,Run,Chiefs,1,10,25,38,"{'Chiefs': 17, 'Chargers': 6}",13,10
+121,4,07:01,10,pass,Pass Incomplete,Chiefs,2,10,38,38,"{'Chiefs': 17, 'Chargers': 6}",0,11
+122,4,06:51,8,pass,Pass Incomplete,Chiefs,3,10,38,38,"{'Chiefs': 17, 'Chargers': 6}",0,10
+123,4,06:43,41,run,Run,Chiefs,1,10,38,54,"{'Chiefs': 17, 'Chargers': 6}",16,11
+124,4,06:02,7,pass,Pass Incomplete,Chiefs,2,10,54,54,"{'Chiefs': 17, 'Chargers': 6}",0,11
+125,4,05:55,53,pass,Pass Complete,Chiefs,3,10,54,54,"{'Chiefs': 17, 'Chargers': 6}",0,11
+126,4,05:02,6,pass,Pass Incomplete,Chiefs,4,10,54,54,"{'Chiefs': 17, 'Chargers': 6}",0,11
+127,4,04:56,8,punt,Punt Touchback,Chiefs,1,10,54,20,"{'Chiefs': 17, 'Chargers': 6}",0,11
+128,4,04:48,8,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chiefs': 17, 'Chargers': 6}",0,11
+129,4,04:40,30,run,Run,Chargers,1,10,20,30,"{'Chiefs': 17, 'Chargers': 6}",10,11
+130,4,04:10,46,run,Run,Chargers,1,10,30,45,"{'Chiefs': 17, 'Chargers': 6}",15,10
+131,4,03:24,6,pass,Pass Incomplete,Chargers,2,10,45,45,"{'Chiefs': 17, 'Chargers': 6}",0,10
+132,4,03:18,5,pass,Pass Incomplete,Chargers,3,10,45,45,"{'Chiefs': 17, 'Chargers': 6}",0,11
+133,4,03:13,7,pass,Pass Incomplete,Chargers,4,10,45,45,"{'Chiefs': 17, 'Chargers': 6}",0,11
+134,4,03:06,10,punt,Punt Touchback,Chargers,1,10,45,20,"{'Chiefs': 17, 'Chargers': 6}",0,11
+135,4,02:56,41,run,Run,Chiefs,1,10,20,33,"{'Chiefs': 17, 'Chargers': 6}",13,11
+136,4,02:15,36,pass,Pass Complete,Chiefs,2,10,33,33,"{'Chiefs': 17, 'Chargers': 6}",0,10
+137,4,01:39,9,pass,Pass Incomplete,Chiefs,3,10,33,33,"{'Chiefs': 17, 'Chargers': 6}",0,11
+138,4,01:30,32,run,Run,Chiefs,1,10,33,43,"{'Chiefs': 17, 'Chargers': 6}",10,11
+139,4,00:58,39,run,Run,Chiefs,2,6,43,47,"{'Chiefs': 17, 'Chargers': 6}",4,11
+140,4,00:19,34,run,Run,Chiefs,1,10,47,55,"{'Chiefs': 17, 'Chargers': 6}",8,11

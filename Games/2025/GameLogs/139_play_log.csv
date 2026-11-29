@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 0, 'Saints': 0}",0,11
+2,1,14:54,50,pass,Pass Complete,Chiefs,3,10,25,25,"{'Chiefs': 0, 'Saints': 0}",0,11
+3,1,14:04,48,pass,Pass Complete,Chiefs,4,10,25,25,"{'Chiefs': 0, 'Saints': 0}",0,11
+4,1,13:16,9,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Chiefs': 0, 'Saints': 0}",0,10
+5,1,13:07,5,pass,Pass Incomplete,Saints,2,10,20,20,"{'Chiefs': 0, 'Saints': 0}",0,11
+6,1,13:02,49,pass,Pass Complete,Saints,3,10,20,20,"{'Chiefs': 0, 'Saints': 0}",0,11
+7,1,12:13,31,run,Run,Saints,1,10,20,33,"{'Chiefs': 0, 'Saints': 0}",13,11
+8,1,11:42,36,pass,Pass Complete (Big Play),Saints,1,10,33,63,"{'Chiefs': 0, 'Saints': 0}",30,10
+9,1,11:06,36,run,Run,Saints,1,10,63,83,"{'Chiefs': 0, 'Saints': 0}",20,11
+10,1,10:30,6,pass,Pass Incomplete,Saints,2,10,83,83,"{'Chiefs': 0, 'Saints': 0}",0,11
+11,1,10:24,39,pass,Pass Complete,Saints,3,10,83,83,"{'Chiefs': 0, 'Saints': 0}",0,10
+12,1,09:45,34,run,Run,Saints,4,1,83,92,"{'Chiefs': 0, 'Saints': 0}",9,11
+13,1,09:11,36,run,Run,Saints,1,10,92,25,"{'Chiefs': 0, 'Saints': 7}",24,22
+14,1,08:35,54,pass,Pass Complete,Chiefs,2,10,25,25,"{'Chiefs': 0, 'Saints': 7}",0,11
+15,1,07:41,6,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Chiefs': 0, 'Saints': 7}",0,11
+16,1,07:35,42,pass,Pass Complete,Chiefs,4,10,25,25,"{'Chiefs': 0, 'Saints': 7}",0,11
+17,1,06:53,10,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Chiefs': 0, 'Saints': 7}",0,10
+18,1,06:43,41,run,Run,Saints,1,10,20,32,"{'Chiefs': 0, 'Saints': 7}",12,11
+19,1,06:02,49,run,Run,Saints,2,2,32,40,"{'Chiefs': 0, 'Saints': 7}",8,11
+20,1,05:13,54,pass,Pass Complete,Saints,3,2,40,40,"{'Chiefs': 0, 'Saints': 7}",0,11
+21,1,04:19,35,run,Run,Saints,1,10,40,57,"{'Chiefs': 0, 'Saints': 7}",17,11
+22,1,03:44,6,pass,Pass Incomplete,Saints,2,10,57,57,"{'Chiefs': 0, 'Saints': 7}",0,11
+23,1,03:38,41,run,Run,Saints,1,10,57,68,"{'Chiefs': 0, 'Saints': 7}",11,11
+24,1,02:57,7,pass,Pass Incomplete,Saints,2,10,68,68,"{'Chiefs': 0, 'Saints': 7}",0,11
+25,1,02:50,44,pass,Pass Complete,Saints,3,10,68,68,"{'Chiefs': 0, 'Saints': 7}",0,10
+26,1,02:06,52,pass,Pass Complete,Saints,4,10,68,68,"{'Chiefs': 0, 'Saints': 7}",0,11
+27,1,01:14,5,kick,Field Goal Good,Saints,1,10,68,25,"{'Chiefs': 0, 'Saints': 10}",0,10
+28,1,01:09,9,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 0, 'Saints': 10}",0,10
+29,1,01:00,8,pass,Pass Incomplete,Chiefs,3,10,25,25,"{'Chiefs': 0, 'Saints': 10}",0,11
+30,1,00:52,7,pass,Pass Incomplete,Chiefs,4,10,25,25,"{'Chiefs': 0, 'Saints': 10}",0,11
+31,1,00:45,10,punt,Punt Touchback,Chiefs,1,10,25,20,"{'Chiefs': 0, 'Saints': 10}",0,11
+32,1,00:35,9,pass,Pass Incomplete,Saints,2,10,20,20,"{'Chiefs': 0, 'Saints': 10}",0,10
+33,1,00:26,43,run,Run,Saints,1,10,20,37,"{'Chiefs': 0, 'Saints': 10}",17,11
+34,2,15:00,40,pass,Pass Complete,Saints,2,5,37,42,"{'Chiefs': 0, 'Saints': 10}",5,11
+35,2,14:20,34,run,Run,Saints,1,10,42,53,"{'Chiefs': 0, 'Saints': 10}",11,11
+36,2,13:46,8,pass,Pass Incomplete,Saints,2,10,53,53,"{'Chiefs': 0, 'Saints': 10}",0,11
+37,2,13:38,50,run,Run,Saints,1,10,53,69,"{'Chiefs': 0, 'Saints': 10}",16,11
+38,2,12:48,7,pass,Pass Incomplete,Saints,2,10,69,69,"{'Chiefs': 0, 'Saints': 10}",0,10
+39,2,12:41,36,pass,Pass Complete,Saints,3,10,69,69,"{'Chiefs': 0, 'Saints': 10}",0,11
+40,2,12:05,33,run,Run,Saints,1,10,69,79,"{'Chiefs': 0, 'Saints': 10}",10,11
+41,2,11:32,30,run,Run,Saints,1,10,79,95,"{'Chiefs': 0, 'Saints': 10}",16,10
+42,2,11:02,46,run,Run,Saints,1,10,95,25,"{'Chiefs': 0, 'Saints': 17}",11,11
+43,2,10:16,30,run,Run,Chiefs,1,10,25,38,"{'Chiefs': 0, 'Saints': 17}",13,10
+44,2,09:46,5,pass,Pass Incomplete,Chiefs,2,10,38,38,"{'Chiefs': 0, 'Saints': 17}",0,11
+45,2,09:41,6,pass,Pass Incomplete,Chiefs,3,10,38,38,"{'Chiefs': 0, 'Saints': 17}",0,11
+46,2,09:35,46,pass,Pass Complete,Chiefs,4,10,38,38,"{'Chiefs': 0, 'Saints': 17}",0,11
+47,2,08:49,10,punt,Punt Touchback,Chiefs,1,10,38,20,"{'Chiefs': 0, 'Saints': 17}",0,10
+48,2,08:39,10,pass,Pass Incomplete,Saints,2,10,20,20,"{'Chiefs': 0, 'Saints': 17}",0,10
+49,2,08:29,42,run,Run,Saints,1,10,20,36,"{'Chiefs': 0, 'Saints': 17}",16,11
+50,2,07:47,37,run,Run,Saints,1,10,36,52,"{'Chiefs': 0, 'Saints': 17}",16,10
+51,2,07:10,51,pass,Pass Complete,Saints,2,10,52,52,"{'Chiefs': 0, 'Saints': 17}",0,11
+52,2,06:19,42,run,Run,Saints,1,10,52,63,"{'Chiefs': 0, 'Saints': 17}",11,10
+53,2,05:37,5,pass,Pass Incomplete,Saints,2,10,63,63,"{'Chiefs': 0, 'Saints': 17}",0,11
+54,2,05:32,47,run,Run,Saints,1,10,63,80,"{'Chiefs': 0, 'Saints': 17}",17,11
+55,2,04:45,10,pass,Pass Incomplete,Saints,2,10,80,80,"{'Chiefs': 0, 'Saints': 17}",0,11
+56,2,04:35,46,pass,Pass Complete (Big Play),Saints,1,10,80,25,"{'Chiefs': 0, 'Saints': 24}",20,11
+57,2,03:49,41,run,Run,Chiefs,1,10,25,38,"{'Chiefs': 0, 'Saints': 24}",13,11
+58,2,03:08,8,pass,Pass Incomplete,Chiefs,2,10,38,38,"{'Chiefs': 0, 'Saints': 24}",0,11
+59,2,03:00,38,run,Run,Chiefs,1,10,38,49,"{'Chiefs': 0, 'Saints': 24}",11,11
+60,2,02:22,55,pass,Pass Complete,Chiefs,2,10,49,49,"{'Chiefs': 0, 'Saints': 24}",0,11
+61,2,01:27,37,run,Run,Chiefs,1,10,49,63,"{'Chiefs': 0, 'Saints': 24}",14,11
+62,2,00:50,5,pass,Pass Incomplete,Chiefs,2,10,63,63,"{'Chiefs': 0, 'Saints': 24}",0,11
+63,2,00:45,37,run,Run,Chiefs,1,10,63,74,"{'Chiefs': 0, 'Saints': 24}",11,11
+64,2,00:08,40,run,Run,Chiefs,1,10,74,85,"{'Chiefs': 0, 'Saints': 24}",11,11
+65,3,15:00,8,pass,Pass Incomplete,Chiefs,2,10,85,85,"{'Chiefs': 0, 'Saints': 24}",0,11
+66,3,14:52,10,pass,Pass Incomplete,Chiefs,3,10,85,85,"{'Chiefs': 0, 'Saints': 24}",0,10
+67,3,14:42,47,run,Run,Chiefs,4,3,85,92,"{'Chiefs': 0, 'Saints': 24}",7,11
+68,3,13:55,6,kick,Field Goal Missed,Chiefs,1,10,92,25,"{'Chiefs': 0, 'Saints': 24}",0,12
+69,3,13:49,49,pass,Pass Complete,Saints,2,10,25,25,"{'Chiefs': 0, 'Saints': 24}",0,10
+70,3,13:00,8,pass,Pass Incomplete,Saints,3,10,25,25,"{'Chiefs': 0, 'Saints': 24}",0,11
+71,3,12:52,5,pass,Pass Incomplete,Saints,4,10,25,25,"{'Chiefs': 0, 'Saints': 24}",0,11
+72,3,12:47,10,punt,Punt Touchback,Saints,1,10,25,20,"{'Chiefs': 0, 'Saints': 24}",0,10
+73,3,12:37,43,run,Run,Chiefs,1,10,20,32,"{'Chiefs': 0, 'Saints': 24}",12,11
+74,3,11:54,46,run,Run,Chiefs,1,10,32,42,"{'Chiefs': 0, 'Saints': 24}",10,11
+75,3,11:08,54,pass,Pass Complete,Chiefs,2,10,42,42,"{'Chiefs': 0, 'Saints': 24}",0,10
+76,3,10:14,32,run,Run,Chiefs,1,10,42,56,"{'Chiefs': 0, 'Saints': 24}",14,11
+77,3,09:42,41,run,Run,Chiefs,2,1,56,65,"{'Chiefs': 0, 'Saints': 24}",9,11
+78,3,09:01,49,pass,Pass Complete,Chiefs,1,10,65,67,"{'Chiefs': 0, 'Saints': 24}",2,22
+79,3,08:12,7,pass,Pass Incomplete,Chiefs,2,10,67,67,"{'Chiefs': 0, 'Saints': 24}",0,11
+80,3,08:05,49,run,Run,Chiefs,1,10,67,78,"{'Chiefs': 0, 'Saints': 24}",11,11
+81,3,07:16,53,pass,Pass Complete,Chiefs,2,10,78,78,"{'Chiefs': 0, 'Saints': 24}",0,11
+82,3,06:23,5,pass,Pass Incomplete,Chiefs,3,10,78,78,"{'Chiefs': 0, 'Saints': 24}",0,11
+83,3,06:18,6,pass,Pass Incomplete,Chiefs,4,10,78,78,"{'Chiefs': 0, 'Saints': 24}",0,11
+84,3,06:12,5,kick,Field Goal Good,Chiefs,1,10,78,25,"{'Chiefs': 3, 'Saints': 24}",0,10
+85,3,06:07,10,pass,Pass Incomplete,Saints,2,10,25,25,"{'Chiefs': 3, 'Saints': 24}",0,11
+86,3,05:57,48,run,Run,Saints,1,10,25,37,"{'Chiefs': 3, 'Saints': 24}",12,11
+87,3,05:09,33,run,Run,Saints,2,1,37,46,"{'Chiefs': 3, 'Saints': 24}",9,11
+88,3,04:36,10,pass,Pass Incomplete,Saints,3,1,46,46,"{'Chiefs': 3, 'Saints': 24}",0,12
+89,3,04:26,44,pass,Pass Complete,Saints,4,1,46,46,"{'Chiefs': 3, 'Saints': 24}",0,12
+90,3,03:42,49,run,Run,Saints,1,10,46,63,"{'Chiefs': 3, 'Saints': 24}",17,22
+91,3,02:53,31,run,Run,Saints,1,10,63,79,"{'Chiefs': 3, 'Saints': 24}",16,11
+92,3,02:22,6,pass,Pass Incomplete,Saints,2,10,79,79,"{'Chiefs': 3, 'Saints': 24}",0,11
+93,3,02:16,42,run,Run,Saints,1,10,79,94,"{'Chiefs': 3, 'Saints': 24}",15,11
+94,3,01:34,42,run,Run,Saints,1,10,94,25,"{'Chiefs': 3, 'Saints': 31}",8,11
+95,3,00:52,46,run,Run,Chiefs,1,10,25,36,"{'Chiefs': 3, 'Saints': 31}",11,10
+96,3,00:06,43,pass,Pass Complete,Chiefs,2,10,36,36,"{'Chiefs': 3, 'Saints': 31}",0,11
+97,4,15:00,8,pass,Pass Incomplete,Chiefs,3,10,36,36,"{'Chiefs': 3, 'Saints': 31}",0,11
+98,4,14:52,43,run,Run,Chiefs,4,3,36,43,"{'Chiefs': 3, 'Saints': 31}",7,11
+99,4,14:09,7,punt,Punt Touchback,Chiefs,1,10,43,20,"{'Chiefs': 3, 'Saints': 31}",0,12
+100,4,14:02,10,pass,Pass Incomplete,Saints,2,10,20,20,"{'Chiefs': 3, 'Saints': 31}",0,11
+101,4,13:52,53,pass,Pass Complete (Big Play),Saints,1,10,20,48,"{'Chiefs': 3, 'Saints': 31}",28,11
+102,4,12:59,41,pass,Pass Complete,Saints,2,10,48,48,"{'Chiefs': 3, 'Saints': 31}",0,11
+103,4,12:18,34,run,Run,Saints,1,10,48,58,"{'Chiefs': 3, 'Saints': 31}",10,11
+104,4,11:44,49,run,Run,Saints,1,10,58,74,"{'Chiefs': 3, 'Saints': 31}",16,10
+105,4,10:55,10,pass,Pass Incomplete,Saints,2,10,74,74,"{'Chiefs': 3, 'Saints': 31}",0,10
+106,4,10:45,45,run,Run,Saints,1,10,74,84,"{'Chiefs': 3, 'Saints': 31}",10,10
+107,4,10:00,49,pass,Pass Complete,Saints,2,7,84,87,"{'Chiefs': 3, 'Saints': 31}",3,11
+108,4,09:11,38,run,Run,Saints,1,10,87,99,"{'Chiefs': 3, 'Saints': 31}",12,11
+109,4,08:33,5,pass,Pass Incomplete,Saints,2,10,99,99,"{'Chiefs': 3, 'Saints': 31}",0,10
+110,4,08:28,9,pass,Pass Incomplete,Saints,3,10,99,99,"{'Chiefs': 3, 'Saints': 31}",0,10
+111,4,08:19,40,run,Run,Saints,1,10,99,25,"{'Chiefs': 3, 'Saints': 38}",10,10
+112,4,07:39,49,run,Run,Chiefs,2,3,25,32,"{'Chiefs': 3, 'Saints': 38}",7,11
+113,4,06:50,10,pass,Pass Incomplete,Chiefs,3,3,32,32,"{'Chiefs': 3, 'Saints': 38}",0,11
+114,4,06:40,5,pass,Pass Incomplete,Chiefs,4,3,32,32,"{'Chiefs': 3, 'Saints': 38}",0,22
+115,4,06:35,7,punt,Punt Touchback,Chiefs,1,10,32,20,"{'Chiefs': 3, 'Saints': 38}",0,12
+116,4,06:28,48,pass,Pass Complete,Saints,2,10,20,20,"{'Chiefs': 3, 'Saints': 38}",0,10
+117,4,05:40,10,pass,Pass Incomplete,Saints,3,10,20,20,"{'Chiefs': 3, 'Saints': 38}",0,10
+118,4,05:30,6,pass,Pass Incomplete,Saints,4,10,20,20,"{'Chiefs': 3, 'Saints': 38}",0,11
+119,4,05:24,7,punt,Punt Touchback,Saints,1,10,20,20,"{'Chiefs': 3, 'Saints': 38}",0,11
+120,4,05:17,45,run,Run,Chiefs,1,10,20,31,"{'Chiefs': 3, 'Saints': 38}",11,10
+121,4,04:32,36,run,Run,Chiefs,1,10,31,41,"{'Chiefs': 3, 'Saints': 38}",10,10
+122,4,03:56,46,pass,Pass Complete,Chiefs,2,10,41,41,"{'Chiefs': 3, 'Saints': 38}",0,11
+123,4,03:10,8,pass,Pass Incomplete,Chiefs,3,10,41,41,"{'Chiefs': 3, 'Saints': 38}",0,11
+124,4,03:02,6,pass,Pass Incomplete,Chiefs,4,10,41,41,"{'Chiefs': 3, 'Saints': 38}",0,10
+125,4,02:56,7,punt,Punt Touchback,Chiefs,1,10,41,20,"{'Chiefs': 3, 'Saints': 38}",0,11
+126,4,02:49,7,pass,Pass Incomplete,Saints,2,10,20,20,"{'Chiefs': 3, 'Saints': 38}",0,11
+127,4,02:42,44,run,Run,Saints,1,10,20,33,"{'Chiefs': 3, 'Saints': 38}",13,11
+128,4,01:58,9,pass,Pass Incomplete,Saints,2,10,33,33,"{'Chiefs': 3, 'Saints': 38}",0,10
+129,4,01:49,6,pass,Pass Incomplete,Saints,3,10,33,33,"{'Chiefs': 3, 'Saints': 38}",0,10
+130,4,01:43,32,run,Run,Saints,1,10,33,44,"{'Chiefs': 3, 'Saints': 38}",11,11
+131,4,01:11,9,pass,Pass Incomplete,Saints,2,10,44,44,"{'Chiefs': 3, 'Saints': 38}",0,11
+132,4,01:02,44,pass,Pass Complete,Saints,3,10,44,44,"{'Chiefs': 3, 'Saints': 38}",0,10
+133,4,00:18,35,pass,Pass Complete,Saints,4,10,44,44,"{'Chiefs': 3, 'Saints': 38}",0,10

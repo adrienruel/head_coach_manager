@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,47,run,Run,Steelers,1,10,25,39,"{'Steelers': 0, 'Buccaneers': 0}",14,11
+2,1,14:13,34,run,Run,Steelers,1,10,39,55,"{'Steelers': 0, 'Buccaneers': 0}",16,10
+3,1,13:39,6,pass,Pass Incomplete,Steelers,2,10,55,55,"{'Steelers': 0, 'Buccaneers': 0}",0,11
+4,1,13:33,36,run,Run,Steelers,1,10,55,67,"{'Steelers': 0, 'Buccaneers': 0}",12,11
+5,1,12:57,47,run,Run,Steelers,1,10,67,80,"{'Steelers': 0, 'Buccaneers': 0}",13,11
+6,1,12:10,8,pass,Pass Incomplete,Steelers,2,10,80,80,"{'Steelers': 0, 'Buccaneers': 0}",0,11
+7,1,12:02,46,run,Run,Steelers,1,10,80,92,"{'Steelers': 0, 'Buccaneers': 0}",12,11
+8,1,11:16,30,run,Run,Steelers,1,10,92,25,"{'Steelers': 7, 'Buccaneers': 0}",20,10
+9,1,10:46,39,run,Run,Buccaneers,1,10,25,41,"{'Steelers': 7, 'Buccaneers': 0}",16,11
+10,1,10:07,47,pass,Pass Complete,Buccaneers,2,10,41,41,"{'Steelers': 7, 'Buccaneers': 0}",0,11
+11,1,09:20,49,run,Run,Buccaneers,1,10,41,56,"{'Steelers': 7, 'Buccaneers': 0}",15,11
+12,1,08:31,49,run,Run,Buccaneers,1,10,56,68,"{'Steelers': 7, 'Buccaneers': 0}",12,11
+13,1,07:42,8,pass,Pass Incomplete,Buccaneers,2,10,68,68,"{'Steelers': 7, 'Buccaneers': 0}",0,11
+14,1,07:34,41,pass,Pass Complete,Buccaneers,3,8,68,70,"{'Steelers': 7, 'Buccaneers': 0}",2,10
+15,1,06:53,7,pass,Pass Incomplete,Buccaneers,4,8,70,70,"{'Steelers': 7, 'Buccaneers': 0}",0,11
+16,1,06:46,6,kick,Field Goal Good,Buccaneers,1,10,70,25,"{'Steelers': 7, 'Buccaneers': 3}",0,11
+17,1,06:40,46,pass,Pass Complete (Big Play),Steelers,1,10,25,65,"{'Steelers': 7, 'Buccaneers': 3}",40,11
+18,1,05:54,43,run,Run,Steelers,2,2,65,73,"{'Steelers': 7, 'Buccaneers': 3}",8,11
+19,1,05:11,47,run,Run,Steelers,1,10,73,83,"{'Steelers': 7, 'Buccaneers': 3}",10,12
+20,1,04:24,10,pass,Pass Incomplete,Steelers,2,10,83,83,"{'Steelers': 7, 'Buccaneers': 3}",0,10
+21,1,04:14,10,pass,Pass Incomplete,Steelers,3,10,83,83,"{'Steelers': 7, 'Buccaneers': 3}",0,11
+22,1,04:04,42,run,Run,Steelers,1,10,83,93,"{'Steelers': 7, 'Buccaneers': 3}",10,11
+23,1,03:22,50,run,Run,Steelers,1,10,93,25,"{'Steelers': 14, 'Buccaneers': 3}",13,11
+24,1,02:32,5,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Steelers': 14, 'Buccaneers': 3}",0,11
+25,1,02:27,8,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Steelers': 14, 'Buccaneers': 3}",0,11
+26,1,02:19,30,run,Run,Buccaneers,4,2,25,33,"{'Steelers': 14, 'Buccaneers': 3}",8,10
+27,1,01:49,44,run,Run,Buccaneers,1,10,33,56,"{'Steelers': 14, 'Buccaneers': 3}",23,22
+28,1,01:05,5,pass,Pass Incomplete,Buccaneers,2,10,56,56,"{'Steelers': 14, 'Buccaneers': 3}",0,10
+29,1,01:00,50,run,Run,Buccaneers,1,10,56,73,"{'Steelers': 14, 'Buccaneers': 3}",17,10
+30,1,00:10,31,run,Run,Buccaneers,1,10,73,86,"{'Steelers': 14, 'Buccaneers': 3}",13,11
+31,2,15:00,6,pass,Pass Incomplete,Buccaneers,2,10,86,86,"{'Steelers': 14, 'Buccaneers': 3}",0,10
+32,2,14:54,34,run,Run,Buccaneers,1,10,86,98,"{'Steelers': 14, 'Buccaneers': 3}",12,11
+33,2,14:20,5,pass,Pass Incomplete,Buccaneers,2,10,98,98,"{'Steelers': 14, 'Buccaneers': 3}",0,11
+34,2,14:15,10,pass,Pass Incomplete,Buccaneers,3,10,98,98,"{'Steelers': 14, 'Buccaneers': 3}",0,10
+35,2,14:05,9,pass,Pass Incomplete,Buccaneers,4,10,98,98,"{'Steelers': 14, 'Buccaneers': 3}",0,11
+36,2,13:56,5,kick,Field Goal Good,Buccaneers,1,10,98,25,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+37,2,13:51,8,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 14, 'Buccaneers': 6}",0,10
+38,2,13:43,49,pass,Pass Complete,Steelers,3,10,25,25,"{'Steelers': 14, 'Buccaneers': 6}",0,10
+39,2,12:54,8,pass,Pass Incomplete,Steelers,4,10,25,25,"{'Steelers': 14, 'Buccaneers': 6}",0,10
+40,2,12:46,9,punt,Punt Touchback,Steelers,1,10,25,20,"{'Steelers': 14, 'Buccaneers': 6}",0,10
+41,2,12:37,55,pass,Pass Complete,Buccaneers,2,7,20,23,"{'Steelers': 14, 'Buccaneers': 6}",3,11
+42,2,11:42,8,pass,Pass Incomplete,Buccaneers,3,7,23,23,"{'Steelers': 14, 'Buccaneers': 6}",0,12
+43,2,11:34,44,pass,Pass Complete,Buccaneers,4,3,23,27,"{'Steelers': 14, 'Buccaneers': 6}",4,11
+44,2,10:50,5,punt,Punt Touchback,Buccaneers,1,10,27,20,"{'Steelers': 14, 'Buccaneers': 6}",0,22
+45,2,10:45,6,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+46,2,10:39,38,run,Run,Steelers,1,10,20,35,"{'Steelers': 14, 'Buccaneers': 6}",15,11
+47,2,10:01,5,pass,Pass Incomplete,Steelers,2,10,35,35,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+48,2,09:56,42,pass,Pass Complete,Steelers,3,10,35,35,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+49,2,09:14,10,pass,Pass Incomplete,Steelers,4,10,35,35,"{'Steelers': 14, 'Buccaneers': 6}",0,10
+50,2,09:04,10,punt,Punt Touchback,Steelers,1,10,35,20,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+51,2,08:54,38,run,Run,Buccaneers,1,10,20,31,"{'Steelers': 14, 'Buccaneers': 6}",11,11
+52,2,08:16,45,run,Run,Buccaneers,1,10,31,44,"{'Steelers': 14, 'Buccaneers': 6}",13,10
+53,2,07:31,10,pass,Pass Incomplete,Buccaneers,2,10,44,44,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+54,2,07:21,50,run,Run,Buccaneers,1,10,44,55,"{'Steelers': 14, 'Buccaneers': 6}",11,11
+55,2,06:31,41,run,Run,Buccaneers,1,10,55,65,"{'Steelers': 14, 'Buccaneers': 6}",10,10
+56,2,05:50,36,pass,Pass Complete,Buccaneers,2,10,65,65,"{'Steelers': 14, 'Buccaneers': 6}",0,11
+57,2,05:14,38,run,Run,Buccaneers,1,10,65,79,"{'Steelers': 14, 'Buccaneers': 6}",14,11
+58,2,04:36,49,pass,Pass Complete,Buccaneers,2,6,79,83,"{'Steelers': 14, 'Buccaneers': 6}",4,10
+59,2,03:47,37,run,Run,Buccaneers,1,10,83,25,"{'Steelers': 14, 'Buccaneers': 13}",17,11
+60,2,03:10,6,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 14, 'Buccaneers': 13}",0,10
+61,2,03:04,5,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Steelers': 14, 'Buccaneers': 13}",0,11
+62,2,02:59,43,run,Run,Steelers,1,10,25,40,"{'Steelers': 14, 'Buccaneers': 13}",15,10
+63,2,02:16,31,run,Run,Steelers,1,10,40,52,"{'Steelers': 14, 'Buccaneers': 13}",12,11
+64,2,01:45,5,pass,Pass Incomplete,Steelers,2,10,52,52,"{'Steelers': 14, 'Buccaneers': 13}",0,11
+65,2,01:40,37,run,Run,Steelers,1,10,52,66,"{'Steelers': 14, 'Buccaneers': 13}",14,11
+66,2,01:03,8,pass,Pass Incomplete,Steelers,2,10,66,66,"{'Steelers': 14, 'Buccaneers': 13}",0,10
+67,2,00:55,38,pass,Pass Complete,Steelers,3,10,66,66,"{'Steelers': 14, 'Buccaneers': 13}",0,11
+68,2,00:17,36,pass,Pass Complete,Steelers,4,10,66,66,"{'Steelers': 14, 'Buccaneers': 13}",0,11
+69,3,15:00,9,kick,Field Goal Good,Steelers,1,10,66,25,"{'Steelers': 17, 'Buccaneers': 13}",0,11
+70,3,14:51,32,run,Run,Buccaneers,1,10,25,35,"{'Steelers': 17, 'Buccaneers': 13}",10,11
+71,3,14:19,48,run,Run,Buccaneers,1,10,35,50,"{'Steelers': 17, 'Buccaneers': 13}",15,11
+72,3,13:31,40,run,Run,Buccaneers,1,10,50,61,"{'Steelers': 17, 'Buccaneers': 13}",11,11
+73,3,12:51,52,pass,Pass Complete,Buccaneers,2,10,61,61,"{'Steelers': 17, 'Buccaneers': 13}",0,11
+74,3,11:59,35,pass,Pass Complete,Buccaneers,3,10,61,61,"{'Steelers': 17, 'Buccaneers': 13}",0,11
+75,3,11:24,48,run,Run,Buccaneers,1,10,61,75,"{'Steelers': 17, 'Buccaneers': 13}",14,10
+76,3,10:36,45,pass,Pass Complete (Big Play),Buccaneers,1,10,75,25,"{'Steelers': 17, 'Buccaneers': 20}",33,11
+77,3,09:51,7,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+78,3,09:44,5,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+79,3,09:39,37,pass,Pass Complete,Steelers,4,9,25,26,"{'Steelers': 17, 'Buccaneers': 20}",1,11
+80,3,09:02,7,punt,Punt Touchback,Steelers,1,10,26,20,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+81,3,08:55,54,pass,Pass Complete,Buccaneers,2,10,20,20,"{'Steelers': 17, 'Buccaneers': 20}",0,10
+82,3,08:01,7,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+83,3,07:54,7,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+84,3,07:47,6,punt,Punt Touchback,Buccaneers,1,10,20,20,"{'Steelers': 17, 'Buccaneers': 20}",0,10
+85,3,07:41,48,run,Run,Steelers,2,2,20,28,"{'Steelers': 17, 'Buccaneers': 20}",8,11
+86,3,06:53,8,pass,Pass Incomplete,Steelers,3,2,28,28,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+87,3,06:45,47,run,Run,Steelers,1,10,28,49,"{'Steelers': 17, 'Buccaneers': 20}",21,22
+88,3,05:58,7,pass,Pass Incomplete,Steelers,2,10,49,49,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+89,3,05:51,46,run,Run,Steelers,1,10,49,60,"{'Steelers': 17, 'Buccaneers': 20}",11,10
+90,3,05:05,50,pass,Pass Complete,Steelers,2,10,60,60,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+91,3,04:15,5,pass,Pass Incomplete,Steelers,3,10,60,60,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+92,3,04:10,48,pass,Pass Complete,Steelers,4,10,60,60,"{'Steelers': 17, 'Buccaneers': 20}",0,11
+93,3,03:22,10,kick,Field Goal Good,Steelers,1,10,60,25,"{'Steelers': 20, 'Buccaneers': 20}",0,11
+94,3,03:12,40,pass,Pass Complete,Buccaneers,2,10,25,25,"{'Steelers': 20, 'Buccaneers': 20}",0,11
+95,3,02:32,50,run,Run,Buccaneers,1,10,25,42,"{'Steelers': 20, 'Buccaneers': 20}",17,11
+96,3,01:42,45,pass,Pass Complete,Buccaneers,2,8,42,44,"{'Steelers': 20, 'Buccaneers': 20}",2,11
+97,3,00:57,6,pass,Pass Incomplete,Buccaneers,3,8,44,44,"{'Steelers': 20, 'Buccaneers': 20}",0,11
+98,3,00:51,36,pass,Pass Complete (Big Play),Buccaneers,1,10,44,69,"{'Steelers': 20, 'Buccaneers': 20}",25,12
+99,3,00:15,42,run,Run,Buccaneers,1,10,69,82,"{'Steelers': 20, 'Buccaneers': 20}",13,11
+100,4,15:00,55,pass,Pass Complete,Buccaneers,2,10,82,82,"{'Steelers': 20, 'Buccaneers': 20}",0,10
+101,4,14:05,5,pass,Pass Incomplete,Buccaneers,3,10,82,82,"{'Steelers': 20, 'Buccaneers': 20}",0,10
+102,4,14:00,40,run,Run,Buccaneers,4,1,82,91,"{'Steelers': 20, 'Buccaneers': 20}",9,11
+103,4,13:20,39,run,Run,Buccaneers,1,10,91,97,"{'Steelers': 20, 'Buccaneers': 20}",6,12
+104,4,12:41,41,run,Run,Buccaneers,1,10,97,25,"{'Steelers': 20, 'Buccaneers': 27}",22,11
+105,4,12:00,42,pass,Pass Complete,Steelers,2,10,25,25,"{'Steelers': 20, 'Buccaneers': 27}",0,11
+106,4,11:18,54,pass,Pass Complete,Steelers,3,10,25,25,"{'Steelers': 20, 'Buccaneers': 27}",0,10
+107,4,10:24,50,pass,Pass Complete,Steelers,4,10,25,25,"{'Steelers': 20, 'Buccaneers': 27}",0,11
+108,4,09:34,9,punt,Punt Touchback,Steelers,1,10,25,20,"{'Steelers': 20, 'Buccaneers': 27}",0,11
+109,4,09:25,32,run,Run,Buccaneers,1,10,20,34,"{'Steelers': 20, 'Buccaneers': 27}",14,10
+110,4,08:53,31,run,Run,Buccaneers,1,10,34,52,"{'Steelers': 20, 'Buccaneers': 27}",18,11
+111,4,08:22,38,pass,Pass Complete (Big Play),Buccaneers,1,10,52,91,"{'Steelers': 20, 'Buccaneers': 27}",39,10
+112,4,07:44,53,pass,Pass Complete,Buccaneers,2,10,91,91,"{'Steelers': 20, 'Buccaneers': 27}",0,11
+113,4,06:51,41,run,Run,Buccaneers,1,10,91,25,"{'Steelers': 20, 'Buccaneers': 34}",14,11
+114,4,06:10,49,run,Run,Steelers,1,10,25,39,"{'Steelers': 20, 'Buccaneers': 34}",14,10
+115,4,05:21,42,run,Run,Steelers,1,10,39,53,"{'Steelers': 20, 'Buccaneers': 34}",14,11
+116,4,04:39,50,run,Run,Steelers,1,10,53,69,"{'Steelers': 20, 'Buccaneers': 34}",16,11
+117,4,03:49,8,pass,Pass Incomplete,Steelers,2,10,69,69,"{'Steelers': 20, 'Buccaneers': 34}",0,11
+118,4,03:41,7,pass,Pass Incomplete,Steelers,3,10,69,69,"{'Steelers': 20, 'Buccaneers': 34}",0,11
+119,4,03:34,37,pass,Pass Complete,Steelers,4,10,69,69,"{'Steelers': 20, 'Buccaneers': 34}",0,11
+120,4,02:57,9,kick,Field Goal Good,Steelers,1,10,69,25,"{'Steelers': 23, 'Buccaneers': 34}",0,10
+121,4,02:48,40,run,Run,Buccaneers,1,10,25,40,"{'Steelers': 23, 'Buccaneers': 34}",15,10
+122,4,02:08,8,pass,Pass Incomplete,Buccaneers,2,10,40,40,"{'Steelers': 23, 'Buccaneers': 34}",0,10
+123,4,02:00,40,run,Run,Buccaneers,1,10,40,58,"{'Steelers': 23, 'Buccaneers': 34}",18,11
+124,4,01:20,6,pass,Pass Incomplete,Buccaneers,2,10,58,58,"{'Steelers': 23, 'Buccaneers': 34}",0,11
+125,4,01:14,37,run,Run,Buccaneers,1,10,58,72,"{'Steelers': 23, 'Buccaneers': 34}",14,10
+126,4,00:37,9,pass,Pass Incomplete,Buccaneers,2,10,72,72,"{'Steelers': 23, 'Buccaneers': 34}",0,10
+127,4,00:28,46,run,Run,Buccaneers,1,10,72,88,"{'Steelers': 23, 'Buccaneers': 34}",16,11

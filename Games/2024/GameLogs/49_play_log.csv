@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,run,Run,Eagles,1,10,25,40,"{'Eagles': 0, 'Jets': 0}",15,11
+2,1,14:22,37,run,Run,Eagles,1,10,40,57,"{'Eagles': 0, 'Jets': 0}",17,10
+3,1,13:45,55,pass,Pass Complete (Big Play),Eagles,1,10,57,89,"{'Eagles': 0, 'Jets': 0}",32,11
+4,1,12:50,39,pass,Pass Complete,Eagles,2,10,89,89,"{'Eagles': 0, 'Jets': 0}",0,11
+5,1,12:11,40,run,Run,Eagles,1,10,89,99,"{'Eagles': 0, 'Jets': 0}",10,10
+6,1,11:31,55,pass,Pass Complete,Eagles,2,10,99,99,"{'Eagles': 0, 'Jets': 0}",0,11
+7,1,10:36,8,pass,Pass Incomplete,Eagles,3,10,99,99,"{'Eagles': 0, 'Jets': 0}",0,10
+8,1,10:28,6,pass,Pass Incomplete,Eagles,4,10,99,99,"{'Eagles': 0, 'Jets': 0}",0,11
+9,1,10:22,10,kick,Field Goal Good,Eagles,1,10,99,25,"{'Eagles': 3, 'Jets': 0}",0,11
+10,1,10:12,48,run,Run,Jets,2,3,25,32,"{'Eagles': 3, 'Jets': 0}",7,11
+11,1,09:24,48,run,Run,Jets,1,10,32,42,"{'Eagles': 3, 'Jets': 0}",10,11
+12,1,08:36,49,run,Run,Jets,1,10,42,52,"{'Eagles': 3, 'Jets': 0}",10,11
+13,1,07:47,45,pass,Pass Complete,Jets,2,10,52,52,"{'Eagles': 3, 'Jets': 0}",0,11
+14,1,07:02,34,run,Run,Jets,1,10,52,63,"{'Eagles': 3, 'Jets': 0}",11,10
+15,1,06:28,54,pass,Pass Complete (Big Play),Jets,1,10,63,82,"{'Eagles': 3, 'Jets': 0}",19,11
+16,1,05:34,39,run,Run,Jets,2,2,82,90,"{'Eagles': 3, 'Jets': 0}",8,11
+17,1,04:55,10,pass,Pass Incomplete,Jets,3,2,90,90,"{'Eagles': 3, 'Jets': 0}",0,12
+18,1,04:45,37,run,Run,Jets,1,10,90,96,"{'Eagles': 3, 'Jets': 0}",6,12
+19,1,04:08,7,pass,Pass Incomplete,Jets,2,10,96,96,"{'Eagles': 3, 'Jets': 0}",0,10
+20,1,04:01,42,pass,Pass Complete,Jets,3,10,96,96,"{'Eagles': 3, 'Jets': 0}",0,10
+21,1,03:19,32,run,Run,Jets,1,10,96,25,"{'Eagles': 3, 'Jets': 7}",7,11
+22,1,02:47,46,run,Run,Eagles,1,10,25,40,"{'Eagles': 3, 'Jets': 7}",15,11
+23,1,02:01,47,pass,Pass Complete,Eagles,2,10,40,40,"{'Eagles': 3, 'Jets': 7}",0,11
+24,1,01:14,54,pass,Pass Complete,Eagles,3,10,40,40,"{'Eagles': 3, 'Jets': 7}",0,10
+25,1,00:20,49,run,Run,Eagles,1,10,40,52,"{'Eagles': 3, 'Jets': 7}",12,10
+26,2,15:00,9,pass,Pass Incomplete,Eagles,2,10,52,52,"{'Eagles': 3, 'Jets': 7}",0,11
+27,2,14:51,8,pass,Pass Incomplete,Eagles,3,10,52,52,"{'Eagles': 3, 'Jets': 7}",0,11
+28,2,14:43,36,run,Run,Eagles,1,10,52,66,"{'Eagles': 3, 'Jets': 7}",14,11
+29,2,14:07,36,pass,Pass Complete,Eagles,2,10,66,66,"{'Eagles': 3, 'Jets': 7}",0,11
+30,2,13:31,5,pass,Pass Incomplete,Eagles,3,10,66,66,"{'Eagles': 3, 'Jets': 7}",0,10
+31,2,13:26,43,run,Run,Eagles,1,10,66,79,"{'Eagles': 3, 'Jets': 7}",13,11
+32,2,12:43,38,pass,Pass Complete,Eagles,2,7,79,82,"{'Eagles': 3, 'Jets': 7}",3,11
+33,2,12:05,43,pass,Pass Complete,Eagles,3,4,82,85,"{'Eagles': 3, 'Jets': 7}",3,11
+34,2,11:22,7,pass,Pass Incomplete,Eagles,4,4,85,85,"{'Eagles': 3, 'Jets': 7}",0,11
+35,2,11:15,10,kick,Field Goal Missed,Eagles,1,10,85,25,"{'Eagles': 3, 'Jets': 7}",0,11
+36,2,11:05,49,pass,Pass Complete (Big Play),Jets,1,10,25,52,"{'Eagles': 3, 'Jets': 7}",27,11
+37,2,10:16,45,pass,Pass Complete (Big Play),Jets,1,10,52,76,"{'Eagles': 3, 'Jets': 7}",24,11
+38,2,09:31,35,pass,Pass Complete,Jets,2,10,76,76,"{'Eagles': 3, 'Jets': 7}",0,11
+39,2,08:56,51,pass,Pass Complete (Big Play),Jets,1,10,76,25,"{'Eagles': 3, 'Jets': 14}",29,11
+40,2,08:05,49,pass,Pass Complete,Eagles,2,10,25,25,"{'Eagles': 3, 'Jets': 14}",0,11
+41,2,07:16,48,run,Run,Eagles,1,10,25,38,"{'Eagles': 3, 'Jets': 14}",13,11
+42,2,06:28,34,run,Run,Eagles,1,10,38,53,"{'Eagles': 3, 'Jets': 14}",15,10
+43,2,05:54,50,run,Run,Eagles,1,10,53,67,"{'Eagles': 3, 'Jets': 14}",14,10
+44,2,05:04,6,pass,Pass Incomplete,Eagles,2,10,67,67,"{'Eagles': 3, 'Jets': 14}",0,11
+45,2,04:58,39,pass,Pass Complete,Eagles,3,10,67,67,"{'Eagles': 3, 'Jets': 14}",0,11
+46,2,04:19,6,pass,Pass Incomplete,Eagles,4,10,67,67,"{'Eagles': 3, 'Jets': 14}",0,11
+47,2,04:13,10,kick,Field Goal Good,Eagles,1,10,67,25,"{'Eagles': 6, 'Jets': 14}",0,11
+48,2,04:03,39,pass,Pass Complete,Jets,2,10,25,25,"{'Eagles': 6, 'Jets': 14}",0,11
+49,2,03:24,32,run,Run,Jets,1,10,25,36,"{'Eagles': 6, 'Jets': 14}",11,10
+50,2,02:52,7,pass,Pass Incomplete,Jets,2,10,36,36,"{'Eagles': 6, 'Jets': 14}",0,11
+51,2,02:45,49,run,Run,Jets,1,10,36,52,"{'Eagles': 6, 'Jets': 14}",16,11
+52,2,01:56,50,run,Run,Jets,2,9,52,53,"{'Eagles': 6, 'Jets': 14}",1,10
+53,2,01:06,40,run,Run,Jets,1,10,53,64,"{'Eagles': 6, 'Jets': 14}",11,12
+54,2,00:26,5,pass,Pass Incomplete,Jets,2,10,64,64,"{'Eagles': 6, 'Jets': 14}",0,11
+55,2,00:21,5,pass,Pass Incomplete,Jets,3,10,64,64,"{'Eagles': 6, 'Jets': 14}",0,10
+56,2,00:16,10,pass,Pass Incomplete,Jets,4,10,64,64,"{'Eagles': 6, 'Jets': 14}",0,11
+57,2,00:06,9,kick,Field Goal Good,Jets,1,10,64,25,"{'Eagles': 6, 'Jets': 17}",0,11
+58,3,15:00,9,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 6, 'Jets': 17}",0,11
+59,3,14:51,42,run,Run,Eagles,1,10,25,38,"{'Eagles': 6, 'Jets': 17}",13,11
+60,3,14:09,47,run,Run,Eagles,1,10,38,52,"{'Eagles': 6, 'Jets': 17}",14,10
+61,3,13:22,6,pass,Pass Incomplete,Eagles,2,10,52,52,"{'Eagles': 6, 'Jets': 17}",0,11
+62,3,13:16,44,run,Run,Eagles,1,10,52,67,"{'Eagles': 6, 'Jets': 17}",15,11
+63,3,12:32,10,pass,Pass Incomplete,Eagles,2,10,67,67,"{'Eagles': 6, 'Jets': 17}",0,11
+64,3,12:22,40,pass,Pass Complete,Eagles,3,10,67,67,"{'Eagles': 6, 'Jets': 17}",0,11
+65,3,11:42,10,pass,Pass Incomplete,Eagles,4,10,67,67,"{'Eagles': 6, 'Jets': 17}",0,11
+66,3,11:32,5,kick,Field Goal Good,Eagles,1,10,67,25,"{'Eagles': 9, 'Jets': 17}",0,11
+67,3,11:27,6,pass,Pass Incomplete,Jets,2,10,25,25,"{'Eagles': 9, 'Jets': 17}",0,10
+68,3,11:21,7,pass,Pass Incomplete,Jets,3,10,25,25,"{'Eagles': 9, 'Jets': 17}",0,11
+69,3,11:14,42,pass,Pass Complete (Big Play),Jets,1,10,25,49,"{'Eagles': 9, 'Jets': 17}",24,11
+70,3,10:32,35,run,Run,Jets,1,10,49,62,"{'Eagles': 9, 'Jets': 17}",13,10
+71,3,09:57,49,pass,Pass Complete,Jets,2,10,62,62,"{'Eagles': 9, 'Jets': 17}",0,11
+72,3,09:08,52,pass,Pass Complete,Jets,3,10,62,62,"{'Eagles': 9, 'Jets': 17}",0,11
+73,3,08:16,42,run,Run,Jets,1,10,62,75,"{'Eagles': 9, 'Jets': 17}",13,11
+74,3,07:34,32,run,Run,Jets,1,10,75,90,"{'Eagles': 9, 'Jets': 17}",15,11
+75,3,07:02,35,run,Run,Jets,2,5,90,95,"{'Eagles': 9, 'Jets': 17}",5,11
+76,3,06:27,34,run,Run,Jets,1,10,95,25,"{'Eagles': 9, 'Jets': 24}",14,11
+77,3,05:53,8,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 9, 'Jets': 24}",0,11
+78,3,05:45,37,run,Run,Eagles,1,10,25,35,"{'Eagles': 9, 'Jets': 24}",10,10
+79,3,05:08,9,pass,Pass Incomplete,Eagles,2,10,35,35,"{'Eagles': 9, 'Jets': 24}",0,11
+80,3,04:59,36,run,Run,Eagles,3,2,35,43,"{'Eagles': 9, 'Jets': 24}",8,10
+81,3,04:23,5,pass,Pass Incomplete,Eagles,4,2,43,43,"{'Eagles': 9, 'Jets': 24}",0,12
+82,3,04:18,46,run,Run,Eagles,1,10,43,65,"{'Eagles': 9, 'Jets': 24}",22,22
+83,3,03:32,9,pass,Pass Incomplete,Eagles,2,10,65,65,"{'Eagles': 9, 'Jets': 24}",0,10
+84,3,03:23,45,pass,Pass Complete,Eagles,3,10,65,65,"{'Eagles': 9, 'Jets': 24}",0,11
+85,3,02:38,40,pass,Pass Complete,Eagles,4,9,65,66,"{'Eagles': 9, 'Jets': 24}",1,11
+86,3,01:58,7,kick,Field Goal Good,Eagles,1,10,66,25,"{'Eagles': 12, 'Jets': 24}",0,11
+87,3,01:51,35,run,Run,Jets,1,10,25,45,"{'Eagles': 12, 'Jets': 24}",20,11
+88,3,01:16,10,pass,Pass Incomplete,Jets,2,10,45,45,"{'Eagles': 12, 'Jets': 24}",0,10
+89,3,01:06,47,run,Run,Jets,1,10,45,56,"{'Eagles': 12, 'Jets': 24}",11,11
+90,3,00:19,38,pass,Pass Complete,Jets,2,10,56,56,"{'Eagles': 12, 'Jets': 24}",0,11
+91,4,15:00,43,run,Run,Jets,3,2,56,64,"{'Eagles': 12, 'Jets': 24}",8,11
+92,4,14:17,44,run,Run,Jets,1,10,64,71,"{'Eagles': 12, 'Jets': 24}",7,11
+93,4,13:33,9,pass,Pass Incomplete,Jets,2,10,71,71,"{'Eagles': 12, 'Jets': 24}",0,11
+94,4,13:24,5,pass,Pass Incomplete,Jets,3,10,71,71,"{'Eagles': 12, 'Jets': 24}",0,11
+95,4,13:19,49,pass,Pass Complete,Jets,4,10,71,71,"{'Eagles': 12, 'Jets': 24}",0,11
+96,4,12:30,6,kick,Field Goal Good,Jets,1,10,71,25,"{'Eagles': 12, 'Jets': 27}",0,11
+97,4,12:24,9,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 12, 'Jets': 27}",0,10
+98,4,12:15,6,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Eagles': 12, 'Jets': 27}",0,11
+99,4,12:09,7,pass,Pass Incomplete,Eagles,4,10,25,25,"{'Eagles': 12, 'Jets': 27}",0,10
+100,4,12:02,8,punt,Punt Touchback,Eagles,1,10,25,20,"{'Eagles': 12, 'Jets': 27}",0,11
+101,4,11:54,48,pass,Pass Complete,Jets,2,10,20,20,"{'Eagles': 12, 'Jets': 27}",0,11
+102,4,11:06,5,pass,Pass Incomplete,Jets,3,10,20,20,"{'Eagles': 12, 'Jets': 27}",0,11
+103,4,11:01,32,run,Run,Jets,4,6,20,24,"{'Eagles': 12, 'Jets': 27}",4,11
+104,4,10:29,5,punt,Punt Touchback,Jets,1,10,24,20,"{'Eagles': 12, 'Jets': 27}",0,11
+105,4,10:24,9,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 12, 'Jets': 27}",0,10
+106,4,10:15,9,pass,Pass Incomplete,Eagles,3,10,20,20,"{'Eagles': 12, 'Jets': 27}",0,11
+107,4,10:06,10,pass,Pass Incomplete,Eagles,4,10,20,20,"{'Eagles': 12, 'Jets': 27}",0,11
+108,4,09:56,9,punt,Punt Touchback,Eagles,1,10,20,20,"{'Eagles': 12, 'Jets': 27}",0,11
+109,4,09:47,48,run,Run,Jets,1,10,20,30,"{'Eagles': 12, 'Jets': 27}",10,11
+110,4,08:59,39,run,Run,Jets,2,1,30,39,"{'Eagles': 12, 'Jets': 27}",9,10
+111,4,08:20,45,run,Run,Jets,1,10,39,46,"{'Eagles': 12, 'Jets': 27}",7,12
+112,4,07:35,48,run,Run,Jets,1,10,46,57,"{'Eagles': 12, 'Jets': 27}",11,11
+113,4,06:47,45,run,Run,Jets,2,5,57,62,"{'Eagles': 12, 'Jets': 27}",5,11
+114,4,06:02,6,pass,Pass Incomplete,Jets,3,5,62,62,"{'Eagles': 12, 'Jets': 27}",0,11
+115,4,05:56,6,pass,Pass Incomplete,Jets,4,5,62,62,"{'Eagles': 12, 'Jets': 27}",0,11
+116,4,05:50,7,kick,Field Goal Good,Jets,1,10,62,25,"{'Eagles': 12, 'Jets': 30}",0,11
+117,4,05:43,7,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 12, 'Jets': 30}",0,10
+118,4,05:36,44,run,Run,Eagles,1,10,25,42,"{'Eagles': 12, 'Jets': 30}",17,10
+119,4,04:52,47,pass,Pass Complete,Eagles,2,10,42,42,"{'Eagles': 12, 'Jets': 30}",0,10
+120,4,04:05,44,pass,Pass Complete,Eagles,3,10,42,42,"{'Eagles': 12, 'Jets': 30}",0,10
+121,4,03:21,39,run,Run,Eagles,1,10,42,54,"{'Eagles': 12, 'Jets': 30}",12,11
+122,4,02:42,7,pass,Pass Incomplete,Eagles,2,10,54,54,"{'Eagles': 12, 'Jets': 30}",0,11
+123,4,02:35,43,run,Run,Eagles,1,10,54,68,"{'Eagles': 12, 'Jets': 30}",14,10
+124,4,01:52,51,pass,Pass Complete,Eagles,2,10,68,68,"{'Eagles': 12, 'Jets': 30}",0,11
+125,4,01:01,6,pass,Pass Incomplete,Eagles,3,10,68,68,"{'Eagles': 12, 'Jets': 30}",0,11
+126,4,00:55,6,pass,Pass Incomplete,Eagles,4,10,68,68,"{'Eagles': 12, 'Jets': 30}",0,11
+127,4,00:49,9,kick,Field Goal Good,Eagles,1,10,68,25,"{'Eagles': 15, 'Jets': 30}",0,11
+128,4,00:40,5,pass,Pass Incomplete,Jets,2,10,25,25,"{'Eagles': 15, 'Jets': 30}",0,10
+129,4,00:35,43,run,Run,Jets,3,1,25,34,"{'Eagles': 15, 'Jets': 30}",9,10

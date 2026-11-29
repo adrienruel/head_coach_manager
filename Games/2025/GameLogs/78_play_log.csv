@@ -1,0 +1,118 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,run,Run,Cardinals,1,10,25,41,"{'Cardinals': 0, 'Ravens': 0}",16,11
+2,1,14:19,8,pass,Pass Incomplete,Cardinals,2,10,41,41,"{'Cardinals': 0, 'Ravens': 0}",0,11
+3,1,14:11,41,pass,Pass Complete,Cardinals,3,10,41,41,"{'Cardinals': 0, 'Ravens': 0}",0,11
+4,1,13:30,32,run,Run,Cardinals,1,10,41,55,"{'Cardinals': 0, 'Ravens': 0}",14,10
+5,1,12:58,44,run,Run,Cardinals,1,10,55,69,"{'Cardinals': 0, 'Ravens': 0}",14,11
+6,1,12:14,10,pass,Pass Incomplete,Cardinals,2,10,69,69,"{'Cardinals': 0, 'Ravens': 0}",0,11
+7,1,12:04,50,run,Run,Cardinals,3,2,69,77,"{'Cardinals': 0, 'Ravens': 0}",8,11
+8,1,11:14,7,pass,Pass Incomplete,Cardinals,4,2,77,77,"{'Cardinals': 0, 'Ravens': 0}",0,11
+9,1,11:07,30,run,Run,Cardinals,1,10,77,87,"{'Cardinals': 0, 'Ravens': 0}",10,11
+10,1,10:37,9,pass,Pass Incomplete,Cardinals,2,10,87,87,"{'Cardinals': 0, 'Ravens': 0}",0,10
+11,1,10:28,47,pass,Pass Complete,Cardinals,3,9,87,88,"{'Cardinals': 0, 'Ravens': 0}",1,11
+12,1,09:41,5,pass,Pass Incomplete,Cardinals,4,9,88,88,"{'Cardinals': 0, 'Ravens': 0}",0,11
+13,1,09:36,7,kick,Field Goal Good,Cardinals,1,10,88,25,"{'Cardinals': 3, 'Ravens': 0}",0,11
+14,1,09:29,5,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Cardinals': 3, 'Ravens': 0}",0,11
+15,1,09:24,48,run,Run,Ravens,3,1,25,34,"{'Cardinals': 3, 'Ravens': 0}",9,10
+16,1,08:36,9,pass,Pass Incomplete,Ravens,4,1,34,34,"{'Cardinals': 3, 'Ravens': 0}",0,11
+17,1,08:27,33,run,Run,Ravens,1,10,34,39,"{'Cardinals': 3, 'Ravens': 0}",5,11
+18,1,07:54,55,pass,Pass Complete,Ravens,2,10,39,39,"{'Cardinals': 3, 'Ravens': 0}",0,11
+19,1,06:59,49,run,Run,Ravens,1,10,39,54,"{'Cardinals': 3, 'Ravens': 0}",15,11
+20,1,06:10,5,pass,Pass Incomplete,Ravens,2,10,54,54,"{'Cardinals': 3, 'Ravens': 0}",0,10
+21,1,06:05,40,run,Run,Ravens,3,2,54,62,"{'Cardinals': 3, 'Ravens': 0}",8,11
+22,1,05:25,48,run,Run,Ravens,1,10,62,71,"{'Cardinals': 3, 'Ravens': 0}",9,11
+23,1,04:37,43,run,Run,Ravens,1,10,71,81,"{'Cardinals': 3, 'Ravens': 0}",10,11
+24,1,03:54,8,pass,Pass Incomplete,Ravens,2,10,81,81,"{'Cardinals': 3, 'Ravens': 0}",0,11
+25,1,03:46,7,pass,Pass Incomplete,Ravens,3,10,81,81,"{'Cardinals': 3, 'Ravens': 0}",0,11
+26,1,03:39,7,pass,Pass Incomplete,Ravens,4,10,81,81,"{'Cardinals': 3, 'Ravens': 0}",0,11
+27,1,03:32,9,kick,Field Goal Good,Ravens,1,10,81,25,"{'Cardinals': 3, 'Ravens': 3}",0,11
+28,1,03:23,39,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 3, 'Ravens': 3}",0,11
+29,1,02:44,54,pass,Pass Complete,Cardinals,3,10,25,25,"{'Cardinals': 3, 'Ravens': 3}",0,11
+30,1,01:50,31,run,Run,Cardinals,1,10,25,37,"{'Cardinals': 3, 'Ravens': 3}",12,11
+31,1,01:19,38,pass,Pass Complete,Cardinals,2,10,37,37,"{'Cardinals': 3, 'Ravens': 3}",0,10
+32,1,00:41,7,pass,Pass Incomplete,Cardinals,3,10,37,37,"{'Cardinals': 3, 'Ravens': 3}",0,10
+33,1,00:34,36,pass,Pass Complete,Cardinals,4,10,37,37,"{'Cardinals': 3, 'Ravens': 3}",0,11
+34,2,15:00,9,punt,Punt Touchback,Cardinals,1,10,37,20,"{'Cardinals': 3, 'Ravens': 3}",0,10
+35,2,14:51,49,run,Run,Ravens,1,10,20,36,"{'Cardinals': 3, 'Ravens': 3}",16,11
+36,2,14:02,49,run,Run,Ravens,1,10,36,49,"{'Cardinals': 3, 'Ravens': 3}",13,11
+37,2,13:13,37,run,Run,Ravens,1,10,49,60,"{'Cardinals': 3, 'Ravens': 3}",11,11
+38,2,12:36,45,run,Run,Ravens,1,10,60,75,"{'Cardinals': 3, 'Ravens': 3}",15,10
+39,2,11:51,9,pass,Pass Incomplete,Ravens,2,10,75,75,"{'Cardinals': 3, 'Ravens': 3}",0,11
+40,2,11:42,39,pass,Pass Complete,Ravens,3,10,75,75,"{'Cardinals': 3, 'Ravens': 3}",0,10
+41,2,11:03,9,pass,Pass Incomplete,Ravens,4,10,75,75,"{'Cardinals': 3, 'Ravens': 3}",0,11
+42,2,10:54,7,kick,Field Goal Good,Ravens,1,10,75,25,"{'Cardinals': 3, 'Ravens': 6}",0,11
+43,2,10:47,44,pass,Pass Complete,Cardinals,2,8,25,27,"{'Cardinals': 3, 'Ravens': 6}",2,10
+44,2,10:03,45,pass,Pass Complete,Cardinals,3,8,27,27,"{'Cardinals': 3, 'Ravens': 6}",0,11
+45,2,09:18,7,pass,Pass Incomplete,Cardinals,4,8,27,27,"{'Cardinals': 3, 'Ravens': 6}",0,11
+46,2,09:11,10,punt,Punt Touchback,Cardinals,1,10,27,20,"{'Cardinals': 3, 'Ravens': 6}",0,11
+47,2,09:01,36,run,Run,Ravens,1,10,20,34,"{'Cardinals': 3, 'Ravens': 6}",14,11
+48,2,08:25,35,pass,Pass Complete,Ravens,2,10,34,34,"{'Cardinals': 3, 'Ravens': 6}",0,10
+49,2,07:50,33,run,Run,Ravens,1,10,34,44,"{'Cardinals': 3, 'Ravens': 6}",10,11
+50,2,07:17,46,run,Run,Ravens,2,1,44,53,"{'Cardinals': 3, 'Ravens': 6}",9,11
+51,2,06:31,36,pass,Pass Complete,Ravens,3,1,53,53,"{'Cardinals': 3, 'Ravens': 6}",0,12
+52,2,05:55,8,pass,Pass Incomplete,Ravens,4,1,53,53,"{'Cardinals': 3, 'Ravens': 6}",0,12
+53,2,05:47,35,run,Run,Ravens,1,10,53,61,"{'Cardinals': 3, 'Ravens': 6}",8,12
+54,2,05:12,43,run,Run,Ravens,1,10,61,76,"{'Cardinals': 3, 'Ravens': 6}",15,11
+55,2,04:29,48,pass,Pass Complete (Big Play),Ravens,1,10,76,25,"{'Cardinals': 3, 'Ravens': 13}",26,11
+56,2,03:41,40,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 3, 'Ravens': 13}",0,10
+57,2,03:01,35,run,Run,Cardinals,1,10,25,42,"{'Cardinals': 3, 'Ravens': 13}",17,11
+58,2,02:26,5,pass,Pass Incomplete,Cardinals,2,10,42,42,"{'Cardinals': 3, 'Ravens': 13}",0,11
+59,2,02:21,48,run,Run,Cardinals,3,2,42,50,"{'Cardinals': 3, 'Ravens': 13}",8,11
+60,2,01:33,46,run,Run,Cardinals,1,10,50,63,"{'Cardinals': 3, 'Ravens': 13}",13,12
+61,2,00:47,50,pass,Pass Complete,Cardinals,2,10,63,63,"{'Cardinals': 3, 'Ravens': 13}",0,10
+62,3,15:00,7,pass,Pass Incomplete,Cardinals,3,10,63,63,"{'Cardinals': 3, 'Ravens': 13}",0,11
+63,3,14:53,45,run,Run,Cardinals,1,10,63,78,"{'Cardinals': 3, 'Ravens': 13}",15,11
+64,3,14:08,30,run,Run,Cardinals,1,10,78,93,"{'Cardinals': 3, 'Ravens': 13}",15,11
+65,3,13:38,36,run,Run,Cardinals,1,10,93,25,"{'Cardinals': 10, 'Ravens': 13}",14,10
+66,3,13:02,36,pass,Pass Complete (Big Play),Ravens,1,10,25,45,"{'Cardinals': 10, 'Ravens': 13}",20,11
+67,3,12:26,36,run,Run,Ravens,1,10,45,63,"{'Cardinals': 10, 'Ravens': 13}",18,10
+68,3,11:50,10,pass,Pass Incomplete,Ravens,2,10,63,63,"{'Cardinals': 10, 'Ravens': 13}",0,11
+69,3,11:40,5,pass,Pass Incomplete,Ravens,3,10,63,63,"{'Cardinals': 10, 'Ravens': 13}",0,10
+70,3,11:35,42,run,Run,Ravens,1,10,63,81,"{'Cardinals': 10, 'Ravens': 13}",18,10
+71,3,10:53,7,pass,Pass Incomplete,Ravens,2,10,81,81,"{'Cardinals': 10, 'Ravens': 13}",0,11
+72,3,10:46,45,pass,Pass Complete,Ravens,3,10,81,81,"{'Cardinals': 10, 'Ravens': 13}",0,11
+73,3,10:01,43,run,Run,Ravens,1,10,81,97,"{'Cardinals': 10, 'Ravens': 13}",16,10
+74,3,09:18,44,run,Run,Ravens,1,10,97,25,"{'Cardinals': 10, 'Ravens': 20}",11,11
+75,3,08:34,48,run,Run,Cardinals,2,2,25,33,"{'Cardinals': 10, 'Ravens': 20}",8,11
+76,3,07:46,8,pass,Pass Incomplete,Cardinals,3,2,33,33,"{'Cardinals': 10, 'Ravens': 20}",0,11
+77,3,07:38,51,pass,Pass Complete (Big Play),Cardinals,1,10,33,62,"{'Cardinals': 10, 'Ravens': 20}",29,22
+78,3,06:47,49,run,Run,Cardinals,1,10,62,80,"{'Cardinals': 10, 'Ravens': 20}",18,10
+79,3,05:58,35,run,Run,Cardinals,2,4,80,86,"{'Cardinals': 10, 'Ravens': 20}",6,11
+80,3,05:23,37,pass,Pass Complete,Cardinals,3,4,86,86,"{'Cardinals': 10, 'Ravens': 20}",0,12
+81,3,04:46,35,pass,Pass Complete (Big Play),Cardinals,1,10,86,25,"{'Cardinals': 17, 'Ravens': 20}",37,11
+82,3,04:11,44,pass,Pass Complete,Ravens,2,10,25,25,"{'Cardinals': 17, 'Ravens': 20}",0,10
+83,3,03:27,42,run,Run,Ravens,1,10,25,39,"{'Cardinals': 17, 'Ravens': 20}",14,11
+84,3,02:45,46,run,Run,Ravens,1,10,39,57,"{'Cardinals': 17, 'Ravens': 20}",18,10
+85,3,01:59,34,run,Run,Ravens,1,10,57,73,"{'Cardinals': 17, 'Ravens': 20}",16,10
+86,3,01:25,6,pass,Pass Incomplete,Ravens,2,10,73,73,"{'Cardinals': 17, 'Ravens': 20}",0,11
+87,3,01:19,40,pass,Pass Complete,Ravens,3,10,73,73,"{'Cardinals': 17, 'Ravens': 20}",0,11
+88,3,00:39,37,run,Run,Ravens,1,10,73,90,"{'Cardinals': 17, 'Ravens': 20}",17,11
+89,3,00:02,41,pass,Pass Complete (Big Play),Ravens,1,10,90,25,"{'Cardinals': 17, 'Ravens': 27}",22,11
+90,4,15:00,36,run,Run,Cardinals,1,10,25,35,"{'Cardinals': 17, 'Ravens': 27}",10,11
+91,4,14:24,7,pass,Pass Incomplete,Cardinals,2,10,35,35,"{'Cardinals': 17, 'Ravens': 27}",0,11
+92,4,14:17,47,pass,Pass Complete,Cardinals,3,10,35,35,"{'Cardinals': 17, 'Ravens': 27}",0,11
+93,4,13:30,8,pass,Pass Incomplete,Cardinals,4,10,35,35,"{'Cardinals': 17, 'Ravens': 27}",0,11
+94,4,13:22,7,punt,Punt Touchback,Cardinals,1,10,35,20,"{'Cardinals': 17, 'Ravens': 27}",0,11
+95,4,13:15,44,run,Run,Ravens,1,10,20,35,"{'Cardinals': 17, 'Ravens': 27}",15,11
+96,4,12:31,40,pass,Pass Complete,Ravens,2,8,35,37,"{'Cardinals': 17, 'Ravens': 27}",2,11
+97,4,11:51,7,pass,Pass Incomplete,Ravens,3,8,37,37,"{'Cardinals': 17, 'Ravens': 27}",0,11
+98,4,11:44,10,pass,Pass Incomplete,Ravens,4,8,37,37,"{'Cardinals': 17, 'Ravens': 27}",0,11
+99,4,11:34,7,punt,Punt Touchback,Ravens,1,10,37,20,"{'Cardinals': 17, 'Ravens': 27}",0,11
+100,4,11:27,41,run,Run,Cardinals,1,10,20,30,"{'Cardinals': 17, 'Ravens': 27}",10,11
+101,4,10:46,45,run,Run,Cardinals,1,10,30,44,"{'Cardinals': 17, 'Ravens': 27}",14,11
+102,4,10:01,35,run,Run,Cardinals,1,10,44,56,"{'Cardinals': 17, 'Ravens': 27}",12,11
+103,4,09:26,40,run,Run,Cardinals,1,10,56,68,"{'Cardinals': 17, 'Ravens': 27}",12,11
+104,4,08:46,43,run,Run,Cardinals,2,1,68,77,"{'Cardinals': 17, 'Ravens': 27}",9,11
+105,4,08:03,9,pass,Pass Incomplete,Cardinals,3,1,77,77,"{'Cardinals': 17, 'Ravens': 27}",0,22
+106,4,07:54,48,run,Run,Cardinals,1,10,77,95,"{'Cardinals': 17, 'Ravens': 27}",18,11
+107,4,07:06,41,pass,Pass Complete,Cardinals,2,8,95,97,"{'Cardinals': 17, 'Ravens': 27}",2,10
+108,4,06:25,44,pass,Pass Complete,Cardinals,3,8,97,97,"{'Cardinals': 17, 'Ravens': 27}",0,11
+109,4,05:41,39,run,Run,Cardinals,1,10,97,25,"{'Cardinals': 24, 'Ravens': 27}",12,12
+110,4,05:02,53,pass,Pass Complete,Ravens,2,10,25,25,"{'Cardinals': 24, 'Ravens': 27}",0,11
+111,4,04:09,53,pass,Pass Complete,Ravens,3,10,25,25,"{'Cardinals': 24, 'Ravens': 27}",0,11
+112,4,03:16,35,run,Run,Ravens,1,10,25,40,"{'Cardinals': 24, 'Ravens': 27}",15,10
+113,4,02:41,47,run,Run,Ravens,1,10,40,54,"{'Cardinals': 24, 'Ravens': 27}",14,10
+114,4,01:54,43,run,Run,Ravens,1,10,54,67,"{'Cardinals': 24, 'Ravens': 27}",13,11
+115,4,01:11,33,run,Run,Ravens,1,10,67,84,"{'Cardinals': 24, 'Ravens': 27}",17,11
+116,4,00:38,5,pass,Pass Incomplete,Ravens,2,10,84,84,"{'Cardinals': 24, 'Ravens': 27}",0,11
+117,4,00:33,43,run,Run,Ravens,1,10,84,99,"{'Cardinals': 24, 'Ravens': 27}",15,10

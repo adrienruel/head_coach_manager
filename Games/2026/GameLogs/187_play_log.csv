@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,run,Run,Commanders,1,10,25,44,"{'Commanders': 0, 'Bears': 0}",19,10
+2,1,14:25,10,pass,Pass Incomplete,Commanders,2,10,44,44,"{'Commanders': 0, 'Bears': 0}",0,11
+3,1,14:15,42,run,Run,Commanders,1,10,44,65,"{'Commanders': 0, 'Bears': 0}",21,11
+4,1,13:33,10,pass,Pass Incomplete,Commanders,2,10,65,65,"{'Commanders': 0, 'Bears': 0}",0,11
+5,1,13:23,40,run,Run,Commanders,1,10,65,84,"{'Commanders': 0, 'Bears': 0}",19,11
+6,1,12:43,5,pass,Pass Incomplete,Commanders,2,10,84,84,"{'Commanders': 0, 'Bears': 0}",0,11
+7,1,12:38,47,pass,Pass Complete (Big Play),Commanders,1,10,84,25,"{'Commanders': 7, 'Bears': 0}",34,11
+8,1,11:51,50,pass,Pass Complete (Big Play),Bears,1,10,25,40,"{'Commanders': 7, 'Bears': 0}",15,11
+9,1,11:01,8,pass,Pass Incomplete,Bears,2,10,40,40,"{'Commanders': 7, 'Bears': 0}",0,10
+10,1,10:53,34,run,Run,Bears,1,10,40,52,"{'Commanders': 7, 'Bears': 0}",12,11
+11,1,10:19,7,pass,Pass Incomplete,Bears,2,10,52,52,"{'Commanders': 7, 'Bears': 0}",0,11
+12,1,10:12,8,pass,Pass Incomplete,Bears,3,10,52,52,"{'Commanders': 7, 'Bears': 0}",0,10
+13,1,10:04,39,pass,Pass Complete,Bears,4,10,52,52,"{'Commanders': 7, 'Bears': 0}",0,10
+14,1,09:25,6,punt,Punt Touchback,Bears,1,10,52,20,"{'Commanders': 7, 'Bears': 0}",0,10
+15,1,09:19,53,pass,Pass Complete (Big Play),Commanders,1,10,20,53,"{'Commanders': 7, 'Bears': 0}",33,11
+16,1,08:26,9,pass,Pass Incomplete,Commanders,2,10,53,53,"{'Commanders': 7, 'Bears': 0}",0,11
+17,1,08:17,47,run,Run,Commanders,1,10,53,66,"{'Commanders': 7, 'Bears': 0}",13,11
+18,1,07:30,9,pass,Pass Incomplete,Commanders,2,10,66,66,"{'Commanders': 7, 'Bears': 0}",0,11
+19,1,07:21,10,pass,Pass Incomplete,Commanders,3,10,66,66,"{'Commanders': 7, 'Bears': 0}",0,11
+20,1,07:11,39,pass,Pass Complete,Commanders,4,10,66,66,"{'Commanders': 7, 'Bears': 0}",0,11
+21,1,06:32,7,kick,Field Goal Good,Commanders,1,10,66,25,"{'Commanders': 10, 'Bears': 0}",0,11
+22,1,06:25,50,run,Run,Bears,1,10,25,43,"{'Commanders': 10, 'Bears': 0}",18,11
+23,1,05:35,36,run,Run,Bears,1,10,43,55,"{'Commanders': 10, 'Bears': 0}",12,11
+24,1,04:59,33,run,Run,Bears,1,10,55,69,"{'Commanders': 10, 'Bears': 0}",14,10
+25,1,04:26,54,pass,Pass Complete,Bears,2,10,69,69,"{'Commanders': 10, 'Bears': 0}",0,11
+26,1,03:32,30,run,Run,Bears,1,10,69,84,"{'Commanders': 10, 'Bears': 0}",15,11
+27,1,03:02,34,run,Run,Bears,1,10,84,96,"{'Commanders': 10, 'Bears': 0}",12,11
+28,1,02:28,7,pass,Pass Incomplete,Bears,2,10,96,96,"{'Commanders': 10, 'Bears': 0}",0,11
+29,1,02:21,38,run,Run,Bears,1,10,96,25,"{'Commanders': 10, 'Bears': 7}",11,11
+30,1,01:43,38,run,Run,Commanders,1,10,25,35,"{'Commanders': 10, 'Bears': 7}",10,11
+31,1,01:05,34,run,Run,Commanders,1,10,35,46,"{'Commanders': 10, 'Bears': 7}",11,11
+32,1,00:31,7,pass,Pass Incomplete,Commanders,2,10,46,46,"{'Commanders': 10, 'Bears': 7}",0,11
+33,1,00:24,6,pass,Pass Incomplete,Commanders,3,10,46,46,"{'Commanders': 10, 'Bears': 7}",0,11
+34,1,00:18,38,pass,Pass Complete,Commanders,4,10,46,46,"{'Commanders': 10, 'Bears': 7}",0,11
+35,2,15:00,5,punt,Punt Touchback,Commanders,1,10,46,20,"{'Commanders': 10, 'Bears': 7}",0,11
+36,2,14:55,40,run,Run,Bears,1,10,20,30,"{'Commanders': 10, 'Bears': 7}",10,11
+37,2,14:15,43,run,Run,Bears,1,10,30,42,"{'Commanders': 10, 'Bears': 7}",12,10
+38,2,13:32,42,pass,Pass Complete,Bears,2,10,42,42,"{'Commanders': 10, 'Bears': 7}",0,11
+39,2,12:50,7,pass,Pass Incomplete,Bears,3,10,42,42,"{'Commanders': 10, 'Bears': 7}",0,10
+40,2,12:43,35,run,Run,Bears,1,10,42,59,"{'Commanders': 10, 'Bears': 7}",17,11
+41,2,12:08,36,run,Run,Bears,1,10,59,71,"{'Commanders': 10, 'Bears': 7}",12,10
+42,2,11:32,44,pass,Pass Complete,Bears,2,10,71,71,"{'Commanders': 10, 'Bears': 7}",0,11
+43,2,10:48,40,run,Run,Bears,3,6,71,75,"{'Commanders': 10, 'Bears': 7}",4,10
+44,2,10:08,38,pass,Pass Complete (Big Play),Bears,1,10,75,25,"{'Commanders': 10, 'Bears': 14}",33,11
+45,2,09:30,10,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 10, 'Bears': 14}",0,11
+46,2,09:20,46,pass,Pass Complete,Commanders,3,10,25,25,"{'Commanders': 10, 'Bears': 14}",0,11
+47,2,08:34,8,pass,Pass Incomplete,Commanders,4,10,25,25,"{'Commanders': 10, 'Bears': 14}",0,11
+48,2,08:26,6,punt,Punt Touchback,Commanders,1,10,25,20,"{'Commanders': 10, 'Bears': 14}",0,11
+49,2,08:20,39,run,Run,Bears,1,10,20,35,"{'Commanders': 10, 'Bears': 14}",15,11
+50,2,07:41,42,pass,Pass Complete,Bears,2,10,35,35,"{'Commanders': 10, 'Bears': 14}",0,10
+51,2,06:59,35,run,Run,Bears,3,5,35,40,"{'Commanders': 10, 'Bears': 14}",5,10
+52,2,06:24,50,run,Run,Bears,1,10,40,52,"{'Commanders': 10, 'Bears': 14}",12,11
+53,2,05:34,50,run,Run,Bears,1,10,52,67,"{'Commanders': 10, 'Bears': 14}",15,11
+54,2,04:44,41,run,Run,Bears,1,10,67,83,"{'Commanders': 10, 'Bears': 14}",16,10
+55,2,04:03,5,pass,Pass Incomplete,Bears,2,10,83,83,"{'Commanders': 10, 'Bears': 14}",0,11
+56,2,03:58,33,run,Run,Bears,1,10,83,94,"{'Commanders': 10, 'Bears': 14}",11,10
+57,2,03:25,47,pass,Pass Complete,Bears,2,7,94,97,"{'Commanders': 10, 'Bears': 14}",3,11
+58,2,02:38,7,pass,Pass Incomplete,Bears,3,7,97,97,"{'Commanders': 10, 'Bears': 14}",0,11
+59,2,02:31,43,run,Run,Bears,1,10,97,25,"{'Commanders': 10, 'Bears': 21}",12,11
+60,2,01:48,42,pass,Pass Complete (Big Play),Commanders,1,10,25,50,"{'Commanders': 10, 'Bears': 21}",25,10
+61,2,01:06,36,pass,Pass Complete,Commanders,2,10,50,50,"{'Commanders': 10, 'Bears': 21}",0,11
+62,2,00:30,10,pass,Pass Incomplete,Commanders,3,10,50,50,"{'Commanders': 10, 'Bears': 21}",0,11
+63,2,00:20,52,pass,Pass Complete,Commanders,4,10,50,50,"{'Commanders': 10, 'Bears': 21}",0,11
+64,3,15:00,10,punt,Punt Touchback,Commanders,1,10,50,20,"{'Commanders': 10, 'Bears': 21}",0,10
+65,3,14:50,40,pass,Pass Complete,Bears,2,10,20,20,"{'Commanders': 10, 'Bears': 21}",0,11
+66,3,14:10,5,pass,Pass Incomplete,Bears,3,10,20,20,"{'Commanders': 10, 'Bears': 21}",0,10
+67,3,14:05,43,pass,Pass Complete,Bears,4,10,20,20,"{'Commanders': 10, 'Bears': 21}",0,11
+68,3,13:22,6,punt,Punt landed at 90,Bears,1,10,20,10,"{'Commanders': 10, 'Bears': 21}",0,11
+69,3,13:16,51,pass,Pass Complete,Commanders,2,10,10,10,"{'Commanders': 10, 'Bears': 21}",0,11
+70,3,12:25,35,pass,Pass Complete,Commanders,3,10,10,10,"{'Commanders': 10, 'Bears': 21}",0,11
+71,3,11:50,33,run,Run,Commanders,1,10,10,20,"{'Commanders': 10, 'Bears': 21}",10,11
+72,3,11:17,43,run,Run,Commanders,1,10,20,36,"{'Commanders': 10, 'Bears': 21}",16,10
+73,3,10:34,10,pass,Pass Incomplete,Commanders,2,10,36,36,"{'Commanders': 10, 'Bears': 21}",0,11
+74,3,10:24,8,pass,Pass Incomplete,Commanders,3,10,36,36,"{'Commanders': 10, 'Bears': 21}",0,10
+75,3,10:16,7,pass,Pass Incomplete,Commanders,4,10,36,36,"{'Commanders': 10, 'Bears': 21}",0,11
+76,3,10:09,8,punt,Punt Touchback,Commanders,1,10,36,20,"{'Commanders': 10, 'Bears': 21}",0,10
+77,3,10:01,7,pass,Pass Incomplete,Bears,2,10,20,20,"{'Commanders': 10, 'Bears': 21}",0,10
+78,3,09:54,52,pass,Pass Complete,Bears,3,8,20,22,"{'Commanders': 10, 'Bears': 21}",2,11
+79,3,09:02,8,pass,Pass Incomplete,Bears,4,8,22,22,"{'Commanders': 10, 'Bears': 21}",0,11
+80,3,08:54,8,punt,Punt landed at 90,Bears,1,10,22,10,"{'Commanders': 10, 'Bears': 21}",0,11
+81,3,08:46,47,run,Run,Commanders,1,10,10,26,"{'Commanders': 10, 'Bears': 21}",16,10
+82,3,07:59,50,run,Run,Commanders,1,10,26,42,"{'Commanders': 10, 'Bears': 21}",16,10
+83,3,07:09,52,pass,Pass Complete,Commanders,2,10,42,42,"{'Commanders': 10, 'Bears': 21}",0,11
+84,3,06:17,7,pass,Pass Incomplete,Commanders,3,10,42,42,"{'Commanders': 10, 'Bears': 21}",0,11
+85,3,06:10,10,pass,Pass Incomplete,Commanders,4,10,42,42,"{'Commanders': 10, 'Bears': 21}",0,11
+86,3,06:00,7,punt,Punt Touchback,Commanders,1,10,42,20,"{'Commanders': 10, 'Bears': 21}",0,11
+87,3,05:53,46,run,Run,Bears,1,10,20,33,"{'Commanders': 10, 'Bears': 21}",13,11
+88,3,05:07,34,run,Run,Bears,1,10,33,47,"{'Commanders': 10, 'Bears': 21}",14,10
+89,3,04:33,47,run,Run,Bears,1,10,47,60,"{'Commanders': 10, 'Bears': 21}",13,10
+90,3,03:46,48,run,Run,Bears,2,4,60,66,"{'Commanders': 10, 'Bears': 21}",6,10
+91,3,02:58,34,run,Run,Bears,1,10,66,80,"{'Commanders': 10, 'Bears': 21}",14,11
+92,3,02:24,47,run,Run,Bears,2,2,80,88,"{'Commanders': 10, 'Bears': 21}",8,10
+93,3,01:37,45,pass,Pass Complete,Bears,1,10,88,90,"{'Commanders': 10, 'Bears': 21}",2,12
+94,3,00:52,6,pass,Pass Incomplete,Bears,2,10,90,90,"{'Commanders': 10, 'Bears': 21}",0,11
+95,3,00:46,39,pass,Pass Complete,Bears,3,10,90,90,"{'Commanders': 10, 'Bears': 21}",0,11
+96,3,00:07,42,run,Run,Bears,4,2,90,98,"{'Commanders': 10, 'Bears': 21}",8,11
+97,4,15:00,50,run,Run,Bears,1,10,98,25,"{'Commanders': 10, 'Bears': 28}",10,11
+98,4,14:10,5,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 10, 'Bears': 28}",0,11
+99,4,14:05,49,pass,Pass Complete,Commanders,3,10,25,25,"{'Commanders': 10, 'Bears': 28}",0,11
+100,4,13:16,45,run,Run,Commanders,1,10,25,43,"{'Commanders': 10, 'Bears': 28}",18,10
+101,4,12:31,5,pass,Pass Incomplete,Commanders,2,10,43,43,"{'Commanders': 10, 'Bears': 28}",0,11
+102,4,12:26,35,pass,Pass Complete (Big Play),Commanders,1,10,43,67,"{'Commanders': 10, 'Bears': 28}",24,11
+103,4,11:51,5,pass,Pass Incomplete,Commanders,2,10,67,67,"{'Commanders': 10, 'Bears': 28}",0,11
+104,4,11:46,10,pass,Pass Incomplete,Commanders,3,10,67,67,"{'Commanders': 10, 'Bears': 28}",0,10
+105,4,11:36,8,pass,Pass Incomplete,Commanders,4,10,67,67,"{'Commanders': 10, 'Bears': 28}",0,10
+106,4,11:28,7,kick,Field Goal Good,Commanders,1,10,67,25,"{'Commanders': 13, 'Bears': 28}",0,11
+107,4,11:21,43,pass,Pass Complete (Big Play),Bears,1,10,25,58,"{'Commanders': 13, 'Bears': 28}",33,11
+108,4,10:38,6,pass,Pass Incomplete,Bears,2,10,58,58,"{'Commanders': 13, 'Bears': 28}",0,11
+109,4,10:32,10,pass,Pass Incomplete,Bears,3,10,58,58,"{'Commanders': 13, 'Bears': 28}",0,10
+110,4,10:22,7,pass,Pass Incomplete,Bears,4,10,58,58,"{'Commanders': 13, 'Bears': 28}",0,10
+111,4,10:15,6,kick,Field Goal Good,Bears,1,10,58,25,"{'Commanders': 13, 'Bears': 31}",0,11
+112,4,10:09,42,pass,Pass Complete (Big Play),Commanders,1,10,25,65,"{'Commanders': 13, 'Bears': 31}",40,11
+113,4,09:27,46,pass,Pass Complete,Commanders,2,10,65,65,"{'Commanders': 13, 'Bears': 31}",0,11
+114,4,08:41,6,pass,Pass Incomplete,Commanders,3,10,65,65,"{'Commanders': 13, 'Bears': 31}",0,11
+115,4,08:35,35,pass,Pass Complete (Big Play),Commanders,1,10,65,93,"{'Commanders': 13, 'Bears': 31}",28,10
+116,4,08:00,9,pass,Pass Incomplete,Commanders,2,10,93,93,"{'Commanders': 13, 'Bears': 31}",0,10
+117,4,07:51,47,run,Run,Commanders,1,10,93,25,"{'Commanders': 20, 'Bears': 31}",19,10
+118,4,07:04,7,pass,Pass Incomplete,Bears,2,10,25,25,"{'Commanders': 20, 'Bears': 31}",0,10
+119,4,06:57,39,pass,Pass Complete,Bears,3,10,25,25,"{'Commanders': 20, 'Bears': 31}",0,10
+120,4,06:18,42,run,Run,Bears,1,10,25,39,"{'Commanders': 20, 'Bears': 31}",14,11
+121,4,05:36,41,run,Run,Bears,1,10,39,49,"{'Commanders': 20, 'Bears': 31}",10,11
+122,4,04:55,8,pass,Pass Incomplete,Bears,2,10,49,49,"{'Commanders': 20, 'Bears': 31}",0,10
+123,4,04:47,43,pass,Pass Complete,Bears,3,10,49,49,"{'Commanders': 20, 'Bears': 31}",0,11
+124,4,04:04,43,run,Run,Bears,1,10,49,59,"{'Commanders': 20, 'Bears': 31}",10,11
+125,4,03:21,41,run,Run,Bears,1,10,59,73,"{'Commanders': 20, 'Bears': 31}",14,11
+126,4,02:40,10,pass,Pass Incomplete,Bears,2,10,73,73,"{'Commanders': 20, 'Bears': 31}",0,10
+127,4,02:30,33,run,Run,Bears,1,10,73,88,"{'Commanders': 20, 'Bears': 31}",15,10
+128,4,01:57,7,pass,Pass Incomplete,Bears,2,10,88,88,"{'Commanders': 20, 'Bears': 31}",0,11
+129,4,01:50,43,pass,Pass Complete,Bears,3,10,88,88,"{'Commanders': 20, 'Bears': 31}",0,11
+130,4,01:07,10,pass,Pass Incomplete,Bears,4,10,88,88,"{'Commanders': 20, 'Bears': 31}",0,11
+131,4,00:57,8,kick,Field Goal Good,Bears,1,10,88,25,"{'Commanders': 20, 'Bears': 34}",0,10
+132,4,00:49,37,run,Run,Commanders,1,10,25,39,"{'Commanders': 20, 'Bears': 34}",14,11
+133,4,00:12,54,pass,Pass Complete,Commanders,2,10,39,39,"{'Commanders': 20, 'Bears': 34}",0,11

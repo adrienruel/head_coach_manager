@@ -1,0 +1,121 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,run,Run,Texans,1,10,25,43,"{'Texans': 0, 'Giants': 0}",18,11
+2,1,14:25,9,pass,Pass Incomplete,Texans,2,10,43,43,"{'Texans': 0, 'Giants': 0}",0,11
+3,1,14:16,30,run,Run,Texans,3,3,43,50,"{'Texans': 0, 'Giants': 0}",7,11
+4,1,13:46,39,run,Run,Texans,1,10,50,62,"{'Texans': 0, 'Giants': 0}",12,11
+5,1,13:07,44,pass,Pass Complete,Texans,2,10,62,62,"{'Texans': 0, 'Giants': 0}",0,11
+6,1,12:23,50,pass,Pass Complete,Texans,3,10,62,62,"{'Texans': 0, 'Giants': 0}",0,10
+7,1,11:33,9,pass,Pass Incomplete,Texans,4,10,62,62,"{'Texans': 0, 'Giants': 0}",0,11
+8,1,11:24,10,kick,Field Goal Missed,Texans,1,10,62,25,"{'Texans': 0, 'Giants': 0}",0,11
+9,1,11:14,48,run,Run,Giants,1,10,25,36,"{'Texans': 0, 'Giants': 0}",11,10
+10,1,10:26,47,pass,Pass Complete,Giants,2,10,36,36,"{'Texans': 0, 'Giants': 0}",0,11
+11,1,09:39,31,run,Run,Giants,1,10,36,54,"{'Texans': 0, 'Giants': 0}",18,11
+12,1,09:08,33,run,Run,Giants,2,2,54,62,"{'Texans': 0, 'Giants': 0}",8,11
+13,1,08:35,39,pass,Pass Complete,Giants,3,2,62,62,"{'Texans': 0, 'Giants': 0}",0,22
+14,1,07:56,49,pass,Pass Complete,Giants,4,2,62,62,"{'Texans': 0, 'Giants': 0}",0,11
+15,1,07:07,48,pass,Pass Complete,Giants,1,10,62,38,"{'Texans': 0, 'Giants': 0}",0,12
+16,1,06:19,40,pass,Pass Complete,Texans,2,10,38,38,"{'Texans': 0, 'Giants': 0}",0,11
+17,1,05:39,35,run,Run,Texans,1,10,38,54,"{'Texans': 0, 'Giants': 0}",16,11
+18,1,05:04,9,pass,Pass Incomplete,Texans,2,10,54,54,"{'Texans': 0, 'Giants': 0}",0,10
+19,1,04:55,7,pass,Pass Incomplete,Texans,3,10,54,54,"{'Texans': 0, 'Giants': 0}",0,11
+20,1,04:48,5,pass,Pass Incomplete,Texans,4,10,54,54,"{'Texans': 0, 'Giants': 0}",0,11
+21,1,04:43,9,punt,Punt Touchback,Texans,1,10,54,20,"{'Texans': 0, 'Giants': 0}",0,11
+22,1,04:34,45,run,Run,Giants,2,1,20,29,"{'Texans': 0, 'Giants': 0}",9,11
+23,1,03:49,35,run,Run,Giants,1,10,29,41,"{'Texans': 0, 'Giants': 0}",12,11
+24,1,03:14,5,pass,Pass Incomplete,Giants,2,10,41,41,"{'Texans': 0, 'Giants': 0}",0,11
+25,1,03:09,10,pass,Pass Incomplete,Giants,3,10,41,41,"{'Texans': 0, 'Giants': 0}",0,11
+26,1,02:59,34,run,Run,Giants,1,10,41,53,"{'Texans': 0, 'Giants': 0}",12,11
+27,1,02:25,49,pass,Pass Complete,Giants,2,10,53,53,"{'Texans': 0, 'Giants': 0}",0,11
+28,1,01:36,49,run,Run,Giants,1,10,53,66,"{'Texans': 0, 'Giants': 0}",13,11
+29,1,00:47,31,run,Run,Giants,1,10,66,80,"{'Texans': 0, 'Giants': 0}",14,11
+30,1,00:16,53,pass,Pass Complete,Giants,2,10,80,80,"{'Texans': 0, 'Giants': 0}",0,10
+31,2,15:00,37,pass,Pass Complete,Giants,3,10,80,80,"{'Texans': 0, 'Giants': 0}",0,11
+32,2,14:23,48,pass,Pass Complete,Giants,4,10,80,80,"{'Texans': 0, 'Giants': 0}",0,10
+33,2,13:35,10,kick,Field Goal Good,Giants,1,10,80,25,"{'Texans': 0, 'Giants': 3}",0,11
+34,2,13:25,47,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 0, 'Giants': 3}",0,10
+35,2,12:38,32,run,Run,Texans,3,4,25,31,"{'Texans': 0, 'Giants': 3}",6,11
+36,2,12:06,45,run,Run,Texans,1,10,31,38,"{'Texans': 0, 'Giants': 3}",7,11
+37,2,11:21,5,pass,Pass Incomplete,Texans,2,10,38,38,"{'Texans': 0, 'Giants': 3}",0,11
+38,2,11:16,8,pass,Pass Incomplete,Texans,3,10,38,38,"{'Texans': 0, 'Giants': 3}",0,11
+39,2,11:08,31,run,Run,Texans,4,1,38,47,"{'Texans': 0, 'Giants': 3}",9,11
+40,2,10:37,35,run,Run,Texans,1,10,47,67,"{'Texans': 0, 'Giants': 3}",20,12
+41,2,10:02,33,run,Run,Texans,1,10,67,81,"{'Texans': 0, 'Giants': 3}",14,11
+42,2,09:29,9,pass,Pass Incomplete,Texans,2,10,81,81,"{'Texans': 0, 'Giants': 3}",0,11
+43,2,09:20,50,run,Run,Texans,1,10,81,92,"{'Texans': 0, 'Giants': 3}",11,10
+44,2,08:30,34,run,Run,Texans,1,10,92,25,"{'Texans': 7, 'Giants': 3}",9,11
+45,2,07:56,40,run,Run,Giants,1,10,25,37,"{'Texans': 7, 'Giants': 3}",12,11
+46,2,07:16,47,pass,Pass Complete,Giants,2,10,37,37,"{'Texans': 7, 'Giants': 3}",0,11
+47,2,06:29,30,run,Run,Giants,1,10,37,47,"{'Texans': 7, 'Giants': 3}",10,10
+48,2,05:59,34,run,Run,Giants,1,10,47,62,"{'Texans': 7, 'Giants': 3}",15,11
+49,2,05:25,31,run,Run,Giants,1,10,62,72,"{'Texans': 7, 'Giants': 3}",10,11
+50,2,04:54,7,pass,Pass Incomplete,Giants,2,10,72,72,"{'Texans': 7, 'Giants': 3}",0,11
+51,2,04:47,54,pass,Pass Complete,Giants,3,10,72,72,"{'Texans': 7, 'Giants': 3}",0,10
+52,2,03:53,7,pass,Pass Incomplete,Giants,4,10,72,72,"{'Texans': 7, 'Giants': 3}",0,11
+53,2,03:46,5,kick,Field Goal Good,Giants,1,10,72,25,"{'Texans': 7, 'Giants': 6}",0,11
+54,2,03:41,8,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 7, 'Giants': 6}",0,11
+55,2,03:33,43,run,Run,Texans,1,10,25,42,"{'Texans': 7, 'Giants': 6}",17,11
+56,2,02:50,43,run,Run,Texans,1,10,42,61,"{'Texans': 7, 'Giants': 6}",19,11
+57,2,02:07,51,pass,Pass Complete,Texans,2,10,61,61,"{'Texans': 7, 'Giants': 6}",0,10
+58,2,01:16,42,run,Run,Texans,1,10,61,73,"{'Texans': 7, 'Giants': 6}",12,11
+59,2,00:34,51,pass,Pass Complete,Texans,2,10,73,73,"{'Texans': 7, 'Giants': 6}",0,11
+60,3,15:00,37,pass,Pass Complete,Texans,3,10,73,73,"{'Texans': 7, 'Giants': 6}",0,11
+61,3,14:23,35,run,Run,Texans,4,1,73,82,"{'Texans': 7, 'Giants': 6}",9,10
+62,3,13:48,30,run,Run,Texans,1,10,82,88,"{'Texans': 7, 'Giants': 6}",6,12
+63,3,13:18,44,run,Run,Texans,2,4,88,94,"{'Texans': 7, 'Giants': 6}",6,11
+64,3,12:34,32,run,Run,Texans,1,10,94,25,"{'Texans': 14, 'Giants': 6}",14,11
+65,3,12:02,32,run,Run,Giants,1,10,25,35,"{'Texans': 14, 'Giants': 6}",10,11
+66,3,11:30,8,pass,Pass Incomplete,Giants,2,10,35,35,"{'Texans': 14, 'Giants': 6}",0,10
+67,3,11:22,7,pass,Pass Incomplete,Giants,3,10,35,35,"{'Texans': 14, 'Giants': 6}",0,11
+68,3,11:15,46,run,Run,Giants,1,10,35,48,"{'Texans': 14, 'Giants': 6}",13,11
+69,3,10:29,43,pass,Pass Complete,Giants,2,10,48,48,"{'Texans': 14, 'Giants': 6}",0,10
+70,3,09:46,30,run,Run,Giants,3,2,48,56,"{'Texans': 14, 'Giants': 6}",8,11
+71,3,09:16,40,run,Run,Giants,1,10,56,67,"{'Texans': 14, 'Giants': 6}",11,12
+72,3,08:36,9,pass,Pass Incomplete,Giants,2,10,67,67,"{'Texans': 14, 'Giants': 6}",0,11
+73,3,08:27,35,run,Run,Giants,3,3,67,74,"{'Texans': 14, 'Giants': 6}",7,11
+74,3,07:52,41,pass,Pass Complete,Giants,4,3,74,74,"{'Texans': 14, 'Giants': 6}",0,11
+75,3,07:11,10,kick,Field Goal Good,Giants,1,10,74,25,"{'Texans': 14, 'Giants': 9}",0,22
+76,3,07:01,47,run,Run,Texans,1,10,25,38,"{'Texans': 14, 'Giants': 9}",13,10
+77,3,06:14,5,pass,Pass Incomplete,Texans,2,10,38,38,"{'Texans': 14, 'Giants': 9}",0,11
+78,3,06:09,45,pass,Pass Complete,Texans,3,10,38,38,"{'Texans': 14, 'Giants': 9}",0,11
+79,3,05:24,10,pass,Pass Incomplete,Texans,4,10,38,38,"{'Texans': 14, 'Giants': 9}",0,11
+80,3,05:14,5,punt,Punt Touchback,Texans,1,10,38,20,"{'Texans': 14, 'Giants': 9}",0,11
+81,3,05:09,53,pass,Pass Complete,Giants,2,10,20,20,"{'Texans': 14, 'Giants': 9}",0,11
+82,3,04:16,35,run,Run,Giants,3,3,20,27,"{'Texans': 14, 'Giants': 9}",7,11
+83,3,03:41,6,pass,Pass Incomplete,Giants,4,3,27,27,"{'Texans': 14, 'Giants': 9}",0,11
+84,3,03:35,7,punt,Punt Touchback,Giants,1,10,27,20,"{'Texans': 14, 'Giants': 9}",0,12
+85,3,03:28,48,run,Run,Texans,1,10,20,36,"{'Texans': 14, 'Giants': 9}",16,11
+86,3,02:40,45,pass,Pass Complete (Big Play),Texans,1,10,36,64,"{'Texans': 14, 'Giants': 9}",28,11
+87,3,01:55,38,pass,Pass Complete (Big Play),Texans,1,10,64,88,"{'Texans': 14, 'Giants': 9}",24,11
+88,3,01:17,54,pass,Pass Complete,Texans,2,10,88,88,"{'Texans': 14, 'Giants': 9}",0,10
+89,3,00:23,6,pass,Pass Incomplete,Texans,3,10,88,88,"{'Texans': 14, 'Giants': 9}",0,11
+90,3,00:17,45,pass,Pass Complete,Texans,4,10,88,88,"{'Texans': 14, 'Giants': 9}",0,11
+91,4,15:00,10,kick,Field Goal Good,Texans,1,10,88,25,"{'Texans': 17, 'Giants': 9}",0,11
+92,4,14:50,46,run,Run,Giants,1,10,25,37,"{'Texans': 17, 'Giants': 9}",12,11
+93,4,14:04,43,pass,Pass Complete,Giants,2,10,37,37,"{'Texans': 17, 'Giants': 9}",0,11
+94,4,13:21,38,pass,Pass Complete (Big Play),Giants,1,10,37,70,"{'Texans': 17, 'Giants': 9}",33,11
+95,4,12:43,5,pass,Pass Incomplete,Giants,2,10,70,70,"{'Texans': 17, 'Giants': 9}",0,11
+96,4,12:38,33,run,Run,Giants,1,10,70,86,"{'Texans': 17, 'Giants': 9}",16,11
+97,4,12:05,46,run,Run,Giants,1,10,86,97,"{'Texans': 17, 'Giants': 9}",11,11
+98,4,11:19,48,pass,Pass Complete,Giants,2,10,97,97,"{'Texans': 17, 'Giants': 9}",0,11
+99,4,10:31,8,pass,Pass Incomplete,Giants,3,10,97,97,"{'Texans': 17, 'Giants': 9}",0,11
+100,4,10:23,36,run,Run,Giants,1,10,97,25,"{'Texans': 17, 'Giants': 16}",12,11
+101,4,09:47,7,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 17, 'Giants': 16}",0,11
+102,4,09:40,8,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 17, 'Giants': 16}",0,11
+103,4,09:32,44,run,Run,Texans,4,1,25,34,"{'Texans': 17, 'Giants': 16}",9,11
+104,4,08:48,36,run,Run,Texans,1,10,34,40,"{'Texans': 17, 'Giants': 16}",6,12
+105,4,08:12,31,run,Run,Texans,1,10,40,52,"{'Texans': 17, 'Giants': 16}",12,10
+106,4,07:41,42,pass,Pass Complete,Texans,2,10,52,52,"{'Texans': 17, 'Giants': 16}",0,10
+107,4,06:59,53,pass,Pass Complete,Texans,3,10,52,52,"{'Texans': 17, 'Giants': 16}",0,11
+108,4,06:06,33,run,Run,Texans,4,1,52,61,"{'Texans': 17, 'Giants': 16}",9,11
+109,4,05:33,45,run,Run,Texans,1,10,61,73,"{'Texans': 17, 'Giants': 16}",12,11
+110,4,04:48,5,pass,Pass Incomplete,Texans,2,10,73,73,"{'Texans': 17, 'Giants': 16}",0,11
+111,4,04:43,40,run,Run,Texans,1,10,73,90,"{'Texans': 17, 'Giants': 16}",17,11
+112,4,04:03,5,pass,Pass Incomplete,Texans,2,10,90,90,"{'Texans': 17, 'Giants': 16}",0,11
+113,4,03:58,43,pass,Pass Complete,Texans,3,10,90,90,"{'Texans': 17, 'Giants': 16}",0,10
+114,4,03:15,53,pass,Pass Complete,Texans,4,10,90,90,"{'Texans': 17, 'Giants': 16}",0,11
+115,4,02:22,7,kick,Field Goal Missed,Texans,1,10,90,25,"{'Texans': 17, 'Giants': 16}",0,11
+116,4,02:15,50,pass,Pass Complete,Giants,2,10,25,25,"{'Texans': 17, 'Giants': 16}",0,11
+117,4,01:25,8,pass,Pass Incomplete,Giants,3,10,25,25,"{'Texans': 17, 'Giants': 16}",0,10
+118,4,01:17,38,run,Run,Giants,4,2,25,33,"{'Texans': 17, 'Giants': 16}",8,10
+119,4,00:39,31,run,Run,Giants,1,10,33,59,"{'Texans': 17, 'Giants': 16}",26,22
+120,4,00:08,8,pass,Pass Incomplete,Giants,2,10,59,59,"{'Texans': 17, 'Giants': 16}",0,11

@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,9,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 0, 'Packers': 0}",0,11
+2,1,14:51,33,run,Run,Giants,1,10,25,40,"{'Giants': 0, 'Packers': 0}",15,11
+3,1,14:18,40,run,Run,Giants,1,10,40,50,"{'Giants': 0, 'Packers': 0}",10,10
+4,1,13:38,41,run,Run,Giants,2,3,50,57,"{'Giants': 0, 'Packers': 0}",7,10
+5,1,12:57,31,run,Run,Giants,1,10,57,65,"{'Giants': 0, 'Packers': 0}",8,11
+6,1,12:26,35,run,Run,Giants,1,10,65,79,"{'Giants': 0, 'Packers': 0}",14,11
+7,1,11:51,10,pass,Pass Incomplete,Giants,2,10,79,79,"{'Giants': 0, 'Packers': 0}",0,11
+8,1,11:41,8,pass,Pass Incomplete,Giants,3,10,79,79,"{'Giants': 0, 'Packers': 0}",0,11
+9,1,11:33,35,pass,Pass Complete,Giants,4,10,79,79,"{'Giants': 0, 'Packers': 0}",0,10
+10,1,10:58,7,kick,Field Goal Missed,Giants,1,10,79,25,"{'Giants': 0, 'Packers': 0}",0,10
+11,1,10:51,46,pass,Pass Complete,Packers,2,10,25,25,"{'Giants': 0, 'Packers': 0}",0,11
+12,1,10:05,44,run,Run,Packers,1,10,25,37,"{'Giants': 0, 'Packers': 0}",12,10
+13,1,09:21,45,run,Run,Packers,1,10,37,57,"{'Giants': 0, 'Packers': 0}",20,11
+14,1,08:36,8,pass,Pass Incomplete,Packers,2,10,57,57,"{'Giants': 0, 'Packers': 0}",0,11
+15,1,08:28,39,pass,Pass Complete,Packers,3,10,57,57,"{'Giants': 0, 'Packers': 0}",0,11
+16,1,07:49,50,pass,Pass Complete,Packers,4,10,57,57,"{'Giants': 0, 'Packers': 0}",0,10
+17,1,06:59,5,kick,Field Goal Good,Packers,1,10,57,25,"{'Giants': 0, 'Packers': 3}",0,10
+18,1,06:54,31,run,Run,Giants,1,10,25,40,"{'Giants': 0, 'Packers': 3}",15,11
+19,1,06:23,49,pass,Pass Complete,Giants,2,10,40,40,"{'Giants': 0, 'Packers': 3}",0,11
+20,1,05:34,32,run,Run,Giants,3,1,40,49,"{'Giants': 0, 'Packers': 3}",9,10
+21,1,05:02,39,pass,Pass Complete,Giants,1,10,49,56,"{'Giants': 0, 'Packers': 3}",7,12
+22,1,04:23,9,pass,Pass Incomplete,Giants,2,10,56,56,"{'Giants': 0, 'Packers': 3}",0,10
+23,1,04:14,6,pass,Pass Incomplete,Giants,3,10,56,56,"{'Giants': 0, 'Packers': 3}",0,10
+24,1,04:08,45,run,Run,Giants,4,4,56,62,"{'Giants': 0, 'Packers': 3}",6,10
+25,1,03:23,8,kick,Field Goal Good,Giants,1,10,62,25,"{'Giants': 3, 'Packers': 3}",0,11
+26,1,03:15,41,run,Run,Packers,2,5,25,30,"{'Giants': 3, 'Packers': 3}",5,11
+27,1,02:34,40,pass,Pass Complete,Packers,3,5,30,30,"{'Giants': 3, 'Packers': 3}",0,11
+28,1,01:54,48,pass,Pass Complete,Packers,4,5,30,30,"{'Giants': 3, 'Packers': 3}",0,12
+29,1,01:06,9,punt,Punt Touchback,Packers,1,10,30,20,"{'Giants': 3, 'Packers': 3}",0,11
+30,1,00:57,8,pass,Pass Incomplete,Giants,2,10,20,20,"{'Giants': 3, 'Packers': 3}",0,11
+31,1,00:49,34,run,Run,Giants,1,10,20,32,"{'Giants': 3, 'Packers': 3}",12,10
+32,1,00:15,39,run,Run,Giants,2,3,32,39,"{'Giants': 3, 'Packers': 3}",7,11
+33,2,15:00,46,run,Run,Giants,1,10,39,55,"{'Giants': 3, 'Packers': 3}",16,11
+34,2,14:14,31,run,Run,Giants,1,10,55,65,"{'Giants': 3, 'Packers': 3}",10,11
+35,2,13:43,7,pass,Pass Incomplete,Giants,2,10,65,65,"{'Giants': 3, 'Packers': 3}",0,11
+36,2,13:36,41,pass,Pass Complete,Giants,3,10,65,65,"{'Giants': 3, 'Packers': 3}",0,11
+37,2,12:55,36,run,Run,Giants,1,10,65,76,"{'Giants': 3, 'Packers': 3}",11,10
+38,2,12:19,7,pass,Pass Incomplete,Giants,2,10,76,76,"{'Giants': 3, 'Packers': 3}",0,11
+39,2,12:12,48,run,Run,Giants,1,10,76,86,"{'Giants': 3, 'Packers': 3}",10,11
+40,2,11:24,41,pass,Pass Complete,Giants,2,10,86,86,"{'Giants': 3, 'Packers': 3}",0,10
+41,2,10:43,7,pass,Pass Incomplete,Giants,3,10,86,86,"{'Giants': 3, 'Packers': 3}",0,11
+42,2,10:36,6,pass,Pass Incomplete,Giants,4,10,86,86,"{'Giants': 3, 'Packers': 3}",0,11
+43,2,10:30,6,kick,Field Goal Good,Giants,1,10,86,25,"{'Giants': 6, 'Packers': 3}",0,11
+44,2,10:24,38,run,Run,Packers,1,10,25,43,"{'Giants': 6, 'Packers': 3}",18,11
+45,2,09:46,8,pass,Pass Incomplete,Packers,2,10,43,43,"{'Giants': 6, 'Packers': 3}",0,11
+46,2,09:38,5,pass,Pass Incomplete,Packers,3,10,43,43,"{'Giants': 6, 'Packers': 3}",0,11
+47,2,09:33,48,run,Run,Packers,1,10,43,58,"{'Giants': 6, 'Packers': 3}",15,11
+48,2,08:45,42,run,Run,Packers,2,2,58,66,"{'Giants': 6, 'Packers': 3}",8,10
+49,2,08:03,7,pass,Pass Incomplete,Packers,3,2,66,66,"{'Giants': 6, 'Packers': 3}",0,12
+50,2,07:56,53,pass,Pass Complete,Packers,4,2,66,66,"{'Giants': 6, 'Packers': 3}",0,12
+51,2,07:03,47,run,Run,Packers,1,10,66,77,"{'Giants': 6, 'Packers': 3}",11,11
+52,2,06:16,6,pass,Pass Incomplete,Packers,2,10,77,77,"{'Giants': 6, 'Packers': 3}",0,11
+53,2,06:10,50,pass,Pass Complete,Packers,3,10,77,77,"{'Giants': 6, 'Packers': 3}",0,11
+54,2,05:20,35,run,Run,Packers,1,10,77,91,"{'Giants': 6, 'Packers': 3}",14,10
+55,2,04:45,38,pass,Pass Complete,Packers,2,10,91,91,"{'Giants': 6, 'Packers': 3}",0,11
+56,2,04:07,7,pass,Pass Incomplete,Packers,3,10,91,91,"{'Giants': 6, 'Packers': 3}",0,11
+57,2,04:00,38,run,Run,Packers,1,10,91,25,"{'Giants': 6, 'Packers': 10}",20,11
+58,2,03:22,45,pass,Pass Complete,Giants,2,10,25,25,"{'Giants': 6, 'Packers': 10}",0,11
+59,2,02:37,47,pass,Pass Complete,Giants,3,10,25,25,"{'Giants': 6, 'Packers': 10}",0,11
+60,2,01:50,39,pass,Pass Complete,Giants,4,10,25,25,"{'Giants': 6, 'Packers': 10}",0,11
+61,2,01:11,6,punt,Punt Touchback,Giants,1,10,25,20,"{'Giants': 6, 'Packers': 10}",0,11
+62,2,01:05,46,pass,Pass Complete,Packers,2,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+63,2,00:19,5,pass,Pass Incomplete,Packers,3,10,20,20,"{'Giants': 6, 'Packers': 10}",0,10
+64,2,00:14,6,pass,Pass Incomplete,Packers,4,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+65,2,00:08,5,punt,Punt Touchback,Packers,1,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+66,2,00:03,39,pass,Pass Complete,Giants,2,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+67,3,15:00,9,pass,Pass Incomplete,Giants,3,10,20,20,"{'Giants': 6, 'Packers': 10}",0,10
+68,3,14:51,45,pass,Pass Complete,Giants,4,10,20,20,"{'Giants': 6, 'Packers': 10}",0,10
+69,3,14:06,5,punt,Punt Touchback,Giants,1,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+70,3,14:01,44,pass,Pass Complete,Packers,2,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+71,3,13:17,43,pass,Pass Complete,Packers,3,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+72,3,12:34,30,run,Run,Packers,1,10,20,30,"{'Giants': 6, 'Packers': 10}",10,11
+73,3,12:04,33,run,Run,Packers,2,5,30,35,"{'Giants': 6, 'Packers': 10}",5,11
+74,3,11:31,36,run,Run,Packers,1,10,35,52,"{'Giants': 6, 'Packers': 10}",17,11
+75,3,10:55,5,pass,Pass Incomplete,Packers,2,10,52,52,"{'Giants': 6, 'Packers': 10}",0,11
+76,3,10:50,33,run,Run,Packers,1,10,52,64,"{'Giants': 6, 'Packers': 10}",12,11
+77,3,10:17,34,run,Run,Packers,1,10,64,81,"{'Giants': 6, 'Packers': 10}",17,10
+78,3,09:43,42,run,Run,Packers,1,10,81,92,"{'Giants': 6, 'Packers': 10}",11,10
+79,3,09:01,45,pass,Pass Complete,Packers,2,10,92,92,"{'Giants': 6, 'Packers': 10}",0,11
+80,3,08:16,7,pass,Pass Incomplete,Packers,3,10,92,92,"{'Giants': 6, 'Packers': 10}",0,11
+81,3,08:09,6,pass,Pass Incomplete,Packers,4,10,92,92,"{'Giants': 6, 'Packers': 10}",0,11
+82,3,08:03,5,kick,Field Goal Missed,Packers,1,10,92,25,"{'Giants': 6, 'Packers': 10}",0,10
+83,3,07:58,10,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 6, 'Packers': 10}",0,11
+84,3,07:48,6,pass,Pass Incomplete,Giants,3,10,25,25,"{'Giants': 6, 'Packers': 10}",0,11
+85,3,07:42,49,pass,Pass Complete,Giants,4,10,25,25,"{'Giants': 6, 'Packers': 10}",0,11
+86,3,06:53,6,punt,Punt Touchback,Giants,1,10,25,20,"{'Giants': 6, 'Packers': 10}",0,11
+87,3,06:47,6,pass,Pass Incomplete,Packers,2,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+88,3,06:41,9,pass,Pass Incomplete,Packers,3,10,20,20,"{'Giants': 6, 'Packers': 10}",0,10
+89,3,06:32,41,run,Run,Packers,1,10,20,31,"{'Giants': 6, 'Packers': 10}",11,11
+90,3,05:51,44,run,Run,Packers,1,10,31,45,"{'Giants': 6, 'Packers': 10}",14,11
+91,3,05:07,7,pass,Pass Incomplete,Packers,2,10,45,45,"{'Giants': 6, 'Packers': 10}",0,10
+92,3,05:00,7,pass,Pass Incomplete,Packers,3,10,45,45,"{'Giants': 6, 'Packers': 10}",0,11
+93,3,04:53,7,pass,Pass Incomplete,Packers,4,10,45,45,"{'Giants': 6, 'Packers': 10}",0,11
+94,3,04:46,5,punt,Punt Touchback,Packers,1,10,45,20,"{'Giants': 6, 'Packers': 10}",0,11
+95,3,04:41,54,pass,Pass Complete,Giants,2,10,20,20,"{'Giants': 6, 'Packers': 10}",0,11
+96,3,03:47,42,run,Run,Giants,3,7,20,23,"{'Giants': 6, 'Packers': 10}",3,11
+97,3,03:05,31,run,Run,Giants,1,10,23,34,"{'Giants': 6, 'Packers': 10}",11,11
+98,3,02:34,9,pass,Pass Incomplete,Giants,2,10,34,34,"{'Giants': 6, 'Packers': 10}",0,11
+99,3,02:25,51,pass,Pass Complete,Giants,3,10,34,34,"{'Giants': 6, 'Packers': 10}",0,10
+100,3,01:34,43,pass,Pass Complete,Giants,4,10,34,34,"{'Giants': 6, 'Packers': 10}",0,11
+101,3,00:51,5,punt,Punt Touchback,Giants,1,10,34,20,"{'Giants': 6, 'Packers': 10}",0,10
+102,3,00:46,48,run,Run,Packers,2,1,20,29,"{'Giants': 6, 'Packers': 10}",9,11
+103,4,15:00,38,run,Run,Packers,1,10,29,43,"{'Giants': 6, 'Packers': 10}",14,12
+104,4,14:22,55,pass,Pass Complete,Packers,2,10,43,43,"{'Giants': 6, 'Packers': 10}",0,11
+105,4,13:27,50,run,Run,Packers,3,2,43,51,"{'Giants': 6, 'Packers': 10}",8,11
+106,4,12:37,44,pass,Pass Complete,Packers,4,2,51,51,"{'Giants': 6, 'Packers': 10}",0,11
+107,4,11:53,34,run,Run,Packers,1,10,51,59,"{'Giants': 6, 'Packers': 10}",8,11
+108,4,11:19,44,run,Run,Packers,1,10,59,73,"{'Giants': 6, 'Packers': 10}",14,10
+109,4,10:35,48,run,Run,Packers,1,10,73,87,"{'Giants': 6, 'Packers': 10}",14,11
+110,4,09:47,44,pass,Pass Complete,Packers,2,10,87,87,"{'Giants': 6, 'Packers': 10}",0,10
+111,4,09:03,9,pass,Pass Incomplete,Packers,3,10,87,87,"{'Giants': 6, 'Packers': 10}",0,11
+112,4,08:54,35,run,Run,Packers,1,10,87,25,"{'Giants': 6, 'Packers': 17}",17,10
+113,4,08:19,49,run,Run,Giants,1,10,25,39,"{'Giants': 6, 'Packers': 17}",14,11
+114,4,07:30,8,pass,Pass Incomplete,Giants,2,10,39,39,"{'Giants': 6, 'Packers': 17}",0,11
+115,4,07:22,37,run,Run,Giants,1,10,39,49,"{'Giants': 6, 'Packers': 17}",10,11
+116,4,06:45,32,run,Run,Giants,1,10,49,65,"{'Giants': 6, 'Packers': 17}",16,11
+117,4,06:13,5,pass,Pass Incomplete,Giants,2,10,65,65,"{'Giants': 6, 'Packers': 17}",0,11
+118,4,06:08,46,run,Run,Giants,1,10,65,80,"{'Giants': 6, 'Packers': 17}",15,10
+119,4,05:22,43,run,Run,Giants,1,10,80,91,"{'Giants': 6, 'Packers': 17}",11,11
+120,4,04:39,45,pass,Pass Complete,Giants,2,10,91,91,"{'Giants': 6, 'Packers': 17}",0,11
+121,4,03:54,42,pass,Pass Complete,Giants,3,10,91,91,"{'Giants': 6, 'Packers': 17}",0,11
+122,4,03:12,52,pass,Pass Complete,Giants,4,10,91,91,"{'Giants': 6, 'Packers': 17}",0,10
+123,4,02:20,6,kick,Field Goal Good,Giants,1,10,91,25,"{'Giants': 9, 'Packers': 17}",0,11
+124,4,02:14,36,run,Run,Packers,1,10,25,38,"{'Giants': 9, 'Packers': 17}",13,11
+125,4,01:38,7,pass,Pass Incomplete,Packers,2,10,38,38,"{'Giants': 9, 'Packers': 17}",0,11
+126,4,01:31,8,pass,Pass Incomplete,Packers,3,10,38,38,"{'Giants': 9, 'Packers': 17}",0,11
+127,4,01:23,9,pass,Pass Incomplete,Packers,4,10,38,38,"{'Giants': 9, 'Packers': 17}",0,10
+128,4,01:14,5,punt,Punt Touchback,Packers,1,10,38,20,"{'Giants': 9, 'Packers': 17}",0,10
+129,4,01:09,43,run,Run,Giants,2,2,20,28,"{'Giants': 9, 'Packers': 17}",8,11
+130,4,00:26,7,pass,Pass Incomplete,Giants,3,2,28,28,"{'Giants': 9, 'Packers': 17}",0,22
+131,4,00:19,36,run,Run,Giants,1,10,28,41,"{'Giants': 9, 'Packers': 17}",13,11

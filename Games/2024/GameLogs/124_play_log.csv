@@ -1,0 +1,133 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,8,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 0, 'Buccaneers': 0}",0,11
+2,1,14:52,49,run,Run,Texans,1,10,25,36,"{'Texans': 0, 'Buccaneers': 0}",11,11
+3,1,14:03,34,run,Run,Texans,1,10,36,51,"{'Texans': 0, 'Buccaneers': 0}",15,11
+4,1,13:29,37,run,Run,Texans,2,5,51,56,"{'Texans': 0, 'Buccaneers': 0}",5,11
+5,1,12:52,9,pass,Pass Incomplete,Texans,3,5,56,56,"{'Texans': 0, 'Buccaneers': 0}",0,11
+6,1,12:43,49,run,Run,Texans,1,10,56,62,"{'Texans': 0, 'Buccaneers': 0}",6,11
+7,1,11:54,39,pass,Pass Complete,Texans,2,6,62,66,"{'Texans': 0, 'Buccaneers': 0}",4,11
+8,1,11:15,7,pass,Pass Incomplete,Texans,3,6,66,66,"{'Texans': 0, 'Buccaneers': 0}",0,11
+9,1,11:08,46,run,Run,Texans,1,10,66,72,"{'Texans': 0, 'Buccaneers': 0}",6,12
+10,1,10:22,35,run,Run,Texans,2,3,72,79,"{'Texans': 0, 'Buccaneers': 0}",7,10
+11,1,09:47,34,run,Run,Texans,1,10,79,88,"{'Texans': 0, 'Buccaneers': 0}",9,12
+12,1,09:13,36,pass,Pass Complete,Texans,2,10,88,88,"{'Texans': 0, 'Buccaneers': 0}",0,11
+13,1,08:37,33,run,Run,Texans,3,1,88,97,"{'Texans': 0, 'Buccaneers': 0}",9,11
+14,1,08:04,32,run,Run,Texans,1,10,97,25,"{'Texans': 7, 'Buccaneers': 0}",16,22
+15,1,07:32,33,run,Run,Buccaneers,1,10,25,36,"{'Texans': 7, 'Buccaneers': 0}",11,11
+16,1,06:59,49,run,Run,Buccaneers,1,10,36,49,"{'Texans': 7, 'Buccaneers': 0}",13,11
+17,1,06:10,40,run,Run,Buccaneers,1,10,49,62,"{'Texans': 7, 'Buccaneers': 0}",13,11
+18,1,05:30,43,pass,Pass Complete,Buccaneers,2,10,62,62,"{'Texans': 7, 'Buccaneers': 0}",0,10
+19,1,04:47,6,pass,Pass Incomplete,Buccaneers,3,10,62,62,"{'Texans': 7, 'Buccaneers': 0}",0,10
+20,1,04:41,9,pass,Pass Incomplete,Buccaneers,4,10,62,62,"{'Texans': 7, 'Buccaneers': 0}",0,11
+21,1,04:32,9,kick,Field Goal Missed,Buccaneers,1,10,62,25,"{'Texans': 7, 'Buccaneers': 0}",0,11
+22,1,04:23,48,run,Run,Texans,1,10,25,42,"{'Texans': 7, 'Buccaneers': 0}",17,11
+23,1,03:35,10,pass,Pass Incomplete,Texans,2,10,42,42,"{'Texans': 7, 'Buccaneers': 0}",0,11
+24,1,03:25,55,pass,Pass Complete,Texans,3,10,42,42,"{'Texans': 7, 'Buccaneers': 0}",0,11
+25,1,02:30,9,pass,Pass Incomplete,Texans,4,10,42,42,"{'Texans': 7, 'Buccaneers': 0}",0,11
+26,1,02:21,8,punt,Punt Touchback,Texans,1,10,42,20,"{'Texans': 7, 'Buccaneers': 0}",0,10
+27,1,02:13,32,run,Run,Buccaneers,1,10,20,33,"{'Texans': 7, 'Buccaneers': 0}",13,11
+28,1,01:41,8,pass,Pass Incomplete,Buccaneers,2,10,33,33,"{'Texans': 7, 'Buccaneers': 0}",0,11
+29,1,01:33,43,run,Run,Buccaneers,1,10,33,45,"{'Texans': 7, 'Buccaneers': 0}",12,10
+30,1,00:50,30,run,Run,Buccaneers,2,2,45,53,"{'Texans': 7, 'Buccaneers': 0}",8,11
+31,1,00:20,30,run,Run,Buccaneers,1,10,53,69,"{'Texans': 7, 'Buccaneers': 0}",16,11
+32,2,15:00,39,run,Run,Buccaneers,2,2,69,77,"{'Texans': 7, 'Buccaneers': 0}",8,11
+33,2,14:21,44,pass,Pass Complete,Buccaneers,3,2,77,77,"{'Texans': 7, 'Buccaneers': 0}",0,11
+34,2,13:37,36,run,Run,Buccaneers,1,10,77,25,"{'Texans': 7, 'Buccaneers': 7}",24,22
+35,2,13:01,30,run,Run,Texans,1,10,25,35,"{'Texans': 7, 'Buccaneers': 7}",10,10
+36,2,12:31,41,run,Run,Texans,2,5,35,40,"{'Texans': 7, 'Buccaneers': 7}",5,11
+37,2,11:50,7,pass,Pass Incomplete,Texans,3,5,40,40,"{'Texans': 7, 'Buccaneers': 7}",0,11
+38,2,11:43,37,run,Run,Texans,1,10,40,49,"{'Texans': 7, 'Buccaneers': 7}",9,11
+39,2,11:06,44,run,Run,Texans,1,10,49,64,"{'Texans': 7, 'Buccaneers': 7}",15,11
+40,2,10:22,8,pass,Pass Incomplete,Texans,2,10,64,64,"{'Texans': 7, 'Buccaneers': 7}",0,11
+41,2,10:14,41,run,Run,Texans,1,10,64,74,"{'Texans': 7, 'Buccaneers': 7}",10,11
+42,2,09:33,10,pass,Pass Incomplete,Texans,2,10,74,74,"{'Texans': 7, 'Buccaneers': 7}",0,11
+43,2,09:23,39,run,Run,Texans,1,10,74,86,"{'Texans': 7, 'Buccaneers': 7}",12,11
+44,2,08:44,10,pass,Pass Incomplete,Texans,2,10,86,86,"{'Texans': 7, 'Buccaneers': 7}",0,11
+45,2,08:34,32,run,Run,Texans,3,5,86,91,"{'Texans': 7, 'Buccaneers': 7}",5,11
+46,2,08:02,6,pass,Pass Incomplete,Texans,4,5,91,91,"{'Texans': 7, 'Buccaneers': 7}",0,11
+47,2,07:56,7,kick,Field Goal Missed,Texans,1,10,91,25,"{'Texans': 7, 'Buccaneers': 7}",0,11
+48,2,07:49,5,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Texans': 7, 'Buccaneers': 7}",0,10
+49,2,07:44,7,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Texans': 7, 'Buccaneers': 7}",0,11
+50,2,07:37,38,run,Run,Buccaneers,1,10,25,40,"{'Texans': 7, 'Buccaneers': 7}",15,10
+51,2,06:59,35,pass,Pass Complete,Buccaneers,2,10,40,40,"{'Texans': 7, 'Buccaneers': 7}",0,11
+52,2,06:24,47,run,Run,Buccaneers,1,10,40,50,"{'Texans': 7, 'Buccaneers': 7}",10,11
+53,2,05:37,44,run,Run,Buccaneers,1,10,50,64,"{'Texans': 7, 'Buccaneers': 7}",14,10
+54,2,04:53,47,pass,Pass Complete,Buccaneers,2,10,64,64,"{'Texans': 7, 'Buccaneers': 7}",0,10
+55,2,04:06,36,pass,Pass Complete,Buccaneers,3,10,64,64,"{'Texans': 7, 'Buccaneers': 7}",0,10
+56,2,03:30,38,pass,Pass Complete,Buccaneers,4,10,64,64,"{'Texans': 7, 'Buccaneers': 7}",0,10
+57,2,02:52,8,kick,Field Goal Good,Buccaneers,1,10,64,25,"{'Texans': 7, 'Buccaneers': 10}",0,11
+58,2,02:44,32,run,Run,Texans,1,10,25,38,"{'Texans': 7, 'Buccaneers': 10}",13,11
+59,2,02:12,55,pass,Pass Complete,Texans,2,10,38,38,"{'Texans': 7, 'Buccaneers': 10}",0,11
+60,2,01:17,7,pass,Pass Incomplete,Texans,3,10,38,38,"{'Texans': 7, 'Buccaneers': 10}",0,11
+61,2,01:10,7,pass,Pass Incomplete,Texans,4,10,38,38,"{'Texans': 7, 'Buccaneers': 10}",0,11
+62,2,01:03,8,punt,Punt Touchback,Texans,1,10,38,20,"{'Texans': 7, 'Buccaneers': 10}",0,10
+63,2,00:55,9,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Texans': 7, 'Buccaneers': 10}",0,11
+64,2,00:46,47,run,Run,Buccaneers,1,10,20,32,"{'Texans': 7, 'Buccaneers': 10}",12,11
+65,3,15:00,43,run,Run,Buccaneers,1,10,32,47,"{'Texans': 7, 'Buccaneers': 10}",15,11
+66,3,14:17,8,pass,Pass Incomplete,Buccaneers,2,10,47,47,"{'Texans': 7, 'Buccaneers': 10}",0,10
+67,3,14:09,33,run,Run,Buccaneers,3,2,47,55,"{'Texans': 7, 'Buccaneers': 10}",8,11
+68,3,13:36,40,run,Run,Buccaneers,1,10,55,82,"{'Texans': 7, 'Buccaneers': 10}",27,22
+69,3,12:56,30,run,Run,Buccaneers,1,10,82,95,"{'Texans': 7, 'Buccaneers': 10}",13,10
+70,3,12:26,48,pass,Pass Complete,Buccaneers,2,10,95,95,"{'Texans': 7, 'Buccaneers': 10}",0,11
+71,3,11:38,38,run,Run,Buccaneers,1,10,95,25,"{'Texans': 7, 'Buccaneers': 17}",14,10
+72,3,11:00,44,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 7, 'Buccaneers': 17}",0,10
+73,3,10:16,9,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 7, 'Buccaneers': 17}",0,10
+74,3,10:07,45,pass,Pass Complete,Texans,4,10,25,25,"{'Texans': 7, 'Buccaneers': 17}",0,10
+75,3,09:22,9,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 7, 'Buccaneers': 17}",0,10
+76,3,09:13,7,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Texans': 7, 'Buccaneers': 17}",0,11
+77,3,09:06,54,pass,Pass Complete,Buccaneers,3,10,20,20,"{'Texans': 7, 'Buccaneers': 17}",0,11
+78,3,08:12,8,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Texans': 7, 'Buccaneers': 17}",0,10
+79,3,08:04,10,punt,Punt Touchback,Buccaneers,1,10,20,20,"{'Texans': 7, 'Buccaneers': 17}",0,11
+80,3,07:54,41,pass,Pass Complete,Texans,2,10,20,20,"{'Texans': 7, 'Buccaneers': 17}",0,11
+81,3,07:13,5,pass,Pass Incomplete,Texans,3,10,20,20,"{'Texans': 7, 'Buccaneers': 17}",0,11
+82,3,07:08,37,run,Run,Texans,1,10,20,31,"{'Texans': 7, 'Buccaneers': 17}",11,10
+83,3,06:31,38,run,Run,Texans,2,1,31,40,"{'Texans': 7, 'Buccaneers': 17}",9,11
+84,3,05:53,42,pass,Pass Complete,Texans,3,1,40,40,"{'Texans': 7, 'Buccaneers': 17}",0,22
+85,3,05:11,7,pass,Pass Incomplete,Texans,4,1,40,40,"{'Texans': 7, 'Buccaneers': 17}",0,11
+86,3,05:04,34,run,Run,Texans,1,10,40,50,"{'Texans': 7, 'Buccaneers': 17}",10,12
+87,3,04:30,40,run,Run,Texans,2,7,50,53,"{'Texans': 7, 'Buccaneers': 17}",3,11
+88,3,03:50,9,pass,Pass Incomplete,Texans,3,7,53,53,"{'Texans': 7, 'Buccaneers': 17}",0,11
+89,3,03:41,6,pass,Pass Incomplete,Texans,4,7,53,53,"{'Texans': 7, 'Buccaneers': 17}",0,11
+90,3,03:35,10,punt,Punt Touchback,Texans,1,10,53,20,"{'Texans': 7, 'Buccaneers': 17}",0,11
+91,3,03:25,32,run,Run,Buccaneers,1,10,20,31,"{'Texans': 7, 'Buccaneers': 17}",11,11
+92,3,02:53,49,pass,Pass Complete,Buccaneers,2,10,31,31,"{'Texans': 7, 'Buccaneers': 17}",0,11
+93,3,02:04,10,pass,Pass Incomplete,Buccaneers,3,10,31,31,"{'Texans': 7, 'Buccaneers': 17}",0,10
+94,3,01:54,41,run,Run,Buccaneers,1,10,31,45,"{'Texans': 7, 'Buccaneers': 17}",14,11
+95,3,01:13,45,run,Run,Buccaneers,1,10,45,63,"{'Texans': 7, 'Buccaneers': 17}",18,10
+96,3,00:28,5,pass,Pass Incomplete,Buccaneers,2,10,63,63,"{'Texans': 7, 'Buccaneers': 17}",0,11
+97,3,00:23,40,run,Run,Buccaneers,1,10,63,80,"{'Texans': 7, 'Buccaneers': 17}",17,10
+98,4,15:00,50,run,Run,Buccaneers,1,10,80,95,"{'Texans': 7, 'Buccaneers': 17}",15,11
+99,4,14:10,46,run,Run,Buccaneers,1,10,95,25,"{'Texans': 7, 'Buccaneers': 24}",16,11
+100,4,13:24,41,pass,Pass Complete,Texans,2,10,25,25,"{'Texans': 7, 'Buccaneers': 24}",0,11
+101,4,12:43,8,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 7, 'Buccaneers': 24}",0,11
+102,4,12:35,55,pass,Pass Complete,Texans,4,10,25,25,"{'Texans': 7, 'Buccaneers': 24}",0,11
+103,4,11:40,7,punt,Punt Touchback,Texans,1,10,25,20,"{'Texans': 7, 'Buccaneers': 24}",0,10
+104,4,11:33,38,run,Run,Buccaneers,1,10,20,34,"{'Texans': 7, 'Buccaneers': 24}",14,10
+105,4,10:55,34,run,Run,Buccaneers,1,10,34,46,"{'Texans': 7, 'Buccaneers': 24}",12,11
+106,4,10:21,7,pass,Pass Incomplete,Buccaneers,2,10,46,46,"{'Texans': 7, 'Buccaneers': 24}",0,11
+107,4,10:14,53,pass,Pass Complete,Buccaneers,3,10,46,46,"{'Texans': 7, 'Buccaneers': 24}",0,11
+108,4,09:21,8,pass,Pass Incomplete,Buccaneers,4,10,46,46,"{'Texans': 7, 'Buccaneers': 24}",0,10
+109,4,09:13,9,punt,Punt Touchback,Buccaneers,1,10,46,20,"{'Texans': 7, 'Buccaneers': 24}",0,11
+110,4,09:04,39,pass,Pass Complete,Texans,2,10,20,20,"{'Texans': 7, 'Buccaneers': 24}",0,10
+111,4,08:25,7,pass,Pass Incomplete,Texans,3,10,20,20,"{'Texans': 7, 'Buccaneers': 24}",0,11
+112,4,08:18,41,run,Run,Texans,4,3,20,27,"{'Texans': 7, 'Buccaneers': 24}",7,11
+113,4,07:37,9,punt,Punt Touchback,Texans,1,10,27,20,"{'Texans': 7, 'Buccaneers': 24}",0,12
+114,4,07:28,7,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Texans': 7, 'Buccaneers': 24}",0,11
+115,4,07:21,5,pass,Pass Incomplete,Buccaneers,3,10,20,20,"{'Texans': 7, 'Buccaneers': 24}",0,10
+116,4,07:16,10,pass,Pass Incomplete,Buccaneers,4,10,20,20,"{'Texans': 7, 'Buccaneers': 24}",0,11
+117,4,07:06,8,punt,Punt landed at 96,Buccaneers,1,10,20,4,"{'Texans': 7, 'Buccaneers': 24}",0,11
+118,4,06:58,30,run,Run,Texans,1,10,4,20,"{'Texans': 7, 'Buccaneers': 24}",16,10
+119,4,06:28,46,run,Run,Texans,2,7,20,23,"{'Texans': 7, 'Buccaneers': 24}",3,11
+120,4,05:42,30,run,Run,Texans,1,10,23,36,"{'Texans': 7, 'Buccaneers': 24}",13,11
+121,4,05:12,10,pass,Pass Incomplete,Texans,2,10,36,36,"{'Texans': 7, 'Buccaneers': 24}",0,10
+122,4,05:02,5,pass,Pass Incomplete,Texans,3,10,36,36,"{'Texans': 7, 'Buccaneers': 24}",0,11
+123,4,04:57,31,run,Run,Texans,1,10,36,49,"{'Texans': 7, 'Buccaneers': 24}",13,10
+124,4,04:26,49,run,Run,Texans,1,10,49,60,"{'Texans': 7, 'Buccaneers': 24}",11,10
+125,4,03:37,38,run,Run,Texans,1,10,60,70,"{'Texans': 7, 'Buccaneers': 24}",10,11
+126,4,02:59,50,run,Run,Texans,1,10,70,82,"{'Texans': 7, 'Buccaneers': 24}",12,11
+127,4,02:09,37,pass,Pass Complete,Texans,2,10,82,82,"{'Texans': 7, 'Buccaneers': 24}",0,11
+128,4,01:32,35,run,Run,Texans,3,1,82,91,"{'Texans': 7, 'Buccaneers': 24}",9,11
+129,4,00:57,5,pass,Pass Incomplete,Texans,4,1,91,91,"{'Texans': 7, 'Buccaneers': 24}",0,12
+130,4,00:52,8,pass,Pass Incomplete,Texans,1,10,91,9,"{'Texans': 7, 'Buccaneers': 24}",0,22
+131,4,00:44,9,pass,Pass Incomplete,Buccaneers,2,10,9,9,"{'Texans': 7, 'Buccaneers': 24}",0,11
+132,4,00:35,49,run,Run,Buccaneers,3,3,9,16,"{'Texans': 7, 'Buccaneers': 24}",7,11

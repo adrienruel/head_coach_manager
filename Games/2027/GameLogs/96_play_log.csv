@@ -1,0 +1,116 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 0, 'Bengals': 0}",0,11
+2,1,14:50,50,pass,Pass Complete,Cowboys,3,10,25,25,"{'Cowboys': 0, 'Bengals': 0}",0,10
+3,1,14:00,45,pass,Pass Complete,Cowboys,4,10,25,25,"{'Cowboys': 0, 'Bengals': 0}",0,10
+4,1,13:15,9,punt,Punt landed at 95,Cowboys,1,10,25,5,"{'Cowboys': 0, 'Bengals': 0}",0,10
+5,1,13:06,6,pass,Pass Incomplete,Bengals,2,10,5,5,"{'Cowboys': 0, 'Bengals': 0}",0,11
+6,1,13:00,36,run,Run,Bengals,1,10,5,21,"{'Cowboys': 0, 'Bengals': 0}",16,11
+7,1,12:24,5,pass,Pass Incomplete,Bengals,2,10,21,21,"{'Cowboys': 0, 'Bengals': 0}",0,10
+8,1,12:19,49,pass,Pass Complete,Bengals,3,10,21,21,"{'Cowboys': 0, 'Bengals': 0}",0,11
+9,1,11:30,34,run,Run,Bengals,1,10,21,36,"{'Cowboys': 0, 'Bengals': 0}",15,11
+10,1,10:56,44,run,Run,Bengals,1,10,36,56,"{'Cowboys': 0, 'Bengals': 0}",20,11
+11,1,10:12,45,pass,Pass Complete,Bengals,2,10,56,56,"{'Cowboys': 0, 'Bengals': 0}",0,11
+12,1,09:27,43,pass,Pass Complete (Big Play),Bengals,1,10,56,90,"{'Cowboys': 0, 'Bengals': 0}",34,10
+13,1,08:44,45,run,Run,Bengals,1,10,90,25,"{'Cowboys': 0, 'Bengals': 7}",14,11
+14,1,07:59,37,run,Run,Cowboys,1,10,25,40,"{'Cowboys': 0, 'Bengals': 7}",15,11
+15,1,07:22,5,pass,Pass Incomplete,Cowboys,2,10,40,40,"{'Cowboys': 0, 'Bengals': 7}",0,10
+16,1,07:17,30,run,Run,Cowboys,1,10,40,58,"{'Cowboys': 0, 'Bengals': 7}",18,11
+17,1,06:47,5,pass,Pass Incomplete,Cowboys,2,10,58,58,"{'Cowboys': 0, 'Bengals': 7}",0,10
+18,1,06:42,34,run,Run,Cowboys,1,10,58,70,"{'Cowboys': 0, 'Bengals': 7}",12,11
+19,1,06:08,44,run,Run,Cowboys,1,10,70,84,"{'Cowboys': 0, 'Bengals': 7}",14,11
+20,1,05:24,34,run,Run,Cowboys,1,10,84,95,"{'Cowboys': 0, 'Bengals': 7}",11,10
+21,1,04:50,38,run,Run,Cowboys,1,10,95,25,"{'Cowboys': 7, 'Bengals': 7}",6,11
+22,1,04:12,44,pass,Pass Complete (Big Play),Bengals,1,10,25,41,"{'Cowboys': 7, 'Bengals': 7}",16,11
+23,1,03:28,6,pass,Pass Incomplete,Bengals,2,10,41,41,"{'Cowboys': 7, 'Bengals': 7}",0,10
+24,1,03:22,49,pass,Pass Complete,Bengals,3,10,41,41,"{'Cowboys': 7, 'Bengals': 7}",0,10
+25,1,02:33,9,pass,Pass Incomplete,Bengals,4,10,41,41,"{'Cowboys': 7, 'Bengals': 7}",0,11
+26,1,02:24,9,punt,Punt Touchback,Bengals,1,10,41,20,"{'Cowboys': 7, 'Bengals': 7}",0,11
+27,1,02:15,7,pass,Pass Incomplete,Cowboys,2,10,20,20,"{'Cowboys': 7, 'Bengals': 7}",0,11
+28,1,02:08,30,run,Run,Cowboys,1,10,20,36,"{'Cowboys': 7, 'Bengals': 7}",16,11
+29,1,01:38,46,run,Run,Cowboys,2,1,36,45,"{'Cowboys': 7, 'Bengals': 7}",9,11
+30,1,00:52,55,pass,Pass Complete (Big Play),Cowboys,1,10,45,84,"{'Cowboys': 7, 'Bengals': 7}",39,11
+31,2,15:00,34,run,Run,Cowboys,1,10,84,25,"{'Cowboys': 14, 'Bengals': 7}",16,10
+32,2,14:26,40,pass,Pass Complete,Bengals,2,10,25,25,"{'Cowboys': 14, 'Bengals': 7}",0,11
+33,2,13:46,31,run,Run,Bengals,1,10,25,38,"{'Cowboys': 14, 'Bengals': 7}",13,11
+34,2,13:15,8,pass,Pass Incomplete,Bengals,2,10,38,38,"{'Cowboys': 14, 'Bengals': 7}",0,10
+35,2,13:07,44,run,Run,Bengals,1,10,38,49,"{'Cowboys': 14, 'Bengals': 7}",11,11
+36,2,12:23,39,pass,Pass Complete,Bengals,2,10,49,49,"{'Cowboys': 14, 'Bengals': 7}",0,10
+37,2,11:44,48,run,Run,Bengals,1,10,49,60,"{'Cowboys': 14, 'Bengals': 7}",11,11
+38,2,10:56,8,pass,Pass Incomplete,Bengals,2,10,60,60,"{'Cowboys': 14, 'Bengals': 7}",0,11
+39,2,10:48,8,pass,Pass Incomplete,Bengals,3,10,60,60,"{'Cowboys': 14, 'Bengals': 7}",0,10
+40,2,10:40,47,run,Run,Bengals,1,10,60,77,"{'Cowboys': 14, 'Bengals': 7}",17,11
+41,2,09:53,48,run,Run,Bengals,1,10,77,95,"{'Cowboys': 14, 'Bengals': 7}",18,10
+42,2,09:05,35,run,Run,Bengals,1,10,95,25,"{'Cowboys': 14, 'Bengals': 14}",13,11
+43,2,08:30,7,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 14, 'Bengals': 14}",0,11
+44,2,08:23,34,run,Run,Cowboys,1,10,25,41,"{'Cowboys': 14, 'Bengals': 14}",16,11
+45,2,07:49,8,pass,Pass Incomplete,Cowboys,2,10,41,41,"{'Cowboys': 14, 'Bengals': 14}",0,11
+46,2,07:41,10,pass,Pass Incomplete,Cowboys,3,10,41,41,"{'Cowboys': 14, 'Bengals': 14}",0,11
+47,2,07:31,10,pass,Pass Incomplete,Cowboys,4,10,41,41,"{'Cowboys': 14, 'Bengals': 14}",0,11
+48,2,07:21,9,punt,Punt Touchback,Cowboys,1,10,41,20,"{'Cowboys': 14, 'Bengals': 14}",0,10
+49,2,07:12,45,pass,Pass Complete (Big Play),Bengals,1,10,20,57,"{'Cowboys': 14, 'Bengals': 14}",37,11
+50,2,06:27,33,run,Run,Bengals,1,10,57,68,"{'Cowboys': 14, 'Bengals': 14}",11,11
+51,2,05:54,42,run,Run,Bengals,1,10,68,81,"{'Cowboys': 14, 'Bengals': 14}",13,11
+52,2,05:12,7,pass,Pass Incomplete,Bengals,2,10,81,81,"{'Cowboys': 14, 'Bengals': 14}",0,11
+53,2,05:05,40,pass,Pass Complete,Bengals,3,10,81,81,"{'Cowboys': 14, 'Bengals': 14}",0,10
+54,2,04:25,50,run,Run,Bengals,1,10,81,93,"{'Cowboys': 14, 'Bengals': 14}",12,11
+55,2,03:35,50,pass,Pass Complete,Bengals,2,10,93,93,"{'Cowboys': 14, 'Bengals': 14}",0,11
+56,2,02:45,31,run,Run,Bengals,1,10,93,25,"{'Cowboys': 14, 'Bengals': 21}",17,11
+57,2,02:14,30,run,Run,Cowboys,2,3,25,32,"{'Cowboys': 14, 'Bengals': 21}",7,10
+58,2,01:44,32,run,Run,Cowboys,1,10,32,44,"{'Cowboys': 14, 'Bengals': 21}",12,12
+59,2,01:12,6,pass,Pass Incomplete,Cowboys,2,10,44,44,"{'Cowboys': 14, 'Bengals': 21}",0,11
+60,2,01:06,6,pass,Pass Incomplete,Cowboys,3,10,44,44,"{'Cowboys': 14, 'Bengals': 21}",0,11
+61,2,01:00,50,pass,Pass Complete,Cowboys,4,10,44,44,"{'Cowboys': 14, 'Bengals': 21}",0,10
+62,2,00:10,7,punt,Punt Touchback,Cowboys,1,10,44,20,"{'Cowboys': 14, 'Bengals': 21}",0,10
+63,2,00:03,30,run,Run,Bengals,2,2,20,28,"{'Cowboys': 14, 'Bengals': 21}",8,11
+64,3,15:00,5,pass,Pass Incomplete,Bengals,3,2,28,28,"{'Cowboys': 14, 'Bengals': 21}",0,22
+65,3,14:55,41,pass,Pass Complete,Bengals,4,2,28,28,"{'Cowboys': 14, 'Bengals': 21}",0,22
+66,3,14:14,49,run,Run,Bengals,1,10,28,40,"{'Cowboys': 14, 'Bengals': 21}",12,12
+67,3,13:25,41,pass,Pass Complete,Bengals,2,7,40,43,"{'Cowboys': 14, 'Bengals': 21}",3,11
+68,3,12:44,41,run,Run,Bengals,1,10,43,54,"{'Cowboys': 14, 'Bengals': 21}",11,11
+69,3,12:03,46,pass,Pass Complete,Bengals,2,10,54,54,"{'Cowboys': 14, 'Bengals': 21}",0,10
+70,3,11:17,31,run,Run,Bengals,1,10,54,73,"{'Cowboys': 14, 'Bengals': 21}",19,11
+71,3,10:46,37,run,Run,Bengals,1,10,73,85,"{'Cowboys': 14, 'Bengals': 21}",12,10
+72,3,10:09,45,run,Run,Bengals,1,10,85,97,"{'Cowboys': 14, 'Bengals': 21}",12,10
+73,3,09:24,31,run,Run,Bengals,1,10,97,25,"{'Cowboys': 14, 'Bengals': 28}",20,11
+74,3,08:53,36,run,Run,Cowboys,1,10,25,44,"{'Cowboys': 14, 'Bengals': 28}",19,10
+75,3,08:17,54,pass,Pass Complete,Cowboys,2,10,44,44,"{'Cowboys': 14, 'Bengals': 28}",0,11
+76,3,07:23,51,pass,Pass Complete,Cowboys,3,10,44,44,"{'Cowboys': 14, 'Bengals': 28}",0,10
+77,3,06:32,10,pass,Pass Incomplete,Cowboys,4,10,44,44,"{'Cowboys': 14, 'Bengals': 28}",0,11
+78,3,06:22,10,punt,Punt Touchback,Cowboys,1,10,44,20,"{'Cowboys': 14, 'Bengals': 28}",0,11
+79,3,06:12,36,run,Run,Bengals,1,10,20,42,"{'Cowboys': 14, 'Bengals': 28}",22,11
+80,3,05:36,45,pass,Pass Complete,Bengals,2,7,42,45,"{'Cowboys': 14, 'Bengals': 28}",3,10
+81,3,04:51,47,run,Run,Bengals,1,10,45,58,"{'Cowboys': 14, 'Bengals': 28}",13,12
+82,3,04:04,10,pass,Pass Incomplete,Bengals,2,10,58,58,"{'Cowboys': 14, 'Bengals': 28}",0,11
+83,3,03:54,49,run,Run,Bengals,1,10,58,68,"{'Cowboys': 14, 'Bengals': 28}",10,11
+84,3,03:05,33,run,Run,Bengals,1,10,68,83,"{'Cowboys': 14, 'Bengals': 28}",15,10
+85,3,02:32,45,run,Run,Bengals,2,1,83,92,"{'Cowboys': 14, 'Bengals': 28}",9,11
+86,3,01:47,30,run,Run,Bengals,1,10,92,25,"{'Cowboys': 14, 'Bengals': 35}",18,11
+87,3,01:17,30,run,Run,Cowboys,2,3,25,32,"{'Cowboys': 14, 'Bengals': 35}",7,10
+88,3,00:47,43,run,Run,Cowboys,1,10,32,44,"{'Cowboys': 14, 'Bengals': 35}",12,12
+89,3,00:04,47,pass,Pass Complete,Cowboys,2,10,44,44,"{'Cowboys': 14, 'Bengals': 35}",0,11
+90,4,15:00,38,pass,Pass Complete,Cowboys,3,10,44,44,"{'Cowboys': 14, 'Bengals': 35}",0,11
+91,4,14:22,49,run,Run,Cowboys,1,10,44,55,"{'Cowboys': 14, 'Bengals': 35}",11,11
+92,4,13:33,10,pass,Pass Incomplete,Cowboys,2,10,55,55,"{'Cowboys': 14, 'Bengals': 35}",0,10
+93,4,13:23,36,pass,Pass Complete,Cowboys,3,10,55,55,"{'Cowboys': 14, 'Bengals': 35}",0,10
+94,4,12:47,53,pass,Pass Complete,Cowboys,4,10,55,55,"{'Cowboys': 14, 'Bengals': 35}",0,11
+95,4,11:54,6,kick,Field Goal Good,Cowboys,1,10,55,25,"{'Cowboys': 17, 'Bengals': 35}",0,10
+96,4,11:48,41,run,Run,Bengals,1,10,25,39,"{'Cowboys': 17, 'Bengals': 35}",14,10
+97,4,11:07,6,pass,Pass Incomplete,Bengals,2,10,39,39,"{'Cowboys': 17, 'Bengals': 35}",0,11
+98,4,11:01,49,run,Run,Bengals,1,10,39,53,"{'Cowboys': 17, 'Bengals': 35}",14,10
+99,4,10:12,45,run,Run,Bengals,1,10,53,67,"{'Cowboys': 17, 'Bengals': 35}",14,11
+100,4,09:27,51,pass,Pass Complete,Bengals,2,10,67,67,"{'Cowboys': 17, 'Bengals': 35}",0,11
+101,4,08:36,53,pass,Pass Complete,Bengals,3,10,67,67,"{'Cowboys': 17, 'Bengals': 35}",0,11
+102,4,07:43,49,pass,Pass Complete (Big Play),Bengals,1,10,67,25,"{'Cowboys': 17, 'Bengals': 42}",37,10
+103,4,06:54,50,pass,Pass Complete,Cowboys,2,10,25,25,"{'Cowboys': 17, 'Bengals': 42}",0,11
+104,4,06:04,45,run,Run,Cowboys,1,10,25,40,"{'Cowboys': 17, 'Bengals': 42}",15,11
+105,4,05:19,48,pass,Pass Complete,Cowboys,2,10,40,40,"{'Cowboys': 17, 'Bengals': 42}",0,11
+106,4,04:31,42,run,Run,Cowboys,1,10,40,50,"{'Cowboys': 17, 'Bengals': 42}",10,10
+107,4,03:49,5,pass,Pass Incomplete,Cowboys,2,10,50,50,"{'Cowboys': 17, 'Bengals': 42}",0,11
+108,4,03:44,35,pass,Pass Complete,Cowboys,3,10,50,50,"{'Cowboys': 17, 'Bengals': 42}",0,11
+109,4,03:09,5,pass,Pass Incomplete,Cowboys,4,10,50,50,"{'Cowboys': 17, 'Bengals': 42}",0,10
+110,4,03:04,10,punt,Punt Touchback,Cowboys,1,10,50,20,"{'Cowboys': 17, 'Bengals': 42}",0,11
+111,4,02:54,9,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Cowboys': 17, 'Bengals': 42}",0,11
+112,4,02:45,41,pass,Pass Complete,Bengals,3,10,20,20,"{'Cowboys': 17, 'Bengals': 42}",0,10
+113,4,02:04,43,run,Run,Bengals,1,10,20,37,"{'Cowboys': 17, 'Bengals': 42}",17,11
+114,4,01:21,43,pass,Pass Complete,Bengals,2,10,37,37,"{'Cowboys': 17, 'Bengals': 42}",0,11
+115,4,00:38,49,run,Run,Bengals,1,10,37,48,"{'Cowboys': 17, 'Bengals': 42}",11,11

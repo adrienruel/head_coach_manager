@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,32,run,Run,Bengals,1,10,25,41,"{'Bengals': 0, 'Saints': 0}",16,10
+2,1,14:28,5,pass,Pass Incomplete,Bengals,2,10,41,41,"{'Bengals': 0, 'Saints': 0}",0,11
+3,1,14:23,8,pass,Pass Incomplete,Bengals,3,10,41,41,"{'Bengals': 0, 'Saints': 0}",0,11
+4,1,14:15,5,pass,Pass Incomplete,Bengals,4,10,41,41,"{'Bengals': 0, 'Saints': 0}",0,11
+5,1,14:10,9,punt,Punt Touchback,Bengals,1,10,41,20,"{'Bengals': 0, 'Saints': 0}",0,11
+6,1,14:01,37,run,Run,Saints,1,10,20,34,"{'Bengals': 0, 'Saints': 0}",14,11
+7,1,13:24,36,pass,Pass Complete (Big Play),Saints,1,10,34,59,"{'Bengals': 0, 'Saints': 0}",25,10
+8,1,12:48,10,pass,Pass Incomplete,Saints,2,10,59,59,"{'Bengals': 0, 'Saints': 0}",0,11
+9,1,12:38,50,run,Run,Saints,1,10,59,71,"{'Bengals': 0, 'Saints': 0}",12,10
+10,1,11:48,7,pass,Pass Incomplete,Saints,2,10,71,71,"{'Bengals': 0, 'Saints': 0}",0,11
+11,1,11:41,5,pass,Pass Incomplete,Saints,3,10,71,71,"{'Bengals': 0, 'Saints': 0}",0,11
+12,1,11:36,40,run,Run,Saints,1,10,71,83,"{'Bengals': 0, 'Saints': 0}",12,11
+13,1,10:56,37,run,Run,Saints,1,10,83,98,"{'Bengals': 0, 'Saints': 0}",15,11
+14,1,10:19,33,run,Run,Saints,1,10,98,25,"{'Bengals': 0, 'Saints': 7}",18,10
+15,1,09:46,53,pass,Pass Complete,Bengals,2,10,25,25,"{'Bengals': 0, 'Saints': 7}",0,11
+16,1,08:53,44,pass,Pass Complete,Bengals,3,10,25,25,"{'Bengals': 0, 'Saints': 7}",0,10
+17,1,08:09,7,pass,Pass Incomplete,Bengals,4,10,25,25,"{'Bengals': 0, 'Saints': 7}",0,11
+18,1,08:02,8,punt,Punt Touchback,Bengals,1,10,25,20,"{'Bengals': 0, 'Saints': 7}",0,10
+19,1,07:54,5,pass,Pass Incomplete,Saints,2,10,20,20,"{'Bengals': 0, 'Saints': 7}",0,10
+20,1,07:49,45,pass,Pass Complete,Saints,3,10,20,20,"{'Bengals': 0, 'Saints': 7}",0,11
+21,1,07:04,7,pass,Pass Incomplete,Saints,4,10,20,20,"{'Bengals': 0, 'Saints': 7}",0,11
+22,1,06:57,6,punt,Punt landed at 95,Saints,1,10,20,5,"{'Bengals': 0, 'Saints': 7}",0,11
+23,1,06:51,35,run,Run,Bengals,1,10,5,20,"{'Bengals': 0, 'Saints': 7}",15,10
+24,1,06:16,9,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 0, 'Saints': 7}",0,11
+25,1,06:07,39,run,Run,Bengals,1,10,20,31,"{'Bengals': 0, 'Saints': 7}",11,11
+26,1,05:28,9,pass,Pass Incomplete,Bengals,2,10,31,31,"{'Bengals': 0, 'Saints': 7}",0,11
+27,1,05:19,45,pass,Pass Complete (Big Play),Bengals,1,10,31,51,"{'Bengals': 0, 'Saints': 7}",20,10
+28,1,04:34,9,pass,Pass Incomplete,Bengals,2,10,51,51,"{'Bengals': 0, 'Saints': 7}",0,11
+29,1,04:25,53,pass,Pass Complete,Bengals,3,10,51,51,"{'Bengals': 0, 'Saints': 7}",0,11
+30,1,03:32,5,pass,Pass Incomplete,Bengals,4,10,51,51,"{'Bengals': 0, 'Saints': 7}",0,11
+31,1,03:27,7,punt,Punt Touchback,Bengals,1,10,51,20,"{'Bengals': 0, 'Saints': 7}",0,11
+32,1,03:20,6,pass,Pass Incomplete,Saints,2,10,20,20,"{'Bengals': 0, 'Saints': 7}",0,11
+33,1,03:14,53,pass,Pass Complete,Saints,3,10,20,20,"{'Bengals': 0, 'Saints': 7}",0,11
+34,1,02:21,33,run,Run,Saints,1,10,20,30,"{'Bengals': 0, 'Saints': 7}",10,11
+35,1,01:48,35,run,Run,Saints,1,10,30,43,"{'Bengals': 0, 'Saints': 7}",13,11
+36,1,01:13,8,pass,Pass Incomplete,Saints,2,10,43,43,"{'Bengals': 0, 'Saints': 7}",0,10
+37,1,01:05,5,pass,Pass Incomplete,Saints,3,10,43,43,"{'Bengals': 0, 'Saints': 7}",0,10
+38,1,01:00,32,run,Run,Saints,1,10,43,58,"{'Bengals': 0, 'Saints': 7}",15,11
+39,1,00:28,42,run,Run,Saints,1,10,58,77,"{'Bengals': 0, 'Saints': 7}",19,11
+40,2,15:00,50,run,Run,Saints,1,10,77,92,"{'Bengals': 0, 'Saints': 7}",15,11
+41,2,14:10,6,pass,Pass Incomplete,Saints,2,10,92,92,"{'Bengals': 0, 'Saints': 7}",0,11
+42,2,14:04,39,run,Run,Saints,1,10,92,25,"{'Bengals': 0, 'Saints': 14}",13,11
+43,2,13:25,9,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 0, 'Saints': 14}",0,11
+44,2,13:16,50,pass,Pass Complete,Bengals,3,10,25,25,"{'Bengals': 0, 'Saints': 14}",0,11
+45,2,12:26,39,run,Run,Bengals,1,10,25,40,"{'Bengals': 0, 'Saints': 14}",15,10
+46,2,11:47,40,run,Run,Bengals,2,2,40,48,"{'Bengals': 0, 'Saints': 14}",8,11
+47,2,11:07,37,run,Run,Bengals,1,10,48,55,"{'Bengals': 0, 'Saints': 14}",7,12
+48,2,10:30,45,run,Run,Bengals,1,10,55,66,"{'Bengals': 0, 'Saints': 14}",11,11
+49,2,09:45,43,pass,Pass Complete,Bengals,2,10,66,66,"{'Bengals': 0, 'Saints': 14}",0,10
+50,2,09:02,36,run,Run,Bengals,1,10,66,85,"{'Bengals': 0, 'Saints': 14}",19,10
+51,2,08:26,9,pass,Pass Incomplete,Bengals,2,10,85,85,"{'Bengals': 0, 'Saints': 14}",0,11
+52,2,08:17,47,run,Run,Bengals,1,10,85,96,"{'Bengals': 0, 'Saints': 14}",11,11
+53,2,07:30,55,pass,Pass Complete,Bengals,2,10,96,96,"{'Bengals': 0, 'Saints': 14}",0,11
+54,2,06:35,46,run,Run,Bengals,1,10,96,25,"{'Bengals': 7, 'Saints': 14}",16,11
+55,2,05:49,37,run,Run,Saints,1,10,25,36,"{'Bengals': 7, 'Saints': 14}",11,11
+56,2,05:12,40,run,Run,Saints,1,10,36,50,"{'Bengals': 7, 'Saints': 14}",14,11
+57,2,04:32,42,run,Run,Saints,1,10,50,62,"{'Bengals': 7, 'Saints': 14}",12,10
+58,2,03:50,40,run,Run,Saints,1,10,62,73,"{'Bengals': 7, 'Saints': 14}",11,10
+59,2,03:10,33,run,Run,Saints,1,10,73,90,"{'Bengals': 7, 'Saints': 14}",17,11
+60,2,02:37,55,pass,Pass Complete,Saints,2,10,90,90,"{'Bengals': 7, 'Saints': 14}",0,11
+61,2,01:42,31,run,Run,Saints,1,10,90,25,"{'Bengals': 7, 'Saints': 21}",14,10
+62,2,01:11,47,run,Run,Bengals,1,10,25,37,"{'Bengals': 7, 'Saints': 21}",12,11
+63,2,00:24,36,run,Run,Bengals,1,10,37,51,"{'Bengals': 7, 'Saints': 21}",14,11
+64,3,15:00,32,run,Run,Bengals,2,3,51,58,"{'Bengals': 7, 'Saints': 21}",7,11
+65,3,14:28,52,pass,Pass Complete,Bengals,3,3,58,58,"{'Bengals': 7, 'Saints': 21}",0,12
+66,3,13:36,34,run,Run,Bengals,1,10,58,72,"{'Bengals': 7, 'Saints': 21}",14,11
+67,3,13:02,49,run,Run,Bengals,2,4,72,78,"{'Bengals': 7, 'Saints': 21}",6,11
+68,3,12:13,40,pass,Pass Complete (Big Play),Bengals,1,10,78,25,"{'Bengals': 14, 'Saints': 21}",24,11
+69,3,11:33,5,pass,Pass Incomplete,Saints,2,10,25,25,"{'Bengals': 14, 'Saints': 21}",0,11
+70,3,11:28,54,pass,Pass Complete,Saints,3,10,25,25,"{'Bengals': 14, 'Saints': 21}",0,11
+71,3,10:34,31,run,Run,Saints,1,10,25,43,"{'Bengals': 14, 'Saints': 21}",18,11
+72,3,10:03,37,run,Run,Saints,1,10,43,57,"{'Bengals': 14, 'Saints': 21}",14,11
+73,3,09:26,47,run,Run,Saints,1,10,57,73,"{'Bengals': 14, 'Saints': 21}",16,11
+74,3,08:39,47,pass,Pass Complete,Saints,2,10,73,73,"{'Bengals': 14, 'Saints': 21}",0,11
+75,3,07:52,35,pass,Pass Complete,Saints,3,10,73,73,"{'Bengals': 14, 'Saints': 21}",0,11
+76,3,07:17,6,pass,Pass Incomplete,Saints,4,10,73,73,"{'Bengals': 14, 'Saints': 21}",0,10
+77,3,07:11,7,kick,Field Goal Missed,Saints,1,10,73,25,"{'Bengals': 14, 'Saints': 21}",0,11
+78,3,07:04,31,run,Run,Bengals,1,10,25,37,"{'Bengals': 14, 'Saints': 21}",12,10
+79,3,06:33,10,pass,Pass Incomplete,Bengals,2,10,37,37,"{'Bengals': 14, 'Saints': 21}",0,11
+80,3,06:23,9,pass,Pass Incomplete,Bengals,3,10,37,37,"{'Bengals': 14, 'Saints': 21}",0,11
+81,3,06:14,40,run,Run,Bengals,4,2,37,45,"{'Bengals': 14, 'Saints': 21}",8,10
+82,3,05:34,9,pass,Pass Incomplete,Bengals,1,10,45,55,"{'Bengals': 14, 'Saints': 21}",0,11
+83,3,05:25,5,pass,Pass Incomplete,Saints,2,10,55,55,"{'Bengals': 14, 'Saints': 21}",0,10
+84,3,05:20,45,pass,Pass Complete,Saints,3,10,55,55,"{'Bengals': 14, 'Saints': 21}",0,10
+85,3,04:35,49,pass,Pass Complete,Saints,4,10,55,55,"{'Bengals': 14, 'Saints': 21}",0,11
+86,3,03:46,10,kick,Field Goal Good,Saints,1,10,55,25,"{'Bengals': 14, 'Saints': 24}",0,11
+87,3,03:36,7,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 14, 'Saints': 24}",0,11
+88,3,03:29,48,run,Run,Bengals,1,10,25,37,"{'Bengals': 14, 'Saints': 24}",12,11
+89,3,02:41,7,pass,Pass Incomplete,Bengals,2,10,37,37,"{'Bengals': 14, 'Saints': 24}",0,11
+90,3,02:34,41,pass,Pass Complete,Bengals,3,10,37,37,"{'Bengals': 14, 'Saints': 24}",0,10
+91,3,01:53,33,run,Run,Bengals,1,10,37,48,"{'Bengals': 14, 'Saints': 24}",11,11
+92,3,01:20,5,pass,Pass Incomplete,Bengals,2,10,48,48,"{'Bengals': 14, 'Saints': 24}",0,11
+93,3,01:15,5,pass,Pass Incomplete,Bengals,3,10,48,48,"{'Bengals': 14, 'Saints': 24}",0,10
+94,3,01:10,49,pass,Pass Complete,Bengals,4,6,48,52,"{'Bengals': 14, 'Saints': 24}",4,11
+95,3,00:21,5,punt,Punt Touchback,Bengals,1,10,52,20,"{'Bengals': 14, 'Saints': 24}",0,12
+96,3,00:16,34,run,Run,Saints,1,10,20,34,"{'Bengals': 14, 'Saints': 24}",14,10
+97,4,15:00,50,run,Run,Saints,1,10,34,45,"{'Bengals': 14, 'Saints': 24}",11,11
+98,4,14:10,50,run,Run,Saints,1,10,45,62,"{'Bengals': 14, 'Saints': 24}",17,10
+99,4,13:20,10,pass,Pass Incomplete,Saints,2,10,62,62,"{'Bengals': 14, 'Saints': 24}",0,11
+100,4,13:10,10,pass,Pass Incomplete,Saints,3,10,62,62,"{'Bengals': 14, 'Saints': 24}",0,11
+101,4,13:00,38,pass,Pass Complete (Big Play),Saints,1,10,62,25,"{'Bengals': 14, 'Saints': 31}",39,11
+102,4,12:22,39,pass,Pass Complete,Bengals,2,8,25,27,"{'Bengals': 14, 'Saints': 31}",2,11
+103,4,11:43,39,run,Run,Bengals,3,1,27,34,"{'Bengals': 14, 'Saints': 31}",7,12
+104,4,11:04,44,pass,Pass Complete,Bengals,4,1,34,34,"{'Bengals': 14, 'Saints': 31}",0,12
+105,4,10:20,49,pass,Pass Complete,Bengals,1,10,34,66,"{'Bengals': 14, 'Saints': 31}",0,12
+106,4,09:31,46,pass,Pass Complete,Saints,2,8,66,68,"{'Bengals': 14, 'Saints': 31}",2,11
+107,4,08:45,48,run,Run,Saints,1,10,68,77,"{'Bengals': 14, 'Saints': 31}",9,11
+108,4,07:57,8,pass,Pass Incomplete,Saints,2,10,77,77,"{'Bengals': 14, 'Saints': 31}",0,10
+109,4,07:49,5,pass,Pass Incomplete,Saints,3,10,77,77,"{'Bengals': 14, 'Saints': 31}",0,11
+110,4,07:44,50,run,Run,Saints,1,10,77,89,"{'Bengals': 14, 'Saints': 31}",12,11
+111,4,06:54,9,pass,Pass Incomplete,Saints,2,10,89,89,"{'Bengals': 14, 'Saints': 31}",0,10
+112,4,06:45,49,pass,Pass Complete,Saints,3,10,89,89,"{'Bengals': 14, 'Saints': 31}",0,11
+113,4,05:56,7,pass,Pass Incomplete,Saints,4,10,89,89,"{'Bengals': 14, 'Saints': 31}",0,10
+114,4,05:49,9,kick,Field Goal Good,Saints,1,10,89,25,"{'Bengals': 14, 'Saints': 34}",0,11
+115,4,05:40,50,run,Run,Bengals,2,2,25,33,"{'Bengals': 14, 'Saints': 34}",8,11
+116,4,04:50,45,pass,Pass Complete,Bengals,3,2,33,33,"{'Bengals': 14, 'Saints': 34}",0,22
+117,4,04:05,55,pass,Pass Complete,Bengals,4,2,33,33,"{'Bengals': 14, 'Saints': 34}",0,11
+118,4,03:10,7,pass,Pass Incomplete,Bengals,1,10,33,67,"{'Bengals': 14, 'Saints': 34}",0,11
+119,4,03:03,52,pass,Pass Complete,Saints,2,10,67,67,"{'Bengals': 14, 'Saints': 34}",0,11
+120,4,02:11,7,pass,Pass Incomplete,Saints,3,10,67,67,"{'Bengals': 14, 'Saints': 34}",0,10
+121,4,02:04,10,pass,Pass Incomplete,Saints,4,10,67,67,"{'Bengals': 14, 'Saints': 34}",0,10
+122,4,01:54,8,kick,Field Goal Good,Saints,1,10,67,25,"{'Bengals': 14, 'Saints': 37}",0,10
+123,4,01:46,37,run,Run,Bengals,1,10,25,35,"{'Bengals': 14, 'Saints': 37}",10,11
+124,4,01:09,10,pass,Pass Incomplete,Bengals,2,10,35,35,"{'Bengals': 14, 'Saints': 37}",0,11
+125,4,00:59,9,pass,Pass Incomplete,Bengals,3,10,35,35,"{'Bengals': 14, 'Saints': 37}",0,10
+126,4,00:50,40,pass,Pass Complete,Bengals,4,10,35,35,"{'Bengals': 14, 'Saints': 37}",0,10
+127,4,00:10,8,punt,Punt Touchback,Bengals,1,10,35,20,"{'Bengals': 14, 'Saints': 37}",0,11
+128,4,00:02,45,pass,Pass Complete,Saints,2,10,20,20,"{'Bengals': 14, 'Saints': 37}",0,10

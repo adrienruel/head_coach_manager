@@ -1,0 +1,139 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,34,run,Run,Bills,1,10,25,39,"{'Bills': 0, 'Bengals': 0}",14,11
+2,1,14:26,6,pass,Pass Incomplete,Bills,2,10,39,39,"{'Bills': 0, 'Bengals': 0}",0,10
+3,1,14:20,7,pass,Pass Incomplete,Bills,3,10,39,39,"{'Bills': 0, 'Bengals': 0}",0,10
+4,1,14:13,43,pass,Pass Complete (Big Play),Bills,1,10,39,63,"{'Bills': 0, 'Bengals': 0}",24,11
+5,1,13:30,9,pass,Pass Incomplete,Bills,2,10,63,63,"{'Bills': 0, 'Bengals': 0}",0,10
+6,1,13:21,5,pass,Pass Incomplete,Bills,3,10,63,63,"{'Bills': 0, 'Bengals': 0}",0,11
+7,1,13:16,10,pass,Pass Incomplete,Bills,4,10,63,63,"{'Bills': 0, 'Bengals': 0}",0,10
+8,1,13:06,10,kick,Field Goal Good,Bills,1,10,63,25,"{'Bills': 3, 'Bengals': 0}",0,11
+9,1,12:56,36,pass,Pass Complete,Bengals,2,10,25,25,"{'Bills': 3, 'Bengals': 0}",0,10
+10,1,12:20,9,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Bills': 3, 'Bengals': 0}",0,11
+11,1,12:11,5,pass,Pass Incomplete,Bengals,4,10,25,25,"{'Bills': 3, 'Bengals': 0}",0,11
+12,1,12:06,5,punt,Punt Touchback,Bengals,1,10,25,20,"{'Bills': 3, 'Bengals': 0}",0,10
+13,1,12:01,6,pass,Pass Incomplete,Bills,2,10,20,20,"{'Bills': 3, 'Bengals': 0}",0,11
+14,1,11:55,46,pass,Pass Complete,Bills,3,10,20,20,"{'Bills': 3, 'Bengals': 0}",0,11
+15,1,11:09,42,run,Run,Bills,1,10,20,34,"{'Bills': 3, 'Bengals': 0}",14,11
+16,1,10:27,46,run,Run,Bills,1,10,34,45,"{'Bills': 3, 'Bengals': 0}",11,10
+17,1,09:41,45,pass,Pass Complete,Bills,2,10,45,45,"{'Bills': 3, 'Bengals': 0}",0,11
+18,1,08:56,49,pass,Pass Complete,Bills,3,10,45,45,"{'Bills': 3, 'Bengals': 0}",0,11
+19,1,08:07,9,pass,Pass Incomplete,Bills,4,10,45,45,"{'Bills': 3, 'Bengals': 0}",0,11
+20,1,07:58,8,punt,Punt Touchback,Bills,1,10,45,20,"{'Bills': 3, 'Bengals': 0}",0,11
+21,1,07:50,49,run,Run,Bengals,1,10,20,37,"{'Bills': 3, 'Bengals': 0}",17,10
+22,1,07:01,36,run,Run,Bengals,1,10,37,54,"{'Bills': 3, 'Bengals': 0}",17,11
+23,1,06:25,31,run,Run,Bengals,2,1,54,63,"{'Bills': 3, 'Bengals': 0}",9,11
+24,1,05:54,39,pass,Pass Complete,Bengals,1,10,63,64,"{'Bills': 3, 'Bengals': 0}",1,11
+25,1,05:15,6,pass,Pass Incomplete,Bengals,2,10,64,64,"{'Bills': 3, 'Bengals': 0}",0,11
+26,1,05:09,55,pass,Pass Complete,Bengals,3,10,64,64,"{'Bills': 3, 'Bengals': 0}",0,10
+27,1,04:14,5,pass,Pass Incomplete,Bengals,4,10,64,64,"{'Bills': 3, 'Bengals': 0}",0,11
+28,1,04:09,5,kick,Field Goal Missed,Bengals,1,10,64,25,"{'Bills': 3, 'Bengals': 0}",0,11
+29,1,04:04,34,run,Run,Bills,1,10,25,37,"{'Bills': 3, 'Bengals': 0}",12,11
+30,1,03:30,51,pass,Pass Complete,Bills,2,10,37,37,"{'Bills': 3, 'Bengals': 0}",0,11
+31,1,02:39,36,run,Run,Bills,1,10,37,47,"{'Bills': 3, 'Bengals': 0}",10,10
+32,1,02:03,41,run,Run,Bills,2,1,47,56,"{'Bills': 3, 'Bengals': 0}",9,11
+33,1,01:22,49,run,Run,Bills,1,10,56,69,"{'Bills': 3, 'Bengals': 0}",13,11
+34,1,00:33,40,run,Run,Bills,1,10,69,86,"{'Bills': 3, 'Bengals': 0}",17,10
+35,2,15:00,39,pass,Pass Complete (Big Play),Bills,1,10,86,25,"{'Bills': 10, 'Bengals': 0}",23,11
+36,2,14:21,39,run,Run,Bengals,1,10,25,43,"{'Bills': 10, 'Bengals': 0}",18,11
+37,2,13:42,45,pass,Pass Complete,Bengals,2,10,43,43,"{'Bills': 10, 'Bengals': 0}",0,11
+38,2,12:57,10,pass,Pass Incomplete,Bengals,3,10,43,43,"{'Bills': 10, 'Bengals': 0}",0,11
+39,2,12:47,6,pass,Pass Incomplete,Bengals,4,10,43,43,"{'Bills': 10, 'Bengals': 0}",0,10
+40,2,12:41,5,punt,Punt Touchback,Bengals,1,10,43,20,"{'Bills': 10, 'Bengals': 0}",0,11
+41,2,12:36,49,pass,Pass Complete,Bills,2,10,20,20,"{'Bills': 10, 'Bengals': 0}",0,11
+42,2,11:47,50,run,Run,Bills,3,6,20,24,"{'Bills': 10, 'Bengals': 0}",4,11
+43,2,10:57,6,pass,Pass Incomplete,Bills,4,6,24,24,"{'Bills': 10, 'Bengals': 0}",0,11
+44,2,10:51,8,punt,Punt Touchback,Bills,1,10,24,20,"{'Bills': 10, 'Bengals': 0}",0,11
+45,2,10:43,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bills': 10, 'Bengals': 0}",0,11
+46,2,10:35,47,pass,Pass Complete,Bengals,3,10,20,20,"{'Bills': 10, 'Bengals': 0}",0,10
+47,2,09:48,49,run,Run,Bengals,4,2,20,28,"{'Bills': 10, 'Bengals': 0}",8,11
+48,2,08:59,6,pass,Pass Incomplete,Bengals,1,10,28,72,"{'Bills': 10, 'Bengals': 0}",0,11
+49,2,08:53,10,pass,Pass Incomplete,Bills,2,10,72,72,"{'Bills': 10, 'Bengals': 0}",0,10
+50,2,08:43,7,pass,Pass Incomplete,Bills,3,10,72,72,"{'Bills': 10, 'Bengals': 0}",0,11
+51,2,08:36,55,pass,Pass Complete,Bills,4,10,72,72,"{'Bills': 10, 'Bengals': 0}",0,11
+52,2,07:41,9,kick,Field Goal Good,Bills,1,10,72,25,"{'Bills': 13, 'Bengals': 0}",0,10
+53,2,07:32,6,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bills': 13, 'Bengals': 0}",0,10
+54,2,07:26,36,run,Run,Bengals,1,10,25,35,"{'Bills': 13, 'Bengals': 0}",10,11
+55,2,06:50,31,run,Run,Bengals,2,2,35,43,"{'Bills': 13, 'Bengals': 0}",8,10
+56,2,06:19,50,run,Run,Bengals,1,10,43,65,"{'Bills': 13, 'Bengals': 0}",22,22
+57,2,05:29,6,pass,Pass Incomplete,Bengals,2,10,65,65,"{'Bills': 13, 'Bengals': 0}",0,11
+58,2,05:23,39,run,Run,Bengals,1,10,65,76,"{'Bills': 13, 'Bengals': 0}",11,11
+59,2,04:44,5,pass,Pass Incomplete,Bengals,2,10,76,76,"{'Bills': 13, 'Bengals': 0}",0,11
+60,2,04:39,9,pass,Pass Incomplete,Bengals,3,10,76,76,"{'Bills': 13, 'Bengals': 0}",0,11
+61,2,04:30,40,run,Run,Bengals,1,10,76,86,"{'Bills': 13, 'Bengals': 0}",10,10
+62,2,03:50,10,pass,Pass Incomplete,Bengals,2,10,86,86,"{'Bills': 13, 'Bengals': 0}",0,11
+63,2,03:40,7,pass,Pass Incomplete,Bengals,3,10,86,86,"{'Bills': 13, 'Bengals': 0}",0,11
+64,2,03:33,49,run,Run,Bengals,1,10,86,98,"{'Bills': 13, 'Bengals': 0}",12,11
+65,2,02:44,7,pass,Pass Incomplete,Bengals,2,10,98,98,"{'Bills': 13, 'Bengals': 0}",0,11
+66,2,02:37,8,pass,Pass Incomplete,Bengals,3,10,98,98,"{'Bills': 13, 'Bengals': 0}",0,11
+67,2,02:29,32,run,Run,Bengals,1,10,98,25,"{'Bills': 13, 'Bengals': 7}",7,11
+68,2,01:57,7,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 13, 'Bengals': 7}",0,10
+69,2,01:50,5,pass,Pass Incomplete,Bills,3,10,25,25,"{'Bills': 13, 'Bengals': 7}",0,11
+70,2,01:45,8,pass,Pass Incomplete,Bills,4,10,25,25,"{'Bills': 13, 'Bengals': 7}",0,10
+71,2,01:37,5,punt,Punt Touchback,Bills,1,10,25,20,"{'Bills': 13, 'Bengals': 7}",0,11
+72,2,01:32,54,pass,Pass Complete (Big Play),Bengals,1,10,20,36,"{'Bills': 13, 'Bengals': 7}",16,11
+73,2,00:38,6,pass,Pass Incomplete,Bengals,2,10,36,36,"{'Bills': 13, 'Bengals': 7}",0,11
+74,2,00:32,42,run,Run,Bengals,1,10,36,51,"{'Bills': 13, 'Bengals': 7}",15,10
+75,3,15:00,43,pass,Pass Complete,Bengals,2,10,51,51,"{'Bills': 13, 'Bengals': 7}",0,10
+76,3,14:17,37,run,Run,Bengals,1,10,51,65,"{'Bills': 13, 'Bengals': 7}",14,10
+77,3,13:40,32,run,Run,Bengals,2,1,65,74,"{'Bills': 13, 'Bengals': 7}",9,11
+78,3,13:08,7,pass,Pass Incomplete,Bengals,3,1,74,74,"{'Bills': 13, 'Bengals': 7}",0,11
+79,3,13:01,8,pass,Pass Incomplete,Bengals,4,1,74,74,"{'Bills': 13, 'Bengals': 7}",0,22
+80,3,12:53,33,run,Run,Bengals,1,10,74,89,"{'Bills': 13, 'Bengals': 7}",15,11
+81,3,12:20,9,pass,Pass Incomplete,Bengals,2,10,89,89,"{'Bills': 13, 'Bengals': 7}",0,11
+82,3,12:11,7,pass,Pass Incomplete,Bengals,3,10,89,89,"{'Bills': 13, 'Bengals': 7}",0,11
+83,3,12:04,31,run,Run,Bengals,1,10,89,25,"{'Bills': 13, 'Bengals': 14}",11,10
+84,3,11:33,55,pass,Pass Complete,Bills,2,10,25,25,"{'Bills': 13, 'Bengals': 14}",0,10
+85,3,10:38,10,pass,Pass Incomplete,Bills,3,10,25,25,"{'Bills': 13, 'Bengals': 14}",0,10
+86,3,10:28,10,pass,Pass Incomplete,Bills,4,10,25,25,"{'Bills': 13, 'Bengals': 14}",0,10
+87,3,10:18,5,punt,Punt Touchback,Bills,1,10,25,20,"{'Bills': 13, 'Bengals': 14}",0,11
+88,3,10:13,45,run,Run,Bengals,1,10,20,35,"{'Bills': 13, 'Bengals': 14}",15,11
+89,3,09:28,39,pass,Pass Complete (Big Play),Bengals,1,10,35,55,"{'Bills': 13, 'Bengals': 14}",20,10
+90,3,08:49,41,run,Run,Bengals,1,10,55,66,"{'Bills': 13, 'Bengals': 14}",11,11
+91,3,08:08,53,pass,Pass Complete,Bengals,2,6,66,70,"{'Bills': 13, 'Bengals': 14}",4,11
+92,3,07:15,41,run,Run,Bengals,1,10,70,85,"{'Bills': 13, 'Bengals': 14}",15,12
+93,3,06:34,45,run,Run,Bengals,2,3,85,92,"{'Bills': 13, 'Bengals': 14}",7,11
+94,3,05:49,45,run,Run,Bengals,1,10,92,25,"{'Bills': 13, 'Bengals': 21}",12,12
+95,3,05:04,43,run,Run,Bills,1,10,25,41,"{'Bills': 13, 'Bengals': 21}",16,10
+96,3,04:21,5,pass,Pass Incomplete,Bills,2,10,41,41,"{'Bills': 13, 'Bengals': 21}",0,10
+97,3,04:16,45,run,Run,Bills,1,10,41,53,"{'Bills': 13, 'Bengals': 21}",12,11
+98,3,03:31,10,pass,Pass Incomplete,Bills,2,10,53,53,"{'Bills': 13, 'Bengals': 21}",0,10
+99,3,03:21,36,pass,Pass Complete,Bills,3,10,53,53,"{'Bills': 13, 'Bengals': 21}",0,11
+100,3,02:45,5,pass,Pass Incomplete,Bills,4,10,53,53,"{'Bills': 13, 'Bengals': 21}",0,11
+101,3,02:40,6,punt,Punt Touchback,Bills,1,10,53,20,"{'Bills': 13, 'Bengals': 21}",0,11
+102,3,02:34,6,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bills': 13, 'Bengals': 21}",0,10
+103,3,02:28,46,pass,Pass Complete,Bengals,3,10,20,20,"{'Bills': 13, 'Bengals': 21}",0,10
+104,3,01:42,10,pass,Pass Incomplete,Bengals,4,10,20,20,"{'Bills': 13, 'Bengals': 21}",0,11
+105,3,01:32,5,punt,Punt landed at 98,Bengals,1,10,20,2,"{'Bills': 13, 'Bengals': 21}",0,11
+106,3,01:27,44,pass,Pass Complete,Bills,2,10,2,2,"{'Bills': 13, 'Bengals': 21}",0,11
+107,3,00:43,39,run,Run,Bills,3,1,2,11,"{'Bills': 13, 'Bengals': 21}",9,11
+108,3,00:04,40,run,Run,Bills,1,10,11,38,"{'Bills': 13, 'Bengals': 21}",27,22
+109,4,15:00,43,run,Run,Bills,1,10,38,57,"{'Bills': 13, 'Bengals': 21}",19,11
+110,4,14:17,36,run,Run,Bills,1,10,57,71,"{'Bills': 13, 'Bengals': 21}",14,10
+111,4,13:41,39,run,Run,Bills,2,3,71,78,"{'Bills': 13, 'Bengals': 21}",7,10
+112,4,13:02,41,pass,Pass Complete,Bills,3,3,78,78,"{'Bills': 13, 'Bengals': 21}",0,22
+113,4,12:21,42,pass,Pass Complete,Bills,4,2,78,79,"{'Bills': 13, 'Bengals': 21}",1,11
+114,4,11:39,37,run,Run,Bills,1,10,79,94,"{'Bills': 13, 'Bengals': 21}",15,11
+115,4,11:02,40,run,Run,Bills,1,10,94,25,"{'Bills': 20, 'Bengals': 21}",19,11
+116,4,10:22,34,run,Run,Bengals,1,10,25,40,"{'Bills': 20, 'Bengals': 21}",15,10
+117,4,09:48,53,pass,Pass Complete,Bengals,2,10,40,40,"{'Bills': 20, 'Bengals': 21}",0,11
+118,4,08:55,45,pass,Pass Complete,Bengals,3,10,40,40,"{'Bills': 20, 'Bengals': 21}",0,11
+119,4,08:10,6,pass,Pass Incomplete,Bengals,4,10,40,40,"{'Bills': 20, 'Bengals': 21}",0,11
+120,4,08:04,10,punt,Punt Touchback,Bengals,1,10,40,20,"{'Bills': 20, 'Bengals': 21}",0,10
+121,4,07:54,45,run,Run,Bills,1,10,20,40,"{'Bills': 20, 'Bengals': 21}",20,11
+122,4,07:09,45,pass,Pass Complete,Bills,2,10,40,40,"{'Bills': 20, 'Bengals': 21}",0,11
+123,4,06:24,41,run,Run,Bills,1,10,40,52,"{'Bills': 20, 'Bengals': 21}",12,10
+124,4,05:43,36,run,Run,Bills,2,2,52,60,"{'Bills': 20, 'Bengals': 21}",8,11
+125,4,05:07,35,run,Run,Bills,1,10,60,76,"{'Bills': 20, 'Bengals': 21}",16,11
+126,4,04:32,8,pass,Pass Incomplete,Bills,2,10,76,76,"{'Bills': 20, 'Bengals': 21}",0,11
+127,4,04:24,7,pass,Pass Incomplete,Bills,3,10,76,76,"{'Bills': 20, 'Bengals': 21}",0,11
+128,4,04:17,10,pass,Pass Incomplete,Bills,4,10,76,76,"{'Bills': 20, 'Bengals': 21}",0,10
+129,4,04:07,10,kick,Field Goal Good,Bills,1,10,76,25,"{'Bills': 23, 'Bengals': 21}",0,10
+130,4,03:57,34,run,Run,Bengals,1,10,25,41,"{'Bills': 23, 'Bengals': 21}",16,10
+131,4,03:23,6,pass,Pass Incomplete,Bengals,2,10,41,41,"{'Bills': 23, 'Bengals': 21}",0,10
+132,4,03:17,9,pass,Pass Incomplete,Bengals,3,10,41,41,"{'Bills': 23, 'Bengals': 21}",0,11
+133,4,03:08,55,pass,Pass Complete,Bengals,4,10,41,41,"{'Bills': 23, 'Bengals': 21}",0,11
+134,4,02:13,5,punt,Punt Touchback,Bengals,1,10,41,20,"{'Bills': 23, 'Bengals': 21}",0,10
+135,4,02:08,30,run,Run,Bills,1,10,20,30,"{'Bills': 23, 'Bengals': 21}",10,11
+136,4,01:38,45,run,Run,Bills,1,10,30,41,"{'Bills': 23, 'Bengals': 21}",11,11
+137,4,00:53,38,run,Run,Bills,1,10,41,55,"{'Bills': 23, 'Bengals': 21}",14,10
+138,4,00:15,53,pass,Pass Complete,Bills,2,10,55,55,"{'Bills': 23, 'Bengals': 21}",0,10

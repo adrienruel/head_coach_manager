@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 0, 'Bills': 0}",0,11
+2,1,14:53,48,run,Run,Bears,3,3,25,32,"{'Bears': 0, 'Bills': 0}",7,11
+3,1,14:05,6,pass,Pass Incomplete,Bears,4,3,32,32,"{'Bears': 0, 'Bills': 0}",0,11
+4,1,13:59,8,punt,Punt Touchback,Bears,1,10,32,20,"{'Bears': 0, 'Bills': 0}",0,11
+5,1,13:51,39,run,Run,Bills,1,10,20,38,"{'Bears': 0, 'Bills': 0}",18,11
+6,1,13:12,43,run,Run,Bills,1,10,38,56,"{'Bears': 0, 'Bills': 0}",18,11
+7,1,12:29,6,pass,Pass Incomplete,Bills,2,10,56,56,"{'Bears': 0, 'Bills': 0}",0,11
+8,1,12:23,10,pass,Pass Incomplete,Bills,3,10,56,56,"{'Bears': 0, 'Bills': 0}",0,11
+9,1,12:13,35,pass,Pass Complete,Bills,4,10,56,56,"{'Bears': 0, 'Bills': 0}",0,11
+10,1,11:38,8,kick,Field Goal Good,Bills,1,10,56,25,"{'Bears': 0, 'Bills': 3}",0,11
+11,1,11:30,10,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 0, 'Bills': 3}",0,11
+12,1,11:20,47,run,Run,Bears,1,10,25,37,"{'Bears': 0, 'Bills': 3}",12,11
+13,1,10:33,31,run,Run,Bears,2,6,37,41,"{'Bears': 0, 'Bills': 3}",4,11
+14,1,10:02,55,pass,Pass Complete,Bears,3,6,41,41,"{'Bears': 0, 'Bills': 3}",0,11
+15,1,09:07,31,run,Run,Bears,1,10,41,53,"{'Bears': 0, 'Bills': 3}",12,11
+16,1,08:36,10,pass,Pass Incomplete,Bears,2,10,53,53,"{'Bears': 0, 'Bills': 3}",0,11
+17,1,08:26,6,pass,Pass Incomplete,Bears,3,10,53,53,"{'Bears': 0, 'Bills': 3}",0,10
+18,1,08:20,34,run,Run,Bears,4,2,53,61,"{'Bears': 0, 'Bills': 3}",8,11
+19,1,07:46,48,run,Run,Bears,1,10,61,73,"{'Bears': 0, 'Bills': 3}",12,11
+20,1,06:58,10,pass,Pass Incomplete,Bears,2,10,73,73,"{'Bears': 0, 'Bills': 3}",0,11
+21,1,06:48,36,run,Run,Bears,1,10,73,84,"{'Bears': 0, 'Bills': 3}",11,11
+22,1,06:12,8,pass,Pass Incomplete,Bears,2,10,84,84,"{'Bears': 0, 'Bills': 3}",0,11
+23,1,06:04,49,pass,Pass Complete,Bears,3,10,84,84,"{'Bears': 0, 'Bills': 3}",0,11
+24,1,05:15,10,pass,Pass Incomplete,Bears,4,10,84,84,"{'Bears': 0, 'Bills': 3}",0,11
+25,1,05:05,6,kick,Field Goal Missed,Bears,1,10,84,25,"{'Bears': 0, 'Bills': 3}",0,11
+26,1,04:59,48,pass,Pass Complete,Bills,2,10,25,25,"{'Bears': 0, 'Bills': 3}",0,11
+27,1,04:11,49,pass,Pass Complete,Bills,3,10,25,25,"{'Bears': 0, 'Bills': 3}",0,10
+28,1,03:22,36,pass,Pass Complete,Bills,4,10,25,25,"{'Bears': 0, 'Bills': 3}",0,11
+29,1,02:46,9,punt,Punt Touchback,Bills,1,10,25,20,"{'Bears': 0, 'Bills': 3}",0,10
+30,1,02:37,52,pass,Pass Complete,Bears,2,10,20,20,"{'Bears': 0, 'Bills': 3}",0,11
+31,1,01:45,45,pass,Pass Complete (Big Play),Bears,1,10,20,49,"{'Bears': 0, 'Bills': 3}",29,11
+32,1,01:00,40,run,Run,Bears,2,3,49,56,"{'Bears': 0, 'Bills': 3}",7,11
+33,1,00:20,9,pass,Pass Incomplete,Bears,3,3,56,56,"{'Bears': 0, 'Bills': 3}",0,12
+34,1,00:11,49,run,Run,Bears,1,10,56,65,"{'Bears': 0, 'Bills': 3}",9,12
+35,2,15:00,30,run,Run,Bears,2,7,65,68,"{'Bears': 0, 'Bills': 3}",3,11
+36,2,14:30,8,pass,Pass Incomplete,Bears,3,7,68,68,"{'Bears': 0, 'Bills': 3}",0,11
+37,2,14:22,41,run,Run,Bears,1,10,68,78,"{'Bears': 0, 'Bills': 3}",10,11
+38,2,13:41,9,pass,Pass Incomplete,Bears,2,10,78,78,"{'Bears': 0, 'Bills': 3}",0,11
+39,2,13:32,35,run,Run,Bears,3,1,78,87,"{'Bears': 0, 'Bills': 3}",9,11
+40,2,12:57,37,run,Run,Bears,1,10,87,25,"{'Bears': 7, 'Bills': 3}",13,12
+41,2,12:20,34,run,Run,Bills,1,10,25,38,"{'Bears': 7, 'Bills': 3}",13,11
+42,2,11:46,54,pass,Pass Complete,Bills,2,10,38,38,"{'Bears': 7, 'Bills': 3}",0,11
+43,2,10:52,5,pass,Pass Incomplete,Bills,3,10,38,38,"{'Bears': 7, 'Bills': 3}",0,11
+44,2,10:47,48,pass,Pass Complete,Bills,4,10,38,38,"{'Bears': 7, 'Bills': 3}",0,10
+45,2,09:59,9,punt,Punt Touchback,Bills,1,10,38,20,"{'Bears': 7, 'Bills': 3}",0,10
+46,2,09:50,54,pass,Pass Complete,Bears,2,10,20,20,"{'Bears': 7, 'Bills': 3}",0,11
+47,2,08:56,40,pass,Pass Complete,Bears,3,10,20,20,"{'Bears': 7, 'Bills': 3}",0,10
+48,2,08:16,8,pass,Pass Incomplete,Bears,4,10,20,20,"{'Bears': 7, 'Bills': 3}",0,11
+49,2,08:08,5,punt,Punt landed at 100,Bears,1,10,20,0,"{'Bears': 7, 'Bills': 3}",0,11
+50,2,08:03,55,pass,Pass Complete (Big Play),Bills,1,10,0,28,"{'Bears': 7, 'Bills': 3}",28,10
+51,2,07:08,50,pass,Pass Complete (Big Play),Bills,1,10,28,55,"{'Bears': 7, 'Bills': 3}",27,11
+52,2,06:18,36,run,Run,Bills,1,10,55,71,"{'Bears': 7, 'Bills': 3}",16,11
+53,2,05:42,31,run,Run,Bills,1,10,71,85,"{'Bears': 7, 'Bills': 3}",14,10
+54,2,05:11,8,pass,Pass Incomplete,Bills,2,10,85,85,"{'Bears': 7, 'Bills': 3}",0,10
+55,2,05:03,38,pass,Pass Complete,Bills,3,10,85,85,"{'Bears': 7, 'Bills': 3}",0,11
+56,2,04:25,42,pass,Pass Complete (Big Play),Bills,1,10,85,25,"{'Bears': 7, 'Bills': 10}",22,10
+57,2,03:43,41,pass,Pass Complete,Bears,2,10,25,25,"{'Bears': 7, 'Bills': 10}",0,11
+58,2,03:02,45,run,Run,Bears,1,10,25,40,"{'Bears': 7, 'Bills': 10}",15,10
+59,2,02:17,42,pass,Pass Complete,Bears,2,10,40,40,"{'Bears': 7, 'Bills': 10}",0,11
+60,2,01:35,5,pass,Pass Incomplete,Bears,3,10,40,40,"{'Bears': 7, 'Bills': 10}",0,11
+61,2,01:30,7,pass,Pass Incomplete,Bears,4,10,40,40,"{'Bears': 7, 'Bills': 10}",0,11
+62,2,01:23,8,punt,Punt Touchback,Bears,1,10,40,20,"{'Bears': 7, 'Bills': 10}",0,11
+63,2,01:15,8,pass,Pass Incomplete,Bills,2,10,20,20,"{'Bears': 7, 'Bills': 10}",0,11
+64,2,01:07,55,pass,Pass Complete (Big Play),Bills,1,10,20,48,"{'Bears': 7, 'Bills': 10}",28,11
+65,2,00:12,10,pass,Pass Incomplete,Bills,2,10,48,48,"{'Bears': 7, 'Bills': 10}",0,11
+66,2,00:02,9,pass,Pass Incomplete,Bills,3,10,48,48,"{'Bears': 7, 'Bills': 10}",0,11
+67,3,15:00,43,pass,Pass Complete,Bills,4,10,48,48,"{'Bears': 7, 'Bills': 10}",0,11
+68,3,14:17,5,punt,Punt Touchback,Bills,1,10,48,20,"{'Bears': 7, 'Bills': 10}",0,11
+69,3,14:12,5,pass,Pass Incomplete,Bears,2,10,20,20,"{'Bears': 7, 'Bills': 10}",0,11
+70,3,14:07,6,pass,Pass Incomplete,Bears,3,10,20,20,"{'Bears': 7, 'Bills': 10}",0,11
+71,3,14:01,5,pass,Pass Incomplete,Bears,4,10,20,20,"{'Bears': 7, 'Bills': 10}",0,10
+72,3,13:56,8,punt,Punt landed at 99,Bears,1,10,20,1,"{'Bears': 7, 'Bills': 10}",0,11
+73,3,13:48,7,pass,Pass Incomplete,Bills,2,10,1,1,"{'Bears': 7, 'Bills': 10}",0,11
+74,3,13:41,45,run,Run,Bills,1,10,1,14,"{'Bears': 7, 'Bills': 10}",13,11
+75,3,12:56,39,pass,Pass Complete,Bills,2,10,14,14,"{'Bears': 7, 'Bills': 10}",0,10
+76,3,12:17,53,pass,Pass Complete (Big Play),Bills,1,10,14,45,"{'Bears': 7, 'Bills': 10}",31,11
+77,3,11:24,38,pass,Pass Complete,Bills,2,10,45,45,"{'Bears': 7, 'Bills': 10}",0,10
+78,3,10:46,49,pass,Pass Complete,Bills,3,10,45,45,"{'Bears': 7, 'Bills': 10}",0,10
+79,3,09:57,35,pass,Pass Complete,Bills,4,10,45,45,"{'Bears': 7, 'Bills': 10}",0,10
+80,3,09:22,6,punt,Punt Touchback,Bills,1,10,45,20,"{'Bears': 7, 'Bills': 10}",0,11
+81,3,09:16,36,run,Run,Bears,1,10,20,30,"{'Bears': 7, 'Bills': 10}",10,10
+82,3,08:40,41,pass,Pass Complete,Bears,2,10,30,30,"{'Bears': 7, 'Bills': 10}",0,11
+83,3,07:59,38,run,Run,Bears,3,5,30,35,"{'Bears': 7, 'Bills': 10}",5,10
+84,3,07:21,10,pass,Pass Incomplete,Bears,4,5,35,35,"{'Bears': 7, 'Bills': 10}",0,11
+85,3,07:11,5,punt,Punt Touchback,Bears,1,10,35,20,"{'Bears': 7, 'Bills': 10}",0,11
+86,3,07:06,34,run,Run,Bills,1,10,20,31,"{'Bears': 7, 'Bills': 10}",11,11
+87,3,06:32,37,run,Run,Bills,1,10,31,49,"{'Bears': 7, 'Bills': 10}",18,10
+88,3,05:55,10,pass,Pass Incomplete,Bills,2,10,49,49,"{'Bears': 7, 'Bills': 10}",0,11
+89,3,05:45,10,pass,Pass Incomplete,Bills,3,10,49,49,"{'Bears': 7, 'Bills': 10}",0,10
+90,3,05:35,7,pass,Pass Incomplete,Bills,4,10,49,49,"{'Bears': 7, 'Bills': 10}",0,11
+91,3,05:28,8,punt,Punt Touchback,Bills,1,10,49,20,"{'Bears': 7, 'Bills': 10}",0,10
+92,3,05:20,5,pass,Pass Incomplete,Bears,2,10,20,20,"{'Bears': 7, 'Bills': 10}",0,11
+93,3,05:15,43,run,Run,Bears,3,1,20,29,"{'Bears': 7, 'Bills': 10}",9,10
+94,3,04:32,41,run,Run,Bears,1,10,29,42,"{'Bears': 7, 'Bills': 10}",13,12
+95,3,03:51,36,run,Run,Bears,1,10,42,56,"{'Bears': 7, 'Bills': 10}",14,11
+96,3,03:15,39,pass,Pass Complete,Bears,2,10,56,56,"{'Bears': 7, 'Bills': 10}",0,11
+97,3,02:36,41,run,Run,Bears,3,3,56,63,"{'Bears': 7, 'Bills': 10}",7,11
+98,3,01:55,8,pass,Pass Incomplete,Bears,4,3,63,63,"{'Bears': 7, 'Bills': 10}",0,11
+99,3,01:47,10,kick,Field Goal Good,Bears,1,10,63,25,"{'Bears': 10, 'Bills': 10}",0,12
+100,3,01:37,37,run,Run,Bills,1,10,25,42,"{'Bears': 10, 'Bills': 10}",17,10
+101,3,01:00,40,run,Run,Bills,1,10,42,58,"{'Bears': 10, 'Bills': 10}",16,11
+102,3,00:20,33,run,Run,Bills,1,10,58,77,"{'Bears': 10, 'Bills': 10}",19,11
+103,4,15:00,48,pass,Pass Complete,Bills,2,10,77,77,"{'Bears': 10, 'Bills': 10}",0,10
+104,4,14:12,10,pass,Pass Incomplete,Bills,3,10,77,77,"{'Bears': 10, 'Bills': 10}",0,11
+105,4,14:02,6,pass,Pass Incomplete,Bills,4,10,77,77,"{'Bears': 10, 'Bills': 10}",0,11
+106,4,13:56,6,kick,Field Goal Good,Bills,1,10,77,25,"{'Bears': 10, 'Bills': 13}",0,11
+107,4,13:50,6,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 10, 'Bills': 13}",0,11
+108,4,13:44,5,pass,Pass Incomplete,Bears,3,10,25,25,"{'Bears': 10, 'Bills': 13}",0,10
+109,4,13:39,44,run,Run,Bears,1,10,25,37,"{'Bears': 10, 'Bills': 13}",12,11
+110,4,12:55,38,pass,Pass Complete,Bears,2,10,37,37,"{'Bears': 10, 'Bills': 13}",0,10
+111,4,12:17,50,run,Run,Bears,1,10,37,50,"{'Bears': 10, 'Bills': 13}",13,11
+112,4,11:27,35,run,Run,Bears,1,10,50,61,"{'Bears': 10, 'Bills': 13}",11,11
+113,4,10:52,33,run,Run,Bears,1,10,61,79,"{'Bears': 10, 'Bills': 13}",18,11
+114,4,10:19,47,run,Run,Bears,1,10,79,93,"{'Bears': 10, 'Bills': 13}",14,11
+115,4,09:32,34,run,Run,Bears,1,10,93,25,"{'Bears': 17, 'Bills': 13}",10,11
+116,4,08:58,54,pass,Pass Complete,Bills,2,10,25,25,"{'Bears': 17, 'Bills': 13}",0,11
+117,4,08:04,40,run,Run,Bills,1,10,25,36,"{'Bears': 17, 'Bills': 13}",11,11
+118,4,07:24,30,run,Run,Bills,1,10,36,55,"{'Bears': 17, 'Bills': 13}",19,10
+119,4,06:54,43,run,Run,Bills,1,10,55,75,"{'Bears': 17, 'Bills': 13}",20,11
+120,4,06:11,36,run,Run,Bills,1,10,75,90,"{'Bears': 17, 'Bills': 13}",15,11
+121,4,05:35,46,run,Run,Bills,1,10,90,25,"{'Bears': 17, 'Bills': 20}",16,11
+122,4,04:49,38,run,Run,Bears,2,3,25,32,"{'Bears': 17, 'Bills': 20}",7,10
+123,4,04:11,10,pass,Pass Incomplete,Bears,3,3,32,32,"{'Bears': 17, 'Bills': 20}",0,11
+124,4,04:01,35,run,Run,Bears,1,10,32,43,"{'Bears': 17, 'Bills': 20}",11,11
+125,4,03:26,50,pass,Pass Complete,Bears,2,10,43,43,"{'Bears': 17, 'Bills': 20}",0,10
+126,4,02:36,9,pass,Pass Incomplete,Bears,3,10,43,43,"{'Bears': 17, 'Bills': 20}",0,10
+127,4,02:27,7,pass,Pass Incomplete,Bears,4,10,43,43,"{'Bears': 17, 'Bills': 20}",0,10
+128,4,02:20,6,punt,Punt Touchback,Bears,1,10,43,20,"{'Bears': 17, 'Bills': 20}",0,11
+129,4,02:14,49,pass,Pass Complete,Bills,2,10,20,20,"{'Bears': 17, 'Bills': 20}",0,11
+130,4,01:25,41,pass,Pass Complete,Bills,3,10,20,20,"{'Bears': 17, 'Bills': 20}",0,10
+131,4,00:44,48,pass,Pass Complete,Bills,4,10,20,20,"{'Bears': 17, 'Bills': 20}",0,11

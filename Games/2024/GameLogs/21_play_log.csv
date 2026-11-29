@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+2,1,14:53,7,pass,Pass Incomplete,Dolphins,3,10,25,25,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+3,1,14:46,5,pass,Pass Incomplete,Dolphins,4,10,25,25,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+4,1,14:41,10,punt,Punt landed at 97,Dolphins,1,10,25,3,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+5,1,14:31,43,pass,Pass Complete,Jaguars,2,10,3,3,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+6,1,13:48,39,run,Run,Jaguars,1,10,3,22,"{'Dolphins': 0, 'Jaguars': 0}",19,10
+7,1,13:09,39,run,Run,Jaguars,1,10,22,34,"{'Dolphins': 0, 'Jaguars': 0}",12,10
+8,1,12:30,48,run,Run,Jaguars,1,10,34,46,"{'Dolphins': 0, 'Jaguars': 0}",12,11
+9,1,11:42,52,pass,Pass Complete,Jaguars,2,10,46,46,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+10,1,10:50,38,pass,Pass Complete,Jaguars,3,10,46,46,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+11,1,10:12,45,run,Run,Jaguars,4,8,46,48,"{'Dolphins': 0, 'Jaguars': 0}",2,10
+12,1,09:27,5,punt,Punt Touchback,Jaguars,1,10,48,20,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+13,1,09:22,42,run,Run,Dolphins,2,2,20,28,"{'Dolphins': 0, 'Jaguars': 0}",8,10
+14,1,08:40,9,pass,Pass Incomplete,Dolphins,3,2,28,28,"{'Dolphins': 0, 'Jaguars': 0}",0,12
+15,1,08:31,10,pass,Pass Incomplete,Dolphins,4,2,28,28,"{'Dolphins': 0, 'Jaguars': 0}",0,12
+16,1,08:21,45,pass,Pass Complete,Dolphins,1,10,28,72,"{'Dolphins': 0, 'Jaguars': 0}",0,12
+17,1,07:36,6,pass,Pass Incomplete,Jaguars,2,10,72,72,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+18,1,07:30,9,pass,Pass Incomplete,Jaguars,3,10,72,72,"{'Dolphins': 0, 'Jaguars': 0}",0,10
+19,1,07:21,53,pass,Pass Complete,Jaguars,4,10,72,72,"{'Dolphins': 0, 'Jaguars': 0}",0,11
+20,1,06:28,5,kick,Field Goal Good,Jaguars,1,10,72,25,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+21,1,06:23,5,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 0, 'Jaguars': 3}",0,10
+22,1,06:18,41,run,Run,Dolphins,1,10,25,36,"{'Dolphins': 0, 'Jaguars': 3}",11,10
+23,1,05:37,45,run,Run,Dolphins,2,4,36,42,"{'Dolphins': 0, 'Jaguars': 3}",6,11
+24,1,04:52,51,pass,Pass Complete,Dolphins,3,4,42,42,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+25,1,04:01,46,run,Run,Dolphins,4,4,42,42,"{'Dolphins': 0, 'Jaguars': 3}",0,12
+26,1,03:15,5,punt,Punt Touchback,Dolphins,1,10,42,20,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+27,1,03:10,44,pass,Pass Complete,Jaguars,2,10,20,20,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+28,1,02:26,9,pass,Pass Incomplete,Jaguars,3,10,20,20,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+29,1,02:17,47,pass,Pass Complete,Jaguars,4,10,20,20,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+30,1,01:30,9,punt,Punt landed at 85,Jaguars,1,10,20,15,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+31,1,01:21,37,pass,Pass Complete (Big Play),Dolphins,1,10,15,41,"{'Dolphins': 0, 'Jaguars': 3}",26,11
+32,1,00:44,31,run,Run,Dolphins,1,10,41,56,"{'Dolphins': 0, 'Jaguars': 3}",15,11
+33,1,00:13,45,pass,Pass Complete (Big Play),Dolphins,1,10,56,76,"{'Dolphins': 0, 'Jaguars': 3}",20,10
+34,2,15:00,43,pass,Pass Complete,Dolphins,2,10,76,76,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+35,2,14:17,40,run,Run,Dolphins,3,5,76,81,"{'Dolphins': 0, 'Jaguars': 3}",5,11
+36,2,13:37,8,pass,Pass Incomplete,Dolphins,4,5,81,81,"{'Dolphins': 0, 'Jaguars': 3}",0,11
+37,2,13:29,10,kick,Field Goal Good,Dolphins,1,10,81,25,"{'Dolphins': 3, 'Jaguars': 3}",0,11
+38,2,13:19,10,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Dolphins': 3, 'Jaguars': 3}",0,11
+39,2,13:09,7,pass,Pass Incomplete,Jaguars,3,10,25,25,"{'Dolphins': 3, 'Jaguars': 3}",0,10
+40,2,13:02,34,run,Run,Jaguars,1,10,25,36,"{'Dolphins': 3, 'Jaguars': 3}",11,10
+41,2,12:28,36,pass,Pass Complete (Big Play),Jaguars,1,10,36,58,"{'Dolphins': 3, 'Jaguars': 3}",22,11
+42,2,11:52,37,run,Run,Jaguars,1,10,58,70,"{'Dolphins': 3, 'Jaguars': 3}",12,10
+43,2,11:15,10,pass,Pass Incomplete,Jaguars,2,10,70,70,"{'Dolphins': 3, 'Jaguars': 3}",0,11
+44,2,11:05,48,pass,Pass Complete,Jaguars,3,10,70,70,"{'Dolphins': 3, 'Jaguars': 3}",0,11
+45,2,10:17,49,run,Run,Jaguars,4,1,70,79,"{'Dolphins': 3, 'Jaguars': 3}",9,11
+46,2,09:28,43,run,Run,Jaguars,1,10,79,92,"{'Dolphins': 3, 'Jaguars': 3}",13,11
+47,2,08:45,44,run,Run,Jaguars,1,10,92,25,"{'Dolphins': 3, 'Jaguars': 10}",11,11
+48,2,08:01,8,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 3, 'Jaguars': 10}",0,11
+49,2,07:53,48,run,Run,Dolphins,1,10,25,36,"{'Dolphins': 3, 'Jaguars': 10}",11,10
+50,2,07:05,42,pass,Pass Complete,Dolphins,2,10,36,36,"{'Dolphins': 3, 'Jaguars': 10}",0,11
+51,2,06:23,40,run,Run,Dolphins,3,5,36,41,"{'Dolphins': 3, 'Jaguars': 10}",5,10
+52,2,05:43,37,pass,Pass Complete,Dolphins,4,5,41,41,"{'Dolphins': 3, 'Jaguars': 10}",0,11
+53,2,05:06,5,punt,Punt Touchback,Dolphins,1,10,41,20,"{'Dolphins': 3, 'Jaguars': 10}",0,11
+54,2,05:01,10,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Dolphins': 3, 'Jaguars': 10}",0,11
+55,2,04:51,46,pass,Pass Complete (Big Play),Jaguars,1,10,20,45,"{'Dolphins': 3, 'Jaguars': 10}",25,11
+56,2,04:05,42,pass,Pass Complete (Big Play),Jaguars,1,10,45,73,"{'Dolphins': 3, 'Jaguars': 10}",28,11
+57,2,03:23,50,pass,Pass Complete,Jaguars,2,10,73,73,"{'Dolphins': 3, 'Jaguars': 10}",0,10
+58,2,02:33,47,pass,Pass Complete,Jaguars,3,10,73,73,"{'Dolphins': 3, 'Jaguars': 10}",0,11
+59,2,01:46,33,run,Run,Jaguars,1,10,73,83,"{'Dolphins': 3, 'Jaguars': 10}",10,10
+60,2,01:13,47,run,Run,Jaguars,2,1,83,92,"{'Dolphins': 3, 'Jaguars': 10}",9,11
+61,2,00:26,30,run,Run,Jaguars,1,10,92,25,"{'Dolphins': 3, 'Jaguars': 17}",10,11
+62,3,15:00,36,run,Run,Dolphins,2,1,25,34,"{'Dolphins': 3, 'Jaguars': 17}",9,11
+63,3,14:24,6,pass,Pass Incomplete,Dolphins,3,1,34,34,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+64,3,14:18,6,pass,Pass Incomplete,Dolphins,4,1,34,34,"{'Dolphins': 3, 'Jaguars': 17}",0,12
+65,3,14:12,41,run,Run,Dolphins,1,10,34,42,"{'Dolphins': 3, 'Jaguars': 17}",8,12
+66,3,13:31,47,pass,Pass Complete,Dolphins,2,10,42,42,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+67,3,12:44,44,pass,Pass Complete,Dolphins,3,10,42,42,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+68,3,12:00,40,pass,Pass Complete (Big Play),Dolphins,1,10,42,62,"{'Dolphins': 3, 'Jaguars': 17}",20,11
+69,3,11:20,9,pass,Pass Incomplete,Dolphins,2,10,62,62,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+70,3,11:11,51,pass,Pass Complete,Dolphins,1,10,62,75,"{'Dolphins': 3, 'Jaguars': 17}",13,11
+71,3,10:20,43,pass,Pass Complete,Dolphins,2,10,75,75,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+72,3,09:37,42,pass,Pass Complete,Dolphins,3,10,75,75,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+73,3,08:55,9,pass,Pass Incomplete,Dolphins,4,10,75,75,"{'Dolphins': 3, 'Jaguars': 17}",0,11
+74,3,08:46,9,kick,Field Goal Good,Dolphins,1,10,75,25,"{'Dolphins': 6, 'Jaguars': 17}",0,11
+75,3,08:37,50,run,Run,Jaguars,1,10,25,35,"{'Dolphins': 6, 'Jaguars': 17}",10,11
+76,3,07:47,37,pass,Pass Complete,Jaguars,2,8,35,37,"{'Dolphins': 6, 'Jaguars': 17}",2,11
+77,3,07:10,10,pass,Pass Incomplete,Jaguars,3,8,37,37,"{'Dolphins': 6, 'Jaguars': 17}",0,11
+78,3,07:00,55,pass,Pass Complete,Jaguars,4,7,37,38,"{'Dolphins': 6, 'Jaguars': 17}",1,11
+79,3,06:05,5,punt,Punt Touchback,Jaguars,1,10,38,20,"{'Dolphins': 6, 'Jaguars': 17}",0,11
+80,3,06:00,34,run,Run,Dolphins,2,4,20,26,"{'Dolphins': 6, 'Jaguars': 17}",6,10
+81,3,05:26,7,pass,Pass Incomplete,Dolphins,3,4,26,26,"{'Dolphins': 6, 'Jaguars': 17}",0,11
+82,3,05:19,6,pass,Pass Incomplete,Dolphins,4,4,26,26,"{'Dolphins': 6, 'Jaguars': 17}",0,12
+83,3,05:13,9,punt,Punt Touchback,Dolphins,1,10,26,20,"{'Dolphins': 6, 'Jaguars': 17}",0,11
+84,3,05:04,45,pass,Pass Complete,Jaguars,2,10,20,20,"{'Dolphins': 6, 'Jaguars': 17}",0,11
+85,3,04:19,8,pass,Pass Incomplete,Jaguars,3,10,20,20,"{'Dolphins': 6, 'Jaguars': 17}",0,10
+86,3,04:11,40,pass,Pass Complete (Big Play),Jaguars,1,10,20,50,"{'Dolphins': 6, 'Jaguars': 17}",30,11
+87,3,03:31,35,run,Run,Jaguars,2,3,50,57,"{'Dolphins': 6, 'Jaguars': 17}",7,11
+88,3,02:56,8,pass,Pass Incomplete,Jaguars,3,3,57,57,"{'Dolphins': 6, 'Jaguars': 17}",0,12
+89,3,02:48,7,pass,Pass Incomplete,Jaguars,4,3,57,57,"{'Dolphins': 6, 'Jaguars': 17}",0,12
+90,3,02:41,8,kick,Field Goal Good,Jaguars,1,10,57,25,"{'Dolphins': 6, 'Jaguars': 20}",0,22
+91,3,02:33,43,run,Run,Dolphins,2,6,25,29,"{'Dolphins': 6, 'Jaguars': 20}",4,11
+92,3,01:50,43,pass,Pass Complete,Dolphins,3,6,29,29,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+93,3,01:07,50,pass,Pass Complete,Dolphins,4,6,29,29,"{'Dolphins': 6, 'Jaguars': 20}",0,12
+94,3,00:17,8,punt,Punt Touchback,Dolphins,1,10,29,20,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+95,3,00:09,47,pass,Pass Complete,Jaguars,2,4,20,26,"{'Dolphins': 6, 'Jaguars': 20}",6,11
+96,4,15:00,52,pass,Pass Complete,Jaguars,3,4,26,26,"{'Dolphins': 6, 'Jaguars': 20}",0,12
+97,4,14:08,10,pass,Pass Incomplete,Jaguars,4,4,26,26,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+98,4,13:58,7,punt,Punt landed at 91,Jaguars,1,10,26,9,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+99,4,13:51,7,pass,Pass Incomplete,Dolphins,2,10,9,9,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+100,4,13:44,42,pass,Pass Complete,Dolphins,3,10,9,9,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+101,4,13:02,50,run,Run,Dolphins,1,10,9,21,"{'Dolphins': 6, 'Jaguars': 20}",12,10
+102,4,12:12,9,pass,Pass Incomplete,Dolphins,2,10,21,21,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+103,4,12:03,5,pass,Pass Incomplete,Dolphins,3,10,21,21,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+104,4,11:58,49,run,Run,Dolphins,4,4,21,27,"{'Dolphins': 6, 'Jaguars': 20}",6,11
+105,4,11:09,7,punt,Punt landed at 97,Dolphins,1,10,27,3,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+106,4,11:02,30,run,Run,Jaguars,2,3,3,10,"{'Dolphins': 6, 'Jaguars': 20}",7,10
+107,4,10:32,10,pass,Pass Incomplete,Jaguars,3,3,10,10,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+108,4,10:22,49,run,Run,Jaguars,1,10,10,22,"{'Dolphins': 6, 'Jaguars': 20}",12,12
+109,4,09:33,37,run,Run,Jaguars,2,5,22,27,"{'Dolphins': 6, 'Jaguars': 20}",5,10
+110,4,08:56,41,run,Run,Jaguars,1,10,27,34,"{'Dolphins': 6, 'Jaguars': 20}",7,11
+111,4,08:15,39,run,Run,Jaguars,1,10,34,45,"{'Dolphins': 6, 'Jaguars': 20}",11,11
+112,4,07:36,10,pass,Pass Incomplete,Jaguars,2,10,45,45,"{'Dolphins': 6, 'Jaguars': 20}",0,10
+113,4,07:26,43,run,Run,Jaguars,1,10,45,64,"{'Dolphins': 6, 'Jaguars': 20}",19,10
+114,4,06:43,8,pass,Pass Incomplete,Jaguars,2,10,64,64,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+115,4,06:35,45,pass,Pass Complete,Jaguars,3,8,64,66,"{'Dolphins': 6, 'Jaguars': 20}",2,10
+116,4,05:50,48,run,Run,Jaguars,1,10,66,74,"{'Dolphins': 6, 'Jaguars': 20}",8,11
+117,4,05:02,32,run,Run,Jaguars,1,10,74,92,"{'Dolphins': 6, 'Jaguars': 20}",18,10
+118,4,04:30,7,pass,Pass Incomplete,Jaguars,2,10,92,92,"{'Dolphins': 6, 'Jaguars': 20}",0,11
+119,4,04:23,10,pass,Pass Incomplete,Jaguars,3,10,92,92,"{'Dolphins': 6, 'Jaguars': 20}",0,10
+120,4,04:13,5,pass,Pass Incomplete,Jaguars,4,10,92,92,"{'Dolphins': 6, 'Jaguars': 20}",0,10
+121,4,04:08,9,kick,Field Goal Good,Jaguars,1,10,92,25,"{'Dolphins': 6, 'Jaguars': 23}",0,11
+122,4,03:59,47,run,Run,Dolphins,1,10,25,37,"{'Dolphins': 6, 'Jaguars': 23}",12,10
+123,4,03:12,49,pass,Pass Complete,Dolphins,2,10,37,37,"{'Dolphins': 6, 'Jaguars': 23}",0,11
+124,4,02:23,6,pass,Pass Incomplete,Dolphins,3,10,37,37,"{'Dolphins': 6, 'Jaguars': 23}",0,11
+125,4,02:17,33,run,Run,Dolphins,1,10,37,47,"{'Dolphins': 6, 'Jaguars': 23}",10,10
+126,4,01:44,39,pass,Pass Complete,Dolphins,2,10,47,47,"{'Dolphins': 6, 'Jaguars': 23}",0,10
+127,4,01:05,7,pass,Pass Incomplete,Dolphins,3,10,47,47,"{'Dolphins': 6, 'Jaguars': 23}",0,11
+128,4,00:58,35,run,Run,Dolphins,1,10,47,59,"{'Dolphins': 6, 'Jaguars': 23}",12,11
+129,4,00:23,46,run,Run,Dolphins,1,10,59,70,"{'Dolphins': 6, 'Jaguars': 23}",11,11

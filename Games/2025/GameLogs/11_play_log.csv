@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Patriots': 0}",0,10
+2,1,14:53,32,run,Run,Packers,1,10,25,49,"{'Packers': 0, 'Patriots': 0}",24,10
+3,1,14:21,5,pass,Pass Incomplete,Packers,2,10,49,49,"{'Packers': 0, 'Patriots': 0}",0,10
+4,1,14:16,5,pass,Pass Incomplete,Packers,3,10,49,49,"{'Packers': 0, 'Patriots': 0}",0,11
+5,1,14:11,8,pass,Pass Incomplete,Packers,4,10,49,49,"{'Packers': 0, 'Patriots': 0}",0,11
+6,1,14:03,9,punt,Punt Touchback,Packers,1,10,49,20,"{'Packers': 0, 'Patriots': 0}",0,11
+7,1,13:54,30,run,Run,Patriots,1,10,20,32,"{'Packers': 0, 'Patriots': 0}",12,10
+8,1,13:24,9,pass,Pass Incomplete,Patriots,2,10,32,32,"{'Packers': 0, 'Patriots': 0}",0,11
+9,1,13:15,44,run,Run,Patriots,3,2,32,40,"{'Packers': 0, 'Patriots': 0}",8,11
+10,1,12:31,35,run,Run,Patriots,1,10,40,48,"{'Packers': 0, 'Patriots': 0}",8,11
+11,1,11:56,49,pass,Pass Complete,Patriots,2,10,48,48,"{'Packers': 0, 'Patriots': 0}",0,10
+12,1,11:07,37,pass,Pass Complete,Patriots,3,10,48,48,"{'Packers': 0, 'Patriots': 0}",0,11
+13,1,10:30,35,pass,Pass Complete,Patriots,4,10,48,48,"{'Packers': 0, 'Patriots': 0}",0,10
+14,1,09:55,10,punt,Punt Touchback,Patriots,1,10,48,20,"{'Packers': 0, 'Patriots': 0}",0,11
+15,1,09:45,9,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 0, 'Patriots': 0}",0,11
+16,1,09:36,6,pass,Pass Incomplete,Packers,3,10,20,20,"{'Packers': 0, 'Patriots': 0}",0,11
+17,1,09:30,8,pass,Pass Incomplete,Packers,4,10,20,20,"{'Packers': 0, 'Patriots': 0}",0,10
+18,1,09:22,9,punt,Punt Touchback,Packers,1,10,20,20,"{'Packers': 0, 'Patriots': 0}",0,11
+19,1,09:13,6,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Packers': 0, 'Patriots': 0}",0,11
+20,1,09:07,40,run,Run,Patriots,1,10,20,31,"{'Packers': 0, 'Patriots': 0}",11,11
+21,1,08:27,52,pass,Pass Complete,Patriots,2,10,31,31,"{'Packers': 0, 'Patriots': 0}",0,11
+22,1,07:35,6,pass,Pass Incomplete,Patriots,3,10,31,31,"{'Packers': 0, 'Patriots': 0}",0,11
+23,1,07:29,37,run,Run,Patriots,1,10,31,42,"{'Packers': 0, 'Patriots': 0}",11,11
+24,1,06:52,9,pass,Pass Incomplete,Patriots,2,10,42,42,"{'Packers': 0, 'Patriots': 0}",0,11
+25,1,06:43,5,pass,Pass Incomplete,Patriots,3,10,42,42,"{'Packers': 0, 'Patriots': 0}",0,11
+26,1,06:38,46,pass,Pass Complete,Patriots,4,10,42,42,"{'Packers': 0, 'Patriots': 0}",0,10
+27,1,05:52,7,punt,Punt Touchback,Patriots,1,10,42,20,"{'Packers': 0, 'Patriots': 0}",0,11
+28,1,05:45,9,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 0, 'Patriots': 0}",0,11
+29,1,05:36,49,run,Run,Packers,1,10,20,33,"{'Packers': 0, 'Patriots': 0}",13,10
+30,1,04:47,46,pass,Pass Complete,Packers,2,10,33,33,"{'Packers': 0, 'Patriots': 0}",0,11
+31,1,04:01,44,run,Run,Packers,1,10,33,44,"{'Packers': 0, 'Patriots': 0}",11,11
+32,1,03:17,8,pass,Pass Incomplete,Packers,2,10,44,44,"{'Packers': 0, 'Patriots': 0}",0,10
+33,1,03:09,42,run,Run,Packers,1,10,44,60,"{'Packers': 0, 'Patriots': 0}",16,11
+34,1,02:27,39,run,Run,Packers,1,10,60,77,"{'Packers': 0, 'Patriots': 0}",17,11
+35,1,01:48,43,pass,Pass Complete,Packers,2,10,77,77,"{'Packers': 0, 'Patriots': 0}",0,11
+36,1,01:05,48,pass,Pass Complete,Packers,3,10,77,77,"{'Packers': 0, 'Patriots': 0}",0,11
+37,1,00:17,45,pass,Pass Complete,Packers,4,6,77,81,"{'Packers': 0, 'Patriots': 0}",4,10
+38,2,15:00,5,kick,Field Goal Good,Packers,1,10,81,25,"{'Packers': 3, 'Patriots': 0}",0,11
+39,2,14:55,35,pass,Pass Complete,Patriots,2,10,25,25,"{'Packers': 3, 'Patriots': 0}",0,11
+40,2,14:20,42,run,Run,Patriots,1,10,25,37,"{'Packers': 3, 'Patriots': 0}",12,11
+41,2,13:38,40,run,Run,Patriots,2,3,37,44,"{'Packers': 3, 'Patriots': 0}",7,11
+42,2,12:58,47,run,Run,Patriots,1,10,44,55,"{'Packers': 3, 'Patriots': 0}",11,11
+43,2,12:11,40,run,Run,Patriots,2,1,55,64,"{'Packers': 3, 'Patriots': 0}",9,11
+44,2,11:31,46,pass,Pass Complete,Patriots,3,1,64,64,"{'Packers': 3, 'Patriots': 0}",0,11
+45,2,10:45,6,pass,Pass Incomplete,Patriots,4,1,64,64,"{'Packers': 3, 'Patriots': 0}",0,11
+46,2,10:39,6,pass,Pass Incomplete,Patriots,1,10,64,36,"{'Packers': 3, 'Patriots': 0}",0,11
+47,2,10:33,49,pass,Pass Complete,Packers,2,10,36,36,"{'Packers': 3, 'Patriots': 0}",0,11
+48,2,09:44,9,pass,Pass Incomplete,Packers,3,10,36,36,"{'Packers': 3, 'Patriots': 0}",0,11
+49,2,09:35,39,run,Run,Packers,1,10,36,49,"{'Packers': 3, 'Patriots': 0}",13,10
+50,2,08:56,49,run,Run,Packers,1,10,49,65,"{'Packers': 3, 'Patriots': 0}",16,10
+51,2,08:07,5,pass,Pass Incomplete,Packers,2,10,65,65,"{'Packers': 3, 'Patriots': 0}",0,11
+52,2,08:02,53,pass,Pass Complete,Packers,3,10,65,65,"{'Packers': 3, 'Patriots': 0}",0,11
+53,2,07:09,7,pass,Pass Incomplete,Packers,4,10,65,65,"{'Packers': 3, 'Patriots': 0}",0,11
+54,2,07:02,9,kick,Field Goal Missed,Packers,1,10,65,25,"{'Packers': 3, 'Patriots': 0}",0,11
+55,2,06:53,42,pass,Pass Complete,Patriots,2,10,25,25,"{'Packers': 3, 'Patriots': 0}",0,11
+56,2,06:11,31,run,Run,Patriots,3,1,25,34,"{'Packers': 3, 'Patriots': 0}",9,11
+57,2,05:40,46,pass,Pass Complete,Patriots,4,1,34,34,"{'Packers': 3, 'Patriots': 0}",0,22
+58,2,04:54,37,pass,Pass Complete,Patriots,1,10,34,66,"{'Packers': 3, 'Patriots': 0}",0,11
+59,2,04:17,7,pass,Pass Incomplete,Packers,2,10,66,66,"{'Packers': 3, 'Patriots': 0}",0,11
+60,2,04:10,6,pass,Pass Incomplete,Packers,3,10,66,66,"{'Packers': 3, 'Patriots': 0}",0,10
+61,2,04:04,40,pass,Pass Complete,Packers,4,10,66,66,"{'Packers': 3, 'Patriots': 0}",0,10
+62,2,03:24,5,kick,Field Goal Good,Packers,1,10,66,25,"{'Packers': 6, 'Patriots': 0}",0,11
+63,2,03:19,48,pass,Pass Complete (Big Play),Patriots,1,10,25,55,"{'Packers': 6, 'Patriots': 0}",30,11
+64,2,02:31,45,pass,Pass Complete,Patriots,2,10,55,55,"{'Packers': 6, 'Patriots': 0}",0,11
+65,2,01:46,6,pass,Pass Incomplete,Patriots,3,10,55,55,"{'Packers': 6, 'Patriots': 0}",0,11
+66,2,01:40,5,pass,Pass Incomplete,Patriots,4,10,55,55,"{'Packers': 6, 'Patriots': 0}",0,11
+67,2,01:35,7,kick,Field Goal Good,Patriots,1,10,55,25,"{'Packers': 6, 'Patriots': 3}",0,11
+68,2,01:28,7,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 6, 'Patriots': 3}",0,10
+69,2,01:21,10,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 6, 'Patriots': 3}",0,11
+70,2,01:11,41,run,Run,Packers,4,2,25,33,"{'Packers': 6, 'Patriots': 3}",8,11
+71,2,00:30,9,pass,Pass Incomplete,Packers,1,10,33,67,"{'Packers': 6, 'Patriots': 3}",0,22
+72,2,00:21,7,pass,Pass Incomplete,Patriots,2,10,67,67,"{'Packers': 6, 'Patriots': 3}",0,11
+73,2,00:14,50,run,Run,Patriots,1,10,67,79,"{'Packers': 6, 'Patriots': 3}",12,10
+74,3,15:00,42,run,Run,Patriots,1,10,79,94,"{'Packers': 6, 'Patriots': 3}",15,11
+75,3,14:18,46,pass,Pass Complete,Patriots,2,10,94,94,"{'Packers': 6, 'Patriots': 3}",0,11
+76,3,13:32,30,run,Run,Patriots,1,10,94,25,"{'Packers': 6, 'Patriots': 10}",6,10
+77,3,13:02,39,run,Run,Packers,1,10,25,43,"{'Packers': 6, 'Patriots': 10}",18,11
+78,3,12:23,8,pass,Pass Incomplete,Packers,2,10,43,43,"{'Packers': 6, 'Patriots': 10}",0,11
+79,3,12:15,48,pass,Pass Complete,Packers,3,10,43,43,"{'Packers': 6, 'Patriots': 10}",0,11
+80,3,11:27,52,pass,Pass Complete,Packers,4,10,43,43,"{'Packers': 6, 'Patriots': 10}",0,11
+81,3,10:35,8,punt,Punt Touchback,Packers,1,10,43,20,"{'Packers': 6, 'Patriots': 10}",0,11
+82,3,10:27,49,run,Run,Patriots,2,4,20,26,"{'Packers': 6, 'Patriots': 10}",6,11
+83,3,09:38,44,pass,Pass Complete,Patriots,3,4,26,26,"{'Packers': 6, 'Patriots': 10}",0,11
+84,3,08:54,10,pass,Pass Incomplete,Patriots,4,4,26,26,"{'Packers': 6, 'Patriots': 10}",0,12
+85,3,08:44,7,punt,Punt Touchback,Patriots,1,10,26,20,"{'Packers': 6, 'Patriots': 10}",0,11
+86,3,08:37,40,run,Run,Packers,1,10,20,30,"{'Packers': 6, 'Patriots': 10}",10,11
+87,3,07:57,35,pass,Pass Complete,Packers,2,10,30,30,"{'Packers': 6, 'Patriots': 10}",0,11
+88,3,07:22,44,run,Run,Packers,1,10,30,48,"{'Packers': 6, 'Patriots': 10}",18,11
+89,3,06:38,52,pass,Pass Complete (Big Play),Packers,1,10,48,73,"{'Packers': 6, 'Patriots': 10}",25,11
+90,3,05:46,40,pass,Pass Complete,Packers,2,5,73,78,"{'Packers': 6, 'Patriots': 10}",5,11
+91,3,05:06,46,pass,Pass Complete,Packers,3,5,78,78,"{'Packers': 6, 'Patriots': 10}",0,11
+92,3,04:20,10,pass,Pass Incomplete,Packers,4,5,78,78,"{'Packers': 6, 'Patriots': 10}",0,11
+93,3,04:10,6,kick,Field Goal Missed,Packers,1,10,78,25,"{'Packers': 6, 'Patriots': 10}",0,11
+94,3,04:04,9,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Packers': 6, 'Patriots': 10}",0,11
+95,3,03:55,7,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Packers': 6, 'Patriots': 10}",0,11
+96,3,03:48,8,pass,Pass Incomplete,Patriots,4,10,25,25,"{'Packers': 6, 'Patriots': 10}",0,11
+97,3,03:40,5,punt,Punt Touchback,Patriots,1,10,25,20,"{'Packers': 6, 'Patriots': 10}",0,10
+98,3,03:35,5,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 6, 'Patriots': 10}",0,11
+99,3,03:30,53,pass,Pass Complete,Packers,3,10,20,20,"{'Packers': 6, 'Patriots': 10}",0,11
+100,3,02:37,40,run,Run,Packers,1,10,20,33,"{'Packers': 6, 'Patriots': 10}",13,11
+101,3,01:57,42,pass,Pass Complete,Packers,2,9,33,34,"{'Packers': 6, 'Patriots': 10}",1,11
+102,3,01:15,44,pass,Pass Complete,Packers,3,3,34,40,"{'Packers': 6, 'Patriots': 10}",6,11
+103,3,00:31,52,pass,Pass Complete (Big Play),Packers,1,10,40,65,"{'Packers': 6, 'Patriots': 10}",25,11
+104,4,15:00,8,pass,Pass Incomplete,Packers,2,10,65,65,"{'Packers': 6, 'Patriots': 10}",0,11
+105,4,14:52,9,pass,Pass Incomplete,Packers,3,10,65,65,"{'Packers': 6, 'Patriots': 10}",0,10
+106,4,14:43,42,run,Run,Packers,1,10,65,79,"{'Packers': 6, 'Patriots': 10}",14,11
+107,4,14:01,47,run,Run,Packers,1,10,79,98,"{'Packers': 6, 'Patriots': 10}",19,11
+108,4,13:14,39,run,Run,Packers,1,10,98,25,"{'Packers': 13, 'Patriots': 10}",18,10
+109,4,12:35,46,pass,Pass Complete,Patriots,2,10,25,25,"{'Packers': 13, 'Patriots': 10}",0,10
+110,4,11:49,9,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Packers': 13, 'Patriots': 10}",0,11
+111,4,11:40,35,run,Run,Patriots,1,10,25,36,"{'Packers': 13, 'Patriots': 10}",11,11
+112,4,11:05,30,run,Run,Patriots,1,10,36,47,"{'Packers': 13, 'Patriots': 10}",11,11
+113,4,10:35,33,run,Run,Patriots,2,1,47,56,"{'Packers': 13, 'Patriots': 10}",9,11
+114,4,10:02,44,pass,Pass Complete,Patriots,3,1,56,56,"{'Packers': 13, 'Patriots': 10}",0,11
+115,4,09:18,41,pass,Pass Complete (Big Play),Patriots,1,10,56,84,"{'Packers': 13, 'Patriots': 10}",28,22
+116,4,08:37,41,run,Run,Patriots,2,5,84,89,"{'Packers': 13, 'Patriots': 10}",5,11
+117,4,07:56,44,run,Run,Patriots,1,10,89,25,"{'Packers': 13, 'Patriots': 17}",15,11
+118,4,07:12,34,run,Run,Packers,1,10,25,40,"{'Packers': 13, 'Patriots': 17}",15,10
+119,4,06:38,41,pass,Pass Complete,Packers,2,10,40,40,"{'Packers': 13, 'Patriots': 17}",0,11
+120,4,05:57,39,run,Run,Packers,1,10,40,57,"{'Packers': 13, 'Patriots': 17}",17,11
+121,4,05:18,6,pass,Pass Incomplete,Packers,2,10,57,57,"{'Packers': 13, 'Patriots': 17}",0,11
+122,4,05:12,7,pass,Pass Incomplete,Packers,3,10,57,57,"{'Packers': 13, 'Patriots': 17}",0,11
+123,4,05:05,7,pass,Pass Incomplete,Packers,4,10,57,57,"{'Packers': 13, 'Patriots': 17}",0,11
+124,4,04:58,6,kick,Field Goal Missed,Packers,1,10,57,25,"{'Packers': 13, 'Patriots': 17}",0,11
+125,4,04:52,31,run,Run,Patriots,2,2,25,33,"{'Packers': 13, 'Patriots': 17}",8,10
+126,4,04:21,41,run,Run,Patriots,1,10,33,53,"{'Packers': 13, 'Patriots': 17}",20,22
+127,4,03:40,46,run,Run,Patriots,2,2,53,61,"{'Packers': 13, 'Patriots': 17}",8,10
+128,4,02:54,5,pass,Pass Incomplete,Patriots,3,2,61,61,"{'Packers': 13, 'Patriots': 17}",0,12
+129,4,02:49,7,pass,Pass Incomplete,Patriots,4,2,61,61,"{'Packers': 13, 'Patriots': 17}",0,22
+130,4,02:42,48,pass,Pass Complete,Patriots,1,10,61,38,"{'Packers': 13, 'Patriots': 17}",1,11
+131,4,01:54,36,run,Run,Packers,1,10,38,50,"{'Packers': 13, 'Patriots': 17}",12,11
+132,4,01:18,40,run,Run,Packers,1,10,50,70,"{'Packers': 13, 'Patriots': 17}",20,10
+133,4,00:38,46,run,Run,Packers,2,3,70,77,"{'Packers': 13, 'Patriots': 17}",7,11

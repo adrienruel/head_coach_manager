@@ -1,0 +1,124 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 0, 'Titans': 0}",0,11
+2,1,14:50,42,run,Run,Colts,3,1,25,34,"{'Colts': 0, 'Titans': 0}",9,10
+3,1,14:08,8,pass,Pass Incomplete,Colts,4,1,34,34,"{'Colts': 0, 'Titans': 0}",0,22
+4,1,14:00,7,pass,Pass Incomplete,Colts,1,10,34,66,"{'Colts': 0, 'Titans': 0}",0,12
+5,1,13:53,47,run,Run,Titans,1,10,66,77,"{'Colts': 0, 'Titans': 0}",11,11
+6,1,13:06,52,pass,Pass Complete,Titans,2,10,77,77,"{'Colts': 0, 'Titans': 0}",0,11
+7,1,12:14,36,pass,Pass Complete,Titans,3,10,77,77,"{'Colts': 0, 'Titans': 0}",0,11
+8,1,11:38,33,run,Run,Titans,1,10,77,88,"{'Colts': 0, 'Titans': 0}",11,11
+9,1,11:05,40,run,Run,Titans,1,10,88,98,"{'Colts': 0, 'Titans': 0}",10,11
+10,1,10:25,36,pass,Pass Complete,Titans,2,10,98,98,"{'Colts': 0, 'Titans': 0}",0,11
+11,1,09:49,9,pass,Pass Incomplete,Titans,3,10,98,98,"{'Colts': 0, 'Titans': 0}",0,11
+12,1,09:40,47,run,Run,Titans,1,10,98,25,"{'Colts': 0, 'Titans': 7}",11,11
+13,1,08:53,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 0, 'Titans': 7}",0,10
+14,1,08:43,37,run,Run,Colts,1,10,25,42,"{'Colts': 0, 'Titans': 7}",17,10
+15,1,08:06,43,run,Run,Colts,1,10,42,55,"{'Colts': 0, 'Titans': 7}",13,11
+16,1,07:23,50,pass,Pass Complete,Colts,2,10,55,55,"{'Colts': 0, 'Titans': 7}",0,11
+17,1,06:33,40,run,Run,Colts,1,10,55,71,"{'Colts': 0, 'Titans': 7}",16,11
+18,1,05:53,48,pass,Pass Complete,Colts,2,6,71,75,"{'Colts': 0, 'Titans': 7}",4,11
+19,1,05:05,40,pass,Pass Complete,Colts,3,6,75,75,"{'Colts': 0, 'Titans': 7}",0,12
+20,1,04:25,52,pass,Pass Complete,Colts,4,6,75,75,"{'Colts': 0, 'Titans': 7}",0,11
+21,1,03:33,7,kick,Field Goal Missed,Colts,1,10,75,25,"{'Colts': 0, 'Titans': 7}",0,11
+22,1,03:26,48,run,Run,Titans,2,2,25,33,"{'Colts': 0, 'Titans': 7}",8,11
+23,1,02:38,44,run,Run,Titans,1,10,33,41,"{'Colts': 0, 'Titans': 7}",8,11
+24,1,01:54,34,run,Run,Titans,2,2,41,49,"{'Colts': 0, 'Titans': 7}",8,11
+25,1,01:20,41,pass,Pass Complete,Titans,3,2,49,49,"{'Colts': 0, 'Titans': 7}",0,12
+26,1,00:39,36,run,Run,Titans,1,10,49,57,"{'Colts': 0, 'Titans': 7}",8,12
+27,1,00:03,32,run,Run,Titans,1,10,57,67,"{'Colts': 0, 'Titans': 7}",10,10
+28,2,15:00,10,pass,Pass Incomplete,Titans,2,10,67,67,"{'Colts': 0, 'Titans': 7}",0,11
+29,2,14:50,38,run,Run,Titans,3,5,67,72,"{'Colts': 0, 'Titans': 7}",5,11
+30,2,14:12,43,run,Run,Titans,1,10,72,79,"{'Colts': 0, 'Titans': 7}",7,11
+31,2,13:29,49,run,Run,Titans,2,10,79,79,"{'Colts': 0, 'Titans': 7}",0,11
+32,2,12:40,37,pass,Pass Complete,Titans,3,8,79,81,"{'Colts': 0, 'Titans': 7}",2,11
+33,2,12:03,44,run,Run,Titans,1,10,81,90,"{'Colts': 0, 'Titans': 7}",9,12
+34,2,11:19,30,run,Run,Titans,2,5,90,95,"{'Colts': 0, 'Titans': 7}",5,11
+35,2,10:49,39,run,Run,Titans,3,4,95,96,"{'Colts': 0, 'Titans': 7}",1,12
+36,2,10:10,46,run,Run,Titans,4,6,96,94,"{'Colts': 0, 'Titans': 7}",-2,12
+37,2,09:24,8,kick,Field Goal Missed,Titans,1,10,94,25,"{'Colts': 0, 'Titans': 7}",0,11
+38,2,09:16,44,pass,Pass Complete,Colts,2,2,25,33,"{'Colts': 0, 'Titans': 7}",8,11
+39,2,08:32,32,run,Run,Colts,1,10,33,42,"{'Colts': 0, 'Titans': 7}",9,12
+40,2,08:00,53,pass,Pass Complete,Colts,2,10,42,42,"{'Colts': 0, 'Titans': 7}",0,11
+41,2,07:07,10,pass,Pass Incomplete,Colts,3,10,42,42,"{'Colts': 0, 'Titans': 7}",0,11
+42,2,06:57,10,pass,Pass Incomplete,Colts,4,10,42,42,"{'Colts': 0, 'Titans': 7}",0,11
+43,2,06:47,10,punt,Punt Touchback,Colts,1,10,42,20,"{'Colts': 0, 'Titans': 7}",0,10
+44,2,06:37,10,pass,Pass Incomplete,Titans,2,10,20,20,"{'Colts': 0, 'Titans': 7}",0,11
+45,2,06:27,6,pass,Pass Incomplete,Titans,3,10,20,20,"{'Colts': 0, 'Titans': 7}",0,11
+46,2,06:21,39,run,Run,Titans,4,2,20,28,"{'Colts': 0, 'Titans': 7}",8,10
+47,2,05:42,44,run,Run,Titans,1,10,28,39,"{'Colts': 0, 'Titans': 7}",11,12
+48,2,04:58,36,pass,Pass Complete,Titans,2,10,39,39,"{'Colts': 0, 'Titans': 7}",0,11
+49,2,04:22,8,pass,Pass Incomplete,Titans,3,10,39,39,"{'Colts': 0, 'Titans': 7}",0,11
+50,2,04:14,34,run,Run,Titans,4,1,39,48,"{'Colts': 0, 'Titans': 7}",9,11
+51,2,03:40,37,run,Run,Titans,1,10,48,54,"{'Colts': 0, 'Titans': 7}",6,11
+52,2,03:03,7,pass,Pass Incomplete,Titans,2,10,54,54,"{'Colts': 0, 'Titans': 7}",0,11
+53,2,02:56,36,run,Run,Titans,1,10,54,66,"{'Colts': 0, 'Titans': 7}",12,11
+54,2,02:20,35,run,Run,Titans,2,3,66,73,"{'Colts': 0, 'Titans': 7}",7,10
+55,2,01:45,34,run,Run,Titans,1,10,73,85,"{'Colts': 0, 'Titans': 7}",12,22
+56,2,01:11,5,pass,Pass Incomplete,Titans,2,10,85,85,"{'Colts': 0, 'Titans': 7}",0,10
+57,2,01:06,37,run,Run,Titans,3,7,85,88,"{'Colts': 0, 'Titans': 7}",3,11
+58,2,00:29,7,pass,Pass Incomplete,Titans,4,7,88,88,"{'Colts': 0, 'Titans': 7}",0,11
+59,2,00:22,6,kick,Field Goal Good,Titans,1,10,88,25,"{'Colts': 0, 'Titans': 10}",0,11
+60,2,00:16,52,pass,Pass Complete,Colts,2,8,25,27,"{'Colts': 0, 'Titans': 10}",2,11
+61,3,15:00,34,run,Run,Colts,1,10,27,41,"{'Colts': 0, 'Titans': 10}",14,11
+62,3,14:26,39,pass,Pass Complete,Colts,2,10,41,41,"{'Colts': 0, 'Titans': 10}",0,10
+63,3,13:47,41,pass,Pass Complete (Big Play),Colts,1,10,41,77,"{'Colts': 0, 'Titans': 10}",36,10
+64,3,13:06,47,run,Run,Colts,1,10,77,94,"{'Colts': 0, 'Titans': 10}",17,11
+65,3,12:19,47,run,Run,Colts,1,10,94,25,"{'Colts': 7, 'Titans': 10}",9,11
+66,3,11:32,42,pass,Pass Complete,Titans,2,10,25,25,"{'Colts': 7, 'Titans': 10}",0,11
+67,3,10:50,53,pass,Pass Complete,Titans,3,10,25,25,"{'Colts': 7, 'Titans': 10}",0,11
+68,3,09:57,9,pass,Pass Incomplete,Titans,4,10,25,25,"{'Colts': 7, 'Titans': 10}",0,11
+69,3,09:48,7,punt,Punt Touchback,Titans,1,10,25,20,"{'Colts': 7, 'Titans': 10}",0,10
+70,3,09:41,46,run,Run,Colts,1,10,20,33,"{'Colts': 7, 'Titans': 10}",13,11
+71,3,08:55,44,pass,Pass Complete,Colts,2,10,33,33,"{'Colts': 7, 'Titans': 10}",0,11
+72,3,08:11,36,run,Run,Colts,1,10,33,51,"{'Colts': 7, 'Titans': 10}",18,11
+73,3,07:35,51,pass,Pass Complete,Colts,2,10,51,51,"{'Colts': 7, 'Titans': 10}",0,10
+74,3,06:44,5,pass,Pass Incomplete,Colts,3,10,51,51,"{'Colts': 7, 'Titans': 10}",0,11
+75,3,06:39,6,pass,Pass Incomplete,Colts,4,10,51,51,"{'Colts': 7, 'Titans': 10}",0,10
+76,3,06:33,7,punt,Punt Touchback,Colts,1,10,51,20,"{'Colts': 7, 'Titans': 10}",0,10
+77,3,06:26,30,run,Run,Titans,2,2,20,28,"{'Colts': 7, 'Titans': 10}",8,11
+78,3,05:56,34,run,Run,Titans,1,10,28,33,"{'Colts': 7, 'Titans': 10}",5,11
+79,3,05:22,39,run,Run,Titans,2,7,33,36,"{'Colts': 7, 'Titans': 10}",3,10
+80,3,04:43,49,run,Run,Titans,1,10,36,44,"{'Colts': 7, 'Titans': 10}",8,11
+81,3,03:54,5,pass,Pass Incomplete,Titans,2,10,44,44,"{'Colts': 7, 'Titans': 10}",0,11
+82,3,03:49,8,pass,Pass Incomplete,Titans,3,10,44,44,"{'Colts': 7, 'Titans': 10}",0,10
+83,3,03:41,35,pass,Pass Complete (Big Play),Titans,1,10,44,69,"{'Colts': 7, 'Titans': 10}",25,11
+84,3,03:06,48,pass,Pass Complete,Titans,2,10,69,69,"{'Colts': 7, 'Titans': 10}",0,11
+85,3,02:18,37,pass,Pass Complete,Titans,3,10,69,69,"{'Colts': 7, 'Titans': 10}",0,11
+86,3,01:41,39,run,Run,Titans,1,10,69,79,"{'Colts': 7, 'Titans': 10}",10,10
+87,3,01:02,46,pass,Pass Complete (Big Play),Titans,1,10,79,94,"{'Colts': 7, 'Titans': 10}",15,10
+88,3,00:16,44,pass,Pass Complete,Titans,2,10,94,94,"{'Colts': 7, 'Titans': 10}",0,11
+89,4,15:00,9,pass,Pass Incomplete,Titans,3,10,94,94,"{'Colts': 7, 'Titans': 10}",0,10
+90,4,14:51,7,pass,Pass Incomplete,Titans,4,10,94,94,"{'Colts': 7, 'Titans': 10}",0,11
+91,4,14:44,8,kick,Field Goal Good,Titans,1,10,94,25,"{'Colts': 7, 'Titans': 13}",0,10
+92,4,14:36,47,run,Run,Colts,1,10,25,47,"{'Colts': 7, 'Titans': 13}",22,11
+93,4,13:49,52,pass,Pass Complete,Colts,2,6,47,51,"{'Colts': 7, 'Titans': 13}",4,11
+94,4,12:57,7,pass,Pass Incomplete,Colts,3,6,51,51,"{'Colts': 7, 'Titans': 13}",0,11
+95,4,12:50,10,pass,Pass Incomplete,Colts,4,6,51,51,"{'Colts': 7, 'Titans': 13}",0,12
+96,4,12:40,5,punt,Punt Touchback,Colts,1,10,51,20,"{'Colts': 7, 'Titans': 13}",0,11
+97,4,12:35,45,pass,Pass Complete,Titans,2,10,20,20,"{'Colts': 7, 'Titans': 13}",0,10
+98,4,11:50,10,pass,Pass Incomplete,Titans,3,10,20,20,"{'Colts': 7, 'Titans': 13}",0,10
+99,4,11:40,40,pass,Pass Complete,Titans,4,10,20,20,"{'Colts': 7, 'Titans': 13}",0,11
+100,4,11:00,7,punt,Punt Touchback,Titans,1,10,20,20,"{'Colts': 7, 'Titans': 13}",0,11
+101,4,10:53,8,pass,Pass Incomplete,Colts,2,10,20,20,"{'Colts': 7, 'Titans': 13}",0,10
+102,4,10:45,54,pass,Pass Complete,Colts,3,10,20,20,"{'Colts': 7, 'Titans': 13}",0,11
+103,4,09:51,8,pass,Pass Incomplete,Colts,4,10,20,20,"{'Colts': 7, 'Titans': 13}",0,11
+104,4,09:43,8,punt,Punt landed at 89,Colts,1,10,20,11,"{'Colts': 7, 'Titans': 13}",0,11
+105,4,09:35,7,pass,Pass Incomplete,Titans,2,10,11,11,"{'Colts': 7, 'Titans': 13}",0,11
+106,4,09:28,6,pass,Pass Incomplete,Titans,3,10,11,11,"{'Colts': 7, 'Titans': 13}",0,11
+107,4,09:22,9,pass,Pass Incomplete,Titans,4,10,11,11,"{'Colts': 7, 'Titans': 13}",0,10
+108,4,09:13,7,punt,Punt Touchback,Titans,1,10,11,20,"{'Colts': 7, 'Titans': 13}",0,10
+109,4,09:06,44,run,Run,Colts,1,10,20,35,"{'Colts': 7, 'Titans': 13}",15,11
+110,4,08:22,7,pass,Pass Incomplete,Colts,2,10,35,35,"{'Colts': 7, 'Titans': 13}",0,11
+111,4,08:15,41,pass,Pass Complete,Colts,3,10,35,35,"{'Colts': 7, 'Titans': 13}",0,11
+112,4,07:34,41,run,Run,Colts,1,10,35,49,"{'Colts': 7, 'Titans': 13}",14,11
+113,4,06:53,33,run,Run,Colts,1,10,49,64,"{'Colts': 7, 'Titans': 13}",15,11
+114,4,06:20,54,pass,Pass Complete,Colts,2,10,64,64,"{'Colts': 7, 'Titans': 13}",0,11
+115,4,05:26,10,pass,Pass Incomplete,Colts,3,10,64,64,"{'Colts': 7, 'Titans': 13}",0,10
+116,4,05:16,34,run,Run,Colts,1,10,64,79,"{'Colts': 7, 'Titans': 13}",15,11
+117,4,04:42,49,pass,Pass Complete,Colts,2,10,79,79,"{'Colts': 7, 'Titans': 13}",0,11
+118,4,03:53,47,run,Run,Colts,1,10,79,97,"{'Colts': 7, 'Titans': 13}",18,10
+119,4,03:06,53,pass,Pass Complete (Big Play),Colts,1,10,97,25,"{'Colts': 14, 'Titans': 13}",26,11
+120,4,02:13,45,run,Run,Titans,2,2,25,33,"{'Colts': 14, 'Titans': 13}",8,11
+121,4,01:28,9,pass,Pass Incomplete,Titans,3,2,33,33,"{'Colts': 14, 'Titans': 13}",0,12
+122,4,01:19,43,pass,Pass Complete,Titans,4,2,33,33,"{'Colts': 14, 'Titans': 13}",0,11
+123,4,00:36,42,pass,Pass Complete,Titans,1,10,33,67,"{'Colts': 14, 'Titans': 13}",0,11

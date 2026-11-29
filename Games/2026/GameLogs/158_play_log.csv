@@ -1,0 +1,132 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,51,pass,Pass Complete (Big Play),Broncos,1,10,25,41,"{'Broncos': 0, 'Commanders': 0}",16,11
+2,1,14:09,6,pass,Pass Incomplete,Broncos,2,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,11
+3,1,14:03,10,pass,Pass Incomplete,Broncos,3,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,10
+4,1,13:53,8,pass,Pass Incomplete,Broncos,4,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,11
+5,1,13:45,6,punt,Punt Touchback,Broncos,1,10,41,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+6,1,13:39,7,pass,Pass Incomplete,Commanders,2,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+7,1,13:32,10,pass,Pass Incomplete,Commanders,3,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+8,1,13:22,9,pass,Pass Incomplete,Commanders,4,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,10
+9,1,13:13,5,punt,Punt Touchback,Commanders,1,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+10,1,13:08,32,run,Run,Broncos,2,1,20,29,"{'Broncos': 0, 'Commanders': 0}",9,11
+11,1,12:36,43,run,Run,Broncos,1,10,29,41,"{'Broncos': 0, 'Commanders': 0}",12,12
+12,1,11:53,43,pass,Pass Complete,Broncos,2,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,10
+13,1,11:10,43,pass,Pass Complete,Broncos,3,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,11
+14,1,10:27,9,pass,Pass Incomplete,Broncos,4,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,11
+15,1,10:18,8,punt,Punt Touchback,Broncos,1,10,41,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+16,1,10:10,10,pass,Pass Incomplete,Commanders,2,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+17,1,10:00,45,pass,Pass Complete,Commanders,3,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+18,1,09:15,39,pass,Pass Complete,Commanders,4,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+19,1,08:36,9,punt,Punt Touchback,Commanders,1,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,10
+20,1,08:27,5,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,10
+21,1,08:22,5,pass,Pass Incomplete,Broncos,3,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+22,1,08:17,10,pass,Pass Incomplete,Broncos,4,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+23,1,08:07,7,punt,Punt Touchback,Broncos,1,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+24,1,08:00,7,pass,Pass Incomplete,Commanders,2,10,20,20,"{'Broncos': 0, 'Commanders': 0}",0,11
+25,1,07:53,38,run,Run,Commanders,1,10,20,31,"{'Broncos': 0, 'Commanders': 0}",11,11
+26,1,07:15,53,pass,Pass Complete,Commanders,2,10,31,31,"{'Broncos': 0, 'Commanders': 0}",0,11
+27,1,06:22,32,run,Run,Commanders,1,10,31,41,"{'Broncos': 0, 'Commanders': 0}",10,11
+28,1,05:50,45,pass,Pass Complete,Commanders,2,10,41,41,"{'Broncos': 0, 'Commanders': 0}",0,11
+29,1,05:05,35,run,Run,Commanders,1,10,41,56,"{'Broncos': 0, 'Commanders': 0}",15,11
+30,1,04:30,10,pass,Pass Incomplete,Commanders,2,10,56,56,"{'Broncos': 0, 'Commanders': 0}",0,10
+31,1,04:20,39,pass,Pass Complete,Commanders,3,10,56,56,"{'Broncos': 0, 'Commanders': 0}",0,10
+32,1,03:41,53,pass,Pass Complete (Big Play),Commanders,1,10,56,82,"{'Broncos': 0, 'Commanders': 0}",26,11
+33,1,02:48,45,pass,Pass Complete,Commanders,2,10,82,82,"{'Broncos': 0, 'Commanders': 0}",0,11
+34,1,02:03,55,pass,Pass Complete,Commanders,3,10,82,82,"{'Broncos': 0, 'Commanders': 0}",0,10
+35,1,01:08,36,pass,Pass Complete,Commanders,4,8,82,84,"{'Broncos': 0, 'Commanders': 0}",2,10
+36,1,00:32,5,kick,Field Goal Good,Commanders,1,10,84,25,"{'Broncos': 0, 'Commanders': 3}",0,11
+37,1,00:27,43,pass,Pass Complete,Broncos,2,8,25,27,"{'Broncos': 0, 'Commanders': 3}",2,11
+38,2,15:00,9,pass,Pass Incomplete,Broncos,3,8,27,27,"{'Broncos': 0, 'Commanders': 3}",0,11
+39,2,14:51,36,pass,Pass Complete,Broncos,4,3,27,32,"{'Broncos': 0, 'Commanders': 3}",5,11
+40,2,14:15,8,punt,Punt Touchback,Broncos,1,10,32,20,"{'Broncos': 0, 'Commanders': 3}",0,11
+41,2,14:07,50,run,Run,Commanders,2,1,20,29,"{'Broncos': 0, 'Commanders': 3}",9,11
+42,2,13:17,10,pass,Pass Incomplete,Commanders,3,1,29,29,"{'Broncos': 0, 'Commanders': 3}",0,11
+43,2,13:07,48,run,Run,Commanders,1,10,29,42,"{'Broncos': 0, 'Commanders': 3}",13,22
+44,2,12:19,48,pass,Pass Complete,Commanders,2,10,42,42,"{'Broncos': 0, 'Commanders': 3}",0,11
+45,2,11:31,33,run,Run,Commanders,1,10,42,57,"{'Broncos': 0, 'Commanders': 3}",15,10
+46,2,10:58,41,pass,Pass Complete,Commanders,2,10,57,57,"{'Broncos': 0, 'Commanders': 3}",0,11
+47,2,10:17,50,pass,Pass Complete,Commanders,3,10,57,57,"{'Broncos': 0, 'Commanders': 3}",0,11
+48,2,09:27,8,pass,Pass Incomplete,Commanders,4,10,57,57,"{'Broncos': 0, 'Commanders': 3}",0,11
+49,2,09:19,5,kick,Field Goal Missed,Commanders,1,10,57,25,"{'Broncos': 0, 'Commanders': 3}",0,10
+50,2,09:14,7,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Broncos': 0, 'Commanders': 3}",0,11
+51,2,09:07,42,pass,Pass Complete,Broncos,3,10,25,25,"{'Broncos': 0, 'Commanders': 3}",0,10
+52,2,08:25,32,run,Run,Broncos,1,10,25,36,"{'Broncos': 0, 'Commanders': 3}",11,10
+53,2,07:53,8,pass,Pass Incomplete,Broncos,2,10,36,36,"{'Broncos': 0, 'Commanders': 3}",0,11
+54,2,07:45,6,pass,Pass Incomplete,Broncos,3,10,36,36,"{'Broncos': 0, 'Commanders': 3}",0,11
+55,2,07:39,30,run,Run,Broncos,1,10,36,47,"{'Broncos': 0, 'Commanders': 3}",11,11
+56,2,07:09,46,run,Run,Broncos,2,1,47,56,"{'Broncos': 0, 'Commanders': 3}",9,10
+57,2,06:23,50,pass,Pass Complete,Broncos,3,1,56,56,"{'Broncos': 0, 'Commanders': 3}",0,22
+58,2,05:33,42,run,Run,Broncos,1,10,56,64,"{'Broncos': 0, 'Commanders': 3}",8,11
+59,2,04:51,43,pass,Pass Complete,Broncos,2,10,64,64,"{'Broncos': 0, 'Commanders': 3}",0,11
+60,2,04:08,9,pass,Pass Incomplete,Broncos,3,10,64,64,"{'Broncos': 0, 'Commanders': 3}",0,10
+61,2,03:59,40,run,Run,Broncos,1,10,64,74,"{'Broncos': 0, 'Commanders': 3}",10,11
+62,2,03:19,46,run,Run,Broncos,1,10,74,86,"{'Broncos': 0, 'Commanders': 3}",12,11
+63,2,02:33,7,pass,Pass Incomplete,Broncos,2,10,86,86,"{'Broncos': 0, 'Commanders': 3}",0,11
+64,2,02:26,42,pass,Pass Complete,Broncos,3,10,86,86,"{'Broncos': 0, 'Commanders': 3}",0,11
+65,2,01:44,6,pass,Pass Incomplete,Broncos,4,10,86,86,"{'Broncos': 0, 'Commanders': 3}",0,11
+66,2,01:38,8,kick,Field Goal Good,Broncos,1,10,86,25,"{'Broncos': 3, 'Commanders': 3}",0,11
+67,2,01:30,49,run,Run,Commanders,2,2,25,33,"{'Broncos': 3, 'Commanders': 3}",8,11
+68,2,00:41,6,pass,Pass Incomplete,Commanders,3,2,33,33,"{'Broncos': 3, 'Commanders': 3}",0,11
+69,2,00:35,50,pass,Pass Complete,Commanders,4,2,33,33,"{'Broncos': 3, 'Commanders': 3}",0,12
+70,3,15:00,42,pass,Pass Complete,Commanders,1,10,33,67,"{'Broncos': 3, 'Commanders': 3}",0,11
+71,3,14:18,5,pass,Pass Incomplete,Broncos,2,10,67,67,"{'Broncos': 3, 'Commanders': 3}",0,11
+72,3,14:13,44,run,Run,Broncos,3,8,67,69,"{'Broncos': 3, 'Commanders': 3}",2,11
+73,3,13:29,5,pass,Pass Incomplete,Broncos,4,8,69,69,"{'Broncos': 3, 'Commanders': 3}",0,11
+74,3,13:24,9,kick,Field Goal Good,Broncos,1,10,69,25,"{'Broncos': 6, 'Commanders': 3}",0,11
+75,3,13:15,41,run,Run,Commanders,2,3,25,32,"{'Broncos': 6, 'Commanders': 3}",7,11
+76,3,12:34,44,run,Run,Commanders,1,10,32,47,"{'Broncos': 6, 'Commanders': 3}",15,12
+77,3,11:50,37,run,Run,Commanders,1,10,47,65,"{'Broncos': 6, 'Commanders': 3}",18,10
+78,3,11:13,6,pass,Pass Incomplete,Commanders,2,10,65,65,"{'Broncos': 6, 'Commanders': 3}",0,10
+79,3,11:07,48,run,Run,Commanders,1,10,65,75,"{'Broncos': 6, 'Commanders': 3}",10,10
+80,3,10:19,40,pass,Pass Complete,Commanders,2,10,75,75,"{'Broncos': 6, 'Commanders': 3}",0,11
+81,3,09:39,47,pass,Pass Complete,Commanders,3,10,75,75,"{'Broncos': 6, 'Commanders': 3}",0,11
+82,3,08:52,43,run,Run,Commanders,4,1,75,84,"{'Broncos': 6, 'Commanders': 3}",9,11
+83,3,08:09,10,pass,Pass Incomplete,Commanders,1,10,84,16,"{'Broncos': 6, 'Commanders': 3}",0,22
+84,3,07:59,8,pass,Pass Incomplete,Broncos,2,10,16,16,"{'Broncos': 6, 'Commanders': 3}",0,10
+85,3,07:51,47,run,Run,Broncos,3,1,16,25,"{'Broncos': 6, 'Commanders': 3}",9,11
+86,3,07:04,51,pass,Pass Complete,Broncos,4,1,25,25,"{'Broncos': 6, 'Commanders': 3}",0,22
+87,3,06:13,49,run,Run,Broncos,1,10,25,32,"{'Broncos': 6, 'Commanders': 3}",7,11
+88,3,05:24,34,run,Run,Broncos,1,10,32,47,"{'Broncos': 6, 'Commanders': 3}",15,10
+89,3,04:50,46,run,Run,Broncos,1,10,47,61,"{'Broncos': 6, 'Commanders': 3}",14,11
+90,3,04:04,36,pass,Pass Complete,Broncos,2,10,61,61,"{'Broncos': 6, 'Commanders': 3}",0,11
+91,3,03:28,40,run,Run,Broncos,1,10,61,77,"{'Broncos': 6, 'Commanders': 3}",16,10
+92,3,02:48,7,pass,Pass Incomplete,Broncos,2,10,77,77,"{'Broncos': 6, 'Commanders': 3}",0,10
+93,3,02:41,49,run,Run,Broncos,3,3,77,84,"{'Broncos': 6, 'Commanders': 3}",7,10
+94,3,01:52,39,pass,Pass Complete,Broncos,4,3,84,84,"{'Broncos': 6, 'Commanders': 3}",0,11
+95,3,01:13,5,kick,Field Goal Missed,Broncos,1,10,84,25,"{'Broncos': 6, 'Commanders': 3}",0,11
+96,3,01:08,40,run,Run,Commanders,2,1,25,34,"{'Broncos': 6, 'Commanders': 3}",9,10
+97,3,00:28,55,pass,Pass Complete,Commanders,3,1,34,34,"{'Broncos': 6, 'Commanders': 3}",0,11
+98,4,15:00,49,run,Run,Commanders,1,10,34,45,"{'Broncos': 6, 'Commanders': 3}",11,11
+99,4,14:11,6,pass,Pass Incomplete,Commanders,2,10,45,45,"{'Broncos': 6, 'Commanders': 3}",0,11
+100,4,14:05,7,pass,Pass Incomplete,Commanders,3,10,45,45,"{'Broncos': 6, 'Commanders': 3}",0,11
+101,4,13:58,7,pass,Pass Incomplete,Commanders,4,10,45,45,"{'Broncos': 6, 'Commanders': 3}",0,10
+102,4,13:51,8,punt,Punt Touchback,Commanders,1,10,45,20,"{'Broncos': 6, 'Commanders': 3}",0,11
+103,4,13:43,9,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Broncos': 6, 'Commanders': 3}",0,10
+104,4,13:34,5,pass,Pass Incomplete,Broncos,3,10,20,20,"{'Broncos': 6, 'Commanders': 3}",0,11
+105,4,13:29,30,run,Run,Broncos,4,2,20,28,"{'Broncos': 6, 'Commanders': 3}",8,11
+106,4,12:59,46,run,Run,Broncos,1,10,28,36,"{'Broncos': 6, 'Commanders': 3}",8,12
+107,4,12:13,37,run,Run,Broncos,1,10,36,46,"{'Broncos': 6, 'Commanders': 3}",10,11
+108,4,11:36,45,pass,Pass Complete,Broncos,2,10,46,46,"{'Broncos': 6, 'Commanders': 3}",0,11
+109,4,10:51,49,run,Run,Broncos,1,10,46,59,"{'Broncos': 6, 'Commanders': 3}",13,10
+110,4,10:02,42,run,Run,Broncos,1,10,59,71,"{'Broncos': 6, 'Commanders': 3}",12,11
+111,4,09:20,41,run,Run,Broncos,2,3,71,78,"{'Broncos': 6, 'Commanders': 3}",7,11
+112,4,08:39,33,run,Run,Broncos,1,10,78,89,"{'Broncos': 6, 'Commanders': 3}",11,12
+113,4,08:06,46,pass,Pass Complete,Broncos,2,7,89,92,"{'Broncos': 6, 'Commanders': 3}",3,10
+114,4,07:20,7,pass,Pass Incomplete,Broncos,3,7,92,92,"{'Broncos': 6, 'Commanders': 3}",0,11
+115,4,07:13,36,run,Run,Broncos,4,1,92,98,"{'Broncos': 6, 'Commanders': 3}",6,12
+116,4,06:37,46,run,Run,Broncos,1,10,98,25,"{'Broncos': 13, 'Commanders': 3}",23,22
+117,4,05:51,7,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Broncos': 13, 'Commanders': 3}",0,10
+118,4,05:44,39,run,Run,Commanders,3,4,25,31,"{'Broncos': 13, 'Commanders': 3}",6,11
+119,4,05:05,50,run,Run,Commanders,1,10,31,43,"{'Broncos': 13, 'Commanders': 3}",12,12
+120,4,04:15,37,run,Run,Commanders,1,10,43,54,"{'Broncos': 13, 'Commanders': 3}",11,11
+121,4,03:38,8,pass,Pass Incomplete,Commanders,2,10,54,54,"{'Broncos': 13, 'Commanders': 3}",0,11
+122,4,03:30,7,pass,Pass Incomplete,Commanders,3,10,54,54,"{'Broncos': 13, 'Commanders': 3}",0,11
+123,4,03:23,33,run,Run,Commanders,1,10,54,69,"{'Broncos': 13, 'Commanders': 3}",15,11
+124,4,02:50,45,pass,Pass Complete,Commanders,2,10,69,69,"{'Broncos': 13, 'Commanders': 3}",0,10
+125,4,02:05,6,pass,Pass Incomplete,Commanders,3,10,69,69,"{'Broncos': 13, 'Commanders': 3}",0,11
+126,4,01:59,41,run,Run,Commanders,1,10,69,83,"{'Broncos': 13, 'Commanders': 3}",14,11
+127,4,01:18,38,pass,Pass Complete,Commanders,2,10,83,83,"{'Broncos': 13, 'Commanders': 3}",0,10
+128,4,00:40,10,pass,Pass Incomplete,Commanders,3,10,83,83,"{'Broncos': 13, 'Commanders': 3}",0,11
+129,4,00:30,10,pass,Pass Incomplete,Commanders,4,10,83,83,"{'Broncos': 13, 'Commanders': 3}",0,11
+130,4,00:20,8,kick,Field Goal Good,Commanders,1,10,83,25,"{'Broncos': 13, 'Commanders': 6}",0,11
+131,4,00:12,45,run,Run,Broncos,2,3,25,32,"{'Broncos': 13, 'Commanders': 6}",7,10

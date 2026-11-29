@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Vikings': 0}",0,10
+2,1,14:53,43,run,Run,Packers,3,1,25,34,"{'Packers': 0, 'Vikings': 0}",9,10
+3,1,14:10,38,run,Run,Packers,1,10,34,46,"{'Packers': 0, 'Vikings': 0}",12,11
+4,1,13:32,55,pass,Pass Complete,Packers,2,10,46,46,"{'Packers': 0, 'Vikings': 0}",0,11
+5,1,12:37,38,run,Run,Packers,1,10,46,58,"{'Packers': 0, 'Vikings': 0}",12,10
+6,1,11:59,43,run,Run,Packers,2,2,58,66,"{'Packers': 0, 'Vikings': 0}",8,11
+7,1,11:16,32,run,Run,Packers,1,10,66,73,"{'Packers': 0, 'Vikings': 0}",7,12
+8,1,10:44,38,run,Run,Packers,2,8,73,75,"{'Packers': 0, 'Vikings': 0}",2,11
+9,1,10:06,8,pass,Pass Incomplete,Packers,3,8,75,75,"{'Packers': 0, 'Vikings': 0}",0,11
+10,1,09:58,7,pass,Pass Incomplete,Packers,4,8,75,75,"{'Packers': 0, 'Vikings': 0}",0,11
+11,1,09:51,8,kick,Field Goal Missed,Packers,1,10,75,25,"{'Packers': 0, 'Vikings': 0}",0,12
+12,1,09:43,8,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Packers': 0, 'Vikings': 0}",0,11
+13,1,09:35,32,run,Run,Vikings,3,2,25,33,"{'Packers': 0, 'Vikings': 0}",8,11
+14,1,09:03,5,pass,Pass Incomplete,Vikings,4,2,33,33,"{'Packers': 0, 'Vikings': 0}",0,11
+15,1,08:58,34,run,Run,Vikings,1,10,33,42,"{'Packers': 0, 'Vikings': 0}",9,11
+16,1,08:24,41,pass,Pass Complete,Vikings,2,10,42,42,"{'Packers': 0, 'Vikings': 0}",0,10
+17,1,07:43,47,run,Run,Vikings,1,10,42,59,"{'Packers': 0, 'Vikings': 0}",17,11
+18,1,06:56,50,run,Run,Vikings,1,10,59,71,"{'Packers': 0, 'Vikings': 0}",12,11
+19,1,06:06,34,run,Run,Vikings,1,10,71,83,"{'Packers': 0, 'Vikings': 0}",12,11
+20,1,05:32,45,run,Run,Vikings,1,10,83,94,"{'Packers': 0, 'Vikings': 0}",11,11
+21,1,04:47,43,run,Run,Vikings,1,10,94,25,"{'Packers': 0, 'Vikings': 7}",12,11
+22,1,04:04,41,pass,Pass Complete (Big Play),Packers,1,10,25,62,"{'Packers': 0, 'Vikings': 7}",37,11
+23,1,03:23,43,run,Run,Packers,1,10,62,76,"{'Packers': 0, 'Vikings': 7}",14,10
+24,1,02:40,6,pass,Pass Incomplete,Packers,2,10,76,76,"{'Packers': 0, 'Vikings': 7}",0,11
+25,1,02:34,40,run,Run,Packers,3,1,76,85,"{'Packers': 0, 'Vikings': 7}",9,11
+26,1,01:54,55,pass,Pass Complete,Packers,4,1,85,85,"{'Packers': 0, 'Vikings': 7}",0,22
+27,1,00:59,50,pass,Pass Complete (Big Play),Packers,1,10,85,25,"{'Packers': 7, 'Vikings': 7}",24,11
+28,1,00:09,6,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Packers': 7, 'Vikings': 7}",0,10
+29,1,00:03,48,run,Run,Vikings,3,1,25,34,"{'Packers': 7, 'Vikings': 7}",9,10
+30,2,15:00,54,pass,Pass Complete,Vikings,4,1,34,34,"{'Packers': 7, 'Vikings': 7}",0,12
+31,2,14:06,5,pass,Pass Incomplete,Vikings,1,10,34,66,"{'Packers': 7, 'Vikings': 7}",0,22
+32,2,14:01,47,pass,Pass Complete,Packers,2,10,66,66,"{'Packers': 7, 'Vikings': 7}",0,11
+33,2,13:14,6,pass,Pass Incomplete,Packers,3,10,66,66,"{'Packers': 7, 'Vikings': 7}",0,11
+34,2,13:08,55,pass,Pass Complete (Big Play),Packers,1,10,66,93,"{'Packers': 7, 'Vikings': 7}",27,11
+35,2,12:13,40,pass,Pass Complete,Packers,2,10,93,93,"{'Packers': 7, 'Vikings': 7}",0,11
+36,2,11:33,7,pass,Pass Incomplete,Packers,3,10,93,93,"{'Packers': 7, 'Vikings': 7}",0,11
+37,2,11:26,8,pass,Pass Incomplete,Packers,4,10,93,93,"{'Packers': 7, 'Vikings': 7}",0,10
+38,2,11:18,7,kick,Field Goal Good,Packers,1,10,93,25,"{'Packers': 10, 'Vikings': 7}",0,11
+39,2,11:11,41,run,Run,Vikings,2,3,25,32,"{'Packers': 10, 'Vikings': 7}",7,11
+40,2,10:30,10,pass,Pass Incomplete,Vikings,3,3,32,32,"{'Packers': 10, 'Vikings': 7}",0,11
+41,2,10:20,5,pass,Pass Incomplete,Vikings,4,3,32,32,"{'Packers': 10, 'Vikings': 7}",0,22
+42,2,10:15,10,punt,Punt Touchback,Vikings,1,10,32,20,"{'Packers': 10, 'Vikings': 7}",0,22
+43,2,10:05,40,pass,Pass Complete (Big Play),Packers,1,10,20,56,"{'Packers': 10, 'Vikings': 7}",36,10
+44,2,09:25,36,pass,Pass Complete,Packers,2,10,56,56,"{'Packers': 10, 'Vikings': 7}",0,11
+45,2,08:49,50,pass,Pass Complete,Packers,3,10,56,56,"{'Packers': 10, 'Vikings': 7}",0,11
+46,2,07:59,49,run,Run,Packers,4,2,56,64,"{'Packers': 10, 'Vikings': 7}",8,11
+47,2,07:10,48,run,Run,Packers,1,10,64,71,"{'Packers': 10, 'Vikings': 7}",7,12
+48,2,06:22,9,pass,Pass Incomplete,Packers,2,10,71,71,"{'Packers': 10, 'Vikings': 7}",0,10
+49,2,06:13,31,run,Run,Packers,1,10,71,86,"{'Packers': 10, 'Vikings': 7}",15,11
+50,2,05:42,36,pass,Pass Complete,Packers,2,10,86,86,"{'Packers': 10, 'Vikings': 7}",0,11
+51,2,05:06,10,pass,Pass Incomplete,Packers,3,10,86,86,"{'Packers': 10, 'Vikings': 7}",0,11
+52,2,04:56,5,pass,Pass Incomplete,Packers,4,10,86,86,"{'Packers': 10, 'Vikings': 7}",0,11
+53,2,04:51,10,kick,Field Goal Good,Packers,1,10,86,25,"{'Packers': 13, 'Vikings': 7}",0,11
+54,2,04:41,33,run,Run,Vikings,1,10,25,36,"{'Packers': 13, 'Vikings': 7}",11,11
+55,2,04:08,46,run,Run,Vikings,1,10,36,53,"{'Packers': 13, 'Vikings': 7}",17,11
+56,2,03:22,40,run,Run,Vikings,1,10,53,65,"{'Packers': 13, 'Vikings': 7}",12,10
+57,2,02:42,7,pass,Pass Incomplete,Vikings,2,10,65,65,"{'Packers': 13, 'Vikings': 7}",0,11
+58,2,02:35,9,pass,Pass Incomplete,Vikings,3,10,65,65,"{'Packers': 13, 'Vikings': 7}",0,10
+59,2,02:26,45,pass,Pass Complete,Vikings,4,10,65,65,"{'Packers': 13, 'Vikings': 7}",0,11
+60,2,01:41,5,kick,Field Goal Good,Vikings,1,10,65,25,"{'Packers': 13, 'Vikings': 10}",0,10
+61,2,01:36,42,run,Run,Packers,1,10,25,39,"{'Packers': 13, 'Vikings': 10}",14,11
+62,2,00:54,7,pass,Pass Incomplete,Packers,2,10,39,39,"{'Packers': 13, 'Vikings': 10}",0,10
+63,2,00:47,47,pass,Pass Complete (Big Play),Packers,1,10,39,79,"{'Packers': 13, 'Vikings': 10}",40,10
+64,3,15:00,38,run,Run,Packers,2,2,79,87,"{'Packers': 13, 'Vikings': 10}",8,11
+65,3,14:22,6,pass,Pass Incomplete,Packers,3,2,87,87,"{'Packers': 13, 'Vikings': 10}",0,22
+66,3,14:16,35,pass,Pass Complete,Packers,4,2,87,87,"{'Packers': 13, 'Vikings': 10}",0,22
+67,3,13:41,46,run,Run,Packers,1,10,87,95,"{'Packers': 13, 'Vikings': 10}",8,12
+68,3,12:55,7,pass,Pass Incomplete,Packers,2,10,95,95,"{'Packers': 13, 'Vikings': 10}",0,11
+69,3,12:48,42,pass,Pass Complete,Packers,3,10,95,95,"{'Packers': 13, 'Vikings': 10}",0,11
+70,3,12:06,38,run,Run,Packers,1,10,95,25,"{'Packers': 20, 'Vikings': 10}",15,10
+71,3,11:28,49,run,Run,Vikings,2,1,25,34,"{'Packers': 20, 'Vikings': 10}",9,10
+72,3,10:39,36,run,Run,Vikings,1,10,34,44,"{'Packers': 20, 'Vikings': 10}",10,11
+73,3,10:03,9,pass,Pass Incomplete,Vikings,2,10,44,44,"{'Packers': 20, 'Vikings': 10}",0,11
+74,3,09:54,8,pass,Pass Incomplete,Vikings,3,10,44,44,"{'Packers': 20, 'Vikings': 10}",0,10
+75,3,09:46,33,run,Run,Vikings,4,3,44,51,"{'Packers': 20, 'Vikings': 10}",7,11
+76,3,09:13,7,punt,Punt Touchback,Vikings,1,10,51,20,"{'Packers': 20, 'Vikings': 10}",0,11
+77,3,09:06,31,run,Run,Packers,2,1,20,29,"{'Packers': 20, 'Vikings': 10}",9,10
+78,3,08:35,45,run,Run,Packers,1,10,29,36,"{'Packers': 20, 'Vikings': 10}",7,11
+79,3,07:50,47,pass,Pass Complete,Packers,2,10,36,36,"{'Packers': 20, 'Vikings': 10}",0,11
+80,3,07:03,44,pass,Pass Complete,Packers,3,10,36,36,"{'Packers': 20, 'Vikings': 10}",0,10
+81,3,06:19,44,run,Run,Packers,1,10,36,47,"{'Packers': 20, 'Vikings': 10}",11,10
+82,3,05:35,38,run,Run,Packers,1,10,47,58,"{'Packers': 20, 'Vikings': 10}",11,11
+83,3,04:57,31,run,Run,Packers,1,10,58,74,"{'Packers': 20, 'Vikings': 10}",16,11
+84,3,04:26,32,run,Run,Packers,2,4,74,80,"{'Packers': 20, 'Vikings': 10}",6,11
+85,3,03:54,34,run,Run,Packers,1,10,80,92,"{'Packers': 20, 'Vikings': 10}",12,11
+86,3,03:20,10,pass,Pass Incomplete,Packers,2,10,92,92,"{'Packers': 20, 'Vikings': 10}",0,11
+87,3,03:10,51,pass,Pass Complete,Packers,3,9,92,93,"{'Packers': 20, 'Vikings': 10}",1,11
+88,3,02:19,9,pass,Pass Incomplete,Packers,4,9,93,93,"{'Packers': 20, 'Vikings': 10}",0,11
+89,3,02:10,6,kick,Field Goal Good,Packers,1,10,93,25,"{'Packers': 23, 'Vikings': 10}",0,11
+90,3,02:04,41,pass,Pass Complete,Vikings,2,10,25,25,"{'Packers': 23, 'Vikings': 10}",0,11
+91,3,01:23,5,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Packers': 23, 'Vikings': 10}",0,11
+92,3,01:18,9,pass,Pass Incomplete,Vikings,4,10,25,25,"{'Packers': 23, 'Vikings': 10}",0,11
+93,3,01:09,8,punt,Punt Touchback,Vikings,1,10,25,20,"{'Packers': 23, 'Vikings': 10}",0,11
+94,3,01:01,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 23, 'Vikings': 10}",0,11
+95,3,00:54,34,run,Run,Packers,1,10,20,36,"{'Packers': 23, 'Vikings': 10}",16,11
+96,3,00:20,5,pass,Pass Incomplete,Packers,2,10,36,36,"{'Packers': 23, 'Vikings': 10}",0,11
+97,3,00:15,33,run,Run,Packers,1,10,36,46,"{'Packers': 23, 'Vikings': 10}",10,11
+98,4,15:00,53,pass,Pass Complete,Packers,2,10,46,46,"{'Packers': 23, 'Vikings': 10}",0,11
+99,4,14:07,50,run,Run,Packers,1,10,46,57,"{'Packers': 23, 'Vikings': 10}",11,11
+100,4,13:17,34,run,Run,Packers,1,10,57,77,"{'Packers': 23, 'Vikings': 10}",20,10
+101,4,12:43,10,pass,Pass Incomplete,Packers,2,10,77,77,"{'Packers': 23, 'Vikings': 10}",0,10
+102,4,12:33,48,run,Run,Packers,1,10,77,91,"{'Packers': 23, 'Vikings': 10}",14,11
+103,4,11:45,41,run,Run,Packers,1,10,91,25,"{'Packers': 30, 'Vikings': 10}",12,11
+104,4,11:04,6,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Packers': 30, 'Vikings': 10}",0,11
+105,4,10:58,39,run,Run,Vikings,3,1,25,34,"{'Packers': 30, 'Vikings': 10}",9,10
+106,4,10:19,35,run,Run,Vikings,1,10,34,47,"{'Packers': 30, 'Vikings': 10}",13,11
+107,4,09:44,10,pass,Pass Incomplete,Vikings,2,10,47,47,"{'Packers': 30, 'Vikings': 10}",0,11
+108,4,09:34,44,run,Run,Vikings,3,1,47,56,"{'Packers': 30, 'Vikings': 10}",9,10
+109,4,08:50,50,run,Run,Vikings,1,10,56,65,"{'Packers': 30, 'Vikings': 10}",9,11
+110,4,08:00,38,pass,Pass Complete,Vikings,2,10,65,65,"{'Packers': 30, 'Vikings': 10}",0,10
+111,4,07:22,42,run,Run,Vikings,1,10,65,75,"{'Packers': 30, 'Vikings': 10}",10,11
+112,4,06:40,37,run,Run,Vikings,2,5,75,80,"{'Packers': 30, 'Vikings': 10}",5,10
+113,4,06:03,10,pass,Pass Incomplete,Vikings,3,5,80,80,"{'Packers': 30, 'Vikings': 10}",0,11
+114,4,05:53,38,run,Run,Vikings,1,10,80,89,"{'Packers': 30, 'Vikings': 10}",9,11
+115,4,05:15,45,pass,Pass Complete,Vikings,2,10,89,89,"{'Packers': 30, 'Vikings': 10}",0,11
+116,4,04:30,44,pass,Pass Complete,Vikings,3,10,89,89,"{'Packers': 30, 'Vikings': 10}",0,11
+117,4,03:46,10,pass,Pass Incomplete,Vikings,4,10,89,89,"{'Packers': 30, 'Vikings': 10}",0,11
+118,4,03:36,9,kick,Field Goal Good,Vikings,1,10,89,25,"{'Packers': 30, 'Vikings': 13}",0,10
+119,4,03:27,31,run,Run,Packers,1,10,25,36,"{'Packers': 30, 'Vikings': 13}",11,11
+120,4,02:56,9,pass,Pass Incomplete,Packers,2,10,36,36,"{'Packers': 30, 'Vikings': 13}",0,10
+121,4,02:47,10,pass,Pass Incomplete,Packers,3,10,36,36,"{'Packers': 30, 'Vikings': 13}",0,11
+122,4,02:37,36,run,Run,Packers,4,1,36,45,"{'Packers': 30, 'Vikings': 13}",9,10
+123,4,02:01,34,run,Run,Packers,1,10,45,64,"{'Packers': 30, 'Vikings': 13}",19,22
+124,4,01:27,8,pass,Pass Incomplete,Packers,2,10,64,64,"{'Packers': 30, 'Vikings': 13}",0,10
+125,4,01:19,43,run,Run,Packers,3,2,64,72,"{'Packers': 30, 'Vikings': 13}",8,11
+126,4,00:36,7,pass,Pass Incomplete,Packers,4,2,72,72,"{'Packers': 30, 'Vikings': 13}",0,11
+127,4,00:29,6,pass,Pass Incomplete,Packers,1,10,72,28,"{'Packers': 30, 'Vikings': 13}",0,11
+128,4,00:23,5,pass,Pass Incomplete,Vikings,2,10,28,28,"{'Packers': 30, 'Vikings': 13}",0,11
+129,4,00:18,35,run,Run,Vikings,3,5,28,33,"{'Packers': 30, 'Vikings': 13}",5,10

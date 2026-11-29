@@ -1,0 +1,137 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 0, 'Cowboys': 0}",0,11
+2,1,14:53,41,run,Run,Eagles,1,10,25,46,"{'Eagles': 0, 'Cowboys': 0}",21,10
+3,1,14:12,5,pass,Pass Incomplete,Eagles,2,10,46,46,"{'Eagles': 0, 'Cowboys': 0}",0,11
+4,1,14:07,37,pass,Pass Complete,Eagles,3,10,46,46,"{'Eagles': 0, 'Cowboys': 0}",0,11
+5,1,13:30,6,pass,Pass Incomplete,Eagles,4,10,46,46,"{'Eagles': 0, 'Cowboys': 0}",0,11
+6,1,13:24,8,punt,Punt Touchback,Eagles,1,10,46,20,"{'Eagles': 0, 'Cowboys': 0}",0,10
+7,1,13:16,53,pass,Pass Complete (Big Play),Cowboys,1,10,20,38,"{'Eagles': 0, 'Cowboys': 0}",18,10
+8,1,12:23,10,pass,Pass Incomplete,Cowboys,2,10,38,38,"{'Eagles': 0, 'Cowboys': 0}",0,11
+9,1,12:13,5,pass,Pass Incomplete,Cowboys,3,10,38,38,"{'Eagles': 0, 'Cowboys': 0}",0,11
+10,1,12:08,35,pass,Pass Complete,Cowboys,4,10,38,38,"{'Eagles': 0, 'Cowboys': 0}",0,11
+11,1,11:33,10,punt,Punt Touchback,Cowboys,1,10,38,20,"{'Eagles': 0, 'Cowboys': 0}",0,11
+12,1,11:23,30,run,Run,Eagles,1,10,20,33,"{'Eagles': 0, 'Cowboys': 0}",13,11
+13,1,10:53,31,run,Run,Eagles,2,4,33,39,"{'Eagles': 0, 'Cowboys': 0}",6,11
+14,1,10:22,43,pass,Pass Complete,Eagles,3,4,39,39,"{'Eagles': 0, 'Cowboys': 0}",0,11
+15,1,09:39,35,pass,Pass Complete (Big Play),Eagles,1,10,39,75,"{'Eagles': 0, 'Cowboys': 0}",36,11
+16,1,09:04,45,pass,Pass Complete (Big Play),Eagles,1,10,75,25,"{'Eagles': 7, 'Cowboys': 0}",25,11
+17,1,08:19,7,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Eagles': 7, 'Cowboys': 0}",0,10
+18,1,08:12,8,pass,Pass Incomplete,Cowboys,3,10,25,25,"{'Eagles': 7, 'Cowboys': 0}",0,10
+19,1,08:04,8,pass,Pass Incomplete,Cowboys,4,10,25,25,"{'Eagles': 7, 'Cowboys': 0}",0,11
+20,1,07:56,6,punt,Punt landed at 98,Cowboys,1,10,25,2,"{'Eagles': 7, 'Cowboys': 0}",0,11
+21,1,07:50,8,pass,Pass Incomplete,Eagles,2,10,2,2,"{'Eagles': 7, 'Cowboys': 0}",0,10
+22,1,07:42,9,pass,Pass Incomplete,Eagles,3,10,2,2,"{'Eagles': 7, 'Cowboys': 0}",0,10
+23,1,07:33,6,pass,Pass Incomplete,Eagles,4,10,2,2,"{'Eagles': 7, 'Cowboys': 0}",0,10
+24,1,07:27,5,punt,Punt landed at 98,Eagles,1,10,2,2,"{'Eagles': 7, 'Cowboys': 0}",0,11
+25,1,07:22,55,pass,Pass Complete,Cowboys,2,10,2,2,"{'Eagles': 7, 'Cowboys': 0}",0,10
+26,1,06:27,38,run,Run,Cowboys,1,10,2,12,"{'Eagles': 7, 'Cowboys': 0}",10,10
+27,1,05:49,55,pass,Pass Complete,Cowboys,2,10,12,12,"{'Eagles': 7, 'Cowboys': 0}",0,11
+28,1,04:54,9,pass,Pass Incomplete,Cowboys,3,10,12,12,"{'Eagles': 7, 'Cowboys': 0}",0,11
+29,1,04:45,34,run,Run,Cowboys,1,10,12,25,"{'Eagles': 7, 'Cowboys': 0}",13,11
+30,1,04:11,6,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Eagles': 7, 'Cowboys': 0}",0,11
+31,1,04:05,39,run,Run,Cowboys,1,10,25,40,"{'Eagles': 7, 'Cowboys': 0}",15,11
+32,1,03:26,7,pass,Pass Incomplete,Cowboys,2,10,40,40,"{'Eagles': 7, 'Cowboys': 0}",0,10
+33,1,03:19,8,pass,Pass Incomplete,Cowboys,3,10,40,40,"{'Eagles': 7, 'Cowboys': 0}",0,11
+34,1,03:11,40,pass,Pass Complete,Cowboys,4,9,40,41,"{'Eagles': 7, 'Cowboys': 0}",1,11
+35,1,02:31,7,punt,Punt Touchback,Cowboys,1,10,41,20,"{'Eagles': 7, 'Cowboys': 0}",0,11
+36,1,02:24,38,run,Run,Eagles,1,10,20,31,"{'Eagles': 7, 'Cowboys': 0}",11,11
+37,1,01:46,50,run,Run,Eagles,1,10,31,48,"{'Eagles': 7, 'Cowboys': 0}",17,10
+38,1,00:56,35,pass,Pass Complete,Eagles,2,10,48,48,"{'Eagles': 7, 'Cowboys': 0}",0,11
+39,1,00:21,7,pass,Pass Incomplete,Eagles,3,10,48,48,"{'Eagles': 7, 'Cowboys': 0}",0,10
+40,1,00:14,45,run,Run,Eagles,1,10,48,61,"{'Eagles': 7, 'Cowboys': 0}",13,10
+41,2,15:00,34,run,Run,Eagles,1,10,61,76,"{'Eagles': 7, 'Cowboys': 0}",15,11
+42,2,14:26,31,run,Run,Eagles,1,10,76,95,"{'Eagles': 7, 'Cowboys': 0}",19,10
+43,2,13:55,10,pass,Pass Incomplete,Eagles,2,10,95,95,"{'Eagles': 7, 'Cowboys': 0}",0,10
+44,2,13:45,35,run,Run,Eagles,1,10,95,25,"{'Eagles': 14, 'Cowboys': 0}",14,10
+45,2,13:10,30,run,Run,Cowboys,2,1,25,34,"{'Eagles': 14, 'Cowboys': 0}",9,11
+46,2,12:40,33,run,Run,Cowboys,1,10,34,50,"{'Eagles': 14, 'Cowboys': 0}",16,12
+47,2,12:07,6,pass,Pass Incomplete,Cowboys,2,10,50,50,"{'Eagles': 14, 'Cowboys': 0}",0,10
+48,2,12:01,6,pass,Pass Incomplete,Cowboys,3,10,50,50,"{'Eagles': 14, 'Cowboys': 0}",0,11
+49,2,11:55,40,run,Run,Cowboys,1,10,50,62,"{'Eagles': 14, 'Cowboys': 0}",12,11
+50,2,11:15,36,run,Run,Cowboys,2,1,62,71,"{'Eagles': 14, 'Cowboys': 0}",9,10
+51,2,10:39,6,pass,Pass Incomplete,Cowboys,3,1,71,71,"{'Eagles': 14, 'Cowboys': 0}",0,12
+52,2,10:33,7,pass,Pass Incomplete,Cowboys,4,1,71,71,"{'Eagles': 14, 'Cowboys': 0}",0,11
+53,2,10:26,41,run,Run,Cowboys,1,10,71,90,"{'Eagles': 14, 'Cowboys': 0}",19,22
+54,2,09:45,53,pass,Pass Complete,Cowboys,2,10,90,90,"{'Eagles': 14, 'Cowboys': 0}",0,11
+55,2,08:52,10,pass,Pass Incomplete,Cowboys,3,10,90,90,"{'Eagles': 14, 'Cowboys': 0}",0,11
+56,2,08:42,8,pass,Pass Incomplete,Cowboys,4,10,90,90,"{'Eagles': 14, 'Cowboys': 0}",0,11
+57,2,08:34,8,kick,Field Goal Good,Cowboys,1,10,90,25,"{'Eagles': 14, 'Cowboys': 3}",0,11
+58,2,08:26,30,run,Run,Eagles,1,10,25,38,"{'Eagles': 14, 'Cowboys': 3}",13,10
+59,2,07:56,49,pass,Pass Complete,Eagles,2,10,38,38,"{'Eagles': 14, 'Cowboys': 3}",0,11
+60,2,07:07,49,run,Run,Eagles,1,10,38,55,"{'Eagles': 14, 'Cowboys': 3}",17,11
+61,2,06:18,8,pass,Pass Incomplete,Eagles,2,10,55,55,"{'Eagles': 14, 'Cowboys': 3}",0,10
+62,2,06:10,46,run,Run,Eagles,1,10,55,68,"{'Eagles': 14, 'Cowboys': 3}",13,11
+63,2,05:24,7,pass,Pass Incomplete,Eagles,2,10,68,68,"{'Eagles': 14, 'Cowboys': 3}",0,11
+64,2,05:17,10,pass,Pass Incomplete,Eagles,3,10,68,68,"{'Eagles': 14, 'Cowboys': 3}",0,11
+65,2,05:07,31,run,Run,Eagles,1,10,68,83,"{'Eagles': 14, 'Cowboys': 3}",15,10
+66,2,04:36,41,pass,Pass Complete,Eagles,2,10,83,83,"{'Eagles': 14, 'Cowboys': 3}",0,11
+67,2,03:55,5,pass,Pass Incomplete,Eagles,3,10,83,83,"{'Eagles': 14, 'Cowboys': 3}",0,11
+68,2,03:50,9,pass,Pass Incomplete,Eagles,4,10,83,83,"{'Eagles': 14, 'Cowboys': 3}",0,11
+69,2,03:41,8,kick,Field Goal Missed,Eagles,1,10,83,25,"{'Eagles': 14, 'Cowboys': 3}",0,11
+70,2,03:33,34,run,Run,Cowboys,2,5,25,30,"{'Eagles': 14, 'Cowboys': 3}",5,11
+71,2,02:59,46,pass,Pass Complete,Cowboys,3,5,30,30,"{'Eagles': 14, 'Cowboys': 3}",0,11
+72,2,02:13,10,pass,Pass Incomplete,Cowboys,4,5,30,30,"{'Eagles': 14, 'Cowboys': 3}",0,11
+73,2,02:03,9,punt,Punt Touchback,Cowboys,1,10,30,20,"{'Eagles': 14, 'Cowboys': 3}",0,12
+74,2,01:54,37,pass,Pass Complete,Eagles,2,8,20,22,"{'Eagles': 14, 'Cowboys': 3}",2,11
+75,2,01:17,10,pass,Pass Incomplete,Eagles,3,8,22,22,"{'Eagles': 14, 'Cowboys': 3}",0,11
+76,2,01:07,42,run,Run,Eagles,1,10,22,37,"{'Eagles': 14, 'Cowboys': 3}",15,11
+77,2,00:25,5,pass,Pass Incomplete,Eagles,2,10,37,37,"{'Eagles': 14, 'Cowboys': 3}",0,11
+78,2,00:20,6,pass,Pass Incomplete,Eagles,3,10,37,37,"{'Eagles': 14, 'Cowboys': 3}",0,10
+79,2,00:14,39,run,Run,Eagles,1,10,37,50,"{'Eagles': 14, 'Cowboys': 3}",13,11
+80,3,15:00,39,pass,Pass Complete,Eagles,2,10,50,50,"{'Eagles': 14, 'Cowboys': 3}",0,10
+81,3,14:21,30,run,Run,Eagles,1,10,50,66,"{'Eagles': 14, 'Cowboys': 3}",16,10
+82,3,13:51,42,run,Run,Eagles,1,10,66,78,"{'Eagles': 14, 'Cowboys': 3}",12,11
+83,3,13:09,8,pass,Pass Incomplete,Eagles,2,10,78,78,"{'Eagles': 14, 'Cowboys': 3}",0,11
+84,3,13:01,40,run,Run,Eagles,1,10,78,93,"{'Eagles': 14, 'Cowboys': 3}",15,11
+85,3,12:21,31,run,Run,Eagles,2,4,93,99,"{'Eagles': 14, 'Cowboys': 3}",6,11
+86,3,11:50,50,pass,Pass Complete,Eagles,1,10,99,25,"{'Eagles': 21, 'Cowboys': 3}",3,11
+87,3,11:00,9,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Eagles': 21, 'Cowboys': 3}",0,11
+88,3,10:51,10,pass,Pass Incomplete,Cowboys,3,10,25,25,"{'Eagles': 21, 'Cowboys': 3}",0,10
+89,3,10:41,31,run,Run,Cowboys,1,10,25,35,"{'Eagles': 21, 'Cowboys': 3}",10,11
+90,3,10:10,6,pass,Pass Incomplete,Cowboys,2,10,35,35,"{'Eagles': 21, 'Cowboys': 3}",0,11
+91,3,10:04,39,run,Run,Cowboys,1,10,35,49,"{'Eagles': 21, 'Cowboys': 3}",14,11
+92,3,09:25,37,run,Run,Cowboys,1,10,49,61,"{'Eagles': 21, 'Cowboys': 3}",12,10
+93,3,08:48,38,run,Run,Cowboys,1,10,61,77,"{'Eagles': 21, 'Cowboys': 3}",16,11
+94,3,08:10,41,run,Run,Cowboys,2,1,77,86,"{'Eagles': 21, 'Cowboys': 3}",9,11
+95,3,07:29,7,pass,Pass Incomplete,Cowboys,3,1,86,86,"{'Eagles': 21, 'Cowboys': 3}",0,11
+96,3,07:22,42,pass,Pass Complete (Big Play),Cowboys,1,10,86,25,"{'Eagles': 21, 'Cowboys': 10}",30,12
+97,3,06:40,10,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 21, 'Cowboys': 10}",0,11
+98,3,06:30,48,run,Run,Eagles,1,10,25,42,"{'Eagles': 21, 'Cowboys': 10}",17,11
+99,3,05:42,49,run,Run,Eagles,1,10,42,53,"{'Eagles': 21, 'Cowboys': 10}",11,10
+100,3,04:53,43,run,Run,Eagles,1,10,53,65,"{'Eagles': 21, 'Cowboys': 10}",12,10
+101,3,04:10,7,pass,Pass Incomplete,Eagles,2,10,65,65,"{'Eagles': 21, 'Cowboys': 10}",0,11
+102,3,04:03,5,pass,Pass Incomplete,Eagles,3,10,65,65,"{'Eagles': 21, 'Cowboys': 10}",0,10
+103,3,03:58,44,pass,Pass Complete,Eagles,4,10,65,65,"{'Eagles': 21, 'Cowboys': 10}",0,11
+104,3,03:14,9,kick,Field Goal Good,Eagles,1,10,65,25,"{'Eagles': 24, 'Cowboys': 10}",0,10
+105,3,03:05,42,run,Run,Cowboys,1,10,25,44,"{'Eagles': 24, 'Cowboys': 10}",19,10
+106,3,02:23,38,pass,Pass Complete,Cowboys,2,10,44,44,"{'Eagles': 24, 'Cowboys': 10}",0,10
+107,3,01:45,50,pass,Pass Complete,Cowboys,3,10,44,44,"{'Eagles': 24, 'Cowboys': 10}",0,11
+108,3,00:55,6,pass,Pass Incomplete,Cowboys,4,10,44,44,"{'Eagles': 24, 'Cowboys': 10}",0,11
+109,3,00:49,10,punt,Punt Touchback,Cowboys,1,10,44,20,"{'Eagles': 24, 'Cowboys': 10}",0,10
+110,3,00:39,40,run,Run,Eagles,2,3,20,27,"{'Eagles': 24, 'Cowboys': 10}",7,11
+111,4,15:00,49,pass,Pass Complete,Eagles,3,3,27,27,"{'Eagles': 24, 'Cowboys': 10}",0,11
+112,4,14:11,46,pass,Pass Complete,Eagles,4,3,27,27,"{'Eagles': 24, 'Cowboys': 10}",0,12
+113,4,13:25,9,punt,Punt Touchback,Eagles,1,10,27,20,"{'Eagles': 24, 'Cowboys': 10}",0,12
+114,4,13:16,6,pass,Pass Incomplete,Cowboys,2,10,20,20,"{'Eagles': 24, 'Cowboys': 10}",0,11
+115,4,13:10,5,pass,Pass Incomplete,Cowboys,3,10,20,20,"{'Eagles': 24, 'Cowboys': 10}",0,11
+116,4,13:05,31,run,Run,Cowboys,1,10,20,30,"{'Eagles': 24, 'Cowboys': 10}",10,11
+117,4,12:34,44,run,Run,Cowboys,1,10,30,43,"{'Eagles': 24, 'Cowboys': 10}",13,11
+118,4,11:50,50,run,Run,Cowboys,1,10,43,63,"{'Eagles': 24, 'Cowboys': 10}",20,10
+119,4,11:00,39,run,Run,Cowboys,1,10,63,84,"{'Eagles': 24, 'Cowboys': 10}",21,11
+120,4,10:21,46,pass,Pass Complete,Cowboys,2,7,84,87,"{'Eagles': 24, 'Cowboys': 10}",3,10
+121,4,09:35,53,pass,Pass Complete,Cowboys,3,6,87,88,"{'Eagles': 24, 'Cowboys': 10}",1,11
+122,4,08:42,43,run,Run,Cowboys,1,10,88,25,"{'Eagles': 24, 'Cowboys': 17}",12,11
+123,4,07:59,49,run,Run,Eagles,2,2,25,33,"{'Eagles': 24, 'Cowboys': 17}",8,11
+124,4,07:10,10,pass,Pass Incomplete,Eagles,3,2,33,33,"{'Eagles': 24, 'Cowboys': 17}",0,11
+125,4,07:00,49,run,Run,Eagles,1,10,33,56,"{'Eagles': 24, 'Cowboys': 17}",23,22
+126,4,06:11,9,pass,Pass Incomplete,Eagles,2,10,56,56,"{'Eagles': 24, 'Cowboys': 17}",0,11
+127,4,06:02,49,pass,Pass Complete,Eagles,3,10,56,56,"{'Eagles': 24, 'Cowboys': 17}",0,10
+128,4,05:13,7,pass,Pass Incomplete,Eagles,4,10,56,56,"{'Eagles': 24, 'Cowboys': 17}",0,10
+129,4,05:06,9,kick,Field Goal Missed,Eagles,1,10,56,25,"{'Eagles': 24, 'Cowboys': 17}",0,10
+130,4,04:57,40,run,Run,Cowboys,1,10,25,41,"{'Eagles': 24, 'Cowboys': 17}",16,11
+131,4,04:17,31,run,Run,Cowboys,1,10,41,53,"{'Eagles': 24, 'Cowboys': 17}",12,11
+132,4,03:46,44,run,Run,Cowboys,1,10,53,66,"{'Eagles': 24, 'Cowboys': 17}",13,11
+133,4,03:02,47,run,Run,Cowboys,1,10,66,84,"{'Eagles': 24, 'Cowboys': 17}",18,11
+134,4,02:15,39,run,Run,Cowboys,2,3,84,91,"{'Eagles': 24, 'Cowboys': 17}",7,11
+135,4,01:36,53,pass,Pass Complete,Cowboys,3,3,91,91,"{'Eagles': 24, 'Cowboys': 17}",0,12
+136,4,00:43,49,pass,Pass Complete,Cowboys,4,3,91,91,"{'Eagles': 24, 'Cowboys': 17}",0,12

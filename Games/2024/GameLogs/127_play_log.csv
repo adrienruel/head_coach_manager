@@ -1,0 +1,124 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,39,run,Run,Titans,1,10,25,37,"{'Titans': 0, 'Falcons': 0}",12,11
+2,1,14:21,5,pass,Pass Incomplete,Titans,2,10,37,37,"{'Titans': 0, 'Falcons': 0}",0,10
+3,1,14:16,47,run,Run,Titans,1,10,37,51,"{'Titans': 0, 'Falcons': 0}",14,11
+4,1,13:29,34,run,Run,Titans,1,10,51,69,"{'Titans': 0, 'Falcons': 0}",18,10
+5,1,12:55,6,pass,Pass Incomplete,Titans,2,10,69,69,"{'Titans': 0, 'Falcons': 0}",0,10
+6,1,12:49,45,pass,Pass Complete,Titans,3,10,69,69,"{'Titans': 0, 'Falcons': 0}",0,10
+7,1,12:04,35,run,Run,Titans,1,10,69,87,"{'Titans': 0, 'Falcons': 0}",18,11
+8,1,11:29,45,pass,Pass Complete,Titans,2,10,87,87,"{'Titans': 0, 'Falcons': 0}",0,11
+9,1,10:44,45,run,Run,Titans,1,10,87,25,"{'Titans': 7, 'Falcons': 0}",15,11
+10,1,09:59,37,run,Run,Falcons,1,10,25,39,"{'Titans': 7, 'Falcons': 0}",14,11
+11,1,09:22,39,pass,Pass Complete,Falcons,2,10,39,39,"{'Titans': 7, 'Falcons': 0}",0,11
+12,1,08:43,5,pass,Pass Incomplete,Falcons,3,10,39,39,"{'Titans': 7, 'Falcons': 0}",0,10
+13,1,08:38,5,pass,Pass Incomplete,Falcons,4,10,39,39,"{'Titans': 7, 'Falcons': 0}",0,11
+14,1,08:33,6,punt,Punt Touchback,Falcons,1,10,39,20,"{'Titans': 7, 'Falcons': 0}",0,11
+15,1,08:27,44,run,Run,Titans,1,10,20,32,"{'Titans': 7, 'Falcons': 0}",12,11
+16,1,07:43,43,run,Run,Titans,1,10,32,42,"{'Titans': 7, 'Falcons': 0}",10,10
+17,1,07:00,49,run,Run,Titans,1,10,42,53,"{'Titans': 7, 'Falcons': 0}",11,10
+18,1,06:11,42,run,Run,Titans,1,10,53,64,"{'Titans': 7, 'Falcons': 0}",11,10
+19,1,05:29,46,run,Run,Titans,1,10,64,78,"{'Titans': 7, 'Falcons': 0}",14,10
+20,1,04:43,52,pass,Pass Complete,Titans,2,10,78,78,"{'Titans': 7, 'Falcons': 0}",0,10
+21,1,03:51,10,pass,Pass Incomplete,Titans,3,10,78,78,"{'Titans': 7, 'Falcons': 0}",0,11
+22,1,03:41,8,pass,Pass Incomplete,Titans,4,10,78,78,"{'Titans': 7, 'Falcons': 0}",0,11
+23,1,03:33,9,kick,Field Goal Good,Titans,1,10,78,25,"{'Titans': 10, 'Falcons': 0}",0,10
+24,1,03:24,45,run,Run,Falcons,2,4,25,31,"{'Titans': 10, 'Falcons': 0}",6,11
+25,1,02:39,41,run,Run,Falcons,1,10,31,46,"{'Titans': 10, 'Falcons': 0}",15,11
+26,1,01:58,7,pass,Pass Incomplete,Falcons,2,10,46,46,"{'Titans': 10, 'Falcons': 0}",0,11
+27,1,01:51,39,run,Run,Falcons,1,10,46,63,"{'Titans': 10, 'Falcons': 0}",17,11
+28,1,01:12,40,run,Run,Falcons,1,10,63,78,"{'Titans': 10, 'Falcons': 0}",15,11
+29,1,00:32,50,pass,Pass Complete,Falcons,2,9,78,79,"{'Titans': 10, 'Falcons': 0}",1,11
+30,2,15:00,40,pass,Pass Complete,Falcons,3,9,79,79,"{'Titans': 10, 'Falcons': 0}",0,11
+31,2,14:20,50,pass,Pass Complete (Big Play),Falcons,1,10,79,25,"{'Titans': 10, 'Falcons': 7}",23,12
+32,2,13:30,49,run,Run,Titans,1,10,25,43,"{'Titans': 10, 'Falcons': 7}",18,11
+33,2,12:41,41,pass,Pass Complete,Titans,2,10,43,43,"{'Titans': 10, 'Falcons': 7}",0,11
+34,2,12:00,8,pass,Pass Incomplete,Titans,3,10,43,43,"{'Titans': 10, 'Falcons': 7}",0,11
+35,2,11:52,42,run,Run,Titans,1,10,43,54,"{'Titans': 10, 'Falcons': 7}",11,11
+36,2,11:10,49,run,Run,Titans,1,10,54,68,"{'Titans': 10, 'Falcons': 7}",14,10
+37,2,10:21,10,pass,Pass Incomplete,Titans,2,10,68,68,"{'Titans': 10, 'Falcons': 7}",0,10
+38,2,10:11,8,pass,Pass Incomplete,Titans,3,10,68,68,"{'Titans': 10, 'Falcons': 7}",0,10
+39,2,10:03,45,pass,Pass Complete,Titans,4,10,68,68,"{'Titans': 10, 'Falcons': 7}",0,10
+40,2,09:18,10,kick,Field Goal Good,Titans,1,10,68,25,"{'Titans': 13, 'Falcons': 7}",0,10
+41,2,09:08,50,run,Run,Falcons,1,10,25,44,"{'Titans': 13, 'Falcons': 7}",19,11
+42,2,08:18,6,pass,Pass Incomplete,Falcons,2,10,44,44,"{'Titans': 13, 'Falcons': 7}",0,11
+43,2,08:12,41,pass,Pass Complete (Big Play),Falcons,1,10,44,76,"{'Titans': 13, 'Falcons': 7}",32,10
+44,2,07:31,45,run,Run,Falcons,1,10,76,91,"{'Titans': 13, 'Falcons': 7}",15,11
+45,2,06:46,42,pass,Pass Complete,Falcons,2,10,91,91,"{'Titans': 13, 'Falcons': 7}",0,11
+46,2,06:04,45,run,Run,Falcons,1,10,91,25,"{'Titans': 13, 'Falcons': 14}",14,11
+47,2,05:19,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 13, 'Falcons': 14}",0,11
+48,2,05:12,35,pass,Pass Complete (Big Play),Titans,1,10,25,54,"{'Titans': 13, 'Falcons': 14}",29,11
+49,2,04:37,10,pass,Pass Incomplete,Titans,2,10,54,54,"{'Titans': 13, 'Falcons': 14}",0,11
+50,2,04:27,50,pass,Pass Complete,Titans,3,10,54,54,"{'Titans': 13, 'Falcons': 14}",0,10
+51,2,03:37,52,pass,Pass Complete,Titans,4,10,54,54,"{'Titans': 13, 'Falcons': 14}",0,11
+52,2,02:45,10,punt,Punt Touchback,Titans,1,10,54,20,"{'Titans': 13, 'Falcons': 14}",0,11
+53,2,02:35,38,run,Run,Falcons,1,10,20,34,"{'Titans': 13, 'Falcons': 14}",14,11
+54,2,01:57,39,run,Run,Falcons,1,10,34,49,"{'Titans': 13, 'Falcons': 14}",15,11
+55,2,01:18,7,pass,Pass Incomplete,Falcons,2,10,49,49,"{'Titans': 13, 'Falcons': 14}",0,10
+56,2,01:11,8,pass,Pass Incomplete,Falcons,3,10,49,49,"{'Titans': 13, 'Falcons': 14}",0,11
+57,2,01:03,35,pass,Pass Complete,Falcons,4,10,49,49,"{'Titans': 13, 'Falcons': 14}",0,10
+58,2,00:28,5,punt,Punt Touchback,Falcons,1,10,49,20,"{'Titans': 13, 'Falcons': 14}",0,10
+59,2,00:23,41,run,Run,Titans,1,10,20,32,"{'Titans': 13, 'Falcons': 14}",12,11
+60,3,15:00,6,pass,Pass Incomplete,Titans,2,10,32,32,"{'Titans': 13, 'Falcons': 14}",0,10
+61,3,14:54,10,pass,Pass Incomplete,Titans,3,10,32,32,"{'Titans': 13, 'Falcons': 14}",0,10
+62,3,14:44,44,run,Run,Titans,1,10,32,45,"{'Titans': 13, 'Falcons': 14}",13,11
+63,3,14:00,37,run,Run,Titans,1,10,45,59,"{'Titans': 13, 'Falcons': 14}",14,10
+64,3,13:23,5,pass,Pass Incomplete,Titans,2,10,59,59,"{'Titans': 13, 'Falcons': 14}",0,11
+65,3,13:18,47,pass,Pass Complete,Titans,3,10,59,59,"{'Titans': 13, 'Falcons': 14}",0,10
+66,3,12:31,9,pass,Pass Incomplete,Titans,4,10,59,59,"{'Titans': 13, 'Falcons': 14}",0,10
+67,3,12:22,9,kick,Field Goal Missed,Titans,1,10,59,25,"{'Titans': 13, 'Falcons': 14}",0,10
+68,3,12:13,38,pass,Pass Complete,Falcons,2,10,25,25,"{'Titans': 13, 'Falcons': 14}",0,10
+69,3,11:35,53,pass,Pass Complete,Falcons,3,10,25,25,"{'Titans': 13, 'Falcons': 14}",0,11
+70,3,10:42,45,run,Run,Falcons,1,10,25,41,"{'Titans': 13, 'Falcons': 14}",16,11
+71,3,09:57,35,run,Run,Falcons,2,1,41,50,"{'Titans': 13, 'Falcons': 14}",9,11
+72,3,09:22,36,run,Run,Falcons,1,10,50,61,"{'Titans': 13, 'Falcons': 14}",11,12
+73,3,08:46,46,run,Run,Falcons,2,6,61,65,"{'Titans': 13, 'Falcons': 14}",4,11
+74,3,08:00,6,pass,Pass Incomplete,Falcons,3,6,65,65,"{'Titans': 13, 'Falcons': 14}",0,12
+75,3,07:54,46,pass,Pass Complete,Falcons,4,6,65,65,"{'Titans': 13, 'Falcons': 14}",0,11
+76,3,07:08,6,kick,Field Goal Good,Falcons,1,10,65,25,"{'Titans': 13, 'Falcons': 17}",0,11
+77,3,07:02,8,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 13, 'Falcons': 17}",0,10
+78,3,06:54,42,run,Run,Titans,1,10,25,37,"{'Titans': 13, 'Falcons': 17}",12,11
+79,3,06:12,33,run,Run,Titans,1,10,37,57,"{'Titans': 13, 'Falcons': 17}",20,11
+80,3,05:39,5,pass,Pass Incomplete,Titans,2,10,57,57,"{'Titans': 13, 'Falcons': 17}",0,11
+81,3,05:34,10,pass,Pass Incomplete,Titans,3,10,57,57,"{'Titans': 13, 'Falcons': 17}",0,11
+82,3,05:24,42,run,Run,Titans,1,10,57,73,"{'Titans': 13, 'Falcons': 17}",16,11
+83,3,04:42,53,pass,Pass Complete,Titans,2,10,73,73,"{'Titans': 13, 'Falcons': 17}",0,10
+84,3,03:49,7,pass,Pass Incomplete,Titans,3,10,73,73,"{'Titans': 13, 'Falcons': 17}",0,11
+85,3,03:42,36,pass,Pass Complete,Titans,4,10,73,73,"{'Titans': 13, 'Falcons': 17}",0,11
+86,3,03:06,8,kick,Field Goal Good,Titans,1,10,73,25,"{'Titans': 16, 'Falcons': 17}",0,10
+87,3,02:58,47,run,Run,Falcons,1,10,25,46,"{'Titans': 16, 'Falcons': 17}",21,11
+88,3,02:11,7,pass,Pass Incomplete,Falcons,2,10,46,46,"{'Titans': 16, 'Falcons': 17}",0,11
+89,3,02:04,45,pass,Pass Complete,Falcons,3,10,46,46,"{'Titans': 16, 'Falcons': 17}",0,11
+90,3,01:19,45,pass,Pass Complete,Falcons,4,7,46,49,"{'Titans': 16, 'Falcons': 17}",3,11
+91,3,00:34,8,punt,Punt Touchback,Falcons,1,10,49,20,"{'Titans': 16, 'Falcons': 17}",0,11
+92,3,00:26,50,run,Run,Titans,1,10,20,33,"{'Titans': 16, 'Falcons': 17}",13,11
+93,4,15:00,31,run,Run,Titans,1,10,33,44,"{'Titans': 16, 'Falcons': 17}",11,11
+94,4,14:29,39,pass,Pass Complete,Titans,2,10,44,44,"{'Titans': 16, 'Falcons': 17}",0,10
+95,4,13:50,8,pass,Pass Incomplete,Titans,3,10,44,44,"{'Titans': 16, 'Falcons': 17}",0,11
+96,4,13:42,9,pass,Pass Incomplete,Titans,4,10,44,44,"{'Titans': 16, 'Falcons': 17}",0,11
+97,4,13:33,6,punt,Punt Touchback,Titans,1,10,44,20,"{'Titans': 16, 'Falcons': 17}",0,11
+98,4,13:27,45,pass,Pass Complete,Falcons,2,3,20,27,"{'Titans': 16, 'Falcons': 17}",7,11
+99,4,12:42,6,pass,Pass Incomplete,Falcons,3,3,27,27,"{'Titans': 16, 'Falcons': 17}",0,11
+100,4,12:36,48,pass,Pass Complete,Falcons,4,2,27,28,"{'Titans': 16, 'Falcons': 17}",1,11
+101,4,11:48,35,run,Run,Falcons,1,10,28,35,"{'Titans': 16, 'Falcons': 17}",7,12
+102,4,11:13,5,pass,Pass Incomplete,Falcons,2,10,35,35,"{'Titans': 16, 'Falcons': 17}",0,11
+103,4,11:08,54,pass,Pass Complete,Falcons,3,10,35,35,"{'Titans': 16, 'Falcons': 17}",0,11
+104,4,10:14,35,pass,Pass Complete,Falcons,4,10,35,35,"{'Titans': 16, 'Falcons': 17}",0,11
+105,4,09:39,8,punt,Punt Touchback,Falcons,1,10,35,20,"{'Titans': 16, 'Falcons': 17}",0,10
+106,4,09:31,42,pass,Pass Complete,Titans,2,10,20,20,"{'Titans': 16, 'Falcons': 17}",0,10
+107,4,08:49,49,run,Run,Titans,3,2,20,28,"{'Titans': 16, 'Falcons': 17}",8,11
+108,4,08:00,48,pass,Pass Complete (Big Play),Titans,1,10,28,44,"{'Titans': 16, 'Falcons': 17}",16,12
+109,4,07:12,8,pass,Pass Incomplete,Titans,2,10,44,44,"{'Titans': 16, 'Falcons': 17}",0,11
+110,4,07:04,9,pass,Pass Incomplete,Titans,3,10,44,44,"{'Titans': 16, 'Falcons': 17}",0,10
+111,4,06:55,40,run,Run,Titans,1,10,44,55,"{'Titans': 16, 'Falcons': 17}",11,11
+112,4,06:15,49,pass,Pass Complete (Big Play),Titans,1,10,55,92,"{'Titans': 16, 'Falcons': 17}",37,10
+113,4,05:26,41,pass,Pass Complete,Titans,2,10,92,92,"{'Titans': 16, 'Falcons': 17}",0,10
+114,4,04:45,49,pass,Pass Complete (Big Play),Titans,1,10,92,25,"{'Titans': 23, 'Falcons': 17}",40,11
+115,4,03:56,45,pass,Pass Complete,Falcons,2,9,25,26,"{'Titans': 23, 'Falcons': 17}",1,10
+116,4,03:11,45,run,Run,Falcons,1,10,26,39,"{'Titans': 23, 'Falcons': 17}",13,11
+117,4,02:26,10,pass,Pass Incomplete,Falcons,2,10,39,39,"{'Titans': 23, 'Falcons': 17}",0,11
+118,4,02:16,51,pass,Pass Complete,Falcons,3,10,39,39,"{'Titans': 23, 'Falcons': 17}",0,11
+119,4,01:25,8,pass,Pass Incomplete,Falcons,4,10,39,39,"{'Titans': 23, 'Falcons': 17}",0,11
+120,4,01:17,7,punt,Punt Touchback,Falcons,1,10,39,20,"{'Titans': 23, 'Falcons': 17}",0,11
+121,4,01:10,38,pass,Pass Complete,Titans,2,10,20,20,"{'Titans': 23, 'Falcons': 17}",0,11
+122,4,00:32,9,pass,Pass Incomplete,Titans,3,10,20,20,"{'Titans': 23, 'Falcons': 17}",0,11
+123,4,00:23,35,run,Run,Titans,1,10,20,41,"{'Titans': 23, 'Falcons': 17}",21,11

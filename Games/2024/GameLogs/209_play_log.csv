@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,pass,Pass Complete,Packers,2,10,25,25,"{'Packers': 0, 'Bears': 0}",0,11
+2,1,14:12,50,pass,Pass Complete,Packers,3,10,25,25,"{'Packers': 0, 'Bears': 0}",0,11
+3,1,13:22,38,run,Run,Packers,1,10,25,35,"{'Packers': 0, 'Bears': 0}",10,11
+4,1,12:44,49,pass,Pass Complete,Packers,2,10,35,35,"{'Packers': 0, 'Bears': 0}",0,11
+5,1,11:55,50,pass,Pass Complete,Packers,3,10,35,35,"{'Packers': 0, 'Bears': 0}",0,11
+6,1,11:05,6,pass,Pass Incomplete,Packers,4,10,35,35,"{'Packers': 0, 'Bears': 0}",0,10
+7,1,10:59,10,punt,Punt Touchback,Packers,1,10,35,20,"{'Packers': 0, 'Bears': 0}",0,11
+8,1,10:49,46,pass,Pass Complete (Big Play),Bears,1,10,20,37,"{'Packers': 0, 'Bears': 0}",17,11
+9,1,10:03,8,pass,Pass Incomplete,Bears,2,10,37,37,"{'Packers': 0, 'Bears': 0}",0,10
+10,1,09:55,48,run,Run,Bears,3,4,37,43,"{'Packers': 0, 'Bears': 0}",6,10
+11,1,09:07,41,pass,Pass Complete,Bears,4,4,43,43,"{'Packers': 0, 'Bears': 0}",0,11
+12,1,08:26,9,punt,Punt Touchback,Bears,1,10,43,20,"{'Packers': 0, 'Bears': 0}",0,11
+13,1,08:17,42,pass,Pass Complete,Packers,2,10,20,20,"{'Packers': 0, 'Bears': 0}",0,11
+14,1,07:35,50,run,Run,Packers,1,10,20,37,"{'Packers': 0, 'Bears': 0}",17,11
+15,1,06:45,9,pass,Pass Incomplete,Packers,2,10,37,37,"{'Packers': 0, 'Bears': 0}",0,11
+16,1,06:36,38,pass,Pass Complete,Packers,3,10,37,37,"{'Packers': 0, 'Bears': 0}",0,11
+17,1,05:58,45,pass,Pass Complete,Packers,4,10,37,37,"{'Packers': 0, 'Bears': 0}",0,11
+18,1,05:13,10,punt,Punt Touchback,Packers,1,10,37,20,"{'Packers': 0, 'Bears': 0}",0,11
+19,1,05:03,42,pass,Pass Complete,Bears,2,10,20,20,"{'Packers': 0, 'Bears': 0}",0,10
+20,1,04:21,32,run,Run,Bears,1,10,20,31,"{'Packers': 0, 'Bears': 0}",11,11
+21,1,03:49,8,pass,Pass Incomplete,Bears,2,10,31,31,"{'Packers': 0, 'Bears': 0}",0,11
+22,1,03:41,38,run,Run,Bears,1,10,31,43,"{'Packers': 0, 'Bears': 0}",12,11
+23,1,03:03,30,run,Run,Bears,1,10,43,55,"{'Packers': 0, 'Bears': 0}",12,11
+24,1,02:33,49,run,Run,Bears,2,2,55,63,"{'Packers': 0, 'Bears': 0}",8,10
+25,1,01:44,36,run,Run,Bears,1,10,63,75,"{'Packers': 0, 'Bears': 0}",12,11
+26,1,01:08,55,pass,Pass Complete (Big Play),Bears,1,10,75,98,"{'Packers': 0, 'Bears': 0}",23,11
+27,1,00:13,44,run,Run,Bears,1,10,98,25,"{'Packers': 0, 'Bears': 7}",16,11
+28,2,15:00,8,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Bears': 7}",0,11
+29,2,14:52,36,pass,Pass Complete,Packers,3,10,25,25,"{'Packers': 0, 'Bears': 7}",0,11
+30,2,14:16,7,pass,Pass Incomplete,Packers,4,10,25,25,"{'Packers': 0, 'Bears': 7}",0,11
+31,2,14:09,10,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 0, 'Bears': 7}",0,11
+32,2,13:59,6,pass,Pass Incomplete,Bears,2,10,20,20,"{'Packers': 0, 'Bears': 7}",0,11
+33,2,13:53,31,run,Run,Bears,1,10,20,35,"{'Packers': 0, 'Bears': 7}",15,11
+34,2,13:22,38,pass,Pass Complete,Bears,2,10,35,35,"{'Packers': 0, 'Bears': 7}",0,10
+35,2,12:44,44,pass,Pass Complete,Bears,3,10,35,35,"{'Packers': 0, 'Bears': 7}",0,10
+36,2,12:00,35,pass,Pass Complete,Bears,4,10,35,35,"{'Packers': 0, 'Bears': 7}",0,11
+37,2,11:25,10,punt,Punt Touchback,Bears,1,10,35,20,"{'Packers': 0, 'Bears': 7}",0,10
+38,2,11:15,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 0, 'Bears': 7}",0,11
+39,2,11:08,8,pass,Pass Incomplete,Packers,3,10,20,20,"{'Packers': 0, 'Bears': 7}",0,10
+40,2,11:00,9,pass,Pass Incomplete,Packers,4,10,20,20,"{'Packers': 0, 'Bears': 7}",0,10
+41,2,10:51,6,punt,Punt Touchback,Packers,1,10,20,20,"{'Packers': 0, 'Bears': 7}",0,11
+42,2,10:45,9,pass,Pass Incomplete,Bears,2,10,20,20,"{'Packers': 0, 'Bears': 7}",0,11
+43,2,10:36,44,pass,Pass Complete,Bears,3,10,20,20,"{'Packers': 0, 'Bears': 7}",0,10
+44,2,09:52,30,run,Run,Bears,1,10,20,31,"{'Packers': 0, 'Bears': 7}",11,10
+45,2,09:22,10,pass,Pass Incomplete,Bears,2,10,31,31,"{'Packers': 0, 'Bears': 7}",0,11
+46,2,09:12,50,run,Run,Bears,1,10,31,42,"{'Packers': 0, 'Bears': 7}",11,11
+47,2,08:22,47,pass,Pass Complete,Bears,2,10,42,42,"{'Packers': 0, 'Bears': 7}",0,11
+48,2,07:35,9,pass,Pass Incomplete,Bears,3,10,42,42,"{'Packers': 0, 'Bears': 7}",0,11
+49,2,07:26,32,run,Run,Bears,4,2,42,50,"{'Packers': 0, 'Bears': 7}",8,11
+50,2,06:54,6,pass,Pass Incomplete,Bears,1,10,50,50,"{'Packers': 0, 'Bears': 7}",0,12
+51,2,06:48,9,pass,Pass Incomplete,Packers,2,10,50,50,"{'Packers': 0, 'Bears': 7}",0,11
+52,2,06:39,40,run,Run,Packers,3,3,50,57,"{'Packers': 0, 'Bears': 7}",7,10
+53,2,05:59,7,pass,Pass Incomplete,Packers,4,3,57,57,"{'Packers': 0, 'Bears': 7}",0,11
+54,2,05:52,9,kick,Field Goal Missed,Packers,1,10,57,25,"{'Packers': 0, 'Bears': 7}",0,11
+55,2,05:43,10,pass,Pass Incomplete,Bears,2,10,25,25,"{'Packers': 0, 'Bears': 7}",0,11
+56,2,05:33,31,run,Run,Bears,1,10,25,37,"{'Packers': 0, 'Bears': 7}",12,11
+57,2,05:02,46,run,Run,Bears,1,10,37,49,"{'Packers': 0, 'Bears': 7}",12,11
+58,2,04:16,43,pass,Pass Complete,Bears,2,10,49,49,"{'Packers': 0, 'Bears': 7}",0,11
+59,2,03:33,39,pass,Pass Complete (Big Play),Bears,1,10,49,68,"{'Packers': 0, 'Bears': 7}",19,10
+60,2,02:54,44,pass,Pass Complete,Bears,2,10,68,68,"{'Packers': 0, 'Bears': 7}",0,11
+61,2,02:10,6,pass,Pass Incomplete,Bears,3,10,68,68,"{'Packers': 0, 'Bears': 7}",0,10
+62,2,02:04,41,run,Run,Bears,1,10,68,78,"{'Packers': 0, 'Bears': 7}",10,10
+63,2,01:23,5,pass,Pass Incomplete,Bears,2,10,78,78,"{'Packers': 0, 'Bears': 7}",0,10
+64,2,01:18,54,pass,Pass Complete,Bears,3,10,78,78,"{'Packers': 0, 'Bears': 7}",0,10
+65,2,00:24,38,run,Run,Bears,4,6,78,82,"{'Packers': 0, 'Bears': 7}",4,10
+66,3,15:00,9,kick,Field Goal Good,Bears,1,10,82,25,"{'Packers': 0, 'Bears': 10}",0,11
+67,3,14:51,5,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Bears': 10}",0,11
+68,3,14:46,53,pass,Pass Complete,Packers,3,10,25,25,"{'Packers': 0, 'Bears': 10}",0,11
+69,3,13:53,7,pass,Pass Incomplete,Packers,4,10,25,25,"{'Packers': 0, 'Bears': 10}",0,11
+70,3,13:46,10,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 0, 'Bears': 10}",0,11
+71,3,13:36,7,pass,Pass Incomplete,Bears,2,10,20,20,"{'Packers': 0, 'Bears': 10}",0,11
+72,3,13:29,10,pass,Pass Incomplete,Bears,3,10,20,20,"{'Packers': 0, 'Bears': 10}",0,11
+73,3,13:19,5,pass,Pass Incomplete,Bears,4,10,20,20,"{'Packers': 0, 'Bears': 10}",0,10
+74,3,13:14,6,punt,Punt landed at 98,Bears,1,10,20,2,"{'Packers': 0, 'Bears': 10}",0,10
+75,3,13:08,9,pass,Pass Incomplete,Packers,2,10,2,2,"{'Packers': 0, 'Bears': 10}",0,10
+76,3,12:59,7,pass,Pass Incomplete,Packers,3,10,2,2,"{'Packers': 0, 'Bears': 10}",0,10
+77,3,12:52,8,pass,Pass Incomplete,Packers,4,10,2,2,"{'Packers': 0, 'Bears': 10}",0,11
+78,3,12:44,8,punt,Punt landed at 84,Packers,1,10,2,16,"{'Packers': 0, 'Bears': 10}",0,11
+79,3,12:36,36,pass,Pass Complete,Bears,2,8,16,18,"{'Packers': 0, 'Bears': 10}",2,11
+80,3,12:00,38,pass,Pass Complete,Bears,3,8,18,18,"{'Packers': 0, 'Bears': 10}",0,11
+81,3,11:22,42,run,Run,Bears,1,10,18,31,"{'Packers': 0, 'Bears': 10}",13,12
+82,3,10:40,31,run,Run,Bears,1,10,31,44,"{'Packers': 0, 'Bears': 10}",13,10
+83,3,10:09,8,pass,Pass Incomplete,Bears,2,10,44,44,"{'Packers': 0, 'Bears': 10}",0,11
+84,3,10:01,43,run,Run,Bears,3,2,44,52,"{'Packers': 0, 'Bears': 10}",8,11
+85,3,09:18,36,pass,Pass Complete,Bears,4,2,52,52,"{'Packers': 0, 'Bears': 10}",0,22
+86,3,08:42,43,run,Run,Bears,1,10,52,71,"{'Packers': 0, 'Bears': 10}",19,11
+87,3,07:59,40,run,Run,Bears,1,10,71,82,"{'Packers': 0, 'Bears': 10}",11,11
+88,3,07:19,6,pass,Pass Incomplete,Bears,2,10,82,82,"{'Packers': 0, 'Bears': 10}",0,11
+89,3,07:13,35,run,Run,Bears,1,10,82,94,"{'Packers': 0, 'Bears': 10}",12,10
+90,3,06:38,35,run,Run,Bears,1,10,94,25,"{'Packers': 0, 'Bears': 17}",6,10
+91,3,06:03,35,run,Run,Packers,1,10,25,37,"{'Packers': 0, 'Bears': 17}",12,10
+92,3,05:28,46,run,Run,Packers,1,10,37,51,"{'Packers': 0, 'Bears': 17}",14,11
+93,3,04:42,46,run,Run,Packers,1,10,51,64,"{'Packers': 0, 'Bears': 17}",13,11
+94,3,03:56,37,run,Run,Packers,2,1,64,73,"{'Packers': 0, 'Bears': 17}",9,11
+95,3,03:19,47,pass,Pass Complete,Packers,3,1,73,73,"{'Packers': 0, 'Bears': 17}",0,22
+96,3,02:32,6,pass,Pass Incomplete,Packers,4,1,73,73,"{'Packers': 0, 'Bears': 17}",0,12
+97,3,02:26,40,pass,Pass Complete,Packers,1,10,73,27,"{'Packers': 0, 'Bears': 17}",0,11
+98,3,01:46,44,run,Run,Bears,2,1,27,36,"{'Packers': 0, 'Bears': 17}",9,11
+99,3,01:02,32,run,Run,Bears,1,10,36,55,"{'Packers': 0, 'Bears': 17}",19,22
+100,3,00:30,32,run,Run,Bears,1,10,55,68,"{'Packers': 0, 'Bears': 17}",13,11
+101,4,15:00,5,pass,Pass Incomplete,Bears,2,10,68,68,"{'Packers': 0, 'Bears': 17}",0,11
+102,4,14:55,33,run,Run,Bears,1,10,68,88,"{'Packers': 0, 'Bears': 17}",20,11
+103,4,14:22,54,pass,Pass Complete,Bears,2,10,88,88,"{'Packers': 0, 'Bears': 17}",0,11
+104,4,13:28,9,pass,Pass Incomplete,Bears,3,10,88,88,"{'Packers': 0, 'Bears': 17}",0,11
+105,4,13:19,49,run,Run,Bears,4,1,88,97,"{'Packers': 0, 'Bears': 17}",9,10
+106,4,12:30,36,run,Run,Bears,1,10,97,25,"{'Packers': 0, 'Bears': 24}",8,11
+107,4,11:54,35,run,Run,Packers,2,4,25,31,"{'Packers': 0, 'Bears': 24}",6,11
+108,4,11:19,7,pass,Pass Incomplete,Packers,3,4,31,31,"{'Packers': 0, 'Bears': 24}",0,11
+109,4,11:12,38,run,Run,Packers,1,10,31,45,"{'Packers': 0, 'Bears': 24}",14,11
+110,4,10:34,48,pass,Pass Complete,Packers,2,10,45,45,"{'Packers': 0, 'Bears': 24}",0,10
+111,4,09:46,10,pass,Pass Incomplete,Packers,3,10,45,45,"{'Packers': 0, 'Bears': 24}",0,11
+112,4,09:36,45,pass,Pass Complete,Packers,4,10,45,45,"{'Packers': 0, 'Bears': 24}",0,11
+113,4,08:51,6,punt,Punt Touchback,Packers,1,10,45,20,"{'Packers': 0, 'Bears': 24}",0,11
+114,4,08:45,10,pass,Pass Incomplete,Bears,2,10,20,20,"{'Packers': 0, 'Bears': 24}",0,11
+115,4,08:35,55,pass,Pass Complete,Bears,3,10,20,20,"{'Packers': 0, 'Bears': 24}",0,11
+116,4,07:40,8,pass,Pass Incomplete,Bears,4,10,20,20,"{'Packers': 0, 'Bears': 24}",0,10
+117,4,07:32,5,punt,Punt landed at 96,Bears,1,10,20,4,"{'Packers': 0, 'Bears': 24}",0,11
+118,4,07:27,37,run,Run,Packers,1,10,4,18,"{'Packers': 0, 'Bears': 24}",14,11
+119,4,06:50,36,pass,Pass Complete,Packers,2,10,18,18,"{'Packers': 0, 'Bears': 24}",0,11
+120,4,06:14,42,run,Run,Packers,1,10,18,32,"{'Packers': 0, 'Bears': 24}",14,11
+121,4,05:32,37,run,Run,Packers,1,10,32,46,"{'Packers': 0, 'Bears': 24}",14,11
+122,4,04:55,31,run,Run,Packers,1,10,46,58,"{'Packers': 0, 'Bears': 24}",12,11
+123,4,04:24,5,pass,Pass Incomplete,Packers,2,10,58,58,"{'Packers': 0, 'Bears': 24}",0,10
+124,4,04:19,34,run,Run,Packers,1,10,58,75,"{'Packers': 0, 'Bears': 24}",17,11
+125,4,03:45,49,run,Run,Packers,1,10,75,94,"{'Packers': 0, 'Bears': 24}",19,10
+126,4,02:56,9,pass,Pass Incomplete,Packers,2,10,94,94,"{'Packers': 0, 'Bears': 24}",0,11
+127,4,02:47,44,run,Run,Packers,1,10,94,25,"{'Packers': 7, 'Bears': 24}",16,11
+128,4,02:03,32,run,Run,Bears,1,10,25,36,"{'Packers': 7, 'Bears': 24}",11,10
+129,4,01:31,8,pass,Pass Incomplete,Bears,2,10,36,36,"{'Packers': 7, 'Bears': 24}",0,11
+130,4,01:23,9,pass,Pass Incomplete,Bears,3,10,36,36,"{'Packers': 7, 'Bears': 24}",0,11
+131,4,01:14,43,run,Run,Bears,4,2,36,44,"{'Packers': 7, 'Bears': 24}",8,10
+132,4,00:31,7,pass,Pass Incomplete,Bears,1,10,44,56,"{'Packers': 7, 'Bears': 24}",0,11
+133,4,00:24,31,run,Run,Packers,1,10,56,66,"{'Packers': 7, 'Bears': 24}",10,11

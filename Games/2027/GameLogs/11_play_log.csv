@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,47,pass,Pass Complete,Saints,2,10,25,25,"{'Saints': 0, 'Patriots': 0}",0,11
+2,1,14:13,33,run,Run,Saints,1,10,25,43,"{'Saints': 0, 'Patriots': 0}",18,11
+3,1,13:40,47,run,Run,Saints,1,10,43,61,"{'Saints': 0, 'Patriots': 0}",18,10
+4,1,12:53,33,run,Run,Saints,1,10,61,71,"{'Saints': 0, 'Patriots': 0}",10,11
+5,1,12:20,10,pass,Pass Incomplete,Saints,2,10,71,71,"{'Saints': 0, 'Patriots': 0}",0,10
+6,1,12:10,47,run,Run,Saints,3,1,71,80,"{'Saints': 0, 'Patriots': 0}",9,11
+7,1,11:23,50,pass,Pass Complete,Saints,4,1,80,80,"{'Saints': 0, 'Patriots': 0}",0,12
+8,1,10:33,6,pass,Pass Incomplete,Saints,1,10,80,20,"{'Saints': 0, 'Patriots': 0}",0,22
+9,1,10:27,50,run,Run,Patriots,2,1,20,29,"{'Saints': 0, 'Patriots': 0}",9,10
+10,1,09:37,38,pass,Pass Complete,Patriots,3,1,29,29,"{'Saints': 0, 'Patriots': 0}",0,22
+11,1,08:59,6,pass,Pass Incomplete,Patriots,4,1,29,29,"{'Saints': 0, 'Patriots': 0}",0,11
+12,1,08:53,31,run,Run,Patriots,1,10,29,36,"{'Saints': 0, 'Patriots': 0}",7,11
+13,1,08:22,41,run,Run,Patriots,2,2,36,44,"{'Saints': 0, 'Patriots': 0}",8,10
+14,1,07:41,40,pass,Pass Complete,Patriots,3,2,44,44,"{'Saints': 0, 'Patriots': 0}",0,22
+15,1,07:01,6,pass,Pass Incomplete,Patriots,4,2,44,44,"{'Saints': 0, 'Patriots': 0}",0,12
+16,1,06:55,9,pass,Pass Incomplete,Patriots,1,10,44,56,"{'Saints': 0, 'Patriots': 0}",0,12
+17,1,06:46,36,pass,Pass Complete (Big Play),Saints,1,10,56,88,"{'Saints': 0, 'Patriots': 0}",32,11
+18,1,06:10,31,run,Run,Saints,1,10,88,25,"{'Saints': 7, 'Patriots': 0}",13,10
+19,1,05:39,36,run,Run,Patriots,2,2,25,33,"{'Saints': 7, 'Patriots': 0}",8,10
+20,1,05:03,47,run,Run,Patriots,1,10,33,39,"{'Saints': 7, 'Patriots': 0}",6,11
+21,1,04:16,35,run,Run,Patriots,2,1,39,48,"{'Saints': 7, 'Patriots': 0}",9,11
+22,1,03:41,33,run,Run,Patriots,1,10,48,56,"{'Saints': 7, 'Patriots': 0}",8,12
+23,1,03:08,6,pass,Pass Incomplete,Patriots,2,10,56,56,"{'Saints': 7, 'Patriots': 0}",0,11
+24,1,03:02,42,pass,Pass Complete,Patriots,3,10,56,56,"{'Saints': 7, 'Patriots': 0}",0,10
+25,1,02:20,37,pass,Pass Complete,Patriots,4,10,56,56,"{'Saints': 7, 'Patriots': 0}",0,11
+26,1,01:43,8,kick,Field Goal Good,Patriots,1,10,56,25,"{'Saints': 7, 'Patriots': 3}",0,11
+27,1,01:35,36,run,Run,Saints,1,10,25,36,"{'Saints': 7, 'Patriots': 3}",11,11
+28,1,00:59,51,pass,Pass Complete,Saints,2,10,36,36,"{'Saints': 7, 'Patriots': 3}",0,11
+29,1,00:08,37,run,Run,Saints,1,10,36,46,"{'Saints': 7, 'Patriots': 3}",10,10
+30,2,15:00,10,pass,Pass Incomplete,Saints,2,10,46,46,"{'Saints': 7, 'Patriots': 3}",0,11
+31,2,14:50,10,pass,Pass Incomplete,Saints,3,10,46,46,"{'Saints': 7, 'Patriots': 3}",0,11
+32,2,14:40,44,pass,Pass Complete,Saints,4,10,46,46,"{'Saints': 7, 'Patriots': 3}",0,11
+33,2,13:56,8,punt,Punt Touchback,Saints,1,10,46,20,"{'Saints': 7, 'Patriots': 3}",0,11
+34,2,13:48,47,run,Run,Patriots,1,10,20,31,"{'Saints': 7, 'Patriots': 3}",11,11
+35,2,13:01,30,run,Run,Patriots,1,10,31,43,"{'Saints': 7, 'Patriots': 3}",12,11
+36,2,12:31,7,pass,Pass Incomplete,Patriots,2,10,43,43,"{'Saints': 7, 'Patriots': 3}",0,10
+37,2,12:24,51,pass,Pass Complete,Patriots,3,10,43,43,"{'Saints': 7, 'Patriots': 3}",0,11
+38,2,11:33,5,pass,Pass Incomplete,Patriots,4,10,43,43,"{'Saints': 7, 'Patriots': 3}",0,11
+39,2,11:28,7,punt,Punt Touchback,Patriots,1,10,43,20,"{'Saints': 7, 'Patriots': 3}",0,11
+40,2,11:21,7,pass,Pass Incomplete,Saints,2,10,20,20,"{'Saints': 7, 'Patriots': 3}",0,10
+41,2,11:14,9,pass,Pass Incomplete,Saints,3,10,20,20,"{'Saints': 7, 'Patriots': 3}",0,11
+42,2,11:05,36,run,Run,Saints,1,10,20,30,"{'Saints': 7, 'Patriots': 3}",10,10
+43,2,10:29,37,pass,Pass Complete,Saints,2,10,30,30,"{'Saints': 7, 'Patriots': 3}",0,11
+44,2,09:52,8,pass,Pass Incomplete,Saints,3,10,30,30,"{'Saints': 7, 'Patriots': 3}",0,11
+45,2,09:44,35,pass,Pass Complete,Saints,4,10,30,30,"{'Saints': 7, 'Patriots': 3}",0,11
+46,2,09:09,5,punt,Punt Touchback,Saints,1,10,30,20,"{'Saints': 7, 'Patriots': 3}",0,11
+47,2,09:04,49,run,Run,Patriots,1,10,20,32,"{'Saints': 7, 'Patriots': 3}",12,10
+48,2,08:15,43,pass,Pass Complete (Big Play),Patriots,1,10,32,70,"{'Saints': 7, 'Patriots': 3}",38,11
+49,2,07:32,7,pass,Pass Incomplete,Patriots,2,10,70,70,"{'Saints': 7, 'Patriots': 3}",0,11
+50,2,07:25,36,run,Run,Patriots,1,10,70,81,"{'Saints': 7, 'Patriots': 3}",11,11
+51,2,06:49,35,pass,Pass Complete (Big Play),Patriots,1,10,81,25,"{'Saints': 7, 'Patriots': 10}",35,11
+52,2,06:14,36,pass,Pass Complete (Big Play),Saints,1,10,25,64,"{'Saints': 7, 'Patriots': 10}",39,11
+53,2,05:38,42,run,Run,Saints,1,10,64,78,"{'Saints': 7, 'Patriots': 10}",14,11
+54,2,04:56,10,pass,Pass Incomplete,Saints,2,10,78,78,"{'Saints': 7, 'Patriots': 10}",0,11
+55,2,04:46,38,run,Run,Saints,1,10,78,88,"{'Saints': 7, 'Patriots': 10}",10,10
+56,2,04:08,48,pass,Pass Complete,Saints,2,10,88,88,"{'Saints': 7, 'Patriots': 10}",0,11
+57,2,03:20,50,pass,Pass Complete,Saints,3,10,88,88,"{'Saints': 7, 'Patriots': 10}",0,11
+58,2,02:30,39,run,Run,Saints,1,10,88,25,"{'Saints': 14, 'Patriots': 10}",12,11
+59,2,01:51,43,run,Run,Patriots,1,10,25,36,"{'Saints': 14, 'Patriots': 10}",11,11
+60,2,01:08,5,pass,Pass Incomplete,Patriots,2,10,36,36,"{'Saints': 14, 'Patriots': 10}",0,11
+61,2,01:03,7,pass,Pass Incomplete,Patriots,3,10,36,36,"{'Saints': 14, 'Patriots': 10}",0,11
+62,2,00:56,37,run,Run,Patriots,1,10,36,46,"{'Saints': 14, 'Patriots': 10}",10,10
+63,2,00:19,33,run,Run,Patriots,2,1,46,55,"{'Saints': 14, 'Patriots': 10}",9,11
+64,3,15:00,40,pass,Pass Complete (Big Play),Patriots,1,10,55,75,"{'Saints': 14, 'Patriots': 10}",20,11
+65,3,14:20,5,pass,Pass Incomplete,Patriots,2,10,75,75,"{'Saints': 14, 'Patriots': 10}",0,11
+66,3,14:15,49,pass,Pass Complete,Patriots,3,8,75,77,"{'Saints': 14, 'Patriots': 10}",2,10
+67,3,13:26,35,run,Run,Patriots,4,3,77,82,"{'Saints': 14, 'Patriots': 10}",5,11
+68,3,12:51,10,kick,Field Goal Good,Patriots,1,10,82,25,"{'Saints': 14, 'Patriots': 13}",0,11
+69,3,12:41,5,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 14, 'Patriots': 13}",0,10
+70,3,12:36,8,pass,Pass Incomplete,Saints,3,10,25,25,"{'Saints': 14, 'Patriots': 13}",0,11
+71,3,12:28,35,pass,Pass Complete (Big Play),Saints,1,10,25,46,"{'Saints': 14, 'Patriots': 13}",21,11
+72,3,11:53,8,pass,Pass Incomplete,Saints,2,10,46,46,"{'Saints': 14, 'Patriots': 13}",0,10
+73,3,11:45,5,pass,Pass Incomplete,Saints,3,10,46,46,"{'Saints': 14, 'Patriots': 13}",0,11
+74,3,11:40,36,run,Run,Saints,1,10,46,56,"{'Saints': 14, 'Patriots': 13}",10,11
+75,3,11:04,9,pass,Pass Incomplete,Saints,2,10,56,56,"{'Saints': 14, 'Patriots': 13}",0,10
+76,3,10:55,34,run,Run,Saints,1,10,56,71,"{'Saints': 14, 'Patriots': 13}",15,10
+77,3,10:21,5,pass,Pass Incomplete,Saints,2,10,71,71,"{'Saints': 14, 'Patriots': 13}",0,11
+78,3,10:16,34,run,Run,Saints,1,10,71,84,"{'Saints': 14, 'Patriots': 13}",13,11
+79,3,09:42,42,run,Run,Saints,1,10,84,99,"{'Saints': 14, 'Patriots': 13}",15,11
+80,3,09:00,53,pass,Pass Complete,Saints,1,10,99,25,"{'Saints': 21, 'Patriots': 13}",1,11
+81,3,08:07,40,run,Run,Patriots,2,2,25,33,"{'Saints': 21, 'Patriots': 13}",8,11
+82,3,07:27,31,run,Run,Patriots,1,10,33,40,"{'Saints': 21, 'Patriots': 13}",7,11
+83,3,06:56,6,pass,Pass Incomplete,Patriots,2,10,40,40,"{'Saints': 21, 'Patriots': 13}",0,11
+84,3,06:50,52,pass,Pass Complete (Big Play),Patriots,1,10,40,59,"{'Saints': 21, 'Patriots': 13}",19,11
+85,3,05:58,43,pass,Pass Complete,Patriots,2,10,59,59,"{'Saints': 21, 'Patriots': 13}",0,11
+86,3,05:15,47,pass,Pass Complete,Patriots,3,10,59,59,"{'Saints': 21, 'Patriots': 13}",0,11
+87,3,04:28,44,run,Run,Patriots,1,10,59,71,"{'Saints': 21, 'Patriots': 13}",12,11
+88,3,03:44,32,run,Run,Patriots,2,6,71,75,"{'Saints': 21, 'Patriots': 13}",4,11
+89,3,03:12,33,run,Run,Patriots,1,10,75,88,"{'Saints': 21, 'Patriots': 13}",13,11
+90,3,02:39,7,pass,Pass Incomplete,Patriots,2,10,88,88,"{'Saints': 21, 'Patriots': 13}",0,11
+91,3,02:32,6,pass,Pass Incomplete,Patriots,3,10,88,88,"{'Saints': 21, 'Patriots': 13}",0,11
+92,3,02:26,44,run,Run,Patriots,1,10,88,25,"{'Saints': 21, 'Patriots': 20}",14,10
+93,3,01:42,44,run,Run,Saints,1,10,25,38,"{'Saints': 21, 'Patriots': 20}",13,11
+94,3,00:58,49,run,Run,Saints,1,10,38,48,"{'Saints': 21, 'Patriots': 20}",10,11
+95,3,00:09,9,pass,Pass Incomplete,Saints,2,10,48,48,"{'Saints': 21, 'Patriots': 20}",0,11
+96,4,15:00,10,pass,Pass Incomplete,Saints,3,10,48,48,"{'Saints': 21, 'Patriots': 20}",0,11
+97,4,14:50,48,run,Run,Saints,1,10,48,64,"{'Saints': 21, 'Patriots': 20}",16,11
+98,4,14:02,7,pass,Pass Incomplete,Saints,2,10,64,64,"{'Saints': 21, 'Patriots': 20}",0,11
+99,4,13:55,5,pass,Pass Incomplete,Saints,3,10,64,64,"{'Saints': 21, 'Patriots': 20}",0,10
+100,4,13:50,31,run,Run,Saints,1,10,64,76,"{'Saints': 21, 'Patriots': 20}",12,11
+101,4,13:19,49,run,Run,Saints,1,10,76,87,"{'Saints': 21, 'Patriots': 20}",11,10
+102,4,12:30,38,pass,Pass Complete,Saints,2,10,87,87,"{'Saints': 21, 'Patriots': 20}",0,11
+103,4,11:52,7,pass,Pass Incomplete,Saints,3,10,87,87,"{'Saints': 21, 'Patriots': 20}",0,11
+104,4,11:45,10,pass,Pass Incomplete,Saints,4,10,87,87,"{'Saints': 21, 'Patriots': 20}",0,11
+105,4,11:35,8,kick,Field Goal Good,Saints,1,10,87,25,"{'Saints': 24, 'Patriots': 20}",0,11
+106,4,11:27,49,run,Run,Patriots,1,10,25,38,"{'Saints': 24, 'Patriots': 20}",13,11
+107,4,10:38,31,run,Run,Patriots,1,10,38,48,"{'Saints': 24, 'Patriots': 20}",10,11
+108,4,10:07,49,pass,Pass Complete (Big Play),Patriots,1,10,48,76,"{'Saints': 24, 'Patriots': 20}",28,11
+109,4,09:18,5,pass,Pass Incomplete,Patriots,2,10,76,76,"{'Saints': 24, 'Patriots': 20}",0,11
+110,4,09:13,41,run,Run,Patriots,1,10,76,86,"{'Saints': 24, 'Patriots': 20}",10,11
+111,4,08:32,5,pass,Pass Incomplete,Patriots,2,10,86,86,"{'Saints': 24, 'Patriots': 20}",0,11
+112,4,08:27,51,pass,Pass Complete,Patriots,3,10,86,86,"{'Saints': 24, 'Patriots': 20}",0,11
+113,4,07:36,41,run,Run,Patriots,4,10,86,86,"{'Saints': 24, 'Patriots': 20}",0,11
+114,4,06:55,7,kick,Field Goal Good,Patriots,1,10,86,25,"{'Saints': 24, 'Patriots': 23}",0,11
+115,4,06:48,37,run,Run,Saints,1,10,25,41,"{'Saints': 24, 'Patriots': 23}",16,11
+116,4,06:11,46,pass,Pass Complete (Big Play),Saints,1,10,41,60,"{'Saints': 24, 'Patriots': 23}",19,10
+117,4,05:25,48,run,Run,Saints,1,10,60,72,"{'Saints': 24, 'Patriots': 23}",12,11
+118,4,04:37,49,pass,Pass Complete,Saints,2,7,72,75,"{'Saints': 24, 'Patriots': 23}",3,10
+119,4,03:48,5,pass,Pass Incomplete,Saints,3,7,75,75,"{'Saints': 24, 'Patriots': 23}",0,11
+120,4,03:43,33,run,Run,Saints,1,10,75,85,"{'Saints': 24, 'Patriots': 23}",10,11
+121,4,03:10,35,run,Run,Saints,1,10,85,98,"{'Saints': 24, 'Patriots': 23}",13,11
+122,4,02:35,48,pass,Pass Complete,Saints,2,10,98,98,"{'Saints': 24, 'Patriots': 23}",0,11
+123,4,01:47,6,pass,Pass Incomplete,Saints,3,10,98,98,"{'Saints': 24, 'Patriots': 23}",0,10
+124,4,01:41,6,pass,Pass Incomplete,Saints,4,10,98,98,"{'Saints': 24, 'Patriots': 23}",0,10
+125,4,01:35,7,kick,Field Goal Good,Saints,1,10,98,25,"{'Saints': 27, 'Patriots': 23}",0,11
+126,4,01:28,10,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Saints': 27, 'Patriots': 23}",0,11
+127,4,01:18,48,pass,Pass Complete,Patriots,3,10,25,25,"{'Saints': 27, 'Patriots': 23}",0,11
+128,4,00:30,45,run,Run,Patriots,4,1,25,34,"{'Saints': 27, 'Patriots': 23}",9,11

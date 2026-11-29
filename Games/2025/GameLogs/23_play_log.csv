@@ -1,0 +1,129 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,36,run,Run,Dolphins,1,10,25,39,"{'Dolphins': 0, 'Broncos': 0}",14,11
+2,1,14:24,38,run,Run,Dolphins,1,10,39,50,"{'Dolphins': 0, 'Broncos': 0}",11,11
+3,1,13:46,5,pass,Pass Incomplete,Dolphins,2,10,50,50,"{'Dolphins': 0, 'Broncos': 0}",0,11
+4,1,13:41,36,run,Run,Dolphins,3,2,50,58,"{'Dolphins': 0, 'Broncos': 0}",8,11
+5,1,13:05,31,run,Run,Dolphins,1,10,58,69,"{'Dolphins': 0, 'Broncos': 0}",11,12
+6,1,12:34,47,run,Run,Dolphins,2,1,69,78,"{'Dolphins': 0, 'Broncos': 0}",9,11
+7,1,11:47,53,pass,Pass Complete,Dolphins,3,1,78,78,"{'Dolphins': 0, 'Broncos': 0}",0,12
+8,1,10:54,5,pass,Pass Incomplete,Dolphins,4,1,78,78,"{'Dolphins': 0, 'Broncos': 0}",0,12
+9,1,10:49,49,run,Run,Dolphins,1,10,78,99,"{'Dolphins': 0, 'Broncos': 0}",21,22
+10,1,10:00,46,run,Run,Dolphins,1,10,99,25,"{'Dolphins': 7, 'Broncos': 0}",10,11
+11,1,09:14,8,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Dolphins': 7, 'Broncos': 0}",0,11
+12,1,09:06,37,pass,Pass Complete (Big Play),Broncos,1,10,25,64,"{'Dolphins': 7, 'Broncos': 0}",39,10
+13,1,08:29,47,run,Run,Broncos,1,10,64,76,"{'Dolphins': 7, 'Broncos': 0}",12,10
+14,1,07:42,5,pass,Pass Incomplete,Broncos,2,10,76,76,"{'Dolphins': 7, 'Broncos': 0}",0,11
+15,1,07:37,42,run,Run,Broncos,3,1,76,85,"{'Dolphins': 7, 'Broncos': 0}",9,11
+16,1,06:55,36,pass,Pass Complete (Big Play),Broncos,1,10,85,25,"{'Dolphins': 7, 'Broncos': 7}",38,11
+17,1,06:19,45,pass,Pass Complete,Dolphins,2,10,25,25,"{'Dolphins': 7, 'Broncos': 7}",0,11
+18,1,05:34,7,pass,Pass Incomplete,Dolphins,3,10,25,25,"{'Dolphins': 7, 'Broncos': 7}",0,11
+19,1,05:27,40,pass,Pass Complete,Dolphins,4,9,25,26,"{'Dolphins': 7, 'Broncos': 7}",1,10
+20,1,04:47,8,punt,Punt Touchback,Dolphins,1,10,26,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+21,1,04:39,44,pass,Pass Complete,Broncos,2,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,10
+22,1,03:55,37,pass,Pass Complete,Broncos,3,8,20,22,"{'Dolphins': 7, 'Broncos': 7}",2,11
+23,1,03:18,35,run,Run,Broncos,1,10,22,32,"{'Dolphins': 7, 'Broncos': 7}",10,11
+24,1,02:43,53,pass,Pass Complete,Broncos,2,10,32,32,"{'Dolphins': 7, 'Broncos': 7}",0,11
+25,1,01:50,8,pass,Pass Incomplete,Broncos,3,10,32,32,"{'Dolphins': 7, 'Broncos': 7}",0,11
+26,1,01:42,39,pass,Pass Complete,Broncos,4,10,32,32,"{'Dolphins': 7, 'Broncos': 7}",0,11
+27,1,01:03,7,punt,Punt Touchback,Broncos,1,10,32,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+28,1,00:56,38,run,Run,Dolphins,1,10,20,36,"{'Dolphins': 7, 'Broncos': 7}",16,10
+29,1,00:18,5,pass,Pass Incomplete,Dolphins,2,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,11
+30,1,00:13,47,pass,Pass Complete,Dolphins,3,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,10
+31,2,15:00,5,pass,Pass Incomplete,Dolphins,4,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,11
+32,2,14:55,5,punt,Punt Touchback,Dolphins,1,10,36,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+33,2,14:50,10,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+34,2,14:40,30,run,Run,Broncos,1,10,20,36,"{'Dolphins': 7, 'Broncos': 7}",16,10
+35,2,14:10,10,pass,Pass Incomplete,Broncos,2,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,10
+36,2,14:00,42,pass,Pass Complete,Broncos,3,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,11
+37,2,13:18,10,pass,Pass Incomplete,Broncos,4,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,11
+38,2,13:08,6,punt,Punt Touchback,Broncos,1,10,36,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+39,2,13:02,9,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+40,2,12:53,9,pass,Pass Incomplete,Dolphins,3,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+41,2,12:44,45,run,Run,Dolphins,1,10,20,33,"{'Dolphins': 7, 'Broncos': 7}",13,11
+42,2,11:59,5,pass,Pass Incomplete,Dolphins,2,10,33,33,"{'Dolphins': 7, 'Broncos': 7}",0,10
+43,2,11:54,41,run,Run,Dolphins,3,2,33,41,"{'Dolphins': 7, 'Broncos': 7}",8,10
+44,2,11:13,45,run,Run,Dolphins,1,10,41,45,"{'Dolphins': 7, 'Broncos': 7}",4,12
+45,2,10:28,41,pass,Pass Complete,Dolphins,2,8,45,47,"{'Dolphins': 7, 'Broncos': 7}",2,11
+46,2,09:47,47,pass,Pass Complete,Dolphins,3,8,47,47,"{'Dolphins': 7, 'Broncos': 7}",0,11
+47,2,09:00,46,pass,Pass Complete,Dolphins,4,8,47,47,"{'Dolphins': 7, 'Broncos': 7}",0,11
+48,2,08:14,9,punt,Punt Touchback,Dolphins,1,10,47,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+49,2,08:05,35,run,Run,Broncos,1,10,20,36,"{'Dolphins': 7, 'Broncos': 7}",16,10
+50,2,07:30,51,pass,Pass Complete,Broncos,2,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,11
+51,2,06:39,5,pass,Pass Incomplete,Broncos,3,10,36,36,"{'Dolphins': 7, 'Broncos': 7}",0,11
+52,2,06:34,30,run,Run,Broncos,1,10,36,46,"{'Dolphins': 7, 'Broncos': 7}",10,10
+53,2,06:04,39,pass,Pass Complete,Broncos,2,10,46,46,"{'Dolphins': 7, 'Broncos': 7}",0,11
+54,2,05:25,7,pass,Pass Incomplete,Broncos,3,10,46,46,"{'Dolphins': 7, 'Broncos': 7}",0,11
+55,2,05:18,8,pass,Pass Incomplete,Broncos,4,10,46,46,"{'Dolphins': 7, 'Broncos': 7}",0,11
+56,2,05:10,5,punt,Punt Touchback,Broncos,1,10,46,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+57,2,05:05,5,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+58,2,05:00,5,pass,Pass Incomplete,Dolphins,3,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+59,2,04:55,53,pass,Pass Complete,Dolphins,4,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+60,2,04:02,7,punt,Punt Touchback,Dolphins,1,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+61,2,03:55,9,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Dolphins': 7, 'Broncos': 7}",0,11
+62,2,03:46,39,run,Run,Broncos,3,4,20,26,"{'Dolphins': 7, 'Broncos': 7}",6,11
+63,2,03:07,40,run,Run,Broncos,1,10,26,35,"{'Dolphins': 7, 'Broncos': 7}",9,12
+64,2,02:27,37,run,Run,Broncos,2,1,35,44,"{'Dolphins': 7, 'Broncos': 7}",9,11
+65,2,01:50,36,run,Run,Broncos,1,10,44,53,"{'Dolphins': 7, 'Broncos': 7}",9,11
+66,2,01:14,35,run,Run,Broncos,1,10,53,63,"{'Dolphins': 7, 'Broncos': 7}",10,10
+67,2,00:39,10,pass,Pass Incomplete,Broncos,2,10,63,63,"{'Dolphins': 7, 'Broncos': 7}",0,10
+68,2,00:29,38,run,Run,Broncos,1,10,63,74,"{'Dolphins': 7, 'Broncos': 7}",11,11
+69,3,15:00,37,run,Run,Broncos,1,10,74,84,"{'Dolphins': 7, 'Broncos': 7}",10,10
+70,3,14:23,7,pass,Pass Incomplete,Broncos,2,10,84,84,"{'Dolphins': 7, 'Broncos': 7}",0,11
+71,3,14:16,41,run,Run,Broncos,3,2,84,92,"{'Dolphins': 7, 'Broncos': 7}",8,11
+72,3,13:35,32,run,Run,Broncos,1,10,92,25,"{'Dolphins': 7, 'Broncos': 14}",15,11
+73,3,13:03,9,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 7, 'Broncos': 14}",0,10
+74,3,12:54,47,run,Run,Dolphins,3,2,25,33,"{'Dolphins': 7, 'Broncos': 14}",8,10
+75,3,12:07,44,pass,Pass Complete,Dolphins,4,2,33,33,"{'Dolphins': 7, 'Broncos': 14}",0,12
+76,3,11:23,36,run,Run,Dolphins,1,10,33,44,"{'Dolphins': 7, 'Broncos': 14}",11,11
+77,3,10:47,7,pass,Pass Incomplete,Dolphins,2,10,44,44,"{'Dolphins': 7, 'Broncos': 14}",0,11
+78,3,10:40,10,pass,Pass Incomplete,Dolphins,3,10,44,44,"{'Dolphins': 7, 'Broncos': 14}",0,10
+79,3,10:30,10,pass,Pass Incomplete,Dolphins,4,10,44,44,"{'Dolphins': 7, 'Broncos': 14}",0,10
+80,3,10:20,9,punt,Punt Touchback,Dolphins,1,10,44,20,"{'Dolphins': 7, 'Broncos': 14}",0,10
+81,3,10:11,31,run,Run,Broncos,2,4,20,26,"{'Dolphins': 7, 'Broncos': 14}",6,11
+82,3,09:40,40,run,Run,Broncos,1,10,26,31,"{'Dolphins': 7, 'Broncos': 14}",5,12
+83,3,09:00,34,run,Run,Broncos,1,10,31,49,"{'Dolphins': 7, 'Broncos': 14}",18,11
+84,3,08:26,10,pass,Pass Incomplete,Broncos,2,10,49,49,"{'Dolphins': 7, 'Broncos': 14}",0,11
+85,3,08:16,45,run,Run,Broncos,1,10,49,59,"{'Dolphins': 7, 'Broncos': 14}",10,11
+86,3,07:31,46,pass,Pass Complete,Broncos,2,10,59,59,"{'Dolphins': 7, 'Broncos': 14}",0,11
+87,3,06:45,42,run,Run,Broncos,1,10,59,71,"{'Dolphins': 7, 'Broncos': 14}",12,11
+88,3,06:03,43,run,Run,Broncos,1,10,71,81,"{'Dolphins': 7, 'Broncos': 14}",10,11
+89,3,05:20,41,run,Run,Broncos,2,5,81,86,"{'Dolphins': 7, 'Broncos': 14}",5,11
+90,3,04:39,41,run,Run,Broncos,1,10,86,94,"{'Dolphins': 7, 'Broncos': 14}",8,11
+91,3,03:58,6,pass,Pass Incomplete,Broncos,2,10,94,94,"{'Dolphins': 7, 'Broncos': 14}",0,11
+92,3,03:52,54,pass,Pass Complete,Broncos,3,10,94,94,"{'Dolphins': 7, 'Broncos': 14}",0,10
+93,3,02:58,5,pass,Pass Incomplete,Broncos,4,10,94,94,"{'Dolphins': 7, 'Broncos': 14}",0,11
+94,3,02:53,8,kick,Field Goal Missed,Broncos,1,10,94,25,"{'Dolphins': 7, 'Broncos': 14}",0,11
+95,3,02:45,6,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 7, 'Broncos': 14}",0,11
+96,3,02:39,44,pass,Pass Complete,Dolphins,3,10,25,25,"{'Dolphins': 7, 'Broncos': 14}",0,11
+97,3,01:55,42,run,Run,Dolphins,4,3,25,32,"{'Dolphins': 7, 'Broncos': 14}",7,11
+98,3,01:13,6,punt,Punt Touchback,Dolphins,1,10,32,20,"{'Dolphins': 7, 'Broncos': 14}",0,12
+99,3,01:07,44,run,Run,Broncos,2,4,20,26,"{'Dolphins': 7, 'Broncos': 14}",6,11
+100,3,00:23,31,run,Run,Broncos,1,10,26,33,"{'Dolphins': 7, 'Broncos': 14}",7,11
+101,4,15:00,43,run,Run,Broncos,1,10,33,49,"{'Dolphins': 7, 'Broncos': 14}",16,11
+102,4,14:17,46,run,Run,Broncos,1,10,49,59,"{'Dolphins': 7, 'Broncos': 14}",10,10
+103,4,13:31,48,pass,Pass Complete,Broncos,2,10,59,59,"{'Dolphins': 7, 'Broncos': 14}",0,11
+104,4,12:43,7,pass,Pass Incomplete,Broncos,3,10,59,59,"{'Dolphins': 7, 'Broncos': 14}",0,10
+105,4,12:36,8,pass,Pass Incomplete,Broncos,4,10,59,59,"{'Dolphins': 7, 'Broncos': 14}",0,11
+106,4,12:28,5,kick,Field Goal Good,Broncos,1,10,59,25,"{'Dolphins': 7, 'Broncos': 17}",0,11
+107,4,12:23,42,run,Run,Dolphins,2,1,25,34,"{'Dolphins': 7, 'Broncos': 17}",9,11
+108,4,11:41,43,pass,Pass Complete,Dolphins,3,1,34,34,"{'Dolphins': 7, 'Broncos': 17}",0,11
+109,4,10:58,45,pass,Pass Complete,Dolphins,4,1,34,34,"{'Dolphins': 7, 'Broncos': 17}",0,11
+110,4,10:13,46,pass,Pass Complete (Big Play),Dolphins,1,10,34,54,"{'Dolphins': 7, 'Broncos': 17}",20,11
+111,4,09:27,5,pass,Pass Incomplete,Dolphins,2,10,54,54,"{'Dolphins': 7, 'Broncos': 17}",0,11
+112,4,09:22,42,run,Run,Dolphins,3,2,54,62,"{'Dolphins': 7, 'Broncos': 17}",8,11
+113,4,08:40,49,pass,Pass Complete,Dolphins,4,2,62,62,"{'Dolphins': 7, 'Broncos': 17}",0,22
+114,4,07:51,45,pass,Pass Complete,Dolphins,1,10,62,38,"{'Dolphins': 7, 'Broncos': 17}",0,11
+115,4,07:06,43,pass,Pass Complete,Broncos,2,10,38,38,"{'Dolphins': 7, 'Broncos': 17}",0,11
+116,4,06:23,37,run,Run,Broncos,3,7,38,41,"{'Dolphins': 7, 'Broncos': 17}",3,11
+117,4,05:46,8,pass,Pass Incomplete,Broncos,4,7,41,41,"{'Dolphins': 7, 'Broncos': 17}",0,11
+118,4,05:38,10,punt,Punt Touchback,Broncos,1,10,41,20,"{'Dolphins': 7, 'Broncos': 17}",0,11
+119,4,05:28,44,run,Run,Dolphins,2,2,20,28,"{'Dolphins': 7, 'Broncos': 17}",8,10
+120,4,04:44,40,pass,Pass Complete,Dolphins,3,2,28,28,"{'Dolphins': 7, 'Broncos': 17}",0,12
+121,4,04:04,48,run,Run,Dolphins,1,10,28,40,"{'Dolphins': 7, 'Broncos': 17}",12,11
+122,4,03:16,35,pass,Pass Complete,Dolphins,2,10,40,40,"{'Dolphins': 7, 'Broncos': 17}",0,11
+123,4,02:41,8,pass,Pass Incomplete,Dolphins,3,10,40,40,"{'Dolphins': 7, 'Broncos': 17}",0,11
+124,4,02:33,53,pass,Pass Complete,Dolphins,4,10,40,40,"{'Dolphins': 7, 'Broncos': 17}",0,11
+125,4,01:40,6,punt,Punt Touchback,Dolphins,1,10,40,20,"{'Dolphins': 7, 'Broncos': 17}",0,11
+126,4,01:34,42,pass,Pass Complete,Broncos,2,10,20,20,"{'Dolphins': 7, 'Broncos': 17}",0,11
+127,4,00:52,9,pass,Pass Incomplete,Broncos,3,10,20,20,"{'Dolphins': 7, 'Broncos': 17}",0,10
+128,4,00:43,48,pass,Pass Complete,Broncos,4,10,20,20,"{'Dolphins': 7, 'Broncos': 17}",0,11

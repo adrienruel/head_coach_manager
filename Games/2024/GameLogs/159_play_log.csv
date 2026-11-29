@@ -1,0 +1,130 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,run,Run,Cardinals,1,10,25,40,"{'Cardinals': 0, 'Broncos': 0}",15,11
+2,1,14:17,6,pass,Pass Incomplete,Cardinals,2,10,40,40,"{'Cardinals': 0, 'Broncos': 0}",0,11
+3,1,14:11,43,run,Run,Cardinals,1,10,40,55,"{'Cardinals': 0, 'Broncos': 0}",15,10
+4,1,13:28,46,pass,Pass Complete,Cardinals,2,8,55,57,"{'Cardinals': 0, 'Broncos': 0}",2,11
+5,1,12:42,34,run,Run,Cardinals,1,10,57,73,"{'Cardinals': 0, 'Broncos': 0}",16,11
+6,1,12:08,10,pass,Pass Incomplete,Cardinals,2,10,73,73,"{'Cardinals': 0, 'Broncos': 0}",0,11
+7,1,11:58,8,pass,Pass Incomplete,Cardinals,3,10,73,73,"{'Cardinals': 0, 'Broncos': 0}",0,11
+8,1,11:50,7,pass,Pass Incomplete,Cardinals,4,10,73,73,"{'Cardinals': 0, 'Broncos': 0}",0,10
+9,1,11:43,9,kick,Field Goal Good,Cardinals,1,10,73,25,"{'Cardinals': 3, 'Broncos': 0}",0,11
+10,1,11:34,10,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Cardinals': 3, 'Broncos': 0}",0,10
+11,1,11:24,42,run,Run,Broncos,3,3,25,32,"{'Cardinals': 3, 'Broncos': 0}",7,11
+12,1,10:42,42,run,Run,Broncos,1,10,32,39,"{'Cardinals': 3, 'Broncos': 0}",7,12
+13,1,10:00,33,run,Run,Broncos,1,10,39,51,"{'Cardinals': 3, 'Broncos': 0}",12,10
+14,1,09:27,5,pass,Pass Incomplete,Broncos,2,10,51,51,"{'Cardinals': 3, 'Broncos': 0}",0,11
+15,1,09:22,7,pass,Pass Incomplete,Broncos,3,10,51,51,"{'Cardinals': 3, 'Broncos': 0}",0,11
+16,1,09:15,9,pass,Pass Incomplete,Broncos,4,10,51,51,"{'Cardinals': 3, 'Broncos': 0}",0,11
+17,1,09:06,9,punt,Punt Touchback,Broncos,1,10,51,20,"{'Cardinals': 3, 'Broncos': 0}",0,11
+18,1,08:57,50,pass,Pass Complete,Cardinals,2,10,20,20,"{'Cardinals': 3, 'Broncos': 0}",0,11
+19,1,08:07,40,pass,Pass Complete,Cardinals,3,10,20,20,"{'Cardinals': 3, 'Broncos': 0}",0,11
+20,1,07:27,8,pass,Pass Incomplete,Cardinals,4,10,20,20,"{'Cardinals': 3, 'Broncos': 0}",0,11
+21,1,07:19,10,punt,Punt landed at 80,Cardinals,1,10,20,20,"{'Cardinals': 3, 'Broncos': 0}",0,11
+22,1,07:09,34,run,Run,Broncos,2,1,20,29,"{'Cardinals': 3, 'Broncos': 0}",9,10
+23,1,06:35,43,run,Run,Broncos,1,10,29,38,"{'Cardinals': 3, 'Broncos': 0}",9,11
+24,1,05:52,31,run,Run,Broncos,2,2,38,46,"{'Cardinals': 3, 'Broncos': 0}",8,10
+25,1,05:21,9,pass,Pass Incomplete,Broncos,3,2,46,46,"{'Cardinals': 3, 'Broncos': 0}",0,12
+26,1,05:12,10,pass,Pass Incomplete,Broncos,4,2,46,46,"{'Cardinals': 3, 'Broncos': 0}",0,12
+27,1,05:02,46,run,Run,Broncos,1,10,46,60,"{'Cardinals': 3, 'Broncos': 0}",14,11
+28,1,04:16,36,run,Run,Broncos,1,10,60,72,"{'Cardinals': 3, 'Broncos': 0}",12,11
+29,1,03:40,41,run,Run,Broncos,1,10,72,84,"{'Cardinals': 3, 'Broncos': 0}",12,11
+30,1,02:59,46,run,Run,Broncos,1,10,84,96,"{'Cardinals': 3, 'Broncos': 0}",12,10
+31,1,02:13,40,pass,Pass Complete,Broncos,2,10,96,96,"{'Cardinals': 3, 'Broncos': 0}",0,10
+32,1,01:33,7,pass,Pass Incomplete,Broncos,3,10,96,96,"{'Cardinals': 3, 'Broncos': 0}",0,11
+33,1,01:26,40,pass,Pass Complete,Broncos,4,9,96,97,"{'Cardinals': 3, 'Broncos': 0}",1,11
+34,1,00:46,9,kick,Field Goal Good,Broncos,1,10,97,25,"{'Cardinals': 3, 'Broncos': 3}",0,11
+35,1,00:37,39,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 3, 'Broncos': 3}",0,11
+36,2,15:00,35,run,Run,Cardinals,1,10,25,43,"{'Cardinals': 3, 'Broncos': 3}",18,11
+37,2,14:25,34,run,Run,Cardinals,2,3,43,50,"{'Cardinals': 3, 'Broncos': 3}",7,11
+38,2,13:51,45,run,Run,Cardinals,1,10,50,66,"{'Cardinals': 3, 'Broncos': 3}",16,11
+39,2,13:06,44,run,Run,Cardinals,1,10,66,83,"{'Cardinals': 3, 'Broncos': 3}",17,10
+40,2,12:22,39,run,Run,Cardinals,1,10,83,94,"{'Cardinals': 3, 'Broncos': 3}",11,10
+41,2,11:43,5,pass,Pass Incomplete,Cardinals,2,10,94,94,"{'Cardinals': 3, 'Broncos': 3}",0,10
+42,2,11:38,8,pass,Pass Incomplete,Cardinals,3,10,94,94,"{'Cardinals': 3, 'Broncos': 3}",0,11
+43,2,11:30,33,run,Run,Cardinals,1,10,94,25,"{'Cardinals': 10, 'Broncos': 3}",10,11
+44,2,10:57,37,run,Run,Broncos,1,10,25,35,"{'Cardinals': 10, 'Broncos': 3}",10,11
+45,2,10:20,6,pass,Pass Incomplete,Broncos,2,10,35,35,"{'Cardinals': 10, 'Broncos': 3}",0,11
+46,2,10:14,41,run,Run,Broncos,3,6,35,39,"{'Cardinals': 10, 'Broncos': 3}",4,11
+47,2,09:33,47,run,Run,Broncos,1,10,39,48,"{'Cardinals': 10, 'Broncos': 3}",9,11
+48,2,08:46,10,pass,Pass Incomplete,Broncos,2,10,48,48,"{'Cardinals': 10, 'Broncos': 3}",0,10
+49,2,08:36,8,pass,Pass Incomplete,Broncos,3,10,48,48,"{'Cardinals': 10, 'Broncos': 3}",0,11
+50,2,08:28,44,run,Run,Broncos,4,3,48,55,"{'Cardinals': 10, 'Broncos': 3}",7,11
+51,2,07:44,7,kick,Field Goal Good,Broncos,1,10,55,25,"{'Cardinals': 10, 'Broncos': 6}",0,12
+52,2,07:37,40,run,Run,Cardinals,1,10,25,36,"{'Cardinals': 10, 'Broncos': 6}",11,11
+53,2,06:57,38,run,Run,Cardinals,1,10,36,52,"{'Cardinals': 10, 'Broncos': 6}",16,10
+54,2,06:19,50,pass,Pass Complete,Cardinals,2,9,52,53,"{'Cardinals': 10, 'Broncos': 6}",1,10
+55,2,05:29,34,run,Run,Cardinals,1,10,53,69,"{'Cardinals': 10, 'Broncos': 6}",16,11
+56,2,04:55,9,pass,Pass Incomplete,Cardinals,2,10,69,69,"{'Cardinals': 10, 'Broncos': 6}",0,11
+57,2,04:46,8,pass,Pass Incomplete,Cardinals,3,10,69,69,"{'Cardinals': 10, 'Broncos': 6}",0,11
+58,2,04:38,38,pass,Pass Complete,Cardinals,4,10,69,69,"{'Cardinals': 10, 'Broncos': 6}",0,11
+59,2,04:00,6,kick,Field Goal Good,Cardinals,1,10,69,25,"{'Cardinals': 13, 'Broncos': 6}",0,10
+60,2,03:54,38,pass,Pass Complete,Broncos,2,10,25,25,"{'Cardinals': 13, 'Broncos': 6}",0,11
+61,2,03:16,5,pass,Pass Incomplete,Broncos,3,10,25,25,"{'Cardinals': 13, 'Broncos': 6}",0,10
+62,2,03:11,53,pass,Pass Complete,Broncos,4,10,25,25,"{'Cardinals': 13, 'Broncos': 6}",0,11
+63,2,02:18,8,punt,Punt Touchback,Broncos,1,10,25,20,"{'Cardinals': 13, 'Broncos': 6}",0,11
+64,2,02:10,6,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 13, 'Broncos': 6}",0,10
+65,2,02:04,50,run,Run,Cardinals,1,10,20,34,"{'Cardinals': 13, 'Broncos': 6}",14,11
+66,2,01:14,35,run,Run,Cardinals,1,10,34,48,"{'Cardinals': 13, 'Broncos': 6}",14,10
+67,2,00:39,50,pass,Pass Complete (Big Play),Cardinals,1,10,48,75,"{'Cardinals': 13, 'Broncos': 6}",27,11
+68,3,15:00,9,pass,Pass Incomplete,Cardinals,2,10,75,75,"{'Cardinals': 13, 'Broncos': 6}",0,11
+69,3,14:51,41,run,Run,Cardinals,1,10,75,86,"{'Cardinals': 13, 'Broncos': 6}",11,11
+70,3,14:10,31,run,Run,Cardinals,1,10,86,25,"{'Cardinals': 20, 'Broncos': 6}",15,10
+71,3,13:39,42,run,Run,Broncos,1,10,25,39,"{'Cardinals': 20, 'Broncos': 6}",14,11
+72,3,12:57,33,run,Run,Broncos,2,5,39,44,"{'Cardinals': 20, 'Broncos': 6}",5,10
+73,3,12:24,7,pass,Pass Incomplete,Broncos,3,5,44,44,"{'Cardinals': 20, 'Broncos': 6}",0,11
+74,3,12:17,36,pass,Pass Complete,Broncos,4,5,44,44,"{'Cardinals': 20, 'Broncos': 6}",0,11
+75,3,11:41,7,punt,Punt Touchback,Broncos,1,10,44,20,"{'Cardinals': 20, 'Broncos': 6}",0,11
+76,3,11:34,50,run,Run,Cardinals,2,4,20,26,"{'Cardinals': 20, 'Broncos': 6}",6,11
+77,3,10:44,41,pass,Pass Complete,Cardinals,3,3,26,27,"{'Cardinals': 20, 'Broncos': 6}",1,11
+78,3,10:03,40,run,Run,Cardinals,1,10,27,43,"{'Cardinals': 20, 'Broncos': 6}",16,11
+79,3,09:23,40,run,Run,Cardinals,1,10,43,56,"{'Cardinals': 20, 'Broncos': 6}",13,11
+80,3,08:43,47,pass,Pass Complete,Cardinals,2,10,56,56,"{'Cardinals': 20, 'Broncos': 6}",0,11
+81,3,07:56,38,run,Run,Cardinals,1,10,56,71,"{'Cardinals': 20, 'Broncos': 6}",15,11
+82,3,07:18,5,pass,Pass Incomplete,Cardinals,2,10,71,71,"{'Cardinals': 20, 'Broncos': 6}",0,11
+83,3,07:13,45,run,Run,Cardinals,1,10,71,87,"{'Cardinals': 20, 'Broncos': 6}",16,11
+84,3,06:28,7,pass,Pass Incomplete,Cardinals,2,10,87,87,"{'Cardinals': 20, 'Broncos': 6}",0,11
+85,3,06:21,6,pass,Pass Incomplete,Cardinals,3,10,87,87,"{'Cardinals': 20, 'Broncos': 6}",0,11
+86,3,06:15,35,pass,Pass Complete (Big Play),Cardinals,1,10,87,25,"{'Cardinals': 27, 'Broncos': 6}",38,11
+87,3,05:40,8,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Cardinals': 27, 'Broncos': 6}",0,10
+88,3,05:32,48,run,Run,Broncos,1,10,25,36,"{'Cardinals': 27, 'Broncos': 6}",11,11
+89,3,04:44,6,pass,Pass Incomplete,Broncos,2,10,36,36,"{'Cardinals': 27, 'Broncos': 6}",0,11
+90,3,04:38,42,pass,Pass Complete,Broncos,3,9,36,37,"{'Cardinals': 27, 'Broncos': 6}",1,10
+91,3,03:56,9,pass,Pass Incomplete,Broncos,4,9,37,37,"{'Cardinals': 27, 'Broncos': 6}",0,11
+92,3,03:47,10,punt,Punt Touchback,Broncos,1,10,37,20,"{'Cardinals': 27, 'Broncos': 6}",0,12
+93,3,03:37,7,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 27, 'Broncos': 6}",0,10
+94,3,03:30,38,run,Run,Cardinals,3,1,20,29,"{'Cardinals': 27, 'Broncos': 6}",9,11
+95,3,02:52,8,pass,Pass Incomplete,Cardinals,4,1,29,29,"{'Cardinals': 27, 'Broncos': 6}",0,12
+96,3,02:44,38,run,Run,Cardinals,1,10,29,45,"{'Cardinals': 27, 'Broncos': 6}",16,11
+97,3,02:06,9,pass,Pass Incomplete,Cardinals,2,10,45,45,"{'Cardinals': 27, 'Broncos': 6}",0,11
+98,3,01:57,7,pass,Pass Incomplete,Cardinals,3,10,45,45,"{'Cardinals': 27, 'Broncos': 6}",0,11
+99,3,01:50,40,run,Run,Cardinals,1,10,45,59,"{'Cardinals': 27, 'Broncos': 6}",14,11
+100,3,01:10,47,run,Run,Cardinals,1,10,59,76,"{'Cardinals': 27, 'Broncos': 6}",17,11
+101,3,00:23,39,run,Run,Cardinals,1,10,76,92,"{'Cardinals': 27, 'Broncos': 6}",16,11
+102,4,15:00,48,run,Run,Cardinals,1,10,92,25,"{'Cardinals': 34, 'Broncos': 6}",15,10
+103,4,14:12,43,run,Run,Broncos,2,2,25,33,"{'Cardinals': 34, 'Broncos': 6}",8,10
+104,4,13:29,46,pass,Pass Complete,Broncos,3,2,33,33,"{'Cardinals': 34, 'Broncos': 6}",0,11
+105,4,12:43,6,pass,Pass Incomplete,Broncos,4,2,33,33,"{'Cardinals': 34, 'Broncos': 6}",0,12
+106,4,12:37,9,pass,Pass Incomplete,Broncos,1,10,33,67,"{'Cardinals': 34, 'Broncos': 6}",0,12
+107,4,12:28,43,pass,Pass Complete (Big Play),Cardinals,1,10,67,97,"{'Cardinals': 34, 'Broncos': 6}",30,10
+108,4,11:45,39,run,Run,Cardinals,1,10,97,25,"{'Cardinals': 41, 'Broncos': 6}",12,11
+109,4,11:06,50,pass,Pass Complete,Broncos,2,10,25,25,"{'Cardinals': 41, 'Broncos': 6}",0,11
+110,4,10:16,7,pass,Pass Incomplete,Broncos,3,10,25,25,"{'Cardinals': 41, 'Broncos': 6}",0,11
+111,4,10:09,45,run,Run,Broncos,4,2,25,33,"{'Cardinals': 41, 'Broncos': 6}",8,11
+112,4,09:24,43,run,Run,Broncos,1,10,33,44,"{'Cardinals': 41, 'Broncos': 6}",11,11
+113,4,08:41,46,pass,Pass Complete,Broncos,2,10,44,44,"{'Cardinals': 41, 'Broncos': 6}",0,10
+114,4,07:55,6,pass,Pass Incomplete,Broncos,3,10,44,44,"{'Cardinals': 41, 'Broncos': 6}",0,10
+115,4,07:49,30,run,Run,Broncos,1,10,44,54,"{'Cardinals': 41, 'Broncos': 6}",10,11
+116,4,07:19,42,pass,Pass Complete,Broncos,2,10,54,54,"{'Cardinals': 41, 'Broncos': 6}",0,10
+117,4,06:37,35,run,Run,Broncos,3,1,54,63,"{'Cardinals': 41, 'Broncos': 6}",9,11
+118,4,06:02,34,run,Run,Broncos,1,10,63,78,"{'Cardinals': 41, 'Broncos': 6}",15,22
+119,4,05:28,31,run,Run,Broncos,2,7,78,81,"{'Cardinals': 41, 'Broncos': 6}",3,10
+120,4,04:57,9,pass,Pass Incomplete,Broncos,3,7,81,81,"{'Cardinals': 41, 'Broncos': 6}",0,12
+121,4,04:48,41,pass,Pass Complete,Broncos,4,7,81,81,"{'Cardinals': 41, 'Broncos': 6}",0,11
+122,4,04:07,9,kick,Field Goal Good,Broncos,1,10,81,25,"{'Cardinals': 41, 'Broncos': 9}",0,11
+123,4,03:58,38,pass,Pass Complete (Big Play),Cardinals,1,10,25,61,"{'Cardinals': 41, 'Broncos': 9}",36,11
+124,4,03:20,30,run,Run,Cardinals,2,2,61,69,"{'Cardinals': 41, 'Broncos': 9}",8,10
+125,4,02:50,49,run,Run,Cardinals,1,10,69,82,"{'Cardinals': 41, 'Broncos': 9}",13,12
+126,4,02:01,39,run,Run,Cardinals,1,10,82,97,"{'Cardinals': 41, 'Broncos': 9}",15,11
+127,4,01:22,8,pass,Pass Incomplete,Cardinals,2,10,97,97,"{'Cardinals': 41, 'Broncos': 9}",0,10
+128,4,01:14,37,run,Run,Cardinals,1,10,97,25,"{'Cardinals': 48, 'Broncos': 9}",16,11
+129,4,00:37,43,run,Run,Broncos,2,3,25,32,"{'Cardinals': 48, 'Broncos': 9}",7,11

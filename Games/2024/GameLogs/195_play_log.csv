@@ -1,0 +1,134 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 0, 'Eagles': 0}",0,10
+2,1,14:53,39,run,Run,Cardinals,3,1,25,34,"{'Cardinals': 0, 'Eagles': 0}",9,11
+3,1,14:14,10,pass,Pass Incomplete,Cardinals,4,1,34,34,"{'Cardinals': 0, 'Eagles': 0}",0,11
+4,1,14:04,31,run,Run,Cardinals,1,10,34,46,"{'Cardinals': 0, 'Eagles': 0}",12,11
+5,1,13:33,9,pass,Pass Incomplete,Cardinals,2,10,46,46,"{'Cardinals': 0, 'Eagles': 0}",0,11
+6,1,13:24,9,pass,Pass Incomplete,Cardinals,3,10,46,46,"{'Cardinals': 0, 'Eagles': 0}",0,10
+7,1,13:15,10,pass,Pass Incomplete,Cardinals,4,10,46,46,"{'Cardinals': 0, 'Eagles': 0}",0,11
+8,1,13:05,7,punt,Punt Touchback,Cardinals,1,10,46,20,"{'Cardinals': 0, 'Eagles': 0}",0,11
+9,1,12:58,47,pass,Pass Complete,Eagles,2,10,20,20,"{'Cardinals': 0, 'Eagles': 0}",0,10
+10,1,12:11,46,pass,Pass Complete,Eagles,3,10,20,20,"{'Cardinals': 0, 'Eagles': 0}",0,11
+11,1,11:25,55,pass,Pass Complete,Eagles,4,10,20,20,"{'Cardinals': 0, 'Eagles': 0}",0,11
+12,1,10:30,7,punt,Punt Touchback,Eagles,1,10,20,20,"{'Cardinals': 0, 'Eagles': 0}",0,11
+13,1,10:23,40,run,Run,Cardinals,1,10,20,33,"{'Cardinals': 0, 'Eagles': 0}",13,10
+14,1,09:43,6,pass,Pass Incomplete,Cardinals,2,10,33,33,"{'Cardinals': 0, 'Eagles': 0}",0,10
+15,1,09:37,10,pass,Pass Incomplete,Cardinals,3,10,33,33,"{'Cardinals': 0, 'Eagles': 0}",0,10
+16,1,09:27,48,run,Run,Cardinals,1,10,33,43,"{'Cardinals': 0, 'Eagles': 0}",10,10
+17,1,08:39,39,run,Run,Cardinals,2,8,43,45,"{'Cardinals': 0, 'Eagles': 0}",2,11
+18,1,08:00,7,pass,Pass Incomplete,Cardinals,3,8,45,45,"{'Cardinals': 0, 'Eagles': 0}",0,11
+19,1,07:53,49,pass,Pass Complete,Cardinals,4,8,45,45,"{'Cardinals': 0, 'Eagles': 0}",0,11
+20,1,07:04,8,punt,Punt Touchback,Cardinals,1,10,45,20,"{'Cardinals': 0, 'Eagles': 0}",0,11
+21,1,06:56,55,pass,Pass Complete,Eagles,2,10,20,20,"{'Cardinals': 0, 'Eagles': 0}",0,11
+22,1,06:01,39,run,Run,Eagles,1,10,20,30,"{'Cardinals': 0, 'Eagles': 0}",10,11
+23,1,05:22,44,run,Run,Eagles,1,10,30,40,"{'Cardinals': 0, 'Eagles': 0}",10,11
+24,1,04:38,34,run,Run,Eagles,1,10,40,57,"{'Cardinals': 0, 'Eagles': 0}",17,11
+25,1,04:04,6,pass,Pass Incomplete,Eagles,2,10,57,57,"{'Cardinals': 0, 'Eagles': 0}",0,11
+26,1,03:58,47,pass,Pass Complete,Eagles,3,10,57,57,"{'Cardinals': 0, 'Eagles': 0}",0,10
+27,1,03:11,46,pass,Pass Complete (Big Play),Eagles,1,10,57,96,"{'Cardinals': 0, 'Eagles': 0}",39,11
+28,1,02:25,39,pass,Pass Complete,Eagles,2,10,96,96,"{'Cardinals': 0, 'Eagles': 0}",0,11
+29,1,01:46,47,pass,Pass Complete,Eagles,3,10,96,96,"{'Cardinals': 0, 'Eagles': 0}",0,10
+30,1,00:59,50,pass,Pass Complete,Eagles,4,10,96,96,"{'Cardinals': 0, 'Eagles': 0}",0,10
+31,1,00:09,8,kick,Field Goal Good,Eagles,1,10,96,25,"{'Cardinals': 0, 'Eagles': 3}",0,11
+32,1,00:01,53,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 0, 'Eagles': 3}",0,10
+33,2,15:00,35,run,Run,Cardinals,3,2,25,33,"{'Cardinals': 0, 'Eagles': 3}",8,11
+34,2,14:25,39,pass,Pass Complete,Cardinals,4,2,33,33,"{'Cardinals': 0, 'Eagles': 3}",0,11
+35,2,13:46,31,run,Run,Cardinals,1,10,33,48,"{'Cardinals': 0, 'Eagles': 3}",15,11
+36,2,13:15,39,pass,Pass Complete,Cardinals,2,8,48,50,"{'Cardinals': 0, 'Eagles': 3}",2,10
+37,2,12:36,32,run,Run,Cardinals,1,10,50,64,"{'Cardinals': 0, 'Eagles': 3}",14,11
+38,2,12:04,30,run,Run,Cardinals,1,10,64,75,"{'Cardinals': 0, 'Eagles': 3}",11,11
+39,2,11:34,10,pass,Pass Incomplete,Cardinals,2,10,75,75,"{'Cardinals': 0, 'Eagles': 3}",0,11
+40,2,11:24,5,pass,Pass Incomplete,Cardinals,3,10,75,75,"{'Cardinals': 0, 'Eagles': 3}",0,11
+41,2,11:19,40,run,Run,Cardinals,1,10,75,86,"{'Cardinals': 0, 'Eagles': 3}",11,11
+42,2,10:39,7,pass,Pass Incomplete,Cardinals,2,10,86,86,"{'Cardinals': 0, 'Eagles': 3}",0,10
+43,2,10:32,8,pass,Pass Incomplete,Cardinals,3,10,86,86,"{'Cardinals': 0, 'Eagles': 3}",0,11
+44,2,10:24,38,run,Run,Cardinals,1,10,86,99,"{'Cardinals': 0, 'Eagles': 3}",13,10
+45,2,09:46,45,run,Run,Cardinals,1,10,99,25,"{'Cardinals': 7, 'Eagles': 3}",12,10
+46,2,09:01,6,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Cardinals': 7, 'Eagles': 3}",0,10
+47,2,08:55,48,pass,Pass Complete,Eagles,3,10,25,25,"{'Cardinals': 7, 'Eagles': 3}",0,11
+48,2,08:07,10,pass,Pass Incomplete,Eagles,4,10,25,25,"{'Cardinals': 7, 'Eagles': 3}",0,11
+49,2,07:57,10,punt,Punt Touchback,Eagles,1,10,25,20,"{'Cardinals': 7, 'Eagles': 3}",0,11
+50,2,07:47,8,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 7, 'Eagles': 3}",0,10
+51,2,07:39,55,pass,Pass Complete,Cardinals,3,10,20,20,"{'Cardinals': 7, 'Eagles': 3}",0,10
+52,2,06:44,50,run,Run,Cardinals,4,1,20,29,"{'Cardinals': 7, 'Eagles': 3}",9,11
+53,2,05:54,50,run,Run,Cardinals,1,10,29,37,"{'Cardinals': 7, 'Eagles': 3}",8,12
+54,2,05:04,38,run,Run,Cardinals,1,10,37,48,"{'Cardinals': 7, 'Eagles': 3}",11,11
+55,2,04:26,9,pass,Pass Incomplete,Cardinals,2,10,48,48,"{'Cardinals': 7, 'Eagles': 3}",0,11
+56,2,04:17,54,pass,Pass Complete,Cardinals,3,10,48,48,"{'Cardinals': 7, 'Eagles': 3}",0,10
+57,2,03:23,47,pass,Pass Complete,Cardinals,4,3,48,55,"{'Cardinals': 7, 'Eagles': 3}",7,11
+58,2,02:36,7,kick,Field Goal Missed,Cardinals,1,10,55,25,"{'Cardinals': 7, 'Eagles': 3}",0,12
+59,2,02:29,5,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Cardinals': 7, 'Eagles': 3}",0,11
+60,2,02:24,10,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Cardinals': 7, 'Eagles': 3}",0,10
+61,2,02:14,39,run,Run,Eagles,1,10,25,43,"{'Cardinals': 7, 'Eagles': 3}",18,11
+62,2,01:35,33,run,Run,Eagles,1,10,43,53,"{'Cardinals': 7, 'Eagles': 3}",10,10
+63,2,01:02,9,pass,Pass Incomplete,Eagles,2,10,53,53,"{'Cardinals': 7, 'Eagles': 3}",0,11
+64,2,00:53,8,pass,Pass Incomplete,Eagles,3,10,53,53,"{'Cardinals': 7, 'Eagles': 3}",0,11
+65,2,00:45,31,run,Run,Eagles,1,10,53,64,"{'Cardinals': 7, 'Eagles': 3}",11,11
+66,2,00:14,10,pass,Pass Incomplete,Eagles,2,10,64,64,"{'Cardinals': 7, 'Eagles': 3}",0,11
+67,2,00:04,10,pass,Pass Incomplete,Eagles,3,10,64,64,"{'Cardinals': 7, 'Eagles': 3}",0,11
+68,3,15:00,10,pass,Pass Incomplete,Eagles,4,10,64,64,"{'Cardinals': 7, 'Eagles': 3}",0,11
+69,3,14:50,10,kick,Field Goal Missed,Eagles,1,10,64,25,"{'Cardinals': 7, 'Eagles': 3}",0,11
+70,3,14:40,36,run,Run,Cardinals,1,10,25,39,"{'Cardinals': 7, 'Eagles': 3}",14,10
+71,3,14:04,10,pass,Pass Incomplete,Cardinals,2,10,39,39,"{'Cardinals': 7, 'Eagles': 3}",0,11
+72,3,13:54,41,pass,Pass Complete,Cardinals,3,10,39,39,"{'Cardinals': 7, 'Eagles': 3}",0,10
+73,3,13:13,6,pass,Pass Incomplete,Cardinals,4,10,39,39,"{'Cardinals': 7, 'Eagles': 3}",0,11
+74,3,13:07,7,punt,Punt Touchback,Cardinals,1,10,39,20,"{'Cardinals': 7, 'Eagles': 3}",0,10
+75,3,13:00,30,run,Run,Eagles,1,10,20,33,"{'Cardinals': 7, 'Eagles': 3}",13,11
+76,3,12:30,51,pass,Pass Complete,Eagles,2,10,33,33,"{'Cardinals': 7, 'Eagles': 3}",0,11
+77,3,11:39,38,pass,Pass Complete (Big Play),Eagles,1,10,33,62,"{'Cardinals': 7, 'Eagles': 3}",29,11
+78,3,11:01,5,pass,Pass Incomplete,Eagles,2,10,62,62,"{'Cardinals': 7, 'Eagles': 3}",0,11
+79,3,10:56,40,run,Run,Eagles,1,10,62,73,"{'Cardinals': 7, 'Eagles': 3}",11,11
+80,3,10:16,10,pass,Pass Incomplete,Eagles,2,10,73,73,"{'Cardinals': 7, 'Eagles': 3}",0,11
+81,3,10:06,5,pass,Pass Incomplete,Eagles,3,10,73,73,"{'Cardinals': 7, 'Eagles': 3}",0,10
+82,3,10:01,31,run,Run,Eagles,1,10,73,90,"{'Cardinals': 7, 'Eagles': 3}",17,11
+83,3,09:30,52,pass,Pass Complete,Eagles,2,10,90,90,"{'Cardinals': 7, 'Eagles': 3}",0,10
+84,3,08:38,8,pass,Pass Incomplete,Eagles,3,10,90,90,"{'Cardinals': 7, 'Eagles': 3}",0,10
+85,3,08:30,37,pass,Pass Complete,Eagles,4,10,90,90,"{'Cardinals': 7, 'Eagles': 3}",0,11
+86,3,07:53,5,kick,Field Goal Good,Eagles,1,10,90,25,"{'Cardinals': 7, 'Eagles': 6}",0,11
+87,3,07:48,47,run,Run,Cardinals,1,10,25,36,"{'Cardinals': 7, 'Eagles': 6}",11,11
+88,3,07:01,34,run,Run,Cardinals,2,2,36,44,"{'Cardinals': 7, 'Eagles': 6}",8,11
+89,3,06:27,7,pass,Pass Incomplete,Cardinals,3,2,44,44,"{'Cardinals': 7, 'Eagles': 6}",0,22
+90,3,06:20,7,pass,Pass Incomplete,Cardinals,4,2,44,44,"{'Cardinals': 7, 'Eagles': 6}",0,12
+91,3,06:13,44,run,Run,Cardinals,1,10,44,57,"{'Cardinals': 7, 'Eagles': 6}",13,12
+92,3,05:29,49,pass,Pass Complete,Cardinals,2,10,57,57,"{'Cardinals': 7, 'Eagles': 6}",0,11
+93,3,04:40,9,pass,Pass Incomplete,Cardinals,3,10,57,57,"{'Cardinals': 7, 'Eagles': 6}",0,11
+94,3,04:31,9,pass,Pass Incomplete,Cardinals,4,10,57,57,"{'Cardinals': 7, 'Eagles': 6}",0,10
+95,3,04:22,10,kick,Field Goal Good,Cardinals,1,10,57,25,"{'Cardinals': 10, 'Eagles': 6}",0,11
+96,3,04:12,42,run,Run,Eagles,1,10,25,41,"{'Cardinals': 10, 'Eagles': 6}",16,10
+97,3,03:30,55,pass,Pass Complete,Eagles,2,6,41,45,"{'Cardinals': 10, 'Eagles': 6}",4,11
+98,3,02:35,43,run,Run,Eagles,1,10,45,58,"{'Cardinals': 10, 'Eagles': 6}",13,11
+99,3,01:52,45,pass,Pass Complete,Eagles,2,4,58,64,"{'Cardinals': 10, 'Eagles': 6}",6,10
+100,3,01:07,40,run,Run,Eagles,1,10,64,78,"{'Cardinals': 10, 'Eagles': 6}",14,11
+101,3,00:27,6,pass,Pass Incomplete,Eagles,2,10,78,78,"{'Cardinals': 10, 'Eagles': 6}",0,10
+102,3,00:21,35,pass,Pass Complete,Eagles,3,9,78,79,"{'Cardinals': 10, 'Eagles': 6}",1,11
+103,4,15:00,39,run,Run,Eagles,1,10,79,94,"{'Cardinals': 10, 'Eagles': 6}",15,12
+104,4,14:21,6,pass,Pass Incomplete,Eagles,2,10,94,94,"{'Cardinals': 10, 'Eagles': 6}",0,11
+105,4,14:15,45,run,Run,Eagles,1,10,94,25,"{'Cardinals': 10, 'Eagles': 13}",11,11
+106,4,13:30,41,run,Run,Cardinals,1,10,25,36,"{'Cardinals': 10, 'Eagles': 13}",11,10
+107,4,12:49,49,run,Run,Cardinals,2,2,36,44,"{'Cardinals': 10, 'Eagles': 13}",8,11
+108,4,12:00,43,pass,Pass Complete,Cardinals,3,2,44,44,"{'Cardinals': 10, 'Eagles': 13}",0,12
+109,4,11:17,10,pass,Pass Incomplete,Cardinals,4,2,44,44,"{'Cardinals': 10, 'Eagles': 13}",0,12
+110,4,11:07,49,run,Run,Cardinals,1,10,44,53,"{'Cardinals': 10, 'Eagles': 13}",9,11
+111,4,10:18,36,pass,Pass Complete,Cardinals,2,10,53,53,"{'Cardinals': 10, 'Eagles': 13}",0,10
+112,4,09:42,35,pass,Pass Complete (Big Play),Cardinals,1,10,53,79,"{'Cardinals': 10, 'Eagles': 13}",26,11
+113,4,09:07,44,run,Run,Cardinals,1,10,79,94,"{'Cardinals': 10, 'Eagles': 13}",15,10
+114,4,08:23,33,run,Run,Cardinals,2,5,94,99,"{'Cardinals': 10, 'Eagles': 13}",5,11
+115,4,07:50,55,pass,Pass Complete (Big Play),Cardinals,1,10,99,25,"{'Cardinals': 17, 'Eagles': 13}",20,11
+116,4,06:55,34,run,Run,Eagles,1,10,25,45,"{'Cardinals': 17, 'Eagles': 13}",20,11
+117,4,06:21,7,pass,Pass Incomplete,Eagles,2,10,45,45,"{'Cardinals': 17, 'Eagles': 13}",0,11
+118,4,06:14,47,pass,Pass Complete,Eagles,3,10,45,45,"{'Cardinals': 17, 'Eagles': 13}",0,11
+119,4,05:27,8,pass,Pass Incomplete,Eagles,4,10,45,45,"{'Cardinals': 17, 'Eagles': 13}",0,11
+120,4,05:19,9,punt,Punt Touchback,Eagles,1,10,45,20,"{'Cardinals': 17, 'Eagles': 13}",0,11
+121,4,05:10,47,run,Run,Cardinals,1,10,20,33,"{'Cardinals': 17, 'Eagles': 13}",13,11
+122,4,04:23,37,run,Run,Cardinals,1,10,33,44,"{'Cardinals': 17, 'Eagles': 13}",11,11
+123,4,03:46,7,pass,Pass Incomplete,Cardinals,2,10,44,44,"{'Cardinals': 17, 'Eagles': 13}",0,10
+124,4,03:39,7,pass,Pass Incomplete,Cardinals,3,10,44,44,"{'Cardinals': 17, 'Eagles': 13}",0,11
+125,4,03:32,38,run,Run,Cardinals,1,10,44,58,"{'Cardinals': 17, 'Eagles': 13}",14,11
+126,4,02:54,42,pass,Pass Complete,Cardinals,2,10,58,58,"{'Cardinals': 17, 'Eagles': 13}",0,11
+127,4,02:12,8,pass,Pass Incomplete,Cardinals,3,10,58,58,"{'Cardinals': 17, 'Eagles': 13}",0,10
+128,4,02:04,41,pass,Pass Complete,Cardinals,4,10,58,58,"{'Cardinals': 17, 'Eagles': 13}",0,11
+129,4,01:23,8,kick,Field Goal Good,Cardinals,1,10,58,25,"{'Cardinals': 20, 'Eagles': 13}",0,11
+130,4,01:15,39,run,Run,Eagles,1,10,25,43,"{'Cardinals': 20, 'Eagles': 13}",18,10
+131,4,00:36,10,pass,Pass Incomplete,Eagles,2,10,43,43,"{'Cardinals': 20, 'Eagles': 13}",0,11
+132,4,00:26,10,pass,Pass Incomplete,Eagles,3,10,43,43,"{'Cardinals': 20, 'Eagles': 13}",0,11
+133,4,00:16,50,run,Run,Eagles,1,10,43,55,"{'Cardinals': 20, 'Eagles': 13}",12,11

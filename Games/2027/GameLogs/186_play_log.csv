@@ -1,0 +1,137 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,34,run,Run,Buccaneers,1,10,25,42,"{'Buccaneers': 0, 'Commanders': 0}",17,11
+2,1,14:26,53,pass,Pass Complete,Buccaneers,2,10,42,42,"{'Buccaneers': 0, 'Commanders': 0}",0,10
+3,1,13:33,9,pass,Pass Incomplete,Buccaneers,3,10,42,42,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+4,1,13:24,7,pass,Pass Incomplete,Buccaneers,4,10,42,42,"{'Buccaneers': 0, 'Commanders': 0}",0,10
+5,1,13:17,9,punt,Punt Touchback,Buccaneers,1,10,42,20,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+6,1,13:08,33,run,Run,Commanders,2,6,20,24,"{'Buccaneers': 0, 'Commanders': 0}",4,11
+7,1,12:35,48,run,Run,Commanders,1,10,24,33,"{'Buccaneers': 0, 'Commanders': 0}",9,11
+8,1,11:47,9,pass,Pass Incomplete,Commanders,2,10,33,33,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+9,1,11:38,9,pass,Pass Incomplete,Commanders,3,10,33,33,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+10,1,11:29,39,run,Run,Commanders,4,2,33,41,"{'Buccaneers': 0, 'Commanders': 0}",8,11
+11,1,10:50,44,run,Run,Commanders,1,10,41,64,"{'Buccaneers': 0, 'Commanders': 0}",23,22
+12,1,10:06,40,pass,Pass Complete,Commanders,2,9,64,65,"{'Buccaneers': 0, 'Commanders': 0}",1,10
+13,1,09:26,9,pass,Pass Incomplete,Commanders,3,9,65,65,"{'Buccaneers': 0, 'Commanders': 0}",0,12
+14,1,09:17,42,pass,Pass Complete,Commanders,4,6,65,68,"{'Buccaneers': 0, 'Commanders': 0}",3,11
+15,1,08:35,9,kick,Field Goal Missed,Commanders,1,10,68,25,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+16,1,08:26,6,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+17,1,08:20,8,pass,Pass Incomplete,Buccaneers,3,10,25,25,"{'Buccaneers': 0, 'Commanders': 0}",0,10
+18,1,08:12,45,run,Run,Buccaneers,1,10,25,40,"{'Buccaneers': 0, 'Commanders': 0}",15,11
+19,1,07:27,7,pass,Pass Incomplete,Buccaneers,2,10,40,40,"{'Buccaneers': 0, 'Commanders': 0}",0,10
+20,1,07:20,6,pass,Pass Incomplete,Buccaneers,3,10,40,40,"{'Buccaneers': 0, 'Commanders': 0}",0,10
+21,1,07:14,44,run,Run,Buccaneers,4,2,40,48,"{'Buccaneers': 0, 'Commanders': 0}",8,11
+22,1,06:30,8,pass,Pass Incomplete,Buccaneers,1,10,48,52,"{'Buccaneers': 0, 'Commanders': 0}",0,12
+23,1,06:22,8,pass,Pass Incomplete,Commanders,2,10,52,52,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+24,1,06:14,6,pass,Pass Incomplete,Commanders,3,10,52,52,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+25,1,06:08,30,run,Run,Commanders,1,10,52,63,"{'Buccaneers': 0, 'Commanders': 0}",11,10
+26,1,05:38,43,pass,Pass Complete,Commanders,2,10,63,63,"{'Buccaneers': 0, 'Commanders': 0}",0,10
+27,1,04:55,39,run,Run,Commanders,1,10,63,76,"{'Buccaneers': 0, 'Commanders': 0}",13,11
+28,1,04:16,5,pass,Pass Incomplete,Commanders,2,10,76,76,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+29,1,04:11,36,pass,Pass Complete,Commanders,3,10,76,76,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+30,1,03:35,8,pass,Pass Incomplete,Commanders,4,10,76,76,"{'Buccaneers': 0, 'Commanders': 0}",0,11
+31,1,03:27,9,kick,Field Goal Good,Commanders,1,10,76,25,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+32,1,03:18,6,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+33,1,03:12,48,run,Run,Buccaneers,3,4,25,31,"{'Buccaneers': 0, 'Commanders': 3}",6,10
+34,1,02:24,34,run,Run,Buccaneers,1,10,31,42,"{'Buccaneers': 0, 'Commanders': 3}",11,11
+35,1,01:50,5,pass,Pass Incomplete,Buccaneers,2,10,42,42,"{'Buccaneers': 0, 'Commanders': 3}",0,10
+36,1,01:45,54,pass,Pass Complete,Buccaneers,3,10,42,42,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+37,1,00:51,9,pass,Pass Incomplete,Buccaneers,4,10,42,42,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+38,1,00:42,5,punt,Punt Touchback,Buccaneers,1,10,42,20,"{'Buccaneers': 0, 'Commanders': 3}",0,10
+39,1,00:37,54,pass,Pass Complete,Commanders,2,10,20,20,"{'Buccaneers': 0, 'Commanders': 3}",0,10
+40,2,15:00,5,pass,Pass Incomplete,Commanders,3,10,20,20,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+41,2,14:55,9,pass,Pass Incomplete,Commanders,4,10,20,20,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+42,2,14:46,8,punt,Punt Touchback,Commanders,1,10,20,20,"{'Buccaneers': 0, 'Commanders': 3}",0,11
+43,2,14:38,36,pass,Pass Complete (Big Play),Buccaneers,1,10,20,51,"{'Buccaneers': 0, 'Commanders': 3}",31,11
+44,2,14:02,42,pass,Pass Complete (Big Play),Buccaneers,1,10,51,82,"{'Buccaneers': 0, 'Commanders': 3}",31,10
+45,2,13:20,52,pass,Pass Complete (Big Play),Buccaneers,1,10,82,25,"{'Buccaneers': 7, 'Commanders': 3}",38,10
+46,2,12:28,8,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Buccaneers': 7, 'Commanders': 3}",0,11
+47,2,12:20,9,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Buccaneers': 7, 'Commanders': 3}",0,10
+48,2,12:11,36,run,Run,Commanders,1,10,25,36,"{'Buccaneers': 7, 'Commanders': 3}",11,10
+49,2,11:35,44,run,Run,Commanders,1,10,36,55,"{'Buccaneers': 7, 'Commanders': 3}",19,11
+50,2,10:51,37,run,Run,Commanders,1,10,55,67,"{'Buccaneers': 7, 'Commanders': 3}",12,11
+51,2,10:14,55,pass,Pass Complete,Commanders,2,9,67,68,"{'Buccaneers': 7, 'Commanders': 3}",1,11
+52,2,09:19,47,run,Run,Commanders,3,3,68,74,"{'Buccaneers': 7, 'Commanders': 3}",6,11
+53,2,08:32,37,run,Run,Commanders,1,10,74,92,"{'Buccaneers': 7, 'Commanders': 3}",18,22
+54,2,07:55,30,run,Run,Commanders,1,10,92,25,"{'Buccaneers': 7, 'Commanders': 10}",10,11
+55,2,07:25,47,pass,Pass Complete (Big Play),Buccaneers,1,10,25,54,"{'Buccaneers': 7, 'Commanders': 10}",29,11
+56,2,06:38,8,pass,Pass Incomplete,Buccaneers,2,10,54,54,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+57,2,06:30,50,pass,Pass Complete,Buccaneers,3,10,54,54,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+58,2,05:40,30,run,Run,Buccaneers,1,10,54,66,"{'Buccaneers': 7, 'Commanders': 10}",12,10
+59,2,05:10,39,pass,Pass Complete,Buccaneers,2,10,66,66,"{'Buccaneers': 7, 'Commanders': 10}",0,10
+60,2,04:31,9,pass,Pass Incomplete,Buccaneers,3,10,66,66,"{'Buccaneers': 7, 'Commanders': 10}",0,10
+61,2,04:22,5,pass,Pass Incomplete,Buccaneers,4,10,66,66,"{'Buccaneers': 7, 'Commanders': 10}",0,10
+62,2,04:17,10,kick,Field Goal Missed,Buccaneers,1,10,66,25,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+63,2,04:07,8,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+64,2,03:59,34,run,Run,Commanders,1,10,25,37,"{'Buccaneers': 7, 'Commanders': 10}",12,10
+65,2,03:25,9,pass,Pass Incomplete,Commanders,2,10,37,37,"{'Buccaneers': 7, 'Commanders': 10}",0,10
+66,2,03:16,5,pass,Pass Incomplete,Commanders,3,10,37,37,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+67,2,03:11,36,pass,Pass Complete,Commanders,4,10,37,37,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+68,2,02:35,9,punt,Punt Touchback,Commanders,1,10,37,20,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+69,2,02:26,46,run,Run,Buccaneers,2,1,20,29,"{'Buccaneers': 7, 'Commanders': 10}",9,10
+70,2,01:40,8,pass,Pass Incomplete,Buccaneers,3,1,29,29,"{'Buccaneers': 7, 'Commanders': 10}",0,12
+71,2,01:32,47,run,Run,Buccaneers,1,10,29,35,"{'Buccaneers': 7, 'Commanders': 10}",6,11
+72,2,00:45,48,pass,Pass Complete (Big Play),Buccaneers,1,10,35,56,"{'Buccaneers': 7, 'Commanders': 10}",21,11
+73,3,15:00,39,pass,Pass Complete,Buccaneers,2,5,56,61,"{'Buccaneers': 7, 'Commanders': 10}",5,11
+74,3,14:21,48,pass,Pass Complete,Buccaneers,3,5,61,61,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+75,3,13:33,32,run,Run,Buccaneers,1,10,61,71,"{'Buccaneers': 7, 'Commanders': 10}",10,11
+76,3,13:01,42,run,Run,Buccaneers,2,7,71,74,"{'Buccaneers': 7, 'Commanders': 10}",3,11
+77,3,12:19,43,pass,Pass Complete,Buccaneers,3,7,74,74,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+78,3,11:36,10,pass,Pass Incomplete,Buccaneers,4,7,74,74,"{'Buccaneers': 7, 'Commanders': 10}",0,11
+79,3,11:26,10,kick,Field Goal Good,Buccaneers,1,10,74,25,"{'Buccaneers': 10, 'Commanders': 10}",0,11
+80,3,11:16,35,run,Run,Commanders,1,10,25,38,"{'Buccaneers': 10, 'Commanders': 10}",13,11
+81,3,10:41,6,pass,Pass Incomplete,Commanders,2,10,38,38,"{'Buccaneers': 10, 'Commanders': 10}",0,11
+82,3,10:35,54,pass,Pass Complete,Commanders,3,10,38,38,"{'Buccaneers': 10, 'Commanders': 10}",0,10
+83,3,09:41,32,run,Run,Commanders,1,10,38,54,"{'Buccaneers': 10, 'Commanders': 10}",16,11
+84,3,09:09,35,run,Run,Commanders,1,10,54,68,"{'Buccaneers': 10, 'Commanders': 10}",14,11
+85,3,08:34,10,pass,Pass Incomplete,Commanders,2,10,68,68,"{'Buccaneers': 10, 'Commanders': 10}",0,10
+86,3,08:24,10,pass,Pass Incomplete,Commanders,3,10,68,68,"{'Buccaneers': 10, 'Commanders': 10}",0,11
+87,3,08:14,40,pass,Pass Complete,Commanders,4,10,68,68,"{'Buccaneers': 10, 'Commanders': 10}",0,11
+88,3,07:34,5,kick,Field Goal Good,Commanders,1,10,68,25,"{'Buccaneers': 10, 'Commanders': 13}",0,11
+89,3,07:29,50,run,Run,Buccaneers,1,10,25,41,"{'Buccaneers': 10, 'Commanders': 13}",16,10
+90,3,06:39,10,pass,Pass Incomplete,Buccaneers,2,10,41,41,"{'Buccaneers': 10, 'Commanders': 13}",0,11
+91,3,06:29,8,pass,Pass Incomplete,Buccaneers,3,10,41,41,"{'Buccaneers': 10, 'Commanders': 13}",0,11
+92,3,06:21,32,run,Run,Buccaneers,1,10,41,52,"{'Buccaneers': 10, 'Commanders': 13}",11,10
+93,3,05:49,8,pass,Pass Incomplete,Buccaneers,2,10,52,52,"{'Buccaneers': 10, 'Commanders': 13}",0,11
+94,3,05:41,34,run,Run,Buccaneers,1,10,52,65,"{'Buccaneers': 10, 'Commanders': 13}",13,10
+95,3,05:07,5,pass,Pass Incomplete,Buccaneers,2,10,65,65,"{'Buccaneers': 10, 'Commanders': 13}",0,10
+96,3,05:02,39,pass,Pass Complete,Buccaneers,3,10,65,65,"{'Buccaneers': 10, 'Commanders': 13}",0,11
+97,3,04:23,47,run,Run,Buccaneers,1,10,65,75,"{'Buccaneers': 10, 'Commanders': 13}",10,10
+98,3,03:36,30,run,Run,Buccaneers,1,10,75,85,"{'Buccaneers': 10, 'Commanders': 13}",10,11
+99,3,03:06,44,pass,Pass Complete (Big Play),Buccaneers,1,10,85,25,"{'Buccaneers': 17, 'Commanders': 13}",28,11
+100,3,02:22,47,pass,Pass Complete,Commanders,2,10,25,25,"{'Buccaneers': 17, 'Commanders': 13}",0,10
+101,3,01:35,51,pass,Pass Complete,Commanders,3,10,25,25,"{'Buccaneers': 17, 'Commanders': 13}",0,11
+102,3,00:44,6,pass,Pass Incomplete,Commanders,4,10,25,25,"{'Buccaneers': 17, 'Commanders': 13}",0,10
+103,3,00:38,10,punt,Punt landed at 100,Commanders,1,10,25,0,"{'Buccaneers': 17, 'Commanders': 13}",0,10
+104,3,00:28,5,pass,Pass Incomplete,Buccaneers,2,10,0,0,"{'Buccaneers': 17, 'Commanders': 13}",0,11
+105,3,00:23,33,run,Run,Buccaneers,1,10,0,10,"{'Buccaneers': 17, 'Commanders': 13}",10,11
+106,4,15:00,31,run,Run,Buccaneers,1,10,10,23,"{'Buccaneers': 17, 'Commanders': 13}",13,11
+107,4,14:29,46,run,Run,Buccaneers,2,3,23,30,"{'Buccaneers': 17, 'Commanders': 13}",7,11
+108,4,13:43,45,run,Run,Buccaneers,1,10,30,46,"{'Buccaneers': 17, 'Commanders': 13}",16,11
+109,4,12:58,44,run,Run,Buccaneers,1,10,46,58,"{'Buccaneers': 17, 'Commanders': 13}",12,11
+110,4,12:14,38,pass,Pass Complete,Buccaneers,2,10,58,58,"{'Buccaneers': 17, 'Commanders': 13}",0,10
+111,4,11:36,8,pass,Pass Incomplete,Buccaneers,3,10,58,58,"{'Buccaneers': 17, 'Commanders': 13}",0,10
+112,4,11:28,46,run,Run,Buccaneers,1,10,58,70,"{'Buccaneers': 17, 'Commanders': 13}",12,11
+113,4,10:42,50,pass,Pass Complete,Buccaneers,2,10,70,70,"{'Buccaneers': 17, 'Commanders': 13}",0,11
+114,4,09:52,46,run,Run,Buccaneers,1,10,70,84,"{'Buccaneers': 17, 'Commanders': 13}",14,10
+115,4,09:06,38,pass,Pass Complete,Buccaneers,2,10,84,84,"{'Buccaneers': 17, 'Commanders': 13}",0,11
+116,4,08:28,38,pass,Pass Complete,Buccaneers,3,10,84,84,"{'Buccaneers': 17, 'Commanders': 13}",0,11
+117,4,07:50,5,pass,Pass Incomplete,Buccaneers,4,10,84,84,"{'Buccaneers': 17, 'Commanders': 13}",0,10
+118,4,07:45,10,kick,Field Goal Good,Buccaneers,1,10,84,25,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+119,4,07:35,47,pass,Pass Complete,Commanders,2,10,25,25,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+120,4,06:48,8,pass,Pass Incomplete,Commanders,3,10,25,25,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+121,4,06:40,7,pass,Pass Incomplete,Commanders,4,10,25,25,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+122,4,06:33,10,punt,Punt Touchback,Commanders,1,10,25,20,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+123,4,06:23,9,pass,Pass Incomplete,Buccaneers,2,10,20,20,"{'Buccaneers': 20, 'Commanders': 13}",0,10
+124,4,06:14,46,pass,Pass Complete,Buccaneers,3,10,20,20,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+125,4,05:28,31,run,Run,Buccaneers,1,10,20,31,"{'Buccaneers': 20, 'Commanders': 13}",11,10
+126,4,04:57,5,pass,Pass Incomplete,Buccaneers,2,10,31,31,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+127,4,04:52,41,pass,Pass Complete,Buccaneers,3,10,31,31,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+128,4,04:11,44,pass,Pass Complete,Buccaneers,4,10,31,31,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+129,4,03:27,8,punt,Punt Touchback,Buccaneers,1,10,31,20,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+130,4,03:19,35,pass,Pass Complete,Commanders,2,10,20,20,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+131,4,02:44,39,pass,Pass Complete,Commanders,3,9,20,21,"{'Buccaneers': 20, 'Commanders': 13}",1,10
+132,4,02:05,35,pass,Pass Complete,Commanders,4,9,21,21,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+133,4,01:30,9,punt,Punt Touchback,Commanders,1,10,21,20,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+134,4,01:21,46,run,Run,Buccaneers,1,10,20,31,"{'Buccaneers': 20, 'Commanders': 13}",11,10
+135,4,00:35,8,pass,Pass Incomplete,Buccaneers,2,10,31,31,"{'Buccaneers': 20, 'Commanders': 13}",0,11
+136,4,00:27,42,run,Run,Buccaneers,3,2,31,39,"{'Buccaneers': 20, 'Commanders': 13}",8,11

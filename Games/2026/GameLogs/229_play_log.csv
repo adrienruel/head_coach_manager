@@ -1,0 +1,128 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 0, 'Saints': 0}",0,10
+2,1,14:50,48,run,Run,Panthers,3,3,25,32,"{'Panthers': 0, 'Saints': 0}",7,11
+3,1,14:02,41,run,Run,Panthers,1,10,32,45,"{'Panthers': 0, 'Saints': 0}",13,11
+4,1,13:21,50,run,Run,Panthers,1,10,45,65,"{'Panthers': 0, 'Saints': 0}",20,10
+5,1,12:31,38,run,Run,Panthers,1,10,65,77,"{'Panthers': 0, 'Saints': 0}",12,11
+6,1,11:53,41,run,Run,Panthers,1,10,77,87,"{'Panthers': 0, 'Saints': 0}",10,10
+7,1,11:12,37,pass,Pass Complete,Panthers,2,10,87,87,"{'Panthers': 0, 'Saints': 0}",0,11
+8,1,10:35,41,pass,Pass Complete (Big Play),Panthers,1,10,87,25,"{'Panthers': 7, 'Saints': 0}",35,11
+9,1,09:54,35,run,Run,Saints,1,10,25,36,"{'Panthers': 7, 'Saints': 0}",11,11
+10,1,09:19,43,run,Run,Saints,2,1,36,45,"{'Panthers': 7, 'Saints': 0}",9,11
+11,1,08:36,31,run,Run,Saints,1,10,45,58,"{'Panthers': 7, 'Saints': 0}",13,11
+12,1,08:05,32,run,Run,Saints,2,3,58,65,"{'Panthers': 7, 'Saints': 0}",7,11
+13,1,07:33,47,run,Run,Saints,1,10,65,76,"{'Panthers': 7, 'Saints': 0}",11,12
+14,1,06:46,7,pass,Pass Incomplete,Saints,2,10,76,76,"{'Panthers': 7, 'Saints': 0}",0,10
+15,1,06:39,45,pass,Pass Complete,Saints,3,10,76,76,"{'Panthers': 7, 'Saints': 0}",0,11
+16,1,05:54,9,pass,Pass Incomplete,Saints,4,10,76,76,"{'Panthers': 7, 'Saints': 0}",0,11
+17,1,05:45,9,kick,Field Goal Good,Saints,1,10,76,25,"{'Panthers': 7, 'Saints': 3}",0,10
+18,1,05:36,51,pass,Pass Complete,Panthers,2,10,25,25,"{'Panthers': 7, 'Saints': 3}",0,10
+19,1,04:45,9,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 7, 'Saints': 3}",0,11
+20,1,04:36,51,pass,Pass Complete,Panthers,4,8,25,27,"{'Panthers': 7, 'Saints': 3}",2,11
+21,1,03:45,9,punt,Punt Touchback,Panthers,1,10,27,20,"{'Panthers': 7, 'Saints': 3}",0,11
+22,1,03:36,35,run,Run,Saints,1,10,20,35,"{'Panthers': 7, 'Saints': 3}",15,10
+23,1,03:01,40,run,Run,Saints,1,10,35,49,"{'Panthers': 7, 'Saints': 3}",14,11
+24,1,02:21,37,run,Run,Saints,1,10,49,59,"{'Panthers': 7, 'Saints': 3}",10,11
+25,1,01:44,43,run,Run,Saints,1,10,59,71,"{'Panthers': 7, 'Saints': 3}",12,11
+26,1,01:01,38,run,Run,Saints,2,4,71,77,"{'Panthers': 7, 'Saints': 3}",6,11
+27,1,00:23,45,pass,Pass Complete,Saints,3,4,77,77,"{'Panthers': 7, 'Saints': 3}",0,11
+28,2,15:00,37,run,Run,Saints,1,10,77,84,"{'Panthers': 7, 'Saints': 3}",7,12
+29,2,14:23,38,run,Run,Saints,2,2,84,92,"{'Panthers': 7, 'Saints': 3}",8,11
+30,2,13:45,45,run,Run,Saints,1,10,92,25,"{'Panthers': 7, 'Saints': 10}",20,22
+31,2,13:00,45,run,Run,Panthers,1,10,25,39,"{'Panthers': 7, 'Saints': 10}",14,11
+32,2,12:15,5,pass,Pass Incomplete,Panthers,2,10,39,39,"{'Panthers': 7, 'Saints': 10}",0,10
+33,2,12:10,9,pass,Pass Incomplete,Panthers,3,10,39,39,"{'Panthers': 7, 'Saints': 10}",0,11
+34,2,12:01,48,run,Run,Panthers,1,10,39,55,"{'Panthers': 7, 'Saints': 10}",16,11
+35,2,11:13,8,pass,Pass Incomplete,Panthers,2,10,55,55,"{'Panthers': 7, 'Saints': 10}",0,11
+36,2,11:05,43,run,Run,Panthers,1,10,55,75,"{'Panthers': 7, 'Saints': 10}",20,11
+37,2,10:22,42,run,Run,Panthers,1,10,75,85,"{'Panthers': 7, 'Saints': 10}",10,11
+38,2,09:40,6,pass,Pass Incomplete,Panthers,2,10,85,85,"{'Panthers': 7, 'Saints': 10}",0,11
+39,2,09:34,31,run,Run,Panthers,1,10,85,95,"{'Panthers': 7, 'Saints': 10}",10,10
+40,2,09:03,9,pass,Pass Incomplete,Panthers,2,10,95,95,"{'Panthers': 7, 'Saints': 10}",0,10
+41,2,08:54,48,pass,Pass Complete,Panthers,3,10,95,95,"{'Panthers': 7, 'Saints': 10}",0,11
+42,2,08:06,8,pass,Pass Incomplete,Panthers,4,10,95,95,"{'Panthers': 7, 'Saints': 10}",0,11
+43,2,07:58,7,kick,Field Goal Good,Panthers,1,10,95,25,"{'Panthers': 10, 'Saints': 10}",0,11
+44,2,07:51,35,run,Run,Saints,1,10,25,41,"{'Panthers': 10, 'Saints': 10}",16,11
+45,2,07:16,5,pass,Pass Incomplete,Saints,2,10,41,41,"{'Panthers': 10, 'Saints': 10}",0,10
+46,2,07:11,6,pass,Pass Incomplete,Saints,3,10,41,41,"{'Panthers': 10, 'Saints': 10}",0,11
+47,2,07:05,34,run,Run,Saints,4,2,41,49,"{'Panthers': 10, 'Saints': 10}",8,11
+48,2,06:31,35,pass,Pass Complete,Saints,1,10,49,51,"{'Panthers': 10, 'Saints': 10}",0,12
+49,2,05:56,5,pass,Pass Incomplete,Panthers,2,10,51,51,"{'Panthers': 10, 'Saints': 10}",0,10
+50,2,05:51,45,pass,Pass Complete (Big Play),Panthers,1,10,51,67,"{'Panthers': 10, 'Saints': 10}",16,11
+51,2,05:06,37,run,Run,Panthers,1,10,67,78,"{'Panthers': 10, 'Saints': 10}",11,11
+52,2,04:29,43,run,Run,Panthers,1,10,78,90,"{'Panthers': 10, 'Saints': 10}",12,11
+53,2,03:46,8,pass,Pass Incomplete,Panthers,2,10,90,90,"{'Panthers': 10, 'Saints': 10}",0,10
+54,2,03:38,5,pass,Pass Incomplete,Panthers,3,10,90,90,"{'Panthers': 10, 'Saints': 10}",0,11
+55,2,03:33,41,run,Run,Panthers,1,10,90,25,"{'Panthers': 17, 'Saints': 10}",14,11
+56,2,02:52,7,pass,Pass Incomplete,Saints,2,10,25,25,"{'Panthers': 17, 'Saints': 10}",0,11
+57,2,02:45,5,pass,Pass Incomplete,Saints,3,10,25,25,"{'Panthers': 17, 'Saints': 10}",0,11
+58,2,02:40,37,pass,Pass Complete,Saints,4,10,25,25,"{'Panthers': 17, 'Saints': 10}",0,11
+59,2,02:03,9,punt,Punt Touchback,Saints,1,10,25,20,"{'Panthers': 17, 'Saints': 10}",0,11
+60,2,01:54,44,run,Run,Panthers,2,5,20,25,"{'Panthers': 17, 'Saints': 10}",5,11
+61,2,01:10,6,pass,Pass Incomplete,Panthers,3,5,25,25,"{'Panthers': 17, 'Saints': 10}",0,11
+62,2,01:04,48,pass,Pass Complete,Panthers,4,5,25,25,"{'Panthers': 17, 'Saints': 10}",0,11
+63,2,00:16,7,punt,Punt Touchback,Panthers,1,10,25,20,"{'Panthers': 17, 'Saints': 10}",0,11
+64,2,00:09,6,pass,Pass Incomplete,Saints,2,10,20,20,"{'Panthers': 17, 'Saints': 10}",0,11
+65,2,00:03,41,run,Run,Saints,3,2,20,28,"{'Panthers': 17, 'Saints': 10}",8,11
+66,3,15:00,8,pass,Pass Incomplete,Saints,4,2,28,28,"{'Panthers': 17, 'Saints': 10}",0,12
+67,3,14:52,41,pass,Pass Complete (Big Play),Saints,1,10,28,67,"{'Panthers': 17, 'Saints': 10}",39,12
+68,3,14:11,48,pass,Pass Complete,Saints,2,10,67,67,"{'Panthers': 17, 'Saints': 10}",0,10
+69,3,13:23,55,pass,Pass Complete,Saints,3,8,67,69,"{'Panthers': 17, 'Saints': 10}",2,10
+70,3,12:28,44,run,Run,Saints,1,10,69,80,"{'Panthers': 17, 'Saints': 10}",11,11
+71,3,11:44,53,pass,Pass Complete (Big Play),Saints,1,10,80,99,"{'Panthers': 17, 'Saints': 10}",19,11
+72,3,10:51,38,pass,Pass Complete,Saints,2,10,99,99,"{'Panthers': 17, 'Saints': 10}",0,11
+73,3,10:13,39,run,Run,Saints,1,10,99,25,"{'Panthers': 17, 'Saints': 17}",14,11
+74,3,09:34,34,run,Run,Panthers,2,2,25,33,"{'Panthers': 17, 'Saints': 17}",8,11
+75,3,09:00,50,pass,Pass Complete,Panthers,3,2,33,33,"{'Panthers': 17, 'Saints': 17}",0,22
+76,3,08:10,55,pass,Pass Complete (Big Play),Panthers,1,10,33,68,"{'Panthers': 17, 'Saints': 17}",35,11
+77,3,07:15,9,pass,Pass Incomplete,Panthers,2,10,68,68,"{'Panthers': 17, 'Saints': 17}",0,10
+78,3,07:06,8,pass,Pass Incomplete,Panthers,3,10,68,68,"{'Panthers': 17, 'Saints': 17}",0,11
+79,3,06:58,50,run,Run,Panthers,1,10,68,82,"{'Panthers': 17, 'Saints': 17}",14,11
+80,3,06:08,54,pass,Pass Complete,Panthers,2,10,82,82,"{'Panthers': 17, 'Saints': 17}",0,11
+81,3,05:14,44,run,Run,Panthers,3,1,82,91,"{'Panthers': 17, 'Saints': 17}",9,11
+82,3,04:30,34,run,Run,Panthers,1,10,91,25,"{'Panthers': 24, 'Saints': 17}",15,11
+83,3,03:56,5,pass,Pass Incomplete,Saints,2,10,25,25,"{'Panthers': 24, 'Saints': 17}",0,10
+84,3,03:51,10,pass,Pass Incomplete,Saints,3,10,25,25,"{'Panthers': 24, 'Saints': 17}",0,11
+85,3,03:41,35,run,Run,Saints,4,1,25,34,"{'Panthers': 24, 'Saints': 17}",9,11
+86,3,03:06,30,run,Run,Saints,1,10,34,47,"{'Panthers': 24, 'Saints': 17}",13,12
+87,3,02:36,7,pass,Pass Incomplete,Saints,2,10,47,47,"{'Panthers': 24, 'Saints': 17}",0,11
+88,3,02:29,7,pass,Pass Incomplete,Saints,3,10,47,47,"{'Panthers': 24, 'Saints': 17}",0,11
+89,3,02:22,9,pass,Pass Incomplete,Saints,4,10,47,47,"{'Panthers': 24, 'Saints': 17}",0,10
+90,3,02:13,9,punt,Punt Touchback,Saints,1,10,47,20,"{'Panthers': 24, 'Saints': 17}",0,11
+91,3,02:04,40,run,Run,Panthers,1,10,20,30,"{'Panthers': 24, 'Saints': 17}",10,11
+92,3,01:24,5,pass,Pass Incomplete,Panthers,2,10,30,30,"{'Panthers': 24, 'Saints': 17}",0,10
+93,3,01:19,8,pass,Pass Incomplete,Panthers,3,10,30,30,"{'Panthers': 24, 'Saints': 17}",0,11
+94,3,01:11,7,pass,Pass Incomplete,Panthers,4,10,30,30,"{'Panthers': 24, 'Saints': 17}",0,10
+95,3,01:04,9,punt,Punt Touchback,Panthers,1,10,30,20,"{'Panthers': 24, 'Saints': 17}",0,10
+96,3,00:55,9,pass,Pass Incomplete,Saints,2,10,20,20,"{'Panthers': 24, 'Saints': 17}",0,11
+97,3,00:46,35,run,Run,Saints,1,10,20,32,"{'Panthers': 24, 'Saints': 17}",12,11
+98,3,00:11,40,pass,Pass Complete,Saints,2,10,32,32,"{'Panthers': 24, 'Saints': 17}",0,11
+99,4,15:00,6,pass,Pass Incomplete,Saints,3,10,32,32,"{'Panthers': 24, 'Saints': 17}",0,11
+100,4,14:54,40,pass,Pass Complete,Saints,4,10,32,32,"{'Panthers': 24, 'Saints': 17}",0,11
+101,4,14:14,6,punt,Punt Touchback,Saints,1,10,32,20,"{'Panthers': 24, 'Saints': 17}",0,11
+102,4,14:08,42,pass,Pass Complete,Panthers,2,10,20,20,"{'Panthers': 24, 'Saints': 17}",0,11
+103,4,13:26,38,pass,Pass Complete,Panthers,3,10,20,20,"{'Panthers': 24, 'Saints': 17}",0,11
+104,4,12:48,7,pass,Pass Incomplete,Panthers,4,10,20,20,"{'Panthers': 24, 'Saints': 17}",0,11
+105,4,12:41,10,punt,Punt landed at 100,Panthers,1,10,20,0,"{'Panthers': 24, 'Saints': 17}",0,11
+106,4,12:31,49,run,Run,Saints,1,10,0,18,"{'Panthers': 24, 'Saints': 17}",18,11
+107,4,11:42,48,run,Run,Saints,2,2,18,26,"{'Panthers': 24, 'Saints': 17}",8,11
+108,4,10:54,47,pass,Pass Complete (Big Play),Saints,1,10,26,48,"{'Panthers': 24, 'Saints': 17}",22,22
+109,4,10:07,8,pass,Pass Incomplete,Saints,2,10,48,48,"{'Panthers': 24, 'Saints': 17}",0,11
+110,4,09:59,39,run,Run,Saints,1,10,48,60,"{'Panthers': 24, 'Saints': 17}",12,11
+111,4,09:20,50,pass,Pass Complete,Saints,2,10,60,60,"{'Panthers': 24, 'Saints': 17}",0,11
+112,4,08:30,8,pass,Pass Incomplete,Saints,3,10,60,60,"{'Panthers': 24, 'Saints': 17}",0,11
+113,4,08:22,39,pass,Pass Complete,Saints,4,10,60,60,"{'Panthers': 24, 'Saints': 17}",0,11
+114,4,07:43,7,kick,Field Goal Good,Saints,1,10,60,25,"{'Panthers': 24, 'Saints': 20}",0,11
+115,4,07:36,35,run,Run,Panthers,1,10,25,38,"{'Panthers': 24, 'Saints': 20}",13,11
+116,4,07:01,5,pass,Pass Incomplete,Panthers,2,10,38,38,"{'Panthers': 24, 'Saints': 20}",0,10
+117,4,06:56,44,pass,Pass Complete,Panthers,3,10,38,38,"{'Panthers': 24, 'Saints': 20}",0,11
+118,4,06:12,10,pass,Pass Incomplete,Panthers,4,10,38,38,"{'Panthers': 24, 'Saints': 20}",0,11
+119,4,06:02,5,punt,Punt Touchback,Panthers,1,10,38,20,"{'Panthers': 24, 'Saints': 20}",0,10
+120,4,05:57,44,run,Run,Saints,1,10,20,30,"{'Panthers': 24, 'Saints': 20}",10,10
+121,4,05:13,35,pass,Pass Complete,Saints,2,10,30,30,"{'Panthers': 24, 'Saints': 20}",0,11
+122,4,04:38,42,pass,Pass Complete,Saints,3,10,30,30,"{'Panthers': 24, 'Saints': 20}",0,11
+123,4,03:56,40,run,Run,Saints,1,10,30,43,"{'Panthers': 24, 'Saints': 20}",13,10
+124,4,03:16,55,pass,Pass Complete,Saints,2,10,43,43,"{'Panthers': 24, 'Saints': 20}",0,10
+125,4,02:21,44,run,Run,Saints,1,10,43,59,"{'Panthers': 24, 'Saints': 20}",16,11
+126,4,01:37,48,pass,Pass Complete,Saints,2,10,59,59,"{'Panthers': 24, 'Saints': 20}",0,11
+127,4,00:49,52,pass,Pass Complete,Saints,3,10,59,59,"{'Panthers': 24, 'Saints': 20}",0,10

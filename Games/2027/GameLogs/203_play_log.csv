@@ -1,0 +1,127 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,32,run,Run,Vikings,1,10,25,40,"{'Vikings': 0, 'Seahawks': 0}",15,11
+2,1,14:28,38,run,Run,Vikings,2,1,40,49,"{'Vikings': 0, 'Seahawks': 0}",9,11
+3,1,13:50,40,pass,Pass Complete,Vikings,3,1,49,49,"{'Vikings': 0, 'Seahawks': 0}",0,12
+4,1,13:10,42,pass,Pass Complete,Vikings,4,1,49,49,"{'Vikings': 0, 'Seahawks': 0}",0,12
+5,1,12:28,45,run,Run,Vikings,1,10,49,53,"{'Vikings': 0, 'Seahawks': 0}",4,12
+6,1,11:43,7,pass,Pass Incomplete,Vikings,2,10,53,53,"{'Vikings': 0, 'Seahawks': 0}",0,11
+7,1,11:36,45,pass,Pass Complete,Vikings,3,10,53,53,"{'Vikings': 0, 'Seahawks': 0}",0,10
+8,1,10:51,44,run,Run,Vikings,1,10,53,67,"{'Vikings': 0, 'Seahawks': 0}",14,10
+9,1,10:07,49,pass,Pass Complete,Vikings,2,10,67,67,"{'Vikings': 0, 'Seahawks': 0}",0,10
+10,1,09:18,44,pass,Pass Complete,Vikings,3,3,67,74,"{'Vikings': 0, 'Seahawks': 0}",7,11
+11,1,08:34,8,pass,Pass Incomplete,Vikings,4,3,74,74,"{'Vikings': 0, 'Seahawks': 0}",0,11
+12,1,08:26,5,kick,Field Goal Good,Vikings,1,10,74,25,"{'Vikings': 3, 'Seahawks': 0}",0,12
+13,1,08:21,46,pass,Pass Complete,Seahawks,2,10,25,25,"{'Vikings': 3, 'Seahawks': 0}",0,11
+14,1,07:35,50,pass,Pass Complete,Seahawks,3,10,25,25,"{'Vikings': 3, 'Seahawks': 0}",0,11
+15,1,06:45,47,run,Run,Seahawks,1,10,25,42,"{'Vikings': 3, 'Seahawks': 0}",17,10
+16,1,05:58,45,run,Run,Seahawks,1,10,42,57,"{'Vikings': 3, 'Seahawks': 0}",15,11
+17,1,05:13,39,run,Run,Seahawks,1,10,57,69,"{'Vikings': 3, 'Seahawks': 0}",12,11
+18,1,04:34,38,run,Run,Seahawks,1,10,69,87,"{'Vikings': 3, 'Seahawks': 0}",18,11
+19,1,03:56,39,pass,Pass Complete,Seahawks,2,9,87,88,"{'Vikings': 3, 'Seahawks': 0}",1,10
+20,1,03:17,7,pass,Pass Incomplete,Seahawks,3,9,88,88,"{'Vikings': 3, 'Seahawks': 0}",0,11
+21,1,03:10,36,pass,Pass Complete,Seahawks,4,9,88,88,"{'Vikings': 3, 'Seahawks': 0}",0,11
+22,1,02:34,9,kick,Field Goal Missed,Seahawks,1,10,88,25,"{'Vikings': 3, 'Seahawks': 0}",0,11
+23,1,02:25,55,pass,Pass Complete,Vikings,2,10,25,25,"{'Vikings': 3, 'Seahawks': 0}",0,10
+24,1,01:30,40,pass,Pass Complete (Big Play),Vikings,1,10,25,57,"{'Vikings': 3, 'Seahawks': 0}",32,11
+25,1,00:50,5,pass,Pass Incomplete,Vikings,2,10,57,57,"{'Vikings': 3, 'Seahawks': 0}",0,11
+26,1,00:45,48,run,Run,Vikings,3,3,57,64,"{'Vikings': 3, 'Seahawks': 0}",7,11
+27,2,15:00,44,run,Run,Vikings,1,10,64,76,"{'Vikings': 3, 'Seahawks': 0}",12,12
+28,2,14:16,52,pass,Pass Complete,Vikings,2,5,76,81,"{'Vikings': 3, 'Seahawks': 0}",5,10
+29,2,13:24,45,run,Run,Vikings,1,10,81,88,"{'Vikings': 3, 'Seahawks': 0}",7,11
+30,2,12:39,50,run,Run,Vikings,1,10,88,25,"{'Vikings': 10, 'Seahawks': 0}",15,11
+31,2,11:49,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Vikings': 10, 'Seahawks': 0}",0,11
+32,2,11:40,46,run,Run,Seahawks,3,1,25,34,"{'Vikings': 10, 'Seahawks': 0}",9,11
+33,2,10:54,50,run,Run,Seahawks,1,10,34,48,"{'Vikings': 10, 'Seahawks': 0}",14,11
+34,2,10:04,30,run,Run,Seahawks,1,10,48,58,"{'Vikings': 10, 'Seahawks': 0}",10,11
+35,2,09:34,10,pass,Pass Incomplete,Seahawks,2,10,58,58,"{'Vikings': 10, 'Seahawks': 0}",0,11
+36,2,09:24,47,run,Run,Seahawks,1,10,58,71,"{'Vikings': 10, 'Seahawks': 0}",13,11
+37,2,08:37,33,run,Run,Seahawks,2,1,71,80,"{'Vikings': 10, 'Seahawks': 0}",9,11
+38,2,08:04,42,run,Run,Seahawks,1,10,80,92,"{'Vikings': 10, 'Seahawks': 0}",12,11
+39,2,07:22,5,pass,Pass Incomplete,Seahawks,2,10,92,92,"{'Vikings': 10, 'Seahawks': 0}",0,11
+40,2,07:17,7,pass,Pass Incomplete,Seahawks,3,10,92,92,"{'Vikings': 10, 'Seahawks': 0}",0,11
+41,2,07:10,35,run,Run,Seahawks,1,10,92,25,"{'Vikings': 10, 'Seahawks': 7}",16,11
+42,2,06:35,31,run,Run,Vikings,2,1,25,34,"{'Vikings': 10, 'Seahawks': 7}",9,11
+43,2,06:04,6,pass,Pass Incomplete,Vikings,3,1,34,34,"{'Vikings': 10, 'Seahawks': 7}",0,12
+44,2,05:58,9,pass,Pass Incomplete,Vikings,4,1,34,34,"{'Vikings': 10, 'Seahawks': 7}",0,11
+45,2,05:49,50,run,Run,Vikings,1,10,34,48,"{'Vikings': 10, 'Seahawks': 7}",14,12
+46,2,04:59,6,pass,Pass Incomplete,Vikings,2,10,48,48,"{'Vikings': 10, 'Seahawks': 7}",0,11
+47,2,04:53,46,pass,Pass Complete,Vikings,3,10,48,48,"{'Vikings': 10, 'Seahawks': 7}",0,10
+48,2,04:07,8,pass,Pass Incomplete,Vikings,4,10,48,48,"{'Vikings': 10, 'Seahawks': 7}",0,11
+49,2,03:59,8,punt,Punt Touchback,Vikings,1,10,48,20,"{'Vikings': 10, 'Seahawks': 7}",0,10
+50,2,03:51,5,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Vikings': 10, 'Seahawks': 7}",0,11
+51,2,03:46,10,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Vikings': 10, 'Seahawks': 7}",0,11
+52,2,03:36,39,run,Run,Seahawks,1,10,20,30,"{'Vikings': 10, 'Seahawks': 7}",10,11
+53,2,02:57,47,run,Run,Seahawks,1,10,30,40,"{'Vikings': 10, 'Seahawks': 7}",10,10
+54,2,02:10,34,run,Run,Seahawks,1,10,40,50,"{'Vikings': 10, 'Seahawks': 7}",10,10
+55,2,01:36,48,run,Run,Seahawks,1,10,50,60,"{'Vikings': 10, 'Seahawks': 7}",10,10
+56,2,00:48,41,pass,Pass Complete,Seahawks,2,10,60,60,"{'Vikings': 10, 'Seahawks': 7}",0,11
+57,2,00:07,38,run,Run,Seahawks,3,2,60,68,"{'Vikings': 10, 'Seahawks': 7}",8,11
+58,3,15:00,30,run,Run,Seahawks,1,10,68,78,"{'Vikings': 10, 'Seahawks': 7}",10,11
+59,3,14:30,8,pass,Pass Incomplete,Seahawks,2,10,78,78,"{'Vikings': 10, 'Seahawks': 7}",0,11
+60,3,14:22,50,run,Run,Seahawks,1,10,78,25,"{'Vikings': 10, 'Seahawks': 14}",22,10
+61,3,13:32,9,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 10, 'Seahawks': 14}",0,11
+62,3,13:23,6,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Vikings': 10, 'Seahawks': 14}",0,11
+63,3,13:17,7,pass,Pass Incomplete,Vikings,4,10,25,25,"{'Vikings': 10, 'Seahawks': 14}",0,11
+64,3,13:10,6,punt,Punt Touchback,Vikings,1,10,25,20,"{'Vikings': 10, 'Seahawks': 14}",0,11
+65,3,13:04,10,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Vikings': 10, 'Seahawks': 14}",0,11
+66,3,12:54,41,run,Run,Seahawks,1,10,20,30,"{'Vikings': 10, 'Seahawks': 14}",10,11
+67,3,12:13,52,pass,Pass Complete,Seahawks,2,10,30,30,"{'Vikings': 10, 'Seahawks': 14}",0,11
+68,3,11:21,10,pass,Pass Incomplete,Seahawks,3,10,30,30,"{'Vikings': 10, 'Seahawks': 14}",0,11
+69,3,11:11,41,run,Run,Seahawks,1,10,30,41,"{'Vikings': 10, 'Seahawks': 14}",11,10
+70,3,10:30,47,pass,Pass Complete,Seahawks,2,10,41,41,"{'Vikings': 10, 'Seahawks': 14}",0,10
+71,3,09:43,43,pass,Pass Complete,Seahawks,3,10,41,41,"{'Vikings': 10, 'Seahawks': 14}",0,11
+72,3,09:00,9,pass,Pass Incomplete,Seahawks,4,10,41,41,"{'Vikings': 10, 'Seahawks': 14}",0,10
+73,3,08:51,8,punt,Punt Touchback,Seahawks,1,10,41,20,"{'Vikings': 10, 'Seahawks': 14}",0,11
+74,3,08:43,10,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Vikings': 10, 'Seahawks': 14}",0,11
+75,3,08:33,33,run,Run,Vikings,1,10,20,34,"{'Vikings': 10, 'Seahawks': 14}",14,11
+76,3,08:00,38,run,Run,Vikings,1,10,34,46,"{'Vikings': 10, 'Seahawks': 14}",12,11
+77,3,07:22,6,pass,Pass Incomplete,Vikings,2,10,46,46,"{'Vikings': 10, 'Seahawks': 14}",0,11
+78,3,07:16,35,run,Run,Vikings,3,5,46,51,"{'Vikings': 10, 'Seahawks': 14}",5,11
+79,3,06:41,47,run,Run,Vikings,1,10,51,66,"{'Vikings': 10, 'Seahawks': 14}",15,11
+80,3,05:54,5,pass,Pass Incomplete,Vikings,2,10,66,66,"{'Vikings': 10, 'Seahawks': 14}",0,11
+81,3,05:49,53,pass,Pass Complete,Vikings,3,10,66,66,"{'Vikings': 10, 'Seahawks': 14}",0,11
+82,3,04:56,34,run,Run,Vikings,4,2,66,74,"{'Vikings': 10, 'Seahawks': 14}",8,10
+83,3,04:22,40,run,Run,Vikings,1,10,74,89,"{'Vikings': 10, 'Seahawks': 14}",15,22
+84,3,03:42,10,pass,Pass Incomplete,Vikings,2,10,89,89,"{'Vikings': 10, 'Seahawks': 14}",0,11
+85,3,03:32,48,pass,Pass Complete,Vikings,3,10,89,89,"{'Vikings': 10, 'Seahawks': 14}",0,10
+86,3,02:44,9,pass,Pass Incomplete,Vikings,4,10,89,89,"{'Vikings': 10, 'Seahawks': 14}",0,11
+87,3,02:35,9,kick,Field Goal Good,Vikings,1,10,89,25,"{'Vikings': 13, 'Seahawks': 14}",0,11
+88,3,02:26,36,pass,Pass Complete,Seahawks,2,10,25,25,"{'Vikings': 13, 'Seahawks': 14}",0,11
+89,3,01:50,39,pass,Pass Complete,Seahawks,3,10,25,25,"{'Vikings': 13, 'Seahawks': 14}",0,10
+90,3,01:11,9,pass,Pass Incomplete,Seahawks,4,10,25,25,"{'Vikings': 13, 'Seahawks': 14}",0,11
+91,3,01:02,6,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Vikings': 13, 'Seahawks': 14}",0,10
+92,3,00:56,10,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Vikings': 13, 'Seahawks': 14}",0,11
+93,3,00:46,34,run,Run,Vikings,1,10,20,32,"{'Vikings': 13, 'Seahawks': 14}",12,11
+94,3,00:12,39,run,Run,Vikings,1,10,32,46,"{'Vikings': 13, 'Seahawks': 14}",14,11
+95,4,15:00,40,pass,Pass Complete (Big Play),Vikings,1,10,46,61,"{'Vikings': 13, 'Seahawks': 14}",15,11
+96,4,14:20,42,run,Run,Vikings,1,10,61,76,"{'Vikings': 13, 'Seahawks': 14}",15,11
+97,4,13:38,47,run,Run,Vikings,2,3,76,83,"{'Vikings': 13, 'Seahawks': 14}",7,11
+98,4,12:51,42,pass,Pass Complete,Vikings,3,3,83,83,"{'Vikings': 13, 'Seahawks': 14}",0,22
+99,4,12:09,37,pass,Pass Complete,Vikings,4,3,83,83,"{'Vikings': 13, 'Seahawks': 14}",0,22
+100,4,11:32,8,kick,Field Goal Good,Vikings,1,10,83,25,"{'Vikings': 16, 'Seahawks': 14}",0,12
+101,4,11:24,5,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Vikings': 16, 'Seahawks': 14}",0,11
+102,4,11:19,39,pass,Pass Complete,Seahawks,3,10,25,25,"{'Vikings': 16, 'Seahawks': 14}",0,11
+103,4,10:40,38,pass,Pass Complete,Seahawks,4,10,25,25,"{'Vikings': 16, 'Seahawks': 14}",0,11
+104,4,10:02,9,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Vikings': 16, 'Seahawks': 14}",0,11
+105,4,09:53,6,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Vikings': 16, 'Seahawks': 14}",0,11
+106,4,09:47,51,pass,Pass Complete,Vikings,3,10,20,20,"{'Vikings': 16, 'Seahawks': 14}",0,11
+107,4,08:56,7,pass,Pass Incomplete,Vikings,4,10,20,20,"{'Vikings': 16, 'Seahawks': 14}",0,11
+108,4,08:49,8,punt,Punt Touchback,Vikings,1,10,20,20,"{'Vikings': 16, 'Seahawks': 14}",0,11
+109,4,08:41,38,run,Run,Seahawks,1,10,20,38,"{'Vikings': 16, 'Seahawks': 14}",18,11
+110,4,08:03,37,run,Run,Seahawks,1,10,38,49,"{'Vikings': 16, 'Seahawks': 14}",11,10
+111,4,07:26,41,pass,Pass Complete,Seahawks,2,10,49,49,"{'Vikings': 16, 'Seahawks': 14}",0,11
+112,4,06:45,32,run,Run,Seahawks,1,10,49,63,"{'Vikings': 16, 'Seahawks': 14}",14,11
+113,4,06:13,49,run,Run,Seahawks,1,10,63,75,"{'Vikings': 16, 'Seahawks': 14}",12,11
+114,4,05:24,5,pass,Pass Incomplete,Seahawks,2,10,75,75,"{'Vikings': 16, 'Seahawks': 14}",0,10
+115,4,05:19,42,pass,Pass Complete,Seahawks,3,10,75,75,"{'Vikings': 16, 'Seahawks': 14}",0,10
+116,4,04:37,9,pass,Pass Incomplete,Seahawks,4,10,75,75,"{'Vikings': 16, 'Seahawks': 14}",0,11
+117,4,04:28,6,kick,Field Goal Good,Seahawks,1,10,75,25,"{'Vikings': 16, 'Seahawks': 17}",0,11
+118,4,04:22,39,run,Run,Vikings,2,1,25,34,"{'Vikings': 16, 'Seahawks': 17}",9,11
+119,4,03:43,6,pass,Pass Incomplete,Vikings,3,1,34,34,"{'Vikings': 16, 'Seahawks': 17}",0,12
+120,4,03:37,37,pass,Pass Complete,Vikings,4,1,34,34,"{'Vikings': 16, 'Seahawks': 17}",0,22
+121,4,03:00,48,run,Run,Vikings,1,10,34,48,"{'Vikings': 16, 'Seahawks': 17}",14,11
+122,4,02:12,33,run,Run,Vikings,2,4,48,54,"{'Vikings': 16, 'Seahawks': 17}",6,11
+123,4,01:39,45,run,Run,Vikings,1,10,54,65,"{'Vikings': 16, 'Seahawks': 17}",11,11
+124,4,00:54,38,run,Run,Vikings,1,10,65,80,"{'Vikings': 16, 'Seahawks': 17}",15,11
+125,4,00:16,6,pass,Pass Incomplete,Vikings,2,10,80,80,"{'Vikings': 16, 'Seahawks': 17}",0,11
+126,4,00:10,38,pass,Pass Complete,Vikings,3,10,80,80,"{'Vikings': 16, 'Seahawks': 17}",0,10

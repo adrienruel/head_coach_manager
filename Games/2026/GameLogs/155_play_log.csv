@@ -1,0 +1,140 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,run,Run,Eagles,1,10,25,44,"{'Eagles': 0, 'Raiders': 0}",19,11
+2,1,14:10,8,pass,Pass Incomplete,Eagles,2,10,44,44,"{'Eagles': 0, 'Raiders': 0}",0,11
+3,1,14:02,10,pass,Pass Incomplete,Eagles,3,10,44,44,"{'Eagles': 0, 'Raiders': 0}",0,11
+4,1,13:52,40,run,Run,Eagles,1,10,44,61,"{'Eagles': 0, 'Raiders': 0}",17,10
+5,1,13:12,51,pass,Pass Complete,Eagles,2,10,61,61,"{'Eagles': 0, 'Raiders': 0}",0,11
+6,1,12:21,6,pass,Pass Incomplete,Eagles,3,10,61,61,"{'Eagles': 0, 'Raiders': 0}",0,11
+7,1,12:15,9,pass,Pass Incomplete,Eagles,4,10,61,61,"{'Eagles': 0, 'Raiders': 0}",0,11
+8,1,12:06,7,kick,Field Goal Good,Eagles,1,10,61,25,"{'Eagles': 3, 'Raiders': 0}",0,11
+9,1,11:59,6,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Eagles': 3, 'Raiders': 0}",0,11
+10,1,11:53,44,run,Run,Raiders,1,10,25,37,"{'Eagles': 3, 'Raiders': 0}",12,11
+11,1,11:09,35,run,Run,Raiders,2,3,37,44,"{'Eagles': 3, 'Raiders': 0}",7,10
+12,1,10:34,48,run,Run,Raiders,1,10,44,52,"{'Eagles': 3, 'Raiders': 0}",8,12
+13,1,09:46,6,pass,Pass Incomplete,Raiders,2,10,52,52,"{'Eagles': 3, 'Raiders': 0}",0,10
+14,1,09:40,6,pass,Pass Incomplete,Raiders,3,10,52,52,"{'Eagles': 3, 'Raiders': 0}",0,11
+15,1,09:34,40,pass,Pass Complete (Big Play),Raiders,1,10,52,74,"{'Eagles': 3, 'Raiders': 0}",22,10
+16,1,08:54,36,run,Run,Raiders,1,10,74,86,"{'Eagles': 3, 'Raiders': 0}",12,10
+17,1,08:18,7,pass,Pass Incomplete,Raiders,2,10,86,86,"{'Eagles': 3, 'Raiders': 0}",0,11
+18,1,08:11,36,run,Run,Raiders,1,10,86,25,"{'Eagles': 3, 'Raiders': 7}",17,11
+19,1,07:35,10,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 3, 'Raiders': 7}",0,10
+20,1,07:25,9,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Eagles': 3, 'Raiders': 7}",0,11
+21,1,07:16,49,pass,Pass Complete,Eagles,4,10,25,25,"{'Eagles': 3, 'Raiders': 7}",0,11
+22,1,06:27,7,punt,Punt Touchback,Eagles,1,10,25,20,"{'Eagles': 3, 'Raiders': 7}",0,11
+23,1,06:20,43,run,Run,Raiders,1,10,20,30,"{'Eagles': 3, 'Raiders': 7}",10,10
+24,1,05:37,7,pass,Pass Incomplete,Raiders,2,10,30,30,"{'Eagles': 3, 'Raiders': 7}",0,11
+25,1,05:30,35,pass,Pass Complete,Raiders,3,10,30,30,"{'Eagles': 3, 'Raiders': 7}",0,10
+26,1,04:55,34,run,Run,Raiders,1,10,30,42,"{'Eagles': 3, 'Raiders': 7}",12,11
+27,1,04:21,35,pass,Pass Complete,Raiders,2,10,42,42,"{'Eagles': 3, 'Raiders': 7}",0,11
+28,1,03:46,41,pass,Pass Complete,Raiders,3,10,42,42,"{'Eagles': 3, 'Raiders': 7}",0,11
+29,1,03:05,47,pass,Pass Complete,Raiders,4,10,42,42,"{'Eagles': 3, 'Raiders': 7}",0,11
+30,1,02:18,5,punt,Punt Touchback,Raiders,1,10,42,20,"{'Eagles': 3, 'Raiders': 7}",0,11
+31,1,02:13,48,pass,Pass Complete,Eagles,2,10,20,20,"{'Eagles': 3, 'Raiders': 7}",0,10
+32,1,01:25,38,run,Run,Eagles,1,10,20,35,"{'Eagles': 3, 'Raiders': 7}",15,10
+33,1,00:47,47,pass,Pass Complete,Eagles,2,10,35,35,"{'Eagles': 3, 'Raiders': 7}",0,11
+34,2,15:00,44,pass,Pass Complete,Eagles,3,10,35,35,"{'Eagles': 3, 'Raiders': 7}",0,11
+35,2,14:16,9,pass,Pass Incomplete,Eagles,4,10,35,35,"{'Eagles': 3, 'Raiders': 7}",0,11
+36,2,14:07,7,punt,Punt Touchback,Eagles,1,10,35,20,"{'Eagles': 3, 'Raiders': 7}",0,11
+37,2,14:00,10,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Eagles': 3, 'Raiders': 7}",0,10
+38,2,13:50,39,run,Run,Raiders,1,10,20,33,"{'Eagles': 3, 'Raiders': 7}",13,11
+39,2,13:11,10,pass,Pass Incomplete,Raiders,2,10,33,33,"{'Eagles': 3, 'Raiders': 7}",0,11
+40,2,13:01,42,run,Run,Raiders,1,10,33,47,"{'Eagles': 3, 'Raiders': 7}",14,11
+41,2,12:19,30,run,Run,Raiders,2,4,47,53,"{'Eagles': 3, 'Raiders': 7}",6,11
+42,2,11:49,40,run,Run,Raiders,1,10,53,64,"{'Eagles': 3, 'Raiders': 7}",11,12
+43,2,11:09,7,pass,Pass Incomplete,Raiders,2,10,64,64,"{'Eagles': 3, 'Raiders': 7}",0,11
+44,2,11:02,33,run,Run,Raiders,1,10,64,75,"{'Eagles': 3, 'Raiders': 7}",11,11
+45,2,10:29,49,run,Run,Raiders,2,4,75,81,"{'Eagles': 3, 'Raiders': 7}",6,11
+46,2,09:40,31,run,Run,Raiders,1,10,81,87,"{'Eagles': 3, 'Raiders': 7}",6,11
+47,2,09:09,47,run,Run,Raiders,1,10,87,99,"{'Eagles': 3, 'Raiders': 7}",12,10
+48,2,08:22,8,pass,Pass Incomplete,Raiders,2,10,99,99,"{'Eagles': 3, 'Raiders': 7}",0,10
+49,2,08:14,37,run,Run,Raiders,1,10,99,25,"{'Eagles': 3, 'Raiders': 14}",7,11
+50,2,07:37,48,run,Run,Eagles,1,10,25,41,"{'Eagles': 3, 'Raiders': 14}",16,11
+51,2,06:49,6,pass,Pass Incomplete,Eagles,2,10,41,41,"{'Eagles': 3, 'Raiders': 14}",0,11
+52,2,06:43,36,pass,Pass Complete,Eagles,3,10,41,41,"{'Eagles': 3, 'Raiders': 14}",0,11
+53,2,06:07,40,pass,Pass Complete,Eagles,4,10,41,41,"{'Eagles': 3, 'Raiders': 14}",0,11
+54,2,05:27,8,punt,Punt Touchback,Eagles,1,10,41,20,"{'Eagles': 3, 'Raiders': 14}",0,11
+55,2,05:19,7,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Eagles': 3, 'Raiders': 14}",0,11
+56,2,05:12,7,pass,Pass Incomplete,Raiders,3,10,20,20,"{'Eagles': 3, 'Raiders': 14}",0,10
+57,2,05:05,49,run,Run,Raiders,1,10,20,30,"{'Eagles': 3, 'Raiders': 14}",10,11
+58,2,04:16,5,pass,Pass Incomplete,Raiders,2,10,30,30,"{'Eagles': 3, 'Raiders': 14}",0,11
+59,2,04:11,6,pass,Pass Incomplete,Raiders,3,10,30,30,"{'Eagles': 3, 'Raiders': 14}",0,10
+60,2,04:05,31,run,Run,Raiders,4,1,30,39,"{'Eagles': 3, 'Raiders': 14}",9,11
+61,2,03:34,46,run,Run,Raiders,1,10,39,54,"{'Eagles': 3, 'Raiders': 14}",15,22
+62,2,02:48,31,run,Run,Raiders,1,10,54,65,"{'Eagles': 3, 'Raiders': 14}",11,11
+63,2,02:17,38,pass,Pass Complete (Big Play),Raiders,1,10,65,91,"{'Eagles': 3, 'Raiders': 14}",26,11
+64,2,01:39,45,run,Run,Raiders,2,5,91,96,"{'Eagles': 3, 'Raiders': 14}",5,11
+65,2,00:54,10,pass,Pass Incomplete,Raiders,3,5,96,96,"{'Eagles': 3, 'Raiders': 14}",0,11
+66,2,00:44,37,run,Run,Raiders,1,10,96,25,"{'Eagles': 3, 'Raiders': 21}",11,12
+67,2,00:07,5,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 3, 'Raiders': 21}",0,11
+68,2,00:02,51,pass,Pass Complete,Eagles,3,10,25,25,"{'Eagles': 3, 'Raiders': 21}",0,11
+69,3,15:00,44,run,Run,Eagles,1,10,25,40,"{'Eagles': 3, 'Raiders': 21}",15,10
+70,3,14:16,35,pass,Pass Complete,Eagles,2,10,40,40,"{'Eagles': 3, 'Raiders': 21}",0,10
+71,3,13:41,43,pass,Pass Complete,Eagles,3,10,40,40,"{'Eagles': 3, 'Raiders': 21}",0,11
+72,3,12:58,39,run,Run,Eagles,1,10,40,53,"{'Eagles': 3, 'Raiders': 21}",13,11
+73,3,12:19,30,run,Run,Eagles,1,10,53,68,"{'Eagles': 3, 'Raiders': 21}",15,10
+74,3,11:49,10,pass,Pass Incomplete,Eagles,2,10,68,68,"{'Eagles': 3, 'Raiders': 21}",0,11
+75,3,11:39,10,pass,Pass Incomplete,Eagles,3,10,68,68,"{'Eagles': 3, 'Raiders': 21}",0,11
+76,3,11:29,38,run,Run,Eagles,1,10,68,84,"{'Eagles': 3, 'Raiders': 21}",16,11
+77,3,10:51,45,run,Run,Eagles,1,10,84,25,"{'Eagles': 10, 'Raiders': 21}",16,10
+78,3,10:06,8,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Eagles': 10, 'Raiders': 21}",0,11
+79,3,09:58,48,pass,Pass Complete,Raiders,3,10,25,25,"{'Eagles': 10, 'Raiders': 21}",0,11
+80,3,09:10,9,pass,Pass Incomplete,Raiders,4,10,25,25,"{'Eagles': 10, 'Raiders': 21}",0,11
+81,3,09:01,5,punt,Punt Touchback,Raiders,1,10,25,20,"{'Eagles': 10, 'Raiders': 21}",0,10
+82,3,08:56,8,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 10, 'Raiders': 21}",0,11
+83,3,08:48,31,run,Run,Eagles,3,5,20,25,"{'Eagles': 10, 'Raiders': 21}",5,11
+84,3,08:17,5,pass,Pass Incomplete,Eagles,4,5,25,25,"{'Eagles': 10, 'Raiders': 21}",0,11
+85,3,08:12,8,punt,Punt Touchback,Eagles,1,10,25,20,"{'Eagles': 10, 'Raiders': 21}",0,11
+86,3,08:04,35,run,Run,Raiders,1,10,20,33,"{'Eagles': 10, 'Raiders': 21}",13,10
+87,3,07:29,48,pass,Pass Complete,Raiders,2,10,33,33,"{'Eagles': 10, 'Raiders': 21}",0,10
+88,3,06:41,40,run,Run,Raiders,1,10,33,43,"{'Eagles': 10, 'Raiders': 21}",10,11
+89,3,06:01,40,pass,Pass Complete (Big Play),Raiders,1,10,43,82,"{'Eagles': 10, 'Raiders': 21}",39,11
+90,3,05:21,53,pass,Pass Complete,Raiders,2,10,82,82,"{'Eagles': 10, 'Raiders': 21}",0,10
+91,3,04:28,5,pass,Pass Incomplete,Raiders,3,10,82,82,"{'Eagles': 10, 'Raiders': 21}",0,11
+92,3,04:23,37,run,Run,Raiders,4,8,82,84,"{'Eagles': 10, 'Raiders': 21}",2,10
+93,3,03:46,5,kick,Field Goal Good,Raiders,1,10,84,25,"{'Eagles': 10, 'Raiders': 24}",0,11
+94,3,03:41,47,run,Run,Eagles,1,10,25,36,"{'Eagles': 10, 'Raiders': 24}",11,10
+95,3,02:54,41,run,Run,Eagles,1,10,36,53,"{'Eagles': 10, 'Raiders': 24}",17,10
+96,3,02:13,43,run,Run,Eagles,1,10,53,63,"{'Eagles': 10, 'Raiders': 24}",10,11
+97,3,01:30,9,pass,Pass Incomplete,Eagles,2,10,63,63,"{'Eagles': 10, 'Raiders': 24}",0,11
+98,3,01:21,50,run,Run,Eagles,1,10,63,81,"{'Eagles': 10, 'Raiders': 24}",18,10
+99,3,00:31,47,run,Run,Eagles,1,10,81,98,"{'Eagles': 10, 'Raiders': 24}",17,10
+100,4,15:00,54,pass,Pass Complete,Eagles,2,10,98,98,"{'Eagles': 10, 'Raiders': 24}",0,11
+101,4,14:06,7,pass,Pass Incomplete,Eagles,3,10,98,98,"{'Eagles': 10, 'Raiders': 24}",0,11
+102,4,13:59,9,pass,Pass Incomplete,Eagles,4,10,98,98,"{'Eagles': 10, 'Raiders': 24}",0,11
+103,4,13:50,7,kick,Field Goal Missed,Eagles,1,10,98,25,"{'Eagles': 10, 'Raiders': 24}",0,10
+104,4,13:43,44,pass,Pass Complete,Raiders,2,10,25,25,"{'Eagles': 10, 'Raiders': 24}",0,11
+105,4,12:59,43,run,Run,Raiders,1,10,25,35,"{'Eagles': 10, 'Raiders': 24}",10,11
+106,4,12:16,9,pass,Pass Incomplete,Raiders,2,10,35,35,"{'Eagles': 10, 'Raiders': 24}",0,10
+107,4,12:07,45,run,Run,Raiders,3,6,35,39,"{'Eagles': 10, 'Raiders': 24}",4,11
+108,4,11:22,7,pass,Pass Incomplete,Raiders,4,6,39,39,"{'Eagles': 10, 'Raiders': 24}",0,11
+109,4,11:15,9,punt,Punt Touchback,Raiders,1,10,39,20,"{'Eagles': 10, 'Raiders': 24}",0,11
+110,4,11:06,10,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 10, 'Raiders': 24}",0,11
+111,4,10:56,7,pass,Pass Incomplete,Eagles,3,10,20,20,"{'Eagles': 10, 'Raiders': 24}",0,11
+112,4,10:49,41,pass,Pass Complete,Eagles,4,10,20,20,"{'Eagles': 10, 'Raiders': 24}",0,11
+113,4,10:08,6,punt,Punt landed at 98,Eagles,1,10,20,2,"{'Eagles': 10, 'Raiders': 24}",0,10
+114,4,10:02,9,pass,Pass Incomplete,Raiders,2,10,2,2,"{'Eagles': 10, 'Raiders': 24}",0,11
+115,4,09:53,41,run,Run,Raiders,1,10,2,13,"{'Eagles': 10, 'Raiders': 24}",11,11
+116,4,09:12,31,run,Run,Raiders,1,10,13,23,"{'Eagles': 10, 'Raiders': 24}",10,10
+117,4,08:41,48,run,Run,Raiders,2,1,23,32,"{'Eagles': 10, 'Raiders': 24}",9,11
+118,4,07:53,7,pass,Pass Incomplete,Raiders,3,1,32,32,"{'Eagles': 10, 'Raiders': 24}",0,11
+119,4,07:46,43,pass,Pass Complete (Big Play),Raiders,1,10,32,68,"{'Eagles': 10, 'Raiders': 24}",36,11
+120,4,07:03,6,pass,Pass Incomplete,Raiders,2,10,68,68,"{'Eagles': 10, 'Raiders': 24}",0,11
+121,4,06:57,42,run,Run,Raiders,3,10,68,68,"{'Eagles': 10, 'Raiders': 24}",0,11
+122,4,06:15,7,pass,Pass Incomplete,Raiders,4,10,68,68,"{'Eagles': 10, 'Raiders': 24}",0,11
+123,4,06:08,7,kick,Field Goal Good,Raiders,1,10,68,25,"{'Eagles': 10, 'Raiders': 27}",0,11
+124,4,06:01,7,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 10, 'Raiders': 27}",0,11
+125,4,05:54,7,pass,Pass Incomplete,Eagles,3,10,25,25,"{'Eagles': 10, 'Raiders': 27}",0,11
+126,4,05:47,55,pass,Pass Complete,Eagles,4,10,25,25,"{'Eagles': 10, 'Raiders': 27}",0,11
+127,4,04:52,6,punt,Punt Touchback,Eagles,1,10,25,20,"{'Eagles': 10, 'Raiders': 27}",0,10
+128,4,04:46,33,run,Run,Raiders,2,1,20,29,"{'Eagles': 10, 'Raiders': 27}",9,11
+129,4,04:13,5,pass,Pass Incomplete,Raiders,3,1,29,29,"{'Eagles': 10, 'Raiders': 27}",0,12
+130,4,04:08,46,pass,Pass Complete,Raiders,4,1,29,29,"{'Eagles': 10, 'Raiders': 27}",0,11
+131,4,03:22,41,run,Run,Raiders,1,10,29,39,"{'Eagles': 10, 'Raiders': 27}",10,11
+132,4,02:41,10,pass,Pass Incomplete,Raiders,2,10,39,39,"{'Eagles': 10, 'Raiders': 27}",0,10
+133,4,02:31,31,run,Run,Raiders,1,10,39,51,"{'Eagles': 10, 'Raiders': 27}",12,11
+134,4,02:00,10,pass,Pass Incomplete,Raiders,2,10,51,51,"{'Eagles': 10, 'Raiders': 27}",0,10
+135,4,01:50,50,run,Run,Raiders,3,2,51,59,"{'Eagles': 10, 'Raiders': 27}",8,11
+136,4,01:00,36,pass,Pass Complete,Raiders,4,2,59,59,"{'Eagles': 10, 'Raiders': 27}",0,22
+137,4,00:24,6,pass,Pass Incomplete,Raiders,1,10,59,41,"{'Eagles': 10, 'Raiders': 27}",0,12
+138,4,00:18,6,pass,Pass Incomplete,Eagles,2,10,41,41,"{'Eagles': 10, 'Raiders': 27}",0,11
+139,4,00:12,32,run,Run,Eagles,1,10,41,57,"{'Eagles': 10, 'Raiders': 27}",16,11
