@@ -1,0 +1,102 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,pass,Pass Complete (Big Play),Dolphins,1,10,25,66,"{'Dolphins': 0, 'Chargers': 0}",41,10
+2,1,14:16,52,pass,Pass Complete,Dolphins,2,5,66,71,"{'Dolphins': 0, 'Chargers': 0}",5,11
+3,1,13:24,36,pass,Pass Complete,Dolphins,1,10,71,79,"{'Dolphins': 0, 'Chargers': 0}",8,11
+4,1,12:48,34,run,Run,Dolphins,2,2,79,87,"{'Dolphins': 0, 'Chargers': 0}",8,11
+5,1,12:14,44,pass,Pass Complete,Dolphins,1,10,87,93,"{'Dolphins': 0, 'Chargers': 0}",6,22
+6,1,11:30,41,run,Run,Dolphins,1,10,93,25,"{'Dolphins': 7, 'Chargers': 0}",10,11
+7,1,10:49,54,pass,Pass Complete (Big Play),Chargers,1,10,25,56,"{'Dolphins': 7, 'Chargers': 0}",31,11
+8,1,09:55,8,pass,Pass Incomplete,Chargers,2,10,56,56,"{'Dolphins': 7, 'Chargers': 0}",0,11
+9,1,09:47,45,pass,Pass Complete,Chargers,3,2,56,64,"{'Dolphins': 7, 'Chargers': 0}",8,10
+10,1,09:02,9,pass,Pass Incomplete,Chargers,4,2,64,64,"{'Dolphins': 7, 'Chargers': 0}",0,11
+11,1,08:53,39,run,Run,Chargers,1,10,64,38,"{'Dolphins': 7, 'Chargers': 0}",-2,12
+12,1,08:14,40,run,Run,Dolphins,2,4,38,44,"{'Dolphins': 7, 'Chargers': 0}",6,11
+13,1,07:34,9,pass,Pass Incomplete,Dolphins,3,4,44,44,"{'Dolphins': 7, 'Chargers': 0}",0,11
+14,1,07:25,30,run,Run,Dolphins,1,10,44,49,"{'Dolphins': 7, 'Chargers': 0}",5,12
+15,1,06:55,48,pass,Pass Complete,Dolphins,2,1,49,58,"{'Dolphins': 7, 'Chargers': 0}",9,11
+16,1,06:07,34,run,Run,Dolphins,1,10,58,62,"{'Dolphins': 7, 'Chargers': 0}",4,11
+17,1,05:33,55,pass,Pass Complete,Dolphins,2,10,62,62,"{'Dolphins': 7, 'Chargers': 0}",0,11
+18,1,04:38,31,run,Run,Dolphins,3,1,62,71,"{'Dolphins': 7, 'Chargers': 0}",9,11
+19,1,04:07,5,pass,Pass Incomplete,Dolphins,4,1,71,71,"{'Dolphins': 7, 'Chargers': 0}",0,11
+20,1,04:02,49,run,Run,Dolphins,1,10,71,75,"{'Dolphins': 7, 'Chargers': 0}",4,12
+21,1,03:13,38,pass,Pass Complete,Dolphins,2,10,75,75,"{'Dolphins': 7, 'Chargers': 0}",0,11
+22,1,02:35,41,pass,Pass Complete,Dolphins,3,2,75,83,"{'Dolphins': 7, 'Chargers': 0}",8,11
+23,1,01:54,31,run,Run,Dolphins,1,10,83,85,"{'Dolphins': 7, 'Chargers': 0}",2,12
+24,1,01:23,6,pass,Pass Incomplete,Dolphins,2,10,85,85,"{'Dolphins': 7, 'Chargers': 0}",0,11
+25,1,01:17,47,pass,Pass Complete,Dolphins,3,5,85,90,"{'Dolphins': 7, 'Chargers': 0}",5,10
+26,1,00:30,7,pass,Pass Incomplete,Dolphins,4,5,90,90,"{'Dolphins': 7, 'Chargers': 0}",0,11
+27,1,00:23,6,kick,Field Goal Good,Dolphins,1,10,90,25,"{'Dolphins': 10, 'Chargers': 0}",0,11
+28,1,00:17,38,run,Run,Chargers,2,7,25,28,"{'Dolphins': 10, 'Chargers': 0}",3,11
+29,2,15:00,46,run,Run,Chargers,3,5,28,30,"{'Dolphins': 10, 'Chargers': 0}",2,12
+30,2,14:14,37,pass,Pass Complete,Chargers,1,10,30,36,"{'Dolphins': 10, 'Chargers': 0}",6,11
+31,2,13:37,51,pass,Pass Complete,Chargers,2,10,36,36,"{'Dolphins': 10, 'Chargers': 0}",0,10
+32,2,12:46,9,pass,Pass Incomplete,Chargers,3,10,36,36,"{'Dolphins': 10, 'Chargers': 0}",0,10
+33,2,12:37,52,pass,Pass Complete,Chargers,4,9,36,37,"{'Dolphins': 10, 'Chargers': 0}",1,11
+34,2,11:45,8,punt,Punt Touchback,Chargers,1,10,37,20,"{'Dolphins': 10, 'Chargers': 0}",0,11
+35,2,11:37,48,run,Run,Dolphins,2,1,20,29,"{'Dolphins': 10, 'Chargers': 0}",9,10
+36,2,10:49,53,pass,Pass Complete,Dolphins,1,10,29,39,"{'Dolphins': 10, 'Chargers': 0}",10,12
+37,2,09:56,54,pass,Pass Complete,Dolphins,1,10,39,54,"{'Dolphins': 10, 'Chargers': 0}",15,11
+38,2,09:02,39,pass,Pass Complete,Dolphins,2,3,54,61,"{'Dolphins': 10, 'Chargers': 0}",7,10
+39,2,08:23,44,pass,Pass Complete,Dolphins,1,10,61,77,"{'Dolphins': 10, 'Chargers': 0}",16,11
+40,2,07:39,40,run,Run,Dolphins,2,8,77,79,"{'Dolphins': 10, 'Chargers': 0}",2,10
+41,2,06:59,32,run,Run,Dolphins,3,10,79,77,"{'Dolphins': 10, 'Chargers': 0}",-2,11
+42,2,06:27,43,pass,Pass Complete,Dolphins,4,1,77,86,"{'Dolphins': 10, 'Chargers': 0}",9,11
+43,2,05:44,47,run,Run,Dolphins,1,10,86,91,"{'Dolphins': 10, 'Chargers': 0}",5,11
+44,2,04:57,43,run,Run,Dolphins,1,10,91,25,"{'Dolphins': 17, 'Chargers': 0}",9,10
+45,2,04:14,53,pass,Pass Complete (Big Play),Chargers,1,10,25,63,"{'Dolphins': 17, 'Chargers': 0}",38,10
+46,2,03:21,50,run,Run,Chargers,2,8,63,65,"{'Dolphins': 17, 'Chargers': 0}",2,11
+47,2,02:31,33,run,Run,Chargers,3,3,65,70,"{'Dolphins': 17, 'Chargers': 0}",5,11
+48,2,01:58,55,pass,Pass Complete,Chargers,1,10,70,74,"{'Dolphins': 17, 'Chargers': 0}",4,11
+49,2,01:03,37,run,Run,Chargers,2,10,74,74,"{'Dolphins': 17, 'Chargers': 0}",0,11
+50,2,00:26,35,pass,Pass Complete,Chargers,1,10,74,86,"{'Dolphins': 17, 'Chargers': 0}",12,10
+51,3,15:00,49,run,Run,Chargers,2,11,86,85,"{'Dolphins': 17, 'Chargers': 0}",-1,10
+52,3,14:11,49,pass,Pass Complete,Chargers,3,5,85,91,"{'Dolphins': 17, 'Chargers': 0}",6,11
+53,3,13:22,30,run,Run,Chargers,4,6,91,90,"{'Dolphins': 17, 'Chargers': 0}",-1,11
+54,3,12:52,8,kick,Field Goal Good,Chargers,1,10,90,25,"{'Dolphins': 17, 'Chargers': 3}",0,11
+55,3,12:44,48,run,Run,Dolphins,2,8,25,27,"{'Dolphins': 17, 'Chargers': 3}",2,10
+56,3,11:56,44,pass,Pass Complete (Big Play),Dolphins,1,10,27,50,"{'Dolphins': 17, 'Chargers': 3}",23,11
+57,3,11:12,39,pass,Pass Complete,Dolphins,2,5,50,55,"{'Dolphins': 17, 'Chargers': 3}",5,11
+58,3,10:33,43,run,Run,Dolphins,1,10,55,67,"{'Dolphins': 17, 'Chargers': 3}",12,12
+59,3,09:50,30,run,Run,Dolphins,2,8,67,69,"{'Dolphins': 17, 'Chargers': 3}",2,11
+60,3,09:20,48,run,Run,Dolphins,3,1,69,76,"{'Dolphins': 17, 'Chargers': 3}",7,11
+61,3,08:32,41,run,Run,Dolphins,1,10,76,84,"{'Dolphins': 17, 'Chargers': 3}",8,11
+62,3,07:51,46,pass,Pass Complete,Dolphins,2,2,84,92,"{'Dolphins': 17, 'Chargers': 3}",8,11
+63,3,07:05,10,pass,Pass Incomplete,Dolphins,3,2,92,92,"{'Dolphins': 17, 'Chargers': 3}",0,11
+64,3,06:55,36,pass,Pass Complete,Dolphins,4,2,92,92,"{'Dolphins': 17, 'Chargers': 3}",0,12
+65,3,06:19,37,run,Run,Dolphins,1,10,92,25,"{'Dolphins': 24, 'Chargers': 3}",8,12
+66,3,05:42,36,pass,Pass Complete,Chargers,2,4,25,31,"{'Dolphins': 24, 'Chargers': 3}",6,11
+67,3,05:06,44,run,Run,Chargers,3,6,31,29,"{'Dolphins': 24, 'Chargers': 3}",-2,12
+68,3,04:22,36,pass,Pass Complete,Chargers,4,5,29,30,"{'Dolphins': 24, 'Chargers': 3}",1,11
+69,3,03:46,6,punt,Punt Touchback,Chargers,1,10,30,20,"{'Dolphins': 24, 'Chargers': 3}",0,12
+70,3,03:40,50,run,Run,Dolphins,2,3,20,27,"{'Dolphins': 24, 'Chargers': 3}",7,11
+71,3,02:50,45,run,Run,Dolphins,1,10,27,34,"{'Dolphins': 24, 'Chargers': 3}",7,22
+72,3,02:05,41,run,Run,Dolphins,2,1,34,43,"{'Dolphins': 24, 'Chargers': 3}",9,10
+73,3,01:24,55,pass,Pass Complete,Dolphins,1,10,43,57,"{'Dolphins': 24, 'Chargers': 3}",14,12
+74,3,00:29,47,pass,Pass Complete,Dolphins,1,10,57,67,"{'Dolphins': 24, 'Chargers': 3}",10,11
+75,4,15:00,44,pass,Pass Complete,Dolphins,2,2,67,75,"{'Dolphins': 24, 'Chargers': 3}",8,11
+76,4,14:16,42,run,Run,Dolphins,3,4,75,73,"{'Dolphins': 24, 'Chargers': 3}",-2,11
+77,4,13:34,50,pass,Pass Complete,Dolphins,1,10,73,91,"{'Dolphins': 24, 'Chargers': 3}",18,11
+78,4,12:44,37,pass,Pass Complete (Big Play),Dolphins,1,10,91,25,"{'Dolphins': 31, 'Chargers': 3}",31,11
+79,4,12:07,38,pass,Pass Complete,Chargers,2,3,25,32,"{'Dolphins': 31, 'Chargers': 3}",7,11
+80,4,11:29,48,pass,Pass Complete,Chargers,1,10,32,36,"{'Dolphins': 31, 'Chargers': 3}",4,11
+81,4,10:41,48,pass,Pass Complete,Chargers,2,5,36,41,"{'Dolphins': 31, 'Chargers': 3}",5,10
+82,4,09:53,39,run,Run,Chargers,3,5,41,41,"{'Dolphins': 31, 'Chargers': 3}",0,12
+83,4,09:14,36,pass,Pass Complete,Chargers,1,10,41,46,"{'Dolphins': 31, 'Chargers': 3}",5,11
+84,4,08:38,31,run,Run,Chargers,2,5,46,51,"{'Dolphins': 31, 'Chargers': 3}",5,10
+85,4,08:07,47,run,Run,Chargers,3,4,51,52,"{'Dolphins': 31, 'Chargers': 3}",1,11
+86,4,07:20,46,run,Run,Chargers,1,10,52,58,"{'Dolphins': 31, 'Chargers': 3}",6,11
+87,4,06:34,53,pass,Pass Complete,Chargers,1,10,58,68,"{'Dolphins': 31, 'Chargers': 3}",10,11
+88,4,05:41,45,run,Run,Chargers,2,8,68,70,"{'Dolphins': 31, 'Chargers': 3}",2,10
+89,4,04:56,5,pass,Pass Incomplete,Chargers,3,8,70,70,"{'Dolphins': 31, 'Chargers': 3}",0,12
+90,4,04:51,32,run,Run,Chargers,4,9,70,69,"{'Dolphins': 31, 'Chargers': 3}",-1,11
+91,4,04:19,7,kick,Field Goal Good,Chargers,1,10,69,25,"{'Dolphins': 31, 'Chargers': 6}",0,11
+92,4,04:12,42,pass,Pass Complete,Dolphins,2,10,25,25,"{'Dolphins': 31, 'Chargers': 6}",0,11
+93,4,03:30,6,pass,Pass Incomplete,Dolphins,3,10,25,25,"{'Dolphins': 31, 'Chargers': 6}",0,10
+94,4,03:24,10,pass,Pass Incomplete,Dolphins,4,10,25,25,"{'Dolphins': 31, 'Chargers': 6}",0,10
+95,4,03:14,7,punt,Punt landed at 97,Dolphins,1,10,25,3,"{'Dolphins': 31, 'Chargers': 6}",0,11
+96,4,03:07,46,run,Run,Chargers,2,9,3,4,"{'Dolphins': 31, 'Chargers': 6}",1,11
+97,4,02:21,45,run,Run,Chargers,3,6,4,7,"{'Dolphins': 31, 'Chargers': 6}",3,11
+98,4,01:36,10,pass,Pass Incomplete,Chargers,4,6,7,7,"{'Dolphins': 31, 'Chargers': 6}",0,11
+99,4,01:26,10,punt,Punt landed at 95,Chargers,1,10,7,5,"{'Dolphins': 31, 'Chargers': 6}",0,12
+100,4,01:16,55,pass,Pass Complete (Big Play),Dolphins,1,10,5,40,"{'Dolphins': 31, 'Chargers': 6}",35,10
+101,4,00:21,50,pass,Pass Complete,Dolphins,2,7,40,43,"{'Dolphins': 31, 'Chargers': 6}",3,11

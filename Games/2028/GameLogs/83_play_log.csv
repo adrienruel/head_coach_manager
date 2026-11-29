@@ -1,0 +1,109 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete,Browns,2,4,25,31,"{'Browns': 0, 'Jaguars': 0}",6,10
+2,1,14:17,48,pass,Pass Complete,Browns,1,10,31,35,"{'Browns': 0, 'Jaguars': 0}",4,11
+3,1,13:29,7,pass,Pass Incomplete,Browns,2,10,35,35,"{'Browns': 0, 'Jaguars': 0}",0,10
+4,1,13:22,10,pass,Pass Incomplete,Browns,3,10,35,35,"{'Browns': 0, 'Jaguars': 0}",0,11
+5,1,13:12,50,pass,Pass Complete,Browns,4,1,35,44,"{'Browns': 0, 'Jaguars': 0}",9,10
+6,1,12:22,43,run,Run,Browns,1,10,44,51,"{'Browns': 0, 'Jaguars': 0}",7,22
+7,1,11:39,33,run,Run,Browns,2,2,51,59,"{'Browns': 0, 'Jaguars': 0}",8,11
+8,1,11:06,50,run,Run,Browns,1,10,59,62,"{'Browns': 0, 'Jaguars': 0}",3,12
+9,1,10:16,44,run,Run,Browns,2,6,62,66,"{'Browns': 0, 'Jaguars': 0}",4,10
+10,1,09:32,54,pass,Pass Complete,Browns,3,2,66,70,"{'Browns': 0, 'Jaguars': 0}",4,11
+11,1,08:38,32,run,Run,Browns,1,10,70,73,"{'Browns': 0, 'Jaguars': 0}",3,11
+12,1,08:06,52,pass,Pass Complete,Browns,1,10,73,89,"{'Browns': 0, 'Jaguars': 0}",16,11
+13,1,07:14,41,run,Run,Browns,2,6,89,93,"{'Browns': 0, 'Jaguars': 0}",4,11
+14,1,06:33,9,pass,Pass Incomplete,Browns,3,6,93,93,"{'Browns': 0, 'Jaguars': 0}",0,11
+15,1,06:24,38,pass,Pass Complete,Browns,1,10,93,25,"{'Browns': 7, 'Jaguars': 0}",13,11
+16,1,05:46,42,pass,Pass Complete,Jaguars,2,2,25,33,"{'Browns': 7, 'Jaguars': 0}",8,10
+17,1,05:04,31,run,Run,Jaguars,1,10,33,41,"{'Browns': 7, 'Jaguars': 0}",8,11
+18,1,04:33,9,pass,Pass Incomplete,Jaguars,2,10,41,41,"{'Browns': 7, 'Jaguars': 0}",0,11
+19,1,04:24,37,run,Run,Jaguars,3,8,41,43,"{'Browns': 7, 'Jaguars': 0}",2,11
+20,1,03:47,46,pass,Pass Complete,Jaguars,4,4,43,47,"{'Browns': 7, 'Jaguars': 0}",4,12
+21,1,03:01,8,punt,Punt Touchback,Jaguars,1,10,47,20,"{'Browns': 7, 'Jaguars': 0}",0,11
+22,1,02:53,37,pass,Pass Complete,Browns,2,10,20,20,"{'Browns': 7, 'Jaguars': 0}",0,11
+23,1,02:16,43,run,Run,Browns,3,8,20,22,"{'Browns': 7, 'Jaguars': 0}",2,11
+24,1,01:33,6,pass,Pass Incomplete,Browns,4,8,22,22,"{'Browns': 7, 'Jaguars': 0}",0,11
+25,1,01:27,7,punt,Punt Touchback,Browns,1,10,22,20,"{'Browns': 7, 'Jaguars': 0}",0,12
+26,1,01:20,9,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Browns': 7, 'Jaguars': 0}",0,10
+27,1,01:11,42,pass,Pass Complete,Jaguars,3,3,20,27,"{'Browns': 7, 'Jaguars': 0}",7,11
+28,1,00:29,52,pass,Pass Complete,Jaguars,1,10,27,30,"{'Browns': 7, 'Jaguars': 0}",3,12
+29,2,15:00,36,pass,Pass Complete (Big Play),Jaguars,1,10,30,71,"{'Browns': 7, 'Jaguars': 0}",41,11
+30,2,14:24,55,pass,Pass Complete,Jaguars,2,3,71,78,"{'Browns': 7, 'Jaguars': 0}",7,11
+31,2,13:29,43,run,Run,Jaguars,3,1,78,80,"{'Browns': 7, 'Jaguars': 0}",2,11
+32,2,12:46,44,run,Run,Jaguars,1,10,80,86,"{'Browns': 7, 'Jaguars': 0}",6,11
+33,2,12:02,53,pass,Pass Complete,Jaguars,2,1,86,95,"{'Browns': 7, 'Jaguars': 0}",9,11
+34,2,11:09,42,run,Run,Jaguars,1,10,95,25,"{'Browns': 7, 'Jaguars': 7}",5,12
+35,2,10:27,8,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 7, 'Jaguars': 7}",0,11
+36,2,10:19,46,pass,Pass Complete,Browns,1,10,25,46,"{'Browns': 7, 'Jaguars': 7}",21,11
+37,2,09:33,44,pass,Pass Complete,Browns,1,10,46,57,"{'Browns': 7, 'Jaguars': 7}",11,11
+38,2,08:49,55,pass,Pass Complete,Browns,2,10,57,57,"{'Browns': 7, 'Jaguars': 7}",0,11
+39,2,07:54,8,pass,Pass Incomplete,Browns,3,10,57,57,"{'Browns': 7, 'Jaguars': 7}",0,11
+40,2,07:46,50,run,Run,Browns,4,4,57,63,"{'Browns': 7, 'Jaguars': 7}",6,11
+41,2,06:56,5,kick,Field Goal Missed,Browns,1,10,63,25,"{'Browns': 7, 'Jaguars': 7}",0,11
+42,2,06:51,47,run,Run,Jaguars,2,6,25,29,"{'Browns': 7, 'Jaguars': 7}",4,11
+43,2,06:04,6,pass,Pass Incomplete,Jaguars,3,6,29,29,"{'Browns': 7, 'Jaguars': 7}",0,11
+44,2,05:58,44,pass,Pass Complete,Jaguars,1,10,29,40,"{'Browns': 7, 'Jaguars': 7}",11,11
+45,2,05:14,54,pass,Pass Complete (Big Play),Jaguars,1,10,40,61,"{'Browns': 7, 'Jaguars': 7}",21,11
+46,2,04:20,49,run,Run,Jaguars,2,5,61,66,"{'Browns': 7, 'Jaguars': 7}",5,11
+47,2,03:31,30,run,Run,Jaguars,3,3,66,68,"{'Browns': 7, 'Jaguars': 7}",2,11
+48,2,03:01,47,run,Run,Jaguars,4,3,68,68,"{'Browns': 7, 'Jaguars': 7}",0,11
+49,2,02:14,7,kick,Field Goal Good,Jaguars,1,10,68,25,"{'Browns': 7, 'Jaguars': 10}",0,22
+50,2,02:07,35,pass,Pass Complete,Browns,2,3,25,32,"{'Browns': 7, 'Jaguars': 10}",7,11
+51,2,01:32,46,run,Run,Browns,1,10,32,44,"{'Browns': 7, 'Jaguars': 10}",12,22
+52,2,00:46,45,pass,Pass Complete,Browns,2,10,44,44,"{'Browns': 7, 'Jaguars': 10}",0,11
+53,2,00:01,46,pass,Pass Complete,Browns,1,10,44,59,"{'Browns': 7, 'Jaguars': 10}",15,11
+54,3,15:00,37,run,Run,Browns,2,4,59,65,"{'Browns': 7, 'Jaguars': 10}",6,11
+55,3,14:23,40,pass,Pass Complete,Browns,1,10,65,73,"{'Browns': 7, 'Jaguars': 10}",8,11
+56,3,13:43,37,pass,Pass Complete,Browns,2,5,73,78,"{'Browns': 7, 'Jaguars': 10}",5,11
+57,3,13:06,52,pass,Pass Complete,Browns,1,10,78,85,"{'Browns': 7, 'Jaguars': 10}",7,11
+58,3,12:14,6,pass,Pass Incomplete,Browns,2,10,85,85,"{'Browns': 7, 'Jaguars': 10}",0,11
+59,3,12:08,34,run,Run,Browns,3,4,85,91,"{'Browns': 7, 'Jaguars': 10}",6,11
+60,3,11:34,44,run,Run,Browns,4,1,91,94,"{'Browns': 7, 'Jaguars': 10}",3,11
+61,3,10:50,34,run,Run,Browns,1,10,94,8,"{'Browns': 7, 'Jaguars': 10}",-2,12
+62,3,10:16,5,pass,Pass Incomplete,Jaguars,2,10,8,8,"{'Browns': 7, 'Jaguars': 10}",0,11
+63,3,10:11,45,pass,Pass Complete,Jaguars,1,10,8,28,"{'Browns': 7, 'Jaguars': 10}",20,10
+64,3,09:26,46,run,Run,Jaguars,2,10,28,28,"{'Browns': 7, 'Jaguars': 10}",0,11
+65,3,08:40,51,pass,Pass Complete,Jaguars,3,7,28,31,"{'Browns': 7, 'Jaguars': 10}",3,11
+66,3,07:49,45,pass,Pass Complete,Jaguars,1,10,31,45,"{'Browns': 7, 'Jaguars': 10}",14,11
+67,3,07:04,39,run,Run,Jaguars,2,7,45,48,"{'Browns': 7, 'Jaguars': 10}",3,11
+68,3,06:25,46,run,Run,Jaguars,3,8,48,47,"{'Browns': 7, 'Jaguars': 10}",-1,12
+69,3,05:39,5,pass,Pass Incomplete,Jaguars,4,8,47,47,"{'Browns': 7, 'Jaguars': 10}",0,12
+70,3,05:34,9,punt,Punt Touchback,Jaguars,1,10,47,20,"{'Browns': 7, 'Jaguars': 10}",0,11
+71,3,05:25,35,pass,Pass Complete,Browns,2,10,20,20,"{'Browns': 7, 'Jaguars': 10}",0,11
+72,3,04:50,36,run,Run,Browns,3,6,20,24,"{'Browns': 7, 'Jaguars': 10}",4,10
+73,3,04:14,43,pass,Pass Complete,Browns,1,10,24,34,"{'Browns': 7, 'Jaguars': 10}",10,12
+74,3,03:31,10,pass,Pass Incomplete,Browns,2,10,34,34,"{'Browns': 7, 'Jaguars': 10}",0,11
+75,3,03:21,35,run,Run,Browns,3,11,34,33,"{'Browns': 7, 'Jaguars': 10}",-1,10
+76,3,02:46,8,pass,Pass Incomplete,Browns,4,11,33,33,"{'Browns': 7, 'Jaguars': 10}",0,10
+77,3,02:38,5,punt,Punt Touchback,Browns,1,10,33,20,"{'Browns': 7, 'Jaguars': 10}",0,11
+78,3,02:33,50,run,Run,Jaguars,2,1,20,29,"{'Browns': 7, 'Jaguars': 10}",9,11
+79,3,01:43,53,pass,Pass Complete,Jaguars,1,10,29,32,"{'Browns': 7, 'Jaguars': 10}",3,11
+80,3,00:50,39,run,Run,Jaguars,2,6,32,36,"{'Browns': 7, 'Jaguars': 10}",4,10
+81,3,00:11,33,run,Run,Jaguars,3,3,36,39,"{'Browns': 7, 'Jaguars': 10}",3,11
+82,4,15:00,36,run,Run,Jaguars,1,10,39,47,"{'Browns': 7, 'Jaguars': 10}",8,11
+83,4,14:24,35,pass,Pass Complete,Jaguars,2,5,47,52,"{'Browns': 7, 'Jaguars': 10}",5,11
+84,4,13:49,40,pass,Pass Complete,Jaguars,3,4,52,53,"{'Browns': 7, 'Jaguars': 10}",1,12
+85,4,13:09,39,run,Run,Jaguars,1,10,53,58,"{'Browns': 7, 'Jaguars': 10}",5,11
+86,4,12:30,35,run,Run,Jaguars,2,12,58,56,"{'Browns': 7, 'Jaguars': 10}",-2,10
+87,4,11:55,46,run,Run,Jaguars,3,14,56,54,"{'Browns': 7, 'Jaguars': 10}",-2,11
+88,4,11:09,52,pass,Pass Complete,Jaguars,4,14,54,54,"{'Browns': 7, 'Jaguars': 10}",0,11
+89,4,10:17,8,punt,Punt Touchback,Jaguars,1,10,54,20,"{'Browns': 7, 'Jaguars': 10}",0,10
+90,4,10:09,38,pass,Pass Complete (Big Play),Browns,1,10,20,65,"{'Browns': 7, 'Jaguars': 10}",45,11
+91,4,09:31,51,pass,Pass Complete,Browns,2,2,65,73,"{'Browns': 7, 'Jaguars': 10}",8,11
+92,4,08:40,44,run,Run,Browns,1,10,73,76,"{'Browns': 7, 'Jaguars': 10}",3,11
+93,4,07:56,40,run,Run,Browns,2,6,76,80,"{'Browns': 7, 'Jaguars': 10}",4,10
+94,4,07:16,44,run,Run,Browns,1,10,80,91,"{'Browns': 7, 'Jaguars': 10}",11,11
+95,4,06:32,9,pass,Pass Incomplete,Browns,2,10,91,91,"{'Browns': 7, 'Jaguars': 10}",0,11
+96,4,06:23,40,run,Run,Browns,3,5,91,96,"{'Browns': 7, 'Jaguars': 10}",5,11
+97,4,05:43,50,pass,Pass Complete,Browns,4,4,96,97,"{'Browns': 7, 'Jaguars': 10}",1,11
+98,4,04:53,8,kick,Field Goal Good,Browns,1,10,97,25,"{'Browns': 10, 'Jaguars': 10}",0,11
+99,4,04:45,48,pass,Pass Complete (Big Play),Jaguars,1,10,25,67,"{'Browns': 10, 'Jaguars': 10}",42,11
+100,4,03:57,51,pass,Pass Complete,Jaguars,2,9,67,68,"{'Browns': 10, 'Jaguars': 10}",1,11
+101,4,03:06,38,run,Run,Jaguars,3,11,68,66,"{'Browns': 10, 'Jaguars': 10}",-2,12
+102,4,02:28,33,run,Run,Jaguars,4,1,66,76,"{'Browns': 10, 'Jaguars': 10}",10,11
+103,4,01:55,52,pass,Pass Complete,Jaguars,1,10,76,86,"{'Browns': 10, 'Jaguars': 10}",10,11
+104,4,01:03,30,run,Run,Jaguars,2,7,86,89,"{'Browns': 10, 'Jaguars': 10}",3,10
+105,4,00:33,8,pass,Pass Incomplete,Jaguars,3,7,89,89,"{'Browns': 10, 'Jaguars': 10}",0,12
+106,4,00:25,38,pass,Pass Complete,Jaguars,4,2,89,94,"{'Browns': 10, 'Jaguars': 10}",5,12
+107,5,15:00,41,run,Run,Jaguars,1,10,94,96,"{'Browns': 10, 'Jaguars': 10}",2,12
+108,5,14:19,43,pass,Pass Complete (Big Play),Jaguars,1,10,96,25,"{'Browns': 10, 'Jaguars': 17}",15,10

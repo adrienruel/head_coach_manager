@@ -1,6 +1,6 @@
 import pandas as pd
 
-ratings = pd.read_csv(r"c:/Users/adrie/OneDrive/Bureau/draft/Rosters/full_roster.csv")
+ratings = pd.read_csv("Rosters/full_roster.csv")
 
 
 
@@ -83,7 +83,7 @@ def get_team_grade(selected_players, offense=True, play_type="pass"):
     play_type : 'pass' ou 'run'
     """
 
-    ratings = pd.read_csv(r"c:/Users/adrie/OneDrive/Bureau/draft/Rosters/full_roster.csv")
+    ratings = pd.read_csv("Rosters/full_roster.csv")
 
     play_type = play_type.lower()
     if play_type not in ["pass", "run"]:

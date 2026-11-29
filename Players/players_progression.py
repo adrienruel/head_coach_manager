@@ -1,38 +1,81 @@
 import pandas as pd
 import numpy as np
+import os
 
-def player_progression(actual_row, potential_row, attributes):
-    for _, row in attributes.iterrows():
-        attr = row['Attribute']
-        cat = row['Category']
+from Players.development import (development_scores, coach_quality_by_player, ensure_hidden_columns,
+                                 growth_multiplier, shift_potentials)
 
+GRADE_TARGETS_PATH = "Players/grade_targets.csv"
+ARCHIVE_PATH = "Players/archived_players.csv"
+YEARS_UNSIGNED_LIMIT = 3      # saisons sans contrat avant archivage
+MAX_NORMALIZATION_SHIFT = 2   # décalage max (en points) appliqué par an et par poste
+
+
+def _stochastic_round(x):
+    base = np.floor(x)
+    return int(base + (np.random.rand() < x - base))
+
+
+def player_progression(actual_row, potential_row, attributes, dev=0.0):
+    """`dev` : score de développement (coach, mentalité, chance) qui amplifie/réduit les progressions positives."""
+    age = actual_row['age']
+    multiplier = growth_multiplier(dev)
+    for attr, cat in zip(attributes['Attribute'], attributes['Category']):
         actual_value = actual_row[attr]
-        potential_value = potential_row[attr]
-        diff = potential_value - actual_value
+        if actual_value <= 10:  # attribut non applicable au poste (valeur de remplissage)
+            continue
+        diff = potential_row[attr] - actual_value
 
-        # règles d’amélioration selon catégorie et âge
+        # règles d'amélioration selon catégorie et âge
         if cat == 'mental':
-            improvement = np.random.randint(-1, 6)
-        elif cat == 'technical':
-            if actual_row['age'] < 28:
+            if age < 34:
                 improvement = np.random.randint(-1, 6)
-            elif actual_row['age'] < 32:
+            elif age < 37:
+                improvement = np.random.randint(-2, 4)   # déclin très léger (~+0.5)
+            else:
+                improvement = np.random.randint(-3, 3)   # ~-0.5
+        elif cat == 'technical':
+            if age < 28:
+                improvement = np.random.randint(-1, 6)
+            elif age < 32:
                 improvement = np.random.randint(-2, 3)
             else:
                 improvement = np.random.randint(-5, 2)
         elif cat == 'physical':
-            if actual_row['age'] < 26:
+            if age < 26:
                 improvement = np.random.randint(-1, 6)
-            elif actual_row['age'] < 30:
+            elif age < 30:
                 improvement = np.random.randint(-2, 3)
             else:
                 improvement = np.random.randint(-5, 2)
         else:
             continue
 
+        if improvement > 0 and multiplier != 1:
+            improvement = _stochastic_round(improvement * multiplier)
         actual_value = actual_value + min(diff, improvement)
         actual_row[attr] = max(0, min(100, actual_value))  # bornage 0-100
     return actual_row
+
+
+def _weights_by_position(weights_df):
+    """Pondérations 'Balanced' par poste -> {position: Series (NaN retirés)}."""
+    out = {}
+    for _, r in weights_df[weights_df['Philosophy'] == 'Balanced'].iterrows():
+        out[r['Position']] = r.drop(['Philosophy', 'Position']).dropna().astype(float)
+    return out
+
+
+def compute_grades(df, weights_by_pos):
+    """Grade pondéré de chaque ligne de df (ratings ou potentiels)."""
+    grades = pd.Series(np.nan, index=df.index)
+    for pos, w in weights_by_pos.items():
+        mask = df['position'] == pos
+        if mask.any():
+            cols = [c for c in w.index if c in df.columns]
+            ww = w[cols]
+            grades[mask] = (df.loc[mask, cols] * ww).sum(axis=1) / ww.sum()
+    return grades
 
 
 def recalculate_grade(actual_row, weights_df):
@@ -52,28 +95,100 @@ def recalculate_grade(actual_row, weights_df):
     return actual_row
 
 
+def normalize_league(ratings, potentials, attributes, weights_df, signed_ids):
+    """
+    Ramène la moyenne des joueurs sous contrat de chaque poste vers sa cible
+    (Players/grade_targets.csv, créée au premier appel à partir de l'état courant).
+    On décale tous les attributs applicables du poste (ratings ET potentiels, du même
+    montant, pour conserver la marge de progression), borné à +/- MAX_NORMALIZATION_SHIFT.
+    Retourne (ratings, potentials) avec grades recalculés.
+    """
+    wbp = _weights_by_position(weights_df)
+    ratings['grade'] = compute_grades(ratings, wbp)
+    signed = ratings['player_id'].isin(signed_ids)
+    current = ratings[signed].groupby('position')['grade'].mean()
+
+    if os.path.exists(GRADE_TARGETS_PATH):
+        targets = pd.read_csv(GRADE_TARGETS_PATH, index_col=0)['target']
+    else:
+        targets = current.rename('target')
+        targets.to_csv(GRADE_TARGETS_PATH, header=True)
+        print(f"Cibles de grade créées : {GRADE_TARGETS_PATH}")
+
+    attr_cols = [a for a in attributes['Attribute'] if a in ratings.columns]
+    pot = potentials.set_index('player_id', drop=False)
+    pot = pot.reindex(ratings['player_id'])
+    pot.index = ratings.index
+
+    for pos, cur in current.items():
+        if pos not in targets.index:
+            continue
+        delta = float(np.clip(targets[pos] - cur, -MAX_NORMALIZATION_SHIFT, MAX_NORMALIZATION_SHIFT))
+        if abs(delta) < 0.05:
+            continue
+        mask = (ratings['position'] == pos).values
+        base = np.floor(delta)
+        frac = delta - base
+        for attr in attr_cols:
+            applicable = mask & (ratings[attr].values > 10)
+            n = applicable.sum()
+            if n == 0:
+                continue
+            shift = base + (np.random.rand(n) < frac)   # arrondi stochastique -> entiers
+            ratings.loc[applicable, attr] = np.clip(ratings.loc[applicable, attr] + shift, 0, 99)
+            ok = applicable & pot[attr].notna().values
+            pot.loc[ok, attr] = np.clip(pot.loc[ok, attr] + shift[pot.loc[applicable, attr].notna().values], 0, 99)
+        print(f"  normalisation {pos}: moyenne {cur:.2f} -> cible {targets[pos]:.2f} (decalage {delta:+.2f})")
+
+    pot['player_id'] = ratings['player_id'].values
+    from Players import spread
+    ratings, pot = spread.maintain_spread(ratings, pot, attr_cols, wbp, compute_grades, signed_ids)   # garde des notes bien étalées
+    ratings['grade'] = compute_grades(ratings, wbp)
+    pot['potential_grade'] = compute_grades(pot, wbp)
+    return ratings, pot.reset_index(drop=True)
+
+
 def main():
     # chargements uniques
     attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")
     weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
-    all_players = pd.read_csv("Players/all_players_ratings.csv")
+    all_players = ensure_hidden_columns(pd.read_csv("Players/all_players_ratings.csv"))
     all_potential = pd.read_csv("Players/all_players_potentials.csv")
+
+    # --- Développement : effet des coachs, de la mentalité et de la chance sur le potentiel et la croissance
+    roster_table = pd.read_csv("Rosters/roster_table.csv")
+    teams_info = pd.read_csv("Teams/team_info.csv", sep=";")
+    quality = coach_quality_by_player(all_players, roster_table, teams_info,
+                                      pd.read_csv("Coaches/team_coaches.csv"), pd.read_csv("Coaches/coaches.csv"))
+    scores = development_scores(all_players, quality)
+    all_potential = shift_potentials(all_players, all_potential, attributes, scores)
+    potential_by_id = all_potential.drop_duplicates('player_id').set_index('player_id')
 
     updated_players = []
 
-    for index, player in all_players.iterrows():
-        potential_row = all_potential.loc[all_potential['name'] == player['name']].iloc[0]
-        player = player_progression(player.copy(), potential_row, attributes)
+    for count, (index, player) in enumerate(all_players.iterrows()):
+        pid = player['player_id']
+        if pid not in potential_by_id.index:
+            print(f"⚠️ Pas de potentiel pour {pid} ({player['name']}), progression ignorée")
+            updated_players.append(player)
+            continue
+        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'])
         player = recalculate_grade(player, weights_df)
         updated_players.append(player)
 
-        if index % 100 == 0:
-            print(f"{index}/{len(all_players)} players updated")
+        if count % 500 == 0:
+            print(f"{count}/{len(all_players)} players updated")
 
-    updated_df = pd.DataFrame(updated_players)
+    updated_df = pd.DataFrame(updated_players).reset_index(drop=True)
+
+    # normalisation de fin d'année
+    signed_ids = roster_table['player']
+    updated_df, all_potential = normalize_league(updated_df, all_potential, attributes, weights_df, signed_ids)
+
     updated_df.sort_values('grade', ascending=False, inplace=True)
     updated_df.to_csv("Players/all_players_ratings.csv", index=False)
-    print(updated_df.sort_values('grade', ascending = False).head(10))
+    all_potential.to_csv("Players/all_players_potentials.csv", index=False)
+    print(updated_df.head(10))
     print("✅ Mise à jour terminée !")
 
 
@@ -106,21 +221,39 @@ def player_retirement(player_row, league_avg_grade):
     adjusted_chance = max(0, min(1, adjusted_chance))
 
     return np.random.rand() < adjusted_chance
+
 def retire_players():
     all_players = pd.read_csv("Players/all_players_ratings.csv")
-    all_players['age'] += 1  # Incrémente l’âge de tous les joueurs
-    retirees = []
-    league_avg_grade = all_players['grade'].mean()
-    for index, player in all_players.iterrows():
-        if player_retirement(player,league_avg_grade):
-            retirees.append(player['name'])
-
-    remaining_players = all_players[~all_players['name'].isin(retirees)]
-    remaining_players.to_csv("Players/all_players_ratings.csv", index=False)
-    players_id = all_players.loc[all_players['name'].isin(retirees), "player_id"].tolist()
+    all_potential = pd.read_csv("Players/all_players_potentials.csv")
     roster_table = pd.read_csv("Rosters/roster_table.csv")
-    roster_table = roster_table[~roster_table['player'].isin(players_id)]
-    roster_table.to_csv("Rosters/roster_table.csv",index = False)
-    print(f"✅ {len(retirees)} joueurs à la retraite : {', '.join(retirees)}")
+    all_players['age'] += 1  # Incrémente l’âge de tous les joueurs
+
+    # Saisons consécutives sans contrat
+    signed = all_players['player_id'].isin(roster_table['player'])
+    if 'years_unsigned' not in all_players.columns:
+        all_players['years_unsigned'] = 0
+    all_players['years_unsigned'] = all_players['years_unsigned'].fillna(0).astype(int)
+    all_players['years_unsigned'] = np.where(signed, 0, all_players['years_unsigned'] + 1)
+
+    league_avg_grade = all_players.loc[signed, 'grade'].mean()
+    retired_mask = np.array([player_retirement(p, league_avg_grade) for _, p in all_players.iterrows()], dtype=bool)
+    archive_mask = (~retired_mask) & (all_players['years_unsigned'] >= YEARS_UNSIGNED_LIMIT).values
+
+    retirees = all_players[retired_mask]
+    archived = all_players[archive_mask]
+    gone_ids = pd.concat([retirees, archived])['player_id']
+
+    # archivage des joueurs sans contrat depuis trop longtemps (conservés hors du vivier actif)
+    if len(archived):
+        header = not os.path.exists(ARCHIVE_PATH)
+        archived.to_csv(ARCHIVE_PATH, mode='a', header=header, index=False)
+
+    all_players[~all_players['player_id'].isin(gone_ids)].to_csv("Players/all_players_ratings.csv", index=False)
+    all_potential[~all_potential['player_id'].isin(gone_ids)].to_csv("Players/all_players_potentials.csv", index=False)
+    roster_table[~roster_table['player'].isin(retirees['player_id'])].to_csv("Rosters/roster_table.csv", index=False)
+    print(f"✅ {len(retirees)} joueurs à la retraite : {', '.join(retirees['name'])}")
+    print(f"📦 {len(archived)} joueurs archivés (sans contrat depuis {YEARS_UNSIGNED_LIMIT} saisons)")
+
+
 if __name__ == "__main__":
     main()

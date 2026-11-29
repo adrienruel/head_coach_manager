@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,run,Run,Panthers,2,1,25,34,"{'Panthers': 0, 'Vikings': 0}",9,11
+2,1,14:10,47,pass,Pass Complete (Big Play),Panthers,1,10,34,77,"{'Panthers': 0, 'Vikings': 0}",43,11
+3,1,13:23,47,run,Run,Panthers,2,1,77,86,"{'Panthers': 0, 'Vikings': 0}",9,11
+4,1,12:36,40,pass,Pass Complete,Panthers,1,10,86,92,"{'Panthers': 0, 'Vikings': 0}",6,11
+5,1,11:56,40,run,Run,Panthers,2,10,92,92,"{'Panthers': 0, 'Vikings': 0}",0,10
+6,1,11:16,9,pass,Pass Incomplete,Panthers,3,10,92,92,"{'Panthers': 0, 'Vikings': 0}",0,11
+7,1,11:07,35,pass,Pass Complete,Panthers,4,3,92,99,"{'Panthers': 0, 'Vikings': 0}",7,11
+8,1,10:32,10,kick,Field Goal Good,Panthers,1,10,99,25,"{'Panthers': 3, 'Vikings': 0}",0,11
+9,1,10:22,51,pass,Pass Complete,Vikings,2,6,25,29,"{'Panthers': 3, 'Vikings': 0}",4,10
+10,1,09:31,7,pass,Pass Incomplete,Vikings,3,6,29,29,"{'Panthers': 3, 'Vikings': 0}",0,11
+11,1,09:24,32,run,Run,Vikings,4,6,29,29,"{'Panthers': 3, 'Vikings': 0}",0,11
+12,1,08:52,7,punt,Punt Touchback,Vikings,1,10,29,20,"{'Panthers': 3, 'Vikings': 0}",0,11
+13,1,08:45,43,run,Run,Panthers,2,4,20,26,"{'Panthers': 3, 'Vikings': 0}",6,11
+14,1,08:02,35,run,Run,Panthers,3,3,26,27,"{'Panthers': 3, 'Vikings': 0}",1,11
+15,1,07:27,7,pass,Pass Incomplete,Panthers,4,3,27,27,"{'Panthers': 3, 'Vikings': 0}",0,11
+16,1,07:20,7,punt,Punt Touchback,Panthers,1,10,27,20,"{'Panthers': 3, 'Vikings': 0}",0,12
+17,1,07:13,37,pass,Pass Complete,Vikings,1,10,20,31,"{'Panthers': 3, 'Vikings': 0}",11,11
+18,1,06:36,48,pass,Pass Complete,Vikings,2,4,31,37,"{'Panthers': 3, 'Vikings': 0}",6,11
+19,1,05:48,40,run,Run,Vikings,3,4,37,37,"{'Panthers': 3, 'Vikings': 0}",0,11
+20,1,05:08,45,run,Run,Vikings,4,1,37,40,"{'Panthers': 3, 'Vikings': 0}",3,11
+21,1,04:23,46,run,Run,Vikings,1,10,40,43,"{'Panthers': 3, 'Vikings': 0}",3,11
+22,1,03:37,43,pass,Pass Complete (Big Play),Vikings,1,10,43,83,"{'Panthers': 3, 'Vikings': 0}",40,11
+23,1,02:54,40,pass,Pass Complete,Vikings,2,8,83,85,"{'Panthers': 3, 'Vikings': 0}",2,11
+24,1,02:14,33,run,Run,Vikings,3,1,85,92,"{'Panthers': 3, 'Vikings': 0}",7,11
+25,1,01:41,50,run,Run,Vikings,1,10,92,99,"{'Panthers': 3, 'Vikings': 0}",7,22
+26,1,00:51,8,pass,Pass Incomplete,Vikings,2,10,99,99,"{'Panthers': 3, 'Vikings': 0}",0,11
+27,1,00:43,8,pass,Pass Incomplete,Vikings,3,10,99,99,"{'Panthers': 3, 'Vikings': 0}",0,11
+28,1,00:35,41,run,Run,Vikings,1,10,99,25,"{'Panthers': 3, 'Vikings': 7}",11,11
+29,2,15:00,46,run,Run,Panthers,1,10,25,35,"{'Panthers': 3, 'Vikings': 7}",10,11
+30,2,14:14,9,pass,Pass Incomplete,Panthers,2,10,35,35,"{'Panthers': 3, 'Vikings': 7}",0,11
+31,2,14:05,46,pass,Pass Complete,Panthers,3,8,35,37,"{'Panthers': 3, 'Vikings': 7}",2,11
+32,2,13:19,7,pass,Pass Incomplete,Panthers,4,8,37,37,"{'Panthers': 3, 'Vikings': 7}",0,11
+33,2,13:12,9,punt,Punt Touchback,Panthers,1,10,37,20,"{'Panthers': 3, 'Vikings': 7}",0,11
+34,2,13:03,50,pass,Pass Complete,Vikings,2,8,20,22,"{'Panthers': 3, 'Vikings': 7}",2,11
+35,2,12:13,36,pass,Pass Complete,Vikings,3,8,22,22,"{'Panthers': 3, 'Vikings': 7}",0,11
+36,2,11:37,39,pass,Pass Complete,Vikings,1,10,22,33,"{'Panthers': 3, 'Vikings': 7}",11,12
+37,2,10:58,48,pass,Pass Complete,Vikings,2,5,33,38,"{'Panthers': 3, 'Vikings': 7}",5,11
+38,2,10:10,44,pass,Pass Complete,Vikings,1,10,38,43,"{'Panthers': 3, 'Vikings': 7}",5,11
+39,2,09:26,5,pass,Pass Incomplete,Vikings,2,10,43,43,"{'Panthers': 3, 'Vikings': 7}",0,11
+40,2,09:21,35,pass,Pass Complete,Vikings,3,6,43,47,"{'Panthers': 3, 'Vikings': 7}",4,11
+41,2,08:46,7,pass,Pass Incomplete,Vikings,4,6,47,47,"{'Panthers': 3, 'Vikings': 7}",0,11
+42,2,08:39,6,punt,Punt Touchback,Vikings,1,10,47,20,"{'Panthers': 3, 'Vikings': 7}",0,11
+43,2,08:33,41,pass,Pass Complete,Panthers,2,9,20,21,"{'Panthers': 3, 'Vikings': 7}",1,10
+44,2,07:52,8,pass,Pass Incomplete,Panthers,3,9,21,21,"{'Panthers': 3, 'Vikings': 7}",0,12
+45,2,07:44,48,pass,Pass Complete,Panthers,4,8,21,22,"{'Panthers': 3, 'Vikings': 7}",1,11
+46,2,06:56,8,punt,Punt landed at 87,Panthers,1,10,22,13,"{'Panthers': 3, 'Vikings': 7}",0,12
+47,2,06:48,55,pass,Pass Complete,Vikings,2,2,13,21,"{'Panthers': 3, 'Vikings': 7}",8,11
+48,2,05:53,44,run,Run,Vikings,1,10,21,25,"{'Panthers': 3, 'Vikings': 7}",4,12
+49,2,05:09,44,pass,Pass Complete (Big Play),Vikings,1,10,25,66,"{'Panthers': 3, 'Vikings': 7}",41,11
+50,2,04:25,49,run,Run,Vikings,2,9,66,67,"{'Panthers': 3, 'Vikings': 7}",1,11
+51,2,03:36,55,pass,Pass Complete (Big Play),Vikings,1,10,67,98,"{'Panthers': 3, 'Vikings': 7}",31,11
+52,2,02:41,42,pass,Pass Complete,Vikings,1,10,98,25,"{'Panthers': 3, 'Vikings': 14}",14,11
+53,2,01:59,10,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 3, 'Vikings': 14}",0,10
+54,2,01:49,43,pass,Pass Complete (Big Play),Panthers,1,10,25,74,"{'Panthers': 3, 'Vikings': 14}",49,10
+55,2,01:06,5,pass,Pass Incomplete,Panthers,2,10,74,74,"{'Panthers': 3, 'Vikings': 14}",0,11
+56,2,01:01,46,pass,Pass Complete,Panthers,3,8,74,76,"{'Panthers': 3, 'Vikings': 14}",2,11
+57,2,00:15,48,pass,Pass Complete,Panthers,4,5,76,79,"{'Panthers': 3, 'Vikings': 14}",3,11
+58,3,15:00,9,kick,Field Goal Good,Panthers,1,10,79,25,"{'Panthers': 6, 'Vikings': 14}",0,11
+59,3,14:51,10,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Panthers': 6, 'Vikings': 14}",0,10
+60,3,14:41,48,run,Run,Vikings,3,12,25,23,"{'Panthers': 6, 'Vikings': 14}",-2,11
+61,3,13:53,42,pass,Pass Complete,Vikings,4,5,23,30,"{'Panthers': 6, 'Vikings': 14}",7,11
+62,3,13:11,5,punt,Punt Touchback,Vikings,1,10,30,20,"{'Panthers': 6, 'Vikings': 14}",0,12
+63,3,13:06,40,run,Run,Panthers,2,3,20,27,"{'Panthers': 6, 'Vikings': 14}",7,11
+64,3,12:26,39,run,Run,Panthers,1,10,27,33,"{'Panthers': 6, 'Vikings': 14}",6,11
+65,3,11:47,49,pass,Pass Complete,Panthers,1,10,33,46,"{'Panthers': 6, 'Vikings': 14}",13,10
+66,3,10:58,46,pass,Pass Complete (Big Play),Panthers,1,10,46,77,"{'Panthers': 6, 'Vikings': 14}",31,11
+67,3,10:12,40,run,Run,Panthers,2,7,77,80,"{'Panthers': 6, 'Vikings': 14}",3,11
+68,3,09:32,41,run,Run,Panthers,3,5,80,82,"{'Panthers': 6, 'Vikings': 14}",2,11
+69,3,08:51,34,run,Run,Panthers,1,10,82,95,"{'Panthers': 6, 'Vikings': 14}",13,11
+70,3,08:17,37,run,Run,Panthers,2,8,95,97,"{'Panthers': 6, 'Vikings': 14}",2,10
+71,3,07:40,47,run,Run,Panthers,3,6,97,99,"{'Panthers': 6, 'Vikings': 14}",2,12
+72,3,06:53,47,pass,Pass Complete,Panthers,1,10,99,25,"{'Panthers': 13, 'Vikings': 14}",4,11
+73,3,06:06,53,pass,Pass Complete,Vikings,1,10,25,37,"{'Panthers': 13, 'Vikings': 14}",12,11
+74,3,05:13,38,pass,Pass Complete,Vikings,1,10,37,47,"{'Panthers': 13, 'Vikings': 14}",10,11
+75,3,04:35,39,run,Run,Vikings,2,5,47,52,"{'Panthers': 13, 'Vikings': 14}",5,10
+76,3,03:56,51,pass,Pass Complete,Vikings,1,10,52,58,"{'Panthers': 13, 'Vikings': 14}",6,11
+77,3,03:05,8,pass,Pass Incomplete,Vikings,2,10,58,58,"{'Panthers': 13, 'Vikings': 14}",0,10
+78,3,02:57,54,pass,Pass Complete,Vikings,3,10,58,58,"{'Panthers': 13, 'Vikings': 14}",0,11
+79,3,02:03,7,pass,Pass Incomplete,Vikings,4,10,58,58,"{'Panthers': 13, 'Vikings': 14}",0,10
+80,3,01:56,9,kick,Field Goal Missed,Vikings,1,10,58,25,"{'Panthers': 13, 'Vikings': 14}",0,11
+81,3,01:47,35,pass,Pass Complete,Panthers,2,4,25,31,"{'Panthers': 13, 'Vikings': 14}",6,10
+82,3,01:12,7,pass,Pass Incomplete,Panthers,3,4,31,31,"{'Panthers': 13, 'Vikings': 14}",0,11
+83,3,01:05,38,pass,Pass Complete,Panthers,1,10,31,47,"{'Panthers': 13, 'Vikings': 14}",16,11
+84,3,00:27,44,run,Run,Panthers,2,4,47,53,"{'Panthers': 13, 'Vikings': 14}",6,11
+85,4,15:00,35,pass,Pass Complete,Panthers,1,10,53,57,"{'Panthers': 13, 'Vikings': 14}",4,11
+86,4,14:25,50,pass,Pass Complete,Panthers,2,8,57,59,"{'Panthers': 13, 'Vikings': 14}",2,11
+87,4,13:35,32,run,Run,Panthers,3,7,59,60,"{'Panthers': 13, 'Vikings': 14}",1,11
+88,4,13:03,41,pass,Pass Complete (Big Play),Panthers,1,10,60,25,"{'Panthers': 20, 'Vikings': 14}",41,11
+89,4,12:22,38,pass,Pass Complete,Vikings,2,8,25,27,"{'Panthers': 20, 'Vikings': 14}",2,11
+90,4,11:44,53,pass,Pass Complete,Vikings,1,10,27,40,"{'Panthers': 20, 'Vikings': 14}",13,11
+91,4,10:51,10,pass,Pass Incomplete,Vikings,2,10,40,40,"{'Panthers': 20, 'Vikings': 14}",0,11
+92,4,10:41,39,run,Run,Vikings,3,2,40,48,"{'Panthers': 20, 'Vikings': 14}",8,11
+93,4,10:02,42,run,Run,Vikings,1,10,48,54,"{'Panthers': 20, 'Vikings': 14}",6,22
+94,4,09:20,5,pass,Pass Incomplete,Vikings,2,10,54,54,"{'Panthers': 20, 'Vikings': 14}",0,10
+95,4,09:15,9,pass,Pass Incomplete,Vikings,3,10,54,54,"{'Panthers': 20, 'Vikings': 14}",0,10
+96,4,09:06,49,pass,Pass Complete,Vikings,4,2,54,62,"{'Panthers': 20, 'Vikings': 14}",8,11
+97,4,08:17,36,run,Run,Vikings,1,10,62,39,"{'Panthers': 20, 'Vikings': 14}",-1,12
+98,4,07:41,46,pass,Pass Complete,Panthers,2,10,39,39,"{'Panthers': 20, 'Vikings': 14}",0,11
+99,4,06:55,38,pass,Pass Complete,Panthers,3,3,39,46,"{'Panthers': 20, 'Vikings': 14}",7,10
+100,4,06:17,50,run,Run,Panthers,4,5,46,44,"{'Panthers': 20, 'Vikings': 14}",-2,11
+101,4,05:27,9,punt,Punt Touchback,Panthers,1,10,44,20,"{'Panthers': 20, 'Vikings': 14}",0,11
+102,4,05:18,6,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Panthers': 20, 'Vikings': 14}",0,11
+103,4,05:12,35,run,Run,Vikings,3,2,20,28,"{'Panthers': 20, 'Vikings': 14}",8,11
+104,4,04:37,6,pass,Pass Incomplete,Vikings,4,2,28,28,"{'Panthers': 20, 'Vikings': 14}",0,11
+105,4,04:31,38,run,Run,Vikings,1,10,28,30,"{'Panthers': 20, 'Vikings': 14}",2,11
+106,4,03:53,36,run,Run,Vikings,2,6,30,34,"{'Panthers': 20, 'Vikings': 14}",4,10
+107,4,03:17,38,pass,Pass Complete (Big Play),Vikings,1,10,34,75,"{'Panthers': 20, 'Vikings': 14}",41,11
+108,4,02:39,34,run,Run,Vikings,2,8,75,77,"{'Panthers': 20, 'Vikings': 14}",2,10
+109,4,02:05,43,run,Run,Vikings,3,1,77,84,"{'Panthers': 20, 'Vikings': 14}",7,11
+110,4,01:22,54,pass,Pass Complete,Vikings,1,10,84,95,"{'Panthers': 20, 'Vikings': 14}",11,11
+111,4,00:28,50,pass,Pass Complete,Vikings,2,10,95,95,"{'Panthers': 20, 'Vikings': 14}",0,11

@@ -1,0 +1,114 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Raiders': 0, 'Seahawks': 0}",0,11
+2,1,14:53,44,run,Run,Raiders,3,7,25,28,"{'Raiders': 0, 'Seahawks': 0}",3,11
+3,1,14:09,7,pass,Pass Incomplete,Raiders,4,7,28,28,"{'Raiders': 0, 'Seahawks': 0}",0,11
+4,1,14:02,6,punt,Punt Touchback,Raiders,1,10,28,20,"{'Raiders': 0, 'Seahawks': 0}",0,11
+5,1,13:56,5,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Raiders': 0, 'Seahawks': 0}",0,11
+6,1,13:51,39,run,Run,Seahawks,3,2,20,28,"{'Raiders': 0, 'Seahawks': 0}",8,11
+7,1,13:12,39,run,Run,Seahawks,1,10,28,35,"{'Raiders': 0, 'Seahawks': 0}",7,11
+8,1,12:33,32,run,Run,Seahawks,2,9,35,36,"{'Raiders': 0, 'Seahawks': 0}",1,11
+9,1,12:01,46,pass,Pass Complete,Seahawks,3,1,36,44,"{'Raiders': 0, 'Seahawks': 0}",8,12
+10,1,11:15,44,pass,Pass Complete,Seahawks,1,10,44,49,"{'Raiders': 0, 'Seahawks': 0}",5,22
+11,1,10:31,42,run,Run,Seahawks,1,10,49,61,"{'Raiders': 0, 'Seahawks': 0}",12,10
+12,1,09:49,38,pass,Pass Complete,Seahawks,2,4,61,67,"{'Raiders': 0, 'Seahawks': 0}",6,10
+13,1,09:11,48,run,Run,Seahawks,3,3,67,68,"{'Raiders': 0, 'Seahawks': 0}",1,11
+14,1,08:23,52,pass,Pass Complete,Seahawks,4,1,68,70,"{'Raiders': 0, 'Seahawks': 0}",2,12
+15,1,07:31,32,run,Run,Seahawks,1,10,70,76,"{'Raiders': 0, 'Seahawks': 0}",6,11
+16,1,06:59,49,run,Run,Seahawks,2,7,76,79,"{'Raiders': 0, 'Seahawks': 0}",3,10
+17,1,06:10,34,run,Run,Seahawks,3,2,79,84,"{'Raiders': 0, 'Seahawks': 0}",5,11
+18,1,05:36,42,pass,Pass Complete,Seahawks,1,10,84,89,"{'Raiders': 0, 'Seahawks': 0}",5,11
+19,1,04:54,44,run,Run,Seahawks,2,10,89,89,"{'Raiders': 0, 'Seahawks': 0}",0,11
+20,1,04:10,48,run,Run,Seahawks,3,7,89,92,"{'Raiders': 0, 'Seahawks': 0}",3,11
+21,1,03:22,55,pass,Pass Complete,Seahawks,1,10,92,25,"{'Raiders': 0, 'Seahawks': 7}",10,11
+22,1,02:27,54,pass,Pass Complete,Raiders,2,4,25,31,"{'Raiders': 0, 'Seahawks': 7}",6,11
+23,1,01:33,10,pass,Pass Incomplete,Raiders,3,4,31,31,"{'Raiders': 0, 'Seahawks': 7}",0,12
+24,1,01:23,40,pass,Pass Complete,Raiders,1,10,31,37,"{'Raiders': 0, 'Seahawks': 7}",6,11
+25,1,00:43,53,pass,Pass Complete,Raiders,2,9,37,38,"{'Raiders': 0, 'Seahawks': 7}",1,11
+26,2,15:00,45,pass,Pass Complete,Raiders,1,10,38,49,"{'Raiders': 0, 'Seahawks': 7}",11,11
+27,2,14:15,32,run,Run,Raiders,2,6,49,53,"{'Raiders': 0, 'Seahawks': 7}",4,11
+28,2,13:43,10,pass,Pass Incomplete,Raiders,3,6,53,53,"{'Raiders': 0, 'Seahawks': 7}",0,11
+29,2,13:33,46,pass,Pass Complete,Raiders,1,10,53,60,"{'Raiders': 0, 'Seahawks': 7}",7,12
+30,2,12:47,39,pass,Pass Complete (Big Play),Raiders,1,10,60,25,"{'Raiders': 7, 'Seahawks': 7}",53,11
+31,2,12:08,48,pass,Pass Complete,Seahawks,1,10,25,38,"{'Raiders': 7, 'Seahawks': 7}",13,10
+32,2,11:20,40,pass,Pass Complete,Seahawks,2,6,38,42,"{'Raiders': 7, 'Seahawks': 7}",4,10
+33,2,10:40,49,pass,Pass Complete,Seahawks,1,10,42,54,"{'Raiders': 7, 'Seahawks': 7}",12,11
+34,2,09:51,7,pass,Pass Incomplete,Seahawks,2,10,54,54,"{'Raiders': 7, 'Seahawks': 7}",0,11
+35,2,09:44,5,pass,Pass Incomplete,Seahawks,3,10,54,54,"{'Raiders': 7, 'Seahawks': 7}",0,10
+36,2,09:39,38,run,Run,Seahawks,4,5,54,59,"{'Raiders': 7, 'Seahawks': 7}",5,10
+37,2,09:01,7,kick,Field Goal Good,Seahawks,1,10,59,25,"{'Raiders': 7, 'Seahawks': 10}",0,11
+38,2,08:54,51,pass,Pass Complete (Big Play),Raiders,1,10,25,45,"{'Raiders': 7, 'Seahawks': 10}",20,11
+39,2,08:03,48,pass,Pass Complete,Raiders,2,5,45,50,"{'Raiders': 7, 'Seahawks': 10}",5,10
+40,2,07:15,35,pass,Pass Complete,Raiders,1,10,50,62,"{'Raiders': 7, 'Seahawks': 10}",12,11
+41,2,06:40,37,run,Run,Raiders,2,2,62,70,"{'Raiders': 7, 'Seahawks': 10}",8,11
+42,2,06:03,47,pass,Pass Complete,Raiders,1,10,70,77,"{'Raiders': 7, 'Seahawks': 10}",7,12
+43,2,05:16,40,pass,Pass Complete,Raiders,2,8,77,79,"{'Raiders': 7, 'Seahawks': 10}",2,11
+44,2,04:36,50,pass,Pass Complete,Raiders,1,10,79,87,"{'Raiders': 7, 'Seahawks': 10}",8,11
+45,2,03:46,5,pass,Pass Incomplete,Raiders,2,10,87,87,"{'Raiders': 7, 'Seahawks': 10}",0,10
+46,2,03:41,48,run,Run,Raiders,3,1,87,96,"{'Raiders': 7, 'Seahawks': 10}",9,11
+47,2,02:53,38,pass,Pass Complete,Raiders,1,10,96,25,"{'Raiders': 14, 'Seahawks': 10}",7,12
+48,2,02:15,44,pass,Pass Complete,Seahawks,2,8,25,27,"{'Raiders': 14, 'Seahawks': 10}",2,11
+49,2,01:31,40,pass,Pass Complete (Big Play),Seahawks,1,10,27,66,"{'Raiders': 14, 'Seahawks': 10}",39,12
+50,2,00:51,47,pass,Pass Complete,Seahawks,2,8,66,68,"{'Raiders': 14, 'Seahawks': 10}",2,10
+51,2,00:04,46,run,Run,Seahawks,3,3,68,73,"{'Raiders': 14, 'Seahawks': 10}",5,11
+52,3,15:00,41,run,Run,Seahawks,1,10,73,82,"{'Raiders': 14, 'Seahawks': 10}",9,22
+53,3,14:19,5,pass,Pass Incomplete,Seahawks,2,10,82,82,"{'Raiders': 14, 'Seahawks': 10}",0,10
+54,3,14:14,32,run,Run,Seahawks,3,8,82,84,"{'Raiders': 14, 'Seahawks': 10}",2,11
+55,3,13:42,10,pass,Pass Incomplete,Seahawks,4,8,84,84,"{'Raiders': 14, 'Seahawks': 10}",0,11
+56,3,13:32,8,kick,Field Goal Good,Seahawks,1,10,84,25,"{'Raiders': 14, 'Seahawks': 13}",0,11
+57,3,13:24,5,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Raiders': 14, 'Seahawks': 13}",0,11
+58,3,13:19,37,pass,Pass Complete (Big Play),Raiders,1,10,25,60,"{'Raiders': 14, 'Seahawks': 13}",35,11
+59,3,12:42,8,pass,Pass Incomplete,Raiders,2,10,60,60,"{'Raiders': 14, 'Seahawks': 13}",0,10
+60,3,12:34,38,pass,Pass Complete,Raiders,3,3,60,67,"{'Raiders': 14, 'Seahawks': 13}",7,10
+61,3,11:56,50,run,Run,Raiders,1,10,67,74,"{'Raiders': 14, 'Seahawks': 13}",7,11
+62,3,11:06,48,pass,Pass Complete,Raiders,2,5,74,79,"{'Raiders': 14, 'Seahawks': 13}",5,11
+63,3,10:18,36,run,Run,Raiders,3,1,79,83,"{'Raiders': 14, 'Seahawks': 13}",4,11
+64,3,09:42,37,run,Run,Raiders,1,10,83,86,"{'Raiders': 14, 'Seahawks': 13}",3,12
+65,3,09:05,38,run,Run,Raiders,2,8,86,88,"{'Raiders': 14, 'Seahawks': 13}",2,11
+66,3,08:27,51,pass,Pass Complete,Raiders,1,10,88,99,"{'Raiders': 14, 'Seahawks': 13}",11,12
+67,3,07:36,52,pass,Pass Complete,Raiders,1,10,99,25,"{'Raiders': 21, 'Seahawks': 13}",4,11
+68,3,06:44,10,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Raiders': 21, 'Seahawks': 13}",0,11
+69,3,06:34,39,run,Run,Seahawks,3,7,25,28,"{'Raiders': 21, 'Seahawks': 13}",3,10
+70,3,05:55,38,run,Run,Seahawks,4,4,28,31,"{'Raiders': 21, 'Seahawks': 13}",3,11
+71,3,05:17,5,punt,Punt Touchback,Seahawks,1,10,31,20,"{'Raiders': 21, 'Seahawks': 13}",0,11
+72,3,05:12,35,pass,Pass Complete,Raiders,2,4,20,26,"{'Raiders': 21, 'Seahawks': 13}",6,11
+73,3,04:37,50,pass,Pass Complete,Raiders,1,10,26,38,"{'Raiders': 21, 'Seahawks': 13}",12,12
+74,3,03:47,9,pass,Pass Incomplete,Raiders,2,10,38,38,"{'Raiders': 21, 'Seahawks': 13}",0,10
+75,3,03:38,38,pass,Pass Complete,Raiders,1,10,38,48,"{'Raiders': 21, 'Seahawks': 13}",10,10
+76,3,03:00,47,run,Run,Raiders,2,4,48,54,"{'Raiders': 21, 'Seahawks': 13}",6,10
+77,3,02:13,35,run,Run,Raiders,1,10,54,60,"{'Raiders': 21, 'Seahawks': 13}",6,11
+78,3,01:38,47,pass,Pass Complete,Raiders,2,1,60,69,"{'Raiders': 21, 'Seahawks': 13}",9,11
+79,3,00:51,35,pass,Pass Complete,Raiders,1,10,69,80,"{'Raiders': 21, 'Seahawks': 13}",11,12
+80,3,00:16,34,run,Run,Raiders,2,3,80,87,"{'Raiders': 21, 'Seahawks': 13}",7,11
+81,4,15:00,35,run,Run,Raiders,1,10,87,94,"{'Raiders': 21, 'Seahawks': 13}",7,22
+82,4,14:25,55,pass,Pass Complete (Big Play),Raiders,1,10,94,25,"{'Raiders': 28, 'Seahawks': 13}",29,11
+83,4,13:30,35,run,Run,Seahawks,2,9,25,26,"{'Raiders': 28, 'Seahawks': 13}",1,11
+84,4,12:55,39,pass,Pass Complete,Seahawks,3,8,26,27,"{'Raiders': 28, 'Seahawks': 13}",1,11
+85,4,12:16,10,pass,Pass Incomplete,Seahawks,4,8,27,27,"{'Raiders': 28, 'Seahawks': 13}",0,11
+86,4,12:06,10,punt,Punt Touchback,Seahawks,1,10,27,20,"{'Raiders': 28, 'Seahawks': 13}",0,11
+87,4,11:56,42,pass,Pass Complete,Raiders,2,10,20,20,"{'Raiders': 28, 'Seahawks': 13}",0,11
+88,4,11:14,48,pass,Pass Complete,Raiders,3,6,20,24,"{'Raiders': 28, 'Seahawks': 13}",4,10
+89,4,10:26,37,run,Run,Raiders,1,10,24,30,"{'Raiders': 28, 'Seahawks': 13}",6,11
+90,4,09:49,6,pass,Pass Incomplete,Raiders,2,10,30,30,"{'Raiders': 28, 'Seahawks': 13}",0,10
+91,4,09:43,31,run,Run,Raiders,3,9,30,31,"{'Raiders': 28, 'Seahawks': 13}",1,11
+92,4,09:12,45,pass,Pass Complete,Raiders,4,6,31,34,"{'Raiders': 28, 'Seahawks': 13}",3,11
+93,4,08:27,7,punt,Punt Touchback,Raiders,1,10,34,20,"{'Raiders': 28, 'Seahawks': 13}",0,11
+94,4,08:20,40,pass,Pass Complete (Big Play),Seahawks,1,10,20,39,"{'Raiders': 28, 'Seahawks': 13}",19,10
+95,4,07:40,7,pass,Pass Incomplete,Seahawks,2,10,39,39,"{'Raiders': 28, 'Seahawks': 13}",0,11
+96,4,07:33,5,pass,Pass Incomplete,Seahawks,3,10,39,39,"{'Raiders': 28, 'Seahawks': 13}",0,11
+97,4,07:28,10,pass,Pass Incomplete,Seahawks,4,10,39,39,"{'Raiders': 28, 'Seahawks': 13}",0,10
+98,4,07:18,9,punt,Punt Touchback,Seahawks,1,10,39,20,"{'Raiders': 28, 'Seahawks': 13}",0,10
+99,4,07:09,44,pass,Pass Complete,Raiders,2,3,20,27,"{'Raiders': 28, 'Seahawks': 13}",7,10
+100,4,06:25,44,run,Run,Raiders,1,10,27,33,"{'Raiders': 28, 'Seahawks': 13}",6,11
+101,4,05:41,40,run,Run,Raiders,2,6,33,37,"{'Raiders': 28, 'Seahawks': 13}",4,11
+102,4,05:01,41,run,Run,Raiders,3,6,37,37,"{'Raiders': 28, 'Seahawks': 13}",0,11
+103,4,04:20,36,run,Run,Raiders,1,10,37,43,"{'Raiders': 28, 'Seahawks': 13}",6,12
+104,4,03:44,40,pass,Pass Complete,Raiders,2,1,43,52,"{'Raiders': 28, 'Seahawks': 13}",9,11
+105,4,03:04,10,pass,Pass Incomplete,Raiders,3,1,52,52,"{'Raiders': 28, 'Seahawks': 13}",0,11
+106,4,02:54,7,pass,Pass Incomplete,Raiders,4,1,52,52,"{'Raiders': 28, 'Seahawks': 13}",0,12
+107,4,02:47,54,pass,Pass Complete,Raiders,1,10,52,54,"{'Raiders': 28, 'Seahawks': 13}",2,12
+108,4,01:53,36,pass,Pass Complete,Raiders,2,6,54,58,"{'Raiders': 28, 'Seahawks': 13}",4,11
+109,4,01:17,34,run,Run,Raiders,3,5,58,59,"{'Raiders': 28, 'Seahawks': 13}",1,11
+110,4,00:43,7,pass,Pass Incomplete,Raiders,4,5,59,59,"{'Raiders': 28, 'Seahawks': 13}",0,11
+111,4,00:36,5,kick,Field Goal Missed,Raiders,1,10,59,25,"{'Raiders': 28, 'Seahawks': 13}",0,11
+112,4,00:31,8,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Raiders': 28, 'Seahawks': 13}",0,11
+113,4,00:23,51,pass,Pass Complete,Seahawks,3,5,25,30,"{'Raiders': 28, 'Seahawks': 13}",5,11

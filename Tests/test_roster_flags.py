@@ -1,0 +1,81 @@
+"""
+Tests de la liste des blessés (IR) et de l'équipe d'entraînement (Game/roster_flags.py et actions de l'effectif).
+    python -m unittest Tests.test_roster_flags -v
+"""
+import os
+import sys
+import tempfile
+import unittest
+
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Game import core, roster_flags as RF, views  # noqa: E402
+
+
+class Rules(unittest.TestCase):
+    def test_ir_needs_a_long_injury(self):
+        self.assertFalse(RF.validate("IR", 2, 5, None, 0)[0])
+        self.assertTrue(RF.validate("IR", RF.IR_MIN_WEEKS, 5, None, 0)[0])
+        self.assertTrue(RF.validate("IR", 17, 5, None, 0)[0])
+
+    def test_practice_squad_is_for_young_players_with_a_free_slot(self):
+        self.assertTrue(RF.validate("PS", 0, 1, None, 0)[0])
+        self.assertTrue(RF.validate("PS", 0, RF.PS_MAX_EXP, None, 15)[0])
+        self.assertFalse(RF.validate("PS", 0, RF.PS_MAX_EXP + 1, None, 0)[0])
+        ok, why = RF.validate("PS", 0, 1, None, RF.PS_SLOTS)
+        self.assertFalse(ok)
+        self.assertIn("pleine", why)
+
+    def test_cannot_repeat_a_status_or_use_an_unknown_one(self):
+        self.assertFalse(RF.validate("IR", 10, 3, "IR", 0)[0])
+        self.assertFalse(RF.validate("XX", 10, 3, None, 0)[0])
+
+    def test_healed_players_leave_ir_and_active_count_ignores_flagged_players(self):
+        flags = {"A": "IR", "B": "IR", "C": "PS"}
+        self.assertEqual(RF.healed_on_ir(flags, {"A": 0, "B": 3, "C": 0}), ["A"])
+        self.assertEqual(RF.active_count(["A", "B", "C", "D", "E"], flags), 2)
+
+
+class Actions(unittest.TestCase):
+    def setUp(self):
+        self._cwd = os.getcwd()
+        self.tmp = tempfile.TemporaryDirectory()
+        os.chdir(self.tmp.name)
+        os.makedirs("Rosters"); os.makedirs("Players")
+        ids = [f"P{i}" for i in range(20)]
+        pd.DataFrame({"team": 0, "player": ids, "contract": 2}).to_csv("Rosters/roster_table.csv", index=False)
+        pd.DataFrame({"player_id": ids, "name": ids, "position": "WR", "age": 24, "exp": [0, 1, 2, 3, 4] * 4, "grade": 70.0}).to_csv("Players/all_players_ratings.csv", index=False)
+        pd.DataFrame({"player_id": ids, "production": 50.0, "games": 0, "injured_weeks": [0, 6] * 10, "injury_total": 0,
+                      "refuses_extension": False, "ask_prev": None}).to_csv("Players/player_status.csv", index=False)
+        self.save = {"team": "A", "team_index": 0}
+
+    def tearDown(self):
+        os.chdir(self._cwd)
+        self.tmp.cleanup()
+
+    def test_ir_and_back(self):
+        views.set_roster_flag(self.save, "P1", "IR")                      # blessé 6 semaines
+        self.assertEqual(core.load_flags(), {"P1": "IR"})
+        views.set_roster_flag(self.save, "P1", None)
+        self.assertEqual(core.load_flags(), {})
+
+    def test_healthy_player_cannot_go_on_ir(self):
+        with self.assertRaises(ValueError):
+            views.set_roster_flag(self.save, "P0", "IR")
+
+    def test_practice_squad_limit_and_experience(self):
+        young = [f"P{i}" for i in range(20) if int(i % 5) <= 2]            # exp 0, 1, 2
+        for pid in young[:RF.PS_SLOTS]:
+            views.set_roster_flag(self.save, pid, "PS")
+        with self.assertRaises(ValueError):
+            views.set_roster_flag(self.save, "P3", "PS")                  # 3 saisons d'expérience
+        self.assertEqual(sum(1 for f in core.load_flags().values() if f == "PS"), len(young[:RF.PS_SLOTS]))
+
+    def test_unknown_player(self):
+        with self.assertRaises(ValueError):
+            views.set_roster_flag(self.save, "NOPE", "PS")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,122 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,run,Run,Dolphins,2,6,25,29,"{'Dolphins': 0, 'Giants': 0}",4,10
+2,1,14:16,33,run,Run,Dolphins,3,3,29,32,"{'Dolphins': 0, 'Giants': 0}",3,11
+3,1,13:43,47,run,Run,Dolphins,4,5,32,30,"{'Dolphins': 0, 'Giants': 0}",-2,11
+4,1,12:56,6,punt,Punt Touchback,Dolphins,1,10,30,20,"{'Dolphins': 0, 'Giants': 0}",0,11
+5,1,12:50,37,run,Run,Giants,2,4,20,26,"{'Dolphins': 0, 'Giants': 0}",6,11
+6,1,12:13,37,run,Run,Giants,3,2,26,28,"{'Dolphins': 0, 'Giants': 0}",2,12
+7,1,11:36,10,pass,Pass Incomplete,Giants,4,2,28,28,"{'Dolphins': 0, 'Giants': 0}",0,22
+8,1,11:26,46,pass,Pass Complete,Giants,1,10,28,35,"{'Dolphins': 0, 'Giants': 0}",7,11
+9,1,10:40,49,pass,Pass Complete,Giants,2,7,35,38,"{'Dolphins': 0, 'Giants': 0}",3,11
+10,1,09:51,31,run,Run,Giants,3,3,38,42,"{'Dolphins': 0, 'Giants': 0}",4,11
+11,1,09:20,33,run,Run,Giants,1,10,42,45,"{'Dolphins': 0, 'Giants': 0}",3,12
+12,1,08:47,46,pass,Pass Complete,Giants,2,4,45,51,"{'Dolphins': 0, 'Giants': 0}",6,10
+13,1,08:01,40,run,Run,Giants,1,10,51,56,"{'Dolphins': 0, 'Giants': 0}",5,11
+14,1,07:21,44,pass,Pass Complete,Giants,1,10,56,66,"{'Dolphins': 0, 'Giants': 0}",10,10
+15,1,06:37,55,pass,Pass Complete,Giants,2,7,66,69,"{'Dolphins': 0, 'Giants': 0}",3,11
+16,1,05:42,42,pass,Pass Complete (Big Play),Giants,1,10,69,96,"{'Dolphins': 0, 'Giants': 0}",27,11
+17,1,05:00,42,pass,Pass Complete,Giants,1,10,96,25,"{'Dolphins': 0, 'Giants': 7}",15,11
+18,1,04:18,47,run,Run,Dolphins,2,4,25,31,"{'Dolphins': 0, 'Giants': 7}",6,11
+19,1,03:31,10,pass,Pass Incomplete,Dolphins,3,4,31,31,"{'Dolphins': 0, 'Giants': 7}",0,11
+20,1,03:21,54,pass,Pass Complete,Dolphins,1,10,31,36,"{'Dolphins': 0, 'Giants': 7}",5,11
+21,1,02:27,6,pass,Pass Incomplete,Dolphins,2,10,36,36,"{'Dolphins': 0, 'Giants': 7}",0,11
+22,1,02:21,46,pass,Pass Complete (Big Play),Dolphins,1,10,36,70,"{'Dolphins': 0, 'Giants': 7}",34,11
+23,1,01:35,48,run,Run,Dolphins,2,9,70,71,"{'Dolphins': 0, 'Giants': 7}",1,11
+24,1,00:47,9,pass,Pass Incomplete,Dolphins,3,9,71,71,"{'Dolphins': 0, 'Giants': 7}",0,11
+25,1,00:38,39,run,Run,Dolphins,4,11,71,69,"{'Dolphins': 0, 'Giants': 7}",-2,11
+26,2,15:00,9,kick,Field Goal Good,Dolphins,1,10,69,25,"{'Dolphins': 3, 'Giants': 7}",0,11
+27,2,14:51,36,pass,Pass Complete,Giants,2,2,25,33,"{'Dolphins': 3, 'Giants': 7}",8,11
+28,2,14:15,10,pass,Pass Incomplete,Giants,3,2,33,33,"{'Dolphins': 3, 'Giants': 7}",0,12
+29,2,14:05,37,run,Run,Giants,1,10,33,41,"{'Dolphins': 3, 'Giants': 7}",8,22
+30,2,13:28,9,pass,Pass Incomplete,Giants,2,10,41,41,"{'Dolphins': 3, 'Giants': 7}",0,11
+31,2,13:19,35,run,Run,Giants,3,9,41,42,"{'Dolphins': 3, 'Giants': 7}",1,11
+32,2,12:44,49,run,Run,Giants,4,6,42,45,"{'Dolphins': 3, 'Giants': 7}",3,11
+33,2,11:55,7,punt,Punt Touchback,Giants,1,10,45,20,"{'Dolphins': 3, 'Giants': 7}",0,12
+34,2,11:48,55,pass,Pass Complete,Dolphins,2,4,20,26,"{'Dolphins': 3, 'Giants': 7}",6,11
+35,2,10:53,9,pass,Pass Incomplete,Dolphins,3,4,26,26,"{'Dolphins': 3, 'Giants': 7}",0,11
+36,2,10:44,45,run,Run,Dolphins,1,10,26,30,"{'Dolphins': 3, 'Giants': 7}",4,11
+37,2,09:59,39,pass,Pass Complete,Dolphins,2,8,30,32,"{'Dolphins': 3, 'Giants': 7}",2,10
+38,2,09:20,10,pass,Pass Incomplete,Dolphins,3,8,32,32,"{'Dolphins': 3, 'Giants': 7}",0,11
+39,2,09:10,10,pass,Pass Incomplete,Dolphins,4,8,32,32,"{'Dolphins': 3, 'Giants': 7}",0,11
+40,2,09:00,7,punt,Punt Touchback,Dolphins,1,10,32,20,"{'Dolphins': 3, 'Giants': 7}",0,11
+41,2,08:53,44,run,Run,Giants,2,5,20,25,"{'Dolphins': 3, 'Giants': 7}",5,11
+42,2,08:09,35,run,Run,Giants,3,7,25,23,"{'Dolphins': 3, 'Giants': 7}",-2,11
+43,2,07:34,8,pass,Pass Incomplete,Giants,4,7,23,23,"{'Dolphins': 3, 'Giants': 7}",0,11
+44,2,07:26,5,punt,Punt landed at 90,Giants,1,10,23,10,"{'Dolphins': 3, 'Giants': 7}",0,11
+45,2,07:21,6,pass,Pass Incomplete,Dolphins,2,10,10,10,"{'Dolphins': 3, 'Giants': 7}",0,11
+46,2,07:15,45,run,Run,Dolphins,3,8,10,12,"{'Dolphins': 3, 'Giants': 7}",2,11
+47,2,06:30,6,pass,Pass Incomplete,Dolphins,4,8,12,12,"{'Dolphins': 3, 'Giants': 7}",0,11
+48,2,06:24,6,punt,Punt landed at 84,Dolphins,1,10,12,16,"{'Dolphins': 3, 'Giants': 7}",0,11
+49,2,06:18,35,pass,Pass Complete,Giants,1,10,16,27,"{'Dolphins': 3, 'Giants': 7}",11,11
+50,2,05:43,42,pass,Pass Complete,Giants,2,2,27,35,"{'Dolphins': 3, 'Giants': 7}",8,11
+51,2,05:01,10,pass,Pass Incomplete,Giants,3,2,35,35,"{'Dolphins': 3, 'Giants': 7}",0,22
+52,2,04:51,40,run,Run,Giants,1,10,35,41,"{'Dolphins': 3, 'Giants': 7}",6,12
+53,2,04:11,40,run,Run,Giants,2,9,41,42,"{'Dolphins': 3, 'Giants': 7}",1,11
+54,2,03:31,48,pass,Pass Complete,Giants,3,3,42,48,"{'Dolphins': 3, 'Giants': 7}",6,11
+55,2,02:43,45,run,Run,Giants,1,10,48,52,"{'Dolphins': 3, 'Giants': 7}",4,22
+56,2,01:58,39,run,Run,Giants,2,5,52,57,"{'Dolphins': 3, 'Giants': 7}",5,11
+57,2,01:19,31,run,Run,Giants,3,2,57,60,"{'Dolphins': 3, 'Giants': 7}",3,11
+58,2,00:48,50,run,Run,Giants,1,10,60,69,"{'Dolphins': 3, 'Giants': 7}",9,11
+59,3,15:00,10,pass,Pass Incomplete,Giants,2,10,69,69,"{'Dolphins': 3, 'Giants': 7}",0,11
+60,3,14:50,9,pass,Pass Incomplete,Giants,3,10,69,69,"{'Dolphins': 3, 'Giants': 7}",0,11
+61,3,14:41,44,run,Run,Giants,4,3,69,76,"{'Dolphins': 3, 'Giants': 7}",7,11
+62,3,13:57,6,kick,Field Goal Good,Giants,1,10,76,25,"{'Dolphins': 3, 'Giants': 10}",0,12
+63,3,13:51,43,run,Run,Dolphins,2,11,25,24,"{'Dolphins': 3, 'Giants': 10}",-1,11
+64,3,13:08,6,pass,Pass Incomplete,Dolphins,3,11,24,24,"{'Dolphins': 3, 'Giants': 10}",0,11
+65,3,13:02,32,run,Run,Dolphins,4,7,24,28,"{'Dolphins': 3, 'Giants': 10}",4,10
+66,3,12:30,5,punt,Punt Touchback,Dolphins,1,10,28,20,"{'Dolphins': 3, 'Giants': 10}",0,11
+67,3,12:25,6,pass,Pass Incomplete,Giants,2,10,20,20,"{'Dolphins': 3, 'Giants': 10}",0,11
+68,3,12:19,5,pass,Pass Incomplete,Giants,3,10,20,20,"{'Dolphins': 3, 'Giants': 10}",0,10
+69,3,12:14,36,pass,Pass Complete,Giants,4,10,20,20,"{'Dolphins': 3, 'Giants': 10}",0,11
+70,3,11:38,8,punt,Punt landed at 93,Giants,1,10,20,7,"{'Dolphins': 3, 'Giants': 10}",0,11
+71,3,11:30,43,run,Run,Dolphins,2,5,7,12,"{'Dolphins': 3, 'Giants': 10}",5,10
+72,3,10:47,35,run,Run,Dolphins,1,10,12,19,"{'Dolphins': 3, 'Giants': 10}",7,11
+73,3,10:12,46,pass,Pass Complete,Dolphins,1,10,19,30,"{'Dolphins': 3, 'Giants': 10}",11,11
+74,3,09:26,48,run,Run,Dolphins,2,7,30,33,"{'Dolphins': 3, 'Giants': 10}",3,11
+75,3,08:38,55,pass,Pass Complete (Big Play),Dolphins,1,10,33,77,"{'Dolphins': 3, 'Giants': 10}",44,11
+76,3,07:43,36,run,Run,Dolphins,2,8,77,79,"{'Dolphins': 3, 'Giants': 10}",2,11
+77,3,07:07,50,run,Run,Dolphins,3,8,79,79,"{'Dolphins': 3, 'Giants': 10}",0,11
+78,3,06:17,9,pass,Pass Incomplete,Dolphins,4,8,79,79,"{'Dolphins': 3, 'Giants': 10}",0,11
+79,3,06:08,10,kick,Field Goal Good,Dolphins,1,10,79,25,"{'Dolphins': 6, 'Giants': 10}",0,11
+80,3,05:58,10,pass,Pass Incomplete,Giants,2,10,25,25,"{'Dolphins': 6, 'Giants': 10}",0,11
+81,3,05:48,35,run,Run,Giants,3,12,25,23,"{'Dolphins': 6, 'Giants': 10}",-2,11
+82,3,05:13,35,pass,Pass Complete,Giants,4,10,23,25,"{'Dolphins': 6, 'Giants': 10}",2,11
+83,3,04:38,7,punt,Punt landed at 95,Giants,1,10,25,5,"{'Dolphins': 6, 'Giants': 10}",0,10
+84,3,04:31,32,run,Run,Dolphins,2,7,5,8,"{'Dolphins': 6, 'Giants': 10}",3,11
+85,3,03:59,51,pass,Pass Complete,Dolphins,3,4,8,11,"{'Dolphins': 6, 'Giants': 10}",3,11
+86,3,03:08,5,pass,Pass Incomplete,Dolphins,4,4,11,11,"{'Dolphins': 6, 'Giants': 10}",0,11
+87,3,03:03,10,punt,Punt landed at 83,Dolphins,1,10,11,17,"{'Dolphins': 6, 'Giants': 10}",0,11
+88,3,02:53,41,pass,Pass Complete,Giants,1,10,17,32,"{'Dolphins': 6, 'Giants': 10}",15,11
+89,3,02:12,53,pass,Pass Complete,Giants,1,10,32,43,"{'Dolphins': 6, 'Giants': 10}",11,11
+90,3,01:19,39,run,Run,Giants,2,9,43,44,"{'Dolphins': 6, 'Giants': 10}",1,11
+91,3,00:40,47,run,Run,Giants,3,6,44,47,"{'Dolphins': 6, 'Giants': 10}",3,11
+92,4,15:00,36,pass,Pass Complete,Giants,1,10,47,65,"{'Dolphins': 6, 'Giants': 10}",18,11
+93,4,14:24,31,run,Run,Giants,2,4,65,71,"{'Dolphins': 6, 'Giants': 10}",6,10
+94,4,13:53,53,pass,Pass Complete,Giants,1,10,71,75,"{'Dolphins': 6, 'Giants': 10}",4,11
+95,4,13:00,33,run,Run,Giants,2,8,75,77,"{'Dolphins': 6, 'Giants': 10}",2,11
+96,4,12:27,41,pass,Pass Complete (Big Play),Giants,1,10,77,25,"{'Dolphins': 6, 'Giants': 17}",27,11
+97,4,11:46,42,run,Run,Dolphins,2,7,25,28,"{'Dolphins': 6, 'Giants': 17}",3,10
+98,4,11:04,10,pass,Pass Incomplete,Dolphins,3,7,28,28,"{'Dolphins': 6, 'Giants': 17}",0,11
+99,4,10:54,39,pass,Pass Complete,Dolphins,4,2,28,33,"{'Dolphins': 6, 'Giants': 17}",5,12
+100,4,10:15,50,run,Run,Dolphins,1,10,33,35,"{'Dolphins': 6, 'Giants': 17}",2,12
+101,4,09:25,44,pass,Pass Complete,Dolphins,2,7,35,38,"{'Dolphins': 6, 'Giants': 17}",3,11
+102,4,08:41,44,run,Run,Dolphins,3,4,38,41,"{'Dolphins': 6, 'Giants': 17}",3,11
+103,4,07:57,36,pass,Pass Complete,Dolphins,1,10,41,55,"{'Dolphins': 6, 'Giants': 17}",14,11
+104,4,07:21,36,pass,Pass Complete,Dolphins,2,4,55,61,"{'Dolphins': 6, 'Giants': 17}",6,11
+105,4,06:45,10,pass,Pass Incomplete,Dolphins,3,4,61,61,"{'Dolphins': 6, 'Giants': 17}",0,11
+106,4,06:35,38,pass,Pass Complete,Dolphins,4,3,61,62,"{'Dolphins': 6, 'Giants': 17}",1,11
+107,4,05:57,9,kick,Field Goal Missed,Dolphins,1,10,62,25,"{'Dolphins': 6, 'Giants': 17}",0,11
+108,4,05:48,8,pass,Pass Incomplete,Giants,2,10,25,25,"{'Dolphins': 6, 'Giants': 17}",0,11
+109,4,05:40,9,pass,Pass Incomplete,Giants,3,10,25,25,"{'Dolphins': 6, 'Giants': 17}",0,11
+110,4,05:31,31,run,Run,Giants,4,12,25,23,"{'Dolphins': 6, 'Giants': 17}",-2,11
+111,4,05:00,9,punt,Punt landed at 96,Giants,1,10,23,4,"{'Dolphins': 6, 'Giants': 17}",0,11
+112,4,04:51,32,run,Run,Dolphins,1,10,4,15,"{'Dolphins': 6, 'Giants': 17}",11,11
+113,4,04:19,53,pass,Pass Complete,Dolphins,2,7,15,18,"{'Dolphins': 6, 'Giants': 17}",3,10
+114,4,03:26,38,pass,Pass Complete,Dolphins,1,10,18,29,"{'Dolphins': 6, 'Giants': 17}",11,11
+115,4,02:48,44,run,Run,Dolphins,2,2,29,37,"{'Dolphins': 6, 'Giants': 17}",8,11
+116,4,02:04,39,pass,Pass Complete,Dolphins,1,10,37,46,"{'Dolphins': 6, 'Giants': 17}",9,11
+117,4,01:25,9,pass,Pass Incomplete,Dolphins,2,10,46,46,"{'Dolphins': 6, 'Giants': 17}",0,10
+118,4,01:16,5,pass,Pass Incomplete,Dolphins,3,10,46,46,"{'Dolphins': 6, 'Giants': 17}",0,11
+119,4,01:11,45,run,Run,Dolphins,4,9,46,47,"{'Dolphins': 6, 'Giants': 17}",1,11
+120,4,00:26,10,punt,Punt Touchback,Dolphins,1,10,47,20,"{'Dolphins': 6, 'Giants': 17}",0,11
+121,4,00:16,39,pass,Pass Complete,Giants,2,1,20,29,"{'Dolphins': 6, 'Giants': 17}",9,11

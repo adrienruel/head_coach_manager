@@ -1,3 +1,4 @@
+from utils.names import SURNAMES, FIRSTNAMES
 import pandas
 import numpy
 import random
@@ -10,9 +11,8 @@ def main():
     types = ["Centerfielder","Balanced","Run Support","Buck"]
     for j in range(0,250):
 
-        sn = pandas.read_csv("C:\\Users\\adrie\\OneDrive\\Bureau\\draft\\utils\\surnames.csv", header = None)
-        i = random.randint(0, sn.shape[0])
-        last_name = sn.loc[i,0]
+        i = random.randint(0, len(SURNAMES)-1)
+        last_name = SURNAMES[i]
         age = 0
         while age < 21:
             age = numpy.random.normal(25, 4)
@@ -30,9 +30,8 @@ def main():
             exp = 0
         else:
             exp = exp - random.randint(0, 4)
-        fn = pandas.read_csv("C:\\Users\\adrie\\OneDrive\\Bureau\\draft\\utils\\firstnames.csv", header = None)
-        i = random.randint(0, fn.shape[0]-1)
-        first_name = fn.loc[i,0]
+        i = random.randint(0, len(FIRSTNAMES)-1)
+        first_name = FIRSTNAMES[i]
         name = last_name + "  " + first_name
 
         type = types[random.randint(0, 3)]

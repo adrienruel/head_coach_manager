@@ -1,0 +1,233 @@
+"""
+Vues en lecture de votre équipe : effectif, fiche joueur, besoins par poste.
+
+Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
+"""
+import os
+import numpy as np
+import pandas as pd
+from Game import economy
+from Game import stats as game_stats
+from Game import progression_report, roster_flags
+from Game.core import POSITIONS, load_flags, write_flags, _eval_for_team, _fmt, load_status, release_contract, teams_info
+
+
+def team_needs(save):
+    """Besoins de votre équipe à chaque poste, calculés à la volée (effectif actuel, sans écrire de fichier)."""
+    import Teams.team_needs_generate as tn
+    ti, team = save["team_index"], save["team"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")[["player_id", "position", "grade"]]
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    mine = rt[rt["team"] == ti].merge(ratings, left_on="player", right_on="player_id")
+    minmax = pd.read_csv("Rosters/roster_minimum.csv", sep=";")
+    ev = pd.read_csv("Teams/team_players_evaluation.csv")
+    ev = ev[ev["Team"] == team]
+    out = {}
+    for pos in POSITIONS:
+        group = mine[mine["position"] == pos]
+        row = minmax[minmax["position"] == pos].iloc[0]
+        out[pos] = {"need": tn.position_need(pos, group, ev, minmax), "count": int(len(group)),
+                    "minimum": int(row["minimum"]), "maximum": int(row["maximum"]), "starters": int(row["for_ratings"]),
+                    "best": [round(float(g), 1) for g in group["grade"].sort_values(ascending=False).head(int(row["for_ratings"]))]}
+    return out
+
+
+def roster_view(save):
+    ti, team = save["team_index"], save["team"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    mine = rt[rt["team"] == ti].merge(ct[ct["Team"] == ti][["Player", "Offer"]], left_on="player", right_on="Player", how="left")
+    mine = mine.merge(ratings[["player_id", "name", "position", "age", "exp", "type", "college", "production"]
+                             if "college" in ratings.columns else ["player_id", "name", "position", "age", "exp", "type"]],
+                      left_on="player", right_on="player_id", how="left")
+    ev = _eval_for_team(team)
+    for col in ("Grade", "Potential Grade", "Final Grade"):
+        mine[col] = mine["player_id"].map(ev[col]) if col in ev.columns else np.nan
+    mine = mine.rename(columns={"Grade": "grade", "Potential Grade": "potential", "Final Grade": "final", "Offer": "salary"})
+    status = load_status()
+    if len(status):
+        st = status.drop_duplicates("player_id").set_index("player_id")
+        mine["production"] = mine["player_id"].map(st["production"]).round(1)
+        mine["injured_weeks"] = mine["player_id"].map(st["injured_weeks"])
+        mine["refuses"] = mine["player_id"].map(st["refuses_extension"]).fillna(False)
+    keep = ["player_id", "name", "position", "age", "exp", "type", "grade", "potential", "final", "salary", "contract"]
+    keep += [c for c in ("production", "injured_weeks", "refuses") if c in mine.columns]
+    flags = load_flags()
+    mine["flag"] = mine["player_id"].map(flags)
+    mine["exp"] = mine["exp"].fillna(0)
+    mine["dead_if_cut"] = [economy.dead_cap(float(sal or 0), int(c), save["year"]) for sal, c in zip(mine["salary"], mine["contract"])]
+    keep += ["dead_if_cut", "flag"]
+    mine = mine[keep].round({"grade": 1, "potential": 1, "final": 1})
+    order = {p: i for i, p in enumerate(POSITIONS)}
+    mine = mine.sort_values(by=["position", "grade"], key=lambda s: s.map(order) if s.name == "position" else -s.fillna(0))
+    return _fmt(mine)
+
+
+def player_detail(save, player_id):
+    """Fiche joueur vue par les scouts de l'équipe (erreur persistante, mêmes tirages que l'évaluation)."""
+    from Teams.scouting import BASE_SD, CATEGORIES, scout_scale, team_normals
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    p = ratings[ratings["player_id"] == player_id].iloc[0]
+    attrs = pd.read_csv("Players/attribute_cat.csv", sep=";")
+    weights = pd.read_csv("Players/Players_weights.csv", sep=";")
+    scouts = pd.read_csv("Teams/team_scouts.csv")
+    scouts = scouts[scouts["Team"] == save["team"]].iloc[0]
+    z = team_normals(save["team"], [player_id], len(attrs)).iloc[0].values
+    w = weights[(weights["Position"] == p["position"]) & (weights["Philosophy"] == "Balanced")]
+    relevant = [] if w.empty else [a for a in attrs["Attribute"] if a in w.columns and w.iloc[0][a] > 0]
+    own = save["team_index"] in set(pd.read_csv("Rosters/roster_table.csv").query("player == @player_id")["team"])
+    out = []
+    for j, (att, cat) in enumerate(zip(attrs["Attribute"], attrs["Category"])):
+        if att not in relevant:
+            continue
+        sd = BASE_SD[cat] * scout_scale(scouts.get(f"{p['position']}_{cat}", 5)) * (0.6 if own else 1.0)
+        c = CATEGORIES.index(cat)
+        noise = sd * (np.sqrt(0.36) * z[c] + np.sqrt(0.64) * z[3 + j])
+        out.append({"attribute": att, "category": cat, "value": int(np.clip(round(p[att] + noise), 0, 99))})
+    info = {k: (None if pd.isna(p.get(k)) else p.get(k)) for k in ("name", "position", "age", "exp", "type", "college", "production")}
+    info = {k: (v.item() if hasattr(v, "item") else v) for k, v in info.items()}
+    # stats clés : les 6 attributs qui pèsent le plus pour ce poste
+    key = []
+    if not w.empty:
+        weight_of = {a_: float(w.iloc[0][a_]) for a_ in relevant}
+        by_name = {a_["attribute"]: a_ for a_ in out}
+        key = [by_name[a_] for a_ in sorted(weight_of, key=weight_of.get, reverse=True)[:6] if a_ in by_name]
+    # évaluation de votre équipe (ligue) ou tableau de draft (prospects)
+    ev = None
+    team_ev = pd.read_csv("Teams/team_players_evaluation.csv")
+    row = team_ev[(team_ev["Team"] == save["team"]) & (team_ev["Player"] == p["name"])]
+    if not row.empty:
+        ev = {"grade": float(row.iloc[0]["Grade"]), "potential": float(row.iloc[0]["Potential Grade"]),
+              "final": float(row.iloc[0]["Final Grade"])}
+    elif os.path.exists("Draft/draftboards.csv"):
+        board = pd.read_csv("Draft/draftboards.csv")
+        row = board[(board["Team"] == save["team"]) & (board["player_id"] == player_id)]
+        if not row.empty:
+            ev = {"grade": float(row.iloc[0]["Grade"]), "potential": float(row.iloc[0]["Potential Grade"]),
+                  "final": float(row.iloc[0]["Final Grade"])}
+    contract = None
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    held = rt[rt["player"] == player_id]
+    if not held.empty:
+        names = teams_info()["Team"].tolist()
+        ct = pd.read_csv("Rosters/contracts.csv")
+        sal = ct[ct["Player"] == player_id]["Offer"]
+        contract = {"team": names[int(held.iloc[0]["team"])], "years": int(held.iloc[0]["contract"]),
+                    "salary": float(sal.iloc[0]) if len(sal) else None}
+    status = load_status()
+    form = None
+    if len(status) and (status["player_id"] == player_id).any():
+        st = status[status["player_id"] == player_id].iloc[0]
+        form = {"production": round(float(st["production"]), 1), "games": int(st["games"]),
+                "injured_weeks": int(st["injured_weeks"]), "refuses": bool(st["refuses_extension"])}
+    line = None
+    totals = game_stats.season_totals(game_stats.load_season(save["year"]))
+    mine = totals[totals["player_id"] == player_id]
+    if len(mine):
+        line = game_stats.stat_line(mine.iloc[0])
+    return {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line}
+
+
+def release_player(save, player_id):
+    """Coupe un joueur de votre effectif. Retourne la masse salariale morte laissée à votre charge."""
+    dead = release_contract(save["team_index"], player_id, save["year"])
+    return {"ok": True, "dead_cap": dead}
+
+
+DEPTH_PATH = "Rosters/depth_chart.csv"
+
+
+def _depth_table():
+    return pd.read_csv(DEPTH_PATH) if os.path.exists(DEPTH_PATH) else pd.DataFrame(columns=["team", "position", "rank", "player_id"])
+
+
+def depth_chart(save):
+    """
+    Composition de votre équipe par poste : l'ordre choisi (ou, à défaut, le classement par note) ; les `n` premiers sont
+    titulaires. Un poste sans ordre choisi est géré automatiquement par le moteur (meilleurs joueurs d'abord).
+    """
+    team, ti = save["team"], save["team_index"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")[["player_id", "name", "position", "age"]]
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    mine = rt[rt["team"] == ti].merge(ratings, left_on="player", right_on="player_id")
+    ev = _eval_for_team(team)
+    mine["grade"] = mine["player_id"].map(ev["Grade"])
+    status = load_status()
+    injured = status.drop_duplicates("player_id").set_index("player_id")["injured_weeks"].to_dict() if len(status) else {}
+    depth = _depth_table()
+    depth = depth[depth["team"] == team]
+    out = {}
+    for pos in [p for p in POSITIONS if p not in ("K", "P")]:          # un seul K et un seul P : pas de composition à gérer
+        group = mine[mine["position"] == pos].copy()
+        order = depth[depth["position"] == pos].sort_values("rank")["player_id"].tolist()
+        custom = bool(order)
+        rank = {pid: i for i, pid in enumerate(order)}
+        group["_rank"] = group["player_id"].map(rank).fillna(10_000)
+        group = group.sort_values(["_rank", "grade"], ascending=[True, False])
+        out[pos] = {"custom": custom, "starters": economy.STARTERS.get(pos, 1),
+                    "players": [{"player_id": r.player_id, "name": r.name, "age": int(r.age), "grade": None if pd.isna(r.grade) else round(float(r.grade), 1),
+                                 "injured_weeks": int(injured.get(r.player_id, 0))} for r in group.itertuples()]}
+    return out
+
+
+def set_depth(save, position, order):
+    """Fixe l'ordre de vos joueurs à un poste (liste d'identifiants, titulaires d'abord)."""
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ratings = pd.read_csv("Players/all_players_ratings.csv").set_index("player_id")
+    mine = set(rt[rt["team"] == save["team_index"]]["player"])
+    if position not in POSITIONS:
+        raise ValueError("Poste inconnu.")
+    if len(set(order)) != len(order) or not all(p in mine and ratings.loc[p, "position"] == position for p in order):
+        raise ValueError("Cette liste contient un joueur qui n'est pas dans votre effectif à ce poste.")
+    depth = _depth_table()
+    depth = depth[~((depth["team"] == save["team"]) & (depth["position"] == position))]
+    rows = pd.DataFrame({"team": save["team"], "position": position, "rank": range(len(order)), "player_id": order})
+    pd.concat([depth, rows], ignore_index=True).to_csv(DEPTH_PATH, index=False)
+    return {"ok": True}
+
+
+def reset_depth(save, position):
+    depth = _depth_table()
+    depth[~((depth["team"] == save["team"]) & (depth["position"] == position))].to_csv(DEPTH_PATH, index=False)
+    return {"ok": True}
+
+
+def set_roster_flag(save, player_id, flag):
+    """Place un joueur sur la liste des blessés (IR), à l'équipe d'entraînement (PS), ou le réactive (flag = None)."""
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    if not ((rt["team"] == save["team_index"]) & (rt["player"] == player_id)).any():
+        raise ValueError("Ce joueur n'est pas dans votre effectif.")
+    flags = load_flags()
+    if flag in (None, "", "ACTIVE"):
+        flags.pop(player_id, None)
+        write_flags(flags)
+        return {"ok": True}
+    ratings = pd.read_csv("Players/all_players_ratings.csv").set_index("player_id")
+    status = load_status()
+    injured = status.drop_duplicates("player_id").set_index("player_id")["injured_weeks"].to_dict() if len(status) else {}
+    mine_ids = set(rt[rt["team"] == save["team_index"]]["player"])
+    ps_count = sum(1 for p, f in flags.items() if f == "PS" and p in mine_ids)
+    ok, why = roster_flags.validate(flag, int(injured.get(player_id, 0)), int(ratings.loc[player_id, "exp"]), flags.get(player_id), ps_count)
+    if not ok:
+        raise ValueError(why)
+    flags[player_id] = flag
+    write_flags(flags)
+    return {"ok": True}
+
+
+def progression_view(save):
+    """Évolution de vos joueurs d'une saison à l'autre selon vos scouts : (note, potentiel) avant / après la progression."""
+    if not os.path.exists(progression_report.SNAPSHOT_PATH):
+        return {"available": False, "players": []}
+    before = pd.read_csv(progression_report.SNAPSHOT_PATH)
+    before = before[before["Team"] == save["team"]]
+    ev = pd.read_csv("Teams/team_players_evaluation.csv")
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    table = progression_report.compare(before, ev[ev["Team"] == save["team"]].drop_duplicates("player_id"), ratings)
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    table = table[table["player_id"].isin(set(rt[rt["team"] == save["team_index"]]["player"]))] if len(table) else table
+    if not len(table):
+        return {"available": False, "players": []}
+    cols = ["player_id", "name", "position", "age", "grade_before", "grade_after", "delta_grade", "potential_before", "potential_after", "delta_potential"]
+    return {"available": True, "players": _fmt(table[cols].round(1))}

@@ -1,0 +1,107 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,run,Run,Jets,2,7,25,28,"{'Jets': 0, 'Giants': 0}",3,11
+2,1,14:12,44,run,Run,Jets,3,5,28,30,"{'Jets': 0, 'Giants': 0}",2,12
+3,1,13:28,44,pass,Pass Complete,Jets,4,5,30,30,"{'Jets': 0, 'Giants': 0}",0,11
+4,1,12:44,7,punt,Punt Touchback,Jets,1,10,30,20,"{'Jets': 0, 'Giants': 0}",0,11
+5,1,12:37,5,pass,Pass Incomplete,Giants,2,10,20,20,"{'Jets': 0, 'Giants': 0}",0,11
+6,1,12:32,38,run,Run,Giants,3,10,20,20,"{'Jets': 0, 'Giants': 0}",0,11
+7,1,11:54,9,pass,Pass Incomplete,Giants,4,10,20,20,"{'Jets': 0, 'Giants': 0}",0,10
+8,1,11:45,9,punt,Punt landed at 83,Giants,1,10,20,17,"{'Jets': 0, 'Giants': 0}",0,11
+9,1,11:36,52,pass,Pass Complete,Jets,1,10,17,32,"{'Jets': 0, 'Giants': 0}",15,10
+10,1,10:44,49,pass,Pass Complete,Jets,2,9,32,33,"{'Jets': 0, 'Giants': 0}",1,11
+11,1,09:55,30,run,Run,Jets,3,10,33,32,"{'Jets': 0, 'Giants': 0}",-1,11
+12,1,09:25,53,pass,Pass Complete,Jets,4,3,32,39,"{'Jets': 0, 'Giants': 0}",7,11
+13,1,08:32,7,punt,Punt Touchback,Jets,1,10,39,20,"{'Jets': 0, 'Giants': 0}",0,11
+14,1,08:25,49,run,Run,Giants,2,6,20,24,"{'Jets': 0, 'Giants': 0}",4,11
+15,1,07:36,33,run,Run,Giants,3,5,24,25,"{'Jets': 0, 'Giants': 0}",1,11
+16,1,07:03,52,pass,Pass Complete,Giants,1,10,25,38,"{'Jets': 0, 'Giants': 0}",13,11
+17,1,06:11,43,run,Run,Giants,2,1,38,47,"{'Jets': 0, 'Giants': 0}",9,11
+18,1,05:28,9,pass,Pass Incomplete,Giants,3,1,47,47,"{'Jets': 0, 'Giants': 0}",0,11
+19,1,05:19,34,run,Run,Giants,1,10,47,52,"{'Jets': 0, 'Giants': 0}",5,11
+20,1,04:45,38,run,Run,Giants,2,5,52,57,"{'Jets': 0, 'Giants': 0}",5,10
+21,1,04:07,47,run,Run,Giants,3,4,57,58,"{'Jets': 0, 'Giants': 0}",1,11
+22,1,03:20,31,run,Run,Giants,4,2,58,60,"{'Jets': 0, 'Giants': 0}",2,11
+23,1,02:49,36,run,Run,Giants,1,10,60,65,"{'Jets': 0, 'Giants': 0}",5,22
+24,1,02:13,45,run,Run,Giants,2,8,65,67,"{'Jets': 0, 'Giants': 0}",2,11
+25,1,01:28,30,run,Run,Giants,3,3,67,72,"{'Jets': 0, 'Giants': 0}",5,11
+26,1,00:58,43,run,Run,Giants,1,10,72,77,"{'Jets': 0, 'Giants': 0}",5,11
+27,1,00:15,41,run,Run,Giants,2,10,77,77,"{'Jets': 0, 'Giants': 0}",0,11
+28,2,15:00,32,run,Run,Giants,3,4,77,83,"{'Jets': 0, 'Giants': 0}",6,11
+29,2,14:28,10,pass,Pass Incomplete,Giants,4,4,83,83,"{'Jets': 0, 'Giants': 0}",0,11
+30,2,14:18,7,kick,Field Goal Good,Giants,1,10,83,25,"{'Jets': 0, 'Giants': 3}",0,11
+31,2,14:11,6,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 0, 'Giants': 3}",0,11
+32,2,14:05,5,pass,Pass Incomplete,Jets,3,10,25,25,"{'Jets': 0, 'Giants': 3}",0,10
+33,2,14:00,44,pass,Pass Complete,Jets,1,10,25,35,"{'Jets': 0, 'Giants': 3}",10,11
+34,2,13:16,9,pass,Pass Incomplete,Jets,2,10,35,35,"{'Jets': 0, 'Giants': 3}",0,11
+35,2,13:07,31,run,Run,Jets,3,11,35,34,"{'Jets': 0, 'Giants': 3}",-1,10
+36,2,12:36,53,pass,Pass Complete,Jets,4,4,34,41,"{'Jets': 0, 'Giants': 3}",7,11
+37,2,11:43,5,punt,Punt Touchback,Jets,1,10,41,20,"{'Jets': 0, 'Giants': 3}",0,11
+38,2,11:38,43,pass,Pass Complete,Giants,2,1,20,29,"{'Jets': 0, 'Giants': 3}",9,10
+39,2,10:55,47,run,Run,Giants,3,1,29,29,"{'Jets': 0, 'Giants': 3}",0,11
+40,2,10:08,37,run,Run,Giants,1,10,29,32,"{'Jets': 0, 'Giants': 3}",3,22
+41,2,09:31,42,run,Run,Giants,2,9,32,33,"{'Jets': 0, 'Giants': 3}",1,11
+42,2,08:49,45,run,Run,Giants,3,1,33,41,"{'Jets': 0, 'Giants': 3}",8,12
+43,2,08:04,40,run,Run,Giants,4,3,41,39,"{'Jets': 0, 'Giants': 3}",-2,12
+44,2,07:24,8,punt,Punt Touchback,Giants,1,10,39,20,"{'Jets': 0, 'Giants': 3}",0,11
+45,2,07:16,37,run,Run,Jets,2,6,20,24,"{'Jets': 0, 'Giants': 3}",4,11
+46,2,06:39,37,run,Run,Jets,3,4,24,26,"{'Jets': 0, 'Giants': 3}",2,11
+47,2,06:02,43,pass,Pass Complete (Big Play),Jets,1,10,26,64,"{'Jets': 0, 'Giants': 3}",38,11
+48,2,05:19,32,run,Run,Jets,2,5,64,69,"{'Jets': 0, 'Giants': 3}",5,11
+49,2,04:47,39,run,Run,Jets,3,1,69,73,"{'Jets': 0, 'Giants': 3}",4,11
+50,2,04:08,53,pass,Pass Complete,Jets,1,10,73,82,"{'Jets': 0, 'Giants': 3}",9,11
+51,2,03:15,51,pass,Pass Complete (Big Play),Jets,1,10,82,25,"{'Jets': 7, 'Giants': 3}",35,11
+52,2,02:24,35,run,Run,Giants,2,3,25,32,"{'Jets': 7, 'Giants': 3}",7,11
+53,2,01:49,53,pass,Pass Complete (Big Play),Giants,1,10,32,63,"{'Jets': 7, 'Giants': 3}",31,12
+54,2,00:56,37,run,Run,Giants,2,7,63,66,"{'Jets': 7, 'Giants': 3}",3,11
+55,2,00:19,9,pass,Pass Incomplete,Giants,3,7,66,66,"{'Jets': 7, 'Giants': 3}",0,12
+56,2,00:10,45,pass,Pass Complete (Big Play),Giants,1,10,66,25,"{'Jets': 7, 'Giants': 10}",37,11
+57,3,15:00,6,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 7, 'Giants': 10}",0,10
+58,3,14:54,40,pass,Pass Complete,Jets,3,3,25,32,"{'Jets': 7, 'Giants': 10}",7,11
+59,3,14:14,37,run,Run,Jets,1,10,32,37,"{'Jets': 7, 'Giants': 10}",5,11
+60,3,13:37,47,pass,Pass Complete,Jets,2,5,37,42,"{'Jets': 7, 'Giants': 10}",5,11
+61,3,12:50,5,pass,Pass Incomplete,Jets,3,5,42,42,"{'Jets': 7, 'Giants': 10}",0,11
+62,3,12:45,5,pass,Pass Incomplete,Jets,4,5,42,42,"{'Jets': 7, 'Giants': 10}",0,11
+63,3,12:40,6,punt,Punt Touchback,Jets,1,10,42,20,"{'Jets': 7, 'Giants': 10}",0,11
+64,3,12:34,50,pass,Pass Complete,Giants,1,10,20,37,"{'Jets': 7, 'Giants': 10}",17,11
+65,3,11:44,42,run,Run,Giants,2,10,37,37,"{'Jets': 7, 'Giants': 10}",0,11
+66,3,11:02,37,pass,Pass Complete,Giants,1,10,37,49,"{'Jets': 7, 'Giants': 10}",12,10
+67,3,10:25,44,pass,Pass Complete,Giants,1,10,49,65,"{'Jets': 7, 'Giants': 10}",16,11
+68,3,09:41,47,run,Run,Giants,2,10,65,65,"{'Jets': 7, 'Giants': 10}",0,10
+69,3,08:54,47,pass,Pass Complete,Giants,3,8,65,67,"{'Jets': 7, 'Giants': 10}",2,11
+70,3,08:07,45,pass,Pass Complete,Giants,1,10,67,79,"{'Jets': 7, 'Giants': 10}",12,11
+71,3,07:22,50,pass,Pass Complete (Big Play),Giants,1,10,79,25,"{'Jets': 7, 'Giants': 17}",21,11
+72,3,06:32,35,run,Run,Jets,2,5,25,30,"{'Jets': 7, 'Giants': 17}",5,10
+73,3,05:57,40,pass,Pass Complete,Jets,1,10,30,37,"{'Jets': 7, 'Giants': 17}",7,11
+74,3,05:17,31,run,Run,Jets,2,8,37,39,"{'Jets': 7, 'Giants': 17}",2,11
+75,3,04:46,44,pass,Pass Complete,Jets,3,3,39,44,"{'Jets': 7, 'Giants': 17}",5,12
+76,3,04:02,44,pass,Pass Complete,Jets,4,3,44,44,"{'Jets': 7, 'Giants': 17}",0,11
+77,3,03:18,7,punt,Punt Touchback,Jets,1,10,44,20,"{'Jets': 7, 'Giants': 17}",0,22
+78,3,03:11,6,pass,Pass Incomplete,Giants,2,10,20,20,"{'Jets': 7, 'Giants': 17}",0,11
+79,3,03:05,8,pass,Pass Incomplete,Giants,3,10,20,20,"{'Jets': 7, 'Giants': 17}",0,11
+80,3,02:57,51,pass,Pass Complete,Giants,1,10,20,31,"{'Jets': 7, 'Giants': 17}",11,10
+81,3,02:06,51,pass,Pass Complete,Giants,1,10,31,48,"{'Jets': 7, 'Giants': 17}",17,11
+82,3,01:15,38,run,Run,Giants,2,8,48,50,"{'Jets': 7, 'Giants': 17}",2,10
+83,3,00:37,43,run,Run,Giants,1,10,50,60,"{'Jets': 7, 'Giants': 17}",10,11
+84,4,15:00,55,pass,Pass Complete,Giants,2,4,60,66,"{'Jets': 7, 'Giants': 17}",6,11
+85,4,14:05,52,pass,Pass Complete,Giants,3,1,66,69,"{'Jets': 7, 'Giants': 17}",3,11
+86,4,13:13,35,run,Run,Giants,1,10,69,78,"{'Jets': 7, 'Giants': 17}",9,22
+87,4,12:38,40,pass,Pass Complete,Giants,2,7,78,81,"{'Jets': 7, 'Giants': 17}",3,10
+88,4,11:58,54,pass,Pass Complete,Giants,1,10,81,93,"{'Jets': 7, 'Giants': 17}",12,11
+89,4,11:04,44,pass,Pass Complete,Giants,2,10,93,93,"{'Jets': 7, 'Giants': 17}",0,11
+90,4,10:20,38,pass,Pass Complete,Giants,3,10,93,93,"{'Jets': 7, 'Giants': 17}",0,10
+91,4,09:42,41,run,Run,Giants,1,10,93,25,"{'Jets': 7, 'Giants': 24}",9,11
+92,4,09:01,44,run,Run,Jets,2,5,25,30,"{'Jets': 7, 'Giants': 24}",5,11
+93,4,08:17,41,run,Run,Jets,1,10,30,35,"{'Jets': 7, 'Giants': 24}",5,11
+94,4,07:36,40,pass,Pass Complete,Jets,2,9,35,36,"{'Jets': 7, 'Giants': 24}",1,10
+95,4,06:56,30,run,Run,Jets,1,10,36,45,"{'Jets': 7, 'Giants': 24}",9,11
+96,4,06:26,38,pass,Pass Complete,Jets,2,2,45,53,"{'Jets': 7, 'Giants': 24}",8,10
+97,4,05:48,43,pass,Pass Complete,Jets,1,10,53,59,"{'Jets': 7, 'Giants': 24}",6,11
+98,4,05:05,47,run,Run,Jets,2,10,59,59,"{'Jets': 7, 'Giants': 24}",0,10
+99,4,04:18,47,pass,Pass Complete,Jets,3,10,59,59,"{'Jets': 7, 'Giants': 24}",0,11
+100,4,03:31,37,run,Run,Jets,4,10,59,59,"{'Jets': 7, 'Giants': 24}",0,10
+101,4,02:54,8,kick,Field Goal Missed,Jets,1,10,59,25,"{'Jets': 7, 'Giants': 24}",0,11
+102,4,02:46,38,pass,Pass Complete,Giants,1,10,25,35,"{'Jets': 7, 'Giants': 24}",10,11
+103,4,02:08,39,pass,Pass Complete,Giants,2,4,35,41,"{'Jets': 7, 'Giants': 24}",6,11
+104,4,01:29,40,run,Run,Giants,1,10,41,46,"{'Jets': 7, 'Giants': 24}",5,11
+105,4,00:49,46,run,Run,Giants,2,6,46,50,"{'Jets': 7, 'Giants': 24}",4,11
+106,4,00:03,45,pass,Pass Complete,Giants,3,6,50,50,"{'Jets': 7, 'Giants': 24}",0,11

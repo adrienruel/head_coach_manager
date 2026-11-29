@@ -4,7 +4,6 @@ import Teams.team_needs_generate as team_needs_generate
 import os
 import random
 import config
-from concurrent.futures import ThreadPoolExecutor
 
 def init_table():
     output_df = pandas.DataFrame(columns=['team', 'player', 'contract'])
@@ -54,34 +53,6 @@ def team_free_agents_eval(team):
     team_eval = players_eval[players_eval['Team'] == team]
     free_agents_team_eval = team_eval[team_eval['Player'].isin(free_agents.name)]
     return free_agents_team_eval
-
-
-def conduct_free_agency():
-    free_agents = list_free_agents()
-    free_agents = free_agents.sort_values('grade', ascending=False).head(100)
-    players_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
-    rosters = pandas.read_csv("Rosters/roster_table.csv")
-    players_id = pandas.read_csv("Players/all_players_ratings.csv")
-    teams = pandas.read_csv("Teams/team_info.csv", sep=";")
-    contracts = pandas.read_csv("Rosters/contracts.csv")
-    teams['index'] = teams.index
-    teams_needs = pandas.read_csv("Teams/team_needs.csv")
-    players_eval = players_eval.merge(teams, how='left', left_on="Team", right_on="Team")
-    for index,row in free_agents.iterrows():
-        fa_df = pandas.DataFrame(columns = ['Player','Team','Offer'])
-        for t in teams['Team']:
-            fa_position = row['position']
-            need = teams_needs.loc[teams_needs['Team'] == t, fa_position]
-            fa_df.loc[fa_df.shape[0]] = [row['name'],t,calculate_offer(row['name'],t,need.values[0])]
-        fa_df = fa_df.sort_values(['Offer'],ascending = False)
-        player_id = players_id.loc[players_id['name'] == fa_df['Player'].values[0], 'player_id'].iloc[0]
-        top_team = fa_df.head(1)['Team'].values[0]
-        team_index = teams.loc[teams['Team'] == top_team,"index"]
-        rosters.loc[len(rosters)] = [team_index.values[0], player_id, np.random.randint(1, 6)]
-        contracts.loc[len(contracts)] = fa_df.head(1)['Offer'].values[0]
-        create_full_table()
-        team_needs_generate.main()
-
 
 
 def fill_roster(team):
@@ -226,7 +197,6 @@ def initiate_draft_capital():
     return df  # utile si tu veux voir le résultat
 
 
-
 def calculate_offer(player, team, need="No Need", salary_cap=config.SALARY_CAP):
     players_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
     
@@ -307,55 +277,6 @@ def calculate_offer(player, team, need="No Need", salary_cap=config.SALARY_CAP):
     return int(offer)
 
 
-def calculate_market_value(player):
-    players_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
-
-    # Info du joueur
-    player_eval = players_eval[players_eval['Player'] == player]
-    position = player_eval['Position'].values[0]
-    grade = player_eval['Final Grade'].values[0]
-
-    # Ligues stats pour calibrer
-    league_pos = players_eval[players_eval['Position'] == position]
-    pos_mean = league_pos['Final Grade'].mean()
-    pos_max  = league_pos['Final Grade'].max()
-
-    # Normalisation du grade
-    grade_ratio = (grade - pos_mean) / (pos_max - pos_mean)
-    grade_ratio = max(0, min(1, grade_ratio))
-
-    # Base % du cap théorique (tu peux prendre ton SALARY_CAP)
-    base_cap = config.SALARY_CAP
-
-    # Courbe exponentielle (même style que ton code)
-    base_percentage = 0.015   # 1.5% du cap pour un joueur moyen
-    max_percentage  = 0.14    # 14% pour un joueur élite (marché libre > demande interne)
-
-    salary_percentage = base_percentage + (max_percentage - base_percentage) * (grade_ratio ** 2)
-
-    # ---- POSITION MULTIPLIERS ----
-    position_multiplier = {
-        "QB": 2.0,
-        "WR": 1.3,
-        "RB": 0.9,
-        "TE": 1.0,
-        "OL": 1.1,
-        "DE": 1.4,
-        "DT": 1.3,
-        "LB": 1.2,
-        "CB": 1.3,
-        "S": 1.1,
-        "K": 0.7,
-        "P": 0.6
-    }
-
-    mult_pos = position_multiplier.get(position, 1.0)
-
-
-
-    value = base_cap * salary_percentage * mult_pos 
-
-    return int(max(1_000_000, value))
 def apply_offers_to_all_players():
     teams = pandas.read_csv("Teams/team_info.csv", sep=";")["Team"]
     teams_rosters = pandas.read_csv("Rosters/full_roster.csv")
@@ -394,59 +315,5 @@ def get_number_of_needed_players(team):
     return 53 - n
 
 
-
-def resigning_players(team):
-    roster_table = pandas.read_csv("Rosters/roster_table.csv")
-    team_info = pandas.read_csv("Teams/team_info.csv", sep=";")
-    players_df = pandas.read_csv("Players/all_players_ratings.csv")
-    full_roster = pandas.read_csv("Rosters/full_roster.csv")
-    contracts = pandas.read_csv("Rosters/contracts.csv")
-    
-    team_info['index'] = team_info.index
-    teams_needs = pandas.read_csv("Teams/team_needs.csv")
-    team_info = team_info.loc[team_info['Team'] == team,'index'].values[0]
-    team_player_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
-    upcoming_fa = roster_table[(roster_table['contract'] == 1) & (roster_table['team'] == team_info)]
-    for index, row in upcoming_fa.iterrows():
-        
-        playerid = row['player']
-        
-        players_df_tmp = players_df[players_df['player_id'] == playerid]
-        full_roster_tmp = full_roster[full_roster['player_id'] != playerid]
-        
-        full_roster_tmp.to_csv("Rosters/full_roster.csv",index = False)
-        
-        team_needs_generate.main()
-        create_full_table()
-        
-        fa_position = players_df.loc[players_df['player_id'] == playerid,"position"]
-        need = teams_needs.loc[teams_needs['Team'] == team, fa_position]
-        
-        team_player_eval_tmp = team_player_eval[team_player_eval['Team'] == team]
-        team_player_eval_tmp = team_player_eval_tmp[team_player_eval_tmp['Player'] == players_df_tmp.iloc[0]['name']]
-        
-
-        offer = calculate_offer(players_df_tmp.iloc[0]['name'], team, need=need.iloc[0][fa_position].values[0])
-        print(offer)
-        print(expectation)
-        expectation = calculate_market_value(players_df_tmp.iloc[0]['name']) * 0.75
-        
-        if offer > expectation:
-            print(playerid)
-            print("RESIGNED")
-            new_roster = roster_table[roster_table['player']!= playerid]
-            new_roster.loc[new_roster.shape[0]] = [team_info,playerid, random.randint(2,6)]
-            new_contracts = contracts[contracts['Player'] != playerid]
-            new_contracts.loc[new_contracts.shape[0]] = [team_info,playerid,offer]
-            new_roster.to_csv("Rosters/roster_table.csv", index = False)
-            new_contracts.to_csv("Rosters/contracts.csv", index = False)
-            create_full_table()
             
 
-def resign_players_all_team():
-    team_info = pandas.read_csv("Teams/team_info.csv", sep=";")
-    teams = team_info['Team'].tolist()
-
-    # Ajuste max_workers selon ton CPU (4–8 est souvent optimal)
-    with ThreadPoolExecutor(max_workers=8) as executor:
-        executor.map(resigning_players, teams)

@@ -1,3 +1,65 @@
-coaches
-players trades ( type of tradable players : overpriced, not needed, contract expiring)
-players re-signing
+ROAD MAP
+========
+
+RESTE À FAIRE
+-------------
+c) mode scénario : scenario presets (awful team to rebuild, star qb out for the season at week 4, three-peat opportunity)
+   -> s'appuie sur Game/presets.py (un scénario = un preset "template" avec des données modifiées) et sur le propriétaire
+      (Game/career.py : objectif de victoires et patience déjà en place, à brancher sur un objectif de scénario).
+b) coaches attributes and philosophy
+   (déjà en place : les coachs influencent le développement des jeunes ; à ajouter : adéquation schéma/joueurs,
+   effet sur la forme et la guérison, remplacements en cours de saison)
+d) game week : monday : gameplanning. Tuesday to Friday : practices
+   (blessures, forme, composition et stats existent : brancher fatigue, entraînement, plan de match)
+e) Deepen match engine
+   Déjà fait : calibrage sur la NFL (4,4 yards/course, 66 % de passes réussies, ~22 points/équipe) et statistiques par
+   joueur. À faire : sacks, interceptions, fumbles, pénalités, passes longues, 2 points, équipes spéciales (retours),
+   météo/domicile, tenir compte de la composition des défenseurs (pas seulement des titulaires).
+Contrats NFL (suite du point 4) : restructuration, option de 5e année des rookies, report du cap non utilisé par équipe
+   (le plafond est aujourd'hui commun à toutes les équipes ; il faut un plafond par équipe pour le report).
+Propriétaire / carrière (suite du point 7) : Hall of Fame des joueurs, records de la ligue, plusieurs objectifs (finances,
+   popularité), variantes de scénarios.
+Trading block : offres de joueurs contre joueurs (aujourd'hui l'IA paie en picks) ; trades à 3 équipes.
+Effectif : l'IA n'utilise pas encore l'IR ni l'équipe d'entraînement ; pas de "claims" de joueurs coupés ; les joueurs de
+   l'équipe d'entraînement ne peuvent pas être débauchés.
+
+DETTE / QUALITÉ
+---------------
+- Interface : fichier unique Game/ui/index.html (~900 lignes) ; à découper en modules JS si elle grossit encore.
+  Elle n'est pas testée automatiquement (pas de navigateur dans la boucle) : ajouter des tests de bout en bout avec un
+  navigateur sans tête.
+- Les anciens tests Tests/test_nfl_draft.py, test_roster_table.py et Tests/Datasets sont des copies de l'ancien pipeline :
+  à supprimer ou à brancher sur les nouveaux modules.
+- Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent encore la ligue initiale avec
+  l'ancienne échelle de salaires (repassés à l'échelle NFL au démarrage par Game/lifecycle.ensure_economy) : à migrer
+  vers Game/economy.py.
+- Le test de santé de la ligue (python -m Game.league_health N) existe ; il n'a été lancé que sur 3 saisons. À lancer sur
+  20 saisons (plusieurs heures) et à brancher sur une alerte régulière.
+- Des processus Python d'anciens tests peuvent rester ouverts (Game.server sur les ports 8765 et 8791 à 8796) : à fermer.
+
+FAIT
+----
+- Génération des joueurs, potentiel, normalisation de fin d'année par poste, archivage des joueurs sans contrat.
+- Scouting par équipe, production universitaire (vraies universités), busts / gems organiques, besoins par poste.
+- Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft
+  avec chrono réaliste, offres de l'IA (sans spam), échanges de picks et de joueurs, saison semaine par semaine, deadline,
+  prolongations pendant la saison, blessures, forme, presets / sauvegardes.
+- Économie calée sur la NFL (plafond 279,2 M$ en 2025, +7 %/an, barème par poste, rookies) ; mode win now / rebuild ;
+  coupures avec masse salariale morte ; équipes IA ramenées sous le plafond avant la saison.
+- 1. Statistiques par joueur dans le moteur de match (passe, course, réception, plaquages, field goals), leaders de la saison,
+     trophées (MVP, meilleur attaquant, meilleur défenseur, rookie de l'année), infobulle avec la ligne de stats, forme mesurée
+     sur les vraies stats (Game/stats.py) ; moteur de match recalibré (et 3,5 fois plus rapide).
+- 2. Test de santé de la ligue (Game/league_health.py : parité, plafond, âge, qualité, picks, dynasties, rapport CSV/PNG/texte).
+- 3. Échanges proposés par l'IA : marché des transferts (cochez « Marché »), offres spontanées, échanges entre équipes IA
+     (offseason et chaque semaine avant la deadline), liste des échanges de la ligue.
+- 4. Contrats : masse salariale morte à la coupure, franchise tag (vous et l'IA), conformité au plafond.
+- 5. Composition (depth chart) par poste : le moteur de match aligne vos titulaires.
+- 6. Liste des blessés (IR), équipe d'entraînement (16 places), effectif d'intersaison à 90 joueurs puis coupes à 53.
+- 7. Propriétaire : objectif de victoires, patience, verdict, licenciement avec offres d'autres équipes, historique de carrière.
+- a) Page de progression : évaluation avant / après de vos joueurs par vos scouts (onglet Re-signatures).
+- Simulation sans interface (Game/headless.py) qui réutilise le code du jeu ; draft automatique = même moteur que la draft du jeu.
+- Échelle de notes étalée (Players/spread.py : moyenne ~74, écart-type ~6,5, migration automatique des anciennes données ;
+  le moteur de match reste calé sur l'ancienne échelle). Free agency : signatures résolues en fin de semaine. Draft : échange
+  proposé à l'équipe à l'horloge. Roster fill après la draft (agents libres restants, coupes, puis saison).
+- 232 tests (environ 2 min), à lancer avec :
+  python -m unittest Tests.test_trading Tests.test_draft_clock Tests.test_draft_session Tests.test_player_trading Tests.test_team_mode Tests.test_presets Tests.test_trade_windows Tests.test_contracts Tests.test_free_agency Tests.test_economy Tests.test_player_status Tests.test_stats Tests.test_league_health Tests.test_depth_chart Tests.test_roster_flags Tests.test_career Tests.test_progression_report Tests.test_season_flow Tests.test_spread Tests.test_ui_smoke

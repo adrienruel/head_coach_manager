@@ -1,0 +1,392 @@
+"""
+Re-signatures et free agency par enchères hebdomadaires.
+
+Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
+"""
+import zlib
+import numpy as np
+import pandas as pd
+from Game import economy
+from Game import free_agency as FA
+from Game.core import DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, teams_info, write_save
+
+
+def resign_candidates(save):
+    ti = save["team_index"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    mine = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]
+    ask = market(save, ratings)
+    ev = _eval_for_team(save["team"])
+    df = mine.merge(ratings[["player_id", "name", "position", "age", "exp"]], left_on="player", right_on="player_id")
+    df = df.merge(ct[ct["Team"] == ti][["Player", "Offer"]], left_on="player", right_on="Player", how="left")
+    df["ask"] = df["player_id"].map(ask)
+    df["grade"] = df["player_id"].map(ev["Grade"]).round(1)
+    df["potential"] = df["player_id"].map(ev["Potential Grade"]).round(1)
+    df["resigned"] = df["player_id"].isin(save.get("resigned", []))
+    df = df.rename(columns={"Offer": "salary"})
+    prices = _tag_prices(save, ratings, ask)
+    df["tag_price"] = [economy.franchise_tag_price(prices.get(pos, []), a) for pos, a in zip(df["position"], df["ask"])]
+    out = _fmt(df[["player_id", "name", "position", "age", "exp", "grade", "potential", "salary", "ask", "resigned", "tag_price"]]
+               .sort_values("ask", ascending=False))
+    return {"players": out, "tag_used": bool(save.get("tag_used"))}
+
+
+def _tag_prices(save, ratings, ask):
+    """Salaires les plus élevés (prix de marché) par poste parmi les joueurs de référence : base du franchise tag."""
+    ref = ratings[ratings["player_id"].isin(set(save.get("market_ref", [])))]
+    return {pos: sorted(ask.reindex(g["player_id"]).dropna().tolist(), reverse=True)[:economy.TAG_TOP_N]
+            for pos, g in ref.groupby("position")}
+
+
+def tag_player(save, player_id):
+    """Franchise tag : un joueur en fin de contrat est retenu un an à un salaire élevé ; un seul tag par intersaison."""
+    if save.get("phase") != "resign":
+        raise ValueError("Le franchise tag se pose pendant les re-signatures.")
+    if save.get("tag_used"):
+        raise ValueError("Vous avez déjà utilisé votre franchise tag cette année.")
+    ti = save["team_index"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    if rt[(rt["team"] == ti) & (rt["player"] == player_id) & (rt["contract"] <= 1)].empty:
+        raise ValueError("Ce joueur n'est pas en fin de contrat dans votre effectif.")
+    ask = market(save, ratings)
+    position = ratings.set_index("player_id").loc[player_id, "position"]
+    price = economy.franchise_tag_price(_tag_prices(save, ratings, ask).get(position, []), ask[player_id])
+    expiring = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]["player"]
+    committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring)]["Offer"].sum()
+    if committed + price > save["cap"]:
+        return {"accepted": False, "price": price, "reason": "Vous n'avez pas assez de marge sous le plafond pour ce tag."}
+    _commit(ti, player_id, price, 2)                    # 1 an (décompté une fois au changement d'année)
+    save.setdefault("resigned", []).append(player_id)
+    save.setdefault("tagged", []).append(player_id)
+    save["tag_used"] = True
+    write_save(save)
+    return {"accepted": True, "price": price}
+
+
+def offer_resign(save, player_id, salary, years):
+    ti = save["team_index"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    row = rt[(rt["team"] == ti) & (rt["player"] == player_id) & (rt["contract"] <= 1)]
+    if row.empty:
+        raise ValueError("Ce joueur n'est pas en fin de contrat dans votre effectif.")
+    ask = float(market(save, ratings)[player_id])
+    salary, years = int(salary), int(years)
+    if not 1 <= years <= 5:
+        raise ValueError("Durée entre 1 et 5 ans.")
+    expiring_ids = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]["player"]
+    committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring_ids)]["Offer"].sum()
+    if committed + salary > save["cap"]:
+        return {"accepted": False, "reason": "Vous n'avez pas assez de marge sous le plafond.", "ask": ask}
+    if salary < ask * 0.97:
+        return {"accepted": False, "reason": f"Offre insuffisante : le joueur demande environ {ask:,.0f} $.".replace(",", " "), "ask": ask}
+    _commit(ti, player_id, salary, years + 1)
+    save.setdefault("resigned", []).append(player_id)
+    write_save(save)
+    return {"accepted": True, "ask": ask}
+
+
+def finish_resign(save):
+    """Les équipes IA re-signent leurs joueurs, puis les contrats avancent d'un an et les non-signés partent."""
+    import Rosters.rosters_functions as rf
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    ev = pd.read_csv("Teams/team_players_evaluation.csv")
+    teams = teams_info()
+    cap = save["cap"]
+    ask = market(save, ratings)
+    tag_prices = _tag_prices(save, ratings, ask)
+    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    pos = ratings.set_index("player_id")["position"]
+    rng = np.random.default_rng()
+    new_rows, new_ct, kept_expiring = [], [], set()
+
+    for ti, team in enumerate(teams["Team"]):
+        if ti == save["team_index"]:
+            continue
+        ev_t = ev[ev["Team"] == team].drop_duplicates("player_id").set_index("player_id") if "player_id" in ev.columns else None
+        team_rt = rt[rt["team"] == ti]
+        under_contract = team_rt[team_rt["contract"] > 1]
+        committed = ct[(ct["Team"] == ti) & ct["Player"].isin(under_contract["player"])]["Offer"].sum()
+        expiring = team_rt[team_rt["contract"] <= 1]
+        scored = []
+        for pid in expiring["player"]:
+            scored.append((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0, pid))
+        if len(expiring) and rng.random() < 0.4:                     # franchise tag sur le joueur le plus cher à garder
+            star = max(expiring["player"], key=lambda p: float(ask.get(p, 0)))
+            price = economy.franchise_tag_price(tag_prices.get(pos.get(star), []), ask[star])
+            if committed + price <= cap:
+                committed += price
+                new_rows.append([ti, star, 2])
+                new_ct.append([ti, star, price])
+                kept_expiring.add(star)
+                scored = [x for x in scored if x[1] != star]
+        for grade_val, pid in sorted(scored, reverse=True):
+            position = pos.get(pid)
+            if position is None:
+                continue
+            same_pos = [g for g, p2 in scored if pos.get(p2) == position]
+            depth_ok = sum(1 for g in same_pos if g > grade_val) < int(minimum.loc[position, "for_ratings"]) + 1
+            price = float(ask[pid]) * rng.uniform(0.95, 1.05)
+            if depth_ok and committed + price <= cap:
+                committed += price
+                new_rows.append([ti, pid, int(rng.integers(2, 6)) + 1])
+                new_ct.append([ti, pid, int(price)])
+                kept_expiring.add(pid)
+
+    if kept_expiring:
+        rt = rt[~rt["player"].isin(kept_expiring)]
+        ct = ct[~ct["Player"].isin(kept_expiring)]
+        rt = pd.concat([rt, pd.DataFrame(new_rows, columns=rt.columns)], ignore_index=True)
+        ct = pd.concat([ct, pd.DataFrame(new_ct, columns=ct.columns)], ignore_index=True)
+        rt.to_csv("Rosters/roster_table.csv", index=False)
+        ct.to_csv("Rosters/contracts.csv", index=False)
+
+    rf.update_contracts()          # -1 an pour tous, les contrats arrivés à 0 partent sur le marché
+    ct = pd.read_csv("Rosters/contracts.csv")                    # la masse salariale morte de la saison est soldée
+    ct[~ct["Player"].astype(str).str.startswith(DEAD_PREFIX)].to_csv("Rosters/contracts.csv", index=False)
+    save["tagged"], save["tag_used"] = [], False
+    save["phase"] = "free_agency"
+    _fa_init(save)
+    write_save(save)
+
+
+def _fa_init(save):
+    """Ouvre la free agency : les meilleurs agents libres arrivent avec leur prix minimum (au-dessus de leur valeur)."""
+    FA.MIN_SALARY = economy.min_salary(save["year"])
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    market_values_ = market(save, ratings)
+    pool = ratings[~ratings["player_id"].isin(rt["player"])].copy()
+    pool["market"] = pool["player_id"].map(market_values_)
+    pool = pool.sort_values("market", ascending=False)
+    rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}".encode()))
+    asking = {}
+    n = len(pool)
+    for rank, (pid, m) in enumerate(zip(pool["player_id"], pool["market"])):
+        if rank < FA.POOL_SIZE:
+            asking[pid] = FA.initial_asking(float(m), rank / FA.POOL_SIZE, rng)
+        else:
+            asking[pid] = float(max(FA.MIN_SALARY, round(m * 0.9, -3)))      # hors enchères : prix fixe
+    save["fa"] = {"week": 1, "weeks": FA.FA_WEEKS, "asking": asking, "initial": dict(asking), "auction": list(pool["player_id"][:FA.POOL_SIZE]),
+                  "bids": {}, "last": None, "over": False}
+
+
+def _fa_over(save, fa):
+    """La période d'enchères est terminée (ou on est déjà après : « roster fill » de l'avant-saison)."""
+    return bool(fa["over"]) or save["phase"] != "free_agency"
+
+
+def _fa(save):
+    if not save.get("fa"):
+        _fa_init(save)
+    return save["fa"]
+
+
+def free_agents(save, position=None, search=None, limit=300):
+    fa = _fa(save)
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    pool = ratings[~ratings["player_id"].isin(rt["player"])].copy()
+    mk = market(save, ratings)
+    pool["market"] = pool["player_id"].map(mk)
+    pool["asking"] = pool["player_id"].map(fa["asking"]).fillna(pool["market"] * 0.9)
+    pool["initial"] = pool["player_id"].map(fa["initial"]).fillna(pool["asking"])
+    pool["auction"] = pool["player_id"].isin(set(fa["auction"]))
+    ev = _eval_for_team(save["team"])
+    pool["my_grade"] = pool["player_id"].map(ev["Grade"]).round(1)
+    pool["my_potential"] = pool["player_id"].map(ev["Potential Grade"]).round(1)
+    bids = fa["bids"]
+    pool["bid"] = pool["player_id"].map(lambda p: bids[p]["max"] if p in bids else None)
+    pool["bid_years"] = pool["player_id"].map(lambda p: bids[p]["years"] if p in bids else None)
+    if position:
+        pool = pool[pool["position"] == position]
+    if search:
+        pool = pool[pool["name"].str.contains(search, case=False, na=False)]
+    pool = pool.sort_values("market", ascending=False).head(limit)
+    cols = ["player_id", "name", "position", "age", "exp", "my_grade", "my_potential", "market", "asking", "initial", "auction", "bid", "bid_years"]
+    return {"week": fa["week"], "weeks": fa["weeks"], "over": _fa_over(save, fa), "last": fa["last"],
+            "reserved": float(sum(b["max"] for b in bids.values())), "pending": len(bids),
+            "players": _fmt(pool[cols])}
+
+
+def place_fa_bid(save, player_id, max_salary, years):
+    """Offre maximale (enchère à procuration) : vous payez le prix minimum du joueur ou la 2e meilleure offre + 2 %."""
+    fa = _fa(save)
+    if _fa_over(save, fa):
+        raise ValueError("La période d'enchères est terminée : signez directement le joueur à son prix.")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    if (rt["player"] == player_id).any():
+        raise ValueError("Ce joueur est déjà sous contrat.")
+    max_salary, years = int(max_salary), int(years)
+    if not 1 <= years <= 5:
+        raise ValueError("Durée entre 1 et 5 ans.")
+    asking = _asking_for(save, fa, player_id)
+    if max_salary < asking:
+        return {"accepted": False, "reason": f"Sous son prix minimum ({asking:,.0f} $) : il refuserait. Il baissera ses prétentions s'il reste sans offre.".replace(",", " ")}
+    others = sum(b["max"] for pid, b in fa["bids"].items() if pid != player_id)
+    ti = save["team_index"]
+    ct = pd.read_csv("Rosters/contracts.csv")
+    payroll = float(ct[ct["Team"] == ti]["Offer"].sum())
+    if payroll + others + max_salary > save["cap"]:
+        return {"accepted": False, "reason": "Vos offres en cours (montants maximaux réservés) dépasseraient le plafond salarial."}
+    n_pending = len([p for p in fa["bids"] if p != player_id]) + 1
+    if int((rt["team"] == ti).sum()) + n_pending > OFFSEASON_ROSTER_LIMIT:
+        return {"accepted": False, "reason": "Trop d'offres pour la taille de votre effectif."}
+    fa["bids"][player_id] = {"max": max_salary, "years": years}
+    write_save(save)
+    return {"accepted": True, "asking": asking}
+
+
+def _asking_for(save, fa, player_id):
+    """Prix minimum d'un agent libre (hors enchères : 90 % de sa valeur de marché)."""
+    if player_id in fa["asking"]:
+        return float(fa["asking"][player_id])
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    return float(market(save, ratings)[player_id] * 0.9)
+
+
+def cancel_fa_bid(save, player_id):
+    fa = _fa(save)
+    fa["bids"].pop(player_id, None)
+    write_save(save)
+    return {"ok": True}
+
+
+def sign_free_agent(save, player_id, salary, years):
+    """
+    Signature directe au prix minimum : seulement une fois la période d'enchères terminée (restes du marché). Pendant la
+    free agency, toute signature passe par une offre résolue en fin de semaine, en concurrence avec les équipes IA.
+    """
+    fa = _fa(save)
+    if not _fa_over(save, fa):
+        raise ValueError("Pendant la free agency, placez une offre : le joueur signe (ou non) à la fin de la semaine.")
+    ti = save["team_index"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    if (rt["player"] == player_id).any():
+        raise ValueError("Ce joueur est déjà sous contrat.")
+    salary, years = int(salary), int(years)
+    if not 1 <= years <= 5:
+        raise ValueError("Durée entre 1 et 5 ans.")
+    asking = float(fa["asking"].get(player_id, market(save, ratings)[player_id] * 0.9))
+    reserved = sum(b["max"] for pid, b in fa["bids"].items() if pid != player_id)
+    payroll = ct[ct["Team"] == ti]["Offer"].sum()
+    if payroll + reserved + salary > save["cap"]:
+        return {"accepted": False, "reason": "Pas assez de marge sous le plafond salarial (offres en cours comprises).", "ask": asking}
+    if (rt["team"] == ti).sum() >= OFFSEASON_ROSTER_LIMIT:
+        return {"accepted": False, "reason": f"Effectif plein ({OFFSEASON_ROSTER_LIMIT} joueurs max pendant l'intersaison).", "ask": asking}
+    if salary < asking:
+        return {"accepted": False, "reason": f"Le joueur demande {asking:,.0f} $ au minimum.".replace(",", " "), "ask": asking}
+    _commit(ti, player_id, salary, years)
+    fa["bids"].pop(player_id, None)
+    fa["asking"].pop(player_id, None)
+    write_save(save)
+    return {"accepted": True, "ask": asking}
+
+
+def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
+    """État de chaque équipe IA pour les enchères : marge salariale, effectif, effectif par poste, seuils de titulaire, notes."""
+    teams = teams_info()["Team"].tolist()
+    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    pos = ratings.set_index("player_id")["position"]
+    payroll = ct.groupby("Team")["Offer"].sum().to_dict()
+    rt_pos = rt.assign(position=rt["player"].map(pos))
+    ev = ev[ev["Team"] != save["team"]]
+    ev_idx = {t: g.drop_duplicates("player_id").set_index("player_id")["Final Grade"] for t, g in ev.groupby("Team")} \
+        if "player_id" in ev.columns else {}
+    states = {}
+    for ti, team in enumerate(teams):
+        if team == save["team"] or team not in ev_idx:
+            continue
+        grades = ev_idx[team]
+        mine = rt_pos[rt_pos["team"] == ti]
+        size = len(mine)
+        counts, thresholds = {}, {}
+        for p in POSITIONS:
+            ids = mine[mine["position"] == p]["player"]
+            counts[p] = len(ids)
+            g = sorted(grades.reindex(ids).dropna().tolist(), reverse=True)
+            k = int(minimum.loc[p, "for_ratings"])
+            thresholds[p] = g[k - 1] if len(g) >= k else -1e9
+        states[team] = {"cap_room": save["cap"] - float(payroll.get(ti, 0.0)), "size": size, "counts": counts,
+                        "thresholds": thresholds, "minimum": {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS},
+                        "starters": {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS},
+                        "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY,
+                        "grades": {pid: float(grades[pid]) for pid in fa_ids if pid in grades.index}}
+    return states
+
+
+def advance_fa_week(save):
+    """Résout la semaine d'enchères en cours : signatures IA et vôtres, baisse des prétentions des invendus."""
+    fa = _fa(save)
+    if fa["over"]:
+        raise ValueError("La free agency est terminée.")
+    week = fa["week"]
+    FA.MIN_SALARY = economy.min_salary(save["year"])
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    ev = pd.read_csv("Teams/team_players_evaluation.csv")
+    mk = market(save, ratings)
+    signed = set(rt["player"])
+    rating_by = ratings.set_index("player_id")
+    players = []
+    for pid in list(fa["auction"]) + [p for p in fa["bids"] if p not in set(fa["auction"])]:   # + joueurs hors enchères visés par vos offres
+        if pid in signed or pid not in rating_by.index:
+            continue
+        r = rating_by.loc[pid]
+        players.append({"player_id": pid, "position": r["position"], "age": int(r["age"]), "market": float(mk[pid]),
+                        "asking": _asking_for(save, fa, pid), "true_grade": float(r["grade"])})
+    states = _fa_team_states(save, ratings, rt, ct, ev, [p["player_id"] for p in players])
+    rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}-{week}".encode()))
+    res = FA.resolve_week(players, states, fa["bids"], week, rng, user_team=save["team"])
+
+    teams = teams_info()["Team"].tolist()
+    new_rt, new_ct, log = [], [], []
+    for s in res["signings"]:
+        ti = save["team_index"] if s["team"] == save["team"] else teams.index(s["team"])
+        new_rt.append([ti, s["player_id"], int(s["years"])])
+        new_ct.append([ti, s["player_id"], int(s["salary"])])
+        log.append({"player_id": s["player_id"], "name": rating_by.loc[s["player_id"], "name"],
+                    "position": rating_by.loc[s["player_id"], "position"], "team": s["team"], "salary": int(s["salary"]),
+                    "years": int(s["years"]), "bids": int(s["bids"]), "market": float(mk[s["player_id"]]),
+                    "mine": s["team"] == save["team"]})
+        fa["asking"].pop(s["player_id"], None)
+    if new_rt:
+        pd.concat([rt, pd.DataFrame(new_rt, columns=rt.columns)], ignore_index=True).to_csv("Rosters/roster_table.csv", index=False)
+        pd.concat([ct, pd.DataFrame(new_ct, columns=ct.columns)], ignore_index=True).to_csv("Rosters/contracts.csv", index=False)
+    lowered = 0
+    for pid, a in res["asking"].items():
+        if a < fa["asking"].get(pid, a):
+            lowered += 1
+        fa["asking"][pid] = a
+    user_log = []
+    for pid, r in res["user"].items():
+        user_log.append({"player_id": pid, "name": rating_by.loc[pid, "name"], **r})
+    log.sort(key=lambda x: -x["market"])
+    fa["last"] = {"week": week, "signings": log, "user": user_log, "lowered": lowered,
+                  "remaining": len([p for p in fa["auction"] if p not in signed and p not in {s["player_id"] for s in res["signings"]}])}
+    fa["bids"] = {}
+    fa["week"] = week + 1
+    fa["over"] = fa["week"] > fa["weeks"]
+    write_save(save)
+    return fa["last"]
+
+
+def finish_free_agency(save):
+    """Joue les semaines restantes (sans offres de votre part) ; retourne le nombre de signatures IA."""
+    fa = _fa(save)
+    total = 0
+    while not fa["over"]:
+        total += len(advance_fa_week(save)["signings"])
+    from Game import trade_api
+    trade_api.ai_trade_round(save, max_trades=3)           # les équipes IA s'échangent aussi des joueurs après la free agency
+    return total

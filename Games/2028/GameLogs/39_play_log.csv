@@ -1,0 +1,103 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,run,Run,Eagles,2,10,25,25,"{'Eagles': 0, 'Bills': 0}",0,11
+2,1,14:10,53,pass,Pass Complete,Eagles,3,4,25,31,"{'Eagles': 0, 'Bills': 0}",6,11
+3,1,13:17,47,pass,Pass Complete,Eagles,1,10,31,43,"{'Eagles': 0, 'Bills': 0}",12,11
+4,1,12:30,41,pass,Pass Complete,Eagles,2,3,43,50,"{'Eagles': 0, 'Bills': 0}",7,10
+5,1,11:49,50,pass,Pass Complete,Eagles,3,1,50,52,"{'Eagles': 0, 'Bills': 0}",2,22
+6,1,10:59,42,pass,Pass Complete,Eagles,1,10,52,54,"{'Eagles': 0, 'Bills': 0}",2,11
+7,1,10:17,50,pass,Pass Complete,Eagles,2,7,54,57,"{'Eagles': 0, 'Bills': 0}",3,11
+8,1,09:27,49,run,Run,Eagles,3,3,57,61,"{'Eagles': 0, 'Bills': 0}",4,11
+9,1,08:38,30,run,Run,Eagles,1,10,61,69,"{'Eagles': 0, 'Bills': 0}",8,11
+10,1,08:08,36,pass,Pass Complete,Eagles,1,10,69,83,"{'Eagles': 0, 'Bills': 0}",14,10
+11,1,07:32,31,run,Run,Eagles,2,8,83,85,"{'Eagles': 0, 'Bills': 0}",2,11
+12,1,07:01,9,pass,Pass Incomplete,Eagles,3,8,85,85,"{'Eagles': 0, 'Bills': 0}",0,12
+13,1,06:52,43,run,Run,Eagles,4,2,85,91,"{'Eagles': 0, 'Bills': 0}",6,11
+14,1,06:09,32,run,Run,Eagles,1,10,91,97,"{'Eagles': 0, 'Bills': 0}",6,12
+15,1,05:37,50,run,Run,Eagles,1,10,97,25,"{'Eagles': 7, 'Bills': 0}",3,11
+16,1,04:47,45,run,Run,Bills,2,7,25,28,"{'Eagles': 7, 'Bills': 0}",3,11
+17,1,04:02,50,run,Run,Bills,3,2,28,33,"{'Eagles': 7, 'Bills': 0}",5,12
+18,1,03:12,6,pass,Pass Incomplete,Bills,4,2,33,33,"{'Eagles': 7, 'Bills': 0}",0,12
+19,1,03:06,38,pass,Pass Complete,Bills,1,10,33,43,"{'Eagles': 7, 'Bills': 0}",10,11
+20,1,02:28,38,pass,Pass Complete,Bills,2,6,43,47,"{'Eagles': 7, 'Bills': 0}",4,11
+21,1,01:50,49,pass,Pass Complete (Big Play),Bills,1,10,47,81,"{'Eagles': 7, 'Bills': 0}",34,11
+22,1,01:01,37,run,Run,Bills,1,10,81,91,"{'Eagles': 7, 'Bills': 0}",10,11
+23,1,00:24,54,pass,Pass Complete,Bills,1,10,91,25,"{'Eagles': 7, 'Bills': 7}",11,11
+24,2,15:00,36,run,Run,Eagles,2,5,25,30,"{'Eagles': 7, 'Bills': 7}",5,11
+25,2,14:24,10,pass,Pass Incomplete,Eagles,3,5,30,30,"{'Eagles': 7, 'Bills': 7}",0,11
+26,2,14:14,7,pass,Pass Incomplete,Eagles,4,5,30,30,"{'Eagles': 7, 'Bills': 7}",0,11
+27,2,14:07,10,punt,Punt Touchback,Eagles,1,10,30,20,"{'Eagles': 7, 'Bills': 7}",0,12
+28,2,13:57,37,pass,Pass Complete,Bills,1,10,20,34,"{'Eagles': 7, 'Bills': 7}",14,11
+29,2,13:20,5,pass,Pass Incomplete,Bills,2,10,34,34,"{'Eagles': 7, 'Bills': 7}",0,11
+30,2,13:15,47,run,Run,Bills,3,2,34,42,"{'Eagles': 7, 'Bills': 7}",8,10
+31,2,12:28,50,run,Run,Bills,1,10,42,47,"{'Eagles': 7, 'Bills': 7}",5,22
+32,2,11:38,45,run,Run,Bills,1,10,47,57,"{'Eagles': 7, 'Bills': 7}",10,11
+33,2,10:53,48,pass,Pass Complete,Bills,2,5,57,62,"{'Eagles': 7, 'Bills': 7}",5,11
+34,2,10:05,50,run,Run,Bills,1,10,62,69,"{'Eagles': 7, 'Bills': 7}",7,11
+35,2,09:15,36,run,Run,Bills,2,9,69,70,"{'Eagles': 7, 'Bills': 7}",1,11
+36,2,08:39,40,pass,Pass Complete,Bills,1,10,70,79,"{'Eagles': 7, 'Bills': 7}",9,11
+37,2,07:59,44,run,Run,Bills,2,9,79,80,"{'Eagles': 7, 'Bills': 7}",1,10
+38,2,07:15,51,pass,Pass Complete,Bills,3,2,80,87,"{'Eagles': 7, 'Bills': 7}",7,11
+39,2,06:24,36,run,Run,Bills,1,10,87,89,"{'Eagles': 7, 'Bills': 7}",2,11
+40,2,05:48,5,pass,Pass Incomplete,Bills,2,10,89,89,"{'Eagles': 7, 'Bills': 7}",0,11
+41,2,05:43,53,pass,Pass Complete,Bills,3,4,89,95,"{'Eagles': 7, 'Bills': 7}",6,11
+42,2,04:50,30,run,Run,Bills,4,2,95,97,"{'Eagles': 7, 'Bills': 7}",2,11
+43,2,04:20,46,run,Run,Bills,1,10,97,3,"{'Eagles': 7, 'Bills': 7}",0,11
+44,2,03:34,34,run,Run,Eagles,2,7,3,6,"{'Eagles': 7, 'Bills': 7}",3,11
+45,2,03:00,46,pass,Pass Complete,Eagles,1,10,6,17,"{'Eagles': 7, 'Bills': 7}",11,11
+46,2,02:14,8,pass,Pass Incomplete,Eagles,2,10,17,17,"{'Eagles': 7, 'Bills': 7}",0,10
+47,2,02:06,35,run,Run,Eagles,3,5,17,22,"{'Eagles': 7, 'Bills': 7}",5,11
+48,2,01:31,10,pass,Pass Incomplete,Eagles,4,5,22,22,"{'Eagles': 7, 'Bills': 7}",0,11
+49,2,01:21,7,punt,Punt Touchback,Eagles,1,10,22,20,"{'Eagles': 7, 'Bills': 7}",0,11
+50,2,01:14,41,pass,Pass Complete,Bills,2,10,20,20,"{'Eagles': 7, 'Bills': 7}",0,10
+51,2,00:33,39,run,Run,Bills,3,4,20,26,"{'Eagles': 7, 'Bills': 7}",6,11
+52,3,15:00,45,run,Run,Bills,1,10,26,32,"{'Eagles': 7, 'Bills': 7}",6,11
+53,3,14:15,39,pass,Pass Complete (Big Play),Bills,1,10,32,72,"{'Eagles': 7, 'Bills': 7}",40,11
+54,3,13:36,34,run,Run,Bills,2,2,72,80,"{'Eagles': 7, 'Bills': 7}",8,11
+55,3,13:02,53,pass,Pass Complete,Bills,1,10,80,93,"{'Eagles': 7, 'Bills': 7}",13,22
+56,3,12:09,42,run,Run,Bills,2,4,93,99,"{'Eagles': 7, 'Bills': 7}",6,11
+57,3,11:27,40,run,Run,Bills,1,10,99,25,"{'Eagles': 7, 'Bills': 14}",1,12
+58,3,10:47,45,run,Run,Eagles,2,6,25,29,"{'Eagles': 7, 'Bills': 14}",4,11
+59,3,10:02,7,pass,Pass Incomplete,Eagles,3,6,29,29,"{'Eagles': 7, 'Bills': 14}",0,11
+60,3,09:55,43,run,Run,Eagles,4,1,29,34,"{'Eagles': 7, 'Bills': 14}",5,12
+61,3,09:12,42,run,Run,Eagles,1,10,34,47,"{'Eagles': 7, 'Bills': 14}",13,11
+62,3,08:30,7,pass,Pass Incomplete,Eagles,2,10,47,47,"{'Eagles': 7, 'Bills': 14}",0,10
+63,3,08:23,35,run,Run,Eagles,3,8,47,49,"{'Eagles': 7, 'Bills': 14}",2,10
+64,3,07:48,45,pass,Pass Complete (Big Play),Eagles,1,10,49,75,"{'Eagles': 7, 'Bills': 14}",26,11
+65,3,07:03,47,pass,Pass Complete (Big Play),Eagles,1,10,75,91,"{'Eagles': 7, 'Bills': 14}",16,11
+66,3,06:16,40,pass,Pass Complete,Eagles,1,10,91,25,"{'Eagles': 14, 'Bills': 14}",10,10
+67,3,05:36,55,pass,Pass Complete,Bills,1,10,25,38,"{'Eagles': 14, 'Bills': 14}",13,11
+68,3,04:41,41,pass,Pass Complete,Bills,2,7,38,41,"{'Eagles': 14, 'Bills': 14}",3,11
+69,3,04:00,33,run,Run,Bills,3,3,41,45,"{'Eagles': 14, 'Bills': 14}",4,12
+70,3,03:27,9,pass,Pass Incomplete,Bills,4,3,45,45,"{'Eagles': 14, 'Bills': 14}",0,22
+71,3,03:18,5,punt,Punt Touchback,Bills,1,10,45,20,"{'Eagles': 14, 'Bills': 14}",0,12
+72,3,03:13,40,pass,Pass Complete,Eagles,2,8,20,22,"{'Eagles': 14, 'Bills': 14}",2,11
+73,3,02:33,48,pass,Pass Complete,Eagles,1,10,22,37,"{'Eagles': 14, 'Bills': 14}",15,12
+74,3,01:45,45,pass,Pass Complete,Eagles,1,10,37,55,"{'Eagles': 14, 'Bills': 14}",18,10
+75,3,01:00,5,pass,Pass Incomplete,Eagles,2,10,55,55,"{'Eagles': 14, 'Bills': 14}",0,11
+76,3,00:55,7,pass,Pass Incomplete,Eagles,3,10,55,55,"{'Eagles': 14, 'Bills': 14}",0,11
+77,3,00:48,45,run,Run,Eagles,4,7,55,58,"{'Eagles': 14, 'Bills': 14}",3,10
+78,3,00:03,7,kick,Field Goal Good,Eagles,1,10,58,25,"{'Eagles': 17, 'Bills': 14}",0,11
+79,4,15:00,47,run,Run,Bills,2,5,25,30,"{'Eagles': 17, 'Bills': 14}",5,10
+80,4,14:13,39,run,Run,Bills,3,3,30,32,"{'Eagles': 17, 'Bills': 14}",2,11
+81,4,13:34,35,run,Run,Bills,1,10,32,42,"{'Eagles': 17, 'Bills': 14}",10,11
+82,4,12:59,36,pass,Pass Complete,Bills,2,2,42,50,"{'Eagles': 17, 'Bills': 14}",8,11
+83,4,12:23,47,run,Run,Bills,3,1,50,51,"{'Eagles': 17, 'Bills': 14}",1,22
+84,4,11:36,30,run,Run,Bills,1,10,51,54,"{'Eagles': 17, 'Bills': 14}",3,22
+85,4,11:06,30,run,Run,Bills,2,10,54,54,"{'Eagles': 17, 'Bills': 14}",0,11
+86,4,10:36,9,pass,Pass Incomplete,Bills,3,10,54,54,"{'Eagles': 17, 'Bills': 14}",0,10
+87,4,10:27,52,pass,Pass Complete,Bills,1,10,54,64,"{'Eagles': 17, 'Bills': 14}",10,11
+88,4,09:35,39,run,Run,Bills,2,9,64,65,"{'Eagles': 17, 'Bills': 14}",1,10
+89,4,08:56,51,pass,Pass Complete,Bills,3,1,65,73,"{'Eagles': 17, 'Bills': 14}",8,11
+90,4,08:05,44,run,Run,Bills,1,10,73,77,"{'Eagles': 17, 'Bills': 14}",4,11
+91,4,07:21,51,pass,Pass Complete (Big Play),Bills,1,10,77,98,"{'Eagles': 17, 'Bills': 14}",21,11
+92,4,06:30,9,pass,Pass Incomplete,Bills,2,10,98,98,"{'Eagles': 17, 'Bills': 14}",0,11
+93,4,06:21,50,pass,Pass Complete,Bills,1,10,98,25,"{'Eagles': 17, 'Bills': 21}",11,11
+94,4,05:31,38,run,Run,Eagles,2,2,25,33,"{'Eagles': 17, 'Bills': 21}",8,10
+95,4,04:53,55,pass,Pass Complete,Eagles,1,10,33,35,"{'Eagles': 17, 'Bills': 21}",2,22
+96,4,03:58,52,pass,Pass Complete (Big Play),Eagles,1,10,35,57,"{'Eagles': 17, 'Bills': 21}",22,11
+97,4,03:06,10,pass,Pass Incomplete,Eagles,2,10,57,57,"{'Eagles': 17, 'Bills': 21}",0,11
+98,4,02:56,47,run,Run,Eagles,3,10,57,57,"{'Eagles': 17, 'Bills': 21}",0,10
+99,4,02:09,45,run,Run,Eagles,4,6,57,61,"{'Eagles': 17, 'Bills': 21}",4,11
+100,4,01:24,8,kick,Field Goal Missed,Eagles,1,10,61,25,"{'Eagles': 17, 'Bills': 21}",0,11
+101,4,01:16,35,run,Run,Bills,2,4,25,31,"{'Eagles': 17, 'Bills': 21}",6,10
+102,4,00:41,44,run,Run,Bills,1,10,31,40,"{'Eagles': 17, 'Bills': 21}",9,11

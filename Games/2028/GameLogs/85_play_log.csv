@@ -1,0 +1,114 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,8,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 0, 'Titans': 0}",0,11
+2,1,14:52,35,run,Run,Browns,3,8,25,27,"{'Browns': 0, 'Titans': 0}",2,11
+3,1,14:17,6,pass,Pass Incomplete,Browns,4,8,27,27,"{'Browns': 0, 'Titans': 0}",0,11
+4,1,14:11,7,punt,Punt Touchback,Browns,1,10,27,20,"{'Browns': 0, 'Titans': 0}",0,11
+5,1,14:04,9,pass,Pass Incomplete,Titans,2,10,20,20,"{'Browns': 0, 'Titans': 0}",0,11
+6,1,13:55,44,run,Run,Titans,3,6,20,24,"{'Browns': 0, 'Titans': 0}",4,11
+7,1,13:11,48,run,Run,Titans,4,4,24,26,"{'Browns': 0, 'Titans': 0}",2,11
+8,1,12:23,10,punt,Punt Touchback,Titans,1,10,26,20,"{'Browns': 0, 'Titans': 0}",0,11
+9,1,12:13,7,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 0, 'Titans': 0}",0,10
+10,1,12:06,36,pass,Pass Complete,Browns,1,10,20,34,"{'Browns': 0, 'Titans': 0}",14,11
+11,1,11:30,45,run,Run,Browns,2,3,34,41,"{'Browns': 0, 'Titans': 0}",7,10
+12,1,10:45,5,pass,Pass Incomplete,Browns,3,3,41,41,"{'Browns': 0, 'Titans': 0}",0,11
+13,1,10:40,39,run,Run,Browns,1,10,41,44,"{'Browns': 0, 'Titans': 0}",3,12
+14,1,10:01,37,run,Run,Browns,2,8,44,46,"{'Browns': 0, 'Titans': 0}",2,10
+15,1,09:24,52,pass,Pass Complete,Browns,1,10,46,55,"{'Browns': 0, 'Titans': 0}",9,12
+16,1,08:32,31,run,Run,Browns,2,3,55,62,"{'Browns': 0, 'Titans': 0}",7,11
+17,1,08:01,48,pass,Pass Complete,Browns,1,10,62,67,"{'Browns': 0, 'Titans': 0}",5,12
+18,1,07:13,35,run,Run,Browns,2,2,67,75,"{'Browns': 0, 'Titans': 0}",8,11
+19,1,06:38,50,pass,Pass Complete,Browns,1,10,75,81,"{'Browns': 0, 'Titans': 0}",6,22
+20,1,05:48,43,run,Run,Browns,2,1,81,90,"{'Browns': 0, 'Titans': 0}",9,10
+21,1,05:05,10,pass,Pass Incomplete,Browns,3,1,90,90,"{'Browns': 0, 'Titans': 0}",0,11
+22,1,04:55,32,run,Run,Browns,1,10,90,91,"{'Browns': 0, 'Titans': 0}",1,11
+23,1,04:23,10,pass,Pass Incomplete,Browns,2,10,91,91,"{'Browns': 0, 'Titans': 0}",0,11
+24,1,04:13,10,pass,Pass Incomplete,Browns,3,10,91,91,"{'Browns': 0, 'Titans': 0}",0,10
+25,1,04:03,46,run,Run,Browns,1,10,91,25,"{'Browns': 7, 'Titans': 0}",12,10
+26,1,03:17,47,pass,Pass Complete,Titans,1,10,25,40,"{'Browns': 7, 'Titans': 0}",15,10
+27,1,02:30,43,run,Run,Titans,2,6,40,44,"{'Browns': 7, 'Titans': 0}",4,11
+28,1,01:47,7,pass,Pass Incomplete,Titans,3,6,44,44,"{'Browns': 7, 'Titans': 0}",0,11
+29,1,01:40,32,run,Run,Titans,4,7,44,43,"{'Browns': 7, 'Titans': 0}",-1,11
+30,1,01:08,10,punt,Punt Touchback,Titans,1,10,43,20,"{'Browns': 7, 'Titans': 0}",0,11
+31,1,00:58,38,run,Run,Browns,2,4,20,26,"{'Browns': 7, 'Titans': 0}",6,11
+32,1,00:20,51,pass,Pass Complete,Browns,1,10,26,47,"{'Browns': 7, 'Titans': 0}",21,12
+33,2,15:00,39,run,Run,Browns,1,10,47,57,"{'Browns': 7, 'Titans': 0}",10,10
+34,2,14:21,7,pass,Pass Incomplete,Browns,2,10,57,57,"{'Browns': 7, 'Titans': 0}",0,10
+35,2,14:14,50,pass,Pass Complete,Browns,3,1,57,66,"{'Browns': 7, 'Titans': 0}",9,10
+36,2,13:24,48,pass,Pass Complete,Browns,1,10,66,78,"{'Browns': 7, 'Titans': 0}",12,12
+37,2,12:36,53,pass,Pass Complete,Browns,1,10,78,96,"{'Browns': 7, 'Titans': 0}",18,10
+38,2,11:43,48,run,Run,Browns,1,10,96,25,"{'Browns': 14, 'Titans': 0}",10,10
+39,2,10:55,50,run,Run,Titans,2,7,25,28,"{'Browns': 14, 'Titans': 0}",3,11
+40,2,10:05,52,pass,Pass Complete,Titans,3,4,28,31,"{'Browns': 14, 'Titans': 0}",3,11
+41,2,09:13,39,run,Run,Titans,1,10,31,35,"{'Browns': 14, 'Titans': 0}",4,11
+42,2,08:34,10,pass,Pass Incomplete,Titans,2,10,35,35,"{'Browns': 14, 'Titans': 0}",0,11
+43,2,08:24,6,pass,Pass Incomplete,Titans,3,10,35,35,"{'Browns': 14, 'Titans': 0}",0,11
+44,2,08:18,40,run,Run,Titans,4,6,35,39,"{'Browns': 14, 'Titans': 0}",4,11
+45,2,07:38,7,punt,Punt Touchback,Titans,1,10,39,20,"{'Browns': 14, 'Titans': 0}",0,11
+46,2,07:31,31,run,Run,Browns,2,8,20,22,"{'Browns': 14, 'Titans': 0}",2,11
+47,2,07:00,34,run,Run,Browns,3,8,22,22,"{'Browns': 14, 'Titans': 0}",0,11
+48,2,06:26,51,pass,Pass Complete,Browns,4,1,22,29,"{'Browns': 14, 'Titans': 0}",7,11
+49,2,05:35,45,run,Run,Browns,1,10,29,36,"{'Browns': 14, 'Titans': 0}",7,11
+50,2,04:50,7,pass,Pass Incomplete,Browns,2,10,36,36,"{'Browns': 14, 'Titans': 0}",0,10
+51,2,04:43,33,run,Run,Browns,3,2,36,44,"{'Browns': 14, 'Titans': 0}",8,11
+52,2,04:10,44,run,Run,Browns,1,10,44,52,"{'Browns': 14, 'Titans': 0}",8,22
+53,2,03:26,8,pass,Pass Incomplete,Browns,2,10,52,52,"{'Browns': 14, 'Titans': 0}",0,10
+54,2,03:18,10,pass,Pass Incomplete,Browns,3,10,52,52,"{'Browns': 14, 'Titans': 0}",0,11
+55,2,03:08,38,pass,Pass Complete,Browns,4,10,52,52,"{'Browns': 14, 'Titans': 0}",0,11
+56,2,02:30,9,punt,Punt Touchback,Browns,1,10,52,20,"{'Browns': 14, 'Titans': 0}",0,11
+57,2,02:21,6,pass,Pass Incomplete,Titans,2,10,20,20,"{'Browns': 14, 'Titans': 0}",0,11
+58,2,02:15,37,run,Run,Titans,3,3,20,27,"{'Browns': 14, 'Titans': 0}",7,11
+59,2,01:38,48,pass,Pass Complete,Titans,1,10,27,39,"{'Browns': 14, 'Titans': 0}",12,11
+60,2,00:50,47,pass,Pass Complete (Big Play),Titans,1,10,39,76,"{'Browns': 14, 'Titans': 0}",37,11
+61,2,00:03,42,pass,Pass Complete (Big Play),Titans,1,10,76,25,"{'Browns': 14, 'Titans': 7}",39,11
+62,3,15:00,48,pass,Pass Complete,Browns,2,1,25,34,"{'Browns': 14, 'Titans': 7}",9,10
+63,3,14:12,6,pass,Pass Incomplete,Browns,3,1,34,34,"{'Browns': 14, 'Titans': 7}",0,11
+64,3,14:06,35,pass,Pass Complete,Browns,1,10,34,41,"{'Browns': 14, 'Titans': 7}",7,12
+65,3,13:31,48,pass,Pass Complete,Browns,1,10,41,52,"{'Browns': 14, 'Titans': 7}",11,11
+66,3,12:43,40,pass,Pass Complete,Browns,2,4,52,58,"{'Browns': 14, 'Titans': 7}",6,11
+67,3,12:03,47,pass,Pass Complete,Browns,1,10,58,72,"{'Browns': 14, 'Titans': 7}",14,11
+68,3,11:16,52,pass,Pass Complete,Browns,2,1,72,81,"{'Browns': 14, 'Titans': 7}",9,11
+69,3,10:24,35,run,Run,Browns,1,10,81,83,"{'Browns': 14, 'Titans': 7}",2,12
+70,3,09:49,44,run,Run,Browns,2,4,83,89,"{'Browns': 14, 'Titans': 7}",6,10
+71,3,09:05,43,pass,Pass Complete,Browns,1,10,89,98,"{'Browns': 14, 'Titans': 7}",9,11
+72,3,08:22,8,pass,Pass Incomplete,Browns,2,10,98,98,"{'Browns': 14, 'Titans': 7}",0,11
+73,3,08:14,44,run,Run,Browns,1,10,98,25,"{'Browns': 21, 'Titans': 7}",7,11
+74,3,07:30,46,pass,Pass Complete,Titans,2,3,25,32,"{'Browns': 21, 'Titans': 7}",7,10
+75,3,06:44,38,run,Run,Titans,3,3,32,32,"{'Browns': 21, 'Titans': 7}",0,11
+76,3,06:06,9,pass,Pass Incomplete,Titans,4,3,32,32,"{'Browns': 21, 'Titans': 7}",0,11
+77,3,05:57,9,punt,Punt Touchback,Titans,1,10,32,20,"{'Browns': 21, 'Titans': 7}",0,12
+78,3,05:48,31,run,Run,Browns,2,7,20,23,"{'Browns': 21, 'Titans': 7}",3,11
+79,3,05:17,36,run,Run,Browns,3,7,23,23,"{'Browns': 21, 'Titans': 7}",0,11
+80,3,04:41,5,pass,Pass Incomplete,Browns,4,7,23,23,"{'Browns': 21, 'Titans': 7}",0,11
+81,3,04:36,6,punt,Punt Touchback,Browns,1,10,23,20,"{'Browns': 21, 'Titans': 7}",0,11
+82,3,04:30,46,run,Run,Titans,2,3,20,27,"{'Browns': 21, 'Titans': 7}",7,10
+83,3,03:44,49,pass,Pass Complete,Titans,1,10,27,33,"{'Browns': 21, 'Titans': 7}",6,11
+84,3,02:55,45,run,Run,Titans,2,1,33,42,"{'Browns': 21, 'Titans': 7}",9,11
+85,3,02:10,37,pass,Pass Complete (Big Play),Titans,1,10,42,90,"{'Browns': 21, 'Titans': 7}",48,11
+86,3,01:33,43,pass,Pass Complete,Titans,1,10,90,25,"{'Browns': 21, 'Titans': 14}",11,11
+87,3,00:50,36,pass,Pass Complete,Browns,1,10,25,35,"{'Browns': 21, 'Titans': 14}",10,11
+88,3,00:14,47,pass,Pass Complete,Browns,1,10,35,48,"{'Browns': 21, 'Titans': 14}",13,11
+89,4,15:00,37,run,Run,Browns,2,4,48,54,"{'Browns': 21, 'Titans': 14}",6,10
+90,4,14:23,36,pass,Pass Complete,Browns,1,10,54,63,"{'Browns': 21, 'Titans': 14}",9,11
+91,4,13:47,44,pass,Pass Complete,Browns,2,3,63,70,"{'Browns': 21, 'Titans': 14}",7,10
+92,4,13:03,40,pass,Pass Complete,Browns,1,10,70,84,"{'Browns': 21, 'Titans': 14}",14,11
+93,4,12:23,44,pass,Pass Complete (Big Play),Browns,1,10,84,25,"{'Browns': 28, 'Titans': 14}",30,11
+94,4,11:39,47,run,Run,Titans,2,7,25,28,"{'Browns': 28, 'Titans': 14}",3,11
+95,4,10:52,45,pass,Pass Complete,Titans,1,10,28,47,"{'Browns': 28, 'Titans': 14}",19,11
+96,4,10:07,49,pass,Pass Complete,Titans,2,7,47,50,"{'Browns': 28, 'Titans': 14}",3,10
+97,4,09:18,48,run,Run,Titans,3,3,50,54,"{'Browns': 28, 'Titans': 14}",4,11
+98,4,08:30,43,run,Run,Titans,1,10,54,59,"{'Browns': 28, 'Titans': 14}",5,11
+99,4,07:47,31,run,Run,Titans,2,9,59,60,"{'Browns': 28, 'Titans': 14}",1,11
+100,4,07:16,42,run,Run,Titans,3,6,60,63,"{'Browns': 28, 'Titans': 14}",3,11
+101,4,06:34,8,pass,Pass Incomplete,Titans,4,6,63,63,"{'Browns': 28, 'Titans': 14}",0,11
+102,4,06:26,5,kick,Field Goal Missed,Titans,1,10,63,25,"{'Browns': 28, 'Titans': 14}",0,11
+103,4,06:21,38,pass,Pass Complete,Browns,2,4,25,31,"{'Browns': 28, 'Titans': 14}",6,11
+104,4,05:43,30,run,Run,Browns,1,10,31,39,"{'Browns': 28, 'Titans': 14}",8,11
+105,4,05:13,45,pass,Pass Complete,Browns,2,5,39,44,"{'Browns': 28, 'Titans': 14}",5,10
+106,4,04:28,41,run,Run,Browns,1,10,44,56,"{'Browns': 28, 'Titans': 14}",12,11
+107,4,03:47,50,pass,Pass Complete,Browns,2,1,56,65,"{'Browns': 28, 'Titans': 14}",9,11
+108,4,02:57,6,pass,Pass Incomplete,Browns,3,1,65,65,"{'Browns': 28, 'Titans': 14}",0,22
+109,4,02:51,35,pass,Pass Complete,Browns,1,10,65,74,"{'Browns': 28, 'Titans': 14}",9,11
+110,4,02:16,36,pass,Pass Complete,Browns,2,10,74,74,"{'Browns': 28, 'Titans': 14}",0,10
+111,4,01:40,41,pass,Pass Complete,Browns,1,10,74,95,"{'Browns': 28, 'Titans': 14}",21,11
+112,4,00:59,38,pass,Pass Complete,Browns,2,6,95,99,"{'Browns': 28, 'Titans': 14}",4,10
+113,4,00:21,46,run,Run,Browns,1,10,99,25,"{'Browns': 35, 'Titans': 14}",4,11

@@ -1,0 +1,101 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,run,Run,Colts,1,10,25,39,"{'Colts': 0, 'Saints': 0}",14,10
+2,1,14:20,46,pass,Pass Complete,Colts,2,5,39,44,"{'Colts': 0, 'Saints': 0}",5,11
+3,1,13:34,37,pass,Pass Complete,Colts,3,5,44,44,"{'Colts': 0, 'Saints': 0}",0,12
+4,1,12:57,38,run,Run,Colts,1,10,44,53,"{'Colts': 0, 'Saints': 0}",9,11
+5,1,12:19,44,run,Run,Colts,2,3,53,60,"{'Colts': 0, 'Saints': 0}",7,10
+6,1,11:35,54,pass,Pass Complete,Colts,1,10,60,66,"{'Colts': 0, 'Saints': 0}",6,22
+7,1,10:41,47,run,Run,Colts,2,1,66,75,"{'Colts': 0, 'Saints': 0}",9,11
+8,1,09:54,44,run,Run,Colts,1,10,75,83,"{'Colts': 0, 'Saints': 0}",8,11
+9,1,09:10,43,run,Run,Colts,2,5,83,88,"{'Colts': 0, 'Saints': 0}",5,11
+10,1,08:27,46,pass,Pass Complete,Colts,1,10,88,95,"{'Colts': 0, 'Saints': 0}",7,11
+11,1,07:41,47,run,Run,Colts,1,10,95,25,"{'Colts': 7, 'Saints': 0}",5,10
+12,1,06:54,50,pass,Pass Complete (Big Play),Saints,1,10,25,69,"{'Colts': 7, 'Saints': 0}",44,11
+13,1,06:04,51,pass,Pass Complete (Big Play),Saints,1,10,69,94,"{'Colts': 7, 'Saints': 0}",25,11
+14,1,05:13,32,run,Run,Saints,1,10,94,25,"{'Colts': 7, 'Saints': 7}",6,11
+15,1,04:41,54,pass,Pass Complete,Colts,1,10,25,44,"{'Colts': 7, 'Saints': 7}",19,10
+16,1,03:47,46,run,Run,Colts,2,7,44,47,"{'Colts': 7, 'Saints': 7}",3,10
+17,1,03:01,46,pass,Pass Complete,Colts,1,10,47,60,"{'Colts': 7, 'Saints': 7}",13,11
+18,1,02:15,37,run,Run,Colts,2,5,60,65,"{'Colts': 7, 'Saints': 7}",5,10
+19,1,01:38,43,run,Run,Colts,3,1,65,69,"{'Colts': 7, 'Saints': 7}",4,11
+20,1,00:55,47,pass,Pass Complete,Colts,1,10,69,77,"{'Colts': 7, 'Saints': 7}",8,12
+21,1,00:08,51,pass,Pass Complete,Colts,2,1,77,86,"{'Colts': 7, 'Saints': 7}",9,11
+22,2,15:00,41,run,Run,Colts,1,10,86,92,"{'Colts': 7, 'Saints': 7}",6,11
+23,2,14:19,41,run,Run,Colts,2,6,92,96,"{'Colts': 7, 'Saints': 7}",4,11
+24,2,13:38,40,pass,Pass Complete,Colts,1,10,96,25,"{'Colts': 14, 'Saints': 7}",7,11
+25,2,12:58,5,pass,Pass Incomplete,Saints,2,10,25,25,"{'Colts': 14, 'Saints': 7}",0,11
+26,2,12:53,6,pass,Pass Incomplete,Saints,3,10,25,25,"{'Colts': 14, 'Saints': 7}",0,11
+27,2,12:47,9,pass,Pass Incomplete,Saints,4,10,25,25,"{'Colts': 14, 'Saints': 7}",0,10
+28,2,12:38,6,punt,Punt Touchback,Saints,1,10,25,20,"{'Colts': 14, 'Saints': 7}",0,10
+29,2,12:32,9,pass,Pass Incomplete,Colts,2,10,20,20,"{'Colts': 14, 'Saints': 7}",0,11
+30,2,12:23,9,pass,Pass Incomplete,Colts,3,10,20,20,"{'Colts': 14, 'Saints': 7}",0,11
+31,2,12:14,43,pass,Pass Complete,Colts,1,10,20,30,"{'Colts': 14, 'Saints': 7}",10,11
+32,2,11:31,53,pass,Pass Complete,Colts,2,6,30,34,"{'Colts': 14, 'Saints': 7}",4,11
+33,2,10:38,54,pass,Pass Complete (Big Play),Colts,1,10,34,63,"{'Colts': 14, 'Saints': 7}",29,11
+34,2,09:44,46,pass,Pass Complete,Colts,1,10,63,74,"{'Colts': 14, 'Saints': 7}",11,11
+35,2,08:58,41,run,Run,Colts,2,5,74,79,"{'Colts': 14, 'Saints': 7}",5,10
+36,2,08:17,33,run,Run,Colts,3,2,79,82,"{'Colts': 14, 'Saints': 7}",3,12
+37,2,07:44,36,pass,Pass Complete,Colts,1,10,82,91,"{'Colts': 14, 'Saints': 7}",9,11
+38,2,07:08,40,run,Run,Colts,2,2,91,99,"{'Colts': 14, 'Saints': 7}",8,10
+39,2,06:28,10,pass,Pass Incomplete,Colts,3,2,99,99,"{'Colts': 14, 'Saints': 7}",0,11
+40,2,06:18,49,pass,Pass Complete,Colts,1,10,99,25,"{'Colts': 21, 'Saints': 7}",12,11
+41,2,05:29,41,pass,Pass Complete,Saints,2,10,25,25,"{'Colts': 21, 'Saints': 7}",0,11
+42,2,04:48,49,pass,Pass Complete,Saints,3,2,25,33,"{'Colts': 21, 'Saints': 7}",8,11
+43,2,03:59,47,pass,Pass Complete,Saints,1,10,33,54,"{'Colts': 21, 'Saints': 7}",21,11
+44,2,03:12,42,pass,Pass Complete,Saints,1,10,54,65,"{'Colts': 21, 'Saints': 7}",11,10
+45,2,02:30,7,pass,Pass Incomplete,Saints,2,10,65,65,"{'Colts': 21, 'Saints': 7}",0,10
+46,2,02:23,40,run,Run,Saints,3,4,65,71,"{'Colts': 21, 'Saints': 7}",6,10
+47,2,01:43,37,run,Run,Saints,4,3,71,72,"{'Colts': 21, 'Saints': 7}",1,11
+48,2,01:06,9,kick,Field Goal Good,Saints,1,10,72,25,"{'Colts': 21, 'Saints': 10}",0,11
+49,2,00:57,7,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 21, 'Saints': 10}",0,11
+50,2,00:50,52,pass,Pass Complete,Colts,3,6,25,29,"{'Colts': 21, 'Saints': 10}",4,11
+51,3,15:00,5,pass,Pass Incomplete,Colts,4,6,29,29,"{'Colts': 21, 'Saints': 10}",0,12
+52,3,14:55,7,punt,Punt Touchback,Colts,1,10,29,20,"{'Colts': 21, 'Saints': 10}",0,11
+53,3,14:48,53,pass,Pass Complete,Saints,2,3,20,27,"{'Colts': 21, 'Saints': 10}",7,10
+54,3,13:55,50,pass,Pass Complete (Big Play),Saints,1,10,27,58,"{'Colts': 21, 'Saints': 10}",31,12
+55,3,13:05,38,run,Run,Saints,2,9,58,59,"{'Colts': 21, 'Saints': 10}",1,11
+56,3,12:27,50,pass,Pass Complete,Saints,1,10,59,68,"{'Colts': 21, 'Saints': 10}",9,11
+57,3,11:37,40,pass,Pass Complete,Saints,2,6,68,72,"{'Colts': 21, 'Saints': 10}",4,11
+58,3,10:57,9,pass,Pass Incomplete,Saints,3,6,72,72,"{'Colts': 21, 'Saints': 10}",0,12
+59,3,10:48,36,run,Run,Saints,4,6,72,72,"{'Colts': 21, 'Saints': 10}",0,12
+60,3,10:12,8,kick,Field Goal Good,Saints,1,10,72,25,"{'Colts': 21, 'Saints': 13}",0,12
+61,3,10:04,8,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 21, 'Saints': 13}",0,11
+62,3,09:56,47,run,Run,Colts,3,3,25,32,"{'Colts': 21, 'Saints': 13}",7,11
+63,3,09:09,49,run,Run,Colts,4,2,32,33,"{'Colts': 21, 'Saints': 13}",1,22
+64,3,08:20,54,pass,Pass Complete,Colts,1,10,33,67,"{'Colts': 21, 'Saints': 13}",0,22
+65,3,07:26,54,pass,Pass Complete,Saints,2,1,67,76,"{'Colts': 21, 'Saints': 13}",9,11
+66,3,06:32,45,run,Run,Saints,1,10,76,82,"{'Colts': 21, 'Saints': 13}",6,11
+67,3,05:47,46,pass,Pass Complete,Saints,2,3,82,89,"{'Colts': 21, 'Saints': 13}",7,11
+68,3,05:01,35,run,Run,Saints,1,10,89,97,"{'Colts': 21, 'Saints': 13}",8,12
+69,3,04:26,8,pass,Pass Incomplete,Saints,2,10,97,97,"{'Colts': 21, 'Saints': 13}",0,11
+70,3,04:18,30,run,Run,Saints,1,10,97,25,"{'Colts': 21, 'Saints': 20}",11,10
+71,3,03:48,39,pass,Pass Complete,Colts,2,7,25,28,"{'Colts': 21, 'Saints': 20}",3,11
+72,3,03:09,44,pass,Pass Complete,Colts,1,10,28,35,"{'Colts': 21, 'Saints': 20}",7,12
+73,3,02:25,43,run,Run,Colts,2,5,35,40,"{'Colts': 21, 'Saints': 20}",5,11
+74,3,01:42,33,run,Run,Colts,3,2,40,43,"{'Colts': 21, 'Saints': 20}",3,11
+75,3,01:09,43,run,Run,Colts,1,10,43,51,"{'Colts': 21, 'Saints': 20}",8,11
+76,3,00:26,49,pass,Pass Complete,Colts,2,6,51,55,"{'Colts': 21, 'Saints': 20}",4,11
+77,4,15:00,41,run,Run,Colts,1,10,55,65,"{'Colts': 21, 'Saints': 20}",10,12
+78,4,14:19,45,run,Run,Colts,2,3,65,72,"{'Colts': 21, 'Saints': 20}",7,11
+79,4,13:34,37,run,Run,Colts,1,10,72,78,"{'Colts': 21, 'Saints': 20}",6,12
+80,4,12:57,41,run,Run,Colts,2,3,78,85,"{'Colts': 21, 'Saints': 20}",7,11
+81,4,12:16,6,pass,Pass Incomplete,Colts,3,3,85,85,"{'Colts': 21, 'Saints': 20}",0,11
+82,4,12:10,53,pass,Pass Complete,Colts,1,10,85,99,"{'Colts': 21, 'Saints': 20}",14,11
+83,4,11:17,48,run,Run,Colts,1,10,99,25,"{'Colts': 28, 'Saints': 20}",1,11
+84,4,10:29,49,run,Run,Saints,2,4,25,31,"{'Colts': 28, 'Saints': 20}",6,10
+85,4,09:40,46,pass,Pass Complete,Saints,1,10,31,36,"{'Colts': 28, 'Saints': 20}",5,11
+86,4,08:54,55,pass,Pass Complete,Saints,2,3,36,43,"{'Colts': 28, 'Saints': 20}",7,10
+87,4,07:59,36,run,Run,Saints,1,10,43,49,"{'Colts': 28, 'Saints': 20}",6,22
+88,4,07:23,38,pass,Pass Complete,Saints,2,10,49,49,"{'Colts': 28, 'Saints': 20}",0,10
+89,4,06:45,34,run,Run,Saints,3,9,49,50,"{'Colts': 28, 'Saints': 20}",1,10
+90,4,06:11,35,run,Run,Saints,4,5,50,54,"{'Colts': 28, 'Saints': 20}",4,11
+91,4,05:36,7,punt,Punt Touchback,Saints,1,10,54,20,"{'Colts': 28, 'Saints': 20}",0,11
+92,4,05:29,49,pass,Pass Complete,Colts,1,10,20,33,"{'Colts': 28, 'Saints': 20}",13,10
+93,4,04:40,36,pass,Pass Complete,Colts,2,7,33,36,"{'Colts': 28, 'Saints': 20}",3,11
+94,4,04:04,50,pass,Pass Complete,Colts,1,10,36,51,"{'Colts': 28, 'Saints': 20}",15,11
+95,4,03:14,46,run,Run,Colts,2,5,51,56,"{'Colts': 28, 'Saints': 20}",5,11
+96,4,02:28,49,run,Run,Colts,1,10,56,61,"{'Colts': 28, 'Saints': 20}",5,11
+97,4,01:39,36,run,Run,Colts,2,5,61,66,"{'Colts': 28, 'Saints': 20}",5,11
+98,4,01:03,7,pass,Pass Incomplete,Colts,3,5,66,66,"{'Colts': 28, 'Saints': 20}",0,11
+99,4,00:56,47,run,Run,Colts,1,10,66,72,"{'Colts': 28, 'Saints': 20}",6,12
+100,4,00:09,43,run,Run,Colts,2,6,72,76,"{'Colts': 28, 'Saints': 20}",4,11

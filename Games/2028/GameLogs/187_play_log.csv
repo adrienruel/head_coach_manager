@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,33,run,Run,Cardinals,2,5,25,30,"{'Cardinals': 0, 'Commanders': 0}",5,11
+2,1,14:27,34,run,Run,Cardinals,3,5,30,30,"{'Cardinals': 0, 'Commanders': 0}",0,11
+3,1,13:53,51,pass,Pass Complete,Cardinals,1,10,30,41,"{'Cardinals': 0, 'Commanders': 0}",11,11
+4,1,13:02,45,pass,Pass Complete,Cardinals,2,5,41,46,"{'Cardinals': 0, 'Commanders': 0}",5,10
+5,1,12:17,10,pass,Pass Incomplete,Cardinals,3,5,46,46,"{'Cardinals': 0, 'Commanders': 0}",0,12
+6,1,12:07,5,pass,Pass Incomplete,Cardinals,4,5,46,46,"{'Cardinals': 0, 'Commanders': 0}",0,11
+7,1,12:02,10,punt,Punt Touchback,Cardinals,1,10,46,20,"{'Cardinals': 0, 'Commanders': 0}",0,11
+8,1,11:52,36,pass,Pass Complete,Commanders,2,7,20,23,"{'Cardinals': 0, 'Commanders': 0}",3,11
+9,1,11:16,36,pass,Pass Complete,Commanders,1,10,23,36,"{'Cardinals': 0, 'Commanders': 0}",13,11
+10,1,10:40,43,run,Run,Commanders,2,6,36,40,"{'Cardinals': 0, 'Commanders': 0}",4,11
+11,1,09:57,41,run,Run,Commanders,3,3,40,43,"{'Cardinals': 0, 'Commanders': 0}",3,11
+12,1,09:16,47,run,Run,Commanders,4,3,43,43,"{'Cardinals': 0, 'Commanders': 0}",0,11
+13,1,08:29,6,punt,Punt Touchback,Commanders,1,10,43,20,"{'Cardinals': 0, 'Commanders': 0}",0,11
+14,1,08:23,35,run,Run,Cardinals,2,7,20,23,"{'Cardinals': 0, 'Commanders': 0}",3,11
+15,1,07:48,45,pass,Pass Complete,Cardinals,3,2,23,28,"{'Cardinals': 0, 'Commanders': 0}",5,12
+16,1,07:03,9,pass,Pass Incomplete,Cardinals,4,2,28,28,"{'Cardinals': 0, 'Commanders': 0}",0,11
+17,1,06:54,30,run,Run,Cardinals,1,10,28,38,"{'Cardinals': 0, 'Commanders': 0}",10,22
+18,1,06:24,49,run,Run,Cardinals,2,6,38,42,"{'Cardinals': 0, 'Commanders': 0}",4,10
+19,1,05:35,35,run,Run,Cardinals,3,1,42,47,"{'Cardinals': 0, 'Commanders': 0}",5,11
+20,1,05:00,39,pass,Pass Complete,Cardinals,1,10,47,57,"{'Cardinals': 0, 'Commanders': 0}",10,12
+21,1,04:21,9,pass,Pass Incomplete,Cardinals,2,10,57,57,"{'Cardinals': 0, 'Commanders': 0}",0,11
+22,1,04:12,10,pass,Pass Incomplete,Cardinals,3,10,57,57,"{'Cardinals': 0, 'Commanders': 0}",0,10
+23,1,04:02,50,pass,Pass Complete (Big Play),Cardinals,1,10,57,97,"{'Cardinals': 0, 'Commanders': 0}",40,11
+24,1,03:12,40,pass,Pass Complete,Cardinals,1,10,97,25,"{'Cardinals': 7, 'Commanders': 0}",9,11
+25,1,02:32,45,run,Run,Commanders,2,5,25,30,"{'Cardinals': 7, 'Commanders': 0}",5,11
+26,1,01:47,5,pass,Pass Incomplete,Commanders,3,5,30,30,"{'Cardinals': 7, 'Commanders': 0}",0,12
+27,1,01:42,40,run,Run,Commanders,4,2,30,33,"{'Cardinals': 7, 'Commanders': 0}",3,11
+28,1,01:02,41,run,Run,Commanders,1,10,33,44,"{'Cardinals': 7, 'Commanders': 0}",11,22
+29,1,00:21,41,pass,Pass Complete,Commanders,2,2,44,52,"{'Cardinals': 7, 'Commanders': 0}",8,11
+30,2,15:00,31,run,Run,Commanders,1,10,52,61,"{'Cardinals': 7, 'Commanders': 0}",9,11
+31,2,14:29,38,pass,Pass Complete (Big Play),Commanders,1,10,61,97,"{'Cardinals': 7, 'Commanders': 0}",36,11
+32,2,13:51,5,pass,Pass Incomplete,Commanders,2,10,97,97,"{'Cardinals': 7, 'Commanders': 0}",0,11
+33,2,13:46,48,run,Run,Commanders,1,10,97,25,"{'Cardinals': 7, 'Commanders': 7}",4,11
+34,2,12:58,43,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 7, 'Commanders': 7}",0,11
+35,2,12:15,47,pass,Pass Complete,Cardinals,3,10,25,25,"{'Cardinals': 7, 'Commanders': 7}",0,11
+36,2,11:28,32,run,Run,Cardinals,4,7,25,28,"{'Cardinals': 7, 'Commanders': 7}",3,11
+37,2,10:56,6,punt,Punt Touchback,Cardinals,1,10,28,20,"{'Cardinals': 7, 'Commanders': 7}",0,11
+38,2,10:50,31,run,Run,Commanders,2,12,20,18,"{'Cardinals': 7, 'Commanders': 7}",-2,11
+39,2,10:19,40,pass,Pass Complete,Commanders,3,11,18,19,"{'Cardinals': 7, 'Commanders': 7}",1,11
+40,2,09:39,47,run,Run,Commanders,4,6,19,24,"{'Cardinals': 7, 'Commanders': 7}",5,10
+41,2,08:52,9,punt,Punt landed at 99,Commanders,1,10,24,1,"{'Cardinals': 7, 'Commanders': 7}",0,11
+42,2,08:43,5,pass,Pass Incomplete,Cardinals,2,10,1,1,"{'Cardinals': 7, 'Commanders': 7}",0,10
+43,2,08:38,35,pass,Pass Complete,Cardinals,3,6,1,5,"{'Cardinals': 7, 'Commanders': 7}",4,11
+44,2,08:03,51,pass,Pass Complete,Cardinals,1,10,5,13,"{'Cardinals': 7, 'Commanders': 7}",8,11
+45,2,07:12,36,run,Run,Cardinals,2,5,13,18,"{'Cardinals': 7, 'Commanders': 7}",5,11
+46,2,06:36,6,pass,Pass Incomplete,Cardinals,3,5,18,18,"{'Cardinals': 7, 'Commanders': 7}",0,11
+47,2,06:30,41,pass,Pass Complete,Cardinals,1,10,18,32,"{'Cardinals': 7, 'Commanders': 7}",14,11
+48,2,05:49,30,run,Run,Cardinals,2,4,32,38,"{'Cardinals': 7, 'Commanders': 7}",6,11
+49,2,05:19,33,run,Run,Cardinals,1,10,38,47,"{'Cardinals': 7, 'Commanders': 7}",9,11
+50,2,04:46,42,pass,Pass Complete,Cardinals,2,9,47,48,"{'Cardinals': 7, 'Commanders': 7}",1,11
+51,2,04:04,48,run,Run,Cardinals,3,9,48,48,"{'Cardinals': 7, 'Commanders': 7}",0,11
+52,2,03:16,48,pass,Pass Complete,Cardinals,4,9,48,48,"{'Cardinals': 7, 'Commanders': 7}",0,11
+53,2,02:28,5,punt,Punt Touchback,Cardinals,1,10,48,20,"{'Cardinals': 7, 'Commanders': 7}",0,12
+54,2,02:23,50,pass,Pass Complete,Commanders,2,2,20,28,"{'Cardinals': 7, 'Commanders': 7}",8,11
+55,2,01:33,47,pass,Pass Complete,Commanders,3,2,28,28,"{'Cardinals': 7, 'Commanders': 7}",0,11
+56,2,00:46,44,run,Run,Commanders,1,10,28,35,"{'Cardinals': 7, 'Commanders': 7}",7,11
+57,2,00:02,10,pass,Pass Incomplete,Commanders,2,10,35,35,"{'Cardinals': 7, 'Commanders': 7}",0,11
+58,3,15:00,43,pass,Pass Complete,Commanders,1,10,35,51,"{'Cardinals': 7, 'Commanders': 7}",16,11
+59,3,14:17,44,pass,Pass Complete (Big Play),Commanders,1,10,51,83,"{'Cardinals': 7, 'Commanders': 7}",32,11
+60,3,13:33,9,pass,Pass Incomplete,Commanders,2,10,83,83,"{'Cardinals': 7, 'Commanders': 7}",0,11
+61,3,13:24,7,pass,Pass Incomplete,Commanders,3,10,83,83,"{'Cardinals': 7, 'Commanders': 7}",0,11
+62,3,13:17,8,pass,Pass Incomplete,Commanders,4,10,83,83,"{'Cardinals': 7, 'Commanders': 7}",0,10
+63,3,13:09,8,kick,Field Goal Good,Commanders,1,10,83,25,"{'Cardinals': 7, 'Commanders': 10}",0,10
+64,3,13:01,5,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 7, 'Commanders': 10}",0,10
+65,3,12:56,40,pass,Pass Complete (Big Play),Cardinals,1,10,25,60,"{'Cardinals': 7, 'Commanders': 10}",35,10
+66,3,12:16,31,run,Run,Cardinals,2,5,60,65,"{'Cardinals': 7, 'Commanders': 10}",5,11
+67,3,11:45,46,pass,Pass Complete,Cardinals,1,10,65,75,"{'Cardinals': 7, 'Commanders': 10}",10,11
+68,3,10:59,5,pass,Pass Incomplete,Cardinals,2,10,75,75,"{'Cardinals': 7, 'Commanders': 10}",0,11
+69,3,10:54,47,run,Run,Cardinals,3,5,75,80,"{'Cardinals': 7, 'Commanders': 10}",5,11
+70,3,10:07,35,run,Run,Cardinals,1,10,80,88,"{'Cardinals': 7, 'Commanders': 10}",8,12
+71,3,09:32,40,run,Run,Cardinals,2,10,88,88,"{'Cardinals': 7, 'Commanders': 10}",0,11
+72,3,08:52,46,pass,Pass Complete (Big Play),Cardinals,1,10,88,25,"{'Cardinals': 14, 'Commanders': 10}",26,11
+73,3,08:06,38,run,Run,Commanders,2,5,25,30,"{'Cardinals': 14, 'Commanders': 10}",5,11
+74,3,07:28,42,pass,Pass Complete,Commanders,1,10,30,39,"{'Cardinals': 14, 'Commanders': 10}",9,11
+75,3,06:46,44,pass,Pass Complete,Commanders,2,10,39,39,"{'Cardinals': 14, 'Commanders': 10}",0,10
+76,3,06:02,47,run,Run,Commanders,3,1,39,48,"{'Cardinals': 14, 'Commanders': 10}",9,11
+77,3,05:15,39,run,Run,Commanders,1,10,48,51,"{'Cardinals': 14, 'Commanders': 10}",3,11
+78,3,04:36,37,pass,Pass Complete,Commanders,2,2,51,59,"{'Cardinals': 14, 'Commanders': 10}",8,11
+79,3,03:59,53,pass,Pass Complete,Commanders,1,10,59,64,"{'Cardinals': 14, 'Commanders': 10}",5,11
+80,3,03:06,42,run,Run,Commanders,2,10,64,64,"{'Cardinals': 14, 'Commanders': 10}",0,11
+81,3,02:24,43,run,Run,Commanders,3,2,64,72,"{'Cardinals': 14, 'Commanders': 10}",8,10
+82,3,01:41,8,pass,Pass Incomplete,Commanders,4,2,72,72,"{'Cardinals': 14, 'Commanders': 10}",0,11
+83,3,01:33,41,pass,Pass Complete (Big Play),Commanders,1,10,72,25,"{'Cardinals': 14, 'Commanders': 17}",41,12
+84,3,00:52,10,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 14, 'Commanders': 17}",0,11
+85,3,00:42,35,run,Run,Cardinals,3,9,25,26,"{'Cardinals': 14, 'Commanders': 17}",1,10
+86,3,00:07,43,run,Run,Cardinals,4,5,26,30,"{'Cardinals': 14, 'Commanders': 17}",4,11
+87,4,15:00,6,punt,Punt Touchback,Cardinals,1,10,30,20,"{'Cardinals': 14, 'Commanders': 17}",0,11
+88,4,14:54,47,pass,Pass Complete,Commanders,1,10,20,31,"{'Cardinals': 14, 'Commanders': 17}",11,11
+89,4,14:07,43,run,Run,Commanders,2,8,31,33,"{'Cardinals': 14, 'Commanders': 17}",2,11
+90,4,13:24,43,pass,Pass Complete,Commanders,1,10,33,41,"{'Cardinals': 14, 'Commanders': 17}",8,11
+91,4,12:41,55,pass,Pass Complete,Commanders,1,10,41,55,"{'Cardinals': 14, 'Commanders': 17}",14,11
+92,4,11:46,42,run,Run,Commanders,2,7,55,58,"{'Cardinals': 14, 'Commanders': 17}",3,11
+93,4,11:04,39,run,Run,Commanders,1,10,58,68,"{'Cardinals': 14, 'Commanders': 17}",10,11
+94,4,10:25,9,pass,Pass Incomplete,Commanders,2,10,68,68,"{'Cardinals': 14, 'Commanders': 17}",0,11
+95,4,10:16,44,pass,Pass Complete,Commanders,3,3,68,75,"{'Cardinals': 14, 'Commanders': 17}",7,11
+96,4,09:32,41,run,Run,Commanders,1,10,75,80,"{'Cardinals': 14, 'Commanders': 17}",5,22
+97,4,08:51,38,run,Run,Commanders,2,7,80,83,"{'Cardinals': 14, 'Commanders': 17}",3,11
+98,4,08:13,53,pass,Pass Complete (Big Play),Commanders,1,10,83,25,"{'Cardinals': 14, 'Commanders': 24}",38,11
+99,4,07:20,38,pass,Pass Complete,Cardinals,1,10,25,39,"{'Cardinals': 14, 'Commanders': 24}",14,10
+100,4,06:42,42,run,Run,Cardinals,2,5,39,44,"{'Cardinals': 14, 'Commanders': 24}",5,11
+101,4,06:00,44,run,Run,Cardinals,1,10,44,55,"{'Cardinals': 14, 'Commanders': 24}",11,11
+102,4,05:16,8,pass,Pass Incomplete,Cardinals,2,10,55,55,"{'Cardinals': 14, 'Commanders': 24}",0,11
+103,4,05:08,8,pass,Pass Incomplete,Cardinals,3,10,55,55,"{'Cardinals': 14, 'Commanders': 24}",0,11
+104,4,05:00,49,pass,Pass Complete,Cardinals,1,10,55,66,"{'Cardinals': 14, 'Commanders': 24}",11,11
+105,4,04:11,37,run,Run,Cardinals,2,2,66,74,"{'Cardinals': 14, 'Commanders': 24}",8,10
+106,4,03:34,39,run,Run,Cardinals,1,10,74,81,"{'Cardinals': 14, 'Commanders': 24}",7,11
+107,4,02:55,9,pass,Pass Incomplete,Cardinals,2,10,81,81,"{'Cardinals': 14, 'Commanders': 24}",0,11
+108,4,02:46,30,run,Run,Cardinals,3,5,81,86,"{'Cardinals': 14, 'Commanders': 24}",5,11
+109,4,02:16,45,run,Run,Cardinals,1,10,86,96,"{'Cardinals': 14, 'Commanders': 24}",10,11
+110,4,01:31,48,pass,Pass Complete,Cardinals,1,10,96,25,"{'Cardinals': 21, 'Commanders': 24}",9,10
+111,4,00:43,44,pass,Pass Complete,Commanders,2,3,25,32,"{'Cardinals': 21, 'Commanders': 24}",7,11

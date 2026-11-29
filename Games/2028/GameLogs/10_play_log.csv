@@ -1,0 +1,120 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,37,pass,Pass Complete,Patriots,2,2,25,33,"{'Patriots': 0, 'Giants': 0}",8,10
+2,1,14:23,48,pass,Pass Complete,Patriots,1,10,33,37,"{'Patriots': 0, 'Giants': 0}",4,11
+3,1,13:35,55,pass,Pass Complete (Big Play),Patriots,1,10,37,63,"{'Patriots': 0, 'Giants': 0}",26,10
+4,1,12:40,9,pass,Pass Incomplete,Patriots,2,10,63,63,"{'Patriots': 0, 'Giants': 0}",0,11
+5,1,12:31,36,run,Run,Patriots,3,3,63,70,"{'Patriots': 0, 'Giants': 0}",7,10
+6,1,11:55,55,pass,Pass Complete,Patriots,4,2,70,71,"{'Patriots': 0, 'Giants': 0}",1,11
+7,1,11:00,44,run,Run,Patriots,1,10,71,28,"{'Patriots': 0, 'Giants': 0}",1,11
+8,1,10:16,39,pass,Pass Complete,Giants,2,5,28,33,"{'Patriots': 0, 'Giants': 0}",5,10
+9,1,09:37,30,run,Run,Giants,1,10,33,47,"{'Patriots': 0, 'Giants': 0}",14,11
+10,1,09:07,41,pass,Pass Complete,Giants,1,10,47,63,"{'Patriots': 0, 'Giants': 0}",16,11
+11,1,08:26,31,run,Run,Giants,2,5,63,68,"{'Patriots': 0, 'Giants': 0}",5,10
+12,1,07:55,41,pass,Pass Complete,Giants,1,10,68,76,"{'Patriots': 0, 'Giants': 0}",8,11
+13,1,07:14,50,run,Run,Giants,2,2,76,84,"{'Patriots': 0, 'Giants': 0}",8,10
+14,1,06:24,42,pass,Pass Complete,Giants,1,10,84,92,"{'Patriots': 0, 'Giants': 0}",8,12
+15,1,05:42,37,run,Run,Giants,2,4,92,98,"{'Patriots': 0, 'Giants': 0}",6,10
+16,1,05:05,39,pass,Pass Complete,Giants,3,4,98,98,"{'Patriots': 0, 'Giants': 0}",0,11
+17,1,04:26,6,pass,Pass Incomplete,Giants,4,4,98,98,"{'Patriots': 0, 'Giants': 0}",0,11
+18,1,04:20,8,kick,Field Goal Good,Giants,1,10,98,25,"{'Patriots': 0, 'Giants': 3}",0,11
+19,1,04:12,43,run,Run,Patriots,2,2,25,33,"{'Patriots': 0, 'Giants': 3}",8,11
+20,1,03:29,8,pass,Pass Incomplete,Patriots,3,2,33,33,"{'Patriots': 0, 'Giants': 3}",0,11
+21,1,03:21,7,pass,Pass Incomplete,Patriots,4,2,33,33,"{'Patriots': 0, 'Giants': 3}",0,22
+22,1,03:14,40,run,Run,Patriots,1,10,33,35,"{'Patriots': 0, 'Giants': 3}",2,11
+23,1,02:34,51,pass,Pass Complete,Patriots,1,10,35,46,"{'Patriots': 0, 'Giants': 3}",11,11
+24,1,01:43,8,pass,Pass Incomplete,Patriots,2,10,46,46,"{'Patriots': 0, 'Giants': 3}",0,11
+25,1,01:35,10,pass,Pass Incomplete,Patriots,3,10,46,46,"{'Patriots': 0, 'Giants': 3}",0,10
+26,1,01:25,49,pass,Pass Complete (Big Play),Patriots,1,10,46,81,"{'Patriots': 0, 'Giants': 3}",35,11
+27,1,00:36,5,pass,Pass Incomplete,Patriots,2,10,81,81,"{'Patriots': 0, 'Giants': 3}",0,11
+28,1,00:31,38,run,Run,Patriots,3,5,81,86,"{'Patriots': 0, 'Giants': 3}",5,11
+29,2,15:00,8,pass,Pass Incomplete,Patriots,4,5,86,86,"{'Patriots': 0, 'Giants': 3}",0,11
+30,2,14:52,6,kick,Field Goal Good,Patriots,1,10,86,25,"{'Patriots': 3, 'Giants': 3}",0,11
+31,2,14:46,5,pass,Pass Incomplete,Giants,2,10,25,25,"{'Patriots': 3, 'Giants': 3}",0,10
+32,2,14:41,55,pass,Pass Complete,Giants,1,10,25,36,"{'Patriots': 3, 'Giants': 3}",11,11
+33,2,13:46,37,run,Run,Giants,2,6,36,40,"{'Patriots': 3, 'Giants': 3}",4,11
+34,2,13:09,7,pass,Pass Incomplete,Giants,3,6,40,40,"{'Patriots': 3, 'Giants': 3}",0,12
+35,2,13:02,48,pass,Pass Complete,Giants,1,10,40,51,"{'Patriots': 3, 'Giants': 3}",11,11
+36,2,12:14,31,run,Run,Giants,2,4,51,57,"{'Patriots': 3, 'Giants': 3}",6,11
+37,2,11:43,38,pass,Pass Complete,Giants,1,10,57,62,"{'Patriots': 3, 'Giants': 3}",5,11
+38,2,11:05,38,pass,Pass Complete,Giants,2,1,62,71,"{'Patriots': 3, 'Giants': 3}",9,10
+39,2,10:27,51,pass,Pass Complete,Giants,1,10,71,79,"{'Patriots': 3, 'Giants': 3}",8,12
+40,2,09:36,43,pass,Pass Complete (Big Play),Giants,1,10,79,25,"{'Patriots': 3, 'Giants': 10}",48,11
+41,2,08:53,42,run,Run,Patriots,2,9,25,26,"{'Patriots': 3, 'Giants': 10}",1,10
+42,2,08:11,34,run,Run,Patriots,3,3,26,32,"{'Patriots': 3, 'Giants': 10}",6,11
+43,2,07:37,5,pass,Pass Incomplete,Patriots,4,3,32,32,"{'Patriots': 3, 'Giants': 10}",0,11
+44,2,07:32,8,punt,Punt Touchback,Patriots,1,10,32,20,"{'Patriots': 3, 'Giants': 10}",0,12
+45,2,07:24,38,run,Run,Giants,2,4,20,26,"{'Patriots': 3, 'Giants': 10}",6,11
+46,2,06:46,38,pass,Pass Complete,Giants,1,10,26,34,"{'Patriots': 3, 'Giants': 10}",8,11
+47,2,06:08,41,run,Run,Giants,2,8,34,36,"{'Patriots': 3, 'Giants': 10}",2,11
+48,2,05:27,32,run,Run,Giants,3,5,36,39,"{'Patriots': 3, 'Giants': 10}",3,11
+49,2,04:55,10,pass,Pass Incomplete,Giants,4,5,39,39,"{'Patriots': 3, 'Giants': 10}",0,11
+50,2,04:45,7,punt,Punt Touchback,Giants,1,10,39,20,"{'Patriots': 3, 'Giants': 10}",0,11
+51,2,04:38,39,run,Run,Patriots,2,2,20,28,"{'Patriots': 3, 'Giants': 10}",8,10
+52,2,03:59,52,pass,Pass Complete,Patriots,1,10,28,32,"{'Patriots': 3, 'Giants': 10}",4,12
+53,2,03:07,50,run,Run,Patriots,2,4,32,38,"{'Patriots': 3, 'Giants': 10}",6,10
+54,2,02:17,54,pass,Pass Complete,Patriots,3,1,38,41,"{'Patriots': 3, 'Giants': 10}",3,11
+55,2,01:23,6,pass,Pass Incomplete,Patriots,4,1,41,41,"{'Patriots': 3, 'Giants': 10}",0,12
+56,2,01:17,5,pass,Pass Incomplete,Patriots,1,10,41,59,"{'Patriots': 3, 'Giants': 10}",0,12
+57,2,01:12,8,pass,Pass Incomplete,Giants,2,10,59,59,"{'Patriots': 3, 'Giants': 10}",0,11
+58,2,01:04,9,pass,Pass Incomplete,Giants,3,10,59,59,"{'Patriots': 3, 'Giants': 10}",0,11
+59,2,00:55,38,pass,Pass Complete,Giants,4,7,59,62,"{'Patriots': 3, 'Giants': 10}",3,10
+60,2,00:17,8,kick,Field Goal Missed,Giants,1,10,62,25,"{'Patriots': 3, 'Giants': 10}",0,11
+61,2,00:09,43,run,Run,Patriots,2,4,25,31,"{'Patriots': 3, 'Giants': 10}",6,10
+62,3,15:00,8,pass,Pass Incomplete,Patriots,3,4,31,31,"{'Patriots': 3, 'Giants': 10}",0,11
+63,3,14:52,42,pass,Pass Complete (Big Play),Patriots,1,10,31,56,"{'Patriots': 3, 'Giants': 10}",25,11
+64,3,14:10,45,pass,Pass Complete,Patriots,2,10,56,56,"{'Patriots': 3, 'Giants': 10}",0,10
+65,3,13:25,10,pass,Pass Incomplete,Patriots,3,10,56,56,"{'Patriots': 3, 'Giants': 10}",0,11
+66,3,13:15,31,run,Run,Patriots,1,10,56,68,"{'Patriots': 3, 'Giants': 10}",12,10
+67,3,12:44,46,pass,Pass Complete,Patriots,2,2,68,76,"{'Patriots': 3, 'Giants': 10}",8,11
+68,3,11:58,48,run,Run,Patriots,1,10,76,91,"{'Patriots': 3, 'Giants': 10}",15,22
+69,3,11:10,10,pass,Pass Incomplete,Patriots,2,10,91,91,"{'Patriots': 3, 'Giants': 10}",0,10
+70,3,11:00,44,run,Run,Patriots,3,9,91,92,"{'Patriots': 3, 'Giants': 10}",1,11
+71,3,10:16,38,pass,Pass Complete,Patriots,4,2,92,99,"{'Patriots': 3, 'Giants': 10}",7,11
+72,3,09:38,39,run,Run,Patriots,1,10,99,25,"{'Patriots': 10, 'Giants': 10}",7,11
+73,3,08:59,32,run,Run,Giants,2,4,25,31,"{'Patriots': 10, 'Giants': 10}",6,11
+74,3,08:27,49,run,Run,Giants,3,2,31,33,"{'Patriots': 10, 'Giants': 10}",2,12
+75,3,07:38,48,pass,Pass Complete,Giants,1,10,33,40,"{'Patriots': 10, 'Giants': 10}",7,11
+76,3,06:50,53,pass,Pass Complete,Giants,1,10,40,55,"{'Patriots': 10, 'Giants': 10}",15,10
+77,3,05:57,46,run,Run,Giants,2,5,55,60,"{'Patriots': 10, 'Giants': 10}",5,11
+78,3,05:11,36,run,Run,Giants,3,2,60,63,"{'Patriots': 10, 'Giants': 10}",3,11
+79,3,04:35,9,pass,Pass Incomplete,Giants,4,2,63,63,"{'Patriots': 10, 'Giants': 10}",0,11
+80,3,04:26,37,run,Run,Giants,1,10,63,71,"{'Patriots': 10, 'Giants': 10}",8,12
+81,3,03:49,53,pass,Pass Complete,Giants,2,5,71,76,"{'Patriots': 10, 'Giants': 10}",5,11
+82,3,02:56,45,run,Run,Giants,3,2,76,79,"{'Patriots': 10, 'Giants': 10}",3,11
+83,3,02:11,40,pass,Pass Complete (Big Play),Giants,1,10,79,25,"{'Patriots': 10, 'Giants': 17}",47,11
+84,3,01:31,45,run,Run,Patriots,1,10,25,36,"{'Patriots': 10, 'Giants': 17}",11,11
+85,3,00:46,44,pass,Pass Complete,Patriots,2,8,36,38,"{'Patriots': 10, 'Giants': 17}",2,11
+86,3,00:02,10,pass,Pass Incomplete,Patriots,3,8,38,38,"{'Patriots': 10, 'Giants': 17}",0,11
+87,4,15:00,49,pass,Pass Complete,Patriots,4,7,38,39,"{'Patriots': 10, 'Giants': 17}",1,11
+88,4,14:11,6,punt,Punt Touchback,Patriots,1,10,39,20,"{'Patriots': 10, 'Giants': 17}",0,11
+89,4,14:05,51,pass,Pass Complete,Giants,1,10,20,30,"{'Patriots': 10, 'Giants': 17}",10,11
+90,4,13:14,34,run,Run,Giants,2,2,30,38,"{'Patriots': 10, 'Giants': 17}",8,11
+91,4,12:40,5,pass,Pass Incomplete,Giants,3,2,38,38,"{'Patriots': 10, 'Giants': 17}",0,22
+92,4,12:35,44,run,Run,Giants,1,10,38,47,"{'Patriots': 10, 'Giants': 17}",9,11
+93,4,11:51,37,run,Run,Giants,2,4,47,53,"{'Patriots': 10, 'Giants': 17}",6,11
+94,4,11:14,44,pass,Pass Complete (Big Play),Giants,1,10,53,86,"{'Patriots': 10, 'Giants': 17}",33,11
+95,4,10:30,42,pass,Pass Complete,Giants,1,10,86,97,"{'Patriots': 10, 'Giants': 17}",11,11
+96,4,09:48,41,run,Run,Giants,1,10,97,25,"{'Patriots': 10, 'Giants': 24}",12,11
+97,4,09:07,38,run,Run,Patriots,2,7,25,28,"{'Patriots': 10, 'Giants': 24}",3,11
+98,4,08:29,32,run,Run,Patriots,3,2,28,33,"{'Patriots': 10, 'Giants': 24}",5,11
+99,4,07:57,36,run,Run,Patriots,1,10,33,35,"{'Patriots': 10, 'Giants': 24}",2,12
+100,4,07:21,9,pass,Pass Incomplete,Patriots,2,10,35,35,"{'Patriots': 10, 'Giants': 24}",0,10
+101,4,07:12,39,run,Run,Patriots,3,6,35,39,"{'Patriots': 10, 'Giants': 24}",4,11
+102,4,06:33,10,pass,Pass Incomplete,Patriots,4,6,39,39,"{'Patriots': 10, 'Giants': 24}",0,12
+103,4,06:23,5,punt,Punt Touchback,Patriots,1,10,39,20,"{'Patriots': 10, 'Giants': 24}",0,11
+104,4,06:18,6,pass,Pass Incomplete,Giants,2,10,20,20,"{'Patriots': 10, 'Giants': 24}",0,11
+105,4,06:12,35,pass,Pass Complete,Giants,1,10,20,33,"{'Patriots': 10, 'Giants': 24}",13,11
+106,4,05:37,6,pass,Pass Incomplete,Giants,2,10,33,33,"{'Patriots': 10, 'Giants': 24}",0,11
+107,4,05:31,41,pass,Pass Complete (Big Play),Giants,1,10,33,78,"{'Patriots': 10, 'Giants': 24}",45,11
+108,4,04:50,45,pass,Pass Complete,Giants,2,5,78,83,"{'Patriots': 10, 'Giants': 24}",5,11
+109,4,04:05,5,pass,Pass Incomplete,Giants,3,5,83,83,"{'Patriots': 10, 'Giants': 24}",0,11
+110,4,04:00,7,pass,Pass Incomplete,Giants,4,5,83,83,"{'Patriots': 10, 'Giants': 24}",0,11
+111,4,03:53,10,kick,Field Goal Good,Giants,1,10,83,25,"{'Patriots': 10, 'Giants': 27}",0,12
+112,4,03:43,45,run,Run,Patriots,2,8,25,27,"{'Patriots': 10, 'Giants': 27}",2,11
+113,4,02:58,43,run,Run,Patriots,3,4,27,31,"{'Patriots': 10, 'Giants': 27}",4,12
+114,4,02:15,6,pass,Pass Incomplete,Patriots,4,4,31,31,"{'Patriots': 10, 'Giants': 27}",0,11
+115,4,02:09,9,punt,Punt Touchback,Patriots,1,10,31,20,"{'Patriots': 10, 'Giants': 27}",0,12
+116,4,02:00,50,run,Run,Giants,2,4,20,26,"{'Patriots': 10, 'Giants': 27}",6,11
+117,4,01:10,50,pass,Pass Complete,Giants,1,10,26,32,"{'Patriots': 10, 'Giants': 27}",6,11
+118,4,00:20,7,pass,Pass Incomplete,Giants,2,10,32,32,"{'Patriots': 10, 'Giants': 27}",0,11
+119,4,00:13,41,run,Run,Giants,1,10,32,42,"{'Patriots': 10, 'Giants': 27}",10,10

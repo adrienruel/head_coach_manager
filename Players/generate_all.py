@@ -1,4 +1,6 @@
 import pandas as pd
+from Players.players_progression import compute_grades, _weights_by_position
+from Players.development import generate_drive
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 # Imports positionnels
@@ -68,7 +70,6 @@ def big_df():
 
     final_df = pd.concat(dfs, ignore_index=True)
     final_df = final_df.drop(columns=[c for c in ["Unnamed: 0", "index"] if c in final_df.columns], errors="ignore")
-    final_df["exp"] = final_df["exp"] + 1
 
     # Ajout d’un ID unique
     final_df["player_id"] = ["PLY" + str(i).zfill(6) for i in range(1, len(final_df) + 1)]
@@ -108,7 +109,10 @@ def ratings_df():
     final_df = pd.concat(dfs, ignore_index=True)
     final_df = final_df.drop(columns=["Unnamed: 0"], errors="ignore").fillna(10)
     final_df["index"] = final_df.index
-    final_df["exp"] = final_df["exp"] + 1
+    # grade calculé avec les pondérations officielles (Players_weights.csv)
+    weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
+    final_df["grade"] = compute_grades(final_df, _weights_by_position(weights_df))
+    final_df["drive"] = generate_drive(len(final_df))   # trait caché de mentalité
 
     # Ajout du même schéma d’ID unique
     final_df["player_id"] = ["PLY" + str(i).zfill(6) for i in range(1, len(final_df) + 1)]

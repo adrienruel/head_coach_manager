@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 0, 'Falcons': 0}",0,11
+2,1,14:55,7,pass,Pass Incomplete,Saints,3,10,25,25,"{'Saints': 0, 'Falcons': 0}",0,11
+3,1,14:48,48,pass,Pass Complete,Saints,4,1,25,34,"{'Saints': 0, 'Falcons': 0}",9,10
+4,1,14:00,6,pass,Pass Incomplete,Saints,1,10,34,66,"{'Saints': 0, 'Falcons': 0}",0,12
+5,1,13:54,44,run,Run,Falcons,1,10,66,78,"{'Saints': 0, 'Falcons': 0}",12,11
+6,1,13:10,55,pass,Pass Complete,Falcons,2,10,78,78,"{'Saints': 0, 'Falcons': 0}",0,10
+7,1,12:15,44,pass,Pass Complete,Falcons,3,5,78,83,"{'Saints': 0, 'Falcons': 0}",5,10
+8,1,11:31,7,pass,Pass Incomplete,Falcons,4,5,83,83,"{'Saints': 0, 'Falcons': 0}",0,11
+9,1,11:24,9,kick,Field Goal Missed,Falcons,1,10,83,25,"{'Saints': 0, 'Falcons': 0}",0,11
+10,1,11:15,6,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 0, 'Falcons': 0}",0,11
+11,1,11:09,48,run,Run,Saints,3,6,25,29,"{'Saints': 0, 'Falcons': 0}",4,10
+12,1,10:21,34,run,Run,Saints,4,1,29,34,"{'Saints': 0, 'Falcons': 0}",5,11
+13,1,09:47,8,pass,Pass Incomplete,Saints,1,10,34,66,"{'Saints': 0, 'Falcons': 0}",0,22
+14,1,09:39,45,run,Run,Falcons,2,10,66,66,"{'Saints': 0, 'Falcons': 0}",0,11
+15,1,08:54,49,run,Run,Falcons,3,8,66,68,"{'Saints': 0, 'Falcons': 0}",2,10
+16,1,08:05,38,run,Run,Falcons,4,6,68,70,"{'Saints': 0, 'Falcons': 0}",2,11
+17,1,07:27,10,kick,Field Goal Good,Falcons,1,10,70,25,"{'Saints': 0, 'Falcons': 3}",0,11
+18,1,07:17,35,pass,Pass Complete,Saints,1,10,25,40,"{'Saints': 0, 'Falcons': 3}",15,11
+19,1,06:42,5,pass,Pass Incomplete,Saints,2,10,40,40,"{'Saints': 0, 'Falcons': 3}",0,11
+20,1,06:37,43,pass,Pass Complete,Saints,3,8,40,42,"{'Saints': 0, 'Falcons': 3}",2,11
+21,1,05:54,32,run,Run,Saints,4,3,42,47,"{'Saints': 0, 'Falcons': 3}",5,11
+22,1,05:22,7,punt,Punt Touchback,Saints,1,10,47,20,"{'Saints': 0, 'Falcons': 3}",0,22
+23,1,05:15,48,pass,Pass Complete,Falcons,2,4,20,26,"{'Saints': 0, 'Falcons': 3}",6,11
+24,1,04:27,42,run,Run,Falcons,3,1,26,29,"{'Saints': 0, 'Falcons': 3}",3,12
+25,1,03:45,9,pass,Pass Incomplete,Falcons,4,1,29,29,"{'Saints': 0, 'Falcons': 3}",0,22
+26,1,03:36,42,run,Run,Falcons,1,10,29,37,"{'Saints': 0, 'Falcons': 3}",8,11
+27,1,02:54,46,pass,Pass Complete,Falcons,1,10,37,47,"{'Saints': 0, 'Falcons': 3}",10,11
+28,1,02:08,36,run,Run,Falcons,2,5,47,52,"{'Saints': 0, 'Falcons': 3}",5,11
+29,1,01:32,38,run,Run,Falcons,3,4,52,53,"{'Saints': 0, 'Falcons': 3}",1,11
+30,1,00:54,47,pass,Pass Complete,Falcons,1,10,53,61,"{'Saints': 0, 'Falcons': 3}",8,11
+31,1,00:07,36,run,Run,Falcons,2,10,61,61,"{'Saints': 0, 'Falcons': 3}",0,10
+32,2,15:00,7,pass,Pass Incomplete,Falcons,3,10,61,61,"{'Saints': 0, 'Falcons': 3}",0,11
+33,2,14:53,43,run,Run,Falcons,4,2,61,69,"{'Saints': 0, 'Falcons': 3}",8,11
+34,2,14:10,45,run,Run,Falcons,1,10,69,80,"{'Saints': 0, 'Falcons': 3}",11,11
+35,2,13:25,49,run,Run,Falcons,2,5,80,85,"{'Saints': 0, 'Falcons': 3}",5,11
+36,2,12:36,35,pass,Pass Complete (Big Play),Falcons,1,10,85,25,"{'Saints': 0, 'Falcons': 10}",41,11
+37,2,12:01,31,run,Run,Saints,2,5,25,30,"{'Saints': 0, 'Falcons': 10}",5,11
+38,2,11:30,9,pass,Pass Incomplete,Saints,3,5,30,30,"{'Saints': 0, 'Falcons': 10}",0,12
+39,2,11:21,35,run,Run,Saints,1,10,30,39,"{'Saints': 0, 'Falcons': 10}",9,11
+40,2,10:46,36,pass,Pass Complete,Saints,1,10,39,51,"{'Saints': 0, 'Falcons': 10}",12,11
+41,2,10:10,52,pass,Pass Complete,Saints,1,10,51,62,"{'Saints': 0, 'Falcons': 10}",11,11
+42,2,09:18,44,run,Run,Saints,2,5,62,67,"{'Saints': 0, 'Falcons': 10}",5,11
+43,2,08:34,34,run,Run,Saints,1,10,67,79,"{'Saints': 0, 'Falcons': 10}",12,11
+44,2,08:00,33,run,Run,Saints,1,10,79,90,"{'Saints': 0, 'Falcons': 10}",11,11
+45,2,07:27,45,run,Run,Saints,2,4,90,96,"{'Saints': 0, 'Falcons': 10}",6,10
+46,2,06:42,52,pass,Pass Complete,Saints,1,10,96,25,"{'Saints': 7, 'Falcons': 10}",17,11
+47,2,05:50,53,pass,Pass Complete,Falcons,2,2,25,33,"{'Saints': 7, 'Falcons': 10}",8,11
+48,2,04:57,31,run,Run,Falcons,1,10,33,42,"{'Saints': 7, 'Falcons': 10}",9,11
+49,2,04:26,7,pass,Pass Incomplete,Falcons,2,10,42,42,"{'Saints': 7, 'Falcons': 10}",0,10
+50,2,04:19,53,pass,Pass Complete,Falcons,1,10,42,53,"{'Saints': 7, 'Falcons': 10}",11,11
+51,2,03:26,39,pass,Pass Complete (Big Play),Falcons,1,10,53,90,"{'Saints': 7, 'Falcons': 10}",37,11
+52,2,02:47,52,pass,Pass Complete,Falcons,1,10,90,25,"{'Saints': 7, 'Falcons': 17}",11,10
+53,2,01:55,42,run,Run,Saints,2,7,25,28,"{'Saints': 7, 'Falcons': 17}",3,11
+54,2,01:13,10,pass,Pass Incomplete,Saints,3,7,28,28,"{'Saints': 7, 'Falcons': 17}",0,11
+55,2,01:03,47,pass,Pass Complete,Saints,4,4,28,31,"{'Saints': 7, 'Falcons': 17}",3,12
+56,2,00:16,6,punt,Punt landed at 99,Saints,1,10,31,1,"{'Saints': 7, 'Falcons': 17}",0,12
+57,2,00:10,39,pass,Pass Complete,Falcons,2,8,1,3,"{'Saints': 7, 'Falcons': 17}",2,11
+58,3,15:00,33,run,Run,Falcons,3,6,3,5,"{'Saints': 7, 'Falcons': 17}",2,11
+59,3,14:27,40,run,Run,Falcons,4,2,5,9,"{'Saints': 7, 'Falcons': 17}",4,11
+60,3,13:47,40,pass,Pass Complete,Falcons,1,10,9,21,"{'Saints': 7, 'Falcons': 17}",12,12
+61,3,13:07,43,pass,Pass Complete,Falcons,2,9,21,22,"{'Saints': 7, 'Falcons': 17}",1,10
+62,3,12:24,39,run,Run,Falcons,3,5,22,26,"{'Saints': 7, 'Falcons': 17}",4,12
+63,3,11:45,47,run,Run,Falcons,1,10,26,31,"{'Saints': 7, 'Falcons': 17}",5,12
+64,3,10:58,46,pass,Pass Complete,Falcons,1,10,31,41,"{'Saints': 7, 'Falcons': 17}",10,11
+65,3,10:12,44,pass,Pass Complete (Big Play),Falcons,1,10,41,81,"{'Saints': 7, 'Falcons': 17}",40,11
+66,3,09:28,6,pass,Pass Incomplete,Falcons,2,10,81,81,"{'Saints': 7, 'Falcons': 17}",0,11
+67,3,09:22,35,pass,Pass Complete,Falcons,1,10,81,93,"{'Saints': 7, 'Falcons': 17}",12,10
+68,3,08:47,32,run,Run,Falcons,2,8,93,95,"{'Saints': 7, 'Falcons': 17}",2,11
+69,3,08:15,35,run,Run,Falcons,1,10,95,25,"{'Saints': 7, 'Falcons': 24}",5,11
+70,3,07:40,32,run,Run,Saints,2,7,25,28,"{'Saints': 7, 'Falcons': 24}",3,10
+71,3,07:08,10,pass,Pass Incomplete,Saints,3,7,28,28,"{'Saints': 7, 'Falcons': 24}",0,11
+72,3,06:58,38,pass,Pass Complete,Saints,4,7,28,28,"{'Saints': 7, 'Falcons': 24}",0,11
+73,3,06:20,5,punt,Punt Touchback,Saints,1,10,28,20,"{'Saints': 7, 'Falcons': 24}",0,11
+74,3,06:15,50,pass,Pass Complete,Falcons,2,2,20,28,"{'Saints': 7, 'Falcons': 24}",8,11
+75,3,05:25,36,run,Run,Falcons,1,10,28,34,"{'Saints': 7, 'Falcons': 24}",6,12
+76,3,04:49,34,run,Run,Falcons,2,6,34,38,"{'Saints': 7, 'Falcons': 24}",4,11
+77,3,04:15,45,run,Run,Falcons,3,3,38,41,"{'Saints': 7, 'Falcons': 24}",3,11
+78,3,03:30,43,pass,Pass Complete,Falcons,1,10,41,48,"{'Saints': 7, 'Falcons': 24}",7,11
+79,3,02:47,38,pass,Pass Complete,Falcons,2,3,48,55,"{'Saints': 7, 'Falcons': 24}",7,11
+80,3,02:09,49,run,Run,Falcons,1,10,55,67,"{'Saints': 7, 'Falcons': 24}",12,22
+81,3,01:20,44,pass,Pass Complete,Falcons,1,10,67,77,"{'Saints': 7, 'Falcons': 24}",10,11
+82,3,00:36,37,run,Run,Falcons,2,4,77,83,"{'Saints': 7, 'Falcons': 24}",6,11
+83,4,15:00,48,pass,Pass Complete,Falcons,1,10,83,93,"{'Saints': 7, 'Falcons': 24}",10,11
+84,4,14:12,43,pass,Pass Complete,Falcons,1,10,93,25,"{'Saints': 7, 'Falcons': 31}",10,10
+85,4,13:29,32,run,Run,Saints,2,5,25,30,"{'Saints': 7, 'Falcons': 31}",5,11
+86,4,12:57,5,pass,Pass Incomplete,Saints,3,5,30,30,"{'Saints': 7, 'Falcons': 31}",0,11
+87,4,12:52,10,pass,Pass Incomplete,Saints,4,5,30,30,"{'Saints': 7, 'Falcons': 31}",0,12
+88,4,12:42,10,punt,Punt landed at 97,Saints,1,10,30,3,"{'Saints': 7, 'Falcons': 31}",0,11
+89,4,12:32,43,pass,Pass Complete,Falcons,1,10,3,19,"{'Saints': 7, 'Falcons': 31}",16,11
+90,4,11:49,31,run,Run,Falcons,2,10,19,19,"{'Saints': 7, 'Falcons': 31}",0,10
+91,4,11:18,7,pass,Pass Incomplete,Falcons,3,10,19,19,"{'Saints': 7, 'Falcons': 31}",0,11
+92,4,11:11,33,run,Run,Falcons,4,3,19,26,"{'Saints': 7, 'Falcons': 31}",7,10
+93,4,10:38,5,punt,Punt Touchback,Falcons,1,10,26,20,"{'Saints': 7, 'Falcons': 31}",0,11
+94,4,10:33,9,pass,Pass Incomplete,Saints,2,10,20,20,"{'Saints': 7, 'Falcons': 31}",0,11
+95,4,10:24,10,pass,Pass Incomplete,Saints,3,10,20,20,"{'Saints': 7, 'Falcons': 31}",0,11
+96,4,10:14,42,pass,Pass Complete,Saints,4,1,20,29,"{'Saints': 7, 'Falcons': 31}",9,10
+97,4,09:32,30,run,Run,Saints,1,10,29,33,"{'Saints': 7, 'Falcons': 31}",4,12
+98,4,09:02,46,run,Run,Saints,1,10,33,45,"{'Saints': 7, 'Falcons': 31}",12,11
+99,4,08:16,45,pass,Pass Complete,Saints,2,5,45,50,"{'Saints': 7, 'Falcons': 31}",5,11
+100,4,07:31,44,run,Run,Saints,1,10,50,56,"{'Saints': 7, 'Falcons': 31}",6,12
+101,4,06:47,45,run,Run,Saints,2,2,56,64,"{'Saints': 7, 'Falcons': 31}",8,11
+102,4,06:02,37,pass,Pass Complete,Saints,1,10,64,69,"{'Saints': 7, 'Falcons': 31}",5,12
+103,4,05:25,49,pass,Pass Complete,Saints,2,1,69,78,"{'Saints': 7, 'Falcons': 31}",9,11
+104,4,04:36,32,run,Run,Saints,1,10,78,84,"{'Saints': 7, 'Falcons': 31}",6,11
+105,4,04:04,49,pass,Pass Complete,Saints,2,5,84,89,"{'Saints': 7, 'Falcons': 31}",5,11
+106,4,03:15,53,pass,Pass Complete,Saints,1,10,89,99,"{'Saints': 7, 'Falcons': 31}",10,11
+107,4,02:22,6,pass,Pass Incomplete,Saints,2,10,99,99,"{'Saints': 7, 'Falcons': 31}",0,11
+108,4,02:16,8,pass,Pass Incomplete,Saints,3,10,99,99,"{'Saints': 7, 'Falcons': 31}",0,11
+109,4,02:08,55,pass,Pass Complete,Saints,1,10,99,25,"{'Saints': 14, 'Falcons': 31}",10,11
+110,4,01:13,41,pass,Pass Complete,Falcons,2,4,25,31,"{'Saints': 14, 'Falcons': 31}",6,11
+111,4,00:32,55,pass,Pass Complete,Falcons,1,10,31,52,"{'Saints': 14, 'Falcons': 31}",21,12

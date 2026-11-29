@@ -1,0 +1,102 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,run,Run,Rams,2,7,25,28,"{'Rams': 0, 'Seahawks': 0}",3,11
+2,1,14:11,48,pass,Pass Complete,Rams,3,1,28,34,"{'Rams': 0, 'Seahawks': 0}",6,11
+3,1,13:23,10,pass,Pass Incomplete,Rams,4,1,34,34,"{'Rams': 0, 'Seahawks': 0}",0,11
+4,1,13:13,50,pass,Pass Complete,Rams,1,10,34,44,"{'Rams': 0, 'Seahawks': 0}",10,11
+5,1,12:23,47,pass,Pass Complete,Rams,2,10,44,44,"{'Rams': 0, 'Seahawks': 0}",0,11
+6,1,11:36,49,run,Run,Rams,3,6,44,48,"{'Rams': 0, 'Seahawks': 0}",4,10
+7,1,10:47,10,pass,Pass Incomplete,Rams,4,6,48,48,"{'Rams': 0, 'Seahawks': 0}",0,12
+8,1,10:37,7,punt,Punt Touchback,Rams,1,10,48,20,"{'Rams': 0, 'Seahawks': 0}",0,11
+9,1,10:30,34,run,Run,Seahawks,1,10,20,30,"{'Rams': 0, 'Seahawks': 0}",10,10
+10,1,09:56,39,run,Run,Seahawks,2,6,30,34,"{'Rams': 0, 'Seahawks': 0}",4,11
+11,1,09:17,9,pass,Pass Incomplete,Seahawks,3,6,34,34,"{'Rams': 0, 'Seahawks': 0}",0,12
+12,1,09:08,53,pass,Pass Complete (Big Play),Seahawks,1,10,34,66,"{'Rams': 0, 'Seahawks': 0}",32,11
+13,1,08:15,9,pass,Pass Incomplete,Seahawks,2,10,66,66,"{'Rams': 0, 'Seahawks': 0}",0,10
+14,1,08:06,53,pass,Pass Complete (Big Play),Seahawks,1,10,66,25,"{'Rams': 0, 'Seahawks': 7}",35,11
+15,1,07:13,39,pass,Pass Complete,Rams,2,7,25,28,"{'Rams': 0, 'Seahawks': 7}",3,11
+16,1,06:34,48,pass,Pass Complete,Rams,1,10,28,45,"{'Rams': 0, 'Seahawks': 7}",17,12
+17,1,05:46,51,pass,Pass Complete,Rams,2,9,45,46,"{'Rams': 0, 'Seahawks': 7}",1,11
+18,1,04:55,49,run,Run,Rams,3,8,46,47,"{'Rams': 0, 'Seahawks': 7}",1,11
+19,1,04:06,46,pass,Pass Complete,Rams,1,10,47,60,"{'Rams': 0, 'Seahawks': 7}",13,11
+20,1,03:20,43,pass,Pass Complete,Rams,1,10,60,73,"{'Rams': 0, 'Seahawks': 7}",13,11
+21,1,02:37,53,pass,Pass Complete,Rams,2,6,73,77,"{'Rams': 0, 'Seahawks': 7}",4,11
+22,1,01:44,43,run,Run,Rams,3,6,77,77,"{'Rams': 0, 'Seahawks': 7}",0,12
+23,1,01:01,5,pass,Pass Incomplete,Rams,4,6,77,77,"{'Rams': 0, 'Seahawks': 7}",0,11
+24,1,00:56,5,kick,Field Goal Good,Rams,1,10,77,25,"{'Rams': 3, 'Seahawks': 7}",0,12
+25,1,00:51,52,pass,Pass Complete,Seahawks,2,1,25,34,"{'Rams': 3, 'Seahawks': 7}",9,11
+26,2,15:00,32,run,Run,Seahawks,1,10,34,41,"{'Rams': 3, 'Seahawks': 7}",7,11
+27,2,14:28,9,pass,Pass Incomplete,Seahawks,2,10,41,41,"{'Rams': 3, 'Seahawks': 7}",0,10
+28,2,14:19,6,pass,Pass Incomplete,Seahawks,3,10,41,41,"{'Rams': 3, 'Seahawks': 7}",0,11
+29,2,14:13,9,pass,Pass Incomplete,Seahawks,4,10,41,41,"{'Rams': 3, 'Seahawks': 7}",0,11
+30,2,14:04,8,punt,Punt Touchback,Seahawks,1,10,41,20,"{'Rams': 3, 'Seahawks': 7}",0,11
+31,2,13:56,45,run,Run,Rams,2,6,20,24,"{'Rams': 3, 'Seahawks': 7}",4,10
+32,2,13:11,42,run,Run,Rams,3,2,24,28,"{'Rams': 3, 'Seahawks': 7}",4,11
+33,2,12:29,54,pass,Pass Complete,Rams,1,10,28,31,"{'Rams': 3, 'Seahawks': 7}",3,22
+34,2,11:35,41,run,Run,Rams,2,8,31,33,"{'Rams': 3, 'Seahawks': 7}",2,11
+35,2,10:54,38,run,Run,Rams,3,3,33,38,"{'Rams': 3, 'Seahawks': 7}",5,11
+36,2,10:16,54,pass,Pass Complete (Big Play),Rams,1,10,38,64,"{'Rams': 3, 'Seahawks': 7}",26,12
+37,2,09:22,49,pass,Pass Complete,Rams,2,4,64,70,"{'Rams': 3, 'Seahawks': 7}",6,11
+38,2,08:33,43,run,Run,Rams,1,10,70,74,"{'Rams': 3, 'Seahawks': 7}",4,11
+39,2,07:50,49,run,Run,Rams,2,9,74,75,"{'Rams': 3, 'Seahawks': 7}",1,11
+40,2,07:01,51,pass,Pass Complete,Rams,1,10,75,87,"{'Rams': 3, 'Seahawks': 7}",12,11
+41,2,06:10,36,run,Run,Rams,2,9,87,88,"{'Rams': 3, 'Seahawks': 7}",1,10
+42,2,05:34,36,pass,Pass Complete,Rams,3,9,88,88,"{'Rams': 3, 'Seahawks': 7}",0,11
+43,2,04:58,33,run,Run,Rams,4,2,88,95,"{'Rams': 3, 'Seahawks': 7}",7,11
+44,2,04:25,33,run,Run,Rams,1,10,95,97,"{'Rams': 3, 'Seahawks': 7}",2,12
+45,2,03:52,54,pass,Pass Complete,Rams,1,10,97,25,"{'Rams': 10, 'Seahawks': 7}",19,11
+46,2,02:58,39,run,Run,Seahawks,2,2,25,33,"{'Rams': 10, 'Seahawks': 7}",8,11
+47,2,02:19,50,run,Run,Seahawks,1,10,33,36,"{'Rams': 10, 'Seahawks': 7}",3,12
+48,2,01:29,39,pass,Pass Complete,Seahawks,2,6,36,40,"{'Rams': 10, 'Seahawks': 7}",4,10
+49,2,00:50,30,run,Run,Seahawks,1,10,40,53,"{'Rams': 10, 'Seahawks': 7}",13,11
+50,2,00:20,48,run,Run,Seahawks,2,7,53,56,"{'Rams': 10, 'Seahawks': 7}",3,10
+51,3,15:00,9,pass,Pass Incomplete,Seahawks,3,7,56,56,"{'Rams': 10, 'Seahawks': 7}",0,11
+52,3,14:51,10,pass,Pass Incomplete,Seahawks,4,7,56,56,"{'Rams': 10, 'Seahawks': 7}",0,11
+53,3,14:41,8,kick,Field Goal Good,Seahawks,1,10,56,25,"{'Rams': 10, 'Seahawks': 10}",0,12
+54,3,14:33,8,pass,Pass Incomplete,Rams,2,10,25,25,"{'Rams': 10, 'Seahawks': 10}",0,11
+55,3,14:25,39,pass,Pass Complete,Rams,3,4,25,31,"{'Rams': 10, 'Seahawks': 10}",6,11
+56,3,13:46,50,run,Run,Rams,1,10,31,36,"{'Rams': 10, 'Seahawks': 10}",5,11
+57,3,12:56,10,pass,Pass Incomplete,Rams,2,10,36,36,"{'Rams': 10, 'Seahawks': 10}",0,11
+58,3,12:46,48,run,Run,Rams,1,10,36,48,"{'Rams': 10, 'Seahawks': 10}",12,11
+59,3,11:58,39,pass,Pass Complete,Rams,2,3,48,55,"{'Rams': 10, 'Seahawks': 10}",7,10
+60,3,11:19,35,pass,Pass Complete,Rams,1,10,55,60,"{'Rams': 10, 'Seahawks': 10}",5,12
+61,3,10:44,54,pass,Pass Complete,Rams,1,10,60,74,"{'Rams': 10, 'Seahawks': 10}",14,11
+62,3,09:50,33,run,Run,Rams,2,11,74,73,"{'Rams': 10, 'Seahawks': 10}",-1,11
+63,3,09:17,5,pass,Pass Incomplete,Rams,3,11,73,73,"{'Rams': 10, 'Seahawks': 10}",0,11
+64,3,09:12,54,pass,Pass Complete,Rams,4,2,73,82,"{'Rams': 10, 'Seahawks': 10}",9,11
+65,3,08:18,47,pass,Pass Complete,Rams,1,10,82,91,"{'Rams': 10, 'Seahawks': 10}",9,11
+66,3,07:31,41,run,Run,Rams,2,7,91,94,"{'Rams': 10, 'Seahawks': 10}",3,11
+67,3,06:50,37,pass,Pass Complete,Rams,1,10,94,25,"{'Rams': 17, 'Seahawks': 10}",6,11
+68,3,06:13,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Rams': 17, 'Seahawks': 10}",0,11
+69,3,06:04,43,run,Run,Seahawks,3,4,25,31,"{'Rams': 17, 'Seahawks': 10}",6,11
+70,3,05:21,37,pass,Pass Complete (Big Play),Seahawks,1,10,31,54,"{'Rams': 17, 'Seahawks': 10}",23,12
+71,3,04:44,51,pass,Pass Complete,Seahawks,2,2,54,62,"{'Rams': 17, 'Seahawks': 10}",8,11
+72,3,03:53,47,pass,Pass Complete,Seahawks,1,10,62,73,"{'Rams': 17, 'Seahawks': 10}",11,11
+73,3,03:06,38,run,Run,Seahawks,2,3,73,80,"{'Rams': 17, 'Seahawks': 10}",7,11
+74,3,02:28,45,pass,Pass Complete,Seahawks,1,10,80,90,"{'Rams': 17, 'Seahawks': 10}",10,11
+75,3,01:43,43,pass,Pass Complete,Seahawks,2,1,90,99,"{'Rams': 17, 'Seahawks': 10}",9,10
+76,3,01:00,36,run,Run,Seahawks,1,10,99,25,"{'Rams': 17, 'Seahawks': 17}",8,11
+77,3,00:24,35,pass,Pass Complete,Rams,2,1,25,34,"{'Rams': 17, 'Seahawks': 17}",9,11
+78,4,15:00,8,pass,Pass Incomplete,Rams,3,1,34,34,"{'Rams': 17, 'Seahawks': 17}",0,12
+79,4,14:52,43,run,Run,Rams,1,10,34,36,"{'Rams': 17, 'Seahawks': 17}",2,12
+80,4,14:09,45,pass,Pass Complete,Rams,2,10,36,36,"{'Rams': 17, 'Seahawks': 17}",0,10
+81,4,13:24,40,run,Run,Rams,3,6,36,40,"{'Rams': 17, 'Seahawks': 17}",4,11
+82,4,12:44,31,run,Run,Rams,1,10,40,47,"{'Rams': 17, 'Seahawks': 17}",7,11
+83,4,12:13,47,pass,Pass Complete,Rams,2,4,47,53,"{'Rams': 17, 'Seahawks': 17}",6,11
+84,4,11:26,9,pass,Pass Incomplete,Rams,3,4,53,53,"{'Rams': 17, 'Seahawks': 17}",0,11
+85,4,11:17,51,pass,Pass Complete,Rams,1,10,53,61,"{'Rams': 17, 'Seahawks': 17}",8,11
+86,4,10:26,37,pass,Pass Complete,Rams,1,10,61,73,"{'Rams': 17, 'Seahawks': 17}",12,11
+87,4,09:49,55,pass,Pass Complete (Big Play),Rams,1,10,73,25,"{'Rams': 24, 'Seahawks': 17}",33,10
+88,4,08:54,41,run,Run,Seahawks,1,10,25,35,"{'Rams': 24, 'Seahawks': 17}",10,11
+89,4,08:13,40,run,Run,Seahawks,2,9,35,36,"{'Rams': 24, 'Seahawks': 17}",1,11
+90,4,07:33,43,run,Run,Seahawks,3,4,36,41,"{'Rams': 24, 'Seahawks': 17}",5,11
+91,4,06:50,10,pass,Pass Incomplete,Seahawks,4,4,41,41,"{'Rams': 24, 'Seahawks': 17}",0,12
+92,4,06:40,6,punt,Punt Touchback,Seahawks,1,10,41,20,"{'Rams': 24, 'Seahawks': 17}",0,11
+93,4,06:34,48,pass,Pass Complete,Rams,1,10,20,33,"{'Rams': 24, 'Seahawks': 17}",13,10
+94,4,05:46,51,pass,Pass Complete (Big Play),Rams,1,10,33,69,"{'Rams': 24, 'Seahawks': 17}",36,10
+95,4,04:55,47,run,Run,Rams,2,7,69,72,"{'Rams': 24, 'Seahawks': 17}",3,11
+96,4,04:08,44,pass,Pass Complete,Rams,3,7,72,72,"{'Rams': 24, 'Seahawks': 17}",0,11
+97,4,03:24,50,run,Run,Rams,1,10,72,79,"{'Rams': 24, 'Seahawks': 17}",7,12
+98,4,02:34,45,pass,Pass Complete,Rams,2,8,79,81,"{'Rams': 24, 'Seahawks': 17}",2,10
+99,4,01:49,41,run,Run,Rams,3,3,81,86,"{'Rams': 24, 'Seahawks': 17}",5,11
+100,4,01:08,43,run,Run,Rams,1,10,86,89,"{'Rams': 24, 'Seahawks': 17}",3,22
+101,4,00:25,32,run,Run,Rams,2,4,89,95,"{'Rams': 24, 'Seahawks': 17}",6,10

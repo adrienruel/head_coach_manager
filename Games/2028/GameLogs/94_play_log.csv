@@ -1,0 +1,108 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,45,pass,Pass Complete (Big Play),Bengals,1,10,25,66,"{'Bengals': 0, 'Titans': 0}",41,11
+2,1,14:15,51,pass,Pass Complete,Bengals,1,10,66,79,"{'Bengals': 0, 'Titans': 0}",13,11
+3,1,13:24,39,run,Run,Bengals,2,8,79,81,"{'Bengals': 0, 'Titans': 0}",2,11
+4,1,12:45,39,run,Run,Bengals,3,5,81,84,"{'Bengals': 0, 'Titans': 0}",3,11
+5,1,12:06,48,pass,Pass Complete,Bengals,1,10,84,99,"{'Bengals': 0, 'Titans': 0}",15,11
+6,1,11:18,46,pass,Pass Complete,Bengals,1,10,99,25,"{'Bengals': 7, 'Titans': 0}",13,10
+7,1,10:32,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Bengals': 7, 'Titans': 0}",0,10
+8,1,10:25,32,run,Run,Titans,3,7,25,28,"{'Bengals': 7, 'Titans': 0}",3,10
+9,1,09:53,38,pass,Pass Complete,Titans,4,3,28,32,"{'Bengals': 7, 'Titans': 0}",4,11
+10,1,09:15,7,punt,Punt Touchback,Titans,1,10,32,20,"{'Bengals': 7, 'Titans': 0}",0,11
+11,1,09:08,37,pass,Pass Complete,Bengals,1,10,20,30,"{'Bengals': 7, 'Titans': 0}",10,11
+12,1,08:31,51,pass,Pass Complete,Bengals,2,1,30,39,"{'Bengals': 7, 'Titans': 0}",9,11
+13,1,07:40,47,pass,Pass Complete,Bengals,1,10,39,49,"{'Bengals': 7, 'Titans': 0}",10,11
+14,1,06:53,35,run,Run,Bengals,2,6,49,53,"{'Bengals': 7, 'Titans': 0}",4,11
+15,1,06:18,30,run,Run,Bengals,3,1,53,58,"{'Bengals': 7, 'Titans': 0}",5,11
+16,1,05:48,43,pass,Pass Complete,Bengals,4,1,58,58,"{'Bengals': 7, 'Titans': 0}",0,11
+17,1,05:05,49,run,Run,Bengals,1,10,58,44,"{'Bengals': 7, 'Titans': 0}",-2,12
+18,1,04:16,43,pass,Pass Complete,Titans,1,10,44,54,"{'Bengals': 7, 'Titans': 0}",10,11
+19,1,03:33,38,run,Run,Titans,2,6,54,58,"{'Bengals': 7, 'Titans': 0}",4,11
+20,1,02:55,55,pass,Pass Complete (Big Play),Titans,1,10,58,25,"{'Bengals': 7, 'Titans': 7}",44,11
+21,1,02:00,30,run,Run,Bengals,2,5,25,30,"{'Bengals': 7, 'Titans': 7}",5,10
+22,1,01:30,30,run,Run,Bengals,1,10,30,35,"{'Bengals': 7, 'Titans': 7}",5,11
+23,1,01:00,42,pass,Pass Complete,Bengals,2,1,35,44,"{'Bengals': 7, 'Titans': 7}",9,11
+24,1,00:18,46,pass,Pass Complete,Bengals,1,10,44,64,"{'Bengals': 7, 'Titans': 7}",20,11
+25,2,15:00,55,pass,Pass Complete,Bengals,2,7,64,67,"{'Bengals': 7, 'Titans': 7}",3,11
+26,2,14:05,42,pass,Pass Complete,Bengals,1,10,67,76,"{'Bengals': 7, 'Titans': 7}",9,11
+27,2,13:23,44,run,Run,Bengals,2,11,76,75,"{'Bengals': 7, 'Titans': 7}",-1,10
+28,2,12:39,44,run,Run,Bengals,3,11,75,75,"{'Bengals': 7, 'Titans': 7}",0,11
+29,2,11:55,38,pass,Pass Complete,Bengals,4,9,75,77,"{'Bengals': 7, 'Titans': 7}",2,11
+30,2,11:17,9,kick,Field Goal Good,Bengals,1,10,77,25,"{'Bengals': 10, 'Titans': 7}",0,12
+31,2,11:08,47,pass,Pass Complete,Titans,2,5,25,30,"{'Bengals': 10, 'Titans': 7}",5,11
+32,2,10:21,36,run,Run,Titans,3,2,30,33,"{'Bengals': 10, 'Titans': 7}",3,11
+33,2,09:45,32,run,Run,Titans,1,10,33,42,"{'Bengals': 10, 'Titans': 7}",9,22
+34,2,09:13,34,run,Run,Titans,2,7,42,45,"{'Bengals': 10, 'Titans': 7}",3,11
+35,2,08:39,10,pass,Pass Incomplete,Titans,3,7,45,45,"{'Bengals': 10, 'Titans': 7}",0,11
+36,2,08:29,8,pass,Pass Incomplete,Titans,4,7,45,45,"{'Bengals': 10, 'Titans': 7}",0,11
+37,2,08:21,9,punt,Punt Touchback,Titans,1,10,45,20,"{'Bengals': 10, 'Titans': 7}",0,12
+38,2,08:12,51,pass,Pass Complete,Bengals,1,10,20,33,"{'Bengals': 10, 'Titans': 7}",13,11
+39,2,07:21,52,pass,Pass Complete,Bengals,1,10,33,50,"{'Bengals': 10, 'Titans': 7}",17,11
+40,2,06:29,34,run,Run,Bengals,2,9,50,51,"{'Bengals': 10, 'Titans': 7}",1,11
+41,2,05:55,48,pass,Pass Complete,Bengals,3,4,51,56,"{'Bengals': 10, 'Titans': 7}",5,11
+42,2,05:07,46,run,Run,Bengals,4,2,56,58,"{'Bengals': 10, 'Titans': 7}",2,11
+43,2,04:21,46,pass,Pass Complete (Big Play),Bengals,1,10,58,95,"{'Bengals': 10, 'Titans': 7}",37,11
+44,2,03:35,35,run,Run,Bengals,2,8,95,97,"{'Bengals': 10, 'Titans': 7}",2,11
+45,2,03:00,50,pass,Pass Complete,Bengals,1,10,97,25,"{'Bengals': 17, 'Titans': 7}",8,11
+46,2,02:10,46,pass,Pass Complete,Titans,2,10,25,25,"{'Bengals': 17, 'Titans': 7}",0,10
+47,2,01:24,6,pass,Pass Incomplete,Titans,3,10,25,25,"{'Bengals': 17, 'Titans': 7}",0,11
+48,2,01:18,48,pass,Pass Complete,Titans,4,5,25,30,"{'Bengals': 17, 'Titans': 7}",5,10
+49,2,00:30,10,punt,Punt Touchback,Titans,1,10,30,20,"{'Bengals': 17, 'Titans': 7}",0,11
+50,2,00:20,38,run,Run,Bengals,2,8,20,22,"{'Bengals': 17, 'Titans': 7}",2,11
+51,3,15:00,33,run,Run,Bengals,3,2,22,28,"{'Bengals': 17, 'Titans': 7}",6,11
+52,3,14:27,43,pass,Pass Complete (Big Play),Bengals,1,10,28,52,"{'Bengals': 17, 'Titans': 7}",24,12
+53,3,13:44,46,run,Run,Bengals,2,10,52,52,"{'Bengals': 17, 'Titans': 7}",0,11
+54,3,12:58,32,run,Run,Bengals,3,6,52,56,"{'Bengals': 17, 'Titans': 7}",4,11
+55,3,12:26,9,pass,Pass Incomplete,Bengals,4,6,56,56,"{'Bengals': 17, 'Titans': 7}",0,12
+56,3,12:17,7,kick,Field Goal Good,Bengals,1,10,56,25,"{'Bengals': 20, 'Titans': 7}",0,11
+57,3,12:10,54,pass,Pass Complete,Titans,2,9,25,26,"{'Bengals': 20, 'Titans': 7}",1,11
+58,3,11:16,45,pass,Pass Complete,Titans,1,10,26,39,"{'Bengals': 20, 'Titans': 7}",13,11
+59,3,10:31,30,run,Run,Titans,2,4,39,45,"{'Bengals': 20, 'Titans': 7}",6,11
+60,3,10:01,9,pass,Pass Incomplete,Titans,3,4,45,45,"{'Bengals': 20, 'Titans': 7}",0,11
+61,3,09:52,42,run,Run,Titans,1,10,45,50,"{'Bengals': 20, 'Titans': 7}",5,11
+62,3,09:10,37,run,Run,Titans,2,3,50,57,"{'Bengals': 20, 'Titans': 7}",7,11
+63,3,08:33,50,pass,Pass Complete (Big Play),Titans,1,10,57,96,"{'Bengals': 20, 'Titans': 7}",39,12
+64,3,07:43,49,run,Run,Titans,2,7,96,99,"{'Bengals': 20, 'Titans': 7}",3,11
+65,3,06:54,31,run,Run,Titans,1,10,99,25,"{'Bengals': 20, 'Titans': 14}",4,11
+66,3,06:23,40,run,Run,Bengals,2,4,25,31,"{'Bengals': 20, 'Titans': 14}",6,11
+67,3,05:43,5,pass,Pass Incomplete,Bengals,3,4,31,31,"{'Bengals': 20, 'Titans': 14}",0,11
+68,3,05:38,41,run,Run,Bengals,1,10,31,41,"{'Bengals': 20, 'Titans': 14}",10,11
+69,3,04:57,50,run,Run,Bengals,2,6,41,45,"{'Bengals': 20, 'Titans': 14}",4,11
+70,3,04:07,50,pass,Pass Complete,Bengals,3,1,45,50,"{'Bengals': 20, 'Titans': 14}",5,11
+71,3,03:17,10,pass,Pass Incomplete,Bengals,4,1,50,50,"{'Bengals': 20, 'Titans': 14}",0,12
+72,3,03:07,38,run,Run,Bengals,1,10,50,52,"{'Bengals': 20, 'Titans': 14}",-2,12
+73,3,02:29,8,pass,Pass Incomplete,Titans,2,10,52,52,"{'Bengals': 20, 'Titans': 14}",0,11
+74,3,02:21,54,pass,Pass Complete,Titans,3,10,52,52,"{'Bengals': 20, 'Titans': 14}",0,10
+75,3,01:27,48,pass,Pass Complete,Titans,4,2,52,60,"{'Bengals': 20, 'Titans': 14}",8,11
+76,3,00:39,36,run,Run,Titans,1,10,60,66,"{'Bengals': 20, 'Titans': 14}",6,12
+77,3,00:03,35,pass,Pass Complete,Titans,1,10,66,76,"{'Bengals': 20, 'Titans': 14}",10,10
+78,4,15:00,37,run,Run,Titans,2,6,76,80,"{'Bengals': 20, 'Titans': 14}",4,11
+79,4,14:23,52,pass,Pass Complete,Titans,3,6,80,80,"{'Bengals': 20, 'Titans': 14}",0,11
+80,4,13:31,10,pass,Pass Incomplete,Titans,4,6,80,80,"{'Bengals': 20, 'Titans': 14}",0,11
+81,4,13:21,10,kick,Field Goal Missed,Titans,1,10,80,25,"{'Bengals': 20, 'Titans': 14}",0,11
+82,4,13:11,35,pass,Pass Complete,Bengals,2,6,25,29,"{'Bengals': 20, 'Titans': 14}",4,11
+83,4,12:36,43,run,Run,Bengals,1,10,29,35,"{'Bengals': 20, 'Titans': 14}",6,11
+84,4,11:53,51,pass,Pass Complete,Bengals,1,10,35,48,"{'Bengals': 20, 'Titans': 14}",13,11
+85,4,11:02,37,pass,Pass Complete,Bengals,1,10,48,66,"{'Bengals': 20, 'Titans': 14}",18,11
+86,4,10:25,30,run,Run,Bengals,2,2,66,74,"{'Bengals': 20, 'Titans': 14}",8,11
+87,4,09:55,35,pass,Pass Complete,Bengals,1,10,74,78,"{'Bengals': 20, 'Titans': 14}",4,12
+88,4,09:20,10,pass,Pass Incomplete,Bengals,2,10,78,78,"{'Bengals': 20, 'Titans': 14}",0,11
+89,4,09:10,54,pass,Pass Complete,Bengals,3,6,78,82,"{'Bengals': 20, 'Titans': 14}",4,11
+90,4,08:16,34,run,Run,Bengals,1,10,82,89,"{'Bengals': 20, 'Titans': 14}",7,11
+91,4,07:42,45,pass,Pass Complete,Bengals,1,10,89,99,"{'Bengals': 20, 'Titans': 14}",10,11
+92,4,06:57,37,pass,Pass Complete,Bengals,1,10,99,25,"{'Bengals': 27, 'Titans': 14}",10,11
+93,4,06:20,34,run,Run,Titans,2,6,25,29,"{'Bengals': 27, 'Titans': 14}",4,11
+94,4,05:46,53,pass,Pass Complete,Titans,3,2,29,33,"{'Bengals': 27, 'Titans': 14}",4,11
+95,4,04:53,36,pass,Pass Complete,Titans,1,10,33,38,"{'Bengals': 27, 'Titans': 14}",5,11
+96,4,04:17,50,run,Run,Titans,2,11,38,37,"{'Bengals': 27, 'Titans': 14}",-1,10
+97,4,03:27,50,pass,Pass Complete,Titans,3,11,37,37,"{'Bengals': 27, 'Titans': 14}",0,10
+98,4,02:37,35,pass,Pass Complete,Titans,1,10,37,51,"{'Bengals': 27, 'Titans': 14}",14,11
+99,4,02:02,6,pass,Pass Incomplete,Titans,2,10,51,51,"{'Bengals': 27, 'Titans': 14}",0,10
+100,4,01:56,7,pass,Pass Incomplete,Titans,3,10,51,51,"{'Bengals': 27, 'Titans': 14}",0,11
+101,4,01:49,10,pass,Pass Incomplete,Titans,4,10,51,51,"{'Bengals': 27, 'Titans': 14}",0,11
+102,4,01:39,8,punt,Punt Touchback,Titans,1,10,51,20,"{'Bengals': 27, 'Titans': 14}",0,11
+103,4,01:31,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bengals': 27, 'Titans': 14}",0,11
+104,4,01:23,8,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Bengals': 27, 'Titans': 14}",0,11
+105,4,01:15,46,pass,Pass Complete,Bengals,4,4,20,26,"{'Bengals': 27, 'Titans': 14}",6,11
+106,4,00:29,6,punt,Punt Touchback,Bengals,1,10,26,20,"{'Bengals': 27, 'Titans': 14}",0,11
+107,4,00:23,49,pass,Pass Complete,Titans,2,7,20,23,"{'Bengals': 27, 'Titans': 14}",3,11

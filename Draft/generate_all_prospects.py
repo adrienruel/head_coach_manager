@@ -1,5 +1,9 @@
 import pandas as pd
+from Players.players_progression import compute_grades, _weights_by_position
 import re
+
+from Draft.colleges import assign_college_and_production, update_colleges
+from Players.development import generate_drive
 
 import Draft.generate_prospects.qb_generation as qb
 import Draft.generate_prospects.rb_generation as rb
@@ -78,6 +82,17 @@ def ratings_df():
         qb_df, wr_df, rb_df, te_df, ol_df, dl_df, lb_df, cb_df, s_df, k_df, p_df
     ], ignore_index=True)
     final_df = final_df.reset_index(drop=True).fillna(10)
+    # grade calculé avec les pondérations officielles (Players_weights.csv)
+    weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
+    wbp = _weights_by_position(weights_df)
+    final_df["grade"] = compute_grades(final_df, wbp)
+    # échelle de notes étalée (voir Players/spread.py) ; les potentiels sont dérivés de ces notes
+    from Players import spread
+    attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist()
+    final_df, _ = spread.stretch(final_df, spread.attribute_columns(final_df, attributes), wbp, compute_grades, spread.to_new)
+    # trait caché de mentalité, université d'origine et production universitaire
+    final_df["drive"] = generate_drive(len(final_df))
+    final_df = assign_college_and_production(final_df)
 
     # --- Récupération des IDs déjà existants
     try:
@@ -115,6 +130,15 @@ def ratings_df():
             except Exception:
                 max_id = 0
 
+    # --- Les IDs des joueurs archivés ne doivent pas être réutilisés
+    try:
+        archived_ids = pd.read_csv("Players/archived_players.csv")["player_id"].dropna().astype(str)
+        archived_nums = archived_ids.str.extract(r"(\d+)$")[0].dropna().astype(int)
+        if id_mode == "prefixed" and not archived_nums.empty:
+            max_id = max(max_id, int(archived_nums.max()))
+    except FileNotFoundError:
+        pass
+
     # --- Attribution de nouveaux IDs uniques
     n_new = len(final_df)
     if id_mode == "prefixed":
@@ -135,6 +159,7 @@ def ratings_df():
 
 
 def main():
+    update_colleges()   # les programmes universitaires évoluent chaque année
     write_csvs()
     big_df()
     ratings_df()

@@ -1,0 +1,110 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,51,pass,Pass Complete (Big Play),Bears,1,10,25,72,"{'Bears': 0, 'Vikings': 0}",47,11
+2,1,14:09,42,pass,Pass Complete,Bears,1,10,72,83,"{'Bears': 0, 'Vikings': 0}",11,11
+3,1,13:27,41,run,Run,Bears,2,4,83,89,"{'Bears': 0, 'Vikings': 0}",6,11
+4,1,12:46,43,run,Run,Bears,1,10,89,96,"{'Bears': 0, 'Vikings': 0}",7,11
+5,1,12:03,38,run,Run,Bears,1,10,96,25,"{'Bears': 7, 'Vikings': 0}",11,11
+6,1,11:25,43,run,Run,Vikings,2,7,25,28,"{'Bears': 7, 'Vikings': 0}",3,11
+7,1,10:42,53,pass,Pass Complete,Vikings,1,10,28,36,"{'Bears': 7, 'Vikings': 0}",8,12
+8,1,09:49,9,pass,Pass Incomplete,Vikings,2,10,36,36,"{'Bears': 7, 'Vikings': 0}",0,11
+9,1,09:40,52,pass,Pass Complete,Vikings,3,3,36,43,"{'Bears': 7, 'Vikings': 0}",7,11
+10,1,08:48,53,pass,Pass Complete,Vikings,4,2,43,44,"{'Bears': 7, 'Vikings': 0}",1,11
+11,1,07:55,44,run,Run,Vikings,1,10,44,47,"{'Bears': 7, 'Vikings': 0}",3,11
+12,1,07:11,5,pass,Pass Incomplete,Vikings,2,10,47,47,"{'Bears': 7, 'Vikings': 0}",0,10
+13,1,07:06,38,run,Run,Vikings,3,3,47,54,"{'Bears': 7, 'Vikings': 0}",7,11
+14,1,06:28,42,run,Run,Vikings,1,10,54,62,"{'Bears': 7, 'Vikings': 0}",8,12
+15,1,05:46,46,pass,Pass Complete,Vikings,2,5,62,67,"{'Bears': 7, 'Vikings': 0}",5,11
+16,1,05:00,5,pass,Pass Incomplete,Vikings,3,5,67,67,"{'Bears': 7, 'Vikings': 0}",0,11
+17,1,04:55,50,pass,Pass Complete,Vikings,1,10,67,76,"{'Bears': 7, 'Vikings': 0}",9,11
+18,1,04:05,51,pass,Pass Complete (Big Play),Vikings,1,10,76,25,"{'Bears': 7, 'Vikings': 7}",39,10
+19,1,03:14,39,pass,Pass Complete,Bears,2,2,25,33,"{'Bears': 7, 'Vikings': 7}",8,10
+20,1,02:35,54,pass,Pass Complete,Bears,1,10,33,38,"{'Bears': 7, 'Vikings': 7}",5,12
+21,1,01:41,47,pass,Pass Complete,Bears,2,5,38,43,"{'Bears': 7, 'Vikings': 7}",5,10
+22,1,00:54,8,pass,Pass Incomplete,Bears,3,5,43,43,"{'Bears': 7, 'Vikings': 7}",0,11
+23,1,00:46,46,run,Run,Bears,1,10,43,50,"{'Bears': 7, 'Vikings': 7}",7,11
+24,2,15:00,6,pass,Pass Incomplete,Bears,2,10,50,50,"{'Bears': 7, 'Vikings': 7}",0,10
+25,2,14:54,31,run,Run,Bears,3,9,50,51,"{'Bears': 7, 'Vikings': 7}",1,10
+26,2,14:23,46,run,Run,Bears,4,8,51,52,"{'Bears': 7, 'Vikings': 7}",1,11
+27,2,13:37,8,punt,Punt Touchback,Bears,1,10,52,20,"{'Bears': 7, 'Vikings': 7}",0,11
+28,2,13:29,31,run,Run,Vikings,2,10,20,20,"{'Bears': 7, 'Vikings': 7}",0,11
+29,2,12:58,32,run,Run,Vikings,3,6,20,24,"{'Bears': 7, 'Vikings': 7}",4,10
+30,2,12:26,38,pass,Pass Complete,Vikings,1,10,24,30,"{'Bears': 7, 'Vikings': 7}",6,11
+31,2,11:48,38,run,Run,Vikings,2,10,30,30,"{'Bears': 7, 'Vikings': 7}",0,10
+32,2,11:10,39,pass,Pass Complete,Vikings,3,2,30,38,"{'Bears': 7, 'Vikings': 7}",8,10
+33,2,10:31,54,pass,Pass Complete (Big Play),Vikings,1,10,38,78,"{'Bears': 7, 'Vikings': 7}",40,11
+34,2,09:37,5,pass,Pass Incomplete,Vikings,2,10,78,78,"{'Bears': 7, 'Vikings': 7}",0,10
+35,2,09:32,47,run,Run,Vikings,3,1,78,87,"{'Bears': 7, 'Vikings': 7}",9,10
+36,2,08:45,8,pass,Pass Incomplete,Vikings,4,1,87,87,"{'Bears': 7, 'Vikings': 7}",0,11
+37,2,08:37,33,run,Run,Vikings,1,10,87,14,"{'Bears': 7, 'Vikings': 7}",-1,12
+38,2,08:04,55,pass,Pass Complete,Bears,1,10,14,24,"{'Bears': 7, 'Vikings': 7}",10,11
+39,2,07:09,47,pass,Pass Complete,Bears,2,10,24,24,"{'Bears': 7, 'Vikings': 7}",0,11
+40,2,06:22,10,pass,Pass Incomplete,Bears,3,10,24,24,"{'Bears': 7, 'Vikings': 7}",0,11
+41,2,06:12,7,pass,Pass Incomplete,Bears,4,10,24,24,"{'Bears': 7, 'Vikings': 7}",0,10
+42,2,06:05,8,punt,Punt landed at 99,Bears,1,10,24,1,"{'Bears': 7, 'Vikings': 7}",0,10
+43,2,05:57,39,pass,Pass Complete (Big Play),Vikings,1,10,1,30,"{'Bears': 7, 'Vikings': 7}",29,11
+44,2,05:18,30,run,Run,Vikings,2,7,30,33,"{'Bears': 7, 'Vikings': 7}",3,11
+45,2,04:48,9,pass,Pass Incomplete,Vikings,3,7,33,33,"{'Bears': 7, 'Vikings': 7}",0,12
+46,2,04:39,31,run,Run,Vikings,4,7,33,33,"{'Bears': 7, 'Vikings': 7}",0,12
+47,2,04:08,9,punt,Punt Touchback,Vikings,1,10,33,20,"{'Bears': 7, 'Vikings': 7}",0,11
+48,2,03:59,40,pass,Pass Complete,Bears,2,7,20,23,"{'Bears': 7, 'Vikings': 7}",3,11
+49,2,03:19,9,pass,Pass Incomplete,Bears,3,7,23,23,"{'Bears': 7, 'Vikings': 7}",0,11
+50,2,03:10,32,run,Run,Bears,1,10,23,31,"{'Bears': 7, 'Vikings': 7}",8,11
+51,2,02:38,54,pass,Pass Complete,Bears,2,4,31,37,"{'Bears': 7, 'Vikings': 7}",6,10
+52,2,01:44,31,run,Run,Bears,1,10,37,45,"{'Bears': 7, 'Vikings': 7}",8,11
+53,2,01:13,33,run,Run,Bears,2,1,45,54,"{'Bears': 7, 'Vikings': 7}",9,10
+54,2,00:40,43,pass,Pass Complete,Bears,1,10,54,61,"{'Bears': 7, 'Vikings': 7}",7,22
+55,3,15:00,41,run,Run,Bears,2,6,61,65,"{'Bears': 7, 'Vikings': 7}",4,11
+56,3,14:19,42,run,Run,Bears,3,1,65,70,"{'Bears': 7, 'Vikings': 7}",5,11
+57,3,13:37,53,pass,Pass Complete,Bears,1,10,70,79,"{'Bears': 7, 'Vikings': 7}",9,12
+58,3,12:44,55,pass,Pass Complete (Big Play),Bears,1,10,79,25,"{'Bears': 14, 'Vikings': 7}",32,11
+59,3,11:49,44,run,Run,Vikings,1,10,25,35,"{'Bears': 14, 'Vikings': 7}",10,10
+60,3,11:05,7,pass,Pass Incomplete,Vikings,2,10,35,35,"{'Bears': 14, 'Vikings': 7}",0,10
+61,3,10:58,53,pass,Pass Complete (Big Play),Vikings,1,10,35,55,"{'Bears': 14, 'Vikings': 7}",20,10
+62,3,10:05,9,pass,Pass Incomplete,Vikings,2,10,55,55,"{'Bears': 14, 'Vikings': 7}",0,11
+63,3,09:56,9,pass,Pass Incomplete,Vikings,3,10,55,55,"{'Bears': 14, 'Vikings': 7}",0,11
+64,3,09:47,40,pass,Pass Complete,Vikings,4,5,55,60,"{'Bears': 14, 'Vikings': 7}",5,10
+65,3,09:07,7,kick,Field Goal Missed,Vikings,1,10,60,25,"{'Bears': 14, 'Vikings': 7}",0,12
+66,3,09:00,40,pass,Pass Complete,Bears,2,3,25,32,"{'Bears': 14, 'Vikings': 7}",7,10
+67,3,08:20,34,run,Run,Bears,1,10,32,42,"{'Bears': 14, 'Vikings': 7}",10,11
+68,3,07:46,39,run,Run,Bears,2,6,42,46,"{'Bears': 14, 'Vikings': 7}",4,11
+69,3,07:07,35,pass,Pass Complete (Big Play),Bears,1,10,46,71,"{'Bears': 14, 'Vikings': 7}",25,11
+70,3,06:32,45,run,Run,Bears,2,4,71,77,"{'Bears': 14, 'Vikings': 7}",6,11
+71,3,05:47,53,pass,Pass Complete,Bears,1,10,77,81,"{'Bears': 14, 'Vikings': 7}",4,11
+72,3,04:54,10,pass,Pass Incomplete,Bears,2,10,81,81,"{'Bears': 14, 'Vikings': 7}",0,10
+73,3,04:44,46,pass,Pass Complete,Bears,3,3,81,88,"{'Bears': 14, 'Vikings': 7}",7,11
+74,3,03:58,49,pass,Pass Complete,Bears,1,10,88,98,"{'Bears': 14, 'Vikings': 7}",10,12
+75,3,03:09,42,pass,Pass Complete,Bears,1,10,98,25,"{'Bears': 21, 'Vikings': 7}",13,10
+76,3,02:27,46,pass,Pass Complete (Big Play),Vikings,1,10,25,56,"{'Bears': 21, 'Vikings': 7}",31,11
+77,3,01:41,33,run,Run,Vikings,2,3,56,63,"{'Bears': 21, 'Vikings': 7}",7,11
+78,3,01:08,39,run,Run,Vikings,1,10,63,68,"{'Bears': 21, 'Vikings': 7}",5,11
+79,3,00:29,40,pass,Pass Complete,Vikings,2,2,68,76,"{'Bears': 21, 'Vikings': 7}",8,11
+80,4,15:00,43,pass,Pass Complete (Big Play),Vikings,1,10,76,25,"{'Bears': 21, 'Vikings': 14}",40,11
+81,4,14:17,7,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 21, 'Vikings': 14}",0,11
+82,4,14:10,43,pass,Pass Complete,Bears,3,9,25,26,"{'Bears': 21, 'Vikings': 14}",1,10
+83,4,13:27,41,run,Run,Bears,4,1,26,34,"{'Bears': 21, 'Vikings': 14}",8,11
+84,4,12:46,37,run,Run,Bears,1,10,34,38,"{'Bears': 21, 'Vikings': 14}",4,11
+85,4,12:09,31,run,Run,Bears,2,5,38,43,"{'Bears': 21, 'Vikings': 14}",5,11
+86,4,11:38,8,pass,Pass Incomplete,Bears,3,5,43,43,"{'Bears': 21, 'Vikings': 14}",0,11
+87,4,11:30,6,pass,Pass Incomplete,Bears,4,5,43,43,"{'Bears': 21, 'Vikings': 14}",0,12
+88,4,11:24,8,punt,Punt Touchback,Bears,1,10,43,20,"{'Bears': 21, 'Vikings': 14}",0,11
+89,4,11:16,47,run,Run,Vikings,2,9,20,21,"{'Bears': 21, 'Vikings': 14}",1,11
+90,4,10:29,42,pass,Pass Complete (Big Play),Vikings,1,10,21,71,"{'Bears': 21, 'Vikings': 14}",50,11
+91,4,09:47,8,pass,Pass Incomplete,Vikings,2,10,71,71,"{'Bears': 21, 'Vikings': 14}",0,10
+92,4,09:39,34,run,Run,Vikings,3,7,71,74,"{'Bears': 21, 'Vikings': 14}",3,10
+93,4,09:05,44,run,Run,Vikings,4,9,74,72,"{'Bears': 21, 'Vikings': 14}",-2,11
+94,4,08:21,6,kick,Field Goal Good,Vikings,1,10,72,25,"{'Bears': 21, 'Vikings': 17}",0,11
+95,4,08:15,39,run,Run,Bears,2,9,25,26,"{'Bears': 21, 'Vikings': 17}",1,11
+96,4,07:36,39,pass,Pass Complete,Bears,1,10,26,36,"{'Bears': 21, 'Vikings': 17}",10,11
+97,4,06:57,42,pass,Pass Complete,Bears,2,3,36,43,"{'Bears': 21, 'Vikings': 17}",7,10
+98,4,06:15,6,pass,Pass Incomplete,Bears,3,3,43,43,"{'Bears': 21, 'Vikings': 17}",0,12
+99,4,06:09,47,run,Run,Bears,1,10,43,47,"{'Bears': 21, 'Vikings': 17}",4,11
+100,4,05:22,41,pass,Pass Complete (Big Play),Bears,1,10,47,90,"{'Bears': 21, 'Vikings': 17}",43,11
+101,4,04:41,39,run,Run,Bears,1,10,90,25,"{'Bears': 28, 'Vikings': 17}",14,11
+102,4,04:02,8,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Bears': 28, 'Vikings': 17}",0,11
+103,4,03:54,37,pass,Pass Complete,Vikings,3,6,25,29,"{'Bears': 28, 'Vikings': 17}",4,11
+104,4,03:17,36,pass,Pass Complete,Vikings,4,2,29,33,"{'Bears': 28, 'Vikings': 17}",4,12
+105,4,02:41,48,run,Run,Vikings,1,10,33,40,"{'Bears': 28, 'Vikings': 17}",7,22
+106,4,01:53,9,pass,Pass Incomplete,Vikings,2,10,40,40,"{'Bears': 28, 'Vikings': 17}",0,10
+107,4,01:44,47,pass,Pass Complete,Vikings,3,3,40,47,"{'Bears': 28, 'Vikings': 17}",7,11
+108,4,00:57,40,pass,Pass Complete,Vikings,1,10,47,57,"{'Bears': 28, 'Vikings': 17}",10,12
+109,4,00:17,48,run,Run,Vikings,2,5,57,62,"{'Bears': 28, 'Vikings': 17}",5,10

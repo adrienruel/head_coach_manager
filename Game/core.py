@@ -1,0 +1,251 @@
+"""
+Socle du jeu : sauvegarde, tâches longues, accès aux données, marché des salaires, contrats.
+
+Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
+"""
+import json
+import os
+import threading
+import time
+from contextlib import contextmanager
+
+import numpy as np
+import pandas as pd
+
+from Game import economy
+from Game import player_status as PS
+from Game import trade_windows
+
+
+SAVE_PATH = "Game/save.json"
+BACKUP_DIR = "Game/backups"
+
+ECONOMY_VERSION = 2             # 2 = salaires et plafond calés sur la NFL (voir Game/economy.py)
+STATUS_PATH = PS.STATUS_PATH
+
+ROSTER_LIMIT = 53
+OFFSEASON_ROSTER_LIMIT = 90     # limite pendant l'intersaison, comme en NFL (coupes à 53 avant la saison)
+
+POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
+POSITION_MULT = {"QB": 2.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.1, "DL": 1.35, "LB": 1.2, "CB": 1.3,
+                 "S": 1.1, "K": 0.7, "P": 0.6}
+
+PHASES = ["setup", "resign", "free_agency", "draft", "preseason", "season", "season_done"]
+_lock = threading.RLock()
+
+JOB = {"running": False, "name": "", "message": "", "error": None, "started": 0.0}
+
+
+@contextmanager
+def use_save_path(path):
+    """Utilise temporairement un autre fichier de sauvegarde (simulation sans interface : ne touche pas à votre partie)."""
+    global SAVE_PATH
+    previous, SAVE_PATH = SAVE_PATH, path
+    try:
+        yield
+    finally:
+        SAVE_PATH = previous
+
+
+def load_save():
+    """Lit la sauvegarde. Écrite de façon atomique (voir write_save) ; on réessaie brièvement par prudence (Windows)."""
+    if not os.path.exists(SAVE_PATH):
+        return {"phase": "setup"}
+    for attempt in range(6):
+        try:
+            with open(SAVE_PATH, encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, PermissionError):
+            if attempt == 5:
+                raise
+            time.sleep(0.05)
+
+
+def write_save(save):
+    """Écriture atomique : fichier temporaire puis remplacement, pour qu'une lecture simultanée ne voie jamais un fichier tronqué."""
+    os.makedirs(os.path.dirname(SAVE_PATH), exist_ok=True)
+    tmp = SAVE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(save, f, ensure_ascii=False, indent=1)
+    for attempt in range(60):                 # Windows refuse le remplacement tant qu'un lecteur a le fichier ouvert : on réessaie
+        try:
+            os.replace(tmp, SAVE_PATH)
+            return
+        except PermissionError:
+            time.sleep(0.02)
+    with open(SAVE_PATH, "w", encoding="utf-8") as f:     # dernier recours : écriture directe
+        json.dump(save, f, ensure_ascii=False, indent=1)
+
+
+def salary_cap(year):
+    return economy.salary_cap(year)
+
+
+def teams_info():
+    return pd.read_csv("Teams/team_info.csv", sep=";")
+
+
+def team_index(team):
+    return int(teams_info().index[teams_info()["Team"] == team][0])
+
+
+def last_played_season():
+    years = [int(d) for d in os.listdir("Games") if d.isdigit()
+             and os.path.exists(f"Games/{d}/super_bowl_result.csv")]
+    return max(years) if years else 2024
+
+
+def run_job(name, fn):
+    """Lance fn(progress) en arrière-plan ; une seule tâche à la fois."""
+    with _lock:
+        if JOB["running"]:
+            raise RuntimeError("Une tâche est déjà en cours : " + JOB["name"])
+        JOB.update(running=True, name=name, message="Démarrage...", error=None, started=time.time())
+
+    def progress(msg):
+        JOB["message"] = msg
+
+    def target():
+        try:
+            fn(progress)
+        except Exception as e:  # noqa: BLE001 - on remonte l'erreur à l'interface
+            import traceback
+            traceback.print_exc()
+            JOB["error"] = f"{type(e).__name__}: {e}"
+        finally:
+            JOB["running"] = False
+            JOB["message"] = JOB["message"] if JOB["error"] else "Terminé"
+
+    threading.Thread(target=target, daemon=True).start()
+
+
+FLAGS_PATH = "Rosters/roster_flags.csv"
+
+
+def load_flags():
+    """{player_id: 'IR' | 'PS'} pour tous les joueurs de la ligue."""
+    if os.path.exists(FLAGS_PATH):
+        df = pd.read_csv(FLAGS_PATH)
+        return dict(zip(df["player_id"], df["flag"]))
+    return {}
+
+
+def write_flags(flags):
+    pd.DataFrame({"player_id": list(flags), "flag": list(flags.values())}).to_csv(FLAGS_PATH, index=False)
+
+
+def load_status():
+    if os.path.exists(STATUS_PATH):
+        return pd.read_csv(STATUS_PATH)
+    return PS.empty_status()
+
+
+def write_status(status):
+    status.to_csv(STATUS_PATH, index=False)
+
+
+def market(save, ratings=None):
+    """
+    Salaire de marché (annuel) de chaque joueur, calé sur la NFL avec inflation (Game/economy.py), ajusté par la forme
+    récente (production) et l'état de santé quand ils sont connus.
+    """
+    ratings = pd.read_csv("Players/all_players_ratings.csv") if ratings is None else ratings
+    status = load_status()
+    production = injured = None
+    if len(status):
+        s = status.drop_duplicates("player_id").set_index("player_id")
+        production, injured = s["production"], s["injured_weeks"]
+    return economy.market_values(ratings, set(save.get("market_ref", [])), save["year"], production, injured)
+
+
+DEAD_PREFIX = "DEAD_"            # lignes de masse salariale morte dans contracts.csv (retirées à la fin de la saison)
+
+
+def payroll_by_team(roster_table, contracts):
+    """Masse salariale par équipe (index de l'équipe) : salaires + masse salariale morte des joueurs coupés."""
+    return contracts.groupby("Team")["Offer"].sum()
+
+
+def release_contract(team_index, player_id, year):
+    """
+    Coupe un joueur : il quitte l'effectif et son contrat est remplacé par de la masse salariale morte (voir economy.dead_cap).
+    Retourne le montant de masse salariale morte.
+    """
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    mine = (rt["team"] == team_index) & (rt["player"] == player_id)
+    if not mine.any():
+        raise ValueError("Ce joueur n'est pas dans l'effectif.")
+    years = int(rt.loc[mine, "contract"].iloc[0])
+    salary = float(ct.loc[(ct["Team"] == team_index) & (ct["Player"] == player_id), "Offer"].sum())
+    dead = economy.dead_cap(salary, years, year)
+    rt[~mine].to_csv("Rosters/roster_table.csv", index=False)
+    ct = ct[~((ct["Team"] == team_index) & (ct["Player"] == player_id))]
+    if dead:
+        ct = _append_row(ct, [team_index, DEAD_PREFIX + str(player_id), dead])
+    ct.to_csv("Rosters/contracts.csv", index=False)
+    return dead
+
+
+def _eval_for_team(team):
+    ev = pd.read_csv("Teams/team_players_evaluation.csv")
+    ev = ev[ev["Team"] == team]
+    if "player_id" not in ev.columns:
+        ratings = pd.read_csv("Players/all_players_ratings.csv")[["player_id", "name"]]
+        ev = ev.merge(ratings, left_on="Player", right_on="name", how="left")
+    return ev.drop_duplicates("player_id").set_index("player_id")
+
+
+def _fmt(df):
+    """DataFrame -> liste de dicts JSON-compatibles (NaN -> None, floats arrondis)."""
+    out = df.replace({np.nan: None}).to_dict("records")
+    return out
+
+
+def overview(save):
+    teams = teams_info()
+    if save["phase"] == "setup":
+        return {"teams": _fmt(teams)}
+    ti = save["team_index"]
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    pay = payroll_by_team(rt, ct)
+    cap = save["cap"]
+    mine = rt[rt["team"] == ti]
+    expiring = mine[mine["contract"] <= 1]
+    # masse salariale "engagée" pendant les re-signatures : sans les contrats qui expirent
+    committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring["player"])]["Offer"].sum() \
+        if save["phase"] == "resign" else pay.get(ti, 0)
+    return {
+        "team": save["team"], "year": save["year"], "phase": save["phase"], "cap": cap,
+        "payroll": float(pay.get(ti, 0)), "committed": float(committed),
+        "cap_space": float(cap - committed), "roster_size": int(len(mine)),
+        "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),
+    }
+
+
+def _signed_ids():
+    return set(pd.read_csv("Rosters/roster_table.csv")["player"])
+
+
+def _append_row(df, values):
+    """Ajoute une ligne en fin de DataFrame. (`df.loc[len(df)] = ...` écrase une ligne existante quand l'index n'est
+    plus contigu, par exemple après un filtre : c'est ce qui effaçait des joueurs à chaque re-signature.)"""
+    return pd.concat([df, pd.DataFrame([values], columns=df.columns)], ignore_index=True)
+
+
+def _commit(ti, player_id, salary, years):
+    """Inscrit un contrat : roster_table (+1 an car les contrats sont décrémentés au changement d'année) et salaire."""
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    rt = rt[rt["player"] != player_id]
+    ct = ct[ct["Player"] != player_id]
+    rt = _append_row(rt, [ti, player_id, years])
+    ct = _append_row(ct, [ti, player_id, int(salary)])
+    rt.to_csv("Rosters/roster_table.csv", index=False)
+    ct.to_csv("Rosters/contracts.csv", index=False)
+
+
+def rookie_salary(selection, year=2025):
+    """Barème de rookies de la NFL (pick n°1 ~12 M$/an en 2025), inflaté."""
+    return economy.rookie_salary(selection, year)

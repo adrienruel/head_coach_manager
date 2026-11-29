@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,35,run,Run,Bills,2,6,25,29,"{'Bills': 0, 'Giants': 0}",4,11
+2,1,14:25,44,run,Run,Bills,3,6,29,29,"{'Bills': 0, 'Giants': 0}",0,11
+3,1,13:41,36,run,Run,Bills,1,10,29,35,"{'Bills': 0, 'Giants': 0}",6,11
+4,1,13:05,35,run,Run,Bills,2,2,35,43,"{'Bills': 0, 'Giants': 0}",8,11
+5,1,12:30,8,pass,Pass Incomplete,Bills,3,2,43,43,"{'Bills': 0, 'Giants': 0}",0,11
+6,1,12:22,7,pass,Pass Incomplete,Bills,4,2,43,43,"{'Bills': 0, 'Giants': 0}",0,12
+7,1,12:15,46,run,Run,Bills,1,10,43,57,"{'Bills': 0, 'Giants': 0}",0,11
+8,1,11:29,47,run,Run,Giants,2,9,57,58,"{'Bills': 0, 'Giants': 0}",1,11
+9,1,10:42,6,pass,Pass Incomplete,Giants,3,9,58,58,"{'Bills': 0, 'Giants': 0}",0,11
+10,1,10:36,8,pass,Pass Incomplete,Giants,4,9,58,58,"{'Bills': 0, 'Giants': 0}",0,12
+11,1,10:28,8,kick,Field Goal Good,Giants,1,10,58,25,"{'Bills': 0, 'Giants': 3}",0,12
+12,1,10:20,50,run,Run,Bills,2,7,25,28,"{'Bills': 0, 'Giants': 3}",3,11
+13,1,09:30,49,pass,Pass Complete,Bills,3,3,28,32,"{'Bills': 0, 'Giants': 3}",4,11
+14,1,08:41,39,run,Run,Bills,1,10,32,40,"{'Bills': 0, 'Giants': 3}",8,12
+15,1,08:02,39,pass,Pass Complete,Bills,1,10,40,58,"{'Bills': 0, 'Giants': 3}",18,10
+16,1,07:23,35,run,Run,Bills,2,9,58,59,"{'Bills': 0, 'Giants': 3}",1,11
+17,1,06:48,53,pass,Pass Complete,Bills,3,2,59,66,"{'Bills': 0, 'Giants': 3}",7,11
+18,1,05:55,45,run,Run,Bills,1,10,66,75,"{'Bills': 0, 'Giants': 3}",9,11
+19,1,05:10,42,run,Run,Bills,2,6,75,79,"{'Bills': 0, 'Giants': 3}",4,10
+20,1,04:28,50,pass,Pass Complete,Bills,3,2,79,83,"{'Bills': 0, 'Giants': 3}",4,11
+21,1,03:38,48,pass,Pass Complete,Bills,1,10,83,85,"{'Bills': 0, 'Giants': 3}",2,12
+22,1,02:50,41,run,Run,Bills,2,5,85,90,"{'Bills': 0, 'Giants': 3}",5,10
+23,1,02:09,7,pass,Pass Incomplete,Bills,3,5,90,90,"{'Bills': 0, 'Giants': 3}",0,12
+24,1,02:02,5,pass,Pass Incomplete,Bills,4,5,90,90,"{'Bills': 0, 'Giants': 3}",0,11
+25,1,01:57,7,kick,Field Goal Good,Bills,1,10,90,25,"{'Bills': 3, 'Giants': 3}",0,12
+26,1,01:50,49,pass,Pass Complete,Giants,1,10,25,44,"{'Bills': 3, 'Giants': 3}",19,10
+27,1,01:01,44,pass,Pass Complete (Big Play),Giants,1,10,44,68,"{'Bills': 3, 'Giants': 3}",24,11
+28,1,00:17,55,pass,Pass Complete,Giants,2,7,68,71,"{'Bills': 3, 'Giants': 3}",3,11
+29,2,15:00,50,pass,Pass Complete,Giants,1,10,71,78,"{'Bills': 3, 'Giants': 3}",7,12
+30,2,14:10,45,run,Run,Giants,2,9,78,79,"{'Bills': 3, 'Giants': 3}",1,10
+31,2,13:25,46,pass,Pass Complete (Big Play),Giants,1,10,79,25,"{'Bills': 3, 'Giants': 10}",22,12
+32,2,12:39,40,pass,Pass Complete,Bills,2,5,25,30,"{'Bills': 3, 'Giants': 10}",5,11
+33,2,11:59,40,run,Run,Bills,3,1,30,34,"{'Bills': 3, 'Giants': 10}",4,11
+34,2,11:19,30,run,Run,Bills,1,10,34,37,"{'Bills': 3, 'Giants': 10}",3,11
+35,2,10:49,6,pass,Pass Incomplete,Bills,2,10,37,37,"{'Bills': 3, 'Giants': 10}",0,11
+36,2,10:43,41,pass,Pass Complete (Big Play),Bills,1,10,37,60,"{'Bills': 3, 'Giants': 10}",23,11
+37,2,10:02,48,run,Run,Bills,2,6,60,64,"{'Bills': 3, 'Giants': 10}",4,10
+38,2,09:14,35,pass,Pass Complete,Bills,1,10,64,73,"{'Bills': 3, 'Giants': 10}",9,11
+39,2,08:39,10,pass,Pass Incomplete,Bills,2,10,73,73,"{'Bills': 3, 'Giants': 10}",0,11
+40,2,08:29,42,run,Run,Bills,3,3,73,80,"{'Bills': 3, 'Giants': 10}",7,11
+41,2,07:47,37,run,Run,Bills,1,10,80,85,"{'Bills': 3, 'Giants': 10}",5,22
+42,2,07:10,49,pass,Pass Complete,Bills,2,1,85,94,"{'Bills': 3, 'Giants': 10}",9,10
+43,2,06:21,37,pass,Pass Complete,Bills,1,10,94,25,"{'Bills': 10, 'Giants': 10}",8,12
+44,2,05:44,36,pass,Pass Complete,Giants,1,10,25,40,"{'Bills': 10, 'Giants': 10}",15,11
+45,2,05:08,50,run,Run,Giants,2,10,40,40,"{'Bills': 10, 'Giants': 10}",0,11
+46,2,04:18,51,pass,Pass Complete,Giants,3,1,40,49,"{'Bills': 10, 'Giants': 10}",9,11
+47,2,03:27,55,pass,Pass Complete,Giants,1,10,49,61,"{'Bills': 10, 'Giants': 10}",12,11
+48,2,02:32,48,pass,Pass Complete,Giants,2,6,61,65,"{'Bills': 10, 'Giants': 10}",4,11
+49,2,01:44,55,pass,Pass Complete,Giants,1,10,65,80,"{'Bills': 10, 'Giants': 10}",15,12
+50,2,00:49,9,pass,Pass Incomplete,Giants,2,10,80,80,"{'Bills': 10, 'Giants': 10}",0,10
+51,2,00:40,39,pass,Pass Complete (Big Play),Giants,1,10,80,25,"{'Bills': 10, 'Giants': 17}",21,11
+52,2,00:01,6,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 10, 'Giants': 17}",0,11
+53,3,15:00,5,pass,Pass Incomplete,Bills,3,10,25,25,"{'Bills': 10, 'Giants': 17}",0,11
+54,3,14:55,8,pass,Pass Incomplete,Bills,4,10,25,25,"{'Bills': 10, 'Giants': 17}",0,11
+55,3,14:47,8,punt,Punt Touchback,Bills,1,10,25,20,"{'Bills': 10, 'Giants': 17}",0,10
+56,3,14:39,38,run,Run,Giants,2,9,20,21,"{'Bills': 10, 'Giants': 17}",1,11
+57,3,14:01,44,run,Run,Giants,3,3,21,27,"{'Bills': 10, 'Giants': 17}",6,11
+58,3,13:17,32,run,Run,Giants,1,10,27,34,"{'Bills': 10, 'Giants': 17}",7,22
+59,3,12:45,36,pass,Pass Complete,Giants,2,4,34,40,"{'Bills': 10, 'Giants': 17}",6,11
+60,3,12:09,36,run,Run,Giants,3,2,40,42,"{'Bills': 10, 'Giants': 17}",2,11
+61,3,11:33,30,run,Run,Giants,1,10,42,49,"{'Bills': 10, 'Giants': 17}",7,11
+62,3,11:03,44,pass,Pass Complete,Giants,1,10,49,59,"{'Bills': 10, 'Giants': 17}",10,11
+63,3,10:19,6,pass,Pass Incomplete,Giants,2,10,59,59,"{'Bills': 10, 'Giants': 17}",0,11
+64,3,10:13,55,pass,Pass Complete,Giants,1,10,59,73,"{'Bills': 10, 'Giants': 17}",14,11
+65,3,09:18,9,pass,Pass Incomplete,Giants,2,10,73,73,"{'Bills': 10, 'Giants': 17}",0,11
+66,3,09:09,5,pass,Pass Incomplete,Giants,3,10,73,73,"{'Bills': 10, 'Giants': 17}",0,11
+67,3,09:04,39,pass,Pass Complete,Giants,1,10,73,84,"{'Bills': 10, 'Giants': 17}",11,11
+68,3,08:25,39,run,Run,Giants,2,4,84,90,"{'Bills': 10, 'Giants': 17}",6,11
+69,3,07:46,48,pass,Pass Complete,Giants,1,10,90,25,"{'Bills': 10, 'Giants': 24}",11,11
+70,3,06:58,49,run,Run,Bills,2,4,25,31,"{'Bills': 10, 'Giants': 24}",6,10
+71,3,06:09,39,pass,Pass Complete,Bills,1,10,31,48,"{'Bills': 10, 'Giants': 24}",17,11
+72,3,05:30,37,run,Run,Bills,2,10,48,48,"{'Bills': 10, 'Giants': 24}",0,11
+73,3,04:53,38,run,Run,Bills,3,5,48,53,"{'Bills': 10, 'Giants': 24}",5,10
+74,3,04:15,54,pass,Pass Complete,Bills,1,10,53,63,"{'Bills': 10, 'Giants': 24}",10,12
+75,3,03:21,33,run,Run,Bills,2,7,63,66,"{'Bills': 10, 'Giants': 24}",3,11
+76,3,02:48,6,pass,Pass Incomplete,Bills,3,7,66,66,"{'Bills': 10, 'Giants': 24}",0,11
+77,3,02:42,54,pass,Pass Complete,Bills,4,1,66,72,"{'Bills': 10, 'Giants': 24}",6,11
+78,3,01:48,33,run,Run,Bills,1,10,72,82,"{'Bills': 10, 'Giants': 24}",10,22
+79,3,01:15,53,pass,Pass Complete,Bills,1,10,82,97,"{'Bills': 10, 'Giants': 24}",15,11
+80,3,00:22,38,run,Run,Bills,1,10,97,25,"{'Bills': 17, 'Giants': 24}",3,11
+81,4,15:00,41,pass,Pass Complete,Giants,2,6,25,29,"{'Bills': 17, 'Giants': 24}",4,11
+82,4,14:19,7,pass,Pass Incomplete,Giants,3,6,29,29,"{'Bills': 17, 'Giants': 24}",0,12
+83,4,14:12,43,run,Run,Giants,4,1,29,34,"{'Bills': 17, 'Giants': 24}",5,11
+84,4,13:29,9,pass,Pass Incomplete,Giants,1,10,34,66,"{'Bills': 17, 'Giants': 24}",0,22
+85,4,13:20,33,run,Run,Bills,2,6,66,70,"{'Bills': 17, 'Giants': 24}",4,11
+86,4,12:47,41,run,Run,Bills,3,1,70,75,"{'Bills': 17, 'Giants': 24}",5,12
+87,4,12:06,8,pass,Pass Incomplete,Bills,4,1,75,75,"{'Bills': 17, 'Giants': 24}",0,11
+88,4,11:58,9,pass,Pass Incomplete,Bills,1,10,75,25,"{'Bills': 17, 'Giants': 24}",0,22
+89,4,11:49,35,pass,Pass Complete (Big Play),Giants,1,10,25,52,"{'Bills': 17, 'Giants': 24}",27,11
+90,4,11:14,6,pass,Pass Incomplete,Giants,2,10,52,52,"{'Bills': 17, 'Giants': 24}",0,11
+91,4,11:08,38,pass,Pass Complete,Giants,3,5,52,57,"{'Bills': 17, 'Giants': 24}",5,11
+92,4,10:30,30,run,Run,Giants,4,7,57,55,"{'Bills': 17, 'Giants': 24}",-2,11
+93,4,10:00,8,kick,Field Goal Good,Giants,1,10,55,25,"{'Bills': 17, 'Giants': 27}",0,12
+94,4,09:52,55,pass,Pass Complete,Bills,2,10,25,25,"{'Bills': 17, 'Giants': 27}",0,11
+95,4,08:57,42,pass,Pass Complete,Bills,1,10,25,36,"{'Bills': 17, 'Giants': 27}",11,11
+96,4,08:15,7,pass,Pass Incomplete,Bills,2,10,36,36,"{'Bills': 17, 'Giants': 27}",0,11
+97,4,08:08,45,run,Run,Bills,3,5,36,41,"{'Bills': 17, 'Giants': 27}",5,10
+98,4,07:23,45,run,Run,Bills,4,3,41,43,"{'Bills': 17, 'Giants': 27}",2,11
+99,4,06:38,9,punt,Punt Touchback,Bills,1,10,43,20,"{'Bills': 17, 'Giants': 27}",0,22
+100,4,06:29,45,pass,Pass Complete (Big Play),Giants,1,10,20,46,"{'Bills': 17, 'Giants': 27}",26,11
+101,4,05:44,35,pass,Pass Complete,Giants,2,9,46,47,"{'Bills': 17, 'Giants': 27}",1,10
+102,4,05:09,49,run,Run,Giants,3,4,47,52,"{'Bills': 17, 'Giants': 27}",5,11
+103,4,04:20,5,pass,Pass Incomplete,Giants,4,4,52,52,"{'Bills': 17, 'Giants': 27}",0,11
+104,4,04:15,9,punt,Punt Touchback,Giants,1,10,52,20,"{'Bills': 17, 'Giants': 27}",0,12
+105,4,04:06,36,pass,Pass Complete,Bills,1,10,20,36,"{'Bills': 17, 'Giants': 27}",16,11
+106,4,03:30,34,run,Run,Bills,2,4,36,42,"{'Bills': 17, 'Giants': 27}",6,11
+107,4,02:56,43,run,Run,Bills,1,10,42,54,"{'Bills': 17, 'Giants': 27}",12,11
+108,4,02:13,44,pass,Pass Complete (Big Play),Bills,1,10,54,84,"{'Bills': 17, 'Giants': 27}",30,11
+109,4,01:29,43,run,Run,Bills,1,10,84,95,"{'Bills': 17, 'Giants': 27}",11,10
+110,4,00:46,42,run,Run,Bills,2,9,95,96,"{'Bills': 17, 'Giants': 27}",1,11
+111,4,00:04,30,run,Run,Bills,3,7,96,98,"{'Bills': 17, 'Giants': 27}",2,11

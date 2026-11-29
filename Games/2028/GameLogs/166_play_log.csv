@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,pass,Pass Complete,Giants,1,10,25,39,"{'Giants': 0, '49ers': 0}",14,11
+2,1,14:10,45,run,Run,Giants,2,10,39,39,"{'Giants': 0, '49ers': 0}",0,11
+3,1,13:25,35,run,Run,Giants,3,9,39,40,"{'Giants': 0, '49ers': 0}",1,11
+4,1,12:50,54,pass,Pass Complete,Giants,4,1,40,48,"{'Giants': 0, '49ers': 0}",8,11
+5,1,11:56,50,run,Run,Giants,1,10,48,57,"{'Giants': 0, '49ers': 0}",9,22
+6,1,11:06,47,run,Run,Giants,2,11,57,56,"{'Giants': 0, '49ers': 0}",-1,11
+7,1,10:19,48,pass,Pass Complete,Giants,3,3,56,64,"{'Giants': 0, '49ers': 0}",8,10
+8,1,09:31,43,run,Run,Giants,4,1,64,66,"{'Giants': 0, '49ers': 0}",2,12
+9,1,08:48,48,run,Run,Giants,1,10,66,68,"{'Giants': 0, '49ers': 0}",2,11
+10,1,08:00,43,run,Run,Giants,2,8,68,70,"{'Giants': 0, '49ers': 0}",2,11
+11,1,07:17,41,run,Run,Giants,3,6,70,72,"{'Giants': 0, '49ers': 0}",2,11
+12,1,06:36,43,pass,Pass Complete,Giants,1,10,72,78,"{'Giants': 0, '49ers': 0}",6,11
+13,1,05:53,42,run,Run,Giants,2,6,78,82,"{'Giants': 0, '49ers': 0}",4,10
+14,1,05:11,37,pass,Pass Complete,Giants,1,10,82,91,"{'Giants': 0, '49ers': 0}",9,11
+15,1,04:34,38,pass,Pass Complete (Big Play),Giants,1,10,91,25,"{'Giants': 7, '49ers': 0}",26,11
+16,1,03:56,32,run,Run,49ers,2,8,25,27,"{'Giants': 7, '49ers': 0}",2,11
+17,1,03:24,6,pass,Pass Incomplete,49ers,3,8,27,27,"{'Giants': 7, '49ers': 0}",0,11
+18,1,03:18,44,run,Run,49ers,4,7,27,28,"{'Giants': 7, '49ers': 0}",1,11
+19,1,02:34,6,punt,Punt Touchback,49ers,1,10,28,20,"{'Giants': 7, '49ers': 0}",0,11
+20,1,02:28,47,run,Run,Giants,2,7,20,23,"{'Giants': 7, '49ers': 0}",3,11
+21,1,01:41,8,pass,Pass Incomplete,Giants,3,7,23,23,"{'Giants': 7, '49ers': 0}",0,12
+22,1,01:33,47,pass,Pass Complete,Giants,1,10,23,31,"{'Giants': 7, '49ers': 0}",8,11
+23,1,00:46,7,pass,Pass Incomplete,Giants,2,10,31,31,"{'Giants': 7, '49ers': 0}",0,10
+24,1,00:39,47,run,Run,Giants,3,8,31,33,"{'Giants': 7, '49ers': 0}",2,11
+25,2,15:00,9,pass,Pass Incomplete,Giants,4,8,33,33,"{'Giants': 7, '49ers': 0}",0,11
+26,2,14:51,5,punt,Punt landed at 99,Giants,1,10,33,1,"{'Giants': 7, '49ers': 0}",0,11
+27,2,14:46,32,run,Run,49ers,2,9,1,2,"{'Giants': 7, '49ers': 0}",1,11
+28,2,14:14,38,run,Run,49ers,3,2,2,9,"{'Giants': 7, '49ers': 0}",7,11
+29,2,13:36,42,pass,Pass Complete,49ers,4,2,9,9,"{'Giants': 7, '49ers': 0}",0,12
+30,2,12:54,50,run,Run,49ers,1,10,9,13,"{'Giants': 7, '49ers': 0}",4,11
+31,2,12:04,44,pass,Pass Complete,49ers,1,10,13,23,"{'Giants': 7, '49ers': 0}",10,11
+32,2,11:20,6,pass,Pass Incomplete,49ers,2,10,23,23,"{'Giants': 7, '49ers': 0}",0,11
+33,2,11:14,38,pass,Pass Complete,49ers,1,10,23,39,"{'Giants': 7, '49ers': 0}",16,10
+34,2,10:36,38,pass,Pass Complete,49ers,1,10,39,49,"{'Giants': 7, '49ers': 0}",10,11
+35,2,09:58,38,run,Run,49ers,2,7,49,52,"{'Giants': 7, '49ers': 0}",3,11
+36,2,09:20,38,pass,Pass Complete,49ers,1,10,52,61,"{'Giants': 7, '49ers': 0}",9,11
+37,2,08:42,49,pass,Pass Complete,49ers,2,1,61,70,"{'Giants': 7, '49ers': 0}",9,11
+38,2,07:53,46,run,Run,49ers,3,1,70,70,"{'Giants': 7, '49ers': 0}",0,11
+39,2,07:07,30,run,Run,49ers,1,10,70,77,"{'Giants': 7, '49ers': 0}",7,11
+40,2,06:37,50,run,Run,49ers,2,9,77,78,"{'Giants': 7, '49ers': 0}",1,10
+41,2,05:47,30,run,Run,49ers,3,7,78,80,"{'Giants': 7, '49ers': 0}",2,11
+42,2,05:17,7,pass,Pass Incomplete,49ers,4,7,80,80,"{'Giants': 7, '49ers': 0}",0,11
+43,2,05:10,9,kick,Field Goal Good,49ers,1,10,80,25,"{'Giants': 7, '49ers': 3}",0,12
+44,2,05:01,52,pass,Pass Complete,Giants,2,10,25,25,"{'Giants': 7, '49ers': 3}",0,11
+45,2,04:09,32,run,Run,Giants,3,6,25,29,"{'Giants': 7, '49ers': 3}",4,11
+46,2,03:37,44,run,Run,Giants,4,6,29,29,"{'Giants': 7, '49ers': 3}",0,11
+47,2,02:53,5,punt,Punt Touchback,Giants,1,10,29,20,"{'Giants': 7, '49ers': 3}",0,11
+48,2,02:48,39,pass,Pass Complete (Big Play),49ers,1,10,20,56,"{'Giants': 7, '49ers': 3}",36,11
+49,2,02:09,48,pass,Pass Complete,49ers,1,10,56,69,"{'Giants': 7, '49ers': 3}",13,11
+50,2,01:21,10,pass,Pass Incomplete,49ers,2,10,69,69,"{'Giants': 7, '49ers': 3}",0,11
+51,2,01:11,35,pass,Pass Complete,49ers,1,10,69,83,"{'Giants': 7, '49ers': 3}",14,11
+52,2,00:36,46,pass,Pass Complete,49ers,2,1,83,92,"{'Giants': 7, '49ers': 3}",9,11
+53,3,15:00,8,pass,Pass Incomplete,49ers,3,1,92,92,"{'Giants': 7, '49ers': 3}",0,11
+54,3,14:52,8,pass,Pass Incomplete,49ers,4,1,92,92,"{'Giants': 7, '49ers': 3}",0,12
+55,3,14:44,45,run,Run,49ers,1,10,92,93,"{'Giants': 7, '49ers': 3}",1,12
+56,3,13:59,8,pass,Pass Incomplete,49ers,2,10,93,93,"{'Giants': 7, '49ers': 3}",0,10
+57,3,13:51,55,pass,Pass Complete (Big Play),49ers,1,10,93,25,"{'Giants': 7, '49ers': 10}",33,10
+58,3,12:56,41,pass,Pass Complete (Big Play),Giants,1,10,25,73,"{'Giants': 7, '49ers': 10}",48,11
+59,3,12:15,31,run,Run,Giants,2,6,73,77,"{'Giants': 7, '49ers': 10}",4,11
+60,3,11:44,30,run,Run,Giants,3,2,77,81,"{'Giants': 7, '49ers': 10}",4,11
+61,3,11:14,35,pass,Pass Complete,Giants,1,10,81,88,"{'Giants': 7, '49ers': 10}",7,12
+62,3,10:39,37,run,Run,Giants,2,4,88,94,"{'Giants': 7, '49ers': 10}",6,11
+63,3,10:02,49,pass,Pass Complete,Giants,1,10,94,25,"{'Giants': 14, '49ers': 10}",8,12
+64,3,09:13,31,run,Run,49ers,2,11,25,24,"{'Giants': 14, '49ers': 10}",-1,10
+65,3,08:42,32,run,Run,49ers,3,10,24,25,"{'Giants': 14, '49ers': 10}",1,11
+66,3,08:10,42,run,Run,49ers,4,11,25,24,"{'Giants': 14, '49ers': 10}",-1,11
+67,3,07:28,9,punt,Punt Touchback,49ers,1,10,24,20,"{'Giants': 14, '49ers': 10}",0,11
+68,3,07:19,41,run,Run,Giants,2,3,20,27,"{'Giants': 14, '49ers': 10}",7,11
+69,3,06:38,43,run,Run,Giants,3,2,27,28,"{'Giants': 14, '49ers': 10}",1,11
+70,3,05:55,5,pass,Pass Incomplete,Giants,4,2,28,28,"{'Giants': 14, '49ers': 10}",0,11
+71,3,05:50,5,pass,Pass Incomplete,Giants,1,10,28,72,"{'Giants': 14, '49ers': 10}",0,11
+72,3,05:45,49,run,Run,49ers,2,6,72,76,"{'Giants': 14, '49ers': 10}",4,11
+73,3,04:56,7,pass,Pass Incomplete,49ers,3,6,76,76,"{'Giants': 14, '49ers': 10}",0,11
+74,3,04:49,35,pass,Pass Complete,49ers,4,3,76,79,"{'Giants': 14, '49ers': 10}",3,11
+75,3,04:14,9,kick,Field Goal Good,49ers,1,10,79,25,"{'Giants': 14, '49ers': 13}",0,22
+76,3,04:05,38,pass,Pass Complete,Giants,2,7,25,28,"{'Giants': 14, '49ers': 13}",3,11
+77,3,03:27,51,pass,Pass Complete,Giants,1,10,28,41,"{'Giants': 14, '49ers': 13}",13,11
+78,3,02:36,50,pass,Pass Complete,Giants,2,2,41,49,"{'Giants': 14, '49ers': 13}",8,11
+79,3,01:46,54,pass,Pass Complete,Giants,1,10,49,52,"{'Giants': 14, '49ers': 13}",3,11
+80,3,00:52,7,pass,Pass Incomplete,Giants,2,10,52,52,"{'Giants': 14, '49ers': 13}",0,11
+81,3,00:45,39,pass,Pass Complete,Giants,1,10,52,62,"{'Giants': 14, '49ers': 13}",10,10
+82,3,00:06,42,run,Run,Giants,2,9,62,63,"{'Giants': 14, '49ers': 13}",1,11
+83,4,15:00,38,pass,Pass Complete,Giants,3,7,63,65,"{'Giants': 14, '49ers': 13}",2,11
+84,4,14:22,46,run,Run,Giants,4,9,65,63,"{'Giants': 14, '49ers': 13}",-2,12
+85,4,13:36,7,kick,Field Goal Good,Giants,1,10,63,25,"{'Giants': 17, '49ers': 13}",0,11
+86,4,13:29,50,pass,Pass Complete,49ers,2,3,25,32,"{'Giants': 17, '49ers': 13}",7,11
+87,4,12:39,49,pass,Pass Complete,49ers,1,10,32,43,"{'Giants': 17, '49ers': 13}",11,11
+88,4,11:50,38,run,Run,49ers,2,7,43,46,"{'Giants': 17, '49ers': 13}",3,11
+89,4,11:12,35,pass,Pass Complete (Big Play),49ers,1,10,46,80,"{'Giants': 17, '49ers': 13}",34,12
+90,4,10:37,7,pass,Pass Incomplete,49ers,2,10,80,80,"{'Giants': 17, '49ers': 13}",0,11
+91,4,10:30,48,pass,Pass Complete (Big Play),49ers,1,10,80,25,"{'Giants': 17, '49ers': 20}",32,11
+92,4,09:42,9,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 17, '49ers': 20}",0,11
+93,4,09:33,37,run,Run,Giants,3,11,25,24,"{'Giants': 17, '49ers': 20}",-1,11
+94,4,08:56,48,run,Run,Giants,4,9,24,26,"{'Giants': 17, '49ers': 20}",2,10
+95,4,08:08,5,punt,Punt landed at 90,Giants,1,10,26,10,"{'Giants': 17, '49ers': 20}",0,11
+96,4,08:03,49,run,Run,49ers,2,4,10,16,"{'Giants': 17, '49ers': 20}",6,11
+97,4,07:14,53,pass,Pass Complete,49ers,1,10,16,33,"{'Giants': 17, '49ers': 20}",17,11
+98,4,06:21,7,pass,Pass Incomplete,49ers,2,10,33,33,"{'Giants': 17, '49ers': 20}",0,10
+99,4,06:14,48,pass,Pass Complete,49ers,3,5,33,38,"{'Giants': 17, '49ers': 20}",5,11
+100,4,05:26,44,pass,Pass Complete,49ers,1,10,38,48,"{'Giants': 17, '49ers': 20}",10,12
+101,4,04:42,52,pass,Pass Complete (Big Play),49ers,1,10,48,84,"{'Giants': 17, '49ers': 20}",36,10
+102,4,03:50,32,run,Run,49ers,2,1,84,93,"{'Giants': 17, '49ers': 20}",9,11
+103,4,03:18,43,run,Run,49ers,1,10,93,97,"{'Giants': 17, '49ers': 20}",4,11
+104,4,02:35,10,pass,Pass Incomplete,49ers,2,10,97,97,"{'Giants': 17, '49ers': 20}",0,10
+105,4,02:25,41,pass,Pass Complete,49ers,1,10,97,25,"{'Giants': 17, '49ers': 27}",6,11
+106,4,01:44,10,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 17, '49ers': 27}",0,11
+107,4,01:34,7,pass,Pass Incomplete,Giants,3,10,25,25,"{'Giants': 17, '49ers': 27}",0,11
+108,4,01:27,10,pass,Pass Incomplete,Giants,4,10,25,25,"{'Giants': 17, '49ers': 27}",0,11
+109,4,01:17,6,punt,Punt landed at 99,Giants,1,10,25,1,"{'Giants': 17, '49ers': 27}",0,11
+110,4,01:11,41,pass,Pass Complete,49ers,2,8,1,3,"{'Giants': 17, '49ers': 27}",2,11
+111,4,00:30,35,run,Run,49ers,3,2,3,9,"{'Giants': 17, '49ers': 27}",6,11

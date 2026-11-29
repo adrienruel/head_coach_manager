@@ -1,26 +1,26 @@
 ,name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina,grade,type,age,exp,position,espn_grade
-0,DRUEKE  Izak,B,B,B,C-,A,A-,C+,B+,A,C-,B+,76.05952380952381,Pocket Passer,23,0,QB,C-
-1,KAIMANN  Bjorne,F,F,A,B+,D+,B-,D+,B+,C,B-,A,69.60714285714286,Athlete,21,0,QB,F
-2,CANNELLA  Claybourne,B-,D-,B-,D+,C+,B,A,A,C-,C+,D+,73.97619047619047,Balanced,22,0,QB,D-
-3,WIESENDANGER  Emmett,D+,C-,B,B-,D,B-,C-,B,C-,B+,A-,72.07142857142857,Athlete,23,0,QB,F
-4,SANFORD  Rad,D,C+,C+,C+,F,C,D,B-,A+,A-,B+,68.23809523809524,Game Manager,23,0,QB,F
-5,DETLEFS  Bob,D-,D,B,B+,A+,B-,C-,C,B,B+,D+,66.51190476190476,Athlete,23,0,QB,F
-6,SHIBUYA  Ash,C-,D+,C-,C+,A+,B,A,F,C,B,D,68.08333333333333,Scrambler,21,0,QB,F
-7,LOVERING  Newton,C+,A-,B-,D-,A,A-,B+,F,D,A-,B,75.59523809523809,Balanced,22,0,QB,D+
-8,JULIAS  Guthrie,C,B+,B+,F,B,B+,B+,A+,F,C+,B,81.42857142857143,Pocket Passer,20,0,QB,B
-9,EDLOW  Christ,B,C+,C+,B,C-,C-,C-,A,A-,B+,C-,76.35714285714285,Balanced,21,0,QB,C-
-10,LEFORS  Ragnar,D+,C+,B,D-,D+,A,C+,B+,B+,C-,C-,72.83333333333333,Pocket Passer,22,0,QB,F
-11,STINCHCOMB  Barnard,C,D+,C+,C+,F,C+,C,B,B+,A,B,68.54761904761904,Balanced,24,0,QB,F
-12,RAWE  Mendel,C,B-,C+,B-,F,B-,A-,A+,B-,C-,C+,74.02380952380953,Scrambler,20,0,QB,D
-13,MACRAE  Ramon,D+,B,C-,C+,D+,C-,B-,A-,D-,A-,B+,70.42857142857142,Game Manager,20,0,QB,F
-14,CHEANEY  Donnie,F,C-,C,A-,C,B-,D,B-,B-,B-,D+,69.03571428571429,Athlete,24,0,QB,F
-15,KENOL  Torey,F,C+,D+,C+,D-,B+,D,D-,B-,A-,C-,67.07142857142857,Scrambler,23,0,QB,F
-16,BAKALAR  Trenton,B-,B-,B+,C,F,A-,B-,B-,F,C+,B+,77.47619047619048,Pocket Passer,23,0,QB,C
-17,GOLDWASSER  Jermaine,B,A-,C+,B-,F,C,B-,B+,D-,C,B,77.83333333333331,Game Manager,23,0,QB,C
-18,KALLER  Rainer,C,D+,D+,D,C-,B+,A,B-,B+,C-,C,69.88095238095237,Balanced,20,0,QB,F
-19,HENGEL  Justin,C,C-,C-,D,B-,A-,C-,F,B+,C-,B,71.71428571428574,Pocket Passer,24,0,QB,F
-20,MABASA  Jeffery,F,B-,B-,B+,F,B+,B+,A,B+,C,D+,72.04761904761907,Scrambler,23,0,QB,F
-21,MATTERI  Corby,C,C+,C-,C-,C-,B,C-,F,D+,B-,C-,71.75,Game Manager,23,0,QB,F
-22,MILSHTEYN  Che,D-,D-,B+,C+,F,A,C,C+,C-,C,B+,67.58333333333333,Athlete,24,0,QB,F
-23,WESTMOLAND  Hanford,D+,D-,C,B,B-,A-,C,C+,B-,C+,B,70.14285714285714,Scrambler,23,0,QB,F
-24,HAIGLER  Jessee,D,C+,D,B-,D,A,B+,F,F,A-,A,69.52380952380953,Game Manager,23,0,QB,F
+0,ZEMPOALTECA  Penn,C,B+,A-,D+,C,B-,A-,A,A,D,B-,81.26190476190474,Pocket Passer,21,0,QB,B
+1,LAMONTAGNE  Salmon,D-,D+,A-,B-,F,A,B,D,D+,C,C,71.03571428571429,Athlete,24,0,QB,F
+2,SCMIDT  Meredeth,F,B+,A,C-,B-,C,B+,B-,D+,C,B,78.03571428571429,Balanced,23,0,QB,C+
+3,BELGARDE  Johnny,C,C-,C-,B,F,A,C-,D-,B+,B-,A,69.59523809523809,Balanced,21,0,QB,F
+4,CAJERO  Justis,C+,B+,A-,C+,F,B+,C,B,C+,C,A-,77.88095238095237,Pocket Passer,24,0,QB,C
+5,BOLLES  Fidel,C,B+,C,D+,F,C+,D,B+,F,C+,B,72.10714285714286,Game Manager,22,0,QB,F
+6,AMILCAR  Luke,F,A-,B+,D+,A+,C,D,B-,F,D,C-,70.53571428571428,Balanced,20,0,QB,F
+7,ADEGOKE  Carlo,F,C,D,D-,D,B-,C-,D,D,D+,C+,62.57142857142857,Balanced,24,0,QB,F
+8,MACKIEWICZ  Benito,D+,B+,D+,B,F,A-,C+,B+,D,A-,B-,73.28571428571429,Game Manager,20,0,QB,D-
+9,WESTMOLAND  Darth,C,B+,A-,D,A+,B+,C+,B,B+,C-,B+,76.45238095238095,Pocket Passer,24,0,QB,C-
+10,ENSING  Sylvester,C-,D,A,B,B-,B,B-,D,C,C+,D,77.75,Athlete,20,0,QB,C
+11,COVELLI  Isaiah,D+,D-,B+,B,C-,B,A,C+,C,C-,D+,73.0238095238095,Athlete,22,0,QB,D-
+12,GIAMO  Menard,D-,B-,B-,B-,B-,B+,A-,F,B-,B+,B-,75.95238095238096,Scrambler,23,0,QB,D+
+13,BELIN  Gunter,D+,C-,B-,C+,D+,A,C,D-,D+,C+,B,72.04761904761905,Athlete,23,0,QB,F
+14,LENDERINK  Anurag,C,B,A,C-,C+,B+,B,B,A,D+,C-,80.86904761904762,Pocket Passer,21,0,QB,B-
+15,HUNNEL  Bryan,D-,D+,C+,A-,C,B+,C,D-,F,B,B,69.97619047619047,Athlete,22,0,QB,F
+16,REJON  Bartel,D-,C-,A-,A-,C-,A,A+,B,F,B+,C,77.60714285714286,Athlete,20,0,QB,C
+17,VALLECILLO  Curtis,C-,B-,B,D+,D,A-,A,A+,B-,C+,B,75.55952380952381,Pocket Passer,24,0,QB,D+
+18,KIRMER  Nils,B,C-,C,C,D-,A,C,B+,A-,C+,C+,72.73809523809524,Pocket Passer,21,0,QB,F
+19,WERTHER  Ingram,F,D,C-,B-,D,B-,A,F,C,B-,C,64.73809523809524,Scrambler,20,0,QB,F
+20,VANIMAN  Pincas,C-,D,C+,B-,D-,B-,C,D,B+,A-,B-,69.07142857142857,Scrambler,21,0,QB,F
+21,SALTI  Ware,C,D+,A-,D+,C,A-,C-,C,A-,B,B,74.72619047619048,Balanced,24,0,QB,D
+22,HAUSLADEN  Vlad,F,B-,D,C+,D+,C+,D+,C-,B,C,A+,66.08333333333333,Scrambler,21,0,QB,F
+23,POSSE  Waite,C,D,B,B+,C-,C+,C+,F,B,C-,D+,73.9642857142857,Scrambler,22,0,QB,D-
+24,AMIRI  Cliff,D,C-,C-,C+,C-,B+,C-,B-,F,B,A-,67.94047619047619,Balanced,24,0,QB,F

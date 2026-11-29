@@ -1,0 +1,113 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,pass,Pass Complete (Big Play),Panthers,1,10,25,59,"{'Panthers': 0, 'Eagles': 0}",34,11
+2,1,14:22,7,pass,Pass Incomplete,Panthers,2,10,59,59,"{'Panthers': 0, 'Eagles': 0}",0,11
+3,1,14:15,35,run,Run,Panthers,3,1,59,68,"{'Panthers': 0, 'Eagles': 0}",9,10
+4,1,13:40,52,pass,Pass Complete,Panthers,4,1,68,68,"{'Panthers': 0, 'Eagles': 0}",0,12
+5,1,12:48,41,run,Run,Panthers,1,10,68,76,"{'Panthers': 0, 'Eagles': 0}",8,11
+6,1,12:07,55,pass,Pass Complete,Panthers,2,2,76,84,"{'Panthers': 0, 'Eagles': 0}",8,11
+7,1,11:12,6,pass,Pass Incomplete,Panthers,3,2,84,84,"{'Panthers': 0, 'Eagles': 0}",0,11
+8,1,11:06,8,pass,Pass Incomplete,Panthers,4,2,84,84,"{'Panthers': 0, 'Eagles': 0}",0,22
+9,1,10:58,52,pass,Pass Complete (Big Play),Panthers,1,10,84,25,"{'Panthers': 7, 'Eagles': 0}",39,11
+10,1,10:06,6,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Panthers': 7, 'Eagles': 0}",0,10
+11,1,10:00,41,run,Run,Eagles,3,9,25,26,"{'Panthers': 7, 'Eagles': 0}",1,11
+12,1,09:19,46,pass,Pass Complete,Eagles,4,7,26,28,"{'Panthers': 7, 'Eagles': 0}",2,11
+13,1,08:33,8,punt,Punt Touchback,Eagles,1,10,28,20,"{'Panthers': 7, 'Eagles': 0}",0,11
+14,1,08:25,46,run,Run,Panthers,2,4,20,26,"{'Panthers': 7, 'Eagles': 0}",6,11
+15,1,07:39,41,run,Run,Panthers,3,2,26,28,"{'Panthers': 7, 'Eagles': 0}",2,11
+16,1,06:58,42,run,Run,Panthers,1,10,28,31,"{'Panthers': 7, 'Eagles': 0}",3,12
+17,1,06:16,41,run,Run,Panthers,2,7,31,34,"{'Panthers': 7, 'Eagles': 0}",3,11
+18,1,05:35,52,pass,Pass Complete,Panthers,1,10,34,41,"{'Panthers': 7, 'Eagles': 0}",7,11
+19,1,04:43,37,run,Run,Panthers,2,4,41,47,"{'Panthers': 7, 'Eagles': 0}",6,10
+20,1,04:06,41,run,Run,Panthers,1,10,47,51,"{'Panthers': 7, 'Eagles': 0}",4,12
+21,1,03:25,7,pass,Pass Incomplete,Panthers,2,10,51,51,"{'Panthers': 7, 'Eagles': 0}",0,11
+22,1,03:18,43,run,Run,Panthers,3,10,51,51,"{'Panthers': 7, 'Eagles': 0}",0,11
+23,1,02:35,48,run,Run,Panthers,4,11,51,50,"{'Panthers': 7, 'Eagles': 0}",-1,10
+24,1,01:47,7,punt,Punt Touchback,Panthers,1,10,50,20,"{'Panthers': 7, 'Eagles': 0}",0,11
+25,1,01:40,48,pass,Pass Complete,Eagles,2,3,20,27,"{'Panthers': 7, 'Eagles': 0}",7,11
+26,1,00:52,48,run,Run,Eagles,1,10,27,38,"{'Panthers': 7, 'Eagles': 0}",11,12
+27,1,00:04,54,pass,Pass Complete,Eagles,1,10,38,52,"{'Panthers': 7, 'Eagles': 0}",14,10
+28,2,15:00,8,pass,Pass Incomplete,Eagles,2,10,52,52,"{'Panthers': 7, 'Eagles': 0}",0,11
+29,2,14:52,36,pass,Pass Complete,Eagles,3,6,52,56,"{'Panthers': 7, 'Eagles': 0}",4,11
+30,2,14:16,37,run,Run,Eagles,4,2,56,60,"{'Panthers': 7, 'Eagles': 0}",4,12
+31,2,13:39,5,pass,Pass Incomplete,Eagles,1,10,60,40,"{'Panthers': 7, 'Eagles': 0}",0,12
+32,2,13:34,10,pass,Pass Incomplete,Panthers,2,10,40,40,"{'Panthers': 7, 'Eagles': 0}",0,11
+33,2,13:24,50,run,Run,Panthers,3,6,40,44,"{'Panthers': 7, 'Eagles': 0}",4,11
+34,2,12:34,5,pass,Pass Incomplete,Panthers,4,6,44,44,"{'Panthers': 7, 'Eagles': 0}",0,12
+35,2,12:29,5,punt,Punt Touchback,Panthers,1,10,44,20,"{'Panthers': 7, 'Eagles': 0}",0,11
+36,2,12:24,47,pass,Pass Complete,Eagles,1,10,20,30,"{'Panthers': 7, 'Eagles': 0}",10,10
+37,2,11:37,8,pass,Pass Incomplete,Eagles,2,10,30,30,"{'Panthers': 7, 'Eagles': 0}",0,11
+38,2,11:29,35,run,Run,Eagles,3,4,30,36,"{'Panthers': 7, 'Eagles': 0}",6,11
+39,2,10:54,50,run,Run,Eagles,1,10,36,41,"{'Panthers': 7, 'Eagles': 0}",5,11
+40,2,10:04,30,run,Run,Eagles,1,10,41,54,"{'Panthers': 7, 'Eagles': 0}",13,10
+41,2,09:34,38,pass,Pass Complete (Big Play),Eagles,1,10,54,77,"{'Panthers': 7, 'Eagles': 0}",23,11
+42,2,08:56,34,run,Run,Eagles,2,7,77,80,"{'Panthers': 7, 'Eagles': 0}",3,11
+43,2,08:22,48,pass,Pass Complete (Big Play),Eagles,1,10,80,25,"{'Panthers': 7, 'Eagles': 7}",43,11
+44,2,07:34,39,run,Run,Panthers,2,5,25,30,"{'Panthers': 7, 'Eagles': 7}",5,10
+45,2,06:55,47,pass,Pass Complete,Panthers,1,10,30,42,"{'Panthers': 7, 'Eagles': 7}",12,12
+46,2,06:08,34,run,Run,Panthers,2,4,42,48,"{'Panthers': 7, 'Eagles': 7}",6,11
+47,2,05:34,40,run,Run,Panthers,1,10,48,56,"{'Panthers': 7, 'Eagles': 7}",8,12
+48,2,04:54,42,pass,Pass Complete,Panthers,2,7,56,59,"{'Panthers': 7, 'Eagles': 7}",3,10
+49,2,04:12,46,pass,Pass Complete,Panthers,3,3,59,63,"{'Panthers': 7, 'Eagles': 7}",4,11
+50,2,03:26,33,run,Run,Panthers,1,10,63,66,"{'Panthers': 7, 'Eagles': 7}",3,11
+51,2,02:53,53,pass,Pass Complete (Big Play),Panthers,1,10,66,25,"{'Panthers': 14, 'Eagles': 7}",40,11
+52,2,02:00,45,pass,Pass Complete,Eagles,2,4,25,31,"{'Panthers': 14, 'Eagles': 7}",6,10
+53,2,01:15,7,pass,Pass Incomplete,Eagles,3,4,31,31,"{'Panthers': 14, 'Eagles': 7}",0,11
+54,2,01:08,45,pass,Pass Complete,Eagles,1,10,31,38,"{'Panthers': 14, 'Eagles': 7}",7,11
+55,2,00:23,44,pass,Pass Complete,Eagles,2,1,38,47,"{'Panthers': 14, 'Eagles': 7}",9,11
+56,3,15:00,44,run,Run,Eagles,1,10,47,48,"{'Panthers': 14, 'Eagles': 7}",1,11
+57,3,14:16,54,pass,Pass Complete,Eagles,2,7,48,51,"{'Panthers': 14, 'Eagles': 7}",3,10
+58,3,13:22,44,pass,Pass Complete,Eagles,1,10,51,60,"{'Panthers': 14, 'Eagles': 7}",9,11
+59,3,12:38,49,pass,Pass Complete,Eagles,2,1,60,69,"{'Panthers': 14, 'Eagles': 7}",9,11
+60,3,11:49,42,pass,Pass Complete (Big Play),Eagles,1,10,69,25,"{'Panthers': 14, 'Eagles': 14}",35,22
+61,3,11:07,9,pass,Pass Incomplete,Panthers,2,10,25,25,"{'Panthers': 14, 'Eagles': 14}",0,11
+62,3,10:58,9,pass,Pass Incomplete,Panthers,3,10,25,25,"{'Panthers': 14, 'Eagles': 14}",0,11
+63,3,10:49,35,pass,Pass Complete,Panthers,4,4,25,31,"{'Panthers': 14, 'Eagles': 14}",6,10
+64,3,10:14,7,punt,Punt Touchback,Panthers,1,10,31,20,"{'Panthers': 14, 'Eagles': 14}",0,11
+65,3,10:07,7,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Panthers': 14, 'Eagles': 14}",0,11
+66,3,10:00,40,run,Run,Eagles,3,10,20,20,"{'Panthers': 14, 'Eagles': 14}",0,10
+67,3,09:20,8,pass,Pass Incomplete,Eagles,4,10,20,20,"{'Panthers': 14, 'Eagles': 14}",0,10
+68,3,09:12,8,punt,Punt Touchback,Eagles,1,10,20,20,"{'Panthers': 14, 'Eagles': 14}",0,11
+69,3,09:04,9,pass,Pass Incomplete,Panthers,2,10,20,20,"{'Panthers': 14, 'Eagles': 14}",0,11
+70,3,08:55,42,pass,Pass Complete,Panthers,3,3,20,27,"{'Panthers': 14, 'Eagles': 14}",7,10
+71,3,08:13,46,run,Run,Panthers,1,10,27,33,"{'Panthers': 14, 'Eagles': 14}",6,22
+72,3,07:27,45,pass,Pass Complete,Panthers,1,10,33,45,"{'Panthers': 14, 'Eagles': 14}",12,11
+73,3,06:42,48,run,Run,Panthers,2,6,45,49,"{'Panthers': 14, 'Eagles': 14}",4,11
+74,3,05:54,47,pass,Pass Complete (Big Play),Panthers,1,10,49,86,"{'Panthers': 14, 'Eagles': 14}",37,11
+75,3,05:07,51,pass,Pass Complete,Panthers,2,4,86,92,"{'Panthers': 14, 'Eagles': 14}",6,11
+76,3,04:16,51,pass,Pass Complete,Panthers,1,10,92,25,"{'Panthers': 21, 'Eagles': 14}",8,12
+77,3,03:25,52,pass,Pass Complete,Eagles,2,10,25,25,"{'Panthers': 21, 'Eagles': 14}",0,10
+78,3,02:33,45,run,Run,Eagles,3,7,25,28,"{'Panthers': 21, 'Eagles': 14}",3,11
+79,3,01:48,8,pass,Pass Incomplete,Eagles,4,7,28,28,"{'Panthers': 21, 'Eagles': 14}",0,11
+80,3,01:40,6,punt,Punt Touchback,Eagles,1,10,28,20,"{'Panthers': 21, 'Eagles': 14}",0,11
+81,3,01:34,42,run,Run,Panthers,1,10,20,31,"{'Panthers': 21, 'Eagles': 14}",11,11
+82,3,00:52,37,pass,Pass Complete,Panthers,1,10,31,43,"{'Panthers': 21, 'Eagles': 14}",12,10
+83,3,00:15,8,pass,Pass Incomplete,Panthers,2,10,43,43,"{'Panthers': 21, 'Eagles': 14}",0,10
+84,3,00:07,7,pass,Pass Incomplete,Panthers,3,10,43,43,"{'Panthers': 21, 'Eagles': 14}",0,11
+85,4,15:00,50,pass,Pass Complete,Panthers,4,1,43,52,"{'Panthers': 21, 'Eagles': 14}",9,11
+86,4,14:10,44,run,Run,Panthers,1,10,52,54,"{'Panthers': 21, 'Eagles': 14}",2,11
+87,4,13:26,5,pass,Pass Incomplete,Panthers,2,10,54,54,"{'Panthers': 21, 'Eagles': 14}",0,11
+88,4,13:21,53,pass,Pass Complete,Panthers,3,8,54,56,"{'Panthers': 21, 'Eagles': 14}",2,10
+89,4,12:28,42,run,Run,Panthers,4,8,56,56,"{'Panthers': 21, 'Eagles': 14}",0,12
+90,4,11:46,10,kick,Field Goal Missed,Panthers,1,10,56,25,"{'Panthers': 21, 'Eagles': 14}",0,11
+91,4,11:36,35,run,Run,Eagles,2,5,25,30,"{'Panthers': 21, 'Eagles': 14}",5,11
+92,4,11:01,37,pass,Pass Complete,Eagles,1,10,30,42,"{'Panthers': 21, 'Eagles': 14}",12,11
+93,4,10:24,47,run,Run,Eagles,2,1,42,51,"{'Panthers': 21, 'Eagles': 14}",9,10
+94,4,09:37,35,pass,Pass Complete (Big Play),Eagles,1,10,51,76,"{'Panthers': 21, 'Eagles': 14}",25,11
+95,4,09:02,40,pass,Pass Complete,Eagles,2,8,76,78,"{'Panthers': 21, 'Eagles': 14}",2,11
+96,4,08:22,35,pass,Pass Complete,Eagles,3,7,78,79,"{'Panthers': 21, 'Eagles': 14}",1,11
+97,4,07:47,50,run,Run,Eagles,1,10,79,87,"{'Panthers': 21, 'Eagles': 14}",8,11
+98,4,06:57,39,run,Run,Eagles,2,3,87,94,"{'Panthers': 21, 'Eagles': 14}",7,11
+99,4,06:18,6,pass,Pass Incomplete,Eagles,3,3,94,94,"{'Panthers': 21, 'Eagles': 14}",0,22
+100,4,06:12,40,pass,Pass Complete,Eagles,1,10,94,25,"{'Panthers': 21, 'Eagles': 21}",17,12
+101,4,05:32,53,pass,Pass Complete (Big Play),Panthers,1,10,25,58,"{'Panthers': 21, 'Eagles': 21}",33,11
+102,4,04:39,53,pass,Pass Complete,Panthers,2,3,58,65,"{'Panthers': 21, 'Eagles': 21}",7,10
+103,4,03:46,8,pass,Pass Incomplete,Panthers,3,3,65,65,"{'Panthers': 21, 'Eagles': 21}",0,12
+104,4,03:38,9,pass,Pass Incomplete,Panthers,4,3,65,65,"{'Panthers': 21, 'Eagles': 21}",0,12
+105,4,03:29,9,kick,Field Goal Good,Panthers,1,10,65,25,"{'Panthers': 24, 'Eagles': 21}",0,22
+106,4,03:20,54,pass,Pass Complete,Eagles,2,6,25,29,"{'Panthers': 24, 'Eagles': 21}",4,10
+107,4,02:26,50,run,Run,Eagles,1,10,29,37,"{'Panthers': 24, 'Eagles': 21}",8,11
+108,4,01:36,7,pass,Pass Incomplete,Eagles,2,10,37,37,"{'Panthers': 24, 'Eagles': 21}",0,10
+109,4,01:29,41,run,Run,Eagles,3,4,37,43,"{'Panthers': 24, 'Eagles': 21}",6,11
+110,4,00:48,38,run,Run,Eagles,4,3,43,44,"{'Panthers': 24, 'Eagles': 21}",1,11
+111,4,00:10,7,punt,Punt Touchback,Eagles,1,10,44,20,"{'Panthers': 24, 'Eagles': 21}",0,11
+112,4,00:03,47,pass,Pass Complete (Big Play),Panthers,1,10,20,61,"{'Panthers': 24, 'Eagles': 21}",41,11

@@ -1,0 +1,30 @@
+{
+ "MVP": {
+  "player_id": "PLY000383",
+  "name": "PRATHER  Davidson",
+  "team": "49ers",
+  "position": "RB",
+  "score": 436.4
+ },
+ "Meilleur attaquant": {
+  "player_id": "PLY000316",
+  "name": "STELZNER  Othello",
+  "team": "Steelers",
+  "position": "RB",
+  "score": 367.4
+ },
+ "Meilleur défenseur": {
+  "player_id": "PLY001760",
+  "name": "MOSKOS  Graeme",
+  "team": "Titans",
+  "position": "DL",
+  "score": 135.0
+ },
+ "Rookie de l'année": {
+  "player_id": "PLY002994",
+  "name": "GOZMAN  Merle",
+  "team": "Chargers",
+  "position": "WR",
+  "score": 68.9
+ }
+}

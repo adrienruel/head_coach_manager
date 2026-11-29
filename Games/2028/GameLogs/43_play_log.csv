@@ -1,0 +1,120 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 0, 'Chargers': 0}",0,11
+2,1,14:53,39,pass,Pass Complete,Jets,3,1,25,34,"{'Jets': 0, 'Chargers': 0}",9,10
+3,1,14:14,46,run,Run,Jets,1,10,34,36,"{'Jets': 0, 'Chargers': 0}",2,12
+4,1,13:28,33,run,Run,Jets,2,8,36,38,"{'Jets': 0, 'Chargers': 0}",2,11
+5,1,12:55,35,pass,Pass Complete,Jets,1,10,38,53,"{'Jets': 0, 'Chargers': 0}",15,11
+6,1,12:20,45,run,Run,Jets,2,12,53,51,"{'Jets': 0, 'Chargers': 0}",-2,11
+7,1,11:35,35,run,Run,Jets,3,8,51,55,"{'Jets': 0, 'Chargers': 0}",4,11
+8,1,11:00,50,pass,Pass Complete,Jets,4,2,55,61,"{'Jets': 0, 'Chargers': 0}",6,11
+9,1,10:10,48,run,Run,Jets,1,10,61,68,"{'Jets': 0, 'Chargers': 0}",7,12
+10,1,09:22,6,pass,Pass Incomplete,Jets,2,10,68,68,"{'Jets': 0, 'Chargers': 0}",0,11
+11,1,09:16,48,run,Run,Jets,3,7,68,71,"{'Jets': 0, 'Chargers': 0}",3,11
+12,1,08:28,50,run,Run,Jets,4,7,71,71,"{'Jets': 0, 'Chargers': 0}",0,11
+13,1,07:38,8,kick,Field Goal Good,Jets,1,10,71,25,"{'Jets': 3, 'Chargers': 0}",0,12
+14,1,07:30,10,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Jets': 3, 'Chargers': 0}",0,10
+15,1,07:20,54,pass,Pass Complete,Chargers,3,8,25,27,"{'Jets': 3, 'Chargers': 0}",2,11
+16,1,06:26,47,run,Run,Chargers,4,2,27,33,"{'Jets': 3, 'Chargers': 0}",6,11
+17,1,05:39,36,run,Run,Chargers,1,10,33,38,"{'Jets': 3, 'Chargers': 0}",5,22
+18,1,05:03,44,run,Run,Chargers,2,11,38,37,"{'Jets': 3, 'Chargers': 0}",-1,11
+19,1,04:19,36,pass,Pass Complete,Chargers,3,8,37,40,"{'Jets': 3, 'Chargers': 0}",3,11
+20,1,03:43,39,pass,Pass Complete,Chargers,4,8,40,40,"{'Jets': 3, 'Chargers': 0}",0,11
+21,1,03:04,6,punt,Punt Touchback,Chargers,1,10,40,20,"{'Jets': 3, 'Chargers': 0}",0,11
+22,1,02:58,53,pass,Pass Complete,Jets,2,4,20,26,"{'Jets': 3, 'Chargers': 0}",6,11
+23,1,02:05,43,run,Run,Jets,3,3,26,27,"{'Jets': 3, 'Chargers': 0}",1,11
+24,1,01:22,7,pass,Pass Incomplete,Jets,4,3,27,27,"{'Jets': 3, 'Chargers': 0}",0,12
+25,1,01:15,7,punt,Punt Touchback,Jets,1,10,27,20,"{'Jets': 3, 'Chargers': 0}",0,12
+26,1,01:08,44,run,Run,Chargers,2,9,20,21,"{'Jets': 3, 'Chargers': 0}",1,11
+27,1,00:24,41,run,Run,Chargers,3,4,21,26,"{'Jets': 3, 'Chargers': 0}",5,11
+28,2,15:00,6,pass,Pass Incomplete,Chargers,4,4,26,26,"{'Jets': 3, 'Chargers': 0}",0,11
+29,2,14:54,8,punt,Punt Touchback,Chargers,1,10,26,20,"{'Jets': 3, 'Chargers': 0}",0,11
+30,2,14:46,38,run,Run,Jets,2,6,20,24,"{'Jets': 3, 'Chargers': 0}",4,11
+31,2,14:08,42,pass,Pass Complete,Jets,3,4,24,26,"{'Jets': 3, 'Chargers': 0}",2,11
+32,2,13:26,47,run,Run,Jets,1,10,26,31,"{'Jets': 3, 'Chargers': 0}",5,12
+33,2,12:39,46,run,Run,Jets,2,5,31,36,"{'Jets': 3, 'Chargers': 0}",5,11
+34,2,11:53,44,run,Run,Jets,3,1,36,40,"{'Jets': 3, 'Chargers': 0}",4,11
+35,2,11:09,54,pass,Pass Complete,Jets,1,10,40,50,"{'Jets': 3, 'Chargers': 0}",10,11
+36,2,10:15,9,pass,Pass Incomplete,Jets,2,10,50,50,"{'Jets': 3, 'Chargers': 0}",0,11
+37,2,10:06,43,run,Run,Jets,3,1,50,59,"{'Jets': 3, 'Chargers': 0}",9,11
+38,2,09:23,33,run,Run,Jets,1,10,59,69,"{'Jets': 3, 'Chargers': 0}",10,11
+39,2,08:50,8,pass,Pass Incomplete,Jets,2,10,69,69,"{'Jets': 3, 'Chargers': 0}",0,10
+40,2,08:42,44,run,Run,Jets,3,11,69,68,"{'Jets': 3, 'Chargers': 0}",-1,11
+41,2,07:58,44,run,Run,Jets,4,10,68,69,"{'Jets': 3, 'Chargers': 0}",1,11
+42,2,07:14,6,kick,Field Goal Good,Jets,1,10,69,25,"{'Jets': 6, 'Chargers': 0}",0,11
+43,2,07:08,38,run,Run,Chargers,2,10,25,25,"{'Jets': 6, 'Chargers': 0}",0,11
+44,2,06:30,43,run,Run,Chargers,3,3,25,32,"{'Jets': 6, 'Chargers': 0}",7,10
+45,2,05:47,46,run,Run,Chargers,1,10,32,38,"{'Jets': 6, 'Chargers': 0}",6,22
+46,2,05:01,7,pass,Pass Incomplete,Chargers,2,10,38,38,"{'Jets': 6, 'Chargers': 0}",0,11
+47,2,04:54,7,pass,Pass Incomplete,Chargers,3,10,38,38,"{'Jets': 6, 'Chargers': 0}",0,11
+48,2,04:47,36,pass,Pass Complete,Chargers,4,5,38,43,"{'Jets': 6, 'Chargers': 0}",5,11
+49,2,04:11,5,punt,Punt Touchback,Chargers,1,10,43,20,"{'Jets': 6, 'Chargers': 0}",0,11
+50,2,04:06,37,run,Run,Jets,2,7,20,23,"{'Jets': 6, 'Chargers': 0}",3,11
+51,2,03:29,6,pass,Pass Incomplete,Jets,3,7,23,23,"{'Jets': 6, 'Chargers': 0}",0,11
+52,2,03:23,9,pass,Pass Incomplete,Jets,4,7,23,23,"{'Jets': 6, 'Chargers': 0}",0,11
+53,2,03:14,9,punt,Punt Touchback,Jets,1,10,23,20,"{'Jets': 6, 'Chargers': 0}",0,11
+54,2,03:05,44,pass,Pass Complete,Chargers,1,10,20,38,"{'Jets': 6, 'Chargers': 0}",18,11
+55,2,02:21,10,pass,Pass Incomplete,Chargers,2,10,38,38,"{'Jets': 6, 'Chargers': 0}",0,11
+56,2,02:11,53,pass,Pass Complete,Chargers,3,1,38,47,"{'Jets': 6, 'Chargers': 0}",9,11
+57,2,01:18,40,run,Run,Chargers,1,10,47,53,"{'Jets': 6, 'Chargers': 0}",6,22
+58,2,00:38,8,pass,Pass Incomplete,Chargers,2,10,53,53,"{'Jets': 6, 'Chargers': 0}",0,11
+59,2,00:30,39,pass,Pass Complete,Chargers,3,3,53,60,"{'Jets': 6, 'Chargers': 0}",7,11
+60,3,15:00,33,run,Run,Chargers,4,1,60,62,"{'Jets': 6, 'Chargers': 0}",2,12
+61,3,14:27,38,run,Run,Chargers,1,10,62,67,"{'Jets': 6, 'Chargers': 0}",5,11
+62,3,13:49,47,pass,Pass Complete,Chargers,2,10,67,67,"{'Jets': 6, 'Chargers': 0}",0,11
+63,3,13:02,39,run,Run,Chargers,3,8,67,69,"{'Jets': 6, 'Chargers': 0}",2,11
+64,3,12:23,6,pass,Pass Incomplete,Chargers,4,8,69,69,"{'Jets': 6, 'Chargers': 0}",0,12
+65,3,12:17,10,kick,Field Goal Good,Chargers,1,10,69,25,"{'Jets': 6, 'Chargers': 3}",0,11
+66,3,12:07,7,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 6, 'Chargers': 3}",0,11
+67,3,12:00,50,pass,Pass Complete,Jets,3,7,25,28,"{'Jets': 6, 'Chargers': 3}",3,11
+68,3,11:10,6,pass,Pass Incomplete,Jets,4,7,28,28,"{'Jets': 6, 'Chargers': 3}",0,11
+69,3,11:04,8,punt,Punt Touchback,Jets,1,10,28,20,"{'Jets': 6, 'Chargers': 3}",0,12
+70,3,10:56,38,pass,Pass Complete,Chargers,2,9,20,21,"{'Jets': 6, 'Chargers': 3}",1,11
+71,3,10:18,39,run,Run,Chargers,3,2,21,28,"{'Jets': 6, 'Chargers': 3}",7,11
+72,3,09:39,41,pass,Pass Complete (Big Play),Chargers,1,10,28,59,"{'Jets': 6, 'Chargers': 3}",31,11
+73,3,08:58,52,pass,Pass Complete (Big Play),Chargers,1,10,59,93,"{'Jets': 6, 'Chargers': 3}",34,10
+74,3,08:06,6,pass,Pass Incomplete,Chargers,2,10,93,93,"{'Jets': 6, 'Chargers': 3}",0,11
+75,3,08:00,9,pass,Pass Incomplete,Chargers,3,10,93,93,"{'Jets': 6, 'Chargers': 3}",0,11
+76,3,07:51,9,pass,Pass Incomplete,Chargers,4,10,93,93,"{'Jets': 6, 'Chargers': 3}",0,11
+77,3,07:42,10,kick,Field Goal Good,Chargers,1,10,93,25,"{'Jets': 6, 'Chargers': 6}",0,11
+78,3,07:32,48,run,Run,Jets,2,10,25,25,"{'Jets': 6, 'Chargers': 6}",0,10
+79,3,06:44,31,run,Run,Jets,3,6,25,29,"{'Jets': 6, 'Chargers': 6}",4,11
+80,3,06:13,47,run,Run,Jets,4,6,29,29,"{'Jets': 6, 'Chargers': 6}",0,12
+81,3,05:26,9,punt,Punt Touchback,Jets,1,10,29,20,"{'Jets': 6, 'Chargers': 6}",0,11
+82,3,05:17,9,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Jets': 6, 'Chargers': 6}",0,11
+83,3,05:08,36,pass,Pass Complete,Chargers,3,2,20,28,"{'Jets': 6, 'Chargers': 6}",8,11
+84,3,04:32,44,run,Run,Chargers,1,10,28,32,"{'Jets': 6, 'Chargers': 6}",4,11
+85,3,03:48,48,run,Run,Chargers,2,10,32,32,"{'Jets': 6, 'Chargers': 6}",0,11
+86,3,03:00,37,run,Run,Chargers,3,5,32,37,"{'Jets': 6, 'Chargers': 6}",5,11
+87,3,02:23,46,pass,Pass Complete,Chargers,4,1,37,41,"{'Jets': 6, 'Chargers': 6}",4,11
+88,3,01:37,44,run,Run,Chargers,1,10,41,45,"{'Jets': 6, 'Chargers': 6}",4,11
+89,3,00:53,10,pass,Pass Incomplete,Chargers,2,10,45,45,"{'Jets': 6, 'Chargers': 6}",0,11
+90,3,00:43,44,pass,Pass Complete,Chargers,3,8,45,47,"{'Jets': 6, 'Chargers': 6}",2,11
+91,4,15:00,50,pass,Pass Complete (Big Play),Chargers,1,10,47,86,"{'Jets': 6, 'Chargers': 6}",39,11
+92,4,14:10,7,pass,Pass Incomplete,Chargers,2,10,86,86,"{'Jets': 6, 'Chargers': 6}",0,11
+93,4,14:03,10,pass,Pass Incomplete,Chargers,3,10,86,86,"{'Jets': 6, 'Chargers': 6}",0,10
+94,4,13:53,44,run,Run,Chargers,4,4,86,92,"{'Jets': 6, 'Chargers': 6}",6,11
+95,4,13:09,5,kick,Field Goal Missed,Chargers,1,10,92,25,"{'Jets': 6, 'Chargers': 6}",0,11
+96,4,13:04,51,pass,Pass Complete,Jets,1,10,25,43,"{'Jets': 6, 'Chargers': 6}",18,10
+97,4,12:13,42,run,Run,Jets,2,8,43,45,"{'Jets': 6, 'Chargers': 6}",2,10
+98,4,11:31,54,pass,Pass Complete,Jets,1,10,45,56,"{'Jets': 6, 'Chargers': 6}",11,11
+99,4,10:37,46,pass,Pass Complete (Big Play),Jets,1,10,56,87,"{'Jets': 6, 'Chargers': 6}",31,11
+100,4,09:51,31,run,Run,Jets,2,4,87,93,"{'Jets': 6, 'Chargers': 6}",6,11
+101,4,09:20,47,pass,Pass Complete,Jets,1,10,93,25,"{'Jets': 13, 'Chargers': 6}",9,11
+102,4,08:33,39,run,Run,Chargers,2,2,25,33,"{'Jets': 13, 'Chargers': 6}",8,11
+103,4,07:54,38,pass,Pass Complete (Big Play),Chargers,1,10,33,70,"{'Jets': 13, 'Chargers': 6}",37,12
+104,4,07:16,8,pass,Pass Incomplete,Chargers,2,10,70,70,"{'Jets': 13, 'Chargers': 6}",0,11
+105,4,07:08,8,pass,Pass Incomplete,Chargers,3,10,70,70,"{'Jets': 13, 'Chargers': 6}",0,11
+106,4,07:00,8,pass,Pass Incomplete,Chargers,4,10,70,70,"{'Jets': 13, 'Chargers': 6}",0,10
+107,4,06:52,7,kick,Field Goal Good,Chargers,1,10,70,25,"{'Jets': 13, 'Chargers': 9}",0,11
+108,4,06:45,10,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 13, 'Chargers': 9}",0,11
+109,4,06:35,30,run,Run,Jets,3,8,25,27,"{'Jets': 13, 'Chargers': 9}",2,11
+110,4,06:05,55,pass,Pass Complete (Big Play),Jets,1,10,27,67,"{'Jets': 13, 'Chargers': 9}",40,11
+111,4,05:10,47,run,Run,Jets,2,9,67,68,"{'Jets': 13, 'Chargers': 9}",1,11
+112,4,04:23,43,pass,Pass Complete,Jets,1,10,68,82,"{'Jets': 13, 'Chargers': 9}",14,12
+113,4,03:40,51,pass,Pass Complete,Jets,1,10,82,97,"{'Jets': 13, 'Chargers': 9}",15,10
+114,4,02:49,51,pass,Pass Complete,Jets,1,10,97,25,"{'Jets': 20, 'Chargers': 9}",7,11
+115,4,01:58,36,pass,Pass Complete,Chargers,2,7,25,28,"{'Jets': 20, 'Chargers': 9}",3,10
+116,4,01:22,44,pass,Pass Complete,Chargers,3,7,28,28,"{'Jets': 20, 'Chargers': 9}",0,11
+117,4,00:38,10,pass,Pass Incomplete,Chargers,4,7,28,28,"{'Jets': 20, 'Chargers': 9}",0,11
+118,4,00:28,5,punt,Punt Touchback,Chargers,1,10,28,20,"{'Jets': 20, 'Chargers': 9}",0,11
+119,4,00:23,31,run,Run,Jets,2,6,20,24,"{'Jets': 20, 'Chargers': 9}",4,10

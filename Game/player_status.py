@@ -1,0 +1,182 @@
+"""
+Forme, blessures et prolongations des joueurs en cours de saison (logique pure sur DataFrames).
+
+  * production (0-100, 50 = attendu) : mise à jour chaque semaine selon le niveau réel du joueur à son poste, la
+    performance de son équipe (attaque pour les postes offensifs, défense pour les postes défensifs) et la chance ;
+    moyenne mobile : un joueur en forme voit son prix de prolongation monter, un joueur en méforme le voit baisser ;
+  * blessures : tirage hebdomadaire selon le poste, la durabilité et le rôle ; un joueur blessé ne joue pas et son prix
+    baisse tant qu'il est absent ;
+  * refus de prolonger : certains joueurs en dernière année de contrat refusent de prolonger avec leur équipe, qui a alors
+    davantage envie de les échanger (voir Game/player_trading.py).
+"""
+import numpy as np
+import pandas as pd
+
+from Game import economy
+
+STATUS_PATH = "Players/player_status.csv"
+COLUMNS = ["player_id", "production", "games", "injured_weeks", "injury_total", "refuses_extension", "ask_prev"]
+
+OFFENSE = {"QB", "RB", "WR", "TE", "OL"}
+DEFENSE = {"DL", "LB", "CB", "S"}
+
+# probabilité de blessure par semaine pour un titulaire de durabilité 60 (x(1,6 - durabilité/100) ; remplaçants x0,35)
+BASE_INJURY = {"QB": 0.030, "RB": 0.060, "WR": 0.050, "TE": 0.050, "OL": 0.045, "DL": 0.055, "LB": 0.060,
+               "CB": 0.055, "S": 0.050, "K": 0.008, "P": 0.008}
+BENCH_EXPOSURE = 0.35
+SEASON_ENDING_WEEKS = 17
+PRODUCTION_ALPHA = 0.30            # poids de la dernière semaine dans la moyenne mobile
+PRODUCTION_SKILL_WEIGHT = 9.0      # points de production par écart-type de niveau (titulaires)
+PRODUCTION_TEAM_WEIGHT = 5.0       # points par écart-type de performance d'équipe
+PRODUCTION_NOISE = 9.0
+REFUSAL_BASE = 0.30
+PERSUASION_PREMIUM = 1.30          # un joueur qui refuse accepte quand même s'il reçoit 130 % de son prix
+
+
+def empty_status():
+    return pd.DataFrame({"player_id": pd.Series(dtype=str), "production": pd.Series(dtype=float), "games": pd.Series(dtype=int),
+                         "injured_weeks": pd.Series(dtype=int), "injury_total": pd.Series(dtype=int),
+                         "refuses_extension": pd.Series(dtype=bool), "ask_prev": pd.Series(dtype=float)})
+
+
+def ensure(status, ratings, player_ids):
+    """Ajoute une ligne neutre (ou héritée de la production universitaire) pour chaque joueur qui n'en a pas."""
+    status = status.copy()
+    missing = [p for p in player_ids if p not in set(status["player_id"])]
+    if not missing:
+        return status
+    r = ratings.drop_duplicates("player_id").set_index("player_id")
+    college = r["production"] if "production" in r.columns else pd.Series(dtype=float)
+    rows = []
+    for pid in missing:
+        c = college.get(pid)
+        prior = 50.0 if c is None or pd.isna(c) else 50.0 + 0.3 * (float(c) - 50.0)
+        rows.append({"player_id": pid, "production": prior, "games": 0, "injured_weeks": 0, "injury_total": 0,
+                     "refuses_extension": False, "ask_prev": np.nan})
+    return pd.concat([status, pd.DataFrame(rows)], ignore_index=True)
+
+
+def new_season(status):
+    """Nouvelle saison : la forme se regroupe vers la moyenne (moitié), les blessés guérissent, les refus sont effacés."""
+    status = status.copy()
+    status["production"] = 25.0 + 0.5 * status["production"]
+    status["games"] = 0
+    status["injured_weeks"] = 0
+    status["injury_total"] = 0
+    status["refuses_extension"] = False
+    status["ask_prev"] = np.nan
+    return status
+
+
+def draw_refusals(status, players, rng):
+    """
+    Tire, pour chaque joueur en dernière année de contrat, s'il refuse de prolonger avec son équipe.
+    players : DataFrame (player_id, years, grade_rank_fraction, team_win_pct) ; 0 = meilleur du poste.
+    Plus le joueur est bon (il vise le marché) et plus l'équipe perd, plus le refus est probable.
+    """
+    status = status.copy().set_index("player_id")
+    for _, p in players.iterrows():
+        if p["player_id"] not in status.index:
+            continue
+        if int(p["years"]) > 1:
+            status.loc[p["player_id"], "refuses_extension"] = False
+            continue
+        prob = REFUSAL_BASE + 0.12 * (1 - float(p["grade_rank_fraction"])) + 0.10 * (0.5 - float(p["team_win_pct"]))
+        status.loc[p["player_id"], "refuses_extension"] = bool(rng.random() < float(np.clip(prob, 0.05, 0.7)))
+    return status.reset_index()
+
+
+def injury_weeks(position, durability, starter, rng):
+    """Nombre de semaines d'absence tiré pour ce joueur cette semaine (0 = pas de blessure)."""
+    p = BASE_INJURY.get(position, 0.05) * (1.6 - float(durability) / 100.0) * (1.0 if starter else BENCH_EXPOSURE)
+    if rng.random() >= p:
+        return 0
+    r = rng.random()
+    if r < 0.70:
+        return int(rng.integers(1, 4))
+    if r < 0.92:
+        return int(rng.integers(4, 9))
+    return SEASON_ENDING_WEEKS
+
+
+def week_update(status, players, contexts, rng, measured=None):
+    """
+    Met à jour forme et blessures après une semaine de matchs.
+    players  : DataFrame (player_id, position, grade, durability, team, starter) des joueurs sous contrat ;
+    contexts : {équipe: (z attaque, z défense)} de la semaine ; équipes sans match (bye) absentes ;
+    measured : {player_id: note de performance 0-100} tirée des vraies statistiques du match (voir Game/stats.py) : elle
+    pèse pour 70 % de la forme de la semaine, le reste venant du niveau du joueur et de la performance de l'équipe.
+    Retourne (status mis à jour, liste des nouvelles blessures [{player_id, weeks}]).
+    """
+    status = status.copy().set_index("player_id")
+    injuries = []
+    # niveau relatif à son poste parmi les titulaires de la ligue
+    starters = players[players["starter"]]
+    stats = starters.groupby("position")["grade"].agg(["mean", "std"]).replace(0, 1).fillna(1)
+    for _, p in players.iterrows():
+        pid = p["player_id"]
+        if pid not in status.index:
+            continue
+        row = status.loc[pid]
+        if row["injured_weeks"] > 0:                       # absent cette semaine : il guérit, aucune production
+            status.loc[pid, "injured_weeks"] = row["injured_weeks"] - 1
+            continue
+        if p["team"] not in contexts:                      # semaine de repos
+            continue
+        pos = p["position"]
+        off_z, def_z = contexts[p["team"]]
+        ctx = off_z if pos in OFFENSE else (def_z if pos in DEFENSE else 0.0)
+        z = 0.0
+        if pos in stats.index:
+            z = (float(p["grade"]) - stats.loc[pos, "mean"]) / stats.loc[pos, "std"]
+        if measured is not None and pid in measured:
+            perf = 0.7 * float(measured[pid]) + 0.3 * (50 + PRODUCTION_SKILL_WEIGHT * z + PRODUCTION_TEAM_WEIGHT * ctx)
+        else:
+            perf = 50 + PRODUCTION_SKILL_WEIGHT * z + PRODUCTION_TEAM_WEIGHT * ctx + rng.normal(0, PRODUCTION_NOISE)
+        if not p["starter"] and (measured is None or pid not in measured):
+            perf = 50 + 0.4 * (perf - 50)                    # petit rôle : performances peu lisibles
+        perf = float(np.clip(perf, 0, 100))
+        status.loc[pid, "production"] = (1 - PRODUCTION_ALPHA) * row["production"] + PRODUCTION_ALPHA * perf
+        status.loc[pid, "games"] = row["games"] + 1
+        weeks = injury_weeks(pos, p.get("durability", 75), bool(p["starter"]), rng)
+        if weeks:
+            status.loc[pid, "injured_weeks"] = weeks
+            status.loc[pid, "injury_total"] = weeks
+            injuries.append({"player_id": pid, "weeks": int(weeks)})
+    return status.reset_index(), injuries
+
+
+def extension_decision(ask, offer, refuses):
+    """Un joueur accepte une prolongation s'il reçoit au moins 98 % de son prix ; un refus se force à 130 %."""
+    if refuses and offer < ask * PERSUASION_PREMIUM:
+        return False, "refuse de prolonger avec cette équipe cette saison (il faudrait une offre bien supérieure à son prix)"
+    if offer < ask * 0.98:
+        return False, "offre insuffisante"
+    return True, ""
+
+
+def ai_extension_candidates(players, status, rng, weekly_probability=0.10):
+    """
+    Joueurs d'équipes IA (en dernière année, ne refusant pas) qui prolongent cette semaine.
+    players : DataFrame (player_id, years, starter, age).
+    """
+    st = status.set_index("player_id")
+    out = []
+    for _, p in players.iterrows():
+        pid = p["player_id"]
+        if int(p["years"]) != 1 or pid not in st.index or bool(st.loc[pid, "refuses_extension"]):
+            continue
+        if st.loc[pid, "injured_weeks"] > 0:
+            continue
+        prob = weekly_probability * (1.5 if p["starter"] else 0.5)
+        if rng.random() < prob:
+            out.append(pid)
+    return out
+
+
+def extension_years(age, rng):
+    if age <= 26:
+        return int(rng.integers(3, 6))
+    if age <= 29:
+        return int(rng.integers(2, 5))
+    return int(rng.integers(1, 3))

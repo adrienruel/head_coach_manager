@@ -1,41 +1,41 @@
 ,name,awareness,speed,trucking,elusiveness,vision,carrying,size,durability,learning,stamina,catching,route running,pass_block_footwork,pass_block_strenght,run_block_footwork,run_block_strength,grade,type,age,exp,position,espn_grade
-0,PLUSKOTA  Leonid,B-,B-,A,F,C+,C-,A,C-,F,A,D,C,D-,C+,D,C+,75.19587628865979,Power,24,0,RB,D+
-1,SWINGLER  Ferinand,C-,C+,B-,F,A-,C-,A-,C+,B-,D+,D-,F,F,F,D-,F,72.340206185567,Power,23,0,RB,F
-2,LIETTE  Husein,C+,B-,B+,D+,B-,D,A,B+,A+,A,D-,F,A-,D-,A+,D+,74.21649484536083,Power,22,0,RB,D
-3,FOGAN  Saunderson,B,C+,D,B-,D,A,A,B,C-,B,A+,D+,B+,C-,B,D,74.68041237113404,Workhorse,20,0,RB,D
-4,DOUBEK  Frederic,F,C+,C-,B,B,B,A,A-,D-,A-,D-,C-,A-,B-,A-,B-,76.79381443298969,Workhorse,22,0,RB,C-
-5,RAMSETH  Kaleb,C-,B,D+,B-,C+,C+,B,A-,C-,A-,F,A+,C-,D-,D,D,76.31958762886597,Workhorse,24,0,RB,C-
-6,VEATER  Benjy,C-,A,D+,B+,D+,B-,B,C+,D+,D,C-,B-,C+,A-,C-,A-,76.69072164948453,Receiving,24,0,RB,C-
-7,GALAZ  Hamid,C,B+,C,A,C+,B-,B,B+,D,C+,D-,C+,D-,A,F,A,78.91752577319588,Elusive,21,0,RB,C+
-8,YEATON  Andy,F,B,D-,B+,C,C-,A,B-,D,C-,F,C+,B-,F,B+,A,71.85567010309279,Balanced,24,0,RB,F
-9,FANTZ  Eric,F,A,B,C-,C,B+,C+,A-,C,A,D-,B+,C,B,D,A-,80.18556701030927,Balanced,22,0,RB,B-
-10,REESER  Ricki,B,C+,C+,F,A,B+,A,A,F,B-,F,C-,A-,C,B+,D,75.68041237113403,Power,22,0,RB,D+
-11,RABON  Marcio,C+,A-,D-,B-,C,C,B-,D+,C,C,B+,D-,F,B,F,B+,74.82474226804122,Three Down Back,23,0,RB,D
-12,SIRECI  Edward,D-,B-,B+,B-,D,C+,C,B+,D+,B,D,F,B+,C,B+,C-,75.9484536082474,Balanced,21,0,RB,D+
-13,RANDOLPH  Woodie,C,A,C+,C,C,D,A-,C,D,C+,C,B+,C-,D-,C,D-,76.17525773195877,Three Down Back,21,0,RB,C-
-14,BUTTRUM  Brady,C+,B+,C+,B,C-,C,B,B-,F,D,D+,B,D+,A+,D,A+,75.8144329896907,Balanced,21,0,RB,D+
-15,BILES  Niels,D,C+,A,C-,C-,B,A,C-,A+,D+,F,F,D-,D+,D-,D,73.10309278350515,Power,21,0,RB,D-
-16,SHIMAMURA  Whitman,F,C+,B-,D-,A,B,A+,B,F,A,C-,C-,D,C-,D,D,75.95876288659792,Workhorse,21,0,RB,D+
-17,HEYER  Shanan,B-,A-,C+,B+,D,B,B,C-,C-,D+,C-,F,A,F,A+,F,77.4536082474227,Elusive,21,0,RB,C
-18,BELENKY  Yule,B,A+,C-,C+,A,B-,B,C,A+,B-,C,F,D,F,D,F,79.23711340206185,Elusive,22,0,RB,B-
-19,GREYEYES  Thorvald,D+,A,D+,D,B-,A-,C,A,B,D+,C-,D+,A+,F,B+,A+,77.3298969072165,Receiving,23,0,RB,C
-20,FINCEL  Julian,D+,A+,D-,B,C,A-,B-,B+,C+,A,B+,B+,A,F,B+,F,80.4536082474227,Receiving,20,0,RB,B-
-21,HERZER  Giraldo,C+,B,B-,B+,D,C+,A,B,A+,A-,C,D,F,D-,F,D-,77.56701030927834,Workhorse,24,0,RB,C
-22,HERNANDEZREYES  Marlin,D+,B+,C,B-,C+,B+,B+,B+,B-,B+,C,D-,C-,C-,C,C+,80.48453608247422,Workhorse,23,0,RB,B-
-23,GROSKOPF  Gian,C-,C+,C-,F,B+,A-,B,B,C+,A,C-,C,D+,C-,D+,D+,76.17525773195878,Workhorse,24,0,RB,C-
-24,LAMZ  Wayland,C,B+,B-,D+,C,C-,B+,C+,F,A,C-,D+,C,D-,C,D-,75.79381443298969,Power,20,0,RB,D+
-25,PUESCHEL  Malcolm,D-,A-,C,B,B-,B-,B,B,C-,B+,B,D,B,B+,A,A,79.20618556701032,Receiving,21,0,RB,B-
-26,SIEBE  Waverly,B-,A-,C+,D,C-,D+,B-,D+,D+,B+,B-,C-,D+,C+,C-,C,74.15463917525773,Three Down Back,23,0,RB,D
-27,NYHUIS  Russell,C-,B+,D-,B-,D,B-,A,B+,F,B-,F,C-,D-,B-,D-,C,73.72164948453607,Workhorse,23,0,RB,D-
-28,HISKETT  Mort,B-,B-,D,C,C+,C-,B-,D+,A,D,C,B+,F,A+,A+,F,70.21649484536084,Balanced,23,0,RB,F
-29,STAUFENBERG  Lovell,D-,B+,A,D,B,C,B-,C-,F,D,F,F,F,C,D-,C+,73.16494845360826,Power,22,0,RB,D-
-30,SCHIFFER  Ephrem,C+,B-,D-,B-,C+,A-,A-,B+,C-,A-,D+,D+,D+,A+,D+,F,77.23711340206185,Workhorse,21,0,RB,C
-31,CUFFMAN  Rodrique,F,A,D-,A,A,D,C-,C-,D-,A-,C-,C-,B,D-,B,D,76.69072164948454,Elusive,23,0,RB,C-
-32,MIRABEL  Cyril,D,B,B-,C+,B,D,C+,D+,C+,A-,B+,F,D+,F,F,A+,75.64948453608248,Balanced,21,0,RB,D+
-33,DAMITZ  Aamir,C+,A,C+,F,C,C-,A,A-,C+,C,B,B-,F,D-,D,D-,75.98969072164948,Three Down Back,23,0,RB,D+
-34,HARBIT  Hallam,C+,B,C+,B+,B-,B+,A-,B,D-,C+,B+,B-,D-,B,F,B-,81.07216494845363,Three Down Back,23,0,RB,B
-35,MCCLEASE  Alton,B-,A,F,D+,D+,C,B-,D,C-,C-,C,B-,D+,D,C-,D,72.0721649484536,Three Down Back,20,0,RB,F
-36,MEHN  Jameson,D+,B,C-,C+,B,A-,A,A,A+,A,D+,F,A,D-,A+,F,78.57731958762886,Balanced,20,0,RB,C+
-37,HOYAL  Ferdinand,F,B-,F,D-,B-,B,B+,C+,A+,C,C,D-,C-,C,D+,D,69.82474226804123,Receiving,20,0,RB,F
-38,PATTERSON  Jacob,B-,B,B,F,C,C+,A,A-,B-,D+,D+,D,B,C-,B,D,74.56701030927836,Power,24,0,RB,D
-39,BONETT  Cam,D,B+,C+,F,D+,D+,A-,B+,D+,A-,C,A+,A,B,B+,C,72.4020618556701,Power,20,0,RB,F
+0,JIVANI  Woodman,C+,B,C+,C-,B-,B-,A,B-,F,A+,C+,D-,A-,F,A,F,76.47422680412373,Power,22,0,RB,C-
+1,YANNACCI  Alaa,C,B,C-,D,D+,B,B,B,D-,B+,C-,D+,F,D-,F,D-,74.1340206185567,Workhorse,22,0,RB,D
+2,ARRENDO  Richard,D-,A,D,D+,D+,D,D+,B-,C,B+,D+,F,F,C+,F,B-,69.4639175257732,Receiving,24,0,RB,F
+3,DOLEN  Hans,D,B,D+,F,C-,B+,A-,D,D-,A,B,C+,C,F,C,A+,73.50515463917526,Three Down Back,24,0,RB,D-
+4,GRINSTEINER  Clifford,B-,A-,D,C-,D+,B,B+,C-,C,B,B-,B-,A+,A,F,A+,74.72164948453607,Receiving,23,0,RB,D
+5,MEAHL  Lazlo,D+,B-,C+,B+,B,C+,A,B,F,B-,C,F,B+,F,A+,F,77.00000000000001,Workhorse,23,0,RB,C
+6,GIROD  Aaron,D+,A-,D+,C+,D+,C,C-,A+,F,D,B+,B+,F,D-,F,F,73.4639175257732,Balanced,24,0,RB,D-
+7,RAUSCHERT  Jack,B-,B,F,A-,D,C-,B+,B,C-,C,F,F,A-,B-,B+,B,71.0,Elusive,20,0,RB,F
+8,MORRONGIELLO  Elric,C,B,C,C,A-,C,A-,A-,C-,A,C-,D,B,A+,A-,A+,78.57731958762888,Balanced,20,0,RB,C+
+9,CUDAHY  Westley,D+,A,F,C-,D,D+,B+,D+,F,A,C+,B,C-,D+,C-,D+,71.39175257731958,Three Down Back,22,0,RB,F
+10,RAMBARAN  Darcy,B-,A-,B,D+,B-,C-,B-,C-,C,D,B+,C,F,D,A-,D,76.11340206185567,Balanced,24,0,RB,C-
+11,DROGO  Isaiah,C+,B+,A-,D+,C+,D,B-,B-,D,D,D+,F,D,F,D,F,74.04123711340206,Power,22,0,RB,D
+12,CRAGG  Lukas,D,B+,A-,C+,B,B-,B,D,B,C-,F,F,B+,C+,B+,C-,77.53608247422679,Power,22,0,RB,C
+13,LONDOS  Mart,C+,B,D,D-,A-,C+,B-,A-,C+,B+,A+,D-,D+,C,D,D,74.63917525773196,Workhorse,22,0,RB,D
+14,GREMAUX  Cobbie,C-,B-,D,C,C-,C+,B-,A,D+,B,D-,F,A+,F,B,D,71.94845360824742,Workhorse,21,0,RB,F
+15,PEIRSOL  Dominick,F,A-,D+,D-,D,D,B-,C+,F,C,C-,D+,B+,D+,A-,D+,69.08247422680412,Three Down Back,23,0,RB,F
+16,WEAND  Sinclare,C,A,F,F,C-,C,D+,C+,F,C+,B-,B,D-,B,D,B,70.32989690721648,Receiving,24,0,RB,F
+17,OXLAJ  Ansell,F,B,C,A,B+,D+,B-,A-,C,A-,C-,B+,C,D,C+,D-,79.85567010309279,Balanced,24,0,RB,B-
+18,WALSCH  Jordan,C+,A-,D+,D+,C,B-,B,D+,F,C,B,B-,F,C+,D,C,73.92783505154638,Three Down Back,23,0,RB,D-
+19,TAKEN  Rusty,C-,B+,C+,F,C+,D+,B+,C-,C-,B-,D+,B,D-,D+,F,D-,72.42268041237114,Three Down Back,24,0,RB,F
+20,SHIJE  Luther,C+,B+,C-,F,C,D,B+,B,D-,D+,C+,B+,D-,F,F,A+,71.10309278350515,Three Down Back,22,0,RB,F
+21,AMICK  Hillary,F,B+,D+,C+,D,B+,A+,B-,C+,B-,C,D-,B,F,B,F,74.3917525773196,Workhorse,23,0,RB,D
+22,MUDALIAR  Bayard,B-,C+,F,D,C-,B,A,B+,A+,B,C,F,B-,F,B-,D-,69.80412371134022,Workhorse,24,0,RB,F
+23,STRAMBLER  Trever,F,C+,F,C,C,A-,A,A-,C+,B,F,F,A,F,A-,D+,72.5463917525773,Workhorse,22,0,RB,F
+24,PILLA  Hendrick,B,A,A-,C-,A-,B-,C,B+,B,C,F,B-,B-,C-,B+,C-,82.11340206185567,Balanced,22,0,RB,B
+25,MOCCIO  Barrett,B-,B,F,D+,C+,C,B+,B+,F,C,C-,B-,D+,D-,C-,D+,72.60824742268039,Receiving,24,0,RB,F
+26,NEUTZ  Zorro,D+,A+,D-,A-,A,D+,D,B+,D-,A,F,D-,A-,F,A-,F,77.63917525773195,Elusive,22,0,RB,C
+27,CREEGER  Jermain,B-,B+,C+,B-,B-,C+,A,B,F,B,F,D+,F,D,A+,D,78.0,Workhorse,23,0,RB,C+
+28,SORMAN  Wynn,F,A-,D+,A-,B,D,C-,B-,C-,C,C+,D,A-,B,A,B-,74.38144329896909,Elusive,20,0,RB,D
+29,ANAS  Spencer,D,A,F,D-,B,B+,D,A,B-,C,D+,D,B-,B+,B+,A-,73.53608247422682,Balanced,21,0,RB,D-
+30,HOPER  Jordan,C+,B+,C,B-,B,B-,D,A-,D,A,F,F,C+,C,C,D+,79.07216494845359,Balanced,20,0,RB,B-
+31,FAURA  Konrad,D,B+,D+,D-,C-,A-,B,C-,A+,A,B+,D-,B-,B,C+,A-,74.80412371134018,Three Down Back,20,0,RB,D
+32,KELLIE  Jerome,D,B+,C+,C-,B,B+,B+,D,C-,C-,B+,C-,D-,C-,F,C-,77.38144329896907,Three Down Back,24,0,RB,C
+33,RUFFINI  Alan,C-,A,C,D+,D+,C,B,D,A,C-,B-,C+,B-,A+,C+,F,72.11340206185567,Three Down Back,22,0,RB,F
+34,WILLIBY  Dominick,F,B-,C+,C+,C-,A,B+,B+,A+,B-,C,D,D+,D,D+,D,76.03092783505153,Elusive,20,0,RB,C-
+35,SEDBROOK  Sergeant,D+,B-,C,D-,C+,A-,B-,B-,A+,A,C-,F,D+,F,C,F,73.80412371134022,Receiving,21,0,RB,D-
+36,VIETA  Clayborne,C+,A,F,C+,B-,B,C+,C+,C+,D+,B+,F,A,D,F,D,76.09278350515464,Receiving,24,0,RB,C-
+37,REMIGIO  Burl,D,A+,C+,B+,B+,B+,D+,B,D+,C+,D,B,A+,C-,A+,D+,81.38144329896909,Balanced,22,0,RB,B
+38,BOHNHOFF  Lev,F,B+,C+,D-,C+,A,D,C+,B,A-,B-,D+,B+,D,B+,D-,76.56701030927833,Receiving,22,0,RB,C-
+39,BRUCKSCHEN  Merle,D+,B+,B,A-,B+,D,C+,B,D,B-,C+,B+,C,A+,D+,F,79.34020618556704,Balanced,23,0,RB,B-

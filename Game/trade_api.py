@@ -1,0 +1,509 @@
+"""
+Échanges de joueurs et de picks avec l'IA : contexte de valeurs, aperçu, évaluation et exécution.
+
+Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
+"""
+import os
+import zlib
+
+import numpy as np
+import pandas as pd
+
+from Game import player_trading as PT
+from Game import season, team_mode, trade_windows
+from Game.core import (OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
+from Game.season import season_progress
+
+
+class TradeContext:
+    """Données d'échange chargées une fois : tous les joueurs sous contrat avec leur équipe, salaire, durée et prix du marché."""
+
+    def __init__(self, save):
+        from Draft import trading
+        self.save = save
+        self.teams = teams_info()["Team"].tolist()
+        ratings = pd.read_csv("Players/all_players_ratings.csv")
+        self.ratings = ratings
+        rt = pd.read_csv("Rosters/roster_table.csv")
+        ct = pd.read_csv("Rosters/contracts.csv")
+        self.rt = rt
+        self.ct = ct
+        ask = market(save, ratings)
+        df = rt.merge(ratings[["player_id", "name", "position", "age", "grade"]], left_on="player", right_on="player_id")
+        df = df.merge(ct.rename(columns={"Offer": "salary"})[["Player", "salary"]], left_on="player", right_on="Player", how="left")
+        df["years"] = df["contract"]
+        df["ask"] = df["player_id"].map(ask)
+        df["salary"] = df["salary"].fillna(df["ask"])
+        self.players = df.set_index("player_id", drop=False)
+        self.free = ratings[~ratings["player_id"].isin(rt["player"])]
+        self.eval = pd.read_csv("Teams/team_players_evaluation.csv")
+        self.philosophy = pd.read_csv("Teams/draft_philosophy.csv").set_index("Team")
+        dc = pd.read_csv("Rosters/draft_capital.csv")
+        self.capital = trading.refresh_future_values(dc, save["year"], pd.read_csv("Draft/picks_value.csv"))
+        self.trading = trading
+        self._eval_cache = {}
+        status = load_status()
+        st = status.drop_duplicates("player_id").set_index("player_id") if len(status) else None
+        self.refusals = st["refuses_extension"].to_dict() if st is not None else {}
+        self.injuries = st["injured_weeks"].to_dict() if st is not None else {}
+        self.on_clock = None
+        if save["phase"] == "draft" and save.get("draft"):
+            order = pd.read_csv("Draft/draft_order.csv")
+            made = len(save["draft"]["picks"])
+            if made < len(order):
+                self.on_clock = int(order.iloc[made]["Pick"])
+
+    def modes(self):
+        """Mode (win now / reconstruction / équilibré) de chaque équipe, avec les éléments qui l'expliquent."""
+        if getattr(self, "_modes", None) is not None:
+            return self._modes
+        year = self.save["year"]
+        wins = {}
+        path = f"Games/{year - 1}/season_standings.csv"
+        if os.path.exists(path):
+            st = pd.read_csv(path)
+            for r in st.itertuples():
+                g = r.Wins + r.Losses + r.Ties
+                wins[r.Team] = ((r.Wins + 0.5 * r.Ties) / g if g else 0.5, f"{r.Wins}-{r.Losses}")
+        if self.save.get("phase") == "season" and int(self.save.get("week", 0)) >= 3:    # bilan de la saison en cours
+            try:
+                for r in season_progress(self.save)["standings"]:
+                    g = r["Wins"] + r["Losses"] + r["Ties"]
+                    if g:
+                        wins[r["Team"]] = ((r["Wins"] + 0.5 * r["Ties"]) / g, f"{r['Wins']}-{r['Losses']}")
+            except Exception:  # noqa: BLE001
+                pass
+        pl = self.players.copy()
+        pl["imp"] = pl["position"].map(PT.POSITION_IMPORTANCE).fillna(1.0)
+        pl = pl.sort_values("grade", ascending=False)
+        pl["starter"] = pl.groupby(["team", "position"]).cumcount() < pl["position"].map(PT.STARTERS).fillna(1)
+        starters = pl[pl["starter"]]
+        strength = starters.groupby("team").apply(lambda g: float((g["grade"] * g["imp"]).sum() / g["imp"].sum()))
+        age = starters.groupby("team")["age"].mean()
+        strength_pct = strength.rank(pct=True)
+        strength_rank = strength.rank(ascending=False).astype(int)
+        win_pct = pd.Series({t: wins.get(t, (0.5, ""))[0] for t in self.teams})
+        win_rank_pct = win_pct.rank(pct=True)
+        out = {}
+        for ti, team in enumerate(self.teams):
+            phil = self.philosophy.loc[team]["Future_philosophy"] if team in self.philosophy.index and "Future_philosophy" in self.philosophy.columns else "Neutral"
+            score = team_mode.mode_score(win_rank_pct[team], strength_pct.get(ti, 0.5), float(age.get(ti, 27.5)), phil)
+            mode = team_mode.classify(score)
+            record = wins.get(team, (0.5, ""))[1]
+            out[team] = {"mode": mode, "score": round(score, 2), "label": team_mode.LABELS[mode],
+                         "detail": team_mode.describe(mode, record or None, int(strength_rank.get(ti, 0)) or None)}
+        self._modes = out
+        return out
+
+    def team_eval(self, team):
+        if team not in self._eval_cache:
+            ev = self.eval[self.eval["Team"] == team]
+            if "player_id" in ev.columns:
+                self._eval_cache[team] = ev.drop_duplicates("player_id").set_index("player_id")["Final Grade"]
+            else:
+                names = self.ratings.drop_duplicates("name").set_index("name")["player_id"]
+                ev = ev.assign(player_id=ev["Player"].map(names)).dropna(subset=["player_id"])
+                self._eval_cache[team] = ev.drop_duplicates("player_id").set_index("player_id")["Final Grade"]
+        return self._eval_cache[team]
+
+    def roster(self, team):
+        """Joueurs sous contrat de `team`, notés selon l'évaluation de cette équipe : liste de dicts (mise en cache)."""
+        cache = self.__dict__.setdefault("_roster_cache", {})
+        if team not in cache:
+            ti = self.teams.index(team)
+            grades = self.team_eval(team)
+            df = self.players[self.players["team"] == ti]
+            cache[team] = [self.entry(r, grades) for _, r in df.iterrows()]
+        return cache[team]
+
+    def entry(self, r, grades):
+        g = grades.get(r["player_id"])
+        return {"player_id": r["player_id"], "name": r["name"], "position": r["position"], "age": int(r["age"]),
+                "grade": float(r["grade"] if pd.isna(g) else g), "years": int(r["years"]), "salary": float(r["salary"]),
+                "ask": float(r["ask"]),
+                # pendant les re-signatures, un joueur en fin de contrat ne peut pas être échangé
+                "locked": bool(self.save["phase"] == "resign" and int(r["years"]) <= 1),
+                "refuses": bool(self.refusals.get(r["player_id"], False) and int(r["years"]) <= 1),
+                "injured_weeks": int(self.injuries.get(r["player_id"], 0))}
+
+    def replacement(self, team):
+        cache = self.__dict__.setdefault("_repl_cache", {})
+        if team not in cache:
+            grades = self.team_eval(team)
+            fa = self.free.copy()
+            fa["g"] = fa["player_id"].map(grades)
+            out = {pos: g["g"].dropna().tolist() for pos, g in fa.groupby("position")}
+            cache[team] = PT.replacement_levels(out)
+        return cache[team]
+
+    def payroll(self, team):
+        ti = self.teams.index(team)
+        return float(self.ct[self.ct["Team"] == ti]["Offer"].sum())      # salaires + masse salariale morte
+
+    def picks(self, team):
+        """
+        Picks détenus, avec leur valeur : ceux de la draft en cours (position connue) et ceux des années suivantes.
+        Le pick à l'horloge ne peut pas être cédé par vous (il est en train d'être joué) mais vous pouvez le demander
+        à l'équipe adverse : c'est la proposition « à l'équipe qui est on the clock ».
+        """
+        dc = self.capital
+        mine = dc[(dc["Owner"] == team) & (dc["Year"] >= self.save["year"])]
+        out = []
+        for _, r in mine.sort_values(["Year", "Round", "Pick"]).iterrows():
+            current = int(r["Year"]) == self.save["year"]
+            on_clock = current and self.on_clock is not None and int(r["Pick"]) == self.on_clock
+            if on_clock and team == self.save["team"]:
+                continue                                      # on ne cède pas son propre pick en train d'être joué
+            origin = "" if r["Team"] == team else f" ({r['Team']})"
+            label = f"pick #{int(r['Pick'])} (tour {int(r['Round'])}){origin}" if current \
+                else f"{int(r['Year'])} tour {int(r['Round'])}{origin}"
+            out.append({"key": self.trading.pick_key(r), "label": label, "value": round(float(r["Value"])),
+                        "current": bool(current), "on_clock": bool(on_clock)})
+        return out
+
+    def pick_values(self, keys):
+        dc = self.capital
+        k = self.trading.pick_keys(dc)
+        return float(dc[k.isin(keys)]["Value"].sum())
+
+    def side(self, team, incoming_ids, outgoing_ids, pick_in_keys=(), pick_out_keys=()):
+        """Variation de valeur pour `team` (selon ses propres notes) si elle reçoit/cède ces joueurs et ces picks."""
+        grades = self.team_eval(team)
+        roster = self.roster(team)
+        by_id = {p["player_id"]: p for p in roster}
+        inc = [self.entry(self.players.loc[i], grades) for i in incoming_ids]
+        out = [by_id[i] for i in outgoing_ids]
+        phil = self.philosophy.loc[team] if team in self.philosophy.index else {}
+        pick_in = self.pick_values(pick_in_keys) * self.trading.acquire_multiplier(phil)
+        pick_out = self.pick_values(pick_out_keys)
+        # l'équipe adverse (IA) évalue selon son mode ; vos propres valeurs affichées restent neutres
+        mode = self.modes()[team]["mode"] if team != self.save["team"] else "balanced"
+        return PT.trade_delta(roster, inc, out, self.replacement(team), pick_in, pick_out, mode=mode)
+
+
+def trade_overview(save, other):
+    ctx = TradeContext(save)
+    me, them = save["team"], other
+    my_repl, their_repl = ctx.replacement(me), ctx.replacement(them)
+    my_roster, their_roster = ctx.roster(me), ctx.roster(them)
+
+    def annotate(roster, owner, viewer, owner_repl, viewer_repl, viewer_roster):
+        rows = []
+        owner_mode = ctx.modes()[owner]["mode"] if owner != me else "balanced"
+        viewer_mode = ctx.modes()[viewer]["mode"] if viewer != me else "balanced"
+        for p in roster:
+            lost = PT.trade_delta(roster, [], [p], owner_repl, mode=owner_mode)["given"]
+            gain = PT.trade_delta(viewer_roster, [p | {"grade": ctx.team_eval(viewer).get(p["player_id"], p["grade"])}], [], viewer_repl,
+                                  mode=viewer_mode)["delta"]
+            rows.append({**p, "owner_cost": round(lost), "viewer_gain": round(gain)})
+        return rows
+
+    mine = annotate(my_roster, me, them, my_repl, their_repl, their_roster)
+    theirs = annotate(their_roster, them, me, their_repl, my_repl, my_roster)
+    # pour chaque joueur : "ce qu'il me coûte / m'apporte" (pour moi) et "ce qu'il leur coûte / leur apporte" (pour eux)
+    for p in mine:
+        p["my_value"] = p["owner_cost"]
+        p["their_value"] = p["viewer_gain"]
+    for p in theirs:
+        p["my_value"] = p["viewer_gain"]
+        p["their_value"] = p["owner_cost"]
+    win = trade_windows.window(save["phase"], int(save.get("week", 0)))
+    modes = ctx.modes()
+    return {"team": them, "allowed": win["open"], "window": win, "cap": save["cap"],
+            "their_mode": modes[them], "my_mode": modes[me],
+            "my_payroll": ctx.payroll(me), "their_payroll": ctx.payroll(them),
+            "mine": sorted(mine, key=lambda r: (r["position"], -r["grade"])),
+            "theirs": sorted(theirs, key=lambda r: (r["position"], -r["grade"])),
+            "my_picks": ctx.picks(me), "their_picks": ctx.picks(them)}
+
+
+def _season_roster_issues(ctx, team_idx, outgoing, incoming):
+    """Effectif de `team_idx` après l'échange : au plus 53 joueurs et le minimum à chaque poste."""
+    pl = ctx.players
+    mine = pl[(pl["team"] == team_idx) & ~pl["player_id"].isin(outgoing)]
+    positions = list(mine["position"]) + [pl.loc[i, "position"] for i in incoming]
+    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    issues = []
+    if len(positions) > ROSTER_LIMIT:
+        issues.append(f"Votre effectif aurait {len(positions)} joueurs (maximum {ROSTER_LIMIT}) : coupez ou rendez un joueur.")
+    for p in POSITIONS:
+        n = positions.count(p)
+        if n < int(minimum.loc[p, "minimum"]):
+            issues.append(f"Après l'échange, il vous resterait {n} joueur(s) au poste {p} (minimum {int(minimum.loc[p, 'minimum'])}).")
+    return issues
+
+
+def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
+    """`give` : joueurs que vous cédez ; `get` : joueurs que vous recevez (de `other`)."""
+    me = save["team"]
+    win = trade_windows.window(save["phase"], int(save.get("week", 0)))
+    if not win["open"]:
+        raise ValueError(win["label"] + ".")
+    if other == me:
+        raise ValueError("Choisissez une autre équipe.")
+    ctx = TradeContext(save)
+    mi, oi = ctx.teams.index(me), ctx.teams.index(other)
+    pl = ctx.players
+    if not all(i in pl.index and pl.loc[i, "team"] == mi for i in give):
+        raise ValueError("Un joueur cédé n'est pas dans votre effectif.")
+    if not all(i in pl.index and pl.loc[i, "team"] == oi for i in get):
+        raise ValueError("Un joueur demandé n'est pas dans l'effectif adverse.")
+    locked = [i for i in list(give) + list(get) if ctx.entry(pl.loc[i], ctx.team_eval(me))["locked"]]
+    if locked:
+        raise ValueError("Un joueur en fin de contrat ne peut pas être échangé pendant les re-signatures.")
+    dc = ctx.capital
+    keys = ctx.trading.pick_keys(dc)
+    available = {p["key"] for p in ctx.picks(me) + ctx.picks(other)}
+    for k in list(give_picks) + list(get_picks):
+        if k not in available:
+            raise ValueError("Un des picks n'est pas échangeable (déjà utilisé ou à l'horloge).")
+    for k in give_picks:
+        if not ((keys == k) & (dc["Owner"] == me)).any():
+            raise ValueError("Un pick cédé ne vous appartient pas.")
+    for k in get_picks:
+        if not ((keys == k) & (dc["Owner"] == other)).any():
+            raise ValueError("Un pick demandé n'appartient pas à l'équipe adverse.")
+    if not (give or get or give_picks or get_picks):
+        raise ValueError("L'échange est vide.")
+
+    ai = ctx.side(other, give, get, give_picks, get_picks)
+    mine = ctx.side(me, get, give, get_picks, give_picks)
+    issues = []
+    cap = save["cap"]
+    out_me, in_me = pl.loc[list(give), "salary"].sum(), pl.loc[list(get), "salary"].sum()
+    if ctx.payroll(me) - out_me + in_me > cap:
+        issues.append("Votre masse salariale dépasserait le plafond.")
+    if ctx.payroll(other) - in_me + out_me > cap:
+        issues.append("La masse salariale de l'équipe adverse dépasserait le plafond.")
+    n_me = int((pl["team"] == mi).sum()) - len(give) + len(get)
+    n_other = int((pl["team"] == oi).sum()) - len(get) + len(give)
+    if max(n_me, n_other) > OFFSEASON_ROSTER_LIMIT:
+        issues.append(f"Un effectif dépasserait {OFFSEASON_ROSTER_LIMIT} joueurs.")
+    if save["phase"] == "season":
+        # en saison votre effectif doit rester jouable ; l'IA ajuste le sien (signatures/coupes) après l'échange
+        issues += _season_roster_issues(ctx, mi, give, get)
+    accepted = PT.ai_accepts(ai) and not issues
+    shortfall = max(0.0, PT.AI_MIN_GAIN + PT.AI_MARGIN * ai["given"] - ai["delta"])
+    return {"accepted": bool(accepted), "issues": issues, "ai": ai, "me": mine, "shortfall": round(shortfall),
+            "reason": ("" if accepted else (issues[0] if issues else
+                       f"Les {other} refusent : il leur manque environ {round(shortfall)} points de valeur."))}
+
+
+def move_assets(save, player_moves, pick_moves):
+    """
+    Applique des transferts : player_moves {player_id: nouvelle équipe (nom)}, pick_moves {clé de pick: nouveau propriétaire}.
+    Met à jour effectifs, contrats, capital de picks, ordre de la draft en cours, forme (refus de prolonger remis à zéro).
+    """
+    teams = teams_info()["Team"].tolist()
+    if player_moves:
+        rt = pd.read_csv("Rosters/roster_table.csv")
+        ct = pd.read_csv("Rosters/contracts.csv")
+        for pid, team in player_moves.items():
+            rt.loc[rt["player"] == pid, "team"] = teams.index(team)
+            ct.loc[ct["Player"] == pid, "Team"] = teams.index(team)
+        rt.to_csv("Rosters/roster_table.csv", index=False)
+        ct.to_csv("Rosters/contracts.csv", index=False)
+        status = load_status()
+        if len(status):                  # un joueur qui refusait de prolonger repart de zéro avec son nouvel employeur
+            moved = status["player_id"].isin(list(player_moves))
+            rng = np.random.default_rng()
+            status.loc[moved, "refuses_extension"] = [bool(rng.random() < 0.10) for _ in range(int(moved.sum()))]
+            write_status(status)
+    if pick_moves:
+        from Draft import trading
+        dc = pd.read_csv("Rosters/draft_capital.csv")
+        keys = trading.pick_keys(dc)
+        for key, owner in pick_moves.items():
+            dc.loc[keys == key, "Owner"] = owner
+        dc.to_csv("Rosters/draft_capital.csv", index=False)
+        order = pd.read_csv("Draft/draft_order.csv")       # l'ordre de la draft en cours suit la propriété des picks
+        cur = dc[dc["Year"] == save["year"]].set_index("Pick")["Owner"]
+        order["Teams"] = order["Pick"].map(cur).fillna(order["Teams"])
+        order.to_csv("Draft/draft_order.csv", index=False)
+    import Rosters.rosters_functions as rf
+    rf.create_full_table()
+
+
+def _take_over_clock(save):
+    """Vous avez obtenu le pick à l'horloge : c'est à vous de choisir, avec le temps qu'il restait."""
+    draft = save.get("draft") or {}
+    c = draft.get("clock")
+    if c:
+        limit = c["events"]["limit"]
+        c["events"] = {"limit": limit, "deadline": limit}
+        c["fired"] = []
+    draft["offer"] = None
+    draft["proposal"] = None
+    write_save(save)
+
+
+def execute_player_trade(save, other, give, get, give_picks=(), get_picks=()):
+    result = evaluate_player_trade(save, other, give, get, give_picks, get_picks)
+    if not result["accepted"]:
+        return result
+    me = save["team"]
+    clock_keys = {p["key"] for p in TradeContext(save).picks(other) if p.get("on_clock")} if save["phase"] == "draft" else set()
+    move_assets(save, {**{p: other for p in give}, **{p: me for p in get}},
+                {**{k: other for k in give_picks}, **{k: me for k in get_picks}})
+    if clock_keys & set(get_picks):
+        _take_over_clock(save)
+    if save["phase"] == "season":
+        import Rosters.rosters_functions as rf
+        rf.fill_roster(other)
+        rf.roster_cuts(ROSTER_LIMIT, other)
+    return result
+
+
+# ---------------------------------------------------------------------------------------------
+# Offres de l'IA : marché des transferts, offres spontanées, échanges entre équipes IA
+# ---------------------------------------------------------------------------------------------
+def _best_picks(ctx, team, limit):
+    """Meilleur lot (<= 3 picks) de `team` dont la valeur brute ne dépasse pas `limit` : (clés, étiquettes, valeur) ou None."""
+    picks = ctx.picks(team)
+    if not picks or limit <= 0:
+        return None
+    found = ctx.trading.best_bundle_under([p["value"] for p in picks], limit)
+    if found is None:
+        return None
+    idx, total = found
+    return [picks[i]["key"] for i in idx], [picks[i]["label"] for i in idx], float(total)
+
+
+def _can_afford(ctx, save, team, incoming_salary, outgoing_salary=0.0):
+    ti = ctx.teams.index(team)
+    size = int((ctx.players["team"] == ti).sum())
+    return ctx.payroll(team) - outgoing_salary + incoming_salary <= save["cap"] and size < OFFSEASON_ROSTER_LIMIT
+
+
+def offer_for_player(ctx, save, team, player_id):
+    """La meilleure offre en picks de `team` pour `player_id` (qu'elle accepterait d'exécuter), ou None."""
+    p = ctx.players.loc[player_id]
+    if not _can_afford(ctx, save, team, float(p["salary"])):
+        return None
+    d0 = ctx.side(team, [player_id], [])["delta"]
+    mode = ctx.modes()[team]["mode"]
+    limit = PT.payable_limit(d0, team_mode.pick_multiplier(mode)) * 0.98
+    best = _best_picks(ctx, team, limit)
+    if best is None:
+        return None
+    keys, labels, total = best
+    if not PT.ai_accepts(ctx.side(team, [player_id], [], pick_out_keys=keys)):
+        return None
+    return {"team": team, "mode": ctx.modes()[team]["label"], "picks": keys, "labels": labels, "value": round(total)}
+
+
+def _my_value(ctx, save, player_id):
+    me = save["team"]
+    roster = ctx.roster(me)
+    p = next(x for x in roster if x["player_id"] == player_id)
+    return round(PT.trade_delta(roster, [], [p], ctx.replacement(me))["given"])
+
+
+def trade_offers(save, max_per_player=3):
+    """
+    Offres reçues : (1) pour vos joueurs « sur le marché » (marché des transferts), (2) offres spontanées d'équipes IA pour
+    d'autres joueurs, tirées au hasard (différentes à chaque fenêtre d'échanges), en nombre limité.
+    """
+    win = trade_windows.window(save["phase"], int(save.get("week", 0)))
+    out = {"window": win, "block": [], "unsolicited": [], "league": list(reversed(save.get("ai_trades", [])[-8:]))}
+    if not win["open"]:
+        return out
+    ctx = TradeContext(save)
+    me = save["team"]
+    mine = {p["player_id"]: p for p in ctx.roster(me)}
+    ai_teams = [t for t in ctx.teams if t != me]
+    block = [pid for pid in save.get("block", []) if pid in mine]
+    out["block_ids"] = block
+    for pid in block:
+        offers = [o for o in (offer_for_player(ctx, save, t, pid) for t in ai_teams) if o]
+        offers.sort(key=lambda o: -o["value"])
+        p = mine[pid]
+        out["block"].append({"player_id": pid, "name": p["name"], "position": p["position"], "age": p["age"], "my_value": _my_value(ctx, save, pid),
+                             "offers": offers[:max_per_player]})
+    seed = zlib.crc32(f"offers-{save['year']}-{save['phase']}-{save.get('week', 0)}".encode())
+    rng = np.random.default_rng(seed)
+    active = list(rng.choice(ai_teams, size=min(10, len(ai_teams)), replace=False))     # équipes qui téléphonent cette fois
+    candidates = sorted((p for p in mine.values() if not p["locked"] and p["player_id"] not in block), key=lambda p: -p["ask"])[:14]
+    for p in candidates:
+        mv = _my_value(ctx, save, p["player_id"])
+        best = None
+        for t in active:
+            o = offer_for_player(ctx, save, t, p["player_id"])
+            if o and (best is None or o["value"] > best["value"]):
+                best = o
+        if best and best["value"] >= 1.1 * mv + 60:
+            out["unsolicited"].append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"],
+                                       "my_value": mv, **best})
+    out["unsolicited"] = sorted(out["unsolicited"], key=lambda o: -(o["value"] - o["my_value"]))[:4]
+    return out
+
+
+def set_block(save, player_id, on):
+    block = [p for p in save.get("block", []) if p != player_id]
+    if on:
+        block.append(player_id)
+    save["block"] = block[-8:]
+    write_save(save)
+    return {"block": save["block"]}
+
+
+def accept_offer(save, team, player_id, pick_keys):
+    return execute_player_trade(save, team, [player_id], [], [], list(pick_keys))
+
+
+def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
+    """
+    Échanges entre équipes IA (une équipe vend un joueur dont une autre a davantage besoin, contre des picks) : les deux
+    camps doivent y trouver leur compte selon leur propre évaluation et leur mode (win now / reconstruction).
+    Retourne la liste des échanges conclus.
+    """
+    rng = rng or np.random.default_rng()
+    ctx = TradeContext(save)
+    teams = [t for t in ctx.teams if t != save.get("team")]
+    done = []
+    for _ in range(attempts):
+        if len(done) >= max_trades:
+            break
+        a, b = (str(x) for x in rng.choice(teams, size=2, replace=False))
+        roster_a = ctx.roster(a)
+        if not roster_a:
+            continue
+        for i in rng.choice(len(roster_a), size=min(6, len(roster_a)), replace=False):
+            p = roster_a[int(i)]
+            if p["locked"]:
+                continue
+            pid = p["player_id"]
+            if not _can_afford(ctx, save, b, p["salary"], 0.0):
+                continue
+            gain_b = ctx.side(b, [pid], [])["delta"]
+            if gain_b < 100:
+                continue
+            limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"])) * 0.95
+            best = _best_picks(ctx, b, limit)
+            if best is None:
+                continue
+            keys, labels, total = best
+            accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys))
+            accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys))
+            if not (accepted_a and accepted_b):
+                continue
+            move_assets(save, {pid: b}, {k: a for k in keys})
+            done.append({"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0)), "from": a, "to": b,
+                         "player": p["name"], "position": p["position"], "picks": labels, "value": round(total)})
+            ctx = TradeContext(save)             # les effectifs ont changé
+            break
+    if done:
+        save.setdefault("ai_trades", []).extend(done)
+        save["ai_trades"] = save["ai_trades"][-60:]
+        write_save(save)
+    return done
+
+
+def _weekly_ai_trades(save, week):
+    """Crochet de saison : avant la deadline, quelques échanges entre équipes IA par semaine."""
+    if trade_windows.window("season", week)["open"]:
+        rng = np.random.default_rng(zlib.crc32(f"ai-trades-{save['year']}-{week}".encode()))
+        ai_trade_round(save, rng, max_trades=int(rng.integers(0, 3)))
+
+
+season.WEEK_HOOKS[:] = [h for h in season.WEEK_HOOKS if getattr(h, "__name__", "") != "_weekly_ai_trades"] + [_weekly_ai_trades]

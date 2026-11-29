@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,run,Run,Browns,2,6,25,29,"{'Browns': 0, 'Colts': 0}",4,11
+2,1,14:20,48,pass,Pass Complete,Browns,1,10,29,36,"{'Browns': 0, 'Colts': 0}",7,11
+3,1,13:32,50,pass,Pass Complete,Browns,2,2,36,44,"{'Browns': 0, 'Colts': 0}",8,11
+4,1,12:42,39,pass,Pass Complete,Browns,1,10,44,58,"{'Browns': 0, 'Colts': 0}",14,12
+5,1,12:03,36,run,Run,Browns,2,6,58,62,"{'Browns': 0, 'Colts': 0}",4,11
+6,1,11:27,38,run,Run,Browns,3,2,62,66,"{'Browns': 0, 'Colts': 0}",4,11
+7,1,10:49,6,pass,Pass Incomplete,Browns,4,2,66,66,"{'Browns': 0, 'Colts': 0}",0,12
+8,1,10:43,44,run,Run,Browns,1,10,66,36,"{'Browns': 0, 'Colts': 0}",-2,11
+9,1,09:59,42,pass,Pass Complete (Big Play),Colts,1,10,36,78,"{'Browns': 0, 'Colts': 0}",42,10
+10,1,09:17,41,run,Run,Colts,2,10,78,78,"{'Browns': 0, 'Colts': 0}",0,10
+11,1,08:36,36,run,Run,Colts,3,4,78,84,"{'Browns': 0, 'Colts': 0}",6,11
+12,1,08:00,52,pass,Pass Complete,Colts,1,10,84,99,"{'Browns': 0, 'Colts': 0}",15,11
+13,1,07:08,42,pass,Pass Complete,Colts,1,10,99,25,"{'Browns': 0, 'Colts': 7}",17,11
+14,1,06:26,39,run,Run,Browns,2,10,25,25,"{'Browns': 0, 'Colts': 7}",0,10
+15,1,05:47,7,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 0, 'Colts': 7}",0,11
+16,1,05:40,6,pass,Pass Incomplete,Browns,4,10,25,25,"{'Browns': 0, 'Colts': 7}",0,11
+17,1,05:34,10,punt,Punt Touchback,Browns,1,10,25,20,"{'Browns': 0, 'Colts': 7}",0,11
+18,1,05:24,51,pass,Pass Complete (Big Play),Colts,1,10,20,42,"{'Browns': 0, 'Colts': 7}",22,11
+19,1,04:33,44,pass,Pass Complete,Colts,1,10,42,52,"{'Browns': 0, 'Colts': 7}",10,11
+20,1,03:49,36,pass,Pass Complete (Big Play),Colts,1,10,52,93,"{'Browns': 0, 'Colts': 7}",41,11
+21,1,03:13,37,run,Run,Colts,2,5,93,98,"{'Browns': 0, 'Colts': 7}",5,11
+22,1,02:36,52,pass,Pass Complete,Colts,1,10,98,25,"{'Browns': 0, 'Colts': 14}",15,11
+23,1,01:44,9,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 0, 'Colts': 14}",0,11
+24,1,01:35,38,pass,Pass Complete,Browns,3,6,25,29,"{'Browns': 0, 'Colts': 14}",4,10
+25,1,00:57,44,pass,Pass Complete,Browns,1,10,29,44,"{'Browns': 0, 'Colts': 14}",15,11
+26,1,00:13,40,run,Run,Browns,1,10,44,55,"{'Browns': 0, 'Colts': 14}",11,11
+27,2,15:00,50,run,Run,Browns,2,9,55,56,"{'Browns': 0, 'Colts': 14}",1,11
+28,2,14:10,40,run,Run,Browns,3,11,56,54,"{'Browns': 0, 'Colts': 14}",-2,11
+29,2,13:30,47,run,Run,Browns,4,5,54,60,"{'Browns': 0, 'Colts': 14}",6,10
+30,2,12:43,9,kick,Field Goal Missed,Browns,1,10,60,25,"{'Browns': 0, 'Colts': 14}",0,11
+31,2,12:34,35,pass,Pass Complete,Colts,2,6,25,29,"{'Browns': 0, 'Colts': 14}",4,11
+32,2,11:59,41,run,Run,Colts,3,2,29,33,"{'Browns': 0, 'Colts': 14}",4,12
+33,2,11:18,6,pass,Pass Incomplete,Colts,4,2,33,33,"{'Browns': 0, 'Colts': 14}",0,12
+34,2,11:12,48,pass,Pass Complete,Colts,1,10,33,40,"{'Browns': 0, 'Colts': 14}",7,22
+35,2,10:24,50,pass,Pass Complete (Big Play),Colts,1,10,40,66,"{'Browns': 0, 'Colts': 14}",26,10
+36,2,09:34,30,run,Run,Colts,2,9,66,67,"{'Browns': 0, 'Colts': 14}",1,11
+37,2,09:04,35,run,Run,Colts,3,9,67,67,"{'Browns': 0, 'Colts': 14}",0,12
+38,2,08:29,41,pass,Pass Complete,Colts,4,3,67,73,"{'Browns': 0, 'Colts': 14}",6,11
+39,2,07:48,7,kick,Field Goal Good,Colts,1,10,73,25,"{'Browns': 0, 'Colts': 17}",0,22
+40,2,07:41,6,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 0, 'Colts': 17}",0,11
+41,2,07:35,30,run,Run,Browns,3,6,25,29,"{'Browns': 0, 'Colts': 17}",4,10
+42,2,07:05,9,pass,Pass Incomplete,Browns,4,6,29,29,"{'Browns': 0, 'Colts': 17}",0,11
+43,2,06:56,9,punt,Punt Touchback,Browns,1,10,29,20,"{'Browns': 0, 'Colts': 17}",0,11
+44,2,06:47,35,run,Run,Colts,2,2,20,28,"{'Browns': 0, 'Colts': 17}",8,11
+45,2,06:12,30,run,Run,Colts,1,10,28,35,"{'Browns': 0, 'Colts': 17}",7,11
+46,2,05:42,30,run,Run,Colts,2,6,35,39,"{'Browns': 0, 'Colts': 17}",4,11
+47,2,05:12,10,pass,Pass Incomplete,Colts,3,6,39,39,"{'Browns': 0, 'Colts': 17}",0,11
+48,2,05:02,38,pass,Pass Complete,Colts,4,1,39,44,"{'Browns': 0, 'Colts': 17}",5,11
+49,2,04:24,54,pass,Pass Complete,Colts,1,10,44,56,"{'Browns': 0, 'Colts': 17}",0,22
+50,2,03:30,36,run,Run,Browns,2,2,56,64,"{'Browns': 0, 'Colts': 17}",8,11
+51,2,02:54,40,run,Run,Browns,1,10,64,66,"{'Browns': 0, 'Colts': 17}",2,11
+52,2,02:14,40,pass,Pass Complete,Browns,1,10,66,76,"{'Browns': 0, 'Colts': 17}",10,11
+53,2,01:34,47,pass,Pass Complete,Browns,2,10,76,76,"{'Browns': 0, 'Colts': 17}",0,11
+54,2,00:47,39,run,Run,Browns,3,6,76,80,"{'Browns': 0, 'Colts': 17}",4,11
+55,2,00:08,39,run,Run,Browns,1,10,80,87,"{'Browns': 0, 'Colts': 17}",7,11
+56,3,15:00,35,pass,Pass Complete (Big Play),Browns,1,10,87,25,"{'Browns': 7, 'Colts': 17}",38,10
+57,3,14:25,52,pass,Pass Complete,Colts,2,7,25,28,"{'Browns': 7, 'Colts': 17}",3,11
+58,3,13:33,8,pass,Pass Incomplete,Colts,3,7,28,28,"{'Browns': 7, 'Colts': 17}",0,11
+59,3,13:25,5,pass,Pass Incomplete,Colts,4,7,28,28,"{'Browns': 7, 'Colts': 17}",0,12
+60,3,13:20,5,punt,Punt Touchback,Colts,1,10,28,20,"{'Browns': 7, 'Colts': 17}",0,12
+61,3,13:15,43,pass,Pass Complete,Browns,1,10,20,34,"{'Browns': 7, 'Colts': 17}",14,10
+62,3,12:32,50,pass,Pass Complete (Big Play),Browns,1,10,34,73,"{'Browns': 7, 'Colts': 17}",39,10
+63,3,11:42,46,run,Run,Browns,2,3,73,80,"{'Browns': 7, 'Colts': 17}",7,11
+64,3,10:56,37,run,Run,Browns,3,1,80,82,"{'Browns': 7, 'Colts': 17}",2,12
+65,3,10:19,5,pass,Pass Incomplete,Browns,4,1,82,82,"{'Browns': 7, 'Colts': 17}",0,22
+66,3,10:14,34,run,Run,Browns,1,10,82,87,"{'Browns': 7, 'Colts': 17}",5,11
+67,3,09:40,50,pass,Pass Complete,Browns,2,5,87,92,"{'Browns': 7, 'Colts': 17}",5,10
+68,3,08:50,36,pass,Pass Complete,Browns,1,10,92,25,"{'Browns': 14, 'Colts': 17}",15,11
+69,3,08:14,38,pass,Pass Complete,Colts,2,5,25,30,"{'Browns': 14, 'Colts': 17}",5,11
+70,3,07:36,7,pass,Pass Incomplete,Colts,3,5,30,30,"{'Browns': 14, 'Colts': 17}",0,11
+71,3,07:29,52,pass,Pass Complete,Colts,1,10,30,39,"{'Browns': 14, 'Colts': 17}",9,11
+72,3,06:37,30,run,Run,Colts,2,7,39,42,"{'Browns': 14, 'Colts': 17}",3,11
+73,3,06:07,37,run,Run,Colts,3,3,42,46,"{'Browns': 14, 'Colts': 17}",4,11
+74,3,05:30,47,pass,Pass Complete,Colts,1,10,46,65,"{'Browns': 14, 'Colts': 17}",19,12
+75,3,04:43,51,pass,Pass Complete,Colts,2,2,65,73,"{'Browns': 14, 'Colts': 17}",8,11
+76,3,03:52,33,run,Run,Colts,1,10,73,76,"{'Browns': 14, 'Colts': 17}",3,12
+77,3,03:19,35,run,Run,Colts,2,4,76,82,"{'Browns': 14, 'Colts': 17}",6,11
+78,3,02:44,8,pass,Pass Incomplete,Colts,3,4,82,82,"{'Browns': 14, 'Colts': 17}",0,12
+79,3,02:36,9,pass,Pass Incomplete,Colts,4,4,82,82,"{'Browns': 14, 'Colts': 17}",0,11
+80,3,02:27,7,kick,Field Goal Missed,Colts,1,10,82,25,"{'Browns': 14, 'Colts': 17}",0,11
+81,3,02:20,41,run,Run,Browns,2,6,25,29,"{'Browns': 14, 'Colts': 17}",4,10
+82,3,01:39,48,run,Run,Browns,1,10,29,36,"{'Browns': 14, 'Colts': 17}",7,12
+83,3,00:51,10,pass,Pass Incomplete,Browns,2,10,36,36,"{'Browns': 14, 'Colts': 17}",0,10
+84,3,00:41,41,run,Run,Browns,3,7,36,39,"{'Browns': 14, 'Colts': 17}",3,10
+85,4,15:00,10,pass,Pass Incomplete,Browns,4,7,39,39,"{'Browns': 14, 'Colts': 17}",0,11
+86,4,14:50,5,punt,Punt Touchback,Browns,1,10,39,20,"{'Browns': 14, 'Colts': 17}",0,11
+87,4,14:45,8,pass,Pass Incomplete,Colts,2,10,20,20,"{'Browns': 14, 'Colts': 17}",0,10
+88,4,14:37,32,run,Run,Colts,3,8,20,22,"{'Browns': 14, 'Colts': 17}",2,11
+89,4,14:05,44,run,Run,Colts,4,2,22,28,"{'Browns': 14, 'Colts': 17}",6,11
+90,4,13:21,37,pass,Pass Complete,Colts,1,10,28,72,"{'Browns': 14, 'Colts': 17}",0,11
+91,4,12:44,5,pass,Pass Incomplete,Browns,2,10,72,72,"{'Browns': 14, 'Colts': 17}",0,10
+92,4,12:39,49,pass,Pass Complete,Browns,1,10,72,85,"{'Browns': 14, 'Colts': 17}",13,10
+93,4,11:50,38,pass,Pass Complete,Browns,1,10,85,95,"{'Browns': 14, 'Colts': 17}",10,11
+94,4,11:12,51,pass,Pass Complete,Browns,1,10,95,25,"{'Browns': 21, 'Colts': 17}",6,11
+95,4,10:21,5,pass,Pass Incomplete,Colts,2,10,25,25,"{'Browns': 21, 'Colts': 17}",0,11
+96,4,10:16,49,run,Run,Colts,3,2,25,33,"{'Browns': 21, 'Colts': 17}",8,11
+97,4,09:27,53,pass,Pass Complete,Colts,1,10,33,46,"{'Browns': 21, 'Colts': 17}",13,12
+98,4,08:34,45,run,Run,Colts,2,1,46,55,"{'Browns': 21, 'Colts': 17}",9,11
+99,4,07:49,34,run,Run,Colts,1,10,55,60,"{'Browns': 21, 'Colts': 17}",5,11
+100,4,07:15,42,run,Run,Colts,2,8,60,62,"{'Browns': 21, 'Colts': 17}",2,11
+101,4,06:33,46,pass,Pass Complete,Colts,3,4,62,66,"{'Browns': 21, 'Colts': 17}",4,11
+102,4,05:47,40,run,Run,Colts,4,1,66,69,"{'Browns': 21, 'Colts': 17}",3,11
+103,4,05:07,39,run,Run,Colts,1,10,69,78,"{'Browns': 21, 'Colts': 17}",9,22
+104,4,04:28,38,pass,Pass Complete,Colts,1,10,78,90,"{'Browns': 21, 'Colts': 17}",12,11
+105,4,03:50,53,pass,Pass Complete,Colts,2,5,90,95,"{'Browns': 21, 'Colts': 17}",5,10
+106,4,02:57,37,pass,Pass Complete,Colts,3,5,95,95,"{'Browns': 21, 'Colts': 17}",0,11
+107,4,02:20,39,run,Run,Colts,1,10,95,25,"{'Browns': 21, 'Colts': 24}",9,11
+108,4,01:41,31,run,Run,Browns,1,10,25,38,"{'Browns': 21, 'Colts': 24}",13,10
+109,4,01:10,45,pass,Pass Complete,Browns,2,1,38,47,"{'Browns': 21, 'Colts': 24}",9,11
+110,4,00:25,33,run,Run,Browns,1,10,47,51,"{'Browns': 21, 'Colts': 24}",4,11

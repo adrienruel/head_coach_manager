@@ -1,5 +1,6 @@
 import pandas as pd
 import random
+from Players.players_progression import compute_grades, _weights_by_position
 
 def main():
     # Lecture des fichiers sources
@@ -35,49 +36,9 @@ def main():
 
                 output_df.loc[index, att] = potential_value
 
-    # ===== 2️⃣ Calcul de la "potential_grade" selon le poste =====
-    for index, row in output_df.iterrows():
-        pos = row["position"]
-
-        if pos == "QB":
-            weights = [18,18,18,7,10,5,5,1,1,1,0]
-            var = ["awareness","accuracy","arm_talent","speed","learning","size","durability","trucking","elusiveness","carrying","stamina"]
-        elif pos == "RB":
-            weights = [5,17,12,12,12,4,5,5,6,3,2,1,1,1,1,10]
-            var = ["awareness","speed", "trucking", "elusiveness","carrying","size","durability","learning","stamina","catching","route running","pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","vision"]
-        elif pos == "WR":
-            weights = [5,15,1,6,2,10,5,5,5,15,15,1,1,1,1]
-            var = ["awareness","speed","trucking","elusiveness","carrying","size","durability","learning","stamina","catching","route running","pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength"]
-        elif pos == "TE":
-            weights = [5,15,3,3,2,10,5,5,5,20,20,2,2,3,3]
-            var = ["awareness","speed","trucking","elusiveness","carrying","size","durability","learning","stamina","catching","route running","pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength"]
-        elif pos == "OL":
-            weights = [5,1,10,5,5,5,10,10,10,10]
-            var = ["awareness","speed","size","durability","learning","stamina","pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength"]
-        elif pos == "DL":
-            weights = [5,3,10,5,5,5,7,15,15,12,12]
-            var = ["awareness","speed","size","durability","learning","stamina","tackle","pass_rush_technique","pass_rush_strength","strength","block_shedding"]
-        elif pos == "LB":
-            weights = [5,10,5,3,5,15,10,5,5,10,5,8,8,1]
-            var = ["awareness","speed","learning","size","durability","tackle","pass_rush_technique","pass_rush_strength","strength","block_shedding","stamina","man_coverage","zone_coverage","catching"]
-        elif pos == "CB":
-            weights = [5,15,5,3,5,2,1,1,1,1,5,17,17,1]
-            var = ["awareness","speed","learning","size","durability","tackle","pass_rush_technique","pass_rush_strength","strength","block_shedding","stamina","man_coverage","zone_coverage","catching"]
-        elif pos == "S":
-            weights = [7,12,5,3,5,8,1,1,1,4,3,5,15,2]
-            var = ["awareness","speed","learning","size","durability","tackle","pass_rush_technique","pass_rush_strength","strength","block_shedding","stamina","man_coverage","zone_coverage","catching"]
-        elif pos == "K":
-            weights = [3,8,8]
-            var = ["awareness","kick_accuracy","kick_power"]
-        elif pos == "P":
-            weights = [1,8,8]
-            var = ["awareness","kick_accuracy","kick_power"]
-        else:
-            continue
-
-        weights = [x / sum(weights) for x in weights]
-        grade = sum(row[v] * w for v, w in zip(var, weights) if v in row)
-        output_df.loc[index, "potential_grade"] = grade
+    # ===== 2️⃣ Calcul de la "potential_grade" (mêmes pondérations que la progression) =====
+    weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
+    output_df["potential_grade"] = compute_grades(output_df, _weights_by_position(weights_df))
 
     # ===== 3️⃣ Ajout de l’ID joueur =====
     # On conserve exactement le même player_id que dans les ratings

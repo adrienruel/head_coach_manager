@@ -1,0 +1,103 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,pass,Pass Complete,Bengals,2,4,25,31,"{'Bengals': 0, 'Colts': 0}",6,10
+2,1,14:20,10,pass,Pass Incomplete,Bengals,3,4,31,31,"{'Bengals': 0, 'Colts': 0}",0,11
+3,1,14:10,46,run,Run,Bengals,4,2,31,33,"{'Bengals': 0, 'Colts': 0}",2,12
+4,1,13:24,49,pass,Pass Complete,Bengals,1,10,33,48,"{'Bengals': 0, 'Colts': 0}",15,11
+5,1,12:35,9,pass,Pass Incomplete,Bengals,2,10,48,48,"{'Bengals': 0, 'Colts': 0}",0,11
+6,1,12:26,38,run,Run,Bengals,3,2,48,56,"{'Bengals': 0, 'Colts': 0}",8,11
+7,1,11:48,50,run,Run,Bengals,1,10,56,61,"{'Bengals': 0, 'Colts': 0}",5,11
+8,1,10:58,50,run,Run,Bengals,2,5,61,66,"{'Bengals': 0, 'Colts': 0}",5,10
+9,1,10:08,42,run,Run,Bengals,3,3,66,68,"{'Bengals': 0, 'Colts': 0}",2,11
+10,1,09:26,49,run,Run,Bengals,4,1,68,70,"{'Bengals': 0, 'Colts': 0}",2,22
+11,1,08:37,47,run,Run,Bengals,1,10,70,30,"{'Bengals': 0, 'Colts': 0}",0,11
+12,1,07:50,46,pass,Pass Complete (Big Play),Colts,1,10,30,63,"{'Bengals': 0, 'Colts': 0}",33,11
+13,1,07:04,39,run,Run,Colts,2,5,63,68,"{'Bengals': 0, 'Colts': 0}",5,11
+14,1,06:25,43,pass,Pass Complete,Colts,1,10,68,74,"{'Bengals': 0, 'Colts': 0}",6,11
+15,1,05:42,47,run,Run,Colts,1,10,74,84,"{'Bengals': 0, 'Colts': 0}",10,11
+16,1,04:55,50,pass,Pass Complete,Colts,1,10,84,96,"{'Bengals': 0, 'Colts': 0}",12,10
+17,1,04:05,43,pass,Pass Complete,Colts,1,10,96,25,"{'Bengals': 0, 'Colts': 7}",6,10
+18,1,03:22,55,pass,Pass Complete,Bengals,1,10,25,39,"{'Bengals': 0, 'Colts': 7}",14,11
+19,1,02:27,37,run,Run,Bengals,2,8,39,41,"{'Bengals': 0, 'Colts': 7}",2,11
+20,1,01:50,7,pass,Pass Incomplete,Bengals,3,8,41,41,"{'Bengals': 0, 'Colts': 7}",0,11
+21,1,01:43,44,pass,Pass Complete,Bengals,4,1,41,48,"{'Bengals': 0, 'Colts': 7}",7,12
+22,1,00:59,41,run,Run,Bengals,1,10,48,52,"{'Bengals': 0, 'Colts': 7}",0,11
+23,1,00:18,31,run,Run,Colts,2,6,52,56,"{'Bengals': 0, 'Colts': 7}",4,10
+24,2,15:00,8,pass,Pass Incomplete,Colts,3,6,56,56,"{'Bengals': 0, 'Colts': 7}",0,11
+25,2,14:52,46,pass,Pass Complete,Colts,1,10,56,68,"{'Bengals': 0, 'Colts': 7}",12,11
+26,2,14:06,39,run,Run,Colts,2,2,68,76,"{'Bengals': 0, 'Colts': 7}",8,11
+27,2,13:27,47,pass,Pass Complete,Colts,1,10,76,83,"{'Bengals': 0, 'Colts': 7}",7,12
+28,2,12:40,38,pass,Pass Complete,Colts,1,10,83,93,"{'Bengals': 0, 'Colts': 7}",10,11
+29,2,12:02,49,run,Run,Colts,2,4,93,99,"{'Bengals': 0, 'Colts': 7}",6,11
+30,2,11:13,6,pass,Pass Incomplete,Colts,3,4,99,99,"{'Bengals': 0, 'Colts': 7}",0,12
+31,2,11:07,46,run,Run,Colts,1,10,99,25,"{'Bengals': 0, 'Colts': 14}",7,11
+32,2,10:21,45,pass,Pass Complete (Big Play),Bengals,1,10,25,47,"{'Bengals': 0, 'Colts': 14}",22,11
+33,2,09:36,49,run,Run,Bengals,2,10,47,47,"{'Bengals': 0, 'Colts': 14}",0,10
+34,2,08:47,41,run,Run,Bengals,3,7,47,50,"{'Bengals': 0, 'Colts': 14}",3,11
+35,2,08:06,42,run,Run,Bengals,1,10,50,58,"{'Bengals': 0, 'Colts': 14}",8,11
+36,2,07:24,40,run,Run,Bengals,2,9,58,59,"{'Bengals': 0, 'Colts': 14}",1,11
+37,2,06:44,44,run,Run,Bengals,3,2,59,66,"{'Bengals': 0, 'Colts': 14}",7,11
+38,2,06:00,51,pass,Pass Complete,Bengals,1,10,66,82,"{'Bengals': 0, 'Colts': 14}",16,11
+39,2,05:09,37,pass,Pass Complete (Big Play),Bengals,1,10,82,25,"{'Bengals': 7, 'Colts': 14}",37,11
+40,2,04:32,32,run,Run,Colts,2,4,25,31,"{'Bengals': 7, 'Colts': 14}",6,11
+41,2,04:00,49,run,Run,Colts,1,10,31,35,"{'Bengals': 7, 'Colts': 14}",4,12
+42,2,03:11,31,run,Run,Colts,2,7,35,38,"{'Bengals': 7, 'Colts': 14}",3,11
+43,2,02:40,42,run,Run,Colts,3,1,38,44,"{'Bengals': 7, 'Colts': 14}",6,11
+44,2,01:58,42,pass,Pass Complete,Colts,1,10,44,51,"{'Bengals': 7, 'Colts': 14}",7,12
+45,2,01:16,7,pass,Pass Incomplete,Colts,2,10,51,51,"{'Bengals': 7, 'Colts': 14}",0,11
+46,2,01:09,48,run,Run,Colts,3,3,51,58,"{'Bengals': 7, 'Colts': 14}",7,11
+47,2,00:21,50,pass,Pass Complete,Colts,1,10,58,67,"{'Bengals': 7, 'Colts': 14}",9,11
+48,3,15:00,7,pass,Pass Incomplete,Colts,2,10,67,67,"{'Bengals': 7, 'Colts': 14}",0,11
+49,3,14:53,52,pass,Pass Complete,Colts,1,10,67,79,"{'Bengals': 7, 'Colts': 14}",12,10
+50,3,14:01,7,pass,Pass Incomplete,Colts,2,10,79,79,"{'Bengals': 7, 'Colts': 14}",0,11
+51,3,13:54,31,run,Run,Colts,3,2,79,87,"{'Bengals': 7, 'Colts': 14}",8,10
+52,3,13:23,40,pass,Pass Complete,Colts,1,10,87,92,"{'Bengals': 7, 'Colts': 14}",5,11
+53,3,12:43,32,run,Run,Colts,1,10,92,25,"{'Bengals': 7, 'Colts': 21}",10,10
+54,3,12:11,37,run,Run,Bengals,2,4,25,31,"{'Bengals': 7, 'Colts': 21}",6,11
+55,3,11:34,30,run,Run,Bengals,3,5,31,30,"{'Bengals': 7, 'Colts': 21}",-1,11
+56,3,11:04,10,pass,Pass Incomplete,Bengals,4,5,30,30,"{'Bengals': 7, 'Colts': 21}",0,11
+57,3,10:54,10,punt,Punt Touchback,Bengals,1,10,30,20,"{'Bengals': 7, 'Colts': 21}",0,11
+58,3,10:44,38,run,Run,Colts,1,10,20,30,"{'Bengals': 7, 'Colts': 21}",10,10
+59,3,10:06,8,pass,Pass Incomplete,Colts,2,10,30,30,"{'Bengals': 7, 'Colts': 21}",0,10
+60,3,09:58,35,run,Run,Colts,3,1,30,39,"{'Bengals': 7, 'Colts': 21}",9,10
+61,3,09:23,10,pass,Pass Incomplete,Colts,4,1,39,39,"{'Bengals': 7, 'Colts': 21}",0,11
+62,3,09:13,35,pass,Pass Complete,Colts,1,10,39,53,"{'Bengals': 7, 'Colts': 21}",14,11
+63,3,08:38,45,pass,Pass Complete (Big Play),Colts,1,10,53,86,"{'Bengals': 7, 'Colts': 21}",33,11
+64,3,07:53,50,run,Run,Colts,2,7,86,89,"{'Bengals': 7, 'Colts': 21}",3,11
+65,3,07:03,55,pass,Pass Complete,Colts,1,10,89,99,"{'Bengals': 7, 'Colts': 21}",10,12
+66,3,06:08,6,pass,Pass Incomplete,Colts,2,10,99,99,"{'Bengals': 7, 'Colts': 21}",0,11
+67,3,06:02,43,run,Run,Colts,1,10,99,25,"{'Bengals': 7, 'Colts': 28}",8,11
+68,3,05:19,47,run,Run,Bengals,2,8,25,27,"{'Bengals': 7, 'Colts': 28}",2,10
+69,3,04:32,55,pass,Pass Complete,Bengals,3,5,27,30,"{'Bengals': 7, 'Colts': 28}",3,11
+70,3,03:37,30,run,Run,Bengals,1,10,30,35,"{'Bengals': 7, 'Colts': 28}",5,11
+71,3,03:07,47,run,Run,Bengals,2,3,35,42,"{'Bengals': 7, 'Colts': 28}",7,11
+72,3,02:20,43,pass,Pass Complete,Bengals,1,10,42,56,"{'Bengals': 7, 'Colts': 28}",14,12
+73,3,01:37,46,run,Run,Bengals,2,7,56,59,"{'Bengals': 7, 'Colts': 28}",3,11
+74,3,00:51,47,run,Run,Bengals,3,7,59,59,"{'Bengals': 7, 'Colts': 28}",0,11
+75,3,00:04,35,run,Run,Bengals,4,2,59,64,"{'Bengals': 7, 'Colts': 28}",5,11
+76,4,15:00,35,run,Run,Bengals,1,10,64,35,"{'Bengals': 7, 'Colts': 28}",1,11
+77,4,14:25,33,run,Run,Colts,2,4,35,41,"{'Bengals': 7, 'Colts': 28}",6,11
+78,4,13:52,42,pass,Pass Complete (Big Play),Colts,1,10,41,81,"{'Bengals': 7, 'Colts': 28}",40,11
+79,4,13:10,5,pass,Pass Incomplete,Colts,2,10,81,81,"{'Bengals': 7, 'Colts': 28}",0,10
+80,4,13:05,33,run,Run,Colts,3,4,81,87,"{'Bengals': 7, 'Colts': 28}",6,11
+81,4,12:32,39,pass,Pass Complete,Colts,4,4,87,87,"{'Bengals': 7, 'Colts': 28}",0,11
+82,4,11:53,8,kick,Field Goal Good,Colts,1,10,87,25,"{'Bengals': 7, 'Colts': 31}",0,11
+83,4,11:45,47,run,Run,Bengals,2,4,25,31,"{'Bengals': 7, 'Colts': 31}",6,11
+84,4,10:58,5,pass,Pass Incomplete,Bengals,3,4,31,31,"{'Bengals': 7, 'Colts': 31}",0,12
+85,4,10:53,42,run,Run,Bengals,4,6,31,29,"{'Bengals': 7, 'Colts': 31}",-2,11
+86,4,10:11,9,punt,Punt Touchback,Bengals,1,10,29,20,"{'Bengals': 7, 'Colts': 31}",0,11
+87,4,10:02,43,pass,Pass Complete,Colts,1,10,20,32,"{'Bengals': 7, 'Colts': 31}",12,11
+88,4,09:19,39,pass,Pass Complete,Colts,1,10,32,43,"{'Bengals': 7, 'Colts': 31}",11,11
+89,4,08:40,52,pass,Pass Complete,Colts,2,4,43,49,"{'Bengals': 7, 'Colts': 31}",6,11
+90,4,07:48,36,pass,Pass Complete,Colts,3,1,49,52,"{'Bengals': 7, 'Colts': 31}",3,11
+91,4,07:12,6,pass,Pass Incomplete,Colts,4,1,52,52,"{'Bengals': 7, 'Colts': 31}",0,12
+92,4,07:06,41,run,Run,Colts,1,10,52,55,"{'Bengals': 7, 'Colts': 31}",3,12
+93,4,06:25,44,run,Run,Colts,2,7,55,58,"{'Bengals': 7, 'Colts': 31}",3,11
+94,4,05:41,44,run,Run,Colts,1,10,58,66,"{'Bengals': 7, 'Colts': 31}",8,11
+95,4,04:57,43,run,Run,Colts,2,3,66,73,"{'Bengals': 7, 'Colts': 31}",7,10
+96,4,04:14,43,run,Run,Colts,3,2,73,74,"{'Bengals': 7, 'Colts': 31}",1,11
+97,4,03:31,33,run,Run,Colts,1,10,74,79,"{'Bengals': 7, 'Colts': 31}",5,11
+98,4,02:58,39,run,Run,Colts,2,6,79,83,"{'Bengals': 7, 'Colts': 31}",4,11
+99,4,02:19,35,run,Run,Colts,1,10,83,92,"{'Bengals': 7, 'Colts': 31}",9,11
+100,4,01:44,55,pass,Pass Complete,Colts,2,4,92,98,"{'Bengals': 7, 'Colts': 31}",6,11
+101,4,00:49,34,run,Run,Colts,1,10,98,25,"{'Bengals': 7, 'Colts': 38}",3,12
+102,4,00:15,44,pass,Pass Complete,Bengals,2,1,25,34,"{'Bengals': 7, 'Colts': 38}",9,10

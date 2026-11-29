@@ -98,7 +98,7 @@ def hire_coaches(team, position):
 
     if position == "HC":
         available_coaches["grade"] = (available_coaches["team_chemistry"] + available_coaches["discipline"]) / 2
-    if position in ["OC","DC","ST"] :
+    elif position in ["OC","DC","ST"] :
         available_coaches["grade"] = (available_coaches["play_calling"] + available_coaches["teaching"]) / 2
     else:
         available_coaches["grade"] = (available_coaches["player_developpement"] )

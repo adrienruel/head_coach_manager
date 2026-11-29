@@ -1,0 +1,340 @@
+"""
+Séance de draft : sélections, échanges de picks et chrono, partagés par le jeu (Game/) et la simulation sans interface
+(Draft/draft.py). Toutes les décisions de l'IA (tableaux, échanges) passent par ici : une seule implémentation.
+"""
+from Players.spread import K as SPREAD_K
+import zlib
+from contextlib import contextmanager
+
+import numpy as np
+import pandas as pd
+
+from Draft import clock, trading
+from Game import economy
+
+
+class DraftSession:
+    """
+    État d'une draft, reconstruit depuis `save["draft"]` (picks effectués, échanges, chrono) et les CSV
+    (ordre de sélection, capital de picks, tableaux de draft, prospects).
+
+    Sert à la fois au jeu (une équipe humaine : `save["team"]`, sauvegarde via `persist`) et à la simulation sans
+    interface (`save["team"] = None` : toutes les équipes sont gérées par l'IA, `persist` absent).
+    """
+
+    def __init__(self, save, persist=None):
+        self.trading = trading
+        self.clock = clock
+        self.save = save
+        self.persist_save = persist
+        self.allow_trades = True                      # False : aucune équipe IA n'échange de picks
+        self.draft = save["draft"]
+        self.teams = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
+        order = pd.read_csv("Draft/draft_order.csv")
+        self.order = order[["Teams", "Round", "Pick"]].reset_index(drop=True)
+        self.capital = pd.read_csv("Rosters/draft_capital.csv")
+        self.philosophy = pd.read_csv("Teams/draft_philosophy.csv").set_index("Team")
+        self.board = pd.read_csv("Draft/draftboards.csv")
+        self.prospects = pd.read_csv("Draft/all_prospects_ratings.csv")
+        self._prospects_by_id = self.prospects.set_index("player_id")
+        self.picks = self.draft["picks"]
+        self.trade_counts = self.draft.setdefault("trade_counts", {})
+        self.draft.setdefault("trades", [])
+        taken = {p["player_id"] for p in self.picks}
+        self.board = self.board[~self.board["player_id"].isin(taken)]
+        self._replay_penalties()
+        self._new_contracts = []                      # (équipe, joueur, années, salaire) en attente d'écriture
+        self._batching = False
+
+    def _replay_penalties(self):
+        """Réapplique d'un coup les pénalités de poste des picks déjà faits (un seul passage sur le tableau)."""
+        penalty = {}
+        for p in self.picks:
+            key = (p["team"], p["position"])
+            penalty[key] = penalty.get(key, 0.0) + SPREAD_K * 3 / p["round"]
+        if penalty:
+            self.board["Final Grade"] = self.board["Final Grade"] - [
+                penalty.get(k, 0.0) for k in zip(self.board["Team"], self.board["Position"])]
+
+    @contextmanager
+    def batch(self):
+        """Regroupe les écritures de fichiers : une seule à la sortie au lieu d'une par pick (simulation rapide)."""
+        self._batching = True
+        try:
+            yield self
+        finally:
+            self._batching = False
+            self._flush()
+
+    # --- état
+    @property
+    def current(self):
+        return len(self.picks)
+
+    @property
+    def finished(self):
+        return self.current >= len(self.order)
+
+    @property
+    def year(self):
+        return self.save["year"]
+
+    def _penalize(self, team, position, rnd):
+        """Une équipe qui vient de drafter un poste valorise moins ce poste (comme dans Draft/draft.py)."""
+        mask = (self.board["Team"] == team) & (self.board["Position"] == position)
+        self.board.loc[mask, "Final Grade"] -= SPREAD_K * 3 / rnd
+
+    def team_board(self, team):
+        return self.board[self.board["Team"] == team].sort_values("Final Grade", ascending=False)
+
+    def _gaps(self):
+        return {t: self.trading.board_gap(g) for t, g in self.board.groupby("Team")}
+
+    def _flush(self):
+        """Écrit contrats de rookies en attente, ordre de sélection, capital de picks et (si présente) la sauvegarde."""
+        if self._new_contracts:
+            rt = pd.read_csv("Rosters/roster_table.csv")
+            ct = pd.read_csv("Rosters/contracts.csv")
+            rows = self._new_contracts
+            rt = pd.concat([rt, pd.DataFrame([[t, p, y] for t, p, y, _ in rows], columns=rt.columns)], ignore_index=True)
+            ct = pd.concat([ct, pd.DataFrame([[t, p, int(s)] for t, p, _, s in rows], columns=ct.columns)], ignore_index=True)
+            rt.to_csv("Rosters/roster_table.csv", index=False)
+            ct.to_csv("Rosters/contracts.csv", index=False)
+            self._new_contracts = []
+        self.order.to_csv("Draft/draft_order.csv", index=False)
+        self.capital.to_csv("Rosters/draft_capital.csv", index=False)
+        if self.persist_save is not None:
+            self.persist_save(self.save)
+
+    def _persist(self):
+        if not self._batching:
+            self._flush()
+
+    # --- sélections
+    def make_pick(self, player_id, auto=False):
+        row = self.order.iloc[self.current]
+        team, rnd, pick = row["Teams"], int(row["Round"]), int(row["Pick"])
+        ti = self.teams.index(team)
+        info = self._prospects_by_id.loc[player_id]
+        self.picks.append({"pick": pick, "round": rnd, "team": team, "player_id": player_id, "name": info["name"],
+                           "position": info["position"], "auto": bool(auto)})
+        self.board = self.board[self.board["player_id"] != player_id]
+        self._penalize(team, info["position"], rnd)
+        self._new_contracts.append((ti, player_id, economy.ROOKIE_YEARS, economy.rookie_salary(pick, self.year)))
+        self.capital = self.trading.consume_pick(self.capital, pick, self.year)
+        if self.draft.get("offer") or self.draft.get("proposal"):
+            self._note_answer(False)                    # offre ignorée = refus : on se fait plus discret
+        self.draft["offer"] = None
+        self.draft["proposal"] = None
+        self.draft["clock"] = None
+        self._persist()
+
+    # --- échanges
+    def _describe(self, keys):
+        out = []
+        for k in keys:
+            y, r, t = k.split("-", 2)
+            row = self.capital[(self.capital["Year"] == int(y)) & (self.capital["Round"] == int(r)) & (self.capital["Team"] == t)]
+            label = f"{y} tour {r} ({t})"
+            if not row.empty and int(row.iloc[0]["Year"]) == self.year:
+                label = f"pick #{int(row.iloc[0]['Pick'])} ({y}, tour {r})"
+            out.append(label)
+        return out
+
+    def _find_offer(self):
+        """Meilleure offre d'une équipe IA pour le pick en cours (l'utilisateur ne peut pas être acheteur ici)."""
+        if not self.allow_trades:
+            return None
+        row = self.order.iloc[self.current]
+        return self.trading.find_trade(int(row["Pick"]), int(row["Round"]), row["Teams"], self.capital,
+                                       self.philosophy, self._gaps(), self.trade_counts, self.year,
+                                       excluded_buyers=(self.save["team"],), rng=self._rng("gate"))
+
+    def _execute(self, offer, seller):
+        row = self.order.iloc[self.current]
+        selection = int(row["Pick"])
+        record = {"pick": selection, "round": int(row["Round"]), "seller": seller, "buyer": offer["buyer"],
+                  "received": self._describe(offer["picks"]), "bundle_value": round(offer["bundle_value"]),
+                  "pick_value": round(offer["pick_value"])}
+        self.order, self.capital = self.trading.apply_trade(self.order, self.capital, selection, seller, offer, self.year)
+        for t in (seller, offer["buyer"]):
+            self.trade_counts[t] = self.trade_counts.get(t, 0) + 1
+        self.draft["trades"].append(record)
+        self.draft["offer"] = None
+        self.draft["proposal"] = None
+        self._persist()
+        return record
+
+    # --- chrono
+    def _prompts(self):
+        """Suivi anti-spam des offres adressées à l'utilisateur."""
+        return self.draft.setdefault("prompts", {"count": 0, "declines": 0, "last_team": None, "last_pick_idx": -999})
+
+    def _note_prompt(self, team):
+        p = self._prompts()
+        p.update(count=p["count"] + 1, last_team=team, last_pick_idx=self.current)
+
+    def _note_answer(self, accepted):
+        p = self._prompts()
+        p["declines"] = 0 if accepted else p["declines"] + 1
+
+    def _rng(self, salt=""):
+        row = self.order.iloc[self.current]
+        return np.random.default_rng(zlib.crc32(f"{self.year}-{int(row['Pick'])}-{salt}".encode()))
+
+    def _ensure_clock(self):
+        row = self.order.iloc[self.current]
+        sel = int(row["Pick"])
+        c = self.draft.get("clock")
+        if c and c["selection"] == sel:
+            return c
+        user_turn = row["Teams"] == self.save["team"]
+        c = {"selection": sel, "elapsed": 0.0, "fired": [],
+             "events": self.clock.schedule(self._rng(), int(row["Round"]), user_turn, self._prompts()["declines"])}
+        self.draft["clock"] = c
+        return c
+
+    def tick(self, game_minutes):
+        """Fait avancer le chrono ; déclenche les événements (échanges, sélections IA, fin du temps)."""
+        dt = float(game_minutes)
+        while dt > 1e-9 and not self.finished:
+            c = self._ensure_clock()
+            nxt = self.clock.next_event(c["events"], c["fired"], c["elapsed"])
+            if nxt is None or c["elapsed"] + dt < nxt[1]:
+                c["elapsed"] += dt
+                break
+            name, t = nxt
+            dt -= t - c["elapsed"]
+            c["elapsed"] = t
+            c["fired"].append(name)
+            self._fire(name)
+        self._persist()
+
+    def _fire(self, name):
+        user = self.save["team"]
+        row = self.order.iloc[self.current]
+        owner, sel, rnd = row["Teams"], int(row["Pick"]), int(row["Round"])
+        c = self.draft["clock"]
+        pending = bool(self.draft.get("offer") or self.draft.get("proposal"))
+        if name == "proposal" and owner != user:
+            if self.draft.get("proposal_declined") == sel or \
+                    not self.clock.prompt_allowed(self._prompts(), self.current, "proposal", pending):
+                return
+            prop = self.trading.find_proposal(sel, rnd, owner, user, self.capital, self.philosophy, self._gaps(),
+                                              self.trade_counts, self.year)
+            if prop and owner != self._prompts().get("last_team"):
+                has_ai_buyer = self._find_offer() is not None
+                prop.update(selection=sel, round=rnd, received=self._describe(prop["picks"]),
+                            expires=c["events"]["trade"] if has_ai_buyer else c["events"]["pick"])
+                self.draft["proposal"] = prop
+                self._note_prompt(owner)
+        elif name == "trade" and owner != user:
+            offer = self._find_offer()
+            if offer is not None:
+                self._execute(offer, owner)          # le pick change de main, le chrono continue
+        elif name == "pick":
+            self.make_pick(self.team_board(self.order.iloc[self.current]["Teams"]).iloc[0]["player_id"])
+        elif name in ("offer", "offer2") and owner == user:
+            if not self.clock.prompt_allowed(self._prompts(), self.current, "offer", pending):
+                return
+            offer = self._find_offer()
+            if offer is not None and offer["buyer"] != self._prompts().get("last_team"):
+                self.draft["offer"] = {**offer, "selection": sel, "received": self._describe(offer["picks"])}
+                self._note_prompt(offer["buyer"])
+        elif name == "deadline" and owner == user:
+            self.make_pick(self.team_board(user).iloc[0]["player_id"], auto=True)
+
+    def skip_to_user(self):
+        """Fait jouer les équipes IA (échanges inclus) sans chrono jusqu'à votre prochain pick."""
+        while not self.finished:
+            row = self.order.iloc[self.current]
+            if row["Teams"] == self.save["team"]:
+                self._ensure_clock()
+                self._persist()
+                return
+            offer = self._find_offer()
+            if offer is not None:
+                self._execute(offer, row["Teams"])
+            self.make_pick(self.team_board(self.order.iloc[self.current]["Teams"]).iloc[0]["player_id"])
+
+    def sim_step(self):
+        """Résout le pick en cours (échange éventuel puis sélection). Le staff choisit pour vous si c'est votre tour."""
+        row = self.order.iloc[self.current]
+        if row["Teams"] != self.save["team"]:
+            offer = self._find_offer()
+            if offer is not None:
+                self._execute(offer, row["Teams"])
+        team = self.order.iloc[self.current]["Teams"]
+        self.draft["offer"] = None
+        self.draft["proposal"] = None
+        self.make_pick(self.team_board(team).iloc[0]["player_id"], auto=(team == self.save["team"]))
+
+    def sim_until(self, stop):
+        """
+        Fait avancer la draft tant que `stop(current_index)` est faux. S'arrête toujours avant VOTRE pick (vous devez
+        choisir) sauf s'il s'agit du premier pick traité. Retourne le nombre de picks simulés.
+        """
+        done = 0
+        while not self.finished and not stop(self.current):
+            if self.order.iloc[self.current]["Teams"] == self.save["team"]:
+                break
+            self.sim_step()
+            done += 1
+        if not self.finished:
+            self._ensure_clock()
+            self._persist()
+        return done
+
+    # --- réponses de l'utilisateur
+    def respond_to_offer(self, accept):
+        """Offre d'une équipe IA pour VOTRE pick."""
+        offer = self.draft.get("offer")
+        if not offer:
+            raise ValueError("Aucune offre en attente.")
+        self._note_answer(bool(accept))
+        if accept:
+            self._execute(offer, self.save["team"])
+            c = self.draft["clock"]
+            limit = c["events"]["limit"]
+            c["events"] = {"limit": limit, "pick": min(limit, c["elapsed"] + float(self._rng("after").uniform(0.3, max(0.31, limit - c["elapsed"] - 0.1))))}
+            c["fired"] = []
+        else:
+            self.draft["offer"] = None
+        self._persist()
+
+    def respond_to_proposal(self, accept):
+        """Proposition d'une équipe IA : son pick contre un lot de VOS picks."""
+        prop = self.draft.get("proposal")
+        if not prop:
+            raise ValueError("Aucune proposition en attente.")
+        row = self.order.iloc[self.current]
+        if int(row["Pick"]) != prop["selection"]:
+            self.draft["proposal"] = None
+            raise ValueError("Cette proposition a expiré.")
+        c = self.draft["clock"]
+        self._note_answer(bool(accept))
+        if accept:
+            if c["elapsed"] > prop["expires"] + 1e-9:
+                self.draft["proposal"] = None
+                raise ValueError("Cette proposition a expiré.")
+            seller = row["Teams"]
+            self._execute(prop, seller)
+            limit = c["events"]["limit"]
+            c["events"] = {"limit": limit, "deadline": limit}     # c'est maintenant à vous : le temps restant est le vôtre
+            c["fired"] = []
+        else:
+            self.draft["proposal"] = None
+            self.draft["proposal_declined"] = int(row["Pick"])
+        self._persist()
+
+    def recap(self):
+        """Résultat de la draft (une ligne par pick) : picks, équipes, joueurs, postes."""
+        return pd.DataFrame(self.picks)
+
+    def simulate_all(self, narrate=None):
+        """Fait jouer toute la draft par l'IA (échanges inclus). `narrate(pick_dict)` est appelé après chaque sélection."""
+        with self.batch():
+            while not self.finished:
+                self.sim_step()
+                if narrate:
+                    narrate(self.picks[-1])

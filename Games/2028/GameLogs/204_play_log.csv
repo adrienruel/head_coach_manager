@@ -1,0 +1,106 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,34,run,Run,Buccaneers,2,4,25,31,"{'Buccaneers': 0, 'Vikings': 0}",6,10
+2,1,14:26,10,pass,Pass Incomplete,Buccaneers,3,4,31,31,"{'Buccaneers': 0, 'Vikings': 0}",0,12
+3,1,14:16,46,pass,Pass Complete,Buccaneers,4,2,31,33,"{'Buccaneers': 0, 'Vikings': 0}",2,11
+4,1,13:30,42,run,Run,Buccaneers,1,10,33,43,"{'Buccaneers': 0, 'Vikings': 0}",10,12
+5,1,12:48,35,pass,Pass Complete (Big Play),Buccaneers,1,10,43,81,"{'Buccaneers': 0, 'Vikings': 0}",38,11
+6,1,12:13,38,pass,Pass Complete,Buccaneers,1,10,81,91,"{'Buccaneers': 0, 'Vikings': 0}",10,11
+7,1,11:35,36,pass,Pass Complete (Big Play),Buccaneers,1,10,91,25,"{'Buccaneers': 7, 'Vikings': 0}",39,11
+8,1,10:59,5,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Buccaneers': 7, 'Vikings': 0}",0,11
+9,1,10:54,43,run,Run,Vikings,3,7,25,28,"{'Buccaneers': 7, 'Vikings': 0}",3,11
+10,1,10:11,42,run,Run,Vikings,4,2,28,33,"{'Buccaneers': 7, 'Vikings': 0}",5,11
+11,1,09:29,36,run,Run,Vikings,1,10,33,39,"{'Buccaneers': 7, 'Vikings': 0}",6,22
+12,1,08:53,30,run,Run,Vikings,2,6,39,43,"{'Buccaneers': 7, 'Vikings': 0}",4,11
+13,1,08:23,41,pass,Pass Complete,Vikings,3,2,43,47,"{'Buccaneers': 7, 'Vikings': 0}",4,11
+14,1,07:42,44,pass,Pass Complete,Vikings,1,10,47,64,"{'Buccaneers': 7, 'Vikings': 0}",17,11
+15,1,06:58,42,pass,Pass Complete,Vikings,2,4,64,70,"{'Buccaneers': 7, 'Vikings': 0}",6,11
+16,1,06:16,44,pass,Pass Complete,Vikings,1,10,70,79,"{'Buccaneers': 7, 'Vikings': 0}",9,11
+17,1,05:32,38,run,Run,Vikings,2,5,79,84,"{'Buccaneers': 7, 'Vikings': 0}",5,10
+18,1,04:54,7,pass,Pass Incomplete,Vikings,3,5,84,84,"{'Buccaneers': 7, 'Vikings': 0}",0,11
+19,1,04:47,39,pass,Pass Complete,Vikings,1,10,84,93,"{'Buccaneers': 7, 'Vikings': 0}",9,11
+20,1,04:08,10,pass,Pass Incomplete,Vikings,2,10,93,93,"{'Buccaneers': 7, 'Vikings': 0}",0,10
+21,1,03:58,49,pass,Pass Complete,Vikings,1,10,93,25,"{'Buccaneers': 7, 'Vikings': 7}",20,11
+22,1,03:09,46,pass,Pass Complete,Buccaneers,2,7,25,28,"{'Buccaneers': 7, 'Vikings': 7}",3,10
+23,1,02:23,33,run,Run,Buccaneers,3,7,28,28,"{'Buccaneers': 7, 'Vikings': 7}",0,11
+24,1,01:50,52,pass,Pass Complete,Buccaneers,4,7,28,28,"{'Buccaneers': 7, 'Vikings': 7}",0,12
+25,1,00:58,8,punt,Punt landed at 93,Buccaneers,1,10,28,7,"{'Buccaneers': 7, 'Vikings': 7}",0,12
+26,1,00:50,9,pass,Pass Incomplete,Vikings,2,10,7,7,"{'Buccaneers': 7, 'Vikings': 7}",0,11
+27,1,00:41,45,pass,Pass Complete,Vikings,3,3,7,14,"{'Buccaneers': 7, 'Vikings': 7}",7,11
+28,2,15:00,49,run,Run,Vikings,1,10,14,18,"{'Buccaneers': 7, 'Vikings': 7}",4,11
+29,2,14:11,7,pass,Pass Incomplete,Vikings,2,10,18,18,"{'Buccaneers': 7, 'Vikings': 7}",0,11
+30,2,14:04,50,pass,Pass Complete,Vikings,3,9,18,19,"{'Buccaneers': 7, 'Vikings': 7}",1,11
+31,2,13:14,45,run,Run,Vikings,4,10,19,18,"{'Buccaneers': 7, 'Vikings': 7}",-1,11
+32,2,12:29,10,punt,Punt Touchback,Vikings,1,10,18,20,"{'Buccaneers': 7, 'Vikings': 7}",0,10
+33,2,12:19,51,pass,Pass Complete,Buccaneers,2,3,20,27,"{'Buccaneers': 7, 'Vikings': 7}",7,11
+34,2,11:28,6,pass,Pass Incomplete,Buccaneers,3,3,27,27,"{'Buccaneers': 7, 'Vikings': 7}",0,12
+35,2,11:22,40,pass,Pass Complete,Buccaneers,1,10,27,43,"{'Buccaneers': 7, 'Vikings': 7}",16,12
+36,2,10:42,54,pass,Pass Complete,Buccaneers,2,5,43,48,"{'Buccaneers': 7, 'Vikings': 7}",5,11
+37,2,09:48,44,run,Run,Buccaneers,3,1,48,52,"{'Buccaneers': 7, 'Vikings': 7}",4,11
+38,2,09:04,38,pass,Pass Complete,Buccaneers,1,10,52,69,"{'Buccaneers': 7, 'Vikings': 7}",17,12
+39,2,08:26,7,pass,Pass Incomplete,Buccaneers,2,10,69,69,"{'Buccaneers': 7, 'Vikings': 7}",0,10
+40,2,08:19,8,pass,Pass Incomplete,Buccaneers,3,10,69,69,"{'Buccaneers': 7, 'Vikings': 7}",0,11
+41,2,08:11,37,pass,Pass Complete (Big Play),Buccaneers,1,10,69,25,"{'Buccaneers': 14, 'Vikings': 7}",46,11
+42,2,07:34,30,run,Run,Vikings,2,7,25,28,"{'Buccaneers': 14, 'Vikings': 7}",3,11
+43,2,07:04,51,pass,Pass Complete,Vikings,1,10,28,46,"{'Buccaneers': 14, 'Vikings': 7}",18,11
+44,2,06:13,46,pass,Pass Complete,Vikings,2,3,46,53,"{'Buccaneers': 14, 'Vikings': 7}",7,11
+45,2,05:27,38,run,Run,Vikings,3,3,53,53,"{'Buccaneers': 14, 'Vikings': 7}",0,11
+46,2,04:49,51,pass,Pass Complete,Vikings,4,1,53,55,"{'Buccaneers': 14, 'Vikings': 7}",2,12
+47,2,03:58,34,run,Run,Vikings,1,10,55,63,"{'Buccaneers': 14, 'Vikings': 7}",8,22
+48,2,03:24,44,run,Run,Vikings,2,12,63,61,"{'Buccaneers': 14, 'Vikings': 7}",-2,11
+49,2,02:40,40,run,Run,Vikings,3,8,61,65,"{'Buccaneers': 14, 'Vikings': 7}",4,11
+50,2,02:00,55,pass,Pass Complete,Vikings,1,10,65,79,"{'Buccaneers': 14, 'Vikings': 7}",14,11
+51,2,01:05,50,pass,Pass Complete,Vikings,1,10,79,92,"{'Buccaneers': 14, 'Vikings': 7}",13,11
+52,2,00:15,6,pass,Pass Incomplete,Vikings,2,10,92,92,"{'Buccaneers': 14, 'Vikings': 7}",0,11
+53,2,00:09,31,run,Run,Vikings,3,6,92,96,"{'Buccaneers': 14, 'Vikings': 7}",4,11
+54,3,15:00,44,pass,Pass Complete (Big Play),Vikings,1,10,96,25,"{'Buccaneers': 14, 'Vikings': 14}",24,11
+55,3,14:16,6,pass,Pass Incomplete,Buccaneers,2,10,25,25,"{'Buccaneers': 14, 'Vikings': 14}",0,11
+56,3,14:10,33,run,Run,Buccaneers,3,7,25,28,"{'Buccaneers': 14, 'Vikings': 14}",3,11
+57,3,13:37,8,pass,Pass Incomplete,Buccaneers,4,7,28,28,"{'Buccaneers': 14, 'Vikings': 14}",0,12
+58,3,13:29,7,punt,Punt landed at 92,Buccaneers,1,10,28,8,"{'Buccaneers': 14, 'Vikings': 14}",0,11
+59,3,13:22,42,run,Run,Vikings,2,2,8,16,"{'Buccaneers': 14, 'Vikings': 14}",8,10
+60,3,12:40,54,pass,Pass Complete,Vikings,1,10,16,19,"{'Buccaneers': 14, 'Vikings': 14}",3,11
+61,3,11:46,41,pass,Pass Complete,Vikings,2,5,19,24,"{'Buccaneers': 14, 'Vikings': 14}",5,11
+62,3,11:05,49,pass,Pass Complete,Vikings,1,10,24,32,"{'Buccaneers': 14, 'Vikings': 14}",8,12
+63,3,10:16,44,run,Run,Vikings,2,8,32,34,"{'Buccaneers': 14, 'Vikings': 14}",2,11
+64,3,09:32,30,run,Run,Vikings,1,10,34,45,"{'Buccaneers': 14, 'Vikings': 14}",11,11
+65,3,09:02,46,pass,Pass Complete (Big Play),Vikings,1,10,45,65,"{'Buccaneers': 14, 'Vikings': 14}",20,11
+66,3,08:16,46,run,Run,Vikings,2,4,65,71,"{'Buccaneers': 14, 'Vikings': 14}",6,11
+67,3,07:30,51,pass,Pass Complete,Vikings,1,10,71,81,"{'Buccaneers': 14, 'Vikings': 14}",10,11
+68,3,06:39,54,pass,Pass Complete,Vikings,2,10,81,81,"{'Buccaneers': 14, 'Vikings': 14}",0,11
+69,3,05:45,48,pass,Pass Complete,Vikings,3,2,81,89,"{'Buccaneers': 14, 'Vikings': 14}",8,11
+70,3,04:57,46,pass,Pass Complete,Vikings,1,10,89,25,"{'Buccaneers': 14, 'Vikings': 21}",13,12
+71,3,04:11,42,run,Run,Buccaneers,2,5,25,30,"{'Buccaneers': 14, 'Vikings': 21}",5,11
+72,3,03:29,5,pass,Pass Incomplete,Buccaneers,3,5,30,30,"{'Buccaneers': 14, 'Vikings': 21}",0,12
+73,3,03:24,8,pass,Pass Incomplete,Buccaneers,4,5,30,30,"{'Buccaneers': 14, 'Vikings': 21}",0,11
+74,3,03:16,10,punt,Punt landed at 92,Buccaneers,1,10,30,8,"{'Buccaneers': 14, 'Vikings': 21}",0,11
+75,3,03:06,45,pass,Pass Complete,Vikings,2,7,8,11,"{'Buccaneers': 14, 'Vikings': 21}",3,11
+76,3,02:21,55,pass,Pass Complete,Vikings,1,10,11,26,"{'Buccaneers': 14, 'Vikings': 21}",15,11
+77,3,01:26,50,run,Run,Vikings,2,8,26,28,"{'Buccaneers': 14, 'Vikings': 21}",2,10
+78,3,00:36,50,pass,Pass Complete,Vikings,3,2,28,34,"{'Buccaneers': 14, 'Vikings': 21}",6,11
+79,4,15:00,36,run,Run,Vikings,4,4,34,32,"{'Buccaneers': 14, 'Vikings': 21}",-2,12
+80,4,14:24,5,punt,Punt Touchback,Vikings,1,10,32,20,"{'Buccaneers': 14, 'Vikings': 21}",0,11
+81,4,14:19,38,pass,Pass Complete,Buccaneers,1,10,20,36,"{'Buccaneers': 14, 'Vikings': 21}",16,11
+82,4,13:41,35,pass,Pass Complete,Buccaneers,2,5,36,41,"{'Buccaneers': 14, 'Vikings': 21}",5,11
+83,4,13:06,10,pass,Pass Incomplete,Buccaneers,3,5,41,41,"{'Buccaneers': 14, 'Vikings': 21}",0,11
+84,4,12:56,50,pass,Pass Complete (Big Play),Buccaneers,1,10,41,70,"{'Buccaneers': 14, 'Vikings': 21}",29,11
+85,4,12:06,46,run,Run,Buccaneers,2,5,70,75,"{'Buccaneers': 14, 'Vikings': 21}",5,10
+86,4,11:20,43,pass,Pass Complete (Big Play),Buccaneers,1,10,75,97,"{'Buccaneers': 14, 'Vikings': 21}",22,12
+87,4,10:37,42,run,Run,Buccaneers,1,10,97,25,"{'Buccaneers': 21, 'Vikings': 21}",9,11
+88,4,09:55,7,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Buccaneers': 21, 'Vikings': 21}",0,11
+89,4,09:48,39,pass,Pass Complete,Vikings,3,1,25,34,"{'Buccaneers': 21, 'Vikings': 21}",9,11
+90,4,09:09,48,run,Run,Vikings,1,10,34,41,"{'Buccaneers': 21, 'Vikings': 21}",7,11
+91,4,08:21,42,pass,Pass Complete,Vikings,2,5,41,46,"{'Buccaneers': 21, 'Vikings': 21}",5,11
+92,4,07:39,53,pass,Pass Complete (Big Play),Vikings,1,10,46,70,"{'Buccaneers': 21, 'Vikings': 21}",24,11
+93,4,06:46,42,pass,Pass Complete,Vikings,1,10,70,80,"{'Buccaneers': 21, 'Vikings': 21}",10,10
+94,4,06:04,7,pass,Pass Incomplete,Vikings,2,10,80,80,"{'Buccaneers': 21, 'Vikings': 21}",0,11
+95,4,05:57,44,run,Run,Vikings,3,8,80,82,"{'Buccaneers': 21, 'Vikings': 21}",2,10
+96,4,05:13,6,pass,Pass Incomplete,Vikings,4,8,82,82,"{'Buccaneers': 21, 'Vikings': 21}",0,11
+97,4,05:07,5,kick,Field Goal Good,Vikings,1,10,82,25,"{'Buccaneers': 21, 'Vikings': 24}",0,11
+98,4,05:02,47,pass,Pass Complete,Buccaneers,2,5,25,30,"{'Buccaneers': 21, 'Vikings': 24}",5,11
+99,4,04:15,40,pass,Pass Complete,Buccaneers,1,10,30,39,"{'Buccaneers': 21, 'Vikings': 24}",9,11
+100,4,03:35,54,pass,Pass Complete,Buccaneers,1,10,39,51,"{'Buccaneers': 21, 'Vikings': 24}",12,11
+101,4,02:41,7,pass,Pass Incomplete,Buccaneers,2,10,51,51,"{'Buccaneers': 21, 'Vikings': 24}",0,11
+102,4,02:34,34,run,Run,Buccaneers,3,2,51,59,"{'Buccaneers': 21, 'Vikings': 24}",8,11
+103,4,02:00,50,pass,Pass Complete,Buccaneers,1,10,59,66,"{'Buccaneers': 21, 'Vikings': 24}",7,11
+104,4,01:10,43,pass,Pass Complete,Buccaneers,1,10,66,83,"{'Buccaneers': 21, 'Vikings': 24}",17,10
+105,4,00:27,44,pass,Pass Complete,Buccaneers,2,3,83,90,"{'Buccaneers': 21, 'Vikings': 24}",7,10

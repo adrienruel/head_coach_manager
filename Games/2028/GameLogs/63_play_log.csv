@@ -1,0 +1,99 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,run,Run,Packers,2,5,25,30,"{'Packers': 0, 'Steelers': 0}",5,11
+2,1,14:10,52,pass,Pass Complete,Packers,1,10,30,37,"{'Packers': 0, 'Steelers': 0}",7,11
+3,1,13:18,36,pass,Pass Complete,Packers,2,1,37,46,"{'Packers': 0, 'Steelers': 0}",9,11
+4,1,12:42,31,run,Run,Packers,1,10,46,49,"{'Packers': 0, 'Steelers': 0}",3,22
+5,1,12:11,55,pass,Pass Complete,Packers,2,2,49,57,"{'Packers': 0, 'Steelers': 0}",8,11
+6,1,11:16,5,pass,Pass Incomplete,Packers,3,2,57,57,"{'Packers': 0, 'Steelers': 0}",0,11
+7,1,11:11,10,pass,Pass Incomplete,Packers,4,2,57,57,"{'Packers': 0, 'Steelers': 0}",0,12
+8,1,11:01,36,run,Run,Packers,1,10,57,42,"{'Packers': 0, 'Steelers': 0}",1,12
+9,1,10:25,40,pass,Pass Complete,Steelers,1,10,42,52,"{'Packers': 0, 'Steelers': 0}",10,11
+10,1,09:45,5,pass,Pass Incomplete,Steelers,2,10,52,52,"{'Packers': 0, 'Steelers': 0}",0,10
+11,1,09:40,32,run,Run,Steelers,3,4,52,58,"{'Packers': 0, 'Steelers': 0}",6,11
+12,1,09:08,45,run,Run,Steelers,1,10,58,64,"{'Packers': 0, 'Steelers': 0}",6,11
+13,1,08:23,36,pass,Pass Complete,Steelers,2,8,64,66,"{'Packers': 0, 'Steelers': 0}",2,10
+14,1,07:47,51,pass,Pass Complete,Steelers,3,1,66,73,"{'Packers': 0, 'Steelers': 0}",7,12
+15,1,06:56,9,pass,Pass Incomplete,Steelers,4,1,73,73,"{'Packers': 0, 'Steelers': 0}",0,11
+16,1,06:47,52,pass,Pass Complete,Steelers,1,10,73,91,"{'Packers': 0, 'Steelers': 0}",18,11
+17,1,05:55,53,pass,Pass Complete,Steelers,2,4,91,97,"{'Packers': 0, 'Steelers': 0}",6,10
+18,1,05:02,49,run,Run,Steelers,1,10,97,25,"{'Packers': 0, 'Steelers': 7}",4,12
+19,1,04:13,41,run,Run,Packers,2,5,25,30,"{'Packers': 0, 'Steelers': 7}",5,11
+20,1,03:32,47,run,Run,Packers,1,10,30,37,"{'Packers': 0, 'Steelers': 7}",7,11
+21,1,02:45,35,run,Run,Packers,2,7,37,40,"{'Packers': 0, 'Steelers': 7}",3,11
+22,1,02:10,44,run,Run,Packers,3,6,40,41,"{'Packers': 0, 'Steelers': 7}",1,11
+23,1,01:26,45,pass,Pass Complete,Packers,1,10,41,48,"{'Packers': 0, 'Steelers': 7}",7,11
+24,1,00:41,41,pass,Pass Complete,Packers,2,9,48,49,"{'Packers': 0, 'Steelers': 7}",1,11
+25,2,15:00,35,run,Run,Packers,3,5,49,53,"{'Packers': 0, 'Steelers': 7}",4,12
+26,2,14:25,43,run,Run,Packers,1,10,53,60,"{'Packers': 0, 'Steelers': 7}",7,11
+27,2,13:42,54,pass,Pass Complete,Packers,1,10,60,74,"{'Packers': 0, 'Steelers': 7}",14,10
+28,2,12:48,44,run,Run,Packers,1,10,74,84,"{'Packers': 0, 'Steelers': 7}",10,10
+29,2,12:04,48,pass,Pass Complete,Packers,1,10,84,96,"{'Packers': 0, 'Steelers': 7}",12,10
+30,2,11:16,47,run,Run,Packers,1,10,96,25,"{'Packers': 7, 'Steelers': 7}",8,10
+31,2,10:29,40,run,Run,Steelers,2,1,25,34,"{'Packers': 7, 'Steelers': 7}",9,11
+32,2,09:49,8,pass,Pass Incomplete,Steelers,3,1,34,34,"{'Packers': 7, 'Steelers': 7}",0,12
+33,2,09:41,48,run,Run,Steelers,1,10,34,45,"{'Packers': 7, 'Steelers': 7}",11,22
+34,2,08:53,48,run,Run,Steelers,2,10,45,45,"{'Packers': 7, 'Steelers': 7}",0,10
+35,2,08:05,53,pass,Pass Complete,Steelers,1,10,45,58,"{'Packers': 7, 'Steelers': 7}",13,11
+36,2,07:12,9,pass,Pass Incomplete,Steelers,2,10,58,58,"{'Packers': 7, 'Steelers': 7}",0,11
+37,2,07:03,10,pass,Pass Incomplete,Steelers,3,10,58,58,"{'Packers': 7, 'Steelers': 7}",0,10
+38,2,06:53,44,run,Run,Steelers,4,6,58,62,"{'Packers': 7, 'Steelers': 7}",4,11
+39,2,06:09,8,kick,Field Goal Missed,Steelers,1,10,62,25,"{'Packers': 7, 'Steelers': 7}",0,11
+40,2,06:01,6,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 7, 'Steelers': 7}",0,10
+41,2,05:55,48,pass,Pass Complete,Packers,3,3,25,32,"{'Packers': 7, 'Steelers': 7}",7,10
+42,2,05:07,54,pass,Pass Complete,Packers,1,10,32,36,"{'Packers': 7, 'Steelers': 7}",4,11
+43,2,04:13,35,run,Run,Packers,2,8,36,38,"{'Packers': 7, 'Steelers': 7}",2,11
+44,2,03:38,48,run,Run,Packers,3,4,38,42,"{'Packers': 7, 'Steelers': 7}",4,11
+45,2,02:50,45,run,Run,Packers,1,10,42,46,"{'Packers': 7, 'Steelers': 7}",4,11
+46,2,02:05,38,pass,Pass Complete,Packers,1,10,46,56,"{'Packers': 7, 'Steelers': 7}",10,11
+47,2,01:27,37,pass,Pass Complete,Packers,1,10,56,69,"{'Packers': 7, 'Steelers': 7}",13,11
+48,2,00:50,53,pass,Pass Complete (Big Play),Packers,1,10,69,25,"{'Packers': 14, 'Steelers': 7}",39,11
+49,3,15:00,49,run,Run,Steelers,2,5,25,30,"{'Packers': 14, 'Steelers': 7}",5,11
+50,3,14:11,53,pass,Pass Complete,Steelers,1,10,30,41,"{'Packers': 14, 'Steelers': 7}",11,11
+51,3,13:18,37,pass,Pass Complete,Steelers,2,8,41,43,"{'Packers': 14, 'Steelers': 7}",2,11
+52,3,12:41,37,pass,Pass Complete,Steelers,1,10,43,55,"{'Packers': 14, 'Steelers': 7}",12,12
+53,3,12:04,34,run,Run,Steelers,1,10,55,65,"{'Packers': 14, 'Steelers': 7}",10,11
+54,3,11:30,52,pass,Pass Complete (Big Play),Steelers,1,10,65,25,"{'Packers': 14, 'Steelers': 14}",38,11
+55,3,10:38,51,pass,Pass Complete,Packers,1,10,25,39,"{'Packers': 14, 'Steelers': 14}",14,10
+56,3,09:47,10,pass,Pass Incomplete,Packers,2,10,39,39,"{'Packers': 14, 'Steelers': 14}",0,11
+57,3,09:37,44,pass,Pass Complete,Packers,3,5,39,44,"{'Packers': 14, 'Steelers': 14}",5,11
+58,3,08:53,35,pass,Pass Complete,Packers,1,10,44,49,"{'Packers': 14, 'Steelers': 14}",5,11
+59,3,08:18,10,pass,Pass Incomplete,Packers,2,10,49,49,"{'Packers': 14, 'Steelers': 14}",0,11
+60,3,08:08,49,run,Run,Packers,3,6,49,53,"{'Packers': 14, 'Steelers': 14}",4,11
+61,3,07:19,43,pass,Pass Complete,Packers,1,10,53,65,"{'Packers': 14, 'Steelers': 14}",12,11
+62,3,06:36,46,pass,Pass Complete,Packers,1,10,65,82,"{'Packers': 14, 'Steelers': 14}",17,10
+63,3,05:50,42,pass,Pass Complete,Packers,2,10,82,82,"{'Packers': 14, 'Steelers': 14}",0,11
+64,3,05:08,32,run,Run,Packers,3,9,82,83,"{'Packers': 14, 'Steelers': 14}",1,11
+65,3,04:36,6,pass,Pass Incomplete,Packers,4,9,83,83,"{'Packers': 14, 'Steelers': 14}",0,11
+66,3,04:30,5,kick,Field Goal Good,Packers,1,10,83,25,"{'Packers': 17, 'Steelers': 14}",0,12
+67,3,04:25,8,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Packers': 17, 'Steelers': 14}",0,11
+68,3,04:17,41,run,Run,Steelers,3,8,25,27,"{'Packers': 17, 'Steelers': 14}",2,11
+69,3,03:36,39,pass,Pass Complete (Big Play),Steelers,1,10,27,77,"{'Packers': 17, 'Steelers': 14}",50,11
+70,3,02:57,52,pass,Pass Complete,Steelers,2,1,77,86,"{'Packers': 17, 'Steelers': 14}",9,10
+71,3,02:05,10,pass,Pass Incomplete,Steelers,3,1,86,86,"{'Packers': 17, 'Steelers': 14}",0,22
+72,3,01:55,51,pass,Pass Complete,Steelers,1,10,86,88,"{'Packers': 17, 'Steelers': 14}",2,11
+73,3,01:04,50,run,Run,Steelers,2,6,88,92,"{'Packers': 17, 'Steelers': 14}",4,11
+74,3,00:14,45,pass,Pass Complete,Steelers,3,1,92,97,"{'Packers': 17, 'Steelers': 14}",5,11
+75,4,15:00,52,pass,Pass Complete (Big Play),Steelers,1,10,97,25,"{'Packers': 17, 'Steelers': 21}",37,11
+76,4,14:08,45,run,Run,Packers,2,1,25,34,"{'Packers': 17, 'Steelers': 21}",9,11
+77,4,13:23,46,pass,Pass Complete,Packers,1,10,34,37,"{'Packers': 17, 'Steelers': 21}",3,22
+78,4,12:37,46,pass,Pass Complete,Packers,2,7,37,40,"{'Packers': 17, 'Steelers': 21}",3,10
+79,4,11:51,37,run,Run,Packers,3,4,40,43,"{'Packers': 17, 'Steelers': 21}",3,11
+80,4,11:14,44,run,Run,Packers,1,10,43,50,"{'Packers': 17, 'Steelers': 21}",7,11
+81,4,10:30,35,run,Run,Packers,2,4,50,56,"{'Packers': 17, 'Steelers': 21}",6,11
+82,4,09:55,34,run,Run,Packers,3,1,56,59,"{'Packers': 17, 'Steelers': 21}",3,12
+83,4,09:21,40,run,Run,Packers,1,10,59,62,"{'Packers': 17, 'Steelers': 21}",3,11
+84,4,08:41,40,run,Run,Packers,2,2,62,70,"{'Packers': 17, 'Steelers': 21}",8,11
+85,4,08:01,36,pass,Pass Complete (Big Play),Packers,1,10,70,96,"{'Packers': 17, 'Steelers': 21}",26,12
+86,4,07:25,48,run,Run,Packers,1,10,96,25,"{'Packers': 24, 'Steelers': 21}",7,11
+87,4,06:37,8,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Packers': 24, 'Steelers': 21}",0,11
+88,4,06:29,32,run,Run,Steelers,3,5,25,30,"{'Packers': 24, 'Steelers': 21}",5,11
+89,4,05:57,38,run,Run,Steelers,1,10,30,36,"{'Packers': 24, 'Steelers': 21}",6,11
+90,4,05:19,10,pass,Pass Incomplete,Steelers,2,10,36,36,"{'Packers': 24, 'Steelers': 21}",0,11
+91,4,05:09,49,pass,Pass Complete,Steelers,3,5,36,41,"{'Packers': 24, 'Steelers': 21}",5,11
+92,4,04:20,47,run,Run,Steelers,4,1,41,45,"{'Packers': 24, 'Steelers': 21}",4,11
+93,4,03:33,36,run,Run,Steelers,1,10,45,55,"{'Packers': 24, 'Steelers': 21}",10,11
+94,4,02:57,10,pass,Pass Incomplete,Steelers,2,10,55,55,"{'Packers': 24, 'Steelers': 21}",0,11
+95,4,02:47,43,run,Run,Steelers,3,5,55,60,"{'Packers': 24, 'Steelers': 21}",5,10
+96,4,02:04,44,run,Run,Steelers,1,10,60,67,"{'Packers': 24, 'Steelers': 21}",7,11
+97,4,01:20,55,pass,Pass Complete,Steelers,1,10,67,79,"{'Packers': 24, 'Steelers': 21}",12,11
+98,4,00:25,39,run,Run,Steelers,2,8,79,81,"{'Packers': 24, 'Steelers': 21}",2,10

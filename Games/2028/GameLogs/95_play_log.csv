@@ -1,0 +1,116 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,pass,Pass Complete (Big Play),Vikings,1,10,25,60,"{'Vikings': 0, 'Bengals': 0}",35,11
+2,1,14:22,45,run,Run,Vikings,2,3,60,67,"{'Vikings': 0, 'Bengals': 0}",7,11
+3,1,13:37,49,pass,Pass Complete,Vikings,1,10,67,70,"{'Vikings': 0, 'Bengals': 0}",3,22
+4,1,12:48,32,run,Run,Vikings,2,3,70,77,"{'Vikings': 0, 'Bengals': 0}",7,11
+5,1,12:16,36,pass,Pass Complete,Vikings,1,10,77,84,"{'Vikings': 0, 'Bengals': 0}",7,11
+6,1,11:40,41,run,Run,Vikings,2,7,84,87,"{'Vikings': 0, 'Bengals': 0}",3,11
+7,1,10:59,44,pass,Pass Complete,Vikings,1,10,87,25,"{'Vikings': 7, 'Bengals': 0}",15,11
+8,1,10:15,36,run,Run,Bengals,2,6,25,29,"{'Vikings': 7, 'Bengals': 0}",4,11
+9,1,09:39,43,run,Run,Bengals,1,10,29,36,"{'Vikings': 7, 'Bengals': 0}",7,12
+10,1,08:56,38,run,Run,Bengals,2,10,36,36,"{'Vikings': 7, 'Bengals': 0}",0,10
+11,1,08:18,7,pass,Pass Incomplete,Bengals,3,10,36,36,"{'Vikings': 7, 'Bengals': 0}",0,11
+12,1,08:11,41,run,Run,Bengals,4,9,36,37,"{'Vikings': 7, 'Bengals': 0}",1,11
+13,1,07:30,7,punt,Punt Touchback,Bengals,1,10,37,20,"{'Vikings': 7, 'Bengals': 0}",0,11
+14,1,07:23,54,pass,Pass Complete,Vikings,2,1,20,29,"{'Vikings': 7, 'Bengals': 0}",9,10
+15,1,06:29,36,run,Run,Vikings,1,10,29,32,"{'Vikings': 7, 'Bengals': 0}",3,11
+16,1,05:53,32,run,Run,Vikings,2,4,32,38,"{'Vikings': 7, 'Bengals': 0}",6,11
+17,1,05:21,30,run,Run,Vikings,3,3,38,39,"{'Vikings': 7, 'Bengals': 0}",1,11
+18,1,04:51,7,pass,Pass Incomplete,Vikings,4,3,39,39,"{'Vikings': 7, 'Bengals': 0}",0,12
+19,1,04:44,6,punt,Punt Touchback,Vikings,1,10,39,20,"{'Vikings': 7, 'Bengals': 0}",0,11
+20,1,04:38,41,run,Run,Bengals,1,10,20,32,"{'Vikings': 7, 'Bengals': 0}",12,11
+21,1,03:57,43,pass,Pass Complete,Bengals,2,5,32,37,"{'Vikings': 7, 'Bengals': 0}",5,11
+22,1,03:14,6,pass,Pass Incomplete,Bengals,3,5,37,37,"{'Vikings': 7, 'Bengals': 0}",0,11
+23,1,03:08,6,pass,Pass Incomplete,Bengals,4,5,37,37,"{'Vikings': 7, 'Bengals': 0}",0,11
+24,1,03:02,10,punt,Punt Touchback,Bengals,1,10,37,20,"{'Vikings': 7, 'Bengals': 0}",0,12
+25,1,02:52,39,run,Run,Vikings,2,12,20,18,"{'Vikings': 7, 'Bengals': 0}",-2,11
+26,1,02:13,45,pass,Pass Complete (Big Play),Vikings,1,10,18,58,"{'Vikings': 7, 'Bengals': 0}",40,11
+27,1,01:28,32,run,Run,Vikings,2,7,58,61,"{'Vikings': 7, 'Bengals': 0}",3,11
+28,1,00:56,32,run,Run,Vikings,3,1,61,67,"{'Vikings': 7, 'Bengals': 0}",6,11
+29,1,00:24,47,pass,Pass Complete,Vikings,1,10,67,68,"{'Vikings': 7, 'Bengals': 0}",1,22
+30,2,15:00,54,pass,Pass Complete,Vikings,2,5,68,73,"{'Vikings': 7, 'Bengals': 0}",5,11
+31,2,14:06,8,pass,Pass Incomplete,Vikings,3,5,73,73,"{'Vikings': 7, 'Bengals': 0}",0,11
+32,2,13:58,5,pass,Pass Incomplete,Vikings,4,5,73,73,"{'Vikings': 7, 'Bengals': 0}",0,11
+33,2,13:53,7,kick,Field Goal Good,Vikings,1,10,73,25,"{'Vikings': 10, 'Bengals': 0}",0,11
+34,2,13:46,43,pass,Pass Complete,Bengals,1,10,25,36,"{'Vikings': 10, 'Bengals': 0}",11,11
+35,2,13:03,46,run,Run,Bengals,2,10,36,36,"{'Vikings': 10, 'Bengals': 0}",0,11
+36,2,12:17,47,pass,Pass Complete,Bengals,1,10,36,48,"{'Vikings': 10, 'Bengals': 0}",12,11
+37,2,11:30,50,pass,Pass Complete,Bengals,2,2,48,56,"{'Vikings': 10, 'Bengals': 0}",8,11
+38,2,10:40,38,pass,Pass Complete,Bengals,1,10,56,63,"{'Vikings': 10, 'Bengals': 0}",7,12
+39,2,10:02,36,pass,Pass Complete,Bengals,1,10,63,78,"{'Vikings': 10, 'Bengals': 0}",15,10
+40,2,09:26,50,pass,Pass Complete,Bengals,2,4,78,84,"{'Vikings': 10, 'Bengals': 0}",6,11
+41,2,08:36,47,pass,Pass Complete,Bengals,1,10,84,90,"{'Vikings': 10, 'Bengals': 0}",6,11
+42,2,07:49,42,pass,Pass Complete,Bengals,1,10,90,25,"{'Vikings': 10, 'Bengals': 7}",10,10
+43,2,07:07,36,pass,Pass Complete,Vikings,1,10,25,45,"{'Vikings': 10, 'Bengals': 7}",20,11
+44,2,06:31,5,pass,Pass Incomplete,Vikings,2,10,45,45,"{'Vikings': 10, 'Bengals': 7}",0,11
+45,2,06:26,46,pass,Pass Complete,Vikings,3,5,45,50,"{'Vikings': 10, 'Bengals': 7}",5,11
+46,2,05:40,45,run,Run,Vikings,4,1,50,54,"{'Vikings': 10, 'Bengals': 7}",4,12
+47,2,04:55,48,pass,Pass Complete,Vikings,1,10,54,65,"{'Vikings': 10, 'Bengals': 7}",11,12
+48,2,04:07,9,pass,Pass Incomplete,Vikings,2,10,65,65,"{'Vikings': 10, 'Bengals': 7}",0,11
+49,2,03:58,39,run,Run,Vikings,3,3,65,72,"{'Vikings': 10, 'Bengals': 7}",7,10
+50,2,03:19,10,pass,Pass Incomplete,Vikings,4,3,72,72,"{'Vikings': 10, 'Bengals': 7}",0,22
+51,2,03:09,5,kick,Field Goal Missed,Vikings,1,10,72,25,"{'Vikings': 10, 'Bengals': 7}",0,22
+52,2,03:04,5,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Vikings': 10, 'Bengals': 7}",0,11
+53,2,02:59,8,pass,Pass Incomplete,Bengals,3,10,25,25,"{'Vikings': 10, 'Bengals': 7}",0,10
+54,2,02:51,38,pass,Pass Complete (Big Play),Bengals,1,10,25,53,"{'Vikings': 10, 'Bengals': 7}",28,11
+55,2,02:13,34,run,Run,Bengals,2,4,53,59,"{'Vikings': 10, 'Bengals': 7}",6,11
+56,2,01:39,6,pass,Pass Incomplete,Bengals,3,4,59,59,"{'Vikings': 10, 'Bengals': 7}",0,11
+57,2,01:33,38,run,Run,Bengals,1,10,59,63,"{'Vikings': 10, 'Bengals': 7}",4,11
+58,2,00:55,36,run,Run,Bengals,2,2,63,71,"{'Vikings': 10, 'Bengals': 7}",8,11
+59,2,00:19,32,run,Run,Bengals,1,10,71,81,"{'Vikings': 10, 'Bengals': 7}",10,11
+60,3,15:00,5,pass,Pass Incomplete,Bengals,2,10,81,81,"{'Vikings': 10, 'Bengals': 7}",0,11
+61,3,14:55,44,run,Run,Bengals,3,3,81,88,"{'Vikings': 10, 'Bengals': 7}",7,11
+62,3,14:11,7,pass,Pass Incomplete,Bengals,4,3,88,88,"{'Vikings': 10, 'Bengals': 7}",0,12
+63,3,14:04,6,kick,Field Goal Good,Bengals,1,10,88,25,"{'Vikings': 10, 'Bengals': 10}",0,12
+64,3,13:58,30,run,Run,Vikings,2,8,25,27,"{'Vikings': 10, 'Bengals': 10}",2,11
+65,3,13:28,44,run,Run,Vikings,1,10,27,36,"{'Vikings': 10, 'Bengals': 10}",9,12
+66,3,12:44,41,pass,Pass Complete,Vikings,2,10,36,36,"{'Vikings': 10, 'Bengals': 10}",0,11
+67,3,12:03,6,pass,Pass Incomplete,Vikings,3,10,36,36,"{'Vikings': 10, 'Bengals': 10}",0,11
+68,3,11:57,41,pass,Pass Complete,Vikings,4,7,36,39,"{'Vikings': 10, 'Bengals': 10}",3,11
+69,3,11:16,8,punt,Punt Touchback,Vikings,1,10,39,20,"{'Vikings': 10, 'Bengals': 10}",0,11
+70,3,11:08,6,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Vikings': 10, 'Bengals': 10}",0,11
+71,3,11:02,48,run,Run,Bengals,3,2,20,28,"{'Vikings': 10, 'Bengals': 10}",8,11
+72,3,10:14,41,pass,Pass Complete,Bengals,4,2,28,28,"{'Vikings': 10, 'Bengals': 10}",0,12
+73,3,09:33,44,pass,Pass Complete,Bengals,1,10,28,31,"{'Vikings': 10, 'Bengals': 10}",3,11
+74,3,08:49,44,pass,Pass Complete,Bengals,2,9,31,32,"{'Vikings': 10, 'Bengals': 10}",1,10
+75,3,08:05,5,pass,Pass Incomplete,Bengals,3,9,32,32,"{'Vikings': 10, 'Bengals': 10}",0,11
+76,3,08:00,10,pass,Pass Incomplete,Bengals,4,9,32,32,"{'Vikings': 10, 'Bengals': 10}",0,11
+77,3,07:50,8,punt,Punt Touchback,Bengals,1,10,32,20,"{'Vikings': 10, 'Bengals': 10}",0,11
+78,3,07:42,48,run,Run,Vikings,2,7,20,23,"{'Vikings': 10, 'Bengals': 10}",3,11
+79,3,06:54,31,run,Run,Vikings,3,7,23,23,"{'Vikings': 10, 'Bengals': 10}",0,11
+80,3,06:23,35,run,Run,Vikings,4,2,23,28,"{'Vikings': 10, 'Bengals': 10}",5,11
+81,3,05:48,34,run,Run,Vikings,1,10,28,38,"{'Vikings': 10, 'Bengals': 10}",10,11
+82,3,05:14,50,run,Run,Vikings,2,5,38,43,"{'Vikings': 10, 'Bengals': 10}",5,11
+83,3,04:24,44,run,Run,Vikings,1,10,43,51,"{'Vikings': 10, 'Bengals': 10}",8,11
+84,3,03:40,53,pass,Pass Complete,Vikings,1,10,51,64,"{'Vikings': 10, 'Bengals': 10}",13,10
+85,3,02:47,43,run,Run,Vikings,2,8,64,66,"{'Vikings': 10, 'Bengals': 10}",2,11
+86,3,02:04,46,run,Run,Vikings,3,6,66,68,"{'Vikings': 10, 'Bengals': 10}",2,11
+87,3,01:18,41,run,Run,Vikings,4,4,68,70,"{'Vikings': 10, 'Bengals': 10}",2,11
+88,3,00:37,7,kick,Field Goal Good,Vikings,1,10,70,25,"{'Vikings': 13, 'Bengals': 10}",0,11
+89,3,00:30,38,pass,Pass Complete,Bengals,1,10,25,35,"{'Vikings': 13, 'Bengals': 10}",10,11
+90,4,15:00,45,pass,Pass Complete,Bengals,2,2,35,43,"{'Vikings': 13, 'Bengals': 10}",8,11
+91,4,14:15,53,pass,Pass Complete,Bengals,1,10,43,51,"{'Vikings': 13, 'Bengals': 10}",8,12
+92,4,13:22,46,run,Run,Bengals,2,3,51,58,"{'Vikings': 13, 'Bengals': 10}",7,11
+93,4,12:36,45,pass,Pass Complete,Bengals,1,10,58,62,"{'Vikings': 13, 'Bengals': 10}",4,22
+94,4,11:51,33,run,Run,Bengals,2,6,62,66,"{'Vikings': 13, 'Bengals': 10}",4,11
+95,4,11:18,5,pass,Pass Incomplete,Bengals,3,6,66,66,"{'Vikings': 13, 'Bengals': 10}",0,11
+96,4,11:13,40,pass,Pass Complete,Bengals,1,10,66,79,"{'Vikings': 13, 'Bengals': 10}",13,11
+97,4,10:33,45,run,Run,Bengals,2,4,79,85,"{'Vikings': 13, 'Bengals': 10}",6,10
+98,4,09:48,41,run,Run,Bengals,1,10,85,95,"{'Vikings': 13, 'Bengals': 10}",10,11
+99,4,09:07,45,pass,Pass Complete,Bengals,1,10,95,25,"{'Vikings': 13, 'Bengals': 17}",10,10
+100,4,08:22,32,run,Run,Vikings,2,5,25,30,"{'Vikings': 13, 'Bengals': 17}",5,11
+101,4,07:50,40,pass,Pass Complete,Vikings,1,10,30,35,"{'Vikings': 13, 'Bengals': 17}",5,11
+102,4,07:10,34,run,Run,Vikings,1,10,35,48,"{'Vikings': 13, 'Bengals': 17}",13,10
+103,4,06:36,47,run,Run,Vikings,2,7,48,51,"{'Vikings': 13, 'Bengals': 17}",3,10
+104,4,05:49,48,run,Run,Vikings,3,4,51,54,"{'Vikings': 13, 'Bengals': 17}",3,11
+105,4,05:01,7,pass,Pass Incomplete,Vikings,4,4,54,54,"{'Vikings': 13, 'Bengals': 17}",0,11
+106,4,04:54,10,punt,Punt Touchback,Vikings,1,10,54,20,"{'Vikings': 13, 'Bengals': 17}",0,11
+107,4,04:44,43,run,Run,Bengals,2,4,20,26,"{'Vikings': 13, 'Bengals': 17}",6,10
+108,4,04:01,9,pass,Pass Incomplete,Bengals,3,4,26,26,"{'Vikings': 13, 'Bengals': 17}",0,11
+109,4,03:52,31,run,Run,Bengals,1,10,26,31,"{'Vikings': 13, 'Bengals': 17}",5,12
+110,4,03:21,43,pass,Pass Complete,Bengals,2,4,31,37,"{'Vikings': 13, 'Bengals': 17}",6,10
+111,4,02:38,40,run,Run,Bengals,1,10,37,45,"{'Vikings': 13, 'Bengals': 17}",8,11
+112,4,01:58,47,pass,Pass Complete,Bengals,2,8,45,47,"{'Vikings': 13, 'Bengals': 17}",2,11
+113,4,01:11,37,pass,Pass Complete,Bengals,3,2,47,53,"{'Vikings': 13, 'Bengals': 17}",6,11
+114,4,00:34,6,pass,Pass Incomplete,Bengals,4,2,53,53,"{'Vikings': 13, 'Bengals': 17}",0,12
+115,4,00:28,38,run,Run,Bengals,1,10,53,59,"{'Vikings': 13, 'Bengals': 17}",6,11

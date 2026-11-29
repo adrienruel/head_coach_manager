@@ -1,0 +1,104 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,run,Run,Colts,2,11,25,24,"{'Colts': 0, 'Panthers': 0}",-1,11
+2,1,14:19,30,run,Run,Colts,3,6,24,29,"{'Colts': 0, 'Panthers': 0}",5,10
+3,1,13:49,43,pass,Pass Complete,Colts,1,10,29,46,"{'Colts': 0, 'Panthers': 0}",17,11
+4,1,13:06,54,pass,Pass Complete,Colts,1,10,46,56,"{'Colts': 0, 'Panthers': 0}",10,11
+5,1,12:12,10,pass,Pass Incomplete,Colts,2,10,56,56,"{'Colts': 0, 'Panthers': 0}",0,11
+6,1,12:02,48,run,Run,Colts,3,5,56,61,"{'Colts': 0, 'Panthers': 0}",5,10
+7,1,11:14,37,run,Run,Colts,4,4,61,62,"{'Colts': 0, 'Panthers': 0}",1,12
+8,1,10:37,7,kick,Field Goal Good,Colts,1,10,62,25,"{'Colts': 3, 'Panthers': 0}",0,12
+9,1,10:30,44,pass,Pass Complete,Panthers,1,10,25,39,"{'Colts': 3, 'Panthers': 0}",14,10
+10,1,09:46,53,pass,Pass Complete (Big Play),Panthers,1,10,39,67,"{'Colts': 3, 'Panthers': 0}",28,10
+11,1,08:53,47,run,Run,Panthers,2,6,67,71,"{'Colts': 3, 'Panthers': 0}",4,10
+12,1,08:06,41,pass,Pass Complete,Panthers,3,4,71,73,"{'Colts': 3, 'Panthers': 0}",2,11
+13,1,07:25,43,pass,Pass Complete,Panthers,1,10,73,77,"{'Colts': 3, 'Panthers': 0}",4,11
+14,1,06:42,43,pass,Pass Complete,Panthers,2,3,77,84,"{'Colts': 3, 'Panthers': 0}",7,11
+15,1,05:59,41,run,Run,Panthers,1,10,84,92,"{'Colts': 3, 'Panthers': 0}",8,11
+16,1,05:18,30,run,Run,Panthers,2,5,92,97,"{'Colts': 3, 'Panthers': 0}",5,10
+17,1,04:48,7,pass,Pass Incomplete,Panthers,3,5,97,97,"{'Colts': 3, 'Panthers': 0}",0,11
+18,1,04:41,49,run,Run,Panthers,1,10,97,25,"{'Colts': 3, 'Panthers': 7}",4,11
+19,1,03:52,6,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 3, 'Panthers': 7}",0,10
+20,1,03:46,52,pass,Pass Complete (Big Play),Colts,1,10,25,49,"{'Colts': 3, 'Panthers': 7}",24,10
+21,1,02:54,6,pass,Pass Incomplete,Colts,2,10,49,49,"{'Colts': 3, 'Panthers': 7}",0,10
+22,1,02:48,35,pass,Pass Complete,Colts,3,4,49,55,"{'Colts': 3, 'Panthers': 7}",6,11
+23,1,02:13,40,pass,Pass Complete,Colts,1,10,55,61,"{'Colts': 3, 'Panthers': 7}",6,11
+24,1,01:33,7,pass,Pass Incomplete,Colts,2,10,61,61,"{'Colts': 3, 'Panthers': 7}",0,11
+25,1,01:26,50,run,Run,Colts,1,10,61,74,"{'Colts': 3, 'Panthers': 7}",13,11
+26,1,00:36,44,pass,Pass Complete,Colts,1,10,74,84,"{'Colts': 3, 'Panthers': 7}",10,10
+27,2,15:00,41,run,Run,Colts,1,10,84,94,"{'Colts': 3, 'Panthers': 7}",10,11
+28,2,14:19,47,pass,Pass Complete,Colts,1,10,94,25,"{'Colts': 10, 'Panthers': 7}",11,11
+29,2,13:32,55,pass,Pass Complete,Panthers,2,4,25,31,"{'Colts': 10, 'Panthers': 7}",6,11
+30,2,12:37,52,pass,Pass Complete,Panthers,3,1,31,34,"{'Colts': 10, 'Panthers': 7}",3,11
+31,2,11:45,30,run,Run,Panthers,1,10,34,36,"{'Colts': 10, 'Panthers': 7}",2,12
+32,2,11:15,41,pass,Pass Complete,Panthers,1,10,36,54,"{'Colts': 10, 'Panthers': 7}",18,10
+33,2,10:34,54,pass,Pass Complete,Panthers,2,10,54,54,"{'Colts': 10, 'Panthers': 7}",0,11
+34,2,09:40,36,run,Run,Panthers,3,3,54,61,"{'Colts': 10, 'Panthers': 7}",7,10
+35,2,09:04,47,run,Run,Panthers,1,10,61,66,"{'Colts': 10, 'Panthers': 7}",5,12
+36,2,08:17,49,run,Run,Panthers,2,7,66,69,"{'Colts': 10, 'Panthers': 7}",3,10
+37,2,07:28,45,run,Run,Panthers,3,4,69,72,"{'Colts': 10, 'Panthers': 7}",3,12
+38,2,06:43,32,run,Run,Panthers,4,4,72,72,"{'Colts': 10, 'Panthers': 7}",0,11
+39,2,06:11,6,kick,Field Goal Good,Panthers,1,10,72,25,"{'Colts': 10, 'Panthers': 10}",0,11
+40,2,06:05,36,run,Run,Colts,1,10,25,38,"{'Colts': 10, 'Panthers': 10}",13,11
+41,2,05:29,40,run,Run,Colts,2,5,38,43,"{'Colts': 10, 'Panthers': 10}",5,11
+42,2,04:49,41,pass,Pass Complete,Colts,1,10,43,55,"{'Colts': 10, 'Panthers': 10}",12,11
+43,2,04:08,37,pass,Pass Complete,Colts,2,1,55,64,"{'Colts': 10, 'Panthers': 10}",9,10
+44,2,03:31,32,run,Run,Colts,1,10,64,73,"{'Colts': 10, 'Panthers': 10}",9,22
+45,2,02:59,33,run,Run,Colts,2,7,73,76,"{'Colts': 10, 'Panthers': 10}",3,10
+46,2,02:26,42,pass,Pass Complete,Colts,1,10,76,91,"{'Colts': 10, 'Panthers': 10}",15,12
+47,2,01:44,9,pass,Pass Incomplete,Colts,2,10,91,91,"{'Colts': 10, 'Panthers': 10}",0,11
+48,2,01:35,37,pass,Pass Complete (Big Play),Colts,1,10,91,25,"{'Colts': 17, 'Panthers': 10}",41,11
+49,2,00:58,35,run,Run,Panthers,2,9,25,26,"{'Colts': 17, 'Panthers': 10}",1,10
+50,2,00:23,55,pass,Pass Complete,Panthers,3,1,26,34,"{'Colts': 17, 'Panthers': 10}",8,11
+51,3,15:00,52,pass,Pass Complete,Panthers,1,10,34,39,"{'Colts': 17, 'Panthers': 10}",5,12
+52,3,14:08,37,pass,Pass Complete,Panthers,2,2,39,47,"{'Colts': 17, 'Panthers': 10}",8,11
+53,3,13:31,6,pass,Pass Incomplete,Panthers,3,2,47,47,"{'Colts': 17, 'Panthers': 10}",0,11
+54,3,13:25,36,run,Run,Panthers,4,2,47,47,"{'Colts': 17, 'Panthers': 10}",0,12
+55,3,12:49,41,pass,Pass Complete,Panthers,1,10,47,53,"{'Colts': 17, 'Panthers': 10}",0,22
+56,3,12:08,42,run,Run,Colts,1,10,53,63,"{'Colts': 17, 'Panthers': 10}",10,10
+57,3,11:26,6,pass,Pass Incomplete,Colts,2,10,63,63,"{'Colts': 17, 'Panthers': 10}",0,11
+58,3,11:20,44,pass,Pass Complete,Colts,3,4,63,69,"{'Colts': 17, 'Panthers': 10}",6,10
+59,3,10:36,40,pass,Pass Complete,Colts,1,10,69,81,"{'Colts': 17, 'Panthers': 10}",12,11
+60,3,09:56,49,run,Run,Colts,2,9,81,82,"{'Colts': 17, 'Panthers': 10}",1,11
+61,3,09:07,33,run,Run,Colts,3,9,82,82,"{'Colts': 17, 'Panthers': 10}",0,12
+62,3,08:34,49,pass,Pass Complete,Colts,1,10,82,93,"{'Colts': 17, 'Panthers': 10}",11,11
+63,3,07:45,45,pass,Pass Complete,Colts,1,10,93,25,"{'Colts': 24, 'Panthers': 10}",13,11
+64,3,07:00,53,pass,Pass Complete (Big Play),Panthers,1,10,25,72,"{'Colts': 24, 'Panthers': 10}",47,10
+65,3,06:07,9,pass,Pass Incomplete,Panthers,2,10,72,72,"{'Colts': 24, 'Panthers': 10}",0,10
+66,3,05:58,41,pass,Pass Complete,Panthers,1,10,72,84,"{'Colts': 24, 'Panthers': 10}",12,11
+67,3,05:17,45,run,Run,Panthers,2,6,84,88,"{'Colts': 24, 'Panthers': 10}",4,11
+68,3,04:32,41,pass,Pass Complete (Big Play),Panthers,1,10,88,25,"{'Colts': 24, 'Panthers': 17}",40,11
+69,3,03:51,47,run,Run,Colts,2,4,25,31,"{'Colts': 24, 'Panthers': 17}",6,11
+70,3,03:04,37,pass,Pass Complete,Colts,1,10,31,38,"{'Colts': 24, 'Panthers': 17}",7,11
+71,3,02:27,5,pass,Pass Incomplete,Colts,2,10,38,38,"{'Colts': 24, 'Panthers': 17}",0,11
+72,3,02:22,47,run,Run,Colts,3,4,38,44,"{'Colts': 24, 'Panthers': 17}",6,11
+73,3,01:35,5,pass,Pass Incomplete,Colts,4,4,44,44,"{'Colts': 24, 'Panthers': 17}",0,11
+74,3,01:30,7,punt,Punt Touchback,Colts,1,10,44,20,"{'Colts': 24, 'Panthers': 17}",0,12
+75,3,01:23,52,pass,Pass Complete,Panthers,2,1,20,29,"{'Colts': 24, 'Panthers': 17}",9,11
+76,3,00:31,48,pass,Pass Complete,Panthers,1,10,29,42,"{'Colts': 24, 'Panthers': 17}",13,11
+77,4,15:00,51,pass,Pass Complete,Panthers,2,7,42,45,"{'Colts': 24, 'Panthers': 17}",3,10
+78,4,14:09,47,run,Run,Panthers,3,6,45,46,"{'Colts': 24, 'Panthers': 17}",1,11
+79,4,13:22,49,pass,Pass Complete,Panthers,4,2,46,50,"{'Colts': 24, 'Panthers': 17}",4,11
+80,4,12:33,32,run,Run,Panthers,1,10,50,55,"{'Colts': 24, 'Panthers': 17}",5,11
+81,4,12:01,31,run,Run,Panthers,2,9,55,56,"{'Colts': 24, 'Panthers': 17}",1,10
+82,4,11:30,49,pass,Pass Complete,Panthers,3,5,56,60,"{'Colts': 24, 'Panthers': 17}",4,12
+83,4,10:41,40,pass,Pass Complete,Panthers,1,10,60,67,"{'Colts': 24, 'Panthers': 17}",7,11
+84,4,10:01,8,pass,Pass Incomplete,Panthers,2,10,67,67,"{'Colts': 24, 'Panthers': 17}",0,10
+85,4,09:53,42,run,Run,Panthers,3,6,67,71,"{'Colts': 24, 'Panthers': 17}",4,10
+86,4,09:11,7,pass,Pass Incomplete,Panthers,4,6,71,71,"{'Colts': 24, 'Panthers': 17}",0,11
+87,4,09:04,9,kick,Field Goal Good,Panthers,1,10,71,25,"{'Colts': 24, 'Panthers': 20}",0,11
+88,4,08:55,8,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 24, 'Panthers': 20}",0,11
+89,4,08:47,9,pass,Pass Incomplete,Colts,3,10,25,25,"{'Colts': 24, 'Panthers': 20}",0,11
+90,4,08:38,7,pass,Pass Incomplete,Colts,4,10,25,25,"{'Colts': 24, 'Panthers': 20}",0,11
+91,4,08:31,10,punt,Punt Touchback,Colts,1,10,25,20,"{'Colts': 24, 'Panthers': 20}",0,11
+92,4,08:21,44,pass,Pass Complete,Panthers,2,1,20,29,"{'Colts': 24, 'Panthers': 20}",9,10
+93,4,07:37,47,run,Run,Panthers,1,10,29,31,"{'Colts': 24, 'Panthers': 20}",2,12
+94,4,06:50,47,run,Run,Panthers,2,4,31,37,"{'Colts': 24, 'Panthers': 20}",6,11
+95,4,06:03,49,pass,Pass Complete (Big Play),Panthers,1,10,37,79,"{'Colts': 24, 'Panthers': 20}",42,11
+96,4,05:14,36,run,Run,Panthers,2,9,79,80,"{'Colts': 24, 'Panthers': 20}",1,11
+97,4,04:38,37,pass,Pass Complete,Panthers,3,1,80,88,"{'Colts': 24, 'Panthers': 20}",8,12
+98,4,04:01,41,run,Run,Panthers,1,10,88,91,"{'Colts': 24, 'Panthers': 20}",3,12
+99,4,03:20,52,pass,Pass Complete,Panthers,2,2,91,99,"{'Colts': 24, 'Panthers': 20}",8,11
+100,4,02:28,43,run,Run,Panthers,1,10,99,25,"{'Colts': 24, 'Panthers': 27}",5,11
+101,4,01:45,37,pass,Pass Complete,Colts,2,10,25,25,"{'Colts': 24, 'Panthers': 27}",0,11
+102,4,01:08,39,run,Run,Colts,3,6,25,29,"{'Colts': 24, 'Panthers': 27}",4,11
+103,4,00:29,46,run,Run,Colts,1,10,29,35,"{'Colts': 24, 'Panthers': 27}",6,11

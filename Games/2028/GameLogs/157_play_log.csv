@@ -1,0 +1,108 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,pass,Pass Complete,Broncos,2,4,25,31,"{'Broncos': 0, 'Seahawks': 0}",6,11
+2,1,14:19,38,pass,Pass Complete,Broncos,1,10,31,35,"{'Broncos': 0, 'Seahawks': 0}",4,11
+3,1,13:41,8,pass,Pass Incomplete,Broncos,2,10,35,35,"{'Broncos': 0, 'Seahawks': 0}",0,11
+4,1,13:33,47,run,Run,Broncos,3,3,35,42,"{'Broncos': 0, 'Seahawks': 0}",7,11
+5,1,12:46,46,run,Run,Broncos,1,10,42,46,"{'Broncos': 0, 'Seahawks': 0}",4,22
+6,1,12:00,34,run,Run,Broncos,2,6,46,50,"{'Broncos': 0, 'Seahawks': 0}",4,10
+7,1,11:26,41,run,Run,Broncos,1,10,50,58,"{'Broncos': 0, 'Seahawks': 0}",8,11
+8,1,10:45,39,run,Run,Broncos,2,8,58,60,"{'Broncos': 0, 'Seahawks': 0}",2,11
+9,1,10:06,10,pass,Pass Incomplete,Broncos,3,8,60,60,"{'Broncos': 0, 'Seahawks': 0}",0,11
+10,1,09:56,52,pass,Pass Complete,Broncos,1,10,60,70,"{'Broncos': 0, 'Seahawks': 0}",10,11
+11,1,09:04,48,run,Run,Broncos,2,9,70,71,"{'Broncos': 0, 'Seahawks': 0}",1,11
+12,1,08:16,44,run,Run,Broncos,3,3,71,77,"{'Broncos': 0, 'Seahawks': 0}",6,11
+13,1,07:32,44,run,Run,Broncos,4,2,77,78,"{'Broncos': 0, 'Seahawks': 0}",1,11
+14,1,06:48,30,run,Run,Broncos,1,10,78,80,"{'Broncos': 0, 'Seahawks': 0}",2,11
+15,1,06:18,40,pass,Pass Complete,Broncos,1,10,80,91,"{'Broncos': 0, 'Seahawks': 0}",11,11
+16,1,05:38,38,pass,Pass Complete,Broncos,2,5,91,96,"{'Broncos': 0, 'Seahawks': 0}",5,11
+17,1,05:00,38,pass,Pass Complete,Broncos,3,2,96,99,"{'Broncos': 0, 'Seahawks': 0}",3,12
+18,1,04:22,50,run,Run,Broncos,1,10,99,25,"{'Broncos': 7, 'Seahawks': 0}",9,22
+19,1,03:32,43,run,Run,Seahawks,2,8,25,27,"{'Broncos': 7, 'Seahawks': 0}",2,11
+20,1,02:49,34,run,Run,Seahawks,3,3,27,32,"{'Broncos': 7, 'Seahawks': 0}",5,11
+21,1,02:15,49,pass,Pass Complete,Seahawks,1,10,32,38,"{'Broncos': 7, 'Seahawks': 0}",6,11
+22,1,01:26,54,pass,Pass Complete,Seahawks,1,10,38,48,"{'Broncos': 7, 'Seahawks': 0}",10,10
+23,1,00:32,36,run,Run,Seahawks,2,8,48,50,"{'Broncos': 7, 'Seahawks': 0}",2,11
+24,2,15:00,52,pass,Pass Complete,Seahawks,3,8,50,50,"{'Broncos': 7, 'Seahawks': 0}",0,11
+25,2,14:08,7,pass,Pass Incomplete,Seahawks,4,8,50,50,"{'Broncos': 7, 'Seahawks': 0}",0,11
+26,2,14:01,9,punt,Punt Touchback,Seahawks,1,10,50,20,"{'Broncos': 7, 'Seahawks': 0}",0,12
+27,2,13:52,36,run,Run,Broncos,2,6,20,24,"{'Broncos': 7, 'Seahawks': 0}",4,10
+28,2,13:16,37,pass,Pass Complete (Big Play),Broncos,1,10,24,49,"{'Broncos': 7, 'Seahawks': 0}",25,11
+29,2,12:39,55,pass,Pass Complete,Broncos,2,2,49,57,"{'Broncos': 7, 'Seahawks': 0}",8,11
+30,2,11:44,6,pass,Pass Incomplete,Broncos,3,2,57,57,"{'Broncos': 7, 'Seahawks': 0}",0,11
+31,2,11:38,5,pass,Pass Incomplete,Broncos,4,2,57,57,"{'Broncos': 7, 'Seahawks': 0}",0,22
+32,2,11:33,52,pass,Pass Complete,Broncos,1,10,57,70,"{'Broncos': 7, 'Seahawks': 0}",13,11
+33,2,10:41,35,pass,Pass Complete,Broncos,1,10,70,84,"{'Broncos': 7, 'Seahawks': 0}",14,11
+34,2,10:06,43,pass,Pass Complete,Broncos,1,10,84,96,"{'Broncos': 7, 'Seahawks': 0}",12,11
+35,2,09:23,44,run,Run,Broncos,1,10,96,25,"{'Broncos': 14, 'Seahawks': 0}",5,11
+36,2,08:39,31,run,Run,Seahawks,2,10,25,25,"{'Broncos': 14, 'Seahawks': 0}",0,11
+37,2,08:08,41,pass,Pass Complete,Seahawks,3,6,25,29,"{'Broncos': 14, 'Seahawks': 0}",4,10
+38,2,07:27,34,run,Run,Seahawks,1,10,29,35,"{'Broncos': 14, 'Seahawks': 0}",6,12
+39,2,06:53,43,pass,Pass Complete,Seahawks,2,7,35,38,"{'Broncos': 14, 'Seahawks': 0}",3,11
+40,2,06:10,8,pass,Pass Incomplete,Seahawks,3,7,38,38,"{'Broncos': 14, 'Seahawks': 0}",0,12
+41,2,06:02,31,run,Run,Seahawks,4,6,38,39,"{'Broncos': 14, 'Seahawks': 0}",1,12
+42,2,05:31,8,punt,Punt Touchback,Seahawks,1,10,39,20,"{'Broncos': 14, 'Seahawks': 0}",0,11
+43,2,05:23,34,run,Run,Broncos,2,8,20,22,"{'Broncos': 14, 'Seahawks': 0}",2,10
+44,2,04:49,52,pass,Pass Complete,Broncos,1,10,22,31,"{'Broncos': 14, 'Seahawks': 0}",9,12
+45,2,03:57,7,pass,Pass Incomplete,Broncos,2,10,31,31,"{'Broncos': 14, 'Seahawks': 0}",0,11
+46,2,03:50,32,run,Run,Broncos,3,5,31,36,"{'Broncos': 14, 'Seahawks': 0}",5,10
+47,2,03:18,40,pass,Pass Complete,Broncos,4,5,36,36,"{'Broncos': 14, 'Seahawks': 0}",0,11
+48,2,02:38,6,punt,Punt Touchback,Broncos,1,10,36,20,"{'Broncos': 14, 'Seahawks': 0}",0,12
+49,2,02:32,44,run,Run,Seahawks,2,9,20,21,"{'Broncos': 14, 'Seahawks': 0}",1,11
+50,2,01:48,48,run,Run,Seahawks,3,7,21,23,"{'Broncos': 14, 'Seahawks': 0}",2,11
+51,2,01:00,35,pass,Pass Complete,Seahawks,4,5,23,25,"{'Broncos': 14, 'Seahawks': 0}",2,11
+52,2,00:25,8,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Broncos': 14, 'Seahawks': 0}",0,11
+53,2,00:17,34,run,Run,Broncos,2,3,20,27,"{'Broncos': 14, 'Seahawks': 0}",7,11
+54,3,15:00,45,run,Run,Broncos,1,10,27,33,"{'Broncos': 14, 'Seahawks': 0}",6,11
+55,3,14:15,36,run,Run,Broncos,2,5,33,38,"{'Broncos': 14, 'Seahawks': 0}",5,11
+56,3,13:39,9,pass,Pass Incomplete,Broncos,3,5,38,38,"{'Broncos': 14, 'Seahawks': 0}",0,11
+57,3,13:30,6,pass,Pass Incomplete,Broncos,4,5,38,38,"{'Broncos': 14, 'Seahawks': 0}",0,11
+58,3,13:24,10,punt,Punt Touchback,Broncos,1,10,38,20,"{'Broncos': 14, 'Seahawks': 0}",0,11
+59,3,13:14,47,pass,Pass Complete,Seahawks,2,5,20,25,"{'Broncos': 14, 'Seahawks': 0}",5,11
+60,3,12:27,42,run,Run,Seahawks,1,10,25,37,"{'Broncos': 14, 'Seahawks': 0}",12,11
+61,3,11:45,7,pass,Pass Incomplete,Seahawks,2,10,37,37,"{'Broncos': 14, 'Seahawks': 0}",0,11
+62,3,11:38,40,pass,Pass Complete,Seahawks,1,10,37,52,"{'Broncos': 14, 'Seahawks': 0}",15,11
+63,3,10:58,6,pass,Pass Incomplete,Seahawks,2,10,52,52,"{'Broncos': 14, 'Seahawks': 0}",0,11
+64,3,10:52,33,run,Run,Seahawks,3,9,52,53,"{'Broncos': 14, 'Seahawks': 0}",1,11
+65,3,10:19,46,run,Run,Seahawks,4,3,53,59,"{'Broncos': 14, 'Seahawks': 0}",6,11
+66,3,09:33,9,kick,Field Goal Good,Seahawks,1,10,59,25,"{'Broncos': 14, 'Seahawks': 3}",0,12
+67,3,09:24,44,pass,Pass Complete,Broncos,2,7,25,28,"{'Broncos': 14, 'Seahawks': 3}",3,11
+68,3,08:40,6,pass,Pass Incomplete,Broncos,3,7,28,28,"{'Broncos': 14, 'Seahawks': 3}",0,11
+69,3,08:34,41,pass,Pass Complete,Broncos,1,10,28,37,"{'Broncos': 14, 'Seahawks': 3}",9,11
+70,3,07:53,39,run,Run,Broncos,2,4,37,43,"{'Broncos': 14, 'Seahawks': 3}",6,11
+71,3,07:14,7,pass,Pass Incomplete,Broncos,3,4,43,43,"{'Broncos': 14, 'Seahawks': 3}",0,11
+72,3,07:07,36,run,Run,Broncos,4,3,43,44,"{'Broncos': 14, 'Seahawks': 3}",1,11
+73,3,06:31,9,punt,Punt Touchback,Broncos,1,10,44,20,"{'Broncos': 14, 'Seahawks': 3}",0,12
+74,3,06:22,6,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Broncos': 14, 'Seahawks': 3}",0,11
+75,3,06:16,39,run,Run,Seahawks,3,2,20,28,"{'Broncos': 14, 'Seahawks': 3}",8,11
+76,3,05:37,45,pass,Pass Complete,Seahawks,4,2,28,28,"{'Broncos': 14, 'Seahawks': 3}",0,11
+77,3,04:52,39,pass,Pass Complete,Seahawks,1,10,28,72,"{'Broncos': 14, 'Seahawks': 3}",0,22
+78,3,04:13,53,pass,Pass Complete,Broncos,2,2,72,80,"{'Broncos': 14, 'Seahawks': 3}",8,11
+79,3,03:20,7,pass,Pass Incomplete,Broncos,3,2,80,80,"{'Broncos': 14, 'Seahawks': 3}",0,12
+80,3,03:13,43,pass,Pass Complete,Broncos,1,10,80,89,"{'Broncos': 14, 'Seahawks': 3}",9,12
+81,3,02:30,38,run,Run,Broncos,2,6,89,93,"{'Broncos': 14, 'Seahawks': 3}",4,11
+82,3,01:52,50,run,Run,Broncos,3,4,93,95,"{'Broncos': 14, 'Seahawks': 3}",2,11
+83,3,01:02,35,pass,Pass Complete,Broncos,1,10,95,25,"{'Broncos': 21, 'Seahawks': 3}",12,11
+84,3,00:27,49,pass,Pass Complete,Seahawks,2,4,25,31,"{'Broncos': 21, 'Seahawks': 3}",6,11
+85,4,15:00,37,pass,Pass Complete,Seahawks,1,10,31,35,"{'Broncos': 21, 'Seahawks': 3}",4,11
+86,4,14:23,46,pass,Pass Complete,Seahawks,2,5,35,40,"{'Broncos': 21, 'Seahawks': 3}",5,11
+87,4,13:37,52,pass,Pass Complete,Seahawks,1,10,40,47,"{'Broncos': 21, 'Seahawks': 3}",7,12
+88,4,12:45,33,run,Run,Seahawks,2,5,47,52,"{'Broncos': 21, 'Seahawks': 3}",5,10
+89,4,12:12,48,run,Run,Seahawks,1,10,52,57,"{'Broncos': 21, 'Seahawks': 3}",5,12
+90,4,11:24,50,pass,Pass Complete,Seahawks,2,10,57,57,"{'Broncos': 21, 'Seahawks': 3}",0,11
+91,4,10:34,8,pass,Pass Incomplete,Seahawks,3,10,57,57,"{'Broncos': 21, 'Seahawks': 3}",0,11
+92,4,10:26,46,run,Run,Seahawks,4,2,57,65,"{'Broncos': 21, 'Seahawks': 3}",8,10
+93,4,09:40,38,run,Run,Seahawks,1,10,65,75,"{'Broncos': 21, 'Seahawks': 3}",10,11
+94,4,09:02,35,run,Run,Seahawks,2,6,75,79,"{'Broncos': 21, 'Seahawks': 3}",4,10
+95,4,08:27,38,run,Run,Seahawks,3,1,79,84,"{'Broncos': 21, 'Seahawks': 3}",5,11
+96,4,07:49,51,pass,Pass Complete,Seahawks,1,10,84,97,"{'Broncos': 21, 'Seahawks': 3}",13,22
+97,4,06:58,30,run,Run,Seahawks,1,10,97,25,"{'Broncos': 21, 'Seahawks': 10}",3,11
+98,4,06:28,42,pass,Pass Complete,Broncos,1,10,25,36,"{'Broncos': 21, 'Seahawks': 10}",11,10
+99,4,05:46,40,pass,Pass Complete,Broncos,2,8,36,38,"{'Broncos': 21, 'Seahawks': 10}",2,11
+100,4,05:06,53,pass,Pass Complete,Broncos,3,1,38,45,"{'Broncos': 21, 'Seahawks': 10}",7,11
+101,4,04:13,37,run,Run,Broncos,1,10,45,46,"{'Broncos': 21, 'Seahawks': 10}",1,11
+102,4,03:36,47,pass,Pass Complete (Big Play),Broncos,1,10,46,85,"{'Broncos': 21, 'Seahawks': 10}",39,10
+103,4,02:49,41,pass,Pass Complete,Broncos,2,4,85,91,"{'Broncos': 21, 'Seahawks': 10}",6,10
+104,4,02:08,37,pass,Pass Complete,Broncos,1,10,91,98,"{'Broncos': 21, 'Seahawks': 10}",7,11
+105,4,01:31,35,pass,Pass Complete,Broncos,1,10,98,25,"{'Broncos': 28, 'Seahawks': 10}",11,11
+106,4,00:56,52,pass,Pass Complete,Seahawks,1,10,25,35,"{'Broncos': 28, 'Seahawks': 10}",10,11
+107,4,00:04,34,run,Run,Seahawks,2,11,35,34,"{'Broncos': 28, 'Seahawks': 10}",-1,11

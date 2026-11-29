@@ -1,3 +1,4 @@
+from utils.names import SURNAMES, FIRSTNAMES
 import pandas
 import numpy
 import random
@@ -10,13 +11,11 @@ def main():
     types = ["Shutdown","Run Support","Cover 3","Balanced"]
     for j in range(0,50):
 
-        sn = pandas.read_csv("C:\\Users\\adrie\\OneDrive\\Bureau\\draft\\utils\\surnames.csv", header = None)
-        i = random.randint(0, sn.shape[0])
-        last_name = sn.loc[i,0]
+        i = random.randint(0, len(SURNAMES)-1)
+        last_name = SURNAMES[i]
 
-        fn = pandas.read_csv("C:\\Users\\adrie\\OneDrive\\Bureau\\draft\\utils\\firstnames.csv", header = None)
-        i = random.randint(0, fn.shape[0]-1)
-        first_name = fn.loc[i,0]
+        i = random.randint(0, len(FIRSTNAMES)-1)
+        first_name = FIRSTNAMES[i]
         name = last_name + "  " + first_name
         type = types[random.randint(0, 3)]
 
