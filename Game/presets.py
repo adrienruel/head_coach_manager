@@ -21,6 +21,8 @@ BACKUP_DIR = "Game/backups"
 SAVE_PATH = "Game/save.json"
 DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
 BASE, READY, AUTOSAVE = "base", "ready", "autosave"
+# fichiers d'état d'une partie : s'ils sont absents du preset (créé avant leur existence), ils doivent disparaître à la restauration
+STATE_FILES = ["Rosters/roster_flags.csv", "Rosters/depth_chart.csv", "Players/player_status.csv", "Players/retired_players.csv"]
 
 
 def _force_remove(function, path, _excinfo):
@@ -143,6 +145,14 @@ def restore(name):
         os.makedirs(folder, exist_ok=True)
         for f in _csvs(data):
             _copy_file(os.path.join(data, f), os.path.join(folder, f))
+    for path in STATE_FILES:                                  # état de la partie absent du preset : repart de zéro
+        folder, name = os.path.split(path)
+        if os.path.exists(path) and not os.path.exists(os.path.join(src, "data", folder, name)):
+            try:
+                os.chmod(path, stat.S_IWRITE)
+                os.remove(path)
+            except OSError:
+                pass
     # les résultats de saison "du futur" par rapport au preset n'ont plus de sens
     year = meta.get("year")
     if year and os.path.isdir("Games"):
@@ -153,6 +163,7 @@ def restore(name):
     if os.path.isdir(games):
         for d in os.listdir(games):
             shutil.copytree(os.path.join(games, d), os.path.join("Games", d), dirs_exist_ok=True)
+            os.makedirs(os.path.join("Games", d, "GameLogs"), exist_ok=True)      # les journaux de match ne sont pas copiés
     return _read_json(os.path.join(src, "save.json"))
 
 

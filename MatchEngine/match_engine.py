@@ -63,12 +63,17 @@ class Config:
     # passe complétée). L'avantage brut d'une unité est recentré sur la moyenne de la ligue (mesurée sur 40 matchs) :
     # sans cela les courses rapportaient ~12 yards et les passes ~4 (les notes de passe/course ne sont pas à la même échelle).
     ADVANTAGE_CENTER = {"run": 11.64, "pass": -21.75}
-    RUN_BASE_YARDS = 4.8
+    RUN_BASE_YARDS = 5.5
     RUN_ADVANTAGE_SLOPE = 0.30
     PASS_BASE_COMPLETION = 0.66
     PASS_COMPLETION_SLOPE = 0.012
-    PASS_BASE_YARDS = 7.5
+    PASS_BASE_YARDS = 9.6
     PASS_YARDS_SLOPE = 0.35
+    # Événements : sacks (~6,5 % des dos de passe), interceptions (~2,3 %), fumbles perdus (~0,7 % des courses), pénalités (~6 %)
+    SACK_RATE, SACK_SLOPE = 0.065, -0.002
+    INTERCEPTION_SHARE = 0.07            # part des passes non complétées interceptées
+    FUMBLE_LOST_RATE = 0.012
+    PENALTY_RATE = 0.05
 
     # Positions par unité
     OFFENSIVE_POSITIONS = ["QB", "RB", "WR", "TE", "OL"]
@@ -331,7 +336,7 @@ class MatchEngine:
             time_elapsed = random.randint(5, 10)
         elif play_type == 'run':
             time_elapsed = random.randint(30, 50)
-        elif 'Incomplete' in result:
+        elif 'Incomplete' in result or 'Penalty' in result:
             time_elapsed = random.randint(5, 10)
         else:
             time_elapsed = random.randint(35, 55)
@@ -440,10 +445,15 @@ class MatchEngine:
         base_yards = Config.RUN_BASE_YARDS + off_advantage * Config.RUN_ADVANTAGE_SLOPE
         yards_gained = int(random.gauss(base_yards, 3.3))  # Variance augmentée de 3.2 à 3.3
         yards_gained = max(-2, yards_gained)
+        if random.random() < Config.FUMBLE_LOST_RATE:
+            return yards_gained, 'Run Fumble Lost'
         return yards_gained, 'Run'
     
     def simulate_pass_play(self, off_advantage: float) -> Tuple[int, str]:
         """Simule un jeu de passe"""
+        sack_rate = max(0.02, min(0.12, Config.SACK_RATE + off_advantage * Config.SACK_SLOPE))
+        if random.random() < sack_rate:
+            return -random.randint(3, 9), 'Sack'
         completion_rate = Config.PASS_BASE_COMPLETION + (off_advantage * Config.PASS_COMPLETION_SLOPE)
         completion_rate = max(0.45, min(0.80, completion_rate))
         
@@ -458,6 +468,8 @@ class MatchEngine:
                 return yards_gained, 'Pass Complete (Big Play)'
             else:
                 return yards_gained, 'Pass Complete'
+        elif random.random() < Config.INTERCEPTION_SHARE - off_advantage * 0.002:
+            return 0, 'Pass Intercepted'
         else:
             return 0, 'Pass Incomplete'
     
@@ -519,7 +531,7 @@ class MatchEngine:
     # ========================================
 
     STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td",
-                   "targets", "rec", "rec_yds", "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds"]
+                   "targets", "rec", "rec_yds", "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
 
     def _bump(self, row, **amounts):
         entry = self.stats.setdefault(row["player_id"], {"team": row["Team"], "name": row["name"], "position": row["position"],
@@ -540,13 +552,26 @@ class MatchEngine:
         off = self._field(offense.name, True, personnel)
         dfn = self._field(defense.name, False, personnel)
         credited = min(yards, 100 - start_yardline)                  # une action ne rapporte pas de yards après l'en-but
+        if result == 'Sack':
+            rusher = self._pick(dfn[dfn["position"].isin(["DL", "LB"])], ("pass_rush_technique", "pass_rush_strength"))
+            if rusher is not None:
+                self._bump(rusher, sacks=1)
+            return
+        if result == 'Pass Intercepted':
+            qb = self._pick(off[off["position"] == "QB"], ("accuracy",))
+            if qb is not None:
+                self._bump(qb, pass_att=1, int_thrown=1)
+            taker = self._pick(dfn[dfn["position"].isin(["CB", "S", "LB"])], ("zone_coverage", "man_coverage"))
+            if taker is not None:
+                self._bump(taker, ints=1)
+            return
         tackler = self._pick(dfn[dfn["position"].isin(["LB", "S", "DL", "CB"])], ("tackle",))
         if play_type == 'run':
             runner = self._pick(off[off["position"] == "RB"], ("speed", "vision", "trucking"))
             if runner is None:
                 runner = self._pick(off[off["position"].isin(["QB", "WR"])], ("speed",))
             if runner is not None:
-                self._bump(runner, rush_att=1, rush_yds=credited, rush_td=int(touchdown))
+                self._bump(runner, rush_att=1, rush_yds=credited, rush_td=int(touchdown), fumbles_lost=int('Fumble' in result))
         elif play_type == 'pass':
             qb = self._pick(off[off["position"] == "QB"], ("accuracy",))
             target = self._pick(off[off["position"].isin(["WR", "TE", "RB"])], ("route running", "catching"))
@@ -596,6 +621,18 @@ class MatchEngine:
         yards_gained = 0
         result = ''
         
+        # Pénalité avant l'action : le jeu est rejoué (répétition du down)
+        if play_type in ('run', 'pass') and random.random() < Config.PENALTY_RATE:
+            on_offense = random.random() < 0.5
+            gain = -10 if on_offense else 5
+            self.yardline = max(1, min(99, self.yardline + gain))
+            self.distance = self.distance - gain if on_offense else max(1, self.distance - gain)
+            result = 'Penalty (Offense)' if on_offense else 'Penalty (Defense)'
+            time_elapsed = self.advance_clock(play_type, result)
+            self._log_play(play_id, quarter, time_before_play, time_elapsed, play_type, result, offense.name,
+                           start_field_position, gain, personnel)
+            return
+        
         # Exécution selon le type de jeu
         if play_type == 'run':
             off_advantage = self.calculate_offense_advantage('run', personnel)
@@ -632,6 +669,15 @@ class MatchEngine:
         self.distance -= yards_gained
         self._credit(play_type, result, yards_gained, start_yardline, personnel, offense, defense, self.yardline >= 100)
         time_elapsed = self.advance_clock(play_type, result)
+        
+        # Revirement : le ballon change de camp à l'endroit de la perte (sauf si l'action a donné un touchdown)
+        if result in ('Pass Intercepted', 'Run Fumble Lost') and self.yardline < 100:
+            spot = max(1, min(99, 100 - self.yardline))
+            self.change_possession()
+            self.reset_position(spot)
+            self._log_play(play_id, quarter, time_before_play, time_elapsed, play_type, result, offense.name,
+                          start_field_position, yards_gained, personnel)
+            return
         
         # Vérification des scores et situations
         self._check_scoring_situations(offense, defense, result)

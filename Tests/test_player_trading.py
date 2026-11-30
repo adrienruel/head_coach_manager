@@ -182,5 +182,36 @@ class ReplacementLevel(unittest.TestCase):
         self.assertEqual(out["K"], PT.DEFAULT_REPLACEMENT)
 
 
+
+class LeagueBlock(unittest.TestCase):
+    MIN = 1_000_000
+
+    def player(self, **kw):
+        base = {"position": "WR", "age": 26, "years": 3, "salary": 5_000_000, "ask": 5_000_000, "refuses": False,
+                "injured_weeks": 0, "locked": False}
+        return {**base, **kw}
+
+    def test_refusal_to_extend_makes_a_player_available(self):
+        self.assertIn("refuses", PT.block_reasons(self.player(refuses=True, years=1), 0, "balanced", 0.8, self.MIN))
+
+    def test_first_backup_with_value_is_surplus_but_a_starter_is_not(self):
+        self.assertIn("surplus", PT.block_reasons(self.player(), 3, "balanced", 0.8, self.MIN))      # 4e WR (3 titulaires)
+        self.assertEqual(PT.block_reasons(self.player(), 0, "balanced", 0.8, self.MIN), [])
+        self.assertEqual(PT.block_reasons(self.player(), 6, "balanced", 0.8, self.MIN), [])          # fond de banc
+
+    def test_rebuilding_team_sells_veterans_win_now_sells_young_backups(self):
+        self.assertIn("rebuild", PT.block_reasons(self.player(age=31), 0, "rebuild", 0.8, self.MIN))
+        self.assertNotIn("rebuild", PT.block_reasons(self.player(age=31), 0, "win_now", 0.8, self.MIN))
+        self.assertIn("win_now_young", PT.block_reasons(self.player(age=23), 4, "win_now", 0.8, self.MIN))
+
+    def test_cap_pressure_targets_overpaid_players_and_long_injuries_count(self):
+        overpaid = self.player(salary=9_000_000, ask=5_000_000)
+        self.assertIn("cap", PT.block_reasons(overpaid, 0, "balanced", 0.99, self.MIN))
+        self.assertNotIn("cap", PT.block_reasons(overpaid, 0, "balanced", 0.80, self.MIN))
+        self.assertIn("injured", PT.block_reasons(self.player(injured_weeks=8), 0, "balanced", 0.8, self.MIN))
+
+    def test_locked_players_are_never_available(self):
+        self.assertEqual(PT.block_reasons(self.player(refuses=True, locked=True), 0, "rebuild", 1.0, self.MIN), [])
+
 if __name__ == "__main__":
     unittest.main()

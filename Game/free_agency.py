@@ -120,6 +120,7 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
         price = float(min(winner["max"], round(price, -3)))
         if winner["team"] != user_team:
             st = teams[winner["team"]]
+            price = float(max(p["asking"] * 0.95, round(price * st.get("neg_factor", 1.0), -3)))   # un bon négociateur signe sous le prix
             st["cap_room"] -= price
             st["size"] += 1
             st["counts"][pos] = st["counts"].get(pos, 0) + 1

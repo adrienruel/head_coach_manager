@@ -9,9 +9,10 @@ import zlib
 import numpy as np
 import pandas as pd
 
+from Game import economy, gm
 from Game import player_trading as PT
 from Game import season, team_mode, trade_windows
-from Game.core import (OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
+from Game.core import (team_cap, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
 from Game.season import season_progress
 
 
@@ -38,6 +39,7 @@ class TradeContext:
         self.free = ratings[~ratings["player_id"].isin(rt["player"])]
         self.eval = pd.read_csv("Teams/team_players_evaluation.csv")
         self.philosophy = pd.read_csv("Teams/draft_philosophy.csv").set_index("Team")
+        self.gms = gm.by_team()                                     # GM de chaque équipe IA (négociation, trading)
         dc = pd.read_csv("Rosters/draft_capital.csv")
         self.capital = trading.refresh_future_values(dc, save["year"], pd.read_csv("Draft/picks_value.csv"))
         self.trading = trading
@@ -140,6 +142,11 @@ class TradeContext:
         ti = self.teams.index(team)
         return float(self.ct[self.ct["Team"] == ti]["Offer"].sum())      # salaires + masse salariale morte
 
+    def trading_skill(self, team):
+        """Talent de son GM en échanges (50 sans GM : équipe moyenne)."""
+        g = self.gms.get(team)
+        return float(g["trading"]) if g else 50.0
+
     def picks(self, team):
         """
         Picks détenus, avec leur valeur : ceux de la draft en cours (position connue) et ceux des années suivantes.
@@ -209,8 +216,10 @@ def trade_overview(save, other):
         p["their_value"] = p["owner_cost"]
     win = trade_windows.window(save["phase"], int(save.get("week", 0)))
     modes = ctx.modes()
-    return {"team": them, "allowed": win["open"], "window": win, "cap": save["cap"],
+    return {"team": them, "allowed": win["open"], "window": win, "cap": team_cap(save, me), "their_cap": team_cap(save, them),
             "their_mode": modes[them], "my_mode": modes[me],
+            "their_gm": ({"name": ctx.gms[them]["name"], "negotiation": int(ctx.gms[them]["negotiation"]), "trading": int(ctx.gms[them]["trading"])}
+                         if them in ctx.gms else None),
             "my_payroll": ctx.payroll(me), "their_payroll": ctx.payroll(them),
             "mine": sorted(mine, key=lambda r: (r["position"], -r["grade"])),
             "theirs": sorted(theirs, key=lambda r: (r["position"], -r["grade"])),
@@ -269,11 +278,10 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     ai = ctx.side(other, give, get, give_picks, get_picks)
     mine = ctx.side(me, get, give, get_picks, give_picks)
     issues = []
-    cap = save["cap"]
     out_me, in_me = pl.loc[list(give), "salary"].sum(), pl.loc[list(get), "salary"].sum()
-    if ctx.payroll(me) - out_me + in_me > cap:
+    if ctx.payroll(me) - out_me + in_me > team_cap(save, me):
         issues.append("Votre masse salariale dépasserait le plafond.")
-    if ctx.payroll(other) - in_me + out_me > cap:
+    if ctx.payroll(other) - in_me + out_me > team_cap(save, other):
         issues.append("La masse salariale de l'équipe adverse dépasserait le plafond.")
     n_me = int((pl["team"] == mi).sum()) - len(give) + len(get)
     n_other = int((pl["team"] == oi).sum()) - len(get) + len(give)
@@ -282,8 +290,9 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     if save["phase"] == "season":
         # en saison votre effectif doit rester jouable ; l'IA ajuste le sien (signatures/coupes) après l'échange
         issues += _season_roster_issues(ctx, mi, give, get)
-    accepted = PT.ai_accepts(ai) and not issues
-    shortfall = max(0.0, PT.AI_MIN_GAIN + PT.AI_MARGIN * ai["given"] - ai["delta"])
+    skill = ctx.trading_skill(other)
+    accepted = PT.ai_accepts(ai, skill) and not issues
+    shortfall = max(0.0, PT.required_gain(ai["given"], skill) - ai["delta"])
     return {"accepted": bool(accepted), "issues": issues, "ai": ai, "me": mine, "shortfall": round(shortfall),
             "reason": ("" if accepted else (issues[0] if issues else
                        f"Les {other} refusent : il leur manque environ {round(shortfall)} points de valeur."))}
@@ -372,7 +381,7 @@ def _best_picks(ctx, team, limit):
 def _can_afford(ctx, save, team, incoming_salary, outgoing_salary=0.0):
     ti = ctx.teams.index(team)
     size = int((ctx.players["team"] == ti).sum())
-    return ctx.payroll(team) - outgoing_salary + incoming_salary <= save["cap"] and size < OFFSEASON_ROSTER_LIMIT
+    return ctx.payroll(team) - outgoing_salary + incoming_salary <= team_cap(save, team) and size < OFFSEASON_ROSTER_LIMIT
 
 
 def offer_for_player(ctx, save, team, player_id):
@@ -382,12 +391,12 @@ def offer_for_player(ctx, save, team, player_id):
         return None
     d0 = ctx.side(team, [player_id], [])["delta"]
     mode = ctx.modes()[team]["mode"]
-    limit = PT.payable_limit(d0, team_mode.pick_multiplier(mode)) * 0.98
+    limit = PT.payable_limit(d0, team_mode.pick_multiplier(mode), ctx.trading_skill(team)) * 0.98
     best = _best_picks(ctx, team, limit)
     if best is None:
         return None
     keys, labels, total = best
-    if not PT.ai_accepts(ctx.side(team, [player_id], [], pick_out_keys=keys)):
+    if not PT.ai_accepts(ctx.side(team, [player_id], [], pick_out_keys=keys), ctx.trading_skill(team)):
         return None
     return {"team": team, "mode": ctx.modes()[team]["label"], "picks": keys, "labels": labels, "value": round(total)}
 
@@ -438,6 +447,44 @@ def trade_offers(save, max_per_player=3):
     return out
 
 
+def league_block(save, limit=60):
+    """
+    Joueurs rendus disponibles par les équipes IA (refus de prolonger, surplus, reconstruction, plafond, blessure...), triés
+    par ce qu'ils vous apporteraient. Chaque ligne indique l'équipe, son mode, les raisons et la valeur pour vous.
+    """
+    win = trade_windows.window(save["phase"], int(save.get("week", 0)))
+    if not win["open"]:
+        return {"window": win, "players": []}
+    ctx = TradeContext(save)
+    me = save["team"]
+    my_roster, my_repl = ctx.roster(me), ctx.replacement(me)
+    minimum = economy.min_salary(save["year"])
+    modes = ctx.modes()
+    rows = []
+    for team in ctx.teams:
+        if team == me:
+            continue
+        roster = ctx.roster(team)
+        ranks = {}
+        for pos in {p["position"] for p in roster}:
+            for i, p in enumerate(sorted((x for x in roster if x["position"] == pos), key=lambda x: -x["grade"])):
+                ranks[p["player_id"]] = i
+        ratio = ctx.payroll(team) / team_cap(save, team)
+        for p in roster:
+            reasons = PT.block_reasons(p, ranks[p["player_id"]], modes[team]["mode"], ratio, minimum)
+            if reasons:
+                rows.append((team, p, reasons))
+    out = []
+    for team, p, reasons in rows:
+        mine_view = {**p, "grade": ctx.team_eval(me).get(p["player_id"], p["grade"])}
+        gain = PT.trade_delta(my_roster, [mine_view], [], my_repl)["delta"]
+        out.append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"], "grade": round(p["grade"], 1),
+                    "my_grade": round(float(mine_view["grade"]), 1), "salary": p["salary"], "years": p["years"], "team": team,
+                    "mode": modes[team]["label"], "reasons": [PT.BLOCK_REASONS[r] for r in reasons], "my_value": round(gain)})
+    out.sort(key=lambda r: -r["my_value"])
+    return {"window": win, "players": out[:limit], "total": len(out)}
+
+
 def set_block(save, player_id, on):
     block = [p for p in save.get("block", []) if p != player_id]
     if on:
@@ -478,13 +525,13 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
             gain_b = ctx.side(b, [pid], [])["delta"]
             if gain_b < 100:
                 continue
-            limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"])) * 0.95
+            limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"]), ctx.trading_skill(b)) * 0.95
             best = _best_picks(ctx, b, limit)
             if best is None:
                 continue
             keys, labels, total = best
-            accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys))
-            accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys))
+            accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys), ctx.trading_skill(b))
+            accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
             if not (accepted_a and accepted_b):
                 continue
             move_assets(save, {pid: b}, {k: a for k in keys})

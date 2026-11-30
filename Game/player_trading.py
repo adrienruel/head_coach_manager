@@ -93,9 +93,16 @@ def trade_delta(roster, incoming, outgoing, replacement, pick_in=0.0, pick_out=0
     return {"delta": float(delta), "given": float(given), "received": float(delta + given)}
 
 
-def ai_accepts(result):
-    """L'IA accepte si elle gagne au moins AI_MIN_GAIN et AI_MARGIN de ce qu'elle cède."""
-    return result["delta"] >= AI_MIN_GAIN + AI_MARGIN * result["given"]
+def required_gain(given, trading_skill=50.0):
+    """Gain minimal qu'exige une équipe : AI_MIN_GAIN + AI_MARGIN de ce qu'elle cède, x0,5 à x1,5 selon le talent de son GM en échanges."""
+    from Teams.gm_model import trade_scale
+    scale = trade_scale(trading_skill)
+    return scale * (AI_MIN_GAIN + AI_MARGIN * given)
+
+
+def ai_accepts(result, trading_skill=50.0):
+    """L'IA accepte si elle gagne au moins le gain exigé (voir required_gain) : un bon GM négocie mieux."""
+    return result["delta"] >= required_gain(result["given"], trading_skill)
 
 
 def replacement_levels(free_agent_grades):
@@ -107,10 +114,52 @@ def replacement_levels(free_agent_grades):
     return out
 
 
-def payable_limit(value_of_asset, pick_multiplier=1.0):
+def payable_limit(value_of_asset, pick_multiplier=1.0, trading_skill=50.0):
     """
     Valeur brute maximale de picks qu'une équipe IA peut céder pour un actif qui lui apporte `value_of_asset` (variation
     de valeur sans picks) tout en acceptant l'échange : delta = V - x*pm >= AI_MIN_GAIN + AI_MARGIN * x*pm.
     """
-    x = (value_of_asset - AI_MIN_GAIN) / (1 + AI_MARGIN)
+    from Teams.gm_model import trade_scale
+    scale = trade_scale(trading_skill)
+    x = (value_of_asset - scale * AI_MIN_GAIN) / (1 + scale * AI_MARGIN)
     return max(0.0, x / max(pick_multiplier, 1e-9))
+
+
+# --- Joueurs rendus disponibles par les équipes IA (trading block de la ligue)
+BLOCK_REASONS = {
+    "refuses": "Refuse de prolonger",
+    "surplus": "Surplus à son poste",
+    "rebuild": "Reconstruction : vend ses vétérans",
+    "cap": "Masse salariale trop lourde",
+    "injured": "Blessé longtemps",
+    "win_now_young": "Win now : cède un jeune remplaçant",
+}
+CAP_PRESSURE = 0.97                 # masse salariale / plafond à partir duquel une équipe veut se délester
+OVERPAID_RATIO = 1.25
+LONG_INJURY_WEEKS = 6
+
+
+def block_reasons(player, rank_at_position, mode, payroll_ratio, min_salary):
+    """
+    Raisons pour lesquelles une équipe IA met ce joueur sur le marché (liste de clés de BLOCK_REASONS, vide = pas disponible).
+    player : dict (position, age, years, salary, ask, refuses, injured_weeks, locked) ; rank_at_position : 0 = meilleur de
+    l'équipe à son poste ; mode : win_now / rebuild / balanced ; payroll_ratio : masse salariale / plafond.
+    """
+    if player.get("locked"):
+        return []
+    starters = STARTERS.get(player["position"], 1)
+    starter = rank_at_position < starters
+    reasons = []
+    if player.get("refuses"):
+        reasons.append("refuses")
+    if not starter and rank_at_position <= starters and player["ask"] >= 2.5 * min_salary:
+        reasons.append("surplus")                       # le premier remplaçant, assez bon pour avoir une vraie valeur de marché
+    if mode == "rebuild" and player["age"] >= 29 and player["ask"] >= 2.0 * min_salary:
+        reasons.append("rebuild")
+    if payroll_ratio >= CAP_PRESSURE and player["salary"] >= OVERPAID_RATIO * player["ask"] and player["salary"] >= 3 * min_salary:
+        reasons.append("cap")
+    if player.get("injured_weeks", 0) >= LONG_INJURY_WEEKS:
+        reasons.append("injured")
+    if mode == "win_now" and player["age"] <= 24 and not starter and player["ask"] >= 2.0 * min_salary:
+        reasons.append("win_now_young")
+    return reasons

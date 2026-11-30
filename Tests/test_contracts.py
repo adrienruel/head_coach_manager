@@ -93,5 +93,30 @@ class Contracts(unittest.TestCase):
         self.assertEqual(out["a"].tolist(), [1, 3, 99])
 
 
+
+class CapCarryOver(unittest.TestCase):
+    NAMES = ["A", "B", "C"]
+
+    def test_unused_cap_is_carried_but_overspending_is_not(self):
+        out = core.carry_over(100e6, {0: 90e6, 1: 100e6, 2: 120e6}, {}, self.NAMES)
+        self.assertEqual(out["A"], 10e6)
+        self.assertEqual(out["B"], 0.0)
+        self.assertEqual(out["C"], 0.0)
+
+    def test_carry_is_limited_to_a_tenth_of_the_cap(self):
+        self.assertEqual(core.carry_over(100e6, {0: 10e6}, {}, self.NAMES)["A"], 10e6)
+
+    def test_previous_carry_counts_in_the_team_cap_and_team_caps_add_it(self):
+        out = core.carry_over(100e6, {0: 105e6}, {"A": 10e6}, self.NAMES)          # 110 M$ de plafond, 105 M$ dépensés
+        self.assertEqual(out["A"], 5e6)
+        save = {"cap": 100e6, "cap_carry": {"A": 7e6}}
+        orig = core.teams_info
+        core.teams_info = lambda: pd.DataFrame({"Team": self.NAMES})
+        try:
+            self.assertEqual(core.team_cap(save, "A"), 107e6)
+            self.assertEqual(core.team_cap(save, 1), 100e6)
+        finally:
+            core.teams_info = orig
+
 if __name__ == "__main__":
     unittest.main()

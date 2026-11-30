@@ -89,7 +89,8 @@ def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by
         grade += w * np.clip(true_val + noise, 0, 99)
 
         true_gap = np.nan_to_num(pot[att].values.astype(float) - true_val, nan=0.0).clip(min=0)
-        pot_noise = POTENTIAL_SD_MULT * sd * _mixed_noise(
+        pot_sd = BASE_SD[cat] * scout_scale(scouts.get("potential", scouts.get(f"{position}_{cat}", 5))) * sd_factor    # flair du scout pour le potentiel
+        pot_noise = POTENTIAL_SD_MULT * pot_sd * _mixed_noise(
             z[:, 3 + n_attr + c], z[:, 6 + n_attr + j], np.random.standard_normal(n))
         potential_gain += w * (true_gap + pot_noise)   # non borné : estimation non biaisée
     return grade, potential_gain

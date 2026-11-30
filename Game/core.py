@@ -30,7 +30,7 @@ POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
 POSITION_MULT = {"QB": 2.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.1, "DL": 1.35, "LB": 1.2, "CB": 1.3,
                  "S": 1.1, "K": 0.7, "P": 0.6}
 
-PHASES = ["setup", "resign", "free_agency", "draft", "preseason", "season", "season_done"]
+PHASES = ["setup", "coach_hiring", "resign", "free_agency", "draft", "preseason", "season", "season_done"]
 _lock = threading.RLock()
 
 JOB = {"running": False, "name": "", "message": "", "error": None, "started": 0.0}
@@ -202,6 +202,36 @@ def _fmt(df):
     return out
 
 
+MAX_CARRY_RATIO = 0.10            # le report de plafond non utilisé ne dépasse pas 10 % du plafond
+
+
+def carry_over(cap, payroll_by_index, previous_carry_names, names):
+    """
+    Report de fin de saison : le plafond non utilisé (plafond de l'équipe - masse salariale) s'ajoute au plafond de la
+    saison suivante, dans la limite de MAX_CARRY_RATIO. `cap` = plafond de base de la saison qui se termine ;
+    `previous_carry_names` : report déjà détenu cette saison {équipe: $}. Retourne {équipe: $} pour la saison suivante.
+    """
+    out = {}
+    for i, team in enumerate(names):
+        unused = cap + float(previous_carry_names.get(team, 0.0)) - float(payroll_by_index.get(i, 0.0))
+        out[team] = float(round(min(max(0.0, unused), MAX_CARRY_RATIO * cap), -3))
+    return out
+
+
+def team_caps(save):
+    """{équipe: plafond de la saison} = plafond de base + report des économies de la saison précédente."""
+    carry = save.get("cap_carry") or {}
+    return {t: float(save["cap"]) + float(carry.get(t, 0.0)) for t in teams_info()["Team"].tolist()}
+
+
+def team_cap(save, team):
+    """Plafond d'une équipe (nom ou index)."""
+    caps = team_caps(save)
+    if not isinstance(team, str):
+        team = teams_info()["Team"].tolist()[int(team)]
+    return caps[team]
+
+
 def overview(save):
     teams = teams_info()
     if save["phase"] == "setup":
@@ -210,14 +240,14 @@ def overview(save):
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     pay = payroll_by_team(rt, ct)
-    cap = save["cap"]
+    cap = team_cap(save, ti)
     mine = rt[rt["team"] == ti]
     expiring = mine[mine["contract"] <= 1]
     # masse salariale "engagée" pendant les re-signatures : sans les contrats qui expirent
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring["player"])]["Offer"].sum() \
         if save["phase"] == "resign" else pay.get(ti, 0)
     return {
-        "team": save["team"], "year": save["year"], "phase": save["phase"], "cap": cap,
+        "team": save["team"], "year": save["year"], "phase": save["phase"], "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
         "payroll": float(pay.get(ti, 0)), "committed": float(committed),
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),

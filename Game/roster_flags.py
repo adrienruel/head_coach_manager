@@ -37,3 +37,29 @@ def healed_on_ir(flags, injured_weeks):
 def active_count(player_ids, flags):
     """Nombre de joueurs qui comptent dans les 53 (ni IR ni équipe d'entraînement)."""
     return sum(1 for p in player_ids if flags.get(p) not in FLAGS)
+
+
+AI_IR_MAX = 4
+AI_PS_MAX = 6
+
+
+def ai_ir_candidates(rows, flags):
+    """
+    Joueurs d'équipes IA à placer sur la liste des blessés : absents au moins IR_MIN_WEEKS semaines, les mieux notés d'abord,
+    AI_IR_MAX par équipe. rows : liste de dicts (player_id, team, injured_weeks, grade).
+    """
+    per_team, out = {}, []
+    for r in sorted(rows, key=lambda r: -float(r["grade"])):
+        if r["injured_weeks"] < IR_MIN_WEEKS or flags.get(r["player_id"]) in FLAGS:
+            continue
+        if per_team.get(r["team"], 0) >= AI_IR_MAX:
+            continue
+        per_team[r["team"]] = per_team.get(r["team"], 0) + 1
+        out.append(r["player_id"])
+    return out
+
+
+def ai_practice_squad(cut_rows):
+    """Parmi les joueurs coupés par une équipe IA, ceux qu'elle garde à l'équipe d'entraînement (jeunes, les mieux notés)."""
+    eligible = [r for r in cut_rows if r["exp"] <= PS_MAX_EXP]
+    return [r["player_id"] for r in sorted(eligible, key=lambda r: -float(r["grade"]))[:AI_PS_MAX]]

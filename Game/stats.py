@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 COUNTING = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds",
-            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds"]
+            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
 
 
 def season_path(year):
@@ -31,13 +31,13 @@ def stat_line(totals_row):
     r = totals_row
     pos = r["position"]
     if pos == "QB" and r["pass_att"] > 0:
-        return f"{int(r['pass_cmp'])}/{int(r['pass_att'])} · {int(r['pass_yds'])} yds · {int(r['pass_td'])} TD · note {r['passer_rating']:.0f}"
+        return f"{int(r['pass_cmp'])}/{int(r['pass_att'])} · {int(r['pass_yds'])} yds · {int(r['pass_td'])} TD · {int(r.get('int_thrown', 0))} INT · note {r['passer_rating']:.0f}"
     if pos == "RB" and r["rush_att"] > 0:
         return f"{int(r['rush_att'])} courses · {int(r['rush_yds'])} yds · {int(r['rush_td'])} TD · {int(r['rec'])} réc."
     if pos in ("WR", "TE", "RB") and r["targets"] > 0:
         return f"{int(r['rec'])} réc. sur {int(r['targets'])} cibles · {int(r['rec_yds'])} yds · {int(r['rec_td'])} TD"
     if pos in ("DL", "LB", "CB", "S"):
-        return f"{int(r['tackles'])} plaquages · {int(r['tfl'])} pertes de yards"
+        return f"{int(r['tackles'])} plaquages · {int(r['tfl'])} pertes de yards · {int(r.get('sacks', 0))} sacks · {int(r.get('ints', 0))} INT"
     if pos == "K":
         return f"{int(r['fgm'])}/{int(r['fga'])} field goals"
     if pos == "P":
@@ -59,12 +59,15 @@ def season_totals(per_game):
     """Totaux par joueur (colonnes de comptage sommées, nombre de matchs avec une action)."""
     if per_game is None or len(per_game) == 0:
         return pd.DataFrame(columns=["player_id", "name", "team", "position", "games"] + COUNTING)
+    for col in COUNTING:                        # anciens fichiers de statistiques sans les nouvelles colonnes
+        if col not in per_game.columns:
+            per_game = per_game.assign(**{col: 0})
     g = per_game.groupby("player_id")
     totals = g[COUNTING].sum()
     totals["games"] = g.size()
     for col in ("name", "team", "position"):
         totals[col] = g[col].last()
-    totals["passer_rating"] = passer_rating(totals["pass_att"], totals["pass_cmp"], totals["pass_yds"], totals["pass_td"])
+    totals["passer_rating"] = passer_rating(totals["pass_att"], totals["pass_cmp"], totals["pass_yds"], totals["pass_td"], totals["int_thrown"])
     totals["ypc"] = totals["rush_yds"] / totals["rush_att"].replace(0, np.nan)
     return totals.reset_index()
 
@@ -76,6 +79,8 @@ LEADER_BOARDS = {
     "Yards en réception": ("rec_yds", "targets", 20),
     "Réceptions": ("rec", "targets", 20),
     "Plaquages": ("tackles", None, 0),
+    "Sacks": ("sacks", None, 0),
+    "Interceptions": ("ints", None, 0),
     "Field goals réussis": ("fgm", "fga", 5),
 }
 

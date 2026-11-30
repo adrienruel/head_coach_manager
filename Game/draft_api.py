@@ -180,6 +180,7 @@ def finish_draft(save, progress):
     progress("Évaluations des équipes (rookies inclus)...")
     team_players_eval.main()
     team_needs_generate.main()
+    save.setdefault("first_round", {}).update({p["player_id"]: year for p in ds.picks if p["round"] == 1})
     save["draft"]["finished"] = True
     save["phase"] = "preseason"
     from Game import trade_api

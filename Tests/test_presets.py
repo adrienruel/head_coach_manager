@@ -76,6 +76,17 @@ class SnapshotRestore(InTempProject):
         presets.restore("mid")
         self.assertIn("A,B,1,2", read("Games/2028/season_results.csv"))
 
+    def test_restore_recreates_the_game_logs_folder_for_the_season_in_progress(self):
+        presets.snapshot("mid", "x", {"phase": "season", "team": "A", "year": 2027, "week": 3})
+        presets.restore("mid")
+        self.assertTrue(os.path.isdir("Games/2027/GameLogs"))
+
+    def test_restore_clears_state_files_the_preset_does_not_have(self):
+        presets.snapshot("p1", "x", {"phase": "resign", "year": 2028})
+        write("Rosters/roster_flags.csv", "player_id,flag\nA,IR\n")      # état laissé par une partie précédente
+        presets.restore("p1")
+        self.assertFalse(os.path.exists("Rosters/roster_flags.csv"))
+
     def test_unknown_preset_and_base_protection(self):
         with self.assertRaises(ValueError):
             presets.restore("nope")

@@ -243,6 +243,12 @@ def retire_players():
     archived = all_players[archive_mask]
     gone_ids = pd.concat([retirees, archived])['player_id']
 
+    # les retraités sont mémorisés (Hall of Fame : voir Game/records.py)
+    if len(retirees):
+        retired_path = "Players/retired_players.csv"
+        keep = [c for c in ('player_id', 'name', 'position', 'age', 'grade', 'exp', 'drive') if c in retirees.columns]
+        retirees[keep].to_csv(retired_path, mode='a', header=not os.path.exists(retired_path), index=False)
+
     # archivage des joueurs sans contrat depuis trop longtemps (conservés hors du vivier actif)
     if len(archived):
         header = not os.path.exists(ARCHIVE_PATH)

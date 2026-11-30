@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from Game import economy, progression_report
 from Game import presets
-from Game.core import ECONOMY_VERSION, last_played_season, load_save, load_status, market, salary_cap, team_index, write_save, write_status, teams_info
+from Game.core import ECONOMY_VERSION, carry_over, last_played_season, load_save, load_status, market, salary_cap, team_index, write_save, write_status, teams_info
 
 
 def _snapshot_previous_evaluations():
@@ -27,15 +27,17 @@ def _snapshot_previous_evaluations():
         .to_csv(progression_report.SNAPSHOT_PATH, index=False)
 
 
-def _offseason_prelude(year, progress):
+def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     """Début d'intersaison : coachs, retraites, progression, nouvelles évaluations des équipes."""
     import Coaches.create_coaches as create_coaches
     import Players.players_progression as progression
     import Teams.team_players_eval as team_players_eval
-    progress("Intersaison : staffs d'entraîneurs...")
-    create_coaches.coaches_offseason(year)
+    from Game import gm
+    gm.offseason(year, user_team)                      # GM renvoyés / embauchés, philosophies des équipes mises à jour
     progress("Intersaison : retraites et archivage...")
     progression.retire_players()
+    progress("Intersaison : staffs d'entraîneurs...")
+    create_coaches.coaches_offseason(year, user_team=user_team, defer_hiring=defer_hiring)       # des joueurs retraités deviennent coachs
     _snapshot_previous_evaluations()
     progress("Intersaison : progression des joueurs...")
     progression.main()
@@ -95,9 +97,29 @@ def ensure_spread(progress=lambda m: None):
     return True
 
 
+def ensure_gms():
+    """Crée les GM des équipes IA (négociation, trading, philosophie) s'ils n'existent pas. True si modifié."""
+    from Game import gm
+    return gm.ensure_gms()
+
+
+def ensure_coaches(year=None):
+    """Passe les coachs au modèle complet (gameplanning, philosophies, schémas, physios, un scout par équipe). True si modifié."""
+    import Coaches.create_coaches as create_coaches
+    changed = create_coaches.upgrade_existing()
+    if os.path.exists("Coaches/team_coaches.csv"):
+        from Game import coach_hiring
+        year = int(year or load_save().get("year") or last_played_season() + 1)
+        changed = coach_hiring.ensure_scouts(year) or changed
+    return changed
+
+
 def _upgrade_template(name, tmpl, progress=lambda m: None):
     """Met à jour les données d'un template restauré (échelle de notes) et le réenregistre pour ne le faire qu'une fois."""
-    if ensure_spread(progress):
+    changed = ensure_spread(progress)
+    changed = ensure_coaches(tmpl.get("year")) or changed
+    changed = ensure_gms() or changed
+    if changed:
         presets.snapshot(name, presets.get_meta(name)["label"], tmpl, kind="template")
 
 
@@ -135,6 +157,8 @@ def preset_load(name):
         raise ValueError("Ce preset est un template : démarrez une nouvelle partie avec une équipe.")
     save = presets.restore(name)
     ensure_spread()
+    ensure_coaches(save.get("year"))
+    ensure_gms()
     write_save(save)
     return {"ok": True, "phase": save.get("phase")}
 
@@ -204,18 +228,100 @@ def new_game(team, progress, preset=None):
     write_save(save)
 
 
+def build_scenario(scenario, progress):
+    """Construit le preset « template » d'un scénario : équipe imposée, données modifiées, état de départ prêt (re-signatures)."""
+    from Game import scenarios
+    tmpl_name = default_template()
+    presets.restore(tmpl_name)
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    names = teams_info()["Team"].tolist()
+    champion = None
+    last = int(presets.get_meta(tmpl_name).get("year") or 0) - 1
+    path = f"Games/{last}/super_bowl_result.csv"
+    if os.path.exists(path):
+        sb = pd.read_csv(path).iloc[0]
+        champion = sb["Home"] if sb["Home_Score"] > sb["Away_Score"] else sb["Away"]
+    team = scenarios.pick_team(scenario, scenarios.team_strengths(ratings, pd.read_csv("Rosters/roster_table.csv"), names), champion)
+    new_game(team, progress, tmpl_name)
+    save = load_save()
+    scenarios.apply(save, scenario, progress)
+    save["template"] = scenarios.preset_name(scenario)
+    write_save(save)
+    week = scenarios.SCENARIOS[scenario].get("start_week")
+    if week:
+        fast_forward_to_week(week, progress)
+        save = load_save()
+        save["template"] = scenarios.preset_name(scenario)
+        write_save(save)
+    presets.snapshot(scenarios.preset_name(scenario), f"Scénario : {scenarios.SCENARIOS[scenario]['label']} ({team})", save, kind="template")
+    return team
+
+
+def fast_forward_to_week(week, progress):
+    """
+    Joue l'intersaison à votre place (re-signatures au prix demandé, free agency, draft par le staff, effectif corrigé) puis
+    les `week` premières semaines : un scénario peut ainsi démarrer en pleine saison.
+    """
+    from Game import draft_api, offseason, season
+    save = load_save()
+    progress("Intersaison automatique : re-signatures...")
+    for c in offseason.resign_candidates(save)["players"]:
+        if not c["resigned"]:
+            offseason.offer_resign(save, c["player_id"], int(c["ask"]), 3)
+    save = load_save()
+    offseason.finish_resign(save)
+    save = load_save()
+    progress("Intersaison automatique : free agency...")
+    offseason.finish_free_agency(save)
+    save = load_save()
+    draft_api.prepare_draft(save, progress)
+    save = load_save()
+    draft_api.sim_draft_rest(save)
+    save = load_save()
+    draft_api.finish_draft(save, progress)
+    save = load_save()
+    season.auto_fix_roster(save)
+    save = load_save()
+    season.start_season(save, progress)
+    save = load_save()
+    season.sim_weeks(save, week, progress)
+
+
+def start_scenario(scenario, progress):
+    """Démarre une partie de scénario (le preset est construit au premier lancement)."""
+    from Game import scenarios
+    if scenario not in scenarios.SCENARIOS or scenario == "standard":
+        raise ValueError("Scénario inconnu.")
+    name = scenarios.preset_name(scenario)
+    if not presets.exists(name):
+        progress("Création du scénario (première fois, 1 à 2 minutes)...")
+        build_scenario(scenario, progress)
+    progress("Chargement du scénario...")
+    save = presets.restore(name)
+    ensure_spread(progress)
+    if save.get("phase") == "resign":
+        _prepare_pick_order(int(save["year"]))
+    write_save(save)
+    return {"ok": True, "team": save["team"]}
+
+
 def next_year(progress):
     save = load_save()
     if save.get("fired"):
         raise ValueError("Le propriétaire vous a licencié : choisissez d'abord une nouvelle équipe.")
     year = save["year"] + 1
+    ct_end = pd.read_csv("Rosters/contracts.csv")                    # économies de plafond de la saison : reportées
+    save["cap_carry"] = carry_over(save["cap"], ct_end.groupby("Team")["Offer"].sum().to_dict(), save.get("cap_carry") or {},
+                                   teams_info()["Team"].tolist())
     save.update(year=year, cap=salary_cap(year), phase="setup", draft=None, resign_log=[], log=[])
     write_save(save)
-    _offseason_prelude(year, progress)
+    _offseason_prelude(year, progress, save.get("team"), defer_hiring=True)
     save["market_ref"] = pd.read_csv("Rosters/roster_table.csv")["player"].tolist()
     ensure_economy(save)
     save["resigned"] = []
-    save["phase"] = "resign"
+    from Game import coach_hiring
+    coach_hiring.start_market(save)                       # d'abord le marché des coachs, ensuite les re-signatures
+    save["phase"] = "coach_hiring"
     write_save(save)
 
 

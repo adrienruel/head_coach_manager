@@ -77,5 +77,23 @@ class Actions(unittest.TestCase):
             views.set_roster_flag(self.save, "NOPE", "PS")
 
 
+
+class AiUse(unittest.TestCase):
+    def test_ai_puts_its_best_long_term_injured_on_ir_up_to_the_limit(self):
+        rows = [{"player_id": f"P{i}", "team": "A", "injured_weeks": 6, "grade": 60 + i} for i in range(7)]
+        rows.append({"player_id": "short", "team": "A", "injured_weeks": 2, "grade": 99})
+        chosen = RF.ai_ir_candidates(rows, {"P0": "IR"})
+        self.assertEqual(len(chosen), RF.AI_IR_MAX)
+        self.assertNotIn("short", chosen)
+        self.assertNotIn("P0", chosen)
+        self.assertEqual(chosen[0], "P6")
+
+    def test_ai_keeps_its_best_young_cut_players_on_the_practice_squad(self):
+        cut = [{"player_id": f"Y{i}", "exp": 1, "grade": 50 + i} for i in range(9)] + [{"player_id": "old", "exp": 8, "grade": 99}]
+        kept = RF.ai_practice_squad(cut)
+        self.assertEqual(len(kept), RF.AI_PS_MAX)
+        self.assertNotIn("old", kept)
+        self.assertEqual(kept[0], "Y8")
+
 if __name__ == "__main__":
     unittest.main()
