@@ -1,0 +1,103 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,39,run,Run,Lions,1,10,25,35,"{'Lions': 0, 'Ravens': 0}",10,11
+2,1,14:21,43,run,Run,Lions,2,8,35,37,"{'Lions': 0, 'Ravens': 0}",2,11
+3,1,13:38,50,pass,Pass Complete,Lions,1,10,37,49,"{'Lions': 0, 'Ravens': 0}",12,12
+4,1,12:48,49,pass,Sack,Lions,2,18,49,41,"{'Lions': 0, 'Ravens': 0}",-8,11
+5,1,11:59,9,pass,Pass Incomplete,Lions,3,18,41,41,"{'Lions': 0, 'Ravens': 0}",0,11
+6,1,11:50,47,run,Run,Lions,4,16,41,43,"{'Lions': 0, 'Ravens': 0}",2,11
+7,1,11:03,10,punt,Punt Touchback,Lions,1,10,43,20,"{'Lions': 0, 'Ravens': 0}",0,11
+8,1,10:53,35,pass,Pass Complete,Ravens,1,10,20,32,"{'Lions': 0, 'Ravens': 0}",12,11
+9,1,10:18,46,pass,Pass Complete,Ravens,1,10,32,43,"{'Lions': 0, 'Ravens': 0}",11,11
+10,1,09:32,43,pass,Pass Complete,Ravens,2,2,43,51,"{'Lions': 0, 'Ravens': 0}",8,11
+11,1,08:49,36,pass,Pass Complete,Ravens,1,10,51,66,"{'Lions': 0, 'Ravens': 0}",15,11
+12,1,08:13,8,pass,Pass Incomplete,Ravens,2,10,66,66,"{'Lions': 0, 'Ravens': 0}",0,11
+13,1,08:05,6,pass,Pass Incomplete,Ravens,3,10,66,66,"{'Lions': 0, 'Ravens': 0}",0,10
+14,1,07:59,54,pass,Pass Complete (Big Play),Ravens,1,10,66,25,"{'Lions': 0, 'Ravens': 7}",35,11
+15,1,07:05,31,run,Run,Lions,1,10,25,38,"{'Lions': 0, 'Ravens': 7}",13,10
+16,1,06:34,37,pass,Pass Complete,Lions,2,5,38,43,"{'Lions': 0, 'Ravens': 7}",5,11
+17,1,05:57,47,pass,Pass Complete,Lions,1,10,43,60,"{'Lions': 0, 'Ravens': 7}",17,12
+18,1,05:10,50,run,Run,Lions,2,3,60,67,"{'Lions': 0, 'Ravens': 7}",7,10
+19,1,04:20,9,pass,Penalty (Offense),Lions,2,13,67,57,"{'Lions': 0, 'Ravens': 7}",-10,12
+20,1,04:11,10,pass,Pass Incomplete,Lions,3,13,57,57,"{'Lions': 0, 'Ravens': 7}",0,11
+21,1,04:01,7,pass,Pass Incomplete,Lions,4,13,57,57,"{'Lions': 0, 'Ravens': 7}",0,10
+22,1,03:54,8,kick,Field Goal Good,Lions,1,10,57,25,"{'Lions': 3, 'Ravens': 7}",0,10
+23,1,03:46,54,pass,Pass Complete,Ravens,2,6,25,29,"{'Lions': 3, 'Ravens': 7}",4,11
+24,1,02:52,52,pass,Pass Complete (Big Play),Ravens,1,10,29,65,"{'Lions': 3, 'Ravens': 7}",36,11
+25,1,02:00,39,run,Run Fumble Lost,Ravens,1,10,65,28,"{'Lions': 3, 'Ravens': 7}",7,10
+26,1,01:21,47,pass,Pass Intercepted,Lions,1,10,28,72,"{'Lions': 3, 'Ravens': 7}",0,10
+27,1,00:34,39,run,Run,Ravens,2,4,72,78,"{'Lions': 3, 'Ravens': 7}",6,11
+28,2,15:00,45,pass,Pass Complete,Ravens,1,10,78,94,"{'Lions': 3, 'Ravens': 7}",16,12
+29,2,14:15,31,run,Run,Ravens,1,10,94,25,"{'Lions': 3, 'Ravens': 14}",8,11
+30,2,13:44,41,pass,Pass Complete,Lions,2,3,25,32,"{'Lions': 3, 'Ravens': 14}",7,11
+31,2,13:03,38,pass,Pass Complete,Lions,1,10,32,36,"{'Lions': 3, 'Ravens': 14}",4,11
+32,2,12:25,51,pass,Pass Complete,Lions,2,10,36,36,"{'Lions': 3, 'Ravens': 14}",0,11
+33,2,11:34,47,run,Run,Lions,3,10,36,36,"{'Lions': 3, 'Ravens': 14}",0,11
+34,2,10:47,5,pass,Pass Incomplete,Lions,4,10,36,36,"{'Lions': 3, 'Ravens': 14}",0,10
+35,2,10:42,9,punt,Punt Touchback,Lions,1,10,36,20,"{'Lions': 3, 'Ravens': 14}",0,11
+36,2,10:33,42,pass,Pass Complete,Ravens,2,5,20,25,"{'Lions': 3, 'Ravens': 14}",5,11
+37,2,09:51,42,pass,Pass Complete,Ravens,1,10,25,30,"{'Lions': 3, 'Ravens': 14}",5,11
+38,2,09:09,38,pass,Sack,Ravens,2,19,30,21,"{'Lions': 3, 'Ravens': 14}",-9,11
+39,2,08:31,9,pass,Pass Incomplete,Ravens,3,19,21,21,"{'Lions': 3, 'Ravens': 14}",0,11
+40,2,08:22,44,run,Run,Ravens,4,13,21,27,"{'Lions': 3, 'Ravens': 14}",6,11
+41,2,07:38,7,punt,Punt Touchback,Ravens,1,10,27,20,"{'Lions': 3, 'Ravens': 14}",0,11
+42,2,07:31,39,run,Run,Lions,2,6,20,24,"{'Lions': 3, 'Ravens': 14}",4,10
+43,2,06:52,42,run,Run,Lions,3,5,24,25,"{'Lions': 3, 'Ravens': 14}",1,12
+44,2,06:10,39,pass,Pass Complete,Lions,1,10,25,30,"{'Lions': 3, 'Ravens': 14}",5,11
+45,2,05:31,47,pass,Pass Complete (Big Play),Lions,1,10,30,77,"{'Lions': 3, 'Ravens': 14}",47,11
+46,2,04:44,7,pass,Pass Incomplete,Lions,2,10,77,77,"{'Lions': 3, 'Ravens': 14}",0,11
+47,2,04:37,49,pass,Pass Intercepted,Lions,1,10,77,23,"{'Lions': 3, 'Ravens': 14}",0,11
+48,2,03:48,8,pass,Pass Incomplete,Ravens,2,10,23,23,"{'Lions': 3, 'Ravens': 14}",0,11
+49,2,03:40,30,run,Run,Ravens,3,4,23,29,"{'Lions': 3, 'Ravens': 14}",6,10
+50,2,03:10,52,pass,Pass Complete (Big Play),Ravens,1,10,29,61,"{'Lions': 3, 'Ravens': 14}",32,11
+51,2,02:18,5,pass,Pass Incomplete,Ravens,2,10,61,61,"{'Lions': 3, 'Ravens': 14}",0,11
+52,2,02:13,53,pass,Pass Complete,Ravens,1,10,61,71,"{'Lions': 3, 'Ravens': 14}",10,10
+53,2,01:20,48,run,Run,Ravens,2,6,71,75,"{'Lions': 3, 'Ravens': 14}",4,11
+54,2,00:32,36,pass,Pass Intercepted,Ravens,1,10,75,25,"{'Lions': 3, 'Ravens': 14}",0,11
+55,3,15:00,47,run,Run,Lions,2,11,25,24,"{'Lions': 3, 'Ravens': 14}",-1,10
+56,3,14:13,40,run,Run,Lions,3,6,24,29,"{'Lions': 3, 'Ravens': 14}",5,10
+57,3,13:33,50,run,Run,Lions,4,1,29,34,"{'Lions': 3, 'Ravens': 14}",5,11
+58,3,12:43,40,pass,Sack,Lions,1,10,34,75,"{'Lions': 3, 'Ravens': 14}",-9,12
+59,3,12:03,52,pass,Pass Complete,Ravens,2,8,75,77,"{'Lions': 3, 'Ravens': 14}",2,10
+60,3,11:11,50,run,Run,Ravens,3,2,77,83,"{'Lions': 3, 'Ravens': 14}",6,11
+61,3,10:21,44,run,Run,Ravens,1,10,83,85,"{'Lions': 3, 'Ravens': 14}",2,12
+62,3,09:37,46,run,Run,Ravens,2,3,85,92,"{'Lions': 3, 'Ravens': 14}",7,11
+63,3,08:51,5,pass,Pass Incomplete,Ravens,3,3,92,92,"{'Lions': 3, 'Ravens': 14}",0,11
+64,3,08:46,7,pass,Pass Incomplete,Ravens,4,3,92,92,"{'Lions': 3, 'Ravens': 14}",0,11
+65,3,08:39,7,kick,Field Goal Good,Ravens,1,10,92,25,"{'Lions': 3, 'Ravens': 17}",0,11
+66,3,08:32,41,pass,Pass Complete,Lions,1,10,25,40,"{'Lions': 3, 'Ravens': 17}",15,11
+67,3,07:51,48,run,Run,Lions,2,8,40,42,"{'Lions': 3, 'Ravens': 17}",2,11
+68,3,07:03,50,pass,Pass Complete,Lions,3,2,42,48,"{'Lions': 3, 'Ravens': 17}",6,11
+69,3,06:13,49,run,Run,Lions,1,10,48,53,"{'Lions': 3, 'Ravens': 17}",5,11
+70,3,05:24,49,pass,Pass Complete,Lions,2,10,53,53,"{'Lions': 3, 'Ravens': 17}",0,11
+71,3,04:35,49,pass,Pass Complete,Lions,3,8,53,55,"{'Lions': 3, 'Ravens': 17}",2,10
+72,3,03:46,41,run,Run,Lions,4,8,55,55,"{'Lions': 3, 'Ravens': 17}",0,11
+73,3,03:05,6,kick,Field Goal Good,Lions,1,10,55,25,"{'Lions': 6, 'Ravens': 17}",0,11
+74,3,02:59,48,run,Run,Ravens,2,5,25,30,"{'Lions': 6, 'Ravens': 17}",5,11
+75,3,02:11,38,run,Run,Ravens,3,1,30,34,"{'Lions': 6, 'Ravens': 17}",4,11
+76,3,01:33,51,pass,Pass Complete,Ravens,1,10,34,44,"{'Lions': 6, 'Ravens': 17}",10,11
+77,3,00:42,48,run,Run,Ravens,2,1,44,53,"{'Lions': 6, 'Ravens': 17}",9,10
+78,4,15:00,49,pass,Pass Complete (Big Play),Ravens,1,10,53,25,"{'Lions': 6, 'Ravens': 24}",48,22
+79,4,14:11,55,pass,Pass Complete,Lions,2,4,25,31,"{'Lions': 6, 'Ravens': 24}",6,10
+80,4,13:16,50,run,Run,Lions,1,10,31,40,"{'Lions': 6, 'Ravens': 24}",9,11
+81,4,12:26,38,run,Run,Lions,2,5,40,45,"{'Lions': 6, 'Ravens': 24}",5,10
+82,4,11:48,38,run,Run,Lions,3,2,45,48,"{'Lions': 6, 'Ravens': 24}",3,12
+83,4,11:10,36,run,Run,Lions,1,10,48,50,"{'Lions': 6, 'Ravens': 24}",2,12
+84,4,10:34,36,run,Run,Lions,2,7,50,53,"{'Lions': 6, 'Ravens': 24}",3,11
+85,4,09:58,52,pass,Pass Complete,Lions,3,1,53,59,"{'Lions': 6, 'Ravens': 24}",6,11
+86,4,09:06,42,pass,Pass Complete,Lions,1,10,59,64,"{'Lions': 6, 'Ravens': 24}",5,22
+87,4,08:24,30,run,Penalty (Offense),Lions,1,20,64,54,"{'Lions': 6, 'Ravens': 24}",-10,10
+88,4,07:54,46,pass,Pass Complete,Lions,2,12,54,62,"{'Lions': 6, 'Ravens': 24}",8,11
+89,4,07:08,36,run,Run,Lions,3,10,62,64,"{'Lions': 6, 'Ravens': 24}",2,11
+90,4,06:32,39,pass,Pass Complete,Lions,4,8,64,66,"{'Lions': 6, 'Ravens': 24}",2,11
+91,4,05:53,10,kick,Field Goal Missed,Lions,1,10,66,25,"{'Lions': 6, 'Ravens': 24}",0,11
+92,4,05:43,35,pass,Pass Intercepted,Ravens,1,10,25,75,"{'Lions': 6, 'Ravens': 24}",0,10
+93,4,05:08,38,pass,Pass Complete,Lions,2,2,75,83,"{'Lions': 6, 'Ravens': 24}",8,11
+94,4,04:30,44,pass,Pass Complete,Lions,1,10,83,92,"{'Lions': 6, 'Ravens': 24}",9,11
+95,4,03:46,49,pass,Sack,Lions,2,13,92,89,"{'Lions': 6, 'Ravens': 24}",-3,11
+96,4,02:57,8,pass,Pass Incomplete,Lions,3,13,89,89,"{'Lions': 6, 'Ravens': 24}",0,10
+97,4,02:49,35,run,Run,Lions,4,8,89,94,"{'Lions': 6, 'Ravens': 24}",5,11
+98,4,02:14,9,kick,Field Goal Good,Lions,1,10,94,25,"{'Lions': 9, 'Ravens': 24}",0,12
+99,4,02:05,44,run,Run,Ravens,2,2,25,33,"{'Lions': 9, 'Ravens': 24}",8,10
+100,4,01:21,37,run,Run,Ravens,1,10,33,47,"{'Lions': 9, 'Ravens': 24}",14,11
+101,4,00:44,7,pass,Penalty (Defense),Ravens,1,5,47,52,"{'Lions': 9, 'Ravens': 24}",5,10
+102,4,00:37,44,run,Run,Ravens,1,10,52,57,"{'Lions': 9, 'Ravens': 24}",5,11

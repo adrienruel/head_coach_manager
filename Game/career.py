@@ -33,6 +33,45 @@ def update_patience(patience, wins, expected, stage):
     return float(np.clip(value, 0.0, 100.0))
 
 
+# --- Popularité et finances : deux objectifs supplémentaires du propriétaire
+START_POPULARITY = 50.0
+REVENUE_BASE = 1.25                 # recettes = REVENUE_BASE x plafond à popularité 50
+REVENUE_POPULARITY = 0.30           # +/- 30 % du plafond entre popularité 0 et 100
+PLAYOFF_REVENUE = {"Non qualifié": 0.0, "Éliminé au Wild Card": 0.006, "Éliminé en Divisional": 0.012, "Éliminé en finale de conférence": 0.018,
+                   "Finaliste du Super Bowl": 0.026, "Champion": 0.035}
+OPERATIONS_COST = 0.12              # autres frais d'exploitation, en part du plafond
+PROFIT_WEIGHT, POPULARITY_WEIGHT = 1.5, 0.08
+
+
+def update_popularity(popularity, wins, stage):
+    """Popularité (0-100) : monte avec les victoires et les playoffs, revient doucement vers 50."""
+    value = float(popularity) + 1.6 * (float(wins) - 8.0) + 0.35 * STAGE_BONUS.get(stage, 0)
+    value += (50.0 - value) * 0.08
+    return float(np.clip(value, 0.0, 100.0))
+
+
+def season_finances(cap, popularity, stage, payroll, staff_payroll):
+    """Recettes, dépenses et bénéfice de la saison (montants en $, calés sur le plafond)."""
+    revenue = cap * (REVENUE_BASE + REVENUE_POPULARITY * (float(popularity) - 50.0) / 50.0 + PLAYOFF_REVENUE.get(stage, 0.0))
+    expenses = float(payroll) + float(staff_payroll) + OPERATIONS_COST * cap
+    return {"revenue": float(revenue), "expenses": float(expenses), "profit": float(revenue - expenses)}
+
+
+def finance_delta(profit, cap):
+    """Variation de patience due au bénéfice : +1,5 point par 1 % du plafond de bénéfice (borné à +/- 6)."""
+    return float(np.clip(PROFIT_WEIGHT * 100.0 * float(profit) / float(cap), -6.0, 6.0))
+
+
+def popularity_delta(popularity):
+    """Variation de patience due à la popularité : positive au-dessus de 50, négative en dessous (au plus +/- 4)."""
+    return float(np.clip(POPULARITY_WEIGHT * (float(popularity) - 50.0), -4.0, 4.0))
+
+
+def staff_budget_multiplier(popularity):
+    """Le budget du staff suit les recettes : de 0,9 (popularité 0) à 1,1 (popularité 100)."""
+    return 0.9 + 0.2 * float(popularity) / 100.0
+
+
 def verdict(patience):
     for threshold, label in VERDICTS:
         if patience >= threshold:

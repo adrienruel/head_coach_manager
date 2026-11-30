@@ -59,6 +59,18 @@ def career_table(table):
     return totals.reset_index()
 
 
+def player_career(table, player_id):
+    """Fiche de carrière d'un joueur : une ligne par saison (statistiques de la saison) et ses totaux. None si inconnu."""
+    rows = table[table["player_id"] == player_id].sort_values("year")
+    if rows.empty:
+        return None
+    totals = career_table(table[table["player_id"] == player_id]).iloc[0]
+    keys = [c for c in COUNTING if rows[c].sum() > 0]
+    return {"name": rows.iloc[-1]["name"], "position": rows.iloc[-1]["position"], "seasons": int(len(rows)), "score": round(float(totals["score"])),
+            "columns": keys, "years": [{"year": int(r["year"]), "team": r["team"], **{k: int(r[k]) for k in keys}} for _, r in rows.iterrows()],
+            "totals": {k: int(totals[k]) for k in keys}}
+
+
 def hall_of_fame(career, retired_ids, threshold=HOF_THRESHOLD):
     """Joueurs retraités dont la carrière dépasse le seuil, du meilleur au moins bon."""
     eligible = career[career["player_id"].isin(set(retired_ids)) & (career["score"] >= threshold)]

@@ -3,11 +3,15 @@ Draft côté jeu : préparation, état pour l'interface, choix de l'utilisateur,
 
 Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
 """
+import os
 import zlib
 import pandas as pd
 from Draft.session import DraftSession as _DraftSession
 from Game.core import _fmt, write_save
 from Game.lifecycle import _prepare_pick_order
+
+
+MOCK_PICKS = 32
 
 
 def prepare_draft(save, progress):
@@ -29,9 +33,27 @@ def prepare_draft(save, progress):
     draftboard.main()
     draft_preparation.main()
     _prepare_pick_order(year)
-    save["draft"] = {"picks": [], "finished": False}
+    save["draft"] = {"picks": [], "finished": False, "mock": _espn_mock()}
     save["phase"] = "draft"
     write_save(save)
+
+
+def _espn_scores():
+    from Draft import espn
+    prospects = pd.read_csv("Draft/all_prospects_ratings.csv")
+    pot = pd.read_csv("Draft/all_prospects_potentials.csv") if os.path.exists("Draft/all_prospects_potentials.csv") else None
+    return espn.espn_scores(prospects, pot), prospects
+
+
+def _espn_mock():
+    """Mock draft ESPN généré une fois, avant la première sélection (classement des médias + besoins des équipes)."""
+    from Draft import espn
+    scores, prospects = _espn_scores()
+    order = pd.read_csv("Draft/draft_order.csv")
+    needs_df = pd.read_csv("Teams/team_needs.csv", index_col=0)
+    needs = {t: {p: needs_df.loc[t, p] for p in needs_df.columns if p not in ("Team",)} for t in needs_df.index}
+    p = prospects.drop_duplicates("player_id").set_index("player_id")
+    return espn.mock_draft(order, scores, p["position"].to_dict(), p["name"].to_dict(), needs)
 
 
 def DraftSession(save):
@@ -62,16 +84,21 @@ def draft_state(save, limit=120, tick_seconds=None):
            "total_picks": len(ds.order), "made": ds.current, "offer": save["draft"].get("offer"),
            "proposal": prop, "trades": save["draft"].get("trades", [])[::-1][:15], "clock": _clock_info(ds),
            "speed": save["draft"].get("speed", 3.0)}
+    done = {p["pick"]: p for p in ds.picks}
+    out["mock"] = [{**m, "mine": m["team"] == save["team"], "actual": ({"name": done[m["pick"]]["name"], "player_id": done[m["pick"]]["player_id"],
+                                                                         "team": done[m["pick"]]["team"], "hit": done[m["pick"]]["player_id"] == m["player_id"]}
+                                                                        if m["pick"] in done else None)}
+                   for m in save["draft"].get("mock", [])]
     if ds.finished:
         return out
     cur = ds.order.iloc[ds.current]
     out["current_pick"] = {"pick": int(cur["Pick"]), "round": int(cur["Round"]), "team": cur["Teams"],
                            "mine": cur["Teams"] == save["team"]}
-    if out["current_pick"]["mine"]:
+    if True:                                        # votre tableau est consultable à tout moment ; on ne peut choisir que « on the clock »
         board = ds.team_board(save["team"]).head(limit)
         pr = ds.prospects.set_index("player_id")
-        rng_noise = {pid: (zlib.crc32(pid.encode()) % 1000) / 1000 for pid in pr.index}
-        espn_score = (pr["grade"] + pd.Series({k: (v - 0.5) * 3 for k, v in rng_noise.items()})).rank(ascending=False)
+        from Draft import espn
+        espn_score = espn.espn_ranks(_espn_scores()[0])
         board = board.assign(
             age=board["player_id"].map(pr["age"]), college=board["player_id"].map(pr.get("college")),
             production=board["player_id"].map(pr.get("production")), espn_rank=board["player_id"].map(espn_score),

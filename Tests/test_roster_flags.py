@@ -95,5 +95,75 @@ class AiUse(unittest.TestCase):
         self.assertNotIn("old", kept)
         self.assertEqual(kept[0], "Y8")
 
+
+class WaiversAndPoaching(unittest.TestCase):
+    def test_good_players_are_claimed_off_waivers_ordinary_ones_rarely(self):
+        self.assertGreater(RF.claim_probability(0.05), 0.7)
+        self.assertEqual(RF.claim_probability(0.9), 0.0)
+        self.assertLessEqual(RF.claim_probability(0.0), RF.CLAIM_MAX_PROBABILITY)
+        self.assertGreater(RF.claim_probability(0.2), RF.claim_probability(0.6))
+
+    def test_only_good_practice_squad_players_get_poached_and_not_every_week(self):
+        class Always:
+            def random(self):
+                return 0.0
+        class Never:
+            def random(self):
+                return 0.99
+        rows = [{"player_id": "good", "grade_fraction": 0.1}, {"player_id": "ok", "grade_fraction": 0.4}, {"player_id": "bad", "grade_fraction": 0.9}]
+        self.assertEqual(RF.poach_candidates(rows, Always()), ["good"])
+        self.assertEqual(RF.poach_candidates(rows, Never()), [])
+        self.assertEqual(RF.poach_candidates([rows[2]], Always()), [])
+
+
+class FlagLifecycle(unittest.TestCase):
+    def test_new_year_clears_the_ir_and_ages_players_out_of_the_practice_squad(self):
+        flags = {"hurt": "IR", "young": "PS", "old": "PS"}
+        kept, released = RF.reset_for_new_year(flags, {"hurt": 4, "young": 2, "old": 3})
+        self.assertEqual(kept, {"young": "PS"})
+        self.assertEqual(sorted(released), ["hurt", "old"])
+
+
+class FlagsFollowTheTeam(unittest.TestCase):
+    """Un statut IR / équipe d'entraînement est lié à l'équipe où il a été posé."""
+
+    def setUp(self):
+        self._cwd = os.getcwd()
+        self.tmp = tempfile.TemporaryDirectory()
+        os.chdir(self.tmp.name)
+        os.makedirs("Rosters")
+        pd.DataFrame({"team": [0, 0, 1], "player": ["A", "B", "C"], "contract": [2, 2, 2]}).to_csv("Rosters/roster_table.csv", index=False)
+
+    def tearDown(self):
+        os.chdir(self._cwd)
+        self.tmp.cleanup()
+
+    def test_flag_is_dropped_when_the_player_changes_team_or_leaves(self):
+        core.write_flags({"A": "PS", "C": "IR"})
+        self.assertEqual(core.load_flags(), {"A": "PS", "C": "IR"})
+        rt = pd.read_csv("Rosters/roster_table.csv")
+        rt.loc[rt["player"] == "A", "team"] = 1                              # échangé
+        rt = rt[rt["player"] != "C"]                                         # coupé / retraité
+        rt.to_csv("Rosters/roster_table.csv", index=False)
+        self.assertEqual(core.load_flags(), {})
+
+    def test_a_player_who_returns_to_the_same_team_keeps_his_status(self):
+        core.write_flags({"B": "PS"})
+        self.assertEqual(core.load_flags(), {"B": "PS"})
+
+    def test_roster_issues_counts_only_your_own_ir_and_ps(self):
+        """Régression : l'interface affichait « entraînement 144/16 » parce que le décompte portait sur toute la ligue."""
+        from Game import season
+        os.makedirs("Players")
+        os.makedirs("Teams")
+        pd.DataFrame({"player_id": ["A", "B", "C"], "position": ["QB", "QB", "QB"]}).to_csv("Players/all_players_ratings.csv", index=False)
+        pd.DataFrame({"position": core.POSITIONS, "minimum": 0, "maximum_active": 9, "for_ratings": 1}).to_csv("Rosters/roster_minimum.csv", sep=";", index=False)
+        pd.DataFrame({"Team": ["X", "Y"], "City": ["a", "b"], "Conference": ["AFC", "NFC"], "Division": ["d", "e"]}).to_csv("Teams/team_info.csv", sep=";", index=False)
+        pd.DataFrame({"Team": [0, 0, 1], "Player": ["A", "B", "C"], "Offer": 1_000_000}).to_csv("Rosters/contracts.csv", index=False)
+        core.write_flags({"A": "PS", "C": "PS"})
+        out = season.roster_issues({"team_index": 0, "team": "X", "year": 2028, "cap": 100_000_000})
+        self.assertEqual(out["ps"], 1)
+        self.assertEqual(out["size"], 1)                                      # B seul compte dans les 53
+
 if __name__ == "__main__":
     unittest.main()

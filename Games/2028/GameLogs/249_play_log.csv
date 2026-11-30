@@ -1,0 +1,110 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,pass,Pass Complete,49ers,1,10,25,45,"{'49ers': 0, 'Cardinals': 0}",20,11
+2,1,14:12,50,run,Run,49ers,2,1,45,54,"{'49ers': 0, 'Cardinals': 0}",9,11
+3,1,13:22,33,run,Run,49ers,1,10,54,60,"{'49ers': 0, 'Cardinals': 0}",6,12
+4,1,12:49,37,run,Run,49ers,2,9,60,61,"{'49ers': 0, 'Cardinals': 0}",1,11
+5,1,12:12,46,run,Run,49ers,3,7,61,63,"{'49ers': 0, 'Cardinals': 0}",2,11
+6,1,11:26,52,pass,Pass Complete,49ers,4,1,63,69,"{'49ers': 0, 'Cardinals': 0}",6,12
+7,1,10:34,35,pass,Pass Complete,49ers,1,10,69,79,"{'49ers': 0, 'Cardinals': 0}",10,11
+8,1,09:59,6,pass,Pass Incomplete,49ers,2,10,79,79,"{'49ers': 0, 'Cardinals': 0}",0,11
+9,1,09:53,42,pass,Pass Complete,49ers,3,4,79,85,"{'49ers': 0, 'Cardinals': 0}",6,11
+10,1,09:11,5,pass,Pass Incomplete,49ers,4,4,85,85,"{'49ers': 0, 'Cardinals': 0}",0,11
+11,1,09:06,5,kick,Field Goal Good,49ers,1,10,85,25,"{'49ers': 3, 'Cardinals': 0}",0,12
+12,1,09:01,5,pass,Penalty (Defense),Cardinals,1,5,25,30,"{'49ers': 3, 'Cardinals': 0}",5,11
+13,1,08:56,37,run,Run,Cardinals,2,7,30,28,"{'49ers': 3, 'Cardinals': 0}",-2,11
+14,1,08:19,8,pass,Pass Incomplete,Cardinals,3,7,28,28,"{'49ers': 3, 'Cardinals': 0}",0,12
+15,1,08:11,47,run,Run,Cardinals,4,4,28,31,"{'49ers': 3, 'Cardinals': 0}",3,11
+16,1,07:24,7,punt,Punt landed at 94,Cardinals,1,10,31,6,"{'49ers': 3, 'Cardinals': 0}",0,11
+17,1,07:17,40,run,Run,49ers,2,8,6,8,"{'49ers': 3, 'Cardinals': 0}",2,11
+18,1,06:37,49,run,Run Fumble Lost,49ers,1,10,8,86,"{'49ers': 3, 'Cardinals': 0}",6,11
+19,1,05:48,37,run,Run,Cardinals,2,6,86,90,"{'49ers': 3, 'Cardinals': 0}",4,10
+20,1,05:11,39,run,Run,Cardinals,1,10,90,96,"{'49ers': 3, 'Cardinals': 0}",6,11
+21,1,04:32,50,run,Run,Cardinals,1,10,96,25,"{'49ers': 3, 'Cardinals': 7}",10,11
+22,1,03:42,47,run,Run,49ers,2,6,25,29,"{'49ers': 3, 'Cardinals': 7}",4,11
+23,1,02:55,45,pass,Pass Complete,49ers,1,10,29,35,"{'49ers': 3, 'Cardinals': 7}",6,11
+24,1,02:10,45,run,Run,49ers,2,7,35,38,"{'49ers': 3, 'Cardinals': 7}",3,11
+25,1,01:25,38,pass,Pass Complete,49ers,3,3,38,42,"{'49ers': 3, 'Cardinals': 7}",4,11
+26,1,00:47,52,pass,Pass Complete,49ers,1,10,42,59,"{'49ers': 3, 'Cardinals': 7}",17,11
+27,2,15:00,44,pass,Sack,49ers,2,14,59,55,"{'49ers': 3, 'Cardinals': 7}",-4,11
+28,2,14:16,37,run,Run,49ers,3,7,55,62,"{'49ers': 3, 'Cardinals': 7}",7,10
+29,2,13:39,10,pass,Pass Incomplete,49ers,4,7,62,62,"{'49ers': 3, 'Cardinals': 7}",0,12
+30,2,13:29,6,kick,Field Goal Good,49ers,1,10,62,25,"{'49ers': 6, 'Cardinals': 7}",0,11
+31,2,13:23,6,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'49ers': 6, 'Cardinals': 7}",0,11
+32,2,13:17,49,pass,Pass Complete,Cardinals,3,10,25,25,"{'49ers': 6, 'Cardinals': 7}",0,11
+33,2,12:28,40,run,Run,Cardinals,4,7,25,28,"{'49ers': 6, 'Cardinals': 7}",3,11
+34,2,11:48,8,punt,Punt landed at 88,Cardinals,1,10,28,12,"{'49ers': 6, 'Cardinals': 7}",0,12
+35,2,11:40,8,pass,Pass Incomplete,49ers,2,10,12,12,"{'49ers': 6, 'Cardinals': 7}",0,11
+36,2,11:32,41,run,Run,49ers,3,11,12,11,"{'49ers': 6, 'Cardinals': 7}",-1,11
+37,2,10:51,43,pass,Pass Complete,49ers,4,4,11,18,"{'49ers': 6, 'Cardinals': 7}",7,11
+38,2,10:08,6,punt,Punt Touchback,49ers,1,10,18,20,"{'49ers': 6, 'Cardinals': 7}",0,11
+39,2,10:02,45,pass,Pass Complete,Cardinals,1,10,20,33,"{'49ers': 6, 'Cardinals': 7}",13,11
+40,2,09:17,40,pass,Pass Intercepted,Cardinals,1,10,33,67,"{'49ers': 6, 'Cardinals': 7}",0,11
+41,2,08:37,41,pass,Pass Complete,49ers,2,4,67,73,"{'49ers': 6, 'Cardinals': 7}",6,10
+42,2,07:56,9,pass,Pass Incomplete,49ers,3,4,73,73,"{'49ers': 6, 'Cardinals': 7}",0,11
+43,2,07:47,32,run,Run,49ers,1,10,73,79,"{'49ers': 6, 'Cardinals': 7}",6,11
+44,2,07:15,43,run,Run,49ers,2,5,79,84,"{'49ers': 6, 'Cardinals': 7}",5,11
+45,2,06:32,33,run,Run,49ers,3,2,84,87,"{'49ers': 6, 'Cardinals': 7}",3,11
+46,2,05:59,7,pass,Penalty (Offense),49ers,3,12,87,77,"{'49ers': 6, 'Cardinals': 7}",-10,22
+47,2,05:52,52,pass,Pass Complete,49ers,1,10,77,92,"{'49ers': 6, 'Cardinals': 7}",15,11
+48,2,05:00,33,run,Run,49ers,1,10,92,25,"{'49ers': 13, 'Cardinals': 7}",9,10
+49,2,04:27,31,run,Run,Cardinals,2,10,25,25,"{'49ers': 13, 'Cardinals': 7}",0,11
+50,2,03:56,44,run,Run,Cardinals,3,3,25,32,"{'49ers': 13, 'Cardinals': 7}",7,11
+51,2,03:12,48,run,Run,Cardinals,4,1,32,34,"{'49ers': 13, 'Cardinals': 7}",2,11
+52,2,02:24,47,run,Penalty (Defense),Cardinals,4,1,34,39,"{'49ers': 13, 'Cardinals': 7}",5,22
+53,2,01:37,47,pass,Pass Complete (Big Play),Cardinals,1,10,39,57,"{'49ers': 13, 'Cardinals': 7}",18,22
+54,2,00:50,44,pass,Pass Complete,Cardinals,1,10,57,67,"{'49ers': 13, 'Cardinals': 7}",10,11
+55,2,00:06,51,pass,Pass Complete,Cardinals,2,5,67,72,"{'49ers': 13, 'Cardinals': 7}",5,10
+56,3,15:00,45,run,Run,Cardinals,3,5,72,72,"{'49ers': 13, 'Cardinals': 7}",0,12
+57,3,14:15,50,pass,Pass Complete,Cardinals,4,2,72,75,"{'49ers': 13, 'Cardinals': 7}",3,12
+58,3,13:25,31,run,Run,Cardinals,1,10,75,79,"{'49ers': 13, 'Cardinals': 7}",4,11
+59,3,12:54,48,pass,Pass Complete,Cardinals,2,1,79,88,"{'49ers': 13, 'Cardinals': 7}",9,11
+60,3,12:06,46,run,Run,Cardinals,1,10,88,91,"{'49ers': 13, 'Cardinals': 7}",3,11
+61,3,11:20,34,run,Run,Cardinals,2,9,91,92,"{'49ers': 13, 'Cardinals': 7}",1,11
+62,3,10:46,46,run,Run,Cardinals,3,5,92,96,"{'49ers': 13, 'Cardinals': 7}",4,11
+63,3,10:00,39,run,Run,Cardinals,4,3,96,98,"{'49ers': 13, 'Cardinals': 7}",2,11
+64,3,09:21,9,kick,Field Goal Good,Cardinals,1,10,98,25,"{'49ers': 13, 'Cardinals': 10}",0,11
+65,3,09:12,45,run,Run,49ers,2,4,25,31,"{'49ers': 13, 'Cardinals': 10}",6,10
+66,3,08:27,53,pass,Pass Complete,49ers,1,10,31,47,"{'49ers': 13, 'Cardinals': 10}",16,11
+67,3,07:34,49,run,Run,49ers,2,7,47,50,"{'49ers': 13, 'Cardinals': 10}",3,11
+68,3,06:45,39,run,Run,49ers,1,10,50,57,"{'49ers': 13, 'Cardinals': 10}",7,11
+69,3,06:06,44,pass,Pass Complete,49ers,1,10,57,67,"{'49ers': 13, 'Cardinals': 10}",10,10
+70,3,05:22,48,pass,Pass Complete,49ers,2,2,67,75,"{'49ers': 13, 'Cardinals': 10}",8,10
+71,3,04:34,40,pass,Pass Complete,49ers,1,10,75,86,"{'49ers': 13, 'Cardinals': 10}",11,12
+72,3,03:54,7,pass,Pass Incomplete,49ers,2,10,86,86,"{'49ers': 13, 'Cardinals': 10}",0,11
+73,3,03:47,41,run,Run,49ers,3,6,86,90,"{'49ers': 13, 'Cardinals': 10}",4,11
+74,3,03:06,36,pass,Pass Complete (Big Play),49ers,1,10,90,25,"{'49ers': 20, 'Cardinals': 10}",51,12
+75,3,02:30,36,pass,Pass Complete (Big Play),Cardinals,1,10,25,64,"{'49ers': 20, 'Cardinals': 10}",39,11
+76,3,01:54,32,run,Run,Cardinals,2,7,64,67,"{'49ers': 20, 'Cardinals': 10}",3,11
+77,3,01:22,33,run,Run,Cardinals,1,10,67,74,"{'49ers': 20, 'Cardinals': 10}",7,11
+78,3,00:49,41,run,Run,Cardinals,2,7,74,77,"{'49ers': 20, 'Cardinals': 10}",3,10
+79,3,00:08,38,pass,Pass Complete,Cardinals,1,10,77,93,"{'49ers': 20, 'Cardinals': 10}",16,11
+80,4,15:00,34,run,Run,Cardinals,2,7,93,96,"{'49ers': 20, 'Cardinals': 10}",3,11
+81,4,14:26,43,pass,Pass Complete,Cardinals,1,10,96,25,"{'49ers': 20, 'Cardinals': 17}",4,11
+82,4,13:43,55,pass,Pass Complete,49ers,1,10,25,39,"{'49ers': 20, 'Cardinals': 17}",14,11
+83,4,12:48,48,pass,Pass Complete (Big Play),49ers,1,10,39,92,"{'49ers': 20, 'Cardinals': 17}",53,11
+84,4,12:00,42,run,Run,49ers,2,5,92,97,"{'49ers': 20, 'Cardinals': 17}",5,11
+85,4,11:18,46,run,Run,49ers,1,10,97,25,"{'49ers': 27, 'Cardinals': 17}",10,11
+86,4,10:32,38,pass,Pass Complete,Cardinals,1,10,25,35,"{'49ers': 27, 'Cardinals': 17}",10,11
+87,4,09:54,36,pass,Pass Complete,Cardinals,2,8,35,37,"{'49ers': 27, 'Cardinals': 17}",2,11
+88,4,09:18,7,pass,Pass Incomplete,Cardinals,3,8,37,37,"{'49ers': 27, 'Cardinals': 17}",0,12
+89,4,09:11,7,pass,Pass Incomplete,Cardinals,4,8,37,37,"{'49ers': 27, 'Cardinals': 17}",0,12
+90,4,09:04,7,punt,Punt Touchback,Cardinals,1,10,37,20,"{'49ers': 27, 'Cardinals': 17}",0,11
+91,4,08:57,42,run,Run,49ers,2,1,20,29,"{'49ers': 27, 'Cardinals': 17}",9,11
+92,4,08:15,34,run,Run,49ers,1,10,29,33,"{'49ers': 27, 'Cardinals': 17}",4,11
+93,4,07:41,45,pass,Pass Complete,49ers,2,3,33,40,"{'49ers': 27, 'Cardinals': 17}",7,10
+94,4,06:56,46,pass,Pass Complete (Big Play),49ers,1,10,40,86,"{'49ers': 27, 'Cardinals': 17}",46,12
+95,4,06:10,51,pass,Pass Complete,49ers,2,1,86,95,"{'49ers': 27, 'Cardinals': 17}",9,10
+96,4,05:19,10,pass,Penalty (Offense),49ers,2,11,95,85,"{'49ers': 27, 'Cardinals': 17}",-10,11
+97,4,05:09,51,pass,Pass Complete,49ers,1,10,85,25,"{'49ers': 34, 'Cardinals': 17}",18,11
+98,4,04:18,40,run,Run,Cardinals,2,1,25,34,"{'49ers': 34, 'Cardinals': 17}",9,11
+99,4,03:38,52,pass,Pass Complete,Cardinals,1,10,34,40,"{'49ers': 34, 'Cardinals': 17}",6,12
+100,4,02:46,10,pass,Pass Incomplete,Cardinals,2,10,40,40,"{'49ers': 34, 'Cardinals': 17}",0,11
+101,4,02:36,5,pass,Penalty (Offense),Cardinals,2,20,40,30,"{'49ers': 34, 'Cardinals': 17}",-10,10
+102,4,02:31,6,pass,Pass Incomplete,Cardinals,3,20,30,30,"{'49ers': 34, 'Cardinals': 17}",0,10
+103,4,02:25,8,pass,Pass Incomplete,Cardinals,4,20,30,30,"{'49ers': 34, 'Cardinals': 17}",0,11
+104,4,02:17,8,punt,Punt landed at 95,Cardinals,1,10,30,5,"{'49ers': 34, 'Cardinals': 17}",0,10
+105,4,02:09,40,pass,Pass Complete,49ers,1,10,5,18,"{'49ers': 34, 'Cardinals': 17}",13,11
+106,4,01:29,6,pass,Penalty (Offense),49ers,1,20,18,8,"{'49ers': 34, 'Cardinals': 17}",-10,11
+107,4,01:23,41,pass,Pass Complete,49ers,2,19,8,9,"{'49ers': 34, 'Cardinals': 17}",1,11
+108,4,00:42,31,run,Run,49ers,3,11,9,17,"{'49ers': 34, 'Cardinals': 17}",8,10
+109,4,00:11,45,run,Run,49ers,4,11,17,17,"{'49ers': 34, 'Cardinals': 17}",0,11

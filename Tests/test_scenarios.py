@@ -98,5 +98,33 @@ class TeamChoice(unittest.TestCase):
         self.assertNotIn("standard", ids)
         self.assertEqual(scenarios.preset_name("qb_out"), "scenario_qb_out")
 
+
+class NewScenarios(unittest.TestCase):
+    def test_cap_hell_inflates_mid_roster_contracts_up_to_the_cap(self):
+        players = [{"player_id": f"P{i}", "grade": 90 - i, "salary": 3e6, "ask": 3e6} for i in range(40)]
+        payroll = 3e6 * 40
+        plan = scenarios.plan_bad_contracts(players, payroll, 200e6)
+        self.assertEqual(len(plan), scenarios.BAD_CONTRACTS)
+        self.assertNotIn("P0", plan)                                        # pas les stars
+        self.assertGreater(sum(v[0] for v in plan.values()), scenarios.BAD_CONTRACTS * 6e6)
+        self.assertTrue(all(3 <= years <= 4 for _, years in plan.values()))
+        new_payroll = payroll - 3e6 * len(plan) + sum(v[0] for v in plan.values())
+        self.assertGreaterEqual(new_payroll, 0.97 * 200e6)
+
+    def test_teams_for_cap_hell_and_young_qb(self):
+        s = {t: float(i) for i, t in enumerate("ABCDEFGH")}
+        self.assertEqual(scenarios.pick_team("cap_hell", s), "E")            # milieu de tableau
+        self.assertEqual(scenarios.pick_team("young_qb", s), "C")            # plutôt faible
+
+    def test_young_qb_is_lost_if_the_qb_leaves(self):
+        save = {"scenario": {"id": "young_qb", "seasons_left": 3, "titles": 0, "playoffs": 0, "done": None, "qb_id": "Q1"}, "team_index": 0, "cap": 100e6}
+        orig = scenarios._still_on_team
+        scenarios._still_on_team = lambda s, pid: False
+        try:
+            scenarios.after_season(save, entry("Éliminé au Wild Card"))
+        finally:
+            scenarios._still_on_team = orig
+        self.assertEqual(save["scenario"]["done"], "lost")
+
 if __name__ == "__main__":
     unittest.main()

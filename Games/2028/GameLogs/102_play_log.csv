@@ -1,0 +1,110 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,31,run,Run,Colts,2,3,25,32,"{'Colts': 0, 'Texans': 0}",7,10
+2,1,14:29,54,pass,Pass Complete,Colts,1,10,32,40,"{'Colts': 0, 'Texans': 0}",8,12
+3,1,13:35,53,pass,Pass Complete,Colts,1,10,40,53,"{'Colts': 0, 'Texans': 0}",13,11
+4,1,12:42,48,pass,Sack,Colts,2,16,53,47,"{'Colts': 0, 'Texans': 0}",-6,10
+5,1,11:54,6,pass,Pass Incomplete,Colts,3,16,47,47,"{'Colts': 0, 'Texans': 0}",0,11
+6,1,11:48,42,pass,Pass Complete,Colts,4,14,47,49,"{'Colts': 0, 'Texans': 0}",2,10
+7,1,11:06,8,punt,Punt Touchback,Colts,1,10,49,20,"{'Colts': 0, 'Texans': 0}",0,10
+8,1,10:58,7,pass,Pass Incomplete,Texans,2,10,20,20,"{'Colts': 0, 'Texans': 0}",0,11
+9,1,10:51,41,run,Run,Texans,3,3,20,27,"{'Colts': 0, 'Texans': 0}",7,10
+10,1,10:10,37,pass,Pass Complete,Texans,1,10,27,34,"{'Colts': 0, 'Texans': 0}",7,11
+11,1,09:33,46,pass,Pass Complete,Texans,1,10,34,45,"{'Colts': 0, 'Texans': 0}",11,10
+12,1,08:47,47,run,Run,Texans,2,9,45,46,"{'Colts': 0, 'Texans': 0}",1,10
+13,1,08:00,9,pass,Pass Incomplete,Texans,3,9,46,46,"{'Colts': 0, 'Texans': 0}",0,11
+14,1,07:51,47,pass,Sack,Texans,4,14,46,41,"{'Colts': 0, 'Texans': 0}",-5,12
+15,1,07:04,6,punt,Punt Touchback,Texans,1,10,41,20,"{'Colts': 0, 'Texans': 0}",0,11
+16,1,06:58,36,run,Penalty (Offense),Colts,1,20,20,10,"{'Colts': 0, 'Texans': 0}",-10,11
+17,1,06:22,55,pass,Pass Complete (Big Play),Colts,1,10,10,59,"{'Colts': 0, 'Texans': 0}",49,11
+18,1,05:27,50,pass,Pass Complete,Colts,2,2,59,67,"{'Colts': 0, 'Texans': 0}",8,11
+19,1,04:37,49,pass,Pass Complete,Colts,1,10,67,70,"{'Colts': 0, 'Texans': 0}",3,11
+20,1,03:48,7,pass,Pass Incomplete,Colts,2,10,70,70,"{'Colts': 0, 'Texans': 0}",0,11
+21,1,03:41,37,pass,Pass Complete,Colts,3,2,70,78,"{'Colts': 0, 'Texans': 0}",8,11
+22,1,03:04,51,pass,Pass Complete,Colts,1,10,78,96,"{'Colts': 0, 'Texans': 0}",18,22
+23,1,02:13,40,pass,Pass Complete,Colts,1,10,96,25,"{'Colts': 7, 'Texans': 0}",5,10
+24,1,01:33,42,run,Run,Texans,2,8,25,27,"{'Colts': 7, 'Texans': 0}",2,11
+25,1,00:51,30,run,Run,Texans,3,1,27,34,"{'Colts': 7, 'Texans': 0}",7,11
+26,1,00:21,38,pass,Pass Complete,Texans,1,10,34,36,"{'Colts': 7, 'Texans': 0}",2,12
+27,2,15:00,32,run,Run,Texans,2,3,36,43,"{'Colts': 7, 'Texans': 0}",7,11
+28,2,14:28,38,run,Run,Texans,1,10,43,48,"{'Colts': 7, 'Texans': 0}",5,11
+29,2,13:50,39,run,Penalty (Defense),Texans,1,5,48,53,"{'Colts': 7, 'Texans': 0}",5,11
+30,2,13:11,39,run,Run,Texans,2,3,53,55,"{'Colts': 7, 'Texans': 0}",2,11
+31,2,12:32,9,pass,Pass Incomplete,Texans,3,3,55,55,"{'Colts': 7, 'Texans': 0}",0,11
+32,2,12:23,38,pass,Pass Complete,Texans,1,10,55,65,"{'Colts': 7, 'Texans': 0}",10,11
+33,2,11:45,46,run,Penalty (Offense),Texans,1,20,65,55,"{'Colts': 7, 'Texans': 0}",-10,10
+34,2,10:59,43,run,Run,Texans,2,15,55,60,"{'Colts': 7, 'Texans': 0}",5,11
+35,2,10:16,50,pass,Pass Complete,Texans,3,11,60,64,"{'Colts': 7, 'Texans': 0}",4,11
+36,2,09:26,48,pass,Pass Complete,Texans,1,10,64,79,"{'Colts': 7, 'Texans': 0}",15,10
+37,2,08:38,41,pass,Pass Complete,Texans,2,5,79,84,"{'Colts': 7, 'Texans': 0}",5,11
+38,2,07:57,50,run,Run,Texans,1,10,84,89,"{'Colts': 7, 'Texans': 0}",5,11
+39,2,07:07,42,run,Run,Texans,2,2,89,97,"{'Colts': 7, 'Texans': 0}",8,10
+40,2,06:25,45,run,Run,Texans,1,10,97,25,"{'Colts': 7, 'Texans': 7}",7,11
+41,2,05:40,43,pass,Pass Complete,Colts,1,10,25,35,"{'Colts': 7, 'Texans': 7}",10,11
+42,2,04:57,33,run,Run,Colts,2,9,35,36,"{'Colts': 7, 'Texans': 7}",1,11
+43,2,04:24,5,pass,Pass Incomplete,Colts,3,9,36,36,"{'Colts': 7, 'Texans': 7}",0,11
+44,2,04:19,10,pass,Pass Incomplete,Colts,4,9,36,36,"{'Colts': 7, 'Texans': 7}",0,12
+45,2,04:09,8,punt,Punt Touchback,Colts,1,10,36,20,"{'Colts': 7, 'Texans': 7}",0,11
+46,2,04:01,46,pass,Pass Complete,Texans,1,10,20,31,"{'Colts': 7, 'Texans': 7}",11,11
+47,2,03:15,7,pass,Pass Incomplete,Texans,2,10,31,31,"{'Colts': 7, 'Texans': 7}",0,11
+48,2,03:08,42,run,Run,Texans,3,10,31,31,"{'Colts': 7, 'Texans': 7}",0,11
+49,2,02:26,52,pass,Pass Complete,Texans,1,10,31,48,"{'Colts': 7, 'Texans': 7}",17,10
+50,2,01:34,47,run,Run,Texans,2,6,48,52,"{'Colts': 7, 'Texans': 7}",4,11
+51,2,00:47,37,pass,Pass Complete,Texans,1,10,52,65,"{'Colts': 7, 'Texans': 7}",13,12
+52,2,00:10,48,pass,Sack,Texans,2,15,65,60,"{'Colts': 7, 'Texans': 7}",-5,11
+53,3,15:00,41,run,Run,Texans,3,11,60,64,"{'Colts': 7, 'Texans': 7}",4,11
+54,3,14:19,43,pass,Pass Complete (Big Play),Texans,1,10,64,88,"{'Colts': 7, 'Texans': 7}",24,10
+55,3,13:36,7,pass,Pass Incomplete,Texans,2,10,88,88,"{'Colts': 7, 'Texans': 7}",0,10
+56,3,13:29,39,run,Run,Texans,3,3,88,95,"{'Colts': 7, 'Texans': 7}",7,11
+57,3,12:50,39,pass,Pass Complete,Texans,1,10,95,25,"{'Colts': 7, 'Texans': 14}",12,11
+58,3,12:11,41,pass,Pass Complete,Colts,2,7,25,28,"{'Colts': 7, 'Texans': 14}",3,11
+59,3,11:30,10,pass,Pass Incomplete,Colts,3,7,28,28,"{'Colts': 7, 'Texans': 14}",0,11
+60,3,11:20,51,pass,Pass Complete,Colts,1,10,28,44,"{'Colts': 7, 'Texans': 14}",16,11
+61,3,10:29,8,pass,Penalty (Offense),Colts,1,20,44,34,"{'Colts': 7, 'Texans': 14}",-10,11
+62,3,10:21,5,pass,Pass Incomplete,Colts,2,20,34,34,"{'Colts': 7, 'Texans': 14}",0,11
+63,3,10:16,46,pass,Pass Complete,Colts,3,15,34,39,"{'Colts': 7, 'Texans': 14}",5,11
+64,3,09:30,8,pass,Pass Incomplete,Colts,4,15,39,39,"{'Colts': 7, 'Texans': 14}",0,11
+65,3,09:22,8,punt,Punt Touchback,Colts,1,10,39,20,"{'Colts': 7, 'Texans': 14}",0,11
+66,3,09:14,46,run,Run,Texans,2,4,20,26,"{'Colts': 7, 'Texans': 14}",6,11
+67,3,08:28,35,run,Run,Texans,3,1,26,29,"{'Colts': 7, 'Texans': 14}",3,12
+68,3,07:53,38,run,Run,Texans,1,10,29,30,"{'Colts': 7, 'Texans': 14}",1,11
+69,3,07:15,44,run,Run,Texans,2,9,30,31,"{'Colts': 7, 'Texans': 14}",1,10
+70,3,06:31,42,run,Run,Texans,3,3,31,37,"{'Colts': 7, 'Texans': 14}",6,11
+71,3,05:49,45,run,Run,Texans,1,10,37,46,"{'Colts': 7, 'Texans': 14}",9,12
+72,3,05:04,31,run,Run,Texans,2,10,46,46,"{'Colts': 7, 'Texans': 14}",0,11
+73,3,04:33,34,run,Run,Texans,3,12,46,44,"{'Colts': 7, 'Texans': 14}",-2,11
+74,3,03:59,40,pass,Pass Complete,Texans,1,10,44,58,"{'Colts': 7, 'Texans': 14}",14,11
+75,3,03:19,49,pass,Pass Complete,Texans,1,10,58,68,"{'Colts': 7, 'Texans': 14}",10,11
+76,3,02:30,9,pass,Pass Incomplete,Texans,2,10,68,68,"{'Colts': 7, 'Texans': 14}",0,10
+77,3,02:21,6,pass,Pass Incomplete,Texans,3,10,68,68,"{'Colts': 7, 'Texans': 14}",0,11
+78,3,02:15,55,pass,Pass Complete,Texans,1,10,68,79,"{'Colts': 7, 'Texans': 14}",11,11
+79,3,01:20,50,run,Run,Texans,2,2,79,87,"{'Colts': 7, 'Texans': 14}",8,11
+80,3,00:30,37,pass,Pass Complete (Big Play),Texans,1,10,87,25,"{'Colts': 7, 'Texans': 21}",38,11
+81,4,15:00,47,run,Run,Colts,1,10,25,37,"{'Colts': 7, 'Texans': 21}",12,11
+82,4,14:13,44,pass,Pass Complete (Big Play),Colts,1,10,37,71,"{'Colts': 7, 'Texans': 21}",34,10
+83,4,13:29,9,pass,Pass Incomplete,Colts,2,10,71,71,"{'Colts': 7, 'Texans': 21}",0,11
+84,4,13:20,41,pass,Pass Complete,Colts,3,2,71,79,"{'Colts': 7, 'Texans': 21}",8,11
+85,4,12:39,9,pass,Pass Incomplete,Colts,4,2,79,79,"{'Colts': 7, 'Texans': 21}",0,11
+86,4,12:30,6,pass,Pass Incomplete,Colts,1,10,79,21,"{'Colts': 7, 'Texans': 21}",0,22
+87,4,12:24,49,run,Run,Texans,2,7,21,24,"{'Colts': 7, 'Texans': 21}",3,11
+88,4,11:35,34,run,Penalty (Defense),Texans,2,2,24,29,"{'Colts': 7, 'Texans': 21}",5,11
+89,4,11:01,9,pass,Pass Incomplete,Texans,3,2,29,29,"{'Colts': 7, 'Texans': 21}",0,22
+90,4,10:52,46,run,Run,Texans,1,10,29,39,"{'Colts': 7, 'Texans': 21}",10,11
+91,4,10:06,53,pass,Pass Complete,Texans,1,10,39,57,"{'Colts': 7, 'Texans': 21}",18,11
+92,4,09:13,43,run,Run,Texans,2,7,57,60,"{'Colts': 7, 'Texans': 21}",3,11
+93,4,08:30,36,run,Run,Texans,3,5,60,62,"{'Colts': 7, 'Texans': 21}",2,12
+94,4,07:54,50,pass,Pass Complete,Texans,4,4,62,63,"{'Colts': 7, 'Texans': 21}",1,11
+95,4,07:04,5,kick,Field Goal Good,Texans,1,10,63,25,"{'Colts': 7, 'Texans': 24}",0,11
+96,4,06:59,8,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 7, 'Texans': 24}",0,10
+97,4,06:51,30,run,Run,Colts,3,2,25,33,"{'Colts': 7, 'Texans': 24}",8,11
+98,4,06:21,33,run,Penalty (Offense),Colts,3,12,33,23,"{'Colts': 7, 'Texans': 24}",-10,11
+99,4,05:48,42,run,Run Fumble Lost,Colts,1,10,23,74,"{'Colts': 7, 'Texans': 24}",3,11
+100,4,05:06,38,pass,Sack,Texans,2,14,74,70,"{'Colts': 7, 'Texans': 24}",-4,11
+101,4,04:28,50,pass,Pass Complete,Texans,3,1,70,83,"{'Colts': 7, 'Texans': 24}",13,10
+102,4,03:38,31,run,Run,Texans,1,10,83,87,"{'Colts': 7, 'Texans': 24}",4,12
+103,4,03:07,46,run,Run,Texans,1,10,87,97,"{'Colts': 7, 'Texans': 24}",10,10
+104,4,02:21,5,pass,Penalty (Defense),Texans,1,5,97,99,"{'Colts': 7, 'Texans': 24}",5,10
+105,4,02:16,46,run,Run,Texans,1,10,99,25,"{'Colts': 7, 'Texans': 31}",4,11
+106,4,01:30,10,pass,Pass Incomplete,Colts,2,10,25,25,"{'Colts': 7, 'Texans': 31}",0,11
+107,4,01:20,43,pass,Sack,Colts,3,14,25,21,"{'Colts': 7, 'Texans': 31}",-4,11
+108,4,00:37,36,pass,Pass Complete,Colts,4,5,21,30,"{'Colts': 7, 'Texans': 31}",9,11
+109,4,00:01,6,punt,Punt Touchback,Colts,1,10,30,20,"{'Colts': 7, 'Texans': 31}",0,12

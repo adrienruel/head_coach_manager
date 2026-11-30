@@ -41,7 +41,7 @@ class StaffTest(unittest.TestCase):
     def test_view_lists_every_role_and_vacancies(self):
         view = staff.staff_view(self.save)
         roles = {r["role"]: r["coach"] for r in view["roles"]}
-        self.assertEqual(len(roles), 13)
+        self.assertEqual(len(roles), 14)
         self.assertEqual(roles["HC"]["coach_id"], "H1")
         self.assertIsNone(roles["DC"])
 

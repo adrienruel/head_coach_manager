@@ -1,0 +1,106 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 0, 'Chargers': 0}",0,11
+2,1,14:55,36,pass,Pass Complete,Bills,1,10,25,39,"{'Bills': 0, 'Chargers': 0}",14,11
+3,1,14:19,49,pass,Pass Complete,Bills,1,10,39,51,"{'Bills': 0, 'Chargers': 0}",12,11
+4,1,13:30,45,run,Run,Bills,2,11,51,50,"{'Bills': 0, 'Chargers': 0}",-1,10
+5,1,12:45,36,run,Run,Bills,3,6,50,55,"{'Bills': 0, 'Chargers': 0}",5,11
+6,1,12:09,30,run,Run,Bills,1,10,55,62,"{'Bills': 0, 'Chargers': 0}",7,11
+7,1,11:39,7,pass,Penalty (Offense),Bills,1,20,62,52,"{'Bills': 0, 'Chargers': 0}",-10,10
+8,1,11:32,44,pass,Pass Complete,Bills,2,11,52,61,"{'Bills': 0, 'Chargers': 0}",9,10
+9,1,10:48,37,pass,Pass Intercepted,Bills,1,10,61,39,"{'Bills': 0, 'Chargers': 0}",0,10
+10,1,10:11,36,run,Run,Chargers,2,5,39,44,"{'Bills': 0, 'Chargers': 0}",5,10
+11,1,09:35,35,pass,Pass Complete,Chargers,3,4,44,45,"{'Bills': 0, 'Chargers': 0}",1,11
+12,1,09:00,43,pass,Pass Complete,Chargers,1,10,45,51,"{'Bills': 0, 'Chargers': 0}",6,11
+13,1,08:17,40,run,Run,Chargers,2,8,51,53,"{'Bills': 0, 'Chargers': 0}",2,10
+14,1,07:37,50,run,Run,Chargers,3,6,53,55,"{'Bills': 0, 'Chargers': 0}",2,11
+15,1,06:47,44,run,Run,Chargers,4,6,55,55,"{'Bills': 0, 'Chargers': 0}",0,11
+16,1,06:03,7,kick,Field Goal Missed,Chargers,1,10,55,25,"{'Bills': 0, 'Chargers': 0}",0,11
+17,1,05:56,8,pass,Penalty (Defense),Bills,1,5,25,30,"{'Bills': 0, 'Chargers': 0}",5,11
+18,1,05:48,48,run,Run,Bills,1,10,30,37,"{'Bills': 0, 'Chargers': 0}",7,11
+19,1,05:00,52,pass,Pass Complete,Bills,2,1,37,46,"{'Bills': 0, 'Chargers': 0}",9,11
+20,1,04:08,44,pass,Pass Complete,Bills,1,10,46,59,"{'Bills': 0, 'Chargers': 0}",13,11
+21,1,03:24,32,run,Run,Bills,2,3,59,66,"{'Bills': 0, 'Chargers': 0}",7,11
+22,1,02:52,54,pass,Sack,Bills,3,9,66,60,"{'Bills': 0, 'Chargers': 0}",-6,11
+23,1,01:58,40,pass,Sack,Bills,4,17,60,52,"{'Bills': 0, 'Chargers': 0}",-8,11
+24,1,01:18,10,punt,Punt Touchback,Bills,1,10,52,20,"{'Bills': 0, 'Chargers': 0}",0,10
+25,1,01:08,45,run,Run,Chargers,2,7,20,23,"{'Bills': 0, 'Chargers': 0}",3,11
+26,1,00:23,38,pass,Pass Complete (Big Play),Chargers,1,10,23,71,"{'Bills': 0, 'Chargers': 0}",48,11
+27,2,15:00,50,run,Run,Chargers,2,9,71,72,"{'Bills': 0, 'Chargers': 0}",1,10
+28,2,14:10,39,run,Run,Chargers,3,1,72,80,"{'Bills': 0, 'Chargers': 0}",8,11
+29,2,13:31,52,pass,Pass Complete,Chargers,1,10,80,89,"{'Bills': 0, 'Chargers': 0}",9,11
+30,2,12:39,7,pass,Pass Incomplete,Chargers,2,10,89,89,"{'Bills': 0, 'Chargers': 0}",0,10
+31,2,12:32,34,run,Run,Chargers,3,4,89,95,"{'Bills': 0, 'Chargers': 0}",6,11
+32,2,11:58,49,pass,Pass Intercepted,Chargers,1,10,95,5,"{'Bills': 0, 'Chargers': 0}",0,11
+33,2,11:09,45,run,Run,Bills,2,4,5,11,"{'Bills': 0, 'Chargers': 0}",6,10
+34,2,10:24,5,pass,Penalty (Defense),Bills,2,1,11,16,"{'Bills': 0, 'Chargers': 0}",5,11
+35,2,10:19,38,pass,Pass Complete (Big Play),Bills,1,10,16,64,"{'Bills': 0, 'Chargers': 0}",48,11
+36,2,09:41,50,pass,Pass Complete,Bills,1,10,64,83,"{'Bills': 0, 'Chargers': 0}",19,10
+37,2,08:51,7,pass,Pass Incomplete,Bills,2,10,83,83,"{'Bills': 0, 'Chargers': 0}",0,11
+38,2,08:44,42,pass,Pass Complete,Bills,3,1,83,92,"{'Bills': 0, 'Chargers': 0}",9,10
+39,2,08:02,36,pass,Pass Complete,Bills,1,10,92,25,"{'Bills': 7, 'Chargers': 0}",12,11
+40,2,07:26,41,run,Run,Chargers,2,8,25,27,"{'Bills': 7, 'Chargers': 0}",2,11
+41,2,06:45,31,run,Run,Chargers,3,4,27,31,"{'Bills': 7, 'Chargers': 0}",4,11
+42,2,06:14,47,run,Run,Chargers,1,10,31,36,"{'Bills': 7, 'Chargers': 0}",5,11
+43,2,05:27,10,pass,Pass Incomplete,Chargers,2,10,36,36,"{'Bills': 7, 'Chargers': 0}",0,11
+44,2,05:17,43,pass,Pass Complete,Chargers,3,4,36,42,"{'Bills': 7, 'Chargers': 0}",6,11
+45,2,04:34,34,run,Run,Chargers,1,10,42,53,"{'Bills': 7, 'Chargers': 0}",11,12
+46,2,04:00,6,pass,Pass Incomplete,Chargers,2,10,53,53,"{'Bills': 7, 'Chargers': 0}",0,11
+47,2,03:54,10,pass,Pass Incomplete,Chargers,3,10,53,53,"{'Bills': 7, 'Chargers': 0}",0,11
+48,2,03:44,39,run,Run,Chargers,4,5,53,58,"{'Bills': 7, 'Chargers': 0}",5,10
+49,2,03:05,8,kick,Field Goal Good,Chargers,1,10,58,25,"{'Bills': 7, 'Chargers': 3}",0,12
+50,2,02:57,41,run,Run,Bills,2,5,25,30,"{'Bills': 7, 'Chargers': 3}",5,10
+51,2,02:16,6,pass,Penalty (Defense),Bills,2,1,30,35,"{'Bills': 7, 'Chargers': 3}",5,11
+52,2,02:10,46,pass,Sack,Bills,3,5,35,31,"{'Bills': 7, 'Chargers': 3}",-4,22
+53,2,01:24,10,pass,Pass Incomplete,Bills,4,5,31,31,"{'Bills': 7, 'Chargers': 3}",0,12
+54,2,01:14,10,punt,Punt Touchback,Bills,1,10,31,20,"{'Bills': 7, 'Chargers': 3}",0,11
+55,2,01:04,37,run,Run,Chargers,2,5,20,25,"{'Bills': 7, 'Chargers': 3}",5,10
+56,2,00:27,33,run,Run,Chargers,3,5,25,25,"{'Bills': 7, 'Chargers': 3}",0,11
+57,3,15:00,38,pass,Pass Complete,Chargers,4,1,25,29,"{'Bills': 7, 'Chargers': 3}",4,11
+58,3,14:22,40,run,Run,Chargers,1,10,29,32,"{'Bills': 7, 'Chargers': 3}",3,11
+59,3,13:42,44,pass,Pass Intercepted,Chargers,1,10,32,68,"{'Bills': 7, 'Chargers': 3}",0,10
+60,3,12:58,45,pass,Pass Complete,Bills,2,7,68,71,"{'Bills': 7, 'Chargers': 3}",3,10
+61,3,12:13,53,pass,Pass Complete,Bills,1,10,71,83,"{'Bills': 7, 'Chargers': 3}",12,11
+62,3,11:20,40,pass,Pass Complete,Bills,1,10,83,25,"{'Bills': 14, 'Chargers': 3}",23,11
+63,3,10:40,49,run,Run,Chargers,2,6,25,29,"{'Bills': 14, 'Chargers': 3}",4,10
+64,3,09:51,50,run,Run,Chargers,3,6,29,29,"{'Bills': 14, 'Chargers': 3}",0,11
+65,3,09:01,32,run,Run,Chargers,4,5,29,30,"{'Bills': 14, 'Chargers': 3}",1,11
+66,3,08:29,9,punt,Punt Touchback,Chargers,1,10,30,20,"{'Bills': 14, 'Chargers': 3}",0,11
+67,3,08:20,39,pass,Pass Complete (Big Play),Bills,1,10,20,56,"{'Bills': 14, 'Chargers': 3}",36,11
+68,3,07:41,46,pass,Pass Complete (Big Play),Bills,1,10,56,77,"{'Bills': 14, 'Chargers': 3}",21,11
+69,3,06:55,45,run,Run,Bills,2,7,77,80,"{'Bills': 14, 'Chargers': 3}",3,10
+70,3,06:10,43,pass,Pass Complete,Bills,1,10,80,94,"{'Bills': 14, 'Chargers': 3}",14,11
+71,3,05:27,7,pass,Pass Incomplete,Bills,2,10,94,94,"{'Bills': 14, 'Chargers': 3}",0,11
+72,3,05:20,47,pass,Pass Complete,Bills,1,10,94,25,"{'Bills': 21, 'Chargers': 3}",24,11
+73,3,04:33,44,run,Run,Chargers,2,4,25,31,"{'Bills': 21, 'Chargers': 3}",6,11
+74,3,03:49,33,run,Run,Chargers,1,10,31,37,"{'Bills': 21, 'Chargers': 3}",6,11
+75,3,03:16,46,run,Run,Chargers,2,1,37,46,"{'Bills': 21, 'Chargers': 3}",9,10
+76,3,02:30,38,pass,Sack,Chargers,3,5,46,42,"{'Bills': 21, 'Chargers': 3}",-4,11
+77,3,01:52,7,pass,Pass Incomplete,Chargers,4,5,42,42,"{'Bills': 21, 'Chargers': 3}",0,11
+78,3,01:45,5,punt,Punt Touchback,Chargers,1,10,42,20,"{'Bills': 21, 'Chargers': 3}",0,11
+79,3,01:40,6,pass,Pass Incomplete,Bills,2,10,20,20,"{'Bills': 21, 'Chargers': 3}",0,11
+80,3,01:34,54,pass,Pass Complete,Bills,1,10,20,33,"{'Bills': 21, 'Chargers': 3}",13,10
+81,3,00:40,48,pass,Pass Complete,Bills,2,7,33,36,"{'Bills': 21, 'Chargers': 3}",3,10
+82,4,15:00,52,pass,Pass Complete,Bills,1,10,36,46,"{'Bills': 21, 'Chargers': 3}",10,11
+83,4,14:08,43,pass,Pass Complete,Bills,2,2,46,54,"{'Bills': 21, 'Chargers': 3}",8,10
+84,4,13:25,10,pass,Pass Incomplete,Bills,3,2,54,54,"{'Bills': 21, 'Chargers': 3}",0,12
+85,4,13:15,49,pass,Pass Complete,Bills,1,10,54,61,"{'Bills': 21, 'Chargers': 3}",7,11
+86,4,12:26,47,run,Run,Bills,2,1,61,70,"{'Bills': 21, 'Chargers': 3}",9,11
+87,4,11:39,36,run,Run,Bills,1,10,70,75,"{'Bills': 21, 'Chargers': 3}",5,22
+88,4,11:03,39,pass,Pass Complete,Bills,1,10,75,86,"{'Bills': 21, 'Chargers': 3}",11,11
+89,4,10:24,7,pass,Pass Incomplete,Bills,2,10,86,86,"{'Bills': 21, 'Chargers': 3}",0,10
+90,4,10:17,37,pass,Pass Complete,Bills,3,3,86,93,"{'Bills': 21, 'Chargers': 3}",7,10
+91,4,09:40,35,pass,Pass Complete,Bills,4,3,93,93,"{'Bills': 21, 'Chargers': 3}",0,11
+92,4,09:05,9,kick,Field Goal Good,Bills,1,10,93,25,"{'Bills': 24, 'Chargers': 3}",0,11
+93,4,08:56,36,run,Run,Chargers,2,8,25,27,"{'Bills': 24, 'Chargers': 3}",2,11
+94,4,08:20,51,pass,Pass Complete,Chargers,3,3,27,32,"{'Bills': 24, 'Chargers': 3}",5,12
+95,4,07:29,46,run,Run,Chargers,1,10,32,35,"{'Bills': 24, 'Chargers': 3}",3,11
+96,4,06:43,50,pass,Sack,Chargers,2,14,35,31,"{'Bills': 24, 'Chargers': 3}",-4,10
+97,4,05:53,45,run,Run,Chargers,3,10,31,35,"{'Bills': 24, 'Chargers': 3}",4,10
+98,4,05:08,32,run,Run,Chargers,4,6,35,39,"{'Bills': 24, 'Chargers': 3}",4,10
+99,4,04:36,9,punt,Punt Touchback,Chargers,1,10,39,20,"{'Bills': 24, 'Chargers': 3}",0,12
+100,4,04:27,55,pass,Pass Complete,Bills,1,10,20,30,"{'Bills': 24, 'Chargers': 3}",10,11
+101,4,03:32,45,pass,Pass Complete,Bills,2,1,30,39,"{'Bills': 24, 'Chargers': 3}",9,11
+102,4,02:47,55,pass,Pass Complete,Bills,1,10,39,55,"{'Bills': 24, 'Chargers': 3}",16,11
+103,4,01:52,48,run,Run,Bills,1,10,55,66,"{'Bills': 24, 'Chargers': 3}",11,10
+104,4,01:04,42,run,Run,Bills,2,7,66,69,"{'Bills': 24, 'Chargers': 3}",3,11
+105,4,00:22,43,pass,Sack,Bills,3,16,69,60,"{'Bills': 24, 'Chargers': 3}",-9,11

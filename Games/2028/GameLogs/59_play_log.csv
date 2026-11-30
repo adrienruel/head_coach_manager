@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,pass,Pass Complete (Big Play),Steelers,1,10,25,59,"{'Steelers': 0, 'Jaguars': 0}",34,10
+2,1,14:12,51,pass,Pass Complete,Steelers,1,10,59,71,"{'Steelers': 0, 'Jaguars': 0}",12,11
+3,1,13:21,6,pass,Pass Incomplete,Steelers,2,10,71,71,"{'Steelers': 0, 'Jaguars': 0}",0,11
+4,1,13:15,38,pass,Pass Complete,Steelers,1,10,71,89,"{'Steelers': 0, 'Jaguars': 0}",18,11
+5,1,12:37,5,pass,Pass Incomplete,Steelers,2,10,89,89,"{'Steelers': 0, 'Jaguars': 0}",0,11
+6,1,12:32,7,pass,Pass Incomplete,Steelers,3,10,89,89,"{'Steelers': 0, 'Jaguars': 0}",0,11
+7,1,12:25,10,pass,Pass Incomplete,Steelers,4,10,89,89,"{'Steelers': 0, 'Jaguars': 0}",0,11
+8,1,12:15,9,kick,Field Goal Good,Steelers,1,10,89,25,"{'Steelers': 3, 'Jaguars': 0}",0,11
+9,1,12:06,10,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Steelers': 3, 'Jaguars': 0}",0,11
+10,1,11:56,46,run,Run,Jaguars,3,12,25,23,"{'Steelers': 3, 'Jaguars': 0}",-2,10
+11,1,11:10,39,pass,Pass Complete,Jaguars,4,3,23,32,"{'Steelers': 3, 'Jaguars': 0}",9,11
+12,1,10:31,5,punt,Punt landed at 88,Jaguars,1,10,32,12,"{'Steelers': 3, 'Jaguars': 0}",0,12
+13,1,10:26,55,pass,Pass Complete,Steelers,1,10,12,27,"{'Steelers': 3, 'Jaguars': 0}",15,10
+14,1,09:31,10,pass,Pass Incomplete,Steelers,2,10,27,27,"{'Steelers': 3, 'Jaguars': 0}",0,11
+15,1,09:21,34,run,Run,Steelers,3,2,27,35,"{'Steelers': 3, 'Jaguars': 0}",8,11
+16,1,08:47,8,pass,Pass Incomplete,Steelers,4,2,35,35,"{'Steelers': 3, 'Jaguars': 0}",0,12
+17,1,08:39,50,run,Run,Steelers,1,10,35,41,"{'Steelers': 3, 'Jaguars': 0}",6,22
+18,1,07:49,38,run,Run,Steelers,2,7,41,44,"{'Steelers': 3, 'Jaguars': 0}",3,11
+19,1,07:11,36,pass,Pass Complete,Steelers,1,10,44,56,"{'Steelers': 3, 'Jaguars': 0}",12,11
+20,1,06:35,43,run,Run,Steelers,2,10,56,56,"{'Steelers': 3, 'Jaguars': 0}",0,10
+21,1,05:52,50,pass,Pass Complete,Steelers,3,1,56,65,"{'Steelers': 3, 'Jaguars': 0}",9,10
+22,1,05:02,32,run,Run,Steelers,1,10,65,69,"{'Steelers': 3, 'Jaguars': 0}",4,11
+23,1,04:30,42,pass,Pass Complete,Steelers,2,1,69,78,"{'Steelers': 3, 'Jaguars': 0}",9,10
+24,1,03:48,46,run,Run,Steelers,1,10,78,81,"{'Steelers': 3, 'Jaguars': 0}",3,12
+25,1,03:02,7,pass,Penalty (Defense),Steelers,1,5,81,86,"{'Steelers': 3, 'Jaguars': 0}",5,11
+26,1,02:55,52,pass,Pass Complete,Steelers,1,10,86,99,"{'Steelers': 3, 'Jaguars': 0}",13,11
+27,1,02:03,37,run,Run,Steelers,1,10,99,25,"{'Steelers': 10, 'Jaguars': 0}",5,11
+28,1,01:26,31,run,Penalty (Offense),Jaguars,1,20,25,15,"{'Steelers': 10, 'Jaguars': 0}",-10,11
+29,1,00:55,47,pass,Pass Complete,Jaguars,2,10,15,25,"{'Steelers': 10, 'Jaguars': 0}",10,10
+30,1,00:08,52,pass,Sack,Jaguars,3,13,25,22,"{'Steelers': 10, 'Jaguars': 0}",-3,11
+31,2,15:00,42,run,Run,Jaguars,4,6,22,29,"{'Steelers': 10, 'Jaguars': 0}",7,11
+32,2,14:18,6,punt,Punt landed at 85,Jaguars,1,10,29,15,"{'Steelers': 10, 'Jaguars': 0}",0,12
+33,2,14:12,49,pass,Pass Complete,Steelers,1,10,15,26,"{'Steelers': 10, 'Jaguars': 0}",11,11
+34,2,13:23,43,pass,Pass Complete,Steelers,1,10,26,40,"{'Steelers': 10, 'Jaguars': 0}",14,11
+35,2,12:40,40,pass,Pass Complete,Steelers,2,3,40,47,"{'Steelers': 10, 'Jaguars': 0}",7,10
+36,2,12:00,49,run,Run,Steelers,1,10,47,53,"{'Steelers': 10, 'Jaguars': 0}",6,11
+37,2,11:11,43,run,Run,Steelers,2,4,53,59,"{'Steelers': 10, 'Jaguars': 0}",6,11
+38,2,10:28,38,run,Run,Steelers,1,10,59,63,"{'Steelers': 10, 'Jaguars': 0}",4,12
+39,2,09:50,46,pass,Pass Complete,Steelers,1,10,63,73,"{'Steelers': 10, 'Jaguars': 0}",10,10
+40,2,09:04,49,pass,Pass Complete,Steelers,2,2,73,81,"{'Steelers': 10, 'Jaguars': 0}",8,11
+41,2,08:15,49,pass,Pass Complete,Steelers,1,10,81,94,"{'Steelers': 10, 'Jaguars': 0}",13,12
+42,2,07:26,7,pass,Pass Incomplete,Steelers,2,10,94,94,"{'Steelers': 10, 'Jaguars': 0}",0,11
+43,2,07:19,45,run,Run,Steelers,3,12,94,92,"{'Steelers': 10, 'Jaguars': 0}",-2,11
+44,2,06:34,42,pass,Sack,Steelers,4,18,92,86,"{'Steelers': 10, 'Jaguars': 0}",-6,11
+45,2,05:52,5,kick,Field Goal Good,Steelers,1,10,86,25,"{'Steelers': 13, 'Jaguars': 0}",0,11
+46,2,05:47,41,pass,Pass Complete,Jaguars,1,10,25,39,"{'Steelers': 13, 'Jaguars': 0}",14,10
+47,2,05:06,5,pass,Pass Incomplete,Jaguars,2,10,39,39,"{'Steelers': 13, 'Jaguars': 0}",0,10
+48,2,05:01,44,run,Run,Jaguars,3,8,39,41,"{'Steelers': 13, 'Jaguars': 0}",2,10
+49,2,04:17,38,pass,Pass Complete,Jaguars,1,10,41,50,"{'Steelers': 13, 'Jaguars': 0}",9,11
+50,2,03:39,33,run,Run,Jaguars,2,10,50,50,"{'Steelers': 13, 'Jaguars': 0}",0,11
+51,2,03:06,5,pass,Pass Incomplete,Jaguars,3,10,50,50,"{'Steelers': 13, 'Jaguars': 0}",0,11
+52,2,03:01,43,pass,Pass Complete,Jaguars,1,10,50,68,"{'Steelers': 13, 'Jaguars': 0}",18,11
+53,2,02:18,49,pass,Pass Complete,Jaguars,1,10,68,83,"{'Steelers': 13, 'Jaguars': 0}",15,11
+54,2,01:29,46,run,Run,Jaguars,1,10,83,93,"{'Steelers': 13, 'Jaguars': 0}",10,11
+55,2,00:43,45,pass,Pass Complete,Jaguars,1,10,93,25,"{'Steelers': 13, 'Jaguars': 7}",8,11
+56,3,15:00,30,run,Run,Steelers,1,10,25,38,"{'Steelers': 13, 'Jaguars': 7}",13,10
+57,3,14:30,7,pass,Penalty (Offense),Steelers,1,20,38,28,"{'Steelers': 13, 'Jaguars': 7}",-10,11
+58,3,14:23,49,pass,Pass Complete,Steelers,2,7,28,41,"{'Steelers': 13, 'Jaguars': 7}",13,11
+59,3,13:34,43,run,Run,Steelers,3,7,41,41,"{'Steelers': 13, 'Jaguars': 7}",0,11
+60,3,12:51,55,pass,Pass Complete,Steelers,1,10,41,54,"{'Steelers': 13, 'Jaguars': 7}",13,11
+61,3,11:56,40,pass,Pass Complete,Steelers,2,9,54,55,"{'Steelers': 13, 'Jaguars': 7}",1,10
+62,3,11:16,41,run,Run,Steelers,3,3,55,61,"{'Steelers': 13, 'Jaguars': 7}",6,11
+63,3,10:35,33,run,Run,Steelers,4,1,61,63,"{'Steelers': 13, 'Jaguars': 7}",2,12
+64,3,10:02,47,pass,Pass Complete,Steelers,1,10,63,67,"{'Steelers': 13, 'Jaguars': 7}",4,12
+65,3,09:15,36,run,Run,Steelers,2,4,67,73,"{'Steelers': 13, 'Jaguars': 7}",6,11
+66,3,08:39,50,run,Run,Steelers,1,10,73,77,"{'Steelers': 13, 'Jaguars': 7}",4,11
+67,3,07:49,8,pass,Pass Incomplete,Steelers,2,10,77,77,"{'Steelers': 13, 'Jaguars': 7}",0,11
+68,3,07:41,48,pass,Pass Complete,Steelers,1,10,77,89,"{'Steelers': 13, 'Jaguars': 7}",12,11
+69,3,06:53,38,pass,Sack,Steelers,2,14,89,85,"{'Steelers': 13, 'Jaguars': 7}",-4,10
+70,3,06:15,42,pass,Pass Complete,Steelers,3,2,85,97,"{'Steelers': 13, 'Jaguars': 7}",12,11
+71,3,05:33,5,pass,Pass Incomplete,Steelers,4,2,97,97,"{'Steelers': 13, 'Jaguars': 7}",0,22
+72,3,05:28,45,run,Run,Steelers,1,10,97,99,"{'Steelers': 13, 'Jaguars': 7}",2,12
+73,3,04:43,6,pass,Penalty (Defense),Steelers,1,5,99,99,"{'Steelers': 13, 'Jaguars': 7}",5,10
+74,3,04:37,43,pass,Pass Complete,Steelers,2,5,99,99,"{'Steelers': 13, 'Jaguars': 7}",0,11
+75,3,03:54,40,pass,Pass Complete,Steelers,1,10,99,25,"{'Steelers': 20, 'Jaguars': 7}",7,12
+76,3,03:14,40,pass,Pass Complete,Jaguars,2,1,25,34,"{'Steelers': 20, 'Jaguars': 7}",9,10
+77,3,02:34,44,pass,Pass Complete,Jaguars,1,10,34,48,"{'Steelers': 20, 'Jaguars': 7}",14,11
+78,3,01:50,38,pass,Pass Complete,Jaguars,2,10,48,48,"{'Steelers': 20, 'Jaguars': 7}",0,10
+79,3,01:12,43,run,Run,Jaguars,3,8,48,50,"{'Steelers': 20, 'Jaguars': 7}",2,10
+80,3,00:29,10,pass,Pass Incomplete,Jaguars,4,8,50,50,"{'Steelers': 20, 'Jaguars': 7}",0,11
+81,3,00:19,7,punt,Punt Touchback,Jaguars,1,10,50,20,"{'Steelers': 20, 'Jaguars': 7}",0,11
+82,3,00:12,49,pass,Pass Complete,Steelers,2,1,20,29,"{'Steelers': 20, 'Jaguars': 7}",9,11
+83,4,15:00,41,pass,Pass Complete,Steelers,1,10,29,38,"{'Steelers': 20, 'Jaguars': 7}",9,11
+84,4,14:19,48,run,Run,Steelers,2,6,38,42,"{'Steelers': 20, 'Jaguars': 7}",4,11
+85,4,13:31,8,pass,Penalty (Offense),Steelers,2,16,42,32,"{'Steelers': 20, 'Jaguars': 7}",-10,11
+86,4,13:23,48,run,Run,Steelers,3,2,32,46,"{'Steelers': 20, 'Jaguars': 7}",14,10
+87,4,12:35,38,run,Run,Steelers,1,10,46,53,"{'Steelers': 20, 'Jaguars': 7}",7,12
+88,4,11:57,33,run,Run,Steelers,2,9,53,54,"{'Steelers': 20, 'Jaguars': 7}",1,10
+89,4,11:24,7,pass,Pass Incomplete,Steelers,3,9,54,54,"{'Steelers': 20, 'Jaguars': 7}",0,11
+90,4,11:17,43,pass,Pass Complete,Steelers,1,10,54,63,"{'Steelers': 20, 'Jaguars': 7}",9,11
+91,4,10:34,43,run,Run,Steelers,2,7,63,66,"{'Steelers': 20, 'Jaguars': 7}",3,10
+92,4,09:51,30,run,Run,Steelers,3,3,66,70,"{'Steelers': 20, 'Jaguars': 7}",4,11
+93,4,09:21,47,pass,Pass Intercepted,Steelers,1,10,70,30,"{'Steelers': 20, 'Jaguars': 7}",0,11
+94,4,08:34,43,pass,Pass Complete,Jaguars,1,10,30,44,"{'Steelers': 20, 'Jaguars': 7}",14,10
+95,4,07:51,52,pass,Pass Complete,Jaguars,1,10,44,56,"{'Steelers': 20, 'Jaguars': 7}",12,11
+96,4,06:59,39,run,Run,Jaguars,2,4,56,62,"{'Steelers': 20, 'Jaguars': 7}",6,10
+97,4,06:20,8,pass,Pass Incomplete,Jaguars,3,4,62,62,"{'Steelers': 20, 'Jaguars': 7}",0,11
+98,4,06:12,39,run,Run,Jaguars,4,3,62,63,"{'Steelers': 20, 'Jaguars': 7}",1,11
+99,4,05:33,10,kick,Field Goal Good,Jaguars,1,10,63,25,"{'Steelers': 20, 'Jaguars': 10}",0,12
+100,4,05:23,10,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 20, 'Jaguars': 10}",0,11
+101,4,05:13,49,pass,Pass Complete,Steelers,1,10,25,36,"{'Steelers': 20, 'Jaguars': 10}",11,11
+102,4,04:24,7,pass,Pass Incomplete,Steelers,2,10,36,36,"{'Steelers': 20, 'Jaguars': 10}",0,11
+103,4,04:17,54,pass,Sack,Steelers,3,17,36,29,"{'Steelers': 20, 'Jaguars': 10}",-7,11
+104,4,03:23,7,pass,Penalty (Defense),Steelers,3,12,29,34,"{'Steelers': 20, 'Jaguars': 10}",5,11
+105,4,03:16,32,run,Run,Steelers,4,8,34,38,"{'Steelers': 20, 'Jaguars': 10}",4,11
+106,4,02:44,6,punt,Punt Touchback,Steelers,1,10,38,20,"{'Steelers': 20, 'Jaguars': 10}",0,11
+107,4,02:38,50,run,Run,Jaguars,2,3,20,27,"{'Steelers': 20, 'Jaguars': 10}",7,10
+108,4,01:48,5,pass,Penalty (Offense),Jaguars,2,13,27,17,"{'Steelers': 20, 'Jaguars': 10}",-10,22
+109,4,01:43,32,run,Run,Jaguars,3,7,17,23,"{'Steelers': 20, 'Jaguars': 10}",6,11
+110,4,01:11,42,pass,Pass Complete,Jaguars,1,10,23,43,"{'Steelers': 20, 'Jaguars': 10}",20,12
+111,4,00:29,43,run,Run,Jaguars,1,10,43,57,"{'Steelers': 20, 'Jaguars': 10}",14,11

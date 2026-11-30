@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,34,run,Run,Eagles,2,3,25,32,"{'Eagles': 0, 'Giants': 0}",7,11
+2,1,14:26,36,pass,Pass Complete,Eagles,1,10,32,40,"{'Eagles': 0, 'Giants': 0}",8,12
+3,1,13:50,33,run,Run,Eagles,2,7,40,43,"{'Eagles': 0, 'Giants': 0}",3,11
+4,1,13:17,38,run,Run,Eagles,3,8,43,42,"{'Eagles': 0, 'Giants': 0}",-1,12
+5,1,12:39,49,pass,Pass Complete,Eagles,4,1,42,49,"{'Eagles': 0, 'Giants': 0}",7,11
+6,1,11:50,46,run,Run,Eagles,1,10,49,54,"{'Eagles': 0, 'Giants': 0}",5,22
+7,1,11:04,45,run,Run,Eagles,2,6,54,58,"{'Eagles': 0, 'Giants': 0}",4,11
+8,1,10:19,8,pass,Penalty (Defense),Eagles,2,1,58,63,"{'Eagles': 0, 'Giants': 0}",5,11
+9,1,10:11,55,pass,Pass Complete,Eagles,1,10,63,74,"{'Eagles': 0, 'Giants': 0}",11,11
+10,1,09:16,54,pass,Sack,Eagles,2,19,74,65,"{'Eagles': 0, 'Giants': 0}",-9,11
+11,1,08:22,37,run,Run,Eagles,3,10,65,74,"{'Eagles': 0, 'Giants': 0}",9,10
+12,1,07:45,47,run,Run,Eagles,4,6,74,78,"{'Eagles': 0, 'Giants': 0}",4,10
+13,1,06:58,7,kick,Field Goal Good,Eagles,1,10,78,25,"{'Eagles': 3, 'Giants': 0}",0,11
+14,1,06:51,43,pass,Pass Complete,Giants,2,2,25,33,"{'Eagles': 3, 'Giants': 0}",8,11
+15,1,06:08,35,run,Run,Giants,1,10,33,42,"{'Eagles': 3, 'Giants': 0}",9,11
+16,1,05:33,10,pass,Pass Incomplete,Giants,2,10,42,42,"{'Eagles': 3, 'Giants': 0}",0,11
+17,1,05:23,41,run,Run,Giants,3,5,42,47,"{'Eagles': 3, 'Giants': 0}",5,11
+18,1,04:42,42,pass,Pass Complete,Giants,4,5,47,47,"{'Eagles': 3, 'Giants': 0}",0,11
+19,1,04:00,5,punt,Punt Touchback,Giants,1,10,47,20,"{'Eagles': 3, 'Giants': 0}",0,11
+20,1,03:55,42,pass,Sack,Eagles,2,17,20,13,"{'Eagles': 3, 'Giants': 0}",-7,10
+21,1,03:13,47,pass,Pass Complete (Big Play),Eagles,1,10,13,44,"{'Eagles': 3, 'Giants': 0}",31,11
+22,1,02:26,10,pass,Pass Incomplete,Eagles,2,10,44,44,"{'Eagles': 3, 'Giants': 0}",0,11
+23,1,02:16,10,pass,Pass Incomplete,Eagles,3,10,44,44,"{'Eagles': 3, 'Giants': 0}",0,11
+24,1,02:06,55,pass,Pass Complete (Big Play),Eagles,1,10,44,74,"{'Eagles': 3, 'Giants': 0}",30,10
+25,1,01:11,46,pass,Pass Intercepted,Eagles,1,10,74,26,"{'Eagles': 3, 'Giants': 0}",0,11
+26,1,00:25,47,pass,Pass Complete,Giants,2,1,26,35,"{'Eagles': 3, 'Giants': 0}",9,10
+27,2,15:00,54,pass,Sack,Giants,3,9,35,27,"{'Eagles': 3, 'Giants': 0}",-8,12
+28,2,14:06,31,run,Run,Giants,4,4,27,32,"{'Eagles': 3, 'Giants': 0}",5,11
+29,2,13:35,6,punt,Punt Touchback,Giants,1,10,32,20,"{'Eagles': 3, 'Giants': 0}",0,11
+30,2,13:29,6,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 3, 'Giants': 0}",0,11
+31,2,13:23,54,pass,Pass Complete,Eagles,3,1,20,29,"{'Eagles': 3, 'Giants': 0}",9,11
+32,2,12:29,8,pass,Pass Incomplete,Eagles,4,1,29,29,"{'Eagles': 3, 'Giants': 0}",0,11
+33,2,12:21,42,pass,Pass Complete,Eagles,1,10,29,42,"{'Eagles': 3, 'Giants': 0}",13,11
+34,2,11:39,6,pass,Pass Incomplete,Eagles,2,10,42,42,"{'Eagles': 3, 'Giants': 0}",0,10
+35,2,11:33,41,pass,Pass Complete (Big Play),Eagles,1,10,42,80,"{'Eagles': 3, 'Giants': 0}",38,11
+36,2,10:52,55,pass,Pass Complete (Big Play),Eagles,1,10,80,25,"{'Eagles': 10, 'Giants': 0}",40,11
+37,2,09:57,45,run,Run,Giants,2,4,25,31,"{'Eagles': 10, 'Giants': 0}",6,11
+38,2,09:12,44,pass,Pass Complete,Giants,1,10,31,40,"{'Eagles': 10, 'Giants': 0}",9,12
+39,2,08:28,42,run,Run,Giants,2,9,40,41,"{'Eagles': 10, 'Giants': 0}",1,11
+40,2,07:46,52,pass,Pass Complete,Giants,1,10,41,54,"{'Eagles': 10, 'Giants': 0}",13,11
+41,2,06:54,38,pass,Pass Complete,Giants,1,10,54,79,"{'Eagles': 10, 'Giants': 0}",25,10
+42,2,06:16,43,run,Run,Giants,2,5,79,84,"{'Eagles': 10, 'Giants': 0}",5,10
+43,2,05:33,7,pass,Pass Incomplete,Giants,3,5,84,84,"{'Eagles': 10, 'Giants': 0}",0,12
+44,2,05:26,53,pass,Pass Complete,Giants,1,10,84,98,"{'Eagles': 10, 'Giants': 0}",14,12
+45,2,04:33,9,pass,Penalty (Offense),Giants,1,20,98,88,"{'Eagles': 10, 'Giants': 0}",-10,11
+46,2,04:24,44,run,Run,Giants,2,16,88,92,"{'Eagles': 10, 'Giants': 0}",4,10
+47,2,03:40,8,pass,Pass Incomplete,Giants,3,16,92,92,"{'Eagles': 10, 'Giants': 0}",0,11
+48,2,03:32,37,pass,Pass Complete,Giants,1,10,92,25,"{'Eagles': 10, 'Giants': 7}",18,10
+49,2,02:55,42,run,Run,Eagles,2,3,25,32,"{'Eagles': 10, 'Giants': 7}",7,10
+50,2,02:13,7,pass,Pass Incomplete,Eagles,3,3,32,32,"{'Eagles': 10, 'Giants': 7}",0,11
+51,2,02:06,37,run,Run,Eagles,1,10,32,40,"{'Eagles': 10, 'Giants': 7}",8,11
+52,2,01:29,37,pass,Pass Complete,Eagles,1,10,40,54,"{'Eagles': 10, 'Giants': 7}",14,10
+53,2,00:52,31,run,Run,Eagles,2,2,54,62,"{'Eagles': 10, 'Giants': 7}",8,11
+54,2,00:21,10,pass,Pass Incomplete,Eagles,3,2,62,62,"{'Eagles': 10, 'Giants': 7}",0,11
+55,2,00:11,50,run,Run,Eagles,1,10,62,73,"{'Eagles': 10, 'Giants': 7}",11,22
+56,3,15:00,43,pass,Pass Complete,Eagles,2,7,73,76,"{'Eagles': 10, 'Giants': 7}",3,10
+57,3,14:17,47,run,Run,Eagles,3,1,76,82,"{'Eagles': 10, 'Giants': 7}",6,12
+58,3,13:30,42,run,Run,Eagles,1,10,82,85,"{'Eagles': 10, 'Giants': 7}",3,12
+59,3,12:48,43,pass,Pass Complete,Eagles,2,6,85,89,"{'Eagles': 10, 'Giants': 7}",4,10
+60,3,12:05,45,pass,Pass Complete,Eagles,1,10,89,25,"{'Eagles': 17, 'Giants': 7}",11,12
+61,3,11:20,37,pass,Sack,Giants,2,15,25,20,"{'Eagles': 17, 'Giants': 7}",-5,11
+62,3,10:43,45,run,Run,Giants,3,11,20,24,"{'Eagles': 17, 'Giants': 7}",4,11
+63,3,09:58,35,pass,Pass Complete,Giants,4,6,24,29,"{'Eagles': 17, 'Giants': 7}",5,10
+64,3,09:23,8,punt,Punt landed at 98,Giants,1,10,29,2,"{'Eagles': 17, 'Giants': 7}",0,11
+65,3,09:15,7,pass,Pass Incomplete,Eagles,2,10,2,2,"{'Eagles': 17, 'Giants': 7}",0,11
+66,3,09:08,5,pass,Pass Incomplete,Eagles,3,10,2,2,"{'Eagles': 17, 'Giants': 7}",0,11
+67,3,09:03,34,run,Run,Eagles,4,6,2,6,"{'Eagles': 17, 'Giants': 7}",4,10
+68,3,08:29,10,punt,Punt landed at 91,Eagles,1,10,6,9,"{'Eagles': 17, 'Giants': 7}",0,11
+69,3,08:19,43,pass,Pass Complete,Giants,1,10,9,23,"{'Eagles': 17, 'Giants': 7}",14,10
+70,3,07:36,35,run,Run,Giants,2,7,23,26,"{'Eagles': 17, 'Giants': 7}",3,11
+71,3,07:01,7,pass,Pass Incomplete,Giants,3,7,26,26,"{'Eagles': 17, 'Giants': 7}",0,11
+72,3,06:54,35,pass,Pass Complete,Giants,1,10,26,43,"{'Eagles': 17, 'Giants': 7}",17,11
+73,3,06:19,54,pass,Pass Complete,Giants,2,3,43,50,"{'Eagles': 17, 'Giants': 7}",7,11
+74,3,05:25,44,pass,Sack,Giants,3,10,50,43,"{'Eagles': 17, 'Giants': 7}",-7,12
+75,3,04:41,7,pass,Pass Incomplete,Giants,4,10,43,43,"{'Eagles': 17, 'Giants': 7}",0,11
+76,3,04:34,5,punt,Punt Touchback,Giants,1,10,43,20,"{'Eagles': 17, 'Giants': 7}",0,11
+77,3,04:29,47,run,Run,Eagles,2,8,20,22,"{'Eagles': 17, 'Giants': 7}",2,11
+78,3,03:42,35,pass,Pass Complete,Eagles,1,10,22,37,"{'Eagles': 17, 'Giants': 7}",15,11
+79,3,03:07,39,pass,Pass Complete,Eagles,1,10,37,47,"{'Eagles': 17, 'Giants': 7}",10,11
+80,3,02:28,6,pass,Pass Incomplete,Eagles,2,10,47,47,"{'Eagles': 17, 'Giants': 7}",0,10
+81,3,02:22,30,run,Run,Eagles,3,5,47,52,"{'Eagles': 17, 'Giants': 7}",5,11
+82,3,01:52,33,run,Run,Eagles,4,1,52,56,"{'Eagles': 17, 'Giants': 7}",4,11
+83,3,01:19,6,pass,Pass Incomplete,Eagles,1,10,56,44,"{'Eagles': 17, 'Giants': 7}",0,11
+84,3,01:13,39,pass,Pass Complete,Giants,1,10,44,54,"{'Eagles': 17, 'Giants': 7}",10,10
+85,3,00:34,42,run,Run,Giants,2,5,54,59,"{'Eagles': 17, 'Giants': 7}",5,10
+86,4,15:00,36,run,Run,Giants,3,3,59,61,"{'Eagles': 17, 'Giants': 7}",2,11
+87,4,14:24,39,pass,Pass Complete,Giants,1,10,61,70,"{'Eagles': 17, 'Giants': 7}",9,11
+88,4,13:45,41,run,Run,Giants,2,7,70,73,"{'Eagles': 17, 'Giants': 7}",3,11
+89,4,13:04,36,pass,Pass Complete,Giants,1,10,73,80,"{'Eagles': 17, 'Giants': 7}",7,11
+90,4,12:28,39,run,Run,Giants,2,4,80,86,"{'Eagles': 17, 'Giants': 7}",6,11
+91,4,11:49,5,pass,Penalty (Defense),Giants,2,1,86,91,"{'Eagles': 17, 'Giants': 7}",5,11
+92,4,11:44,42,pass,Pass Complete,Giants,1,10,91,99,"{'Eagles': 17, 'Giants': 7}",8,12
+93,4,11:02,8,pass,Pass Incomplete,Giants,2,10,99,99,"{'Eagles': 17, 'Giants': 7}",0,10
+94,4,10:54,45,run,Run,Giants,1,10,99,25,"{'Eagles': 17, 'Giants': 14}",4,10
+95,4,10:09,36,run,Run,Eagles,2,6,25,29,"{'Eagles': 17, 'Giants': 14}",4,11
+96,4,09:33,32,run,Run,Eagles,3,1,29,34,"{'Eagles': 17, 'Giants': 14}",5,11
+97,4,09:01,35,run,Penalty (Offense),Eagles,3,11,34,24,"{'Eagles': 17, 'Giants': 14}",-10,12
+98,4,08:26,39,run,Run,Eagles,1,10,24,36,"{'Eagles': 17, 'Giants': 14}",12,10
+99,4,07:47,38,pass,Pass Complete,Eagles,1,10,36,46,"{'Eagles': 17, 'Giants': 14}",10,10
+100,4,07:09,33,run,Run,Eagles,2,5,46,51,"{'Eagles': 17, 'Giants': 14}",5,10
+101,4,06:36,42,run,Run,Eagles,1,10,51,61,"{'Eagles': 17, 'Giants': 14}",10,11
+102,4,05:54,50,run,Run,Eagles,2,1,61,70,"{'Eagles': 17, 'Giants': 14}",9,11
+103,4,05:04,6,pass,Pass Incomplete,Eagles,3,1,70,70,"{'Eagles': 17, 'Giants': 14}",0,11
+104,4,04:58,54,pass,Pass Complete,Eagles,1,10,70,72,"{'Eagles': 17, 'Giants': 14}",2,22
+105,4,04:04,44,pass,Pass Complete,Eagles,2,2,72,80,"{'Eagles': 17, 'Giants': 14}",8,11
+106,4,03:20,37,run,Penalty (Offense),Eagles,2,12,80,70,"{'Eagles': 17, 'Giants': 14}",-10,11
+107,4,02:43,50,run,Run,Eagles,3,8,70,74,"{'Eagles': 17, 'Giants': 14}",4,11
+108,4,01:53,45,run,Run,Eagles,1,10,74,83,"{'Eagles': 17, 'Giants': 14}",9,11
+109,4,01:08,45,pass,Sack,Eagles,2,15,83,78,"{'Eagles': 17, 'Giants': 14}",-5,10
+110,4,00:23,9,pass,Penalty (Defense),Eagles,2,10,78,83,"{'Eagles': 17, 'Giants': 14}",5,11
+111,4,00:14,38,run,Run,Eagles,3,6,83,87,"{'Eagles': 17, 'Giants': 14}",4,10

@@ -1,0 +1,115 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,pass,Pass Complete,Browns,1,10,25,39,"{'Browns': 0, 'Texans': 0}",14,10
+2,1,14:16,53,pass,Pass Complete,Browns,2,2,39,47,"{'Browns': 0, 'Texans': 0}",8,10
+3,1,13:23,52,pass,Pass Complete,Browns,3,2,47,47,"{'Browns': 0, 'Texans': 0}",0,11
+4,1,12:31,36,run,Run,Browns,4,4,47,45,"{'Browns': 0, 'Texans': 0}",-2,12
+5,1,11:55,7,punt,Punt Touchback,Browns,1,10,45,20,"{'Browns': 0, 'Texans': 0}",0,11
+6,1,11:48,37,pass,Pass Complete,Texans,1,10,20,40,"{'Browns': 0, 'Texans': 0}",20,11
+7,1,11:11,46,pass,Pass Complete,Texans,2,4,40,46,"{'Browns': 0, 'Texans': 0}",6,10
+8,1,10:25,41,run,Run,Texans,1,10,46,52,"{'Browns': 0, 'Texans': 0}",6,11
+9,1,09:44,43,pass,Pass Complete,Texans,1,10,52,62,"{'Browns': 0, 'Texans': 0}",10,11
+10,1,09:01,38,run,Run,Texans,2,3,62,69,"{'Browns': 0, 'Texans': 0}",7,10
+11,1,08:23,35,run,Run,Texans,1,10,69,73,"{'Browns': 0, 'Texans': 0}",4,12
+12,1,07:48,38,run,Run,Texans,2,7,73,76,"{'Browns': 0, 'Texans': 0}",3,10
+13,1,07:10,48,pass,Pass Complete,Texans,3,5,76,78,"{'Browns': 0, 'Texans': 0}",2,11
+14,1,06:22,31,run,Run,Texans,1,10,78,85,"{'Browns': 0, 'Texans': 0}",7,11
+15,1,05:51,5,pass,Pass Incomplete,Texans,2,10,85,85,"{'Browns': 0, 'Texans': 0}",0,11
+16,1,05:46,10,pass,Pass Incomplete,Texans,3,10,85,85,"{'Browns': 0, 'Texans': 0}",0,11
+17,1,05:36,35,pass,Sack,Texans,4,18,85,77,"{'Browns': 0, 'Texans': 0}",-8,11
+18,1,05:01,10,kick,Field Goal Missed,Texans,1,10,77,25,"{'Browns': 0, 'Texans': 0}",0,11
+19,1,04:51,35,run,Run,Browns,2,8,25,27,"{'Browns': 0, 'Texans': 0}",2,11
+20,1,04:16,10,pass,Pass Incomplete,Browns,3,8,27,27,"{'Browns': 0, 'Texans': 0}",0,12
+21,1,04:06,5,pass,Pass Incomplete,Browns,4,8,27,27,"{'Browns': 0, 'Texans': 0}",0,11
+22,1,04:01,8,punt,Punt Touchback,Browns,1,10,27,20,"{'Browns': 0, 'Texans': 0}",0,11
+23,1,03:53,9,pass,Pass Incomplete,Texans,2,10,20,20,"{'Browns': 0, 'Texans': 0}",0,11
+24,1,03:44,41,run,Run,Texans,3,5,20,25,"{'Browns': 0, 'Texans': 0}",5,11
+25,1,03:03,45,pass,Pass Complete,Texans,1,10,25,39,"{'Browns': 0, 'Texans': 0}",14,11
+26,1,02:18,46,pass,Pass Complete,Texans,2,3,39,46,"{'Browns': 0, 'Texans': 0}",7,11
+27,1,01:32,40,pass,Pass Complete,Texans,1,10,46,65,"{'Browns': 0, 'Texans': 0}",19,22
+28,1,00:52,43,pass,Pass Complete (Big Play),Texans,1,10,65,96,"{'Browns': 0, 'Texans': 0}",31,11
+29,1,00:09,30,run,Run,Texans,2,9,96,97,"{'Browns': 0, 'Texans': 0}",1,11
+30,2,15:00,8,pass,Pass Incomplete,Texans,3,9,97,97,"{'Browns': 0, 'Texans': 0}",0,11
+31,2,14:52,41,pass,Pass Intercepted,Texans,1,10,97,3,"{'Browns': 0, 'Texans': 0}",0,11
+32,2,14:11,43,run,Run,Browns,2,5,3,8,"{'Browns': 0, 'Texans': 0}",5,11
+33,2,13:28,36,run,Run,Browns,3,1,8,12,"{'Browns': 0, 'Texans': 0}",4,11
+34,2,12:52,8,pass,Pass Incomplete,Browns,4,1,12,12,"{'Browns': 0, 'Texans': 0}",0,11
+35,2,12:44,32,run,Run,Browns,1,10,12,88,"{'Browns': 0, 'Texans': 0}",0,11
+36,2,12:12,34,run,Run,Texans,2,10,88,88,"{'Browns': 0, 'Texans': 0}",0,11
+37,2,11:38,47,pass,Pass Complete,Texans,3,5,88,93,"{'Browns': 0, 'Texans': 0}",5,11
+38,2,10:51,47,pass,Pass Complete,Texans,1,10,93,25,"{'Browns': 0, 'Texans': 7}",10,11
+39,2,10:04,5,pass,Pass Incomplete,Browns,2,10,25,25,"{'Browns': 0, 'Texans': 7}",0,11
+40,2,09:59,7,pass,Pass Incomplete,Browns,3,10,25,25,"{'Browns': 0, 'Texans': 7}",0,11
+41,2,09:52,50,pass,Pass Complete,Browns,4,9,25,26,"{'Browns': 0, 'Texans': 7}",1,11
+42,2,09:02,5,punt,Punt Touchback,Browns,1,10,26,20,"{'Browns': 0, 'Texans': 7}",0,11
+43,2,08:57,8,pass,Pass Incomplete,Texans,2,10,20,20,"{'Browns': 0, 'Texans': 7}",0,11
+44,2,08:49,6,pass,Pass Incomplete,Texans,3,10,20,20,"{'Browns': 0, 'Texans': 7}",0,11
+45,2,08:43,36,pass,Pass Complete,Texans,1,10,20,32,"{'Browns': 0, 'Texans': 7}",12,11
+46,2,08:07,31,run,Run,Texans,2,8,32,34,"{'Browns': 0, 'Texans': 7}",2,10
+47,2,07:36,50,pass,Pass Complete,Texans,1,10,34,45,"{'Browns': 0, 'Texans': 7}",11,11
+48,2,06:46,43,pass,Sack,Texans,2,13,45,42,"{'Browns': 0, 'Texans': 7}",-3,10
+49,2,06:03,41,pass,Pass Complete,Texans,3,4,42,51,"{'Browns': 0, 'Texans': 7}",9,11
+50,2,05:22,44,run,Run,Texans,1,10,51,56,"{'Browns': 0, 'Texans': 7}",5,11
+51,2,04:38,5,pass,Pass Incomplete,Texans,2,10,56,56,"{'Browns': 0, 'Texans': 7}",0,11
+52,2,04:33,6,pass,Pass Incomplete,Texans,3,10,56,56,"{'Browns': 0, 'Texans': 7}",0,11
+53,2,04:27,39,pass,Pass Complete,Texans,4,4,56,62,"{'Browns': 0, 'Texans': 7}",6,11
+54,2,03:48,5,kick,Field Goal Good,Texans,1,10,62,25,"{'Browns': 0, 'Texans': 10}",0,11
+55,2,03:43,39,run,Run,Browns,2,10,25,25,"{'Browns': 0, 'Texans': 10}",0,11
+56,2,03:04,50,pass,Pass Complete,Browns,3,2,25,33,"{'Browns': 0, 'Texans': 10}",8,10
+57,2,02:14,51,pass,Pass Complete,Browns,1,10,33,48,"{'Browns': 0, 'Texans': 10}",15,11
+58,2,01:23,38,pass,Pass Complete (Big Play),Browns,1,10,48,80,"{'Browns': 0, 'Texans': 10}",32,11
+59,2,00:45,47,run,Run Fumble Lost,Browns,1,10,80,11,"{'Browns': 0, 'Texans': 10}",9,10
+60,3,15:00,8,pass,Pass Incomplete,Texans,2,10,11,11,"{'Browns': 0, 'Texans': 10}",0,11
+61,3,14:52,48,run,Run,Texans,3,12,11,9,"{'Browns': 0, 'Texans': 10}",-2,11
+62,3,14:04,32,run,Run,Texans,4,8,9,13,"{'Browns': 0, 'Texans': 10}",4,10
+63,3,13:32,5,punt,Punt Touchback,Texans,1,10,13,20,"{'Browns': 0, 'Texans': 10}",0,11
+64,3,13:27,37,pass,Pass Complete (Big Play),Browns,1,10,20,46,"{'Browns': 0, 'Texans': 10}",26,10
+65,3,12:50,44,run,Run,Browns,2,4,46,52,"{'Browns': 0, 'Texans': 10}",6,11
+66,3,12:06,7,pass,Pass Incomplete,Browns,3,4,52,52,"{'Browns': 0, 'Texans': 10}",0,11
+67,3,11:59,34,run,Run,Browns,1,10,52,62,"{'Browns': 0, 'Texans': 10}",10,11
+68,3,11:25,38,run,Run,Browns,2,8,62,64,"{'Browns': 0, 'Texans': 10}",2,11
+69,3,10:47,35,run,Run,Browns,3,3,64,69,"{'Browns': 0, 'Texans': 10}",5,11
+70,3,10:12,45,pass,Pass Complete,Browns,1,10,69,81,"{'Browns': 0, 'Texans': 10}",12,11
+71,3,09:27,46,run,Run,Browns,2,7,81,84,"{'Browns': 0, 'Texans': 10}",3,11
+72,3,08:41,40,pass,Pass Complete,Browns,3,2,84,89,"{'Browns': 0, 'Texans': 10}",5,11
+73,3,08:01,50,pass,Pass Complete,Browns,1,10,89,97,"{'Browns': 0, 'Texans': 10}",8,22
+74,3,07:11,41,pass,Pass Complete,Browns,1,10,97,25,"{'Browns': 7, 'Texans': 10}",4,10
+75,3,06:30,37,pass,Pass Complete,Texans,2,1,25,34,"{'Browns': 7, 'Texans': 10}",9,10
+76,3,05:53,38,pass,Pass Complete,Texans,1,10,34,46,"{'Browns': 7, 'Texans': 10}",12,11
+77,3,05:15,42,pass,Pass Complete,Texans,1,10,46,57,"{'Browns': 7, 'Texans': 10}",11,10
+78,3,04:33,51,pass,Pass Complete (Big Play),Texans,1,10,57,25,"{'Browns': 7, 'Texans': 17}",43,11
+79,3,03:42,36,run,Run,Browns,2,9,25,26,"{'Browns': 7, 'Texans': 17}",1,10
+80,3,03:06,47,pass,Pass Complete,Browns,1,10,26,37,"{'Browns': 7, 'Texans': 17}",11,11
+81,3,02:19,45,run,Run,Browns,1,10,37,48,"{'Browns': 7, 'Texans': 17}",11,10
+82,3,01:34,8,pass,Pass Incomplete,Browns,2,10,48,48,"{'Browns': 7, 'Texans': 17}",0,10
+83,3,01:26,6,pass,Pass Incomplete,Browns,3,10,48,48,"{'Browns': 7, 'Texans': 17}",0,11
+84,3,01:20,44,pass,Pass Complete,Browns,4,9,48,49,"{'Browns': 7, 'Texans': 17}",1,11
+85,3,00:36,5,punt,Punt Touchback,Browns,1,10,49,20,"{'Browns': 7, 'Texans': 17}",0,11
+86,3,00:31,48,pass,Pass Complete,Texans,2,8,20,22,"{'Browns': 7, 'Texans': 17}",2,11
+87,4,15:00,46,pass,Pass Complete (Big Play),Texans,1,10,22,66,"{'Browns': 7, 'Texans': 17}",44,11
+88,4,14:14,40,pass,Sack,Texans,2,14,66,62,"{'Browns': 7, 'Texans': 17}",-4,11
+89,4,13:34,44,pass,Pass Complete,Texans,3,8,62,68,"{'Browns': 7, 'Texans': 17}",6,11
+90,4,12:50,54,pass,Pass Complete,Texans,4,4,68,72,"{'Browns': 7, 'Texans': 17}",4,11
+91,4,11:56,9,kick,Field Goal Missed,Texans,1,10,72,25,"{'Browns': 7, 'Texans': 17}",0,11
+92,4,11:47,44,pass,Sack,Browns,2,19,25,16,"{'Browns': 7, 'Texans': 17}",-9,10
+93,4,11:03,6,pass,Pass Incomplete,Browns,3,19,16,16,"{'Browns': 7, 'Texans': 17}",0,11
+94,4,10:57,39,run,Run,Browns,4,17,16,18,"{'Browns': 7, 'Texans': 17}",2,11
+95,4,10:18,7,punt,Punt Touchback,Browns,1,10,18,20,"{'Browns': 7, 'Texans': 17}",0,11
+96,4,10:11,40,pass,Pass Complete,Texans,1,10,20,30,"{'Browns': 7, 'Texans': 17}",10,10
+97,4,09:31,43,run,Penalty (Offense),Texans,1,20,30,20,"{'Browns': 7, 'Texans': 17}",-10,11
+98,4,08:48,35,run,Run,Texans,2,17,20,23,"{'Browns': 7, 'Texans': 17}",3,11
+99,4,08:13,42,pass,Pass Complete,Texans,3,3,23,37,"{'Browns': 7, 'Texans': 17}",14,11
+100,4,07:31,44,run,Run,Texans,1,10,37,41,"{'Browns': 7, 'Texans': 17}",4,12
+101,4,06:47,38,pass,Pass Complete,Texans,2,1,41,50,"{'Browns': 7, 'Texans': 17}",9,11
+102,4,06:09,10,pass,Pass Incomplete,Texans,3,1,50,50,"{'Browns': 7, 'Texans': 17}",0,11
+103,4,05:59,35,pass,Pass Complete,Texans,1,10,50,68,"{'Browns': 7, 'Texans': 17}",18,11
+104,4,05:24,8,pass,Pass Incomplete,Texans,2,10,68,68,"{'Browns': 7, 'Texans': 17}",0,11
+105,4,05:16,45,pass,Pass Complete (Big Play),Texans,1,10,68,25,"{'Browns': 7, 'Texans': 24}",36,11
+106,4,04:31,43,run,Run,Browns,2,5,25,30,"{'Browns': 7, 'Texans': 24}",5,10
+107,4,03:48,5,pass,Pass Incomplete,Browns,3,5,30,30,"{'Browns': 7, 'Texans': 24}",0,11
+108,4,03:43,53,pass,Pass Complete,Browns,1,10,30,35,"{'Browns': 7, 'Texans': 24}",5,11
+109,4,02:50,40,pass,Pass Complete,Browns,1,10,35,47,"{'Browns': 7, 'Texans': 24}",12,11
+110,4,02:10,40,pass,Pass Complete (Big Play),Browns,1,10,47,82,"{'Browns': 7, 'Texans': 24}",35,11
+111,4,01:30,40,pass,Pass Complete,Browns,1,10,82,94,"{'Browns': 7, 'Texans': 24}",12,11
+112,4,00:50,8,pass,Pass Incomplete,Browns,2,10,94,94,"{'Browns': 7, 'Texans': 24}",0,11
+113,4,00:42,34,run,Run,Browns,3,5,94,99,"{'Browns': 7, 'Texans': 24}",5,11
+114,4,00:08,37,run,Run,Browns,4,5,99,99,"{'Browns': 7, 'Texans': 24}",0,11

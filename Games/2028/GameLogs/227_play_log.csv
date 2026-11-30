@@ -1,0 +1,118 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete,Cardinals,2,4,25,31,"{'Cardinals': 0, 'Bears': 0}",6,11
+2,1,14:17,8,pass,Pass Incomplete,Cardinals,3,4,31,31,"{'Cardinals': 0, 'Bears': 0}",0,11
+3,1,14:09,9,pass,Pass Incomplete,Cardinals,4,4,31,31,"{'Cardinals': 0, 'Bears': 0}",0,11
+4,1,14:00,9,punt,Punt landed at 95,Cardinals,1,10,31,5,"{'Cardinals': 0, 'Bears': 0}",0,11
+5,1,13:51,50,run,Run,Bears,2,8,5,7,"{'Cardinals': 0, 'Bears': 0}",2,11
+6,1,13:01,51,pass,Pass Complete,Bears,1,10,7,21,"{'Cardinals': 0, 'Bears': 0}",14,11
+7,1,12:10,10,pass,Pass Incomplete,Bears,2,10,21,21,"{'Cardinals': 0, 'Bears': 0}",0,10
+8,1,12:00,47,run,Run,Bears,3,5,21,26,"{'Cardinals': 0, 'Bears': 0}",5,11
+9,1,11:13,35,run,Run,Bears,1,10,26,31,"{'Cardinals': 0, 'Bears': 0}",5,11
+10,1,10:38,35,pass,Pass Complete,Bears,1,10,31,41,"{'Cardinals': 0, 'Bears': 0}",10,11
+11,1,10:03,7,pass,Pass Incomplete,Bears,2,10,41,41,"{'Cardinals': 0, 'Bears': 0}",0,11
+12,1,09:56,40,run,Run,Bears,3,5,41,46,"{'Cardinals': 0, 'Bears': 0}",5,11
+13,1,09:16,42,run,Run,Bears,4,7,46,44,"{'Cardinals': 0, 'Bears': 0}",-2,11
+14,1,08:34,7,punt,Punt Touchback,Bears,1,10,44,20,"{'Cardinals': 0, 'Bears': 0}",0,11
+15,1,08:27,41,pass,Pass Complete,Cardinals,2,5,20,25,"{'Cardinals': 0, 'Bears': 0}",5,11
+16,1,07:46,5,pass,Pass Incomplete,Cardinals,3,5,25,25,"{'Cardinals': 0, 'Bears': 0}",0,12
+17,1,07:41,50,run,Run,Cardinals,1,10,25,30,"{'Cardinals': 0, 'Bears': 0}",5,11
+18,1,06:51,50,pass,Pass Complete (Big Play),Cardinals,1,10,30,68,"{'Cardinals': 0, 'Bears': 0}",38,11
+19,1,06:01,49,run,Run,Cardinals,2,6,68,72,"{'Cardinals': 0, 'Bears': 0}",4,11
+20,1,05:12,35,run,Run,Cardinals,3,2,72,76,"{'Cardinals': 0, 'Bears': 0}",4,12
+21,1,04:37,31,run,Run,Cardinals,1,10,76,86,"{'Cardinals': 0, 'Bears': 0}",10,22
+22,1,04:06,48,pass,Pass Complete (Big Play),Cardinals,1,10,86,25,"{'Cardinals': 7, 'Bears': 0}",48,11
+23,1,03:18,9,pass,Pass Incomplete,Bears,2,10,25,25,"{'Cardinals': 7, 'Bears': 0}",0,10
+24,1,03:09,37,run,Run,Bears,3,4,25,31,"{'Cardinals': 7, 'Bears': 0}",6,11
+25,1,02:32,41,pass,Pass Complete,Bears,1,10,31,45,"{'Cardinals': 7, 'Bears': 0}",14,11
+26,1,01:51,7,pass,Pass Incomplete,Bears,2,10,45,45,"{'Cardinals': 7, 'Bears': 0}",0,11
+27,1,01:44,9,pass,Penalty (Defense),Bears,2,5,45,50,"{'Cardinals': 7, 'Bears': 0}",5,10
+28,1,01:35,34,run,Run,Bears,1,10,50,56,"{'Cardinals': 7, 'Bears': 0}",6,11
+29,1,01:01,39,run,Run,Bears,2,6,56,60,"{'Cardinals': 7, 'Bears': 0}",4,10
+30,1,00:22,49,pass,Pass Complete,Bears,1,10,60,67,"{'Cardinals': 7, 'Bears': 0}",7,11
+31,2,15:00,30,run,Run,Bears,2,3,67,74,"{'Cardinals': 7, 'Bears': 0}",7,10
+32,2,14:30,7,pass,Pass Incomplete,Bears,3,3,74,74,"{'Cardinals': 7, 'Bears': 0}",0,12
+33,2,14:23,43,run,Run,Bears,4,3,74,74,"{'Cardinals': 7, 'Bears': 0}",0,11
+34,2,13:40,5,kick,Field Goal Good,Bears,1,10,74,25,"{'Cardinals': 7, 'Bears': 3}",0,11
+35,2,13:35,5,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 7, 'Bears': 3}",0,11
+36,2,13:30,47,pass,Pass Complete,Cardinals,3,10,25,25,"{'Cardinals': 7, 'Bears': 3}",0,11
+37,2,12:43,45,pass,Pass Intercepted,Cardinals,1,10,25,75,"{'Cardinals': 7, 'Bears': 3}",0,11
+38,2,11:58,5,pass,Pass Incomplete,Bears,2,10,75,75,"{'Cardinals': 7, 'Bears': 3}",0,11
+39,2,11:53,36,run,Run,Bears,3,7,75,78,"{'Cardinals': 7, 'Bears': 3}",3,10
+40,2,11:17,9,pass,Pass Incomplete,Bears,4,7,78,78,"{'Cardinals': 7, 'Bears': 3}",0,11
+41,2,11:08,9,kick,Field Goal Good,Bears,1,10,78,25,"{'Cardinals': 7, 'Bears': 6}",0,11
+42,2,10:59,35,pass,Pass Intercepted,Cardinals,1,10,25,75,"{'Cardinals': 7, 'Bears': 6}",0,11
+43,2,10:24,38,pass,Pass Complete,Bears,2,2,75,83,"{'Cardinals': 7, 'Bears': 6}",8,10
+44,2,09:46,8,pass,Pass Incomplete,Bears,3,2,83,83,"{'Cardinals': 7, 'Bears': 6}",0,12
+45,2,09:38,5,pass,Penalty (Offense),Bears,3,12,83,73,"{'Cardinals': 7, 'Bears': 6}",-10,22
+46,2,09:33,46,run,Run,Bears,4,9,73,76,"{'Cardinals': 7, 'Bears': 6}",3,11
+47,2,08:47,10,kick,Field Goal Good,Bears,1,10,76,25,"{'Cardinals': 7, 'Bears': 9}",0,11
+48,2,08:37,37,run,Run Fumble Lost,Cardinals,1,10,25,69,"{'Cardinals': 7, 'Bears': 9}",6,11
+49,2,08:00,43,pass,Pass Complete,Bears,1,10,69,85,"{'Cardinals': 7, 'Bears': 9}",16,11
+50,2,07:17,49,run,Run,Bears,2,9,85,86,"{'Cardinals': 7, 'Bears': 9}",1,11
+51,2,06:28,39,pass,Pass Complete (Big Play),Bears,1,10,86,25,"{'Cardinals': 7, 'Bears': 16}",35,11
+52,2,05:49,47,pass,Pass Complete,Cardinals,1,10,25,43,"{'Cardinals': 7, 'Bears': 16}",18,11
+53,2,05:02,54,pass,Pass Complete,Cardinals,1,10,43,53,"{'Cardinals': 7, 'Bears': 16}",10,11
+54,2,04:08,45,run,Run,Cardinals,2,10,53,53,"{'Cardinals': 7, 'Bears': 16}",0,11
+55,2,03:23,45,run,Run,Cardinals,3,2,53,61,"{'Cardinals': 7, 'Bears': 16}",8,11
+56,2,02:38,47,pass,Pass Complete,Cardinals,4,1,61,62,"{'Cardinals': 7, 'Bears': 16}",1,11
+57,2,01:51,5,pass,Pass Incomplete,Cardinals,1,10,62,38,"{'Cardinals': 7, 'Bears': 16}",0,11
+58,2,01:46,39,pass,Sack,Bears,2,14,38,34,"{'Cardinals': 7, 'Bears': 16}",-4,11
+59,2,01:07,41,pass,Pass Intercepted,Bears,1,10,34,66,"{'Cardinals': 7, 'Bears': 16}",0,11
+60,2,00:26,36,run,Run,Cardinals,2,3,66,73,"{'Cardinals': 7, 'Bears': 16}",7,11
+61,3,15:00,48,pass,Pass Complete,Cardinals,1,10,73,83,"{'Cardinals': 7, 'Bears': 16}",10,11
+62,3,14:12,46,run,Run,Cardinals,2,2,83,91,"{'Cardinals': 7, 'Bears': 16}",8,11
+63,3,13:26,7,pass,Pass Incomplete,Cardinals,3,2,91,91,"{'Cardinals': 7, 'Bears': 16}",0,22
+64,3,13:19,46,pass,Pass Complete,Cardinals,1,10,91,25,"{'Cardinals': 14, 'Bears': 16}",12,12
+65,3,12:33,49,pass,Pass Complete,Bears,2,5,25,30,"{'Cardinals': 14, 'Bears': 16}",5,11
+66,3,11:44,10,pass,Pass Incomplete,Bears,3,5,30,30,"{'Cardinals': 14, 'Bears': 16}",0,12
+67,3,11:34,43,pass,Pass Complete,Bears,1,10,30,36,"{'Cardinals': 14, 'Bears': 16}",6,11
+68,3,10:51,35,run,Run,Bears,2,1,36,45,"{'Cardinals': 14, 'Bears': 16}",9,10
+69,3,10:16,38,pass,Pass Complete,Bears,1,10,45,52,"{'Cardinals': 14, 'Bears': 16}",7,22
+70,3,09:38,43,run,Run Fumble Lost,Bears,1,10,52,45,"{'Cardinals': 14, 'Bears': 16}",3,10
+71,3,08:55,31,run,Run,Cardinals,2,6,45,49,"{'Cardinals': 14, 'Bears': 16}",4,11
+72,3,08:24,39,pass,Pass Complete,Cardinals,1,10,49,58,"{'Cardinals': 14, 'Bears': 16}",9,11
+73,3,07:45,50,pass,Pass Complete,Cardinals,2,3,58,65,"{'Cardinals': 14, 'Bears': 16}",7,11
+74,3,06:55,53,pass,Pass Complete (Big Play),Cardinals,1,10,65,25,"{'Cardinals': 21, 'Bears': 16}",40,11
+75,3,06:02,42,run,Run,Bears,2,4,25,31,"{'Cardinals': 21, 'Bears': 16}",6,11
+76,3,05:20,37,pass,Pass Complete,Bears,3,4,31,31,"{'Cardinals': 21, 'Bears': 16}",0,11
+77,3,04:43,42,pass,Sack,Bears,4,8,31,27,"{'Cardinals': 21, 'Bears': 16}",-4,11
+78,3,04:01,10,punt,Punt landed at 100,Bears,1,10,27,0,"{'Cardinals': 21, 'Bears': 16}",0,11
+79,3,03:51,39,pass,Pass Complete,Cardinals,2,5,0,5,"{'Cardinals': 21, 'Bears': 16}",5,10
+80,3,03:12,42,run,Run,Cardinals,1,10,5,13,"{'Cardinals': 21, 'Bears': 16}",8,12
+81,3,02:30,6,pass,Pass Incomplete,Cardinals,2,10,13,13,"{'Cardinals': 21, 'Bears': 16}",0,11
+82,3,02:24,43,run,Run,Cardinals,3,3,13,20,"{'Cardinals': 21, 'Bears': 16}",7,10
+83,3,01:41,35,pass,Sack,Cardinals,4,12,20,11,"{'Cardinals': 21, 'Bears': 16}",-9,22
+84,3,01:06,9,punt,Punt landed at 76,Cardinals,1,10,11,24,"{'Cardinals': 21, 'Bears': 16}",0,11
+85,3,00:57,44,pass,Pass Complete,Bears,2,1,24,33,"{'Cardinals': 21, 'Bears': 16}",9,10
+86,3,00:13,35,pass,Sack,Bears,3,4,33,30,"{'Cardinals': 21, 'Bears': 16}",-3,22
+87,4,15:00,38,pass,Sack,Bears,4,10,30,24,"{'Cardinals': 21, 'Bears': 16}",-6,11
+88,4,14:22,6,punt,Punt landed at 100,Bears,1,10,24,0,"{'Cardinals': 21, 'Bears': 16}",0,11
+89,4,14:16,39,pass,Pass Complete (Big Play),Cardinals,1,10,0,32,"{'Cardinals': 21, 'Bears': 16}",32,11
+90,4,13:37,38,run,Run,Cardinals,2,6,32,36,"{'Cardinals': 21, 'Bears': 16}",4,11
+91,4,12:59,10,pass,Pass Incomplete,Cardinals,3,6,36,36,"{'Cardinals': 21, 'Bears': 16}",0,11
+92,4,12:49,9,pass,Pass Incomplete,Cardinals,4,6,36,36,"{'Cardinals': 21, 'Bears': 16}",0,11
+93,4,12:40,10,punt,Punt Touchback,Cardinals,1,10,36,20,"{'Cardinals': 21, 'Bears': 16}",0,11
+94,4,12:30,47,run,Run,Bears,2,2,20,28,"{'Cardinals': 21, 'Bears': 16}",8,10
+95,4,11:43,41,run,Run,Bears,1,10,28,32,"{'Cardinals': 21, 'Bears': 16}",4,12
+96,4,11:02,38,run,Run,Bears,2,9,32,33,"{'Cardinals': 21, 'Bears': 16}",1,11
+97,4,10:24,37,pass,Pass Complete,Bears,3,2,33,40,"{'Cardinals': 21, 'Bears': 16}",7,11
+98,4,09:47,5,pass,Pass Incomplete,Bears,4,2,40,40,"{'Cardinals': 21, 'Bears': 16}",0,22
+99,4,09:42,42,pass,Pass Complete,Bears,1,10,40,51,"{'Cardinals': 21, 'Bears': 16}",11,11
+100,4,09:00,36,pass,Pass Complete (Big Play),Bears,1,10,51,88,"{'Cardinals': 21, 'Bears': 16}",37,11
+101,4,08:24,50,run,Run,Bears,2,8,88,90,"{'Cardinals': 21, 'Bears': 16}",2,11
+102,4,07:34,8,pass,Pass Incomplete,Bears,3,8,90,90,"{'Cardinals': 21, 'Bears': 16}",0,11
+103,4,07:26,55,pass,Pass Complete,Bears,4,4,90,94,"{'Cardinals': 21, 'Bears': 16}",4,12
+104,4,06:31,10,kick,Field Goal Good,Bears,1,10,94,25,"{'Cardinals': 21, 'Bears': 19}",0,11
+105,4,06:21,45,pass,Pass Complete,Cardinals,2,10,25,25,"{'Cardinals': 21, 'Bears': 19}",0,10
+106,4,05:36,49,pass,Pass Complete,Cardinals,3,2,25,33,"{'Cardinals': 21, 'Bears': 19}",8,10
+107,4,04:47,9,pass,Pass Incomplete,Cardinals,4,2,33,33,"{'Cardinals': 21, 'Bears': 19}",0,11
+108,4,04:38,35,pass,Pass Complete,Cardinals,1,10,33,40,"{'Cardinals': 21, 'Bears': 19}",7,12
+109,4,04:03,44,pass,Pass Complete,Cardinals,2,8,40,42,"{'Cardinals': 21, 'Bears': 19}",2,11
+110,4,03:19,36,pass,Pass Intercepted,Cardinals,1,10,42,58,"{'Cardinals': 21, 'Bears': 19}",0,11
+111,4,02:43,41,run,Penalty (Offense),Bears,1,20,58,48,"{'Cardinals': 21, 'Bears': 19}",-10,10
+112,4,02:02,47,pass,Pass Complete,Bears,2,8,48,60,"{'Cardinals': 21, 'Bears': 19}",12,10
+113,4,01:15,8,pass,Pass Incomplete,Bears,3,8,60,60,"{'Cardinals': 21, 'Bears': 19}",0,11
+114,4,01:07,10,pass,Pass Incomplete,Bears,4,8,60,60,"{'Cardinals': 21, 'Bears': 19}",0,11
+115,4,00:57,6,kick,Field Goal Missed,Bears,1,10,60,25,"{'Cardinals': 21, 'Bears': 19}",0,11
+116,4,00:51,40,run,Run,Cardinals,2,6,25,29,"{'Cardinals': 21, 'Bears': 19}",4,11
+117,4,00:11,49,run,Run,Cardinals,1,10,29,35,"{'Cardinals': 21, 'Bears': 19}",6,12

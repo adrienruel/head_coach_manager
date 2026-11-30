@@ -98,13 +98,15 @@ class CapCarryOver(unittest.TestCase):
     NAMES = ["A", "B", "C"]
 
     def test_unused_cap_is_carried_but_overspending_is_not(self):
-        out = core.carry_over(100e6, {0: 90e6, 1: 100e6, 2: 120e6}, {}, self.NAMES)
+        out = core.carry_over(100e6, {0: 90e6, 1: 100e6, 2: 120e6}, {}, self.NAMES, user_team="A")
         self.assertEqual(out["A"], 10e6)
         self.assertEqual(out["B"], 0.0)
         self.assertEqual(out["C"], 0.0)
 
-    def test_carry_is_limited_to_a_tenth_of_the_cap(self):
-        self.assertEqual(core.carry_over(100e6, {0: 10e6}, {}, self.NAMES)["A"], 10e6)
+    def test_carry_is_limited_to_a_tenth_of_the_cap_for_you_and_half_that_for_the_ai(self):
+        out = core.carry_over(100e6, {0: 10e6, 1: 10e6}, {}, self.NAMES, user_team="A")
+        self.assertEqual(out["A"], 10e6)
+        self.assertEqual(out["B"], 5e6)
 
     def test_previous_carry_counts_in_the_team_cap_and_team_caps_add_it(self):
         out = core.carry_over(100e6, {0: 105e6}, {"A": 10e6}, self.NAMES)          # 110 M$ de plafond, 105 M$ dépensés
@@ -117,6 +119,34 @@ class CapCarryOver(unittest.TestCase):
             self.assertEqual(core.team_cap(save, 1), 100e6)
         finally:
             core.teams_info = orig
+
+class RepriceUsesTheRealCap(unittest.TestCase):
+    """Régression : un ancien preset enregistre un plafond périmé ; le repassage des contrats à l'échelle NFL l'utilisait et écrasait
+    tous les salaires (équipes à 70 % du plafond, énormément de marge)."""
+
+    def test_stale_saved_cap_does_not_crush_contracts(self):
+        import tempfile
+        from Game import economy, lifecycle
+        cwd = os.getcwd()
+        tmp = tempfile.TemporaryDirectory()
+        os.chdir(tmp.name)
+        try:
+            os.makedirs("Players")
+            os.makedirs("Rosters")
+            positions = ["QB", "RB", "WR", "WR", "WR", "TE", "OL", "OL", "OL", "OL", "OL", "DL", "DL", "DL", "DL", "LB", "LB", "LB", "CB", "CB", "CB", "S", "S", "K", "P"]
+            rows = [{"player_id": f"T{t}P{i}", "position": pos, "grade": 60.0 + (i * 7 + t * 3) % 35, "age": 26} for t in range(4) for i, pos in enumerate(positions)]
+            pd.DataFrame(rows).to_csv("Players/all_players_ratings.csv", index=False)
+            pd.DataFrame({"team": [int(r["player_id"][1]) for r in rows], "player": [r["player_id"] for r in rows], "contract": 3}).to_csv("Rosters/roster_table.csv", index=False)
+            pd.DataFrame({"Team": [int(r["player_id"][1]) for r in rows], "Player": [r["player_id"] for r in rows], "Offer": 1_000_000}).to_csv("Rosters/contracts.csv", index=False)
+            save = {"year": 2028, "cap": 1_000_000, "market_ref": [r["player_id"] for r in rows]}      # plafond périmé : 1 M$
+            lifecycle.reprice_contracts(save)
+            paid = pd.read_csv("Rosters/contracts.csv").groupby("Team")["Offer"].sum()
+            self.assertGreater(float(paid.min()), 20 * save["cap"])
+            self.assertLessEqual(float(paid.max()), 0.97 * economy.salary_cap(2028) + 50_000)
+        finally:
+            os.chdir(cwd)
+            tmp.cleanup()
+
 
 if __name__ == "__main__":
     unittest.main()

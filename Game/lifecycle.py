@@ -8,7 +8,7 @@ import zlib
 from datetime import datetime
 import numpy as np
 import pandas as pd
-from Game import economy, progression_report
+from Game import economy, modes, progression_report
 from Game import presets
 from Game.core import ECONOMY_VERSION, carry_over, last_played_season, load_save, load_status, market, salary_cap, team_index, write_save, write_status, teams_info
 
@@ -27,6 +27,19 @@ def _snapshot_previous_evaluations():
         .to_csv(progression_report.SNAPSHOT_PATH, index=False)
 
 
+def _reset_roster_flags(user_team=None):
+    """Nouvelle saison : plus personne à l'IR, et l'équipe d'entraînement n'accueille que les joueurs de 2 saisons d'expérience ou moins."""
+    from Game import roster_flags
+    from Game.core import load_flags, write_flags
+    flags = load_flags()
+    if not flags:
+        return
+    exp = pd.read_csv("Players/all_players_ratings.csv").set_index("player_id")["exp"].to_dict()
+    kept, released = roster_flags.reset_for_new_year(flags, exp)
+    if released:
+        write_flags(kept)
+
+
 def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     """Début d'intersaison : coachs, retraites, progression, nouvelles évaluations des équipes."""
     import Coaches.create_coaches as create_coaches
@@ -41,6 +54,7 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     _snapshot_previous_evaluations()
     progress("Intersaison : progression des joueurs...")
     progression.main()
+    _reset_roster_flags(user_team)
     status = load_status()
     if len(status):                                     # les blessés guérissent pendant l'intersaison
         status["injured_weeks"] = 0
@@ -63,7 +77,7 @@ def reprice_contracts(save):
     mk = market(save, ratings)
     rng = np.random.default_rng(zlib.crc32(f"reprice-{save['year']}".encode()))
     ct["Offer"] = [float(mk.get(p, economy.min_salary(save["year"]))) * rng.uniform(0.85, 1.15) for p in ct["Player"]]
-    cap = save["cap"]
+    cap = salary_cap(save["year"])             # pas save["cap"] : le plafond enregistré dans un ancien preset peut être périmé
     for ti, total in ct.groupby("Team")["Offer"].sum().items():
         if total > 0.97 * cap:
             ct.loc[ct["Team"] == ti, "Offer"] *= 0.97 * cap / total
@@ -196,7 +210,40 @@ def go_home():
     return {"ok": True, "template": name}
 
 
-def new_game(team, progress, preset=None):
+def auto_offseason(save, progress):
+    """
+    Mode Coach : le GM IA de votre équipe déroule l'intersaison (marché des coachs, re-signatures, free agency, draft, effectif)
+    depuis la phase actuelle jusqu'à l'avant-saison.
+    """
+    from Game import coach_hiring, draft_api, offseason, season
+    save = load_save()
+    if save["phase"] == "coach_hiring":
+        progress("GM IA : marché des coachs...")
+        coach_hiring.auto_market(save)
+        save = load_save()
+    if save["phase"] == "resign":
+        progress("GM IA : re-signatures...")
+        offseason.finish_resign(save)
+        save = load_save()
+    if save["phase"] == "free_agency":
+        progress("GM IA : free agency...")
+        offseason.finish_free_agency(save)
+        save = load_save()
+    if save["phase"] == "draft" or save.get("draft") is None:
+        progress("GM IA : draft...")
+        draft_api.prepare_draft(save, progress)
+        save = load_save()
+        draft_api.sim_draft_rest(save)
+        save = load_save()
+    if save["phase"] == "draft":
+        draft_api.finish_draft(save, progress)
+        save = load_save()
+    progress("GM IA : effectif...")
+    season.auto_fix_roster(save)
+    return load_save()
+
+
+def new_game(team, progress, preset=None, mode=None):
     """
     Démarre une partie avec `team` depuis un template. Avec « intersaison prête » c'est instantané ;
     depuis la ligue de départ, l'intersaison est calculée une fois (coachs, retraites, progression, scouting),
@@ -224,8 +271,10 @@ def new_game(team, progress, preset=None):
     _prepare_pick_order(year)        # no-op si déjà fait ; répare les anciens presets sans ordre de draft
     save = {**tmpl, "phase": "resign", "team": team, "team_index": team_index(team), "year": year,
             "cap": salary_cap(year), "template": preset,
-            "patience": 70.0, "career": [], "fired": False}
+            "patience": 70.0, "career": [], "fired": False, "mode": mode if mode in modes.MODES else modes.DEFAULT}
     write_save(save)
+    if not modes.controls_gm(save):
+        auto_offseason(save, progress)
 
 
 def build_scenario(scenario, progress):
@@ -287,7 +336,7 @@ def fast_forward_to_week(week, progress):
     season.sim_weeks(save, week, progress)
 
 
-def start_scenario(scenario, progress):
+def start_scenario(scenario, progress, mode=None):
     """Démarre une partie de scénario (le preset est construit au premier lancement)."""
     from Game import scenarios
     if scenario not in scenarios.SCENARIOS or scenario == "standard":
@@ -301,7 +350,10 @@ def start_scenario(scenario, progress):
     ensure_spread(progress)
     if save.get("phase") == "resign":
         _prepare_pick_order(int(save["year"]))
+    save["mode"] = mode if mode in modes.MODES else modes.DEFAULT
     write_save(save)
+    if not modes.controls_gm(save) and save.get("phase") in ("coach_hiring", "resign"):
+        auto_offseason(save, progress)
     return {"ok": True, "team": save["team"]}
 
 
@@ -312,8 +364,8 @@ def next_year(progress):
     year = save["year"] + 1
     ct_end = pd.read_csv("Rosters/contracts.csv")                    # économies de plafond de la saison : reportées
     save["cap_carry"] = carry_over(save["cap"], ct_end.groupby("Team")["Offer"].sum().to_dict(), save.get("cap_carry") or {},
-                                   teams_info()["Team"].tolist())
-    save.update(year=year, cap=salary_cap(year), phase="setup", draft=None, resign_log=[], log=[])
+                                   teams_info()["Team"].tolist(), save.get("team"))
+    save.update(year=year, cap=salary_cap(year), phase="setup", draft=None, resign_log=[], log=[], staff_severance=0.0)
     write_save(save)
     _offseason_prelude(year, progress, save.get("team"), defer_hiring=True)
     save["market_ref"] = pd.read_csv("Rosters/roster_table.csv")["player"].tolist()
@@ -323,6 +375,8 @@ def next_year(progress):
     coach_hiring.start_market(save)                       # d'abord le marché des coachs, ensuite les re-signatures
     save["phase"] = "coach_hiring"
     write_save(save)
+    if not modes.controls_gm(save):
+        auto_offseason(save, progress)                    # mode Coach : le GM IA fait l'intersaison
 
 
 def _ensure_draft_capital(year):

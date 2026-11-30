@@ -37,10 +37,34 @@ def staff_profiles(team_coaches, coaches):
         hc = by.get("HC")
         med = 0.0 if hc is None else (_z(hc["discipline"]) + _z(hc["team_chemistry"])) / 2
         oc, dc = by.get("OC"), by.get("DC")
-        out[team] = {"recovery": float(np.clip(1.0 - 0.08 * med, 0.8, 1.2)),
+        physio = by.get("PHYSIO")
+        recovery = float(np.clip(1.0 - 0.08 * med, 0.8, 1.2))
+        risk = 1.0
+        if physio is not None:                                   # le physio : guérison plus rapide, moins de blessures, moral
+            recovery = float(np.clip(recovery * (1.0 - 0.10 * _z(physio["recovery"])), 0.7, 1.3))
+            risk = float(np.clip(1.0 - 0.12 * _z(physio["injury_prevention"]), 0.75, 1.25))
+        chem = [_z(hc["team_chemistry"])] if hc is not None else []
+        if physio is not None:
+            chem.append(_z(physio["team_chemistry"]) * 0.5)
+        teach = [float(by[r]["teaching"]) for r in ("HC", "OC", "DC") if r in by and "teaching" in by[r].index and not pd.isna(by[r]["teaching"])]
+        out[team] = {"recovery": recovery, "injury_risk": risk, "chemistry": float(np.mean(chem)) if chem else 0.0,
+                     "teaching": float(np.mean(teach)) if teach else MEAN,
                      "oc": _z(oc["play_calling"]) if oc is not None else 0.0, "dc": _z(dc["play_calling"]) if dc is not None else 0.0,
                      "scheme_oc": oc["scheme"] if oc is not None else "Custom", "scheme_dc": dc["scheme"] if dc is not None else "Custom"}
     return out
+
+
+LEARNING_GAMES = 4                 # les premiers matchs d'une saison : le playbook s'apprend
+LEARNING_PENALTY = 1.2             # points de forme perdus par match restant à apprendre pour un staff au teaching nul
+CHEMISTRY_POINTS = 1.2
+
+
+def learning_penalty(profile, games_played):
+    """Points de forme perdus en début de saison tant que le playbook n'est pas appris ; un staff au teaching élevé l'apprend plus vite."""
+    if not profile or games_played >= LEARNING_GAMES:
+        return 0.0
+    teaching = float(np.clip(profile.get("teaching", MEAN) / 100.0, 0.0, 1.0))
+    return float((LEARNING_GAMES - games_played) * LEARNING_PENALTY * (1.0 - teaching))
 
 
 def form_bonus(profile, position, player_z):
@@ -49,6 +73,7 @@ def form_bonus(profile, position, player_z):
         return 0.0
     offense = position in OFFENSE
     bonus = 1.5 * (profile["oc"] if offense else profile["dc"])
+    bonus += CHEMISTRY_POINTS * profile.get("chemistry", 0.0)
     bonus += profile.get("practice_off", 0.0) if offense else profile.get("practice_def", 0.0)
     if player_z > 0 and position in profile.get("plan_positions", ()):
         bonus += PLAN_BONUS

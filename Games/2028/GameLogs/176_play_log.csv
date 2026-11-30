@@ -1,0 +1,113 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,34,run,Run,Cowboys,1,10,25,35,"{'Cowboys': 0, '49ers': 0}",10,11
+2,1,14:26,7,pass,Pass Incomplete,Cowboys,2,10,35,35,"{'Cowboys': 0, '49ers': 0}",0,10
+3,1,14:19,44,run,Run,Cowboys,3,9,35,36,"{'Cowboys': 0, '49ers': 0}",1,10
+4,1,13:35,8,pass,Pass Incomplete,Cowboys,4,9,36,36,"{'Cowboys': 0, '49ers': 0}",0,12
+5,1,13:27,9,punt,Punt Touchback,Cowboys,1,10,36,20,"{'Cowboys': 0, '49ers': 0}",0,11
+6,1,13:18,42,pass,Pass Complete,49ers,1,10,20,40,"{'Cowboys': 0, '49ers': 0}",20,11
+7,1,12:36,48,run,Run,49ers,2,2,40,48,"{'Cowboys': 0, '49ers': 0}",8,11
+8,1,11:48,47,pass,Pass Complete,49ers,1,10,48,57,"{'Cowboys': 0, '49ers': 0}",9,11
+9,1,11:01,30,run,Run,49ers,2,4,57,63,"{'Cowboys': 0, '49ers': 0}",6,11
+10,1,10:31,50,pass,Pass Complete,49ers,1,10,63,81,"{'Cowboys': 0, '49ers': 0}",18,11
+11,1,09:41,54,pass,Pass Complete,49ers,1,10,81,91,"{'Cowboys': 0, '49ers': 0}",10,11
+12,1,08:47,6,pass,Pass Incomplete,49ers,2,10,91,91,"{'Cowboys': 0, '49ers': 0}",0,10
+13,1,08:41,38,pass,Pass Complete,49ers,1,10,91,25,"{'Cowboys': 0, '49ers': 7}",19,11
+14,1,08:03,45,pass,Pass Complete,Cowboys,1,10,25,48,"{'Cowboys': 0, '49ers': 7}",23,11
+15,1,07:18,9,pass,Pass Incomplete,Cowboys,2,10,48,48,"{'Cowboys': 0, '49ers': 7}",0,10
+16,1,07:09,6,pass,Penalty (Defense),Cowboys,2,5,48,53,"{'Cowboys': 0, '49ers': 7}",5,11
+17,1,07:03,47,pass,Pass Complete,Cowboys,3,3,53,55,"{'Cowboys': 0, '49ers': 7}",2,11
+18,1,06:16,51,pass,Pass Complete,Cowboys,1,10,55,63,"{'Cowboys': 0, '49ers': 7}",8,22
+19,1,05:25,42,pass,Pass Complete,Cowboys,1,10,63,76,"{'Cowboys': 0, '49ers': 7}",13,10
+20,1,04:43,7,pass,Pass Incomplete,Cowboys,2,10,76,76,"{'Cowboys': 0, '49ers': 7}",0,11
+21,1,04:36,54,pass,Pass Complete,Cowboys,3,8,76,78,"{'Cowboys': 0, '49ers': 7}",2,11
+22,1,03:42,10,pass,Pass Incomplete,Cowboys,4,8,78,78,"{'Cowboys': 0, '49ers': 7}",0,12
+23,1,03:32,9,kick,Field Goal Good,Cowboys,1,10,78,25,"{'Cowboys': 3, '49ers': 7}",0,11
+24,1,03:23,37,pass,Pass Complete,49ers,1,10,25,36,"{'Cowboys': 3, '49ers': 7}",11,10
+25,1,02:46,38,run,Run,49ers,2,5,36,41,"{'Cowboys': 3, '49ers': 7}",5,11
+26,1,02:08,45,pass,Pass Complete (Big Play),49ers,1,10,41,83,"{'Cowboys': 3, '49ers': 7}",42,11
+27,1,01:23,7,pass,Pass Incomplete,49ers,2,10,83,83,"{'Cowboys': 3, '49ers': 7}",0,11
+28,1,01:16,9,pass,Pass Incomplete,49ers,3,10,83,83,"{'Cowboys': 3, '49ers': 7}",0,11
+29,1,01:07,37,pass,Pass Complete,49ers,1,10,83,98,"{'Cowboys': 3, '49ers': 7}",15,10
+30,1,00:30,10,pass,Pass Incomplete,49ers,2,10,98,98,"{'Cowboys': 3, '49ers': 7}",0,11
+31,1,00:20,54,pass,Pass Complete,49ers,1,10,98,25,"{'Cowboys': 3, '49ers': 14}",3,10
+32,2,15:00,5,pass,Penalty (Defense),Cowboys,1,5,25,30,"{'Cowboys': 3, '49ers': 14}",5,11
+33,2,14:55,37,run,Run,Cowboys,1,10,30,35,"{'Cowboys': 3, '49ers': 14}",5,11
+34,2,14:18,7,pass,Pass Incomplete,Cowboys,2,10,35,35,"{'Cowboys': 3, '49ers': 14}",0,11
+35,2,14:11,7,pass,Pass Incomplete,Cowboys,3,10,35,35,"{'Cowboys': 3, '49ers': 14}",0,11
+36,2,14:04,49,pass,Pass Complete,Cowboys,1,10,35,49,"{'Cowboys': 3, '49ers': 14}",14,11
+37,2,13:15,51,pass,Pass Complete,Cowboys,1,10,49,59,"{'Cowboys': 3, '49ers': 14}",10,11
+38,2,12:24,49,run,Run,Cowboys,2,8,59,61,"{'Cowboys': 3, '49ers': 14}",2,11
+39,2,11:35,41,run,Run,Cowboys,3,2,61,67,"{'Cowboys': 3, '49ers': 14}",6,12
+40,2,10:54,43,pass,Pass Complete,Cowboys,1,10,67,72,"{'Cowboys': 3, '49ers': 14}",5,22
+41,2,10:11,39,pass,Pass Complete,Cowboys,2,2,72,80,"{'Cowboys': 3, '49ers': 14}",8,11
+42,2,09:32,44,pass,Pass Complete,Cowboys,1,10,80,84,"{'Cowboys': 3, '49ers': 14}",4,22
+43,2,08:48,51,pass,Pass Complete,Cowboys,2,1,84,93,"{'Cowboys': 3, '49ers': 14}",9,11
+44,2,07:57,5,pass,Pass Incomplete,Cowboys,3,1,93,93,"{'Cowboys': 3, '49ers': 14}",0,12
+45,2,07:52,51,pass,Pass Complete,Cowboys,1,10,93,25,"{'Cowboys': 10, '49ers': 14}",12,22
+46,2,07:01,30,run,Run,49ers,2,8,25,27,"{'Cowboys': 10, '49ers': 14}",2,11
+47,2,06:31,37,pass,Pass Complete,49ers,1,10,27,41,"{'Cowboys': 10, '49ers': 14}",14,11
+48,2,05:54,10,pass,Pass Incomplete,49ers,2,10,41,41,"{'Cowboys': 10, '49ers': 14}",0,10
+49,2,05:44,8,pass,Penalty (Defense),49ers,2,5,41,46,"{'Cowboys': 10, '49ers': 14}",5,11
+50,2,05:36,45,run,Run,49ers,3,4,46,47,"{'Cowboys': 10, '49ers': 14}",1,11
+51,2,04:51,48,run,Run,49ers,1,10,47,59,"{'Cowboys': 10, '49ers': 14}",12,11
+52,2,04:03,6,pass,Pass Incomplete,49ers,2,10,59,59,"{'Cowboys': 10, '49ers': 14}",0,11
+53,2,03:57,35,pass,Pass Complete,49ers,3,4,59,65,"{'Cowboys': 10, '49ers': 14}",6,11
+54,2,03:22,9,pass,Pass Incomplete,49ers,4,4,65,65,"{'Cowboys': 10, '49ers': 14}",0,11
+55,2,03:13,6,kick,Field Goal Good,49ers,1,10,65,25,"{'Cowboys': 10, '49ers': 17}",0,12
+56,2,03:07,47,pass,Pass Complete,Cowboys,2,3,25,32,"{'Cowboys': 10, '49ers': 17}",7,11
+57,2,02:20,41,run,Run,Cowboys,1,10,32,40,"{'Cowboys': 10, '49ers': 17}",8,22
+58,2,01:39,50,run,Run,Cowboys,2,4,40,46,"{'Cowboys': 10, '49ers': 17}",6,11
+59,2,00:49,49,pass,Pass Complete,Cowboys,3,4,46,46,"{'Cowboys': 10, '49ers': 17}",0,11
+60,3,15:00,5,pass,Pass Incomplete,Cowboys,4,4,46,46,"{'Cowboys': 10, '49ers': 17}",0,11
+61,3,14:55,7,punt,Punt Touchback,Cowboys,1,10,46,20,"{'Cowboys': 10, '49ers': 17}",0,11
+62,3,14:48,48,pass,Pass Complete,49ers,1,10,20,32,"{'Cowboys': 10, '49ers': 17}",12,10
+63,3,14:00,41,run,Run,49ers,2,9,32,33,"{'Cowboys': 10, '49ers': 17}",1,10
+64,3,13:19,40,run,Run,49ers,3,7,33,35,"{'Cowboys': 10, '49ers': 17}",2,11
+65,3,12:39,9,pass,Penalty (Defense),49ers,3,2,35,40,"{'Cowboys': 10, '49ers': 17}",5,11
+66,3,12:30,10,pass,Pass Incomplete,49ers,4,2,40,40,"{'Cowboys': 10, '49ers': 17}",0,11
+67,3,12:20,45,run,Run,49ers,1,10,40,50,"{'Cowboys': 10, '49ers': 17}",10,22
+68,3,11:35,34,run,Run,49ers,2,6,50,54,"{'Cowboys': 10, '49ers': 17}",4,10
+69,3,11:01,54,pass,Pass Complete,49ers,1,10,54,66,"{'Cowboys': 10, '49ers': 17}",12,11
+70,3,10:07,39,run,Run,49ers,2,5,66,71,"{'Cowboys': 10, '49ers': 17}",5,11
+71,3,09:28,37,run,Run,49ers,3,3,71,73,"{'Cowboys': 10, '49ers': 17}",2,11
+72,3,08:51,42,pass,Pass Complete,49ers,1,10,73,83,"{'Cowboys': 10, '49ers': 17}",10,11
+73,3,08:09,40,run,Run,49ers,2,5,83,88,"{'Cowboys': 10, '49ers': 17}",5,10
+74,3,07:29,32,run,Penalty (Defense),49ers,2,1,88,93,"{'Cowboys': 10, '49ers': 17}",5,11
+75,3,06:57,8,pass,Pass Incomplete,49ers,3,1,93,93,"{'Cowboys': 10, '49ers': 17}",0,22
+76,3,06:49,32,run,Run,49ers,1,10,93,25,"{'Cowboys': 10, '49ers': 24}",10,22
+77,3,06:17,48,run,Run,Cowboys,1,10,25,35,"{'Cowboys': 10, '49ers': 24}",10,11
+78,3,05:29,55,pass,Pass Complete,Cowboys,1,10,35,45,"{'Cowboys': 10, '49ers': 24}",10,11
+79,3,04:34,42,run,Run,Cowboys,2,4,45,51,"{'Cowboys': 10, '49ers': 24}",6,11
+80,3,03:52,8,pass,Pass Incomplete,Cowboys,3,4,51,51,"{'Cowboys': 10, '49ers': 24}",0,12
+81,3,03:44,32,run,Run,Cowboys,1,10,51,56,"{'Cowboys': 10, '49ers': 24}",5,11
+82,3,03:12,40,run,Run,Cowboys,2,1,56,65,"{'Cowboys': 10, '49ers': 24}",9,11
+83,3,02:32,35,run,Run,Cowboys,1,10,65,68,"{'Cowboys': 10, '49ers': 24}",3,12
+84,3,01:57,46,pass,Pass Complete,Cowboys,2,6,68,72,"{'Cowboys': 10, '49ers': 24}",4,11
+85,3,01:11,47,run,Run,Cowboys,1,10,72,82,"{'Cowboys': 10, '49ers': 24}",10,11
+86,3,00:24,51,pass,Pass Complete (Big Play),Cowboys,1,10,82,25,"{'Cowboys': 17, '49ers': 24}",41,10
+87,4,15:00,8,pass,Pass Incomplete,49ers,2,10,25,25,"{'Cowboys': 17, '49ers': 24}",0,11
+88,4,14:52,48,run,Run,49ers,3,6,25,29,"{'Cowboys': 17, '49ers': 24}",4,10
+89,4,14:04,38,pass,Pass Complete,49ers,1,10,29,40,"{'Cowboys': 17, '49ers': 24}",11,11
+90,4,13:26,38,run,Run,49ers,2,1,40,49,"{'Cowboys': 17, '49ers': 24}",9,11
+91,4,12:48,34,run,Run,49ers,1,10,49,53,"{'Cowboys': 17, '49ers': 24}",4,12
+92,4,12:14,53,pass,Pass Complete,49ers,1,10,53,70,"{'Cowboys': 17, '49ers': 24}",17,11
+93,4,11:21,41,pass,Pass Complete,49ers,2,4,70,76,"{'Cowboys': 17, '49ers': 24}",6,11
+94,4,10:40,54,pass,Pass Complete (Big Play),49ers,1,10,76,25,"{'Cowboys': 17, '49ers': 31}",47,11
+95,4,09:46,35,pass,Pass Intercepted,Cowboys,1,10,25,75,"{'Cowboys': 17, '49ers': 31}",0,10
+96,4,09:11,54,pass,Pass Complete,49ers,1,10,75,87,"{'Cowboys': 17, '49ers': 31}",12,10
+97,4,08:17,30,run,Run,49ers,2,6,87,91,"{'Cowboys': 17, '49ers': 31}",4,10
+98,4,07:47,38,pass,Pass Complete,49ers,1,10,91,25,"{'Cowboys': 17, '49ers': 38}",13,12
+99,4,07:09,54,pass,Pass Complete,Cowboys,2,2,25,33,"{'Cowboys': 17, '49ers': 38}",8,11
+100,4,06:15,49,run,Run,Cowboys,1,10,33,39,"{'Cowboys': 17, '49ers': 38}",6,12
+101,4,05:26,9,pass,Pass Incomplete,Cowboys,2,10,39,39,"{'Cowboys': 17, '49ers': 38}",0,11
+102,4,05:17,9,pass,Pass Incomplete,Cowboys,3,10,39,39,"{'Cowboys': 17, '49ers': 38}",0,10
+103,4,05:08,53,pass,Pass Complete (Big Play),Cowboys,1,10,39,82,"{'Cowboys': 17, '49ers': 38}",43,11
+104,4,04:15,32,run,Run,Cowboys,2,10,82,82,"{'Cowboys': 17, '49ers': 38}",0,11
+105,4,03:43,35,pass,Pass Complete (Big Play),Cowboys,1,10,82,25,"{'Cowboys': 24, '49ers': 38}",49,11
+106,4,03:08,36,run,Run,49ers,2,5,25,30,"{'Cowboys': 24, '49ers': 38}",5,11
+107,4,02:32,41,run,Run,49ers,3,4,30,31,"{'Cowboys': 24, '49ers': 38}",1,12
+108,4,01:51,9,pass,Pass Incomplete,49ers,4,4,31,31,"{'Cowboys': 24, '49ers': 38}",0,11
+109,4,01:42,9,punt,Punt Touchback,49ers,1,10,31,20,"{'Cowboys': 24, '49ers': 38}",0,11
+110,4,01:33,39,pass,Pass Complete,Cowboys,1,10,20,37,"{'Cowboys': 24, '49ers': 38}",17,11
+111,4,00:54,46,run,Run,Cowboys,2,9,37,38,"{'Cowboys': 24, '49ers': 38}",1,11
+112,4,00:08,36,pass,Pass Complete (Big Play),Cowboys,1,10,38,86,"{'Cowboys': 24, '49ers': 38}",48,11

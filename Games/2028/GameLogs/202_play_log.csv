@@ -1,0 +1,107 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,36,run,Run,Vikings,2,7,25,28,"{'Vikings': 0, 'Falcons': 0}",3,11
+2,1,14:24,6,pass,Pass Incomplete,Vikings,3,7,28,28,"{'Vikings': 0, 'Falcons': 0}",0,11
+3,1,14:18,55,pass,Pass Complete,Vikings,1,10,28,40,"{'Vikings': 0, 'Falcons': 0}",12,11
+4,1,13:23,55,pass,Sack,Vikings,2,16,40,34,"{'Vikings': 0, 'Falcons': 0}",-6,11
+5,1,12:28,36,run,Run,Vikings,3,5,34,45,"{'Vikings': 0, 'Falcons': 0}",11,11
+6,1,11:52,40,run,Run,Vikings,1,10,45,54,"{'Vikings': 0, 'Falcons': 0}",9,11
+7,1,11:12,42,run,Run,Vikings,2,5,54,59,"{'Vikings': 0, 'Falcons': 0}",5,11
+8,1,10:30,54,pass,Pass Complete,Vikings,1,10,59,70,"{'Vikings': 0, 'Falcons': 0}",11,12
+9,1,09:36,30,run,Run,Vikings,2,10,70,70,"{'Vikings': 0, 'Falcons': 0}",0,10
+10,1,09:06,50,run,Run,Vikings,3,12,70,68,"{'Vikings': 0, 'Falcons': 0}",-2,10
+11,1,08:16,45,run,Run,Vikings,4,2,68,78,"{'Vikings': 0, 'Falcons': 0}",10,11
+12,1,07:31,38,run,Run,Vikings,1,10,78,86,"{'Vikings': 0, 'Falcons': 0}",8,22
+13,1,06:53,55,pass,Sack,Vikings,2,15,86,81,"{'Vikings': 0, 'Falcons': 0}",-5,11
+14,1,05:58,35,run,Run,Vikings,3,15,81,81,"{'Vikings': 0, 'Falcons': 0}",0,10
+15,1,05:23,47,pass,Pass Complete,Vikings,4,8,81,88,"{'Vikings': 0, 'Falcons': 0}",7,11
+16,1,04:36,10,kick,Field Goal Good,Vikings,1,10,88,25,"{'Vikings': 3, 'Falcons': 0}",0,11
+17,1,04:26,47,pass,Pass Complete (Big Play),Falcons,1,10,25,70,"{'Vikings': 3, 'Falcons': 0}",45,10
+18,1,03:39,35,pass,Pass Complete,Falcons,2,7,70,73,"{'Vikings': 3, 'Falcons': 0}",3,11
+19,1,03:04,5,pass,Pass Incomplete,Falcons,3,7,73,73,"{'Vikings': 3, 'Falcons': 0}",0,11
+20,1,02:59,47,run,Run,Falcons,1,10,73,82,"{'Vikings': 3, 'Falcons': 0}",9,12
+21,1,02:12,10,pass,Pass Incomplete,Falcons,2,10,82,82,"{'Vikings': 3, 'Falcons': 0}",0,11
+22,1,02:02,46,pass,Pass Complete (Big Play),Falcons,1,10,82,25,"{'Vikings': 3, 'Falcons': 7}",42,11
+23,1,01:16,42,run,Run,Vikings,1,10,25,35,"{'Vikings': 3, 'Falcons': 7}",10,10
+24,1,00:34,41,pass,Pass Complete (Big Play),Vikings,1,10,35,70,"{'Vikings': 3, 'Falcons': 7}",35,10
+25,2,15:00,40,pass,Pass Complete,Vikings,1,10,70,82,"{'Vikings': 3, 'Falcons': 7}",12,10
+26,2,14:20,35,pass,Pass Complete,Vikings,1,10,82,92,"{'Vikings': 3, 'Falcons': 7}",10,11
+27,2,13:45,38,run,Run,Vikings,2,8,92,94,"{'Vikings': 3, 'Falcons': 7}",2,11
+28,2,13:07,52,pass,Pass Complete,Vikings,1,10,94,25,"{'Vikings': 10, 'Falcons': 7}",8,11
+29,2,12:15,5,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Vikings': 10, 'Falcons': 7}",0,11
+30,2,12:10,48,pass,Pass Complete,Falcons,1,10,25,41,"{'Vikings': 10, 'Falcons': 7}",16,11
+31,2,11:22,41,run,Run,Falcons,2,6,41,45,"{'Vikings': 10, 'Falcons': 7}",4,10
+32,2,10:41,48,run,Run,Falcons,1,10,45,56,"{'Vikings': 10, 'Falcons': 7}",11,12
+33,2,09:53,53,pass,Pass Complete,Falcons,1,10,56,68,"{'Vikings': 10, 'Falcons': 7}",12,11
+34,2,09:00,32,run,Run,Falcons,2,5,68,73,"{'Vikings': 10, 'Falcons': 7}",5,11
+35,2,08:28,52,pass,Pass Complete,Falcons,1,10,73,83,"{'Vikings': 10, 'Falcons': 7}",10,11
+36,2,07:36,46,run,Run,Falcons,1,10,83,93,"{'Vikings': 10, 'Falcons': 7}",10,10
+37,2,06:50,7,pass,Pass Incomplete,Falcons,2,10,93,93,"{'Vikings': 10, 'Falcons': 7}",0,10
+38,2,06:43,40,pass,Pass Complete,Falcons,1,10,93,25,"{'Vikings': 10, 'Falcons': 14}",10,11
+39,2,06:03,35,run,Run,Vikings,2,6,25,29,"{'Vikings': 10, 'Falcons': 14}",4,11
+40,2,05:28,37,pass,Pass Complete,Vikings,3,2,29,33,"{'Vikings': 10, 'Falcons': 14}",4,11
+41,2,04:51,33,run,Run,Vikings,1,10,33,40,"{'Vikings': 10, 'Falcons': 14}",7,11
+42,2,04:18,48,pass,Pass Complete,Vikings,1,10,40,54,"{'Vikings': 10, 'Falcons': 14}",14,11
+43,2,03:30,10,pass,Pass Incomplete,Vikings,2,10,54,54,"{'Vikings': 10, 'Falcons': 14}",0,10
+44,2,03:20,54,pass,Pass Complete,Vikings,1,10,54,70,"{'Vikings': 10, 'Falcons': 14}",16,10
+45,2,02:26,7,pass,Pass Incomplete,Vikings,2,10,70,70,"{'Vikings': 10, 'Falcons': 14}",0,10
+46,2,02:19,41,run,Run,Vikings,3,2,70,78,"{'Vikings': 10, 'Falcons': 14}",8,11
+47,2,01:38,50,run,Penalty (Defense),Vikings,3,1,78,83,"{'Vikings': 10, 'Falcons': 14}",5,11
+48,2,00:48,35,pass,Pass Complete,Vikings,1,10,83,91,"{'Vikings': 10, 'Falcons': 14}",8,11
+49,2,00:13,41,run,Run,Vikings,2,4,91,97,"{'Vikings': 10, 'Falcons': 14}",6,11
+50,3,15:00,52,pass,Pass Complete (Big Play),Vikings,1,10,97,25,"{'Vikings': 17, 'Falcons': 14}",19,11
+51,3,14:08,6,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Vikings': 17, 'Falcons': 14}",0,11
+52,3,14:02,47,pass,Pass Complete,Falcons,1,10,25,39,"{'Vikings': 17, 'Falcons': 14}",14,11
+53,3,13:15,38,run,Run,Falcons,1,10,39,52,"{'Vikings': 17, 'Falcons': 14}",13,11
+54,3,12:37,6,pass,Penalty (Defense),Falcons,1,5,52,57,"{'Vikings': 17, 'Falcons': 14}",5,11
+55,3,12:31,52,pass,Pass Complete,Falcons,1,10,57,71,"{'Vikings': 17, 'Falcons': 14}",14,11
+56,3,11:39,41,pass,Pass Complete,Falcons,2,2,71,79,"{'Vikings': 17, 'Falcons': 14}",8,11
+57,3,10:58,40,pass,Sack,Falcons,3,9,79,72,"{'Vikings': 17, 'Falcons': 14}",-7,12
+58,3,10:18,46,pass,Pass Complete,Falcons,4,6,72,75,"{'Vikings': 17, 'Falcons': 14}",3,11
+59,3,09:32,9,kick,Field Goal Good,Falcons,1,10,75,25,"{'Vikings': 17, 'Falcons': 17}",0,11
+60,3,09:23,45,run,Run,Vikings,2,3,25,32,"{'Vikings': 17, 'Falcons': 17}",7,11
+61,3,08:38,53,pass,Pass Complete,Vikings,1,10,32,43,"{'Vikings': 17, 'Falcons': 17}",11,11
+62,3,07:45,39,run,Run,Vikings,2,5,43,48,"{'Vikings': 17, 'Falcons': 17}",5,11
+63,3,07:06,38,pass,Pass Complete,Vikings,1,10,48,57,"{'Vikings': 17, 'Falcons': 17}",9,11
+64,3,06:28,48,pass,Pass Complete,Vikings,2,2,57,65,"{'Vikings': 17, 'Falcons': 17}",8,10
+65,3,05:40,46,run,Penalty (Offense),Vikings,2,12,65,55,"{'Vikings': 17, 'Falcons': 17}",-10,22
+66,3,04:54,9,pass,Pass Incomplete,Vikings,3,12,55,55,"{'Vikings': 17, 'Falcons': 17}",0,11
+67,3,04:45,41,pass,Pass Complete,Vikings,4,7,55,60,"{'Vikings': 17, 'Falcons': 17}",5,11
+68,3,04:04,9,kick,Field Goal Good,Vikings,1,10,60,25,"{'Vikings': 20, 'Falcons': 17}",0,12
+69,3,03:55,8,pass,Penalty (Offense),Falcons,1,20,25,15,"{'Vikings': 20, 'Falcons': 17}",-10,10
+70,3,03:47,50,pass,Pass Complete (Big Play),Falcons,1,10,15,45,"{'Vikings': 20, 'Falcons': 17}",30,11
+71,3,02:57,8,pass,Pass Incomplete,Falcons,2,10,45,45,"{'Vikings': 20, 'Falcons': 17}",0,11
+72,3,02:49,45,pass,Sack,Falcons,3,16,45,39,"{'Vikings': 20, 'Falcons': 17}",-6,10
+73,3,02:04,39,run,Run,Falcons,4,14,39,41,"{'Vikings': 20, 'Falcons': 17}",2,11
+74,3,01:25,8,punt,Punt Touchback,Falcons,1,10,41,20,"{'Vikings': 20, 'Falcons': 17}",0,11
+75,3,01:17,41,pass,Sack,Vikings,2,19,20,11,"{'Vikings': 20, 'Falcons': 17}",-9,11
+76,3,00:36,53,pass,Pass Complete,Vikings,3,4,11,26,"{'Vikings': 20, 'Falcons': 17}",15,11
+77,4,15:00,5,pass,Pass Incomplete,Vikings,4,4,26,26,"{'Vikings': 20, 'Falcons': 17}",0,11
+78,4,14:55,6,punt,Punt Touchback,Vikings,1,10,26,20,"{'Vikings': 20, 'Falcons': 17}",0,11
+79,4,14:49,8,pass,Pass Incomplete,Falcons,2,10,20,20,"{'Vikings': 20, 'Falcons': 17}",0,11
+80,4,14:41,49,pass,Pass Complete,Falcons,3,2,20,28,"{'Vikings': 20, 'Falcons': 17}",8,11
+81,4,13:52,34,run,Run,Falcons,1,10,28,43,"{'Vikings': 20, 'Falcons': 17}",15,11
+82,4,13:18,45,pass,Sack,Falcons,2,18,43,35,"{'Vikings': 20, 'Falcons': 17}",-8,11
+83,4,12:33,37,pass,Pass Complete,Falcons,3,2,35,51,"{'Vikings': 20, 'Falcons': 17}",16,11
+84,4,11:56,43,run,Run,Falcons,1,10,51,56,"{'Vikings': 20, 'Falcons': 17}",5,11
+85,4,11:13,50,run,Penalty (Defense),Falcons,1,5,56,61,"{'Vikings': 20, 'Falcons': 17}",5,10
+86,4,10:23,47,run,Run,Falcons,1,10,61,71,"{'Vikings': 20, 'Falcons': 17}",10,11
+87,4,09:36,9,pass,Penalty (Offense),Falcons,1,20,71,61,"{'Vikings': 20, 'Falcons': 17}",-10,11
+88,4,09:27,7,pass,Penalty (Defense),Falcons,1,15,61,66,"{'Vikings': 20, 'Falcons': 17}",5,11
+89,4,09:20,49,run,Run Fumble Lost,Falcons,1,10,66,25,"{'Vikings': 20, 'Falcons': 17}",9,11
+90,4,08:31,45,run,Run,Vikings,2,1,25,34,"{'Vikings': 20, 'Falcons': 17}",9,10
+91,4,07:46,6,pass,Pass Incomplete,Vikings,3,1,34,34,"{'Vikings': 20, 'Falcons': 17}",0,12
+92,4,07:40,43,pass,Pass Complete,Vikings,1,10,34,42,"{'Vikings': 20, 'Falcons': 17}",8,12
+93,4,06:57,8,pass,Pass Incomplete,Vikings,2,10,42,42,"{'Vikings': 20, 'Falcons': 17}",0,10
+94,4,06:49,36,run,Run,Vikings,3,4,42,48,"{'Vikings': 20, 'Falcons': 17}",6,11
+95,4,06:13,48,pass,Pass Complete,Vikings,1,10,48,66,"{'Vikings': 20, 'Falcons': 17}",18,11
+96,4,05:25,7,pass,Pass Incomplete,Vikings,2,10,66,66,"{'Vikings': 20, 'Falcons': 17}",0,11
+97,4,05:18,32,run,Run,Vikings,3,1,66,75,"{'Vikings': 20, 'Falcons': 17}",9,10
+98,4,04:46,8,pass,Pass Incomplete,Vikings,4,1,75,75,"{'Vikings': 20, 'Falcons': 17}",0,11
+99,4,04:38,55,pass,Pass Complete,Vikings,1,10,75,81,"{'Vikings': 20, 'Falcons': 17}",6,11
+100,4,03:43,40,pass,Pass Complete (Big Play),Vikings,1,10,81,25,"{'Vikings': 27, 'Falcons': 17}",34,11
+101,4,03:03,44,run,Run,Falcons,2,2,25,33,"{'Vikings': 27, 'Falcons': 17}",8,10
+102,4,02:19,39,pass,Pass Complete,Falcons,1,10,33,52,"{'Vikings': 27, 'Falcons': 17}",19,11
+103,4,01:40,47,pass,Pass Complete,Falcons,1,10,52,63,"{'Vikings': 27, 'Falcons': 17}",11,11
+104,4,00:53,5,pass,Pass Incomplete,Falcons,2,10,63,63,"{'Vikings': 27, 'Falcons': 17}",0,11
+105,4,00:48,47,pass,Pass Complete,Falcons,3,3,63,70,"{'Vikings': 27, 'Falcons': 17}",7,10
+106,4,00:01,47,run,Run,Falcons,1,10,70,79,"{'Vikings': 27, 'Falcons': 17}",9,11

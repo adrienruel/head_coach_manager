@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,33,run,Run,Vikings,2,1,25,34,"{'Vikings': 0, 'Steelers': 0}",9,11
+2,1,14:27,30,run,Run,Vikings,1,10,34,38,"{'Vikings': 0, 'Steelers': 0}",4,11
+3,1,13:57,36,pass,Pass Complete,Vikings,1,10,38,51,"{'Vikings': 0, 'Steelers': 0}",13,10
+4,1,13:21,43,run,Run,Vikings,2,9,51,52,"{'Vikings': 0, 'Steelers': 0}",1,11
+5,1,12:38,40,run,Run,Vikings,3,7,52,54,"{'Vikings': 0, 'Steelers': 0}",2,11
+6,1,11:58,48,pass,Pass Complete (Big Play),Vikings,1,10,54,94,"{'Vikings': 0, 'Steelers': 0}",40,11
+7,1,11:10,48,pass,Pass Complete,Vikings,1,10,94,25,"{'Vikings': 7, 'Steelers': 0}",11,11
+8,1,10:22,35,pass,Pass Complete,Steelers,2,5,25,30,"{'Vikings': 7, 'Steelers': 0}",5,10
+9,1,09:47,47,pass,Pass Complete (Big Play),Steelers,1,10,30,71,"{'Vikings': 7, 'Steelers': 0}",41,12
+10,1,09:00,45,run,Penalty (Defense),Steelers,1,5,71,76,"{'Vikings': 7, 'Steelers': 0}",5,10
+11,1,08:15,37,pass,Pass Complete,Steelers,1,10,76,91,"{'Vikings': 7, 'Steelers': 0}",15,11
+12,1,07:38,10,pass,Pass Incomplete,Steelers,2,10,91,91,"{'Vikings': 7, 'Steelers': 0}",0,10
+13,1,07:28,37,pass,Pass Complete (Big Play),Steelers,1,10,91,25,"{'Vikings': 7, 'Steelers': 7}",48,11
+14,1,06:51,49,run,Run,Vikings,2,4,25,31,"{'Vikings': 7, 'Steelers': 7}",6,11
+15,1,06:02,48,run,Run,Vikings,1,10,31,35,"{'Vikings': 7, 'Steelers': 7}",4,12
+16,1,05:14,50,pass,Pass Complete,Vikings,1,10,35,47,"{'Vikings': 7, 'Steelers': 7}",12,10
+17,1,04:24,38,pass,Pass Complete,Vikings,1,10,47,61,"{'Vikings': 7, 'Steelers': 7}",14,10
+18,1,03:46,47,pass,Pass Complete,Vikings,2,5,61,66,"{'Vikings': 7, 'Steelers': 7}",5,10
+19,1,02:59,46,run,Run,Vikings,3,4,66,67,"{'Vikings': 7, 'Steelers': 7}",1,11
+20,1,02:13,35,run,Run,Vikings,1,10,67,78,"{'Vikings': 7, 'Steelers': 7}",11,11
+21,1,01:38,54,pass,Pass Complete (Big Play),Vikings,1,10,78,25,"{'Vikings': 14, 'Steelers': 7}",41,11
+22,1,00:44,40,pass,Pass Complete (Big Play),Steelers,1,10,25,68,"{'Vikings': 14, 'Steelers': 7}",43,11
+23,1,00:04,51,pass,Pass Complete,Steelers,2,1,68,77,"{'Vikings': 14, 'Steelers': 7}",9,10
+24,2,15:00,49,pass,Pass Complete (Big Play),Steelers,1,10,77,25,"{'Vikings': 14, 'Steelers': 14}",39,11
+25,2,14:11,10,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 14, 'Steelers': 14}",0,11
+26,2,14:01,47,run,Run,Vikings,3,7,25,28,"{'Vikings': 14, 'Steelers': 14}",3,11
+27,2,13:14,7,pass,Penalty (Offense),Vikings,3,17,28,18,"{'Vikings': 14, 'Steelers': 14}",-10,12
+28,2,13:07,5,pass,Pass Incomplete,Vikings,4,17,18,18,"{'Vikings': 14, 'Steelers': 14}",0,11
+29,2,13:02,7,punt,Punt Touchback,Vikings,1,10,18,20,"{'Vikings': 14, 'Steelers': 14}",0,11
+30,2,12:55,44,run,Run,Steelers,1,10,20,30,"{'Vikings': 14, 'Steelers': 14}",10,10
+31,2,12:11,55,pass,Pass Complete,Steelers,1,10,30,40,"{'Vikings': 14, 'Steelers': 14}",10,11
+32,2,11:16,5,pass,Pass Incomplete,Steelers,2,10,40,40,"{'Vikings': 14, 'Steelers': 14}",0,10
+33,2,11:11,47,run,Run,Steelers,3,2,40,48,"{'Vikings': 14, 'Steelers': 14}",8,10
+34,2,10:24,46,run,Run,Steelers,1,10,48,54,"{'Vikings': 14, 'Steelers': 14}",6,22
+35,2,09:38,53,pass,Pass Complete,Steelers,1,10,54,70,"{'Vikings': 14, 'Steelers': 14}",16,11
+36,2,08:45,40,run,Run,Steelers,1,10,70,82,"{'Vikings': 14, 'Steelers': 14}",12,11
+37,2,08:05,50,pass,Pass Complete,Steelers,2,4,82,88,"{'Vikings': 14, 'Steelers': 14}",6,11
+38,2,07:15,39,run,Run,Steelers,1,10,88,93,"{'Vikings': 14, 'Steelers': 14}",5,11
+39,2,06:36,36,run,Run,Steelers,2,7,93,96,"{'Vikings': 14, 'Steelers': 14}",3,11
+40,2,06:00,55,pass,Pass Complete,Steelers,1,10,96,25,"{'Vikings': 14, 'Steelers': 21}",15,11
+41,2,05:05,43,pass,Pass Complete,Vikings,2,3,25,32,"{'Vikings': 14, 'Steelers': 21}",7,11
+42,2,04:22,36,pass,Pass Complete,Vikings,1,10,32,37,"{'Vikings': 14, 'Steelers': 21}",5,11
+43,2,03:46,46,run,Run,Vikings,2,3,37,44,"{'Vikings': 14, 'Steelers': 21}",7,11
+44,2,03:00,42,pass,Pass Complete,Vikings,1,10,44,48,"{'Vikings': 14, 'Steelers': 21}",4,12
+45,2,02:18,10,pass,Penalty (Defense),Vikings,1,5,48,53,"{'Vikings': 14, 'Steelers': 21}",5,11
+46,2,02:08,32,run,Run,Vikings,1,10,53,59,"{'Vikings': 14, 'Steelers': 21}",6,11
+47,2,01:36,50,pass,Pass Intercepted,Vikings,1,10,59,41,"{'Vikings': 14, 'Steelers': 21}",0,11
+48,2,00:46,40,run,Run,Steelers,1,10,41,52,"{'Vikings': 14, 'Steelers': 21}",11,11
+49,2,00:06,39,pass,Pass Complete,Steelers,1,10,52,68,"{'Vikings': 14, 'Steelers': 21}",16,11
+50,3,15:00,10,pass,Pass Incomplete,Steelers,2,10,68,68,"{'Vikings': 14, 'Steelers': 21}",0,11
+51,3,14:50,43,pass,Pass Complete,Steelers,3,6,68,72,"{'Vikings': 14, 'Steelers': 21}",4,11
+52,3,14:07,45,run,Run,Steelers,1,10,72,81,"{'Vikings': 14, 'Steelers': 21}",9,11
+53,3,13:22,46,pass,Pass Intercepted,Steelers,1,10,81,19,"{'Vikings': 14, 'Steelers': 21}",0,11
+54,3,12:36,46,pass,Sack,Vikings,2,19,19,10,"{'Vikings': 14, 'Steelers': 21}",-9,11
+55,3,11:50,48,pass,Pass Complete,Vikings,3,8,10,21,"{'Vikings': 14, 'Steelers': 21}",11,11
+56,3,11:02,47,pass,Pass Complete,Vikings,1,10,21,33,"{'Vikings': 14, 'Steelers': 21}",12,12
+57,3,10:15,41,run,Run,Vikings,2,5,33,38,"{'Vikings': 14, 'Steelers': 21}",5,11
+58,3,09:34,38,pass,Pass Complete,Vikings,1,10,38,49,"{'Vikings': 14, 'Steelers': 21}",11,11
+59,3,08:56,8,pass,Penalty (Offense),Vikings,1,20,49,39,"{'Vikings': 14, 'Steelers': 21}",-10,11
+60,3,08:48,10,pass,Pass Incomplete,Vikings,2,20,39,39,"{'Vikings': 14, 'Steelers': 21}",0,11
+61,3,08:38,31,run,Run,Vikings,3,10,39,49,"{'Vikings': 14, 'Steelers': 21}",10,10
+62,3,08:07,40,pass,Pass Complete,Vikings,4,9,49,50,"{'Vikings': 14, 'Steelers': 21}",1,11
+63,3,07:27,5,punt,Punt Touchback,Vikings,1,10,50,20,"{'Vikings': 14, 'Steelers': 21}",0,11
+64,3,07:22,8,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Vikings': 14, 'Steelers': 21}",0,11
+65,3,07:14,33,run,Run,Steelers,3,2,20,28,"{'Vikings': 14, 'Steelers': 21}",8,11
+66,3,06:41,40,run,Run,Steelers,1,10,28,32,"{'Vikings': 14, 'Steelers': 21}",4,12
+67,3,06:01,50,pass,Pass Complete,Steelers,1,10,32,48,"{'Vikings': 14, 'Steelers': 21}",16,11
+68,3,05:11,9,pass,Pass Incomplete,Steelers,2,10,48,48,"{'Vikings': 14, 'Steelers': 21}",0,10
+69,3,05:02,44,run,Run,Steelers,3,1,48,57,"{'Vikings': 14, 'Steelers': 21}",9,10
+70,3,04:18,41,pass,Pass Complete,Steelers,1,10,57,70,"{'Vikings': 14, 'Steelers': 21}",13,12
+71,3,03:37,54,pass,Pass Complete,Steelers,1,10,70,80,"{'Vikings': 14, 'Steelers': 21}",10,11
+72,3,02:43,6,pass,Pass Incomplete,Steelers,2,10,80,80,"{'Vikings': 14, 'Steelers': 21}",0,10
+73,3,02:37,6,pass,Pass Incomplete,Steelers,3,10,80,80,"{'Vikings': 14, 'Steelers': 21}",0,11
+74,3,02:31,6,pass,Pass Incomplete,Steelers,4,10,80,80,"{'Vikings': 14, 'Steelers': 21}",0,11
+75,3,02:25,8,kick,Field Goal Good,Steelers,1,10,80,25,"{'Vikings': 14, 'Steelers': 24}",0,11
+76,3,02:17,37,run,Run,Vikings,1,10,25,36,"{'Vikings': 14, 'Steelers': 24}",11,10
+77,3,01:40,8,pass,Pass Incomplete,Vikings,2,10,36,36,"{'Vikings': 14, 'Steelers': 24}",0,10
+78,3,01:32,5,pass,Pass Incomplete,Vikings,3,10,36,36,"{'Vikings': 14, 'Steelers': 24}",0,11
+79,3,01:27,36,pass,Pass Complete,Vikings,4,10,36,36,"{'Vikings': 14, 'Steelers': 24}",0,11
+80,3,00:51,6,punt,Punt Touchback,Vikings,1,10,36,20,"{'Vikings': 14, 'Steelers': 24}",0,11
+81,3,00:45,10,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Vikings': 14, 'Steelers': 24}",0,11
+82,3,00:35,44,run,Run,Steelers,3,10,20,20,"{'Vikings': 14, 'Steelers': 24}",0,11
+83,4,15:00,49,run,Run,Steelers,4,4,20,26,"{'Vikings': 14, 'Steelers': 24}",6,11
+84,4,14:11,5,punt,Punt Touchback,Steelers,1,10,26,20,"{'Vikings': 14, 'Steelers': 24}",0,12
+85,4,14:06,55,pass,Pass Intercepted,Vikings,1,10,20,80,"{'Vikings': 14, 'Steelers': 24}",0,11
+86,4,13:11,38,run,Run,Steelers,1,10,80,90,"{'Vikings': 14, 'Steelers': 24}",10,11
+87,4,12:33,41,pass,Pass Complete,Steelers,1,10,90,25,"{'Vikings': 14, 'Steelers': 31}",10,11
+88,4,11:52,53,pass,Pass Complete,Vikings,2,8,25,27,"{'Vikings': 14, 'Steelers': 31}",2,10
+89,4,10:59,7,pass,Pass Incomplete,Vikings,3,8,27,27,"{'Vikings': 14, 'Steelers': 31}",0,11
+90,4,10:52,49,pass,Pass Complete,Vikings,1,10,27,40,"{'Vikings': 14, 'Steelers': 31}",13,11
+91,4,10:03,6,pass,Pass Incomplete,Vikings,2,10,40,40,"{'Vikings': 14, 'Steelers': 31}",0,10
+92,4,09:57,6,pass,Pass Incomplete,Vikings,3,10,40,40,"{'Vikings': 14, 'Steelers': 31}",0,11
+93,4,09:51,7,pass,Penalty (Offense),Vikings,3,20,40,30,"{'Vikings': 14, 'Steelers': 31}",-10,10
+94,4,09:44,45,run,Run,Vikings,4,20,30,30,"{'Vikings': 14, 'Steelers': 31}",0,10
+95,4,08:59,10,punt,Punt Touchback,Vikings,1,10,30,20,"{'Vikings': 14, 'Steelers': 31}",0,11
+96,4,08:49,8,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Vikings': 14, 'Steelers': 31}",0,11
+97,4,08:41,38,run,Run,Steelers,3,2,20,28,"{'Vikings': 14, 'Steelers': 31}",8,10
+98,4,08:03,6,pass,Penalty (Defense),Steelers,3,1,28,33,"{'Vikings': 14, 'Steelers': 31}",5,11
+99,4,07:57,42,pass,Pass Complete (Big Play),Steelers,1,10,33,59,"{'Vikings': 14, 'Steelers': 31}",26,22
+100,4,07:15,46,pass,Pass Complete,Steelers,2,4,59,65,"{'Vikings': 14, 'Steelers': 31}",6,11
+101,4,06:29,40,run,Run,Steelers,1,10,65,73,"{'Vikings': 14, 'Steelers': 31}",8,11
+102,4,05:49,50,pass,Pass Complete,Steelers,2,1,73,82,"{'Vikings': 14, 'Steelers': 31}",9,11
+103,4,04:59,35,pass,Pass Complete,Steelers,1,10,82,88,"{'Vikings': 14, 'Steelers': 31}",6,12
+104,4,04:24,9,pass,Pass Incomplete,Steelers,2,10,88,88,"{'Vikings': 14, 'Steelers': 31}",0,11
+105,4,04:15,55,pass,Pass Complete (Big Play),Steelers,1,10,88,25,"{'Vikings': 14, 'Steelers': 38}",41,11
+106,4,03:20,49,run,Run,Vikings,1,10,25,37,"{'Vikings': 14, 'Steelers': 38}",12,11
+107,4,02:31,34,run,Run,Vikings,2,6,37,41,"{'Vikings': 14, 'Steelers': 38}",4,11
+108,4,01:57,45,run,Run,Vikings,3,1,41,46,"{'Vikings': 14, 'Steelers': 38}",5,12
+109,4,01:12,43,run,Run,Vikings,1,10,46,51,"{'Vikings': 14, 'Steelers': 38}",5,12
+110,4,00:29,6,pass,Pass Incomplete,Vikings,2,10,51,51,"{'Vikings': 14, 'Steelers': 38}",0,11
+111,4,00:23,34,run,Run,Vikings,3,7,51,54,"{'Vikings': 14, 'Steelers': 38}",3,11

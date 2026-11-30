@@ -43,6 +43,7 @@ ROLE_WEIGHTS = {
 }
 ROLE_OF = {"HC": "HC", "OC": "COORD", "DC": "COORD", "ST": "POSITION",
            **{p: "POSITION" for p in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB")}}
+SPECIAL_ROLES = ("SCOUT", "PHYSIO")
 ROLE_ORDER = {"HC": 0, "COORD": 1, "POSITION": 2}
 MULTI_ROLE_PENALTY = 0.92          # multiplicateur des attributs sur un rôle inférieur cumulé avec un rôle supérieur
 SECONDARY_PENALTY = 0.90           # multiplicateur quand un coach de poste entraîne son poste secondaire
@@ -121,10 +122,8 @@ def fit_multiplier(role, primary, secondary):
     Adéquation d'un coach à un rôle : poste de prédilection / secondaire pour un coach de poste, bon côté du ballon pour un
     coordinateur. Les scouts ne coachent pas et les coachs ne scoutent pas (-1 : candidat exclu).
     """
-    if (role == "SCOUT") != (primary == "SCOUT"):
-        return -1.0
-    if role == "SCOUT":
-        return 1.0
+    if role in SPECIAL_ROLES or primary in SPECIAL_ROLES:          # scout, physio : ni coachs ni interchangeables
+        return 1.0 if role == primary else -1.0
     if role in OFFENSE_POSITIONS + DEFENSE_POSITIONS:
         return specialty_multiplier(role, primary, secondary)
     if role == "OC":
@@ -141,6 +140,9 @@ def fit_rating(attrs, role, primary, secondary, roles_held=()):
     if role == "SCOUT":
         from Coaches import scout_model
         return scout_model.overall(attrs)
+    if role == "PHYSIO":
+        from Coaches import scout_model
+        return scout_model.physio_overall(attrs)
     held = list(roles_held)
     effective = effective_attributes(attrs, held + [role], role) if held else attrs
     return float(role_rating(effective, role) * fit_multiplier(role, primary, secondary))
@@ -151,7 +153,7 @@ MOTIVATIONS = ["money", "winning", "fit", "security"]          # argent, niveau 
 MOTIVATION_LABELS = {"money": "Argent", "winning": "Équipe gagnante", "fit": "Philosophie", "security": "Sécurité"}
 MAIN_WEIGHT, OTHER_WEIGHT = 0.55, 0.15
 PLAYED_PRO_RATE = 0.45             # part des coachs inventés qui ont été joueurs professionnels (les retraités le sont tous)
-ROLE_SALARY = {"HC": (2.0e6, 14.0e6), "OC": (0.8e6, 5.0e6), "DC": (0.8e6, 5.0e6), "ST": (0.4e6, 1.6e6), "SCOUT": (0.4e6, 1.8e6)}
+ROLE_SALARY = {"HC": (2.0e6, 14.0e6), "OC": (0.8e6, 5.0e6), "DC": (0.8e6, 5.0e6), "ST": (0.4e6, 1.6e6), "SCOUT": (0.4e6, 1.8e6), "PHYSIO": (0.3e6, 1.4e6)}
 POSITION_SALARY = (0.35e6, 2.0e6)
 STAFF_BUDGET_2025 = 32.0e6
 CAP_GROWTH = 0.07
@@ -185,7 +187,7 @@ def staff_budget(year):
 
 def alignment(coach, reference, role):
     """Proximité (0 à 1) des philosophies d'un coach avec celles d'un coach de référence (le head coach de l'équipe)."""
-    if reference is None or role == "SCOUT":
+    if reference is None or role in SPECIAL_ROLES:
         return 0.5
     if role == "OC" or role in OFFENSE_POSITIONS:
         dims = PHILOSOPHY_DIMS["OFF"]
@@ -383,11 +385,15 @@ def generate_coach(side, rng, name, coach_id=None):
 
 
 def generate_physio(rng, name, physio_id=None):
+    """Un physio (poste "PHYSIO" du staff) : guérison, prévention, endurance et moral ; mêmes champs d'embauche que les coachs."""
     age = int(rng.integers(28, 70))
     base = rng.normal(64, 14, size=len(PHYSIO_ATTRS)) + 0.1 * (age - 45)
-    out = {"name": name, "age": age, **{a: int(np.clip(round(v), 25, 99)) for a, v in zip(PHYSIO_ATTRS, base)}}
+    out = {"name": name, "age": age, **{a: int(np.clip(round(v), 25, ATTRIBUTE_CEILING)) for a, v in zip(PHYSIO_ATTRS, base)}}
     if physio_id:
         out["physio_id"] = physio_id
+        out["coach_id"] = physio_id
+    out.update({"position": "PHYSIO", "secondary position": "", "scheme": "Physio", "motivation": assign_motivation(rng),
+                "played_pro": False, "former_player_id": ""})
     return out
 
 

@@ -63,3 +63,44 @@ def ai_practice_squad(cut_rows):
     """Parmi les joueurs coupés par une équipe IA, ceux qu'elle garde à l'équipe d'entraînement (jeunes, les mieux notés)."""
     eligible = [r for r in cut_rows if r["exp"] <= PS_MAX_EXP]
     return [r["player_id"] for r in sorted(eligible, key=lambda r: -float(r["grade"]))[:AI_PS_MAX]]
+
+
+# --- Waivers et débauchage de l'équipe d'entraînement
+POACH_WEEKLY_PROBABILITY = 0.10      # chance qu'une équipe IA débauche un joueur de votre équipe d'entraînement une semaine donnée
+POACH_MIN_GRADE_FRACTION = 0.50      # il faut qu'il soit meilleur que la moitié des joueurs de son poste dans la ligue
+CLAIM_MAX_PROBABILITY = 0.85
+
+
+def claim_probability(grade_fraction):
+    """
+    Chance qu'une équipe IA réclame (waivers) un joueur que vous venez de couper. `grade_fraction` : 0 = meilleur de la ligue à son
+    poste, 1 = le pire. Un bon joueur coupé est presque toujours réclamé ; un joueur ordinaire rarement.
+    """
+    return float(min(CLAIM_MAX_PROBABILITY, max(0.0, 1.1 * (0.75 - float(grade_fraction)))))
+
+
+def poach_candidates(ps_rows, rng):
+    """
+    Joueurs de votre équipe d'entraînement débauchés cette semaine par une équipe IA. ps_rows : liste de dicts (player_id,
+    grade_fraction : 0 = meilleur de la ligue à son poste). Les bons joueurs sont visés, au plus un par semaine.
+    """
+    good = [r for r in ps_rows if r["grade_fraction"] <= POACH_MIN_GRADE_FRACTION]
+    if not good or rng.random() >= POACH_WEEKLY_PROBABILITY:
+        return []
+    good.sort(key=lambda r: r["grade_fraction"])
+    return [good[0]["player_id"]]
+
+
+def reset_for_new_year(flags, experience):
+    """
+    Nouvelle saison : les blessures de l'intersaison sont guéries (plus personne à l'IR) et seuls les joueurs de PS_MAX_EXP saisons
+    d'expérience ou moins restent à l'équipe d'entraînement. `experience` : {player_id: saisons d'expérience}.
+    Retourne (nouveaux statuts, joueurs repassés actifs).
+    """
+    kept, released = {}, []
+    for pid, flag in flags.items():
+        if flag == "IR" or (flag == "PS" and experience.get(pid, 99) > PS_MAX_EXP):
+            released.append(pid)
+        else:
+            kept[pid] = flag
+    return kept, released

@@ -1,0 +1,105 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,run,Run,Jets,2,8,25,27,"{'Jets': 0, 'Chiefs': 0}",2,11
+2,1,14:17,8,pass,Penalty (Defense),Jets,2,3,27,32,"{'Jets': 0, 'Chiefs': 0}",5,11
+3,1,14:09,30,run,Penalty (Offense),Jets,2,13,32,22,"{'Jets': 0, 'Chiefs': 0}",-10,12
+4,1,13:39,47,run,Run,Jets,3,7,22,28,"{'Jets': 0, 'Chiefs': 0}",6,11
+5,1,12:52,47,run,Run,Jets,4,2,28,33,"{'Jets': 0, 'Chiefs': 0}",5,11
+6,1,12:05,50,run,Run,Jets,1,10,33,37,"{'Jets': 0, 'Chiefs': 0}",4,12
+7,1,11:15,42,pass,Pass Complete,Jets,1,10,37,55,"{'Jets': 0, 'Chiefs': 0}",18,11
+8,1,10:33,35,run,Run,Jets,2,9,55,56,"{'Jets': 0, 'Chiefs': 0}",1,10
+9,1,09:58,50,pass,Pass Complete,Jets,1,10,56,65,"{'Jets': 0, 'Chiefs': 0}",9,11
+10,1,09:08,5,pass,Pass Incomplete,Jets,2,10,65,65,"{'Jets': 0, 'Chiefs': 0}",0,11
+11,1,09:03,36,pass,Pass Complete,Jets,3,3,65,72,"{'Jets': 0, 'Chiefs': 0}",7,10
+12,1,08:27,35,run,Run,Jets,1,10,72,80,"{'Jets': 0, 'Chiefs': 0}",8,11
+13,1,07:52,44,run,Run,Jets,1,10,80,92,"{'Jets': 0, 'Chiefs': 0}",12,10
+14,1,07:08,45,pass,Pass Complete,Jets,2,3,92,99,"{'Jets': 0, 'Chiefs': 0}",7,11
+15,1,06:23,36,run,Run,Jets,1,10,99,25,"{'Jets': 7, 'Chiefs': 0}",2,12
+16,1,05:47,42,run,Run,Chiefs,2,9,25,26,"{'Jets': 7, 'Chiefs': 0}",1,11
+17,1,05:05,6,pass,Pass Incomplete,Chiefs,3,9,26,26,"{'Jets': 7, 'Chiefs': 0}",0,11
+18,1,04:59,46,run,Run,Chiefs,4,7,26,28,"{'Jets': 7, 'Chiefs': 0}",2,12
+19,1,04:13,10,punt,Punt Touchback,Chiefs,1,10,28,20,"{'Jets': 7, 'Chiefs': 0}",0,12
+20,1,04:03,33,run,Run Fumble Lost,Jets,1,10,20,80,"{'Jets': 7, 'Chiefs': 0}",0,11
+21,1,03:30,46,pass,Pass Complete (Big Play),Chiefs,1,10,80,25,"{'Jets': 7, 'Chiefs': 7}",30,11
+22,1,02:44,46,pass,Pass Complete (Big Play),Jets,1,10,25,69,"{'Jets': 7, 'Chiefs': 7}",44,11
+23,1,01:58,5,pass,Pass Incomplete,Jets,2,10,69,69,"{'Jets': 7, 'Chiefs': 7}",0,11
+24,1,01:53,47,run,Run,Jets,3,10,69,69,"{'Jets': 7, 'Chiefs': 7}",0,11
+25,1,01:06,37,run,Run,Jets,4,10,69,69,"{'Jets': 7, 'Chiefs': 7}",0,11
+26,1,00:29,6,kick,Field Goal Good,Jets,1,10,69,25,"{'Jets': 10, 'Chiefs': 7}",0,10
+27,1,00:23,35,run,Run,Chiefs,2,2,25,33,"{'Jets': 10, 'Chiefs': 7}",8,11
+28,2,15:00,55,pass,Pass Complete,Chiefs,1,10,33,42,"{'Jets': 10, 'Chiefs': 7}",9,11
+29,2,14:05,41,pass,Pass Complete,Chiefs,1,10,42,59,"{'Jets': 10, 'Chiefs': 7}",17,11
+30,2,13:24,35,run,Run,Chiefs,2,4,59,65,"{'Jets': 10, 'Chiefs': 7}",6,10
+31,2,12:49,44,pass,Sack,Chiefs,3,12,65,57,"{'Jets': 10, 'Chiefs': 7}",-8,11
+32,2,12:05,54,pass,Pass Complete,Chiefs,4,4,57,65,"{'Jets': 10, 'Chiefs': 7}",8,10
+33,2,11:11,7,kick,Field Goal Missed,Chiefs,1,10,65,25,"{'Jets': 10, 'Chiefs': 7}",0,11
+34,2,11:04,49,run,Run,Jets,2,5,25,30,"{'Jets': 10, 'Chiefs': 7}",5,10
+35,2,10:15,35,pass,Pass Complete,Jets,1,10,30,40,"{'Jets': 10, 'Chiefs': 7}",10,11
+36,2,09:40,5,pass,Pass Incomplete,Jets,2,10,40,40,"{'Jets': 10, 'Chiefs': 7}",0,11
+37,2,09:35,47,pass,Sack,Jets,3,13,40,37,"{'Jets': 10, 'Chiefs': 7}",-3,10
+38,2,08:48,36,pass,Pass Complete,Jets,4,9,37,41,"{'Jets': 10, 'Chiefs': 7}",4,11
+39,2,08:12,6,punt,Punt Touchback,Jets,1,10,41,20,"{'Jets': 10, 'Chiefs': 7}",0,11
+40,2,08:06,51,pass,Pass Complete,Chiefs,1,10,20,34,"{'Jets': 10, 'Chiefs': 7}",14,10
+41,2,07:15,50,pass,Pass Complete,Chiefs,2,2,34,42,"{'Jets': 10, 'Chiefs': 7}",8,11
+42,2,06:25,42,run,Run,Chiefs,1,10,42,49,"{'Jets': 10, 'Chiefs': 7}",7,11
+43,2,05:43,39,pass,Pass Complete,Chiefs,1,10,49,62,"{'Jets': 10, 'Chiefs': 7}",13,11
+44,2,05:04,41,run,Run,Chiefs,2,4,62,68,"{'Jets': 10, 'Chiefs': 7}",6,10
+45,2,04:23,48,run,Run,Chiefs,1,10,68,74,"{'Jets': 10, 'Chiefs': 7}",6,11
+46,2,03:35,7,pass,Pass Incomplete,Chiefs,2,10,74,74,"{'Jets': 10, 'Chiefs': 7}",0,11
+47,2,03:28,50,pass,Sack,Chiefs,3,17,74,67,"{'Jets': 10, 'Chiefs': 7}",-7,10
+48,2,02:38,43,pass,Pass Complete,Chiefs,4,12,67,72,"{'Jets': 10, 'Chiefs': 7}",5,11
+49,2,01:55,5,kick,Field Goal Good,Chiefs,1,10,72,25,"{'Jets': 10, 'Chiefs': 10}",0,10
+50,2,01:50,30,run,Run,Jets,2,9,25,26,"{'Jets': 10, 'Chiefs': 10}",1,11
+51,2,01:20,39,pass,Pass Complete,Jets,1,10,26,37,"{'Jets': 10, 'Chiefs': 10}",11,11
+52,2,00:41,46,run,Run,Jets,2,8,37,39,"{'Jets': 10, 'Chiefs': 10}",2,10
+53,3,15:00,44,run,Run,Jets,1,10,39,52,"{'Jets': 10, 'Chiefs': 10}",13,11
+54,3,14:16,48,run,Run,Jets,2,6,52,56,"{'Jets': 10, 'Chiefs': 10}",4,11
+55,3,13:28,38,pass,Pass Complete,Jets,1,10,56,69,"{'Jets': 10, 'Chiefs': 10}",13,12
+56,3,12:50,7,pass,Pass Incomplete,Jets,2,10,69,69,"{'Jets': 10, 'Chiefs': 10}",0,11
+57,3,12:43,7,pass,Pass Incomplete,Jets,3,10,69,69,"{'Jets': 10, 'Chiefs': 10}",0,11
+58,3,12:36,40,run,Run,Jets,4,5,69,74,"{'Jets': 10, 'Chiefs': 10}",5,10
+59,3,11:56,6,kick,Field Goal Missed,Jets,1,10,74,25,"{'Jets': 10, 'Chiefs': 10}",0,11
+60,3,11:50,7,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Jets': 10, 'Chiefs': 10}",0,11
+61,3,11:43,42,pass,Pass Complete (Big Play),Chiefs,1,10,25,82,"{'Jets': 10, 'Chiefs': 10}",57,10
+62,3,11:01,8,pass,Pass Incomplete,Chiefs,2,10,82,82,"{'Jets': 10, 'Chiefs': 10}",0,11
+63,3,10:53,49,pass,Pass Complete,Chiefs,3,6,82,86,"{'Jets': 10, 'Chiefs': 10}",4,10
+64,3,10:04,45,run,Run Fumble Lost,Chiefs,1,10,86,7,"{'Jets': 10, 'Chiefs': 10}",7,11
+65,3,09:19,43,pass,Pass Complete,Jets,1,10,7,17,"{'Jets': 10, 'Chiefs': 10}",10,10
+66,3,08:36,54,pass,Pass Complete,Jets,2,2,17,25,"{'Jets': 10, 'Chiefs': 10}",8,11
+67,3,07:42,52,pass,Pass Complete,Jets,1,10,25,40,"{'Jets': 10, 'Chiefs': 10}",15,11
+68,3,06:50,10,pass,Pass Incomplete,Jets,2,10,40,40,"{'Jets': 10, 'Chiefs': 10}",0,11
+69,3,06:40,48,run,Run,Jets,3,9,40,41,"{'Jets': 10, 'Chiefs': 10}",1,10
+70,3,05:52,42,run,Run,Jets,4,6,41,44,"{'Jets': 10, 'Chiefs': 10}",3,11
+71,3,05:10,9,punt,Punt Touchback,Jets,1,10,44,20,"{'Jets': 10, 'Chiefs': 10}",0,11
+72,3,05:01,53,pass,Pass Complete,Chiefs,1,10,20,32,"{'Jets': 10, 'Chiefs': 10}",12,11
+73,3,04:08,36,run,Run,Chiefs,2,10,32,32,"{'Jets': 10, 'Chiefs': 10}",0,11
+74,3,03:32,41,pass,Pass Complete,Chiefs,1,10,32,43,"{'Jets': 10, 'Chiefs': 10}",11,11
+75,3,02:51,45,pass,Pass Complete,Chiefs,2,2,43,51,"{'Jets': 10, 'Chiefs': 10}",8,11
+76,3,02:06,32,run,Run,Chiefs,1,10,51,58,"{'Jets': 10, 'Chiefs': 10}",7,11
+77,3,01:34,42,pass,Sack,Chiefs,2,18,58,50,"{'Jets': 10, 'Chiefs': 10}",-8,11
+78,3,00:52,42,pass,Pass Complete,Chiefs,3,18,50,50,"{'Jets': 10, 'Chiefs': 10}",0,10
+79,3,00:10,47,pass,Pass Complete,Chiefs,4,8,50,60,"{'Jets': 10, 'Chiefs': 10}",10,10
+80,4,15:00,5,kick,Field Goal Good,Chiefs,1,10,60,25,"{'Jets': 10, 'Chiefs': 13}",0,11
+81,4,14:55,51,pass,Pass Complete (Big Play),Jets,1,10,25,69,"{'Jets': 10, 'Chiefs': 13}",44,11
+82,4,14:04,10,pass,Pass Incomplete,Jets,2,10,69,69,"{'Jets': 10, 'Chiefs': 13}",0,11
+83,4,13:54,34,run,Run,Jets,3,5,69,74,"{'Jets': 10, 'Chiefs': 13}",5,11
+84,4,13:20,43,run,Run,Jets,1,10,74,81,"{'Jets': 10, 'Chiefs': 13}",7,11
+85,4,12:37,49,pass,Pass Complete (Big Play),Jets,1,10,81,25,"{'Jets': 17, 'Chiefs': 13}",51,11
+86,4,11:48,7,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Jets': 17, 'Chiefs': 13}",0,11
+87,4,11:41,33,run,Run,Chiefs,3,2,25,33,"{'Jets': 17, 'Chiefs': 13}",8,11
+88,4,11:08,30,run,Run,Chiefs,1,10,33,37,"{'Jets': 17, 'Chiefs': 13}",4,12
+89,4,10:38,47,pass,Sack,Chiefs,2,15,37,32,"{'Jets': 17, 'Chiefs': 13}",-5,11
+90,4,09:51,40,pass,Pass Complete,Chiefs,3,6,32,41,"{'Jets': 17, 'Chiefs': 13}",9,10
+91,4,09:11,31,run,Run,Chiefs,4,8,41,39,"{'Jets': 17, 'Chiefs': 13}",-2,11
+92,4,08:40,5,punt,Punt Touchback,Chiefs,1,10,39,20,"{'Jets': 17, 'Chiefs': 13}",0,11
+93,4,08:35,43,pass,Pass Complete,Jets,1,10,20,30,"{'Jets': 17, 'Chiefs': 13}",10,11
+94,4,07:52,52,pass,Pass Complete,Jets,2,4,30,36,"{'Jets': 17, 'Chiefs': 13}",6,10
+95,4,07:00,36,run,Run,Jets,3,4,36,36,"{'Jets': 17, 'Chiefs': 13}",0,11
+96,4,06:24,55,pass,Pass Complete,Jets,1,10,36,60,"{'Jets': 17, 'Chiefs': 13}",24,11
+97,4,05:29,45,pass,Pass Complete,Jets,1,10,60,72,"{'Jets': 17, 'Chiefs': 13}",12,11
+98,4,04:44,31,run,Run,Jets,2,5,72,77,"{'Jets': 17, 'Chiefs': 13}",5,11
+99,4,04:13,35,run,Run,Jets,1,10,77,82,"{'Jets': 17, 'Chiefs': 13}",5,11
+100,4,03:38,47,pass,Pass Complete,Jets,2,2,82,90,"{'Jets': 17, 'Chiefs': 13}",8,11
+101,4,02:51,50,pass,Sack,Jets,3,11,90,81,"{'Jets': 17, 'Chiefs': 13}",-9,11
+102,4,02:01,41,pass,Pass Complete,Jets,1,10,81,96,"{'Jets': 17, 'Chiefs': 13}",15,11
+103,4,01:20,46,pass,Pass Complete,Jets,1,10,96,25,"{'Jets': 24, 'Chiefs': 13}",8,11
+104,4,00:34,47,run,Run,Chiefs,2,6,25,29,"{'Jets': 24, 'Chiefs': 13}",4,10

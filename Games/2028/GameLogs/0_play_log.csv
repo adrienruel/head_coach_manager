@@ -1,0 +1,108 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,pass,Pass Intercepted,Patriots,1,10,25,75,"{'Patriots': 0, 'Dolphins': 0}",0,11
+2,1,14:12,49,pass,Pass Complete,Dolphins,2,10,75,75,"{'Patriots': 0, 'Dolphins': 0}",0,10
+3,1,13:23,34,run,Penalty (Defense),Dolphins,2,5,75,80,"{'Patriots': 0, 'Dolphins': 0}",5,10
+4,1,12:49,7,pass,Pass Incomplete,Dolphins,3,5,80,80,"{'Patriots': 0, 'Dolphins': 0}",0,11
+5,1,12:42,43,pass,Pass Complete (Big Play),Dolphins,1,10,80,25,"{'Patriots': 0, 'Dolphins': 7}",29,11
+6,1,11:59,36,pass,Pass Complete,Patriots,1,10,25,36,"{'Patriots': 0, 'Dolphins': 7}",11,11
+7,1,11:23,51,pass,Pass Complete,Patriots,2,4,36,42,"{'Patriots': 0, 'Dolphins': 7}",6,11
+8,1,10:32,6,pass,Pass Incomplete,Patriots,3,4,42,42,"{'Patriots': 0, 'Dolphins': 7}",0,11
+9,1,10:26,8,pass,Pass Incomplete,Patriots,4,4,42,42,"{'Patriots': 0, 'Dolphins': 7}",0,11
+10,1,10:18,7,punt,Punt Touchback,Patriots,1,10,42,20,"{'Patriots': 0, 'Dolphins': 7}",0,11
+11,1,10:11,54,pass,Pass Complete (Big Play),Dolphins,1,10,20,48,"{'Patriots': 0, 'Dolphins': 7}",28,10
+12,1,09:17,44,run,Run,Dolphins,2,5,48,53,"{'Patriots': 0, 'Dolphins': 7}",5,11
+13,1,08:33,34,run,Run,Dolphins,1,10,53,66,"{'Patriots': 0, 'Dolphins': 7}",13,12
+14,1,07:59,46,pass,Pass Complete,Dolphins,1,10,66,78,"{'Patriots': 0, 'Dolphins': 7}",12,11
+15,1,07:13,8,pass,Pass Incomplete,Dolphins,2,10,78,78,"{'Patriots': 0, 'Dolphins': 7}",0,11
+16,1,07:05,40,pass,Pass Complete (Big Play),Dolphins,1,10,78,25,"{'Patriots': 0, 'Dolphins': 14}",29,10
+17,1,06:25,33,run,Run,Patriots,1,10,25,36,"{'Patriots': 0, 'Dolphins': 14}",11,11
+18,1,05:52,40,pass,Pass Complete,Patriots,2,4,36,42,"{'Patriots': 0, 'Dolphins': 14}",6,10
+19,1,05:12,34,run,Run,Patriots,1,10,42,47,"{'Patriots': 0, 'Dolphins': 14}",5,11
+20,1,04:38,49,pass,Pass Complete,Patriots,1,10,47,62,"{'Patriots': 0, 'Dolphins': 14}",15,11
+21,1,03:49,44,run,Penalty (Defense),Patriots,1,5,62,67,"{'Patriots': 0, 'Dolphins': 14}",5,11
+22,1,03:05,47,run,Run,Patriots,1,10,67,77,"{'Patriots': 0, 'Dolphins': 14}",10,12
+23,1,02:18,5,pass,Pass Incomplete,Patriots,2,10,77,77,"{'Patriots': 0, 'Dolphins': 14}",0,11
+24,1,02:13,47,pass,Pass Complete,Patriots,1,10,77,91,"{'Patriots': 0, 'Dolphins': 14}",14,11
+25,1,01:26,35,run,Penalty (Offense),Patriots,1,20,91,81,"{'Patriots': 0, 'Dolphins': 14}",-10,11
+26,1,00:51,38,pass,Pass Complete,Patriots,2,7,81,94,"{'Patriots': 0, 'Dolphins': 14}",13,11
+27,1,00:13,38,pass,Pass Complete,Patriots,3,2,94,99,"{'Patriots': 0, 'Dolphins': 14}",5,11
+28,2,15:00,48,run,Run,Patriots,1,10,99,25,"{'Patriots': 7, 'Dolphins': 14}",11,22
+29,2,14:12,37,pass,Sack,Dolphins,2,14,25,21,"{'Patriots': 7, 'Dolphins': 14}",-4,10
+30,2,13:35,40,run,Run,Dolphins,3,9,21,26,"{'Patriots': 7, 'Dolphins': 14}",5,11
+31,2,12:55,40,run,Run,Dolphins,1,10,26,37,"{'Patriots': 7, 'Dolphins': 14}",11,12
+32,2,12:15,35,run,Run,Dolphins,2,4,37,43,"{'Patriots': 7, 'Dolphins': 14}",6,11
+33,2,11:40,38,run,Run,Dolphins,1,10,43,51,"{'Patriots': 7, 'Dolphins': 14}",8,11
+34,2,11:02,37,run,Run,Dolphins,1,10,51,62,"{'Patriots': 7, 'Dolphins': 14}",11,10
+35,2,10:25,40,pass,Pass Complete,Dolphins,2,2,62,70,"{'Patriots': 7, 'Dolphins': 14}",8,11
+36,2,09:45,44,pass,Pass Intercepted,Dolphins,1,10,70,30,"{'Patriots': 7, 'Dolphins': 14}",0,11
+37,2,09:01,42,pass,Pass Complete,Patriots,1,10,30,45,"{'Patriots': 7, 'Dolphins': 14}",15,11
+38,2,08:19,36,run,Run,Patriots,2,2,45,53,"{'Patriots': 7, 'Dolphins': 14}",8,11
+39,2,07:43,40,pass,Pass Complete (Big Play),Patriots,1,10,53,86,"{'Patriots': 7, 'Dolphins': 14}",33,11
+40,2,07:03,39,pass,Pass Complete,Patriots,2,5,86,91,"{'Patriots': 7, 'Dolphins': 14}",5,10
+41,2,06:24,35,run,Run,Patriots,1,10,91,97,"{'Patriots': 7, 'Dolphins': 14}",6,11
+42,2,05:49,40,pass,Pass Complete,Patriots,1,10,97,25,"{'Patriots': 14, 'Dolphins': 14}",9,11
+43,2,05:09,36,pass,Pass Complete,Dolphins,1,10,25,35,"{'Patriots': 14, 'Dolphins': 14}",10,10
+44,2,04:33,53,pass,Pass Complete,Dolphins,2,10,35,35,"{'Patriots': 14, 'Dolphins': 14}",0,11
+45,2,03:40,54,pass,Pass Complete,Dolphins,3,8,35,37,"{'Patriots': 14, 'Dolphins': 14}",2,10
+46,2,02:46,50,pass,Pass Complete,Dolphins,1,10,37,50,"{'Patriots': 14, 'Dolphins': 14}",13,11
+47,2,01:56,38,run,Run,Dolphins,2,1,50,59,"{'Patriots': 14, 'Dolphins': 14}",9,11
+48,2,01:18,52,pass,Pass Complete (Big Play),Dolphins,1,10,59,97,"{'Patriots': 14, 'Dolphins': 14}",38,11
+49,2,00:26,46,pass,Sack,Dolphins,2,15,97,92,"{'Patriots': 14, 'Dolphins': 14}",-5,11
+50,3,15:00,48,run,Run,Dolphins,1,10,92,25,"{'Patriots': 14, 'Dolphins': 21}",9,10
+51,3,14:12,5,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 14, 'Dolphins': 21}",0,11
+52,3,14:07,45,pass,Pass Complete,Patriots,1,10,25,41,"{'Patriots': 14, 'Dolphins': 21}",16,10
+53,3,13:22,42,run,Penalty (Offense),Patriots,1,20,41,31,"{'Patriots': 14, 'Dolphins': 21}",-10,11
+54,3,12:40,36,run,Run,Patriots,2,17,31,34,"{'Patriots': 14, 'Dolphins': 21}",3,11
+55,3,12:04,9,pass,Pass Incomplete,Patriots,3,17,34,34,"{'Patriots': 14, 'Dolphins': 21}",0,11
+56,3,11:55,45,run,Run,Patriots,4,8,34,43,"{'Patriots': 14, 'Dolphins': 21}",9,11
+57,3,11:10,10,punt,Punt Touchback,Patriots,1,10,43,20,"{'Patriots': 14, 'Dolphins': 21}",0,12
+58,3,11:00,43,run,Run,Dolphins,2,2,20,28,"{'Patriots': 14, 'Dolphins': 21}",8,11
+59,3,10:17,46,pass,Pass Complete,Dolphins,1,10,28,37,"{'Patriots': 14, 'Dolphins': 21}",9,22
+60,3,09:31,7,pass,Penalty (Defense),Dolphins,1,5,37,42,"{'Patriots': 14, 'Dolphins': 21}",5,10
+61,3,09:24,43,run,Run,Dolphins,1,10,42,48,"{'Patriots': 14, 'Dolphins': 21}",6,11
+62,3,08:41,47,run,Run,Dolphins,2,4,48,54,"{'Patriots': 14, 'Dolphins': 21}",6,11
+63,3,07:54,30,run,Run,Dolphins,3,4,54,54,"{'Patriots': 14, 'Dolphins': 21}",0,12
+64,3,07:24,49,pass,Pass Complete,Dolphins,1,10,54,69,"{'Patriots': 14, 'Dolphins': 21}",15,12
+65,3,06:35,43,pass,Pass Complete,Dolphins,2,1,69,78,"{'Patriots': 14, 'Dolphins': 21}",9,11
+66,3,05:52,6,pass,Pass Incomplete,Dolphins,3,1,78,78,"{'Patriots': 14, 'Dolphins': 21}",0,22
+67,3,05:46,43,pass,Pass Complete,Dolphins,1,10,78,88,"{'Patriots': 14, 'Dolphins': 21}",10,22
+68,3,05:03,40,pass,Pass Complete,Dolphins,1,10,88,25,"{'Patriots': 14, 'Dolphins': 28}",14,10
+69,3,04:23,40,pass,Pass Intercepted,Patriots,1,10,25,75,"{'Patriots': 14, 'Dolphins': 28}",0,10
+70,3,03:43,10,pass,Pass Incomplete,Dolphins,2,10,75,75,"{'Patriots': 14, 'Dolphins': 28}",0,11
+71,3,03:33,50,pass,Pass Complete,Dolphins,1,10,75,95,"{'Patriots': 14, 'Dolphins': 28}",20,11
+72,3,02:43,44,pass,Pass Complete (Big Play),Dolphins,1,10,95,25,"{'Patriots': 14, 'Dolphins': 35}",27,10
+73,3,01:59,40,run,Run,Patriots,2,6,25,29,"{'Patriots': 14, 'Dolphins': 35}",4,11
+74,3,01:19,10,pass,Pass Incomplete,Patriots,3,6,29,29,"{'Patriots': 14, 'Dolphins': 35}",0,11
+75,3,01:09,43,run,Run,Patriots,1,10,29,35,"{'Patriots': 14, 'Dolphins': 35}",6,11
+76,3,00:26,42,pass,Pass Complete,Patriots,2,1,35,44,"{'Patriots': 14, 'Dolphins': 35}",9,11
+77,4,15:00,45,pass,Pass Complete (Big Play),Patriots,1,10,44,90,"{'Patriots': 14, 'Dolphins': 35}",46,11
+78,4,14:15,7,pass,Penalty (Defense),Patriots,1,5,90,95,"{'Patriots': 14, 'Dolphins': 35}",5,11
+79,4,14:08,50,run,Run,Patriots,1,10,95,25,"{'Patriots': 21, 'Dolphins': 35}",5,11
+80,4,13:18,10,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Patriots': 21, 'Dolphins': 35}",0,11
+81,4,13:08,47,pass,Pass Complete (Big Play),Dolphins,1,10,25,63,"{'Patriots': 21, 'Dolphins': 35}",38,11
+82,4,12:21,44,run,Run,Dolphins,2,5,63,68,"{'Patriots': 21, 'Dolphins': 35}",5,11
+83,4,11:37,10,pass,Pass Incomplete,Dolphins,3,5,68,68,"{'Patriots': 21, 'Dolphins': 35}",0,12
+84,4,11:27,39,pass,Pass Complete,Dolphins,4,3,68,70,"{'Patriots': 21, 'Dolphins': 35}",2,12
+85,4,10:48,10,kick,Field Goal Good,Dolphins,1,10,70,25,"{'Patriots': 21, 'Dolphins': 38}",0,11
+86,4,10:38,8,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 21, 'Dolphins': 38}",0,10
+87,4,10:30,41,run,Run,Patriots,3,6,25,29,"{'Patriots': 21, 'Dolphins': 38}",4,10
+88,4,09:49,32,run,Run,Patriots,1,10,29,38,"{'Patriots': 21, 'Dolphins': 38}",9,11
+89,4,09:17,48,run,Run,Patriots,2,4,38,44,"{'Patriots': 21, 'Dolphins': 38}",6,11
+90,4,08:29,7,pass,Pass Incomplete,Patriots,3,4,44,44,"{'Patriots': 21, 'Dolphins': 38}",0,11
+91,4,08:22,40,pass,Pass Complete,Patriots,1,10,44,58,"{'Patriots': 21, 'Dolphins': 38}",14,11
+92,4,07:42,7,pass,Pass Incomplete,Patriots,2,10,58,58,"{'Patriots': 21, 'Dolphins': 38}",0,11
+93,4,07:35,5,pass,Pass Incomplete,Patriots,3,10,58,58,"{'Patriots': 21, 'Dolphins': 38}",0,11
+94,4,07:30,6,pass,Pass Incomplete,Patriots,4,10,58,58,"{'Patriots': 21, 'Dolphins': 38}",0,10
+95,4,07:24,6,kick,Field Goal Good,Patriots,1,10,58,25,"{'Patriots': 24, 'Dolphins': 38}",0,11
+96,4,07:18,54,pass,Pass Complete,Dolphins,2,3,25,32,"{'Patriots': 24, 'Dolphins': 38}",7,10
+97,4,06:24,33,run,Run,Dolphins,1,10,32,41,"{'Patriots': 24, 'Dolphins': 38}",9,11
+98,4,05:51,44,run,Run,Dolphins,2,3,41,48,"{'Patriots': 24, 'Dolphins': 38}",7,11
+99,4,05:07,40,run,Run,Dolphins,1,10,48,60,"{'Patriots': 24, 'Dolphins': 38}",12,12
+100,4,04:27,46,run,Run,Dolphins,2,4,60,66,"{'Patriots': 24, 'Dolphins': 38}",6,11
+101,4,03:41,42,pass,Pass Complete,Dolphins,1,10,66,71,"{'Patriots': 24, 'Dolphins': 38}",5,11
+102,4,02:59,38,pass,Pass Complete,Dolphins,2,2,71,79,"{'Patriots': 24, 'Dolphins': 38}",8,11
+103,4,02:21,39,run,Run,Dolphins,1,10,79,83,"{'Patriots': 24, 'Dolphins': 38}",4,11
+104,4,01:42,6,pass,Penalty (Offense),Dolphins,1,20,83,73,"{'Patriots': 24, 'Dolphins': 38}",-10,11
+105,4,01:36,48,pass,Pass Complete,Dolphins,2,10,73,83,"{'Patriots': 24, 'Dolphins': 38}",10,10
+106,4,00:48,10,pass,Pass Incomplete,Dolphins,3,10,83,83,"{'Patriots': 24, 'Dolphins': 38}",0,10
+107,4,00:38,38,run,Run,Dolphins,1,10,83,95,"{'Patriots': 24, 'Dolphins': 38}",12,10

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from Game import economy
 from Game import free_agency as FA
-from Game import gm
+from Game import gm, modes
 from Game.core import DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
 
 
@@ -164,8 +164,9 @@ def finish_resign(save):
     rng = np.random.default_rng()
     new_rows, new_ct, kept_expiring = [], [], set()
 
+    ai_for_user = not modes.controls_gm(save)                      # mode Coach : un GM IA re-signe vos joueurs
     for ti, team in enumerate(teams["Team"]):
-        if ti == save["team_index"]:
+        if ti == save["team_index"] and not ai_for_user:
             continue
         cap = caps[team]
         ev_t = ev[ev["Team"] == team].drop_duplicates("player_id").set_index("player_id") if "player_id" in ev.columns else None
@@ -423,14 +424,16 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     pos = ratings.set_index("player_id")["position"]
     payroll = ct.groupby("Team")["Offer"].sum().to_dict()
     rt_pos = rt.assign(position=rt["player"].map(pos))
-    ev = ev[ev["Team"] != save["team"]]
+    ai_for_user = not modes.controls_gm(save)
+    if not ai_for_user:
+        ev = ev[ev["Team"] != save["team"]]
     ev_idx = {t: g.drop_duplicates("player_id").set_index("player_id")["Final Grade"] for t, g in ev.groupby("Team")} \
         if "player_id" in ev.columns else {}
     states = {}
     caps = team_caps(save)
     neg_factors = gm.negotiation_factors()
     for ti, team in enumerate(teams):
-        if team == save["team"] or team not in ev_idx:
+        if (team == save["team"] and not ai_for_user) or team not in ev_idx:
             continue
         grades = ev_idx[team]
         mine = rt_pos[rt_pos["team"] == ti]
@@ -473,7 +476,8 @@ def advance_fa_week(save):
                         "asking": _asking_for(save, fa, pid), "true_grade": float(r["grade"])})
     states = _fa_team_states(save, ratings, rt, ct, ev, [p["player_id"] for p in players])
     rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}-{week}".encode()))
-    res = FA.resolve_week(players, states, fa["bids"], week, rng, user_team=save["team"])
+    ai_for_user = not modes.controls_gm(save)
+    res = FA.resolve_week(players, states, {} if ai_for_user else fa["bids"], week, rng, user_team=None if ai_for_user else save["team"])
 
     teams = teams_info()["Team"].tolist()
     new_rt, new_ct, log = [], [], []

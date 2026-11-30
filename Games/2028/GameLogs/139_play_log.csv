@@ -1,0 +1,107 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,53,pass,Pass Complete (Big Play),Chiefs,1,10,25,60,"{'Chiefs': 0, 'Seahawks': 0}",35,11
+2,1,14:07,50,pass,Pass Complete,Chiefs,1,10,60,72,"{'Chiefs': 0, 'Seahawks': 0}",12,10
+3,1,13:17,55,pass,Sack,Chiefs,2,17,72,65,"{'Chiefs': 0, 'Seahawks': 0}",-7,10
+4,1,12:22,54,pass,Pass Complete,Chiefs,3,15,65,67,"{'Chiefs': 0, 'Seahawks': 0}",2,11
+5,1,11:28,30,run,Run,Chiefs,4,12,67,70,"{'Chiefs': 0, 'Seahawks': 0}",3,11
+6,1,10:58,6,kick,Field Goal Good,Chiefs,1,10,70,25,"{'Chiefs': 3, 'Seahawks': 0}",0,11
+7,1,10:52,40,run,Run,Seahawks,2,5,25,30,"{'Chiefs': 3, 'Seahawks': 0}",5,11
+8,1,10:12,8,pass,Pass Incomplete,Seahawks,3,5,30,30,"{'Chiefs': 3, 'Seahawks': 0}",0,11
+9,1,10:04,36,run,Run,Seahawks,4,2,30,33,"{'Chiefs': 3, 'Seahawks': 0}",3,12
+10,1,09:28,53,pass,Sack,Seahawks,1,10,33,72,"{'Chiefs': 3, 'Seahawks': 0}",-5,22
+11,1,08:35,43,run,Run,Chiefs,2,6,72,76,"{'Chiefs': 3, 'Seahawks': 0}",4,11
+12,1,07:52,43,run,Run,Chiefs,3,4,76,78,"{'Chiefs': 3, 'Seahawks': 0}",2,12
+13,1,07:09,41,pass,Pass Complete,Chiefs,1,10,78,85,"{'Chiefs': 3, 'Seahawks': 0}",7,11
+14,1,06:28,43,pass,Pass Complete (Big Play),Chiefs,1,10,85,25,"{'Chiefs': 10, 'Seahawks': 0}",45,10
+15,1,05:45,47,run,Run,Seahawks,1,10,25,37,"{'Chiefs': 10, 'Seahawks': 0}",12,10
+16,1,04:58,39,pass,Pass Complete (Big Play),Seahawks,1,10,37,83,"{'Chiefs': 10, 'Seahawks': 0}",46,11
+17,1,04:19,37,run,Run,Seahawks,2,6,83,87,"{'Chiefs': 10, 'Seahawks': 0}",4,10
+18,1,03:42,10,pass,Pass Incomplete,Seahawks,3,6,87,87,"{'Chiefs': 10, 'Seahawks': 0}",0,11
+19,1,03:32,46,pass,Pass Complete (Big Play),Seahawks,1,10,87,25,"{'Chiefs': 10, 'Seahawks': 7}",24,12
+20,1,02:46,36,run,Run,Chiefs,2,4,25,31,"{'Chiefs': 10, 'Seahawks': 7}",6,11
+21,1,02:10,40,pass,Pass Complete,Chiefs,1,10,31,51,"{'Chiefs': 10, 'Seahawks': 7}",20,11
+22,1,01:30,50,run,Run,Chiefs,2,1,51,60,"{'Chiefs': 10, 'Seahawks': 7}",9,11
+23,1,00:40,8,pass,Pass Incomplete,Chiefs,3,1,60,60,"{'Chiefs': 10, 'Seahawks': 7}",0,11
+24,1,00:32,53,pass,Pass Complete,Chiefs,1,10,60,63,"{'Chiefs': 10, 'Seahawks': 7}",3,12
+25,2,15:00,7,pass,Pass Incomplete,Chiefs,2,10,63,63,"{'Chiefs': 10, 'Seahawks': 7}",0,11
+26,2,14:53,33,run,Run,Chiefs,3,9,63,64,"{'Chiefs': 10, 'Seahawks': 7}",1,11
+27,2,14:20,54,pass,Pass Complete,Chiefs,1,10,64,80,"{'Chiefs': 10, 'Seahawks': 7}",16,11
+28,2,13:26,9,pass,Pass Incomplete,Chiefs,2,10,80,80,"{'Chiefs': 10, 'Seahawks': 7}",0,10
+29,2,13:17,43,pass,Pass Complete,Chiefs,1,10,80,90,"{'Chiefs': 10, 'Seahawks': 7}",10,10
+30,2,12:34,50,pass,Pass Complete,Chiefs,1,10,90,25,"{'Chiefs': 17, 'Seahawks': 7}",10,10
+31,2,11:44,7,pass,Penalty (Defense),Seahawks,1,5,25,30,"{'Chiefs': 17, 'Seahawks': 7}",5,10
+32,2,11:37,46,run,Run,Seahawks,2,3,30,32,"{'Chiefs': 17, 'Seahawks': 7}",2,11
+33,2,10:51,9,pass,Pass Incomplete,Seahawks,3,3,32,32,"{'Chiefs': 17, 'Seahawks': 7}",0,11
+34,2,10:42,52,pass,Pass Complete,Seahawks,1,10,32,42,"{'Chiefs': 17, 'Seahawks': 7}",10,11
+35,2,09:50,51,pass,Pass Complete,Seahawks,1,10,42,58,"{'Chiefs': 17, 'Seahawks': 7}",16,11
+36,2,08:59,5,pass,Pass Incomplete,Seahawks,2,10,58,58,"{'Chiefs': 17, 'Seahawks': 7}",0,11
+37,2,08:54,44,run,Run,Seahawks,3,4,58,64,"{'Chiefs': 17, 'Seahawks': 7}",6,11
+38,2,08:10,8,pass,Pass Incomplete,Seahawks,4,4,64,64,"{'Chiefs': 17, 'Seahawks': 7}",0,12
+39,2,08:02,10,kick,Field Goal Good,Seahawks,1,10,64,25,"{'Chiefs': 17, 'Seahawks': 10}",0,11
+40,2,07:52,32,run,Run,Chiefs,2,7,25,28,"{'Chiefs': 17, 'Seahawks': 10}",3,11
+41,2,07:20,47,run,Run,Chiefs,3,4,28,31,"{'Chiefs': 17, 'Seahawks': 10}",3,11
+42,2,06:33,49,pass,Pass Complete,Chiefs,1,10,31,35,"{'Chiefs': 17, 'Seahawks': 10}",4,11
+43,2,05:44,50,pass,Pass Complete,Chiefs,2,4,35,41,"{'Chiefs': 17, 'Seahawks': 10}",6,11
+44,2,04:54,50,pass,Pass Complete,Chiefs,3,4,41,41,"{'Chiefs': 17, 'Seahawks': 10}",0,11
+45,2,04:04,7,pass,Pass Incomplete,Chiefs,4,4,41,41,"{'Chiefs': 17, 'Seahawks': 10}",0,12
+46,2,03:57,10,punt,Punt Touchback,Chiefs,1,10,41,20,"{'Chiefs': 17, 'Seahawks': 10}",0,11
+47,2,03:47,37,run,Penalty (Defense),Seahawks,1,5,20,25,"{'Chiefs': 17, 'Seahawks': 10}",5,11
+48,2,03:10,48,run,Run,Seahawks,2,2,25,28,"{'Chiefs': 17, 'Seahawks': 10}",3,11
+49,2,02:22,54,pass,Pass Complete,Seahawks,1,10,28,35,"{'Chiefs': 17, 'Seahawks': 10}",7,22
+50,2,01:28,44,run,Run,Seahawks,2,8,35,37,"{'Chiefs': 17, 'Seahawks': 10}",2,11
+51,2,00:44,38,pass,Pass Complete,Seahawks,3,2,37,43,"{'Chiefs': 17, 'Seahawks': 10}",6,11
+52,2,00:06,6,pass,Pass Incomplete,Seahawks,4,2,43,43,"{'Chiefs': 17, 'Seahawks': 10}",0,22
+53,3,15:00,54,pass,Pass Intercepted,Seahawks,1,10,43,57,"{'Chiefs': 17, 'Seahawks': 10}",0,22
+54,3,14:06,50,pass,Sack,Chiefs,2,13,57,54,"{'Chiefs': 17, 'Seahawks': 10}",-3,10
+55,3,13:16,41,pass,Pass Complete,Chiefs,3,8,54,59,"{'Chiefs': 17, 'Seahawks': 10}",5,11
+56,3,12:35,47,run,Penalty (Defense),Chiefs,3,3,59,64,"{'Chiefs': 17, 'Seahawks': 10}",5,11
+57,3,11:48,6,pass,Pass Incomplete,Chiefs,4,3,64,64,"{'Chiefs': 17, 'Seahawks': 10}",0,11
+58,3,11:42,7,kick,Field Goal Good,Chiefs,1,10,64,25,"{'Chiefs': 20, 'Seahawks': 10}",0,11
+59,3,11:35,31,run,Run,Seahawks,2,4,25,31,"{'Chiefs': 20, 'Seahawks': 10}",6,10
+60,3,11:04,8,pass,Pass Incomplete,Seahawks,3,4,31,31,"{'Chiefs': 20, 'Seahawks': 10}",0,11
+61,3,10:56,45,pass,Pass Complete,Seahawks,1,10,31,35,"{'Chiefs': 20, 'Seahawks': 10}",4,12
+62,3,10:11,10,pass,Pass Incomplete,Seahawks,2,10,35,35,"{'Chiefs': 20, 'Seahawks': 10}",0,11
+63,3,10:01,41,run,Penalty (Offense),Seahawks,2,20,35,25,"{'Chiefs': 20, 'Seahawks': 10}",-10,11
+64,3,09:20,31,run,Penalty (Defense),Seahawks,2,15,25,30,"{'Chiefs': 20, 'Seahawks': 10}",5,11
+65,3,08:49,35,pass,Pass Complete,Seahawks,3,3,30,42,"{'Chiefs': 20, 'Seahawks': 10}",12,11
+66,3,08:14,51,pass,Pass Complete (Big Play),Seahawks,1,10,42,85,"{'Chiefs': 20, 'Seahawks': 10}",43,11
+67,3,07:23,34,run,Run,Seahawks,2,8,85,87,"{'Chiefs': 20, 'Seahawks': 10}",2,10
+68,3,06:49,39,run,Run,Seahawks,3,3,87,92,"{'Chiefs': 20, 'Seahawks': 10}",5,12
+69,3,06:10,35,run,Run,Seahawks,1,10,92,25,"{'Chiefs': 20, 'Seahawks': 17}",10,22
+70,3,05:35,33,run,Run Fumble Lost,Chiefs,1,10,25,75,"{'Chiefs': 20, 'Seahawks': 17}",0,11
+71,3,05:02,6,pass,Pass Incomplete,Seahawks,2,10,75,75,"{'Chiefs': 20, 'Seahawks': 17}",0,11
+72,3,04:56,48,run,Run,Seahawks,3,7,75,78,"{'Chiefs': 20, 'Seahawks': 17}",3,11
+73,3,04:08,44,pass,Pass Complete,Seahawks,1,10,78,90,"{'Chiefs': 20, 'Seahawks': 17}",12,12
+74,3,03:24,38,run,Run,Seahawks,1,10,90,25,"{'Chiefs': 20, 'Seahawks': 24}",12,11
+75,3,02:46,40,pass,Pass Complete,Chiefs,2,7,25,28,"{'Chiefs': 20, 'Seahawks': 24}",3,10
+76,3,02:06,44,pass,Pass Complete,Chiefs,1,10,28,42,"{'Chiefs': 20, 'Seahawks': 24}",14,12
+77,3,01:22,37,pass,Pass Intercepted,Chiefs,1,10,42,58,"{'Chiefs': 20, 'Seahawks': 24}",0,10
+78,3,00:45,44,pass,Sack,Seahawks,2,16,58,52,"{'Chiefs': 20, 'Seahawks': 24}",-6,11
+79,3,00:01,36,run,Run,Seahawks,3,14,52,54,"{'Chiefs': 20, 'Seahawks': 24}",2,10
+80,4,15:00,48,pass,Pass Complete,Seahawks,4,7,54,61,"{'Chiefs': 20, 'Seahawks': 24}",7,11
+81,4,14:12,5,kick,Field Goal Missed,Seahawks,1,10,61,25,"{'Chiefs': 20, 'Seahawks': 24}",0,11
+82,4,14:07,35,run,Run,Chiefs,2,4,25,31,"{'Chiefs': 20, 'Seahawks': 24}",6,11
+83,4,13:32,35,pass,Pass Complete,Chiefs,3,2,31,33,"{'Chiefs': 20, 'Seahawks': 24}",2,11
+84,4,12:57,52,pass,Sack,Chiefs,4,7,33,28,"{'Chiefs': 20, 'Seahawks': 24}",-5,11
+85,4,12:05,8,punt,Punt Touchback,Chiefs,1,10,28,20,"{'Chiefs': 20, 'Seahawks': 24}",0,11
+86,4,11:57,7,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Chiefs': 20, 'Seahawks': 24}",0,11
+87,4,11:50,5,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Chiefs': 20, 'Seahawks': 24}",0,10
+88,4,11:45,45,pass,Pass Complete,Seahawks,4,8,20,22,"{'Chiefs': 20, 'Seahawks': 24}",2,11
+89,4,11:00,5,punt,Punt Touchback,Seahawks,1,10,22,20,"{'Chiefs': 20, 'Seahawks': 24}",0,11
+90,4,10:55,32,run,Run,Chiefs,2,1,20,29,"{'Chiefs': 20, 'Seahawks': 24}",9,11
+91,4,10:23,42,pass,Pass Complete (Big Play),Chiefs,1,10,29,57,"{'Chiefs': 20, 'Seahawks': 24}",28,11
+92,4,09:41,32,run,Run,Chiefs,2,5,57,62,"{'Chiefs': 20, 'Seahawks': 24}",5,11
+93,4,09:09,8,pass,Pass Incomplete,Chiefs,3,5,62,62,"{'Chiefs': 20, 'Seahawks': 24}",0,11
+94,4,09:01,37,pass,Pass Complete,Chiefs,1,10,62,72,"{'Chiefs': 20, 'Seahawks': 24}",10,11
+95,4,08:24,47,run,Run,Chiefs,2,2,72,80,"{'Chiefs': 20, 'Seahawks': 24}",8,11
+96,4,07:37,50,pass,Pass Complete,Chiefs,1,10,80,92,"{'Chiefs': 20, 'Seahawks': 24}",12,11
+97,4,06:47,54,pass,Pass Complete,Chiefs,1,10,92,25,"{'Chiefs': 27, 'Seahawks': 24}",17,11
+98,4,05:53,47,pass,Pass Complete,Seahawks,1,10,25,38,"{'Chiefs': 27, 'Seahawks': 24}",13,10
+99,4,05:06,42,run,Run,Seahawks,2,6,38,42,"{'Chiefs': 27, 'Seahawks': 24}",4,11
+100,4,04:24,42,run,Run,Seahawks,3,6,42,42,"{'Chiefs': 27, 'Seahawks': 24}",0,12
+101,4,03:42,46,pass,Pass Complete,Seahawks,1,10,42,49,"{'Chiefs': 27, 'Seahawks': 24}",7,11
+102,4,02:56,36,run,Penalty (Defense),Seahawks,1,5,49,54,"{'Chiefs': 27, 'Seahawks': 24}",5,11
+103,4,02:20,48,pass,Pass Complete,Seahawks,1,10,54,62,"{'Chiefs': 27, 'Seahawks': 24}",8,11
+104,4,01:32,42,pass,Pass Complete,Seahawks,2,4,62,68,"{'Chiefs': 27, 'Seahawks': 24}",6,11
+105,4,00:50,49,pass,Pass Complete,Seahawks,1,10,68,79,"{'Chiefs': 27, 'Seahawks': 24}",11,11
+106,4,00:01,36,pass,Pass Complete,Seahawks,1,10,79,91,"{'Chiefs': 27, 'Seahawks': 24}",12,11

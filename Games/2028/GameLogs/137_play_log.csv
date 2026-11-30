@@ -1,0 +1,109 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,pass,Pass Complete,Broncos,1,10,25,38,"{'Broncos': 0, 'Chiefs': 0}",13,11
+2,1,14:20,7,pass,Pass Incomplete,Broncos,2,10,38,38,"{'Broncos': 0, 'Chiefs': 0}",0,11
+3,1,14:13,10,pass,Penalty (Defense),Broncos,2,5,38,43,"{'Broncos': 0, 'Chiefs': 0}",5,11
+4,1,14:03,40,run,Run,Broncos,3,3,43,45,"{'Broncos': 0, 'Chiefs': 0}",2,12
+5,1,13:23,45,run,Run,Broncos,4,1,45,47,"{'Broncos': 0, 'Chiefs': 0}",2,12
+6,1,12:38,49,run,Run,Broncos,1,10,47,53,"{'Broncos': 0, 'Chiefs': 0}",6,11
+7,1,11:49,5,pass,Pass Incomplete,Broncos,2,10,53,53,"{'Broncos': 0, 'Chiefs': 0}",0,11
+8,1,11:44,47,pass,Pass Complete,Broncos,3,3,53,60,"{'Broncos': 0, 'Chiefs': 0}",7,11
+9,1,10:57,50,run,Run,Broncos,1,10,60,65,"{'Broncos': 0, 'Chiefs': 0}",5,11
+10,1,10:07,46,run,Penalty (Defense),Broncos,1,5,65,70,"{'Broncos': 0, 'Chiefs': 0}",5,11
+11,1,09:21,35,run,Run,Broncos,1,10,70,76,"{'Broncos': 0, 'Chiefs': 0}",6,12
+12,1,08:46,45,run,Run,Broncos,2,2,76,84,"{'Broncos': 0, 'Chiefs': 0}",8,10
+13,1,08:01,8,pass,Pass Incomplete,Broncos,3,2,84,84,"{'Broncos': 0, 'Chiefs': 0}",0,22
+14,1,07:53,43,run,Run,Broncos,4,1,84,85,"{'Broncos': 0, 'Chiefs': 0}",1,11
+15,1,07:10,6,pass,Penalty (Offense),Broncos,4,11,85,75,"{'Broncos': 0, 'Chiefs': 0}",-10,11
+16,1,07:04,9,kick,Field Goal Good,Broncos,1,10,75,25,"{'Broncos': 3, 'Chiefs': 0}",0,11
+17,1,06:55,43,pass,Pass Complete,Chiefs,2,5,25,30,"{'Broncos': 3, 'Chiefs': 0}",5,11
+18,1,06:12,32,run,Run,Chiefs,3,4,30,31,"{'Broncos': 3, 'Chiefs': 0}",1,12
+19,1,05:40,10,pass,Penalty (Defense),Chiefs,3,1,31,36,"{'Broncos': 3, 'Chiefs': 0}",5,11
+20,1,05:30,41,run,Run,Chiefs,1,10,36,43,"{'Broncos': 3, 'Chiefs': 0}",7,11
+21,1,04:49,10,pass,Pass Incomplete,Chiefs,2,10,43,43,"{'Broncos': 3, 'Chiefs': 0}",0,10
+22,1,04:39,38,pass,Pass Complete,Chiefs,3,8,43,45,"{'Broncos': 3, 'Chiefs': 0}",2,10
+23,1,04:01,32,run,Penalty (Defense),Chiefs,3,3,45,50,"{'Broncos': 3, 'Chiefs': 0}",5,12
+24,1,03:29,47,run,Run,Chiefs,4,3,50,50,"{'Broncos': 3, 'Chiefs': 0}",0,11
+25,1,02:42,7,punt,Punt Touchback,Chiefs,1,10,50,20,"{'Broncos': 3, 'Chiefs': 0}",0,12
+26,1,02:35,51,pass,Pass Complete,Broncos,1,10,20,34,"{'Broncos': 3, 'Chiefs': 0}",14,11
+27,1,01:44,49,pass,Pass Complete,Broncos,1,10,34,46,"{'Broncos': 3, 'Chiefs': 0}",12,10
+28,1,00:55,30,run,Run,Broncos,2,6,46,50,"{'Broncos': 3, 'Chiefs': 0}",4,10
+29,1,00:25,30,run,Run,Broncos,3,5,50,51,"{'Broncos': 3, 'Chiefs': 0}",1,12
+30,2,15:00,41,run,Run,Broncos,4,5,51,51,"{'Broncos': 3, 'Chiefs': 0}",0,12
+31,2,14:19,5,punt,Punt Touchback,Broncos,1,10,51,20,"{'Broncos': 3, 'Chiefs': 0}",0,11
+32,2,14:14,42,run,Run,Chiefs,2,4,20,26,"{'Broncos': 3, 'Chiefs': 0}",6,10
+33,2,13:32,45,pass,Pass Complete,Chiefs,1,10,26,31,"{'Broncos': 3, 'Chiefs': 0}",5,11
+34,2,12:47,34,run,Run,Chiefs,2,4,31,37,"{'Broncos': 3, 'Chiefs': 0}",6,11
+35,2,12:13,45,run,Run,Chiefs,3,1,37,40,"{'Broncos': 3, 'Chiefs': 0}",3,12
+36,2,11:28,43,run,Run,Chiefs,4,1,40,40,"{'Broncos': 3, 'Chiefs': 0}",0,11
+37,2,10:45,44,run,Run Fumble Lost,Chiefs,1,10,40,54,"{'Broncos': 3, 'Chiefs': 0}",6,12
+38,2,10:01,43,pass,Pass Complete,Broncos,1,10,54,68,"{'Broncos': 3, 'Chiefs': 0}",14,11
+39,2,09:18,7,pass,Penalty (Offense),Broncos,1,20,68,58,"{'Broncos': 3, 'Chiefs': 0}",-10,11
+40,2,09:11,9,pass,Pass Incomplete,Broncos,2,20,58,58,"{'Broncos': 3, 'Chiefs': 0}",0,10
+41,2,09:02,7,pass,Pass Incomplete,Broncos,3,20,58,58,"{'Broncos': 3, 'Chiefs': 0}",0,11
+42,2,08:55,6,pass,Penalty (Offense),Broncos,3,30,58,48,"{'Broncos': 3, 'Chiefs': 0}",-10,11
+43,2,08:49,39,run,Run,Broncos,4,29,48,49,"{'Broncos': 3, 'Chiefs': 0}",1,10
+44,2,08:10,8,punt,Punt Touchback,Broncos,1,10,49,20,"{'Broncos': 3, 'Chiefs': 0}",0,11
+45,2,08:02,34,run,Run,Chiefs,2,2,20,28,"{'Broncos': 3, 'Chiefs': 0}",8,11
+46,2,07:28,41,run,Run,Chiefs,1,10,28,35,"{'Broncos': 3, 'Chiefs': 0}",7,11
+47,2,06:47,48,run,Run,Chiefs,1,10,35,45,"{'Broncos': 3, 'Chiefs': 0}",10,10
+48,2,05:59,45,pass,Pass Complete,Chiefs,1,10,45,56,"{'Broncos': 3, 'Chiefs': 0}",11,11
+49,2,05:14,44,run,Run,Chiefs,2,3,56,63,"{'Broncos': 3, 'Chiefs': 0}",7,11
+50,2,04:30,42,pass,Pass Complete,Chiefs,1,10,63,68,"{'Broncos': 3, 'Chiefs': 0}",5,12
+51,2,03:48,41,run,Run,Chiefs,2,3,68,75,"{'Broncos': 3, 'Chiefs': 0}",7,11
+52,2,03:07,43,pass,Pass Complete,Chiefs,1,10,75,78,"{'Broncos': 3, 'Chiefs': 0}",3,12
+53,2,02:24,9,pass,Pass Incomplete,Chiefs,2,10,78,78,"{'Broncos': 3, 'Chiefs': 0}",0,11
+54,2,02:15,31,run,Run,Chiefs,3,6,78,82,"{'Broncos': 3, 'Chiefs': 0}",4,10
+55,2,01:44,7,pass,Penalty (Offense),Chiefs,3,16,82,72,"{'Broncos': 3, 'Chiefs': 0}",-10,12
+56,2,01:37,44,pass,Pass Complete,Chiefs,4,12,72,76,"{'Broncos': 3, 'Chiefs': 0}",4,11
+57,2,00:53,8,kick,Field Goal Good,Chiefs,1,10,76,25,"{'Broncos': 3, 'Chiefs': 3}",0,11
+58,2,00:45,53,pass,Pass Complete,Broncos,2,2,25,33,"{'Broncos': 3, 'Chiefs': 3}",8,11
+59,3,15:00,44,pass,Sack,Broncos,3,10,33,25,"{'Broncos': 3, 'Chiefs': 3}",-8,22
+60,3,14:16,39,pass,Pass Complete,Broncos,1,10,25,39,"{'Broncos': 3, 'Chiefs': 3}",14,11
+61,3,13:37,39,run,Penalty (Offense),Broncos,1,20,39,29,"{'Broncos': 3, 'Chiefs': 3}",-10,11
+62,3,12:58,37,run,Run,Broncos,2,16,29,33,"{'Broncos': 3, 'Chiefs': 3}",4,11
+63,3,12:21,38,run,Run,Broncos,3,11,33,38,"{'Broncos': 3, 'Chiefs': 3}",5,10
+64,3,11:43,30,run,Run,Broncos,4,9,38,40,"{'Broncos': 3, 'Chiefs': 3}",2,11
+65,3,11:13,8,punt,Punt Touchback,Broncos,1,10,40,20,"{'Broncos': 3, 'Chiefs': 3}",0,11
+66,3,11:05,48,run,Penalty (Defense),Chiefs,1,5,20,25,"{'Broncos': 3, 'Chiefs': 3}",5,10
+67,3,10:17,41,run,Run,Chiefs,1,10,25,30,"{'Broncos': 3, 'Chiefs': 3}",5,11
+68,3,09:36,43,pass,Pass Complete,Chiefs,1,10,30,41,"{'Broncos': 3, 'Chiefs': 3}",11,10
+69,3,08:53,48,pass,Pass Complete,Chiefs,2,9,41,42,"{'Broncos': 3, 'Chiefs': 3}",1,11
+70,3,08:05,54,pass,Sack,Chiefs,3,13,42,38,"{'Broncos': 3, 'Chiefs': 3}",-4,11
+71,3,07:11,54,pass,Sack,Chiefs,4,17,38,34,"{'Broncos': 3, 'Chiefs': 3}",-4,11
+72,3,06:17,7,punt,Punt Touchback,Chiefs,1,10,34,20,"{'Broncos': 3, 'Chiefs': 3}",0,11
+73,3,06:10,51,pass,Sack,Broncos,2,14,20,16,"{'Broncos': 3, 'Chiefs': 3}",-4,11
+74,3,05:19,47,pass,Pass Complete (Big Play),Broncos,1,10,16,46,"{'Broncos': 3, 'Chiefs': 3}",30,11
+75,3,04:32,44,pass,Pass Complete,Broncos,2,1,46,55,"{'Broncos': 3, 'Chiefs': 3}",9,11
+76,3,03:48,36,run,Run,Broncos,3,2,55,54,"{'Broncos': 3, 'Chiefs': 3}",-1,11
+77,3,03:12,50,pass,Pass Complete,Broncos,1,10,54,67,"{'Broncos': 3, 'Chiefs': 3}",13,11
+78,3,02:22,36,pass,Pass Complete,Broncos,2,2,67,75,"{'Broncos': 3, 'Chiefs': 3}",8,10
+79,3,01:46,50,run,Run,Broncos,3,1,75,76,"{'Broncos': 3, 'Chiefs': 3}",1,12
+80,3,00:56,37,run,Run,Broncos,1,10,76,86,"{'Broncos': 3, 'Chiefs': 3}",10,11
+81,3,00:19,30,run,Run,Broncos,2,7,86,89,"{'Broncos': 3, 'Chiefs': 3}",3,11
+82,4,15:00,40,run,Run,Broncos,3,3,89,93,"{'Broncos': 3, 'Chiefs': 3}",4,11
+83,4,14:20,8,pass,Penalty (Defense),Broncos,3,1,93,98,"{'Broncos': 3, 'Chiefs': 3}",5,11
+84,4,14:12,43,pass,Pass Complete,Broncos,1,10,98,25,"{'Broncos': 10, 'Chiefs': 3}",15,22
+85,4,13:29,45,run,Run,Chiefs,2,9,25,26,"{'Broncos': 10, 'Chiefs': 3}",1,11
+86,4,12:44,49,run,Run,Chiefs,3,4,26,31,"{'Broncos': 10, 'Chiefs': 3}",5,11
+87,4,11:55,10,pass,Pass Incomplete,Chiefs,4,4,31,31,"{'Broncos': 10, 'Chiefs': 3}",0,11
+88,4,11:45,9,punt,Punt Touchback,Chiefs,1,10,31,20,"{'Broncos': 10, 'Chiefs': 3}",0,11
+89,4,11:36,36,run,Run,Broncos,2,6,20,24,"{'Broncos': 10, 'Chiefs': 3}",4,11
+90,4,11:00,9,pass,Pass Incomplete,Broncos,3,6,24,24,"{'Broncos': 10, 'Chiefs': 3}",0,11
+91,4,10:51,30,run,Run,Broncos,1,10,24,30,"{'Broncos': 10, 'Chiefs': 3}",6,12
+92,4,10:21,49,run,Run,Broncos,2,1,30,39,"{'Broncos': 10, 'Chiefs': 3}",9,11
+93,4,09:32,48,pass,Pass Complete,Broncos,1,10,39,47,"{'Broncos': 10, 'Chiefs': 3}",8,11
+94,4,08:44,47,run,Run,Broncos,2,3,47,54,"{'Broncos': 10, 'Chiefs': 3}",7,10
+95,4,07:57,36,pass,Sack,Broncos,3,8,54,49,"{'Broncos': 10, 'Chiefs': 3}",-5,11
+96,4,07:21,31,run,Penalty (Defense),Broncos,3,3,49,54,"{'Broncos': 10, 'Chiefs': 3}",5,12
+97,4,06:50,45,pass,Pass Complete,Broncos,1,10,54,63,"{'Broncos': 10, 'Chiefs': 3}",9,11
+98,4,06:05,54,pass,Pass Complete,Broncos,1,10,63,73,"{'Broncos': 10, 'Chiefs': 3}",10,11
+99,4,05:11,39,run,Run,Broncos,2,5,73,78,"{'Broncos': 10, 'Chiefs': 3}",5,11
+100,4,04:32,40,pass,Pass Complete,Broncos,1,10,78,89,"{'Broncos': 10, 'Chiefs': 3}",11,11
+101,4,03:52,52,pass,Pass Complete,Broncos,1,10,89,25,"{'Broncos': 17, 'Chiefs': 3}",17,10
+102,4,03:00,32,run,Run,Chiefs,2,8,25,27,"{'Broncos': 17, 'Chiefs': 3}",2,11
+103,4,02:28,42,pass,Pass Complete,Chiefs,3,8,27,27,"{'Broncos': 17, 'Chiefs': 3}",0,11
+104,4,01:46,7,pass,Pass Incomplete,Chiefs,4,8,27,27,"{'Broncos': 17, 'Chiefs': 3}",0,11
+105,4,01:39,10,punt,Punt Touchback,Chiefs,1,10,27,20,"{'Broncos': 17, 'Chiefs': 3}",0,11
+106,4,01:29,42,run,Run,Broncos,1,10,20,30,"{'Broncos': 17, 'Chiefs': 3}",10,11
+107,4,00:47,33,run,Run Fumble Lost,Broncos,1,10,30,64,"{'Broncos': 17, 'Chiefs': 3}",6,10
+108,4,00:14,46,pass,Pass Complete,Chiefs,2,10,64,64,"{'Broncos': 17, 'Chiefs': 3}",0,11

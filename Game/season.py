@@ -11,7 +11,7 @@ import pandas as pd
 from Game import career, economy
 from Game import stats as game_stats
 from Game import player_status as PS
-from Game import trade_windows
+from Game import modes, trade_windows
 from Game import roster_flags
 from Game.core import team_cap, team_caps, POSITIONS, load_flags, load_save, release_contract, ROSTER_LIMIT, _eval_for_team, _fmt, load_status, market, teams_info, write_flags, write_save, write_status
 
@@ -35,7 +35,9 @@ def roster_issues(save):
     for p in POSITIONS:
         if counts.get(p, 0) < int(minimum.loc[p, "minimum"]):
             issues.append(f"Poste {p} : {counts.get(p, 0)} joueur(s), minimum {int(minimum.loc[p, 'minimum'])}.")
-    return {"issues": issues, "size": int(len(mine)), "ir": sum(1 for f in flags.values() if f == "IR"), "ps": sum(1 for f in flags.values() if f == "PS"), "by_position": {p: int(counts.get(p, 0)) for p in POSITIONS},
+    mine_ids = set(rt[rt["team"] == ti]["player"])
+    return {"issues": issues, "size": int(len(mine)), "ir": sum(1 for p, f in flags.items() if f == "IR" and p in mine_ids),
+            "ps": sum(1 for p, f in flags.items() if f == "PS" and p in mine_ids), "by_position": {p: int(counts.get(p, 0)) for p in POSITIONS},
             "minimum": {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS}}
 
 
@@ -71,7 +73,8 @@ def auto_fix_roster(save):
     import Rosters.rosters_functions as rf
     rf.create_full_table()
     rf.fill_roster(save["team"])
-    flagged = sum(1 for f in load_flags().values() if f in roster_flags.FLAGS)
+    mine_ids = set(pd.read_csv("Rosters/roster_table.csv").query("team == @save['team_index']")["player"])
+    flagged = sum(1 for p, f in load_flags().items() if f in roster_flags.FLAGS and p in mine_ids)         # seulement vos joueurs IR / PS
     if roster_issues(save)["size"] > ROSTER_LIMIT:
         rf.roster_cuts(ROSTER_LIMIT + flagged, save["team"])     # les joueurs sur l'IR / à l'entraînement ne comptent pas dans les 53
     enforce_cap(save, save["team_index"])
@@ -167,6 +170,8 @@ def _set_owner_objective(save):
 
 
 def start_season(save, progress):
+    if not modes.controls_gm(save):
+        auto_fix_roster(save)                         # mode Coach : le GM IA met l'effectif en règle
     issues = roster_issues(save)["issues"]
     if issues:
         raise ValueError("Effectif invalide : " + " ".join(issues))
@@ -255,8 +260,12 @@ def _after_week(save, week, rows, game_ids=()):
     starters = players[players["starter"] & players["team_name"].isin(contexts)]
     measured = game_stats.week_performances(week_stats, starters)     # forme mesurée sur les vraies statistiques du match
     from Game import coaching
-    staff = coaching.staff_profiles(pd.read_csv("Coaches/team_coaches.csv"), pd.read_csv("Coaches/coaches.csv"))         if os.path.exists("Coaches/team_coaches.csv") and os.path.exists("Coaches/coaches.csv") else None
-    if save.get("team") and save.get("week_plan"):
+    staff = None
+    if os.path.exists("Coaches/team_coaches.csv") and os.path.exists("Coaches/coaches.csv"):
+        from Game import coach_hiring
+        merged, team_staffs = coach_hiring.load_all(int(save["year"]))              # coachs, scout, physio
+        staff = coaching.staff_profiles(team_staffs, merged)
+    if save.get("team") and save.get("week_plan") and modes.controls_coach(save):
         staff = dict(staff or {})
         staff[save["team"]] = coaching.with_week_plan(staff.get(save["team"]), save["week_plan"])      # plan de match et entraînements
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff)
@@ -274,11 +283,33 @@ def _after_week(save, week, rows, game_ids=()):
     if healed:
         write_flags({p: f for p, f in flags.items() if p not in healed})
     _ai_extensions(save, players, status, rng)
+    _ai_poach(save, players, rng)
+
+
+def _ai_poach(save, players, rng):
+    """Une équipe IA débauche parfois un bon joueur de votre équipe d'entraînement : il quitte l'équipe d'entraînement, sous contrat chez elle."""
+    flags = load_flags()
+    mine = players[(players["team_name"] == save["team"]) & players["player_id"].map(lambda p: flags.get(p) == "PS")]
+    if mine.empty:
+        return
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    by_pos = {pos: g["grade"].values for pos, g in ratings.groupby("position")}
+    rows = [{"player_id": p["player_id"], "grade_fraction": float((by_pos[p["position"]] > p["grade"]).mean())} for _, p in mine.iterrows()]
+    for pid in roster_flags.poach_candidates(rows, rng):
+        names = teams_info()["Team"].tolist()
+        others = [i for i, t in enumerate(names) if t != save["team"]]
+        ti = int(rng.choice(others))
+        from Game.core import _commit
+        _commit(ti, pid, int(economy.min_salary(save["year"])), 2)
+        write_flags({p: f for p, f in flags.items() if p != pid})
+        name = mine[mine["player_id"] == pid].iloc[0]["name"]
+        save.setdefault("notices", []).append({"year": save["year"], "week": int(save.get("week", 0)),
+                                               "text": f"{name} (équipe d'entraînement) a été débauché par les {names[ti]}."})
 
 
 def _ai_extensions(save, players, status, rng):
     """Chaque semaine, des joueurs d'équipes IA en dernière année (qui ne refusent pas) prolongent à leur prix du moment."""
-    ai = players[players["team_name"] != save["team"]]
+    ai = players if not modes.controls_gm(save) else players[players["team_name"] != save["team"]]     # mode Coach : un GM IA prolonge aussi les vôtres
     chosen = PS.ai_extension_candidates(ai, status, rng)
     if not chosen:
         return
@@ -303,6 +334,15 @@ def _ai_extensions(save, players, status, rng):
     ct.to_csv("Rosters/contracts.csv", index=False)
 
 
+def _reset_user_depth(save):
+    """Retire votre composition personnalisée : l'IA aligne les meilleurs titulaires."""
+    path = "Rosters/depth_chart.csv"
+    if os.path.exists(path):
+        depth = pd.read_csv(path)
+        if (depth["team"] == save["team"]).any():
+            depth[depth["team"] != save["team"]].to_csv(path, index=False)
+
+
 def sim_weeks(save, weeks, progress):
     """Simule `weeks` semaines (ou 'regular' = jusqu'à la fin de la saison régulière). Calcule classement et seeding à la fin."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -311,6 +351,8 @@ def sim_weeks(save, weeks, progress):
         raise ValueError("La saison n'a pas commencé.")
     year = save["year"]
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
+    if not modes.controls_coach(save):
+        _reset_user_depth(save)                       # mode GM : le coach IA fait la composition
     sched = _schedule(year)
     last_week = int(sched["Week"].max())
     done_week = int(save.get("week", 0))
@@ -482,9 +524,22 @@ def evaluate_owner(save):
     stage = _team_playoff_stage(year, team)
     expected = float(save.get("owner_expected", 8.0))
     before = float(save.get("patience", career.START_PATIENCE))
+    cap = float(save["cap"])
+    fin = save.setdefault("finance", {"popularity": career.START_POPULARITY})
+    fin["popularity"] = career.update_popularity(fin.get("popularity", career.START_POPULARITY), wins, stage)
+    ct = pd.read_csv("Rosters/contracts.csv")
+    payroll = float(ct[ct["Team"] == save["team_index"]]["Offer"].sum())
+    staff_pay = 0.0
+    if os.path.exists("Coaches/team_coaches.csv"):
+        tcs = pd.read_csv("Coaches/team_coaches.csv")
+        staff_pay = float(tcs[tcs["Team"] == team]["salary"].sum()) if "salary" in tcs.columns else 0.0
+    money = career.season_finances(cap, fin["popularity"], stage, payroll, staff_pay)
+    fin.update({k: round(v) for k, v in money.items()})
     after = career.update_patience(before, wins, expected, stage)
+    after = float(np.clip(after + career.finance_delta(money["profit"], cap) + career.popularity_delta(fin["popularity"]), 0.0, 100.0))
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
-             "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after)}
+             "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),
+             "popularity": round(fin["popularity"]), "profit": fin["profit"]}
     save["patience"] = after
     save.setdefault("career", []).append(entry)
     save["fired"] = career.is_fired(after)
@@ -552,7 +607,7 @@ def season_progress(save):
     return {"played": False, "in_progress": True, "week": int(save.get("week", 0)), "weeks": int(sched["Week"].max()),
             "regular_done": bool(save.get("regular_done")), "standings": _fmt(standings), "my_games": _fmt(mine),
             "leaders": season_leaders(year), "owner_expected": save.get("owner_expected"),
-            "scenario": scenarios.progress_view(save), "week_plan": save.get("week_plan") or {"practice": "balanced", "plan": "balanced"},
+            "notices": save.get("notices", []), "scenario": scenarios.progress_view(save), "week_plan": save.get("week_plan") or {"practice": "balanced", "plan": "balanced"},
             "plan_options": coaching.week_plan_options()}
 
 
@@ -591,7 +646,7 @@ def season_summary(save):
             "owner": {"expected": save.get("owner_expected"), "patience": round(save.get("patience", career.START_PATIENCE)),
                       "verdict": career.verdict(save.get("patience", career.START_PATIENCE)), "fired": bool(save.get("fired")),
                       "job_offers": save.get("job_offers", []), "history": save.get("career", []),
-                      "summary": career.career_summary(save.get("career", []))},
+                      "summary": career.career_summary(save.get("career", [])), "finance": save.get("finance")},
             "scenario": scenarios.progress_view(save), "made_playoffs": any(r["Team"] == team for r in seeding)}
 
 
@@ -624,6 +679,29 @@ def _coach_changes(save, week):
 
 
 WEEK_HOOKS[:] = [h for h in WEEK_HOOKS if getattr(h, "__name__", "") != "_coach_changes"] + [_coach_changes]
+
+
+def player_career_sheet(save, player_id):
+    """Fiche de carrière d'un joueur (même retraité) : saisons, totaux, trophées, entrée au Hall of Fame."""
+    import json
+    from Game import records
+    years = sorted(int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d)))) if os.path.isdir("Games") else []
+    table = records.season_table({y: game_stats.load_season(y) for y in years})
+    sheet = records.player_career(table, player_id)
+    if sheet is None:
+        raise ValueError("Aucune statistique pour ce joueur.")
+    awards = []
+    for y in years:
+        path = f"Games/{y}/awards.json"
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                for title, winner in json.load(f).items():
+                    if isinstance(winner, dict) and winner.get("player_id") == player_id:
+                        awards.append({"year": y, "title": title})
+    retired = pd.read_csv("Players/retired_players.csv")["player_id"].tolist() if os.path.exists("Players/retired_players.csv") else []
+    career = records.career_table(table)
+    inducted = player_id in {p["player_id"] for p in records.hall_of_fame(career, retired)}
+    return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted}
 
 
 def league_records(save):

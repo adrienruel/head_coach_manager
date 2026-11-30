@@ -1,0 +1,109 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,51,pass,Pass Complete,Bengals,2,6,25,29,"{'Bengals': 0, 'Jaguars': 0}",4,11
+2,1,14:09,47,pass,Pass Complete,Bengals,1,10,29,45,"{'Bengals': 0, 'Jaguars': 0}",16,11
+3,1,13:22,38,pass,Pass Complete,Bengals,1,10,45,61,"{'Bengals': 0, 'Jaguars': 0}",16,10
+4,1,12:44,44,pass,Pass Complete,Bengals,2,1,61,70,"{'Bengals': 0, 'Jaguars': 0}",9,11
+5,1,12:00,45,run,Run,Bengals,1,10,70,71,"{'Bengals': 0, 'Jaguars': 0}",1,22
+6,1,11:15,47,run,Run,Bengals,2,7,71,74,"{'Bengals': 0, 'Jaguars': 0}",3,11
+7,1,10:28,45,pass,Pass Complete,Bengals,3,1,74,80,"{'Bengals': 0, 'Jaguars': 0}",6,11
+8,1,09:43,34,run,Run,Bengals,4,1,80,80,"{'Bengals': 0, 'Jaguars': 0}",0,12
+9,1,09:09,41,run,Run,Bengals,1,10,80,82,"{'Bengals': 0, 'Jaguars': 0}",2,22
+10,1,08:28,40,pass,Pass Complete,Bengals,1,10,82,96,"{'Bengals': 0, 'Jaguars': 0}",14,11
+11,1,07:48,45,pass,Pass Complete,Bengals,1,10,96,25,"{'Bengals': 7, 'Jaguars': 0}",6,10
+12,1,07:03,49,run,Run,Jaguars,2,5,25,30,"{'Bengals': 7, 'Jaguars': 0}",5,11
+13,1,06:14,43,run,Run,Jaguars,3,3,30,32,"{'Bengals': 7, 'Jaguars': 0}",2,11
+14,1,05:31,47,run,Run,Jaguars,4,2,32,33,"{'Bengals': 7, 'Jaguars': 0}",1,11
+15,1,04:44,39,run,Run,Jaguars,1,10,33,43,"{'Bengals': 7, 'Jaguars': 0}",10,12
+16,1,04:05,35,run,Run,Jaguars,2,4,43,49,"{'Bengals': 7, 'Jaguars': 0}",6,11
+17,1,03:30,45,pass,Pass Complete,Jaguars,1,10,49,62,"{'Bengals': 7, 'Jaguars': 0}",13,11
+18,1,02:45,53,pass,Pass Complete,Jaguars,2,1,62,71,"{'Bengals': 7, 'Jaguars': 0}",9,11
+19,1,01:52,42,pass,Pass Complete,Jaguars,1,10,71,81,"{'Bengals': 7, 'Jaguars': 0}",10,11
+20,1,01:10,55,pass,Pass Complete,Jaguars,2,9,81,82,"{'Bengals': 7, 'Jaguars': 0}",1,11
+21,1,00:15,35,pass,Pass Complete,Jaguars,1,10,82,96,"{'Bengals': 7, 'Jaguars': 0}",14,12
+22,2,15:00,41,run,Run,Jaguars,1,10,96,25,"{'Bengals': 7, 'Jaguars': 7}",4,10
+23,2,14:19,33,run,Run,Bengals,2,2,25,33,"{'Bengals': 7, 'Jaguars': 7}",8,11
+24,2,13:46,7,pass,Penalty (Offense),Bengals,2,12,33,23,"{'Bengals': 7, 'Jaguars': 7}",-10,11
+25,2,13:39,36,run,Run,Bengals,3,8,23,27,"{'Bengals': 7, 'Jaguars': 7}",4,11
+26,2,13:03,46,run,Run,Bengals,4,8,27,27,"{'Bengals': 7, 'Jaguars': 7}",0,11
+27,2,12:17,9,punt,Punt Touchback,Bengals,1,10,27,20,"{'Bengals': 7, 'Jaguars': 7}",0,11
+28,2,12:08,36,run,Run,Jaguars,2,2,20,28,"{'Bengals': 7, 'Jaguars': 7}",8,11
+29,2,11:32,33,run,Run,Jaguars,1,10,28,30,"{'Bengals': 7, 'Jaguars': 7}",2,11
+30,2,10:59,39,pass,Pass Complete,Jaguars,1,10,30,43,"{'Bengals': 7, 'Jaguars': 7}",13,11
+31,2,10:20,41,pass,Pass Complete (Big Play),Jaguars,1,10,43,93,"{'Bengals': 7, 'Jaguars': 7}",50,10
+32,2,09:39,40,pass,Pass Complete,Jaguars,2,7,93,96,"{'Bengals': 7, 'Jaguars': 7}",3,10
+33,2,08:59,40,pass,Pass Complete,Jaguars,1,10,96,25,"{'Bengals': 7, 'Jaguars': 14}",15,11
+34,2,08:19,46,run,Run,Bengals,2,6,25,29,"{'Bengals': 7, 'Jaguars': 14}",4,11
+35,2,07:33,37,run,Run,Bengals,1,10,29,37,"{'Bengals': 7, 'Jaguars': 14}",8,11
+36,2,06:56,52,pass,Sack,Bengals,2,13,37,34,"{'Bengals': 7, 'Jaguars': 14}",-3,11
+37,2,06:04,44,run,Run,Bengals,3,8,34,39,"{'Bengals': 7, 'Jaguars': 14}",5,10
+38,2,05:20,48,run,Run,Bengals,4,9,39,38,"{'Bengals': 7, 'Jaguars': 14}",-1,11
+39,2,04:32,6,punt,Punt Touchback,Bengals,1,10,38,20,"{'Bengals': 7, 'Jaguars': 14}",0,11
+40,2,04:26,36,pass,Pass Complete,Jaguars,1,10,20,37,"{'Bengals': 7, 'Jaguars': 14}",17,10
+41,2,03:50,5,pass,Pass Incomplete,Jaguars,2,10,37,37,"{'Bengals': 7, 'Jaguars': 14}",0,10
+42,2,03:45,35,run,Run,Jaguars,3,5,37,42,"{'Bengals': 7, 'Jaguars': 14}",5,10
+43,2,03:10,44,pass,Pass Complete,Jaguars,1,10,42,56,"{'Bengals': 7, 'Jaguars': 14}",14,11
+44,2,02:26,40,pass,Pass Complete,Jaguars,2,2,56,64,"{'Bengals': 7, 'Jaguars': 14}",8,11
+45,2,01:46,44,pass,Pass Complete,Jaguars,1,10,64,78,"{'Bengals': 7, 'Jaguars': 14}",14,11
+46,2,01:02,33,run,Run,Jaguars,1,10,78,89,"{'Bengals': 7, 'Jaguars': 14}",11,11
+47,2,00:29,55,pass,Pass Complete,Jaguars,2,2,89,97,"{'Bengals': 7, 'Jaguars': 14}",8,10
+48,3,15:00,42,pass,Pass Complete,Jaguars,1,10,97,25,"{'Bengals': 7, 'Jaguars': 21}",11,22
+49,3,14:18,41,run,Penalty (Defense),Bengals,1,5,25,30,"{'Bengals': 7, 'Jaguars': 21}",5,10
+50,3,13:37,35,run,Run,Bengals,1,10,30,40,"{'Bengals': 7, 'Jaguars': 21}",10,12
+51,3,13:02,9,pass,Pass Incomplete,Bengals,2,10,40,40,"{'Bengals': 7, 'Jaguars': 21}",0,10
+52,3,12:53,30,run,Run,Bengals,3,7,40,43,"{'Bengals': 7, 'Jaguars': 21}",3,11
+53,3,12:23,53,pass,Pass Intercepted,Bengals,1,10,43,57,"{'Bengals': 7, 'Jaguars': 21}",0,11
+54,3,11:30,52,pass,Pass Complete (Big Play),Jaguars,1,10,57,85,"{'Bengals': 7, 'Jaguars': 21}",28,10
+55,3,10:38,47,run,Run,Jaguars,2,2,85,93,"{'Bengals': 7, 'Jaguars': 21}",8,11
+56,3,09:51,5,pass,Pass Incomplete,Jaguars,3,2,93,93,"{'Bengals': 7, 'Jaguars': 21}",0,12
+57,3,09:46,41,pass,Pass Complete,Jaguars,1,10,93,25,"{'Bengals': 7, 'Jaguars': 28}",9,12
+58,3,09:05,5,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 7, 'Jaguars': 28}",0,10
+59,3,09:00,45,pass,Sack,Bengals,3,16,25,19,"{'Bengals': 7, 'Jaguars': 28}",-6,11
+60,3,08:15,48,pass,Pass Complete,Bengals,4,10,19,25,"{'Bengals': 7, 'Jaguars': 28}",6,11
+61,3,07:27,7,punt,Punt Touchback,Bengals,1,10,25,20,"{'Bengals': 7, 'Jaguars': 28}",0,10
+62,3,07:20,47,pass,Pass Complete (Big Play),Jaguars,1,10,20,66,"{'Bengals': 7, 'Jaguars': 28}",46,11
+63,3,06:33,10,pass,Pass Incomplete,Jaguars,2,10,66,66,"{'Bengals': 7, 'Jaguars': 28}",0,10
+64,3,06:23,42,pass,Pass Complete,Jaguars,3,1,66,75,"{'Bengals': 7, 'Jaguars': 28}",9,10
+65,3,05:41,42,run,Run,Jaguars,1,10,75,82,"{'Bengals': 7, 'Jaguars': 28}",7,12
+66,3,04:59,35,pass,Pass Complete,Jaguars,2,7,82,85,"{'Bengals': 7, 'Jaguars': 28}",3,11
+67,3,04:24,6,pass,Pass Incomplete,Jaguars,3,7,85,85,"{'Bengals': 7, 'Jaguars': 28}",0,11
+68,3,04:18,9,pass,Pass Incomplete,Jaguars,4,7,85,85,"{'Bengals': 7, 'Jaguars': 28}",0,11
+69,3,04:09,5,kick,Field Goal Good,Jaguars,1,10,85,25,"{'Bengals': 7, 'Jaguars': 31}",0,11
+70,3,04:04,10,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 7, 'Jaguars': 31}",0,11
+71,3,03:54,46,run,Penalty (Offense),Bengals,2,20,25,15,"{'Bengals': 7, 'Jaguars': 31}",-10,10
+72,3,03:08,45,pass,Pass Complete,Bengals,3,13,15,22,"{'Bengals': 7, 'Jaguars': 31}",7,11
+73,3,02:23,40,run,Run,Bengals,4,11,22,24,"{'Bengals': 7, 'Jaguars': 31}",2,11
+74,3,01:43,6,punt,Punt Touchback,Bengals,1,10,24,20,"{'Bengals': 7, 'Jaguars': 31}",0,11
+75,3,01:37,31,run,Run,Jaguars,2,4,20,26,"{'Bengals': 7, 'Jaguars': 31}",6,11
+76,3,01:06,42,run,Run,Jaguars,1,10,26,35,"{'Bengals': 7, 'Jaguars': 31}",9,11
+77,3,00:24,10,pass,Pass Incomplete,Jaguars,2,10,35,35,"{'Bengals': 7, 'Jaguars': 31}",0,11
+78,3,00:14,48,run,Run,Jaguars,3,9,35,36,"{'Bengals': 7, 'Jaguars': 31}",1,11
+79,4,15:00,6,pass,Penalty (Offense),Jaguars,3,19,36,26,"{'Bengals': 7, 'Jaguars': 31}",-10,11
+80,4,14:54,6,pass,Pass Incomplete,Jaguars,4,19,26,26,"{'Bengals': 7, 'Jaguars': 31}",0,11
+81,4,14:48,9,punt,Punt landed at 83,Jaguars,1,10,26,17,"{'Bengals': 7, 'Jaguars': 31}",0,11
+82,4,14:39,45,pass,Sack,Bengals,2,15,17,12,"{'Bengals': 7, 'Jaguars': 31}",-5,11
+83,4,13:54,7,pass,Pass Incomplete,Bengals,3,15,12,12,"{'Bengals': 7, 'Jaguars': 31}",0,10
+84,4,13:47,35,pass,Pass Complete,Bengals,4,7,12,20,"{'Bengals': 7, 'Jaguars': 31}",8,11
+85,4,13:12,7,punt,Punt Touchback,Bengals,1,10,20,20,"{'Bengals': 7, 'Jaguars': 31}",0,11
+86,4,13:05,5,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Bengals': 7, 'Jaguars': 31}",0,11
+87,4,13:00,40,pass,Pass Complete,Jaguars,3,6,20,24,"{'Bengals': 7, 'Jaguars': 31}",4,11
+88,4,12:20,35,run,Penalty (Offense),Jaguars,3,16,24,14,"{'Bengals': 7, 'Jaguars': 31}",-10,12
+89,4,11:45,7,pass,Pass Incomplete,Jaguars,4,16,14,14,"{'Bengals': 7, 'Jaguars': 31}",0,10
+90,4,11:38,8,punt,Punt landed at 73,Jaguars,1,10,14,27,"{'Bengals': 7, 'Jaguars': 31}",0,10
+91,4,11:30,39,pass,Pass Intercepted,Bengals,1,10,27,73,"{'Bengals': 7, 'Jaguars': 31}",0,11
+92,4,10:51,55,pass,Pass Complete (Big Play),Jaguars,1,10,73,25,"{'Bengals': 7, 'Jaguars': 38}",52,11
+93,4,09:56,45,run,Run,Bengals,2,8,25,27,"{'Bengals': 7, 'Jaguars': 38}",2,10
+94,4,09:11,8,pass,Penalty (Offense),Bengals,2,18,27,17,"{'Bengals': 7, 'Jaguars': 38}",-10,12
+95,4,09:03,40,run,Penalty (Defense),Bengals,2,13,17,22,"{'Bengals': 7, 'Jaguars': 38}",5,11
+96,4,08:23,55,pass,Pass Complete,Bengals,1,10,22,36,"{'Bengals': 7, 'Jaguars': 38}",14,11
+97,4,07:28,35,pass,Pass Complete (Big Play),Bengals,1,10,36,89,"{'Bengals': 7, 'Jaguars': 38}",53,10
+98,4,06:53,44,run,Run,Bengals,2,7,89,92,"{'Bengals': 7, 'Jaguars': 38}",3,11
+99,4,06:09,35,run,Run,Bengals,3,9,92,90,"{'Bengals': 7, 'Jaguars': 38}",-2,12
+100,4,05:34,45,pass,Pass Complete,Bengals,4,8,90,91,"{'Bengals': 7, 'Jaguars': 38}",1,11
+101,4,04:49,9,kick,Field Goal Good,Bengals,1,10,91,25,"{'Bengals': 10, 'Jaguars': 38}",0,11
+102,4,04:40,44,run,Run Fumble Lost,Jaguars,1,10,25,74,"{'Bengals': 10, 'Jaguars': 38}",1,11
+103,4,03:56,53,pass,Pass Complete (Big Play),Bengals,1,10,74,25,"{'Bengals': 17, 'Jaguars': 38}",38,11
+104,4,03:03,48,pass,Pass Complete,Jaguars,2,3,25,32,"{'Bengals': 17, 'Jaguars': 38}",7,10
+105,4,02:15,8,pass,Pass Incomplete,Jaguars,3,3,32,32,"{'Bengals': 17, 'Jaguars': 38}",0,12
+106,4,02:07,40,pass,Pass Complete,Jaguars,1,10,32,45,"{'Bengals': 17, 'Jaguars': 38}",13,12
+107,4,01:27,48,run,Run,Jaguars,2,7,45,48,"{'Bengals': 17, 'Jaguars': 38}",3,11
+108,4,00:39,48,pass,Pass Complete,Jaguars,3,3,48,52,"{'Bengals': 17, 'Jaguars': 38}",4,12

@@ -3,7 +3,11 @@ Scénarios : des départs de partie avec une situation et un objectif particulie
 
   * rebuild    : l'équipe la plus faible de la ligue, propriétaire patient ; objectif : une qualification en playoffs en 3 saisons ;
   * qb_out     : une très bonne équipe dont le QB star se blesse pour la saison après la semaine 3, avec un remplaçant très faible ;
-  * three_peat : le dernier champion (ou la meilleure équipe), propriétaire exigeant ; objectif : 3 titres de suite.
+  * three_peat : le dernier champion (ou la meilleure équipe), propriétaire exigeant ; objectif : 3 titres de suite ;
+  * cap_hell   : une équipe moyenne étranglée par de mauvais contrats (masse salariale au plafond) ; objectif : retrouver de la
+                 marge sous le plafond ET se qualifier en playoffs en 3 saisons ;
+  * young_qb   : une équipe faible avec un jeune QB à très fort potentiel sur un petit contrat de 4 ans ; objectif : playoffs en
+                 3 saisons en gardant ce QB.
 
 Chaque scénario est un preset « template » (scenario_<id>) avec son équipe imposée : on ne choisit pas l'équipe. Le preset est
 construit au premier lancement puis réutilisé. Il suit ensuite un objectif au fil des saisons (`save["scenario"]`).
@@ -24,10 +28,17 @@ SCENARIOS = {
                                                         "le reste de l'année, avec un remplaçant très faible. Objectif : aller quand même en playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK},
     "three_peat": {"label": "Three-peat", "detail": "Vous héritez d'un effectif de champion, avec un propriétaire exigeant. "
                                                    "Objectif : 3 titres de suite.", "seasons": 3},
+    "cap_hell": {"label": "Cap Hell", "detail": "Une équipe moyenne dont la masse salariale est étranglée par de mauvais contrats. Objectif : "
+                                                "retrouver au moins 8 % du plafond de marge ET aller en playoffs en 3 saisons.", "seasons": 3},
+    "young_qb": {"label": "Jeune QB", "detail": "Une équipe faible, mais un QB de 22 ans à très fort potentiel sur un petit contrat de 4 ans. "
+                                                "Objectif : aller en playoffs en 3 saisons en gardant ce QB.", "seasons": 3},
 }
+CAP_SPACE_GOAL = 0.08
+BAD_CONTRACTS = 10
+YOUNG_QB_NOW, YOUNG_QB_CEILING = 76, 95           # note actuelle et potentiel du jeune QB
 RUIN_SHIFT, BOOST_SHIFT, AFFECTED = -9, 6, 22        # décalage des attributs et nombre de joueurs touchés (les mieux notés)
 BACKUP_QB_SHIFT = -14
-START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0}
+START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0}
 EXPECTED = {"three_peat": 13.5}
 
 
@@ -65,9 +76,79 @@ def pick_team(scenario, strengths, champion=None):
     ranked = sorted(strengths, key=strengths.get)
     if scenario == "rebuild":
         return ranked[0]
+    if scenario == "cap_hell":
+        return ranked[len(ranked) // 2]                  # une équipe du milieu de tableau
+    if scenario == "young_qb":
+        return ranked[len(ranked) // 4]                  # une équipe plutôt faible
     if scenario == "three_peat" and champion in strengths:
         return champion
     return ranked[-1]
+
+
+def plan_bad_contracts(players, payroll, cap, n=BAD_CONTRACTS, target=0.99):
+    """
+    Mauvais contrats d'un scénario « Cap Hell » : `players` = liste de dicts (player_id, grade, salary, ask) de l'équipe. On choisit n
+    joueurs du milieu de l'effectif (ni stars ni fond de banc) et on gonfle leurs salaires pour que la masse salariale approche
+    `target` x plafond (au moins deux fois leur valeur de marché). Retourne {player_id: (nouveau salaire, années)}.
+    """
+    ranked = sorted(players, key=lambda p: -p["grade"])
+    pool = ranked[8:8 + 3 * n] if len(ranked) > 8 + n else ranked
+    chosen = pool[:n]
+    extra = max(0.0, target * cap - payroll)
+    out = {}
+    for i, p in enumerate(chosen):
+        salary = max(p["salary"] + extra / max(len(chosen), 1), 2.0 * p["ask"])
+        out[p["player_id"]] = (int(round(salary, -3)), 3 + (i % 2))
+    return out
+
+
+def _bad_contracts(save, ratings):
+    from Game.core import market
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    ti = save["team_index"]
+    ask = market(save, ratings)
+    mine = rt[rt["team"] == ti].merge(ratings[["player_id", "grade"]], left_on="player", right_on="player_id")
+    sal = ct[ct["Team"] == ti].drop_duplicates("Player").set_index("Player")["Offer"]
+    players = [{"player_id": r.player_id, "grade": float(r.grade), "salary": float(sal.get(r.player_id, 0)), "ask": float(ask.get(r.player_id, 1e6))}
+               for r in mine.itertuples()]
+    plan = plan_bad_contracts(players, float(sal.sum()), float(save["cap"]))
+    for pid, (salary, years) in plan.items():
+        ct.loc[ct["Player"] == pid, "Offer"] = salary
+        rt.loc[rt["player"] == pid, "contract"] = years
+    ct.to_csv("Rosters/contracts.csv", index=False)
+    rt.to_csv("Rosters/roster_table.csv", index=False)
+
+
+def _young_qb(save, ratings, attributes, wbp):
+    """Le meilleur QB de l'équipe devient un jeune de 22 ans à fort potentiel sur un petit contrat de 4 ans. Retourne (ratings, id)."""
+    from Players.players_progression import compute_grades
+    ti = save["team_index"]
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    mine = ratings[ratings["player_id"].isin(rt[rt["team"] == ti]["player"]) & (ratings["position"] == "QB")]
+    if mine.empty:
+        return ratings, None
+    row = mine.sort_values("grade", ascending=False).iloc[0]
+    pid = row["player_id"]
+    delta = int(round(YOUNG_QB_NOW - float(row["grade"])))
+    ratings = shift_players(ratings, {pid}, delta, attributes, compute_grades, wbp)
+    ratings.loc[ratings["player_id"] == pid, ["age", "exp"]] = [22, 1]
+    pot = pd.read_csv("Players/all_players_potentials.csv")
+    cols = [a for a in attributes if a in pot.columns]
+    mask = (pot["player_id"] == pid).values
+    current_pot = float(pot.loc[mask, "potential_grade"].iloc[0]) if mask.any() else YOUNG_QB_NOW
+    pot_delta = int(round(YOUNG_QB_CEILING - current_pot))
+    sub = pot.loc[mask, cols].astype(float)
+    pot.loc[mask, cols] = np.where(sub > 10, np.clip(sub + pot_delta, 1, 99), sub)
+    pot["potential_grade"] = compute_grades(pot, wbp)
+    pot.to_csv("Players/all_players_potentials.csv", index=False)
+    ct = pd.read_csv("Rosters/contracts.csv")
+    from Game import economy
+    ct.loc[ct["Player"] == pid, "Offer"] = int(economy.min_salary(save["year"]) * 1.5)
+    rt.loc[rt["player"] == pid, "contract"] = 4
+    ct.to_csv("Rosters/contracts.csv", index=False)
+    rt.to_csv("Rosters/roster_table.csv", index=False)
+    return ratings, pid
 
 
 def preset_name(scenario):
@@ -89,7 +170,14 @@ def apply(save, scenario, progress=lambda m: None):
     mine = ratings[ratings["player_id"].isin(rt[rt["team"] == save["team_index"]]["player"])]
     attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist()
     wbp = _weights_by_position(pd.read_csv("Players/Players_weights.csv", sep=";"))
-    if scenario == "qb_out":                   # un remplaçant très faible derrière la star
+    if scenario == "cap_hell":
+        _bad_contracts(save, ratings)
+    elif scenario == "young_qb":
+        ratings, qb = _young_qb(save, ratings, attributes, wbp)
+        save["scenario"]["qb_id"] = qb
+    if scenario in ("cap_hell", "young_qb"):
+        pass
+    elif scenario == "qb_out":                   # un remplaçant très faible derrière la star
         qbs = mine[mine["position"] == "QB"].sort_values("grade", ascending=False)
         ratings = shift_players(ratings, set(qbs["player_id"].iloc[1:]), BACKUP_QB_SHIFT, attributes, compute_grades, wbp)
     else:
@@ -122,9 +210,30 @@ def after_season(save, entry):
         sc["done"] = "won" if sc["titles"] >= 3 else ("lost" if stage != "Champion" else None)
     elif sc["id"] in ("rebuild", "qb_out"):
         sc["done"] = "won" if sc["playoffs"] >= 1 else ("lost" if sc["seasons_left"] <= 0 else None)
+    elif sc["id"] == "cap_hell":
+        space = _cap_space_ratio(save)
+        sc["cap_space"] = round(space, 3)
+        sc["done"] = "won" if (sc["playoffs"] >= 1 and space >= CAP_SPACE_GOAL) else None
+    elif sc["id"] == "young_qb":
+        kept = _still_on_team(save, sc.get("qb_id"))
+        sc["done"] = "lost" if not kept else ("won" if sc["playoffs"] >= 1 else None)
     if sc["done"] is None and sc["seasons_left"] <= 0:
         sc["done"] = "lost"
     return sc
+
+
+def _cap_space_ratio(save):
+    """Marge sous le plafond de votre équipe en part du plafond (contrats actuels, masse salariale morte comprise)."""
+    ct = pd.read_csv("Rosters/contracts.csv")
+    payroll = float(ct[ct["Team"] == save["team_index"]]["Offer"].sum())
+    return (float(save["cap"]) - payroll) / float(save["cap"])
+
+
+def _still_on_team(save, player_id):
+    if not player_id:
+        return True
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    return bool(((rt["team"] == save["team_index"]) & (rt["player"] == player_id)).any())
 
 
 def progress_view(save):

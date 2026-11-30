@@ -168,10 +168,17 @@ class TradeContext:
                         "current": bool(current), "on_clock": bool(on_clock)})
         return out
 
+    CLOCK_PREMIUM = 1.25            # le pick à l'horloge vaut davantage : il se joue maintenant, on ne le cède pas au prix d'un pick ordinaire
+
     def pick_values(self, keys):
         dc = self.capital
         k = self.trading.pick_keys(dc)
-        return float(dc[k.isin(keys)]["Value"].sum())
+        chosen = dc[k.isin(keys)]
+        value = float(chosen["Value"].sum())
+        if self.on_clock is not None:
+            hot = chosen[(chosen["Pick"] == self.on_clock) & (chosen["Year"] == self.save["year"])]
+            value += (self.CLOCK_PREMIUM - 1.0) * float(hot["Value"].sum())
+        return value
 
     def side(self, team, incoming_ids, outgoing_ids, pick_in_keys=(), pick_out_keys=()):
         """Variation de valeur pour `team` (selon ses propres notes) si elle reçoit/cède ces joueurs et ces picks."""
@@ -408,6 +415,56 @@ def _my_value(ctx, save, player_id):
     return round(PT.trade_delta(roster, [], [p], ctx.replacement(me))["given"])
 
 
+SWAP_CANDIDATES = 6                 # joueurs adverses étudiés par équipe pour un échange joueur contre joueur
+SWAP_MIN_GAIN = 40                  # gain minimal (pour vous) pour qu'un échange vaille d'être proposé
+
+
+def swap_offers(ctx, save, my_players, teams, limit=4):
+    """
+    Échanges joueur contre joueur proposés par des équipes IA : pour chacun de vos joueurs `my_players`, un joueur d'une équipe
+    de `teams` qui vous améliore, que cette équipe accepte de céder contre le vôtre (selon son GM et son mode), sans dépasser le
+    plafond. Retourne les meilleures offres [{give, get, team, ...}] triées par gain pour vous.
+    """
+    me = save["team"]
+    my_roster, my_repl = ctx.roster(me), ctx.replacement(me)
+    my_best = {}
+    for p in my_roster:
+        my_best[p["position"]] = max(my_best.get(p["position"], 0.0), p["grade"])
+    mine_by_id = {p["player_id"]: p for p in my_roster}
+    out = []
+    for team in teams:
+        theirs = [p for p in ctx.roster(team) if not p["locked"]]
+        mygrades = ctx.team_eval(me)
+        ranked = sorted(theirs, key=lambda p: -(mygrades.get(p["player_id"], p["grade"]) - my_best.get(p["position"], 0.0)))
+        for g in my_players:
+            mine = mine_by_id.get(g["player_id"])
+            if mine is None:
+                continue
+            for want in ranked[:SWAP_CANDIDATES]:
+                if want["position"] == mine["position"] and mygrades.get(want["player_id"], want["grade"]) <= mine["grade"]:
+                    continue
+                if not (_can_afford(ctx, save, team, mine["salary"], want["salary"]) and
+                        ctx.payroll(me) - mine["salary"] + want["salary"] <= team_cap(save, me)):
+                    continue
+                theirs_side = ctx.side(team, [mine["player_id"]], [want["player_id"]])
+                if not PT.ai_accepts(theirs_side, ctx.trading_skill(team)):
+                    continue
+                my_side = ctx.side(me, [want["player_id"]], [mine["player_id"]])
+                if my_side["delta"] < SWAP_MIN_GAIN:
+                    continue
+                out.append({"team": team, "mode": ctx.modes()[team]["label"], "give": mine["player_id"], "give_name": mine["name"],
+                            "give_position": mine["position"], "get": want["player_id"], "get_name": want["name"], "get_position": want["position"],
+                            "get_age": want["age"], "get_salary": want["salary"], "my_gain": round(my_side["delta"])})
+    out.sort(key=lambda o: -o["my_gain"])
+    seen, best = set(), []
+    for o in out:
+        if (o["give"], o["team"]) in seen:
+            continue
+        seen.add((o["give"], o["team"]))
+        best.append(o)
+    return best[:limit]
+
+
 def trade_offers(save, max_per_player=3):
     """
     Offres reçues : (1) pour vos joueurs « sur le marché » (marché des transferts), (2) offres spontanées d'équipes IA pour
@@ -444,6 +501,9 @@ def trade_offers(save, max_per_player=3):
             out["unsolicited"].append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"],
                                        "my_value": mv, **best})
     out["unsolicited"] = sorted(out["unsolicited"], key=lambda o: -(o["value"] - o["my_value"]))[:4]
+    # échanges joueur contre joueur : vos joueurs sur le marché, sinon vos plus chers
+    swap_pool = [mine[pid] for pid in block] or sorted(mine.values(), key=lambda p: -p["ask"])[:4]
+    out["swaps"] = swap_offers(ctx, save, [p for p in swap_pool if not p["locked"]], [str(t) for t in active])
     return out
 
 
@@ -483,6 +543,10 @@ def league_block(save, limit=60):
                     "mode": modes[team]["label"], "reasons": [PT.BLOCK_REASONS[r] for r in reasons], "my_value": round(gain)})
     out.sort(key=lambda r: -r["my_value"])
     return {"window": win, "players": out[:limit], "total": len(out)}
+
+
+def accept_swap(save, team, give_id, get_id):
+    return execute_player_trade(save, team, [give_id], [get_id], [], [])
 
 
 def set_block(save, player_id, on):

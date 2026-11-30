@@ -1,0 +1,119 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,45,run,Run,Cowboys,2,11,25,24,"{'Cowboys': 0, 'Commanders': 0}",-1,10
+2,1,14:15,42,pass,Pass Complete (Big Play),Cowboys,1,10,24,58,"{'Cowboys': 0, 'Commanders': 0}",34,10
+3,1,13:33,46,run,Penalty (Defense),Cowboys,1,5,58,63,"{'Cowboys': 0, 'Commanders': 0}",5,11
+4,1,12:47,5,pass,Pass Incomplete,Cowboys,2,5,63,63,"{'Cowboys': 0, 'Commanders': 0}",0,12
+5,1,12:42,44,pass,Pass Complete,Cowboys,1,10,63,69,"{'Cowboys': 0, 'Commanders': 0}",6,11
+6,1,11:58,36,pass,Pass Complete,Cowboys,1,10,69,80,"{'Cowboys': 0, 'Commanders': 0}",11,11
+7,1,11:22,6,pass,Pass Incomplete,Cowboys,2,10,80,80,"{'Cowboys': 0, 'Commanders': 0}",0,10
+8,1,11:16,53,pass,Pass Complete,Cowboys,1,10,80,94,"{'Cowboys': 0, 'Commanders': 0}",14,11
+9,1,10:23,38,run,Run,Cowboys,1,10,94,25,"{'Cowboys': 7, 'Commanders': 0}",9,11
+10,1,09:45,45,run,Run,Commanders,2,6,25,29,"{'Cowboys': 7, 'Commanders': 0}",4,11
+11,1,09:00,40,pass,Pass Complete,Commanders,1,10,29,38,"{'Cowboys': 7, 'Commanders': 0}",9,11
+12,1,08:20,7,pass,Pass Incomplete,Commanders,2,10,38,38,"{'Cowboys': 7, 'Commanders': 0}",0,11
+13,1,08:13,45,pass,Pass Complete (Big Play),Commanders,1,10,38,68,"{'Cowboys': 7, 'Commanders': 0}",30,11
+14,1,07:28,36,pass,Pass Complete,Commanders,1,10,68,80,"{'Cowboys': 7, 'Commanders': 0}",12,10
+15,1,06:52,47,pass,Pass Complete,Commanders,1,10,80,94,"{'Cowboys': 7, 'Commanders': 0}",14,11
+16,1,06:05,45,run,Run,Commanders,1,10,94,25,"{'Cowboys': 7, 'Commanders': 7}",7,11
+17,1,05:20,8,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 7, 'Commanders': 7}",0,11
+18,1,05:12,48,pass,Pass Complete,Cowboys,1,10,25,35,"{'Cowboys': 7, 'Commanders': 7}",10,11
+19,1,04:24,47,run,Run Fumble Lost,Cowboys,1,10,35,61,"{'Cowboys': 7, 'Commanders': 7}",4,11
+20,1,03:37,55,pass,Pass Complete (Big Play),Commanders,1,10,61,25,"{'Cowboys': 7, 'Commanders': 14}",46,10
+21,1,02:42,53,pass,Pass Complete,Cowboys,2,1,25,34,"{'Cowboys': 7, 'Commanders': 14}",9,11
+22,1,01:49,10,pass,Pass Incomplete,Cowboys,3,1,34,34,"{'Cowboys': 7, 'Commanders': 14}",0,11
+23,1,01:39,35,pass,Pass Complete,Cowboys,1,10,34,38,"{'Cowboys': 7, 'Commanders': 14}",4,11
+24,1,01:04,39,pass,Pass Complete,Cowboys,2,4,38,44,"{'Cowboys': 7, 'Commanders': 14}",6,11
+25,1,00:25,38,run,Run,Cowboys,1,10,44,50,"{'Cowboys': 7, 'Commanders': 14}",6,11
+26,2,15:00,32,run,Run,Cowboys,1,10,50,64,"{'Cowboys': 7, 'Commanders': 14}",14,11
+27,2,14:28,7,pass,Penalty (Defense),Cowboys,1,5,64,69,"{'Cowboys': 7, 'Commanders': 14}",5,11
+28,2,14:21,10,pass,Pass Incomplete,Cowboys,2,5,69,69,"{'Cowboys': 7, 'Commanders': 14}",0,11
+29,2,14:11,46,pass,Pass Complete,Cowboys,1,10,69,79,"{'Cowboys': 7, 'Commanders': 14}",10,11
+30,2,13:25,42,pass,Pass Complete,Cowboys,1,10,79,89,"{'Cowboys': 7, 'Commanders': 14}",10,10
+31,2,12:43,46,run,Run,Cowboys,2,8,89,91,"{'Cowboys': 7, 'Commanders': 14}",2,10
+32,2,11:57,35,pass,Pass Complete,Cowboys,1,10,91,25,"{'Cowboys': 14, 'Commanders': 14}",13,11
+33,2,11:22,47,run,Run,Commanders,2,7,25,28,"{'Cowboys': 14, 'Commanders': 14}",3,11
+34,2,10:35,45,pass,Sack,Commanders,3,13,28,22,"{'Cowboys': 14, 'Commanders': 14}",-6,12
+35,2,09:50,43,pass,Pass Complete,Commanders,4,5,22,30,"{'Cowboys': 14, 'Commanders': 14}",8,11
+36,2,09:07,10,punt,Punt Touchback,Commanders,1,10,30,20,"{'Cowboys': 14, 'Commanders': 14}",0,11
+37,2,08:57,55,pass,Pass Complete (Big Play),Cowboys,1,10,20,73,"{'Cowboys': 14, 'Commanders': 14}",53,11
+38,2,08:02,32,run,Run,Cowboys,1,10,73,83,"{'Cowboys': 14, 'Commanders': 14}",10,11
+39,2,07:30,46,pass,Pass Intercepted,Cowboys,1,10,83,17,"{'Cowboys': 14, 'Commanders': 14}",0,11
+40,2,06:44,48,run,Run Fumble Lost,Commanders,1,10,17,77,"{'Cowboys': 14, 'Commanders': 14}",6,11
+41,2,05:56,39,pass,Pass Complete,Cowboys,2,1,77,86,"{'Cowboys': 14, 'Commanders': 14}",9,10
+42,2,05:17,9,pass,Pass Incomplete,Cowboys,3,1,86,86,"{'Cowboys': 14, 'Commanders': 14}",0,12
+43,2,05:08,9,pass,Pass Incomplete,Cowboys,4,1,86,86,"{'Cowboys': 14, 'Commanders': 14}",0,22
+44,2,04:59,53,pass,Pass Intercepted,Cowboys,1,10,86,14,"{'Cowboys': 14, 'Commanders': 14}",0,11
+45,2,04:06,10,pass,Pass Incomplete,Commanders,2,10,14,14,"{'Cowboys': 14, 'Commanders': 14}",0,11
+46,2,03:56,47,run,Run,Commanders,3,9,14,15,"{'Cowboys': 14, 'Commanders': 14}",1,10
+47,2,03:09,7,pass,Pass Incomplete,Commanders,4,9,15,15,"{'Cowboys': 14, 'Commanders': 14}",0,11
+48,2,03:02,9,punt,Punt Touchback,Commanders,1,10,15,20,"{'Cowboys': 14, 'Commanders': 14}",0,11
+49,2,02:53,39,run,Run,Cowboys,2,5,20,25,"{'Cowboys': 14, 'Commanders': 14}",5,11
+50,2,02:14,49,pass,Sack,Cowboys,3,8,25,22,"{'Cowboys': 14, 'Commanders': 14}",-3,11
+51,2,01:25,5,pass,Pass Incomplete,Cowboys,4,8,22,22,"{'Cowboys': 14, 'Commanders': 14}",0,11
+52,2,01:20,9,punt,Punt landed at 97,Cowboys,1,10,22,3,"{'Cowboys': 14, 'Commanders': 14}",0,11
+53,2,01:11,38,run,Run,Commanders,2,4,3,9,"{'Cowboys': 14, 'Commanders': 14}",6,11
+54,2,00:33,43,pass,Pass Complete,Commanders,1,10,9,25,"{'Cowboys': 14, 'Commanders': 14}",16,11
+55,3,15:00,44,run,Run,Commanders,2,10,25,25,"{'Cowboys': 14, 'Commanders': 14}",0,11
+56,3,14:16,36,pass,Pass Complete,Commanders,3,5,25,30,"{'Cowboys': 14, 'Commanders': 14}",5,10
+57,3,13:40,6,pass,Penalty (Offense),Commanders,3,15,30,20,"{'Cowboys': 14, 'Commanders': 14}",-10,11
+58,3,13:34,9,pass,Pass Incomplete,Commanders,4,15,20,20,"{'Cowboys': 14, 'Commanders': 14}",0,11
+59,3,13:25,5,punt,Punt Touchback,Commanders,1,10,20,20,"{'Cowboys': 14, 'Commanders': 14}",0,11
+60,3,13:20,36,run,Run,Cowboys,2,2,20,28,"{'Cowboys': 14, 'Commanders': 14}",8,11
+61,3,12:44,48,pass,Pass Complete,Cowboys,1,10,28,36,"{'Cowboys': 14, 'Commanders': 14}",8,12
+62,3,11:56,30,run,Run,Cowboys,2,5,36,41,"{'Cowboys': 14, 'Commanders': 14}",5,10
+63,3,11:26,49,pass,Pass Complete (Big Play),Cowboys,1,10,41,90,"{'Cowboys': 14, 'Commanders': 14}",49,11
+64,3,10:37,44,run,Run,Cowboys,2,4,90,96,"{'Cowboys': 14, 'Commanders': 14}",6,11
+65,3,09:53,5,pass,Pass Incomplete,Cowboys,3,4,96,96,"{'Cowboys': 14, 'Commanders': 14}",0,12
+66,3,09:48,54,pass,Pass Complete (Big Play),Cowboys,1,10,96,25,"{'Cowboys': 21, 'Commanders': 14}",38,11
+67,3,08:54,34,run,Run,Commanders,2,7,25,28,"{'Cowboys': 21, 'Commanders': 14}",3,11
+68,3,08:20,50,pass,Pass Complete (Big Play),Commanders,1,10,28,61,"{'Cowboys': 21, 'Commanders': 14}",33,11
+69,3,07:30,40,pass,Pass Complete,Commanders,1,10,61,75,"{'Cowboys': 21, 'Commanders': 14}",14,11
+70,3,06:50,5,pass,Pass Incomplete,Commanders,2,10,75,75,"{'Cowboys': 21, 'Commanders': 14}",0,11
+71,3,06:45,41,pass,Pass Complete (Big Play),Commanders,1,10,75,25,"{'Cowboys': 21, 'Commanders': 21}",43,11
+72,3,06:04,54,pass,Pass Complete,Cowboys,1,10,25,35,"{'Cowboys': 21, 'Commanders': 21}",10,11
+73,3,05:10,38,run,Run,Cowboys,2,1,35,44,"{'Cowboys': 21, 'Commanders': 21}",9,11
+74,3,04:32,8,pass,Pass Incomplete,Cowboys,3,1,44,44,"{'Cowboys': 21, 'Commanders': 21}",0,11
+75,3,04:24,47,run,Run,Cowboys,4,1,44,44,"{'Cowboys': 21, 'Commanders': 21}",0,12
+76,3,03:37,37,pass,Pass Complete,Cowboys,1,10,44,54,"{'Cowboys': 21, 'Commanders': 21}",10,22
+77,3,03:00,37,run,Run,Cowboys,1,10,54,64,"{'Cowboys': 21, 'Commanders': 21}",10,11
+78,3,02:23,38,pass,Sack,Cowboys,2,19,64,55,"{'Cowboys': 21, 'Commanders': 21}",-9,11
+79,3,01:45,31,run,Run,Cowboys,3,14,55,60,"{'Cowboys': 21, 'Commanders': 21}",5,11
+80,3,01:14,43,run,Run,Cowboys,4,6,60,68,"{'Cowboys': 21, 'Commanders': 21}",8,11
+81,3,00:31,10,kick,Field Goal Good,Cowboys,1,10,68,25,"{'Cowboys': 24, 'Commanders': 21}",0,11
+82,3,00:21,45,run,Run,Commanders,2,3,25,32,"{'Cowboys': 24, 'Commanders': 21}",7,11
+83,4,15:00,35,run,Run,Commanders,1,10,32,36,"{'Cowboys': 24, 'Commanders': 21}",4,11
+84,4,14:25,37,pass,Pass Complete,Commanders,2,1,36,45,"{'Cowboys': 24, 'Commanders': 21}",9,11
+85,4,13:48,55,pass,Pass Complete,Commanders,1,10,45,72,"{'Cowboys': 24, 'Commanders': 21}",27,11
+86,4,12:53,9,pass,Pass Incomplete,Commanders,2,10,72,72,"{'Cowboys': 24, 'Commanders': 21}",0,11
+87,4,12:44,35,pass,Pass Complete,Commanders,1,10,72,83,"{'Cowboys': 24, 'Commanders': 21}",11,10
+88,4,12:09,30,run,Run,Commanders,2,5,83,88,"{'Cowboys': 24, 'Commanders': 21}",5,11
+89,4,11:39,7,pass,Pass Incomplete,Commanders,3,5,88,88,"{'Cowboys': 24, 'Commanders': 21}",0,12
+90,4,11:32,7,pass,Penalty (Offense),Commanders,3,15,88,78,"{'Cowboys': 24, 'Commanders': 21}",-10,11
+91,4,11:25,45,pass,Sack,Commanders,4,21,78,72,"{'Cowboys': 24, 'Commanders': 21}",-6,11
+92,4,10:40,6,kick,Field Goal Good,Commanders,1,10,72,25,"{'Cowboys': 24, 'Commanders': 24}",0,10
+93,4,10:34,55,pass,Pass Complete,Cowboys,1,10,25,39,"{'Cowboys': 24, 'Commanders': 24}",14,11
+94,4,09:39,34,run,Run,Cowboys,2,10,39,39,"{'Cowboys': 24, 'Commanders': 24}",0,10
+95,4,09:05,40,pass,Pass Complete (Big Play),Cowboys,1,10,39,88,"{'Cowboys': 24, 'Commanders': 24}",49,10
+96,4,08:25,44,pass,Pass Complete,Cowboys,1,10,88,98,"{'Cowboys': 24, 'Commanders': 24}",10,11
+97,4,07:41,48,pass,Pass Complete (Big Play),Cowboys,1,10,98,25,"{'Cowboys': 31, 'Commanders': 24}",37,10
+98,4,06:53,36,pass,Pass Complete,Commanders,1,10,25,46,"{'Cowboys': 31, 'Commanders': 24}",21,11
+99,4,06:17,50,pass,Pass Complete (Big Play),Commanders,1,10,46,92,"{'Cowboys': 31, 'Commanders': 24}",46,11
+100,4,05:27,41,run,Run,Commanders,2,12,92,90,"{'Cowboys': 31, 'Commanders': 24}",-2,11
+101,4,04:46,45,pass,Pass Complete,Commanders,1,10,90,25,"{'Cowboys': 31, 'Commanders': 31}",16,11
+102,4,04:01,39,run,Run,Cowboys,2,1,25,34,"{'Cowboys': 31, 'Commanders': 31}",9,11
+103,4,03:22,39,pass,Pass Complete,Cowboys,1,10,34,38,"{'Cowboys': 31, 'Commanders': 31}",4,12
+104,4,02:43,5,pass,Pass Incomplete,Cowboys,2,10,38,38,"{'Cowboys': 31, 'Commanders': 31}",0,11
+105,4,02:38,51,pass,Sack,Cowboys,3,18,38,30,"{'Cowboys': 31, 'Commanders': 31}",-8,11
+106,4,01:47,36,pass,Pass Complete,Cowboys,4,13,30,35,"{'Cowboys': 31, 'Commanders': 31}",5,11
+107,4,01:11,7,punt,Punt Touchback,Cowboys,1,10,35,20,"{'Cowboys': 31, 'Commanders': 31}",0,11
+108,4,01:04,55,pass,Pass Complete,Commanders,1,10,20,33,"{'Cowboys': 31, 'Commanders': 31}",13,11
+109,4,00:09,40,run,Run,Commanders,2,4,33,39,"{'Cowboys': 31, 'Commanders': 31}",6,11
+110,5,15:00,9,pass,Pass Incomplete,Commanders,3,4,39,39,"{'Cowboys': 31, 'Commanders': 31}",0,11
+111,5,14:51,38,run,Run,Commanders,1,10,39,43,"{'Cowboys': 31, 'Commanders': 31}",4,11
+112,5,14:13,52,pass,Pass Complete,Commanders,2,8,43,45,"{'Cowboys': 31, 'Commanders': 31}",2,10
+113,5,13:21,46,pass,Pass Complete,Commanders,1,10,45,58,"{'Cowboys': 31, 'Commanders': 31}",13,11
+114,5,12:35,10,pass,Pass Incomplete,Commanders,2,10,58,58,"{'Cowboys': 31, 'Commanders': 31}",0,11
+115,5,12:25,52,pass,Pass Complete,Commanders,1,10,58,75,"{'Cowboys': 31, 'Commanders': 31}",17,10
+116,5,11:33,39,run,Run,Commanders,2,4,75,81,"{'Cowboys': 31, 'Commanders': 31}",6,10
+117,5,10:54,45,run,Run,Commanders,1,10,81,89,"{'Cowboys': 31, 'Commanders': 31}",8,12
+118,5,10:09,43,pass,Pass Complete (Big Play),Commanders,1,10,89,25,"{'Cowboys': 31, 'Commanders': 38}",36,10

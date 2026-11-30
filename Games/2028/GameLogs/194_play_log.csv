@@ -1,0 +1,115 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,pass,Pass Complete (Big Play),Bears,1,10,25,79,"{'Bears': 0, 'Eagles': 0}",54,10
+2,1,14:16,39,run,Run,Bears,2,8,79,81,"{'Bears': 0, 'Eagles': 0}",2,11
+3,1,13:37,35,run,Run,Bears,1,10,81,89,"{'Bears': 0, 'Eagles': 0}",8,11
+4,1,13:02,47,run,Run,Bears,2,2,89,97,"{'Bears': 0, 'Eagles': 0}",8,11
+5,1,12:15,49,run,Penalty (Defense),Bears,2,1,97,99,"{'Bears': 0, 'Eagles': 0}",5,22
+6,1,11:26,50,pass,Pass Complete,Bears,1,10,99,25,"{'Bears': 7, 'Eagles': 0}",5,12
+7,1,10:36,46,pass,Pass Complete,Eagles,2,2,25,33,"{'Bears': 7, 'Eagles': 0}",8,10
+8,1,09:50,9,pass,Pass Incomplete,Eagles,3,2,33,33,"{'Bears': 7, 'Eagles': 0}",0,12
+9,1,09:41,44,pass,Sack,Eagles,4,9,33,26,"{'Bears': 7, 'Eagles': 0}",-7,22
+10,1,08:57,8,punt,Punt Touchback,Eagles,1,10,26,20,"{'Bears': 7, 'Eagles': 0}",0,11
+11,1,08:49,10,pass,Pass Incomplete,Bears,2,10,20,20,"{'Bears': 7, 'Eagles': 0}",0,11
+12,1,08:39,52,pass,Sack,Bears,3,13,20,17,"{'Bears': 7, 'Eagles': 0}",-3,11
+13,1,07:47,51,pass,Pass Complete,Bears,4,1,17,29,"{'Bears': 7, 'Eagles': 0}",12,10
+14,1,06:56,38,run,Run,Bears,1,10,29,38,"{'Bears': 7, 'Eagles': 0}",9,11
+15,1,06:18,9,pass,Pass Incomplete,Bears,2,10,38,38,"{'Bears': 7, 'Eagles': 0}",0,10
+16,1,06:09,49,pass,Pass Complete,Bears,3,5,38,43,"{'Bears': 7, 'Eagles': 0}",5,11
+17,1,05:20,40,run,Run,Bears,1,10,43,53,"{'Bears': 7, 'Eagles': 0}",10,11
+18,1,04:40,45,run,Run,Bears,2,10,53,53,"{'Bears': 7, 'Eagles': 0}",0,10
+19,1,03:55,38,run,Run,Bears,3,7,53,56,"{'Bears': 7, 'Eagles': 0}",3,11
+20,1,03:17,10,pass,Pass Incomplete,Bears,4,7,56,56,"{'Bears': 7, 'Eagles': 0}",0,11
+21,1,03:07,8,kick,Field Goal Good,Bears,1,10,56,25,"{'Bears': 10, 'Eagles': 0}",0,11
+22,1,02:59,40,run,Run,Eagles,2,4,25,31,"{'Bears': 10, 'Eagles': 0}",6,10
+23,1,02:19,36,pass,Pass Complete,Eagles,1,10,31,38,"{'Bears': 10, 'Eagles': 0}",7,11
+24,1,01:43,47,run,Run,Eagles,2,5,38,43,"{'Bears': 10, 'Eagles': 0}",5,10
+25,1,00:56,52,pass,Pass Complete,Eagles,3,4,43,44,"{'Bears': 10, 'Eagles': 0}",1,11
+26,1,00:04,44,pass,Pass Complete (Big Play),Eagles,1,10,44,88,"{'Bears': 10, 'Eagles': 0}",44,11
+27,2,15:00,37,pass,Pass Complete,Eagles,1,10,88,25,"{'Bears': 10, 'Eagles': 7}",17,11
+28,2,14:23,39,run,Run,Bears,2,4,25,31,"{'Bears': 10, 'Eagles': 7}",6,11
+29,2,13:44,39,pass,Pass Complete (Big Play),Bears,1,10,31,57,"{'Bears': 10, 'Eagles': 7}",26,11
+30,2,13:05,6,pass,Penalty (Offense),Bears,1,20,57,47,"{'Bears': 10, 'Eagles': 7}",-10,11
+31,2,12:59,36,run,Run,Bears,2,14,47,53,"{'Bears': 10, 'Eagles': 7}",6,11
+32,2,12:23,46,run,Run,Bears,3,8,53,59,"{'Bears': 10, 'Eagles': 7}",6,11
+33,2,11:37,50,pass,Pass Complete,Bears,1,10,59,70,"{'Bears': 10, 'Eagles': 7}",11,11
+34,2,10:47,45,run,Run,Bears,2,8,70,72,"{'Bears': 10, 'Eagles': 7}",2,10
+35,2,10:02,49,run,Run,Bears,3,1,72,79,"{'Bears': 10, 'Eagles': 7}",7,11
+36,2,09:13,43,run,Run,Bears,4,1,79,79,"{'Bears': 10, 'Eagles': 7}",0,11
+37,2,08:30,6,pass,Pass Incomplete,Bears,1,10,79,21,"{'Bears': 10, 'Eagles': 7}",0,12
+38,2,08:24,47,pass,Sack,Eagles,2,15,21,16,"{'Bears': 10, 'Eagles': 7}",-5,10
+39,2,07:37,48,pass,Pass Complete,Eagles,3,15,16,16,"{'Bears': 10, 'Eagles': 7}",0,11
+40,2,06:49,39,pass,Pass Complete,Eagles,1,10,16,32,"{'Bears': 10, 'Eagles': 7}",16,11
+41,2,06:10,35,run,Run,Eagles,2,1,32,41,"{'Bears': 10, 'Eagles': 7}",9,11
+42,2,05:35,42,pass,Pass Complete (Big Play),Eagles,1,10,41,62,"{'Bears': 10, 'Eagles': 7}",21,12
+43,2,04:53,41,pass,Pass Complete,Eagles,1,10,62,82,"{'Bears': 10, 'Eagles': 7}",20,10
+44,2,04:12,54,pass,Pass Complete,Eagles,1,10,82,97,"{'Bears': 10, 'Eagles': 7}",15,10
+45,2,03:18,8,pass,Pass Incomplete,Eagles,2,10,97,97,"{'Bears': 10, 'Eagles': 7}",0,11
+46,2,03:10,5,pass,Pass Incomplete,Eagles,3,10,97,97,"{'Bears': 10, 'Eagles': 7}",0,10
+47,2,03:05,39,run,Run,Eagles,1,10,97,25,"{'Bears': 10, 'Eagles': 14}",5,11
+48,2,02:26,36,run,Run,Bears,2,4,25,31,"{'Bears': 10, 'Eagles': 14}",6,11
+49,2,01:50,39,pass,Pass Complete,Bears,3,2,31,33,"{'Bears': 10, 'Eagles': 14}",2,11
+50,2,01:11,43,pass,Pass Complete,Bears,1,10,33,38,"{'Bears': 10, 'Eagles': 14}",5,11
+51,2,00:28,5,pass,Pass Incomplete,Bears,2,10,38,38,"{'Bears': 10, 'Eagles': 14}",0,11
+52,2,00:23,7,pass,Pass Incomplete,Bears,3,10,38,38,"{'Bears': 10, 'Eagles': 14}",0,11
+53,2,00:16,9,pass,Penalty (Defense),Bears,3,5,38,43,"{'Bears': 10, 'Eagles': 14}",5,11
+54,2,00:07,48,pass,Pass Complete,Bears,1,10,43,48,"{'Bears': 10, 'Eagles': 14}",5,11
+55,3,15:00,42,pass,Pass Complete (Big Play),Bears,1,10,48,96,"{'Bears': 10, 'Eagles': 14}",48,11
+56,3,14:18,37,run,Run,Bears,2,7,96,99,"{'Bears': 10, 'Eagles': 14}",3,11
+57,3,13:41,49,pass,Pass Complete,Bears,1,10,99,25,"{'Bears': 17, 'Eagles': 14}",21,11
+58,3,12:52,51,pass,Sack,Eagles,2,13,25,22,"{'Bears': 17, 'Eagles': 14}",-3,11
+59,3,12:01,32,run,Run,Eagles,3,12,22,23,"{'Bears': 17, 'Eagles': 14}",1,10
+60,3,11:29,5,pass,Pass Incomplete,Eagles,4,12,23,23,"{'Bears': 17, 'Eagles': 14}",0,10
+61,3,11:24,6,punt,Punt Touchback,Eagles,1,10,23,20,"{'Bears': 17, 'Eagles': 14}",0,11
+62,3,11:18,46,pass,Pass Complete,Bears,2,3,20,27,"{'Bears': 17, 'Eagles': 14}",7,11
+63,3,10:32,9,pass,Pass Incomplete,Bears,3,3,27,27,"{'Bears': 17, 'Eagles': 14}",0,12
+64,3,10:23,44,run,Run,Bears,4,1,27,29,"{'Bears': 17, 'Eagles': 14}",2,12
+65,3,09:39,35,run,Run,Bears,1,10,29,71,"{'Bears': 17, 'Eagles': 14}",0,11
+66,3,09:04,36,pass,Pass Complete,Eagles,2,7,71,74,"{'Bears': 17, 'Eagles': 14}",3,11
+67,3,08:28,54,pass,Pass Complete (Big Play),Eagles,1,10,74,25,"{'Bears': 17, 'Eagles': 21}",52,12
+68,3,07:34,8,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 17, 'Eagles': 21}",0,10
+69,3,07:26,38,run,Run,Bears,3,5,25,30,"{'Bears': 17, 'Eagles': 21}",5,11
+70,3,06:48,53,pass,Pass Complete,Bears,1,10,30,43,"{'Bears': 17, 'Eagles': 21}",13,12
+71,3,05:55,9,pass,Pass Incomplete,Bears,2,10,43,43,"{'Bears': 17, 'Eagles': 21}",0,11
+72,3,05:46,41,run,Penalty (Offense),Bears,2,20,43,33,"{'Bears': 17, 'Eagles': 21}",-10,11
+73,3,05:05,40,run,Run,Bears,3,12,33,41,"{'Bears': 17, 'Eagles': 21}",8,11
+74,3,04:25,54,pass,Pass Complete,Bears,4,3,41,50,"{'Bears': 17, 'Eagles': 21}",9,11
+75,3,03:31,6,punt,Punt Touchback,Bears,1,10,50,20,"{'Bears': 17, 'Eagles': 21}",0,22
+76,3,03:25,7,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Bears': 17, 'Eagles': 21}",0,10
+77,3,03:18,9,pass,Penalty (Defense),Eagles,2,5,20,25,"{'Bears': 17, 'Eagles': 21}",5,11
+78,3,03:09,38,run,Run,Eagles,3,1,25,29,"{'Bears': 17, 'Eagles': 21}",4,11
+79,3,02:31,41,run,Run,Eagles,1,10,29,38,"{'Bears': 17, 'Eagles': 21}",9,22
+80,3,01:50,54,pass,Pass Complete,Eagles,2,8,38,40,"{'Bears': 17, 'Eagles': 21}",2,10
+81,3,00:56,49,run,Run,Eagles,3,2,40,46,"{'Bears': 17, 'Eagles': 21}",6,11
+82,3,00:07,6,pass,Pass Incomplete,Eagles,4,2,46,46,"{'Bears': 17, 'Eagles': 21}",0,11
+83,3,00:01,45,run,Run,Eagles,1,10,46,48,"{'Bears': 17, 'Eagles': 21}",2,11
+84,4,15:00,44,pass,Sack,Eagles,2,19,48,39,"{'Bears': 17, 'Eagles': 21}",-9,11
+85,4,14:16,47,pass,Pass Complete,Eagles,3,15,39,43,"{'Bears': 17, 'Eagles': 21}",4,11
+86,4,13:29,44,pass,Pass Complete,Eagles,4,8,43,50,"{'Bears': 17, 'Eagles': 21}",7,11
+87,4,12:45,8,punt,Punt Touchback,Eagles,1,10,50,20,"{'Bears': 17, 'Eagles': 21}",0,11
+88,4,12:37,5,pass,Pass Incomplete,Bears,2,10,20,20,"{'Bears': 17, 'Eagles': 21}",0,10
+89,4,12:32,51,pass,Pass Complete,Bears,3,3,20,27,"{'Bears': 17, 'Eagles': 21}",7,11
+90,4,11:41,51,pass,Sack,Bears,4,7,27,23,"{'Bears': 17, 'Eagles': 21}",-4,11
+91,4,10:50,8,punt,Punt landed at 93,Bears,1,10,23,7,"{'Bears': 17, 'Eagles': 21}",0,11
+92,4,10:42,39,pass,Pass Intercepted,Eagles,1,10,7,93,"{'Bears': 17, 'Eagles': 21}",0,10
+93,4,10:03,43,run,Run,Bears,2,5,93,98,"{'Bears': 17, 'Eagles': 21}",5,10
+94,4,09:20,34,run,Run,Bears,1,10,98,25,"{'Bears': 24, 'Eagles': 21}",5,11
+95,4,08:46,9,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Bears': 24, 'Eagles': 21}",0,10
+96,4,08:37,55,pass,Pass Complete,Eagles,1,10,25,39,"{'Bears': 24, 'Eagles': 21}",14,11
+97,4,07:42,41,pass,Pass Complete,Eagles,2,1,39,48,"{'Bears': 24, 'Eagles': 21}",9,11
+98,4,07:01,52,pass,Sack,Eagles,3,8,48,41,"{'Bears': 24, 'Eagles': 21}",-7,12
+99,4,06:09,8,pass,Pass Incomplete,Eagles,4,8,41,41,"{'Bears': 24, 'Eagles': 21}",0,11
+100,4,06:01,7,punt,Punt Touchback,Eagles,1,10,41,20,"{'Bears': 24, 'Eagles': 21}",0,12
+101,4,05:54,51,pass,Pass Complete,Bears,2,4,20,26,"{'Bears': 24, 'Eagles': 21}",6,10
+102,4,05:03,7,pass,Pass Incomplete,Bears,3,4,26,26,"{'Bears': 24, 'Eagles': 21}",0,11
+103,4,04:56,9,pass,Pass Incomplete,Bears,4,4,26,26,"{'Bears': 24, 'Eagles': 21}",0,11
+104,4,04:47,6,punt,Punt landed at 95,Bears,1,10,26,5,"{'Bears': 24, 'Eagles': 21}",0,12
+105,4,04:41,5,pass,Penalty (Offense),Eagles,1,20,5,1,"{'Bears': 24, 'Eagles': 21}",-10,11
+106,4,04:36,6,pass,Pass Incomplete,Eagles,2,20,1,1,"{'Bears': 24, 'Eagles': 21}",0,11
+107,4,04:30,46,pass,Pass Complete,Eagles,3,18,1,3,"{'Bears': 24, 'Eagles': 21}",2,11
+108,4,03:44,44,pass,Pass Complete,Eagles,4,2,3,19,"{'Bears': 24, 'Eagles': 21}",16,11
+109,4,03:00,36,run,Run,Eagles,1,10,19,26,"{'Bears': 24, 'Eagles': 21}",7,12
+110,4,02:24,46,pass,Pass Complete,Eagles,1,10,26,42,"{'Bears': 24, 'Eagles': 21}",16,11
+111,4,01:38,10,pass,Pass Incomplete,Eagles,2,10,42,42,"{'Bears': 24, 'Eagles': 21}",0,11
+112,4,01:28,33,run,Run,Eagles,3,2,42,50,"{'Bears': 24, 'Eagles': 21}",8,11
+113,4,00:55,36,pass,Pass Complete,Eagles,1,10,50,65,"{'Bears': 24, 'Eagles': 21}",15,11
+114,4,00:19,37,pass,Pass Complete,Eagles,1,10,65,76,"{'Bears': 24, 'Eagles': 21}",11,11

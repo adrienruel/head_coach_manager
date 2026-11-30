@@ -1,0 +1,109 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 0, 'Vikings': 0}",0,10
+2,1,14:55,41,run,Run,Giants,3,3,25,32,"{'Giants': 0, 'Vikings': 0}",7,10
+3,1,14:14,36,pass,Pass Complete,Giants,1,10,32,40,"{'Giants': 0, 'Vikings': 0}",8,12
+4,1,13:38,35,pass,Pass Complete (Big Play),Giants,1,10,40,72,"{'Giants': 0, 'Vikings': 0}",32,11
+5,1,13:03,40,run,Run,Giants,2,5,72,77,"{'Giants': 0, 'Vikings': 0}",5,11
+6,1,12:23,40,run,Run,Giants,1,10,77,83,"{'Giants': 0, 'Vikings': 0}",6,11
+7,1,11:43,38,run,Run,Giants,1,10,83,93,"{'Giants': 0, 'Vikings': 0}",10,11
+8,1,11:05,45,pass,Sack,Giants,2,13,93,90,"{'Giants': 0, 'Vikings': 0}",-3,10
+9,1,10:20,8,pass,Pass Incomplete,Giants,3,13,90,90,"{'Giants': 0, 'Vikings': 0}",0,11
+10,1,10:12,42,run,Run,Giants,1,10,90,25,"{'Giants': 7, 'Vikings': 0}",11,11
+11,1,09:30,32,run,Run,Vikings,2,7,25,28,"{'Giants': 7, 'Vikings': 0}",3,10
+12,1,08:58,41,run,Run,Vikings,3,2,28,33,"{'Giants': 7, 'Vikings': 0}",5,11
+13,1,08:17,44,run,Run,Vikings,1,10,33,36,"{'Giants': 7, 'Vikings': 0}",3,12
+14,1,07:33,39,run,Run,Vikings,2,8,36,38,"{'Giants': 7, 'Vikings': 0}",2,10
+15,1,06:54,55,pass,Pass Complete,Vikings,3,2,38,44,"{'Giants': 7, 'Vikings': 0}",6,11
+16,1,05:59,43,pass,Sack,Vikings,4,10,44,36,"{'Giants': 7, 'Vikings': 0}",-8,12
+17,1,05:16,7,punt,Punt Touchback,Vikings,1,10,36,20,"{'Giants': 7, 'Vikings': 0}",0,11
+18,1,05:09,47,run,Run,Giants,2,3,20,27,"{'Giants': 7, 'Vikings': 0}",7,11
+19,1,04:22,51,pass,Pass Complete,Giants,1,10,27,46,"{'Giants': 7, 'Vikings': 0}",19,11
+20,1,03:31,54,pass,Pass Complete,Giants,1,10,46,57,"{'Giants': 7, 'Vikings': 0}",11,11
+21,1,02:37,48,run,Run,Giants,2,6,57,61,"{'Giants': 7, 'Vikings': 0}",4,10
+22,1,01:49,8,pass,Pass Incomplete,Giants,3,6,61,61,"{'Giants': 7, 'Vikings': 0}",0,11
+23,1,01:41,50,pass,Pass Complete,Giants,1,10,61,74,"{'Giants': 7, 'Vikings': 0}",13,12
+24,1,00:51,45,pass,Pass Intercepted,Giants,1,10,74,26,"{'Giants': 7, 'Vikings': 0}",0,11
+25,1,00:06,5,pass,Pass Incomplete,Vikings,2,10,26,26,"{'Giants': 7, 'Vikings': 0}",0,10
+26,1,00:01,40,pass,Pass Complete,Vikings,3,4,26,32,"{'Giants': 7, 'Vikings': 0}",6,11
+27,2,15:00,47,run,Run,Vikings,4,1,32,35,"{'Giants': 7, 'Vikings': 0}",3,11
+28,2,14:13,55,pass,Pass Complete (Big Play),Vikings,1,10,35,72,"{'Giants': 7, 'Vikings': 0}",37,12
+29,2,13:18,46,run,Run,Vikings,2,3,72,79,"{'Giants': 7, 'Vikings': 0}",7,10
+30,2,12:32,37,pass,Pass Complete,Vikings,1,10,79,94,"{'Giants': 7, 'Vikings': 0}",15,11
+31,2,11:55,44,pass,Pass Complete,Vikings,1,10,94,25,"{'Giants': 7, 'Vikings': 7}",7,11
+32,2,11:11,8,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 7, 'Vikings': 7}",0,10
+33,2,11:03,54,pass,Pass Complete,Giants,3,10,25,25,"{'Giants': 7, 'Vikings': 7}",0,10
+34,2,10:09,48,run,Run,Giants,4,6,25,29,"{'Giants': 7, 'Vikings': 7}",4,10
+35,2,09:21,10,punt,Punt Touchback,Giants,1,10,29,20,"{'Giants': 7, 'Vikings': 7}",0,11
+36,2,09:11,36,pass,Pass Complete,Vikings,1,10,20,33,"{'Giants': 7, 'Vikings': 7}",13,11
+37,2,08:35,8,pass,Pass Incomplete,Vikings,2,10,33,33,"{'Giants': 7, 'Vikings': 7}",0,10
+38,2,08:27,35,pass,Pass Complete,Vikings,1,10,33,48,"{'Giants': 7, 'Vikings': 7}",15,11
+39,2,07:52,54,pass,Pass Complete,Vikings,2,1,48,57,"{'Giants': 7, 'Vikings': 7}",9,11
+40,2,06:58,47,pass,Pass Complete,Vikings,1,10,57,66,"{'Giants': 7, 'Vikings': 7}",9,11
+41,2,06:11,41,pass,Pass Complete,Vikings,2,4,66,72,"{'Giants': 7, 'Vikings': 7}",6,10
+42,2,05:30,34,run,Run,Vikings,3,4,72,72,"{'Giants': 7, 'Vikings': 7}",0,12
+43,2,04:56,39,run,Run,Vikings,1,10,72,77,"{'Giants': 7, 'Vikings': 7}",5,11
+44,2,04:17,45,run,Run,Vikings,2,5,77,82,"{'Giants': 7, 'Vikings': 7}",5,11
+45,2,03:32,47,pass,Pass Complete,Vikings,1,10,82,90,"{'Giants': 7, 'Vikings': 7}",8,11
+46,2,02:45,42,run,Run,Vikings,2,8,90,92,"{'Giants': 7, 'Vikings': 7}",2,10
+47,2,02:03,49,pass,Pass Complete,Vikings,1,10,92,25,"{'Giants': 7, 'Vikings': 14}",9,12
+48,2,01:14,31,run,Run,Giants,2,3,25,32,"{'Giants': 7, 'Vikings': 14}",7,11
+49,2,00:43,48,pass,Pass Complete,Giants,1,10,32,36,"{'Giants': 7, 'Vikings': 14}",4,22
+50,3,15:00,41,run,Run,Giants,1,10,36,46,"{'Giants': 7, 'Vikings': 14}",10,11
+51,3,14:19,8,pass,Pass Incomplete,Giants,2,10,46,46,"{'Giants': 7, 'Vikings': 14}",0,11
+52,3,14:11,54,pass,Sack,Giants,3,18,46,38,"{'Giants': 7, 'Vikings': 14}",-8,11
+53,3,13:17,52,pass,Pass Complete,Giants,4,13,38,43,"{'Giants': 7, 'Vikings': 14}",5,11
+54,3,12:25,9,punt,Punt Touchback,Giants,1,10,43,20,"{'Giants': 7, 'Vikings': 14}",0,10
+55,3,12:16,49,run,Run,Vikings,2,3,20,27,"{'Giants': 7, 'Vikings': 14}",7,10
+56,3,11:27,10,pass,Pass Incomplete,Vikings,3,3,27,27,"{'Giants': 7, 'Vikings': 14}",0,11
+57,3,11:17,41,run,Run,Vikings,4,4,27,26,"{'Giants': 7, 'Vikings': 14}",-1,11
+58,3,10:36,9,punt,Punt Touchback,Vikings,1,10,26,20,"{'Giants': 7, 'Vikings': 14}",0,11
+59,3,10:27,40,pass,Pass Complete (Big Play),Giants,1,10,20,51,"{'Giants': 7, 'Vikings': 14}",31,11
+60,3,09:47,47,run,Run,Giants,2,3,51,58,"{'Giants': 7, 'Vikings': 14}",7,11
+61,3,09:00,44,run,Penalty (Defense),Giants,2,1,58,63,"{'Giants': 7, 'Vikings': 14}",5,22
+62,3,08:16,7,pass,Pass Incomplete,Giants,3,1,63,63,"{'Giants': 7, 'Vikings': 14}",0,11
+63,3,08:09,47,run,Run,Giants,1,10,63,71,"{'Giants': 7, 'Vikings': 14}",8,22
+64,3,07:22,33,run,Run,Giants,2,5,71,76,"{'Giants': 7, 'Vikings': 14}",5,11
+65,3,06:49,9,pass,Pass Incomplete,Giants,3,5,76,76,"{'Giants': 7, 'Vikings': 14}",0,11
+66,3,06:40,48,pass,Pass Complete,Giants,4,4,76,77,"{'Giants': 7, 'Vikings': 14}",1,11
+67,3,05:52,7,kick,Field Goal Good,Giants,1,10,77,25,"{'Giants': 10, 'Vikings': 14}",0,11
+68,3,05:45,6,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Giants': 10, 'Vikings': 14}",0,11
+69,3,05:39,8,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Giants': 10, 'Vikings': 14}",0,11
+70,3,05:31,6,pass,Penalty (Defense),Vikings,3,5,25,30,"{'Giants': 10, 'Vikings': 14}",5,11
+71,3,05:25,54,pass,Pass Complete,Vikings,1,10,30,41,"{'Giants': 10, 'Vikings': 14}",11,11
+72,3,04:31,49,pass,Sack,Vikings,2,19,41,32,"{'Giants': 10, 'Vikings': 14}",-9,11
+73,3,03:42,30,run,Run,Vikings,3,19,32,32,"{'Giants': 10, 'Vikings': 14}",0,11
+74,3,03:12,37,run,Run,Vikings,4,12,32,39,"{'Giants': 10, 'Vikings': 14}",7,10
+75,3,02:35,6,punt,Punt Touchback,Vikings,1,10,39,20,"{'Giants': 10, 'Vikings': 14}",0,10
+76,3,02:29,55,pass,Pass Complete,Giants,2,2,20,28,"{'Giants': 10, 'Vikings': 14}",8,10
+77,3,01:34,31,run,Run,Giants,1,10,28,33,"{'Giants': 10, 'Vikings': 14}",5,12
+78,3,01:03,38,run,Run,Giants,2,10,33,33,"{'Giants': 10, 'Vikings': 14}",0,10
+79,3,00:25,38,run,Run,Giants,1,10,33,44,"{'Giants': 10, 'Vikings': 14}",11,10
+80,4,15:00,33,run,Run,Giants,2,10,44,44,"{'Giants': 10, 'Vikings': 14}",0,10
+81,4,14:27,51,pass,Pass Complete,Giants,3,3,44,51,"{'Giants': 10, 'Vikings': 14}",7,11
+82,4,13:36,46,run,Run,Giants,4,2,51,52,"{'Giants': 10, 'Vikings': 14}",1,12
+83,4,12:50,35,run,Run,Giants,1,10,52,59,"{'Giants': 10, 'Vikings': 14}",7,22
+84,4,12:15,44,pass,Sack,Giants,2,16,59,53,"{'Giants': 10, 'Vikings': 14}",-6,11
+85,4,11:31,48,run,Run,Giants,3,13,53,56,"{'Giants': 10, 'Vikings': 14}",3,11
+86,4,10:43,48,pass,Pass Complete,Giants,4,5,56,64,"{'Giants': 10, 'Vikings': 14}",8,10
+87,4,09:55,7,kick,Field Goal Good,Giants,1,10,64,25,"{'Giants': 13, 'Vikings': 14}",0,11
+88,4,09:48,45,run,Run,Vikings,2,2,25,33,"{'Giants': 13, 'Vikings': 14}",8,11
+89,4,09:03,8,pass,Pass Incomplete,Vikings,3,2,33,33,"{'Giants': 13, 'Vikings': 14}",0,11
+90,4,08:55,10,pass,Pass Incomplete,Vikings,4,2,33,33,"{'Giants': 13, 'Vikings': 14}",0,11
+91,4,08:45,35,pass,Pass Complete,Vikings,1,10,33,39,"{'Giants': 13, 'Vikings': 14}",6,22
+92,4,08:10,6,pass,Penalty (Offense),Vikings,1,20,39,29,"{'Giants': 13, 'Vikings': 14}",-10,10
+93,4,08:04,10,pass,Pass Incomplete,Vikings,2,20,29,29,"{'Giants': 13, 'Vikings': 14}",0,11
+94,4,07:54,10,pass,Pass Incomplete,Vikings,3,20,29,29,"{'Giants': 13, 'Vikings': 14}",0,10
+95,4,07:44,30,run,Run,Vikings,4,20,29,29,"{'Giants': 13, 'Vikings': 14}",0,11
+96,4,07:14,8,punt,Punt Touchback,Vikings,1,10,29,20,"{'Giants': 13, 'Vikings': 14}",0,11
+97,4,07:06,53,pass,Pass Complete,Giants,2,4,20,26,"{'Giants': 13, 'Vikings': 14}",6,11
+98,4,06:13,6,pass,Pass Incomplete,Giants,3,4,26,26,"{'Giants': 13, 'Vikings': 14}",0,11
+99,4,06:07,43,run,Run,Giants,1,10,26,30,"{'Giants': 13, 'Vikings': 14}",4,11
+100,4,05:24,43,run,Run,Giants,2,6,30,34,"{'Giants': 13, 'Vikings': 14}",4,11
+101,4,04:41,9,pass,Pass Incomplete,Giants,3,6,34,34,"{'Giants': 13, 'Vikings': 14}",0,11
+102,4,04:32,44,pass,Pass Complete,Giants,1,10,34,42,"{'Giants': 13, 'Vikings': 14}",8,11
+103,4,03:48,50,pass,Pass Complete,Giants,1,10,42,52,"{'Giants': 13, 'Vikings': 14}",10,10
+104,4,02:58,36,run,Run,Giants,2,4,52,58,"{'Giants': 13, 'Vikings': 14}",6,11
+105,4,02:22,36,run,Run,Giants,1,10,58,66,"{'Giants': 13, 'Vikings': 14}",8,11
+106,4,01:46,32,run,Run,Giants,1,10,66,77,"{'Giants': 13, 'Vikings': 14}",11,11
+107,4,01:14,52,pass,Pass Complete,Giants,1,10,77,88,"{'Giants': 13, 'Vikings': 14}",11,11
+108,4,00:22,46,pass,Pass Complete (Big Play),Giants,1,10,88,25,"{'Giants': 20, 'Vikings': 14}",26,10

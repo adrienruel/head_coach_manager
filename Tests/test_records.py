@@ -40,6 +40,15 @@ class Records(unittest.TestCase):
         self.assertEqual(records.hall_of_fame(career, [], threshold=100), [])           # pas retraité
         self.assertEqual(records.hall_of_fame(career, ["Q2"], threshold=1000), [])      # carrière trop courte
 
+    def test_player_career_sheet_lists_seasons_and_totals(self):
+        sheet = records.player_career(self.table, "Q1")
+        self.assertEqual(sheet["seasons"], 2)
+        self.assertEqual([y["year"] for y in sheet["years"]], [2028, 2029])
+        self.assertEqual(sheet["totals"]["pass_yds"], 9800)
+        self.assertIn("pass_yds", sheet["columns"])
+        self.assertNotIn("rush_yds", sheet["columns"])                    # statistiques jamais enregistrées : colonnes masquées
+        self.assertIsNone(records.player_career(self.table, "UNKNOWN"))
+
 
 if __name__ == "__main__":
     unittest.main()

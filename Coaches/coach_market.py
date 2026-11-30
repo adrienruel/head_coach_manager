@@ -15,8 +15,8 @@ import numpy as np
 from Coaches import coach_model as M
 
 ROUNDS = 4
-ROUND_ROLES = {1: ["HC"], 2: ["OC", "DC", "ST"], 3: ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "SCOUT"],
-               4: ["HC", "OC", "DC", "ST", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "SCOUT"]}
+ROUND_ROLES = {1: ["HC"], 2: ["OC", "DC", "ST"], 3: ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "SCOUT", "PHYSIO"],
+               4: ["HC", "OC", "DC", "ST", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "SCOUT", "PHYSIO"]}
 ALL_ROLES = ROUND_ROLES[4]
 OFFERS_PER_ROLE = 3
 SHORTLIST = 12                     # candidats retenus avant le tirage des offres
@@ -24,7 +24,7 @@ SOFTMAX_TEMPERATURE = 5.0
 PASSES_PER_ROUND = 8               # un tour se rejoue tant que des équipes trouvent preneur
 MIN_RATING = 45.0
 COHERENCE_POINTS = 60.0            # poids de la proximité de philosophie dans le choix de l'IA (points de note)
-COST_POINTS = {"HC": 0.7, "OC": 1.5, "DC": 1.5, "ST": 3.0, "SCOUT": 3.0}     # points de note retirés par million de salaire
+COST_POINTS = {"HC": 0.7, "OC": 1.5, "DC": 1.5, "ST": 3.0, "SCOUT": 3.0, "PHYSIO": 3.0}     # points de note retirés par million de salaire
 POSITION_COST_POINTS = 3.0
 CUMUL_SHARE = 0.4                  # un coach qui cumule un second poste touche 40 % du salaire demandé en plus
 HC_DOUBLE_PLAY_CALLING = 72        # un head coach au moins aussi fort en play calling peut cumuler OC ou DC

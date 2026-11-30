@@ -9,7 +9,7 @@ import pandas as pd
 from Game import economy
 from Game import stats as game_stats
 from Game import progression_report, roster_flags
-from Game.core import POSITIONS, load_flags, write_flags, _eval_for_team, _fmt, load_status, release_contract, teams_info
+from Game.core import POSITIONS, load_flags, write_flags, _eval_for_team, _fmt, load_status, release_contract, teams_info, _commit, OFFSEASON_ROSTER_LIMIT
 
 
 def team_needs(save):
@@ -132,7 +132,32 @@ def player_detail(save, player_id):
 def release_player(save, player_id):
     """Coupe un joueur de votre effectif. Retourne la masse salariale morte laissée à votre charge."""
     dead = release_contract(save["team_index"], player_id, save["year"])
-    return {"ok": True, "dead_cap": dead}
+    return {"ok": True, "dead_cap": dead, "claimed_by": _waiver_claim(save, player_id)}
+
+
+def _waiver_claim(save, player_id):
+    """Waivers : une équipe IA peut réclamer le joueur que vous venez de couper (selon son niveau à son poste). Retourne l'équipe ou None."""
+    import zlib
+    from Game import roster_flags
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    row = ratings[ratings["player_id"] == player_id]
+    if row.empty:
+        return None
+    pos = row.iloc[0]["position"]
+    same = ratings[ratings["position"] == pos]["grade"]
+    fraction = float((same > row.iloc[0]["grade"]).mean())
+    rng = np.random.default_rng(zlib.crc32(f"claim-{save['year']}-{save.get('week', 0)}-{player_id}".encode()))
+    if rng.random() >= roster_flags.claim_probability(fraction):
+        return None
+    teams = teams_info()["Team"].tolist()
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    sizes = rt.groupby("team").size()
+    options = [i for i, t in enumerate(teams) if t != save["team"] and sizes.get(i, 0) < OFFSEASON_ROSTER_LIMIT]
+    if not options:
+        return None
+    ti = int(rng.choice(options))
+    _commit(ti, player_id, int(economy.min_salary(save["year"])), 1)
+    return teams[ti]
 
 
 DEPTH_PATH = "Rosters/depth_chart.csv"
@@ -151,6 +176,8 @@ def depth_chart(save):
     ratings = pd.read_csv("Players/all_players_ratings.csv")[["player_id", "name", "position", "age"]]
     rt = pd.read_csv("Rosters/roster_table.csv")
     mine = rt[rt["team"] == ti].merge(ratings, left_on="player", right_on="player_id")
+    inactive = {p for p, f in load_flags().items() if f in ("IR", "PS")}
+    mine = mine[~mine["player_id"].isin(inactive)]                    # un joueur à l'IR ou à l'équipe d'entraînement ne joue pas
     ev = _eval_for_team(team)
     mine["grade"] = mine["player_id"].map(ev["Grade"])
     status = load_status()

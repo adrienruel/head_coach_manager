@@ -1,0 +1,109 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,53,pass,Pass Complete,Bears,2,2,25,33,"{'Bears': 0, 'Steelers': 0}",8,10
+2,1,14:07,36,pass,Pass Complete,Bears,1,10,33,46,"{'Bears': 0, 'Steelers': 0}",13,12
+3,1,13:31,5,pass,Pass Incomplete,Bears,2,10,46,46,"{'Bears': 0, 'Steelers': 0}",0,10
+4,1,13:26,45,run,Run,Bears,3,6,46,50,"{'Bears': 0, 'Steelers': 0}",4,10
+5,1,12:41,36,run,Run,Bears,4,3,50,53,"{'Bears': 0, 'Steelers': 0}",3,11
+6,1,12:05,8,punt,Punt Touchback,Bears,1,10,53,20,"{'Bears': 0, 'Steelers': 0}",0,11
+7,1,11:57,8,pass,Pass Incomplete,Steelers,2,10,20,20,"{'Bears': 0, 'Steelers': 0}",0,10
+8,1,11:49,41,pass,Pass Complete,Steelers,3,5,20,25,"{'Bears': 0, 'Steelers': 0}",5,11
+9,1,11:08,55,pass,Pass Complete,Steelers,1,10,25,44,"{'Bears': 0, 'Steelers': 0}",19,12
+10,1,10:13,6,pass,Pass Incomplete,Steelers,2,10,44,44,"{'Bears': 0, 'Steelers': 0}",0,10
+11,1,10:07,51,pass,Pass Complete,Steelers,1,10,44,55,"{'Bears': 0, 'Steelers': 0}",11,11
+12,1,09:16,48,run,Run,Steelers,1,10,55,65,"{'Bears': 0, 'Steelers': 0}",10,11
+13,1,08:28,9,pass,Pass Incomplete,Steelers,2,10,65,65,"{'Bears': 0, 'Steelers': 0}",0,10
+14,1,08:19,48,pass,Pass Complete,Steelers,3,3,65,72,"{'Bears': 0, 'Steelers': 0}",7,11
+15,1,07:31,10,pass,Pass Incomplete,Steelers,4,3,72,72,"{'Bears': 0, 'Steelers': 0}",0,12
+16,1,07:21,10,kick,Field Goal Missed,Steelers,1,10,72,25,"{'Bears': 0, 'Steelers': 0}",0,12
+17,1,07:11,33,run,Run,Bears,2,4,25,31,"{'Bears': 0, 'Steelers': 0}",6,11
+18,1,06:38,48,run,Run,Bears,1,10,31,36,"{'Bears': 0, 'Steelers': 0}",5,12
+19,1,05:50,43,pass,Pass Complete,Bears,2,2,36,44,"{'Bears': 0, 'Steelers': 0}",8,11
+20,1,05:07,37,run,Run,Bears,1,10,44,47,"{'Bears': 0, 'Steelers': 0}",3,12
+21,1,04:30,35,run,Run,Bears,2,1,47,56,"{'Bears': 0, 'Steelers': 0}",9,10
+22,1,03:55,32,run,Run,Bears,1,10,56,61,"{'Bears': 0, 'Steelers': 0}",5,11
+23,1,03:23,50,run,Run,Bears,2,1,61,70,"{'Bears': 0, 'Steelers': 0}",9,11
+24,1,02:33,42,run,Run,Bears,1,10,70,72,"{'Bears': 0, 'Steelers': 0}",2,12
+25,1,01:51,39,run,Run,Bears,2,3,72,79,"{'Bears': 0, 'Steelers': 0}",7,10
+26,1,01:12,43,run,Run,Bears,1,10,79,83,"{'Bears': 0, 'Steelers': 0}",4,11
+27,1,00:29,8,pass,Pass Incomplete,Bears,2,10,83,83,"{'Bears': 0, 'Steelers': 0}",0,11
+28,1,00:21,39,run,Run,Bears,3,7,83,86,"{'Bears': 0, 'Steelers': 0}",3,11
+29,2,15:00,6,pass,Pass Incomplete,Bears,4,7,86,86,"{'Bears': 0, 'Steelers': 0}",0,11
+30,2,14:54,10,kick,Field Goal Good,Bears,1,10,86,25,"{'Bears': 3, 'Steelers': 0}",0,11
+31,2,14:44,48,run,Run,Steelers,2,1,25,34,"{'Bears': 3, 'Steelers': 0}",9,11
+32,2,13:56,35,run,Penalty (Offense),Steelers,2,11,34,24,"{'Bears': 3, 'Steelers': 0}",-10,22
+33,2,13:21,10,pass,Pass Incomplete,Steelers,3,11,24,24,"{'Bears': 3, 'Steelers': 0}",0,11
+34,2,13:11,39,pass,Pass Complete,Steelers,4,5,24,30,"{'Bears': 3, 'Steelers': 0}",6,11
+35,2,12:32,9,punt,Punt Touchback,Steelers,1,10,30,20,"{'Bears': 3, 'Steelers': 0}",0,11
+36,2,12:23,50,run,Run,Bears,2,2,20,28,"{'Bears': 3, 'Steelers': 0}",8,11
+37,2,11:33,35,pass,Pass Complete (Big Play),Bears,1,10,28,64,"{'Bears': 3, 'Steelers': 0}",36,11
+38,2,10:58,31,run,Run,Bears,2,2,64,72,"{'Bears': 3, 'Steelers': 0}",8,10
+39,2,10:27,53,pass,Pass Complete,Bears,1,10,72,85,"{'Bears': 3, 'Steelers': 0}",13,22
+40,2,09:34,30,run,Run,Bears,2,8,85,87,"{'Bears': 3, 'Steelers': 0}",2,10
+41,2,09:04,42,pass,Pass Complete (Big Play),Bears,1,10,87,25,"{'Bears': 10, 'Steelers': 0}",50,12
+42,2,08:22,45,pass,Pass Complete,Steelers,1,10,25,36,"{'Bears': 10, 'Steelers': 0}",11,10
+43,2,07:37,44,run,Run,Steelers,1,10,36,47,"{'Bears': 10, 'Steelers': 0}",11,10
+44,2,06:53,53,pass,Pass Complete,Steelers,1,10,47,59,"{'Bears': 10, 'Steelers': 0}",12,10
+45,2,06:00,33,run,Run,Steelers,1,10,59,71,"{'Bears': 10, 'Steelers': 0}",12,11
+46,2,05:27,44,pass,Pass Complete,Steelers,1,10,71,83,"{'Bears': 10, 'Steelers': 0}",12,10
+47,2,04:43,8,pass,Pass Incomplete,Steelers,2,10,83,83,"{'Bears': 10, 'Steelers': 0}",0,11
+48,2,04:35,46,pass,Pass Complete,Steelers,1,10,83,95,"{'Bears': 10, 'Steelers': 0}",12,10
+49,2,03:49,5,pass,Pass Incomplete,Steelers,2,10,95,95,"{'Bears': 10, 'Steelers': 0}",0,11
+50,2,03:44,46,pass,Pass Complete,Steelers,1,10,95,25,"{'Bears': 10, 'Steelers': 7}",17,10
+51,2,02:58,46,run,Run,Bears,2,10,25,25,"{'Bears': 10, 'Steelers': 7}",0,11
+52,2,02:12,7,pass,Pass Incomplete,Bears,3,10,25,25,"{'Bears': 10, 'Steelers': 7}",0,10
+53,2,02:05,36,pass,Pass Complete (Big Play),Bears,1,10,25,63,"{'Bears': 10, 'Steelers': 7}",38,11
+54,2,01:29,10,pass,Pass Incomplete,Bears,2,10,63,63,"{'Bears': 10, 'Steelers': 7}",0,11
+55,2,01:19,10,pass,Pass Incomplete,Bears,3,10,63,63,"{'Bears': 10, 'Steelers': 7}",0,11
+56,2,01:09,36,pass,Pass Complete,Bears,4,1,63,72,"{'Bears': 10, 'Steelers': 7}",9,11
+57,2,00:33,48,pass,Pass Complete,Bears,1,10,72,79,"{'Bears': 10, 'Steelers': 7}",7,11
+58,3,15:00,50,run,Run,Bears,2,7,79,82,"{'Bears': 10, 'Steelers': 7}",3,11
+59,3,14:10,34,run,Run,Bears,3,4,82,85,"{'Bears': 10, 'Steelers': 7}",3,11
+60,3,13:36,39,pass,Pass Complete,Bears,4,2,85,87,"{'Bears': 10, 'Steelers': 7}",2,11
+61,3,12:57,44,run,Run,Bears,1,10,87,14,"{'Bears': 10, 'Steelers': 7}",-1,12
+62,3,12:13,36,run,Run,Steelers,1,10,14,24,"{'Bears': 10, 'Steelers': 7}",10,10
+63,3,11:37,45,pass,Pass Complete (Big Play),Steelers,1,10,24,52,"{'Bears': 10, 'Steelers': 7}",28,10
+64,3,10:52,42,pass,Pass Complete,Steelers,2,2,52,60,"{'Bears': 10, 'Steelers': 7}",8,11
+65,3,10:10,51,pass,Pass Complete (Big Play),Steelers,1,10,60,25,"{'Bears': 10, 'Steelers': 14}",40,22
+66,3,09:19,7,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 10, 'Steelers': 14}",0,11
+67,3,09:12,48,run,Run,Bears,3,3,25,32,"{'Bears': 10, 'Steelers': 14}",7,11
+68,3,08:24,43,run,Run,Bears,1,10,32,39,"{'Bears': 10, 'Steelers': 14}",7,22
+69,3,07:41,51,pass,Pass Complete,Bears,2,7,39,42,"{'Bears': 10, 'Steelers': 14}",3,11
+70,3,06:50,39,run,Run,Bears,1,10,42,54,"{'Bears': 10, 'Steelers': 14}",12,11
+71,3,06:11,38,run,Run,Bears,2,7,54,57,"{'Bears': 10, 'Steelers': 14}",3,11
+72,3,05:33,30,run,Run,Bears,3,1,57,63,"{'Bears': 10, 'Steelers': 14}",6,11
+73,3,05:03,40,run,Run,Bears,1,10,63,67,"{'Bears': 10, 'Steelers': 14}",4,11
+74,3,04:23,53,pass,Pass Complete (Big Play),Bears,1,10,67,25,"{'Bears': 17, 'Steelers': 14}",42,11
+75,3,03:30,30,run,Run,Steelers,1,10,25,36,"{'Bears': 17, 'Steelers': 14}",11,11
+76,3,03:00,48,pass,Sack,Steelers,2,14,36,32,"{'Bears': 17, 'Steelers': 14}",-4,11
+77,3,02:12,54,pass,Pass Intercepted,Steelers,1,10,32,68,"{'Bears': 17, 'Steelers': 14}",0,11
+78,3,01:18,43,run,Run,Bears,1,10,68,78,"{'Bears': 17, 'Steelers': 14}",10,11
+79,3,00:35,48,run,Run,Bears,2,3,78,85,"{'Bears': 17, 'Steelers': 14}",7,11
+80,4,15:00,8,pass,Penalty (Offense),Bears,2,13,85,75,"{'Bears': 17, 'Steelers': 14}",-10,22
+81,4,14:52,5,pass,Pass Incomplete,Bears,3,13,75,75,"{'Bears': 17, 'Steelers': 14}",0,11
+82,4,14:47,10,pass,Pass Incomplete,Bears,4,13,75,75,"{'Bears': 17, 'Steelers': 14}",0,11
+83,4,14:37,8,kick,Field Goal Good,Bears,1,10,75,25,"{'Bears': 20, 'Steelers': 14}",0,11
+84,4,14:29,32,run,Run,Steelers,1,10,25,37,"{'Bears': 20, 'Steelers': 14}",12,10
+85,4,13:57,44,run,Run,Steelers,2,1,37,46,"{'Bears': 20, 'Steelers': 14}",9,11
+86,4,13:13,50,run,Run,Steelers,1,10,46,57,"{'Bears': 20, 'Steelers': 14}",11,22
+87,4,12:23,47,pass,Pass Complete,Steelers,1,10,57,67,"{'Bears': 20, 'Steelers': 14}",10,11
+88,4,11:36,54,pass,Pass Complete,Steelers,1,10,67,79,"{'Bears': 20, 'Steelers': 14}",12,11
+89,4,10:42,51,pass,Sack,Steelers,2,17,79,72,"{'Bears': 20, 'Steelers': 14}",-7,10
+90,4,09:51,5,pass,Pass Incomplete,Steelers,3,17,72,72,"{'Bears': 20, 'Steelers': 14}",0,10
+91,4,09:46,30,run,Run,Steelers,4,10,72,79,"{'Bears': 20, 'Steelers': 14}",7,10
+92,4,09:16,6,kick,Field Goal Good,Steelers,1,10,79,25,"{'Bears': 20, 'Steelers': 17}",0,10
+93,4,09:10,37,pass,Pass Complete,Bears,2,8,25,27,"{'Bears': 20, 'Steelers': 17}",2,11
+94,4,08:33,46,pass,Pass Complete (Big Play),Bears,1,10,27,83,"{'Bears': 20, 'Steelers': 17}",56,11
+95,4,07:47,52,pass,Pass Complete (Big Play),Bears,1,10,83,25,"{'Bears': 27, 'Steelers': 17}",26,11
+96,4,06:55,42,run,Run,Steelers,2,2,25,33,"{'Bears': 27, 'Steelers': 17}",8,11
+97,4,06:13,51,pass,Pass Complete,Steelers,1,10,33,36,"{'Bears': 27, 'Steelers': 17}",3,12
+98,4,05:22,41,pass,Pass Complete,Steelers,2,7,36,39,"{'Bears': 27, 'Steelers': 17}",3,11
+99,4,04:41,35,run,Run,Steelers,1,10,39,50,"{'Bears': 27, 'Steelers': 17}",11,11
+100,4,04:06,6,pass,Penalty (Offense),Steelers,1,20,50,40,"{'Bears': 27, 'Steelers': 17}",-10,11
+101,4,04:00,38,run,Run,Steelers,2,11,40,49,"{'Bears': 27, 'Steelers': 17}",9,11
+102,4,03:22,42,run,Run,Steelers,3,4,49,56,"{'Bears': 27, 'Steelers': 17}",7,11
+103,4,02:40,33,run,Run,Steelers,4,4,56,56,"{'Bears': 27, 'Steelers': 17}",0,12
+104,4,02:07,5,kick,Field Goal Missed,Steelers,1,10,56,25,"{'Bears': 27, 'Steelers': 17}",0,12
+105,4,02:02,38,pass,Pass Intercepted,Bears,1,10,25,75,"{'Bears': 27, 'Steelers': 17}",0,10
+106,4,01:24,6,pass,Pass Incomplete,Steelers,2,10,75,75,"{'Bears': 27, 'Steelers': 17}",0,11
+107,4,01:18,50,run,Run,Steelers,3,4,75,81,"{'Bears': 27, 'Steelers': 17}",6,11
+108,4,00:28,39,pass,Pass Intercepted,Steelers,1,10,81,19,"{'Bears': 27, 'Steelers': 17}",0,11

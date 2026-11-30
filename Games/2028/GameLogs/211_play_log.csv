@@ -1,0 +1,110 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,45,run,Run,Falcons,2,9,25,26,"{'Falcons': 0, 'Packers': 0}",1,10
+2,1,14:15,44,pass,Pass Complete,Falcons,1,10,26,38,"{'Falcons': 0, 'Packers': 0}",12,12
+3,1,13:31,47,run,Run,Falcons,2,1,38,47,"{'Falcons': 0, 'Packers': 0}",9,11
+4,1,12:44,54,pass,Pass Complete,Falcons,1,10,47,61,"{'Falcons': 0, 'Packers': 0}",14,11
+5,1,11:50,54,pass,Pass Complete,Falcons,1,10,61,76,"{'Falcons': 0, 'Packers': 0}",15,11
+6,1,10:56,46,run,Penalty (Defense),Falcons,1,5,76,81,"{'Falcons': 0, 'Packers': 0}",5,11
+7,1,10:10,37,run,Run,Falcons,2,2,81,84,"{'Falcons': 0, 'Packers': 0}",3,12
+8,1,09:33,41,pass,Pass Complete,Falcons,1,10,84,91,"{'Falcons': 0, 'Packers': 0}",7,22
+9,1,08:52,39,pass,Pass Complete (Big Play),Falcons,1,10,91,25,"{'Falcons': 7, 'Packers': 0}",52,11
+10,1,08:13,49,pass,Pass Complete,Packers,1,10,25,35,"{'Falcons': 7, 'Packers': 0}",10,11
+11,1,07:24,43,pass,Pass Complete,Packers,2,4,35,41,"{'Falcons': 7, 'Packers': 0}",6,11
+12,1,06:41,47,pass,Pass Complete,Packers,1,10,41,45,"{'Falcons': 7, 'Packers': 0}",4,11
+13,1,05:54,30,run,Run,Packers,1,10,45,55,"{'Falcons': 7, 'Packers': 0}",10,11
+14,1,05:24,43,run,Run,Packers,2,5,55,60,"{'Falcons': 7, 'Packers': 0}",5,11
+15,1,04:41,39,pass,Pass Complete,Packers,1,10,60,70,"{'Falcons': 7, 'Packers': 0}",10,11
+16,1,04:02,35,pass,Pass Complete,Packers,1,10,70,85,"{'Falcons': 7, 'Packers': 0}",15,11
+17,1,03:27,6,pass,Penalty (Offense),Packers,1,20,85,75,"{'Falcons': 7, 'Packers': 0}",-10,11
+18,1,03:21,35,pass,Pass Complete,Packers,2,11,75,84,"{'Falcons': 7, 'Packers': 0}",9,10
+19,1,02:46,10,pass,Penalty (Offense),Packers,2,21,84,74,"{'Falcons': 7, 'Packers': 0}",-10,10
+20,1,02:36,46,run,Run,Packers,3,16,74,79,"{'Falcons': 7, 'Packers': 0}",5,10
+21,1,01:50,34,run,Run,Packers,4,13,79,82,"{'Falcons': 7, 'Packers': 0}",3,11
+22,1,01:16,7,kick,Field Goal Missed,Packers,1,10,82,25,"{'Falcons': 7, 'Packers': 0}",0,10
+23,1,01:09,50,pass,Pass Complete,Falcons,2,1,25,34,"{'Falcons': 7, 'Packers': 0}",9,11
+24,1,00:19,48,run,Run,Falcons,1,10,34,40,"{'Falcons': 7, 'Packers': 0}",6,12
+25,2,15:00,50,pass,Pass Complete,Falcons,2,2,40,48,"{'Falcons': 7, 'Packers': 0}",8,11
+26,2,14:10,6,pass,Pass Incomplete,Falcons,3,2,48,48,"{'Falcons': 7, 'Packers': 0}",0,11
+27,2,14:04,31,run,Run,Falcons,4,1,48,49,"{'Falcons': 7, 'Packers': 0}",1,12
+28,2,13:33,46,run,Run,Falcons,1,10,49,59,"{'Falcons': 7, 'Packers': 0}",10,11
+29,2,12:47,5,pass,Penalty (Offense),Falcons,1,20,59,49,"{'Falcons': 7, 'Packers': 0}",-10,11
+30,2,12:42,6,pass,Pass Incomplete,Falcons,2,20,49,49,"{'Falcons': 7, 'Packers': 0}",0,11
+31,2,12:36,9,pass,Pass Incomplete,Falcons,3,20,49,49,"{'Falcons': 7, 'Packers': 0}",0,11
+32,2,12:27,54,pass,Pass Complete,Falcons,4,16,49,53,"{'Falcons': 7, 'Packers': 0}",4,11
+33,2,11:33,6,punt,Punt Touchback,Falcons,1,10,53,20,"{'Falcons': 7, 'Packers': 0}",0,11
+34,2,11:27,39,run,Run,Packers,2,3,20,27,"{'Falcons': 7, 'Packers': 0}",7,11
+35,2,10:48,8,pass,Pass Incomplete,Packers,3,3,27,27,"{'Falcons': 7, 'Packers': 0}",0,12
+36,2,10:40,46,pass,Pass Complete,Packers,1,10,27,36,"{'Falcons': 7, 'Packers': 0}",9,11
+37,2,09:54,36,run,Run,Packers,1,10,36,48,"{'Falcons': 7, 'Packers': 0}",12,10
+38,2,09:18,48,run,Run,Packers,2,5,48,53,"{'Falcons': 7, 'Packers': 0}",5,10
+39,2,08:30,49,pass,Sack,Packers,3,11,53,47,"{'Falcons': 7, 'Packers': 0}",-6,11
+40,2,07:41,34,run,Run,Packers,4,7,47,51,"{'Falcons': 7, 'Packers': 0}",4,11
+41,2,07:07,8,punt,Punt Touchback,Packers,1,10,51,20,"{'Falcons': 7, 'Packers': 0}",0,11
+42,2,06:59,44,run,Run,Falcons,2,9,20,21,"{'Falcons': 7, 'Packers': 0}",1,11
+43,2,06:15,43,run,Run,Falcons,3,4,21,26,"{'Falcons': 7, 'Packers': 0}",5,11
+44,2,05:32,38,pass,Pass Complete,Falcons,1,10,26,39,"{'Falcons': 7, 'Packers': 0}",13,11
+45,2,04:54,50,pass,Pass Complete,Falcons,1,10,39,56,"{'Falcons': 7, 'Packers': 0}",17,11
+46,2,04:04,31,run,Run,Falcons,2,2,56,64,"{'Falcons': 7, 'Packers': 0}",8,11
+47,2,03:33,39,run,Run,Falcons,1,10,64,70,"{'Falcons': 7, 'Packers': 0}",6,11
+48,2,02:54,52,pass,Pass Complete,Falcons,2,1,70,79,"{'Falcons': 7, 'Packers': 0}",9,11
+49,2,02:02,33,run,Run,Falcons,1,10,79,88,"{'Falcons': 7, 'Packers': 0}",9,12
+50,2,01:29,10,pass,Pass Incomplete,Falcons,2,10,88,88,"{'Falcons': 7, 'Packers': 0}",0,10
+51,2,01:19,46,pass,Pass Complete,Falcons,1,10,88,99,"{'Falcons': 7, 'Packers': 0}",11,10
+52,2,00:33,46,run,Run,Falcons,1,10,99,25,"{'Falcons': 14, 'Packers': 0}",11,11
+53,3,15:00,50,run,Run Fumble Lost,Packers,1,10,25,72,"{'Falcons': 14, 'Packers': 0}",3,11
+54,3,14:10,35,pass,Pass Complete (Big Play),Falcons,1,10,72,25,"{'Falcons': 21, 'Packers': 0}",38,10
+55,3,13:35,38,pass,Pass Complete,Packers,2,4,25,31,"{'Falcons': 21, 'Packers': 0}",6,11
+56,3,12:57,33,run,Penalty (Offense),Packers,2,14,31,21,"{'Falcons': 21, 'Packers': 0}",-10,11
+57,3,12:24,51,pass,Pass Complete,Packers,1,10,21,39,"{'Falcons': 21, 'Packers': 0}",18,10
+58,3,11:33,50,run,Run,Packers,1,10,39,51,"{'Falcons': 21, 'Packers': 0}",12,10
+59,3,10:43,35,pass,Pass Complete,Packers,2,5,51,56,"{'Falcons': 21, 'Packers': 0}",5,11
+60,3,10:08,7,pass,Pass Incomplete,Packers,3,5,56,56,"{'Falcons': 21, 'Packers': 0}",0,11
+61,3,10:01,38,pass,Pass Complete,Packers,1,10,56,66,"{'Falcons': 21, 'Packers': 0}",10,12
+62,3,09:23,40,run,Penalty (Defense),Packers,1,5,66,71,"{'Falcons': 21, 'Packers': 0}",5,11
+63,3,08:43,33,run,Run,Packers,1,10,71,76,"{'Falcons': 21, 'Packers': 0}",5,11
+64,3,08:10,38,run,Run,Packers,2,4,76,82,"{'Falcons': 21, 'Packers': 0}",6,11
+65,3,07:32,53,pass,Sack,Packers,3,7,82,79,"{'Falcons': 21, 'Packers': 0}",-3,11
+66,3,06:39,9,pass,Pass Incomplete,Packers,4,7,79,79,"{'Falcons': 21, 'Packers': 0}",0,11
+67,3,06:30,5,kick,Field Goal Good,Packers,1,10,79,25,"{'Falcons': 21, 'Packers': 3}",0,11
+68,3,06:25,49,run,Run,Falcons,2,5,25,30,"{'Falcons': 21, 'Packers': 3}",5,10
+69,3,05:36,41,pass,Pass Complete,Falcons,1,10,30,36,"{'Falcons': 21, 'Packers': 3}",6,11
+70,3,04:55,50,run,Run,Falcons,2,5,36,41,"{'Falcons': 21, 'Packers': 3}",5,11
+71,3,04:05,41,run,Run,Falcons,1,10,41,50,"{'Falcons': 21, 'Packers': 3}",9,11
+72,3,03:24,6,pass,Pass Incomplete,Falcons,2,10,50,50,"{'Falcons': 21, 'Packers': 3}",0,10
+73,3,03:18,48,run,Run,Falcons,1,10,50,60,"{'Falcons': 21, 'Packers': 3}",10,10
+74,3,02:30,9,pass,Pass Incomplete,Falcons,2,10,60,60,"{'Falcons': 21, 'Packers': 3}",0,11
+75,3,02:21,49,pass,Pass Complete,Falcons,3,9,60,61,"{'Falcons': 21, 'Packers': 3}",1,10
+76,3,01:32,47,pass,Pass Complete,Falcons,1,10,61,70,"{'Falcons': 21, 'Packers': 3}",9,11
+77,3,00:45,6,pass,Pass Incomplete,Falcons,2,10,70,70,"{'Falcons': 21, 'Packers': 3}",0,11
+78,3,00:39,42,pass,Pass Complete,Falcons,3,4,70,76,"{'Falcons': 21, 'Packers': 3}",6,10
+79,4,15:00,7,pass,Pass Incomplete,Falcons,4,4,76,76,"{'Falcons': 21, 'Packers': 3}",0,11
+80,4,14:53,10,kick,Field Goal Good,Falcons,1,10,76,25,"{'Falcons': 24, 'Packers': 3}",0,11
+81,4,14:43,8,pass,Pass Incomplete,Packers,2,10,25,25,"{'Falcons': 24, 'Packers': 3}",0,11
+82,4,14:35,41,run,Run,Packers,1,10,25,36,"{'Falcons': 24, 'Packers': 3}",11,10
+83,4,13:54,50,run,Penalty (Defense),Packers,1,5,36,41,"{'Falcons': 24, 'Packers': 3}",5,10
+84,4,13:04,36,run,Run,Packers,1,10,41,46,"{'Falcons': 24, 'Packers': 3}",5,11
+85,4,12:28,50,run,Run,Packers,2,4,46,52,"{'Falcons': 24, 'Packers': 3}",6,11
+86,4,11:38,7,pass,Pass Incomplete,Packers,3,4,52,52,"{'Falcons': 24, 'Packers': 3}",0,12
+87,4,11:31,5,pass,Pass Incomplete,Packers,4,4,52,52,"{'Falcons': 24, 'Packers': 3}",0,11
+88,4,11:26,8,punt,Punt Touchback,Packers,1,10,52,20,"{'Falcons': 24, 'Packers': 3}",0,11
+89,4,11:18,45,pass,Pass Complete,Falcons,1,10,20,31,"{'Falcons': 24, 'Packers': 3}",11,10
+90,4,10:33,42,run,Run,Falcons,2,7,31,34,"{'Falcons': 24, 'Packers': 3}",3,10
+91,4,09:51,10,pass,Pass Incomplete,Falcons,3,7,34,34,"{'Falcons': 24, 'Packers': 3}",0,11
+92,4,09:41,38,pass,Pass Complete,Falcons,1,10,34,48,"{'Falcons': 24, 'Packers': 3}",14,11
+93,4,09:03,54,pass,Sack,Falcons,2,18,48,40,"{'Falcons': 24, 'Packers': 3}",-8,11
+94,4,08:09,32,run,Run,Falcons,3,13,40,45,"{'Falcons': 24, 'Packers': 3}",5,10
+95,4,07:37,40,pass,Pass Complete,Falcons,4,1,45,57,"{'Falcons': 24, 'Packers': 3}",12,11
+96,4,06:57,49,pass,Pass Complete,Falcons,1,10,57,70,"{'Falcons': 24, 'Packers': 3}",13,12
+97,4,06:08,31,run,Run,Falcons,2,6,70,74,"{'Falcons': 24, 'Packers': 3}",4,11
+98,4,05:37,9,pass,Pass Incomplete,Falcons,3,6,74,74,"{'Falcons': 24, 'Packers': 3}",0,12
+99,4,05:28,6,pass,Pass Incomplete,Falcons,4,6,74,74,"{'Falcons': 24, 'Packers': 3}",0,12
+100,4,05:22,8,kick,Field Goal Missed,Falcons,1,10,74,25,"{'Falcons': 24, 'Packers': 3}",0,12
+101,4,05:14,8,pass,Pass Incomplete,Packers,2,10,25,25,"{'Falcons': 24, 'Packers': 3}",0,10
+102,4,05:06,52,pass,Sack,Packers,3,18,25,17,"{'Falcons': 24, 'Packers': 3}",-8,11
+103,4,04:14,49,pass,Sack,Packers,4,22,17,13,"{'Falcons': 24, 'Packers': 3}",-4,11
+104,4,03:25,8,punt,Punt landed at 94,Packers,1,10,13,6,"{'Falcons': 24, 'Packers': 3}",0,11
+105,4,03:17,36,pass,Pass Complete,Falcons,1,10,6,21,"{'Falcons': 24, 'Packers': 3}",15,11
+106,4,02:41,37,pass,Sack,Falcons,2,15,21,16,"{'Falcons': 24, 'Packers': 3}",-5,11
+107,4,02:04,39,run,Run,Falcons,3,7,16,24,"{'Falcons': 24, 'Packers': 3}",8,10
+108,4,01:25,41,run,Run,Falcons,1,10,24,34,"{'Falcons': 24, 'Packers': 3}",10,11
+109,4,00:44,52,pass,Pass Complete (Big Play),Falcons,1,10,34,70,"{'Falcons': 24, 'Packers': 3}",36,10

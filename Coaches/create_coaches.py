@@ -90,6 +90,22 @@ def generate_physios(n=80, initial=True):
     out.to_csv(PHYSIOS_PATH, index=False)
 
 
+def physios_offseason(retire_age=66):
+    """Chaque saison : les physios vieillissent, les plus âgés partent, une petite classe arrive."""
+    if not os.path.exists(PHYSIOS_PATH):
+        return
+    rng = numpy.random.default_rng()
+    df = pandas.read_csv(PHYSIOS_PATH)
+    df["age"] = df["age"] + 1
+    retire = (df["age"] > retire_age) & (rng.random(len(df)) < 0.35)
+    gone = set(df[retire]["coach_id"])
+    df[~retire].to_csv(PHYSIOS_PATH, index=False)
+    if gone and os.path.exists("Coaches/team_coaches.csv"):
+        tc = pandas.read_csv("Coaches/team_coaches.csv")
+        tc[~tc["Coach"].isin(gone)].to_csv("Coaches/team_coaches.csv", index=False)
+    generate_physios(10, initial=False)
+
+
 def generate_scouts(n=80, initial=True):
     """Vivier de scouts (notes d'évaluation par poste et du potentiel) ; ajoute à l'existant si initial est faux."""
     rng = numpy.random.default_rng()
@@ -139,6 +155,15 @@ def upgrade_existing():
             changed = True
     if not os.path.exists(PHYSIOS_PATH):
         generate_physios(80, initial=True)
+        changed = True
+    elif "coach_id" not in pandas.read_csv(PHYSIOS_PATH).columns:       # anciens physios : mêmes champs d'embauche que les coachs
+        old = pandas.read_csv(PHYSIOS_PATH)
+        rng = numpy.random.default_rng()
+        old["coach_id"] = old["physio_id"]
+        old["position"], old["secondary position"], old["scheme"] = "PHYSIO", "", "Physio"
+        old["motivation"] = [coach_model.assign_motivation(rng) for _ in range(len(old))]
+        old["played_pro"], old["former_player_id"] = False, ""
+        old.to_csv(PHYSIOS_PATH, index=False)
         changed = True
     return changed
 
@@ -197,9 +222,48 @@ def initial_hire_coaches():
         hire_coaches(el[0], el[1])
     
 
+EXPIRED_PATH = "Coaches/expired.csv"
+
+
+def staff_firings(year, user_team=None, rng=None):
+    """
+    Licenciements de coordinateurs et de coachs de poste d'équipes IA après une mauvaise saison : l'OC si l'attaque est parmi les 8
+    pires (25 %), le DC si la défense est parmi les 8 pires (25 %), un coach de poste au hasard (4 % chacun). Retourne les licenciés.
+    """
+    rng = rng or numpy.random.default_rng()
+    path = f"Games/{year - 1}/season_results.csv"
+    if not os.path.exists(path) or not os.path.exists("Coaches/team_coaches.csv"):
+        return []
+    res = pandas.read_csv(path)
+    pf, pa = {}, {}
+    for r in res.itertuples():
+        pf[r.Home], pa[r.Home] = pf.get(r.Home, 0) + r.Home_Score, pa.get(r.Home, 0) + r.Away_Score
+        pf[r.Away], pa[r.Away] = pf.get(r.Away, 0) + r.Away_Score, pa.get(r.Away, 0) + r.Home_Score
+    worst_offense = set(sorted(pf, key=pf.get)[:8])
+    worst_defense = set(sorted(pa, key=pa.get, reverse=True)[:8])
+    tc = pandas.read_csv("Coaches/team_coaches.csv")
+    fired = []
+    for i, r in tc.iterrows():
+        if r["Team"] == user_team or r["Position"] in ("HC", "SCOUT", "PHYSIO"):
+            continue
+        p = 0.04
+        if r["Position"] == "OC" and r["Team"] in worst_offense:
+            p = 0.25
+        elif r["Position"] == "DC" and r["Team"] in worst_defense:
+            p = 0.25
+        if rng.random() < p:
+            fired.append(i)
+    kept = tc.drop(index=fired)
+    kept.to_csv("Coaches/team_coaches.csv", index=False)
+    return tc.loc[fired, ["Team", "Position", "Coach"]].to_dict("records")
+
+
 def increment_year_coaches():
     team_coaches = pandas.read_csv("Coaches/team_coaches.csv")
     team_coaches["contract"] = team_coaches["contract"] - 1
+    expired = team_coaches[team_coaches["contract"] == 0]
+    cols = [c for c in ("Team", "Position", "Coach", "salary") if c in expired.columns]
+    expired[cols].to_csv(EXPIRED_PATH, index=False)                  # fins de contrat : ils reviennent sur le marché
     team_coaches = team_coaches[team_coaches["contract"]!=0]
     team_coaches.to_csv("Coaches/team_coaches.csv", index = False)
 
@@ -316,9 +380,11 @@ def coaches_offseason(year, user_team=None, defer_hiring=False):
 
     progress_coaches()
     scouts_offseason()
+    physios_offseason()
 
     coaches_retirements()
     coaches_firings(year, user_team)
+    staff_firings(year, user_team)
     increment_year_coaches()
     generate_coaches(60, 60, 15, retirees_max=RETIREE_COACHES_PER_YEAR)
     if not defer_hiring:

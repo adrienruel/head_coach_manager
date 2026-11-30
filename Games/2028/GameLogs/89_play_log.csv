@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 0, 'Browns': 0}",0,10
+2,1,14:55,30,run,Run,Bears,3,3,25,32,"{'Bears': 0, 'Browns': 0}",7,11
+3,1,14:25,46,run,Run,Bears,1,10,32,36,"{'Bears': 0, 'Browns': 0}",4,11
+4,1,13:39,53,pass,Sack,Bears,2,17,36,29,"{'Bears': 0, 'Browns': 0}",-7,10
+5,1,12:46,10,pass,Pass Incomplete,Bears,3,17,29,29,"{'Bears': 0, 'Browns': 0}",0,11
+6,1,12:36,42,pass,Pass Complete,Bears,4,7,29,39,"{'Bears': 0, 'Browns': 0}",10,11
+7,1,11:54,7,punt,Punt Touchback,Bears,1,10,39,20,"{'Bears': 0, 'Browns': 0}",0,12
+8,1,11:47,48,run,Run,Browns,2,4,20,26,"{'Bears': 0, 'Browns': 0}",6,11
+9,1,10:59,42,run,Run,Browns,1,10,26,31,"{'Bears': 0, 'Browns': 0}",5,11
+10,1,10:17,52,pass,Pass Complete,Browns,2,1,31,40,"{'Bears': 0, 'Browns': 0}",9,11
+11,1,09:25,46,run,Run,Browns,1,10,40,44,"{'Bears': 0, 'Browns': 0}",4,11
+12,1,08:39,48,run,Run,Browns,1,10,44,56,"{'Bears': 0, 'Browns': 0}",12,10
+13,1,07:51,30,run,Run,Browns,2,4,56,62,"{'Bears': 0, 'Browns': 0}",6,11
+14,1,07:21,10,pass,Pass Incomplete,Browns,3,4,62,62,"{'Bears': 0, 'Browns': 0}",0,11
+15,1,07:11,50,pass,Pass Complete,Browns,1,10,62,71,"{'Bears': 0, 'Browns': 0}",9,11
+16,1,06:21,51,pass,Sack,Browns,2,16,71,65,"{'Bears': 0, 'Browns': 0}",-6,10
+17,1,05:30,48,run,Run,Browns,3,9,65,72,"{'Bears': 0, 'Browns': 0}",7,11
+18,1,04:42,53,pass,Pass Intercepted,Browns,1,10,72,28,"{'Bears': 0, 'Browns': 0}",0,11
+19,1,03:49,40,run,Run,Bears,2,8,28,30,"{'Bears': 0, 'Browns': 0}",2,11
+20,1,03:09,51,pass,Pass Complete,Bears,3,6,30,32,"{'Bears': 0, 'Browns': 0}",2,11
+21,1,02:18,43,pass,Pass Complete,Bears,4,3,32,35,"{'Bears': 0, 'Browns': 0}",3,12
+22,1,01:35,9,punt,Punt Touchback,Bears,1,10,35,20,"{'Bears': 0, 'Browns': 0}",0,11
+23,1,01:26,44,run,Run,Browns,2,4,20,26,"{'Bears': 0, 'Browns': 0}",6,11
+24,1,00:42,44,pass,Sack,Browns,3,12,26,18,"{'Bears': 0, 'Browns': 0}",-8,11
+25,2,15:00,39,pass,Pass Complete,Browns,4,3,18,27,"{'Bears': 0, 'Browns': 0}",9,11
+26,2,14:21,10,punt,Punt Touchback,Browns,1,10,27,20,"{'Bears': 0, 'Browns': 0}",0,12
+27,2,14:11,37,run,Run,Bears,2,5,20,25,"{'Bears': 0, 'Browns': 0}",5,11
+28,2,13:34,33,run,Run,Bears,3,5,25,25,"{'Bears': 0, 'Browns': 0}",0,11
+29,2,13:01,41,run,Run,Bears,1,10,25,35,"{'Bears': 0, 'Browns': 0}",10,12
+30,2,12:20,10,pass,Pass Incomplete,Bears,2,10,35,35,"{'Bears': 0, 'Browns': 0}",0,10
+31,2,12:10,48,pass,Pass Complete (Big Play),Bears,1,10,35,77,"{'Bears': 0, 'Browns': 0}",42,11
+32,2,11:22,33,run,Penalty (Offense),Bears,1,20,77,67,"{'Bears': 0, 'Browns': 0}",-10,10
+33,2,10:49,54,pass,Pass Complete (Big Play),Bears,1,10,67,25,"{'Bears': 7, 'Browns': 0}",44,10
+34,2,09:55,45,pass,Pass Complete (Big Play),Browns,1,10,25,62,"{'Bears': 7, 'Browns': 0}",37,11
+35,2,09:10,46,run,Run,Browns,2,5,62,67,"{'Bears': 7, 'Browns': 0}",5,11
+36,2,08:24,31,run,Run,Browns,3,1,67,71,"{'Bears': 7, 'Browns': 0}",4,12
+37,2,07:53,5,pass,Pass Incomplete,Browns,4,1,71,71,"{'Bears': 7, 'Browns': 0}",0,11
+38,2,07:48,54,pass,Pass Complete (Big Play),Browns,1,10,71,25,"{'Bears': 7, 'Browns': 7}",40,11
+39,2,06:54,5,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 7, 'Browns': 7}",0,11
+40,2,06:49,35,pass,Pass Complete,Bears,1,10,25,39,"{'Bears': 7, 'Browns': 7}",14,10
+41,2,06:14,35,run,Run,Bears,2,9,39,40,"{'Bears': 7, 'Browns': 7}",1,10
+42,2,05:39,9,pass,Pass Incomplete,Bears,3,9,40,40,"{'Bears': 7, 'Browns': 7}",0,11
+43,2,05:30,49,pass,Pass Complete,Bears,1,10,40,49,"{'Bears': 7, 'Browns': 7}",9,11
+44,2,04:41,53,pass,Pass Complete (Big Play),Bears,1,10,49,88,"{'Bears': 7, 'Browns': 7}",39,11
+45,2,03:48,39,pass,Pass Complete,Bears,2,1,88,97,"{'Bears': 7, 'Browns': 7}",9,10
+46,2,03:09,31,run,Run,Bears,1,10,97,25,"{'Bears': 14, 'Browns': 7}",5,11
+47,2,02:38,9,pass,Pass Incomplete,Browns,2,10,25,25,"{'Bears': 14, 'Browns': 7}",0,11
+48,2,02:29,5,pass,Pass Incomplete,Browns,3,10,25,25,"{'Bears': 14, 'Browns': 7}",0,11
+49,2,02:24,36,run,Run,Browns,4,7,25,28,"{'Bears': 14, 'Browns': 7}",3,11
+50,2,01:48,6,punt,Punt Touchback,Browns,1,10,28,20,"{'Bears': 14, 'Browns': 7}",0,12
+51,2,01:42,35,run,Run,Bears,2,6,20,24,"{'Bears': 14, 'Browns': 7}",4,11
+52,2,01:07,40,run,Run,Bears,1,10,24,30,"{'Bears': 14, 'Browns': 7}",6,11
+53,2,00:27,8,pass,Pass Incomplete,Bears,2,10,30,30,"{'Bears': 14, 'Browns': 7}",0,11
+54,2,00:19,9,pass,Pass Incomplete,Bears,3,10,30,30,"{'Bears': 14, 'Browns': 7}",0,11
+55,2,00:10,50,run,Run,Bears,4,3,30,37,"{'Bears': 14, 'Browns': 7}",7,11
+56,3,15:00,5,punt,Punt Touchback,Bears,1,10,37,20,"{'Bears': 14, 'Browns': 7}",0,12
+57,3,14:55,9,pass,Pass Incomplete,Browns,2,10,20,20,"{'Bears': 14, 'Browns': 7}",0,11
+58,3,14:46,49,run,Run,Browns,3,6,20,24,"{'Bears': 14, 'Browns': 7}",4,11
+59,3,13:57,40,run,Run,Browns,1,10,24,30,"{'Bears': 14, 'Browns': 7}",6,11
+60,3,13:17,7,pass,Pass Incomplete,Browns,2,10,30,30,"{'Bears': 14, 'Browns': 7}",0,10
+61,3,13:10,38,run,Run,Browns,3,2,30,38,"{'Bears': 14, 'Browns': 7}",8,11
+62,3,12:32,42,pass,Pass Complete,Browns,1,10,38,44,"{'Bears': 14, 'Browns': 7}",6,12
+63,3,11:50,46,pass,Pass Complete,Browns,2,10,44,44,"{'Bears': 14, 'Browns': 7}",0,11
+64,3,11:04,5,pass,Pass Incomplete,Browns,3,10,44,44,"{'Bears': 14, 'Browns': 7}",0,11
+65,3,10:59,40,run,Run,Browns,1,10,44,54,"{'Bears': 14, 'Browns': 7}",10,11
+66,3,10:19,49,pass,Pass Intercepted,Browns,1,10,54,46,"{'Bears': 14, 'Browns': 7}",0,10
+67,3,09:30,5,pass,Pass Incomplete,Bears,2,10,46,46,"{'Bears': 14, 'Browns': 7}",0,11
+68,3,09:25,32,run,Run,Bears,3,3,46,53,"{'Bears': 14, 'Browns': 7}",7,11
+69,3,08:53,10,pass,Penalty (Defense),Bears,3,1,53,58,"{'Bears': 14, 'Browns': 7}",5,11
+70,3,08:43,8,pass,Pass Incomplete,Bears,4,1,58,58,"{'Bears': 14, 'Browns': 7}",0,11
+71,3,08:35,7,pass,Pass Incomplete,Bears,1,10,58,42,"{'Bears': 14, 'Browns': 7}",0,11
+72,3,08:28,10,pass,Pass Incomplete,Browns,2,10,42,42,"{'Bears': 14, 'Browns': 7}",0,11
+73,3,08:18,46,pass,Pass Complete (Big Play),Browns,1,10,42,70,"{'Bears': 14, 'Browns': 7}",28,11
+74,3,07:32,44,run,Run,Browns,2,2,70,78,"{'Bears': 14, 'Browns': 7}",8,11
+75,3,06:48,42,pass,Pass Complete,Browns,1,10,78,85,"{'Bears': 14, 'Browns': 7}",7,12
+76,3,06:06,37,run,Run,Browns,2,6,85,89,"{'Bears': 14, 'Browns': 7}",4,11
+77,3,05:29,52,pass,Pass Complete,Browns,1,10,89,25,"{'Bears': 14, 'Browns': 14}",15,11
+78,3,04:37,32,run,Run,Bears,2,9,25,26,"{'Bears': 14, 'Browns': 14}",1,11
+79,3,04:05,6,pass,Pass Incomplete,Bears,3,9,26,26,"{'Bears': 14, 'Browns': 14}",0,11
+80,3,03:59,42,pass,Pass Complete,Bears,1,10,26,37,"{'Bears': 14, 'Browns': 14}",11,11
+81,3,03:17,35,run,Run,Bears,2,4,37,43,"{'Bears': 14, 'Browns': 14}",6,10
+82,3,02:42,44,run,Run,Bears,1,10,43,47,"{'Bears': 14, 'Browns': 14}",4,12
+83,3,01:58,51,pass,Pass Complete,Bears,1,10,47,64,"{'Bears': 14, 'Browns': 14}",17,11
+84,3,01:07,42,run,Run,Bears,2,10,64,64,"{'Bears': 14, 'Browns': 14}",0,10
+85,3,00:25,10,pass,Pass Incomplete,Bears,3,10,64,64,"{'Bears': 14, 'Browns': 14}",0,10
+86,3,00:15,38,pass,Pass Complete,Bears,1,10,64,79,"{'Bears': 14, 'Browns': 14}",15,10
+87,4,15:00,48,run,Run,Bears,2,7,79,82,"{'Bears': 14, 'Browns': 14}",3,11
+88,4,14:12,40,run,Run,Bears,3,2,82,87,"{'Bears': 14, 'Browns': 14}",5,11
+89,4,13:32,10,pass,Pass Incomplete,Bears,4,2,87,87,"{'Bears': 14, 'Browns': 14}",0,12
+90,4,13:22,7,pass,Penalty (Defense),Bears,4,1,87,92,"{'Bears': 14, 'Browns': 14}",5,11
+91,4,13:15,48,pass,Pass Complete,Bears,1,10,92,25,"{'Bears': 21, 'Browns': 14}",11,11
+92,4,12:27,41,run,Run,Browns,1,10,25,40,"{'Bears': 21, 'Browns': 14}",15,11
+93,4,11:46,39,run,Run,Browns,1,10,40,50,"{'Bears': 21, 'Browns': 14}",10,10
+94,4,11:07,42,pass,Pass Complete,Browns,2,3,50,57,"{'Bears': 21, 'Browns': 14}",7,11
+95,4,10:25,36,run,Run,Browns,1,10,57,64,"{'Bears': 21, 'Browns': 14}",7,22
+96,4,09:49,53,pass,Pass Complete,Browns,1,10,64,74,"{'Bears': 21, 'Browns': 14}",10,10
+97,4,08:56,52,pass,Pass Complete,Browns,2,8,74,76,"{'Bears': 21, 'Browns': 14}",2,11
+98,4,08:04,55,pass,Pass Complete (Big Play),Browns,1,10,76,25,"{'Bears': 21, 'Browns': 21}",41,11
+99,4,07:09,8,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 21, 'Browns': 21}",0,11
+100,4,07:01,41,run,Run,Bears,3,10,25,25,"{'Bears': 21, 'Browns': 21}",0,10
+101,4,06:20,51,pass,Pass Complete (Big Play),Bears,1,10,25,62,"{'Bears': 21, 'Browns': 21}",37,11
+102,4,05:29,45,run,Run,Bears,1,10,62,73,"{'Bears': 21, 'Browns': 21}",11,11
+103,4,04:44,49,run,Run,Bears,2,7,73,76,"{'Bears': 21, 'Browns': 21}",3,10
+104,4,03:55,50,pass,Pass Complete,Bears,1,10,76,84,"{'Bears': 21, 'Browns': 21}",8,11
+105,4,03:05,42,pass,Pass Complete,Bears,2,10,84,84,"{'Bears': 21, 'Browns': 21}",0,11
+106,4,02:23,47,run,Run,Bears,3,8,84,86,"{'Bears': 21, 'Browns': 21}",2,10
+107,4,01:36,37,pass,Pass Complete,Bears,4,2,86,92,"{'Bears': 21, 'Browns': 21}",6,11
+108,4,00:59,36,pass,Pass Complete,Bears,1,10,92,94,"{'Bears': 21, 'Browns': 21}",2,22
+109,4,00:23,7,pass,Pass Incomplete,Bears,2,10,94,94,"{'Bears': 21, 'Browns': 21}",0,11
+110,4,00:16,38,pass,Pass Complete (Big Play),Bears,1,10,94,25,"{'Bears': 28, 'Browns': 21}",39,11

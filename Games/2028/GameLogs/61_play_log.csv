@@ -1,0 +1,117 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,34,run,Run,Steelers,2,3,25,32,"{'Steelers': 0, 'Titans': 0}",7,10
+2,1,14:26,9,pass,Pass Incomplete,Steelers,3,3,32,32,"{'Steelers': 0, 'Titans': 0}",0,12
+3,1,14:17,31,run,Run,Steelers,1,10,32,37,"{'Steelers': 0, 'Titans': 0}",5,12
+4,1,13:46,39,run,Run,Steelers,2,2,37,45,"{'Steelers': 0, 'Titans': 0}",8,11
+5,1,13:07,53,pass,Sack,Steelers,3,6,45,41,"{'Steelers': 0, 'Titans': 0}",-4,11
+6,1,12:14,34,run,Run,Steelers,1,10,41,47,"{'Steelers': 0, 'Titans': 0}",6,12
+7,1,11:40,40,run,Penalty (Offense),Steelers,1,20,47,37,"{'Steelers': 0, 'Titans': 0}",-10,11
+8,1,11:00,7,pass,Penalty (Offense),Steelers,1,30,37,27,"{'Steelers': 0, 'Titans': 0}",-10,11
+9,1,10:53,31,run,Run,Steelers,2,17,27,40,"{'Steelers': 0, 'Titans': 0}",13,11
+10,1,10:22,45,pass,Sack,Steelers,3,25,40,32,"{'Steelers': 0, 'Titans': 0}",-8,10
+11,1,09:37,45,pass,Pass Complete,Steelers,4,17,32,40,"{'Steelers': 0, 'Titans': 0}",8,11
+12,1,08:52,10,punt,Punt Touchback,Steelers,1,10,40,20,"{'Steelers': 0, 'Titans': 0}",0,11
+13,1,08:42,9,pass,Pass Incomplete,Titans,2,10,20,20,"{'Steelers': 0, 'Titans': 0}",0,11
+14,1,08:33,7,pass,Pass Incomplete,Titans,3,10,20,20,"{'Steelers': 0, 'Titans': 0}",0,11
+15,1,08:26,43,pass,Pass Complete,Titans,4,3,20,27,"{'Steelers': 0, 'Titans': 0}",7,11
+16,1,07:43,6,punt,Punt Touchback,Titans,1,10,27,20,"{'Steelers': 0, 'Titans': 0}",0,12
+17,1,07:37,46,pass,Pass Complete,Steelers,2,5,20,25,"{'Steelers': 0, 'Titans': 0}",5,11
+18,1,06:51,43,pass,Pass Complete (Big Play),Steelers,1,10,25,75,"{'Steelers': 0, 'Titans': 0}",50,12
+19,1,06:08,39,pass,Pass Complete,Steelers,1,10,75,94,"{'Steelers': 0, 'Titans': 0}",19,11
+20,1,05:29,31,run,Run,Steelers,1,10,94,25,"{'Steelers': 7, 'Titans': 0}",10,10
+21,1,04:58,37,run,Run,Titans,2,8,25,27,"{'Steelers': 7, 'Titans': 0}",2,10
+22,1,04:21,37,run,Run,Titans,1,10,27,36,"{'Steelers': 7, 'Titans': 0}",9,11
+23,1,03:44,48,run,Run,Titans,2,4,36,42,"{'Steelers': 7, 'Titans': 0}",6,11
+24,1,02:56,46,pass,Pass Complete (Big Play),Titans,1,10,42,82,"{'Steelers': 7, 'Titans': 0}",40,11
+25,1,02:10,42,pass,Pass Complete,Titans,1,10,82,92,"{'Steelers': 7, 'Titans': 0}",10,10
+26,1,01:28,48,run,Run,Titans,2,7,92,95,"{'Steelers': 7, 'Titans': 0}",3,10
+27,1,00:40,55,pass,Pass Complete,Titans,3,3,95,99,"{'Steelers': 7, 'Titans': 0}",4,11
+28,2,15:00,35,pass,Pass Complete,Titans,1,10,99,25,"{'Steelers': 7, 'Titans': 7}",17,11
+29,2,14:25,37,pass,Pass Complete (Big Play),Steelers,1,10,25,57,"{'Steelers': 7, 'Titans': 7}",32,10
+30,2,13:48,45,run,Run,Steelers,1,10,57,69,"{'Steelers': 7, 'Titans': 7}",12,11
+31,2,13:03,45,run,Penalty (Offense),Steelers,1,20,69,59,"{'Steelers': 7, 'Titans': 7}",-10,10
+32,2,12:18,50,run,Run,Steelers,2,15,59,64,"{'Steelers': 7, 'Titans': 7}",5,10
+33,2,11:28,47,run,Run,Steelers,3,8,64,71,"{'Steelers': 7, 'Titans': 7}",7,10
+34,2,10:41,43,pass,Pass Complete,Steelers,1,10,71,81,"{'Steelers': 7, 'Titans': 7}",10,12
+35,2,09:58,46,run,Run,Steelers,2,1,81,90,"{'Steelers': 7, 'Titans': 7}",9,10
+36,2,09:12,48,run,Run,Steelers,1,10,90,94,"{'Steelers': 7, 'Titans': 7}",4,12
+37,2,08:24,9,pass,Pass Incomplete,Steelers,2,10,94,94,"{'Steelers': 7, 'Titans': 7}",0,11
+38,2,08:15,9,pass,Pass Incomplete,Steelers,3,10,94,94,"{'Steelers': 7, 'Titans': 7}",0,10
+39,2,08:06,33,run,Run,Steelers,1,10,94,25,"{'Steelers': 14, 'Titans': 7}",8,11
+40,2,07:33,36,pass,Pass Complete,Titans,1,10,25,37,"{'Steelers': 14, 'Titans': 7}",12,11
+41,2,06:57,5,pass,Pass Incomplete,Titans,2,10,37,37,"{'Steelers': 14, 'Titans': 7}",0,11
+42,2,06:52,30,run,Run,Titans,3,9,37,38,"{'Steelers': 14, 'Titans': 7}",1,11
+43,2,06:22,10,pass,Pass Incomplete,Titans,4,9,38,38,"{'Steelers': 14, 'Titans': 7}",0,12
+44,2,06:12,10,punt,Punt Touchback,Titans,1,10,38,20,"{'Steelers': 14, 'Titans': 7}",0,12
+45,2,06:02,46,pass,Pass Complete,Steelers,1,10,20,33,"{'Steelers': 14, 'Titans': 7}",13,11
+46,2,05:16,30,run,Run,Steelers,2,2,33,41,"{'Steelers': 14, 'Titans': 7}",8,11
+47,2,04:46,52,pass,Sack,Steelers,3,10,41,33,"{'Steelers': 14, 'Titans': 7}",-8,12
+48,2,03:54,31,run,Run,Steelers,4,3,33,40,"{'Steelers': 14, 'Titans': 7}",7,10
+49,2,03:23,9,punt,Punt Touchback,Steelers,1,10,40,20,"{'Steelers': 14, 'Titans': 7}",0,12
+50,2,03:14,8,pass,Pass Incomplete,Titans,2,10,20,20,"{'Steelers': 14, 'Titans': 7}",0,10
+51,2,03:06,36,run,Run,Titans,3,4,20,26,"{'Steelers': 14, 'Titans': 7}",6,10
+52,2,02:30,40,run,Penalty (Offense),Titans,3,14,26,16,"{'Steelers': 14, 'Titans': 7}",-10,11
+53,2,01:50,42,run,Run,Titans,4,11,16,19,"{'Steelers': 14, 'Titans': 7}",3,10
+54,2,01:08,10,punt,Punt Touchback,Titans,1,10,19,20,"{'Steelers': 14, 'Titans': 7}",0,11
+55,2,00:58,48,pass,Pass Complete,Steelers,2,3,20,27,"{'Steelers': 14, 'Titans': 7}",7,11
+56,2,00:10,36,pass,Pass Complete,Steelers,1,10,27,41,"{'Steelers': 14, 'Titans': 7}",14,11
+57,3,15:00,36,pass,Pass Complete,Steelers,1,10,41,58,"{'Steelers': 14, 'Titans': 7}",17,10
+58,3,14:24,34,run,Run,Steelers,2,1,58,67,"{'Steelers': 14, 'Titans': 7}",9,11
+59,3,13:50,6,pass,Pass Incomplete,Steelers,3,1,67,67,"{'Steelers': 14, 'Titans': 7}",0,12
+60,3,13:44,35,run,Run,Steelers,1,10,67,74,"{'Steelers': 14, 'Titans': 7}",7,11
+61,3,13:09,32,run,Run,Steelers,2,4,74,80,"{'Steelers': 14, 'Titans': 7}",6,10
+62,3,12:37,46,pass,Pass Complete,Steelers,3,2,80,82,"{'Steelers': 14, 'Titans': 7}",2,12
+63,3,11:51,46,run,Run Fumble Lost,Steelers,1,10,82,9,"{'Steelers': 14, 'Titans': 7}",9,22
+64,3,11:05,6,pass,Penalty (Offense),Titans,1,20,9,1,"{'Steelers': 14, 'Titans': 7}",-10,11
+65,3,10:59,5,pass,Pass Incomplete,Titans,2,20,1,1,"{'Steelers': 14, 'Titans': 7}",0,10
+66,3,10:54,38,run,Run,Titans,3,11,1,10,"{'Steelers': 14, 'Titans': 7}",9,11
+67,3,10:16,35,pass,Pass Complete,Titans,4,1,10,20,"{'Steelers': 14, 'Titans': 7}",10,11
+68,3,09:41,52,pass,Sack,Titans,1,10,20,87,"{'Steelers': 14, 'Titans': 7}",-7,22
+69,3,08:49,30,run,Run,Steelers,1,10,87,25,"{'Steelers': 21, 'Titans': 7}",14,11
+70,3,08:19,8,pass,Pass Incomplete,Titans,2,10,25,25,"{'Steelers': 21, 'Titans': 7}",0,11
+71,3,08:11,39,pass,Sack,Titans,3,13,25,22,"{'Steelers': 21, 'Titans': 7}",-3,10
+72,3,07:32,51,pass,Pass Complete (Big Play),Titans,1,10,22,61,"{'Steelers': 21, 'Titans': 7}",39,11
+73,3,06:41,50,pass,Pass Complete,Titans,1,10,61,78,"{'Steelers': 21, 'Titans': 7}",17,11
+74,3,05:51,38,pass,Sack,Titans,2,18,78,70,"{'Steelers': 21, 'Titans': 7}",-8,11
+75,3,05:13,53,pass,Pass Complete,Titans,3,18,70,70,"{'Steelers': 21, 'Titans': 7}",0,11
+76,3,04:20,9,pass,Pass Incomplete,Titans,4,18,70,70,"{'Steelers': 21, 'Titans': 7}",0,11
+77,3,04:11,9,kick,Field Goal Good,Titans,1,10,70,25,"{'Steelers': 21, 'Titans': 10}",0,11
+78,3,04:02,41,run,Run,Steelers,2,5,25,30,"{'Steelers': 21, 'Titans': 10}",5,10
+79,3,03:21,6,pass,Pass Incomplete,Steelers,3,5,30,30,"{'Steelers': 21, 'Titans': 10}",0,12
+80,3,03:15,5,pass,Pass Incomplete,Steelers,4,5,30,30,"{'Steelers': 21, 'Titans': 10}",0,11
+81,3,03:10,7,punt,Punt Touchback,Steelers,1,10,30,20,"{'Steelers': 21, 'Titans': 10}",0,11
+82,3,03:03,35,run,Run,Titans,2,6,20,24,"{'Steelers': 21, 'Titans': 10}",4,11
+83,3,02:28,44,run,Run,Titans,3,3,24,27,"{'Steelers': 21, 'Titans': 10}",3,11
+84,3,01:44,5,pass,Pass Incomplete,Titans,4,3,27,27,"{'Steelers': 21, 'Titans': 10}",0,12
+85,3,01:39,6,punt,Punt Touchback,Titans,1,10,27,20,"{'Steelers': 21, 'Titans': 10}",0,11
+86,3,01:33,47,run,Run,Steelers,2,4,20,26,"{'Steelers': 21, 'Titans': 10}",6,11
+87,3,00:46,30,run,Penalty (Defense),Steelers,2,1,26,31,"{'Steelers': 21, 'Titans': 10}",5,11
+88,3,00:16,55,pass,Pass Complete,Steelers,1,10,31,42,"{'Steelers': 21, 'Titans': 10}",11,12
+89,4,15:00,8,pass,Pass Incomplete,Steelers,2,10,42,42,"{'Steelers': 21, 'Titans': 10}",0,11
+90,4,14:52,7,pass,Penalty (Defense),Steelers,2,5,42,47,"{'Steelers': 21, 'Titans': 10}",5,10
+91,4,14:45,36,pass,Pass Complete (Big Play),Steelers,1,10,47,98,"{'Steelers': 21, 'Titans': 10}",51,12
+92,4,14:09,35,pass,Pass Complete,Steelers,1,10,98,25,"{'Steelers': 28, 'Titans': 10}",9,10
+93,4,13:34,33,run,Run,Titans,1,10,25,35,"{'Steelers': 28, 'Titans': 10}",10,10
+94,4,13:01,33,run,Penalty (Offense),Titans,1,20,35,25,"{'Steelers': 28, 'Titans': 10}",-10,11
+95,4,12:28,5,pass,Pass Incomplete,Titans,2,20,25,25,"{'Steelers': 28, 'Titans': 10}",0,11
+96,4,12:23,45,run,Run,Titans,3,12,25,33,"{'Steelers': 28, 'Titans': 10}",8,11
+97,4,11:38,38,pass,Pass Complete,Titans,4,7,33,38,"{'Steelers': 28, 'Titans': 10}",5,11
+98,4,11:00,9,punt,Punt Touchback,Titans,1,10,38,20,"{'Steelers': 28, 'Titans': 10}",0,11
+99,4,10:51,51,pass,Sack,Steelers,2,18,20,12,"{'Steelers': 28, 'Titans': 10}",-8,11
+100,4,10:00,40,run,Run,Steelers,3,13,12,17,"{'Steelers': 28, 'Titans': 10}",5,11
+101,4,09:20,52,pass,Pass Complete,Steelers,4,5,17,25,"{'Steelers': 28, 'Titans': 10}",8,11
+102,4,08:28,9,punt,Punt Touchback,Steelers,1,10,25,20,"{'Steelers': 28, 'Titans': 10}",0,11
+103,4,08:19,8,pass,Penalty (Offense),Titans,1,20,20,10,"{'Steelers': 28, 'Titans': 10}",-10,11
+104,4,08:11,50,run,Run,Titans,2,14,10,16,"{'Steelers': 28, 'Titans': 10}",6,11
+105,4,07:21,35,run,Run,Titans,3,10,16,20,"{'Steelers': 28, 'Titans': 10}",4,11
+106,4,06:46,46,pass,Pass Complete,Titans,1,10,20,39,"{'Steelers': 28, 'Titans': 10}",19,11
+107,4,06:00,55,pass,Pass Complete,Titans,2,7,39,42,"{'Steelers': 28, 'Titans': 10}",3,11
+108,4,05:05,5,pass,Pass Incomplete,Titans,3,7,42,42,"{'Steelers': 28, 'Titans': 10}",0,12
+109,4,05:00,34,run,Run,Titans,4,2,42,47,"{'Steelers': 28, 'Titans': 10}",5,11
+110,4,04:26,51,pass,Pass Complete,Titans,1,10,47,63,"{'Steelers': 28, 'Titans': 10}",16,11
+111,4,03:35,46,run,Run,Titans,2,4,63,69,"{'Steelers': 28, 'Titans': 10}",6,11
+112,4,02:49,47,pass,Pass Complete,Titans,1,10,69,78,"{'Steelers': 28, 'Titans': 10}",9,11
+113,4,02:02,31,run,Run,Titans,2,6,78,82,"{'Steelers': 28, 'Titans': 10}",4,11
+114,4,01:31,47,pass,Pass Complete (Big Play),Titans,1,10,82,25,"{'Steelers': 28, 'Titans': 17}",45,11
+115,4,00:44,35,pass,Pass Complete,Steelers,2,1,25,34,"{'Steelers': 28, 'Titans': 17}",9,11
+116,4,00:09,47,pass,Pass Complete,Steelers,1,10,34,49,"{'Steelers': 28, 'Titans': 17}",15,12

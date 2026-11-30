@@ -84,5 +84,29 @@ class JobsAndHistory(unittest.TestCase):
         self.assertEqual(C.career_summary([])["seasons"], 0)
 
 
+
+class FinancesAndPopularity(unittest.TestCase):
+    def test_popularity_follows_results_and_regresses_to_the_mean(self):
+        good = C.update_popularity(50, 13, "Éliminé en Divisional")
+        bad = C.update_popularity(50, 3, "Non qualifié")
+        self.assertGreater(good, 55)
+        self.assertLess(bad, 45)
+        self.assertLess(C.update_popularity(95, 8, "Non qualifié"), 95)
+
+    def test_profit_depends_on_revenue_popularity_and_spending(self):
+        cap = 300e6
+        rich = C.season_finances(cap, 80, "Champion", 0.9 * cap, 30e6)
+        poor = C.season_finances(cap, 20, "Non qualifié", 1.0 * cap, 30e6)
+        self.assertGreater(rich["profit"], poor["profit"])
+        self.assertAlmostEqual(rich["revenue"] - rich["expenses"], rich["profit"])
+        self.assertGreater(C.finance_delta(0.05 * cap, cap), 0)
+        self.assertLess(C.finance_delta(-0.2 * cap, cap), 0)
+        self.assertEqual(C.finance_delta(10 * cap, cap), 6.0)
+
+    def test_popularity_nudges_patience_and_budget(self):
+        self.assertGreater(C.popularity_delta(90), 0)
+        self.assertLess(C.popularity_delta(10), 0)
+        self.assertGreater(C.staff_budget_multiplier(100), C.staff_budget_multiplier(0))
+
 if __name__ == "__main__":
     unittest.main()

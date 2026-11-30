@@ -1,0 +1,116 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,42,run,Run,Rams,1,10,25,35,"{'Rams': 0, '49ers': 0}",10,10
+2,1,14:18,38,pass,Pass Complete (Big Play),Rams,1,10,35,66,"{'Rams': 0, '49ers': 0}",31,11
+3,1,13:40,49,pass,Pass Complete,Rams,1,10,66,76,"{'Rams': 0, '49ers': 0}",10,11
+4,1,12:51,36,pass,Pass Complete,Rams,2,5,76,81,"{'Rams': 0, '49ers': 0}",5,11
+5,1,12:15,40,run,Run,Rams,3,4,81,82,"{'Rams': 0, '49ers': 0}",1,11
+6,1,11:35,54,pass,Pass Complete,Rams,4,1,82,85,"{'Rams': 0, '49ers': 0}",3,11
+7,1,10:41,37,run,Run,Rams,1,10,85,88,"{'Rams': 0, '49ers': 0}",3,11
+8,1,10:04,44,pass,Pass Complete,Rams,1,10,88,25,"{'Rams': 7, '49ers': 0}",12,11
+9,1,09:20,34,run,Run,49ers,2,6,25,29,"{'Rams': 7, '49ers': 0}",4,11
+10,1,08:46,5,pass,Pass Incomplete,49ers,3,6,29,29,"{'Rams': 7, '49ers': 0}",0,11
+11,1,08:41,37,run,Run,49ers,4,2,29,33,"{'Rams': 7, '49ers': 0}",4,11
+12,1,08:04,47,run,Run,49ers,1,10,33,38,"{'Rams': 7, '49ers': 0}",5,11
+13,1,07:17,6,pass,Pass Incomplete,49ers,2,10,38,38,"{'Rams': 7, '49ers': 0}",0,11
+14,1,07:11,6,pass,Pass Incomplete,49ers,3,10,38,38,"{'Rams': 7, '49ers': 0}",0,11
+15,1,07:05,50,run,Run,49ers,4,6,38,42,"{'Rams': 7, '49ers': 0}",4,11
+16,1,06:15,5,punt,Punt Touchback,49ers,1,10,42,20,"{'Rams': 7, '49ers': 0}",0,11
+17,1,06:10,37,run,Run,Rams,2,7,20,23,"{'Rams': 7, '49ers': 0}",3,11
+18,1,05:33,30,run,Run,Rams,3,2,23,28,"{'Rams': 7, '49ers': 0}",5,12
+19,1,05:03,54,pass,Pass Complete,Rams,1,10,28,40,"{'Rams': 7, '49ers': 0}",12,22
+20,1,04:09,40,pass,Pass Complete,Rams,2,7,40,43,"{'Rams': 7, '49ers': 0}",3,11
+21,1,03:29,55,pass,Sack,Rams,3,12,43,38,"{'Rams': 7, '49ers': 0}",-5,11
+22,1,02:34,36,pass,Pass Complete,Rams,1,10,38,52,"{'Rams': 7, '49ers': 0}",14,10
+23,1,01:58,37,pass,Pass Complete,Rams,1,10,52,63,"{'Rams': 7, '49ers': 0}",11,10
+24,1,01:21,55,pass,Pass Complete,Rams,1,10,63,73,"{'Rams': 7, '49ers': 0}",10,10
+25,1,00:26,10,pass,Pass Incomplete,Rams,2,10,73,73,"{'Rams': 7, '49ers': 0}",0,11
+26,1,00:16,48,pass,Pass Complete (Big Play),Rams,1,10,73,25,"{'Rams': 14, '49ers': 0}",50,11
+27,2,15:00,50,pass,Pass Complete,49ers,2,1,25,34,"{'Rams': 14, '49ers': 0}",9,11
+28,2,14:10,5,pass,Penalty (Offense),49ers,2,11,34,24,"{'Rams': 14, '49ers': 0}",-10,11
+29,2,14:05,9,pass,Pass Incomplete,49ers,3,11,24,24,"{'Rams': 14, '49ers': 0}",0,10
+30,2,13:56,50,run,Run,49ers,4,11,24,24,"{'Rams': 14, '49ers': 0}",0,11
+31,2,13:06,7,punt,Punt Touchback,49ers,1,10,24,20,"{'Rams': 14, '49ers': 0}",0,11
+32,2,12:59,46,run,Run,Rams,2,10,20,20,"{'Rams': 14, '49ers': 0}",0,11
+33,2,12:13,52,pass,Pass Complete,Rams,1,10,20,35,"{'Rams': 14, '49ers': 0}",15,11
+34,2,11:21,45,pass,Pass Complete (Big Play),Rams,1,10,35,67,"{'Rams': 14, '49ers': 0}",32,11
+35,2,10:36,50,run,Run,Rams,2,6,67,71,"{'Rams': 14, '49ers': 0}",4,11
+36,2,09:46,36,run,Run,Rams,1,10,71,80,"{'Rams': 14, '49ers': 0}",9,12
+37,2,09:10,46,run,Run,Rams,2,5,80,85,"{'Rams': 14, '49ers': 0}",5,11
+38,2,08:24,37,pass,Pass Complete,Rams,1,10,85,92,"{'Rams': 14, '49ers': 0}",7,11
+39,2,07:47,41,run,Run,Rams,2,6,92,96,"{'Rams': 14, '49ers': 0}",4,11
+40,2,07:06,48,pass,Pass Complete,Rams,1,10,96,25,"{'Rams': 21, '49ers': 0}",6,12
+41,2,06:18,6,pass,Pass Incomplete,49ers,2,10,25,25,"{'Rams': 21, '49ers': 0}",0,11
+42,2,06:12,6,pass,Pass Incomplete,49ers,3,10,25,25,"{'Rams': 21, '49ers': 0}",0,10
+43,2,06:06,43,run,Run,49ers,4,6,25,29,"{'Rams': 21, '49ers': 0}",4,11
+44,2,05:23,6,punt,Punt Touchback,49ers,1,10,29,20,"{'Rams': 21, '49ers': 0}",0,11
+45,2,05:17,45,pass,Sack,Rams,2,18,20,12,"{'Rams': 21, '49ers': 0}",-8,10
+46,2,04:32,53,pass,Pass Complete,Rams,3,11,12,19,"{'Rams': 21, '49ers': 0}",7,11
+47,2,03:39,36,run,Run,Rams,4,9,19,21,"{'Rams': 21, '49ers': 0}",2,11
+48,2,03:03,9,punt,Punt Touchback,Rams,1,10,21,20,"{'Rams': 21, '49ers': 0}",0,11
+49,2,02:54,46,run,Run,49ers,2,1,20,29,"{'Rams': 21, '49ers': 0}",9,11
+50,2,02:08,43,run,Run,49ers,1,10,29,34,"{'Rams': 21, '49ers': 0}",5,11
+51,2,01:25,50,pass,Pass Complete,49ers,1,10,34,50,"{'Rams': 21, '49ers': 0}",16,10
+52,2,00:35,53,pass,Pass Complete,49ers,1,10,50,64,"{'Rams': 21, '49ers': 0}",14,11
+53,3,15:00,36,run,Run,49ers,2,1,64,73,"{'Rams': 21, '49ers': 0}",9,11
+54,3,14:24,42,run,Run,49ers,1,10,73,84,"{'Rams': 21, '49ers': 0}",11,22
+55,3,13:42,36,run,Run,49ers,2,1,84,93,"{'Rams': 21, '49ers': 0}",9,10
+56,3,13:06,33,run,Run Fumble Lost,49ers,1,10,93,4,"{'Rams': 21, '49ers': 0}",3,12
+57,3,12:33,48,run,Run,Rams,2,4,4,10,"{'Rams': 21, '49ers': 0}",6,11
+58,3,11:45,37,run,Run,Rams,3,1,10,13,"{'Rams': 21, '49ers': 0}",3,11
+59,3,11:08,10,pass,Penalty (Offense),Rams,3,11,13,3,"{'Rams': 21, '49ers': 0}",-10,22
+60,3,10:58,47,pass,Pass Complete,Rams,1,10,3,20,"{'Rams': 21, '49ers': 0}",17,11
+61,3,10:11,44,run,Run,Rams,2,3,20,27,"{'Rams': 21, '49ers': 0}",7,10
+62,3,09:27,40,run,Run,Rams,3,5,27,25,"{'Rams': 21, '49ers': 0}",-2,12
+63,3,08:47,42,run,Run,Rams,4,2,25,28,"{'Rams': 21, '49ers': 0}",3,11
+64,3,08:05,35,pass,Sack,Rams,1,10,28,81,"{'Rams': 21, '49ers': 0}",-9,12
+65,3,07:30,45,run,Run,49ers,2,8,81,83,"{'Rams': 21, '49ers': 0}",2,11
+66,3,06:45,36,run,Run,49ers,3,2,83,89,"{'Rams': 21, '49ers': 0}",6,11
+67,3,06:09,8,pass,Pass Incomplete,49ers,4,2,89,89,"{'Rams': 21, '49ers': 0}",0,11
+68,3,06:01,10,pass,Pass Incomplete,49ers,1,10,89,11,"{'Rams': 21, '49ers': 0}",0,22
+69,3,05:51,49,run,Run,Rams,2,10,11,11,"{'Rams': 21, '49ers': 0}",0,11
+70,3,05:02,6,pass,Pass Incomplete,Rams,3,10,11,11,"{'Rams': 21, '49ers': 0}",0,10
+71,3,04:56,38,run,Run,Rams,4,6,11,15,"{'Rams': 21, '49ers': 0}",4,11
+72,3,04:18,9,punt,Punt Touchback,Rams,1,10,15,20,"{'Rams': 21, '49ers': 0}",0,11
+73,3,04:09,5,pass,Pass Incomplete,49ers,2,10,20,20,"{'Rams': 21, '49ers': 0}",0,11
+74,3,04:04,31,run,Penalty (Defense),49ers,2,5,20,25,"{'Rams': 21, '49ers': 0}",5,11
+75,3,03:33,39,pass,Sack,49ers,3,12,25,18,"{'Rams': 21, '49ers': 0}",-7,11
+76,3,02:54,37,pass,Pass Complete (Big Play),49ers,1,10,18,48,"{'Rams': 21, '49ers': 0}",30,10
+77,3,02:17,51,pass,Sack,49ers,2,19,48,39,"{'Rams': 21, '49ers': 0}",-9,10
+78,3,01:26,55,pass,Sack,49ers,3,22,39,36,"{'Rams': 21, '49ers': 0}",-3,11
+79,3,00:31,33,run,Run,49ers,4,16,36,42,"{'Rams': 21, '49ers': 0}",6,11
+80,4,15:00,7,punt,Punt Touchback,49ers,1,10,42,20,"{'Rams': 21, '49ers': 0}",0,11
+81,4,14:53,35,pass,Pass Complete (Big Play),Rams,1,10,20,38,"{'Rams': 21, '49ers': 0}",18,11
+82,4,14:18,8,pass,Pass Incomplete,Rams,2,10,38,38,"{'Rams': 21, '49ers': 0}",0,11
+83,4,14:10,45,run,Run,Rams,3,8,38,40,"{'Rams': 21, '49ers': 0}",2,11
+84,4,13:25,37,run,Run,Rams,4,7,40,41,"{'Rams': 21, '49ers': 0}",1,11
+85,4,12:48,6,punt,Punt Touchback,Rams,1,10,41,20,"{'Rams': 21, '49ers': 0}",0,11
+86,4,12:42,47,run,Run,49ers,1,10,20,31,"{'Rams': 21, '49ers': 0}",11,11
+87,4,11:55,42,pass,Pass Complete,49ers,1,10,31,42,"{'Rams': 21, '49ers': 0}",11,11
+88,4,11:13,45,run,Run,49ers,2,6,42,46,"{'Rams': 21, '49ers': 0}",4,10
+89,4,10:28,48,run,Run,49ers,1,10,46,52,"{'Rams': 21, '49ers': 0}",6,11
+90,4,09:40,10,pass,Penalty (Defense),49ers,1,5,52,57,"{'Rams': 21, '49ers': 0}",5,11
+91,4,09:30,7,pass,Pass Incomplete,49ers,2,5,57,57,"{'Rams': 21, '49ers': 0}",0,12
+92,4,09:23,6,pass,Pass Incomplete,49ers,3,5,57,57,"{'Rams': 21, '49ers': 0}",0,12
+93,4,09:17,10,pass,Pass Incomplete,49ers,4,5,57,57,"{'Rams': 21, '49ers': 0}",0,11
+94,4,09:07,10,kick,Field Goal Missed,49ers,1,10,57,25,"{'Rams': 21, '49ers': 0}",0,12
+95,4,08:57,7,pass,Pass Incomplete,Rams,2,10,25,25,"{'Rams': 21, '49ers': 0}",0,10
+96,4,08:50,38,run,Run,Rams,3,8,25,27,"{'Rams': 21, '49ers': 0}",2,11
+97,4,08:12,32,run,Run,Rams,4,4,27,31,"{'Rams': 21, '49ers': 0}",4,12
+98,4,07:40,5,punt,Punt Touchback,Rams,1,10,31,20,"{'Rams': 21, '49ers': 0}",0,11
+99,4,07:35,5,pass,Pass Incomplete,49ers,2,10,20,20,"{'Rams': 21, '49ers': 0}",0,11
+100,4,07:30,37,run,Run,49ers,3,8,20,22,"{'Rams': 21, '49ers': 0}",2,10
+101,4,06:53,9,pass,Pass Incomplete,49ers,4,8,22,22,"{'Rams': 21, '49ers': 0}",0,11
+102,4,06:44,10,punt,Punt Touchback,49ers,1,10,22,20,"{'Rams': 21, '49ers': 0}",0,11
+103,4,06:34,52,pass,Pass Complete,Rams,2,2,20,28,"{'Rams': 21, '49ers': 0}",8,11
+104,4,05:42,34,run,Run,Rams,1,10,28,34,"{'Rams': 21, '49ers': 0}",6,11
+105,4,05:08,10,pass,Pass Incomplete,Rams,2,10,34,34,"{'Rams': 21, '49ers': 0}",0,10
+106,4,04:58,8,pass,Pass Incomplete,Rams,3,10,34,34,"{'Rams': 21, '49ers': 0}",0,11
+107,4,04:50,47,pass,Pass Complete,Rams,4,2,34,42,"{'Rams': 21, '49ers': 0}",8,11
+108,4,04:03,42,run,Run,Rams,1,10,42,47,"{'Rams': 21, '49ers': 0}",5,11
+109,4,03:21,5,pass,Pass Incomplete,Rams,2,10,47,47,"{'Rams': 21, '49ers': 0}",0,11
+110,4,03:16,39,pass,Sack,Rams,3,13,47,44,"{'Rams': 21, '49ers': 0}",-3,10
+111,4,02:37,37,run,Run,Rams,4,10,44,47,"{'Rams': 21, '49ers': 0}",3,11
+112,4,02:00,6,punt,Punt Touchback,Rams,1,10,47,20,"{'Rams': 21, '49ers': 0}",0,11
+113,4,01:54,37,run,Run,49ers,2,6,20,24,"{'Rams': 21, '49ers': 0}",4,11
+114,4,01:17,55,pass,Pass Complete,49ers,3,6,24,24,"{'Rams': 21, '49ers': 0}",0,11
+115,4,00:22,48,pass,Pass Intercepted,49ers,1,10,24,76,"{'Rams': 21, '49ers': 0}",0,11

@@ -15,10 +15,10 @@ et les scripts puissent continuer à écrire `engine.fonction(...)`.
 
 Toutes les fonctions supposent que le répertoire courant est la racine du projet.
 """
-from Game import coach_hiring, core, draft_api, lifecycle, offseason, scenarios, season, staff, trade_api, views
+from Game import coach_hiring, modes, core, draft_api, lifecycle, offseason, scenarios, season, staff, trade_api, views
 from Game import economy, free_agency as FA, player_status as PS, player_trading as PT, presets, team_mode, trade_windows  # noqa: F401
 
-for _module in (core, views, lifecycle, offseason, draft_api, season, trade_api, scenarios, staff, coach_hiring):
+for _module in (core, views, lifecycle, offseason, draft_api, season, trade_api, scenarios, staff, coach_hiring, modes):
     for _name, _value in vars(_module).items():
         if not _name.startswith("__"):
             globals().setdefault(_name, _value)

@@ -20,7 +20,7 @@ from Game import trade_windows
 SAVE_PATH = "Game/save.json"
 BACKUP_DIR = "Game/backups"
 
-ECONOMY_VERSION = 2             # 2 = salaires et plafond calés sur la NFL (voir Game/economy.py)
+ECONOMY_VERSION = 3             # 3 = salaires calés sur les médianes de la NFL par poste (voir Game/economy.py) ; 2 = première échelle NFL
 STATUS_PATH = PS.STATUS_PATH
 
 ROSTER_LIMIT = 53
@@ -123,15 +123,34 @@ FLAGS_PATH = "Rosters/roster_flags.csv"
 
 
 def load_flags():
-    """{player_id: 'IR' | 'PS'} pour tous les joueurs de la ligue."""
-    if os.path.exists(FLAGS_PATH):
-        df = pd.read_csv(FLAGS_PATH)
+    """
+    {player_id: 'IR' | 'PS'} pour tous les joueurs de la ligue. Un statut est lié à l'équipe où il a été posé : si le joueur a changé
+    d'équipe (échange, coupe puis signature, waivers...) ou n'est plus sous contrat, le statut n'existe plus.
+    """
+    if not os.path.exists(FLAGS_PATH):
+        return {}
+    df = pd.read_csv(FLAGS_PATH)
+    if not os.path.exists("Rosters/roster_table.csv"):
         return dict(zip(df["player_id"], df["flag"]))
-    return {}
+    current = pd.read_csv("Rosters/roster_table.csv").drop_duplicates("player").set_index("player")["team"]
+    out = {}
+    for r in df.itertuples():
+        team = current.get(r.player_id)
+        if team is None or pd.isna(team):
+            continue
+        if hasattr(r, "team") and not pd.isna(r.team) and int(r.team) != int(team):
+            continue
+        out[r.player_id] = r.flag
+    return out
 
 
 def write_flags(flags):
-    pd.DataFrame({"player_id": list(flags), "flag": list(flags.values())}).to_csv(FLAGS_PATH, index=False)
+    """Enregistre les statuts avec l'équipe actuelle de chaque joueur (voir load_flags)."""
+    teams = {}
+    if os.path.exists("Rosters/roster_table.csv"):
+        teams = pd.read_csv("Rosters/roster_table.csv").drop_duplicates("player").set_index("player")["team"].to_dict()
+    rows = [{"player_id": p, "flag": f, "team": int(teams[p])} for p, f in flags.items() if p in teams] if teams else            [{"player_id": p, "flag": f, "team": -1} for p, f in flags.items()]
+    pd.DataFrame(rows, columns=["player_id", "flag", "team"]).to_csv(FLAGS_PATH, index=False)
 
 
 def load_status():
@@ -202,10 +221,11 @@ def _fmt(df):
     return out
 
 
-MAX_CARRY_RATIO = 0.10            # le report de plafond non utilisé ne dépasse pas 10 % du plafond
+MAX_CARRY_RATIO = 0.10            # le report de plafond non utilisé ne dépasse pas 10 % du plafond (votre équipe)
+AI_CARRY_RATIO = 0.05             # ...et 5 % pour les équipes IA (elles dépensent peu : sans cela elles accumuleraient des marges énormes)
 
 
-def carry_over(cap, payroll_by_index, previous_carry_names, names):
+def carry_over(cap, payroll_by_index, previous_carry_names, names, user_team=None):
     """
     Report de fin de saison : le plafond non utilisé (plafond de l'équipe - masse salariale) s'ajoute au plafond de la
     saison suivante, dans la limite de MAX_CARRY_RATIO. `cap` = plafond de base de la saison qui se termine ;
@@ -214,7 +234,8 @@ def carry_over(cap, payroll_by_index, previous_carry_names, names):
     out = {}
     for i, team in enumerate(names):
         unused = cap + float(previous_carry_names.get(team, 0.0)) - float(payroll_by_index.get(i, 0.0))
-        out[team] = float(round(min(max(0.0, unused), MAX_CARRY_RATIO * cap), -3))
+        ratio = MAX_CARRY_RATIO if team == user_team else AI_CARRY_RATIO
+        out[team] = float(round(min(max(0.0, unused), ratio * cap), -3))
     return out
 
 
@@ -247,7 +268,7 @@ def overview(save):
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring["player"])]["Offer"].sum() \
         if save["phase"] == "resign" else pay.get(ti, 0)
     return {
-        "team": save["team"], "year": save["year"], "phase": save["phase"], "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
+        "team": save["team"], "year": save["year"], "phase": save["phase"], "mode": save.get("mode") or "gm_coach", "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
         "payroll": float(pay.get(ti, 0)), "committed": float(committed),
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),

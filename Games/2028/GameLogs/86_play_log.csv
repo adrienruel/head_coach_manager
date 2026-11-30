@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,40,pass,Pass Complete (Big Play),Vikings,1,10,25,66,"{'Vikings': 0, 'Browns': 0}",41,10
+2,1,14:20,42,pass,Pass Complete (Big Play),Vikings,1,10,66,94,"{'Vikings': 0, 'Browns': 0}",28,10
+3,1,13:38,46,run,Run,Vikings,2,10,94,94,"{'Vikings': 0, 'Browns': 0}",0,11
+4,1,12:52,10,pass,Pass Incomplete,Vikings,3,10,94,94,"{'Vikings': 0, 'Browns': 0}",0,10
+5,1,12:42,38,pass,Sack,Vikings,4,16,94,88,"{'Vikings': 0, 'Browns': 0}",-6,11
+6,1,12:04,7,kick,Field Goal Good,Vikings,1,10,88,25,"{'Vikings': 3, 'Browns': 0}",0,11
+7,1,11:57,48,pass,Pass Complete,Browns,2,9,25,26,"{'Vikings': 3, 'Browns': 0}",1,11
+8,1,11:09,42,run,Run,Browns,1,10,26,35,"{'Vikings': 3, 'Browns': 0}",9,11
+9,1,10:27,39,pass,Pass Complete (Big Play),Browns,1,10,35,86,"{'Vikings': 3, 'Browns': 0}",51,11
+10,1,09:48,45,pass,Pass Complete,Browns,1,10,86,98,"{'Vikings': 3, 'Browns': 0}",12,11
+11,1,09:03,35,run,Run,Browns,1,10,98,25,"{'Vikings': 3, 'Browns': 7}",13,11
+12,1,08:28,43,pass,Pass Complete,Vikings,1,10,25,39,"{'Vikings': 3, 'Browns': 7}",14,10
+13,1,07:45,51,pass,Pass Complete,Vikings,2,3,39,46,"{'Vikings': 3, 'Browns': 7}",7,10
+14,1,06:54,37,pass,Pass Complete,Vikings,1,10,46,61,"{'Vikings': 3, 'Browns': 7}",15,12
+15,1,06:17,48,pass,Pass Complete,Vikings,1,10,61,81,"{'Vikings': 3, 'Browns': 7}",20,11
+16,1,05:29,46,run,Run,Vikings,2,5,81,86,"{'Vikings': 3, 'Browns': 7}",5,11
+17,1,04:43,44,pass,Pass Complete (Big Play),Vikings,1,10,86,25,"{'Vikings': 10, 'Browns': 7}",33,11
+18,1,03:59,6,pass,Pass Incomplete,Browns,2,10,25,25,"{'Vikings': 10, 'Browns': 7}",0,11
+19,1,03:53,36,run,Run,Browns,3,6,25,29,"{'Vikings': 10, 'Browns': 7}",4,10
+20,1,03:17,40,pass,Pass Complete,Browns,1,10,29,36,"{'Vikings': 10, 'Browns': 7}",7,12
+21,1,02:37,50,pass,Pass Complete,Browns,1,10,36,56,"{'Vikings': 10, 'Browns': 7}",20,10
+22,1,01:47,48,pass,Pass Complete,Browns,2,10,56,56,"{'Vikings': 10, 'Browns': 7}",0,11
+23,1,00:59,31,run,Run,Browns,3,6,56,60,"{'Vikings': 10, 'Browns': 7}",4,11
+24,1,00:28,10,pass,Penalty (Offense),Browns,3,16,60,50,"{'Vikings': 10, 'Browns': 7}",-10,11
+25,1,00:18,49,pass,Pass Complete,Browns,4,7,50,59,"{'Vikings': 10, 'Browns': 7}",9,11
+26,2,15:00,10,kick,Field Goal Missed,Browns,1,10,59,25,"{'Vikings': 10, 'Browns': 7}",0,11
+27,2,14:50,32,run,Run,Vikings,2,8,25,27,"{'Vikings': 10, 'Browns': 7}",2,11
+28,2,14:18,51,pass,Pass Complete,Vikings,1,10,27,37,"{'Vikings': 10, 'Browns': 7}",10,12
+29,2,13:27,37,run,Run,Vikings,2,7,37,40,"{'Vikings': 10, 'Browns': 7}",3,11
+30,2,12:50,54,pass,Pass Complete,Vikings,3,4,40,43,"{'Vikings': 10, 'Browns': 7}",3,11
+31,2,11:56,50,run,Run,Vikings,4,3,43,44,"{'Vikings': 10, 'Browns': 7}",1,12
+32,2,11:06,7,punt,Punt Touchback,Vikings,1,10,44,20,"{'Vikings': 10, 'Browns': 7}",0,12
+33,2,10:59,34,run,Run,Browns,2,4,20,26,"{'Vikings': 10, 'Browns': 7}",6,11
+34,2,10:25,54,pass,Pass Complete,Browns,1,10,26,33,"{'Vikings': 10, 'Browns': 7}",7,11
+35,2,09:31,5,pass,Pass Incomplete,Browns,2,10,33,33,"{'Vikings': 10, 'Browns': 7}",0,11
+36,2,09:26,8,pass,Pass Incomplete,Browns,3,10,33,33,"{'Vikings': 10, 'Browns': 7}",0,11
+37,2,09:18,30,run,Run,Browns,4,2,33,41,"{'Vikings': 10, 'Browns': 7}",8,11
+38,2,08:48,45,run,Run,Browns,1,10,41,44,"{'Vikings': 10, 'Browns': 7}",3,11
+39,2,08:03,53,pass,Sack,Browns,2,15,44,39,"{'Vikings': 10, 'Browns': 7}",-5,11
+40,2,07:10,5,pass,Pass Incomplete,Browns,3,15,39,39,"{'Vikings': 10, 'Browns': 7}",0,11
+41,2,07:05,31,run,Run,Browns,4,10,39,44,"{'Vikings': 10, 'Browns': 7}",5,10
+42,2,06:34,5,punt,Punt Touchback,Browns,1,10,44,20,"{'Vikings': 10, 'Browns': 7}",0,10
+43,2,06:29,37,run,Run,Vikings,2,7,20,23,"{'Vikings': 10, 'Browns': 7}",3,11
+44,2,05:52,39,pass,Pass Complete (Big Play),Vikings,1,10,23,53,"{'Vikings': 10, 'Browns': 7}",30,12
+45,2,05:13,45,pass,Pass Complete (Big Play),Vikings,1,10,53,89,"{'Vikings': 10, 'Browns': 7}",36,11
+46,2,04:28,6,pass,Pass Incomplete,Vikings,2,10,89,89,"{'Vikings': 10, 'Browns': 7}",0,10
+47,2,04:22,10,pass,Pass Incomplete,Vikings,3,10,89,89,"{'Vikings': 10, 'Browns': 7}",0,11
+48,2,04:12,44,run,Run,Vikings,4,8,89,91,"{'Vikings': 10, 'Browns': 7}",2,11
+49,2,03:28,9,kick,Field Goal Good,Vikings,1,10,91,25,"{'Vikings': 13, 'Browns': 7}",0,11
+50,2,03:19,48,pass,Pass Complete,Browns,2,3,25,32,"{'Vikings': 13, 'Browns': 7}",7,11
+51,2,02:31,36,pass,Pass Complete,Browns,1,10,32,38,"{'Vikings': 13, 'Browns': 7}",6,11
+52,2,01:55,5,pass,Pass Incomplete,Browns,2,10,38,38,"{'Vikings': 13, 'Browns': 7}",0,11
+53,2,01:50,45,run,Run,Browns,1,10,38,48,"{'Vikings': 13, 'Browns': 7}",10,10
+54,2,01:05,55,pass,Pass Intercepted,Browns,1,10,48,52,"{'Vikings': 13, 'Browns': 7}",0,11
+55,2,00:10,30,run,Run,Vikings,2,7,52,55,"{'Vikings': 13, 'Browns': 7}",3,10
+56,3,15:00,50,pass,Pass Complete (Big Play),Vikings,1,10,55,87,"{'Vikings': 13, 'Browns': 7}",32,11
+57,3,14:10,42,run,Run,Vikings,1,10,87,99,"{'Vikings': 13, 'Browns': 7}",12,11
+58,3,13:28,39,run,Run,Vikings,1,10,99,25,"{'Vikings': 20, 'Browns': 7}",4,10
+59,3,12:49,45,run,Run,Browns,2,4,25,31,"{'Vikings': 20, 'Browns': 7}",6,11
+60,3,12:04,49,pass,Pass Complete,Browns,1,10,31,37,"{'Vikings': 20, 'Browns': 7}",6,12
+61,3,11:15,5,pass,Pass Incomplete,Browns,2,10,37,37,"{'Vikings': 20, 'Browns': 7}",0,11
+62,3,11:10,32,run,Run,Browns,3,12,37,35,"{'Vikings': 20, 'Browns': 7}",-2,11
+63,3,10:38,8,pass,Pass Incomplete,Browns,4,12,35,35,"{'Vikings': 20, 'Browns': 7}",0,11
+64,3,10:30,7,punt,Punt Touchback,Browns,1,10,35,20,"{'Vikings': 20, 'Browns': 7}",0,10
+65,3,10:23,7,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Vikings': 20, 'Browns': 7}",0,11
+66,3,10:16,49,run,Run,Vikings,3,2,20,28,"{'Vikings': 20, 'Browns': 7}",8,10
+67,3,09:27,54,pass,Pass Complete,Vikings,1,10,28,45,"{'Vikings': 20, 'Browns': 7}",17,22
+68,3,08:33,41,pass,Pass Complete,Vikings,2,2,45,53,"{'Vikings': 20, 'Browns': 7}",8,11
+69,3,07:52,36,pass,Pass Complete,Vikings,1,10,53,56,"{'Vikings': 20, 'Browns': 7}",3,11
+70,3,07:16,5,pass,Pass Incomplete,Vikings,2,10,56,56,"{'Vikings': 20, 'Browns': 7}",0,11
+71,3,07:11,52,pass,Pass Complete,Vikings,1,10,56,70,"{'Vikings': 20, 'Browns': 7}",14,11
+72,3,06:19,46,run,Run,Vikings,2,11,70,69,"{'Vikings': 20, 'Browns': 7}",-1,11
+73,3,05:33,30,run,Penalty (Offense),Vikings,2,21,69,59,"{'Vikings': 20, 'Browns': 7}",-10,11
+74,3,05:03,9,pass,Pass Incomplete,Vikings,3,21,59,59,"{'Vikings': 20, 'Browns': 7}",0,11
+75,3,04:54,50,run,Run,Vikings,4,11,59,69,"{'Vikings': 20, 'Browns': 7}",10,10
+76,3,04:04,9,kick,Field Goal Missed,Vikings,1,10,69,25,"{'Vikings': 20, 'Browns': 7}",0,11
+77,3,03:55,49,run,Run,Browns,2,4,25,31,"{'Vikings': 20, 'Browns': 7}",6,11
+78,3,03:06,51,pass,Pass Complete,Browns,1,10,31,39,"{'Vikings': 20, 'Browns': 7}",8,11
+79,3,02:15,53,pass,Pass Complete,Browns,2,10,39,39,"{'Vikings': 20, 'Browns': 7}",0,10
+80,3,01:22,45,pass,Pass Complete,Browns,1,10,39,51,"{'Vikings': 20, 'Browns': 7}",12,10
+81,3,00:37,54,pass,Pass Complete,Browns,2,4,51,57,"{'Vikings': 20, 'Browns': 7}",6,11
+82,4,15:00,31,run,Run,Browns,1,10,57,65,"{'Vikings': 20, 'Browns': 7}",8,12
+83,4,14:29,48,pass,Pass Complete,Browns,1,10,65,77,"{'Vikings': 20, 'Browns': 7}",12,10
+84,4,13:41,10,pass,Penalty (Defense),Browns,1,5,77,82,"{'Vikings': 20, 'Browns': 7}",5,10
+85,4,13:31,6,pass,Pass Incomplete,Browns,2,5,82,82,"{'Vikings': 20, 'Browns': 7}",0,11
+86,4,13:25,48,pass,Pass Complete,Browns,1,10,82,89,"{'Vikings': 20, 'Browns': 7}",7,11
+87,4,12:37,35,pass,Pass Complete (Big Play),Browns,1,10,89,25,"{'Vikings': 20, 'Browns': 14}",33,10
+88,4,12:02,10,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Vikings': 20, 'Browns': 14}",0,11
+89,4,11:52,36,run,Run,Vikings,3,3,25,32,"{'Vikings': 20, 'Browns': 14}",7,11
+90,4,11:16,38,run,Run,Vikings,1,10,32,35,"{'Vikings': 20, 'Browns': 14}",3,11
+91,4,10:38,35,run,Run,Vikings,2,7,35,38,"{'Vikings': 20, 'Browns': 14}",3,11
+92,4,10:03,39,pass,Pass Complete,Vikings,3,3,38,42,"{'Vikings': 20, 'Browns': 14}",4,12
+93,4,09:24,48,pass,Pass Complete,Vikings,1,10,42,47,"{'Vikings': 20, 'Browns': 14}",5,22
+94,4,08:36,39,pass,Pass Complete (Big Play),Vikings,1,10,47,84,"{'Vikings': 20, 'Browns': 14}",37,11
+95,4,07:57,5,pass,Pass Incomplete,Vikings,2,10,84,84,"{'Vikings': 20, 'Browns': 14}",0,11
+96,4,07:52,38,pass,Pass Complete (Big Play),Vikings,1,10,84,25,"{'Vikings': 27, 'Browns': 14}",41,11
+97,4,07:14,49,run,Run,Browns,2,6,25,29,"{'Vikings': 27, 'Browns': 14}",4,11
+98,4,06:25,44,pass,Pass Complete,Browns,1,10,29,39,"{'Vikings': 27, 'Browns': 14}",10,11
+99,4,05:41,40,run,Run Fumble Lost,Browns,1,10,39,55,"{'Vikings': 27, 'Browns': 14}",6,11
+100,4,05:01,5,pass,Penalty (Offense),Vikings,1,20,55,45,"{'Vikings': 27, 'Browns': 14}",-10,11
+101,4,04:56,8,pass,Pass Incomplete,Vikings,2,20,45,45,"{'Vikings': 27, 'Browns': 14}",0,11
+102,4,04:48,48,run,Run,Vikings,3,19,45,46,"{'Vikings': 27, 'Browns': 14}",1,11
+103,4,04:00,45,pass,Pass Complete (Big Play),Vikings,1,10,46,87,"{'Vikings': 27, 'Browns': 14}",41,10
+104,4,03:15,31,run,Run,Vikings,2,10,87,87,"{'Vikings': 27, 'Browns': 14}",0,11
+105,4,02:44,9,pass,Pass Incomplete,Vikings,3,10,87,87,"{'Vikings': 27, 'Browns': 14}",0,10
+106,4,02:35,8,pass,Pass Incomplete,Vikings,4,10,87,87,"{'Vikings': 27, 'Browns': 14}",0,10
+107,4,02:27,9,kick,Field Goal Good,Vikings,1,10,87,25,"{'Vikings': 30, 'Browns': 14}",0,11
+108,4,02:18,51,pass,Pass Complete,Browns,2,7,25,28,"{'Vikings': 30, 'Browns': 14}",3,11
+109,4,01:27,43,run,Run,Browns,1,10,28,37,"{'Vikings': 30, 'Browns': 14}",9,11
+110,4,00:44,35,pass,Pass Complete,Browns,2,1,37,46,"{'Vikings': 30, 'Browns': 14}",9,11
+111,4,00:09,40,pass,Sack,Browns,3,4,46,43,"{'Vikings': 30, 'Browns': 14}",-3,11

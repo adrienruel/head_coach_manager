@@ -1,0 +1,110 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,37,pass,Pass Complete,Cardinals,1,10,25,41,"{'Cardinals': 0, 'Broncos': 0}",16,11
+2,1,14:23,35,pass,Pass Complete,Cardinals,2,6,41,45,"{'Cardinals': 0, 'Broncos': 0}",4,10
+3,1,13:48,37,pass,Pass Complete,Cardinals,1,10,45,55,"{'Cardinals': 0, 'Broncos': 0}",10,11
+4,1,13:11,6,pass,Penalty (Offense),Cardinals,1,20,55,45,"{'Cardinals': 0, 'Broncos': 0}",-10,10
+5,1,13:05,35,run,Run,Cardinals,2,17,45,48,"{'Cardinals': 0, 'Broncos': 0}",3,11
+6,1,12:30,50,run,Run,Cardinals,3,14,48,51,"{'Cardinals': 0, 'Broncos': 0}",3,11
+7,1,11:40,32,run,Run,Cardinals,4,14,51,51,"{'Cardinals': 0, 'Broncos': 0}",0,10
+8,1,11:08,5,punt,Punt Touchback,Cardinals,1,10,51,20,"{'Cardinals': 0, 'Broncos': 0}",0,11
+9,1,11:03,37,run,Run,Broncos,2,1,20,29,"{'Cardinals': 0, 'Broncos': 0}",9,11
+10,1,10:26,41,run,Penalty (Offense),Broncos,2,11,29,19,"{'Cardinals': 0, 'Broncos': 0}",-10,12
+11,1,09:45,36,pass,Sack,Broncos,3,14,19,16,"{'Cardinals': 0, 'Broncos': 0}",-3,10
+12,1,09:09,6,pass,Pass Incomplete,Broncos,4,14,16,16,"{'Cardinals': 0, 'Broncos': 0}",0,10
+13,1,09:03,10,punt,Punt Touchback,Broncos,1,10,16,20,"{'Cardinals': 0, 'Broncos': 0}",0,11
+14,1,08:53,53,pass,Sack,Cardinals,2,15,20,15,"{'Cardinals': 0, 'Broncos': 0}",-5,10
+15,1,08:00,49,run,Run,Cardinals,3,9,15,21,"{'Cardinals': 0, 'Broncos': 0}",6,11
+16,1,07:11,8,pass,Pass Incomplete,Cardinals,4,9,21,21,"{'Cardinals': 0, 'Broncos': 0}",0,11
+17,1,07:03,10,punt,Punt landed at 84,Cardinals,1,10,21,16,"{'Cardinals': 0, 'Broncos': 0}",0,11
+18,1,06:53,46,run,Run,Broncos,2,2,16,24,"{'Cardinals': 0, 'Broncos': 0}",8,10
+19,1,06:07,10,pass,Pass Incomplete,Broncos,3,2,24,24,"{'Cardinals': 0, 'Broncos': 0}",0,12
+20,1,05:57,54,pass,Pass Complete,Broncos,1,10,24,38,"{'Cardinals': 0, 'Broncos': 0}",14,22
+21,1,05:03,48,pass,Pass Complete,Broncos,1,10,38,50,"{'Cardinals': 0, 'Broncos': 0}",12,11
+22,1,04:15,48,pass,Sack,Broncos,2,18,50,42,"{'Cardinals': 0, 'Broncos': 0}",-8,10
+23,1,03:27,39,pass,Pass Complete,Broncos,3,15,42,45,"{'Cardinals': 0, 'Broncos': 0}",3,10
+24,1,02:48,41,pass,Pass Complete,Broncos,4,4,45,56,"{'Cardinals': 0, 'Broncos': 0}",11,11
+25,1,02:07,5,kick,Field Goal Good,Broncos,1,10,56,25,"{'Cardinals': 0, 'Broncos': 3}",0,12
+26,1,02:02,49,pass,Sack,Cardinals,2,18,25,17,"{'Cardinals': 0, 'Broncos': 3}",-8,11
+27,1,01:13,6,pass,Pass Incomplete,Cardinals,3,18,17,17,"{'Cardinals': 0, 'Broncos': 3}",0,11
+28,1,01:07,55,pass,Sack,Cardinals,4,24,17,11,"{'Cardinals': 0, 'Broncos': 3}",-6,11
+29,1,00:12,6,punt,Punt landed at 78,Cardinals,1,10,11,22,"{'Cardinals': 0, 'Broncos': 3}",0,11
+30,1,00:06,6,pass,Pass Incomplete,Broncos,2,10,22,22,"{'Cardinals': 0, 'Broncos': 3}",0,10
+31,2,15:00,38,pass,Pass Complete,Broncos,3,9,22,23,"{'Cardinals': 0, 'Broncos': 3}",1,11
+32,2,14:22,10,pass,Pass Incomplete,Broncos,4,9,23,23,"{'Cardinals': 0, 'Broncos': 3}",0,12
+33,2,14:12,8,punt,Punt Touchback,Broncos,1,10,23,20,"{'Cardinals': 0, 'Broncos': 3}",0,12
+34,2,14:04,48,pass,Pass Complete,Cardinals,2,4,20,26,"{'Cardinals': 0, 'Broncos': 3}",6,11
+35,2,13:16,36,run,Run,Cardinals,3,2,26,28,"{'Cardinals': 0, 'Broncos': 3}",2,12
+36,2,12:40,42,run,Run,Cardinals,1,10,28,32,"{'Cardinals': 0, 'Broncos': 3}",4,22
+37,2,11:58,35,run,Run,Cardinals,2,7,32,35,"{'Cardinals': 0, 'Broncos': 3}",3,11
+38,2,11:23,5,pass,Pass Incomplete,Cardinals,3,7,35,35,"{'Cardinals': 0, 'Broncos': 3}",0,11
+39,2,11:18,41,pass,Pass Complete,Cardinals,4,2,35,40,"{'Cardinals': 0, 'Broncos': 3}",5,11
+40,2,10:37,47,pass,Pass Complete,Cardinals,1,10,40,51,"{'Cardinals': 0, 'Broncos': 3}",11,11
+41,2,09:50,47,pass,Pass Complete (Big Play),Cardinals,1,10,51,93,"{'Cardinals': 0, 'Broncos': 3}",42,11
+42,2,09:03,36,run,Run,Cardinals,1,10,93,25,"{'Cardinals': 7, 'Broncos': 3}",8,11
+43,2,08:27,7,pass,Penalty (Offense),Broncos,1,20,25,15,"{'Cardinals': 7, 'Broncos': 3}",-10,10
+44,2,08:20,9,pass,Penalty (Defense),Broncos,1,15,15,20,"{'Cardinals': 7, 'Broncos': 3}",5,11
+45,2,08:11,33,run,Run,Broncos,2,13,20,22,"{'Cardinals': 7, 'Broncos': 3}",2,10
+46,2,07:38,42,run,Penalty (Offense),Broncos,2,23,22,12,"{'Cardinals': 7, 'Broncos': 3}",-10,11
+47,2,06:56,38,pass,Pass Complete (Big Play),Broncos,1,10,12,56,"{'Cardinals': 7, 'Broncos': 3}",44,10
+48,2,06:18,49,pass,Pass Complete,Broncos,2,3,56,63,"{'Cardinals': 7, 'Broncos': 3}",7,11
+49,2,05:29,41,pass,Pass Complete,Broncos,1,10,63,70,"{'Cardinals': 7, 'Broncos': 3}",7,11
+50,2,04:48,5,pass,Penalty (Defense),Broncos,1,5,70,75,"{'Cardinals': 7, 'Broncos': 3}",5,11
+51,2,04:43,46,pass,Pass Complete,Broncos,1,10,75,80,"{'Cardinals': 7, 'Broncos': 3}",5,11
+52,2,03:57,39,run,Run,Broncos,2,1,80,89,"{'Cardinals': 7, 'Broncos': 3}",9,11
+53,2,03:18,40,pass,Pass Complete,Broncos,1,10,89,99,"{'Cardinals': 7, 'Broncos': 3}",10,11
+54,2,02:38,49,run,Penalty (Offense),Broncos,1,20,99,89,"{'Cardinals': 7, 'Broncos': 3}",-10,11
+55,2,01:49,35,run,Run,Broncos,2,16,89,93,"{'Cardinals': 7, 'Broncos': 3}",4,10
+56,2,01:14,7,pass,Pass Incomplete,Broncos,3,16,93,93,"{'Cardinals': 7, 'Broncos': 3}",0,11
+57,2,01:07,33,run,Penalty (Defense),Broncos,3,11,93,98,"{'Cardinals': 7, 'Broncos': 3}",5,11
+58,2,00:34,48,run,Run,Broncos,1,10,98,25,"{'Cardinals': 7, 'Broncos': 10}",5,10
+59,3,15:00,37,run,Run,Cardinals,2,1,25,34,"{'Cardinals': 7, 'Broncos': 10}",9,11
+60,3,14:23,36,run,Run,Cardinals,1,10,34,41,"{'Cardinals': 7, 'Broncos': 10}",7,22
+61,3,13:47,10,pass,Pass Incomplete,Cardinals,2,10,41,41,"{'Cardinals': 7, 'Broncos': 10}",0,11
+62,3,13:37,37,run,Run,Cardinals,3,12,41,39,"{'Cardinals': 7, 'Broncos': 10}",-2,11
+63,3,13:00,46,pass,Pass Complete,Cardinals,4,4,39,47,"{'Cardinals': 7, 'Broncos': 10}",8,10
+64,3,12:14,7,punt,Punt Touchback,Cardinals,1,10,47,20,"{'Cardinals': 7, 'Broncos': 10}",0,11
+65,3,12:07,43,run,Run,Broncos,2,8,20,22,"{'Cardinals': 7, 'Broncos': 10}",2,10
+66,3,11:24,9,pass,Pass Incomplete,Broncos,3,8,22,22,"{'Cardinals': 7, 'Broncos': 10}",0,12
+67,3,11:15,44,run,Run,Broncos,1,10,22,30,"{'Cardinals': 7, 'Broncos': 10}",8,11
+68,3,10:31,34,run,Run,Broncos,2,10,30,30,"{'Cardinals': 7, 'Broncos': 10}",0,10
+69,3,09:57,53,pass,Pass Complete,Broncos,1,10,30,42,"{'Cardinals': 7, 'Broncos': 10}",12,10
+70,3,09:04,35,pass,Pass Complete,Broncos,1,10,42,53,"{'Cardinals': 7, 'Broncos': 10}",11,11
+71,3,08:29,6,pass,Penalty (Offense),Broncos,1,20,53,43,"{'Cardinals': 7, 'Broncos': 10}",-10,11
+72,3,08:23,40,run,Run,Broncos,2,12,43,51,"{'Cardinals': 7, 'Broncos': 10}",8,11
+73,3,07:43,9,pass,Pass Incomplete,Broncos,3,12,51,51,"{'Cardinals': 7, 'Broncos': 10}",0,11
+74,3,07:34,48,run,Run,Broncos,4,8,51,55,"{'Cardinals': 7, 'Broncos': 10}",4,11
+75,3,06:46,9,kick,Field Goal Good,Broncos,1,10,55,25,"{'Cardinals': 7, 'Broncos': 13}",0,11
+76,3,06:37,49,run,Run,Cardinals,2,4,25,31,"{'Cardinals': 7, 'Broncos': 13}",6,10
+77,3,05:48,37,pass,Pass Complete,Cardinals,1,10,31,40,"{'Cardinals': 7, 'Broncos': 13}",9,11
+78,3,05:11,38,run,Run,Cardinals,2,6,40,44,"{'Cardinals': 7, 'Broncos': 13}",4,11
+79,3,04:33,49,pass,Pass Complete,Cardinals,1,10,44,55,"{'Cardinals': 7, 'Broncos': 13}",11,11
+80,3,03:44,41,run,Run Fumble Lost,Cardinals,1,10,55,38,"{'Cardinals': 7, 'Broncos': 13}",7,10
+81,3,03:03,53,pass,Pass Complete,Broncos,1,10,38,52,"{'Cardinals': 7, 'Broncos': 13}",14,10
+82,3,02:10,41,run,Run,Broncos,2,9,52,53,"{'Cardinals': 7, 'Broncos': 13}",1,10
+83,3,01:29,46,pass,Pass Complete (Big Play),Broncos,1,10,53,98,"{'Cardinals': 7, 'Broncos': 13}",45,11
+84,3,00:43,55,pass,Pass Complete,Broncos,1,10,98,25,"{'Cardinals': 7, 'Broncos': 20}",13,10
+85,4,15:00,6,pass,Penalty (Defense),Cardinals,1,5,25,30,"{'Cardinals': 7, 'Broncos': 20}",5,11
+86,4,14:54,34,run,Run,Cardinals,2,1,30,34,"{'Cardinals': 7, 'Broncos': 20}",4,11
+87,4,14:20,55,pass,Pass Complete,Cardinals,1,10,34,51,"{'Cardinals': 7, 'Broncos': 20}",17,11
+88,4,13:25,51,pass,Sack,Cardinals,2,17,51,44,"{'Cardinals': 7, 'Broncos': 20}",-7,11
+89,4,12:34,39,run,Run,Cardinals,3,11,44,50,"{'Cardinals': 7, 'Broncos': 20}",6,11
+90,4,11:55,6,pass,Pass Incomplete,Cardinals,4,11,50,50,"{'Cardinals': 7, 'Broncos': 20}",0,11
+91,4,11:49,10,punt,Punt Touchback,Cardinals,1,10,50,20,"{'Cardinals': 7, 'Broncos': 20}",0,11
+92,4,11:39,37,pass,Sack,Broncos,2,13,20,17,"{'Cardinals': 7, 'Broncos': 20}",-3,11
+93,4,11:02,47,pass,Sack,Broncos,3,19,17,11,"{'Cardinals': 7, 'Broncos': 20}",-6,11
+94,4,10:15,32,run,Run,Broncos,4,19,11,11,"{'Cardinals': 7, 'Broncos': 20}",0,11
+95,4,09:43,6,punt,Punt landed at 97,Broncos,1,10,11,3,"{'Cardinals': 7, 'Broncos': 20}",0,10
+96,4,09:37,36,run,Penalty (Defense),Cardinals,1,5,3,8,"{'Cardinals': 7, 'Broncos': 20}",5,11
+97,4,09:01,30,run,Run,Cardinals,2,7,8,6,"{'Cardinals': 7, 'Broncos': 20}",-2,12
+98,4,08:31,50,pass,Sack,Cardinals,1,10,6,25,"{'Cardinals': 7, 'Broncos': 22}",-7,11
+99,4,07:41,48,pass,Pass Complete,Broncos,1,10,25,35,"{'Cardinals': 7, 'Broncos': 22}",10,11
+100,4,06:53,51,pass,Pass Complete,Broncos,2,6,35,39,"{'Cardinals': 7, 'Broncos': 22}",4,11
+101,4,06:02,34,run,Run,Broncos,3,6,39,39,"{'Cardinals': 7, 'Broncos': 22}",0,12
+102,4,05:28,46,pass,Pass Complete,Broncos,1,10,39,57,"{'Cardinals': 7, 'Broncos': 22}",18,11
+103,4,04:42,35,pass,Pass Complete (Big Play),Broncos,1,10,57,25,"{'Cardinals': 7, 'Broncos': 29}",52,10
+104,4,04:07,55,pass,Pass Complete,Cardinals,2,4,25,31,"{'Cardinals': 7, 'Broncos': 29}",6,11
+105,4,03:12,53,pass,Pass Complete,Cardinals,1,10,31,46,"{'Cardinals': 7, 'Broncos': 29}",15,11
+106,4,02:19,48,pass,Pass Complete,Cardinals,1,10,46,61,"{'Cardinals': 7, 'Broncos': 29}",15,11
+107,4,01:31,45,pass,Pass Complete,Cardinals,2,1,61,70,"{'Cardinals': 7, 'Broncos': 29}",9,10
+108,4,00:46,43,run,Run,Cardinals,1,10,70,78,"{'Cardinals': 7, 'Broncos': 29}",8,22
+109,4,00:03,39,pass,Sack,Cardinals,2,19,78,69,"{'Cardinals': 7, 'Broncos': 29}",-9,10

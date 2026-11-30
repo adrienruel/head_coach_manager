@@ -1,0 +1,101 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,47,run,Run,Falcons,2,4,25,31,"{'Falcons': 0, 'Bears': 0}",6,11
+2,1,14:13,42,run,Run,Falcons,3,1,31,34,"{'Falcons': 0, 'Bears': 0}",3,11
+3,1,13:31,45,run,Run,Falcons,1,10,34,40,"{'Falcons': 0, 'Bears': 0}",6,12
+4,1,12:46,36,pass,Pass Complete (Big Play),Falcons,1,10,40,65,"{'Falcons': 0, 'Bears': 0}",25,11
+5,1,12:10,35,run,Run,Falcons,2,3,65,72,"{'Falcons': 0, 'Bears': 0}",7,11
+6,1,11:35,10,pass,Pass Incomplete,Falcons,3,3,72,72,"{'Falcons': 0, 'Bears': 0}",0,22
+7,1,11:25,40,run,Run,Falcons,1,10,72,76,"{'Falcons': 0, 'Bears': 0}",4,11
+8,1,10:45,40,pass,Pass Complete (Big Play),Falcons,1,10,76,25,"{'Falcons': 7, 'Bears': 0}",33,11
+9,1,10:05,38,pass,Pass Complete,Bears,2,9,25,26,"{'Falcons': 7, 'Bears': 0}",1,11
+10,1,09:27,30,run,Run,Bears,3,3,26,32,"{'Falcons': 7, 'Bears': 0}",6,11
+11,1,08:57,35,pass,Pass Complete (Big Play),Bears,1,10,32,58,"{'Falcons': 7, 'Bears': 0}",26,11
+12,1,08:22,6,pass,Pass Incomplete,Bears,2,10,58,58,"{'Falcons': 7, 'Bears': 0}",0,10
+13,1,08:16,47,run,Run,Bears,3,10,58,58,"{'Falcons': 7, 'Bears': 0}",0,11
+14,1,07:29,39,run,Run,Bears,4,4,58,64,"{'Falcons': 7, 'Bears': 0}",6,11
+15,1,06:50,10,kick,Field Goal Good,Bears,1,10,64,25,"{'Falcons': 7, 'Bears': 3}",0,12
+16,1,06:40,8,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Falcons': 7, 'Bears': 3}",0,11
+17,1,06:32,34,run,Run,Falcons,3,8,25,27,"{'Falcons': 7, 'Bears': 3}",2,10
+18,1,05:58,40,run,Run Fumble Lost,Falcons,1,10,27,66,"{'Falcons': 7, 'Bears': 3}",7,11
+19,1,05:18,36,pass,Pass Complete,Bears,1,10,66,78,"{'Falcons': 7, 'Bears': 3}",12,11
+20,1,04:42,37,run,Run,Bears,2,4,78,84,"{'Falcons': 7, 'Bears': 3}",6,11
+21,1,04:05,39,pass,Pass Complete (Big Play),Bears,1,10,84,25,"{'Falcons': 7, 'Bears': 10}",28,11
+22,1,03:26,36,pass,Pass Complete,Falcons,2,8,25,27,"{'Falcons': 7, 'Bears': 10}",2,11
+23,1,02:50,38,pass,Pass Complete,Falcons,1,10,27,35,"{'Falcons': 7, 'Bears': 10}",8,11
+24,1,02:12,44,run,Run,Falcons,2,10,35,35,"{'Falcons': 7, 'Bears': 10}",0,11
+25,1,01:28,47,run,Run,Falcons,3,2,35,43,"{'Falcons': 7, 'Bears': 10}",8,11
+26,1,00:41,46,pass,Pass Complete (Big Play),Falcons,1,10,43,71,"{'Falcons': 7, 'Bears': 10}",28,11
+27,2,15:00,10,pass,Pass Incomplete,Falcons,2,10,71,71,"{'Falcons': 7, 'Bears': 10}",0,10
+28,2,14:50,38,run,Run,Falcons,3,6,71,75,"{'Falcons': 7, 'Bears': 10}",4,10
+29,2,14:12,9,pass,Penalty (Offense),Falcons,3,16,75,65,"{'Falcons': 7, 'Bears': 10}",-10,11
+30,2,14:03,45,run,Penalty (Defense),Falcons,3,11,65,70,"{'Falcons': 7, 'Bears': 10}",5,11
+31,2,13:18,39,pass,Pass Complete,Falcons,4,2,70,79,"{'Falcons': 7, 'Bears': 10}",9,11
+32,2,12:39,30,run,Run,Falcons,1,10,79,86,"{'Falcons': 7, 'Bears': 10}",7,11
+33,2,12:09,53,pass,Pass Complete (Big Play),Falcons,1,10,86,25,"{'Falcons': 14, 'Bears': 10}",37,11
+34,2,11:16,41,run,Run,Bears,2,10,25,25,"{'Falcons': 14, 'Bears': 10}",0,10
+35,2,10:35,54,pass,Pass Complete,Bears,3,10,25,25,"{'Falcons': 14, 'Bears': 10}",0,11
+36,2,09:41,49,pass,Pass Complete,Bears,1,10,25,37,"{'Falcons': 14, 'Bears': 10}",12,11
+37,2,08:52,35,pass,Pass Intercepted,Bears,1,10,37,63,"{'Falcons': 14, 'Bears': 10}",0,11
+38,2,08:17,38,pass,Pass Complete,Falcons,2,9,63,64,"{'Falcons': 14, 'Bears': 10}",1,10
+39,2,07:39,35,pass,Pass Complete,Falcons,1,10,64,75,"{'Falcons': 14, 'Bears': 10}",11,12
+40,2,07:04,44,pass,Pass Complete (Big Play),Falcons,1,10,75,25,"{'Falcons': 21, 'Bears': 10}",36,10
+41,2,06:20,32,run,Run,Bears,2,7,25,28,"{'Falcons': 21, 'Bears': 10}",3,10
+42,2,05:48,46,run,Run,Bears,3,3,28,32,"{'Falcons': 21, 'Bears': 10}",4,11
+43,2,05:02,30,run,Penalty (Offense),Bears,3,13,32,22,"{'Falcons': 21, 'Bears': 10}",-10,12
+44,2,04:32,46,pass,Pass Intercepted,Bears,1,10,22,78,"{'Falcons': 21, 'Bears': 10}",0,11
+45,2,03:46,36,pass,Sack,Falcons,2,17,78,71,"{'Falcons': 21, 'Bears': 10}",-7,11
+46,2,03:10,54,pass,Pass Complete,Falcons,3,10,71,78,"{'Falcons': 21, 'Bears': 10}",7,11
+47,2,02:16,49,run,Run,Falcons,4,1,78,87,"{'Falcons': 21, 'Bears': 10}",9,11
+48,2,01:27,49,pass,Pass Complete,Falcons,1,10,87,96,"{'Falcons': 21, 'Bears': 10}",9,11
+49,2,00:38,41,run,Run,Falcons,1,10,96,25,"{'Falcons': 28, 'Bears': 10}",8,10
+50,3,15:00,46,pass,Pass Complete,Bears,2,1,25,34,"{'Falcons': 28, 'Bears': 10}",9,10
+51,3,14:14,30,run,Run,Bears,1,10,34,41,"{'Falcons': 28, 'Bears': 10}",7,11
+52,3,13:44,52,pass,Pass Complete,Bears,2,1,41,50,"{'Falcons': 28, 'Bears': 10}",9,11
+53,3,12:52,38,pass,Pass Complete,Bears,1,10,50,60,"{'Falcons': 28, 'Bears': 10}",10,12
+54,3,12:14,42,pass,Pass Complete,Bears,2,5,60,65,"{'Falcons': 28, 'Bears': 10}",5,10
+55,3,11:32,10,pass,Pass Incomplete,Bears,3,5,65,65,"{'Falcons': 28, 'Bears': 10}",0,12
+56,3,11:22,43,pass,Pass Complete (Big Play),Bears,1,10,65,97,"{'Falcons': 28, 'Bears': 10}",32,11
+57,3,10:39,49,pass,Pass Complete,Bears,1,10,97,25,"{'Falcons': 28, 'Bears': 17}",6,11
+58,3,09:50,37,pass,Pass Complete (Big Play),Falcons,1,10,25,71,"{'Falcons': 28, 'Bears': 17}",46,11
+59,3,09:13,46,pass,Pass Complete,Falcons,2,7,71,74,"{'Falcons': 28, 'Bears': 17}",3,11
+60,3,08:27,41,run,Run,Falcons,3,1,74,80,"{'Falcons': 28, 'Bears': 17}",6,11
+61,3,07:46,10,pass,Pass Incomplete,Falcons,4,1,80,80,"{'Falcons': 28, 'Bears': 17}",0,11
+62,3,07:36,7,pass,Pass Incomplete,Falcons,1,10,80,20,"{'Falcons': 28, 'Bears': 17}",0,22
+63,3,07:29,45,pass,Sack,Bears,2,17,20,13,"{'Falcons': 28, 'Bears': 17}",-7,11
+64,3,06:44,30,run,Run,Bears,3,8,13,22,"{'Falcons': 28, 'Bears': 17}",9,10
+65,3,06:14,47,pass,Sack,Bears,4,13,22,17,"{'Falcons': 28, 'Bears': 17}",-5,11
+66,3,05:27,9,punt,Punt landed at 94,Bears,1,10,17,6,"{'Falcons': 28, 'Bears': 17}",0,10
+67,3,05:18,35,run,Run,Falcons,2,2,6,14,"{'Falcons': 28, 'Bears': 17}",8,11
+68,3,04:43,53,pass,Pass Complete,Falcons,3,2,14,14,"{'Falcons': 28, 'Bears': 17}",0,11
+69,3,03:50,5,pass,Penalty (Offense),Falcons,3,12,14,4,"{'Falcons': 28, 'Bears': 17}",-10,22
+70,3,03:45,40,run,Run,Falcons,4,5,4,11,"{'Falcons': 28, 'Bears': 17}",7,10
+71,3,03:05,9,punt,Punt Touchback,Falcons,1,10,11,20,"{'Falcons': 28, 'Bears': 17}",0,11
+72,3,02:56,54,pass,Pass Complete,Bears,2,7,20,23,"{'Falcons': 28, 'Bears': 17}",3,10
+73,3,02:02,7,pass,Pass Incomplete,Bears,3,7,23,23,"{'Falcons': 28, 'Bears': 17}",0,11
+74,3,01:55,30,run,Run,Bears,1,10,23,30,"{'Falcons': 28, 'Bears': 17}",7,11
+75,3,01:25,42,run,Run,Bears,2,4,30,36,"{'Falcons': 28, 'Bears': 17}",6,11
+76,3,00:43,39,run,Run,Bears,1,10,36,45,"{'Falcons': 28, 'Bears': 17}",9,11
+77,3,00:04,45,pass,Sack,Bears,2,14,45,41,"{'Falcons': 28, 'Bears': 17}",-4,11
+78,4,15:00,46,run,Run,Bears,3,10,41,45,"{'Falcons': 28, 'Bears': 17}",4,10
+79,4,14:14,51,pass,Pass Complete (Big Play),Bears,1,10,45,75,"{'Falcons': 28, 'Bears': 17}",30,11
+80,4,13:23,46,run,Run,Bears,2,8,75,77,"{'Falcons': 28, 'Bears': 17}",2,11
+81,4,12:37,50,run,Run,Bears,3,2,77,83,"{'Falcons': 28, 'Bears': 17}",6,11
+82,4,11:47,9,pass,Pass Incomplete,Bears,4,2,83,83,"{'Falcons': 28, 'Bears': 17}",0,12
+83,4,11:38,7,pass,Pass Incomplete,Bears,1,10,83,17,"{'Falcons': 28, 'Bears': 17}",0,12
+84,4,11:31,54,pass,Pass Complete,Falcons,2,6,17,21,"{'Falcons': 28, 'Bears': 17}",4,11
+85,4,10:37,52,pass,Pass Complete,Falcons,1,10,21,38,"{'Falcons': 28, 'Bears': 17}",17,12
+86,4,09:45,40,run,Run,Falcons,2,5,38,43,"{'Falcons': 28, 'Bears': 17}",5,10
+87,4,09:05,49,run,Run,Falcons,1,10,43,48,"{'Falcons': 28, 'Bears': 17}",5,11
+88,4,08:16,47,pass,Pass Complete,Falcons,2,5,48,53,"{'Falcons': 28, 'Bears': 17}",5,11
+89,4,07:29,47,run,Run,Falcons,1,10,53,64,"{'Falcons': 28, 'Bears': 17}",11,11
+90,4,06:42,39,pass,Pass Complete,Falcons,2,3,64,71,"{'Falcons': 28, 'Bears': 17}",7,10
+91,4,06:03,45,run,Run,Falcons,1,10,71,81,"{'Falcons': 28, 'Bears': 17}",10,11
+92,4,05:18,46,run,Penalty (Defense),Falcons,1,5,81,86,"{'Falcons': 28, 'Bears': 17}",5,11
+93,4,04:32,52,pass,Pass Complete,Falcons,1,10,86,25,"{'Falcons': 35, 'Bears': 17}",17,12
+94,4,03:40,45,pass,Pass Complete,Bears,2,4,25,31,"{'Falcons': 35, 'Bears': 17}",6,11
+95,4,02:55,38,run,Run,Bears,1,10,31,37,"{'Falcons': 35, 'Bears': 17}",6,12
+96,4,02:17,33,run,Run,Bears,2,7,37,40,"{'Falcons': 35, 'Bears': 17}",3,10
+97,4,01:44,39,run,Run,Bears,3,1,40,46,"{'Falcons': 35, 'Bears': 17}",6,11
+98,4,01:05,33,run,Run,Bears,1,10,46,57,"{'Falcons': 35, 'Bears': 17}",11,22
+99,4,00:32,8,pass,Pass Incomplete,Bears,2,10,57,57,"{'Falcons': 35, 'Bears': 17}",0,11
+100,4,00:24,43,run,Run,Bears,3,3,57,64,"{'Falcons': 35, 'Bears': 17}",7,11

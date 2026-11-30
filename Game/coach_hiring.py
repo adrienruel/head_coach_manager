@@ -14,6 +14,7 @@ from Coaches import scout_model as SP
 from Game.core import teams_info, write_save
 
 COACHES, TEAM_COACHES, SCOUTS = "Coaches/coaches.csv", "Coaches/team_coaches.csv", "Coaches/scouts.csv"
+PHYSIOS = "Coaches/physios.csv"
 MAX_BIDS_PER_ROLE = 3
 DEFAULT_YEARS = 3
 
@@ -21,9 +22,11 @@ DEFAULT_YEARS = 3
 def load_all(year):
     """(coachs, staffs) avec les salaires manquants calculés d'après la note du coach pour son poste."""
     coaches = M.upgrade_frame(pd.read_csv(COACHES))
-    if os.path.exists(SCOUTS):
-        scouts = pd.read_csv(SCOUTS)
-        coaches = pd.concat([coaches, scouts], ignore_index=True) if len(scouts) else coaches       # scouts : mêmes identifiants, notes d'évaluation
+    for extra in (SCOUTS, PHYSIOS):                                 # scouts et physios : mêmes identifiants et champs d'embauche
+        if os.path.exists(extra):
+            more = pd.read_csv(extra)
+            if "coach_id" in more.columns and len(more):
+                coaches = pd.concat([coaches, more], ignore_index=True)
     tc = pd.read_csv(TEAM_COACHES)
     if "salary" not in tc.columns:
         tc["salary"] = np.nan
@@ -36,6 +39,13 @@ def load_all(year):
             tc.at[i, "salary"] = M.ask_salary(rating, tc.at[i, "Position"], year)
         tc.to_csv(TEAM_COACHES, index=False)
     return coaches, tc
+
+
+def budget_of(save):
+    """Budget du staff de votre équipe : base x popularité (recettes) - indemnités de départ de la saison."""
+    from Game import career
+    pop = (save.get("finance") or {}).get("popularity", career.START_POPULARITY)
+    return float(M.staff_budget(int(save["year"])) * career.staff_budget_multiplier(pop) - float(save.get("staff_severance", 0.0)))
 
 
 def staffs_of(tc):
@@ -55,6 +65,11 @@ def appeals(year):
     games = (st["Wins"] + st["Losses"] + st["Ties"]).replace(0, 1)
     pct = ((st["Wins"] + 0.5 * st["Ties"]) / games).rank(pct=True)
     return dict(zip(st["Team"], pct))
+
+
+def physio_fields(c):
+    """Champs d'un physio pour l'interface."""
+    return {"kind": "physio", "physio": {k: int(c[k]) for k in SP.PHYSIO_WEIGHTS}}
 
 
 def scout_fields(c):
@@ -94,10 +109,12 @@ def ensure_scouts(year, pool_size=80):
         create_coaches.generate_scouts(pool_size)
         changed = True
     _, tc = load_all(year)
-    teams = [t for t in teams_info()["Team"].tolist() if not ((tc["Team"] == t) & (tc["Position"] == "SCOUT")).any()]
-    if teams:
-        fill_vacancies(year, teams, np.random.default_rng(), roles=["SCOUT"])
-        changed = True
+    for role in ("SCOUT", "PHYSIO"):
+        teams = [t for t in teams_info()["Team"].tolist() if not ((tc["Team"] == t) & (tc["Position"] == role)).any()]
+        if teams:
+            fill_vacancies(year, teams, np.random.default_rng(), roles=[role])
+            _, tc = load_all(year)
+            changed = True
     if changed:
         refresh_scouting(year, reevaluate=os.path.exists("Teams/team_players_evaluation.csv"))
     return changed
@@ -236,6 +253,10 @@ def candidates(save, role, search=None, limit=40):
     ap = appeals(year).get(team, 0.5)
     m = _market(save)
     mine = m["bids"].get(role, {})
+    former = set()
+    if os.path.exists("Coaches/expired.csv"):
+        ex = pd.read_csv("Coaches/expired.csv")
+        former = set(ex[ex["Team"] == team]["Coach"])                    # vos coachs dont le contrat se termine : vous pouvez les retenir
     rows = []
     for cid, c in records.items():
         if cid in taken:
@@ -250,14 +271,17 @@ def candidates(save, role, search=None, limit=40):
         u = M.utility(c["motivation"], ask * 1.05, ask, DEFAULT_YEARS, ap, M.alignment(c, hc, role))
         row = {"coach_id": cid, "name": c["name"], "age": int(c["age"]), "position": c["position"], "secondary": sec, "scheme": c["scheme"],
                "rating": round(rating, 1), "ask": ask, "motivation": M.MOTIVATION_LABELS[c["motivation"]],
-               "former_player": bool(c.get("played_pro")), "margin": round(u - M.reservation(rating, m["round"]), 2), "bid": mine.get(cid)}
+               "former_player": bool(c.get("played_pro")), "margin": round(u - M.reservation(rating, m["round"]), 2), "bid": mine.get(cid),
+               "former_staff": cid in former}
         if role == "SCOUT":
             row.update(scout_fields(c))
+        elif role == "PHYSIO":
+            row.update(physio_fields(c))
         else:
             row.update({"attrs": {a: int(c[a]) for a in M.ATTRS}, "potentials": {a: int(c["pot_" + a]) for a in M.ATTRS},
                         "philosophy": {p: int(c[p]) for p in M.PHILOSOPHY}})
         rows.append(row)
-    rows.sort(key=lambda r: -r["rating"])
+    rows.sort(key=lambda r: (not r["former_staff"], -r["rating"]))        # d'abord vos anciens coachs
     return {"role": role, "appeal": round(ap, 2), "players": rows[:limit]}
 
 
@@ -268,7 +292,7 @@ def state(save):
     staff = staffs_of(tc).get(team, {})
     return {"open": market_open(save), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
             "round_roles": _round_roles(save), "vacant": [r for r in CM.ALL_ROLES if r not in staff],
-            "payroll": float(payrolls_of(tc).get(team, 0.0)), "budget": M.staff_budget(int(save["year"])),
+            "payroll": float(payrolls_of(tc).get(team, 0.0)), "budget": budget_of(save),
             "bids": m["bids"], "log": m["log"][-6:]}
 
 
@@ -289,7 +313,7 @@ def place_bid(save, role, coach_id, salary, years):
     bids = m["bids"].setdefault(role, {})
     if coach_id not in bids and len(bids) >= MAX_BIDS_PER_ROLE:
         raise ValueError(f"Au plus {MAX_BIDS_PER_ROLE} offres par poste.")
-    budget = M.staff_budget(int(save["year"]))
+    budget = budget_of(save)
     if payrolls_of(tc).get(save["team"], 0.0) + salary > budget:
         return {"accepted": False, "reason": "Cette offre dépasserait le budget de votre staff."}
     bids[coach_id] = {"salary": salary, "years": years}
@@ -330,6 +354,16 @@ def advance_round(save):
     else:
         write_save(save)
     return m["log"][-1]
+
+
+def auto_market(save):
+    """Mode Coach : un GM IA tient le marché des coachs à votre place (votre équipe y participe comme les autres)."""
+    year = int(save["year"])
+    run_ai_market(year)
+    refresh_scouting(year, reevaluate=os.path.exists("Teams/team_players_evaluation.csv"))
+    _market(save)["over"] = True
+    save["phase"] = "resign"
+    write_save(save)
 
 
 def finish_market(save):

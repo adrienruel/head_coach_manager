@@ -87,6 +87,30 @@ class DraftSession:
     def team_board(self, team):
         return self.board[self.board["Team"] == team].sort_values("Final Grade", ascending=False)
 
+    def mock_draft(self, n=32):
+        """
+        Mock draft : qui chaque équipe choisirait aux `n` prochains picks selon son propre tableau (sans échange), en tenant compte
+        des joueurs déjà pris et du poste que l'équipe vient de renforcer. N'altère pas la draft. Liste de dicts.
+        """
+        board = self.board.copy()
+        names = self._prospects_by_id["name"].to_dict()
+        positions = self._prospects_by_id["position"].to_dict()
+        out = []
+        for i in range(self.current, min(len(self.order), self.current + int(n))):
+            row = self.order.iloc[i]
+            team, rnd = row["Teams"], int(row["Round"])
+            mine = board[board["Team"] == team].sort_values("Final Grade", ascending=False)
+            if mine.empty:
+                break
+            pick = mine.iloc[0]
+            pid = pick["player_id"]
+            out.append({"pick": int(row["Pick"]), "round": rnd, "team": team, "player_id": pid, "name": names.get(pid, pid),
+                        "position": positions.get(pid, pick["Position"]), "grade": round(float(self._prospects_by_id.loc[pid, "grade"]), 1)})
+            board = board[board["player_id"] != pid]
+            mask = (board["Team"] == team) & (board["Position"] == pick["Position"])
+            board.loc[mask, "Final Grade"] -= SPREAD_K * 3 / rnd
+        return out
+
     def _gaps(self):
         return {t: self.trading.board_gap(g) for t, g in self.board.groupby("Team")}
 

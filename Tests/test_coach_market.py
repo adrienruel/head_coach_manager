@@ -140,6 +140,7 @@ class FullMarket(unittest.TestCase):
         pd.DataFrame(rows).to_csv("Coaches/coaches.csv", index=False)
         from Coaches import scout_model
         pd.DataFrame([scout_model.generate_scout(rng, f"sc{i}", f"SCT{i}") for i in range(20)]).to_csv("Coaches/scouts.csv", index=False)
+        pd.DataFrame([M.generate_physio(rng, f"ph{i}", f"PHY{i}") for i in range(20)]).to_csv("Coaches/physios.csv", index=False)
         pd.DataFrame(columns=["Team", "Position", "Coach", "contract", "salary"]).to_csv("Coaches/team_coaches.csv", index=False)
         self.save = {"team": "A", "year": YEAR, "phase": "coach_hiring"}
 
@@ -154,7 +155,7 @@ class FullMarket(unittest.TestCase):
     def test_ai_market_builds_complete_affordable_staffs_without_duplicates(self):
         coach_hiring.run_ai_market(YEAR)
         tc = pd.read_csv("Coaches/team_coaches.csv")
-        self.assertEqual(sorted(tc.groupby("Team").size().unique()), [13])
+        self.assertEqual(sorted(tc.groupby("Team").size().unique()), [14])
         self.assertTrue(all((tc[tc.Team == t].Position == "SCOUT").sum() == 1 for t in self.teams))
         budget = M.staff_budget(YEAR)
         self.assertLess((tc.groupby("Team")["salary"].sum() / budget).max(), 1.15)
@@ -177,8 +178,8 @@ class FullMarket(unittest.TestCase):
         coach_hiring.finish_market(self.save)
         self.assertTrue(os.path.exists("Teams/team_scouts.csv"))
         self.assertEqual(self.save["phase"], "resign")
-        self.assertEqual(len(self.staff("A")), 13)                                               # postes vacants pourvus
-        self.assertTrue(all(len(self.staff(t)) == 13 for t in self.teams))
+        self.assertEqual(len(self.staff("A")), 14)                                               # postes vacants pourvus
+        self.assertTrue(all(len(self.staff(t)) == 14 for t in self.teams))
 
     def test_bids_are_capped_per_role_and_by_budget(self):
         coach_hiring.start_market(self.save)
@@ -188,6 +189,32 @@ class FullMarket(unittest.TestCase):
         with self.assertRaises(ValueError):
             coach_hiring.place_bid(self.save, "HC", cands[3]["coach_id"], 3e6, 3)
         self.assertFalse(coach_hiring.place_bid(self.save, "HC", cands[0]["coach_id"], 9e9, 3)["accepted"])
+
+
+class StaffFirings(unittest.TestCase):
+    def test_ai_fires_coordinators_of_bad_units_never_the_users_staff(self):
+        from Coaches import create_coaches
+        cwd = os.getcwd()
+        tmp = tempfile.TemporaryDirectory()
+        os.chdir(tmp.name)
+        try:
+            os.makedirs("Coaches")
+            os.makedirs(f"Games/{YEAR - 1}")
+            games = [("A", "B", 3, 40), ("C", "D", 40, 3), ("A", "D", 3, 40), ("C", "B", 40, 3)] * 5
+            pd.DataFrame(games, columns=["Home", "Away", "Home_Score", "Away_Score"]).to_csv(f"Games/{YEAR - 1}/season_results.csv", index=False)
+            rows = [[t, r, f"{t}{r}", 2, 1e6] for t in "ABCD" for r in ("HC", "OC", "DC", "QB")]
+            pd.DataFrame(rows, columns=["Team", "Position", "Coach", "contract", "salary"]).to_csv("Coaches/team_coaches.csv", index=False)
+            rng = type("R", (), {"random": lambda self: 0.1})()                 # tout tirage < 25 % : les candidats sont licenciés
+            fired = create_coaches.staff_firings(YEAR, user_team="A", rng=rng)
+            names = {(f["Team"], f["Position"]) for f in fired}
+            self.assertFalse(any(t == "A" for t, _ in names))
+            self.assertFalse(any(p == "HC" for _, p in names))
+            self.assertIn(("B", "OC"), names)                                     # B : attaque la plus faible (points marqués)
+            kept = pd.read_csv("Coaches/team_coaches.csv")
+            self.assertFalse(((kept.Team == "B") & (kept.Position == "OC")).any())
+        finally:
+            os.chdir(cwd)
+            tmp.cleanup()
 
 
 if __name__ == "__main__":

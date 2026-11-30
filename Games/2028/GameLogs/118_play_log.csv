@@ -1,0 +1,114 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,8,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Panthers': 0}",0,10
+2,1,14:52,39,pass,Pass Complete,Jaguars,1,10,25,35,"{'Jaguars': 0, 'Panthers': 0}",10,11
+3,1,14:13,6,pass,Penalty (Offense),Jaguars,1,20,35,25,"{'Jaguars': 0, 'Panthers': 0}",-10,10
+4,1,14:07,38,run,Run,Jaguars,2,14,25,31,"{'Jaguars': 0, 'Panthers': 0}",6,11
+5,1,13:29,44,run,Run,Jaguars,3,9,31,36,"{'Jaguars': 0, 'Panthers': 0}",5,11
+6,1,12:45,48,run,Run,Jaguars,4,7,36,38,"{'Jaguars': 0, 'Panthers': 0}",2,11
+7,1,11:57,10,punt,Punt Touchback,Jaguars,1,10,38,20,"{'Jaguars': 0, 'Panthers': 0}",0,11
+8,1,11:47,52,pass,Pass Complete,Panthers,2,1,20,29,"{'Jaguars': 0, 'Panthers': 0}",9,10
+9,1,10:55,41,pass,Pass Complete,Panthers,1,10,29,42,"{'Jaguars': 0, 'Panthers': 0}",13,22
+10,1,10:14,41,pass,Pass Complete,Panthers,2,4,42,48,"{'Jaguars': 0, 'Panthers': 0}",6,11
+11,1,09:33,42,pass,Pass Complete,Panthers,1,10,48,58,"{'Jaguars': 0, 'Panthers': 0}",10,11
+12,1,08:51,42,pass,Pass Complete,Panthers,1,10,58,71,"{'Jaguars': 0, 'Panthers': 0}",13,11
+13,1,08:09,7,pass,Pass Incomplete,Panthers,2,10,71,71,"{'Jaguars': 0, 'Panthers': 0}",0,11
+14,1,08:02,38,pass,Pass Complete,Panthers,1,10,71,82,"{'Jaguars': 0, 'Panthers': 0}",11,11
+15,1,07:24,38,run,Run,Panthers,2,9,82,83,"{'Jaguars': 0, 'Panthers': 0}",1,11
+16,1,06:46,33,run,Run,Panthers,3,5,83,87,"{'Jaguars': 0, 'Panthers': 0}",4,11
+17,1,06:13,53,pass,Pass Complete,Panthers,4,2,87,90,"{'Jaguars': 0, 'Panthers': 0}",3,11
+18,1,05:20,38,run,Run,Panthers,1,10,90,95,"{'Jaguars': 0, 'Panthers': 0}",5,12
+19,1,04:42,44,run,Run,Panthers,2,7,95,98,"{'Jaguars': 0, 'Panthers': 0}",3,10
+20,1,03:58,34,run,Run,Panthers,3,7,98,98,"{'Jaguars': 0, 'Panthers': 0}",0,12
+21,1,03:24,36,pass,Sack,Panthers,4,11,98,94,"{'Jaguars': 0, 'Panthers': 0}",-4,11
+22,1,02:48,10,kick,Field Goal Good,Panthers,1,10,94,25,"{'Jaguars': 0, 'Panthers': 3}",0,11
+23,1,02:38,54,pass,Pass Complete,Jaguars,2,4,25,31,"{'Jaguars': 0, 'Panthers': 3}",6,10
+24,1,01:44,39,run,Run,Jaguars,3,3,31,32,"{'Jaguars': 0, 'Panthers': 3}",1,11
+25,1,01:05,34,run,Run,Jaguars,4,1,32,34,"{'Jaguars': 0, 'Panthers': 3}",2,11
+26,1,00:31,5,pass,Pass Incomplete,Jaguars,1,10,34,66,"{'Jaguars': 0, 'Panthers': 3}",0,11
+27,1,00:26,45,run,Run,Panthers,2,11,66,65,"{'Jaguars': 0, 'Panthers': 3}",-1,11
+28,2,15:00,42,run,Run,Panthers,3,3,65,73,"{'Jaguars': 0, 'Panthers': 3}",8,10
+29,2,14:18,10,pass,Pass Incomplete,Panthers,4,3,73,73,"{'Jaguars': 0, 'Panthers': 3}",0,11
+30,2,14:08,10,kick,Field Goal Good,Panthers,1,10,73,25,"{'Jaguars': 0, 'Panthers': 6}",0,12
+31,2,13:58,35,pass,Pass Complete,Jaguars,1,10,25,36,"{'Jaguars': 0, 'Panthers': 6}",11,11
+32,2,13:23,41,run,Run,Jaguars,2,4,36,42,"{'Jaguars': 0, 'Panthers': 6}",6,11
+33,2,12:42,37,run,Run,Jaguars,1,10,42,46,"{'Jaguars': 0, 'Panthers': 6}",4,11
+34,2,12:05,46,run,Run,Jaguars,2,6,46,50,"{'Jaguars': 0, 'Panthers': 6}",4,11
+35,2,11:19,9,pass,Pass Incomplete,Jaguars,3,6,50,50,"{'Jaguars': 0, 'Panthers': 6}",0,11
+36,2,11:10,46,pass,Pass Complete,Jaguars,4,3,50,53,"{'Jaguars': 0, 'Panthers': 6}",3,11
+37,2,10:24,9,punt,Punt Touchback,Jaguars,1,10,53,20,"{'Jaguars': 0, 'Panthers': 6}",0,12
+38,2,10:15,31,run,Run,Panthers,2,7,20,23,"{'Jaguars': 0, 'Panthers': 6}",3,11
+39,2,09:44,5,pass,Penalty (Defense),Panthers,2,2,23,28,"{'Jaguars': 0, 'Panthers': 6}",5,11
+40,2,09:39,8,pass,Pass Incomplete,Panthers,3,2,28,28,"{'Jaguars': 0, 'Panthers': 6}",0,11
+41,2,09:31,37,run,Run,Panthers,1,10,28,34,"{'Jaguars': 0, 'Panthers': 6}",6,22
+42,2,08:54,45,pass,Pass Complete,Panthers,2,6,34,38,"{'Jaguars': 0, 'Panthers': 6}",4,11
+43,2,08:09,44,pass,Pass Complete,Panthers,3,1,38,43,"{'Jaguars': 0, 'Panthers': 6}",5,12
+44,2,07:25,44,pass,Sack,Panthers,4,6,43,38,"{'Jaguars': 0, 'Panthers': 6}",-5,22
+45,2,06:41,8,punt,Punt Touchback,Panthers,1,10,38,20,"{'Jaguars': 0, 'Panthers': 6}",0,12
+46,2,06:33,5,pass,Pass Incomplete,Jaguars,2,10,20,20,"{'Jaguars': 0, 'Panthers': 6}",0,11
+47,2,06:28,37,run,Run,Jaguars,3,5,20,25,"{'Jaguars': 0, 'Panthers': 6}",5,11
+48,2,05:51,32,run,Run,Jaguars,4,7,25,23,"{'Jaguars': 0, 'Panthers': 6}",-2,11
+49,2,05:19,10,punt,Punt landed at 86,Jaguars,1,10,23,14,"{'Jaguars': 0, 'Panthers': 6}",0,12
+50,2,05:09,5,pass,Penalty (Defense),Panthers,1,5,14,19,"{'Jaguars': 0, 'Panthers': 6}",5,11
+51,2,05:04,47,pass,Pass Complete,Panthers,1,10,19,29,"{'Jaguars': 0, 'Panthers': 6}",10,11
+52,2,04:17,41,pass,Pass Complete,Panthers,1,10,29,40,"{'Jaguars': 0, 'Panthers': 6}",11,11
+53,2,03:36,50,run,Run,Panthers,2,9,40,41,"{'Jaguars': 0, 'Panthers': 6}",1,11
+54,2,02:46,35,pass,Pass Complete,Panthers,3,3,41,47,"{'Jaguars': 0, 'Panthers': 6}",6,11
+55,2,02:11,43,pass,Pass Complete,Panthers,1,10,47,53,"{'Jaguars': 0, 'Panthers': 6}",6,11
+56,2,01:28,42,run,Run,Panthers,2,11,53,52,"{'Jaguars': 0, 'Panthers': 6}",-1,11
+57,2,00:46,10,pass,Pass Incomplete,Panthers,3,11,52,52,"{'Jaguars': 0, 'Panthers': 6}",0,11
+58,2,00:36,6,pass,Pass Incomplete,Panthers,4,11,52,52,"{'Jaguars': 0, 'Panthers': 6}",0,11
+59,2,00:30,8,punt,Punt Touchback,Panthers,1,10,52,20,"{'Jaguars': 0, 'Panthers': 6}",0,10
+60,2,00:22,40,pass,Pass Intercepted,Jaguars,1,10,20,80,"{'Jaguars': 0, 'Panthers': 6}",0,11
+61,3,15:00,50,run,Run,Panthers,2,7,80,83,"{'Jaguars': 0, 'Panthers': 6}",3,11
+62,3,14:10,39,pass,Pass Complete,Panthers,3,6,83,84,"{'Jaguars': 0, 'Panthers': 6}",1,12
+63,3,13:31,37,pass,Pass Complete,Panthers,4,4,84,86,"{'Jaguars': 0, 'Panthers': 6}",2,11
+64,3,12:54,7,kick,Field Goal Good,Panthers,1,10,86,25,"{'Jaguars': 0, 'Panthers': 9}",0,11
+65,3,12:47,39,run,Run,Jaguars,2,4,25,31,"{'Jaguars': 0, 'Panthers': 9}",6,11
+66,3,12:08,47,pass,Pass Complete,Jaguars,1,10,31,43,"{'Jaguars': 0, 'Panthers': 9}",12,11
+67,3,11:21,34,run,Run,Jaguars,2,10,43,43,"{'Jaguars': 0, 'Panthers': 9}",0,10
+68,3,10:47,7,pass,Penalty (Offense),Jaguars,2,20,43,33,"{'Jaguars': 0, 'Panthers': 9}",-10,11
+69,3,10:40,54,pass,Pass Complete,Jaguars,3,13,33,40,"{'Jaguars': 0, 'Panthers': 9}",7,10
+70,3,09:46,5,pass,Pass Incomplete,Jaguars,4,13,40,40,"{'Jaguars': 0, 'Panthers': 9}",0,11
+71,3,09:41,8,punt,Punt landed at 100,Jaguars,1,10,40,0,"{'Jaguars': 0, 'Panthers': 9}",0,11
+72,3,09:33,40,run,Run,Panthers,1,10,0,25,"{'Jaguars': 2, 'Panthers': 9}",-1,11
+73,3,08:53,37,pass,Pass Complete,Jaguars,2,3,25,32,"{'Jaguars': 2, 'Panthers': 9}",7,10
+74,3,08:16,10,pass,Pass Incomplete,Jaguars,3,3,32,32,"{'Jaguars': 2, 'Panthers': 9}",0,12
+75,3,08:06,35,pass,Pass Complete,Jaguars,4,2,32,33,"{'Jaguars': 2, 'Panthers': 9}",1,12
+76,3,07:31,48,run,Run,Jaguars,1,10,33,35,"{'Jaguars': 2, 'Panthers': 9}",2,12
+77,3,06:43,43,run,Run,Jaguars,2,5,35,40,"{'Jaguars': 2, 'Panthers': 9}",5,11
+78,3,06:00,46,run,Run,Jaguars,3,3,40,42,"{'Jaguars': 2, 'Panthers': 9}",2,11
+79,3,05:14,40,run,Run,Jaguars,1,10,42,48,"{'Jaguars': 2, 'Panthers': 9}",6,12
+80,3,04:34,35,run,Run,Jaguars,2,3,48,55,"{'Jaguars': 2, 'Panthers': 9}",7,11
+81,3,03:59,37,run,Run,Jaguars,3,1,55,57,"{'Jaguars': 2, 'Panthers': 9}",2,12
+82,3,03:22,38,run,Run,Jaguars,4,2,57,56,"{'Jaguars': 2, 'Panthers': 9}",-1,12
+83,3,02:44,35,run,Run,Jaguars,1,10,56,58,"{'Jaguars': 2, 'Panthers': 9}",2,11
+84,3,02:09,7,pass,Penalty (Offense),Jaguars,1,20,58,48,"{'Jaguars': 2, 'Panthers': 9}",-10,11
+85,3,02:02,53,pass,Pass Complete,Jaguars,2,18,48,50,"{'Jaguars': 2, 'Panthers': 9}",2,10
+86,3,01:09,31,run,Run,Jaguars,3,16,50,52,"{'Jaguars': 2, 'Panthers': 9}",2,11
+87,3,00:38,41,run,Run,Jaguars,4,7,52,61,"{'Jaguars': 2, 'Panthers': 9}",9,11
+88,4,15:00,6,kick,Field Goal Good,Jaguars,1,10,61,25,"{'Jaguars': 5, 'Panthers': 9}",0,11
+89,4,14:54,53,pass,Pass Complete,Panthers,2,3,25,32,"{'Jaguars': 5, 'Panthers': 9}",7,10
+90,4,14:01,42,pass,Pass Complete,Panthers,1,10,32,37,"{'Jaguars': 5, 'Panthers': 9}",5,12
+91,4,13:19,32,run,Run,Panthers,2,9,37,38,"{'Jaguars': 5, 'Panthers': 9}",1,11
+92,4,12:47,39,run,Run,Panthers,3,9,38,38,"{'Jaguars': 5, 'Panthers': 9}",0,11
+93,4,12:08,8,pass,Penalty (Defense),Panthers,3,4,38,43,"{'Jaguars': 5, 'Panthers': 9}",5,11
+94,4,12:00,45,run,Run,Panthers,1,10,43,48,"{'Jaguars': 5, 'Panthers': 9}",5,11
+95,4,11:15,10,pass,Pass Incomplete,Panthers,2,10,48,48,"{'Jaguars': 5, 'Panthers': 9}",0,10
+96,4,11:05,30,run,Run,Panthers,3,8,48,50,"{'Jaguars': 5, 'Panthers': 9}",2,11
+97,4,10:35,47,pass,Pass Complete,Panthers,1,10,50,67,"{'Jaguars': 5, 'Panthers': 9}",17,12
+98,4,09:48,35,pass,Pass Intercepted,Panthers,1,10,67,33,"{'Jaguars': 5, 'Panthers': 9}",0,11
+99,4,09:13,37,run,Run,Jaguars,2,5,33,38,"{'Jaguars': 5, 'Panthers': 9}",5,11
+100,4,08:36,36,run,Run,Jaguars,3,3,38,40,"{'Jaguars': 5, 'Panthers': 9}",2,11
+101,4,08:00,8,pass,Penalty (Defense),Jaguars,3,1,40,45,"{'Jaguars': 5, 'Panthers': 9}",5,11
+102,4,07:52,46,run,Run,Jaguars,1,10,45,48,"{'Jaguars': 5, 'Panthers': 9}",3,11
+103,4,07:06,34,run,Penalty (Offense),Jaguars,1,20,48,38,"{'Jaguars': 5, 'Panthers': 9}",-10,11
+104,4,06:32,48,pass,Pass Complete,Jaguars,2,7,38,51,"{'Jaguars': 5, 'Panthers': 9}",13,11
+105,4,05:44,45,pass,Pass Complete,Jaguars,1,10,51,63,"{'Jaguars': 5, 'Panthers': 9}",12,11
+106,4,04:59,37,pass,Pass Complete,Jaguars,1,10,63,78,"{'Jaguars': 5, 'Panthers': 9}",15,11
+107,4,04:22,8,pass,Pass Incomplete,Jaguars,2,10,78,78,"{'Jaguars': 5, 'Panthers': 9}",0,11
+108,4,04:14,45,run,Run,Jaguars,3,7,78,81,"{'Jaguars': 5, 'Panthers': 9}",3,11
+109,4,03:29,48,pass,Pass Complete (Big Play),Jaguars,1,10,81,25,"{'Jaguars': 12, 'Panthers': 9}",51,11
+110,4,02:41,49,pass,Sack,Panthers,2,13,25,22,"{'Jaguars': 12, 'Panthers': 9}",-3,10
+111,4,01:52,39,pass,Pass Complete,Panthers,3,1,22,34,"{'Jaguars': 12, 'Panthers': 9}",12,11
+112,4,01:13,47,run,Run,Panthers,1,10,34,47,"{'Jaguars': 12, 'Panthers': 9}",13,22
+113,4,00:26,33,run,Run,Panthers,2,7,47,50,"{'Jaguars': 12, 'Panthers': 9}",3,11

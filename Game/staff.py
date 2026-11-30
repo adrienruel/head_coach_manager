@@ -13,10 +13,10 @@ from Coaches import coach_market as CM
 from Coaches import coach_model as M
 from Game import coach_hiring
 
-ROLES = ["HC", "OC", "DC", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST", "SCOUT"]
+ROLES = ["HC", "OC", "DC", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST", "SCOUT", "PHYSIO"]
 ROLE_LABELS = {"HC": "Head coach", "OC": "Coordinateur offensif", "DC": "Coordinateur défensif", "ST": "Coordinateur équipes spéciales",
                "QB": "Coach QB", "RB": "Coach RB", "WR": "Coach WR", "TE": "Coach TE", "OL": "Coach OL", "DL": "Coach DL",
-               "LB": "Coach LB", "DB": "Coach DB", "SCOUT": "Scout"}
+               "LB": "Coach LB", "DB": "Coach DB", "SCOUT": "Scout", "PHYSIO": "Physio"}
 OPEN_PHASES = ("coach_hiring", "resign", "free_agency", "draft", "preseason", "season_done")
 TEAM_COACHES, COACHES = "Coaches/team_coaches.csv", "Coaches/coaches.csv"
 SHOWN = ["team_chemistry", "play_calling", "gameplanning", "discipline", "teaching", "player_developpement"]
@@ -47,6 +47,8 @@ def _row(c, role, mine, contract=None, salary=None):
            "former_player": bool(c.get("played_pro")), "motivation": M.MOTIVATION_LABELS.get(c.get("motivation"), "")}
     if role == "SCOUT":
         out.update(coach_hiring.scout_fields(c))
+    elif role == "PHYSIO":
+        out.update(coach_hiring.physio_fields(c))
     else:
         out.update({"attrs": {a: int(c[a]) for a in SHOWN}, "potentials": {a: int(c["pot_" + a]) for a in SHOWN},
                     "philosophy": {p: int(c[p]) for p in M.PHILOSOPHY}})
@@ -77,7 +79,7 @@ def staff_view(save):
         rows.append(entry)
     year = int(save["year"])
     return {"open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
-            "payroll": float(mine["salary"].sum()), "budget": M.staff_budget(year),
+            "payroll": float(mine["salary"].sum()), "budget": coach_hiring.budget_of(save), "severance": float(save.get("staff_severance", 0.0)),
             "reason": "" if staff_open(save) else "Le staff se modifie hors saison régulière (après la saison, jusqu'à l'avant-saison)."}
 
 
@@ -119,10 +121,16 @@ def fire_coach(save, role):
     mask = (tc["Team"] == save["team"]) & (tc["Position"] == role)
     if not mask.any():
         raise ValueError("Ce poste est déjà vacant.")
+    row = tc[mask].iloc[0]
+    owed = 0.5 * float(row["salary"]) * max(0, int(row["contract"]) - 1) if "salary" in tc.columns else 0.0       # moitié des années restantes
+    save["staff_severance"] = float(save.get("staff_severance", 0.0)) + owed
     tc[~mask].to_csv(TEAM_COACHES, index=False)
+    if owed:
+        from Game.core import write_save
+        write_save(save)
     if role == "SCOUT":
         coach_hiring.refresh_scouting(int(save["year"]), reevaluate=False)          # sans scout : niveau moyen
-    return {"ok": True, "role": role}
+    return {"ok": True, "role": role, "severance": owed}
 
 
 def hire_coach(save, role, coach_id, years):
@@ -148,7 +156,7 @@ def hire_coach(save, role, coach_id, years):
     ask = M.ask_salary(row["rating"], role, int(save["year"]))
     ours = coach_id in set(mine["Coach"])
     price = CM.CUMUL_SHARE * ask if ours else ask * DIRECT_PREMIUM
-    if float(mine["salary"].sum()) + price > M.staff_budget(int(save["year"])):
+    if float(mine["salary"].sum()) + price > coach_hiring.budget_of(save):
         return {"accepted": False, "reason": "Budget du staff dépassé."}
     if not ours:
         u = M.utility(c["motivation"], price, ask, years, coach_hiring.appeals(int(save["year"])).get(save["team"], 0.5),

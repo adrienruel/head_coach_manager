@@ -189,5 +189,29 @@ class Resume(InTempLeague):
         self.assertEqual(first, run())
 
 
+class MockDraft(InTempLeague):
+    def test_mock_draft_matches_the_real_picks_without_trades_and_changes_nothing(self):
+        session = DraftSession(headless_save())
+        session.allow_trades = False
+        before = session.board.copy()
+        mock = session.mock_draft(40)
+        self.assertEqual(len(mock), 40)
+        self.assertEqual(len({m["player_id"] for m in mock}), 40)                  # personne n'est choisi deux fois
+        self.assertTrue(session.board.equals(before))                               # la draft n'est pas modifiée
+        self.assertEqual([m["pick"] for m in mock], list(range(1, 41)))
+        session.simulate_all()
+        real = {p["pick"]: p["player_id"] for p in session.picks}
+        self.assertTrue(all(real[m["pick"]] == m["player_id"] for m in mock))      # sans échange, le mock est exact
+
+    def test_mock_draft_follows_the_draft_in_progress(self):
+        session = DraftSession(headless_save())
+        session.allow_trades = False
+        session.sim_step()
+        mock = session.mock_draft(5)
+        self.assertEqual(mock[0]["pick"], 2)
+        taken = {p["player_id"] for p in session.picks}
+        self.assertFalse(any(m["player_id"] in taken for m in mock))
+
+
 if __name__ == "__main__":
     unittest.main()

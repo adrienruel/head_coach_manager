@@ -36,6 +36,15 @@ def team_levels(scout):
     return out
 
 
+PHYSIO_WEIGHTS = {"recovery": 0.35, "injury_prevention": 0.35, "cardio": 0.15, "team_chemistry": 0.15}
+PHYSIOS_PATH = "Coaches/physios.csv"
+
+
+def physio_overall(physio):
+    """Note d'un physio : guérison et prévention des blessures d'abord, puis endurance et moral."""
+    return float(sum(float(physio[k]) * w for k, w in PHYSIO_WEIGHTS.items()))
+
+
 def generate_scout(rng, name, scout_id, motivations=("money", "winning", "fit", "security")):
     """Un scout : talent général, spécialisations par poste, flair pour le potentiel."""
     age = int(rng.integers(28, 70))

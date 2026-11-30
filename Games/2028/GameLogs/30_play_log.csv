@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 0, 'Jets': 0}",0,10
+2,1,14:54,53,pass,Pass Complete,Bills,1,10,25,39,"{'Bills': 0, 'Jets': 0}",14,11
+3,1,14:01,35,pass,Pass Complete,Bills,2,4,39,45,"{'Bills': 0, 'Jets': 0}",6,11
+4,1,13:26,38,pass,Sack,Bills,3,7,45,42,"{'Bills': 0, 'Jets': 0}",-3,11
+5,1,12:48,8,pass,Pass Incomplete,Bills,4,7,42,42,"{'Bills': 0, 'Jets': 0}",0,12
+6,1,12:40,5,punt,Punt Touchback,Bills,1,10,42,20,"{'Bills': 0, 'Jets': 0}",0,11
+7,1,12:35,35,run,Run,Jets,2,3,20,27,"{'Bills': 0, 'Jets': 0}",7,11
+8,1,12:00,52,pass,Pass Intercepted,Jets,1,10,27,73,"{'Bills': 0, 'Jets': 0}",0,11
+9,1,11:08,10,pass,Pass Incomplete,Bills,2,10,73,73,"{'Bills': 0, 'Jets': 0}",0,11
+10,1,10:58,34,run,Penalty (Offense),Bills,2,20,73,63,"{'Bills': 0, 'Jets': 0}",-10,11
+11,1,10:24,33,run,Run,Bills,3,14,63,69,"{'Bills': 0, 'Jets': 0}",6,11
+12,1,09:51,8,pass,Pass Incomplete,Bills,4,14,69,69,"{'Bills': 0, 'Jets': 0}",0,11
+13,1,09:43,7,kick,Field Goal Good,Bills,1,10,69,25,"{'Bills': 3, 'Jets': 0}",0,11
+14,1,09:36,31,run,Run,Jets,2,3,25,32,"{'Bills': 3, 'Jets': 0}",7,11
+15,1,09:05,6,pass,Pass Incomplete,Jets,3,3,32,32,"{'Bills': 3, 'Jets': 0}",0,11
+16,1,08:59,7,pass,Penalty (Defense),Jets,3,1,32,37,"{'Bills': 3, 'Jets': 0}",5,11
+17,1,08:52,50,pass,Sack,Jets,4,6,37,32,"{'Bills': 3, 'Jets': 0}",-5,22
+18,1,08:02,10,punt,Punt Touchback,Jets,1,10,32,20,"{'Bills': 3, 'Jets': 0}",0,11
+19,1,07:52,37,pass,Pass Complete,Bills,2,1,20,29,"{'Bills': 3, 'Jets': 0}",9,10
+20,1,07:15,45,pass,Pass Complete,Bills,1,10,29,33,"{'Bills': 3, 'Jets': 0}",4,12
+21,1,06:30,6,pass,Pass Incomplete,Bills,2,10,33,33,"{'Bills': 3, 'Jets': 0}",0,11
+22,1,06:24,51,pass,Pass Complete,Bills,3,6,33,37,"{'Bills': 3, 'Jets': 0}",4,11
+23,1,05:33,46,pass,Pass Complete,Bills,1,10,37,46,"{'Bills': 3, 'Jets': 0}",9,11
+24,1,04:47,51,pass,Pass Complete (Big Play),Bills,1,10,46,81,"{'Bills': 3, 'Jets': 0}",35,11
+25,1,03:56,6,pass,Pass Incomplete,Bills,2,10,81,81,"{'Bills': 3, 'Jets': 0}",0,11
+26,1,03:50,49,pass,Pass Complete (Big Play),Bills,1,10,81,25,"{'Bills': 10, 'Jets': 0}",39,10
+27,1,03:01,54,pass,Pass Complete,Jets,2,7,25,28,"{'Bills': 10, 'Jets': 0}",3,11
+28,1,02:07,54,pass,Pass Complete (Big Play),Jets,1,10,28,65,"{'Bills': 10, 'Jets': 0}",37,11
+29,1,01:13,50,run,Run,Jets,2,8,65,67,"{'Bills': 10, 'Jets': 0}",2,11
+30,1,00:23,37,pass,Pass Complete,Jets,1,10,67,80,"{'Bills': 10, 'Jets': 0}",13,11
+31,2,15:00,40,run,Run,Jets,2,7,80,83,"{'Bills': 10, 'Jets': 0}",3,11
+32,2,14:20,53,pass,Pass Complete (Big Play),Jets,1,10,83,25,"{'Bills': 10, 'Jets': 7}",46,11
+33,2,13:27,45,pass,Pass Complete,Bills,1,10,25,35,"{'Bills': 10, 'Jets': 7}",10,11
+34,2,12:42,39,run,Run,Bills,2,8,35,37,"{'Bills': 10, 'Jets': 7}",2,11
+35,2,12:03,50,pass,Pass Complete,Bills,3,5,37,40,"{'Bills': 10, 'Jets': 7}",3,11
+36,2,11:13,30,run,Run,Bills,4,1,40,44,"{'Bills': 10, 'Jets': 7}",4,11
+37,2,10:43,35,run,Run,Bills,1,10,44,50,"{'Bills': 10, 'Jets': 7}",6,11
+38,2,10:08,46,run,Run,Bills,2,7,50,53,"{'Bills': 10, 'Jets': 7}",3,11
+39,2,09:22,47,pass,Pass Complete,Bills,1,10,53,66,"{'Bills': 10, 'Jets': 7}",13,11
+40,2,08:35,9,pass,Penalty (Defense),Bills,1,5,66,71,"{'Bills': 10, 'Jets': 7}",5,10
+41,2,08:26,47,pass,Pass Complete (Big Play),Bills,1,10,71,25,"{'Bills': 17, 'Jets': 7}",36,11
+42,2,07:39,49,run,Run,Jets,2,10,25,25,"{'Bills': 17, 'Jets': 7}",0,10
+43,2,06:50,39,run,Penalty (Defense),Jets,2,5,25,30,"{'Bills': 17, 'Jets': 7}",5,11
+44,2,06:11,38,run,Run,Jets,1,10,30,38,"{'Bills': 17, 'Jets': 7}",8,12
+45,2,05:33,35,run,Penalty (Offense),Jets,1,20,38,28,"{'Bills': 17, 'Jets': 7}",-10,11
+46,2,04:58,43,pass,Pass Complete,Jets,2,12,28,36,"{'Bills': 17, 'Jets': 7}",8,11
+47,2,04:15,9,pass,Pass Incomplete,Jets,3,12,36,36,"{'Bills': 17, 'Jets': 7}",0,11
+48,2,04:06,41,pass,Pass Complete (Big Play),Jets,1,10,36,79,"{'Bills': 17, 'Jets': 7}",43,11
+49,2,03:25,39,pass,Pass Complete,Jets,2,5,79,84,"{'Bills': 17, 'Jets': 7}",5,11
+50,2,02:46,31,run,Run,Jets,3,5,84,84,"{'Bills': 17, 'Jets': 7}",0,11
+51,2,02:15,45,run,Run,Jets,1,10,84,94,"{'Bills': 17, 'Jets': 7}",10,11
+52,2,01:30,39,run,Run,Jets,2,10,94,94,"{'Bills': 17, 'Jets': 7}",0,11
+53,2,00:51,45,pass,Pass Complete (Big Play),Jets,1,10,94,25,"{'Bills': 17, 'Jets': 14}",37,11
+54,2,00:06,6,pass,Penalty (Defense),Bills,1,5,25,30,"{'Bills': 17, 'Jets': 14}",5,10
+55,3,15:00,40,run,Run,Bills,1,10,30,42,"{'Bills': 17, 'Jets': 14}",12,11
+56,3,14:20,52,pass,Pass Complete,Bills,2,1,42,51,"{'Bills': 17, 'Jets': 14}",9,11
+57,3,13:28,39,pass,Pass Complete,Bills,1,10,51,65,"{'Bills': 17, 'Jets': 14}",14,11
+58,3,12:49,46,pass,Pass Complete,Bills,1,10,65,85,"{'Bills': 17, 'Jets': 14}",20,10
+59,3,12:03,38,pass,Pass Complete (Big Play),Bills,1,10,85,25,"{'Bills': 24, 'Jets': 14}",29,11
+60,3,11:25,42,run,Run,Jets,2,10,25,25,"{'Bills': 24, 'Jets': 14}",0,11
+61,3,10:43,38,run,Run,Jets,3,9,25,26,"{'Bills': 24, 'Jets': 14}",1,11
+62,3,10:05,9,pass,Pass Incomplete,Jets,4,9,26,26,"{'Bills': 24, 'Jets': 14}",0,11
+63,3,09:56,8,punt,Punt landed at 100,Jets,1,10,26,0,"{'Bills': 24, 'Jets': 14}",0,11
+64,3,09:48,40,run,Run,Bills,2,2,0,8,"{'Bills': 24, 'Jets': 14}",8,10
+65,3,09:08,33,run,Penalty (Defense),Bills,2,1,8,13,"{'Bills': 24, 'Jets': 14}",5,11
+66,3,08:35,50,run,Run,Bills,3,1,13,13,"{'Bills': 24, 'Jets': 14}",0,11
+67,3,07:45,51,pass,Pass Complete,Bills,1,10,13,25,"{'Bills': 24, 'Jets': 14}",12,11
+68,3,06:54,5,pass,Penalty (Defense),Bills,1,5,25,30,"{'Bills': 24, 'Jets': 14}",5,11
+69,3,06:49,40,pass,Pass Complete,Bills,1,10,30,38,"{'Bills': 24, 'Jets': 14}",8,11
+70,3,06:09,9,pass,Pass Incomplete,Bills,2,10,38,38,"{'Bills': 24, 'Jets': 14}",0,11
+71,3,06:00,45,pass,Pass Complete (Big Play),Bills,1,10,38,82,"{'Bills': 24, 'Jets': 14}",44,11
+72,3,05:15,42,pass,Pass Complete,Bills,2,9,82,83,"{'Bills': 24, 'Jets': 14}",1,10
+73,3,04:33,41,pass,Pass Complete,Bills,1,10,83,97,"{'Bills': 24, 'Jets': 14}",14,11
+74,3,03:52,38,run,Run,Bills,1,10,97,25,"{'Bills': 31, 'Jets': 14}",8,11
+75,3,03:14,7,pass,Pass Incomplete,Jets,2,10,25,25,"{'Bills': 31, 'Jets': 14}",0,11
+76,3,03:07,37,pass,Pass Complete,Jets,3,10,25,25,"{'Bills': 31, 'Jets': 14}",0,11
+77,3,02:30,31,run,Run,Jets,4,9,25,26,"{'Bills': 31, 'Jets': 14}",1,11
+78,3,01:59,8,punt,Punt Touchback,Jets,1,10,26,20,"{'Bills': 31, 'Jets': 14}",0,11
+79,3,01:51,55,pass,Pass Complete,Bills,2,7,20,23,"{'Bills': 31, 'Jets': 14}",3,11
+80,3,00:56,38,run,Run,Bills,3,5,23,25,"{'Bills': 31, 'Jets': 14}",2,11
+81,3,00:18,49,run,Run,Bills,1,10,25,31,"{'Bills': 31, 'Jets': 14}",6,11
+82,4,15:00,35,run,Run,Bills,2,7,31,34,"{'Bills': 31, 'Jets': 14}",3,10
+83,4,14:25,45,pass,Pass Complete,Bills,1,10,34,41,"{'Bills': 31, 'Jets': 14}",7,12
+84,4,13:40,37,run,Run,Bills,2,2,41,49,"{'Bills': 31, 'Jets': 14}",8,11
+85,4,13:03,8,pass,Pass Incomplete,Bills,3,2,49,49,"{'Bills': 31, 'Jets': 14}",0,12
+86,4,12:55,36,run,Run,Bills,4,2,49,49,"{'Bills': 31, 'Jets': 14}",0,11
+87,4,12:19,36,pass,Pass Complete (Big Play),Bills,1,10,49,85,"{'Bills': 31, 'Jets': 14}",36,12
+88,4,11:43,6,pass,Pass Incomplete,Bills,2,10,85,85,"{'Bills': 31, 'Jets': 14}",0,11
+89,4,11:37,35,run,Run,Bills,3,6,85,89,"{'Bills': 31, 'Jets': 14}",4,10
+90,4,11:02,48,run,Run,Bills,4,6,89,89,"{'Bills': 31, 'Jets': 14}",0,11
+91,4,10:14,6,kick,Field Goal Good,Bills,1,10,89,25,"{'Bills': 34, 'Jets': 14}",0,11
+92,4,10:08,7,pass,Pass Incomplete,Jets,2,10,25,25,"{'Bills': 34, 'Jets': 14}",0,10
+93,4,10:01,55,pass,Pass Complete,Jets,3,1,25,34,"{'Bills': 34, 'Jets': 14}",9,11
+94,4,09:06,41,pass,Pass Complete,Jets,1,10,34,41,"{'Bills': 34, 'Jets': 14}",7,12
+95,4,08:25,41,pass,Sack,Jets,2,15,41,36,"{'Bills': 34, 'Jets': 14}",-5,11
+96,4,07:44,31,run,Run,Jets,3,13,36,38,"{'Bills': 34, 'Jets': 14}",2,11
+97,4,07:13,47,pass,Pass Complete,Jets,1,10,38,52,"{'Bills': 34, 'Jets': 14}",14,11
+98,4,06:26,44,pass,Pass Complete,Jets,2,9,52,53,"{'Bills': 34, 'Jets': 14}",1,11
+99,4,05:42,46,pass,Pass Intercepted,Jets,1,10,53,47,"{'Bills': 34, 'Jets': 14}",0,11
+100,4,04:56,30,run,Run,Bills,2,6,47,51,"{'Bills': 34, 'Jets': 14}",4,10
+101,4,04:26,6,pass,Pass Incomplete,Bills,3,6,51,51,"{'Bills': 34, 'Jets': 14}",0,12
+102,4,04:20,33,run,Penalty (Defense),Bills,3,1,51,56,"{'Bills': 34, 'Jets': 14}",5,11
+103,4,03:47,49,pass,Pass Complete,Bills,1,10,56,66,"{'Bills': 34, 'Jets': 14}",10,12
+104,4,02:58,43,pass,Pass Complete,Bills,2,4,66,72,"{'Bills': 34, 'Jets': 14}",6,10
+105,4,02:15,9,pass,Pass Incomplete,Bills,3,4,72,72,"{'Bills': 34, 'Jets': 14}",0,11
+106,4,02:06,54,pass,Sack,Bills,4,12,72,64,"{'Bills': 34, 'Jets': 14}",-8,12
+107,4,01:12,10,kick,Field Goal Good,Bills,1,10,64,25,"{'Bills': 37, 'Jets': 14}",0,10
+108,4,01:02,35,pass,Pass Complete,Jets,1,10,25,36,"{'Bills': 37, 'Jets': 14}",11,11
+109,4,00:27,5,pass,Pass Incomplete,Jets,2,10,36,36,"{'Bills': 37, 'Jets': 14}",0,10
+110,4,00:22,36,pass,Sack,Jets,3,14,36,32,"{'Bills': 37, 'Jets': 14}",-4,11

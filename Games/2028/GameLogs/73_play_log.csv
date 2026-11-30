@@ -1,0 +1,115 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,39,pass,Pass Complete,Ravens,1,10,25,38,"{'Ravens': 0, 'Texans': 0}",13,10
+2,1,14:21,39,run,Run,Ravens,2,10,38,38,"{'Ravens': 0, 'Texans': 0}",0,11
+3,1,13:42,5,pass,Pass Incomplete,Ravens,3,10,38,38,"{'Ravens': 0, 'Texans': 0}",0,10
+4,1,13:37,49,pass,Pass Complete,Ravens,4,3,38,45,"{'Ravens': 0, 'Texans': 0}",7,10
+5,1,12:48,8,punt,Punt Touchback,Ravens,1,10,45,20,"{'Ravens': 0, 'Texans': 0}",0,11
+6,1,12:40,48,pass,Pass Complete,Texans,1,10,20,30,"{'Ravens': 0, 'Texans': 0}",10,11
+7,1,11:52,39,pass,Pass Intercepted,Texans,1,10,30,70,"{'Ravens': 0, 'Texans': 0}",0,10
+8,1,11:13,42,run,Run,Ravens,2,3,70,77,"{'Ravens': 0, 'Texans': 0}",7,10
+9,1,10:31,41,run,Penalty (Offense),Ravens,2,13,77,67,"{'Ravens': 0, 'Texans': 0}",-10,11
+10,1,09:50,5,pass,Penalty (Offense),Ravens,2,23,67,57,"{'Ravens': 0, 'Texans': 0}",-10,10
+11,1,09:45,8,pass,Pass Incomplete,Ravens,3,23,57,57,"{'Ravens': 0, 'Texans': 0}",0,11
+12,1,09:37,7,pass,Pass Incomplete,Ravens,4,23,57,57,"{'Ravens': 0, 'Texans': 0}",0,11
+13,1,09:30,7,kick,Field Goal Missed,Ravens,1,10,57,25,"{'Ravens': 0, 'Texans': 0}",0,11
+14,1,09:23,50,run,Run,Texans,2,3,25,32,"{'Ravens': 0, 'Texans': 0}",7,11
+15,1,08:33,7,pass,Pass Incomplete,Texans,3,3,32,32,"{'Ravens': 0, 'Texans': 0}",0,11
+16,1,08:26,55,pass,Pass Complete (Big Play),Texans,1,10,32,74,"{'Ravens': 0, 'Texans': 0}",42,12
+17,1,07:31,32,run,Run,Texans,2,10,74,74,"{'Ravens': 0, 'Texans': 0}",0,10
+18,1,06:59,7,pass,Pass Incomplete,Texans,3,10,74,74,"{'Ravens': 0, 'Texans': 0}",0,11
+19,1,06:52,8,pass,Pass Incomplete,Texans,4,10,74,74,"{'Ravens': 0, 'Texans': 0}",0,11
+20,1,06:44,7,kick,Field Goal Missed,Texans,1,10,74,25,"{'Ravens': 0, 'Texans': 0}",0,11
+21,1,06:37,40,run,Run,Ravens,2,7,25,28,"{'Ravens': 0, 'Texans': 0}",3,11
+22,1,05:57,48,pass,Pass Complete,Ravens,3,7,28,28,"{'Ravens': 0, 'Texans': 0}",0,11
+23,1,05:09,52,pass,Pass Complete,Ravens,1,10,28,36,"{'Ravens': 0, 'Texans': 0}",8,11
+24,1,04:17,40,run,Run,Ravens,2,6,36,40,"{'Ravens': 0, 'Texans': 0}",4,10
+25,1,03:37,35,pass,Pass Complete,Ravens,3,5,40,41,"{'Ravens': 0, 'Texans': 0}",1,11
+26,1,03:02,5,pass,Pass Incomplete,Ravens,4,5,41,41,"{'Ravens': 0, 'Texans': 0}",0,11
+27,1,02:57,6,punt,Punt Touchback,Ravens,1,10,41,20,"{'Ravens': 0, 'Texans': 0}",0,11
+28,1,02:51,46,pass,Pass Complete,Texans,1,10,20,36,"{'Ravens': 0, 'Texans': 0}",16,11
+29,1,02:05,43,run,Run,Texans,2,4,36,42,"{'Ravens': 0, 'Texans': 0}",6,11
+30,1,01:22,51,pass,Pass Complete,Texans,1,10,42,48,"{'Ravens': 0, 'Texans': 0}",6,11
+31,1,00:31,38,pass,Pass Complete,Texans,2,7,48,51,"{'Ravens': 0, 'Texans': 0}",3,11
+32,2,15:00,41,pass,Pass Complete,Texans,1,10,51,66,"{'Ravens': 0, 'Texans': 0}",15,12
+33,2,14:19,38,run,Run,Texans,2,7,66,69,"{'Ravens': 0, 'Texans': 0}",3,11
+34,2,13:41,9,pass,Pass Incomplete,Texans,3,7,69,69,"{'Ravens': 0, 'Texans': 0}",0,11
+35,2,13:32,7,pass,Pass Incomplete,Texans,4,7,69,69,"{'Ravens': 0, 'Texans': 0}",0,11
+36,2,13:25,8,kick,Field Goal Good,Texans,1,10,69,25,"{'Ravens': 0, 'Texans': 3}",0,11
+37,2,13:17,49,pass,Sack,Ravens,2,13,25,22,"{'Ravens': 0, 'Texans': 3}",-3,11
+38,2,12:28,43,run,Run,Ravens,3,9,22,26,"{'Ravens': 0, 'Texans': 3}",4,11
+39,2,11:45,44,run,Run,Ravens,4,1,26,34,"{'Ravens': 0, 'Texans': 3}",8,11
+40,2,11:01,42,run,Run,Ravens,1,10,34,35,"{'Ravens': 0, 'Texans': 3}",1,11
+41,2,10:19,54,pass,Pass Complete (Big Play),Ravens,1,10,35,64,"{'Ravens': 0, 'Texans': 3}",29,10
+42,2,09:25,6,pass,Pass Incomplete,Ravens,2,10,64,64,"{'Ravens': 0, 'Texans': 3}",0,11
+43,2,09:19,49,pass,Pass Complete (Big Play),Ravens,1,10,64,93,"{'Ravens': 0, 'Texans': 3}",29,11
+44,2,08:30,43,pass,Pass Complete,Ravens,1,10,93,25,"{'Ravens': 7, 'Texans': 3}",12,11
+45,2,07:47,5,pass,Pass Incomplete,Texans,2,10,25,25,"{'Ravens': 7, 'Texans': 3}",0,10
+46,2,07:42,41,run,Run,Texans,3,6,25,29,"{'Ravens': 7, 'Texans': 3}",4,11
+47,2,07:01,55,pass,Pass Complete,Texans,1,10,29,42,"{'Ravens': 7, 'Texans': 3}",13,11
+48,2,06:06,46,pass,Pass Complete,Texans,2,1,42,51,"{'Ravens': 7, 'Texans': 3}",9,11
+49,2,05:20,8,pass,Pass Incomplete,Texans,3,1,51,51,"{'Ravens': 7, 'Texans': 3}",0,22
+50,2,05:12,31,run,Run,Texans,4,1,51,51,"{'Ravens': 7, 'Texans': 3}",0,11
+51,2,04:41,39,run,Run,Texans,1,10,51,56,"{'Ravens': 7, 'Texans': 3}",5,22
+52,2,04:02,9,pass,Pass Incomplete,Texans,2,10,56,56,"{'Ravens': 7, 'Texans': 3}",0,10
+53,2,03:53,30,run,Run,Texans,3,8,56,58,"{'Ravens': 7, 'Texans': 3}",2,11
+54,2,03:23,10,pass,Pass Incomplete,Texans,4,8,58,58,"{'Ravens': 7, 'Texans': 3}",0,11
+55,2,03:13,8,kick,Field Goal Good,Texans,1,10,58,25,"{'Ravens': 7, 'Texans': 6}",0,11
+56,2,03:05,52,pass,Pass Complete,Ravens,2,8,25,27,"{'Ravens': 7, 'Texans': 6}",2,11
+57,2,02:13,37,run,Run,Ravens,3,6,27,29,"{'Ravens': 7, 'Texans': 6}",2,12
+58,2,01:36,35,run,Penalty (Defense),Ravens,3,1,29,34,"{'Ravens': 7, 'Texans': 6}",5,11
+59,2,01:01,37,pass,Pass Complete (Big Play),Ravens,1,10,34,79,"{'Ravens': 7, 'Texans': 6}",45,12
+60,2,00:24,35,run,Run,Ravens,2,7,79,82,"{'Ravens': 7, 'Texans': 6}",3,11
+61,3,15:00,55,pass,Pass Complete,Ravens,3,2,82,87,"{'Ravens': 7, 'Texans': 6}",5,11
+62,3,14:05,38,run,Run,Ravens,1,10,87,93,"{'Ravens': 7, 'Texans': 6}",6,22
+63,3,13:27,44,run,Penalty (Offense),Ravens,1,20,93,83,"{'Ravens': 7, 'Texans': 6}",-10,11
+64,3,12:43,38,run,Run,Ravens,2,15,83,88,"{'Ravens': 7, 'Texans': 6}",5,11
+65,3,12:05,7,pass,Pass Incomplete,Ravens,3,15,88,88,"{'Ravens': 7, 'Texans': 6}",0,10
+66,3,11:58,7,pass,Pass Incomplete,Ravens,4,15,88,88,"{'Ravens': 7, 'Texans': 6}",0,11
+67,3,11:51,9,kick,Field Goal Good,Ravens,1,10,88,25,"{'Ravens': 10, 'Texans': 6}",0,11
+68,3,11:42,39,run,Run,Texans,2,5,25,30,"{'Ravens': 10, 'Texans': 6}",5,11
+69,3,11:03,37,pass,Pass Complete,Texans,1,10,30,35,"{'Ravens': 10, 'Texans': 6}",5,11
+70,3,10:26,37,run,Run,Texans,2,4,35,41,"{'Ravens': 10, 'Texans': 6}",6,11
+71,3,09:49,33,run,Run,Texans,1,10,41,48,"{'Ravens': 10, 'Texans': 6}",7,11
+72,3,09:16,52,pass,Pass Complete,Texans,1,10,48,58,"{'Ravens': 10, 'Texans': 6}",10,11
+73,3,08:24,53,pass,Pass Intercepted,Texans,1,10,58,42,"{'Ravens': 10, 'Texans': 6}",0,11
+74,3,07:31,40,pass,Pass Complete,Ravens,2,6,42,46,"{'Ravens': 10, 'Texans': 6}",4,11
+75,3,06:51,44,run,Run,Ravens,1,10,46,53,"{'Ravens': 10, 'Texans': 6}",7,12
+76,3,06:07,34,run,Run,Ravens,2,10,53,53,"{'Ravens': 10, 'Texans': 6}",0,11
+77,3,05:33,36,pass,Pass Complete,Ravens,3,7,53,56,"{'Ravens': 10, 'Texans': 6}",3,11
+78,3,04:57,49,run,Run,Ravens,4,2,56,61,"{'Ravens': 10, 'Texans': 6}",5,11
+79,3,04:08,32,run,Run,Ravens,1,10,61,71,"{'Ravens': 10, 'Texans': 6}",10,22
+80,3,03:36,5,pass,Pass Incomplete,Ravens,2,10,71,71,"{'Ravens': 10, 'Texans': 6}",0,11
+81,3,03:31,48,pass,Sack,Ravens,3,13,71,68,"{'Ravens': 10, 'Texans': 6}",-3,11
+82,3,02:43,39,run,Run,Ravens,4,4,68,77,"{'Ravens': 10, 'Texans': 6}",9,10
+83,3,02:04,7,kick,Field Goal Good,Ravens,1,10,77,25,"{'Ravens': 13, 'Texans': 6}",0,12
+84,3,01:57,41,run,Run,Texans,2,7,25,28,"{'Ravens': 13, 'Texans': 6}",3,11
+85,3,01:16,30,run,Run,Texans,3,2,28,33,"{'Ravens': 13, 'Texans': 6}",5,11
+86,3,00:46,38,pass,Pass Complete,Texans,1,10,33,37,"{'Ravens': 13, 'Texans': 6}",4,12
+87,3,00:08,43,run,Run,Texans,2,6,37,41,"{'Ravens': 13, 'Texans': 6}",4,10
+88,4,15:00,38,run,Run,Texans,3,3,41,44,"{'Ravens': 13, 'Texans': 6}",3,11
+89,4,14:22,50,run,Run,Texans,1,10,44,47,"{'Ravens': 13, 'Texans': 6}",3,22
+90,4,13:32,50,run,Run,Texans,2,6,47,51,"{'Ravens': 13, 'Texans': 6}",4,11
+91,4,12:42,9,pass,Penalty (Offense),Texans,2,16,51,41,"{'Ravens': 13, 'Texans': 6}",-10,11
+92,4,12:33,31,run,Run,Texans,3,16,41,41,"{'Ravens': 13, 'Texans': 6}",0,11
+93,4,12:02,37,pass,Pass Complete,Texans,4,9,41,48,"{'Ravens': 13, 'Texans': 6}",7,11
+94,4,11:25,10,punt,Punt Touchback,Texans,1,10,48,20,"{'Ravens': 13, 'Texans': 6}",0,11
+95,4,11:15,51,pass,Pass Intercepted,Ravens,1,10,20,80,"{'Ravens': 13, 'Texans': 6}",0,11
+96,4,10:24,31,run,Run,Texans,2,6,80,84,"{'Ravens': 13, 'Texans': 6}",4,10
+97,4,09:53,52,pass,Pass Complete,Texans,1,10,84,92,"{'Ravens': 13, 'Texans': 6}",8,11
+98,4,09:01,40,pass,Pass Complete,Texans,2,8,92,94,"{'Ravens': 13, 'Texans': 6}",2,11
+99,4,08:21,34,run,Run,Texans,3,6,94,96,"{'Ravens': 13, 'Texans': 6}",2,11
+100,4,07:47,47,run,Run,Texans,1,10,96,25,"{'Ravens': 13, 'Texans': 13}",7,11
+101,4,07:00,9,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Ravens': 13, 'Texans': 13}",0,10
+102,4,06:51,43,pass,Pass Complete,Ravens,1,10,25,37,"{'Ravens': 13, 'Texans': 13}",12,11
+103,4,06:08,50,run,Run,Ravens,2,5,37,42,"{'Ravens': 13, 'Texans': 13}",5,11
+104,4,05:18,47,pass,Pass Complete,Ravens,1,10,42,50,"{'Ravens': 13, 'Texans': 13}",8,11
+105,4,04:31,44,pass,Pass Complete,Ravens,2,10,50,50,"{'Ravens': 13, 'Texans': 13}",0,11
+106,4,03:47,8,pass,Penalty (Defense),Ravens,2,5,50,55,"{'Ravens': 13, 'Texans': 13}",5,11
+107,4,03:39,37,pass,Pass Complete (Big Play),Ravens,1,10,55,85,"{'Ravens': 13, 'Texans': 13}",30,11
+108,4,03:02,10,pass,Pass Incomplete,Ravens,2,10,85,85,"{'Ravens': 13, 'Texans': 13}",0,11
+109,4,02:52,47,run,Run,Ravens,3,6,85,89,"{'Ravens': 13, 'Texans': 13}",4,11
+110,4,02:05,10,pass,Pass Incomplete,Ravens,4,6,89,89,"{'Ravens': 13, 'Texans': 13}",0,12
+111,4,01:55,7,kick,Field Goal Good,Ravens,1,10,89,25,"{'Ravens': 16, 'Texans': 13}",0,11
+112,4,01:48,44,run,Run,Texans,2,3,25,32,"{'Ravens': 16, 'Texans': 13}",7,10
+113,4,01:04,41,pass,Pass Complete,Texans,1,10,32,36,"{'Ravens': 16, 'Texans': 13}",4,12
+114,4,00:23,43,run,Run,Texans,2,8,36,38,"{'Ravens': 16, 'Texans': 13}",2,11

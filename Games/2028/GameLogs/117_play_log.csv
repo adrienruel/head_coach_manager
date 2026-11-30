@@ -1,0 +1,102 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Buccaneers': 0}",0,11
+2,1,14:55,41,run,Run,Jaguars,3,1,25,34,"{'Jaguars': 0, 'Buccaneers': 0}",9,11
+3,1,14:14,44,pass,Pass Complete,Jaguars,1,10,34,44,"{'Jaguars': 0, 'Buccaneers': 0}",10,11
+4,1,13:30,49,run,Run,Jaguars,2,5,44,49,"{'Jaguars': 0, 'Buccaneers': 0}",5,11
+5,1,12:41,48,pass,Pass Complete (Big Play),Jaguars,1,10,49,89,"{'Jaguars': 0, 'Buccaneers': 0}",40,11
+6,1,11:53,5,pass,Penalty (Defense),Jaguars,1,5,89,94,"{'Jaguars': 0, 'Buccaneers': 0}",5,11
+7,1,11:48,50,pass,Pass Complete,Jaguars,1,10,94,25,"{'Jaguars': 7, 'Buccaneers': 0}",7,11
+8,1,10:58,37,pass,Pass Complete,Buccaneers,2,4,25,31,"{'Jaguars': 7, 'Buccaneers': 0}",6,11
+9,1,10:21,5,pass,Pass Incomplete,Buccaneers,3,4,31,31,"{'Jaguars': 7, 'Buccaneers': 0}",0,11
+10,1,10:16,36,run,Run,Buccaneers,1,10,31,41,"{'Jaguars': 7, 'Buccaneers': 0}",10,11
+11,1,09:40,37,run,Run,Buccaneers,2,7,41,44,"{'Jaguars': 7, 'Buccaneers': 0}",3,11
+12,1,09:03,10,pass,Penalty (Offense),Buccaneers,2,17,44,34,"{'Jaguars': 7, 'Buccaneers': 0}",-10,11
+13,1,08:53,40,run,Run,Buccaneers,3,10,34,41,"{'Jaguars': 7, 'Buccaneers': 0}",7,11
+14,1,08:13,33,run,Run,Buccaneers,4,9,41,42,"{'Jaguars': 7, 'Buccaneers': 0}",1,11
+15,1,07:40,5,punt,Punt Touchback,Buccaneers,1,10,42,20,"{'Jaguars': 7, 'Buccaneers': 0}",0,11
+16,1,07:35,41,pass,Pass Complete,Jaguars,1,10,20,31,"{'Jaguars': 7, 'Buccaneers': 0}",11,11
+17,1,06:54,9,pass,Pass Incomplete,Jaguars,2,10,31,31,"{'Jaguars': 7, 'Buccaneers': 0}",0,10
+18,1,06:45,50,pass,Pass Complete,Jaguars,1,10,31,46,"{'Jaguars': 7, 'Buccaneers': 0}",15,10
+19,1,05:55,48,pass,Pass Complete,Jaguars,2,3,46,53,"{'Jaguars': 7, 'Buccaneers': 0}",7,11
+20,1,05:07,44,pass,Pass Complete,Jaguars,1,10,53,64,"{'Jaguars': 7, 'Buccaneers': 0}",11,11
+21,1,04:23,43,run,Run,Jaguars,2,7,64,67,"{'Jaguars': 7, 'Buccaneers': 0}",3,11
+22,1,03:40,7,pass,Pass Incomplete,Jaguars,3,7,67,67,"{'Jaguars': 7, 'Buccaneers': 0}",0,11
+23,1,03:33,49,pass,Pass Complete,Jaguars,1,10,67,79,"{'Jaguars': 7, 'Buccaneers': 0}",12,11
+24,1,02:44,45,run,Run,Jaguars,2,1,79,88,"{'Jaguars': 7, 'Buccaneers': 0}",9,11
+25,1,01:59,43,run,Run,Jaguars,1,10,88,95,"{'Jaguars': 7, 'Buccaneers': 0}",7,12
+26,1,01:16,39,run,Run,Jaguars,2,6,95,99,"{'Jaguars': 7, 'Buccaneers': 0}",4,11
+27,1,00:37,52,pass,Pass Complete,Jaguars,1,10,99,25,"{'Jaguars': 14, 'Buccaneers': 0}",3,11
+28,2,15:00,51,pass,Pass Complete,Buccaneers,1,10,25,37,"{'Jaguars': 14, 'Buccaneers': 0}",12,11
+29,2,14:09,54,pass,Sack,Buccaneers,2,15,37,32,"{'Jaguars': 14, 'Buccaneers': 0}",-5,11
+30,2,13:15,39,pass,Pass Complete,Buccaneers,3,1,32,46,"{'Jaguars': 14, 'Buccaneers': 0}",14,11
+31,2,12:36,32,run,Run,Buccaneers,1,10,46,50,"{'Jaguars': 14, 'Buccaneers': 0}",4,12
+32,2,12:04,40,pass,Pass Complete,Buccaneers,1,10,50,68,"{'Jaguars': 14, 'Buccaneers': 0}",18,11
+33,2,11:24,39,run,Run,Buccaneers,2,9,68,69,"{'Jaguars': 14, 'Buccaneers': 0}",1,11
+34,2,10:45,48,pass,Pass Complete,Buccaneers,3,4,69,74,"{'Jaguars': 14, 'Buccaneers': 0}",5,12
+35,2,09:57,54,pass,Pass Complete (Big Play),Buccaneers,1,10,74,25,"{'Jaguars': 14, 'Buccaneers': 7}",46,12
+36,2,09:03,38,pass,Pass Complete,Jaguars,1,10,25,39,"{'Jaguars': 14, 'Buccaneers': 7}",14,11
+37,2,08:25,55,pass,Pass Complete,Jaguars,1,10,39,56,"{'Jaguars': 14, 'Buccaneers': 7}",17,11
+38,2,07:30,35,pass,Pass Complete,Jaguars,1,10,56,70,"{'Jaguars': 14, 'Buccaneers': 7}",14,11
+39,2,06:55,39,pass,Pass Complete,Jaguars,2,2,70,78,"{'Jaguars': 14, 'Buccaneers': 7}",8,11
+40,2,06:16,45,run,Run,Jaguars,1,10,78,87,"{'Jaguars': 14, 'Buccaneers': 7}",9,22
+41,2,05:31,39,run,Run,Jaguars,2,3,87,94,"{'Jaguars': 14, 'Buccaneers': 7}",7,11
+42,2,04:52,6,pass,Pass Incomplete,Jaguars,3,3,94,94,"{'Jaguars': 14, 'Buccaneers': 7}",0,12
+43,2,04:46,49,pass,Pass Complete,Jaguars,1,10,94,25,"{'Jaguars': 21, 'Buccaneers': 7}",15,12
+44,2,03:57,46,run,Penalty (Offense),Buccaneers,1,20,25,15,"{'Jaguars': 21, 'Buccaneers': 7}",-10,11
+45,2,03:11,9,pass,Pass Incomplete,Buccaneers,2,20,15,15,"{'Jaguars': 21, 'Buccaneers': 7}",0,11
+46,2,03:02,42,pass,Pass Complete (Big Play),Buccaneers,1,10,15,43,"{'Jaguars': 21, 'Buccaneers': 7}",28,11
+47,2,02:20,42,run,Run,Buccaneers,2,6,43,47,"{'Jaguars': 21, 'Buccaneers': 7}",4,11
+48,2,01:38,48,pass,Sack,Buccaneers,3,11,47,42,"{'Jaguars': 21, 'Buccaneers': 7}",-5,11
+49,2,00:50,31,run,Run,Buccaneers,4,3,42,50,"{'Jaguars': 21, 'Buccaneers': 7}",8,11
+50,2,00:19,5,punt,Punt Touchback,Buccaneers,1,10,50,20,"{'Jaguars': 21, 'Buccaneers': 7}",0,22
+51,2,00:14,47,pass,Pass Complete,Jaguars,2,3,20,27,"{'Jaguars': 21, 'Buccaneers': 7}",7,10
+52,3,15:00,39,run,Run,Jaguars,3,1,27,29,"{'Jaguars': 21, 'Buccaneers': 7}",2,12
+53,3,14:21,8,pass,Penalty (Offense),Jaguars,3,11,29,19,"{'Jaguars': 21, 'Buccaneers': 7}",-10,22
+54,3,14:13,10,pass,Pass Incomplete,Jaguars,4,11,19,19,"{'Jaguars': 21, 'Buccaneers': 7}",0,11
+55,3,14:03,9,punt,Punt landed at 79,Jaguars,1,10,19,21,"{'Jaguars': 21, 'Buccaneers': 7}",0,11
+56,3,13:54,43,pass,Pass Complete,Buccaneers,2,4,21,27,"{'Jaguars': 21, 'Buccaneers': 7}",6,11
+57,3,13:11,47,run,Run,Buccaneers,3,1,27,30,"{'Jaguars': 21, 'Buccaneers': 7}",3,11
+58,3,12:24,50,pass,Pass Complete,Buccaneers,1,10,30,36,"{'Jaguars': 21, 'Buccaneers': 7}",6,11
+59,3,11:34,37,pass,Pass Complete,Buccaneers,1,10,36,59,"{'Jaguars': 21, 'Buccaneers': 7}",23,11
+60,3,10:57,40,run,Run,Buccaneers,2,7,59,62,"{'Jaguars': 21, 'Buccaneers': 7}",3,11
+61,3,10:17,47,run,Run,Buccaneers,3,8,62,61,"{'Jaguars': 21, 'Buccaneers': 7}",-1,11
+62,3,09:30,49,run,Run,Buccaneers,4,4,61,65,"{'Jaguars': 21, 'Buccaneers': 7}",4,11
+63,3,08:41,8,kick,Field Goal Missed,Buccaneers,1,10,65,25,"{'Jaguars': 21, 'Buccaneers': 7}",0,11
+64,3,08:33,50,run,Run,Jaguars,2,3,25,32,"{'Jaguars': 21, 'Buccaneers': 7}",7,10
+65,3,07:43,45,run,Run,Jaguars,1,10,32,38,"{'Jaguars': 21, 'Buccaneers': 7}",6,11
+66,3,06:58,43,run,Run,Jaguars,2,9,38,39,"{'Jaguars': 21, 'Buccaneers': 7}",1,11
+67,3,06:15,42,pass,Pass Complete,Jaguars,1,10,39,53,"{'Jaguars': 21, 'Buccaneers': 7}",14,11
+68,3,05:33,50,pass,Pass Complete,Jaguars,1,10,53,65,"{'Jaguars': 21, 'Buccaneers': 7}",12,11
+69,3,04:43,7,pass,Penalty (Defense),Jaguars,1,5,65,70,"{'Jaguars': 21, 'Buccaneers': 7}",5,11
+70,3,04:36,34,run,Run,Jaguars,1,10,70,76,"{'Jaguars': 21, 'Buccaneers': 7}",6,11
+71,3,04:02,54,pass,Pass Complete (Big Play),Jaguars,1,10,76,25,"{'Jaguars': 28, 'Buccaneers': 7}",30,10
+72,3,03:08,36,run,Run,Buccaneers,2,1,25,34,"{'Jaguars': 28, 'Buccaneers': 7}",9,11
+73,3,02:32,46,pass,Sack,Buccaneers,3,4,34,31,"{'Jaguars': 28, 'Buccaneers': 7}",-3,22
+74,3,01:46,45,pass,Pass Complete,Buccaneers,4,4,31,31,"{'Jaguars': 28, 'Buccaneers': 7}",0,11
+75,3,01:01,5,punt,Punt Touchback,Buccaneers,1,10,31,20,"{'Jaguars': 28, 'Buccaneers': 7}",0,12
+76,3,00:56,41,run,Run,Jaguars,2,7,20,23,"{'Jaguars': 28, 'Buccaneers': 7}",3,11
+77,3,00:15,33,run,Run,Jaguars,3,3,23,27,"{'Jaguars': 28, 'Buccaneers': 7}",4,12
+78,4,15:00,53,pass,Pass Complete,Jaguars,1,10,27,42,"{'Jaguars': 28, 'Buccaneers': 7}",15,11
+79,4,14:07,51,pass,Pass Complete,Jaguars,1,10,42,57,"{'Jaguars': 28, 'Buccaneers': 7}",15,11
+80,4,13:16,35,run,Run,Jaguars,2,10,57,57,"{'Jaguars': 28, 'Buccaneers': 7}",0,11
+81,4,12:41,47,pass,Pass Complete,Jaguars,3,3,57,64,"{'Jaguars': 28, 'Buccaneers': 7}",7,11
+82,4,11:54,43,run,Run,Jaguars,1,10,64,71,"{'Jaguars': 28, 'Buccaneers': 7}",7,22
+83,4,11:11,31,run,Run,Jaguars,2,4,71,77,"{'Jaguars': 28, 'Buccaneers': 7}",6,11
+84,4,10:40,39,pass,Pass Complete,Jaguars,1,10,77,86,"{'Jaguars': 28, 'Buccaneers': 7}",9,11
+85,4,10:01,36,run,Run,Jaguars,2,5,86,91,"{'Jaguars': 28, 'Buccaneers': 7}",5,11
+86,4,09:25,39,run,Run,Jaguars,3,3,91,93,"{'Jaguars': 28, 'Buccaneers': 7}",2,11
+87,4,08:46,34,run,Run Fumble Lost,Jaguars,1,10,93,8,"{'Jaguars': 28, 'Buccaneers': 7}",-1,12
+88,4,08:12,35,run,Run,Buccaneers,1,10,8,21,"{'Jaguars': 28, 'Buccaneers': 7}",13,11
+89,4,07:37,32,run,Run,Buccaneers,2,1,21,30,"{'Jaguars': 28, 'Buccaneers': 7}",9,11
+90,4,07:05,36,run,Run,Buccaneers,1,10,30,40,"{'Jaguars': 28, 'Buccaneers': 7}",10,22
+91,4,06:29,38,pass,Pass Complete,Buccaneers,1,10,40,56,"{'Jaguars': 28, 'Buccaneers': 7}",16,10
+92,4,05:51,46,run,Run,Buccaneers,2,4,56,62,"{'Jaguars': 28, 'Buccaneers': 7}",6,11
+93,4,05:05,10,pass,Pass Incomplete,Buccaneers,3,4,62,62,"{'Jaguars': 28, 'Buccaneers': 7}",0,12
+94,4,04:55,44,pass,Pass Complete,Buccaneers,1,10,62,74,"{'Jaguars': 28, 'Buccaneers': 7}",12,11
+95,4,04:11,6,pass,Penalty (Defense),Buccaneers,1,5,74,79,"{'Jaguars': 28, 'Buccaneers': 7}",5,10
+96,4,04:05,47,run,Run,Buccaneers,1,10,79,86,"{'Jaguars': 28, 'Buccaneers': 7}",7,11
+97,4,03:18,32,run,Run,Buccaneers,1,10,86,96,"{'Jaguars': 28, 'Buccaneers': 7}",10,10
+98,4,02:46,55,pass,Pass Complete,Buccaneers,1,10,96,25,"{'Jaguars': 28, 'Buccaneers': 14}",15,11
+99,4,01:51,35,run,Penalty (Defense),Jaguars,1,5,25,30,"{'Jaguars': 28, 'Buccaneers': 14}",5,11
+100,4,01:16,38,run,Run,Jaguars,1,10,30,39,"{'Jaguars': 28, 'Buccaneers': 14}",9,11
+101,4,00:38,54,pass,Pass Complete,Jaguars,1,10,39,56,"{'Jaguars': 28, 'Buccaneers': 14}",17,11

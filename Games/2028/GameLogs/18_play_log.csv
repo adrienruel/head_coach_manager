@@ -1,0 +1,102 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,31,run,Run,Dolphins,2,5,25,30,"{'Dolphins': 0, 'Jets': 0}",5,10
+2,1,14:29,8,pass,Pass Incomplete,Dolphins,3,5,30,30,"{'Dolphins': 0, 'Jets': 0}",0,12
+3,1,14:21,55,pass,Sack,Dolphins,4,11,30,24,"{'Dolphins': 0, 'Jets': 0}",-6,11
+4,1,13:26,7,punt,Punt landed at 97,Dolphins,1,10,24,3,"{'Dolphins': 0, 'Jets': 0}",0,11
+5,1,13:19,36,run,Run,Jets,2,4,3,9,"{'Dolphins': 0, 'Jets': 0}",6,11
+6,1,12:43,9,pass,Pass Incomplete,Jets,3,4,9,9,"{'Dolphins': 0, 'Jets': 0}",0,12
+7,1,12:34,42,pass,Pass Complete,Jets,1,10,9,20,"{'Dolphins': 0, 'Jets': 0}",11,11
+8,1,11:52,38,pass,Pass Complete (Big Play),Jets,1,10,20,46,"{'Dolphins': 0, 'Jets': 0}",26,11
+9,1,11:14,36,pass,Pass Complete,Jets,1,10,46,56,"{'Dolphins': 0, 'Jets': 0}",10,10
+10,1,10:38,36,pass,Pass Complete,Jets,2,4,56,62,"{'Dolphins': 0, 'Jets': 0}",6,11
+11,1,10:02,35,run,Run,Jets,1,10,62,69,"{'Dolphins': 0, 'Jets': 0}",7,11
+12,1,09:27,50,pass,Pass Complete,Jets,2,5,69,74,"{'Dolphins': 0, 'Jets': 0}",5,11
+13,1,08:37,32,run,Run,Jets,3,5,74,74,"{'Dolphins': 0, 'Jets': 0}",0,11
+14,1,08:05,55,pass,Pass Complete,Jets,1,10,74,88,"{'Dolphins': 0, 'Jets': 0}",14,11
+15,1,07:10,38,pass,Pass Complete,Jets,1,10,88,25,"{'Dolphins': 0, 'Jets': 7}",13,11
+16,1,06:32,46,run,Run,Dolphins,2,5,25,30,"{'Dolphins': 0, 'Jets': 7}",5,11
+17,1,05:46,37,run,Run,Dolphins,1,10,30,36,"{'Dolphins': 0, 'Jets': 7}",6,11
+18,1,05:09,52,pass,Sack,Dolphins,2,13,36,33,"{'Dolphins': 0, 'Jets': 7}",-3,11
+19,1,04:17,9,pass,Pass Incomplete,Dolphins,3,13,33,33,"{'Dolphins': 0, 'Jets': 7}",0,11
+20,1,04:08,36,pass,Pass Complete,Dolphins,4,6,33,40,"{'Dolphins': 0, 'Jets': 7}",7,11
+21,1,03:32,8,punt,Punt Touchback,Dolphins,1,10,40,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+22,1,03:24,35,pass,Pass Complete,Jets,1,10,20,33,"{'Dolphins': 0, 'Jets': 7}",13,10
+23,1,02:49,54,pass,Pass Complete,Jets,2,5,33,38,"{'Dolphins': 0, 'Jets': 7}",5,11
+24,1,01:55,6,pass,Pass Incomplete,Jets,3,5,38,38,"{'Dolphins': 0, 'Jets': 7}",0,11
+25,1,01:49,42,pass,Pass Complete,Jets,1,10,38,45,"{'Dolphins': 0, 'Jets': 7}",7,11
+26,1,01:07,46,run,Run,Jets,2,9,45,46,"{'Dolphins': 0, 'Jets': 7}",1,10
+27,1,00:21,31,run,Run,Jets,1,10,46,56,"{'Dolphins': 0, 'Jets': 7}",10,11
+28,2,15:00,52,pass,Pass Complete,Jets,2,9,56,57,"{'Dolphins': 0, 'Jets': 7}",1,11
+29,2,14:08,38,pass,Pass Complete,Jets,1,10,57,73,"{'Dolphins': 0, 'Jets': 7}",16,12
+30,2,13:30,49,run,Run,Jets,2,11,73,72,"{'Dolphins': 0, 'Jets': 7}",-1,11
+31,2,12:41,55,pass,Pass Intercepted,Jets,1,10,72,28,"{'Dolphins': 0, 'Jets': 7}",0,10
+32,2,11:46,45,run,Run,Dolphins,2,8,28,30,"{'Dolphins': 0, 'Jets': 7}",2,11
+33,2,11:01,41,run,Run,Dolphins,1,10,30,38,"{'Dolphins': 0, 'Jets': 7}",8,11
+34,2,10:20,5,pass,Pass Incomplete,Dolphins,2,10,38,38,"{'Dolphins': 0, 'Jets': 7}",0,11
+35,2,10:15,41,pass,Sack,Dolphins,3,15,38,33,"{'Dolphins': 0, 'Jets': 7}",-5,10
+36,2,09:34,35,run,Run,Dolphins,4,9,33,39,"{'Dolphins': 0, 'Jets': 7}",6,11
+37,2,08:59,6,punt,Punt Touchback,Dolphins,1,10,39,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+38,2,08:53,36,pass,Pass Complete,Jets,1,10,20,38,"{'Dolphins': 0, 'Jets': 7}",18,11
+39,2,08:17,9,pass,Pass Incomplete,Jets,2,10,38,38,"{'Dolphins': 0, 'Jets': 7}",0,11
+40,2,08:08,36,pass,Pass Complete,Jets,1,10,38,50,"{'Dolphins': 0, 'Jets': 7}",12,10
+41,2,07:32,49,run,Run,Jets,2,8,50,52,"{'Dolphins': 0, 'Jets': 7}",2,11
+42,2,06:43,32,run,Run,Jets,3,7,52,53,"{'Dolphins': 0, 'Jets': 7}",1,11
+43,2,06:11,8,pass,Pass Incomplete,Jets,4,7,53,53,"{'Dolphins': 0, 'Jets': 7}",0,11
+44,2,06:03,10,punt,Punt Touchback,Jets,1,10,53,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+45,2,05:53,5,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+46,2,05:48,54,pass,Sack,Dolphins,3,13,20,17,"{'Dolphins': 0, 'Jets': 7}",-3,11
+47,2,04:54,54,pass,Pass Complete,Dolphins,1,10,17,33,"{'Dolphins': 0, 'Jets': 7}",16,10
+48,2,04:00,49,run,Run,Dolphins,2,4,33,39,"{'Dolphins': 0, 'Jets': 7}",6,10
+49,2,03:11,49,pass,Pass Complete,Dolphins,1,10,39,47,"{'Dolphins': 0, 'Jets': 7}",8,11
+50,2,02:22,37,run,Run,Dolphins,2,8,47,49,"{'Dolphins': 0, 'Jets': 7}",2,11
+51,2,01:45,38,run,Run,Dolphins,3,7,49,50,"{'Dolphins': 0, 'Jets': 7}",1,11
+52,2,01:07,45,pass,Sack,Dolphins,4,14,50,43,"{'Dolphins': 0, 'Jets': 7}",-7,11
+53,2,00:22,6,punt,Punt Touchback,Dolphins,1,10,43,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+54,2,00:16,36,run,Run,Jets,2,6,20,24,"{'Dolphins': 0, 'Jets': 7}",4,10
+55,3,15:00,44,pass,Pass Complete,Jets,1,10,24,32,"{'Dolphins': 0, 'Jets': 7}",8,11
+56,3,14:16,44,run,Run,Jets,2,8,32,34,"{'Dolphins': 0, 'Jets': 7}",2,11
+57,3,13:32,43,run,Run,Jets,3,8,34,34,"{'Dolphins': 0, 'Jets': 7}",0,11
+58,3,12:49,45,run,Run,Jets,1,10,34,42,"{'Dolphins': 0, 'Jets': 7}",8,11
+59,3,12:04,34,run,Run,Jets,2,5,42,47,"{'Dolphins': 0, 'Jets': 7}",5,11
+60,3,11:30,44,run,Run,Jets,3,2,47,50,"{'Dolphins': 0, 'Jets': 7}",3,11
+61,3,10:46,42,pass,Pass Complete,Jets,1,10,50,72,"{'Dolphins': 0, 'Jets': 7}",22,12
+62,3,10:04,45,pass,Sack,Jets,2,13,72,69,"{'Dolphins': 0, 'Jets': 7}",-3,11
+63,3,09:19,39,run,Run,Jets,3,8,69,74,"{'Dolphins': 0, 'Jets': 7}",5,10
+64,3,08:40,50,pass,Pass Complete,Jets,4,2,74,80,"{'Dolphins': 0, 'Jets': 7}",6,11
+65,3,07:50,43,run,Run,Jets,1,10,80,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+66,3,07:07,46,run,Run,Dolphins,2,1,20,29,"{'Dolphins': 0, 'Jets': 7}",9,11
+67,3,06:21,43,pass,Pass Complete,Dolphins,1,10,29,30,"{'Dolphins': 0, 'Jets': 7}",1,11
+68,3,05:38,9,pass,Pass Incomplete,Dolphins,2,10,30,30,"{'Dolphins': 0, 'Jets': 7}",0,11
+69,3,05:29,32,run,Run,Dolphins,1,10,30,41,"{'Dolphins': 0, 'Jets': 7}",11,11
+70,3,04:57,40,run,Run,Dolphins,2,3,41,48,"{'Dolphins': 0, 'Jets': 7}",7,11
+71,3,04:17,49,pass,Pass Complete,Dolphins,3,3,48,48,"{'Dolphins': 0, 'Jets': 7}",0,22
+72,3,03:28,39,run,Run,Dolphins,1,10,48,51,"{'Dolphins': 0, 'Jets': 7}",3,11
+73,3,02:49,55,pass,Pass Complete,Dolphins,1,10,51,62,"{'Dolphins': 0, 'Jets': 7}",11,10
+74,3,01:54,7,pass,Pass Incomplete,Dolphins,2,10,62,62,"{'Dolphins': 0, 'Jets': 7}",0,11
+75,3,01:47,44,run,Run,Dolphins,3,10,62,62,"{'Dolphins': 0, 'Jets': 7}",0,10
+76,3,01:03,38,run,Run,Dolphins,4,9,62,63,"{'Dolphins': 0, 'Jets': 7}",1,10
+77,3,00:25,5,kick,Field Goal Missed,Dolphins,1,10,63,25,"{'Dolphins': 0, 'Jets': 7}",0,12
+78,3,00:20,46,run,Run,Jets,2,8,25,27,"{'Dolphins': 0, 'Jets': 7}",2,11
+79,4,15:00,38,pass,Sack,Jets,3,13,27,22,"{'Dolphins': 0, 'Jets': 7}",-5,11
+80,4,14:22,46,run,Run,Jets,4,5,22,30,"{'Dolphins': 0, 'Jets': 7}",8,10
+81,4,13:36,5,punt,Punt Touchback,Jets,1,10,30,20,"{'Dolphins': 0, 'Jets': 7}",0,11
+82,4,13:31,32,run,Run,Dolphins,2,3,20,27,"{'Dolphins': 0, 'Jets': 7}",7,11
+83,4,12:59,37,pass,Pass Complete,Dolphins,1,10,27,41,"{'Dolphins': 0, 'Jets': 7}",14,22
+84,4,12:22,49,pass,Pass Complete,Dolphins,1,10,41,56,"{'Dolphins': 0, 'Jets': 7}",15,11
+85,4,11:33,33,run,Run,Dolphins,2,12,56,54,"{'Dolphins': 0, 'Jets': 7}",-2,11
+86,4,11:00,42,pass,Sack,Dolphins,3,18,54,48,"{'Dolphins': 0, 'Jets': 7}",-6,11
+87,4,10:18,48,pass,Pass Intercepted,Dolphins,1,10,48,52,"{'Dolphins': 0, 'Jets': 7}",0,10
+88,4,09:30,32,run,Run,Jets,2,1,52,61,"{'Dolphins': 0, 'Jets': 7}",9,10
+89,4,08:58,45,run,Penalty (Offense),Jets,2,11,61,51,"{'Dolphins': 0, 'Jets': 7}",-10,11
+90,4,08:13,48,pass,Pass Complete,Jets,3,4,51,58,"{'Dolphins': 0, 'Jets': 7}",7,11
+91,4,07:25,35,pass,Pass Complete,Jets,1,10,58,62,"{'Dolphins': 0, 'Jets': 7}",4,11
+92,4,06:50,40,pass,Pass Complete,Jets,2,10,62,62,"{'Dolphins': 0, 'Jets': 7}",0,11
+93,4,06:10,35,pass,Pass Complete,Jets,1,10,62,76,"{'Dolphins': 0, 'Jets': 7}",14,11
+94,4,05:35,9,pass,Pass Incomplete,Jets,2,10,76,76,"{'Dolphins': 0, 'Jets': 7}",0,11
+95,4,05:26,49,pass,Pass Complete,Jets,1,10,76,96,"{'Dolphins': 0, 'Jets': 7}",20,11
+96,4,04:37,48,pass,Pass Complete,Jets,1,10,96,25,"{'Dolphins': 0, 'Jets': 14}",4,11
+97,4,03:49,48,run,Run,Dolphins,2,5,25,30,"{'Dolphins': 0, 'Jets': 14}",5,10
+98,4,03:01,50,run,Run,Dolphins,3,4,30,31,"{'Dolphins': 0, 'Jets': 14}",1,11
+99,4,02:11,53,pass,Pass Complete (Big Play),Dolphins,1,10,31,77,"{'Dolphins': 0, 'Jets': 14}",46,11
+100,4,01:18,36,run,Run,Dolphins,2,3,77,84,"{'Dolphins': 0, 'Jets': 14}",7,11
+101,4,00:42,43,run,Run,Dolphins,1,10,84,90,"{'Dolphins': 0, 'Jets': 14}",6,12

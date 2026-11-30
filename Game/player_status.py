@@ -86,9 +86,9 @@ def draw_refusals(status, players, rng):
     return status.reset_index()
 
 
-def injury_weeks(position, durability, starter, rng):
-    """Nombre de semaines d'absence tiré pour ce joueur cette semaine (0 = pas de blessure)."""
-    p = BASE_INJURY.get(position, 0.05) * (1.6 - float(durability) / 100.0) * (1.0 if starter else BENCH_EXPOSURE)
+def injury_weeks(position, durability, starter, rng, risk=1.0):
+    """Nombre de semaines d'absence tiré pour ce joueur cette semaine (0 = pas de blessure). `risk` : prévention du physio."""
+    p = BASE_INJURY.get(position, 0.05) * (1.6 - float(durability) / 100.0) * (1.0 if starter else BENCH_EXPOSURE) * float(risk)
     if rng.random() >= p:
         return 0
     r = rng.random()
@@ -139,10 +139,11 @@ def week_update(status, players, contexts, rng, measured=None, staff=None):
         if staff and p["starter"]:
             from Game import coaching
             perf += coaching.form_bonus(staff.get(p["team"]), pos, z)
+            perf -= coaching.learning_penalty(staff.get(p["team"]), int(row["games"]))
         perf = float(np.clip(perf, 0, 100))
         status.loc[pid, "production"] = (1 - PRODUCTION_ALPHA) * row["production"] + PRODUCTION_ALPHA * perf
         status.loc[pid, "games"] = row["games"] + 1
-        weeks = injury_weeks(pos, p.get("durability", 75), bool(p["starter"]), rng)
+        weeks = injury_weeks(pos, p.get("durability", 75), bool(p["starter"]), rng, (staff or {}).get(p["team"], {}).get("injury_risk", 1.0))
         if staff and weeks and weeks < SEASON_ENDING_WEEKS:
             from Game import coaching
             weeks = coaching.injury_duration(staff.get(p["team"]), weeks)

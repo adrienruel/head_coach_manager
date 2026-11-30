@@ -152,9 +152,14 @@ async function refresh(){
   lastPhase=ph;
   render();
 }
+const modeOf=()=>(S.overview&&S.overview.mode)||"gm_coach";
+const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach"};
 function tabsFor(ph){
   if(ph==="setup")return["setup"];
-  return["roster","depth","staff","resign","fa","draft","trade","season"];
+  const all=["roster","depth","staff","resign","fa","draft","trade","season"], mode=modeOf();
+  if(mode==="gm")return all.filter(t=>t!=="depth");                                              // le coach IA fait la composition
+  if(mode==="coach")return all.filter(t=>!["staff","resign","fa","draft","trade"].includes(t));  // le GM IA gère l'intersaison
+  return all;
 }
 function defaultTab(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"roster",season:"season",season_done:"season"}[ph]||"roster"}
 const TABNAME={setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison"};
@@ -163,7 +168,7 @@ function render(){
   const o=S.overview, ph=S.phase;
   if(S.server)$("#srv").textContent=`Serveur démarré à ${S.server.started} · port ${S.server.port} · processus ${S.server.pid} · ${S.server.folder}`;
   $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choisissez une équipe pour commencer</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
-   `<h1>Draft GM</h1><span class="team">${esc(S.team)}</span><span class="muted">Saison ${S.year}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
+   `<h1>Draft GM</h1><span class="team">${esc(S.team)}</span><span class="muted">Saison ${S.year}</span><span class="chip" title="Mode de jeu">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
     <div class="stepper">${PHASES.map(([k,n])=>{const i=PHASES.findIndex(p=>p[0]===ph),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===ph?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
     <button class="btn" onclick="goHome()" title="Retour à l'accueil pour recommencer une partie">⌂ Accueil</button>
     <button class="btn" onclick="showPresets()">Presets</button>
@@ -248,13 +253,15 @@ function closeModal(){$("#modal").style.display="none"}
 
 /* ---------- Choix de l'équipe ---------- */
 async function vSetup(){
-  const P=await api("/api/presets");
+  const P=await api("/api/presets");MODES=P.modes;
   const templates=P.presets.filter(p=>p.kind==="template"&&!p.name.startsWith("scenario_")), saves=P.presets.filter(p=>p.kind==="save");
   if(!TPL||!templates.find(t=>t.name===TPL))TPL=P.default;
   const teams=S.overview.teams;
   const byDiv={};teams.forEach(t=>(byDiv[t.Division]??=[]).push(t));
   $("#main").innerHTML=`<div class="card"><h2>Nouvelle partie</h2>
     <p class="muted">À chaque démarrage du serveur, la partie repart de zéro (l'ancienne est conservée dans le preset « autosave »). Un preset « intersaison prête » démarre instantanément ; la ligue de départ recalcule l'intersaison (1 à 2 min).</p>
+    <div class="row"><label>Mode de jeu <select onchange="MODE=this.value;$('#modeDetail').textContent=(MODES.find(m=>m.id===MODE)||{}).detail||''">${P.modes.map(m=>`<option value="${m.id}" ${m.id===MODE?"selected":""}>${esc(m.label)}</option>`).join("")}</select></label>
+      <span class="muted" id="modeDetail">${esc((P.modes.find(m=>m.id===MODE)||{}).detail||"")}</span></div>
     <div class="row"><label>Point de départ <select onchange="TPL=this.value">${templates.map(t=>`<option value="${t.name}" ${t.name===TPL?"selected":""}>${esc(t.label)}</option>`).join("")}</select></label>
     ${templates.find(t=>t.name==="ready")?`<button class="btn" onclick="regenReady()">Régénérer l'intersaison de départ</button>`:""}</div></div>
     <div class="card"><h2>Scénarios</h2><p class="muted">Des situations toutes prêtes : l'équipe est imposée (preset). Le premier lancement d'un scénario prépare ses données (1 à 2 minutes).</p>
@@ -262,18 +269,18 @@ async function vSetup(){
     ${saves.length?`<div class="card"><h2>Parties sauvegardées</h2>${presetTable(saves)}</div>`:""}
     ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button onclick="newGame('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b></button>`).join("")}</div></div>`).join("")}`;
 }
-let TPL=null;
+let TPL=null, MODE='gm_coach', MODES=[];
 async function goHome(){
   if(!confirm("Retourner à l'accueil et recommencer une partie ?\n\nLa partie en cours est conservée dans « Dernière partie (sauvegarde automatique) » : vous pourrez la recharger depuis l'accueil (ou avec le bouton Presets)."))return;
   try{stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Retour à l'accueil")}catch(e){toast(e.message,true)}
 }
 async function newGame(team){
   if(!confirm(`Commencer avec les ${team} ?`))return;
-  startJob("/api/new_game",{team,preset:TPL});
+  startJob("/api/new_game",{team,preset:TPL,mode:MODE});
 }
 async function startScenario(id){
   if(!confirm("Lancer ce scénario ? La partie en cours est conservée dans l'autosave."))return;
-  startJob("/api/scenario_start",{id});
+  startJob("/api/scenario_start",{id,mode:MODE});
 }
 async function regenReady(){if(!confirm("Supprimer l'intersaison prête ? La prochaine partie recalculera l'intersaison depuis la ligue de départ."))return;try{await api("/api/preset_regen",{});toast("Preset supprimé");vSetup()}catch(e){toast(e.message,true)}}
 function presetTable(list){
@@ -319,8 +326,16 @@ async function vRoster(){
      {h:"",f:r=>canCut?(r.contract>=2&&r.contract<=4?`<button class="btn" title="Étirer le contrat d'un an : salaire annuel plus bas" onclick="restructure('${r.player_id}','${esc(r.name).replace(/'/g,"")}')">Rééch.</button> `:"")+`<button class="btn danger" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Couper</button>`:""}
    ],shown,"roster")}</div>`;
 }
-async function cut(id,name,dead){if(!confirm(dead?`Couper ${name} ? Il vous restera ${money(dead)} de masse salariale morte (25 % du salaire par année de contrat restante, 3 ans max).`:`Couper ${name} ? Aucune masse salariale morte (petit contrat).`))return;await act("/api/release",{player_id:id},name+" coupé");cache={};await refreshOverview();render2()}
-async function setFlag(id,flag){try{await api("/api/roster_flag",{player_id:id,flag});cache={};await refreshOverview();vRoster()}catch(e){toast(e.message,true)}}
+async function cut(id,name,dead){if(!confirm(dead?`Couper ${name} ? Il vous restera ${money(dead)} de masse salariale morte (25 % du salaire par année de contrat restante, 3 ans max).`:`Couper ${name} ? Aucune masse salariale morte (petit contrat).`))return;const r=await act("/api/release",{player_id:id},null);toast(name+" coupé"+(r.claimed_by?` — réclamé aux waivers par les ${r.claimed_by}`:""));cache={};await refreshOverview();render2()}
+async function setFlag(id,flag){
+  const rows=cache.roster||[], me=rows.find(r=>r.player_id===id);
+  if(me&&flag){                                           // un titulaire à l'équipe d'entraînement ou sur l'IR ne joue plus : on demande confirmation
+    const same=rows.filter(r=>r.position===me.position&&!r.flag).sort((x,y)=>y.grade-x.grade);
+    const starters={QB:1,RB:2,WR:3,TE:2,OL:5,DL:4,LB:3,CB:3,S:2,K:1,P:1}[me.position]||1;
+    if(same.findIndex(r=>r.player_id===id)>=0&&same.findIndex(r=>r.player_id===id)<starters&&
+       !confirm(`${me.name} est titulaire à son poste (${me.position}). ${flag==="PS"?"À l'équipe d'entraînement":"Sur la liste des blessés"} il ne jouera pas. Continuer ?`))return;
+  }
+  try{await api("/api/roster_flag",{player_id:id,flag});cache={};await refreshOverview();vRoster()}catch(e){toast(e.message,true)}}
 async function autoFix(){try{await act("/api/auto_fix_roster",{},"Effectif corrigé");cache={};await refreshOverview();render2()}catch(e){}}
 async function refreshOverview(){S=await api("/api/state");for(const k in tipCache)delete tipCache[k];render()}
 
@@ -452,7 +467,7 @@ function startDraftTimer(){
     try{const d=await api("/api/draft?tick=1");applyDraft(d)}catch(e){stopDraftTimer();toast(e.message,true)}
   },1000);
 }
-const draftSignature=d=>JSON.stringify([d.made,d.current_pick&&d.current_pick.team,!!d.offer,d.proposal&&d.proposal.selection,(d.trades||[]).length,d.finished,draftRunning]);
+const draftSignature=d=>JSON.stringify([d.made,d.my_next_picks&&d.my_next_picks[0],d.current_pick&&d.current_pick.team,!!d.offer,d.proposal&&d.proposal.selection,(d.trades||[]).length,d.finished,draftRunning]);
 function applyDraft(d){
   draftData=d;
   if(draftSignature(d)!==draftSig){draftSig=draftSignature(d);renderDraft(d)}
@@ -505,9 +520,16 @@ function renderDraft(d){
       <p class="muted">Valeur du lot : ${Math.round(p.bundle_value)} · l'offre expire dans <b id="propExp">--:--</b> (une autre équipe pourrait la prendre avant vous)</p>
       <button class="btn primary" onclick="answerProposal(true)">Accepter</button> <button class="btn" onclick="answerProposal(false)">Refuser</button></div>`;
   }
+  const myTurn=!!(d.current_pick&&d.current_pick.mine&&live);
+  if(d.mock&&d.mock.length){
+    const hits=d.mock.filter(m=>m.actual&&m.actual.hit).length, made=d.mock.filter(m=>m.actual).length;
+    html+=`<div class="card"><h2>Mock draft ESPN <span class="muted" style="font-weight:400;font-size:12px">(généré avant la draft d'après le classement ESPN et les besoins des équipes ; ${made?`${hits}/${made} picks déjà joués conformes`:"aucun pick joué"})</span></h2>
+      <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Équipe</th><th>Mock ESPN</th><th>Pos</th><th>Rang ESPN</th><th>Réel</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a></td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
+        <td>${m.actual?(m.actual.hit?`<span class="good">✓ identique</span>`:`<span class="muted">${esc(m.actual.name)}${m.actual.team!==m.team?` (${esc(m.actual.team)})`:""}</span>`):""}</td></tr>`).join("")}</table></div></div>`;
+  }
   if(d.board&&!d.offer){
     const shown=d.board.filter(r=>!fp||r.Position===fp);
-    html+=`<div class="card"><div class="row"><h2 style="margin:0">Votre tableau de draft</h2>
+    html+=`<div class="card"><div class="row"><h2 style="margin:0">Votre tableau de draft${myTurn?"":` <span class="muted" style="font-weight:400;font-size:12px">(consultation : vous n'êtes pas à l'horloge)</span>`}</h2>
       <select onchange="cache.dpos=this.value;renderDraft(draftData)"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===fp?"selected":""}>${p}</option>`).join("")}</select></div>
       <p class="muted">Rang ESPN : consensus des médias (immersion). La production tient compte du contexte universitaire selon la qualité de vos scouts.</p>
       ${table([{h:"#",k:"rank",num:1},{h:"Joueur",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>`},
@@ -515,7 +537,7 @@ function renderDraft(d){
         {h:"Prod.",k:"production",num:1,f:r=>num(r.production,0)},{h:"ESPN",k:"espn_rank",num:1,f:r=>num(r.espn_rank,0)},
         {h:"Note",k:"Grade",num:1,f:r=>num(r.Grade)},{h:"Pot.",k:"Potential Grade",num:1,f:r=>num(r["Potential Grade"])},
         {h:"Total",k:"Final Grade",num:1,f:r=>num(r["Final Grade"])},
-        {h:"",f:r=>`<button class="btn primary" onclick="draftPick('${r.player_id}','${esc(r.Player).replace(/'/g,"")}')">Choisir</button>`}],shown,"draft")}</div>`;
+        {h:"",f:r=>myTurn?`<button class="btn primary" onclick="draftPick('${r.player_id}','${esc(r.Player).replace(/'/g,"")}')">Choisir</button>`:""}],shown,"draft")}</div>`;
   }
   html+=`<div class="grid2"><div class="card"><h2>Dernières sélections</h2>
     <table class="scores">${d.recent.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.team)}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune</td></tr>`}</table></div>
@@ -549,9 +571,10 @@ const ATTR_SHORT={team_chemistry:"CHE",play_calling:"PLC",gameplanning:"GPL",dis
 const ATTR_LONG={team_chemistry:"Team chemistry (moral)",play_calling:"Play calling",gameplanning:"Gameplanning",discipline:"Discipline (pénalités)",teaching:"Teaching (playbook)",player_developpement:"Player development"};
 const PHIL_SHORT={run_pass:"Passe",aggressiveness:"Agress.",trick_plays:"Trick",blitz:"Blitz",man_zone:"Man",tempo:"Tempo",pass_depth:"Profond"};
 const scoutLine=(c)=>Object.entries(c.evals).map(([p,v])=>`${p} <b>${v}</b>`).join(" · ")+` · <span title="Évaluation du potentiel des joueurs">POT <b>${c.eval_potential}</b></span>`;
-const attrLine=(c)=>c.kind==="scout"?scoutLine(c):Object.keys(ATTR_SHORT).map(a=>`<span title="${ATTR_LONG[a]} : ${c.attrs[a]} (potentiel ${c.potentials[a]})">${ATTR_SHORT[a]} <b>${c.attrs[a]}</b><span class="muted">/${c.potentials[a]}</span></span>`).join(" · ");
-const philLine=(c)=>c.kind==="scout"?"":Object.keys(PHIL_SHORT).map(p=>`${PHIL_SHORT[p]} ${c.philosophy[p]}`).join(" · ");
-const ROLE_NAMES={SCOUT:"Scout",HC:"Head coach",OC:"Coordinateur offensif",DC:"Coordinateur défensif",ST:"Coordinateur ST",QB:"Coach QB",RB:"Coach RB",WR:"Coach WR",TE:"Coach TE",OL:"Coach OL",DL:"Coach DL",LB:"Coach LB",DB:"Coach DB"};
+const physioLine=(c)=>`Guérison <b>${c.physio.recovery}</b> · Prévention <b>${c.physio.injury_prevention}</b> · Endurance <b>${c.physio.cardio}</b> · Moral <b>${c.physio.team_chemistry}</b>`;
+const attrLine=(c)=>c.kind==="scout"?scoutLine(c):c.kind==="physio"?physioLine(c):Object.keys(ATTR_SHORT).map(a=>`<span title="${ATTR_LONG[a]} : ${c.attrs[a]} (potentiel ${c.potentials[a]})">${ATTR_SHORT[a]} <b>${c.attrs[a]}</b><span class="muted">/${c.potentials[a]}</span></span>`).join(" · ");
+const philLine=(c)=>c.kind==="scout"||c.kind==="physio"?"":Object.keys(PHIL_SHORT).map(p=>`${PHIL_SHORT[p]} ${c.philosophy[p]}`).join(" · ");
+const ROLE_NAMES={SCOUT:"Scout",PHYSIO:"Physio",HC:"Head coach",OC:"Coordinateur offensif",DC:"Coordinateur défensif",ST:"Coordinateur ST",QB:"Coach QB",RB:"Coach RB",WR:"Coach WR",TE:"Coach TE",OL:"Coach OL",DL:"Coach DL",LB:"Coach LB",DB:"Coach DB"};
 async function marketPanel(){
   const m=await api("/api/coach_market");
   const logs=m.log.slice(-3).reverse().map(l=>`<div style="margin-bottom:6px"><b>${l.round==="auto"?"Postes pourvus automatiquement":"Tour "+l.round}</b>
@@ -595,7 +618,7 @@ async function loadCandidates(){
       (c.willing?`<input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="3"> ans <button class="btn primary" onclick="hireStaff('${c.coach_id}')" title="Salaire ${money(c.price)}">Embaucher (${money(c.price)})</button>`:`<span class="bad" title="${esc(c.reason)}">Refuse : ${esc(c.reason)}</span>`);
     const hint=market?`<div class="muted" style="font-size:12px">Demande ${money(c.ask)} · motivation <b>${esc(c.motivation)}</b> · ${c.margin>=0?`<span class="good">offre standard acceptable</span>`:`<span class="warn">offre standard insuffisante</span>`}</div>`:
       `<div class="muted" style="font-size:12px">Demande ${money(c.ask)} · motivation <b>${esc(c.motivation||"")}</b></div>`;
-    return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="A joué en pro">ex-joueur</span>`:""}${c.in_staff?` <span class="chip warn">dans votre staff</span>`:""}
+    return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="A joué en pro">ex-joueur</span>`:""}${c.in_staff?` <span class="chip warn">dans votre staff</span>`:""}${c.former_staff?` <span class="chip good" title="Son contrat avec votre équipe vient de se terminer : proposez-lui une prolongation">votre ancien coach</span>`:""}
       <div class="muted" style="font-size:12px">${c.age} ans · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
       <td class="num"><b>${num(c.rating)}</b></td><td style="font-size:12px">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
   $("#cands").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Candidats — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>
@@ -652,11 +675,17 @@ function offersCard(){
   const un=(o.unsolicited||[]).map(u=>row(u,u.player_id,u.name,u.position,u.age,u.my_value)).join("");
   const bl=(o.block||[]).map(b=>b.offers.length?b.offers.map(x=>row(x,b.player_id,b.name,b.position,b.age,b.my_value)).join(""):`<tr><td>${esc(b.name)}</td><td colspan="4" class="muted">Aucune offre pour l'instant</td></tr>`).join("");
   const lg=(o.league||[]).map(t=>`<tr><td class="muted">${esc(t.phase==="season"?"S"+t.week:t.phase)}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.player)} ${posTag(t.position)}</td><td class="muted">${t.picks.map(esc).join(", ")}</td></tr>`).join("");
-  if(!un&&!bl&&!lg)return "";
+  const sw=(o.swaps||[]).map(x=>`<tr><td>Vous cédez <b>${esc(x.give_name)}</b> ${posTag(x.give_position)}</td><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> donne <b>${esc(x.get_name)}</b> ${posTag(x.get_position)} <span class="muted">${x.get_age} ans · ${money(x.get_salary)}</span></td><td class="num" title="Ce que l'échange vous apporte">+${x.my_gain}</td><td><button class="btn primary" onclick="acceptSwap('${esc(x.team)}','${x.give}','${x.get}')">Accepter</button></td></tr>`).join("");
+  if(!un&&!bl&&!lg&&!sw)return "";
   return `<div class="card"><h2>Offres reçues</h2>
     ${un?`<p class="muted">Des équipes vous appellent : ces offres dépassent la valeur du joueur pour vous (offre vs valeur pour moi).</p><table class="scores">${un}</table>`:`<p class="muted">Aucune offre spontanée pour l'instant.</p>`}
+    ${sw?`<h2 style="margin-top:12px">Échanges joueur contre joueur</h2><table class="scores">${sw}</table>`:""}
     ${bl?`<h2 style="margin-top:12px">Votre marché des transferts</h2><table class="scores">${bl}</table>`:`<p class="muted">Cochez « Marché » à côté d'un de vos joueurs pour recevoir des offres en picks.</p>`}
     ${lg?`<h2 style="margin-top:12px">Dans la ligue</h2><table class="scores">${lg}</table>`:""}</div>`;
+}
+async function acceptSwap(team,give,get){
+  try{const r=await api("/api/swap_accept",{team,give,get});
+    if(r.accepted){toast("Échange conclu !");cache={};await refreshOverview();TR.data=null;vTrade()}else toast(r.reason||"Échange refusé",true)}catch(e){toast(e.message,true)}
 }
 async function acceptOffer(team,pid,picks){
   try{const r=await api("/api/offer_accept",{team,player_id:pid,picks:picks.split("|")});
@@ -696,7 +725,7 @@ function leadersCard(s){
   return `<div class="card"><h2>Leaders de la saison</h2><div class="grid2">${Object.entries(s.leaders).filter(([k,v])=>v.length).map(([title,list])=>`<table class="scores"><tr><th colspan="3">${esc(title)}</th></tr>${list.map(p=>`<tr><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> ${posTag(p.position)}</td><td class="muted">${esc(p.team)}</td><td class="num"><b>${p.value}</b></td></tr>`).join("")}</table>`).join("")}</div></div>`;
 }
 function planCard(s){
-  if(!s.plan_options||s.regular_done)return "";
+  if(!s.plan_options||s.regular_done||modeOf()==="gm")return "";
   S.planNow={...s.week_plan};
   const sel=(k,list,cur)=>`<select onchange="setPlan('${k}',this.value)">${list.map(o=>`<option value="${o.id}" ${o.id===cur?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`;
   return `<div class="card"><h2>Semaine de match</h2><div class="row"><label>Plan de match (lundi) ${sel("plan",s.plan_options.plan,s.week_plan.plan)}</label>
@@ -707,13 +736,28 @@ async function setPlan(kind,value){
   const cur=(S.planNow||{practice:"balanced",plan:"balanced"});cur[kind]=value;S.planNow=cur;
   try{await api("/api/week_plan",{practice:cur.practice,plan:cur.plan});toast("Plan de la semaine enregistré")}catch(e){toast(e.message,true)}
 }
+const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Yds passe",pass_td:"TD passe",int_thrown:"INT",rush_att:"Courses",rush_yds:"Yds course",rush_td:"TD course",targets:"Cibles",rec:"Réc.",rec_yds:"Yds réc.",rec_td:"TD réc.",tackles:"Plaq.",tfl:"TFL",sacks:"Sacks",ints:"Interc.",fga:"FG tentés",fgm:"FG réussis",punts:"Punts",punt_yds:"Yds punt",fumbles_lost:"Fumbles"};
+async function showCareer(pid){
+  try{const d=await api("/api/player_career?id="+pid);
+    $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame</span>`:""}</h2><button class="btn" onclick="closeModal()">Fermer</button></div>
+      <p class="muted">${esc(d.position)} · ${d.seasons} saison(s) · score de carrière ${d.score}${d.retired?" · retraité":""}</p>
+      ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
+      <div style="overflow-x:auto"><table class="scores"><tr><th>Année</th><th>Équipe</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
+      ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
+      <tr style="font-weight:700"><td colspan="2">Carrière</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>`;
+    $("#modal").style.display="flex"}catch(e){toast(e.message,true)}
+}
 async function loadRecords(){
   const el=$("#recs");if(!el)return;
   try{const r=await api("/api/records");
     const recs=Object.entries(r.records).map(([k,l])=>`<tr><td>${esc(k)}</td><td>${l.map(x=>`<a class="pl" onclick="showPlayer('${x.player_id}')">${esc(x.name)}</a> ${x.value} <span class="muted">(${esc(x.team)} ${x.year})</span>`).join(" · ")}</td></tr>`).join("");
-    const hof=r.hall_of_fame.map(x=>`<tr><td>${esc(x.name)}</td><td>${posTag(x.position)}</td><td class="num">${x.seasons} saisons</td><td class="num">${x.score}</td></tr>`).join("");
+    const hof=r.hall_of_fame.map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a></td><td>${posTag(x.position)}</td><td class="num">${x.seasons} saisons</td><td class="num">${x.score}</td></tr>`).join("");
     el.innerHTML=`<div class="card"><h2>Records de la ligue (${r.years[0]}–${r.years[r.years.length-1]})</h2><table class="scores">${recs}</table>
       <h2 style="margin-top:12px">Hall of Fame</h2>${hof?`<table class="scores">${hof}</table>`:`<p class="muted">Aucun membre pour l'instant : il faut une longue carrière puis la retraite.</p>`}</div>`}catch(e){}
+}
+function noticeCard(s){
+  const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";
+  return `<div class="card"><h2>Nouvelles de votre équipe</h2>${n.map(x=>`<p class="warn">Semaine ${x.week} : ${esc(x.text)}</p>`).join("")}</div>`;
 }
 function scenarioCard(s){
   const c=s.scenario; if(!c)return "";
@@ -726,6 +770,7 @@ function ownerCard(s){
   return `<div class="card" style="border-color:${o.fired?"var(--bad)":"var(--line)"}"><h2>Propriétaire</h2>
     ${last?`<p>Objectif : <b>${num(last.expected,1)} victoires</b> · résultat : <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
     <div class="row"><span>Confiance du propriétaire : <b>${o.patience}/100</b> — ${esc(o.verdict)}</span></div>
+    ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularité : <b>${Math.round(o.finance.popularity)}/100</b> · saison : recettes ${money(o.finance.revenue)} · dépenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">bénéfice ${money(o.finance.profit)}</span> (le propriétaire juge aussi le bénéfice et la popularité ; le budget de votre staff suit les recettes)</p>`:""}
     <div class="capbar" style="margin:6px 0 10px"><i style="width:${o.patience}%;background:${o.patience<35?"var(--bad)":o.patience<50?"var(--warn)":"var(--good)"}"></i></div>
     ${o.fired?`<p class="bad"><b>Vous êtes licencié.</b> Des équipes vous proposent un poste :</p><div class="row">${o.job_offers.map(t=>`<button class="btn primary" onclick="newJob('${t}')">Rejoindre les ${esc(t)}</button>`).join("")}</div>`:""}
     ${o.summary.seasons?`<p class="muted">Carrière : ${o.summary.seasons} saison(s) · ${o.summary.titles} titre(s) · ${o.summary.wins}-${o.summary.losses}${o.summary.best?` · meilleure saison : ${o.summary.best.wins} victoires (${o.summary.best.year}, ${esc(o.summary.best.team)}, ${esc(o.summary.best.stage)})`:""}</p>
@@ -763,7 +808,7 @@ async function vSeason(){
         `<button class="btn primary" onclick="simWeeks(1)">+1 semaine</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 semaines</button>`:""}
          <button class="btn" onclick="simWeeks('regular')">Fin de la saison régulière</button>`}
         <button class="btn" onclick="simSeason()">Tout simuler</button></p></div>
-      ${scenarioCard(s)}${planCard(s)}<div id="ext"></div>
+      ${scenarioCard(s)}${noticeCard(s)}${planCard(s)}<div id="ext"></div>
       <div class="grid2"><div class="card"><h2>Vos matchs</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${leadersCard(s)}`;
     loadExtensions();

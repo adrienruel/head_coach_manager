@@ -77,8 +77,9 @@ GET = {
     "/api/staff": lambda s, q: engine.staff.staff_view(s),
     "/api/staff_candidates": lambda s, q: engine.staff.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
     "/api/league_block": lambda s, q: engine.league_block(s),
+    "/api/player_career": lambda s, q: engine.player_career_sheet(s, q["id"][0]),
     "/api/records": lambda s, q: engine.league_records(s),
-    "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets)},
+    "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets), "modes": engine.modes.listing()},
     "/api/needs": lambda s, q: engine.team_needs(s),
     "/api/extensions": lambda s, q: engine.extension_list(s),
     "/api/offers": lambda s, q: engine.trade_offers(s),
@@ -96,7 +97,7 @@ def _job(name, fn):
 
 
 def post_new_game(s, b):
-    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset")))
+    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode")))
 
 
 def post_resign_finish(s, b):
@@ -146,7 +147,7 @@ def post_reset(s, b):
 
 POST = {
     "/api/new_game": post_new_game,
-    "/api/scenario_start": lambda s, b: _job("Scénario", lambda p: engine.start_scenario(b["id"], p)),
+    "/api/scenario_start": lambda s, b: _job("Scénario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"))),
     "/api/home": lambda s, b: engine.go_home(),
     "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
     "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
@@ -174,6 +175,7 @@ POST = {
     "/api/trade_eval": lambda s, b: engine.evaluate_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
     "/api/trade_execute": lambda s, b: engine.execute_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
     "/api/block": lambda s, b: engine.set_block(s, b["player_id"], b["on"]),
+    "/api/swap_accept": lambda s, b: engine.accept_swap(s, b["team"], b["give"], b["get"]),
     "/api/offer_accept": lambda s, b: engine.accept_offer(s, b["team"], b["player_id"], b["picks"]),
     "/api/depth_set": lambda s, b: engine.set_depth(s, b["position"], b["order"]),
     "/api/depth_reset": lambda s, b: engine.reset_depth(s, b["position"]),
