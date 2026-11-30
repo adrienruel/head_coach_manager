@@ -1,27 +1,39 @@
 ROAD MAP
 ========
 
+BUGS (signalés, à corriger en priorité)
+---------------------------------------
+- [ ] Scénario Reconstruction : les Packers commencent avec le pick 29, trop bas pour une équipe nulle (devrait avoir un pick de tête).
+- [ ] Draft : un punter choisi n°1 et 2 punters au 1er tour ; revoir l'importance des postes dans les tableaux de draft.
+- [ ] Draft : on ne peut choisir que parmi les 120 premiers de son tableau de draft (doit pouvoir choisir n'importe quel prospect).
+- [ ] Fiche joueur : au survol / dans le détail des attributs, afficher aussi le potentiel (surtout pour la draft).
+- [ ] On ne peut pas signer d'agents libres pendant la saison.
+- [ ] Génération des calendriers : bug (à reproduire et corriger).
+- [ ] Il manque un onglet Stats (stats détaillées des joueurs et des équipes, dans le détail du joueur aussi).
+- [ ] Des joueurs ont un niveau supérieur à leur potentiel.
+
 RESTE À FAIRE
--------------
-Match engine : passes longues, 2 points, équipes spéciales (retours), météo/domicile, tenir compte de la composition des
-   défenseurs (pas seulement des titulaires), pénalités liées à la discipline des coachs. (Sacks, interceptions, fumbles perdus
-   et pénalités de base sont faits.)
-Coachs dans le moteur : philosophies (run_pass, aggressiveness, trick_plays, blitz, man_zone, tempo, pass_depth) et schémas dans
-   le jeu d'appel et la définition du playbook ; gameplanning (préparation du match).
-Semaine de match : fatigue et charge des joueurs ; plan de match qui change vraiment les appels du moteur (aujourd'hui il
-   agit sur la forme des joueurs).
-Modes de jeu : le socle est fait (voir FAIT) ; reste le GM du joueur comme personnage (attributs négociation / trading, philosophie,
-   demandes au GM IA en mode Coach), des objectifs du propriétaire propres à chaque mode, et des écrans en lecture seule (au lieu
-   de masqués) pour les parties que l'IA gère.
-GM IA : effets sur la draft (sélections, montées / descentes) et sur les prolongations en saison.
-Scouts : progression par potentiel (aujourd'hui : l'expérience affine l'évaluation puis elle décline), scouts spécialisés par
-   poste favori, embauche par le GM IA selon les besoins de l'équipe.
-Scénarios : Reconstruction et Three-peat démarrent aux re-signatures (comme Cap Hell et Jeune QB) ; seul Quarterback blessé
-   démarre en pleine saison. À voir : démarrages en pleine saison pour les autres, nouvelles idées.
-Trading : trades à 3 équipes.
-Propriétaire : objectifs propres aux scénarios dans le calcul de la patience, variantes par mode.
-Équilibrage à vérifier : générosité de l'IA pour le pick à l'horloge (prime de 25 % ajoutée, à surveiller), report de plafond des
-   équipes IA (5 % du plafond), salaires et budget des staffs (valeurs posées à la main), rythme des licenciements de coachs.
+Deepen Match Engine : à faire plus tard avec Opus
+   (passes longues, 2 points, équipes spéciales (retours), météo/domicile, composition des défenseurs et pas seulement les titulaires,
+   pénalités liées à la discipline des coachs, philosophies et schémas des coachs dans le jeu d'appel et le playbook, gameplanning,
+   fatigue et charge des joueurs, plan de match qui change vraiment les appels du moteur ; sacks, interceptions, fumbles perdus et
+   pénalités de base sont faits.)
+Restes de la liste précédente, sans urgence : trades à 3 équipes ; philosophie du GM du joueur (aujourd'hui seulement négociation et
+   échanges) ; sélection de scouts par le joueur selon les besoins (l'IA le fait déjà) ; indicateurs d'équilibrage à surveiller sur une
+   longue simulation (payroll ~102 % du plafond avant coupes, prime de 25 % sur le pick à l'horloge).
+
+Pour la refonte de la Gameweek :
+On avance Jour par jour. Lundi : Coaches meetings
+- Revue du dernier match
+- Scouting report de l'équipe adverse
+- Décisions : choix des focus stratégiques à bosser cette semaine (Inside runs ? To the right ? Man to Man ? Etc...)
+- Revue des résultats universitaires puis choix des joueurs à scouter (nombre suivant le niveau du scout, avec plus ou moins de précision : on peut scouter 20 joueurs ou 5 joueurs plus finement par exemple)
+
+Mardi/Mercredi/Jeudi/Vendredi : choix des jeux spécifiques à travailler (en accord avec les focus stratégiques) ou alors fitness training (recuperation/musculation)
+Samedi : revue de la semaine, conférence de presse, réunion d'équipe)
+Dimanche match
+
+Changement de configuration si le match a eu lieu le lundi ou le jeudi à voir plus tard
 
 DETTE / QUALITÉ
 ---------------
@@ -115,5 +127,17 @@ FAIT
   moyenne ~97 % du plafond au départ. Cause de l'excès de marge : le repassage des contrats utilisait le plafond périmé enregistré dans
   l'ancien preset « prête » (231 M$ au lieu de 342 M$) et écrasait les salaires à ~70 % du plafond (ECONOMY_VERSION 3 : repassage au
   prochain changement d'année / nouvelle partie).
-- 351 tests (environ 2 min), à lancer avec :
+- Modes de jeu complets : écrans en lecture seule pour les parties que l'IA gère (au lieu de masqués), actions refusées côté serveur
+  selon le mode, GM du joueur (négociation : -8 % à +8 % sur ses salaires, échanges : réduit les exigences de l'IA, progresse chaque
+  saison), demandes au GM IA en mode Coach (joueurs à garder / laisser partir, postes à privilégier à la draft) respectées pendant
+  l'intersaison automatique.
+- Propriétaire selon le mode (GM : bénéfice x1,5 ; Coach : victoires x1,2, finances ignorées) et selon le scénario (+15 / -12 de
+  confiance quand l'objectif est atteint / manqué) ; détail des variations affiché.
+- GM IA : marges de négociation des picks de draft selon leur talent en échanges, prix des prolongations en saison selon leur négociation.
+- Scouts : potentiels par évaluation (progression vers ces potentiels), poste favori (+10), embauche par l'IA selon les besoins de l'équipe.
+- Scénario « Course aux playoffs » (mi-saison, 8 matchs joués).
+- Équilibrage : HC licenciés ~6 par an (11 avant), pick à l'horloge +25 % (aucun lot de 3 gros picks n'est accepté pour le n°1), report de
+  plafond des équipes IA ~1 % (limite 5 %), staffs à ~86 % du budget ; l'IA garde de la place pour ses rookies (masse salariale ~102 % du
+  plafond avant coupes au lieu de 70 % puis 106 %) ; la mise en règle automatique de l'effectif refait des passes jusqu'à respecter le plafond.
+- 368 tests (environ 2 min), à lancer avec :
   python -m unittest Tests.test_trading Tests.test_draft_clock Tests.test_draft_session Tests.test_player_trading Tests.test_team_mode Tests.test_presets Tests.test_trade_windows Tests.test_contracts Tests.test_free_agency Tests.test_economy Tests.test_player_status Tests.test_stats Tests.test_league_health Tests.test_depth_chart Tests.test_roster_flags Tests.test_career Tests.test_progression_report Tests.test_season_flow Tests.test_spread Tests.test_ui_smoke Tests.test_scenarios Tests.test_coaching Tests.test_contract_extras Tests.test_records Tests.test_coach_model Tests.test_staff Tests.test_coach_market Tests.test_scouts Tests.test_gm Tests.test_modes Tests.test_espn_mock
