@@ -1,0 +1,133 @@
+"""
+Free agency par enchères hebdomadaires (logique pure, sans fichiers).
+
+Chaque agent libre arrive avec un prix minimum ("asking") au-dessus de sa valeur de marché : plus c'est une vedette,
+plus il est confiant. Chaque semaine :
+  * les équipes (IA et vous) enchérissent avec une offre maximale ;
+  * il signe avec la plus haute offre qui atteint son prix minimum ; il paie max(prix minimum, 2e offre + 2 %),
+    jamais plus que son offre maximale (enchère à procuration) ;
+  * si personne n'atteint son prix minimum, il baisse ses prétentions pour la semaine suivante.
+Les vedettes trop confiantes restent donc sur le marché quelques semaines. La période dure FA_WEEKS semaines.
+"""
+from Players.spread import K as SPREAD_K
+import numpy as np
+
+FA_WEEKS = 8                       # la free agency réelle s'étale sur ~6 semaines avant la draft puis des semaines de queue
+MIN_SALARY = 1_000_000
+POOL_SIZE = 300                    # nombre d'agents libres mis aux enchères (les meilleurs selon la valeur de marché)
+OUTBID_INCREMENT = 0.02            # le prix payé dépasse la 2e offre de 2 %
+FLOOR_RATIO = 0.65                 # un joueur n'accepte jamais moins de 65 % de sa valeur de marché
+LATE_FLOOR_RATIO = 0.55            # ...et 55 % en fin de période
+DROP_RANGE = (0.07, 0.13)          # baisse hebdomadaire des prétentions d'un joueur non signé
+WEEKLY_SIGNING_LIMIT = [5, 4, 3, 3, 2, 2, 2, 2]     # signatures max par équipe IA et par semaine
+STAR_MARKET = 9_000_000             # valeur de marché à partir de laquelle un joueur est suivi par toutes les équipes
+ATTENTION = 0.40                   # chance qu'une équipe étudie un joueur donné une semaine donnée (moins pour les vedettes : tout le monde les suit)
+STAR_ATTENTION = 0.85
+AI_ROSTER_LIMIT = 62               # une équipe IA ne dépasse pas ce nombre de joueurs pendant la free agency
+
+
+def initial_asking(market, rank_fraction, rng):
+    """
+    Prétention initiale d'un joueur : valeur de marché x (1 + confiance). `rank_fraction` : 0 = meilleur du marché,
+    1 = dernier. Les vedettes demandent en moyenne +30 % (parfois +50 %), les joueurs de rotation +10 %.
+    """
+    star = max(0.0, 1.0 - rank_fraction / 0.35)          # 1 pour le haut du marché, 0 au-delà des 35 % meilleurs
+    confidence = np.clip(rng.normal(0.08 + 0.22 * star, 0.10), -0.03, 0.55)
+    return float(max(MIN_SALARY, round(market * (1 + confidence), -3)))
+
+
+def floor_price(market, week):
+    ratio = LATE_FLOOR_RATIO if week >= FA_WEEKS - 2 else FLOOR_RATIO
+    return float(max(MIN_SALARY, round(market * ratio, -3)))
+
+
+def lowered_asking(asking, market, week, rng):
+    """Prétention de la semaine suivante pour un joueur resté sans offre."""
+    drop = rng.uniform(*DROP_RANGE)
+    return float(max(floor_price(market, week), round(asking * (1 - drop), -3)))
+
+
+def contract_years(age, rng):
+    if age <= 25:
+        return int(rng.integers(3, 6))
+    if age <= 28:
+        return int(rng.integers(3, 5))
+    if age <= 31:
+        return int(rng.integers(2, 4))
+    return int(rng.integers(1, 3))
+
+
+def team_valuation(market, team_grade, true_grade, threshold, count, minimum, starters, rng):
+    """
+    Ce qu'une équipe est prête à payer au maximum pour un agent libre (None = pas intéressée).
+    threshold : note du n-ième meilleur joueur de l'équipe à ce poste (n = nombre de titulaires).
+    """
+    if count < minimum:
+        factor = 1.25                       # poste dégarni : il faut un joueur
+    elif team_grade > threshold + 3 * SPREAD_K:
+        factor = 1.15                       # amélioration nette d'un titulaire
+    elif team_grade > threshold:
+        factor = 1.02                       # titulaire marginal
+    elif count < starters + 1:
+        factor = 0.80                       # remplaçant manquant
+    else:
+        return None
+    factor *= 1 + (team_grade - true_grade) / 100          # le scouting de l'équipe peut se tromper
+    factor *= 1 + rng.normal(0, 0.05)
+    value = market * factor
+    return float(value) if value >= MIN_SALARY else None
+
+
+def resolve_week(players, teams, user_bids, week, rng, user_team=None):
+    """
+    Résout une semaine d'enchères.
+    players   : liste de dicts {player_id, position, age, market, asking, true_grade}
+    teams     : {équipe: {"cap_room", "size", "counts": {poste: n}, "thresholds": {poste: note}, "grades": {pid: note},
+                           "minimum": {poste: n}, "starters": {poste: n}, "reserve": $ à garder pour compléter l'effectif}}
+                (modifié en place : cap_room, size, counts)
+    user_bids : {player_id: {"max": salaire max, "years": n}} (offres de l'utilisateur, déjà validées côté cap)
+    Retourne {"signings": [...], "asking": {pid: nouvelle prétention}, "user": {pid: {...résultat}}}.
+    """
+    limit = WEEKLY_SIGNING_LIMIT[min(week, len(WEEKLY_SIGNING_LIMIT)) - 1]
+    signed_this_week = {t: 0 for t in teams}
+    signings, new_asking, user_results = [], {}, {}
+    for p in sorted(players, key=lambda x: -x["market"]):
+        pid, pos = p["player_id"], p["position"]
+        offers = []
+        for team, st in teams.items():
+            if team == user_team or signed_this_week[team] >= limit or st["size"] >= AI_ROSTER_LIMIT:
+                continue
+            g = st["grades"].get(pid)
+            if g is None or rng.random() > (STAR_ATTENTION if p["market"] >= STAR_MARKET else ATTENTION):
+                continue
+            bid = team_valuation(p["market"], g, p["true_grade"], st["thresholds"].get(pos, -1e9),
+                                 st["counts"].get(pos, 0), st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng)
+            if bid is None or bid > st["cap_room"] - st.get("reserve", 0):
+                continue
+            offers.append({"team": team, "max": bid, "years": contract_years(p["age"], rng), "tiebreak": rng.random()})
+        mine = user_bids.get(pid)
+        if mine is not None:
+            offers.append({"team": user_team, "max": float(mine["max"]), "years": int(mine["years"]), "tiebreak": 2.0})
+        valid = sorted((o for o in offers if o["max"] >= p["asking"]), key=lambda o: (-o["max"], -o["tiebreak"]))
+        if not valid:
+            new_asking[pid] = lowered_asking(p["asking"], p["market"], week, rng)
+            if mine is not None:
+                user_results[pid] = {"won": False, "reason": "Personne n'a atteint son prix minimum cette semaine."}
+            continue
+        winner = valid[0]
+        runner = valid[1]["max"] if len(valid) > 1 else 0.0
+        price = max(p["asking"], runner * (1 + OUTBID_INCREMENT))
+        price = float(min(winner["max"], round(price, -3)))
+        if winner["team"] != user_team:
+            st = teams[winner["team"]]
+            price = float(max(p["asking"] * 0.95, round(price * st.get("neg_factor", 1.0), -3)))   # un bon négociateur signe sous le prix
+            st["cap_room"] -= price
+            st["size"] += 1
+            st["counts"][pos] = st["counts"].get(pos, 0) + 1
+            signed_this_week[winner["team"]] += 1
+        signings.append({"player_id": pid, "team": winner["team"], "salary": price, "years": winner["years"],
+                         "bids": len(valid), "runner_up": runner})
+        if mine is not None:
+            user_results[pid] = ({"won": True, "price": price, "bids": len(valid)} if winner["team"] == user_team else
+                                 {"won": False, "reason": f"Les {winner['team']} ont fait une meilleure offre."})
+    return {"signings": signings, "asking": new_asking, "user": user_results}

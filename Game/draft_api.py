@@ -1,0 +1,215 @@
+"""
+Draft côté jeu : préparation, état pour l'interface, choix de l'utilisateur, simulation et clôture.
+
+Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
+"""
+import os
+import zlib
+import pandas as pd
+from Draft.session import DraftSession as _DraftSession
+from Game.core import _fmt, write_save
+from Game.lifecycle import _prepare_pick_order
+
+
+MOCK_PICKS = 32
+
+
+def prepare_draft(save, progress):
+    """Génère la classe de prospects, les tableaux de draft de chaque équipe et l'ordre de sélection."""
+    import Draft.draft_preparation as draft_preparation
+    import Draft.draftboard as draftboard
+    import Draft.generate_all_prospects as generate_all_prospects
+    import Draft.generate_prospects_potential as generate_prospects_potential
+    import Teams.team_needs_generate as team_needs_generate
+    import warnings
+    warnings.filterwarnings("ignore")
+    year = save["year"]
+    progress("Draft : génération de la classe de prospects...")
+    generate_all_prospects.main()
+    generate_prospects_potential.main()
+    progress("Draft : besoins des équipes...")
+    team_needs_generate.main()
+    progress("Draft : tableaux de draft de chaque équipe (scouting)...")
+    draftboard.main()
+    draft_preparation.main()
+    _prepare_pick_order(year)
+    save["draft"] = {"picks": [], "finished": False, "mock": _espn_mock()}
+    save["phase"] = "draft"
+    write_save(save)
+
+
+def _espn_scores():
+    from Draft import espn
+    prospects = pd.read_csv("Draft/all_prospects_ratings.csv")
+    pot = pd.read_csv("Draft/all_prospects_potentials.csv") if os.path.exists("Draft/all_prospects_potentials.csv") else None
+    return espn.espn_scores(prospects, pot), prospects
+
+
+def _espn_mock():
+    """Mock draft ESPN généré une fois, avant la première sélection (classement des médias + besoins des équipes)."""
+    from Draft import espn
+    scores, prospects = _espn_scores()
+    order = pd.read_csv("Draft/draft_order.csv")
+    needs_df = pd.read_csv("Teams/team_needs.csv", index_col=0)
+    needs = {t: {p: needs_df.loc[t, p] for p in needs_df.columns if p not in ("Team",)} for t in needs_df.index}
+    p = prospects.drop_duplicates("player_id").set_index("player_id")
+    return espn.mock_draft(order, scores, p["position"].to_dict(), p["name"].to_dict(), needs)
+
+
+def DraftSession(save):
+    """Séance de draft du jeu : même logique que la simulation sans interface (Draft/session.py), sauvegarde en plus."""
+    return _DraftSession(save, persist=write_save)
+
+
+def _clock_info(ds):
+    c = ds.draft.get("clock")
+    if ds.finished or not c:
+        return None
+    limit = c["events"]["limit"]
+    return {"elapsed": round(c["elapsed"], 3), "limit": limit, "remaining": round(max(0.0, limit - c["elapsed"]), 3),
+            "speed": ds.draft.get("speed", 3.0)}
+
+
+def draft_state(save, limit=120, tick_seconds=None):
+    ds = DraftSession(save)
+    if tick_seconds and not ds.finished and not save["draft"].get("finished"):
+        dt_real = min(float(tick_seconds), 2.5)           # un navigateur en pause ne fait pas avancer le temps
+        ds.tick(dt_real / float(save["draft"].get("speed", 3.0)))
+    if not ds.finished:
+        ds._ensure_clock()
+    mine_next = [int(r.Pick) for r in ds.order.iloc[ds.current:].itertuples() if r.Teams == save["team"]]
+    prop = save["draft"].get("proposal")
+    out = {"finished": ds.finished, "current_pick": None, "my_next_picks": mine_next[:10],
+           "recent": ds.picks[-12:][::-1], "my_picks": [p for p in ds.picks if p["team"] == save["team"]],
+           "total_picks": len(ds.order), "made": ds.current, "offer": save["draft"].get("offer"),
+           "proposal": prop, "trades": save["draft"].get("trades", [])[::-1][:15], "clock": _clock_info(ds),
+           "speed": save["draft"].get("speed", 3.0)}
+    done = {p["pick"]: p for p in ds.picks}
+    out["mock"] = [{**m, "mine": m["team"] == save["team"], "actual": ({"name": done[m["pick"]]["name"], "player_id": done[m["pick"]]["player_id"],
+                                                                         "team": done[m["pick"]]["team"], "hit": done[m["pick"]]["player_id"] == m["player_id"]}
+                                                                        if m["pick"] in done else None)}
+                   for m in save["draft"].get("mock", [])]
+    if ds.finished:
+        return out
+    cur = ds.order.iloc[ds.current]
+    out["current_pick"] = {"pick": int(cur["Pick"]), "round": int(cur["Round"]), "team": cur["Teams"],
+                           "mine": cur["Teams"] == save["team"]}
+    if True:                                        # votre tableau est consultable à tout moment ; on ne peut choisir que « on the clock »
+        board = ds.team_board(save["team"]).head(limit)
+        pr = ds.prospects.set_index("player_id")
+        from Draft import espn
+        espn_score = espn.espn_ranks(_espn_scores()[0])
+        board = board.assign(
+            age=board["player_id"].map(pr["age"]), college=board["player_id"].map(pr.get("college")),
+            production=board["player_id"].map(pr.get("production")), espn_rank=board["player_id"].map(espn_score),
+            type=board["player_id"].map(pr["type"]))
+        board["rank"] = range(1, len(board) + 1)
+        out["board"] = _fmt(board[["rank", "player_id", "Player", "Position", "age", "college", "production",
+                                   "espn_rank", "Grade", "Potential Grade", "Final Grade", "type"]]
+                            .round({"Grade": 1, "Potential Grade": 1, "Final Grade": 1, "production": 0, "espn_rank": 0}))
+    return out
+
+
+def _check_user_turn(ds, save):
+    if ds.finished or ds.order.iloc[ds.current]["Teams"] != save["team"]:
+        raise ValueError("Ce n'est pas à votre tour de choisir.")
+    if save["draft"].get("offer"):
+        raise ValueError("Répondez d'abord à l'offre d'échange en attente.")
+
+
+def user_pick(save, player_id):
+    ds = DraftSession(save)
+    _check_user_turn(ds, save)
+    if player_id not in set(ds.board["player_id"]):
+        raise ValueError("Ce joueur n'est plus disponible.")
+    ds.make_pick(player_id)
+
+
+def user_auto_pick(save):
+    ds = DraftSession(save)
+    _check_user_turn(ds, save)
+    ds.make_pick(ds.team_board(save["team"]).iloc[0]["player_id"], auto=True)
+
+
+def respond_trade_offer(save, accept):
+    DraftSession(save).respond_to_offer(bool(accept))
+
+
+def respond_trade_proposal(save, accept):
+    DraftSession(save).respond_to_proposal(bool(accept))
+
+
+def skip_to_my_pick(save):
+    DraftSession(save).skip_to_user()
+
+
+def draft_sim(save, mode, pick=None):
+    """
+    Options de simulation de la draft :
+      one        : avance d'un seul pick (si c'est votre tour, le staff choisit à votre place) ;
+      to_pick    : va jusqu'au pick #`pick` (s'arrête avant votre propre pick) ;
+      next_round : va jusqu'au début du tour suivant (s'arrête avant votre pick) ;
+      mine       : va jusqu'à votre prochain pick.
+    """
+    ds = DraftSession(save)
+    if ds.finished:
+        raise ValueError("La draft est terminée.")
+    order = ds.order
+    if mode == "one":
+        ds.sim_step()
+        return {"simulated": 1, "stopped_at_mine": False}
+    if mode == "to_pick":
+        target = int(pick)
+        if target <= int(order.iloc[ds.current]["Pick"]):
+            raise ValueError(f"Le pick #{target} est déjà passé ou en cours.")
+        idx = order.index[order["Pick"] == target]
+        if len(idx) == 0:
+            raise ValueError(f"Pick #{target} inconnu.")
+        n = ds.sim_until(lambda i: i >= int(idx[0]))
+    elif mode == "next_round":
+        rnd = int(order.iloc[ds.current]["Round"])
+        n = ds.sim_until(lambda i: int(order.iloc[i]["Round"]) > rnd)
+    elif mode == "mine":
+        ds.sim_until(lambda i: False)
+        n = None
+    else:
+        raise ValueError("Mode de simulation inconnu.")
+    stopped = (not ds.finished) and order.iloc[ds.current]["Teams"] == save["team"]
+    return {"simulated": n, "stopped_at_mine": bool(stopped)}
+
+
+def set_draft_speed(save, seconds_per_minute):
+    save["draft"]["speed"] = max(0.2, min(120.0, float(seconds_per_minute)))
+    write_save(save)
+
+
+def sim_draft_rest(save):
+    """Laisse le staff choisir à votre place jusqu'à la fin (les offres d'échange sont refusées)."""
+    ds = DraftSession(save)
+    with ds.batch():
+        while not ds.finished:
+            ds.sim_step()
+
+
+def finish_draft(save, progress):
+    import Teams.team_needs_generate as team_needs_generate
+    import Teams.team_players_eval as team_players_eval
+    ds = DraftSession(save)
+    if not ds.finished:
+        raise ValueError("La draft n'est pas terminée.")
+    if save["phase"] != "draft" or save["draft"].get("finished"):
+        raise ValueError("La draft est déjà clôturée.")
+    year = save["year"]
+    progress("Draft : mise à jour des picks et des besoins...")
+    from Draft import trading
+    trading.rollover_capital(ds.capital, year).to_csv("Rosters/draft_capital.csv", index=False)
+    ds.recap().to_csv("Draft/draft_recap.csv", index=False)
+    progress("Évaluations des équipes (rookies inclus)...")
+    team_players_eval.main()
+    team_needs_generate.main()
+    save.setdefault("first_round", {}).update({p["player_id"]: year for p in ds.picks if p["round"] == 1})
+    save["draft"]["finished"] = True
+    save["phase"] = "preseason"
+    from Game import trade_api
+    trade_api.ai_trade_round(save, max_trades=3)           # échanges entre équipes IA après la draft
+    write_save(save)

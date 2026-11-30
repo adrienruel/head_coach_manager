@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,42,run,Run,Bills,2,6,25,29,"{'Bills': 0, 'Patriots': 0}",4,11
+2,1,14:18,34,run,Run,Bills,1,10,29,39,"{'Bills': 0, 'Patriots': 0}",10,11
+3,1,13:44,53,pass,Pass Complete,Bills,2,1,39,48,"{'Bills': 0, 'Patriots': 0}",9,10
+4,1,12:51,36,run,Penalty (Offense),Bills,2,11,48,38,"{'Bills': 0, 'Patriots': 0}",-10,12
+5,1,12:15,39,run,Penalty (Defense),Bills,2,6,38,43,"{'Bills': 0, 'Patriots': 0}",5,11
+6,1,11:36,43,run,Penalty (Defense),Bills,2,1,43,48,"{'Bills': 0, 'Patriots': 0}",5,12
+7,1,10:53,40,pass,Sack,Bills,3,9,48,40,"{'Bills': 0, 'Patriots': 0}",-8,22
+8,1,10:13,50,pass,Sack,Bills,4,18,40,31,"{'Bills': 0, 'Patriots': 0}",-9,11
+9,1,09:23,7,punt,Punt Touchback,Bills,1,10,31,20,"{'Bills': 0, 'Patriots': 0}",0,10
+10,1,09:16,6,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Bills': 0, 'Patriots': 0}",0,11
+11,1,09:10,33,run,Penalty (Defense),Patriots,2,5,20,25,"{'Bills': 0, 'Patriots': 0}",5,10
+12,1,08:37,50,run,Run,Patriots,1,10,25,30,"{'Bills': 0, 'Patriots': 0}",5,11
+13,1,07:47,35,run,Run,Patriots,2,6,30,34,"{'Bills': 0, 'Patriots': 0}",4,11
+14,1,07:12,44,pass,Pass Complete,Patriots,1,10,34,40,"{'Bills': 0, 'Patriots': 0}",6,11
+15,1,06:28,40,pass,Pass Complete,Patriots,1,10,40,52,"{'Bills': 0, 'Patriots': 0}",12,11
+16,1,05:48,45,run,Run,Patriots,2,9,52,53,"{'Bills': 0, 'Patriots': 0}",1,10
+17,1,05:03,7,pass,Pass Incomplete,Patriots,3,9,53,53,"{'Bills': 0, 'Patriots': 0}",0,11
+18,1,04:56,40,pass,Pass Complete,Patriots,1,10,53,62,"{'Bills': 0, 'Patriots': 0}",9,11
+19,1,04:16,49,run,Run,Patriots,2,4,62,68,"{'Bills': 0, 'Patriots': 0}",6,11
+20,1,03:27,39,run,Run,Patriots,1,10,68,75,"{'Bills': 0, 'Patriots': 0}",7,12
+21,1,02:48,46,run,Run,Patriots,2,5,75,80,"{'Bills': 0, 'Patriots': 0}",5,11
+22,1,02:02,35,pass,Pass Complete,Patriots,1,10,80,86,"{'Bills': 0, 'Patriots': 0}",6,11
+23,1,01:27,39,run,Run,Patriots,2,4,86,92,"{'Bills': 0, 'Patriots': 0}",6,10
+24,1,00:48,8,pass,Pass Incomplete,Patriots,3,4,92,92,"{'Bills': 0, 'Patriots': 0}",0,11
+25,1,00:40,46,run,Penalty (Defense),Patriots,3,1,92,97,"{'Bills': 0, 'Patriots': 0}",5,11
+26,2,15:00,48,pass,Pass Complete,Patriots,1,10,97,25,"{'Bills': 0, 'Patriots': 7}",15,22
+27,2,14:12,39,pass,Pass Complete,Bills,2,9,25,26,"{'Bills': 0, 'Patriots': 7}",1,11
+28,2,13:33,5,pass,Pass Incomplete,Bills,3,9,26,26,"{'Bills': 0, 'Patriots': 7}",0,11
+29,2,13:28,36,pass,Pass Complete,Bills,1,10,26,44,"{'Bills': 0, 'Patriots': 7}",18,11
+30,2,12:52,5,pass,Pass Incomplete,Bills,2,10,44,44,"{'Bills': 0, 'Patriots': 7}",0,10
+31,2,12:47,42,pass,Pass Complete,Bills,1,10,44,54,"{'Bills': 0, 'Patriots': 7}",10,10
+32,2,12:05,36,run,Penalty (Offense),Bills,1,20,54,44,"{'Bills': 0, 'Patriots': 7}",-10,11
+33,2,11:29,46,pass,Pass Complete,Bills,2,10,44,54,"{'Bills': 0, 'Patriots': 7}",10,11
+34,2,10:43,42,pass,Pass Complete,Bills,3,5,54,59,"{'Bills': 0, 'Patriots': 7}",5,11
+35,2,10:01,44,pass,Pass Complete,Bills,1,10,59,68,"{'Bills': 0, 'Patriots': 7}",9,12
+36,2,09:17,9,pass,Pass Incomplete,Bills,2,10,68,68,"{'Bills': 0, 'Patriots': 7}",0,11
+37,2,09:08,6,pass,Pass Incomplete,Bills,3,10,68,68,"{'Bills': 0, 'Patriots': 7}",0,11
+38,2,09:02,41,pass,Pass Complete (Big Play),Bills,1,10,68,25,"{'Bills': 7, 'Patriots': 7}",39,10
+39,2,08:21,7,pass,Penalty (Offense),Patriots,1,20,25,15,"{'Bills': 7, 'Patriots': 7}",-10,10
+40,2,08:14,46,run,Run,Patriots,2,13,15,22,"{'Bills': 7, 'Patriots': 7}",7,11
+41,2,07:28,48,pass,Pass Complete,Patriots,3,10,22,25,"{'Bills': 7, 'Patriots': 7}",3,11
+42,2,06:40,47,pass,Pass Complete,Patriots,1,10,25,36,"{'Bills': 7, 'Patriots': 7}",11,10
+43,2,05:53,8,pass,Pass Incomplete,Patriots,2,10,36,36,"{'Bills': 7, 'Patriots': 7}",0,10
+44,2,05:45,44,run,Run,Patriots,3,9,36,37,"{'Bills': 7, 'Patriots': 7}",1,11
+45,2,05:01,6,pass,Pass Incomplete,Patriots,4,9,37,37,"{'Bills': 7, 'Patriots': 7}",0,11
+46,2,04:55,10,punt,Punt Touchback,Patriots,1,10,37,20,"{'Bills': 7, 'Patriots': 7}",0,11
+47,2,04:45,46,pass,Pass Complete,Bills,1,10,20,32,"{'Bills': 7, 'Patriots': 7}",12,11
+48,2,03:59,44,run,Run,Bills,2,9,32,33,"{'Bills': 7, 'Patriots': 7}",1,11
+49,2,03:15,42,run,Run,Bills,3,3,33,39,"{'Bills': 7, 'Patriots': 7}",6,11
+50,2,02:33,39,pass,Pass Complete,Bills,1,10,39,46,"{'Bills': 7, 'Patriots': 7}",7,22
+51,2,01:54,37,run,Run,Bills,2,6,46,50,"{'Bills': 7, 'Patriots': 7}",4,11
+52,2,01:17,36,pass,Pass Complete (Big Play),Bills,1,10,50,73,"{'Bills': 7, 'Patriots': 7}",23,11
+53,2,00:41,49,pass,Pass Complete,Bills,2,3,73,80,"{'Bills': 7, 'Patriots': 7}",7,10
+54,3,15:00,47,run,Run,Bills,1,10,80,84,"{'Bills': 7, 'Patriots': 7}",4,12
+55,3,14:13,10,pass,Penalty (Defense),Bills,1,5,84,89,"{'Bills': 7, 'Patriots': 7}",5,11
+56,3,14:03,10,pass,Pass Incomplete,Bills,2,5,89,89,"{'Bills': 7, 'Patriots': 7}",0,11
+57,3,13:53,50,run,Run,Bills,3,3,89,91,"{'Bills': 7, 'Patriots': 7}",2,11
+58,3,13:03,47,run,Run,Bills,4,1,91,93,"{'Bills': 7, 'Patriots': 7}",2,12
+59,3,12:16,44,run,Run,Bills,1,10,93,97,"{'Bills': 7, 'Patriots': 7}",4,12
+60,3,11:32,50,pass,Pass Complete,Bills,1,10,97,25,"{'Bills': 14, 'Patriots': 7}",6,11
+61,3,10:42,32,run,Run,Patriots,2,2,25,33,"{'Bills': 14, 'Patriots': 7}",8,11
+62,3,10:10,44,run,Run,Patriots,1,10,33,41,"{'Bills': 14, 'Patriots': 7}",8,11
+63,3,09:26,10,pass,Pass Incomplete,Patriots,2,10,41,41,"{'Bills': 14, 'Patriots': 7}",0,11
+64,3,09:16,48,pass,Pass Complete (Big Play),Patriots,1,10,41,70,"{'Bills': 14, 'Patriots': 7}",29,11
+65,3,08:28,44,run,Run,Patriots,2,6,70,74,"{'Bills': 14, 'Patriots': 7}",4,11
+66,3,07:44,37,run,Run,Patriots,1,10,74,85,"{'Bills': 14, 'Patriots': 7}",11,11
+67,3,07:07,48,run,Run,Patriots,2,6,85,89,"{'Bills': 14, 'Patriots': 7}",4,11
+68,3,06:19,39,pass,Pass Complete,Patriots,1,10,89,95,"{'Bills': 14, 'Patriots': 7}",6,11
+69,3,05:40,47,pass,Pass Complete,Patriots,1,10,95,25,"{'Bills': 14, 'Patriots': 14}",9,11
+70,3,04:53,10,pass,Penalty (Defense),Bills,1,5,25,30,"{'Bills': 14, 'Patriots': 14}",5,10
+71,3,04:43,9,pass,Pass Incomplete,Bills,2,5,30,30,"{'Bills': 14, 'Patriots': 14}",0,11
+72,3,04:34,36,run,Run,Bills,3,1,30,34,"{'Bills': 14, 'Patriots': 14}",4,11
+73,3,03:58,9,pass,Pass Incomplete,Bills,4,1,34,34,"{'Bills': 14, 'Patriots': 14}",0,11
+74,3,03:49,40,run,Run,Bills,1,10,34,44,"{'Bills': 14, 'Patriots': 14}",10,22
+75,3,03:09,39,pass,Pass Complete (Big Play),Bills,1,10,44,74,"{'Bills': 14, 'Patriots': 14}",30,10
+76,3,02:30,35,run,Run,Bills,2,8,74,76,"{'Bills': 14, 'Patriots': 14}",2,11
+77,3,01:55,41,pass,Pass Complete,Bills,1,10,76,84,"{'Bills': 14, 'Patriots': 14}",8,11
+78,3,01:14,32,run,Run,Bills,2,8,84,86,"{'Bills': 14, 'Patriots': 14}",2,11
+79,3,00:42,10,pass,Pass Incomplete,Bills,3,8,86,86,"{'Bills': 14, 'Patriots': 14}",0,12
+80,3,00:32,38,run,Penalty (Offense),Bills,3,18,86,76,"{'Bills': 14, 'Patriots': 14}",-10,12
+81,4,15:00,45,run,Run,Bills,4,12,76,82,"{'Bills': 14, 'Patriots': 14}",6,10
+82,4,14:15,9,kick,Field Goal Good,Bills,1,10,82,25,"{'Bills': 17, 'Patriots': 14}",0,10
+83,4,14:06,10,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Bills': 17, 'Patriots': 14}",0,11
+84,4,13:56,38,run,Run,Patriots,3,8,25,27,"{'Bills': 17, 'Patriots': 14}",2,11
+85,4,13:18,39,run,Run,Patriots,4,7,27,28,"{'Bills': 17, 'Patriots': 14}",1,11
+86,4,12:39,8,punt,Punt Touchback,Patriots,1,10,28,20,"{'Bills': 17, 'Patriots': 14}",0,12
+87,4,12:31,43,pass,Pass Complete,Bills,2,1,20,29,"{'Bills': 17, 'Patriots': 14}",9,11
+88,4,11:48,43,run,Run,Bills,1,10,29,34,"{'Bills': 17, 'Patriots': 14}",5,11
+89,4,11:05,33,run,Run,Bills,2,4,34,40,"{'Bills': 17, 'Patriots': 14}",6,10
+90,4,10:32,44,run,Run,Bills,1,10,40,44,"{'Bills': 17, 'Patriots': 14}",4,11
+91,4,09:48,32,run,Run,Bills,1,10,44,54,"{'Bills': 17, 'Patriots': 14}",10,11
+92,4,09:16,46,pass,Pass Complete (Big Play),Bills,1,10,54,84,"{'Bills': 17, 'Patriots': 14}",30,10
+93,4,08:30,30,run,Run,Bills,2,9,84,85,"{'Bills': 17, 'Patriots': 14}",1,10
+94,4,08:00,37,run,Run,Bills,1,10,85,96,"{'Bills': 17, 'Patriots': 14}",11,11
+95,4,07:23,36,run,Run,Bills,1,10,96,25,"{'Bills': 24, 'Patriots': 14}",10,11
+96,4,06:47,40,run,Run,Patriots,2,10,25,25,"{'Bills': 24, 'Patriots': 14}",0,11
+97,4,06:07,7,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Bills': 24, 'Patriots': 14}",0,10
+98,4,06:00,5,pass,Pass Incomplete,Patriots,4,10,25,25,"{'Bills': 24, 'Patriots': 14}",0,11
+99,4,05:55,10,punt,Punt Touchback,Patriots,1,10,25,20,"{'Bills': 24, 'Patriots': 14}",0,10
+100,4,05:45,30,run,Penalty (Defense),Bills,1,5,20,25,"{'Bills': 24, 'Patriots': 14}",5,11
+101,4,05:15,40,run,Penalty (Defense),Bills,1,1,25,30,"{'Bills': 24, 'Patriots': 14}",5,11
+102,4,04:35,30,run,Run,Bills,1,10,30,38,"{'Bills': 24, 'Patriots': 14}",8,11
+103,4,04:05,45,pass,Pass Complete,Bills,2,1,38,47,"{'Bills': 24, 'Patriots': 14}",9,11
+104,4,03:20,30,run,Run,Bills,1,10,47,54,"{'Bills': 24, 'Patriots': 14}",7,12
+105,4,02:50,35,pass,Sack,Bills,2,18,54,46,"{'Bills': 24, 'Patriots': 14}",-8,11
+106,4,02:15,6,pass,Pass Incomplete,Bills,3,18,46,46,"{'Bills': 24, 'Patriots': 14}",0,10
+107,4,02:09,37,pass,Pass Complete,Bills,4,5,46,59,"{'Bills': 24, 'Patriots': 14}",13,11
+108,4,01:32,6,kick,Field Goal Missed,Bills,1,10,59,25,"{'Bills': 24, 'Patriots': 14}",0,12
+109,4,01:26,39,pass,Pass Complete,Patriots,2,3,25,32,"{'Bills': 24, 'Patriots': 14}",7,10
+110,4,00:47,51,pass,Pass Complete,Patriots,3,3,32,32,"{'Bills': 24, 'Patriots': 14}",0,22

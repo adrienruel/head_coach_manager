@@ -1,0 +1,172 @@
+"""
+Votre staff d'entraîneurs : consulter, licencier, embaucher (head coach, coordinateurs, coachs de poste, coordinateur ST).
+
+Un poste doit être vacant pour être pourvu (licenciez d'abord). Pendant la phase « Coachs », l'embauche passe par les offres du
+marché (Game/coach_hiring.py) ; le reste de l'intersaison, l'embauche directe coûte 10 % au-dessus du salaire demandé et le coach
+accepte selon sa motivation (argent, niveau de l'équipe, philosophie, sécurité). Un coach déjà dans votre staff peut cumuler un
+second poste (malus sur le poste inférieur, 40 % du salaire demandé en plus). Budget de staff limité. Changements possibles hors
+saison régulière.
+"""
+import pandas as pd
+
+from Coaches import coach_market as CM
+from Coaches import coach_model as M
+from Game import coach_hiring
+
+ROLES = ["HC", "OC", "DC", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST", "SCOUT", "PHYSIO"]
+ROLE_LABELS = {"HC": "Head coach", "OC": "Coordinateur offensif", "DC": "Coordinateur défensif", "ST": "Coordinateur équipes spéciales",
+               "QB": "Coach QB", "RB": "Coach RB", "WR": "Coach WR", "TE": "Coach TE", "OL": "Coach OL", "DL": "Coach DL",
+               "LB": "Coach LB", "DB": "Coach DB", "SCOUT": "Scout", "PHYSIO": "Physio"}
+OPEN_PHASES = ("coach_hiring", "resign", "free_agency", "draft", "preseason", "season_done")
+TEAM_COACHES, COACHES = "Coaches/team_coaches.csv", "Coaches/coaches.csv"
+SHOWN = ["team_chemistry", "play_calling", "gameplanning", "discipline", "teaching", "player_developpement"]
+
+
+def staff_open(save):
+    return save.get("phase") in OPEN_PHASES
+
+
+DIRECT_PREMIUM = 1.10
+DIRECT_YEARS = 3
+
+
+def _load(save):
+    coaches, tc = coach_hiring.load_all(int(save["year"]))
+    return coaches, tc, tc[tc["Team"] == save["team"]]
+
+
+def _roles_of(mine, coach_id):
+    return list(mine[mine["Coach"] == coach_id]["Position"])
+
+
+def _row(c, role, mine, contract=None, salary=None):
+    held = [r for r in _roles_of(mine, c["coach_id"]) if r != role]
+    primary, secondary = c["position"], (c["secondary position"] if isinstance(c["secondary position"], str) else "")
+    out = {"coach_id": c["coach_id"], "name": c["name"], "age": int(c["age"]), "position": primary, "secondary": secondary,
+           "scheme": c["scheme"], "rating": round(M.fit_rating(c, role, primary, secondary, held), 1), "other_roles": held,
+           "former_player": bool(c.get("played_pro")), "motivation": M.MOTIVATION_LABELS.get(c.get("motivation"), "")}
+    if role == "SCOUT":
+        out.update(coach_hiring.scout_fields(c))
+    elif role == "PHYSIO":
+        out.update(coach_hiring.physio_fields(c))
+    else:
+        out.update({"attrs": {a: int(c[a]) for a in SHOWN}, "potentials": {a: int(c["pot_" + a]) for a in SHOWN},
+                    "philosophy": {p: int(c[p]) for p in M.PHILOSOPHY}})
+    if contract is not None:
+        out["contract"] = int(contract)
+    if salary is not None:
+        out["salary"] = float(salary)
+    return out
+
+
+def _reference(coaches, mine):
+    hc = mine[mine["Position"] == "HC"]
+    if hc.empty:
+        return None
+    m = coaches[coaches["coach_id"] == hc.iloc[0]["Coach"]]
+    return None if m.empty else m.iloc[0]
+
+
+def staff_view(save):
+    coaches, tc, mine = _load(save)
+    by_id = coaches.drop_duplicates("coach_id").set_index("coach_id", drop=False)
+    rows = []
+    for role in ROLES:
+        r = mine[mine["Position"] == role]
+        entry = {"role": role, "label": ROLE_LABELS[role], "coach": None}
+        if len(r) and r.iloc[0]["Coach"] in by_id.index:
+            entry["coach"] = _row(by_id.loc[r.iloc[0]["Coach"]], role, mine, r.iloc[0]["contract"], r.iloc[0]["salary"])
+        rows.append(entry)
+    year = int(save["year"])
+    return {"open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
+            "payroll": float(mine["salary"].sum()), "budget": coach_hiring.budget_of(save), "severance": float(save.get("staff_severance", 0.0)),
+            "reason": "" if staff_open(save) else "Le staff se modifie hors saison régulière (après la saison, jusqu'à l'avant-saison)."}
+
+
+def candidates(save, role, search=None, limit=40):
+    if role not in ROLES:
+        raise ValueError("Poste inconnu.")
+    coaches, tc, mine = _load(save)
+    year = int(save["year"])
+    hired_elsewhere = set(tc[tc["Team"] != save["team"]]["Coach"])
+    pool = coaches[~coaches["coach_id"].isin(hired_elsewhere)]
+    if search:
+        pool = pool[pool["name"].str.contains(search, case=False, na=False)]
+    appeal = coach_hiring.appeals(year).get(save["team"], 0.5)
+    ref = _reference(coaches, mine)
+    ours_ids = set(mine["Coach"])
+    rows = []
+    for _, c in pool.iterrows():
+        if M.fit_multiplier(role, c["position"], c["secondary position"] if isinstance(c["secondary position"], str) else "") < 0:
+            continue
+        row = _row(c, role, mine)
+        ours = c["coach_id"] in ours_ids
+        ask = M.ask_salary(row["rating"], role, year)
+        if ours:
+            ok, why, price = True, "", CM.CUMUL_SHARE * ask
+        else:
+            price = ask * DIRECT_PREMIUM
+            u = M.utility(c["motivation"], price, ask, DIRECT_YEARS, appeal, M.alignment(c, ref, role))
+            ok = u >= M.reservation(row["rating"], 1)
+            why = "" if ok else M.refusal_reason(c["motivation"])
+        rows.append({**row, "in_staff": bool(ours), "willing": ok, "reason": why, "ask": ask, "price": float(round(price, -3))})
+    rows.sort(key=lambda r: -r["rating"])
+    return {"role": role, "label": ROLE_LABELS[role], "appeal": round(appeal, 2), "players": rows[:limit]}
+
+
+def fire_coach(save, role):
+    if not staff_open(save):
+        raise ValueError("Le staff se modifie hors saison régulière.")
+    tc = pd.read_csv(TEAM_COACHES)
+    mask = (tc["Team"] == save["team"]) & (tc["Position"] == role)
+    if not mask.any():
+        raise ValueError("Ce poste est déjà vacant.")
+    row = tc[mask].iloc[0]
+    owed = 0.5 * float(row["salary"]) * max(0, int(row["contract"]) - 1) if "salary" in tc.columns else 0.0       # moitié des années restantes
+    save["staff_severance"] = float(save.get("staff_severance", 0.0)) + owed
+    tc[~mask].to_csv(TEAM_COACHES, index=False)
+    if owed:
+        from Game.core import write_save
+        write_save(save)
+    if role == "SCOUT":
+        coach_hiring.refresh_scouting(int(save["year"]), reevaluate=False)          # sans scout : niveau moyen
+    return {"ok": True, "role": role, "severance": owed}
+
+
+def hire_coach(save, role, coach_id, years):
+    if not staff_open(save):
+        raise ValueError("Le staff se modifie hors saison régulière.")
+    if save.get("phase") == "coach_hiring":
+        raise ValueError("Pendant la phase Coachs, l'embauche passe par les offres du marché.")
+    years = int(years)
+    if not 1 <= years <= 5:
+        raise ValueError("Durée entre 1 et 5 ans.")
+    coaches, tc, mine = _load(save)
+    if role not in ROLES:
+        raise ValueError("Poste inconnu.")
+    if (mine["Position"] == role).any():
+        raise ValueError("Ce poste est occupé : licenciez d'abord son titulaire.")
+    match = coaches[coaches["coach_id"] == coach_id]
+    if match.empty:
+        raise ValueError("Coach inconnu.")
+    if coach_id in set(tc[tc["Team"] != save["team"]]["Coach"]):
+        raise ValueError("Ce coach est sous contrat avec une autre équipe.")
+    c = match.iloc[0]
+    row = _row(c, role, mine)
+    ask = M.ask_salary(row["rating"], role, int(save["year"]))
+    ours = coach_id in set(mine["Coach"])
+    price = CM.CUMUL_SHARE * ask if ours else ask * DIRECT_PREMIUM
+    if float(mine["salary"].sum()) + price > coach_hiring.budget_of(save):
+        return {"accepted": False, "reason": "Budget du staff dépassé."}
+    if not ours:
+        u = M.utility(c["motivation"], price, ask, years, coach_hiring.appeals(int(save["year"])).get(save["team"], 0.5),
+                      M.alignment(c, _reference(coaches, mine), role))
+        if u < M.reservation(row["rating"], 1):
+            return {"accepted": False, "reason": f"{c['name']} {M.refusal_reason(c['motivation'])}."}
+    tc = pd.concat([tc, pd.DataFrame([[save["team"], role, coach_id, years, float(round(price, -3))]], columns=["Team", "Position", "Coach", "contract", "salary"])],
+                   ignore_index=True)
+    tc.to_csv(TEAM_COACHES, index=False)
+    if role == "SCOUT":
+        import os
+        coach_hiring.refresh_scouting(int(save["year"]), reevaluate=os.path.exists("Teams/team_players_evaluation.csv"))
+    return {"accepted": True, "rating": row["rating"], "salary": float(round(price, -3))}

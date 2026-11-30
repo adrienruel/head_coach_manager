@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,WALLENTINE  Webb,C-,B-,B-,,,,,,78.84210526315789,Power Kicker,20,0,K,C+
-1,VERVELDE  Ruperto,D+,C,B-,,,,,,74.42105263157893,Power Kicker,20,0,K,D
-2,MERNA  Teodoro,D+,D+,B-,,,,,,71.0,Power Kicker,24,0,K,F
-3,GLAY  Hy,D,B+,C-,,,,,,76.15789473684211,Accurate Kicker,24,0,K,C-
-4,COSIER  Ajay,C-,B+,B,,,,,,84.57894736842104,Balanced,23,0,K,B+
-5,ELENBURG  Stew,C+,C-,B,,,,,,76.31578947368422,Balanced,21,0,K,C-
-6,ELLERMANN  Amory,B+,C,C,,,,,,75.21052631578947,Clutch,24,0,K,D+
-7,DETREVILLE  Clemente,C+,C+,C,,,,,,74.99999999999999,Clutch,22,0,K,D
-8,DADDATO  Lefty,C+,B-,C-,,,,,,75.47368421052632,Clutch,22,0,K,D+
-9,PLEWS  Roscoe,C+,C-,C+,,,,,,72.89473684210526,Clutch,20,0,K,F
+0,GROSHENS  Zalman,F,B+,B,,,,,,80.3157894736842,Accurate Kicker,24,0,K,B-
+1,KOSIOR  Grove,C,D,B+,,,,,,73.94736842105263,Power Kicker,23,0,K,D-
+2,ACKISS  Elwyn,C-,D+,B-,,,,,,73.36842105263158,Power Kicker,24,0,K,D-
+3,BRASILE  Gay,C-,B,C+,,,,,,79.94736842105263,Balanced,23,0,K,B-
+4,SHIVAK  Kennedy,C,B,D,,,,,,72.42105263157896,Accurate Kicker,20,0,K,F
+5,CLEARFIELD  Murdock,B,C,C-,,,,,,71.63157894736841,Clutch,24,0,K,F
+6,BILBAO  Tirrell,C,C-,B,,,,,,74.78947368421052,Power Kicker,24,0,K,D
+7,KAAN  Ian,F,B-,A,,,,,,81.78947368421052,Power Kicker,24,0,K,B
+8,SWATOSH  Shelton,C,B+,C+,,,,,,81.0,Accurate Kicker,21,0,K,B
+9,WANAMAKER  Lars,B+,C+,B-,,,,,,79.84210526315789,Clutch,23,0,K,B-

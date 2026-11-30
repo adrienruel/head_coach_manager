@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,45,pass,Pass Complete,Giants,2,2,25,33,"{'Giants': 0, 'Seahawks': 0}",8,11
+2,1,14:15,48,pass,Pass Complete,Giants,1,10,33,43,"{'Giants': 0, 'Seahawks': 0}",10,22
+3,1,13:27,7,pass,Penalty (Defense),Giants,1,5,43,48,"{'Giants': 0, 'Seahawks': 0}",5,11
+4,1,13:20,45,pass,Pass Complete,Giants,1,10,48,55,"{'Giants': 0, 'Seahawks': 0}",7,12
+5,1,12:35,34,run,Run,Giants,2,2,55,63,"{'Giants': 0, 'Seahawks': 0}",8,11
+6,1,12:01,36,run,Run,Giants,1,10,63,71,"{'Giants': 0, 'Seahawks': 0}",8,12
+7,1,11:25,45,pass,Pass Complete (Big Play),Giants,1,10,71,25,"{'Giants': 7, 'Seahawks': 0}",47,11
+8,1,10:40,49,pass,Pass Complete,Seahawks,2,5,25,30,"{'Giants': 7, 'Seahawks': 0}",5,11
+9,1,09:51,41,run,Run,Seahawks,1,10,30,38,"{'Giants': 7, 'Seahawks': 0}",8,11
+10,1,09:10,38,pass,Pass Complete,Seahawks,2,4,38,44,"{'Giants': 7, 'Seahawks': 0}",6,11
+11,1,08:32,9,pass,Pass Incomplete,Seahawks,3,4,44,44,"{'Giants': 7, 'Seahawks': 0}",0,11
+12,1,08:23,35,pass,Pass Complete,Seahawks,1,10,44,50,"{'Giants': 7, 'Seahawks': 0}",6,12
+13,1,07:48,43,run,Run,Seahawks,2,2,50,58,"{'Giants': 7, 'Seahawks': 0}",8,11
+14,1,07:05,44,run,Run,Seahawks,1,10,58,63,"{'Giants': 7, 'Seahawks': 0}",5,11
+15,1,06:21,42,run,Run,Seahawks,2,2,63,71,"{'Giants': 7, 'Seahawks': 0}",8,10
+16,1,05:39,48,pass,Pass Complete,Seahawks,3,2,71,71,"{'Giants': 7, 'Seahawks': 0}",0,11
+17,1,04:51,40,run,Run,Seahawks,1,10,71,75,"{'Giants': 7, 'Seahawks': 0}",4,12
+18,1,04:11,5,pass,Pass Incomplete,Seahawks,2,10,75,75,"{'Giants': 7, 'Seahawks': 0}",0,10
+19,1,04:06,39,run,Penalty (Defense),Seahawks,2,5,75,80,"{'Giants': 7, 'Seahawks': 0}",5,10
+20,1,03:27,48,run,Run,Seahawks,3,1,80,84,"{'Giants': 7, 'Seahawks': 0}",4,12
+21,1,02:39,34,run,Run,Seahawks,1,10,84,93,"{'Giants': 7, 'Seahawks': 0}",9,22
+22,1,02:05,5,pass,Pass Incomplete,Seahawks,2,10,93,93,"{'Giants': 7, 'Seahawks': 0}",0,11
+23,1,02:00,42,run,Run,Seahawks,3,8,93,95,"{'Giants': 7, 'Seahawks': 0}",2,10
+24,1,01:18,47,pass,Pass Intercepted,Seahawks,1,10,95,5,"{'Giants': 7, 'Seahawks': 0}",0,11
+25,1,00:31,45,pass,Pass Complete,Giants,2,2,5,13,"{'Giants': 7, 'Seahawks': 0}",8,11
+26,2,15:00,50,run,Run,Giants,1,10,13,19,"{'Giants': 7, 'Seahawks': 0}",6,22
+27,2,14:10,35,run,Run,Giants,2,10,19,19,"{'Giants': 7, 'Seahawks': 0}",0,11
+28,2,13:35,54,pass,Pass Complete,Giants,3,3,19,26,"{'Giants': 7, 'Seahawks': 0}",7,11
+29,2,12:41,10,pass,Pass Incomplete,Giants,4,3,26,26,"{'Giants': 7, 'Seahawks': 0}",0,12
+30,2,12:31,8,punt,Punt landed at 98,Giants,1,10,26,2,"{'Giants': 7, 'Seahawks': 0}",0,12
+31,2,12:23,6,pass,Pass Incomplete,Seahawks,2,10,2,2,"{'Giants': 7, 'Seahawks': 0}",0,11
+32,2,12:17,32,run,Run,Seahawks,3,6,2,6,"{'Giants': 7, 'Seahawks': 0}",4,10
+33,2,11:45,35,run,Run,Seahawks,4,5,6,7,"{'Giants': 7, 'Seahawks': 0}",1,11
+34,2,11:10,9,punt,Punt Touchback,Seahawks,1,10,7,20,"{'Giants': 7, 'Seahawks': 0}",0,12
+35,2,11:01,43,run,Run Fumble Lost,Giants,1,10,20,75,"{'Giants': 7, 'Seahawks': 0}",5,10
+36,2,10:18,8,pass,Pass Incomplete,Seahawks,2,10,75,75,"{'Giants': 7, 'Seahawks': 0}",0,11
+37,2,10:10,39,run,Run,Seahawks,3,5,75,80,"{'Giants': 7, 'Seahawks': 0}",5,11
+38,2,09:31,47,pass,Pass Complete,Seahawks,1,10,80,86,"{'Giants': 7, 'Seahawks': 0}",6,12
+39,2,08:44,10,pass,Pass Incomplete,Seahawks,2,10,86,86,"{'Giants': 7, 'Seahawks': 0}",0,11
+40,2,08:34,8,pass,Pass Incomplete,Seahawks,3,10,86,86,"{'Giants': 7, 'Seahawks': 0}",0,11
+41,2,08:26,43,run,Run,Seahawks,4,3,86,93,"{'Giants': 7, 'Seahawks': 0}",7,11
+42,2,07:43,7,kick,Field Goal Good,Seahawks,1,10,93,25,"{'Giants': 7, 'Seahawks': 3}",0,11
+43,2,07:36,44,run,Run,Giants,2,2,25,33,"{'Giants': 7, 'Seahawks': 3}",8,11
+44,2,06:52,40,run,Run,Giants,1,10,33,35,"{'Giants': 7, 'Seahawks': 3}",2,12
+45,2,06:12,36,pass,Pass Intercepted,Giants,1,10,35,65,"{'Giants': 7, 'Seahawks': 3}",0,11
+46,2,05:36,49,run,Run,Seahawks,1,10,65,81,"{'Giants': 7, 'Seahawks': 3}",16,11
+47,2,04:47,40,run,Run,Seahawks,2,6,81,85,"{'Giants': 7, 'Seahawks': 3}",4,11
+48,2,04:07,47,pass,Pass Complete,Seahawks,1,10,85,93,"{'Giants': 7, 'Seahawks': 3}",8,11
+49,2,03:20,9,pass,Pass Incomplete,Seahawks,2,10,93,93,"{'Giants': 7, 'Seahawks': 3}",0,10
+50,2,03:11,38,run,Run,Seahawks,3,6,93,97,"{'Giants': 7, 'Seahawks': 3}",4,11
+51,2,02:33,52,pass,Pass Complete,Seahawks,1,10,97,25,"{'Giants': 7, 'Seahawks': 10}",6,11
+52,2,01:41,8,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 7, 'Seahawks': 10}",0,11
+53,2,01:33,36,pass,Pass Complete,Giants,3,3,25,32,"{'Giants': 7, 'Seahawks': 10}",7,10
+54,2,00:57,47,pass,Pass Complete (Big Play),Giants,1,10,32,76,"{'Giants': 7, 'Seahawks': 10}",44,11
+55,2,00:10,48,pass,Pass Complete,Giants,1,10,76,95,"{'Giants': 7, 'Seahawks': 10}",19,11
+56,3,15:00,36,run,Run,Giants,2,10,95,95,"{'Giants': 7, 'Seahawks': 10}",0,11
+57,3,14:24,42,pass,Sack,Giants,3,13,95,92,"{'Giants': 7, 'Seahawks': 10}",-3,11
+58,3,13:42,32,run,Run,Giants,4,7,92,98,"{'Giants': 7, 'Seahawks': 10}",6,11
+59,3,13:10,5,kick,Field Goal Good,Giants,1,10,98,25,"{'Giants': 10, 'Seahawks': 10}",0,11
+60,3,13:05,35,pass,Pass Complete,Seahawks,1,10,25,41,"{'Giants': 10, 'Seahawks': 10}",16,10
+61,3,12:30,51,pass,Pass Complete,Seahawks,2,9,41,42,"{'Giants': 10, 'Seahawks': 10}",1,11
+62,3,11:39,50,run,Run,Seahawks,3,9,42,42,"{'Giants': 10, 'Seahawks': 10}",0,11
+63,3,10:49,7,pass,Pass Incomplete,Seahawks,4,9,42,42,"{'Giants': 10, 'Seahawks': 10}",0,11
+64,3,10:42,6,punt,Punt Touchback,Seahawks,1,10,42,20,"{'Giants': 10, 'Seahawks': 10}",0,11
+65,3,10:36,32,run,Run,Giants,2,6,20,24,"{'Giants': 10, 'Seahawks': 10}",4,10
+66,3,10:04,44,pass,Pass Complete,Giants,1,10,24,44,"{'Giants': 10, 'Seahawks': 10}",20,12
+67,3,09:20,54,pass,Pass Complete,Giants,2,5,44,49,"{'Giants': 10, 'Seahawks': 10}",5,10
+68,3,08:26,43,pass,Pass Complete,Giants,1,10,49,55,"{'Giants': 10, 'Seahawks': 10}",6,11
+69,3,07:43,35,pass,Pass Complete,Giants,2,5,55,60,"{'Giants': 10, 'Seahawks': 10}",5,10
+70,3,07:08,38,pass,Pass Intercepted,Giants,1,10,60,40,"{'Giants': 10, 'Seahawks': 10}",0,11
+71,3,06:30,50,pass,Sack,Seahawks,2,19,40,31,"{'Giants': 10, 'Seahawks': 10}",-9,11
+72,3,05:40,45,pass,Pass Complete,Seahawks,3,8,31,42,"{'Giants': 10, 'Seahawks': 10}",11,11
+73,3,04:55,54,pass,Pass Intercepted,Seahawks,1,10,42,58,"{'Giants': 10, 'Seahawks': 10}",0,11
+74,3,04:01,47,pass,Pass Complete,Giants,2,3,58,65,"{'Giants': 10, 'Seahawks': 10}",7,11
+75,3,03:14,55,pass,Sack,Giants,3,9,65,59,"{'Giants': 10, 'Seahawks': 10}",-6,11
+76,3,02:19,36,run,Run,Giants,4,3,59,65,"{'Giants': 10, 'Seahawks': 10}",6,11
+77,3,01:43,10,kick,Field Goal Good,Giants,1,10,65,25,"{'Giants': 13, 'Seahawks': 10}",0,11
+78,3,01:33,46,run,Run,Seahawks,2,6,25,29,"{'Giants': 13, 'Seahawks': 10}",4,10
+79,3,00:47,42,run,Run,Seahawks,3,5,29,30,"{'Giants': 13, 'Seahawks': 10}",1,11
+80,3,00:05,36,pass,Sack,Seahawks,4,8,30,27,"{'Giants': 13, 'Seahawks': 10}",-3,11
+81,4,15:00,10,punt,Punt Touchback,Seahawks,1,10,27,20,"{'Giants': 13, 'Seahawks': 10}",0,11
+82,4,14:50,50,run,Run,Giants,2,12,20,18,"{'Giants': 13, 'Seahawks': 10}",-2,11
+83,4,14:00,7,pass,Pass Incomplete,Giants,3,12,18,18,"{'Giants': 13, 'Seahawks': 10}",0,11
+84,4,13:53,8,pass,Pass Incomplete,Giants,4,12,18,18,"{'Giants': 13, 'Seahawks': 10}",0,11
+85,4,13:45,10,punt,Punt landed at 88,Giants,1,10,18,12,"{'Giants': 13, 'Seahawks': 10}",0,10
+86,4,13:35,36,run,Run,Seahawks,1,10,12,26,"{'Giants': 13, 'Seahawks': 10}",14,11
+87,4,12:59,36,pass,Pass Complete,Seahawks,2,4,26,32,"{'Giants': 13, 'Seahawks': 10}",6,11
+88,4,12:23,46,run,Run,Seahawks,3,6,32,30,"{'Giants': 13, 'Seahawks': 10}",-2,12
+89,4,11:37,8,pass,Pass Incomplete,Seahawks,4,6,30,30,"{'Giants': 13, 'Seahawks': 10}",0,11
+90,4,11:29,5,punt,Punt Touchback,Seahawks,1,10,30,20,"{'Giants': 13, 'Seahawks': 10}",0,11
+91,4,11:24,35,run,Run,Giants,2,8,20,22,"{'Giants': 13, 'Seahawks': 10}",2,10
+92,4,10:49,53,pass,Pass Complete (Big Play),Giants,1,10,22,46,"{'Giants': 13, 'Seahawks': 10}",24,11
+93,4,09:56,35,run,Run,Giants,2,9,46,47,"{'Giants': 13, 'Seahawks': 10}",1,11
+94,4,09:21,30,run,Run,Giants,3,4,47,52,"{'Giants': 13, 'Seahawks': 10}",5,11
+95,4,08:51,39,pass,Pass Complete,Giants,1,10,52,69,"{'Giants': 13, 'Seahawks': 10}",17,12
+96,4,08:12,35,run,Run,Giants,2,3,69,76,"{'Giants': 13, 'Seahawks': 10}",7,10
+97,4,07:37,42,run,Run,Giants,3,2,76,77,"{'Giants': 13, 'Seahawks': 10}",1,11
+98,4,06:55,35,run,Run,Giants,1,10,77,86,"{'Giants': 13, 'Seahawks': 10}",9,22
+99,4,06:20,35,run,Run,Giants,2,2,86,94,"{'Giants': 13, 'Seahawks': 10}",8,11
+100,4,05:45,50,run,Run,Giants,1,10,94,99,"{'Giants': 13, 'Seahawks': 10}",5,22
+101,4,04:55,36,run,Run,Giants,1,10,99,25,"{'Giants': 20, 'Seahawks': 10}",6,11
+102,4,04:19,6,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Giants': 20, 'Seahawks': 10}",0,11
+103,4,04:13,51,pass,Pass Complete,Seahawks,1,10,25,39,"{'Giants': 20, 'Seahawks': 10}",14,11
+104,4,03:22,9,pass,Pass Incomplete,Seahawks,2,10,39,39,"{'Giants': 20, 'Seahawks': 10}",0,11
+105,4,03:13,36,run,Run,Seahawks,3,2,39,47,"{'Giants': 20, 'Seahawks': 10}",8,11
+106,4,02:37,44,pass,Pass Complete,Seahawks,1,10,47,52,"{'Giants': 20, 'Seahawks': 10}",5,22
+107,4,01:53,8,pass,Pass Incomplete,Seahawks,2,10,52,52,"{'Giants': 20, 'Seahawks': 10}",0,11
+108,4,01:45,44,pass,Pass Complete,Seahawks,3,4,52,58,"{'Giants': 20, 'Seahawks': 10}",6,10
+109,4,01:01,37,run,Run,Seahawks,1,10,58,62,"{'Giants': 20, 'Seahawks': 10}",4,11
+110,4,00:24,7,pass,Pass Incomplete,Seahawks,2,10,62,62,"{'Giants': 20, 'Seahawks': 10}",0,11
+111,4,00:17,40,run,Run,Seahawks,3,9,62,63,"{'Giants': 20, 'Seahawks': 10}",1,11

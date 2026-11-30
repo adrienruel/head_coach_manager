@@ -1,0 +1,113 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,10,pass,Pass Incomplete,Lions,2,10,25,25,"{'Lions': 0, 'Bears': 0}",0,11
+2,1,14:50,50,pass,Sack,Lions,3,17,25,18,"{'Lions': 0, 'Bears': 0}",-7,11
+3,1,14:00,49,pass,Pass Complete,Lions,4,5,18,30,"{'Lions': 0, 'Bears': 0}",12,11
+4,1,13:11,6,punt,Punt Touchback,Lions,1,10,30,20,"{'Lions': 0, 'Bears': 0}",0,11
+5,1,13:05,48,pass,Pass Complete,Bears,1,10,20,33,"{'Lions': 0, 'Bears': 0}",13,11
+6,1,12:17,44,pass,Pass Complete,Bears,2,2,33,41,"{'Lions': 0, 'Bears': 0}",8,10
+7,1,11:33,39,pass,Pass Complete,Bears,1,10,41,57,"{'Lions': 0, 'Bears': 0}",16,11
+8,1,10:54,53,pass,Pass Complete,Bears,1,10,57,67,"{'Lions': 0, 'Bears': 0}",10,10
+9,1,10:01,5,pass,Pass Incomplete,Bears,2,10,67,67,"{'Lions': 0, 'Bears': 0}",0,10
+10,1,09:56,10,pass,Pass Incomplete,Bears,3,10,67,67,"{'Lions': 0, 'Bears': 0}",0,11
+11,1,09:46,40,run,Run,Bears,4,1,67,76,"{'Lions': 0, 'Bears': 0}",9,11
+12,1,09:06,37,pass,Pass Complete,Bears,1,10,76,88,"{'Lions': 0, 'Bears': 0}",12,11
+13,1,08:29,5,pass,Pass Incomplete,Bears,2,10,88,88,"{'Lions': 0, 'Bears': 0}",0,11
+14,1,08:24,39,pass,Pass Complete (Big Play),Bears,1,10,88,25,"{'Lions': 0, 'Bears': 7}",39,10
+15,1,07:45,46,pass,Pass Intercepted,Lions,1,10,25,75,"{'Lions': 0, 'Bears': 7}",0,10
+16,1,06:59,49,pass,Pass Complete,Bears,1,10,75,92,"{'Lions': 0, 'Bears': 7}",17,10
+17,1,06:10,54,pass,Pass Complete (Big Play),Bears,1,10,92,25,"{'Lions': 0, 'Bears': 14}",30,11
+18,1,05:16,36,pass,Pass Intercepted,Lions,1,10,25,75,"{'Lions': 0, 'Bears': 14}",0,11
+19,1,04:40,36,pass,Pass Complete,Bears,2,4,75,81,"{'Lions': 0, 'Bears': 14}",6,11
+20,1,04:04,38,run,Run,Bears,3,5,81,80,"{'Lions': 0, 'Bears': 14}",-1,11
+21,1,03:26,41,pass,Sack,Bears,4,14,80,71,"{'Lions': 0, 'Bears': 14}",-9,11
+22,1,02:45,10,kick,Field Goal Good,Bears,1,10,71,25,"{'Lions': 0, 'Bears': 17}",0,10
+23,1,02:35,50,run,Run,Lions,2,5,25,30,"{'Lions': 0, 'Bears': 17}",5,11
+24,1,01:45,40,pass,Sack,Lions,3,8,30,27,"{'Lions': 0, 'Bears': 17}",-3,11
+25,1,01:05,48,pass,Pass Intercepted,Lions,1,10,27,73,"{'Lions': 0, 'Bears': 17}",0,11
+26,1,00:17,30,run,Run,Bears,2,12,73,71,"{'Lions': 0, 'Bears': 17}",-2,10
+27,2,15:00,40,pass,Pass Complete,Bears,3,1,71,82,"{'Lions': 0, 'Bears': 17}",11,11
+28,2,14:20,52,pass,Pass Complete (Big Play),Bears,1,10,82,25,"{'Lions': 0, 'Bears': 24}",37,12
+29,2,13:28,37,run,Penalty (Defense),Lions,1,5,25,30,"{'Lions': 0, 'Bears': 24}",5,10
+30,2,12:51,5,pass,Pass Incomplete,Lions,2,5,30,30,"{'Lions': 0, 'Bears': 24}",0,12
+31,2,12:46,39,run,Run,Lions,1,10,30,37,"{'Lions': 0, 'Bears': 24}",7,11
+32,2,12:07,47,run,Run,Lions,2,6,37,41,"{'Lions': 0, 'Bears': 24}",4,10
+33,2,11:20,54,pass,Pass Complete,Lions,1,10,41,48,"{'Lions': 0, 'Bears': 24}",7,11
+34,2,10:26,42,pass,Pass Complete,Lions,2,2,48,56,"{'Lions': 0, 'Bears': 24}",8,11
+35,2,09:44,9,pass,Pass Incomplete,Lions,3,2,56,56,"{'Lions': 0, 'Bears': 24}",0,12
+36,2,09:35,6,pass,Penalty (Offense),Lions,3,12,56,46,"{'Lions': 0, 'Bears': 24}",-10,12
+37,2,09:29,36,pass,Sack,Lions,4,20,46,38,"{'Lions': 0, 'Bears': 24}",-8,10
+38,2,08:53,8,punt,Punt Touchback,Lions,1,10,38,20,"{'Lions': 0, 'Bears': 24}",0,10
+39,2,08:45,43,run,Run,Bears,2,6,20,24,"{'Lions': 0, 'Bears': 24}",4,11
+40,2,08:02,32,run,Run,Bears,1,10,24,32,"{'Lions': 0, 'Bears': 24}",8,11
+41,2,07:30,8,pass,Pass Incomplete,Bears,2,10,32,32,"{'Lions': 0, 'Bears': 24}",0,10
+42,2,07:22,48,pass,Pass Complete,Bears,1,10,32,52,"{'Lions': 0, 'Bears': 24}",20,10
+43,2,06:34,41,run,Run,Bears,2,6,52,56,"{'Lions': 0, 'Bears': 24}",4,11
+44,2,05:53,9,pass,Pass Incomplete,Bears,3,6,56,56,"{'Lions': 0, 'Bears': 24}",0,11
+45,2,05:44,9,pass,Pass Incomplete,Bears,4,6,56,56,"{'Lions': 0, 'Bears': 24}",0,11
+46,2,05:35,8,kick,Field Goal Missed,Bears,1,10,56,25,"{'Lions': 0, 'Bears': 24}",0,11
+47,2,05:27,9,pass,Penalty (Offense),Lions,1,20,25,15,"{'Lions': 0, 'Bears': 24}",-10,11
+48,2,05:18,43,pass,Sack,Lions,2,29,15,6,"{'Lions': 0, 'Bears': 24}",-9,11
+49,2,04:35,53,pass,Pass Complete,Lions,3,27,6,8,"{'Lions': 0, 'Bears': 24}",2,11
+50,2,03:42,52,pass,Pass Complete (Big Play),Lions,1,10,8,44,"{'Lions': 0, 'Bears': 24}",36,11
+51,2,02:50,9,pass,Pass Incomplete,Lions,2,10,44,44,"{'Lions': 0, 'Bears': 24}",0,11
+52,2,02:41,54,pass,Pass Complete,Lions,1,10,44,62,"{'Lions': 0, 'Bears': 24}",18,11
+53,2,01:47,46,pass,Pass Complete,Lions,2,4,62,68,"{'Lions': 0, 'Bears': 24}",6,11
+54,2,01:01,37,pass,Sack,Lions,3,10,68,62,"{'Lions': 0, 'Bears': 24}",-6,11
+55,2,00:24,51,pass,Pass Complete,Lions,4,10,62,62,"{'Lions': 0, 'Bears': 24}",0,10
+56,3,15:00,9,kick,Field Goal Missed,Lions,1,10,62,25,"{'Lions': 0, 'Bears': 24}",0,11
+57,3,14:51,41,pass,Pass Complete,Bears,2,4,25,31,"{'Lions': 0, 'Bears': 24}",6,11
+58,3,14:10,40,pass,Pass Complete,Bears,3,2,31,33,"{'Lions': 0, 'Bears': 24}",2,11
+59,3,13:30,38,run,Run,Bears,1,10,33,42,"{'Lions': 0, 'Bears': 24}",9,22
+60,3,12:52,38,pass,Sack,Bears,2,19,42,33,"{'Lions': 0, 'Bears': 24}",-9,11
+61,3,12:14,47,run,Run,Bears,3,12,33,40,"{'Lions': 0, 'Bears': 24}",7,11
+62,3,11:27,6,pass,Pass Incomplete,Bears,4,12,40,40,"{'Lions': 0, 'Bears': 24}",0,10
+63,3,11:21,5,punt,Punt Touchback,Bears,1,10,40,20,"{'Lions': 0, 'Bears': 24}",0,11
+64,3,11:16,34,run,Penalty (Offense),Lions,1,20,20,10,"{'Lions': 0, 'Bears': 24}",-10,10
+65,3,10:42,44,pass,Sack,Lions,2,28,10,2,"{'Lions': 0, 'Bears': 24}",-8,11
+66,3,09:58,10,pass,Pass Incomplete,Lions,3,28,2,2,"{'Lions': 0, 'Bears': 24}",0,11
+67,3,09:48,54,pass,Pass Complete,Lions,4,7,2,23,"{'Lions': 0, 'Bears': 24}",21,11
+68,3,08:54,5,punt,Punt Touchback,Lions,1,10,23,20,"{'Lions': 0, 'Bears': 24}",0,11
+69,3,08:49,7,pass,Pass Incomplete,Bears,2,10,20,20,"{'Lions': 0, 'Bears': 24}",0,11
+70,3,08:42,41,pass,Sack,Bears,3,15,20,15,"{'Lions': 0, 'Bears': 24}",-5,11
+71,3,08:01,33,run,Run,Bears,4,13,15,17,"{'Lions': 0, 'Bears': 24}",2,11
+72,3,07:28,10,punt,Punt landed at 81,Bears,1,10,17,19,"{'Lions': 0, 'Bears': 24}",0,10
+73,3,07:18,38,run,Run,Lions,2,4,19,25,"{'Lions': 0, 'Bears': 24}",6,11
+74,3,06:40,41,run,Run,Lions,1,10,25,32,"{'Lions': 0, 'Bears': 24}",7,11
+75,3,05:59,55,pass,Pass Complete,Lions,2,3,32,39,"{'Lions': 0, 'Bears': 24}",7,11
+76,3,05:04,45,pass,Pass Complete,Lions,1,10,39,48,"{'Lions': 0, 'Bears': 24}",9,11
+77,3,04:19,44,pass,Pass Complete,Lions,2,2,48,56,"{'Lions': 0, 'Bears': 24}",8,10
+78,3,03:35,10,pass,Pass Incomplete,Lions,3,2,56,56,"{'Lions': 0, 'Bears': 24}",0,12
+79,3,03:25,48,run,Run,Lions,1,10,56,61,"{'Lions': 0, 'Bears': 24}",5,11
+80,3,02:37,30,run,Run,Lions,2,4,61,67,"{'Lions': 0, 'Bears': 24}",6,11
+81,3,02:07,38,pass,Pass Complete,Lions,1,10,67,81,"{'Lions': 0, 'Bears': 24}",14,11
+82,3,01:29,7,pass,Pass Incomplete,Lions,2,10,81,81,"{'Lions': 0, 'Bears': 24}",0,11
+83,3,01:22,54,pass,Pass Complete,Lions,1,10,81,95,"{'Lions': 0, 'Bears': 24}",14,11
+84,3,00:28,51,pass,Pass Complete,Lions,1,10,95,25,"{'Lions': 7, 'Bears': 24}",13,11
+85,4,15:00,44,run,Run,Bears,2,8,25,27,"{'Lions': 7, 'Bears': 24}",2,11
+86,4,14:16,45,run,Run,Bears,3,5,27,30,"{'Lions': 7, 'Bears': 24}",3,11
+87,4,13:31,9,pass,Pass Incomplete,Bears,4,5,30,30,"{'Lions': 7, 'Bears': 24}",0,12
+88,4,13:22,6,punt,Punt landed at 100,Bears,1,10,30,0,"{'Lions': 7, 'Bears': 24}",0,12
+89,4,13:16,5,pass,Pass Incomplete,Lions,2,10,0,0,"{'Lions': 7, 'Bears': 24}",0,11
+90,4,13:11,37,run,Run,Lions,3,2,0,8,"{'Lions': 7, 'Bears': 24}",8,11
+91,4,12:34,8,pass,Pass Incomplete,Lions,4,2,8,8,"{'Lions': 7, 'Bears': 24}",0,12
+92,4,12:26,36,run,Run,Lions,1,10,8,92,"{'Lions': 7, 'Bears': 24}",0,12
+93,4,11:50,44,run,Run,Bears,2,6,92,96,"{'Lions': 7, 'Bears': 24}",4,11
+94,4,11:06,39,pass,Pass Complete,Bears,1,10,96,25,"{'Lions': 7, 'Bears': 31}",18,11
+95,4,10:27,38,pass,Sack,Lions,2,17,25,18,"{'Lions': 7, 'Bears': 31}",-7,11
+96,4,09:49,43,pass,Pass Complete,Lions,1,10,18,35,"{'Lions': 7, 'Bears': 31}",17,10
+97,4,09:06,31,run,Run,Lions,2,2,35,43,"{'Lions': 7, 'Bears': 31}",8,10
+98,4,08:35,7,pass,Pass Incomplete,Lions,3,2,43,43,"{'Lions': 7, 'Bears': 31}",0,12
+99,4,08:28,43,run,Run,Lions,1,10,43,50,"{'Lions': 7, 'Bears': 31}",7,11
+100,4,07:45,46,pass,Pass Complete,Lions,2,1,50,59,"{'Lions': 7, 'Bears': 31}",9,11
+101,4,06:59,38,run,Run,Lions,1,10,59,60,"{'Lions': 7, 'Bears': 31}",1,12
+102,4,06:21,39,pass,Pass Complete,Lions,2,2,60,68,"{'Lions': 7, 'Bears': 31}",8,11
+103,4,05:42,43,pass,Pass Complete (Big Play),Lions,1,10,68,25,"{'Lions': 14, 'Bears': 31}",38,11
+104,4,04:59,43,run,Run,Bears,1,10,25,37,"{'Lions': 14, 'Bears': 31}",12,10
+105,4,04:16,40,run,Run,Bears,2,3,37,44,"{'Lions': 14, 'Bears': 31}",7,10
+106,4,03:36,10,pass,Pass Incomplete,Bears,3,3,44,44,"{'Lions': 14, 'Bears': 31}",0,11
+107,4,03:26,49,run,Run,Bears,1,10,44,49,"{'Lions': 14, 'Bears': 31}",5,11
+108,4,02:37,41,pass,Pass Complete (Big Play),Bears,1,10,49,88,"{'Lions': 14, 'Bears': 31}",39,10
+109,4,01:56,55,pass,Pass Complete,Bears,2,2,88,96,"{'Lions': 14, 'Bears': 31}",8,10
+110,4,01:01,7,pass,Pass Incomplete,Bears,3,2,96,96,"{'Lions': 14, 'Bears': 31}",0,22
+111,4,00:54,48,run,Run,Bears,1,10,96,25,"{'Lions': 14, 'Bears': 38}",5,11
+112,4,00:06,33,run,Run,Lions,2,1,25,34,"{'Lions': 14, 'Bears': 38}",9,10

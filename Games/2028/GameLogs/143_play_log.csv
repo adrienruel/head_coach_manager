@@ -1,0 +1,106 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,55,pass,Pass Complete,Raiders,1,10,25,35,"{'Raiders': 0, 'Chargers': 0}",10,11
+2,1,14:05,37,pass,Pass Complete,Raiders,1,10,35,50,"{'Raiders': 0, 'Chargers': 0}",15,11
+3,1,13:28,40,run,Penalty (Defense),Raiders,1,5,50,55,"{'Raiders': 0, 'Chargers': 0}",5,11
+4,1,12:48,48,pass,Pass Complete,Raiders,1,10,55,60,"{'Raiders': 0, 'Chargers': 0}",5,11
+5,1,12:00,35,run,Run,Raiders,2,3,60,67,"{'Raiders': 0, 'Chargers': 0}",7,11
+6,1,11:25,35,run,Run,Raiders,1,10,67,75,"{'Raiders': 0, 'Chargers': 0}",8,22
+7,1,10:50,32,run,Run,Raiders,2,5,75,80,"{'Raiders': 0, 'Chargers': 0}",5,10
+8,1,10:18,37,pass,Pass Complete,Raiders,3,5,80,80,"{'Raiders': 0, 'Chargers': 0}",0,12
+9,1,09:41,9,pass,Pass Incomplete,Raiders,4,5,80,80,"{'Raiders': 0, 'Chargers': 0}",0,11
+10,1,09:32,10,kick,Field Goal Good,Raiders,1,10,80,25,"{'Raiders': 3, 'Chargers': 0}",0,12
+11,1,09:22,9,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Raiders': 3, 'Chargers': 0}",0,11
+12,1,09:13,45,pass,Pass Complete,Chargers,3,2,25,33,"{'Raiders': 3, 'Chargers': 0}",8,10
+13,1,08:28,8,pass,Pass Incomplete,Chargers,4,2,33,33,"{'Raiders': 3, 'Chargers': 0}",0,12
+14,1,08:20,48,run,Run,Chargers,1,10,33,66,"{'Raiders': 3, 'Chargers': 0}",1,11
+15,1,07:32,44,run,Run,Raiders,2,8,66,68,"{'Raiders': 3, 'Chargers': 0}",2,11
+16,1,06:48,42,run,Run,Raiders,3,8,68,68,"{'Raiders': 3, 'Chargers': 0}",0,11
+17,1,06:06,45,pass,Pass Complete,Raiders,1,10,68,82,"{'Raiders': 3, 'Chargers': 0}",14,11
+18,1,05:21,42,run,Run,Raiders,2,3,82,89,"{'Raiders': 3, 'Chargers': 0}",7,10
+19,1,04:39,10,pass,Pass Incomplete,Raiders,3,3,89,89,"{'Raiders': 3, 'Chargers': 0}",0,11
+20,1,04:29,38,run,Run,Raiders,4,2,89,90,"{'Raiders': 3, 'Chargers': 0}",1,12
+21,1,03:51,31,run,Run Fumble Lost,Raiders,1,10,90,6,"{'Raiders': 3, 'Chargers': 0}",4,12
+22,1,03:20,39,run,Run,Chargers,2,1,6,15,"{'Raiders': 3, 'Chargers': 0}",9,10
+23,1,02:41,9,pass,Penalty (Defense),Chargers,2,1,15,20,"{'Raiders': 3, 'Chargers': 0}",5,12
+24,1,02:32,5,pass,Pass Incomplete,Chargers,3,1,20,20,"{'Raiders': 3, 'Chargers': 0}",0,12
+25,1,02:27,50,run,Run,Chargers,4,1,20,20,"{'Raiders': 3, 'Chargers': 0}",0,12
+26,1,01:37,47,run,Penalty (Defense),Chargers,4,1,20,25,"{'Raiders': 3, 'Chargers': 0}",5,11
+27,1,00:50,37,run,Run,Chargers,1,10,25,29,"{'Raiders': 3, 'Chargers': 0}",4,22
+28,1,00:13,48,pass,Pass Complete,Chargers,2,1,29,38,"{'Raiders': 3, 'Chargers': 0}",9,11
+29,2,15:00,49,run,Run,Chargers,1,10,38,41,"{'Raiders': 3, 'Chargers': 0}",3,11
+30,2,14:11,9,pass,Pass Incomplete,Chargers,2,10,41,41,"{'Raiders': 3, 'Chargers': 0}",0,10
+31,2,14:02,5,pass,Pass Incomplete,Chargers,3,10,41,41,"{'Raiders': 3, 'Chargers': 0}",0,11
+32,2,13:57,39,pass,Sack,Chargers,4,13,41,38,"{'Raiders': 3, 'Chargers': 0}",-3,11
+33,2,13:18,10,punt,Punt Touchback,Chargers,1,10,38,20,"{'Raiders': 3, 'Chargers': 0}",0,11
+34,2,13:08,55,pass,Pass Complete,Raiders,2,6,20,24,"{'Raiders': 3, 'Chargers': 0}",4,11
+35,2,12:13,53,pass,Pass Complete (Big Play),Raiders,1,10,24,74,"{'Raiders': 3, 'Chargers': 0}",50,11
+36,2,11:20,39,run,Run,Raiders,2,2,74,82,"{'Raiders': 3, 'Chargers': 0}",8,11
+37,2,10:41,53,pass,Pass Complete,Raiders,1,10,82,25,"{'Raiders': 10, 'Chargers': 0}",20,11
+38,2,09:48,41,pass,Pass Complete,Chargers,1,10,25,36,"{'Raiders': 10, 'Chargers': 0}",11,11
+39,2,09:07,36,run,Run,Chargers,2,1,36,45,"{'Raiders': 10, 'Chargers': 0}",9,11
+40,2,08:31,7,pass,Pass Incomplete,Chargers,3,1,45,45,"{'Raiders': 10, 'Chargers': 0}",0,12
+41,2,08:24,37,pass,Pass Complete,Chargers,1,10,45,49,"{'Raiders': 10, 'Chargers': 0}",4,11
+42,2,07:47,48,run,Run,Chargers,2,6,49,53,"{'Raiders': 10, 'Chargers': 0}",4,10
+43,2,06:59,38,run,Penalty (Defense),Chargers,2,1,53,58,"{'Raiders': 10, 'Chargers': 0}",5,11
+44,2,06:21,40,pass,Pass Complete,Chargers,1,10,58,66,"{'Raiders': 10, 'Chargers': 0}",8,11
+45,2,05:41,32,run,Run,Chargers,2,6,66,70,"{'Raiders': 10, 'Chargers': 0}",4,11
+46,2,05:09,6,pass,Pass Incomplete,Chargers,3,6,70,70,"{'Raiders': 10, 'Chargers': 0}",0,12
+47,2,05:03,54,pass,Pass Complete,Chargers,4,2,70,74,"{'Raiders': 10, 'Chargers': 0}",4,12
+48,2,04:09,51,pass,Pass Complete,Chargers,1,10,74,84,"{'Raiders': 10, 'Chargers': 0}",10,11
+49,2,03:18,35,run,Run,Chargers,2,1,84,93,"{'Raiders': 10, 'Chargers': 0}",9,11
+50,2,02:43,8,pass,Pass Incomplete,Chargers,3,1,93,93,"{'Raiders': 10, 'Chargers': 0}",0,11
+51,2,02:35,53,pass,Pass Complete,Chargers,1,10,93,94,"{'Raiders': 10, 'Chargers': 0}",1,11
+52,2,01:42,47,run,Run,Chargers,2,10,94,94,"{'Raiders': 10, 'Chargers': 0}",0,11
+53,2,00:55,39,run,Run,Chargers,3,8,94,96,"{'Raiders': 10, 'Chargers': 0}",2,11
+54,2,00:16,36,run,Run,Chargers,1,10,96,25,"{'Raiders': 10, 'Chargers': 7}",4,11
+55,3,15:00,49,run,Run,Raiders,2,11,25,24,"{'Raiders': 10, 'Chargers': 7}",-1,10
+56,3,14:11,6,pass,Pass Incomplete,Raiders,3,11,24,24,"{'Raiders': 10, 'Chargers': 7}",0,11
+57,3,14:05,41,run,Run,Raiders,4,2,24,33,"{'Raiders': 10, 'Chargers': 7}",9,11
+58,3,13:24,32,run,Run,Raiders,1,10,33,36,"{'Raiders': 10, 'Chargers': 7}",3,12
+59,3,12:52,54,pass,Pass Complete,Raiders,1,10,36,55,"{'Raiders': 10, 'Chargers': 7}",19,11
+60,3,11:58,43,run,Run,Raiders,2,3,55,62,"{'Raiders': 10, 'Chargers': 7}",7,11
+61,3,11:15,30,run,Run,Raiders,1,10,62,69,"{'Raiders': 10, 'Chargers': 7}",7,22
+62,3,10:45,7,pass,Penalty (Offense),Raiders,1,20,69,59,"{'Raiders': 10, 'Chargers': 7}",-10,11
+63,3,10:38,35,run,Run,Raiders,2,16,59,63,"{'Raiders': 10, 'Chargers': 7}",4,11
+64,3,10:03,53,pass,Pass Complete,Raiders,3,5,63,74,"{'Raiders': 10, 'Chargers': 7}",11,11
+65,3,09:10,44,run,Run,Raiders,1,10,74,81,"{'Raiders': 10, 'Chargers': 7}",7,11
+66,3,08:26,47,run,Run,Raiders,2,2,81,89,"{'Raiders': 10, 'Chargers': 7}",8,11
+67,3,07:39,41,run,Run,Raiders,1,10,89,95,"{'Raiders': 10, 'Chargers': 7}",6,12
+68,3,06:58,48,pass,Pass Complete,Raiders,1,10,95,25,"{'Raiders': 17, 'Chargers': 7}",5,11
+69,3,06:10,54,pass,Pass Complete,Chargers,2,10,25,25,"{'Raiders': 17, 'Chargers': 7}",0,10
+70,3,05:16,45,pass,Sack,Chargers,3,15,25,20,"{'Raiders': 17, 'Chargers': 7}",-5,11
+71,3,04:31,40,pass,Pass Complete,Chargers,1,10,20,35,"{'Raiders': 17, 'Chargers': 7}",15,11
+72,3,03:51,34,run,Run,Chargers,2,5,35,40,"{'Raiders': 17, 'Chargers': 7}",5,11
+73,3,03:17,48,run,Run,Chargers,3,6,40,39,"{'Raiders': 17, 'Chargers': 7}",-1,11
+74,3,02:29,49,run,Run,Chargers,4,5,39,40,"{'Raiders': 17, 'Chargers': 7}",1,11
+75,3,01:40,6,punt,Punt Touchback,Chargers,1,10,40,20,"{'Raiders': 17, 'Chargers': 7}",0,11
+76,3,01:34,9,pass,Pass Incomplete,Raiders,2,10,20,20,"{'Raiders': 17, 'Chargers': 7}",0,11
+77,3,01:25,37,pass,Pass Complete,Raiders,3,1,20,29,"{'Raiders': 17, 'Chargers': 7}",9,10
+78,3,00:48,37,run,Run,Raiders,1,10,29,32,"{'Raiders': 17, 'Chargers': 7}",3,11
+79,3,00:11,37,pass,Pass Complete,Raiders,1,10,32,42,"{'Raiders': 17, 'Chargers': 7}",10,11
+80,4,15:00,39,pass,Pass Complete,Raiders,1,10,42,61,"{'Raiders': 17, 'Chargers': 7}",19,11
+81,4,14:21,38,run,Run,Raiders,2,10,61,61,"{'Raiders': 17, 'Chargers': 7}",0,11
+82,4,13:43,42,run,Run,Raiders,3,8,61,63,"{'Raiders': 17, 'Chargers': 7}",2,11
+83,4,13:01,48,pass,Pass Complete (Big Play),Raiders,1,10,63,25,"{'Raiders': 24, 'Chargers': 7}",50,11
+84,4,12:13,45,pass,Pass Complete,Chargers,2,4,25,31,"{'Raiders': 24, 'Chargers': 7}",6,10
+85,4,11:28,31,run,Run,Chargers,1,10,31,39,"{'Raiders': 24, 'Chargers': 7}",8,11
+86,4,10:57,48,pass,Pass Complete (Big Play),Chargers,1,10,39,81,"{'Raiders': 24, 'Chargers': 7}",42,10
+87,4,10:09,43,pass,Pass Complete,Chargers,2,6,81,85,"{'Raiders': 24, 'Chargers': 7}",4,11
+88,4,09:26,7,pass,Pass Incomplete,Chargers,3,6,85,85,"{'Raiders': 24, 'Chargers': 7}",0,11
+89,4,09:19,42,run,Run,Chargers,4,6,85,85,"{'Raiders': 24, 'Chargers': 7}",0,12
+90,4,08:37,5,kick,Field Goal Good,Chargers,1,10,85,25,"{'Raiders': 24, 'Chargers': 10}",0,11
+91,4,08:32,45,run,Run Fumble Lost,Raiders,1,10,25,69,"{'Raiders': 24, 'Chargers': 10}",6,11
+92,4,07:47,6,pass,Pass Incomplete,Chargers,2,10,69,69,"{'Raiders': 24, 'Chargers': 10}",0,11
+93,4,07:41,46,run,Run,Chargers,3,4,69,75,"{'Raiders': 24, 'Chargers': 10}",6,11
+94,4,06:55,31,run,Run,Chargers,1,10,75,80,"{'Raiders': 24, 'Chargers': 10}",5,11
+95,4,06:24,8,pass,Pass Incomplete,Chargers,2,10,80,80,"{'Raiders': 24, 'Chargers': 10}",0,10
+96,4,06:16,47,pass,Pass Complete,Chargers,1,10,80,98,"{'Raiders': 24, 'Chargers': 10}",18,11
+97,4,05:29,48,run,Run,Chargers,1,10,98,25,"{'Raiders': 24, 'Chargers': 17}",3,11
+98,4,04:41,42,pass,Pass Complete,Raiders,1,10,25,39,"{'Raiders': 24, 'Chargers': 17}",14,11
+99,4,03:59,45,run,Run,Raiders,2,3,39,46,"{'Raiders': 24, 'Chargers': 17}",7,11
+100,4,03:14,5,pass,Pass Incomplete,Raiders,3,3,46,46,"{'Raiders': 24, 'Chargers': 17}",0,22
+101,4,03:09,45,pass,Pass Complete,Raiders,1,10,46,52,"{'Raiders': 24, 'Chargers': 17}",6,11
+102,4,02:24,44,run,Penalty (Defense),Raiders,1,5,52,57,"{'Raiders': 24, 'Chargers': 17}",5,10
+103,4,01:40,37,pass,Pass Complete,Raiders,1,10,57,71,"{'Raiders': 24, 'Chargers': 17}",14,11
+104,4,01:03,55,pass,Pass Complete,Raiders,2,3,71,78,"{'Raiders': 24, 'Chargers': 17}",7,11
+105,4,00:08,45,run,Run,Raiders,1,10,78,83,"{'Raiders': 24, 'Chargers': 17}",5,12

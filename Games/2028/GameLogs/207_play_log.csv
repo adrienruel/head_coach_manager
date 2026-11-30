@@ -1,0 +1,124 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,7,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 0, 'Lions': 0}",0,11
+2,1,14:53,5,pass,Pass Incomplete,Packers,3,10,25,25,"{'Packers': 0, 'Lions': 0}",0,11
+3,1,14:48,55,pass,Pass Complete,Packers,4,5,25,30,"{'Packers': 0, 'Lions': 0}",5,11
+4,1,13:53,5,punt,Punt Touchback,Packers,1,10,30,20,"{'Packers': 0, 'Lions': 0}",0,11
+5,1,13:48,39,run,Run,Lions,2,9,20,21,"{'Packers': 0, 'Lions': 0}",1,11
+6,1,13:09,51,pass,Pass Complete,Lions,3,2,21,28,"{'Packers': 0, 'Lions': 0}",7,11
+7,1,12:18,9,pass,Pass Incomplete,Lions,4,2,28,28,"{'Packers': 0, 'Lions': 0}",0,11
+8,1,12:09,41,run,Run,Lions,1,10,28,73,"{'Packers': 0, 'Lions': 0}",-1,12
+9,1,11:28,9,pass,Penalty (Offense),Packers,1,20,73,63,"{'Packers': 0, 'Lions': 0}",-10,11
+10,1,11:19,9,pass,Pass Incomplete,Packers,2,20,63,63,"{'Packers': 0, 'Lions': 0}",0,11
+11,1,11:10,34,run,Run,Packers,3,19,63,64,"{'Packers': 0, 'Lions': 0}",1,11
+12,1,10:36,51,pass,Pass Complete,Packers,4,8,64,75,"{'Packers': 0, 'Lions': 0}",11,10
+13,1,09:45,7,kick,Field Goal Missed,Packers,1,10,75,25,"{'Packers': 0, 'Lions': 0}",0,11
+14,1,09:38,47,run,Run,Lions,2,5,25,30,"{'Packers': 0, 'Lions': 0}",5,10
+15,1,08:51,54,pass,Pass Complete,Lions,1,10,30,38,"{'Packers': 0, 'Lions': 0}",8,11
+16,1,07:57,35,run,Run,Lions,1,10,38,49,"{'Packers': 0, 'Lions': 0}",11,10
+17,1,07:22,7,pass,Pass Incomplete,Lions,2,10,49,49,"{'Packers': 0, 'Lions': 0}",0,11
+18,1,07:15,54,pass,Pass Complete (Big Play),Lions,1,10,49,94,"{'Packers': 0, 'Lions': 0}",45,11
+19,1,06:21,47,pass,Sack,Lions,2,19,94,85,"{'Packers': 0, 'Lions': 0}",-9,11
+20,1,05:34,37,pass,Pass Complete,Lions,3,12,85,92,"{'Packers': 0, 'Lions': 0}",7,11
+21,1,04:57,36,pass,Pass Complete (Big Play),Lions,1,10,92,25,"{'Packers': 0, 'Lions': 7}",29,11
+22,1,04:21,48,pass,Sack,Packers,2,15,25,20,"{'Packers': 0, 'Lions': 7}",-5,10
+23,1,03:33,5,pass,Pass Incomplete,Packers,3,15,20,20,"{'Packers': 0, 'Lions': 7}",0,11
+24,1,03:28,45,run,Run,Packers,4,10,20,25,"{'Packers': 0, 'Lions': 7}",5,10
+25,1,02:43,5,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 0, 'Lions': 7}",0,11
+26,1,02:38,53,pass,Pass Complete,Lions,1,10,20,31,"{'Packers': 0, 'Lions': 7}",11,10
+27,1,01:45,35,pass,Sack,Lions,2,18,31,23,"{'Packers': 0, 'Lions': 7}",-8,10
+28,1,01:10,30,run,Run,Lions,3,19,23,22,"{'Packers': 0, 'Lions': 7}",-1,11
+29,1,00:40,6,pass,Pass Incomplete,Lions,4,19,22,22,"{'Packers': 0, 'Lions': 7}",0,11
+30,1,00:34,6,punt,Punt landed at 96,Lions,1,10,22,4,"{'Packers': 0, 'Lions': 7}",0,11
+31,1,00:28,47,run,Run,Packers,1,10,4,15,"{'Packers': 0, 'Lions': 7}",11,10
+32,2,15:00,46,run,Run,Packers,2,2,15,23,"{'Packers': 0, 'Lions': 7}",8,11
+33,2,14:14,34,run,Run,Packers,1,10,23,29,"{'Packers': 0, 'Lions': 7}",6,12
+34,2,13:40,42,pass,Pass Complete,Packers,2,10,29,29,"{'Packers': 0, 'Lions': 7}",0,11
+35,2,12:58,10,pass,Penalty (Offense),Packers,2,20,29,19,"{'Packers': 0, 'Lions': 7}",-10,11
+36,2,12:48,40,pass,Pass Complete,Packers,3,11,19,28,"{'Packers': 0, 'Lions': 7}",9,10
+37,2,12:08,33,run,Run,Packers,4,4,28,35,"{'Packers': 0, 'Lions': 7}",7,11
+38,2,11:35,8,punt,Punt Touchback,Packers,1,10,35,20,"{'Packers': 0, 'Lions': 7}",0,11
+39,2,11:27,33,run,Run,Lions,2,9,20,21,"{'Packers': 0, 'Lions': 7}",1,10
+40,2,10:54,53,pass,Pass Complete,Lions,3,2,21,28,"{'Packers': 0, 'Lions': 7}",7,11
+41,2,10:01,7,pass,Pass Incomplete,Lions,4,2,28,28,"{'Packers': 0, 'Lions': 7}",0,11
+42,2,09:54,35,run,Run,Lions,1,10,28,72,"{'Packers': 0, 'Lions': 7}",0,11
+43,2,09:19,42,run,Run,Packers,2,3,72,79,"{'Packers': 0, 'Lions': 7}",7,11
+44,2,08:37,34,run,Run,Packers,1,10,79,85,"{'Packers': 0, 'Lions': 7}",6,22
+45,2,08:03,8,pass,Pass Incomplete,Packers,2,10,85,85,"{'Packers': 0, 'Lions': 7}",0,11
+46,2,07:55,46,run,Run,Packers,3,6,85,89,"{'Packers': 0, 'Lions': 7}",4,11
+47,2,07:09,6,pass,Pass Incomplete,Packers,4,6,89,89,"{'Packers': 0, 'Lions': 7}",0,11
+48,2,07:03,6,kick,Field Goal Good,Packers,1,10,89,25,"{'Packers': 3, 'Lions': 7}",0,11
+49,2,06:57,9,pass,Pass Incomplete,Lions,2,10,25,25,"{'Packers': 3, 'Lions': 7}",0,10
+50,2,06:48,41,run,Run,Lions,1,10,25,37,"{'Packers': 3, 'Lions': 7}",12,11
+51,2,06:07,8,pass,Pass Incomplete,Lions,2,10,37,37,"{'Packers': 3, 'Lions': 7}",0,11
+52,2,05:59,47,run,Run,Lions,3,8,37,39,"{'Packers': 3, 'Lions': 7}",2,11
+53,2,05:12,45,run,Run,Lions,4,7,39,40,"{'Packers': 3, 'Lions': 7}",1,11
+54,2,04:27,7,punt,Punt Touchback,Lions,1,10,40,20,"{'Packers': 3, 'Lions': 7}",0,11
+55,2,04:20,41,pass,Pass Complete,Packers,2,10,20,20,"{'Packers': 3, 'Lions': 7}",0,11
+56,2,03:39,41,pass,Pass Complete,Packers,1,10,20,33,"{'Packers': 3, 'Lions': 7}",13,11
+57,2,02:58,10,pass,Penalty (Defense),Packers,1,5,33,38,"{'Packers': 3, 'Lions': 7}",5,10
+58,2,02:48,39,run,Run,Packers,2,1,38,42,"{'Packers': 3, 'Lions': 7}",4,12
+59,2,02:09,41,pass,Pass Complete (Big Play),Packers,1,10,42,60,"{'Packers': 3, 'Lions': 7}",18,22
+60,2,01:28,48,run,Run,Packers,2,7,60,63,"{'Packers': 3, 'Lions': 7}",3,11
+61,2,00:40,41,run,Penalty (Offense),Packers,2,17,63,53,"{'Packers': 3, 'Lions': 7}",-10,11
+62,3,15:00,50,run,Run,Packers,3,15,53,55,"{'Packers': 3, 'Lions': 7}",2,11
+63,3,14:10,49,pass,Pass Complete,Packers,1,10,55,73,"{'Packers': 3, 'Lions': 7}",18,11
+64,3,13:21,35,pass,Pass Complete,Packers,1,10,73,84,"{'Packers': 3, 'Lions': 7}",11,10
+65,3,12:46,6,pass,Pass Incomplete,Packers,2,10,84,84,"{'Packers': 3, 'Lions': 7}",0,11
+66,3,12:40,10,pass,Pass Incomplete,Packers,3,10,84,84,"{'Packers': 3, 'Lions': 7}",0,11
+67,3,12:30,45,pass,Pass Complete,Packers,1,10,84,94,"{'Packers': 3, 'Lions': 7}",10,10
+68,3,11:45,8,pass,Pass Incomplete,Packers,2,10,94,94,"{'Packers': 3, 'Lions': 7}",0,11
+69,3,11:37,37,pass,Sack,Packers,3,16,94,88,"{'Packers': 3, 'Lions': 7}",-6,11
+70,3,11:00,49,run,Run,Packers,4,9,88,95,"{'Packers': 3, 'Lions': 7}",7,11
+71,3,10:11,6,kick,Field Goal Good,Packers,1,10,95,25,"{'Packers': 6, 'Lions': 7}",0,11
+72,3,10:05,45,run,Run,Lions,2,1,25,34,"{'Packers': 6, 'Lions': 7}",9,11
+73,3,09:20,55,pass,Pass Complete,Lions,1,10,34,38,"{'Packers': 6, 'Lions': 7}",4,11
+74,3,08:25,50,pass,Sack,Lions,2,16,38,32,"{'Packers': 6, 'Lions': 7}",-6,10
+75,3,07:35,55,pass,Sack,Lions,3,24,32,24,"{'Packers': 6, 'Lions': 7}",-8,11
+76,3,06:40,44,pass,Pass Complete (Big Play),Lions,1,10,24,68,"{'Packers': 6, 'Lions': 7}",44,11
+77,3,05:56,10,pass,Pass Incomplete,Lions,2,10,68,68,"{'Packers': 6, 'Lions': 7}",0,10
+78,3,05:46,38,run,Run,Lions,3,7,68,71,"{'Packers': 6, 'Lions': 7}",3,10
+79,3,05:08,42,pass,Pass Complete (Big Play),Lions,1,10,71,25,"{'Packers': 6, 'Lions': 14}",39,11
+80,3,04:26,39,run,Run,Packers,1,10,25,35,"{'Packers': 6, 'Lions': 14}",10,11
+81,3,03:47,45,pass,Pass Complete,Packers,2,2,35,43,"{'Packers': 6, 'Lions': 14}",8,11
+82,3,03:02,44,run,Run,Packers,1,10,43,46,"{'Packers': 6, 'Lions': 14}",3,12
+83,3,02:18,42,pass,Pass Complete,Packers,2,8,46,48,"{'Packers': 6, 'Lions': 14}",2,10
+84,3,01:36,37,run,Run,Packers,3,4,48,52,"{'Packers': 6, 'Lions': 14}",4,11
+85,3,00:59,6,pass,Pass Incomplete,Packers,4,4,52,52,"{'Packers': 6, 'Lions': 14}",0,11
+86,3,00:53,10,punt,Punt Touchback,Packers,1,10,52,20,"{'Packers': 6, 'Lions': 14}",0,11
+87,3,00:43,5,pass,Pass Incomplete,Lions,2,10,20,20,"{'Packers': 6, 'Lions': 14}",0,10
+88,3,00:38,46,pass,Pass Complete,Lions,1,10,20,30,"{'Packers': 6, 'Lions': 14}",10,10
+89,4,15:00,36,run,Penalty (Offense),Lions,1,20,30,20,"{'Packers': 6, 'Lions': 14}",-10,11
+90,4,14:24,39,run,Run,Lions,2,17,20,23,"{'Packers': 6, 'Lions': 14}",3,11
+91,4,13:45,40,run,Run,Lions,3,16,23,24,"{'Packers': 6, 'Lions': 14}",1,11
+92,4,13:05,9,pass,Pass Incomplete,Lions,4,16,24,24,"{'Packers': 6, 'Lions': 14}",0,11
+93,4,12:56,8,punt,Punt Touchback,Lions,1,10,24,20,"{'Packers': 6, 'Lions': 14}",0,11
+94,4,12:48,30,run,Run,Packers,2,10,20,20,"{'Packers': 6, 'Lions': 14}",0,10
+95,4,12:18,9,pass,Pass Incomplete,Packers,3,10,20,20,"{'Packers': 6, 'Lions': 14}",0,10
+96,4,12:09,37,run,Run,Packers,4,8,20,22,"{'Packers': 6, 'Lions': 14}",2,10
+97,4,11:32,6,punt,Punt Touchback,Packers,1,10,22,20,"{'Packers': 6, 'Lions': 14}",0,11
+98,4,11:26,33,run,Penalty (Offense),Lions,1,20,20,10,"{'Packers': 6, 'Lions': 14}",-10,11
+99,4,10:53,41,pass,Pass Complete,Lions,2,3,10,27,"{'Packers': 6, 'Lions': 14}",17,10
+100,4,10:12,31,run,Run,Lions,3,4,27,26,"{'Packers': 6, 'Lions': 14}",-1,12
+101,4,09:41,5,pass,Pass Incomplete,Lions,4,4,26,26,"{'Packers': 6, 'Lions': 14}",0,11
+102,4,09:36,9,punt,Punt Touchback,Lions,1,10,26,20,"{'Packers': 6, 'Lions': 14}",0,11
+103,4,09:27,50,pass,Pass Complete,Packers,2,5,20,25,"{'Packers': 6, 'Lions': 14}",5,10
+104,4,08:37,45,run,Run,Packers,1,10,25,32,"{'Packers': 6, 'Lions': 14}",7,11
+105,4,07:52,10,pass,Pass Incomplete,Packers,2,10,32,32,"{'Packers': 6, 'Lions': 14}",0,11
+106,4,07:42,8,pass,Pass Incomplete,Packers,3,10,32,32,"{'Packers': 6, 'Lions': 14}",0,11
+107,4,07:34,46,run,Run,Packers,4,9,32,33,"{'Packers': 6, 'Lions': 14}",1,11
+108,4,06:48,10,punt,Punt Touchback,Packers,1,10,33,20,"{'Packers': 6, 'Lions': 14}",0,11
+109,4,06:38,6,pass,Pass Incomplete,Lions,2,10,20,20,"{'Packers': 6, 'Lions': 14}",0,11
+110,4,06:32,10,pass,Pass Incomplete,Lions,3,10,20,20,"{'Packers': 6, 'Lions': 14}",0,11
+111,4,06:22,30,run,Run,Lions,4,10,20,20,"{'Packers': 6, 'Lions': 14}",0,11
+112,4,05:52,10,punt,Punt Touchback,Lions,1,10,20,20,"{'Packers': 6, 'Lions': 14}",0,11
+113,4,05:42,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 6, 'Lions': 14}",0,10
+114,4,05:35,30,run,Run,Packers,3,2,20,28,"{'Packers': 6, 'Lions': 14}",8,11
+115,4,05:05,41,pass,Pass Complete,Packers,1,10,28,39,"{'Packers': 6, 'Lions': 14}",11,22
+116,4,04:24,5,pass,Pass Incomplete,Packers,2,10,39,39,"{'Packers': 6, 'Lions': 14}",0,11
+117,4,04:19,50,run,Run,Packers,3,10,39,39,"{'Packers': 6, 'Lions': 14}",0,11
+118,4,03:29,32,run,Run,Packers,4,10,39,39,"{'Packers': 6, 'Lions': 14}",0,10
+119,4,02:57,8,punt,Punt Touchback,Packers,1,10,39,20,"{'Packers': 6, 'Lions': 14}",0,11
+120,4,02:49,38,pass,Pass Complete (Big Play),Lions,1,10,20,58,"{'Packers': 6, 'Lions': 14}",38,10
+121,4,02:11,44,pass,Pass Complete,Lions,1,10,58,71,"{'Packers': 6, 'Lions': 14}",13,11
+122,4,01:27,40,pass,Pass Complete,Lions,1,10,71,81,"{'Packers': 6, 'Lions': 14}",10,11
+123,4,00:47,54,pass,Pass Complete,Lions,2,2,81,89,"{'Packers': 6, 'Lions': 14}",8,11

@@ -1,0 +1,113 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,6,pass,Pass Incomplete,Cowboys,2,10,25,25,"{'Cowboys': 0, 'Dolphins': 0}",0,10
+2,1,14:54,35,run,Run,Cowboys,3,6,25,29,"{'Cowboys': 0, 'Dolphins': 0}",4,11
+3,1,14:19,46,run,Run,Cowboys,1,10,29,35,"{'Cowboys': 0, 'Dolphins': 0}",6,12
+4,1,13:33,36,run,Run,Cowboys,2,6,35,39,"{'Cowboys': 0, 'Dolphins': 0}",4,11
+5,1,12:57,42,pass,Pass Complete,Cowboys,1,10,39,51,"{'Cowboys': 0, 'Dolphins': 0}",12,12
+6,1,12:15,7,pass,Pass Incomplete,Cowboys,2,10,51,51,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+7,1,12:08,10,pass,Penalty (Offense),Cowboys,2,20,51,41,"{'Cowboys': 0, 'Dolphins': 0}",-10,11
+8,1,11:58,43,run,Run,Cowboys,3,16,41,45,"{'Cowboys': 0, 'Dolphins': 0}",4,11
+9,1,11:15,55,pass,Pass Complete,Cowboys,4,9,45,52,"{'Cowboys': 0, 'Dolphins': 0}",7,10
+10,1,10:20,10,punt,Punt Touchback,Cowboys,1,10,52,20,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+11,1,10:10,38,pass,Pass Complete,Dolphins,1,10,20,31,"{'Cowboys': 0, 'Dolphins': 0}",11,11
+12,1,09:32,45,run,Run,Dolphins,2,4,31,37,"{'Cowboys': 0, 'Dolphins': 0}",6,11
+13,1,08:47,46,run,Run,Dolphins,1,10,37,48,"{'Cowboys': 0, 'Dolphins': 0}",11,12
+14,1,08:01,35,run,Run,Dolphins,2,5,48,53,"{'Cowboys': 0, 'Dolphins': 0}",5,11
+15,1,07:26,34,run,Run,Dolphins,1,10,53,62,"{'Cowboys': 0, 'Dolphins': 0}",9,11
+16,1,06:52,45,pass,Pass Complete,Dolphins,1,10,62,74,"{'Cowboys': 0, 'Dolphins': 0}",12,11
+17,1,06:07,8,pass,Pass Incomplete,Dolphins,2,10,74,74,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+18,1,05:59,43,run,Run,Dolphins,3,5,74,79,"{'Cowboys': 0, 'Dolphins': 0}",5,11
+19,1,05:16,8,pass,Pass Incomplete,Dolphins,4,5,79,79,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+20,1,05:08,7,kick,Field Goal Missed,Dolphins,1,10,79,25,"{'Cowboys': 0, 'Dolphins': 0}",0,12
+21,1,05:01,31,run,Run,Cowboys,2,6,25,29,"{'Cowboys': 0, 'Dolphins': 0}",4,11
+22,1,04:30,44,run,Run,Cowboys,3,5,29,30,"{'Cowboys': 0, 'Dolphins': 0}",1,11
+23,1,03:46,40,pass,Pass Complete,Cowboys,1,10,30,50,"{'Cowboys': 0, 'Dolphins': 0}",20,11
+24,1,03:06,7,pass,Pass Incomplete,Cowboys,2,10,50,50,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+25,1,02:59,50,run,Run,Cowboys,3,10,50,50,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+26,1,02:09,42,run,Run,Cowboys,4,6,50,54,"{'Cowboys': 0, 'Dolphins': 0}",4,11
+27,1,01:27,10,punt,Punt Touchback,Cowboys,1,10,54,20,"{'Cowboys': 0, 'Dolphins': 0}",0,12
+28,1,01:17,46,run,Run,Dolphins,2,9,20,21,"{'Cowboys': 0, 'Dolphins': 0}",1,11
+29,1,00:31,50,pass,Sack,Dolphins,3,13,21,17,"{'Cowboys': 0, 'Dolphins': 0}",-4,11
+30,2,15:00,51,pass,Pass Complete (Big Play),Dolphins,1,10,17,50,"{'Cowboys': 0, 'Dolphins': 0}",33,10
+31,2,14:09,46,run,Run,Dolphins,2,8,50,52,"{'Cowboys': 0, 'Dolphins': 0}",2,10
+32,2,13:23,5,pass,Pass Incomplete,Dolphins,3,8,52,52,"{'Cowboys': 0, 'Dolphins': 0}",0,12
+33,2,13:18,38,run,Run,Dolphins,1,10,52,62,"{'Cowboys': 0, 'Dolphins': 0}",10,11
+34,2,12:40,35,run,Run,Dolphins,2,1,62,71,"{'Cowboys': 0, 'Dolphins': 0}",9,10
+35,2,12:05,10,pass,Pass Incomplete,Dolphins,3,1,71,71,"{'Cowboys': 0, 'Dolphins': 0}",0,11
+36,2,11:55,40,run,Run,Dolphins,4,2,71,70,"{'Cowboys': 0, 'Dolphins': 0}",-1,11
+37,2,11:15,31,run,Run,Dolphins,1,10,70,76,"{'Cowboys': 0, 'Dolphins': 0}",6,11
+38,2,10:44,45,run,Run,Dolphins,2,6,76,80,"{'Cowboys': 0, 'Dolphins': 0}",4,11
+39,2,09:59,50,pass,Pass Complete (Big Play),Dolphins,1,10,80,25,"{'Cowboys': 0, 'Dolphins': 7}",36,11
+40,2,09:09,47,pass,Pass Complete,Cowboys,1,10,25,39,"{'Cowboys': 0, 'Dolphins': 7}",14,10
+41,2,08:22,6,pass,Pass Incomplete,Cowboys,2,10,39,39,"{'Cowboys': 0, 'Dolphins': 7}",0,10
+42,2,08:16,47,run,Run,Cowboys,3,7,39,42,"{'Cowboys': 0, 'Dolphins': 7}",3,11
+43,2,07:29,8,pass,Pass Incomplete,Cowboys,4,7,42,42,"{'Cowboys': 0, 'Dolphins': 7}",0,11
+44,2,07:21,6,punt,Punt Touchback,Cowboys,1,10,42,20,"{'Cowboys': 0, 'Dolphins': 7}",0,11
+45,2,07:15,45,run,Run,Dolphins,2,8,20,22,"{'Cowboys': 0, 'Dolphins': 7}",2,10
+46,2,06:30,9,pass,Pass Incomplete,Dolphins,3,8,22,22,"{'Cowboys': 0, 'Dolphins': 7}",0,12
+47,2,06:21,40,pass,Pass Complete,Dolphins,1,10,22,38,"{'Cowboys': 0, 'Dolphins': 7}",16,12
+48,2,05:41,55,pass,Pass Complete,Dolphins,1,10,38,48,"{'Cowboys': 0, 'Dolphins': 7}",10,10
+49,2,04:46,38,pass,Pass Complete,Dolphins,1,10,48,58,"{'Cowboys': 0, 'Dolphins': 7}",10,11
+50,2,04:08,50,run,Run,Dolphins,2,4,58,64,"{'Cowboys': 0, 'Dolphins': 7}",6,11
+51,2,03:18,42,pass,Pass Complete,Dolphins,1,10,64,71,"{'Cowboys': 0, 'Dolphins': 7}",7,11
+52,2,02:36,51,pass,Sack,Dolphins,2,18,71,63,"{'Cowboys': 0, 'Dolphins': 7}",-8,11
+53,2,01:45,8,pass,Pass Incomplete,Dolphins,3,18,63,63,"{'Cowboys': 0, 'Dolphins': 7}",0,10
+54,2,01:37,5,pass,Pass Incomplete,Dolphins,4,18,63,63,"{'Cowboys': 0, 'Dolphins': 7}",0,11
+55,2,01:32,10,kick,Field Goal Missed,Dolphins,1,10,63,25,"{'Cowboys': 0, 'Dolphins': 7}",0,10
+56,2,01:22,46,pass,Pass Complete,Cowboys,2,9,25,26,"{'Cowboys': 0, 'Dolphins': 7}",1,10
+57,2,00:36,46,pass,Pass Complete,Cowboys,1,10,26,37,"{'Cowboys': 0, 'Dolphins': 7}",11,11
+58,3,15:00,33,run,Run,Cowboys,2,2,37,45,"{'Cowboys': 0, 'Dolphins': 7}",8,11
+59,3,14:27,45,run,Run,Cowboys,1,10,45,51,"{'Cowboys': 0, 'Dolphins': 7}",6,12
+60,3,13:42,50,run,Run,Cowboys,2,3,51,58,"{'Cowboys': 0, 'Dolphins': 7}",7,11
+61,3,12:52,30,run,Run,Cowboys,1,10,58,61,"{'Cowboys': 0, 'Dolphins': 7}",3,11
+62,3,12:22,10,pass,Pass Incomplete,Cowboys,2,10,61,61,"{'Cowboys': 0, 'Dolphins': 7}",0,11
+63,3,12:12,49,run,Run,Cowboys,3,9,61,62,"{'Cowboys': 0, 'Dolphins': 7}",1,11
+64,3,11:23,42,run,Run,Cowboys,4,9,62,62,"{'Cowboys': 0, 'Dolphins': 7}",0,11
+65,3,10:41,6,kick,Field Goal Good,Cowboys,1,10,62,25,"{'Cowboys': 3, 'Dolphins': 7}",0,11
+66,3,10:35,8,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Cowboys': 3, 'Dolphins': 7}",0,10
+67,3,10:27,47,run,Run,Dolphins,3,4,25,31,"{'Cowboys': 3, 'Dolphins': 7}",6,10
+68,3,09:40,37,pass,Pass Complete,Dolphins,1,10,31,42,"{'Cowboys': 3, 'Dolphins': 7}",11,11
+69,3,09:03,6,pass,Pass Incomplete,Dolphins,2,10,42,42,"{'Cowboys': 3, 'Dolphins': 7}",0,11
+70,3,08:57,39,pass,Pass Complete,Dolphins,3,6,42,46,"{'Cowboys': 3, 'Dolphins': 7}",4,11
+71,3,08:18,52,pass,Pass Complete,Dolphins,1,10,46,62,"{'Cowboys': 3, 'Dolphins': 7}",16,12
+72,3,07:26,47,pass,Pass Complete,Dolphins,1,10,62,78,"{'Cowboys': 3, 'Dolphins': 7}",16,10
+73,3,06:39,52,pass,Pass Complete,Dolphins,1,10,78,96,"{'Cowboys': 3, 'Dolphins': 7}",18,11
+74,3,05:47,35,run,Run,Dolphins,1,10,96,25,"{'Cowboys': 3, 'Dolphins': 14}",8,11
+75,3,05:12,46,run,Run,Cowboys,2,4,25,31,"{'Cowboys': 3, 'Dolphins': 14}",6,11
+76,3,04:26,6,pass,Pass Incomplete,Cowboys,3,4,31,31,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+77,3,04:20,32,run,Run,Cowboys,4,4,31,31,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+78,3,03:48,8,punt,Punt Touchback,Cowboys,1,10,31,20,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+79,3,03:40,45,run,Penalty (Offense),Dolphins,1,20,20,10,"{'Cowboys': 3, 'Dolphins': 14}",-10,11
+80,3,02:55,44,pass,Pass Complete,Dolphins,2,15,10,15,"{'Cowboys': 3, 'Dolphins': 14}",5,11
+81,3,02:11,42,run,Run,Dolphins,3,10,15,20,"{'Cowboys': 3, 'Dolphins': 14}",5,10
+82,3,01:29,44,run,Run,Dolphins,4,3,20,27,"{'Cowboys': 3, 'Dolphins': 14}",7,10
+83,3,00:45,5,punt,Punt landed at 100,Dolphins,1,10,27,0,"{'Cowboys': 3, 'Dolphins': 14}",0,12
+84,3,00:40,51,pass,Pass Complete,Cowboys,1,10,0,10,"{'Cowboys': 3, 'Dolphins': 14}",10,10
+85,4,15:00,8,pass,Pass Incomplete,Cowboys,2,10,10,10,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+86,4,14:52,55,pass,Pass Complete,Cowboys,3,5,10,15,"{'Cowboys': 3, 'Dolphins': 14}",5,10
+87,4,13:57,31,run,Run,Cowboys,4,2,15,18,"{'Cowboys': 3, 'Dolphins': 14}",3,12
+88,4,13:26,33,run,Run,Cowboys,1,10,18,20,"{'Cowboys': 3, 'Dolphins': 14}",2,11
+89,4,12:53,45,pass,Sack,Cowboys,2,13,20,17,"{'Cowboys': 3, 'Dolphins': 14}",-3,11
+90,4,12:08,45,pass,Pass Complete,Cowboys,3,9,17,21,"{'Cowboys': 3, 'Dolphins': 14}",4,11
+91,4,11:23,8,pass,Pass Incomplete,Cowboys,4,9,21,21,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+92,4,11:15,9,punt,Punt landed at 94,Cowboys,1,10,21,6,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+93,4,11:06,30,run,Run,Dolphins,2,7,6,9,"{'Cowboys': 3, 'Dolphins': 14}",3,11
+94,4,10:36,6,pass,Pass Incomplete,Dolphins,3,7,9,9,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+95,4,10:30,49,pass,Pass Complete,Dolphins,4,2,9,14,"{'Cowboys': 3, 'Dolphins': 14}",5,12
+96,4,09:41,36,run,Run,Dolphins,1,10,14,16,"{'Cowboys': 3, 'Dolphins': 14}",2,12
+97,4,09:05,40,run,Run,Dolphins,2,10,16,16,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+98,4,08:25,6,pass,Pass Incomplete,Dolphins,3,10,16,16,"{'Cowboys': 3, 'Dolphins': 14}",0,11
+99,4,08:19,40,run,Run,Dolphins,4,6,16,20,"{'Cowboys': 3, 'Dolphins': 14}",4,10
+100,4,07:39,10,punt,Punt landed at 94,Dolphins,1,10,20,6,"{'Cowboys': 3, 'Dolphins': 14}",0,12
+101,4,07:29,5,pass,Penalty (Defense),Cowboys,1,5,6,11,"{'Cowboys': 3, 'Dolphins': 14}",5,11
+102,4,07:24,39,pass,Pass Complete (Big Play),Cowboys,1,10,11,59,"{'Cowboys': 3, 'Dolphins': 14}",48,11
+103,4,06:45,37,pass,Pass Complete,Cowboys,1,10,59,77,"{'Cowboys': 3, 'Dolphins': 14}",18,11
+104,4,06:08,46,pass,Pass Complete,Cowboys,1,10,77,25,"{'Cowboys': 10, 'Dolphins': 14}",24,10
+105,4,05:22,35,run,Run,Dolphins,2,2,25,33,"{'Cowboys': 10, 'Dolphins': 14}",8,11
+106,4,04:47,52,pass,Pass Complete,Dolphins,1,10,33,54,"{'Cowboys': 10, 'Dolphins': 14}",21,11
+107,4,03:55,45,run,Run,Dolphins,2,1,54,63,"{'Cowboys': 10, 'Dolphins': 14}",9,11
+108,4,03:10,40,run,Run,Dolphins,1,10,63,68,"{'Cowboys': 10, 'Dolphins': 14}",5,11
+109,4,02:30,10,pass,Pass Incomplete,Dolphins,2,10,68,68,"{'Cowboys': 10, 'Dolphins': 14}",0,11
+110,4,02:20,49,pass,Pass Complete,Dolphins,1,10,68,82,"{'Cowboys': 10, 'Dolphins': 14}",14,11
+111,4,01:31,42,run,Run,Dolphins,2,5,82,87,"{'Cowboys': 10, 'Dolphins': 14}",5,10
+112,4,00:49,49,pass,Pass Complete (Big Play),Dolphins,1,10,87,25,"{'Cowboys': 10, 'Dolphins': 21}",39,12

@@ -1,0 +1,266 @@
+"""
+Scénarios : des départs de partie avec une situation et un objectif particuliers, au-dessus du preset de départ.
+
+  * rebuild    : l'équipe la plus faible de la ligue, propriétaire patient ; objectif : une qualification en playoffs en 3 saisons ;
+  * qb_out     : une très bonne équipe dont le QB star se blesse pour la saison après la semaine 3, avec un remplaçant très faible ;
+  * three_peat : le dernier champion (ou la meilleure équipe), propriétaire exigeant ; objectif : 3 titres de suite ;
+  * cap_hell   : une équipe moyenne étranglée par de mauvais contrats (masse salariale au plafond) ; objectif : retrouver de la
+                 marge sous le plafond ET se qualifier en playoffs en 3 saisons ;
+  * young_qb   : une équipe faible avec un jeune QB à très fort potentiel sur un petit contrat de 4 ans ; objectif : playoffs en
+                 3 saisons en gardant ce QB.
+
+Chaque scénario est un preset « template » (scenario_<id>) avec son équipe imposée : on ne choisit pas l'équipe. Le preset est
+construit au premier lancement puis réutilisé. Il suit ensuite un objectif au fil des saisons (`save["scenario"]`).
+"""
+import numpy as np
+import pandas as pd
+
+from Game import player_status as PS
+from Game import season
+from Game.core import load_status, write_status
+
+QB_OUT_AFTER_WEEK = 3
+SCENARIOS = {
+    "standard": {"label": "Partie libre", "detail": "Aucune contrainte particulière."},
+    "rebuild": {"label": "Reconstruction", "detail": "Votre équipe est en ruine (titulaires affaiblis). Le propriétaire est patient : "
+                                                      "objectif, une qualification en playoffs en 3 saisons.", "seasons": 3},
+    "qb_out": {"label": "Quarterback blessé", "detail": "La saison est lancée : 3 semaines jouées, et votre QB star se blesse pour "
+                                                        "le reste de l'année, avec un remplaçant très faible. Objectif : aller quand même en playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK},
+    "three_peat": {"label": "Three-peat", "detail": "Vous héritez d'un effectif de champion, avec un propriétaire exigeant. "
+                                                   "Objectif : 3 titres de suite.", "seasons": 3},
+    "cap_hell": {"label": "Cap Hell", "detail": "Une équipe moyenne dont la masse salariale est étranglée par de mauvais contrats. Objectif : "
+                                                "retrouver au moins 8 % du plafond de marge ET aller en playoffs en 3 saisons.", "seasons": 3},
+    "young_qb": {"label": "Jeune QB", "detail": "Une équipe faible, mais un QB de 22 ans à très fort potentiel sur un petit contrat de 4 ans. "
+                                                "Objectif : aller en playoffs en 3 saisons en gardant ce QB.", "seasons": 3},
+}
+CAP_SPACE_GOAL = 0.08
+BAD_CONTRACTS = 10
+YOUNG_QB_NOW, YOUNG_QB_CEILING = 76, 95           # note actuelle et potentiel du jeune QB
+RUIN_SHIFT, BOOST_SHIFT, AFFECTED = -9, 6, 22        # décalage des attributs et nombre de joueurs touchés (les mieux notés)
+BACKUP_QB_SHIFT = -14
+START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0}
+EXPECTED = {"three_peat": 13.5}
+
+
+def listing(presets_module=None):
+    """Scénarios proposés (sans « partie libre »), avec l'équipe imposée quand le preset est déjà construit."""
+    out = []
+    for k, v in SCENARIOS.items():
+        if k == "standard":
+            continue
+        name = preset_name(k)
+        meta = presets_module.get_meta(name) if presets_module and presets_module.exists(name) else None
+        out.append({"id": k, "label": v["label"], "detail": v["detail"], "team": meta["team"] if meta else None, "built": bool(meta)})
+    return out
+
+
+def shift_players(ratings, player_ids, delta, attributes, compute_grades, weights_by_pos):
+    """Décale les attributs applicables (> 10) de ces joueurs ; retourne les notes recalculées."""
+    ratings = ratings.copy()
+    cols = [a for a in attributes if a in ratings.columns]
+    mask = ratings["player_id"].isin(player_ids).values
+    sub = ratings.loc[mask, cols].astype(float)
+    ratings.loc[mask, cols] = np.where(sub > 10, np.clip(sub + delta, 1, 99), sub)
+    ratings["grade"] = compute_grades(ratings, weights_by_pos)
+    return ratings
+
+
+def team_strengths(ratings, roster_table, names):
+    """Force de chaque équipe : moyenne des 22 meilleures notes de son effectif."""
+    df = roster_table.merge(ratings[["player_id", "grade"]], left_on="player", right_on="player_id")
+    return {names[int(t)]: float(g.nlargest(22).mean()) for t, g in df.groupby("team")["grade"] if 0 <= int(t) < len(names)}
+
+
+def pick_team(scenario, strengths, champion=None):
+    """Équipe imposée par le scénario : la plus forte (QB blessé, three-peat : le dernier champion s'il existe) ou la plus faible."""
+    ranked = sorted(strengths, key=strengths.get)
+    if scenario == "rebuild":
+        return ranked[0]
+    if scenario == "cap_hell":
+        return ranked[len(ranked) // 2]                  # une équipe du milieu de tableau
+    if scenario == "young_qb":
+        return ranked[len(ranked) // 4]                  # une équipe plutôt faible
+    if scenario == "three_peat" and champion in strengths:
+        return champion
+    return ranked[-1]
+
+
+def plan_bad_contracts(players, payroll, cap, n=BAD_CONTRACTS, target=0.99):
+    """
+    Mauvais contrats d'un scénario « Cap Hell » : `players` = liste de dicts (player_id, grade, salary, ask) de l'équipe. On choisit n
+    joueurs du milieu de l'effectif (ni stars ni fond de banc) et on gonfle leurs salaires pour que la masse salariale approche
+    `target` x plafond (au moins deux fois leur valeur de marché). Retourne {player_id: (nouveau salaire, années)}.
+    """
+    ranked = sorted(players, key=lambda p: -p["grade"])
+    pool = ranked[8:8 + 3 * n] if len(ranked) > 8 + n else ranked
+    chosen = pool[:n]
+    extra = max(0.0, target * cap - payroll)
+    out = {}
+    for i, p in enumerate(chosen):
+        salary = max(p["salary"] + extra / max(len(chosen), 1), 2.0 * p["ask"])
+        out[p["player_id"]] = (int(round(salary, -3)), 3 + (i % 2))
+    return out
+
+
+def _bad_contracts(save, ratings):
+    from Game.core import market
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    ti = save["team_index"]
+    ask = market(save, ratings)
+    mine = rt[rt["team"] == ti].merge(ratings[["player_id", "grade"]], left_on="player", right_on="player_id")
+    sal = ct[ct["Team"] == ti].drop_duplicates("Player").set_index("Player")["Offer"]
+    players = [{"player_id": r.player_id, "grade": float(r.grade), "salary": float(sal.get(r.player_id, 0)), "ask": float(ask.get(r.player_id, 1e6))}
+               for r in mine.itertuples()]
+    plan = plan_bad_contracts(players, float(sal.sum()), float(save["cap"]))
+    for pid, (salary, years) in plan.items():
+        ct.loc[ct["Player"] == pid, "Offer"] = salary
+        rt.loc[rt["player"] == pid, "contract"] = years
+    ct.to_csv("Rosters/contracts.csv", index=False)
+    rt.to_csv("Rosters/roster_table.csv", index=False)
+
+
+def _young_qb(save, ratings, attributes, wbp):
+    """Le meilleur QB de l'équipe devient un jeune de 22 ans à fort potentiel sur un petit contrat de 4 ans. Retourne (ratings, id)."""
+    from Players.players_progression import compute_grades
+    ti = save["team_index"]
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    mine = ratings[ratings["player_id"].isin(rt[rt["team"] == ti]["player"]) & (ratings["position"] == "QB")]
+    if mine.empty:
+        return ratings, None
+    row = mine.sort_values("grade", ascending=False).iloc[0]
+    pid = row["player_id"]
+    delta = int(round(YOUNG_QB_NOW - float(row["grade"])))
+    ratings = shift_players(ratings, {pid}, delta, attributes, compute_grades, wbp)
+    ratings.loc[ratings["player_id"] == pid, ["age", "exp"]] = [22, 1]
+    pot = pd.read_csv("Players/all_players_potentials.csv")
+    cols = [a for a in attributes if a in pot.columns]
+    mask = (pot["player_id"] == pid).values
+    current_pot = float(pot.loc[mask, "potential_grade"].iloc[0]) if mask.any() else YOUNG_QB_NOW
+    pot_delta = int(round(YOUNG_QB_CEILING - current_pot))
+    sub = pot.loc[mask, cols].astype(float)
+    pot.loc[mask, cols] = np.where(sub > 10, np.clip(sub + pot_delta, 1, 99), sub)
+    pot["potential_grade"] = compute_grades(pot, wbp)
+    pot.to_csv("Players/all_players_potentials.csv", index=False)
+    ct = pd.read_csv("Rosters/contracts.csv")
+    from Game import economy
+    ct.loc[ct["Player"] == pid, "Offer"] = int(economy.min_salary(save["year"]) * 1.5)
+    rt.loc[rt["player"] == pid, "contract"] = 4
+    ct.to_csv("Rosters/contracts.csv", index=False)
+    rt.to_csv("Rosters/roster_table.csv", index=False)
+    return ratings, pid
+
+
+def preset_name(scenario):
+    return f"scenario_{scenario}"
+
+
+def apply(save, scenario, progress=lambda m: None):
+    """Applique un scénario à la partie qui vient de démarrer (équipe choisie, phase de re-signatures) : données puis objectif."""
+    if scenario in (None, "", "standard"):
+        save["scenario"] = {"id": "standard"}
+        return save
+    if scenario not in SCENARIOS:
+        raise ValueError(f"Scénario inconnu : {scenario}")
+    save["scenario"] = {"id": scenario, "seasons_left": SCENARIOS[scenario]["seasons"], "titles": 0, "playoffs": 0, "done": None}
+    save["patience"] = START_PATIENCE[scenario]
+    from Players.players_progression import _weights_by_position, compute_grades
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    mine = ratings[ratings["player_id"].isin(rt[rt["team"] == save["team_index"]]["player"])]
+    attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist()
+    wbp = _weights_by_position(pd.read_csv("Players/Players_weights.csv", sep=";"))
+    if scenario == "cap_hell":
+        _bad_contracts(save, ratings)
+    elif scenario == "young_qb":
+        ratings, qb = _young_qb(save, ratings, attributes, wbp)
+        save["scenario"]["qb_id"] = qb
+    if scenario in ("cap_hell", "young_qb"):
+        pass
+    elif scenario == "qb_out":                   # un remplaçant très faible derrière la star
+        qbs = mine[mine["position"] == "QB"].sort_values("grade", ascending=False)
+        ratings = shift_players(ratings, set(qbs["player_id"].iloc[1:]), BACKUP_QB_SHIFT, attributes, compute_grades, wbp)
+    else:
+        top = mine.sort_values("grade", ascending=False).head(AFFECTED)["player_id"]
+        ratings = shift_players(ratings, set(top), RUIN_SHIFT if scenario == "rebuild" else BOOST_SHIFT, attributes, compute_grades, wbp)
+    ratings.to_csv("Players/all_players_ratings.csv", index=False)
+    progress("Scénario : mise à jour des évaluations...")
+    import Teams.team_needs_generate as team_needs_generate
+    import Teams.team_players_eval as team_players_eval
+    team_players_eval.main()
+    team_needs_generate.main()
+    return save
+
+
+def owner_expected(save, default):
+    return float(EXPECTED.get(save.get("scenario", {}).get("id"), default))
+
+
+def after_season(save, entry):
+    """Met à jour l'objectif du scénario en fin de saison (entry : ligne de carrière de la saison). Retourne l'état."""
+    sc = save.get("scenario")
+    if not sc or sc.get("id") in (None, "standard") or sc.get("done") is not None:
+        return sc
+    stage = entry["stage"]
+    made = stage != "Non qualifié"
+    sc["playoffs"] += int(made)
+    sc["titles"] = sc["titles"] + 1 if stage == "Champion" else (sc["titles"] if sc["id"] != "three_peat" else 0)
+    sc["seasons_left"] -= 1
+    if sc["id"] == "three_peat":
+        sc["done"] = "won" if sc["titles"] >= 3 else ("lost" if stage != "Champion" else None)
+    elif sc["id"] in ("rebuild", "qb_out"):
+        sc["done"] = "won" if sc["playoffs"] >= 1 else ("lost" if sc["seasons_left"] <= 0 else None)
+    elif sc["id"] == "cap_hell":
+        space = _cap_space_ratio(save)
+        sc["cap_space"] = round(space, 3)
+        sc["done"] = "won" if (sc["playoffs"] >= 1 and space >= CAP_SPACE_GOAL) else None
+    elif sc["id"] == "young_qb":
+        kept = _still_on_team(save, sc.get("qb_id"))
+        sc["done"] = "lost" if not kept else ("won" if sc["playoffs"] >= 1 else None)
+    if sc["done"] is None and sc["seasons_left"] <= 0:
+        sc["done"] = "lost"
+    return sc
+
+
+def _cap_space_ratio(save):
+    """Marge sous le plafond de votre équipe en part du plafond (contrats actuels, masse salariale morte comprise)."""
+    ct = pd.read_csv("Rosters/contracts.csv")
+    payroll = float(ct[ct["Team"] == save["team_index"]]["Offer"].sum())
+    return (float(save["cap"]) - payroll) / float(save["cap"])
+
+
+def _still_on_team(save, player_id):
+    if not player_id:
+        return True
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    return bool(((rt["team"] == save["team_index"]) & (rt["player"] == player_id)).any())
+
+
+def progress_view(save):
+    sc = save.get("scenario")
+    if not sc or sc.get("id") in (None, "standard"):
+        return None
+    info = SCENARIOS[sc["id"]]
+    return {**sc, "label": info["label"], "detail": info["detail"]}
+
+
+def _qb_out_hook(save, week):
+    sc = save.get("scenario") or {}
+    if sc.get("id") != "qb_out" or week != QB_OUT_AFTER_WEEK or sc.get("event"):
+        return
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    mine = ratings[ratings["player_id"].isin(rt[rt["team"] == save["team_index"]]["player"]) & (ratings["position"] == "QB")]
+    if mine.empty:
+        return
+    qb = mine.sort_values("grade", ascending=False).iloc[0]
+    status = PS.ensure(load_status(), ratings, [qb["player_id"]])
+    mask = status["player_id"] == qb["player_id"]
+    status.loc[mask, "injured_weeks"] = PS.SEASON_ENDING_WEEKS
+    status.loc[mask, "injury_total"] = PS.SEASON_ENDING_WEEKS
+    write_status(status)
+    sc["event"] = f"{qb['name']} (QB) est blessé pour le reste de la saison."
+
+
+qb_out_hook = _qb_out_hook
+season.WEEK_HOOKS[:] = [h for h in season.WEEK_HOOKS if getattr(h, "__name__", "") != "_qb_out_hook"] + [_qb_out_hook]

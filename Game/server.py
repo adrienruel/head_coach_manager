@@ -1,0 +1,315 @@
+"""
+Serveur local du jeu (bibliothèque standard uniquement).
+
+    python -m Game.server          # depuis la racine du projet, puis ouvrir http://localhost:8765
+"""
+import json
+import os
+import socket
+import time
+import sys
+import traceback
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+import numpy as np
+
+from Game import engine
+
+PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
+UI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
+
+
+class Encoder(json.JSONEncoder):
+    def default(self, o):
+        if isinstance(o, (np.integer,)):
+            return int(o)
+        if isinstance(o, (np.floating,)):
+            return None if np.isnan(o) else float(o)
+        if isinstance(o, (np.bool_,)):
+            return bool(o)
+        return super().default(o)
+
+
+_last_overview = {}
+STARTED_AT = time.strftime("%H:%M:%S")
+PORT_IN_USE = PORT
+
+
+def full_state():
+    save = engine.load_save()
+    needs = None
+    if save["phase"] != "setup" and not engine.JOB["running"]:
+        try:
+            needs = engine.team_needs(save)
+        except Exception:  # noqa: BLE001 - les besoins sont un confort d'affichage
+            traceback.print_exc()
+    global _last_overview
+    if engine.JOB["running"] and _last_overview:                 # pendant une tâche, les fichiers sont en cours d'écriture
+        overview = _last_overview
+    else:
+        overview = _last_overview = engine.overview(save)
+    return {"phase": save["phase"], "job": engine.JOB, "overview": overview, "needs": needs,
+            "server": {"pid": os.getpid(), "port": PORT_IN_USE, "started": STARTED_AT, "folder": os.getcwd()},
+            "team": save.get("team"), "year": save.get("year"),
+            "has_backup": bool(save.get("backup")), "backup": save.get("backup")}
+
+
+# --- routes GET : (save, query) -> données
+def _need_idle():
+    if engine.JOB["running"]:
+        raise RuntimeError("Une tâche est en cours, patientez : " + engine.JOB["message"])
+
+
+GET = {
+    "/api/state": lambda s, q: full_state(),
+    "/api/job": lambda s, q: engine.JOB,
+    "/api/roster": lambda s, q: engine.roster_view(s),
+    "/api/player": lambda s, q: engine.player_detail(s, q["id"][0]),
+    "/api/resign": lambda s, q: engine.resign_candidates(s),
+    "/api/fa": lambda s, q: engine.free_agents(s, (q.get("pos") or [None])[0] or None, (q.get("q") or [None])[0] or None),
+    "/api/draft": lambda s, q: engine.draft_state(s, tick_seconds=float(q["tick"][0]) if q.get("tick") else None),
+    "/api/trade_data": lambda s, q: engine.trade_overview(s, q["team"][0]),
+    "/api/teams": lambda s, q: engine.teams_info()["Team"].tolist(),
+    "/api/coach_market": lambda s, q: engine.coach_hiring.state(s),
+    "/api/coach_market_candidates": lambda s, q: engine.coach_hiring.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
+    "/api/staff": lambda s, q: engine.staff.staff_view(s),
+    "/api/staff_candidates": lambda s, q: engine.staff.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
+    "/api/league_block": lambda s, q: engine.league_block(s),
+    "/api/player_career": lambda s, q: engine.player_career_sheet(s, q["id"][0]),
+    "/api/records": lambda s, q: engine.league_records(s),
+    "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets), "modes": engine.modes.listing()},
+    "/api/needs": lambda s, q: engine.team_needs(s),
+    "/api/extensions": lambda s, q: engine.extension_list(s),
+    "/api/offers": lambda s, q: engine.trade_offers(s),
+    "/api/depth": lambda s, q: engine.depth_chart(s),
+    "/api/progression": lambda s, q: engine.progression_view(s),
+    "/api/roster_check": lambda s, q: engine.roster_issues(s),
+    "/api/season": lambda s, q: engine.season_summary(s),
+}
+
+
+# --- routes POST : (save, body) -> résultat
+def _job(name, fn):
+    engine.run_job(name, fn)
+    return {"started": True}
+
+
+def post_new_game(s, b):
+    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode")))
+
+
+def post_resign_finish(s, b):
+    return _job("Fin des re-signatures", lambda p: (p("Les équipes IA re-signent leurs joueurs..."), engine.finish_resign(engine.load_save())))
+
+
+def post_fa_finish(s, b):
+    def run(progress):
+        save = engine.load_save()
+        progress("Les équipes IA signent les agents libres...")
+        n = engine.finish_free_agency(save)
+        engine.prepare_draft(save, progress)
+        progress(f"Free agency terminée ({n} signatures IA). Draft prête.")
+    return _job("Free agency", run)
+
+
+def post_draft_finish(s, b):
+    return _job("Fin de la draft", lambda p: engine.finish_draft(engine.load_save(), p))
+
+
+def post_sim_season(s, b):
+    return _job("Saison", lambda p: engine.play_season(engine.load_save(), p))
+
+
+def post_season_start(s, b):
+    return _job("Début de saison", lambda p: engine.start_season(engine.load_save(), p))
+
+
+def post_season_sim(s, b):
+    return _job("Simulation", lambda p: engine.sim_weeks(engine.load_save(), b.get("weeks", 1), p))
+
+
+def post_season_playoffs(s, b):
+    return _job("Playoffs", lambda p: engine.sim_playoffs(engine.load_save(), p))
+
+
+def post_next_year(s, b):
+    return _job("Nouvelle intersaison", engine.next_year)
+
+
+def post_reset(s, b):
+    _need_idle()
+    if os.path.exists(engine.SAVE_PATH):
+        os.remove(engine.SAVE_PATH)
+    return {"ok": True}
+
+
+POST = {
+    "/api/new_game": post_new_game,
+    "/api/scenario_start": lambda s, b: _job("Scénario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"))),
+    "/api/home": lambda s, b: engine.go_home(),
+    "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
+    "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
+    "/api/preset_delete": lambda s, b: engine.presets.delete(b["name"]) or {"ok": True},
+    "/api/preset_regen": lambda s, b: engine.presets.delete(engine.presets.READY) or {"ok": True},
+    "/api/release": lambda s, b: engine.release_player(s, b["player_id"]),
+    "/api/resign_option": lambda s, b: engine.exercise_option(s, b["player_id"]),
+    "/api/coach_bid": lambda s, b: engine.coach_hiring.place_bid(s, b["role"], b["coach_id"], b["salary"], b["years"]),
+    "/api/coach_bid_cancel": lambda s, b: engine.coach_hiring.cancel_bid(s, b["role"], b["coach_id"]),
+    "/api/coach_round": lambda s, b: engine.coach_hiring.advance_round(s),
+    "/api/coach_finish": lambda s, b: engine.coach_hiring.finish_market(s),
+    "/api/staff_fire": lambda s, b: engine.staff.fire_coach(s, b["role"]),
+    "/api/staff_hire": lambda s, b: engine.staff.hire_coach(s, b["role"], b["coach_id"], b["years"]),
+    "/api/week_plan": lambda s, b: engine.set_week_plan(s, b["practice"], b["plan"]),
+    "/api/restructure": lambda s, b: engine.restructure_contract(s, b["player_id"]),
+    "/api/resign_tag": lambda s, b: engine.tag_player(s, b["player_id"]),
+    "/api/resign_offer": lambda s, b: engine.offer_resign(s, b["player_id"], b["salary"], b["years"]),
+    "/api/resign_finish": post_resign_finish,
+    "/api/fa_sign": lambda s, b: engine.sign_free_agent(s, b["player_id"], b["salary"], b["years"]),
+    "/api/fa_bid": lambda s, b: engine.place_fa_bid(s, b["player_id"], b["salary"], b["years"]),
+    "/api/fa_cancel": lambda s, b: engine.cancel_fa_bid(s, b["player_id"]),
+    "/api/fa_fill": lambda s, b: {"ai_signed": len(engine.roster_fill_round(s))},
+    "/api/fa_week": lambda s, b: engine.advance_fa_week(s),
+    "/api/fa_finish": post_fa_finish,
+    "/api/trade_eval": lambda s, b: engine.evaluate_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
+    "/api/trade_execute": lambda s, b: engine.execute_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
+    "/api/block": lambda s, b: engine.set_block(s, b["player_id"], b["on"]),
+    "/api/swap_accept": lambda s, b: engine.accept_swap(s, b["team"], b["give"], b["get"]),
+    "/api/offer_accept": lambda s, b: engine.accept_offer(s, b["team"], b["player_id"], b["picks"]),
+    "/api/depth_set": lambda s, b: engine.set_depth(s, b["position"], b["order"]),
+    "/api/depth_reset": lambda s, b: engine.reset_depth(s, b["position"]),
+    "/api/roster_flag": lambda s, b: engine.set_roster_flag(s, b["player_id"], b.get("flag")),
+    "/api/new_job": lambda s, b: engine.take_new_job(s, b["team"]),
+    "/api/extend": lambda s, b: engine.extend_player(s, b["player_id"], b["salary"], b["years"]),
+    "/api/draft_pick": lambda s, b: engine.user_pick(s, b["player_id"]) or {"ok": True},
+    "/api/draft_auto": lambda s, b: engine.user_auto_pick(s) or {"ok": True},
+    "/api/draft_offer": lambda s, b: engine.respond_trade_offer(s, b["accept"]) or {"ok": True},
+    "/api/draft_proposal": lambda s, b: engine.respond_trade_proposal(s, b["accept"]) or {"ok": True},
+    "/api/draft_sim": lambda s, b: engine.draft_sim(s, b["mode"], b.get("pick")),
+    "/api/draft_skip": lambda s, b: engine.skip_to_my_pick(s) or {"ok": True},
+    "/api/draft_speed": lambda s, b: engine.set_draft_speed(s, b["seconds"]) or {"ok": True},
+    "/api/draft_sim_rest": lambda s, b: engine.sim_draft_rest(s) or {"ok": True},
+    "/api/draft_finish": post_draft_finish,
+    "/api/auto_fix_roster": lambda s, b: engine.auto_fix_roster(s) or {"ok": True},
+    "/api/sim_season": post_sim_season,
+    "/api/season_start": post_season_start,
+    "/api/season_sim": post_season_sim,
+    "/api/season_playoffs": post_season_playoffs,
+    "/api/next_year": post_next_year,
+    "/api/reset": post_reset,
+}
+# routes qui lisent/modifient les CSV : interdites pendant une tâche longue
+READ_ONLY_ROUTES = {"/api/state", "/api/job", "/api/reset"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):  # silence
+        pass
+
+    def _send(self, code, payload, ctype="application/json"):
+        body = payload if isinstance(payload, bytes) else json.dumps(payload, cls=Encoder, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype != "application/octet-stream" else ""))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _dispatch(self, table, body):
+        url = urlparse(self.path)
+        route = table.get(url.path)
+        if route is None:
+            return self._send(404, {"error": "Route inconnue"})
+        try:
+            if engine.JOB["running"] and url.path not in READ_ONLY_ROUTES:
+                return self._send(409, {"error": "Une tâche est en cours : " + engine.JOB["message"]})
+            with engine._lock:
+                save = engine.load_save() if url.path != "/api/job" else None       # /api/job n'a pas besoin de la sauvegarde
+                result = route(save, body if table is POST else parse_qs(url.query))
+            self._send(200, result)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self._send(400, {"error": f"{type(e).__name__}: {e}"})
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path in ("/", "/index.html"):
+            with open(os.path.join(UI_DIR, "index.html"), "rb") as f:
+                return self._send(200, f.read(), "text/html")
+        self._dispatch(GET, None)
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(length) or b"{}")
+        self._dispatch(POST, body)
+
+
+class GameServer(ThreadingHTTPServer):
+    """
+    Serveur HTTP qui REFUSE de partager un port déjà occupé. Sous Windows, le réglage par défaut (SO_REUSEADDR) laisse deux
+    serveurs écouter sur le même port : un ancien serveur resté ouvert continuait alors de répondre à la place du nouveau
+    (ancien code, ancienne partie), sans aucun message d'erreur.
+    """
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def bind(start_port, handler, tries=20):
+    """
+    Ouvre le serveur sur `start_port`, ou sur le premier port libre suivant si un autre serveur (par exemple un ancien
+    Game.server resté ouvert) l'occupe déjà. Retourne (serveur, port).
+    """
+    last_error = None
+    for port in range(start_port, start_port + tries):
+        try:
+            return GameServer(("127.0.0.1", port), handler), port
+        except OSError as e:
+            last_error = e
+    raise OSError(f"Aucun port libre entre {start_port} et {start_port + tries - 1} : {last_error}")
+
+
+def main():
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # racine du projet
+    sys.path.insert(0, os.getcwd())
+    global PORT
+    if "--port" in sys.argv:
+        PORT = int(sys.argv[sys.argv.index("--port") + 1])
+    if "--resume" in sys.argv:
+        print("Reprise de la partie en cours (--resume).")
+    else:
+        try:
+            name = engine.fresh_start()
+            print(f"Nouvelle partie : données remises à l'état du preset « {name} » "
+                  f"(l'ancienne partie est dans le preset « autosave »). Utilisez --resume pour la reprendre.")
+        except Exception:  # noqa: BLE001 - un échec de remise à zéro ne doit pas empêcher d'ouvrir le jeu
+            traceback.print_exc()
+            print("ATTENTION : la remise à zéro de la partie a échoué (détail ci-dessus). Le jeu démarre quand même sur l'écran "
+                  "d'accueil ; vos données n'ont pas été supprimées. Si l'erreur est « Accès refusé », fermez ce qui utilise les "
+                  "fichiers du projet (Excel, synchronisation OneDrive) et relancez.")
+            try:
+                engine.write_save({"phase": "setup"})
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+    server, port = bind(PORT, Handler)
+    global PORT_IN_USE
+    PORT_IN_USE = port
+    url = f"http://localhost:{port}"
+    if port != PORT:
+        print(f"ATTENTION : le port {PORT} est déjà utilisé par un autre serveur (probablement un ancien Game.server resté ouvert). "
+              f"Ce serveur-ci utilise le port {port} : ouvrez {url} (l'ancien onglet affiche l'ancien jeu).")
+    print(f"Jeu disponible sur {url}  (Ctrl+C pour arrêter)")
+    if not os.environ.get("NO_BROWSER"):
+        try:
+            webbrowser.open(url)
+        except Exception:  # noqa: BLE001
+            pass
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

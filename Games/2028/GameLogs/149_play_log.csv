@@ -1,0 +1,104 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,53,pass,Pass Complete (Big Play),Cardinals,1,10,25,54,"{'Cardinals': 0, 'Chargers': 0}",29,11
+2,1,14:07,33,run,Run,Cardinals,2,6,54,58,"{'Cardinals': 0, 'Chargers': 0}",4,11
+3,1,13:34,43,run,Run,Cardinals,3,1,58,63,"{'Cardinals': 0, 'Chargers': 0}",5,11
+4,1,12:51,42,pass,Pass Complete,Cardinals,1,10,63,79,"{'Cardinals': 0, 'Chargers': 0}",16,11
+5,1,12:09,52,pass,Pass Complete,Cardinals,2,5,79,84,"{'Cardinals': 0, 'Chargers': 0}",5,11
+6,1,11:17,45,pass,Pass Complete,Cardinals,1,10,84,25,"{'Cardinals': 7, 'Chargers': 0}",19,11
+7,1,10:32,47,run,Run,Chargers,2,4,25,31,"{'Cardinals': 7, 'Chargers': 0}",6,10
+8,1,09:45,48,run,Run,Chargers,1,10,31,37,"{'Cardinals': 7, 'Chargers': 0}",6,11
+9,1,08:57,37,pass,Pass Complete,Chargers,1,10,37,52,"{'Cardinals': 7, 'Chargers': 0}",15,11
+10,1,08:20,33,run,Run,Chargers,2,7,52,55,"{'Cardinals': 7, 'Chargers': 0}",3,11
+11,1,07:47,7,pass,Pass Incomplete,Chargers,3,7,55,55,"{'Cardinals': 7, 'Chargers': 0}",0,11
+12,1,07:40,41,pass,Sack,Chargers,4,10,55,52,"{'Cardinals': 7, 'Chargers': 0}",-3,12
+13,1,06:59,10,punt,Punt Touchback,Chargers,1,10,52,20,"{'Cardinals': 7, 'Chargers': 0}",0,10
+14,1,06:49,37,pass,Pass Complete (Big Play),Cardinals,1,10,20,49,"{'Cardinals': 7, 'Chargers': 0}",29,11
+15,1,06:12,48,run,Run,Cardinals,2,3,49,56,"{'Cardinals': 7, 'Chargers': 0}",7,11
+16,1,05:24,45,pass,Pass Complete,Cardinals,1,10,56,67,"{'Cardinals': 7, 'Chargers': 0}",11,12
+17,1,04:39,53,pass,Sack,Cardinals,2,18,67,59,"{'Cardinals': 7, 'Chargers': 0}",-8,10
+18,1,03:46,42,pass,Sack,Cardinals,3,27,59,50,"{'Cardinals': 7, 'Chargers': 0}",-9,11
+19,1,03:04,34,run,Run,Cardinals,4,25,50,52,"{'Cardinals': 7, 'Chargers': 0}",2,10
+20,1,02:30,5,punt,Punt Touchback,Cardinals,1,10,52,20,"{'Cardinals': 7, 'Chargers': 0}",0,11
+21,1,02:25,38,run,Run,Chargers,2,6,20,24,"{'Cardinals': 7, 'Chargers': 0}",4,10
+22,1,01:47,41,run,Run,Chargers,3,6,24,24,"{'Cardinals': 7, 'Chargers': 0}",0,12
+23,1,01:06,33,run,Run,Chargers,4,6,24,24,"{'Cardinals': 7, 'Chargers': 0}",0,11
+24,1,00:33,6,punt,Punt Touchback,Chargers,1,10,24,20,"{'Cardinals': 7, 'Chargers': 0}",0,11
+25,1,00:27,9,pass,Pass Incomplete,Cardinals,2,10,20,20,"{'Cardinals': 7, 'Chargers': 0}",0,10
+26,1,00:18,37,run,Run,Cardinals,3,4,20,26,"{'Cardinals': 7, 'Chargers': 0}",6,11
+27,2,15:00,39,pass,Pass Complete,Cardinals,1,10,26,34,"{'Cardinals': 7, 'Chargers': 0}",8,11
+28,2,14:21,42,run,Run,Cardinals,2,12,34,32,"{'Cardinals': 7, 'Chargers': 0}",-2,11
+29,2,13:39,53,pass,Pass Complete,Cardinals,1,10,32,50,"{'Cardinals': 7, 'Chargers': 0}",18,11
+30,2,12:46,34,run,Run,Cardinals,2,7,50,53,"{'Cardinals': 7, 'Chargers': 0}",3,11
+31,2,12:12,33,run,Run,Cardinals,3,2,53,58,"{'Cardinals': 7, 'Chargers': 0}",5,11
+32,2,11:39,50,run,Run,Cardinals,1,10,58,64,"{'Cardinals': 7, 'Chargers': 0}",6,22
+33,2,10:49,39,run,Run,Cardinals,2,6,64,68,"{'Cardinals': 7, 'Chargers': 0}",4,11
+34,2,10:10,44,pass,Pass Complete,Cardinals,1,10,68,82,"{'Cardinals': 7, 'Chargers': 0}",14,11
+35,2,09:26,38,run,Run,Cardinals,2,2,82,90,"{'Cardinals': 7, 'Chargers': 0}",8,10
+36,2,08:48,32,run,Run,Cardinals,1,10,90,92,"{'Cardinals': 7, 'Chargers': 0}",2,11
+37,2,08:16,33,run,Run,Cardinals,2,8,92,94,"{'Cardinals': 7, 'Chargers': 0}",2,11
+38,2,07:43,49,pass,Pass Complete,Cardinals,1,10,94,25,"{'Cardinals': 14, 'Chargers': 0}",11,11
+39,2,06:54,50,run,Run,Chargers,2,4,25,31,"{'Cardinals': 14, 'Chargers': 0}",6,10
+40,2,06:04,51,pass,Pass Complete,Chargers,1,10,31,42,"{'Cardinals': 14, 'Chargers': 0}",11,11
+41,2,05:13,7,pass,Pass Incomplete,Chargers,2,10,42,42,"{'Cardinals': 14, 'Chargers': 0}",0,10
+42,2,05:06,45,run,Run,Chargers,3,9,42,43,"{'Cardinals': 14, 'Chargers': 0}",1,10
+43,2,04:21,8,pass,Pass Incomplete,Chargers,4,9,43,43,"{'Cardinals': 14, 'Chargers': 0}",0,11
+44,2,04:13,7,punt,Punt Touchback,Chargers,1,10,43,20,"{'Cardinals': 14, 'Chargers': 0}",0,11
+45,2,04:06,7,pass,Penalty (Offense),Cardinals,1,20,20,10,"{'Cardinals': 14, 'Chargers': 0}",-10,10
+46,2,03:59,41,pass,Pass Complete,Cardinals,2,6,10,24,"{'Cardinals': 14, 'Chargers': 0}",14,10
+47,2,03:18,10,pass,Pass Incomplete,Cardinals,3,6,24,24,"{'Cardinals': 14, 'Chargers': 0}",0,11
+48,2,03:08,46,pass,Pass Complete,Cardinals,1,10,24,42,"{'Cardinals': 14, 'Chargers': 0}",18,12
+49,2,02:22,39,run,Run,Cardinals,2,11,42,41,"{'Cardinals': 14, 'Chargers': 0}",-1,11
+50,2,01:43,38,run,Run,Cardinals,3,6,41,46,"{'Cardinals': 14, 'Chargers': 0}",5,11
+51,2,01:05,38,run,Run,Cardinals,1,10,46,52,"{'Cardinals': 14, 'Chargers': 0}",6,11
+52,2,00:27,7,pass,Pass Incomplete,Cardinals,2,10,52,52,"{'Cardinals': 14, 'Chargers': 0}",0,10
+53,2,00:20,52,pass,Pass Complete,Cardinals,1,10,52,63,"{'Cardinals': 14, 'Chargers': 0}",11,11
+54,3,15:00,36,run,Run,Cardinals,2,5,63,68,"{'Cardinals': 14, 'Chargers': 0}",5,10
+55,3,14:24,31,run,Run,Cardinals,3,5,68,68,"{'Cardinals': 14, 'Chargers': 0}",0,11
+56,3,13:53,49,run,Run,Cardinals,1,10,68,75,"{'Cardinals': 14, 'Chargers': 0}",7,11
+57,3,13:04,46,pass,Pass Complete,Cardinals,2,5,75,80,"{'Cardinals': 14, 'Chargers': 0}",5,11
+58,3,12:18,36,run,Run,Cardinals,1,10,80,86,"{'Cardinals': 14, 'Chargers': 0}",6,11
+59,3,11:42,53,pass,Pass Complete,Cardinals,2,4,86,92,"{'Cardinals': 14, 'Chargers': 0}",6,10
+60,3,10:49,54,pass,Pass Complete (Big Play),Cardinals,1,10,92,25,"{'Cardinals': 21, 'Chargers': 0}",40,11
+61,3,09:55,10,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Cardinals': 21, 'Chargers': 0}",0,11
+62,3,09:45,35,pass,Pass Complete,Chargers,1,10,25,39,"{'Cardinals': 21, 'Chargers': 0}",14,10
+63,3,09:10,53,pass,Pass Complete (Big Play),Chargers,1,10,39,80,"{'Cardinals': 21, 'Chargers': 0}",41,11
+64,3,08:17,31,run,Run Fumble Lost,Chargers,1,10,80,15,"{'Cardinals': 21, 'Chargers': 0}",5,11
+65,3,07:46,43,pass,Pass Complete,Cardinals,2,6,15,19,"{'Cardinals': 21, 'Chargers': 0}",4,10
+66,3,07:03,41,run,Penalty (Defense),Cardinals,2,1,19,24,"{'Cardinals': 21, 'Chargers': 0}",5,11
+67,3,06:22,34,run,Run,Cardinals,1,10,24,30,"{'Cardinals': 21, 'Chargers': 0}",6,22
+68,3,05:48,38,pass,Pass Complete,Cardinals,1,10,30,52,"{'Cardinals': 21, 'Chargers': 0}",22,11
+69,3,05:10,48,run,Run,Cardinals,1,10,52,62,"{'Cardinals': 21, 'Chargers': 0}",10,11
+70,3,04:22,49,pass,Pass Complete,Cardinals,1,10,62,78,"{'Cardinals': 21, 'Chargers': 0}",16,11
+71,3,03:33,37,run,Run,Cardinals,2,4,78,84,"{'Cardinals': 21, 'Chargers': 0}",6,11
+72,3,02:56,54,pass,Pass Complete,Cardinals,1,10,84,91,"{'Cardinals': 21, 'Chargers': 0}",7,11
+73,3,02:02,41,run,Run,Cardinals,2,4,91,97,"{'Cardinals': 21, 'Chargers': 0}",6,10
+74,3,01:21,53,pass,Pass Complete,Cardinals,1,10,97,25,"{'Cardinals': 28, 'Chargers': 0}",6,11
+75,3,00:28,8,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Cardinals': 28, 'Chargers': 0}",0,11
+76,3,00:20,48,run,Run,Chargers,3,7,25,28,"{'Cardinals': 28, 'Chargers': 0}",3,11
+77,4,15:00,30,run,Run,Chargers,4,4,28,31,"{'Cardinals': 28, 'Chargers': 0}",3,11
+78,4,14:30,7,punt,Punt Touchback,Chargers,1,10,31,20,"{'Cardinals': 28, 'Chargers': 0}",0,11
+79,4,14:23,36,run,Run,Cardinals,2,5,20,25,"{'Cardinals': 28, 'Chargers': 0}",5,11
+80,4,13:47,39,pass,Pass Complete,Cardinals,1,10,25,37,"{'Cardinals': 28, 'Chargers': 0}",12,11
+81,4,13:08,36,run,Run,Cardinals,2,5,37,42,"{'Cardinals': 28, 'Chargers': 0}",5,11
+82,4,12:32,32,run,Run,Cardinals,3,4,42,43,"{'Cardinals': 28, 'Chargers': 0}",1,12
+83,4,12:00,55,pass,Pass Complete (Big Play),Cardinals,1,10,43,69,"{'Cardinals': 28, 'Chargers': 0}",26,11
+84,4,11:05,51,pass,Pass Complete,Cardinals,2,2,69,77,"{'Cardinals': 28, 'Chargers': 0}",8,11
+85,4,10:14,37,run,Run,Cardinals,1,10,77,86,"{'Cardinals': 28, 'Chargers': 0}",9,11
+86,4,09:37,50,pass,Sack,Cardinals,2,17,86,79,"{'Cardinals': 28, 'Chargers': 0}",-7,11
+87,4,08:47,35,run,Run,Cardinals,3,12,79,84,"{'Cardinals': 28, 'Chargers': 0}",5,11
+88,4,08:12,30,run,Run,Cardinals,4,7,84,89,"{'Cardinals': 28, 'Chargers': 0}",5,10
+89,4,07:42,5,kick,Field Goal Good,Cardinals,1,10,89,25,"{'Cardinals': 31, 'Chargers': 0}",0,11
+90,4,07:37,36,pass,Pass Complete,Chargers,1,10,25,36,"{'Cardinals': 31, 'Chargers': 0}",11,10
+91,4,07:01,49,pass,Pass Complete,Chargers,1,10,36,48,"{'Cardinals': 31, 'Chargers': 0}",12,11
+92,4,06:12,55,pass,Pass Complete (Big Play),Chargers,1,10,48,78,"{'Cardinals': 31, 'Chargers': 0}",30,11
+93,4,05:17,40,pass,Pass Complete,Chargers,1,10,78,89,"{'Cardinals': 31, 'Chargers': 0}",11,11
+94,4,04:37,5,pass,Pass Incomplete,Chargers,2,10,89,89,"{'Cardinals': 31, 'Chargers': 0}",0,11
+95,4,04:32,37,run,Run,Chargers,3,8,89,91,"{'Cardinals': 31, 'Chargers': 0}",2,11
+96,4,03:55,42,pass,Sack,Chargers,4,12,91,87,"{'Cardinals': 31, 'Chargers': 0}",-4,11
+97,4,03:13,5,kick,Field Goal Good,Chargers,1,10,87,25,"{'Cardinals': 31, 'Chargers': 3}",0,11
+98,4,03:08,32,run,Run,Cardinals,2,7,25,28,"{'Cardinals': 31, 'Chargers': 3}",3,11
+99,4,02:36,32,run,Run,Cardinals,3,2,28,33,"{'Cardinals': 31, 'Chargers': 3}",5,11
+100,4,02:04,41,pass,Pass Complete (Big Play),Cardinals,1,10,33,77,"{'Cardinals': 31, 'Chargers': 3}",44,11
+101,4,01:23,10,pass,Pass Incomplete,Cardinals,2,10,77,77,"{'Cardinals': 31, 'Chargers': 3}",0,10
+102,4,01:13,41,pass,Pass Complete,Cardinals,1,10,77,88,"{'Cardinals': 31, 'Chargers': 3}",11,11
+103,4,00:32,45,run,Run,Cardinals,2,6,88,92,"{'Cardinals': 31, 'Chargers': 3}",4,11

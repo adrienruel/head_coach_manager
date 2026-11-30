@@ -1,0 +1,113 @@
+"""Briques communes de scouting : erreur d'évaluation des joueurs (ligue et draft)."""
+import numpy as np
+import zlib
+import pandas as pd
+
+# ---------------------------------------------------------------------------
+# Paramètres du scouting
+# ---------------------------------------------------------------------------
+# Écart-type de l'erreur d'évaluation d'un attribut pour un scout de niveau 5.
+# Plus un attribut est "subjectif", plus l'erreur est grande : mental > technique > physique.
+BASE_SD = {"mental": 5.0, "technical": 3.0, "physical": 1.5}
+# L'estimation du potentiel est encore plus incertaine que celle du niveau actuel.
+POTENTIAL_SD_MULT = 2.0
+# Part de l'erreur qui persiste d'une saison à l'autre pour un (équipe, joueur) :
+# une équipe garde sa "lecture" d'un joueur au lieu de la retirer au hasard chaque année.
+PERSISTENT_SHARE = 0.7
+# Part de l'erreur commune à tous les attributs d'une même catégorie
+# ("ce scout aime ce joueur") ; le reste est propre à chaque attribut.
+CATEGORY_SHARE = 0.36
+
+CATEGORIES = ["physical", "technical", "mental"]
+
+
+def scout_scale(level):
+    """Niveau de scout (1 = mauvais ... 5 = très bon, 6 = excellent) -> multiplicateur d'erreur."""
+    level = min(max(float(level), 1), 6)
+    return (7 - level) / 2   # 5 -> 1.0 ; 3 -> 2.0 ; 1 -> 3.0 ; 6 -> 0.5
+
+
+def ponderate_need(grade, need, philo):
+    modifier = {"Need": 1.5, "": 0.5}.get(philo, 1)
+    if need == "Heavy Need":
+        grade += 2 * modifier
+    elif need == "Need":
+        grade += 1 * modifier
+    elif need == "Filled":
+        grade -= 2 * modifier
+    return grade
+
+
+def _persistent_normals(team, player_ids, n_attr):
+    """
+    Normales N(0,1) déterministes par (équipe, joueur) : [catégories (3) | attributs (n_attr)]
+    pour le niveau actuel, puis les mêmes pour le potentiel. Stables d'une exécution à l'autre
+    (crc32, contrairement à hash() qui est salé par processus).
+    """
+    width = 2 * (3 + n_attr)
+    team_key = zlib.crc32(team.encode())
+    out = np.empty((len(player_ids), width))
+    for i, pid in enumerate(player_ids):
+        rng = np.random.default_rng([team_key, zlib.crc32(str(pid).encode())])
+        out[i] = rng.standard_normal(width)
+    return out
+
+
+def _mixed_noise(z_cat, z_att, fresh):
+    """Combine erreur persistante (commune à la catégorie + propre à l'attribut) et erreur annuelle."""
+    persistent = np.sqrt(CATEGORY_SHARE) * z_cat + np.sqrt(1 - CATEGORY_SHARE) * z_att
+    return np.sqrt(PERSISTENT_SHARE) * persistent + np.sqrt(1 - PERSISTENT_SHARE) * fresh
+
+# Un joueur déjà dans l'effectif est mieux connu : son erreur est réduite.
+OWN_PLAYER_SD_FACTOR = 0.6
+
+
+def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by_id, sd_factor=None):
+    """
+    Évaluation d'une équipe pour les joueurs `pos_df` (un poste).
+    Retourne (grade perçu, gain de potentiel perçu) : deux tableaux numpy.
+    `pot` : potentiels alignés sur pos_df ; `sd_factor` : multiplicateur d'erreur par joueur (optionnel).
+    """
+    attrs = list(attribute_cat["Attribute"])
+    n_attr = len(attrs)
+    cat_of = dict(zip(attribute_cat["Attribute"], attribute_cat["Category"]))
+    z = z_by_id.loc[pos_df["player_id"]].values
+    n = len(pos_df)
+    if sd_factor is None:
+        sd_factor = np.ones(n)
+
+    grade = np.zeros(n)
+    potential_gain = np.zeros(n)
+    for att, w in weights.items():
+        cat = cat_of.get(att, "technical")
+        j = attrs.index(att)
+        c = CATEGORIES.index(cat)
+        sd = BASE_SD[cat] * scout_scale(scouts.get(f"{position}_{cat}", 5)) * sd_factor
+
+        true_val = pos_df[att].values.astype(float)
+        noise = sd * _mixed_noise(z[:, c], z[:, 3 + j], np.random.standard_normal(n))
+        grade += w * np.clip(true_val + noise, 0, 99)
+
+        true_gap = np.nan_to_num(pot[att].values.astype(float) - true_val, nan=0.0).clip(min=0)
+        pot_sd = BASE_SD[cat] * scout_scale(scouts.get("potential", scouts.get(f"{position}_{cat}", 5))) * sd_factor    # flair du scout pour le potentiel
+        pot_noise = POTENTIAL_SD_MULT * pot_sd * _mixed_noise(
+            z[:, 3 + n_attr + c], z[:, 6 + n_attr + j], np.random.standard_normal(n))
+        potential_gain += w * (true_gap + pot_noise)   # non borné : estimation non biaisée
+    return grade, potential_gain
+
+
+def team_weights(position, player_philo, player_weights, columns):
+    """Pondérations normalisées de l'équipe pour un poste (selon sa philosophie)."""
+    pos_philo = player_philo[position].values[0] if position in player_philo.columns else "Balanced"
+    weights = (
+        player_weights.query("Position == @position and Philosophy == @pos_philo")
+        .drop(columns=["Position", "Philosophy"]).iloc[0]
+    )
+    weights = weights[(weights > 0) & weights.index.isin(columns)]
+    return weights / weights.sum()
+
+
+def team_normals(team, player_ids, n_attr):
+    ids = list(player_ids)
+    z = pd.DataFrame(_persistent_normals(team, ids, n_attr), index=ids)
+    return z[~z.index.duplicated()]

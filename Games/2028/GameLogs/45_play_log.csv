@@ -1,0 +1,119 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,42,pass,Sack,Jets,2,18,25,17,"{'Jets': 0, 'Broncos': 0}",-8,11
+2,1,14:18,32,run,Run,Jets,3,11,17,24,"{'Jets': 0, 'Broncos': 0}",7,11
+3,1,13:46,36,run,Run,Jets,4,7,24,28,"{'Jets': 0, 'Broncos': 0}",4,11
+4,1,13:10,5,punt,Punt Touchback,Jets,1,10,28,20,"{'Jets': 0, 'Broncos': 0}",0,11
+5,1,13:05,36,pass,Pass Complete,Broncos,1,10,20,33,"{'Jets': 0, 'Broncos': 0}",13,11
+6,1,12:29,37,pass,Pass Complete,Broncos,2,7,33,36,"{'Jets': 0, 'Broncos': 0}",3,10
+7,1,11:52,8,pass,Pass Incomplete,Broncos,3,7,36,36,"{'Jets': 0, 'Broncos': 0}",0,12
+8,1,11:44,9,pass,Pass Incomplete,Broncos,4,7,36,36,"{'Jets': 0, 'Broncos': 0}",0,11
+9,1,11:35,6,punt,Punt Touchback,Broncos,1,10,36,20,"{'Jets': 0, 'Broncos': 0}",0,11
+10,1,11:29,37,run,Run,Jets,2,6,20,24,"{'Jets': 0, 'Broncos': 0}",4,11
+11,1,10:52,30,run,Run,Jets,1,10,24,34,"{'Jets': 0, 'Broncos': 0}",10,12
+12,1,10:22,49,pass,Sack,Jets,2,13,34,31,"{'Jets': 0, 'Broncos': 0}",-3,11
+13,1,09:33,47,run,Run,Jets,3,7,31,37,"{'Jets': 0, 'Broncos': 0}",6,10
+14,1,08:46,40,pass,Pass Complete,Jets,4,1,37,43,"{'Jets': 0, 'Broncos': 0}",6,12
+15,1,08:06,33,run,Run,Jets,1,10,43,48,"{'Jets': 0, 'Broncos': 0}",5,11
+16,1,07:33,8,pass,Pass Incomplete,Jets,2,10,48,48,"{'Jets': 0, 'Broncos': 0}",0,11
+17,1,07:25,49,pass,Pass Complete (Big Play),Jets,1,10,48,91,"{'Jets': 0, 'Broncos': 0}",43,11
+18,1,06:36,9,pass,Penalty (Offense),Jets,1,20,91,81,"{'Jets': 0, 'Broncos': 0}",-10,11
+19,1,06:27,7,pass,Pass Incomplete,Jets,2,20,81,81,"{'Jets': 0, 'Broncos': 0}",0,10
+20,1,06:20,46,pass,Pass Complete,Jets,3,10,81,91,"{'Jets': 0, 'Broncos': 0}",10,10
+21,1,05:34,53,pass,Pass Complete,Jets,4,4,91,97,"{'Jets': 0, 'Broncos': 0}",6,11
+22,1,04:41,10,kick,Field Goal Good,Jets,1,10,97,25,"{'Jets': 3, 'Broncos': 0}",0,11
+23,1,04:31,32,run,Run,Broncos,2,8,25,27,"{'Jets': 3, 'Broncos': 0}",2,11
+24,1,03:59,10,pass,Pass Incomplete,Broncos,3,8,27,27,"{'Jets': 3, 'Broncos': 0}",0,12
+25,1,03:49,47,run,Run,Broncos,4,8,27,27,"{'Jets': 3, 'Broncos': 0}",0,11
+26,1,03:02,10,punt,Punt Touchback,Broncos,1,10,27,20,"{'Jets': 3, 'Broncos': 0}",0,11
+27,1,02:52,48,run,Run,Jets,2,6,20,24,"{'Jets': 3, 'Broncos': 0}",4,11
+28,1,02:04,30,run,Run,Jets,1,10,24,32,"{'Jets': 3, 'Broncos': 0}",8,11
+29,1,01:34,54,pass,Pass Complete,Jets,1,10,32,50,"{'Jets': 3, 'Broncos': 0}",18,10
+30,1,00:40,46,pass,Pass Complete,Jets,1,10,50,67,"{'Jets': 3, 'Broncos': 0}",17,10
+31,2,15:00,37,pass,Pass Complete,Jets,1,10,67,77,"{'Jets': 3, 'Broncos': 0}",10,11
+32,2,14:23,39,run,Run,Jets,2,4,77,83,"{'Jets': 3, 'Broncos': 0}",6,11
+33,2,13:44,34,run,Run,Jets,3,4,83,83,"{'Jets': 3, 'Broncos': 0}",0,11
+34,2,13:10,36,run,Run,Jets,1,10,83,87,"{'Jets': 3, 'Broncos': 0}",4,11
+35,2,12:34,7,pass,Penalty (Defense),Jets,1,5,87,92,"{'Jets': 3, 'Broncos': 0}",5,11
+36,2,12:27,40,pass,Pass Complete (Big Play),Jets,1,10,92,25,"{'Jets': 10, 'Broncos': 0}",44,11
+37,2,11:47,51,pass,Pass Complete,Broncos,2,1,25,34,"{'Jets': 10, 'Broncos': 0}",9,11
+38,2,10:56,31,run,Run Fumble Lost,Broncos,1,10,34,61,"{'Jets': 10, 'Broncos': 0}",5,12
+39,2,10:25,34,run,Run,Jets,2,5,61,66,"{'Jets': 10, 'Broncos': 0}",5,11
+40,2,09:51,42,run,Run,Jets,3,2,66,69,"{'Jets': 10, 'Broncos': 0}",3,11
+41,2,09:09,47,run,Run,Jets,1,10,69,76,"{'Jets': 10, 'Broncos': 0}",7,11
+42,2,08:22,6,pass,Pass Incomplete,Jets,2,10,76,76,"{'Jets': 10, 'Broncos': 0}",0,11
+43,2,08:16,9,pass,Pass Incomplete,Jets,3,10,76,76,"{'Jets': 10, 'Broncos': 0}",0,10
+44,2,08:07,43,run,Run,Jets,4,11,76,75,"{'Jets': 10, 'Broncos': 0}",-1,11
+45,2,07:24,10,kick,Field Goal Good,Jets,1,10,75,25,"{'Jets': 13, 'Broncos': 0}",0,11
+46,2,07:14,35,pass,Pass Complete,Broncos,2,2,25,33,"{'Jets': 13, 'Broncos': 0}",8,11
+47,2,06:39,41,run,Run,Broncos,1,10,33,35,"{'Jets': 13, 'Broncos': 0}",2,12
+48,2,05:58,5,pass,Pass Incomplete,Broncos,2,10,35,35,"{'Jets': 13, 'Broncos': 0}",0,11
+49,2,05:53,44,run,Run,Broncos,3,4,35,41,"{'Jets': 13, 'Broncos': 0}",6,11
+50,2,05:09,50,pass,Pass Complete,Broncos,1,10,41,50,"{'Jets': 13, 'Broncos': 0}",9,11
+51,2,04:19,41,run,Run,Broncos,1,10,50,63,"{'Jets': 13, 'Broncos': 0}",13,11
+52,2,03:38,5,pass,Pass Incomplete,Broncos,2,10,63,63,"{'Jets': 13, 'Broncos': 0}",0,11
+53,2,03:33,42,run,Run,Broncos,3,8,63,65,"{'Jets': 13, 'Broncos': 0}",2,11
+54,2,02:51,41,run,Run,Broncos,4,3,65,70,"{'Jets': 13, 'Broncos': 0}",5,11
+55,2,02:10,5,kick,Field Goal Good,Broncos,1,10,70,25,"{'Jets': 13, 'Broncos': 3}",0,11
+56,2,02:05,49,run,Run,Jets,2,3,25,32,"{'Jets': 13, 'Broncos': 3}",7,10
+57,2,01:16,36,pass,Pass Complete,Jets,1,10,32,45,"{'Jets': 13, 'Broncos': 3}",13,11
+58,2,00:40,36,run,Run,Jets,2,8,45,47,"{'Jets': 13, 'Broncos': 3}",2,11
+59,2,00:04,48,run,Run,Jets,3,8,47,47,"{'Jets': 13, 'Broncos': 3}",0,11
+60,3,15:00,47,pass,Pass Complete,Jets,1,10,47,59,"{'Jets': 13, 'Broncos': 3}",12,12
+61,3,14:13,8,pass,Pass Incomplete,Jets,2,10,59,59,"{'Jets': 13, 'Broncos': 3}",0,11
+62,3,14:05,44,pass,Pass Complete,Jets,3,10,59,59,"{'Jets': 13, 'Broncos': 3}",0,11
+63,3,13:21,36,pass,Pass Complete,Jets,4,3,59,66,"{'Jets': 13, 'Broncos': 3}",7,11
+64,3,12:45,9,kick,Field Goal Good,Jets,1,10,66,25,"{'Jets': 16, 'Broncos': 3}",0,11
+65,3,12:36,45,pass,Pass Complete,Broncos,2,6,25,29,"{'Jets': 16, 'Broncos': 3}",4,11
+66,3,11:51,50,pass,Pass Complete,Broncos,1,10,29,39,"{'Jets': 16, 'Broncos': 3}",10,11
+67,3,11:01,46,run,Run,Broncos,2,4,39,45,"{'Jets': 16, 'Broncos': 3}",6,10
+68,3,10:15,43,run,Run,Broncos,1,10,45,53,"{'Jets': 16, 'Broncos': 3}",8,11
+69,3,09:32,40,run,Run,Broncos,1,10,53,67,"{'Jets': 16, 'Broncos': 3}",14,10
+70,3,08:52,8,pass,Pass Incomplete,Broncos,2,10,67,67,"{'Jets': 16, 'Broncos': 3}",0,11
+71,3,08:44,6,pass,Pass Incomplete,Broncos,3,10,67,67,"{'Jets': 16, 'Broncos': 3}",0,11
+72,3,08:38,36,run,Run,Broncos,4,8,67,69,"{'Jets': 16, 'Broncos': 3}",2,10
+73,3,08:02,6,kick,Field Goal Good,Broncos,1,10,69,25,"{'Jets': 16, 'Broncos': 6}",0,11
+74,3,07:56,10,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 16, 'Broncos': 6}",0,11
+75,3,07:46,36,run,Run,Jets,3,1,25,34,"{'Jets': 16, 'Broncos': 6}",9,10
+76,3,07:10,36,pass,Pass Complete,Jets,1,10,34,39,"{'Jets': 16, 'Broncos': 6}",5,12
+77,3,06:34,35,pass,Sack,Jets,2,15,39,34,"{'Jets': 16, 'Broncos': 6}",-5,11
+78,3,05:59,46,run,Run,Jets,3,9,34,40,"{'Jets': 16, 'Broncos': 6}",6,10
+79,3,05:13,44,pass,Pass Complete,Jets,1,10,40,52,"{'Jets': 16, 'Broncos': 6}",12,11
+80,3,04:29,42,run,Run,Jets,2,12,52,50,"{'Jets': 16, 'Broncos': 6}",-2,11
+81,3,03:47,10,pass,Pass Incomplete,Jets,3,12,50,50,"{'Jets': 16, 'Broncos': 6}",0,11
+82,3,03:37,8,pass,Pass Incomplete,Jets,4,12,50,50,"{'Jets': 16, 'Broncos': 6}",0,11
+83,3,03:29,9,punt,Punt Touchback,Jets,1,10,50,20,"{'Jets': 16, 'Broncos': 6}",0,11
+84,3,03:20,53,pass,Pass Complete,Broncos,2,6,20,24,"{'Jets': 16, 'Broncos': 6}",4,11
+85,3,02:27,54,pass,Pass Complete (Big Play),Broncos,1,10,24,78,"{'Jets': 16, 'Broncos': 6}",54,12
+86,3,01:33,44,pass,Pass Complete,Broncos,1,10,78,96,"{'Jets': 16, 'Broncos': 6}",18,11
+87,3,00:49,34,run,Run,Broncos,1,10,96,25,"{'Jets': 16, 'Broncos': 13}",4,11
+88,3,00:15,9,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 16, 'Broncos': 13}",0,10
+89,3,00:06,46,pass,Sack,Jets,3,15,25,20,"{'Jets': 16, 'Broncos': 13}",-5,10
+90,4,15:00,5,pass,Pass Incomplete,Jets,4,15,20,20,"{'Jets': 16, 'Broncos': 13}",0,11
+91,4,14:55,8,punt,Punt Touchback,Jets,1,10,20,20,"{'Jets': 16, 'Broncos': 13}",0,10
+92,4,14:47,41,pass,Pass Complete,Broncos,2,5,20,25,"{'Jets': 16, 'Broncos': 13}",5,11
+93,4,14:06,37,pass,Pass Complete,Broncos,1,10,25,36,"{'Jets': 16, 'Broncos': 13}",11,11
+94,4,13:29,47,pass,Pass Complete (Big Play),Broncos,1,10,36,76,"{'Jets': 16, 'Broncos': 13}",40,10
+95,4,12:42,46,pass,Pass Complete,Broncos,1,10,76,92,"{'Jets': 16, 'Broncos': 13}",16,11
+96,4,11:56,49,run,Run,Broncos,2,7,92,95,"{'Jets': 16, 'Broncos': 13}",3,11
+97,4,11:07,40,pass,Pass Complete,Broncos,1,10,95,25,"{'Jets': 16, 'Broncos': 20}",7,11
+98,4,10:27,9,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 16, 'Broncos': 20}",0,11
+99,4,10:18,46,pass,Pass Complete,Jets,1,10,25,43,"{'Jets': 16, 'Broncos': 20}",18,11
+100,4,09:32,50,pass,Pass Complete,Jets,1,10,43,56,"{'Jets': 16, 'Broncos': 20}",13,11
+101,4,08:42,44,pass,Pass Complete,Jets,2,7,56,59,"{'Jets': 16, 'Broncos': 20}",3,11
+102,4,07:58,39,run,Run,Jets,3,6,59,60,"{'Jets': 16, 'Broncos': 20}",1,11
+103,4,07:19,47,pass,Pass Complete,Jets,1,10,60,74,"{'Jets': 16, 'Broncos': 20}",14,11
+104,4,06:32,50,run,Run,Jets,2,2,74,82,"{'Jets': 16, 'Broncos': 20}",8,10
+105,4,05:42,44,pass,Pass Complete,Jets,1,10,82,90,"{'Jets': 16, 'Broncos': 20}",8,11
+106,4,04:58,36,run,Run,Jets,2,6,90,94,"{'Jets': 16, 'Broncos': 20}",4,10
+107,4,04:22,6,pass,Penalty (Defense),Jets,2,1,94,99,"{'Jets': 16, 'Broncos': 20}",5,11
+108,4,04:16,8,pass,Pass Incomplete,Jets,3,1,99,99,"{'Jets': 16, 'Broncos': 20}",0,11
+109,4,04:08,35,run,Run,Jets,1,10,99,25,"{'Jets': 23, 'Broncos': 20}",7,11
+110,4,03:33,38,pass,Pass Complete,Broncos,2,2,25,33,"{'Jets': 23, 'Broncos': 20}",8,11
+111,4,02:55,52,pass,Pass Complete,Broncos,1,10,33,43,"{'Jets': 23, 'Broncos': 20}",10,11
+112,4,02:03,37,run,Run,Broncos,2,9,43,44,"{'Jets': 23, 'Broncos': 20}",1,11
+113,4,01:26,54,pass,Pass Complete,Broncos,1,10,44,58,"{'Jets': 23, 'Broncos': 20}",14,11
+114,4,00:32,5,pass,Pass Incomplete,Broncos,2,10,58,58,"{'Jets': 23, 'Broncos': 20}",0,11
+115,4,00:27,6,pass,Pass Incomplete,Broncos,3,10,58,58,"{'Jets': 23, 'Broncos': 20}",0,11
+116,4,00:21,9,pass,Pass Incomplete,Broncos,4,10,58,58,"{'Jets': 23, 'Broncos': 20}",0,11
+117,4,00:12,6,kick,Field Goal Missed,Broncos,1,10,58,25,"{'Jets': 23, 'Broncos': 20}",0,11
+118,4,00:06,9,pass,Pass Incomplete,Jets,2,10,25,25,"{'Jets': 23, 'Broncos': 20}",0,10

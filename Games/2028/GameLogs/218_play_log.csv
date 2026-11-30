@@ -1,0 +1,108 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,50,pass,Pass Complete,Falcons,1,10,25,40,"{'Falcons': 0, 'Lions': 0}",15,10
+2,1,14:10,35,run,Run,Falcons,2,3,40,47,"{'Falcons': 0, 'Lions': 0}",7,11
+3,1,13:35,41,run,Run,Falcons,1,10,47,51,"{'Falcons': 0, 'Lions': 0}",4,11
+4,1,12:54,47,run,Run,Falcons,2,5,51,56,"{'Falcons': 0, 'Lions': 0}",5,11
+5,1,12:07,9,pass,Penalty (Defense),Falcons,2,1,56,61,"{'Falcons': 0, 'Lions': 0}",5,12
+6,1,11:58,49,pass,Pass Complete,Falcons,1,10,61,70,"{'Falcons': 0, 'Lions': 0}",9,11
+7,1,11:09,55,pass,Pass Complete,Falcons,2,5,70,75,"{'Falcons': 0, 'Lions': 0}",5,11
+8,1,10:14,46,pass,Pass Complete,Falcons,3,2,75,78,"{'Falcons': 0, 'Lions': 0}",3,11
+9,1,09:28,49,pass,Pass Intercepted,Falcons,1,10,78,22,"{'Falcons': 0, 'Lions': 0}",0,12
+10,1,08:39,5,pass,Pass Incomplete,Lions,2,10,22,22,"{'Falcons': 0, 'Lions': 0}",0,11
+11,1,08:34,7,pass,Pass Incomplete,Lions,3,10,22,22,"{'Falcons': 0, 'Lions': 0}",0,11
+12,1,08:27,7,pass,Pass Incomplete,Lions,4,10,22,22,"{'Falcons': 0, 'Lions': 0}",0,11
+13,1,08:20,5,punt,Punt Touchback,Lions,1,10,22,20,"{'Falcons': 0, 'Lions': 0}",0,10
+14,1,08:15,36,pass,Pass Complete,Falcons,2,3,20,27,"{'Falcons': 0, 'Lions': 0}",7,11
+15,1,07:39,41,pass,Pass Complete,Falcons,1,10,27,36,"{'Falcons': 0, 'Lions': 0}",9,11
+16,1,06:58,41,pass,Pass Complete,Falcons,2,6,36,40,"{'Falcons': 0, 'Lions': 0}",4,11
+17,1,06:17,38,pass,Pass Complete,Falcons,1,10,40,54,"{'Falcons': 0, 'Lions': 0}",14,12
+18,1,05:39,45,run,Run,Falcons,2,4,54,60,"{'Falcons': 0, 'Lions': 0}",6,10
+19,1,04:54,46,pass,Pass Complete (Big Play),Falcons,1,10,60,25,"{'Falcons': 7, 'Lions': 0}",47,12
+20,1,04:08,45,run,Run,Lions,2,8,25,27,"{'Falcons': 7, 'Lions': 0}",2,11
+21,1,03:23,31,run,Run,Lions,3,5,27,30,"{'Falcons': 7, 'Lions': 0}",3,12
+22,1,02:52,5,pass,Penalty (Offense),Lions,3,15,30,20,"{'Falcons': 7, 'Lions': 0}",-10,12
+23,1,02:47,55,pass,Pass Complete,Lions,4,5,20,30,"{'Falcons': 7, 'Lions': 0}",10,11
+24,1,01:52,10,punt,Punt Touchback,Lions,1,10,30,20,"{'Falcons': 7, 'Lions': 0}",0,11
+25,1,01:42,47,pass,Sack,Falcons,2,16,20,14,"{'Falcons': 7, 'Lions': 0}",-6,11
+26,1,00:55,46,run,Run,Falcons,3,14,14,16,"{'Falcons': 7, 'Lions': 0}",2,10
+27,1,00:09,35,pass,Pass Complete (Big Play),Falcons,1,10,16,53,"{'Falcons': 7, 'Lions': 0}",37,11
+28,2,15:00,50,run,Run,Falcons,1,10,53,65,"{'Falcons': 7, 'Lions': 0}",12,11
+29,2,14:10,41,run,Run,Falcons,2,3,65,72,"{'Falcons': 7, 'Lions': 0}",7,11
+30,2,13:29,40,run,Run,Falcons,1,10,72,82,"{'Falcons': 7, 'Lions': 0}",10,22
+31,2,12:49,31,run,Run,Falcons,1,10,82,93,"{'Falcons': 7, 'Lions': 0}",11,10
+32,2,12:18,55,pass,Pass Complete (Big Play),Falcons,1,10,93,25,"{'Falcons': 14, 'Lions': 0}",46,10
+33,2,11:23,36,pass,Pass Complete,Lions,2,3,25,32,"{'Falcons': 14, 'Lions': 0}",7,10
+34,2,10:47,6,pass,Pass Incomplete,Lions,3,3,32,32,"{'Falcons': 14, 'Lions': 0}",0,11
+35,2,10:41,49,pass,Pass Complete,Lions,1,10,32,41,"{'Falcons': 14, 'Lions': 0}",9,12
+36,2,09:52,40,run,Run,Lions,1,10,41,52,"{'Falcons': 14, 'Lions': 0}",11,11
+37,2,09:12,42,pass,Pass Complete,Lions,1,10,52,64,"{'Falcons': 14, 'Lions': 0}",12,11
+38,2,08:30,39,pass,Pass Complete (Big Play),Lions,1,10,64,25,"{'Falcons': 14, 'Lions': 7}",48,11
+39,2,07:51,37,pass,Pass Complete (Big Play),Falcons,1,10,25,72,"{'Falcons': 14, 'Lions': 7}",47,11
+40,2,07:14,40,pass,Pass Complete,Falcons,1,10,72,91,"{'Falcons': 14, 'Lions': 7}",19,10
+41,2,06:34,54,pass,Pass Complete (Big Play),Falcons,1,10,91,25,"{'Falcons': 21, 'Lions': 7}",28,10
+42,2,05:40,9,pass,Pass Incomplete,Lions,2,10,25,25,"{'Falcons': 21, 'Lions': 7}",0,10
+43,2,05:31,45,pass,Pass Complete,Lions,3,8,25,27,"{'Falcons': 21, 'Lions': 7}",2,10
+44,2,04:46,42,pass,Pass Complete,Lions,4,8,27,27,"{'Falcons': 21, 'Lions': 7}",0,11
+45,2,04:04,9,punt,Punt Touchback,Lions,1,10,27,20,"{'Falcons': 21, 'Lions': 7}",0,11
+46,2,03:55,5,pass,Pass Incomplete,Falcons,2,10,20,20,"{'Falcons': 21, 'Lions': 7}",0,10
+47,2,03:50,5,pass,Penalty (Defense),Falcons,2,5,20,25,"{'Falcons': 21, 'Lions': 7}",5,11
+48,2,03:45,10,pass,Pass Incomplete,Falcons,3,5,25,25,"{'Falcons': 21, 'Lions': 7}",0,11
+49,2,03:35,52,pass,Pass Complete (Big Play),Falcons,1,10,25,46,"{'Falcons': 21, 'Lions': 7}",21,11
+50,2,02:43,39,pass,Pass Complete,Falcons,1,10,46,58,"{'Falcons': 21, 'Lions': 7}",12,10
+51,2,02:04,49,run,Penalty (Defense),Falcons,1,5,58,63,"{'Falcons': 21, 'Lions': 7}",5,11
+52,2,01:15,47,pass,Pass Complete,Falcons,1,10,63,74,"{'Falcons': 21, 'Lions': 7}",11,11
+53,2,00:28,41,pass,Pass Complete (Big Play),Falcons,1,10,74,25,"{'Falcons': 28, 'Lions': 7}",35,10
+54,3,15:00,6,pass,Pass Incomplete,Lions,2,10,25,25,"{'Falcons': 28, 'Lions': 7}",0,11
+55,3,14:54,50,run,Run,Lions,1,10,25,39,"{'Falcons': 28, 'Lions': 7}",14,11
+56,3,14:04,30,run,Run,Lions,1,10,39,51,"{'Falcons': 28, 'Lions': 7}",12,11
+57,3,13:34,48,pass,Pass Complete (Big Play),Lions,1,10,51,92,"{'Falcons': 28, 'Lions': 7}",41,10
+58,3,12:46,8,pass,Pass Incomplete,Lions,2,10,92,92,"{'Falcons': 28, 'Lions': 7}",0,11
+59,3,12:38,40,pass,Pass Complete,Lions,3,9,92,93,"{'Falcons': 28, 'Lions': 7}",1,11
+60,3,11:58,47,pass,Sack,Lions,4,14,93,88,"{'Falcons': 28, 'Lions': 7}",-5,12
+61,3,11:11,9,kick,Field Goal Good,Lions,1,10,88,25,"{'Falcons': 28, 'Lions': 10}",0,11
+62,3,11:02,50,run,Run,Falcons,2,4,25,31,"{'Falcons': 28, 'Lions': 10}",6,10
+63,3,10:12,47,run,Run,Falcons,1,10,31,36,"{'Falcons': 28, 'Lions': 10}",5,12
+64,3,09:25,34,run,Run,Falcons,2,8,36,38,"{'Falcons': 28, 'Lions': 10}",2,10
+65,3,08:51,47,run,Run,Falcons,3,1,38,45,"{'Falcons': 28, 'Lions': 10}",7,11
+66,3,08:04,45,run,Run,Falcons,1,10,45,52,"{'Falcons': 28, 'Lions': 10}",7,12
+67,3,07:19,5,pass,Pass Incomplete,Falcons,2,10,52,52,"{'Falcons': 28, 'Lions': 10}",0,11
+68,3,07:14,41,pass,Pass Complete,Falcons,1,10,52,66,"{'Falcons': 28, 'Lions': 10}",14,10
+69,3,06:33,43,run,Run,Falcons,1,10,66,78,"{'Falcons': 28, 'Lions': 10}",12,11
+70,3,05:50,5,pass,Pass Incomplete,Falcons,2,10,78,78,"{'Falcons': 28, 'Lions': 10}",0,11
+71,3,05:45,6,pass,Pass Incomplete,Falcons,3,10,78,78,"{'Falcons': 28, 'Lions': 10}",0,11
+72,3,05:39,41,pass,Pass Complete (Big Play),Falcons,1,10,78,97,"{'Falcons': 28, 'Lions': 10}",19,11
+73,3,04:58,46,pass,Pass Complete,Falcons,1,10,97,25,"{'Falcons': 35, 'Lions': 10}",24,11
+74,3,04:12,47,run,Run,Lions,2,7,25,28,"{'Falcons': 35, 'Lions': 10}",3,11
+75,3,03:25,43,pass,Pass Complete,Lions,3,2,28,33,"{'Falcons': 35, 'Lions': 10}",5,11
+76,3,02:42,37,pass,Pass Complete,Lions,1,10,33,38,"{'Falcons': 35, 'Lions': 10}",5,22
+77,3,02:05,52,pass,Pass Complete,Lions,1,10,38,48,"{'Falcons': 35, 'Lions': 10}",10,10
+78,3,01:13,46,pass,Pass Complete (Big Play),Lions,1,10,48,83,"{'Falcons': 35, 'Lions': 10}",35,11
+79,3,00:27,39,pass,Pass Complete,Lions,2,2,83,91,"{'Falcons': 35, 'Lions': 10}",8,11
+80,4,15:00,53,pass,Pass Complete,Lions,1,10,91,25,"{'Falcons': 35, 'Lions': 17}",11,11
+81,4,14:07,31,run,Run,Falcons,2,8,25,27,"{'Falcons': 35, 'Lions': 17}",2,11
+82,4,13:36,9,pass,Pass Incomplete,Falcons,3,8,27,27,"{'Falcons': 35, 'Lions': 17}",0,12
+83,4,13:27,43,pass,Pass Complete,Falcons,4,5,27,30,"{'Falcons': 35, 'Lions': 17}",3,11
+84,4,12:44,6,punt,Punt Touchback,Falcons,1,10,30,20,"{'Falcons': 35, 'Lions': 17}",0,11
+85,4,12:38,42,pass,Pass Complete,Lions,1,10,20,33,"{'Falcons': 35, 'Lions': 17}",13,11
+86,4,11:56,46,pass,Pass Complete,Lions,2,2,33,41,"{'Falcons': 35, 'Lions': 17}",8,11
+87,4,11:10,44,pass,Pass Complete,Lions,1,10,41,50,"{'Falcons': 35, 'Lions': 17}",9,12
+88,4,10:26,30,run,Run,Lions,1,10,50,60,"{'Falcons': 35, 'Lions': 17}",10,11
+89,4,09:56,30,run,Run,Lions,2,5,60,65,"{'Falcons': 35, 'Lions': 17}",5,11
+90,4,09:26,35,run,Run,Lions,3,3,65,67,"{'Falcons': 35, 'Lions': 17}",2,11
+91,4,08:51,9,pass,Pass Incomplete,Lions,4,3,67,67,"{'Falcons': 35, 'Lions': 17}",0,11
+92,4,08:42,6,kick,Field Goal Good,Lions,1,10,67,25,"{'Falcons': 35, 'Lions': 20}",0,12
+93,4,08:36,49,run,Run,Falcons,2,3,25,32,"{'Falcons': 35, 'Lions': 20}",7,11
+94,4,07:47,7,pass,Pass Incomplete,Falcons,3,3,32,32,"{'Falcons': 35, 'Lions': 20}",0,11
+95,4,07:40,44,run,Run,Falcons,1,10,32,43,"{'Falcons': 35, 'Lions': 20}",11,22
+96,4,06:56,8,pass,Pass Incomplete,Falcons,2,10,43,43,"{'Falcons': 35, 'Lions': 20}",0,10
+97,4,06:48,54,pass,Pass Complete (Big Play),Falcons,1,10,43,82,"{'Falcons': 35, 'Lions': 20}",39,11
+98,4,05:54,32,run,Penalty (Defense),Falcons,1,5,82,87,"{'Falcons': 35, 'Lions': 20}",5,10
+99,4,05:22,46,pass,Pass Complete,Falcons,1,10,87,97,"{'Falcons': 35, 'Lions': 20}",10,11
+100,4,04:36,37,run,Run,Falcons,1,10,97,25,"{'Falcons': 42, 'Lions': 20}",10,11
+101,4,03:59,53,pass,Sack,Lions,2,19,25,16,"{'Falcons': 42, 'Lions': 20}",-9,10
+102,4,03:06,52,pass,Pass Complete,Lions,3,10,16,25,"{'Falcons': 42, 'Lions': 20}",9,11
+103,4,02:14,49,pass,Pass Complete,Lions,1,10,25,38,"{'Falcons': 42, 'Lions': 20}",13,10
+104,4,01:25,35,pass,Pass Complete,Lions,2,7,38,41,"{'Falcons': 42, 'Lions': 20}",3,10
+105,4,00:50,41,pass,Pass Complete (Big Play),Lions,1,10,41,68,"{'Falcons': 42, 'Lions': 20}",27,11
+106,4,00:09,5,pass,Pass Incomplete,Lions,2,10,68,68,"{'Falcons': 42, 'Lions': 20}",0,11
+107,4,00:04,49,run,Run,Lions,3,4,68,74,"{'Falcons': 42, 'Lions': 20}",6,11

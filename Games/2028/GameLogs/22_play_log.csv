@@ -1,0 +1,118 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,37,run,Run,Dolphins,2,4,25,31,"{'Dolphins': 0, 'Raiders': 0}",6,11
+2,1,14:23,36,pass,Pass Complete,Dolphins,1,10,31,35,"{'Dolphins': 0, 'Raiders': 0}",4,12
+3,1,13:47,39,pass,Pass Complete (Big Play),Dolphins,1,10,35,66,"{'Dolphins': 0, 'Raiders': 0}",31,11
+4,1,13:08,39,pass,Pass Complete,Dolphins,1,10,66,76,"{'Dolphins': 0, 'Raiders': 0}",10,11
+5,1,12:29,39,pass,Sack,Dolphins,2,17,76,69,"{'Dolphins': 0, 'Raiders': 0}",-7,10
+6,1,11:50,31,run,Run,Dolphins,3,15,69,71,"{'Dolphins': 0, 'Raiders': 0}",2,10
+7,1,11:19,47,run,Run,Dolphins,4,6,71,80,"{'Dolphins': 0, 'Raiders': 0}",9,11
+8,1,10:32,8,kick,Field Goal Good,Dolphins,1,10,80,25,"{'Dolphins': 3, 'Raiders': 0}",0,11
+9,1,10:24,10,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Dolphins': 3, 'Raiders': 0}",0,10
+10,1,10:14,45,pass,Pass Complete,Raiders,3,8,25,27,"{'Dolphins': 3, 'Raiders': 0}",2,11
+11,1,09:29,53,pass,Pass Complete,Raiders,4,3,27,32,"{'Dolphins': 3, 'Raiders': 0}",5,12
+12,1,08:36,6,punt,Punt Touchback,Raiders,1,10,32,20,"{'Dolphins': 3, 'Raiders': 0}",0,11
+13,1,08:30,41,run,Run,Dolphins,2,11,20,19,"{'Dolphins': 3, 'Raiders': 0}",-1,10
+14,1,07:49,43,run,Run,Dolphins,3,5,19,25,"{'Dolphins': 3, 'Raiders': 0}",6,11
+15,1,07:06,33,run,Run,Dolphins,1,10,25,36,"{'Dolphins': 3, 'Raiders': 0}",11,11
+16,1,06:33,46,pass,Pass Complete,Dolphins,2,2,36,44,"{'Dolphins': 3, 'Raiders': 0}",8,10
+17,1,05:47,49,pass,Pass Complete,Dolphins,1,10,44,48,"{'Dolphins': 3, 'Raiders': 0}",4,22
+18,1,04:58,47,pass,Sack,Dolphins,2,14,48,44,"{'Dolphins': 3, 'Raiders': 0}",-4,11
+19,1,04:11,40,run,Run,Dolphins,3,8,44,50,"{'Dolphins': 3, 'Raiders': 0}",6,11
+20,1,03:31,39,run,Run,Dolphins,4,8,50,50,"{'Dolphins': 3, 'Raiders': 0}",0,12
+21,1,02:52,10,punt,Punt Touchback,Dolphins,1,10,50,20,"{'Dolphins': 3, 'Raiders': 0}",0,11
+22,1,02:42,36,run,Run,Raiders,2,2,20,28,"{'Dolphins': 3, 'Raiders': 0}",8,10
+23,1,02:06,50,pass,Pass Complete,Raiders,1,10,28,37,"{'Dolphins': 3, 'Raiders': 0}",9,11
+24,1,01:16,10,pass,Pass Incomplete,Raiders,2,10,37,37,"{'Dolphins': 3, 'Raiders': 0}",0,11
+25,1,01:06,40,run,Run,Raiders,3,11,37,36,"{'Dolphins': 3, 'Raiders': 0}",-1,11
+26,1,00:26,39,run,Run,Raiders,4,3,36,44,"{'Dolphins': 3, 'Raiders': 0}",8,11
+27,2,15:00,10,punt,Punt Touchback,Raiders,1,10,44,20,"{'Dolphins': 3, 'Raiders': 0}",0,12
+28,2,14:50,31,run,Run,Dolphins,2,9,20,21,"{'Dolphins': 3, 'Raiders': 0}",1,11
+29,2,14:19,30,run,Run,Dolphins,1,10,21,36,"{'Dolphins': 3, 'Raiders': 0}",15,11
+30,2,13:49,32,run,Run,Dolphins,2,8,36,38,"{'Dolphins': 3, 'Raiders': 0}",2,11
+31,2,13:17,42,pass,Pass Intercepted,Dolphins,1,10,38,62,"{'Dolphins': 3, 'Raiders': 0}",0,12
+32,2,12:35,41,pass,Pass Intercepted,Raiders,1,10,62,38,"{'Dolphins': 3, 'Raiders': 0}",0,11
+33,2,11:54,41,run,Run,Dolphins,1,10,38,49,"{'Dolphins': 3, 'Raiders': 0}",11,10
+34,2,11:13,44,run,Run,Dolphins,2,4,49,55,"{'Dolphins': 3, 'Raiders': 0}",6,11
+35,2,10:29,52,pass,Pass Complete,Dolphins,3,4,55,55,"{'Dolphins': 3, 'Raiders': 0}",0,11
+36,2,09:37,36,pass,Pass Complete,Dolphins,1,10,55,60,"{'Dolphins': 3, 'Raiders': 0}",5,11
+37,2,09:01,43,pass,Pass Complete,Dolphins,1,10,60,75,"{'Dolphins': 3, 'Raiders': 0}",15,10
+38,2,08:18,5,pass,Pass Incomplete,Dolphins,2,10,75,75,"{'Dolphins': 3, 'Raiders': 0}",0,11
+39,2,08:13,39,pass,Sack,Dolphins,3,18,75,67,"{'Dolphins': 3, 'Raiders': 0}",-8,10
+40,2,07:34,32,run,Run,Dolphins,4,13,67,72,"{'Dolphins': 3, 'Raiders': 0}",5,11
+41,2,07:02,7,kick,Field Goal Good,Dolphins,1,10,72,25,"{'Dolphins': 6, 'Raiders': 0}",0,11
+42,2,06:55,36,run,Run,Raiders,2,8,25,27,"{'Dolphins': 6, 'Raiders': 0}",2,11
+43,2,06:19,44,run,Run,Raiders,3,5,27,30,"{'Dolphins': 6, 'Raiders': 0}",3,11
+44,2,05:35,9,pass,Pass Incomplete,Raiders,4,5,30,30,"{'Dolphins': 6, 'Raiders': 0}",0,11
+45,2,05:26,10,punt,Punt Touchback,Raiders,1,10,30,20,"{'Dolphins': 6, 'Raiders': 0}",0,11
+46,2,05:16,50,run,Run,Dolphins,2,1,20,29,"{'Dolphins': 6, 'Raiders': 0}",9,11
+47,2,04:26,39,pass,Pass Complete,Dolphins,1,10,29,40,"{'Dolphins': 6, 'Raiders': 0}",11,22
+48,2,03:47,40,pass,Pass Complete,Dolphins,2,3,40,47,"{'Dolphins': 6, 'Raiders': 0}",7,11
+49,2,03:07,5,pass,Penalty (Offense),Dolphins,2,13,47,37,"{'Dolphins': 6, 'Raiders': 0}",-10,11
+50,2,03:02,40,run,Run,Dolphins,3,3,37,47,"{'Dolphins': 6, 'Raiders': 0}",10,11
+51,2,02:22,51,pass,Pass Complete,Dolphins,1,10,47,56,"{'Dolphins': 6, 'Raiders': 0}",9,11
+52,2,01:31,48,run,Run,Dolphins,2,3,56,63,"{'Dolphins': 6, 'Raiders': 0}",7,10
+53,2,00:43,6,pass,Pass Incomplete,Dolphins,3,3,63,63,"{'Dolphins': 6, 'Raiders': 0}",0,22
+54,2,00:37,46,run,Penalty (Offense),Dolphins,3,13,63,53,"{'Dolphins': 6, 'Raiders': 0}",-10,12
+55,3,15:00,38,run,Run,Dolphins,4,8,53,58,"{'Dolphins': 6, 'Raiders': 0}",5,10
+56,3,14:22,6,kick,Field Goal Missed,Dolphins,1,10,58,25,"{'Dolphins': 6, 'Raiders': 0}",0,11
+57,3,14:16,46,pass,Pass Complete (Big Play),Raiders,1,10,25,63,"{'Dolphins': 6, 'Raiders': 0}",38,11
+58,3,13:30,5,pass,Penalty (Offense),Raiders,1,20,63,53,"{'Dolphins': 6, 'Raiders': 0}",-10,11
+59,3,13:25,36,pass,Pass Complete,Raiders,2,10,53,63,"{'Dolphins': 6, 'Raiders': 0}",10,11
+60,3,12:49,33,run,Run,Raiders,3,3,63,70,"{'Dolphins': 6, 'Raiders': 0}",7,10
+61,3,12:16,7,pass,Pass Incomplete,Raiders,4,3,70,70,"{'Dolphins': 6, 'Raiders': 0}",0,12
+62,3,12:09,7,kick,Field Goal Good,Raiders,1,10,70,25,"{'Dolphins': 6, 'Raiders': 3}",0,11
+63,3,12:02,45,pass,Pass Complete,Dolphins,1,10,25,36,"{'Dolphins': 6, 'Raiders': 3}",11,11
+64,3,11:17,30,run,Run,Dolphins,2,7,36,39,"{'Dolphins': 6, 'Raiders': 3}",3,10
+65,3,10:47,44,pass,Pass Complete,Dolphins,3,4,39,42,"{'Dolphins': 6, 'Raiders': 3}",3,11
+66,3,10:03,37,run,Penalty (Offense),Dolphins,3,14,42,32,"{'Dolphins': 6, 'Raiders': 3}",-10,11
+67,3,09:26,54,pass,Pass Complete,Dolphins,4,9,32,37,"{'Dolphins': 6, 'Raiders': 3}",5,11
+68,3,08:32,8,punt,Punt Touchback,Dolphins,1,10,37,20,"{'Dolphins': 6, 'Raiders': 3}",0,11
+69,3,08:24,32,run,Run,Raiders,2,7,20,23,"{'Dolphins': 6, 'Raiders': 3}",3,11
+70,3,07:52,37,run,Run,Raiders,3,5,23,25,"{'Dolphins': 6, 'Raiders': 3}",2,11
+71,3,07:15,30,run,Run,Raiders,4,6,25,24,"{'Dolphins': 6, 'Raiders': 3}",-1,11
+72,3,06:45,5,punt,Punt Touchback,Raiders,1,10,24,20,"{'Dolphins': 6, 'Raiders': 3}",0,11
+73,3,06:40,9,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Dolphins': 6, 'Raiders': 3}",0,11
+74,3,06:31,39,pass,Pass Complete,Dolphins,1,10,20,32,"{'Dolphins': 6, 'Raiders': 3}",12,10
+75,3,05:52,52,pass,Pass Complete,Dolphins,2,3,32,39,"{'Dolphins': 6, 'Raiders': 3}",7,11
+76,3,05:00,6,pass,Pass Incomplete,Dolphins,3,3,39,39,"{'Dolphins': 6, 'Raiders': 3}",0,12
+77,3,04:54,35,pass,Pass Complete,Dolphins,4,1,39,41,"{'Dolphins': 6, 'Raiders': 3}",2,12
+78,3,04:19,37,run,Run,Dolphins,1,10,41,45,"{'Dolphins': 6, 'Raiders': 3}",4,12
+79,3,03:42,32,run,Run,Dolphins,2,1,45,54,"{'Dolphins': 6, 'Raiders': 3}",9,11
+80,3,03:10,8,pass,Pass Incomplete,Dolphins,3,1,54,54,"{'Dolphins': 6, 'Raiders': 3}",0,11
+81,3,03:02,48,run,Run,Dolphins,1,10,54,56,"{'Dolphins': 6, 'Raiders': 3}",2,11
+82,3,02:14,9,pass,Pass Incomplete,Dolphins,2,10,56,56,"{'Dolphins': 6, 'Raiders': 3}",0,11
+83,3,02:05,55,pass,Pass Intercepted,Dolphins,1,10,56,44,"{'Dolphins': 6, 'Raiders': 3}",0,11
+84,3,01:10,46,run,Run Fumble Lost,Raiders,1,10,44,48,"{'Dolphins': 6, 'Raiders': 3}",8,10
+85,3,00:24,39,pass,Pass Complete,Dolphins,2,10,48,48,"{'Dolphins': 6, 'Raiders': 3}",0,11
+86,4,15:00,6,pass,Pass Incomplete,Dolphins,3,10,48,48,"{'Dolphins': 6, 'Raiders': 3}",0,11
+87,4,14:54,9,pass,Pass Incomplete,Dolphins,4,10,48,48,"{'Dolphins': 6, 'Raiders': 3}",0,10
+88,4,14:45,5,punt,Punt Touchback,Dolphins,1,10,48,20,"{'Dolphins': 6, 'Raiders': 3}",0,10
+89,4,14:40,39,run,Penalty (Offense),Raiders,1,20,20,10,"{'Dolphins': 6, 'Raiders': 3}",-10,10
+90,4,14:01,50,pass,Pass Intercepted,Raiders,1,10,10,90,"{'Dolphins': 6, 'Raiders': 3}",0,11
+91,4,13:11,37,run,Run,Dolphins,2,8,90,92,"{'Dolphins': 6, 'Raiders': 3}",2,11
+92,4,12:34,35,pass,Pass Intercepted,Dolphins,1,10,92,8,"{'Dolphins': 6, 'Raiders': 3}",0,11
+93,4,11:59,36,run,Run,Raiders,2,5,8,13,"{'Dolphins': 6, 'Raiders': 3}",5,11
+94,4,11:23,36,pass,Pass Complete,Raiders,1,10,13,28,"{'Dolphins': 6, 'Raiders': 3}",15,11
+95,4,10:47,40,pass,Sack,Raiders,2,19,28,19,"{'Dolphins': 6, 'Raiders': 3}",-9,10
+96,4,10:07,38,run,Run,Raiders,3,18,19,20,"{'Dolphins': 6, 'Raiders': 3}",1,10
+97,4,09:29,34,run,Run,Raiders,4,17,20,21,"{'Dolphins': 6, 'Raiders': 3}",1,11
+98,4,08:55,6,punt,Punt Touchback,Raiders,1,10,21,20,"{'Dolphins': 6, 'Raiders': 3}",0,10
+99,4,08:49,8,pass,Penalty (Defense),Dolphins,1,5,20,25,"{'Dolphins': 6, 'Raiders': 3}",5,11
+100,4,08:41,55,pass,Pass Complete (Big Play),Dolphins,1,10,25,50,"{'Dolphins': 6, 'Raiders': 3}",25,12
+101,4,07:46,5,pass,Pass Incomplete,Dolphins,2,10,50,50,"{'Dolphins': 6, 'Raiders': 3}",0,11
+102,4,07:41,35,run,Run,Dolphins,3,2,50,58,"{'Dolphins': 6, 'Raiders': 3}",8,11
+103,4,07:06,48,run,Run,Dolphins,4,1,58,59,"{'Dolphins': 6, 'Raiders': 3}",1,11
+104,4,06:18,6,pass,Pass Incomplete,Dolphins,1,10,59,41,"{'Dolphins': 6, 'Raiders': 3}",0,22
+105,4,06:12,10,pass,Penalty (Offense),Raiders,1,20,41,31,"{'Dolphins': 6, 'Raiders': 3}",-10,11
+106,4,06:02,50,run,Run,Raiders,2,9,31,42,"{'Dolphins': 6, 'Raiders': 3}",11,11
+107,4,05:12,44,run,Run,Raiders,3,9,42,42,"{'Dolphins': 6, 'Raiders': 3}",0,11
+108,4,04:28,35,pass,Pass Complete,Raiders,4,5,42,46,"{'Dolphins': 6, 'Raiders': 3}",4,12
+109,4,03:53,5,punt,Punt Touchback,Raiders,1,10,46,20,"{'Dolphins': 6, 'Raiders': 3}",0,11
+110,4,03:48,36,run,Run,Dolphins,2,6,20,24,"{'Dolphins': 6, 'Raiders': 3}",4,11
+111,4,03:12,6,pass,Pass Incomplete,Dolphins,3,6,24,24,"{'Dolphins': 6, 'Raiders': 3}",0,12
+112,4,03:06,46,run,Run,Dolphins,4,4,24,26,"{'Dolphins': 6, 'Raiders': 3}",2,11
+113,4,02:20,8,punt,Punt Touchback,Dolphins,1,10,26,20,"{'Dolphins': 6, 'Raiders': 3}",0,11
+114,4,02:12,45,run,Run,Raiders,2,1,20,29,"{'Dolphins': 6, 'Raiders': 3}",9,10
+115,4,01:27,44,pass,Pass Complete,Raiders,1,10,29,39,"{'Dolphins': 6, 'Raiders': 3}",10,22
+116,4,00:43,39,pass,Pass Complete,Raiders,1,10,39,49,"{'Dolphins': 6, 'Raiders': 3}",10,10
+117,4,00:04,53,pass,Pass Complete,Raiders,2,3,49,56,"{'Dolphins': 6, 'Raiders': 3}",7,10

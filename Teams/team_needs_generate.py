@@ -1,6 +1,51 @@
 import pandas
 import numpy
 import Teams.generate_rosters_sheet 
+POSITIONS = ["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"]
+
+
+def position_need(pos, position_roster, team_evaluations, minmax):
+    """
+    Besoin d'une équipe à un poste : "Heavy Need" / "Need" / "No Need" / "Filled" / "No Room".
+    position_roster : joueurs de l'équipe à ce poste (colonne 'grade') ; team_evaluations : évaluations de l'équipe
+    (colonnes Position, Grade) ; minmax : roster_minimum.csv.
+    """
+    row = minmax[minmax['position'] == pos].iloc[0]
+    position_min, position_max, nb_eval = row.minimum, row.maximum, row.for_ratings
+    if position_roster.shape[0] < position_min:
+        return "Heavy Need"
+    if position_roster.shape[0] >= position_max:
+        return "No Room"
+    pos_evals = team_evaluations[team_evaluations['Position'] == pos].Grade
+    position_avg = numpy.mean(pos_evals)
+    position_best = max(pos_evals)
+    if position_roster.shape[0] > nb_eval:
+        position_roster = position_roster.sort_values('grade', ascending = False).head(nb_eval)
+    amplitude = (position_best - position_avg) / 3
+    total = 0
+    for i in range(1, position_roster.shape[0] + 1):
+        total = total + position_roster.iloc[i-1].grade * (position_roster.shape[0] + 1 - i)
+    team_position_avg = total / sum(range(1, position_roster.shape[0] + 1))
+
+    if pos in ("QB", "WR"):
+        if pos == "WR":
+            position_avg = position_avg - 2
+        if position_avg > team_position_avg:
+            return "Heavy Need"
+        if team_position_avg > position_avg + amplitude:
+            return "Filled"
+        if team_position_avg > position_avg + 0.5 * amplitude:
+            return "No Need"
+        return "Need"
+    if position_avg > team_position_avg:
+        return "Heavy Need"
+    if team_position_avg > position_avg + 2 * amplitude:
+        return "Filled"
+    if team_position_avg > position_avg + amplitude:
+        return "No Need"
+    return "Need"
+
+
 def main(initial_draft = False):
     Teams.generate_rosters_sheet.create_full_table()
     roster = pandas.read_csv("Rosters/full_roster.csv")
@@ -8,70 +53,12 @@ def main(initial_draft = False):
     teams_df = pandas.read_csv("Teams/team_info.csv", sep = ";")
     evaluations = pandas.read_csv("Teams/team_players_evaluation.csv")
     teams = list(teams_df.Team)
-    
-    position = ["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"]
-    df = pandas.DataFrame(columns = ['Team'] + position, index = teams)
+
+    df = pandas.DataFrame(columns = ['Team'] + POSITIONS, index = teams)
     for team in set(teams):
         team_evaluations = evaluations[evaluations['Team'] == team]
         team_roster = roster[roster['Team'] == team]
-        for pos  in position:
-            position_roster = team_roster[team_roster['position'] == pos]
-            position_min =  minmax[minmax['position'] == pos].minimum.values[0]
-            position_max =  minmax[minmax['position'] == pos].maximum.values[0]
-            
-            if position_roster.shape[0] < position_min:
-                df.loc[team,pos] = "Heavy Need"
-            elif position_roster.shape[0] >= position_max:
-                df.loc[team,pos] = "No Room"
-            else:
-                if initial_draft == True:
-                    position_avg = numpy.mean(team_evaluations[team_evaluations['Position'] == pos].Grade)
-                    position_max = max(team_evaluations[team_evaluations['Position'] == pos].Grade)
-                else:
-                    position_avg = numpy.mean(team_evaluations[team_evaluations['Position'] == pos].Grade)
-                    position_max = max(team_evaluations[team_evaluations['Position'] == pos].Grade)
-                nb_eval = minmax[minmax['position'] == pos].for_ratings.values[0]
-                if position_roster.shape[0] > nb_eval:
-                    position_roster = position_roster.sort_values('grade', ascending = False)
-                    position_roster = position_roster.head(nb_eval)
-                amplitude = (position_max - position_avg) /3
-                total = 0
-                for i in range(1,position_roster.shape[0]+1):
-                    total = total + position_roster.iloc[i-1].grade * (position_roster.shape[0] + 1 - i)
-                
-                
-                
-                team_position_avg = total / sum(range(1,position_roster.shape[0]+1))
-                
-                if pos == "QB":
-                    if position_avg > team_position_avg:
-                        df.loc[team,pos] = "Heavy Need"
-                    elif team_position_avg > (position_avg +  amplitude):
-                        df.loc[team,pos] = "Filled"
-                    elif team_position_avg > (position_avg +  0.5 * amplitude):
-                        df.loc[team,pos] = "No Need"
-                    else:
-                        df.loc[team,pos] = "Need"
-
-                elif pos == "WR":
-                    
-                    position_avg = position_avg - 2
-                    if position_avg > team_position_avg:
-                        df.loc[team,pos] = "Heavy Need"
-                    elif team_position_avg > (position_avg +  amplitude):
-                        df.loc[team,pos] = "Filled"
-                    elif team_position_avg > (position_avg +  0.5 * amplitude):
-                        df.loc[team,pos] = "No Need"
-                    else:
-                        df.loc[team,pos] = "Need"
-                else:
-                    if position_avg > team_position_avg:
-                        df.loc[team,pos] = "Heavy Need"
-                    elif team_position_avg > (position_avg + 2* amplitude):
-                        df.loc[team,pos] = "Filled"
-                    elif team_position_avg > (position_avg +   amplitude):
-                        df.loc[team,pos] = "No Need"
-                    else:
-                        df.loc[team,pos] = "Need"
+        for pos in POSITIONS:
+            df.loc[team, pos] = position_need(pos, team_roster[team_roster['position'] == pos], team_evaluations, minmax)
     df['Team'] = df.index
     df.to_csv("Teams/team_needs.csv")

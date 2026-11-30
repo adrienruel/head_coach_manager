@@ -2,3 +2,7 @@ credentials
 .env
 .env.*
 !.env.example
+# Parties et presets du jeu (volumineux, locaux)
+Game/presets/
+Game/backups/
+Game/save.json

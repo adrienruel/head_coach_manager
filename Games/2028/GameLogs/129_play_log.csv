@@ -1,0 +1,123 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,41,pass,Pass Complete,Titans,2,1,25,34,"{'Titans': 0, 'Buccaneers': 0}",9,11
+2,1,14:19,46,run,Run,Titans,1,10,34,37,"{'Titans': 0, 'Buccaneers': 0}",3,11
+3,1,13:33,40,run,Run,Titans,2,2,37,45,"{'Titans': 0, 'Buccaneers': 0}",8,11
+4,1,12:53,7,pass,Penalty (Defense),Titans,2,1,45,50,"{'Titans': 0, 'Buccaneers': 0}",5,11
+5,1,12:46,9,pass,Pass Incomplete,Titans,3,1,50,50,"{'Titans': 0, 'Buccaneers': 0}",0,11
+6,1,12:37,40,pass,Pass Complete,Titans,1,10,50,59,"{'Titans': 0, 'Buccaneers': 0}",9,12
+7,1,11:57,30,run,Run,Titans,2,3,59,66,"{'Titans': 0, 'Buccaneers': 0}",7,10
+8,1,11:27,37,pass,Pass Complete,Titans,1,10,66,79,"{'Titans': 0, 'Buccaneers': 0}",13,11
+9,1,10:50,35,pass,Pass Complete,Titans,2,5,79,84,"{'Titans': 0, 'Buccaneers': 0}",5,11
+10,1,10:15,9,pass,Penalty (Offense),Titans,2,15,84,74,"{'Titans': 0, 'Buccaneers': 0}",-10,11
+11,1,10:06,10,pass,Pass Incomplete,Titans,3,15,74,74,"{'Titans': 0, 'Buccaneers': 0}",0,10
+12,1,09:56,6,pass,Pass Incomplete,Titans,4,15,74,74,"{'Titans': 0, 'Buccaneers': 0}",0,11
+13,1,09:50,6,kick,Field Goal Good,Titans,1,10,74,25,"{'Titans': 3, 'Buccaneers': 0}",0,10
+14,1,09:44,42,run,Run,Buccaneers,2,2,25,33,"{'Titans': 3, 'Buccaneers': 0}",8,11
+15,1,09:02,7,pass,Pass Incomplete,Buccaneers,3,2,33,33,"{'Titans': 3, 'Buccaneers': 0}",0,11
+16,1,08:55,39,pass,Pass Complete,Buccaneers,1,10,33,43,"{'Titans': 3, 'Buccaneers': 0}",10,11
+17,1,08:16,37,run,Run,Buccaneers,2,3,43,50,"{'Titans': 3, 'Buccaneers': 0}",7,10
+18,1,07:39,40,run,Run,Buccaneers,1,10,50,54,"{'Titans': 3, 'Buccaneers': 0}",4,12
+19,1,06:59,48,pass,Pass Complete,Buccaneers,1,10,54,67,"{'Titans': 3, 'Buccaneers': 0}",13,10
+20,1,06:11,54,pass,Pass Complete,Buccaneers,1,10,67,78,"{'Titans': 3, 'Buccaneers': 0}",11,10
+21,1,05:17,41,pass,Pass Complete,Buccaneers,2,4,78,84,"{'Titans': 3, 'Buccaneers': 0}",6,10
+22,1,04:36,42,pass,Pass Complete,Buccaneers,1,10,84,25,"{'Titans': 3, 'Buccaneers': 7}",18,11
+23,1,03:54,6,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 3, 'Buccaneers': 7}",0,10
+24,1,03:48,43,run,Run,Titans,3,7,25,28,"{'Titans': 3, 'Buccaneers': 7}",3,10
+25,1,03:05,10,pass,Pass Incomplete,Titans,4,7,28,28,"{'Titans': 3, 'Buccaneers': 7}",0,11
+26,1,02:55,9,punt,Punt Touchback,Titans,1,10,28,20,"{'Titans': 3, 'Buccaneers': 7}",0,12
+27,1,02:46,40,pass,Pass Complete,Buccaneers,1,10,20,31,"{'Titans': 3, 'Buccaneers': 7}",11,11
+28,1,02:06,41,pass,Pass Complete,Buccaneers,1,10,31,43,"{'Titans': 3, 'Buccaneers': 7}",12,11
+29,1,01:25,36,pass,Pass Complete,Buccaneers,2,1,43,52,"{'Titans': 3, 'Buccaneers': 7}",9,11
+30,1,00:49,8,pass,Pass Incomplete,Buccaneers,3,1,52,52,"{'Titans': 3, 'Buccaneers': 7}",0,11
+31,1,00:41,53,pass,Pass Complete (Big Play),Buccaneers,1,10,52,91,"{'Titans': 3, 'Buccaneers': 7}",39,11
+32,2,15:00,39,run,Run,Buccaneers,2,7,91,94,"{'Titans': 3, 'Buccaneers': 7}",3,10
+33,2,14:21,34,run,Run,Buccaneers,3,4,94,97,"{'Titans': 3, 'Buccaneers': 7}",3,11
+34,2,13:47,35,pass,Pass Complete,Buccaneers,1,10,97,25,"{'Titans': 3, 'Buccaneers': 14}",11,11
+35,2,13:12,35,pass,Pass Complete,Titans,1,10,25,39,"{'Titans': 3, 'Buccaneers': 14}",14,11
+36,2,12:37,55,pass,Pass Complete,Titans,1,10,39,53,"{'Titans': 3, 'Buccaneers': 14}",14,11
+37,2,11:42,46,pass,Pass Complete,Titans,2,4,53,59,"{'Titans': 3, 'Buccaneers': 14}",6,11
+38,2,10:56,34,run,Run,Titans,3,1,59,62,"{'Titans': 3, 'Buccaneers': 14}",3,11
+39,2,10:22,38,pass,Pass Complete,Titans,1,10,62,74,"{'Titans': 3, 'Buccaneers': 14}",12,11
+40,2,09:44,50,pass,Pass Complete,Titans,1,10,74,88,"{'Titans': 3, 'Buccaneers': 14}",14,11
+41,2,08:54,35,pass,Pass Complete,Titans,1,10,88,98,"{'Titans': 3, 'Buccaneers': 14}",10,10
+42,2,08:19,44,pass,Pass Complete,Titans,1,10,98,25,"{'Titans': 10, 'Buccaneers': 14}",19,10
+43,2,07:35,41,run,Run,Buccaneers,1,10,25,35,"{'Titans': 10, 'Buccaneers': 14}",10,11
+44,2,06:54,5,pass,Pass Incomplete,Buccaneers,2,10,35,35,"{'Titans': 10, 'Buccaneers': 14}",0,10
+45,2,06:49,54,pass,Pass Complete,Buccaneers,1,10,35,51,"{'Titans': 10, 'Buccaneers': 14}",16,11
+46,2,05:55,40,run,Run,Buccaneers,2,8,51,53,"{'Titans': 10, 'Buccaneers': 14}",2,11
+47,2,05:15,46,run,Run,Buccaneers,1,10,53,61,"{'Titans': 10, 'Buccaneers': 14}",8,11
+48,2,04:29,38,pass,Pass Complete,Buccaneers,2,1,61,70,"{'Titans': 10, 'Buccaneers': 14}",9,10
+49,2,03:51,52,pass,Pass Complete,Buccaneers,1,10,70,73,"{'Titans': 10, 'Buccaneers': 14}",3,12
+50,2,02:59,46,run,Penalty (Defense),Buccaneers,1,5,73,78,"{'Titans': 10, 'Buccaneers': 14}",5,11
+51,2,02:13,41,pass,Pass Complete,Buccaneers,1,10,78,90,"{'Titans': 10, 'Buccaneers': 14}",12,11
+52,2,01:32,34,run,Run,Buccaneers,2,1,90,99,"{'Titans': 10, 'Buccaneers': 14}",9,10
+53,2,00:58,43,run,Run,Buccaneers,1,10,99,25,"{'Titans': 10, 'Buccaneers': 21}",5,12
+54,2,00:15,7,pass,Pass Incomplete,Titans,2,10,25,25,"{'Titans': 10, 'Buccaneers': 21}",0,11
+55,2,00:08,52,pass,Pass Complete,Titans,1,10,25,39,"{'Titans': 10, 'Buccaneers': 21}",14,11
+56,3,15:00,33,run,Run,Titans,2,5,39,44,"{'Titans': 10, 'Buccaneers': 21}",5,10
+57,3,14:27,36,run,Run,Titans,3,3,44,46,"{'Titans': 10, 'Buccaneers': 21}",2,11
+58,3,13:51,31,run,Run,Titans,4,1,46,48,"{'Titans': 10, 'Buccaneers': 21}",2,12
+59,3,13:20,32,run,Run,Titans,1,10,48,53,"{'Titans': 10, 'Buccaneers': 21}",5,11
+60,3,12:48,51,pass,Pass Complete,Titans,1,10,53,66,"{'Titans': 10, 'Buccaneers': 21}",13,11
+61,3,11:57,41,pass,Pass Complete,Titans,2,2,66,74,"{'Titans': 10, 'Buccaneers': 21}",8,11
+62,3,11:16,47,pass,Pass Complete,Titans,1,10,74,96,"{'Titans': 10, 'Buccaneers': 21}",22,12
+63,3,10:29,37,pass,Pass Complete,Titans,2,7,96,99,"{'Titans': 10, 'Buccaneers': 21}",3,11
+64,3,09:52,47,pass,Pass Complete,Titans,1,10,99,25,"{'Titans': 17, 'Buccaneers': 21}",15,11
+65,3,09:05,33,run,Run,Buccaneers,2,5,25,30,"{'Titans': 17, 'Buccaneers': 21}",5,11
+66,3,08:32,39,pass,Pass Complete,Buccaneers,1,10,30,49,"{'Titans': 17, 'Buccaneers': 21}",19,11
+67,3,07:53,46,pass,Pass Complete,Buccaneers,1,10,49,61,"{'Titans': 17, 'Buccaneers': 21}",12,11
+68,3,07:07,7,pass,Penalty (Defense),Buccaneers,1,5,61,66,"{'Titans': 17, 'Buccaneers': 21}",5,11
+69,3,07:00,6,pass,Pass Incomplete,Buccaneers,2,5,66,66,"{'Titans': 17, 'Buccaneers': 21}",0,11
+70,3,06:54,7,pass,Pass Incomplete,Buccaneers,3,5,66,66,"{'Titans': 17, 'Buccaneers': 21}",0,11
+71,3,06:47,5,pass,Pass Incomplete,Buccaneers,4,5,66,66,"{'Titans': 17, 'Buccaneers': 21}",0,11
+72,3,06:42,5,kick,Field Goal Good,Buccaneers,1,10,66,25,"{'Titans': 17, 'Buccaneers': 24}",0,11
+73,3,06:37,36,run,Run,Titans,2,5,25,30,"{'Titans': 17, 'Buccaneers': 24}",5,10
+74,3,06:01,6,pass,Pass Incomplete,Titans,3,5,30,30,"{'Titans': 17, 'Buccaneers': 24}",0,11
+75,3,05:55,9,pass,Pass Incomplete,Titans,4,5,30,30,"{'Titans': 17, 'Buccaneers': 24}",0,11
+76,3,05:46,7,punt,Punt Touchback,Titans,1,10,30,20,"{'Titans': 17, 'Buccaneers': 24}",0,11
+77,3,05:39,31,run,Run,Buccaneers,2,2,20,28,"{'Titans': 17, 'Buccaneers': 24}",8,11
+78,3,05:08,44,run,Penalty (Defense),Buccaneers,2,1,28,33,"{'Titans': 17, 'Buccaneers': 24}",5,11
+79,3,04:24,44,pass,Pass Complete,Buccaneers,1,10,33,37,"{'Titans': 17, 'Buccaneers': 24}",4,22
+80,3,03:40,6,pass,Pass Incomplete,Buccaneers,2,10,37,37,"{'Titans': 17, 'Buccaneers': 24}",0,11
+81,3,03:34,44,pass,Sack,Buccaneers,3,15,37,32,"{'Titans': 17, 'Buccaneers': 24}",-5,11
+82,3,02:50,9,pass,Pass Incomplete,Buccaneers,4,15,32,32,"{'Titans': 17, 'Buccaneers': 24}",0,11
+83,3,02:41,9,punt,Punt Touchback,Buccaneers,1,10,32,20,"{'Titans': 17, 'Buccaneers': 24}",0,11
+84,3,02:32,37,pass,Pass Complete,Titans,1,10,20,41,"{'Titans': 17, 'Buccaneers': 24}",21,11
+85,3,01:55,36,run,Run,Titans,2,1,41,50,"{'Titans': 17, 'Buccaneers': 24}",9,10
+86,3,01:19,50,pass,Pass Complete,Titans,1,10,50,53,"{'Titans': 17, 'Buccaneers': 24}",3,12
+87,3,00:29,38,pass,Pass Complete,Titans,2,10,53,53,"{'Titans': 17, 'Buccaneers': 24}",0,11
+88,4,15:00,46,pass,Pass Complete (Big Play),Titans,1,10,53,25,"{'Titans': 24, 'Buccaneers': 24}",50,10
+89,4,14:14,44,pass,Pass Complete,Buccaneers,1,10,25,40,"{'Titans': 24, 'Buccaneers': 24}",15,11
+90,4,13:30,6,pass,Pass Incomplete,Buccaneers,2,10,40,40,"{'Titans': 24, 'Buccaneers': 24}",0,10
+91,4,13:24,8,pass,Pass Incomplete,Buccaneers,3,10,40,40,"{'Titans': 24, 'Buccaneers': 24}",0,10
+92,4,13:16,9,pass,Pass Incomplete,Buccaneers,4,10,40,40,"{'Titans': 24, 'Buccaneers': 24}",0,11
+93,4,13:07,6,punt,Punt Touchback,Buccaneers,1,10,40,20,"{'Titans': 24, 'Buccaneers': 24}",0,11
+94,4,13:01,35,pass,Pass Complete (Big Play),Titans,1,10,20,60,"{'Titans': 24, 'Buccaneers': 24}",40,10
+95,4,12:26,8,pass,Pass Incomplete,Titans,2,10,60,60,"{'Titans': 24, 'Buccaneers': 24}",0,11
+96,4,12:18,7,pass,Pass Incomplete,Titans,3,10,60,60,"{'Titans': 24, 'Buccaneers': 24}",0,11
+97,4,12:11,41,run,Run,Titans,1,10,60,72,"{'Titans': 24, 'Buccaneers': 24}",12,11
+98,4,11:30,36,pass,Pass Complete,Titans,1,10,72,82,"{'Titans': 24, 'Buccaneers': 24}",10,11
+99,4,10:54,48,run,Run,Titans,2,8,82,84,"{'Titans': 24, 'Buccaneers': 24}",2,11
+100,4,10:06,7,pass,Pass Incomplete,Titans,3,8,84,84,"{'Titans': 24, 'Buccaneers': 24}",0,11
+101,4,09:59,46,pass,Pass Complete,Titans,4,5,84,87,"{'Titans': 24, 'Buccaneers': 24}",3,11
+102,4,09:13,6,kick,Field Goal Good,Titans,1,10,87,25,"{'Titans': 27, 'Buccaneers': 24}",0,11
+103,4,09:07,7,pass,Penalty (Offense),Buccaneers,1,20,25,15,"{'Titans': 27, 'Buccaneers': 24}",-10,11
+104,4,09:00,7,pass,Pass Incomplete,Buccaneers,2,20,15,15,"{'Titans': 27, 'Buccaneers': 24}",0,11
+105,4,08:53,38,run,Run,Buccaneers,3,16,15,19,"{'Titans': 27, 'Buccaneers': 24}",4,10
+106,4,08:15,8,pass,Penalty (Offense),Buccaneers,3,26,19,9,"{'Titans': 27, 'Buccaneers': 24}",-10,10
+107,4,08:07,36,pass,Pass Complete,Buccaneers,4,20,9,15,"{'Titans': 27, 'Buccaneers': 24}",6,11
+108,4,07:31,5,punt,Punt landed at 97,Buccaneers,1,10,15,3,"{'Titans': 27, 'Buccaneers': 24}",0,10
+109,4,07:26,45,pass,Pass Complete,Titans,2,2,3,11,"{'Titans': 27, 'Buccaneers': 24}",8,10
+110,4,06:41,7,pass,Pass Incomplete,Titans,3,2,11,11,"{'Titans': 27, 'Buccaneers': 24}",0,12
+111,4,06:34,36,run,Run,Titans,1,10,11,14,"{'Titans': 27, 'Buccaneers': 24}",3,12
+112,4,05:58,45,pass,Pass Complete,Titans,1,10,14,31,"{'Titans': 27, 'Buccaneers': 24}",17,11
+113,4,05:13,44,run,Run,Titans,2,3,31,38,"{'Titans': 27, 'Buccaneers': 24}",7,11
+114,4,04:29,8,pass,Penalty (Defense),Titans,2,1,38,43,"{'Titans': 27, 'Buccaneers': 24}",5,11
+115,4,04:21,45,run,Penalty (Defense),Titans,2,1,43,48,"{'Titans': 27, 'Buccaneers': 24}",5,11
+116,4,03:36,5,pass,Pass Incomplete,Titans,3,1,48,48,"{'Titans': 27, 'Buccaneers': 24}",0,12
+117,4,03:31,46,pass,Pass Complete,Titans,1,10,48,63,"{'Titans': 27, 'Buccaneers': 24}",15,11
+118,4,02:45,38,pass,Pass Complete,Titans,2,2,63,71,"{'Titans': 27, 'Buccaneers': 24}",8,11
+119,4,02:07,47,run,Run,Titans,1,10,71,81,"{'Titans': 27, 'Buccaneers': 24}",10,11
+120,4,01:20,45,run,Run,Titans,1,10,81,91,"{'Titans': 27, 'Buccaneers': 24}",10,11
+121,4,00:35,32,run,Run,Titans,2,4,91,97,"{'Titans': 27, 'Buccaneers': 24}",6,11
+122,4,00:03,47,pass,Pass Complete,Titans,1,10,97,25,"{'Titans': 34, 'Buccaneers': 24}",17,11

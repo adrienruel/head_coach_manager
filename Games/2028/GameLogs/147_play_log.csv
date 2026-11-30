@@ -1,0 +1,113 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete,Chargers,1,10,25,39,"{'Chargers': 0, 'Seahawks': 0}",14,11
+2,1,14:17,9,pass,Pass Incomplete,Chargers,2,10,39,39,"{'Chargers': 0, 'Seahawks': 0}",0,10
+3,1,14:08,48,run,Run,Chargers,3,8,39,41,"{'Chargers': 0, 'Seahawks': 0}",2,11
+4,1,13:20,40,run,Run,Chargers,4,4,41,45,"{'Chargers': 0, 'Seahawks': 0}",4,11
+5,1,12:40,8,punt,Punt Touchback,Chargers,1,10,45,20,"{'Chargers': 0, 'Seahawks': 0}",0,11
+6,1,12:32,50,run,Run,Seahawks,2,9,20,21,"{'Chargers': 0, 'Seahawks': 0}",1,10
+7,1,11:42,42,run,Run,Seahawks,3,7,21,23,"{'Chargers': 0, 'Seahawks': 0}",2,11
+8,1,11:00,47,pass,Pass Complete,Seahawks,1,10,23,35,"{'Chargers': 0, 'Seahawks': 0}",12,11
+9,1,10:13,10,pass,Pass Incomplete,Seahawks,2,10,35,35,"{'Chargers': 0, 'Seahawks': 0}",0,10
+10,1,10:03,7,pass,Pass Incomplete,Seahawks,3,10,35,35,"{'Chargers': 0, 'Seahawks': 0}",0,11
+11,1,09:56,33,run,Run,Seahawks,4,7,35,38,"{'Chargers': 0, 'Seahawks': 0}",3,11
+12,1,09:23,6,punt,Punt Touchback,Seahawks,1,10,38,20,"{'Chargers': 0, 'Seahawks': 0}",0,11
+13,1,09:17,39,pass,Pass Complete,Chargers,2,6,20,24,"{'Chargers': 0, 'Seahawks': 0}",4,11
+14,1,08:38,51,pass,Sack,Chargers,3,10,24,20,"{'Chargers': 0, 'Seahawks': 0}",-4,12
+15,1,07:47,34,run,Run,Chargers,4,8,20,22,"{'Chargers': 0, 'Seahawks': 0}",2,11
+16,1,07:13,6,punt,Punt Touchback,Chargers,1,10,22,20,"{'Chargers': 0, 'Seahawks': 0}",0,11
+17,1,07:07,52,pass,Pass Complete,Seahawks,2,1,20,29,"{'Chargers': 0, 'Seahawks': 0}",9,11
+18,1,06:15,32,run,Run,Seahawks,1,10,29,33,"{'Chargers': 0, 'Seahawks': 0}",4,11
+19,1,05:43,55,pass,Pass Complete,Seahawks,1,10,33,48,"{'Chargers': 0, 'Seahawks': 0}",15,11
+20,1,04:48,38,pass,Pass Complete,Seahawks,2,1,48,57,"{'Chargers': 0, 'Seahawks': 0}",9,10
+21,1,04:10,40,run,Run,Seahawks,1,10,57,64,"{'Chargers': 0, 'Seahawks': 0}",7,11
+22,1,03:30,47,pass,Pass Complete,Seahawks,2,5,64,69,"{'Chargers': 0, 'Seahawks': 0}",5,10
+23,1,02:43,41,pass,Pass Complete,Seahawks,1,10,69,81,"{'Chargers': 0, 'Seahawks': 0}",12,11
+24,1,02:02,55,pass,Pass Complete,Seahawks,1,10,81,95,"{'Chargers': 0, 'Seahawks': 0}",14,10
+25,1,01:07,44,run,Run,Seahawks,2,7,95,98,"{'Chargers': 0, 'Seahawks': 0}",3,11
+26,1,00:23,48,pass,Pass Complete (Big Play),Seahawks,1,10,98,25,"{'Chargers': 0, 'Seahawks': 7}",36,11
+27,2,15:00,51,pass,Pass Complete,Chargers,2,5,25,30,"{'Chargers': 0, 'Seahawks': 7}",5,10
+28,2,14:09,35,run,Run,Chargers,3,1,30,34,"{'Chargers': 0, 'Seahawks': 7}",4,11
+29,2,13:34,44,run,Run,Chargers,1,10,34,37,"{'Chargers': 0, 'Seahawks': 7}",3,11
+30,2,12:50,30,run,Run,Chargers,2,1,37,46,"{'Chargers': 0, 'Seahawks': 7}",9,10
+31,2,12:20,52,pass,Pass Complete,Chargers,1,10,46,55,"{'Chargers': 0, 'Seahawks': 7}",9,12
+32,2,11:28,10,pass,Pass Incomplete,Chargers,2,10,55,55,"{'Chargers': 0, 'Seahawks': 7}",0,11
+33,2,11:18,39,pass,Pass Complete,Chargers,3,3,55,62,"{'Chargers': 0, 'Seahawks': 7}",7,10
+34,2,10:39,46,run,Run,Chargers,4,1,62,64,"{'Chargers': 0, 'Seahawks': 7}",2,22
+35,2,09:53,8,pass,Pass Incomplete,Chargers,1,10,64,36,"{'Chargers': 0, 'Seahawks': 7}",0,11
+36,2,09:45,51,pass,Pass Complete,Seahawks,1,10,36,48,"{'Chargers': 0, 'Seahawks': 7}",12,11
+37,2,08:54,44,pass,Pass Complete,Seahawks,2,1,48,57,"{'Chargers': 0, 'Seahawks': 7}",9,11
+38,2,08:10,41,pass,Pass Complete,Seahawks,1,10,57,65,"{'Chargers': 0, 'Seahawks': 7}",8,11
+39,2,07:29,41,run,Run,Seahawks,2,12,65,63,"{'Chargers': 0, 'Seahawks': 7}",-2,10
+40,2,06:48,47,run,Run,Seahawks,3,4,63,71,"{'Chargers': 0, 'Seahawks': 7}",8,11
+41,2,06:01,43,run,Run,Seahawks,4,2,71,73,"{'Chargers': 0, 'Seahawks': 7}",2,12
+42,2,05:18,45,pass,Pass Complete,Seahawks,1,10,73,87,"{'Chargers': 0, 'Seahawks': 7}",14,11
+43,2,04:33,50,run,Run,Seahawks,2,3,87,94,"{'Chargers': 0, 'Seahawks': 7}",7,11
+44,2,03:43,47,pass,Pass Complete (Big Play),Seahawks,1,10,94,25,"{'Chargers': 0, 'Seahawks': 14}",46,12
+45,2,02:56,9,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 0, 'Seahawks': 14}",0,11
+46,2,02:47,39,run,Run,Chargers,3,4,25,31,"{'Chargers': 0, 'Seahawks': 14}",6,11
+47,2,02:08,43,run,Run,Chargers,1,10,31,35,"{'Chargers': 0, 'Seahawks': 14}",4,11
+48,2,01:25,53,pass,Pass Complete,Chargers,2,2,35,43,"{'Chargers': 0, 'Seahawks': 14}",8,10
+49,2,00:32,44,pass,Pass Complete (Big Play),Chargers,1,10,43,65,"{'Chargers': 0, 'Seahawks': 14}",22,11
+50,3,15:00,7,pass,Pass Incomplete,Chargers,2,10,65,65,"{'Chargers': 0, 'Seahawks': 14}",0,11
+51,3,14:53,48,run,Run,Chargers,3,8,65,67,"{'Chargers': 0, 'Seahawks': 14}",2,10
+52,3,14:05,47,pass,Pass Complete,Chargers,4,8,67,67,"{'Chargers': 0, 'Seahawks': 14}",0,11
+53,3,13:18,9,kick,Field Goal Good,Chargers,1,10,67,25,"{'Chargers': 3, 'Seahawks': 14}",0,12
+54,3,13:09,37,pass,Pass Complete,Seahawks,2,2,25,33,"{'Chargers': 3, 'Seahawks': 14}",8,11
+55,3,12:32,9,pass,Pass Incomplete,Seahawks,3,2,33,33,"{'Chargers': 3, 'Seahawks': 14}",0,12
+56,3,12:23,34,run,Run,Seahawks,4,1,33,34,"{'Chargers': 3, 'Seahawks': 14}",1,11
+57,3,11:49,30,run,Run,Seahawks,1,10,34,48,"{'Chargers': 3, 'Seahawks': 14}",14,22
+58,3,11:19,46,pass,Pass Complete,Seahawks,1,10,48,59,"{'Chargers': 3, 'Seahawks': 14}",11,11
+59,3,10:33,9,pass,Pass Incomplete,Seahawks,2,10,59,59,"{'Chargers': 3, 'Seahawks': 14}",0,11
+60,3,10:24,47,run,Run,Seahawks,3,5,59,64,"{'Chargers': 3, 'Seahawks': 14}",5,10
+61,3,09:37,37,run,Run,Seahawks,1,10,64,71,"{'Chargers': 3, 'Seahawks': 14}",7,12
+62,3,09:00,49,pass,Pass Complete,Seahawks,2,1,71,80,"{'Chargers': 3, 'Seahawks': 14}",9,11
+63,3,08:11,41,run,Run,Seahawks,3,1,80,80,"{'Chargers': 3, 'Seahawks': 14}",0,11
+64,3,07:30,31,run,Run,Seahawks,4,1,80,80,"{'Chargers': 3, 'Seahawks': 14}",0,11
+65,3,06:59,46,pass,Pass Complete (Big Play),Seahawks,1,10,80,95,"{'Chargers': 3, 'Seahawks': 14}",15,22
+66,3,06:13,33,run,Run,Seahawks,1,10,95,25,"{'Chargers': 3, 'Seahawks': 21}",6,11
+67,3,05:40,9,pass,Pass Incomplete,Chargers,2,10,25,25,"{'Chargers': 3, 'Seahawks': 21}",0,11
+68,3,05:31,6,pass,Pass Incomplete,Chargers,3,10,25,25,"{'Chargers': 3, 'Seahawks': 21}",0,11
+69,3,05:25,43,pass,Pass Complete,Chargers,4,3,25,32,"{'Chargers': 3, 'Seahawks': 21}",7,10
+70,3,04:42,9,punt,Punt Touchback,Chargers,1,10,32,20,"{'Chargers': 3, 'Seahawks': 21}",0,11
+71,3,04:33,30,run,Run,Seahawks,2,2,20,28,"{'Chargers': 3, 'Seahawks': 21}",8,10
+72,3,04:03,8,pass,Pass Incomplete,Seahawks,3,2,28,28,"{'Chargers': 3, 'Seahawks': 21}",0,11
+73,3,03:55,8,pass,Penalty (Offense),Seahawks,3,12,28,18,"{'Chargers': 3, 'Seahawks': 21}",-10,12
+74,3,03:47,47,pass,Pass Complete,Seahawks,1,10,18,32,"{'Chargers': 3, 'Seahawks': 21}",14,11
+75,3,03:00,37,run,Run,Seahawks,2,6,32,36,"{'Chargers': 3, 'Seahawks': 21}",4,10
+76,3,02:23,6,pass,Pass Incomplete,Seahawks,3,6,36,36,"{'Chargers': 3, 'Seahawks': 21}",0,11
+77,3,02:17,49,pass,Pass Complete (Big Play),Seahawks,1,10,36,67,"{'Chargers': 3, 'Seahawks': 21}",31,11
+78,3,01:28,38,run,Run,Seahawks,2,3,67,74,"{'Chargers': 3, 'Seahawks': 21}",7,11
+79,3,00:50,54,pass,Pass Complete,Seahawks,1,10,74,86,"{'Chargers': 3, 'Seahawks': 21}",12,12
+80,4,15:00,36,pass,Pass Complete,Seahawks,2,3,86,93,"{'Chargers': 3, 'Seahawks': 21}",7,11
+81,4,14:24,10,pass,Pass Incomplete,Seahawks,3,3,93,93,"{'Chargers': 3, 'Seahawks': 21}",0,22
+82,4,14:14,33,run,Run,Seahawks,1,10,93,25,"{'Chargers': 3, 'Seahawks': 28}",7,11
+83,4,13:41,35,pass,Sack,Chargers,2,15,25,20,"{'Chargers': 3, 'Seahawks': 28}",-5,11
+84,4,13:06,49,pass,Pass Complete,Chargers,3,13,20,22,"{'Chargers': 3, 'Seahawks': 28}",2,10
+85,4,12:17,8,pass,Pass Incomplete,Chargers,4,13,22,22,"{'Chargers': 3, 'Seahawks': 28}",0,11
+86,4,12:09,7,punt,Punt Touchback,Chargers,1,10,22,20,"{'Chargers': 3, 'Seahawks': 28}",0,10
+87,4,12:02,47,run,Run,Seahawks,2,7,20,23,"{'Chargers': 3, 'Seahawks': 28}",3,10
+88,4,11:15,36,run,Run,Seahawks,3,5,23,25,"{'Chargers': 3, 'Seahawks': 28}",2,12
+89,4,10:39,10,pass,Pass Incomplete,Seahawks,4,5,25,25,"{'Chargers': 3, 'Seahawks': 28}",0,11
+90,4,10:29,6,punt,Punt Touchback,Seahawks,1,10,25,20,"{'Chargers': 3, 'Seahawks': 28}",0,12
+91,4,10:23,43,pass,Pass Complete,Chargers,2,7,20,23,"{'Chargers': 3, 'Seahawks': 28}",3,11
+92,4,09:40,5,pass,Pass Incomplete,Chargers,3,7,23,23,"{'Chargers': 3, 'Seahawks': 28}",0,11
+93,4,09:35,47,run,Run,Chargers,4,7,23,23,"{'Chargers': 3, 'Seahawks': 28}",0,11
+94,4,08:48,5,punt,Punt Touchback,Chargers,1,10,23,20,"{'Chargers': 3, 'Seahawks': 28}",0,12
+95,4,08:43,42,pass,Pass Complete,Seahawks,1,10,20,31,"{'Chargers': 3, 'Seahawks': 28}",11,10
+96,4,08:01,8,pass,Pass Incomplete,Seahawks,2,10,31,31,"{'Chargers': 3, 'Seahawks': 28}",0,11
+97,4,07:53,9,pass,Pass Incomplete,Seahawks,3,10,31,31,"{'Chargers': 3, 'Seahawks': 28}",0,11
+98,4,07:44,39,run,Run,Seahawks,4,4,31,37,"{'Chargers': 3, 'Seahawks': 28}",6,11
+99,4,07:05,9,punt,Punt Touchback,Seahawks,1,10,37,20,"{'Chargers': 3, 'Seahawks': 28}",0,11
+100,4,06:56,6,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Chargers': 3, 'Seahawks': 28}",0,11
+101,4,06:50,34,run,Run,Chargers,3,4,20,26,"{'Chargers': 3, 'Seahawks': 28}",6,11
+102,4,06:16,8,pass,Pass Incomplete,Chargers,4,4,26,26,"{'Chargers': 3, 'Seahawks': 28}",0,12
+103,4,06:08,6,punt,Punt Touchback,Chargers,1,10,26,20,"{'Chargers': 3, 'Seahawks': 28}",0,12
+104,4,06:02,55,pass,Pass Complete,Seahawks,2,2,20,28,"{'Chargers': 3, 'Seahawks': 28}",8,10
+105,4,05:07,46,pass,Pass Complete,Seahawks,1,10,28,34,"{'Chargers': 3, 'Seahawks': 28}",6,11
+106,4,04:21,51,pass,Pass Complete,Seahawks,2,7,34,37,"{'Chargers': 3, 'Seahawks': 28}",3,11
+107,4,03:30,38,run,Run,Seahawks,3,1,37,43,"{'Chargers': 3, 'Seahawks': 28}",6,11
+108,4,02:52,10,pass,Penalty (Offense),Seahawks,3,11,43,33,"{'Chargers': 3, 'Seahawks': 28}",-10,12
+109,4,02:42,50,pass,Pass Complete (Big Play),Seahawks,1,10,33,69,"{'Chargers': 3, 'Seahawks': 28}",36,11
+110,4,01:52,52,pass,Pass Complete,Seahawks,2,5,69,74,"{'Chargers': 3, 'Seahawks': 28}",5,11
+111,4,01:00,34,run,Run,Seahawks,1,10,74,85,"{'Chargers': 3, 'Seahawks': 28}",11,11
+112,4,00:26,37,pass,Sack,Seahawks,2,15,85,80,"{'Chargers': 3, 'Seahawks': 28}",-5,10

@@ -1,0 +1,119 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete,Cardinals,2,9,25,26,"{'Cardinals': 0, 'Raiders': 0}",1,11
+2,1,14:17,34,run,Run,Cardinals,3,5,26,30,"{'Cardinals': 0, 'Raiders': 0}",4,11
+3,1,13:43,37,run,Run,Cardinals,4,6,30,29,"{'Cardinals': 0, 'Raiders': 0}",-1,11
+4,1,13:06,7,punt,Punt landed at 97,Cardinals,1,10,29,3,"{'Cardinals': 0, 'Raiders': 0}",0,11
+5,1,12:59,38,pass,Pass Complete,Raiders,2,1,3,12,"{'Cardinals': 0, 'Raiders': 0}",9,10
+6,1,12:21,49,pass,Pass Complete,Raiders,1,10,12,24,"{'Cardinals': 0, 'Raiders': 0}",12,12
+7,1,11:32,48,pass,Pass Complete,Raiders,2,10,24,24,"{'Cardinals': 0, 'Raiders': 0}",0,10
+8,1,10:44,45,pass,Pass Complete,Raiders,3,9,24,25,"{'Cardinals': 0, 'Raiders': 0}",1,10
+9,1,09:59,30,run,Run,Raiders,4,3,25,31,"{'Cardinals': 0, 'Raiders': 0}",6,11
+10,1,09:29,5,punt,Punt Touchback,Raiders,1,10,31,20,"{'Cardinals': 0, 'Raiders': 0}",0,11
+11,1,09:24,36,pass,Pass Complete (Big Play),Cardinals,1,10,20,73,"{'Cardinals': 0, 'Raiders': 0}",53,11
+12,1,08:48,43,run,Run,Cardinals,2,6,73,77,"{'Cardinals': 0, 'Raiders': 0}",4,10
+13,1,08:05,31,run,Run,Cardinals,3,2,77,81,"{'Cardinals': 0, 'Raiders': 0}",4,12
+14,1,07:34,8,pass,Penalty (Offense),Cardinals,3,12,81,71,"{'Cardinals': 0, 'Raiders': 0}",-10,11
+15,1,07:26,6,pass,Pass Incomplete,Cardinals,4,12,71,71,"{'Cardinals': 0, 'Raiders': 0}",0,11
+16,1,07:20,10,kick,Field Goal Missed,Cardinals,1,10,71,25,"{'Cardinals': 0, 'Raiders': 0}",0,11
+17,1,07:10,41,pass,Pass Complete,Raiders,2,2,25,33,"{'Cardinals': 0, 'Raiders': 0}",8,11
+18,1,06:29,7,pass,Pass Incomplete,Raiders,3,2,33,33,"{'Cardinals': 0, 'Raiders': 0}",0,12
+19,1,06:22,50,pass,Pass Complete,Raiders,1,10,33,38,"{'Cardinals': 0, 'Raiders': 0}",5,11
+20,1,05:32,41,pass,Pass Complete (Big Play),Raiders,1,10,38,63,"{'Cardinals': 0, 'Raiders': 0}",25,11
+21,1,04:51,7,pass,Pass Incomplete,Raiders,2,10,63,63,"{'Cardinals': 0, 'Raiders': 0}",0,11
+22,1,04:44,45,run,Run,Raiders,3,2,63,71,"{'Cardinals': 0, 'Raiders': 0}",8,11
+23,1,03:59,37,pass,Pass Complete (Big Play),Raiders,1,10,71,94,"{'Cardinals': 0, 'Raiders': 0}",23,11
+24,1,03:22,34,run,Run,Raiders,2,5,94,99,"{'Cardinals': 0, 'Raiders': 0}",5,11
+25,1,02:48,5,pass,Pass Incomplete,Raiders,3,5,99,99,"{'Cardinals': 0, 'Raiders': 0}",0,12
+26,1,02:43,36,pass,Pass Complete,Raiders,1,10,99,25,"{'Cardinals': 0, 'Raiders': 7}",11,11
+27,1,02:07,39,run,Penalty (Offense),Cardinals,1,20,25,15,"{'Cardinals': 0, 'Raiders': 7}",-10,10
+28,1,01:28,5,pass,Pass Incomplete,Cardinals,2,20,15,15,"{'Cardinals': 0, 'Raiders': 7}",0,11
+29,1,01:23,46,pass,Pass Complete (Big Play),Cardinals,1,10,15,36,"{'Cardinals': 0, 'Raiders': 7}",21,11
+30,1,00:37,36,pass,Pass Complete,Cardinals,1,10,36,46,"{'Cardinals': 0, 'Raiders': 7}",10,11
+31,1,00:01,32,run,Run,Cardinals,2,3,46,53,"{'Cardinals': 0, 'Raiders': 7}",7,10
+32,2,15:00,10,pass,Pass Incomplete,Cardinals,3,3,53,53,"{'Cardinals': 0, 'Raiders': 7}",0,12
+33,2,14:50,34,run,Run,Cardinals,1,10,53,57,"{'Cardinals': 0, 'Raiders': 7}",4,11
+34,2,14:16,47,pass,Pass Complete,Cardinals,2,4,57,63,"{'Cardinals': 0, 'Raiders': 7}",6,10
+35,2,13:29,46,run,Run,Cardinals,3,4,63,63,"{'Cardinals': 0, 'Raiders': 7}",0,11
+36,2,12:43,40,run,Run,Cardinals,1,10,63,67,"{'Cardinals': 0, 'Raiders': 7}",4,11
+37,2,12:03,31,run,Run,Cardinals,2,3,67,74,"{'Cardinals': 0, 'Raiders': 7}",7,10
+38,2,11:32,46,pass,Pass Complete,Cardinals,1,10,74,77,"{'Cardinals': 0, 'Raiders': 7}",3,11
+39,2,10:46,44,pass,Pass Complete,Cardinals,2,10,77,77,"{'Cardinals': 0, 'Raiders': 7}",0,10
+40,2,10:02,49,pass,Pass Complete (Big Play),Cardinals,1,10,77,25,"{'Cardinals': 7, 'Raiders': 7}",34,10
+41,2,09:13,10,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Cardinals': 7, 'Raiders': 7}",0,11
+42,2,09:03,34,run,Penalty (Offense),Raiders,2,20,25,15,"{'Cardinals': 7, 'Raiders': 7}",-10,11
+43,2,08:29,35,pass,Pass Complete,Raiders,3,11,15,24,"{'Cardinals': 7, 'Raiders': 7}",9,10
+44,2,07:54,7,pass,Pass Incomplete,Raiders,4,11,24,24,"{'Cardinals': 7, 'Raiders': 7}",0,11
+45,2,07:47,6,punt,Punt Touchback,Raiders,1,10,24,20,"{'Cardinals': 7, 'Raiders': 7}",0,11
+46,2,07:41,42,run,Run,Cardinals,2,10,20,20,"{'Cardinals': 7, 'Raiders': 7}",0,11
+47,2,06:59,54,pass,Pass Complete,Cardinals,1,10,20,38,"{'Cardinals': 7, 'Raiders': 7}",18,11
+48,2,06:05,6,pass,Pass Incomplete,Cardinals,2,10,38,38,"{'Cardinals': 7, 'Raiders': 7}",0,11
+49,2,05:59,48,pass,Pass Complete,Cardinals,3,3,38,45,"{'Cardinals': 7, 'Raiders': 7}",7,10
+50,2,05:11,52,pass,Pass Complete,Cardinals,1,10,45,53,"{'Cardinals': 7, 'Raiders': 7}",8,11
+51,2,04:19,44,pass,Pass Complete,Cardinals,2,3,53,60,"{'Cardinals': 7, 'Raiders': 7}",7,11
+52,2,03:35,47,run,Run,Cardinals,1,10,60,69,"{'Cardinals': 7, 'Raiders': 7}",9,12
+53,2,02:48,9,pass,Pass Incomplete,Cardinals,2,10,69,69,"{'Cardinals': 7, 'Raiders': 7}",0,11
+54,2,02:39,46,run,Run,Cardinals,3,5,69,74,"{'Cardinals': 7, 'Raiders': 7}",5,10
+55,2,01:53,50,run,Run,Cardinals,4,1,74,78,"{'Cardinals': 7, 'Raiders': 7}",4,11
+56,2,01:03,34,run,Run,Cardinals,1,10,78,84,"{'Cardinals': 7, 'Raiders': 7}",6,11
+57,2,00:29,55,pass,Pass Complete,Cardinals,1,10,84,99,"{'Cardinals': 7, 'Raiders': 7}",15,11
+58,3,15:00,46,pass,Pass Complete,Cardinals,1,10,99,25,"{'Cardinals': 14, 'Raiders': 7}",17,10
+59,3,14:14,33,run,Run,Raiders,2,1,25,34,"{'Cardinals': 14, 'Raiders': 7}",9,10
+60,3,13:41,49,run,Run,Raiders,3,2,34,33,"{'Cardinals': 14, 'Raiders': 7}",-1,12
+61,3,12:52,43,run,Run,Raiders,1,10,33,38,"{'Cardinals': 14, 'Raiders': 7}",5,11
+62,3,12:09,39,run,Run,Raiders,2,9,38,39,"{'Cardinals': 14, 'Raiders': 7}",1,11
+63,3,11:30,5,pass,Pass Incomplete,Raiders,3,9,39,39,"{'Cardinals': 14, 'Raiders': 7}",0,11
+64,3,11:25,40,run,Run,Raiders,4,4,39,44,"{'Cardinals': 14, 'Raiders': 7}",5,11
+65,3,10:45,7,punt,Punt Touchback,Raiders,1,10,44,20,"{'Cardinals': 14, 'Raiders': 7}",0,11
+66,3,10:38,39,pass,Pass Complete,Cardinals,1,10,20,30,"{'Cardinals': 14, 'Raiders': 7}",10,11
+67,3,09:59,39,pass,Pass Complete,Cardinals,2,2,30,38,"{'Cardinals': 14, 'Raiders': 7}",8,10
+68,3,09:20,51,pass,Pass Complete (Big Play),Cardinals,1,10,38,68,"{'Cardinals': 14, 'Raiders': 7}",30,22
+69,3,08:29,38,run,Penalty (Offense),Cardinals,1,20,68,58,"{'Cardinals': 14, 'Raiders': 7}",-10,11
+70,3,07:51,38,pass,Pass Complete,Cardinals,2,5,58,73,"{'Cardinals': 14, 'Raiders': 7}",15,11
+71,3,07:13,35,run,Run,Cardinals,1,10,73,81,"{'Cardinals': 14, 'Raiders': 7}",8,11
+72,3,06:38,47,run,Run,Cardinals,2,3,81,88,"{'Cardinals': 14, 'Raiders': 7}",7,11
+73,3,05:51,31,run,Run,Cardinals,1,10,88,95,"{'Cardinals': 14, 'Raiders': 7}",7,11
+74,3,05:20,37,run,Run,Cardinals,1,10,95,25,"{'Cardinals': 21, 'Raiders': 7}",7,11
+75,3,04:43,6,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Cardinals': 21, 'Raiders': 7}",0,10
+76,3,04:37,43,run,Run,Raiders,3,7,25,28,"{'Cardinals': 21, 'Raiders': 7}",3,11
+77,3,03:54,36,pass,Pass Complete,Raiders,1,10,28,38,"{'Cardinals': 21, 'Raiders': 7}",10,11
+78,3,03:18,43,pass,Pass Complete (Big Play),Raiders,1,10,38,67,"{'Cardinals': 21, 'Raiders': 7}",29,10
+79,3,02:35,5,pass,Pass Incomplete,Raiders,2,10,67,67,"{'Cardinals': 21, 'Raiders': 7}",0,11
+80,3,02:30,9,pass,Pass Incomplete,Raiders,3,10,67,67,"{'Cardinals': 21, 'Raiders': 7}",0,11
+81,3,02:21,38,run,Run,Raiders,4,9,67,68,"{'Cardinals': 21, 'Raiders': 7}",1,11
+82,3,01:43,6,kick,Field Goal Good,Raiders,1,10,68,25,"{'Cardinals': 21, 'Raiders': 10}",0,11
+83,3,01:37,40,run,Run,Cardinals,2,10,25,25,"{'Cardinals': 21, 'Raiders': 10}",0,10
+84,3,00:57,41,run,Run,Cardinals,3,3,25,32,"{'Cardinals': 21, 'Raiders': 10}",7,10
+85,3,00:16,37,pass,Pass Complete,Cardinals,1,10,32,41,"{'Cardinals': 21, 'Raiders': 10}",9,12
+86,4,15:00,45,pass,Pass Complete,Cardinals,2,1,41,50,"{'Cardinals': 21, 'Raiders': 10}",9,10
+87,4,14:15,47,run,Run Fumble Lost,Cardinals,1,10,50,41,"{'Cardinals': 21, 'Raiders': 10}",9,11
+88,4,13:28,7,pass,Pass Incomplete,Raiders,2,10,41,41,"{'Cardinals': 21, 'Raiders': 10}",0,11
+89,4,13:21,43,run,Penalty (Defense),Raiders,2,5,41,46,"{'Cardinals': 21, 'Raiders': 10}",5,10
+90,4,12:38,45,pass,Pass Complete,Raiders,3,3,46,48,"{'Cardinals': 21, 'Raiders': 10}",2,12
+91,4,11:53,34,run,Run,Raiders,1,10,48,51,"{'Cardinals': 21, 'Raiders': 10}",3,11
+92,4,11:19,37,pass,Pass Complete,Raiders,1,10,51,64,"{'Cardinals': 21, 'Raiders': 10}",13,11
+93,4,10:42,9,pass,Pass Incomplete,Raiders,2,10,64,64,"{'Cardinals': 21, 'Raiders': 10}",0,10
+94,4,10:33,31,run,Run,Raiders,3,6,64,68,"{'Cardinals': 21, 'Raiders': 10}",4,10
+95,4,10:02,6,pass,Pass Incomplete,Raiders,4,6,68,68,"{'Cardinals': 21, 'Raiders': 10}",0,12
+96,4,09:56,10,kick,Field Goal Good,Raiders,1,10,68,25,"{'Cardinals': 21, 'Raiders': 13}",0,12
+97,4,09:46,31,run,Run,Cardinals,2,4,25,31,"{'Cardinals': 21, 'Raiders': 13}",6,10
+98,4,09:15,6,pass,Penalty (Offense),Cardinals,2,14,31,21,"{'Cardinals': 21, 'Raiders': 13}",-10,11
+99,4,09:09,9,pass,Penalty (Defense),Cardinals,2,9,21,26,"{'Cardinals': 21, 'Raiders': 13}",5,11
+100,4,09:00,38,pass,Pass Complete,Cardinals,3,5,26,30,"{'Cardinals': 21, 'Raiders': 13}",4,11
+101,4,08:22,33,run,Run,Cardinals,1,10,30,38,"{'Cardinals': 21, 'Raiders': 13}",8,12
+102,4,07:49,8,pass,Pass Incomplete,Cardinals,2,10,38,38,"{'Cardinals': 21, 'Raiders': 13}",0,11
+103,4,07:41,31,run,Run,Cardinals,3,7,38,41,"{'Cardinals': 21, 'Raiders': 13}",3,10
+104,4,07:10,35,run,Run,Cardinals,1,10,41,48,"{'Cardinals': 21, 'Raiders': 13}",7,12
+105,4,06:35,38,run,Run,Cardinals,2,3,48,55,"{'Cardinals': 21, 'Raiders': 13}",7,10
+106,4,05:57,8,pass,Pass Incomplete,Cardinals,3,3,55,55,"{'Cardinals': 21, 'Raiders': 13}",0,22
+107,4,05:49,31,run,Run,Cardinals,1,10,55,65,"{'Cardinals': 21, 'Raiders': 13}",10,11
+108,4,05:18,42,pass,Pass Complete (Big Play),Cardinals,1,10,65,98,"{'Cardinals': 21, 'Raiders': 13}",33,11
+109,4,04:36,50,run,Run,Cardinals,1,10,98,25,"{'Cardinals': 28, 'Raiders': 13}",9,11
+110,4,03:46,30,run,Run,Raiders,1,10,25,38,"{'Cardinals': 28, 'Raiders': 13}",13,10
+111,4,03:16,48,pass,Pass Complete,Raiders,2,4,38,44,"{'Cardinals': 28, 'Raiders': 13}",6,10
+112,4,02:28,35,run,Run,Raiders,1,10,44,48,"{'Cardinals': 28, 'Raiders': 13}",4,12
+113,4,01:53,9,pass,Pass Incomplete,Raiders,2,10,48,48,"{'Cardinals': 28, 'Raiders': 13}",0,11
+114,4,01:44,6,pass,Pass Incomplete,Raiders,3,10,48,48,"{'Cardinals': 28, 'Raiders': 13}",0,11
+115,4,01:38,6,pass,Pass Incomplete,Raiders,4,10,48,48,"{'Cardinals': 28, 'Raiders': 13}",0,11
+116,4,01:32,7,punt,Punt Touchback,Raiders,1,10,48,20,"{'Cardinals': 28, 'Raiders': 13}",0,10
+117,4,01:25,44,pass,Pass Complete,Cardinals,2,4,20,26,"{'Cardinals': 28, 'Raiders': 13}",6,11
+118,4,00:41,43,pass,Pass Complete,Cardinals,1,10,26,41,"{'Cardinals': 28, 'Raiders': 13}",15,11

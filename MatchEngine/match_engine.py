@@ -17,8 +17,8 @@ class Config:
     """Configuration centralisée pour le simulateur"""
     
     # Chemins des fichiers
-    ROSTER_PATH = r"c:/Users/adrie/OneDrive/Bureau/draft/Rosters/full_roster.csv"
-    PLAYERS_PATH = r"c:/Users/adrie/OneDrive/Bureau/draft/Players/all_players_ratings.csv"
+    ROSTER_PATH = "Rosters/full_roster.csv"
+    PLAYERS_PATH = "Players/all_players_ratings.csv"
     
     # Configurations de personnel
     PERSONNEL_CONFIGS = {
@@ -59,6 +59,22 @@ class Config:
         "run": ["block_shedding", "tackle", "strength", "run_block_strength"]
     }
     
+    # Calibrage sur la NFL (par équipe et par match : ~24 courses à 4,3 yards, ~35 passes à 65 % de réussite et ~11 yards par
+    # passe complétée). L'avantage brut d'une unité est recentré sur la moyenne de la ligue (mesurée sur 40 matchs) :
+    # sans cela les courses rapportaient ~12 yards et les passes ~4 (les notes de passe/course ne sont pas à la même échelle).
+    ADVANTAGE_CENTER = {"run": 11.64, "pass": -21.75}
+    RUN_BASE_YARDS = 5.5
+    RUN_ADVANTAGE_SLOPE = 0.30
+    PASS_BASE_COMPLETION = 0.66
+    PASS_COMPLETION_SLOPE = 0.012
+    PASS_BASE_YARDS = 9.6
+    PASS_YARDS_SLOPE = 0.35
+    # Événements : sacks (~6,5 % des dos de passe), interceptions (~2,3 %), fumbles perdus (~0,7 % des courses), pénalités (~6 %)
+    SACK_RATE, SACK_SLOPE = 0.065, -0.002
+    INTERCEPTION_SHARE = 0.07            # part des passes non complétées interceptées
+    FUMBLE_LOST_RATE = 0.012
+    PENALTY_RATE = 0.05
+
     # Positions par unité
     OFFENSIVE_POSITIONS = ["QB", "RB", "WR", "TE", "OL"]
     DEFENSIVE_POSITIONS = ["DL", "LB", "CB", "S"]
@@ -74,19 +90,31 @@ class DataLoader:
     
     _roster_cache = None
     _players_cache = None
-    
+    _depth_cache = None
+    DEPTH_PATH = "Rosters/depth_chart.csv"
+
+    @classmethod
+    def load_depth(cls) -> pd.DataFrame:
+        """Composition choisie par un entraîneur humain (équipe, poste, rang, joueur) ; vide si aucune."""
+        if cls._depth_cache is None:
+            import os
+            cls._depth_cache = pd.read_csv(cls.DEPTH_PATH) if os.path.exists(cls.DEPTH_PATH) else                 pd.DataFrame(columns=["team", "position", "rank", "player_id"])
+        return cls._depth_cache
+
     @classmethod
     def load_roster(cls) -> pd.DataFrame:
         """Charge le roster avec mise en cache"""
         if cls._roster_cache is None:
-            cls._roster_cache = pd.read_csv(Config.ROSTER_PATH)
+            from Players import spread
+            cls._roster_cache = spread.engine_frame(pd.read_csv(Config.ROSTER_PATH))   # le moteur reste calé sur l'ancienne échelle
         return cls._roster_cache
     
     @classmethod
     def load_players(cls) -> pd.DataFrame:
         """Charge les données des joueurs avec mise en cache"""
         if cls._players_cache is None:
-            cls._players_cache = pd.read_csv(Config.PLAYERS_PATH)
+            from Players import spread
+            cls._players_cache = spread.engine_frame(pd.read_csv(Config.PLAYERS_PATH))
         return cls._players_cache
     
     @classmethod
@@ -94,6 +122,7 @@ class DataLoader:
         """Vide le cache des données"""
         cls._roster_cache = None
         cls._players_cache = None
+        cls._depth_cache = None
 
 
 # ========================================
@@ -103,6 +132,30 @@ class DataLoader:
 class TeamGrader:
     """Calcul des notes d'équipe basées sur les joueurs"""
     
+    @staticmethod
+    def get_on_field_rows(team: str, offense: bool = True, personnel: int = 11) -> pd.DataFrame:
+        """Lignes (avec player_id, poste, attributs) des meilleurs joueurs sur le terrain pour une équipe."""
+        ratings = DataLoader.load_roster()
+        team_players = ratings[ratings["Team"] == team].sort_values('grade', ascending=False)
+        positions_needed = Config.PERSONNEL_CONFIGS.get(personnel, Config.PERSONNEL_CONFIGS[11])
+        positions = Config.OFFENSIVE_POSITIONS if offense else Config.DEFENSIVE_POSITIONS
+        depth = DataLoader.load_depth()
+        depth = depth[depth["team"] == team]
+        selected = []
+        for position in positions:
+            count = positions_needed.get(position, 0)
+            if count <= 0:
+                continue
+            at_position = team_players[team_players["position"] == position]
+            order = depth[depth["position"] == position].sort_values("rank")["player_id"].tolist()
+            if order:                                    # composition choisie : les joueurs listés d'abord, dans l'ordre
+                rank = {pid: i for i, pid in enumerate(order)}
+                at_position = at_position.assign(_rank=at_position["player_id"].map(rank).fillna(10_000))                     .sort_values(["_rank", "grade"], ascending=[True, False]).drop(columns="_rank")
+                selected.append(at_position.head(count))
+            else:
+                selected.append(at_position.nlargest(count, 'grade'))
+        return pd.concat(selected) if selected else team_players.head(0)
+
     @staticmethod
     def get_on_field_players(team: str, offense: bool = True, personnel: int = 11) -> List[str]:
         """
@@ -258,6 +311,13 @@ class MatchEngine:
         
         # Log des jeux
         self.play_log = []
+
+        # Les effectifs ne changent pas pendant un match : on ne calcule qu'une fois la composition et la note de chaque unité
+        self._field_cache = {}
+        self._grade_cache = {}
+        self._rng = random.Random()          # tirages des statistiques individuelles, sans toucher au déroulement du match
+        self.stats = {}                      # player_id -> compteurs
+        self._last_punt_distance = 0
     
     # ========================================
     # GESTION DU TEMPS
@@ -276,7 +336,7 @@ class MatchEngine:
             time_elapsed = random.randint(5, 10)
         elif play_type == 'run':
             time_elapsed = random.randint(30, 50)
-        elif 'Incomplete' in result:
+        elif 'Incomplete' in result or 'Penalty' in result:
             time_elapsed = random.randint(5, 10)
         else:
             time_elapsed = random.randint(35, 55)
@@ -336,6 +396,19 @@ class MatchEngine:
             # Distance moyenne : principalement 11, parfois 12
             return random.choices([11, 12], weights=[0.8, 0.2])[0]
     
+    def _field(self, team: str, offense: bool, personnel: int) -> pd.DataFrame:
+        key = (team, offense, personnel)
+        if key not in self._field_cache:
+            self._field_cache[key] = TeamGrader.get_on_field_rows(team, offense, personnel)
+        return self._field_cache[key]
+
+    def _unit_grade(self, team: str, offense: bool, personnel: int, play_type: str) -> float:
+        key = (team, offense, personnel, play_type)
+        if key not in self._grade_cache:
+            names = self._field(team, offense, personnel)["name"].tolist()
+            self._grade_cache[key] = TeamGrader.get_team_grade(names, offense=offense, play_type=play_type)[0]
+        return self._grade_cache[key]
+
     def calculate_offense_advantage(self, play_type: str, personnel: int = 11) -> float:
         """
         Calcule l'avantage offensif basé sur les joueurs sur le terrain
@@ -350,13 +423,9 @@ class MatchEngine:
         offense = self.possession
         defense = self.team1 if self.possession == self.team2 else self.team2
         
-        # Récupération des joueurs sur le terrain
-        off_players = TeamGrader.get_on_field_players(offense.name, offense=True, personnel=personnel)
-        def_players = TeamGrader.get_on_field_players(defense.name, offense=False, personnel=personnel)
-        
-        # Calcul des grades spécifiques au type de jeu
-        off_grade, _ = TeamGrader.get_team_grade(off_players, offense=True, play_type=play_type)
-        def_grade, _ = TeamGrader.get_team_grade(def_players, offense=False, play_type=play_type)
+        # Calcul des grades spécifiques au type de jeu (mis en cache : mêmes joueurs sur tout le match)
+        off_grade = self._unit_grade(offense.name, True, personnel, play_type)
+        def_grade = self._unit_grade(defense.name, False, personnel, play_type)
         
         # Normalisation : les grades sont déjà pondérés, on les ramène à une échelle comparable
         # Typiquement les grades pondérés sont entre 0 et ~40, on les normalise
@@ -364,7 +433,8 @@ class MatchEngine:
         def_grade = def_grade if not np.isnan(def_grade) else 5
         
         # Équilibre: La défense compte 68% + bonus offense (+1.5)
-        return (off_grade - (def_grade * 0.68)) / 2 + 1.5
+        raw = (off_grade - (def_grade * 0.68)) / 2 + 1.5
+        return raw - Config.ADVANTAGE_CENTER.get(play_type, 0.0)
     
     # ========================================
     # SIMULATION DES JEUX
@@ -372,18 +442,23 @@ class MatchEngine:
     
     def simulate_run_play(self, off_advantage: float) -> Tuple[int, str]:
         """Simule un jeu de course"""
-        base_yards = 4.8 + off_advantage * 0.65  # Augmenté de 4.7 à 4.8
+        base_yards = Config.RUN_BASE_YARDS + off_advantage * Config.RUN_ADVANTAGE_SLOPE
         yards_gained = int(random.gauss(base_yards, 3.3))  # Variance augmentée de 3.2 à 3.3
         yards_gained = max(-2, yards_gained)
+        if random.random() < Config.FUMBLE_LOST_RATE:
+            return yards_gained, 'Run Fumble Lost'
         return yards_gained, 'Run'
     
     def simulate_pass_play(self, off_advantage: float) -> Tuple[int, str]:
         """Simule un jeu de passe"""
-        completion_rate = 0.60 + (off_advantage * 0.02)
+        sack_rate = max(0.02, min(0.12, Config.SACK_RATE + off_advantage * Config.SACK_SLOPE))
+        if random.random() < sack_rate:
+            return -random.randint(3, 9), 'Sack'
+        completion_rate = Config.PASS_BASE_COMPLETION + (off_advantage * Config.PASS_COMPLETION_SLOPE)
         completion_rate = max(0.45, min(0.80, completion_rate))
         
         if random.random() < completion_rate:
-            base_yards = 7.5 + off_advantage * 0.6
+            base_yards = Config.PASS_BASE_YARDS + off_advantage * Config.PASS_YARDS_SLOPE
             yards_gained = int(random.gauss(base_yards, 5))
             yards_gained = max(0, yards_gained)
             
@@ -393,6 +468,8 @@ class MatchEngine:
                 return yards_gained, 'Pass Complete (Big Play)'
             else:
                 return yards_gained, 'Pass Complete'
+        elif random.random() < Config.INTERCEPTION_SHARE - off_advantage * 0.002:
+            return 0, 'Pass Intercepted'
         else:
             return 0, 'Pass Incomplete'
     
@@ -441,6 +518,7 @@ class MatchEngine:
         
         mean_distance = punt_power
         actual_distance = int(random.gauss(mean_distance, max(1, (100 - punt_accuracy) / 5)))
+        self._last_punt_distance = actual_distance
         landing_yardline = self.yardline + actual_distance
         
         if landing_yardline > 100:
@@ -448,6 +526,84 @@ class MatchEngine:
         else:
             return f'Punt landed at {landing_yardline}', 100 - landing_yardline
     
+    # ========================================
+    # STATISTIQUES INDIVIDUELLES
+    # ========================================
+
+    STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td",
+                   "targets", "rec", "rec_yds", "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
+
+    def _bump(self, row, **amounts):
+        entry = self.stats.setdefault(row["player_id"], {"team": row["Team"], "name": row["name"], "position": row["position"],
+                                                          **{k: 0 for k in self.STAT_FIELDS}})
+        for key, value in amounts.items():
+            entry[key] += value
+
+    def _pick(self, rows: pd.DataFrame, weight_col: Tuple[str, ...]):
+        """Tire un joueur parmi `rows` avec une probabilité proportionnelle à (moyenne des attributs)^2."""
+        if rows.empty:
+            return None
+        weights = (rows[list(weight_col)].fillna(10).mean(axis=1).clip(lower=1) ** 2).tolist()
+        return rows.iloc[self._rng.choices(range(len(rows)), weights=weights)[0]]
+
+    def _credit(self, play_type: str, result: str, yards: int, start_yardline: int, personnel: int,
+                offense: Team, defense: Team, touchdown: bool):
+        """Attribue le jeu : passeur, receveur ou porteur, plaqueur. N'influence pas le déroulement du match."""
+        off = self._field(offense.name, True, personnel)
+        dfn = self._field(defense.name, False, personnel)
+        credited = min(yards, 100 - start_yardline)                  # une action ne rapporte pas de yards après l'en-but
+        if result == 'Sack':
+            rusher = self._pick(dfn[dfn["position"].isin(["DL", "LB"])], ("pass_rush_technique", "pass_rush_strength"))
+            if rusher is not None:
+                self._bump(rusher, sacks=1)
+            return
+        if result == 'Pass Intercepted':
+            qb = self._pick(off[off["position"] == "QB"], ("accuracy",))
+            if qb is not None:
+                self._bump(qb, pass_att=1, int_thrown=1)
+            taker = self._pick(dfn[dfn["position"].isin(["CB", "S", "LB"])], ("zone_coverage", "man_coverage"))
+            if taker is not None:
+                self._bump(taker, ints=1)
+            return
+        tackler = self._pick(dfn[dfn["position"].isin(["LB", "S", "DL", "CB"])], ("tackle",))
+        if play_type == 'run':
+            runner = self._pick(off[off["position"] == "RB"], ("speed", "vision", "trucking"))
+            if runner is None:
+                runner = self._pick(off[off["position"].isin(["QB", "WR"])], ("speed",))
+            if runner is not None:
+                self._bump(runner, rush_att=1, rush_yds=credited, rush_td=int(touchdown), fumbles_lost=int('Fumble' in result))
+        elif play_type == 'pass':
+            qb = self._pick(off[off["position"] == "QB"], ("accuracy",))
+            target = self._pick(off[off["position"].isin(["WR", "TE", "RB"])], ("route running", "catching"))
+            complete = 'Complete' in result
+            if qb is not None:
+                self._bump(qb, pass_att=1, pass_cmp=int(complete), pass_yds=credited if complete else 0, pass_td=int(complete and touchdown))
+            if target is not None:
+                self._bump(target, targets=1, rec=int(complete), rec_yds=credited if complete else 0, rec_td=int(complete and touchdown))
+        else:
+            return
+        if tackler is not None and not touchdown:
+            self._bump(tackler, tackles=1, tfl=int(credited < 0))
+
+    def _credit_kick(self, play_type: str, result: str, distance: int, offense: Team):
+        rows = self._field(offense.name, True, 11)
+        roster = DataLoader.load_roster()
+        team_rows = roster[roster["Team"] == offense.name]
+        wanted = "K" if play_type == "kick" else "P"
+        pool = team_rows[team_rows["position"] == wanted]
+        if pool.empty:
+            return
+        player = pool.nlargest(1, "grade").iloc[0]
+        if play_type == "kick":
+            self._bump(player, fga=1, fgm=int('Good' in result))
+        else:
+            self._bump(player, punts=1, punt_yds=distance)
+
+    def player_stats(self) -> pd.DataFrame:
+        """Statistiques du match, une ligne par joueur ayant été impliqué dans au moins une action."""
+        rows = [{"player_id": pid, **vals} for pid, vals in self.stats.items()]
+        return pd.DataFrame(rows, columns=["player_id", "team", "name", "position"] + self.STAT_FIELDS)
+
     def simulate_play(self):
         """Simule un jeu complet"""
         play_id = len(self.play_log) + 1
@@ -465,6 +621,18 @@ class MatchEngine:
         yards_gained = 0
         result = ''
         
+        # Pénalité avant l'action : le jeu est rejoué (répétition du down)
+        if play_type in ('run', 'pass') and random.random() < Config.PENALTY_RATE:
+            on_offense = random.random() < 0.5
+            gain = -10 if on_offense else 5
+            self.yardline = max(1, min(99, self.yardline + gain))
+            self.distance = self.distance - gain if on_offense else max(1, self.distance - gain)
+            result = 'Penalty (Offense)' if on_offense else 'Penalty (Defense)'
+            time_elapsed = self.advance_clock(play_type, result)
+            self._log_play(play_id, quarter, time_before_play, time_elapsed, play_type, result, offense.name,
+                           start_field_position, gain, personnel)
+            return
+        
         # Exécution selon le type de jeu
         if play_type == 'run':
             off_advantage = self.calculate_offense_advantage('run', personnel)
@@ -476,6 +644,7 @@ class MatchEngine:
         
         elif play_type == 'kick':
             result, points = self.simulate_field_goal()
+            self._credit_kick('kick', result, 0, offense)
             offense.score += points
             time_elapsed = self.advance_clock(play_type, result)
             self.change_possession()
@@ -486,6 +655,7 @@ class MatchEngine:
         
         elif play_type == 'punt':
             result, new_yardline = self.simulate_punt()
+            self._credit_kick('punt', result, self._last_punt_distance, offense)
             time_elapsed = self.advance_clock(play_type, result)
             self.change_possession()
             self.reset_position(new_yardline)
@@ -494,9 +664,20 @@ class MatchEngine:
             return
         
         # Mise à jour de la position
+        start_yardline = self.yardline
         self.yardline += yards_gained
         self.distance -= yards_gained
+        self._credit(play_type, result, yards_gained, start_yardline, personnel, offense, defense, self.yardline >= 100)
         time_elapsed = self.advance_clock(play_type, result)
+        
+        # Revirement : le ballon change de camp à l'endroit de la perte (sauf si l'action a donné un touchdown)
+        if result in ('Pass Intercepted', 'Run Fumble Lost') and self.yardline < 100:
+            spot = max(1, min(99, 100 - self.yardline))
+            self.change_possession()
+            self.reset_position(spot)
+            self._log_play(play_id, quarter, time_before_play, time_elapsed, play_type, result, offense.name,
+                          start_field_position, yards_gained, personnel)
+            return
         
         # Vérification des scores et situations
         self._check_scoring_situations(offense, defense, result)
@@ -659,6 +840,10 @@ def simulate_match(team1_name: str, team2_name: str, year: str, game_id: str,
     play_log_df = pd.DataFrame(result['play_log'])
     play_log_df.to_csv('MatchEngine/play_log.csv', index=False)
     play_log_df.to_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv', index=False)
+    stats = engine.player_stats()
+    stats.insert(0, "game_id", game_id)
+    stats.to_csv(f'Games/{year}/GameLogs/{game_id}_player_stats.csv', index=False)
+    result["player_stats"] = stats
     
     return result
 

@@ -1,0 +1,75 @@
+"""
+Simulation de la ligue sans équipe humaine : toutes les équipes sont gérées par l'IA.
+
+Reprend exactement les mêmes étapes que le jeu (intersaison, re-signatures, free agency par enchères, draft avec
+échanges, saison semaine par semaine avec forme et blessures, prolongations IA), via les modules de Game/.
+La partie du joueur (Game/save.json) n'est jamais touchée : l'état de la simulation est dans Game/headless_save.json.
+
+    python -m Game.headless            # simule 3 saisons à partir de l'état courant des données
+"""
+import json
+import os
+import sys
+
+from Game import core, draft_api, lifecycle, offseason, season, trade_api  # noqa: F401  (trade_api enregistre les échanges IA de saison)
+
+HEADLESS_SAVE = "Game/headless_save.json"
+
+
+def _quiet(_message):
+    pass
+
+
+def play_offseason(year, progress=print):
+    """Intersaison complète de `year` : staffs, retraites, progression, re-signatures, free agency, draft, effectifs."""
+    with core.use_save_path(HEADLESS_SAVE):
+        previous = core.load_save()
+        save = {"phase": "setup", "team": None, "team_index": -1, "year": year, "cap": core.salary_cap(year),
+                "economy": previous.get("economy"), "draft": None, "log": []}
+        core.write_save(save)
+        lifecycle._offseason_prelude(year, progress)
+        save["market_ref"] = core.pd.read_csv("Rosters/roster_table.csv")["player"].tolist()
+        lifecycle.ensure_economy(save)                       # contrats de l'ancienne échelle -> échelle NFL (une seule fois)
+        save.update(phase="resign", resigned=[])
+        core.write_save(save)
+        progress(f"{year} : re-signatures et free agency")
+        offseason.finish_resign(save)                        # l'IA re-signe, puis les contrats avancent d'un an
+        offseason.finish_free_agency(save)
+        draft_api.prepare_draft(save, progress)
+        progress(f"{year} : draft")
+        draft_api.sim_draft_rest(save)
+        draft_api.finish_draft(save, progress)
+        core.write_save({**save, "phase": "preseason"})
+    return save
+
+
+def play_season(year, progress=print):
+    """Saison régulière (17 semaines) et playoffs de `year`, avec forme, blessures et prolongations IA."""
+    with core.use_save_path(HEADLESS_SAVE):
+        save = core.load_save()
+        save.update(year=year, team=None, team_index=-1, cap=core.salary_cap(year), phase="preseason", regular_done=False)
+        season._prepare_season(save, progress)               # effectifs IA complétés / réduits, calendrier
+        season._init_season_status(save)
+        save.update(phase="season", week=0)
+        core.write_save(save)
+        while not save.get("regular_done"):                  # un appel s'arrête avant la deadline des échanges, le suivant finit
+            season.sim_weeks(save, "regular", progress)
+        season.sim_playoffs(save, progress)
+        core.write_save(save)
+    return save
+
+
+def simulate_years(first_year, years, progress=print):
+    """`years` saisons consécutives : saison de `first_year`, puis intersaison suivante, et ainsi de suite."""
+    for year in range(first_year, first_year + years):
+        play_season(year, progress)
+        play_offseason(year + 1, progress)
+
+
+if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, os.getcwd())
+    last = core.last_played_season()
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    play_offseason(last + 1)
+    simulate_years(last + 1, n)

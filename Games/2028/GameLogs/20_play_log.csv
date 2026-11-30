@@ -1,0 +1,115 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,pass,Pass Complete,Dolphins,1,10,25,36,"{'Dolphins': 0, 'Chiefs': 0}",11,11
+2,1,14:11,44,run,Run,Dolphins,2,9,36,37,"{'Dolphins': 0, 'Chiefs': 0}",1,11
+3,1,13:27,53,pass,Pass Complete,Dolphins,3,3,37,43,"{'Dolphins': 0, 'Chiefs': 0}",6,11
+4,1,12:34,38,pass,Pass Complete,Dolphins,1,10,43,52,"{'Dolphins': 0, 'Chiefs': 0}",9,12
+5,1,11:56,30,run,Run,Dolphins,2,1,52,61,"{'Dolphins': 0, 'Chiefs': 0}",9,11
+6,1,11:26,51,pass,Pass Complete,Dolphins,1,10,61,76,"{'Dolphins': 0, 'Chiefs': 0}",15,22
+7,1,10:35,43,run,Run,Dolphins,2,9,76,77,"{'Dolphins': 0, 'Chiefs': 0}",1,10
+8,1,09:52,44,run,Run,Dolphins,3,5,77,81,"{'Dolphins': 0, 'Chiefs': 0}",4,11
+9,1,09:08,36,run,Run,Dolphins,1,10,81,88,"{'Dolphins': 0, 'Chiefs': 0}",7,11
+10,1,08:32,33,run,Run,Dolphins,2,3,88,95,"{'Dolphins': 0, 'Chiefs': 0}",7,10
+11,1,07:59,43,run,Run,Dolphins,1,10,95,25,"{'Dolphins': 7, 'Chiefs': 0}",6,11
+12,1,07:16,7,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Dolphins': 7, 'Chiefs': 0}",0,11
+13,1,07:09,48,pass,Pass Complete (Big Play),Chiefs,1,10,25,60,"{'Dolphins': 7, 'Chiefs': 0}",35,10
+14,1,06:21,47,run,Run,Chiefs,2,3,60,67,"{'Dolphins': 7, 'Chiefs': 0}",7,11
+15,1,05:34,5,pass,Pass Incomplete,Chiefs,3,3,67,67,"{'Dolphins': 7, 'Chiefs': 0}",0,11
+16,1,05:29,6,pass,Pass Incomplete,Chiefs,4,3,67,67,"{'Dolphins': 7, 'Chiefs': 0}",0,11
+17,1,05:23,8,kick,Field Goal Good,Chiefs,1,10,67,25,"{'Dolphins': 7, 'Chiefs': 3}",0,11
+18,1,05:15,38,run,Run,Dolphins,2,8,25,27,"{'Dolphins': 7, 'Chiefs': 3}",2,10
+19,1,04:37,38,pass,Pass Complete,Dolphins,1,10,27,50,"{'Dolphins': 7, 'Chiefs': 3}",23,11
+20,1,03:59,47,pass,Pass Complete,Dolphins,1,10,50,60,"{'Dolphins': 7, 'Chiefs': 3}",10,11
+21,1,03:12,37,run,Run,Dolphins,2,10,60,60,"{'Dolphins': 7, 'Chiefs': 3}",0,10
+22,1,02:35,40,pass,Pass Complete,Dolphins,1,10,60,80,"{'Dolphins': 7, 'Chiefs': 3}",20,11
+23,1,01:55,8,pass,Penalty (Offense),Dolphins,1,20,80,70,"{'Dolphins': 7, 'Chiefs': 3}",-10,10
+24,1,01:47,40,pass,Pass Complete,Dolphins,2,6,70,84,"{'Dolphins': 7, 'Chiefs': 3}",14,10
+25,1,01:07,5,pass,Pass Incomplete,Dolphins,3,6,84,84,"{'Dolphins': 7, 'Chiefs': 3}",0,11
+26,1,01:02,49,run,Run,Dolphins,4,1,84,89,"{'Dolphins': 7, 'Chiefs': 3}",5,12
+27,1,00:13,30,run,Run,Dolphins,1,10,89,90,"{'Dolphins': 7, 'Chiefs': 3}",1,11
+28,2,15:00,47,run,Run,Dolphins,2,7,90,93,"{'Dolphins': 7, 'Chiefs': 3}",3,11
+29,2,14:13,40,run,Run,Dolphins,3,5,93,95,"{'Dolphins': 7, 'Chiefs': 3}",2,12
+30,2,13:33,47,pass,Pass Complete,Dolphins,1,10,95,25,"{'Dolphins': 14, 'Chiefs': 3}",10,11
+31,2,12:46,10,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Dolphins': 14, 'Chiefs': 3}",0,11
+32,2,12:36,36,pass,Pass Complete,Chiefs,1,10,25,37,"{'Dolphins': 14, 'Chiefs': 3}",12,11
+33,2,12:00,5,pass,Penalty (Offense),Chiefs,1,20,37,27,"{'Dolphins': 14, 'Chiefs': 3}",-10,11
+34,2,11:55,43,run,Run,Chiefs,2,16,27,31,"{'Dolphins': 14, 'Chiefs': 3}",4,11
+35,2,11:12,42,pass,Pass Complete,Chiefs,3,8,31,39,"{'Dolphins': 14, 'Chiefs': 3}",8,11
+36,2,10:30,47,pass,Pass Complete,Chiefs,4,2,39,45,"{'Dolphins': 14, 'Chiefs': 3}",6,11
+37,2,09:43,45,run,Run,Chiefs,1,10,45,47,"{'Dolphins': 14, 'Chiefs': 3}",2,11
+38,2,08:58,33,run,Run,Chiefs,2,7,47,50,"{'Dolphins': 14, 'Chiefs': 3}",3,11
+39,2,08:25,37,pass,Pass Complete,Chiefs,1,10,50,57,"{'Dolphins': 14, 'Chiefs': 3}",7,11
+40,2,07:48,44,pass,Pass Complete,Chiefs,2,6,57,61,"{'Dolphins': 14, 'Chiefs': 3}",4,11
+41,2,07:04,8,pass,Pass Incomplete,Chiefs,3,6,61,61,"{'Dolphins': 14, 'Chiefs': 3}",0,12
+42,2,06:56,34,run,Run,Chiefs,1,10,61,67,"{'Dolphins': 14, 'Chiefs': 3}",6,11
+43,2,06:22,33,run,Run,Chiefs,2,10,67,67,"{'Dolphins': 14, 'Chiefs': 3}",0,10
+44,2,05:49,30,run,Run,Chiefs,3,3,67,74,"{'Dolphins': 14, 'Chiefs': 3}",7,11
+45,2,05:19,5,pass,Pass Incomplete,Chiefs,4,3,74,74,"{'Dolphins': 14, 'Chiefs': 3}",0,11
+46,2,05:14,7,kick,Field Goal Good,Chiefs,1,10,74,25,"{'Dolphins': 14, 'Chiefs': 6}",0,11
+47,2,05:07,5,pass,Pass Incomplete,Dolphins,2,10,25,25,"{'Dolphins': 14, 'Chiefs': 6}",0,11
+48,2,05:02,40,pass,Pass Complete,Dolphins,1,10,25,35,"{'Dolphins': 14, 'Chiefs': 6}",10,11
+49,2,04:22,43,run,Run,Dolphins,2,6,35,39,"{'Dolphins': 14, 'Chiefs': 6}",4,11
+50,2,03:39,9,pass,Pass Incomplete,Dolphins,3,6,39,39,"{'Dolphins': 14, 'Chiefs': 6}",0,12
+51,2,03:30,52,pass,Sack,Dolphins,4,15,39,30,"{'Dolphins': 14, 'Chiefs': 6}",-9,11
+52,2,02:38,7,punt,Punt landed at 100,Dolphins,1,10,30,0,"{'Dolphins': 14, 'Chiefs': 6}",0,11
+53,2,02:31,45,pass,Pass Complete,Chiefs,2,3,0,7,"{'Dolphins': 14, 'Chiefs': 6}",7,11
+54,2,01:46,50,pass,Pass Complete,Chiefs,1,10,7,19,"{'Dolphins': 14, 'Chiefs': 6}",12,12
+55,2,00:56,46,pass,Pass Complete,Chiefs,2,4,19,25,"{'Dolphins': 14, 'Chiefs': 6}",6,11
+56,2,00:10,34,run,Run,Chiefs,1,10,25,29,"{'Dolphins': 14, 'Chiefs': 6}",4,11
+57,3,15:00,40,pass,Sack,Chiefs,2,16,29,23,"{'Dolphins': 14, 'Chiefs': 6}",-6,10
+58,3,14:20,43,run,Run,Chiefs,3,11,23,28,"{'Dolphins': 14, 'Chiefs': 6}",5,10
+59,3,13:37,6,pass,Pass Incomplete,Chiefs,4,11,28,28,"{'Dolphins': 14, 'Chiefs': 6}",0,10
+60,3,13:31,6,punt,Punt Touchback,Chiefs,1,10,28,20,"{'Dolphins': 14, 'Chiefs': 6}",0,10
+61,3,13:25,51,pass,Pass Complete,Dolphins,2,1,20,29,"{'Dolphins': 14, 'Chiefs': 6}",9,11
+62,3,12:34,38,pass,Pass Complete,Dolphins,1,10,29,44,"{'Dolphins': 14, 'Chiefs': 6}",15,11
+63,3,11:56,43,run,Run,Dolphins,2,6,44,48,"{'Dolphins': 14, 'Chiefs': 6}",4,11
+64,3,11:13,49,run,Run,Dolphins,3,5,48,49,"{'Dolphins': 14, 'Chiefs': 6}",1,11
+65,3,10:24,45,pass,Pass Complete,Dolphins,1,10,49,56,"{'Dolphins': 14, 'Chiefs': 6}",7,11
+66,3,09:39,55,pass,Pass Complete,Dolphins,1,10,56,68,"{'Dolphins': 14, 'Chiefs': 6}",12,11
+67,3,08:44,50,pass,Pass Complete,Dolphins,1,10,68,87,"{'Dolphins': 14, 'Chiefs': 6}",19,10
+68,3,07:54,40,pass,Pass Complete,Dolphins,1,10,87,25,"{'Dolphins': 21, 'Chiefs': 6}",14,10
+69,3,07:14,6,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Dolphins': 21, 'Chiefs': 6}",0,11
+70,3,07:08,50,pass,Pass Complete,Chiefs,1,10,25,46,"{'Dolphins': 21, 'Chiefs': 6}",21,10
+71,3,06:18,45,pass,Sack,Chiefs,2,19,46,37,"{'Dolphins': 21, 'Chiefs': 6}",-9,10
+72,3,05:33,10,pass,Pass Incomplete,Chiefs,3,19,37,37,"{'Dolphins': 21, 'Chiefs': 6}",0,11
+73,3,05:23,39,pass,Pass Complete,Chiefs,4,6,37,50,"{'Dolphins': 21, 'Chiefs': 6}",13,11
+74,3,04:44,9,punt,Punt Touchback,Chiefs,1,10,50,20,"{'Dolphins': 21, 'Chiefs': 6}",0,11
+75,3,04:35,38,run,Penalty (Defense),Dolphins,1,5,20,25,"{'Dolphins': 21, 'Chiefs': 6}",5,10
+76,3,03:57,41,pass,Pass Complete (Big Play),Dolphins,1,10,25,50,"{'Dolphins': 21, 'Chiefs': 6}",25,11
+77,3,03:16,5,pass,Pass Incomplete,Dolphins,2,10,50,50,"{'Dolphins': 21, 'Chiefs': 6}",0,11
+78,3,03:11,47,run,Run,Dolphins,3,10,50,50,"{'Dolphins': 21, 'Chiefs': 6}",0,11
+79,3,02:24,48,run,Run,Dolphins,4,4,50,56,"{'Dolphins': 21, 'Chiefs': 6}",6,11
+80,3,01:36,9,kick,Field Goal Good,Dolphins,1,10,56,25,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+81,3,01:27,36,run,Penalty (Offense),Chiefs,1,20,25,15,"{'Dolphins': 24, 'Chiefs': 6}",-10,11
+82,3,00:51,34,run,Run,Chiefs,2,20,15,15,"{'Dolphins': 24, 'Chiefs': 6}",0,10
+83,3,00:17,50,pass,Pass Complete,Chiefs,3,15,15,20,"{'Dolphins': 24, 'Chiefs': 6}",5,11
+84,4,15:00,10,pass,Pass Incomplete,Chiefs,4,15,20,20,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+85,4,14:50,6,punt,Punt Touchback,Chiefs,1,10,20,20,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+86,4,14:44,7,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Dolphins': 24, 'Chiefs': 6}",0,10
+87,4,14:37,55,pass,Pass Complete,Dolphins,3,8,20,22,"{'Dolphins': 24, 'Chiefs': 6}",2,11
+88,4,13:42,6,pass,Pass Incomplete,Dolphins,4,8,22,22,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+89,4,13:36,6,punt,Punt landed at 97,Dolphins,1,10,22,3,"{'Dolphins': 24, 'Chiefs': 6}",0,12
+90,4,13:30,33,run,Run,Chiefs,2,7,3,6,"{'Dolphins': 24, 'Chiefs': 6}",3,10
+91,4,12:57,8,pass,Pass Incomplete,Chiefs,3,7,6,6,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+92,4,12:49,41,run,Run,Chiefs,4,6,6,7,"{'Dolphins': 24, 'Chiefs': 6}",1,11
+93,4,12:08,9,punt,Punt Touchback,Chiefs,1,10,7,20,"{'Dolphins': 24, 'Chiefs': 6}",0,12
+94,4,11:59,10,pass,Pass Incomplete,Dolphins,2,10,20,20,"{'Dolphins': 24, 'Chiefs': 6}",0,10
+95,4,11:49,30,run,Run,Dolphins,1,10,20,31,"{'Dolphins': 24, 'Chiefs': 6}",11,11
+96,4,11:19,49,pass,Pass Complete,Dolphins,2,10,31,31,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+97,4,10:30,50,run,Run,Dolphins,3,8,31,33,"{'Dolphins': 24, 'Chiefs': 6}",2,10
+98,4,09:40,35,run,Run,Dolphins,1,10,33,41,"{'Dolphins': 24, 'Chiefs': 6}",8,11
+99,4,09:05,5,pass,Penalty (Offense),Dolphins,1,20,41,31,"{'Dolphins': 24, 'Chiefs': 6}",-10,11
+100,4,09:00,54,pass,Pass Complete,Dolphins,2,5,31,46,"{'Dolphins': 24, 'Chiefs': 6}",15,11
+101,4,08:06,5,pass,Pass Incomplete,Dolphins,3,5,46,46,"{'Dolphins': 24, 'Chiefs': 6}",0,11
+102,4,08:01,42,run,Run,Dolphins,1,10,46,53,"{'Dolphins': 24, 'Chiefs': 6}",7,11
+103,4,07:19,10,pass,Penalty (Offense),Dolphins,1,20,53,43,"{'Dolphins': 24, 'Chiefs': 6}",-10,11
+104,4,07:09,47,run,Run,Dolphins,2,9,43,54,"{'Dolphins': 24, 'Chiefs': 6}",11,11
+105,4,06:22,43,pass,Pass Complete,Dolphins,3,3,54,60,"{'Dolphins': 24, 'Chiefs': 6}",6,12
+106,4,05:39,36,pass,Pass Complete,Dolphins,1,10,60,67,"{'Dolphins': 24, 'Chiefs': 6}",7,11
+107,4,05:03,41,pass,Pass Complete,Dolphins,1,10,67,78,"{'Dolphins': 24, 'Chiefs': 6}",11,10
+108,4,04:22,41,run,Run,Dolphins,2,2,78,86,"{'Dolphins': 24, 'Chiefs': 6}",8,10
+109,4,03:41,38,run,Run,Dolphins,1,10,86,92,"{'Dolphins': 24, 'Chiefs': 6}",6,11
+110,4,03:03,37,run,Run,Dolphins,2,9,92,93,"{'Dolphins': 24, 'Chiefs': 6}",1,11
+111,4,02:26,54,pass,Pass Complete,Dolphins,1,10,93,25,"{'Dolphins': 31, 'Chiefs': 6}",12,11
+112,4,01:32,10,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Dolphins': 31, 'Chiefs': 6}",0,10
+113,4,01:22,54,pass,Pass Complete,Chiefs,3,1,25,34,"{'Dolphins': 31, 'Chiefs': 6}",9,10
+114,4,00:28,37,pass,Pass Complete (Big Play),Chiefs,1,10,34,76,"{'Dolphins': 31, 'Chiefs': 6}",42,22

@@ -1,0 +1,197 @@
+"""
+Presets : instantanés complets de la partie (CSV de données + save.json) pour repartir vite d'un état connu.
+
+Deux sortes de presets :
+  * "template" : état de départ sans équipe choisie (ex. « Ligue de départ », « Intersaison 2028 prête »).
+    Charger un template puis choisir une équipe démarre une partie sans recalculer l'intersaison.
+  * "save" : sauvegarde d'une partie en cours (équipe, phase, picks de draft...), restaurée à l'identique.
+
+Un preset = un dossier Game/presets/<nom>/ contenant data/<Dossier>/*.csv, games/<année>/ (sans GameLogs),
+save.json et meta.json. Toutes les fonctions travaillent depuis la racine du projet (répertoire courant).
+"""
+import json
+import os
+import shutil
+import stat
+import time
+from datetime import datetime
+
+PRESET_DIR = "Game/presets"
+BACKUP_DIR = "Game/backups"
+SAVE_PATH = "Game/save.json"
+DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
+BASE, READY, AUTOSAVE = "base", "ready", "autosave"
+# fichiers d'état d'une partie : s'ils sont absents du preset (créé avant leur existence), ils doivent disparaître à la restauration
+STATE_FILES = ["Rosters/roster_flags.csv", "Rosters/depth_chart.csv", "Players/player_status.csv", "Players/retired_players.csv"]
+
+
+def _force_remove(function, path, _excinfo):
+    """Gestionnaire d'erreur de rmtree : retire l'attribut lecture seule (Windows / OneDrive) puis réessaie."""
+    try:
+        os.chmod(path, stat.S_IWRITE)
+        function(path)
+    except OSError:
+        pass
+
+
+def _rmtree(path, attempts=3):
+    """Supprime un dossier même si Windows ou la synchronisation OneDrive verrouille des fichiers un instant."""
+    for attempt in range(attempts):
+        if not os.path.exists(path):
+            return True
+        try:
+            shutil.rmtree(path, onerror=_force_remove)
+        except OSError:
+            pass
+        if not os.path.exists(path):
+            return True
+        time.sleep(0.2 * (attempt + 1))
+    return not os.path.exists(path)
+
+
+def _copy_file(src, dest):
+    """Copie un fichier en écrasant la destination, même en lecture seule."""
+    if os.path.exists(dest):
+        try:
+            os.chmod(dest, stat.S_IWRITE)
+        except OSError:
+            pass
+    shutil.copy2(src, dest)
+
+
+def _path(name, *parts):
+    return os.path.join(PRESET_DIR, name, *parts)
+
+
+def _csvs(folder):
+    if not os.path.isdir(folder):
+        return []
+    return [f for f in os.listdir(folder) if f.endswith(".csv") and os.path.isfile(os.path.join(folder, f))]
+
+
+def _read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def list_presets():
+    out = []
+    if not os.path.isdir(PRESET_DIR):
+        return out
+    for name in sorted(os.listdir(PRESET_DIR)):
+        meta = _path(name, "meta.json")
+        if os.path.exists(meta):
+            out.append(_read_json(meta))
+    return sorted(out, key=lambda m: (m["kind"] != "template", m.get("created", "")), reverse=False)
+
+
+def exists(name):
+    return os.path.exists(_path(name, "meta.json"))
+
+
+def get_meta(name):
+    return _read_json(_path(name, "meta.json"))
+
+
+def _copy_games(year, dest_games):
+    """Copie Games/<année> sans les GameLogs (des centaines de fichiers inutiles pour reprendre une partie)."""
+    src = os.path.join("Games", str(year))
+    if os.path.isdir(src):
+        shutil.copytree(src, os.path.join(dest_games, str(year)), ignore=shutil.ignore_patterns("GameLogs"),
+                        dirs_exist_ok=True)
+
+
+def snapshot(name, label, save=None, kind="save", data_root=None):
+    """
+    Enregistre l'état courant sous `name` (écrase l'éventuel preset du même nom).
+    data_root : dossier contenant déjà Players/, Rosters/... à utiliser à la place du répertoire courant
+    (sert à transformer une sauvegarde de sécurité en preset).
+    """
+    root = data_root or "."
+    dest = _path(name)
+    if os.path.isdir(dest):
+        _rmtree(dest)          # si un fichier reste verrouillé, on écrase simplement les fichiers un par un ci-dessous
+    for folder in DATA_FOLDERS:
+        src = os.path.join(root, folder)
+        os.makedirs(os.path.join(dest, "data", folder), exist_ok=True)
+        for f in _csvs(src):
+            _copy_file(os.path.join(src, f), os.path.join(dest, "data", folder, f))
+    save = dict(save or {"phase": "setup"})
+    year = save.get("year")
+    if year and not data_root:
+        _copy_games(year, os.path.join(dest, "games"))
+        _copy_games(int(year) - 1, os.path.join(dest, "games"))
+    _write_json(os.path.join(dest, "save.json"), save)
+    meta = {"name": name, "label": label, "kind": kind, "year": year, "phase": save.get("phase"),
+            "team": save.get("team"), "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+    _write_json(os.path.join(dest, "meta.json"), meta)
+    return meta
+
+
+def restore(name):
+    """Remet les CSV de données et retourne le contenu de save.json du preset."""
+    if not exists(name):
+        raise ValueError(f"Preset inconnu : {name}")
+    src = _path(name)
+    meta = get_meta(name)
+    for folder in DATA_FOLDERS:
+        data = os.path.join(src, "data", folder)
+        os.makedirs(folder, exist_ok=True)
+        for f in _csvs(data):
+            _copy_file(os.path.join(data, f), os.path.join(folder, f))
+    for path in STATE_FILES:                                  # état de la partie absent du preset : repart de zéro
+        folder, name = os.path.split(path)
+        if os.path.exists(path) and not os.path.exists(os.path.join(src, "data", folder, name)):
+            try:
+                os.chmod(path, stat.S_IWRITE)
+                os.remove(path)
+            except OSError:
+                pass
+    # les résultats de saison "du futur" par rapport au preset n'ont plus de sens
+    year = meta.get("year")
+    if year and os.path.isdir("Games"):
+        for d in os.listdir("Games"):
+            if d.isdigit() and int(d) >= int(year):
+                _rmtree(os.path.join("Games", d))
+    games = os.path.join(src, "games")
+    if os.path.isdir(games):
+        for d in os.listdir(games):
+            shutil.copytree(os.path.join(games, d), os.path.join("Games", d), dirs_exist_ok=True)
+            os.makedirs(os.path.join("Games", d, "GameLogs"), exist_ok=True)      # les journaux de match ne sont pas copiés
+    return _read_json(os.path.join(src, "save.json"))
+
+
+def delete(name):
+    if name in (BASE,):
+        raise ValueError("Le preset de base ne peut pas être supprimé.")
+    _rmtree(_path(name))
+
+
+def oldest_backup():
+    """Plus ancienne sauvegarde de sécurité créée par une nouvelle partie : l'état des données avant tout jeu."""
+    if not os.path.isdir(BACKUP_DIR):
+        return None
+    dirs = sorted(d for d in os.listdir(BACKUP_DIR) if os.path.isdir(os.path.join(BACKUP_DIR, d)))
+    return os.path.join(BACKUP_DIR, dirs[0]) if dirs else None
+
+
+def ensure_base(last_played_year):
+    """
+    Crée le preset 'base' (ligue de départ) s'il n'existe pas : la plus ancienne sauvegarde de sécurité si elle existe
+    (données intactes avant votre première partie), sinon l'état courant des données.
+    """
+    if exists(BASE):
+        return get_meta(BASE)
+    backup = oldest_backup()
+    save = {"phase": "setup", "year": last_played_year + 1}
+    return snapshot(BASE, f"Ligue de départ (après la saison {last_played_year})", save, kind="template", data_root=backup)
+
+
+def save_slots():
+    return [m for m in list_presets() if m["kind"] == "save"]

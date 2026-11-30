@@ -1,0 +1,114 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,31,run,Run,Texans,2,4,25,31,"{'Texans': 0, 'Falcons': 0}",6,11
+2,1,14:29,42,run,Run,Texans,3,1,31,34,"{'Texans': 0, 'Falcons': 0}",3,11
+3,1,13:47,46,pass,Pass Complete,Texans,1,10,34,40,"{'Texans': 0, 'Falcons': 0}",6,11
+4,1,13:01,44,run,Run,Texans,2,8,40,42,"{'Texans': 0, 'Falcons': 0}",2,11
+5,1,12:17,30,run,Run,Texans,3,2,42,48,"{'Texans': 0, 'Falcons': 0}",6,11
+6,1,11:47,39,run,Run,Texans,1,10,48,57,"{'Texans': 0, 'Falcons': 0}",9,12
+7,1,11:08,33,run,Run,Texans,2,2,57,65,"{'Texans': 0, 'Falcons': 0}",8,11
+8,1,10:35,7,pass,Pass Incomplete,Texans,3,2,65,65,"{'Texans': 0, 'Falcons': 0}",0,12
+9,1,10:28,38,run,Run,Texans,1,10,65,69,"{'Texans': 0, 'Falcons': 0}",4,11
+10,1,09:50,8,pass,Pass Incomplete,Texans,2,10,69,69,"{'Texans': 0, 'Falcons': 0}",0,10
+11,1,09:42,35,pass,Pass Complete (Big Play),Texans,1,10,69,95,"{'Texans': 0, 'Falcons': 0}",26,11
+12,1,09:07,42,pass,Pass Complete,Texans,1,10,95,25,"{'Texans': 7, 'Falcons': 0}",6,10
+13,1,08:25,32,run,Penalty (Defense),Falcons,1,5,25,30,"{'Texans': 7, 'Falcons': 0}",5,11
+14,1,07:53,36,run,Run,Falcons,1,10,30,37,"{'Texans': 7, 'Falcons': 0}",7,12
+15,1,07:17,49,run,Run,Falcons,2,5,37,42,"{'Texans': 7, 'Falcons': 0}",5,11
+16,1,06:28,38,run,Run,Falcons,1,10,42,47,"{'Texans': 7, 'Falcons': 0}",5,11
+17,1,05:50,36,run,Run,Falcons,2,5,47,52,"{'Texans': 7, 'Falcons': 0}",5,10
+18,1,05:14,35,pass,Pass Complete,Falcons,1,10,52,60,"{'Texans': 7, 'Falcons': 0}",8,12
+19,1,04:39,43,run,Run,Falcons,2,6,60,64,"{'Texans': 7, 'Falcons': 0}",4,11
+20,1,03:56,41,pass,Pass Complete,Falcons,1,10,64,80,"{'Texans': 7, 'Falcons': 0}",16,11
+21,1,03:15,39,run,Run,Falcons,2,6,80,84,"{'Texans': 7, 'Falcons': 0}",4,11
+22,1,02:36,38,run,Run,Falcons,3,1,84,89,"{'Texans': 7, 'Falcons': 0}",5,11
+23,1,01:58,48,pass,Pass Complete,Falcons,1,10,89,96,"{'Texans': 7, 'Falcons': 0}",7,11
+24,1,01:10,5,pass,Pass Incomplete,Falcons,2,10,96,96,"{'Texans': 7, 'Falcons': 0}",0,11
+25,1,01:05,30,run,Run,Falcons,1,10,96,25,"{'Texans': 7, 'Falcons': 7}",4,11
+26,1,00:35,39,pass,Pass Complete,Texans,2,9,25,26,"{'Texans': 7, 'Falcons': 7}",1,11
+27,2,15:00,7,pass,Pass Incomplete,Texans,3,9,26,26,"{'Texans': 7, 'Falcons': 7}",0,12
+28,2,14:53,6,pass,Pass Incomplete,Texans,4,9,26,26,"{'Texans': 7, 'Falcons': 7}",0,11
+29,2,14:47,9,punt,Punt Touchback,Texans,1,10,26,20,"{'Texans': 7, 'Falcons': 7}",0,11
+30,2,14:38,52,pass,Pass Complete (Big Play),Falcons,1,10,20,58,"{'Texans': 7, 'Falcons': 7}",38,11
+31,2,13:46,51,pass,Pass Complete,Falcons,2,5,58,63,"{'Texans': 7, 'Falcons': 7}",5,10
+32,2,12:55,31,run,Run,Falcons,1,10,63,70,"{'Texans': 7, 'Falcons': 7}",7,11
+33,2,12:24,50,run,Run,Falcons,2,3,70,77,"{'Texans': 7, 'Falcons': 7}",7,11
+34,2,11:34,39,run,Run,Falcons,1,10,77,86,"{'Texans': 7, 'Falcons': 7}",9,22
+35,2,10:55,9,pass,Pass Incomplete,Falcons,2,10,86,86,"{'Texans': 7, 'Falcons': 7}",0,11
+36,2,10:46,39,run,Run,Falcons,3,7,86,89,"{'Texans': 7, 'Falcons': 7}",3,11
+37,2,10:07,43,run,Run,Falcons,1,10,89,99,"{'Texans': 7, 'Falcons': 7}",10,11
+38,2,09:24,9,pass,Pass Incomplete,Falcons,2,10,99,99,"{'Texans': 7, 'Falcons': 7}",0,11
+39,2,09:15,36,pass,Pass Complete,Falcons,1,10,99,25,"{'Texans': 7, 'Falcons': 14}",3,10
+40,2,08:39,52,pass,Pass Complete,Texans,1,10,25,42,"{'Texans': 7, 'Falcons': 14}",17,11
+41,2,07:47,41,pass,Pass Complete,Texans,1,10,42,54,"{'Texans': 7, 'Falcons': 14}",12,11
+42,2,07:06,9,pass,Pass Incomplete,Texans,2,10,54,54,"{'Texans': 7, 'Falcons': 14}",0,11
+43,2,06:57,37,run,Run,Texans,3,2,54,62,"{'Texans': 7, 'Falcons': 14}",8,10
+44,2,06:20,6,pass,Pass Incomplete,Texans,4,2,62,62,"{'Texans': 7, 'Falcons': 14}",0,11
+45,2,06:14,48,run,Run,Texans,1,10,62,66,"{'Texans': 7, 'Falcons': 14}",4,12
+46,2,05:26,45,pass,Pass Complete,Texans,1,10,66,78,"{'Texans': 7, 'Falcons': 14}",12,11
+47,2,04:41,7,pass,Pass Incomplete,Texans,2,10,78,78,"{'Texans': 7, 'Falcons': 14}",0,11
+48,2,04:34,44,pass,Pass Intercepted,Texans,1,10,78,22,"{'Texans': 7, 'Falcons': 14}",0,11
+49,2,03:50,42,run,Run,Falcons,2,2,22,30,"{'Texans': 7, 'Falcons': 14}",8,10
+50,2,03:08,9,pass,Pass Incomplete,Falcons,3,2,30,30,"{'Texans': 7, 'Falcons': 14}",0,22
+51,2,02:59,45,run,Run,Falcons,1,10,30,34,"{'Texans': 7, 'Falcons': 14}",4,12
+52,2,02:14,40,pass,Sack,Falcons,2,16,34,28,"{'Texans': 7, 'Falcons': 14}",-6,11
+53,2,01:34,41,run,Run,Falcons,3,10,28,34,"{'Texans': 7, 'Falcons': 14}",6,10
+54,2,00:53,46,pass,Pass Complete,Falcons,4,4,34,40,"{'Texans': 7, 'Falcons': 14}",6,11
+55,2,00:07,9,punt,Punt Touchback,Falcons,1,10,40,20,"{'Texans': 7, 'Falcons': 14}",0,11
+56,3,15:00,39,pass,Pass Complete,Texans,2,4,20,26,"{'Texans': 7, 'Falcons': 14}",6,11
+57,3,14:21,31,run,Run,Texans,1,10,26,30,"{'Texans': 7, 'Falcons': 14}",4,11
+58,3,13:50,43,pass,Pass Complete,Texans,1,10,30,43,"{'Texans': 7, 'Falcons': 14}",13,11
+59,3,13:07,37,run,Run,Texans,1,10,43,54,"{'Texans': 7, 'Falcons': 14}",11,11
+60,3,12:30,45,pass,Pass Complete,Texans,1,10,54,65,"{'Texans': 7, 'Falcons': 14}",11,11
+61,3,11:45,43,run,Run,Texans,2,6,65,69,"{'Texans': 7, 'Falcons': 14}",4,11
+62,3,11:02,46,run,Run,Texans,3,2,69,73,"{'Texans': 7, 'Falcons': 14}",4,11
+63,3,10:16,47,run,Run,Texans,1,10,73,75,"{'Texans': 7, 'Falcons': 14}",2,12
+64,3,09:29,46,pass,Pass Complete,Texans,2,8,75,77,"{'Texans': 7, 'Falcons': 14}",2,11
+65,3,08:43,8,pass,Pass Incomplete,Texans,3,8,77,77,"{'Texans': 7, 'Falcons': 14}",0,11
+66,3,08:35,35,run,Run,Texans,4,8,77,77,"{'Texans': 7, 'Falcons': 14}",0,11
+67,3,08:00,9,kick,Field Goal Good,Texans,1,10,77,25,"{'Texans': 10, 'Falcons': 14}",0,12
+68,3,07:51,10,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Texans': 10, 'Falcons': 14}",0,11
+69,3,07:41,8,pass,Pass Incomplete,Falcons,3,10,25,25,"{'Texans': 10, 'Falcons': 14}",0,11
+70,3,07:33,50,run,Run,Falcons,4,9,25,26,"{'Texans': 10, 'Falcons': 14}",1,11
+71,3,06:43,9,punt,Punt Touchback,Falcons,1,10,26,20,"{'Texans': 10, 'Falcons': 14}",0,12
+72,3,06:34,10,pass,Penalty (Offense),Texans,1,20,20,10,"{'Texans': 10, 'Falcons': 14}",-10,11
+73,3,06:24,40,pass,Pass Complete (Big Play),Texans,1,10,10,46,"{'Texans': 10, 'Falcons': 14}",36,11
+74,3,05:44,9,pass,Pass Incomplete,Texans,2,10,46,46,"{'Texans': 10, 'Falcons': 14}",0,11
+75,3,05:35,8,pass,Pass Incomplete,Texans,3,10,46,46,"{'Texans': 10, 'Falcons': 14}",0,11
+76,3,05:27,41,pass,Pass Complete (Big Play),Texans,1,10,46,91,"{'Texans': 10, 'Falcons': 14}",45,10
+77,3,04:46,31,run,Run,Texans,2,4,91,97,"{'Texans': 10, 'Falcons': 14}",6,11
+78,3,04:15,35,run,Run,Texans,1,10,97,25,"{'Texans': 17, 'Falcons': 14}",8,11
+79,3,03:40,46,run,Penalty (Defense),Falcons,1,5,25,30,"{'Texans': 17, 'Falcons': 14}",5,11
+80,3,02:54,49,pass,Pass Complete,Falcons,1,10,30,44,"{'Texans': 17, 'Falcons': 14}",14,12
+81,3,02:05,33,run,Run,Falcons,2,9,44,45,"{'Texans': 17, 'Falcons': 14}",1,10
+82,3,01:32,5,pass,Pass Incomplete,Falcons,3,9,45,45,"{'Texans': 17, 'Falcons': 14}",0,11
+83,3,01:27,44,run,Run,Falcons,4,6,45,48,"{'Texans': 17, 'Falcons': 14}",3,11
+84,3,00:43,10,punt,Punt Touchback,Falcons,1,10,48,20,"{'Texans': 17, 'Falcons': 14}",0,12
+85,3,00:33,38,pass,Pass Complete,Texans,1,10,20,31,"{'Texans': 17, 'Falcons': 14}",11,11
+86,4,15:00,35,run,Run,Texans,2,8,31,33,"{'Texans': 17, 'Falcons': 14}",2,11
+87,4,14:25,33,run,Run,Texans,3,3,33,38,"{'Texans': 17, 'Falcons': 14}",5,11
+88,4,13:52,48,pass,Sack,Texans,4,12,38,29,"{'Texans': 17, 'Falcons': 14}",-9,11
+89,4,13:04,7,punt,Punt Touchback,Texans,1,10,29,20,"{'Texans': 17, 'Falcons': 14}",0,11
+90,4,12:57,10,pass,Pass Incomplete,Falcons,2,10,20,20,"{'Texans': 17, 'Falcons': 14}",0,11
+91,4,12:47,48,pass,Pass Complete,Falcons,1,10,20,34,"{'Texans': 17, 'Falcons': 14}",14,11
+92,4,11:59,52,pass,Pass Complete,Falcons,2,7,34,37,"{'Texans': 17, 'Falcons': 14}",3,11
+93,4,11:07,45,pass,Pass Complete,Falcons,3,3,37,41,"{'Texans': 17, 'Falcons': 14}",4,12
+94,4,10:22,40,run,Run,Falcons,1,10,41,44,"{'Texans': 17, 'Falcons': 14}",3,11
+95,4,09:42,5,pass,Pass Incomplete,Falcons,2,10,44,44,"{'Texans': 17, 'Falcons': 14}",0,11
+96,4,09:37,39,pass,Pass Complete,Falcons,1,10,44,57,"{'Texans': 17, 'Falcons': 14}",13,11
+97,4,08:58,6,pass,Penalty (Defense),Falcons,1,5,57,62,"{'Texans': 17, 'Falcons': 14}",5,10
+98,4,08:52,49,run,Run,Falcons,2,1,62,66,"{'Texans': 17, 'Falcons': 14}",4,11
+99,4,08:03,46,run,Run,Falcons,1,10,66,74,"{'Texans': 17, 'Falcons': 14}",8,12
+100,4,07:17,49,run,Run,Falcons,2,7,74,77,"{'Texans': 17, 'Falcons': 14}",3,11
+101,4,06:28,50,run,Run,Falcons,1,10,77,85,"{'Texans': 17, 'Falcons': 14}",8,11
+102,4,05:38,42,run,Run,Falcons,2,6,85,89,"{'Texans': 17, 'Falcons': 14}",4,11
+103,4,04:56,42,run,Run,Falcons,1,10,89,97,"{'Texans': 17, 'Falcons': 14}",8,11
+104,4,04:14,39,pass,Pass Complete,Falcons,1,10,97,25,"{'Texans': 17, 'Falcons': 21}",8,11
+105,4,03:35,6,pass,Pass Incomplete,Texans,2,10,25,25,"{'Texans': 17, 'Falcons': 21}",0,11
+106,4,03:29,10,pass,Pass Incomplete,Texans,3,10,25,25,"{'Texans': 17, 'Falcons': 21}",0,11
+107,4,03:19,42,run,Run,Texans,4,5,25,30,"{'Texans': 17, 'Falcons': 21}",5,11
+108,4,02:37,9,punt,Punt Touchback,Texans,1,10,30,20,"{'Texans': 17, 'Falcons': 21}",0,11
+109,4,02:28,38,pass,Pass Complete,Falcons,1,10,20,37,"{'Texans': 17, 'Falcons': 21}",17,10
+110,4,01:50,44,run,Run,Falcons,2,2,37,45,"{'Texans': 17, 'Falcons': 21}",8,10
+111,4,01:06,49,pass,Pass Complete,Falcons,3,2,45,45,"{'Texans': 17, 'Falcons': 21}",0,22
+112,4,00:17,5,pass,Penalty (Offense),Falcons,3,12,45,35,"{'Texans': 17, 'Falcons': 21}",-10,22
+113,4,00:12,34,run,Run,Falcons,4,5,35,42,"{'Texans': 17, 'Falcons': 21}",7,10

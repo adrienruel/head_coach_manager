@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,31,run,Run,Broncos,2,8,25,27,"{'Broncos': 0, 'Chargers': 0}",2,11
+2,1,14:29,43,run,Run,Broncos,3,6,27,29,"{'Broncos': 0, 'Chargers': 0}",2,11
+3,1,13:46,34,run,Run,Broncos,4,3,29,32,"{'Broncos': 0, 'Chargers': 0}",3,11
+4,1,13:12,7,punt,Punt Touchback,Broncos,1,10,32,20,"{'Broncos': 0, 'Chargers': 0}",0,12
+5,1,13:05,55,pass,Pass Complete,Chargers,1,10,20,34,"{'Broncos': 0, 'Chargers': 0}",14,11
+6,1,12:10,39,pass,Pass Complete,Chargers,2,1,34,43,"{'Broncos': 0, 'Chargers': 0}",9,10
+7,1,11:31,43,run,Run,Chargers,1,10,43,44,"{'Broncos': 0, 'Chargers': 0}",1,12
+8,1,10:48,36,pass,Pass Complete,Chargers,2,3,44,51,"{'Broncos': 0, 'Chargers': 0}",7,11
+9,1,10:12,40,run,Run,Chargers,1,10,51,59,"{'Broncos': 0, 'Chargers': 0}",8,12
+10,1,09:32,7,pass,Pass Incomplete,Chargers,2,10,59,59,"{'Broncos': 0, 'Chargers': 0}",0,11
+11,1,09:25,9,pass,Pass Incomplete,Chargers,3,10,59,59,"{'Broncos': 0, 'Chargers': 0}",0,11
+12,1,09:16,46,run,Run,Chargers,4,6,59,63,"{'Broncos': 0, 'Chargers': 0}",4,11
+13,1,08:30,5,kick,Field Goal Good,Chargers,1,10,63,25,"{'Broncos': 0, 'Chargers': 3}",0,11
+14,1,08:25,41,pass,Pass Complete,Broncos,1,10,25,40,"{'Broncos': 0, 'Chargers': 3}",15,11
+15,1,07:44,48,run,Run,Broncos,2,7,40,43,"{'Broncos': 0, 'Chargers': 3}",3,11
+16,1,06:56,52,pass,Pass Complete,Broncos,1,10,43,52,"{'Broncos': 0, 'Chargers': 3}",9,11
+17,1,06:04,37,run,Run Fumble Lost,Broncos,1,10,52,42,"{'Broncos': 0, 'Chargers': 3}",6,11
+18,1,05:27,52,pass,Pass Complete (Big Play),Chargers,1,10,42,84,"{'Broncos': 0, 'Chargers': 3}",42,11
+19,1,04:35,45,pass,Pass Complete,Chargers,2,8,84,86,"{'Broncos': 0, 'Chargers': 3}",2,11
+20,1,03:50,47,pass,Pass Complete,Chargers,3,4,86,90,"{'Broncos': 0, 'Chargers': 3}",4,12
+21,1,03:03,50,run,Run,Chargers,1,10,90,99,"{'Broncos': 0, 'Chargers': 3}",9,12
+22,1,02:13,30,run,Run,Chargers,1,10,99,25,"{'Broncos': 0, 'Chargers': 10}",5,10
+23,1,01:43,39,pass,Pass Complete,Broncos,1,10,25,39,"{'Broncos': 0, 'Chargers': 10}",14,11
+24,1,01:04,48,run,Penalty (Offense),Broncos,1,20,39,29,"{'Broncos': 0, 'Chargers': 10}",-10,10
+25,1,00:16,46,pass,Pass Complete,Broncos,2,8,29,41,"{'Broncos': 0, 'Chargers': 10}",12,11
+26,2,15:00,50,run,Run,Broncos,3,7,41,42,"{'Broncos': 0, 'Chargers': 10}",1,11
+27,2,14:10,52,pass,Sack,Broncos,4,13,42,36,"{'Broncos': 0, 'Chargers': 10}",-6,11
+28,2,13:18,8,punt,Punt Touchback,Broncos,1,10,36,20,"{'Broncos': 0, 'Chargers': 10}",0,11
+29,2,13:10,7,pass,Pass Incomplete,Chargers,2,10,20,20,"{'Broncos': 0, 'Chargers': 10}",0,11
+30,2,13:03,6,pass,Pass Incomplete,Chargers,3,10,20,20,"{'Broncos': 0, 'Chargers': 10}",0,10
+31,2,12:57,35,run,Run,Chargers,4,4,20,26,"{'Broncos': 0, 'Chargers': 10}",6,11
+32,2,12:22,9,punt,Punt Touchback,Chargers,1,10,26,20,"{'Broncos': 0, 'Chargers': 10}",0,11
+33,2,12:13,48,pass,Sack,Broncos,2,19,20,11,"{'Broncos': 0, 'Chargers': 10}",-9,11
+34,2,11:25,50,run,Run,Broncos,3,15,11,15,"{'Broncos': 0, 'Chargers': 10}",4,10
+35,2,10:35,49,pass,Sack,Broncos,4,19,15,11,"{'Broncos': 0, 'Chargers': 10}",-4,11
+36,2,09:46,9,punt,Punt Touchback,Broncos,1,10,11,20,"{'Broncos': 0, 'Chargers': 10}",0,10
+37,2,09:37,8,pass,Penalty (Offense),Chargers,1,20,20,10,"{'Broncos': 0, 'Chargers': 10}",-10,11
+38,2,09:29,39,run,Run,Chargers,2,16,10,14,"{'Broncos': 0, 'Chargers': 10}",4,10
+39,2,08:50,33,run,Run,Chargers,3,11,14,19,"{'Broncos': 0, 'Chargers': 10}",5,10
+40,2,08:17,36,run,Run,Chargers,4,6,19,24,"{'Broncos': 0, 'Chargers': 10}",5,11
+41,2,07:41,7,punt,Punt Touchback,Chargers,1,10,24,20,"{'Broncos': 0, 'Chargers': 10}",0,11
+42,2,07:34,34,run,Run,Broncos,2,7,20,23,"{'Broncos': 0, 'Chargers': 10}",3,11
+43,2,07:00,48,pass,Pass Complete (Big Play),Broncos,1,10,23,71,"{'Broncos': 0, 'Chargers': 10}",48,11
+44,2,06:12,37,pass,Pass Complete,Broncos,1,10,71,82,"{'Broncos': 0, 'Chargers': 10}",11,11
+45,2,05:35,49,pass,Pass Complete,Broncos,2,2,82,90,"{'Broncos': 0, 'Chargers': 10}",8,11
+46,2,04:46,46,run,Run,Broncos,3,1,90,91,"{'Broncos': 0, 'Chargers': 10}",1,11
+47,2,04:00,43,pass,Pass Complete,Broncos,1,10,91,25,"{'Broncos': 7, 'Chargers': 10}",10,11
+48,2,03:17,48,pass,Sack,Chargers,2,14,25,21,"{'Broncos': 7, 'Chargers': 10}",-4,11
+49,2,02:29,49,pass,Pass Complete (Big Play),Chargers,1,10,21,51,"{'Broncos': 7, 'Chargers': 10}",30,11
+50,2,01:40,5,pass,Pass Incomplete,Chargers,2,10,51,51,"{'Broncos': 7, 'Chargers': 10}",0,10
+51,2,01:35,44,run,Run,Chargers,3,6,51,55,"{'Broncos': 7, 'Chargers': 10}",4,10
+52,2,00:51,9,pass,Pass Incomplete,Chargers,4,6,55,55,"{'Broncos': 7, 'Chargers': 10}",0,12
+53,2,00:42,9,kick,Field Goal Missed,Chargers,1,10,55,25,"{'Broncos': 7, 'Chargers': 10}",0,11
+54,2,00:33,40,pass,Pass Complete,Broncos,2,2,25,33,"{'Broncos': 7, 'Chargers': 10}",8,11
+55,3,15:00,48,run,Run,Broncos,1,10,33,35,"{'Broncos': 7, 'Chargers': 10}",2,11
+56,3,14:12,37,pass,Pass Complete,Broncos,1,10,35,48,"{'Broncos': 7, 'Chargers': 10}",13,11
+57,3,13:35,39,run,Run,Broncos,2,1,48,57,"{'Broncos': 7, 'Chargers': 10}",9,10
+58,3,12:56,53,pass,Pass Complete,Broncos,1,10,57,65,"{'Broncos': 7, 'Chargers': 10}",8,12
+59,3,12:03,53,pass,Pass Complete,Broncos,2,3,65,72,"{'Broncos': 7, 'Chargers': 10}",7,11
+60,3,11:10,39,pass,Pass Complete,Broncos,1,10,72,95,"{'Broncos': 7, 'Chargers': 10}",23,11
+61,3,10:31,35,run,Run,Broncos,2,8,95,97,"{'Broncos': 7, 'Chargers': 10}",2,10
+62,3,09:56,50,run,Run,Broncos,1,10,97,25,"{'Broncos': 14, 'Chargers': 10}",4,11
+63,3,09:06,6,pass,Penalty (Offense),Chargers,1,20,25,15,"{'Broncos': 14, 'Chargers': 10}",-10,10
+64,3,09:00,43,pass,Pass Complete,Chargers,2,19,15,16,"{'Broncos': 14, 'Chargers': 10}",1,11
+65,3,08:17,35,run,Penalty (Defense),Chargers,2,14,16,21,"{'Broncos': 14, 'Chargers': 10}",5,11
+66,3,07:42,32,run,Run,Chargers,3,1,21,34,"{'Broncos': 14, 'Chargers': 10}",13,11
+67,3,07:10,54,pass,Pass Complete,Chargers,4,1,34,34,"{'Broncos': 14, 'Chargers': 10}",0,12
+68,3,06:16,34,run,Run,Chargers,1,10,34,41,"{'Broncos': 14, 'Chargers': 10}",7,11
+69,3,05:42,9,pass,Penalty (Offense),Chargers,1,20,41,31,"{'Broncos': 14, 'Chargers': 10}",-10,10
+70,3,05:33,43,run,Run,Chargers,2,21,31,30,"{'Broncos': 14, 'Chargers': 10}",-1,11
+71,3,04:50,35,pass,Sack,Chargers,3,24,30,27,"{'Broncos': 14, 'Chargers': 10}",-3,11
+72,3,04:15,5,pass,Pass Incomplete,Chargers,4,24,27,27,"{'Broncos': 14, 'Chargers': 10}",0,11
+73,3,04:10,6,punt,Punt Touchback,Chargers,1,10,27,20,"{'Broncos': 14, 'Chargers': 10}",0,11
+74,3,04:04,41,run,Penalty (Offense),Broncos,1,20,20,10,"{'Broncos': 14, 'Chargers': 10}",-10,10
+75,3,03:23,32,run,Run,Broncos,2,18,10,12,"{'Broncos': 14, 'Chargers': 10}",2,11
+76,3,02:51,6,pass,Penalty (Defense),Broncos,2,13,12,17,"{'Broncos': 14, 'Chargers': 10}",5,11
+77,3,02:45,34,run,Run,Broncos,3,12,17,18,"{'Broncos': 14, 'Chargers': 10}",1,11
+78,3,02:11,46,pass,Pass Complete,Broncos,4,4,18,26,"{'Broncos': 14, 'Chargers': 10}",8,11
+79,3,01:25,7,punt,Punt Touchback,Broncos,1,10,26,20,"{'Broncos': 14, 'Chargers': 10}",0,11
+80,3,01:18,35,run,Penalty (Defense),Chargers,1,5,20,25,"{'Broncos': 14, 'Chargers': 10}",5,10
+81,3,00:43,35,pass,Pass Complete,Chargers,1,10,25,38,"{'Broncos': 14, 'Chargers': 10}",13,11
+82,3,00:08,6,pass,Pass Incomplete,Chargers,2,10,38,38,"{'Broncos': 14, 'Chargers': 10}",0,11
+83,3,00:02,8,pass,Pass Incomplete,Chargers,3,10,38,38,"{'Broncos': 14, 'Chargers': 10}",0,10
+84,4,15:00,5,pass,Pass Incomplete,Chargers,4,10,38,38,"{'Broncos': 14, 'Chargers': 10}",0,11
+85,4,14:55,6,punt,Punt Touchback,Chargers,1,10,38,20,"{'Broncos': 14, 'Chargers': 10}",0,10
+86,4,14:49,41,run,Run,Broncos,2,6,20,24,"{'Broncos': 14, 'Chargers': 10}",4,11
+87,4,14:08,44,pass,Pass Intercepted,Broncos,1,10,24,76,"{'Broncos': 14, 'Chargers': 10}",0,12
+88,4,13:24,5,pass,Pass Incomplete,Chargers,2,10,76,76,"{'Broncos': 14, 'Chargers': 10}",0,11
+89,4,13:19,49,run,Run,Chargers,3,2,76,84,"{'Broncos': 14, 'Chargers': 10}",8,11
+90,4,12:30,40,pass,Pass Complete,Chargers,1,10,84,90,"{'Broncos': 14, 'Chargers': 10}",6,22
+91,4,11:50,53,pass,Pass Complete,Chargers,2,4,90,96,"{'Broncos': 14, 'Chargers': 10}",6,11
+92,4,10:57,42,run,Run,Chargers,1,10,96,25,"{'Broncos': 14, 'Chargers': 17}",7,11
+93,4,10:15,53,pass,Pass Complete,Broncos,1,10,25,46,"{'Broncos': 14, 'Chargers': 17}",21,11
+94,4,09:22,7,pass,Pass Incomplete,Broncos,2,10,46,46,"{'Broncos': 14, 'Chargers': 17}",0,11
+95,4,09:15,52,pass,Pass Complete,Broncos,3,4,46,52,"{'Broncos': 14, 'Chargers': 17}",6,10
+96,4,08:23,48,run,Run,Broncos,4,6,52,50,"{'Broncos': 14, 'Chargers': 17}",-2,11
+97,4,07:35,10,punt,Punt Touchback,Broncos,1,10,50,20,"{'Broncos': 14, 'Chargers': 17}",0,11
+98,4,07:25,37,pass,Pass Complete,Chargers,1,10,20,32,"{'Broncos': 14, 'Chargers': 17}",12,10
+99,4,06:48,34,run,Run,Chargers,2,6,32,36,"{'Broncos': 14, 'Chargers': 17}",4,11
+100,4,06:14,51,pass,Pass Complete,Chargers,3,3,36,39,"{'Broncos': 14, 'Chargers': 17}",3,11
+101,4,05:23,39,run,Run,Chargers,1,10,39,44,"{'Broncos': 14, 'Chargers': 17}",5,22
+102,4,04:44,6,pass,Pass Incomplete,Chargers,2,10,44,44,"{'Broncos': 14, 'Chargers': 17}",0,11
+103,4,04:38,44,run,Run,Chargers,3,3,44,51,"{'Broncos': 14, 'Chargers': 17}",7,11
+104,4,03:54,40,run,Run,Chargers,1,10,51,56,"{'Broncos': 14, 'Chargers': 17}",5,11
+105,4,03:14,6,pass,Pass Incomplete,Chargers,2,10,56,56,"{'Broncos': 14, 'Chargers': 17}",0,11
+106,4,03:08,52,pass,Pass Complete,Chargers,3,7,56,59,"{'Broncos': 14, 'Chargers': 17}",3,11
+107,4,02:16,38,pass,Pass Complete (Big Play),Chargers,1,10,59,98,"{'Broncos': 14, 'Chargers': 17}",39,11
+108,4,01:38,49,pass,Pass Complete (Big Play),Chargers,1,10,98,25,"{'Broncos': 14, 'Chargers': 24}",37,11
+109,4,00:49,47,pass,Pass Complete,Broncos,2,7,25,28,"{'Broncos': 14, 'Chargers': 24}",3,11
+110,4,00:02,8,pass,Pass Incomplete,Broncos,3,7,28,28,"{'Broncos': 14, 'Chargers': 24}",0,11

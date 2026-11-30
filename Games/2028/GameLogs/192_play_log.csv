@@ -1,0 +1,107 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,run,Run,Rams,2,8,25,27,"{'Rams': 0, 'Eagles': 0}",2,11
+2,1,14:12,47,pass,Sack,Rams,3,13,27,22,"{'Rams': 0, 'Eagles': 0}",-5,11
+3,1,13:25,52,pass,Pass Complete,Rams,4,8,22,27,"{'Rams': 0, 'Eagles': 0}",5,11
+4,1,12:33,5,punt,Punt Touchback,Rams,1,10,27,20,"{'Rams': 0, 'Eagles': 0}",0,11
+5,1,12:28,33,run,Run,Eagles,2,5,20,25,"{'Rams': 0, 'Eagles': 0}",5,11
+6,1,11:55,38,run,Run,Eagles,1,10,25,30,"{'Rams': 0, 'Eagles': 0}",5,11
+7,1,11:17,38,run,Run,Eagles,2,5,30,35,"{'Rams': 0, 'Eagles': 0}",5,11
+8,1,10:39,42,pass,Sack,Eagles,3,10,35,30,"{'Rams': 0, 'Eagles': 0}",-5,11
+9,1,09:57,34,run,Run Fumble Lost,Eagles,1,10,30,66,"{'Rams': 0, 'Eagles': 0}",4,11
+10,1,09:23,35,pass,Pass Complete (Big Play),Rams,1,10,66,25,"{'Rams': 7, 'Eagles': 0}",38,11
+11,1,08:48,42,run,Run,Eagles,2,4,25,31,"{'Rams': 7, 'Eagles': 0}",6,11
+12,1,08:06,48,pass,Pass Complete (Big Play),Eagles,1,10,31,80,"{'Rams': 7, 'Eagles': 0}",49,12
+13,1,07:18,37,run,Run,Eagles,2,3,80,87,"{'Rams': 7, 'Eagles': 0}",7,10
+14,1,06:41,53,pass,Pass Complete,Eagles,1,10,87,93,"{'Rams': 7, 'Eagles': 0}",6,11
+15,1,05:48,43,pass,Sack,Eagles,2,17,93,86,"{'Rams': 7, 'Eagles': 0}",-7,10
+16,1,05:05,52,pass,Pass Complete,Eagles,3,7,86,96,"{'Rams': 7, 'Eagles': 0}",10,11
+17,1,04:13,41,run,Run,Eagles,4,8,96,95,"{'Rams': 7, 'Eagles': 0}",-1,11
+18,1,03:32,5,kick,Field Goal Good,Eagles,1,10,95,25,"{'Rams': 7, 'Eagles': 3}",0,11
+19,1,03:27,42,pass,Pass Complete,Rams,1,10,25,35,"{'Rams': 7, 'Eagles': 3}",10,11
+20,1,02:45,40,pass,Pass Intercepted,Rams,1,10,35,65,"{'Rams': 7, 'Eagles': 3}",0,11
+21,1,02:05,35,run,Run,Eagles,2,1,65,74,"{'Rams': 7, 'Eagles': 3}",9,11
+22,1,01:30,7,pass,Pass Incomplete,Eagles,3,1,74,74,"{'Rams': 7, 'Eagles': 3}",0,11
+23,1,01:23,54,pass,Sack,Eagles,4,4,74,71,"{'Rams': 7, 'Eagles': 3}",-3,12
+24,1,00:29,8,kick,Field Goal Good,Eagles,1,10,71,25,"{'Rams': 7, 'Eagles': 6}",0,11
+25,1,00:21,49,pass,Pass Complete,Rams,2,3,25,32,"{'Rams': 7, 'Eagles': 6}",7,11
+26,2,15:00,30,run,Run,Rams,3,3,32,32,"{'Rams': 7, 'Eagles': 6}",0,12
+27,2,14:30,44,run,Run,Rams,1,10,32,43,"{'Rams': 7, 'Eagles': 6}",11,11
+28,2,13:46,34,run,Run,Rams,2,10,43,43,"{'Rams': 7, 'Eagles': 6}",0,11
+29,2,13:12,45,run,Run,Rams,3,1,43,52,"{'Rams': 7, 'Eagles': 6}",9,11
+30,2,12:27,5,pass,Pass Incomplete,Rams,4,1,52,52,"{'Rams': 7, 'Eagles': 6}",0,12
+31,2,12:22,48,pass,Pass Complete,Rams,1,10,52,59,"{'Rams': 7, 'Eagles': 6}",7,12
+32,2,11:34,37,pass,Pass Complete,Rams,2,3,59,66,"{'Rams': 7, 'Eagles': 6}",7,10
+33,2,10:57,46,pass,Pass Complete,Rams,1,10,66,84,"{'Rams': 7, 'Eagles': 6}",18,22
+34,2,10:11,8,pass,Pass Incomplete,Rams,2,10,84,84,"{'Rams': 7, 'Eagles': 6}",0,11
+35,2,10:03,36,pass,Pass Complete,Rams,3,2,84,92,"{'Rams': 7, 'Eagles': 6}",8,11
+36,2,09:27,34,run,Penalty (Defense),Rams,3,1,92,97,"{'Rams': 7, 'Eagles': 6}",5,11
+37,2,08:53,43,pass,Pass Complete,Rams,1,10,97,25,"{'Rams': 14, 'Eagles': 6}",7,12
+38,2,08:10,44,pass,Pass Complete,Eagles,2,4,25,31,"{'Rams': 14, 'Eagles': 6}",6,11
+39,2,07:26,5,pass,Pass Incomplete,Eagles,3,4,31,31,"{'Rams': 14, 'Eagles': 6}",0,11
+40,2,07:21,47,pass,Sack,Eagles,4,9,31,26,"{'Rams': 14, 'Eagles': 6}",-5,11
+41,2,06:34,9,punt,Punt Touchback,Eagles,1,10,26,20,"{'Rams': 14, 'Eagles': 6}",0,11
+42,2,06:25,45,run,Run,Rams,2,5,20,25,"{'Rams': 14, 'Eagles': 6}",5,11
+43,2,05:40,49,pass,Pass Complete (Big Play),Rams,1,10,25,59,"{'Rams': 14, 'Eagles': 6}",34,11
+44,2,04:51,45,run,Run,Rams,2,2,59,67,"{'Rams': 14, 'Eagles': 6}",8,11
+45,2,04:06,42,pass,Pass Complete,Rams,1,10,67,75,"{'Rams': 14, 'Eagles': 6}",8,22
+46,2,03:24,37,pass,Pass Complete,Rams,1,10,75,87,"{'Rams': 14, 'Eagles': 6}",12,11
+47,2,02:47,32,run,Run,Rams,2,5,87,92,"{'Rams': 14, 'Eagles': 6}",5,11
+48,2,02:15,49,run,Run,Rams,1,10,92,98,"{'Rams': 14, 'Eagles': 6}",6,11
+49,2,01:26,39,run,Penalty (Defense),Rams,1,5,98,99,"{'Rams': 14, 'Eagles': 6}",5,11
+50,2,00:47,46,run,Run,Rams,2,7,99,97,"{'Rams': 14, 'Eagles': 6}",-2,11
+51,2,00:01,35,pass,Pass Complete,Rams,1,10,97,25,"{'Rams': 21, 'Eagles': 6}",14,12
+52,3,15:00,47,pass,Pass Complete,Eagles,2,4,25,31,"{'Rams': 21, 'Eagles': 6}",6,10
+53,3,14:13,30,run,Run,Eagles,1,10,31,37,"{'Rams': 21, 'Eagles': 6}",6,11
+54,3,13:43,31,run,Run,Eagles,2,2,37,45,"{'Rams': 21, 'Eagles': 6}",8,11
+55,3,13:12,52,pass,Pass Complete,Eagles,1,10,45,60,"{'Rams': 21, 'Eagles': 6}",15,11
+56,3,12:20,36,pass,Pass Complete,Eagles,2,6,60,64,"{'Rams': 21, 'Eagles': 6}",4,11
+57,3,11:44,52,pass,Pass Complete,Eagles,3,4,64,66,"{'Rams': 21, 'Eagles': 6}",2,11
+58,3,10:52,9,pass,Pass Incomplete,Eagles,4,4,66,66,"{'Rams': 21, 'Eagles': 6}",0,12
+59,3,10:43,7,kick,Field Goal Missed,Eagles,1,10,66,25,"{'Rams': 21, 'Eagles': 6}",0,11
+60,3,10:36,33,run,Run,Rams,2,5,25,30,"{'Rams': 21, 'Eagles': 6}",5,11
+61,3,10:03,40,pass,Pass Complete,Rams,1,10,30,44,"{'Rams': 21, 'Eagles': 6}",14,11
+62,3,09:23,41,run,Penalty (Defense),Rams,1,5,44,49,"{'Rams': 21, 'Eagles': 6}",5,11
+63,3,08:42,7,pass,Pass Incomplete,Rams,2,5,49,49,"{'Rams': 21, 'Eagles': 6}",0,11
+64,3,08:35,53,pass,Pass Complete,Rams,1,10,49,55,"{'Rams': 21, 'Eagles': 6}",6,11
+65,3,07:42,53,pass,Pass Complete,Rams,2,3,55,62,"{'Rams': 21, 'Eagles': 6}",7,10
+66,3,06:49,39,pass,Pass Complete,Rams,3,3,62,62,"{'Rams': 21, 'Eagles': 6}",0,11
+67,3,06:10,36,pass,Pass Complete (Big Play),Rams,1,10,62,25,"{'Rams': 28, 'Eagles': 6}",52,22
+68,3,05:34,50,pass,Pass Complete (Big Play),Eagles,1,10,25,69,"{'Rams': 28, 'Eagles': 6}",44,10
+69,3,04:44,30,run,Run,Eagles,2,3,69,76,"{'Rams': 28, 'Eagles': 6}",7,11
+70,3,04:14,33,run,Run,Eagles,1,10,76,81,"{'Rams': 28, 'Eagles': 6}",5,11
+71,3,03:41,8,pass,Pass Incomplete,Eagles,2,10,81,81,"{'Rams': 28, 'Eagles': 6}",0,11
+72,3,03:33,47,run,Run,Eagles,3,1,81,90,"{'Rams': 28, 'Eagles': 6}",9,11
+73,3,02:46,37,run,Run,Eagles,1,10,90,92,"{'Rams': 28, 'Eagles': 6}",2,12
+74,3,02:09,10,pass,Penalty (Defense),Eagles,1,5,92,97,"{'Rams': 28, 'Eagles': 6}",5,11
+75,3,01:59,7,pass,Penalty (Defense),Eagles,1,1,97,99,"{'Rams': 28, 'Eagles': 6}",5,11
+76,3,01:52,7,pass,Pass Incomplete,Eagles,2,1,99,99,"{'Rams': 28, 'Eagles': 6}",0,11
+77,3,01:45,49,pass,Pass Complete,Eagles,1,10,99,25,"{'Rams': 28, 'Eagles': 13}",7,11
+78,3,00:56,45,pass,Pass Complete,Rams,2,1,25,34,"{'Rams': 28, 'Eagles': 13}",9,11
+79,3,00:11,39,run,Run,Rams,1,10,34,43,"{'Rams': 28, 'Eagles': 13}",9,11
+80,4,15:00,40,run,Run,Rams,2,4,43,49,"{'Rams': 28, 'Eagles': 13}",6,10
+81,4,14:20,52,pass,Pass Complete,Rams,1,10,49,59,"{'Rams': 28, 'Eagles': 13}",10,11
+82,4,13:28,31,run,Run,Rams,2,7,59,62,"{'Rams': 28, 'Eagles': 13}",3,10
+83,4,12:57,48,run,Run,Rams,3,5,62,64,"{'Rams': 28, 'Eagles': 13}",2,11
+84,4,12:09,6,pass,Pass Incomplete,Rams,4,5,64,64,"{'Rams': 28, 'Eagles': 13}",0,11
+85,4,12:03,7,kick,Field Goal Good,Rams,1,10,64,25,"{'Rams': 31, 'Eagles': 13}",0,12
+86,4,11:56,36,run,Run,Eagles,2,5,25,30,"{'Rams': 31, 'Eagles': 13}",5,11
+87,4,11:20,10,pass,Pass Incomplete,Eagles,3,5,30,30,"{'Rams': 31, 'Eagles': 13}",0,11
+88,4,11:10,54,pass,Pass Complete (Big Play),Eagles,1,10,30,64,"{'Rams': 31, 'Eagles': 13}",34,11
+89,4,10:16,35,run,Run,Eagles,2,8,64,66,"{'Rams': 31, 'Eagles': 13}",2,11
+90,4,09:41,41,run,Run,Eagles,3,8,66,66,"{'Rams': 31, 'Eagles': 13}",0,11
+91,4,09:00,35,pass,Pass Complete,Eagles,1,10,66,83,"{'Rams': 31, 'Eagles': 13}",17,11
+92,4,08:25,35,run,Run,Eagles,2,10,83,83,"{'Rams': 31, 'Eagles': 13}",0,11
+93,4,07:50,34,run,Run,Eagles,3,10,83,83,"{'Rams': 31, 'Eagles': 13}",0,10
+94,4,07:16,37,run,Run,Eagles,1,10,83,93,"{'Rams': 31, 'Eagles': 13}",10,11
+95,4,06:39,49,run,Run,Eagles,1,10,93,25,"{'Rams': 31, 'Eagles': 20}",11,11
+96,4,05:50,31,run,Run,Rams,2,6,25,29,"{'Rams': 31, 'Eagles': 20}",4,11
+97,4,05:19,55,pass,Pass Complete,Rams,1,10,29,42,"{'Rams': 31, 'Eagles': 20}",13,12
+98,4,04:24,42,pass,Pass Complete (Big Play),Rams,1,10,42,90,"{'Rams': 31, 'Eagles': 20}",48,10
+99,4,03:42,40,run,Run,Rams,2,7,90,93,"{'Rams': 31, 'Eagles': 20}",3,10
+100,4,03:02,34,run,Run,Rams,3,6,93,94,"{'Rams': 31, 'Eagles': 20}",1,11
+101,4,02:28,47,run,Run,Rams,1,10,94,25,"{'Rams': 38, 'Eagles': 20}",8,11
+102,4,01:41,10,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Rams': 38, 'Eagles': 20}",0,11
+103,4,01:31,5,pass,Penalty (Defense),Eagles,2,5,25,30,"{'Rams': 38, 'Eagles': 20}",5,10
+104,4,01:26,51,pass,Pass Complete,Eagles,1,10,30,44,"{'Rams': 38, 'Eagles': 20}",14,11
+105,4,00:35,32,run,Run,Eagles,2,7,44,47,"{'Rams': 38, 'Eagles': 20}",3,11
+106,4,00:03,6,pass,Pass Incomplete,Eagles,3,7,47,47,"{'Rams': 38, 'Eagles': 20}",0,12

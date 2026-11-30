@@ -1,0 +1,104 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,8,pass,Penalty (Offense),Bears,1,20,25,15,"{'Bears': 0, 'Bengals': 0}",-10,11
+2,1,14:52,50,pass,Pass Complete,Bears,2,2,15,33,"{'Bears': 0, 'Bengals': 0}",18,10
+3,1,14:02,34,run,Run,Bears,1,10,33,36,"{'Bears': 0, 'Bengals': 0}",3,11
+4,1,13:28,44,pass,Sack,Bears,2,18,36,28,"{'Bears': 0, 'Bengals': 0}",-8,10
+5,1,12:44,30,run,Run,Bears,3,17,28,29,"{'Bears': 0, 'Bengals': 0}",1,11
+6,1,12:14,5,pass,Pass Incomplete,Bears,4,17,29,29,"{'Bears': 0, 'Bengals': 0}",0,11
+7,1,12:09,7,punt,Punt Touchback,Bears,1,10,29,20,"{'Bears': 0, 'Bengals': 0}",0,11
+8,1,12:02,53,pass,Pass Complete,Bengals,1,10,20,36,"{'Bears': 0, 'Bengals': 0}",16,10
+9,1,11:09,47,run,Run,Bengals,2,3,36,43,"{'Bears': 0, 'Bengals': 0}",7,11
+10,1,10:22,50,run,Run,Bengals,1,10,43,54,"{'Bears': 0, 'Bengals': 0}",11,22
+11,1,09:32,52,pass,Pass Complete,Bengals,2,2,54,62,"{'Bears': 0, 'Bengals': 0}",8,11
+12,1,08:40,7,pass,Pass Incomplete,Bengals,3,2,62,62,"{'Bears': 0, 'Bengals': 0}",0,12
+13,1,08:33,43,run,Penalty (Defense),Bengals,3,1,62,67,"{'Bears': 0, 'Bengals': 0}",5,12
+14,1,07:50,9,pass,Pass Incomplete,Bengals,4,1,67,67,"{'Bears': 0, 'Bengals': 0}",0,11
+15,1,07:41,39,run,Run,Bengals,1,10,67,71,"{'Bears': 0, 'Bengals': 0}",4,11
+16,1,07:02,37,run,Run,Bengals,2,3,71,78,"{'Bears': 0, 'Bengals': 0}",7,11
+17,1,06:25,54,pass,Pass Complete,Bengals,1,10,78,85,"{'Bears': 0, 'Bengals': 0}",7,12
+18,1,05:31,44,run,Run,Bengals,2,1,85,94,"{'Bears': 0, 'Bengals': 0}",9,11
+19,1,04:47,35,pass,Pass Complete,Bengals,1,10,94,25,"{'Bears': 0, 'Bengals': 7}",7,12
+20,1,04:12,42,run,Run,Bears,2,4,25,31,"{'Bears': 0, 'Bengals': 7}",6,11
+21,1,03:30,46,run,Run,Bears,1,10,31,38,"{'Bears': 0, 'Bengals': 7}",7,11
+22,1,02:44,43,run,Run,Bears,1,10,38,49,"{'Bears': 0, 'Bengals': 7}",11,10
+23,1,02:01,49,run,Run,Bears,2,1,49,58,"{'Bears': 0, 'Bengals': 7}",9,10
+24,1,01:12,9,pass,Penalty (Defense),Bears,2,1,58,63,"{'Bears': 0, 'Bengals': 7}",5,11
+25,1,01:03,32,run,Run,Bears,1,10,63,69,"{'Bears': 0, 'Bengals': 7}",6,22
+26,1,00:31,34,run,Run,Bears,2,5,69,74,"{'Bears': 0, 'Bengals': 7}",5,11
+27,2,15:00,44,pass,Pass Complete,Bears,3,1,74,78,"{'Bears': 0, 'Bengals': 7}",4,11
+28,2,14:16,39,pass,Pass Complete,Bears,1,10,78,86,"{'Bears': 0, 'Bengals': 7}",8,12
+29,2,13:37,45,run,Run,Bears,2,4,86,92,"{'Bears': 0, 'Bengals': 7}",6,10
+30,2,12:52,44,run,Run,Bears,1,10,92,25,"{'Bears': 7, 'Bengals': 7}",15,11
+31,2,12:08,32,run,Run,Bengals,2,11,25,24,"{'Bears': 7, 'Bengals': 7}",-1,11
+32,2,11:36,35,run,Run,Bengals,3,6,24,29,"{'Bears': 7, 'Bengals': 7}",5,11
+33,2,11:01,44,run,Run,Bengals,4,2,29,33,"{'Bears': 7, 'Bengals': 7}",4,12
+34,2,10:17,44,pass,Sack,Bengals,1,10,33,72,"{'Bears': 7, 'Bengals': 7}",-5,12
+35,2,09:33,40,run,Run,Bears,2,2,72,80,"{'Bears': 7, 'Bengals': 7}",8,11
+36,2,08:53,48,run,Run,Bears,1,10,80,84,"{'Bears': 7, 'Bengals': 7}",4,12
+37,2,08:05,9,pass,Pass Incomplete,Bears,2,10,84,84,"{'Bears': 7, 'Bengals': 7}",0,11
+38,2,07:56,47,run,Run,Bears,3,3,84,91,"{'Bears': 7, 'Bengals': 7}",7,11
+39,2,07:09,6,pass,Pass Incomplete,Bears,4,3,91,91,"{'Bears': 7, 'Bengals': 7}",0,12
+40,2,07:03,6,kick,Field Goal Good,Bears,1,10,91,25,"{'Bears': 10, 'Bengals': 7}",0,11
+41,2,06:57,42,run,Run,Bengals,1,10,25,38,"{'Bears': 10, 'Bengals': 7}",13,10
+42,2,06:15,45,pass,Pass Complete,Bengals,2,7,38,41,"{'Bears': 10, 'Bengals': 7}",3,11
+43,2,05:30,37,pass,Pass Complete (Big Play),Bengals,1,10,41,84,"{'Bears': 10, 'Bengals': 7}",43,11
+44,2,04:53,38,run,Run,Bengals,2,2,84,92,"{'Bears': 10, 'Bengals': 7}",8,11
+45,2,04:15,51,pass,Pass Complete,Bengals,1,10,92,25,"{'Bears': 10, 'Bengals': 14}",11,22
+46,2,03:24,30,run,Penalty (Offense),Bears,1,20,25,15,"{'Bears': 10, 'Bengals': 14}",-10,11
+47,2,02:54,8,pass,Pass Incomplete,Bears,2,20,15,15,"{'Bears': 10, 'Bengals': 14}",0,11
+48,2,02:46,44,run,Run,Bears,3,13,15,22,"{'Bears': 10, 'Bengals': 14}",7,11
+49,2,02:02,46,run,Run,Bears,4,6,22,29,"{'Bears': 10, 'Bengals': 14}",7,11
+50,2,01:16,10,punt,Punt Touchback,Bears,1,10,29,20,"{'Bears': 10, 'Bengals': 14}",0,11
+51,2,01:06,8,pass,Pass Incomplete,Bengals,2,10,20,20,"{'Bears': 10, 'Bengals': 14}",0,11
+52,2,00:58,9,pass,Pass Incomplete,Bengals,3,10,20,20,"{'Bears': 10, 'Bengals': 14}",0,11
+53,2,00:49,55,pass,Pass Complete,Bengals,1,10,20,30,"{'Bears': 10, 'Bengals': 14}",10,11
+54,3,15:00,7,pass,Pass Incomplete,Bengals,2,10,30,30,"{'Bears': 10, 'Bengals': 14}",0,11
+55,3,14:53,30,run,Run,Bengals,3,10,30,30,"{'Bears': 10, 'Bengals': 14}",0,11
+56,3,14:23,55,pass,Pass Complete,Bengals,1,10,30,40,"{'Bears': 10, 'Bengals': 14}",10,11
+57,3,13:28,10,pass,Pass Incomplete,Bengals,2,10,40,40,"{'Bears': 10, 'Bengals': 14}",0,11
+58,3,13:18,50,pass,Pass Complete,Bengals,3,7,40,43,"{'Bears': 10, 'Bengals': 14}",3,11
+59,3,12:28,37,pass,Pass Complete,Bengals,1,10,43,59,"{'Bears': 10, 'Bengals': 14}",16,11
+60,3,11:51,52,pass,Pass Complete,Bengals,2,10,59,59,"{'Bears': 10, 'Bengals': 14}",0,11
+61,3,10:59,39,run,Run,Bengals,3,8,59,61,"{'Bears': 10, 'Bengals': 14}",2,11
+62,3,10:20,46,run,Run,Bengals,4,1,61,68,"{'Bears': 10, 'Bengals': 14}",7,11
+63,3,09:34,10,pass,Pass Incomplete,Bengals,1,10,68,32,"{'Bears': 10, 'Bengals': 14}",0,11
+64,3,09:24,51,pass,Pass Intercepted,Bears,1,10,32,68,"{'Bears': 10, 'Bengals': 14}",0,11
+65,3,08:33,47,run,Run,Bengals,2,7,68,71,"{'Bears': 10, 'Bengals': 14}",3,11
+66,3,07:46,48,pass,Pass Complete,Bengals,1,10,71,79,"{'Bears': 10, 'Bengals': 14}",8,12
+67,3,06:58,6,pass,Pass Incomplete,Bengals,2,10,79,79,"{'Bears': 10, 'Bengals': 14}",0,11
+68,3,06:52,43,run,Run,Bengals,3,5,79,84,"{'Bears': 10, 'Bengals': 14}",5,10
+69,3,06:09,34,run,Run,Bengals,1,10,84,89,"{'Bears': 10, 'Bengals': 14}",5,11
+70,3,05:35,36,pass,Pass Complete,Bengals,1,10,89,25,"{'Bears': 10, 'Bengals': 21}",17,11
+71,3,04:59,49,run,Run,Bears,2,3,25,32,"{'Bears': 10, 'Bengals': 21}",7,11
+72,3,04:10,53,pass,Pass Complete,Bears,1,10,32,36,"{'Bears': 10, 'Bengals': 21}",4,12
+73,3,03:17,9,pass,Pass Incomplete,Bears,2,10,36,36,"{'Bears': 10, 'Bengals': 21}",0,11
+74,3,03:08,52,pass,Sack,Bears,3,16,36,30,"{'Bears': 10, 'Bengals': 21}",-6,10
+75,3,02:16,50,pass,Pass Complete,Bears,4,7,30,39,"{'Bears': 10, 'Bengals': 21}",9,10
+76,3,01:26,5,punt,Punt Touchback,Bears,1,10,39,20,"{'Bears': 10, 'Bengals': 21}",0,11
+77,3,01:21,36,run,Run,Bengals,2,4,20,26,"{'Bears': 10, 'Bengals': 21}",6,11
+78,3,00:45,53,pass,Sack,Bengals,3,10,26,20,"{'Bears': 10, 'Bengals': 21}",-6,12
+79,4,15:00,51,pass,Pass Intercepted,Bengals,1,10,20,80,"{'Bears': 10, 'Bengals': 21}",0,11
+80,4,14:09,7,pass,Pass Incomplete,Bears,2,10,80,80,"{'Bears': 10, 'Bengals': 21}",0,11
+81,4,14:02,47,run,Run,Bears,3,2,80,88,"{'Bears': 10, 'Bengals': 21}",8,11
+82,4,13:15,42,run,Run,Bears,1,10,88,91,"{'Bears': 10, 'Bengals': 21}",3,11
+83,4,12:33,38,run,Run,Bears,1,10,91,25,"{'Bears': 17, 'Bengals': 21}",10,10
+84,4,11:55,55,pass,Pass Complete (Big Play),Bengals,1,10,25,47,"{'Bears': 17, 'Bengals': 21}",22,10
+85,4,11:00,54,pass,Pass Complete,Bengals,2,4,47,53,"{'Bears': 17, 'Bengals': 21}",6,10
+86,4,10:06,32,run,Run,Bengals,1,10,53,63,"{'Bears': 17, 'Bengals': 21}",10,12
+87,4,09:34,48,pass,Pass Complete,Bengals,1,10,63,73,"{'Bears': 17, 'Bengals': 21}",10,11
+88,4,08:46,46,run,Run,Bengals,2,2,73,81,"{'Bears': 17, 'Bengals': 21}",8,10
+89,4,08:00,31,run,Run,Bengals,1,10,81,85,"{'Bears': 17, 'Bengals': 21}",4,11
+90,4,07:29,41,pass,Sack,Bengals,2,18,85,77,"{'Bears': 17, 'Bengals': 21}",-8,10
+91,4,06:48,42,pass,Pass Complete,Bengals,3,10,77,85,"{'Bears': 17, 'Bengals': 21}",8,11
+92,4,06:06,32,run,Run,Bengals,4,3,85,92,"{'Bears': 17, 'Bengals': 21}",7,11
+93,4,05:34,7,kick,Field Goal Good,Bengals,1,10,92,25,"{'Bears': 17, 'Bengals': 24}",0,11
+94,4,05:27,10,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 17, 'Bengals': 24}",0,11
+95,4,05:17,50,run,Run,Bears,1,10,25,36,"{'Bears': 17, 'Bengals': 24}",11,10
+96,4,04:27,50,run,Run,Bears,2,3,36,43,"{'Bears': 17, 'Bengals': 24}",7,11
+97,4,03:37,55,pass,Pass Complete,Bears,1,10,43,46,"{'Bears': 17, 'Bengals': 24}",3,11
+98,4,02:42,32,run,Run,Bears,1,10,46,58,"{'Bears': 17, 'Bengals': 24}",12,11
+99,4,02:10,5,pass,Pass Incomplete,Bears,2,10,58,58,"{'Bears': 17, 'Bengals': 24}",0,11
+100,4,02:05,37,pass,Pass Complete,Bears,1,10,58,68,"{'Bears': 17, 'Bengals': 24}",10,11
+101,4,01:28,42,run,Run,Bears,2,7,68,71,"{'Bears': 17, 'Bengals': 24}",3,11
+102,4,00:46,41,run,Run,Bears,3,6,71,72,"{'Bears': 17, 'Bengals': 24}",1,12
+103,4,00:05,43,pass,Pass Complete,Bears,1,10,72,78,"{'Bears': 17, 'Bengals': 24}",6,11

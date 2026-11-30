@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,44,run,Run,Steelers,2,3,25,32,"{'Steelers': 0, 'Patriots': 0}",7,11
+2,1,14:16,48,run,Run,Steelers,1,10,32,45,"{'Steelers': 0, 'Patriots': 0}",13,11
+3,1,13:28,50,pass,Pass Complete,Steelers,1,10,45,62,"{'Steelers': 0, 'Patriots': 0}",17,10
+4,1,12:38,37,run,Run,Steelers,2,10,62,62,"{'Steelers': 0, 'Patriots': 0}",0,11
+5,1,12:01,49,run,Run,Steelers,3,1,62,71,"{'Steelers': 0, 'Patriots': 0}",9,11
+6,1,11:12,38,pass,Pass Complete,Steelers,1,10,71,80,"{'Steelers': 0, 'Patriots': 0}",9,22
+7,1,10:34,55,pass,Pass Complete,Steelers,1,10,80,99,"{'Steelers': 0, 'Patriots': 0}",19,11
+8,1,09:39,36,pass,Pass Complete (Big Play),Steelers,1,10,99,25,"{'Steelers': 7, 'Patriots': 0}",34,10
+9,1,09:03,10,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Steelers': 7, 'Patriots': 0}",0,11
+10,1,08:53,47,pass,Pass Complete,Patriots,3,10,25,25,"{'Steelers': 7, 'Patriots': 0}",0,11
+11,1,08:06,42,pass,Pass Complete,Patriots,4,6,25,29,"{'Steelers': 7, 'Patriots': 0}",4,11
+12,1,07:24,9,punt,Punt Touchback,Patriots,1,10,29,20,"{'Steelers': 7, 'Patriots': 0}",0,11
+13,1,07:15,40,pass,Sack,Steelers,2,16,20,14,"{'Steelers': 7, 'Patriots': 0}",-6,11
+14,1,06:35,45,pass,Pass Complete,Steelers,3,14,14,16,"{'Steelers': 7, 'Patriots': 0}",2,11
+15,1,05:50,41,run,Run,Steelers,4,7,16,23,"{'Steelers': 7, 'Patriots': 0}",7,11
+16,1,05:09,7,punt,Punt Touchback,Steelers,1,10,23,20,"{'Steelers': 7, 'Patriots': 0}",0,12
+17,1,05:02,34,run,Run,Patriots,2,9,20,21,"{'Steelers': 7, 'Patriots': 0}",1,11
+18,1,04:28,9,pass,Pass Incomplete,Patriots,3,9,21,21,"{'Steelers': 7, 'Patriots': 0}",0,11
+19,1,04:19,46,pass,Pass Complete,Patriots,1,10,21,33,"{'Steelers': 7, 'Patriots': 0}",12,11
+20,1,03:33,48,run,Run,Patriots,2,1,33,42,"{'Steelers': 7, 'Patriots': 0}",9,10
+21,1,02:45,40,pass,Pass Complete,Patriots,1,10,42,52,"{'Steelers': 7, 'Patriots': 0}",10,11
+22,1,02:05,30,run,Run,Patriots,2,3,52,59,"{'Steelers': 7, 'Patriots': 0}",7,10
+23,1,01:35,8,pass,Pass Incomplete,Patriots,3,3,59,59,"{'Steelers': 7, 'Patriots': 0}",0,22
+24,1,01:27,38,run,Run,Patriots,1,10,59,70,"{'Steelers': 7, 'Patriots': 0}",11,11
+25,1,00:49,37,pass,Pass Complete,Patriots,2,1,70,79,"{'Steelers': 7, 'Patriots': 0}",9,11
+26,1,00:12,37,run,Run,Patriots,1,10,79,88,"{'Steelers': 7, 'Patriots': 0}",9,22
+27,2,15:00,39,pass,Pass Complete,Patriots,2,10,88,88,"{'Steelers': 7, 'Patriots': 0}",0,10
+28,2,14:21,5,pass,Pass Incomplete,Patriots,3,10,88,88,"{'Steelers': 7, 'Patriots': 0}",0,11
+29,2,14:16,5,pass,Pass Incomplete,Patriots,4,10,88,88,"{'Steelers': 7, 'Patriots': 0}",0,11
+30,2,14:11,6,kick,Field Goal Good,Patriots,1,10,88,25,"{'Steelers': 7, 'Patriots': 3}",0,11
+31,2,14:05,39,pass,Pass Complete,Steelers,2,5,25,30,"{'Steelers': 7, 'Patriots': 3}",5,11
+32,2,13:26,6,pass,Pass Incomplete,Steelers,3,5,30,30,"{'Steelers': 7, 'Patriots': 3}",0,12
+33,2,13:20,52,pass,Pass Complete,Steelers,1,10,30,43,"{'Steelers': 7, 'Patriots': 3}",13,12
+34,2,12:28,52,pass,Pass Complete,Steelers,1,10,43,58,"{'Steelers': 7, 'Patriots': 3}",15,11
+35,2,11:36,48,run,Run,Steelers,2,8,58,60,"{'Steelers': 7, 'Patriots': 3}",2,11
+36,2,10:48,39,pass,Pass Complete,Steelers,1,10,60,77,"{'Steelers': 7, 'Patriots': 3}",17,11
+37,2,10:09,53,pass,Pass Complete,Steelers,2,2,77,85,"{'Steelers': 7, 'Patriots': 3}",8,11
+38,2,09:16,48,pass,Pass Complete,Steelers,1,10,85,93,"{'Steelers': 7, 'Patriots': 3}",8,11
+39,2,08:28,46,pass,Pass Complete,Steelers,2,4,93,99,"{'Steelers': 7, 'Patriots': 3}",6,10
+40,2,07:42,54,pass,Pass Complete,Steelers,1,10,99,25,"{'Steelers': 14, 'Patriots': 3}",16,11
+41,2,06:48,30,run,Run,Patriots,2,2,25,33,"{'Steelers': 14, 'Patriots': 3}",8,10
+42,2,06:18,52,pass,Pass Complete (Big Play),Patriots,1,10,33,66,"{'Steelers': 14, 'Patriots': 3}",33,11
+43,2,05:26,9,pass,Pass Incomplete,Patriots,2,10,66,66,"{'Steelers': 14, 'Patriots': 3}",0,11
+44,2,05:17,54,pass,Pass Intercepted,Patriots,1,10,66,34,"{'Steelers': 14, 'Patriots': 3}",0,11
+45,2,04:23,53,pass,Sack,Steelers,2,13,34,31,"{'Steelers': 14, 'Patriots': 3}",-3,10
+46,2,03:30,55,pass,Pass Complete,Steelers,3,6,31,38,"{'Steelers': 14, 'Patriots': 3}",7,11
+47,2,02:35,46,run,Run,Steelers,4,3,38,41,"{'Steelers': 14, 'Patriots': 3}",3,11
+48,2,01:49,9,punt,Punt Touchback,Steelers,1,10,41,20,"{'Steelers': 14, 'Patriots': 3}",0,11
+49,2,01:40,7,pass,Pass Incomplete,Patriots,2,10,20,20,"{'Steelers': 14, 'Patriots': 3}",0,11
+50,2,01:33,36,run,Run,Patriots,3,8,20,22,"{'Steelers': 14, 'Patriots': 3}",2,10
+51,2,00:57,6,pass,Pass Incomplete,Patriots,4,8,22,22,"{'Steelers': 14, 'Patriots': 3}",0,11
+52,2,00:51,7,punt,Punt Touchback,Patriots,1,10,22,20,"{'Steelers': 14, 'Patriots': 3}",0,11
+53,2,00:44,39,pass,Pass Complete,Steelers,1,10,20,30,"{'Steelers': 14, 'Patriots': 3}",10,11
+54,2,00:05,44,pass,Pass Intercepted,Steelers,1,10,30,70,"{'Steelers': 14, 'Patriots': 3}",0,11
+55,3,15:00,43,run,Run,Patriots,2,7,70,73,"{'Steelers': 14, 'Patriots': 3}",3,11
+56,3,14:17,34,run,Run,Patriots,3,7,73,73,"{'Steelers': 14, 'Patriots': 3}",0,11
+57,3,13:43,8,pass,Penalty (Offense),Patriots,3,17,73,63,"{'Steelers': 14, 'Patriots': 3}",-10,11
+58,3,13:35,39,pass,Pass Complete (Big Play),Patriots,1,10,63,25,"{'Steelers': 14, 'Patriots': 10}",56,11
+59,3,12:56,47,pass,Pass Complete (Big Play),Steelers,1,10,25,62,"{'Steelers': 14, 'Patriots': 10}",37,11
+60,3,12:09,39,run,Run,Steelers,1,10,62,73,"{'Steelers': 14, 'Patriots': 10}",11,10
+61,3,11:30,8,pass,Pass Incomplete,Steelers,2,10,73,73,"{'Steelers': 14, 'Patriots': 10}",0,11
+62,3,11:22,42,pass,Sack,Steelers,3,14,73,69,"{'Steelers': 14, 'Patriots': 10}",-4,11
+63,3,10:40,40,run,Run,Steelers,4,4,69,79,"{'Steelers': 14, 'Patriots': 10}",10,10
+64,3,10:00,8,kick,Field Goal Good,Steelers,1,10,79,25,"{'Steelers': 17, 'Patriots': 10}",0,11
+65,3,09:52,54,pass,Pass Complete,Patriots,2,3,25,32,"{'Steelers': 17, 'Patriots': 10}",7,10
+66,3,08:58,35,pass,Pass Complete,Patriots,1,10,32,37,"{'Steelers': 17, 'Patriots': 10}",5,11
+67,3,08:23,7,pass,Pass Incomplete,Patriots,2,10,37,37,"{'Steelers': 17, 'Patriots': 10}",0,11
+68,3,08:16,46,run,Run,Patriots,3,5,37,42,"{'Steelers': 17, 'Patriots': 10}",5,11
+69,3,07:30,45,run,Run,Patriots,4,5,42,42,"{'Steelers': 17, 'Patriots': 10}",0,11
+70,3,06:45,10,punt,Punt Touchback,Patriots,1,10,42,20,"{'Steelers': 17, 'Patriots': 10}",0,11
+71,3,06:35,52,pass,Pass Complete (Big Play),Steelers,1,10,20,59,"{'Steelers': 17, 'Patriots': 10}",39,11
+72,3,05:43,48,run,Run,Steelers,2,2,59,67,"{'Steelers': 17, 'Patriots': 10}",8,11
+73,3,04:55,40,pass,Pass Complete (Big Play),Steelers,1,10,67,88,"{'Steelers': 17, 'Patriots': 10}",21,11
+74,3,04:15,37,pass,Sack,Steelers,2,18,88,80,"{'Steelers': 17, 'Patriots': 10}",-8,10
+75,3,03:38,5,pass,Pass Incomplete,Steelers,3,18,80,80,"{'Steelers': 17, 'Patriots': 10}",0,11
+76,3,03:33,6,pass,Pass Incomplete,Steelers,4,18,80,80,"{'Steelers': 17, 'Patriots': 10}",0,11
+77,3,03:27,6,kick,Field Goal Good,Steelers,1,10,80,25,"{'Steelers': 20, 'Patriots': 10}",0,10
+78,3,03:21,48,run,Run,Patriots,2,2,25,33,"{'Steelers': 20, 'Patriots': 10}",8,10
+79,3,02:33,52,pass,Pass Intercepted,Patriots,1,10,33,67,"{'Steelers': 20, 'Patriots': 10}",0,22
+80,3,01:41,8,pass,Pass Incomplete,Steelers,2,10,67,67,"{'Steelers': 20, 'Patriots': 10}",0,11
+81,3,01:33,51,pass,Pass Complete,Steelers,3,6,67,71,"{'Steelers': 20, 'Patriots': 10}",4,11
+82,3,00:42,51,pass,Pass Complete,Steelers,1,10,71,87,"{'Steelers': 20, 'Patriots': 10}",16,11
+83,4,15:00,47,run,Run,Steelers,2,9,87,88,"{'Steelers': 20, 'Patriots': 10}",1,11
+84,4,14:13,9,pass,Pass Incomplete,Steelers,3,9,88,88,"{'Steelers': 20, 'Patriots': 10}",0,11
+85,4,14:04,34,run,Run,Steelers,4,2,88,95,"{'Steelers': 20, 'Patriots': 10}",7,11
+86,4,13:30,30,run,Run,Steelers,1,10,95,25,"{'Steelers': 27, 'Patriots': 10}",13,22
+87,4,13:00,5,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Steelers': 27, 'Patriots': 10}",0,10
+88,4,12:55,10,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Steelers': 27, 'Patriots': 10}",0,10
+89,4,12:45,39,pass,Pass Complete (Big Play),Patriots,1,10,25,40,"{'Steelers': 27, 'Patriots': 10}",15,10
+90,4,12:06,41,run,Run,Patriots,2,5,40,45,"{'Steelers': 27, 'Patriots': 10}",5,11
+91,4,11:25,42,run,Run,Patriots,1,10,45,50,"{'Steelers': 27, 'Patriots': 10}",5,12
+92,4,10:43,54,pass,Pass Complete (Big Play),Patriots,1,10,50,82,"{'Steelers': 27, 'Patriots': 10}",32,10
+93,4,09:49,40,run,Run,Patriots,2,2,82,90,"{'Steelers': 27, 'Patriots': 10}",8,11
+94,4,09:09,9,pass,Pass Incomplete,Patriots,3,2,90,90,"{'Steelers': 27, 'Patriots': 10}",0,12
+95,4,09:00,44,run,Run,Patriots,1,10,90,25,"{'Steelers': 27, 'Patriots': 17}",10,12
+96,4,08:16,53,pass,Pass Complete,Steelers,1,10,25,36,"{'Steelers': 27, 'Patriots': 17}",11,10
+97,4,07:23,38,pass,Pass Complete,Steelers,2,5,36,41,"{'Steelers': 27, 'Patriots': 17}",5,11
+98,4,06:45,45,pass,Pass Complete,Steelers,1,10,41,58,"{'Steelers': 27, 'Patriots': 17}",17,12
+99,4,06:00,43,run,Penalty (Offense),Steelers,1,20,58,48,"{'Steelers': 27, 'Patriots': 17}",-10,11
+100,4,05:17,48,pass,Pass Complete (Big Play),Steelers,1,10,48,90,"{'Steelers': 27, 'Patriots': 17}",42,10
+101,4,04:29,39,run,Run,Steelers,1,10,90,25,"{'Steelers': 34, 'Patriots': 17}",11,11
+102,4,03:50,48,pass,Pass Complete,Patriots,2,3,25,32,"{'Steelers': 34, 'Patriots': 17}",7,11
+103,4,03:02,6,pass,Pass Incomplete,Patriots,3,3,32,32,"{'Steelers': 34, 'Patriots': 17}",0,11
+104,4,02:56,45,run,Run,Patriots,4,3,32,32,"{'Steelers': 34, 'Patriots': 17}",0,12
+105,4,02:11,5,punt,Punt Touchback,Patriots,1,10,32,20,"{'Steelers': 34, 'Patriots': 17}",0,22
+106,4,02:06,37,run,Run,Steelers,2,4,20,26,"{'Steelers': 34, 'Patriots': 17}",6,11
+107,4,01:29,46,pass,Pass Complete (Big Play),Steelers,1,10,26,70,"{'Steelers': 34, 'Patriots': 17}",44,11
+108,4,00:43,7,pass,Pass Incomplete,Steelers,2,10,70,70,"{'Steelers': 34, 'Patriots': 17}",0,10
+109,4,00:36,9,pass,Pass Incomplete,Steelers,3,10,70,70,"{'Steelers': 34, 'Patriots': 17}",0,11
+110,4,00:27,8,pass,Penalty (Defense),Steelers,3,5,70,75,"{'Steelers': 34, 'Patriots': 17}",5,11
+111,4,00:19,48,pass,Pass Complete,Steelers,1,10,75,90,"{'Steelers': 34, 'Patriots': 17}",15,11

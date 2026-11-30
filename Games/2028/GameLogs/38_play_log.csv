@@ -1,0 +1,106 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,53,pass,Pass Complete,Commanders,1,10,25,36,"{'Commanders': 0, 'Bills': 0}",11,11
+2,1,14:07,47,pass,Sack,Commanders,2,15,36,31,"{'Commanders': 0, 'Bills': 0}",-5,11
+3,1,13:20,36,run,Run,Commanders,3,11,31,35,"{'Commanders': 0, 'Bills': 0}",4,10
+4,1,12:44,42,run,Run,Commanders,4,4,35,42,"{'Commanders': 0, 'Bills': 0}",7,10
+5,1,12:02,7,punt,Punt Touchback,Commanders,1,10,42,20,"{'Commanders': 0, 'Bills': 0}",0,11
+6,1,11:55,48,pass,Pass Complete,Bills,1,10,20,35,"{'Commanders': 0, 'Bills': 0}",15,11
+7,1,11:07,49,pass,Pass Complete,Bills,1,10,35,47,"{'Commanders': 0, 'Bills': 0}",12,11
+8,1,10:18,10,pass,Pass Incomplete,Bills,2,10,47,47,"{'Commanders': 0, 'Bills': 0}",0,11
+9,1,10:08,53,pass,Pass Complete (Big Play),Bills,1,10,47,71,"{'Commanders': 0, 'Bills': 0}",24,11
+10,1,09:15,35,run,Run,Bills,2,2,71,79,"{'Commanders': 0, 'Bills': 0}",8,11
+11,1,08:40,31,run,Run,Bills,1,10,79,83,"{'Commanders': 0, 'Bills': 0}",4,12
+12,1,08:09,49,run,Run,Bills,2,2,83,91,"{'Commanders': 0, 'Bills': 0}",8,11
+13,1,07:20,55,pass,Pass Complete,Bills,1,10,91,98,"{'Commanders': 0, 'Bills': 0}",7,22
+14,1,06:25,48,run,Run,Bills,1,10,98,25,"{'Commanders': 0, 'Bills': 7}",7,11
+15,1,05:37,10,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 0, 'Bills': 7}",0,10
+16,1,05:27,39,run,Run,Commanders,3,7,25,28,"{'Commanders': 0, 'Bills': 7}",3,10
+17,1,04:48,44,run,Run,Commanders,4,3,28,32,"{'Commanders': 0, 'Bills': 7}",4,12
+18,1,04:04,5,punt,Punt Touchback,Commanders,1,10,32,20,"{'Commanders': 0, 'Bills': 7}",0,11
+19,1,03:59,53,pass,Pass Complete,Bills,2,6,20,24,"{'Commanders': 0, 'Bills': 7}",4,11
+20,1,03:06,39,run,Run,Bills,3,2,24,28,"{'Commanders': 0, 'Bills': 7}",4,11
+21,1,02:27,35,pass,Pass Complete (Big Play),Bills,1,10,28,62,"{'Commanders': 0, 'Bills': 7}",34,11
+22,1,01:52,42,run,Run,Bills,2,7,62,65,"{'Commanders': 0, 'Bills': 7}",3,11
+23,1,01:10,44,pass,Pass Complete,Bills,3,1,65,71,"{'Commanders': 0, 'Bills': 7}",6,11
+24,1,00:26,52,pass,Pass Complete (Big Play),Bills,1,10,71,25,"{'Commanders': 0, 'Bills': 14}",44,22
+25,2,15:00,6,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 0, 'Bills': 14}",0,11
+26,2,14:54,50,run,Run,Commanders,3,8,25,27,"{'Commanders': 0, 'Bills': 14}",2,11
+27,2,14:04,9,pass,Pass Incomplete,Commanders,4,8,27,27,"{'Commanders': 0, 'Bills': 14}",0,11
+28,2,13:55,7,punt,Punt Touchback,Commanders,1,10,27,20,"{'Commanders': 0, 'Bills': 14}",0,11
+29,2,13:48,49,pass,Pass Complete,Bills,2,1,20,29,"{'Commanders': 0, 'Bills': 14}",9,10
+30,2,12:59,39,run,Run,Bills,1,10,29,33,"{'Commanders': 0, 'Bills': 14}",4,11
+31,2,12:20,36,run,Run,Bills,2,1,33,42,"{'Commanders': 0, 'Bills': 14}",9,10
+32,2,11:44,5,pass,Pass Incomplete,Bills,3,1,42,42,"{'Commanders': 0, 'Bills': 14}",0,22
+33,2,11:39,55,pass,Pass Complete,Bills,1,10,42,48,"{'Commanders': 0, 'Bills': 14}",6,22
+34,2,10:44,7,pass,Penalty (Defense),Bills,1,5,48,53,"{'Commanders': 0, 'Bills': 14}",5,11
+35,2,10:37,49,run,Run,Bills,2,2,53,56,"{'Commanders': 0, 'Bills': 14}",3,11
+36,2,09:48,39,run,Run,Bills,1,10,56,68,"{'Commanders': 0, 'Bills': 14}",12,12
+37,2,09:09,43,run,Run,Bills,2,6,68,72,"{'Commanders': 0, 'Bills': 14}",4,10
+38,2,08:26,6,pass,Pass Incomplete,Bills,3,6,72,72,"{'Commanders': 0, 'Bills': 14}",0,12
+39,2,08:20,5,pass,Pass Incomplete,Bills,4,6,72,72,"{'Commanders': 0, 'Bills': 14}",0,11
+40,2,08:15,7,kick,Field Goal Good,Bills,1,10,72,25,"{'Commanders': 0, 'Bills': 17}",0,11
+41,2,08:08,41,pass,Sack,Commanders,2,14,25,21,"{'Commanders': 0, 'Bills': 17}",-4,11
+42,2,07:27,55,pass,Pass Complete,Commanders,3,1,21,34,"{'Commanders': 0, 'Bills': 17}",13,10
+43,2,06:32,42,pass,Pass Complete,Commanders,1,10,34,50,"{'Commanders': 0, 'Bills': 17}",16,12
+44,2,05:50,38,pass,Pass Complete,Commanders,2,2,50,58,"{'Commanders': 0, 'Bills': 17}",8,10
+45,2,05:12,49,pass,Pass Complete (Big Play),Commanders,1,10,58,92,"{'Commanders': 0, 'Bills': 17}",34,11
+46,2,04:23,47,run,Run,Commanders,1,10,92,25,"{'Commanders': 7, 'Bills': 17}",8,11
+47,2,03:36,7,pass,Pass Incomplete,Bills,2,10,25,25,"{'Commanders': 7, 'Bills': 17}",0,10
+48,2,03:29,35,pass,Pass Complete,Bills,3,3,25,32,"{'Commanders': 7, 'Bills': 17}",7,11
+49,2,02:54,45,run,Run,Bills,1,10,32,37,"{'Commanders': 7, 'Bills': 17}",5,22
+50,2,02:09,33,run,Run,Bills,2,2,37,45,"{'Commanders': 7, 'Bills': 17}",8,10
+51,2,01:36,43,run,Run Fumble Lost,Bills,1,10,45,47,"{'Commanders': 7, 'Bills': 17}",8,22
+52,2,00:53,6,pass,Penalty (Offense),Commanders,1,20,47,37,"{'Commanders': 7, 'Bills': 17}",-10,11
+53,2,00:47,50,pass,Pass Complete,Commanders,2,3,37,54,"{'Commanders': 7, 'Bills': 17}",17,11
+54,3,15:00,45,run,Run,Commanders,1,10,54,62,"{'Commanders': 7, 'Bills': 17}",8,12
+55,3,14:15,42,pass,Pass Complete,Commanders,1,10,62,73,"{'Commanders': 7, 'Bills': 17}",11,11
+56,3,13:33,32,run,Run,Commanders,2,8,73,75,"{'Commanders': 7, 'Bills': 17}",2,11
+57,3,13:01,5,pass,Pass Incomplete,Commanders,3,8,75,75,"{'Commanders': 7, 'Bills': 17}",0,11
+58,3,12:56,54,pass,Pass Complete,Commanders,4,2,75,81,"{'Commanders': 7, 'Bills': 17}",6,12
+59,3,12:02,32,run,Run,Commanders,1,10,81,84,"{'Commanders': 7, 'Bills': 17}",3,11
+60,3,11:30,40,pass,Pass Complete,Commanders,1,10,84,97,"{'Commanders': 7, 'Bills': 17}",13,11
+61,3,10:50,30,run,Run,Commanders,1,10,97,25,"{'Commanders': 14, 'Bills': 17}",6,11
+62,3,10:20,30,run,Run,Bills,2,4,25,31,"{'Commanders': 14, 'Bills': 17}",6,10
+63,3,09:50,40,pass,Pass Complete,Bills,1,10,31,36,"{'Commanders': 14, 'Bills': 17}",5,11
+64,3,09:10,53,pass,Pass Complete,Bills,1,10,36,55,"{'Commanders': 14, 'Bills': 17}",19,11
+65,3,08:17,5,pass,Pass Incomplete,Bills,2,10,55,55,"{'Commanders': 14, 'Bills': 17}",0,10
+66,3,08:12,40,pass,Pass Complete,Bills,3,2,55,63,"{'Commanders': 14, 'Bills': 17}",8,11
+67,3,07:32,47,pass,Pass Complete (Big Play),Bills,1,10,63,95,"{'Commanders': 14, 'Bills': 17}",32,22
+68,3,06:45,39,run,Penalty (Offense),Bills,1,20,95,85,"{'Commanders': 14, 'Bills': 17}",-10,11
+69,3,06:06,42,run,Run,Bills,2,15,85,90,"{'Commanders': 14, 'Bills': 17}",5,11
+70,3,05:24,40,run,Run,Bills,3,6,90,99,"{'Commanders': 14, 'Bills': 17}",9,11
+71,3,04:44,37,pass,Pass Complete,Bills,1,10,99,25,"{'Commanders': 14, 'Bills': 24}",5,11
+72,3,04:07,6,pass,Pass Incomplete,Commanders,2,10,25,25,"{'Commanders': 14, 'Bills': 24}",0,11
+73,3,04:01,38,run,Run,Commanders,3,4,25,31,"{'Commanders': 14, 'Bills': 24}",6,10
+74,3,03:23,45,pass,Pass Complete,Commanders,4,1,31,34,"{'Commanders': 14, 'Bills': 24}",3,11
+75,3,02:38,49,run,Run,Commanders,1,10,34,40,"{'Commanders': 14, 'Bills': 24}",6,12
+76,3,01:49,10,pass,Pass Incomplete,Commanders,2,10,40,40,"{'Commanders': 14, 'Bills': 24}",0,10
+77,3,01:39,5,pass,Penalty (Defense),Commanders,2,5,40,45,"{'Commanders': 14, 'Bills': 24}",5,11
+78,3,01:34,35,pass,Pass Complete,Commanders,1,10,45,51,"{'Commanders': 14, 'Bills': 24}",6,11
+79,3,00:59,5,pass,Pass Incomplete,Commanders,2,10,51,51,"{'Commanders': 14, 'Bills': 24}",0,11
+80,3,00:54,40,run,Run,Commanders,3,9,51,52,"{'Commanders': 14, 'Bills': 24}",1,11
+81,3,00:14,54,pass,Pass Complete,Commanders,1,10,52,64,"{'Commanders': 14, 'Bills': 24}",12,11
+82,4,15:00,39,run,Run,Commanders,2,2,64,72,"{'Commanders': 14, 'Bills': 24}",8,10
+83,4,14:21,37,run,Run,Commanders,1,10,72,77,"{'Commanders': 14, 'Bills': 24}",5,12
+84,4,13:44,42,pass,Pass Complete,Commanders,2,1,77,86,"{'Commanders': 14, 'Bills': 24}",9,11
+85,4,13:02,47,pass,Pass Complete,Commanders,1,10,86,88,"{'Commanders': 14, 'Bills': 24}",2,11
+86,4,12:15,40,run,Run,Commanders,2,4,88,94,"{'Commanders': 14, 'Bills': 24}",6,10
+87,4,11:35,39,run,Run,Commanders,1,10,94,25,"{'Commanders': 21, 'Bills': 24}",8,11
+88,4,10:56,45,pass,Pass Complete (Big Play),Bills,1,10,25,78,"{'Commanders': 21, 'Bills': 24}",53,10
+89,4,10:11,9,pass,Pass Incomplete,Bills,2,10,78,78,"{'Commanders': 21, 'Bills': 24}",0,11
+90,4,10:02,53,pass,Pass Complete,Bills,3,1,78,87,"{'Commanders': 21, 'Bills': 24}",9,11
+91,4,09:09,54,pass,Pass Complete,Bills,1,10,87,98,"{'Commanders': 21, 'Bills': 24}",11,12
+92,4,08:15,10,pass,Pass Incomplete,Bills,2,10,98,98,"{'Commanders': 21, 'Bills': 24}",0,11
+93,4,08:05,6,pass,Pass Incomplete,Bills,3,10,98,98,"{'Commanders': 21, 'Bills': 24}",0,11
+94,4,07:59,41,pass,Pass Complete,Bills,1,10,98,25,"{'Commanders': 21, 'Bills': 31}",6,11
+95,4,07:18,54,pass,Pass Complete,Commanders,1,10,25,37,"{'Commanders': 21, 'Bills': 31}",12,11
+96,4,06:24,40,run,Run,Commanders,2,2,37,45,"{'Commanders': 21, 'Bills': 31}",8,10
+97,4,05:44,47,run,Run,Commanders,1,10,45,47,"{'Commanders': 21, 'Bills': 31}",2,11
+98,4,04:57,10,pass,Pass Incomplete,Commanders,2,10,47,47,"{'Commanders': 21, 'Bills': 31}",0,11
+99,4,04:47,50,run,Run,Commanders,3,7,47,50,"{'Commanders': 21, 'Bills': 31}",3,11
+100,4,03:57,35,pass,Pass Complete (Big Play),Commanders,1,10,50,84,"{'Commanders': 21, 'Bills': 31}",34,11
+101,4,03:22,49,run,Run,Commanders,2,6,84,88,"{'Commanders': 21, 'Bills': 31}",4,10
+102,4,02:33,42,run,Run,Commanders,1,10,88,97,"{'Commanders': 21, 'Bills': 31}",9,11
+103,4,01:51,42,run,Run,Commanders,1,10,97,25,"{'Commanders': 28, 'Bills': 31}",7,11
+104,4,01:09,46,pass,Pass Complete,Bills,1,10,25,42,"{'Commanders': 28, 'Bills': 31}",17,11
+105,4,00:23,36,run,Penalty (Defense),Bills,1,5,42,47,"{'Commanders': 28, 'Bills': 31}",5,11

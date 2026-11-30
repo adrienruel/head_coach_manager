@@ -1,3 +1,119 @@
-coaches
-players trades ( type of tradable players : overpriced, not needed, contract expiring)
-players re-signing
+ROAD MAP
+========
+
+RESTE À FAIRE
+-------------
+Match engine : passes longues, 2 points, équipes spéciales (retours), météo/domicile, tenir compte de la composition des
+   défenseurs (pas seulement des titulaires), pénalités liées à la discipline des coachs. (Sacks, interceptions, fumbles perdus
+   et pénalités de base sont faits.)
+Coachs dans le moteur : philosophies (run_pass, aggressiveness, trick_plays, blitz, man_zone, tempo, pass_depth) et schémas dans
+   le jeu d'appel et la définition du playbook ; gameplanning (préparation du match).
+Semaine de match : fatigue et charge des joueurs ; plan de match qui change vraiment les appels du moteur (aujourd'hui il
+   agit sur la forme des joueurs).
+Modes de jeu : le socle est fait (voir FAIT) ; reste le GM du joueur comme personnage (attributs négociation / trading, philosophie,
+   demandes au GM IA en mode Coach), des objectifs du propriétaire propres à chaque mode, et des écrans en lecture seule (au lieu
+   de masqués) pour les parties que l'IA gère.
+GM IA : effets sur la draft (sélections, montées / descentes) et sur les prolongations en saison.
+Scouts : progression par potentiel (aujourd'hui : l'expérience affine l'évaluation puis elle décline), scouts spécialisés par
+   poste favori, embauche par le GM IA selon les besoins de l'équipe.
+Scénarios : Reconstruction et Three-peat démarrent aux re-signatures (comme Cap Hell et Jeune QB) ; seul Quarterback blessé
+   démarre en pleine saison. À voir : démarrages en pleine saison pour les autres, nouvelles idées.
+Trading : trades à 3 équipes.
+Propriétaire : objectifs propres aux scénarios dans le calcul de la patience, variantes par mode.
+Équilibrage à vérifier : générosité de l'IA pour le pick à l'horloge (prime de 25 % ajoutée, à surveiller), report de plafond des
+   équipes IA (5 % du plafond), salaires et budget des staffs (valeurs posées à la main), rythme des licenciements de coachs.
+
+DETTE / QUALITÉ
+---------------
+- Interface : fichier unique Game/ui/index.html (~900 lignes) ; à découper en modules JS si elle grossit encore.
+  Un test de démarrage existe (Tests/test_ui_smoke.py : navigateur sans tête, page d'accueil sans erreur) ; il manque des
+  tests de bout en bout qui parcourent les onglets (draft, free agency, roster fill, scénarios).
+- Les anciens tests Tests/test_nfl_draft.py, test_roster_table.py et Tests/Datasets sont des copies de l'ancien pipeline :
+  à supprimer ou à brancher sur les nouveaux modules.
+- Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent encore la ligue initiale avec
+  l'ancienne échelle de salaires (repassés à l'échelle NFL au démarrage par Game/lifecycle.ensure_economy) et l'ancienne
+  échelle de notes (étalée au démarrage par Players/spread.py) : à migrer vers Game/economy.py et Players/spread.py.
+- Le test de santé de la ligue (python -m Game.league_health N) existe ; il n'a été lancé que sur 3 saisons, avant l'échelle
+  de notes étalée et le nouveau moteur. À relancer sur 20 saisons (plusieurs heures) et à brancher sur une alerte régulière.
+- Les presets de scénario (Game/presets/scenario_*) sont construits au premier lancement : à supprimer pour les reconstruire
+  si les données de départ changent.
+- Des processus Python d'anciens tests peuvent rester ouverts (Game.server sur les ports 8765 et 8791 à 8797) : à fermer.
+
+FAIT
+----
+- Génération des joueurs, potentiel, normalisation de fin d'année par poste, archivage des joueurs sans contrat.
+- Scouting par équipe, production universitaire (vraies universités), busts / gems organiques, besoins par poste.
+- Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft
+  avec chrono réaliste, offres de l'IA (sans spam), échanges de picks et de joueurs, saison semaine par semaine, deadline,
+  prolongations pendant la saison, blessures, forme, presets / sauvegardes.
+- Économie calée sur la NFL (plafond 279,2 M$ en 2025, +7 %/an, barème par poste, rookies) ; mode win now / rebuild ;
+  coupures avec masse salariale morte ; équipes IA ramenées sous le plafond avant la saison.
+- 1. Statistiques par joueur dans le moteur de match (passe, course, réception, plaquages, field goals), leaders de la saison,
+     trophées (MVP, meilleur attaquant, meilleur défenseur, rookie de l'année), infobulle avec la ligne de stats, forme mesurée
+     sur les vraies stats (Game/stats.py) ; moteur de match recalibré (et 3,5 fois plus rapide).
+- 2. Test de santé de la ligue (Game/league_health.py : parité, plafond, âge, qualité, picks, dynasties, rapport CSV/PNG/texte).
+- 3. Échanges proposés par l'IA : marché des transferts (cochez « Marché »), offres spontanées, échanges entre équipes IA
+     (offseason et chaque semaine avant la deadline), liste des échanges de la ligue.
+- 4. Contrats : masse salariale morte à la coupure, franchise tag (vous et l'IA), conformité au plafond.
+- 5. Composition (depth chart) par poste : le moteur de match aligne vos titulaires.
+- 6. Liste des blessés (IR), équipe d'entraînement (16 places), effectif d'intersaison à 90 joueurs puis coupes à 53.
+- 7. Propriétaire : objectif de victoires, patience, verdict, licenciement avec offres d'autres équipes, historique de carrière.
+- a) Page de progression : évaluation avant / après de vos joueurs par vos scouts (onglet Re-signatures).
+- Simulation sans interface (Game/headless.py) qui réutilise le code du jeu ; draft automatique = même moteur que la draft du jeu.
+- Échelle de notes étalée (Players/spread.py : moyenne ~74, écart-type ~6,5, migration automatique des anciennes données ;
+  le moteur de match reste calé sur l'ancienne échelle). Free agency : signatures résolues en fin de semaine. Draft : échange
+  proposé à l'équipe à l'horloge. Roster fill après la draft (agents libres restants, coupes, puis saison).
+- Scénarios sous forme de presets avec équipe imposée (Quarterback blessé : saison lancée, 3 semaines jouées ; Reconstruction ;
+  Three-peat), effets des staffs et remplacement de head coach à mi-saison (Game/coaching.py), plan de
+  semaine (plan de match + entraînements), restructuration et option de 5e année (Game/contract_extras.py), IR / équipe
+  d'entraînement pour l'IA, sacks / interceptions / fumbles / pénalités dans le moteur (recalibré : ~21 points par équipe),
+  records de la ligue et Hall of Fame (Game/records.py), roster fill avec tour des équipes IA.
+- Plafond par équipe avec report des économies (limité à 10 % du plafond), liste des joueurs disponibles dans la ligue
+  (refus de prolonger, surplus, reconstruction, plafond, blessure), correctifs de restauration des presets (fichiers d'état,
+  dossier des journaux de match).
+- Génération des coachs (Coaches/coach_model.py) : 6 attributs (team chemistry, play calling, gameplanning, discipline, teaching,
+  player development), influence par rôle (HC / coordinateur / coach de poste), poste principal et secondaire, cumul de rôles avec
+  malus, 7 philosophies, schémas réalistes (West Coast, Air Coryell, Air Raid, Erhardt-Perkins, 4-3 Under, 3-4, Tampa 2, Press
+  Man, 46 Pressure...), vivier de physios (recovery, injury prevention, cardio, team chemistry) ; migration automatique des anciens
+  coachs ; embauche par note de rôle ; potentiel par attribut et progression annuelle des coachs (mentorat : teaching du head coach
+  et du coordinateur du côté du ballon ; seul, un coach progresse plus lentement ; léger recul après 62 ans), normalisation
+  annuelle des coachs (moyenne 67, pas de dérive vers 99), 12 joueurs retraités par an deviennent coachs (même poste, âge du
+  joueur), onglet Staff : licencier / embaucher (head coach, coordinateurs, coachs de poste, ST), candidats notés par rôle,
+  refus des meilleurs coachs si l'équipe perd, cumul de postes avec malus ; votre head coach n'est plus licencié par l'IA.
+- Phase « Coachs » en début d'intersaison (avant les re-signatures) : marché en 4 tours (head coachs, coordinateurs, coachs de poste,
+  postes restants), salaires et budget de staff, motivation de chaque coach (argent, équipe gagnante, philosophie proche du head
+  coach, sécurité du contrat), offres du joueur (3 par poste), IA qui construit des staffs cohérents (philosophies proches du head
+  coach et des coordinateurs, budget respecté, head coach qui cumule OC / DC), 60 retraités par an deviennent coachs (≈ la moitié
+  des coachs ont joué en pro).
+- Scout : un par équipe (Coaches/scouts.csv, poste SCOUT), notes d'évaluation pour chacun des 11 postes + évaluation du potentiel,
+  marché des coachs aux tours 3 et 4, niveau de scouting de l'équipe (Teams/team_scouts.csv) et évaluations recalculées quand il
+  change ; vivier de scouts renouvelé chaque année.
+- GM des équipes IA (Teams/gms.csv, Teams/gm_model.py) : négociation (salaires des agents libres et des re-signatures : ±8 %) et
+  trading (exigences des échanges : x0,5 à x1,5), philosophie (5 curseurs qui fixent Teams/draft_philosophy.csv), renvois selon les
+  résultats, retraite, vivier libre ; GM de l'équipe adverse affiché dans l'onglet Échanges.
+- Scénarios Cap Hell (mauvais contrats, marge à retrouver) et Jeune QB (22 ans, gros potentiel, petit contrat de 4 ans).
+- Échanges joueur contre joueur proposés par l'IA (Échanges > Offres reçues) ; fiche de carrière des joueurs (records et Hall of
+  Fame cliquables : saisons, totaux, trophées) ; les non-draftés sont déjà dans le marché des agents libres après la draft.
+- Équipe d'entraînement : les équipes IA peuvent débaucher un bon joueur de la vôtre (avis dans la saison) ; waivers : un joueur
+  que vous coupez peut être réclamé par une équipe IA (selon son niveau à son poste).
+- Physio dans le staff (guérison, prévention des blessures, moral ; l'endurance sera utilisée avec le moteur) ; effets des coachs :
+  team chemistry (forme de toute l'équipe), teaching (apprentissage du playbook en début de saison), physio, plan de semaine.
+- Marché des coachs : vos coachs en fin de contrat reviennent sur le marché (étiquette « votre ancien coach »), l'IA licencie des
+  coordinateurs après une mauvaise attaque / défense, indemnités de départ (50 % des années restantes) déduites du budget du staff,
+  budget du staff lié à la popularité.
+- Propriétaire : popularité et finances (recettes, dépenses, bénéfice) en plus des victoires.
+- Modes de jeu GM / Coach / GM + Coach (Game/modes.py) : choix à la création ; en mode Coach un GM IA déroule l'intersaison (marché
+  des coachs, re-signatures, free agency, draft, effectif) et prolonge vos joueurs ; en mode GM le coach IA fait la composition
+  (votre composition est ignorée) et le plan de semaine est masqué ; onglets adaptés au mode.
+- Draft : tableau de draft consultable à tout moment (boutons « Choisir » seulement à l'horloge) ; mock draft ESPN (Draft/espn.py)
+  généré une fois à la préparation de la draft (classement ESPN : niveau, potentiel, production + besoins des équipes, 64 picks), affiché avec
+  la comparaison au réel au fil des picks ; le rang ESPN du tableau utilise la même note.
+- Équipe d'entraînement / IR vérifiés : statut lié à l'équipe (disparaît à l'échange, coupe, signature, retraite), IR vidé et PS limité aux
+  2 premières saisons à chaque nouvelle année, composition sans les joueurs à l'IR / PS, décompte limité à votre équipe (l'interface
+  affichait « 144/16 »), confirmation avant de mettre un titulaire à l'IR / PS.
+- Contrats recalés sur la NFL : médianes de titulaires par poste (WR ~11 M$, OL ~11, DL ~11, CB ~9 en 2025 inflaté) et masse salariale
+  moyenne ~97 % du plafond au départ. Cause de l'excès de marge : le repassage des contrats utilisait le plafond périmé enregistré dans
+  l'ancien preset « prête » (231 M$ au lieu de 342 M$) et écrasait les salaires à ~70 % du plafond (ECONOMY_VERSION 3 : repassage au
+  prochain changement d'année / nouvelle partie).
+- 351 tests (environ 2 min), à lancer avec :
+  python -m unittest Tests.test_trading Tests.test_draft_clock Tests.test_draft_session Tests.test_player_trading Tests.test_team_mode Tests.test_presets Tests.test_trade_windows Tests.test_contracts Tests.test_free_agency Tests.test_economy Tests.test_player_status Tests.test_stats Tests.test_league_health Tests.test_depth_chart Tests.test_roster_flags Tests.test_career Tests.test_progression_report Tests.test_season_flow Tests.test_spread Tests.test_ui_smoke Tests.test_scenarios Tests.test_coaching Tests.test_contract_extras Tests.test_records Tests.test_coach_model Tests.test_staff Tests.test_coach_market Tests.test_scouts Tests.test_gm Tests.test_modes Tests.test_espn_mock

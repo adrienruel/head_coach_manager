@@ -1,0 +1,108 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,48,run,Run,Titans,1,10,25,35,"{'Titans': 0, 'Saints': 0}",10,11
+2,1,14:12,37,run,Run,Titans,2,7,35,38,"{'Titans': 0, 'Saints': 0}",3,11
+3,1,13:35,8,pass,Penalty (Defense),Titans,2,2,38,43,"{'Titans': 0, 'Saints': 0}",5,11
+4,1,13:27,43,pass,Pass Complete,Titans,1,10,43,47,"{'Titans': 0, 'Saints': 0}",4,12
+5,1,12:44,55,pass,Pass Complete,Titans,2,9,47,48,"{'Titans': 0, 'Saints': 0}",1,11
+6,1,11:49,39,pass,Pass Complete (Big Play),Titans,1,10,48,94,"{'Titans': 0, 'Saints': 0}",46,11
+7,1,11:10,46,pass,Pass Intercepted,Titans,1,10,94,6,"{'Titans': 0, 'Saints': 0}",0,11
+8,1,10:24,38,pass,Pass Complete,Saints,2,9,6,7,"{'Titans': 0, 'Saints': 0}",1,10
+9,1,09:46,41,pass,Pass Complete,Saints,3,2,7,14,"{'Titans': 0, 'Saints': 0}",7,11
+10,1,09:05,43,run,Run,Saints,1,10,14,22,"{'Titans': 0, 'Saints': 0}",8,11
+11,1,08:22,42,run,Run,Saints,1,10,22,32,"{'Titans': 0, 'Saints': 0}",10,11
+12,1,07:40,8,pass,Pass Incomplete,Saints,2,10,32,32,"{'Titans': 0, 'Saints': 0}",0,11
+13,1,07:32,41,pass,Pass Complete,Saints,3,3,32,39,"{'Titans': 0, 'Saints': 0}",7,11
+14,1,06:51,47,run,Run,Saints,4,3,39,39,"{'Titans': 0, 'Saints': 0}",0,11
+15,1,06:04,7,punt,Punt Touchback,Saints,1,10,39,20,"{'Titans': 0, 'Saints': 0}",0,11
+16,1,05:57,5,pass,Penalty (Defense),Titans,1,5,20,25,"{'Titans': 0, 'Saints': 0}",5,11
+17,1,05:52,46,run,Run,Titans,2,4,25,26,"{'Titans': 0, 'Saints': 0}",1,11
+18,1,05:06,51,pass,Pass Complete,Titans,1,10,26,31,"{'Titans': 0, 'Saints': 0}",5,11
+19,1,04:15,55,pass,Pass Complete,Titans,2,1,31,40,"{'Titans': 0, 'Saints': 0}",9,11
+20,1,03:20,5,pass,Penalty (Defense),Titans,2,1,40,45,"{'Titans': 0, 'Saints': 0}",5,11
+21,1,03:15,44,pass,Pass Intercepted,Titans,1,10,45,55,"{'Titans': 0, 'Saints': 0}",0,22
+22,1,02:31,37,run,Run,Saints,1,10,55,65,"{'Titans': 0, 'Saints': 0}",10,10
+23,1,01:54,31,run,Run,Saints,2,4,65,71,"{'Titans': 0, 'Saints': 0}",6,10
+24,1,01:23,37,run,Run,Saints,3,6,71,69,"{'Titans': 0, 'Saints': 0}",-2,11
+25,1,00:46,37,run,Run,Saints,4,2,69,73,"{'Titans': 0, 'Saints': 0}",4,11
+26,1,00:09,10,pass,Pass Incomplete,Saints,1,10,73,27,"{'Titans': 0, 'Saints': 0}",0,22
+27,2,15:00,40,run,Run,Titans,1,10,27,39,"{'Titans': 0, 'Saints': 0}",12,11
+28,2,14:20,39,pass,Pass Complete (Big Play),Titans,1,10,39,61,"{'Titans': 0, 'Saints': 0}",22,10
+29,2,13:41,48,run,Run,Titans,1,10,61,71,"{'Titans': 0, 'Saints': 0}",10,11
+30,2,12:53,53,pass,Pass Complete,Titans,2,1,71,80,"{'Titans': 0, 'Saints': 0}",9,10
+31,2,12:00,41,run,Run,Titans,3,3,80,78,"{'Titans': 0, 'Saints': 0}",-2,22
+32,2,11:19,37,run,Run,Titans,4,1,78,80,"{'Titans': 0, 'Saints': 0}",2,11
+33,2,10:42,49,run,Run,Titans,1,10,80,87,"{'Titans': 0, 'Saints': 0}",7,11
+34,2,09:53,9,pass,Penalty (Defense),Titans,1,5,87,92,"{'Titans': 0, 'Saints': 0}",5,10
+35,2,09:44,46,pass,Sack,Titans,2,8,92,89,"{'Titans': 0, 'Saints': 0}",-3,11
+36,2,08:58,36,run,Run,Titans,1,10,89,98,"{'Titans': 0, 'Saints': 0}",9,11
+37,2,08:22,39,run,Run,Titans,1,10,98,25,"{'Titans': 7, 'Saints': 0}",4,11
+38,2,07:43,39,pass,Pass Complete,Saints,2,2,25,33,"{'Titans': 7, 'Saints': 0}",8,11
+39,2,07:04,37,pass,Pass Complete,Saints,3,2,33,33,"{'Titans': 7, 'Saints': 0}",0,11
+40,2,06:27,46,pass,Sack,Saints,4,9,33,26,"{'Titans': 7, 'Saints': 0}",-7,11
+41,2,05:41,9,punt,Punt Touchback,Saints,1,10,26,20,"{'Titans': 7, 'Saints': 0}",0,11
+42,2,05:32,50,run,Run,Titans,2,3,20,27,"{'Titans': 7, 'Saints': 0}",7,10
+43,2,04:42,6,pass,Pass Incomplete,Titans,3,3,27,27,"{'Titans': 7, 'Saints': 0}",0,12
+44,2,04:36,46,run,Run,Titans,1,10,27,32,"{'Titans': 7, 'Saints': 0}",5,11
+45,2,03:50,8,pass,Pass Incomplete,Titans,2,10,32,32,"{'Titans': 7, 'Saints': 0}",0,11
+46,2,03:42,47,pass,Pass Complete,Titans,1,10,32,48,"{'Titans': 7, 'Saints': 0}",16,11
+47,2,02:55,50,pass,Pass Complete,Titans,1,10,48,64,"{'Titans': 7, 'Saints': 0}",16,11
+48,2,02:05,45,pass,Pass Complete,Titans,2,9,64,65,"{'Titans': 7, 'Saints': 0}",1,11
+49,2,01:20,54,pass,Pass Complete,Titans,3,9,65,65,"{'Titans': 7, 'Saints': 0}",0,12
+50,2,00:26,46,pass,Pass Complete,Titans,4,2,65,72,"{'Titans': 7, 'Saints': 0}",7,11
+51,3,15:00,52,pass,Pass Complete,Titans,1,10,72,79,"{'Titans': 7, 'Saints': 0}",7,22
+52,3,14:08,33,run,Run,Titans,2,3,79,86,"{'Titans': 7, 'Saints': 0}",7,11
+53,3,13:35,49,run,Run,Titans,1,10,86,91,"{'Titans': 7, 'Saints': 0}",5,11
+54,3,12:46,36,pass,Pass Complete,Titans,1,10,91,25,"{'Titans': 14, 'Saints': 0}",11,11
+55,3,12:10,7,pass,Pass Incomplete,Saints,2,10,25,25,"{'Titans': 14, 'Saints': 0}",0,11
+56,3,12:03,48,pass,Pass Complete,Saints,3,4,25,31,"{'Titans': 14, 'Saints': 0}",6,10
+57,3,11:15,44,pass,Pass Complete,Saints,1,10,31,35,"{'Titans': 14, 'Saints': 0}",4,11
+58,3,10:31,8,pass,Pass Incomplete,Saints,2,10,35,35,"{'Titans': 14, 'Saints': 0}",0,11
+59,3,10:23,49,run,Run,Saints,3,9,35,36,"{'Titans': 14, 'Saints': 0}",1,11
+60,3,09:34,43,pass,Pass Complete,Saints,1,10,36,45,"{'Titans': 14, 'Saints': 0}",9,11
+61,3,08:51,52,pass,Pass Complete,Saints,2,10,45,45,"{'Titans': 14, 'Saints': 0}",0,11
+62,3,07:59,35,pass,Sack,Saints,3,13,45,42,"{'Titans': 14, 'Saints': 0}",-3,10
+63,3,07:24,41,run,Run,Saints,4,2,42,53,"{'Titans': 14, 'Saints': 0}",11,10
+64,3,06:43,34,run,Run,Saints,1,10,53,65,"{'Titans': 14, 'Saints': 0}",12,11
+65,3,06:09,32,run,Run,Saints,2,10,65,65,"{'Titans': 14, 'Saints': 0}",0,11
+66,3,05:37,48,pass,Pass Complete,Saints,3,1,65,74,"{'Titans': 14, 'Saints': 0}",9,11
+67,3,04:49,43,run,Run,Saints,1,10,74,77,"{'Titans': 14, 'Saints': 0}",3,12
+68,3,04:06,44,run,Run,Saints,2,3,77,84,"{'Titans': 14, 'Saints': 0}",7,11
+69,3,03:22,41,run,Penalty (Offense),Saints,2,13,84,74,"{'Titans': 14, 'Saints': 0}",-10,11
+70,3,02:41,34,run,Run,Saints,3,8,74,79,"{'Titans': 14, 'Saints': 0}",5,11
+71,3,02:07,45,pass,Sack,Saints,4,13,79,74,"{'Titans': 14, 'Saints': 0}",-5,11
+72,3,01:22,10,kick,Field Goal Good,Saints,1,10,74,25,"{'Titans': 14, 'Saints': 3}",0,11
+73,3,01:12,40,run,Run,Titans,2,1,25,34,"{'Titans': 14, 'Saints': 3}",9,10
+74,3,00:32,43,pass,Pass Complete,Titans,1,10,34,43,"{'Titans': 14, 'Saints': 3}",9,12
+75,4,15:00,45,pass,Pass Complete (Big Play),Titans,1,10,43,85,"{'Titans': 14, 'Saints': 3}",42,10
+76,4,14:15,36,pass,Pass Complete,Titans,1,10,85,95,"{'Titans': 14, 'Saints': 3}",10,11
+77,4,13:39,6,pass,Pass Incomplete,Titans,2,10,95,95,"{'Titans': 14, 'Saints': 3}",0,11
+78,4,13:33,35,run,Run,Titans,3,10,95,95,"{'Titans': 14, 'Saints': 3}",0,11
+79,4,12:58,5,pass,Pass Incomplete,Titans,4,10,95,95,"{'Titans': 14, 'Saints': 3}",0,11
+80,4,12:53,6,kick,Field Goal Missed,Titans,1,10,95,25,"{'Titans': 14, 'Saints': 3}",0,11
+81,4,12:47,35,pass,Pass Complete,Saints,1,10,25,40,"{'Titans': 14, 'Saints': 3}",15,11
+82,4,12:12,30,run,Run,Saints,2,3,40,47,"{'Titans': 14, 'Saints': 3}",7,11
+83,4,11:42,37,pass,Pass Complete,Saints,1,10,47,62,"{'Titans': 14, 'Saints': 3}",15,11
+84,4,11:05,50,pass,Pass Complete,Saints,1,10,62,77,"{'Titans': 14, 'Saints': 3}",15,11
+85,4,10:15,8,pass,Pass Incomplete,Saints,2,10,77,77,"{'Titans': 14, 'Saints': 3}",0,11
+86,4,10:07,37,run,Run,Saints,3,7,77,80,"{'Titans': 14, 'Saints': 3}",3,11
+87,4,09:30,8,pass,Pass Incomplete,Saints,4,7,80,80,"{'Titans': 14, 'Saints': 3}",0,11
+88,4,09:22,8,kick,Field Goal Good,Saints,1,10,80,25,"{'Titans': 14, 'Saints': 6}",0,11
+89,4,09:14,45,pass,Pass Complete,Titans,2,1,25,34,"{'Titans': 14, 'Saints': 6}",9,10
+90,4,08:29,47,pass,Pass Complete (Big Play),Titans,1,10,34,65,"{'Titans': 14, 'Saints': 6}",31,11
+91,4,07:42,41,pass,Pass Complete,Titans,2,2,65,73,"{'Titans': 14, 'Saints': 6}",8,11
+92,4,07:01,31,run,Run,Titans,1,10,73,82,"{'Titans': 14, 'Saints': 6}",9,11
+93,4,06:30,49,run,Penalty (Offense),Titans,1,20,82,72,"{'Titans': 14, 'Saints': 6}",-10,11
+94,4,05:41,6,pass,Pass Incomplete,Titans,2,20,72,72,"{'Titans': 14, 'Saints': 6}",0,11
+95,4,05:35,5,pass,Pass Incomplete,Titans,3,20,72,72,"{'Titans': 14, 'Saints': 6}",0,11
+96,4,05:30,10,pass,Pass Incomplete,Titans,4,20,72,72,"{'Titans': 14, 'Saints': 6}",0,11
+97,4,05:20,9,kick,Field Goal Good,Titans,1,10,72,25,"{'Titans': 17, 'Saints': 6}",0,10
+98,4,05:11,46,pass,Pass Complete,Saints,1,10,25,40,"{'Titans': 17, 'Saints': 6}",15,11
+99,4,04:25,37,pass,Sack,Saints,2,19,40,31,"{'Titans': 17, 'Saints': 6}",-9,11
+100,4,03:48,36,run,Run,Saints,3,19,31,31,"{'Titans': 17, 'Saints': 6}",0,11
+101,4,03:12,35,run,Run,Saints,4,7,31,43,"{'Titans': 17, 'Saints': 6}",12,11
+102,4,02:37,6,punt,Punt Touchback,Saints,1,10,43,20,"{'Titans': 17, 'Saints': 6}",0,11
+103,4,02:31,10,pass,Penalty (Defense),Titans,1,5,20,25,"{'Titans': 17, 'Saints': 6}",5,11
+104,4,02:21,36,run,Run,Titans,2,4,25,26,"{'Titans': 17, 'Saints': 6}",1,12
+105,4,01:45,35,run,Run,Titans,3,3,26,27,"{'Titans': 17, 'Saints': 6}",1,11
+106,4,01:10,41,run,Run,Titans,4,1,27,29,"{'Titans': 17, 'Saints': 6}",2,12
+107,4,00:29,37,run,Run,Titans,1,10,29,36,"{'Titans': 17, 'Saints': 6}",7,12

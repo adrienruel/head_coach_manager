@@ -1,0 +1,104 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,43,pass,Pass Complete,Bills,1,10,25,42,"{'Bills': 0, 'Raiders': 0}",17,11
+2,1,14:17,36,run,Penalty (Defense),Bills,1,5,42,47,"{'Bills': 0, 'Raiders': 0}",5,11
+3,1,13:41,44,pass,Pass Complete,Bills,1,10,47,56,"{'Bills': 0, 'Raiders': 0}",9,11
+4,1,12:57,46,run,Run,Bills,2,9,56,57,"{'Bills': 0, 'Raiders': 0}",1,11
+5,1,12:11,51,pass,Pass Complete,Bills,1,10,57,71,"{'Bills': 0, 'Raiders': 0}",14,11
+6,1,11:20,8,pass,Pass Incomplete,Bills,2,10,71,71,"{'Bills': 0, 'Raiders': 0}",0,10
+7,1,11:12,46,run,Run,Bills,3,7,71,74,"{'Bills': 0, 'Raiders': 0}",3,10
+8,1,10:26,42,run,Run,Bills,1,10,74,83,"{'Bills': 0, 'Raiders': 0}",9,11
+9,1,09:44,9,pass,Pass Incomplete,Bills,2,10,83,83,"{'Bills': 0, 'Raiders': 0}",0,10
+10,1,09:35,46,pass,Pass Complete,Bills,3,4,83,89,"{'Bills': 0, 'Raiders': 0}",6,11
+11,1,08:49,54,pass,Pass Complete,Bills,1,10,89,95,"{'Bills': 0, 'Raiders': 0}",6,11
+12,1,07:55,48,run,Run,Bills,2,6,95,99,"{'Bills': 0, 'Raiders': 0}",4,11
+13,1,07:07,55,pass,Pass Complete,Bills,1,10,99,25,"{'Bills': 7, 'Raiders': 0}",7,11
+14,1,06:12,38,pass,Sack,Raiders,2,16,25,19,"{'Bills': 7, 'Raiders': 0}",-6,11
+15,1,05:34,37,pass,Pass Intercepted,Raiders,1,10,19,81,"{'Bills': 7, 'Raiders': 0}",0,11
+16,1,04:57,38,run,Run,Bills,2,10,81,81,"{'Bills': 7, 'Raiders': 0}",0,11
+17,1,04:19,52,pass,Sack,Bills,3,13,81,78,"{'Bills': 7, 'Raiders': 0}",-3,10
+18,1,03:27,46,pass,Pass Complete,Bills,4,4,78,87,"{'Bills': 7, 'Raiders': 0}",9,11
+19,1,02:41,10,kick,Field Goal Missed,Bills,1,10,87,25,"{'Bills': 7, 'Raiders': 0}",0,12
+20,1,02:31,49,pass,Pass Complete,Raiders,2,2,25,33,"{'Bills': 7, 'Raiders': 0}",8,11
+21,1,01:42,39,pass,Pass Complete,Raiders,1,10,33,46,"{'Bills': 7, 'Raiders': 0}",13,12
+22,1,01:03,7,pass,Pass Incomplete,Raiders,2,10,46,46,"{'Bills': 7, 'Raiders': 0}",0,11
+23,1,00:56,8,pass,Pass Incomplete,Raiders,3,10,46,46,"{'Bills': 7, 'Raiders': 0}",0,11
+24,1,00:48,48,pass,Pass Complete,Raiders,1,10,46,60,"{'Bills': 7, 'Raiders': 0}",14,11
+25,2,15:00,37,run,Run,Raiders,2,4,60,66,"{'Bills': 7, 'Raiders': 0}",6,10
+26,2,14:23,5,pass,Pass Incomplete,Raiders,3,4,66,66,"{'Bills': 7, 'Raiders': 0}",0,11
+27,2,14:18,51,pass,Pass Complete,Raiders,1,10,66,81,"{'Bills': 7, 'Raiders': 0}",15,11
+28,2,13:27,42,pass,Pass Complete,Raiders,1,10,81,92,"{'Bills': 7, 'Raiders': 0}",11,10
+29,2,12:45,37,pass,Pass Complete,Raiders,1,10,92,25,"{'Bills': 7, 'Raiders': 7}",10,11
+30,2,12:08,47,pass,Pass Complete,Bills,1,10,25,38,"{'Bills': 7, 'Raiders': 7}",13,11
+31,2,11:21,35,pass,Pass Complete,Bills,2,2,38,46,"{'Bills': 7, 'Raiders': 7}",8,10
+32,2,10:46,42,run,Run,Bills,1,10,46,59,"{'Bills': 7, 'Raiders': 7}",13,12
+33,2,10:04,7,pass,Pass Incomplete,Bills,2,10,59,59,"{'Bills': 7, 'Raiders': 7}",0,11
+34,2,09:57,37,pass,Pass Complete,Bills,3,3,59,66,"{'Bills': 7, 'Raiders': 7}",7,11
+35,2,09:20,35,run,Run,Bills,1,10,66,75,"{'Bills': 7, 'Raiders': 7}",9,11
+36,2,08:45,43,run,Run,Bills,2,1,75,84,"{'Bills': 7, 'Raiders': 7}",9,11
+37,2,08:02,42,run,Run,Bills,1,10,84,92,"{'Bills': 7, 'Raiders': 7}",8,11
+38,2,07:20,46,run,Run,Bills,1,10,92,25,"{'Bills': 14, 'Raiders': 7}",13,11
+39,2,06:34,45,run,Run,Raiders,2,9,25,26,"{'Bills': 14, 'Raiders': 7}",1,11
+40,2,05:49,43,run,Run,Raiders,3,6,26,29,"{'Bills': 14, 'Raiders': 7}",3,11
+41,2,05:06,6,pass,Pass Incomplete,Raiders,4,6,29,29,"{'Bills': 14, 'Raiders': 7}",0,11
+42,2,05:00,8,punt,Punt Touchback,Raiders,1,10,29,20,"{'Bills': 14, 'Raiders': 7}",0,11
+43,2,04:52,46,pass,Sack,Bills,2,18,20,12,"{'Bills': 14, 'Raiders': 7}",-8,11
+44,2,04:06,52,pass,Pass Complete,Bills,3,11,12,19,"{'Bills': 14, 'Raiders': 7}",7,11
+45,2,03:14,36,pass,Pass Complete,Bills,4,4,19,26,"{'Bills': 14, 'Raiders': 7}",7,11
+46,2,02:38,5,punt,Punt Touchback,Bills,1,10,26,20,"{'Bills': 14, 'Raiders': 7}",0,11
+47,2,02:33,36,run,Run,Raiders,2,3,20,27,"{'Bills': 14, 'Raiders': 7}",7,11
+48,2,01:57,49,pass,Pass Complete,Raiders,1,10,27,34,"{'Bills': 14, 'Raiders': 7}",7,12
+49,2,01:08,55,pass,Pass Complete,Raiders,2,8,34,36,"{'Bills': 14, 'Raiders': 7}",2,10
+50,2,00:13,7,pass,Penalty (Defense),Raiders,2,3,36,41,"{'Bills': 14, 'Raiders': 7}",5,11
+51,2,00:06,30,run,Run,Raiders,1,10,41,45,"{'Bills': 14, 'Raiders': 7}",4,11
+52,3,15:00,46,run,Run,Raiders,1,10,45,59,"{'Bills': 14, 'Raiders': 7}",14,10
+53,3,14:14,42,run,Run,Raiders,2,4,59,65,"{'Bills': 14, 'Raiders': 7}",6,11
+54,3,13:32,49,run,Run,Raiders,1,10,65,73,"{'Bills': 14, 'Raiders': 7}",8,11
+55,3,12:43,41,pass,Pass Complete,Raiders,1,10,73,84,"{'Bills': 14, 'Raiders': 7}",11,10
+56,3,12:02,42,run,Penalty (Defense),Raiders,1,5,84,89,"{'Bills': 14, 'Raiders': 7}",5,11
+57,3,11:20,48,run,Run,Raiders,1,10,89,94,"{'Bills': 14, 'Raiders': 7}",5,11
+58,3,10:32,33,run,Run,Raiders,1,10,94,25,"{'Bills': 14, 'Raiders': 14}",7,11
+59,3,09:59,6,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 14, 'Raiders': 14}",0,11
+60,3,09:53,37,run,Run,Bills,3,1,25,34,"{'Bills': 14, 'Raiders': 14}",9,10
+61,3,09:16,32,run,Run,Bills,1,10,34,45,"{'Bills': 14, 'Raiders': 14}",11,11
+62,3,08:44,33,run,Run,Bills,2,6,45,49,"{'Bills': 14, 'Raiders': 14}",4,11
+63,3,08:11,40,pass,Pass Complete,Bills,1,10,49,65,"{'Bills': 14, 'Raiders': 14}",16,11
+64,3,07:31,31,run,Run,Bills,2,8,65,67,"{'Bills': 14, 'Raiders': 14}",2,11
+65,3,07:00,53,pass,Pass Complete,Bills,1,10,67,77,"{'Bills': 14, 'Raiders': 14}",10,11
+66,3,06:07,50,pass,Pass Complete,Bills,1,10,77,98,"{'Bills': 14, 'Raiders': 14}",21,11
+67,3,05:17,55,pass,Pass Complete (Big Play),Bills,1,10,98,25,"{'Bills': 21, 'Raiders': 14}",26,10
+68,3,04:22,8,pass,Penalty (Defense),Raiders,1,5,25,30,"{'Bills': 21, 'Raiders': 14}",5,10
+69,3,04:14,37,pass,Sack,Raiders,2,12,30,23,"{'Bills': 21, 'Raiders': 14}",-7,11
+70,3,03:37,7,pass,Pass Incomplete,Raiders,3,12,23,23,"{'Bills': 21, 'Raiders': 14}",0,11
+71,3,03:30,31,run,Run,Raiders,4,9,23,26,"{'Bills': 21, 'Raiders': 14}",3,11
+72,3,02:59,7,punt,Punt Touchback,Raiders,1,10,26,20,"{'Bills': 21, 'Raiders': 14}",0,11
+73,3,02:52,33,run,Run,Bills,2,4,20,26,"{'Bills': 21, 'Raiders': 14}",6,10
+74,3,02:19,48,pass,Pass Complete,Bills,1,10,26,37,"{'Bills': 21, 'Raiders': 14}",11,12
+75,3,01:31,5,pass,Penalty (Offense),Bills,1,20,37,27,"{'Bills': 21, 'Raiders': 14}",-10,11
+76,3,01:26,35,pass,Pass Complete,Bills,2,14,27,33,"{'Bills': 21, 'Raiders': 14}",6,10
+77,3,00:51,35,run,Run,Bills,3,12,33,35,"{'Bills': 21, 'Raiders': 14}",2,11
+78,3,00:16,55,pass,Pass Complete,Bills,1,10,35,47,"{'Bills': 21, 'Raiders': 14}",12,11
+79,4,15:00,47,run,Run,Bills,2,4,47,53,"{'Bills': 21, 'Raiders': 14}",6,11
+80,4,14:13,38,pass,Pass Complete,Bills,1,10,53,63,"{'Bills': 21, 'Raiders': 14}",10,11
+81,4,13:35,41,pass,Pass Complete,Bills,1,10,63,81,"{'Bills': 21, 'Raiders': 14}",18,11
+82,4,12:54,42,run,Run,Bills,2,2,81,89,"{'Bills': 21, 'Raiders': 14}",8,10
+83,4,12:12,8,pass,Pass Incomplete,Bills,3,2,89,89,"{'Bills': 21, 'Raiders': 14}",0,12
+84,4,12:04,40,run,Run,Bills,1,10,89,91,"{'Bills': 21, 'Raiders': 14}",2,12
+85,4,11:24,49,run,Run,Bills,1,10,91,25,"{'Bills': 28, 'Raiders': 14}",9,10
+86,4,10:35,44,pass,Pass Complete,Raiders,1,10,25,38,"{'Bills': 28, 'Raiders': 14}",13,10
+87,4,09:51,46,pass,Pass Complete,Raiders,2,7,38,41,"{'Bills': 28, 'Raiders': 14}",3,11
+88,4,09:05,8,pass,Pass Incomplete,Raiders,3,7,41,41,"{'Bills': 28, 'Raiders': 14}",0,12
+89,4,08:57,47,pass,Sack,Raiders,4,10,41,38,"{'Bills': 28, 'Raiders': 14}",-3,12
+90,4,08:10,8,punt,Punt Touchback,Raiders,1,10,38,20,"{'Bills': 28, 'Raiders': 14}",0,10
+91,4,08:02,30,run,Run,Bills,2,7,20,23,"{'Bills': 28, 'Raiders': 14}",3,11
+92,4,07:32,46,pass,Pass Complete,Bills,1,10,23,35,"{'Bills': 28, 'Raiders': 14}",12,11
+93,4,06:46,50,pass,Sack,Bills,2,19,35,26,"{'Bills': 28, 'Raiders': 14}",-9,11
+94,4,05:56,52,pass,Pass Complete,Bills,3,4,26,41,"{'Bills': 28, 'Raiders': 14}",15,10
+95,4,05:04,37,run,Run,Bills,1,10,41,45,"{'Bills': 28, 'Raiders': 14}",4,11
+96,4,04:27,31,run,Run,Bills,1,10,45,56,"{'Bills': 28, 'Raiders': 14}",11,10
+97,4,03:56,9,pass,Pass Incomplete,Bills,2,10,56,56,"{'Bills': 28, 'Raiders': 14}",0,11
+98,4,03:47,51,pass,Pass Complete,Bills,1,10,56,68,"{'Bills': 28, 'Raiders': 14}",12,10
+99,4,02:56,52,pass,Pass Complete,Bills,2,6,68,72,"{'Bills': 28, 'Raiders': 14}",4,11
+100,4,02:04,55,pass,Pass Complete,Bills,1,10,72,89,"{'Bills': 28, 'Raiders': 14}",17,11
+101,4,01:09,35,run,Run,Bills,2,1,89,98,"{'Bills': 28, 'Raiders': 14}",9,10
+102,4,00:34,31,run,Run,Bills,1,10,98,25,"{'Bills': 35, 'Raiders': 14}",4,12
+103,4,00:03,7,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Bills': 35, 'Raiders': 14}",0,11

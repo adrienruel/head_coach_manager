@@ -1,0 +1,113 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,pass,Pass Complete,Eagles,2,9,25,26,"{'Eagles': 0, '49ers': 0}",1,11
+2,1,14:11,49,pass,Pass Complete,Eagles,3,2,26,33,"{'Eagles': 0, '49ers': 0}",7,11
+3,1,13:22,52,pass,Pass Complete,Eagles,1,10,33,54,"{'Eagles': 0, '49ers': 0}",21,12
+4,1,12:30,54,pass,Pass Complete (Big Play),Eagles,1,10,54,75,"{'Eagles': 0, '49ers': 0}",21,11
+5,1,11:36,7,pass,Pass Incomplete,Eagles,2,10,75,75,"{'Eagles': 0, '49ers': 0}",0,10
+6,1,11:29,38,run,Run,Eagles,3,5,75,80,"{'Eagles': 0, '49ers': 0}",5,11
+7,1,10:51,40,pass,Pass Complete,Eagles,1,10,80,89,"{'Eagles': 0, '49ers': 0}",9,12
+8,1,10:11,44,run,Run,Eagles,1,10,89,99,"{'Eagles': 0, '49ers': 0}",10,11
+9,1,09:27,33,run,Run,Eagles,1,10,99,25,"{'Eagles': 7, '49ers': 0}",2,10
+10,1,08:54,39,pass,Pass Complete,49ers,2,3,25,32,"{'Eagles': 7, '49ers': 0}",7,11
+11,1,08:15,38,pass,Pass Complete,49ers,1,10,32,37,"{'Eagles': 7, '49ers': 0}",5,12
+12,1,07:37,7,pass,Pass Incomplete,49ers,2,10,37,37,"{'Eagles': 7, '49ers': 0}",0,11
+13,1,07:30,39,run,Run,49ers,3,3,37,44,"{'Eagles': 7, '49ers': 0}",7,11
+14,1,06:51,44,run,Run,49ers,1,10,44,51,"{'Eagles': 7, '49ers': 0}",7,11
+15,1,06:07,41,run,Run,49ers,2,6,51,55,"{'Eagles': 7, '49ers': 0}",4,11
+16,1,05:26,46,run,Run,49ers,1,10,55,62,"{'Eagles': 7, '49ers': 0}",7,11
+17,1,04:40,9,pass,Pass Incomplete,49ers,2,10,62,62,"{'Eagles': 7, '49ers': 0}",0,11
+18,1,04:31,36,pass,Pass Complete,49ers,3,6,62,66,"{'Eagles': 7, '49ers': 0}",4,10
+19,1,03:55,30,run,Run,49ers,4,8,66,64,"{'Eagles': 7, '49ers': 0}",-2,11
+20,1,03:25,8,kick,Field Goal Good,49ers,1,10,64,25,"{'Eagles': 7, '49ers': 3}",0,11
+21,1,03:17,6,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 7, '49ers': 3}",0,11
+22,1,03:11,44,pass,Pass Complete,Eagles,3,5,25,30,"{'Eagles': 7, '49ers': 3}",5,11
+23,1,02:27,7,pass,Pass Incomplete,Eagles,4,5,30,30,"{'Eagles': 7, '49ers': 3}",0,11
+24,1,02:20,8,punt,Punt Touchback,Eagles,1,10,30,20,"{'Eagles': 7, '49ers': 3}",0,11
+25,1,02:12,48,pass,Pass Complete,49ers,1,10,20,30,"{'Eagles': 7, '49ers': 3}",10,11
+26,1,01:24,54,pass,Pass Complete,49ers,1,10,30,42,"{'Eagles': 7, '49ers': 3}",12,10
+27,1,00:30,51,pass,Pass Complete,49ers,2,4,42,48,"{'Eagles': 7, '49ers': 3}",6,10
+28,2,15:00,8,pass,Pass Incomplete,49ers,3,4,48,48,"{'Eagles': 7, '49ers': 3}",0,11
+29,2,14:52,40,pass,Pass Complete,49ers,1,10,48,67,"{'Eagles': 7, '49ers': 3}",19,11
+30,2,14:12,37,run,Run,49ers,2,10,67,67,"{'Eagles': 7, '49ers': 3}",0,11
+31,2,13:35,38,pass,Pass Complete,49ers,3,10,67,67,"{'Eagles': 7, '49ers': 3}",0,10
+32,2,12:57,40,pass,Pass Complete,49ers,1,10,67,84,"{'Eagles': 7, '49ers': 3}",17,11
+33,2,12:17,6,pass,Pass Incomplete,49ers,2,10,84,84,"{'Eagles': 7, '49ers': 3}",0,11
+34,2,12:11,37,run,Run,49ers,3,7,84,87,"{'Eagles': 7, '49ers': 3}",3,11
+35,2,11:34,35,pass,Pass Complete,49ers,4,2,87,92,"{'Eagles': 7, '49ers': 3}",5,11
+36,2,10:59,30,run,Run,49ers,1,10,92,96,"{'Eagles': 7, '49ers': 3}",4,11
+37,2,10:29,38,pass,Pass Intercepted,49ers,1,10,96,4,"{'Eagles': 7, '49ers': 3}",0,11
+38,2,09:51,48,run,Run,Eagles,1,10,4,16,"{'Eagles': 7, '49ers': 3}",12,11
+39,2,09:03,36,pass,Pass Complete,Eagles,1,10,16,29,"{'Eagles': 7, '49ers': 3}",13,11
+40,2,08:27,38,run,Run,Eagles,2,4,29,35,"{'Eagles': 7, '49ers': 3}",6,10
+41,2,07:49,49,pass,Pass Complete (Big Play),Eagles,1,10,35,67,"{'Eagles': 7, '49ers': 3}",32,11
+42,2,07:00,48,run,Run,Eagles,2,3,67,74,"{'Eagles': 7, '49ers': 3}",7,11
+43,2,06:12,48,pass,Pass Complete,Eagles,1,10,74,89,"{'Eagles': 7, '49ers': 3}",15,12
+44,2,05:24,36,run,Run,Eagles,2,10,89,89,"{'Eagles': 7, '49ers': 3}",0,11
+45,2,04:48,42,run,Run,Eagles,3,9,89,90,"{'Eagles': 7, '49ers': 3}",1,11
+46,2,04:06,5,pass,Pass Incomplete,Eagles,4,9,90,90,"{'Eagles': 7, '49ers': 3}",0,12
+47,2,04:01,9,kick,Field Goal Good,Eagles,1,10,90,25,"{'Eagles': 10, '49ers': 3}",0,11
+48,2,03:52,38,pass,Pass Complete,49ers,2,10,25,25,"{'Eagles': 10, '49ers': 3}",0,11
+49,2,03:14,47,pass,Pass Complete,49ers,3,4,25,31,"{'Eagles': 10, '49ers': 3}",6,10
+50,2,02:27,41,run,Run,49ers,4,3,31,32,"{'Eagles': 10, '49ers': 3}",1,11
+51,2,01:46,10,punt,Punt Touchback,49ers,1,10,32,20,"{'Eagles': 10, '49ers': 3}",0,22
+52,2,01:36,47,run,Penalty (Defense),Eagles,1,5,20,25,"{'Eagles': 10, '49ers': 3}",5,11
+53,2,00:49,38,pass,Pass Complete,Eagles,1,10,25,33,"{'Eagles': 10, '49ers': 3}",8,11
+54,2,00:11,6,pass,Pass Incomplete,Eagles,2,10,33,33,"{'Eagles': 10, '49ers': 3}",0,10
+55,2,00:05,49,pass,Pass Complete,Eagles,3,5,33,38,"{'Eagles': 10, '49ers': 3}",5,11
+56,3,15:00,36,pass,Pass Complete,Eagles,4,5,38,38,"{'Eagles': 10, '49ers': 3}",0,12
+57,3,14:24,6,punt,Punt Touchback,Eagles,1,10,38,20,"{'Eagles': 10, '49ers': 3}",0,11
+58,3,14:18,43,pass,Pass Complete,49ers,2,3,20,27,"{'Eagles': 10, '49ers': 3}",7,10
+59,3,13:35,42,pass,Pass Complete,49ers,1,10,27,33,"{'Eagles': 10, '49ers': 3}",6,11
+60,3,12:53,55,pass,Pass Complete,49ers,2,4,33,39,"{'Eagles': 10, '49ers': 3}",6,10
+61,3,11:58,46,run,Run,49ers,3,4,39,39,"{'Eagles': 10, '49ers': 3}",0,11
+62,3,11:12,9,pass,Pass Incomplete,49ers,4,4,39,39,"{'Eagles': 10, '49ers': 3}",0,11
+63,3,11:03,5,punt,Punt Touchback,49ers,1,10,39,20,"{'Eagles': 10, '49ers': 3}",0,11
+64,3,10:58,49,run,Run,Eagles,2,1,20,29,"{'Eagles': 10, '49ers': 3}",9,11
+65,3,10:09,41,run,Run,Eagles,1,10,29,33,"{'Eagles': 10, '49ers': 3}",4,11
+66,3,09:28,40,run,Run,Eagles,2,11,33,32,"{'Eagles': 10, '49ers': 3}",-1,11
+67,3,08:48,5,pass,Pass Incomplete,Eagles,3,11,32,32,"{'Eagles': 10, '49ers': 3}",0,11
+68,3,08:43,42,pass,Pass Complete (Big Play),Eagles,1,10,32,51,"{'Eagles': 10, '49ers': 3}",19,11
+69,3,08:01,52,pass,Sack,Eagles,2,13,51,48,"{'Eagles': 10, '49ers': 3}",-3,11
+70,3,07:09,40,pass,Sack,Eagles,3,22,48,39,"{'Eagles': 10, '49ers': 3}",-9,11
+71,3,06:29,38,pass,Pass Complete,Eagles,4,21,39,40,"{'Eagles': 10, '49ers': 3}",1,11
+72,3,05:51,7,punt,Punt Touchback,Eagles,1,10,40,20,"{'Eagles': 10, '49ers': 3}",0,11
+73,3,05:44,39,pass,Pass Complete (Big Play),49ers,1,10,20,47,"{'Eagles': 10, '49ers': 3}",27,10
+74,3,05:05,39,pass,Pass Complete,49ers,1,10,47,63,"{'Eagles': 10, '49ers': 3}",16,11
+75,3,04:26,32,run,Run,49ers,2,10,63,63,"{'Eagles': 10, '49ers': 3}",0,11
+76,3,03:54,48,pass,Pass Complete,49ers,3,6,63,67,"{'Eagles': 10, '49ers': 3}",4,11
+77,3,03:06,30,run,Run,49ers,4,1,67,72,"{'Eagles': 10, '49ers': 3}",5,11
+78,3,02:36,36,pass,Pass Complete,49ers,1,10,72,77,"{'Eagles': 10, '49ers': 3}",5,11
+79,3,02:00,41,pass,Pass Complete,49ers,1,10,77,89,"{'Eagles': 10, '49ers': 3}",12,11
+80,3,01:19,9,pass,Penalty (Offense),49ers,1,20,89,79,"{'Eagles': 10, '49ers': 3}",-10,11
+81,3,01:10,39,run,Penalty (Offense),49ers,1,30,79,69,"{'Eagles': 10, '49ers': 3}",-10,11
+82,3,00:31,30,run,Run,49ers,2,24,69,75,"{'Eagles': 10, '49ers': 3}",6,11
+83,3,00:01,35,run,Run,49ers,3,13,75,86,"{'Eagles': 10, '49ers': 3}",11,10
+84,4,15:00,46,pass,Pass Complete,49ers,4,2,86,97,"{'Eagles': 10, '49ers': 3}",11,11
+85,4,14:14,36,run,Run,49ers,1,10,97,25,"{'Eagles': 10, '49ers': 10}",4,22
+86,4,13:38,54,pass,Sack,Eagles,2,17,25,18,"{'Eagles': 10, '49ers': 10}",-7,10
+87,4,12:44,44,pass,Pass Intercepted,Eagles,1,10,18,82,"{'Eagles': 10, '49ers': 10}",0,11
+88,4,12:00,39,pass,Pass Intercepted,49ers,1,10,82,18,"{'Eagles': 10, '49ers': 10}",0,10
+89,4,11:21,50,run,Run,Eagles,2,8,18,20,"{'Eagles': 10, '49ers': 10}",2,11
+90,4,10:31,45,pass,Pass Complete (Big Play),Eagles,1,10,20,67,"{'Eagles': 10, '49ers': 10}",47,11
+91,4,09:46,9,pass,Pass Incomplete,Eagles,2,10,67,67,"{'Eagles': 10, '49ers': 10}",0,11
+92,4,09:37,54,pass,Pass Complete,Eagles,1,10,67,80,"{'Eagles': 10, '49ers': 10}",13,11
+93,4,08:43,48,pass,Pass Complete (Big Play),Eagles,1,10,80,25,"{'Eagles': 17, '49ers': 10}",28,11
+94,4,07:55,7,pass,Pass Incomplete,49ers,2,10,25,25,"{'Eagles': 17, '49ers': 10}",0,10
+95,4,07:48,5,pass,Pass Incomplete,49ers,3,10,25,25,"{'Eagles': 17, '49ers': 10}",0,11
+96,4,07:43,42,run,Run,49ers,4,7,25,28,"{'Eagles': 17, '49ers': 10}",3,11
+97,4,07:01,8,punt,Punt Touchback,49ers,1,10,28,20,"{'Eagles': 17, '49ers': 10}",0,11
+98,4,06:53,9,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 17, '49ers': 10}",0,11
+99,4,06:44,45,run,Run,Eagles,3,9,20,21,"{'Eagles': 17, '49ers': 10}",1,11
+100,4,05:59,8,pass,Pass Incomplete,Eagles,4,9,21,21,"{'Eagles': 17, '49ers': 10}",0,11
+101,4,05:51,10,punt,Punt Touchback,Eagles,1,10,21,20,"{'Eagles': 17, '49ers': 10}",0,11
+102,4,05:41,34,run,Run,49ers,2,8,20,22,"{'Eagles': 17, '49ers': 10}",2,11
+103,4,05:07,36,pass,Pass Complete (Big Play),49ers,1,10,22,54,"{'Eagles': 17, '49ers': 10}",32,11
+104,4,04:31,9,pass,Pass Incomplete,49ers,2,10,54,54,"{'Eagles': 17, '49ers': 10}",0,11
+105,4,04:22,50,pass,Pass Complete,49ers,3,2,54,62,"{'Eagles': 17, '49ers': 10}",8,11
+106,4,03:32,42,run,Run,49ers,1,10,62,65,"{'Eagles': 17, '49ers': 10}",3,11
+107,4,02:50,5,pass,Pass Incomplete,49ers,2,10,65,65,"{'Eagles': 17, '49ers': 10}",0,11
+108,4,02:45,38,run,Run,49ers,3,4,65,71,"{'Eagles': 17, '49ers': 10}",6,11
+109,4,02:07,30,run,Run,49ers,1,10,71,75,"{'Eagles': 17, '49ers': 10}",4,12
+110,4,01:37,55,pass,Pass Complete,49ers,2,6,75,79,"{'Eagles': 17, '49ers': 10}",4,10
+111,4,00:42,9,pass,Pass Incomplete,49ers,3,6,79,79,"{'Eagles': 17, '49ers': 10}",0,11
+112,4,00:33,50,pass,Sack,49ers,4,13,79,72,"{'Eagles': 17, '49ers': 10}",-7,11

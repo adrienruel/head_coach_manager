@@ -1,0 +1,107 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,38,pass,Pass Complete,Steelers,2,4,25,31,"{'Steelers': 0, 'Ravens': 0}",6,11
+2,1,14:22,48,pass,Pass Complete,Steelers,1,10,31,38,"{'Steelers': 0, 'Ravens': 0}",7,11
+3,1,13:34,49,pass,Pass Complete,Steelers,1,10,38,50,"{'Steelers': 0, 'Ravens': 0}",12,10
+4,1,12:45,32,run,Run,Steelers,2,5,50,55,"{'Steelers': 0, 'Ravens': 0}",5,11
+5,1,12:13,45,pass,Pass Complete (Big Play),Steelers,1,10,55,88,"{'Steelers': 0, 'Ravens': 0}",33,11
+6,1,11:28,48,pass,Sack,Steelers,2,13,88,85,"{'Steelers': 0, 'Ravens': 0}",-3,11
+7,1,10:40,36,pass,Pass Complete,Steelers,3,4,85,94,"{'Steelers': 0, 'Ravens': 0}",9,11
+8,1,10:04,47,pass,Pass Complete,Steelers,1,10,94,25,"{'Steelers': 7, 'Ravens': 0}",11,11
+9,1,09:17,7,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Steelers': 7, 'Ravens': 0}",0,10
+10,1,09:10,37,run,Run,Ravens,3,6,25,29,"{'Steelers': 7, 'Ravens': 0}",4,11
+11,1,08:33,44,pass,Pass Complete,Ravens,1,10,29,41,"{'Steelers': 7, 'Ravens': 0}",12,12
+12,1,07:49,5,pass,Pass Incomplete,Ravens,2,10,41,41,"{'Steelers': 7, 'Ravens': 0}",0,11
+13,1,07:44,47,pass,Pass Complete,Ravens,3,10,41,41,"{'Steelers': 7, 'Ravens': 0}",0,11
+14,1,06:57,50,pass,Pass Complete,Ravens,4,2,41,49,"{'Steelers': 7, 'Ravens': 0}",8,11
+15,1,06:07,34,run,Run,Ravens,1,10,49,59,"{'Steelers': 7, 'Ravens': 0}",10,22
+16,1,05:33,41,pass,Pass Complete,Ravens,2,2,59,67,"{'Steelers': 7, 'Ravens': 0}",8,10
+17,1,04:52,37,pass,Pass Complete,Ravens,1,10,67,82,"{'Steelers': 7, 'Ravens': 0}",15,11
+18,1,04:15,38,run,Run,Ravens,2,5,82,87,"{'Steelers': 7, 'Ravens': 0}",5,11
+19,1,03:37,9,pass,Penalty (Offense),Ravens,2,15,87,77,"{'Steelers': 7, 'Ravens': 0}",-10,11
+20,1,03:28,41,run,Run,Ravens,3,14,77,78,"{'Steelers': 7, 'Ravens': 0}",1,10
+21,1,02:47,7,pass,Pass Incomplete,Ravens,4,14,78,78,"{'Steelers': 7, 'Ravens': 0}",0,11
+22,1,02:40,7,kick,Field Goal Good,Ravens,1,10,78,25,"{'Steelers': 7, 'Ravens': 3}",0,11
+23,1,02:33,50,pass,Pass Complete (Big Play),Steelers,1,10,25,63,"{'Steelers': 7, 'Ravens': 3}",38,11
+24,1,01:43,5,pass,Penalty (Defense),Steelers,1,5,63,68,"{'Steelers': 7, 'Ravens': 3}",5,10
+25,1,01:38,47,pass,Pass Complete,Steelers,1,10,68,74,"{'Steelers': 7, 'Ravens': 3}",6,11
+26,1,00:51,43,run,Run,Steelers,2,4,74,80,"{'Steelers': 7, 'Ravens': 3}",6,10
+27,1,00:08,52,pass,Pass Complete,Steelers,1,10,80,88,"{'Steelers': 7, 'Ravens': 3}",8,12
+28,2,15:00,36,pass,Pass Complete,Steelers,1,10,88,25,"{'Steelers': 14, 'Ravens': 3}",14,11
+29,2,14:24,7,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Steelers': 14, 'Ravens': 3}",0,10
+30,2,14:17,47,pass,Pass Complete,Ravens,1,10,25,35,"{'Steelers': 14, 'Ravens': 3}",10,11
+31,2,13:30,31,run,Run,Ravens,2,7,35,38,"{'Steelers': 14, 'Ravens': 3}",3,11
+32,2,12:59,47,pass,Pass Intercepted,Ravens,1,10,38,62,"{'Steelers': 14, 'Ravens': 3}",0,12
+33,2,12:12,39,run,Run,Steelers,1,10,62,75,"{'Steelers': 14, 'Ravens': 3}",13,10
+34,2,11:33,44,pass,Pass Complete,Steelers,1,10,75,88,"{'Steelers': 14, 'Ravens': 3}",13,11
+35,2,10:49,44,run,Run,Steelers,2,3,88,95,"{'Steelers': 14, 'Ravens': 3}",7,11
+36,2,10:05,9,pass,Pass Incomplete,Steelers,3,3,95,95,"{'Steelers': 14, 'Ravens': 3}",0,11
+37,2,09:56,45,run,Run,Steelers,1,10,95,25,"{'Steelers': 21, 'Ravens': 3}",12,22
+38,2,09:11,52,pass,Pass Complete,Ravens,1,10,25,45,"{'Steelers': 21, 'Ravens': 3}",20,11
+39,2,08:19,53,pass,Pass Intercepted,Ravens,1,10,45,55,"{'Steelers': 21, 'Ravens': 3}",0,10
+40,2,07:26,7,pass,Pass Incomplete,Steelers,2,10,55,55,"{'Steelers': 21, 'Ravens': 3}",0,11
+41,2,07:19,7,pass,Pass Incomplete,Steelers,3,10,55,55,"{'Steelers': 21, 'Ravens': 3}",0,11
+42,2,07:12,40,run,Run,Steelers,4,6,55,59,"{'Steelers': 21, 'Ravens': 3}",4,11
+43,2,06:32,5,kick,Field Goal Good,Steelers,1,10,59,25,"{'Steelers': 24, 'Ravens': 3}",0,12
+44,2,06:27,41,run,Run,Ravens,2,2,25,33,"{'Steelers': 24, 'Ravens': 3}",8,11
+45,2,05:46,5,pass,Pass Incomplete,Ravens,3,2,33,33,"{'Steelers': 24, 'Ravens': 3}",0,11
+46,2,05:41,51,pass,Pass Complete,Ravens,1,10,33,48,"{'Steelers': 24, 'Ravens': 3}",15,12
+47,2,04:50,31,run,Run,Ravens,2,4,48,54,"{'Steelers': 24, 'Ravens': 3}",6,11
+48,2,04:19,38,run,Run,Ravens,1,10,54,61,"{'Steelers': 24, 'Ravens': 3}",7,11
+49,2,03:41,33,run,Run,Ravens,2,4,61,67,"{'Steelers': 24, 'Ravens': 3}",6,11
+50,2,03:08,49,pass,Pass Intercepted,Ravens,1,10,67,33,"{'Steelers': 24, 'Ravens': 3}",0,11
+51,2,02:19,49,pass,Pass Complete (Big Play),Steelers,1,10,33,78,"{'Steelers': 24, 'Ravens': 3}",45,10
+52,2,01:30,47,pass,Pass Complete,Steelers,2,4,78,84,"{'Steelers': 24, 'Ravens': 3}",6,10
+53,2,00:43,8,pass,Pass Incomplete,Steelers,3,4,84,84,"{'Steelers': 24, 'Ravens': 3}",0,11
+54,2,00:35,9,pass,Pass Incomplete,Steelers,4,4,84,84,"{'Steelers': 24, 'Ravens': 3}",0,11
+55,2,00:26,9,kick,Field Goal Good,Steelers,1,10,84,25,"{'Steelers': 27, 'Ravens': 3}",0,12
+56,2,00:17,44,run,Run,Ravens,2,6,25,29,"{'Steelers': 27, 'Ravens': 3}",4,10
+57,3,15:00,50,pass,Pass Complete,Ravens,1,10,29,36,"{'Steelers': 27, 'Ravens': 3}",7,11
+58,3,14:10,46,pass,Pass Complete,Ravens,2,2,36,44,"{'Steelers': 27, 'Ravens': 3}",8,11
+59,3,13:24,50,run,Run,Ravens,1,10,44,54,"{'Steelers': 27, 'Ravens': 3}",10,22
+60,3,12:34,45,pass,Pass Complete (Big Play),Ravens,1,10,54,98,"{'Steelers': 27, 'Ravens': 3}",44,11
+61,3,11:49,7,pass,Pass Incomplete,Ravens,2,10,98,98,"{'Steelers': 27, 'Ravens': 3}",0,11
+62,3,11:42,7,pass,Penalty (Offense),Ravens,2,20,98,88,"{'Steelers': 27, 'Ravens': 3}",-10,10
+63,3,11:35,47,run,Run,Ravens,3,9,88,99,"{'Steelers': 27, 'Ravens': 3}",11,11
+64,3,10:48,44,run,Run,Ravens,1,10,99,25,"{'Steelers': 27, 'Ravens': 10}",4,11
+65,3,10:04,45,pass,Pass Intercepted,Steelers,1,10,25,75,"{'Steelers': 27, 'Ravens': 10}",0,11
+66,3,09:19,48,pass,Pass Complete,Ravens,2,6,75,79,"{'Steelers': 27, 'Ravens': 10}",4,11
+67,3,08:31,54,pass,Pass Complete,Ravens,3,6,79,79,"{'Steelers': 27, 'Ravens': 10}",0,12
+68,3,07:37,50,run,Run,Ravens,4,6,79,79,"{'Steelers': 27, 'Ravens': 10}",0,11
+69,3,06:47,9,kick,Field Goal Good,Ravens,1,10,79,25,"{'Steelers': 27, 'Ravens': 13}",0,11
+70,3,06:38,49,pass,Pass Complete,Steelers,2,2,25,33,"{'Steelers': 27, 'Ravens': 13}",8,11
+71,3,05:49,37,run,Run,Steelers,3,1,33,34,"{'Steelers': 27, 'Ravens': 13}",1,12
+72,3,05:12,44,run,Run,Steelers,1,10,34,36,"{'Steelers': 27, 'Ravens': 13}",2,11
+73,3,04:28,51,pass,Pass Complete,Steelers,2,4,36,42,"{'Steelers': 27, 'Ravens': 13}",6,11
+74,3,03:37,42,pass,Pass Complete (Big Play),Steelers,1,10,42,89,"{'Steelers': 27, 'Ravens': 13}",47,11
+75,3,02:55,43,pass,Pass Complete,Steelers,1,10,89,25,"{'Steelers': 34, 'Ravens': 13}",17,10
+76,3,02:12,39,pass,Pass Complete,Ravens,2,1,25,34,"{'Steelers': 34, 'Ravens': 13}",9,11
+77,3,01:33,34,run,Run,Ravens,1,10,34,42,"{'Steelers': 34, 'Ravens': 13}",8,22
+78,3,00:59,41,pass,Pass Complete,Ravens,2,1,42,51,"{'Steelers': 34, 'Ravens': 13}",9,11
+79,3,00:18,48,run,Penalty (Defense),Ravens,2,1,51,56,"{'Steelers': 34, 'Ravens': 13}",5,12
+80,4,15:00,36,pass,Pass Complete (Big Play),Ravens,1,10,56,89,"{'Steelers': 34, 'Ravens': 13}",33,11
+81,4,14:24,6,pass,Penalty (Offense),Ravens,1,20,89,79,"{'Steelers': 34, 'Ravens': 13}",-10,11
+82,4,14:18,51,pass,Pass Complete,Ravens,2,12,79,87,"{'Steelers': 34, 'Ravens': 13}",8,10
+83,4,13:27,42,run,Run,Ravens,3,10,87,89,"{'Steelers': 34, 'Ravens': 13}",2,11
+84,4,12:45,7,pass,Pass Incomplete,Ravens,4,10,89,89,"{'Steelers': 34, 'Ravens': 13}",0,11
+85,4,12:38,6,kick,Field Goal Good,Ravens,1,10,89,25,"{'Steelers': 34, 'Ravens': 16}",0,10
+86,4,12:32,10,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 34, 'Ravens': 16}",0,10
+87,4,12:22,37,run,Run,Steelers,3,3,25,32,"{'Steelers': 34, 'Ravens': 16}",7,11
+88,4,11:45,45,run,Run,Steelers,1,10,32,44,"{'Steelers': 34, 'Ravens': 16}",12,12
+89,4,11:00,42,run,Run,Steelers,2,6,44,48,"{'Steelers': 34, 'Ravens': 16}",4,10
+90,4,10:18,6,pass,Pass Incomplete,Steelers,3,6,48,48,"{'Steelers': 34, 'Ravens': 16}",0,11
+91,4,10:12,54,pass,Pass Complete,Steelers,1,10,48,60,"{'Steelers': 34, 'Ravens': 16}",12,11
+92,4,09:18,44,run,Run,Steelers,2,9,60,61,"{'Steelers': 34, 'Ravens': 16}",1,10
+93,4,08:34,7,pass,Penalty (Defense),Steelers,2,4,61,66,"{'Steelers': 34, 'Ravens': 16}",5,11
+94,4,08:27,45,pass,Pass Complete (Big Play),Steelers,1,10,66,92,"{'Steelers': 34, 'Ravens': 16}",26,12
+95,4,07:42,36,run,Run,Steelers,2,3,92,99,"{'Steelers': 34, 'Ravens': 16}",7,11
+96,4,07:06,33,run,Run,Steelers,1,10,99,25,"{'Steelers': 41, 'Ravens': 16}",7,11
+97,4,06:33,35,run,Run,Ravens,2,6,25,29,"{'Steelers': 41, 'Ravens': 16}",4,11
+98,4,05:58,43,pass,Pass Complete,Ravens,1,10,29,40,"{'Steelers': 41, 'Ravens': 16}",11,11
+99,4,05:15,47,pass,Pass Complete,Ravens,2,10,40,40,"{'Steelers': 41, 'Ravens': 16}",0,10
+100,4,04:28,40,pass,Pass Complete,Ravens,1,10,40,56,"{'Steelers': 41, 'Ravens': 16}",16,10
+101,4,03:48,47,run,Run,Ravens,2,7,56,59,"{'Steelers': 41, 'Ravens': 16}",3,11
+102,4,03:01,33,run,Run,Ravens,3,7,59,59,"{'Steelers': 41, 'Ravens': 16}",0,11
+103,4,02:28,54,pass,Pass Complete,Ravens,1,10,59,68,"{'Steelers': 41, 'Ravens': 16}",9,11
+104,4,01:34,35,pass,Pass Complete,Ravens,2,6,68,72,"{'Steelers': 41, 'Ravens': 16}",4,11
+105,4,00:59,38,pass,Pass Intercepted,Ravens,1,10,72,28,"{'Steelers': 41, 'Ravens': 16}",0,11
+106,4,00:21,51,pass,Pass Complete (Big Play),Steelers,1,10,28,53,"{'Steelers': 41, 'Ravens': 16}",25,11

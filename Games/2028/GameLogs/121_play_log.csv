@@ -1,0 +1,106 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,49,run,Run,Titans,2,2,25,33,"{'Titans': 0, 'Texans': 0}",8,11
+2,1,14:11,6,pass,Pass Incomplete,Titans,3,2,33,33,"{'Titans': 0, 'Texans': 0}",0,22
+3,1,14:05,48,pass,Pass Complete,Titans,1,10,33,43,"{'Titans': 0, 'Texans': 0}",10,12
+4,1,13:17,50,run,Run,Titans,2,6,43,47,"{'Titans': 0, 'Texans': 0}",4,11
+5,1,12:27,5,pass,Pass Incomplete,Titans,3,6,47,47,"{'Titans': 0, 'Texans': 0}",0,12
+6,1,12:22,52,pass,Pass Complete,Titans,1,10,47,54,"{'Titans': 0, 'Texans': 0}",7,11
+7,1,11:30,49,run,Run Fumble Lost,Titans,1,10,54,37,"{'Titans': 0, 'Texans': 0}",9,10
+8,1,10:41,39,pass,Pass Complete,Texans,1,10,37,53,"{'Titans': 0, 'Texans': 0}",16,11
+9,1,10:02,39,run,Run,Texans,2,4,53,59,"{'Titans': 0, 'Texans': 0}",6,11
+10,1,09:23,8,pass,Pass Incomplete,Texans,3,4,59,59,"{'Titans': 0, 'Texans': 0}",0,11
+11,1,09:15,8,pass,Pass Incomplete,Texans,4,4,59,59,"{'Titans': 0, 'Texans': 0}",0,11
+12,1,09:07,5,kick,Field Goal Missed,Texans,1,10,59,25,"{'Titans': 0, 'Texans': 0}",0,11
+13,1,09:02,42,run,Run,Titans,1,10,25,38,"{'Titans': 0, 'Texans': 0}",13,11
+14,1,08:20,9,pass,Pass Incomplete,Titans,2,10,38,38,"{'Titans': 0, 'Texans': 0}",0,11
+15,1,08:11,44,run,Run,Titans,3,4,38,44,"{'Titans': 0, 'Texans': 0}",6,11
+16,1,07:27,31,run,Run,Titans,1,10,44,53,"{'Titans': 0, 'Texans': 0}",9,11
+17,1,06:56,35,pass,Sack,Titans,2,15,53,48,"{'Titans': 0, 'Texans': 0}",-5,10
+18,1,06:21,48,pass,Pass Complete,Titans,3,11,48,52,"{'Titans': 0, 'Texans': 0}",4,10
+19,1,05:33,45,run,Run,Titans,4,7,52,56,"{'Titans': 0, 'Texans': 0}",4,10
+20,1,04:48,6,kick,Field Goal Good,Titans,1,10,56,25,"{'Titans': 3, 'Texans': 0}",0,11
+21,1,04:42,47,run,Run,Texans,2,4,25,31,"{'Titans': 3, 'Texans': 0}",6,10
+22,1,03:55,53,pass,Pass Complete,Texans,1,10,31,35,"{'Titans': 3, 'Texans': 0}",4,11
+23,1,03:02,35,run,Run,Texans,2,1,35,44,"{'Titans': 3, 'Texans': 0}",9,10
+24,1,02:27,47,run,Run,Texans,1,10,44,56,"{'Titans': 3, 'Texans': 0}",12,22
+25,1,01:40,47,pass,Pass Complete,Texans,2,5,56,61,"{'Titans': 3, 'Texans': 0}",5,11
+26,1,00:53,45,pass,Pass Complete,Texans,1,10,61,74,"{'Titans': 3, 'Texans': 0}",13,11
+27,1,00:08,48,pass,Pass Complete (Big Play),Texans,1,10,74,25,"{'Titans': 3, 'Texans': 7}",49,11
+28,2,15:00,44,pass,Pass Complete,Titans,1,10,25,35,"{'Titans': 3, 'Texans': 7}",10,11
+29,2,14:16,45,run,Run,Titans,2,3,35,42,"{'Titans': 3, 'Texans': 7}",7,11
+30,2,13:31,8,pass,Pass Incomplete,Titans,3,3,42,42,"{'Titans': 3, 'Texans': 7}",0,22
+31,2,13:23,38,run,Run,Titans,1,10,42,46,"{'Titans': 3, 'Texans': 7}",4,12
+32,2,12:45,7,pass,Pass Incomplete,Titans,2,10,46,46,"{'Titans': 3, 'Texans': 7}",0,11
+33,2,12:38,31,run,Run,Titans,3,3,46,53,"{'Titans': 3, 'Texans': 7}",7,10
+34,2,12:07,47,run,Run,Titans,1,10,53,60,"{'Titans': 3, 'Texans': 7}",7,22
+35,2,11:20,39,pass,Pass Complete (Big Play),Titans,1,10,60,96,"{'Titans': 3, 'Texans': 7}",36,11
+36,2,10:41,55,pass,Pass Complete,Titans,2,10,96,96,"{'Titans': 3, 'Texans': 7}",0,11
+37,2,09:46,35,run,Run,Titans,1,10,96,25,"{'Titans': 10, 'Texans': 7}",6,10
+38,2,09:11,30,run,Run,Texans,2,5,25,30,"{'Titans': 10, 'Texans': 7}",5,10
+39,2,08:41,46,run,Run,Texans,3,5,30,30,"{'Titans': 10, 'Texans': 7}",0,11
+40,2,07:55,51,pass,Pass Complete,Texans,1,10,30,47,"{'Titans': 10, 'Texans': 7}",17,11
+41,2,07:04,50,run,Penalty (Defense),Texans,1,5,47,52,"{'Titans': 10, 'Texans': 7}",5,11
+42,2,06:14,47,pass,Pass Complete,Texans,1,10,52,58,"{'Titans': 10, 'Texans': 7}",6,12
+43,2,05:27,50,run,Run,Texans,2,2,58,66,"{'Titans': 10, 'Texans': 7}",8,11
+44,2,04:37,7,pass,Pass Incomplete,Texans,3,2,66,66,"{'Titans': 10, 'Texans': 7}",0,12
+45,2,04:30,10,pass,Penalty (Offense),Texans,3,12,66,56,"{'Titans': 10, 'Texans': 7}",-10,11
+46,2,04:20,50,run,Run,Texans,4,6,56,62,"{'Titans': 10, 'Texans': 7}",6,11
+47,2,03:30,8,kick,Field Goal Good,Texans,1,10,62,25,"{'Titans': 10, 'Texans': 10}",0,11
+48,2,03:22,37,pass,Pass Complete,Titans,1,10,25,38,"{'Titans': 10, 'Texans': 10}",13,10
+49,2,02:45,48,run,Run,Titans,2,2,38,46,"{'Titans': 10, 'Texans': 10}",8,11
+50,2,01:57,54,pass,Sack,Titans,3,6,46,42,"{'Titans': 10, 'Texans': 10}",-4,11
+51,2,01:03,30,run,Run,Titans,4,1,42,47,"{'Titans': 10, 'Texans': 10}",5,11
+52,2,00:33,46,run,Run,Titans,1,10,47,54,"{'Titans': 10, 'Texans': 10}",-1,12
+53,3,15:00,8,pass,Pass Incomplete,Texans,2,10,54,54,"{'Titans': 10, 'Texans': 10}",0,11
+54,3,14:52,36,pass,Pass Intercepted,Texans,1,10,54,46,"{'Titans': 10, 'Texans': 10}",0,11
+55,3,14:16,50,pass,Pass Complete,Titans,2,8,46,48,"{'Titans': 10, 'Texans': 10}",2,10
+56,3,13:26,36,pass,Pass Complete,Titans,1,10,48,64,"{'Titans': 10, 'Texans': 10}",16,11
+57,3,12:50,43,run,Run,Titans,2,2,64,72,"{'Titans': 10, 'Texans': 10}",8,11
+58,3,12:07,42,run,Run,Titans,1,10,72,76,"{'Titans': 10, 'Texans': 10}",4,11
+59,3,11:25,41,pass,Pass Complete,Titans,2,1,76,85,"{'Titans': 10, 'Texans': 10}",9,10
+60,3,10:44,9,pass,Pass Incomplete,Titans,3,1,85,85,"{'Titans': 10, 'Texans': 10}",0,12
+61,3,10:35,31,run,Run,Titans,1,10,85,88,"{'Titans': 10, 'Texans': 10}",3,11
+62,3,10:04,9,pass,Pass Incomplete,Titans,2,10,88,88,"{'Titans': 10, 'Texans': 10}",0,11
+63,3,09:55,47,run,Run,Titans,3,6,88,92,"{'Titans': 10, 'Texans': 10}",4,11
+64,3,09:08,47,run,Run,Titans,4,2,92,96,"{'Titans': 10, 'Texans': 10}",4,11
+65,3,08:21,47,run,Run,Titans,1,10,96,98,"{'Titans': 10, 'Texans': 10}",2,22
+66,3,07:34,8,pass,Pass Incomplete,Titans,2,10,98,98,"{'Titans': 10, 'Texans': 10}",0,10
+67,3,07:26,38,run,Penalty (Defense),Titans,2,5,98,99,"{'Titans': 10, 'Texans': 10}",5,11
+68,3,06:48,40,run,Run,Titans,1,10,99,25,"{'Titans': 17, 'Texans': 10}",2,11
+69,3,06:08,39,run,Run,Texans,2,5,25,30,"{'Titans': 17, 'Texans': 10}",5,11
+70,3,05:29,40,run,Run,Texans,3,1,30,34,"{'Titans': 17, 'Texans': 10}",4,11
+71,3,04:49,7,pass,Pass Incomplete,Texans,4,1,34,34,"{'Titans': 17, 'Texans': 10}",0,12
+72,3,04:42,38,run,Run,Texans,1,10,34,66,"{'Titans': 17, 'Texans': 10}",0,12
+73,3,04:04,35,pass,Sack,Titans,2,18,66,58,"{'Titans': 17, 'Texans': 10}",-8,11
+74,3,03:29,36,run,Run,Titans,3,17,58,59,"{'Titans': 17, 'Texans': 10}",1,11
+75,3,02:53,42,pass,Sack,Titans,4,22,59,54,"{'Titans': 17, 'Texans': 10}",-5,10
+76,3,02:11,5,punt,Punt Touchback,Titans,1,10,54,20,"{'Titans': 17, 'Texans': 10}",0,10
+77,3,02:06,48,run,Penalty (Offense),Texans,1,20,20,10,"{'Titans': 17, 'Texans': 10}",-10,11
+78,3,01:18,48,pass,Pass Complete (Big Play),Texans,1,10,10,43,"{'Titans': 17, 'Texans': 10}",33,11
+79,3,00:30,42,pass,Pass Complete,Texans,1,10,43,62,"{'Titans': 17, 'Texans': 10}",19,11
+80,4,15:00,51,pass,Pass Complete,Texans,2,3,62,69,"{'Titans': 17, 'Texans': 10}",7,10
+81,4,14:09,37,pass,Pass Complete (Big Play),Texans,1,10,69,25,"{'Titans': 17, 'Texans': 17}",34,11
+82,4,13:32,49,run,Run,Titans,2,6,25,29,"{'Titans': 17, 'Texans': 17}",4,11
+83,4,12:43,38,run,Run,Titans,3,5,29,30,"{'Titans': 17, 'Texans': 17}",1,11
+84,4,12:05,47,run,Run,Titans,1,10,30,35,"{'Titans': 17, 'Texans': 17}",5,11
+85,4,11:18,10,pass,Pass Incomplete,Titans,2,10,35,35,"{'Titans': 17, 'Texans': 17}",0,10
+86,4,11:08,33,run,Run Fumble Lost,Titans,1,10,35,60,"{'Titans': 17, 'Texans': 17}",5,11
+87,4,10:35,44,pass,Pass Intercepted,Texans,1,10,60,40,"{'Titans': 17, 'Texans': 17}",0,10
+88,4,09:51,36,run,Run,Titans,2,3,40,47,"{'Titans': 17, 'Texans': 17}",7,11
+89,4,09:15,7,pass,Pass Incomplete,Titans,3,3,47,47,"{'Titans': 17, 'Texans': 17}",0,11
+90,4,09:08,45,run,Run,Titans,1,10,47,51,"{'Titans': 17, 'Texans': 17}",4,22
+91,4,08:23,10,pass,Pass Incomplete,Titans,2,10,51,51,"{'Titans': 17, 'Texans': 17}",0,11
+92,4,08:13,53,pass,Pass Complete (Big Play),Titans,1,10,51,99,"{'Titans': 17, 'Texans': 17}",48,10
+93,4,07:20,40,run,Run,Titans,1,10,99,25,"{'Titans': 24, 'Texans': 17}",8,10
+94,4,06:40,38,pass,Pass Complete,Texans,1,10,25,37,"{'Titans': 24, 'Texans': 17}",12,11
+95,4,06:02,42,run,Run,Texans,2,4,37,43,"{'Titans': 24, 'Texans': 17}",6,11
+96,4,05:20,42,pass,Pass Complete,Texans,1,10,43,57,"{'Titans': 24, 'Texans': 17}",14,12
+97,4,04:38,51,pass,Pass Complete,Texans,2,7,57,60,"{'Titans': 24, 'Texans': 17}",3,10
+98,4,03:47,38,pass,Pass Complete,Texans,1,10,60,70,"{'Titans': 24, 'Texans': 17}",10,11
+99,4,03:09,9,pass,Pass Incomplete,Texans,2,10,70,70,"{'Titans': 24, 'Texans': 17}",0,10
+100,4,03:00,35,run,Run,Texans,3,5,70,75,"{'Titans': 24, 'Texans': 17}",5,11
+101,4,02:25,49,run,Run,Texans,4,6,75,74,"{'Titans': 24, 'Texans': 17}",-1,11
+102,4,01:36,7,kick,Field Goal Good,Texans,1,10,74,25,"{'Titans': 24, 'Texans': 20}",0,11
+103,4,01:29,37,pass,Pass Complete,Titans,2,8,25,27,"{'Titans': 24, 'Texans': 20}",2,10
+104,4,00:52,38,pass,Sack,Titans,3,17,27,18,"{'Titans': 24, 'Texans': 20}",-9,12
+105,4,00:14,47,pass,Pass Complete,Titans,4,4,18,31,"{'Titans': 24, 'Texans': 20}",13,11

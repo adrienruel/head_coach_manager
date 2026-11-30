@@ -1,0 +1,109 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,39,pass,Pass Complete (Big Play),Cardinals,1,10,25,67,"{'Cardinals': 0, 'Chiefs': 0}",42,11
+2,1,14:21,45,run,Penalty (Offense),Cardinals,1,20,67,57,"{'Cardinals': 0, 'Chiefs': 0}",-10,10
+3,1,13:36,31,run,Run,Cardinals,2,16,57,61,"{'Cardinals': 0, 'Chiefs': 0}",4,11
+4,1,13:05,42,pass,Pass Complete,Cardinals,3,9,61,68,"{'Cardinals': 0, 'Chiefs': 0}",7,10
+5,1,12:23,35,pass,Pass Complete (Big Play),Cardinals,1,10,68,25,"{'Cardinals': 7, 'Chiefs': 0}",41,11
+6,1,11:48,5,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Cardinals': 7, 'Chiefs': 0}",0,11
+7,1,11:43,40,pass,Pass Complete,Chiefs,1,10,25,36,"{'Cardinals': 7, 'Chiefs': 0}",11,11
+8,1,11:03,40,pass,Pass Complete,Chiefs,2,1,36,45,"{'Cardinals': 7, 'Chiefs': 0}",9,11
+9,1,10:23,10,pass,Pass Incomplete,Chiefs,3,1,45,45,"{'Cardinals': 7, 'Chiefs': 0}",0,11
+10,1,10:13,52,pass,Pass Complete,Chiefs,1,10,45,55,"{'Cardinals': 7, 'Chiefs': 0}",10,11
+11,1,09:21,50,pass,Pass Complete,Chiefs,1,10,55,71,"{'Cardinals': 7, 'Chiefs': 0}",16,10
+12,1,08:31,41,pass,Pass Complete (Big Play),Chiefs,1,10,71,25,"{'Cardinals': 7, 'Chiefs': 7}",35,11
+13,1,07:50,37,pass,Pass Complete,Cardinals,1,10,25,35,"{'Cardinals': 7, 'Chiefs': 7}",10,11
+14,1,07:13,54,pass,Pass Complete,Cardinals,1,10,35,58,"{'Cardinals': 7, 'Chiefs': 7}",23,10
+15,1,06:19,9,pass,Pass Incomplete,Cardinals,2,10,58,58,"{'Cardinals': 7, 'Chiefs': 7}",0,11
+16,1,06:10,35,run,Run,Cardinals,3,10,58,58,"{'Cardinals': 7, 'Chiefs': 7}",0,11
+17,1,05:35,41,pass,Pass Complete (Big Play),Cardinals,1,10,58,91,"{'Cardinals': 7, 'Chiefs': 7}",33,11
+18,1,04:54,35,pass,Sack,Cardinals,2,13,91,88,"{'Cardinals': 7, 'Chiefs': 7}",-3,10
+19,1,04:19,40,run,Run,Cardinals,3,8,88,93,"{'Cardinals': 7, 'Chiefs': 7}",5,11
+20,1,03:39,30,run,Run,Cardinals,4,3,93,98,"{'Cardinals': 7, 'Chiefs': 7}",5,12
+21,1,03:09,8,kick,Field Goal Good,Cardinals,1,10,98,25,"{'Cardinals': 10, 'Chiefs': 7}",0,22
+22,1,03:01,48,run,Run,Chiefs,2,8,25,27,"{'Cardinals': 10, 'Chiefs': 7}",2,11
+23,1,02:13,41,pass,Pass Complete,Chiefs,1,10,27,47,"{'Cardinals': 10, 'Chiefs': 7}",20,12
+24,1,01:32,45,pass,Pass Complete,Chiefs,1,10,47,67,"{'Cardinals': 10, 'Chiefs': 7}",20,10
+25,1,00:47,37,pass,Pass Complete (Big Play),Chiefs,1,10,67,25,"{'Cardinals': 10, 'Chiefs': 14}",50,11
+26,1,00:10,10,pass,Pass Incomplete,Cardinals,2,10,25,25,"{'Cardinals': 10, 'Chiefs': 14}",0,10
+27,2,15:00,44,pass,Pass Complete,Cardinals,1,10,25,43,"{'Cardinals': 10, 'Chiefs': 14}",18,11
+28,2,14:16,46,pass,Pass Complete,Cardinals,1,10,43,53,"{'Cardinals': 10, 'Chiefs': 14}",10,10
+29,2,13:30,36,pass,Pass Complete,Cardinals,2,3,53,60,"{'Cardinals': 10, 'Chiefs': 14}",7,11
+30,2,12:54,53,pass,Pass Complete,Cardinals,1,10,60,70,"{'Cardinals': 10, 'Chiefs': 14}",10,12
+31,2,12:01,53,pass,Pass Complete,Cardinals,2,8,70,72,"{'Cardinals': 10, 'Chiefs': 14}",2,11
+32,2,11:08,8,pass,Pass Incomplete,Cardinals,3,8,72,72,"{'Cardinals': 10, 'Chiefs': 14}",0,11
+33,2,11:00,45,run,Run,Cardinals,4,1,72,79,"{'Cardinals': 10, 'Chiefs': 14}",7,11
+34,2,10:15,52,pass,Pass Complete,Cardinals,1,10,79,95,"{'Cardinals': 10, 'Chiefs': 14}",16,11
+35,2,09:23,32,run,Run,Cardinals,1,10,95,25,"{'Cardinals': 17, 'Chiefs': 14}",7,11
+36,2,08:51,41,pass,Pass Complete,Chiefs,1,10,25,36,"{'Cardinals': 17, 'Chiefs': 14}",11,11
+37,2,08:10,32,run,Run,Chiefs,2,2,36,44,"{'Cardinals': 17, 'Chiefs': 14}",8,10
+38,2,07:38,39,run,Run,Chiefs,1,10,44,52,"{'Cardinals': 17, 'Chiefs': 14}",8,11
+39,2,06:59,47,pass,Pass Complete,Chiefs,2,5,52,57,"{'Cardinals': 17, 'Chiefs': 14}",5,11
+40,2,06:12,38,pass,Pass Complete,Chiefs,1,10,57,64,"{'Cardinals': 17, 'Chiefs': 14}",7,12
+41,2,05:34,9,pass,Pass Incomplete,Chiefs,2,10,64,64,"{'Cardinals': 17, 'Chiefs': 14}",0,10
+42,2,05:25,40,pass,Pass Complete (Big Play),Chiefs,1,10,64,25,"{'Cardinals': 17, 'Chiefs': 21}",44,11
+43,2,04:45,43,run,Run,Cardinals,2,3,25,32,"{'Cardinals': 17, 'Chiefs': 21}",7,11
+44,2,04:02,41,pass,Pass Complete,Cardinals,1,10,32,45,"{'Cardinals': 17, 'Chiefs': 21}",13,11
+45,2,03:21,53,pass,Pass Complete,Cardinals,1,10,45,59,"{'Cardinals': 17, 'Chiefs': 21}",14,11
+46,2,02:28,7,pass,Pass Incomplete,Cardinals,2,10,59,59,"{'Cardinals': 17, 'Chiefs': 21}",0,11
+47,2,02:21,42,run,Run,Cardinals,3,6,59,63,"{'Cardinals': 17, 'Chiefs': 21}",4,11
+48,2,01:39,39,run,Run,Cardinals,4,5,63,64,"{'Cardinals': 17, 'Chiefs': 21}",1,11
+49,2,01:00,9,kick,Field Goal Good,Cardinals,1,10,64,25,"{'Cardinals': 20, 'Chiefs': 21}",0,11
+50,2,00:51,34,run,Run,Chiefs,2,8,25,27,"{'Cardinals': 20, 'Chiefs': 21}",2,11
+51,2,00:17,50,run,Run,Chiefs,3,3,27,32,"{'Cardinals': 20, 'Chiefs': 21}",5,11
+52,3,15:00,37,run,Run,Chiefs,4,3,32,32,"{'Cardinals': 20, 'Chiefs': 21}",0,12
+53,3,14:23,5,punt,Punt Touchback,Chiefs,1,10,32,20,"{'Cardinals': 20, 'Chiefs': 21}",0,11
+54,3,14:18,52,pass,Pass Complete,Cardinals,1,10,20,41,"{'Cardinals': 20, 'Chiefs': 21}",21,10
+55,3,13:26,37,pass,Pass Complete (Big Play),Cardinals,1,10,41,74,"{'Cardinals': 20, 'Chiefs': 21}",33,11
+56,3,12:49,38,run,Run,Cardinals,2,10,74,74,"{'Cardinals': 20, 'Chiefs': 21}",0,11
+57,3,12:11,37,run,Run,Cardinals,3,8,74,76,"{'Cardinals': 20, 'Chiefs': 21}",2,10
+58,3,11:34,39,run,Run,Cardinals,4,8,76,76,"{'Cardinals': 20, 'Chiefs': 21}",0,11
+59,3,10:55,8,kick,Field Goal Missed,Cardinals,1,10,76,25,"{'Cardinals': 20, 'Chiefs': 21}",0,11
+60,3,10:47,9,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Cardinals': 20, 'Chiefs': 21}",0,11
+61,3,10:38,37,pass,Pass Complete (Big Play),Chiefs,1,10,25,56,"{'Cardinals': 20, 'Chiefs': 21}",31,11
+62,3,10:01,41,run,Run,Chiefs,2,7,56,59,"{'Cardinals': 20, 'Chiefs': 21}",3,11
+63,3,09:20,35,run,Run,Chiefs,3,3,59,63,"{'Cardinals': 20, 'Chiefs': 21}",4,11
+64,3,08:45,37,run,Run,Chiefs,4,2,63,64,"{'Cardinals': 20, 'Chiefs': 21}",1,11
+65,3,08:08,31,run,Run,Chiefs,1,10,64,67,"{'Cardinals': 20, 'Chiefs': 21}",3,22
+66,3,07:37,55,pass,Pass Complete,Chiefs,1,10,67,79,"{'Cardinals': 20, 'Chiefs': 21}",12,10
+67,3,06:42,8,pass,Pass Incomplete,Chiefs,2,10,79,79,"{'Cardinals': 20, 'Chiefs': 21}",0,10
+68,3,06:34,33,run,Run,Chiefs,3,3,79,86,"{'Cardinals': 20, 'Chiefs': 21}",7,10
+69,3,06:01,40,run,Run,Chiefs,1,10,86,90,"{'Cardinals': 20, 'Chiefs': 21}",4,11
+70,3,05:21,36,run,Run,Chiefs,2,8,90,92,"{'Cardinals': 20, 'Chiefs': 21}",2,11
+71,3,04:45,39,run,Run,Chiefs,3,5,92,95,"{'Cardinals': 20, 'Chiefs': 21}",3,11
+72,3,04:06,41,pass,Pass Complete,Chiefs,1,10,95,25,"{'Cardinals': 20, 'Chiefs': 28}",8,12
+73,3,03:25,30,run,Run,Cardinals,2,6,25,29,"{'Cardinals': 20, 'Chiefs': 28}",4,10
+74,3,02:55,5,pass,Pass Incomplete,Cardinals,3,6,29,29,"{'Cardinals': 20, 'Chiefs': 28}",0,11
+75,3,02:50,9,pass,Pass Incomplete,Cardinals,4,6,29,29,"{'Cardinals': 20, 'Chiefs': 28}",0,11
+76,3,02:41,8,punt,Punt landed at 91,Cardinals,1,10,29,9,"{'Cardinals': 20, 'Chiefs': 28}",0,11
+77,3,02:33,37,run,Run,Chiefs,1,10,9,20,"{'Cardinals': 20, 'Chiefs': 28}",11,10
+78,3,01:56,55,pass,Pass Complete,Chiefs,1,10,20,30,"{'Cardinals': 20, 'Chiefs': 28}",10,11
+79,3,01:01,43,pass,Pass Complete,Chiefs,1,10,30,46,"{'Cardinals': 20, 'Chiefs': 28}",16,11
+80,3,00:18,34,run,Run,Chiefs,2,12,46,44,"{'Cardinals': 20, 'Chiefs': 28}",-2,11
+81,4,15:00,39,run,Run,Chiefs,3,7,44,49,"{'Cardinals': 20, 'Chiefs': 28}",5,10
+82,4,14:21,5,pass,Pass Incomplete,Chiefs,4,7,49,49,"{'Cardinals': 20, 'Chiefs': 28}",0,12
+83,4,14:16,9,punt,Punt Touchback,Chiefs,1,10,49,20,"{'Cardinals': 20, 'Chiefs': 28}",0,11
+84,4,14:07,50,pass,Pass Complete (Big Play),Cardinals,1,10,20,52,"{'Cardinals': 20, 'Chiefs': 28}",32,10
+85,4,13:17,51,pass,Pass Complete,Cardinals,2,1,52,61,"{'Cardinals': 20, 'Chiefs': 28}",9,11
+86,4,12:26,36,run,Run,Cardinals,1,10,61,69,"{'Cardinals': 20, 'Chiefs': 28}",8,22
+87,4,11:50,47,run,Run,Cardinals,2,7,69,72,"{'Cardinals': 20, 'Chiefs': 28}",3,10
+88,4,11:03,50,pass,Sack,Cardinals,3,12,72,67,"{'Cardinals': 20, 'Chiefs': 28}",-5,11
+89,4,10:13,44,run,Run,Cardinals,4,11,67,68,"{'Cardinals': 20, 'Chiefs': 28}",1,10
+90,4,09:29,5,kick,Field Goal Good,Cardinals,1,10,68,25,"{'Cardinals': 23, 'Chiefs': 28}",0,11
+91,4,09:24,46,pass,Pass Complete (Big Play),Chiefs,1,10,25,69,"{'Cardinals': 23, 'Chiefs': 28}",44,11
+92,4,08:38,34,run,Run,Chiefs,2,3,69,76,"{'Cardinals': 23, 'Chiefs': 28}",7,11
+93,4,08:04,38,run,Run,Chiefs,1,10,76,89,"{'Cardinals': 23, 'Chiefs': 28}",13,22
+94,4,07:26,10,pass,Pass Incomplete,Chiefs,2,10,89,89,"{'Cardinals': 23, 'Chiefs': 28}",0,11
+95,4,07:16,38,pass,Pass Complete,Chiefs,1,10,89,25,"{'Cardinals': 23, 'Chiefs': 35}",19,10
+96,4,06:38,40,run,Run,Cardinals,2,6,25,29,"{'Cardinals': 23, 'Chiefs': 35}",4,11
+97,4,05:58,38,pass,Pass Complete,Cardinals,1,10,29,35,"{'Cardinals': 23, 'Chiefs': 35}",6,11
+98,4,05:20,35,pass,Pass Complete,Cardinals,1,10,35,45,"{'Cardinals': 23, 'Chiefs': 35}",10,11
+99,4,04:45,8,pass,Penalty (Offense),Cardinals,1,20,45,35,"{'Cardinals': 23, 'Chiefs': 35}",-10,10
+100,4,04:37,8,pass,Pass Incomplete,Cardinals,2,20,35,35,"{'Cardinals': 23, 'Chiefs': 35}",0,11
+101,4,04:29,49,run,Run,Cardinals,3,15,35,40,"{'Cardinals': 23, 'Chiefs': 35}",5,11
+102,4,03:40,38,pass,Pass Complete,Cardinals,4,6,40,49,"{'Cardinals': 23, 'Chiefs': 35}",9,11
+103,4,03:02,7,punt,Punt Touchback,Cardinals,1,10,49,20,"{'Cardinals': 23, 'Chiefs': 35}",0,11
+104,4,02:55,36,pass,Pass Complete (Big Play),Chiefs,1,10,20,51,"{'Cardinals': 23, 'Chiefs': 35}",31,11
+105,4,02:19,55,pass,Pass Complete (Big Play),Chiefs,1,10,51,25,"{'Cardinals': 23, 'Chiefs': 42}",52,10
+106,4,01:24,35,pass,Pass Complete,Cardinals,2,6,25,29,"{'Cardinals': 23, 'Chiefs': 42}",4,10
+107,4,00:49,45,run,Penalty (Offense),Cardinals,2,16,29,19,"{'Cardinals': 23, 'Chiefs': 42}",-10,11
+108,4,00:04,45,pass,Pass Complete,Cardinals,3,6,19,29,"{'Cardinals': 23, 'Chiefs': 42}",10,11

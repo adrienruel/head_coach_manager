@@ -1,0 +1,111 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,5,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Jaguars': 0, 'Falcons': 0}",0,11
+2,1,14:55,43,run,Run,Jaguars,3,6,25,29,"{'Jaguars': 0, 'Falcons': 0}",4,11
+3,1,14:12,9,pass,Penalty (Defense),Jaguars,3,1,29,34,"{'Jaguars': 0, 'Falcons': 0}",5,11
+4,1,14:03,50,pass,Pass Complete,Jaguars,1,10,34,46,"{'Jaguars': 0, 'Falcons': 0}",12,11
+5,1,13:13,7,pass,Penalty (Defense),Jaguars,1,5,46,51,"{'Jaguars': 0, 'Falcons': 0}",5,11
+6,1,13:06,39,pass,Pass Complete,Jaguars,1,10,51,58,"{'Jaguars': 0, 'Falcons': 0}",7,11
+7,1,12:27,50,pass,Pass Complete,Jaguars,1,10,58,70,"{'Jaguars': 0, 'Falcons': 0}",12,10
+8,1,11:37,39,run,Run,Jaguars,1,10,70,83,"{'Jaguars': 0, 'Falcons': 0}",13,10
+9,1,10:58,44,run,Run,Jaguars,2,3,83,90,"{'Jaguars': 0, 'Falcons': 0}",7,11
+10,1,10:14,5,pass,Pass Incomplete,Jaguars,3,3,90,90,"{'Jaguars': 0, 'Falcons': 0}",0,12
+11,1,10:09,36,run,Run,Jaguars,4,2,90,91,"{'Jaguars': 0, 'Falcons': 0}",1,11
+12,1,09:33,42,run,Run,Jaguars,1,10,91,96,"{'Jaguars': 0, 'Falcons': 0}",5,11
+13,1,08:51,43,pass,Pass Complete,Jaguars,1,10,96,25,"{'Jaguars': 7, 'Falcons': 0}",8,11
+14,1,08:08,42,pass,Pass Complete,Falcons,2,3,25,32,"{'Jaguars': 7, 'Falcons': 0}",7,11
+15,1,07:26,6,pass,Pass Incomplete,Falcons,3,3,32,32,"{'Jaguars': 7, 'Falcons': 0}",0,11
+16,1,07:20,35,run,Run,Falcons,1,10,32,42,"{'Jaguars': 7, 'Falcons': 0}",10,22
+17,1,06:45,40,run,Run,Falcons,2,7,42,45,"{'Jaguars': 7, 'Falcons': 0}",3,11
+18,1,06:05,45,run,Run,Falcons,1,10,45,52,"{'Jaguars': 7, 'Falcons': 0}",7,11
+19,1,05:20,36,pass,Pass Intercepted,Falcons,1,10,52,48,"{'Jaguars': 7, 'Falcons': 0}",0,11
+20,1,04:44,48,run,Run,Jaguars,2,2,48,56,"{'Jaguars': 7, 'Falcons': 0}",8,10
+21,1,03:56,43,pass,Sack,Jaguars,3,9,56,49,"{'Jaguars': 7, 'Falcons': 0}",-7,12
+22,1,03:13,54,pass,Pass Complete,Jaguars,4,8,49,50,"{'Jaguars': 7, 'Falcons': 0}",1,12
+23,1,02:19,7,punt,Punt Touchback,Jaguars,1,10,50,20,"{'Jaguars': 7, 'Falcons': 0}",0,12
+24,1,02:12,39,run,Run,Falcons,2,5,20,25,"{'Jaguars': 7, 'Falcons': 0}",5,11
+25,1,01:33,42,run,Run,Falcons,3,2,25,28,"{'Jaguars': 7, 'Falcons': 0}",3,11
+26,1,00:51,44,run,Run,Falcons,1,10,28,35,"{'Jaguars': 7, 'Falcons': 0}",7,11
+27,1,00:07,45,pass,Pass Complete,Falcons,1,10,35,48,"{'Jaguars': 7, 'Falcons': 0}",13,11
+28,2,15:00,53,pass,Sack,Falcons,2,14,48,44,"{'Jaguars': 7, 'Falcons': 0}",-4,11
+29,2,14:07,49,pass,Pass Complete,Falcons,3,4,44,54,"{'Jaguars': 7, 'Falcons': 0}",10,11
+30,2,13:18,54,pass,Pass Complete,Falcons,1,10,54,63,"{'Jaguars': 7, 'Falcons': 0}",9,11
+31,2,12:24,45,pass,Sack,Falcons,2,13,63,60,"{'Jaguars': 7, 'Falcons': 0}",-3,11
+32,2,11:39,5,pass,Pass Incomplete,Falcons,3,13,60,60,"{'Jaguars': 7, 'Falcons': 0}",0,11
+33,2,11:34,48,pass,Pass Complete,Falcons,1,10,60,74,"{'Jaguars': 7, 'Falcons': 0}",14,11
+34,2,10:46,49,pass,Pass Complete,Falcons,1,10,74,87,"{'Jaguars': 7, 'Falcons': 0}",13,11
+35,2,09:57,47,run,Run,Falcons,2,4,87,93,"{'Jaguars': 7, 'Falcons': 0}",6,11
+36,2,09:10,10,pass,Pass Incomplete,Falcons,3,4,93,93,"{'Jaguars': 7, 'Falcons': 0}",0,12
+37,2,09:00,38,run,Run,Falcons,4,2,93,95,"{'Jaguars': 7, 'Falcons': 0}",2,12
+38,2,08:22,41,pass,Pass Complete,Falcons,1,10,95,5,"{'Jaguars': 7, 'Falcons': 0}",0,11
+39,2,07:41,46,run,Run,Jaguars,1,10,5,15,"{'Jaguars': 7, 'Falcons': 0}",10,11
+40,2,06:55,48,run,Run,Jaguars,2,3,15,22,"{'Jaguars': 7, 'Falcons': 0}",7,10
+41,2,06:07,45,pass,Sack,Jaguars,3,7,22,18,"{'Jaguars': 7, 'Falcons': 0}",-4,11
+42,2,05:22,5,pass,Pass Incomplete,Jaguars,4,7,18,18,"{'Jaguars': 7, 'Falcons': 0}",0,11
+43,2,05:17,10,punt,Punt landed at 76,Jaguars,1,10,18,24,"{'Jaguars': 7, 'Falcons': 0}",0,12
+44,2,05:07,43,run,Run,Falcons,2,4,24,30,"{'Jaguars': 7, 'Falcons': 0}",6,10
+45,2,04:24,46,run,Penalty (Defense),Falcons,2,1,30,35,"{'Jaguars': 7, 'Falcons': 0}",5,11
+46,2,03:38,6,pass,Pass Incomplete,Falcons,3,1,35,35,"{'Jaguars': 7, 'Falcons': 0}",0,12
+47,2,03:32,55,pass,Pass Complete,Falcons,1,10,35,42,"{'Jaguars': 7, 'Falcons': 0}",7,12
+48,2,02:37,8,pass,Pass Incomplete,Falcons,2,10,42,42,"{'Jaguars': 7, 'Falcons': 0}",0,11
+49,2,02:29,40,run,Run,Falcons,1,10,42,53,"{'Jaguars': 7, 'Falcons': 0}",11,11
+50,2,01:49,42,pass,Pass Intercepted,Falcons,1,10,53,47,"{'Jaguars': 7, 'Falcons': 0}",0,10
+51,2,01:07,6,pass,Pass Incomplete,Jaguars,2,10,47,47,"{'Jaguars': 7, 'Falcons': 0}",0,11
+52,2,01:01,53,pass,Pass Complete,Jaguars,1,10,47,62,"{'Jaguars': 7, 'Falcons': 0}",15,11
+53,2,00:08,10,pass,Pass Incomplete,Jaguars,2,10,62,62,"{'Jaguars': 7, 'Falcons': 0}",0,11
+54,3,15:00,6,pass,Pass Incomplete,Jaguars,3,10,62,62,"{'Jaguars': 7, 'Falcons': 0}",0,10
+55,3,14:54,55,pass,Sack,Jaguars,4,13,62,59,"{'Jaguars': 7, 'Falcons': 0}",-3,11
+56,3,13:59,6,kick,Field Goal Good,Jaguars,1,10,59,25,"{'Jaguars': 10, 'Falcons': 0}",0,10
+57,3,13:53,34,run,Run,Falcons,2,2,25,33,"{'Jaguars': 10, 'Falcons': 0}",8,11
+58,3,13:19,37,run,Run,Falcons,3,3,33,32,"{'Jaguars': 10, 'Falcons': 0}",-1,12
+59,3,12:42,44,pass,Pass Complete,Falcons,1,10,32,40,"{'Jaguars': 10, 'Falcons': 0}",8,12
+60,3,11:58,38,pass,Pass Intercepted,Falcons,1,10,40,60,"{'Jaguars': 10, 'Falcons': 0}",0,11
+61,3,11:20,55,pass,Pass Complete,Jaguars,1,10,60,72,"{'Jaguars': 10, 'Falcons': 0}",12,11
+62,3,10:25,36,run,Run,Jaguars,2,2,72,80,"{'Jaguars': 10, 'Falcons': 0}",8,11
+63,3,09:49,50,run,Run,Jaguars,1,10,80,86,"{'Jaguars': 10, 'Falcons': 0}",6,11
+64,3,08:59,37,pass,Pass Complete,Jaguars,2,4,86,92,"{'Jaguars': 10, 'Falcons': 0}",6,11
+65,3,08:22,40,run,Run,Jaguars,1,10,92,97,"{'Jaguars': 10, 'Falcons': 0}",5,11
+66,3,07:42,49,run,Run,Jaguars,1,10,97,25,"{'Jaguars': 17, 'Falcons': 0}",9,11
+67,3,06:53,43,pass,Pass Complete (Big Play),Falcons,1,10,25,48,"{'Jaguars': 17, 'Falcons': 0}",23,11
+68,3,06:10,54,pass,Pass Complete,Falcons,1,10,48,63,"{'Jaguars': 17, 'Falcons': 0}",15,10
+69,3,05:16,38,run,Penalty (Defense),Falcons,1,5,63,68,"{'Jaguars': 17, 'Falcons': 0}",5,11
+70,3,04:38,6,pass,Pass Incomplete,Falcons,2,5,68,68,"{'Jaguars': 17, 'Falcons': 0}",0,11
+71,3,04:32,46,run,Run,Falcons,3,1,68,72,"{'Jaguars': 17, 'Falcons': 0}",4,11
+72,3,03:46,5,pass,Pass Incomplete,Falcons,4,1,72,72,"{'Jaguars': 17, 'Falcons': 0}",0,11
+73,3,03:41,52,pass,Pass Complete,Falcons,1,10,72,91,"{'Jaguars': 17, 'Falcons': 0}",19,11
+74,3,02:49,5,pass,Pass Incomplete,Falcons,2,10,91,91,"{'Jaguars': 17, 'Falcons': 0}",0,11
+75,3,02:44,50,run,Run,Falcons,3,3,91,98,"{'Jaguars': 17, 'Falcons': 0}",7,10
+76,3,01:54,48,pass,Pass Complete,Falcons,1,10,98,25,"{'Jaguars': 17, 'Falcons': 7}",4,12
+77,3,01:06,49,pass,Pass Complete,Jaguars,2,2,25,33,"{'Jaguars': 17, 'Falcons': 7}",8,11
+78,3,00:17,55,pass,Sack,Jaguars,3,9,33,26,"{'Jaguars': 17, 'Falcons': 7}",-7,22
+79,4,15:00,9,pass,Pass Incomplete,Jaguars,4,9,26,26,"{'Jaguars': 17, 'Falcons': 7}",0,11
+80,4,14:51,10,punt,Punt landed at 88,Jaguars,1,10,26,12,"{'Jaguars': 17, 'Falcons': 7}",0,11
+81,4,14:41,48,run,Run,Falcons,1,10,12,22,"{'Jaguars': 17, 'Falcons': 7}",10,11
+82,4,13:53,41,pass,Pass Complete,Falcons,2,1,22,31,"{'Jaguars': 17, 'Falcons': 7}",9,10
+83,4,13:12,43,run,Penalty (Offense),Falcons,2,11,31,21,"{'Jaguars': 17, 'Falcons': 7}",-10,12
+84,4,12:29,50,run,Run,Falcons,3,6,21,26,"{'Jaguars': 17, 'Falcons': 7}",5,11
+85,4,11:39,5,pass,Pass Incomplete,Falcons,4,6,26,26,"{'Jaguars': 17, 'Falcons': 7}",0,11
+86,4,11:34,9,punt,Punt Touchback,Falcons,1,10,26,20,"{'Jaguars': 17, 'Falcons': 7}",0,11
+87,4,11:25,42,run,Run,Jaguars,1,10,20,31,"{'Jaguars': 17, 'Falcons': 7}",11,11
+88,4,10:43,5,pass,Penalty (Offense),Jaguars,1,20,31,21,"{'Jaguars': 17, 'Falcons': 7}",-10,11
+89,4,10:38,9,pass,Pass Incomplete,Jaguars,2,20,21,21,"{'Jaguars': 17, 'Falcons': 7}",0,11
+90,4,10:29,7,pass,Penalty (Offense),Jaguars,2,30,21,11,"{'Jaguars': 17, 'Falcons': 7}",-10,11
+91,4,10:22,36,pass,Pass Complete (Big Play),Jaguars,1,10,11,49,"{'Jaguars': 17, 'Falcons': 7}",38,11
+92,4,09:46,38,run,Run,Jaguars,2,2,49,57,"{'Jaguars': 17, 'Falcons': 7}",8,11
+93,4,09:08,36,run,Run,Jaguars,1,10,57,63,"{'Jaguars': 17, 'Falcons': 7}",6,12
+94,4,08:32,9,pass,Pass Incomplete,Jaguars,2,10,63,63,"{'Jaguars': 17, 'Falcons': 7}",0,10
+95,4,08:23,39,run,Run,Jaguars,3,7,63,66,"{'Jaguars': 17, 'Falcons': 7}",3,11
+96,4,07:44,30,run,Run,Jaguars,4,3,66,70,"{'Jaguars': 17, 'Falcons': 7}",4,12
+97,4,07:14,6,kick,Field Goal Good,Jaguars,1,10,70,25,"{'Jaguars': 20, 'Falcons': 7}",0,12
+98,4,07:08,36,pass,Pass Complete,Falcons,1,10,25,36,"{'Jaguars': 20, 'Falcons': 7}",11,10
+99,4,06:32,53,pass,Pass Complete,Falcons,2,7,36,39,"{'Jaguars': 20, 'Falcons': 7}",3,10
+100,4,05:39,32,run,Run,Falcons,1,10,39,48,"{'Jaguars': 20, 'Falcons': 7}",9,11
+101,4,05:07,41,run,Run,Falcons,2,6,48,52,"{'Jaguars': 20, 'Falcons': 7}",4,11
+102,4,04:26,49,run,Run,Falcons,3,2,52,56,"{'Jaguars': 20, 'Falcons': 7}",4,11
+103,4,03:37,43,run,Run,Falcons,1,10,56,61,"{'Jaguars': 20, 'Falcons': 7}",5,11
+104,4,02:54,39,pass,Pass Complete,Falcons,2,9,61,62,"{'Jaguars': 20, 'Falcons': 7}",1,10
+105,4,02:15,34,run,Run,Falcons,3,2,62,69,"{'Jaguars': 20, 'Falcons': 7}",7,11
+106,4,01:41,8,pass,Pass Incomplete,Falcons,4,2,69,69,"{'Jaguars': 20, 'Falcons': 7}",0,11
+107,4,01:33,9,pass,Pass Incomplete,Falcons,1,10,69,31,"{'Jaguars': 20, 'Falcons': 7}",0,11
+108,4,01:24,33,run,Run,Jaguars,2,2,31,39,"{'Jaguars': 20, 'Falcons': 7}",8,10
+109,4,00:51,48,pass,Pass Complete,Jaguars,1,10,39,47,"{'Jaguars': 20, 'Falcons': 7}",8,22
+110,4,00:03,38,pass,Pass Complete,Jaguars,2,5,47,52,"{'Jaguars': 20, 'Falcons': 7}",5,11

@@ -1,0 +1,112 @@
+play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
+1,1,15:00,55,pass,Pass Complete,Packers,1,10,25,50,"{'Packers': 0, 'Bengals': 0}",25,11
+2,1,14:05,40,pass,Pass Complete,Packers,1,10,50,63,"{'Packers': 0, 'Bengals': 0}",13,11
+3,1,13:25,9,pass,Pass Incomplete,Packers,2,10,63,63,"{'Packers': 0, 'Bengals': 0}",0,11
+4,1,13:16,50,run,Run,Packers,3,7,63,66,"{'Packers': 0, 'Bengals': 0}",3,11
+5,1,12:26,49,pass,Pass Complete,Packers,1,10,66,79,"{'Packers': 0, 'Bengals': 0}",13,11
+6,1,11:37,41,pass,Pass Complete,Packers,1,10,79,94,"{'Packers': 0, 'Bengals': 0}",15,11
+7,1,10:56,47,run,Penalty (Offense),Packers,1,20,94,84,"{'Packers': 0, 'Bengals': 0}",-10,11
+8,1,10:09,36,run,Run,Packers,2,19,84,85,"{'Packers': 0, 'Bengals': 0}",1,11
+9,1,09:33,5,pass,Pass Incomplete,Packers,3,19,85,85,"{'Packers': 0, 'Bengals': 0}",0,10
+10,1,09:28,49,pass,Pass Complete,Packers,4,13,85,91,"{'Packers': 0, 'Bengals': 0}",6,11
+11,1,08:39,8,kick,Field Goal Good,Packers,1,10,91,25,"{'Packers': 3, 'Bengals': 0}",0,10
+12,1,08:31,40,run,Run,Bengals,2,10,25,25,"{'Packers': 3, 'Bengals': 0}",0,11
+13,1,07:51,32,run,Run,Bengals,3,11,25,24,"{'Packers': 3, 'Bengals': 0}",-1,10
+14,1,07:19,43,run,Run,Bengals,4,1,24,34,"{'Packers': 3, 'Bengals': 0}",10,10
+15,1,06:36,51,pass,Pass Complete,Bengals,1,10,34,39,"{'Packers': 3, 'Bengals': 0}",5,12
+16,1,05:45,33,run,Run,Bengals,2,10,39,39,"{'Packers': 3, 'Bengals': 0}",0,11
+17,1,05:12,50,pass,Pass Complete,Bengals,3,10,39,39,"{'Packers': 3, 'Bengals': 0}",0,10
+18,1,04:22,37,pass,Pass Complete,Bengals,4,9,39,40,"{'Packers': 3, 'Bengals': 0}",1,10
+19,1,03:45,8,punt,Punt Touchback,Bengals,1,10,40,20,"{'Packers': 3, 'Bengals': 0}",0,11
+20,1,03:37,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 3, 'Bengals': 0}",0,11
+21,1,03:30,8,pass,Pass Incomplete,Packers,3,10,20,20,"{'Packers': 3, 'Bengals': 0}",0,10
+22,1,03:22,42,run,Run,Packers,4,5,20,25,"{'Packers': 3, 'Bengals': 0}",5,10
+23,1,02:40,9,punt,Punt Touchback,Packers,1,10,25,20,"{'Packers': 3, 'Bengals': 0}",0,11
+24,1,02:31,36,pass,Pass Complete,Bengals,1,10,20,32,"{'Packers': 3, 'Bengals': 0}",12,11
+25,1,01:55,49,run,Penalty (Defense),Bengals,1,5,32,37,"{'Packers': 3, 'Bengals': 0}",5,11
+26,1,01:06,35,pass,Pass Complete (Big Play),Bengals,1,10,37,62,"{'Packers': 3, 'Bengals': 0}",25,11
+27,1,00:31,38,pass,Pass Complete (Big Play),Bengals,1,10,62,94,"{'Packers': 3, 'Bengals': 0}",32,11
+28,2,15:00,9,pass,Pass Incomplete,Bengals,2,10,94,94,"{'Packers': 3, 'Bengals': 0}",0,11
+29,2,14:51,42,pass,Pass Complete (Big Play),Bengals,1,10,94,25,"{'Packers': 3, 'Bengals': 7}",35,11
+30,2,14:09,40,pass,Pass Complete,Packers,1,10,25,36,"{'Packers': 3, 'Bengals': 7}",11,10
+31,2,13:29,46,run,Penalty (Offense),Packers,1,20,36,26,"{'Packers': 3, 'Bengals': 7}",-10,10
+32,2,12:43,32,run,Run,Packers,2,15,26,31,"{'Packers': 3, 'Bengals': 7}",5,11
+33,2,12:11,36,pass,Pass Complete,Packers,3,4,31,42,"{'Packers': 3, 'Bengals': 7}",11,11
+34,2,11:35,37,pass,Pass Complete,Packers,1,10,42,46,"{'Packers': 3, 'Bengals': 7}",4,11
+35,2,10:58,36,pass,Pass Complete,Packers,1,10,46,61,"{'Packers': 3, 'Bengals': 7}",15,11
+36,2,10:22,42,pass,Pass Complete,Packers,1,10,61,75,"{'Packers': 3, 'Bengals': 7}",14,11
+37,2,09:40,44,run,Run,Packers,1,10,75,86,"{'Packers': 3, 'Bengals': 7}",11,10
+38,2,08:56,51,pass,Pass Complete,Packers,1,10,86,99,"{'Packers': 3, 'Bengals': 7}",13,11
+39,2,08:05,33,run,Penalty (Defense),Packers,1,5,99,99,"{'Packers': 3, 'Bengals': 7}",5,10
+40,2,07:32,35,pass,Pass Complete,Packers,1,10,99,25,"{'Packers': 10, 'Bengals': 7}",9,11
+41,2,06:57,47,run,Run,Bengals,2,10,25,25,"{'Packers': 10, 'Bengals': 7}",0,11
+42,2,06:10,36,run,Run,Bengals,1,10,25,36,"{'Packers': 10, 'Bengals': 7}",11,11
+43,2,05:34,51,pass,Pass Complete,Bengals,2,6,36,40,"{'Packers': 10, 'Bengals': 7}",4,11
+44,2,04:43,6,pass,Pass Incomplete,Bengals,3,6,40,40,"{'Packers': 10, 'Bengals': 7}",0,11
+45,2,04:37,42,run,Run,Bengals,4,1,40,45,"{'Packers': 10, 'Bengals': 7}",5,11
+46,2,03:55,40,pass,Sack,Bengals,1,10,45,58,"{'Packers': 10, 'Bengals': 7}",-3,22
+47,2,03:15,53,pass,Pass Complete (Big Play),Packers,1,10,58,25,"{'Packers': 17, 'Bengals': 7}",45,10
+48,2,02:22,40,pass,Pass Complete,Bengals,1,10,25,40,"{'Packers': 17, 'Bengals': 7}",15,10
+49,2,01:42,45,run,Run,Bengals,2,10,40,40,"{'Packers': 17, 'Bengals': 7}",0,11
+50,2,00:57,6,pass,Penalty (Offense),Bengals,2,20,40,30,"{'Packers': 17, 'Bengals': 7}",-10,10
+51,2,00:51,42,run,Run,Bengals,3,20,30,30,"{'Packers': 17, 'Bengals': 7}",0,11
+52,2,00:09,39,run,Run,Bengals,4,17,30,33,"{'Packers': 17, 'Bengals': 7}",3,10
+53,3,15:00,10,punt,Punt Touchback,Bengals,1,10,33,20,"{'Packers': 17, 'Bengals': 7}",0,10
+54,3,14:50,7,pass,Pass Incomplete,Packers,2,10,20,20,"{'Packers': 17, 'Bengals': 7}",0,10
+55,3,14:43,9,pass,Penalty (Defense),Packers,2,5,20,25,"{'Packers': 17, 'Bengals': 7}",5,11
+56,3,14:34,46,run,Run,Packers,3,3,25,27,"{'Packers': 17, 'Bengals': 7}",2,12
+57,3,13:48,42,run,Run,Packers,1,10,27,32,"{'Packers': 17, 'Bengals': 7}",5,12
+58,3,13:06,48,pass,Pass Complete,Packers,2,10,32,32,"{'Packers': 17, 'Bengals': 7}",0,11
+59,3,12:18,5,pass,Pass Incomplete,Packers,3,10,32,32,"{'Packers': 17, 'Bengals': 7}",0,11
+60,3,12:13,36,run,Run,Packers,4,6,32,36,"{'Packers': 17, 'Bengals': 7}",4,11
+61,3,11:37,9,punt,Punt Touchback,Packers,1,10,36,20,"{'Packers': 17, 'Bengals': 7}",0,12
+62,3,11:28,48,run,Run,Bengals,2,6,20,24,"{'Packers': 17, 'Bengals': 7}",4,10
+63,3,10:40,52,pass,Pass Complete (Big Play),Bengals,1,10,24,67,"{'Packers': 17, 'Bengals': 7}",43,11
+64,3,09:48,41,run,Run,Bengals,2,6,67,71,"{'Packers': 17, 'Bengals': 7}",4,10
+65,3,09:07,47,run,Penalty (Defense),Bengals,2,1,71,76,"{'Packers': 17, 'Bengals': 7}",5,11
+66,3,08:20,41,pass,Pass Complete (Big Play),Bengals,1,10,76,25,"{'Packers': 17, 'Bengals': 14}",25,11
+67,3,07:39,36,run,Run,Packers,2,1,25,34,"{'Packers': 17, 'Bengals': 14}",9,11
+68,3,07:03,40,run,Penalty (Defense),Packers,2,1,34,39,"{'Packers': 17, 'Bengals': 14}",5,11
+69,3,06:23,45,pass,Pass Complete (Big Play),Packers,1,10,39,73,"{'Packers': 17, 'Bengals': 14}",34,22
+70,3,05:38,39,run,Run,Packers,2,6,73,77,"{'Packers': 17, 'Bengals': 14}",4,10
+71,3,04:59,31,run,Run,Packers,3,2,77,81,"{'Packers': 17, 'Bengals': 14}",4,11
+72,3,04:28,7,pass,Pass Incomplete,Packers,4,2,81,81,"{'Packers': 17, 'Bengals': 14}",0,11
+73,3,04:21,47,pass,Pass Complete (Big Play),Packers,1,10,81,25,"{'Packers': 24, 'Bengals': 14}",38,11
+74,3,03:34,42,run,Penalty (Defense),Bengals,1,5,25,30,"{'Packers': 24, 'Bengals': 14}",5,11
+75,3,02:52,38,pass,Pass Complete,Bengals,2,5,30,30,"{'Packers': 24, 'Bengals': 14}",0,12
+76,3,02:14,49,run,Penalty (Defense),Bengals,2,1,30,35,"{'Packers': 24, 'Bengals': 14}",5,11
+77,3,01:25,5,pass,Pass Incomplete,Bengals,3,1,35,35,"{'Packers': 24, 'Bengals': 14}",0,11
+78,3,01:20,45,run,Run,Bengals,1,10,35,38,"{'Packers': 24, 'Bengals': 14}",3,11
+79,3,00:35,10,pass,Pass Incomplete,Bengals,2,10,38,38,"{'Packers': 24, 'Bengals': 14}",0,11
+80,3,00:25,8,pass,Pass Incomplete,Bengals,3,10,38,38,"{'Packers': 24, 'Bengals': 14}",0,11
+81,3,00:17,50,pass,Pass Complete,Bengals,1,10,38,51,"{'Packers': 24, 'Bengals': 14}",13,11
+82,4,15:00,9,pass,Penalty (Defense),Bengals,1,5,51,56,"{'Packers': 24, 'Bengals': 14}",5,11
+83,4,14:51,33,run,Run,Bengals,1,10,56,61,"{'Packers': 24, 'Bengals': 14}",5,11
+84,4,14:18,10,pass,Pass Incomplete,Bengals,2,10,61,61,"{'Packers': 24, 'Bengals': 14}",0,10
+85,4,14:08,32,run,Run,Bengals,3,8,61,63,"{'Packers': 24, 'Bengals': 14}",2,11
+86,4,13:36,47,run,Run,Bengals,4,8,63,63,"{'Packers': 24, 'Bengals': 14}",0,11
+87,4,12:49,9,kick,Field Goal Good,Bengals,1,10,63,25,"{'Packers': 24, 'Bengals': 17}",0,11
+88,4,12:40,48,pass,Sack,Packers,2,17,25,18,"{'Packers': 24, 'Bengals': 17}",-7,11
+89,4,11:52,6,pass,Pass Incomplete,Packers,3,17,18,18,"{'Packers': 24, 'Bengals': 17}",0,11
+90,4,11:46,50,run,Run,Packers,4,8,18,27,"{'Packers': 24, 'Bengals': 17}",9,11
+91,4,10:56,6,punt,Punt Touchback,Packers,1,10,27,20,"{'Packers': 24, 'Bengals': 17}",0,12
+92,4,10:50,37,run,Penalty (Defense),Bengals,1,5,20,25,"{'Packers': 24, 'Bengals': 17}",5,11
+93,4,10:13,48,run,Run,Bengals,1,10,25,31,"{'Packers': 24, 'Bengals': 17}",6,11
+94,4,09:25,49,run,Run,Bengals,2,4,31,37,"{'Packers': 24, 'Bengals': 17}",6,11
+95,4,08:36,32,run,Run,Bengals,3,1,37,40,"{'Packers': 24, 'Bengals': 17}",3,11
+96,4,08:04,40,pass,Pass Complete,Bengals,1,10,40,46,"{'Packers': 24, 'Bengals': 17}",6,11
+97,4,07:24,41,run,Run,Bengals,2,3,46,53,"{'Packers': 24, 'Bengals': 17}",7,10
+98,4,06:43,46,run,Run,Bengals,1,10,53,60,"{'Packers': 24, 'Bengals': 17}",7,22
+99,4,05:57,41,pass,Pass Complete,Bengals,2,1,60,69,"{'Packers': 24, 'Bengals': 17}",9,11
+100,4,05:16,36,run,Run,Bengals,1,10,69,74,"{'Packers': 24, 'Bengals': 17}",5,11
+101,4,04:40,10,pass,Pass Incomplete,Bengals,2,10,74,74,"{'Packers': 24, 'Bengals': 17}",0,11
+102,4,04:30,48,run,Run,Bengals,3,12,74,72,"{'Packers': 24, 'Bengals': 17}",-2,11
+103,4,03:42,7,pass,Pass Incomplete,Bengals,4,12,72,72,"{'Packers': 24, 'Bengals': 17}",0,11
+104,4,03:35,10,kick,Field Goal Good,Bengals,1,10,72,25,"{'Packers': 24, 'Bengals': 20}",0,11
+105,4,03:25,9,pass,Pass Incomplete,Packers,2,10,25,25,"{'Packers': 24, 'Bengals': 20}",0,11
+106,4,03:16,37,pass,Pass Complete,Packers,3,8,25,27,"{'Packers': 24, 'Bengals': 20}",2,11
+107,4,02:39,40,run,Run,Packers,4,4,27,31,"{'Packers': 24, 'Bengals': 20}",4,12
+108,4,01:59,6,punt,Punt Touchback,Packers,1,10,31,20,"{'Packers': 24, 'Bengals': 20}",0,12
+109,4,01:53,42,run,Run,Bengals,2,11,20,19,"{'Packers': 24, 'Bengals': 20}",-1,10
+110,4,01:11,36,run,Run,Bengals,3,2,19,28,"{'Packers': 24, 'Bengals': 20}",9,10
+111,4,00:35,48,run,Run,Bengals,4,2,28,28,"{'Packers': 24, 'Bengals': 20}",0,12
