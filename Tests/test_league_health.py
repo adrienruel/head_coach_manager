@@ -109,3 +109,35 @@ class Report(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlayerStats(unittest.TestCase):
+    def games(self, wr_yds_per_game=80, n_games=17):
+        rows = []
+        for team in ("A", "B"):
+            rows.append({"player_id": f"QB{team}", "team": team, "targets": 0, "rec": 0, "rec_yds": 0, "pass_yds": 250, "pass_td": 2, "rush_yds": 5, "rush_td": 0,
+                         "sacks": 0, "ints": 0, "tackles": 0})
+        for g in range(n_games):
+            rows.append({"player_id": "WRA", "team": "A", "targets": 9, "rec": 6, "rec_yds": wr_yds_per_game, "pass_yds": 0, "pass_td": 0, "rush_yds": 0,
+                         "rush_td": 0, "sacks": 0, "ints": 0, "tackles": 0})
+            rows.append({"player_id": "WRB", "team": "B", "targets": 5, "rec": 3, "rec_yds": 40, "pass_yds": 0, "pass_td": 0, "rush_yds": 0,
+                         "rush_td": 0, "sacks": 0, "ints": 0, "tackles": 0})
+        return pd.DataFrame(rows)
+
+    def test_records_and_shares(self):
+        m = LH.player_stat_metrics(self.games())
+        self.assertEqual(m["stat_max_rec_yds"], 80 * 17)
+        self.assertEqual(m["stat_max_rec"], 6 * 17)
+        self.assertEqual(m["stat_n_rec_1500"], 0)
+        self.assertAlmostEqual(m["stat_max_target_share"], 1.0)               # un seul receveur par équipe dans ce jeu de données
+        self.assertEqual(LH.player_stat_metrics(None), {})
+
+    def test_absurd_receiving_yards_raise_an_alert(self):
+        ok = LH.season_metrics(2030, pd.DataFrame({"Team": ["A"], "Wins": [10]}), "A", pd.DataFrame({"player_id": ["x"], "team": [0], "position": ["WR"], "grade": [70.0],
+                               "age": [25]}), pd.DataFrame({"Team": [0], "Offer": [1]}), pd.DataFrame({"Owner": ["A"], "Value": [1.0]}), 1.0, 22.0, 5000.0,
+                               self.games(wr_yds_per_game=95))
+        crazy = dict(ok, stat_max_rec_yds=3000.0, year=2031)
+        history = pd.DataFrame([ok, crazy])
+        text = " ".join(LH.alerts(history))
+        self.assertIn("Yards de réception du meilleur receveur trop haut", text)
+        self.assertNotIn("Yards de réception du meilleur receveur", " ".join(LH.alerts(history.iloc[:1])))

@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,PREVILLE  Mario,B,B-,B,,,,,,81.3157894736842,Clutch,24,0,K,B
-1,KOMADA  Tad,C,B,D,,,,,,72.0,Accurate Kicker,20,0,K,F
-2,FLITSCH  Tam,D,C+,D+,,,,,,68.84210526315789,Balanced,23,0,K,F
-3,BACKIEL  Wynn,D,B,D+,,,,,,71.63157894736842,Accurate Kicker,20,0,K,F
-4,FRISCH  Nils,D,C+,A-,,,,,,81.78947368421052,Power Kicker,20,0,K,B
-5,LEBEGUE  Harvey,D+,C-,B+,,,,,,76.10526315789474,Power Kicker,21,0,K,C-
-6,ROESSLE  Teddie,F,B-,B,,,,,,77.68421052631578,Power Kicker,20,0,K,C
-7,LOBUR  Nealon,B,C-,D+,,,,,,69.68421052631578,Clutch,22,0,K,F
-8,BOUWENS  Izak,B,C+,C-,,,,,,74.89473684210526,Clutch,24,0,K,D
-9,STANZIANO  Nathanil,D-,B,B,,,,,,80.57894736842104,Accurate Kicker,21,0,K,B-
+0,QUINBY  Jacob,C-,B,C-,,,,,,75.15789473684211,Balanced,21,0,K,D+
+1,CACHERO  Van,B+,D+,C-,,,,,,69.89473684210526,Clutch,23,0,K,F
+2,BALTIMORE  Giffer,B-,C-,B+,,,,,,79.89473684210526,Balanced,22,0,K,B-
+3,HRAB  Kurtis,D-,B+,B,,,,,,81.10526315789474,Accurate Kicker,21,0,K,B
+4,BIRCHEM  Clarence,D-,B-,B+,,,,,,79.15789473684211,Power Kicker,20,0,K,B-
+5,MORGIA  Maximilien,B-,C,B,,,,,,79.84210526315789,Balanced,20,0,K,B-
+6,ARDISTER  Norris,D,C-,B-,,,,,,72.52631578947368,Power Kicker,24,0,K,F
+7,LEDER  Lionel,D,B,C,,,,,,76.15789473684211,Balanced,24,0,K,C-
+8,HARRUP  Nunzio,D+,B+,C-,,,,,,75.94736842105263,Accurate Kicker,22,0,K,D+
+9,ANNALA  Chester,C-,B,B-,,,,,,80.78947368421052,Accurate Kicker,20,0,K,B-

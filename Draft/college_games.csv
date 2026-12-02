@@ -1,0 +1,417 @@
+week,home,away,home_score,away_score
+1,Cincinnati,San Diego State,21,28
+1,Oklahoma State,Florida State,24,25
+1,Minnesota,UCF,24,22
+1,California,Liberty,30,27
+1,Clemson,SMU,26,33
+1,Houston,Ole Miss,11,26
+1,Western Kentucky,Michigan,12,22
+1,Texas,Fresno State,56,16
+1,Wisconsin,Colorado,35,19
+1,North Carolina,Texas Tech,21,12
+1,Auburn,Penn State,17,13
+1,Alabama,West Virginia,49,32
+1,Appalachian State,Michigan State,24,30
+1,Georgia,Washington,21,25
+1,TCU,Miami,28,43
+1,Mississippi State,NC State,12,44
+1,Nebraska,Utah,19,24
+1,Kentucky,Vanderbilt,15,16
+1,USC,Arkansas,26,16
+1,Texas A&M,Ohio State,12,42
+1,UCLA,Kansas State,16,17
+1,Oregon,Notre Dame,20,26
+1,Arizona State,Baylor,30,25
+1,Toledo,Iowa,28,20
+1,Tulane,Pittsburgh,21,24
+1,Virginia Tech,LSU,22,29
+1,Boise State,Memphis,24,20
+1,Missouri,Florida,14,21
+1,Oklahoma,Troy,31,35
+1,Marshall,South Carolina,17,37
+1,Louisville,Stanford,24,16
+1,Tennessee,Air Force,29,42
+2,South Carolina,SMU,27,23
+2,Oregon,North Carolina,41,6
+2,USC,Minnesota,37,22
+2,Arkansas,Texas,12,20
+2,Houston,LSU,18,15
+2,Tulane,Air Force,13,37
+2,Florida State,Vanderbilt,44,27
+2,Texas A&M,San Diego State,41,22
+2,Ohio State,West Virginia,28,31
+2,Alabama,Memphis,22,37
+2,Mississippi State,California,24,37
+2,Colorado,Liberty,17,29
+2,Missouri,Georgia,11,25
+2,Auburn,Texas Tech,32,14
+2,Toledo,Arizona State,23,20
+2,Stanford,Cincinnati,22,50
+2,Pittsburgh,Iowa,38,28
+2,Baylor,Penn State,32,27
+2,Kansas State,Wisconsin,33,21
+2,Washington,Boise State,13,29
+2,Florida,Fresno State,35,22
+2,Clemson,Tennessee,39,33
+2,Kentucky,Western Kentucky,41,27
+2,Louisville,Utah,25,2
+2,Marshall,Oklahoma State,24,10
+2,Appalachian State,Michigan,27,21
+2,UCF,UCLA,29,23
+2,TCU,Virginia Tech,28,31
+2,NC State,Miami,22,34
+2,Oklahoma,Ole Miss,27,29
+2,Notre Dame,Michigan State,39,37
+2,Troy,Nebraska,14,27
+3,Memphis,Notre Dame,18,38
+3,Appalachian State,Missouri,41,37
+3,Washington,USC,19,38
+3,Louisville,Ole Miss,35,23
+3,Boise State,Liberty,25,19
+3,Kentucky,TCU,28,22
+3,Michigan State,Miami,28,29
+3,Virginia Tech,Stanford,19,15
+3,Texas A&M,Colorado,24,21
+3,Tennessee,Oregon,23,41
+3,SMU,NC State,36,33
+3,West Virginia,UCLA,20,32
+3,Florida State,Air Force,38,25
+3,Michigan,Utah,32,23
+3,Mississippi State,UCF,22,15
+3,California,Nebraska,13,35
+3,Marshall,Florida,17,27
+3,San Diego State,Alabama,21,24
+3,Arizona State,Fresno State,31,54
+3,Vanderbilt,Western Kentucky,23,11
+3,Cincinnati,Auburn,35,23
+3,Toledo,Penn State,30,26
+3,Kansas State,Baylor,40,28
+3,Arkansas,Tulane,25,15
+3,Texas,Ohio State,25,37
+3,North Carolina,Clemson,36,33
+3,Iowa,Minnesota,20,31
+3,Houston,Oklahoma State,19,33
+3,Troy,Oklahoma,12,35
+3,LSU,Texas Tech,15,28
+3,Pittsburgh,South Carolina,31,33
+3,Wisconsin,Georgia,27,30
+4,Western Kentucky,Utah,25,33
+4,South Carolina,Texas A&M,32,27
+4,Notre Dame,Nebraska,24,13
+4,Liberty,Michigan,30,38
+4,Marshall,West Virginia,23,29
+4,Memphis,Houston,27,22
+4,NC State,Fresno State,34,17
+4,Missouri,Toledo,37,28
+4,UCF,Ole Miss,22,21
+4,USC,Vanderbilt,25,15
+4,Minnesota,Pittsburgh,30,29
+4,San Diego State,Texas Tech,23,15
+4,Arkansas,Colorado,31,25
+4,TCU,Air Force,30,33
+4,Virginia Tech,Oregon,13,26
+4,Arizona State,Baylor,9,20
+4,Kansas State,Tulane,34,20
+4,Boise State,Alabama,25,23
+4,Oklahoma State,Mississippi State,40,9
+4,UCLA,North Carolina,18,21
+4,Ohio State,Iowa,27,24
+4,Clemson,Georgia,23,36
+4,Michigan State,SMU,39,28
+4,Auburn,Texas,22,31
+4,Kentucky,Washington,8,31
+4,Wisconsin,Cincinnati,40,14
+4,Appalachian State,California,25,19
+4,LSU,Miami,20,21
+4,Penn State,Tennessee,33,24
+4,Oklahoma,Louisville,23,33
+4,Florida State,Troy,23,21
+4,Stanford,Florida,26,25
+5,Ole Miss,Boise State,23,21
+5,Colorado,Fresno State,22,29
+5,Utah,Nebraska,28,8
+5,Mississippi State,Houston,29,26
+5,Ohio State,Michigan State,24,21
+5,San Diego State,Arkansas,16,17
+5,Wisconsin,West Virginia,43,19
+5,NC State,LSU,25,26
+5,South Carolina,Toledo,35,18
+5,Western Kentucky,SMU,25,32
+5,Memphis,Pittsburgh,24,23
+5,North Carolina,Florida State,31,28
+5,Iowa,Troy,18,34
+5,Liberty,Auburn,23,30
+5,Appalachian State,California,29,20
+5,Baylor,UCLA,24,34
+5,Kentucky,Missouri,24,19
+5,Alabama,Notre Dame,21,14
+5,Air Force,Louisville,13,29
+5,Texas Tech,Stanford,36,38
+5,Georgia,Texas A&M,26,24
+5,Oklahoma State,Oklahoma,39,35
+5,Texas,Virginia Tech,22,16
+5,Tennessee,Penn State,13,40
+5,Michigan,Kansas State,27,20
+5,Marshall,Washington,25,24
+5,Vanderbilt,Oregon,24,36
+5,Cincinnati,Clemson,31,33
+5,USC,Tulane,29,24
+5,Florida,Miami,39,21
+5,UCF,Minnesota,15,41
+5,TCU,Arizona State,21,19
+6,Colorado,Georgia,17,42
+6,Baylor,Oklahoma State,31,19
+6,Kansas State,Michigan,26,33
+6,Troy,California,25,33
+6,Boise State,Houston,43,12
+6,Texas A&M,Clemson,20,32
+6,Liberty,Vanderbilt,19,34
+6,UCLA,South Carolina,41,31
+6,SMU,Minnesota,34,26
+6,Western Kentucky,Miami,3,32
+6,Utah,Fresno State,27,32
+6,Louisville,Missouri,29,26
+6,Florida,Auburn,32,0
+6,Washington,Memphis,36,27
+6,NC State,Oklahoma,23,0
+6,Nebraska,Virginia Tech,34,32
+6,Kentucky,Notre Dame,25,30
+6,Penn State,Pittsburgh,23,28
+6,Mississippi State,Tennessee,27,26
+6,West Virginia,LSU,28,33
+6,TCU,Florida State,17,25
+6,Appalachian State,Texas,12,26
+6,UCF,USC,28,13
+6,Arkansas,Cincinnati,48,24
+6,Tulane,North Carolina,31,30
+6,Ohio State,Air Force,36,37
+6,Alabama,Oregon,33,14
+6,Wisconsin,Toledo,39,21
+6,Michigan State,Iowa,25,37
+6,Marshall,Texas Tech,5,36
+6,Arizona State,Stanford,25,23
+6,San Diego State,Ole Miss,28,21
+7,Western Kentucky,Liberty,28,25
+7,USC,Minnesota,26,43
+7,Texas A&M,Miami,37,30
+7,Texas Tech,California,38,26
+7,West Virginia,Florida State,32,31
+7,Florida,Wisconsin,20,23
+7,Oklahoma,Oregon,20,50
+7,Toledo,Penn State,19,37
+7,South Carolina,Kansas State,31,22
+7,Vanderbilt,San Diego State,28,32
+7,North Carolina,Utah,15,24
+7,Clemson,Georgia,38,23
+7,LSU,Pittsburgh,34,29
+7,Texas,UCF,17,23
+7,Arkansas,UCLA,34,26
+7,Washington,Cincinnati,33,29
+7,Michigan State,Ole Miss,30,19
+7,Memphis,Kentucky,30,18
+7,Iowa,NC State,29,17
+7,Marshall,Louisville,25,39
+7,Arizona State,Colorado,20,23
+7,Michigan,Baylor,48,32
+7,Air Force,Oklahoma State,16,29
+7,Boise State,Notre Dame,29,27
+7,TCU,Troy,19,35
+7,Tulane,Tennessee,31,30
+7,Auburn,Ohio State,23,32
+7,Missouri,Stanford,32,41
+7,Nebraska,Appalachian State,16,23
+7,Houston,Mississippi State,40,38
+7,SMU,Virginia Tech,29,30
+7,Fresno State,Alabama,24,35
+8,Marshall,Texas A&M,13,31
+8,Tennessee,Houston,41,31
+8,Utah,Auburn,45,22
+8,Memphis,LSU,28,47
+8,UCLA,Arizona State,10,29
+8,Fresno State,Kentucky,24,33
+8,Washington,Oregon,18,26
+8,Ole Miss,Troy,38,3
+8,North Carolina,USC,19,33
+8,San Diego State,Wisconsin,11,30
+8,Oklahoma,Notre Dame,37,16
+8,Liberty,Georgia,15,44
+8,Air Force,Texas Tech,24,30
+8,Alabama,Baylor,31,2
+8,Ohio State,Mississippi State,14,38
+8,Michigan,Missouri,31,28
+8,Louisville,Boise State,33,27
+8,Oklahoma State,Cincinnati,29,18
+8,Penn State,Nebraska,36,21
+8,Colorado,Tulane,22,28
+8,Texas,California,39,28
+8,UCF,Iowa,18,20
+8,South Carolina,Michigan State,39,36
+8,Western Kentucky,Stanford,22,23
+8,SMU,Pittsburgh,32,17
+8,TCU,Minnesota,37,35
+8,Virginia Tech,West Virginia,29,25
+8,NC State,Toledo,32,24
+8,Kansas State,Florida State,22,14
+8,Miami,Appalachian State,19,29
+8,Vanderbilt,Florida,30,15
+8,Clemson,Arkansas,30,38
+9,Texas Tech,LSU,25,15
+9,USC,Texas A&M,32,17
+9,Mississippi State,Iowa,26,27
+9,Liberty,Florida,24,38
+9,Troy,West Virginia,33,19
+9,TCU,Florida State,26,30
+9,Memphis,Wisconsin,39,15
+9,Utah,Arizona State,29,27
+9,SMU,Ole Miss,27,33
+9,Kentucky,Cincinnati,16,29
+9,Michigan,San Diego State,25,9
+9,UCLA,Stanford,33,38
+9,Texas,Notre Dame,26,33
+9,Penn State,Fresno State,31,33
+9,Missouri,Arkansas,46,38
+9,Auburn,Baylor,42,33
+9,Pittsburgh,Marshall,26,32
+9,Georgia,Nebraska,33,25
+9,NC State,Appalachian State,34,27
+9,Washington,California,43,18
+9,Boise State,Kansas State,25,28
+9,Oregon,Minnesota,21,38
+9,Toledo,Houston,17,24
+9,Tulane,Oklahoma State,35,0
+9,Oklahoma,Alabama,39,24
+9,Clemson,Louisville,35,34
+9,Western Kentucky,Tennessee,43,21
+9,Colorado,South Carolina,26,25
+9,Michigan State,Ohio State,19,34
+9,Vanderbilt,North Carolina,39,22
+9,Miami,Virginia Tech,31,25
+9,Air Force,UCF,13,39
+10,Ole Miss,Texas Tech,21,23
+10,LSU,Tennessee,26,20
+10,USC,Notre Dame,34,19
+10,Iowa,Appalachian State,27,40
+10,Clemson,Virginia Tech,11,27
+10,Tulane,Vanderbilt,34,27
+10,Memphis,Oklahoma,24,20
+10,UCLA,Florida,17,22
+10,Louisville,California,33,47
+10,Fresno State,Toledo,21,5
+10,Texas,Texas A&M,35,26
+10,NC State,Washington,33,25
+10,Stanford,Arkansas,19,28
+10,South Carolina,Michigan,19,34
+10,Missouri,UCF,38,21
+10,Kentucky,Ohio State,33,25
+10,Miami,Baylor,33,36
+10,San Diego State,Oregon,15,48
+10,Air Force,Houston,23,37
+10,Penn State,Arizona State,19,33
+10,Oklahoma State,Auburn,25,12
+10,Troy,Marshall,22,48
+10,Wisconsin,Kansas State,13,23
+10,Boise State,Colorado,41,35
+10,TCU,Michigan State,11,29
+10,North Carolina,Utah,32,26
+10,Minnesota,Western Kentucky,48,25
+10,Cincinnati,Pittsburgh,24,23
+10,Alabama,Liberty,18,8
+10,SMU,Mississippi State,21,28
+10,Georgia,Florida State,46,17
+10,West Virginia,Nebraska,11,7
+11,Notre Dame,Michigan State,34,32
+11,Boise State,NC State,31,35
+11,Minnesota,Appalachian State,22,40
+11,Troy,Fresno State,39,44
+11,Memphis,Oklahoma,42,26
+11,Texas,Arizona State,30,36
+11,Ohio State,Texas A&M,3,14
+11,Florida State,Miami,31,21
+11,Iowa,Oklahoma State,27,22
+11,California,Air Force,38,28
+11,Western Kentucky,Alabama,16,27
+11,Texas Tech,UCLA,22,30
+11,Kansas State,TCU,30,15
+11,North Carolina,Virginia Tech,31,24
+11,Houston,Stanford,38,20
+11,Clemson,Louisville,18,16
+11,Tulane,Arkansas,36,32
+11,Toledo,Colorado,33,26
+11,Liberty,Auburn,30,41
+11,Utah,Vanderbilt,24,12
+11,South Carolina,San Diego State,26,33
+11,Marshall,Ole Miss,34,31
+11,Washington,Baylor,23,32
+11,West Virginia,Tennessee,38,9
+11,SMU,Florida,18,24
+11,LSU,Mississippi State,33,19
+11,Cincinnati,Missouri,31,16
+11,UCF,USC,31,34
+11,Michigan,Penn State,40,34
+11,Oregon,Georgia,12,19
+11,Wisconsin,Nebraska,45,32
+11,Pittsburgh,Kentucky,30,14
+12,Oklahoma State,Penn State,30,11
+12,Arkansas,California,36,26
+12,Colorado,Stanford,11,13
+12,Marshall,Boise State,30,25
+12,Michigan State,Georgia,32,38
+12,Tulane,Texas A&M,19,27
+12,Oregon,Kentucky,27,30
+12,San Diego State,Baylor,43,38
+12,Florida,TCU,27,19
+12,UCLA,Ole Miss,10,22
+12,Liberty,Clemson,27,28
+12,Miami,Western Kentucky,20,34
+12,Houston,Texas Tech,27,21
+12,Washington,Memphis,39,20
+12,Florida State,Cincinnati,39,15
+12,Ohio State,Utah,31,22
+12,Appalachian State,Minnesota,22,44
+12,Oklahoma,Mississippi State,34,29
+12,Wisconsin,Alabama,17,27
+12,Kansas State,South Carolina,21,10
+12,Notre Dame,Troy,34,13
+12,Fresno State,Vanderbilt,21,14
+12,North Carolina,Louisville,11,31
+12,Virginia Tech,Pittsburgh,32,6
+12,Toledo,Nebraska,25,28
+12,West Virginia,UCF,21,20
+12,USC,Missouri,33,32
+12,Air Force,Tennessee,5,28
+12,Auburn,Michigan,42,46
+12,LSU,SMU,22,27
+12,Texas,Arizona State,15,22
+12,Iowa,NC State,33,11
+13,Liberty,California,28,25
+13,Washington,Stanford,15,33
+13,Texas,Miami,44,19
+13,Cincinnati,Missouri,41,27
+13,Marshall,NC State,25,17
+13,Pittsburgh,Clemson,31,30
+13,SMU,Arizona State,15,7
+13,Florida,Utah,32,26
+13,Air Force,Boise State,24,31
+13,Texas Tech,Penn State,16,26
+13,Appalachian State,Oklahoma,42,36
+13,Michigan State,Kentucky,49,30
+13,Ohio State,Virginia Tech,35,33
+13,Florida State,Minnesota,39,17
+13,UCF,Troy,46,25
+13,Toledo,Fresno State,26,12
+13,Memphis,Vanderbilt,29,24
+13,Wisconsin,West Virginia,39,24
+13,Arkansas,Louisville,22,34
+13,TCU,Baylor,21,28
+13,Mississippi State,Texas A&M,10,23
+13,Oklahoma State,LSU,32,35
+13,Alabama,USC,23,34
+13,Michigan,Notre Dame,31,25
+13,UCLA,Oregon,28,15
+13,Houston,Western Kentucky,40,28
+13,Auburn,Tennessee,35,20
+13,Colorado,Georgia,20,36
+13,North Carolina,San Diego State,40,29
+13,South Carolina,Tulane,35,28
+13,Iowa,Nebraska,32,17
+13,Ole Miss,Kansas State,24,35

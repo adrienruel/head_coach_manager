@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 
+import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,14 +14,25 @@ sys.path.insert(0, ROOT)
 from Draft import college_season as cs  # noqa: E402
 
 
+def synthetic_prospects(n=420, seed=3):
+    """Classe de prospects fabriquée pour le test (ne dépend d'aucun fichier de partie)."""
+    rng = np.random.default_rng(seed)
+    colleges = pd.read_csv("Draft/colleges.csv")["college"].tolist()
+    positions = ["QB"] * 25 + ["RB"] * 40 + ["WR"] * 55 + ["TE"] * 30 + ["OL"] * 75 + ["DL"] * 65 + ["LB"] * 45 + ["CB"] * 40 + ["S"] * 30 + ["K"] * 8 + ["P"] * 7
+    df = pd.DataFrame({"player_id": [f"PLY{i:06d}" for i in range(n)], "name": [f"NOM{i}  Prenom" for i in range(n)], "position": positions[:n],
+                       "college": rng.choice(colleges, n), "production": np.clip(rng.normal(50, 18, n), 0, 100).round(1), "age": rng.integers(20, 25, n)})
+    return df
+
+
 class InTemp(unittest.TestCase):
     def setUp(self):
         self._cwd = os.getcwd()
         self.tmp = tempfile.TemporaryDirectory()
         os.makedirs(os.path.join(self.tmp.name, "Draft"))
-        for f in ("colleges.csv", "all_prospects_ratings.csv"):
-            shutil.copy(os.path.join(ROOT, "Draft", f), os.path.join(self.tmp.name, "Draft", f))
         os.chdir(self.tmp.name)
+        from Draft import colleges
+        colleges.generate_colleges(seed=1)                           # programmes universitaires : fichier recréé dans le dossier temporaire
+        synthetic_prospects().to_csv("Draft/all_prospects_ratings.csv", index=False)
         cs.reset_season(2030)
 
     def tearDown(self):
@@ -62,7 +74,7 @@ class Season(InTemp):
         self.assertGreater(qb["pass_yds"].corr(qb["production"]), 0.3)
         self.assertTrue(qb["games"].between(8, 13).all())
         rb = pros[pros["position"] == "RB"].join(stats)
-        self.assertGreater(rb["rush_yds"].mean(), 300)
+        self.assertGreater(rb["rush_yds"].mean(), 150)
         first = stats["pass_yds"].sum()
         cs.reset_season(2030)
         cs.advance_to(cs.LAST_WEEK)

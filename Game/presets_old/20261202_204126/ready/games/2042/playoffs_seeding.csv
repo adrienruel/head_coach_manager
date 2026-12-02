@@ -1,0 +1,15 @@
+Team,Wins,Losses,Ties,Division,Conference,Seed
+Dolphins,15,1,1,AFC East,AFC,1
+Texans,14,3,0,AFC South,AFC,2
+Bengals,13,4,0,AFC North,AFC,3
+Raiders,12,5,0,AFC West,AFC,4
+Falcons,16,1,0,NFC South,NFC,1
+Lions,14,3,0,NFC North,NFC,2
+Cardinals,13,4,0,NFC West,NFC,3
+Commanders,12,5,0,NFC East,NFC,4
+Ravens,11,5,1,AFC North,AFC,5
+Jets,9,8,0,AFC East,AFC,6
+Bills,8,9,0,AFC East,AFC,7
+Rams,11,6,0,NFC West,NFC,5
+Vikings,11,6,0,NFC North,NFC,6
+Cowboys,11,6,0,NFC East,NFC,7

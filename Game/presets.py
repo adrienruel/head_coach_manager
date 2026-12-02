@@ -194,7 +194,8 @@ def restore(name):
     year = meta.get("year")
     if year and os.path.isdir("Games"):
         for d in os.listdir("Games"):
-            if d.isdigit() and int(d) >= int(year):
+            # un template repart d'une histoire neuve (saisons du preset seulement : plus de records d'une autre ligue) ; une sauvegarde garde les saisons plus anciennes
+            if d.isdigit() and (int(d) >= int(year) or meta.get("kind") == "template"):
                 _rmtree(os.path.join("Games", d))
     games = os.path.join(src, "games")
     if os.path.isdir(games):

@@ -218,7 +218,7 @@ class Game:
             viewer.record_off(off_t.name, s.bucket(), call.kind)
             viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s)
-        off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance)
+        off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         cov, blitz = COVERAGES[dcall.coverage], BLITZES[dcall.blitz]
         before = self.situation()

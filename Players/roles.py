@@ -12,16 +12,14 @@ from typing import Dict, List
 
 import pandas as pd
 
-# (moyenne, écart-type) de la ligue de départ, pour des scores comparables d'une saison à l'autre
+# (moyenne, écart-type) de la ligue de départ (preset de base, 15 ans simulés), pour des scores comparables d'une saison à l'autre
 REF = {
-    "OL": {"size": (69.8, 14.7), "speed": (47.9, 10.2), "awareness": (66.6, 15.2), "learning": (66.9, 16.0), "pass_block_footwork": (64.8, 15.0),
-           "run_block_strength": (66.6, 14.1)},
-    "DL": {"size": (71.5, 14.5), "speed": (58.2, 13.1), "strength": (71.0, 13.6), "pass_rush_technique": (66.8, 13.0), "block_shedding": (68.5, 15.2)},
-    "LB": {"size": (70.1, 11.1), "speed": (72.3, 8.7), "tackle": (74.3, 10.7), "pass_rush_technique": (67.1, 12.4), "awareness": (67.7, 13.5)},
-    "RB": {"size": (72.2, 11.9), "speed": (76.5, 9.0), "trucking": (66.8, 13.5), "elusiveness": (67.5, 15.5), "run_block_strength": (49.9, 18.8),
-           "run_block_footwork": (48.8, 19.4), "catching": (62.7, 15.7)},
+    "OL": {"size": (72.8, 15.4), "speed": (49.6, 12.3), "awareness": (62.5, 18.3), "learning": (57.5, 19.8), "pass_block_footwork": (63.1, 17.5), "run_block_strength": (66.6, 15.9)},
+    "DL": {"size": (73.5, 14.4), "speed": (62.4, 13.1), "strength": (73.4, 14.6), "pass_rush_technique": (68.6, 14.8), "block_shedding": (64.0, 15.6)},
+    "LB": {"size": (71.4, 12.6), "speed": (74.0, 10.3), "tackle": (75.9, 13.9), "pass_rush_technique": (68.6, 14.3), "awareness": (62.9, 16.8)},
+    "RB": {"size": (72.5, 14.1), "speed": (78.0, 10.2), "trucking": (60.6, 15.2), "elusiveness": (65.9, 17.0), "run_block_strength": (45.9, 18.7), "run_block_footwork": (45.6, 19.8), "catching": (61.2, 16.0)},
 }
-CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 1.05, -0.18, 0.15, 0.39, 2.91
+CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 1.0, -0.31, -0.02, 0.54, 3.24
 ROLE_TOLERANCE_SD = 0.7       # écarts-types de note (de l'effectif du poste) qu'on accepte de perdre pour mettre un joueur à son rôle
 ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "RB": ("RB", "FB")}
 LABELS = {"OT": "Offensive tackle", "G": "Guard", "C": "Centre", "DE": "Defensive end", "DT": "Defensive tackle", "ILB": "Linebacker intérieur",

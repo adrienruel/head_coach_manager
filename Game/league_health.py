@@ -32,6 +32,10 @@ THRESHOLDS = {
     "starter_grade_drift": (-2.5, 2.5),    # variation de la note moyenne des titulaires par rapport à la 1re saison
     "pick_share_max": (None, 0.12),
     "points_per_team": (17.0, 29.0),
+    # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
+    "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
+    "stat_max_pass_yds": (None, 5700), "stat_max_pass_td": (None, 58), "stat_max_sacks": (None, 24), "stat_max_ints": (None, 14),
+    "stat_max_target_share": (None, 0.40), "stat_rec_vs_pass_yds": (0.97, 1.03),
 }
 
 
@@ -49,7 +53,39 @@ def _starters(players):
     return p[p["rank"] < p["position"].map(STARTERS).fillna(1)]
 
 
-def season_metrics(year, standings, champion, roster, contracts, capital, cap, points_per_team=None, top_qb_yards=None):
+def player_stat_metrics(per_game):
+    """
+    Mesures sur les statistiques individuelles d'une saison (DataFrame une ligne par joueur et par match : player_id, team, colonnes de comptage).
+    Records de la ligue, nombre de joueurs au-delà de seuils réalistes, part de cibles du premier receveur et cohérence réceptions / passes.
+    """
+    if per_game is None or len(per_game) == 0:
+        return {}
+    cols = [c for c in ("pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
+                        "tackles", "sacks", "ints", "int_thrown") if c in per_game.columns]
+    tot = per_game.groupby("player_id")[cols].sum()
+    for missing in ("targets", "rec", "rec_yds", "rec_td", "rush_yds", "rush_td", "pass_yds", "pass_td"):         # colonne absente : zéro
+        if missing not in tot.columns:
+            tot[missing] = 0.0
+    out = {"stat_max_rec_yds": float(tot["rec_yds"].max()), "stat_rec_yds_p5": float(tot["rec_yds"].nlargest(5).iloc[-1]),
+           "stat_n_rec_1500": int((tot["rec_yds"] >= 1500).sum()), "stat_max_rec": float(tot["rec"].max()),
+           "stat_max_targets": float(tot["targets"].max()), "stat_max_rush_yds": float(tot["rush_yds"].max()),
+           "stat_n_rush_1500": int((tot["rush_yds"] >= 1500).sum()), "stat_max_pass_yds": float(tot["pass_yds"].max()),
+           "stat_max_pass_td": float(tot["pass_td"].max()), "stat_max_rec_td": float(tot["rec_td"].max()),
+           "stat_max_rush_td": float(tot["rush_td"].max())}
+    for key, col in (("stat_max_sacks", "sacks"), ("stat_max_ints", "ints"), ("stat_max_tackles", "tackles")):
+        if col in tot:
+            out[key] = float(tot[col].max())
+    if "team" in per_game.columns and "targets" in per_game.columns:      # part des cibles de son équipe prise par un seul receveur
+        team_of = per_game.drop_duplicates("player_id").set_index("player_id")["team"]
+        team_targets = per_game.groupby("team")["targets"].sum()
+        share = tot["targets"] / tot.index.map(team_of).map(team_targets).values.clip(1)
+        out["stat_max_target_share"] = float(share.max())
+    total_pass = float(tot["pass_yds"].sum())
+    out["stat_rec_vs_pass_yds"] = float(tot["rec_yds"].sum() / total_pass) if total_pass else None
+    return out
+
+
+def season_metrics(year, standings, champion, roster, contracts, capital, cap, points_per_team=None, top_qb_yards=None, player_stats=None):
     """
     Mesures d'une saison terminée.
     standings : Team, Wins ; roster : player_id, team (index), position, grade, age ; contracts : Team (index), Offer ;
@@ -67,6 +103,7 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
         "pick_share_max": float(shares.max()) if len(shares) else 0.0, "pick_gini": gini(shares.values),
         "points_per_team": points_per_team, "top_qb_yards": top_qb_yards,
+        **player_stat_metrics(player_stats),
     }
 
 
@@ -97,6 +134,13 @@ def alerts(history):
     check("pick_share_max", float(last["pick_share_max"]), "Part max du capital de picks")
     if "points_per_team" in history and history["points_per_team"].notna().any():
         check("points_per_team", float(last["points_per_team"]), "Points par équipe")
+    for key, label in (("stat_max_rec_yds", "Yards de réception du meilleur receveur"), ("stat_max_rec", "Réceptions du meilleur receveur"),
+                       ("stat_max_targets", "Cibles du premier receveur"), ("stat_max_rush_yds", "Yards de course du meilleur coureur"),
+                       ("stat_max_pass_yds", "Yards à la passe du meilleur QB"), ("stat_max_pass_td", "TD à la passe du meilleur QB"),
+                       ("stat_max_sacks", "Sacks du meilleur défenseur"), ("stat_max_ints", "Interceptions du meilleur défenseur"),
+                       ("stat_max_target_share", "Part des cibles d'un seul receveur"), ("stat_rec_vs_pass_yds", "Yards de réception / yards de passe")):
+        if key in history and pd.notna(last.get(key)):
+            check(key, float(last[key]), label)
     recent = history["champion"].dropna().tail(5)
     if len(recent) >= 5 and recent.nunique() < THRESHOLDS["champions_last5"][0]:
         out.append(f"Dynastie : seulement {recent.nunique()} champions différents sur les 5 dernières saisons ({', '.join(recent)})")
@@ -145,22 +189,46 @@ def collect(year):
     capital = pd.read_csv("Rosters/draft_capital.csv")
     results = pd.read_csv(f"Games/{year}/season_results.csv")
     points = float((results["Home_Score"].sum() + results["Away_Score"].sum()) / (2 * len(results))) if len(results) else None
-    qb_yards = None
+    qb_yards, per_game = None, None
     stats_path = f"Games/{year}/player_stats.csv"
     if os.path.exists(stats_path):
-        qb_yards = float(pd.read_csv(stats_path).groupby("player_id")["pass_yds"].sum().max())
-    return season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards)
+        per_game = pd.read_csv(stats_path)
+        qb_yards = float(per_game.groupby("player_id")["pass_yds"].sum().max())
+    return season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
 
 
-def run(first_year, seasons, progress=print):
-    """Simule `seasons` saisons (sans interface) et mesure chacune ; retourne l'historique."""
+def export_state(directory, last_year=None):
+    """Copie les données de la ligue (sans journaux de match ni records) : état de départ d'un nouveau preset de base (voir Game/make_base.py)."""
+    import shutil
+    if os.path.isdir(directory):
+        shutil.rmtree(directory, ignore_errors=True)
+    for folder in ("Players", "Rosters", "Teams", "Coaches", "Draft"):
+        if os.path.isdir(folder):
+            shutil.copytree(folder, os.path.join(directory, folder), ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc", "*.xlsx"))
+    for year in ([last_year, last_year - 1] if last_year else []):          # classement et résultats des deux dernières saisons (sans journaux de match)
+        src = os.path.join("Games", str(year))
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(directory, "Games", str(year)), ignore=shutil.ignore_patterns("GameLogs"), dirs_exist_ok=True)
+
+
+def run(first_year, seasons, progress=print, export_after=None, export_dir=None):
+    """
+    Simule `seasons` saisons (sans interface) et mesure chacune ; retourne l'historique.
+    export_after = N : à la fin de la N-ième saison (avant l'intersaison suivante), l'état des données est copié dans `export_dir`.
+    """
     from Game import headless
     rows = []
     for year in range(first_year, first_year + seasons):
         headless.play_season(year, progress)
         rows.append(collect(year))
         write_report(pd.DataFrame(rows))
-        headless.play_offseason(year + 1, progress)
+        if export_after and export_dir and len(rows) == export_after:
+            export_state(export_dir, year)
+            with open(os.path.join(export_dir, "export.json"), "w", encoding="utf-8") as f:
+                f.write('{"last_season": %d, "seasons": %d}' % (year, len(rows)))
+            progress(f"État après {len(rows)} saisons exporté dans {export_dir}")
+        if len(rows) < seasons:
+            headless.play_offseason(year + 1, progress)
     return pd.DataFrame(rows)
 
 
@@ -194,6 +262,7 @@ if __name__ == "__main__":
     os.chdir(root)
     sys.path.insert(0, root)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    export_after = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--export-state-at=")), None)     # ex. --export-state-at=15
     inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
     n = int(args[0]) if args else 5
     sandbox = None
@@ -207,7 +276,7 @@ if __name__ == "__main__":
         headless.install_retrying_writes()
         first = core.last_played_season() + 1
         headless.play_offseason(first)
-        history = run(first, n)
+        history = run(first, n, export_after=export_after, export_dir=os.path.join(root, "Game", "reports", "etat_exporte") if export_after else None)
         for line in alerts(history):
             print("ALERTE :", line)
     finally:

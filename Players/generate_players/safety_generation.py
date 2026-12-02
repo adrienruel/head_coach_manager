@@ -1,4 +1,4 @@
-from utils.names import SURNAMES, FIRSTNAMES
+from utils.names import SURNAMES, FIRSTNAMES, pick_name
 import pandas
 import numpy
 import random
@@ -11,8 +11,6 @@ def main():
     types = ["Centerfielder","Balanced","Run Support","Buck"]
     for j in range(0,250):
 
-        i = random.randint(0, len(SURNAMES)-1)
-        last_name = SURNAMES[i]
         age = 0
         while age < 21:
             age = numpy.random.normal(25, 4)
@@ -30,9 +28,7 @@ def main():
             exp = 0
         else:
             exp = exp - random.randint(0, 4)
-        i = random.randint(0, len(FIRSTNAMES)-1)
-        first_name = FIRSTNAMES[i]
-        name = last_name + "  " + first_name
+        name = pick_name()
 
         type = types[random.randint(0, 3)]
 

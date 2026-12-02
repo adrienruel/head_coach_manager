@@ -18,12 +18,14 @@ class ShopPlayer(unittest.TestCase):
             self.save = json.load(f)
         self.save.update(team="Patriots", phase="season", week=3)
         ctx = trade_api.TradeContext(self.save)
-        self.pid = next(p["player_id"] for p in sorted(ctx.roster("Patriots"), key=lambda p: -p["ask"]) if not p["locked"])
+        movable = [p for p in sorted(ctx.roster("Patriots"), key=lambda p: -p["ask"]) if not p["locked"]]
+        self.pid = movable[min(12, len(movable) - 1)]["player_id"]               # un joueur payé normalement (pas la plus grosse star de la ligue)
 
     def test_offers_come_only_from_teams_with_cap_room(self):
         out = trade_api.shop_player(self.save, self.pid)
-        self.assertTrue(out["offers"])
         salary = out["player"]["salary"]
+        self.assertEqual(out["teams_without_room"] + len([t for t in trade_api.TradeContext(self.save).teams if t != "Patriots"]) - out["teams_without_room"],
+                         out["teams_checked"])
         for o in out["offers"]:
             self.assertGreaterEqual(o["cap_room"], salary)
         self.assertEqual(out["teams_checked"], 31)

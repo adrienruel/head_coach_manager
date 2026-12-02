@@ -149,6 +149,41 @@ def shift_potentials(ratings, potentials, attributes, scores):
     return out.reset_index(drop=True)
 
 
+# --- le potentiel finit par rejoindre le niveau : un joueur de 30 ans n'a plus de marge, même s'il était un grand espoir (il décline)
+POTENTIAL_HEADROOM = {25: 8, 26: 6, 27: 4, 28: 3, 29: 2}      # points de marge maximale par attribut au-dessus du niveau actuel, selon l'âge
+POTENTIAL_HEADROOM_OLD = 0                                     # à partir de 30 ans : potentiel = niveau
+
+
+def potential_headroom(age):
+    """Marge maximale (points par attribut) entre potentiel et niveau pour un joueur de cet âge ; None = pas de limite (24 ans et moins)."""
+    age = int(age)
+    if age <= 24:
+        return None
+    return POTENTIAL_HEADROOM.get(age, POTENTIAL_HEADROOM_OLD)
+
+
+def align_potentials(ratings, potentials, attributes):
+    """
+    Ramène le potentiel (par attribut) vers le niveau actuel quand le joueur vieillit : potentiel <= niveau + marge(âge), jamais sous le niveau.
+    Sans cela un ancien espoir qui décline garde un potentiel de jeune. Retourne une copie de `potentials` (alignée par player_id).
+    """
+    out = potentials.copy()
+    cur = ratings.drop_duplicates("player_id").set_index("player_id")
+    ids = out["player_id"].values
+    age = cur["age"].reindex(ids).values
+    room = np.array([np.nan if (a is None or pd.isna(a) or potential_headroom(a) is None) else potential_headroom(a) for a in age], dtype=float)
+    limited = ~np.isnan(room)
+    for attr in attributes["Attribute"]:
+        if attr not in out.columns or attr not in cur.columns:
+            continue
+        level = cur[attr].reindex(ids).values.astype(float)
+        pot = out[attr].values.astype(float)
+        applicable = limited & ~np.isnan(pot) & ~np.isnan(level) & (level > 10)
+        capped = np.minimum(pot, level + room)
+        out[attr] = np.where(applicable, np.maximum(capped, level), pot)
+    return out
+
+
 def growth_multiplier(dev, drive_term=0.0):
     """Multiplicateur des progressions positives d'un joueur : développement (coach, chance...) + vitesse due au drive."""
     return float(np.clip(1 + GROWTH_SENSITIVITY * dev + DRIVE_SPEED * drive_term, 0.5, 1.8))

@@ -2,7 +2,15 @@ ROAD MAP
 ========
 
 BUGS et PRIOS (signalés, à corriger en priorité)
-(aucun en attente)
+- Visualisation des statistiques des joueurs sur les saisons précédentes (futur). Existe déjà : onglet Stats (choix de l'année, joueurs par catégorie, équipes)
+  et fiche de carrière d'un joueur (saisons, totaux, trophées). À faire :
+  * Persistance : les statistiques d'une saison vivent dans Games/<année>/player_stats.csv (~1 Mo, une ligne par joueur et par match) et un preset / une
+    sauvegarde n'en garde que 2 saisons -> l'historique se perd. Ajouter un fichier compact Players/career_stats.csv (une ligne par joueur et par saison :
+    équipe, poste, matchs, totaux de comptage ; ~150 Ko par saison, ~20 Ko compressé) alimenté à la fin de chaque saison, repris dans les presets et les
+    sauvegardes ; records et Hall of Fame se calculent depuis ce fichier.
+  * Interface : fiche joueur avec tableau saison par saison + courbes (yards, TD, note de forme, comparaison à la moyenne du poste) ; page « historique »
+    d'une équipe (stats de ses joueurs par saison) ; leaders par saison et par poste avec comparaison entre années ; filtre carrière / saison.
+  * Le preset de base ne contient volontairement aucune statistique passée : l'historique démarre à la première saison jouée.
 
 ---------------------------------------
 
@@ -28,10 +36,6 @@ POUR PLUS TARD
 Samedi : revue de la semaine, conférence de presse, réunion d'équipe)
 Dimanche match
 
-Changement de configuration si le match a eu lieu le lundi ou le jeudi à voir plus tard
-Restes de la liste précédente, sans urgence : trades à 3 équipes ; philosophie du GM du joueur (aujourd'hui seulement négociation et
-   échanges) ; sélection de scouts par le joueur selon les besoins (l'IA le fait déjà) ; indicateurs d'équilibrage à surveiller sur une
-   longue simulation (payroll ~102 % du plafond avant coupes, prime de 25 % sur le pick à l'horloge).
 
 
 
@@ -61,6 +65,21 @@ DETTE / QUALITÉ
 
 FAIT
 ----
+- Potentiel aligné sur le niveau avec l'âge (Players/development.align_potentials, appliqué à chaque progression annuelle) : marge maximale entre potentiel et
+  niveau par attribut = illimitée jusqu'à 24 ans, puis 8 / 6 / 4 / 3 / 2 points à 25 / 26 / 27 / 28 / 29 ans, 0 à partir de 30 ans (jamais sous le niveau).
+  Avant : les 30 ans et plus avaient en moyenne 6,8 points de potentiel au-dessus de leur niveau (67 % à plus de 5) ; après : 0,0. Appliqué aussi au preset de base.
+  Rôles (Players/roles.py) recalibrés sur la nouvelle ligue de départ.
+- Preset de base reconstruit depuis l'état final d'une simulation de 15 ans (python -m Game.league_health 25 --export-state-at=15 puis
+  python -m Game.make_base --start-year=2026) : saisons renommées pour démarrer en 2026 (salaires et plafond ramenés à l'échelle de 2026, picks et dossiers de
+  saison décalés), sans records, sans statistiques passées, sans forme ni blessures ; anciens presets rangés dans Game/presets_old/ ; restaurer un template
+  repart d'une histoire de saisons neuve.
+- Health check des statistiques individuelles (Game/league_health.py) : records de la ligue, part de cibles, charge de travail, cohérence des yards ;
+  constat avant correction : meilleur receveur à 2 500 yards, 12 à 19 receveurs au-dessus de 1 500, 1er receveur à 43-49 % des cibles, 22 coureurs au-dessus de 1 500.
+  Corrigé dans le moteur (resolve.py) : ordre de progression pondéré par rôle, attention portée à la vedette, comité de running backs -> meilleur receveur d'une
+  équipe ~1 200-1 400 yards, premier coureur ~1 400 yards. Run de 25 saisons avec ces réglages : voir Game/reports (ancien moteur : Game/reports/ancien).
+- Noms diversifiés (utils/name_pools.py, 17 origines pondérées : anglo, afro-américain, hispanique, polynésien, ouest-africain, allemand, italien, slave, nordique,
+  asiatique, arabe...) ; plus jamais deux joueurs / coachs / GM au même nom ; prénoms masculins seulement ; listes plates régénérées pour coachs et GM.
+  Les joueurs déjà créés gardent leur nom ; seules les nouvelles classes de prospects, les coachs et les GM en profitent.
 - Plafond salarial : les contrats des retraités / archivés restaient dans contracts.csv (jusqu'à 39 % du plafond de chaque équipe après 15 saisons) ;
   purge à la retraite + purge de sécurité au début de chaque saison (Game/core.purge_orphan_contracts). Échanges IA : une équipe ne reçoit plus de picks
   au-delà de 8 % du capital de la ligue (trade_api.PICK_HOARD_LIMIT). Drive = vitesse de progression, lu en interview par les scouts ; mental flou.

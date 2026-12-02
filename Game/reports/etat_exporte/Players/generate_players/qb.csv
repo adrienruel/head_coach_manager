@@ -1,0 +1,201 @@
+,name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina,grade,type,age,exp,position,espn_grade
+0,VOUTSINAS  Lewis,A,D+,C,B+,D+,A+,C,F,B+,B+,A-,77.40476190476191,Balanced,26,1,QB,C
+1,UMBRELL  Bharat,B,B,C+,C+,C+,B+,C+,C-,B+,B-,B,80.55952380952381,Scrambler,25,0,QB,B-
+2,COLQUETT  Xerxes,C-,C+,C+,B+,B+,B+,C+,C+,D,C+,C+,78.49999999999997,Athlete,26,5,QB,C+
+3,LUSANE  Phillipe,D,C,C+,C,D,B-,C,B-,B,B,B-,68.85714285714285,Pocket Passer,31,8,QB,F
+4,CLAVERIE  Salomo,A-,C-,B,B-,A-,A,B+,B-,A+,B+,D,83.63095238095237,Balanced,29,7,QB,B+
+5,ILVENTO  Husain,B-,A,B+,B+,C,C+,C-,B+,A-,B+,D,83.85714285714286,Balanced,30,8,QB,B+
+6,PALAFOX  Hubert,A+,B-,B+,D+,B,A,A-,A-,C+,D,B+,85.83333333333333,Pocket Passer,25,0,QB,A-
+7,SARDANA  Connie,D+,D,C+,A,A,B,C-,B-,F,B+,B-,74.10714285714286,Athlete,32,11,QB,D
+8,SULE  Vaclav,A,B+,C-,B-,A-,A,B-,C,B+,C,D+,85.73809523809524,Balanced,24,1,QB,A-
+9,GRIZZAFFI  Waylon,D,C-,B+,C-,B+,C+,C-,A,F,C-,A+,73.71428571428571,Balanced,31,6,QB,D-
+10,SEIS  Bennie,C-,B,C,B-,A-,B+,B,C+,F,C,A-,78.67857142857143,Game Manager,33,8,QB,C+
+11,CHRISTOFF  Gibb,B-,D+,D,C+,C,A-,A,B,D-,C+,B-,72.66666666666664,Balanced,28,4,QB,F
+12,HERMANO  Ferdy,B,D+,B,B-,C+,C,A,D-,B-,B-,D,78.34523809523807,Scrambler,26,2,QB,C+
+13,HABIB  Bartolomeo,B-,B,B-,C-,B-,B,A-,B,B,B,A,80.36904761904762,Pocket Passer,29,7,QB,B-
+14,BEAZLEY  Hugo,C,D+,B-,A-,B-,A,B,B+,C,B,C,77.02380952380952,Athlete,25,1,QB,C
+15,MATSCHKE  Tann,C-,B+,C+,F,A-,A-,D+,B+,A+,C,D+,75.76190476190477,Pocket Passer,27,5,QB,D+
+16,GALANOPOULOS  Skippy,B,C+,D+,B-,B,B,A+,A,F,A-,A-,77.75,Game Manager,34,11,QB,C
+17,ADAMAITIS  Selig,D-,D,C+,B-,A-,B,B+,D,C+,C,B+,72.44047619047619,Athlete,25,3,QB,F
+18,CHAMAS  Griffin,B,A,C-,C-,C-,A,A,A+,D+,C,D,81.35714285714286,Game Manager,26,5,QB,B
+19,SONES  Son,B,B-,C,A,A,B,B+,A,B+,B-,B-,82.47619047619048,Scrambler,29,6,QB,B
+20,ROLSTON  Andros,C,A-,D+,D+,B,A,A-,D,D-,C,B,78.3809523809524,Balanced,22,1,QB,C+
+21,CAITO  Yance,D-,B-,B,C+,C-,C+,D,B-,C-,A-,C+,73.40476190476188,Scrambler,21,0,QB,D-
+22,ZIAD  Waldo,B,C-,C,B,C,B-,A,A,C-,C+,C-,76.69047619047618,Scrambler,24,0,QB,C-
+23,ESMON  Richardo,B-,B+,D+,B-,C,A-,B-,A+,B,B+,C+,78.84523809523809,Scrambler,25,0,QB,C+
+24,WITHALL  Paddy,B-,B,C+,A,B-,B,B-,C-,D,B-,D+,81.21428571428571,Athlete,27,5,QB,B
+25,BROSKO  Lemuel,B-,C,A-,C+,D+,A,B,A-,F,B-,A,78.88095238095238,Pocket Passer,30,5,QB,C+
+26,JANKINS  Stig,B+,A-,B+,B,D+,A-,D+,B,D,C,D+,83.89285714285714,Game Manager,28,5,QB,B+
+27,BALCORTA  Hakim,D+,C,C,C,D+,B,D,B+,A+,C+,C+,68.78571428571429,Game Manager,33,11,QB,F
+28,JORDE  Arvie,D,C+,B-,B-,A,C,B+,B-,D-,C+,C,77.11904761904762,Game Manager,35,13,QB,C
+29,JOLLEY  Lenard,C,C-,D+,B+,C+,A-,B-,F,B+,A,D+,74.16666666666666,Scrambler,24,1,QB,D
+30,SHENG  Timmy,B,A,D,C+,D+,C-,A-,B+,F,C-,A-,77.61904761904762,Game Manager,25,1,QB,C
+31,VOGELS  Vijay,B+,B,D,B-,A-,B+,A-,B,C-,D+,C,80.46428571428572,Balanced,27,5,QB,B-
+32,FAIT  Hoyt,C,B-,A-,B+,C,A-,B+,C,C-,B-,C-,81.48809523809524,Balanced,38,17,QB,B
+33,ORGERA  Weslie,C,C+,B+,B-,B,C+,C+,B-,B+,C,C,79.38095238095238,Scrambler,27,5,QB,B-
+34,BERGSTRESSER  Woochang,C-,C+,B,A-,B-,A-,B-,F,B-,A,B-,79.45238095238095,Scrambler,27,2,QB,B-
+35,REAK  Linus,B+,C+,C-,C-,D,A,C,F,D,C+,A-,74.54761904761904,Game Manager,25,1,QB,D
+36,GOLISANO  Giavani,B,B,A-,B,D+,B+,B-,B-,A-,B+,D+,83.36904761904762,Balanced,31,8,QB,B+
+37,STIMAC  Herman,D+,C+,B+,D+,C-,B-,D,A+,B,C-,C+,72.61904761904762,Pocket Passer,25,4,QB,F
+38,HEIDLE  Berk,C,C+,B-,A-,C-,A,D+,B-,F,B,B-,76.88095238095238,Athlete,29,4,QB,C-
+39,KRUMLAUF  Armond,A,B+,C,D,B,B+,C,A,D,D,B,81.67857142857143,Balanced,28,6,QB,B
+40,EISENLOHR  Kincaid,C,D,A,B+,B-,A+,D+,C,C,B,D+,78.84523809523809,Athlete,22,1,QB,C+
+41,REDHEAD  Dunstan,C,B,B-,B+,B,B,C-,C-,D-,C+,C,79.74999999999999,Athlete,28,5,QB,B-
+42,BYMERS  Yance,D,D+,C,B,A-,C+,D,C+,B,C,D,71.22619047619047,Scrambler,28,5,QB,F
+43,ZEIGER  Hillard,C,B-,A-,B+,C+,B,C,D+,C,B,B+,81.21428571428572,Athlete,23,1,QB,B
+44,SNOREK  Dionysus,B-,A-,B+,D,D+,B,B,A+,F,D,A,80.89285714285715,Pocket Passer,24,2,QB,B-
+45,BAQUE  Chance,D+,B,C,B,D,B,A+,C+,C+,C+,B,74.97619047619047,Scrambler,28,4,QB,D
+46,SANTALLA  Rustie,C-,B,B,B-,B+,C,B+,A,F,B,C,80.3690476190476,Game Manager,27,3,QB,B-
+47,MONTIQUE  Simeon,C,B+,B+,C,C,C,A,B,A+,B+,B,79.85714285714286,Game Manager,32,7,QB,B-
+48,BELLOT  Ernesto,C+,B-,C,B-,B+,C,B+,B-,D+,C+,D+,78.08333333333336,Game Manager,25,4,QB,C+
+49,PAULTON  Winny,D,C,C,B-,D,C+,C-,D-,C,B,A-,68.92857142857142,Scrambler,21,0,QB,F
+50,ELLERSON  Carlo,C-,B+,B+,C,B+,B+,B+,F,A+,B-,C-,81.24999999999999,Game Manager,27,4,QB,B
+51,SHEDIVY  Boyce,C+,D+,A-,B-,A,B+,B-,D-,B-,D,D+,80.30952380952381,Balanced,27,5,QB,B-
+52,COBLEY  Archie,D+,C,C+,B-,B+,B+,C-,C-,C+,B-,C-,74.72619047619048,Athlete,25,0,QB,D
+53,NELMS  Peyton,C-,B,B+,B,C,B,A,D,B-,B+,D,80.01190476190474,Scrambler,28,4,QB,B-
+54,LAMURA  Gunter,D,C,B+,B+,C,A,B-,C,C+,B-,D,77.9047619047619,Athlete,30,9,QB,C
+55,MANJI  Adrick,A-,D+,C+,C+,A+,B,C+,A-,A-,B-,D,80.53571428571429,Balanced,24,3,QB,B-
+56,DUGUAY  Ram,F,D+,B-,A-,C,B+,D,D+,C+,C-,B,70.49999999999999,Athlete,30,7,QB,F
+57,HANSMANN  Andrey,D-,C-,C+,B-,B+,A,C-,D,B+,B-,C+,73.61904761904762,Athlete,26,4,QB,D-
+58,OSADCHUK  Barny,A-,A,D,D-,C,A-,B+,A,F,A-,B,79.48809523809524,Balanced,33,9,QB,B-
+59,NERIS  Ned,A+,A,B,D+,C+,B+,C-,A+,A+,D,B+,85.84523809523809,Pocket Passer,33,11,QB,A-
+60,BOORTZ  Kelwin,C-,A,B,F,C+,C+,C+,F,C+,B,B+,78.20238095238093,Balanced,24,3,QB,C+
+61,GORNICK  Brent,D,C,C+,D+,A-,A-,B-,B-,F,B-,B,74.07142857142856,Game Manager,26,1,QB,D
+62,WINDON  Samuele,B+,A,D+,C+,C,C,D,A-,A+,B,C+,77.64285714285714,Game Manager,30,7,QB,C
+63,SHKOLNIKOV  Easton,A+,B+,C-,B-,C,B-,A,F,A+,B+,C,83.22619047619045,Game Manager,27,5,QB,B+
+64,DYL  Hashim,A-,A-,C+,B,C-,C+,C+,F,D,C+,A-,82.40476190476188,Game Manager,27,5,QB,B
+65,DHOLAKIA  Emile,D+,C,B+,B+,C+,A-,A+,D,B-,C,C-,78.59523809523809,Scrambler,29,5,QB,C+
+66,BLUEMER  Gerold,B-,C+,A,F,A,B+,C+,B,B-,B,B+,80.91666666666666,Pocket Passer,32,8,QB,B-
+67,CLIPNER  Jeb,B-,A+,C+,C,A+,B-,B-,B+,F,B,D,83.64285714285712,Pocket Passer,25,1,QB,B+
+68,YURKANIN  Ruddie,C-,C-,B-,A-,A-,B,D+,D-,B,B,D,76.60714285714286,Athlete,31,7,QB,C-
+69,OVERHULSER  Pavel,C+,D+,B-,B,B-,B,C,D,B-,B+,D,75.78571428571428,Scrambler,33,12,QB,D+
+70,HONORABLE  Rog,F,C+,B,B-,A,A,D,B,F,B,B-,75.94047619047618,Athlete,26,2,QB,D+
+71,DRAUGHAN  Chrissy,C+,C,B,C,B+,B-,A,B,C+,B,C+,80.58333333333333,Balanced,30,8,QB,B-
+72,EVERSON  Ximenez,C+,C,B-,C,B,A-,D,A,C+,C+,D,75.45238095238096,Pocket Passer,22,0,QB,D+
+73,OGONOWSKI  Gamaliel,A-,B+,B,D-,D+,A,B+,F,F,D+,A,82.22619047619047,Pocket Passer,28,4,QB,B
+74,SLUTZKY  Job,D-,C+,A,B,A-,B,B,C-,C+,B+,D+,80.72619047619048,Athlete,25,3,QB,B-
+75,REIDEL  French,C+,C+,B-,B+,A+,A-,C+,D-,D+,C,B,81.3095238095238,Athlete,28,4,QB,B
+76,ISKRA  Davidde,D,A-,B+,F,B-,B-,B-,B-,B+,B-,C+,77.23809523809523,Pocket Passer,27,3,QB,C
+77,MILLBROOKS  Virgie,C-,C+,C+,C+,A+,B+,A,A+,B-,C-,D+,78.9285714285714,Scrambler,22,0,QB,C+
+78,GINS  Barton,F,C,B,B,C+,B,B+,B-,C,B-,D+,73.80952380952381,Athlete,27,3,QB,D-
+79,SAARINEN  Pepe,C-,B-,D+,C-,C+,A-,C,A-,F,A-,B,72.72619047619048,Game Manager,24,3,QB,F
+80,MONFEE  Christian,C-,A+,B,C+,C,C-,D,D+,F,B-,B-,78.96428571428571,Balanced,32,11,QB,C+
+81,KLAGES  Brendan,D+,A-,C+,D+,D,B,C-,B,B,B-,D+,73.0238095238095,Pocket Passer,24,2,QB,D-
+82,MARIAN  Quiggly,D+,B-,C-,A-,C-,B-,B,C+,B+,C,A-,74.61904761904762,Scrambler,34,9,QB,D
+83,GAALSWYK  Albert,C,A,B-,C,B,B,B,A,B,D+,A+,81.63095238095237,Pocket Passer,31,10,QB,B
+84,HORINE  Delbert,D,A,D,C+,A-,C+,C+,B+,A+,B-,A-,75.20238095238095,Game Manager,29,6,QB,D+
+85,SLAUGHTER  George,D+,B-,A,A-,C,B,A,F,C+,B,A-,81.3690476190476,Athlete,27,6,QB,B
+86,TRUNCALE  Nunzio,C,B,C+,C-,C,B,B+,B-,F,A-,C+,76.73809523809523,Game Manager,31,7,QB,C-
+87,CYNAR  Rodd,C,C,D+,B+,B-,B+,C,F,C,C,B,73.22619047619047,Scrambler,36,11,QB,D-
+88,LANDSBERGER  Friedric,B-,B-,C+,B-,C,C+,B-,D+,B,B,B+,78.7142857142857,Scrambler,30,8,QB,C+
+89,KRAUTBAUER  Hercules,F,D,C+,A-,B-,B-,A-,D+,B+,C,A-,71.04761904761907,Athlete,26,5,QB,F
+90,TSINNIE  Hendrick,C,D+,B-,B-,A+,B-,D+,D+,C+,C,C+,76.96428571428571,Athlete,27,2,QB,C-
+91,TERLIZZI  Ulises,D+,C-,C+,B,A,A-,A-,C,D+,B-,A,76.6904761904762,Athlete,28,4,QB,C-
+92,RAID  Prasun,F,B,B+,C+,C-,B-,B-,D,C+,B-,C-,75.21428571428571,Scrambler,33,9,QB,D+
+93,GOMILLION  Stinky,C+,C+,B-,B,D,B+,C-,A+,A+,C,A,75.52380952380952,Game Manager,28,5,QB,D+
+94,DRAKEFORD  Donny,A-,A-,A,D+,D,B-,C-,A,A-,C,A-,83.32142857142856,Pocket Passer,27,2,QB,B+
+95,NAROG  Goober,D+,B,B,B+,D+,C+,A,C,B-,C+,B-,78.0238095238095,Scrambler,28,6,QB,C+
+96,HUKE  Ebeneser,B+,A-,D,B,C+,C+,B,B+,F,B+,B-,79.14285714285712,Game Manager,29,8,QB,B-
+97,PUNCHARD  Piet,D+,B+,B-,D,C,B-,B-,B,A+,B-,B+,75.48809523809523,Pocket Passer,27,2,QB,D+
+98,SLAYDON  Robb,A,C-,D+,F,C+,C-,A,D+,A+,C+,A+,74.82142857142856,Balanced,24,3,QB,D
+99,SHATKIN  Joe,C,A,D+,D-,B+,B,C,C-,B,B-,C,77.61904761904762,Balanced,23,0,QB,C
+100,TRAPUZZANO  Immanuel,C,D+,B-,B-,C,B+,C,C-,D-,B,A+,73.82142857142857,Athlete,21,0,QB,D-
+101,EDGEMON  Luis,C+,C,B-,B-,B+,B+,D,F,C+,A-,D+,77.66666666666666,Scrambler,24,3,QB,C
+102,LAZIO  Charlton,B-,C+,C+,D+,C,B-,B-,A-,F,B-,A,75.59523809523809,Game Manager,26,4,QB,D+
+103,MARLOR  Si,B-,A-,B+,D+,C+,B,A,F,A+,B,C+,83.91666666666664,Pocket Passer,31,9,QB,B+
+104,REBER  French,C+,B-,B,C+,C+,A-,B-,B-,B-,C,A-,78.20238095238095,Pocket Passer,27,6,QB,C+
+105,SALLO  Charley,D+,C,B+,D+,A,B,B-,B,F,B+,B-,77.03571428571428,Game Manager,23,2,QB,C
+106,ASHMUS  Terrell,B+,A,A-,F,B,A-,A-,B-,A,C+,B,86.59523809523809,Pocket Passer,28,7,QB,A-
+107,COFFY  Hilton,B+,A,B,C-,D,B+,A-,B,B-,D,B-,82.7142857142857,Pocket Passer,36,11,QB,B
+108,HEFFELBOWER  Alic,B,D,D+,B,C,B-,A,A,B,C+,D+,72.6190476190476,Balanced,22,1,QB,F
+109,STOCKEL  Worden,F,D+,A,C+,A-,A,D+,D-,D,B,D+,74.96428571428571,Athlete,34,9,QB,D
+110,HUFFSMITH  Gill,B+,C+,B+,B-,A,B,A-,B,F,B+,C+,85.07142857142858,Game Manager,28,6,QB,A-
+111,BYLIN  Murray,F,C,B,B+,C+,C,B+,D+,C-,C,D+,72.74999999999999,Scrambler,24,3,QB,F
+112,KINLOCK  Kip,C,B+,B+,D,D,A,B+,C+,B-,B-,A-,78.03571428571428,Pocket Passer,29,8,QB,C+
+113,BLATTLER  Gabriello,C,C,A,C-,C+,A-,A-,A+,F,C,B-,79.3809523809524,Pocket Passer,22,0,QB,B-
+114,BAGUM  Drake,C+,B,B+,C-,B,A-,C,B-,D-,B+,B-,80.60714285714283,Game Manager,23,0,QB,B-
+115,PORTANOVA  Manny,A,C+,B+,C,C,A-,A-,B-,A+,B,A,83.19047619047619,Pocket Passer,21,0,QB,B+
+116,VILLABONA  Russel,C,A-,D+,B,C,A-,C,B,D,C-,A,75.7857142857143,Balanced,25,4,QB,D+
+117,HOH  Waylin,A+,B,D,F,D+,B+,B,D-,A+,C+,A-,77.13095238095238,Balanced,31,6,QB,C
+118,KOLBO  Barnebas,C+,B-,A+,D,B+,A+,B,C-,B+,A-,B,84.45238095238095,Balanced,22,1,QB,B+
+119,ZIVNEY  Fabian,A-,C+,A,C-,A,B+,A,B,A-,D+,B+,86.25,Pocket Passer,28,5,QB,A-
+120,NORTHRIP  Salim,B+,B-,B-,B-,A,C+,C+,B-,A+,A,C,83.24999999999999,Game Manager,30,9,QB,B+
+121,LICA  Morlee,B,D+,D+,B,C-,A-,C+,C+,B,C,B+,74.17857142857144,Scrambler,23,2,QB,D
+122,LUKINS  Alonzo,D,B-,B+,A-,C-,A,D+,B-,B,C-,C-,76.49999999999999,Athlete,22,0,QB,C-
+123,HOL  Rubin,D+,B,C-,D,C+,B-,B,C-,C,D+,D+,73.22619047619047,Balanced,27,3,QB,D-
+124,BULTMAN  Maximilien,C+,C,B-,C,A,C-,C+,A-,C-,C+,B+,77.46428571428571,Game Manager,27,5,QB,C
+125,VIRDEN  Alic,B,C,B-,C,B+,B,A,B,F,C,B,81.26190476190474,Pocket Passer,29,7,QB,B
+126,HANAU  Walden,B+,C-,A+,D-,D+,A+,C-,B+,A-,B-,C-,79.34523809523809,Pocket Passer,24,0,QB,B-
+127,DEDONA  Sayres,B-,B+,D,A-,B-,B,C,A+,B-,C+,D+,78.1309523809524,Scrambler,24,2,QB,C+
+128,POSHARD  Dewey,D,C,A-,B+,D,B,A-,C+,C+,B-,D+,75.86904761904763,Athlete,32,7,QB,D+
+129,STERNAMAN  Jean-Pierre,D-,C,B+,C+,D+,B-,C,B,B,C,A-,72.77380952380952,Athlete,22,0,QB,F
+130,HALLECK  Darrick,C+,A-,A-,D+,B-,A-,C-,A,B-,B-,B+,82.25,Pocket Passer,28,4,QB,B
+131,GETER  Sherwynd,A,C+,C+,B,A+,B+,D,A-,F,B,B,83.23809523809524,Game Manager,24,2,QB,B+
+132,SHEU  Hiro,D+,A+,D+,C,C,B,C+,F,D-,B,B-,76.2142857142857,Game Manager,29,4,QB,C-
+133,BERNETTE  Helmuth,A-,B,A-,D,D+,B+,A-,B,F,C,D+,82.90476190476191,Pocket Passer,29,4,QB,B
+134,MANSANAREZ  Reggis,D,A-,C+,C-,C+,C+,B-,A+,F,B-,B+,75.58333333333331,Game Manager,22,1,QB,D+
+135,AMYOT  Thibaut,C+,D,C-,B,C+,B+,D+,A+,B-,C,D+,72.08333333333333,Scrambler,32,11,QB,F
+136,KYTOLA  Schroeder,D,C+,B+,A-,C-,B-,D+,B+,D,B+,A-,75.30952380952381,Athlete,22,0,QB,D+
+137,DAMASKA  Nathaniel,C-,B-,B-,B,D+,B-,C-,B+,D,C+,C+,74.75000000000001,Game Manager,28,3,QB,D
+138,JR  Kennedy,D,C-,B,C+,C+,B+,B,D,C+,A-,B-,74.52380952380952,Scrambler,28,5,QB,D
+139,LAYUG  Irvine,D+,A-,B+,B,D+,B+,D,A+,C-,B-,A-,78.38095238095237,Game Manager,25,4,QB,C+
+140,EREVIA  Ossie,D,C-,B+,B-,D+,A,A+,F,C+,B,D+,74.64285714285712,Athlete,26,3,QB,D
+141,FORRISTALL  Padraig,B,C,D+,B+,D,C,C-,D,B-,C,C,72.74999999999999,Scrambler,31,8,QB,F
+142,KUO  Ugo,C+,A,C-,C+,B-,B-,C+,A,D,B,D,78.76190476190473,Game Manager,24,2,QB,C+
+143,RENFER  Brent,C-,B-,C-,C+,A-,B,C,C,B-,B-,A,75.38095238095238,Scrambler,25,0,QB,D+
+144,SHALOSKY  Magnum,C+,B-,C-,A-,D+,C,B,C-,B,C+,C-,76.39285714285712,Scrambler,24,0,QB,C-
+145,KRAJNIK  Woodie,A+,C,A,F,B+,B+,B+,A+,A,C-,C+,85.14285714285714,Pocket Passer,28,5,QB,A-
+146,AGREDA  Moss,D,B-,B,C+,D,B-,C+,D,C-,B,D+,74.10714285714285,Athlete,34,10,QB,D
+147,KOM  Jonathan,B,D,A,B,A,B+,C,B-,C,C+,C+,82.53571428571429,Athlete,23,0,QB,B
+148,FAHLEN  Ronny,B,B-,A-,B,C,B,B+,D,C+,B,B,83.27380952380953,Athlete,29,6,QB,B+
+149,KARCHNER  Orville,C,B+,C-,F,B-,A,D,C+,F,D+,C+,74.57142857142857,Balanced,33,11,QB,D
+150,NARDI  Salim,B+,B-,B,C,C-,B-,A-,A-,F,C-,A,81.02380952380953,Game Manager,28,3,QB,B
+151,SCHERKENBACH  Monte,A-,C+,C-,C,A+,C,D+,A+,C-,C,A,79.08333333333333,Game Manager,25,2,QB,B-
+152,AHLGREN  Magnus,D,B-,D,B-,D+,B,A-,B-,D+,C,B,70.04761904761905,Game Manager,28,4,QB,F
+153,LOMAS  Talbot,C,D,B+,B,C-,B-,B-,B,F,B-,B,75.52380952380952,Athlete,28,3,QB,D+
+154,SLITER  Martainn,A-,C+,C+,F,D,A,A-,B+,B,D+,C-,76.46428571428571,Pocket Passer,21,0,QB,C-
+155,KURDYLA  Graeme,C,C,B+,A-,C,C+,B+,B-,C+,B+,A-,79.26190476190476,Balanced,28,4,QB,B-
+156,WAYDA  Hudson,B,D+,C,A,A-,A-,B+,D,C-,A-,B,79.96428571428571,Scrambler,23,1,QB,B-
+157,CAROSI  Clinten,F,B-,A-,A,B,A,B+,C+,C,C-,B,78.49999999999999,Athlete,23,2,QB,C+
+158,QUINTIN  Garold,C-,D,B+,C+,C+,B+,B-,F,B-,C,B+,73.9047619047619,Athlete,28,6,QB,D-
+159,OREL  Shelden,B-,D+,B,D,B+,C+,C,F,B,B-,C-,76.90476190476188,Balanced,25,2,QB,C-
+160,HOENIG  Clair,D,C,A-,B-,C,A,C-,F,D-,B,C+,75.16666666666666,Athlete,24,1,QB,D+
+161,FALCON  Garrot,C+,C+,B-,A,B,B+,A,D-,B+,C,C+,82.53571428571428,Athlete,25,2,QB,B
+162,WORMELL  Brant,B,C+,C-,C,C+,C,C,F,A+,B-,A-,74.91666666666667,Game Manager,25,2,QB,D
+163,RISO  Willy,A,B+,B-,C-,A,C,C,C+,D+,B+,D+,84.79761904761905,Game Manager,28,3,QB,B+
+164,GJOKAJ  Baillie,C,D+,B,A-,C+,B,D+,A,C+,C,C-,75.17857142857144,Scrambler,22,0,QB,D+
+165,MANDOLINI  Nero,D,B,B+,A,B,C,A,F,B-,B-,A-,80.76190476190474,Balanced,27,5,QB,B-
+166,MADRAY  Rolland,D+,C,C+,F,C,B-,C,F,A+,D,B-,69.78571428571429,Pocket Passer,28,3,QB,F
+167,OERMAN  Mackenzie,A,A,B,D+,D+,A-,C,C+,F,B+,B-,84.90476190476193,Game Manager,25,3,QB,B+
+168,REDELL  Kin,B+,C,C-,F,D+,B-,C+,B-,D+,C,B,72.6190476190476,Balanced,26,1,QB,F
+169,WATERSTRADT  Merv,B-,B-,D,C-,C-,A-,B,F,C-,A-,A,74.58333333333334,Game Manager,27,2,QB,D
+170,LESMES  Art,C,B,D+,B,B+,C+,A,F,B-,B+,C+,77.66666666666666,Scrambler,29,4,QB,C
+171,BOSSMAN  Prentice,A,B,A+,D,B+,A,C,B+,D,C-,A+,86.9047619047619,Balanced,28,7,QB,A-
+172,KRIEGSMAN  Nicholas,D+,A,A,C-,B-,A,C,A,C+,C-,C,81.5,Pocket Passer,22,0,QB,B
+173,DANNIS  Armstrong,C-,C+,A+,D-,A-,B-,D+,B,A,C,A-,77.98809523809524,Pocket Passer,21,0,QB,C
+174,SHADOIN  Tabby,C,B+,B,C+,C-,B+,C,B-,F,A-,A,77.89285714285714,Game Manager,31,10,QB,C
+175,EDBLOM  Noble,C-,A,B-,C+,C+,C+,D+,B-,F,C,C,78.78571428571429,Game Manager,23,2,QB,C+
+176,LAKE  Tammy,C+,B-,A,D+,A-,A-,B,A+,C+,C,A-,83.60714285714286,Pocket Passer,24,1,QB,B+
+177,SLINEY  Jude,C,C,A,B-,C+,A+,C,C-,D+,C+,C+,80.04761904761904,Athlete,27,5,QB,B-
+178,BARCKLEY  Nelsen,A,B+,A,D,B-,A-,A,B-,B-,C,C-,88.09523809523807,Pocket Passer,25,4,QB,A
+179,MIRKOVICH  Welby,D+,B,A-,C,C-,A-,A+,C+,B,C-,B-,77.89285714285715,Pocket Passer,22,1,QB,C
+180,KEERAN  Vergil,B-,B+,C,B-,A-,B-,B+,D-,C,B-,C+,81.90476190476191,Scrambler,30,6,QB,B
+181,POEN  Adnan,D-,D,C+,B,B-,A-,B+,D,C,B-,A-,71.10714285714285,Scrambler,29,8,QB,F
+182,WANGBERG  Renaldo,C-,D+,C,A-,C,B,B-,C+,B,B-,C-,73.25,Scrambler,29,6,QB,D-
+183,REUBENS  Izaak,D,C-,C,B-,D+,B,B,C,B+,A,C-,70.88095238095238,Scrambler,32,8,QB,F
+184,RYMARZ  Edmond,C,B,B-,C+,B-,C+,C+,B+,A,A-,B-,77.8452380952381,Game Manager,28,3,QB,C
+185,SCHRIDER  Thornton,F,B-,B-,B-,C,A,B,C-,B,B-,A,73.79761904761904,Athlete,31,6,QB,D-
+186,JARACZEWSKI  Siffre,D,A,B-,B-,B-,B,C,A+,F,B+,B,78.76190476190476,Game Manager,24,2,QB,C+
+187,ONTKO  Wilbur,D+,B+,D+,B,C+,B,B-,C,B,C,B,75.20238095238096,Scrambler,25,0,QB,D+
+188,INKSTER  Durante,C-,A-,A,D+,C,B+,D+,B+,F,B-,C,80.26190476190476,Pocket Passer,23,1,QB,B-
+189,GERNAND  Hasty,A,A-,C-,D,B-,B,A-,F,C+,B+,C+,83.15476190476191,Balanced,28,6,QB,B+
+190,ANDREASSEN  Derek,C+,B,A+,B,B+,B+,A-,D+,F,C+,C+,86.29761904761904,Athlete,30,8,QB,A-
+191,BOBAY  Hiro,C,B+,D+,C+,D,B-,B+,A-,A+,B+,D+,73.52380952380953,Game Manager,23,2,QB,D-
+192,BUMANN  Isaiah,C,C,B-,B+,A-,C+,D+,B-,B,B-,D+,77.66666666666666,Balanced,22,1,QB,C
+193,ZUIDEMA  Othello,C,C-,D+,B,C+,C,B,F,C-,A,B-,72.51190476190476,Scrambler,31,10,QB,F
+194,PASTERNAK  Stanly,F,D,B-,B+,D,B-,B,D-,B-,B+,A,69.08333333333333,Scrambler,28,5,QB,F
+195,GROPPE  Skelly,D+,C+,C+,D+,A,B+,C+,B-,F,B+,D+,75.34523809523809,Game Manager,26,1,QB,D+
+196,SILAGI  Berkeley,B,B,B,A-,C-,A,C+,F,C+,C,B-,83.20238095238095,Athlete,29,4,QB,B+
+197,TZOC  Thaxter,C+,A,D,C+,C+,B+,B,B,D-,C,B,77.60714285714288,Game Manager,33,12,QB,C
+198,SINDLINGER  Reggy,A+,B,C,B,B-,B,B+,B-,A,C+,B+,83.77380952380952,Balanced,28,5,QB,B+
+199,COTTER  Flynn,C+,A,B-,C+,C-,C-,D,D-,B+,B,C+,78.54761904761905,Balanced,30,8,QB,C+

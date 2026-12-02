@@ -1,0 +1,9 @@
+{
+ "name": "scenario_qb_out",
+ "label": "Scénario : Quarterback blessé (Bills)",
+ "kind": "template",
+ "year": 2028,
+ "phase": "season",
+ "team": "Bills",
+ "created": "2026-12-02 07:52:34"
+}

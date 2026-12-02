@@ -1,0 +1,41 @@
+,name,awareness,speed,trucking,elusiveness,vision,carrying,size,durability,learning,stamina,catching,route running,pass_block_footwork,pass_block_strenght,run_block_footwork,run_block_strength,grade,type,age,exp,position,espn_grade
+0,HERNANDEZ  Lawrence,D-,B-,C+,C+,C,C,B+,B+,C-,C-,F,F,A,B,A-,A-,72.56701030927836,Elusive,22,0,RB,F
+1,MARCHETTI  Harold,C,A-,D+,D+,D+,D+,B,D+,B-,A-,B+,C+,B+,D+,B,D-,74.44329896907217,Three Down Back,24,0,RB,D
+2,IOANE  Fetu,B,B+,D,F,B-,B+,B+,B+,D-,B+,D-,C,A-,A+,A-,A,74.31958762886597,Workhorse,21,0,RB,D
+3,LIEN  Paul,D-,A-,D+,B,C+,B-,C+,A,B-,B,D+,F,A-,A-,A-,B-,77.26804123711342,Receiving,23,0,RB,C
+4,TAFUNA  Eugene,D,A-,C-,C+,D+,B+,B-,A,C+,A-,C+,D,B-,F,C-,D-,79.46391752577318,Three Down Back,22,0,RB,B-
+5,STEWART  Sean,B,B-,B-,D-,B-,A-,B,B,D+,C+,F,C,F,F,D-,A,75.98969072164948,Power,22,0,RB,D+
+6,SUTTON  Shawn,B,A-,D-,D,B,A,C+,B+,D,B+,D+,C-,C-,B+,C,A-,77.41237113402062,Receiving,20,0,RB,C
+7,WADDELL  Reggie,C-,B,D,B+,D+,B+,C,C-,D-,A,F,C-,B,D,B-,C-,75.64948453608247,Balanced,24,0,RB,D+
+8,BUCHANAN  Juan,D+,B,C,A-,C-,C,C,B+,F,A,C,D-,D,D,D+,F,77.37113402061856,Elusive,20,0,RB,C
+9,ALFORD  Javon,D+,A,F,B+,D+,C-,D,B+,B-,B,C-,D+,D,A-,C-,A-,75.43298969072163,Elusive,24,0,RB,D+
+10,HANKINS  Joe,D-,B+,C+,C+,D,D+,C,B+,F,C,D,D,F,D,F,D-,70.8762886597938,Elusive,22,0,RB,F
+11,WOOTEN  Jamar,D-,A+,D,C,C+,C,B+,D+,C+,C+,C,C+,D+,D,C,C-,76.42268041237112,Three Down Back,23,0,RB,C-
+12,STINSON  Julius,D-,A,D+,A-,B,C-,D,C-,D,A-,D+,C-,A+,F,A+,D+,76.35051546391753,Elusive,21,0,RB,C-
+13,ODOM  Sean,F,A,D+,B-,C+,C,B-,C-,B-,A,C,D-,D+,A-,C-,A+,76.86597938144327,Elusive,22,0,RB,C-
+14,DUCKETT  Malik,D,B+,B-,B,A+,B+,A-,B+,D+,A,D,D-,B,C,A-,D-,83.24742268041236,Workhorse,23,0,RB,B+
+15,HUFF  Justin,D-,B+,D+,F,C,A,B-,A,F,A-,F,D+,F,F,D,F,73.26804123711342,Workhorse,24,0,RB,D-
+16,NEAL  Samuel,F,A-,C+,B-,B,C+,C,C-,D-,D,C-,D-,A,F,A-,A,74.82474226804123,Receiving,23,0,RB,D
+17,WADDELL  Jerod,C+,B,B,D+,C-,D+,A-,C-,C+,D,F,F,D-,C,D-,C+,72.78350515463917,Power,21,0,RB,F
+18,SIMEON  Chevaughn,C,B+,F,D+,C,C+,C+,B,C-,D+,C+,B-,B+,A,B,F,70.4639175257732,Receiving,24,0,RB,F
+19,QUINN  Niall,B-,B+,D,B,D+,C+,B-,B-,F,B,D,A+,A,D,A,D+,73.89690721649485,Workhorse,23,0,RB,D-
+20,HOOKS  Lorenzo,C-,B,A-,D+,B,B+,D,C-,C+,B-,F,D+,B-,A-,C+,B,77.35051546391753,Balanced,24,0,RB,C
+21,KAUFUSI  Terry,B,B-,C-,F,C,C,B+,A,A,C-,B,F,D-,F,D-,D,70.6082474226804,Three Down Back,23,0,RB,F
+22,FOREMAN  Terrance,F,A-,C-,B-,B,B-,C-,A-,F,C,B+,F,B,D,C+,D-,77.2680412371134,Balanced,23,0,RB,C
+23,MCCOY  Jason,B-,B+,B+,F,B-,D+,B+,A+,B,B+,C-,F,D+,D,D+,C-,77.31958762886597,Power,20,0,RB,C
+24,WHEELER  Kenneth,B-,B+,D-,C+,B+,C+,A-,C,D+,A-,B,B+,F,D,A-,D,77.27835051546393,Balanced,21,0,RB,C
+25,YOUNGER  Kenneth,F,A-,D-,C,C-,A-,A-,D+,C,B-,C+,D-,D+,C,D-,B-,75.9278350515464,Three Down Back,23,0,RB,D+
+26,GALLEGOS  Ezequiel,D-,A-,C-,D+,B-,B-,D,D,C-,C+,B-,C+,B+,A-,B,B+,73.6701030927835,Receiving,21,0,RB,D-
+27,PAVLAKIS  Steven,C,B,D-,B-,B,B-,A-,B-,F,B,D,F,C,D+,D,D+,75.43298969072166,Workhorse,21,0,RB,D+
+28,GREENLEE  Maurice,C-,B,D+,D+,A+,C+,A,B+,C+,A-,C,F,D-,C+,D,C,78.49484536082473,Workhorse,24,0,RB,C+
+29,MBEKI  Chijioke,C-,A+,C-,B+,C,B,D+,B+,C,B+,B+,B+,A,F,B+,F,81.34020618556698,Receiving,21,0,RB,B
+30,BRADLEY  Derek,B-,B,F,D,C+,B,A,A,F,A-,F,D+,C-,C-,D+,D,74.3298969072165,Workhorse,21,0,RB,D
+31,DOYLE  Henry,B-,A-,D+,B+,C+,D,D+,C-,A,C+,F,C-,D,D-,D,F,72.78350515463917,Elusive,22,0,RB,F
+32,PERNELL  Mario,D-,A,B-,B,B,D+,C-,C-,F,B-,C-,F,B+,A+,A-,A-,75.65979381443299,Elusive,24,0,RB,D+
+33,SCARPA  Gino,C-,C+,C+,D,A,C+,A,A-,D-,C,D+,D,D+,D-,D-,D-,74.63917525773196,Power,20,0,RB,D
+34,HOWELL  Caleb,D-,B+,B+,B,B+,A-,A+,B+,D,D,F,F,D+,C-,D-,C,81.45360824742268,Balanced,24,0,RB,B
+35,JANKOWSKI  Yuri,B-,A,D,C,C+,D+,A,C-,C,C-,B,F,D,D+,D-,D,74.62886597938142,Three Down Back,22,0,RB,D
+36,WALLACE  Tadhg,C,B,A,C+,C-,C,B+,B,B,D+,D+,F,D+,F,C-,F,77.63917525773195,Power,23,0,RB,C
+37,TAUFA  Aleki,D,A,C-,C,A-,B,B-,C-,A,C+,D+,B,C-,D-,D+,D,77.340206185567,Balanced,24,0,RB,C
+38,REEVES  Owen,D-,B+,C-,D,B,A-,A-,B-,D,C-,B+,D,D,F,C-,D,75.82474226804123,Three Down Back,20,0,RB,D+
+39,BRIDGES  Chase,B-,A-,C-,B+,D,B+,B+,C-,A+,C+,C-,D+,D-,A,D-,A+,76.71134020618558,Receiving,20,0,RB,C-

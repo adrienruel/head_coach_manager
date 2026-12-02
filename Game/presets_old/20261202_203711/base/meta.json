@@ -1,0 +1,9 @@
+{
+ "name": "base",
+ "label": "Ligue de départ (après la saison 2027)",
+ "kind": "template",
+ "year": 2028,
+ "phase": "setup",
+ "team": null,
+ "created": "2026-12-02 20:36:22"
+}

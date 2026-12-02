@@ -1,0 +1,30 @@
+{
+ "MVP": {
+  "player_id": "PLY005571",
+  "name": "BETHEA  Obie",
+  "team": "Bengals",
+  "position": "RB",
+  "score": 749.2
+ },
+ "Meilleur attaquant": {
+  "player_id": "PLY005571",
+  "name": "BETHEA  Obie",
+  "team": "Bengals",
+  "position": "RB",
+  "score": 585.3
+ },
+ "Meilleur défenseur": {
+  "player_id": "PLY006191",
+  "name": "LONG  Travis",
+  "team": "Broncos",
+  "position": "LB",
+  "score": 142.0
+ },
+ "Rookie de l'année": {
+  "player_id": "PLY008498",
+  "name": "ODOM  Zachary",
+  "team": "Rams",
+  "position": "RB",
+  "score": 178.8
+ }
+}

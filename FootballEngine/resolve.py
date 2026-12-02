@@ -102,7 +102,10 @@ def _arrange_backs(team: TeamSheet, rbs: List[Player], n: int, used: set) -> Lis
     return sorted(rbs, key=lambda p: p.role == "FB")
 
 
-def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str] = None, distance: int = 10) -> OffUnit:
+RB_COMMITTEE = 0.40           # part des actions à un seul back où le deuxième back entre (la charge de travail d'un titulaire reste réaliste)
+
+
+def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str] = None, distance: int = 10, rng=None) -> OffUnit:
     """Les 11 joueurs de l'attaque : titulaires reposés d'abord ; le RB s'adapte à la situation (3e option à la passe, puissance au sneak)."""
     used: set = set()
     qb = rotation.select(team, "QB", 1, used, ("RB", "WR", "TE"))            # plus aucun QB valide : un joueur de champ prend le ballon
@@ -114,6 +117,12 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
     elif kind == "run" and distance <= 2:
         back_key = lambda p: p.mix(trucking=.5, strength=.2, carrying=.3)                           # noqa: E731
     rbs = _arrange_backs(team, rotation.select(team, "RB", personnel.rb, used, ("WR", "TE"), back_key), personnel.rb, used)
+    if rng is not None and personnel.rb == 1 and rbs and rng.random() < RB_COMMITTEE and not (kind == "run" and distance <= 2):
+        spare = next((p for p in rotation.candidates(team, "RB", used) if not p.resting and p.role != "FB"), None)       # le back suivant prend la série
+        if spare is not None:
+            used.discard(rbs[0].id)
+            used.add(spare.id)
+            rbs = [spare]
     tes = rotation.select(team, "TE", personnel.te, used, ("OL", "WR"))
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
@@ -277,7 +286,13 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
     return pool[i % len(pool)] if pool else None
 
 
-def _targets(off: OffUnit, concept: PassConcept) -> List[Player]:
+STAR_ATTENTION = 0.9          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
+PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
+CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
+READ_SHUFFLE = 0.7           # part des passes où la défense / la lecture du QB fait commencer la progression ailleurs que sur la 1re option du concept
+
+
+def _targets(off: OffUnit, concept: PassConcept, rng=None) -> List[Player]:
     pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
     out: List[Player] = []
     for pos, rank in concept.reads:
@@ -288,6 +303,15 @@ def _targets(off: OffUnit, concept: PassConcept) -> List[Player]:
         for p in pool:
             if p not in out:
                 out.append(p)
+    if rng is not None and len(out) >= 3 and rng.random() < READ_SHUFFLE:        # ordre de la progression : tirage pondéré par rôle (et par les options de l'appel)
+        favored = set(id(p) for p in out[:2])
+        keyed = []
+        for p in out:
+            pos = "WR" if p in off.wrs else "TE" if p in off.tes else "RB"
+            rank = (off.wrs if pos == "WR" else off.tes if pos == "TE" else off.rbs).index(p)
+            w = PRIMARY_WEIGHTS.get((pos, rank), 0.04) * (CONCEPT_BONUS if id(p) in favored else 1.0)
+            keyed.append((rng.random() ** (1.0 / w), p))                        # tirage pondéré sans remise (Efraimidis-Spirakis)
+        out = [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
     return out
 
 
@@ -366,8 +390,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     pressed_man = press and cov.family == "man"
     # 3. progression des lectures
     reads, chosen, chosen_o = [], None, 0.0
-    candidates = _targets(off, concept)[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
+    candidates = _targets(off, concept, rng)[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
     best = None
+    skills = {id(t): _receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
+    skill_mean = sum(skills.values()) / max(1, len(skills))
     for i, t in enumerate(candidates):
         if cov.family == "man":
             d = _man_defender(dfn, t, off)
@@ -381,6 +407,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
              + plan_off - plan_def + coach_points(oc_quality) - coach_points(dc_quality) + pa_bonus
              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - (PRESS_DEPTH[depth] if pressed_man else 0.0)
+             - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})

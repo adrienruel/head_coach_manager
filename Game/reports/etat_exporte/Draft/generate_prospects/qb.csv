@@ -1,0 +1,26 @@
+,name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina,grade,type,age,exp,position,espn_grade
+0,SOW  Moussa,C,A-,C+,C+,B-,B-,B+,A,A+,A-,A-,80.64285714285715,Game Manager,20,0,QB,B-
+1,NGO  Cameron,D+,C,B-,A-,F,B+,C-,D-,B-,B-,B+,71.74999999999999,Scrambler,22,0,QB,F
+2,JENNINGS  Lawrence,D+,A,B+,F,C+,C,C-,F,C+,B+,B+,77.17857142857144,Balanced,22,0,QB,C
+3,OWUSU  Bradley,C,D-,A,A-,D,C+,C,D-,C+,B,A-,75.0,Balanced,22,0,QB,D+
+4,PARK  Gregory,C-,F,C,B-,A+,A-,C+,B-,D-,B,D,66.03571428571429,Athlete,23,0,QB,F
+5,PAPANIKOLAOU  Harold,C+,B+,C+,C-,C+,B+,D+,A-,C+,D+,B-,76.95238095238096,Pocket Passer,24,0,QB,C-
+6,DUONG  David,B-,C,A-,D-,D+,B+,B,B,A+,C-,D,76.90476190476191,Pocket Passer,24,0,QB,C-
+7,REMBERT  Kavon,D+,B-,B+,C-,A+,B,C-,D-,D-,C+,C-,72.67857142857143,Balanced,22,0,QB,F
+8,BALL  Carter,C,B,D,C+,A+,B-,C+,F,D-,A-,C,70.10714285714286,Game Manager,20,0,QB,F
+9,STALLWORTH  Douglas,B-,C-,C+,C+,F,B,B+,A-,F,A,C-,73.04761904761905,Game Manager,21,0,QB,D-
+10,SUZUKI  Eric,F,D,C,A-,F,A-,A,F,B+,C+,A-,66.75,Athlete,22,0,QB,F
+11,HATCHER  Josiah,B,B+,C+,D+,D,A+,C+,A+,F,C,D+,78.42857142857143,Pocket Passer,23,0,QB,C+
+12,KELLER  Alan,B-,A,C+,C-,C+,B-,B+,F,C-,B,B+,81.03571428571429,Game Manager,21,0,QB,B
+13,BRYANT  Jaylen,C-,C,B-,C,F,B+,D+,B+,F,C,A+,70.14285714285712,Pocket Passer,24,0,QB,F
+14,GRASSI  Paolo,B,D-,B,D-,D+,A+,C+,C+,A+,A-,A-,73.67857142857143,Balanced,20,0,QB,D-
+15,CHEN  Nicholas,D+,C+,C-,C-,C-,B+,D+,F,F,B-,C,70.3452380952381,Game Manager,24,0,QB,F
+16,SEGURA  Carlos,C+,B,B-,C+,F,C+,B,D-,C-,B+,C-,75.80952380952381,Balanced,21,0,QB,D+
+17,VOLKOV  Lukasz,D+,C+,C+,B,F,A-,C-,B+,C+,C,B-,71.85714285714286,Athlete,20,0,QB,F
+18,LYLES  Otis,F,C+,A-,B-,C-,C+,A-,B,D+,B+,B,73.52380952380952,Balanced,22,0,QB,D-
+19,STRAND  Nicholas,C,C-,B-,C,D-,B,C-,B,A-,C-,D,70.66666666666667,Pocket Passer,20,0,QB,F
+20,MORETTI  Anthony,B-,A-,C-,D+,A+,B,B+,A,F,C,B,74.47619047619048,Game Manager,23,0,QB,D
+21,KEITA  Matthew,C,C,D,B+,C+,C,B-,F,B+,C,B,71.91666666666666,Scrambler,23,0,QB,F
+22,SALINAS  Pablo,D,D+,B,B,C,B+,B+,C,B-,B,D+,73.39285714285714,Athlete,22,0,QB,D-
+23,VALENCIA  Diego,D,D-,C-,B-,C+,A-,A,F,C+,B+,B-,68.52380952380952,Scrambler,23,0,QB,F
+24,NORMAN  Arthur,D,D-,C-,C+,D+,C,C-,F,B-,C+,D+,64.16666666666667,Scrambler,20,0,QB,F

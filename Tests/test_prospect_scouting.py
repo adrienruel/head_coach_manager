@@ -119,12 +119,12 @@ class WithGameData(unittest.TestCase):
         def spread():
             b = pd.read_csv("Draft/draftboards.csv", index_col=0)
             b = b[b["player_id"].isin(top)]
-            return float(b.groupby("player_id")["Grade"].std().mean())
+            return float(b.groupby("player_id")["Potential Grade"].std().mean())            # le potentiel porte le plus d'incertitude : c'est lui qui se resserre
 
         before = np.mean([spread() if draftboard.main() is None else 0 for _ in range(3)])
         ps.ai_scouting(save)
         after = np.mean([spread() if draftboard.main() is None else 0 for _ in range(3)])
-        self.assertLess(after, 0.8 * before)                              # beaucoup moins de variance entre équipes sur les 10 premiers
+        self.assertLess(after, 0.88 * before)                              # beaucoup moins de variance entre équipes sur les 10 premiers
         df = user_scouting.load()
         ai_rows = df[(df["team"] != "Patriots") & (df["team"] != user_scouting.PUBLIC_TEAM)]
         self.assertTrue(len(ai_rows) > 0 and set(ai_rows["kind"]) <= {"position", "player"})

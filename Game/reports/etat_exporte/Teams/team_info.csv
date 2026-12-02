@@ -1,0 +1,33 @@
+Team;City;Conference;Division
+Patriots;New England;AFC;AFC East
+Dolphins;Miami;AFC;AFC East
+Bills;Buffalo;AFC;AFC East
+Jets;New York;AFC;AFC East
+Steelers;Pittsburgh;AFC;AFC North
+Ravens;Baltimore;AFC;AFC North
+Browns;Cleveland;AFC;AFC North
+Bengals;Cincinnati;AFC;AFC North
+Colts;Indianapolis;AFC;AFC South
+Jaguars;Jacksonville;AFC;AFC South
+Texans;Houston;AFC;AFC South
+Titans;Tennessee;AFC;AFC South
+Chiefs;Kansas City;AFC;AFC West
+Chargers;Los Angeles;AFC;AFC West
+Raiders;Las Vegas;AFC;AFC West
+Broncos;Denver;AFC;AFC West
+Giants;New York;NFC;NFC East
+Cowboys;Dallas;NFC;NFC East
+Commanders;Washington;NFC;NFC East
+Eagles;Philadelphia;NFC;NFC East
+Vikings;Minnesota;NFC;NFC North
+Packers;Green Bay;NFC;NFC North
+Lions;Detroit;NFC;NFC North
+Bears;Chicago;NFC;NFC North
+Falcons;Atlanta;NFC;NFC South
+Saints;New Orleans;NFC;NFC South
+Buccaneers;Tampa Bay;NFC;NFC South
+Panthers;Carolina;NFC;NFC South
+49ers;San Francisco;NFC;NFC West
+Seahawks;Seattle;NFC;NFC West
+Rams;Los Angeles;NFC;NFC West
+Cardinals;Arizona;NFC;NFC West

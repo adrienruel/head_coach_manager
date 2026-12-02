@@ -18,6 +18,17 @@
 - Tendances et scouting : tendances de la saison (Games/<année>/tendencies.json, mises à jour chaque semaine) qui servent de scouting préalable
   aux IA (poids selon le coordinateur) ; rapport de scouting avec maillons faibles en couverture, sack leaders, bloqueurs souvent battus, part de press.
 
+## MISES À JOUR RÉCENTES DU MOTEUR (à connaître avant la 2D)
+- Rôles précis (Players/roles.py) : OL = OT / G / C, DL = DE / DT, LB = ILB / OLB, RB = RB / FB ; emplacements de la composition (LT LG C RG RT,
+  LE DT DT RE, RB FB) ; malus d'attributs hors rôle dans le match (Player.misfit) ; fullback = 2e back des formations 21 / 22 + bonus de blocage.
+  => ce sont déjà les positions de départ de la ligne : la 2D n'a rien à inventer pour l'alignement OL / DL.
+- Play calling sheet (FootballEngine/callsheet.py) : l'attaque suit une feuille par situation ; mode script en direct.
+- Répartition des cibles / courses calibrée au niveau saison : ordre de progression pondéré par rôle (WR1 ~26 %, WR2 ~22 %, TE ~18 %, RB ~12 %),
+  « attention » portée à la vedette (STAR_ATTENTION), comité de running backs (RB_COMMITTEE) : le meilleur receveur d'une équipe finit autour de
+  1 200-1 400 yards et le premier coureur autour de 1 400 yards (avant : 2 000-2 500). Health check des statistiques individuelles dans
+  Game/league_health.py (records de la ligue, part de cibles, cohérence yards de passe / yards de réception) avec alertes.
+- Drive = vitesse de progression, mental plus flou à scouter, noms diversifiés (utils/name_pools.py).
+
 ## ÉTAT (Phase 1 livrée dans FootballEngine/, voir FootballEngine/__init__.py)
 - Fait : playbook off/déf (personnels, run plays, concepts de passe extensibles, couvertures, blitz), résolution par matchups, QB reads
   (lecture de la couverture, progression de cibles, pression / sack / scramble / throw away), tags off/déf (2e tag plus risqué),
@@ -107,7 +118,7 @@ Attributs importants : Awareness.
 - Avantage domicile.
 - Discipline des coachs et pénalités.
 
-### PHASE 4 — Représentation 2D
+### PHASE 4 — Représentation 2D  (voir « FEUILLE DE ROUTE — MATCH ENGINE 2D » ci-dessous : replay d'abord, moteur spatial ensuite)
 - Terrain vu du dessus.
 - Positionnement des joueurs.
 - Déplacements et courses.
@@ -121,6 +132,118 @@ Attributs importants : Awareness.
 - Passes, réceptions, collisions et plaquages.
 - Caméra dynamique et ralentis.
 - Réutilisation des événements du moteur existant.
+
+## FEUILLE DE ROUTE — MATCH ENGINE 2D (simulation spatiale branchée sur le jeu)
+
+Deux choses différentes se cachent derrière « la 2D » ; on les fait dans cet ordre :
+  A. REPLAY 2D : rejouer visuellement les actions du moteur actuel (aucun changement de résultat, risque faible, gain visuel immédiat) ;
+  B. MOTEUR 2D : les positions et les trajectoires DÉCIDENT du résultat (blocage, couverture, poursuite, plaquage), toujours calé sur les mêmes
+     statistiques que le moteur actuel pour que la saison, l'économie et le health check restent cohérents.
+Principe directeur : le moteur actuel (abstrait, ~0,4 s par match) reste le moteur de la simulation de ligue (272 matchs par saison, health check,
+IA contre IA). Le moteur 2D sert aux matchs que vous regardez / jouez (direct, playoffs, matchs choisis). Les deux écrivent le MÊME contrat
+(adapter.write_game_files : play_log, player_stats, events.json) et doivent donner les mêmes distributions de statistiques.
+
+### Ce qu'on a déjà et qui sert (ne pas refaire)
+- Événements structurés sans dépendance graphique (FootballEngine/events.py) : PlayEvent.on_field, reads, matchups["duels"], flags, air_yards.
+- Alignements : personnels offensifs / défensifs, formations (sous le centre / shotgun / pistol), emplacements LT LG C RG RT / LE DT DT RE / RB FB.
+- Jeux : 9 courses (trou, côté, porteur), 14 concepts de passe (profondeur, ordre de lecture, couvertures battues), 7 couvertures, blitz, tags.
+- Joueurs : attributs (speed, size, strength, elusiveness, trucking, vision, tackle, block_*, pass_rush_*, man / zone_coverage, catching, route running...),
+  énergie / fatigue, blessures, rôles, malus hors rôle, coachs. Contrôleurs d'appels (live) et play calling sheet.
+- Outils de calibrage : FootballEngine/balance.py (milliers de matchs, cibles NFL), health check des statistiques individuelles.
+
+### Ce qu'il manque (à décider tôt)
+- Aucun attribut d'accélération / d'agilité / de changement de direction : à DÉRIVER des attributs existants (speed, size, elusiveness, stamina) pour
+  ne pas migrer toutes les données ; à n'ajouter comme vrais attributs que si le gameplay le demande vraiment.
+- Pas de géométrie : coordonnées des formations, arbres de routes, schémas de blocage, zones de couverture, trajectoires de blitz (données à écrire).
+- Pas de format de trace (positions dans le temps) ni de stockage compact.
+- Pas de visualisation : aucun canvas dans Game/ui.
+
+### PHASE 2D-0 — Décisions de cadrage (1-2 jours, avant tout code)
+- Repère : x = yard line 0-100 (comme yard_line), y = largeur 0-53,3 ; l'attaque va toujours vers x croissant (on retourne la vue à l'affichage).
+- Pas de temps : 0,1 s (10 Hz) ; une action = 4 à 9 s de jeu = 40 à 90 pas.
+- Vitesses : vitesse max (yd/s) tirée de speed (ex. 6,5 yd/s à speed 60 -> 10,5 yd/s à speed 99), accélération dérivée de speed + size, virage dérivé
+  d'elusiveness, fatigue = énergie du moteur actuel.
+- Contrat : le moteur 2D produit un PlayEvent identique + une `trace` optionnelle (positions par pas). Même seed = même résultat.
+- Garde-fou : un test de non-régression statistique compare moteur abstrait et moteur 2D (voir 2D-V) ; pas de mise en service sans lui.
+
+### PHASE 2D-A — REPLAY 2D du moteur actuel (priorité 1 : valeur visible, risque faible)
+Objectif : voir l'action en vue du dessus à partir des événements existants (aucune modification des résultats).
+1. Enrichir les événements (FootballEngine/events.py, resolve.py, game.py) avec ce que la vue a besoin de savoir : formation, alignement de chaque
+   joueur sur le terrain, receveur ciblé et profondeur, point de réception (air_yards), qui plaque et où (yards), trajectoire du porteur, résultat des duels.
+2. Bibliothèque de formations (FootballEngine/geometry.py) : coordonnées de départ de 11 joueurs par (personnel, formation) et par (personnel défensif,
+   couverture, blitz) ; OL / DL placés d'après leurs emplacements de composition.
+3. Générateur de trajectoires « de théâtre » (pas de physique) : routes des receveurs d'après le concept, tracé de la course d'après le trou, repli des
+   défenseurs d'après la couverture, arc de la passe, poursuite et plaquage jusqu'au point où l'action s'arrête (yards réels de l'événement).
+4. Canvas 2D dans l'interface (Game/ui) : terrain (yards, hash marks, en-buts aux couleurs des équipes), joueurs (numéro, poste, couleur), ballon, ligne du
+   1er essai et de la balle, panneau de score ; lecture à vitesse réglable, pause, rejouer, action précédente / suivante ; zoom qui suit la balle.
+5. Branchement : onglet du match en direct (après chaque appel : animation de l'action avant la décision suivante), revue de match (points marquants
+   rejouables), bouton « revoir » sur les événements du journal.
+6. Tests : chaque action du journal produit une trajectoire valide (11 joueurs, dans le terrain, balle partie du QB, arrivée = yards de l'événement).
+Livrable : on regarde un match entier sans changer une statistique. Effort : M.
+
+### PHASE 2D-B — Noyau spatial (priorité 2)
+1. Modèle d'entité : position, vitesse, cap, rôle, attributs dérivés (vitesse max, accélération, rayon de contact, virage), énergie.
+2. Boucle de simulation vectorisée (numpy, tableaux 22 x n) ; collisions simplifiées par rayon de contact ; hors-jeu = contrainte.
+3. Mouvement vers un objectif (steering) : routes en waypoints avec cassures, poursuite avec angle d'interception, évitement ; tests unitaires sur des cas
+   simples (un coureur contre un poursuivant : la vitesse décide, l'angle aussi).
+4. Mesure de performance : cible < 3 s par match complet en Python pur, < 1 s avec numpy / numba si nécessaire.
+Livrable : bac à sable (python -m FootballEngine.sim2d) où deux joueurs s'affrontent avec leurs vrais attributs. Effort : M.
+
+### PHASE 2D-C — Jeux joués en 2D, du plus simple au plus riche (priorité 3)
+Ordre conseillé (chaque étape se valide statistiquement avant la suivante, voir 2D-V) :
+1. Courses : schémas de blocage par course (qui bloque qui, trous inside / outside, pulling guards, fullback en tête), vision du porteur qui choisit la
+   voie, ligne de défense qui lit et se replie, plaquage (probabilité = tackle contre trucking / elusiveness + angle + vitesse) -> remplace resolve_run.
+2. Protection et pression : chaque duel OL contre rusher dure dans le temps (le duel actuel devient un taux de victoire par seconde) ; temps avant la
+   passe, sack quand un rusher arrive au QB avant qu'il lance ; blitz = rushers en plus, protection du RB / TE.
+3. Passes : routes, séparation mesurée à l'instant de la lecture (remplace l'« ouverture » en points), progression du QB (lectures déjà modélisées :
+   p_read, nombre de lectures selon awareness), vol du ballon, zone de contestation du ballon (catching contre défenseur), interception, yards après réception
+   (poursuite et plaquage comme pour les courses).
+4. Couvertures : man (suit son homme avec retard selon man_coverage), zones (paysages de chaque couverture, réaction à la route), press, safeties qui
+   aident ; les 7 couvertures x les personnels défensifs.
+5. Équipes spéciales : coups de pied, dégagements, retours (nouveau : il n'y a pas de retours dans le moteur actuel), field goals (reste probabiliste).
+6. Pénalités spatiales (hors-jeu, tenue, interférence) : seulement quand les positions le justifient.
+Livrable : le moteur 2D joue un match complet avec les mêmes appels et les mêmes contrôleurs que l'actuel. Effort : L (le gros du travail).
+
+### PHASE 2D-V — Calibrage et validation (en continu, bloquant pour la mise en service)
+- Étendre FootballEngine/balance.py : même batterie de matchs avec le moteur 2D ; comparer au moteur abstrait ET aux cibles NFL (points, yards par action,
+  réussite des passes, interceptions, sacks, courses, temps de possession, nombre d'actions, pénalités).
+- Test statistique d'équivalence (tolérances ±3 à 5 %) lancé à chaque modification ; sensibilité aux attributs conservée (un QB meilleur gagne autant
+  qu'avant, un OL faible fait autant de sacks qu'avant).
+- Ajuster des constantes (vitesses, rayons de contact, vitesse de la balle, probabilités de plaquage) par ajustement automatique plutôt qu'à la main.
+- Contrôle des statistiques individuelles (même alertes que le health check : yards de réception, part de cibles, charge de travail des coureurs).
+- Relancer league_health sur 20-25 saisons avec une part de matchs en 2D pour vérifier qu'aucune dérive n'apparaît (forme, blessures, production).
+
+### PHASE 2D-D — Intégration au jeu (priorité 4)
+- Choix du moteur par match (abstrait / 2D) : option « regarder » sur le match du joueur, playoffs, Super Bowl ; simulation de ligue toujours abstraite.
+- Stockage des traces : uniquement pour les matchs regardés, positions en décimètres (int16) compressées en gzip, ~100-300 Ko par match ; purge
+  automatique des anciennes saisons ; jamais dans les presets (comme les journaux de match actuels).
+- Blessures, fatigue, rotations et composition (emplacements LT / LG / C...) identiques dans les deux moteurs (mêmes fonctions rotation.py / roster.py).
+- Play calling sheet et contrôleurs du direct : inchangés (l'appel produit le même OffCall / DefCall).
+- Mode coach : pré-snap visible (alignement de la défense, mouvement, changements d'appel) pour que le choix du joueur ait un sens spatial.
+
+### PHASE 2D-E — Gameplay que la 2D débloque (plus tard)
+- Hot routes / audibles (changer la route d'un receveur), mouvement avant l'engagement, déguisement de couverture, reads du QB choisis par le joueur.
+- Choix du porteur de balle contrôlé (simplifié) ; plaquages / jukes en mini-interaction optionnelle.
+- Conditions de jeu : météo (vitesse, lancer, coups de pied), pelouse, bruit du stade (faux départs).
+- Caméra et ralentis ; passage éventuel à la 3D (mêmes traces, autre rendu).
+
+### Risques et parades
+- Divergence des statistiques entre moteurs -> moteur abstrait de référence + test d'équivalence automatique (2D-V) avant toute mise en service.
+- Dérive du périmètre (physique trop fine) -> rester cinématique : pas de simulation de collisions articulées ; le « contact » est un tirage pondéré par
+  les attributs, la position sert à dire QUI est au contact et QUAND.
+- Performance -> numpy, pas de temps de 0,1 s, 2D seulement pour les matchs regardés ; budget fixé en 2D-B.
+- Données de géométrie volumineuses (formations, routes, blocages) -> fichiers de données lisibles (CSV / JSON) plutôt que du code, avec un visualiseur
+  de formations pour les relire.
+- Déterminisme : même seed, même match ; la trace ne doit jamais changer le résultat.
+
+### Ordre recommandé et jalons
+1. 2D-0 cadrage (décisions ci-dessus).
+2. 2D-A replay (jalon : un match entier visible dans l'interface, sans changement statistique).
+3. 2D-B noyau spatial + banc d'essai.
+4. 2D-C par étapes (courses -> protection / pression -> passes -> couvertures -> équipes spéciales), chacune validée par 2D-V.
+5. 2D-D intégration (choix du moteur par match, stockage des traces, mode pré-snap).
+6. 2D-E gameplay (hot routes, météo, caméra) puis éventuelle 3D.
+Estimation grossière : A = 1 à 2 semaines, B = 1 semaine, C = 4 à 6 semaines, validation et intégration = 2 semaines.
 
 ## ARCHITECTURE TECHNIQUE — IMPORTANT
 

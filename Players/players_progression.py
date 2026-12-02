@@ -3,7 +3,7 @@ import numpy as np
 import os
 
 from Players.development import (development_scores, coach_quality_by_player, ensure_hidden_columns,
-                                 growth_multiplier, shift_potentials)
+                                 align_potentials, growth_multiplier, shift_potentials)
 
 GRADE_TARGETS_PATH = "Players/grade_targets.csv"
 ARCHIVE_PATH = "Players/archived_players.csv"
@@ -180,6 +180,9 @@ def main():
             print(f"{count}/{len(all_players)} players updated")
 
     updated_df = pd.DataFrame(updated_players).reset_index(drop=True)
+
+    # le potentiel rejoint le niveau avec l'âge (un ancien espoir qui décline n'a plus de marge)
+    all_potential = align_potentials(updated_df, all_potential, attributes)
 
     # normalisation de fin d'année
     signed_ids = roster_table['player']
