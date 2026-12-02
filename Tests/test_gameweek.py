@@ -149,6 +149,31 @@ class LiveMatchFlow(unittest.TestCase):
         _, _, home_score, away_score = ps._simulate_single_game("Patriots", "Chiefs", str(self.YEAR), "T1")
         self.assertEqual((home_score, away_score), (lm.result.score["Patriots"], lm.result.score["Chiefs"]))
 
+    def test_live_match_is_played_in_2d_with_a_replay(self):
+        from FootballEngine import adapter
+        lm = self.make()
+        self.wait_pending(lm)
+        lm.decide({"action": "auto_rest"})
+        self.assertTrue(lm.finished and lm.error is None, lm.error)
+        self.assertEqual(lm.engine, "2d")
+        st = lm.state()
+        self.assertTrue(st["replay"] and st["replay"]["trace"]["frames"])
+        self.assertEqual(set(st["kits"]), {"Patriots", "Chiefs"})
+        live_match.CURRENT = lm
+        full = live_match.replay()
+        self.assertTrue(any(p["trace"] for p in full["plays"]))
+        stored = adapter.load_replay(self.YEAR, "T1")                 # replay compressé écrit avec les fichiers du match
+        self.assertTrue(stored and any(p["trace"] for p in stored["plays"]))
+        self.assertEqual(live_match.replay({"year": self.YEAR}, "T1")["home"], "Patriots")
+
+    def test_live_match_can_stay_text_only(self):
+        row = {"week": 1, "game_id": "T2", "home": "Patriots", "away": "Chiefs"}
+        lm = live_match.LiveMatch({"year": self.YEAR, "team": "Patriots", "live_engine": "abstract"}, row)
+        self.wait_pending(lm)
+        lm.decide({"action": "auto_rest"})
+        self.assertIsNone(lm.state()["replay"])
+        self.assertFalse(os.path.exists(f"Games/{self.YEAR}/GameLogs/T2_replay.json.gz"))
+
     def test_guard_blocks_simulation_while_a_match_is_running(self):
         lm = self.make()
         live_match.CURRENT = lm

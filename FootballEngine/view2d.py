@@ -42,20 +42,22 @@ def kit_colors(home: str, away: str, colors=None) -> dict:
     return out
 
 
+def play_view(ev) -> dict:
+    """Une action telle que le replay la lit (texte, situation et trace compacte ; trace None si l'action a été résolue sans espace)."""
+    s = ev.situation
+    item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev),
+            "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
+            "score": ev.score_after, "q": s.quarter, "trace": None}
+    if ev.trace:
+        t = ev.trace
+        item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
+                         "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
+    return item
+
+
 def payload(result, colors=None) -> dict:
-    plays = []
-    for ev in result.events:
-        if ev.type in ("timeout", "injury"):
-            continue
-        s = ev.situation
-        item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev),
-                "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
-                "score": ev.score_after, "q": s.quarter, "trace": None}
-        if ev.trace:
-            t = ev.trace
-            item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
-                             "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
-        plays.append(item)
+    """Tout le match pour le replay : actions (hors temps morts et blessures), score final, maillots des deux équipes."""
+    plays = [play_view(ev) for ev in result.events if ev.type not in ("timeout", "injury")]
     return {"home": result.home, "away": result.away, "final": result.score, "plays": plays, "kits": kit_colors(result.home, result.away, colors)}
 
 

@@ -8,7 +8,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, callsheet, gameplan, recap, render_text, roster, season_tendencies
+from FootballEngine import adapter, callsheet, gameplan, recap, render_text, roster, season_tendencies, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
@@ -72,8 +72,11 @@ class LiveMatch:
         self._texts = {}
         plans = adapter.build_plans(home, away, self.year, self.game_id)
         self.playoff = bool(game_row.get("playoff"))
+        self.engine = save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
         self.game = Game(home, away, playoff=self.playoff, controllers={self.user: LiveController(self)}, plans=plans,
-                         history=season_tendencies.load(self.year))
+                         history=season_tendencies.load(self.year), engine=self.engine)
+        self.kits = view2d.kit_colors(home.name, away.name)
+        self._replay_cache = (None, None)
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
@@ -205,7 +208,22 @@ class LiveMatch:
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "final": self.final,
+                "engine": self.engine, "kits": self.kits, "replay": self.last_replay(events),
                 "options": options()}
+
+    def last_replay(self, events):
+        """Dernière action jouée en 2D (trace compacte) : l'interface l'anime avant la décision suivante."""
+        ev = next((e for e in reversed(events) if e.trace), None)
+        if ev is None:
+            return None
+        if self._replay_cache[0] != ev.play_id:
+            self._replay_cache = (ev.play_id, view2d.play_view(ev))
+        return self._replay_cache[1]
+
+    def full_replay(self):
+        g = self.game
+        return {"home": g.home.name, "away": g.away.name, "final": dict(g.score), "kits": self.kits,
+                "plays": [view2d.play_view(e) for e in list(g.events) if e.type not in ("timeout", "injury")]}
 
 
 def options():
@@ -257,6 +275,17 @@ def decide(save, payload):
     if CURRENT is None:
         raise ValueError("Aucun match en direct.")
     return CURRENT.decide(payload)
+
+
+def replay(save=None, game_id=None):
+    """Replay 2D : le match en direct en cours / terminé, ou un match regardé enregistré (Games/<année>/GameLogs/<id>_replay.json.gz)."""
+    if game_id is None and CURRENT is not None:
+        return CURRENT.full_replay()
+    if game_id is not None and save is not None:
+        data = adapter.load_replay(save["year"], game_id)
+        if data is not None:
+            return data
+    raise ValueError("Pas de replay 2D pour ce match (simulé sans le moteur 2D).")
 
 
 def close(save):

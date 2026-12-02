@@ -3,6 +3,7 @@ Passerelle avec le reste du jeu : même contrat que MatchEngine.match_engine.sim
 dans Games/<année>/GameLogs, résultat sous forme de dictionnaire). Active avec la variable d'environnement FOOTBALL_ENGINE=new.
 Le flux complet d'événements est enregistré en plus (<id>_events.json) pour les renderers.
 """
+import gzip
 import json
 import os
 
@@ -129,7 +130,28 @@ def write_game_files(result, year, game_id):
         json.dump([_event_dict(e) for e in result.events], f, ensure_ascii=False)      # traces 2D : stockées à part (voir 2D-D)
     with open(f"Games/{year}/GameLogs/{game_id}_injuries.json", "w", encoding="utf-8") as f:     # blessures en match (lues par Game/season)
         json.dump(result.injuries, f, ensure_ascii=False)
+    if any(e.trace for e in result.events):                       # match joué en 2D : replay compressé (jamais dans les presets)
+        write_replay(result, year, game_id)
     return log, stats
+
+
+def replay_path(year, game_id):
+    return f"Games/{year}/GameLogs/{game_id}_replay.json.gz"
+
+
+def write_replay(result, year, game_id):
+    from FootballEngine import view2d
+    with gzip.open(replay_path(year, game_id), "wt", encoding="utf-8") as f:
+        json.dump(view2d.payload(result), f, ensure_ascii=False, separators=(",", ":"))
+
+
+def load_replay(year, game_id):
+    """Replay 2D d'un match regardé (None si le match a été simulé sans espace)."""
+    path = replay_path(year, game_id)
+    if not os.path.exists(path):
+        return None
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
 
 
 def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False):

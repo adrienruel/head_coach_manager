@@ -31,11 +31,16 @@
   qu'en abstrait, l'OL moins sur la course, les DB plus sur la passe.
 - Couleurs des équipes : colonnes PrimaryColor / SecondaryColor de Teams/team_info.csv (roster.team_colors) ; le replay habille chaque
   équipe à ses couleurs (couleur secondaire pour l'équipe à l'extérieur si les deux se ressemblent).
+- Interface (2D-D) : le match en direct se joue avec le moteur 2D par défaut (save.json : live_engine = "2d" / "abstract", réglable dans
+  l'onglet Saison) ; la dernière action est animée sur le terrain aux couleurs des équipes avant la décision suivante ; « Revoir tout le match
+  en 2D » (GET /api/replay, action par action, enchaînement). Le replay est stocké compressé avec les fichiers du match
+  (Games/<année>/GameLogs/<id>_replay.json.gz, jamais dans les presets) et relu par /api/replay?game_id=.
 - Performance : ~0,15 s par match complet en Python pur (budget 2D-B : < 3 s).
 - Reste à faire (ordre conseillé) :
   1. écran en 2D (bloqueurs devant le RB derrière la ligne) ; équipes spéciales et retours (2D-C 5) ; pénalités spatiales (2D-C 6) ;
   2. calibrage : queue des courses (10+), sacks un peu bas, points -6 % (moins d'actions : peu de courses finissent en touche), poids OL / RB ;
-  3. interface : choix du moteur par match (2D-D), replay dans le match en direct et la revue de match, stockage des traces (gzip).
+  3. interface : bouton « revoir en 2D » dans la revue de match du coaches meeting et sur les points marquants ; purge des replays
+     des anciennes saisons ; mode pré-snap (alignement de la défense visible avant l'appel).
 
 ## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)
 - Matchups individuels : chaque rusher affronte son bloqueur (pression si un duel est perdu à temps, sack crédité au rusher vainqueur, RB / TE

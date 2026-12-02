@@ -445,6 +445,61 @@ function applySuggestion(side,id){
   saveFocus().then(vSeason);
 }
 
+/* ---------- Replay 2D (traces du moteur 2D : FootballEngine.view2d.play_view) ---------- */
+const R2D={canvas:null,play:null,kits:{},t:0,playing:false,raf:null,last:null,speed:1,list:null,idx:0,shownId:null};
+const r2dKit=t=>R2D.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"};
+function r2dShow(play,kits){R2D.play=play;R2D.kits=kits||R2D.kits;R2D.t=0;R2D.playing=true;R2D.last=null;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+function r2dLoop(ts){
+  R2D.raf=null;const cv=document.getElementById("r2d");if(!cv||!R2D.play)return;
+  if(R2D.last===null)R2D.last=ts;const dt=(ts-R2D.last)/1000;R2D.last=ts;
+  const tr=R2D.play.trace;
+  if(R2D.playing&&tr){R2D.t+=dt*R2D.speed;const dur=tr.frames.length*tr.dt;
+    if(R2D.t>dur+0.8){if(R2D.list&&R2D.idx<R2D.list.plays.length-1&&document.getElementById("r2dauto")?.checked){r2dStep(1)}else{R2D.t=dur;R2D.playing=false}}}
+  r2dDraw(cv);R2D.raf=requestAnimationFrame(r2dLoop);
+}
+function r2dDraw(cv){
+  const cx=cv.getContext("2d"),p=R2D.play,tr=p.trace,W=53.333;
+  const fr=tr?Math.min(tr.frames.length-1,Math.floor(R2D.t/tr.dt)):0;
+  let x0=-10,span=120;
+  if(tr){const bx=tr.ball[fr][0]/tr.scale;span=46;x0=Math.min(Math.max(bx-span*0.4,-10),110-span)}
+  const sx=cv.width/span,sy=cv.height/W,X=x=>(x-x0)*sx,Y=y=>cv.height-y*sy;
+  cx.fillStyle="#2f6b33";cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle=r2dKit(p.offense).fill;cx.fillRect(X(-10),0,10*sx,cv.height);
+  cx.fillStyle=r2dKit(p.defense).fill;cx.fillRect(X(100),0,10*sx,cv.height);
+  cx.strokeStyle="rgba(255,255,255,.5)";cx.textAlign="center";
+  for(let y=0;y<=100;y+=5){cx.lineWidth=y%10?1:2;cx.beginPath();cx.moveTo(X(y),0);cx.lineTo(X(y),cv.height);cx.stroke()}
+  cx.fillStyle="rgba(255,255,255,.6)";cx.font=`${Math.max(10,1.3*sx)}px system-ui`;
+  for(let y=10;y<100;y+=10)cx.fillText(y<=50?y:100-y,X(y),Y(12));
+  const los=tr?tr.los:p.yard;
+  cx.strokeStyle="#60a5fa";cx.lineWidth=3;cx.beginPath();cx.moveTo(X(los),0);cx.lineTo(X(los),cv.height);cx.stroke();
+  if(p.dist&&p.down){const f=Math.min(100,los+p.dist);cx.strokeStyle="#facc15";cx.beginPath();cx.moveTo(X(f),0);cx.lineTo(X(f),cv.height);cx.stroke()}
+  if(!tr){cx.fillStyle="rgba(0,0,0,.55)";cx.fillRect(0,cv.height/2-24,cv.width,48);cx.fillStyle="#fff";cx.font="15px system-ui";cx.fillText(p.text.slice(0,110),cv.width/2,cv.height/2+5);return}
+  const sc=tr.scale,row=tr.frames[fr],r=Math.max(5,Math.min(14,0.5*sx));
+  tr.players.forEach((pl,k)=>{const x=row[2*k]/sc,y=row[2*k+1]/sc,kt=r2dKit(pl.t==="O"?p.offense:p.defense);
+    cx.beginPath();cx.arc(X(x),Y(y),r,0,2*Math.PI);cx.fillStyle=kt.fill;cx.fill();cx.strokeStyle=kt.trim;cx.lineWidth=2;cx.stroke();
+    cx.fillStyle=kt.text;cx.font=`bold ${Math.max(9,r*1.1)}px system-ui`;cx.fillText(pl.g,X(x),Y(y)+r*0.38)});
+  const b=tr.ball[fr],bz=b[2]/sc;cx.beginPath();cx.ellipse(X(b[0]/sc),Y(b[1]/sc),r*0.55+bz*0.6,r*0.38+bz*0.4,0,0,2*Math.PI);cx.fillStyle="#f59e0b";cx.fill();
+  cx.textAlign="left";cx.fillStyle="rgba(0,0,0,.5)";cx.fillRect(6,6,62,20);cx.fillStyle="#fff";cx.font="12px system-ui";cx.fillText(`${(fr*tr.dt).toFixed(1)} s`,12,20);
+}
+function r2dStep(d){if(!R2D.list)return;R2D.idx=Math.max(0,Math.min(R2D.list.plays.length-1,R2D.idx+d));r2dShow(R2D.list.plays[R2D.idx]);const t=document.getElementById("r2dtext");if(t)t.textContent=(R2D.play.head?R2D.play.head+" — ":"")+R2D.play.text}
+function r2dCard(title,extra=""){
+  return `<div class="card"><h3 style="margin-top:0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
+    <p class="row" style="margin:6px 0"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Revoir</button>
+    <button class="btn" onclick="R2D.playing=!R2D.playing">⏯</button>
+    <select onchange="R2D.speed=parseFloat(this.value)"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>${extra}</p>
+    <div class="muted" id="r2dtext" style="font-size:12px"></div></div>`;
+}
+async function openFullReplay(gameId){
+  try{const data=await api("/api/replay"+(gameId?"?game_id="+encodeURIComponent(gameId):""));
+    R2D.list={plays:data.plays.filter(p=>p.trace)};R2D.kits=data.kits;R2D.idx=0;
+    if(!R2D.list.plays.length){toast("Aucune action jouée en 2D dans ce match",true);return}
+    $("#main").innerHTML=r2dCard(`Replay 2D : ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
+      ` <button class="btn" onclick="r2dStep(-1)">◀ Action</button><button class="btn" onclick="r2dStep(1)">Action ▶</button>
+        <label><input type="checkbox" id="r2dauto" checked> enchaîner</label> <button class="btn" onclick="LIVE?renderLive():vSeason()">Retour</button>`);
+    R2D.shownId=null;r2dStep(0);
+  }catch(e){toast(e.message,true)}
+}
+
 /* ---------- Match en direct ---------- */
 let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_tag1:"",d_tag2:"",formation:"",press:false};
 async function startLive(){
@@ -509,7 +564,11 @@ function renderLive(){
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Tendances vues pendant ce match</h3>
     ${l.hints.defense?`<p>Défense adverse : ${l.hints.defense.man_pct}% de man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
     ${l.hints.offense?`<p>Attaque adverse (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% de passes sur ${l.hints.offense.plays} jeux</p>`:""}</div>`:"";
-  $("#main").innerHTML=board+`<div class="grid2"><div>${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Laisser le staff finir le match</button></p>`}</div>${log}</div>`;
+  const field=l.replay?r2dCard("Dernière action sur le terrain",` <button class="btn" onclick="openFullReplay()">Revoir tout le match en 2D</button>`):"";
+  $("#main").innerHTML=board+`<div class="grid2"><div>${field}${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Laisser le staff finir le match</button></p>`}</div>${log}</div>`;
+  if(l.replay){R2D.list=null;R2D.kits=l.kits||{};
+    if(R2D.shownId!==l.replay.id){R2D.shownId=l.replay.id;r2dShow(l.replay,l.kits)}else{R2D.playing=R2D.playing;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+    const t=document.getElementById("r2dtext");if(t)t.textContent=(l.replay.head?l.replay.head+" — ":"")+l.replay.text}
 }
 function btnGrid(items,key,cur,onclickKey,extra=""){
   return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${o.id}')" ${extra}>${esc(o.label)}</button>`).join(" ");
@@ -1189,12 +1248,17 @@ function seasonCommon(s,me){
 }
 const gameRow=(g,me)=>`<tr><td>S${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)}</td><td class="num">${g.result?g.Home_Score+"–"+g.Away_Score:""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"à venir"}</b></td></tr>`;
 async function engineCard(){
-  const e=(await api("/api/match_engine")).engine;
+  const m=await api("/api/match_engine"), e=m.engine, le=m.live_engine||"2d";
   return `<div class="card"><div class="row"><b>Moteur de match</b>
     <button class="btn ${e==="old"?"primary":""}" onclick="setEngine('old')">Ancien</button>
     <button class="btn ${e==="new"?"primary":""}" onclick="setEngine('new')">Nouveau (playbook, couvertures, tags, QB reads)</button>
-    <span class="muted">Le nouveau moteur alimente le scouting report détaillé. S'applique aux prochains matchs.</span></div></div>`;
+    <span class="muted">Le nouveau moteur alimente le scouting report détaillé. S'applique aux prochains matchs.</span></div>
+    <div class="row" style="margin-top:6px"><b>Match en direct</b>
+    <button class="btn ${le==="2d"?"primary":""}" onclick="setLiveEngine('2d')">Moteur 2D (chaque action rejouée sur le terrain)</button>
+    <button class="btn ${le==="abstract"?"primary":""}" onclick="setLiveEngine('abstract')">Texte seulement</button>
+    <span class="muted">La simulation de la ligue reste sur le moteur rapide.</span></div></div>`;
 }
+async function setLiveEngine(e){try{await api("/api/live_engine",{engine:e});toast("Match en direct : "+(e==="2d"?"moteur 2D":"texte"));vSeason()}catch(err){toast(err.message,true)}}
 async function setEngine(e){try{await api("/api/match_engine",{engine:e});toast("Moteur : "+(e==="new"?"nouveau":"ancien"));vSeason()}catch(err){toast(err.message,true)}}
 async function vSeason(){
   await vSeasonBody();

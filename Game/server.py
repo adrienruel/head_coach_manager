@@ -68,12 +68,13 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new"))},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d")},
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
+    "/api/replay": lambda s, q: live_match.replay(s, (q.get("game_id") or [None])[0]),
     "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None, (q.get("down") or [None])[0] or None,
                                                    (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None),
     "/api/stats": lambda s, q: stats_view.league_stats((q.get("year") or [None])[0], (q.get("team") or [None])[0] or None),
@@ -120,6 +121,16 @@ def set_match_engine(engine_name):
     engine.write_save(save)
     os.environ["FOOTBALL_ENGINE"] = engine_name
     return {"engine": engine_name}
+
+
+def set_live_engine(engine_name):
+    """Moteur des matchs joués en direct : « 2d » (replay de chaque action, par défaut) ou « abstract »."""
+    if engine_name not in ("2d", "abstract"):
+        raise ValueError("Moteur inconnu")
+    save = engine.load_save()
+    save["live_engine"] = engine_name
+    engine.write_save(save)
+    return {"live_engine": engine_name}
 
 
 def post_resign_finish(s, b):
@@ -236,6 +247,7 @@ POST = {
     "/api/live_decide": lambda s, b: live_match.decide(s, b),
     "/api/live_close": lambda s, b: live_match.close(s),
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
+    "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/season_sim": post_season_sim,
     "/api/season_playoffs": post_season_playoffs,
     "/api/playoff_round": post_playoff_round,
