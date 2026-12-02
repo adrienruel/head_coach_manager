@@ -10,6 +10,19 @@ def init_table():
     output_df.to_csv("Rosters/roster_table.csv", index=False)
 
 
+def _write_csv(df, path, attempts=6):
+    """Écriture avec nouvelles tentatives : sous Windows / OneDrive, un fichier peut être verrouillé un instant (OSError 22 / 13)."""
+    import time
+    for attempt in range(attempts):
+        try:
+            df.to_csv(path, index=False)
+            return
+        except OSError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.2 * (attempt + 1))
+
+
 def create_full_table():
     roster_table = pandas.read_csv("Rosters/roster_table.csv")
     teams = pandas.read_csv("Teams/team_info.csv", sep=";")
@@ -19,7 +32,7 @@ def create_full_table():
     merged_df = roster_table.merge(teams, how='left', left_on="team", right_on="index")
     merged_df = merged_df.merge(players, how='left', left_on="player", right_on="player_id")
     merged_df['contract'] = np.random.randint(1, 6, size=merged_df.shape[0])
-    merged_df.to_csv("Rosters/full_roster.csv", index=False)
+    _write_csv(merged_df, "Rosters/full_roster.csv")
 
 
 def update_contracts():

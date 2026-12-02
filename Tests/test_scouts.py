@@ -75,5 +75,41 @@ class ScoutingPrecision(unittest.TestCase):
         self.assertGreater(weak.std(), 2 * strong.std())
 
 
+
+class ScoutGrowthAndNeeds(unittest.TestCase):
+    def test_generated_scouts_have_a_favorite_position_and_potentials(self):
+        rng = np.random.default_rng(2)
+        df = pd.DataFrame([S.generate_scout(rng, f"s{i}", f"SCT{i}") for i in range(200)])
+        for col in S.POT_COLUMNS:
+            self.assertTrue((df[col] >= df[col.replace("pot_", "")]).all(), col)
+        self.assertTrue(df["specialty"].isin(S.POSITIONS).all())
+        best = df.apply(lambda r: max(S.POSITIONS, key=lambda p: r["eval_" + p]), axis=1)
+        self.assertTrue((best == df["specialty"]).all())
+        self.assertGreater((df["pot_eval_QB"] - df["eval_QB"])[df["age"] <= 35].mean(), (df["pot_eval_QB"] - df["eval_QB"])[df["age"] > 55].mean() + 5)
+
+    def test_scouts_grow_toward_their_potential_and_not_beyond(self):
+        rng = np.random.default_rng(0)
+        young = S.add_potentials(dict(scout(50, 50), age=30), rng)
+        before = S.overall(young)
+        for _ in range(12):
+            young = S.progress(young, rng)
+        self.assertGreater(S.overall(young), before + 3)
+        for col in S.ALL_EVAL:
+            self.assertLessEqual(young[col], young["pot_" + col])
+
+    def test_old_scouts_are_upgraded_reproducibly(self):
+        old = pd.DataFrame([dict(scout(60, 60), coach_id="SCT1", name="x")])
+        a, b = S.upgrade_frame(old), S.upgrade_frame(old)
+        self.assertTrue(a.equals(b))
+        self.assertIn("specialty", a.columns)
+        self.assertTrue(S.upgrade_frame(a).equals(a))
+
+    def test_needs_favour_scouts_strong_where_the_team_is_thin(self):
+        qb_expert = dict(scout(55, 55), eval_QB=90)
+        ol_expert = dict(scout(55, 55), eval_OL=90)
+        needs = {"QB": "Heavy Need", "OL": "No Need"}
+        self.assertGreater(S.needs_score(qb_expert, needs), S.needs_score(ol_expert, needs) + 20)
+        self.assertEqual(S.needs_score(qb_expert, {}), S.overall(qb_expert))
+
 if __name__ == "__main__":
     unittest.main()

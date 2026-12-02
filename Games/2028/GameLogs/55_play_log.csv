@@ -1,112 +1,147 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,38,run,Run,Browns,1,10,25,35,"{'Browns': 0, 'Steelers': 0}",10,10
-2,1,14:22,52,pass,Pass Complete,Browns,1,10,35,49,"{'Browns': 0, 'Steelers': 0}",14,11
-3,1,13:30,44,run,Run,Browns,2,5,49,54,"{'Browns': 0, 'Steelers': 0}",5,11
-4,1,12:46,5,pass,Penalty (Offense),Browns,2,15,54,44,"{'Browns': 0, 'Steelers': 0}",-10,11
-5,1,12:41,49,pass,Pass Complete,Browns,3,4,44,55,"{'Browns': 0, 'Steelers': 0}",11,11
-6,1,11:52,47,run,Run,Browns,4,1,55,58,"{'Browns': 0, 'Steelers': 0}",3,12
-7,1,11:05,45,run,Run,Browns,1,10,58,66,"{'Browns': 0, 'Steelers': 0}",8,12
-8,1,10:20,40,run,Run,Browns,2,8,66,68,"{'Browns': 0, 'Steelers': 0}",2,11
-9,1,09:40,39,pass,Pass Complete,Browns,1,10,68,77,"{'Browns': 0, 'Steelers': 0}",9,11
-10,1,09:01,50,pass,Sack,Browns,2,19,77,68,"{'Browns': 0, 'Steelers': 0}",-9,10
-11,1,08:11,36,run,Run,Browns,3,18,68,69,"{'Browns': 0, 'Steelers': 0}",1,11
-12,1,07:35,42,run,Run,Browns,4,17,69,70,"{'Browns': 0, 'Steelers': 0}",1,11
-13,1,06:53,8,kick,Field Goal Good,Browns,1,10,70,25,"{'Browns': 3, 'Steelers': 0}",0,11
-14,1,06:45,6,pass,Penalty (Defense),Steelers,1,5,25,30,"{'Browns': 3, 'Steelers': 0}",5,11
-15,1,06:39,55,pass,Pass Complete,Steelers,1,10,30,38,"{'Browns': 3, 'Steelers': 0}",8,11
-16,1,05:44,35,pass,Pass Complete,Steelers,1,10,38,50,"{'Browns': 3, 'Steelers': 0}",12,11
-17,1,05:09,33,run,Run,Steelers,2,2,50,58,"{'Browns': 3, 'Steelers': 0}",8,11
-18,1,04:36,40,run,Run,Steelers,1,10,58,60,"{'Browns': 3, 'Steelers': 0}",2,11
-19,1,03:56,52,pass,Pass Complete,Steelers,1,10,60,71,"{'Browns': 3, 'Steelers': 0}",11,11
-20,1,03:04,35,pass,Pass Complete,Steelers,2,4,71,77,"{'Browns': 3, 'Steelers': 0}",6,10
-21,1,02:29,35,run,Run,Steelers,1,10,77,85,"{'Browns': 3, 'Steelers': 0}",8,11
-22,1,01:54,36,pass,Pass Complete,Steelers,1,10,85,25,"{'Browns': 3, 'Steelers': 7}",21,10
-23,1,01:18,50,run,Run,Browns,2,4,25,31,"{'Browns': 3, 'Steelers': 7}",6,11
-24,1,00:28,51,pass,Pass Complete,Browns,1,10,31,40,"{'Browns': 3, 'Steelers': 7}",9,12
-25,2,15:00,39,pass,Pass Complete,Browns,1,10,40,52,"{'Browns': 3, 'Steelers': 7}",12,11
-26,2,14:21,37,pass,Pass Complete,Browns,1,10,52,70,"{'Browns': 3, 'Steelers': 7}",18,11
-27,2,13:44,55,pass,Pass Complete,Browns,2,3,70,77,"{'Browns': 3, 'Steelers': 7}",7,11
-28,2,12:49,10,pass,Pass Incomplete,Browns,3,3,77,77,"{'Browns': 3, 'Steelers': 7}",0,11
-29,2,12:39,39,run,Run,Browns,1,10,77,91,"{'Browns': 3, 'Steelers': 7}",14,22
-30,2,12:00,32,run,Run,Browns,2,5,91,96,"{'Browns': 3, 'Steelers': 7}",5,11
-31,2,11:28,10,pass,Pass Incomplete,Browns,3,5,96,96,"{'Browns': 3, 'Steelers': 7}",0,11
-32,2,11:18,37,run,Run,Browns,1,10,96,25,"{'Browns': 10, 'Steelers': 7}",12,11
-33,2,10:41,49,pass,Sack,Steelers,2,15,25,20,"{'Browns': 10, 'Steelers': 7}",-5,11
-34,2,09:52,39,run,Run,Steelers,3,7,20,28,"{'Browns': 10, 'Steelers': 7}",8,11
-35,2,09:13,7,pass,Pass Incomplete,Steelers,4,7,28,28,"{'Browns': 10, 'Steelers': 7}",0,12
-36,2,09:06,9,punt,Punt Touchback,Steelers,1,10,28,20,"{'Browns': 10, 'Steelers': 7}",0,11
-37,2,08:57,9,pass,Pass Incomplete,Browns,2,10,20,20,"{'Browns': 10, 'Steelers': 7}",0,10
-38,2,08:48,7,pass,Penalty (Defense),Browns,2,5,20,25,"{'Browns': 10, 'Steelers': 7}",5,11
-39,2,08:41,54,pass,Pass Complete,Browns,3,3,25,27,"{'Browns': 10, 'Steelers': 7}",2,11
-40,2,07:47,50,pass,Pass Complete,Browns,4,2,27,28,"{'Browns': 10, 'Steelers': 7}",1,12
-41,2,06:57,32,run,Run,Browns,1,10,28,31,"{'Browns': 10, 'Steelers': 7}",3,11
-42,2,06:25,5,pass,Pass Incomplete,Browns,2,10,31,31,"{'Browns': 10, 'Steelers': 7}",0,11
-43,2,06:20,36,run,Run,Browns,3,7,31,34,"{'Browns': 10, 'Steelers': 7}",3,11
-44,2,05:44,49,pass,Pass Complete,Browns,4,7,34,34,"{'Browns': 10, 'Steelers': 7}",0,11
-45,2,04:55,10,punt,Punt Touchback,Browns,1,10,34,20,"{'Browns': 10, 'Steelers': 7}",0,11
-46,2,04:45,49,run,Run,Steelers,2,7,20,23,"{'Browns': 10, 'Steelers': 7}",3,10
-47,2,03:56,51,pass,Pass Complete,Steelers,1,10,23,35,"{'Browns': 10, 'Steelers': 7}",12,11
-48,2,03:05,9,pass,Penalty (Offense),Steelers,1,20,35,25,"{'Browns': 10, 'Steelers': 7}",-10,10
-49,2,02:56,42,run,Run,Steelers,2,12,25,33,"{'Browns': 10, 'Steelers': 7}",8,10
-50,2,02:14,30,run,Run,Steelers,3,2,33,43,"{'Browns': 10, 'Steelers': 7}",10,10
-51,2,01:44,42,pass,Pass Complete (Big Play),Steelers,1,10,43,80,"{'Browns': 10, 'Steelers': 7}",37,11
-52,2,01:02,50,run,Run,Steelers,2,1,80,89,"{'Browns': 10, 'Steelers': 7}",9,10
-53,2,00:12,43,pass,Pass Complete,Steelers,1,10,89,25,"{'Browns': 10, 'Steelers': 14}",19,11
-54,3,15:00,45,pass,Pass Complete,Browns,1,10,25,36,"{'Browns': 10, 'Steelers': 14}",11,11
-55,3,14:15,40,run,Run,Browns,2,9,36,37,"{'Browns': 10, 'Steelers': 14}",1,11
-56,3,13:35,33,run,Penalty (Offense),Browns,2,19,37,27,"{'Browns': 10, 'Steelers': 14}",-10,11
-57,3,13:02,44,pass,Pass Complete,Browns,3,14,27,32,"{'Browns': 10, 'Steelers': 14}",5,11
-58,3,12:18,43,pass,Sack,Browns,4,17,32,29,"{'Browns': 10, 'Steelers': 14}",-3,10
-59,3,11:35,9,punt,Punt Touchback,Browns,1,10,29,20,"{'Browns': 10, 'Steelers': 14}",0,11
-60,3,11:26,36,run,Run,Steelers,2,4,20,26,"{'Browns': 10, 'Steelers': 14}",6,11
-61,3,10:50,6,pass,Penalty (Defense),Steelers,2,1,26,31,"{'Browns': 10, 'Steelers': 14}",5,12
-62,3,10:44,45,pass,Pass Complete,Steelers,1,10,31,41,"{'Browns': 10, 'Steelers': 14}",10,11
-63,3,09:59,5,pass,Pass Incomplete,Steelers,2,10,41,41,"{'Browns': 10, 'Steelers': 14}",0,10
-64,3,09:54,34,run,Run,Steelers,3,1,41,50,"{'Browns': 10, 'Steelers': 14}",9,11
-65,3,09:20,47,pass,Pass Complete,Steelers,1,10,50,53,"{'Browns': 10, 'Steelers': 14}",3,22
-66,3,08:33,44,pass,Pass Complete,Steelers,1,10,53,64,"{'Browns': 10, 'Steelers': 14}",11,11
-67,3,07:49,38,pass,Pass Complete,Steelers,1,10,64,76,"{'Browns': 10, 'Steelers': 14}",12,11
-68,3,07:11,53,pass,Sack,Steelers,2,18,76,68,"{'Browns': 10, 'Steelers': 14}",-8,10
-69,3,06:18,42,run,Run,Steelers,3,13,68,73,"{'Browns': 10, 'Steelers': 14}",5,11
-70,3,05:36,5,pass,Pass Incomplete,Steelers,4,13,73,73,"{'Browns': 10, 'Steelers': 14}",0,10
-71,3,05:31,10,kick,Field Goal Good,Steelers,1,10,73,25,"{'Browns': 10, 'Steelers': 17}",0,11
-72,3,05:21,39,run,Run,Browns,2,6,25,29,"{'Browns': 10, 'Steelers': 17}",4,11
-73,3,04:42,5,pass,Pass Incomplete,Browns,3,6,29,29,"{'Browns': 10, 'Steelers': 17}",0,11
-74,3,04:37,31,run,Run,Browns,4,2,29,33,"{'Browns': 10, 'Steelers': 17}",4,11
-75,3,04:06,43,pass,Pass Complete,Browns,1,10,33,46,"{'Browns': 10, 'Steelers': 17}",13,11
-76,3,03:23,53,pass,Pass Complete,Browns,1,10,46,58,"{'Browns': 10, 'Steelers': 17}",12,11
-77,3,02:30,53,pass,Pass Complete,Browns,1,10,58,69,"{'Browns': 10, 'Steelers': 17}",11,11
-78,3,01:37,35,pass,Pass Complete,Browns,1,10,69,83,"{'Browns': 10, 'Steelers': 17}",14,11
-79,3,01:02,8,pass,Pass Incomplete,Browns,2,10,83,83,"{'Browns': 10, 'Steelers': 17}",0,11
-80,3,00:54,42,pass,Sack,Browns,3,14,83,79,"{'Browns': 10, 'Steelers': 17}",-4,11
-81,3,00:12,47,pass,Pass Complete,Browns,1,10,79,95,"{'Browns': 10, 'Steelers': 17}",16,10
-82,4,15:00,43,run,Penalty (Defense),Browns,1,5,95,99,"{'Browns': 10, 'Steelers': 17}",5,11
-83,4,14:17,35,pass,Pass Complete (Big Play),Browns,1,10,99,25,"{'Browns': 17, 'Steelers': 17}",34,11
-84,4,13:42,36,pass,Pass Complete,Steelers,1,10,25,37,"{'Browns': 17, 'Steelers': 17}",12,11
-85,4,13:06,47,pass,Pass Complete,Steelers,2,6,37,41,"{'Browns': 17, 'Steelers': 17}",4,10
-86,4,12:19,35,pass,Pass Complete,Steelers,1,10,41,50,"{'Browns': 17, 'Steelers': 17}",9,11
-87,4,11:44,45,pass,Pass Complete (Big Play),Steelers,1,10,50,90,"{'Browns': 17, 'Steelers': 17}",40,11
-88,4,10:59,5,pass,Pass Incomplete,Steelers,2,10,90,90,"{'Browns': 17, 'Steelers': 17}",0,11
-89,4,10:54,44,pass,Pass Complete,Steelers,3,10,90,90,"{'Browns': 17, 'Steelers': 17}",0,11
-90,4,10:10,8,pass,Pass Incomplete,Steelers,4,10,90,90,"{'Browns': 17, 'Steelers': 17}",0,11
-91,4,10:02,8,kick,Field Goal Good,Steelers,1,10,90,25,"{'Browns': 17, 'Steelers': 20}",0,11
-92,4,09:54,41,pass,Pass Complete,Browns,2,8,25,27,"{'Browns': 17, 'Steelers': 20}",2,11
-93,4,09:13,50,pass,Pass Complete,Browns,1,10,27,35,"{'Browns': 17, 'Steelers': 20}",8,11
-94,4,08:23,9,pass,Pass Incomplete,Browns,2,10,35,35,"{'Browns': 17, 'Steelers': 20}",0,10
-95,4,08:14,5,pass,Pass Incomplete,Browns,3,10,35,35,"{'Browns': 17, 'Steelers': 20}",0,11
-96,4,08:09,10,pass,Pass Incomplete,Browns,4,10,35,35,"{'Browns': 17, 'Steelers': 20}",0,11
-97,4,07:59,9,punt,Punt Touchback,Browns,1,10,35,20,"{'Browns': 17, 'Steelers': 20}",0,10
-98,4,07:50,49,run,Run,Steelers,2,6,20,24,"{'Browns': 17, 'Steelers': 20}",4,11
-99,4,07:01,50,run,Run,Steelers,3,1,24,29,"{'Browns': 17, 'Steelers': 20}",5,11
-100,4,06:11,50,run,Run,Steelers,1,10,29,38,"{'Browns': 17, 'Steelers': 20}",9,11
-101,4,05:21,38,run,Run,Steelers,2,7,38,41,"{'Browns': 17, 'Steelers': 20}",3,11
-102,4,04:43,48,pass,Pass Complete,Steelers,3,4,41,44,"{'Browns': 17, 'Steelers': 20}",3,11
-103,4,03:55,7,pass,Penalty (Offense),Steelers,3,14,44,34,"{'Browns': 17, 'Steelers': 20}",-10,11
-104,4,03:48,6,pass,Pass Incomplete,Steelers,4,14,34,34,"{'Browns': 17, 'Steelers': 20}",0,11
-105,4,03:42,9,punt,Punt Touchback,Steelers,1,10,34,20,"{'Browns': 17, 'Steelers': 20}",0,10
-106,4,03:33,37,run,Run,Browns,2,3,20,27,"{'Browns': 17, 'Steelers': 20}",7,11
-107,4,02:56,43,pass,Pass Complete (Big Play),Browns,1,10,27,66,"{'Browns': 17, 'Steelers': 20}",39,11
-108,4,02:13,35,run,Run,Browns,2,6,66,70,"{'Browns': 17, 'Steelers': 20}",4,11
-109,4,01:38,50,pass,Pass Complete,Browns,1,10,70,87,"{'Browns': 17, 'Steelers': 20}",17,11
-110,4,00:48,46,run,Run,Browns,2,7,87,90,"{'Browns': 17, 'Steelers': 20}",3,10
-111,4,00:02,31,run,Run,Browns,3,8,90,89,"{'Browns': 17, 'Steelers': 20}",-1,11
+2,1,15:00,5,pass,throwaway,Cardinals,1,10,35,35,"{'Cardinals': 0, 'Rams': 0}",0,11
+3,1,14:55,30,pass,interception,Cardinals,2,10,35,64,"{'Cardinals': 0, 'Rams': 0}",2,20
+4,1,14:25,46,pass,complete,Rams,1,10,64,72,"{'Cardinals': 0, 'Rams': 0}",8,11
+5,1,13:39,42,run,rush,Rams,2,2,72,69,"{'Cardinals': 0, 'Rams': 0}",-3,12
+6,1,12:57,43,run,rush,Rams,3,5,69,73,"{'Cardinals': 0, 'Rams': 0}",4,21
+7,1,12:14,39,run,rush,Rams,4,1,73,77,"{'Cardinals': 0, 'Rams': 0}",4,22
+9,1,11:35,8,pass,incomplete,Rams,1,10,77,77,"{'Cardinals': 0, 'Rams': 0}",0,11
+10,1,11:27,5,run,scramble,Rams,2,10,77,77,"{'Cardinals': 0, 'Rams': 0}",0,10
+11,1,11:22,35,pass,complete,Rams,3,10,77,91,"{'Cardinals': 0, 'Rams': 0}",14,10
+12,1,10:47,44,run,rush,Rams,1,9,91,94,"{'Cardinals': 0, 'Rams': 0}",3,21
+13,1,10:03,39,run,rush,Rams,2,6,94,94,"{'Cardinals': 0, 'Rams': 0}",0,10
+14,1,9:24,36,run,rush,Rams,3,6,94,92,"{'Cardinals': 0, 'Rams': 0}",-2,12
+15,1,8:48,5,kick,good,Rams,4,8,92,92,"{'Cardinals': 0, 'Rams': 3}",25,
+17,1,8:43,46,run,rush,Cardinals,1,10,30,34,"{'Cardinals': 0, 'Rams': 3}",4,21
+18,1,7:57,34,pass,complete,Cardinals,2,6,34,41,"{'Cardinals': 0, 'Rams': 3}",7,12
+19,1,7:23,8,pass,incomplete,Cardinals,1,10,41,41,"{'Cardinals': 0, 'Rams': 3}",0,10
+20,1,7:15,6,pass,incomplete,Cardinals,2,10,41,41,"{'Cardinals': 0, 'Rams': 3}",0,21
+21,1,7:09,46,run,rush,Cardinals,3,10,41,50,"{'Cardinals': 0, 'Rams': 3}",9,10
+22,1,6:23,5,pass,incomplete,Cardinals,4,1,50,50,"{'Cardinals': 0, 'Rams': 3}",0,11
+23,1,6:18,34,run,rush,Rams,1,10,50,53,"{'Cardinals': 0, 'Rams': 3}",3,12
+24,1,5:44,39,pass,complete,Rams,2,7,53,61,"{'Cardinals': 0, 'Rams': 3}",8,10
+25,1,5:05,6,run,rush,Rams,1,10,61,66,"{'Cardinals': 0, 'Rams': 3}",5,22
+26,1,4:59,40,run,rush,Rams,2,5,66,67,"{'Cardinals': 0, 'Rams': 3}",1,22
+27,1,4:19,6,penalty,defense_penalty,Rams,3,4,67,72,"{'Cardinals': 0, 'Rams': 3}",5,
+28,1,4:13,41,pass,complete,Rams,1,10,72,82,"{'Cardinals': 0, 'Rams': 3}",10,11
+29,1,3:32,41,run,rush,Rams,1,10,82,84,"{'Cardinals': 0, 'Rams': 3}",2,21
+30,1,2:51,36,run,rush,Rams,2,8,84,90,"{'Cardinals': 0, 'Rams': 3}",6,11
+31,1,2:15,43,run,rush,Rams,3,2,90,92,"{'Cardinals': 0, 'Rams': 3}",2,21
+32,1,1:32,45,pass,complete,Rams,1,8,92,92,"{'Cardinals': 0, 'Rams': 9}",8,10
+35,1,0:47,43,run,rush,Cardinals,1,10,30,30,"{'Cardinals': 0, 'Rams': 10}",0,12
+36,1,0:04,42,run,rush,Cardinals,2,10,30,38,"{'Cardinals': 0, 'Rams': 10}",8,12
+37,2,15:00,39,run,rush,Cardinals,3,2,38,43,"{'Cardinals': 0, 'Rams': 10}",5,22
+38,2,14:21,41,run,rush,Cardinals,1,10,43,51,"{'Cardinals': 0, 'Rams': 10}",8,11
+39,2,13:40,5,run,rush,Cardinals,2,2,51,55,"{'Cardinals': 0, 'Rams': 10}",4,12
+40,2,13:35,40,pass,interception,Cardinals,1,10,55,39,"{'Cardinals': 0, 'Rams': 10}",4,11
+41,2,12:55,48,run,rush,Rams,1,10,39,44,"{'Cardinals': 0, 'Rams': 10}",5,22
+42,2,12:07,38,pass,complete,Rams,2,5,44,55,"{'Cardinals': 0, 'Rams': 10}",11,12
+43,2,11:29,36,pass,complete,Rams,1,10,55,61,"{'Cardinals': 0, 'Rams': 10}",6,11
+44,2,10:53,42,run,rush,Rams,2,4,61,65,"{'Cardinals': 0, 'Rams': 10}",4,21
+45,2,10:11,31,pass,complete,Rams,1,10,65,74,"{'Cardinals': 0, 'Rams': 10}",9,11
+46,2,9:40,44,run,rush,Rams,2,1,74,73,"{'Cardinals': 0, 'Rams': 10}",-1,21
+47,2,8:56,38,run,rush,Rams,3,2,73,71,"{'Cardinals': 0, 'Rams': 10}",-2,21
+48,2,8:18,5,kick,good,Rams,4,4,71,71,"{'Cardinals': 0, 'Rams': 13}",46,
+50,2,8:13,43,run,rush,Cardinals,1,10,30,33,"{'Cardinals': 0, 'Rams': 13}",3,11
+51,2,7:30,49,run,rush,Cardinals,2,7,33,40,"{'Cardinals': 0, 'Rams': 13}",7,11
+52,2,6:41,39,pass,complete,Cardinals,1,10,40,50,"{'Cardinals': 0, 'Rams': 13}",10,10
+53,2,6:02,42,run,rush,Cardinals,1,10,50,53,"{'Cardinals': 0, 'Rams': 13}",3,10
+54,2,5:20,40,pass,sack,Cardinals,2,7,53,45,"{'Cardinals': 0, 'Rams': 13}",-8,10
+55,2,4:40,5,pass,incomplete,Cardinals,3,15,45,45,"{'Cardinals': 0, 'Rams': 13}",0,12
+56,2,4:35,10,punt,downed,Cardinals,4,15,45,25,"{'Cardinals': 0, 'Rams': 13}",42,
+57,2,4:25,10,penalty,defense_penalty,Rams,1,10,25,40,"{'Cardinals': 0, 'Rams': 13}",15,
+58,2,4:15,6,pass,incomplete,Rams,1,10,40,40,"{'Cardinals': 0, 'Rams': 13}",0,11
+59,2,4:09,39,pass,complete,Rams,2,10,40,47,"{'Cardinals': 0, 'Rams': 13}",7,12
+60,2,3:30,6,penalty,defense_penalty,Rams,3,3,47,57,"{'Cardinals': 0, 'Rams': 13}",10,
+61,2,3:24,40,pass,complete,Rams,1,10,57,71,"{'Cardinals': 0, 'Rams': 13}",14,11
+62,2,2:44,7,pass,complete,Rams,1,10,71,83,"{'Cardinals': 0, 'Rams': 13}",12,11
+63,2,2:37,36,run,rush,Rams,1,10,83,84,"{'Cardinals': 0, 'Rams': 13}",1,11
+64,2,2:01,6,pass,incomplete,Rams,2,9,84,84,"{'Cardinals': 0, 'Rams': 13}",0,11
+65,2,1:55,35,pass,complete,Rams,3,9,84,89,"{'Cardinals': 0, 'Rams': 13}",5,10
+66,2,1:20,5,kick,good,Rams,4,4,89,89,"{'Cardinals': 0, 'Rams': 16}",28,
+68,2,1:15,7,pass,complete,Cardinals,1,10,30,48,"{'Cardinals': 0, 'Rams': 16}",18,10
+69,2,1:08,18,pass,complete,Cardinals,1,10,48,50,"{'Cardinals': 0, 'Rams': 16}",2,11
+70,2,0:50,5,pass,complete,Cardinals,2,8,50,63,"{'Cardinals': 0, 'Rams': 16}",13,11
+71,2,0:45,8,pass,incomplete,Cardinals,1,10,63,63,"{'Cardinals': 0, 'Rams': 16}",0,11
+72,2,0:37,18,run,rush,Cardinals,2,10,63,71,"{'Cardinals': 0, 'Rams': 16}",8,11
+73,2,0:19,19,pass,complete,Cardinals,3,2,71,73,"{'Cardinals': 0, 'Rams': 16}",2,10
+75,3,15:00,39,run,rush,Rams,1,10,19,25,"{'Cardinals': 0, 'Rams': 16}",6,21
+76,3,14:21,39,run,rush,Rams,2,4,25,28,"{'Cardinals': 0, 'Rams': 16}",3,21
+77,3,13:42,39,run,rush,Rams,3,1,28,31,"{'Cardinals': 0, 'Rams': 16}",3,12
+78,3,13:03,40,run,scramble,Rams,1,10,31,42,"{'Cardinals': 0, 'Rams': 16}",11,11
+79,3,12:23,8,run,rush,Rams,1,10,42,42,"{'Cardinals': 0, 'Rams': 16}",0,21
+80,3,12:15,31,pass,complete,Rams,2,10,42,53,"{'Cardinals': 0, 'Rams': 16}",11,11
+81,3,11:44,41,run,rush,Rams,1,10,53,55,"{'Cardinals': 0, 'Rams': 16}",2,21
+82,3,11:03,8,pass,incomplete,Rams,2,8,55,55,"{'Cardinals': 0, 'Rams': 16}",0,10
+83,3,10:55,39,pass,complete,Rams,3,8,55,70,"{'Cardinals': 0, 'Rams': 16}",15,11
+84,3,10:16,37,pass,complete,Rams,1,10,70,88,"{'Cardinals': 0, 'Rams': 16}",18,10
+85,3,9:39,40,pass,complete,Rams,1,10,88,94,"{'Cardinals': 0, 'Rams': 16}",6,10
+86,3,8:59,6,penalty,offense_penalty,Rams,2,4,94,89,"{'Cardinals': 0, 'Rams': 16}",-5,
+87,3,8:53,40,run,rush,Rams,2,9,89,92,"{'Cardinals': 0, 'Rams': 16}",3,21
+88,3,8:13,35,run,scramble,Rams,3,6,92,93,"{'Cardinals': 0, 'Rams': 16}",1,11
+89,3,7:38,5,kick,good,Rams,4,5,93,93,"{'Cardinals': 0, 'Rams': 19}",24,
+91,3,7:33,6,penalty,defense_penalty,Cardinals,1,10,28,38,"{'Cardinals': 0, 'Rams': 19}",10,
+92,3,7:27,43,run,rush,Cardinals,1,10,38,41,"{'Cardinals': 0, 'Rams': 19}",3,12
+93,3,6:44,35,run,rush,Cardinals,2,7,41,40,"{'Cardinals': 0, 'Rams': 19}",-1,11
+94,3,6:09,42,pass,complete,Cardinals,3,8,40,45,"{'Cardinals': 0, 'Rams': 19}",5,11
+95,3,5:27,10,punt,downed,Cardinals,4,3,45,17,"{'Cardinals': 0, 'Rams': 19}",42,
+96,3,5:17,40,run,rush,Rams,1,10,17,20,"{'Cardinals': 0, 'Rams': 19}",3,10
+97,3,4:37,6,run,rush,Rams,2,7,20,23,"{'Cardinals': 0, 'Rams': 19}",3,21
+98,3,4:31,8,pass,incomplete,Rams,3,4,23,23,"{'Cardinals': 0, 'Rams': 19}",0,10
+99,3,4:23,10,punt,downed,Rams,4,4,23,39,"{'Cardinals': 0, 'Rams': 19}",47,
+100,3,4:13,46,run,rush,Cardinals,1,10,39,42,"{'Cardinals': 0, 'Rams': 19}",3,21
+101,3,3:27,6,pass,incomplete,Cardinals,2,7,42,42,"{'Cardinals': 0, 'Rams': 19}",0,11
+102,3,3:21,5,pass,incomplete,Cardinals,3,7,42,42,"{'Cardinals': 0, 'Rams': 19}",0,21
+103,3,3:16,10,punt,downed,Cardinals,4,7,42,18,"{'Cardinals': 0, 'Rams': 19}",40,
+104,3,3:06,33,pass,complete,Rams,1,10,18,23,"{'Cardinals': 0, 'Rams': 19}",5,10
+105,3,2:33,7,pass,incomplete,Rams,2,5,23,23,"{'Cardinals': 0, 'Rams': 19}",0,10
+106,3,2:26,36,pass,complete,Rams,3,5,23,33,"{'Cardinals': 0, 'Rams': 19}",10,11
+107,3,1:50,34,run,rush,Rams,1,10,33,31,"{'Cardinals': 0, 'Rams': 19}",-2,12
+108,3,1:16,36,pass,complete,Rams,2,12,31,41,"{'Cardinals': 0, 'Rams': 19}",10,11
+109,3,0:40,44,run,rush,Rams,3,2,41,40,"{'Cardinals': 0, 'Rams': 19}",-1,22
+110,4,15:00,10,punt,downed,Rams,4,3,40,25,"{'Cardinals': 0, 'Rams': 19}",42,
+111,4,14:50,7,penalty,offense_penalty,Cardinals,1,10,25,20,"{'Cardinals': 0, 'Rams': 19}",-5,
+112,4,14:43,34,run,rush,Cardinals,1,15,20,27,"{'Cardinals': 0, 'Rams': 19}",7,11
+113,4,14:09,6,penalty,offense_penalty,Cardinals,2,8,27,22,"{'Cardinals': 0, 'Rams': 19}",-5,
+114,4,14:03,29,pass,complete,Cardinals,2,13,22,26,"{'Cardinals': 0, 'Rams': 19}",4,11
+115,4,13:34,39,pass,complete,Cardinals,3,9,26,28,"{'Cardinals': 0, 'Rams': 19}",2,11
+116,4,12:55,10,punt,downed,Cardinals,4,7,28,42,"{'Cardinals': 0, 'Rams': 19}",34,
+117,4,12:45,48,run,rush,Rams,1,10,42,58,"{'Cardinals': 0, 'Rams': 19}",16,12
+118,4,11:57,8,pass,incomplete,Rams,1,10,58,58,"{'Cardinals': 0, 'Rams': 19}",0,11
+119,4,11:49,39,run,rush,Rams,2,10,58,62,"{'Cardinals': 0, 'Rams': 19}",4,12
+120,4,11:10,48,run,rush,Rams,3,6,62,68,"{'Cardinals': 0, 'Rams': 19}",6,21
+121,4,10:22,36,run,scramble,Rams,1,10,68,78,"{'Cardinals': 0, 'Rams': 19}",10,10
+122,4,9:46,36,run,rush,Rams,1,10,78,84,"{'Cardinals': 0, 'Rams': 19}",6,12
+123,4,9:10,37,run,rush,Rams,2,4,84,90,"{'Cardinals': 0, 'Rams': 19}",6,11
+124,4,8:33,37,pass,complete,Rams,1,10,90,98,"{'Cardinals': 0, 'Rams': 19}",8,11
+125,4,7:56,38,run,rush,Rams,2,2,98,98,"{'Cardinals': 0, 'Rams': 25}",2,11
+128,4,7:18,5,pass,incomplete,Cardinals,1,10,27,27,"{'Cardinals': 0, 'Rams': 26}",0,11
+129,4,7:13,13,penalty,offense_penalty,Cardinals,2,10,27,22,"{'Cardinals': 0, 'Rams': 26}",-5,
+130,4,7:00,8,pass,incomplete,Cardinals,2,15,22,22,"{'Cardinals': 0, 'Rams': 26}",0,12
+131,4,6:52,41,run,rush,Cardinals,3,15,22,30,"{'Cardinals': 0, 'Rams': 26}",8,11
+132,4,6:11,39,pass,complete,Cardinals,4,7,30,49,"{'Cardinals': 0, 'Rams': 26}",19,11
+133,4,5:32,35,run,rush,Cardinals,1,10,49,53,"{'Cardinals': 0, 'Rams': 26}",4,11
+135,4,5:26,46,run,rush,Cardinals,2,6,53,58,"{'Cardinals': 0, 'Rams': 26}",5,12
+136,4,4:40,23,pass,complete,Cardinals,3,1,58,62,"{'Cardinals': 0, 'Rams': 26}",4,11
+137,4,4:17,14,pass,complete,Cardinals,1,10,62,67,"{'Cardinals': 0, 'Rams': 26}",5,11
+138,4,4:03,16,run,rush,Cardinals,2,5,67,76,"{'Cardinals': 0, 'Rams': 26}",9,21
+139,4,3:47,19,run,rush,Cardinals,1,10,76,81,"{'Cardinals': 0, 'Rams': 26}",5,21
+140,4,3:28,23,run,rush,Cardinals,2,5,81,83,"{'Cardinals': 0, 'Rams': 26}",2,12
+141,4,3:05,20,pass,complete,Cardinals,3,3,83,95,"{'Cardinals': 0, 'Rams': 26}",12,21
+142,4,2:45,16,run,rush,Cardinals,1,5,95,94,"{'Cardinals': 0, 'Rams': 26}",-1,12
+143,4,2:29,7,pass,incomplete,Cardinals,2,6,94,94,"{'Cardinals': 0, 'Rams': 26}",0,21
+144,4,2:22,7,pass,complete,Cardinals,3,6,94,94,"{'Cardinals': 0, 'Rams': 26}",0,10
+145,4,2:15,14,pass,complete,Cardinals,4,6,94,6,"{'Cardinals': 0, 'Rams': 26}",0,10
+146,4,2:01,37,run,rush,Rams,1,10,6,8,"{'Cardinals': 0, 'Rams': 26}",2,21
+148,4,2:31,42,run,rush,Rams,2,8,8,8,"{'Cardinals': 0, 'Rams': 26}",0,12
+150,4,2:36,50,run,rush,Rams,3,8,8,8,"{'Cardinals': 0, 'Rams': 26}",0,10
+151,4,2:00,10,punt,downed,Rams,4,8,8,51,"{'Cardinals': 0, 'Rams': 26}",49,
+152,4,1:50,5,pass,incomplete,Cardinals,1,10,51,51,"{'Cardinals': 0, 'Rams': 26}",0,11
+153,4,1:45,8,pass,complete,Cardinals,2,10,51,53,"{'Cardinals': 0, 'Rams': 26}",2,10
+154,4,1:37,23,pass,complete,Cardinals,3,8,53,64,"{'Cardinals': 0, 'Rams': 26}",11,12
+155,4,1:14,8,pass,incomplete,Cardinals,1,10,64,64,"{'Cardinals': 0, 'Rams': 26}",0,11
+156,4,1:06,23,pass,complete,Cardinals,2,10,64,76,"{'Cardinals': 0, 'Rams': 26}",12,10
+157,4,0:43,21,pass,complete,Cardinals,1,10,76,82,"{'Cardinals': 0, 'Rams': 26}",6,11
+158,4,0:22,16,pass,complete,Cardinals,2,4,82,84,"{'Cardinals': 0, 'Rams': 26}",2,11
+159,4,0:06,5,pass,complete,Cardinals,3,2,84,87,"{'Cardinals': 0, 'Rams': 26}",3,10
+160,4,0:01,7,pass,complete,Cardinals,1,10,87,94,"{'Cardinals': 0, 'Rams': 26}",7,10

@@ -1,6 +1,8 @@
 import MatchEngine.match_engine as match_engine
-import pandas
 import ast
+import os
+
+import pandas
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from typing import Tuple
 
@@ -15,7 +17,8 @@ def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_play
     Fonction helper pour la parallélisation
     """
     try:
-        match_engine.main(home, away, year, game_id, is_playoff=is_playoff)
+        if not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):      # match joué en direct par l'utilisateur : déjà simulé
+            match_engine.main(home, away, year, game_id, is_playoff=is_playoff)
         play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')
         game_result = play_log.loc[play_log.shape[0]-1]
         home_score = ast.literal_eval(game_result.score)[home]
@@ -47,7 +50,7 @@ def play_season(year, parallel=True, max_workers=None):
         # Version séquentielle (ancienne méthode)
         for index, row in games.iterrows():
             match_engine.main(row['Home'], row['Away'], year, row['GameId'])
-            play_log = pandas.read_csv('MatchEngine/play_log.csv')
+            play_log = pandas.read_csv(f"Games/{year}/GameLogs/{row['GameId']}_play_log.csv")
             game_result = play_log.loc[play_log.shape[0]-1]
             game_result = [row['Home'], row['Away'], 
                           ast.literal_eval(game_result.score)[row['Home']], 
@@ -173,18 +176,7 @@ def play_wildcard_round(year, parallel=True, max_workers=None):
         parallel: True pour paralléliser
         max_workers: Nombre de workers
     """
-    seeding = pandas.read_csv(f"Games/{year}/playoffs_seeding.csv")
-    afc_teams = seeding[seeding['Conference'] == 'AFC'].sort_values(by='Seed').reset_index(drop=True)
-    nfc_teams = seeding[seeding['Conference'] == 'NFC'].sort_values(by='Seed').reset_index(drop=True)
-
-    wildcard_matches = [
-        (afc_teams.iloc[3]['Team'], afc_teams.iloc[4]['Team']),  # AFC 4 vs 5
-        (afc_teams.iloc[2]['Team'], afc_teams.iloc[5]['Team']),  # AFC 3 vs 6
-        (afc_teams.iloc[1]['Team'], afc_teams.iloc[6]['Team']),  # AFC 2 vs 7
-        (nfc_teams.iloc[3]['Team'], nfc_teams.iloc[4]['Team']),  # NFC 4 vs 5
-        (nfc_teams.iloc[2]['Team'], nfc_teams.iloc[5]['Team']),  # NFC 3 vs 6
-        (nfc_teams.iloc[1]['Team'], nfc_teams.iloc[6]['Team']),  # NFC 2 vs 7
-    ]
+    wildcard_matches = wildcard_matchups(year)
 
     results = pandas.DataFrame(columns=['Home', 'Away', 'Home_Score', 'Away_Score'])
     
@@ -192,8 +184,8 @@ def play_wildcard_round(year, parallel=True, max_workers=None):
         # Version séquentielle
         i = 1
         for home, away in wildcard_matches:
-            match_engine.main(home, away, year, game_id=f"WC_{i}", is_playoff=True)
-            play_log = pandas.read_csv('MatchEngine/play_log.csv')
+            _run_match(home, away, year, f"WC_{i}")
+            play_log = pandas.read_csv(f"Games/{year}/GameLogs/WC_{i}_play_log.csv")
             game_result = play_log.loc[play_log.shape[0]-1]
             game_result = [home, away, ast.literal_eval(game_result.score)[home], ast.literal_eval(game_result.score)[away]]
             results.loc[results.shape[0]] = game_result
@@ -236,81 +228,19 @@ def play_wildcard_round(year, parallel=True, max_workers=None):
 
 def play_divisional_round(year, parallel=True, max_workers=None):
     """Simule le Divisional Round"""
-    seeding = pandas.read_csv(f"Games/{year}/playoffs_seeding.csv")
-    afc_teams = seeding[seeding['Conference'] == 'AFC'].sort_values(by='Seed').reset_index(drop=True)
-    nfc_teams = seeding[seeding['Conference'] == 'NFC'].sort_values(by='Seed').reset_index(drop=True)
-
-    wildcard_results = pandas.read_csv(f"Games/{year}/wildcard_round_results.csv")
-    
-    print(f"\n📋 Analyzing Wild Card Results:")
-    
-    afc_winners = []
-    nfc_winners = []
-    for _, row in wildcard_results.iterrows():
-        winner = row['Home'] if row['Home_Score'] > row['Away_Score'] else row['Away']
-        loser = row['Away'] if row['Home_Score'] > row['Away_Score'] else row['Home']
-        print(f"  {row['Home']} {row['Home_Score']} - {row['Away_Score']} {row['Away']} → Winner: {winner}")
-        
-        if winner in afc_teams['Team'].values:
-            afc_winners.append(winner)
-        else:
-            nfc_winners.append(winner)
-    
-    print(f"\n✅ AFC Winners: {afc_winners}")
-    print(f"✅ NFC Winners: {nfc_winners}")
-
-    def get_remaining_seeds(teams_df, winners):
-        """
-        Retourne les équipes qualifiées pour la divisional round.
-        SEULEMENT la seed #1 a le bye. Seeds 2-7 jouent le Wild Card.
-        Divisional Round = seed #1 (bye) + 3 winners du Wild Card = 4 équipes
-        """
-        # SEULEMENT la seed #1 a le bye
-        top_seed = [teams_df['Team'].iloc[0]]
-        
-        # Les 3 winners du Wild Card (qui peuvent inclure la seed #2 si elle a gagné)
-        wildcard_winners = winners  # On prend tous les winners
-        
-        # Combiner : top seed + wildcard winners = 4 équipes
-        remaining = top_seed + wildcard_winners
-        
-        # Trier par Seed
-        remaining.sort(key=lambda x: teams_df[teams_df['Team'] == x]['Seed'].values[0])
-        
-        print(f"    Top Seed #1 (bye): {top_seed}")
-        print(f"    Wild Card Winners: {wildcard_winners}")
-        print(f"    All Remaining (4 teams): {remaining}")
-        
-        return remaining
-
-    afc_remaining = get_remaining_seeds(afc_teams, afc_winners)
-    nfc_remaining = get_remaining_seeds(nfc_teams, nfc_winners)
-    
-    print(f"\n🏈 AFC Divisional Teams: {afc_remaining}")
-    print(f"🏈 NFC Divisional Teams: {nfc_remaining}")
-
-    def create_matchups(remaining):
-        return [
-            (remaining[0], remaining[-1]),  # Best seed vs worst seed
-            (remaining[1], remaining[-2])   # 2nd seed vs 2nd worst seed
-        ]
-
-    afc_divisional_matches = create_matchups(afc_remaining)
-    nfc_divisional_matches = create_matchups(nfc_remaining)
-    all_matches = afc_divisional_matches + nfc_divisional_matches
-    
+    all_matches = divisional_matchups(year)
     print(f"\n🎮 Divisional Round Matchups:")
     for home, away in all_matches:
         print(f"  {home} vs {away}")
-
+    
     results = pandas.DataFrame(columns=['Home', 'Away', 'Home_Score', 'Away_Score'])
     
     if not parallel:
         # Version séquentielle
         i = 1
         for home, away in all_matches:
-            match_engine.main(home, away, year, game_id=f"DR_{i}", is_playoff=True)
-            play_log = pandas.read_csv('MatchEngine/play_log.csv')
+            _run_match(home, away, year, f"DR_{i}")
+            play_log = pandas.read_csv(f"Games/{year}/GameLogs/DR_{i}_play_log.csv")
             game_result = play_log.loc[play_log.shape[0]-1]
             results.loc[len(results)] = [home, away, ast.literal_eval(game_result.score)[home], ast.literal_eval(game_result.score)[away]]
             i = i + 1
@@ -351,35 +281,14 @@ def play_divisional_round(year, parallel=True, max_workers=None):
 
 def play_conference_championships(year):
     """Simule les Championship Games (séquentiel - seulement 2 matchs)"""
-    divisional_round_results = pandas.read_csv(f"Games/{year}/divisional_round_results.csv")
-    seeding = pandas.read_csv(f"Games/{year}/playoffs_seeding.csv")
-    
     results = pandas.DataFrame(columns=['Home', 'Away', 'Home_Score', 'Away_Score'])
-    
     print(f"\n🏈 Conference Championships - 2 matchs")
-    
-    for conf in ['AFC', 'NFC']:
-        conf_seeds = seeding[seeding['Conference'] == conf].sort_values(by='Seed').reset_index(drop=True)
-        conf_games = divisional_round_results[
-            divisional_round_results['Home'].isin(conf_seeds['Team'].values) |
-            divisional_round_results['Away'].isin(conf_seeds['Team'].values)
-        ]
-        winners = []
-        for _, row in conf_games.iterrows():
-            winner = row['Home'] if row['Home_Score'] > row['Away_Score'] else row['Away']
-            winners.append(winner)
-        
-        winners.sort(key=lambda x: conf_seeds[conf_seeds['Team'] == x]['Seed'].values[0])
-        
-        home_team = winners[0]
-        away_team = winners[1]
-        
-        match_engine.main(home_team, away_team, year, game_id=f"CCG_{conf}", is_playoff=True)
-        play_log = pandas.read_csv('MatchEngine/play_log.csv')
+    for home_team, away_team, game_id in conference_matchups(year):
+        _run_match(home_team, away_team, year, game_id)
+        play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')      # journal du match (les deux moteurs l'écrivent)
         game_result = play_log.loc[play_log.shape[0]-1]
         results.loc[len(results)] = [home_team, away_team, ast.literal_eval(game_result.score)[home_team], ast.literal_eval(game_result.score)[away_team]]
         print(f"  ✅ {home_team} vs {away_team}")
-    
     results.to_csv(f"Games/{year}/conference_round_results.csv", index=False)
     print(results)
     return results
@@ -387,30 +296,94 @@ def play_conference_championships(year):
 
 def play_super_bowl(year):
     """Simule le Super Bowl"""
-    conference_results = pandas.read_csv(f"Games/{year}/conference_round_results.csv")
-    afc_row = conference_results.iloc[0]
-    nfc_row = conference_results.iloc[1]
-    afc_winner = afc_row['Home'] if afc_row['Home_Score'] > afc_row['Away_Score'] else afc_row['Away']
-    nfc_winner = nfc_row['Home'] if nfc_row['Home_Score'] > nfc_row['Away_Score'] else nfc_row['Away']
-    
-    if int(year) % 2 == 0:
-        home_team = nfc_winner
-        away_team = afc_winner
-    else:
-        home_team = afc_winner
-        away_team = nfc_winner
-    
+    home_team, away_team = super_bowl_matchup(year)
     print(f"\n🏆 SUPER BOWL {year}")
     print(f"  {home_team} vs {away_team}")
-    
-    match_engine.main(home_team, away_team, year, game_id="SB", is_playoff=True)
-    play_log = pandas.read_csv('MatchEngine/play_log.csv')
+    _run_match(home_team, away_team, year, "SB")
+    play_log = pandas.read_csv(f'Games/{year}/GameLogs/SB_play_log.csv')
     game_result = play_log.loc[play_log.shape[0]-1]
     results = pandas.DataFrame(columns=['Home', 'Away', 'Home_Score', 'Away_Score'])
     results.loc[0] = [home_team, away_team, ast.literal_eval(game_result.score)[home_team], ast.literal_eval(game_result.score)[away_team]]
     print(results)
     results.to_csv(f"Games/{year}/super_bowl_result.csv", index=False)
     return results
+
+
+# ========================================
+# CONFRONTATIONS DES PLAYOFFS (utilisées aussi pour jouer son match en direct)
+# ========================================
+
+def _run_match(home, away, year, game_id):
+    """Joue un match de playoffs sauf s'il a déjà été joué en direct (drapeau écrit à la fin du match)."""
+    if not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):
+        match_engine.main(home, away, year, game_id=game_id, is_playoff=True)
+
+
+def _seeds(year):
+    seeding = pandas.read_csv(f"Games/{year}/playoffs_seeding.csv")
+    return (seeding[seeding['Conference'] == 'AFC'].sort_values(by='Seed').reset_index(drop=True),
+            seeding[seeding['Conference'] == 'NFC'].sort_values(by='Seed').reset_index(drop=True))
+
+
+def wildcard_matchups(year):
+    afc, nfc = _seeds(year)
+    pairs = []
+    for conf in (afc, nfc):
+        pairs += [(conf.iloc[3]['Team'], conf.iloc[4]['Team']), (conf.iloc[2]['Team'], conf.iloc[5]['Team']), (conf.iloc[1]['Team'], conf.iloc[6]['Team'])]
+    return [pairs[0], pairs[1], pairs[2], pairs[3], pairs[4], pairs[5]]
+
+
+def divisional_matchups(year):
+    """Seed 1 (bye) + 3 vainqueurs du Wild Card par conférence ; meilleur contre pire, puis les deux autres."""
+    afc, nfc = _seeds(year)
+    wildcard = pandas.read_csv(f"Games/{year}/wildcard_round_results.csv")
+    winners = [r['Home'] if r['Home_Score'] > r['Away_Score'] else r['Away'] for _, r in wildcard.iterrows()]
+    out = []
+    for conf in (afc, nfc):
+        remaining = [conf['Team'].iloc[0]] + [w for w in winners if w in set(conf['Team'])]
+        remaining.sort(key=lambda t: conf[conf['Team'] == t]['Seed'].values[0])
+        out += [(remaining[0], remaining[-1]), (remaining[1], remaining[-2])]
+    return out
+
+
+def conference_matchups(year):
+    """[(domicile, extérieur, id du match)] pour AFC puis NFC."""
+    divisional = pandas.read_csv(f"Games/{year}/divisional_round_results.csv")
+    out = []
+    for conf, seeds in zip(('AFC', 'NFC'), _seeds(year)):
+        games = divisional[divisional['Home'].isin(seeds['Team'].values) | divisional['Away'].isin(seeds['Team'].values)]
+        winners = [r['Home'] if r['Home_Score'] > r['Away_Score'] else r['Away'] for _, r in games.iterrows()]
+        winners.sort(key=lambda x: seeds[seeds['Team'] == x]['Seed'].values[0])
+        out.append((winners[0], winners[1], f"CCG_{conf}"))
+    return out
+
+
+def super_bowl_matchup(year):
+    conf = pandas.read_csv(f"Games/{year}/conference_round_results.csv")
+    afc = conf.iloc[0]['Home'] if conf.iloc[0]['Home_Score'] > conf.iloc[0]['Away_Score'] else conf.iloc[0]['Away']
+    nfc = conf.iloc[1]['Home'] if conf.iloc[1]['Home_Score'] > conf.iloc[1]['Away_Score'] else conf.iloc[1]['Away']
+    return (nfc, afc) if int(year) % 2 == 0 else (afc, nfc)
+
+
+PLAYOFF_ROUNDS = [("wildcard", "Wild card", "wildcard_round_results"), ("divisional", "Divisional", "divisional_round_results"),
+                  ("conference", "Finales de conférence", "conference_round_results"), ("super_bowl", "Super Bowl", "super_bowl_result")]
+
+
+def next_playoff_round(year):
+    """(clé, libellé, [(domicile, extérieur, id)]) de la prochaine ronde à jouer, ou None si le Super Bowl est joué."""
+    for key, label, result in PLAYOFF_ROUNDS:
+        if not os.path.exists(f"Games/{year}/{result}.csv"):
+            if key == "wildcard":
+                games = [(h, a, f"WC_{i + 1}") for i, (h, a) in enumerate(wildcard_matchups(year))]
+            elif key == "divisional":
+                games = [(h, a, f"DR_{i + 1}") for i, (h, a) in enumerate(divisional_matchups(year))]
+            elif key == "conference":
+                games = conference_matchups(year)
+            else:
+                h, a = super_bowl_matchup(year)
+                games = [(h, a, "SB")]
+            return key, label, games
+    return None
 
 
 # ========================================

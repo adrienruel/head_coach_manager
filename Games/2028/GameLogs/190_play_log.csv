@@ -1,113 +1,133 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,49,pass,Pass Complete,Eagles,2,9,25,26,"{'Eagles': 0, '49ers': 0}",1,11
-2,1,14:11,49,pass,Pass Complete,Eagles,3,2,26,33,"{'Eagles': 0, '49ers': 0}",7,11
-3,1,13:22,52,pass,Pass Complete,Eagles,1,10,33,54,"{'Eagles': 0, '49ers': 0}",21,12
-4,1,12:30,54,pass,Pass Complete (Big Play),Eagles,1,10,54,75,"{'Eagles': 0, '49ers': 0}",21,11
-5,1,11:36,7,pass,Pass Incomplete,Eagles,2,10,75,75,"{'Eagles': 0, '49ers': 0}",0,10
-6,1,11:29,38,run,Run,Eagles,3,5,75,80,"{'Eagles': 0, '49ers': 0}",5,11
-7,1,10:51,40,pass,Pass Complete,Eagles,1,10,80,89,"{'Eagles': 0, '49ers': 0}",9,12
-8,1,10:11,44,run,Run,Eagles,1,10,89,99,"{'Eagles': 0, '49ers': 0}",10,11
-9,1,09:27,33,run,Run,Eagles,1,10,99,25,"{'Eagles': 7, '49ers': 0}",2,10
-10,1,08:54,39,pass,Pass Complete,49ers,2,3,25,32,"{'Eagles': 7, '49ers': 0}",7,11
-11,1,08:15,38,pass,Pass Complete,49ers,1,10,32,37,"{'Eagles': 7, '49ers': 0}",5,12
-12,1,07:37,7,pass,Pass Incomplete,49ers,2,10,37,37,"{'Eagles': 7, '49ers': 0}",0,11
-13,1,07:30,39,run,Run,49ers,3,3,37,44,"{'Eagles': 7, '49ers': 0}",7,11
-14,1,06:51,44,run,Run,49ers,1,10,44,51,"{'Eagles': 7, '49ers': 0}",7,11
-15,1,06:07,41,run,Run,49ers,2,6,51,55,"{'Eagles': 7, '49ers': 0}",4,11
-16,1,05:26,46,run,Run,49ers,1,10,55,62,"{'Eagles': 7, '49ers': 0}",7,11
-17,1,04:40,9,pass,Pass Incomplete,49ers,2,10,62,62,"{'Eagles': 7, '49ers': 0}",0,11
-18,1,04:31,36,pass,Pass Complete,49ers,3,6,62,66,"{'Eagles': 7, '49ers': 0}",4,10
-19,1,03:55,30,run,Run,49ers,4,8,66,64,"{'Eagles': 7, '49ers': 0}",-2,11
-20,1,03:25,8,kick,Field Goal Good,49ers,1,10,64,25,"{'Eagles': 7, '49ers': 3}",0,11
-21,1,03:17,6,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Eagles': 7, '49ers': 3}",0,11
-22,1,03:11,44,pass,Pass Complete,Eagles,3,5,25,30,"{'Eagles': 7, '49ers': 3}",5,11
-23,1,02:27,7,pass,Pass Incomplete,Eagles,4,5,30,30,"{'Eagles': 7, '49ers': 3}",0,11
-24,1,02:20,8,punt,Punt Touchback,Eagles,1,10,30,20,"{'Eagles': 7, '49ers': 3}",0,11
-25,1,02:12,48,pass,Pass Complete,49ers,1,10,20,30,"{'Eagles': 7, '49ers': 3}",10,11
-26,1,01:24,54,pass,Pass Complete,49ers,1,10,30,42,"{'Eagles': 7, '49ers': 3}",12,10
-27,1,00:30,51,pass,Pass Complete,49ers,2,4,42,48,"{'Eagles': 7, '49ers': 3}",6,10
-28,2,15:00,8,pass,Pass Incomplete,49ers,3,4,48,48,"{'Eagles': 7, '49ers': 3}",0,11
-29,2,14:52,40,pass,Pass Complete,49ers,1,10,48,67,"{'Eagles': 7, '49ers': 3}",19,11
-30,2,14:12,37,run,Run,49ers,2,10,67,67,"{'Eagles': 7, '49ers': 3}",0,11
-31,2,13:35,38,pass,Pass Complete,49ers,3,10,67,67,"{'Eagles': 7, '49ers': 3}",0,10
-32,2,12:57,40,pass,Pass Complete,49ers,1,10,67,84,"{'Eagles': 7, '49ers': 3}",17,11
-33,2,12:17,6,pass,Pass Incomplete,49ers,2,10,84,84,"{'Eagles': 7, '49ers': 3}",0,11
-34,2,12:11,37,run,Run,49ers,3,7,84,87,"{'Eagles': 7, '49ers': 3}",3,11
-35,2,11:34,35,pass,Pass Complete,49ers,4,2,87,92,"{'Eagles': 7, '49ers': 3}",5,11
-36,2,10:59,30,run,Run,49ers,1,10,92,96,"{'Eagles': 7, '49ers': 3}",4,11
-37,2,10:29,38,pass,Pass Intercepted,49ers,1,10,96,4,"{'Eagles': 7, '49ers': 3}",0,11
-38,2,09:51,48,run,Run,Eagles,1,10,4,16,"{'Eagles': 7, '49ers': 3}",12,11
-39,2,09:03,36,pass,Pass Complete,Eagles,1,10,16,29,"{'Eagles': 7, '49ers': 3}",13,11
-40,2,08:27,38,run,Run,Eagles,2,4,29,35,"{'Eagles': 7, '49ers': 3}",6,10
-41,2,07:49,49,pass,Pass Complete (Big Play),Eagles,1,10,35,67,"{'Eagles': 7, '49ers': 3}",32,11
-42,2,07:00,48,run,Run,Eagles,2,3,67,74,"{'Eagles': 7, '49ers': 3}",7,11
-43,2,06:12,48,pass,Pass Complete,Eagles,1,10,74,89,"{'Eagles': 7, '49ers': 3}",15,12
-44,2,05:24,36,run,Run,Eagles,2,10,89,89,"{'Eagles': 7, '49ers': 3}",0,11
-45,2,04:48,42,run,Run,Eagles,3,9,89,90,"{'Eagles': 7, '49ers': 3}",1,11
-46,2,04:06,5,pass,Pass Incomplete,Eagles,4,9,90,90,"{'Eagles': 7, '49ers': 3}",0,12
-47,2,04:01,9,kick,Field Goal Good,Eagles,1,10,90,25,"{'Eagles': 10, '49ers': 3}",0,11
-48,2,03:52,38,pass,Pass Complete,49ers,2,10,25,25,"{'Eagles': 10, '49ers': 3}",0,11
-49,2,03:14,47,pass,Pass Complete,49ers,3,4,25,31,"{'Eagles': 10, '49ers': 3}",6,10
-50,2,02:27,41,run,Run,49ers,4,3,31,32,"{'Eagles': 10, '49ers': 3}",1,11
-51,2,01:46,10,punt,Punt Touchback,49ers,1,10,32,20,"{'Eagles': 10, '49ers': 3}",0,22
-52,2,01:36,47,run,Penalty (Defense),Eagles,1,5,20,25,"{'Eagles': 10, '49ers': 3}",5,11
-53,2,00:49,38,pass,Pass Complete,Eagles,1,10,25,33,"{'Eagles': 10, '49ers': 3}",8,11
-54,2,00:11,6,pass,Pass Incomplete,Eagles,2,10,33,33,"{'Eagles': 10, '49ers': 3}",0,10
-55,2,00:05,49,pass,Pass Complete,Eagles,3,5,33,38,"{'Eagles': 10, '49ers': 3}",5,11
-56,3,15:00,36,pass,Pass Complete,Eagles,4,5,38,38,"{'Eagles': 10, '49ers': 3}",0,12
-57,3,14:24,6,punt,Punt Touchback,Eagles,1,10,38,20,"{'Eagles': 10, '49ers': 3}",0,11
-58,3,14:18,43,pass,Pass Complete,49ers,2,3,20,27,"{'Eagles': 10, '49ers': 3}",7,10
-59,3,13:35,42,pass,Pass Complete,49ers,1,10,27,33,"{'Eagles': 10, '49ers': 3}",6,11
-60,3,12:53,55,pass,Pass Complete,49ers,2,4,33,39,"{'Eagles': 10, '49ers': 3}",6,10
-61,3,11:58,46,run,Run,49ers,3,4,39,39,"{'Eagles': 10, '49ers': 3}",0,11
-62,3,11:12,9,pass,Pass Incomplete,49ers,4,4,39,39,"{'Eagles': 10, '49ers': 3}",0,11
-63,3,11:03,5,punt,Punt Touchback,49ers,1,10,39,20,"{'Eagles': 10, '49ers': 3}",0,11
-64,3,10:58,49,run,Run,Eagles,2,1,20,29,"{'Eagles': 10, '49ers': 3}",9,11
-65,3,10:09,41,run,Run,Eagles,1,10,29,33,"{'Eagles': 10, '49ers': 3}",4,11
-66,3,09:28,40,run,Run,Eagles,2,11,33,32,"{'Eagles': 10, '49ers': 3}",-1,11
-67,3,08:48,5,pass,Pass Incomplete,Eagles,3,11,32,32,"{'Eagles': 10, '49ers': 3}",0,11
-68,3,08:43,42,pass,Pass Complete (Big Play),Eagles,1,10,32,51,"{'Eagles': 10, '49ers': 3}",19,11
-69,3,08:01,52,pass,Sack,Eagles,2,13,51,48,"{'Eagles': 10, '49ers': 3}",-3,11
-70,3,07:09,40,pass,Sack,Eagles,3,22,48,39,"{'Eagles': 10, '49ers': 3}",-9,11
-71,3,06:29,38,pass,Pass Complete,Eagles,4,21,39,40,"{'Eagles': 10, '49ers': 3}",1,11
-72,3,05:51,7,punt,Punt Touchback,Eagles,1,10,40,20,"{'Eagles': 10, '49ers': 3}",0,11
-73,3,05:44,39,pass,Pass Complete (Big Play),49ers,1,10,20,47,"{'Eagles': 10, '49ers': 3}",27,10
-74,3,05:05,39,pass,Pass Complete,49ers,1,10,47,63,"{'Eagles': 10, '49ers': 3}",16,11
-75,3,04:26,32,run,Run,49ers,2,10,63,63,"{'Eagles': 10, '49ers': 3}",0,11
-76,3,03:54,48,pass,Pass Complete,49ers,3,6,63,67,"{'Eagles': 10, '49ers': 3}",4,11
-77,3,03:06,30,run,Run,49ers,4,1,67,72,"{'Eagles': 10, '49ers': 3}",5,11
-78,3,02:36,36,pass,Pass Complete,49ers,1,10,72,77,"{'Eagles': 10, '49ers': 3}",5,11
-79,3,02:00,41,pass,Pass Complete,49ers,1,10,77,89,"{'Eagles': 10, '49ers': 3}",12,11
-80,3,01:19,9,pass,Penalty (Offense),49ers,1,20,89,79,"{'Eagles': 10, '49ers': 3}",-10,11
-81,3,01:10,39,run,Penalty (Offense),49ers,1,30,79,69,"{'Eagles': 10, '49ers': 3}",-10,11
-82,3,00:31,30,run,Run,49ers,2,24,69,75,"{'Eagles': 10, '49ers': 3}",6,11
-83,3,00:01,35,run,Run,49ers,3,13,75,86,"{'Eagles': 10, '49ers': 3}",11,10
-84,4,15:00,46,pass,Pass Complete,49ers,4,2,86,97,"{'Eagles': 10, '49ers': 3}",11,11
-85,4,14:14,36,run,Run,49ers,1,10,97,25,"{'Eagles': 10, '49ers': 10}",4,22
-86,4,13:38,54,pass,Sack,Eagles,2,17,25,18,"{'Eagles': 10, '49ers': 10}",-7,10
-87,4,12:44,44,pass,Pass Intercepted,Eagles,1,10,18,82,"{'Eagles': 10, '49ers': 10}",0,11
-88,4,12:00,39,pass,Pass Intercepted,49ers,1,10,82,18,"{'Eagles': 10, '49ers': 10}",0,10
-89,4,11:21,50,run,Run,Eagles,2,8,18,20,"{'Eagles': 10, '49ers': 10}",2,11
-90,4,10:31,45,pass,Pass Complete (Big Play),Eagles,1,10,20,67,"{'Eagles': 10, '49ers': 10}",47,11
-91,4,09:46,9,pass,Pass Incomplete,Eagles,2,10,67,67,"{'Eagles': 10, '49ers': 10}",0,11
-92,4,09:37,54,pass,Pass Complete,Eagles,1,10,67,80,"{'Eagles': 10, '49ers': 10}",13,11
-93,4,08:43,48,pass,Pass Complete (Big Play),Eagles,1,10,80,25,"{'Eagles': 17, '49ers': 10}",28,11
-94,4,07:55,7,pass,Pass Incomplete,49ers,2,10,25,25,"{'Eagles': 17, '49ers': 10}",0,10
-95,4,07:48,5,pass,Pass Incomplete,49ers,3,10,25,25,"{'Eagles': 17, '49ers': 10}",0,11
-96,4,07:43,42,run,Run,49ers,4,7,25,28,"{'Eagles': 17, '49ers': 10}",3,11
-97,4,07:01,8,punt,Punt Touchback,49ers,1,10,28,20,"{'Eagles': 17, '49ers': 10}",0,11
-98,4,06:53,9,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Eagles': 17, '49ers': 10}",0,11
-99,4,06:44,45,run,Run,Eagles,3,9,20,21,"{'Eagles': 17, '49ers': 10}",1,11
-100,4,05:59,8,pass,Pass Incomplete,Eagles,4,9,21,21,"{'Eagles': 17, '49ers': 10}",0,11
-101,4,05:51,10,punt,Punt Touchback,Eagles,1,10,21,20,"{'Eagles': 17, '49ers': 10}",0,11
-102,4,05:41,34,run,Run,49ers,2,8,20,22,"{'Eagles': 17, '49ers': 10}",2,11
-103,4,05:07,36,pass,Pass Complete (Big Play),49ers,1,10,22,54,"{'Eagles': 17, '49ers': 10}",32,11
-104,4,04:31,9,pass,Pass Incomplete,49ers,2,10,54,54,"{'Eagles': 17, '49ers': 10}",0,11
-105,4,04:22,50,pass,Pass Complete,49ers,3,2,54,62,"{'Eagles': 17, '49ers': 10}",8,11
-106,4,03:32,42,run,Run,49ers,1,10,62,65,"{'Eagles': 17, '49ers': 10}",3,11
-107,4,02:50,5,pass,Pass Incomplete,49ers,2,10,65,65,"{'Eagles': 17, '49ers': 10}",0,11
-108,4,02:45,38,run,Run,49ers,3,4,65,71,"{'Eagles': 17, '49ers': 10}",6,11
-109,4,02:07,30,run,Run,49ers,1,10,71,75,"{'Eagles': 17, '49ers': 10}",4,12
-110,4,01:37,55,pass,Pass Complete,49ers,2,6,75,79,"{'Eagles': 17, '49ers': 10}",4,10
-111,4,00:42,9,pass,Pass Incomplete,49ers,3,6,79,79,"{'Eagles': 17, '49ers': 10}",0,11
-112,4,00:33,50,pass,Sack,49ers,4,13,79,72,"{'Eagles': 17, '49ers': 10}",-7,11
+2,1,15:00,40,run,rush,49ers,1,10,30,36,"{'Broncos': 0, '49ers': 0}",6,12
+3,1,14:20,7,penalty,defense_penalty,49ers,2,4,36,41,"{'Broncos': 0, '49ers': 0}",5,
+4,1,14:13,43,run,rush,49ers,1,10,41,44,"{'Broncos': 0, '49ers': 0}",3,12
+5,1,13:30,36,run,rush,49ers,2,7,44,45,"{'Broncos': 0, '49ers': 0}",1,21
+6,1,12:54,38,pass,complete,49ers,3,6,45,55,"{'Broncos': 0, '49ers': 0}",10,11
+7,1,12:16,43,run,rush,49ers,1,10,55,60,"{'Broncos': 0, '49ers': 0}",5,11
+8,1,11:33,10,penalty,defense_penalty,49ers,2,5,60,75,"{'Broncos': 0, '49ers': 0}",15,
+9,1,11:23,43,run,rush,49ers,1,10,75,75,"{'Broncos': 0, '49ers': 6}",25,20
+12,1,10:40,41,run,rush,Broncos,1,10,18,21,"{'Broncos': 0, '49ers': 7}",3,21
+13,1,9:59,37,pass,complete,Broncos,2,7,21,22,"{'Broncos': 0, '49ers': 7}",1,11
+14,1,9:22,36,pass,complete,Broncos,3,6,22,29,"{'Broncos': 0, '49ers': 7}",7,12
+15,1,8:46,46,run,rush,Broncos,1,10,29,28,"{'Broncos': 0, '49ers': 7}",-1,21
+16,1,8:00,37,pass,complete,Broncos,2,11,28,31,"{'Broncos': 0, '49ers': 7}",3,10
+17,1,7:23,38,pass,complete,Broncos,3,8,31,33,"{'Broncos': 0, '49ers': 7}",2,11
+18,1,6:45,10,punt,downed,Broncos,4,6,33,34,"{'Broncos': 0, '49ers': 7}",46,
+19,1,6:35,43,run,rush,49ers,1,10,34,36,"{'Broncos': 0, '49ers': 7}",2,12
+20,1,5:52,5,pass,incomplete,49ers,2,8,36,36,"{'Broncos': 0, '49ers': 7}",0,11
+21,1,5:47,42,run,rush,49ers,3,8,36,43,"{'Broncos': 0, '49ers': 7}",7,12
+22,1,5:05,6,pass,incomplete,49ers,4,1,43,57,"{'Broncos': 0, '49ers': 7}",0,12
+23,1,4:59,41,run,fumble,Broncos,1,10,57,43,"{'Broncos': 0, '49ers': 7}",0,20
+24,1,4:18,7,pass,incomplete,49ers,1,10,43,43,"{'Broncos': 0, '49ers': 7}",0,10
+25,1,4:11,36,run,rush,49ers,2,10,43,48,"{'Broncos': 0, '49ers': 7}",5,11
+26,1,3:35,38,run,rush,49ers,3,5,48,56,"{'Broncos': 0, '49ers': 7}",8,22
+27,1,2:57,5,pass,incomplete,49ers,1,10,56,56,"{'Broncos': 0, '49ers': 7}",0,11
+28,1,2:52,35,pass,complete,49ers,2,10,56,57,"{'Broncos': 0, '49ers': 7}",1,11
+29,1,2:17,26,pass,complete,49ers,3,9,57,63,"{'Broncos': 0, '49ers': 7}",6,11
+30,1,1:51,5,kick,good,49ers,4,3,63,63,"{'Broncos': 0, '49ers': 10}",54,
+32,1,1:46,5,pass,incomplete,Broncos,1,10,22,22,"{'Broncos': 0, '49ers': 10}",0,11
+33,1,1:41,36,run,rush,Broncos,2,10,22,27,"{'Broncos': 0, '49ers': 10}",5,11
+34,1,1:05,31,pass,complete,Broncos,3,5,27,29,"{'Broncos': 0, '49ers': 10}",2,11
+36,1,0:34,10,punt,downed,Broncos,4,3,29,26,"{'Broncos': 0, '49ers': 10}",54,
+37,1,0:24,37,run,rush,49ers,1,10,26,29,"{'Broncos': 0, '49ers': 10}",3,20
+38,2,15:00,8,pass,incomplete,49ers,2,7,29,29,"{'Broncos': 0, '49ers': 10}",0,12
+39,2,14:52,25,pass,complete,49ers,3,7,29,38,"{'Broncos': 0, '49ers': 10}",9,10
+40,2,14:27,41,pass,sack,49ers,1,10,38,33,"{'Broncos': 0, '49ers': 10}",-5,10
+41,2,13:46,48,run,rush,49ers,2,15,33,37,"{'Broncos': 0, '49ers': 10}",4,20
+42,2,12:58,34,pass,complete,49ers,3,11,37,53,"{'Broncos': 0, '49ers': 10}",16,11
+43,2,12:24,40,pass,complete,49ers,1,10,53,65,"{'Broncos': 0, '49ers': 10}",12,11
+44,2,11:44,44,pass,complete,49ers,1,10,65,82,"{'Broncos': 0, '49ers': 10}",17,11
+45,2,11:00,10,penalty,defense_penalty,49ers,1,10,82,97,"{'Broncos': 0, '49ers': 10}",15,
+46,2,10:50,10,penalty,offense_penalty,49ers,1,3,97,92,"{'Broncos': 0, '49ers': 10}",-5,
+47,2,10:40,43,run,rush,49ers,1,8,92,95,"{'Broncos': 0, '49ers': 10}",3,21
+48,2,9:57,34,pass,interception,49ers,2,5,95,7,"{'Broncos': 0, '49ers': 10}",5,12
+49,2,9:23,37,run,rush,Broncos,1,10,7,13,"{'Broncos': 0, '49ers': 10}",6,12
+50,2,8:46,39,pass,complete,Broncos,2,4,13,23,"{'Broncos': 0, '49ers': 10}",10,11
+51,2,8:07,38,pass,complete,Broncos,1,10,23,41,"{'Broncos': 0, '49ers': 10}",18,21
+52,2,7:29,32,pass,complete,Broncos,1,10,41,50,"{'Broncos': 0, '49ers': 10}",9,10
+53,2,6:57,39,pass,complete,Broncos,2,1,50,56,"{'Broncos': 0, '49ers': 10}",6,21
+54,2,6:18,37,run,rush,Broncos,1,10,56,56,"{'Broncos': 0, '49ers': 10}",0,12
+55,2,5:41,37,run,fumble,Broncos,2,10,56,43,"{'Broncos': 0, '49ers': 10}",1,22
+56,2,5:04,5,run,rush,49ers,1,10,43,41,"{'Broncos': 0, '49ers': 10}",-2,21
+57,2,4:59,34,pass,complete,49ers,2,12,41,48,"{'Broncos': 0, '49ers': 10}",7,11
+58,2,4:25,47,run,rush,49ers,3,5,48,52,"{'Broncos': 0, '49ers': 10}",4,21
+59,2,3:38,38,pass,complete,49ers,4,1,52,60,"{'Broncos': 0, '49ers': 10}",8,10
+60,2,3:00,7,pass,incomplete,49ers,1,10,60,60,"{'Broncos': 0, '49ers': 10}",0,10
+61,2,2:53,43,run,rush,49ers,2,10,60,59,"{'Broncos': 0, '49ers': 10}",-1,12
+62,2,2:10,36,run,rush,49ers,3,11,59,62,"{'Broncos': 0, '49ers': 10}",3,21
+63,2,2:00,5,kick,good,49ers,4,8,62,62,"{'Broncos': 0, '49ers': 13}",55,
+65,2,1:55,20,penalty,offense_penalty,Broncos,1,10,30,20,"{'Broncos': 0, '49ers': 13}",-10,
+66,2,1:35,19,penalty,offense_penalty,Broncos,1,20,20,10,"{'Broncos': 0, '49ers': 13}",-10,
+67,2,1:16,18,run,rush,Broncos,1,30,10,14,"{'Broncos': 0, '49ers': 13}",4,22
+68,2,0:58,8,pass,incomplete,Broncos,2,26,14,14,"{'Broncos': 0, '49ers': 13}",0,10
+69,2,0:50,20,pass,complete,Broncos,3,26,14,37,"{'Broncos': 0, '49ers': 13}",23,11
+70,2,0:30,10,punt,downed,Broncos,4,3,37,13,"{'Broncos': 0, '49ers': 13}",51,
+71,2,0:20,38,run,rush,49ers,1,10,13,17,"{'Broncos': 0, '49ers': 13}",4,12
+73,3,15:00,8,pass,incomplete,Broncos,1,10,30,30,"{'Broncos': 0, '49ers': 13}",0,10
+74,3,14:52,52,run,rush,Broncos,2,10,30,28,"{'Broncos': 0, '49ers': 13}",-2,21
+75,3,14:00,34,pass,complete,Broncos,3,12,28,55,"{'Broncos': 0, '49ers': 13}",27,11
+76,3,13:26,8,pass,incomplete,Broncos,1,10,55,55,"{'Broncos': 0, '49ers': 13}",0,11
+77,3,13:18,5,pass,complete,Broncos,2,10,55,71,"{'Broncos': 0, '49ers': 13}",16,12
+78,3,13:13,41,run,rush,Broncos,1,10,71,69,"{'Broncos': 0, '49ers': 13}",-2,12
+79,3,12:32,32,pass,complete,Broncos,2,12,69,81,"{'Broncos': 0, '49ers': 13}",12,10
+80,3,12:00,42,run,rush,Broncos,1,10,81,82,"{'Broncos': 0, '49ers': 13}",1,22
+81,3,11:18,39,pass,complete,Broncos,2,9,82,82,"{'Broncos': 6, '49ers': 13}",18,11
+84,3,10:39,44,pass,complete,49ers,1,10,26,47,"{'Broncos': 7, '49ers': 13}",21,21
+85,3,9:55,40,pass,complete,49ers,1,10,47,60,"{'Broncos': 7, '49ers': 13}",13,12
+86,3,9:15,5,run,rush,49ers,1,10,60,63,"{'Broncos': 7, '49ers': 13}",3,11
+87,3,9:10,6,pass,incomplete,49ers,2,7,63,63,"{'Broncos': 7, '49ers': 13}",0,21
+88,3,9:04,38,pass,complete,49ers,3,7,63,67,"{'Broncos': 7, '49ers': 13}",4,11
+89,3,8:26,5,kick,missed,49ers,4,3,67,40,"{'Broncos': 7, '49ers': 13}",50,
+90,3,8:21,45,pass,complete,Broncos,1,10,40,50,"{'Broncos': 7, '49ers': 13}",10,10
+91,3,7:36,15,penalty,offense_penalty,Broncos,1,10,50,40,"{'Broncos': 7, '49ers': 13}",-10,
+92,3,7:21,37,run,rush,Broncos,1,20,40,42,"{'Broncos': 7, '49ers': 13}",2,12
+93,3,6:44,30,pass,complete,Broncos,2,18,42,56,"{'Broncos': 7, '49ers': 13}",14,12
+94,3,6:14,31,pass,complete,Broncos,3,4,56,61,"{'Broncos': 7, '49ers': 13}",5,11
+95,3,5:43,41,run,rush,Broncos,1,10,61,65,"{'Broncos': 7, '49ers': 13}",4,12
+96,3,5:02,29,pass,interception,Broncos,2,6,65,51,"{'Broncos': 7, '49ers': 13}",26,12
+97,3,4:33,33,pass,complete,49ers,1,10,51,62,"{'Broncos': 7, '49ers': 13}",11,10
+98,3,4:00,8,penalty,defense_penalty,49ers,1,10,62,67,"{'Broncos': 7, '49ers': 13}",5,
+99,3,3:52,43,run,rush,49ers,1,5,67,73,"{'Broncos': 7, '49ers': 13}",6,22
+100,3,3:09,40,run,rush,49ers,1,10,73,75,"{'Broncos': 7, '49ers': 13}",2,11
+101,3,2:29,48,run,rush,49ers,2,8,75,79,"{'Broncos': 7, '49ers': 13}",4,21
+102,3,1:41,33,pass,complete,49ers,3,4,79,82,"{'Broncos': 7, '49ers': 13}",3,11
+103,3,1:08,51,run,rush,49ers,4,1,82,86,"{'Broncos': 7, '49ers': 13}",4,12
+104,3,0:17,42,run,rush,49ers,1,10,86,89,"{'Broncos': 7, '49ers': 13}",3,22
+105,4,15:00,38,run,rush,49ers,2,7,89,93,"{'Broncos': 7, '49ers': 13}",4,12
+106,4,14:22,45,pass,fumble,49ers,3,3,93,14,"{'Broncos': 7, '49ers': 13}",-7,11
+107,4,13:37,7,pass,incomplete,Broncos,1,10,14,14,"{'Broncos': 7, '49ers': 13}",0,11
+108,4,13:30,7,pass,complete,Broncos,2,10,14,23,"{'Broncos': 7, '49ers': 13}",9,10
+109,4,13:23,30,pass,complete,Broncos,3,1,23,27,"{'Broncos': 7, '49ers': 13}",4,21
+110,4,12:53,46,run,rush,Broncos,1,10,27,29,"{'Broncos': 7, '49ers': 13}",2,13
+111,4,12:07,44,run,rush,Broncos,2,8,29,29,"{'Broncos': 7, '49ers': 13}",0,11
+112,4,11:23,32,pass,complete,Broncos,3,8,29,30,"{'Broncos': 7, '49ers': 13}",1,11
+113,4,10:51,10,punt,downed,Broncos,4,7,30,20,"{'Broncos': 7, '49ers': 13}",56,
+114,4,10:41,37,pass,complete,49ers,1,10,20,27,"{'Broncos': 7, '49ers': 13}",7,11
+115,4,10:04,44,run,rush,49ers,2,3,27,30,"{'Broncos': 7, '49ers': 13}",3,21
+116,4,9:20,30,pass,complete,49ers,1,10,30,36,"{'Broncos': 7, '49ers': 13}",6,10
+117,4,8:50,44,run,rush,49ers,2,4,36,36,"{'Broncos': 7, '49ers': 13}",0,12
+118,4,8:06,36,run,rush,49ers,3,4,36,42,"{'Broncos': 7, '49ers': 13}",6,22
+119,4,7:30,43,run,rush,49ers,1,10,42,54,"{'Broncos': 7, '49ers': 13}",12,12
+120,4,6:47,38,run,rush,49ers,1,10,54,61,"{'Broncos': 7, '49ers': 13}",7,11
+121,4,6:09,41,run,rush,49ers,2,3,61,80,"{'Broncos': 7, '49ers': 13}",19,12
+122,4,5:28,6,penalty,offense_penalty,49ers,1,10,80,70,"{'Broncos': 7, '49ers': 13}",-10,
+123,4,5:22,39,run,rush,49ers,1,20,70,77,"{'Broncos': 7, '49ers': 13}",7,12
+125,4,5:16,34,pass,complete,49ers,2,13,77,86,"{'Broncos': 7, '49ers': 13}",9,11
+127,4,5:10,37,run,rush,49ers,3,4,86,91,"{'Broncos': 7, '49ers': 13}",5,12
+129,4,5:04,39,pass,sack,49ers,1,9,91,85,"{'Broncos': 7, '49ers': 13}",-6,10
+130,4,4:25,39,run,rush,49ers,2,15,85,89,"{'Broncos': 7, '49ers': 13}",4,22
+131,4,3:46,45,run,rush,49ers,3,11,89,97,"{'Broncos': 7, '49ers': 13}",8,12
+132,4,3:01,5,kick,good,49ers,4,3,97,97,"{'Broncos': 7, '49ers': 16}",20,
+134,4,2:56,19,penalty,defense_penalty,Broncos,1,10,30,45,"{'Broncos': 7, '49ers': 16}",15,
+135,4,2:37,7,run,rush,Broncos,1,10,45,48,"{'Broncos': 7, '49ers': 16}",3,11
+136,4,2:30,19,pass,complete,Broncos,2,7,48,55,"{'Broncos': 7, '49ers': 16}",7,11
+137,4,2:11,21,pass,complete,Broncos,1,10,55,70,"{'Broncos': 7, '49ers': 16}",15,10
+138,4,2:00,8,pass,incomplete,Broncos,1,10,70,70,"{'Broncos': 7, '49ers': 16}",0,11
+139,4,1:52,18,pass,complete,Broncos,2,10,70,76,"{'Broncos': 7, '49ers': 16}",6,11
+140,4,1:34,6,pass,complete,Broncos,3,4,76,83,"{'Broncos': 7, '49ers': 16}",7,11
+141,4,1:28,5,pass,incomplete,Broncos,1,10,83,83,"{'Broncos': 7, '49ers': 16}",0,11
+142,4,1:23,6,pass,complete,Broncos,2,10,83,99,"{'Broncos': 7, '49ers': 16}",16,11
+143,4,1:17,8,pass,complete,Broncos,1,1,99,99,"{'Broncos': 13, '49ers': 16}",1,12
+146,4,1:09,40,kneel,kneel,49ers,1,10,30,29,"{'Broncos': 14, '49ers': 16}",-1,
+147,4,0:29,40,kneel,kneel,49ers,2,11,29,28,"{'Broncos': 14, '49ers': 16}",-1,

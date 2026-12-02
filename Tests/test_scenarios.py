@@ -115,6 +115,7 @@ class NewScenarios(unittest.TestCase):
         s = {t: float(i) for i, t in enumerate("ABCDEFGH")}
         self.assertEqual(scenarios.pick_team("cap_hell", s), "E")            # milieu de tableau
         self.assertEqual(scenarios.pick_team("young_qb", s), "C")            # plutôt faible
+        self.assertEqual(scenarios.pick_team("playoff_race", s), "E")        # une bonne équipe sans être favorite
 
     def test_young_qb_is_lost_if_the_qb_leaves(self):
         save = {"scenario": {"id": "young_qb", "seasons_left": 3, "titles": 0, "playoffs": 0, "done": None, "qb_id": "Q1"}, "team_index": 0, "cap": 100e6}
@@ -125,6 +126,18 @@ class NewScenarios(unittest.TestCase):
         finally:
             scenarios._still_on_team = orig
         self.assertEqual(save["scenario"]["done"], "lost")
+
+class PlayoffRace(unittest.TestCase):
+    def test_runs_one_season_from_week_8_and_is_won_by_a_playoff_berth(self):
+        info = scenarios.SCENARIOS["playoff_race"]
+        self.assertEqual((info["start_week"], info["seasons"]), (8, 1))
+        save = {"scenario": {"id": "playoff_race", "seasons_left": 1, "titles": 0, "playoffs": 0, "done": None}}
+        scenarios.after_season(save, entry("Éliminé au Wild Card"))
+        self.assertEqual(save["scenario"]["done"], "won")
+        save = {"scenario": {"id": "playoff_race", "seasons_left": 1, "titles": 0, "playoffs": 0, "done": None}}
+        scenarios.after_season(save, entry("Non qualifié"))
+        self.assertEqual(save["scenario"]["done"], "lost")
+
 
 if __name__ == "__main__":
     unittest.main()

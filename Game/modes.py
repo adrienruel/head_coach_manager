@@ -32,5 +32,25 @@ def controls_coach(save):
     return mode_of(save) in ("coach", "gm_coach")
 
 
+# Actions réservées au rôle de GM (mode Coach : le GM IA s'en charge) ou de coach (mode GM : le coach IA s'en charge)
+GM_ROUTES = {"/api/release", "/api/resign_option", "/api/coach_bid", "/api/coach_bid_cancel", "/api/coach_round", "/api/coach_finish",
+             "/api/staff_fire", "/api/staff_hire", "/api/restructure", "/api/resign_tag", "/api/resign_offer", "/api/resign_finish",
+             "/api/fa_sign", "/api/fa_bid", "/api/fa_cancel", "/api/fa_fill", "/api/fa_week", "/api/fa_finish", "/api/trade_eval",
+             "/api/trade_execute", "/api/block", "/api/swap_accept", "/api/offer_accept", "/api/roster_flag", "/api/extend",
+             "/api/draft_pick", "/api/draft_auto", "/api/draft_offer", "/api/draft_proposal", "/api/draft_sim", "/api/draft_skip",
+             "/api/draft_sim_rest", "/api/draft_finish"}
+COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/week_plan", "/api/meeting_focus", "/api/live_start", "/api/live_decide"}
+
+
+def check_route(save, path):
+    """Refuse (ValueError) une action qui relève d'un rôle que l'IA tient pour vous dans le mode de jeu choisi."""
+    if not save or save.get("phase") in (None, "setup"):
+        return
+    if path in GM_ROUTES and not controls_gm(save):
+        raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : cette action est gérée par le GM IA de votre équipe.")
+    if path in COACH_ROUTES and not controls_coach(save):
+        raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : cette action est gérée par le coach IA de votre équipe.")
+
+
 def listing():
     return [{"id": k, **v} for k, v in MODES.items()]

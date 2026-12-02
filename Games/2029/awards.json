@@ -1,0 +1,30 @@
+{
+ "MVP": {
+  "player_id": "PLY000277",
+  "name": "WIENEKE  Mendie",
+  "team": "Falcons",
+  "position": "RB",
+  "score": 804.7
+ },
+ "Meilleur attaquant": {
+  "player_id": "PLY000277",
+  "name": "WIENEKE  Mendie",
+  "team": "Falcons",
+  "position": "RB",
+  "score": 628.7
+ },
+ "Meilleur défenseur": {
+  "player_id": "PLY002216",
+  "name": "WAGGONER  Haywood",
+  "team": "Panthers",
+  "position": "LB",
+  "score": 147.0
+ },
+ "Rookie de l'année": {
+  "player_id": "PLY003808",
+  "name": "STULZ  Wilbert",
+  "team": "Packers",
+  "position": "QB",
+  "score": 321.5
+ }
+}

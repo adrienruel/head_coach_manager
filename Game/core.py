@@ -54,7 +54,10 @@ def load_save():
     for attempt in range(6):
         try:
             with open(SAVE_PATH, encoding="utf-8") as f:
-                return json.load(f)
+                save = json.load(f)
+            if save.get("match_engine"):                      # choix du moteur de match (« old » / « new »), lu par les processus de simulation
+                os.environ["FOOTBALL_ENGINE"] = save["match_engine"]
+            return save
         except (json.JSONDecodeError, PermissionError):
             if attempt == 5:
                 raise
@@ -268,7 +271,7 @@ def overview(save):
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring["player"])]["Offer"].sum() \
         if save["phase"] == "resign" else pay.get(ti, 0)
     return {
-        "team": save["team"], "year": save["year"], "phase": save["phase"], "mode": save.get("mode") or "gm_coach", "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
+        "team": save["team"], "year": save["year"], "phase": save["phase"], "mode": save.get("mode") or "gm_coach", "user_gm": save.get("user_gm"), "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
         "payroll": float(pay.get(ti, 0)), "committed": float(committed),
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),

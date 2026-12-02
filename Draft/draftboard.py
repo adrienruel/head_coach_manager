@@ -2,7 +2,7 @@ import numpy as np
 import pandas
 
 from Draft.colleges import context_effect, load_colleges
-from Teams.scouting import perceived_values, ponderate_need, team_normals, team_weights
+from Teams.scouting import _gain_noise, perceived_values, ponderate_need, team_normals, team_weights
 
 # Effet de la production universitaire sur la note d'une équipe : points de grade par écart-type
 # de production (~15 points) une fois le contexte universitaire retiré par les scouts.
@@ -47,7 +47,7 @@ def create_draftboard(team, data):
 
         bonus = production_bonus(pos, pos_df, colleges, scouts)
         grade = grade + bonus
-        potential_grade = grade + potential_gain
+        potential_grade = grade + np.maximum(potential_gain, 0) + _gain_noise(len(grade))      # jamais sous le niveau actuel
 
         rows = []
         for k, (_, row) in enumerate(pos_df.iterrows()):
@@ -62,7 +62,7 @@ def create_draftboard(team, data):
                 final_grade = (2 * g + pg) / 3
 
             if pos in ["K", "P"]:
-                final_grade -= 5
+                final_grade = final_grade * 0.78 - 2      # un K / P (même excellent) ne se prend pas avant les tours tardifs
             rows.append([row["name"], row["position"], g, pg, final_grade, team, row["player_id"]])
         frames.append(pandas.DataFrame(
             rows, columns=["Player", "Position", "Grade", "Potential Grade", "Final Grade", "Team", "player_id"]))

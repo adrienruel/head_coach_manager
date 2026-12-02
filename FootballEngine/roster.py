@@ -1,0 +1,164 @@
+"""Joueurs, coachs et équipes tels que le moteur les voit (aucune dépendance au reste du jeu hors lecture des CSV)."""
+import os
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+import pandas as pd
+
+ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "elusiveness", "carrying",
+              "stamina", "vision", "catching", "route running", "pass_block_footwork", "pass_block_strenght", "run_block_footwork",
+              "run_block_strength", "tackle", "pass_rush_technique", "pass_rush_strength", "strength", "block_shedding",
+              "man_coverage", "zone_coverage", "kick_accuracy", "kick_power"]
+OFFENSE_POS = ("QB", "RB", "WR", "TE", "OL")
+DEFENSE_POS = ("DL", "LB", "CB", "S")
+
+
+@dataclass
+class Player:
+    id: str
+    name: str
+    position: str
+    grade: float
+    a: Dict[str, float] = field(default_factory=dict)
+    # état propre à un match (copies créées par TeamSheet.fresh : le cache de la ligue n'est jamais modifié)
+    energy: float = 100.0         # baisse à chaque action jouée, remonte sur le banc
+    tired: float = 0.0            # points perdus sur tous les attributs à cause de la fatigue
+    boost: float = 0.0            # points gagnés grâce au coach de poste (teaching) et à la cohésion
+    resting: bool = False         # sur le banc jusqu'à avoir récupéré
+    out: bool = False             # blessé pendant le match
+
+    def __getitem__(self, attr):
+        return self.a.get(attr, 40.0) + self.boost - self.tired
+
+    def mix(self, **weights) -> float:
+        """Moyenne pondérée d'attributs : p.mix(speed=.4, catching=.6) (bonus de coach et fatigue inclus)."""
+        total = sum(weights.values())
+        return sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired
+
+    def copy(self) -> "Player":
+        return Player(self.id, self.name, self.position, self.grade, self.a)
+
+
+@dataclass
+class Coach:
+    name: str = "?"
+    play_calling: float = 65.0
+    gameplanning: float = 65.0
+    discipline: float = 65.0
+    run_pass: float = 50.0            # 0 = très course, 100 = très passe
+    aggressiveness: float = 50.0
+    blitz: float = 50.0               # 0 = prudent, 100 = blitz permanent
+    man_zone: float = 50.0            # 0 = zone, 100 = individuelle
+    tempo: float = 50.0
+    pass_depth: float = 50.0          # 0 = courtes, 100 = profondes
+    teaching: float = 65.0
+    team_chemistry: float = 65.0
+    scheme: str = ""
+
+
+@dataclass
+class TeamSheet:
+    name: str
+    players: Dict[str, List[Player]]                 # poste -> joueurs, du titulaire au remplaçant
+    hc: Coach = field(default_factory=Coach)
+    oc: Coach = field(default_factory=Coach)
+    dc: Coach = field(default_factory=Coach)
+    position_coaches: Dict[str, Coach] = field(default_factory=dict)      # QB RB WR TE OL DL LB DB ST
+
+    def at(self, position: str, n: int) -> List[Player]:
+        return self.players.get(position, [])[:n]
+
+    def best(self, position: str) -> Optional[Player]:
+        lst = self.players.get(position, [])
+        return lst[0] if lst else None
+
+    def fresh(self) -> "TeamSheet":
+        """Copie pour UN match : joueurs neufs (énergie pleine), bonus des coachs de poste et de la cohésion appliqués."""
+        chem = 0.15 * (self.hc.team_chemistry - 70.0) / 10.0
+        coach_pos = {"CB": "DB", "S": "DB"}
+        players = {}
+        for pos, lst in self.players.items():
+            c = self.position_coaches.get(coach_pos.get(pos, pos))
+            boost = chem + (0.35 * (c.teaching - 70.0) / 10.0 + 0.10 * (c.team_chemistry - 70.0) / 10.0 if c else 0.0)
+            players[pos] = []
+            for p in lst:
+                q = p.copy()
+                q.boost = boost
+                players[pos].append(q)
+        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches)
+
+    def rating(self) -> float:
+        """Note moyenne des titulaires (indicateur pour les tests d'équilibrage)."""
+        count = {"QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
+        grades = [p.grade for pos, n in count.items() for p in self.at(pos, n)]
+        return sum(grades) / max(1, len(grades))
+
+
+def _player(row) -> Player:
+    attrs = {}
+    for k in ATTRIBUTES:
+        v = row.get(k)
+        if v is not None and not pd.isna(v):
+            attrs[k] = float(v)
+    return Player(str(row["player_id"]), str(row["name"]), str(row["position"]), float(row["grade"]), attrs)
+
+
+def _coach(row) -> Coach:
+    def val(key, default):
+        v = row.get(key)
+        return default if v is None or pd.isna(v) else float(v)
+    scheme = row.get("scheme")
+    return Coach(str(row.get("name", "?")), val("play_calling", 65), val("gameplanning", 65), val("discipline", 65), val("run_pass", 50),
+                 val("aggressiveness", 50), val("blitz", 50), val("man_zone", 50), val("tempo", 50), val("pass_depth", 50),
+                 val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme))
+
+
+def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None) -> TeamSheet:
+    """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
+    order = {}
+    if depth is not None and len(depth) and "team" in depth.columns:
+        for pos, g in depth[depth["team"] == name].groupby("position"):
+            order[pos] = {pid: i for i, pid in enumerate(g.sort_values("rank")["player_id"])}
+    players = {}
+    for pos, g in roster.groupby("position"):
+        g = g.sort_values("grade", ascending=False)
+        if pos in order:
+            g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade"], ascending=[True, False])
+        players[pos] = [_player(r) for r in g.to_dict("records")]
+    coaches = coaches or {}
+    extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
+    return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
+
+
+_LEAGUE = {"key": None, "teams": {}}
+
+
+def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coaches", depth_path="Rosters/depth_chart.csv") -> TeamSheet:
+    """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
+    mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
+    key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")))
+    if _LEAGUE["key"] != key:
+        from Players import spread
+        frame = spread.engine_frame(pd.read_csv(roster_path))                  # même échelle de notes que l'ancien moteur
+        depth = pd.read_csv(depth_path) if os.path.exists(depth_path) else None
+        team_col = "Team"
+        coaches = _load_coaches(coaches_dir)
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t)) for t, g in frame.groupby(team_col)}
+        _LEAGUE["key"] = key
+    return _LEAGUE["teams"][name]
+
+
+def clear_cache():
+    _LEAGUE.update(key=None, teams={})
+
+
+def _load_coaches(folder) -> Dict[str, Dict[str, Coach]]:
+    out: Dict[str, Dict[str, Coach]] = {}
+    path_t, path_c = os.path.join(folder, "team_coaches.csv"), os.path.join(folder, "coaches.csv")
+    if not (os.path.exists(path_t) and os.path.exists(path_c)):
+        return out
+    tc, cc = pd.read_csv(path_t), pd.read_csv(path_c).drop_duplicates("coach_id").set_index("coach_id")
+    for r in tc[tc["Position"].isin(["HC", "OC", "DC", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST"])].itertuples():
+        if r.Coach in cc.index:
+            out.setdefault(r.Team, {})[r.Position] = _coach(cc.loc[r.Coach].to_dict() | {"name": cc.loc[r.Coach].get("name", "?")})
+    return out

@@ -15,6 +15,8 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
+from Game import gameweek, live_match, stats_view
+
 from Game import engine
 
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -66,6 +68,11 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new"))},
+    "/api/meeting": lambda s, q: gameweek.meeting(s),
+    "/api/live": lambda s, q: live_match.state(s),
+    "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None),
+    "/api/stats": lambda s, q: stats_view.league_stats((q.get("year") or [None])[0], (q.get("team") or [None])[0] or None),
     "/api/player": lambda s, q: engine.player_detail(s, q["id"][0]),
     "/api/resign": lambda s, q: engine.resign_candidates(s),
     "/api/fa": lambda s, q: engine.free_agents(s, (q.get("pos") or [None])[0] or None, (q.get("q") or [None])[0] or None),
@@ -74,6 +81,7 @@ GET = {
     "/api/teams": lambda s, q: engine.teams_info()["Team"].tolist(),
     "/api/coach_market": lambda s, q: engine.coach_hiring.state(s),
     "/api/coach_market_candidates": lambda s, q: engine.coach_hiring.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
+    "/api/gm_requests": lambda s, q: engine.gm_requests.view(s),
     "/api/staff": lambda s, q: engine.staff.staff_view(s),
     "/api/staff_candidates": lambda s, q: engine.staff.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
     "/api/league_block": lambda s, q: engine.league_block(s),
@@ -100,6 +108,16 @@ def post_new_game(s, b):
     return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode")))
 
 
+def set_match_engine(engine_name):
+    if engine_name not in ("old", "new"):
+        raise ValueError("Moteur inconnu.")
+    save = engine.load_save()
+    save["match_engine"] = engine_name
+    engine.write_save(save)
+    os.environ["FOOTBALL_ENGINE"] = engine_name
+    return {"engine": engine_name}
+
+
 def post_resign_finish(s, b):
     return _job("Fin des re-signatures", lambda p: (p("Les équipes IA re-signent leurs joueurs..."), engine.finish_resign(engine.load_save())))
 
@@ -119,6 +137,7 @@ def post_draft_finish(s, b):
 
 
 def post_sim_season(s, b):
+    live_match.guard()
     return _job("Saison", lambda p: engine.play_season(engine.load_save(), p))
 
 
@@ -127,11 +146,18 @@ def post_season_start(s, b):
 
 
 def post_season_sim(s, b):
+    live_match.guard()
     return _job("Simulation", lambda p: engine.sim_weeks(engine.load_save(), b.get("weeks", 1), p))
 
 
 def post_season_playoffs(s, b):
+    live_match.guard()
     return _job("Playoffs", lambda p: engine.sim_playoffs(engine.load_save(), p))
+
+
+def post_playoff_round(s, b):
+    live_match.guard()
+    return _job("Ronde de playoffs", lambda p: engine.sim_playoffs(engine.load_save(), p, one_round=True))
 
 
 def post_next_year(s, b):
@@ -161,6 +187,7 @@ POST = {
     "/api/coach_finish": lambda s, b: engine.coach_hiring.finish_market(s),
     "/api/staff_fire": lambda s, b: engine.staff.fire_coach(s, b["role"]),
     "/api/staff_hire": lambda s, b: engine.staff.hire_coach(s, b["role"], b["coach_id"], b["years"]),
+    "/api/gm_request": lambda s, b: engine.gm_requests.set_request(s, b["kind"], b["value"], b.get("on", True)),
     "/api/week_plan": lambda s, b: engine.set_week_plan(s, b["practice"], b["plan"]),
     "/api/restructure": lambda s, b: engine.restructure_contract(s, b["player_id"]),
     "/api/resign_tag": lambda s, b: engine.tag_player(s, b["player_id"]),
@@ -194,8 +221,14 @@ POST = {
     "/api/auto_fix_roster": lambda s, b: engine.auto_fix_roster(s) or {"ok": True},
     "/api/sim_season": post_sim_season,
     "/api/season_start": post_season_start,
+    "/api/meeting_focus": lambda s, b: gameweek.set_focus(s, b.get("offense", []), b.get("defense", [])),
+    "/api/live_start": lambda s, b: live_match.start(s),
+    "/api/live_decide": lambda s, b: live_match.decide(s, b),
+    "/api/live_close": lambda s, b: live_match.close(s),
+    "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/season_sim": post_season_sim,
     "/api/season_playoffs": post_season_playoffs,
+    "/api/playoff_round": post_playoff_round,
     "/api/next_year": post_next_year,
     "/api/reset": post_reset,
 }
@@ -226,6 +259,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(409, {"error": "Une tâche est en cours : " + engine.JOB["message"]})
             with engine._lock:
                 save = engine.load_save() if url.path != "/api/job" else None       # /api/job n'a pas besoin de la sauvegarde
+                if table is POST:
+                    engine.modes.check_route(save, url.path)
                 result = route(save, body if table is POST else parse_qs(url.query))
             self._send(200, result)
         except Exception as e:  # noqa: BLE001

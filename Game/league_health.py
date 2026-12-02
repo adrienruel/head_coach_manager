@@ -167,6 +167,7 @@ if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sys.path.insert(0, os.getcwd())
     from Game import core, headless
+    headless.install_retrying_writes()
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
     first = core.last_played_season() + 1
     headless.play_offseason(first)

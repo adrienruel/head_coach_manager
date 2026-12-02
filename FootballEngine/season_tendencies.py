@@ -1,0 +1,66 @@
+"""
+Tendances de la saison, équipe par équipe : ce que chaque équipe a fait (attaque par situation, couvertures, blitz). Le fichier
+Games/<année>/tendencies.json est mis à jour après chaque semaine ; le moteur s'en sert comme scouting préalable (Game(history=...)).
+"""
+import json
+import os
+from collections import Counter, defaultdict
+
+
+def path(year):
+    return f"Games/{year}/tendencies.json"
+
+
+def bucket(down: int, distance: int) -> str:
+    d = "short" if distance <= 3 else "medium" if distance <= 7 else "long"
+    return f"{down}-{d}"
+
+
+def from_events(events, into=None):
+    """Ajoute les compteurs des événements d'un match (dicts) à `into` {équipe: {off, cov, blitz}}."""
+    out = into if into is not None else {}
+    for e in events:
+        if e["type"] not in ("run", "pass", "sack"):
+            continue
+        s = e["situation"]
+        off, dfn = out.setdefault(s["offense"], {"off": {}, "cov": {}, "blitz": {}}), out.setdefault(s["defense"], {"off": {}, "cov": {}, "blitz": {}})
+        kind = "pass" if e["type"] in ("pass", "sack") or e.get("result") == "scramble" else "run"
+        key = f"{bucket(s['down'], s['distance'])}|{kind}"
+        off["off"][key] = off["off"].get(key, 0) + 1
+        call = e.get("defense_call") or {}
+        if call.get("coverage"):
+            from FootballEngine.playbook import COVERAGES
+            fam = COVERAGES[call["coverage"]].family
+            for k in (fam, call["coverage"]):
+                dfn["cov"][k] = dfn["cov"].get(k, 0) + 1
+            bk = f"{s['down']}|{int(call.get('blitz', 'none') != 'none')}"
+            dfn["blitz"][bk] = dfn["blitz"].get(bk, 0) + 1
+    return out
+
+
+def load(year):
+    p = path(year)
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def update(year, game_ids):
+    """Ajoute les matchs `game_ids` (leurs fichiers d'événements) aux tendances de la saison. Retourne le nombre de matchs lus."""
+    data = load(year)
+    n = 0
+    for gid in game_ids:
+        p = f"Games/{year}/GameLogs/{gid}_events.json"
+        if not os.path.exists(p):
+            continue
+        with open(p, encoding="utf-8") as f:
+            from_events(json.load(f), data)
+        n += 1
+    if n:
+        os.makedirs(os.path.dirname(path(year)), exist_ok=True)
+        tmp = path(year) + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, path(year))
+    return n

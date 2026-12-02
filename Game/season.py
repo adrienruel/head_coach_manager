@@ -69,7 +69,10 @@ def enforce_cap(save, team_index, max_releases=25):
 
 
 def auto_fix_roster(save):
-    """Complète les postes manquants avec les meilleurs agents libres, puis coupe jusqu'à 53 joueurs."""
+    """
+    Complète les postes manquants avec les meilleurs agents libres, coupe jusqu'à 53 joueurs et ramène la masse salariale sous le plafond.
+    Les coupes pour le plafond peuvent vider un poste et les remplaçants coûtent un minimum : on recommence jusqu'à 3 fois.
+    """
     import Rosters.rosters_functions as rf
     rf.create_full_table()
     rf.fill_roster(save["team"])
@@ -77,9 +80,12 @@ def auto_fix_roster(save):
     flagged = sum(1 for p, f in load_flags().items() if f in roster_flags.FLAGS and p in mine_ids)         # seulement vos joueurs IR / PS
     if roster_issues(save)["size"] > ROSTER_LIMIT:
         rf.roster_cuts(ROSTER_LIMIT + flagged, save["team"])     # les joueurs sur l'IR / à l'entraînement ne comptent pas dans les 53
-    enforce_cap(save, save["team_index"])
-    rf.create_full_table()
-    rf.fill_roster(save["team"])                           # les coupes pour le plafond peuvent avoir vidé un poste
+    for _ in range(3):
+        enforce_cap(save, save["team_index"])
+        rf.create_full_table()
+        rf.fill_roster(save["team"])                           # les coupes pour le plafond peuvent avoir vidé un poste
+        if not roster_issues(save)["issues"]:
+            break
 
 
 def _prepare_season(save, progress):
@@ -245,6 +251,19 @@ def _collect_week_stats(save, week, game_ids):
     return week_stats
 
 
+def _match_injuries(year, game_ids):
+    """Joueurs blessés pendant les matchs de la semaine (fichiers du nouveau moteur) ; None si aucun match n'a été joué avec lui."""
+    import json
+    found, hurt = False, set()
+    for gid in game_ids:
+        path = f"Games/{year}/GameLogs/{gid}_injuries.json"
+        if os.path.exists(path):
+            found = True
+            with open(path, encoding="utf-8") as f:
+                hurt.update(i["player_id"] for i in json.load(f))
+    return hurt if found else None
+
+
 def _after_week(save, week, rows, game_ids=()):
     """Statistiques, forme, blessures, prix de prolongation et prolongations des équipes IA après une semaine de matchs."""
     ratings = pd.read_csv("Players/all_players_ratings.csv")
@@ -268,7 +287,11 @@ def _after_week(save, week, rows, game_ids=()):
     if save.get("team") and save.get("week_plan") and modes.controls_coach(save):
         staff = dict(staff or {})
         staff[save["team"]] = coaching.with_week_plan(staff.get(save["team"]), save["week_plan"])      # plan de match et entraînements
-    status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff)
+    from FootballEngine import season_tendencies
+    match_injuries = _match_injuries(save["year"], game_ids)         # blessures survenues pendant les matchs (nouveau moteur) ou None
+    season_tendencies.update(save["year"], game_ids)                  # scouting de la saison : tendances de chaque équipe
+    status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
+                                      game_injuries=match_injuries)
     save.setdefault("injuries", []).extend({"week": week, **i} for i in injuries)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
@@ -319,11 +342,13 @@ def _ai_extensions(save, players, status, rng):
     ct = pd.read_csv("Rosters/contracts.csv")
     payroll = ct.groupby("Team")["Offer"].sum().to_dict()
     caps = team_caps(save)
+    from Game import gm
+    neg_factors = gm.negotiation_factors()
     by_id = players.set_index("player_id")
     for pid in chosen:
         ti = int(by_id.loc[pid, "team"])
         old = float(ct[ct["Player"] == pid]["Offer"].iloc[0]) if (ct["Player"] == pid).any() else 0.0
-        new = float(asks[pid]) * rng.uniform(0.97, 1.05)
+        new = float(asks[pid]) * rng.uniform(0.97, 1.05) * neg_factors.get(by_id.loc[pid, "team_name"], 1.0)   # le GM négocie la prolongation
         if payroll.get(ti, 0) - old + new > caps[teams_info()["Team"].tolist()[ti]]:
             continue
         years = PS.extension_years(int(by_id.loc[pid, "age"]), rng)
@@ -390,19 +415,28 @@ def sim_weeks(save, weeks, progress):
         write_save(save)
 
 
-def sim_playoffs(save, progress):
+def sim_playoffs(save, progress, one_round=False):
+    """Joue les playoffs (ou seulement la prochaine ronde) ; après le Super Bowl : trophées, verdict du propriétaire, fin de saison."""
     import Games.play_season as ps
     if not save.get("regular_done"):
         raise ValueError("Terminez d'abord la saison régulière.")
     year = save["year"]
-    for label, fn in (("Wild card", ps.play_wildcard_round), ("Divisional", ps.play_divisional_round),
-                      ("Finales de conférence", ps.play_conference_championships), ("Super Bowl", ps.play_super_bowl)):
+    rounds = {"wildcard": ps.play_wildcard_round, "divisional": ps.play_divisional_round,
+              "conference": ps.play_conference_championships, "super_bowl": ps.play_super_bowl}
+    while True:
+        nxt = ps.next_playoff_round(year)
+        if nxt is None:
+            break
+        key, label, _ = nxt
         progress(f"Playoffs : {label}...")
-        fn(year)
-    compute_awards(save)
-    evaluate_owner(save)
-    save["phase"] = "season_done"
-    write_save(save)
+        rounds[key](year)
+        if one_round:
+            break
+    if ps.next_playoff_round(year) is None:
+        compute_awards(save)
+        evaluate_owner(save)
+        save["phase"] = "season_done"
+        write_save(save)
 
 
 def set_week_plan(save, practice, plan):
@@ -462,7 +496,8 @@ def extend_player(save, player_id, salary, years):
     status = PS.ensure(load_status(), ratings, [player_id])
     st = status[status["player_id"] == player_id].iloc[0]
     ask = float(market(save, ratings)[player_id])
-    ok, why = PS.extension_decision(ask, salary, bool(st["refuses_extension"]))
+    from Game import gm as gm_mod
+    ok, why = PS.extension_decision(ask * gm_mod.user_negotiation_factor(save), salary, bool(st["refuses_extension"]))
     if not ok:
         return {"accepted": False, "ask": ask, "reason": f"Le joueur {why}."}
     old = float(ct[ct["Player"] == player_id]["Offer"].sum())
@@ -535,16 +570,18 @@ def evaluate_owner(save):
         staff_pay = float(tcs[tcs["Team"] == team]["salary"].sum()) if "salary" in tcs.columns else 0.0
     money = career.season_finances(cap, fin["popularity"], stage, payroll, staff_pay)
     fin.update({k: round(v) for k, v in money.items()})
-    after = career.update_patience(before, wins, expected, stage)
-    after = float(np.clip(after + career.finance_delta(money["profit"], cap) + career.popularity_delta(fin["popularity"]), 0.0, 100.0))
+    from Game import modes, scenarios
+    sc_before = (save.get("scenario") or {}).get("done")
+    scenarios.after_season(save, {"stage": stage})
+    sc_after = (save.get("scenario") or {}).get("done")
+    result = sc_after if sc_before is None and sc_after in ("won", "lost") else None           # l'objectif vient d'être atteint ou manqué
+    after, detail = career.season_patience(before, wins, expected, stage, modes.mode_of(save), money["profit"], cap, fin["popularity"], result)
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),
-             "popularity": round(fin["popularity"]), "profit": fin["profit"]}
+             "popularity": round(fin["popularity"]), "profit": fin["profit"], "detail": detail, "scenario_result": result}
     save["patience"] = after
     save.setdefault("career", []).append(entry)
     save["fired"] = career.is_fired(after)
-    from Game import scenarios
-    scenarios.after_season(save, entry)
     if save["fired"]:
         rng = np.random.default_rng(zlib.crc32(f"jobs-{year}".encode()))
         save["job_offers"] = career.job_offers(standings["Wins"].to_dict(), team, rng)
@@ -612,7 +649,7 @@ def season_progress(save):
 
 
 def season_summary(save):
-    from Game import scenarios
+    from Game import modes as modes_mod, scenarios
     year = save["year"]
     base = f"Games/{year}"
     if save.get("phase") == "season":
@@ -646,7 +683,8 @@ def season_summary(save):
             "owner": {"expected": save.get("owner_expected"), "patience": round(save.get("patience", career.START_PATIENCE)),
                       "verdict": career.verdict(save.get("patience", career.START_PATIENCE)), "fired": bool(save.get("fired")),
                       "job_offers": save.get("job_offers", []), "history": save.get("career", []),
-                      "summary": career.career_summary(save.get("career", [])), "finance": save.get("finance")},
+                      "summary": career.career_summary(save.get("career", [])), "finance": save.get("finance"),
+                      "mode": modes_mod.mode_of(save), "objective": career.MODE_OBJECTIVES[modes_mod.mode_of(save)]},
             "scenario": scenarios.progress_view(save), "made_playoffs": any(r["Team"] == team for r in seeding)}
 
 

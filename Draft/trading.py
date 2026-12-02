@@ -157,8 +157,16 @@ def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE):
     return best
 
 
+def _tolerance(base, skills, team):
+    """Marge de perte qu'une équipe accepte : un GM talentueux en échanges (Teams/gm_model.py) en accepte moins, un GM faible davantage."""
+    if not skills or team not in skills:
+        return base
+    from Teams.gm_model import trade_scale
+    return base / trade_scale(skills[team])
+
+
 def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_counts=None, year=None,
-               excluded_buyers=(), rng=None):
+               excluded_buyers=(), rng=None, skills=None):
     """
     Meilleure offre pour le pick `selection` détenu par `seller`, ou None.
     draft_capital : colonnes Team, Round, Year, Owner, Pick, Value ; philosophy : index = équipe ;
@@ -182,14 +190,15 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
     asking = base * (1 + (8 - rnd) * EARLY_ROUND_BONUS) * hold_multiplier(seller_phil) * (1 + gaps.get(seller, 0) / 100)
     seller_gain = acquire_multiplier(seller_phil)
     tol = ROUND_TOLERANCE.get(int(rnd), max(ROUND_TOLERANCE.values()))
+    seller_tol = min(0.9, _tolerance(tol, skills, seller))
 
     best, best_idx = None, None
     for buyer in philosophy.index:
         if buyer == seller or buyer in excluded_buyers or trade_counts.get(buyer, 0) >= MAX_TRADES_PER_TEAM:
             continue
         buyer_phil = philosophy.loc[buyer]
-        willingness = base * acquire_multiplier(buyer_phil) * (1 + gaps.get(buyer, 0) / 100) * (1 + tol) + ABSOLUTE_SLACK
-        low = max(0.0, asking / seller_gain * (1 - tol) - ABSOLUTE_SLACK)   # valeur brute minimale pour que le vendeur y trouve son compte
+        willingness = base * acquire_multiplier(buyer_phil) * (1 + gaps.get(buyer, 0) / 100) * (1 + _tolerance(tol, skills, buyer)) + ABSOLUTE_SLACK
+        low = max(0.0, asking / seller_gain * (1 - seller_tol) - ABSOLUTE_SLACK)   # valeur brute minimale pour que le vendeur y trouve son compte
         if willingness <= low:
             continue
         positions = owner_positions.get(buyer)

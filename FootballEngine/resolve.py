@@ -1,0 +1,408 @@
+"""
+Résolution des actions. Tout se calcule en « points de notes » (échelle ~0-100) : écarts entre joueurs, adéquation jeu / couverture,
+tags, coachs, puis un aléatoire. Les constantes d'équilibrage sont dans Tuning (réglées par FootballEngine.balance).
+"""
+import math
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+from FootballEngine import rotation
+from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
+                                     OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
+                                     BLITZ_PROTECT_VS_BLITZ, defense_tag_points, offense_tag_points)
+from FootballEngine.roster import Player, TeamSheet
+
+
+class Tuning:
+    # --- course
+    RUN_CENTER = 0.0           # recentrage de l'écart moyen d'une course
+    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.0, 0.16, 2.6
+    STUFF_BASE, STUFF_SLOPE = 0.14, -0.010
+    EXPLOSIVE_BASE, EXPLOSIVE_SLOPE = 0.045, 0.003
+    FUMBLE_RATE = 0.008
+    # --- protection / pression : chaque rusher affronte un bloqueur ; la pression arrive dès qu'un duel est perdu à temps
+    PRESS_CENTER = 0.0
+    PAIR_BASE, PAIR_SLOPE = 0.10, 0.0035
+    UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
+    PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
+    DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
+    SACK_BASE, SACK_SLOPE = 0.21, 0.006
+    SCRAMBLE_BASE = 0.07
+    # --- passe
+    COMP_BASE = {"short": 0.715, "intermediate": 0.57, "deep": 0.35}
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.006, 0.10
+    AIR = {"short": (3.3, 2.4, -2, 11), "intermediate": (10.0, 3.2, 5, 20), "deep": (23.0, 7.0, 13, 50)}
+    YAC = {"short": 3.0, "intermediate": 2.45, "deep": 1.4}
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.085, 0.004, 0.03
+    DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
+    OPEN_NOISE = 5.0
+    # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
+    COACH_POINTS = 0.6
+
+
+def clip(x, lo, hi):
+    return lo if x < lo else hi if x > hi else x
+
+
+def coach_points(quality: float) -> float:
+    return Tuning.COACH_POINTS * (quality - 70.0) / 10.0
+
+
+# ----------------------------------------------------------------------------- unités sur le terrain
+@dataclass
+class OffUnit:
+    personnel: OffPersonnel
+    qb: Player
+    rbs: List[Player]
+    wrs: List[Player]
+    tes: List[Player]
+    ol: List[Player]
+
+    def everyone(self):
+        return [self.qb] + self.rbs + self.wrs + self.tes + self.ol
+
+
+@dataclass
+class DefUnit:
+    personnel: DefPersonnel
+    dl: List[Player]
+    lb: List[Player]
+    cb: List[Player]
+    s: List[Player]
+
+    def everyone(self):
+        return self.dl + self.lb + self.cb + self.s
+
+
+def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str] = None, distance: int = 10) -> OffUnit:
+    """Les 11 joueurs de l'attaque : titulaires reposés d'abord ; le RB s'adapte à la situation (3e option à la passe, puissance au sneak)."""
+    used: set = set()
+    qb = rotation.select(team, "QB", 1, used, ("RB", "WR", "TE"))            # plus aucun QB valide : un joueur de champ prend le ballon
+    ol = rotation.select(team, "OL", 5, used, ("TE", "DL"))
+    back_key = None
+    if kind == "pass" and distance >= 6:
+        back_key = lambda p: p.mix(catching=.4, route__running=.3, pass_block_footwork=.3)          # noqa: E731
+    elif kind == "run" and distance <= 2:
+        back_key = lambda p: p.mix(trucking=.5, strength=.2, carrying=.3)                           # noqa: E731
+    rbs = rotation.select(team, "RB", personnel.rb, used, ("WR", "TE"), back_key)
+    tes = rotation.select(team, "TE", personnel.te, used, ("OL", "WR"))
+    wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
+    if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
+        qb = [next(iter(team.players.get("QB") or team.players.get("WR") or team.players[next(iter(team.players))]))]
+    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol)
+
+
+def build_def_unit(team: TeamSheet, personnel: DefPersonnel, p_pass: float = 0.5) -> DefUnit:
+    """Défense : la rotation de la ligne dépend de la probabilité de passe estimée (rushers à la passe, bouchons à la course)."""
+    used: set = set()
+    if p_pass >= 0.65:
+        dl_key = lambda p: p.mix(pass_rush_technique=.55, pass_rush_strength=.45)                  # noqa: E731
+    elif p_pass <= 0.35:
+        dl_key = lambda p: p.mix(block_shedding=.5, strength=.3, tackle=.2)                        # noqa: E731
+    else:
+        dl_key = None
+    dl = rotation.select(team, "DL", personnel.dl, used, ("LB",), dl_key)
+    lb = rotation.select(team, "LB", personnel.lb, used, ("DL", "S"))
+    cb = rotation.select(team, "CB", personnel.cb, used, ("S",))
+    s = rotation.select(team, "S", personnel.s, used, ("CB", "LB"))
+    return DefUnit(personnel, dl, lb, cb, s)
+
+
+def _avg(values) -> float:
+    values = list(values)
+    return sum(values) / len(values) if values else 60.0
+
+
+def _duel(off_p: Optional[Player], def_p: Optional[Player], edge: float) -> Dict:
+    return {"offense": off_p.name if off_p else None, "defense": def_p.name if def_p else None, "edge": round(edge, 1)}
+
+
+# ----------------------------------------------------------------------------- course
+@dataclass
+class RunResult:
+    yards: int
+    carrier: Player
+    tackler: Optional[Player]
+    fumble_lost: bool = False
+    flags: List[str] = field(default_factory=list)
+    matchups: Dict = field(default_factory=dict)
+
+
+def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], List[Player]]:
+    ol, dl = off.ol, dfn.dl
+    blockers = {"left": ol[0:2], "center": ol[1:4], "right": ol[3:5]}[side]
+    n = len(dl)
+    half = max(1, n // 2)
+    front = {"left": dl[:half], "center": dl[max(0, n // 2 - 1):n // 2 + 1], "right": dl[n - half:]}[side]
+    return blockers or ol, front or dl
+
+
+def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng,
+                plan_off: float = 0.0, plan_def: float = 0.0, formation: Optional[str] = None, blitz: bool = False) -> RunResult:
+    inside = play.gap == "inside"
+    blockers, front = _run_groups(off, dfn, play.side)
+    block_of = (lambda p: p.mix(run_block_strength=.55, run_block_footwork=.45)) if inside else (lambda p: p.mix(run_block_footwork=.6, run_block_strength=.4))
+    shed_of = (lambda p: p.mix(block_shedding=.5, strength=.3, tackle=.2)) if inside else (lambda p: p.mix(block_shedding=.4, tackle=.25, speed=.35))
+    pairs = [(b, front[i % len(front)]) for i, b in enumerate(blockers)]          # point d'attaque : chaque bloqueur contre son défenseur
+    pair_edges = [block_of(b) - shed_of(d) for b, d in pairs]
+    front_edge = _avg(pair_edges)
+    block = _avg(block_of(b) for b in blockers)
+    lb = _avg(p.mix(tackle=.4, block_shedding=.25, awareness=.2, speed=.15) if inside else p.mix(speed=.3, tackle=.3, awareness=.2, block_shedding=.2)
+              for p in dfn.lb) if dfn.lb else _avg(shed_of(d) for d in front)
+    carrier = off.qb if play.carrier == "QB" else (off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb))
+    if play.carrier == "QB":
+        runner = carrier.mix(trucking=.5, carrying=.3, awareness=.2)
+    else:
+        runner = carrier.mix(vision=.3, trucking=.25, elusiveness=.2, speed=.15, carrying=.1) if inside else carrier.mix(speed=.35, elusiveness=.3, vision=.2, trucking=.15)
+    tackling = _avg(p.mix(tackle=.6, awareness=.2, speed=.2) for p in dfn.lb + dfn.s)
+    box = len(dfn.dl) + len(dfn.lb) + sum(1 for _ in dfn.s) * cov.run_support
+    personnel_bonus = 1.5 * (off.personnel.te + off.personnel.rb - 2)
+    fit = play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + play.bonus
+    if formation:
+        fit += FORMATIONS[formation]["run"].get("draw" if play.id == "draw" else play.gap, 0.0)
+    edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + 0.4 * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
+            + coach_points(oc_quality) - coach_points(dc_quality)
+            - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit)
+    worst = min(pair_edges)
+    p_stuff = clip(Tuning.STUFF_BASE + Tuning.STUFF_SLOPE * edge + 0.004 * max(0.0, -worst - 8.0), 0.03, 0.4)     # un bloqueur battu : perte probable
+    flags: List[str] = []
+    if rng.random() < p_stuff:
+        yards = -rng.choice((0, 1, 1, 2, 2, 3))
+        if worst < -8:
+            flags.append("blocker_beaten")
+    else:
+        yards = max(0.0, rng.gauss(Tuning.RUN_MEAN + Tuning.RUN_SLOPE * edge, Tuning.RUN_SD))
+        p_big = clip(Tuning.EXPLOSIVE_BASE + Tuning.EXPLOSIVE_SLOPE * edge + 0.0008 * (carrier["speed"] - 85), 0.005, 0.2)
+        if rng.random() < p_big and not play.max_yards:
+            yards += 8 + rng.expovariate(1 / 10)
+            flags.append("explosive")
+    if play.max_yards:
+        yards = min(yards, play.max_yards)
+    yards = int(round(yards))
+    tackler_pool = dfn.lb + dfn.s + dfn.dl
+    weights = [max(1.0, p["tackle"]) ** 2 * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
+    tackler = rng.choices(tackler_pool, weights)[0] if tackler_pool else None
+    lost = rng.random() < Tuning.FUMBLE_RATE * (1 + (80 - carrier["carrying"]) / 200)
+    best, bad = max(zip(pairs, pair_edges), key=lambda x: x[1]), min(zip(pairs, pair_edges), key=lambda x: x[1])
+    duels = [_duel(best[0][0], best[0][1], best[1]), _duel(bad[0][0], bad[0][1], bad[1])]
+    return RunResult(yards, carrier, tackler, lost, flags, {"edge": round(edge, 2), "block": round(block, 1), "front": round(front_edge, 1),
+                                                          "runner": round(runner, 1), "duels": duels})
+
+
+# ----------------------------------------------------------------------------- passe
+@dataclass
+class PassResult:
+    kind: str                      # complete, incomplete, interception, sack, scramble, throwaway
+    yards: int
+    qb: Player
+    target: Optional[Player] = None
+    defender: Optional[Player] = None
+    flags: List[str] = field(default_factory=list)
+    reads: List[Dict] = field(default_factory=list)
+    matchups: Dict = field(default_factory=dict)
+    fumble_lost: bool = False
+    dpi: bool = False
+    air_yards: int = 0
+    return_yards: int = 0
+
+
+def _receiver_skill(p: Player, depth: str) -> float:
+    if depth == "short":
+        return p.mix(route__running=.35, catching=.25, elusiveness=.2, speed=.2)
+    if depth == "intermediate":
+        return p.mix(route__running=.4, catching=.25, speed=.2, size=.15)
+    return p.mix(speed=.45, route__running=.25, catching=.15, size=.15)
+
+
+def _man_defender(dfn: DefUnit, target: Player, off: OffUnit) -> Optional[Player]:
+    if target in off.wrs:
+        i = off.wrs.index(target)
+        pool = dfn.cb + dfn.s
+        return pool[i] if i < len(pool) else (pool[-1] if pool else None)
+    pool = dfn.lb + dfn.s
+    if target in off.tes:
+        return pool[0] if pool else None
+    return pool[-1] if pool else None
+
+
+def _zone_unit(dfn: DefUnit, depth: str) -> List[Player]:
+    if depth == "short":
+        unit = dfn.lb + dfn.cb[2:]
+    elif depth == "intermediate":
+        unit = dfn.lb + dfn.s
+    else:
+        unit = dfn.s + dfn.cb[:2]
+    return unit or dfn.everyone()
+
+
+def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Optional[Player]:
+    """Le défenseur responsable de la zone où se trouve le receveur (court : corners / linebackers ; profond : safeties / corners)."""
+    i = off.wrs.index(target) if target in off.wrs else (len(off.wrs) + off.tes.index(target) if target in off.tes else len(off.wrs) + 1)
+    pools = {"short": (dfn.cb + dfn.lb) if target in off.wrs else (dfn.lb or dfn.s), "intermediate": (dfn.lb + dfn.s) or dfn.cb,
+             "deep": (dfn.s + dfn.cb) or dfn.lb}
+    pool = pools[depth]
+    return pool[i % len(pool)] if pool else None
+
+
+def _targets(off: OffUnit, concept: PassConcept) -> List[Player]:
+    pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
+    out: List[Player] = []
+    for pos, rank in concept.reads:
+        pool = pools.get(pos, [])
+        if rank < len(pool) and pool[rank] not in out:
+            out.append(pool[rank])
+    for pool in (off.wrs, off.tes, off.rbs):                 # complète si la formation n'a pas le joueur prévu
+        for p in pool:
+            if p not in out:
+                out.append(p)
+    return out
+
+
+def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags,
+                 oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
+                 plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
+                 formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0) -> PassResult:
+    qb = off.qb
+    depth = concept.depth
+    aware = qb["awareness"]
+    protect = off_tag == "blitz_beater"
+    # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
+    rushers = list(dfn.dl)
+    if blitz.extra_rushers:
+        pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
+        rushers += pool[:blitz.extra_rushers]
+    common = (cov.pressure + coach_points(dc_quality) - coach_points(oc_quality) + plan_pressure - Tuning.PRESS_CENTER
+              + (FORMATIONS[formation]["pressure"] if formation else 0.0) + (1.5 if def_tags and def_tags[0] == "pass" else 0.0))
+    if protect:
+        common -= BLITZ_PROTECT_BONUS
+    helpers = off.rbs[:1] + off.tes[:1] if protect else []
+    block_values = [p.mix(pass_block_footwork=.5, pass_block_strenght=.5) for p in off.ol]
+    pairs = []
+    for j, r in enumerate(rushers):
+        if j < len(off.ol):
+            b, bv = off.ol[j], block_values[j]
+        elif helpers:
+            b, bv = helpers.pop(0), Tuning.PICKED_UP_VALUE
+        else:
+            b, bv = None, Tuning.UNBLOCKED_VALUE
+        rv = r.mix(pass_rush_technique=.55, pass_rush_strength=.45)
+        pairs.append((r, b, rv - bv + common))
+    time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0)
+    wins = [clip((Tuning.PAIR_BASE + Tuning.PAIR_SLOPE * d) * time_factor, 0.005, 0.5) for _, _, d in pairs]
+    p_press = 1.0
+    for w in wins:
+        p_press *= 1.0 - w
+    p_press = 1.0 - p_press
+    pressured = rng.random() < p_press
+    prot_avg, rush_avg = _avg(block_values), _avg(r.mix(pass_rush_technique=.55, pass_rush_strength=.45) for r in rushers)
+    matchups = {"protection": round(prot_avg, 1), "rush": round(rush_avg, 1), "p_pressure": round(p_press, 3)}
+    duels = sorted(({"offense": b.name if b else None, "defense": r.name, "edge": round(d, 1)} for r, b, d in pairs), key=lambda x: -x["edge"])
+    matchups["duels"] = duels[:2]
+    flags: List[str] = []
+    if pressured:
+        flags.append("pressure")
+        total = sum(wins)
+        pick = rng.random() * total
+        acc, winner_i = 0.0, 0
+        for i, w in enumerate(wins):
+            acc += w
+            if pick <= acc:
+                winner_i = i
+                break
+        sacker, _, d_win = pairs[winner_i]
+        mobility = qb.mix(elusiveness=.5, speed=.2, awareness=.3)
+        if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
+            return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
+                              fumble_lost=rng.random() < 0.10)
+        if rng.random() < clip(Tuning.SCRAMBLE_BASE + 0.004 * (qb["speed"] - 75), 0.0, 0.2):
+            flags.append("scramble")
+            return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)
+    # 2. lecture de la défense par le QB
+    p_read = clip(0.50 + 0.011 * (aware - 70) - coach_points(dc_quality) * 0.02 + read_bonus, 0.25, 0.97)
+    read_ok = rng.random() < p_read
+    if not read_ok:
+        flags.append("qb_misread")
+    noise_sd = 3.0 if read_ok else 9.0
+    max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
+    acc = qb.mix(accuracy=.5, arm_talent=.4, awareness=.1) if depth == "deep" else qb.mix(accuracy=.75, awareness=.1, arm_talent=.15)
+    threshold = 2.0 - 0.08 * (qb["accuracy"] - 80)
+    pa_bonus = 0.0
+    if concept.play_action:                                   # la menace de la course fait mordre les linebackers
+        carrier = off.rbs[0] if off.rbs else None
+        pa_bonus = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + (FORMATIONS[formation]["play_action"] if formation else 0.0)
+    pressed_man = press and cov.family == "man"
+    # 3. progression des lectures
+    reads, chosen, chosen_o = [], None, 0.0
+    candidates = _targets(off, concept)[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
+    best = None
+    for i, t in enumerate(candidates):
+        if cov.family == "man":
+            d = _man_defender(dfn, t, off)
+            dskill = d.mix(man_coverage=.5, speed=.3, awareness=.2) if d else 60.0
+        else:
+            unit = _zone_unit(dfn, depth)
+            d = _zone_defender(dfn, t, off, depth)
+            dskill = 0.5 * (d.mix(zone_coverage=.55, awareness=.2, speed=.25) if d else 60.0) + 0.5 * _avg(p.mix(zone_coverage=.55, awareness=.2, speed=.25) for p in unit)
+        o = (_receiver_skill(t, depth) - dskill - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
+             - defense_tag_points(def_tags, "pass", depth) + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
+             + plan_off - plan_def + coach_points(oc_quality) - coach_points(dc_quality) + pa_bonus
+             + (concept.fit_blitz if blitz.extra_rushers else 0.0) - (PRESS_DEPTH[depth] if pressed_man else 0.0)
+             + rng.gauss(0, Tuning.OPEN_NOISE))
+        perceived = o + rng.gauss(0, noise_sd)
+        reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
+        if best is None or perceived > best[1]:
+            best = (t, perceived, o, d, i)
+        if perceived >= threshold - 1.5 * i:
+            chosen, chosen_o, chosen_d = t, o, d
+            reads[-1]["thrown"] = True
+            break
+    if chosen is None:
+        if pressured and rng.random() < 0.35:
+            return PassResult("throwaway", 0, qb, flags=flags + ["throw_away"], reads=reads, matchups=matchups)
+        chosen, _, chosen_o, chosen_d, idx = best
+        reads[idx]["thrown"] = reads[idx]["forced"] = True
+        flags.append("forced_throw")
+    # 4. lancer
+    pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
+    p_comp = clip(Tuning.COMP_BASE[depth] + Tuning.COMP_OPEN_SLOPE * chosen_o + Tuning.COMP_ACC_SLOPE * (acc - 85)
+                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85), 0.04, 0.95)
+    matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
+    mu, sd, lo, hi = Tuning.AIR[depth]
+    mu *= concept.air_scale
+    if rng.random() < p_comp:
+        short_screen = concept.air_scale < 1.0
+        air = int(clip(rng.gauss(mu, sd * min(1.0, concept.air_scale + 0.4)), -3 if short_screen else lo, 6 if short_screen else hi))
+        tackle = _avg(p.mix(tackle=.6, speed=.2, awareness=.2) for p in (dfn.lb + dfn.s + dfn.cb)[:5])
+        shiftiness = chosen.mix(elusiveness=.4, speed=.3, trucking=.3)
+        yac_mean = (Tuning.YAC[depth] + concept.yac) * clip(1 + 0.025 * (shiftiness - tackle) + 0.05 * chosen_o / 10, 0.3, 2.2)
+        yac = max(0.0, rng.gauss(yac_mean, 2.4))
+        if rng.random() < clip(0.03 + 0.003 * (shiftiness - tackle), 0.005, 0.10):
+            yac += 8 + rng.expovariate(1 / 12)
+            flags.append("explosive")
+        total = int(round(air + yac))
+        return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
+    if rng.random() < clip(Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * chosen_o + (Tuning.INT_PRESSURE if pressured else 0.0)
+                           + 0.0015 * (80 - aware) - 0.0006 * (acc - 85), 0.004, 0.30):
+        taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
+        back = int(clip(rng.gauss(7, 9), 0, 45))
+        return PassResult("interception", 0, qb, chosen, taker, flags, reads, matchups, return_yards=back)
+    dpi = rng.random() < Tuning.DPI_RATE[depth] * clip(1 - chosen_o / 25, 0.3, 2.0)
+    return PassResult("incomplete", 0, qb, chosen, chosen_d, flags + (["dpi"] if dpi else []), reads, matchups, dpi=dpi)
+
+
+# ----------------------------------------------------------------------------- coups de pied
+def field_goal_probability(distance: int, kicker: Optional[Player], coach_bonus: float = 0.0) -> float:
+    pts = [(20, 0.99), (30, 0.96), (40, 0.89), (45, 0.83), (50, 0.75), (55, 0.60), (60, 0.38), (65, 0.15), (70, 0.03)]
+    if distance <= pts[0][0]:
+        base = pts[0][1]
+    elif distance >= pts[-1][0]:
+        base = pts[-1][1]
+    else:
+        base = next(a[1] + (b[1] - a[1]) * (distance - a[0]) / (b[0] - a[0]) for a, b in zip(pts, pts[1:]) if a[0] <= distance <= b[0])
+    skill = kicker.mix(kick_accuracy=.6, kick_power=.4) if kicker else 70.0
+    return clip(base + 0.006 * (skill - 82) * (1.4 if distance > 45 else 0.6) + coach_bonus, 0.01, 0.995)
+
+
+def punt_distance(punter: Optional[Player], rng, coach_bonus: float = 0.0) -> int:
+    power = punter.mix(kick_power=.6, kick_accuracy=.4) if punter else 70.0
+    return int(clip(rng.gauss(46 + 0.35 * (power - 80) + coach_bonus, 5.5), 25, 75))

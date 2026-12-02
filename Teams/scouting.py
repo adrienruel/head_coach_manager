@@ -111,3 +111,8 @@ def team_normals(team, player_ids, n_attr):
     ids = list(player_ids)
     z = pd.DataFrame(_persistent_normals(team, ids, n_attr), index=ids)
     return z[~z.index.duplicated()]
+
+
+def _gain_noise(n, rng=np.random.default_rng()):
+    """Petit bruit positif sur le potentiel perçu : évite que beaucoup de joueurs aient exactement potentiel = niveau."""
+    return rng.uniform(0.0, 2.5, n)

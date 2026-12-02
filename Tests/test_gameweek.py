@@ -1,0 +1,145 @@
+"""Plans de match (focus), coaches meeting et match en direct pilotés depuis l'interface."""
+import os
+import random
+import shutil
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+from FootballEngine import gameplan, playbook, resolve, roster  # noqa: E402
+from Game import gameweek, live_match  # noqa: E402
+
+
+class FocusPoints(unittest.TestCase):
+    def test_validation(self):
+        gameplan.validate(["run_inside", "pass_deep"], ["pass_rush"])
+        with self.assertRaises(ValueError):
+            gameplan.validate(["run_inside", "pass_deep", "protection"], [])
+        with self.assertRaises(ValueError):
+            gameplan.validate(["inconnu"], [])
+        with self.assertRaises(ValueError):
+            gameplan.validate(["run_inside", "run_inside"], [])
+
+    def test_bonus_only_when_the_call_matches_the_focus(self):
+        plan = gameplan.make_plan(["run_inside", "beat_man"], ["cover_deep", "pass_rush"], 90, 90)
+        a, d = gameplan.run_points(plan, plan, "inside")
+        self.assertGreater(a, 0)
+        self.assertEqual(gameplan.run_points(plan, plan, "outside")[0], 0)
+        self.assertEqual(gameplan.run_points(plan, plan, "outside")[1], 0)
+        pa, pd_, pp = gameplan.pass_points(plan, plan, "deep", "man")
+        self.assertGreater(pa, 0)                      # beat_man
+        self.assertGreater(pd_, 0)                     # cover_deep
+        self.assertGreater(pp, 0)                      # pass_rush
+        self.assertEqual(gameplan.pass_points(plan, plan, "short", "zone")[:2], (0.0, 0.0))
+
+    def test_better_coordinator_gets_more_from_the_same_focus(self):
+        good = gameplan.make_plan(["run_inside"], [], 95, 95)
+        weak = gameplan.make_plan(["run_inside"], [], 40, 40)
+        self.assertGreater(gameplan.run_points(good, None, "inside")[0], gameplan.run_points(weak, None, "inside")[0])
+
+    def test_focus_changes_the_results(self):
+        a, b = roster.load_team("Patriots"), roster.load_team("Chiefs")
+        off = resolve.build_off_unit(a, playbook.OFF_PERSONNEL["11"])
+        dfn = resolve.build_def_unit(b, playbook.DEF_PERSONNEL["4-3"])
+        rng = random.Random(1)
+        n = 800
+        run = lambda bonus: sum(resolve.resolve_run(off, dfn, playbook.RUN_PLAYS["inside_center"], playbook.COVERAGES["cover_3"], (None, None), 70, 70, rng, bonus, 0).yards for _ in range(n)) / n  # noqa: E731
+        self.assertGreater(run(5.0), run(0.0) + 0.3)
+
+    def test_ai_plan_follows_the_coach_philosophy(self):
+        t = roster.load_team("Patriots")
+        run_heavy = roster.TeamSheet(t.name, t.players, t.hc, roster.Coach(run_pass=20, pass_depth=40), t.dc)
+        air_raid = roster.TeamSheet(t.name, t.players, t.hc, roster.Coach(run_pass=85, pass_depth=80), t.dc)
+        self.assertIn("run_inside", gameplan.ai_plan(run_heavy).offense)
+        self.assertIn("pass_deep", gameplan.ai_plan(air_raid).offense)
+
+
+class Suggestions(unittest.TestCase):
+    def test_scouting_report_drives_the_advice(self):
+        report = {"offense": {"pass_pct": 70, "run_pct": 30, "sack_pct": 9, "pass_depth": [{"name": "deep", "share": 25}]},
+                  "defense": {"man_pct": 55, "zone_pct": 45, "blitz_pct": 40, "ypc_allowed": 4.0}}
+        focus = {s["focus"] for s in gameweek._suggestions(report)}
+        self.assertTrue({"beat_man", "protection", "cover_short", "pass_rush", "cover_deep"} <= focus)
+        self.assertEqual(gameweek._suggestions(None), [])
+
+
+class LiveMatchFlow(unittest.TestCase):
+    YEAR = 2099
+
+    def setUp(self):
+        os.makedirs(f"Games/{self.YEAR}/GameLogs", exist_ok=True)
+        roster.clear_cache()
+
+    def tearDown(self):
+        shutil.rmtree(f"Games/{self.YEAR}", ignore_errors=True)
+        live_match.CURRENT = None
+
+    def make(self):
+        row = {"week": 1, "game_id": "T1", "home": "Patriots", "away": "Chiefs"}
+        return live_match.LiveMatch({"year": self.YEAR, "team": "Patriots"}, row)
+
+    def wait_pending(self, lm):
+        with lm.cond:
+            lm.cond.wait_for(lambda: lm.pending is not None or lm.finished, timeout=20)
+
+    def test_game_waits_for_the_user_and_rejects_invalid_calls(self):
+        lm = self.make()
+        self.wait_pending(lm)
+        self.assertIn(lm.pending["kind"], ("offense", "defense"))
+        kind, pid = lm.pending["kind"], lm.pending["id"]
+        with self.assertRaises(ValueError):
+            lm.decide({"action": "call", "id": pid, "call": {"personnel": "99", "kind": "run", "play": "inside_center"}} if kind == "offense"
+                      else {"action": "call", "id": pid, "call": {"personnel": "4-3", "coverage": "cover_9"}})
+        self.assertEqual(lm.pending["id"], pid)                  # la décision reste en attente
+        with self.assertRaises(ValueError):
+            lm.decide({"action": "auto", "id": pid + 99})
+        lm.decide({"action": "auto_rest"})
+        self.assertTrue(lm.finished)
+
+    def test_user_calls_are_used_and_files_are_written(self):
+        lm = self.make()
+        n = 0
+        while True:
+            self.wait_pending(lm)
+            if lm.finished or n > 400:
+                break
+            p = lm.pending
+            n += 1
+            if p["kind"] == "offense":
+                lm.decide({"action": "call", "id": p["id"], "call": {"personnel": "12", "kind": "run", "play": "inside_center"}})
+            elif p["kind"] == "defense":
+                lm.decide({"action": "call", "id": p["id"], "call": {"personnel": "4-3", "coverage": "cover_3", "blitz": "none", "tags": ["run", "inside"]}})
+            elif p["kind"] == "fourth":
+                lm.decide({"action": "call", "id": p["id"], "choice": "punt"})
+            else:
+                lm.decide({"action": "call", "id": p["id"], "choice": False})
+        self.assertTrue(lm.finished and lm.error is None, lm.error)
+        mine = [e for e in lm.result.events if e.situation.offense == "Patriots" and e.type in ("run", "pass")]
+        self.assertTrue(mine and all(e.offense_call["play"] == "inside_center" for e in mine))
+        base = f"Games/{self.YEAR}/GameLogs/T1"
+        for suffix in ("_play_log.csv", "_player_stats.csv", "_events.json", "_live.flag"):
+            self.assertTrue(os.path.exists(base + suffix), suffix)
+        self.assertTrue(lm.final and "Patriots" in lm.final["teams"])
+
+    def test_simulation_skips_a_match_already_played_live(self):
+        import Games.play_season as ps
+        lm = self.make()
+        self.wait_pending(lm)
+        lm.decide({"action": "auto_rest"})
+        _, _, home_score, away_score = ps._simulate_single_game("Patriots", "Chiefs", str(self.YEAR), "T1")
+        self.assertEqual((home_score, away_score), (lm.result.score["Patriots"], lm.result.score["Chiefs"]))
+
+    def test_guard_blocks_simulation_while_a_match_is_running(self):
+        lm = self.make()
+        live_match.CURRENT = lm
+        self.wait_pending(lm)
+        with self.assertRaises(ValueError):
+            live_match.guard()
+        lm.decide({"action": "auto_rest"})
+        live_match.guard()
+
+
+if __name__ == "__main__":
+    unittest.main()

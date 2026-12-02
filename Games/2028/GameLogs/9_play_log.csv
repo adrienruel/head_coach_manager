@@ -1,113 +1,144 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,47,run,Run,Patriots,2,10,25,25,"{'Patriots': 0, 'Broncos': 0}",0,11
-2,1,14:13,6,pass,Pass Incomplete,Patriots,3,10,25,25,"{'Patriots': 0, 'Broncos': 0}",0,11
-3,1,14:07,34,run,Run,Patriots,4,8,25,27,"{'Patriots': 0, 'Broncos': 0}",2,10
-4,1,13:33,8,punt,Punt Touchback,Patriots,1,10,27,20,"{'Patriots': 0, 'Broncos': 0}",0,11
-5,1,13:25,33,run,Run,Broncos,2,3,20,27,"{'Patriots': 0, 'Broncos': 0}",7,10
-6,1,12:52,9,pass,Pass Incomplete,Broncos,3,3,27,27,"{'Patriots': 0, 'Broncos': 0}",0,11
-7,1,12:43,7,pass,Pass Incomplete,Broncos,4,3,27,27,"{'Patriots': 0, 'Broncos': 0}",0,11
-8,1,12:36,10,punt,Punt Touchback,Broncos,1,10,27,20,"{'Patriots': 0, 'Broncos': 0}",0,11
-9,1,12:26,48,pass,Pass Complete,Patriots,1,10,20,32,"{'Patriots': 0, 'Broncos': 0}",12,11
-10,1,11:38,7,pass,Pass Incomplete,Patriots,2,10,32,32,"{'Patriots': 0, 'Broncos': 0}",0,11
-11,1,11:31,47,run,Run,Patriots,3,8,32,34,"{'Patriots': 0, 'Broncos': 0}",2,10
-12,1,10:44,8,pass,Pass Incomplete,Patriots,4,8,34,34,"{'Patriots': 0, 'Broncos': 0}",0,11
-13,1,10:36,10,punt,Punt Touchback,Patriots,1,10,34,20,"{'Patriots': 0, 'Broncos': 0}",0,11
-14,1,10:26,47,pass,Pass Complete,Broncos,2,5,20,25,"{'Patriots': 0, 'Broncos': 0}",5,11
-15,1,09:39,42,run,Run,Broncos,3,1,25,29,"{'Patriots': 0, 'Broncos': 0}",4,11
-16,1,08:57,7,pass,Pass Incomplete,Broncos,4,1,29,29,"{'Patriots': 0, 'Broncos': 0}",0,12
-17,1,08:50,35,pass,Pass Complete,Broncos,1,10,29,35,"{'Patriots': 0, 'Broncos': 0}",6,12
-18,1,08:15,48,run,Run,Broncos,2,3,35,42,"{'Patriots': 0, 'Broncos': 0}",7,11
-19,1,07:27,41,pass,Pass Complete,Broncos,1,10,42,45,"{'Patriots': 0, 'Broncos': 0}",3,11
-20,1,06:46,10,pass,Pass Incomplete,Broncos,2,10,45,45,"{'Patriots': 0, 'Broncos': 0}",0,11
-21,1,06:36,33,run,Run,Broncos,3,3,45,52,"{'Patriots': 0, 'Broncos': 0}",7,11
-22,1,06:03,39,run,Run,Broncos,1,10,52,61,"{'Patriots': 0, 'Broncos': 0}",9,11
-23,1,05:24,5,pass,Pass Incomplete,Broncos,2,10,61,61,"{'Patriots': 0, 'Broncos': 0}",0,11
-24,1,05:19,46,pass,Sack,Broncos,3,14,61,57,"{'Patriots': 0, 'Broncos': 0}",-4,10
-25,1,04:33,52,pass,Pass Complete,Broncos,4,7,57,64,"{'Patriots': 0, 'Broncos': 0}",7,11
-26,1,03:41,9,kick,Field Goal Good,Broncos,1,10,64,25,"{'Patriots': 0, 'Broncos': 3}",0,11
-27,1,03:32,50,pass,Pass Complete,Patriots,2,8,25,27,"{'Patriots': 0, 'Broncos': 3}",2,10
-28,1,02:42,38,run,Run,Patriots,3,3,27,32,"{'Patriots': 0, 'Broncos': 3}",5,11
-29,1,02:04,39,run,Run,Patriots,1,10,32,38,"{'Patriots': 0, 'Broncos': 3}",6,12
-30,1,01:25,48,run,Run,Patriots,2,2,38,46,"{'Patriots': 0, 'Broncos': 3}",8,11
-31,1,00:37,5,pass,Pass Incomplete,Patriots,3,2,46,46,"{'Patriots': 0, 'Broncos': 3}",0,12
-32,1,00:32,7,pass,Pass Incomplete,Patriots,4,2,46,46,"{'Patriots': 0, 'Broncos': 3}",0,11
-33,1,00:25,46,run,Run,Patriots,1,10,46,55,"{'Patriots': 0, 'Broncos': 3}",9,11
-34,2,15:00,43,pass,Sack,Patriots,2,18,55,47,"{'Patriots': 0, 'Broncos': 3}",-8,11
-35,2,14:17,55,pass,Pass Intercepted,Patriots,1,10,47,53,"{'Patriots': 0, 'Broncos': 3}",0,10
-36,2,13:22,36,pass,Sack,Broncos,2,16,53,47,"{'Patriots': 0, 'Broncos': 3}",-6,10
-37,2,12:46,50,pass,Pass Complete (Big Play),Broncos,1,10,47,97,"{'Patriots': 0, 'Broncos': 3}",50,10
-38,2,11:56,50,pass,Pass Complete,Broncos,1,10,97,25,"{'Patriots': 0, 'Broncos': 10}",4,10
-39,2,11:06,36,run,Run,Patriots,2,3,25,32,"{'Patriots': 0, 'Broncos': 10}",7,11
-40,2,10:30,10,pass,Pass Incomplete,Patriots,3,3,32,32,"{'Patriots': 0, 'Broncos': 10}",0,11
-41,2,10:20,31,run,Run,Patriots,1,10,32,44,"{'Patriots': 0, 'Broncos': 10}",12,22
-42,2,09:49,41,run,Run,Patriots,2,5,44,49,"{'Patriots': 0, 'Broncos': 10}",5,11
-43,2,09:08,41,run,Run,Patriots,3,5,49,49,"{'Patriots': 0, 'Broncos': 10}",0,11
-44,2,08:27,43,run,Run,Patriots,4,5,49,49,"{'Patriots': 0, 'Broncos': 10}",0,11
-45,2,07:44,10,punt,Punt Touchback,Patriots,1,10,49,20,"{'Patriots': 0, 'Broncos': 10}",0,11
-46,2,07:34,8,pass,Pass Incomplete,Broncos,2,10,20,20,"{'Patriots': 0, 'Broncos': 10}",0,10
-47,2,07:26,49,run,Penalty (Defense),Broncos,2,5,20,25,"{'Patriots': 0, 'Broncos': 10}",5,11
-48,2,06:37,55,pass,Pass Complete,Broncos,1,10,25,41,"{'Patriots': 0, 'Broncos': 10}",16,11
-49,2,05:42,49,pass,Pass Complete,Broncos,1,10,41,51,"{'Patriots': 0, 'Broncos': 10}",10,11
-50,2,04:53,43,run,Run,Broncos,2,2,51,59,"{'Patriots': 0, 'Broncos': 10}",8,11
-51,2,04:10,46,run,Run,Broncos,1,10,59,62,"{'Patriots': 0, 'Broncos': 10}",3,22
-52,2,03:24,8,pass,Pass Incomplete,Broncos,2,10,62,62,"{'Patriots': 0, 'Broncos': 10}",0,11
-53,2,03:16,42,pass,Pass Complete,Broncos,1,10,62,81,"{'Patriots': 0, 'Broncos': 10}",19,11
-54,2,02:34,54,pass,Pass Intercepted,Broncos,1,10,81,19,"{'Patriots': 0, 'Broncos': 10}",0,11
-55,2,01:40,53,pass,Pass Complete,Patriots,1,10,19,33,"{'Patriots': 0, 'Broncos': 10}",14,10
-56,2,00:47,31,run,Run,Patriots,2,5,33,38,"{'Patriots': 0, 'Broncos': 10}",5,11
-57,2,00:16,47,run,Run,Patriots,3,3,38,40,"{'Patriots': 0, 'Broncos': 10}",2,12
-58,3,15:00,51,pass,Pass Complete,Patriots,1,10,40,53,"{'Patriots': 0, 'Broncos': 10}",13,11
-59,3,14:09,54,pass,Pass Complete,Patriots,2,7,53,56,"{'Patriots': 0, 'Broncos': 10}",3,11
-60,3,13:15,32,run,Run,Patriots,1,10,56,65,"{'Patriots': 0, 'Broncos': 10}",9,11
-61,3,12:43,35,pass,Pass Complete,Patriots,2,6,65,69,"{'Patriots': 0, 'Broncos': 10}",4,11
-62,3,12:08,31,run,Run,Patriots,1,10,69,82,"{'Patriots': 0, 'Broncos': 10}",13,11
-63,3,11:37,43,run,Run,Patriots,1,10,82,92,"{'Patriots': 0, 'Broncos': 10}",10,10
-64,3,10:54,44,run,Run,Patriots,2,5,92,97,"{'Patriots': 0, 'Broncos': 10}",5,11
-65,3,10:10,5,pass,Pass Incomplete,Patriots,3,5,97,97,"{'Patriots': 0, 'Broncos': 10}",0,12
-66,3,10:05,38,pass,Pass Complete,Patriots,1,10,97,25,"{'Patriots': 7, 'Broncos': 10}",9,12
-67,3,09:27,10,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Patriots': 7, 'Broncos': 10}",0,10
-68,3,09:17,46,run,Run,Broncos,3,5,25,30,"{'Patriots': 7, 'Broncos': 10}",5,11
-69,3,08:31,47,run,Run,Broncos,4,2,30,33,"{'Patriots': 7, 'Broncos': 10}",3,11
-70,3,07:44,36,run,Run,Broncos,1,10,33,37,"{'Patriots': 7, 'Broncos': 10}",4,11
-71,3,07:08,47,pass,Pass Complete (Big Play),Broncos,1,10,37,66,"{'Patriots': 7, 'Broncos': 10}",29,11
-72,3,06:21,45,pass,Pass Complete,Broncos,2,2,66,74,"{'Patriots': 7, 'Broncos': 10}",8,11
-73,3,05:36,7,pass,Pass Incomplete,Broncos,3,2,74,74,"{'Patriots': 7, 'Broncos': 10}",0,12
-74,3,05:29,41,pass,Pass Complete,Broncos,1,10,74,79,"{'Patriots': 7, 'Broncos': 10}",5,12
-75,3,04:48,36,run,Run,Broncos,2,6,79,83,"{'Patriots': 7, 'Broncos': 10}",4,10
-76,3,04:12,45,run,Penalty (Defense),Broncos,2,1,83,88,"{'Patriots': 7, 'Broncos': 10}",5,11
-77,3,03:27,40,pass,Pass Complete,Broncos,1,10,88,96,"{'Patriots': 7, 'Broncos': 10}",8,11
-78,3,02:47,37,run,Run,Broncos,1,10,96,25,"{'Patriots': 7, 'Broncos': 17}",7,10
-79,3,02:10,55,pass,Pass Complete (Big Play),Patriots,1,10,25,67,"{'Patriots': 7, 'Broncos': 17}",42,11
-80,3,01:15,41,run,Penalty (Offense),Patriots,1,20,67,57,"{'Patriots': 7, 'Broncos': 17}",-10,11
-81,3,00:34,40,pass,Pass Complete (Big Play),Patriots,1,10,57,86,"{'Patriots': 7, 'Broncos': 17}",29,11
-82,4,15:00,10,pass,Pass Incomplete,Patriots,2,10,86,86,"{'Patriots': 7, 'Broncos': 17}",0,10
-83,4,14:50,38,pass,Pass Complete,Patriots,3,4,86,92,"{'Patriots': 7, 'Broncos': 17}",6,10
-84,4,14:12,10,pass,Pass Incomplete,Patriots,4,4,92,92,"{'Patriots': 7, 'Broncos': 17}",0,11
-85,4,14:02,10,kick,Field Goal Missed,Patriots,1,10,92,25,"{'Patriots': 7, 'Broncos': 17}",0,11
-86,4,13:52,6,pass,Pass Incomplete,Broncos,2,10,25,25,"{'Patriots': 7, 'Broncos': 17}",0,10
-87,4,13:46,41,run,Run,Broncos,3,7,25,28,"{'Patriots': 7, 'Broncos': 17}",3,11
-88,4,13:05,43,pass,Pass Intercepted,Broncos,1,10,28,72,"{'Patriots': 7, 'Broncos': 17}",0,11
-89,4,12:22,40,run,Run,Patriots,1,10,72,87,"{'Patriots': 7, 'Broncos': 17}",15,11
-90,4,11:42,42,pass,Pass Complete,Patriots,1,10,87,97,"{'Patriots': 7, 'Broncos': 17}",10,10
-91,4,11:00,7,pass,Pass Incomplete,Patriots,2,10,97,97,"{'Patriots': 7, 'Broncos': 17}",0,11
-92,4,10:53,6,pass,Penalty (Offense),Patriots,2,20,97,87,"{'Patriots': 7, 'Broncos': 17}",-10,11
-93,4,10:47,36,pass,Pass Complete,Patriots,3,9,87,98,"{'Patriots': 7, 'Broncos': 17}",11,11
-94,4,10:11,9,pass,Pass Incomplete,Patriots,4,9,98,98,"{'Patriots': 7, 'Broncos': 17}",0,11
-95,4,10:02,7,kick,Field Goal Good,Patriots,1,10,98,25,"{'Patriots': 10, 'Broncos': 17}",0,12
-96,4,09:55,48,run,Run,Broncos,2,10,25,25,"{'Patriots': 10, 'Broncos': 17}",0,11
-97,4,09:07,39,pass,Pass Complete (Big Play),Broncos,1,10,25,63,"{'Patriots': 10, 'Broncos': 17}",38,11
-98,4,08:28,33,run,Run,Broncos,2,4,63,69,"{'Patriots': 10, 'Broncos': 17}",6,11
-99,4,07:55,47,pass,Pass Complete,Broncos,1,10,69,86,"{'Patriots': 10, 'Broncos': 17}",17,11
-100,4,07:08,45,pass,Pass Complete (Big Play),Broncos,1,10,86,25,"{'Patriots': 10, 'Broncos': 24}",38,11
-101,4,06:23,8,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 10, 'Broncos': 24}",0,11
-102,4,06:15,46,pass,Pass Complete,Patriots,1,10,25,39,"{'Patriots': 10, 'Broncos': 24}",14,11
-103,4,05:29,50,run,Run,Patriots,2,1,39,48,"{'Patriots': 10, 'Broncos': 24}",9,11
-104,4,04:39,10,pass,Penalty (Offense),Patriots,2,11,48,38,"{'Patriots': 10, 'Broncos': 24}",-10,11
-105,4,04:29,5,pass,Pass Incomplete,Patriots,3,11,38,38,"{'Patriots': 10, 'Broncos': 24}",0,10
-106,4,04:24,31,run,Run,Patriots,4,1,38,48,"{'Patriots': 10, 'Broncos': 24}",10,11
-107,4,03:53,54,pass,Pass Complete,Patriots,1,10,48,61,"{'Patriots': 10, 'Broncos': 24}",13,11
-108,4,02:59,46,run,Run,Patriots,2,5,61,66,"{'Patriots': 10, 'Broncos': 24}",5,11
-109,4,02:13,41,pass,Pass Complete,Patriots,1,10,66,71,"{'Patriots': 10, 'Broncos': 24}",5,12
-110,4,01:32,7,pass,Pass Incomplete,Patriots,2,10,71,71,"{'Patriots': 10, 'Broncos': 24}",0,10
-111,4,01:25,49,run,Run,Patriots,1,10,71,82,"{'Patriots': 10, 'Broncos': 24}",11,11
-112,4,00:36,36,pass,Pass Complete (Big Play),Patriots,1,10,82,25,"{'Patriots': 17, 'Broncos': 24}",39,11
+2,1,15:00,38,run,rush,Giants,1,10,16,20,"{'Bears': 0, 'Giants': 0}",4,11
+3,1,14:22,33,pass,complete,Giants,2,6,20,24,"{'Bears': 0, 'Giants': 0}",4,12
+4,1,13:49,7,pass,incomplete,Giants,3,2,24,24,"{'Bears': 0, 'Giants': 0}",0,11
+5,1,13:42,10,punt,downed,Giants,4,2,24,43,"{'Bears': 0, 'Giants': 0}",38,
+6,1,13:32,36,run,rush,Bears,1,10,43,51,"{'Bears': 0, 'Giants': 0}",8,21
+7,1,12:56,38,run,rush,Bears,2,2,51,54,"{'Bears': 0, 'Giants': 0}",3,22
+8,1,12:18,5,run,rush,Bears,1,10,54,58,"{'Bears': 0, 'Giants': 0}",4,20
+9,1,12:13,5,pass,dpi,Bears,2,6,58,76,"{'Bears': 0, 'Giants': 0}",18,21
+10,1,12:08,40,pass,interception,Bears,1,10,76,19,"{'Bears': 0, 'Giants': 0}",18,10
+11,1,11:28,42,run,rush,Giants,1,10,19,24,"{'Bears': 0, 'Giants': 0}",5,21
+12,1,10:46,38,pass,complete,Giants,2,5,24,38,"{'Bears': 0, 'Giants': 0}",14,11
+13,1,10:08,34,pass,interception,Giants,1,10,38,54,"{'Bears': 0, 'Giants': 0}",2,10
+14,1,9:34,37,run,rush,Bears,1,10,54,52,"{'Bears': 0, 'Giants': 0}",-2,22
+15,1,8:57,34,pass,complete,Bears,2,12,52,57,"{'Bears': 0, 'Giants': 0}",5,10
+16,1,8:23,9,penalty,defense_penalty,Bears,3,7,57,62,"{'Bears': 0, 'Giants': 0}",5,
+17,1,8:14,44,run,rush,Bears,3,2,62,65,"{'Bears': 0, 'Giants': 0}",3,21
+18,1,7:30,41,run,rush,Bears,1,10,65,64,"{'Bears': 0, 'Giants': 0}",-1,20
+19,1,6:49,39,run,rush,Bears,2,11,64,70,"{'Bears': 0, 'Giants': 0}",6,13
+20,1,6:10,34,pass,complete,Bears,3,5,70,74,"{'Bears': 0, 'Giants': 0}",4,11
+21,1,5:36,6,pass,incomplete,Bears,4,1,74,26,"{'Bears': 0, 'Giants': 0}",0,10
+22,1,5:30,37,run,rush,Giants,1,10,26,31,"{'Bears': 0, 'Giants': 0}",5,11
+23,1,4:53,37,run,rush,Giants,2,5,31,38,"{'Bears': 0, 'Giants': 0}",7,12
+24,1,4:16,7,run,rush,Giants,1,10,38,36,"{'Bears': 0, 'Giants': 0}",-2,12
+25,1,4:09,40,pass,complete,Giants,2,12,36,42,"{'Bears': 0, 'Giants': 0}",6,10
+26,1,3:29,26,pass,complete,Giants,3,6,42,45,"{'Bears': 0, 'Giants': 0}",3,11
+27,1,3:03,10,punt,downed,Giants,4,3,45,15,"{'Bears': 0, 'Giants': 0}",48,
+28,1,2:53,32,pass,complete,Bears,1,10,15,28,"{'Bears': 0, 'Giants': 0}",13,11
+29,1,2:21,8,pass,incomplete,Bears,1,10,28,28,"{'Bears': 0, 'Giants': 0}",0,21
+30,1,2:13,7,pass,incomplete,Bears,2,10,28,28,"{'Bears': 0, 'Giants': 0}",0,11
+31,1,2:06,5,pass,incomplete,Bears,3,10,28,28,"{'Bears': 0, 'Giants': 0}",0,11
+32,1,2:01,10,punt,downed,Bears,4,10,28,16,"{'Bears': 0, 'Giants': 0}",56,
+33,1,1:51,39,run,rush,Giants,1,10,16,16,"{'Bears': 0, 'Giants': 0}",0,22
+34,1,1:12,34,pass,sack,Giants,2,10,16,8,"{'Bears': 0, 'Giants': 0}",-8,11
+35,1,0:38,39,run,rush,Giants,3,18,8,7,"{'Bears': 0, 'Giants': 0}",-1,21
+36,2,15:00,10,punt,downed,Giants,4,19,7,54,"{'Bears': 0, 'Giants': 0}",47,
+37,2,14:50,46,run,rush,Bears,1,10,54,58,"{'Bears': 0, 'Giants': 0}",4,11
+38,2,14:04,38,pass,complete,Bears,2,6,58,65,"{'Bears': 0, 'Giants': 0}",7,12
+39,2,13:26,36,pass,complete,Bears,1,10,65,77,"{'Bears': 0, 'Giants': 0}",12,10
+40,2,12:50,7,pass,complete,Bears,1,10,77,80,"{'Bears': 0, 'Giants': 0}",3,10
+41,2,12:43,40,pass,fumble,Bears,2,7,80,30,"{'Bears': 0, 'Giants': 0}",-10,21
+42,2,12:03,35,run,rush,Giants,1,10,30,37,"{'Bears': 0, 'Giants': 0}",7,10
+43,2,11:28,41,run,rush,Giants,2,3,37,37,"{'Bears': 0, 'Giants': 0}",0,13
+44,2,10:47,36,pass,complete,Giants,3,3,37,41,"{'Bears': 0, 'Giants': 0}",4,13
+45,2,10:11,7,run,rush,Giants,1,10,41,44,"{'Bears': 0, 'Giants': 0}",3,20
+46,2,10:04,45,run,rush,Giants,2,7,44,46,"{'Bears': 0, 'Giants': 0}",2,21
+47,2,9:19,36,pass,sack,Giants,3,5,46,41,"{'Bears': 0, 'Giants': 0}",-5,11
+48,2,8:43,10,punt,downed,Giants,4,10,41,17,"{'Bears': 0, 'Giants': 0}",49,
+49,2,8:33,40,run,rush,Bears,1,10,17,20,"{'Bears': 0, 'Giants': 0}",3,13
+50,2,7:53,30,pass,complete,Bears,2,7,20,22,"{'Bears': 0, 'Giants': 0}",2,11
+51,2,7:23,45,run,rush,Bears,3,5,22,24,"{'Bears': 0, 'Giants': 0}",2,21
+52,2,6:38,10,punt,downed,Bears,4,3,24,34,"{'Bears': 0, 'Giants': 0}",42,
+53,2,6:28,6,pass,complete,Giants,1,10,34,43,"{'Bears': 0, 'Giants': 0}",9,11
+54,2,6:22,37,run,rush,Giants,2,1,43,44,"{'Bears': 0, 'Giants': 0}",1,22
+55,2,5:45,5,pass,incomplete,Giants,1,10,44,44,"{'Bears': 0, 'Giants': 0}",0,11
+56,2,5:40,5,pass,incomplete,Giants,2,10,44,44,"{'Bears': 0, 'Giants': 0}",0,11
+57,2,5:35,32,pass,complete,Giants,3,10,44,53,"{'Bears': 0, 'Giants': 0}",9,11
+58,2,5:03,6,penalty,offense_penalty,Giants,4,1,53,48,"{'Bears': 0, 'Giants': 0}",-5,
+59,2,4:57,10,punt,downed,Giants,4,6,48,8,"{'Bears': 0, 'Giants': 0}",48,
+60,2,4:47,6,pass,incomplete,Bears,1,10,8,8,"{'Bears': 0, 'Giants': 0}",0,12
+61,2,4:41,34,pass,complete,Bears,2,10,8,15,"{'Bears': 0, 'Giants': 0}",7,11
+62,2,4:07,7,pass,complete,Bears,3,3,15,20,"{'Bears': 0, 'Giants': 0}",5,11
+63,2,4:00,39,run,rush,Bears,1,10,20,44,"{'Bears': 0, 'Giants': 0}",24,11
+64,2,3:21,6,pass,incomplete,Bears,1,10,44,44,"{'Bears': 0, 'Giants': 0}",0,11
+65,2,3:15,41,run,rush,Bears,2,10,44,50,"{'Bears': 0, 'Giants': 0}",6,11
+66,2,2:34,36,run,rush,Bears,3,4,50,53,"{'Bears': 0, 'Giants': 0}",3,11
+67,2,2:00,39,run,rush,Bears,4,1,53,55,"{'Bears': 0, 'Giants': 0}",2,22
+69,2,1:54,44,run,rush,Bears,1,10,55,57,"{'Bears': 0, 'Giants': 0}",2,11
+71,2,1:48,36,pass,complete,Bears,2,8,57,59,"{'Bears': 0, 'Giants': 0}",2,11
+73,2,1:42,36,pass,complete,Bears,3,6,59,71,"{'Bears': 0, 'Giants': 0}",12,11
+75,2,1:36,40,run,rush,Bears,1,10,71,71,"{'Bears': 0, 'Giants': 0}",0,20
+76,2,0:56,5,pass,dpi,Bears,2,10,71,99,"{'Bears': 0, 'Giants': 0}",28,10
+77,2,0:51,47,run,rush,Bears,1,1,99,99,"{'Bears': 6, 'Giants': 0}",1,11
+80,2,0:04,23,run,rush,Giants,1,10,30,32,"{'Bears': 7, 'Giants': 0}",2,11
+82,3,15:00,14,penalty,offense_penalty,Bears,1,10,22,17,"{'Bears': 7, 'Giants': 0}",-5,
+83,3,14:46,45,run,rush,Bears,1,15,17,18,"{'Bears': 7, 'Giants': 0}",1,11
+84,3,14:01,8,pass,incomplete,Bears,2,14,18,18,"{'Bears': 7, 'Giants': 0}",0,11
+85,3,13:53,42,pass,complete,Bears,3,14,18,24,"{'Bears': 7, 'Giants': 0}",6,11
+86,3,13:11,10,punt,downed,Bears,4,8,24,25,"{'Bears': 7, 'Giants': 0}",53,
+87,3,13:01,6,pass,complete,Giants,1,10,25,34,"{'Bears': 7, 'Giants': 0}",9,11
+88,3,12:55,32,pass,complete,Giants,2,1,34,41,"{'Bears': 7, 'Giants': 0}",7,10
+89,3,12:23,38,pass,complete,Giants,1,10,41,56,"{'Bears': 7, 'Giants': 0}",15,11
+90,3,11:45,43,run,rush,Giants,1,10,56,63,"{'Bears': 7, 'Giants': 0}",7,22
+91,3,11:02,39,pass,complete,Giants,2,3,63,67,"{'Bears': 7, 'Giants': 0}",4,11
+92,3,10:23,8,pass,incomplete,Giants,1,10,67,67,"{'Bears': 7, 'Giants': 0}",0,11
+93,3,10:15,39,pass,sack,Giants,2,10,67,63,"{'Bears': 7, 'Giants': 0}",-4,11
+94,3,9:36,32,pass,complete,Giants,3,14,63,73,"{'Bears': 7, 'Giants': 0}",10,11
+95,3,9:04,5,kick,good,Giants,4,4,73,73,"{'Bears': 7, 'Giants': 3}",44,
+97,3,8:59,43,run,rush,Bears,1,10,21,23,"{'Bears': 7, 'Giants': 3}",2,11
+98,3,8:16,47,run,rush,Bears,2,8,23,30,"{'Bears': 7, 'Giants': 3}",7,22
+99,3,7:29,44,run,rush,Bears,3,1,30,30,"{'Bears': 7, 'Giants': 3}",0,12
+100,3,6:45,10,punt,downed,Bears,4,1,30,29,"{'Bears': 7, 'Giants': 3}",45,
+101,3,6:35,32,pass,complete,Giants,1,10,29,57,"{'Bears': 7, 'Giants': 3}",28,11
+102,3,6:03,31,pass,sack,Giants,1,10,57,54,"{'Bears': 7, 'Giants': 3}",-3,11
+103,3,5:32,33,pass,complete,Giants,2,13,54,68,"{'Bears': 7, 'Giants': 3}",14,11
+104,3,4:59,42,run,rush,Giants,1,10,68,82,"{'Bears': 7, 'Giants': 3}",14,21
+105,3,4:17,42,run,rush,Giants,1,10,82,80,"{'Bears': 7, 'Giants': 3}",-2,21
+106,3,3:35,45,run,rush,Giants,2,12,80,85,"{'Bears': 7, 'Giants': 3}",5,11
+107,3,2:50,31,pass,complete,Giants,3,7,85,90,"{'Bears': 7, 'Giants': 3}",5,11
+108,3,2:19,43,run,rush,Giants,4,2,90,94,"{'Bears': 7, 'Giants': 3}",4,12
+109,3,1:36,41,run,rush,Giants,1,6,94,97,"{'Bears': 7, 'Giants': 3}",3,11
+110,3,0:55,34,run,rush,Giants,2,3,97,97,"{'Bears': 7, 'Giants': 9}",3,11
+113,3,0:21,41,run,rush,Bears,1,10,30,30,"{'Bears': 7, 'Giants': 10}",0,22
+114,4,15:00,39,pass,sack,Bears,2,10,30,28,"{'Bears': 7, 'Giants': 10}",-2,10
+115,4,14:21,42,run,rush,Bears,3,12,28,33,"{'Bears': 7, 'Giants': 10}",5,20
+116,4,13:39,10,punt,downed,Bears,4,7,33,17,"{'Bears': 7, 'Giants': 10}",56,
+117,4,13:29,35,pass,complete,Giants,1,10,17,32,"{'Bears': 7, 'Giants': 10}",15,12
+118,4,12:54,7,pass,incomplete,Giants,1,10,32,32,"{'Bears': 7, 'Giants': 10}",0,11
+119,4,12:47,36,pass,sack,Giants,2,10,32,23,"{'Bears': 7, 'Giants': 10}",-9,10
+120,4,12:11,41,pass,complete,Giants,3,19,23,30,"{'Bears': 7, 'Giants': 10}",7,20
+121,4,11:30,10,punt,downed,Giants,4,12,30,20,"{'Bears': 7, 'Giants': 10}",50,
+122,4,11:20,7,run,rush,Bears,1,10,20,24,"{'Bears': 7, 'Giants': 10}",4,21
+123,4,11:13,35,run,rush,Bears,2,6,24,30,"{'Bears': 7, 'Giants': 10}",6,11
+124,4,10:38,38,run,rush,Bears,1,10,30,34,"{'Bears': 7, 'Giants': 10}",4,12
+125,4,10:00,6,pass,throwaway,Bears,2,6,34,34,"{'Bears': 7, 'Giants': 10}",0,10
+126,4,9:54,7,pass,throwaway,Bears,3,6,34,34,"{'Bears': 7, 'Giants': 10}",0,11
+127,4,9:47,10,punt,downed,Bears,4,6,34,11,"{'Bears': 7, 'Giants': 10}",55,
+128,4,9:37,8,pass,throwaway,Giants,1,10,11,11,"{'Bears': 7, 'Giants': 10}",0,11
+129,4,9:29,38,pass,complete,Giants,2,10,11,18,"{'Bears': 7, 'Giants': 10}",7,11
+130,4,8:51,33,pass,complete,Giants,3,3,18,28,"{'Bears': 7, 'Giants': 10}",10,10
+131,4,8:18,31,pass,complete,Giants,1,10,28,35,"{'Bears': 7, 'Giants': 10}",7,11
+132,4,7:47,39,pass,complete,Giants,2,3,35,41,"{'Bears': 7, 'Giants': 10}",6,11
+133,4,7:08,8,pass,incomplete,Giants,1,10,41,41,"{'Bears': 7, 'Giants': 10}",0,10
+134,4,7:00,5,pass,incomplete,Giants,2,10,41,41,"{'Bears': 7, 'Giants': 10}",0,11
+135,4,6:55,36,run,rush,Giants,3,10,41,48,"{'Bears': 7, 'Giants': 10}",7,21
+137,4,6:49,10,punt,downed,Giants,4,3,48,7,"{'Bears': 7, 'Giants': 10}",51,
+138,4,6:39,42,run,rush,Bears,1,10,7,10,"{'Bears': 7, 'Giants': 10}",3,11
+140,4,6:33,44,run,rush,Bears,2,7,10,15,"{'Bears': 7, 'Giants': 10}",5,11
+141,4,5:49,5,pass,complete,Bears,3,2,15,21,"{'Bears': 7, 'Giants': 10}",6,11
+142,4,5:44,43,run,rush,Bears,1,10,21,30,"{'Bears': 7, 'Giants': 10}",9,11
+144,4,5:38,8,run,rush,Bears,2,1,30,28,"{'Bears': 7, 'Giants': 10}",-2,12
+145,4,5:30,43,run,fumble,Bears,3,3,28,72,"{'Bears': 7, 'Giants': 10}",0,11
+146,4,4:47,40,run,rush,Giants,1,10,72,74,"{'Bears': 7, 'Giants': 10}",2,12
+147,4,4:07,35,pass,complete,Giants,2,8,74,81,"{'Bears': 7, 'Giants': 10}",7,11
+148,4,3:32,28,run,rush,Giants,3,1,81,82,"{'Bears': 7, 'Giants': 10}",1,12
+149,4,3:04,43,run,rush,Giants,1,10,82,91,"{'Bears': 7, 'Giants': 10}",9,12
+150,4,2:21,35,run,rush,Giants,2,1,91,91,"{'Bears': 7, 'Giants': 16}",9,21
+153,4,2:00,19,run,scramble,Bears,1,10,30,31,"{'Bears': 7, 'Giants': 17}",1,12
+154,4,1:41,7,pass,incomplete,Bears,2,9,31,31,"{'Bears': 7, 'Giants': 17}",0,12
+155,4,1:34,18,penalty,defense_penalty,Bears,3,9,31,36,"{'Bears': 7, 'Giants': 17}",5,
+156,4,1:16,8,pass,incomplete,Bears,3,4,36,36,"{'Bears': 7, 'Giants': 17}",0,10
+157,4,1:08,5,pass,incomplete,Bears,4,4,36,64,"{'Bears': 7, 'Giants': 17}",0,10
+158,4,1:03,40,kneel,kneel,Giants,1,10,64,63,"{'Bears': 7, 'Giants': 17}",-1,
+159,4,0:23,40,kneel,kneel,Giants,2,11,63,62,"{'Bears': 7, 'Giants': 17}",-1,

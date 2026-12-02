@@ -1,109 +1,158 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,5,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 0, 'Vikings': 0}",0,10
-2,1,14:55,41,run,Run,Giants,3,3,25,32,"{'Giants': 0, 'Vikings': 0}",7,10
-3,1,14:14,36,pass,Pass Complete,Giants,1,10,32,40,"{'Giants': 0, 'Vikings': 0}",8,12
-4,1,13:38,35,pass,Pass Complete (Big Play),Giants,1,10,40,72,"{'Giants': 0, 'Vikings': 0}",32,11
-5,1,13:03,40,run,Run,Giants,2,5,72,77,"{'Giants': 0, 'Vikings': 0}",5,11
-6,1,12:23,40,run,Run,Giants,1,10,77,83,"{'Giants': 0, 'Vikings': 0}",6,11
-7,1,11:43,38,run,Run,Giants,1,10,83,93,"{'Giants': 0, 'Vikings': 0}",10,11
-8,1,11:05,45,pass,Sack,Giants,2,13,93,90,"{'Giants': 0, 'Vikings': 0}",-3,10
-9,1,10:20,8,pass,Pass Incomplete,Giants,3,13,90,90,"{'Giants': 0, 'Vikings': 0}",0,11
-10,1,10:12,42,run,Run,Giants,1,10,90,25,"{'Giants': 7, 'Vikings': 0}",11,11
-11,1,09:30,32,run,Run,Vikings,2,7,25,28,"{'Giants': 7, 'Vikings': 0}",3,10
-12,1,08:58,41,run,Run,Vikings,3,2,28,33,"{'Giants': 7, 'Vikings': 0}",5,11
-13,1,08:17,44,run,Run,Vikings,1,10,33,36,"{'Giants': 7, 'Vikings': 0}",3,12
-14,1,07:33,39,run,Run,Vikings,2,8,36,38,"{'Giants': 7, 'Vikings': 0}",2,10
-15,1,06:54,55,pass,Pass Complete,Vikings,3,2,38,44,"{'Giants': 7, 'Vikings': 0}",6,11
-16,1,05:59,43,pass,Sack,Vikings,4,10,44,36,"{'Giants': 7, 'Vikings': 0}",-8,12
-17,1,05:16,7,punt,Punt Touchback,Vikings,1,10,36,20,"{'Giants': 7, 'Vikings': 0}",0,11
-18,1,05:09,47,run,Run,Giants,2,3,20,27,"{'Giants': 7, 'Vikings': 0}",7,11
-19,1,04:22,51,pass,Pass Complete,Giants,1,10,27,46,"{'Giants': 7, 'Vikings': 0}",19,11
-20,1,03:31,54,pass,Pass Complete,Giants,1,10,46,57,"{'Giants': 7, 'Vikings': 0}",11,11
-21,1,02:37,48,run,Run,Giants,2,6,57,61,"{'Giants': 7, 'Vikings': 0}",4,10
-22,1,01:49,8,pass,Pass Incomplete,Giants,3,6,61,61,"{'Giants': 7, 'Vikings': 0}",0,11
-23,1,01:41,50,pass,Pass Complete,Giants,1,10,61,74,"{'Giants': 7, 'Vikings': 0}",13,12
-24,1,00:51,45,pass,Pass Intercepted,Giants,1,10,74,26,"{'Giants': 7, 'Vikings': 0}",0,11
-25,1,00:06,5,pass,Pass Incomplete,Vikings,2,10,26,26,"{'Giants': 7, 'Vikings': 0}",0,10
-26,1,00:01,40,pass,Pass Complete,Vikings,3,4,26,32,"{'Giants': 7, 'Vikings': 0}",6,11
-27,2,15:00,47,run,Run,Vikings,4,1,32,35,"{'Giants': 7, 'Vikings': 0}",3,11
-28,2,14:13,55,pass,Pass Complete (Big Play),Vikings,1,10,35,72,"{'Giants': 7, 'Vikings': 0}",37,12
-29,2,13:18,46,run,Run,Vikings,2,3,72,79,"{'Giants': 7, 'Vikings': 0}",7,10
-30,2,12:32,37,pass,Pass Complete,Vikings,1,10,79,94,"{'Giants': 7, 'Vikings': 0}",15,11
-31,2,11:55,44,pass,Pass Complete,Vikings,1,10,94,25,"{'Giants': 7, 'Vikings': 7}",7,11
-32,2,11:11,8,pass,Pass Incomplete,Giants,2,10,25,25,"{'Giants': 7, 'Vikings': 7}",0,10
-33,2,11:03,54,pass,Pass Complete,Giants,3,10,25,25,"{'Giants': 7, 'Vikings': 7}",0,10
-34,2,10:09,48,run,Run,Giants,4,6,25,29,"{'Giants': 7, 'Vikings': 7}",4,10
-35,2,09:21,10,punt,Punt Touchback,Giants,1,10,29,20,"{'Giants': 7, 'Vikings': 7}",0,11
-36,2,09:11,36,pass,Pass Complete,Vikings,1,10,20,33,"{'Giants': 7, 'Vikings': 7}",13,11
-37,2,08:35,8,pass,Pass Incomplete,Vikings,2,10,33,33,"{'Giants': 7, 'Vikings': 7}",0,10
-38,2,08:27,35,pass,Pass Complete,Vikings,1,10,33,48,"{'Giants': 7, 'Vikings': 7}",15,11
-39,2,07:52,54,pass,Pass Complete,Vikings,2,1,48,57,"{'Giants': 7, 'Vikings': 7}",9,11
-40,2,06:58,47,pass,Pass Complete,Vikings,1,10,57,66,"{'Giants': 7, 'Vikings': 7}",9,11
-41,2,06:11,41,pass,Pass Complete,Vikings,2,4,66,72,"{'Giants': 7, 'Vikings': 7}",6,10
-42,2,05:30,34,run,Run,Vikings,3,4,72,72,"{'Giants': 7, 'Vikings': 7}",0,12
-43,2,04:56,39,run,Run,Vikings,1,10,72,77,"{'Giants': 7, 'Vikings': 7}",5,11
-44,2,04:17,45,run,Run,Vikings,2,5,77,82,"{'Giants': 7, 'Vikings': 7}",5,11
-45,2,03:32,47,pass,Pass Complete,Vikings,1,10,82,90,"{'Giants': 7, 'Vikings': 7}",8,11
-46,2,02:45,42,run,Run,Vikings,2,8,90,92,"{'Giants': 7, 'Vikings': 7}",2,10
-47,2,02:03,49,pass,Pass Complete,Vikings,1,10,92,25,"{'Giants': 7, 'Vikings': 14}",9,12
-48,2,01:14,31,run,Run,Giants,2,3,25,32,"{'Giants': 7, 'Vikings': 14}",7,11
-49,2,00:43,48,pass,Pass Complete,Giants,1,10,32,36,"{'Giants': 7, 'Vikings': 14}",4,22
-50,3,15:00,41,run,Run,Giants,1,10,36,46,"{'Giants': 7, 'Vikings': 14}",10,11
-51,3,14:19,8,pass,Pass Incomplete,Giants,2,10,46,46,"{'Giants': 7, 'Vikings': 14}",0,11
-52,3,14:11,54,pass,Sack,Giants,3,18,46,38,"{'Giants': 7, 'Vikings': 14}",-8,11
-53,3,13:17,52,pass,Pass Complete,Giants,4,13,38,43,"{'Giants': 7, 'Vikings': 14}",5,11
-54,3,12:25,9,punt,Punt Touchback,Giants,1,10,43,20,"{'Giants': 7, 'Vikings': 14}",0,10
-55,3,12:16,49,run,Run,Vikings,2,3,20,27,"{'Giants': 7, 'Vikings': 14}",7,10
-56,3,11:27,10,pass,Pass Incomplete,Vikings,3,3,27,27,"{'Giants': 7, 'Vikings': 14}",0,11
-57,3,11:17,41,run,Run,Vikings,4,4,27,26,"{'Giants': 7, 'Vikings': 14}",-1,11
-58,3,10:36,9,punt,Punt Touchback,Vikings,1,10,26,20,"{'Giants': 7, 'Vikings': 14}",0,11
-59,3,10:27,40,pass,Pass Complete (Big Play),Giants,1,10,20,51,"{'Giants': 7, 'Vikings': 14}",31,11
-60,3,09:47,47,run,Run,Giants,2,3,51,58,"{'Giants': 7, 'Vikings': 14}",7,11
-61,3,09:00,44,run,Penalty (Defense),Giants,2,1,58,63,"{'Giants': 7, 'Vikings': 14}",5,22
-62,3,08:16,7,pass,Pass Incomplete,Giants,3,1,63,63,"{'Giants': 7, 'Vikings': 14}",0,11
-63,3,08:09,47,run,Run,Giants,1,10,63,71,"{'Giants': 7, 'Vikings': 14}",8,22
-64,3,07:22,33,run,Run,Giants,2,5,71,76,"{'Giants': 7, 'Vikings': 14}",5,11
-65,3,06:49,9,pass,Pass Incomplete,Giants,3,5,76,76,"{'Giants': 7, 'Vikings': 14}",0,11
-66,3,06:40,48,pass,Pass Complete,Giants,4,4,76,77,"{'Giants': 7, 'Vikings': 14}",1,11
-67,3,05:52,7,kick,Field Goal Good,Giants,1,10,77,25,"{'Giants': 10, 'Vikings': 14}",0,11
-68,3,05:45,6,pass,Pass Incomplete,Vikings,2,10,25,25,"{'Giants': 10, 'Vikings': 14}",0,11
-69,3,05:39,8,pass,Pass Incomplete,Vikings,3,10,25,25,"{'Giants': 10, 'Vikings': 14}",0,11
-70,3,05:31,6,pass,Penalty (Defense),Vikings,3,5,25,30,"{'Giants': 10, 'Vikings': 14}",5,11
-71,3,05:25,54,pass,Pass Complete,Vikings,1,10,30,41,"{'Giants': 10, 'Vikings': 14}",11,11
-72,3,04:31,49,pass,Sack,Vikings,2,19,41,32,"{'Giants': 10, 'Vikings': 14}",-9,11
-73,3,03:42,30,run,Run,Vikings,3,19,32,32,"{'Giants': 10, 'Vikings': 14}",0,11
-74,3,03:12,37,run,Run,Vikings,4,12,32,39,"{'Giants': 10, 'Vikings': 14}",7,10
-75,3,02:35,6,punt,Punt Touchback,Vikings,1,10,39,20,"{'Giants': 10, 'Vikings': 14}",0,10
-76,3,02:29,55,pass,Pass Complete,Giants,2,2,20,28,"{'Giants': 10, 'Vikings': 14}",8,10
-77,3,01:34,31,run,Run,Giants,1,10,28,33,"{'Giants': 10, 'Vikings': 14}",5,12
-78,3,01:03,38,run,Run,Giants,2,10,33,33,"{'Giants': 10, 'Vikings': 14}",0,10
-79,3,00:25,38,run,Run,Giants,1,10,33,44,"{'Giants': 10, 'Vikings': 14}",11,10
-80,4,15:00,33,run,Run,Giants,2,10,44,44,"{'Giants': 10, 'Vikings': 14}",0,10
-81,4,14:27,51,pass,Pass Complete,Giants,3,3,44,51,"{'Giants': 10, 'Vikings': 14}",7,11
-82,4,13:36,46,run,Run,Giants,4,2,51,52,"{'Giants': 10, 'Vikings': 14}",1,12
-83,4,12:50,35,run,Run,Giants,1,10,52,59,"{'Giants': 10, 'Vikings': 14}",7,22
-84,4,12:15,44,pass,Sack,Giants,2,16,59,53,"{'Giants': 10, 'Vikings': 14}",-6,11
-85,4,11:31,48,run,Run,Giants,3,13,53,56,"{'Giants': 10, 'Vikings': 14}",3,11
-86,4,10:43,48,pass,Pass Complete,Giants,4,5,56,64,"{'Giants': 10, 'Vikings': 14}",8,10
-87,4,09:55,7,kick,Field Goal Good,Giants,1,10,64,25,"{'Giants': 13, 'Vikings': 14}",0,11
-88,4,09:48,45,run,Run,Vikings,2,2,25,33,"{'Giants': 13, 'Vikings': 14}",8,11
-89,4,09:03,8,pass,Pass Incomplete,Vikings,3,2,33,33,"{'Giants': 13, 'Vikings': 14}",0,11
-90,4,08:55,10,pass,Pass Incomplete,Vikings,4,2,33,33,"{'Giants': 13, 'Vikings': 14}",0,11
-91,4,08:45,35,pass,Pass Complete,Vikings,1,10,33,39,"{'Giants': 13, 'Vikings': 14}",6,22
-92,4,08:10,6,pass,Penalty (Offense),Vikings,1,20,39,29,"{'Giants': 13, 'Vikings': 14}",-10,10
-93,4,08:04,10,pass,Pass Incomplete,Vikings,2,20,29,29,"{'Giants': 13, 'Vikings': 14}",0,11
-94,4,07:54,10,pass,Pass Incomplete,Vikings,3,20,29,29,"{'Giants': 13, 'Vikings': 14}",0,10
-95,4,07:44,30,run,Run,Vikings,4,20,29,29,"{'Giants': 13, 'Vikings': 14}",0,11
-96,4,07:14,8,punt,Punt Touchback,Vikings,1,10,29,20,"{'Giants': 13, 'Vikings': 14}",0,11
-97,4,07:06,53,pass,Pass Complete,Giants,2,4,20,26,"{'Giants': 13, 'Vikings': 14}",6,11
-98,4,06:13,6,pass,Pass Incomplete,Giants,3,4,26,26,"{'Giants': 13, 'Vikings': 14}",0,11
-99,4,06:07,43,run,Run,Giants,1,10,26,30,"{'Giants': 13, 'Vikings': 14}",4,11
-100,4,05:24,43,run,Run,Giants,2,6,30,34,"{'Giants': 13, 'Vikings': 14}",4,11
-101,4,04:41,9,pass,Pass Incomplete,Giants,3,6,34,34,"{'Giants': 13, 'Vikings': 14}",0,11
-102,4,04:32,44,pass,Pass Complete,Giants,1,10,34,42,"{'Giants': 13, 'Vikings': 14}",8,11
-103,4,03:48,50,pass,Pass Complete,Giants,1,10,42,52,"{'Giants': 13, 'Vikings': 14}",10,10
-104,4,02:58,36,run,Run,Giants,2,4,52,58,"{'Giants': 13, 'Vikings': 14}",6,11
-105,4,02:22,36,run,Run,Giants,1,10,58,66,"{'Giants': 13, 'Vikings': 14}",8,11
-106,4,01:46,32,run,Run,Giants,1,10,66,77,"{'Giants': 13, 'Vikings': 14}",11,11
-107,4,01:14,52,pass,Pass Complete,Giants,1,10,77,88,"{'Giants': 13, 'Vikings': 14}",11,11
-108,4,00:22,46,pass,Pass Complete (Big Play),Giants,1,10,88,25,"{'Giants': 20, 'Vikings': 14}",26,10
+2,1,15:00,7,run,rush,Packers,1,10,30,35,"{'Packers': 0, 'Seahawks': 0}",5,21
+3,1,14:53,35,run,rush,Packers,2,5,35,39,"{'Packers': 0, 'Seahawks': 0}",4,13
+4,1,14:18,43,run,rush,Packers,3,1,39,42,"{'Packers': 0, 'Seahawks': 0}",3,21
+5,1,13:35,37,run,rush,Packers,1,10,42,48,"{'Packers': 0, 'Seahawks': 0}",6,11
+6,1,12:58,36,run,rush,Packers,2,4,48,55,"{'Packers': 0, 'Seahawks': 0}",7,11
+7,1,12:22,6,run,rush,Packers,1,10,55,65,"{'Packers': 0, 'Seahawks': 0}",10,21
+8,1,12:16,9,penalty,offense_penalty,Packers,1,10,65,60,"{'Packers': 0, 'Seahawks': 0}",-5,
+9,1,12:07,39,run,rush,Packers,1,15,60,68,"{'Packers': 0, 'Seahawks': 0}",8,21
+10,1,11:28,36,run,rush,Packers,2,7,68,71,"{'Packers': 0, 'Seahawks': 0}",3,11
+11,1,10:52,39,pass,complete,Packers,3,4,71,79,"{'Packers': 0, 'Seahawks': 0}",8,21
+12,1,10:13,36,run,rush,Packers,1,10,79,85,"{'Packers': 0, 'Seahawks': 0}",6,11
+14,1,9:37,8,pass,incomplete,Packers,2,4,85,85,"{'Packers': 0, 'Seahawks': 0}",0,12
+15,1,9:29,6,pass,incomplete,Packers,3,4,85,85,"{'Packers': 0, 'Seahawks': 0}",0,11
+16,1,9:23,5,kick,good,Packers,4,4,85,85,"{'Packers': 3, 'Seahawks': 0}",32,
+18,1,9:18,7,pass,incomplete,Seahawks,1,10,30,30,"{'Packers': 3, 'Seahawks': 0}",0,10
+19,1,9:11,41,run,rush,Seahawks,2,10,30,37,"{'Packers': 3, 'Seahawks': 0}",7,11
+20,1,8:30,32,run,rush,Seahawks,3,3,37,36,"{'Packers': 3, 'Seahawks': 0}",-1,11
+21,1,7:58,10,punt,downed,Seahawks,4,4,36,14,"{'Packers': 3, 'Seahawks': 0}",57,
+22,1,7:48,45,run,rush,Packers,1,10,14,20,"{'Packers': 3, 'Seahawks': 0}",6,22
+23,1,7:03,34,pass,complete,Packers,2,4,20,27,"{'Packers': 3, 'Seahawks': 0}",7,11
+24,1,6:29,38,pass,complete,Packers,1,10,27,34,"{'Packers': 3, 'Seahawks': 0}",7,10
+25,1,5:51,42,pass,complete,Packers,2,3,34,39,"{'Packers': 3, 'Seahawks': 0}",5,11
+27,1,5:09,26,pass,complete,Packers,1,10,39,49,"{'Packers': 3, 'Seahawks': 0}",10,10
+28,1,4:43,36,run,rush,Packers,1,10,49,54,"{'Packers': 3, 'Seahawks': 0}",5,12
+29,1,4:07,44,run,rush,Packers,2,5,54,55,"{'Packers': 3, 'Seahawks': 0}",1,12
+30,1,3:23,35,pass,complete,Packers,3,4,55,63,"{'Packers': 3, 'Seahawks': 0}",8,11
+31,1,2:48,36,run,rush,Packers,1,10,63,69,"{'Packers': 3, 'Seahawks': 0}",6,20
+32,1,2:12,6,run,rush,Packers,2,4,69,71,"{'Packers': 3, 'Seahawks': 0}",2,11
+33,1,2:06,37,run,rush,Packers,3,2,71,76,"{'Packers': 3, 'Seahawks': 0}",5,12
+34,1,1:29,42,run,rush,Packers,1,10,76,82,"{'Packers': 3, 'Seahawks': 0}",6,12
+35,1,0:47,8,penalty,defense_penalty,Packers,2,4,82,92,"{'Packers': 3, 'Seahawks': 0}",10,
+36,1,0:39,36,run,rush,Packers,1,8,92,91,"{'Packers': 3, 'Seahawks': 0}",-1,11
+37,1,0:03,6,pass,complete,Packers,2,9,91,91,"{'Packers': 9, 'Seahawks': 0}",9,11
+40,2,15:00,12,penalty,offense_penalty,Seahawks,1,10,30,20,"{'Packers': 10, 'Seahawks': 0}",-10,
+41,2,14:48,5,pass,incomplete,Seahawks,1,20,20,20,"{'Packers': 10, 'Seahawks': 0}",0,11
+42,2,14:43,42,pass,complete,Seahawks,2,20,20,36,"{'Packers': 10, 'Seahawks': 0}",16,11
+43,2,14:01,6,penalty,defense_penalty,Seahawks,3,4,36,51,"{'Packers': 10, 'Seahawks': 0}",15,
+44,2,13:55,45,run,rush,Seahawks,1,10,51,59,"{'Packers': 10, 'Seahawks': 0}",8,11
+45,2,13:10,35,run,rush,Seahawks,2,2,59,61,"{'Packers': 10, 'Seahawks': 0}",2,21
+46,2,12:35,40,pass,fumble,Seahawks,1,10,61,41,"{'Packers': 10, 'Seahawks': 0}",-2,12
+47,2,11:55,5,pass,incomplete,Packers,1,10,41,41,"{'Packers': 10, 'Seahawks': 0}",0,10
+48,2,11:50,35,pass,sack,Packers,2,10,41,31,"{'Packers': 10, 'Seahawks': 0}",-10,11
+49,2,11:15,6,pass,complete,Packers,3,20,31,46,"{'Packers': 10, 'Seahawks': 0}",15,12
+50,2,11:09,10,punt,downed,Packers,4,5,46,11,"{'Packers': 10, 'Seahawks': 0}",49,
+51,2,10:59,6,penalty,offense_penalty,Seahawks,1,10,11,6,"{'Packers': 10, 'Seahawks': 0}",-5,
+52,2,10:53,43,pass,complete,Seahawks,1,15,6,18,"{'Packers': 10, 'Seahawks': 0}",12,11
+53,2,10:10,34,run,rush,Seahawks,2,3,18,23,"{'Packers': 10, 'Seahawks': 0}",5,12
+54,2,9:36,44,run,rush,Seahawks,1,10,23,30,"{'Packers': 10, 'Seahawks': 0}",7,11
+55,2,8:52,45,run,rush,Seahawks,2,3,30,32,"{'Packers': 10, 'Seahawks': 0}",2,11
+56,2,8:07,40,run,rush,Seahawks,3,1,32,38,"{'Packers': 10, 'Seahawks': 0}",6,12
+57,2,7:27,40,run,rush,Seahawks,1,10,38,39,"{'Packers': 10, 'Seahawks': 0}",1,11
+58,2,6:47,6,pass,incomplete,Seahawks,2,9,39,39,"{'Packers': 10, 'Seahawks': 0}",0,10
+59,2,6:41,36,pass,complete,Seahawks,3,9,39,45,"{'Packers': 10, 'Seahawks': 0}",6,10
+60,2,6:05,10,punt,touchback,Seahawks,4,3,45,20,"{'Packers': 10, 'Seahawks': 0}",56,
+61,2,5:55,44,run,rush,Packers,1,10,20,22,"{'Packers': 10, 'Seahawks': 0}",2,22
+62,2,5:11,35,pass,sack,Packers,2,8,22,15,"{'Packers': 10, 'Seahawks': 0}",-7,11
+63,2,4:36,7,pass,incomplete,Packers,3,15,15,15,"{'Packers': 10, 'Seahawks': 0}",0,11
+64,2,4:29,10,punt,downed,Packers,4,15,15,34,"{'Packers': 10, 'Seahawks': 0}",56,
+65,2,4:19,46,run,rush,Seahawks,1,10,34,40,"{'Packers': 10, 'Seahawks': 0}",6,12
+66,2,3:33,42,run,rush,Seahawks,2,4,40,49,"{'Packers': 10, 'Seahawks': 0}",9,21
+67,2,2:51,34,run,rush,Seahawks,1,10,49,49,"{'Packers': 10, 'Seahawks': 0}",0,20
+68,2,2:17,39,run,rush,Seahawks,2,10,49,56,"{'Packers': 10, 'Seahawks': 0}",7,22
+69,2,2:00,8,pass,incomplete,Seahawks,3,3,56,56,"{'Packers': 10, 'Seahawks': 0}",0,11
+70,2,1:52,10,punt,touchback,Seahawks,4,3,56,20,"{'Packers': 10, 'Seahawks': 0}",50,
+71,2,1:42,6,pass,incomplete,Packers,1,10,20,20,"{'Packers': 10, 'Seahawks': 0}",0,12
+72,2,1:36,42,run,rush,Packers,2,10,20,18,"{'Packers': 10, 'Seahawks': 0}",-2,10
+74,2,1:30,33,pass,complete,Packers,3,12,18,24,"{'Packers': 10, 'Seahawks': 0}",6,11
+76,2,1:24,10,punt,downed,Packers,4,6,24,40,"{'Packers': 10, 'Seahawks': 0}",47,
+77,2,1:14,8,pass,complete,Seahawks,1,10,40,48,"{'Packers': 10, 'Seahawks': 0}",8,10
+78,2,1:06,14,pass,complete,Seahawks,2,2,48,53,"{'Packers': 10, 'Seahawks': 0}",5,11
+79,2,0:52,15,run,rush,Seahawks,1,10,53,61,"{'Packers': 10, 'Seahawks': 0}",8,11
+80,2,0:37,22,pass,complete,Seahawks,2,2,61,70,"{'Packers': 10, 'Seahawks': 0}",9,11
+81,2,0:15,7,pass,throwaway,Seahawks,1,10,70,70,"{'Packers': 10, 'Seahawks': 0}",0,10
+82,2,0:08,6,pass,incomplete,Seahawks,2,10,70,70,"{'Packers': 10, 'Seahawks': 0}",0,11
+83,2,0:02,15,run,rush,Seahawks,3,10,70,73,"{'Packers': 10, 'Seahawks': 0}",3,13
+85,3,15:00,49,run,rush,Seahawks,1,10,19,20,"{'Packers': 10, 'Seahawks': 0}",1,12
+86,3,14:11,6,run,rush,Seahawks,2,9,20,24,"{'Packers': 10, 'Seahawks': 0}",4,11
+87,3,14:05,33,pass,interception,Seahawks,3,5,24,90,"{'Packers': 10, 'Seahawks': 0}",17,12
+88,3,13:32,34,pass,complete,Packers,1,10,90,90,"{'Packers': 16, 'Seahawks': 0}",10,12
+91,3,12:58,33,pass,complete,Seahawks,1,10,38,47,"{'Packers': 17, 'Seahawks': 0}",9,11
+92,3,12:25,37,pass,complete,Seahawks,2,1,47,57,"{'Packers': 17, 'Seahawks': 0}",10,11
+93,3,11:48,7,pass,incomplete,Seahawks,1,10,57,57,"{'Packers': 17, 'Seahawks': 0}",0,10
+94,3,11:41,37,pass,complete,Seahawks,2,10,57,72,"{'Packers': 17, 'Seahawks': 0}",15,10
+95,3,11:04,7,pass,incomplete,Seahawks,1,10,72,72,"{'Packers': 17, 'Seahawks': 0}",0,11
+96,3,10:57,32,pass,complete,Seahawks,2,10,72,77,"{'Packers': 17, 'Seahawks': 0}",5,11
+97,3,10:25,8,pass,incomplete,Seahawks,3,5,77,77,"{'Packers': 17, 'Seahawks': 0}",0,11
+98,3,10:17,5,kick,good,Seahawks,4,5,77,77,"{'Packers': 17, 'Seahawks': 3}",40,
+100,3,10:12,41,run,rush,Packers,1,10,30,38,"{'Packers': 17, 'Seahawks': 3}",8,21
+101,3,9:31,41,run,rush,Packers,2,2,38,36,"{'Packers': 17, 'Seahawks': 3}",-2,13
+102,3,8:50,31,pass,complete,Packers,3,4,36,41,"{'Packers': 17, 'Seahawks': 3}",5,11
+103,3,8:19,42,run,rush,Packers,1,10,41,48,"{'Packers': 17, 'Seahawks': 3}",7,11
+104,3,7:37,7,run,rush,Packers,2,3,48,53,"{'Packers': 17, 'Seahawks': 3}",5,11
+105,3,7:30,5,pass,complete,Packers,1,10,53,63,"{'Packers': 17, 'Seahawks': 3}",10,10
+106,3,7:25,7,pass,incomplete,Packers,1,10,63,63,"{'Packers': 17, 'Seahawks': 3}",0,11
+107,3,7:18,39,run,rush,Packers,2,10,63,65,"{'Packers': 17, 'Seahawks': 3}",2,22
+108,3,6:39,7,pass,incomplete,Packers,3,8,65,65,"{'Packers': 17, 'Seahawks': 3}",0,20
+109,3,6:32,5,kick,missed,Packers,4,8,65,42,"{'Packers': 17, 'Seahawks': 3}",52,
+110,3,6:27,36,run,rush,Seahawks,1,10,42,47,"{'Packers': 17, 'Seahawks': 3}",5,20
+111,3,5:51,37,pass,sack,Seahawks,2,5,47,38,"{'Packers': 17, 'Seahawks': 3}",-9,21
+112,3,5:14,37,pass,sack,Seahawks,3,14,38,29,"{'Packers': 17, 'Seahawks': 3}",-9,10
+113,3,4:37,10,punt,downed,Seahawks,4,23,29,30,"{'Packers': 17, 'Seahawks': 3}",47,
+114,3,4:27,33,run,rush,Packers,1,10,30,34,"{'Packers': 17, 'Seahawks': 3}",4,12
+115,3,3:54,40,run,rush,Packers,2,6,34,37,"{'Packers': 17, 'Seahawks': 3}",3,22
+116,3,3:14,32,run,rush,Packers,3,3,37,42,"{'Packers': 17, 'Seahawks': 3}",5,11
+117,3,2:42,42,run,rush,Packers,1,10,42,39,"{'Packers': 17, 'Seahawks': 3}",-3,11
+118,3,2:00,39,pass,complete,Packers,2,13,39,54,"{'Packers': 17, 'Seahawks': 3}",15,11
+119,3,1:21,8,pass,incomplete,Packers,1,10,54,54,"{'Packers': 17, 'Seahawks': 3}",0,11
+120,3,1:13,41,run,rush,Packers,2,10,54,53,"{'Packers': 17, 'Seahawks': 3}",-1,11
+121,3,0:32,6,pass,incomplete,Packers,3,11,53,53,"{'Packers': 17, 'Seahawks': 3}",0,10
+122,3,0:26,10,punt,downed,Packers,4,11,53,8,"{'Packers': 17, 'Seahawks': 3}",42,
+123,3,0:16,38,run,rush,Seahawks,1,10,8,12,"{'Packers': 17, 'Seahawks': 3}",4,21
+124,4,15:00,39,pass,complete,Seahawks,2,6,12,23,"{'Packers': 17, 'Seahawks': 3}",11,10
+125,4,14:21,38,run,rush,Seahawks,1,10,23,21,"{'Packers': 17, 'Seahawks': 3}",-2,11
+126,4,13:43,7,pass,incomplete,Seahawks,2,12,21,21,"{'Packers': 17, 'Seahawks': 3}",0,10
+127,4,13:36,8,pass,incomplete,Seahawks,3,12,21,21,"{'Packers': 17, 'Seahawks': 3}",0,11
+128,4,13:28,10,punt,downed,Seahawks,4,12,21,40,"{'Packers': 17, 'Seahawks': 3}",45,
+129,4,13:18,6,pass,incomplete,Packers,1,10,40,40,"{'Packers': 17, 'Seahawks': 3}",0,10
+130,4,13:12,34,pass,complete,Packers,2,10,40,69,"{'Packers': 17, 'Seahawks': 3}",29,10
+131,4,12:38,52,run,rush,Packers,1,10,69,74,"{'Packers': 17, 'Seahawks': 3}",5,11
+132,4,11:46,5,run,rush,Packers,2,5,74,79,"{'Packers': 17, 'Seahawks': 3}",5,21
+133,4,11:41,34,pass,complete,Packers,1,10,79,87,"{'Packers': 17, 'Seahawks': 3}",8,11
+134,4,11:07,28,pass,complete,Packers,2,2,87,87,"{'Packers': 23, 'Seahawks': 3}",13,12
+137,4,10:39,5,pass,incomplete,Seahawks,1,10,30,30,"{'Packers': 24, 'Seahawks': 3}",0,11
+138,4,10:34,8,pass,incomplete,Seahawks,2,10,30,30,"{'Packers': 24, 'Seahawks': 3}",0,10
+139,4,10:26,38,pass,complete,Seahawks,3,10,30,35,"{'Packers': 24, 'Seahawks': 3}",5,10
+140,4,9:48,10,punt,downed,Seahawks,4,5,35,10,"{'Packers': 24, 'Seahawks': 3}",60,
+141,4,9:38,36,pass,complete,Packers,1,10,10,17,"{'Packers': 24, 'Seahawks': 3}",7,10
+142,4,9:02,40,pass,complete,Packers,2,3,17,24,"{'Packers': 24, 'Seahawks': 3}",7,11
+143,4,8:22,8,pass,incomplete,Packers,1,10,24,24,"{'Packers': 24, 'Seahawks': 3}",0,10
+144,4,8:14,36,pass,complete,Packers,2,10,24,36,"{'Packers': 24, 'Seahawks': 3}",12,11
+145,4,7:38,41,run,rush,Packers,1,10,36,38,"{'Packers': 24, 'Seahawks': 3}",2,22
+146,4,6:57,49,run,rush,Packers,2,8,38,43,"{'Packers': 24, 'Seahawks': 3}",5,21
+147,4,6:08,39,run,rush,Packers,3,3,43,48,"{'Packers': 24, 'Seahawks': 3}",5,21
+148,4,5:29,39,run,rush,Packers,1,10,48,53,"{'Packers': 24, 'Seahawks': 3}",5,21
+150,4,5:23,44,run,rush,Packers,2,5,53,56,"{'Packers': 24, 'Seahawks': 3}",3,12
+152,4,5:17,47,run,rush,Packers,3,2,56,60,"{'Packers': 24, 'Seahawks': 3}",4,22
+153,4,4:30,36,run,rush,Packers,1,10,60,62,"{'Packers': 24, 'Seahawks': 3}",2,22
+155,4,4:24,7,pass,incomplete,Packers,2,8,62,62,"{'Packers': 24, 'Seahawks': 3}",0,11
+156,4,4:17,7,pass,incomplete,Packers,3,8,62,62,"{'Packers': 24, 'Seahawks': 3}",0,10
+157,4,4:10,5,kick,missed,Packers,4,8,62,45,"{'Packers': 24, 'Seahawks': 3}",55,
+158,4,4:05,22,pass,sack,Seahawks,1,10,45,36,"{'Packers': 24, 'Seahawks': 3}",-9,10
+159,4,3:43,15,pass,complete,Seahawks,2,19,36,42,"{'Packers': 24, 'Seahawks': 3}",6,10
+160,4,3:28,22,pass,complete,Seahawks,3,13,42,64,"{'Packers': 24, 'Seahawks': 3}",22,10
+161,4,3:06,18,pass,complete,Seahawks,1,10,64,77,"{'Packers': 24, 'Seahawks': 3}",13,11
+162,4,2:48,21,pass,complete,Seahawks,1,10,77,94,"{'Packers': 24, 'Seahawks': 3}",17,11
+163,4,2:27,7,pass,incomplete,Seahawks,1,6,94,94,"{'Packers': 24, 'Seahawks': 3}",0,10
+164,4,2:20,16,pass,complete,Seahawks,2,6,94,94,"{'Packers': 24, 'Seahawks': 9}",6,12
+167,4,2:04,40,run,rush,Packers,1,10,30,35,"{'Packers': 24, 'Seahawks': 10}",5,12
+168,4,2:00,40,run,rush,Packers,2,5,35,33,"{'Packers': 24, 'Seahawks': 10}",-2,10
+169,4,1:20,35,run,rush,Packers,3,7,33,33,"{'Packers': 24, 'Seahawks': 10}",0,11
+170,4,0:45,10,punt,downed,Packers,4,7,33,16,"{'Packers': 24, 'Seahawks': 10}",51,
+171,4,0:35,5,pass,complete,Seahawks,1,10,16,44,"{'Packers': 24, 'Seahawks': 10}",28,11
+172,4,0:30,5,pass,complete,Seahawks,1,10,44,71,"{'Packers': 24, 'Seahawks': 10}",27,10
+173,4,0:25,8,pass,incomplete,Seahawks,1,10,71,71,"{'Packers': 24, 'Seahawks': 10}",0,10
+174,4,0:17,6,pass,incomplete,Seahawks,2,10,71,71,"{'Packers': 24, 'Seahawks': 10}",0,10
+175,4,0:11,6,pass,incomplete,Seahawks,3,10,71,71,"{'Packers': 24, 'Seahawks': 10}",0,10
+176,4,0:05,7,pass,incomplete,Seahawks,4,10,71,29,"{'Packers': 24, 'Seahawks': 10}",0,10

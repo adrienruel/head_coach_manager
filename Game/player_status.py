@@ -86,11 +86,8 @@ def draw_refusals(status, players, rng):
     return status.reset_index()
 
 
-def injury_weeks(position, durability, starter, rng, risk=1.0):
-    """Nombre de semaines d'absence tiré pour ce joueur cette semaine (0 = pas de blessure). `risk` : prévention du physio."""
-    p = BASE_INJURY.get(position, 0.05) * (1.6 - float(durability) / 100.0) * (1.0 if starter else BENCH_EXPOSURE) * float(risk)
-    if rng.random() >= p:
-        return 0
+def injury_severity(rng):
+    """Durée d'absence d'un joueur blessé (semaines)."""
     r = rng.random()
     if r < 0.70:
         return int(rng.integers(1, 4))
@@ -99,7 +96,15 @@ def injury_weeks(position, durability, starter, rng, risk=1.0):
     return SEASON_ENDING_WEEKS
 
 
-def week_update(status, players, contexts, rng, measured=None, staff=None):
+def injury_weeks(position, durability, starter, rng, risk=1.0):
+    """Nombre de semaines d'absence tiré pour ce joueur cette semaine (0 = pas de blessure). `risk` : prévention du physio."""
+    p = BASE_INJURY.get(position, 0.05) * (1.6 - float(durability) / 100.0) * (1.0 if starter else BENCH_EXPOSURE) * float(risk)
+    if rng.random() >= p:
+        return 0
+    return injury_severity(rng)
+
+
+def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None):
     """
     Met à jour forme et blessures après une semaine de matchs.
     players  : DataFrame (player_id, position, grade, durability, team, starter) des joueurs sous contrat ;
@@ -107,6 +112,8 @@ def week_update(status, players, contexts, rng, measured=None, staff=None):
     measured : {player_id: note de performance 0-100} tirée des vraies statistiques du match (voir Game/stats.py) : elle
     pèse pour 70 % de la forme de la semaine, le reste venant du niveau du joueur et de la performance de l'équipe ;
     staff    : {équipe: profil} (Game/coaching.py) : bonus de forme du coordinateur et du schéma, durée des blessures.
+    game_injuries : ensemble des joueurs blessés PENDANT les matchs de la semaine (moteur de match) ; s'il est fourni, ce sont eux
+    (et eux seuls) qui se blessent, avec la durée tirée par injury_severity ; sinon les blessures sont tirées au hasard comme avant.
     Retourne (status mis à jour, liste des nouvelles blessures [{player_id, weeks}]).
     """
     status = status.copy().set_index("player_id")
@@ -143,7 +150,10 @@ def week_update(status, players, contexts, rng, measured=None, staff=None):
         perf = float(np.clip(perf, 0, 100))
         status.loc[pid, "production"] = (1 - PRODUCTION_ALPHA) * row["production"] + PRODUCTION_ALPHA * perf
         status.loc[pid, "games"] = row["games"] + 1
-        weeks = injury_weeks(pos, p.get("durability", 75), bool(p["starter"]), rng, (staff or {}).get(p["team"], {}).get("injury_risk", 1.0))
+        if game_injuries is not None:
+            weeks = injury_severity(rng) if pid in game_injuries and rng.random() < min(1.0, (staff or {}).get(p["team"], {}).get("injury_risk", 1.0)) else 0
+        else:
+            weeks = injury_weeks(pos, p.get("durability", 75), bool(p["starter"]), rng, (staff or {}).get(p["team"], {}).get("injury_risk", 1.0))
         if staff and weeks and weeks < SEASON_ENDING_WEEKS:
             from Game import coaching
             weeks = coaching.injury_duration(staff.get(p["team"]), weeks)

@@ -17,8 +17,8 @@ STAGE_BONUS = {"Non qualifié": 0, "Éliminé au Wild Card": 6, "Éliminé en Di
 
 
 def expected_wins(strength_percentile):
-    """Objectif de victoires (saison de 16 matchs) selon la force de l'effectif parmi la ligue (0 = le plus faible, 1 = le plus fort)."""
-    return float(np.clip(5.0 + 8.0 * float(strength_percentile), 4.0, 13.0))
+    """Objectif de victoires (saison de 17 matchs) selon la force de l'effectif parmi la ligue (0 = le plus faible, 1 = le plus fort)."""
+    return float(np.clip(5.3 + 8.5 * float(strength_percentile), 4.0, 13.5))
 
 
 def season_delta(wins, expected, stage):
@@ -45,7 +45,7 @@ PROFIT_WEIGHT, POPULARITY_WEIGHT = 1.5, 0.08
 
 def update_popularity(popularity, wins, stage):
     """Popularité (0-100) : monte avec les victoires et les playoffs, revient doucement vers 50."""
-    value = float(popularity) + 1.6 * (float(wins) - 8.0) + 0.35 * STAGE_BONUS.get(stage, 0)
+    value = float(popularity) + 1.6 * (float(wins) - 8.5) + 0.35 * STAGE_BONUS.get(stage, 0)
     value += (50.0 - value) * 0.08
     return float(np.clip(value, 0.0, 100.0))
 
@@ -70,6 +70,40 @@ def popularity_delta(popularity):
 def staff_budget_multiplier(popularity):
     """Le budget du staff suit les recettes : de 0,9 (popularité 0) à 1,1 (popularité 100)."""
     return 0.9 + 0.2 * float(popularity) / 100.0
+
+
+# --- Objectifs du propriétaire selon le mode de jeu et le scénario
+MODE_WEIGHTS = {
+    "gm": {"wins": 0.8, "finance": 1.5, "popularity": 1.0},          # le GM répond des comptes : bénéfice et plafond comptent davantage
+    "coach": {"wins": 1.2, "finance": 0.0, "popularity": 1.0},       # le coach répond des résultats sur le terrain
+    "gm_coach": {"wins": 1.0, "finance": 1.0, "popularity": 1.0},
+}
+MODE_OBJECTIVES = {
+    "gm": "Gagner, mais surtout gérer : bénéfice positif, plafond maîtrisé, popularité.",
+    "coach": "Gagner : victoires et parcours en playoffs (les finances ne sont pas de votre ressort).",
+    "gm_coach": "Gagner et gérer : victoires, parcours en playoffs, bénéfice et popularité.",
+}
+SCENARIO_WON_BONUS = 15.0
+SCENARIO_LOST_PENALTY = -12.0
+
+
+def mode_weights(mode):
+    return MODE_WEIGHTS.get(mode, MODE_WEIGHTS["gm_coach"])
+
+
+def season_patience(before, wins, expected, stage, mode, profit, cap, popularity, scenario_result=None):
+    """
+    Nouvelle patience du propriétaire en fin de saison : victoires / playoffs, bénéfice, popularité (chacun pondéré selon le mode de jeu)
+    et réussite ou échec de l'objectif du scénario (bonus ou malus ponctuel). Retourne (patience, détail des variations).
+    """
+    w = mode_weights(mode)
+    detail = {"wins": w["wins"] * season_delta(wins, expected, stage), "finance": w["finance"] * finance_delta(profit, cap),
+              "popularity": w["popularity"] * popularity_delta(popularity),
+              "scenario": SCENARIO_WON_BONUS if scenario_result == "won" else (SCENARIO_LOST_PENALTY if scenario_result == "lost" else 0.0)}
+    value = float(before) + detail["wins"]
+    value += (50.0 - value) * 0.10
+    value += detail["finance"] + detail["popularity"] + detail["scenario"]
+    return float(np.clip(value, 0.0, 100.0)), {k: round(v, 1) for k, v in detail.items()}
 
 
 def verdict(patience):

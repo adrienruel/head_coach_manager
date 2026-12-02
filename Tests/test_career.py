@@ -17,7 +17,7 @@ class Objective(unittest.TestCase):
         values = [C.expected_wins(p) for p in np.linspace(0, 1, 11)]
         self.assertTrue(all(a <= b for a, b in zip(values, values[1:])))
         self.assertTrue(4 <= values[0] <= 6)
-        self.assertTrue(11.5 <= values[-1] <= 13)
+        self.assertTrue(12.5 <= values[-1] <= 14)
 
 
 class Patience(unittest.TestCase):
@@ -107,6 +107,43 @@ class FinancesAndPopularity(unittest.TestCase):
         self.assertGreater(C.popularity_delta(90), 0)
         self.assertLess(C.popularity_delta(10), 0)
         self.assertGreater(C.staff_budget_multiplier(100), C.staff_budget_multiplier(0))
+
+
+class OwnerByModeAndScenario(unittest.TestCase):
+    ARGS = dict(before=60.0, wins=10, expected=9.0, stage="Éliminé au Wild Card", profit=0.0, cap=300e6, popularity=50.0)
+
+    def run_mode(self, mode, **over):
+        args = {**self.ARGS, **over}
+        return C.season_patience(args["before"], args["wins"], args["expected"], args["stage"], mode, args["profit"], args["cap"], args["popularity"], args.get("result"))
+
+    def test_gm_cares_about_profit_and_coach_does_not(self):
+        loss = -0.08 * 300e6
+        gm, _ = self.run_mode("gm", profit=loss)
+        coach, _ = self.run_mode("coach", profit=loss)
+        both, _ = self.run_mode("gm_coach", profit=loss)
+        self.assertLess(gm, both)
+        self.assertGreater(coach, both)
+        self.assertEqual(self.run_mode("coach", profit=loss)[1]["finance"], 0.0)
+
+    def test_coach_is_judged_harder_on_wins_than_a_gm(self):
+        good_coach, _ = self.run_mode("coach", wins=14, stage="Champion")
+        good_gm, _ = self.run_mode("gm", wins=14, stage="Champion")
+        bad_coach, _ = self.run_mode("coach", wins=3, stage="Non qualifié")
+        bad_gm, _ = self.run_mode("gm", wins=3, stage="Non qualifié")
+        self.assertGreater(good_coach, good_gm)
+        self.assertLess(bad_coach, bad_gm)
+
+    def test_scenario_outcome_moves_the_patience_once(self):
+        base, _ = self.run_mode("gm_coach")
+        won, d = self.run_mode("gm_coach", result="won")
+        lost, _ = self.run_mode("gm_coach", result="lost")
+        self.assertGreater(won, base)
+        self.assertLess(lost, base)
+        self.assertEqual(d["scenario"], C.SCENARIO_WON_BONUS)
+
+    def test_every_mode_has_an_objective_text(self):
+        for mode in ("gm", "coach", "gm_coach"):
+            self.assertTrue(C.MODE_OBJECTIVES[mode])
 
 if __name__ == "__main__":
     unittest.main()

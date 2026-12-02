@@ -1,101 +1,143 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,37,pass,Pass Complete,Steelers,2,4,25,31,"{'Steelers': 0, 'Bengals': 0}",6,11
-2,1,14:23,46,pass,Pass Complete,Steelers,1,10,31,46,"{'Steelers': 0, 'Bengals': 0}",15,11
-3,1,13:37,36,run,Run,Steelers,1,10,46,57,"{'Steelers': 0, 'Bengals': 0}",11,10
-4,1,13:01,39,run,Run,Steelers,1,10,57,67,"{'Steelers': 0, 'Bengals': 0}",10,10
-5,1,12:22,44,pass,Pass Complete,Steelers,2,4,67,73,"{'Steelers': 0, 'Bengals': 0}",6,11
-6,1,11:38,41,run,Run,Steelers,3,2,73,75,"{'Steelers': 0, 'Bengals': 0}",2,11
-7,1,10:57,43,pass,Sack,Steelers,4,6,75,71,"{'Steelers': 0, 'Bengals': 0}",-4,12
-8,1,10:14,10,kick,Field Goal Good,Steelers,1,10,71,25,"{'Steelers': 3, 'Bengals': 0}",0,11
-9,1,10:04,34,run,Penalty (Defense),Bengals,1,5,25,30,"{'Steelers': 3, 'Bengals': 0}",5,10
-10,1,09:30,5,pass,Pass Incomplete,Bengals,2,5,30,30,"{'Steelers': 3, 'Bengals': 0}",0,11
-11,1,09:25,44,run,Run,Bengals,3,1,30,34,"{'Steelers': 3, 'Bengals': 0}",4,11
-12,1,08:41,43,pass,Pass Complete,Bengals,1,10,34,44,"{'Steelers': 3, 'Bengals': 0}",10,11
-13,1,07:58,47,pass,Pass Complete,Bengals,2,10,44,44,"{'Steelers': 3, 'Bengals': 0}",0,11
-14,1,07:11,37,run,Run,Bengals,3,12,44,42,"{'Steelers': 3, 'Bengals': 0}",-2,11
-15,1,06:34,45,run,Run,Bengals,4,4,42,50,"{'Steelers': 3, 'Bengals': 0}",8,11
-16,1,05:49,8,punt,Punt Touchback,Bengals,1,10,50,20,"{'Steelers': 3, 'Bengals': 0}",0,11
-17,1,05:41,5,pass,Penalty (Offense),Steelers,1,20,20,10,"{'Steelers': 3, 'Bengals': 0}",-10,11
-18,1,05:36,55,pass,Pass Complete,Steelers,2,16,10,14,"{'Steelers': 3, 'Bengals': 0}",4,11
-19,1,04:41,5,pass,Pass Incomplete,Steelers,3,16,14,14,"{'Steelers': 3, 'Bengals': 0}",0,10
-20,1,04:36,33,run,Run,Steelers,4,9,14,21,"{'Steelers': 3, 'Bengals': 0}",7,11
-21,1,04:03,9,punt,Punt Touchback,Steelers,1,10,21,20,"{'Steelers': 3, 'Bengals': 0}",0,11
-22,1,03:54,39,pass,Pass Complete,Bengals,1,10,20,45,"{'Steelers': 3, 'Bengals': 0}",25,10
-23,1,03:15,50,pass,Pass Complete,Bengals,1,10,45,57,"{'Steelers': 3, 'Bengals': 0}",12,11
-24,1,02:25,5,pass,Pass Incomplete,Bengals,2,10,57,57,"{'Steelers': 3, 'Bengals': 0}",0,11
-25,1,02:20,45,run,Run,Bengals,3,8,57,59,"{'Steelers': 3, 'Bengals': 0}",2,11
-26,1,01:35,35,run,Run,Bengals,4,3,59,64,"{'Steelers': 3, 'Bengals': 0}",5,11
-27,1,01:00,7,kick,Field Goal Missed,Bengals,1,10,64,25,"{'Steelers': 3, 'Bengals': 0}",0,12
-28,1,00:53,45,run,Run,Steelers,2,6,25,29,"{'Steelers': 3, 'Bengals': 0}",4,11
-29,1,00:08,9,pass,Penalty (Defense),Steelers,2,1,29,34,"{'Steelers': 3, 'Bengals': 0}",5,11
-30,2,15:00,30,run,Run,Steelers,1,10,34,45,"{'Steelers': 3, 'Bengals': 0}",11,22
-31,2,14:30,49,run,Penalty (Defense),Steelers,1,5,45,50,"{'Steelers': 3, 'Bengals': 0}",5,11
-32,2,13:41,34,run,Run,Steelers,2,7,50,48,"{'Steelers': 3, 'Bengals': 0}",-2,12
-33,2,13:07,36,run,Run,Steelers,3,3,48,52,"{'Steelers': 3, 'Bengals': 0}",4,11
-34,2,12:31,48,run,Run,Steelers,1,10,52,55,"{'Steelers': 3, 'Bengals': 0}",3,11
-35,2,11:43,45,run,Run,Steelers,1,10,55,67,"{'Steelers': 3, 'Bengals': 0}",12,11
-36,2,10:58,38,run,Run,Steelers,2,10,67,67,"{'Steelers': 3, 'Bengals': 0}",0,11
-37,2,10:20,47,run,Run,Steelers,3,5,67,72,"{'Steelers': 3, 'Bengals': 0}",5,11
-38,2,09:33,47,pass,Pass Complete,Steelers,1,10,72,81,"{'Steelers': 3, 'Bengals': 0}",9,11
-39,2,08:46,43,pass,Pass Complete,Steelers,1,10,81,95,"{'Steelers': 3, 'Bengals': 0}",14,11
-40,2,08:03,43,pass,Pass Complete,Steelers,1,10,95,25,"{'Steelers': 10, 'Bengals': 0}",11,11
-41,2,07:20,47,pass,Pass Complete,Bengals,2,7,25,28,"{'Steelers': 10, 'Bengals': 0}",3,10
-42,2,06:33,6,pass,Pass Incomplete,Bengals,3,7,28,28,"{'Steelers': 10, 'Bengals': 0}",0,11
-43,2,06:27,55,pass,Pass Complete,Bengals,1,10,28,36,"{'Steelers': 10, 'Bengals': 0}",8,11
-44,2,05:32,52,pass,Pass Complete,Bengals,2,1,36,45,"{'Steelers': 10, 'Bengals': 0}",9,11
-45,2,04:40,37,pass,Pass Complete,Bengals,1,10,45,56,"{'Steelers': 10, 'Bengals': 0}",11,11
-46,2,04:03,37,run,Run,Bengals,2,8,56,58,"{'Steelers': 10, 'Bengals': 0}",2,10
-47,2,03:26,34,run,Penalty (Defense),Bengals,2,3,58,63,"{'Steelers': 10, 'Bengals': 0}",5,11
-48,2,02:52,36,run,Run,Bengals,3,2,63,64,"{'Steelers': 10, 'Bengals': 0}",1,12
-49,2,02:16,6,pass,Pass Incomplete,Bengals,4,2,64,64,"{'Steelers': 10, 'Bengals': 0}",0,22
-50,2,02:10,50,pass,Pass Complete,Bengals,1,10,64,79,"{'Steelers': 10, 'Bengals': 0}",15,11
-51,2,01:20,35,pass,Pass Complete,Bengals,2,6,79,83,"{'Steelers': 10, 'Bengals': 0}",4,11
-52,2,00:45,7,pass,Pass Incomplete,Bengals,3,6,83,83,"{'Steelers': 10, 'Bengals': 0}",0,12
-53,2,00:38,49,run,Run,Bengals,1,10,83,90,"{'Steelers': 10, 'Bengals': 0}",7,11
-54,3,15:00,48,run,Run,Bengals,2,6,90,94,"{'Steelers': 10, 'Bengals': 0}",4,11
-55,3,14:12,55,pass,Pass Complete (Big Play),Bengals,1,10,94,25,"{'Steelers': 10, 'Bengals': 7}",31,11
-56,3,13:17,40,run,Run,Steelers,1,10,25,35,"{'Steelers': 10, 'Bengals': 7}",10,11
-57,3,12:37,37,pass,Pass Complete (Big Play),Steelers,1,10,35,69,"{'Steelers': 10, 'Bengals': 7}",34,11
-58,3,12:00,8,pass,Pass Incomplete,Steelers,2,10,69,69,"{'Steelers': 10, 'Bengals': 7}",0,11
-59,3,11:52,9,pass,Pass Incomplete,Steelers,3,10,69,69,"{'Steelers': 10, 'Bengals': 7}",0,10
-60,3,11:43,48,run,Run,Steelers,4,2,69,77,"{'Steelers': 10, 'Bengals': 7}",8,11
-61,3,10:55,47,pass,Pass Complete (Big Play),Steelers,1,10,77,25,"{'Steelers': 17, 'Bengals': 7}",43,12
-62,3,10:08,8,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Steelers': 17, 'Bengals': 7}",0,11
-63,3,10:00,38,run,Run,Bengals,3,2,25,33,"{'Steelers': 17, 'Bengals': 7}",8,11
-64,3,09:22,38,run,Run,Bengals,1,10,33,43,"{'Steelers': 17, 'Bengals': 7}",10,22
-65,3,08:44,46,run,Run,Bengals,2,5,43,48,"{'Steelers': 17, 'Bengals': 7}",5,10
-66,3,07:58,38,pass,Pass Complete,Bengals,3,4,48,49,"{'Steelers': 17, 'Bengals': 7}",1,11
-67,3,07:20,50,run,Run,Bengals,4,6,49,47,"{'Steelers': 17, 'Bengals': 7}",-2,11
-68,3,06:30,5,punt,Punt Touchback,Bengals,1,10,47,20,"{'Steelers': 17, 'Bengals': 7}",0,12
-69,3,06:25,39,run,Run,Steelers,2,6,20,24,"{'Steelers': 17, 'Bengals': 7}",4,10
-70,3,05:46,43,run,Penalty (Offense),Steelers,2,16,24,14,"{'Steelers': 17, 'Bengals': 7}",-10,11
-71,3,05:03,42,pass,Pass Complete,Steelers,1,10,14,30,"{'Steelers': 17, 'Bengals': 7}",16,11
-72,3,04:21,48,run,Run,Steelers,2,6,30,34,"{'Steelers': 17, 'Bengals': 7}",4,10
-73,3,03:33,49,pass,Pass Complete,Steelers,1,10,34,53,"{'Steelers': 17, 'Bengals': 7}",19,11
-74,3,02:44,42,pass,Pass Complete,Steelers,2,2,53,61,"{'Steelers': 17, 'Bengals': 7}",8,10
-75,3,02:02,48,run,Run,Steelers,1,10,61,64,"{'Steelers': 17, 'Bengals': 7}",3,11
-76,3,01:14,45,pass,Pass Complete,Steelers,2,5,64,69,"{'Steelers': 17, 'Bengals': 7}",5,10
-77,3,00:29,9,pass,Pass Incomplete,Steelers,3,5,69,69,"{'Steelers': 17, 'Bengals': 7}",0,11
-78,3,00:20,30,run,Run,Steelers,4,3,69,71,"{'Steelers': 17, 'Bengals': 7}",2,12
-79,4,15:00,7,kick,Field Goal Good,Steelers,1,10,71,25,"{'Steelers': 20, 'Bengals': 7}",0,22
-80,4,14:53,45,run,Run,Bengals,2,10,25,25,"{'Steelers': 20, 'Bengals': 7}",0,11
-81,4,14:08,38,pass,Pass Complete,Bengals,3,5,25,30,"{'Steelers': 20, 'Bengals': 7}",5,11
-82,4,13:30,30,run,Run,Bengals,4,2,30,33,"{'Steelers': 20, 'Bengals': 7}",3,12
-83,4,13:00,41,run,Run,Bengals,1,10,33,40,"{'Steelers': 20, 'Bengals': 7}",7,12
-84,4,12:19,48,run,Run,Bengals,2,8,40,42,"{'Steelers': 20, 'Bengals': 7}",2,11
-85,4,11:31,50,run,Run,Bengals,3,4,42,46,"{'Steelers': 20, 'Bengals': 7}",4,11
-86,4,10:41,37,run,Run,Bengals,1,10,46,55,"{'Steelers': 20, 'Bengals': 7}",9,11
-87,4,10:04,53,pass,Pass Complete,Bengals,1,10,55,71,"{'Steelers': 20, 'Bengals': 7}",16,10
-88,4,09:11,44,pass,Pass Complete,Bengals,1,10,71,83,"{'Steelers': 20, 'Bengals': 7}",12,10
-89,4,08:27,45,pass,Pass Complete,Bengals,1,10,83,96,"{'Steelers': 20, 'Bengals': 7}",13,11
-90,4,07:42,40,run,Run,Bengals,1,10,96,25,"{'Steelers': 20, 'Bengals': 14}",6,10
-91,4,07:02,54,pass,Pass Complete,Steelers,2,5,25,30,"{'Steelers': 20, 'Bengals': 14}",5,11
-92,4,06:08,55,pass,Pass Complete,Steelers,1,10,30,46,"{'Steelers': 20, 'Bengals': 14}",16,11
-93,4,05:13,43,run,Penalty (Defense),Steelers,1,5,46,51,"{'Steelers': 20, 'Bengals': 14}",5,10
-94,4,04:30,44,run,Run,Steelers,1,10,51,62,"{'Steelers': 20, 'Bengals': 14}",11,11
-95,4,03:46,50,run,Run,Steelers,2,3,62,69,"{'Steelers': 20, 'Bengals': 14}",7,10
-96,4,02:56,10,pass,Pass Incomplete,Steelers,3,3,69,69,"{'Steelers': 20, 'Bengals': 14}",0,12
-97,4,02:46,40,run,Run,Steelers,1,10,69,78,"{'Steelers': 20, 'Bengals': 14}",9,11
-98,4,02:06,45,run,Run,Steelers,1,10,78,93,"{'Steelers': 20, 'Bengals': 14}",15,11
-99,4,01:21,48,pass,Pass Complete,Steelers,1,10,93,25,"{'Steelers': 27, 'Bengals': 14}",7,11
-100,4,00:33,40,run,Run,Bengals,2,5,25,30,"{'Steelers': 27, 'Bengals': 14}",5,11
+2,1,15:00,36,run,rush,Seahawks,1,10,30,30,"{'Seahawks': 0, 'Falcons': 0}",0,11
+3,1,14:24,6,penalty,defense_penalty,Seahawks,2,10,30,35,"{'Seahawks': 0, 'Falcons': 0}",5,
+4,1,14:18,47,run,rush,Seahawks,2,5,35,34,"{'Seahawks': 0, 'Falcons': 0}",-1,13
+5,1,13:31,35,pass,interception,Seahawks,3,6,34,57,"{'Seahawks': 0, 'Falcons': 0}",14,11
+6,1,12:56,5,run,rush,Falcons,1,10,57,63,"{'Seahawks': 0, 'Falcons': 0}",6,12
+7,1,12:51,36,run,rush,Falcons,2,4,63,68,"{'Seahawks': 0, 'Falcons': 0}",5,21
+8,1,12:15,6,pass,dpi,Falcons,1,10,68,92,"{'Seahawks': 0, 'Falcons': 0}",24,11
+9,1,12:09,46,run,rush,Falcons,1,8,92,98,"{'Seahawks': 0, 'Falcons': 0}",6,20
+10,1,11:23,46,run,rush,Falcons,2,2,98,98,"{'Seahawks': 0, 'Falcons': 6}",2,11
+13,1,10:37,44,run,rush,Seahawks,1,10,30,33,"{'Seahawks': 0, 'Falcons': 7}",3,11
+14,1,9:53,43,run,rush,Seahawks,2,7,33,38,"{'Seahawks': 0, 'Falcons': 7}",5,12
+15,1,9:10,6,run,rush,Seahawks,3,2,38,41,"{'Seahawks': 0, 'Falcons': 7}",3,22
+16,1,9:04,36,pass,complete,Seahawks,1,10,41,59,"{'Seahawks': 0, 'Falcons': 7}",18,11
+17,1,8:28,38,pass,complete,Seahawks,1,10,59,73,"{'Seahawks': 0, 'Falcons': 7}",14,11
+18,1,7:50,38,run,rush,Seahawks,1,10,73,71,"{'Seahawks': 0, 'Falcons': 7}",-2,11
+19,1,7:12,8,pass,incomplete,Seahawks,2,12,71,71,"{'Seahawks': 0, 'Falcons': 7}",0,11
+20,1,7:04,7,pass,throwaway,Seahawks,3,12,71,71,"{'Seahawks': 0, 'Falcons': 7}",0,10
+21,1,6:57,5,kick,good,Seahawks,4,12,71,71,"{'Seahawks': 3, 'Falcons': 7}",46,
+23,1,6:52,35,run,rush,Falcons,1,10,30,33,"{'Seahawks': 3, 'Falcons': 7}",3,20
+24,1,6:17,42,run,rush,Falcons,2,7,33,34,"{'Seahawks': 3, 'Falcons': 7}",1,11
+25,1,5:35,31,pass,complete,Falcons,3,6,34,44,"{'Seahawks': 3, 'Falcons': 7}",10,20
+26,1,5:04,43,run,rush,Falcons,1,10,44,59,"{'Seahawks': 3, 'Falcons': 7}",15,11
+27,1,4:21,42,run,rush,Falcons,1,10,59,61,"{'Seahawks': 3, 'Falcons': 7}",2,20
+28,1,3:39,46,run,rush,Falcons,2,8,61,64,"{'Seahawks': 3, 'Falcons': 7}",3,21
+29,1,2:53,36,pass,sack,Falcons,3,5,64,60,"{'Seahawks': 3, 'Falcons': 7}",-4,11
+30,1,2:17,10,punt,touchback,Falcons,4,9,60,20,"{'Seahawks': 3, 'Falcons': 7}",50,
+31,1,2:07,41,run,rush,Seahawks,1,10,20,23,"{'Seahawks': 3, 'Falcons': 7}",3,21
+32,1,1:26,44,run,rush,Seahawks,2,7,23,31,"{'Seahawks': 3, 'Falcons': 7}",8,11
+33,1,0:42,38,run,rush,Seahawks,1,10,31,34,"{'Seahawks': 3, 'Falcons': 7}",3,11
+34,1,0:04,42,pass,complete,Seahawks,2,7,34,41,"{'Seahawks': 3, 'Falcons': 7}",7,10
+35,2,15:00,5,pass,complete,Seahawks,1,10,41,53,"{'Seahawks': 3, 'Falcons': 7}",12,10
+36,2,14:55,39,run,rush,Seahawks,1,10,53,52,"{'Seahawks': 3, 'Falcons': 7}",-1,21
+37,2,14:16,32,pass,complete,Seahawks,2,11,52,65,"{'Seahawks': 3, 'Falcons': 7}",13,11
+38,2,13:44,37,pass,complete,Seahawks,1,10,65,80,"{'Seahawks': 3, 'Falcons': 7}",15,10
+39,2,13:07,7,penalty,offense_penalty,Seahawks,1,10,80,70,"{'Seahawks': 3, 'Falcons': 7}",-10,
+40,2,13:00,6,pass,incomplete,Seahawks,1,20,70,70,"{'Seahawks': 3, 'Falcons': 7}",0,11
+41,2,12:54,35,pass,complete,Seahawks,2,20,70,84,"{'Seahawks': 3, 'Falcons': 7}",14,11
+42,2,12:19,8,run,rush,Seahawks,3,6,84,84,"{'Seahawks': 9, 'Falcons': 7}",16,12
+45,2,12:11,35,pass,complete,Falcons,1,10,21,21,"{'Seahawks': 10, 'Falcons': 7}",0,12
+46,2,11:36,40,run,rush,Falcons,2,10,21,26,"{'Seahawks': 10, 'Falcons': 7}",5,21
+47,2,10:56,39,pass,complete,Falcons,3,5,26,31,"{'Seahawks': 10, 'Falcons': 7}",5,11
+48,2,10:17,5,pass,incomplete,Falcons,1,10,31,31,"{'Seahawks': 10, 'Falcons': 7}",0,10
+49,2,10:12,41,run,rush,Falcons,2,10,31,38,"{'Seahawks': 10, 'Falcons': 7}",7,11
+50,2,9:31,36,pass,complete,Falcons,3,3,38,44,"{'Seahawks': 10, 'Falcons': 7}",6,11
+51,2,8:55,6,pass,incomplete,Falcons,1,10,44,44,"{'Seahawks': 10, 'Falcons': 7}",0,10
+52,2,8:49,39,run,rush,Falcons,2,10,44,61,"{'Seahawks': 10, 'Falcons': 7}",17,11
+53,2,8:10,43,run,rush,Falcons,1,10,61,63,"{'Seahawks': 10, 'Falcons': 7}",2,11
+54,2,7:27,38,run,rush,Falcons,2,8,63,65,"{'Seahawks': 10, 'Falcons': 7}",2,11
+55,2,6:49,5,pass,incomplete,Falcons,3,6,65,65,"{'Seahawks': 10, 'Falcons': 7}",0,11
+56,2,6:44,5,kick,good,Falcons,4,6,65,65,"{'Seahawks': 10, 'Falcons': 10}",52,
+58,2,6:39,39,run,rush,Seahawks,1,10,30,36,"{'Seahawks': 10, 'Falcons': 10}",6,21
+59,2,6:00,35,pass,complete,Seahawks,2,4,36,38,"{'Seahawks': 10, 'Falcons': 10}",2,11
+60,2,5:25,35,pass,complete,Seahawks,3,2,38,43,"{'Seahawks': 10, 'Falcons': 10}",5,11
+61,2,4:50,47,run,rush,Seahawks,1,10,43,44,"{'Seahawks': 10, 'Falcons': 10}",1,10
+62,2,4:03,39,run,rush,Seahawks,2,9,44,49,"{'Seahawks': 10, 'Falcons': 10}",5,11
+63,2,3:24,33,pass,complete,Seahawks,3,4,49,56,"{'Seahawks': 10, 'Falcons': 10}",7,12
+64,2,2:51,38,pass,complete,Seahawks,1,10,56,64,"{'Seahawks': 10, 'Falcons': 10}",8,11
+65,2,2:13,42,run,rush,Seahawks,2,2,64,70,"{'Seahawks': 10, 'Falcons': 10}",6,13
+66,2,2:00,25,pass,interception,Seahawks,1,10,70,36,"{'Seahawks': 10, 'Falcons': 10}",16,10
+67,2,1:35,8,pass,incomplete,Falcons,1,10,36,36,"{'Seahawks': 10, 'Falcons': 10}",0,11
+68,2,1:27,7,pass,incomplete,Falcons,2,10,36,36,"{'Seahawks': 10, 'Falcons': 10}",0,12
+69,2,1:20,6,pass,complete,Falcons,3,10,36,45,"{'Seahawks': 10, 'Falcons': 10}",9,10
+70,2,1:14,41,run,rush,Falcons,4,1,45,48,"{'Seahawks': 10, 'Falcons': 10}",3,11
+72,2,1:08,43,run,rush,Falcons,1,10,48,53,"{'Seahawks': 10, 'Falcons': 10}",5,11
+74,2,1:02,38,pass,complete,Falcons,2,5,53,62,"{'Seahawks': 10, 'Falcons': 10}",9,11
+76,2,0:56,29,pass,complete,Falcons,1,10,62,75,"{'Seahawks': 10, 'Falcons': 10}",13,11
+78,2,0:50,7,run,rush,Falcons,1,10,75,78,"{'Seahawks': 10, 'Falcons': 10}",3,20
+79,2,0:43,6,run,rush,Falcons,2,7,78,83,"{'Seahawks': 10, 'Falcons': 10}",5,11
+80,2,0:37,34,pass,complete,Falcons,3,2,83,93,"{'Seahawks': 10, 'Falcons': 10}",10,11
+82,2,0:31,7,run,rush,Falcons,1,7,93,96,"{'Seahawks': 10, 'Falcons': 10}",3,12
+83,2,0:24,36,pass,complete,Falcons,2,4,96,99,"{'Seahawks': 10, 'Falcons': 10}",3,11
+85,3,15:00,8,pass,incomplete,Falcons,1,10,30,30,"{'Seahawks': 10, 'Falcons': 10}",0,10
+86,3,14:52,8,pass,incomplete,Falcons,2,10,30,30,"{'Seahawks': 10, 'Falcons': 10}",0,11
+87,3,14:44,7,pass,incomplete,Falcons,3,10,30,30,"{'Seahawks': 10, 'Falcons': 10}",0,11
+88,3,14:37,10,punt,downed,Falcons,4,10,30,33,"{'Seahawks': 10, 'Falcons': 10}",48,
+89,3,14:27,43,run,rush,Seahawks,1,10,33,38,"{'Seahawks': 10, 'Falcons': 10}",5,12
+90,3,13:44,45,run,rush,Seahawks,2,5,38,46,"{'Seahawks': 10, 'Falcons': 10}",8,11
+91,3,12:59,6,pass,incomplete,Seahawks,1,10,46,46,"{'Seahawks': 10, 'Falcons': 10}",0,10
+92,3,12:53,37,pass,complete,Seahawks,2,10,46,59,"{'Seahawks': 10, 'Falcons': 10}",13,11
+93,3,12:16,46,run,rush,Seahawks,1,10,59,64,"{'Seahawks': 10, 'Falcons': 10}",5,21
+94,3,11:30,43,pass,complete,Seahawks,2,5,64,74,"{'Seahawks': 10, 'Falcons': 10}",10,11
+95,3,10:47,5,pass,dpi,Seahawks,1,10,74,99,"{'Seahawks': 10, 'Falcons': 10}",25,11
+96,3,10:42,41,run,rush,Seahawks,1,1,99,97,"{'Seahawks': 10, 'Falcons': 10}",-2,12
+97,3,10:01,38,run,rush,Seahawks,2,3,97,97,"{'Seahawks': 16, 'Falcons': 10}",3,22
+100,3,9:23,37,pass,complete,Falcons,1,10,24,30,"{'Seahawks': 17, 'Falcons': 10}",6,10
+101,3,8:46,5,run,rush,Falcons,2,4,30,33,"{'Seahawks': 17, 'Falcons': 10}",3,11
+102,3,8:41,38,run,rush,Falcons,3,1,33,33,"{'Seahawks': 17, 'Falcons': 10}",0,13
+103,3,8:03,10,punt,downed,Falcons,4,1,33,28,"{'Seahawks': 17, 'Falcons': 10}",42,
+104,3,7:53,38,pass,complete,Seahawks,1,10,28,33,"{'Seahawks': 17, 'Falcons': 10}",5,11
+105,3,7:15,10,penalty,defense_penalty,Seahawks,2,5,33,38,"{'Seahawks': 17, 'Falcons': 10}",5,
+106,3,7:05,11,penalty,offense_penalty,Seahawks,1,10,38,33,"{'Seahawks': 17, 'Falcons': 10}",-5,
+107,3,6:54,8,pass,incomplete,Seahawks,1,15,33,33,"{'Seahawks': 17, 'Falcons': 10}",0,10
+108,3,6:46,35,pass,complete,Seahawks,2,15,33,40,"{'Seahawks': 17, 'Falcons': 10}",7,10
+109,3,6:11,42,pass,complete,Seahawks,3,8,40,44,"{'Seahawks': 17, 'Falcons': 10}",4,10
+110,3,5:29,10,punt,downed,Seahawks,4,4,44,10,"{'Seahawks': 17, 'Falcons': 10}",51,
+111,3,5:19,35,run,rush,Falcons,1,10,10,10,"{'Seahawks': 17, 'Falcons': 10}",0,11
+112,3,4:44,46,run,rush,Falcons,2,10,10,17,"{'Seahawks': 17, 'Falcons': 10}",7,11
+113,3,3:58,38,run,rush,Falcons,3,3,17,17,"{'Seahawks': 17, 'Falcons': 10}",0,12
+114,3,3:20,10,punt,downed,Falcons,4,3,17,46,"{'Seahawks': 17, 'Falcons': 10}",53,
+115,3,3:10,6,pass,incomplete,Seahawks,1,10,46,46,"{'Seahawks': 17, 'Falcons': 10}",0,10
+116,3,3:04,32,pass,complete,Seahawks,2,10,46,53,"{'Seahawks': 17, 'Falcons': 10}",7,11
+117,3,2:32,33,pass,sack,Seahawks,3,3,53,47,"{'Seahawks': 17, 'Falcons': 10}",-6,10
+118,3,1:59,10,punt,downed,Seahawks,4,9,47,6,"{'Seahawks': 17, 'Falcons': 10}",47,
+119,3,1:49,38,pass,complete,Falcons,1,10,6,15,"{'Seahawks': 17, 'Falcons': 10}",9,20
+120,3,1:11,8,penalty,defense_penalty,Falcons,2,1,15,20,"{'Seahawks': 17, 'Falcons': 10}",5,
+121,3,1:03,43,run,rush,Falcons,1,10,20,24,"{'Seahawks': 17, 'Falcons': 10}",4,11
+122,3,0:20,47,run,rush,Falcons,2,6,24,25,"{'Seahawks': 17, 'Falcons': 10}",1,22
+123,4,15:00,37,pass,complete,Falcons,3,5,25,31,"{'Seahawks': 17, 'Falcons': 10}",6,11
+124,4,14:23,39,run,rush,Falcons,1,10,31,35,"{'Seahawks': 17, 'Falcons': 10}",4,10
+125,4,13:44,5,pass,incomplete,Falcons,2,6,35,35,"{'Seahawks': 17, 'Falcons': 10}",0,11
+126,4,13:39,40,pass,complete,Falcons,3,6,35,47,"{'Seahawks': 17, 'Falcons': 10}",12,11
+127,4,12:59,36,pass,complete,Falcons,1,10,47,59,"{'Seahawks': 17, 'Falcons': 10}",12,11
+128,4,12:23,38,run,rush,Falcons,1,10,59,57,"{'Seahawks': 17, 'Falcons': 10}",-2,22
+129,4,11:45,6,pass,incomplete,Falcons,2,12,57,57,"{'Seahawks': 17, 'Falcons': 10}",0,10
+130,4,11:39,35,pass,complete,Falcons,3,12,57,64,"{'Seahawks': 17, 'Falcons': 10}",7,11
+131,4,11:04,5,kick,good,Falcons,4,5,64,64,"{'Seahawks': 17, 'Falcons': 13}",53,
+133,4,10:59,30,pass,complete,Seahawks,1,10,30,42,"{'Seahawks': 17, 'Falcons': 13}",12,11
+134,4,10:29,35,pass,interception,Seahawks,1,10,42,51,"{'Seahawks': 17, 'Falcons': 13}",3,11
+135,4,9:54,5,pass,throwaway,Falcons,1,10,51,51,"{'Seahawks': 17, 'Falcons': 13}",0,10
+136,4,9:49,29,pass,complete,Falcons,2,10,51,66,"{'Seahawks': 17, 'Falcons': 13}",15,11
+137,4,9:20,7,pass,incomplete,Falcons,1,10,66,66,"{'Seahawks': 17, 'Falcons': 13}",0,11
+138,4,9:13,38,pass,sack,Falcons,2,10,66,65,"{'Seahawks': 17, 'Falcons': 13}",-1,10
+139,4,8:35,11,penalty,defense_penalty,Falcons,3,11,65,70,"{'Seahawks': 17, 'Falcons': 13}",5,
+140,4,8:24,6,penalty,offense_penalty,Falcons,3,6,70,65,"{'Seahawks': 17, 'Falcons': 13}",-5,
+141,4,8:18,48,pass,complete,Falcons,3,11,65,74,"{'Seahawks': 17, 'Falcons': 13}",9,10
+142,4,7:30,42,run,rush,Falcons,4,2,74,77,"{'Seahawks': 17, 'Falcons': 13}",3,22
+144,4,7:24,36,pass,complete,Falcons,1,10,77,89,"{'Seahawks': 17, 'Falcons': 13}",12,10
+145,4,6:48,6,pass,incomplete,Falcons,1,10,89,89,"{'Seahawks': 17, 'Falcons': 13}",0,10
+146,4,6:42,39,run,rush,Falcons,2,10,89,92,"{'Seahawks': 17, 'Falcons': 13}",3,11
+148,4,6:36,37,run,rush,Falcons,3,7,92,93,"{'Seahawks': 17, 'Falcons': 13}",1,11
+150,4,6:30,5,kick,good,Falcons,4,6,93,93,"{'Seahawks': 17, 'Falcons': 16}",24,
+152,4,6:25,37,run,rush,Seahawks,1,10,30,36,"{'Seahawks': 17, 'Falcons': 16}",6,11
+153,4,5:48,39,run,rush,Seahawks,2,4,36,54,"{'Seahawks': 17, 'Falcons': 16}",18,21
+154,4,5:09,37,pass,complete,Seahawks,1,10,54,64,"{'Seahawks': 17, 'Falcons': 16}",10,10
+155,4,4:32,40,run,rush,Seahawks,1,10,64,65,"{'Seahawks': 17, 'Falcons': 16}",1,12
+156,4,3:52,37,pass,complete,Seahawks,2,9,65,73,"{'Seahawks': 17, 'Falcons': 16}",8,11
+157,4,3:15,7,penalty,offense_penalty,Seahawks,3,1,73,68,"{'Seahawks': 17, 'Falcons': 16}",-5,
+158,4,3:08,29,pass,complete,Seahawks,3,6,68,77,"{'Seahawks': 17, 'Falcons': 16}",9,12
+159,4,2:39,40,pass,complete,Seahawks,1,10,77,93,"{'Seahawks': 17, 'Falcons': 16}",16,10
+160,4,2:00,40,kneel,kneel,Seahawks,1,7,93,92,"{'Seahawks': 17, 'Falcons': 16}",-1,
+161,4,1:20,40,kneel,kneel,Seahawks,2,8,92,91,"{'Seahawks': 17, 'Falcons': 16}",-1,
+162,4,0:40,40,kneel,kneel,Seahawks,3,9,91,90,"{'Seahawks': 17, 'Falcons': 16}",-1,

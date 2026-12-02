@@ -1,118 +1,164 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,48,pass,Pass Complete,Buccaneers,1,10,25,35,"{'Buccaneers': 0, 'Vikings': 0}",10,11
-2,1,14:12,40,run,Run,Buccaneers,2,1,35,44,"{'Buccaneers': 0, 'Vikings': 0}",9,10
-3,1,13:32,37,run,Penalty (Defense),Buccaneers,2,1,44,49,"{'Buccaneers': 0, 'Vikings': 0}",5,11
-4,1,12:55,52,pass,Pass Complete,Buccaneers,1,10,49,52,"{'Buccaneers': 0, 'Vikings': 0}",3,12
-5,1,12:03,10,pass,Pass Incomplete,Buccaneers,2,10,52,52,"{'Buccaneers': 0, 'Vikings': 0}",0,11
-6,1,11:53,31,run,Run,Buccaneers,3,6,52,56,"{'Buccaneers': 0, 'Vikings': 0}",4,11
-7,1,11:22,40,pass,Pass Complete,Buccaneers,1,10,56,66,"{'Buccaneers': 0, 'Vikings': 0}",10,11
-8,1,10:42,50,run,Run,Buccaneers,2,4,66,72,"{'Buccaneers': 0, 'Vikings': 0}",6,11
-9,1,09:52,37,run,Run,Buccaneers,1,10,72,83,"{'Buccaneers': 0, 'Vikings': 0}",11,11
-10,1,09:15,44,pass,Pass Complete (Big Play),Buccaneers,1,10,83,25,"{'Buccaneers': 7, 'Vikings': 0}",31,10
-11,1,08:31,54,pass,Pass Complete,Vikings,1,10,25,40,"{'Buccaneers': 7, 'Vikings': 0}",15,11
-12,1,07:37,53,pass,Pass Complete,Vikings,2,10,40,40,"{'Buccaneers': 7, 'Vikings': 0}",0,11
-13,1,06:44,46,pass,Pass Complete,Vikings,3,4,40,46,"{'Buccaneers': 7, 'Vikings': 0}",6,11
-14,1,05:58,10,pass,Penalty (Defense),Vikings,3,1,46,51,"{'Buccaneers': 7, 'Vikings': 0}",5,11
-15,1,05:48,34,run,Run,Vikings,1,10,51,56,"{'Buccaneers': 7, 'Vikings': 0}",5,12
-16,1,05:14,31,run,Run,Vikings,2,3,56,63,"{'Buccaneers': 7, 'Vikings': 0}",7,11
-17,1,04:43,5,pass,Pass Incomplete,Vikings,3,3,63,63,"{'Buccaneers': 7, 'Vikings': 0}",0,11
-18,1,04:38,49,pass,Pass Complete,Vikings,4,2,63,64,"{'Buccaneers': 7, 'Vikings': 0}",1,22
-19,1,03:49,49,run,Run,Vikings,1,10,64,73,"{'Buccaneers': 7, 'Vikings': 0}",9,22
-20,1,03:00,52,pass,Pass Complete (Big Play),Vikings,1,10,73,25,"{'Buccaneers': 7, 'Vikings': 7}",35,11
-21,1,02:08,50,pass,Pass Complete (Big Play),Buccaneers,1,10,25,62,"{'Buccaneers': 7, 'Vikings': 7}",37,11
-22,1,01:18,43,run,Run,Buccaneers,2,1,62,71,"{'Buccaneers': 7, 'Vikings': 7}",9,11
-23,1,00:35,39,run,Run,Buccaneers,1,10,71,83,"{'Buccaneers': 7, 'Vikings': 7}",12,12
-24,2,15:00,46,run,Run,Buccaneers,1,10,83,93,"{'Buccaneers': 7, 'Vikings': 7}",10,11
-25,2,14:14,32,run,Run,Buccaneers,1,10,93,25,"{'Buccaneers': 14, 'Vikings': 7}",8,11
-26,2,13:42,43,pass,Pass Complete,Vikings,1,10,25,38,"{'Buccaneers': 14, 'Vikings': 7}",13,11
-27,2,12:59,52,pass,Pass Complete,Vikings,2,2,38,46,"{'Buccaneers': 14, 'Vikings': 7}",8,10
-28,2,12:07,7,pass,Pass Incomplete,Vikings,3,2,46,46,"{'Buccaneers': 14, 'Vikings': 7}",0,11
-29,2,12:00,42,pass,Pass Complete,Vikings,1,10,46,56,"{'Buccaneers': 14, 'Vikings': 7}",10,12
-30,2,11:18,55,pass,Pass Complete,Vikings,2,5,56,61,"{'Buccaneers': 14, 'Vikings': 7}",5,10
-31,2,10:23,51,pass,Pass Complete,Vikings,1,10,61,67,"{'Buccaneers': 14, 'Vikings': 7}",6,11
-32,2,09:32,6,pass,Pass Incomplete,Vikings,2,10,67,67,"{'Buccaneers': 14, 'Vikings': 7}",0,10
-33,2,09:26,10,pass,Penalty (Defense),Vikings,2,5,67,72,"{'Buccaneers': 14, 'Vikings': 7}",5,11
-34,2,09:16,41,pass,Pass Complete,Vikings,3,5,72,72,"{'Buccaneers': 14, 'Vikings': 7}",0,11
-35,2,08:35,49,run,Penalty (Offense),Vikings,3,15,72,62,"{'Buccaneers': 14, 'Vikings': 7}",-10,12
-36,2,07:46,41,run,Run,Vikings,4,11,62,66,"{'Buccaneers': 14, 'Vikings': 7}",4,11
-37,2,07:05,8,kick,Field Goal Missed,Vikings,1,10,66,25,"{'Buccaneers': 14, 'Vikings': 7}",0,10
-38,2,06:57,35,pass,Pass Complete,Buccaneers,2,1,25,34,"{'Buccaneers': 14, 'Vikings': 7}",9,11
-39,2,06:22,47,run,Run,Buccaneers,1,10,34,35,"{'Buccaneers': 14, 'Vikings': 7}",1,12
-40,2,05:35,38,run,Run,Buccaneers,2,4,35,41,"{'Buccaneers': 14, 'Vikings': 7}",6,11
-41,2,04:57,9,pass,Pass Incomplete,Buccaneers,3,4,41,41,"{'Buccaneers': 14, 'Vikings': 7}",0,11
-42,2,04:48,6,pass,Penalty (Offense),Buccaneers,3,14,41,31,"{'Buccaneers': 14, 'Vikings': 7}",-10,11
-43,2,04:42,44,pass,Pass Complete,Buccaneers,4,8,31,37,"{'Buccaneers': 14, 'Vikings': 7}",6,11
-44,2,03:58,7,punt,Punt Touchback,Buccaneers,1,10,37,20,"{'Buccaneers': 14, 'Vikings': 7}",0,11
-45,2,03:51,8,pass,Pass Incomplete,Vikings,2,10,20,20,"{'Buccaneers': 14, 'Vikings': 7}",0,11
-46,2,03:43,36,pass,Pass Complete,Vikings,1,10,20,40,"{'Buccaneers': 14, 'Vikings': 7}",20,11
-47,2,03:07,39,run,Run,Vikings,2,12,40,38,"{'Buccaneers': 14, 'Vikings': 7}",-2,11
-48,2,02:28,36,pass,Sack,Vikings,3,20,38,30,"{'Buccaneers': 14, 'Vikings': 7}",-8,11
-49,2,01:52,47,pass,Pass Complete,Vikings,4,10,30,40,"{'Buccaneers': 14, 'Vikings': 7}",10,11
-50,2,01:05,9,punt,Punt Touchback,Vikings,1,10,40,20,"{'Buccaneers': 14, 'Vikings': 7}",0,10
-51,2,00:56,50,pass,Pass Complete,Buccaneers,2,5,20,25,"{'Buccaneers': 14, 'Vikings': 7}",5,10
-52,2,00:06,35,run,Penalty (Offense),Buccaneers,2,15,25,15,"{'Buccaneers': 14, 'Vikings': 7}",-10,11
-53,3,15:00,36,pass,Pass Complete (Big Play),Buccaneers,1,10,15,52,"{'Buccaneers': 14, 'Vikings': 7}",37,11
-54,3,14:24,9,pass,Pass Incomplete,Buccaneers,2,10,52,52,"{'Buccaneers': 14, 'Vikings': 7}",0,10
-55,3,14:15,38,pass,Pass Complete,Buccaneers,3,2,52,60,"{'Buccaneers': 14, 'Vikings': 7}",8,11
-56,3,13:37,7,pass,Pass Incomplete,Buccaneers,4,2,60,60,"{'Buccaneers': 14, 'Vikings': 7}",0,11
-57,3,13:30,33,run,Run,Buccaneers,1,10,60,62,"{'Buccaneers': 14, 'Vikings': 7}",2,11
-58,3,12:57,32,run,Run,Buccaneers,1,10,62,73,"{'Buccaneers': 14, 'Vikings': 7}",11,11
-59,3,12:25,50,pass,Pass Complete,Buccaneers,1,10,73,84,"{'Buccaneers': 14, 'Vikings': 7}",11,11
-60,3,11:35,44,run,Run,Buccaneers,2,4,84,90,"{'Buccaneers': 14, 'Vikings': 7}",6,10
-61,3,10:51,38,pass,Pass Complete,Buccaneers,1,10,90,96,"{'Buccaneers': 14, 'Vikings': 7}",6,11
-62,3,10:13,55,pass,Pass Complete,Buccaneers,1,10,96,25,"{'Buccaneers': 21, 'Vikings': 7}",15,11
-63,3,09:18,5,pass,Penalty (Offense),Vikings,1,20,25,15,"{'Buccaneers': 21, 'Vikings': 7}",-10,11
-64,3,09:13,42,run,Run,Vikings,2,12,15,23,"{'Buccaneers': 21, 'Vikings': 7}",8,11
-65,3,08:31,33,run,Run,Vikings,3,6,23,29,"{'Buccaneers': 21, 'Vikings': 7}",6,10
-66,3,07:58,39,run,Run,Vikings,1,10,29,35,"{'Buccaneers': 21, 'Vikings': 7}",6,11
-67,3,07:19,8,pass,Pass Incomplete,Vikings,2,10,35,35,"{'Buccaneers': 21, 'Vikings': 7}",0,11
-68,3,07:11,44,run,Run,Vikings,3,10,35,35,"{'Buccaneers': 21, 'Vikings': 7}",0,11
-69,3,06:27,36,pass,Pass Complete,Vikings,1,10,35,54,"{'Buccaneers': 21, 'Vikings': 7}",19,10
-70,3,05:51,36,run,Run,Vikings,2,7,54,57,"{'Buccaneers': 21, 'Vikings': 7}",3,11
-71,3,05:15,38,pass,Pass Complete,Vikings,1,10,57,69,"{'Buccaneers': 21, 'Vikings': 7}",12,11
-72,3,04:37,36,pass,Pass Complete,Vikings,2,9,69,70,"{'Buccaneers': 21, 'Vikings': 7}",1,11
-73,3,04:01,34,run,Run,Vikings,3,9,70,70,"{'Buccaneers': 21, 'Vikings': 7}",0,12
-74,3,03:27,42,pass,Pass Complete,Vikings,1,10,70,81,"{'Buccaneers': 21, 'Vikings': 7}",11,11
-75,3,02:45,9,pass,Pass Incomplete,Vikings,2,10,81,81,"{'Buccaneers': 21, 'Vikings': 7}",0,11
-76,3,02:36,10,pass,Pass Incomplete,Vikings,3,10,81,81,"{'Buccaneers': 21, 'Vikings': 7}",0,10
-77,3,02:26,5,pass,Pass Incomplete,Vikings,4,10,81,81,"{'Buccaneers': 21, 'Vikings': 7}",0,10
-78,3,02:21,10,kick,Field Goal Good,Vikings,1,10,81,25,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-79,3,02:11,46,run,Run,Buccaneers,2,11,25,24,"{'Buccaneers': 21, 'Vikings': 10}",-1,11
-80,3,01:25,8,pass,Pass Incomplete,Buccaneers,3,11,24,24,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-81,3,01:17,46,run,Run,Buccaneers,4,5,24,30,"{'Buccaneers': 21, 'Vikings': 10}",6,10
-82,3,00:31,9,punt,Punt Touchback,Buccaneers,1,10,30,20,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-83,3,00:22,34,run,Run,Vikings,2,8,20,22,"{'Buccaneers': 21, 'Vikings': 10}",2,11
-84,4,15:00,10,pass,Pass Incomplete,Vikings,3,8,22,22,"{'Buccaneers': 21, 'Vikings': 10}",0,12
-85,4,14:50,32,run,Run,Vikings,4,4,22,26,"{'Buccaneers': 21, 'Vikings': 10}",4,11
-86,4,14:18,7,punt,Punt Touchback,Vikings,1,10,26,20,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-87,4,14:11,37,pass,Pass Complete,Buccaneers,1,10,20,39,"{'Buccaneers': 21, 'Vikings': 10}",19,11
-88,4,13:34,9,pass,Pass Incomplete,Buccaneers,2,10,39,39,"{'Buccaneers': 21, 'Vikings': 10}",0,10
-89,4,13:25,38,pass,Pass Complete,Buccaneers,1,10,39,50,"{'Buccaneers': 21, 'Vikings': 10}",11,10
-90,4,12:47,9,pass,Pass Incomplete,Buccaneers,2,10,50,50,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-91,4,12:38,45,run,Run,Buccaneers,3,6,50,54,"{'Buccaneers': 21, 'Vikings': 10}",4,11
-92,4,11:53,7,pass,Pass Incomplete,Buccaneers,4,6,54,54,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-93,4,11:46,6,punt,Punt Touchback,Buccaneers,1,10,54,20,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-94,4,11:40,35,run,Run,Vikings,2,10,20,20,"{'Buccaneers': 21, 'Vikings': 10}",0,10
-95,4,11:05,32,run,Run,Vikings,3,2,20,28,"{'Buccaneers': 21, 'Vikings': 10}",8,11
-96,4,10:33,37,pass,Sack,Vikings,4,9,28,21,"{'Buccaneers': 21, 'Vikings': 10}",-7,11
-97,4,09:56,5,punt,Punt Touchback,Vikings,1,10,21,20,"{'Buccaneers': 21, 'Vikings': 10}",0,11
-98,4,09:51,37,pass,Pass Complete,Buccaneers,1,10,20,30,"{'Buccaneers': 21, 'Vikings': 10}",10,11
-99,4,09:14,48,run,Run,Buccaneers,2,9,30,31,"{'Buccaneers': 21, 'Vikings': 10}",1,11
-100,4,08:26,36,pass,Pass Complete (Big Play),Buccaneers,1,10,31,69,"{'Buccaneers': 21, 'Vikings': 10}",38,11
-101,4,07:50,34,run,Run,Buccaneers,2,5,69,74,"{'Buccaneers': 21, 'Vikings': 10}",5,11
-102,4,07:16,45,pass,Pass Complete (Big Play),Buccaneers,1,10,74,25,"{'Buccaneers': 28, 'Vikings': 10}",32,11
-103,4,06:31,49,pass,Pass Complete (Big Play),Vikings,1,10,25,63,"{'Buccaneers': 28, 'Vikings': 10}",38,10
-104,4,05:42,5,pass,Pass Incomplete,Vikings,2,10,63,63,"{'Buccaneers': 28, 'Vikings': 10}",0,10
-105,4,05:37,9,pass,Pass Incomplete,Vikings,3,10,63,63,"{'Buccaneers': 28, 'Vikings': 10}",0,10
-106,4,05:28,6,pass,Penalty (Offense),Vikings,3,20,63,53,"{'Buccaneers': 28, 'Vikings': 10}",-10,11
-107,4,05:22,35,run,Run,Vikings,4,19,53,54,"{'Buccaneers': 28, 'Vikings': 10}",1,10
-108,4,04:47,5,punt,Punt Touchback,Vikings,1,10,54,20,"{'Buccaneers': 28, 'Vikings': 10}",0,11
-109,4,04:42,55,pass,Pass Complete (Big Play),Buccaneers,1,10,20,42,"{'Buccaneers': 28, 'Vikings': 10}",22,11
-110,4,03:47,50,run,Run,Buccaneers,2,4,42,48,"{'Buccaneers': 28, 'Vikings': 10}",6,11
-111,4,02:57,8,pass,Pass Incomplete,Buccaneers,3,4,48,48,"{'Buccaneers': 28, 'Vikings': 10}",0,11
-112,4,02:49,10,pass,Pass Incomplete,Buccaneers,4,4,48,48,"{'Buccaneers': 28, 'Vikings': 10}",0,11
-113,4,02:39,10,punt,Punt Touchback,Buccaneers,1,10,48,20,"{'Buccaneers': 28, 'Vikings': 10}",0,11
-114,4,02:29,35,run,Run,Vikings,1,10,20,31,"{'Buccaneers': 28, 'Vikings': 10}",11,10
-115,4,01:54,49,run,Run,Vikings,2,5,31,36,"{'Buccaneers': 28, 'Vikings': 10}",5,11
-116,4,01:05,40,pass,Pass Complete,Vikings,1,10,36,49,"{'Buccaneers': 28, 'Vikings': 10}",13,12
-117,4,00:25,45,pass,Pass Complete,Vikings,2,7,49,52,"{'Buccaneers': 28, 'Vikings': 10}",3,11
+2,1,15:00,41,pass,complete,Giants,1,10,30,43,"{'Bills': 0, 'Giants': 0}",13,10
+3,1,14:19,35,pass,complete,Giants,1,10,43,50,"{'Bills': 0, 'Giants': 0}",7,20
+4,1,13:44,29,pass,complete,Giants,2,3,50,54,"{'Bills': 0, 'Giants': 0}",4,11
+5,1,13:15,5,run,rush,Giants,1,10,54,55,"{'Bills': 0, 'Giants': 0}",1,12
+6,1,13:10,44,run,rush,Giants,2,9,55,63,"{'Bills': 0, 'Giants': 0}",8,12
+7,1,12:26,6,pass,throwaway,Giants,3,1,63,63,"{'Bills': 0, 'Giants': 0}",0,12
+8,1,12:20,44,run,rush,Giants,4,1,63,70,"{'Bills': 0, 'Giants': 0}",7,12
+9,1,11:36,31,pass,complete,Giants,1,10,70,86,"{'Bills': 0, 'Giants': 0}",16,10
+10,1,11:05,36,run,rush,Giants,1,10,86,88,"{'Bills': 0, 'Giants': 0}",2,11
+11,1,10:29,39,pass,complete,Giants,2,8,88,92,"{'Bills': 0, 'Giants': 0}",4,10
+12,1,9:50,8,pass,dpi,Giants,3,4,92,99,"{'Bills': 0, 'Giants': 0}",7,11
+13,1,9:42,6,penalty,offense_penalty,Giants,1,1,99,94,"{'Bills': 0, 'Giants': 0}",-5,
+14,1,9:36,7,run,rush,Giants,1,6,94,94,"{'Bills': 0, 'Giants': 0}",0,22
+15,1,9:29,8,run,rush,Giants,2,6,94,94,"{'Bills': 0, 'Giants': 6}",6,11
+18,1,9:21,32,pass,complete,Bills,1,10,30,43,"{'Bills': 0, 'Giants': 7}",13,10
+19,1,8:49,39,run,rush,Bills,1,10,43,43,"{'Bills': 0, 'Giants': 7}",0,20
+20,1,8:10,8,pass,dpi,Bills,2,10,43,58,"{'Bills': 0, 'Giants': 7}",15,10
+21,1,8:02,36,pass,complete,Bills,1,10,58,67,"{'Bills': 0, 'Giants': 7}",9,10
+22,1,7:26,7,pass,incomplete,Bills,2,1,67,67,"{'Bills': 0, 'Giants': 7}",0,11
+23,1,7:19,8,run,rush,Bills,3,1,67,67,"{'Bills': 0, 'Giants': 7}",0,12
+24,1,7:11,5,kick,good,Bills,4,1,67,67,"{'Bills': 3, 'Giants': 7}",50,
+26,1,7:06,41,run,rush,Giants,1,10,13,18,"{'Bills': 3, 'Giants': 7}",5,20
+27,1,6:25,33,run,rush,Giants,2,5,18,24,"{'Bills': 3, 'Giants': 7}",6,22
+28,1,5:52,6,penalty,defense_penalty,Giants,1,10,24,29,"{'Bills': 3, 'Giants': 7}",5,
+29,1,5:46,34,pass,complete,Giants,1,5,29,38,"{'Bills': 3, 'Giants': 7}",9,11
+30,1,5:12,37,run,rush,Giants,1,10,38,41,"{'Bills': 3, 'Giants': 7}",3,11
+31,1,4:35,37,pass,complete,Giants,2,7,41,49,"{'Bills': 3, 'Giants': 7}",8,11
+32,1,3:58,39,run,rush,Giants,1,10,49,51,"{'Bills': 3, 'Giants': 7}",2,21
+33,1,3:19,7,pass,incomplete,Giants,2,8,51,51,"{'Bills': 3, 'Giants': 7}",0,11
+34,1,3:12,42,run,rush,Giants,3,8,51,51,"{'Bills': 3, 'Giants': 7}",0,13
+35,1,2:30,10,punt,downed,Giants,4,8,51,9,"{'Bills': 3, 'Giants': 7}",45,
+36,1,2:20,37,pass,complete,Bills,1,10,9,22,"{'Bills': 3, 'Giants': 7}",13,11
+37,1,1:43,45,run,rush,Bills,1,10,22,25,"{'Bills': 3, 'Giants': 7}",3,11
+38,1,0:58,32,run,rush,Bills,2,7,25,24,"{'Bills': 3, 'Giants': 7}",-1,12
+39,1,0:26,33,pass,interception,Bills,3,8,24,66,"{'Bills': 3, 'Giants': 7}",0,11
+40,2,15:00,6,penalty,defense_penalty,Giants,1,10,66,71,"{'Bills': 3, 'Giants': 7}",5,
+41,2,14:54,6,pass,incomplete,Giants,1,5,71,71,"{'Bills': 3, 'Giants': 7}",0,11
+42,2,14:48,31,pass,complete,Giants,2,5,71,80,"{'Bills': 3, 'Giants': 7}",9,10
+43,2,14:17,42,run,rush,Giants,1,10,80,80,"{'Bills': 3, 'Giants': 7}",0,22
+44,2,13:35,39,pass,complete,Giants,2,10,80,86,"{'Bills': 3, 'Giants': 7}",6,12
+45,2,12:56,35,pass,complete,Giants,3,4,86,94,"{'Bills': 3, 'Giants': 7}",8,11
+46,2,12:21,31,pass,complete,Giants,1,6,94,94,"{'Bills': 3, 'Giants': 13}",6,11
+49,2,11:50,40,pass,complete,Bills,1,10,30,55,"{'Bills': 3, 'Giants': 14}",25,10
+50,2,11:10,37,pass,complete,Bills,1,10,55,62,"{'Bills': 3, 'Giants': 14}",7,11
+51,2,10:33,36,run,rush,Bills,2,3,62,66,"{'Bills': 3, 'Giants': 14}",4,22
+52,2,9:57,9,penalty,defense_penalty,Bills,1,10,66,71,"{'Bills': 3, 'Giants': 14}",5,
+53,2,9:48,42,run,fumble,Bills,1,5,71,27,"{'Bills': 3, 'Giants': 14}",2,13
+54,2,9:06,42,pass,complete,Giants,1,10,27,56,"{'Bills': 3, 'Giants': 14}",29,10
+55,2,8:24,34,run,rush,Giants,1,10,56,63,"{'Bills': 3, 'Giants': 14}",7,11
+56,2,7:50,6,pass,incomplete,Giants,2,3,63,63,"{'Bills': 3, 'Giants': 14}",0,10
+57,2,7:44,29,pass,complete,Giants,3,3,63,69,"{'Bills': 3, 'Giants': 14}",6,11
+58,2,7:15,33,run,rush,Giants,1,10,69,72,"{'Bills': 3, 'Giants': 14}",3,11
+59,2,6:42,7,pass,throwaway,Giants,2,7,72,72,"{'Bills': 3, 'Giants': 14}",0,12
+60,2,6:35,37,pass,complete,Giants,3,7,72,73,"{'Bills': 3, 'Giants': 14}",1,11
+61,2,5:58,5,kick,good,Giants,4,6,73,73,"{'Bills': 3, 'Giants': 17}",44,
+63,2,5:53,44,run,rush,Bills,1,10,30,37,"{'Bills': 3, 'Giants': 17}",7,20
+64,2,5:09,39,run,rush,Bills,2,3,37,37,"{'Bills': 3, 'Giants': 17}",0,11
+65,2,4:30,6,penalty,offense_penalty,Bills,3,3,37,27,"{'Bills': 3, 'Giants': 17}",-10,
+66,2,4:24,30,pass,interception,Bills,3,13,27,55,"{'Bills': 3, 'Giants': 17}",5,10
+67,2,3:54,33,pass,complete,Giants,1,10,55,65,"{'Bills': 3, 'Giants': 17}",10,20
+68,2,3:21,36,run,rush,Giants,1,10,65,68,"{'Bills': 3, 'Giants': 17}",3,21
+69,2,2:45,42,pass,complete,Giants,2,7,68,97,"{'Bills': 3, 'Giants': 17}",29,21
+70,2,2:03,40,run,rush,Giants,1,3,97,97,"{'Bills': 3, 'Giants': 23}",3,21
+73,2,2:00,5,pass,dpi,Bills,1,10,29,49,"{'Bills': 3, 'Giants': 24}",20,11
+74,2,1:55,15,pass,complete,Bills,1,10,49,56,"{'Bills': 3, 'Giants': 24}",7,10
+75,2,1:40,15,penalty,defense_penalty,Bills,2,3,56,71,"{'Bills': 3, 'Giants': 24}",15,
+76,2,1:25,7,pass,complete,Bills,1,10,71,80,"{'Bills': 3, 'Giants': 24}",9,10
+77,2,1:18,15,pass,complete,Bills,2,1,80,91,"{'Bills': 3, 'Giants': 24}",11,10
+78,2,1:03,14,run,rush,Bills,1,9,91,92,"{'Bills': 3, 'Giants': 24}",1,11
+79,2,0:49,5,pass,complete,Bills,2,8,92,98,"{'Bills': 3, 'Giants': 24}",6,11
+80,2,0:44,21,run,rush,Bills,3,2,98,98,"{'Bills': 9, 'Giants': 24}",2,21
+84,2,0:23,8,pass,throwaway,Giants,1,10,30,30,"{'Bills': 10, 'Giants': 24}",0,11
+85,2,0:15,38,pass,complete,Giants,2,10,30,50,"{'Bills': 10, 'Giants': 24}",20,11
+87,3,15:00,38,run,rush,Bills,1,10,30,32,"{'Bills': 10, 'Giants': 24}",2,12
+88,3,14:22,5,pass,incomplete,Bills,2,8,32,32,"{'Bills': 10, 'Giants': 24}",0,11
+89,3,14:17,33,pass,complete,Bills,3,8,32,43,"{'Bills': 10, 'Giants': 24}",11,12
+90,3,13:44,6,penalty,defense_penalty,Bills,1,10,43,48,"{'Bills': 10, 'Giants': 24}",5,
+91,3,13:38,40,run,rush,Bills,1,5,48,51,"{'Bills': 10, 'Giants': 24}",3,12
+92,3,12:58,38,pass,complete,Bills,2,2,51,57,"{'Bills': 10, 'Giants': 24}",6,11
+93,3,12:20,40,pass,complete,Bills,1,10,57,62,"{'Bills': 10, 'Giants': 24}",5,11
+94,3,11:40,7,run,rush,Bills,2,5,62,66,"{'Bills': 10, 'Giants': 24}",4,21
+95,3,11:33,10,penalty,offense_penalty,Bills,3,1,66,56,"{'Bills': 10, 'Giants': 24}",-10,
+96,3,11:23,26,pass,complete,Bills,3,11,56,80,"{'Bills': 10, 'Giants': 24}",24,11
+97,3,10:57,14,penalty,defense_penalty,Bills,1,10,80,85,"{'Bills': 10, 'Giants': 24}",5,
+98,3,10:43,35,run,rush,Bills,1,5,85,89,"{'Bills': 10, 'Giants': 24}",4,21
+99,3,10:08,38,pass,complete,Bills,2,1,89,94,"{'Bills': 10, 'Giants': 24}",5,11
+100,3,9:30,6,run,rush,Bills,1,6,94,94,"{'Bills': 16, 'Giants': 24}",6,21
+103,3,9:24,35,run,rush,Giants,1,10,26,26,"{'Bills': 17, 'Giants': 24}",0,21
+104,3,8:49,8,pass,incomplete,Giants,2,10,26,26,"{'Bills': 17, 'Giants': 24}",0,10
+105,3,8:41,8,pass,incomplete,Giants,3,10,26,26,"{'Bills': 17, 'Giants': 24}",0,11
+106,3,8:33,10,punt,downed,Giants,4,10,26,28,"{'Bills': 17, 'Giants': 24}",48,
+107,3,8:23,5,run,rush,Bills,1,10,28,33,"{'Bills': 17, 'Giants': 24}",5,12
+108,3,8:18,40,pass,complete,Bills,2,5,33,47,"{'Bills': 17, 'Giants': 24}",14,11
+109,3,7:38,31,pass,complete,Bills,1,10,47,65,"{'Bills': 17, 'Giants': 24}",18,11
+110,3,7:07,44,run,rush,Bills,1,10,65,65,"{'Bills': 17, 'Giants': 24}",0,11
+111,3,6:23,31,pass,complete,Bills,2,10,65,74,"{'Bills': 17, 'Giants': 24}",9,10
+112,3,5:52,43,run,rush,Bills,3,1,74,74,"{'Bills': 17, 'Giants': 24}",0,13
+113,3,5:09,5,kick,good,Bills,4,1,74,74,"{'Bills': 20, 'Giants': 24}",43,
+115,3,5:04,38,run,rush,Giants,1,10,30,38,"{'Bills': 20, 'Giants': 24}",8,21
+116,3,4:26,39,pass,complete,Giants,2,2,38,41,"{'Bills': 20, 'Giants': 24}",3,11
+117,3,3:47,6,pass,incomplete,Giants,1,10,41,41,"{'Bills': 20, 'Giants': 24}",0,21
+118,3,3:41,7,pass,incomplete,Giants,2,10,41,41,"{'Bills': 20, 'Giants': 24}",0,11
+119,3,3:34,34,pass,complete,Giants,3,10,41,52,"{'Bills': 20, 'Giants': 24}",11,11
+120,3,3:00,34,pass,interception,Giants,1,10,52,40,"{'Bills': 20, 'Giants': 24}",15,11
+121,3,2:26,5,pass,incomplete,Bills,1,10,40,40,"{'Bills': 20, 'Giants': 24}",0,11
+122,3,2:21,40,pass,complete,Bills,2,10,40,52,"{'Bills': 20, 'Giants': 24}",12,11
+123,3,1:41,31,pass,complete,Bills,1,10,52,62,"{'Bills': 20, 'Giants': 24}",10,11
+124,3,1:10,34,pass,complete,Bills,1,10,62,74,"{'Bills': 20, 'Giants': 24}",12,11
+125,3,0:36,35,pass,complete,Bills,1,10,74,89,"{'Bills': 20, 'Giants': 24}",15,10
+126,3,0:01,43,run,rush,Bills,1,10,89,89,"{'Bills': 20, 'Giants': 24}",0,10
+127,4,15:00,6,pass,incomplete,Bills,2,10,89,89,"{'Bills': 20, 'Giants': 24}",0,20
+128,4,14:54,6,penalty,defense_penalty,Bills,3,10,89,94,"{'Bills': 20, 'Giants': 24}",5,
+129,4,14:48,10,penalty,offense_penalty,Bills,3,5,94,84,"{'Bills': 20, 'Giants': 24}",-10,
+130,4,14:38,38,pass,complete,Bills,3,15,84,84,"{'Bills': 26, 'Giants': 24}",16,11
+133,4,14:00,43,run,rush,Giants,1,10,25,30,"{'Bills': 27, 'Giants': 24}",5,20
+134,4,13:17,36,pass,complete,Giants,2,5,30,32,"{'Bills': 27, 'Giants': 24}",2,12
+135,4,12:41,41,pass,complete,Giants,3,3,32,37,"{'Bills': 27, 'Giants': 24}",5,21
+136,4,12:00,32,pass,complete,Giants,1,10,37,42,"{'Bills': 27, 'Giants': 24}",5,11
+137,4,11:28,6,pass,incomplete,Giants,2,5,42,42,"{'Bills': 27, 'Giants': 24}",0,11
+138,4,11:22,35,pass,complete,Giants,3,5,42,45,"{'Bills': 27, 'Giants': 24}",3,12
+139,4,10:47,29,pass,complete,Giants,4,2,45,58,"{'Bills': 27, 'Giants': 24}",13,10
+140,4,10:18,42,run,rush,Giants,1,10,58,62,"{'Bills': 27, 'Giants': 24}",4,11
+141,4,9:36,38,run,rush,Giants,2,6,62,64,"{'Bills': 27, 'Giants': 24}",2,22
+142,4,8:58,35,pass,complete,Giants,3,4,64,70,"{'Bills': 27, 'Giants': 24}",6,21
+143,4,8:23,35,pass,sack,Giants,1,10,70,64,"{'Bills': 27, 'Giants': 24}",-6,20
+144,4,7:48,6,penalty,offense_penalty,Giants,2,16,64,59,"{'Bills': 27, 'Giants': 24}",-5,
+145,4,7:42,38,pass,complete,Giants,2,21,59,74,"{'Bills': 27, 'Giants': 24}",15,21
+146,4,7:04,29,pass,complete,Giants,3,6,74,78,"{'Bills': 27, 'Giants': 24}",4,11
+148,4,6:58,11,penalty,defense_penalty,Giants,4,2,78,88,"{'Bills': 27, 'Giants': 24}",10,
+149,4,6:47,8,pass,incomplete,Giants,1,10,88,88,"{'Bills': 27, 'Giants': 24}",0,11
+150,4,6:39,38,run,rush,Giants,2,10,88,88,"{'Bills': 27, 'Giants': 30}",12,20
+153,4,6:01,5,pass,incomplete,Bills,1,10,38,38,"{'Bills': 27, 'Giants': 31}",0,11
+154,4,5:56,6,pass,dpi,Bills,2,10,38,64,"{'Bills': 27, 'Giants': 31}",26,12
+155,4,5:50,8,run,rush,Bills,1,10,64,68,"{'Bills': 27, 'Giants': 31}",4,11
+156,4,5:42,6,penalty,offense_penalty,Bills,2,6,68,63,"{'Bills': 27, 'Giants': 31}",-5,
+157,4,5:36,46,run,rush,Bills,2,11,63,70,"{'Bills': 27, 'Giants': 31}",7,12
+159,4,5:30,41,pass,complete,Bills,3,4,70,74,"{'Bills': 27, 'Giants': 31}",4,12
+161,4,5:24,39,run,rush,Bills,1,10,74,82,"{'Bills': 27, 'Giants': 31}",8,11
+162,4,4:45,23,pass,complete,Bills,2,2,82,92,"{'Bills': 27, 'Giants': 31}",10,11
+163,4,4:22,5,pass,complete,Bills,1,8,92,92,"{'Bills': 33, 'Giants': 31}",8,11
+166,4,4:17,18,pass,complete,Giants,1,10,30,41,"{'Bills': 34, 'Giants': 31}",11,20
+167,4,3:59,18,penalty,offense_penalty,Giants,1,10,41,31,"{'Bills': 34, 'Giants': 31}",-10,
+168,4,3:41,5,pass,incomplete,Giants,1,20,31,31,"{'Bills': 34, 'Giants': 31}",0,11
+169,4,3:36,7,pass,complete,Giants,2,20,31,39,"{'Bills': 34, 'Giants': 31}",8,12
+170,4,3:29,8,pass,complete,Giants,3,12,39,45,"{'Bills': 34, 'Giants': 31}",6,10
+171,4,3:21,10,punt,downed,Giants,4,6,45,26,"{'Bills': 34, 'Giants': 31}",44,
+172,4,3:11,38,run,rush,Bills,1,10,26,23,"{'Bills': 34, 'Giants': 31}",-3,12
+173,4,2:33,5,run,rush,Bills,2,13,23,27,"{'Bills': 34, 'Giants': 31}",4,11
+174,4,2:28,40,run,rush,Bills,3,9,27,26,"{'Bills': 34, 'Giants': 31}",-1,21
+176,4,2:34,10,punt,downed,Bills,4,10,26,34,"{'Bills': 34, 'Giants': 31}",40,
+177,4,2:24,6,pass,complete,Giants,1,10,34,53,"{'Bills': 34, 'Giants': 31}",19,12
+178,4,2:18,23,pass,complete,Giants,1,10,53,61,"{'Bills': 34, 'Giants': 31}",8,10
+179,4,2:00,14,pass,complete,Giants,2,2,61,65,"{'Bills': 34, 'Giants': 31}",4,10
+180,4,1:46,23,pass,complete,Giants,1,10,65,81,"{'Bills': 34, 'Giants': 31}",16,11
+181,4,1:23,7,pass,incomplete,Giants,1,10,81,81,"{'Bills': 34, 'Giants': 31}",0,10
+182,4,1:16,19,pass,complete,Giants,2,10,81,98,"{'Bills': 34, 'Giants': 31}",17,11
+183,4,0:57,7,pass,complete,Giants,1,2,98,98,"{'Bills': 34, 'Giants': 37}",2,20
+186,4,0:50,5,pass,complete,Bills,1,10,30,48,"{'Bills': 34, 'Giants': 38}",18,11
+187,4,0:45,20,pass,complete,Bills,1,10,48,75,"{'Bills': 34, 'Giants': 38}",27,10
+188,4,0:25,7,pass,complete,Bills,1,10,75,96,"{'Bills': 34, 'Giants': 38}",21,11
+189,4,0:18,6,pass,incomplete,Bills,1,4,96,96,"{'Bills': 34, 'Giants': 38}",0,11
+190,4,0:12,8,pass,incomplete,Bills,2,4,96,96,"{'Bills': 34, 'Giants': 38}",0,12
+191,4,0:04,7,pass,incomplete,Bills,3,4,96,96,"{'Bills': 34, 'Giants': 38}",0,11

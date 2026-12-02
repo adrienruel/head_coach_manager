@@ -1,105 +1,153 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,6,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Seahawks': 0, 'Saints': 0}",0,11
-2,1,14:54,36,pass,Sack,Seahawks,3,18,25,17,"{'Seahawks': 0, 'Saints': 0}",-8,11
-3,1,14:18,49,pass,Pass Intercepted,Seahawks,1,10,17,83,"{'Seahawks': 0, 'Saints': 0}",0,11
-4,1,13:29,46,run,Run,Saints,2,7,83,86,"{'Seahawks': 0, 'Saints': 0}",3,11
-5,1,12:43,41,run,Run,Saints,1,10,86,93,"{'Seahawks': 0, 'Saints': 0}",7,11
-6,1,12:02,35,run,Run,Saints,1,10,93,25,"{'Seahawks': 0, 'Saints': 7}",8,11
-7,1,11:27,55,pass,Sack,Seahawks,2,19,25,16,"{'Seahawks': 0, 'Saints': 7}",-9,11
-8,1,10:32,39,pass,Pass Complete,Seahawks,3,16,16,19,"{'Seahawks': 0, 'Saints': 7}",3,11
-9,1,09:53,48,run,Run,Seahawks,4,9,19,26,"{'Seahawks': 0, 'Saints': 7}",7,11
-10,1,09:05,6,punt,Punt Touchback,Seahawks,1,10,26,20,"{'Seahawks': 0, 'Saints': 7}",0,11
-11,1,08:59,41,run,Run,Saints,2,9,20,21,"{'Seahawks': 0, 'Saints': 7}",1,10
-12,1,08:18,44,pass,Pass Complete,Saints,3,5,21,25,"{'Seahawks': 0, 'Saints': 7}",4,11
-13,1,07:34,35,pass,Sack,Saints,4,9,25,21,"{'Seahawks': 0, 'Saints': 7}",-4,11
-14,1,06:59,9,punt,Punt landed at 93,Saints,1,10,21,7,"{'Seahawks': 0, 'Saints': 7}",0,11
-15,1,06:50,36,pass,Pass Complete,Seahawks,1,10,7,19,"{'Seahawks': 0, 'Saints': 7}",12,11
-16,1,06:14,45,run,Run,Seahawks,2,3,19,26,"{'Seahawks': 0, 'Saints': 7}",7,10
-17,1,05:29,54,pass,Sack,Seahawks,3,12,26,17,"{'Seahawks': 0, 'Saints': 7}",-9,12
-18,1,04:35,46,run,Run,Seahawks,4,7,17,22,"{'Seahawks': 0, 'Saints': 7}",5,11
-19,1,03:49,6,punt,Punt Touchback,Seahawks,1,10,22,20,"{'Seahawks': 0, 'Saints': 7}",0,11
-20,1,03:43,8,pass,Pass Incomplete,Saints,2,10,20,20,"{'Seahawks': 0, 'Saints': 7}",0,10
-21,1,03:35,9,pass,Penalty (Defense),Saints,2,5,20,25,"{'Seahawks': 0, 'Saints': 7}",5,11
-22,1,03:26,37,pass,Pass Intercepted,Saints,1,10,25,75,"{'Seahawks': 0, 'Saints': 7}",0,11
-23,1,02:49,9,pass,Pass Incomplete,Seahawks,2,10,75,75,"{'Seahawks': 0, 'Saints': 7}",0,11
-24,1,02:40,37,pass,Pass Complete,Seahawks,3,10,75,75,"{'Seahawks': 0, 'Saints': 7}",0,10
-25,1,02:03,48,run,Run,Seahawks,4,4,75,81,"{'Seahawks': 0, 'Saints': 7}",6,11
-26,1,01:15,7,kick,Field Goal Good,Seahawks,1,10,81,25,"{'Seahawks': 3, 'Saints': 7}",0,11
-27,1,01:08,41,run,Run,Saints,1,10,25,39,"{'Seahawks': 3, 'Saints': 7}",14,10
-28,1,00:27,43,run,Run,Saints,2,3,39,46,"{'Seahawks': 3, 'Saints': 7}",7,10
-29,2,15:00,33,run,Run,Saints,1,10,46,51,"{'Seahawks': 3, 'Saints': 7}",5,22
-30,2,14:27,38,pass,Pass Complete,Saints,2,2,51,59,"{'Seahawks': 3, 'Saints': 7}",8,11
-31,2,13:49,48,run,Run,Saints,1,10,59,65,"{'Seahawks': 3, 'Saints': 7}",6,11
-32,2,13:01,32,run,Run,Saints,2,7,65,68,"{'Seahawks': 3, 'Saints': 7}",3,11
-33,2,12:29,35,run,Run,Saints,1,10,68,75,"{'Seahawks': 3, 'Saints': 7}",7,11
-34,2,11:54,35,pass,Pass Intercepted,Saints,1,10,75,25,"{'Seahawks': 3, 'Saints': 7}",0,11
-35,2,11:19,39,run,Run,Seahawks,2,9,25,26,"{'Seahawks': 3, 'Saints': 7}",1,10
-36,2,10:40,35,run,Run,Seahawks,3,2,26,33,"{'Seahawks': 3, 'Saints': 7}",7,11
-37,2,10:05,50,pass,Pass Complete,Seahawks,1,10,33,41,"{'Seahawks': 3, 'Saints': 7}",8,22
-38,2,09:15,36,run,Run,Seahawks,2,4,41,47,"{'Seahawks': 3, 'Saints': 7}",6,11
-39,2,08:39,54,pass,Pass Complete,Seahawks,1,10,47,59,"{'Seahawks': 3, 'Saints': 7}",12,11
-40,2,07:45,52,pass,Pass Complete,Seahawks,2,5,59,64,"{'Seahawks': 3, 'Saints': 7}",5,10
-41,2,06:53,40,pass,Pass Complete (Big Play),Seahawks,1,10,64,25,"{'Seahawks': 10, 'Saints': 7}",42,11
-42,2,06:13,35,run,Run,Saints,2,7,25,28,"{'Seahawks': 10, 'Saints': 7}",3,10
-43,2,05:38,10,pass,Pass Incomplete,Saints,3,7,28,28,"{'Seahawks': 10, 'Saints': 7}",0,11
-44,2,05:28,5,pass,Penalty (Defense),Saints,3,2,28,33,"{'Seahawks': 10, 'Saints': 7}",5,11
-45,2,05:23,46,pass,Pass Complete,Saints,1,10,33,50,"{'Seahawks': 10, 'Saints': 7}",17,11
-46,2,04:37,38,run,Run,Saints,2,8,50,52,"{'Seahawks': 10, 'Saints': 7}",2,11
-47,2,03:59,44,run,Run,Saints,3,7,52,53,"{'Seahawks': 10, 'Saints': 7}",1,12
-48,2,03:15,40,pass,Pass Complete,Saints,1,10,53,66,"{'Seahawks': 10, 'Saints': 7}",13,11
-49,2,02:35,39,pass,Pass Complete,Saints,1,10,66,81,"{'Seahawks': 10, 'Saints': 7}",15,11
-50,2,01:56,41,run,Penalty (Offense),Saints,1,20,81,71,"{'Seahawks': 10, 'Saints': 7}",-10,10
-51,2,01:15,35,run,Run,Saints,2,18,71,73,"{'Seahawks': 10, 'Saints': 7}",2,11
-52,2,00:40,49,pass,Pass Complete,Saints,3,6,73,85,"{'Seahawks': 10, 'Saints': 7}",12,11
-53,3,15:00,52,pass,Sack,Saints,4,9,85,82,"{'Seahawks': 10, 'Saints': 7}",-3,12
-54,3,14:08,10,kick,Field Goal Good,Saints,1,10,82,25,"{'Seahawks': 10, 'Saints': 10}",0,11
-55,3,13:58,45,run,Run,Seahawks,1,10,25,35,"{'Seahawks': 10, 'Saints': 10}",10,11
-56,3,13:13,44,pass,Pass Complete,Seahawks,1,10,35,46,"{'Seahawks': 10, 'Saints': 10}",11,11
-57,3,12:29,37,pass,Pass Intercepted,Seahawks,1,10,46,54,"{'Seahawks': 10, 'Saints': 10}",0,11
-58,3,11:52,46,run,Run,Saints,2,8,54,56,"{'Seahawks': 10, 'Saints': 10}",2,10
-59,3,11:06,42,pass,Pass Complete,Saints,1,10,56,71,"{'Seahawks': 10, 'Saints': 10}",15,12
-60,3,10:24,49,run,Run,Saints,2,5,71,76,"{'Seahawks': 10, 'Saints': 10}",5,10
-61,3,09:35,34,run,Run,Saints,3,3,76,78,"{'Seahawks': 10, 'Saints': 10}",2,11
-62,3,09:01,39,run,Run,Saints,4,1,78,80,"{'Seahawks': 10, 'Saints': 10}",2,12
-63,3,08:22,8,pass,Pass Incomplete,Saints,1,10,80,20,"{'Seahawks': 10, 'Saints': 10}",0,11
-64,3,08:14,45,run,Run,Seahawks,2,10,20,20,"{'Seahawks': 10, 'Saints': 10}",0,11
-65,3,07:29,6,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Seahawks': 10, 'Saints': 10}",0,11
-66,3,07:23,39,pass,Pass Complete,Seahawks,4,1,20,29,"{'Seahawks': 10, 'Saints': 10}",9,11
-67,3,06:44,48,run,Run,Seahawks,1,10,29,35,"{'Seahawks': 10, 'Saints': 10}",6,11
-68,3,05:56,9,pass,Pass Incomplete,Seahawks,2,10,35,35,"{'Seahawks': 10, 'Saints': 10}",0,11
-69,3,05:47,49,pass,Pass Complete,Seahawks,3,5,35,40,"{'Seahawks': 10, 'Saints': 10}",5,10
-70,3,04:58,40,run,Run,Seahawks,1,10,40,46,"{'Seahawks': 10, 'Saints': 10}",6,11
-71,3,04:18,46,run,Run,Seahawks,2,4,46,52,"{'Seahawks': 10, 'Saints': 10}",6,11
-72,3,03:32,33,run,Run,Seahawks,3,3,52,53,"{'Seahawks': 10, 'Saints': 10}",1,12
-73,3,02:59,31,run,Run,Seahawks,1,10,53,60,"{'Seahawks': 10, 'Saints': 10}",7,11
-74,3,02:28,49,pass,Pass Complete,Seahawks,2,5,60,65,"{'Seahawks': 10, 'Saints': 10}",5,11
-75,3,01:39,52,pass,Pass Complete,Seahawks,1,10,65,71,"{'Seahawks': 10, 'Saints': 10}",6,11
-76,3,00:47,38,run,Run,Seahawks,2,7,71,74,"{'Seahawks': 10, 'Saints': 10}",3,11
-77,3,00:09,39,run,Penalty (Defense),Seahawks,2,2,74,79,"{'Seahawks': 10, 'Saints': 10}",5,11
-78,4,15:00,47,run,Run,Seahawks,1,10,79,88,"{'Seahawks': 10, 'Saints': 10}",9,11
-79,4,14:13,5,pass,Pass Incomplete,Seahawks,2,10,88,88,"{'Seahawks': 10, 'Saints': 10}",0,10
-80,4,14:08,49,run,Run,Seahawks,3,11,88,87,"{'Seahawks': 10, 'Saints': 10}",-1,11
-81,4,13:19,33,run,Run,Seahawks,4,12,87,86,"{'Seahawks': 10, 'Saints': 10}",-1,11
-82,4,12:46,7,kick,Field Goal Missed,Seahawks,1,10,86,25,"{'Seahawks': 10, 'Saints': 10}",0,11
-83,4,12:39,46,pass,Pass Complete,Saints,2,1,25,34,"{'Seahawks': 10, 'Saints': 10}",9,11
-84,4,11:53,33,run,Run,Saints,1,10,34,37,"{'Seahawks': 10, 'Saints': 10}",3,11
-85,4,11:20,54,pass,Pass Complete,Saints,2,4,37,43,"{'Seahawks': 10, 'Saints': 10}",6,11
-86,4,10:26,55,pass,Pass Complete,Saints,1,10,43,57,"{'Seahawks': 10, 'Saints': 10}",14,11
-87,4,09:31,45,run,Run,Saints,2,7,57,60,"{'Seahawks': 10, 'Saints': 10}",3,11
-88,4,08:46,8,pass,Penalty (Defense),Saints,2,2,60,65,"{'Seahawks': 10, 'Saints': 10}",5,11
-89,4,08:38,38,run,Run,Saints,1,10,65,71,"{'Seahawks': 10, 'Saints': 10}",6,12
-90,4,08:00,6,pass,Penalty (Offense),Saints,1,20,71,61,"{'Seahawks': 10, 'Saints': 10}",-10,11
-91,4,07:54,42,run,Run,Saints,2,18,61,63,"{'Seahawks': 10, 'Saints': 10}",2,11
-92,4,07:12,33,run,Run,Saints,3,12,63,69,"{'Seahawks': 10, 'Saints': 10}",6,10
-93,4,06:39,33,run,Run,Saints,4,5,69,76,"{'Seahawks': 10, 'Saints': 10}",7,11
-94,4,06:06,9,kick,Field Goal Good,Saints,1,10,76,25,"{'Seahawks': 10, 'Saints': 13}",0,11
-95,4,05:57,9,pass,Pass Incomplete,Seahawks,2,10,25,25,"{'Seahawks': 10, 'Saints': 13}",0,11
-96,4,05:48,5,pass,Pass Incomplete,Seahawks,3,10,25,25,"{'Seahawks': 10, 'Saints': 13}",0,10
-97,4,05:43,39,run,Run,Seahawks,4,1,25,34,"{'Seahawks': 10, 'Saints': 13}",9,11
-98,4,05:04,46,run,Run,Seahawks,1,10,34,35,"{'Seahawks': 10, 'Saints': 13}",1,11
-99,4,04:18,49,run,Run,Seahawks,2,2,35,43,"{'Seahawks': 10, 'Saints': 13}",8,11
-100,4,03:29,46,pass,Pass Complete,Seahawks,1,10,43,49,"{'Seahawks': 10, 'Saints': 13}",6,22
-101,4,02:43,37,pass,Pass Complete (Big Play),Seahawks,1,10,49,74,"{'Seahawks': 10, 'Saints': 13}",25,10
-102,4,02:06,46,pass,Pass Complete,Seahawks,2,6,74,78,"{'Seahawks': 10, 'Saints': 13}",4,11
-103,4,01:20,47,run,Run,Seahawks,1,10,78,87,"{'Seahawks': 10, 'Saints': 13}",9,11
-104,4,00:33,46,pass,Pass Complete,Seahawks,1,10,87,98,"{'Seahawks': 10, 'Saints': 13}",11,10
+2,1,15:00,41,pass,complete,Chargers,1,10,30,38,"{'Chargers': 0, 'Cowboys': 0}",8,11
+3,1,14:19,7,run,rush,Chargers,2,2,38,43,"{'Chargers': 0, 'Cowboys': 0}",5,22
+4,1,14:12,6,penalty,offense_penalty,Chargers,1,10,43,33,"{'Chargers': 0, 'Cowboys': 0}",-10,
+5,1,14:06,43,run,rush,Chargers,1,20,33,34,"{'Chargers': 0, 'Cowboys': 0}",1,22
+6,1,13:23,45,pass,sack,Chargers,2,19,34,22,"{'Chargers': 0, 'Cowboys': 0}",-12,20
+7,1,12:38,39,pass,complete,Chargers,3,31,22,39,"{'Chargers': 0, 'Cowboys': 0}",17,11
+8,1,11:59,10,punt,downed,Chargers,4,14,39,13,"{'Chargers': 0, 'Cowboys': 0}",48,
+9,1,11:49,41,run,rush,Cowboys,1,10,13,11,"{'Chargers': 0, 'Cowboys': 0}",-2,12
+10,1,11:08,45,run,rush,Cowboys,2,12,11,18,"{'Chargers': 0, 'Cowboys': 0}",7,21
+11,1,10:23,45,run,rush,Cowboys,3,5,18,23,"{'Chargers': 0, 'Cowboys': 0}",5,20
+12,1,9:38,40,pass,complete,Cowboys,1,10,23,39,"{'Chargers': 0, 'Cowboys': 0}",16,10
+13,1,8:58,7,pass,incomplete,Cowboys,1,10,39,39,"{'Chargers': 0, 'Cowboys': 0}",0,10
+14,1,8:51,33,pass,complete,Cowboys,2,10,39,48,"{'Chargers': 0, 'Cowboys': 0}",9,11
+15,1,8:18,43,run,rush,Cowboys,3,1,48,47,"{'Chargers': 0, 'Cowboys': 0}",-1,13
+16,1,7:35,9,penalty,offense_penalty,Cowboys,4,2,47,42,"{'Chargers': 0, 'Cowboys': 0}",-5,
+17,1,7:26,10,punt,downed,Cowboys,4,7,42,12,"{'Chargers': 0, 'Cowboys': 0}",46,
+18,1,7:16,6,run,rush,Chargers,1,10,12,15,"{'Chargers': 0, 'Cowboys': 0}",3,11
+19,1,7:10,45,run,rush,Chargers,2,7,15,16,"{'Chargers': 0, 'Cowboys': 0}",1,10
+20,1,6:25,30,pass,fumble,Chargers,3,6,16,87,"{'Chargers': 0, 'Cowboys': 0}",-3,11
+21,1,5:55,39,run,rush,Cowboys,1,10,87,89,"{'Chargers': 0, 'Cowboys': 0}",2,11
+22,1,5:16,28,pass,interception,Cowboys,2,8,89,8,"{'Chargers': 0, 'Cowboys': 0}",0,11
+23,1,4:48,8,pass,incomplete,Chargers,1,10,8,8,"{'Chargers': 0, 'Cowboys': 0}",0,11
+24,1,4:40,47,run,rush,Chargers,2,10,8,13,"{'Chargers': 0, 'Cowboys': 0}",5,12
+25,1,3:53,44,run,rush,Chargers,3,5,13,19,"{'Chargers': 0, 'Cowboys': 0}",6,22
+26,1,3:09,5,run,rush,Chargers,1,10,19,28,"{'Chargers': 0, 'Cowboys': 0}",9,12
+27,1,3:04,39,run,rush,Chargers,2,1,28,43,"{'Chargers': 0, 'Cowboys': 0}",15,21
+28,1,2:25,40,pass,sack,Chargers,1,10,43,42,"{'Chargers': 0, 'Cowboys': 0}",-1,11
+29,1,1:45,42,run,rush,Chargers,2,11,42,43,"{'Chargers': 0, 'Cowboys': 0}",1,20
+30,1,1:03,5,pass,incomplete,Chargers,3,10,43,43,"{'Chargers': 0, 'Cowboys': 0}",0,10
+31,1,0:58,10,punt,downed,Chargers,4,10,43,17,"{'Chargers': 0, 'Cowboys': 0}",55,
+32,1,0:48,34,run,rush,Cowboys,1,10,17,18,"{'Chargers': 0, 'Cowboys': 0}",1,11
+33,1,0:14,7,pass,incomplete,Cowboys,2,9,18,18,"{'Chargers': 0, 'Cowboys': 0}",0,11
+34,1,0:07,33,pass,complete,Cowboys,3,9,18,34,"{'Chargers': 0, 'Cowboys': 0}",16,11
+35,2,15:00,39,pass,complete,Cowboys,1,10,34,45,"{'Chargers': 0, 'Cowboys': 0}",11,11
+36,2,14:21,7,pass,incomplete,Cowboys,1,10,45,45,"{'Chargers': 0, 'Cowboys': 0}",0,11
+37,2,14:14,8,pass,incomplete,Cowboys,2,10,45,45,"{'Chargers': 0, 'Cowboys': 0}",0,21
+38,2,14:06,39,pass,complete,Cowboys,3,10,45,61,"{'Chargers': 0, 'Cowboys': 0}",16,11
+39,2,13:27,46,run,rush,Cowboys,1,10,61,64,"{'Chargers': 0, 'Cowboys': 0}",3,21
+40,2,12:41,7,pass,complete,Cowboys,2,7,64,69,"{'Chargers': 0, 'Cowboys': 0}",5,11
+41,2,12:34,39,run,rush,Cowboys,3,2,69,77,"{'Chargers': 0, 'Cowboys': 0}",8,21
+42,2,11:55,37,run,rush,Cowboys,1,10,77,82,"{'Chargers': 0, 'Cowboys': 0}",5,21
+43,2,11:18,40,run,rush,Cowboys,2,5,82,82,"{'Chargers': 0, 'Cowboys': 6}",18,12
+46,2,10:38,8,pass,complete,Chargers,1,10,30,46,"{'Chargers': 0, 'Cowboys': 7}",16,11
+47,2,10:30,5,pass,incomplete,Chargers,1,10,46,46,"{'Chargers': 0, 'Cowboys': 7}",0,11
+48,2,10:25,8,penalty,defense_penalty,Chargers,2,10,46,61,"{'Chargers': 0, 'Cowboys': 7}",15,
+49,2,10:17,43,run,rush,Chargers,1,10,61,66,"{'Chargers': 0, 'Cowboys': 7}",5,12
+50,2,9:34,6,run,rush,Chargers,2,5,66,73,"{'Chargers': 0, 'Cowboys': 7}",7,13
+51,2,9:28,44,pass,complete,Chargers,1,10,73,84,"{'Chargers': 0, 'Cowboys': 7}",11,11
+53,2,8:44,6,pass,incomplete,Chargers,1,10,84,84,"{'Chargers': 0, 'Cowboys': 7}",0,11
+55,2,8:38,5,pass,incomplete,Chargers,2,10,84,84,"{'Chargers': 0, 'Cowboys': 7}",0,11
+56,2,8:33,41,pass,complete,Chargers,3,10,84,94,"{'Chargers': 0, 'Cowboys': 7}",10,11
+57,2,7:52,47,run,rush,Chargers,1,6,94,94,"{'Chargers': 6, 'Cowboys': 7}",6,21
+60,2,7:05,40,run,rush,Cowboys,1,10,20,25,"{'Chargers': 7, 'Cowboys': 7}",5,21
+61,2,6:25,8,pass,incomplete,Cowboys,2,5,25,25,"{'Chargers': 7, 'Cowboys': 7}",0,11
+62,2,6:17,8,pass,complete,Cowboys,3,5,25,40,"{'Chargers': 7, 'Cowboys': 7}",15,10
+63,2,6:09,7,pass,incomplete,Cowboys,1,10,40,40,"{'Chargers': 7, 'Cowboys': 7}",0,11
+64,2,6:02,37,run,rush,Cowboys,2,10,40,43,"{'Chargers': 7, 'Cowboys': 7}",3,12
+65,2,5:25,34,pass,complete,Cowboys,3,7,43,86,"{'Chargers': 7, 'Cowboys': 7}",43,10
+66,2,4:51,31,run,rush,Cowboys,1,10,86,92,"{'Chargers': 7, 'Cowboys': 7}",6,20
+67,2,4:20,37,run,rush,Cowboys,2,4,92,98,"{'Chargers': 7, 'Cowboys': 7}",6,12
+68,2,3:43,34,pass,complete,Cowboys,1,2,98,98,"{'Chargers': 7, 'Cowboys': 13}",2,11
+71,2,3:09,43,run,rush,Chargers,1,10,30,33,"{'Chargers': 7, 'Cowboys': 14}",3,11
+72,2,2:26,8,pass,incomplete,Chargers,2,7,33,33,"{'Chargers': 7, 'Cowboys': 14}",0,11
+73,2,2:18,38,pass,complete,Chargers,3,7,33,34,"{'Chargers': 7, 'Cowboys': 14}",1,11
+74,2,2:00,10,punt,downed,Chargers,4,6,34,32,"{'Chargers': 7, 'Cowboys': 14}",39,
+75,2,1:50,7,pass,complete,Cowboys,1,10,32,44,"{'Chargers': 7, 'Cowboys': 14}",12,11
+76,2,1:43,5,pass,incomplete,Cowboys,1,10,44,44,"{'Chargers': 7, 'Cowboys': 14}",0,11
+77,2,1:38,9,penalty,offense_penalty,Cowboys,2,10,44,39,"{'Chargers': 7, 'Cowboys': 14}",-5,
+78,2,1:29,32,pass,interception,Cowboys,2,15,39,65,"{'Chargers': 7, 'Cowboys': 14}",14,11
+79,2,0:57,8,run,rush,Chargers,1,10,65,65,"{'Chargers': 7, 'Cowboys': 14}",0,12
+80,2,0:49,20,penalty,defense_penalty,Chargers,2,10,65,70,"{'Chargers': 7, 'Cowboys': 14}",5,
+81,2,0:29,6,pass,complete,Chargers,2,5,70,80,"{'Chargers': 7, 'Cowboys': 14}",10,11
+82,2,0:23,6,pass,incomplete,Chargers,1,10,80,80,"{'Chargers': 7, 'Cowboys': 14}",0,11
+84,2,0:17,7,pass,complete,Chargers,2,10,80,90,"{'Chargers': 7, 'Cowboys': 14}",10,10
+85,2,0:10,18,penalty,offense_penalty,Chargers,1,10,90,85,"{'Chargers': 7, 'Cowboys': 14}",-5,
+87,3,15:00,48,run,rush,Cowboys,1,10,30,35,"{'Chargers': 7, 'Cowboys': 14}",5,12
+88,3,14:12,38,pass,complete,Cowboys,2,5,35,45,"{'Chargers': 7, 'Cowboys': 14}",10,11
+89,3,13:34,44,run,rush,Cowboys,1,10,45,50,"{'Chargers': 7, 'Cowboys': 14}",5,21
+90,3,12:50,5,run,rush,Cowboys,2,5,50,56,"{'Chargers': 7, 'Cowboys': 14}",6,21
+91,3,12:45,38,pass,complete,Cowboys,1,10,56,59,"{'Chargers': 7, 'Cowboys': 14}",3,10
+92,3,12:07,12,penalty,defense_penalty,Cowboys,2,7,59,64,"{'Chargers': 7, 'Cowboys': 14}",5,
+93,3,11:55,40,run,rush,Cowboys,2,2,64,68,"{'Chargers': 7, 'Cowboys': 14}",4,13
+95,3,11:15,39,run,rush,Cowboys,1,10,68,72,"{'Chargers': 7, 'Cowboys': 14}",4,12
+96,3,10:36,12,penalty,defense_penalty,Cowboys,2,6,72,82,"{'Chargers': 7, 'Cowboys': 14}",10,
+97,3,10:24,8,pass,incomplete,Cowboys,1,10,82,82,"{'Chargers': 7, 'Cowboys': 14}",0,10
+98,3,10:16,36,run,rush,Cowboys,2,10,82,86,"{'Chargers': 7, 'Cowboys': 14}",4,21
+99,3,9:40,40,pass,complete,Cowboys,3,6,86,86,"{'Chargers': 7, 'Cowboys': 20}",14,11
+102,3,9:00,35,run,rush,Chargers,1,10,26,28,"{'Chargers': 7, 'Cowboys': 20}",2,22
+103,3,8:25,8,pass,incomplete,Chargers,2,8,28,28,"{'Chargers': 7, 'Cowboys': 20}",0,10
+104,3,8:17,35,pass,complete,Chargers,3,8,28,45,"{'Chargers': 7, 'Cowboys': 20}",17,11
+105,3,7:42,38,pass,sack,Chargers,1,10,45,42,"{'Chargers': 7, 'Cowboys': 20}",-3,11
+106,3,7:04,48,run,rush,Chargers,2,13,42,46,"{'Chargers': 7, 'Cowboys': 20}",4,21
+107,3,6:16,40,pass,complete,Chargers,3,9,46,58,"{'Chargers': 7, 'Cowboys': 20}",12,21
+108,3,5:36,44,run,rush,Chargers,1,10,58,58,"{'Chargers': 7, 'Cowboys': 20}",0,20
+109,3,4:52,34,run,rush,Chargers,2,10,58,60,"{'Chargers': 7, 'Cowboys': 20}",2,12
+110,3,4:18,7,pass,incomplete,Chargers,3,8,60,60,"{'Chargers': 7, 'Cowboys': 20}",0,10
+111,3,4:11,10,punt,touchback,Chargers,4,8,60,20,"{'Chargers': 7, 'Cowboys': 20}",43,
+112,3,4:01,39,pass,complete,Cowboys,1,10,20,35,"{'Chargers': 7, 'Cowboys': 20}",15,11
+113,3,3:22,49,run,rush,Cowboys,1,10,35,35,"{'Chargers': 7, 'Cowboys': 20}",0,12
+114,3,2:33,6,penalty,offense_penalty,Cowboys,2,10,35,30,"{'Chargers': 7, 'Cowboys': 20}",-5,
+115,3,2:27,8,pass,incomplete,Cowboys,2,15,30,30,"{'Chargers': 7, 'Cowboys': 20}",0,11
+116,3,2:19,39,run,rush,Cowboys,3,15,30,34,"{'Chargers': 7, 'Cowboys': 20}",4,21
+117,3,1:40,10,punt,downed,Cowboys,4,11,34,18,"{'Chargers': 7, 'Cowboys': 20}",48,
+118,3,1:30,44,run,rush,Chargers,1,10,18,26,"{'Chargers': 7, 'Cowboys': 20}",8,11
+119,3,0:46,51,run,rush,Chargers,2,2,26,34,"{'Chargers': 7, 'Cowboys': 20}",8,12
+120,4,15:00,45,run,rush,Chargers,1,10,34,40,"{'Chargers': 7, 'Cowboys': 20}",6,12
+121,4,14:15,36,pass,complete,Chargers,2,4,40,48,"{'Chargers': 7, 'Cowboys': 20}",8,11
+122,4,13:39,15,penalty,defense_penalty,Chargers,1,10,48,53,"{'Chargers': 7, 'Cowboys': 20}",5,
+123,4,13:24,7,pass,complete,Chargers,1,5,53,86,"{'Chargers': 7, 'Cowboys': 20}",33,12
+124,4,13:17,10,penalty,offense_penalty,Chargers,1,10,86,76,"{'Chargers': 7, 'Cowboys': 20}",-10,
+125,4,13:07,44,run,fumble,Chargers,1,20,76,16,"{'Chargers': 7, 'Cowboys': 20}",8,12
+126,4,12:23,9,penalty,defense_penalty,Cowboys,1,10,16,21,"{'Chargers': 7, 'Cowboys': 20}",5,
+127,4,12:14,34,run,rush,Cowboys,1,5,21,22,"{'Chargers': 7, 'Cowboys': 20}",1,20
+128,4,11:40,32,pass,complete,Cowboys,2,4,22,28,"{'Chargers': 7, 'Cowboys': 20}",6,11
+129,4,11:08,8,pass,incomplete,Cowboys,1,10,28,28,"{'Chargers': 7, 'Cowboys': 20}",0,10
+130,4,11:00,44,run,rush,Cowboys,2,10,28,41,"{'Chargers': 7, 'Cowboys': 20}",13,11
+131,4,10:16,44,run,rush,Cowboys,1,10,41,54,"{'Chargers': 7, 'Cowboys': 20}",13,11
+132,4,9:32,5,run,rush,Cowboys,1,10,54,62,"{'Chargers': 7, 'Cowboys': 20}",8,20
+133,4,9:27,45,run,rush,Cowboys,2,2,62,66,"{'Chargers': 7, 'Cowboys': 20}",4,12
+134,4,8:42,36,pass,complete,Cowboys,1,10,66,65,"{'Chargers': 7, 'Cowboys': 20}",-1,11
+135,4,8:06,6,pass,complete,Cowboys,2,11,65,71,"{'Chargers': 7, 'Cowboys': 20}",6,10
+136,4,8:00,41,run,rush,Cowboys,3,5,71,76,"{'Chargers': 7, 'Cowboys': 20}",5,12
+137,4,7:19,40,run,rush,Cowboys,1,10,76,73,"{'Chargers': 7, 'Cowboys': 20}",-3,11
+138,4,6:39,36,run,rush,Cowboys,2,13,73,78,"{'Chargers': 7, 'Cowboys': 20}",5,12
+139,4,6:03,37,run,rush,Cowboys,3,8,78,81,"{'Chargers': 7, 'Cowboys': 20}",3,11
+140,4,5:26,5,kick,good,Cowboys,4,5,81,81,"{'Chargers': 7, 'Cowboys': 23}",36,
+142,4,5:21,5,pass,incomplete,Chargers,1,10,30,30,"{'Chargers': 7, 'Cowboys': 23}",0,10
+143,4,5:16,37,pass,interception,Chargers,2,10,30,70,"{'Chargers': 7, 'Cowboys': 23}",10,11
+144,4,4:39,6,pass,incomplete,Cowboys,1,10,70,70,"{'Chargers': 7, 'Cowboys': 23}",0,11
+145,4,4:33,42,run,rush,Cowboys,2,10,70,79,"{'Chargers': 7, 'Cowboys': 23}",9,11
+147,4,4:27,40,run,rush,Cowboys,3,1,79,79,"{'Chargers': 7, 'Cowboys': 23}",0,22
+148,4,3:47,9,penalty,offense_penalty,Cowboys,4,1,79,74,"{'Chargers': 7, 'Cowboys': 23}",-5,
+149,4,3:38,5,kick,good,Cowboys,4,6,74,74,"{'Chargers': 7, 'Cowboys': 26}",43,
+151,4,3:33,7,pass,complete,Chargers,1,10,21,27,"{'Chargers': 7, 'Cowboys': 26}",6,11
+152,4,3:26,7,pass,complete,Chargers,2,4,27,26,"{'Chargers': 7, 'Cowboys': 26}",-1,11
+153,4,3:19,6,pass,incomplete,Chargers,3,5,26,26,"{'Chargers': 7, 'Cowboys': 26}",0,11
+154,4,3:13,17,pass,complete,Chargers,4,5,26,36,"{'Chargers': 7, 'Cowboys': 26}",10,11
+155,4,2:56,17,pass,interception,Chargers,1,10,36,54,"{'Chargers': 7, 'Cowboys': 26}",0,10
+156,4,2:39,8,pass,incomplete,Cowboys,1,10,54,54,"{'Chargers': 7, 'Cowboys': 26}",0,10
+157,4,2:31,42,run,rush,Cowboys,2,10,54,59,"{'Chargers': 7, 'Cowboys': 26}",5,12
+159,4,2:36,35,run,rush,Cowboys,3,5,59,71,"{'Chargers': 7, 'Cowboys': 26}",12,21
+161,4,2:30,47,run,rush,Cowboys,1,10,71,69,"{'Chargers': 7, 'Cowboys': 26}",-2,22
+162,4,2:00,6,pass,incomplete,Cowboys,2,12,69,69,"{'Chargers': 7, 'Cowboys': 26}",0,10
+163,4,1:54,31,run,rush,Cowboys,3,12,69,73,"{'Chargers': 7, 'Cowboys': 26}",4,11
+164,4,1:23,5,kick,good,Cowboys,4,8,73,73,"{'Chargers': 7, 'Cowboys': 29}",44,
+166,4,1:18,15,pass,complete,Chargers,1,10,30,46,"{'Chargers': 7, 'Cowboys': 29}",16,11
+167,4,1:03,5,pass,complete,Chargers,1,10,46,51,"{'Chargers': 7, 'Cowboys': 29}",5,12
+168,4,0:58,8,pass,complete,Chargers,2,5,51,55,"{'Chargers': 7, 'Cowboys': 29}",4,10
+169,4,0:50,17,pass,complete,Chargers,3,1,55,68,"{'Chargers': 7, 'Cowboys': 29}",13,10
+170,4,0:33,6,pass,incomplete,Chargers,1,10,68,68,"{'Chargers': 7, 'Cowboys': 29}",0,11
+171,4,0:27,15,pass,complete,Chargers,2,10,68,76,"{'Chargers': 7, 'Cowboys': 29}",8,11
+172,4,0:12,16,pass,complete,Chargers,3,2,76,86,"{'Chargers': 7, 'Cowboys': 29}",10,21

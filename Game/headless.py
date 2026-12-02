@@ -16,6 +16,29 @@ from Game import core, draft_api, lifecycle, offseason, season, trade_api  # noq
 HEADLESS_SAVE = "Game/headless_save.json"
 
 
+def install_retrying_writes(attempts=8):
+    """
+    Les simulations longues réécrivent des centaines de fois les mêmes CSV : sous Windows / OneDrive, un fichier est parfois verrouillé
+    un instant (OSError 22 / 13). On réessaie l'écriture avant d'abandonner (réservé aux simulations sans interface).
+    """
+    import time
+    import pandas as pd
+    if getattr(pd.DataFrame.to_csv, "_retrying", False):
+        return
+    original = pd.DataFrame.to_csv
+
+    def to_csv(self, *args, **kwargs):
+        for attempt in range(attempts):
+            try:
+                return original(self, *args, **kwargs)
+            except OSError:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(0.25 * (attempt + 1))
+    to_csv._retrying = True
+    pd.DataFrame.to_csv = to_csv
+
+
 def _quiet(_message):
     pass
 
@@ -44,7 +67,7 @@ def play_offseason(year, progress=print):
 
 
 def play_season(year, progress=print):
-    """Saison régulière (17 semaines) et playoffs de `year`, avec forme, blessures et prolongations IA."""
+    """Saison régulière (17 matchs, 18 semaines) et playoffs de `year`, avec forme, blessures et prolongations IA."""
     with core.use_save_path(HEADLESS_SAVE):
         save = core.load_save()
         save.update(year=year, team=None, team_index=-1, cap=core.salary_cap(year), phase="preseason", regular_done=False)

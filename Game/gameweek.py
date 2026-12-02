@@ -1,0 +1,190 @@
+"""
+Semaine de jeu : coaches meeting (mardi) puis match. Revue du dernier match, scouting de l'adversaire, focus stratégiques de la semaine.
+Les entraînements (mercredi à vendredi) viendront plus tard : on passe pour l'instant du meeting au bouton du match.
+"""
+import json
+import os
+
+import pandas as pd
+
+from FootballEngine import adapter, gameplan, recap, roster
+from Game import modes, scouting_api
+from Game.core import write_save
+
+
+def _sched(year):
+    path = f"Games/{year}/schedule.csv"
+    return pd.read_csv(path).sort_values(["Week", "GameId"]).reset_index(drop=True) if os.path.exists(path) else None
+
+
+def next_game(save):
+    """Prochain match de votre équipe (semaine suivante ou plus tard), ou None (semaine de repos / saison finie)."""
+    sched = _sched(save["year"])
+    if sched is None:
+        return None
+    mine = sched[(sched["Week"] > int(save.get("week", 0))) & ((sched["Home"] == save["team"]) | (sched["Away"] == save["team"]))]
+    if mine.empty:
+        return None
+    r = mine.iloc[0]
+    return {"game_id": int(r["GameId"]), "week": int(r["Week"]), "home": r["Home"], "away": r["Away"],
+            "opponent": r["Away"] if r["Home"] == save["team"] else r["Home"], "at_home": bool(r["Home"] == save["team"])}
+
+
+def next_playoff_game(save):
+    """Votre match de la prochaine ronde de playoffs, ou None (non qualifié, éliminé, bye) ; `round` = nom de la ronde."""
+    import Games.play_season as ps
+    if not save.get("regular_done") or not os.path.exists(f"Games/{save['year']}/playoffs_seeding.csv"):
+        return None
+    nxt = ps.next_playoff_round(save["year"])
+    if nxt is None:
+        return None
+    _, label, games = nxt
+    for home, away, gid in games:
+        if save["team"] in (home, away):
+            return {"game_id": gid, "week": label, "round": label, "home": home, "away": away, "playoff": True,
+                    "opponent": away if home == save["team"] else home, "at_home": home == save["team"]}
+    return {"round": label, "none": True}
+
+
+def upcoming_game(save):
+    """Prochain match à jouer : saison régulière, puis playoffs. None si votre équipe ne joue pas cette semaine / cette ronde."""
+    if save.get("regular_done"):
+        g = next_playoff_game(save)
+        return None if g is None or g.get("none") else g
+    return next_game(save)
+
+
+def _playoff_review(save):
+    """Dernier match de playoffs de votre équipe déjà joué, sous la même forme que la revue de saison régulière."""
+    import Games.play_season as ps
+    year, team = save["year"], save["team"]
+    last = None
+    for key, label, result in ps.PLAYOFF_ROUNDS:
+        path = f"Games/{year}/{result}.csv"
+        if not os.path.exists(path):
+            break
+        res = pd.read_csv(path)
+        for i, r in res.iterrows():
+            if team in (r["Home"], r["Away"]):
+                gid = {"wildcard": f"WC_{i + 1}", "divisional": f"DR_{i + 1}", "conference": f"CCG_{'AFC' if i == 0 else 'NFC'}", "super_bowl": "SB"}[key]
+                last = (label, gid, r)
+    if not last:
+        return None
+    label, gid, r = last
+    home = r["Home"] == team
+    pf, pa = int(r["Home_Score"] if home else r["Away_Score"]), int(r["Away_Score"] if home else r["Home_Score"])
+    opp = r["Away"] if home else r["Home"]
+    out = {"week": label, "opponent": opp, "at_home": bool(home), "for": pf, "against": pa, "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None}
+    path = f"Games/{year}/GameLogs/{gid}_events.json"
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            out["detail"] = recap.game_recap(json.load(f), team, opp, {team: pf, opp: pa})
+    return out
+
+
+def _last_game_review(save):
+    if save.get("regular_done"):
+        review = _playoff_review(save)
+        if review:
+            return review
+    year, team = save["year"], save["team"]
+    sched = _sched(year)
+    path = f"Games/{year}/season_results.csv"
+    if sched is None or not os.path.exists(path):
+        return None
+    res = pd.read_csv(path)
+    played = sched.iloc[:len(res)].assign(Home_Score=res["Home_Score"].values, Away_Score=res["Away_Score"].values)
+    mine = played[(played["Home"] == team) | (played["Away"] == team)]
+    if mine.empty:
+        return None
+    g = mine.iloc[-1]
+    home = g["Home"] == team
+    pf, pa = int(g["Home_Score"] if home else g["Away_Score"]), int(g["Away_Score"] if home else g["Home_Score"])
+    opp = g["Away"] if home else g["Home"]
+    out = {"week": int(g["Week"]), "opponent": opp, "at_home": bool(home), "for": pf, "against": pa,
+           "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None}
+    events_path = f"Games/{year}/GameLogs/{g['GameId']}_events.json"
+    if os.path.exists(events_path):
+        with open(events_path, encoding="utf-8") as f:
+            out["detail"] = recap.game_recap(json.load(f), team, opp, {team: pf, opp: pa})
+    return out
+
+
+def _suggestions(report):
+    """Focus conseillés d'après le scouting de l'adversaire : [{focus, side, reason}]."""
+    out = []
+    if not report or not report.get("offense"):
+        return out
+    d, o = report.get("defense"), report["offense"]
+    if d:
+        if d["man_pct"] >= 45:
+            out.append({"focus": "beat_man", "side": "offense", "reason": f"Ils jouent {d['man_pct']:.0f} % de man."})
+        elif d["zone_pct"] >= 62:
+            out.append({"focus": "beat_zone", "side": "offense", "reason": f"Ils jouent {d['zone_pct']:.0f} % de zone."})
+        if d["blitz_pct"] >= 33:
+            out.append({"focus": "protection", "side": "offense", "reason": f"Blitz {d['blitz_pct']:.0f} % du temps."})
+        if d["ypc_allowed"] >= 4.6:
+            out.append({"focus": "run_inside", "side": "offense", "reason": f"Ils concèdent {d['ypc_allowed']:.1f} yds par course."})
+    if o["pass_pct"] >= 62:
+        out.append({"focus": "cover_short", "side": "defense", "reason": f"Ils passent {o['pass_pct']:.0f} % du temps."})
+    elif o["run_pct"] >= 47:
+        out.append({"focus": "stop_inside", "side": "defense", "reason": f"Ils courent {o['run_pct']:.0f} % du temps."})
+    if o["sack_pct"] >= 8:
+        out.append({"focus": "pass_rush", "side": "defense", "reason": f"Leur protection concède {o['sack_pct']:.1f} % de sacks."})
+    deep = next((x for x in o["pass_depth"] if x["name"] == "deep"), None)
+    if deep and deep["share"] >= 20:
+        out.append({"focus": "cover_deep", "side": "defense", "reason": f"{deep['share']:.0f} % de leurs passes sont longues."})
+    return out
+
+
+def selected_focus(save, game):
+    plans = adapter.load_user_plans(save["year"], game["game_id"]) if game else {}
+    mine = plans.get(save["team"])
+    return (mine.get("offense", []), mine.get("defense", [])) if mine else ([], [])
+
+
+def meeting(save):
+    """Tout ce que le coaches meeting affiche : dernier match, adversaire, rapport de scouting, focus et leur efficacité."""
+    if save.get("phase") != "season":
+        return {"available": False, "reason": "Le coaches meeting a lieu pendant la saison."}
+    game = upcoming_game(save)
+    review = _last_game_review(save)
+    playoffs = bool(save.get("regular_done"))
+    nxt = next_playoff_game(save) if playoffs else None
+    out = {"available": True, "week": nxt["round"] if nxt else int(save.get("week", 0)) + 1, "playoffs": playoffs, "next_game": game, "review": review,
+           "can_coach": modes.controls_coach(save), "regular_done": playoffs, "round": nxt["round"] if nxt else None}
+    if not game:
+        return {**out, "bye": not playoffs, "scouting": None, "focus": None}
+    report = scouting_api.scouting_report(save, game["opponent"])
+    team = roster.load_team(save["team"])
+    off, dfn = selected_focus(save, game)
+    if not modes.controls_coach(save) and not (off or dfn):
+        auto = gameplan.ai_plan(team, report)
+        off, dfn = list(auto.offense), list(auto.defense)
+    out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")},
+                       "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
+    out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
+                    "defense_options": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()],
+                    "offense": off, "defense": dfn, "suggestions": _suggestions(report),
+                    "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
+                    "points": gameplan.FOCUS_POINTS}
+    return out
+
+
+def _compact(side):
+    if not side:
+        return None
+    keep = ("pass_pct", "run_pct", "yds_per_play", "ypc", "yds_per_att", "sack_pct", "man_pct", "zone_pct", "blitz_pct", "blitz_third_pct",
+            "ypc_allowed", "yds_per_play_allowed", "pressure_pct")
+    return {k: side[k] for k in keep if k in side}
+
+
+def set_focus(save, offense, defense):
+    game = upcoming_game(save)
+    if not game:
+        raise ValueError("Pas de match cette semaine.")
+    off, dfn = gameplan.validate(offense, defense)
+    adapter.save_user_plan(save["year"], game["game_id"], save["team"], off, dfn)
+    save["gameplan"] = {"game_id": game["game_id"], "offense": list(off), "defense": list(dfn)}
+    write_save(save)
+    return meeting(save)

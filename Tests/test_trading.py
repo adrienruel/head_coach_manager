@@ -384,5 +384,29 @@ class BoardGap(unittest.TestCase):
         self.assertEqual(T.board_gap(board.head(1)), 0.0)
 
 
+
+class GmTradingSkill(unittest.TestCase):
+    def test_tolerance_shrinks_for_sharp_gms_and_grows_for_weak_ones(self):
+        self.assertAlmostEqual(T._tolerance(0.2, {"A": 50}, "A"), 0.2)
+        self.assertLess(T._tolerance(0.2, {"A": 100}, "A"), 0.2)
+        self.assertGreater(T._tolerance(0.2, {"A": 0}, "A"), 0.2)
+        self.assertEqual(T._tolerance(0.2, None, "A"), 0.2)
+        self.assertEqual(T._tolerance(0.2, {"B": 100}, "A"), 0.2)
+
+    def test_sharp_gms_make_fewer_draft_trades_than_weak_ones(self):
+        counts = {}
+        for label, skill in (("sharp", 100.0), ("weak", 0.0)):
+            rng = np.random.default_rng(3)
+            dc, order = set_draft_year(initial_capital(), START_YEAR, rng)
+            phil = make_philosophy(1)
+            skills = {t: skill for t in TEAMS}
+            found = 0
+            for i in range(80):
+                sel, rnd, owner = int(order.loc[i, "Pick"]), int(order.loc[i, "Round"]), order.loc[i, "Teams"]
+                gaps = {t: 1.0 for t in TEAMS}
+                found += bool(T.find_trade(sel, rnd, owner, dc, phil, gaps, year=START_YEAR, skills=skills))
+            counts[label] = found
+        self.assertLessEqual(counts["sharp"], counts["weak"])
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,105 +1,158 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,53,pass,Pass Complete,Chiefs,2,3,25,32,"{'Chiefs': 0, 'Rams': 0}",7,10
-2,1,14:07,38,pass,Pass Complete,Chiefs,1,10,32,36,"{'Chiefs': 0, 'Rams': 0}",4,12
-3,1,13:29,6,pass,Pass Incomplete,Chiefs,2,10,36,36,"{'Chiefs': 0, 'Rams': 0}",0,10
-4,1,13:23,51,pass,Pass Complete,Chiefs,1,10,36,49,"{'Chiefs': 0, 'Rams': 0}",13,11
-5,1,12:32,49,run,Run,Chiefs,2,4,49,55,"{'Chiefs': 0, 'Rams': 0}",6,11
-6,1,11:43,9,pass,Pass Incomplete,Chiefs,3,4,55,55,"{'Chiefs': 0, 'Rams': 0}",0,11
-7,1,11:34,40,run,Run,Chiefs,4,1,55,58,"{'Chiefs': 0, 'Rams': 0}",3,11
-8,1,10:54,39,run,Run,Chiefs,1,10,58,68,"{'Chiefs': 0, 'Rams': 0}",10,11
-9,1,10:15,38,run,Run,Chiefs,2,6,68,72,"{'Chiefs': 0, 'Rams': 0}",4,11
-10,1,09:37,43,pass,Pass Complete (Big Play),Chiefs,1,10,72,25,"{'Chiefs': 7, 'Rams': 0}",48,12
-11,1,08:54,30,run,Run,Rams,2,9,25,26,"{'Chiefs': 7, 'Rams': 0}",1,11
-12,1,08:24,46,pass,Pass Complete,Rams,1,10,26,47,"{'Chiefs': 7, 'Rams': 0}",21,11
-13,1,07:38,55,pass,Pass Intercepted,Rams,1,10,47,53,"{'Chiefs': 7, 'Rams': 0}",0,11
-14,1,06:43,49,pass,Pass Complete,Chiefs,1,10,53,65,"{'Chiefs': 7, 'Rams': 0}",12,10
-15,1,05:54,45,pass,Pass Intercepted,Chiefs,1,10,65,35,"{'Chiefs': 7, 'Rams': 0}",0,10
-16,1,05:09,40,run,Run,Rams,2,6,35,39,"{'Chiefs': 7, 'Rams': 0}",4,11
-17,1,04:29,7,pass,Pass Incomplete,Rams,3,6,39,39,"{'Chiefs': 7, 'Rams': 0}",0,12
-18,1,04:22,48,run,Run,Rams,4,5,39,40,"{'Chiefs': 7, 'Rams': 0}",1,12
-19,1,03:34,8,punt,Punt Touchback,Rams,1,10,40,20,"{'Chiefs': 7, 'Rams': 0}",0,12
-20,1,03:26,36,pass,Pass Complete,Chiefs,1,10,20,32,"{'Chiefs': 7, 'Rams': 0}",12,10
-21,1,02:50,33,run,Run,Chiefs,2,4,32,38,"{'Chiefs': 7, 'Rams': 0}",6,10
-22,1,02:17,54,pass,Pass Complete,Chiefs,3,4,38,38,"{'Chiefs': 7, 'Rams': 0}",0,12
-23,1,01:23,35,pass,Pass Intercepted,Chiefs,1,10,38,62,"{'Chiefs': 7, 'Rams': 0}",0,11
-24,1,00:48,42,run,Run,Rams,2,10,62,62,"{'Chiefs': 7, 'Rams': 0}",0,10
-25,1,00:06,45,run,Run,Rams,3,6,62,66,"{'Chiefs': 7, 'Rams': 0}",4,10
-26,2,15:00,43,pass,Pass Complete (Big Play),Rams,1,10,66,25,"{'Chiefs': 7, 'Rams': 7}",42,11
-27,2,14:17,46,pass,Pass Complete,Chiefs,1,10,25,38,"{'Chiefs': 7, 'Rams': 7}",13,10
-28,2,13:31,48,run,Run,Chiefs,2,4,38,44,"{'Chiefs': 7, 'Rams': 7}",6,11
-29,2,12:43,39,pass,Pass Complete,Chiefs,1,10,44,48,"{'Chiefs': 7, 'Rams': 7}",4,11
-30,2,12:04,31,run,Run,Chiefs,2,10,48,48,"{'Chiefs': 7, 'Rams': 7}",0,10
-31,2,11:33,43,pass,Pass Complete,Chiefs,3,9,48,49,"{'Chiefs': 7, 'Rams': 7}",1,10
-32,2,10:50,44,run,Run,Chiefs,4,9,49,49,"{'Chiefs': 7, 'Rams': 7}",0,11
-33,2,10:06,9,punt,Punt Touchback,Chiefs,1,10,49,20,"{'Chiefs': 7, 'Rams': 7}",0,12
-34,2,09:57,55,pass,Pass Complete,Rams,1,10,20,37,"{'Chiefs': 7, 'Rams': 7}",17,11
-35,2,09:02,52,pass,Pass Complete,Rams,2,2,37,45,"{'Chiefs': 7, 'Rams': 7}",8,11
-36,2,08:10,37,pass,Pass Complete,Rams,1,10,45,51,"{'Chiefs': 7, 'Rams': 7}",6,11
-37,2,07:33,36,run,Run,Rams,2,6,51,55,"{'Chiefs': 7, 'Rams': 7}",4,10
-38,2,06:57,38,run,Run,Rams,1,10,55,62,"{'Chiefs': 7, 'Rams': 7}",7,11
-39,2,06:19,35,pass,Pass Complete,Rams,1,10,62,74,"{'Chiefs': 7, 'Rams': 7}",12,11
-40,2,05:44,45,run,Run,Rams,2,5,74,79,"{'Chiefs': 7, 'Rams': 7}",5,10
-41,2,04:59,40,run,Run,Rams,3,4,79,80,"{'Chiefs': 7, 'Rams': 7}",1,12
-42,2,04:19,32,run,Run,Rams,1,10,80,84,"{'Chiefs': 7, 'Rams': 7}",4,11
-43,2,03:47,38,pass,Pass Complete,Rams,1,10,84,97,"{'Chiefs': 7, 'Rams': 7}",13,11
-44,2,03:09,41,pass,Pass Complete,Rams,1,10,97,25,"{'Chiefs': 7, 'Rams': 14}",11,10
-45,2,02:28,43,run,Run,Chiefs,2,3,25,32,"{'Chiefs': 7, 'Rams': 14}",7,11
-46,2,01:45,50,pass,Pass Complete,Chiefs,3,1,32,34,"{'Chiefs': 7, 'Rams': 14}",2,11
-47,2,00:55,10,pass,Pass Incomplete,Chiefs,4,1,34,34,"{'Chiefs': 7, 'Rams': 14}",0,11
-48,2,00:45,9,pass,Pass Incomplete,Chiefs,1,10,34,66,"{'Chiefs': 7, 'Rams': 14}",0,11
-49,2,00:36,53,pass,Pass Complete,Rams,2,3,66,73,"{'Chiefs': 7, 'Rams': 14}",7,10
-50,3,15:00,49,pass,Pass Complete,Rams,3,1,73,75,"{'Chiefs': 7, 'Rams': 14}",2,12
-51,3,14:11,45,pass,Pass Complete,Rams,1,10,75,83,"{'Chiefs': 7, 'Rams': 14}",8,22
-52,3,13:26,44,run,Run,Rams,1,10,83,94,"{'Chiefs': 7, 'Rams': 14}",11,11
-53,3,12:42,45,pass,Pass Complete (Big Play),Rams,1,10,94,25,"{'Chiefs': 7, 'Rams': 21}",39,11
-54,3,11:57,6,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 7, 'Rams': 21}",0,10
-55,3,11:51,41,pass,Pass Complete,Chiefs,3,1,25,34,"{'Chiefs': 7, 'Rams': 21}",9,10
-56,3,11:10,41,pass,Pass Complete,Chiefs,1,10,34,40,"{'Chiefs': 7, 'Rams': 21}",6,22
-57,3,10:29,33,run,Run,Chiefs,1,10,40,53,"{'Chiefs': 7, 'Rams': 21}",13,10
-58,3,09:56,55,pass,Pass Complete,Chiefs,1,10,53,63,"{'Chiefs': 7, 'Rams': 21}",10,11
-59,3,09:01,46,pass,Pass Complete,Chiefs,2,10,63,63,"{'Chiefs': 7, 'Rams': 21}",0,10
-60,3,08:15,39,run,Run,Chiefs,3,8,63,65,"{'Chiefs': 7, 'Rams': 21}",2,10
-61,3,07:36,7,pass,Pass Incomplete,Chiefs,4,8,65,65,"{'Chiefs': 7, 'Rams': 21}",0,11
-62,3,07:29,7,kick,Field Goal Good,Chiefs,1,10,65,25,"{'Chiefs': 10, 'Rams': 21}",0,11
-63,3,07:22,7,pass,Pass Incomplete,Rams,2,10,25,25,"{'Chiefs': 10, 'Rams': 21}",0,11
-64,3,07:15,31,run,Run,Rams,1,10,25,35,"{'Chiefs': 10, 'Rams': 21}",10,11
-65,3,06:44,48,pass,Pass Complete,Rams,1,10,35,48,"{'Chiefs': 10, 'Rams': 21}",13,11
-66,3,05:56,44,run,Run,Rams,2,2,48,56,"{'Chiefs': 10, 'Rams': 21}",8,11
-67,3,05:12,49,run,Run,Rams,1,10,56,64,"{'Chiefs': 10, 'Rams': 21}",8,12
-68,3,04:23,50,run,Run,Rams,2,5,64,69,"{'Chiefs': 10, 'Rams': 21}",5,11
-69,3,03:33,30,run,Run,Rams,3,3,69,71,"{'Chiefs': 10, 'Rams': 21}",2,11
-70,3,03:03,49,run,Run,Rams,1,10,71,76,"{'Chiefs': 10, 'Rams': 21}",5,12
-71,3,02:14,41,pass,Pass Complete,Rams,2,10,76,76,"{'Chiefs': 10, 'Rams': 21}",0,11
-72,3,01:33,10,pass,Pass Incomplete,Rams,3,10,76,76,"{'Chiefs': 10, 'Rams': 21}",0,10
-73,3,01:23,10,pass,Pass Incomplete,Rams,4,10,76,76,"{'Chiefs': 10, 'Rams': 21}",0,11
-74,3,01:13,8,kick,Field Goal Good,Rams,1,10,76,25,"{'Chiefs': 10, 'Rams': 24}",0,10
-75,3,01:05,53,pass,Pass Complete (Big Play),Chiefs,1,10,25,56,"{'Chiefs': 10, 'Rams': 24}",31,10
-76,3,00:12,37,pass,Pass Complete,Chiefs,1,10,56,67,"{'Chiefs': 10, 'Rams': 24}",11,11
-77,4,15:00,45,pass,Pass Complete (Big Play),Chiefs,1,10,67,97,"{'Chiefs': 10, 'Rams': 24}",30,10
-78,4,14:15,35,run,Run,Chiefs,1,10,97,25,"{'Chiefs': 17, 'Rams': 24}",6,11
-79,4,13:40,36,run,Penalty (Offense),Rams,1,20,25,15,"{'Chiefs': 17, 'Rams': 24}",-10,10
-80,4,13:04,7,pass,Penalty (Defense),Rams,1,15,15,20,"{'Chiefs': 17, 'Rams': 24}",5,11
-81,4,12:57,5,pass,Pass Incomplete,Rams,2,15,20,20,"{'Chiefs': 17, 'Rams': 24}",0,11
-82,4,12:52,35,pass,Pass Complete,Rams,3,7,20,28,"{'Chiefs': 17, 'Rams': 24}",8,11
-83,4,12:17,43,pass,Pass Complete (Big Play),Rams,1,10,28,63,"{'Chiefs': 17, 'Rams': 24}",35,11
-84,4,11:34,45,pass,Pass Complete,Rams,2,6,63,67,"{'Chiefs': 17, 'Rams': 24}",4,11
-85,4,10:49,41,run,Run,Rams,3,6,67,67,"{'Chiefs': 17, 'Rams': 24}",0,11
-86,4,10:08,49,pass,Pass Complete,Rams,1,10,67,78,"{'Chiefs': 17, 'Rams': 24}",11,11
-87,4,09:19,39,run,Run,Rams,2,9,78,79,"{'Chiefs': 17, 'Rams': 24}",1,11
-88,4,08:40,41,pass,Pass Complete,Rams,1,10,79,93,"{'Chiefs': 17, 'Rams': 24}",14,11
-89,4,07:59,10,pass,Pass Incomplete,Rams,2,10,93,93,"{'Chiefs': 17, 'Rams': 24}",0,11
-90,4,07:49,48,run,Run,Rams,3,10,93,93,"{'Chiefs': 17, 'Rams': 24}",0,11
-91,4,07:01,52,pass,Pass Complete,Rams,4,7,93,96,"{'Chiefs': 17, 'Rams': 24}",3,10
-92,4,06:09,8,kick,Field Goal Good,Rams,1,10,96,25,"{'Chiefs': 17, 'Rams': 27}",0,11
-93,4,06:01,30,run,Run,Chiefs,2,6,25,29,"{'Chiefs': 17, 'Rams': 27}",4,11
-94,4,05:31,5,pass,Pass Incomplete,Chiefs,3,6,29,29,"{'Chiefs': 17, 'Rams': 27}",0,12
-95,4,05:26,10,pass,Pass Incomplete,Chiefs,4,6,29,29,"{'Chiefs': 17, 'Rams': 27}",0,12
-96,4,05:16,8,punt,Punt Touchback,Chiefs,1,10,29,20,"{'Chiefs': 17, 'Rams': 27}",0,11
-97,4,05:08,45,pass,Pass Complete,Rams,1,10,20,40,"{'Chiefs': 17, 'Rams': 27}",20,10
-98,4,04:23,41,pass,Pass Complete,Rams,1,10,40,52,"{'Chiefs': 17, 'Rams': 27}",12,10
-99,4,03:42,46,pass,Pass Intercepted,Rams,1,10,52,48,"{'Chiefs': 17, 'Rams': 27}",0,11
-100,4,02:56,37,pass,Pass Complete,Chiefs,2,10,48,48,"{'Chiefs': 17, 'Rams': 27}",0,11
-101,4,02:19,54,pass,Pass Complete,Chiefs,1,10,48,58,"{'Chiefs': 17, 'Rams': 27}",10,10
-102,4,01:25,38,run,Run,Chiefs,2,8,58,60,"{'Chiefs': 17, 'Rams': 27}",2,11
-103,4,00:47,45,run,Run Fumble Lost,Chiefs,1,10,60,33,"{'Chiefs': 17, 'Rams': 27}",7,11
-104,4,00:02,38,run,Run,Rams,2,3,33,40,"{'Chiefs': 17, 'Rams': 27}",7,11
+2,1,15:00,13,penalty,offense_penalty,Vikings,1,10,34,29,"{'Commanders': 0, 'Vikings': 0}",-5,
+3,1,14:47,36,pass,complete,Vikings,1,15,29,30,"{'Commanders': 0, 'Vikings': 0}",1,11
+4,1,14:11,5,pass,incomplete,Vikings,2,14,30,30,"{'Commanders': 0, 'Vikings': 0}",0,10
+5,1,14:06,35,pass,complete,Vikings,3,14,30,41,"{'Commanders': 0, 'Vikings': 0}",11,11
+6,1,13:31,10,punt,downed,Vikings,4,3,41,13,"{'Commanders': 0, 'Vikings': 0}",53,
+7,1,13:21,45,run,rush,Commanders,1,10,13,17,"{'Commanders': 0, 'Vikings': 0}",4,21
+8,1,12:36,30,pass,complete,Commanders,2,6,17,23,"{'Commanders': 0, 'Vikings': 0}",6,11
+9,1,12:06,36,run,rush,Commanders,1,10,23,28,"{'Commanders': 0, 'Vikings': 0}",5,12
+10,1,11:30,37,pass,sack,Commanders,2,5,28,19,"{'Commanders': 0, 'Vikings': 0}",-9,11
+11,1,10:53,5,pass,incomplete,Commanders,3,14,19,19,"{'Commanders': 0, 'Vikings': 0}",0,11
+12,1,10:48,10,punt,downed,Commanders,4,14,19,25,"{'Commanders': 0, 'Vikings': 0}",56,
+13,1,10:38,41,run,rush,Vikings,1,10,25,29,"{'Commanders': 0, 'Vikings': 0}",4,11
+14,1,9:57,7,pass,incomplete,Vikings,2,6,29,29,"{'Commanders': 0, 'Vikings': 0}",0,21
+15,1,9:50,38,pass,complete,Vikings,3,6,29,37,"{'Commanders': 0, 'Vikings': 0}",8,11
+16,1,9:12,35,pass,complete,Vikings,1,10,37,43,"{'Commanders': 0, 'Vikings': 0}",6,11
+17,1,8:37,42,run,rush,Vikings,2,4,43,53,"{'Commanders': 0, 'Vikings': 0}",10,21
+18,1,7:55,7,pass,complete,Vikings,1,10,53,67,"{'Commanders': 0, 'Vikings': 0}",14,10
+19,1,7:48,7,penalty,defense_penalty,Vikings,1,10,67,72,"{'Commanders': 0, 'Vikings': 0}",5,
+20,1,7:41,42,run,rush,Vikings,1,5,72,74,"{'Commanders': 0, 'Vikings': 0}",2,13
+21,1,6:59,41,pass,complete,Vikings,2,3,74,80,"{'Commanders': 0, 'Vikings': 0}",6,11
+22,1,6:18,6,run,rush,Vikings,1,10,80,84,"{'Commanders': 0, 'Vikings': 0}",4,11
+23,1,6:12,8,pass,incomplete,Vikings,2,6,84,84,"{'Commanders': 0, 'Vikings': 0}",0,11
+24,1,6:04,37,pass,complete,Vikings,3,6,84,88,"{'Commanders': 0, 'Vikings': 0}",4,11
+25,1,5:27,32,run,rush,Vikings,4,2,88,92,"{'Commanders': 0, 'Vikings': 0}",4,21
+26,1,4:55,39,pass,complete,Vikings,1,8,92,92,"{'Commanders': 0, 'Vikings': 6}",8,10
+29,1,4:16,35,pass,complete,Commanders,1,10,30,50,"{'Commanders': 0, 'Vikings': 7}",20,11
+30,1,3:41,33,run,rush,Commanders,1,10,50,55,"{'Commanders': 0, 'Vikings': 7}",5,11
+31,1,3:08,6,penalty,defense_penalty,Commanders,2,5,55,60,"{'Commanders': 0, 'Vikings': 7}",5,
+32,1,3:02,6,penalty,defense_penalty,Commanders,1,10,60,65,"{'Commanders': 0, 'Vikings': 7}",5,
+33,1,2:56,7,pass,incomplete,Commanders,1,5,65,65,"{'Commanders': 0, 'Vikings': 7}",0,11
+34,1,2:49,42,pass,complete,Commanders,2,5,65,69,"{'Commanders': 0, 'Vikings': 7}",4,11
+35,1,2:07,36,run,rush,Commanders,3,1,69,72,"{'Commanders': 0, 'Vikings': 7}",3,12
+36,1,1:31,40,run,rush,Commanders,1,10,72,73,"{'Commanders': 0, 'Vikings': 7}",1,12
+37,1,0:51,32,pass,complete,Commanders,2,9,73,85,"{'Commanders': 0, 'Vikings': 7}",12,10
+38,1,0:19,40,run,rush,Commanders,1,10,85,85,"{'Commanders': 0, 'Vikings': 7}",0,12
+39,2,15:00,41,run,rush,Commanders,2,10,85,90,"{'Commanders': 0, 'Vikings': 7}",5,12
+40,2,14:19,5,pass,incomplete,Commanders,3,5,90,90,"{'Commanders': 0, 'Vikings': 7}",0,11
+41,2,14:14,5,kick,good,Commanders,4,5,90,90,"{'Commanders': 3, 'Vikings': 7}",27,
+43,2,14:09,38,pass,interception,Vikings,1,10,30,71,"{'Commanders': 3, 'Vikings': 7}",11,10
+44,2,13:31,38,run,rush,Commanders,1,10,71,75,"{'Commanders': 3, 'Vikings': 7}",4,11
+45,2,12:53,33,pass,complete,Commanders,2,6,75,82,"{'Commanders': 3, 'Vikings': 7}",7,11
+46,2,12:20,6,pass,dpi,Commanders,1,10,82,99,"{'Commanders': 3, 'Vikings': 7}",17,10
+47,2,12:14,38,run,rush,Commanders,1,1,99,99,"{'Commanders': 9, 'Vikings': 7}",1,21
+50,2,11:36,40,run,rush,Vikings,1,10,30,28,"{'Commanders': 10, 'Vikings': 7}",-2,21
+51,2,10:56,33,pass,complete,Vikings,2,12,28,47,"{'Commanders': 10, 'Vikings': 7}",19,10
+52,2,10:23,36,pass,complete,Vikings,1,10,47,52,"{'Commanders': 10, 'Vikings': 7}",5,10
+53,2,9:47,43,run,rush,Vikings,2,5,52,52,"{'Commanders': 10, 'Vikings': 7}",0,22
+54,2,9:04,37,pass,complete,Vikings,3,5,52,75,"{'Commanders': 10, 'Vikings': 7}",23,11
+55,2,8:27,43,run,rush,Vikings,1,10,75,75,"{'Commanders': 10, 'Vikings': 13}",25,12
+58,2,7:44,44,run,rush,Commanders,1,10,23,30,"{'Commanders': 10, 'Vikings': 14}",7,13
+59,2,7:00,38,run,rush,Commanders,2,3,30,36,"{'Commanders': 10, 'Vikings': 14}",6,10
+60,2,6:22,8,penalty,offense_penalty,Commanders,1,10,36,26,"{'Commanders': 10, 'Vikings': 14}",-10,
+61,2,6:14,42,run,rush,Commanders,1,20,26,28,"{'Commanders': 10, 'Vikings': 14}",2,12
+62,2,5:32,5,pass,throwaway,Commanders,2,18,28,28,"{'Commanders': 10, 'Vikings': 14}",0,11
+63,2,5:27,6,penalty,defense_penalty,Commanders,3,18,28,33,"{'Commanders': 10, 'Vikings': 14}",5,
+64,2,5:21,32,pass,complete,Commanders,3,13,33,36,"{'Commanders': 10, 'Vikings': 14}",3,11
+65,2,4:49,10,punt,downed,Commanders,4,10,36,32,"{'Commanders': 10, 'Vikings': 14}",43,
+66,2,4:39,44,run,rush,Vikings,1,10,32,33,"{'Commanders': 10, 'Vikings': 14}",1,20
+67,2,3:55,30,pass,complete,Vikings,2,9,33,36,"{'Commanders': 10, 'Vikings': 14}",3,10
+68,2,3:25,7,pass,incomplete,Vikings,3,6,36,36,"{'Commanders': 10, 'Vikings': 14}",0,12
+69,2,3:18,10,punt,downed,Vikings,4,6,36,14,"{'Commanders': 10, 'Vikings': 14}",61,
+70,2,3:08,8,pass,incomplete,Commanders,1,10,14,14,"{'Commanders': 10, 'Vikings': 14}",0,11
+71,2,3:00,7,pass,incomplete,Commanders,2,10,14,14,"{'Commanders': 10, 'Vikings': 14}",0,11
+72,2,2:53,40,run,rush,Commanders,3,10,14,19,"{'Commanders': 10, 'Vikings': 14}",5,21
+73,2,2:13,10,punt,downed,Commanders,4,5,19,33,"{'Commanders': 10, 'Vikings': 14}",53,
+74,2,2:03,40,pass,complete,Vikings,1,10,33,56,"{'Commanders': 10, 'Vikings': 14}",23,12
+75,2,2:00,38,pass,complete,Vikings,1,10,56,65,"{'Commanders': 10, 'Vikings': 14}",9,11
+76,2,1:22,39,pass,sack,Vikings,2,1,65,59,"{'Commanders': 10, 'Vikings': 14}",-6,11
+78,2,1:16,6,pass,throwaway,Vikings,3,7,59,59,"{'Commanders': 10, 'Vikings': 14}",0,22
+79,2,1:10,10,punt,touchback,Vikings,4,7,59,20,"{'Commanders': 10, 'Vikings': 14}",42,
+80,2,1:00,22,pass,complete,Commanders,1,10,20,34,"{'Commanders': 10, 'Vikings': 14}",14,11
+81,2,0:38,5,pass,incomplete,Commanders,1,10,34,34,"{'Commanders': 10, 'Vikings': 14}",0,12
+82,2,0:33,5,pass,incomplete,Commanders,2,10,34,34,"{'Commanders': 10, 'Vikings': 14}",0,10
+83,2,0:28,21,penalty,defense_penalty,Commanders,3,10,34,39,"{'Commanders': 10, 'Vikings': 14}",5,
+84,2,0:07,19,pass,complete,Commanders,3,5,39,43,"{'Commanders': 10, 'Vikings': 14}",4,11
+86,3,15:00,39,pass,complete,Commanders,1,10,21,29,"{'Commanders': 10, 'Vikings': 14}",8,10
+87,3,14:21,35,pass,complete,Commanders,2,2,29,33,"{'Commanders': 10, 'Vikings': 14}",4,10
+88,3,13:46,37,run,rush,Commanders,1,10,33,35,"{'Commanders': 10, 'Vikings': 14}",2,21
+89,3,13:09,31,pass,complete,Commanders,2,8,35,39,"{'Commanders': 10, 'Vikings': 14}",4,10
+90,3,12:38,45,run,rush,Commanders,3,4,39,44,"{'Commanders': 10, 'Vikings': 14}",5,12
+91,3,11:53,7,pass,incomplete,Commanders,1,10,44,44,"{'Commanders': 10, 'Vikings': 14}",0,11
+92,3,11:46,32,pass,complete,Commanders,2,10,44,55,"{'Commanders': 10, 'Vikings': 14}",11,11
+93,3,11:14,41,run,rush,Commanders,1,10,55,62,"{'Commanders': 10, 'Vikings': 14}",7,12
+94,3,10:33,33,run,rush,Commanders,2,3,62,66,"{'Commanders': 10, 'Vikings': 14}",4,11
+95,3,10:00,32,pass,complete,Commanders,1,10,66,79,"{'Commanders': 10, 'Vikings': 14}",13,11
+96,3,9:28,34,pass,complete,Commanders,1,10,79,85,"{'Commanders': 10, 'Vikings': 14}",6,10
+97,3,8:54,31,pass,complete,Commanders,2,4,85,88,"{'Commanders': 10, 'Vikings': 14}",3,11
+98,3,8:23,30,pass,complete,Commanders,3,1,88,94,"{'Commanders': 10, 'Vikings': 14}",6,11
+99,3,7:53,8,pass,incomplete,Commanders,1,6,94,94,"{'Commanders': 10, 'Vikings': 14}",0,11
+100,3,7:45,8,pass,complete,Commanders,2,6,94,94,"{'Commanders': 16, 'Vikings': 14}",6,11
+103,3,7:37,43,run,rush,Vikings,1,10,30,34,"{'Commanders': 17, 'Vikings': 14}",4,22
+104,3,6:54,32,pass,complete,Vikings,2,6,34,46,"{'Commanders': 17, 'Vikings': 14}",12,11
+105,3,6:22,7,pass,incomplete,Vikings,1,10,46,46,"{'Commanders': 17, 'Vikings': 14}",0,10
+106,3,6:15,8,pass,incomplete,Vikings,2,10,46,46,"{'Commanders': 17, 'Vikings': 14}",0,10
+107,3,6:07,34,pass,complete,Vikings,3,10,46,56,"{'Commanders': 17, 'Vikings': 14}",10,11
+108,3,5:33,43,pass,complete,Vikings,1,10,56,68,"{'Commanders': 17, 'Vikings': 14}",12,10
+109,3,4:50,36,pass,complete,Vikings,1,10,68,80,"{'Commanders': 17, 'Vikings': 14}",12,11
+110,3,4:14,5,run,rush,Vikings,1,10,80,84,"{'Commanders': 17, 'Vikings': 14}",4,22
+111,3,4:09,43,run,rush,Vikings,2,6,84,86,"{'Commanders': 17, 'Vikings': 14}",2,11
+112,3,3:26,33,pass,complete,Vikings,3,4,86,86,"{'Commanders': 17, 'Vikings': 20}",14,11
+115,3,2:53,5,pass,incomplete,Commanders,1,10,30,30,"{'Commanders': 17, 'Vikings': 20}",0,11
+116,3,2:48,7,run,scramble,Commanders,2,10,30,37,"{'Commanders': 17, 'Vikings': 20}",7,10
+117,3,2:41,8,pass,incomplete,Commanders,3,3,37,37,"{'Commanders': 17, 'Vikings': 20}",0,11
+118,3,2:33,10,punt,downed,Commanders,4,3,37,23,"{'Commanders': 17, 'Vikings': 20}",40,
+119,3,2:23,8,pass,incomplete,Vikings,1,10,23,23,"{'Commanders': 17, 'Vikings': 20}",0,11
+120,3,2:15,5,pass,incomplete,Vikings,2,10,23,23,"{'Commanders': 17, 'Vikings': 20}",0,20
+121,3,2:10,6,pass,incomplete,Vikings,3,10,23,23,"{'Commanders': 17, 'Vikings': 20}",0,11
+122,3,2:04,10,punt,downed,Vikings,4,10,23,21,"{'Commanders': 17, 'Vikings': 20}",56,
+123,3,1:54,39,run,rush,Commanders,1,10,21,18,"{'Commanders': 17, 'Vikings': 20}",-3,12
+124,3,1:15,39,pass,sack,Commanders,2,13,18,12,"{'Commanders': 17, 'Vikings': 20}",-6,11
+125,3,0:36,44,run,rush,Commanders,3,19,12,9,"{'Commanders': 17, 'Vikings': 20}",-3,21
+126,4,15:00,10,punt,downed,Commanders,4,22,9,46,"{'Commanders': 17, 'Vikings': 20}",45,
+127,4,14:50,6,pass,incomplete,Vikings,1,10,46,46,"{'Commanders': 17, 'Vikings': 20}",0,11
+128,4,14:44,36,pass,complete,Vikings,2,10,46,48,"{'Commanders': 17, 'Vikings': 20}",2,11
+129,4,14:08,45,pass,complete,Vikings,3,8,48,49,"{'Commanders': 17, 'Vikings': 20}",1,11
+130,4,13:23,10,punt,downed,Vikings,4,7,49,11,"{'Commanders': 17, 'Vikings': 20}",46,
+131,4,13:13,7,pass,incomplete,Commanders,1,10,11,11,"{'Commanders': 17, 'Vikings': 20}",0,11
+132,4,13:06,39,run,scramble,Commanders,2,10,11,21,"{'Commanders': 17, 'Vikings': 20}",10,11
+133,4,12:27,41,run,rush,Commanders,1,10,21,31,"{'Commanders': 17, 'Vikings': 20}",10,22
+134,4,11:46,31,pass,complete,Commanders,1,10,31,38,"{'Commanders': 17, 'Vikings': 20}",7,10
+135,4,11:15,38,pass,complete,Commanders,2,3,38,49,"{'Commanders': 17, 'Vikings': 20}",11,10
+136,4,10:37,32,pass,complete,Commanders,1,10,49,58,"{'Commanders': 17, 'Vikings': 20}",9,10
+137,4,10:05,45,run,rush,Commanders,2,1,58,60,"{'Commanders': 17, 'Vikings': 20}",2,22
+138,4,9:20,43,pass,fumble,Commanders,1,10,60,47,"{'Commanders': 17, 'Vikings': 20}",-7,11
+139,4,8:37,5,pass,incomplete,Vikings,1,10,47,47,"{'Commanders': 17, 'Vikings': 20}",0,11
+140,4,8:32,28,pass,complete,Vikings,2,10,47,58,"{'Commanders': 17, 'Vikings': 20}",11,12
+141,4,8:04,40,run,rush,Vikings,1,10,58,60,"{'Commanders': 17, 'Vikings': 20}",2,20
+142,4,7:24,5,pass,incomplete,Vikings,2,8,60,60,"{'Commanders': 17, 'Vikings': 20}",0,10
+143,4,7:19,39,pass,complete,Vikings,3,8,60,74,"{'Commanders': 17, 'Vikings': 20}",14,10
+145,4,7:13,5,pass,incomplete,Vikings,1,10,74,74,"{'Commanders': 17, 'Vikings': 20}",0,10
+146,4,7:08,42,run,rush,Vikings,2,10,74,74,"{'Commanders': 17, 'Vikings': 20}",0,11
+148,4,7:02,38,run,rush,Vikings,3,10,74,77,"{'Commanders': 17, 'Vikings': 20}",3,22
+150,4,6:56,5,kick,good,Vikings,4,7,77,77,"{'Commanders': 17, 'Vikings': 23}",40,
+152,4,6:51,5,pass,incomplete,Commanders,1,10,21,21,"{'Commanders': 17, 'Vikings': 23}",0,10
+153,4,6:46,39,pass,sack,Commanders,2,10,21,20,"{'Commanders': 17, 'Vikings': 23}",-1,10
+154,4,6:07,5,pass,throwaway,Commanders,3,11,20,20,"{'Commanders': 17, 'Vikings': 23}",0,11
+155,4,6:02,10,punt,downed,Commanders,4,11,20,27,"{'Commanders': 17, 'Vikings': 23}",53,
+156,4,5:52,43,run,rush,Vikings,1,10,27,34,"{'Commanders': 17, 'Vikings': 23}",7,20
+157,4,5:09,39,run,rush,Vikings,2,3,34,34,"{'Commanders': 17, 'Vikings': 23}",0,11
+158,4,4:30,40,run,rush,Vikings,3,3,34,38,"{'Commanders': 17, 'Vikings': 23}",4,22
+159,4,3:50,8,penalty,defense_penalty,Vikings,1,10,38,43,"{'Commanders': 17, 'Vikings': 23}",5,
+160,4,3:42,8,run,rush,Vikings,1,5,43,46,"{'Commanders': 17, 'Vikings': 23}",3,12
+161,4,3:34,38,pass,complete,Vikings,2,2,46,54,"{'Commanders': 17, 'Vikings': 23}",8,10
+162,4,2:56,6,penalty,offense_penalty,Vikings,1,10,54,49,"{'Commanders': 17, 'Vikings': 23}",-5,
+163,4,2:50,7,run,rush,Vikings,1,15,49,50,"{'Commanders': 17, 'Vikings': 23}",1,11
+164,4,2:43,36,run,rush,Vikings,2,14,50,55,"{'Commanders': 17, 'Vikings': 23}",5,11
+165,4,2:07,36,pass,sack,Vikings,3,9,55,48,"{'Commanders': 17, 'Vikings': 23}",-7,11
+166,4,2:00,10,punt,touchback,Vikings,4,16,48,20,"{'Commanders': 17, 'Vikings': 23}",52,
+167,4,1:50,19,pass,complete,Commanders,1,10,20,22,"{'Commanders': 17, 'Vikings': 23}",2,11
+168,4,1:31,8,pass,complete,Commanders,2,8,22,32,"{'Commanders': 17, 'Vikings': 23}",10,11
+169,4,1:23,15,penalty,offense_penalty,Commanders,1,10,32,27,"{'Commanders': 17, 'Vikings': 23}",-5,
+170,4,1:08,14,pass,complete,Commanders,1,15,27,44,"{'Commanders': 17, 'Vikings': 23}",17,11
+171,4,0:54,7,pass,incomplete,Commanders,1,10,44,44,"{'Commanders': 17, 'Vikings': 23}",0,20
+172,4,0:47,8,pass,incomplete,Commanders,2,10,44,44,"{'Commanders': 17, 'Vikings': 23}",0,11
+173,4,0:39,5,pass,throwaway,Commanders,3,10,44,44,"{'Commanders': 17, 'Vikings': 23}",0,11
+174,4,0:34,7,pass,throwaway,Commanders,4,10,44,56,"{'Commanders': 17, 'Vikings': 23}",0,11
+175,4,0:27,40,kneel,kneel,Vikings,1,10,56,55,"{'Commanders': 17, 'Vikings': 23}",-1,

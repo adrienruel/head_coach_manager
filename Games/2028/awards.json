@@ -1,30 +1,30 @@
 {
  "MVP": {
-  "player_id": "PLY000364",
-  "name": "FONTES  Tristan",
-  "team": "Bills",
+  "player_id": "PLY000277",
+  "name": "WIENEKE  Mendie",
+  "team": "Falcons",
   "position": "RB",
-  "score": 482.6
+  "score": 677.8
  },
  "Meilleur attaquant": {
-  "player_id": "PLY000316",
-  "name": "STELZNER  Othello",
-  "team": "Steelers",
+  "player_id": "PLY000285",
+  "name": "KUTZMAN  Josh",
+  "team": "Seahawks",
   "position": "RB",
-  "score": 408.1
+  "score": 590.9
  },
  "Meilleur défenseur": {
-  "player_id": "PLY001760",
-  "name": "MOSKOS  Graeme",
-  "team": "Titans",
-  "position": "DL",
-  "score": 114.0
+  "player_id": "PLY001988",
+  "name": "BERTHELOT  Miguel",
+  "team": "Bills",
+  "position": "LB",
+  "score": 150.0
  },
  "Rookie de l'année": {
-  "player_id": "PLY002986",
-  "name": "BESH  Mitch",
-  "team": "Steelers",
-  "position": "WR",
-  "score": 78.2
+  "player_id": "PLY003394",
+  "name": "GIERISCH  Abner",
+  "team": "Broncos",
+  "position": "QB",
+  "score": 238.7
  }
 }

@@ -272,6 +272,8 @@ def new_game(team, progress, preset=None, mode=None):
     save = {**tmpl, "phase": "resign", "team": team, "team_index": team_index(team), "year": year,
             "cap": salary_cap(year), "template": preset,
             "patience": 70.0, "career": [], "fired": False, "mode": mode if mode in modes.MODES else modes.DEFAULT}
+    from Game import gm as gm_mod
+    save["user_gm"] = gm_mod.new_user_gm()
     write_save(save)
     if not modes.controls_gm(save):
         auto_offseason(save, progress)
@@ -294,6 +296,9 @@ def build_scenario(scenario, progress):
     new_game(team, progress, tmpl_name)
     save = load_save()
     scenarios.apply(save, scenario, progress)
+    if scenario == "rebuild":
+        scenarios.grant_top_pick(save)
+    save["scenario_build"] = scenarios.BUILD_VERSION
     save["template"] = scenarios.preset_name(scenario)
     write_save(save)
     week = scenarios.SCENARIOS[scenario].get("start_week")
@@ -301,6 +306,7 @@ def build_scenario(scenario, progress):
         fast_forward_to_week(week, progress)
         save = load_save()
         save["template"] = scenarios.preset_name(scenario)
+        save["scenario_build"] = scenarios.BUILD_VERSION
         write_save(save)
     presets.snapshot(scenarios.preset_name(scenario), f"Scénario : {scenarios.SCENARIOS[scenario]['label']} ({team})", save, kind="template")
     return team
@@ -342,6 +348,8 @@ def start_scenario(scenario, progress, mode=None):
     if scenario not in scenarios.SCENARIOS or scenario == "standard":
         raise ValueError("Scénario inconnu.")
     name = scenarios.preset_name(scenario)
+    if presets.exists(name) and scenarios.preset_stale(scenario, presets):
+        presets.delete(name)
     if not presets.exists(name):
         progress("Création du scénario (première fois, 1 à 2 minutes)...")
         build_scenario(scenario, progress)
@@ -351,6 +359,8 @@ def start_scenario(scenario, progress, mode=None):
     if save.get("phase") == "resign":
         _prepare_pick_order(int(save["year"]))
     save["mode"] = mode if mode in modes.MODES else modes.DEFAULT
+    from Game import gm as gm_mod
+    save.setdefault("user_gm", gm_mod.new_user_gm())
     write_save(save)
     if not modes.controls_gm(save) and save.get("phase") in ("coach_hiring", "resign"):
         auto_offseason(save, progress)
@@ -365,6 +375,8 @@ def next_year(progress):
     ct_end = pd.read_csv("Rosters/contracts.csv")                    # économies de plafond de la saison : reportées
     save["cap_carry"] = carry_over(save["cap"], ct_end.groupby("Team")["Offer"].sum().to_dict(), save.get("cap_carry") or {},
                                    teams_info()["Team"].tolist(), save.get("team"))
+    from Game import gm as gm_mod
+    gm_mod.progress_user_gm(save)                                    # votre GM prend de l'expérience
     save.update(year=year, cap=salary_cap(year), phase="setup", draft=None, resign_log=[], log=[], staff_severance=0.0)
     write_save(save)
     _offseason_prelude(year, progress, save.get("team"), defer_hiring=True)

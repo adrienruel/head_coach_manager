@@ -131,7 +131,7 @@ def scouts_offseason(retire_age=68):
         return
     rng = numpy.random.default_rng()
     df = pandas.read_csv(path)
-    df = pandas.DataFrame([scout_model.progress(r, rng) for r in df.to_dict("records")])
+    df = pandas.DataFrame([scout_model.progress(r, rng) for r in scout_model.upgrade_frame(df).to_dict("records")])
     df["age"] = df["age"] + 1
     retire = (df["age"] > retire_age) & (rng.random(len(df)) < 0.35)
     gone = set(df[retire]["coach_id"])
@@ -147,6 +147,12 @@ def upgrade_existing():
     changed = False
     if not os.path.exists("Coaches/coaches.csv"):
         return False
+    if os.path.exists(scout_model.SCOUTS_PATH):                          # scouts : potentiels et poste favori
+        old = pandas.read_csv(scout_model.SCOUTS_PATH)
+        new = scout_model.upgrade_frame(old)
+        if len(new.columns) != len(old.columns):
+            new.to_csv(scout_model.SCOUTS_PATH, index=False)
+            changed = True
     if os.path.exists("Coaches/coaches.csv"):
         old = pandas.read_csv("Coaches/coaches.csv")
         new = coach_model.upgrade_frame(old)
@@ -302,15 +308,15 @@ def coaches_firings(year, user_team=None):
 
     for wr, w in zip(win_rate, standings['Wins']):
         if w <= 3:
-            prob = numpy.random.uniform(0.95, 0.99)
+            prob = numpy.random.uniform(0.80, 0.92)
         elif 4 <= w <= 5:
-            prob = numpy.random.uniform(0.7, 0.85)
+            prob = numpy.random.uniform(0.40, 0.60)
         elif 6 <= w <= 8:
-            prob = numpy.random.uniform(0.3, 0.5)
+            prob = numpy.random.uniform(0.08, 0.16)
         elif 9 <= w <= 10:
-            prob = numpy.random.uniform(0.10, 0.2)
+            prob = numpy.random.uniform(0.02, 0.06)
         else:  # w > 10
-            prob = numpy.random.uniform(0.01, 0.05)
+            prob = numpy.random.uniform(0.002, 0.02)
         fire_prob.append(prob)
     
     standings['fire_prob'] = fire_prob

@@ -1,112 +1,167 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,9,pass,Pass Incomplete,Patriots,2,10,25,25,"{'Patriots': 0, 'Raiders': 0}",0,11
-2,1,14:51,41,pass,Pass Complete,Patriots,3,3,25,32,"{'Patriots': 0, 'Raiders': 0}",7,11
-3,1,14:10,37,pass,Sack,Patriots,4,7,32,28,"{'Patriots': 0, 'Raiders': 0}",-4,12
-4,1,13:33,8,punt,Punt Touchback,Patriots,1,10,28,20,"{'Patriots': 0, 'Raiders': 0}",0,11
-5,1,13:25,41,pass,Pass Complete,Raiders,1,10,20,39,"{'Patriots': 0, 'Raiders': 0}",19,10
-6,1,12:44,38,run,Run,Raiders,1,10,39,50,"{'Patriots': 0, 'Raiders': 0}",11,11
-7,1,12:06,52,pass,Pass Complete,Raiders,2,10,50,50,"{'Patriots': 0, 'Raiders': 0}",0,11
-8,1,11:14,31,run,Run Fumble Lost,Raiders,1,10,50,43,"{'Patriots': 0, 'Raiders': 0}",7,11
-9,1,10:43,50,run,Run,Patriots,2,2,43,51,"{'Patriots': 0, 'Raiders': 0}",8,10
-10,1,09:53,40,run,Run,Patriots,1,10,51,59,"{'Patriots': 0, 'Raiders': 0}",8,22
-11,1,09:13,39,run,Run,Patriots,2,5,59,64,"{'Patriots': 0, 'Raiders': 0}",5,11
-12,1,08:34,7,pass,Penalty (Defense),Patriots,2,1,64,69,"{'Patriots': 0, 'Raiders': 0}",5,12
-13,1,08:27,52,pass,Sack,Patriots,3,9,69,61,"{'Patriots': 0, 'Raiders': 0}",-8,12
-14,1,07:35,52,pass,Pass Complete (Big Play),Patriots,1,10,61,86,"{'Patriots': 0, 'Raiders': 0}",25,11
-15,1,06:43,7,pass,Penalty (Offense),Patriots,1,20,86,76,"{'Patriots': 0, 'Raiders': 0}",-10,10
-16,1,06:36,35,run,Run,Patriots,2,14,76,82,"{'Patriots': 0, 'Raiders': 0}",6,10
-17,1,06:01,41,pass,Sack,Patriots,3,22,82,74,"{'Patriots': 0, 'Raiders': 0}",-8,11
-18,1,05:20,8,pass,Pass Incomplete,Patriots,4,22,74,74,"{'Patriots': 0, 'Raiders': 0}",0,11
-19,1,05:12,6,kick,Field Goal Good,Patriots,1,10,74,25,"{'Patriots': 3, 'Raiders': 0}",0,11
-20,1,05:06,45,run,Run,Raiders,2,1,25,34,"{'Patriots': 3, 'Raiders': 0}",9,11
-21,1,04:21,41,run,Run,Raiders,1,10,34,48,"{'Patriots': 3, 'Raiders': 0}",14,22
-22,1,03:40,10,pass,Pass Incomplete,Raiders,2,10,48,48,"{'Patriots': 3, 'Raiders': 0}",0,11
-23,1,03:30,42,run,Run,Raiders,3,2,48,56,"{'Patriots': 3, 'Raiders': 0}",8,10
-24,1,02:48,39,pass,Pass Complete,Raiders,1,10,56,63,"{'Patriots': 3, 'Raiders': 0}",7,22
-25,1,02:09,37,run,Run,Raiders,2,3,63,70,"{'Patriots': 3, 'Raiders': 0}",7,10
-26,1,01:32,40,pass,Pass Complete,Raiders,1,10,70,73,"{'Patriots': 3, 'Raiders': 0}",3,12
-27,1,00:52,39,pass,Pass Complete,Raiders,1,10,73,83,"{'Patriots': 3, 'Raiders': 0}",10,10
-28,1,00:13,50,pass,Pass Complete,Raiders,1,10,83,96,"{'Patriots': 3, 'Raiders': 0}",13,11
-29,2,15:00,49,pass,Pass Complete,Raiders,1,10,96,25,"{'Patriots': 3, 'Raiders': 7}",10,11
-30,2,14:11,48,pass,Pass Complete (Big Play),Patriots,1,10,25,59,"{'Patriots': 3, 'Raiders': 7}",34,10
-31,2,13:23,38,pass,Pass Complete,Patriots,2,8,59,61,"{'Patriots': 3, 'Raiders': 7}",2,11
-32,2,12:45,43,run,Run,Patriots,3,8,61,61,"{'Patriots': 3, 'Raiders': 7}",0,12
-33,2,12:02,31,run,Run,Patriots,1,10,61,71,"{'Patriots': 3, 'Raiders': 7}",10,11
-34,2,11:31,41,run,Run,Patriots,1,10,71,81,"{'Patriots': 3, 'Raiders': 7}",10,11
-35,2,10:50,53,pass,Pass Complete,Patriots,1,10,81,94,"{'Patriots': 3, 'Raiders': 7}",13,11
-36,2,09:57,10,pass,Pass Incomplete,Patriots,2,10,94,94,"{'Patriots': 3, 'Raiders': 7}",0,11
-37,2,09:47,45,run,Run,Patriots,3,9,94,95,"{'Patriots': 3, 'Raiders': 7}",1,11
-38,2,09:02,46,run,Run,Patriots,1,10,95,25,"{'Patriots': 10, 'Raiders': 7}",8,12
-39,2,08:16,38,run,Run,Raiders,2,5,25,30,"{'Patriots': 10, 'Raiders': 7}",5,11
-40,2,07:38,6,pass,Pass Incomplete,Raiders,3,5,30,30,"{'Patriots': 10, 'Raiders': 7}",0,11
-41,2,07:32,37,pass,Pass Complete,Raiders,1,10,30,40,"{'Patriots': 10, 'Raiders': 7}",10,12
-42,2,06:55,32,run,Run,Raiders,2,8,40,42,"{'Patriots': 10, 'Raiders': 7}",2,11
-43,2,06:23,54,pass,Pass Complete (Big Play),Raiders,1,10,42,80,"{'Patriots': 10, 'Raiders': 7}",38,11
-44,2,05:29,50,pass,Pass Complete,Raiders,1,10,80,91,"{'Patriots': 10, 'Raiders': 7}",11,11
-45,2,04:39,35,pass,Pass Complete,Raiders,2,3,91,98,"{'Patriots': 10, 'Raiders': 7}",7,11
-46,2,04:04,32,run,Penalty (Offense),Raiders,2,13,98,88,"{'Patriots': 10, 'Raiders': 7}",-10,11
-47,2,03:32,5,pass,Pass Incomplete,Raiders,3,13,88,88,"{'Patriots': 10, 'Raiders': 7}",0,11
-48,2,03:27,32,run,Run,Raiders,4,9,88,92,"{'Patriots': 10, 'Raiders': 7}",4,11
-49,2,02:55,5,kick,Field Goal Good,Raiders,1,10,92,25,"{'Patriots': 10, 'Raiders': 10}",0,11
-50,2,02:50,49,run,Run,Patriots,2,2,25,33,"{'Patriots': 10, 'Raiders': 10}",8,11
-51,2,02:01,10,pass,Penalty (Defense),Patriots,2,1,33,38,"{'Patriots': 10, 'Raiders': 10}",5,11
-52,2,01:51,51,pass,Pass Complete,Patriots,1,10,38,47,"{'Patriots': 10, 'Raiders': 10}",9,11
-53,2,01:00,7,pass,Pass Incomplete,Patriots,2,10,47,47,"{'Patriots': 10, 'Raiders': 10}",0,11
-54,2,00:53,5,pass,Pass Incomplete,Patriots,3,10,47,47,"{'Patriots': 10, 'Raiders': 10}",0,11
-55,2,00:48,46,run,Run,Patriots,4,2,47,55,"{'Patriots': 10, 'Raiders': 10}",8,11
-56,2,00:02,32,run,Penalty (Defense),Patriots,4,1,55,60,"{'Patriots': 10, 'Raiders': 10}",5,22
-57,3,15:00,42,pass,Pass Complete,Patriots,1,10,60,65,"{'Patriots': 10, 'Raiders': 10}",5,12
-58,3,14:18,32,run,Run,Patriots,2,3,65,72,"{'Patriots': 10, 'Raiders': 10}",7,11
-59,3,13:46,45,pass,Pass Complete,Patriots,1,10,72,76,"{'Patriots': 10, 'Raiders': 10}",4,11
-60,3,13:01,9,pass,Pass Incomplete,Patriots,2,10,76,76,"{'Patriots': 10, 'Raiders': 10}",0,11
-61,3,12:52,30,run,Penalty (Offense),Patriots,2,20,76,66,"{'Patriots': 10, 'Raiders': 10}",-10,11
-62,3,12:22,54,pass,Pass Complete,Patriots,3,10,66,76,"{'Patriots': 10, 'Raiders': 10}",10,11
-63,3,11:28,51,pass,Pass Complete (Big Play),Patriots,1,10,76,25,"{'Patriots': 17, 'Raiders': 10}",35,10
-64,3,10:37,38,run,Run,Raiders,2,4,25,31,"{'Patriots': 17, 'Raiders': 10}",6,10
-65,3,09:59,38,run,Run,Raiders,1,10,31,36,"{'Patriots': 17, 'Raiders': 10}",5,11
-66,3,09:21,8,pass,Penalty (Offense),Raiders,1,20,36,26,"{'Patriots': 17, 'Raiders': 10}",-10,11
-67,3,09:13,5,pass,Pass Incomplete,Raiders,2,20,26,26,"{'Patriots': 17, 'Raiders': 10}",0,11
-68,3,09:08,35,pass,Pass Complete,Raiders,3,13,26,33,"{'Patriots': 17, 'Raiders': 10}",7,11
-69,3,08:33,10,pass,Pass Incomplete,Raiders,4,13,33,33,"{'Patriots': 17, 'Raiders': 10}",0,10
-70,3,08:23,7,punt,Punt Touchback,Raiders,1,10,33,20,"{'Patriots': 17, 'Raiders': 10}",0,11
-71,3,08:16,43,pass,Pass Complete,Patriots,2,5,20,25,"{'Patriots': 17, 'Raiders': 10}",5,10
-72,3,07:33,6,pass,Pass Incomplete,Patriots,3,5,25,25,"{'Patriots': 17, 'Raiders': 10}",0,11
-73,3,07:27,40,run,Run,Patriots,4,1,25,29,"{'Patriots': 17, 'Raiders': 10}",4,12
-74,3,06:47,50,run,Run,Patriots,1,10,29,33,"{'Patriots': 17, 'Raiders': 10}",4,11
-75,3,05:57,6,pass,Pass Incomplete,Patriots,2,10,33,33,"{'Patriots': 17, 'Raiders': 10}",0,11
-76,3,05:51,48,pass,Pass Complete,Patriots,1,10,33,50,"{'Patriots': 17, 'Raiders': 10}",17,11
-77,3,05:03,38,pass,Sack,Patriots,2,15,50,45,"{'Patriots': 17, 'Raiders': 10}",-5,10
-78,3,04:25,32,run,Penalty (Defense),Patriots,2,10,45,50,"{'Patriots': 17, 'Raiders': 10}",5,11
-79,3,03:53,55,pass,Pass Complete,Patriots,3,3,50,57,"{'Patriots': 17, 'Raiders': 10}",7,11
-80,3,02:58,5,pass,Penalty (Offense),Patriots,3,13,57,47,"{'Patriots': 17, 'Raiders': 10}",-10,22
-81,3,02:53,38,pass,Pass Complete (Big Play),Patriots,1,10,47,84,"{'Patriots': 17, 'Raiders': 10}",37,10
-82,3,02:15,43,pass,Pass Complete,Patriots,2,6,84,88,"{'Patriots': 17, 'Raiders': 10}",4,11
-83,3,01:32,5,pass,Pass Incomplete,Patriots,3,6,88,88,"{'Patriots': 17, 'Raiders': 10}",0,11
-84,3,01:27,43,pass,Pass Complete,Patriots,4,5,88,89,"{'Patriots': 17, 'Raiders': 10}",1,11
-85,3,00:44,9,kick,Field Goal Good,Patriots,1,10,89,25,"{'Patriots': 20, 'Raiders': 10}",0,11
-86,3,00:35,10,pass,Pass Incomplete,Raiders,2,10,25,25,"{'Patriots': 20, 'Raiders': 10}",0,11
-87,3,00:25,35,run,Run,Raiders,3,4,25,31,"{'Patriots': 20, 'Raiders': 10}",6,11
-88,4,15:00,47,pass,Pass Complete,Raiders,1,10,31,39,"{'Patriots': 20, 'Raiders': 10}",8,11
-89,4,14:13,48,pass,Pass Complete,Raiders,1,10,39,51,"{'Patriots': 20, 'Raiders': 10}",12,10
-90,4,13:25,52,pass,Pass Complete,Raiders,2,1,51,60,"{'Patriots': 20, 'Raiders': 10}",9,10
-91,4,12:33,42,run,Run,Raiders,1,10,60,65,"{'Patriots': 20, 'Raiders': 10}",5,11
-92,4,11:51,33,run,Run,Raiders,2,8,65,67,"{'Patriots': 20, 'Raiders': 10}",2,11
-93,4,11:18,49,pass,Sack,Raiders,3,11,67,64,"{'Patriots': 20, 'Raiders': 10}",-3,11
-94,4,10:29,43,run,Run,Raiders,4,3,64,72,"{'Patriots': 20, 'Raiders': 10}",8,10
-95,4,09:46,9,kick,Field Goal Missed,Raiders,1,10,72,25,"{'Patriots': 20, 'Raiders': 10}",0,11
-96,4,09:37,37,pass,Pass Complete,Patriots,2,5,25,30,"{'Patriots': 20, 'Raiders': 10}",5,11
-97,4,09:00,40,run,Run,Patriots,3,7,30,28,"{'Patriots': 20, 'Raiders': 10}",-2,12
-98,4,08:20,43,pass,Pass Complete,Patriots,4,3,28,32,"{'Patriots': 20, 'Raiders': 10}",4,11
-99,4,07:37,10,punt,Punt Touchback,Patriots,1,10,32,20,"{'Patriots': 20, 'Raiders': 10}",0,11
-100,4,07:27,47,pass,Pass Complete,Raiders,2,8,20,22,"{'Patriots': 20, 'Raiders': 10}",2,11
-101,4,06:40,46,pass,Pass Complete,Raiders,1,10,22,37,"{'Patriots': 20, 'Raiders': 10}",15,11
-102,4,05:54,6,pass,Pass Incomplete,Raiders,2,10,37,37,"{'Patriots': 20, 'Raiders': 10}",0,11
-103,4,05:48,42,pass,Sack,Raiders,3,15,37,32,"{'Patriots': 20, 'Raiders': 10}",-5,11
-104,4,05:06,49,pass,Pass Complete,Raiders,1,10,32,50,"{'Patriots': 20, 'Raiders': 10}",18,11
-105,4,04:17,50,pass,Pass Complete (Big Play),Raiders,1,10,50,76,"{'Patriots': 20, 'Raiders': 10}",26,11
-106,4,03:27,8,pass,Pass Incomplete,Raiders,2,10,76,76,"{'Patriots': 20, 'Raiders': 10}",0,11
-107,4,03:19,30,run,Run,Raiders,3,4,76,82,"{'Patriots': 20, 'Raiders': 10}",6,11
-108,4,02:49,50,run,Run,Raiders,1,10,82,91,"{'Patriots': 20, 'Raiders': 10}",9,11
-109,4,01:59,36,pass,Pass Complete,Raiders,2,5,91,96,"{'Patriots': 20, 'Raiders': 10}",5,10
-110,4,01:23,51,pass,Pass Complete,Raiders,1,10,96,25,"{'Patriots': 20, 'Raiders': 17}",13,12
-111,4,00:32,38,run,Run,Patriots,2,4,25,31,"{'Patriots': 20, 'Raiders': 17}",6,11
+2,1,15:00,35,run,rush,Seahawks,1,10,30,32,"{'Cardinals': 0, 'Seahawks': 0}",2,10
+3,1,14:25,7,pass,incomplete,Seahawks,2,8,32,32,"{'Cardinals': 0, 'Seahawks': 0}",0,12
+4,1,14:18,6,pass,incomplete,Seahawks,3,8,32,32,"{'Cardinals': 0, 'Seahawks': 0}",0,11
+5,1,14:12,10,punt,downed,Seahawks,4,8,32,35,"{'Cardinals': 0, 'Seahawks': 0}",44,
+6,1,14:02,32,pass,complete,Cardinals,1,10,35,48,"{'Cardinals': 0, 'Seahawks': 0}",13,10
+7,1,13:30,6,run,rush,Cardinals,1,10,48,51,"{'Cardinals': 0, 'Seahawks': 0}",3,21
+8,1,13:24,37,run,rush,Cardinals,2,7,51,49,"{'Cardinals': 0, 'Seahawks': 0}",-2,22
+9,1,12:47,7,penalty,defense_penalty,Cardinals,3,9,49,54,"{'Cardinals': 0, 'Seahawks': 0}",5,
+10,1,12:40,41,run,rush,Cardinals,3,4,54,55,"{'Cardinals': 0, 'Seahawks': 0}",1,12
+11,1,11:59,10,punt,downed,Cardinals,4,3,55,19,"{'Cardinals': 0, 'Seahawks': 0}",32,
+12,1,11:49,38,run,rush,Seahawks,1,10,19,20,"{'Cardinals': 0, 'Seahawks': 0}",1,12
+13,1,11:11,39,pass,sack,Seahawks,2,9,20,13,"{'Cardinals': 0, 'Seahawks': 0}",-7,11
+14,1,10:32,5,pass,incomplete,Seahawks,3,16,13,13,"{'Cardinals': 0, 'Seahawks': 0}",0,11
+15,1,10:27,10,punt,downed,Seahawks,4,16,13,42,"{'Cardinals': 0, 'Seahawks': 0}",45,
+16,1,10:17,5,pass,dpi,Cardinals,1,10,42,58,"{'Cardinals': 0, 'Seahawks': 0}",16,11
+17,1,10:12,44,run,rush,Cardinals,1,10,58,62,"{'Cardinals': 0, 'Seahawks': 0}",4,12
+18,1,9:28,7,pass,incomplete,Cardinals,2,6,62,62,"{'Cardinals': 0, 'Seahawks': 0}",0,11
+19,1,9:21,46,run,rush,Cardinals,3,6,62,68,"{'Cardinals': 0, 'Seahawks': 0}",6,12
+20,1,8:35,42,pass,complete,Cardinals,1,10,68,78,"{'Cardinals': 0, 'Seahawks': 0}",10,11
+21,1,7:53,40,pass,complete,Cardinals,1,10,78,78,"{'Cardinals': 0, 'Seahawks': 0}",0,11
+22,1,7:13,33,pass,complete,Cardinals,2,10,78,78,"{'Cardinals': 6, 'Seahawks': 0}",22,11
+25,1,6:40,44,run,rush,Seahawks,1,10,32,39,"{'Cardinals': 7, 'Seahawks': 0}",7,12
+26,1,5:56,6,penalty,offense_penalty,Seahawks,2,3,39,29,"{'Cardinals': 7, 'Seahawks': 0}",-10,
+27,1,5:50,33,pass,complete,Seahawks,2,13,29,31,"{'Cardinals': 7, 'Seahawks': 0}",2,11
+28,1,5:17,8,pass,incomplete,Seahawks,3,11,31,31,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+29,1,5:09,10,punt,downed,Seahawks,4,11,31,19,"{'Cardinals': 7, 'Seahawks': 0}",52,
+30,1,4:59,43,run,rush,Cardinals,1,10,19,25,"{'Cardinals': 7, 'Seahawks': 0}",6,11
+31,1,4:16,5,pass,incomplete,Cardinals,2,4,25,25,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+32,1,4:11,32,run,rush,Cardinals,3,4,25,33,"{'Cardinals': 7, 'Seahawks': 0}",8,11
+33,1,3:39,8,pass,incomplete,Cardinals,1,10,33,33,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+34,1,3:31,40,run,rush,Cardinals,2,10,33,39,"{'Cardinals': 7, 'Seahawks': 0}",6,22
+35,1,2:51,36,pass,complete,Cardinals,3,4,39,54,"{'Cardinals': 7, 'Seahawks': 0}",15,12
+36,1,2:15,5,pass,throwaway,Cardinals,1,10,54,54,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+37,1,2:10,6,pass,incomplete,Cardinals,2,10,54,54,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+38,1,2:04,33,pass,complete,Cardinals,3,10,54,61,"{'Cardinals': 7, 'Seahawks': 0}",7,11
+39,1,1:31,5,kick,missed,Cardinals,4,3,61,46,"{'Cardinals': 7, 'Seahawks': 0}",56,
+40,1,1:26,43,run,rush,Seahawks,1,10,46,44,"{'Cardinals': 7, 'Seahawks': 0}",-2,11
+41,1,0:43,42,run,rush,Seahawks,2,12,44,43,"{'Cardinals': 7, 'Seahawks': 0}",-1,11
+42,1,0:01,6,pass,incomplete,Seahawks,3,13,43,43,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+43,2,15:00,10,punt,downed,Seahawks,4,13,43,7,"{'Cardinals': 7, 'Seahawks': 0}",56,
+44,2,14:50,7,pass,incomplete,Cardinals,1,10,7,7,"{'Cardinals': 7, 'Seahawks': 0}",0,12
+45,2,14:43,48,run,rush,Cardinals,2,10,7,10,"{'Cardinals': 7, 'Seahawks': 0}",3,21
+46,2,13:55,34,pass,sack,Cardinals,3,7,10,5,"{'Cardinals': 7, 'Seahawks': 0}",-5,10
+47,2,13:21,10,punt,downed,Cardinals,4,12,5,61,"{'Cardinals': 7, 'Seahawks': 0}",42,
+48,2,13:11,7,pass,complete,Seahawks,1,10,61,67,"{'Cardinals': 7, 'Seahawks': 0}",6,11
+49,2,13:04,40,pass,sack,Seahawks,2,4,67,63,"{'Cardinals': 7, 'Seahawks': 0}",-4,10
+50,2,12:24,38,pass,complete,Seahawks,3,8,63,80,"{'Cardinals': 7, 'Seahawks': 0}",17,11
+51,2,11:46,6,penalty,defense_penalty,Seahawks,1,10,80,85,"{'Cardinals': 7, 'Seahawks': 0}",5,
+52,2,11:40,5,pass,incomplete,Seahawks,1,5,85,85,"{'Cardinals': 7, 'Seahawks': 0}",0,11
+53,2,11:35,6,pass,complete,Seahawks,2,5,85,96,"{'Cardinals': 7, 'Seahawks': 0}",11,10
+54,2,11:29,6,penalty,defense_penalty,Seahawks,1,4,96,99,"{'Cardinals': 7, 'Seahawks': 0}",3,
+55,2,11:23,46,run,rush,Seahawks,1,1,99,98,"{'Cardinals': 7, 'Seahawks': 0}",-1,21
+56,2,10:37,34,pass,complete,Seahawks,2,2,98,98,"{'Cardinals': 7, 'Seahawks': 6}",2,11
+59,2,10:03,8,pass,incomplete,Cardinals,1,10,25,25,"{'Cardinals': 7, 'Seahawks': 7}",0,11
+60,2,9:55,42,pass,interception,Cardinals,2,10,25,82,"{'Cardinals': 7, 'Seahawks': 7}",10,11
+61,2,9:13,7,pass,complete,Seahawks,1,10,82,90,"{'Cardinals': 7, 'Seahawks': 7}",8,10
+62,2,9:06,6,penalty,offense_penalty,Seahawks,2,2,90,80,"{'Cardinals': 7, 'Seahawks': 7}",-10,
+63,2,9:00,8,pass,incomplete,Seahawks,2,12,80,80,"{'Cardinals': 7, 'Seahawks': 7}",0,11
+64,2,8:52,33,pass,complete,Seahawks,3,12,80,89,"{'Cardinals': 7, 'Seahawks': 7}",9,11
+65,2,8:19,5,kick,good,Seahawks,4,3,89,89,"{'Cardinals': 7, 'Seahawks': 10}",28,
+67,2,8:14,5,pass,incomplete,Cardinals,1,10,30,30,"{'Cardinals': 7, 'Seahawks': 10}",0,11
+68,2,8:09,50,run,rush,Cardinals,2,10,30,31,"{'Cardinals': 7, 'Seahawks': 10}",1,12
+69,2,7:19,33,pass,complete,Cardinals,3,9,31,36,"{'Cardinals': 7, 'Seahawks': 10}",5,10
+70,2,6:46,10,punt,downed,Cardinals,4,4,36,46,"{'Cardinals': 7, 'Seahawks': 10}",31,
+71,2,6:36,37,run,rush,Seahawks,1,10,46,45,"{'Cardinals': 7, 'Seahawks': 10}",-1,21
+72,2,5:59,13,penalty,offense_penalty,Seahawks,2,11,45,40,"{'Cardinals': 7, 'Seahawks': 10}",-5,
+73,2,5:46,37,pass,complete,Seahawks,2,16,40,44,"{'Cardinals': 7, 'Seahawks': 10}",4,11
+74,2,5:09,37,pass,complete,Seahawks,3,12,44,63,"{'Cardinals': 7, 'Seahawks': 10}",19,11
+75,2,4:32,6,pass,incomplete,Seahawks,1,10,63,63,"{'Cardinals': 7, 'Seahawks': 10}",0,11
+76,2,4:26,8,pass,complete,Seahawks,2,10,63,68,"{'Cardinals': 7, 'Seahawks': 10}",5,10
+77,2,4:18,42,run,rush,Seahawks,3,5,68,70,"{'Cardinals': 7, 'Seahawks': 10}",2,21
+78,2,3:36,5,kick,good,Seahawks,4,3,70,70,"{'Cardinals': 7, 'Seahawks': 13}",47,
+80,2,3:31,6,run,rush,Cardinals,1,10,29,34,"{'Cardinals': 7, 'Seahawks': 13}",5,11
+81,2,3:25,41,pass,interception,Cardinals,2,5,34,63,"{'Cardinals': 7, 'Seahawks': 13}",0,12
+82,2,2:44,36,run,rush,Seahawks,1,10,63,67,"{'Cardinals': 7, 'Seahawks': 13}",4,11
+83,2,2:08,45,run,rush,Seahawks,2,6,67,66,"{'Cardinals': 7, 'Seahawks': 13}",-1,13
+84,2,2:00,5,pass,complete,Seahawks,3,7,66,73,"{'Cardinals': 7, 'Seahawks': 13}",7,11
+85,2,1:55,46,run,rush,Seahawks,1,10,73,77,"{'Cardinals': 7, 'Seahawks': 13}",4,20
+87,2,1:49,5,pass,incomplete,Seahawks,2,6,77,77,"{'Cardinals': 7, 'Seahawks': 13}",0,10
+88,2,1:44,39,pass,complete,Seahawks,3,6,77,89,"{'Cardinals': 7, 'Seahawks': 13}",12,11
+90,2,1:38,35,pass,complete,Seahawks,1,10,89,89,"{'Cardinals': 7, 'Seahawks': 19}",11,11
+93,2,1:03,14,run,rush,Cardinals,1,10,20,24,"{'Cardinals': 7, 'Seahawks': 20}",4,11
+94,2,0:49,6,pass,throwaway,Cardinals,2,6,24,24,"{'Cardinals': 7, 'Seahawks': 20}",0,10
+95,2,0:43,7,pass,complete,Cardinals,3,6,24,29,"{'Cardinals': 7, 'Seahawks': 20}",5,10
+96,2,0:36,10,punt,downed,Cardinals,4,1,29,38,"{'Cardinals': 7, 'Seahawks': 20}",37,
+97,2,0:26,36,run,rush,Seahawks,1,10,38,36,"{'Cardinals': 7, 'Seahawks': 20}",-2,12
+99,3,15:00,7,pass,incomplete,Cardinals,1,10,30,30,"{'Cardinals': 7, 'Seahawks': 20}",0,10
+100,3,14:53,32,pass,complete,Cardinals,2,10,30,30,"{'Cardinals': 7, 'Seahawks': 20}",0,10
+101,3,14:21,6,pass,incomplete,Cardinals,3,10,30,30,"{'Cardinals': 7, 'Seahawks': 20}",0,11
+102,3,14:15,10,punt,downed,Cardinals,4,10,30,37,"{'Cardinals': 7, 'Seahawks': 20}",41,
+103,3,14:05,36,pass,complete,Seahawks,1,10,37,50,"{'Cardinals': 7, 'Seahawks': 20}",13,11
+104,3,13:29,7,pass,incomplete,Seahawks,1,10,50,50,"{'Cardinals': 7, 'Seahawks': 20}",0,11
+105,3,13:22,5,run,rush,Seahawks,2,10,50,55,"{'Cardinals': 7, 'Seahawks': 20}",5,10
+106,3,13:17,6,penalty,offense_penalty,Seahawks,3,5,55,50,"{'Cardinals': 7, 'Seahawks': 20}",-5,
+107,3,13:11,45,run,rush,Seahawks,3,10,50,52,"{'Cardinals': 7, 'Seahawks': 20}",2,11
+108,3,12:26,10,punt,touchback,Seahawks,4,8,52,20,"{'Cardinals': 7, 'Seahawks': 20}",54,
+109,3,12:16,46,run,rush,Cardinals,1,10,20,19,"{'Cardinals': 7, 'Seahawks': 20}",-1,21
+110,3,11:30,40,pass,interception,Cardinals,2,11,19,68,"{'Cardinals': 7, 'Seahawks': 20}",10,11
+111,3,10:50,40,pass,complete,Seahawks,1,10,68,72,"{'Cardinals': 7, 'Seahawks': 20}",4,10
+112,3,10:10,46,run,rush,Seahawks,2,6,72,69,"{'Cardinals': 7, 'Seahawks': 20}",-3,11
+113,3,9:24,43,run,rush,Seahawks,3,9,69,78,"{'Cardinals': 7, 'Seahawks': 20}",9,11
+114,3,8:41,36,pass,complete,Seahawks,1,10,78,82,"{'Cardinals': 7, 'Seahawks': 20}",4,12
+115,3,8:05,41,run,rush,Seahawks,2,6,82,91,"{'Cardinals': 7, 'Seahawks': 20}",9,12
+116,3,7:24,6,pass,incomplete,Seahawks,1,9,91,91,"{'Cardinals': 7, 'Seahawks': 20}",0,10
+117,3,7:18,7,pass,incomplete,Seahawks,2,9,91,91,"{'Cardinals': 7, 'Seahawks': 20}",0,10
+118,3,7:11,5,pass,incomplete,Seahawks,3,9,91,91,"{'Cardinals': 7, 'Seahawks': 20}",0,11
+119,3,7:06,5,kick,good,Seahawks,4,9,91,91,"{'Cardinals': 7, 'Seahawks': 23}",26,
+121,3,7:01,5,pass,incomplete,Cardinals,1,10,30,30,"{'Cardinals': 7, 'Seahawks': 23}",0,11
+122,3,6:56,8,pass,throwaway,Cardinals,2,10,30,30,"{'Cardinals': 7, 'Seahawks': 23}",0,10
+123,3,6:48,6,pass,incomplete,Cardinals,3,10,30,30,"{'Cardinals': 7, 'Seahawks': 23}",0,20
+124,3,6:42,10,punt,downed,Cardinals,4,10,30,33,"{'Cardinals': 7, 'Seahawks': 23}",45,
+125,3,6:32,30,pass,complete,Seahawks,1,10,33,58,"{'Cardinals': 7, 'Seahawks': 23}",25,11
+126,3,6:02,11,penalty,defense_penalty,Seahawks,1,10,58,68,"{'Cardinals': 7, 'Seahawks': 23}",10,
+127,3,5:51,41,run,rush,Seahawks,1,10,68,69,"{'Cardinals': 7, 'Seahawks': 23}",1,22
+128,3,5:10,7,pass,incomplete,Seahawks,2,9,69,69,"{'Cardinals': 7, 'Seahawks': 23}",0,11
+129,3,5:03,34,pass,complete,Seahawks,3,9,69,73,"{'Cardinals': 7, 'Seahawks': 23}",4,11
+130,3,4:29,5,kick,good,Seahawks,4,5,73,73,"{'Cardinals': 7, 'Seahawks': 26}",44,
+132,3,4:24,8,pass,incomplete,Cardinals,1,10,30,30,"{'Cardinals': 7, 'Seahawks': 26}",0,10
+133,3,4:16,12,penalty,offense_penalty,Cardinals,2,10,30,25,"{'Cardinals': 7, 'Seahawks': 26}",-5,
+134,3,4:04,8,penalty,offense_penalty,Cardinals,2,15,25,20,"{'Cardinals': 7, 'Seahawks': 26}",-5,
+135,3,3:56,39,run,scramble,Cardinals,2,20,20,36,"{'Cardinals': 7, 'Seahawks': 26}",16,10
+136,3,3:17,8,pass,incomplete,Cardinals,3,4,36,36,"{'Cardinals': 7, 'Seahawks': 26}",0,11
+137,3,3:09,10,punt,downed,Cardinals,4,4,36,22,"{'Cardinals': 7, 'Seahawks': 26}",45,
+138,3,2:59,38,pass,complete,Seahawks,1,10,22,36,"{'Cardinals': 7, 'Seahawks': 26}",14,11
+139,3,2:21,36,pass,complete,Seahawks,1,10,36,42,"{'Cardinals': 7, 'Seahawks': 26}",6,10
+140,3,1:45,6,pass,complete,Seahawks,2,4,42,45,"{'Cardinals': 7, 'Seahawks': 26}",3,11
+141,3,1:39,45,run,rush,Seahawks,3,1,45,50,"{'Cardinals': 7, 'Seahawks': 26}",5,13
+142,3,0:54,37,pass,complete,Seahawks,1,10,50,57,"{'Cardinals': 7, 'Seahawks': 26}",7,10
+143,3,0:17,36,run,rush,Seahawks,2,3,57,58,"{'Cardinals': 7, 'Seahawks': 26}",1,11
+144,4,15:00,32,run,rush,Seahawks,3,2,58,65,"{'Cardinals': 7, 'Seahawks': 26}",7,22
+145,4,14:28,5,pass,incomplete,Seahawks,1,10,65,65,"{'Cardinals': 7, 'Seahawks': 26}",0,10
+146,4,14:23,38,pass,complete,Seahawks,2,10,65,81,"{'Cardinals': 7, 'Seahawks': 26}",16,11
+147,4,13:45,44,run,rush,Seahawks,1,10,81,93,"{'Cardinals': 7, 'Seahawks': 26}",12,11
+148,4,13:01,5,pass,complete,Seahawks,1,7,93,98,"{'Cardinals': 7, 'Seahawks': 26}",5,22
+149,4,12:56,42,run,rush,Seahawks,2,2,98,98,"{'Cardinals': 7, 'Seahawks': 32}",2,20
+152,4,12:14,6,pass,throwaway,Cardinals,1,10,30,30,"{'Cardinals': 7, 'Seahawks': 33}",0,11
+153,4,12:08,8,run,rush,Cardinals,2,10,30,36,"{'Cardinals': 7, 'Seahawks': 33}",6,11
+154,4,12:00,39,pass,interception,Cardinals,3,4,36,41,"{'Cardinals': 7, 'Seahawks': 33}",0,13
+155,4,11:21,42,run,rush,Seahawks,1,10,41,39,"{'Cardinals': 7, 'Seahawks': 33}",-2,11
+156,4,10:39,36,pass,complete,Seahawks,2,12,39,41,"{'Cardinals': 7, 'Seahawks': 33}",2,10
+157,4,10:03,38,pass,complete,Seahawks,3,10,41,50,"{'Cardinals': 7, 'Seahawks': 33}",9,10
+158,4,9:25,36,pass,complete,Seahawks,4,1,50,72,"{'Cardinals': 7, 'Seahawks': 33}",22,12
+159,4,8:49,42,run,rush,Seahawks,1,10,72,78,"{'Cardinals': 7, 'Seahawks': 33}",6,21
+160,4,8:07,39,pass,complete,Seahawks,2,4,78,88,"{'Cardinals': 7, 'Seahawks': 33}",10,11
+161,4,7:28,6,pass,incomplete,Seahawks,1,10,88,88,"{'Cardinals': 7, 'Seahawks': 33}",0,11
+162,4,7:22,39,pass,complete,Seahawks,2,10,88,96,"{'Cardinals': 7, 'Seahawks': 33}",8,11
+163,4,6:43,33,pass,complete,Seahawks,3,2,96,96,"{'Cardinals': 7, 'Seahawks': 39}",4,11
+166,4,6:10,7,pass,incomplete,Cardinals,1,10,30,30,"{'Cardinals': 7, 'Seahawks': 40}",0,10
+167,4,6:03,43,pass,complete,Cardinals,2,10,30,41,"{'Cardinals': 7, 'Seahawks': 40}",11,10
+168,4,5:20,39,run,rush,Cardinals,1,10,41,43,"{'Cardinals': 7, 'Seahawks': 40}",2,11
+170,4,5:14,36,pass,complete,Cardinals,2,8,43,46,"{'Cardinals': 7, 'Seahawks': 40}",3,10
+172,4,5:08,45,run,rush,Cardinals,3,5,46,54,"{'Cardinals': 7, 'Seahawks': 40}",8,21
+173,4,4:23,6,run,scramble,Cardinals,1,10,54,66,"{'Cardinals': 7, 'Seahawks': 40}",12,10
+174,4,4:17,8,pass,incomplete,Cardinals,1,10,66,66,"{'Cardinals': 7, 'Seahawks': 40}",0,11
+175,4,4:09,16,pass,interception,Cardinals,2,10,66,28,"{'Cardinals': 7, 'Seahawks': 40}",17,10
+176,4,3:53,38,run,rush,Seahawks,1,10,28,29,"{'Cardinals': 7, 'Seahawks': 40}",1,11
+177,4,3:15,7,pass,throwaway,Seahawks,2,9,29,29,"{'Cardinals': 7, 'Seahawks': 40}",0,11
+178,4,3:08,9,penalty,offense_penalty,Seahawks,3,9,29,19,"{'Cardinals': 7, 'Seahawks': 40}",-10,
+179,4,2:59,34,pass,complete,Seahawks,3,19,19,35,"{'Cardinals': 7, 'Seahawks': 40}",16,11
+181,4,2:53,10,punt,downed,Seahawks,4,3,35,36,"{'Cardinals': 7, 'Seahawks': 40}",49,
+182,4,2:43,22,pass,interception,Cardinals,1,10,36,66,"{'Cardinals': 7, 'Seahawks': 40}",12,10
+183,4,2:21,33,run,rush,Seahawks,1,10,66,69,"{'Cardinals': 7, 'Seahawks': 40}",3,12
+184,4,2:00,39,pass,complete,Seahawks,2,7,69,76,"{'Cardinals': 7, 'Seahawks': 40}",7,11
+185,4,1:21,40,kneel,kneel,Seahawks,1,10,76,75,"{'Cardinals': 7, 'Seahawks': 40}",-1,
+186,4,0:41,40,kneel,kneel,Seahawks,2,11,75,74,"{'Cardinals': 7, 'Seahawks': 40}",-1,
+187,4,0:01,40,kneel,kneel,Seahawks,3,12,74,73,"{'Cardinals': 7, 'Seahawks': 40}",-1,

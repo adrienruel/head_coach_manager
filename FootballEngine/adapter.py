@@ -1,0 +1,94 @@
+"""
+Passerelle avec le reste du jeu : même contrat que MatchEngine.match_engine.simulate_match (fichiers de journal et de statistiques
+dans Games/<année>/GameLogs, résultat sous forme de dictionnaire). Active avec la variable d'environnement FOOTBALL_ENGINE=new.
+Le flux complet d'événements est enregistré en plus (<id>_events.json) pour les renderers.
+"""
+import json
+import os
+
+import pandas as pd
+
+from FootballEngine import gameplan, roster, season_tendencies
+from FootballEngine.game import STAT_FIELDS, simulate_game
+
+
+def format_time(seconds: int) -> str:
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def play_log_rows(result):
+    rows = []
+    for ev in result.events:
+        if ev.type in ("kickoff", "extra_point", "two_point", "timeout", "injury"):
+            continue
+        s, n = ev.situation, ev.next_situation
+        rows.append({"play_id": ev.play_id, "quarter": s.quarter, "time": format_time(s.clock), "time_elapsed": ev.seconds,
+                     "play_type": {"run": "run", "pass": "pass", "sack": "pass", "field_goal": "kick", "punt": "punt"}.get(ev.type, ev.type),
+                     "result": ev.result, "offense": s.offense, "down": s.down, "distance": s.distance, "start_field_position": s.yard_line,
+                     "end_field_position": n.yard_line if n else s.yard_line, "score": ev.score_after, "yards_gained": ev.yards,
+                     "personnel": ev.offense_call.get("personnel", "")})
+    if not rows:
+        rows.append({"play_id": 1, "quarter": 1, "time": "15:00", "time_elapsed": 0, "play_type": "none", "result": "", "offense": "",
+                     "down": 1, "distance": 10, "start_field_position": 25, "end_field_position": 25, "score": dict(result.score),
+                     "yards_gained": 0, "personnel": ""})
+    rows[-1]["score"] = dict(result.score)                 # play_season lit le score final dans la dernière ligne
+    return rows
+
+
+def gameplans_path(year):
+    return f"Games/{year}/gameplans.json"
+
+
+def load_user_plans(year, game_id):
+    """Plans de match choisis par le joueur pour ce match : {équipe: {offense: [...], defense: [...]}} (vide si aucun)."""
+    path = gameplans_path(year)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get(str(game_id), {})
+
+
+def save_user_plan(year, game_id, team, offense, defense):
+    path = gameplans_path(year)
+    data = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    data.setdefault(str(game_id), {})[team] = {"offense": list(offense), "defense": list(defense)}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+
+
+def build_plans(home, away, year, game_id):
+    """Plan de chaque équipe : celui du joueur s'il l'a défini, sinon celui que le staff IA choisit."""
+    mine = load_user_plans(year, game_id)
+    out = {}
+    for t in (home, away):
+        if t.name in mine:
+            out[t.name] = gameplan.make_plan(mine[t.name].get("offense"), mine[t.name].get("defense"), t.oc.play_calling, t.dc.gameplanning)
+        else:
+            out[t.name] = gameplan.ai_plan(t)
+    return out
+
+
+def write_game_files(result, year, game_id):
+    """Journal du match, statistiques par joueur et flux d'événements : les fichiers que le reste du jeu relit."""
+    log = play_log_rows(result)
+    pd.DataFrame(log).to_csv(f"Games/{year}/GameLogs/{game_id}_play_log.csv", index=False)
+    stats = pd.DataFrame([{"player_id": pid, **v} for pid, v in result.stats.items()], columns=["player_id", "team", "name", "position"] + STAT_FIELDS)
+    stats.insert(0, "game_id", game_id)
+    stats.to_csv(f"Games/{year}/GameLogs/{game_id}_player_stats.csv", index=False)
+    with open(f"Games/{year}/GameLogs/{game_id}_events.json", "w", encoding="utf-8") as f:
+        json.dump([e.to_dict() for e in result.events], f, ensure_ascii=False)
+    with open(f"Games/{year}/GameLogs/{game_id}_injuries.json", "w", encoding="utf-8") as f:     # blessures en match (lues par Game/season)
+        json.dump(result.injuries, f, ensure_ascii=False)
+    return log, stats
+
+
+def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False):
+    home, away = roster.load_team(team1_name), roster.load_team(team2_name)
+    result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id), history=season_tendencies.load(year))
+    log, stats = write_game_files(result, year, game_id)
+    return {"Home": result.score[team1_name], "Away": result.score[team2_name], "winner": result.winner, "overtime": result.overtime,
+            "final_quarter": 5 if result.overtime else 4, "play_log": log, "player_stats": stats}

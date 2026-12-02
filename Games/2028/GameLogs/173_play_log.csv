@@ -1,107 +1,162 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,51,pass,Pass Complete,Commanders,1,10,25,36,"{'Commanders': 0, 'Cowboys': 0}",11,11
-2,1,14:09,7,pass,Pass Incomplete,Commanders,2,10,36,36,"{'Commanders': 0, 'Cowboys': 0}",0,10
-3,1,14:02,5,pass,Penalty (Defense),Commanders,2,5,36,41,"{'Commanders': 0, 'Cowboys': 0}",5,10
-4,1,13:57,35,pass,Pass Complete,Commanders,1,10,41,49,"{'Commanders': 0, 'Cowboys': 0}",8,11
-5,1,13:22,52,pass,Pass Complete,Commanders,1,10,49,61,"{'Commanders': 0, 'Cowboys': 0}",12,10
-6,1,12:30,47,run,Run,Commanders,2,2,61,69,"{'Commanders': 0, 'Cowboys': 0}",8,11
-7,1,11:43,47,pass,Pass Complete (Big Play),Commanders,1,10,69,25,"{'Commanders': 7, 'Cowboys': 0}",47,11
-8,1,10:56,42,run,Run,Cowboys,2,1,25,34,"{'Commanders': 7, 'Cowboys': 0}",9,11
-9,1,10:14,35,pass,Pass Complete,Cowboys,1,10,34,45,"{'Commanders': 7, 'Cowboys': 0}",11,22
-10,1,09:39,41,pass,Pass Complete,Cowboys,2,3,45,52,"{'Commanders': 7, 'Cowboys': 0}",7,11
-11,1,08:58,5,pass,Pass Incomplete,Cowboys,3,3,52,52,"{'Commanders': 7, 'Cowboys': 0}",0,11
-12,1,08:53,9,pass,Pass Incomplete,Cowboys,4,3,52,52,"{'Commanders': 7, 'Cowboys': 0}",0,12
-13,1,08:44,6,punt,Punt Touchback,Cowboys,1,10,52,20,"{'Commanders': 7, 'Cowboys': 0}",0,11
-14,1,08:38,37,run,Run,Commanders,2,2,20,28,"{'Commanders': 7, 'Cowboys': 0}",8,11
-15,1,08:01,33,run,Run,Commanders,1,10,28,36,"{'Commanders': 7, 'Cowboys': 0}",8,11
-16,1,07:28,52,pass,Pass Complete,Commanders,1,10,36,55,"{'Commanders': 7, 'Cowboys': 0}",19,11
-17,1,06:36,5,pass,Penalty (Defense),Commanders,1,5,55,60,"{'Commanders': 7, 'Cowboys': 0}",5,11
-18,1,06:31,43,pass,Pass Complete,Commanders,1,10,60,71,"{'Commanders': 7, 'Cowboys': 0}",11,11
-19,1,05:48,43,run,Run,Commanders,1,10,71,81,"{'Commanders': 7, 'Cowboys': 0}",10,10
-20,1,05:05,47,pass,Pass Complete,Commanders,1,10,81,93,"{'Commanders': 7, 'Cowboys': 0}",12,11
-21,1,04:18,5,pass,Pass Incomplete,Commanders,2,10,93,93,"{'Commanders': 7, 'Cowboys': 0}",0,11
-22,1,04:13,52,pass,Pass Complete,Commanders,1,10,93,25,"{'Commanders': 14, 'Cowboys': 0}",14,10
-23,1,03:21,48,run,Run,Cowboys,2,8,25,27,"{'Commanders': 14, 'Cowboys': 0}",2,11
-24,1,02:33,41,pass,Pass Complete,Cowboys,1,10,27,46,"{'Commanders': 14, 'Cowboys': 0}",19,11
-25,1,01:52,50,pass,Pass Complete,Cowboys,2,6,46,50,"{'Commanders': 14, 'Cowboys': 0}",4,11
-26,1,01:02,38,run,Run,Cowboys,3,7,50,49,"{'Commanders': 14, 'Cowboys': 0}",-1,11
-27,1,00:24,51,pass,Pass Complete,Cowboys,1,10,49,62,"{'Commanders': 14, 'Cowboys': 0}",13,11
-28,2,15:00,49,run,Run,Cowboys,2,8,62,64,"{'Commanders': 14, 'Cowboys': 0}",2,11
-29,2,14:11,8,pass,Penalty (Defense),Cowboys,2,3,64,69,"{'Commanders': 14, 'Cowboys': 0}",5,11
-30,2,14:03,8,pass,Pass Incomplete,Cowboys,3,3,69,69,"{'Commanders': 14, 'Cowboys': 0}",0,12
-31,2,13:55,50,run,Run,Cowboys,4,1,69,71,"{'Commanders': 14, 'Cowboys': 0}",2,11
-32,2,13:05,43,run,Run,Cowboys,1,10,71,84,"{'Commanders': 14, 'Cowboys': 0}",13,22
-33,2,12:22,54,pass,Pass Complete,Cowboys,1,10,84,97,"{'Commanders': 14, 'Cowboys': 0}",13,11
-34,2,11:28,48,run,Run,Cowboys,2,9,97,98,"{'Commanders': 14, 'Cowboys': 0}",1,11
-35,2,10:40,37,run,Run,Cowboys,1,10,98,25,"{'Commanders': 14, 'Cowboys': 7}",4,12
-36,2,10:03,43,pass,Pass Complete,Commanders,1,10,25,41,"{'Commanders': 14, 'Cowboys': 7}",16,11
-37,2,09:20,51,pass,Pass Complete,Commanders,1,10,41,56,"{'Commanders': 14, 'Cowboys': 7}",15,10
-38,2,08:29,52,pass,Pass Complete (Big Play),Commanders,1,10,56,96,"{'Commanders': 14, 'Cowboys': 7}",40,11
-39,2,07:37,49,pass,Pass Complete,Commanders,1,10,96,25,"{'Commanders': 21, 'Cowboys': 7}",9,11
-40,2,06:48,33,run,Penalty (Offense),Cowboys,1,20,25,15,"{'Commanders': 21, 'Cowboys': 7}",-10,11
-41,2,06:15,30,run,Run,Cowboys,2,18,15,17,"{'Commanders': 21, 'Cowboys': 7}",2,11
-42,2,05:45,32,run,Run,Cowboys,3,3,17,32,"{'Commanders': 21, 'Cowboys': 7}",15,11
-43,2,05:13,41,run,Run,Cowboys,1,10,32,35,"{'Commanders': 21, 'Cowboys': 7}",3,12
-44,2,04:32,38,run,Run,Cowboys,2,3,35,42,"{'Commanders': 21, 'Cowboys': 7}",7,11
-45,2,03:54,35,run,Run,Cowboys,3,3,42,42,"{'Commanders': 21, 'Cowboys': 7}",0,12
-46,2,03:19,48,pass,Pass Complete,Cowboys,1,10,42,51,"{'Commanders': 21, 'Cowboys': 7}",9,11
-47,2,02:31,55,pass,Pass Complete,Cowboys,2,1,51,60,"{'Commanders': 21, 'Cowboys': 7}",9,10
-48,2,01:36,38,pass,Pass Complete,Cowboys,1,10,60,70,"{'Commanders': 21, 'Cowboys': 7}",10,22
-49,2,00:58,53,pass,Pass Complete,Cowboys,2,1,70,79,"{'Commanders': 21, 'Cowboys': 7}",9,11
-50,2,00:05,40,pass,Pass Complete,Cowboys,1,10,79,94,"{'Commanders': 21, 'Cowboys': 7}",15,12
-51,3,15:00,48,run,Run,Cowboys,1,10,94,25,"{'Commanders': 21, 'Cowboys': 14}",6,11
-52,3,14:12,32,run,Run,Commanders,2,2,25,33,"{'Commanders': 21, 'Cowboys': 14}",8,10
-53,3,13:40,40,run,Run,Commanders,1,10,33,37,"{'Commanders': 21, 'Cowboys': 14}",4,11
-54,3,13:00,46,pass,Pass Complete,Commanders,2,2,37,45,"{'Commanders': 21, 'Cowboys': 14}",8,11
-55,3,12:14,43,pass,Pass Complete,Commanders,1,10,45,47,"{'Commanders': 21, 'Cowboys': 14}",2,22
-56,3,11:31,53,pass,Pass Complete,Commanders,1,10,47,58,"{'Commanders': 21, 'Cowboys': 14}",11,10
-57,3,10:38,7,pass,Pass Incomplete,Commanders,2,10,58,58,"{'Commanders': 21, 'Cowboys': 14}",0,11
-58,3,10:31,43,pass,Pass Complete,Commanders,3,3,58,65,"{'Commanders': 21, 'Cowboys': 14}",7,11
-59,3,09:48,41,run,Run,Commanders,1,10,65,70,"{'Commanders': 21, 'Cowboys': 14}",5,11
-60,3,09:07,39,pass,Pass Complete,Commanders,2,1,70,79,"{'Commanders': 21, 'Cowboys': 14}",9,11
-61,3,08:28,36,run,Run,Commanders,1,10,79,91,"{'Commanders': 21, 'Cowboys': 14}",12,22
-62,3,07:52,49,pass,Sack,Commanders,2,13,91,88,"{'Commanders': 21, 'Cowboys': 14}",-3,11
-63,3,07:03,47,run,Run,Commanders,3,7,88,94,"{'Commanders': 21, 'Cowboys': 14}",6,10
-64,3,06:16,9,pass,Pass Incomplete,Commanders,4,7,94,94,"{'Commanders': 21, 'Cowboys': 14}",0,12
-65,3,06:07,7,kick,Field Goal Good,Commanders,1,10,94,25,"{'Commanders': 24, 'Cowboys': 14}",0,11
-66,3,06:00,54,pass,Sack,Cowboys,2,17,25,18,"{'Commanders': 24, 'Cowboys': 14}",-7,10
-67,3,05:06,32,run,Run,Cowboys,3,11,18,24,"{'Commanders': 24, 'Cowboys': 14}",6,11
-68,3,04:34,10,pass,Pass Incomplete,Cowboys,4,11,24,24,"{'Commanders': 24, 'Cowboys': 14}",0,11
-69,3,04:24,6,punt,Punt landed at 92,Cowboys,1,10,24,8,"{'Commanders': 24, 'Cowboys': 14}",0,10
-70,3,04:18,45,pass,Pass Complete,Commanders,1,10,8,18,"{'Commanders': 24, 'Cowboys': 14}",10,10
-71,3,03:33,38,run,Run,Commanders,1,10,18,31,"{'Commanders': 24, 'Cowboys': 14}",13,11
-72,3,02:55,6,pass,Pass Incomplete,Commanders,2,10,31,31,"{'Commanders': 24, 'Cowboys': 14}",0,11
-73,3,02:49,50,pass,Pass Complete,Commanders,1,10,31,42,"{'Commanders': 24, 'Cowboys': 14}",11,11
-74,3,01:59,34,run,Run,Commanders,2,6,42,46,"{'Commanders': 24, 'Cowboys': 14}",4,10
-75,3,01:25,43,run,Run,Commanders,3,2,46,50,"{'Commanders': 24, 'Cowboys': 14}",4,11
-76,3,00:42,44,run,Run,Commanders,1,10,50,54,"{'Commanders': 24, 'Cowboys': 14}",4,11
-77,4,15:00,7,pass,Pass Incomplete,Commanders,2,10,54,54,"{'Commanders': 24, 'Cowboys': 14}",0,11
-78,4,14:53,52,pass,Pass Complete,Commanders,1,10,54,70,"{'Commanders': 24, 'Cowboys': 14}",16,11
-79,4,14:01,50,run,Penalty (Defense),Commanders,1,5,70,75,"{'Commanders': 24, 'Cowboys': 14}",5,10
-80,4,13:11,38,pass,Sack,Commanders,2,13,75,67,"{'Commanders': 24, 'Cowboys': 14}",-8,11
-81,4,12:33,35,run,Run,Commanders,1,10,67,80,"{'Commanders': 24, 'Cowboys': 14}",13,11
-82,4,11:58,51,pass,Pass Complete,Commanders,1,10,80,25,"{'Commanders': 31, 'Cowboys': 14}",22,10
-83,4,11:07,36,run,Run,Cowboys,2,10,25,25,"{'Commanders': 31, 'Cowboys': 14}",0,11
-84,4,10:31,40,pass,Pass Complete,Cowboys,1,10,25,36,"{'Commanders': 31, 'Cowboys': 14}",11,11
-85,4,09:51,8,pass,Pass Incomplete,Cowboys,2,10,36,36,"{'Commanders': 31, 'Cowboys': 14}",0,10
-86,4,09:43,9,pass,Pass Incomplete,Cowboys,3,10,36,36,"{'Commanders': 31, 'Cowboys': 14}",0,11
-87,4,09:34,46,run,Run,Cowboys,1,10,36,46,"{'Commanders': 31, 'Cowboys': 14}",10,10
-88,4,08:48,8,pass,Pass Incomplete,Cowboys,2,10,46,46,"{'Commanders': 31, 'Cowboys': 14}",0,11
-89,4,08:40,54,pass,Pass Complete,Cowboys,3,9,46,47,"{'Commanders': 31, 'Cowboys': 14}",1,11
-90,4,07:46,8,pass,Pass Incomplete,Cowboys,4,9,47,47,"{'Commanders': 31, 'Cowboys': 14}",0,11
-91,4,07:38,8,punt,Punt Touchback,Cowboys,1,10,47,20,"{'Commanders': 31, 'Cowboys': 14}",0,11
-92,4,07:30,47,pass,Pass Complete,Commanders,1,10,20,36,"{'Commanders': 31, 'Cowboys': 14}",16,10
-93,4,06:43,38,pass,Pass Complete,Commanders,1,10,36,48,"{'Commanders': 31, 'Cowboys': 14}",12,11
-94,4,06:05,32,run,Run,Commanders,2,9,48,49,"{'Commanders': 31, 'Cowboys': 14}",1,11
-95,4,05:33,52,pass,Pass Complete,Commanders,1,10,49,59,"{'Commanders': 31, 'Cowboys': 14}",10,11
-96,4,04:41,49,pass,Sack,Commanders,2,18,59,51,"{'Commanders': 31, 'Cowboys': 14}",-8,11
-97,4,03:52,38,pass,Pass Complete,Commanders,3,9,51,60,"{'Commanders': 31, 'Cowboys': 14}",9,11
-98,4,03:14,7,pass,Pass Incomplete,Commanders,4,9,60,60,"{'Commanders': 31, 'Cowboys': 14}",0,11
-99,4,03:07,8,kick,Field Goal Good,Commanders,1,10,60,25,"{'Commanders': 34, 'Cowboys': 14}",0,11
-100,4,02:59,35,pass,Pass Complete (Big Play),Cowboys,1,10,25,49,"{'Commanders': 34, 'Cowboys': 14}",24,11
-101,4,02:24,37,run,Run,Cowboys,2,8,49,51,"{'Commanders': 34, 'Cowboys': 14}",2,11
-102,4,01:47,5,pass,Pass Incomplete,Cowboys,3,8,51,51,"{'Commanders': 34, 'Cowboys': 14}",0,11
-103,4,01:42,47,run,Run,Cowboys,4,5,51,54,"{'Commanders': 34, 'Cowboys': 14}",3,11
-104,4,00:55,6,punt,Punt Touchback,Cowboys,1,10,54,20,"{'Commanders': 34, 'Cowboys': 14}",0,12
-105,4,00:49,47,pass,Pass Complete,Commanders,2,10,20,20,"{'Commanders': 34, 'Cowboys': 14}",0,11
-106,4,00:02,36,pass,Pass Complete,Commanders,1,10,20,36,"{'Commanders': 34, 'Cowboys': 14}",16,11
+2,1,15:00,41,run,rush,Titans,1,10,30,34,"{'Falcons': 0, 'Titans': 0}",4,11
+3,1,14:19,48,run,rush,Titans,2,6,34,43,"{'Falcons': 0, 'Titans': 0}",9,21
+4,1,13:31,36,pass,complete,Titans,1,10,43,59,"{'Falcons': 0, 'Titans': 0}",16,10
+5,1,12:55,43,run,rush,Titans,1,10,59,63,"{'Falcons': 0, 'Titans': 0}",4,11
+6,1,12:12,8,penalty,defense_penalty,Titans,2,6,63,68,"{'Falcons': 0, 'Titans': 0}",5,
+7,1,12:04,45,run,rush,Titans,2,1,68,70,"{'Falcons': 0, 'Titans': 0}",2,21
+8,1,11:19,34,pass,complete,Titans,1,10,70,77,"{'Falcons': 0, 'Titans': 0}",7,11
+9,1,10:45,41,run,rush,Titans,2,3,77,84,"{'Falcons': 0, 'Titans': 0}",7,21
+10,1,10:04,8,pass,incomplete,Titans,1,10,84,84,"{'Falcons': 0, 'Titans': 0}",0,10
+11,1,9:56,43,run,rush,Titans,2,10,84,81,"{'Falcons': 0, 'Titans': 0}",-3,11
+12,1,9:13,6,pass,incomplete,Titans,3,13,81,81,"{'Falcons': 0, 'Titans': 0}",0,11
+13,1,9:07,5,kick,good,Titans,4,13,81,81,"{'Falcons': 0, 'Titans': 3}",36,
+15,1,9:02,29,pass,complete,Falcons,1,10,36,59,"{'Falcons': 0, 'Titans': 3}",23,11
+16,1,8:33,42,run,rush,Falcons,1,10,59,62,"{'Falcons': 0, 'Titans': 3}",3,11
+17,1,7:51,10,penalty,offense_penalty,Falcons,2,7,62,57,"{'Falcons': 0, 'Titans': 3}",-5,
+18,1,7:41,17,penalty,defense_penalty,Falcons,2,12,57,67,"{'Falcons': 0, 'Titans': 3}",10,
+19,1,7:24,39,pass,complete,Falcons,2,2,67,77,"{'Falcons': 0, 'Titans': 3}",10,11
+20,1,6:45,8,pass,incomplete,Falcons,1,10,77,77,"{'Falcons': 0, 'Titans': 3}",0,10
+21,1,6:37,41,pass,complete,Falcons,2,10,77,86,"{'Falcons': 0, 'Titans': 3}",9,11
+22,1,5:56,5,run,rush,Falcons,3,1,86,85,"{'Falcons': 0, 'Titans': 3}",-1,12
+23,1,5:51,39,run,rush,Falcons,4,2,85,15,"{'Falcons': 0, 'Titans': 3}",0,21
+24,1,5:12,47,run,rush,Titans,1,10,15,18,"{'Falcons': 0, 'Titans': 3}",3,11
+25,1,4:25,42,run,rush,Titans,2,7,18,25,"{'Falcons': 0, 'Titans': 3}",7,21
+26,1,3:43,35,pass,complete,Titans,1,10,25,30,"{'Falcons': 0, 'Titans': 3}",5,12
+27,1,3:08,38,run,rush,Titans,2,5,30,34,"{'Falcons': 0, 'Titans': 3}",4,11
+28,1,2:30,42,run,rush,Titans,3,1,34,40,"{'Falcons': 0, 'Titans': 3}",6,12
+29,1,1:48,37,run,rush,Titans,1,10,40,44,"{'Falcons': 0, 'Titans': 3}",4,12
+30,1,1:11,41,pass,complete,Titans,2,6,44,55,"{'Falcons': 0, 'Titans': 3}",11,11
+31,1,0:30,6,pass,incomplete,Titans,1,10,55,55,"{'Falcons': 0, 'Titans': 3}",0,10
+32,1,0:24,33,pass,complete,Titans,2,10,55,65,"{'Falcons': 0, 'Titans': 3}",10,11
+33,2,15:00,6,pass,incomplete,Titans,1,10,65,65,"{'Falcons': 0, 'Titans': 3}",0,12
+34,2,14:54,39,pass,complete,Titans,2,10,65,78,"{'Falcons': 0, 'Titans': 3}",13,11
+35,2,14:15,42,run,rush,Titans,1,10,78,78,"{'Falcons': 0, 'Titans': 3}",0,21
+36,2,13:33,37,pass,complete,Titans,2,10,78,86,"{'Falcons': 0, 'Titans': 3}",8,11
+37,2,12:56,34,pass,sack,Titans,3,2,86,80,"{'Falcons': 0, 'Titans': 3}",-6,11
+38,2,12:22,5,kick,good,Titans,4,8,80,80,"{'Falcons': 0, 'Titans': 6}",37,
+40,2,12:17,34,run,rush,Falcons,1,10,32,38,"{'Falcons': 0, 'Titans': 6}",6,10
+41,2,11:43,41,run,rush,Falcons,2,4,38,36,"{'Falcons': 0, 'Titans': 6}",-2,11
+42,2,11:02,8,pass,incomplete,Falcons,3,6,36,36,"{'Falcons': 0, 'Titans': 6}",0,11
+43,2,10:54,10,punt,downed,Falcons,4,6,36,21,"{'Falcons': 0, 'Titans': 6}",50,
+44,2,10:44,7,pass,incomplete,Titans,1,10,21,21,"{'Falcons': 0, 'Titans': 6}",0,11
+45,2,10:37,8,run,scramble,Titans,2,10,21,23,"{'Falcons': 0, 'Titans': 6}",2,11
+46,2,10:29,32,pass,complete,Titans,3,8,23,30,"{'Falcons': 0, 'Titans': 6}",7,10
+47,2,9:57,10,punt,downed,Titans,4,1,30,38,"{'Falcons': 0, 'Titans': 6}",32,
+48,2,9:47,36,run,rush,Falcons,1,10,38,42,"{'Falcons': 0, 'Titans': 6}",4,11
+49,2,9:11,40,pass,complete,Falcons,2,6,42,50,"{'Falcons': 0, 'Titans': 6}",8,11
+50,2,8:31,37,run,rush,Falcons,1,10,50,49,"{'Falcons': 0, 'Titans': 6}",-1,12
+51,2,7:54,6,penalty,offense_penalty,Falcons,2,11,49,39,"{'Falcons': 0, 'Titans': 6}",-10,
+52,2,7:48,7,pass,incomplete,Falcons,2,21,39,39,"{'Falcons': 0, 'Titans': 6}",0,11
+53,2,7:41,5,pass,complete,Falcons,3,21,39,44,"{'Falcons': 0, 'Titans': 6}",5,11
+54,2,7:36,10,punt,downed,Falcons,4,16,44,11,"{'Falcons': 0, 'Titans': 6}",52,
+55,2,7:26,28,pass,complete,Titans,1,10,11,14,"{'Falcons': 0, 'Titans': 6}",3,11
+56,2,6:58,10,penalty,defense_penalty,Titans,2,7,14,24,"{'Falcons': 0, 'Titans': 6}",10,
+57,2,6:48,40,run,rush,Titans,1,10,24,23,"{'Falcons': 0, 'Titans': 6}",-1,13
+58,2,6:08,32,run,scramble,Titans,2,11,23,31,"{'Falcons': 0, 'Titans': 6}",8,11
+59,2,5:36,35,run,rush,Titans,3,3,31,39,"{'Falcons': 0, 'Titans': 6}",8,11
+60,2,5:01,44,run,rush,Titans,1,10,39,41,"{'Falcons': 0, 'Titans': 6}",2,20
+61,2,4:17,37,pass,complete,Titans,2,8,41,48,"{'Falcons': 0, 'Titans': 6}",7,10
+62,2,3:40,39,run,rush,Titans,3,1,48,57,"{'Falcons': 0, 'Titans': 6}",9,12
+63,2,3:01,8,pass,incomplete,Titans,1,10,57,57,"{'Falcons': 0, 'Titans': 6}",0,10
+64,2,2:53,7,pass,incomplete,Titans,2,10,57,57,"{'Falcons': 0, 'Titans': 6}",0,11
+65,2,2:46,37,pass,complete,Titans,3,10,57,71,"{'Falcons': 0, 'Titans': 6}",14,11
+66,2,2:09,6,penalty,defense_penalty,Titans,1,10,71,86,"{'Falcons': 0, 'Titans': 6}",15,
+67,2,2:03,44,run,rush,Titans,1,10,86,86,"{'Falcons': 0, 'Titans': 6}",0,11
+68,2,2:00,38,pass,complete,Titans,2,10,86,86,"{'Falcons': 0, 'Titans': 12}",14,10
+71,2,1:22,20,run,rush,Falcons,1,10,19,23,"{'Falcons': 0, 'Titans': 13}",4,22
+72,2,1:02,19,pass,fumble,Falcons,2,6,23,87,"{'Falcons': 0, 'Titans': 13}",-10,10
+73,2,0:43,41,run,rush,Titans,1,10,87,91,"{'Falcons': 0, 'Titans': 13}",4,12
+75,2,0:37,38,run,rush,Titans,2,6,91,96,"{'Falcons': 0, 'Titans': 13}",5,22
+77,3,15:00,41,run,rush,Falcons,1,10,25,55,"{'Falcons': 0, 'Titans': 13}",30,21
+78,3,14:19,45,run,rush,Falcons,1,10,55,61,"{'Falcons': 0, 'Titans': 13}",6,11
+79,3,13:34,28,pass,complete,Falcons,2,4,61,70,"{'Falcons': 0, 'Titans': 13}",9,10
+80,3,13:06,35,run,rush,Falcons,1,10,70,69,"{'Falcons': 0, 'Titans': 13}",-1,10
+81,3,12:31,7,pass,incomplete,Falcons,2,11,69,69,"{'Falcons': 0, 'Titans': 13}",0,10
+82,3,12:24,36,pass,complete,Falcons,3,11,69,84,"{'Falcons': 0, 'Titans': 13}",15,10
+83,3,11:48,41,run,rush,Falcons,1,10,84,81,"{'Falcons': 0, 'Titans': 13}",-3,21
+84,3,11:07,5,pass,incomplete,Falcons,2,13,81,81,"{'Falcons': 0, 'Titans': 13}",0,12
+85,3,11:02,7,pass,incomplete,Falcons,3,13,81,81,"{'Falcons': 0, 'Titans': 13}",0,12
+86,3,10:55,5,kick,good,Falcons,4,13,81,81,"{'Falcons': 3, 'Titans': 13}",36,
+88,3,10:50,36,run,rush,Titans,1,10,21,28,"{'Falcons': 3, 'Titans': 13}",7,21
+89,3,10:14,50,run,rush,Titans,2,3,28,28,"{'Falcons': 3, 'Titans': 13}",0,12
+90,3,9:24,38,pass,complete,Titans,3,3,28,40,"{'Falcons': 3, 'Titans': 13}",12,21
+91,3,8:46,45,run,rush,Titans,1,10,40,42,"{'Falcons': 3, 'Titans': 13}",2,21
+92,3,8:01,35,pass,complete,Titans,2,8,42,44,"{'Falcons': 3, 'Titans': 13}",2,11
+93,3,7:26,35,pass,complete,Titans,3,6,44,52,"{'Falcons': 3, 'Titans': 13}",8,10
+94,3,6:51,6,pass,incomplete,Titans,1,10,52,52,"{'Falcons': 3, 'Titans': 13}",0,11
+95,3,6:45,7,pass,incomplete,Titans,2,10,52,52,"{'Falcons': 3, 'Titans': 13}",0,11
+96,3,6:38,41,pass,complete,Titans,3,10,52,52,"{'Falcons': 3, 'Titans': 13}",0,10
+97,3,5:57,10,punt,downed,Titans,4,10,52,3,"{'Falcons': 3, 'Titans': 13}",47,
+98,3,5:47,36,pass,complete,Falcons,1,10,3,19,"{'Falcons': 3, 'Titans': 13}",16,10
+99,3,5:11,44,run,rush,Falcons,1,10,19,26,"{'Falcons': 3, 'Titans': 13}",7,11
+100,3,4:27,41,run,rush,Falcons,2,3,26,24,"{'Falcons': 3, 'Titans': 13}",-2,21
+101,3,3:46,35,pass,complete,Falcons,3,5,24,38,"{'Falcons': 3, 'Titans': 13}",14,11
+102,3,3:11,44,run,rush,Falcons,1,10,38,44,"{'Falcons': 3, 'Titans': 13}",6,11
+103,3,2:27,8,pass,complete,Falcons,2,4,44,49,"{'Falcons': 3, 'Titans': 13}",5,11
+104,3,2:19,8,pass,incomplete,Falcons,1,10,49,49,"{'Falcons': 3, 'Titans': 13}",0,11
+105,3,2:11,36,pass,complete,Falcons,2,10,49,60,"{'Falcons': 3, 'Titans': 13}",11,10
+106,3,1:35,6,penalty,offense_penalty,Falcons,1,10,60,55,"{'Falcons': 3, 'Titans': 13}",-5,
+107,3,1:29,40,run,rush,Falcons,1,15,55,63,"{'Falcons': 3, 'Titans': 13}",8,12
+108,3,0:49,38,run,rush,Falcons,2,7,63,70,"{'Falcons': 3, 'Titans': 13}",7,11
+109,3,0:11,6,pass,incomplete,Falcons,1,10,70,70,"{'Falcons': 3, 'Titans': 13}",0,10
+110,3,0:05,39,run,rush,Falcons,2,10,70,67,"{'Falcons': 3, 'Titans': 13}",-3,12
+111,4,15:00,30,pass,complete,Falcons,3,13,67,78,"{'Falcons': 3, 'Titans': 13}",11,11
+112,4,14:30,32,pass,complete,Falcons,4,2,78,84,"{'Falcons': 3, 'Titans': 13}",6,12
+113,4,13:58,44,run,rush,Falcons,1,10,84,82,"{'Falcons': 3, 'Titans': 13}",-2,22
+114,4,13:14,6,penalty,offense_penalty,Falcons,2,12,82,77,"{'Falcons': 3, 'Titans': 13}",-5,
+115,4,13:08,36,pass,complete,Falcons,2,17,77,85,"{'Falcons': 3, 'Titans': 13}",8,11
+116,4,12:32,39,run,rush,Falcons,3,9,85,86,"{'Falcons': 3, 'Titans': 13}",1,11
+117,4,11:53,5,kick,good,Falcons,4,8,86,86,"{'Falcons': 6, 'Titans': 13}",31,
+119,4,11:48,36,pass,complete,Titans,1,10,32,40,"{'Falcons': 6, 'Titans': 13}",8,11
+120,4,11:12,6,run,rush,Titans,2,2,40,42,"{'Falcons': 6, 'Titans': 13}",2,12
+121,4,11:06,5,pass,incomplete,Titans,1,10,42,42,"{'Falcons': 6, 'Titans': 13}",0,10
+122,4,11:01,8,pass,incomplete,Titans,2,10,42,42,"{'Falcons': 6, 'Titans': 13}",0,10
+123,4,10:53,42,run,rush,Titans,3,10,42,49,"{'Falcons': 6, 'Titans': 13}",7,12
+124,4,10:11,10,punt,downed,Titans,4,3,49,9,"{'Falcons': 6, 'Titans': 13}",48,
+125,4,10:01,6,penalty,defense_penalty,Falcons,1,10,9,14,"{'Falcons': 6, 'Titans': 13}",5,
+126,4,9:55,35,pass,complete,Falcons,1,5,14,37,"{'Falcons': 6, 'Titans': 13}",23,11
+127,4,9:20,33,pass,complete,Falcons,1,10,37,44,"{'Falcons': 6, 'Titans': 13}",7,10
+128,4,8:47,39,run,rush,Falcons,2,3,44,50,"{'Falcons': 6, 'Titans': 13}",6,11
+129,4,8:08,5,pass,incomplete,Falcons,1,10,50,50,"{'Falcons': 6, 'Titans': 13}",0,11
+130,4,8:03,40,run,rush,Falcons,2,10,50,70,"{'Falcons': 6, 'Titans': 13}",20,21
+131,4,7:23,38,pass,sack,Falcons,1,10,70,66,"{'Falcons': 6, 'Titans': 13}",-4,11
+132,4,6:45,41,pass,complete,Falcons,2,14,66,98,"{'Falcons': 6, 'Titans': 13}",32,11
+133,4,6:04,5,run,rush,Falcons,1,2,98,96,"{'Falcons': 6, 'Titans': 13}",-2,11
+134,4,5:59,35,pass,complete,Falcons,2,4,96,96,"{'Falcons': 12, 'Titans': 13}",4,11
+137,4,5:24,37,run,rush,Titans,1,10,22,20,"{'Falcons': 13, 'Titans': 13}",-2,13
+138,4,4:47,39,pass,complete,Titans,2,12,20,31,"{'Falcons': 13, 'Titans': 13}",11,11
+139,4,4:08,40,run,rush,Titans,3,1,31,36,"{'Falcons': 13, 'Titans': 13}",5,12
+140,4,3:28,5,pass,incomplete,Titans,1,10,36,36,"{'Falcons': 13, 'Titans': 13}",0,11
+141,4,3:23,8,pass,incomplete,Titans,2,10,36,36,"{'Falcons': 13, 'Titans': 13}",0,10
+142,4,3:15,5,run,rush,Titans,3,10,36,38,"{'Falcons': 13, 'Titans': 13}",2,12
+143,4,3:10,10,punt,downed,Titans,4,8,38,13,"{'Falcons': 13, 'Titans': 13}",53,
+144,4,3:00,40,run,rush,Falcons,1,10,13,16,"{'Falcons': 13, 'Titans': 13}",3,21
+145,4,2:20,6,penalty,defense_penalty,Falcons,2,7,16,26,"{'Falcons': 13, 'Titans': 13}",10,
+146,4,2:14,7,pass,incomplete,Falcons,1,10,26,26,"{'Falcons': 13, 'Titans': 13}",0,10
+147,4,2:07,8,pass,incomplete,Falcons,2,10,26,26,"{'Falcons': 13, 'Titans': 13}",0,10
+148,4,2:00,35,pass,complete,Falcons,3,10,26,33,"{'Falcons': 13, 'Titans': 13}",7,10
+149,4,1:25,10,punt,downed,Falcons,4,3,33,30,"{'Falcons': 13, 'Titans': 13}",42,
+150,4,1:15,45,run,rush,Titans,1,10,30,30,"{'Falcons': 13, 'Titans': 13}",0,12
+152,4,1:09,37,run,rush,Titans,2,10,30,38,"{'Falcons': 13, 'Titans': 13}",8,11
+154,4,1:03,39,pass,sack,Titans,3,2,38,32,"{'Falcons': 13, 'Titans': 13}",-6,10
+156,4,0:57,10,punt,downed,Titans,4,8,32,36,"{'Falcons': 13, 'Titans': 13}",36,
+157,4,0:47,39,pass,sack,Falcons,1,10,36,27,"{'Falcons': 13, 'Titans': 13}",-9,11
+159,4,0:41,34,pass,complete,Falcons,2,19,27,38,"{'Falcons': 13, 'Titans': 13}",11,10
+161,4,0:35,39,pass,complete,Falcons,3,8,38,42,"{'Falcons': 13, 'Titans': 13}",4,10
+163,5,10:00,6,penalty,defense_penalty,Falcons,1,10,30,35,"{'Falcons': 13, 'Titans': 13}",5,
+164,5,9:54,8,run,rush,Falcons,1,5,35,37,"{'Falcons': 13, 'Titans': 13}",2,11
+165,5,9:46,36,pass,complete,Falcons,2,3,37,41,"{'Falcons': 13, 'Titans': 13}",4,21
+166,5,9:10,32,pass,complete,Falcons,1,10,41,51,"{'Falcons': 13, 'Titans': 13}",10,10
+167,5,8:38,7,run,rush,Falcons,1,10,51,61,"{'Falcons': 13, 'Titans': 13}",10,11
+168,5,8:31,7,run,rush,Falcons,1,10,61,68,"{'Falcons': 13, 'Titans': 13}",7,12
+169,5,8:24,39,pass,complete,Falcons,2,3,68,78,"{'Falcons': 13, 'Titans': 13}",10,11
+170,5,7:45,15,penalty,offense_penalty,Falcons,1,10,78,68,"{'Falcons': 13, 'Titans': 13}",-10,
+171,5,7:30,39,run,rush,Falcons,1,20,68,73,"{'Falcons': 13, 'Titans': 13}",5,10
+172,5,6:51,5,pass,incomplete,Falcons,2,15,73,73,"{'Falcons': 13, 'Titans': 13}",0,11
+173,5,6:46,5,pass,incomplete,Falcons,3,15,73,73,"{'Falcons': 13, 'Titans': 13}",0,11
+174,5,6:41,5,kick,good,Falcons,4,15,73,73,"{'Falcons': 16, 'Titans': 13}",44,
+176,5,6:36,8,pass,incomplete,Titans,1,10,30,30,"{'Falcons': 16, 'Titans': 13}",0,11
+177,5,6:28,29,pass,sack,Titans,2,10,30,26,"{'Falcons': 16, 'Titans': 13}",-4,20
+178,5,5:59,8,pass,incomplete,Titans,3,14,26,26,"{'Falcons': 16, 'Titans': 13}",0,10
+179,5,5:51,10,punt,downed,Titans,4,14,26,25,"{'Falcons': 16, 'Titans': 13}",59,

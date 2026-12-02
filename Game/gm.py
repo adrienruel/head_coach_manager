@@ -45,6 +45,40 @@ def by_team():
     return {r["Team"]: r for r in df[df["Team"].fillna("") != ""].to_dict("records")}
 
 
+USER_START_SKILL = 55
+USER_MAX_SKILL = 90
+
+
+def new_user_gm(name="Vous"):
+    """Votre GM (modes GM et GM + Coach) : il débute moyen et progresse avec l'expérience."""
+    return {"name": name, "negotiation": USER_START_SKILL, "trading": USER_START_SKILL, "seasons": 0}
+
+
+def user_negotiation_factor(save):
+    """Multiplicateur de salaire que vous obtenez (0,92 à 1,08 selon votre négociation) ; 1,0 si un GM IA tient ce rôle."""
+    from Game import modes
+    g = save.get("user_gm")
+    return G.price_factor(g["negotiation"]) if g and modes.controls_gm(save) else 1.0
+
+
+def user_trading_skill(save):
+    from Game import modes
+    g = save.get("user_gm")
+    return float(g["trading"]) if g and modes.controls_gm(save) else 50.0
+
+
+def progress_user_gm(save, rng=None):
+    """Chaque saison, l'expérience améliore un peu votre négociation et vos échanges (plafonnés)."""
+    g = save.get("user_gm")
+    if not g:
+        return None
+    rng = rng or np.random.default_rng()
+    for k in G.SKILLS:
+        g[k] = int(min(USER_MAX_SKILL, g[k] + rng.integers(0, 4)))
+    g["seasons"] = int(g.get("seasons", 0)) + 1
+    return g
+
+
 def trading_skills():
     return {t: float(g["trading"]) for t, g in by_team().items()}
 

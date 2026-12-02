@@ -3,25 +3,26 @@ ROAD MAP
 
 BUGS (signalés, à corriger en priorité)
 ---------------------------------------
-- [ ] Scénario Reconstruction : les Packers commencent avec le pick 29, trop bas pour une équipe nulle (devrait avoir un pick de tête).
-- [ ] Draft : un punter choisi n°1 et 2 punters au 1er tour ; revoir l'importance des postes dans les tableaux de draft.
-- [ ] Draft : on ne peut choisir que parmi les 120 premiers de son tableau de draft (doit pouvoir choisir n'importe quel prospect).
-- [ ] Fiche joueur : au survol / dans le détail des attributs, afficher aussi le potentiel (surtout pour la draft).
-- [ ] On ne peut pas signer d'agents libres pendant la saison.
-- [ ] Génération des calendriers : bug (à reproduire et corriger).
-- [ ] Il manque un onglet Stats (stats détaillées des joueurs et des équipes, dans le détail du joueur aussi).
-- [ ] Des joueurs ont un niveau supérieur à leur potentiel.
+- [x] Scénario Reconstruction : les Packers commencent avec le pick 29, trop bas pour une équipe nulle (devrait avoir un pick de tête).
+- [x] Draft : un punter choisi n°1 et 2 punters au 1er tour ; revoir l'importance des postes dans les tableaux de draft.
+- [x] Draft : on ne peut choisir que parmi les 120 premiers de son tableau de draft (doit pouvoir choisir n'importe quel prospect).
+- [x] Fiche joueur : au survol / dans le détail des attributs, afficher aussi le potentiel (surtout pour la draft).
+- [x] On ne peut pas signer d'agents libres pendant la saison.
+- [x] Génération des calendriers : bug (à reproduire et corriger).
+- [x] Il manque un onglet Stats (stats détaillées des joueurs et des équipes, dans le détail du joueur aussi).
+- [x] Des joueurs ont un niveau supérieur à leur potentiel.
 
 RESTE À FAIRE
 Deepen Match Engine : à faire plus tard avec Opus
-   (passes longues, 2 points, équipes spéciales (retours), météo/domicile, composition des défenseurs et pas seulement les titulaires,
-   pénalités liées à la discipline des coachs, philosophies et schémas des coachs dans le jeu d'appel et le playbook, gameplanning,
-   fatigue et charge des joueurs, plan de match qui change vraiment les appels du moteur ; sacks, interceptions, fumbles perdus et
-   pénalités de base sont faits.)
-Restes de la liste précédente, sans urgence : trades à 3 équipes ; philosophie du GM du joueur (aujourd'hui seulement négociation et
-   échanges) ; sélection de scouts par le joueur selon les besoins (l'IA le fait déjà) ; indicateurs d'équilibrage à surveiller sur une
-   longue simulation (payroll ~102 % du plafond avant coupes, prime de 25 % sur le pick à l'horloge).
 
+1 - Créer un match Engine réduit avec un playbook attaque et un playbook defense
+2 - Playbook : choix du personnel offensive (la défense réagit) puis choix (inside run middle/right/left, outside run right/left)
+3 - Pour la passe : deep, middle, long (avec la possibilité de rajouter man-beater ou cover 2 beater ou toutes les autres tactiques defensives, qui fait un bonus si la defense choisit ça mais malus si la defense fait autre chose
+4 - Se pose la question de comment gérer la lecture du qb et des matchs up defensifs, la pression sur le QB
+5- Puis on gere , équipes spéciales (retours), météo/domicile, composition des défenseurs et pas seulement les titulaires,
+   pénalités liées à la discipline des coachs
+
+Sachant qu'on voudra un moteur 3D , il faut valider qu'on fait texte puis 2D puis 3D
 Pour la refonte de la Gameweek :
 On avance Jour par jour. Lundi : Coaches meetings
 - Revue du dernier match
@@ -34,6 +35,19 @@ Samedi : revue de la semaine, conférence de presse, réunion d'équipe)
 Dimanche match
 
 Changement de configuration si le match a eu lieu le lundi ou le jeudi à voir plus tard
+Restes de la liste précédente, sans urgence : trades à 3 équipes ; philosophie du GM du joueur (aujourd'hui seulement négociation et
+   échanges) ; sélection de scouts par le joueur selon les besoins (l'IA le fait déjà) ; indicateurs d'équilibrage à surveiller sur une
+   longue simulation (payroll ~102 % du plafond avant coupes, prime de 25 % sur le pick à l'horloge).
+
+
+
+- Corrigé : preset de scénario périmé détecté et reconstruit (Game/scenarios.BUILD_VERSION ; cause du QB blessé qui ne
+  démarrait pas en semaine 3), pick n°1 pour Reconstruction, K/P fortement dévalués au tableau de draft, tableau de draft
+  complet (600), agents libres signables en saison (effectif 53), potentiel perçu jamais sous le niveau.
+- Calendrier NFL (Games/generate_schedule.py) : 17 matchs, 18 semaines, 1 repos par équipe (semaines 5-12), dernière semaine
+  100 % division, rotations intra / extra-conférence ; onglet Stats (joueurs par catégorie, équipes, stats dans la fiche joueur) ;
+  potentiel par attribut dans la fiche et l'infobulle ; potentiel perçu >= niveau avec un peu de bruit.
+- Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
 
 DETTE / QUALITÉ
 ---------------

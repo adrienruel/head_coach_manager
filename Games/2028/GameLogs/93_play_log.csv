@@ -1,106 +1,150 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,49,run,Run,Bengals,2,11,25,24,"{'Bengals': 0, 'Texans': 0}",-1,11
-2,1,14:11,43,pass,Pass Complete,Bengals,1,10,24,39,"{'Bengals': 0, 'Texans': 0}",15,10
-3,1,13:28,40,run,Run,Bengals,2,5,39,44,"{'Bengals': 0, 'Texans': 0}",5,11
-4,1,12:48,42,run,Run,Bengals,3,5,44,44,"{'Bengals': 0, 'Texans': 0}",0,11
-5,1,12:06,41,run,Run,Bengals,4,3,44,46,"{'Bengals': 0, 'Texans': 0}",2,11
-6,1,11:25,5,punt,Punt Touchback,Bengals,1,10,46,20,"{'Bengals': 0, 'Texans': 0}",0,11
-7,1,11:20,49,pass,Pass Complete,Texans,2,9,20,21,"{'Bengals': 0, 'Texans': 0}",1,11
-8,1,10:31,55,pass,Pass Complete,Texans,1,10,21,41,"{'Bengals': 0, 'Texans': 0}",20,11
-9,1,09:36,6,pass,Pass Incomplete,Texans,2,10,41,41,"{'Bengals': 0, 'Texans': 0}",0,10
-10,1,09:30,40,pass,Pass Complete,Texans,1,10,41,53,"{'Bengals': 0, 'Texans': 0}",12,11
-11,1,08:50,32,run,Run,Texans,2,7,53,56,"{'Bengals': 0, 'Texans': 0}",3,11
-12,1,08:18,8,pass,Pass Incomplete,Texans,3,7,56,56,"{'Bengals': 0, 'Texans': 0}",0,11
-13,1,08:10,41,pass,Pass Complete (Big Play),Texans,1,10,56,88,"{'Bengals': 0, 'Texans': 0}",32,11
-14,1,07:29,8,pass,Pass Incomplete,Texans,2,10,88,88,"{'Bengals': 0, 'Texans': 0}",0,10
-15,1,07:21,53,pass,Pass Complete,Texans,3,5,88,93,"{'Bengals': 0, 'Texans': 0}",5,11
-16,1,06:28,34,run,Run,Texans,1,10,93,25,"{'Bengals': 0, 'Texans': 7}",8,11
-17,1,05:54,47,run,Run,Bengals,2,10,25,25,"{'Bengals': 0, 'Texans': 7}",0,11
-18,1,05:07,41,run,Run,Bengals,3,6,25,29,"{'Bengals': 0, 'Texans': 7}",4,10
-19,1,04:26,37,pass,Pass Complete,Bengals,1,10,29,49,"{'Bengals': 0, 'Texans': 7}",20,11
-20,1,03:49,46,pass,Pass Complete,Bengals,1,10,49,60,"{'Bengals': 0, 'Texans': 7}",11,11
-21,1,03:03,45,run,Run Fumble Lost,Bengals,1,10,60,37,"{'Bengals': 0, 'Texans': 7}",3,11
-22,1,02:18,48,run,Run,Texans,2,6,37,41,"{'Bengals': 0, 'Texans': 7}",4,11
-23,1,01:30,39,pass,Pass Complete,Texans,1,10,41,50,"{'Bengals': 0, 'Texans': 7}",9,11
-24,1,00:51,46,run,Run,Texans,2,6,50,54,"{'Bengals': 0, 'Texans': 7}",4,11
-25,1,00:05,8,pass,Pass Incomplete,Texans,3,6,54,54,"{'Bengals': 0, 'Texans': 7}",0,11
-26,2,15:00,42,run,Run,Texans,4,2,54,58,"{'Bengals': 0, 'Texans': 7}",4,11
-27,2,14:18,8,pass,Pass Incomplete,Texans,1,10,58,42,"{'Bengals': 0, 'Texans': 7}",0,11
-28,2,14:10,48,run,Penalty (Offense),Bengals,1,20,42,32,"{'Bengals': 0, 'Texans': 7}",-10,10
-29,2,13:22,50,pass,Sack,Bengals,2,23,32,29,"{'Bengals': 0, 'Texans': 7}",-3,11
-30,2,12:32,48,run,Run,Bengals,3,19,29,33,"{'Bengals': 0, 'Texans': 7}",4,11
-31,2,11:44,55,pass,Pass Complete,Bengals,4,15,33,37,"{'Bengals': 0, 'Texans': 7}",4,10
-32,2,10:49,7,punt,Punt Touchback,Bengals,1,10,37,20,"{'Bengals': 0, 'Texans': 7}",0,11
-33,2,10:42,45,pass,Pass Complete,Texans,2,4,20,26,"{'Bengals': 0, 'Texans': 7}",6,11
-34,2,09:57,44,run,Run,Texans,1,10,26,32,"{'Bengals': 0, 'Texans': 7}",6,12
-35,2,09:13,37,run,Run,Texans,2,7,32,35,"{'Bengals': 0, 'Texans': 7}",3,11
-36,2,08:36,10,pass,Pass Incomplete,Texans,3,7,35,35,"{'Bengals': 0, 'Texans': 7}",0,12
-37,2,08:26,42,run,Run,Texans,4,5,35,37,"{'Bengals': 0, 'Texans': 7}",2,11
-38,2,07:44,7,punt,Punt Touchback,Texans,1,10,37,20,"{'Bengals': 0, 'Texans': 7}",0,11
-39,2,07:37,48,pass,Pass Complete (Big Play),Bengals,1,10,20,60,"{'Bengals': 0, 'Texans': 7}",40,10
-40,2,06:49,44,run,Run,Bengals,2,8,60,62,"{'Bengals': 0, 'Texans': 7}",2,11
-41,2,06:05,46,run,Penalty (Defense),Bengals,2,3,62,67,"{'Bengals': 0, 'Texans': 7}",5,11
-42,2,05:19,42,run,Run,Bengals,1,10,67,76,"{'Bengals': 0, 'Texans': 7}",9,22
-43,2,04:37,37,pass,Pass Complete,Bengals,1,10,76,96,"{'Bengals': 0, 'Texans': 7}",20,10
-44,2,04:00,5,pass,Pass Incomplete,Bengals,2,10,96,96,"{'Bengals': 0, 'Texans': 7}",0,11
-45,2,03:55,41,pass,Pass Complete (Big Play),Bengals,1,10,96,25,"{'Bengals': 7, 'Texans': 7}",20,11
-46,2,03:14,40,pass,Pass Complete,Texans,2,8,25,27,"{'Bengals': 7, 'Texans': 7}",2,11
-47,2,02:34,34,run,Penalty (Defense),Texans,2,3,27,32,"{'Bengals': 7, 'Texans': 7}",5,11
-48,2,02:00,46,run,Run,Texans,1,10,32,38,"{'Bengals': 7, 'Texans': 7}",6,22
-49,2,01:14,35,pass,Pass Complete,Texans,1,10,38,48,"{'Bengals': 7, 'Texans': 7}",10,11
-50,2,00:39,38,pass,Pass Complete,Texans,1,10,48,60,"{'Bengals': 7, 'Texans': 7}",12,11
-51,2,00:01,10,pass,Pass Incomplete,Texans,2,10,60,60,"{'Bengals': 7, 'Texans': 7}",0,10
-52,3,15:00,32,run,Run,Texans,3,2,60,68,"{'Bengals': 7, 'Texans': 7}",8,11
-53,3,14:28,51,pass,Pass Complete,Texans,1,10,68,80,"{'Bengals': 7, 'Texans': 7}",12,11
-54,3,13:37,52,pass,Pass Complete,Texans,2,3,80,87,"{'Bengals': 7, 'Texans': 7}",7,11
-55,3,12:45,42,pass,Pass Complete,Texans,1,10,87,95,"{'Bengals': 7, 'Texans': 7}",8,22
-56,3,12:03,52,pass,Sack,Texans,2,16,95,89,"{'Bengals': 7, 'Texans': 7}",-6,10
-57,3,11:11,5,pass,Pass Incomplete,Texans,3,16,89,89,"{'Bengals': 7, 'Texans': 7}",0,11
-58,3,11:06,34,run,Penalty (Defense),Texans,3,11,89,94,"{'Bengals': 7, 'Texans': 7}",5,11
-59,3,10:32,9,pass,Pass Incomplete,Texans,4,11,94,94,"{'Bengals': 7, 'Texans': 7}",0,11
-60,3,10:23,10,kick,Field Goal Good,Texans,1,10,94,25,"{'Bengals': 7, 'Texans': 10}",0,11
-61,3,10:13,5,pass,Pass Incomplete,Bengals,2,10,25,25,"{'Bengals': 7, 'Texans': 10}",0,11
-62,3,10:08,39,pass,Pass Complete,Bengals,3,4,25,31,"{'Bengals': 7, 'Texans': 10}",6,11
-63,3,09:29,34,run,Run,Bengals,1,10,31,36,"{'Bengals': 7, 'Texans': 10}",5,11
-64,3,08:55,41,pass,Sack,Bengals,2,15,36,31,"{'Bengals': 7, 'Texans': 10}",-5,11
-65,3,08:14,34,run,Run,Bengals,3,5,31,41,"{'Bengals': 7, 'Texans': 10}",10,11
-66,3,07:40,36,pass,Pass Complete,Bengals,1,10,41,52,"{'Bengals': 7, 'Texans': 10}",11,11
-67,3,07:04,9,pass,Pass Incomplete,Bengals,2,10,52,52,"{'Bengals': 7, 'Texans': 10}",0,11
-68,3,06:55,46,pass,Pass Complete,Bengals,3,1,52,61,"{'Bengals': 7, 'Texans': 10}",9,11
-69,3,06:09,39,run,Run,Bengals,1,10,61,66,"{'Bengals': 7, 'Texans': 10}",5,22
-70,3,05:30,35,run,Run,Bengals,2,5,66,71,"{'Bengals': 7, 'Texans': 10}",5,11
-71,3,04:55,53,pass,Pass Complete,Bengals,1,10,71,81,"{'Bengals': 7, 'Texans': 10}",10,11
-72,3,04:02,41,run,Run,Bengals,2,8,81,83,"{'Bengals': 7, 'Texans': 10}",2,10
-73,3,03:21,39,run,Run,Bengals,1,10,83,95,"{'Bengals': 7, 'Texans': 10}",12,11
-74,3,02:42,36,run,Penalty (Defense),Bengals,1,5,95,99,"{'Bengals': 7, 'Texans': 10}",5,11
-75,3,02:06,55,pass,Sack,Bengals,2,14,99,90,"{'Bengals': 7, 'Texans': 10}",-9,11
-76,3,01:11,5,pass,Pass Incomplete,Bengals,3,14,90,90,"{'Bengals': 7, 'Texans': 10}",0,11
-77,3,01:06,42,run,Run,Bengals,4,12,90,92,"{'Bengals': 7, 'Texans': 10}",2,11
-78,3,00:24,10,kick,Field Goal Good,Bengals,1,10,92,25,"{'Bengals': 10, 'Texans': 10}",0,11
-79,3,00:14,48,pass,Pass Complete,Texans,2,3,25,32,"{'Bengals': 10, 'Texans': 10}",7,11
-80,4,15:00,8,pass,Pass Incomplete,Texans,3,3,32,32,"{'Bengals': 10, 'Texans': 10}",0,11
-81,4,14:52,44,pass,Pass Complete,Texans,1,10,32,39,"{'Bengals': 10, 'Texans': 10}",7,22
-82,4,14:08,46,run,Run,Texans,2,2,39,47,"{'Bengals': 10, 'Texans': 10}",8,11
-83,4,13:22,35,run,Run,Texans,1,10,47,51,"{'Bengals': 10, 'Texans': 10}",4,11
-84,4,12:47,48,pass,Pass Complete,Texans,1,10,51,65,"{'Bengals': 10, 'Texans': 10}",14,11
-85,4,11:59,36,pass,Pass Complete,Texans,2,10,65,65,"{'Bengals': 10, 'Texans': 10}",0,11
-86,4,11:23,7,pass,Pass Incomplete,Texans,3,10,65,65,"{'Bengals': 10, 'Texans': 10}",0,11
-87,4,11:16,45,pass,Pass Complete,Texans,1,10,65,79,"{'Bengals': 10, 'Texans': 10}",14,11
-88,4,10:31,9,pass,Pass Incomplete,Texans,2,10,79,79,"{'Bengals': 10, 'Texans': 10}",0,11
-89,4,10:22,40,run,Run,Texans,3,5,79,84,"{'Bengals': 10, 'Texans': 10}",5,10
-90,4,09:42,50,run,Penalty (Offense),Texans,3,15,84,74,"{'Bengals': 10, 'Texans': 10}",-10,11
-91,4,08:52,47,run,Run,Texans,4,13,74,76,"{'Bengals': 10, 'Texans': 10}",2,11
-92,4,08:05,5,kick,Field Goal Good,Texans,1,10,76,25,"{'Bengals': 10, 'Texans': 13}",0,10
-93,4,08:00,50,pass,Sack,Bengals,2,14,25,21,"{'Bengals': 10, 'Texans': 13}",-4,11
-94,4,07:10,9,pass,Pass Incomplete,Bengals,3,14,21,21,"{'Bengals': 10, 'Texans': 13}",0,11
-95,4,07:01,36,pass,Pass Complete,Bengals,4,12,21,23,"{'Bengals': 10, 'Texans': 13}",2,11
-96,4,06:25,10,punt,Punt Touchback,Bengals,1,10,23,20,"{'Bengals': 10, 'Texans': 13}",0,11
-97,4,06:15,51,pass,Pass Complete (Big Play),Texans,1,10,20,56,"{'Bengals': 10, 'Texans': 13}",36,11
-98,4,05:24,55,pass,Pass Complete,Texans,2,4,56,62,"{'Bengals': 10, 'Texans': 13}",6,11
-99,4,04:29,7,pass,Pass Incomplete,Texans,3,4,62,62,"{'Bengals': 10, 'Texans': 13}",0,12
-100,4,04:22,45,pass,Pass Complete (Big Play),Texans,1,10,62,25,"{'Bengals': 10, 'Texans': 20}",40,11
-101,4,03:37,52,pass,Pass Complete,Bengals,2,2,25,33,"{'Bengals': 10, 'Texans': 20}",8,11
-102,4,02:45,48,run,Penalty (Defense),Bengals,2,1,33,38,"{'Bengals': 10, 'Texans': 20}",5,11
-103,4,01:57,42,run,Run,Bengals,1,10,38,44,"{'Bengals': 10, 'Texans': 20}",6,22
-104,4,01:15,50,pass,Pass Complete,Bengals,1,10,44,54,"{'Bengals': 10, 'Texans': 20}",10,10
-105,4,00:25,37,run,Run,Bengals,2,6,54,58,"{'Bengals': 10, 'Texans': 20}",4,11
+2,1,15:00,34,pass,complete,Broncos,1,10,30,34,"{'Broncos': 0, 'Chargers': 0}",4,12
+3,1,14:26,29,pass,complete,Broncos,2,6,34,40,"{'Broncos': 0, 'Chargers': 0}",6,11
+4,1,13:57,5,pass,incomplete,Broncos,1,10,40,40,"{'Broncos': 0, 'Chargers': 0}",0,12
+5,1,13:52,34,pass,complete,Broncos,2,10,40,45,"{'Broncos': 0, 'Chargers': 0}",5,11
+6,1,13:18,36,run,rush,Broncos,3,5,45,47,"{'Broncos': 0, 'Chargers': 0}",2,22
+7,1,12:42,10,punt,downed,Broncos,4,3,47,10,"{'Broncos': 0, 'Chargers': 0}",43,
+8,1,12:32,6,pass,throwaway,Chargers,1,10,10,10,"{'Broncos': 0, 'Chargers': 0}",0,10
+9,1,12:26,6,pass,complete,Chargers,2,10,10,12,"{'Broncos': 0, 'Chargers': 0}",2,10
+10,1,12:20,37,pass,sack,Chargers,3,8,12,7,"{'Broncos': 0, 'Chargers': 0}",-5,10
+11,1,11:43,10,punt,downed,Chargers,4,13,7,59,"{'Broncos': 0, 'Chargers': 0}",42,
+12,1,11:33,7,pass,incomplete,Broncos,1,10,59,59,"{'Broncos': 0, 'Chargers': 0}",0,10
+13,1,11:26,41,pass,complete,Broncos,2,10,59,72,"{'Broncos': 0, 'Chargers': 0}",13,20
+14,1,10:45,41,pass,interception,Broncos,1,10,72,35,"{'Broncos': 0, 'Chargers': 0}",10,10
+15,1,10:04,37,run,rush,Chargers,1,10,35,38,"{'Broncos': 0, 'Chargers': 0}",3,21
+16,1,9:27,42,pass,complete,Chargers,2,7,38,46,"{'Broncos': 0, 'Chargers': 0}",8,12
+18,1,8:45,39,run,rush,Chargers,1,10,46,58,"{'Broncos': 0, 'Chargers': 0}",12,22
+19,1,8:06,31,pass,complete,Chargers,1,10,58,90,"{'Broncos': 0, 'Chargers': 0}",32,10
+20,1,7:35,36,pass,complete,Chargers,1,10,90,90,"{'Broncos': 0, 'Chargers': 6}",10,10
+24,1,6:59,42,run,rush,Broncos,1,10,24,27,"{'Broncos': 0, 'Chargers': 7}",3,21
+25,1,6:17,31,pass,complete,Broncos,2,7,27,35,"{'Broncos': 0, 'Chargers': 7}",8,10
+26,1,5:46,42,run,rush,Broncos,1,10,35,35,"{'Broncos': 0, 'Chargers': 7}",0,20
+27,1,5:04,24,pass,complete,Broncos,2,10,35,43,"{'Broncos': 0, 'Chargers': 7}",8,10
+28,1,4:40,38,run,rush,Broncos,3,2,43,48,"{'Broncos': 0, 'Chargers': 7}",5,21
+29,1,4:02,35,pass,interception,Broncos,1,10,48,54,"{'Broncos': 0, 'Chargers': 7}",12,10
+30,1,3:27,8,pass,complete,Chargers,1,10,54,65,"{'Broncos': 0, 'Chargers': 7}",11,12
+31,1,3:19,7,run,rush,Chargers,1,10,65,68,"{'Broncos': 0, 'Chargers': 7}",3,21
+32,1,3:12,45,pass,sack,Chargers,2,7,68,59,"{'Broncos': 0, 'Chargers': 7}",-9,21
+33,1,2:27,5,pass,incomplete,Chargers,3,16,59,59,"{'Broncos': 0, 'Chargers': 7}",0,12
+34,1,2:22,10,punt,touchback,Chargers,4,16,59,20,"{'Broncos': 0, 'Chargers': 7}",45,
+35,1,2:12,37,run,rush,Broncos,1,10,20,23,"{'Broncos': 0, 'Chargers': 7}",3,21
+36,1,1:35,39,run,rush,Broncos,2,7,23,21,"{'Broncos': 0, 'Chargers': 7}",-2,21
+37,1,0:56,34,run,scramble,Broncos,3,9,21,28,"{'Broncos': 0, 'Chargers': 7}",7,12
+38,1,0:22,10,punt,downed,Broncos,4,2,28,11,"{'Broncos': 0, 'Chargers': 7}",61,
+39,1,0:12,13,penalty,offense_penalty,Chargers,1,10,11,6,"{'Broncos': 0, 'Chargers': 7}",-5,
+40,2,15:00,45,run,rush,Chargers,1,15,6,12,"{'Broncos': 0, 'Chargers': 7}",6,12
+41,2,14:15,35,pass,complete,Chargers,2,9,12,18,"{'Broncos': 0, 'Chargers': 7}",6,10
+42,2,13:40,5,pass,throwaway,Chargers,3,3,18,18,"{'Broncos': 0, 'Chargers': 7}",0,11
+43,2,13:35,10,punt,downed,Chargers,4,3,18,38,"{'Broncos': 0, 'Chargers': 7}",45,
+44,2,13:25,39,run,rush,Broncos,1,10,38,38,"{'Broncos': 0, 'Chargers': 7}",0,12
+45,2,12:46,10,penalty,offense_penalty,Broncos,2,10,38,28,"{'Broncos': 0, 'Chargers': 7}",-10,
+46,2,12:36,7,pass,incomplete,Broncos,2,20,28,28,"{'Broncos': 0, 'Chargers': 7}",0,11
+47,2,12:29,36,pass,complete,Broncos,3,20,28,40,"{'Broncos': 0, 'Chargers': 7}",12,11
+48,2,11:53,10,punt,downed,Broncos,4,8,40,11,"{'Broncos': 0, 'Chargers': 7}",49,
+49,2,11:43,38,pass,complete,Chargers,1,10,11,30,"{'Broncos': 0, 'Chargers': 7}",19,10
+50,2,11:05,46,pass,sack,Chargers,1,10,30,27,"{'Broncos': 0, 'Chargers': 7}",-3,11
+51,2,10:19,6,pass,throwaway,Chargers,2,13,27,27,"{'Broncos': 0, 'Chargers': 7}",0,10
+52,2,10:13,38,pass,complete,Chargers,3,13,27,75,"{'Broncos': 0, 'Chargers': 7}",48,11
+53,2,9:35,6,pass,incomplete,Chargers,1,10,75,75,"{'Broncos': 0, 'Chargers': 7}",0,10
+54,2,9:29,38,pass,interception,Chargers,2,10,75,26,"{'Broncos': 0, 'Chargers': 7}",4,11
+55,2,8:51,36,pass,complete,Broncos,1,10,26,63,"{'Broncos': 0, 'Chargers': 7}",37,20
+56,2,8:15,7,penalty,offense_penalty,Broncos,1,10,63,58,"{'Broncos': 0, 'Chargers': 7}",-5,
+57,2,8:08,40,run,rush,Broncos,1,15,58,64,"{'Broncos': 0, 'Chargers': 7}",6,12
+58,2,7:28,38,pass,complete,Broncos,2,9,64,74,"{'Broncos': 0, 'Chargers': 7}",10,10
+59,2,6:50,8,pass,incomplete,Broncos,1,10,74,74,"{'Broncos': 0, 'Chargers': 7}",0,10
+60,2,6:42,33,pass,fumble,Broncos,2,10,74,31,"{'Broncos': 0, 'Chargers': 7}",-5,10
+61,2,6:09,37,pass,complete,Chargers,1,10,31,47,"{'Broncos': 0, 'Chargers': 7}",16,11
+62,2,5:32,49,run,rush,Chargers,1,10,47,45,"{'Broncos': 0, 'Chargers': 7}",-2,11
+63,2,4:43,43,run,fumble,Chargers,2,12,45,57,"{'Broncos': 0, 'Chargers': 7}",-2,21
+64,2,4:00,30,pass,complete,Broncos,1,10,57,82,"{'Broncos': 0, 'Chargers': 7}",25,20
+65,2,3:30,38,run,rush,Broncos,1,10,82,82,"{'Broncos': 0, 'Chargers': 7}",0,11
+66,2,2:52,42,run,rush,Broncos,2,10,82,87,"{'Broncos': 0, 'Chargers': 7}",5,21
+67,2,2:10,39,pass,interception,Broncos,3,5,87,1,"{'Broncos': 0, 'Chargers': 7}",0,11
+68,2,2:00,43,run,rush,Chargers,1,10,1,-1,"{'Broncos': 0, 'Chargers': 7}",-2,21
+69,2,1:17,6,pass,incomplete,Chargers,2,12,-1,-1,"{'Broncos': 0, 'Chargers': 7}",0,11
+70,2,1:11,7,pass,incomplete,Chargers,3,12,-1,-1,"{'Broncos': 0, 'Chargers': 7}",0,11
+71,2,1:04,10,punt,downed,Chargers,4,12,-1,62,"{'Broncos': 0, 'Chargers': 7}",47,
+72,2,0:54,20,pass,complete,Broncos,1,10,62,65,"{'Broncos': 0, 'Chargers': 7}",3,12
+73,2,0:34,21,pass,interception,Broncos,2,7,65,17,"{'Broncos': 0, 'Chargers': 7}",5,10
+74,2,0:13,40,pass,interception,Chargers,1,10,17,85,"{'Broncos': 0, 'Chargers': 7}",12,11
+76,3,15:00,40,run,rush,Chargers,1,10,30,31,"{'Broncos': 0, 'Chargers': 7}",1,20
+77,3,14:20,39,run,rush,Chargers,2,9,31,37,"{'Broncos': 0, 'Chargers': 7}",6,22
+78,3,13:41,5,pass,incomplete,Chargers,3,3,37,37,"{'Broncos': 0, 'Chargers': 7}",0,12
+79,3,13:36,10,punt,downed,Chargers,4,3,37,19,"{'Broncos': 0, 'Chargers': 7}",51,
+80,3,13:26,43,run,rush,Broncos,1,10,19,22,"{'Broncos': 0, 'Chargers': 7}",3,12
+81,3,12:43,38,run,rush,Broncos,2,7,22,22,"{'Broncos': 0, 'Chargers': 7}",0,12
+82,3,12:05,36,pass,complete,Broncos,3,7,22,34,"{'Broncos': 0, 'Chargers': 7}",12,12
+83,3,11:29,42,run,rush,Broncos,1,10,34,32,"{'Broncos': 0, 'Chargers': 7}",-2,12
+84,3,10:47,39,run,rush,Broncos,2,12,32,35,"{'Broncos': 0, 'Chargers': 7}",3,12
+85,3,10:08,37,pass,complete,Broncos,3,9,35,60,"{'Broncos': 0, 'Chargers': 7}",25,10
+86,3,9:31,10,penalty,offense_penalty,Broncos,1,10,60,50,"{'Broncos': 0, 'Chargers': 7}",-10,
+87,3,9:21,38,run,rush,Broncos,1,20,50,56,"{'Broncos': 0, 'Chargers': 7}",6,12
+88,3,8:43,45,run,rush,Broncos,2,14,56,58,"{'Broncos': 0, 'Chargers': 7}",2,11
+89,3,7:58,36,run,scramble,Broncos,3,12,58,63,"{'Broncos': 0, 'Chargers': 7}",5,11
+90,3,7:22,5,kick,good,Broncos,4,7,63,63,"{'Broncos': 3, 'Chargers': 7}",54,
+92,3,7:17,5,pass,incomplete,Chargers,1,10,30,30,"{'Broncos': 3, 'Chargers': 7}",0,11
+93,3,7:12,7,pass,incomplete,Chargers,2,10,30,30,"{'Broncos': 3, 'Chargers': 7}",0,21
+94,3,7:05,43,run,rush,Chargers,3,10,30,41,"{'Broncos': 3, 'Chargers': 7}",11,12
+95,3,6:22,38,pass,sack,Chargers,1,10,41,34,"{'Broncos': 3, 'Chargers': 7}",-7,11
+96,3,5:44,42,run,rush,Chargers,2,17,34,40,"{'Broncos': 3, 'Chargers': 7}",6,11
+97,3,5:02,8,pass,incomplete,Chargers,3,11,40,40,"{'Broncos': 3, 'Chargers': 7}",0,10
+98,3,4:54,10,punt,downed,Chargers,4,11,40,16,"{'Broncos': 3, 'Chargers': 7}",45,
+99,3,4:44,5,pass,incomplete,Broncos,1,10,16,16,"{'Broncos': 3, 'Chargers': 7}",0,11
+100,3,4:39,44,pass,complete,Broncos,2,10,16,23,"{'Broncos': 3, 'Chargers': 7}",7,11
+101,3,3:55,8,pass,incomplete,Broncos,3,3,23,23,"{'Broncos': 3, 'Chargers': 7}",0,11
+102,3,3:47,10,punt,downed,Broncos,4,3,23,27,"{'Broncos': 3, 'Chargers': 7}",50,
+103,3,3:37,38,run,rush,Chargers,1,10,27,25,"{'Broncos': 3, 'Chargers': 7}",-2,11
+104,3,2:59,33,pass,complete,Chargers,2,12,25,30,"{'Broncos': 3, 'Chargers': 7}",5,10
+105,3,2:26,40,pass,complete,Chargers,3,7,30,36,"{'Broncos': 3, 'Chargers': 7}",6,10
+106,3,1:46,7,run,rush,Chargers,4,1,36,66,"{'Broncos': 3, 'Chargers': 7}",-2,22
+107,3,1:39,8,pass,incomplete,Broncos,1,10,66,66,"{'Broncos': 3, 'Chargers': 7}",0,11
+108,3,1:31,37,pass,complete,Broncos,2,10,66,69,"{'Broncos': 3, 'Chargers': 7}",3,12
+109,3,0:54,41,run,rush,Broncos,3,7,69,71,"{'Broncos': 3, 'Chargers': 7}",2,12
+110,3,0:13,5,kick,good,Broncos,4,5,71,71,"{'Broncos': 6, 'Chargers': 7}",46,
+112,3,0:08,42,run,rush,Chargers,1,10,30,35,"{'Broncos': 6, 'Chargers': 7}",5,12
+113,4,15:00,37,pass,sack,Chargers,2,5,35,28,"{'Broncos': 6, 'Chargers': 7}",-7,11
+114,4,14:23,37,pass,complete,Chargers,3,12,28,40,"{'Broncos': 6, 'Chargers': 7}",12,11
+115,4,13:46,35,pass,interception,Chargers,1,10,40,61,"{'Broncos': 6, 'Chargers': 7}",11,10
+116,4,13:11,8,pass,incomplete,Broncos,1,10,61,61,"{'Broncos': 6, 'Chargers': 7}",0,10
+117,4,13:03,7,pass,incomplete,Broncos,2,10,61,61,"{'Broncos': 6, 'Chargers': 7}",0,10
+118,4,12:56,34,pass,interception,Broncos,3,10,61,30,"{'Broncos': 6, 'Chargers': 7}",1,10
+119,4,12:22,35,pass,complete,Chargers,1,10,30,42,"{'Broncos': 6, 'Chargers': 7}",12,11
+120,4,11:47,43,run,rush,Chargers,1,10,42,53,"{'Broncos': 6, 'Chargers': 7}",11,21
+121,4,11:04,38,pass,complete,Chargers,1,10,53,54,"{'Broncos': 6, 'Chargers': 7}",1,11
+122,4,10:26,8,pass,incomplete,Chargers,2,9,54,54,"{'Broncos': 6, 'Chargers': 7}",0,20
+123,4,10:18,8,pass,incomplete,Chargers,3,9,54,54,"{'Broncos': 6, 'Chargers': 7}",0,10
+124,4,10:10,10,punt,downed,Chargers,4,9,54,11,"{'Broncos': 6, 'Chargers': 7}",43,
+125,4,10:00,34,run,rush,Broncos,1,10,11,9,"{'Broncos': 6, 'Chargers': 7}",-2,12
+126,4,9:26,7,pass,incomplete,Broncos,2,12,9,9,"{'Broncos': 6, 'Chargers': 7}",0,11
+127,4,9:19,39,run,rush,Broncos,3,12,9,8,"{'Broncos': 6, 'Chargers': 7}",-1,11
+128,4,8:40,10,punt,downed,Broncos,4,13,8,37,"{'Broncos': 6, 'Chargers': 7}",55,
+129,4,8:30,8,run,rush,Chargers,1,10,37,43,"{'Broncos': 6, 'Chargers': 7}",6,12
+130,4,8:22,7,pass,incomplete,Chargers,2,4,43,43,"{'Broncos': 6, 'Chargers': 7}",0,11
+131,4,8:15,39,pass,complete,Chargers,3,4,43,45,"{'Broncos': 6, 'Chargers': 7}",2,11
+132,4,7:36,33,run,rush,Chargers,4,2,45,54,"{'Broncos': 6, 'Chargers': 7}",1,22
+133,4,7:03,6,penalty,offense_penalty,Broncos,1,10,54,44,"{'Broncos': 6, 'Chargers': 7}",-10,
+134,4,6:57,37,pass,complete,Broncos,1,20,44,45,"{'Broncos': 6, 'Chargers': 7}",1,11
+135,4,6:20,5,run,rush,Broncos,2,19,45,54,"{'Broncos': 6, 'Chargers': 7}",9,11
+136,4,6:15,6,penalty,offense_penalty,Broncos,3,10,54,49,"{'Broncos': 6, 'Chargers': 7}",-5,
+137,4,6:09,30,pass,complete,Broncos,3,15,49,59,"{'Broncos': 6, 'Chargers': 7}",10,11
+138,4,5:39,10,punt,touchback,Broncos,4,5,59,20,"{'Broncos': 6, 'Chargers': 7}",51,
+139,4,5:29,32,pass,complete,Chargers,1,10,20,28,"{'Broncos': 6, 'Chargers': 7}",8,11
+140,4,4:57,45,run,rush,Chargers,2,2,28,33,"{'Broncos': 6, 'Chargers': 7}",5,22
+141,4,4:12,32,pass,complete,Chargers,1,10,33,44,"{'Broncos': 6, 'Chargers': 7}",11,11
+143,4,4:06,6,pass,incomplete,Chargers,1,10,44,44,"{'Broncos': 6, 'Chargers': 7}",0,11
+144,4,4:00,41,run,rush,Chargers,2,10,44,46,"{'Broncos': 6, 'Chargers': 7}",2,11
+145,4,3:19,31,pass,complete,Chargers,3,8,46,47,"{'Broncos': 6, 'Chargers': 7}",1,11
+147,4,3:13,10,punt,downed,Chargers,4,7,47,9,"{'Broncos': 6, 'Chargers': 7}",49,
+148,4,3:03,7,run,rush,Broncos,1,10,9,10,"{'Broncos': 6, 'Chargers': 7}",1,12
+149,4,2:56,6,pass,incomplete,Broncos,2,9,10,10,"{'Broncos': 6, 'Chargers': 7}",0,10
+150,4,2:50,8,pass,complete,Broncos,3,9,10,14,"{'Broncos': 6, 'Chargers': 7}",4,10
+151,4,2:42,10,punt,downed,Broncos,4,5,14,46,"{'Broncos': 6, 'Chargers': 7}",48,
+152,4,2:32,5,pass,incomplete,Chargers,1,10,46,46,"{'Broncos': 6, 'Chargers': 7}",0,10
+153,4,2:27,7,pass,incomplete,Chargers,2,10,46,46,"{'Broncos': 6, 'Chargers': 7}",0,11
+154,4,2:20,5,pass,incomplete,Chargers,3,10,46,46,"{'Broncos': 6, 'Chargers': 7}",0,11
+155,4,2:15,10,punt,touchback,Chargers,4,10,46,20,"{'Broncos': 6, 'Chargers': 7}",54,
+156,4,2:05,23,pass,fumble,Broncos,1,10,20,87,"{'Broncos': 6, 'Chargers': 7}",-7,20
+157,4,2:00,40,kneel,kneel,Chargers,1,10,87,86,"{'Broncos': 6, 'Chargers': 7}",-1,
+158,4,1:20,40,kneel,kneel,Chargers,2,11,86,85,"{'Broncos': 6, 'Chargers': 7}",-1,
+159,4,0:40,40,kneel,kneel,Chargers,3,12,85,84,"{'Broncos': 6, 'Chargers': 7}",-1,

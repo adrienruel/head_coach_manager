@@ -74,7 +74,9 @@ def physio_fields(c):
 
 def scout_fields(c):
     """Champs d'un scout pour l'interface : notes d'évaluation par poste et du potentiel."""
-    return {"kind": "scout", "evals": {p: int(c["eval_" + p]) for p in SP.POSITIONS}, "eval_potential": int(c["eval_potential"])}
+    return {"kind": "scout", "evals": {p: int(c["eval_" + p]) for p in SP.POSITIONS}, "eval_potential": int(c["eval_potential"]),
+            "specialty": c.get("specialty") if isinstance(c.get("specialty"), str) else None,
+            "ceilings": {p: int(c["pot_eval_" + p]) for p in SP.POSITIONS} if "pot_eval_QB" in c and not pd.isna(c["pot_eval_QB"]) else None}
 
 
 def _records(coaches):
@@ -178,6 +180,14 @@ def fill_vacancies(year, teams, rng, roles=None):
     return hires
 
 
+def _team_needs():
+    """{équipe: {poste: libellé du besoin}} d'après Teams/team_needs.csv ({} sans fichier)."""
+    if not os.path.exists("Teams/team_needs.csv"):
+        return {}
+    df = pd.read_csv("Teams/team_needs.csv", index_col=0)
+    return {t: {p: df.loc[t, p] for p in df.columns if p != "Team"} for t in df.index}
+
+
 def run_round(year, round_no, ai_teams, user_offers=(), rng=None):
     """
     Joue un tour : offres de l'IA + vos offres, choix des coachs, mise à jour de team_coaches. Le tour se rejoue (passes) tant que
@@ -195,11 +205,12 @@ def run_round(year, round_no, ai_teams, user_offers=(), rng=None):
         ap = appeals(year)
         budget = M.staff_budget(year)
         offers = list(user_offers) if pass_no == 0 else []
+        needs_all = _team_needs()
         for team in ai_teams:
             staff = staffs.setdefault(team, {})
             roles = [r for r in CM.ROUND_ROLES[round_no] if r not in staff]
             if roles:
-                offers += CM.ai_offers(team, roles, pool, staff, records, payrolls.get(team, 0.0), budget, ap.get(team, 0.5), year, round_no, rng)
+                offers += CM.ai_offers(team, roles, pool, staff, records, payrolls.get(team, 0.0), budget, ap.get(team, 0.5), year, round_no, rng, needs_all.get(team))
         if not offers:
             break
         hires, report = CM.resolve_round(offers, records, staffs, payrolls, budget, ap, round_no, year)

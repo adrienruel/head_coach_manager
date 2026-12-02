@@ -1,109 +1,183 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,35,pass,Pass Complete,Saints,2,4,25,31,"{'Saints': 0, 'Falcons': 0}",6,10
-2,1,14:25,42,run,Run,Saints,3,1,31,34,"{'Saints': 0, 'Falcons': 0}",3,12
-3,1,13:43,40,pass,Pass Complete,Saints,1,10,34,47,"{'Saints': 0, 'Falcons': 0}",13,12
-4,1,13:03,40,run,Run,Saints,2,6,47,51,"{'Saints': 0, 'Falcons': 0}",4,10
-5,1,12:23,30,run,Run,Saints,1,10,51,57,"{'Saints': 0, 'Falcons': 0}",6,11
-6,1,11:53,36,run,Run,Saints,2,8,57,59,"{'Saints': 0, 'Falcons': 0}",2,11
-7,1,11:17,5,pass,Pass Incomplete,Saints,3,8,59,59,"{'Saints': 0, 'Falcons': 0}",0,11
-8,1,11:12,33,run,Run,Saints,4,4,59,63,"{'Saints': 0, 'Falcons': 0}",4,11
-9,1,10:39,10,kick,Field Goal Good,Saints,1,10,63,25,"{'Saints': 3, 'Falcons': 0}",0,11
-10,1,10:29,5,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Saints': 3, 'Falcons': 0}",0,11
-11,1,10:24,32,run,Run,Falcons,1,10,25,36,"{'Saints': 3, 'Falcons': 0}",11,11
-12,1,09:52,50,pass,Pass Complete,Falcons,2,8,36,38,"{'Saints': 3, 'Falcons': 0}",2,11
-13,1,09:02,43,pass,Pass Complete,Falcons,3,1,38,45,"{'Saints': 3, 'Falcons': 0}",7,11
-14,1,08:19,38,run,Run,Falcons,1,10,45,46,"{'Saints': 3, 'Falcons': 0}",1,11
-15,1,07:41,42,pass,Pass Complete,Falcons,2,1,46,55,"{'Saints': 3, 'Falcons': 0}",9,10
-16,1,06:59,30,run,Run,Falcons,1,10,55,59,"{'Saints': 3, 'Falcons': 0}",4,12
-17,1,06:29,51,pass,Pass Complete,Falcons,1,10,59,70,"{'Saints': 3, 'Falcons': 0}",11,10
-18,1,05:38,34,run,Run,Falcons,2,10,70,70,"{'Saints': 3, 'Falcons': 0}",0,11
-19,1,05:04,35,run,Run,Falcons,3,9,70,71,"{'Saints': 3, 'Falcons': 0}",1,11
-20,1,04:29,38,run,Penalty (Offense),Falcons,3,19,71,61,"{'Saints': 3, 'Falcons': 0}",-10,11
-21,1,03:51,7,pass,Pass Incomplete,Falcons,4,19,61,61,"{'Saints': 3, 'Falcons': 0}",0,11
-22,1,03:44,10,kick,Field Goal Good,Falcons,1,10,61,25,"{'Saints': 3, 'Falcons': 3}",0,11
-23,1,03:34,52,pass,Pass Complete,Saints,2,6,25,29,"{'Saints': 3, 'Falcons': 3}",4,11
-24,1,02:42,8,pass,Penalty (Defense),Saints,2,1,29,34,"{'Saints': 3, 'Falcons': 3}",5,11
-25,1,02:34,44,run,Run,Saints,1,10,34,36,"{'Saints': 3, 'Falcons': 3}",2,12
-26,1,01:50,47,run,Run,Saints,2,4,36,42,"{'Saints': 3, 'Falcons': 3}",6,11
-27,1,01:03,53,pass,Pass Complete,Saints,1,10,42,54,"{'Saints': 3, 'Falcons': 3}",12,11
-28,1,00:10,35,run,Run,Saints,2,2,54,62,"{'Saints': 3, 'Falcons': 3}",8,10
-29,2,15:00,10,pass,Pass Incomplete,Saints,3,2,62,62,"{'Saints': 3, 'Falcons': 3}",0,12
-30,2,14:50,39,run,Run,Saints,1,10,62,70,"{'Saints': 3, 'Falcons': 3}",8,11
-31,2,14:11,39,pass,Pass Complete,Saints,1,10,70,80,"{'Saints': 3, 'Falcons': 3}",10,10
-32,2,13:32,38,pass,Pass Complete,Saints,2,8,80,82,"{'Saints': 3, 'Falcons': 3}",2,10
-33,2,12:54,38,run,Run,Saints,3,4,82,86,"{'Saints': 3, 'Falcons': 3}",4,11
-34,2,12:16,50,run,Penalty (Defense),Saints,3,1,86,91,"{'Saints': 3, 'Falcons': 3}",5,11
-35,2,11:26,5,pass,Pass Incomplete,Saints,4,1,91,91,"{'Saints': 3, 'Falcons': 3}",0,11
-36,2,11:21,45,run,Run,Saints,1,10,91,95,"{'Saints': 3, 'Falcons': 3}",4,11
-37,2,10:36,6,pass,Penalty (Defense),Saints,1,5,95,99,"{'Saints': 3, 'Falcons': 3}",5,10
-38,2,10:30,36,pass,Pass Complete,Saints,1,10,99,25,"{'Saints': 10, 'Falcons': 3}",8,11
-39,2,09:54,9,pass,Penalty (Defense),Falcons,1,5,25,30,"{'Saints': 10, 'Falcons': 3}",5,10
-40,2,09:45,45,run,Run,Falcons,1,10,30,42,"{'Saints': 10, 'Falcons': 3}",12,11
-41,2,09:00,38,run,Run Fumble Lost,Falcons,1,10,42,54,"{'Saints': 10, 'Falcons': 3}",4,11
-42,2,08:22,7,pass,Pass Incomplete,Saints,2,10,54,54,"{'Saints': 10, 'Falcons': 3}",0,11
-43,2,08:15,50,run,Run,Saints,3,1,54,63,"{'Saints': 10, 'Falcons': 3}",9,11
-44,2,07:25,30,run,Run,Saints,1,10,63,66,"{'Saints': 10, 'Falcons': 3}",3,11
-45,2,06:55,46,pass,Pass Complete,Saints,2,4,66,72,"{'Saints': 10, 'Falcons': 3}",6,11
-46,2,06:09,37,pass,Pass Complete (Big Play),Saints,1,10,72,25,"{'Saints': 17, 'Falcons': 3}",38,11
-47,2,05:32,9,pass,Pass Incomplete,Falcons,2,10,25,25,"{'Saints': 17, 'Falcons': 3}",0,11
-48,2,05:23,37,run,Run,Falcons,3,7,25,28,"{'Saints': 17, 'Falcons': 3}",3,10
-49,2,04:46,52,pass,Sack,Falcons,4,15,28,20,"{'Saints': 17, 'Falcons': 3}",-8,11
-50,2,03:54,6,punt,Punt Touchback,Falcons,1,10,20,20,"{'Saints': 17, 'Falcons': 3}",0,11
-51,2,03:48,40,pass,Pass Complete,Saints,2,4,20,26,"{'Saints': 17, 'Falcons': 3}",6,11
-52,2,03:08,34,run,Run,Saints,3,1,26,29,"{'Saints': 17, 'Falcons': 3}",3,12
-53,2,02:34,40,run,Run,Saints,4,2,29,28,"{'Saints': 17, 'Falcons': 3}",-1,12
-54,2,01:54,48,pass,Pass Complete,Saints,1,10,28,38,"{'Saints': 17, 'Falcons': 3}",10,12
-55,2,01:06,9,pass,Pass Incomplete,Saints,2,10,38,38,"{'Saints': 17, 'Falcons': 3}",0,11
-56,2,00:57,43,run,Run,Saints,3,11,38,37,"{'Saints': 17, 'Falcons': 3}",-1,11
-57,2,00:14,33,run,Run,Saints,4,6,37,42,"{'Saints': 17, 'Falcons': 3}",5,10
-58,3,15:00,5,punt,Punt Touchback,Saints,1,10,42,20,"{'Saints': 17, 'Falcons': 3}",0,11
-59,3,14:55,45,run,Run,Falcons,2,7,20,23,"{'Saints': 17, 'Falcons': 3}",3,11
-60,3,14:10,39,run,Run,Falcons,3,5,23,25,"{'Saints': 17, 'Falcons': 3}",2,11
-61,3,13:31,10,pass,Pass Incomplete,Falcons,4,5,25,25,"{'Saints': 17, 'Falcons': 3}",0,11
-62,3,13:21,9,punt,Punt Touchback,Falcons,1,10,25,20,"{'Saints': 17, 'Falcons': 3}",0,12
-63,3,13:12,45,run,Penalty (Offense),Saints,1,20,20,10,"{'Saints': 17, 'Falcons': 3}",-10,11
-64,3,12:27,37,run,Run,Saints,2,11,10,19,"{'Saints': 17, 'Falcons': 3}",9,11
-65,3,11:50,35,pass,Pass Complete,Saints,3,1,19,29,"{'Saints': 17, 'Falcons': 3}",10,11
-66,3,11:15,50,run,Run,Saints,1,10,29,42,"{'Saints': 17, 'Falcons': 3}",13,22
-67,3,10:25,35,pass,Pass Complete,Saints,1,10,42,55,"{'Saints': 17, 'Falcons': 3}",13,11
-68,3,09:50,42,run,Run,Saints,2,5,55,60,"{'Saints': 17, 'Falcons': 3}",5,10
-69,3,09:08,5,pass,Pass Incomplete,Saints,3,5,60,60,"{'Saints': 17, 'Falcons': 3}",0,12
-70,3,09:03,49,run,Run,Saints,1,10,60,65,"{'Saints': 17, 'Falcons': 3}",5,11
-71,3,08:14,47,pass,Pass Complete,Saints,2,1,65,74,"{'Saints': 17, 'Falcons': 3}",9,10
-72,3,07:27,45,pass,Pass Complete,Saints,3,1,74,74,"{'Saints': 17, 'Falcons': 3}",0,22
-73,3,06:42,40,run,Run,Saints,1,10,74,83,"{'Saints': 17, 'Falcons': 3}",9,22
-74,3,06:02,46,pass,Pass Complete,Saints,1,10,83,25,"{'Saints': 24, 'Falcons': 3}",18,11
-75,3,05:16,39,run,Run,Falcons,2,5,25,30,"{'Saints': 24, 'Falcons': 3}",5,10
-76,3,04:37,39,pass,Pass Complete,Falcons,1,10,30,52,"{'Saints': 24, 'Falcons': 3}",22,11
-77,3,03:58,38,pass,Pass Complete,Falcons,2,5,52,57,"{'Saints': 24, 'Falcons': 3}",5,11
-78,3,03:20,45,run,Run,Falcons,3,2,57,60,"{'Saints': 24, 'Falcons': 3}",3,11
-79,3,02:35,7,pass,Pass Incomplete,Falcons,4,2,60,60,"{'Saints': 24, 'Falcons': 3}",0,12
-80,3,02:28,32,run,Run,Falcons,1,10,60,68,"{'Saints': 24, 'Falcons': 3}",8,11
-81,3,01:56,41,run,Run,Falcons,1,10,68,78,"{'Saints': 24, 'Falcons': 3}",10,11
-82,3,01:15,41,pass,Pass Complete,Falcons,1,10,78,90,"{'Saints': 24, 'Falcons': 3}",12,11
-83,3,00:34,52,pass,Pass Complete,Falcons,1,10,90,25,"{'Saints': 24, 'Falcons': 10}",11,11
-84,4,15:00,10,pass,Pass Incomplete,Saints,2,10,25,25,"{'Saints': 24, 'Falcons': 10}",0,10
-85,4,14:50,41,pass,Pass Complete (Big Play),Saints,1,10,25,69,"{'Saints': 24, 'Falcons': 10}",44,11
-86,4,14:09,33,run,Run,Saints,2,6,69,73,"{'Saints': 24, 'Falcons': 10}",4,11
-87,4,13:36,46,pass,Pass Complete,Saints,1,10,73,88,"{'Saints': 24, 'Falcons': 10}",15,11
-88,4,12:50,36,run,Run,Saints,2,10,88,88,"{'Saints': 24, 'Falcons': 10}",0,11
-89,4,12:14,41,run,Run,Saints,3,9,88,89,"{'Saints': 24, 'Falcons': 10}",1,11
-90,4,11:33,48,run,Run,Saints,4,2,89,96,"{'Saints': 24, 'Falcons': 10}",7,11
-91,4,10:45,55,pass,Sack,Saints,1,10,96,9,"{'Saints': 24, 'Falcons': 10}",-5,11
-92,4,09:50,6,pass,Pass Incomplete,Falcons,2,10,9,9,"{'Saints': 24, 'Falcons': 10}",0,10
-93,4,09:44,44,pass,Pass Complete,Falcons,1,10,9,22,"{'Saints': 24, 'Falcons': 10}",13,10
-94,4,09:00,49,run,Run,Falcons,1,10,22,35,"{'Saints': 24, 'Falcons': 10}",13,10
-95,4,08:11,33,run,Run,Falcons,2,5,35,40,"{'Saints': 24, 'Falcons': 10}",5,10
-96,4,07:38,9,pass,Pass Incomplete,Falcons,3,5,40,40,"{'Saints': 24, 'Falcons': 10}",0,11
-97,4,07:29,36,run,Run,Falcons,1,10,40,46,"{'Saints': 24, 'Falcons': 10}",6,11
-98,4,06:53,36,run,Run,Falcons,2,5,46,51,"{'Saints': 24, 'Falcons': 10}",5,11
-99,4,06:17,52,pass,Pass Complete,Falcons,1,10,51,60,"{'Saints': 24, 'Falcons': 10}",9,11
-100,4,05:25,52,pass,Pass Complete (Big Play),Falcons,1,10,60,87,"{'Saints': 24, 'Falcons': 10}",27,11
-101,4,04:33,48,pass,Pass Complete,Falcons,2,1,87,96,"{'Saints': 24, 'Falcons': 10}",9,10
-102,4,03:45,47,pass,Pass Complete,Falcons,1,10,96,25,"{'Saints': 24, 'Falcons': 17}",7,11
-103,4,02:58,45,run,Run,Saints,2,4,25,31,"{'Saints': 24, 'Falcons': 17}",6,10
-104,4,02:13,35,run,Run,Saints,1,10,31,36,"{'Saints': 24, 'Falcons': 17}",5,12
-105,4,01:38,49,pass,Pass Complete,Saints,1,10,36,49,"{'Saints': 24, 'Falcons': 17}",13,11
-106,4,00:49,5,pass,Pass Incomplete,Saints,2,10,49,49,"{'Saints': 24, 'Falcons': 17}",0,11
-107,4,00:44,39,run,Run,Saints,3,8,49,51,"{'Saints': 24, 'Falcons': 17}",2,11
-108,4,00:05,31,run,Run,Saints,4,6,51,53,"{'Saints': 24, 'Falcons': 17}",2,12
+2,1,15:00,5,pass,incomplete,Bills,1,10,30,30,"{'Bills': 0, 'Texans': 0}",0,11
+3,1,14:55,35,pass,complete,Bills,2,10,30,33,"{'Bills': 0, 'Texans': 0}",3,11
+4,1,14:20,7,pass,incomplete,Bills,3,7,33,33,"{'Bills': 0, 'Texans': 0}",0,11
+5,1,14:13,10,punt,downed,Bills,4,7,33,31,"{'Bills': 0, 'Texans': 0}",50,
+6,1,14:03,40,run,rush,Texans,1,10,31,38,"{'Bills': 0, 'Texans': 0}",7,12
+7,1,13:23,41,run,rush,Texans,2,3,38,42,"{'Bills': 0, 'Texans': 0}",4,20
+8,1,12:42,47,run,rush,Texans,1,10,42,46,"{'Bills': 0, 'Texans': 0}",4,11
+9,1,11:55,37,run,rush,Texans,2,6,46,52,"{'Bills': 0, 'Texans': 0}",6,20
+10,1,11:18,24,pass,complete,Texans,1,10,52,64,"{'Bills': 0, 'Texans': 0}",12,11
+11,1,10:54,32,run,rush,Texans,1,10,64,71,"{'Bills': 0, 'Texans': 0}",7,13
+12,1,10:22,32,pass,complete,Texans,2,3,71,73,"{'Bills': 0, 'Texans': 0}",2,11
+13,1,9:50,38,run,rush,Texans,3,1,73,76,"{'Bills': 0, 'Texans': 0}",3,22
+14,1,9:12,34,pass,complete,Texans,1,10,76,84,"{'Bills': 0, 'Texans': 0}",8,11
+15,1,8:38,31,pass,complete,Texans,2,2,84,92,"{'Bills': 0, 'Texans': 0}",8,12
+16,1,8:07,36,pass,complete,Texans,1,8,92,94,"{'Bills': 0, 'Texans': 0}",2,10
+17,1,7:31,41,run,rush,Texans,2,6,94,94,"{'Bills': 0, 'Texans': 6}",6,11
+20,1,6:50,38,run,rush,Bills,1,10,24,32,"{'Bills': 0, 'Texans': 7}",8,21
+21,1,6:12,39,run,rush,Bills,2,2,32,37,"{'Bills': 0, 'Texans': 7}",5,21
+22,1,5:33,36,run,rush,Bills,1,10,37,40,"{'Bills': 0, 'Texans': 7}",3,11
+23,1,4:57,32,pass,complete,Bills,2,7,40,52,"{'Bills': 0, 'Texans': 7}",12,11
+24,1,4:25,7,pass,incomplete,Bills,1,10,52,52,"{'Bills': 0, 'Texans': 7}",0,10
+25,1,4:18,39,run,rush,Bills,2,10,52,58,"{'Bills': 0, 'Texans': 7}",6,11
+26,1,3:39,36,pass,complete,Bills,3,4,58,71,"{'Bills': 0, 'Texans': 7}",13,12
+27,1,3:03,8,penalty,offense_penalty,Bills,1,10,71,61,"{'Bills': 0, 'Texans': 7}",-10,
+28,1,2:55,36,run,rush,Bills,1,20,61,63,"{'Bills': 0, 'Texans': 7}",2,11
+29,1,2:19,40,run,rush,Bills,2,18,63,66,"{'Bills': 0, 'Texans': 7}",3,11
+30,1,1:39,5,pass,throwaway,Bills,3,15,66,66,"{'Bills': 0, 'Texans': 7}",0,11
+31,1,1:34,5,kick,good,Bills,4,15,66,66,"{'Bills': 3, 'Texans': 7}",51,
+33,1,1:29,7,pass,incomplete,Texans,1,10,30,30,"{'Bills': 3, 'Texans': 7}",0,10
+34,1,1:22,46,run,fumble,Texans,2,10,30,59,"{'Bills': 3, 'Texans': 7}",11,11
+35,1,0:36,46,pass,complete,Bills,1,10,59,64,"{'Bills': 3, 'Texans': 7}",5,10
+36,2,15:00,37,run,rush,Bills,2,5,64,67,"{'Bills': 3, 'Texans': 7}",3,22
+37,2,14:23,41,pass,complete,Bills,3,2,67,77,"{'Bills': 3, 'Texans': 7}",10,11
+38,2,13:42,5,run,rush,Bills,1,10,77,75,"{'Bills': 3, 'Texans': 7}",-2,21
+39,2,13:37,6,penalty,offense_penalty,Bills,2,12,75,70,"{'Bills': 3, 'Texans': 7}",-5,
+40,2,13:31,6,penalty,defense_penalty,Bills,2,17,70,75,"{'Bills': 3, 'Texans': 7}",5,
+41,2,13:25,12,penalty,offense_penalty,Bills,2,12,75,65,"{'Bills': 3, 'Texans': 7}",-10,
+42,2,13:13,8,pass,incomplete,Bills,2,22,65,65,"{'Bills': 3, 'Texans': 7}",0,11
+43,2,13:05,6,pass,incomplete,Bills,3,22,65,65,"{'Bills': 3, 'Texans': 7}",0,11
+44,2,12:59,5,kick,good,Bills,4,22,65,65,"{'Bills': 6, 'Texans': 7}",52,
+46,2,12:54,7,penalty,defense_penalty,Texans,1,10,30,35,"{'Bills': 6, 'Texans': 7}",5,
+47,2,12:47,30,run,rush,Texans,1,5,35,39,"{'Bills': 6, 'Texans': 7}",4,11
+48,2,12:17,41,run,rush,Texans,2,1,39,43,"{'Bills': 6, 'Texans': 7}",4,13
+49,2,11:36,31,pass,complete,Texans,1,10,43,54,"{'Bills': 6, 'Texans': 7}",11,11
+50,2,11:05,39,run,rush,Texans,1,10,54,57,"{'Bills': 6, 'Texans': 7}",3,12
+51,2,10:26,6,penalty,offense_penalty,Texans,2,7,57,47,"{'Bills': 6, 'Texans': 7}",-10,
+52,2,10:20,30,pass,complete,Texans,2,17,47,54,"{'Bills': 6, 'Texans': 7}",7,10
+53,2,9:50,33,pass,complete,Texans,3,10,54,65,"{'Bills': 6, 'Texans': 7}",11,11
+54,2,9:17,8,pass,incomplete,Texans,1,10,65,65,"{'Bills': 6, 'Texans': 7}",0,11
+55,2,9:09,43,run,rush,Texans,2,10,65,69,"{'Bills': 6, 'Texans': 7}",4,11
+56,2,8:26,7,pass,incomplete,Texans,3,6,69,69,"{'Bills': 6, 'Texans': 7}",0,12
+57,2,8:19,5,kick,good,Texans,4,6,69,69,"{'Bills': 6, 'Texans': 10}",48,
+59,2,8:14,7,run,rush,Bills,1,10,30,34,"{'Bills': 6, 'Texans': 10}",4,11
+61,2,8:07,34,pass,complete,Bills,2,6,34,46,"{'Bills': 6, 'Texans': 10}",12,11
+62,2,7:33,35,pass,complete,Bills,1,10,46,61,"{'Bills': 6, 'Texans': 10}",15,10
+63,2,6:58,40,run,rush,Bills,1,10,61,61,"{'Bills': 6, 'Texans': 10}",0,11
+64,2,6:18,32,pass,complete,Bills,2,10,61,70,"{'Bills': 6, 'Texans': 10}",9,10
+65,2,5:46,40,run,rush,Bills,3,1,70,70,"{'Bills': 6, 'Texans': 10}",0,21
+66,2,5:06,5,kick,good,Bills,4,1,70,70,"{'Bills': 9, 'Texans': 10}",47,
+68,2,5:01,47,run,rush,Texans,1,10,20,33,"{'Bills': 9, 'Texans': 10}",13,11
+69,2,4:14,42,run,rush,Texans,1,10,33,35,"{'Bills': 9, 'Texans': 10}",2,21
+70,2,3:32,42,run,rush,Texans,2,8,35,37,"{'Bills': 9, 'Texans': 10}",2,11
+71,2,2:50,5,pass,incomplete,Texans,3,6,37,37,"{'Bills': 9, 'Texans': 10}",0,21
+72,2,2:45,10,punt,downed,Texans,4,6,37,17,"{'Bills': 9, 'Texans': 10}",49,
+73,2,2:35,6,penalty,defense_penalty,Bills,1,10,17,27,"{'Bills': 9, 'Texans': 10}",10,
+74,2,2:29,38,run,rush,Bills,1,10,27,31,"{'Bills': 9, 'Texans': 10}",4,12
+75,2,2:00,42,pass,sack,Bills,2,6,31,19,"{'Bills': 9, 'Texans': 10}",-12,10
+76,2,1:18,18,pass,complete,Bills,3,18,19,34,"{'Bills': 9, 'Texans': 10}",15,10
+77,2,1:00,10,punt,downed,Bills,4,3,34,24,"{'Bills': 9, 'Texans': 10}",47,
+78,2,0:50,39,run,rush,Texans,1,10,24,28,"{'Bills': 9, 'Texans': 10}",4,21
+80,2,0:44,41,pass,complete,Texans,2,6,28,36,"{'Bills': 9, 'Texans': 10}",8,11
+82,2,0:38,7,pass,incomplete,Texans,1,10,36,36,"{'Bills': 9, 'Texans': 10}",0,21
+83,2,0:31,6,pass,throwaway,Texans,2,10,36,36,"{'Bills': 9, 'Texans': 10}",0,11
+84,2,0:25,36,pass,interception,Texans,3,10,36,54,"{'Bills': 9, 'Texans': 10}",0,10
+86,3,15:00,35,run,rush,Texans,1,10,30,30,"{'Bills': 9, 'Texans': 10}",0,11
+87,3,14:25,9,penalty,offense_penalty,Texans,2,10,30,25,"{'Bills': 9, 'Texans': 10}",-5,
+88,3,14:16,5,pass,incomplete,Texans,2,15,25,25,"{'Bills': 9, 'Texans': 10}",0,10
+89,3,14:11,5,pass,incomplete,Texans,3,15,25,25,"{'Bills': 9, 'Texans': 10}",0,11
+90,3,14:06,10,punt,downed,Texans,4,15,25,30,"{'Bills': 9, 'Texans': 10}",45,
+91,3,13:56,36,pass,complete,Bills,1,10,30,41,"{'Bills': 9, 'Texans': 10}",11,11
+92,3,13:20,6,pass,incomplete,Bills,1,10,41,41,"{'Bills': 9, 'Texans': 10}",0,12
+93,3,13:14,7,pass,complete,Bills,2,10,41,50,"{'Bills': 9, 'Texans': 10}",9,10
+94,3,13:07,5,pass,incomplete,Bills,3,1,50,50,"{'Bills': 9, 'Texans': 10}",0,11
+95,3,13:02,10,punt,touchback,Bills,4,1,50,20,"{'Bills': 9, 'Texans': 10}",51,
+96,3,12:52,8,pass,complete,Texans,1,10,20,28,"{'Bills': 9, 'Texans': 10}",8,11
+97,3,12:44,43,run,rush,Texans,2,2,28,31,"{'Bills': 9, 'Texans': 10}",3,12
+98,3,12:01,43,run,rush,Texans,1,10,31,41,"{'Bills': 9, 'Texans': 10}",10,11
+100,3,11:18,37,run,rush,Texans,1,10,41,42,"{'Bills': 9, 'Texans': 10}",1,21
+101,3,10:41,36,run,rush,Texans,2,9,42,44,"{'Bills': 9, 'Texans': 10}",2,20
+102,3,10:05,5,pass,incomplete,Texans,3,7,44,44,"{'Bills': 9, 'Texans': 10}",0,13
+103,3,10:00,10,punt,downed,Texans,4,7,44,17,"{'Bills': 9, 'Texans': 10}",44,
+104,3,9:50,11,penalty,defense_penalty,Bills,1,10,17,22,"{'Bills': 9, 'Texans': 10}",5,
+105,3,9:39,43,run,rush,Bills,1,5,22,27,"{'Bills': 9, 'Texans': 10}",5,21
+106,3,8:56,38,pass,interception,Bills,1,10,27,82,"{'Bills': 9, 'Texans': 10}",12,11
+107,3,8:18,7,pass,incomplete,Texans,1,10,82,82,"{'Bills': 9, 'Texans': 10}",0,10
+108,3,8:11,39,pass,complete,Texans,2,10,82,94,"{'Bills': 9, 'Texans': 10}",12,12
+109,3,7:32,35,run,rush,Texans,1,6,94,94,"{'Bills': 9, 'Texans': 16}",6,11
+112,3,6:57,41,pass,sack,Bills,1,10,37,34,"{'Bills': 9, 'Texans': 17}",-3,21
+113,3,6:16,39,pass,complete,Bills,2,13,34,47,"{'Bills': 9, 'Texans': 17}",13,10
+114,3,5:37,49,run,rush,Bills,1,10,47,72,"{'Bills': 9, 'Texans': 17}",25,12
+115,3,4:48,40,run,rush,Bills,1,10,72,80,"{'Bills': 9, 'Texans': 17}",8,11
+116,3,4:08,37,run,rush,Bills,2,2,80,77,"{'Bills': 9, 'Texans': 17}",-3,21
+117,3,3:31,45,run,rush,Bills,3,5,77,98,"{'Bills': 9, 'Texans': 17}",21,11
+118,3,2:46,45,run,rush,Bills,1,2,98,96,"{'Bills': 9, 'Texans': 17}",-2,12
+119,3,2:01,35,pass,sack,Bills,2,4,96,88,"{'Bills': 9, 'Texans': 17}",-8,11
+120,3,1:26,37,pass,complete,Bills,3,12,88,99,"{'Bills': 9, 'Texans': 17}",11,12
+121,3,0:49,5,kick,good,Bills,4,1,99,99,"{'Bills': 12, 'Texans': 17}",18,
+123,3,0:44,7,pass,incomplete,Texans,1,10,30,30,"{'Bills': 12, 'Texans': 17}",0,11
+124,3,0:37,8,pass,incomplete,Texans,2,10,30,30,"{'Bills': 12, 'Texans': 17}",0,12
+125,3,0:29,6,penalty,offense_penalty,Texans,3,10,30,20,"{'Bills': 12, 'Texans': 17}",-10,
+126,3,0:23,37,pass,complete,Texans,3,20,20,46,"{'Bills': 12, 'Texans': 17}",26,11
+127,4,15:00,8,run,rush,Texans,1,10,46,52,"{'Bills': 12, 'Texans': 17}",6,20
+128,4,14:52,5,pass,incomplete,Texans,2,4,52,52,"{'Bills': 12, 'Texans': 17}",0,11
+129,4,14:47,35,pass,complete,Texans,3,4,52,53,"{'Bills': 12, 'Texans': 17}",1,11
+130,4,14:12,10,punt,downed,Texans,4,3,53,25,"{'Bills': 12, 'Texans': 17}",30,
+131,4,14:02,7,pass,incomplete,Bills,1,10,25,25,"{'Bills': 12, 'Texans': 17}",0,11
+132,4,13:55,7,pass,incomplete,Bills,2,10,25,25,"{'Bills': 12, 'Texans': 17}",0,11
+133,4,13:48,7,pass,incomplete,Bills,3,10,25,25,"{'Bills': 12, 'Texans': 17}",0,11
+134,4,13:41,10,punt,downed,Bills,4,10,25,32,"{'Bills': 12, 'Texans': 17}",46,
+135,4,13:31,34,run,rush,Texans,1,10,32,37,"{'Bills': 12, 'Texans': 17}",5,21
+136,4,12:57,45,run,rush,Texans,2,5,37,39,"{'Bills': 12, 'Texans': 17}",2,11
+138,4,12:12,35,pass,complete,Texans,3,3,39,45,"{'Bills': 12, 'Texans': 17}",6,11
+139,4,11:37,39,run,rush,Texans,1,10,45,46,"{'Bills': 12, 'Texans': 17}",1,12
+140,4,10:58,8,pass,incomplete,Texans,2,9,46,46,"{'Bills': 12, 'Texans': 17}",0,11
+141,4,10:50,40,run,rush,Texans,3,9,46,66,"{'Bills': 12, 'Texans': 17}",20,21
+142,4,10:10,6,penalty,offense_penalty,Texans,1,10,66,56,"{'Bills': 12, 'Texans': 17}",-10,
+143,4,10:04,5,pass,incomplete,Texans,1,20,56,56,"{'Bills': 12, 'Texans': 17}",0,10
+144,4,9:59,35,pass,complete,Texans,2,20,56,65,"{'Bills': 12, 'Texans': 17}",9,11
+145,4,9:24,40,run,rush,Texans,3,11,65,64,"{'Bills': 12, 'Texans': 17}",-1,11
+146,4,8:44,5,kick,missed,Texans,4,12,64,43,"{'Bills': 12, 'Texans': 17}",53,
+147,4,8:39,34,pass,complete,Bills,1,10,43,43,"{'Bills': 12, 'Texans': 17}",0,11
+148,4,8:05,8,pass,incomplete,Bills,2,10,43,43,"{'Bills': 12, 'Texans': 17}",0,11
+149,4,7:57,30,pass,complete,Bills,3,10,43,54,"{'Bills': 12, 'Texans': 17}",11,11
+150,4,7:27,42,run,rush,Bills,1,10,54,57,"{'Bills': 12, 'Texans': 17}",3,12
+151,4,6:45,7,pass,incomplete,Bills,2,7,57,57,"{'Bills': 12, 'Texans': 17}",0,10
+152,4,6:38,39,pass,complete,Bills,3,7,57,60,"{'Bills': 12, 'Texans': 17}",3,11
+154,4,6:32,10,punt,touchback,Bills,4,4,60,20,"{'Bills': 12, 'Texans': 17}",48,
+155,4,6:22,38,run,rush,Texans,1,10,20,29,"{'Bills': 12, 'Texans': 17}",9,21
+156,4,5:44,8,run,rush,Texans,2,1,29,26,"{'Bills': 12, 'Texans': 17}",-3,22
+157,4,5:36,7,run,rush,Texans,3,4,26,30,"{'Bills': 12, 'Texans': 17}",4,10
+158,4,5:29,6,penalty,offense_penalty,Texans,1,10,30,20,"{'Bills': 12, 'Texans': 17}",-10,
+159,4,5:23,44,run,rush,Texans,1,20,20,27,"{'Bills': 12, 'Texans': 17}",7,20
+160,4,4:39,5,pass,incomplete,Texans,2,13,27,27,"{'Bills': 12, 'Texans': 17}",0,11
+161,4,4:34,7,pass,incomplete,Texans,3,13,27,27,"{'Bills': 12, 'Texans': 17}",0,11
+162,4,4:27,10,punt,downed,Texans,4,13,27,20,"{'Bills': 12, 'Texans': 17}",53,
+163,4,4:17,20,pass,sack,Bills,1,10,20,16,"{'Bills': 12, 'Texans': 17}",-4,11
+164,4,3:57,15,pass,interception,Bills,2,14,16,74,"{'Bills': 12, 'Texans': 17}",0,10
+165,4,3:42,44,run,rush,Texans,1,10,74,75,"{'Bills': 12, 'Texans': 17}",1,11
+167,4,3:36,8,pass,incomplete,Texans,2,9,75,75,"{'Bills': 12, 'Texans': 17}",0,11
+168,4,3:28,8,pass,incomplete,Texans,3,9,75,75,"{'Bills': 12, 'Texans': 17}",0,11
+169,4,3:20,5,kick,good,Texans,4,9,75,75,"{'Bills': 12, 'Texans': 20}",42,
+171,4,3:15,8,pass,incomplete,Bills,1,10,30,30,"{'Bills': 12, 'Texans': 20}",0,10
+172,4,3:07,23,pass,complete,Bills,2,10,30,31,"{'Bills': 12, 'Texans': 20}",1,11
+173,4,2:44,5,run,rush,Bills,3,9,31,30,"{'Bills': 12, 'Texans': 20}",-1,11
+174,4,2:39,17,pass,complete,Bills,4,10,30,56,"{'Bills': 12, 'Texans': 20}",26,11
+175,4,2:22,6,pass,incomplete,Bills,1,10,56,56,"{'Bills': 12, 'Texans': 20}",0,11
+176,4,2:16,7,pass,incomplete,Bills,2,10,56,56,"{'Bills': 12, 'Texans': 20}",0,10
+177,4,2:09,5,pass,incomplete,Bills,3,10,56,56,"{'Bills': 12, 'Texans': 20}",0,11
+178,4,2:04,15,pass,complete,Bills,4,10,56,72,"{'Bills': 12, 'Texans': 20}",16,11
+179,4,2:00,5,pass,incomplete,Bills,1,10,72,72,"{'Bills': 12, 'Texans': 20}",0,11
+180,4,1:55,18,pass,complete,Bills,2,10,72,85,"{'Bills': 12, 'Texans': 20}",13,11
+181,4,1:37,19,pass,sack,Bills,1,10,85,82,"{'Bills': 12, 'Texans': 20}",-3,10
+182,4,1:18,8,pass,complete,Bills,2,13,82,99,"{'Bills': 12, 'Texans': 20}",17,11
+183,4,1:10,8,pass,incomplete,Bills,1,1,99,99,"{'Bills': 12, 'Texans': 20}",0,11
+184,4,1:02,5,pass,incomplete,Bills,2,1,99,99,"{'Bills': 12, 'Texans': 20}",0,11
+185,4,0:57,21,pass,complete,Bills,3,1,99,99,"{'Bills': 18, 'Texans': 20}",1,12
+188,4,0:36,38,run,rush,Texans,1,10,30,36,"{'Bills': 20, 'Texans': 20}",6,11
+190,5,10:00,6,penalty,offense_penalty,Texans,1,10,30,20,"{'Bills': 20, 'Texans': 20}",-10,
+191,5,9:54,33,pass,complete,Texans,1,20,20,33,"{'Bills': 20, 'Texans': 20}",13,11
+192,5,9:21,41,run,rush,Texans,2,7,33,34,"{'Bills': 20, 'Texans': 20}",1,11
+193,5,8:40,36,run,rush,Texans,3,6,34,37,"{'Bills': 20, 'Texans': 20}",3,21
+194,5,8:04,10,punt,downed,Texans,4,3,37,28,"{'Bills': 20, 'Texans': 20}",42,
+195,5,7:54,40,run,rush,Bills,1,10,28,35,"{'Bills': 20, 'Texans': 20}",7,10
+196,5,7:14,39,run,rush,Bills,2,3,35,42,"{'Bills': 20, 'Texans': 20}",7,12
+197,5,6:35,6,run,rush,Bills,1,10,42,48,"{'Bills': 20, 'Texans': 20}",6,11
+198,5,6:29,43,run,rush,Bills,2,4,48,54,"{'Bills': 20, 'Texans': 20}",6,12
+199,5,5:46,37,run,rush,Bills,1,10,54,54,"{'Bills': 20, 'Texans': 20}",0,21
+200,5,5:09,10,penalty,defense_penalty,Bills,2,10,54,59,"{'Bills': 20, 'Texans': 20}",5,
+201,5,4:59,51,run,rush,Bills,2,5,59,58,"{'Bills': 20, 'Texans': 20}",-1,11
+202,5,4:08,31,pass,complete,Bills,3,6,58,69,"{'Bills': 20, 'Texans': 20}",11,11
+203,5,3:37,41,pass,complete,Bills,1,10,69,90,"{'Bills': 20, 'Texans': 20}",21,10
+204,5,2:56,44,pass,complete,Bills,1,10,90,90,"{'Bills': 26, 'Texans': 20}",10,11

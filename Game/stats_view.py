@@ -1,0 +1,137 @@
+"""Onglet Stats : classements détaillés des joueurs par catégorie, statistiques des équipes, fiche statistique d'un joueur."""
+import os
+
+import numpy as np
+import pandas as pd
+
+from Game import stats as game_stats
+
+# catégorie -> (colonnes affichées (clé, libellé), colonne de tri, filtre minimal)
+CATEGORIES = {
+    "Passes": ([("pass_cmp", "Cmp"), ("pass_att", "Att"), ("pass_yds", "Yds"), ("pass_td", "TD"), ("int_thrown", "INT"), ("passer_rating", "Note")],
+               "pass_yds", ("pass_att", 1)),
+    "Courses": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Moy."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
+    "Réceptions": ([("targets", "Cibles"), ("rec", "Réc."), ("rec_yds", "Yds"), ("yac_avg", "Moy."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
+    "Défense": ([("tackles", "Plaq."), ("tfl", "Pertes"), ("sacks", "Sacks"), ("ints", "INT")], "tackles", None),
+    "Botteurs": ([("fgm", "FG"), ("fga", "FG tentés"), ("fg_pct", "%"), ("punts", "Dégag."), ("punt_avg", "Moy. dég.")], "fgm", None),
+}
+TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Yds passe"), ("rush_yds", "Yds course"),
+                ("yds_allowed", "Yds concédés"), ("sacks", "Sacks"), ("takeaways", "Prises de balle"), ("giveaways", "Pertes de balle")]
+
+
+def available_years():
+    if not os.path.isdir("Games"):
+        return []
+    return sorted((int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d)))), reverse=True)
+
+
+def _clean(value):
+    if isinstance(value, (np.floating, float)):
+        return None if pd.isna(value) else round(float(value), 1)
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    return value
+
+
+def _derived(totals):
+    t = totals.copy()
+    t["yac_avg"] = t["rec_yds"] / t["rec"].replace(0, np.nan)
+    t["fg_pct"] = 100.0 * t["fgm"] / t["fga"].replace(0, np.nan)
+    t["punt_avg"] = t["punt_yds"] / t["punts"].replace(0, np.nan)
+    return t
+
+
+def player_tables(per_game, n=40, team=None):
+    """{catégorie: {columns: [(clé, libellé)], rows: [...]}} : les n meilleurs joueurs de chaque catégorie."""
+    totals = _derived(game_stats.season_totals(per_game))
+    if team:
+        totals = totals[totals["team"] == team]
+        n = 100
+    out = {}
+    for title, (cols, sort, minimum) in CATEGORIES.items():
+        d = totals
+        if title == "Botteurs":
+            d = d[d["position"].isin(["K", "P"])]
+        elif title == "Défense":
+            d = d[d["position"].isin(["DL", "LB", "CB", "S"])]
+        if minimum:
+            d = d[d[minimum[0]] >= minimum[1]]
+        d = d.sort_values(sort, ascending=False).head(n)
+        rows = [{"player_id": r["player_id"], "name": r["name"], "team": r["team"], "position": r["position"], "games": _clean(r["games"]),
+                 **{k: _clean(r[k]) for k, _ in cols}} for _, r in d.iterrows()]
+        out[title] = {"columns": cols, "rows": rows}
+    return out
+
+
+def team_table(per_game, schedule, results):
+    """Une ligne par équipe : bilan, points marqués / encaissés, yards, sacks, prises et pertes de balle."""
+    games = schedule.sort_values(["Week", "GameId"]).reset_index(drop=True)
+    played = games.iloc[:len(results)].assign(Home_Score=results["Home_Score"].values, Away_Score=results["Away_Score"].values)
+    teams = sorted(set(games["Home"]) | set(games["Away"]))
+    rows = {t: {"team": t, "W": 0, "L": 0, "pf": 0, "pa": 0} for t in teams}
+    opponent = {}
+    for r in played.itertuples():
+        for me, other, pf, pa in ((r.Home, r.Away, r.Home_Score, r.Away_Score), (r.Away, r.Home, r.Away_Score, r.Home_Score)):
+            rows[me]["pf"] += int(pf)
+            rows[me]["pa"] += int(pa)
+            rows[me]["W" if pf > pa else "L"] += int(pf != pa)
+            opponent[(r.GameId, me)] = other
+    df = pd.DataFrame(rows.values())
+    if per_game is not None and len(per_game):
+        for col in game_stats.COUNTING:
+            if col not in per_game.columns:
+                per_game = per_game.assign(**{col: 0})
+        pg = per_game.copy()
+        pg["opp"] = [opponent.get((g, t)) for g, t in zip(pg["game_id"], pg["team"])]
+        mine = pg.groupby("team")[["pass_yds", "rush_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]].sum()
+        against = pg.groupby("opp")[["pass_yds", "rush_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]].sum()
+        df = df.set_index("team")
+        df["pass_yds"], df["rush_yds"] = mine["pass_yds"], mine["rush_yds"]
+        df["sacks"] = mine["sacks"]
+        df["yds_allowed"] = against["pass_yds"] + against["rush_yds"]
+        df["takeaways"] = against["int_thrown"] + against["fumbles_lost"]
+        df["giveaways"] = mine["int_thrown"] + mine["fumbles_lost"]
+        df = df.reset_index().fillna(0)
+    else:
+        for c, _ in TEAM_COLUMNS[4:]:
+            df[c] = 0
+    df = df.sort_values(["W", "pf"], ascending=False)
+    return [{k: _clean(v) for k, v in r.items()} for r in df.to_dict("records")]
+
+
+def league_stats(year=None, team=None):
+    years = available_years()
+    if not years:
+        return {"years": [], "year": None, "players": {}, "teams": [], "team_columns": TEAM_COLUMNS}
+    year = int(year) if year and int(year) in years else years[0]
+    per_game = game_stats.load_season(year)
+    base = f"Games/{year}"
+    teams = []
+    if os.path.exists(f"{base}/schedule.csv") and os.path.exists(f"{base}/season_results.csv"):
+        teams = team_table(per_game, pd.read_csv(f"{base}/schedule.csv"), pd.read_csv(f"{base}/season_results.csv"))
+    return {"years": years, "year": year, "players": player_tables(per_game, team=team or None), "team": team or None,
+            "team_names": sorted(per_game["team"].unique()) if per_game is not None and len(per_game) else [], "teams": teams, "team_columns": TEAM_COLUMNS}
+
+
+def player_log(player_id, year):
+    """Statistiques du joueur pour la saison : totaux et match par match (colonnes utiles à son poste uniquement)."""
+    per_game = game_stats.load_season(year)
+    if per_game is None:
+        return None
+    mine = per_game[per_game["player_id"] == player_id]
+    if mine.empty:
+        return None
+    totals = _derived(game_stats.season_totals(mine)).iloc[0]
+    pos = totals["position"]
+    keys = {"QB": ["pass_cmp", "pass_att", "pass_yds", "pass_td", "int_thrown", "rush_att", "rush_yds", "rush_td"],
+            "RB": ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "fumbles_lost"],
+            "WR": ["targets", "rec", "rec_yds", "rec_td", "rush_att", "rush_yds"], "TE": ["targets", "rec", "rec_yds", "rec_td"],
+            "K": ["fgm", "fga"], "P": ["punts", "punt_yds"]}.get(pos, ["tackles", "tfl", "sacks", "ints"] if pos in ("DL", "LB", "CB", "S") else [])
+    labels = {k: l for cols, _, _ in CATEGORIES.values() for k, l in cols}
+    labels.update({"int_thrown": "INT", "punt_yds": "Yds dég.", "fumbles_lost": "Fum."})
+    cols = [(k, labels.get(k, k)) for k in keys]
+    for k, _ in cols:
+        if k not in mine.columns:
+            mine = mine.assign(**{k: 0})
+    log = [{"week": _clean(r.get("week", 0)), **{k: _clean(r[k]) for k, _ in cols}} for _, r in mine.sort_values("week").iterrows()] if "week" in mine.columns else []
+    return {"year": year, "columns": cols, "totals": {k: _clean(totals[k]) for k, _ in cols}, "games": _clean(totals["games"]), "log": log}

@@ -1,0 +1,572 @@
+"""
+Déroulement d'un match : possessions, downs, temps, score, prolongations. Produit une liste de PlayEvent (aucun affichage).
+Pas de temps morts ni de retours de coups de pied dans ce MVP (phases 2 et 3 du plan).
+"""
+import random
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+from FootballEngine import ai as ai_mod
+from FootballEngine import gameplan as GP
+from FootballEngine import resolve as R
+from FootballEngine import rotation
+from FootballEngine import schemes as SCH
+from FootballEngine.events import PlayEvent, Situation
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.roster import Player, TeamSheet
+
+STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
+PENALTY_RATE = 0.064
+
+
+@dataclass
+class GameResult:
+    home: str
+    away: str
+    score: Dict[str, int]
+    winner: str
+    overtime: bool
+    events: List[PlayEvent]
+    stats: Dict[str, Dict]
+    plays: int = 0
+    injuries: List[Dict] = field(default_factory=list)       # joueurs blessés pendant le match
+
+
+class Game:
+    def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None):
+        # history : tendances observées pendant la saison {équipe: {off, cov, blitz}} (FootballEngine.season_tendencies) : scouting préalable
+        self.plans = plans or {}                 # {équipe: gameplan.Plan} : focus de la semaine (aucun = pas de bonus)
+        # controllers : {équipe: objet} avec offense_call(state, game), defense_call(state, off_personnel, game), fourth_down(state, options, game)
+        # (retournent None pour laisser l'IA décider) : permet de piloter une équipe depuis une interface sans toucher au moteur
+        self.controllers = controllers or {}
+        home, away = home.fresh(), away.fresh()                    # copies du match : énergie, blessures et bonus de coachs propres à ce match
+        self.teams = {home.name: home, away.name: away}
+        self.home, self.away = home, away
+        self.rng = random.Random(seed)
+        self.playoff = playoff
+        self.score = {home.name: 0, away.name: 0}
+        self.quarter, self.clock = 1, 900
+        self.offense = self.rng.choice([home.name, away.name])           # équipe qui reçoit le coup d'envoi
+        self.first_receiver = self.offense
+        self.yard, self.down, self.dist = 25, 1, 10
+        self.events: List[PlayEvent] = []
+        self.stats: Dict[str, Dict] = {}
+        self.tend = {t.name: ai_mod.Tendencies() for t in self.teams.values()}      # ce que CHAQUE équipe sait de l'autre
+        self._seed_scouting(history or {})
+        self.adjust = {t.name: {} for t in self.teams.values()}
+        self.injuries: List[Dict] = []
+        self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
+        self.ai_def = {t.name: ai_mod.DefenseAI(t.dc, t.hc, self.rng) for t in self.teams.values()}
+        self.overtime = False
+        self._kickoff_pending = True
+        self._units: Dict = {}
+        self.timeouts = {home.name: 3, away.name: 3}
+        self._pending_td = None
+        self._pending_kick_by = None
+        self._kicking_team = self.other(self.first_receiver)
+        self._ot_possessions = 0
+        self._ot_first_td = False
+        self._ot_mark = {home.name: 0, away.name: 0}
+        self._two_minute = False
+
+    # ------------------------------------------------------------------ utilitaires
+    def other(self, name: str) -> str:
+        return self.away.name if name == self.home.name else self.home.name
+
+    def situation(self) -> Situation:
+        return Situation(self.quarter, self.clock, self.down, self.dist, self.yard, self.offense, self.other(self.offense), dict(self.score))
+
+    def state(self) -> ai_mod.State:
+        return ai_mod.State(self.down, self.dist, self.yard, self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)])
+
+    def _seed_scouting(self, history):
+        """Chaque équipe démarre avec ce que la saison lui a appris de l'adversaire ; un bon coordinateur s'en sert davantage."""
+        for viewer in self.teams.values():
+            other = self.teams[self.other(viewer.name)]
+            h = history.get(other.name)
+            if not h:
+                continue
+            q_def = R.clip((viewer.dc.gameplanning - 40.0) / 50.0, 0.2, 1.0)
+            q_off = R.clip((viewer.oc.play_calling - 40.0) / 50.0, 0.2, 1.0)
+            self.tend[viewer.name].seed(other.name, off=h.get("off"), scale=q_def)
+            self.tend[viewer.name].seed(other.name, cov=h.get("cov"), blitz=h.get("blitz"), scale=q_off)
+
+    # ------------------------------------------------------------------ rotation, fatigue, blessures
+    def _after_snap(self, on_field: Dict[str, list]):
+        """Fatigue, récupération et blessures après une action ; les blessés sortent du match et sont remplacés par la rotation."""
+        for p in rotation.after_snap(on_field, self.teams, self.rng):
+            team = next(t for t, sheet in self.teams.items() if p in sheet.players.get(p.position, []))
+            self.injuries.append({"team": team, "player_id": p.id, "name": p.name, "position": p.position, "play_id": len(self.events)})
+            ev = self._new_event("injury", 0, result=p.position, flags=[team])
+            ev.players = {"player": self._who(p)}
+            self._emit(ev, ev.situation)
+
+    def _bump(self, p: Optional[Player], team: str, **amounts):
+        if p is None:
+            return
+        e = self.stats.setdefault(p.id, {"team": team, "name": p.name, "position": p.position, **{k: 0 for k in STAT_FIELDS}})
+        for k, v in amounts.items():
+            e[k] += v
+
+    @staticmethod
+    def _who(p: Optional[Player]):
+        return {"id": p.id, "name": p.name, "position": p.position} if p else None
+
+    def _emit(self, ev: PlayEvent, before: Situation):
+        ev.score_after = dict(self.score)
+        ev.next_situation = self.situation()
+        self.events.append(ev)
+        return ev
+
+    def _new_event(self, kind: str, seconds: int, **kw) -> PlayEvent:
+        return PlayEvent(len(self.events) + 1, kind, self.situation(), seconds=seconds, **kw)
+
+    # ------------------------------------------------------------------ temps
+    def _hurry(self) -> bool:
+        diff = self.score[self.offense] - self.score[self.other(self.offense)]
+        return diff < 0 and ((self.quarter == 4 and self.clock < 300) or (self.quarter == 2 and self.clock < 120))
+
+    def _runoff(self, kind: str, clock_stops: bool) -> int:
+        rng = self.rng
+        if kind in ("kneel",):
+            return 40
+        if self._hurry() or clock_stops:
+            return int(rng.uniform(5, 9)) if clock_stops else int(rng.uniform(14, 24))
+        base = {"run": 41, "pass": 36, "sack": 39, "scramble": 36, "penalty": 8}.get(kind, 30)
+        tempo = self.teams[self.offense].oc.tempo                      # une attaque rapide enchaîne plus vite, une attaque lente fait tourner l'horloge
+        return max(6, int(rng.gauss(base - 0.06 * (tempo - 50), 4)))
+
+    def _tick(self, seconds: int):
+        before = self.clock
+        self.clock = max(0, self.clock - seconds)
+        if self.quarter in (2, 4) and before > 120 >= self.clock > 0 and seconds > 6:      # « two-minute warning » : l'horloge s'arrête à 2:00
+            self.clock = 120
+            self._two_minute = True
+
+    # ------------------------------------------------------------------ changements de possession
+    def _flip(self, new_yard: int):
+        self.offense = self.other(self.offense)
+        self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
+        self.dist = min(10, 100 - self.yard)
+
+    def _kickoff(self, kicking: str, from_safety: bool = False):
+        rng = self.rng
+        kicker = self.teams[kicking].best("K")
+        power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
+        touchback = rng.random() < R.clip(0.55 + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.3, 0.85)
+        start = 30 if touchback else int(R.clip(rng.gauss(27, 6), 12, 55))
+        ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
+        ev.players = {"kicker": self._who(kicker)}
+        self.offense = kicking
+        self._flip(start)
+        self._emit(ev, ev.situation)
+
+    # ------------------------------------------------------------------ une action
+    def _penalty_roll(self) -> Optional[PlayEvent]:
+        rng = self.rng
+        hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
+        if rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
+            return None
+        on_offense = rng.random() < R.clip(0.5 + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
+        ev = self._new_event("penalty", 0)
+        if on_offense:
+            yards = -rng.choice((5, 5, 5, 10, 10))
+            ev.result, ev.yards = "offense_penalty", yards
+            self.yard = max(1, self.yard + yards)
+            self.dist += -yards
+        else:
+            yards = rng.choice((5, 5, 5, 10, 15))
+            yards = min(yards, 100 - self.yard - 1) if self.yard < 99 else 0
+            ev.result, ev.yards = "defense_penalty", yards
+            self.yard += yards
+            self.dist -= yards
+            if self.dist <= 0:
+                self.down, self.dist, ev.first_down = 1, min(10, 100 - self.yard), True
+        ev.seconds = self._runoff("penalty", False)
+        self._tick(ev.seconds)
+        return ev
+
+    def _play(self):
+        rng = self.rng
+        off_t, def_t = self.teams[self.offense], self.teams[self.other(self.offense)]
+        s = self.state()
+        if s.quarter == 4 and s.diff > 0 and self.down <= 3 and 0 < self.clock <= (4 - self.down) * 40:
+            return self._kneel()
+        if self.down == 4:
+            kicker = off_t.best("K")
+            fg_dist = 100 - self.yard + 17
+            p_fg = R.field_goal_probability(fg_dist, kicker, self._st_bonus(off_t.name, 0.01))
+            choice = ai_mod.fourth_down_choice(s, off_t.hc, p_fg, fg_dist)
+            ctrl = self.controllers.get(off_t.name)
+            picked = ctrl.fourth_down(s, {"fg_distance": fg_dist, "fg_probability": p_fg, "suggested": choice}, self) if ctrl and hasattr(ctrl, "fourth_down") else None
+            if picked in ("go", "fg", "punt"):
+                choice = picked
+            if choice == "fg":
+                return self._field_goal(off_t, kicker, fg_dist)
+            if choice == "punt":
+                return self._punt(off_t)
+        pen = self._penalty_roll()
+        if pen:
+            return self._emit(pen, pen.situation)
+        side_strength = self._side_strength(off_t)
+        call = self._custom(off_t.name, "offense_call", s, validate=ai_mod.validate_off_call) or \
+            self.ai_off[off_t.name].call(s, self.tend[off_t.name], def_t.name, def_t.dc, side_strength)
+        dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
+            self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
+        for viewer in self.tend.values():
+            viewer.record_off(off_t.name, s.bucket(), call.kind)
+            viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
+        formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s)
+        off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance)
+        dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
+        cov, blitz = COVERAGES[dcall.coverage], BLITZES[dcall.blitz]
+        before = self.situation()
+        ev = PlayEvent(len(self.events) + 1, call.kind, before,
+                       offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
+                       defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press})
+        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
+        ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
+        if call.kind == "run":
+            self._run(ev, off, dfn, RUN_PLAYS[call.play], cov, dcall, off_t, def_t)
+        else:
+            self._pass(ev, off, dfn, PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
+        self._emit(ev, before)
+        self._after_snap({off_t.name: off.everyone(), def_t.name: dfn.everyone()})
+        self._consider_timeouts(ev, off_t.name, def_t.name)
+        td_team, self._pending_td = self._pending_td, None
+        if td_team:
+            self._conversion(td_team)
+            self._kickoff_pending, self._kicking_team = True, td_team
+        elif self._pending_kick_by:
+            self._kickoff_pending, self._kicking_team, self._pending_kick_by = True, self._pending_kick_by, None
+
+    def _consider_timeouts(self, ev, offense: str, defense: str):
+        """Après une action qui a fait tourner l'horloge, la défense puis l'attaque peuvent appeler un temps mort (IA ou contrôleur)."""
+        if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or ev.seconds < 27:
+            return
+        for team, on_offense in ((defense, False), (offense, True)):
+            if self.timeouts.get(team, 0) <= 0:
+                continue
+            s = self.state()
+            diff = self.score[team] - self.score[self.other(team)]
+            ctrl = self.controllers.get(team)
+            wants = ctrl.timeout(s, game=self) if ctrl and hasattr(ctrl, "timeout") else None
+            if wants is None:
+                wants = ai_mod.timeout_choice(self.quarter, self.clock, diff, on_offense, self.yard if on_offense else 100 - self.yard,
+                                              self.timeouts[team], ev.seconds, self.teams[team].hc.aggressiveness, self.rng)
+            if wants:
+                self.timeouts[team] -= 1
+                refund = max(0, ev.seconds - 6)                  # le temps qui aurait coulé avant le snap suivant est conservé
+                self.clock += refund
+                t = self._new_event("timeout", 0, result=team, flags=[f"left_{self.timeouts[team]}"])
+                t.situation.clock = self.clock
+                self._emit(t, t.situation)
+                return
+
+    def _st_bonus(self, team: str, scale: float) -> float:
+        """Bonus du coordinateur des équipes spéciales : `scale` par tranche de 10 points de teaching au-dessus de 70."""
+        st = self.teams[team].position_coaches.get("ST")
+        return scale * (st.teaching - 70.0) / 10.0 if st else 0.0
+
+    def _custom(self, team, method, state, *args, validate):
+        ctrl = self.controllers.get(team)
+        fn = getattr(ctrl, method, None) if ctrl else None
+        call = fn(state, *args, self) if fn else None
+        if call is not None:
+            validate(call)
+        return call
+
+    def _adjustment(self, team: str, side: str, key: str) -> float:
+        """Ajustement de mi-temps : bonus quand le jeu / la couverture correspond à ce que le staff a repéré en première mi-temps."""
+        found = self.adjust.get(team, {}).get(side)
+        return found[1] if found and found[0] == key else 0.0
+
+    def _halftime_adjustments(self):
+        """Chaque staff regarde la 1re mi-temps : la défense cible ce que l'attaque adverse a le plus fait, l'attaque cible la couverture la plus vue."""
+        from collections import Counter
+        for name, sheet in self.teams.items():
+            opp = self.other(name)
+            cats, fams = Counter(), Counter()
+            for e in self.events:
+                if e.type not in ("run", "pass", "sack"):
+                    continue
+                play = e.offense_call.get("play")
+                if e.situation.offense == opp:
+                    cats[RUN_PLAYS[play].gap if play in RUN_PLAYS else PASS_CONCEPTS[play].depth] += 1
+                elif e.situation.defense == opp:
+                    fams[COVERAGES[e.defense_call["coverage"]].family] += 1
+            self.adjust[name] = {}
+            if cats:
+                self.adjust[name]["def"] = (cats.most_common(1)[0][0], 2.0 * R.clip((sheet.dc.gameplanning - 55.0) / 45.0, 0.0, 1.0))
+            if fams:
+                self.adjust[name]["off"] = (fams.most_common(1)[0][0], 1.5 * R.clip((sheet.oc.play_calling - 55.0) / 45.0, 0.0, 1.0))
+
+    def _side_strength(self, team: TeamSheet) -> Dict[str, float]:
+        ol = team.at("OL", 5)
+        if len(ol) < 5:
+            return {}
+        v = [p.mix(run_block_strength=.5, run_block_footwork=.5) - 85 for p in ol]
+        return {"left": (v[0] + v[1]) / 2, "center": (v[1] + v[2] + v[3]) / 3, "right": (v[3] + v[4]) / 2}
+
+    # --- course
+    def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t):
+        pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap)
+        pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
+        pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap)
+        res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
+                            ev.offense_call.get("formation"), dcall.blitz != "none")
+        yards = min(res.yards, 100 - self.yard)
+        td = self.yard + yards >= 100
+        ev.players = {"carrier": self._who(res.carrier), "tackler": self._who(res.tackler)}
+        ev.matchups, ev.flags = res.matchups, list(res.flags)
+        ev.yards = yards
+        self._bump(res.carrier, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
+        if res.fumble_lost and not td:
+            ev.flags.append("fumble")
+            ev.result, ev.turnover, ev.seconds = "fumble", True, self._runoff("run", False)
+            self._bump(res.carrier, off_t.name, fumbles_lost=1)
+            self._tick(ev.seconds)
+            self._flip(100 - (self.yard + yards))
+            return
+        if res.tackler and not td:
+            self._bump(res.tackler, def_t.name, tackles=1, tfl=int(yards < 0))
+        self._advance(ev, yards, "rush", self.rng.random() < (0.12 if not self._hurry() else 0.35), off_t)
+
+    # --- passe
+    def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t):
+        pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family)
+        pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
+        pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
+        qb_coach = off_t.position_coaches.get("QB")
+        read_bonus = 0.012 * (qb_coach.teaching - 70.0) / 10.0 if qb_coach else 0.0
+        res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, 100 - self.yard,
+                             pa, pd_, pp, call.formation, dcall.press, read_bonus)
+        ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
+        ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}
+        k = res.kind
+        if k == "sack":
+            ev.type = "sack"
+            yards = max(res.yards, -self.yard)
+            ev.yards = yards
+            self._bump(res.defender, def_t.name, sacks=1)
+            if self.yard + yards <= 0:
+                return self._safety(ev, off_t, def_t)
+            if res.fumble_lost:
+                ev.flags.append("fumble")
+                ev.result, ev.turnover, ev.seconds = "fumble", True, self._runoff("sack", False)
+                self._bump(res.qb, off_t.name, fumbles_lost=1)
+                self._tick(ev.seconds)
+                self._flip(100 - (self.yard + yards))
+                return
+            return self._advance(ev, yards, "sack", False, off_t, kind="sack")
+        if k == "scramble":
+            yards = min(res.yards, 100 - self.yard)
+            ev.type, ev.yards = "run", yards
+            td = self.yard + yards >= 100
+            self._bump(res.qb, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
+            return self._advance(ev, yards, "scramble", self.rng.random() < 0.25, off_t, kind="scramble")
+        if k == "throwaway":
+            ev.result, ev.yards, ev.seconds = "throwaway", 0, self._runoff("pass", True)
+            self._tick(ev.seconds)
+            return self._next_down(ev, off_t)
+        self._bump(res.qb, off_t.name, pass_att=1)
+        self._bump(res.target, off_t.name, targets=1)
+        if k == "complete":
+            yards = min(res.yards, 100 - self.yard)
+            td = self.yard + yards >= 100
+            self._bump(res.qb, off_t.name, pass_cmp=1, pass_yds=yards, pass_td=int(td))
+            self._bump(res.target, off_t.name, rec=1, rec_yds=yards, rec_td=int(td))
+            ev.yards = yards
+            tackler = self.rng.choice(dfn.lb + dfn.s + dfn.cb) if not td else None
+            if tackler:
+                ev.players["tackler"] = self._who(tackler)
+                self._bump(tackler, def_t.name, tackles=1)
+            return self._advance(ev, yards, "complete", self.rng.random() < (0.10 if not self._hurry() else 0.40), off_t, kind="pass")
+        if k == "interception":
+            self._bump(res.qb, off_t.name, int_thrown=1)
+            self._bump(res.defender, def_t.name, ints=1)
+            ev.result, ev.turnover, ev.seconds = "interception", True, self._runoff("pass", False)
+            self._tick(ev.seconds)
+            spot = int(R.clip(self.yard + res.air_yards if res.air_yards else self.yard + R.Tuning.AIR[concept.depth][0], 1, 99))
+            new_yard = 100 - spot + res.return_yards
+            ev.yards = res.return_yards
+            self.offense = self.other(self.offense)
+            self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
+            if new_yard >= 100:                                                    # retour pour un touchdown
+                ev.touchdown = True
+                self._score_touchdown(ev, self.offense)
+            return
+        # incomplete (ou DPI)
+        ev.result = "incomplete"
+        ev.seconds = self._runoff("pass", True)
+        self._tick(ev.seconds)
+        if res.dpi:
+            gain = int(R.clip(self.rng.gauss({"short": 6, "intermediate": 14, "deep": 26}[concept.depth], 5), 3, 40))
+            gain = min(gain, 99 - self.yard) if self.yard < 99 else 0
+            ev.result, ev.yards = "dpi", gain
+            ev.first_down = True
+            self.yard += gain
+            self.down, self.dist = 1, min(10, 100 - self.yard)
+            ev.flags.append("dpi")
+            return
+        self._next_down(ev, off_t)
+
+    # --- mise à jour après un jeu normal
+    def _advance(self, ev, yards, result, out_of_bounds, off_t, kind="run"):
+        ev.result = ev.result or result
+        ev.seconds = self._runoff(kind, bool(out_of_bounds))
+        self._tick(ev.seconds)
+        ev.yards = yards
+        if self.yard + yards >= 100:
+            ev.touchdown = True
+            return self._score_touchdown(ev, self.offense)
+        self.yard += yards
+        self.dist -= yards
+        if self.dist <= 0:
+            ev.first_down = True
+            self.down, self.dist = 1, min(10, 100 - self.yard)
+        else:
+            self._next_down(ev, off_t)
+
+    def _next_down(self, ev, off_t):
+        self.down += 1
+        if self.down > 4:
+            ev.turnover = True
+            ev.flags.append("turnover_on_downs")
+            self._flip(100 - self.yard)
+
+    # --- points
+    def _score_touchdown(self, ev, team):
+        ev.points = 6
+        self.score[team] += 6
+        ev.flags.append("touchdown")
+        self._pending_td = team
+
+    def _conversion(self, team):
+        """Point supplémentaire ou tentative à deux points après un touchdown (événements distincts)."""
+        diff = self.score[team] - self.score[self.other(team)]
+        kicker = self.teams[team].best("K")
+        if not self.overtime and ai_mod.two_point_choice(diff, self.quarter, self.clock, self.teams[team].hc):
+            ok = self.rng.random() < 0.47
+            ev = self._new_event("two_point", 0, result="good" if ok else "failed", points=2 if ok else 0)
+            ev.situation.yard_line = 98
+            self.score[team] += 2 if ok else 0
+        elif not self.overtime:
+            skill = kicker.mix(kick_accuracy=.7, kick_power=.3) if kicker else 75
+            ok = self.rng.random() < R.clip(0.945 + 0.004 * (skill - 80), 0.8, 0.995)
+            ev = self._new_event("extra_point", 0, result="good" if ok else "missed", points=1 if ok else 0)
+            ev.situation.yard_line = 85
+            self.score[team] += 1 if ok else 0
+        else:
+            return
+        self._emit(ev, ev.situation)
+
+    def _safety(self, ev, off_t, def_t):
+        ev.result, ev.seconds = "safety", self._runoff("sack", False)
+        self._tick(ev.seconds)
+        self.score[def_t.name] += 2
+        ev.points = 2
+        ev.flags.append("safety")
+        self._pending_kick_by = off_t.name
+
+    def _field_goal(self, off_t, kicker, distance):
+        ok = self.rng.random() < R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01))
+        ev = self._new_event("field_goal", 5, result="good" if ok else "missed", yards=distance, points=3 if ok else 0)
+        ev.players = {"kicker": self._who(kicker)}
+        self._tick(5)
+        self._bump(kicker, off_t.name, fga=1, fgm=int(ok))
+        if ok:
+            self.score[self.offense] += 3
+            self._kickoff_pending = True
+            self._kicking_team = self.offense
+        else:
+            self._flip(100 - max(1, min(80, self.yard - 7)))
+        self._emit(ev, ev.situation)
+        self._after_snap({})
+
+    def _punt(self, off_t):
+        punter = off_t.best("P")
+        gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5))
+        landing = self.yard + gross
+        if landing >= 100:
+            net_spot, result = 20, "touchback"
+        else:
+            roll = max(0, int(self.rng.gauss(6, 5)))
+            net_spot = max(1, 100 - (landing - roll if self.rng.random() > 0.2 else landing))
+            result = "downed"
+        ev = self._new_event("punt", 10, result=result, yards=gross)
+        ev.players = {"punter": self._who(punter)}
+        self._tick(10)
+        self._bump(punter, off_t.name, punts=1, punt_yds=gross)
+        self._flip(net_spot)
+        self._emit(ev, ev.situation)
+        self._after_snap({})
+
+    def _kneel(self):
+        ev = self._new_event("kneel", 40, result="kneel", yards=-1)
+        self._tick(40)
+        self.yard = max(1, self.yard - 1)
+        self.dist += 1
+        self.down += 1
+        self._emit(ev, ev.situation)
+
+    # ------------------------------------------------------------------ boucle
+    def _end_period(self) -> bool:
+        """Fin d'un quart (temps écoulé). Retourne True si le match est terminé."""
+        if self.quarter in (1, 3):
+            self.quarter, self.clock = self.quarter + 1, 900
+            return False
+        if self.quarter == 2:                                              # mi-temps : l'autre équipe reçoit
+            self._halftime_adjustments()
+            self.quarter, self.clock = 3, 900
+            self.timeouts = {t: 3 for t in self.timeouts}
+            self._kicking_team, self._kickoff_pending = self.first_receiver, True
+            return False
+        if self.score[self.home.name] != self.score[self.away.name]:
+            return True
+        self.overtime = True                                               # prolongations : 10 min (15 en playoffs, jusqu'à un vainqueur)
+        self.quarter, self.clock = 5, 900 if self.playoff else 600
+        self.timeouts = {t: 2 for t in self.timeouts}
+        self._ot_possessions, self._ot_mark = 0, dict(self.score)
+        self._kicking_team, self._kickoff_pending = self.first_receiver, True
+        return False
+
+    def play(self) -> GameResult:
+        guard = 0
+        self._kicking_team, self._kickoff_pending = self.other(self.first_receiver), True
+        while guard < 4000:
+            guard += 1
+            if self._kickoff_pending:
+                self._kickoff_pending = False
+                self._kickoff(self._kicking_team)
+                continue
+            if self.clock <= 0:
+                if self.overtime:
+                    if self.score[self.home.name] != self.score[self.away.name] or not self.playoff:
+                        break
+                    self.quarter, self.clock = self.quarter + 1, 900
+                    continue
+                if self._end_period():
+                    break
+                continue
+            before_off = self.offense
+            self._play()
+            if self.overtime:
+                ended = self.offense != before_off or self._kickoff_pending
+                if ended:
+                    self._ot_possessions += 1
+                lead = self.score[self.home.name] - self.score[self.away.name]
+                if lead != 0 and ended and (self._ot_possessions >= 2 or any(self.score[t] - self._ot_mark[t] >= 6 for t in self.score)):
+                    break
+                self._ot_mark = dict(self.score) if ended else self._ot_mark
+        return self.result()
+
+    def result(self) -> GameResult:
+        a, b = self.home.name, self.away.name
+        winner = a if self.score[a] > self.score[b] else b if self.score[b] > self.score[a] else "Tie"
+        return GameResult(a, b, dict(self.score), winner, self.overtime, self.events, self.stats, len(self.events), list(self.injuries))
+
+
+def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history).play()

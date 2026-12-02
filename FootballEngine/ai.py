@@ -1,0 +1,366 @@
+"""
+Choix des appels. L'attaque choisit personnel, jeu et tag ; la défense choisit son personnel, sa couverture, son blitz et ses tags
+SANS connaître le jeu : elle voit le personnel de l'attaque, la situation et les tendances observées (jeux déjà vus du match).
+La qualité des coordinateurs (play_calling, gameplanning) et leur philosophie orientent ces choix.
+"""
+import math
+from collections import defaultdict
+from dataclasses import dataclass
+from typing import Dict, Optional, Tuple
+
+from FootballEngine import schemes as SCH
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.resolve import clip
+from FootballEngine.roster import Coach
+
+
+@dataclass
+class State:
+    """Situation vue par les IA."""
+    down: int
+    distance: int
+    yard_line: int            # yards parcourus depuis son en-but
+    quarter: int
+    clock: int                # secondes restantes dans le quart
+    diff: int                 # score offense - défense
+
+    def seconds_left_half(self) -> int:
+        return self.clock + (900 if self.quarter in (1, 3) else 0)
+
+    def bucket(self) -> str:
+        d = "short" if self.distance <= 3 else "medium" if self.distance <= 7 else "long"
+        return f"{self.down}-{d}"
+
+
+@dataclass
+class OffCall:
+    personnel: str
+    kind: str                 # run / pass
+    play: str                 # id d'un RunPlay ou PassConcept
+    tag: Optional[str] = None
+    formation: Optional[str] = None      # under_center / shotgun / pistol (None = l'IA choisit)
+
+
+@dataclass
+class DefCall:
+    personnel: str
+    coverage: str
+    blitz: str = "none"
+    tags: Tuple[Optional[str], Optional[str]] = (None, None)
+    press: bool = False                  # press coverage (couvertures individuelles)
+    pass_est: float = 0.5                # probabilité de passe estimée par la défense (sert à la rotation de la ligne)
+
+
+def validate_off_call(call: OffCall):
+    from FootballEngine.playbook import OFF_PERSONNEL, OFFENSE_TAGS
+    if call.personnel not in OFF_PERSONNEL:
+        raise ValueError(f"Personnel offensif inconnu : {call.personnel}")
+    table = RUN_PLAYS if call.kind == "run" else PASS_CONCEPTS
+    if call.kind not in ("run", "pass") or call.play not in table:
+        raise ValueError(f"Jeu inconnu : {call.kind} / {call.play}")
+    if call.tag and (call.kind != "pass" or call.tag not in OFFENSE_TAGS):
+        raise ValueError(f"Tag offensif invalide : {call.tag}")
+    if call.formation and call.formation not in FORMATIONS:
+        raise ValueError(f"Formation inconnue : {call.formation}")
+
+
+def validate_def_call(call: DefCall):
+    from FootballEngine.playbook import BLITZES, DEFENSE_TAGS1, DEFENSE_TAGS2
+    if call.personnel not in DEF_PERSONNEL or call.coverage not in COVERAGES or call.blitz not in BLITZES:
+        raise ValueError(f"Appel défensif invalide : {call}")
+    tag1, tag2 = call.tags or (None, None)
+    if tag1 and tag1 not in DEFENSE_TAGS1:
+        raise ValueError(f"Tag défensif invalide : {tag1}")
+    if tag2 and (not tag1 or tag2 not in DEFENSE_TAGS2[tag1]):
+        raise ValueError(f"Second tag défensif invalide : {tag2}")
+
+
+class Tendencies:
+    """Ce que chaque équipe a montré pendant le match (les IA l'utilisent pour deviner)."""
+
+    def __init__(self):
+        self.off = defaultdict(lambda: defaultdict(int))     # équipe -> (bucket, type) -> compte
+        self.cov = defaultdict(lambda: defaultdict(int))     # équipe en défense -> famille ou couverture -> compte
+        self.blitz = defaultdict(lambda: defaultdict(int))   # équipe en défense -> (down, blitz ou non) -> compte
+
+    def record_off(self, team, bucket, kind):
+        self.off[team][(bucket, kind)] += 1
+
+    def record_def(self, team, family, coverage=None, blitz=False, down=1):
+        self.cov[team][family] += 1
+        if coverage:
+            self.cov[team][coverage] += 1
+        self.blitz[team][(down, blitz)] += 1
+
+    def seed(self, team, off=None, cov=None, blitz=None, scale: float = 1.0, cap: int = 40):
+        """
+        Initialise ce que l'on sait de `team` avant le match avec l'historique de la saison (scouting) : off {"bucket|kind": n},
+        cov {couverture ou famille: n}, blitz {"down|0/1": n}. `scale` = qualité du coordinateur qui s'en sert ; `cap` limite le poids.
+        """
+        for key, n in (off or {}).items():
+            bucket, kind = key.split("|")
+            self.off[team][(bucket, kind)] += int(round(min(n, cap) * scale))
+        for key, n in (cov or {}).items():
+            self.cov[team][key] += int(round(min(n, cap * 2) * scale))
+        for key, n in (blitz or {}).items():
+            down, yes = key.split("|")
+            self.blitz[team][(int(down), bool(int(yes)))] += int(round(min(n, cap) * scale))
+
+    def blitz_rate(self, team, down=None) -> Tuple[float, int]:
+        counts = self.blitz[team]
+        yes = sum(v for (d, b), v in counts.items() if b and (down is None or d == down))
+        no = sum(v for (d, b), v in counts.items() if not b and (down is None or d == down))
+        return (yes / (yes + no) if yes + no else 0.2), yes + no
+
+    def coverage_rate(self, team, coverage) -> Tuple[float, int]:
+        total = sum(self.cov[team][c] for c in ("man", "zone"))
+        return (self.cov[team][coverage] / total if total else 0.0), total
+
+    def pass_rate(self, team, bucket) -> Tuple[float, int]:
+        passes, runs = self.off[team][(bucket, "pass")], self.off[team][(bucket, "run")]
+        return (passes / (passes + runs) if passes + runs else 0.5), passes + runs
+
+    def man_rate(self, team) -> Tuple[float, int]:
+        man, zone = self.cov[team]["man"], self.cov[team]["zone"]
+        return (man / (man + zone) if man + zone else 0.4), man + zone
+
+
+def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
+    """Probabilité de passe d'après la situation seule (aucune information sur le jeu)."""
+    p = 0.57 + 0.0025 * (run_pass - 50)
+    if s.down == 1:
+        p -= 0.05
+    elif s.down == 2:
+        p += 0.12 if s.distance >= 7 else (-0.20 if s.distance <= 3 else 0.0)
+    else:
+        p += 0.28 if s.distance >= 7 else (-0.20 if s.distance <= 2 else 0.05 if s.distance <= 5 else 0.15)
+    if s.yard_line >= 97:
+        p -= 0.18
+    if (s.quarter == 4 and s.diff < 0 and s.clock < 150) or (s.quarter == 2 and s.clock < 90):
+        p += 0.22
+    if s.quarter == 4 and s.diff < 0:
+        p += min(0.20, 0.012 * (-s.diff) + (0.12 if s.clock < 300 else 0.0))
+    if s.quarter == 4 and s.diff > 0 and s.clock < 420:
+        p -= min(0.30, 0.02 * s.diff + 0.12)
+    return clip(p, 0.08, 0.95)
+
+
+OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07}
+OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
+PASS_LIKELIHOOD = {"10": 3.0, "11": 1.25, "20": 1.3, "12": 0.6, "13": 0.35, "21": 0.45, "22": 0.25}   # P(passe | personnel) relatif à la moyenne
+
+
+def _weighted(rng, table: Dict[str, float]):
+    keys = list(table)
+    return rng.choices(keys, [table[k] for k in keys])[0]
+
+
+class OffenseAI:
+    def __init__(self, oc: Coach, hc: Coach, rng):
+        self.oc, self.hc, self.rng = oc, hc, rng
+        self.scheme = SCH.offense_scheme(oc.scheme)
+
+    def _formation(self, kind: str, s: State) -> str:
+        base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13} if kind == "pass" else {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22}
+        if kind == "run" and s.distance <= 2:
+            base["under_center"] += 0.35
+        if kind == "pass" and (s.distance >= 8 or (s.quarter == 4 and s.diff < 0 and s.clock < 300)):
+            base["shotgun"] += 0.25
+        for f, m in self.scheme.get("formations", {}).items():
+            base[f] *= m
+        return _weighted(self.rng, base)
+
+    def call(self, s: State, tend: Tendencies, opp_name: str, opp_dc: Coach, side_strength: Dict[str, float]) -> OffCall:
+        rng = self.rng
+        p_pass = situation_pass_prob(s, self.oc.run_pass)
+        kind = "pass" if rng.random() < p_pass else "run"
+        table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
+        if kind == "run" and s.distance <= 2:
+            table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02})
+        if kind == "pass" and (s.distance >= 8 or (s.quarter in (2, 4) and s.clock < 150 and s.diff < 0)):
+            table.update({"11": .50, "10": .34, "12": .06, "21": .02, "22": 0.0, "13": 0.0})
+        for code, m in self.scheme.get("personnel", {}).items():          # le schéma a ses personnels favoris
+            if code in table:
+                table[code] *= m
+        personnel = _weighted(rng, table)
+        formation = self._formation(kind, s)
+        pc = self.oc.play_calling
+        if kind == "run":
+            weights = {pid: (0.30 if pid == "inside_center" else 0.17 if pid.startswith("inside") else 0.18) for pid in ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right")}
+            weights.update({"draw": 0.05 + (0.08 if s.down >= 2 and 4 <= s.distance <= 8 else 0.0), "counter_left": 0.05, "counter_right": 0.05,
+                            "qb_sneak": 0.9 if s.distance <= 1 else 0.0})
+            if s.distance <= 3:
+                for pid in weights:
+                    if pid != "qb_sneak":
+                        weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
+                weights["draw"] *= 0.3
+            for pid in weights:
+                weights[pid] *= self.scheme.get("runs", {}).get(pid, 1.0)
+                if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
+                    weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
+            return OffCall(personnel, "run", _weighted(rng, weights), None, formation)
+        # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
+        deep_bias = (self.oc.pass_depth - 50) / 100
+        weights = {"short": 0.52 - 0.25 * deep_bias, "intermediate": 0.32, "deep": 0.16 + 0.25 * deep_bias}
+        if s.distance >= 10:
+            weights.update({"short": weights["short"] * 0.5, "intermediate": weights["intermediate"] * 1.4, "deep": weights["deep"] * 1.4})
+        elif s.distance <= 4:
+            weights.update({"short": weights["short"] * 1.6, "deep": weights["deep"] * 0.6})
+        if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
+            weights["deep"] *= 1.8
+        depth = _weighted(rng, weights)
+        man_rate, n = tend.man_rate(opp_name)
+        man_expect = (man_rate * n + 0.30 + 0.45 * opp_dc.man_zone / 100 * 3) / (n + 3) if n else 0.30 + 0.45 * opp_dc.man_zone / 100
+        blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
+        blitz_exp = (blitz_obs * nb + 0.2 + 0.3 * opp_dc.blitz / 100 * 3) / (nb + 3) if nb else 0.2 + 0.3 * opp_dc.blitz / 100
+        concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
+        if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60, 0.1, 0.75):      # reconnaît la faille probable de la défense
+            def expected_fit(c):
+                fit = sum(c.fit.get(cid, 0.0) * (man_expect if COVERAGES[cid].family == "man" else 1 - man_expect) for cid in COVERAGES) / len(COVERAGES) * 2
+                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(self.scheme.get("concepts", {}).get(c.id, 1.0))
+            concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
+        else:
+            cw = [self.scheme.get("concepts", {}).get(c.id, 1.0) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0) for c in concepts]
+            concept = rng.choices(concepts, cw)[0]
+        if concept.play_action and formation == "shotgun" and rng.random() < 0.5:
+            formation = "under_center"
+        tag = None
+        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50, 0.0, 0.5):
+            if blitz_exp > 0.33 and rng.random() < 0.6:
+                tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
+            elif man_expect > 0.5:
+                tag = "man_beater"
+            else:
+                best_zone = max(("cover_2", "cover_3", "cover_4"), key=lambda c: tend.coverage_rate(opp_name, c)[0] + rng.random() * 0.1)
+                rate, n = tend.coverage_rate(opp_name, best_zone)
+                tag = f"{best_zone}_beater" if (n >= 6 and rate >= 0.35 and rng.random() < 0.7) else "zone_beater"
+        return OffCall(personnel, "pass", concept.id, tag, formation)
+
+
+class DefenseAI:
+    def __init__(self, dc: Coach, hc: Coach, rng):
+        self.dc, self.hc, self.rng = dc, hc, rng
+
+    def estimate_pass(self, s: State, off_personnel: str, tend: Tendencies, opp_name: str, opp_oc: Coach) -> float:
+        """Probabilité de passe estimée : situation + personnel vu + tendances adverses. Le jeu réel n'est jamais lu."""
+        p = situation_pass_prob(s, opp_oc.run_pass * 0.5 + 25)                     # connaissance partielle de la philosophie adverse
+        odds = p / (1 - p) * PASS_LIKELIHOOD.get(off_personnel, 1.0) ** 0.8
+        p = odds / (1 + odds)
+        obs, n = tend.pass_rate(opp_name, s.bucket())
+        p = (p * 8 + obs * n) / (8 + n)
+        sd = clip(0.20 - 0.0016 * (self.dc.gameplanning - 40), 0.04, 0.22)
+        return clip(p + self.rng.gauss(0, sd), 0.03, 0.97)
+
+    def call(self, s: State, off_personnel: str, tend: Tendencies, opp_name: str, opp_oc: Coach) -> DefCall:
+        rng = self.rng
+        scheme = SCH.defense_scheme(self.dc.scheme)
+        p_pass = self.estimate_pass(s, off_personnel, tend, opp_name, opp_oc)
+        # personnel
+        if off_personnel in ("10", "20"):
+            pers = "dime" if (p_pass > 0.75 and s.distance >= 6 and rng.random() < 0.6) else "nickel"
+        elif off_personnel == "11":
+            if rng.random() < clip(0.35 + 0.8 * (p_pass - 0.4), 0.2, 0.9) * scheme.get("personnel", {}).get("nickel", 1.0) ** 0.5:
+                pers = "nickel"
+            else:
+                pers = None
+        else:
+            pers = None
+        if pers is None:                                                  # front de base : 4-3 ou 3-4 selon le schéma
+            m = scheme.get("personnel", {})
+            pref34 = 0.45 * m.get("3-4", 1.0) * (1.4 if self.dc.blitz > 55 else 1.0)
+            pers = "3-4" if rng.random() < pref34 / (pref34 + m.get("4-3", 1.0)) else "4-3"
+        if p_pass > 0.85 and s.distance >= 8 and pers == "nickel" and rng.random() < 0.35 * scheme.get("personnel", {}).get("dime", 1.0) ** 0.5:
+            pers = "dime"
+        # couverture : famille (man / zone) d'après la philosophie et la situation, puis couverture selon le schéma
+        man = clip(0.04 + 0.32 * self.dc.man_zone / 100 + (0.10 if s.distance <= 3 else 0.0) + (0.08 if s.yard_line >= 90 else 0.0), 0.03, 0.75)
+        within_man = {"cover_1": 0.66, "two_man": 0.18, "man": 0.16 if p_pass > 0.5 else 0.04}
+        zone = {"cover_3": 0.38, "cover_2": 0.26, "cover_4": 0.22, "cover_6": 0.14}
+        if s.distance >= 9 or (s.quarter == 4 and s.diff > 0 and s.clock < 300):
+            zone.update({"cover_4": 0.40, "cover_3": 0.32, "cover_2": 0.12, "cover_6": 0.16})
+        if s.yard_line >= 90:
+            zone.update({"cover_2": 0.30, "cover_3": 0.40, "cover_4": 0.14, "cover_6": 0.16})
+        table = {}
+        for cid, w in within_man.items():
+            table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0)
+        for cid, w in zone.items():
+            table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0)
+        cov = _weighted(rng, table)
+        press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
+        # blitz
+        p_blitz = clip((0.08 + 0.30 * self.dc.blitz / 100 + (0.08 if s.down == 3 else 0.0) + (0.05 if cov in ("man", "cover_1", "two_man") else 0.0))
+                       * scheme.get("blitz", 1.0), 0.02, 0.7)
+        blitz = "none"
+        if rng.random() < p_blitz:
+            blitz = _weighted(rng, {"lb": .42, "db": .18, "zone": .32, "all_out": .08 if cov == "man" else 0.0})
+        # tags : plus un coordinateur est fort, plus il ose parier
+        tags: Tuple[Optional[str], Optional[str]] = (None, None)
+        if rng.random() < clip(0.10 + 0.5 * (self.dc.gameplanning - 40) / 60, 0.0, 0.55):
+            clear = abs(p_pass - 0.5) > 0.2
+            tag1 = "pass" if p_pass > 0.5 else "run"
+            tag2 = None
+            if clear and rng.random() < 0.45:
+                if tag1 == "run":
+                    tag2 = "inside" if rng.random() < 0.6 else "outside"
+                else:
+                    tag2 = "deep" if s.distance >= 12 else "short" if s.distance <= 4 else "intermediate"
+            tags = (tag1, tag2)
+        return DefCall(pers, cov, blitz, tags, press, p_pass)
+
+
+def fourth_down_choice(s: State, hc: Coach, fg_probability: float, fg_distance: int) -> str:
+    """« go », « fg » ou « punt » selon la situation et l'agressivité du head coach."""
+    agg = hc.aggressiveness
+    left = s.clock + (900 * (4 - s.quarter) if s.quarter == 4 else 0)
+    desperate = s.quarter == 4 and s.diff < 0 and (left < 240 or (s.diff <= -9 and left < 420))
+    if desperate and s.diff <= -4:
+        return "go" if s.distance <= 12 or fg_probability < 0.3 else "fg"
+    if s.quarter == 4 and s.diff == -3 and left < 120 and fg_probability > 0.3:
+        return "fg"
+    to_goal = 100 - s.yard_line
+    if s.distance <= 2 and (s.yard_line >= 45 and agg >= 40 or s.yard_line >= 60 and agg >= 25):
+        return "go"
+    if s.distance <= 1 and s.yard_line >= 30 and agg >= 55:
+        return "go"
+    if s.distance <= 4 and s.yard_line >= 55 and agg >= 75:
+        return "go"
+    if fg_distance <= 56 and fg_probability >= 0.5:
+        return "fg"
+    return "go" if (to_goal <= 3 and fg_probability < 0.5) else "punt"
+
+
+def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) -> bool:
+    """Tableau simplifié : on tente deux points quand cela change le nombre de possessions nécessaires, tard dans le match."""
+    late = quarter == 4 or (quarter == 3 and hc.aggressiveness > 70)
+    if not late or (quarter == 4 and clock > 900):
+        return False
+    return diff_after_td in (-2, -5, -10, 5) or (diff_after_td == -1 and hc.aggressiveness > 60) or (diff_after_td == 1 and quarter == 4 and clock < 360)
+
+
+def timeout_choice(quarter: int, clock: int, diff: int, on_offense: bool, yard_line: int, timeouts: int, runoff: int, aggressiveness: float, rng) -> bool:
+    """
+    Faut-il appeler un temps mort juste après une action qui a fait tourner l'horloge ? `diff` : score de l'équipe qui décide moins celui
+    de l'adversaire. Les équipes ne s'en servent qu'en fin de mi-temps / de match : pour arrêter l'horloge quand elles ont besoin de temps,
+    ou pour garder une fenêtre de jeu à la mi-temps quand le score est serré.
+    """
+    if timeouts <= 0 or runoff < 27 or clock <= 0:
+        return False
+    if quarter == 4:
+        window = 330 if diff < 0 else 0
+        if diff == 0 and clock <= 100:
+            window = 100                                    # à égalité en fin de match : on préserve le dernier tir
+        if diff < 0 and diff >= -8 and clock <= 420:
+            window = 420
+    elif quarter == 2:
+        window = 110 if diff <= 3 else 0
+        if not on_offense and diff >= -3:
+            window = 100
+    else:
+        return False
+    if clock > window:
+        return False
+    p = 0.55 + 0.004 * (aggressiveness - 50)
+    if clock <= 60 or (quarter == 4 and diff < 0 and clock <= 180):
+        p += 0.35
+    if quarter == 2 and on_offense and yard_line < 30:
+        p -= 0.30                                          # trop loin du but : on laisse tourner
+    return rng.random() < clip(p, 0.0, 0.97)

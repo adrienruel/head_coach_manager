@@ -823,6 +823,10 @@ def simulate_match(team1_name: str, team2_name: str, year: str, game_id: str,
     Returns:
         Dictionnaire avec les résultats du match
     """
+    import os
+    if os.environ.get("FOOTBALL_ENGINE", "new") == "new":              # nouveau moteur (FootballEngine) par défaut ; FOOTBALL_ENGINE=old pour l'ancien
+        from FootballEngine.adapter import simulate_match as new_engine
+        return new_engine(team1_name, team2_name, year, game_id, is_playoff)
     # Chargement des rosters
     team_roster = pd.read_csv("Rosters/full_roster.csv")
     team1_roster = team_roster[team_roster['Team'] == team1_name]['name'].tolist()

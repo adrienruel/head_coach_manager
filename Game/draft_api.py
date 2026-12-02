@@ -70,7 +70,7 @@ def _clock_info(ds):
             "speed": ds.draft.get("speed", 3.0)}
 
 
-def draft_state(save, limit=120, tick_seconds=None):
+def draft_state(save, limit=600, tick_seconds=None):
     ds = DraftSession(save)
     if tick_seconds and not ds.finished and not save["draft"].get("finished"):
         dt_real = min(float(tick_seconds), 2.5)           # un navigateur en pause ne fait pas avancer le temps

@@ -43,7 +43,10 @@ def vacancies(staff):
     return [r for r in ALL_ROLES if r not in staff]
 
 
-def ai_offers(team, roles, pool, staff, coaches_by_id, payroll, budget, appeal, year, round_no, rng):
+SCOUT_NEEDS_WEIGHT = 0.6           # poids de l'adéquation d'un scout aux besoins de l'équipe (points de note par point d'écart)
+
+
+def ai_offers(team, roles, pool, staff, coaches_by_id, payroll, budget, appeal, year, round_no, rng, needs=None):
     """
     Offres d'une équipe IA pour les postes `roles` (déjà vacants) : liste de dicts {team, role, coach_id, salary, years}.
     pool : liste de coachs libres (Series / dicts) ; staff : {rôle: coach_id} actuel de l'équipe.
@@ -74,6 +77,9 @@ def ai_offers(team, roles, pool, staff, coaches_by_id, payroll, budget, appeal, 
             if offer > room:
                 continue
             score = rating + COHERENCE_POINTS * (align - 0.5) - _cost_weight(role) * offer / 1e6
+            if role == "SCOUT" and needs:
+                from Coaches import scout_model
+                score += SCOUT_NEEDS_WEIGHT * (scout_model.needs_score(c, needs) - rating)      # un scout bon aux postes qui manquent à l'équipe
             if role in ("OC", "DC") and hc is not None and M.side_of(hc["position"]) != "ST"                     and M.side_of(hc["position"]) != ("OFF" if role == "OC" else "DEF"):
                 score += 4.0                                              # complète un head coach venu de l'autre côté du ballon
             if role == "HC":

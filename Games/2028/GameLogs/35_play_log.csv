@@ -1,106 +1,178 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,9,pass,Pass Incomplete,Bills,2,10,25,25,"{'Bills': 0, 'Broncos': 0}",0,11
-2,1,14:51,31,run,Run,Bills,3,6,25,29,"{'Bills': 0, 'Broncos': 0}",4,11
-3,1,14:20,47,run,Run,Bills,1,10,29,35,"{'Bills': 0, 'Broncos': 0}",6,12
-4,1,13:33,44,pass,Pass Complete,Bills,1,10,35,46,"{'Bills': 0, 'Broncos': 0}",11,11
-5,1,12:49,10,pass,Pass Incomplete,Bills,2,10,46,46,"{'Bills': 0, 'Broncos': 0}",0,11
-6,1,12:39,54,pass,Pass Complete,Bills,3,3,46,53,"{'Bills': 0, 'Broncos': 0}",7,11
-7,1,11:45,33,run,Run,Bills,1,10,53,64,"{'Bills': 0, 'Broncos': 0}",11,22
-8,1,11:12,46,pass,Pass Complete,Bills,2,5,64,69,"{'Bills': 0, 'Broncos': 0}",5,11
-9,1,10:26,49,run,Run,Bills,1,10,69,74,"{'Bills': 0, 'Broncos': 0}",5,11
-10,1,09:37,39,run,Run,Bills,2,2,74,82,"{'Bills': 0, 'Broncos': 0}",8,10
-11,1,08:58,41,run,Run,Bills,1,10,82,86,"{'Bills': 0, 'Broncos': 0}",4,11
-12,1,08:17,50,pass,Pass Complete,Bills,2,6,86,90,"{'Bills': 0, 'Broncos': 0}",4,11
-13,1,07:27,39,pass,Pass Complete,Bills,1,10,90,98,"{'Bills': 0, 'Broncos': 0}",8,11
-14,1,06:48,47,pass,Pass Complete,Bills,1,10,98,25,"{'Bills': 7, 'Broncos': 0}",12,11
-15,1,06:01,43,run,Run,Broncos,2,8,25,27,"{'Bills': 7, 'Broncos': 0}",2,11
-16,1,05:18,45,pass,Pass Complete,Broncos,1,10,27,42,"{'Bills': 7, 'Broncos': 0}",15,11
-17,1,04:33,53,pass,Pass Complete (Big Play),Broncos,1,10,42,77,"{'Bills': 7, 'Broncos': 0}",35,11
-18,1,03:40,36,pass,Pass Complete (Big Play),Broncos,1,10,77,25,"{'Bills': 7, 'Broncos': 7}",34,10
-19,1,03:04,30,run,Run,Bills,2,5,25,30,"{'Bills': 7, 'Broncos': 7}",5,10
-20,1,02:34,9,pass,Penalty (Offense),Bills,2,15,30,20,"{'Bills': 7, 'Broncos': 7}",-10,11
-21,1,02:25,38,pass,Pass Intercepted,Bills,1,10,20,80,"{'Bills': 7, 'Broncos': 7}",0,10
-22,1,01:47,52,pass,Sack,Broncos,2,17,80,73,"{'Bills': 7, 'Broncos': 7}",-7,11
-23,1,00:55,43,run,Run,Broncos,3,12,73,78,"{'Bills': 7, 'Broncos': 7}",5,11
-24,1,00:12,37,pass,Sack,Broncos,4,20,78,70,"{'Bills': 7, 'Broncos': 7}",-8,11
-25,2,15:00,5,kick,Field Goal Good,Broncos,1,10,70,25,"{'Bills': 7, 'Broncos': 10}",0,11
-26,2,14:55,42,run,Run,Bills,2,10,25,25,"{'Bills': 7, 'Broncos': 10}",0,11
-27,2,14:13,36,run,Run,Bills,3,6,25,29,"{'Bills': 7, 'Broncos': 10}",4,11
-28,2,13:37,46,pass,Pass Complete,Bills,1,10,29,44,"{'Bills': 7, 'Broncos': 10}",15,11
-29,2,12:51,44,pass,Pass Complete,Bills,2,2,44,52,"{'Bills': 7, 'Broncos': 10}",8,10
-30,2,12:07,7,pass,Pass Incomplete,Bills,3,2,52,52,"{'Bills': 7, 'Broncos': 10}",0,12
-31,2,12:00,44,run,Run,Bills,1,10,52,57,"{'Bills': 7, 'Broncos': 10}",5,12
-32,2,11:16,42,pass,Pass Complete,Bills,1,10,57,68,"{'Bills': 7, 'Broncos': 10}",11,11
-33,2,10:34,46,pass,Pass Complete,Bills,1,10,68,80,"{'Bills': 7, 'Broncos': 10}",12,11
-34,2,09:48,50,pass,Pass Complete,Bills,1,10,80,93,"{'Bills': 7, 'Broncos': 10}",13,10
-35,2,08:58,47,pass,Pass Complete,Bills,1,10,93,25,"{'Bills': 14, 'Broncos': 10}",21,10
-36,2,08:11,44,pass,Pass Complete,Broncos,1,10,25,35,"{'Bills': 14, 'Broncos': 10}",10,10
-37,2,07:27,5,pass,Pass Incomplete,Broncos,2,10,35,35,"{'Bills': 14, 'Broncos': 10}",0,11
-38,2,07:22,50,pass,Sack,Broncos,3,18,35,27,"{'Bills': 14, 'Broncos': 10}",-8,11
-39,2,06:32,42,run,Run,Broncos,4,11,27,34,"{'Bills': 14, 'Broncos': 10}",7,11
-40,2,05:50,8,punt,Punt Touchback,Broncos,1,10,34,20,"{'Bills': 14, 'Broncos': 10}",0,10
-41,2,05:42,40,pass,Pass Complete,Bills,1,10,20,35,"{'Bills': 14, 'Broncos': 10}",15,11
-42,2,05:02,31,run,Run,Bills,2,7,35,38,"{'Bills': 14, 'Broncos': 10}",3,11
-43,2,04:31,41,run,Run,Bills,3,7,38,38,"{'Bills': 14, 'Broncos': 10}",0,11
-44,2,03:50,8,pass,Pass Incomplete,Bills,4,7,38,38,"{'Bills': 14, 'Broncos': 10}",0,11
-45,2,03:42,7,punt,Punt Touchback,Bills,1,10,38,20,"{'Bills': 14, 'Broncos': 10}",0,11
-46,2,03:35,52,pass,Pass Complete (Big Play),Broncos,1,10,20,71,"{'Bills': 14, 'Broncos': 10}",51,11
-47,2,02:43,48,pass,Sack,Broncos,2,16,71,65,"{'Bills': 14, 'Broncos': 10}",-6,10
-48,2,01:55,50,pass,Pass Complete,Broncos,3,7,65,74,"{'Bills': 14, 'Broncos': 10}",9,11
-49,2,01:05,47,pass,Pass Complete,Broncos,1,10,74,90,"{'Bills': 14, 'Broncos': 10}",16,11
-50,2,00:18,52,pass,Pass Complete,Broncos,2,5,90,95,"{'Bills': 14, 'Broncos': 10}",5,11
-51,3,15:00,31,run,Run,Broncos,1,10,95,25,"{'Bills': 14, 'Broncos': 17}",7,11
-52,3,14:29,39,run,Run,Bills,2,9,25,26,"{'Bills': 14, 'Broncos': 17}",1,10
-53,3,13:50,50,run,Run,Bills,3,9,26,26,"{'Bills': 14, 'Broncos': 17}",0,11
-54,3,13:00,7,pass,Pass Incomplete,Bills,4,9,26,26,"{'Bills': 14, 'Broncos': 17}",0,11
-55,3,12:53,6,punt,Punt Touchback,Bills,1,10,26,20,"{'Bills': 14, 'Broncos': 17}",0,11
-56,3,12:47,43,pass,Pass Complete,Broncos,2,6,20,24,"{'Bills': 14, 'Broncos': 17}",4,11
-57,3,12:04,31,run,Run,Broncos,1,10,24,30,"{'Bills': 14, 'Broncos': 17}",6,11
-58,3,11:33,50,pass,Pass Complete (Big Play),Broncos,1,10,30,69,"{'Bills': 14, 'Broncos': 17}",39,11
-59,3,10:43,46,pass,Pass Complete,Broncos,2,3,69,76,"{'Bills': 14, 'Broncos': 17}",7,10
-60,3,09:57,35,pass,Pass Complete,Broncos,1,10,76,87,"{'Bills': 14, 'Broncos': 17}",11,11
-61,3,09:22,45,run,Run,Broncos,2,9,87,88,"{'Bills': 14, 'Broncos': 17}",1,10
-62,3,08:37,38,pass,Pass Complete,Broncos,1,10,88,25,"{'Bills': 14, 'Broncos': 24}",15,11
-63,3,07:59,36,run,Run,Bills,2,6,25,29,"{'Bills': 14, 'Broncos': 24}",4,11
-64,3,07:23,43,pass,Pass Complete,Bills,1,10,29,44,"{'Bills': 14, 'Broncos': 24}",15,11
-65,3,06:40,31,run,Run,Bills,2,6,44,48,"{'Bills': 14, 'Broncos': 24}",4,10
-66,3,06:09,49,run,Run,Bills,3,3,48,51,"{'Bills': 14, 'Broncos': 24}",3,11
-67,3,05:20,53,pass,Pass Complete,Bills,1,10,51,62,"{'Bills': 14, 'Broncos': 24}",11,11
-68,3,04:27,42,pass,Pass Complete,Bills,1,10,62,74,"{'Bills': 14, 'Broncos': 24}",12,11
-69,3,03:45,8,pass,Pass Incomplete,Bills,2,10,74,74,"{'Bills': 14, 'Broncos': 24}",0,11
-70,3,03:37,40,pass,Pass Complete,Bills,1,10,74,90,"{'Bills': 14, 'Broncos': 24}",16,11
-71,3,02:57,37,run,Run,Bills,2,1,90,99,"{'Bills': 14, 'Broncos': 24}",9,11
-72,3,02:20,36,pass,Pass Complete,Bills,1,10,99,25,"{'Bills': 21, 'Broncos': 24}",14,11
-73,3,01:44,46,run,Penalty (Defense),Broncos,1,5,25,30,"{'Bills': 21, 'Broncos': 24}",5,10
-74,3,00:58,53,pass,Pass Complete,Broncos,1,10,30,41,"{'Bills': 21, 'Broncos': 24}",11,11
-75,3,00:05,49,run,Run,Broncos,2,7,41,44,"{'Bills': 21, 'Broncos': 24}",3,11
-76,4,15:00,52,pass,Pass Complete,Broncos,1,10,44,51,"{'Bills': 21, 'Broncos': 24}",7,11
-77,4,14:08,10,pass,Pass Incomplete,Broncos,2,10,51,51,"{'Bills': 21, 'Broncos': 24}",0,11
-78,4,13:58,51,pass,Pass Complete,Broncos,1,10,51,62,"{'Bills': 21, 'Broncos': 24}",11,10
-79,4,13:07,5,pass,Pass Incomplete,Broncos,2,10,62,62,"{'Bills': 21, 'Broncos': 24}",0,11
-80,4,13:02,9,pass,Pass Incomplete,Broncos,3,10,62,62,"{'Bills': 21, 'Broncos': 24}",0,10
-81,4,12:53,34,run,Run,Broncos,4,3,62,69,"{'Bills': 21, 'Broncos': 24}",7,11
-82,4,12:19,6,kick,Field Goal Good,Broncos,1,10,69,25,"{'Bills': 21, 'Broncos': 27}",0,12
-83,4,12:13,36,pass,Pass Complete,Bills,1,10,25,41,"{'Bills': 21, 'Broncos': 27}",16,11
-84,4,11:37,50,pass,Pass Complete,Bills,2,1,41,50,"{'Bills': 21, 'Broncos': 27}",9,11
-85,4,10:47,31,run,Run,Bills,1,10,50,59,"{'Bills': 21, 'Broncos': 27}",9,11
-86,4,10:16,5,pass,Penalty (Defense),Bills,1,5,59,64,"{'Bills': 21, 'Broncos': 27}",5,11
-87,4,10:11,55,pass,Pass Complete,Bills,1,10,64,72,"{'Bills': 21, 'Broncos': 27}",8,11
-88,4,09:16,48,run,Run,Bills,2,4,72,78,"{'Bills': 21, 'Broncos': 27}",6,10
-89,4,08:28,39,pass,Pass Complete,Bills,1,10,78,95,"{'Bills': 21, 'Broncos': 27}",17,11
-90,4,07:49,48,pass,Pass Complete,Bills,1,10,95,25,"{'Bills': 28, 'Broncos': 27}",16,11
-91,4,07:01,35,pass,Pass Complete,Broncos,2,1,25,34,"{'Bills': 28, 'Broncos': 27}",9,11
-92,4,06:26,8,pass,Pass Incomplete,Broncos,3,1,34,34,"{'Bills': 28, 'Broncos': 27}",0,12
-93,4,06:18,37,pass,Pass Complete,Broncos,1,10,34,48,"{'Bills': 28, 'Broncos': 27}",14,22
-94,4,05:41,47,run,Run,Broncos,2,8,48,50,"{'Bills': 28, 'Broncos': 27}",2,11
-95,4,04:54,9,pass,Pass Incomplete,Broncos,3,8,50,50,"{'Bills': 28, 'Broncos': 27}",0,12
-96,4,04:45,31,run,Run,Broncos,4,5,50,53,"{'Bills': 28, 'Broncos': 27}",3,12
-97,4,04:14,6,punt,Punt Touchback,Broncos,1,10,53,20,"{'Bills': 28, 'Broncos': 27}",0,11
-98,4,04:08,51,pass,Pass Complete,Bills,1,10,20,33,"{'Bills': 28, 'Broncos': 27}",13,10
-99,4,03:17,41,pass,Pass Complete,Bills,2,8,33,35,"{'Bills': 28, 'Broncos': 27}",2,10
-100,4,02:36,51,pass,Pass Complete,Bills,1,10,35,48,"{'Bills': 28, 'Broncos': 27}",13,11
-101,4,01:45,5,pass,Pass Incomplete,Bills,2,10,48,48,"{'Bills': 28, 'Broncos': 27}",0,10
-102,4,01:40,5,pass,Pass Incomplete,Bills,3,10,48,48,"{'Bills': 28, 'Broncos': 27}",0,11
-103,4,01:35,45,run,Run,Bills,4,1,48,57,"{'Bills': 28, 'Broncos': 27}",9,11
-104,4,00:50,40,run,Run,Bills,1,10,57,60,"{'Bills': 28, 'Broncos': 27}",3,12
-105,4,00:10,42,run,Run,Bills,2,7,60,63,"{'Bills': 28, 'Broncos': 27}",3,11
+2,1,15:00,43,run,rush,Raiders,1,10,32,36,"{'Broncos': 0, 'Raiders': 0}",4,11
+3,1,14:17,7,pass,incomplete,Raiders,2,6,36,36,"{'Broncos': 0, 'Raiders': 0}",0,11
+4,1,14:10,46,run,rush,Raiders,3,6,36,36,"{'Broncos': 0, 'Raiders': 0}",0,11
+5,1,13:24,10,punt,downed,Raiders,4,6,36,8,"{'Broncos': 0, 'Raiders': 0}",56,
+6,1,13:14,7,pass,incomplete,Broncos,1,10,8,8,"{'Broncos': 0, 'Raiders': 0}",0,10
+7,1,13:07,8,pass,incomplete,Broncos,2,10,8,8,"{'Broncos': 0, 'Raiders': 0}",0,11
+9,1,12:59,9,penalty,offense_penalty,Broncos,3,10,8,3,"{'Broncos': 0, 'Raiders': 0}",-5,
+10,1,12:50,6,penalty,offense_penalty,Broncos,3,15,3,1,"{'Broncos': 0, 'Raiders': 0}",-10,
+11,1,12:44,30,pass,interception,Broncos,3,25,1,96,"{'Broncos': 0, 'Raiders': 0}",0,11
+12,1,12:14,8,pass,incomplete,Raiders,1,10,96,96,"{'Broncos': 0, 'Raiders': 0}",0,10
+13,1,12:06,8,pass,incomplete,Raiders,2,10,96,96,"{'Broncos': 0, 'Raiders': 0}",0,12
+14,1,11:58,6,pass,complete,Raiders,3,10,96,96,"{'Broncos': 0, 'Raiders': 6}",4,11
+17,1,11:52,39,run,rush,Broncos,1,10,34,38,"{'Broncos': 0, 'Raiders': 7}",4,12
+18,1,11:13,7,run,rush,Broncos,2,6,38,41,"{'Broncos': 0, 'Raiders': 7}",3,22
+19,1,11:06,33,pass,complete,Broncos,3,3,41,55,"{'Broncos': 0, 'Raiders': 7}",14,21
+20,1,10:33,38,run,rush,Broncos,1,10,55,56,"{'Broncos': 0, 'Raiders': 7}",1,11
+21,1,9:55,36,pass,complete,Broncos,2,9,56,64,"{'Broncos': 0, 'Raiders': 7}",8,10
+22,1,9:19,42,run,rush,Broncos,3,1,64,68,"{'Broncos': 0, 'Raiders': 7}",4,21
+23,1,8:37,40,pass,sack,Broncos,1,10,68,59,"{'Broncos': 0, 'Raiders': 7}",-9,11
+24,1,7:57,8,pass,incomplete,Broncos,2,19,59,59,"{'Broncos': 0, 'Raiders': 7}",0,11
+25,1,7:49,43,pass,complete,Broncos,3,19,59,68,"{'Broncos': 0, 'Raiders': 7}",9,11
+26,1,7:06,5,kick,good,Broncos,4,10,68,68,"{'Broncos': 3, 'Raiders': 7}",49,
+28,1,7:01,44,run,rush,Raiders,1,10,30,33,"{'Broncos': 3, 'Raiders': 7}",3,21
+29,1,6:17,45,run,rush,Raiders,2,7,33,31,"{'Broncos': 3, 'Raiders': 7}",-2,11
+30,1,5:32,45,run,rush,Raiders,3,9,31,35,"{'Broncos': 3, 'Raiders': 7}",4,11
+31,1,4:47,10,punt,downed,Raiders,4,5,35,14,"{'Broncos': 3, 'Raiders': 7}",51,
+32,1,4:37,38,pass,interception,Broncos,1,10,14,76,"{'Broncos': 3, 'Raiders': 7}",13,11
+33,1,3:59,35,run,rush,Raiders,1,10,76,77,"{'Broncos': 3, 'Raiders': 7}",1,20
+34,1,3:24,39,run,rush,Raiders,2,9,77,77,"{'Broncos': 3, 'Raiders': 7}",0,11
+35,1,2:45,7,pass,throwaway,Raiders,3,9,77,77,"{'Broncos': 3, 'Raiders': 7}",0,11
+36,1,2:38,5,kick,good,Raiders,4,9,77,77,"{'Broncos': 3, 'Raiders': 10}",40,
+38,1,2:33,5,pass,incomplete,Broncos,1,10,30,30,"{'Broncos': 3, 'Raiders': 10}",0,11
+39,1,2:28,8,penalty,offense_penalty,Broncos,2,10,30,25,"{'Broncos': 3, 'Raiders': 10}",-5,
+40,1,2:20,6,penalty,defense_penalty,Broncos,2,15,25,30,"{'Broncos': 3, 'Raiders': 10}",5,
+41,1,2:14,33,run,scramble,Broncos,2,10,30,37,"{'Broncos': 3, 'Raiders': 10}",7,10
+42,1,1:41,24,pass,complete,Broncos,3,3,37,50,"{'Broncos': 3, 'Raiders': 10}",13,10
+43,1,1:17,6,penalty,offense_penalty,Broncos,1,10,50,45,"{'Broncos': 3, 'Raiders': 10}",-5,
+44,1,1:11,26,pass,interception,Broncos,1,15,45,57,"{'Broncos': 3, 'Raiders': 10}",25,12
+45,1,0:45,41,pass,complete,Raiders,1,10,57,66,"{'Broncos': 3, 'Raiders': 10}",9,11
+46,1,0:04,35,pass,complete,Raiders,2,1,66,73,"{'Broncos': 3, 'Raiders': 10}",7,11
+47,2,15:00,43,pass,complete,Raiders,1,10,73,76,"{'Broncos': 3, 'Raiders': 10}",3,11
+48,2,14:17,41,pass,complete,Raiders,2,7,76,84,"{'Broncos': 3, 'Raiders': 10}",8,11
+49,2,13:36,35,pass,complete,Raiders,1,10,84,98,"{'Broncos': 3, 'Raiders': 10}",14,11
+50,2,13:01,41,run,rush,Raiders,1,2,98,95,"{'Broncos': 3, 'Raiders': 10}",-3,21
+51,2,12:20,43,run,rush,Raiders,2,5,95,97,"{'Broncos': 3, 'Raiders': 10}",2,10
+52,2,11:37,44,run,rush,Raiders,3,3,97,95,"{'Broncos': 3, 'Raiders': 10}",-2,21
+53,2,10:53,5,kick,good,Raiders,4,5,95,95,"{'Broncos': 3, 'Raiders': 13}",22,
+55,2,10:48,34,pass,complete,Broncos,1,10,41,54,"{'Broncos': 3, 'Raiders': 13}",13,10
+56,2,10:14,36,pass,complete,Broncos,1,10,54,62,"{'Broncos': 3, 'Raiders': 13}",8,11
+57,2,9:38,37,pass,complete,Broncos,2,2,62,69,"{'Broncos': 3, 'Raiders': 13}",7,21
+58,2,9:01,9,penalty,defense_penalty,Broncos,1,10,69,84,"{'Broncos': 3, 'Raiders': 13}",15,
+59,2,8:52,43,run,rush,Broncos,1,10,84,94,"{'Broncos': 3, 'Raiders': 13}",10,12
+60,2,8:09,42,pass,complete,Broncos,1,6,94,94,"{'Broncos': 9, 'Raiders': 13}",6,10
+63,2,7:27,46,run,fumble,Raiders,1,10,26,68,"{'Broncos': 10, 'Raiders': 13}",6,21
+64,2,6:41,37,run,rush,Broncos,1,10,68,68,"{'Broncos': 10, 'Raiders': 13}",0,11
+66,2,6:04,5,pass,incomplete,Broncos,2,10,68,68,"{'Broncos': 10, 'Raiders': 13}",0,10
+67,2,5:59,6,pass,incomplete,Broncos,3,10,68,68,"{'Broncos': 10, 'Raiders': 13}",0,10
+68,2,5:53,5,kick,good,Broncos,4,10,68,68,"{'Broncos': 13, 'Raiders': 13}",49,
+70,2,5:48,5,pass,throwaway,Raiders,1,10,17,17,"{'Broncos': 13, 'Raiders': 13}",0,10
+71,2,5:43,5,pass,incomplete,Raiders,2,10,17,17,"{'Broncos': 13, 'Raiders': 13}",0,12
+72,2,5:38,6,pass,throwaway,Raiders,3,10,17,17,"{'Broncos': 13, 'Raiders': 13}",0,11
+73,2,5:32,10,punt,downed,Raiders,4,10,17,53,"{'Broncos': 13, 'Raiders': 13}",42,
+74,2,5:22,38,run,rush,Broncos,1,10,53,59,"{'Broncos': 13, 'Raiders': 13}",6,20
+75,2,4:44,37,run,rush,Broncos,2,4,59,65,"{'Broncos': 13, 'Raiders': 13}",6,11
+76,2,4:07,7,pass,complete,Broncos,1,10,65,82,"{'Broncos': 13, 'Raiders': 13}",17,10
+77,2,4:00,5,pass,incomplete,Broncos,1,10,82,82,"{'Broncos': 13, 'Raiders': 13}",0,12
+79,2,3:55,5,pass,complete,Broncos,2,10,82,97,"{'Broncos': 13, 'Raiders': 13}",15,10
+80,2,3:50,6,run,rush,Broncos,1,3,97,96,"{'Broncos': 13, 'Raiders': 13}",-1,11
+81,2,3:44,41,pass,interception,Broncos,2,4,96,4,"{'Broncos': 13, 'Raiders': 13}",3,12
+82,2,3:03,8,pass,incomplete,Raiders,1,10,4,4,"{'Broncos': 13, 'Raiders': 13}",0,11
+83,2,2:55,6,penalty,defense_penalty,Raiders,2,10,4,9,"{'Broncos': 13, 'Raiders': 13}",5,
+84,2,2:49,40,run,rush,Raiders,2,5,9,16,"{'Broncos': 13, 'Raiders': 13}",7,12
+85,2,2:09,35,pass,complete,Raiders,1,10,16,26,"{'Broncos': 13, 'Raiders': 13}",10,11
+86,2,2:00,50,run,rush,Raiders,1,10,26,30,"{'Broncos': 13, 'Raiders': 13}",4,21
+88,2,1:54,38,pass,complete,Raiders,2,6,30,34,"{'Broncos': 13, 'Raiders': 13}",4,21
+90,2,1:48,5,pass,incomplete,Raiders,3,2,34,34,"{'Broncos': 13, 'Raiders': 13}",0,11
+91,2,1:43,10,punt,downed,Raiders,4,2,34,9,"{'Broncos': 13, 'Raiders': 13}",59,
+92,2,1:33,39,run,rush,Broncos,1,10,9,20,"{'Broncos': 13, 'Raiders': 13}",11,22
+94,2,1:27,8,pass,throwaway,Broncos,1,10,20,20,"{'Broncos': 13, 'Raiders': 13}",0,11
+95,2,1:19,33,pass,complete,Broncos,2,10,20,44,"{'Broncos': 13, 'Raiders': 13}",24,11
+97,2,1:13,6,pass,incomplete,Broncos,1,10,44,44,"{'Broncos': 13, 'Raiders': 13}",0,11
+98,2,1:07,31,pass,complete,Broncos,2,10,44,61,"{'Broncos': 13, 'Raiders': 13}",17,11
+100,2,1:01,30,pass,complete,Broncos,1,10,61,72,"{'Broncos': 13, 'Raiders': 13}",11,10
+102,2,0:55,7,pass,incomplete,Broncos,1,10,72,72,"{'Broncos': 13, 'Raiders': 13}",0,10
+103,2,0:48,39,pass,fumble,Broncos,2,10,72,33,"{'Broncos': 13, 'Raiders': 13}",-5,10
+104,2,0:09,38,pass,complete,Raiders,1,10,33,46,"{'Broncos': 13, 'Raiders': 13}",13,11
+106,3,15:00,6,pass,incomplete,Broncos,1,10,33,33,"{'Broncos': 13, 'Raiders': 13}",0,12
+107,3,14:54,5,pass,incomplete,Broncos,2,10,33,33,"{'Broncos': 13, 'Raiders': 13}",0,21
+108,3,14:49,38,pass,complete,Broncos,3,10,33,37,"{'Broncos': 13, 'Raiders': 13}",4,11
+109,3,14:11,10,punt,downed,Broncos,4,6,37,15,"{'Broncos': 13, 'Raiders': 13}",50,
+110,3,14:01,6,pass,incomplete,Raiders,1,10,15,15,"{'Broncos': 13, 'Raiders': 13}",0,11
+111,3,13:55,8,pass,incomplete,Raiders,2,10,15,15,"{'Broncos': 13, 'Raiders': 13}",0,11
+112,3,13:47,44,pass,complete,Raiders,3,10,15,24,"{'Broncos': 13, 'Raiders': 13}",9,10
+113,3,13:03,10,punt,downed,Raiders,4,1,24,30,"{'Broncos': 13, 'Raiders': 13}",54,
+114,3,12:53,8,pass,incomplete,Broncos,1,10,30,30,"{'Broncos': 13, 'Raiders': 13}",0,11
+115,3,12:45,5,pass,incomplete,Broncos,2,10,30,30,"{'Broncos': 13, 'Raiders': 13}",0,11
+116,3,12:40,40,pass,complete,Broncos,3,10,30,36,"{'Broncos': 13, 'Raiders': 13}",6,11
+117,3,12:00,10,punt,downed,Broncos,4,4,36,16,"{'Broncos': 13, 'Raiders': 13}",52,
+118,3,11:50,6,pass,incomplete,Raiders,1,10,16,16,"{'Broncos': 13, 'Raiders': 13}",0,11
+119,3,11:44,33,pass,complete,Raiders,2,10,16,17,"{'Broncos': 13, 'Raiders': 13}",1,10
+120,3,11:11,7,pass,incomplete,Raiders,3,9,17,17,"{'Broncos': 13, 'Raiders': 13}",0,10
+121,3,11:04,10,punt,downed,Raiders,4,9,17,45,"{'Broncos': 13, 'Raiders': 13}",42,
+122,3,10:54,40,run,rush,Broncos,1,10,45,43,"{'Broncos': 13, 'Raiders': 13}",-2,21
+123,3,10:14,5,pass,incomplete,Broncos,2,12,43,43,"{'Broncos': 13, 'Raiders': 13}",0,10
+124,3,10:09,5,pass,throwaway,Broncos,3,12,43,43,"{'Broncos': 13, 'Raiders': 13}",0,11
+125,3,10:04,10,punt,downed,Broncos,4,12,43,22,"{'Broncos': 13, 'Raiders': 13}",48,
+126,3,9:54,33,pass,complete,Raiders,1,10,22,28,"{'Broncos': 13, 'Raiders': 13}",6,10
+127,3,9:21,28,pass,complete,Raiders,2,4,28,32,"{'Broncos': 13, 'Raiders': 13}",4,11
+128,3,8:53,36,pass,complete,Raiders,1,10,32,49,"{'Broncos': 13, 'Raiders': 13}",17,10
+129,3,8:17,41,run,scramble,Raiders,1,10,49,53,"{'Broncos': 13, 'Raiders': 13}",4,11
+130,3,7:36,39,run,rush,Raiders,2,6,53,51,"{'Broncos': 13, 'Raiders': 13}",-2,11
+131,3,6:57,32,pass,complete,Raiders,3,8,51,57,"{'Broncos': 13, 'Raiders': 13}",6,10
+132,3,6:25,37,pass,complete,Raiders,4,2,57,64,"{'Broncos': 13, 'Raiders': 13}",7,10
+133,3,5:48,6,pass,incomplete,Raiders,1,10,64,64,"{'Broncos': 13, 'Raiders': 13}",0,11
+134,3,5:42,7,pass,incomplete,Raiders,2,10,64,64,"{'Broncos': 13, 'Raiders': 13}",0,11
+135,3,5:35,32,pass,complete,Raiders,3,10,64,95,"{'Broncos': 13, 'Raiders': 13}",31,10
+136,3,5:03,37,pass,sack,Raiders,1,5,95,89,"{'Broncos': 13, 'Raiders': 13}",-6,22
+137,3,4:26,38,run,rush,Raiders,2,11,89,93,"{'Broncos': 13, 'Raiders': 13}",4,22
+138,3,3:48,7,pass,throwaway,Raiders,3,7,93,93,"{'Broncos': 13, 'Raiders': 13}",0,22
+139,3,3:41,5,kick,good,Raiders,4,7,93,93,"{'Broncos': 13, 'Raiders': 16}",24,
+141,3,3:36,7,pass,incomplete,Broncos,1,10,23,23,"{'Broncos': 13, 'Raiders': 16}",0,11
+142,3,3:29,5,pass,throwaway,Broncos,2,10,23,23,"{'Broncos': 13, 'Raiders': 16}",0,12
+143,3,3:24,8,pass,complete,Broncos,3,10,23,35,"{'Broncos': 13, 'Raiders': 16}",12,10
+144,3,3:16,40,run,rush,Broncos,1,10,35,42,"{'Broncos': 13, 'Raiders': 16}",7,13
+145,3,2:36,44,run,rush,Broncos,2,3,42,45,"{'Broncos': 13, 'Raiders': 16}",3,11
+146,3,1:52,7,pass,throwaway,Broncos,1,10,45,45,"{'Broncos': 13, 'Raiders': 16}",0,21
+147,3,1:45,12,penalty,offense_penalty,Broncos,2,10,45,40,"{'Broncos': 13, 'Raiders': 16}",-5,
+148,3,1:33,8,pass,incomplete,Broncos,2,15,40,40,"{'Broncos': 13, 'Raiders': 16}",0,11
+149,3,1:25,36,pass,complete,Broncos,3,15,40,51,"{'Broncos': 13, 'Raiders': 16}",11,10
+150,3,0:49,10,punt,touchback,Broncos,4,4,51,20,"{'Broncos': 13, 'Raiders': 16}",62,
+151,3,0:39,43,run,rush,Raiders,1,10,20,24,"{'Broncos': 13, 'Raiders': 16}",4,21
+152,4,15:00,40,pass,complete,Raiders,2,6,24,35,"{'Broncos': 13, 'Raiders': 16}",11,11
+153,4,14:20,46,run,rush,Raiders,1,10,35,39,"{'Broncos': 13, 'Raiders': 16}",4,22
+154,4,13:34,6,pass,incomplete,Raiders,2,6,39,39,"{'Broncos': 13, 'Raiders': 16}",0,11
+155,4,13:28,37,pass,complete,Raiders,3,6,39,50,"{'Broncos': 13, 'Raiders': 16}",11,11
+156,4,12:51,40,run,rush,Raiders,1,10,50,52,"{'Broncos': 13, 'Raiders': 16}",2,12
+157,4,12:11,37,pass,complete,Raiders,2,8,52,57,"{'Broncos': 13, 'Raiders': 16}",5,10
+158,4,11:34,42,run,rush,Raiders,3,3,57,87,"{'Broncos': 13, 'Raiders': 16}",30,12
+159,4,10:52,36,run,rush,Raiders,1,10,87,88,"{'Broncos': 13, 'Raiders': 16}",1,11
+160,4,10:16,6,pass,incomplete,Raiders,2,9,88,88,"{'Broncos': 13, 'Raiders': 16}",0,11
+161,4,10:10,38,pass,complete,Raiders,3,9,88,97,"{'Broncos': 13, 'Raiders': 16}",9,10
+162,4,9:32,8,pass,incomplete,Raiders,1,3,97,97,"{'Broncos': 13, 'Raiders': 16}",0,11
+163,4,9:24,44,run,rush,Raiders,2,3,97,94,"{'Broncos': 13, 'Raiders': 16}",-3,11
+164,4,8:40,5,pass,incomplete,Raiders,3,6,94,94,"{'Broncos': 13, 'Raiders': 16}",0,21
+165,4,8:35,5,kick,good,Raiders,4,6,94,94,"{'Broncos': 13, 'Raiders': 19}",23,
+167,4,8:30,7,pass,incomplete,Broncos,1,10,30,30,"{'Broncos': 13, 'Raiders': 19}",0,10
+168,4,8:23,35,pass,complete,Broncos,2,10,30,40,"{'Broncos': 13, 'Raiders': 19}",10,11
+169,4,7:48,33,pass,complete,Broncos,1,10,40,49,"{'Broncos': 13, 'Raiders': 19}",9,11
+170,4,7:15,6,penalty,defense_penalty,Broncos,2,1,49,59,"{'Broncos': 13, 'Raiders': 19}",10,
+171,4,7:09,38,run,rush,Broncos,1,10,59,66,"{'Broncos': 13, 'Raiders': 19}",7,20
+173,4,7:03,41,pass,complete,Broncos,2,3,66,73,"{'Broncos': 13, 'Raiders': 19}",7,11
+175,4,6:57,6,penalty,offense_penalty,Broncos,1,10,73,68,"{'Broncos': 13, 'Raiders': 19}",-5,
+176,4,6:51,34,run,scramble,Broncos,1,15,68,81,"{'Broncos': 13, 'Raiders': 19}",13,11
+177,4,6:17,42,run,rush,Broncos,2,2,81,81,"{'Broncos': 13, 'Raiders': 19}",0,21
+178,4,5:35,12,penalty,defense_penalty,Broncos,3,2,81,86,"{'Broncos': 13, 'Raiders': 19}",5,
+179,4,5:23,45,run,rush,Broncos,1,10,86,89,"{'Broncos': 13, 'Raiders': 19}",3,11
+180,4,4:38,7,pass,incomplete,Broncos,2,7,89,89,"{'Broncos': 13, 'Raiders': 19}",0,11
+181,4,4:31,5,pass,incomplete,Broncos,3,7,89,89,"{'Broncos': 13, 'Raiders': 19}",0,11
+182,4,4:26,5,kick,good,Broncos,4,7,89,89,"{'Broncos': 16, 'Raiders': 19}",28,
+184,4,4:21,38,run,rush,Raiders,1,10,26,28,"{'Broncos': 16, 'Raiders': 19}",2,11
+186,4,4:15,33,pass,complete,Raiders,2,8,28,38,"{'Broncos': 16, 'Raiders': 19}",10,12
+187,4,3:42,5,pass,incomplete,Raiders,1,10,38,38,"{'Broncos': 16, 'Raiders': 19}",0,11
+188,4,3:37,38,run,rush,Raiders,2,10,38,43,"{'Broncos': 16, 'Raiders': 19}",5,21
+189,4,2:59,7,pass,incomplete,Raiders,3,5,43,43,"{'Broncos': 16, 'Raiders': 19}",0,10
+190,4,2:52,10,punt,downed,Raiders,4,5,43,3,"{'Broncos': 16, 'Raiders': 19}",54,
+191,4,2:42,23,pass,interception,Broncos,1,10,3,99,"{'Broncos': 16, 'Raiders': 25}",20,11
+194,4,2:19,15,penalty,offense_penalty,Broncos,1,10,30,25,"{'Broncos': 16, 'Raiders': 26}",-5,
+195,4,2:04,8,pass,complete,Broncos,1,15,25,33,"{'Broncos': 16, 'Raiders': 26}",8,11
+196,4,2:00,6,pass,throwaway,Broncos,2,7,33,33,"{'Broncos': 16, 'Raiders': 26}",0,21
+197,4,1:54,7,pass,complete,Broncos,3,7,33,38,"{'Broncos': 16, 'Raiders': 26}",5,20
+198,4,1:47,16,pass,complete,Broncos,4,2,38,46,"{'Broncos': 16, 'Raiders': 26}",8,11
+199,4,1:31,7,pass,throwaway,Broncos,1,10,46,46,"{'Broncos': 16, 'Raiders': 26}",0,11
+200,4,1:24,7,pass,incomplete,Broncos,2,10,46,46,"{'Broncos': 16, 'Raiders': 26}",0,10
+201,4,1:17,18,pass,complete,Broncos,3,10,46,53,"{'Broncos': 16, 'Raiders': 26}",7,10
+202,4,0:59,14,pass,interception,Broncos,4,3,53,52,"{'Broncos': 16, 'Raiders': 26}",8,10
+203,4,0:45,40,kneel,kneel,Raiders,1,10,52,51,"{'Broncos': 16, 'Raiders': 26}",-1,
+204,4,0:05,40,kneel,kneel,Raiders,2,11,51,50,"{'Broncos': 16, 'Raiders': 26}",-1,

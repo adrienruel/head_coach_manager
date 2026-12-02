@@ -1,107 +1,149 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,53,pass,Pass Complete (Big Play),Chiefs,1,10,25,60,"{'Chiefs': 0, 'Seahawks': 0}",35,11
-2,1,14:07,50,pass,Pass Complete,Chiefs,1,10,60,72,"{'Chiefs': 0, 'Seahawks': 0}",12,10
-3,1,13:17,55,pass,Sack,Chiefs,2,17,72,65,"{'Chiefs': 0, 'Seahawks': 0}",-7,10
-4,1,12:22,54,pass,Pass Complete,Chiefs,3,15,65,67,"{'Chiefs': 0, 'Seahawks': 0}",2,11
-5,1,11:28,30,run,Run,Chiefs,4,12,67,70,"{'Chiefs': 0, 'Seahawks': 0}",3,11
-6,1,10:58,6,kick,Field Goal Good,Chiefs,1,10,70,25,"{'Chiefs': 3, 'Seahawks': 0}",0,11
-7,1,10:52,40,run,Run,Seahawks,2,5,25,30,"{'Chiefs': 3, 'Seahawks': 0}",5,11
-8,1,10:12,8,pass,Pass Incomplete,Seahawks,3,5,30,30,"{'Chiefs': 3, 'Seahawks': 0}",0,11
-9,1,10:04,36,run,Run,Seahawks,4,2,30,33,"{'Chiefs': 3, 'Seahawks': 0}",3,12
-10,1,09:28,53,pass,Sack,Seahawks,1,10,33,72,"{'Chiefs': 3, 'Seahawks': 0}",-5,22
-11,1,08:35,43,run,Run,Chiefs,2,6,72,76,"{'Chiefs': 3, 'Seahawks': 0}",4,11
-12,1,07:52,43,run,Run,Chiefs,3,4,76,78,"{'Chiefs': 3, 'Seahawks': 0}",2,12
-13,1,07:09,41,pass,Pass Complete,Chiefs,1,10,78,85,"{'Chiefs': 3, 'Seahawks': 0}",7,11
-14,1,06:28,43,pass,Pass Complete (Big Play),Chiefs,1,10,85,25,"{'Chiefs': 10, 'Seahawks': 0}",45,10
-15,1,05:45,47,run,Run,Seahawks,1,10,25,37,"{'Chiefs': 10, 'Seahawks': 0}",12,10
-16,1,04:58,39,pass,Pass Complete (Big Play),Seahawks,1,10,37,83,"{'Chiefs': 10, 'Seahawks': 0}",46,11
-17,1,04:19,37,run,Run,Seahawks,2,6,83,87,"{'Chiefs': 10, 'Seahawks': 0}",4,10
-18,1,03:42,10,pass,Pass Incomplete,Seahawks,3,6,87,87,"{'Chiefs': 10, 'Seahawks': 0}",0,11
-19,1,03:32,46,pass,Pass Complete (Big Play),Seahawks,1,10,87,25,"{'Chiefs': 10, 'Seahawks': 7}",24,12
-20,1,02:46,36,run,Run,Chiefs,2,4,25,31,"{'Chiefs': 10, 'Seahawks': 7}",6,11
-21,1,02:10,40,pass,Pass Complete,Chiefs,1,10,31,51,"{'Chiefs': 10, 'Seahawks': 7}",20,11
-22,1,01:30,50,run,Run,Chiefs,2,1,51,60,"{'Chiefs': 10, 'Seahawks': 7}",9,11
-23,1,00:40,8,pass,Pass Incomplete,Chiefs,3,1,60,60,"{'Chiefs': 10, 'Seahawks': 7}",0,11
-24,1,00:32,53,pass,Pass Complete,Chiefs,1,10,60,63,"{'Chiefs': 10, 'Seahawks': 7}",3,12
-25,2,15:00,7,pass,Pass Incomplete,Chiefs,2,10,63,63,"{'Chiefs': 10, 'Seahawks': 7}",0,11
-26,2,14:53,33,run,Run,Chiefs,3,9,63,64,"{'Chiefs': 10, 'Seahawks': 7}",1,11
-27,2,14:20,54,pass,Pass Complete,Chiefs,1,10,64,80,"{'Chiefs': 10, 'Seahawks': 7}",16,11
-28,2,13:26,9,pass,Pass Incomplete,Chiefs,2,10,80,80,"{'Chiefs': 10, 'Seahawks': 7}",0,10
-29,2,13:17,43,pass,Pass Complete,Chiefs,1,10,80,90,"{'Chiefs': 10, 'Seahawks': 7}",10,10
-30,2,12:34,50,pass,Pass Complete,Chiefs,1,10,90,25,"{'Chiefs': 17, 'Seahawks': 7}",10,10
-31,2,11:44,7,pass,Penalty (Defense),Seahawks,1,5,25,30,"{'Chiefs': 17, 'Seahawks': 7}",5,10
-32,2,11:37,46,run,Run,Seahawks,2,3,30,32,"{'Chiefs': 17, 'Seahawks': 7}",2,11
-33,2,10:51,9,pass,Pass Incomplete,Seahawks,3,3,32,32,"{'Chiefs': 17, 'Seahawks': 7}",0,11
-34,2,10:42,52,pass,Pass Complete,Seahawks,1,10,32,42,"{'Chiefs': 17, 'Seahawks': 7}",10,11
-35,2,09:50,51,pass,Pass Complete,Seahawks,1,10,42,58,"{'Chiefs': 17, 'Seahawks': 7}",16,11
-36,2,08:59,5,pass,Pass Incomplete,Seahawks,2,10,58,58,"{'Chiefs': 17, 'Seahawks': 7}",0,11
-37,2,08:54,44,run,Run,Seahawks,3,4,58,64,"{'Chiefs': 17, 'Seahawks': 7}",6,11
-38,2,08:10,8,pass,Pass Incomplete,Seahawks,4,4,64,64,"{'Chiefs': 17, 'Seahawks': 7}",0,12
-39,2,08:02,10,kick,Field Goal Good,Seahawks,1,10,64,25,"{'Chiefs': 17, 'Seahawks': 10}",0,11
-40,2,07:52,32,run,Run,Chiefs,2,7,25,28,"{'Chiefs': 17, 'Seahawks': 10}",3,11
-41,2,07:20,47,run,Run,Chiefs,3,4,28,31,"{'Chiefs': 17, 'Seahawks': 10}",3,11
-42,2,06:33,49,pass,Pass Complete,Chiefs,1,10,31,35,"{'Chiefs': 17, 'Seahawks': 10}",4,11
-43,2,05:44,50,pass,Pass Complete,Chiefs,2,4,35,41,"{'Chiefs': 17, 'Seahawks': 10}",6,11
-44,2,04:54,50,pass,Pass Complete,Chiefs,3,4,41,41,"{'Chiefs': 17, 'Seahawks': 10}",0,11
-45,2,04:04,7,pass,Pass Incomplete,Chiefs,4,4,41,41,"{'Chiefs': 17, 'Seahawks': 10}",0,12
-46,2,03:57,10,punt,Punt Touchback,Chiefs,1,10,41,20,"{'Chiefs': 17, 'Seahawks': 10}",0,11
-47,2,03:47,37,run,Penalty (Defense),Seahawks,1,5,20,25,"{'Chiefs': 17, 'Seahawks': 10}",5,11
-48,2,03:10,48,run,Run,Seahawks,2,2,25,28,"{'Chiefs': 17, 'Seahawks': 10}",3,11
-49,2,02:22,54,pass,Pass Complete,Seahawks,1,10,28,35,"{'Chiefs': 17, 'Seahawks': 10}",7,22
-50,2,01:28,44,run,Run,Seahawks,2,8,35,37,"{'Chiefs': 17, 'Seahawks': 10}",2,11
-51,2,00:44,38,pass,Pass Complete,Seahawks,3,2,37,43,"{'Chiefs': 17, 'Seahawks': 10}",6,11
-52,2,00:06,6,pass,Pass Incomplete,Seahawks,4,2,43,43,"{'Chiefs': 17, 'Seahawks': 10}",0,22
-53,3,15:00,54,pass,Pass Intercepted,Seahawks,1,10,43,57,"{'Chiefs': 17, 'Seahawks': 10}",0,22
-54,3,14:06,50,pass,Sack,Chiefs,2,13,57,54,"{'Chiefs': 17, 'Seahawks': 10}",-3,10
-55,3,13:16,41,pass,Pass Complete,Chiefs,3,8,54,59,"{'Chiefs': 17, 'Seahawks': 10}",5,11
-56,3,12:35,47,run,Penalty (Defense),Chiefs,3,3,59,64,"{'Chiefs': 17, 'Seahawks': 10}",5,11
-57,3,11:48,6,pass,Pass Incomplete,Chiefs,4,3,64,64,"{'Chiefs': 17, 'Seahawks': 10}",0,11
-58,3,11:42,7,kick,Field Goal Good,Chiefs,1,10,64,25,"{'Chiefs': 20, 'Seahawks': 10}",0,11
-59,3,11:35,31,run,Run,Seahawks,2,4,25,31,"{'Chiefs': 20, 'Seahawks': 10}",6,10
-60,3,11:04,8,pass,Pass Incomplete,Seahawks,3,4,31,31,"{'Chiefs': 20, 'Seahawks': 10}",0,11
-61,3,10:56,45,pass,Pass Complete,Seahawks,1,10,31,35,"{'Chiefs': 20, 'Seahawks': 10}",4,12
-62,3,10:11,10,pass,Pass Incomplete,Seahawks,2,10,35,35,"{'Chiefs': 20, 'Seahawks': 10}",0,11
-63,3,10:01,41,run,Penalty (Offense),Seahawks,2,20,35,25,"{'Chiefs': 20, 'Seahawks': 10}",-10,11
-64,3,09:20,31,run,Penalty (Defense),Seahawks,2,15,25,30,"{'Chiefs': 20, 'Seahawks': 10}",5,11
-65,3,08:49,35,pass,Pass Complete,Seahawks,3,3,30,42,"{'Chiefs': 20, 'Seahawks': 10}",12,11
-66,3,08:14,51,pass,Pass Complete (Big Play),Seahawks,1,10,42,85,"{'Chiefs': 20, 'Seahawks': 10}",43,11
-67,3,07:23,34,run,Run,Seahawks,2,8,85,87,"{'Chiefs': 20, 'Seahawks': 10}",2,10
-68,3,06:49,39,run,Run,Seahawks,3,3,87,92,"{'Chiefs': 20, 'Seahawks': 10}",5,12
-69,3,06:10,35,run,Run,Seahawks,1,10,92,25,"{'Chiefs': 20, 'Seahawks': 17}",10,22
-70,3,05:35,33,run,Run Fumble Lost,Chiefs,1,10,25,75,"{'Chiefs': 20, 'Seahawks': 17}",0,11
-71,3,05:02,6,pass,Pass Incomplete,Seahawks,2,10,75,75,"{'Chiefs': 20, 'Seahawks': 17}",0,11
-72,3,04:56,48,run,Run,Seahawks,3,7,75,78,"{'Chiefs': 20, 'Seahawks': 17}",3,11
-73,3,04:08,44,pass,Pass Complete,Seahawks,1,10,78,90,"{'Chiefs': 20, 'Seahawks': 17}",12,12
-74,3,03:24,38,run,Run,Seahawks,1,10,90,25,"{'Chiefs': 20, 'Seahawks': 24}",12,11
-75,3,02:46,40,pass,Pass Complete,Chiefs,2,7,25,28,"{'Chiefs': 20, 'Seahawks': 24}",3,10
-76,3,02:06,44,pass,Pass Complete,Chiefs,1,10,28,42,"{'Chiefs': 20, 'Seahawks': 24}",14,12
-77,3,01:22,37,pass,Pass Intercepted,Chiefs,1,10,42,58,"{'Chiefs': 20, 'Seahawks': 24}",0,10
-78,3,00:45,44,pass,Sack,Seahawks,2,16,58,52,"{'Chiefs': 20, 'Seahawks': 24}",-6,11
-79,3,00:01,36,run,Run,Seahawks,3,14,52,54,"{'Chiefs': 20, 'Seahawks': 24}",2,10
-80,4,15:00,48,pass,Pass Complete,Seahawks,4,7,54,61,"{'Chiefs': 20, 'Seahawks': 24}",7,11
-81,4,14:12,5,kick,Field Goal Missed,Seahawks,1,10,61,25,"{'Chiefs': 20, 'Seahawks': 24}",0,11
-82,4,14:07,35,run,Run,Chiefs,2,4,25,31,"{'Chiefs': 20, 'Seahawks': 24}",6,11
-83,4,13:32,35,pass,Pass Complete,Chiefs,3,2,31,33,"{'Chiefs': 20, 'Seahawks': 24}",2,11
-84,4,12:57,52,pass,Sack,Chiefs,4,7,33,28,"{'Chiefs': 20, 'Seahawks': 24}",-5,11
-85,4,12:05,8,punt,Punt Touchback,Chiefs,1,10,28,20,"{'Chiefs': 20, 'Seahawks': 24}",0,11
-86,4,11:57,7,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Chiefs': 20, 'Seahawks': 24}",0,11
-87,4,11:50,5,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Chiefs': 20, 'Seahawks': 24}",0,10
-88,4,11:45,45,pass,Pass Complete,Seahawks,4,8,20,22,"{'Chiefs': 20, 'Seahawks': 24}",2,11
-89,4,11:00,5,punt,Punt Touchback,Seahawks,1,10,22,20,"{'Chiefs': 20, 'Seahawks': 24}",0,11
-90,4,10:55,32,run,Run,Chiefs,2,1,20,29,"{'Chiefs': 20, 'Seahawks': 24}",9,11
-91,4,10:23,42,pass,Pass Complete (Big Play),Chiefs,1,10,29,57,"{'Chiefs': 20, 'Seahawks': 24}",28,11
-92,4,09:41,32,run,Run,Chiefs,2,5,57,62,"{'Chiefs': 20, 'Seahawks': 24}",5,11
-93,4,09:09,8,pass,Pass Incomplete,Chiefs,3,5,62,62,"{'Chiefs': 20, 'Seahawks': 24}",0,11
-94,4,09:01,37,pass,Pass Complete,Chiefs,1,10,62,72,"{'Chiefs': 20, 'Seahawks': 24}",10,11
-95,4,08:24,47,run,Run,Chiefs,2,2,72,80,"{'Chiefs': 20, 'Seahawks': 24}",8,11
-96,4,07:37,50,pass,Pass Complete,Chiefs,1,10,80,92,"{'Chiefs': 20, 'Seahawks': 24}",12,11
-97,4,06:47,54,pass,Pass Complete,Chiefs,1,10,92,25,"{'Chiefs': 27, 'Seahawks': 24}",17,11
-98,4,05:53,47,pass,Pass Complete,Seahawks,1,10,25,38,"{'Chiefs': 27, 'Seahawks': 24}",13,10
-99,4,05:06,42,run,Run,Seahawks,2,6,38,42,"{'Chiefs': 27, 'Seahawks': 24}",4,11
-100,4,04:24,42,run,Run,Seahawks,3,6,42,42,"{'Chiefs': 27, 'Seahawks': 24}",0,12
-101,4,03:42,46,pass,Pass Complete,Seahawks,1,10,42,49,"{'Chiefs': 27, 'Seahawks': 24}",7,11
-102,4,02:56,36,run,Penalty (Defense),Seahawks,1,5,49,54,"{'Chiefs': 27, 'Seahawks': 24}",5,11
-103,4,02:20,48,pass,Pass Complete,Seahawks,1,10,54,62,"{'Chiefs': 27, 'Seahawks': 24}",8,11
-104,4,01:32,42,pass,Pass Complete,Seahawks,2,4,62,68,"{'Chiefs': 27, 'Seahawks': 24}",6,11
-105,4,00:50,49,pass,Pass Complete,Seahawks,1,10,68,79,"{'Chiefs': 27, 'Seahawks': 24}",11,11
-106,4,00:01,36,pass,Pass Complete,Seahawks,1,10,79,91,"{'Chiefs': 27, 'Seahawks': 24}",12,11
+2,1,15:00,43,run,rush,Cardinals,1,10,34,37,"{'49ers': 0, 'Cardinals': 0}",3,22
+3,1,14:17,7,pass,dpi,Cardinals,2,7,37,61,"{'49ers': 0, 'Cardinals': 0}",24,12
+5,1,14:10,6,run,rush,Cardinals,1,10,61,61,"{'49ers': 0, 'Cardinals': 0}",0,12
+6,1,14:04,44,run,rush,Cardinals,2,10,61,71,"{'49ers': 0, 'Cardinals': 0}",10,12
+7,1,13:20,38,run,rush,Cardinals,1,10,71,77,"{'49ers': 0, 'Cardinals': 0}",6,21
+8,1,12:42,38,run,rush,Cardinals,2,4,77,84,"{'49ers': 0, 'Cardinals': 0}",7,12
+9,1,12:04,35,run,rush,Cardinals,1,10,84,84,"{'49ers': 0, 'Cardinals': 6}",16,12
+12,1,11:29,42,run,rush,49ers,1,10,30,46,"{'49ers': 0, 'Cardinals': 7}",16,21
+13,1,10:47,34,pass,complete,49ers,1,10,46,53,"{'49ers': 0, 'Cardinals': 7}",7,10
+14,1,10:13,36,pass,complete,49ers,2,3,53,59,"{'49ers': 0, 'Cardinals': 7}",6,11
+15,1,9:37,32,run,rush,49ers,1,10,59,63,"{'49ers': 0, 'Cardinals': 7}",4,22
+16,1,9:05,30,pass,complete,49ers,2,6,63,71,"{'49ers': 0, 'Cardinals': 7}",8,12
+17,1,8:35,36,run,rush,49ers,1,10,71,68,"{'49ers': 0, 'Cardinals': 7}",-3,10
+18,1,7:59,35,pass,complete,49ers,2,13,68,75,"{'49ers': 0, 'Cardinals': 7}",7,10
+19,1,7:24,46,pass,complete,49ers,3,6,75,98,"{'49ers': 0, 'Cardinals': 7}",23,11
+20,1,6:38,29,pass,complete,49ers,1,2,98,98,"{'49ers': 6, 'Cardinals': 7}",2,11
+23,1,6:09,46,run,rush,Cardinals,1,10,30,30,"{'49ers': 7, 'Cardinals': 7}",0,13
+24,1,5:23,6,run,rush,Cardinals,2,10,30,33,"{'49ers': 7, 'Cardinals': 7}",3,12
+25,1,5:17,35,pass,complete,Cardinals,3,7,33,34,"{'49ers': 7, 'Cardinals': 7}",1,11
+26,1,4:42,10,punt,downed,Cardinals,4,6,34,29,"{'49ers': 7, 'Cardinals': 7}",41,
+27,1,4:32,6,pass,complete,49ers,1,10,29,45,"{'49ers': 7, 'Cardinals': 7}",16,11
+28,1,4:26,8,run,rush,49ers,1,10,45,45,"{'49ers': 7, 'Cardinals': 7}",0,21
+29,1,4:18,40,run,rush,49ers,2,10,45,49,"{'49ers': 7, 'Cardinals': 7}",4,11
+31,1,3:38,43,run,rush,49ers,3,6,49,48,"{'49ers': 7, 'Cardinals': 7}",-1,11
+32,1,2:55,10,punt,downed,49ers,4,7,48,13,"{'49ers': 7, 'Cardinals': 7}",48,
+33,1,2:45,8,pass,incomplete,Cardinals,1,10,13,13,"{'49ers': 7, 'Cardinals': 7}",0,11
+34,1,2:37,6,pass,complete,Cardinals,2,10,13,16,"{'49ers': 7, 'Cardinals': 7}",3,10
+35,1,2:31,40,run,rush,Cardinals,3,7,16,15,"{'49ers': 7, 'Cardinals': 7}",-1,11
+36,1,1:51,10,punt,downed,Cardinals,4,8,15,31,"{'49ers': 7, 'Cardinals': 7}",54,
+37,1,1:41,45,run,rush,49ers,1,10,31,32,"{'49ers': 7, 'Cardinals': 7}",1,12
+38,1,0:56,7,run,rush,49ers,2,9,32,37,"{'49ers': 7, 'Cardinals': 7}",5,11
+39,1,0:49,45,run,rush,49ers,3,4,37,45,"{'49ers': 7, 'Cardinals': 7}",8,13
+40,1,0:04,37,run,rush,49ers,1,10,45,45,"{'49ers': 7, 'Cardinals': 7}",0,21
+41,2,15:00,34,run,rush,49ers,2,10,45,50,"{'49ers': 7, 'Cardinals': 7}",5,12
+42,2,14:26,8,pass,incomplete,49ers,3,5,50,50,"{'49ers': 7, 'Cardinals': 7}",0,11
+43,2,14:18,10,punt,downed,49ers,4,5,50,8,"{'49ers': 7, 'Cardinals': 7}",49,
+44,2,14:08,39,pass,complete,Cardinals,1,10,8,14,"{'49ers': 7, 'Cardinals': 7}",6,12
+45,2,13:29,6,pass,complete,Cardinals,2,4,14,21,"{'49ers': 7, 'Cardinals': 7}",7,12
+46,2,13:23,8,pass,incomplete,Cardinals,1,10,21,21,"{'49ers': 7, 'Cardinals': 7}",0,10
+47,2,13:15,5,pass,incomplete,Cardinals,2,10,21,21,"{'49ers': 7, 'Cardinals': 7}",0,11
+48,2,13:10,5,pass,incomplete,Cardinals,3,10,21,21,"{'49ers': 7, 'Cardinals': 7}",0,11
+49,2,13:05,10,punt,downed,Cardinals,4,10,21,38,"{'49ers': 7, 'Cardinals': 7}",41,
+50,2,12:55,6,penalty,defense_penalty,49ers,1,10,38,43,"{'49ers': 7, 'Cardinals': 7}",5,
+51,2,12:49,41,run,rush,49ers,1,5,43,76,"{'49ers': 7, 'Cardinals': 7}",33,21
+52,2,12:08,35,run,rush,49ers,1,10,76,80,"{'49ers': 7, 'Cardinals': 7}",4,21
+53,2,11:33,34,run,rush,49ers,2,6,80,87,"{'49ers': 7, 'Cardinals': 7}",7,22
+54,2,10:59,30,pass,interception,49ers,1,10,87,13,"{'49ers': 7, 'Cardinals': 7}",10,10
+55,2,10:29,5,pass,incomplete,Cardinals,1,10,13,13,"{'49ers': 7, 'Cardinals': 7}",0,11
+56,2,10:24,38,pass,complete,Cardinals,2,10,13,18,"{'49ers': 7, 'Cardinals': 7}",5,11
+57,2,9:46,8,pass,incomplete,Cardinals,3,5,18,18,"{'49ers': 7, 'Cardinals': 7}",0,11
+58,2,9:38,10,punt,downed,Cardinals,4,5,18,43,"{'49ers': 7, 'Cardinals': 7}",43,
+59,2,9:28,36,run,rush,49ers,1,10,43,48,"{'49ers': 7, 'Cardinals': 7}",5,12
+60,2,8:52,40,run,rush,49ers,2,5,48,52,"{'49ers': 7, 'Cardinals': 7}",4,22
+61,2,8:12,38,run,rush,49ers,3,1,52,52,"{'49ers': 7, 'Cardinals': 7}",0,22
+62,2,7:34,6,penalty,defense_penalty,49ers,4,1,52,57,"{'49ers': 7, 'Cardinals': 7}",5,
+63,2,7:28,41,run,rush,49ers,1,10,57,63,"{'49ers': 7, 'Cardinals': 7}",6,22
+64,2,6:47,32,pass,complete,49ers,2,4,63,71,"{'49ers': 7, 'Cardinals': 7}",8,10
+65,2,6:15,33,pass,complete,49ers,1,10,71,77,"{'49ers': 7, 'Cardinals': 7}",6,10
+66,2,5:42,39,run,rush,49ers,2,4,77,74,"{'49ers': 7, 'Cardinals': 7}",-3,20
+67,2,5:03,42,run,rush,49ers,3,7,74,81,"{'49ers': 7, 'Cardinals': 7}",7,21
+68,2,4:21,31,pass,complete,49ers,1,10,81,86,"{'49ers': 7, 'Cardinals': 7}",5,10
+69,2,3:50,49,run,rush,49ers,2,5,86,94,"{'49ers': 7, 'Cardinals': 7}",8,12
+70,2,3:01,7,pass,throwaway,49ers,1,6,94,94,"{'49ers': 7, 'Cardinals': 7}",0,11
+71,2,2:54,46,run,rush,49ers,2,6,94,94,"{'49ers': 13, 'Cardinals': 7}",6,11
+74,2,2:08,37,run,rush,Cardinals,1,10,26,40,"{'49ers': 14, 'Cardinals': 7}",14,12
+75,2,2:00,6,penalty,defense_penalty,Cardinals,1,10,40,45,"{'49ers': 14, 'Cardinals': 7}",5,
+76,2,1:54,22,run,rush,Cardinals,1,5,45,43,"{'49ers': 14, 'Cardinals': 7}",-2,13
+77,2,1:32,19,pass,complete,Cardinals,2,7,43,49,"{'49ers': 14, 'Cardinals': 7}",6,10
+78,2,1:13,15,run,rush,Cardinals,3,1,49,57,"{'49ers': 14, 'Cardinals': 7}",8,22
+79,2,0:58,7,pass,complete,Cardinals,1,10,57,87,"{'49ers': 14, 'Cardinals': 7}",30,21
+80,2,0:51,8,run,rush,Cardinals,1,10,87,92,"{'49ers': 14, 'Cardinals': 7}",5,13
+81,2,0:43,16,pass,sack,Cardinals,2,5,92,87,"{'49ers': 14, 'Cardinals': 7}",-5,10
+82,2,0:27,14,pass,complete,Cardinals,3,10,87,99,"{'49ers': 14, 'Cardinals': 7}",12,10
+83,2,0:13,22,run,rush,Cardinals,1,1,99,99,"{'49ers': 14, 'Cardinals': 13}",1,21
+87,3,15:00,32,pass,complete,49ers,1,10,30,42,"{'49ers': 14, 'Cardinals': 14}",12,11
+88,3,14:28,32,pass,complete,49ers,1,10,42,54,"{'49ers': 14, 'Cardinals': 14}",12,10
+89,3,13:56,5,run,rush,49ers,1,10,54,58,"{'49ers': 14, 'Cardinals': 14}",4,13
+90,3,13:51,31,pass,complete,49ers,2,6,58,65,"{'49ers': 14, 'Cardinals': 14}",7,22
+91,3,13:20,5,pass,complete,49ers,1,10,65,72,"{'49ers': 14, 'Cardinals': 14}",7,11
+92,3,13:15,46,run,rush,49ers,2,3,72,75,"{'49ers': 14, 'Cardinals': 14}",3,22
+93,3,12:29,6,run,rush,49ers,1,10,75,75,"{'49ers': 14, 'Cardinals': 14}",0,21
+94,3,12:23,28,run,rush,49ers,2,10,75,72,"{'49ers': 14, 'Cardinals': 14}",-3,22
+95,3,11:55,5,run,rush,49ers,3,13,72,69,"{'49ers': 14, 'Cardinals': 14}",-3,11
+96,3,11:50,5,kick,good,49ers,4,16,69,69,"{'49ers': 17, 'Cardinals': 14}",48,
+98,3,11:45,48,run,rush,Cardinals,1,10,30,36,"{'49ers': 17, 'Cardinals': 14}",6,22
+99,3,10:57,37,run,rush,Cardinals,2,4,36,41,"{'49ers': 17, 'Cardinals': 14}",5,12
+100,3,10:20,44,run,rush,Cardinals,1,10,41,50,"{'49ers': 17, 'Cardinals': 14}",9,13
+101,3,9:36,36,run,rush,Cardinals,2,1,50,53,"{'49ers': 17, 'Cardinals': 14}",3,12
+102,3,9:00,39,run,rush,Cardinals,1,10,53,58,"{'49ers': 17, 'Cardinals': 14}",5,13
+103,3,8:21,42,run,rush,Cardinals,2,5,58,67,"{'49ers': 17, 'Cardinals': 14}",9,22
+104,3,7:39,35,pass,complete,Cardinals,1,10,67,76,"{'49ers': 17, 'Cardinals': 14}",9,11
+105,3,7:04,32,pass,complete,Cardinals,2,1,76,97,"{'49ers': 17, 'Cardinals': 14}",21,12
+106,3,6:32,46,run,rush,Cardinals,1,3,97,97,"{'49ers': 17, 'Cardinals': 20}",3,11
+109,3,5:46,6,pass,incomplete,49ers,1,10,30,30,"{'49ers': 17, 'Cardinals': 21}",0,21
+110,3,5:40,12,penalty,offense_penalty,49ers,2,10,30,25,"{'49ers': 17, 'Cardinals': 21}",-5,
+111,3,5:28,39,pass,sack,49ers,2,15,25,20,"{'49ers': 17, 'Cardinals': 21}",-5,21
+112,3,4:49,38,pass,complete,49ers,3,20,20,30,"{'49ers': 17, 'Cardinals': 21}",10,10
+113,3,4:11,10,punt,downed,49ers,4,10,30,23,"{'49ers': 17, 'Cardinals': 21}",47,
+114,3,4:01,45,run,rush,Cardinals,1,10,23,23,"{'49ers': 17, 'Cardinals': 21}",0,11
+115,3,3:16,47,run,rush,Cardinals,2,10,23,25,"{'49ers': 17, 'Cardinals': 21}",2,11
+117,3,2:29,7,penalty,offense_penalty,Cardinals,3,8,25,20,"{'49ers': 17, 'Cardinals': 21}",-5,
+118,3,2:22,39,pass,complete,Cardinals,3,13,20,21,"{'49ers': 17, 'Cardinals': 21}",1,11
+119,3,1:43,10,punt,downed,Cardinals,4,12,21,41,"{'49ers': 17, 'Cardinals': 21}",38,
+120,3,1:33,46,pass,fumble,49ers,1,10,41,63,"{'49ers': 17, 'Cardinals': 21}",-4,10
+121,3,0:47,38,run,rush,Cardinals,1,10,63,69,"{'49ers': 17, 'Cardinals': 21}",6,12
+122,3,0:09,5,pass,throwaway,Cardinals,2,4,69,69,"{'49ers': 17, 'Cardinals': 21}",0,10
+123,3,0:04,7,pass,incomplete,Cardinals,3,4,69,69,"{'49ers': 17, 'Cardinals': 21}",0,11
+124,4,15:00,5,kick,missed,Cardinals,4,4,69,38,"{'49ers': 17, 'Cardinals': 21}",48,
+125,4,14:55,31,pass,complete,49ers,1,10,38,43,"{'49ers': 17, 'Cardinals': 21}",5,10
+126,4,14:24,37,pass,complete,49ers,2,5,43,50,"{'49ers': 17, 'Cardinals': 21}",7,11
+127,4,13:47,36,pass,complete,49ers,1,10,50,58,"{'49ers': 17, 'Cardinals': 21}",8,11
+128,4,13:11,38,run,rush,49ers,2,2,58,55,"{'49ers': 17, 'Cardinals': 21}",-3,22
+129,4,12:33,29,pass,complete,49ers,3,5,55,63,"{'49ers': 17, 'Cardinals': 21}",8,12
+130,4,12:04,8,pass,incomplete,49ers,1,10,63,63,"{'49ers': 17, 'Cardinals': 21}",0,10
+131,4,11:56,36,pass,complete,49ers,2,10,63,67,"{'49ers': 17, 'Cardinals': 21}",4,11
+132,4,11:20,43,pass,sack,49ers,3,6,67,59,"{'49ers': 17, 'Cardinals': 21}",-8,11
+133,4,10:37,10,punt,touchback,49ers,4,14,59,20,"{'49ers': 17, 'Cardinals': 21}",46,
+134,4,10:27,38,run,rush,Cardinals,1,10,20,28,"{'49ers': 17, 'Cardinals': 21}",8,12
+135,4,9:49,40,run,rush,Cardinals,2,2,28,32,"{'49ers': 17, 'Cardinals': 21}",4,22
+136,4,9:09,48,run,rush,Cardinals,1,10,32,34,"{'49ers': 17, 'Cardinals': 21}",2,11
+137,4,8:21,38,pass,complete,Cardinals,2,8,34,58,"{'49ers': 17, 'Cardinals': 21}",24,11
+138,4,7:43,43,run,rush,Cardinals,1,10,58,61,"{'49ers': 17, 'Cardinals': 21}",3,21
+141,4,7:37,6,pass,incomplete,Cardinals,2,7,61,61,"{'49ers': 17, 'Cardinals': 21}",0,11
+142,4,7:31,7,run,rush,Cardinals,3,7,61,65,"{'49ers': 17, 'Cardinals': 21}",4,12
+143,4,7:24,5,kick,good,Cardinals,4,3,65,65,"{'49ers': 17, 'Cardinals': 24}",52,
+145,4,7:19,38,run,rush,49ers,1,10,21,22,"{'49ers': 17, 'Cardinals': 24}",1,21
+146,4,6:41,36,pass,complete,49ers,2,9,22,34,"{'49ers': 17, 'Cardinals': 24}",12,10
+147,4,6:05,6,penalty,defense_penalty,49ers,1,10,34,39,"{'49ers': 17, 'Cardinals': 24}",5,
+148,4,5:59,34,run,rush,49ers,1,5,39,45,"{'49ers': 17, 'Cardinals': 24}",6,21
+150,4,5:53,40,pass,complete,49ers,1,10,45,46,"{'49ers': 17, 'Cardinals': 24}",1,10
+152,4,5:47,37,pass,complete,49ers,2,9,46,57,"{'49ers': 17, 'Cardinals': 24}",11,10
+153,4,5:10,40,run,rush,49ers,1,10,57,57,"{'49ers': 17, 'Cardinals': 24}",0,10
+154,4,4:30,8,pass,incomplete,49ers,2,10,57,57,"{'49ers': 17, 'Cardinals': 24}",0,10
+155,4,4:22,20,pass,complete,49ers,3,10,57,67,"{'49ers': 17, 'Cardinals': 24}",10,11
+156,4,4:02,6,run,rush,49ers,1,10,67,73,"{'49ers': 17, 'Cardinals': 24}",6,22
+157,4,3:56,19,run,rush,49ers,2,4,73,79,"{'49ers': 17, 'Cardinals': 24}",6,22
+158,4,3:37,22,run,rush,49ers,1,10,79,84,"{'49ers': 17, 'Cardinals': 24}",5,12
+159,4,3:15,15,pass,complete,49ers,2,5,84,91,"{'49ers': 17, 'Cardinals': 24}",7,12
+160,4,3:00,22,run,rush,49ers,1,9,91,97,"{'49ers': 17, 'Cardinals': 24}",6,11
+161,4,2:38,20,run,rush,49ers,2,3,97,97,"{'49ers': 17, 'Cardinals': 24}",0,11
+162,4,2:18,18,pass,complete,49ers,3,3,97,97,"{'49ers': 23, 'Cardinals': 24}",3,10
+165,4,2:00,8,run,scramble,Cardinals,1,10,30,40,"{'49ers': 25, 'Cardinals': 24}",10,10
+166,4,1:52,8,pass,incomplete,Cardinals,1,10,40,40,"{'49ers': 25, 'Cardinals': 24}",0,10
+167,4,1:44,7,pass,incomplete,Cardinals,2,10,40,40,"{'49ers': 25, 'Cardinals': 24}",0,11
+168,4,1:37,8,pass,incomplete,Cardinals,3,10,40,40,"{'49ers': 25, 'Cardinals': 24}",0,11
+169,4,1:29,10,punt,downed,Cardinals,4,10,40,35,"{'49ers': 25, 'Cardinals': 24}",34,
+170,4,1:19,40,kneel,kneel,49ers,1,10,35,34,"{'49ers': 25, 'Cardinals': 24}",-1,
+171,4,0:39,40,kneel,kneel,49ers,2,11,34,33,"{'49ers': 25, 'Cardinals': 24}",-1,

@@ -93,16 +93,16 @@ def trade_delta(roster, incoming, outgoing, replacement, pick_in=0.0, pick_out=0
     return {"delta": float(delta), "given": float(given), "received": float(delta + given)}
 
 
-def required_gain(given, trading_skill=50.0):
+def required_gain(given, trading_skill=50.0, counterpart_skill=50.0):
     """Gain minimal qu'exige une équipe : AI_MIN_GAIN + AI_MARGIN de ce qu'elle cède, x0,5 à x1,5 selon le talent de son GM en échanges."""
     from Teams.gm_model import trade_scale
-    scale = trade_scale(trading_skill)
+    scale = trade_scale(trading_skill) / trade_scale(counterpart_skill)      # votre propre talent d'échanges réduit ses exigences
     return scale * (AI_MIN_GAIN + AI_MARGIN * given)
 
 
-def ai_accepts(result, trading_skill=50.0):
+def ai_accepts(result, trading_skill=50.0, counterpart_skill=50.0):
     """L'IA accepte si elle gagne au moins le gain exigé (voir required_gain) : un bon GM négocie mieux."""
-    return result["delta"] >= required_gain(result["given"], trading_skill)
+    return result["delta"] >= required_gain(result["given"], trading_skill, counterpart_skill)
 
 
 def replacement_levels(free_agent_grades):

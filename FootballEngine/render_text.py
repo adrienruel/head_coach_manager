@@ -1,0 +1,132 @@
+"""
+Renderer texte : transforme les PlayEvent en phrases. Ne lit que les événements (aucun accès au moteur) : les renderers 2D / 3D
+feront de même avec ce même flux.
+
+    python -m FootballEngine.render_text Patriots Chiefs [graine]
+"""
+import sys
+
+PLAY_NAMES = {"inside_left": "inside run à gauche", "inside_center": "inside run au centre", "inside_right": "inside run à droite",
+              "outside_left": "outside run à gauche", "outside_right": "outside run à droite",
+              "short": "passe courte", "intermediate": "passe intermédiaire", "deep": "passe longue", "slant": "slant", "mesh": "mesh",
+              "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "counter à gauche",
+              "counter_right": "counter à droite", "qb_sneak": "QB sneak", "screen": "écran", "hitch": "hitch", "out": "out", "flood": "flood",
+              "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot"}
+COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
+FORMATION_NAMES = {"under_center": "sous le centre", "shotgun": "shotgun", "pistol": "pistol"}
+BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz"}
+
+
+def _name(ev, role):
+    p = ev.players.get(role) if isinstance(ev.players, dict) else None
+    return p["name"].replace("  ", " ") if p else "?"
+
+
+def format_clock(seconds: int) -> str:
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def spot(yard_line: int, offense: str) -> str:
+    return f"{offense[:3].upper()} {yard_line}" if yard_line <= 50 else f"adv. {100 - yard_line}"
+
+
+def headline(ev) -> str:
+    s = ev.situation
+    downs = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
+    where = f"{s.offense} · {downs.get(s.down, s.down)} & {'Goal' if s.yard_line + s.distance >= 100 else s.distance} · {spot(s.yard_line, s.offense)}"
+    return f"Q{s.quarter} {format_clock(s.clock)} · {where}"
+
+
+def describe(ev) -> str:
+    """Une phrase décrivant l'action."""
+    t, y = ev.type, ev.yards
+    if t == "kickoff":
+        return "Coup d'envoi : touchback, la balle est sortie à la 30." if ev.result == "touchback" else f"Coup d'envoi retourné jusqu'à la {y}."
+    if t == "extra_point":
+        return "Point supplémentaire réussi (+1)." if ev.result == "good" else "Point supplémentaire manqué."
+    if t == "two_point":
+        return "Transformation à deux points réussie (+2)." if ev.result == "good" else "Transformation à deux points manquée."
+    if t == "punt":
+        return f"Dégagement de {_name(ev, 'punter')} ({y} yards)" + (", touchback." if ev.result == "touchback" else ".")
+    if t == "field_goal":
+        return f"Field goal de {y} yards par {_name(ev, 'kicker')} : {'RÉUSSI (+3)' if ev.result == 'good' else 'manqué'}."
+    if t == "injury":
+        return f"Blessure : {_name(ev, 'player')} ({ev.result}) quitte le match."
+    if t == "timeout":
+        left = next((f.split("_")[1] for f in ev.flags if f.startswith("left_")), "?")
+        return f"Temps mort de {ev.result} (il en reste {left})."
+    if t == "kneel":
+        return "Le QB met genou à terre pour user le temps."
+    if t == "penalty":
+        return f"Pénalité contre l'{'attaque' if ev.result == 'offense_penalty' else 'défense'} ({abs(y)} yards)" + (", 1er essai automatique." if ev.first_down else ".")
+    play = PLAY_NAMES.get(ev.offense_call.get("play"), ev.offense_call.get("play"))
+    pers = ev.offense_call.get("personnel")
+    d = ev.defense_call
+    tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
+    dtags = [x for x in (d.get("tags") or []) if x]
+    form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
+    setup = f"({pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}" \
+            + (f", tags défense {'/'.join(dtags)}" if dtags else "") + ")"
+    flags = ev.flags
+    extra = []
+    if "pressure" in flags and t != "sack":
+        extra.append("sous pression")
+    if "qb_misread" in flags:
+        extra.append("couverture mal lue")
+    if "explosive" in flags:
+        extra.append("jeu explosif")
+    if "dpi" in flags:
+        extra.append("faute sur le receveur")
+    tail = f" ({', '.join(extra)})" if extra else ""
+    if t == "run":
+        who = _name(ev, "carrier") if ev.result != "scramble" else _name(ev, "qb")
+        verb = "s'échappe" if ev.result == "scramble" else "court"
+        if ev.turnover and ev.result == "fumble":
+            text = f"{who} fumble après {y} yards : balle perdue !"
+        elif ev.touchdown:
+            text = f"{who} {verb} {y} yards : TOUCHDOWN !"
+        else:
+            text = f"{who} {verb} pour {y} yard(s)" + (", 1er essai." if ev.first_down else ".")
+        return f"{play} {setup} : {text}{tail}"
+    if t == "sack":
+        text = f"{_name(ev, 'qb')} sacké par {_name(ev, 'defender')} ({y} yards)." + (" Fumble perdu !" if ev.turnover else "")
+        return f"{setup} : {text}{tail}"
+    if t == "pass":
+        qb, target = _name(ev, "qb"), _name(ev, "target")
+        r = ev.result
+        if r == "complete":
+            text = f"{qb} → {target} : {y} yards" + (", TOUCHDOWN !" if ev.touchdown else ", 1er essai." if ev.first_down else ".")
+        elif r == "interception":
+            text = f"{qb} intercepté par {_name(ev, 'defender')} !" + (" Retourné pour un TOUCHDOWN !" if ev.touchdown else "")
+        elif r == "throwaway":
+            text = f"{qb} jette le ballon hors terrain."
+        elif r == "dpi":
+            text = f"passe vers {target} incomplète mais faute de la défense : {y} yards et 1er essai."
+        else:
+            text = f"{qb} vers {target} : incomplète."
+        return f"{play} {setup} : {text}{tail}"
+    return f"{t} {ev.result}"
+
+
+def transcript(result, details=False) -> str:
+    lines = [f"{result.home} - {result.away}"]
+    for ev in result.events:
+        if ev.type in ("extra_point", "two_point", "kickoff", "timeout", "injury"):
+            lines.append(f"      {describe(ev)}" + (f"  Score : {ev.score_after}" if ev.points else ""))
+            continue
+        lines.append(f"{headline(ev)}\n      {describe(ev)}")
+        if ev.points or ev.type in ("extra_point", "two_point"):
+            lines.append(f"      Score : {ev.score_after}")
+        if details and ev.reads:
+            lines.append("      lectures : " + " → ".join(f"{r['name'].split()[-1]} ({r['open']:+.0f})" for r in ev.reads))
+    lines.append(f"FINAL : {result.score}" + (" (prolongations)" if result.overtime else ""))
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    from FootballEngine import roster
+    from FootballEngine.game import simulate_game
+    a = sys.argv[1:]
+    res = simulate_game(roster.load_team(a[0] if a else "Patriots"), roster.load_team(a[1] if len(a) > 1 else "Chiefs"), seed=int(a[2]) if len(a) > 2 else 1)
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(transcript(res, details=True))

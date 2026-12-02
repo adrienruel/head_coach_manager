@@ -1,115 +1,154 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,44,pass,Pass Complete (Big Play),Bears,1,10,25,79,"{'Bears': 0, 'Eagles': 0}",54,10
-2,1,14:16,39,run,Run,Bears,2,8,79,81,"{'Bears': 0, 'Eagles': 0}",2,11
-3,1,13:37,35,run,Run,Bears,1,10,81,89,"{'Bears': 0, 'Eagles': 0}",8,11
-4,1,13:02,47,run,Run,Bears,2,2,89,97,"{'Bears': 0, 'Eagles': 0}",8,11
-5,1,12:15,49,run,Penalty (Defense),Bears,2,1,97,99,"{'Bears': 0, 'Eagles': 0}",5,22
-6,1,11:26,50,pass,Pass Complete,Bears,1,10,99,25,"{'Bears': 7, 'Eagles': 0}",5,12
-7,1,10:36,46,pass,Pass Complete,Eagles,2,2,25,33,"{'Bears': 7, 'Eagles': 0}",8,10
-8,1,09:50,9,pass,Pass Incomplete,Eagles,3,2,33,33,"{'Bears': 7, 'Eagles': 0}",0,12
-9,1,09:41,44,pass,Sack,Eagles,4,9,33,26,"{'Bears': 7, 'Eagles': 0}",-7,22
-10,1,08:57,8,punt,Punt Touchback,Eagles,1,10,26,20,"{'Bears': 7, 'Eagles': 0}",0,11
-11,1,08:49,10,pass,Pass Incomplete,Bears,2,10,20,20,"{'Bears': 7, 'Eagles': 0}",0,11
-12,1,08:39,52,pass,Sack,Bears,3,13,20,17,"{'Bears': 7, 'Eagles': 0}",-3,11
-13,1,07:47,51,pass,Pass Complete,Bears,4,1,17,29,"{'Bears': 7, 'Eagles': 0}",12,10
-14,1,06:56,38,run,Run,Bears,1,10,29,38,"{'Bears': 7, 'Eagles': 0}",9,11
-15,1,06:18,9,pass,Pass Incomplete,Bears,2,10,38,38,"{'Bears': 7, 'Eagles': 0}",0,10
-16,1,06:09,49,pass,Pass Complete,Bears,3,5,38,43,"{'Bears': 7, 'Eagles': 0}",5,11
-17,1,05:20,40,run,Run,Bears,1,10,43,53,"{'Bears': 7, 'Eagles': 0}",10,11
-18,1,04:40,45,run,Run,Bears,2,10,53,53,"{'Bears': 7, 'Eagles': 0}",0,10
-19,1,03:55,38,run,Run,Bears,3,7,53,56,"{'Bears': 7, 'Eagles': 0}",3,11
-20,1,03:17,10,pass,Pass Incomplete,Bears,4,7,56,56,"{'Bears': 7, 'Eagles': 0}",0,11
-21,1,03:07,8,kick,Field Goal Good,Bears,1,10,56,25,"{'Bears': 10, 'Eagles': 0}",0,11
-22,1,02:59,40,run,Run,Eagles,2,4,25,31,"{'Bears': 10, 'Eagles': 0}",6,10
-23,1,02:19,36,pass,Pass Complete,Eagles,1,10,31,38,"{'Bears': 10, 'Eagles': 0}",7,11
-24,1,01:43,47,run,Run,Eagles,2,5,38,43,"{'Bears': 10, 'Eagles': 0}",5,10
-25,1,00:56,52,pass,Pass Complete,Eagles,3,4,43,44,"{'Bears': 10, 'Eagles': 0}",1,11
-26,1,00:04,44,pass,Pass Complete (Big Play),Eagles,1,10,44,88,"{'Bears': 10, 'Eagles': 0}",44,11
-27,2,15:00,37,pass,Pass Complete,Eagles,1,10,88,25,"{'Bears': 10, 'Eagles': 7}",17,11
-28,2,14:23,39,run,Run,Bears,2,4,25,31,"{'Bears': 10, 'Eagles': 7}",6,11
-29,2,13:44,39,pass,Pass Complete (Big Play),Bears,1,10,31,57,"{'Bears': 10, 'Eagles': 7}",26,11
-30,2,13:05,6,pass,Penalty (Offense),Bears,1,20,57,47,"{'Bears': 10, 'Eagles': 7}",-10,11
-31,2,12:59,36,run,Run,Bears,2,14,47,53,"{'Bears': 10, 'Eagles': 7}",6,11
-32,2,12:23,46,run,Run,Bears,3,8,53,59,"{'Bears': 10, 'Eagles': 7}",6,11
-33,2,11:37,50,pass,Pass Complete,Bears,1,10,59,70,"{'Bears': 10, 'Eagles': 7}",11,11
-34,2,10:47,45,run,Run,Bears,2,8,70,72,"{'Bears': 10, 'Eagles': 7}",2,10
-35,2,10:02,49,run,Run,Bears,3,1,72,79,"{'Bears': 10, 'Eagles': 7}",7,11
-36,2,09:13,43,run,Run,Bears,4,1,79,79,"{'Bears': 10, 'Eagles': 7}",0,11
-37,2,08:30,6,pass,Pass Incomplete,Bears,1,10,79,21,"{'Bears': 10, 'Eagles': 7}",0,12
-38,2,08:24,47,pass,Sack,Eagles,2,15,21,16,"{'Bears': 10, 'Eagles': 7}",-5,10
-39,2,07:37,48,pass,Pass Complete,Eagles,3,15,16,16,"{'Bears': 10, 'Eagles': 7}",0,11
-40,2,06:49,39,pass,Pass Complete,Eagles,1,10,16,32,"{'Bears': 10, 'Eagles': 7}",16,11
-41,2,06:10,35,run,Run,Eagles,2,1,32,41,"{'Bears': 10, 'Eagles': 7}",9,11
-42,2,05:35,42,pass,Pass Complete (Big Play),Eagles,1,10,41,62,"{'Bears': 10, 'Eagles': 7}",21,12
-43,2,04:53,41,pass,Pass Complete,Eagles,1,10,62,82,"{'Bears': 10, 'Eagles': 7}",20,10
-44,2,04:12,54,pass,Pass Complete,Eagles,1,10,82,97,"{'Bears': 10, 'Eagles': 7}",15,10
-45,2,03:18,8,pass,Pass Incomplete,Eagles,2,10,97,97,"{'Bears': 10, 'Eagles': 7}",0,11
-46,2,03:10,5,pass,Pass Incomplete,Eagles,3,10,97,97,"{'Bears': 10, 'Eagles': 7}",0,10
-47,2,03:05,39,run,Run,Eagles,1,10,97,25,"{'Bears': 10, 'Eagles': 14}",5,11
-48,2,02:26,36,run,Run,Bears,2,4,25,31,"{'Bears': 10, 'Eagles': 14}",6,11
-49,2,01:50,39,pass,Pass Complete,Bears,3,2,31,33,"{'Bears': 10, 'Eagles': 14}",2,11
-50,2,01:11,43,pass,Pass Complete,Bears,1,10,33,38,"{'Bears': 10, 'Eagles': 14}",5,11
-51,2,00:28,5,pass,Pass Incomplete,Bears,2,10,38,38,"{'Bears': 10, 'Eagles': 14}",0,11
-52,2,00:23,7,pass,Pass Incomplete,Bears,3,10,38,38,"{'Bears': 10, 'Eagles': 14}",0,11
-53,2,00:16,9,pass,Penalty (Defense),Bears,3,5,38,43,"{'Bears': 10, 'Eagles': 14}",5,11
-54,2,00:07,48,pass,Pass Complete,Bears,1,10,43,48,"{'Bears': 10, 'Eagles': 14}",5,11
-55,3,15:00,42,pass,Pass Complete (Big Play),Bears,1,10,48,96,"{'Bears': 10, 'Eagles': 14}",48,11
-56,3,14:18,37,run,Run,Bears,2,7,96,99,"{'Bears': 10, 'Eagles': 14}",3,11
-57,3,13:41,49,pass,Pass Complete,Bears,1,10,99,25,"{'Bears': 17, 'Eagles': 14}",21,11
-58,3,12:52,51,pass,Sack,Eagles,2,13,25,22,"{'Bears': 17, 'Eagles': 14}",-3,11
-59,3,12:01,32,run,Run,Eagles,3,12,22,23,"{'Bears': 17, 'Eagles': 14}",1,10
-60,3,11:29,5,pass,Pass Incomplete,Eagles,4,12,23,23,"{'Bears': 17, 'Eagles': 14}",0,10
-61,3,11:24,6,punt,Punt Touchback,Eagles,1,10,23,20,"{'Bears': 17, 'Eagles': 14}",0,11
-62,3,11:18,46,pass,Pass Complete,Bears,2,3,20,27,"{'Bears': 17, 'Eagles': 14}",7,11
-63,3,10:32,9,pass,Pass Incomplete,Bears,3,3,27,27,"{'Bears': 17, 'Eagles': 14}",0,12
-64,3,10:23,44,run,Run,Bears,4,1,27,29,"{'Bears': 17, 'Eagles': 14}",2,12
-65,3,09:39,35,run,Run,Bears,1,10,29,71,"{'Bears': 17, 'Eagles': 14}",0,11
-66,3,09:04,36,pass,Pass Complete,Eagles,2,7,71,74,"{'Bears': 17, 'Eagles': 14}",3,11
-67,3,08:28,54,pass,Pass Complete (Big Play),Eagles,1,10,74,25,"{'Bears': 17, 'Eagles': 21}",52,12
-68,3,07:34,8,pass,Pass Incomplete,Bears,2,10,25,25,"{'Bears': 17, 'Eagles': 21}",0,10
-69,3,07:26,38,run,Run,Bears,3,5,25,30,"{'Bears': 17, 'Eagles': 21}",5,11
-70,3,06:48,53,pass,Pass Complete,Bears,1,10,30,43,"{'Bears': 17, 'Eagles': 21}",13,12
-71,3,05:55,9,pass,Pass Incomplete,Bears,2,10,43,43,"{'Bears': 17, 'Eagles': 21}",0,11
-72,3,05:46,41,run,Penalty (Offense),Bears,2,20,43,33,"{'Bears': 17, 'Eagles': 21}",-10,11
-73,3,05:05,40,run,Run,Bears,3,12,33,41,"{'Bears': 17, 'Eagles': 21}",8,11
-74,3,04:25,54,pass,Pass Complete,Bears,4,3,41,50,"{'Bears': 17, 'Eagles': 21}",9,11
-75,3,03:31,6,punt,Punt Touchback,Bears,1,10,50,20,"{'Bears': 17, 'Eagles': 21}",0,22
-76,3,03:25,7,pass,Pass Incomplete,Eagles,2,10,20,20,"{'Bears': 17, 'Eagles': 21}",0,10
-77,3,03:18,9,pass,Penalty (Defense),Eagles,2,5,20,25,"{'Bears': 17, 'Eagles': 21}",5,11
-78,3,03:09,38,run,Run,Eagles,3,1,25,29,"{'Bears': 17, 'Eagles': 21}",4,11
-79,3,02:31,41,run,Run,Eagles,1,10,29,38,"{'Bears': 17, 'Eagles': 21}",9,22
-80,3,01:50,54,pass,Pass Complete,Eagles,2,8,38,40,"{'Bears': 17, 'Eagles': 21}",2,10
-81,3,00:56,49,run,Run,Eagles,3,2,40,46,"{'Bears': 17, 'Eagles': 21}",6,11
-82,3,00:07,6,pass,Pass Incomplete,Eagles,4,2,46,46,"{'Bears': 17, 'Eagles': 21}",0,11
-83,3,00:01,45,run,Run,Eagles,1,10,46,48,"{'Bears': 17, 'Eagles': 21}",2,11
-84,4,15:00,44,pass,Sack,Eagles,2,19,48,39,"{'Bears': 17, 'Eagles': 21}",-9,11
-85,4,14:16,47,pass,Pass Complete,Eagles,3,15,39,43,"{'Bears': 17, 'Eagles': 21}",4,11
-86,4,13:29,44,pass,Pass Complete,Eagles,4,8,43,50,"{'Bears': 17, 'Eagles': 21}",7,11
-87,4,12:45,8,punt,Punt Touchback,Eagles,1,10,50,20,"{'Bears': 17, 'Eagles': 21}",0,11
-88,4,12:37,5,pass,Pass Incomplete,Bears,2,10,20,20,"{'Bears': 17, 'Eagles': 21}",0,10
-89,4,12:32,51,pass,Pass Complete,Bears,3,3,20,27,"{'Bears': 17, 'Eagles': 21}",7,11
-90,4,11:41,51,pass,Sack,Bears,4,7,27,23,"{'Bears': 17, 'Eagles': 21}",-4,11
-91,4,10:50,8,punt,Punt landed at 93,Bears,1,10,23,7,"{'Bears': 17, 'Eagles': 21}",0,11
-92,4,10:42,39,pass,Pass Intercepted,Eagles,1,10,7,93,"{'Bears': 17, 'Eagles': 21}",0,10
-93,4,10:03,43,run,Run,Bears,2,5,93,98,"{'Bears': 17, 'Eagles': 21}",5,10
-94,4,09:20,34,run,Run,Bears,1,10,98,25,"{'Bears': 24, 'Eagles': 21}",5,11
-95,4,08:46,9,pass,Pass Incomplete,Eagles,2,10,25,25,"{'Bears': 24, 'Eagles': 21}",0,10
-96,4,08:37,55,pass,Pass Complete,Eagles,1,10,25,39,"{'Bears': 24, 'Eagles': 21}",14,11
-97,4,07:42,41,pass,Pass Complete,Eagles,2,1,39,48,"{'Bears': 24, 'Eagles': 21}",9,11
-98,4,07:01,52,pass,Sack,Eagles,3,8,48,41,"{'Bears': 24, 'Eagles': 21}",-7,12
-99,4,06:09,8,pass,Pass Incomplete,Eagles,4,8,41,41,"{'Bears': 24, 'Eagles': 21}",0,11
-100,4,06:01,7,punt,Punt Touchback,Eagles,1,10,41,20,"{'Bears': 24, 'Eagles': 21}",0,12
-101,4,05:54,51,pass,Pass Complete,Bears,2,4,20,26,"{'Bears': 24, 'Eagles': 21}",6,10
-102,4,05:03,7,pass,Pass Incomplete,Bears,3,4,26,26,"{'Bears': 24, 'Eagles': 21}",0,11
-103,4,04:56,9,pass,Pass Incomplete,Bears,4,4,26,26,"{'Bears': 24, 'Eagles': 21}",0,11
-104,4,04:47,6,punt,Punt landed at 95,Bears,1,10,26,5,"{'Bears': 24, 'Eagles': 21}",0,12
-105,4,04:41,5,pass,Penalty (Offense),Eagles,1,20,5,1,"{'Bears': 24, 'Eagles': 21}",-10,11
-106,4,04:36,6,pass,Pass Incomplete,Eagles,2,20,1,1,"{'Bears': 24, 'Eagles': 21}",0,11
-107,4,04:30,46,pass,Pass Complete,Eagles,3,18,1,3,"{'Bears': 24, 'Eagles': 21}",2,11
-108,4,03:44,44,pass,Pass Complete,Eagles,4,2,3,19,"{'Bears': 24, 'Eagles': 21}",16,11
-109,4,03:00,36,run,Run,Eagles,1,10,19,26,"{'Bears': 24, 'Eagles': 21}",7,12
-110,4,02:24,46,pass,Pass Complete,Eagles,1,10,26,42,"{'Bears': 24, 'Eagles': 21}",16,11
-111,4,01:38,10,pass,Pass Incomplete,Eagles,2,10,42,42,"{'Bears': 24, 'Eagles': 21}",0,11
-112,4,01:28,33,run,Run,Eagles,3,2,42,50,"{'Bears': 24, 'Eagles': 21}",8,11
-113,4,00:55,36,pass,Pass Complete,Eagles,1,10,50,65,"{'Bears': 24, 'Eagles': 21}",15,11
-114,4,00:19,37,pass,Pass Complete,Eagles,1,10,65,76,"{'Bears': 24, 'Eagles': 21}",11,11
+2,1,15:00,36,pass,complete,Texans,1,10,30,38,"{'Texans': 0, 'Jaguars': 0}",8,11
+3,1,14:24,6,pass,dpi,Texans,2,2,38,42,"{'Texans': 0, 'Jaguars': 0}",4,10
+4,1,14:18,40,run,rush,Texans,1,10,42,42,"{'Texans': 0, 'Jaguars': 0}",0,11
+5,1,13:38,37,run,rush,Texans,2,10,42,46,"{'Texans': 0, 'Jaguars': 0}",4,12
+6,1,13:01,33,run,rush,Texans,3,6,46,43,"{'Texans': 0, 'Jaguars': 0}",-3,21
+7,1,12:28,10,punt,downed,Texans,4,9,43,16,"{'Texans': 0, 'Jaguars': 0}",44,
+8,1,12:18,32,pass,complete,Jaguars,1,10,16,22,"{'Texans': 0, 'Jaguars': 0}",6,11
+9,1,11:46,37,pass,complete,Jaguars,2,4,22,27,"{'Texans': 0, 'Jaguars': 0}",5,10
+10,1,11:09,6,pass,incomplete,Jaguars,1,10,27,27,"{'Texans': 0, 'Jaguars': 0}",0,10
+11,1,11:03,43,pass,sack,Jaguars,2,10,27,22,"{'Texans': 0, 'Jaguars': 0}",-5,10
+12,1,10:20,6,pass,incomplete,Jaguars,3,15,22,22,"{'Texans': 0, 'Jaguars': 0}",0,11
+13,1,10:14,10,punt,downed,Jaguars,4,15,22,25,"{'Texans': 0, 'Jaguars': 0}",53,
+14,1,10:04,6,penalty,defense_penalty,Texans,1,10,25,30,"{'Texans': 0, 'Jaguars': 0}",5,
+15,1,9:58,29,pass,complete,Texans,1,5,30,44,"{'Texans': 0, 'Jaguars': 0}",14,20
+16,1,9:29,37,run,rush,Texans,1,10,44,49,"{'Texans': 0, 'Jaguars': 0}",5,11
+17,1,8:52,29,pass,complete,Texans,2,5,49,62,"{'Texans': 0, 'Jaguars': 0}",13,11
+18,1,8:23,38,run,rush,Texans,1,10,62,70,"{'Texans': 0, 'Jaguars': 0}",8,22
+19,1,7:45,38,run,rush,Texans,2,2,70,70,"{'Texans': 0, 'Jaguars': 0}",0,22
+20,1,7:07,8,run,rush,Texans,3,2,70,70,"{'Texans': 0, 'Jaguars': 0}",0,21
+21,1,6:59,34,pass,complete,Texans,4,2,70,74,"{'Texans': 0, 'Jaguars': 0}",4,11
+22,1,6:25,6,penalty,offense_penalty,Texans,1,10,74,64,"{'Texans': 0, 'Jaguars': 0}",-10,
+23,1,6:19,31,pass,complete,Texans,1,20,64,77,"{'Texans': 0, 'Jaguars': 0}",13,10
+24,1,5:48,36,pass,complete,Texans,2,7,77,87,"{'Texans': 0, 'Jaguars': 0}",10,11
+25,1,5:12,37,run,rush,Texans,1,10,87,87,"{'Texans': 6, 'Jaguars': 0}",13,12
+28,1,4:35,5,pass,incomplete,Jaguars,1,10,30,30,"{'Texans': 7, 'Jaguars': 0}",0,11
+29,1,4:30,5,pass,incomplete,Jaguars,2,10,30,30,"{'Texans': 7, 'Jaguars': 0}",0,11
+30,1,4:25,31,pass,complete,Jaguars,3,10,30,37,"{'Texans': 7, 'Jaguars': 0}",7,11
+31,1,3:54,10,punt,downed,Jaguars,4,3,37,15,"{'Texans': 7, 'Jaguars': 0}",48,
+32,1,3:44,5,pass,incomplete,Texans,1,10,15,15,"{'Texans': 7, 'Jaguars': 0}",0,10
+33,1,3:39,36,run,rush,Texans,2,10,15,36,"{'Texans': 7, 'Jaguars': 0}",21,10
+34,1,3:03,7,pass,incomplete,Texans,1,10,36,36,"{'Texans': 7, 'Jaguars': 0}",0,11
+35,1,2:56,34,run,rush,Texans,2,10,36,40,"{'Texans': 7, 'Jaguars': 0}",4,13
+36,1,2:22,31,run,rush,Texans,3,6,40,45,"{'Texans': 7, 'Jaguars': 0}",5,12
+37,1,1:51,35,run,rush,Texans,4,1,45,55,"{'Texans': 7, 'Jaguars': 0}",0,22
+38,1,1:16,5,pass,incomplete,Jaguars,1,10,55,55,"{'Texans': 7, 'Jaguars': 0}",0,10
+39,1,1:11,35,pass,complete,Jaguars,2,10,55,60,"{'Texans': 7, 'Jaguars': 0}",5,11
+40,1,0:36,27,pass,complete,Jaguars,3,5,60,71,"{'Texans': 7, 'Jaguars': 0}",11,10
+41,1,0:09,38,pass,sack,Jaguars,1,10,71,60,"{'Texans': 7, 'Jaguars': 0}",-11,10
+42,2,15:00,8,pass,incomplete,Jaguars,2,21,60,60,"{'Texans': 7, 'Jaguars': 0}",0,11
+43,2,14:52,6,pass,incomplete,Jaguars,3,21,60,60,"{'Texans': 7, 'Jaguars': 0}",0,11
+44,2,14:46,10,punt,touchback,Jaguars,4,21,60,20,"{'Texans': 7, 'Jaguars': 0}",45,
+45,2,14:36,37,run,rush,Texans,1,10,20,22,"{'Texans': 7, 'Jaguars': 0}",2,12
+46,2,13:59,31,pass,complete,Texans,2,8,22,30,"{'Texans': 7, 'Jaguars': 0}",8,10
+47,2,13:28,31,pass,complete,Texans,1,10,30,36,"{'Texans': 7, 'Jaguars': 0}",6,21
+48,2,12:57,35,run,scramble,Texans,2,4,36,42,"{'Texans': 7, 'Jaguars': 0}",6,13
+49,2,12:22,39,run,rush,Texans,1,10,42,43,"{'Texans': 7, 'Jaguars': 0}",1,13
+50,2,11:43,34,pass,complete,Texans,2,9,43,53,"{'Texans': 7, 'Jaguars': 0}",10,10
+51,2,11:09,33,pass,complete,Texans,1,10,53,66,"{'Texans': 7, 'Jaguars': 0}",13,10
+52,2,10:36,36,run,rush,Texans,1,10,66,66,"{'Texans': 7, 'Jaguars': 0}",0,12
+53,2,10:00,39,pass,complete,Texans,2,10,66,81,"{'Texans': 7, 'Jaguars': 0}",15,11
+54,2,9:21,5,pass,complete,Texans,1,10,81,88,"{'Texans': 7, 'Jaguars': 0}",7,11
+55,2,9:16,46,run,rush,Texans,2,3,88,86,"{'Texans': 7, 'Jaguars': 0}",-2,22
+56,2,8:30,36,pass,complete,Texans,3,5,86,86,"{'Texans': 7, 'Jaguars': 0}",0,10
+57,2,7:54,5,kick,good,Texans,4,5,86,86,"{'Texans': 10, 'Jaguars': 0}",31,
+59,2,7:49,36,run,rush,Jaguars,1,10,30,29,"{'Texans': 10, 'Jaguars': 0}",-1,11
+60,2,7:13,41,run,rush,Jaguars,2,11,29,34,"{'Texans': 10, 'Jaguars': 0}",5,11
+61,2,6:32,42,pass,complete,Jaguars,3,6,34,42,"{'Texans': 10, 'Jaguars': 0}",8,10
+62,2,5:50,37,run,rush,Jaguars,1,10,42,54,"{'Texans': 10, 'Jaguars': 0}",12,21
+63,2,5:13,28,pass,complete,Jaguars,1,10,54,55,"{'Texans': 10, 'Jaguars': 0}",1,10
+64,2,4:45,45,run,rush,Jaguars,2,9,55,59,"{'Texans': 10, 'Jaguars': 0}",4,21
+65,2,4:00,36,run,rush,Jaguars,3,5,59,59,"{'Texans': 10, 'Jaguars': 0}",0,11
+66,2,3:24,10,punt,touchback,Jaguars,4,5,59,20,"{'Texans': 10, 'Jaguars': 0}",47,
+67,2,3:14,46,run,rush,Texans,1,10,20,20,"{'Texans': 10, 'Jaguars': 0}",0,12
+68,2,2:28,28,pass,complete,Texans,2,10,20,27,"{'Texans': 10, 'Jaguars': 0}",7,11
+69,2,2:00,14,penalty,offense_penalty,Texans,3,3,27,22,"{'Texans': 10, 'Jaguars': 0}",-5,
+70,2,1:46,32,pass,complete,Texans,3,8,22,31,"{'Texans': 10, 'Jaguars': 0}",9,11
+72,2,1:40,42,run,rush,Texans,1,10,31,34,"{'Texans': 10, 'Jaguars': 0}",3,11
+74,2,1:34,41,run,rush,Texans,2,7,34,36,"{'Texans': 10, 'Jaguars': 0}",2,11
+76,2,1:28,32,pass,complete,Texans,3,5,36,67,"{'Texans': 10, 'Jaguars': 0}",31,12
+77,2,0:56,43,pass,complete,Texans,1,10,67,76,"{'Texans': 10, 'Jaguars': 0}",9,10
+78,2,0:13,6,run,rush,Texans,2,1,76,79,"{'Texans': 10, 'Jaguars': 0}",3,22
+79,2,0:07,34,pass,complete,Texans,1,10,79,87,"{'Texans': 10, 'Jaguars': 0}",8,12
+81,3,15:00,28,pass,complete,Jaguars,1,10,30,32,"{'Texans': 10, 'Jaguars': 0}",2,10
+82,3,14:32,5,pass,incomplete,Jaguars,2,8,32,32,"{'Texans': 10, 'Jaguars': 0}",0,11
+83,3,14:27,7,pass,incomplete,Jaguars,3,8,32,32,"{'Texans': 10, 'Jaguars': 0}",0,11
+85,3,14:20,10,punt,downed,Jaguars,4,8,32,21,"{'Texans': 10, 'Jaguars': 0}",47,
+86,3,14:10,42,pass,complete,Texans,1,10,21,38,"{'Texans': 10, 'Jaguars': 0}",17,10
+87,3,13:28,38,run,rush,Texans,1,10,38,38,"{'Texans': 10, 'Jaguars': 0}",0,11
+88,3,12:50,5,pass,incomplete,Texans,2,10,38,38,"{'Texans': 10, 'Jaguars': 0}",0,11
+89,3,12:45,40,pass,complete,Texans,3,10,38,41,"{'Texans': 10, 'Jaguars': 0}",3,11
+90,3,12:05,10,punt,downed,Texans,4,7,41,30,"{'Texans': 10, 'Jaguars': 0}",47,
+91,3,11:55,26,pass,complete,Jaguars,1,10,30,41,"{'Texans': 10, 'Jaguars': 0}",11,10
+92,3,11:29,7,penalty,defense_penalty,Jaguars,1,10,41,56,"{'Texans': 10, 'Jaguars': 0}",15,
+93,3,11:22,40,pass,complete,Jaguars,1,10,56,58,"{'Texans': 10, 'Jaguars': 0}",2,10
+94,3,10:42,5,pass,throwaway,Jaguars,2,8,58,58,"{'Texans': 10, 'Jaguars': 0}",0,10
+95,3,10:37,38,pass,interception,Jaguars,3,8,58,59,"{'Texans': 10, 'Jaguars': 0}",27,10
+96,3,9:59,29,pass,complete,Texans,1,10,59,75,"{'Texans': 10, 'Jaguars': 0}",16,11
+97,3,9:30,5,run,rush,Texans,1,10,75,80,"{'Texans': 10, 'Jaguars': 0}",5,12
+98,3,9:25,39,run,rush,Texans,2,5,80,80,"{'Texans': 16, 'Jaguars': 0}",20,11
+101,3,8:46,33,run,rush,Jaguars,1,10,30,38,"{'Texans': 16, 'Jaguars': 0}",8,11
+102,3,8:13,48,run,rush,Jaguars,2,2,38,43,"{'Texans': 16, 'Jaguars': 0}",5,12
+103,3,7:25,31,run,rush,Jaguars,1,10,43,47,"{'Texans': 16, 'Jaguars': 0}",4,11
+104,3,6:54,7,pass,incomplete,Jaguars,2,6,47,47,"{'Texans': 16, 'Jaguars': 0}",0,10
+105,3,6:47,40,pass,complete,Jaguars,3,6,47,48,"{'Texans': 16, 'Jaguars': 0}",1,11
+106,3,6:07,10,punt,downed,Jaguars,4,5,48,13,"{'Texans': 16, 'Jaguars': 0}",46,
+107,3,5:57,43,run,rush,Texans,1,10,13,11,"{'Texans': 16, 'Jaguars': 0}",-2,13
+108,3,5:14,44,run,scramble,Texans,2,12,11,12,"{'Texans': 16, 'Jaguars': 0}",1,10
+109,3,4:30,7,pass,incomplete,Texans,3,11,12,12,"{'Texans': 16, 'Jaguars': 0}",0,10
+110,3,4:23,10,punt,downed,Texans,4,11,12,44,"{'Texans': 16, 'Jaguars': 0}",52,
+111,3,4:13,6,pass,incomplete,Jaguars,1,10,44,44,"{'Texans': 16, 'Jaguars': 0}",0,10
+112,3,4:07,28,pass,complete,Jaguars,2,10,44,51,"{'Texans': 16, 'Jaguars': 0}",7,10
+113,3,3:39,37,pass,complete,Jaguars,3,3,51,52,"{'Texans': 16, 'Jaguars': 0}",1,10
+114,3,3:02,8,pass,complete,Jaguars,4,2,52,57,"{'Texans': 16, 'Jaguars': 0}",5,11
+115,3,2:54,39,pass,sack,Jaguars,1,10,57,54,"{'Texans': 16, 'Jaguars': 0}",-3,11
+116,3,2:15,6,pass,incomplete,Jaguars,2,13,54,54,"{'Texans': 16, 'Jaguars': 0}",0,10
+117,3,2:09,36,run,rush,Jaguars,3,13,54,59,"{'Texans': 16, 'Jaguars': 0}",5,10
+118,3,1:33,10,punt,touchback,Jaguars,4,8,59,20,"{'Texans': 16, 'Jaguars': 0}",58,
+119,3,1:23,8,pass,incomplete,Texans,1,10,20,20,"{'Texans': 16, 'Jaguars': 0}",0,11
+120,3,1:15,28,pass,complete,Texans,2,10,20,32,"{'Texans': 16, 'Jaguars': 0}",12,20
+121,3,0:47,20,penalty,offense_penalty,Texans,1,10,32,22,"{'Texans': 16, 'Jaguars': 0}",-10,
+122,3,0:27,39,pass,complete,Texans,1,20,22,31,"{'Texans': 16, 'Jaguars': 0}",9,11
+123,4,15:00,30,pass,complete,Texans,2,11,31,36,"{'Texans': 16, 'Jaguars': 0}",5,11
+124,4,14:30,38,run,rush,Texans,3,6,36,40,"{'Texans': 16, 'Jaguars': 0}",4,11
+125,4,13:52,10,punt,downed,Texans,4,2,40,17,"{'Texans': 16, 'Jaguars': 0}",51,
+126,4,13:42,39,run,rush,Jaguars,1,10,17,25,"{'Texans': 16, 'Jaguars': 0}",8,10
+127,4,13:03,8,run,rush,Jaguars,2,2,25,28,"{'Texans': 16, 'Jaguars': 0}",3,21
+128,4,12:55,28,pass,complete,Jaguars,1,10,28,34,"{'Texans': 16, 'Jaguars': 0}",6,10
+129,4,12:27,35,pass,complete,Jaguars,2,4,34,43,"{'Texans': 16, 'Jaguars': 0}",9,11
+130,4,11:52,37,pass,complete,Jaguars,1,10,43,44,"{'Texans': 16, 'Jaguars': 0}",1,11
+131,4,11:15,33,pass,complete,Jaguars,2,9,44,47,"{'Texans': 16, 'Jaguars': 0}",3,11
+132,4,10:42,6,pass,incomplete,Jaguars,3,6,47,47,"{'Texans': 16, 'Jaguars': 0}",0,10
+133,4,10:36,10,punt,downed,Jaguars,4,6,47,8,"{'Texans': 16, 'Jaguars': 0}",45,
+134,4,10:26,30,run,rush,Texans,1,10,8,15,"{'Texans': 16, 'Jaguars': 0}",7,11
+135,4,9:56,48,run,rush,Texans,2,3,15,17,"{'Texans': 16, 'Jaguars': 0}",2,11
+136,4,9:08,38,pass,complete,Texans,3,1,17,26,"{'Texans': 16, 'Jaguars': 0}",9,12
+137,4,8:30,39,run,rush,Texans,1,10,26,31,"{'Texans': 16, 'Jaguars': 0}",5,12
+138,4,7:51,40,run,rush,Texans,2,5,31,32,"{'Texans': 16, 'Jaguars': 0}",1,11
+139,4,7:11,34,pass,complete,Texans,3,4,32,44,"{'Texans': 16, 'Jaguars': 0}",12,11
+140,4,6:37,7,run,rush,Texans,1,10,44,47,"{'Texans': 16, 'Jaguars': 0}",3,11
+141,4,6:30,5,run,rush,Texans,2,7,47,44,"{'Texans': 16, 'Jaguars': 0}",-3,11
+142,4,6:25,43,run,rush,Texans,3,10,44,42,"{'Texans': 16, 'Jaguars': 0}",-2,11
+143,4,5:42,10,punt,downed,Texans,4,12,42,23,"{'Texans': 16, 'Jaguars': 0}",43,
+144,4,5:32,6,pass,incomplete,Jaguars,1,10,23,23,"{'Texans': 16, 'Jaguars': 0}",0,10
+145,4,5:26,5,pass,throwaway,Jaguars,2,10,23,23,"{'Texans': 16, 'Jaguars': 0}",0,10
+146,4,5:21,33,pass,complete,Jaguars,3,10,23,42,"{'Texans': 16, 'Jaguars': 0}",19,10
+148,4,5:15,38,run,rush,Jaguars,1,10,42,50,"{'Texans': 16, 'Jaguars': 0}",8,11
+149,4,4:37,19,run,rush,Jaguars,2,2,50,53,"{'Texans': 16, 'Jaguars': 0}",3,11
+150,4,4:18,15,pass,complete,Jaguars,1,10,53,67,"{'Texans': 16, 'Jaguars': 0}",14,10
+151,4,4:03,20,pass,complete,Jaguars,1,10,67,79,"{'Texans': 16, 'Jaguars': 0}",12,20
+152,4,3:43,5,pass,incomplete,Jaguars,1,10,79,79,"{'Texans': 16, 'Jaguars': 0}",0,11
+153,4,3:38,7,pass,incomplete,Jaguars,2,10,79,79,"{'Texans': 16, 'Jaguars': 0}",0,11
+154,4,3:31,14,penalty,offense_penalty,Jaguars,3,10,79,69,"{'Texans': 16, 'Jaguars': 0}",-10,
+155,4,3:17,6,pass,incomplete,Jaguars,3,20,69,69,"{'Texans': 16, 'Jaguars': 0}",0,10
+156,4,3:11,5,kick,missed,Jaguars,4,20,69,38,"{'Texans': 16, 'Jaguars': 0}",48,
+157,4,3:06,34,run,rush,Texans,1,10,38,40,"{'Texans': 16, 'Jaguars': 0}",2,11
+159,4,3:00,8,pass,complete,Texans,2,8,40,47,"{'Texans': 16, 'Jaguars': 0}",7,11
+160,4,2:52,8,run,rush,Texans,3,1,47,50,"{'Texans': 16, 'Jaguars': 0}",3,13
+161,4,2:44,38,run,rush,Texans,1,10,50,50,"{'Texans': 16, 'Jaguars': 0}",0,10
+163,4,2:38,35,pass,complete,Texans,2,10,50,58,"{'Texans': 16, 'Jaguars': 0}",8,11
+164,4,2:03,31,run,rush,Texans,3,2,58,63,"{'Texans': 16, 'Jaguars': 0}",5,13
+165,4,2:00,40,kneel,kneel,Texans,1,10,63,62,"{'Texans': 16, 'Jaguars': 0}",-1,
+166,4,1:20,40,kneel,kneel,Texans,2,11,62,61,"{'Texans': 16, 'Jaguars': 0}",-1,
+167,4,0:40,40,kneel,kneel,Texans,3,12,61,60,"{'Texans': 16, 'Jaguars': 0}",-1,

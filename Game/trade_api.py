@@ -297,9 +297,9 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     if save["phase"] == "season":
         # en saison votre effectif doit rester jouable ; l'IA ajuste le sien (signatures/coupes) après l'échange
         issues += _season_roster_issues(ctx, mi, give, get)
-    skill = ctx.trading_skill(other)
-    accepted = PT.ai_accepts(ai, skill) and not issues
-    shortfall = max(0.0, PT.required_gain(ai["given"], skill) - ai["delta"])
+    skill, mine_skill = ctx.trading_skill(other), gm.user_trading_skill(save)
+    accepted = PT.ai_accepts(ai, skill, mine_skill) and not issues
+    shortfall = max(0.0, PT.required_gain(ai["given"], skill, mine_skill) - ai["delta"])
     return {"accepted": bool(accepted), "issues": issues, "ai": ai, "me": mine, "shortfall": round(shortfall),
             "reason": ("" if accepted else (issues[0] if issues else
                        f"Les {other} refusent : il leur manque environ {round(shortfall)} points de valeur."))}

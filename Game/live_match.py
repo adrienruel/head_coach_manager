@@ -1,0 +1,254 @@
+"""
+Match en direct : votre équipe est pilotée appel par appel depuis l'interface, l'IA joue l'autre camp.
+
+Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que le moteur a besoin d'une décision (attaque, défense,
+4e essai, temps mort) le fil s'arrête et expose la décision en attente. L'interface lit l'état (/api/live) et répond (/api/live_decide).
+À la fin, les fichiers du match sont écrits comme pour un match simulé et un drapeau demande à la simulation de la semaine de ne pas le rejouer.
+"""
+import threading
+from typing import Optional
+
+from FootballEngine import adapter, gameplan, recap, render_text, roster, season_tendencies
+from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
+from FootballEngine.game import Game
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from Game import gameweek, modes
+
+CURRENT: Optional["LiveMatch"] = None
+WAIT_SECONDS = 20
+
+
+class LiveController:
+    """Contrôleur donné à FootballEngine.Game : chaque méthode bloque jusqu'à votre réponse (None = laisser l'IA décider)."""
+
+    def __init__(self, live):
+        self.live = live
+
+    def offense_call(self, s, game):
+        ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line})
+        return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None)
+
+    def defense_call(self, s, off_personnel, game):
+        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line})
+        if ans is None:
+            return None
+        tags = ans.get("tags") or [None, None]
+        return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")))
+
+    def fourth_down(self, s, options, game):
+        ans = self.live.ask("fourth", dict(options))
+        return None if ans is None else ans["choice"]
+
+    def timeout(self, s, game):
+        if not ((s.quarter == 4 and s.clock <= 420) or (s.quarter == 2 and s.clock <= 130)):
+            return False                                    # pas de question hors fin de mi-temps / de match
+        ans = self.live.ask("timeout", {"clock": s.clock})
+        return False if ans is None else bool(ans["choice"])
+
+
+class LiveMatch:
+    def __init__(self, save, game_row):
+        self.year, self.week = save["year"], game_row["week"]
+        self.game_id = game_row["game_id"]
+        self.user = save["team"]
+        home, away = roster.load_team(game_row["home"]), roster.load_team(game_row["away"])
+        self.cond = threading.Condition()
+        self.pending = None
+        self.answer = None
+        self.seq = 0
+        self.auto = False
+        self.finished = False
+        self.error = None
+        self.result = None
+        self.final = None
+        self._texts = {}
+        plans = adapter.build_plans(home, away, self.year, self.game_id)
+        self.playoff = bool(game_row.get("playoff"))
+        self.game = Game(home, away, playoff=self.playoff, controllers={self.user: LiveController(self)}, plans=plans,
+                         history=season_tendencies.load(self.year))
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    # ---------------------------------------------------------------- fil du match
+    def _run(self):
+        try:
+            self.result = self.game.play()
+            adapter.write_game_files(self.result, self.year, self.game_id)
+            with open(f"Games/{self.year}/GameLogs/{self.game_id}_live.flag", "w", encoding="utf-8") as f:
+                f.write("1")
+            opp = self.game.other(self.user)
+            self.final = recap.game_recap([e.to_dict() for e in self.result.events], self.user, opp,
+                                          {self.user: self.result.score[self.user], opp: self.result.score[opp]})
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            traceback.print_exc()
+            self.error = f"{type(e).__name__}: {e}"
+        finally:
+            with self.cond:
+                self.finished = True
+                self.pending = None
+                self.cond.notify_all()
+
+    def ask(self, kind, info):
+        """Appelé par le fil du match : publie la décision et attend la réponse. Retourne le dict de réponse, ou None (IA)."""
+        with self.cond:
+            if self.auto:
+                return None
+            self.seq += 1
+            self.pending = {"id": self.seq, "kind": kind, **info}
+            self.answer = None
+            self.cond.notify_all()
+            while self.answer is None and not self.auto:
+                self.cond.wait(timeout=0.5)
+            self.pending = None
+            ans, self.answer = self.answer, None
+            return None if ans is None or ans.get("auto") else ans
+
+    # ---------------------------------------------------------------- côté interface
+    def decide(self, payload):
+        with self.cond:
+            if self.finished:
+                return self.state()
+            if payload.get("action") == "auto_rest":                 # le staff IA finit le match
+                self.auto = True
+                self.cond.notify_all()
+                self.cond.wait_for(lambda: self.finished, timeout=WAIT_SECONDS)
+                return self.state()
+            if not self.pending:
+                raise ValueError("Aucune décision en attente.")
+            if payload.get("id") not in (None, self.pending["id"]):
+                raise ValueError("Cette décision n'est plus d'actualité.")
+            answer = {"auto": True} if payload.get("action") == "auto" else self._validate(self.pending["kind"], payload)
+            previous = self.pending["id"]
+            self.answer = answer
+            self.cond.notify_all()
+            self.cond.wait_for(lambda: self.finished or (self.pending is not None and self.pending["id"] != previous), timeout=WAIT_SECONDS)
+            return self.state()
+
+    @staticmethod
+    def _validate(kind, payload):
+        if kind == "offense":
+            c = payload.get("call") or {}
+            call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
+                    "formation": c.get("formation") or None}
+            validate_off_call(OffCall(call["personnel"], call["kind"], call["play"], call["tag"], call["formation"]))
+            return call
+        if kind == "defense":
+            c = payload.get("call") or {}
+            call = {"personnel": c.get("personnel"), "coverage": c.get("coverage"), "blitz": c.get("blitz") or "none",
+                    "tags": [(c.get("tags") or [None, None])[0] or None, (c.get("tags") or [None, None, None])[1] or None], "press": bool(c.get("press"))}
+            validate_def_call(DefCall(call["personnel"], call["coverage"], call["blitz"], tuple(call["tags"]), call["press"]))
+            return call
+        if kind == "fourth":
+            if payload.get("choice") not in ("go", "fg", "punt"):
+                raise ValueError("Choix invalide.")
+            return {"choice": payload["choice"]}
+        if kind == "timeout":
+            return {"choice": bool(payload.get("choice"))}
+        raise ValueError("Décision inconnue.")
+
+    def _event_view(self, e):
+        if e.play_id not in self._texts:
+            s = e.situation
+            self._texts[e.play_id] = {"id": e.play_id, "headline": render_text.headline(e), "text": render_text.describe(e), "quarter": s.quarter,
+                                      "type": e.type, "points": e.points, "mine": s.offense == self.user, "flags": e.flags,
+                                      "score": e.score_after if e.points else None, "touchdown": e.touchdown, "turnover": e.turnover}
+        return self._texts[e.play_id]
+
+    def hints(self):
+        """Ce que l'adversaire a montré pendant ce match (tendances en cours) : aide à l'appel."""
+        g, opp = self.game, self.game.other(self.user)
+        tend = g.tend[self.user]
+        cov = tend.cov[opp]
+        total = sum(cov[c] for c in ("man", "zone"))
+        out = {}
+        if total >= 4:
+            out["defense"] = {"man_pct": round(100 * cov["man"] / total), "blitz_pct": round(100 * tend.blitz_rate(opp)[0]),
+                              "coverages": {c: cov[c] for c in COVERAGES if cov[c]}}
+        bucket = g.state().bucket()
+        rate, n = tend.pass_rate(opp, bucket)
+        if n >= 3:
+            out["offense"] = {"bucket": bucket, "pass_pct": round(100 * rate), "plays": n}
+        return out
+
+    def state(self):
+        g = self.game
+        sit = g.situation()
+        opp = g.other(self.user)
+        events = list(g.events)
+        mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
+        return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
+                "away": g.away.name, "week": self.week, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
+                "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
+                "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts),
+                "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
+                "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
+                "hints": self.hints() if not self.finished else {}, "final": self.final,
+                "options": options()}
+
+
+def options():
+    """Vocabulaire proposé par l'interface (identifiants et libellés)."""
+    return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
+            "run": [{"id": k, "label": v.name} for k, v in RUN_PLAYS.items()],
+            "pass": [{"id": k, "label": v.name, "depth": v.depth} for k, v in PASS_CONCEPTS.items()],
+            "tags": [{"id": t, "label": t.replace("_", " ")} for t in OFFENSE_TAGS],
+            "formations": [{"id": k, "label": v["label"]} for k, v in FORMATIONS.items()],
+            "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
+            "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
+            "blitz": [{"id": "none", "label": "Aucun"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
+                      {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Tout le monde"}],
+            "def_tags": {"first": ["run", "pass"], "second": {"run": ["inside", "outside"], "pass": ["short", "intermediate", "deep"]}}}
+
+
+# ---------------------------------------------------------------- API
+def start(save):
+    global CURRENT
+    if save.get("phase") != "season":
+        raise ValueError("Pas de match à jouer.")
+    if not modes.controls_coach(save):
+        raise ValueError("Mode GM : le coach IA dirige vos matchs.")
+    game = gameweek.upcoming_game(save)
+    if not game:
+        raise ValueError("Pas de match à jouer : semaine de repos, ou votre équipe n'est pas / plus en playoffs.")
+    if CURRENT is not None and CURRENT.game_id == game["game_id"]:
+        return CURRENT.state()
+    if CURRENT is not None and not CURRENT.finished:
+        raise ValueError("Un autre match en direct est en cours.")
+    import os
+    if os.path.exists(f"Games/{save['year']}/GameLogs/{game['game_id']}_live.flag"):
+        raise ValueError("Ce match a déjà été joué en direct.")
+    from Game import season
+    season._write_game_roster()                       # les blessés ne jouent pas
+    roster.clear_cache()
+    CURRENT = LiveMatch(save, game)
+    CURRENT.cond.acquire()
+    CURRENT.cond.wait_for(lambda: CURRENT.pending is not None or CURRENT.finished, timeout=WAIT_SECONDS)
+    CURRENT.cond.release()
+    return CURRENT.state()
+
+
+def state(save=None):
+    return CURRENT.state() if CURRENT else {"active": False}
+
+
+def decide(save, payload):
+    if CURRENT is None:
+        raise ValueError("Aucun match en direct.")
+    return CURRENT.decide(payload)
+
+
+def close(save):
+    """Quitte l'écran du match : si le match n'est pas fini, le staff IA le termine d'abord."""
+    global CURRENT
+    if CURRENT is not None and not CURRENT.finished:
+        CURRENT.decide({"action": "auto_rest"})
+        CURRENT.thread.join(timeout=WAIT_SECONDS)
+    CURRENT = None
+    return {"ok": True}
+
+
+def guard():
+    """À appeler avant toute simulation de semaine : un match en direct non terminé serait joué deux fois."""
+    if CURRENT is not None and not CURRENT.finished:
+        raise ValueError("Un match en direct est en cours : terminez-le ou abandonnez-le (le staff IA le finit) avant de simuler.")

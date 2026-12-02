@@ -39,12 +39,28 @@ class DraftSession:
         self._prospects_by_id = self.prospects.set_index("player_id")
         self.picks = self.draft["picks"]
         self.trade_counts = self.draft.setdefault("trade_counts", {})
+        try:
+            from Game import gm
+            self.skills = gm.trading_skills()                         # talent des GM en échanges : marges de négociation des équipes
+        except Exception:  # noqa: BLE001 - sans fichier de GM, toutes les équipes ont la même marge
+            self.skills = {}
         self.draft.setdefault("trades", [])
         taken = {p["player_id"] for p in self.picks}
         self.board = self.board[~self.board["player_id"].isin(taken)]
+        self._apply_user_requests()
         self._replay_penalties()
         self._new_contracts = []                      # (équipe, joueur, années, salaire) en attente d'écriture
         self._batching = False
+
+    def _apply_user_requests(self):
+        """Mode Coach : les postes que vous avez demandés à votre GM IA sont privilégiés sur le tableau de votre équipe."""
+        try:
+            from Game import gm_requests, modes
+            if self.save.get("team") and not modes.controls_gm(self.save):
+                wanted = gm_requests.requests_of(self.save)["draft_positions"]
+                self.board = gm_requests.prioritize_board(self.board, self.save["team"], wanted)
+        except Exception:  # noqa: BLE001 - sans demande ou hors jeu (simulation sans interface) : rien à faire
+            pass
 
     def _replay_penalties(self):
         """Réapplique d'un coup les pénalités de poste des picks déjà faits (un seul passage sur le tableau)."""
@@ -172,7 +188,7 @@ class DraftSession:
         row = self.order.iloc[self.current]
         return self.trading.find_trade(int(row["Pick"]), int(row["Round"]), row["Teams"], self.capital,
                                        self.philosophy, self._gaps(), self.trade_counts, self.year,
-                                       excluded_buyers=(self.save["team"],), rng=self._rng("gate"))
+                                       excluded_buyers=(self.save["team"],), rng=self._rng("gate"), skills=self.skills)
 
     def _execute(self, offer, seller):
         row = self.order.iloc[self.current]

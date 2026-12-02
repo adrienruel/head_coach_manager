@@ -1,36 +1,36 @@
 ,name,awareness,speed,learning,size,durability,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,stamina,man_coverage,zone_coverage,catching,grade,type,age,exp,position,espn_grade
-0,BARATH  Douglas,F,B-,C-,A,A-,B,D+,F,D+,D+,B+,F,B+,F,77.64705882352942,Centerfielder,24,0,S,C
-1,GEGAN  Langston,C+,B+,D-,A,B+,B+,D,D-,B-,D+,C-,C-,D,D-,74.83823529411764,Run Support,23,0,S,D
-2,SEPESY  Frederik,C,B,D-,C+,C+,D,A,D+,D,D,B,C,C-,C+,71.26470588235294,Buck,20,0,S,F
-3,GILDO  Christofer,C,B-,A,C+,B-,B+,F,A,D+,D+,B+,F,D+,D-,70.26470588235294,Balanced,22,0,S,F
-4,ZESIGER  Julian,C-,A,D+,C+,C+,F,A,A+,A,C+,A,C-,C+,D-,75.23529411764706,Balanced,21,0,S,D+
-5,HANZL  Trevor,B-,C+,D+,C+,C+,F,D-,A+,D-,F,C-,B,B-,F,71.07352941176471,Centerfielder,21,0,S,F
-6,HOCKENSMITH  Gavin,F,A+,C+,B+,B,F,D,D,A+,F,C-,B-,A,D+,78.79411764705881,Balanced,20,0,S,C+
-7,BERKEY  Noe,D,B-,C,C+,B-,C,A-,F,B,C-,B-,C+,B+,A+,76.0,Centerfielder,20,0,S,C-
-8,ZUHLSDORF  Darius,D+,B-,F,C-,C-,D+,F,A+,D-,C-,C+,B+,C-,F,69.51470588235294,Buck,22,0,S,F
-9,ESFANDIARI  Kaspar,B-,A-,D,C+,A+,F,A+,A,C+,C,A+,B,B+,D-,80.27941176470587,Buck,23,0,S,B-
-10,BARRACO  Andrej,C,B+,C-,B+,B-,C-,D-,D+,D-,C-,A-,C,C+,B-,77.41176470588236,Buck,21,0,S,C
-11,COWING  Mort,F,C+,D,C-,C+,D-,D-,F,D,C-,A-,F,C+,B-,68.91176470588235,Centerfielder,24,0,S,F
-12,KIELMA  Thorvald,B-,B,F,C-,D,C+,A-,D-,D+,A+,A-,B-,C,D+,72.3235294117647,Balanced,21,0,S,F
-13,MULCRONE  Rab,C+,A,C-,C-,B,D+,A-,D+,B,D,A-,C,B+,C-,79.3529411764706,Buck,23,0,S,B-
-14,COUNTERMAN  Oswell,C,B,D+,C+,B-,D+,A,D+,C-,C-,B-,D-,C,A+,72.64705882352942,Centerfielder,24,0,S,F
-15,NIMETH  Juanita,C+,B,D-,A+,B,B,A,D,F,D+,C,C,C+,C,76.95588235294119,Buck,20,0,S,C-
-16,PALOSAARI  Ian,F,C+,D,C+,A-,C+,D-,F,C-,F,A,F,B,F,72.8235294117647,Centerfielder,24,0,S,F
-17,BOEKHOUT  Mitchael,F,B-,F,D,B,B+,F,F,D,D-,C-,C+,C+,B-,73.13235294117648,Balanced,22,0,S,D-
-18,LAFOLLETT  Sky,F,A,D+,C+,A-,C+,A+,F,D+,F,C+,C,C,C,74.94117647058826,Buck,24,0,S,D
-19,SPADAFORA  Monte,C+,C+,D,B,C-,A-,F,F,B-,B-,B-,C,D,F,72.75,Balanced,21,0,S,F
-20,BOUCHER  Woochang,C+,C+,B-,B+,B,B-,D,D,B,C,D+,C-,C-,B+,75.07352941176472,Run Support,22,0,S,D+
-21,JURASIN  Claudio,C-,B-,D+,B+,C-,B+,D-,A,A,C+,D,A+,C-,D-,71.29411764705881,Balanced,22,0,S,F
-22,CRUZCRUZ  Sarge,C,C+,A+,A-,C-,D-,D,D+,A-,C+,B-,C,C-,F,69.29411764705883,Balanced,20,0,S,F
-23,SISNEROZ  Harlin,C+,C+,C,B+,C+,C+,D-,D-,D-,D-,C+,D+,B-,C+,74.98529411764709,Buck,23,0,S,D
-24,HELDING  Parker,F,B-,D-,C-,A,F,D-,F,F,D-,B+,C,B-,A+,70.32352941176472,Centerfielder,23,0,S,F
-25,LONGBERRY  Stevie,D-,B+,D,A,A-,C+,A,A+,C-,C,A,D,C+,B-,76.95588235294117,Centerfielder,24,0,S,C-
-26,HARMATZ  Theodoric,D-,A,A+,C+,C+,C,D-,F,C,B,C+,F,C,B+,73.97058823529413,Balanced,24,0,S,D-
-27,MOTTIN  Albert,B,B+,D-,A,C-,B,D,F,F,F,D+,C-,B-,C+,76.51470588235294,Centerfielder,23,0,S,C-
-28,MACTAVISH  Tito,C,A,D+,C,B-,C,F,F,C,D,C-,B,B-,F,77.5,Centerfielder,23,0,S,C
-29,ARTH  Jory,F,B,B,C-,C,B-,F,A-,F,C,B,B-,C+,F,74.75,Buck,21,0,S,D
-30,MCCLORY  Pace,F,B+,F,B,B+,A-,D-,F,C+,C-,B,F,B-,F,74.97058823529412,Run Support,20,0,S,D
-31,SYMMES  Tyson,C+,C+,B,A-,D+,B+,D-,A+,B-,C+,D+,F,C+,A+,73.6029411764706,Run Support,23,0,S,D-
-32,FREELEN  Christiano,C+,B,B-,A,B+,F,D-,A,D+,C-,B+,D+,B+,F,77.17647058823529,Centerfielder,22,0,S,C
-33,PETROVITCH  Klee,D,B+,B,B,B-,A-,A-,D-,C,C,C+,F,B+,D-,80.08823529411765,Balanced,22,0,S,B-
-34,ACCETTURO  Rolph,C+,A-,F,C-,A,C-,F,D-,D,B-,C+,D+,C,D-,75.14705882352942,Balanced,23,0,S,D+
+0,RODDE  Vic,C,A-,C-,B,C-,C-,A+,F,B-,D-,B+,C+,B+,D,77.6470588235294,Buck,20,0,S,C
+1,CAVRERA  Doyle,D+,B,A,A-,D+,A,A+,F,C,B-,C,D+,C,A,74.1470588235294,Balanced,23,0,S,D
+2,SCHNURE  Angelico,D+,C+,D,C,D+,B,A,A+,B+,D,B+,A,B,C,72.6764705882353,Run Support,24,0,S,F
+3,JABAAY  Gerold,B-,A-,C,A-,D,B+,A,A+,C+,B,C-,A+,C-,B-,75.70588235294117,Run Support,22,0,S,D+
+4,OESTMANN  Bernie,D-,C+,C,C,A-,F,A+,D-,C-,F,C-,C-,C+,C+,70.01470588235294,Centerfielder,24,0,S,F
+5,GILBERT  Sting,D,A,A,B,A-,C+,D-,F,C,B-,D+,F,C+,D+,75.83823529411765,Balanced,23,0,S,D+
+6,DIMISA  Rich,D+,A-,B-,C+,B-,B-,D,D,D+,D-,D+,B,D+,A,74.6029411764706,Buck,23,0,S,D
+7,GIESLER  Kincaid,D+,B,F,D+,B+,C,F,D,D-,C,C,C,A,B,77.98529411764706,Balanced,20,0,S,C
+8,SCHAT  Quentin,C+,B,D,C,C-,B,F,D+,B-,D,C,D+,C,D,73.58823529411764,Centerfielder,21,0,S,D-
+9,DELOY  Yehudi,B-,B-,B-,B-,C-,F,D+,A-,B-,A+,C-,D-,C,C+,69.08823529411765,Centerfielder,23,0,S,F
+10,LOPEZRIVERA  Emmott,C-,C+,D,C,C-,D+,D,F,D,D+,A,B-,C+,B+,72.92647058823529,Buck,22,0,S,F
+11,ARUNDALE  Kenneth,D-,A,F,A+,C,D+,D+,A+,C-,B-,A-,F,D,F,70.52941176470588,Balanced,23,0,S,F
+12,CORBIERE  Lynn,D,B,F,C+,C,C,D+,D,B-,B,A,D-,C+,A+,73.54411764705883,Run Support,22,0,S,D-
+13,IANDOLO  Regan,C-,B+,D-,C,D,D,D,D,F,F,A-,C-,C,B-,70.83823529411767,Buck,21,0,S,F
+14,RISTEEN  Gerard,B-,B,D-,B+,B+,C,A-,D,D-,D+,B+,D-,B-,A,75.32352941176471,Centerfielder,22,0,S,D+
+15,ROBALINO  Waldo,F,A-,C-,B,B-,F,D+,A+,C,F,B+,D+,C+,B-,71.94117647058825,Centerfielder,24,0,S,F
+16,DIRCKSEN  Morton,D+,B-,C-,B,C+,C+,F,A-,D,F,C-,C,B-,C+,74.08823529411764,Centerfielder,20,0,S,D
+17,ANITA  Schroeder,C,C+,B-,B+,C,B-,D-,A,B+,D,C,C,C+,A+,73.70588235294117,Run Support,20,0,S,D-
+18,SIANI  Sherlock,F,B+,D-,B+,B+,D,D-,A+,D-,D-,C,F,B-,F,70.86764705882354,Balanced,23,0,S,F
+19,STUDWELL  Gordan,C,A,B,C-,D,C-,A-,A,D+,D+,B-,D,B,B+,76.08823529411765,Centerfielder,23,0,S,C-
+20,HEITMEYER  Carey,F,A-,C-,A+,A-,B,A,F,A-,D-,B+,F,B,F,77.29411764705883,Run Support,21,0,S,C
+21,MATAN  Rodge,C+,A,B,A,D+,F,F,A+,F,D,C,B-,C-,A+,72.67647058823529,Balanced,23,0,S,F
+22,FELCH  Obadiah,C+,C+,B,A+,B,B,F,D-,B-,D+,D+,F,D,F,71.82352941176471,Run Support,23,0,S,F
+23,CADENHEAD  Rocky,C-,A,C,A-,B-,F,A,F,D-,C-,C-,C+,C+,F,74.72058823529413,Buck,24,0,S,D
+24,SUDMEIER  Bernardo,B,C+,C,B-,C+,F,A,D,C-,D+,B,B-,A,D-,76.73529411764706,Balanced,20,0,S,C-
+25,ALDEA  Deryl,C+,A-,C+,B+,B+,C,A-,A+,C+,D+,C,B,B,B+,81.5,Centerfielder,20,0,S,B
+26,LOHER  Ulrick,D+,A-,A+,A+,B,D,A+,A,C+,C-,B+,D+,B,F,75.70588235294119,Buck,20,0,S,D+
+27,LESPINASSE  Brett,D-,C+,D,C+,C-,B,F,D+,D-,C,A,C-,C+,D+,73.24999999999999,Buck,20,0,S,D-
+28,KROUTH  Alston,C+,B-,C+,C+,A,C+,D-,D+,B,B,C-,A,D,F,72.08823529411765,Run Support,21,0,S,F
+29,WOLFFE  Irvin,F,C+,F,B+,C,A,F,D,B+,D-,A-,C-,D+,C+,71.83823529411765,Run Support,23,0,S,F
+30,BEAMES  Lloyd,C,B-,F,D,B+,C+,F,A+,C,F,C,F,C+,B,71.9264705882353,Centerfielder,21,0,S,F
+31,CRONAUER  Tannie,D,C,A+,C-,A,B+,A-,F,B,D+,B,F,B-,A+,73.01470588235294,Run Support,20,0,S,D-
+32,ARAMAKI  Burnaby,D,B+,B-,B-,B,A,F,A+,B,C,A,C+,D+,C+,77.70588235294119,Balanced,24,0,S,C
+33,RESENDES  Magnus,D+,C+,C,D,D,B,D+,F,D,B-,B+,B-,C+,F,74.38235294117646,Balanced,24,0,S,D
+34,ALKAN  Godfrey,B-,B,F,C-,A,C+,D,A+,F,D,B,D,B+,D+,77.73529411764706,Centerfielder,23,0,S,C

@@ -1,109 +1,160 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,39,run,Run,Ravens,2,10,25,25,"{'Ravens': 0, 'Jaguars': 0}",0,11
-2,1,14:21,7,pass,Pass Incomplete,Ravens,3,10,25,25,"{'Ravens': 0, 'Jaguars': 0}",0,11
-3,1,14:14,7,pass,Pass Incomplete,Ravens,4,10,25,25,"{'Ravens': 0, 'Jaguars': 0}",0,10
-4,1,14:07,5,punt,Punt Touchback,Ravens,1,10,25,20,"{'Ravens': 0, 'Jaguars': 0}",0,11
-5,1,14:02,38,run,Run,Jaguars,2,6,20,24,"{'Ravens': 0, 'Jaguars': 0}",4,10
-6,1,13:24,41,run,Run,Jaguars,3,4,24,26,"{'Ravens': 0, 'Jaguars': 0}",2,11
-7,1,12:43,55,pass,Pass Complete (Big Play),Jaguars,1,10,26,50,"{'Ravens': 0, 'Jaguars': 0}",24,11
-8,1,11:48,10,pass,Penalty (Defense),Jaguars,1,5,50,55,"{'Ravens': 0, 'Jaguars': 0}",5,11
-9,1,11:38,53,pass,Pass Complete,Jaguars,1,10,55,70,"{'Ravens': 0, 'Jaguars': 0}",15,11
-10,1,10:45,54,pass,Pass Complete,Jaguars,2,3,70,77,"{'Ravens': 0, 'Jaguars': 0}",7,11
-11,1,09:51,45,pass,Pass Complete,Jaguars,1,10,77,87,"{'Ravens': 0, 'Jaguars': 0}",10,11
-12,1,09:06,40,run,Run,Jaguars,2,3,87,94,"{'Ravens': 0, 'Jaguars': 0}",7,11
-13,1,08:26,39,pass,Pass Complete,Jaguars,1,10,94,25,"{'Ravens': 0, 'Jaguars': 7}",14,11
-14,1,07:47,46,run,Run,Ravens,2,9,25,26,"{'Ravens': 0, 'Jaguars': 7}",1,11
-15,1,07:01,31,run,Run,Ravens,3,7,26,28,"{'Ravens': 0, 'Jaguars': 7}",2,11
-16,1,06:30,50,pass,Pass Intercepted,Ravens,1,10,28,72,"{'Ravens': 0, 'Jaguars': 7}",0,11
-17,1,05:40,47,run,Run,Jaguars,2,6,72,76,"{'Ravens': 0, 'Jaguars': 7}",4,11
-18,1,04:53,36,run,Run,Jaguars,3,5,76,77,"{'Ravens': 0, 'Jaguars': 7}",1,11
-19,1,04:17,42,pass,Pass Complete,Jaguars,1,10,77,86,"{'Ravens': 0, 'Jaguars': 7}",9,11
-20,1,03:35,49,run,Run,Jaguars,1,10,86,96,"{'Ravens': 0, 'Jaguars': 7}",10,11
-21,1,02:46,37,run,Run,Jaguars,1,10,96,25,"{'Ravens': 0, 'Jaguars': 14}",9,10
-22,1,02:09,49,run,Run,Ravens,2,10,25,25,"{'Ravens': 0, 'Jaguars': 14}",0,11
-23,1,01:20,9,pass,Pass Incomplete,Ravens,3,10,25,25,"{'Ravens': 0, 'Jaguars': 14}",0,11
-24,1,01:11,42,pass,Pass Complete,Ravens,1,10,25,37,"{'Ravens': 0, 'Jaguars': 14}",12,11
-25,1,00:29,46,run,Run,Ravens,2,1,37,46,"{'Ravens': 0, 'Jaguars': 14}",9,11
-26,2,15:00,9,pass,Penalty (Defense),Ravens,2,1,46,51,"{'Ravens': 0, 'Jaguars': 14}",5,11
-27,2,14:51,51,pass,Pass Complete,Ravens,1,10,51,62,"{'Ravens': 0, 'Jaguars': 14}",11,12
-28,2,14:00,45,pass,Sack,Ravens,2,19,62,53,"{'Ravens': 0, 'Jaguars': 14}",-9,11
-29,2,13:15,45,run,Run,Ravens,3,11,53,61,"{'Ravens': 0, 'Jaguars': 14}",8,11
-30,2,12:30,50,pass,Pass Complete,Ravens,4,5,61,67,"{'Ravens': 0, 'Jaguars': 14}",6,11
-31,2,11:40,9,kick,Field Goal Good,Ravens,1,10,67,25,"{'Ravens': 3, 'Jaguars': 14}",0,11
-32,2,11:31,46,run,Run,Jaguars,2,3,25,32,"{'Ravens': 3, 'Jaguars': 14}",7,10
-33,2,10:45,32,run,Run,Jaguars,1,10,32,36,"{'Ravens': 3, 'Jaguars': 14}",4,11
-34,2,10:13,41,run,Run,Jaguars,2,7,36,39,"{'Ravens': 3, 'Jaguars': 14}",3,11
-35,2,09:32,42,pass,Pass Complete,Jaguars,3,1,39,45,"{'Ravens': 3, 'Jaguars': 14}",6,11
-36,2,08:50,52,pass,Pass Complete (Big Play),Jaguars,1,10,45,87,"{'Ravens': 3, 'Jaguars': 14}",42,11
-37,2,07:58,8,pass,Pass Incomplete,Jaguars,2,10,87,87,"{'Ravens': 3, 'Jaguars': 14}",0,11
-38,2,07:50,45,run,Run,Jaguars,3,9,87,88,"{'Ravens': 3, 'Jaguars': 14}",1,11
-39,2,07:05,38,pass,Pass Complete,Jaguars,1,10,88,25,"{'Ravens': 3, 'Jaguars': 21}",14,11
-40,2,06:27,8,pass,Penalty (Defense),Ravens,1,5,25,30,"{'Ravens': 3, 'Jaguars': 21}",5,10
-41,2,06:19,39,run,Run,Ravens,2,3,30,32,"{'Ravens': 3, 'Jaguars': 21}",2,11
-42,2,05:40,30,run,Run,Ravens,3,5,32,30,"{'Ravens': 3, 'Jaguars': 21}",-2,12
-43,2,05:10,45,pass,Pass Complete,Ravens,1,10,30,36,"{'Ravens': 3, 'Jaguars': 21}",6,11
-44,2,04:25,36,pass,Pass Intercepted,Ravens,1,10,36,64,"{'Ravens': 3, 'Jaguars': 21}",0,11
-45,2,03:49,38,pass,Pass Complete,Jaguars,2,5,64,69,"{'Ravens': 3, 'Jaguars': 21}",5,11
-46,2,03:11,48,pass,Pass Complete,Jaguars,3,1,69,73,"{'Ravens': 3, 'Jaguars': 21}",4,11
-47,2,02:23,46,pass,Pass Complete,Jaguars,1,10,73,76,"{'Ravens': 3, 'Jaguars': 21}",3,22
-48,2,01:37,30,run,Run,Jaguars,2,5,76,81,"{'Ravens': 3, 'Jaguars': 21}",5,10
-49,2,01:07,50,pass,Sack,Jaguars,3,9,81,77,"{'Ravens': 3, 'Jaguars': 21}",-4,12
-50,2,00:17,47,pass,Pass Complete,Jaguars,1,10,77,86,"{'Ravens': 3, 'Jaguars': 21}",9,11
-51,3,15:00,36,run,Run,Jaguars,2,4,86,92,"{'Ravens': 3, 'Jaguars': 21}",6,10
-52,3,14:24,33,run,Run,Jaguars,1,10,92,25,"{'Ravens': 3, 'Jaguars': 28}",10,11
-53,3,13:51,9,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Ravens': 3, 'Jaguars': 28}",0,11
-54,3,13:42,41,run,Run,Ravens,3,5,25,30,"{'Ravens': 3, 'Jaguars': 28}",5,11
-55,3,13:01,8,pass,Pass Incomplete,Ravens,4,5,30,30,"{'Ravens': 3, 'Jaguars': 28}",0,11
-56,3,12:53,5,punt,Punt Touchback,Ravens,1,10,30,20,"{'Ravens': 3, 'Jaguars': 28}",0,11
-57,3,12:48,47,pass,Pass Complete,Jaguars,2,8,20,22,"{'Ravens': 3, 'Jaguars': 28}",2,11
-58,3,12:01,6,pass,Pass Incomplete,Jaguars,3,8,22,22,"{'Ravens': 3, 'Jaguars': 28}",0,11
-59,3,11:55,51,pass,Pass Complete,Jaguars,1,10,22,32,"{'Ravens': 3, 'Jaguars': 28}",10,11
-60,3,11:04,43,run,Run,Jaguars,2,2,32,40,"{'Ravens': 3, 'Jaguars': 28}",8,10
-61,3,10:21,40,pass,Pass Complete,Jaguars,1,10,40,51,"{'Ravens': 3, 'Jaguars': 28}",11,22
-62,3,09:41,38,run,Run,Jaguars,2,5,51,56,"{'Ravens': 3, 'Jaguars': 28}",5,11
-63,3,09:03,41,pass,Pass Complete,Jaguars,1,10,56,67,"{'Ravens': 3, 'Jaguars': 28}",11,11
-64,3,08:22,53,pass,Pass Complete (Big Play),Jaguars,1,10,67,97,"{'Ravens': 3, 'Jaguars': 28}",30,10
-65,3,07:29,35,pass,Pass Complete (Big Play),Jaguars,1,10,97,25,"{'Ravens': 3, 'Jaguars': 35}",46,11
-66,3,06:54,52,pass,Pass Complete,Ravens,2,2,25,33,"{'Ravens': 3, 'Jaguars': 35}",8,11
-67,3,06:02,43,run,Run,Ravens,1,10,33,36,"{'Ravens': 3, 'Jaguars': 35}",3,12
-68,3,05:19,10,pass,Pass Incomplete,Ravens,2,10,36,36,"{'Ravens': 3, 'Jaguars': 35}",0,10
-69,3,05:09,8,pass,Pass Incomplete,Ravens,3,10,36,36,"{'Ravens': 3, 'Jaguars': 35}",0,11
-70,3,05:01,8,pass,Pass Incomplete,Ravens,4,10,36,36,"{'Ravens': 3, 'Jaguars': 35}",0,11
-71,3,04:53,8,punt,Punt Touchback,Ravens,1,10,36,20,"{'Ravens': 3, 'Jaguars': 35}",0,11
-72,3,04:45,43,pass,Pass Intercepted,Jaguars,1,10,20,80,"{'Ravens': 3, 'Jaguars': 35}",0,10
-73,3,04:02,37,run,Run,Ravens,2,5,80,85,"{'Ravens': 3, 'Jaguars': 35}",5,10
-74,3,03:25,46,run,Run,Ravens,1,10,85,91,"{'Ravens': 3, 'Jaguars': 35}",6,11
-75,3,02:39,48,pass,Pass Complete,Ravens,2,2,91,99,"{'Ravens': 3, 'Jaguars': 35}",8,11
-76,3,01:51,51,pass,Sack,Ravens,3,8,99,93,"{'Ravens': 3, 'Jaguars': 35}",-6,11
-77,3,01:00,10,pass,Pass Incomplete,Ravens,4,8,93,93,"{'Ravens': 3, 'Jaguars': 35}",0,11
-78,3,00:50,7,kick,Field Goal Good,Ravens,1,10,93,25,"{'Ravens': 6, 'Jaguars': 35}",0,11
-79,3,00:43,53,pass,Pass Complete,Jaguars,2,1,25,34,"{'Ravens': 6, 'Jaguars': 35}",9,11
-80,4,15:00,9,pass,Penalty (Defense),Jaguars,2,1,34,39,"{'Ravens': 6, 'Jaguars': 35}",5,12
-81,4,14:51,30,run,Run,Jaguars,1,10,39,44,"{'Ravens': 6, 'Jaguars': 35}",5,22
-82,4,14:21,42,pass,Pass Complete,Jaguars,2,10,44,44,"{'Ravens': 6, 'Jaguars': 35}",0,11
-83,4,13:39,34,run,Run,Jaguars,3,7,44,47,"{'Ravens': 6, 'Jaguars': 35}",3,11
-84,4,13:05,32,run,Run,Jaguars,4,1,47,53,"{'Ravens': 6, 'Jaguars': 35}",6,11
-85,4,12:33,44,run,Run,Jaguars,1,10,53,59,"{'Ravens': 6, 'Jaguars': 35}",6,11
-86,4,11:49,31,run,Run,Jaguars,2,5,59,64,"{'Ravens': 6, 'Jaguars': 35}",5,11
-87,4,11:18,55,pass,Pass Complete,Jaguars,1,10,64,70,"{'Ravens': 6, 'Jaguars': 35}",6,11
-88,4,10:23,7,pass,Pass Incomplete,Jaguars,2,10,70,70,"{'Ravens': 6, 'Jaguars': 35}",0,11
-89,4,10:16,7,pass,Pass Incomplete,Jaguars,3,10,70,70,"{'Ravens': 6, 'Jaguars': 35}",0,11
-90,4,10:09,44,run,Run,Jaguars,4,5,70,75,"{'Ravens': 6, 'Jaguars': 35}",5,11
-91,4,09:25,10,kick,Field Goal Good,Jaguars,1,10,75,25,"{'Ravens': 6, 'Jaguars': 38}",0,12
-92,4,09:15,36,run,Run,Ravens,2,10,25,25,"{'Ravens': 6, 'Jaguars': 38}",0,11
-93,4,08:39,37,run,Run,Ravens,3,3,25,32,"{'Ravens': 6, 'Jaguars': 38}",7,11
-94,4,08:02,36,pass,Pass Complete,Ravens,1,10,32,46,"{'Ravens': 6, 'Jaguars': 38}",14,22
-95,4,07:26,30,run,Run,Ravens,1,10,46,56,"{'Ravens': 6, 'Jaguars': 38}",10,11
-96,4,06:56,5,pass,Pass Incomplete,Ravens,2,10,56,56,"{'Ravens': 6, 'Jaguars': 38}",0,11
-97,4,06:51,50,run,Run,Ravens,3,9,56,57,"{'Ravens': 6, 'Jaguars': 38}",1,10
-98,4,06:01,41,pass,Pass Complete,Ravens,1,10,57,67,"{'Ravens': 6, 'Jaguars': 38}",10,12
-99,4,05:20,44,run,Run,Ravens,2,5,67,72,"{'Ravens': 6, 'Jaguars': 38}",5,10
-100,4,04:36,42,run,Run,Ravens,1,10,72,77,"{'Ravens': 6, 'Jaguars': 38}",5,11
-101,4,03:54,55,pass,Pass Complete,Ravens,1,10,77,90,"{'Ravens': 6, 'Jaguars': 38}",13,10
-102,4,02:59,8,pass,Pass Incomplete,Ravens,2,10,90,90,"{'Ravens': 6, 'Jaguars': 38}",0,11
-103,4,02:51,53,pass,Pass Complete,Ravens,1,10,90,25,"{'Ravens': 13, 'Jaguars': 38}",14,10
-104,4,01:58,9,pass,Pass Incomplete,Jaguars,2,10,25,25,"{'Ravens': 13, 'Jaguars': 38}",0,10
-105,4,01:49,54,pass,Pass Complete,Jaguars,3,9,25,26,"{'Ravens': 13, 'Jaguars': 38}",1,10
-106,4,00:55,36,pass,Pass Complete,Jaguars,4,6,26,29,"{'Ravens': 13, 'Jaguars': 38}",3,11
-107,4,00:19,6,punt,Punt landed at 88,Jaguars,1,10,29,12,"{'Ravens': 13, 'Jaguars': 38}",0,11
-108,4,00:13,48,pass,Pass Complete,Ravens,1,10,12,22,"{'Ravens': 13, 'Jaguars': 38}",10,11
+2,1,15:00,37,run,rush,49ers,1,10,30,34,"{'49ers': 0, 'Giants': 0}",4,22
+3,1,14:23,40,pass,complete,49ers,2,6,34,41,"{'49ers': 0, 'Giants': 0}",7,11
+4,1,13:43,44,pass,complete,49ers,1,10,41,49,"{'49ers': 0, 'Giants': 0}",8,11
+5,1,12:59,40,run,rush,49ers,2,2,49,53,"{'49ers': 0, 'Giants': 0}",4,12
+6,1,12:19,37,pass,complete,49ers,1,10,53,76,"{'49ers': 0, 'Giants': 0}",23,11
+7,1,11:42,43,run,rush,49ers,1,10,76,83,"{'49ers': 0, 'Giants': 0}",7,22
+8,1,10:59,6,pass,incomplete,49ers,2,3,83,83,"{'49ers': 0, 'Giants': 0}",0,10
+9,1,10:53,29,pass,complete,49ers,3,3,83,92,"{'49ers': 0, 'Giants': 0}",9,21
+10,1,10:24,41,run,rush,49ers,1,8,92,94,"{'49ers': 0, 'Giants': 0}",2,22
+11,1,9:43,32,pass,complete,49ers,2,6,94,94,"{'49ers': 6, 'Giants': 0}",6,11
+14,1,9:11,43,run,rush,Giants,1,10,15,17,"{'49ers': 7, 'Giants': 0}",2,10
+15,1,8:28,33,pass,complete,Giants,2,8,17,18,"{'49ers': 7, 'Giants': 0}",1,10
+16,1,7:55,6,pass,complete,Giants,3,7,18,25,"{'49ers': 7, 'Giants': 0}",7,11
+17,1,7:49,34,pass,sack,Giants,1,10,25,19,"{'49ers': 7, 'Giants': 0}",-6,11
+18,1,7:15,35,pass,complete,Giants,2,16,19,26,"{'49ers': 7, 'Giants': 0}",7,11
+19,1,6:40,38,pass,sack,Giants,3,9,26,20,"{'49ers': 7, 'Giants': 0}",-6,11
+20,1,6:02,10,punt,downed,Giants,4,15,20,42,"{'49ers': 7, 'Giants': 0}",51,
+21,1,5:52,37,run,rush,49ers,1,10,42,48,"{'49ers': 7, 'Giants': 0}",6,12
+22,1,5:15,40,pass,complete,49ers,2,4,48,82,"{'49ers': 7, 'Giants': 0}",34,11
+23,1,4:35,39,run,rush,49ers,1,10,82,79,"{'49ers': 7, 'Giants': 0}",-3,21
+24,1,3:56,7,pass,incomplete,49ers,2,13,79,79,"{'49ers': 7, 'Giants': 0}",0,11
+25,1,3:49,42,run,rush,49ers,3,13,79,84,"{'49ers': 7, 'Giants': 0}",5,10
+26,1,3:07,5,kick,good,49ers,4,8,84,84,"{'49ers': 10, 'Giants': 0}",33,
+28,1,3:02,39,run,rush,Giants,1,10,30,34,"{'49ers': 10, 'Giants': 0}",4,12
+29,1,2:23,9,penalty,offense_penalty,Giants,2,6,34,29,"{'49ers': 10, 'Giants': 0}",-5,
+30,1,2:14,6,pass,incomplete,Giants,2,11,29,29,"{'49ers': 10, 'Giants': 0}",0,10
+31,1,2:08,5,pass,incomplete,Giants,3,11,29,29,"{'49ers': 10, 'Giants': 0}",0,10
+32,1,2:03,10,punt,downed,Giants,4,11,29,9,"{'49ers': 10, 'Giants': 0}",62,
+33,1,1:53,45,run,rush,49ers,1,10,9,13,"{'49ers': 10, 'Giants': 0}",4,11
+34,1,1:08,44,run,rush,49ers,2,6,13,20,"{'49ers': 10, 'Giants': 0}",7,21
+35,1,0:24,38,run,rush,49ers,1,10,20,26,"{'49ers': 10, 'Giants': 0}",6,22
+36,2,15:00,6,pass,complete,49ers,2,4,26,34,"{'49ers': 10, 'Giants': 0}",8,11
+37,2,14:54,8,pass,incomplete,49ers,1,10,34,34,"{'49ers': 10, 'Giants': 0}",0,10
+38,2,14:46,8,pass,throwaway,49ers,2,10,34,34,"{'49ers': 10, 'Giants': 0}",0,10
+39,2,14:38,31,pass,complete,49ers,3,10,34,40,"{'49ers': 10, 'Giants': 0}",6,12
+40,2,14:07,10,punt,downed,49ers,4,4,40,15,"{'49ers': 10, 'Giants': 0}",51,
+41,2,13:57,36,pass,complete,Giants,1,10,15,21,"{'49ers': 10, 'Giants': 0}",6,11
+42,2,13:21,34,pass,complete,Giants,2,4,21,32,"{'49ers': 10, 'Giants': 0}",11,11
+43,2,12:47,31,pass,interception,Giants,1,10,32,57,"{'49ers': 10, 'Giants': 0}",12,10
+44,2,12:16,43,run,rush,49ers,1,10,57,64,"{'49ers': 10, 'Giants': 0}",7,12
+45,2,11:33,41,run,rush,49ers,2,3,64,65,"{'49ers': 10, 'Giants': 0}",1,13
+46,2,10:52,40,run,rush,49ers,3,2,65,68,"{'49ers': 10, 'Giants': 0}",3,12
+47,2,10:12,34,run,rush,49ers,1,10,68,68,"{'49ers': 10, 'Giants': 0}",0,11
+48,2,9:38,37,pass,complete,49ers,2,10,68,71,"{'49ers': 10, 'Giants': 0}",3,12
+49,2,9:01,46,run,rush,49ers,3,7,71,69,"{'49ers': 10, 'Giants': 0}",-2,21
+50,2,8:15,5,kick,good,49ers,4,9,69,69,"{'49ers': 13, 'Giants': 0}",48,
+52,2,8:10,46,run,rush,Giants,1,10,30,33,"{'49ers': 13, 'Giants': 0}",3,11
+53,2,7:24,8,pass,incomplete,Giants,2,7,33,33,"{'49ers': 13, 'Giants': 0}",0,11
+54,2,7:16,6,penalty,defense_penalty,Giants,3,7,33,43,"{'49ers': 13, 'Giants': 0}",10,
+55,2,7:10,5,pass,incomplete,Giants,1,10,43,43,"{'49ers': 13, 'Giants': 0}",0,12
+56,2,7:05,6,penalty,defense_penalty,Giants,2,10,43,53,"{'49ers': 13, 'Giants': 0}",10,
+57,2,6:59,8,pass,throwaway,Giants,1,10,53,53,"{'49ers': 13, 'Giants': 0}",0,10
+58,2,6:51,6,pass,incomplete,Giants,2,10,53,53,"{'49ers': 13, 'Giants': 0}",0,11
+59,2,6:45,40,pass,sack,Giants,3,10,53,47,"{'49ers': 13, 'Giants': 0}",-6,11
+60,2,6:05,10,punt,touchback,Giants,4,16,47,20,"{'49ers': 13, 'Giants': 0}",55,
+61,2,5:55,39,run,rush,49ers,1,10,20,23,"{'49ers': 13, 'Giants': 0}",3,22
+62,2,5:16,41,pass,sack,49ers,2,7,23,18,"{'49ers': 13, 'Giants': 0}",-5,20
+63,2,4:35,7,pass,incomplete,49ers,3,12,18,18,"{'49ers': 13, 'Giants': 0}",0,11
+64,2,4:28,10,punt,downed,49ers,4,12,18,24,"{'49ers': 13, 'Giants': 0}",58,
+65,2,4:18,34,pass,complete,Giants,1,10,24,26,"{'49ers': 13, 'Giants': 0}",2,11
+66,2,3:44,45,run,rush,Giants,2,8,26,24,"{'49ers': 13, 'Giants': 0}",-2,11
+67,2,2:59,38,run,rush,Giants,3,10,24,29,"{'49ers': 13, 'Giants': 0}",5,12
+68,2,2:21,10,punt,downed,Giants,4,5,29,25,"{'49ers': 13, 'Giants': 0}",46,
+69,2,2:11,50,run,rush,49ers,1,10,25,32,"{'49ers': 13, 'Giants': 0}",7,22
+70,2,2:00,5,run,rush,49ers,2,3,32,31,"{'49ers': 13, 'Giants': 0}",-1,11
+71,2,1:55,42,run,rush,49ers,3,4,31,35,"{'49ers': 13, 'Giants': 0}",4,21
+73,2,1:49,39,run,rush,49ers,1,10,35,36,"{'49ers': 13, 'Giants': 0}",1,21
+75,2,1:43,41,run,rush,49ers,2,9,36,37,"{'49ers': 13, 'Giants': 0}",1,11
+77,2,1:37,6,pass,incomplete,49ers,3,8,37,37,"{'49ers': 13, 'Giants': 0}",0,11
+78,2,1:31,10,punt,downed,49ers,4,8,37,18,"{'49ers': 13, 'Giants': 0}",51,
+79,2,1:21,6,pass,complete,Giants,1,10,18,30,"{'49ers': 13, 'Giants': 0}",12,11
+80,2,1:15,18,pass,complete,Giants,1,10,30,41,"{'49ers': 13, 'Giants': 0}",11,11
+81,2,0:57,5,pass,complete,Giants,1,10,41,50,"{'49ers': 13, 'Giants': 0}",9,10
+82,2,0:52,8,pass,complete,Giants,2,1,50,58,"{'49ers': 13, 'Giants': 0}",8,10
+83,2,0:44,5,pass,incomplete,Giants,1,10,58,58,"{'49ers': 13, 'Giants': 0}",0,11
+84,2,0:39,18,pass,complete,Giants,2,10,58,82,"{'49ers': 13, 'Giants': 0}",24,11
+85,2,0:21,15,run,rush,Giants,1,10,82,91,"{'49ers': 13, 'Giants': 0}",9,11
+86,2,0:06,7,run,rush,Giants,2,1,91,89,"{'49ers': 13, 'Giants': 0}",-2,12
+88,3,15:00,34,pass,complete,Giants,1,10,30,37,"{'49ers': 13, 'Giants': 0}",7,10
+89,3,14:26,38,run,rush,Giants,2,3,37,44,"{'49ers': 13, 'Giants': 0}",7,12
+90,3,13:48,41,run,rush,Giants,1,10,44,49,"{'49ers': 13, 'Giants': 0}",5,11
+91,3,13:07,38,pass,complete,Giants,2,5,49,58,"{'49ers': 13, 'Giants': 0}",9,12
+92,3,12:29,38,run,rush,Giants,1,10,58,59,"{'49ers': 13, 'Giants': 0}",1,22
+93,3,11:51,36,pass,complete,Giants,2,9,59,66,"{'49ers': 13, 'Giants': 0}",7,11
+94,3,11:15,28,pass,complete,Giants,3,2,66,75,"{'49ers': 13, 'Giants': 0}",9,11
+95,3,10:47,42,run,rush,Giants,1,10,75,77,"{'49ers': 13, 'Giants': 0}",2,21
+96,3,10:05,6,pass,incomplete,Giants,2,8,77,77,"{'49ers': 13, 'Giants': 0}",0,11
+97,3,9:59,41,pass,sack,Giants,3,8,77,69,"{'49ers': 13, 'Giants': 0}",-8,12
+98,3,9:18,5,kick,good,Giants,4,16,69,69,"{'49ers': 13, 'Giants': 3}",48,
+100,3,9:13,32,pass,complete,49ers,1,10,30,40,"{'49ers': 13, 'Giants': 3}",10,11
+101,3,8:41,7,pass,incomplete,49ers,1,10,40,40,"{'49ers': 13, 'Giants': 3}",0,10
+102,3,8:34,39,pass,complete,49ers,2,10,40,52,"{'49ers': 13, 'Giants': 3}",12,10
+103,3,7:55,31,run,rush,49ers,1,10,52,57,"{'49ers': 13, 'Giants': 3}",5,21
+104,3,7:24,35,pass,complete,49ers,2,5,57,66,"{'49ers': 13, 'Giants': 3}",9,10
+105,3,6:49,33,pass,complete,49ers,1,10,66,71,"{'49ers': 13, 'Giants': 3}",5,12
+106,3,6:16,44,run,rush,49ers,2,5,71,78,"{'49ers': 13, 'Giants': 3}",7,22
+107,3,5:32,8,pass,incomplete,49ers,1,10,78,78,"{'49ers': 13, 'Giants': 3}",0,10
+108,3,5:24,38,pass,complete,49ers,2,10,78,84,"{'49ers': 13, 'Giants': 3}",6,11
+109,3,4:46,44,pass,sack,49ers,3,4,84,80,"{'49ers': 13, 'Giants': 3}",-4,21
+110,3,4:02,5,kick,good,49ers,4,8,80,80,"{'49ers': 16, 'Giants': 3}",37,
+112,3,3:57,5,run,rush,Giants,1,10,30,31,"{'49ers': 16, 'Giants': 3}",1,11
+113,3,3:52,7,run,rush,Giants,2,9,31,33,"{'49ers': 16, 'Giants': 3}",2,12
+114,3,3:45,40,run,rush,Giants,3,7,33,39,"{'49ers': 16, 'Giants': 3}",6,11
+115,3,3:05,6,penalty,offense_penalty,Giants,4,1,39,34,"{'49ers': 16, 'Giants': 3}",-5,
+116,3,2:59,10,punt,downed,Giants,4,6,34,27,"{'49ers': 16, 'Giants': 3}",44,
+117,3,2:49,44,run,rush,49ers,1,10,27,33,"{'49ers': 16, 'Giants': 3}",6,21
+118,3,2:05,41,run,rush,49ers,2,4,33,39,"{'49ers': 16, 'Giants': 3}",6,12
+119,3,1:24,7,pass,incomplete,49ers,1,10,39,39,"{'49ers': 16, 'Giants': 3}",0,11
+120,3,1:17,37,run,fumble,49ers,2,10,39,60,"{'49ers': 16, 'Giants': 3}",1,12
+121,3,0:40,8,pass,incomplete,Giants,1,10,60,60,"{'49ers': 16, 'Giants': 3}",0,10
+122,3,0:32,6,penalty,defense_penalty,Giants,2,10,60,75,"{'49ers': 16, 'Giants': 3}",15,
+123,3,0:26,5,pass,complete,Giants,1,10,75,88,"{'49ers': 16, 'Giants': 3}",13,11
+124,3,0:21,41,run,rush,Giants,1,10,88,91,"{'49ers': 16, 'Giants': 3}",3,12
+125,4,15:00,8,pass,complete,Giants,2,7,91,97,"{'49ers': 16, 'Giants': 3}",6,11
+126,4,14:52,8,penalty,defense_penalty,Giants,3,1,97,99,"{'49ers': 16, 'Giants': 3}",2,
+127,4,14:44,33,pass,complete,Giants,1,1,99,99,"{'49ers': 16, 'Giants': 9}",1,11
+130,4,14:11,40,run,rush,49ers,1,10,30,37,"{'49ers': 16, 'Giants': 10}",7,20
+131,4,13:31,32,pass,complete,49ers,2,3,37,55,"{'49ers': 16, 'Giants': 10}",18,11
+132,4,12:59,42,run,rush,49ers,1,10,55,59,"{'49ers': 16, 'Giants': 10}",4,21
+133,4,12:17,30,pass,complete,49ers,2,6,59,63,"{'49ers': 16, 'Giants': 10}",4,10
+134,4,11:47,7,penalty,defense_penalty,49ers,3,2,63,68,"{'49ers': 16, 'Giants': 10}",5,
+135,4,11:40,8,pass,dpi,49ers,1,10,68,97,"{'49ers': 16, 'Giants': 10}",29,11
+136,4,11:32,45,run,rush,49ers,1,3,97,97,"{'49ers': 22, 'Giants': 10}",3,22
+139,4,10:47,34,pass,complete,Giants,1,10,30,31,"{'49ers': 23, 'Giants': 10}",1,10
+140,4,10:13,36,pass,complete,Giants,2,9,31,39,"{'49ers': 23, 'Giants': 10}",8,10
+141,4,9:37,48,run,rush,Giants,3,1,39,40,"{'49ers': 23, 'Giants': 10}",1,21
+142,4,8:49,39,run,rush,Giants,1,10,40,37,"{'49ers': 23, 'Giants': 10}",-3,20
+143,4,8:10,35,pass,complete,Giants,2,13,37,48,"{'49ers': 23, 'Giants': 10}",11,11
+144,4,7:35,30,run,rush,Giants,3,2,48,52,"{'49ers': 23, 'Giants': 10}",4,22
+145,4,7:05,44,run,rush,Giants,1,10,52,56,"{'49ers': 23, 'Giants': 10}",4,11
+146,4,6:21,5,pass,complete,Giants,2,6,56,65,"{'49ers': 23, 'Giants': 10}",9,12
+147,4,6:16,29,pass,complete,Giants,1,10,65,71,"{'49ers': 23, 'Giants': 10}",6,10
+148,4,5:47,35,pass,complete,Giants,2,4,71,76,"{'49ers': 23, 'Giants': 10}",5,21
+150,4,5:41,6,pass,incomplete,Giants,1,10,76,76,"{'49ers': 23, 'Giants': 10}",0,10
+151,4,5:35,46,run,rush,Giants,2,10,76,81,"{'49ers': 23, 'Giants': 10}",5,10
+152,4,4:49,14,pass,complete,Giants,3,5,81,83,"{'49ers': 23, 'Giants': 10}",2,11
+153,4,4:35,19,pass,complete,Giants,4,3,83,89,"{'49ers': 23, 'Giants': 10}",6,11
+154,4,4:16,14,pass,sack,Giants,1,10,89,82,"{'49ers': 23, 'Giants': 10}",-7,11
+155,4,4:02,19,run,rush,Giants,2,17,82,90,"{'49ers': 23, 'Giants': 10}",8,11
+156,4,3:43,17,pass,complete,Giants,3,9,90,94,"{'49ers': 23, 'Giants': 10}",4,11
+157,4,3:26,6,pass,complete,Giants,4,5,94,94,"{'49ers': 23, 'Giants': 16}",6,11
+160,4,3:20,40,run,rush,49ers,1,10,31,38,"{'49ers': 23, 'Giants': 17}",7,12
+162,4,3:14,38,run,rush,49ers,2,3,38,41,"{'49ers': 23, 'Giants': 17}",3,12
+164,4,3:08,8,run,rush,49ers,1,10,41,42,"{'49ers': 23, 'Giants': 17}",1,20
+165,4,3:00,7,pass,complete,49ers,2,9,42,53,"{'49ers': 23, 'Giants': 17}",11,10
+166,4,2:53,36,run,rush,49ers,1,10,53,57,"{'49ers': 23, 'Giants': 17}",4,21
+167,4,2:17,7,run,rush,49ers,2,6,57,65,"{'49ers': 23, 'Giants': 17}",8,11
+168,4,2:10,37,run,rush,49ers,1,10,65,68,"{'49ers': 23, 'Giants': 17}",3,11
+169,4,2:00,8,pass,incomplete,49ers,2,7,68,68,"{'49ers': 23, 'Giants': 17}",0,12
+170,4,1:52,8,pass,incomplete,49ers,3,7,68,68,"{'49ers': 23, 'Giants': 17}",0,11
+171,4,1:44,5,kick,good,49ers,4,7,68,68,"{'49ers': 26, 'Giants': 17}",49,
+173,4,1:39,5,run,rush,Giants,1,10,33,33,"{'49ers': 26, 'Giants': 17}",0,11
+174,4,1:34,8,pass,incomplete,Giants,2,10,33,33,"{'49ers': 26, 'Giants': 17}",0,12
+175,4,1:26,8,run,rush,Giants,3,10,33,38,"{'49ers': 26, 'Giants': 17}",5,12
+176,4,1:18,22,pass,complete,Giants,4,5,38,44,"{'49ers': 26, 'Giants': 17}",6,11
+177,4,0:56,23,pass,complete,Giants,1,10,44,53,"{'49ers': 26, 'Giants': 17}",9,10
+178,4,0:33,21,pass,complete,Giants,2,1,53,67,"{'49ers': 26, 'Giants': 17}",14,11
+179,4,0:12,6,pass,incomplete,Giants,1,10,67,67,"{'49ers': 26, 'Giants': 17}",0,11
+180,4,0:06,18,pass,interception,Giants,2,10,67,23,"{'49ers': 26, 'Giants': 17}",0,11

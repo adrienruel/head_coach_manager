@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from Game import economy
 from Game import stats as game_stats
+from Game import stats_view
 from Game import progression_report, roster_flags
 from Game.core import POSITIONS, load_flags, write_flags, _eval_for_team, _fmt, load_status, release_contract, teams_info, _commit, OFFSEASON_ROSTER_LIMIT
 
@@ -78,13 +79,18 @@ def player_detail(save, player_id):
     relevant = [] if w.empty else [a for a in attrs["Attribute"] if a in w.columns and w.iloc[0][a] > 0]
     own = save["team_index"] in set(pd.read_csv("Rosters/roster_table.csv").query("player == @player_id")["team"])
     out = []
+    pot_all = pd.read_csv("Players/all_players_potentials.csv")
+    pot_rows = pot_all[pot_all["player_id"] == player_id]
+    pot = pot_rows.iloc[0] if len(pot_rows) else p
     for j, (att, cat) in enumerate(zip(attrs["Attribute"], attrs["Category"])):
         if att not in relevant:
             continue
         sd = BASE_SD[cat] * scout_scale(scouts.get(f"{p['position']}_{cat}", 5)) * (0.6 if own else 1.0)
         c = CATEGORIES.index(cat)
         noise = sd * (np.sqrt(0.36) * z[c] + np.sqrt(0.64) * z[3 + j])
-        out.append({"attribute": att, "category": cat, "value": int(np.clip(round(p[att] + noise), 0, 99))})
+        value = int(np.clip(round(p[att] + noise), 0, 99))
+        ceiling = int(np.clip(round(pot[att] + noise), 0, 99)) if att in pot and not pd.isna(pot[att]) else value
+        out.append({"attribute": att, "category": cat, "value": value, "potential": max(value, ceiling)})
     info = {k: (None if pd.isna(p.get(k)) else p.get(k)) for k in ("name", "position", "age", "exp", "type", "college", "production")}
     info = {k: (v.item() if hasattr(v, "item") else v) for k, v in info.items()}
     # stats clés : les 6 attributs qui pèsent le plus pour ce poste
@@ -126,7 +132,8 @@ def player_detail(save, player_id):
     mine = totals[totals["player_id"] == player_id]
     if len(mine):
         line = game_stats.stat_line(mine.iloc[0])
-    return {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line}
+    return {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
+            "stats": stats_view.player_log(player_id, save["year"])}
 
 
 def release_player(save, player_id):

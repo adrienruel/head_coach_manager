@@ -1,100 +1,146 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,47,run,Run,Chiefs,2,4,25,31,"{'Chiefs': 0, 'Steelers': 0}",6,11
-2,1,14:13,55,pass,Pass Complete,Chiefs,1,10,31,40,"{'Chiefs': 0, 'Steelers': 0}",9,11
-3,1,13:18,6,pass,Pass Incomplete,Chiefs,2,10,40,40,"{'Chiefs': 0, 'Steelers': 0}",0,11
-4,1,13:12,42,run,Run,Chiefs,3,10,40,40,"{'Chiefs': 0, 'Steelers': 0}",0,11
-5,1,12:30,31,run,Run,Chiefs,4,2,40,48,"{'Chiefs': 0, 'Steelers': 0}",8,10
-6,1,11:59,46,run,Run,Chiefs,1,10,48,50,"{'Chiefs': 0, 'Steelers': 0}",2,12
-7,1,11:13,46,pass,Pass Complete,Chiefs,1,10,50,68,"{'Chiefs': 0, 'Steelers': 0}",18,10
-8,1,10:27,47,run,Run,Chiefs,2,4,68,74,"{'Chiefs': 0, 'Steelers': 0}",6,10
-9,1,09:40,46,run,Run,Chiefs,1,10,74,80,"{'Chiefs': 0, 'Steelers': 0}",6,11
-10,1,08:54,37,run,Run,Chiefs,2,5,80,85,"{'Chiefs': 0, 'Steelers': 0}",5,11
-11,1,08:17,44,run,Run,Chiefs,1,10,85,94,"{'Chiefs': 0, 'Steelers': 0}",9,11
-12,1,07:33,36,run,Run,Chiefs,1,10,94,25,"{'Chiefs': 7, 'Steelers': 0}",7,10
-13,1,06:57,9,pass,Penalty (Offense),Steelers,1,20,25,15,"{'Chiefs': 7, 'Steelers': 0}",-10,11
-14,1,06:48,39,run,Run,Steelers,2,20,15,15,"{'Chiefs': 7, 'Steelers': 0}",0,11
-15,1,06:09,39,run,Run,Steelers,3,17,15,18,"{'Chiefs': 7, 'Steelers': 0}",3,11
-16,1,05:30,37,run,Run,Steelers,4,14,18,21,"{'Chiefs': 7, 'Steelers': 0}",3,11
-17,1,04:53,8,punt,Punt Touchback,Steelers,1,10,21,20,"{'Chiefs': 7, 'Steelers': 0}",0,10
-18,1,04:45,7,pass,Pass Incomplete,Chiefs,2,10,20,20,"{'Chiefs': 7, 'Steelers': 0}",0,11
-19,1,04:38,36,run,Run,Chiefs,3,8,20,22,"{'Chiefs': 7, 'Steelers': 0}",2,11
-20,1,04:02,54,pass,Pass Complete,Chiefs,1,10,22,34,"{'Chiefs': 7, 'Steelers': 0}",12,11
-21,1,03:08,40,pass,Pass Complete,Chiefs,2,6,34,38,"{'Chiefs': 7, 'Steelers': 0}",4,11
-22,1,02:28,41,pass,Pass Complete,Chiefs,1,10,38,52,"{'Chiefs': 7, 'Steelers': 0}",14,11
-23,1,01:47,10,pass,Pass Incomplete,Chiefs,2,10,52,52,"{'Chiefs': 7, 'Steelers': 0}",0,10
-24,1,01:37,32,run,Run,Chiefs,3,6,52,56,"{'Chiefs': 7, 'Steelers': 0}",4,11
-25,1,01:05,45,pass,Pass Complete,Chiefs,4,6,56,56,"{'Chiefs': 7, 'Steelers': 0}",0,11
-26,1,00:20,6,kick,Field Goal Good,Chiefs,1,10,56,25,"{'Chiefs': 10, 'Steelers': 0}",0,11
-27,1,00:14,10,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Chiefs': 10, 'Steelers': 0}",0,11
-28,1,00:04,10,pass,Pass Incomplete,Steelers,3,10,25,25,"{'Chiefs': 10, 'Steelers': 0}",0,11
-29,2,15:00,52,pass,Pass Complete,Steelers,1,10,25,41,"{'Chiefs': 10, 'Steelers': 0}",16,11
-30,2,14:08,35,pass,Pass Complete,Steelers,1,10,41,58,"{'Chiefs': 10, 'Steelers': 0}",17,10
-31,2,13:33,35,run,Run,Steelers,2,10,58,58,"{'Chiefs': 10, 'Steelers': 0}",0,10
-32,2,12:58,44,pass,Pass Complete,Steelers,1,10,58,70,"{'Chiefs': 10, 'Steelers': 0}",12,11
-33,2,12:14,46,pass,Pass Complete (Big Play),Steelers,1,10,70,25,"{'Chiefs': 10, 'Steelers': 7}",32,11
-34,2,11:28,6,pass,Pass Incomplete,Chiefs,2,10,25,25,"{'Chiefs': 10, 'Steelers': 7}",0,11
-35,2,11:22,30,run,Run,Chiefs,3,10,25,25,"{'Chiefs': 10, 'Steelers': 7}",0,11
-36,2,10:52,36,run,Run,Chiefs,4,7,25,28,"{'Chiefs': 10, 'Steelers': 7}",3,11
-37,2,10:16,6,punt,Punt Touchback,Chiefs,1,10,28,20,"{'Chiefs': 10, 'Steelers': 7}",0,11
-38,2,10:10,44,pass,Pass Complete,Steelers,1,10,20,40,"{'Chiefs': 10, 'Steelers': 7}",20,11
-39,2,09:26,35,pass,Pass Complete,Steelers,1,10,40,53,"{'Chiefs': 10, 'Steelers': 7}",13,10
-40,2,08:51,37,run,Run,Steelers,2,3,53,60,"{'Chiefs': 10, 'Steelers': 7}",7,10
-41,2,08:14,51,pass,Pass Complete,Steelers,1,10,60,63,"{'Chiefs': 10, 'Steelers': 7}",3,22
-42,2,07:23,33,run,Run,Steelers,2,9,63,64,"{'Chiefs': 10, 'Steelers': 7}",1,11
-43,2,06:50,52,pass,Pass Complete,Steelers,1,10,64,74,"{'Chiefs': 10, 'Steelers': 7}",10,11
-44,2,05:58,31,run,Run,Steelers,2,3,74,81,"{'Chiefs': 10, 'Steelers': 7}",7,11
-45,2,05:27,6,pass,Pass Incomplete,Steelers,3,3,81,81,"{'Chiefs': 10, 'Steelers': 7}",0,22
-46,2,05:21,45,pass,Pass Complete,Steelers,1,10,81,89,"{'Chiefs': 10, 'Steelers': 7}",8,11
-47,2,04:36,52,pass,Pass Complete,Steelers,2,1,89,98,"{'Chiefs': 10, 'Steelers': 7}",9,10
-48,2,03:44,45,run,Run,Steelers,1,10,98,25,"{'Chiefs': 10, 'Steelers': 14}",9,12
-49,2,02:59,50,run,Run,Chiefs,2,1,25,34,"{'Chiefs': 10, 'Steelers': 14}",9,11
-50,2,02:09,39,run,Run,Chiefs,1,10,34,42,"{'Chiefs': 10, 'Steelers': 14}",8,11
-51,2,01:30,55,pass,Pass Complete (Big Play),Chiefs,1,10,42,83,"{'Chiefs': 10, 'Steelers': 14}",41,11
-52,2,00:35,49,run,Run,Chiefs,2,4,83,89,"{'Chiefs': 10, 'Steelers': 14}",6,11
-53,3,15:00,45,pass,Pass Complete,Chiefs,1,10,89,97,"{'Chiefs': 10, 'Steelers': 14}",8,11
-54,3,14:15,48,pass,Pass Complete (Big Play),Chiefs,1,10,97,25,"{'Chiefs': 17, 'Steelers': 14}",36,10
-55,3,13:27,43,run,Run,Steelers,2,5,25,30,"{'Chiefs': 17, 'Steelers': 14}",5,11
-56,3,12:44,42,run,Run,Steelers,3,1,30,34,"{'Chiefs': 17, 'Steelers': 14}",4,12
-57,3,12:02,46,pass,Pass Complete,Steelers,1,10,34,36,"{'Chiefs': 17, 'Steelers': 14}",2,22
-58,3,11:16,36,run,Penalty (Defense),Steelers,1,5,36,41,"{'Chiefs': 17, 'Steelers': 14}",5,10
-59,3,10:40,5,pass,Pass Incomplete,Steelers,2,5,41,41,"{'Chiefs': 17, 'Steelers': 14}",0,11
-60,3,10:35,41,run,Run,Steelers,1,10,41,50,"{'Chiefs': 17, 'Steelers': 14}",9,11
-61,3,09:54,46,run,Run,Steelers,1,10,50,61,"{'Chiefs': 17, 'Steelers': 14}",11,11
-62,3,09:08,32,run,Run,Steelers,2,2,61,69,"{'Chiefs': 17, 'Steelers': 14}",8,11
-63,3,08:36,10,pass,Pass Incomplete,Steelers,3,2,69,69,"{'Chiefs': 17, 'Steelers': 14}",0,12
-64,3,08:26,50,pass,Pass Complete,Steelers,1,10,69,79,"{'Chiefs': 17, 'Steelers': 14}",10,11
-65,3,07:36,42,run,Run,Steelers,2,6,79,83,"{'Chiefs': 17, 'Steelers': 14}",4,11
-66,3,06:54,36,run,Run,Steelers,1,10,83,89,"{'Chiefs': 17, 'Steelers': 14}",6,11
-67,3,06:18,46,run,Run,Steelers,2,6,89,93,"{'Chiefs': 17, 'Steelers': 14}",4,11
-68,3,05:32,44,run,Run,Steelers,3,1,93,98,"{'Chiefs': 17, 'Steelers': 14}",5,11
-69,3,04:48,50,run,Run,Steelers,1,10,98,25,"{'Chiefs': 17, 'Steelers': 21}",12,22
-70,3,03:58,42,pass,Pass Complete,Chiefs,1,10,25,39,"{'Chiefs': 17, 'Steelers': 21}",14,11
-71,3,03:16,49,pass,Pass Complete,Chiefs,2,7,39,42,"{'Chiefs': 17, 'Steelers': 21}",3,11
-72,3,02:27,40,run,Run,Chiefs,3,2,42,47,"{'Chiefs': 17, 'Steelers': 21}",5,11
-73,3,01:47,45,pass,Pass Complete,Chiefs,1,10,47,49,"{'Chiefs': 17, 'Steelers': 21}",2,12
-74,3,01:02,35,pass,Pass Complete,Chiefs,2,4,49,55,"{'Chiefs': 17, 'Steelers': 21}",6,11
-75,3,00:27,41,pass,Pass Complete (Big Play),Chiefs,1,10,55,80,"{'Chiefs': 17, 'Steelers': 21}",25,12
-76,4,15:00,39,run,Penalty (Defense),Chiefs,1,5,80,85,"{'Chiefs': 17, 'Steelers': 21}",5,11
-77,4,14:21,47,run,Run,Chiefs,2,5,85,85,"{'Chiefs': 17, 'Steelers': 21}",0,11
-78,4,13:34,43,run,Run,Chiefs,3,3,85,87,"{'Chiefs': 17, 'Steelers': 21}",2,11
-79,4,12:51,39,run,Run,Chiefs,4,1,87,89,"{'Chiefs': 17, 'Steelers': 21}",2,12
-80,4,12:12,30,run,Run,Chiefs,1,10,89,92,"{'Chiefs': 17, 'Steelers': 21}",3,22
-81,4,11:42,50,pass,Pass Complete,Chiefs,1,10,92,25,"{'Chiefs': 24, 'Steelers': 21}",10,11
-82,4,10:52,44,pass,Pass Complete,Steelers,1,10,25,35,"{'Chiefs': 24, 'Steelers': 21}",10,11
-83,4,10:08,38,run,Run,Steelers,2,12,35,33,"{'Chiefs': 24, 'Steelers': 21}",-2,11
-84,4,09:30,51,pass,Pass Complete (Big Play),Steelers,1,10,33,77,"{'Chiefs': 24, 'Steelers': 21}",44,10
-85,4,08:39,40,pass,Pass Complete,Steelers,1,10,77,88,"{'Chiefs': 24, 'Steelers': 21}",11,11
-86,4,07:59,46,run,Run,Steelers,2,6,88,92,"{'Chiefs': 24, 'Steelers': 21}",4,11
-87,4,07:13,30,run,Run,Steelers,3,4,92,94,"{'Chiefs': 24, 'Steelers': 21}",2,11
-88,4,06:43,40,pass,Pass Complete,Steelers,1,10,94,25,"{'Chiefs': 24, 'Steelers': 28}",10,11
-89,4,06:03,40,pass,Pass Complete,Chiefs,2,1,25,34,"{'Chiefs': 24, 'Steelers': 28}",9,11
-90,4,05:23,9,pass,Pass Incomplete,Chiefs,3,1,34,34,"{'Chiefs': 24, 'Steelers': 28}",0,12
-91,4,05:14,50,pass,Pass Complete,Chiefs,1,10,34,41,"{'Chiefs': 24, 'Steelers': 28}",7,12
-92,4,04:24,52,pass,Pass Complete,Chiefs,2,10,41,41,"{'Chiefs': 24, 'Steelers': 28}",0,10
-93,4,03:32,37,pass,Pass Complete,Chiefs,1,10,41,55,"{'Chiefs': 24, 'Steelers': 28}",14,11
-94,4,02:55,36,pass,Pass Complete,Chiefs,2,7,55,58,"{'Chiefs': 24, 'Steelers': 28}",3,11
-95,4,02:19,50,run,Run,Chiefs,3,7,58,58,"{'Chiefs': 24, 'Steelers': 28}",0,12
-96,4,01:29,32,run,Run,Chiefs,4,5,58,60,"{'Chiefs': 24, 'Steelers': 28}",2,11
-97,4,00:57,8,kick,Field Goal Good,Chiefs,1,10,60,25,"{'Chiefs': 27, 'Steelers': 28}",0,12
-98,4,00:49,44,pass,Pass Intercepted,Steelers,1,10,25,75,"{'Chiefs': 27, 'Steelers': 28}",0,10
-99,4,00:05,51,pass,Pass Complete,Chiefs,1,10,75,95,"{'Chiefs': 27, 'Steelers': 28}",20,11
+2,1,15:00,7,run,rush,Colts,1,10,30,32,"{'Colts': 0, 'Raiders': 0}",2,10
+3,1,14:53,33,pass,complete,Colts,2,8,32,42,"{'Colts': 0, 'Raiders': 0}",10,11
+4,1,14:20,37,run,rush,Colts,1,10,42,45,"{'Colts': 0, 'Raiders': 0}",3,11
+5,1,13:43,6,pass,complete,Colts,2,7,45,54,"{'Colts': 0, 'Raiders': 0}",9,11
+6,1,13:37,41,run,rush,Colts,1,10,54,58,"{'Colts': 0, 'Raiders': 0}",4,11
+7,1,12:56,7,pass,incomplete,Colts,2,6,58,58,"{'Colts': 0, 'Raiders': 0}",0,11
+8,1,12:49,35,pass,interception,Colts,3,6,58,46,"{'Colts': 0, 'Raiders': 0}",14,11
+9,1,12:14,26,pass,complete,Raiders,1,10,46,68,"{'Colts': 0, 'Raiders': 0}",22,11
+10,1,11:48,40,run,rush,Raiders,1,10,68,69,"{'Colts': 0, 'Raiders': 0}",1,21
+11,1,11:08,42,pass,complete,Raiders,2,9,69,77,"{'Colts': 0, 'Raiders': 0}",8,10
+12,1,10:26,6,run,rush,Raiders,3,1,77,78,"{'Colts': 0, 'Raiders': 0}",1,12
+13,1,10:20,34,pass,complete,Raiders,1,10,78,80,"{'Colts': 0, 'Raiders': 0}",2,11
+14,1,9:46,37,run,rush,Raiders,2,8,80,84,"{'Colts': 0, 'Raiders': 0}",4,11
+15,1,9:09,32,run,scramble,Raiders,3,4,84,84,"{'Colts': 0, 'Raiders': 0}",0,10
+16,1,8:37,5,kick,good,Raiders,4,4,84,84,"{'Colts': 0, 'Raiders': 3}",33,
+18,1,8:32,37,run,rush,Colts,1,10,23,61,"{'Colts': 0, 'Raiders': 3}",38,12
+19,1,7:55,8,pass,incomplete,Colts,1,10,61,61,"{'Colts': 0, 'Raiders': 3}",0,11
+20,1,7:47,30,pass,complete,Colts,2,10,61,72,"{'Colts': 0, 'Raiders': 3}",11,12
+21,1,7:17,33,pass,complete,Colts,1,10,72,78,"{'Colts': 0, 'Raiders': 3}",6,11
+22,1,6:44,42,run,rush,Colts,2,4,78,79,"{'Colts': 0, 'Raiders': 3}",1,12
+23,1,6:02,33,pass,complete,Colts,3,3,79,88,"{'Colts': 0, 'Raiders': 3}",9,11
+24,1,5:29,34,pass,complete,Colts,1,10,88,88,"{'Colts': 6, 'Raiders': 3}",12,11
+27,1,4:55,31,run,rush,Raiders,1,10,31,31,"{'Colts': 7, 'Raiders': 3}",0,11
+28,1,4:24,8,pass,incomplete,Raiders,2,10,31,31,"{'Colts': 7, 'Raiders': 3}",0,10
+29,1,4:16,37,pass,complete,Raiders,3,10,31,38,"{'Colts': 7, 'Raiders': 3}",7,11
+30,1,3:39,10,punt,downed,Raiders,4,3,38,18,"{'Colts': 7, 'Raiders': 3}",58,
+31,1,3:29,40,run,rush,Colts,1,10,18,23,"{'Colts': 7, 'Raiders': 3}",5,12
+32,1,2:49,38,run,rush,Colts,2,5,23,24,"{'Colts': 7, 'Raiders': 3}",1,22
+33,1,2:11,5,run,scramble,Colts,3,4,24,30,"{'Colts': 7, 'Raiders': 3}",6,11
+34,1,2:06,37,run,rush,Colts,1,10,30,34,"{'Colts': 7, 'Raiders': 3}",4,11
+35,1,1:29,42,pass,sack,Colts,2,6,34,33,"{'Colts': 7, 'Raiders': 3}",-1,12
+36,1,0:47,37,pass,complete,Colts,3,7,33,49,"{'Colts': 7, 'Raiders': 3}",16,10
+37,1,0:10,35,pass,complete,Colts,1,10,49,59,"{'Colts': 7, 'Raiders': 3}",10,10
+38,2,15:00,30,pass,complete,Colts,1,10,59,59,"{'Colts': 7, 'Raiders': 3}",0,11
+39,2,14:30,29,pass,complete,Colts,2,10,59,65,"{'Colts': 7, 'Raiders': 3}",6,11
+40,2,14:01,35,pass,complete,Colts,3,4,65,77,"{'Colts': 7, 'Raiders': 3}",12,11
+41,2,13:26,36,run,rush,Colts,1,10,77,77,"{'Colts': 7, 'Raiders': 3}",0,11
+42,2,12:50,39,pass,complete,Colts,2,10,77,84,"{'Colts': 7, 'Raiders': 3}",7,10
+43,2,12:11,44,run,rush,Colts,3,3,84,86,"{'Colts': 7, 'Raiders': 3}",2,21
+44,2,11:27,5,pass,incomplete,Colts,4,1,86,14,"{'Colts': 7, 'Raiders': 3}",0,11
+45,2,11:22,41,run,rush,Raiders,1,10,14,14,"{'Colts': 7, 'Raiders': 3}",0,22
+46,2,10:41,7,pass,incomplete,Raiders,2,10,14,14,"{'Colts': 7, 'Raiders': 3}",0,11
+47,2,10:34,28,pass,complete,Raiders,3,10,14,19,"{'Colts': 7, 'Raiders': 3}",5,11
+48,2,10:06,10,punt,downed,Raiders,4,5,19,34,"{'Colts': 7, 'Raiders': 3}",48,
+49,2,9:56,43,run,rush,Colts,1,10,34,54,"{'Colts': 7, 'Raiders': 3}",20,12
+50,2,9:13,35,pass,sack,Colts,1,10,54,51,"{'Colts': 7, 'Raiders': 3}",-3,10
+51,2,8:38,6,pass,incomplete,Colts,2,13,51,51,"{'Colts': 7, 'Raiders': 3}",0,11
+52,2,8:32,38,run,rush,Colts,3,13,51,62,"{'Colts': 7, 'Raiders': 3}",11,12
+53,2,7:54,36,pass,complete,Colts,4,2,62,66,"{'Colts': 7, 'Raiders': 3}",4,11
+54,2,7:18,41,run,rush,Colts,1,10,66,72,"{'Colts': 7, 'Raiders': 3}",6,12
+55,2,6:37,43,run,rush,Colts,2,4,72,69,"{'Colts': 7, 'Raiders': 3}",-3,11
+56,2,5:54,40,pass,complete,Colts,3,7,69,82,"{'Colts': 7, 'Raiders': 3}",13,11
+57,2,5:14,44,run,rush,Colts,1,10,82,89,"{'Colts': 7, 'Raiders': 3}",7,12
+58,2,4:30,37,run,rush,Colts,2,3,89,92,"{'Colts': 7, 'Raiders': 3}",3,10
+59,2,3:53,39,run,rush,Colts,1,8,92,91,"{'Colts': 7, 'Raiders': 3}",-1,22
+60,2,3:14,49,run,rush,Colts,2,9,91,95,"{'Colts': 7, 'Raiders': 3}",4,12
+61,2,2:25,39,pass,sack,Colts,3,5,95,89,"{'Colts': 7, 'Raiders': 3}",-6,11
+62,2,2:00,5,kick,good,Colts,4,11,89,89,"{'Colts': 10, 'Raiders': 3}",28,
+64,2,1:55,7,run,rush,Raiders,1,10,30,30,"{'Colts': 10, 'Raiders': 3}",0,11
+65,2,1:48,7,pass,incomplete,Raiders,2,10,30,30,"{'Colts': 10, 'Raiders': 3}",0,11
+66,2,1:41,14,pass,complete,Raiders,3,10,30,39,"{'Colts': 10, 'Raiders': 3}",9,10
+67,2,1:27,7,pass,complete,Raiders,4,1,39,45,"{'Colts': 10, 'Raiders': 3}",6,10
+68,2,1:20,23,pass,complete,Raiders,1,10,45,60,"{'Colts': 10, 'Raiders': 3}",15,11
+69,2,0:57,17,pass,complete,Raiders,1,10,60,64,"{'Colts': 10, 'Raiders': 3}",4,10
+70,2,0:40,23,pass,complete,Raiders,2,6,64,75,"{'Colts': 10, 'Raiders': 3}",11,10
+71,2,0:17,5,pass,incomplete,Raiders,1,10,75,75,"{'Colts': 10, 'Raiders': 3}",0,11
+72,2,0:12,21,pass,sack,Raiders,2,10,75,70,"{'Colts': 10, 'Raiders': 3}",-5,11
+74,3,15:00,39,run,rush,Raiders,1,10,21,25,"{'Colts': 10, 'Raiders': 3}",4,12
+75,3,14:21,36,pass,complete,Raiders,2,6,25,26,"{'Colts': 10, 'Raiders': 3}",1,11
+76,3,13:45,8,pass,incomplete,Raiders,3,5,26,26,"{'Colts': 10, 'Raiders': 3}",0,11
+77,3,13:37,10,punt,downed,Raiders,4,5,26,28,"{'Colts': 10, 'Raiders': 3}",46,
+78,3,13:27,46,run,rush,Colts,1,10,28,32,"{'Colts': 10, 'Raiders': 3}",4,12
+79,3,12:41,38,run,rush,Colts,2,6,32,36,"{'Colts': 10, 'Raiders': 3}",4,20
+80,3,12:03,30,run,rush,Colts,3,2,36,42,"{'Colts': 10, 'Raiders': 3}",6,12
+81,3,11:33,41,pass,sack,Colts,1,10,42,34,"{'Colts': 10, 'Raiders': 3}",-8,10
+82,3,10:52,8,pass,incomplete,Colts,2,18,34,34,"{'Colts': 10, 'Raiders': 3}",0,11
+83,3,10:44,38,pass,complete,Colts,3,18,34,37,"{'Colts': 10, 'Raiders': 3}",3,10
+84,3,10:06,10,punt,downed,Colts,4,15,37,30,"{'Colts': 10, 'Raiders': 3}",48,
+85,3,9:56,43,run,rush,Raiders,1,10,30,33,"{'Colts': 10, 'Raiders': 3}",3,11
+86,3,9:13,6,pass,incomplete,Raiders,2,7,33,33,"{'Colts': 10, 'Raiders': 3}",0,20
+87,3,9:07,34,pass,complete,Raiders,3,7,33,44,"{'Colts': 10, 'Raiders': 3}",11,11
+88,3,8:33,33,pass,complete,Raiders,1,10,44,55,"{'Colts': 10, 'Raiders': 3}",11,11
+90,3,8:00,39,run,rush,Raiders,1,10,55,58,"{'Colts': 10, 'Raiders': 3}",3,12
+91,3,7:21,8,pass,incomplete,Raiders,2,7,58,58,"{'Colts': 10, 'Raiders': 3}",0,10
+92,3,7:13,35,run,rush,Raiders,3,7,58,68,"{'Colts': 10, 'Raiders': 3}",10,11
+93,3,6:38,7,penalty,defense_penalty,Raiders,1,10,68,73,"{'Colts': 10, 'Raiders': 3}",5,
+94,3,6:31,42,pass,complete,Raiders,1,5,73,76,"{'Colts': 10, 'Raiders': 3}",3,11
+95,3,5:49,5,run,rush,Raiders,2,2,76,74,"{'Colts': 10, 'Raiders': 3}",-2,12
+96,3,5:44,8,penalty,offense_penalty,Raiders,3,4,74,64,"{'Colts': 10, 'Raiders': 3}",-10,
+97,3,5:36,36,pass,complete,Raiders,3,14,64,64,"{'Colts': 10, 'Raiders': 3}",0,11
+98,3,5:00,5,kick,good,Raiders,4,14,64,64,"{'Colts': 10, 'Raiders': 6}",53,
+100,3,4:55,39,run,rush,Colts,1,10,30,32,"{'Colts': 10, 'Raiders': 6}",2,11
+101,3,4:16,41,run,rush,Colts,2,8,32,32,"{'Colts': 10, 'Raiders': 6}",0,11
+102,3,3:35,5,pass,incomplete,Colts,3,8,32,32,"{'Colts': 10, 'Raiders': 6}",0,11
+103,3,3:30,10,punt,downed,Colts,4,8,32,16,"{'Colts': 10, 'Raiders': 6}",52,
+104,3,3:20,42,run,rush,Raiders,1,10,16,22,"{'Colts': 10, 'Raiders': 6}",6,12
+105,3,2:38,5,pass,incomplete,Raiders,2,4,22,22,"{'Colts': 10, 'Raiders': 6}",0,20
+106,3,2:33,6,penalty,offense_penalty,Raiders,3,4,22,17,"{'Colts': 10, 'Raiders': 6}",-5,
+107,3,2:27,41,pass,complete,Raiders,3,9,17,20,"{'Colts': 10, 'Raiders': 6}",3,11
+108,3,1:46,10,punt,downed,Raiders,4,6,20,40,"{'Colts': 10, 'Raiders': 6}",52,
+109,3,1:36,31,pass,complete,Colts,1,10,40,47,"{'Colts': 10, 'Raiders': 6}",7,10
+110,3,1:05,45,run,rush,Colts,2,3,47,55,"{'Colts': 10, 'Raiders': 6}",8,11
+111,3,0:20,41,run,rush,Colts,1,10,55,67,"{'Colts': 10, 'Raiders': 6}",12,22
+112,4,15:00,41,run,rush,Colts,1,10,67,69,"{'Colts': 10, 'Raiders': 6}",2,21
+113,4,14:19,41,run,rush,Colts,2,8,69,76,"{'Colts': 10, 'Raiders': 6}",7,12
+114,4,13:38,13,penalty,defense_penalty,Colts,3,1,76,86,"{'Colts': 10, 'Raiders': 6}",10,
+115,4,13:25,8,pass,incomplete,Colts,1,10,86,86,"{'Colts': 10, 'Raiders': 6}",0,11
+116,4,13:17,37,pass,interception,Colts,2,10,86,12,"{'Colts': 10, 'Raiders': 6}",11,11
+117,4,12:40,36,run,rush,Raiders,1,10,12,19,"{'Colts': 10, 'Raiders': 6}",7,11
+118,4,12:04,41,run,rush,Raiders,2,3,19,20,"{'Colts': 10, 'Raiders': 6}",1,12
+119,4,11:23,40,run,rush,Raiders,3,2,20,28,"{'Colts': 10, 'Raiders': 6}",8,11
+120,4,10:43,33,pass,complete,Raiders,1,10,28,37,"{'Colts': 10, 'Raiders': 6}",9,11
+121,4,10:10,6,penalty,defense_penalty,Raiders,2,1,37,52,"{'Colts': 10, 'Raiders': 6}",15,
+122,4,10:04,8,pass,incomplete,Raiders,1,10,52,52,"{'Colts': 10, 'Raiders': 6}",0,11
+123,4,9:56,32,pass,complete,Raiders,2,10,52,61,"{'Colts': 10, 'Raiders': 6}",9,10
+124,4,9:24,32,run,rush,Raiders,3,1,61,64,"{'Colts': 10, 'Raiders': 6}",3,11
+125,4,8:52,40,run,rush,Raiders,1,10,64,69,"{'Colts': 10, 'Raiders': 6}",5,11
+126,4,8:12,42,run,rush,Raiders,2,5,69,72,"{'Colts': 10, 'Raiders': 6}",3,11
+127,4,7:30,47,run,rush,Raiders,3,2,72,73,"{'Colts': 10, 'Raiders': 6}",1,12
+129,4,7:24,42,pass,complete,Raiders,4,1,73,75,"{'Colts': 10, 'Raiders': 6}",2,11
+131,4,7:18,40,run,rush,Raiders,1,10,75,83,"{'Colts': 10, 'Raiders': 6}",8,21
+132,4,6:38,40,run,rush,Raiders,2,2,83,86,"{'Colts': 10, 'Raiders': 6}",3,22
+134,4,6:32,40,run,rush,Raiders,1,10,86,96,"{'Colts': 10, 'Raiders': 6}",10,20
+135,4,5:52,5,pass,throwaway,Raiders,1,4,96,96,"{'Colts': 10, 'Raiders': 6}",0,11
+136,4,5:47,8,penalty,defense_penalty,Raiders,2,4,96,99,"{'Colts': 10, 'Raiders': 6}",3,
+137,4,5:39,42,run,rush,Raiders,2,1,99,99,"{'Colts': 10, 'Raiders': 12}",1,21
+140,4,4:57,21,pass,complete,Colts,1,10,30,38,"{'Colts': 10, 'Raiders': 13}",8,11
+141,4,4:36,7,pass,complete,Colts,2,2,38,49,"{'Colts': 10, 'Raiders': 13}",11,11
+142,4,4:29,7,pass,complete,Colts,1,10,49,67,"{'Colts': 10, 'Raiders': 13}",18,10
+143,4,4:22,5,pass,incomplete,Colts,1,10,67,67,"{'Colts': 10, 'Raiders': 13}",0,11
+144,4,4:17,21,pass,complete,Colts,2,10,67,83,"{'Colts': 10, 'Raiders': 13}",16,11
+145,4,3:56,23,pass,sack,Colts,1,10,83,72,"{'Colts': 10, 'Raiders': 13}",-11,10
+146,4,3:33,22,pass,interception,Colts,2,21,72,16,"{'Colts': 10, 'Raiders': 13}",11,10
+147,4,3:11,7,run,rush,Raiders,1,10,16,14,"{'Colts': 10, 'Raiders': 13}",-2,22
+148,4,3:04,40,run,rush,Raiders,2,12,14,13,"{'Colts': 10, 'Raiders': 13}",-1,20
+150,4,2:58,8,pass,incomplete,Raiders,3,13,13,13,"{'Colts': 10, 'Raiders': 13}",0,11
+151,4,2:50,10,punt,downed,Raiders,4,13,13,39,"{'Colts': 10, 'Raiders': 13}",48,
+152,4,2:40,8,pass,complete,Colts,1,10,39,53,"{'Colts': 10, 'Raiders': 13}",14,12
+153,4,2:32,5,run,rush,Colts,1,10,53,57,"{'Colts': 10, 'Raiders': 13}",4,11
+154,4,2:27,21,pass,complete,Colts,2,6,57,71,"{'Colts': 10, 'Raiders': 13}",14,11
+155,4,2:06,7,pass,incomplete,Colts,1,10,71,71,"{'Colts': 10, 'Raiders': 13}",0,10
+156,4,2:00,14,pass,interception,Colts,2,10,71,26,"{'Colts': 10, 'Raiders': 13}",7,10
+158,4,1:46,40,kneel,kneel,Raiders,1,10,26,25,"{'Colts': 10, 'Raiders': 13}",-1,
+159,4,1:06,40,kneel,kneel,Raiders,2,11,25,24,"{'Colts': 10, 'Raiders': 13}",-1,
+160,4,0:26,40,kneel,kneel,Raiders,3,12,24,23,"{'Colts': 10, 'Raiders': 13}",-1,

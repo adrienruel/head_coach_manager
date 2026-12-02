@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 
-from Teams.scouting import (OWN_PLAYER_SD_FACTOR, perceived_values, ponderate_need,
+from Teams.scouting import (OWN_PLAYER_SD_FACTOR, _gain_noise, perceived_values, ponderate_need,
                             team_normals, team_weights)
 
 
@@ -17,7 +17,7 @@ def evaluate_position(position, df, potential_df, scouts, needs, philo, player_p
     sd_factor = np.where(pos_df["player_id"].isin(own_ids), OWN_PLAYER_SD_FACTOR, 1.0)
     grade, potential_gain = perceived_values(position, pos_df, pot, weights, scouts, attribute_cat,
                                              z_by_id, sd_factor)
-    potential_grade = grade + potential_gain
+    potential_grade = grade + np.maximum(potential_gain, 0) + _gain_noise(len(grade))      # jamais sous le niveau actuel
 
     results = []
     for k, (_, row) in enumerate(pos_df.iterrows()):

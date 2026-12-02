@@ -1,115 +1,139 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,44,run,Run,Seahawks,2,7,25,28,"{'Seahawks': 0, 'Rams': 0}",3,11
-2,1,14:16,35,pass,Pass Complete,Seahawks,3,7,28,28,"{'Seahawks': 0, 'Rams': 0}",0,12
-3,1,13:41,36,pass,Pass Complete,Seahawks,4,6,28,29,"{'Seahawks': 0, 'Rams': 0}",1,11
-4,1,13:05,8,punt,Punt Touchback,Seahawks,1,10,29,20,"{'Seahawks': 0, 'Rams': 0}",0,11
-5,1,12:57,7,pass,Pass Incomplete,Rams,2,10,20,20,"{'Seahawks': 0, 'Rams': 0}",0,11
-6,1,12:50,38,pass,Pass Complete,Rams,3,4,20,26,"{'Seahawks': 0, 'Rams': 0}",6,11
-7,1,12:12,6,pass,Pass Incomplete,Rams,4,4,26,26,"{'Seahawks': 0, 'Rams': 0}",0,11
-8,1,12:06,10,punt,Punt Touchback,Rams,1,10,26,20,"{'Seahawks': 0, 'Rams': 0}",0,12
-9,1,11:56,36,pass,Pass Complete,Seahawks,2,10,20,20,"{'Seahawks': 0, 'Rams': 0}",0,10
-10,1,11:20,7,pass,Pass Incomplete,Seahawks,3,10,20,20,"{'Seahawks': 0, 'Rams': 0}",0,10
-11,1,11:13,37,pass,Pass Complete,Seahawks,4,10,20,20,"{'Seahawks': 0, 'Rams': 0}",0,10
-12,1,10:36,6,punt,Punt Touchback,Seahawks,1,10,20,20,"{'Seahawks': 0, 'Rams': 0}",0,11
-13,1,10:30,46,run,Run,Rams,2,5,20,25,"{'Seahawks': 0, 'Rams': 0}",5,11
-14,1,09:44,6,pass,Penalty (Defense),Rams,2,1,25,30,"{'Seahawks': 0, 'Rams': 0}",5,11
-15,1,09:38,35,pass,Pass Complete,Rams,1,10,30,35,"{'Seahawks': 0, 'Rams': 0}",5,11
-16,1,09:03,46,run,Run,Rams,2,9,35,36,"{'Seahawks': 0, 'Rams': 0}",1,11
-17,1,08:17,6,pass,Pass Incomplete,Rams,3,9,36,36,"{'Seahawks': 0, 'Rams': 0}",0,12
-18,1,08:11,35,pass,Pass Complete,Rams,1,10,36,51,"{'Seahawks': 0, 'Rams': 0}",15,11
-19,1,07:36,8,pass,Pass Incomplete,Rams,2,10,51,51,"{'Seahawks': 0, 'Rams': 0}",0,11
-20,1,07:28,51,pass,Sack,Rams,3,13,51,48,"{'Seahawks': 0, 'Rams': 0}",-3,11
-21,1,06:37,49,pass,Pass Complete,Rams,4,10,48,51,"{'Seahawks': 0, 'Rams': 0}",3,10
-22,1,05:48,9,punt,Punt Touchback,Rams,1,10,51,20,"{'Seahawks': 0, 'Rams': 0}",0,11
-23,1,05:39,9,pass,Pass Incomplete,Seahawks,2,10,20,20,"{'Seahawks': 0, 'Rams': 0}",0,11
-24,1,05:30,44,run,Run,Seahawks,3,6,20,24,"{'Seahawks': 0, 'Rams': 0}",4,11
-25,1,04:46,47,run,Run,Seahawks,4,6,24,24,"{'Seahawks': 0, 'Rams': 0}",0,11
-26,1,03:59,8,punt,Punt Touchback,Seahawks,1,10,24,20,"{'Seahawks': 0, 'Rams': 0}",0,12
-27,1,03:51,31,run,Run,Rams,2,8,20,22,"{'Seahawks': 0, 'Rams': 0}",2,11
-28,1,03:20,42,run,Run,Rams,3,1,22,29,"{'Seahawks': 0, 'Rams': 0}",7,11
-29,1,02:38,10,pass,Pass Incomplete,Rams,4,1,29,29,"{'Seahawks': 0, 'Rams': 0}",0,12
-30,1,02:28,43,run,Run,Rams,1,10,29,40,"{'Seahawks': 0, 'Rams': 0}",11,22
-31,1,01:45,36,run,Run,Rams,2,9,40,41,"{'Seahawks': 0, 'Rams': 0}",1,10
-32,1,01:09,33,run,Run,Rams,3,4,41,46,"{'Seahawks': 0, 'Rams': 0}",5,11
-33,1,00:36,50,pass,Pass Complete,Rams,4,2,46,48,"{'Seahawks': 0, 'Rams': 0}",2,11
-34,2,15:00,32,run,Run,Rams,1,10,48,50,"{'Seahawks': 0, 'Rams': 0}",2,11
-35,2,14:28,7,pass,Penalty (Defense),Rams,1,5,50,55,"{'Seahawks': 0, 'Rams': 0}",5,10
-36,2,14:21,32,run,Run,Rams,2,1,55,59,"{'Seahawks': 0, 'Rams': 0}",4,11
-37,2,13:49,42,run,Run,Rams,1,10,59,67,"{'Seahawks': 0, 'Rams': 0}",8,12
-38,2,13:07,6,pass,Pass Incomplete,Rams,2,10,67,67,"{'Seahawks': 0, 'Rams': 0}",0,11
-39,2,13:01,36,pass,Pass Complete,Rams,3,1,67,76,"{'Seahawks': 0, 'Rams': 0}",9,10
-40,2,12:25,55,pass,Pass Complete (Big Play),Rams,1,10,76,25,"{'Seahawks': 0, 'Rams': 7}",31,11
-41,2,11:30,47,pass,Pass Complete,Seahawks,2,6,25,29,"{'Seahawks': 0, 'Rams': 7}",4,10
-42,2,10:43,45,run,Run,Seahawks,3,2,29,33,"{'Seahawks': 0, 'Rams': 7}",4,11
-43,2,09:58,40,run,Run,Seahawks,1,10,33,40,"{'Seahawks': 0, 'Rams': 7}",7,22
-44,2,09:18,35,pass,Pass Complete,Seahawks,2,5,40,45,"{'Seahawks': 0, 'Rams': 7}",5,11
-45,2,08:43,49,pass,Pass Complete,Seahawks,1,10,45,51,"{'Seahawks': 0, 'Rams': 7}",6,11
-46,2,07:54,53,pass,Pass Complete,Seahawks,2,7,51,54,"{'Seahawks': 0, 'Rams': 7}",3,11
-47,2,07:01,46,run,Run,Seahawks,3,4,54,57,"{'Seahawks': 0, 'Rams': 7}",3,12
-48,2,06:15,55,pass,Pass Complete,Seahawks,1,10,57,69,"{'Seahawks': 0, 'Rams': 7}",12,11
-49,2,05:20,52,pass,Pass Complete,Seahawks,2,2,69,77,"{'Seahawks': 0, 'Rams': 7}",8,11
-50,2,04:28,33,run,Run,Seahawks,1,10,77,87,"{'Seahawks': 0, 'Rams': 7}",10,12
-51,2,03:55,32,run,Run,Seahawks,2,5,87,92,"{'Seahawks': 0, 'Rams': 7}",5,11
-52,2,03:23,43,pass,Pass Complete,Seahawks,3,1,92,96,"{'Seahawks': 0, 'Rams': 7}",4,11
-53,2,02:40,46,run,Run,Seahawks,1,10,96,25,"{'Seahawks': 7, 'Rams': 7}",5,12
-54,2,01:54,39,pass,Pass Complete,Rams,1,10,25,36,"{'Seahawks': 7, 'Rams': 7}",11,11
-55,2,01:15,8,pass,Pass Incomplete,Rams,2,10,36,36,"{'Seahawks': 7, 'Rams': 7}",0,11
-56,2,01:07,44,run,Run,Rams,3,6,36,40,"{'Seahawks': 7, 'Rams': 7}",4,10
-57,2,00:23,31,run,Run,Rams,4,5,40,41,"{'Seahawks': 7, 'Rams': 7}",1,11
-58,3,15:00,7,punt,Punt Touchback,Rams,1,10,41,20,"{'Seahawks': 7, 'Rams': 7}",0,12
-59,3,14:53,51,pass,Pass Complete,Seahawks,1,10,20,31,"{'Seahawks': 7, 'Rams': 7}",11,11
-60,3,14:02,53,pass,Pass Complete,Seahawks,1,10,31,42,"{'Seahawks': 7, 'Rams': 7}",11,11
-61,3,13:09,46,pass,Pass Complete,Seahawks,2,6,42,46,"{'Seahawks': 7, 'Rams': 7}",4,10
-62,3,12:23,49,pass,Pass Complete,Seahawks,3,3,46,49,"{'Seahawks': 7, 'Rams': 7}",3,12
-63,3,11:34,33,run,Run,Seahawks,1,10,49,57,"{'Seahawks': 7, 'Rams': 7}",8,11
-64,3,11:01,7,pass,Pass Incomplete,Seahawks,2,10,57,57,"{'Seahawks': 7, 'Rams': 7}",0,11
-65,3,10:54,5,pass,Pass Incomplete,Seahawks,3,10,57,57,"{'Seahawks': 7, 'Rams': 7}",0,11
-66,3,10:49,38,run,Run,Seahawks,4,4,57,63,"{'Seahawks': 7, 'Rams': 7}",6,11
-67,3,10:11,10,kick,Field Goal Good,Seahawks,1,10,63,25,"{'Seahawks': 10, 'Rams': 7}",0,12
-68,3,10:01,48,pass,Pass Complete (Big Play),Rams,1,10,25,63,"{'Seahawks': 10, 'Rams': 7}",38,11
-69,3,09:13,44,pass,Pass Complete,Rams,2,7,63,66,"{'Seahawks': 10, 'Rams': 7}",3,11
-70,3,08:29,51,pass,Pass Intercepted,Rams,1,10,66,34,"{'Seahawks': 10, 'Rams': 7}",0,11
-71,3,07:38,55,pass,Pass Complete,Seahawks,2,7,34,37,"{'Seahawks': 10, 'Rams': 7}",3,11
-72,3,06:43,7,pass,Pass Incomplete,Seahawks,3,7,37,37,"{'Seahawks': 10, 'Rams': 7}",0,12
-73,3,06:36,30,run,Run,Seahawks,4,5,37,39,"{'Seahawks': 10, 'Rams': 7}",2,11
-74,3,06:06,10,punt,Punt Touchback,Seahawks,1,10,39,20,"{'Seahawks': 10, 'Rams': 7}",0,12
-75,3,05:56,5,pass,Pass Incomplete,Rams,2,10,20,20,"{'Seahawks': 10, 'Rams': 7}",0,11
-76,3,05:51,50,pass,Pass Complete,Rams,3,7,20,23,"{'Seahawks': 10, 'Rams': 7}",3,10
-77,3,05:01,45,pass,Pass Complete,Rams,4,4,23,26,"{'Seahawks': 10, 'Rams': 7}",3,11
-78,3,04:16,8,punt,Punt Touchback,Rams,1,10,26,20,"{'Seahawks': 10, 'Rams': 7}",0,11
-79,3,04:08,33,run,Run,Seahawks,1,10,20,32,"{'Seahawks': 10, 'Rams': 7}",12,10
-80,3,03:35,37,run,Run,Seahawks,2,10,32,32,"{'Seahawks': 10, 'Rams': 7}",0,11
-81,3,02:58,45,run,Penalty (Offense),Seahawks,2,20,32,22,"{'Seahawks': 10, 'Rams': 7}",-10,11
-82,3,02:13,42,pass,Pass Complete,Seahawks,3,16,22,26,"{'Seahawks': 10, 'Rams': 7}",4,11
-83,3,01:31,47,pass,Pass Complete,Seahawks,4,12,26,30,"{'Seahawks': 10, 'Rams': 7}",4,11
-84,3,00:44,7,punt,Punt Touchback,Seahawks,1,10,30,20,"{'Seahawks': 10, 'Rams': 7}",0,11
-85,3,00:37,47,run,Run,Rams,2,5,20,25,"{'Seahawks': 10, 'Rams': 7}",5,10
-86,4,15:00,49,pass,Pass Complete,Rams,3,5,25,25,"{'Seahawks': 10, 'Rams': 7}",0,11
-87,4,14:11,38,pass,Pass Complete,Rams,4,5,25,25,"{'Seahawks': 10, 'Rams': 7}",0,11
-88,4,13:33,6,punt,Punt Touchback,Rams,1,10,25,20,"{'Seahawks': 10, 'Rams': 7}",0,11
-89,4,13:27,45,run,Run,Seahawks,2,6,20,24,"{'Seahawks': 10, 'Rams': 7}",4,11
-90,4,12:42,5,pass,Pass Incomplete,Seahawks,3,6,24,24,"{'Seahawks': 10, 'Rams': 7}",0,11
-91,4,12:37,40,pass,Pass Intercepted,Seahawks,1,10,24,76,"{'Seahawks': 10, 'Rams': 7}",0,12
-92,4,11:57,36,pass,Pass Complete,Rams,2,4,76,82,"{'Seahawks': 10, 'Rams': 7}",6,11
-93,4,11:21,5,pass,Pass Incomplete,Rams,3,4,82,82,"{'Seahawks': 10, 'Rams': 7}",0,11
-94,4,11:16,53,pass,Pass Complete,Rams,1,10,82,25,"{'Seahawks': 10, 'Rams': 14}",18,11
-95,4,10:23,6,pass,Penalty (Offense),Seahawks,1,20,25,15,"{'Seahawks': 10, 'Rams': 14}",-10,11
-96,4,10:17,37,pass,Pass Complete,Seahawks,2,15,15,20,"{'Seahawks': 10, 'Rams': 14}",5,10
-97,4,09:40,5,pass,Penalty (Defense),Seahawks,2,10,20,25,"{'Seahawks': 10, 'Rams': 14}",5,10
-98,4,09:35,42,pass,Pass Complete,Seahawks,3,3,25,32,"{'Seahawks': 10, 'Rams': 14}",7,11
-99,4,08:53,34,run,Run,Seahawks,1,10,32,42,"{'Seahawks': 10, 'Rams': 14}",10,22
-100,4,08:19,5,pass,Pass Incomplete,Seahawks,2,10,42,42,"{'Seahawks': 10, 'Rams': 14}",0,11
-101,4,08:14,41,run,Run,Seahawks,3,8,42,44,"{'Seahawks': 10, 'Rams': 14}",2,10
-102,4,07:33,35,pass,Pass Complete,Seahawks,1,10,44,56,"{'Seahawks': 10, 'Rams': 14}",12,11
-103,4,06:58,49,pass,Pass Complete,Seahawks,2,8,56,58,"{'Seahawks': 10, 'Rams': 14}",2,10
-104,4,06:09,50,pass,Pass Complete,Seahawks,3,4,58,62,"{'Seahawks': 10, 'Rams': 14}",4,11
-105,4,05:19,44,run,Run,Seahawks,4,4,62,62,"{'Seahawks': 10, 'Rams': 14}",0,11
-106,4,04:35,7,kick,Field Goal Missed,Seahawks,1,10,62,25,"{'Seahawks': 10, 'Rams': 14}",0,11
-107,4,04:28,7,pass,Pass Incomplete,Rams,2,10,25,25,"{'Seahawks': 10, 'Rams': 14}",0,11
-108,4,04:21,46,run,Run,Rams,3,7,25,28,"{'Seahawks': 10, 'Rams': 14}",3,10
-109,4,03:35,43,run,Run,Rams,4,6,28,29,"{'Seahawks': 10, 'Rams': 14}",1,12
-110,4,02:52,9,punt,Punt Touchback,Rams,1,10,29,20,"{'Seahawks': 10, 'Rams': 14}",0,11
-111,4,02:43,39,run,Run,Seahawks,1,10,20,32,"{'Seahawks': 10, 'Rams': 14}",12,11
-112,4,02:04,48,run,Run,Seahawks,1,10,32,43,"{'Seahawks': 10, 'Rams': 14}",11,11
-113,4,01:16,36,pass,Pass Complete,Seahawks,2,9,43,44,"{'Seahawks': 10, 'Rams': 14}",1,11
-114,4,00:40,44,run,Run,Seahawks,1,10,44,53,"{'Seahawks': 10, 'Rams': 14}",9,11
+2,1,15:00,40,run,rush,Lions,1,10,17,23,"{'Lions': 0, 'Cowboys': 0}",6,21
+3,1,14:20,37,run,rush,Lions,2,4,23,30,"{'Lions': 0, 'Cowboys': 0}",7,11
+4,1,13:43,36,run,rush,Lions,1,10,30,35,"{'Lions': 0, 'Cowboys': 0}",5,12
+5,1,13:07,35,run,rush,Lions,2,5,35,45,"{'Lions': 0, 'Cowboys': 0}",10,11
+6,1,12:32,39,run,rush,Lions,1,10,45,54,"{'Lions': 0, 'Cowboys': 0}",9,11
+7,1,11:53,36,run,rush,Lions,2,1,54,51,"{'Lions': 0, 'Cowboys': 0}",-3,22
+8,1,11:17,39,pass,complete,Lions,3,4,51,52,"{'Lions': 0, 'Cowboys': 0}",1,11
+9,1,10:38,10,punt,touchback,Lions,4,3,52,20,"{'Lions': 0, 'Cowboys': 0}",52,
+10,1,10:28,42,run,rush,Cowboys,1,10,20,27,"{'Lions': 0, 'Cowboys': 0}",7,11
+11,1,9:46,39,run,rush,Cowboys,2,3,27,31,"{'Lions': 0, 'Cowboys': 0}",4,21
+12,1,9:07,47,run,rush,Cowboys,1,10,31,28,"{'Lions': 0, 'Cowboys': 0}",-3,21
+13,1,8:20,32,pass,complete,Cowboys,2,13,28,35,"{'Lions': 0, 'Cowboys': 0}",7,10
+14,1,7:48,34,pass,complete,Cowboys,3,6,35,40,"{'Lions': 0, 'Cowboys': 0}",5,11
+15,1,7:14,33,run,rush,Cowboys,4,1,40,43,"{'Lions': 0, 'Cowboys': 0}",3,22
+16,1,6:41,37,run,rush,Cowboys,1,10,43,48,"{'Lions': 0, 'Cowboys': 0}",5,11
+17,1,6:04,6,penalty,defense_penalty,Cowboys,2,5,48,53,"{'Lions': 0, 'Cowboys': 0}",5,
+18,1,5:58,35,run,rush,Cowboys,1,10,53,61,"{'Lions': 0, 'Cowboys': 0}",8,11
+19,1,5:23,41,run,rush,Cowboys,2,2,61,64,"{'Lions': 0, 'Cowboys': 0}",3,12
+20,1,4:42,40,run,rush,Cowboys,1,10,64,64,"{'Lions': 0, 'Cowboys': 0}",0,11
+21,1,4:02,32,pass,complete,Cowboys,2,10,64,70,"{'Lions': 0, 'Cowboys': 0}",6,11
+22,1,3:30,7,pass,complete,Cowboys,3,4,70,79,"{'Lions': 0, 'Cowboys': 0}",9,11
+23,1,3:23,8,pass,incomplete,Cowboys,1,10,79,79,"{'Lions': 0, 'Cowboys': 0}",0,10
+24,1,3:15,6,pass,incomplete,Cowboys,2,10,79,79,"{'Lions': 0, 'Cowboys': 0}",0,11
+25,1,3:09,36,pass,complete,Cowboys,3,10,79,79,"{'Lions': 0, 'Cowboys': 6}",21,10
+28,1,2:33,40,run,rush,Lions,1,10,30,29,"{'Lions': 0, 'Cowboys': 7}",-1,21
+29,1,1:53,31,run,rush,Lions,2,11,29,35,"{'Lions': 0, 'Cowboys': 7}",6,21
+30,1,1:22,8,pass,complete,Lions,3,5,35,43,"{'Lions': 0, 'Cowboys': 7}",8,11
+31,1,1:14,35,pass,complete,Lions,1,10,43,53,"{'Lions': 0, 'Cowboys': 7}",10,10
+32,1,0:39,6,penalty,offense_penalty,Lions,1,10,53,43,"{'Lions': 0, 'Cowboys': 7}",-10,
+33,1,0:33,38,run,rush,Lions,1,20,43,50,"{'Lions': 0, 'Cowboys': 7}",7,12
+34,2,15:00,33,pass,interception,Lions,2,13,50,55,"{'Lions': 0, 'Cowboys': 7}",8,11
+35,2,14:27,10,penalty,offense_penalty,Cowboys,1,10,55,45,"{'Lions': 0, 'Cowboys': 7}",-10,
+36,2,14:17,43,run,rush,Cowboys,1,20,45,47,"{'Lions': 0, 'Cowboys': 7}",2,12
+37,2,13:34,41,run,rush,Cowboys,2,18,47,52,"{'Lions': 0, 'Cowboys': 7}",5,11
+38,2,12:53,6,pass,complete,Cowboys,3,13,52,60,"{'Lions': 0, 'Cowboys': 7}",8,11
+39,2,12:47,10,punt,downed,Cowboys,4,5,60,6,"{'Lions': 0, 'Cowboys': 7}",39,
+40,2,12:37,38,run,rush,Lions,1,10,6,9,"{'Lions': 0, 'Cowboys': 7}",3,12
+41,2,11:59,32,pass,complete,Lions,2,7,9,16,"{'Lions': 0, 'Cowboys': 7}",7,11
+42,2,11:27,8,pass,complete,Lions,1,10,16,22,"{'Lions': 0, 'Cowboys': 7}",6,11
+43,2,11:19,37,run,rush,Lions,2,4,22,26,"{'Lions': 0, 'Cowboys': 7}",4,11
+44,2,10:42,37,run,rush,Lions,1,10,26,23,"{'Lions': 0, 'Cowboys': 7}",-3,11
+45,2,10:05,39,run,rush,Lions,2,13,23,25,"{'Lions': 0, 'Cowboys': 7}",2,22
+46,2,9:26,7,pass,incomplete,Lions,3,11,25,25,"{'Lions': 0, 'Cowboys': 7}",0,11
+47,2,9:19,10,punt,downed,Lions,4,11,25,36,"{'Lions': 0, 'Cowboys': 7}",50,
+48,2,9:09,29,pass,complete,Cowboys,1,10,36,43,"{'Lions': 0, 'Cowboys': 7}",7,12
+49,2,8:40,30,pass,complete,Cowboys,2,3,43,53,"{'Lions': 0, 'Cowboys': 7}",10,11
+50,2,8:10,43,run,rush,Cowboys,1,10,53,61,"{'Lions': 0, 'Cowboys': 7}",8,12
+51,2,7:27,29,run,rush,Cowboys,2,2,61,67,"{'Lions': 0, 'Cowboys': 7}",6,12
+52,2,6:58,31,pass,complete,Cowboys,1,10,67,71,"{'Lions': 0, 'Cowboys': 7}",4,12
+53,2,6:27,29,pass,complete,Cowboys,2,6,71,81,"{'Lions': 0, 'Cowboys': 7}",10,11
+54,2,5:58,37,pass,complete,Cowboys,1,10,81,87,"{'Lions': 0, 'Cowboys': 7}",6,11
+55,2,5:21,29,pass,complete,Cowboys,2,4,87,92,"{'Lions': 0, 'Cowboys': 7}",5,11
+56,2,4:52,7,run,rush,Cowboys,1,8,92,96,"{'Lions': 0, 'Cowboys': 7}",4,11
+57,2,4:45,29,pass,complete,Cowboys,2,4,96,96,"{'Lions': 0, 'Cowboys': 13}",4,11
+60,2,4:16,39,pass,complete,Lions,1,10,30,39,"{'Lions': 0, 'Cowboys': 13}",9,11
+61,2,3:37,8,penalty,defense_penalty,Lions,2,1,39,54,"{'Lions': 0, 'Cowboys': 13}",15,
+62,2,3:29,38,pass,complete,Lions,1,10,54,59,"{'Lions': 0, 'Cowboys': 13}",5,10
+63,2,2:51,37,pass,complete,Lions,2,5,59,67,"{'Lions': 0, 'Cowboys': 13}",8,11
+64,2,2:14,8,pass,incomplete,Lions,1,10,67,67,"{'Lions': 0, 'Cowboys': 13}",0,11
+65,2,2:06,8,pass,throwaway,Lions,2,10,67,67,"{'Lions': 0, 'Cowboys': 13}",0,11
+66,2,2:00,6,pass,incomplete,Lions,3,10,67,67,"{'Lions': 0, 'Cowboys': 13}",0,11
+67,2,1:54,5,kick,good,Lions,4,10,67,67,"{'Lions': 3, 'Cowboys': 13}",50,
+69,2,1:49,37,run,rush,Cowboys,1,10,30,36,"{'Lions': 3, 'Cowboys': 13}",6,12
+71,2,1:43,40,pass,complete,Cowboys,2,4,36,51,"{'Lions': 3, 'Cowboys': 13}",15,11
+72,2,1:03,35,run,rush,Cowboys,1,10,51,53,"{'Lions': 3, 'Cowboys': 13}",2,11
+74,2,0:57,45,pass,complete,Cowboys,2,8,53,61,"{'Lions': 3, 'Cowboys': 13}",8,11
+76,2,0:51,35,pass,complete,Cowboys,1,10,61,71,"{'Lions': 3, 'Cowboys': 13}",10,10
+77,2,0:16,40,run,rush,Cowboys,1,10,71,77,"{'Lions': 3, 'Cowboys': 13}",6,11
+79,3,15:00,40,pass,complete,Cowboys,1,10,35,45,"{'Lions': 3, 'Cowboys': 13}",10,10
+80,3,14:20,6,penalty,defense_penalty,Cowboys,1,10,45,50,"{'Lions': 3, 'Cowboys': 13}",5,
+81,3,14:14,41,run,rush,Cowboys,1,5,50,58,"{'Lions': 3, 'Cowboys': 13}",8,12
+82,3,13:33,7,pass,incomplete,Cowboys,1,10,58,58,"{'Lions': 3, 'Cowboys': 13}",0,11
+83,3,13:26,41,run,rush,Cowboys,2,10,58,66,"{'Lions': 3, 'Cowboys': 13}",8,12
+84,3,12:45,34,run,rush,Cowboys,3,2,66,79,"{'Lions': 3, 'Cowboys': 13}",13,21
+85,3,12:11,35,pass,complete,Cowboys,1,10,79,92,"{'Lions': 3, 'Cowboys': 13}",13,10
+87,3,11:36,35,pass,complete,Cowboys,1,8,92,92,"{'Lions': 3, 'Cowboys': 19}",8,10
+90,3,11:01,7,pass,incomplete,Lions,1,10,30,30,"{'Lions': 3, 'Cowboys': 20}",0,11
+91,3,10:54,35,pass,complete,Lions,2,10,30,38,"{'Lions': 3, 'Cowboys': 20}",8,11
+92,3,10:19,41,run,rush,Lions,3,2,38,40,"{'Lions': 3, 'Cowboys': 20}",2,12
+93,3,9:38,6,pass,complete,Lions,1,10,40,56,"{'Lions': 3, 'Cowboys': 20}",16,11
+94,3,9:32,43,run,rush,Lions,1,10,56,57,"{'Lions': 3, 'Cowboys': 20}",1,21
+95,3,8:49,5,pass,incomplete,Lions,2,9,57,57,"{'Lions': 3, 'Cowboys': 20}",0,10
+96,3,8:44,33,pass,interception,Lions,3,9,57,33,"{'Lions': 3, 'Cowboys': 20}",0,10
+97,3,8:11,7,penalty,offense_penalty,Cowboys,1,10,33,28,"{'Lions': 3, 'Cowboys': 20}",-5,
+98,3,8:04,31,pass,complete,Cowboys,1,15,28,38,"{'Lions': 3, 'Cowboys': 20}",10,10
+99,3,7:33,37,run,rush,Cowboys,2,5,38,44,"{'Lions': 3, 'Cowboys': 20}",6,11
+100,3,6:56,41,pass,sack,Cowboys,1,10,44,37,"{'Lions': 3, 'Cowboys': 20}",-7,11
+101,3,6:15,41,run,rush,Cowboys,2,17,37,43,"{'Lions': 3, 'Cowboys': 20}",6,13
+102,3,5:34,42,pass,complete,Cowboys,3,11,43,60,"{'Lions': 3, 'Cowboys': 20}",17,11
+103,3,4:52,41,run,rush,Cowboys,1,10,60,67,"{'Lions': 3, 'Cowboys': 20}",7,22
+104,3,4:11,41,run,rush,Cowboys,2,3,67,76,"{'Lions': 3, 'Cowboys': 20}",9,10
+105,3,3:30,46,run,rush,Cowboys,1,10,76,78,"{'Lions': 3, 'Cowboys': 20}",2,11
+106,3,2:44,37,run,rush,Cowboys,2,8,78,88,"{'Lions': 3, 'Cowboys': 20}",10,12
+107,3,2:07,36,pass,interception,Cowboys,1,10,88,14,"{'Lions': 3, 'Cowboys': 20}",13,21
+108,3,1:31,41,run,rush,Lions,1,10,14,17,"{'Lions': 3, 'Cowboys': 20}",3,11
+109,3,0:50,5,run,rush,Lions,2,7,17,21,"{'Lions': 3, 'Cowboys': 20}",4,12
+110,3,0:45,41,pass,sack,Lions,3,3,21,13,"{'Lions': 3, 'Cowboys': 20}",-8,11
+111,3,0:04,10,punt,downed,Lions,4,11,13,58,"{'Lions': 3, 'Cowboys': 20}",29,
+112,4,15:00,33,run,rush,Cowboys,1,10,58,64,"{'Lions': 3, 'Cowboys': 20}",6,22
+113,4,14:27,44,run,rush,Cowboys,2,4,64,69,"{'Lions': 3, 'Cowboys': 20}",5,20
+114,4,13:43,35,run,rush,Cowboys,1,10,69,72,"{'Lions': 3, 'Cowboys': 20}",3,20
+115,4,13:08,41,run,rush,Cowboys,2,7,72,75,"{'Lions': 3, 'Cowboys': 20}",3,21
+116,4,12:27,5,pass,incomplete,Cowboys,3,4,75,75,"{'Lions': 3, 'Cowboys': 20}",0,11
+117,4,12:22,5,kick,good,Cowboys,4,4,75,75,"{'Lions': 3, 'Cowboys': 23}",42,
+119,4,12:17,43,run,rush,Lions,1,10,30,29,"{'Lions': 3, 'Cowboys': 23}",-1,12
+120,4,11:34,5,pass,incomplete,Lions,2,11,29,29,"{'Lions': 3, 'Cowboys': 23}",0,11
+121,4,11:29,32,pass,complete,Lions,3,11,29,50,"{'Lions': 3, 'Cowboys': 23}",21,11
+122,4,10:57,43,run,rush,Lions,1,10,50,56,"{'Lions': 3, 'Cowboys': 23}",6,21
+123,4,10:14,30,pass,complete,Lions,2,4,56,62,"{'Lions': 3, 'Cowboys': 23}",6,11
+124,4,9:44,8,penalty,defense_penalty,Lions,1,10,62,77,"{'Lions': 3, 'Cowboys': 23}",15,
+125,4,9:36,41,run,rush,Lions,1,10,77,81,"{'Lions': 3, 'Cowboys': 23}",4,22
+126,4,8:55,7,pass,incomplete,Lions,2,6,81,81,"{'Lions': 3, 'Cowboys': 23}",0,20
+127,4,8:48,35,pass,complete,Lions,3,6,81,91,"{'Lions': 3, 'Cowboys': 23}",10,11
+128,4,8:13,28,pass,complete,Lions,1,9,91,99,"{'Lions': 3, 'Cowboys': 23}",8,11
+129,4,7:45,6,penalty,offense_penalty,Lions,2,1,99,94,"{'Lions': 3, 'Cowboys': 23}",-5,
+130,4,7:39,34,pass,complete,Lions,2,6,94,94,"{'Lions': 9, 'Cowboys': 23}",6,10
+133,4,7:05,41,run,rush,Cowboys,1,10,22,27,"{'Lions': 10, 'Cowboys': 23}",5,12
+134,4,6:24,34,pass,complete,Cowboys,2,5,27,46,"{'Lions': 10, 'Cowboys': 23}",19,11
+135,4,5:50,42,run,rush,Cowboys,1,10,46,51,"{'Lions': 10, 'Cowboys': 23}",5,22
+136,4,5:08,27,run,rush,Cowboys,2,5,51,52,"{'Lions': 10, 'Cowboys': 23}",1,12
+138,4,5:02,36,run,rush,Cowboys,3,4,52,50,"{'Lions': 10, 'Cowboys': 23}",-2,12
+140,4,4:56,10,punt,downed,Cowboys,4,6,50,16,"{'Lions': 10, 'Cowboys': 23}",40,
+141,4,4:46,18,run,rush,Lions,1,10,16,20,"{'Lions': 10, 'Cowboys': 23}",4,11
+142,4,4:28,8,pass,dpi,Lions,2,6,20,36,"{'Lions': 10, 'Cowboys': 23}",16,21
+143,4,4:20,21,pass,complete,Lions,1,10,36,45,"{'Lions': 10, 'Cowboys': 23}",9,10
+144,4,3:59,17,pass,complete,Lions,2,1,45,52,"{'Lions': 10, 'Cowboys': 23}",7,11
+145,4,3:42,6,pass,complete,Lions,1,10,52,58,"{'Lions': 10, 'Cowboys': 23}",6,10
+146,4,3:36,7,pass,complete,Lions,2,4,58,72,"{'Lions': 10, 'Cowboys': 23}",14,10
+147,4,3:29,6,pass,throwaway,Lions,1,10,72,72,"{'Lions': 10, 'Cowboys': 23}",0,10
+148,4,3:23,8,pass,complete,Lions,2,10,72,78,"{'Lions': 10, 'Cowboys': 23}",6,10
+149,4,3:15,21,run,rush,Lions,3,4,78,84,"{'Lions': 10, 'Cowboys': 23}",6,11
+150,4,2:54,20,pass,interception,Lions,1,10,84,29,"{'Lions': 10, 'Cowboys': 23}",23,10
+151,4,2:34,42,run,rush,Cowboys,1,10,29,30,"{'Lions': 10, 'Cowboys': 23}",1,21
+153,4,2:36,5,pass,incomplete,Cowboys,2,9,30,30,"{'Lions': 10, 'Cowboys': 23}",0,12
+154,4,2:31,35,pass,complete,Cowboys,3,9,30,40,"{'Lions': 10, 'Cowboys': 23}",10,11
+155,4,2:00,40,kneel,kneel,Cowboys,1,10,40,39,"{'Lions': 10, 'Cowboys': 23}",-1,
+156,4,1:20,40,kneel,kneel,Cowboys,2,11,39,38,"{'Lions': 10, 'Cowboys': 23}",-1,
+157,4,0:40,40,kneel,kneel,Cowboys,3,12,38,37,"{'Lions': 10, 'Cowboys': 23}",-1,

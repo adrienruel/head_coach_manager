@@ -1,112 +1,145 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,45,pass,Pass Complete (Big Play),Browns,1,10,25,51,"{'Browns': 0, 'Bills': 0}",26,10
-2,1,14:15,9,pass,Pass Incomplete,Browns,2,10,51,51,"{'Browns': 0, 'Bills': 0}",0,10
-3,1,14:06,53,pass,Pass Complete,Browns,3,8,51,53,"{'Browns': 0, 'Bills': 0}",2,11
-4,1,13:13,54,pass,Pass Complete,Browns,4,3,53,58,"{'Browns': 0, 'Bills': 0}",5,11
-5,1,12:19,6,kick,Field Goal Missed,Browns,1,10,58,25,"{'Browns': 0, 'Bills': 0}",0,12
-6,1,12:13,35,pass,Pass Complete,Bills,1,10,25,42,"{'Browns': 0, 'Bills': 0}",17,10
-7,1,11:38,6,pass,Pass Incomplete,Bills,2,10,42,42,"{'Browns': 0, 'Bills': 0}",0,11
-8,1,11:32,46,pass,Pass Complete,Bills,3,1,42,51,"{'Browns': 0, 'Bills': 0}",9,11
-9,1,10:46,36,pass,Pass Complete,Bills,1,10,51,59,"{'Browns': 0, 'Bills': 0}",8,11
-10,1,10:10,42,pass,Pass Complete,Bills,1,10,59,74,"{'Browns': 0, 'Bills': 0}",15,11
-11,1,09:28,46,pass,Pass Complete (Big Play),Bills,1,10,74,25,"{'Browns': 0, 'Bills': 7}",48,11
-12,1,08:42,45,pass,Pass Complete,Browns,1,10,25,35,"{'Browns': 0, 'Bills': 7}",10,11
-13,1,07:57,44,pass,Sack,Browns,2,17,35,28,"{'Browns': 0, 'Bills': 7}",-7,10
-14,1,07:13,47,pass,Pass Complete,Browns,3,11,28,34,"{'Browns': 0, 'Bills': 7}",6,10
-15,1,06:26,8,pass,Pass Incomplete,Browns,4,11,34,34,"{'Browns': 0, 'Bills': 7}",0,11
-16,1,06:18,9,punt,Punt Touchback,Browns,1,10,34,20,"{'Browns': 0, 'Bills': 7}",0,11
-17,1,06:09,8,pass,Pass Incomplete,Bills,2,10,20,20,"{'Browns': 0, 'Bills': 7}",0,11
-18,1,06:01,46,pass,Pass Complete (Big Play),Bills,1,10,20,76,"{'Browns': 0, 'Bills': 7}",56,11
-19,1,05:15,35,pass,Pass Complete,Bills,1,10,76,93,"{'Browns': 0, 'Bills': 7}",17,11
-20,1,04:40,39,pass,Pass Complete (Big Play),Bills,1,10,93,25,"{'Browns': 0, 'Bills': 14}",44,11
-21,1,04:01,33,run,Run,Browns,2,4,25,31,"{'Browns': 0, 'Bills': 14}",6,11
-22,1,03:28,42,run,Run,Browns,1,10,31,41,"{'Browns': 0, 'Bills': 14}",10,11
-23,1,02:46,52,pass,Sack,Browns,2,16,41,35,"{'Browns': 0, 'Bills': 14}",-6,10
-24,1,01:54,50,pass,Sack,Browns,3,19,35,32,"{'Browns': 0, 'Bills': 14}",-3,11
-25,1,01:04,43,run,Run,Browns,4,15,32,36,"{'Browns': 0, 'Bills': 14}",4,11
-26,1,00:21,7,punt,Punt Touchback,Browns,1,10,36,20,"{'Browns': 0, 'Bills': 14}",0,10
-27,1,00:14,31,run,Run,Bills,2,1,20,29,"{'Browns': 0, 'Bills': 14}",9,11
-28,2,15:00,44,pass,Pass Complete,Bills,1,10,29,45,"{'Browns': 0, 'Bills': 14}",16,12
-29,2,14:16,54,pass,Pass Complete,Bills,1,10,45,60,"{'Browns': 0, 'Bills': 14}",15,10
-30,2,13:22,9,pass,Penalty (Defense),Bills,1,5,60,65,"{'Browns': 0, 'Bills': 14}",5,10
-31,2,13:13,31,run,Run,Bills,1,10,65,74,"{'Browns': 0, 'Bills': 14}",9,11
-32,2,12:42,43,run,Run,Bills,2,4,74,80,"{'Browns': 0, 'Bills': 14}",6,10
-33,2,11:59,8,pass,Pass Incomplete,Bills,3,4,80,80,"{'Browns': 0, 'Bills': 14}",0,11
-34,2,11:51,46,pass,Pass Complete,Bills,1,10,80,89,"{'Browns': 0, 'Bills': 14}",9,11
-35,2,11:05,48,run,Run,Bills,2,1,89,98,"{'Browns': 0, 'Bills': 14}",9,11
-36,2,10:17,55,pass,Pass Complete,Bills,1,10,98,25,"{'Browns': 0, 'Bills': 21}",17,11
-37,2,09:22,35,pass,Pass Complete (Big Play),Browns,1,10,25,64,"{'Browns': 0, 'Bills': 21}",39,11
-38,2,08:47,6,pass,Pass Incomplete,Browns,2,10,64,64,"{'Browns': 0, 'Bills': 21}",0,11
-39,2,08:41,38,pass,Pass Complete (Big Play),Browns,1,10,64,89,"{'Browns': 0, 'Bills': 21}",25,11
-40,2,08:03,40,run,Run,Browns,2,4,89,95,"{'Browns': 0, 'Bills': 21}",6,11
-41,2,07:23,50,run,Run,Browns,1,10,95,25,"{'Browns': 7, 'Bills': 21}",6,11
-42,2,06:33,37,run,Run,Bills,2,6,25,29,"{'Browns': 7, 'Bills': 21}",4,10
-43,2,05:56,6,pass,Pass Incomplete,Bills,3,6,29,29,"{'Browns': 7, 'Bills': 21}",0,11
-44,2,05:50,6,pass,Pass Incomplete,Bills,4,6,29,29,"{'Browns': 7, 'Bills': 21}",0,11
-45,2,05:44,5,punt,Punt Touchback,Bills,1,10,29,20,"{'Browns': 7, 'Bills': 21}",0,11
-46,2,05:39,54,pass,Pass Complete,Browns,1,10,20,34,"{'Browns': 7, 'Bills': 21}",14,11
-47,2,04:45,35,run,Run,Browns,2,5,34,39,"{'Browns': 7, 'Bills': 21}",5,10
-48,2,04:10,42,pass,Pass Complete,Browns,1,10,39,53,"{'Browns': 7, 'Bills': 21}",14,11
-49,2,03:28,43,pass,Pass Complete,Browns,2,7,53,56,"{'Browns': 7, 'Bills': 21}",3,11
-50,2,02:45,48,run,Run,Browns,3,4,56,59,"{'Browns': 7, 'Bills': 21}",3,11
-51,2,01:57,51,pass,Pass Complete,Browns,1,10,59,71,"{'Browns': 7, 'Bills': 21}",12,11
-52,2,01:06,50,pass,Sack,Browns,2,19,71,62,"{'Browns': 7, 'Bills': 21}",-9,11
-53,2,00:16,43,run,Penalty (Defense),Browns,2,14,62,67,"{'Browns': 7, 'Bills': 21}",5,10
-54,3,15:00,31,run,Run,Browns,3,8,67,73,"{'Browns': 7, 'Bills': 21}",6,11
-55,3,14:29,9,pass,Pass Incomplete,Browns,4,8,73,73,"{'Browns': 7, 'Bills': 21}",0,12
-56,3,14:20,6,kick,Field Goal Good,Browns,1,10,73,25,"{'Browns': 10, 'Bills': 21}",0,12
-57,3,14:14,48,pass,Pass Complete,Bills,1,10,25,38,"{'Browns': 10, 'Bills': 21}",13,10
-58,3,13:26,41,pass,Pass Complete (Big Play),Bills,1,10,38,82,"{'Browns': 10, 'Bills': 21}",44,11
-59,3,12:45,40,pass,Pass Complete,Bills,2,3,82,89,"{'Browns': 10, 'Bills': 21}",7,11
-60,3,12:05,44,pass,Pass Complete,Bills,3,1,89,91,"{'Browns': 10, 'Bills': 21}",2,12
-61,3,11:21,40,run,Run,Bills,1,10,91,98,"{'Browns': 10, 'Bills': 21}",7,11
-62,3,10:41,43,run,Run,Bills,1,10,98,25,"{'Browns': 10, 'Bills': 28}",2,11
-63,3,09:58,8,pass,Penalty (Offense),Browns,1,20,25,15,"{'Browns': 10, 'Bills': 28}",-10,11
-64,3,09:50,10,pass,Penalty (Offense),Browns,1,30,15,5,"{'Browns': 10, 'Bills': 28}",-10,11
-65,3,09:40,35,run,Run,Browns,2,22,5,13,"{'Browns': 10, 'Bills': 28}",8,10
-66,3,09:05,42,run,Run,Browns,3,12,13,23,"{'Browns': 10, 'Bills': 28}",10,11
-67,3,08:23,43,run,Run,Browns,4,4,23,31,"{'Browns': 10, 'Bills': 28}",8,10
-68,3,07:40,10,punt,Punt Touchback,Browns,1,10,31,20,"{'Browns': 10, 'Bills': 28}",0,11
-69,3,07:30,39,run,Run,Bills,2,4,20,26,"{'Browns': 10, 'Bills': 28}",6,11
-70,3,06:51,43,pass,Pass Complete (Big Play),Bills,1,10,26,77,"{'Browns': 10, 'Bills': 28}",51,11
-71,3,06:08,8,pass,Penalty (Defense),Bills,1,5,77,82,"{'Browns': 10, 'Bills': 28}",5,10
-72,3,06:00,43,pass,Pass Complete,Bills,2,2,82,85,"{'Browns': 10, 'Bills': 28}",3,11
-73,3,05:17,49,run,Run,Bills,3,1,85,86,"{'Browns': 10, 'Bills': 28}",1,11
-74,3,04:28,40,pass,Pass Intercepted,Bills,1,10,86,14,"{'Browns': 10, 'Bills': 28}",0,11
-75,3,03:48,47,run,Run,Browns,2,4,14,20,"{'Browns': 10, 'Bills': 28}",6,11
-76,3,03:01,43,pass,Sack,Browns,3,11,20,13,"{'Browns': 10, 'Bills': 28}",-7,11
-77,3,02:18,9,pass,Pass Incomplete,Browns,4,11,13,13,"{'Browns': 10, 'Bills': 28}",0,11
-78,3,02:09,5,punt,Punt Touchback,Browns,1,10,13,20,"{'Browns': 10, 'Bills': 28}",0,11
-79,3,02:04,53,pass,Pass Complete,Bills,2,4,20,26,"{'Browns': 10, 'Bills': 28}",6,10
-80,3,01:11,42,run,Run,Bills,3,3,26,27,"{'Browns': 10, 'Bills': 28}",1,11
-81,3,00:29,8,pass,Pass Incomplete,Bills,4,3,27,27,"{'Browns': 10, 'Bills': 28}",0,12
-82,3,00:21,5,punt,Punt Touchback,Bills,1,10,27,20,"{'Browns': 10, 'Bills': 28}",0,22
-83,3,00:16,31,run,Run,Browns,2,7,20,23,"{'Browns': 10, 'Bills': 28}",3,10
-84,4,15:00,48,pass,Pass Complete,Browns,1,10,23,34,"{'Browns': 10, 'Bills': 28}",11,11
-85,4,14:12,53,pass,Pass Intercepted,Browns,1,10,34,66,"{'Browns': 10, 'Bills': 28}",0,10
-86,4,13:19,37,pass,Pass Complete,Bills,1,10,66,86,"{'Browns': 10, 'Bills': 28}",20,11
-87,4,12:42,43,run,Run,Bills,2,5,86,91,"{'Browns': 10, 'Bills': 28}",5,11
-88,4,11:59,9,pass,Pass Incomplete,Bills,3,5,91,91,"{'Browns': 10, 'Bills': 28}",0,12
-89,4,11:50,39,pass,Pass Complete,Bills,1,10,91,25,"{'Browns': 10, 'Bills': 35}",14,11
-90,4,11:11,35,run,Run,Browns,2,3,25,32,"{'Browns': 10, 'Bills': 35}",7,10
-91,4,10:36,50,pass,Pass Complete,Browns,3,1,32,34,"{'Browns': 10, 'Bills': 35}",2,12
-92,4,09:46,47,run,Run,Browns,1,10,34,40,"{'Browns': 10, 'Bills': 35}",6,11
-93,4,08:59,39,run,Penalty (Defense),Browns,1,5,40,45,"{'Browns': 10, 'Bills': 35}",5,11
-94,4,08:20,41,pass,Pass Complete,Browns,2,2,45,48,"{'Browns': 10, 'Bills': 35}",3,12
-95,4,07:39,36,run,Run,Browns,1,10,48,52,"{'Browns': 10, 'Bills': 35}",4,12
-96,4,07:03,36,pass,Pass Complete (Big Play),Browns,1,10,52,83,"{'Browns': 10, 'Bills': 35}",31,11
-97,4,06:27,40,run,Run,Browns,2,9,83,84,"{'Browns': 10, 'Bills': 35}",1,10
-98,4,05:47,49,run,Run,Browns,3,11,84,82,"{'Browns': 10, 'Bills': 35}",-2,11
-99,4,04:58,43,run,Penalty (Offense),Browns,3,21,82,72,"{'Browns': 10, 'Bills': 35}",-10,10
-100,4,04:15,52,pass,Sack,Browns,4,24,72,69,"{'Browns': 10, 'Bills': 35}",-3,11
-101,4,03:23,8,kick,Field Goal Good,Browns,1,10,69,25,"{'Browns': 13, 'Bills': 35}",0,10
-102,4,03:15,9,pass,Pass Incomplete,Bills,2,10,25,25,"{'Browns': 13, 'Bills': 35}",0,11
-103,4,03:06,36,run,Run,Bills,3,4,25,31,"{'Browns': 13, 'Bills': 35}",6,11
-104,4,02:30,10,pass,Pass Incomplete,Bills,4,4,31,31,"{'Browns': 13, 'Bills': 35}",0,11
-105,4,02:20,9,punt,Punt Touchback,Bills,1,10,31,20,"{'Browns': 13, 'Bills': 35}",0,11
-106,4,02:11,47,run,Run,Browns,2,8,20,22,"{'Browns': 13, 'Bills': 35}",2,10
-107,4,01:24,9,pass,Pass Incomplete,Browns,3,8,22,22,"{'Browns': 13, 'Bills': 35}",0,12
-108,4,01:15,9,pass,Penalty (Offense),Browns,3,18,22,12,"{'Browns': 13, 'Bills': 35}",-10,11
-109,4,01:06,42,pass,Pass Complete,Browns,4,7,12,23,"{'Browns': 13, 'Bills': 35}",11,11
-110,4,00:24,6,punt,Punt Touchback,Browns,1,10,23,20,"{'Browns': 13, 'Bills': 35}",0,11
-111,4,00:18,42,run,Run,Bills,2,4,20,26,"{'Browns': 13, 'Bills': 35}",6,10
+2,1,15:00,35,pass,complete,Commanders,1,10,30,44,"{'Patriots': 0, 'Commanders': 0}",14,11
+3,1,14:25,37,pass,complete,Commanders,1,10,44,50,"{'Patriots': 0, 'Commanders': 0}",6,10
+4,1,13:48,40,run,rush,Commanders,2,4,50,57,"{'Patriots': 0, 'Commanders': 0}",7,11
+5,1,13:08,39,run,rush,Commanders,1,10,57,60,"{'Patriots': 0, 'Commanders': 0}",3,11
+6,1,12:29,34,pass,complete,Commanders,2,7,60,63,"{'Patriots': 0, 'Commanders': 0}",3,12
+7,1,11:55,33,pass,complete,Commanders,3,4,63,66,"{'Patriots': 0, 'Commanders': 0}",3,11
+8,1,11:22,40,run,rush,Commanders,4,1,66,37,"{'Patriots': 0, 'Commanders': 0}",-3,21
+9,1,10:42,35,pass,complete,Patriots,1,10,37,53,"{'Patriots': 0, 'Commanders': 0}",16,11
+10,1,10:07,38,pass,complete,Patriots,1,10,53,60,"{'Patriots': 0, 'Commanders': 0}",7,11
+11,1,9:29,33,pass,complete,Patriots,2,3,60,94,"{'Patriots': 0, 'Commanders': 0}",34,11
+12,1,8:56,32,pass,complete,Patriots,1,6,94,94,"{'Patriots': 6, 'Commanders': 0}",6,11
+15,1,8:24,8,penalty,offense_penalty,Commanders,1,10,30,20,"{'Patriots': 7, 'Commanders': 0}",-10,
+16,1,8:16,5,run,rush,Commanders,1,20,20,26,"{'Patriots': 7, 'Commanders': 0}",6,20
+17,1,8:11,7,pass,incomplete,Commanders,2,14,26,26,"{'Patriots': 7, 'Commanders': 0}",0,10
+18,1,8:04,40,pass,sack,Commanders,3,14,26,18,"{'Patriots': 7, 'Commanders': 0}",-8,11
+19,1,7:24,10,punt,downed,Commanders,4,22,18,27,"{'Patriots': 7, 'Commanders': 0}",55,
+20,1,7:14,31,pass,interception,Patriots,1,10,27,69,"{'Patriots': 7, 'Commanders': 0}",6,11
+21,1,6:43,40,pass,sack,Commanders,1,10,69,55,"{'Patriots': 7, 'Commanders': 0}",-14,10
+22,1,6:03,34,pass,complete,Commanders,2,24,55,66,"{'Patriots': 7, 'Commanders': 0}",11,11
+23,1,5:29,36,pass,complete,Commanders,3,13,66,77,"{'Patriots': 7, 'Commanders': 0}",11,11
+24,1,4:53,41,run,rush,Commanders,4,2,77,82,"{'Patriots': 7, 'Commanders': 0}",5,13
+25,1,4:12,6,pass,incomplete,Commanders,1,10,82,82,"{'Patriots': 7, 'Commanders': 0}",0,20
+26,1,4:06,5,pass,incomplete,Commanders,2,10,82,82,"{'Patriots': 7, 'Commanders': 0}",0,11
+27,1,4:01,39,pass,complete,Commanders,3,10,82,90,"{'Patriots': 7, 'Commanders': 0}",8,10
+28,1,3:22,5,run,rush,Commanders,4,2,90,96,"{'Patriots': 7, 'Commanders': 0}",6,22
+29,1,3:17,41,run,rush,Commanders,1,4,96,96,"{'Patriots': 7, 'Commanders': 6}",4,20
+32,1,2:36,37,run,rush,Patriots,1,10,30,30,"{'Patriots': 7, 'Commanders': 7}",0,22
+33,1,1:59,37,run,rush,Patriots,2,10,30,37,"{'Patriots': 7, 'Commanders': 7}",7,11
+34,1,1:22,5,pass,incomplete,Patriots,3,3,37,37,"{'Patriots': 7, 'Commanders': 7}",0,12
+35,1,1:17,10,punt,downed,Patriots,4,3,37,20,"{'Patriots': 7, 'Commanders': 7}",50,
+36,1,1:07,36,pass,complete,Commanders,1,10,20,29,"{'Patriots': 7, 'Commanders': 7}",9,12
+37,1,0:31,52,run,rush,Commanders,2,1,29,27,"{'Patriots': 7, 'Commanders': 7}",-2,21
+38,2,15:00,7,penalty,defense_penalty,Commanders,3,3,27,37,"{'Patriots': 7, 'Commanders': 7}",10,
+39,2,14:53,43,run,rush,Commanders,1,10,37,42,"{'Patriots': 7, 'Commanders': 7}",5,10
+40,2,14:10,43,run,rush,Commanders,2,5,42,44,"{'Patriots': 7, 'Commanders': 7}",2,21
+41,2,13:27,33,run,scramble,Commanders,3,3,44,50,"{'Patriots': 7, 'Commanders': 7}",6,11
+42,2,12:54,39,run,rush,Commanders,1,10,50,54,"{'Patriots': 7, 'Commanders': 7}",4,10
+43,2,12:15,34,pass,complete,Commanders,2,6,54,62,"{'Patriots': 7, 'Commanders': 7}",8,11
+44,2,11:41,40,run,rush,Commanders,1,10,62,69,"{'Patriots': 7, 'Commanders': 7}",7,12
+45,2,11:01,6,penalty,offense_penalty,Commanders,2,3,69,59,"{'Patriots': 7, 'Commanders': 7}",-10,
+46,2,10:55,5,pass,incomplete,Commanders,2,13,59,59,"{'Patriots': 7, 'Commanders': 7}",0,10
+47,2,10:50,15,penalty,offense_penalty,Commanders,3,13,59,54,"{'Patriots': 7, 'Commanders': 7}",-5,
+48,2,10:35,38,pass,sack,Commanders,3,18,54,49,"{'Patriots': 7, 'Commanders': 7}",-5,11
+49,2,9:57,10,punt,downed,Commanders,4,23,49,9,"{'Patriots': 7, 'Commanders': 7}",43,
+50,2,9:47,40,run,rush,Patriots,1,10,9,13,"{'Patriots': 7, 'Commanders': 7}",4,11
+51,2,9:07,38,pass,complete,Patriots,2,6,13,20,"{'Patriots': 7, 'Commanders': 7}",7,12
+52,2,8:29,35,pass,complete,Patriots,1,10,20,37,"{'Patriots': 7, 'Commanders': 7}",17,11
+53,2,7:54,35,pass,complete,Patriots,1,10,37,46,"{'Patriots': 7, 'Commanders': 7}",9,11
+54,2,7:19,31,run,rush,Patriots,2,1,46,46,"{'Patriots': 7, 'Commanders': 7}",0,13
+55,2,6:48,32,pass,complete,Patriots,3,1,46,59,"{'Patriots': 7, 'Commanders': 7}",13,11
+56,2,6:16,6,pass,incomplete,Patriots,1,10,59,59,"{'Patriots': 7, 'Commanders': 7}",0,21
+57,2,6:10,34,pass,complete,Patriots,2,10,59,64,"{'Patriots': 7, 'Commanders': 7}",5,10
+58,2,5:36,38,run,rush,Patriots,3,5,64,69,"{'Patriots': 7, 'Commanders': 7}",5,12
+59,2,4:58,39,run,rush,Patriots,1,10,69,80,"{'Patriots': 7, 'Commanders': 7}",11,11
+60,2,4:19,43,run,rush,Patriots,1,10,80,82,"{'Patriots': 7, 'Commanders': 7}",2,22
+61,2,3:36,47,run,rush,Patriots,2,8,82,82,"{'Patriots': 13, 'Commanders': 7}",18,12
+64,2,2:49,6,pass,complete,Commanders,1,10,28,38,"{'Patriots': 14, 'Commanders': 7}",10,11
+65,2,2:43,30,pass,complete,Commanders,1,10,38,48,"{'Patriots': 14, 'Commanders': 7}",10,11
+66,2,2:13,45,run,rush,Commanders,1,10,48,51,"{'Patriots': 14, 'Commanders': 7}",3,13
+67,2,2:00,39,pass,complete,Commanders,2,7,51,54,"{'Patriots': 14, 'Commanders': 7}",3,11
+69,2,1:54,8,pass,incomplete,Commanders,3,4,54,54,"{'Patriots': 14, 'Commanders': 7}",0,10
+70,2,1:46,10,punt,touchback,Commanders,4,4,54,20,"{'Patriots': 14, 'Commanders': 7}",53,
+71,2,1:36,41,run,rush,Patriots,1,10,20,22,"{'Patriots': 14, 'Commanders': 7}",2,11
+73,2,1:30,41,run,rush,Patriots,2,8,22,29,"{'Patriots': 14, 'Commanders': 7}",7,22
+75,2,1:24,42,run,rush,Patriots,3,1,29,29,"{'Patriots': 14, 'Commanders': 7}",0,12
+76,2,0:42,10,punt,downed,Patriots,4,1,29,28,"{'Patriots': 14, 'Commanders': 7}",51,
+77,2,0:32,5,pass,incomplete,Commanders,1,10,28,28,"{'Patriots': 14, 'Commanders': 7}",0,11
+78,2,0:27,15,run,rush,Commanders,2,10,28,27,"{'Patriots': 14, 'Commanders': 7}",-1,21
+79,2,0:12,8,pass,incomplete,Commanders,3,11,27,27,"{'Patriots': 14, 'Commanders': 7}",0,11
+80,2,0:04,10,punt,downed,Commanders,4,11,27,36,"{'Patriots': 14, 'Commanders': 7}",40,
+82,3,15:00,34,pass,complete,Patriots,1,10,30,37,"{'Patriots': 14, 'Commanders': 7}",7,11
+83,3,14:26,39,run,rush,Patriots,2,3,37,40,"{'Patriots': 14, 'Commanders': 7}",3,11
+84,3,13:47,34,run,rush,Patriots,1,10,40,40,"{'Patriots': 14, 'Commanders': 7}",0,11
+85,3,13:13,7,pass,throwaway,Patriots,2,10,40,40,"{'Patriots': 14, 'Commanders': 7}",0,10
+86,3,13:06,5,pass,incomplete,Patriots,3,10,40,40,"{'Patriots': 14, 'Commanders': 7}",0,11
+87,3,13:01,10,punt,downed,Patriots,4,10,40,10,"{'Patriots': 14, 'Commanders': 7}",50,
+88,3,12:51,40,run,rush,Commanders,1,10,10,12,"{'Patriots': 14, 'Commanders': 7}",2,20
+89,3,12:11,33,pass,complete,Commanders,2,8,12,17,"{'Patriots': 14, 'Commanders': 7}",5,10
+90,3,11:38,42,pass,sack,Commanders,3,3,17,11,"{'Patriots': 14, 'Commanders': 7}",-6,10
+91,3,10:56,10,punt,downed,Commanders,4,9,11,47,"{'Patriots': 14, 'Commanders': 7}",43,
+92,3,10:46,6,pass,incomplete,Patriots,1,10,47,47,"{'Patriots': 14, 'Commanders': 7}",0,11
+93,3,10:40,40,run,rush,Patriots,2,10,47,56,"{'Patriots': 14, 'Commanders': 7}",9,11
+94,3,10:00,48,run,rush,Patriots,3,1,56,56,"{'Patriots': 14, 'Commanders': 7}",0,12
+95,3,9:12,43,run,rush,Patriots,4,1,56,61,"{'Patriots': 14, 'Commanders': 7}",5,12
+96,3,8:29,41,pass,complete,Patriots,1,10,61,71,"{'Patriots': 14, 'Commanders': 7}",10,10
+97,3,7:48,5,pass,incomplete,Patriots,1,10,71,71,"{'Patriots': 14, 'Commanders': 7}",0,11
+98,3,7:43,38,pass,complete,Patriots,2,10,71,89,"{'Patriots': 14, 'Commanders': 7}",18,10
+99,3,7:05,40,pass,sack,Patriots,1,10,89,78,"{'Patriots': 14, 'Commanders': 7}",-11,11
+100,3,6:25,36,run,rush,Patriots,2,21,78,84,"{'Patriots': 14, 'Commanders': 7}",6,12
+101,3,5:49,37,pass,complete,Patriots,3,15,84,91,"{'Patriots': 14, 'Commanders': 7}",7,11
+102,3,5:12,5,kick,good,Patriots,4,8,91,91,"{'Patriots': 17, 'Commanders': 7}",26,
+104,3,5:07,7,penalty,offense_penalty,Commanders,1,10,36,31,"{'Patriots': 17, 'Commanders': 7}",-5,
+105,3,5:00,45,run,rush,Commanders,1,15,31,36,"{'Patriots': 17, 'Commanders': 7}",5,11
+106,3,4:15,5,pass,incomplete,Commanders,2,10,36,36,"{'Patriots': 17, 'Commanders': 7}",0,20
+107,3,4:10,42,run,rush,Commanders,3,10,36,40,"{'Patriots': 17, 'Commanders': 7}",4,22
+108,3,3:28,10,punt,downed,Commanders,4,6,40,10,"{'Patriots': 17, 'Commanders': 7}",50,
+109,3,3:18,33,pass,complete,Patriots,1,10,10,17,"{'Patriots': 17, 'Commanders': 7}",7,11
+110,3,2:45,29,pass,complete,Patriots,2,3,17,28,"{'Patriots': 17, 'Commanders': 7}",11,11
+111,3,2:16,39,run,fumble,Patriots,1,10,28,69,"{'Patriots': 17, 'Commanders': 7}",3,21
+112,3,1:37,39,pass,complete,Commanders,1,10,69,76,"{'Patriots': 17, 'Commanders': 7}",7,11
+113,3,0:58,30,pass,complete,Commanders,2,3,76,82,"{'Patriots': 17, 'Commanders': 7}",6,11
+114,3,0:28,5,pass,incomplete,Commanders,1,10,82,82,"{'Patriots': 17, 'Commanders': 7}",0,10
+115,3,0:23,34,run,rush,Commanders,2,10,82,91,"{'Patriots': 17, 'Commanders': 7}",9,21
+116,4,15:00,32,pass,complete,Commanders,3,1,91,91,"{'Patriots': 17, 'Commanders': 13}",9,11
+119,4,14:28,6,pass,incomplete,Patriots,1,10,30,30,"{'Patriots': 17, 'Commanders': 14}",0,10
+120,4,14:22,36,pass,complete,Patriots,2,10,30,36,"{'Patriots': 17, 'Commanders': 14}",6,12
+121,4,13:46,36,pass,complete,Patriots,3,4,36,44,"{'Patriots': 17, 'Commanders': 14}",8,11
+122,4,13:10,12,penalty,offense_penalty,Patriots,1,10,44,34,"{'Patriots': 17, 'Commanders': 14}",-10,
+123,4,12:58,43,run,rush,Patriots,1,20,34,35,"{'Patriots': 17, 'Commanders': 14}",1,21
+124,4,12:15,6,run,rush,Patriots,2,19,35,40,"{'Patriots': 17, 'Commanders': 14}",5,21
+125,4,12:09,33,pass,complete,Patriots,3,14,40,45,"{'Patriots': 17, 'Commanders': 14}",5,12
+126,4,11:36,10,punt,downed,Patriots,4,9,45,5,"{'Patriots': 17, 'Commanders': 14}",50,
+127,4,11:26,8,pass,incomplete,Commanders,1,10,5,5,"{'Patriots': 17, 'Commanders': 14}",0,11
+128,4,11:18,8,pass,incomplete,Commanders,2,10,5,5,"{'Patriots': 17, 'Commanders': 14}",0,11
+129,4,11:10,31,pass,complete,Commanders,3,10,5,9,"{'Patriots': 17, 'Commanders': 14}",4,11
+131,4,10:39,10,punt,downed,Commanders,4,6,9,55,"{'Patriots': 17, 'Commanders': 14}",47,
+132,4,10:29,45,run,rush,Patriots,1,10,55,58,"{'Patriots': 17, 'Commanders': 14}",3,12
+133,4,9:44,34,pass,complete,Patriots,2,7,58,68,"{'Patriots': 17, 'Commanders': 14}",10,11
+134,4,9:10,42,run,rush,Patriots,1,10,68,72,"{'Patriots': 17, 'Commanders': 14}",4,20
+135,4,8:28,31,pass,complete,Patriots,2,6,72,86,"{'Patriots': 17, 'Commanders': 14}",14,11
+136,4,7:57,36,run,rush,Patriots,1,10,86,91,"{'Patriots': 17, 'Commanders': 14}",5,11
+137,4,7:21,33,pass,complete,Patriots,2,5,91,91,"{'Patriots': 23, 'Commanders': 14}",9,12
+140,4,6:48,33,pass,complete,Commanders,1,10,30,31,"{'Patriots': 24, 'Commanders': 14}",1,10
+141,4,6:15,39,pass,complete,Commanders,2,9,31,38,"{'Patriots': 24, 'Commanders': 14}",7,10
+142,4,5:36,36,run,rush,Commanders,3,2,38,40,"{'Patriots': 24, 'Commanders': 14}",2,22
+143,4,5:00,35,run,rush,Commanders,1,10,40,49,"{'Patriots': 24, 'Commanders': 14}",9,11
+145,4,4:54,7,pass,incomplete,Commanders,2,1,49,49,"{'Patriots': 24, 'Commanders': 14}",0,10
+146,4,4:47,22,pass,complete,Commanders,3,1,49,55,"{'Patriots': 24, 'Commanders': 14}",6,13
+147,4,4:25,18,run,rush,Commanders,1,10,55,59,"{'Patriots': 24, 'Commanders': 14}",4,11
+148,4,4:07,20,pass,complete,Commanders,2,6,59,62,"{'Patriots': 24, 'Commanders': 14}",3,11
+149,4,3:47,6,pass,incomplete,Commanders,3,3,62,62,"{'Patriots': 24, 'Commanders': 14}",0,12
+150,4,3:41,22,pass,complete,Commanders,4,3,62,71,"{'Patriots': 24, 'Commanders': 14}",9,10
+151,4,3:19,23,pass,complete,Commanders,1,10,71,84,"{'Patriots': 24, 'Commanders': 14}",13,11
+152,4,2:56,18,run,rush,Commanders,1,10,84,89,"{'Patriots': 24, 'Commanders': 14}",5,11
+153,4,2:38,8,pass,incomplete,Commanders,2,5,89,89,"{'Patriots': 24, 'Commanders': 14}",0,11
+154,4,2:30,8,pass,incomplete,Commanders,3,5,89,89,"{'Patriots': 24, 'Commanders': 14}",0,11
+155,4,2:22,8,pass,incomplete,Commanders,4,5,89,11,"{'Patriots': 24, 'Commanders': 14}",0,11
+156,4,2:14,38,run,rush,Patriots,1,10,11,14,"{'Patriots': 24, 'Commanders': 14}",3,12
+158,4,2:32,8,penalty,defense_penalty,Patriots,2,7,14,24,"{'Patriots': 24, 'Commanders': 14}",10,
+159,4,2:24,36,run,rush,Patriots,1,10,24,29,"{'Patriots': 24, 'Commanders': 14}",5,12
+161,4,2:30,39,run,rush,Patriots,2,5,29,35,"{'Patriots': 24, 'Commanders': 14}",6,21
+162,4,2:00,40,kneel,kneel,Patriots,1,10,35,34,"{'Patriots': 24, 'Commanders': 14}",-1,
+163,4,1:20,40,kneel,kneel,Patriots,2,11,34,33,"{'Patriots': 24, 'Commanders': 14}",-1,
+164,4,0:40,40,kneel,kneel,Patriots,3,12,33,32,"{'Patriots': 24, 'Commanders': 14}",-1,

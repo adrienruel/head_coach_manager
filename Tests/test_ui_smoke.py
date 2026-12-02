@@ -33,7 +33,7 @@ def load_page(browser, port, query=""):
                         "--virtual-time-budget=8000", "--dump-dom", f"http://localhost:{port}/{query}"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     errors = [line.split("CONSOLE:")[1].strip() for line in r.stderr.splitlines() if "CONSOLE" in line and ("Uncaught" in line or "Error" in line)]
-    main = re.search(r'<main id="main">(.*?)</main>', r.stdout, re.S)
+    main = re.search(r'<main[^>]*id="main"[^>]*>(.*?)</main>', r.stdout, re.S)
     text = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", main.group(1))).strip() if main else ""
     return {"errors": errors, "fatal": '<div id="fatal"' in r.stdout, "text": text, "dom": r.stdout}
 

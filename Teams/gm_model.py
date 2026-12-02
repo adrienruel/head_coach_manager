@@ -59,7 +59,7 @@ def team_philosophy(gm):
     }
 
 
-def firing_probability(wins, games=16):
+def firing_probability(wins, games=17):
     """Probabilité de licenciement d'un GM selon le bilan de la saison (plus patient qu'avec un head coach)."""
     if wins <= 3:
         return 0.55

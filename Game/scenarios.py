@@ -6,6 +6,7 @@ Scénarios : des départs de partie avec une situation et un objectif particulie
   * three_peat : le dernier champion (ou la meilleure équipe), propriétaire exigeant ; objectif : 3 titres de suite ;
   * cap_hell   : une équipe moyenne étranglée par de mauvais contrats (masse salariale au plafond) ; objectif : retrouver de la
                  marge sous le plafond ET se qualifier en playoffs en 3 saisons ;
+  * playoff_race : mi-saison (8 matchs joués) avec une équipe du milieu de tableau ; objectif : se qualifier pour les playoffs ;
   * young_qb   : une équipe faible avec un jeune QB à très fort potentiel sur un petit contrat de 4 ans ; objectif : playoffs en
                  3 saisons en gardant ce QB.
 
@@ -30,6 +31,8 @@ SCENARIOS = {
                                                    "Objectif : 3 titres de suite.", "seasons": 3},
     "cap_hell": {"label": "Cap Hell", "detail": "Une équipe moyenne dont la masse salariale est étranglée par de mauvais contrats. Objectif : "
                                                 "retrouver au moins 8 % du plafond de marge ET aller en playoffs en 3 saisons.", "seasons": 3},
+    "playoff_race": {"label": "Course aux playoffs", "detail": "Mi-saison : 8 matchs sont joués, votre équipe du milieu de tableau doit "
+                                                              "décrocher une place en playoffs. La deadline des échanges approche.", "seasons": 1, "start_week": 8},
     "young_qb": {"label": "Jeune QB", "detail": "Une équipe faible, mais un QB de 22 ans à très fort potentiel sur un petit contrat de 4 ans. "
                                                 "Objectif : aller en playoffs en 3 saisons en gardant ce QB.", "seasons": 3},
 }
@@ -38,7 +41,7 @@ BAD_CONTRACTS = 10
 YOUNG_QB_NOW, YOUNG_QB_CEILING = 76, 95           # note actuelle et potentiel du jeune QB
 RUIN_SHIFT, BOOST_SHIFT, AFFECTED = -9, 6, 22        # décalage des attributs et nombre de joueurs touchés (les mieux notés)
 BACKUP_QB_SHIFT = -14
-START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0}
+START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0, "playoff_race": 65.0}
 EXPECTED = {"three_peat": 13.5}
 
 
@@ -80,6 +83,8 @@ def pick_team(scenario, strengths, champion=None):
         return ranked[len(ranked) // 2]                  # une équipe du milieu de tableau
     if scenario == "young_qb":
         return ranked[len(ranked) // 4]                  # une équipe plutôt faible
+    if scenario == "playoff_race":
+        return ranked[int(len(ranked) * 0.6)]            # une bonne équipe, pas une favorite
     if scenario == "three_peat" and champion in strengths:
         return champion
     return ranked[-1]
@@ -151,6 +156,40 @@ def _young_qb(save, ratings, attributes, wbp):
     return ratings, pid
 
 
+BUILD_VERSION = 3          # à incrémenter quand la construction d'un scénario change : les presets plus anciens sont reconstruits
+
+
+def preset_stale(scenario, presets_module):
+    """Vrai si le preset du scénario a été construit avec une ancienne version (ex. avant le démarrage en pleine saison)."""
+    name = preset_name(scenario)
+    if not presets_module.exists(name):
+        return False
+    try:
+        save = presets_module._read_json(presets_module._path(name, "save.json"))
+    except (OSError, ValueError):
+        return True
+    return save.get("scenario_build") != BUILD_VERSION
+
+
+def grant_top_pick(save):
+    """Reconstruction : l'équipe récupère le tout premier choix du 1er tour (celui du plus mauvais bilan de la saison passée)."""
+    year = int(save["year"])
+    order = pd.read_csv("Draft/draft_order.csv")
+    first = order[(order["Round"] == 1)].sort_values("Pick").iloc[0]["Teams"]
+    mine = save["team"]
+    if first == mine:
+        return
+    dc = pd.read_csv("Rosters/draft_capital.csv")
+    rows = (dc["Year"] == year) & (dc["Round"] == 1)
+    a = rows & (dc["Owner"] == first)
+    b = rows & (dc["Owner"] == mine)
+    dc.loc[a, "Owner"] = mine
+    dc.loc[b, "Owner"] = first
+    dc.to_csv("Rosters/draft_capital.csv", index=False)
+    import Draft.generate_draft_order as generate_draft_order
+    generate_draft_order.main(year=year)
+
+
 def preset_name(scenario):
     return f"scenario_{scenario}"
 
@@ -175,7 +214,7 @@ def apply(save, scenario, progress=lambda m: None):
     elif scenario == "young_qb":
         ratings, qb = _young_qb(save, ratings, attributes, wbp)
         save["scenario"]["qb_id"] = qb
-    if scenario in ("cap_hell", "young_qb"):
+    if scenario in ("cap_hell", "young_qb", "playoff_race"):
         pass
     elif scenario == "qb_out":                   # un remplaçant très faible derrière la star
         qbs = mine[mine["position"] == "QB"].sort_values("grade", ascending=False)
@@ -208,7 +247,7 @@ def after_season(save, entry):
     sc["seasons_left"] -= 1
     if sc["id"] == "three_peat":
         sc["done"] = "won" if sc["titles"] >= 3 else ("lost" if stage != "Champion" else None)
-    elif sc["id"] in ("rebuild", "qb_out"):
+    elif sc["id"] in ("rebuild", "qb_out", "playoff_race"):
         sc["done"] = "won" if sc["playoffs"] >= 1 else ("lost" if sc["seasons_left"] <= 0 else None)
     elif sc["id"] == "cap_hell":
         space = _cap_space_ratio(save)

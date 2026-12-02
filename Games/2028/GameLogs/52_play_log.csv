@@ -1,107 +1,134 @@
 play_id,quarter,time,time_elapsed,play_type,result,offense,down,distance,start_field_position,end_field_position,score,yards_gained,personnel
-1,1,15:00,38,pass,Pass Complete,Steelers,2,4,25,31,"{'Steelers': 0, 'Ravens': 0}",6,11
-2,1,14:22,48,pass,Pass Complete,Steelers,1,10,31,38,"{'Steelers': 0, 'Ravens': 0}",7,11
-3,1,13:34,49,pass,Pass Complete,Steelers,1,10,38,50,"{'Steelers': 0, 'Ravens': 0}",12,10
-4,1,12:45,32,run,Run,Steelers,2,5,50,55,"{'Steelers': 0, 'Ravens': 0}",5,11
-5,1,12:13,45,pass,Pass Complete (Big Play),Steelers,1,10,55,88,"{'Steelers': 0, 'Ravens': 0}",33,11
-6,1,11:28,48,pass,Sack,Steelers,2,13,88,85,"{'Steelers': 0, 'Ravens': 0}",-3,11
-7,1,10:40,36,pass,Pass Complete,Steelers,3,4,85,94,"{'Steelers': 0, 'Ravens': 0}",9,11
-8,1,10:04,47,pass,Pass Complete,Steelers,1,10,94,25,"{'Steelers': 7, 'Ravens': 0}",11,11
-9,1,09:17,7,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Steelers': 7, 'Ravens': 0}",0,10
-10,1,09:10,37,run,Run,Ravens,3,6,25,29,"{'Steelers': 7, 'Ravens': 0}",4,11
-11,1,08:33,44,pass,Pass Complete,Ravens,1,10,29,41,"{'Steelers': 7, 'Ravens': 0}",12,12
-12,1,07:49,5,pass,Pass Incomplete,Ravens,2,10,41,41,"{'Steelers': 7, 'Ravens': 0}",0,11
-13,1,07:44,47,pass,Pass Complete,Ravens,3,10,41,41,"{'Steelers': 7, 'Ravens': 0}",0,11
-14,1,06:57,50,pass,Pass Complete,Ravens,4,2,41,49,"{'Steelers': 7, 'Ravens': 0}",8,11
-15,1,06:07,34,run,Run,Ravens,1,10,49,59,"{'Steelers': 7, 'Ravens': 0}",10,22
-16,1,05:33,41,pass,Pass Complete,Ravens,2,2,59,67,"{'Steelers': 7, 'Ravens': 0}",8,10
-17,1,04:52,37,pass,Pass Complete,Ravens,1,10,67,82,"{'Steelers': 7, 'Ravens': 0}",15,11
-18,1,04:15,38,run,Run,Ravens,2,5,82,87,"{'Steelers': 7, 'Ravens': 0}",5,11
-19,1,03:37,9,pass,Penalty (Offense),Ravens,2,15,87,77,"{'Steelers': 7, 'Ravens': 0}",-10,11
-20,1,03:28,41,run,Run,Ravens,3,14,77,78,"{'Steelers': 7, 'Ravens': 0}",1,10
-21,1,02:47,7,pass,Pass Incomplete,Ravens,4,14,78,78,"{'Steelers': 7, 'Ravens': 0}",0,11
-22,1,02:40,7,kick,Field Goal Good,Ravens,1,10,78,25,"{'Steelers': 7, 'Ravens': 3}",0,11
-23,1,02:33,50,pass,Pass Complete (Big Play),Steelers,1,10,25,63,"{'Steelers': 7, 'Ravens': 3}",38,11
-24,1,01:43,5,pass,Penalty (Defense),Steelers,1,5,63,68,"{'Steelers': 7, 'Ravens': 3}",5,10
-25,1,01:38,47,pass,Pass Complete,Steelers,1,10,68,74,"{'Steelers': 7, 'Ravens': 3}",6,11
-26,1,00:51,43,run,Run,Steelers,2,4,74,80,"{'Steelers': 7, 'Ravens': 3}",6,10
-27,1,00:08,52,pass,Pass Complete,Steelers,1,10,80,88,"{'Steelers': 7, 'Ravens': 3}",8,12
-28,2,15:00,36,pass,Pass Complete,Steelers,1,10,88,25,"{'Steelers': 14, 'Ravens': 3}",14,11
-29,2,14:24,7,pass,Pass Incomplete,Ravens,2,10,25,25,"{'Steelers': 14, 'Ravens': 3}",0,10
-30,2,14:17,47,pass,Pass Complete,Ravens,1,10,25,35,"{'Steelers': 14, 'Ravens': 3}",10,11
-31,2,13:30,31,run,Run,Ravens,2,7,35,38,"{'Steelers': 14, 'Ravens': 3}",3,11
-32,2,12:59,47,pass,Pass Intercepted,Ravens,1,10,38,62,"{'Steelers': 14, 'Ravens': 3}",0,12
-33,2,12:12,39,run,Run,Steelers,1,10,62,75,"{'Steelers': 14, 'Ravens': 3}",13,10
-34,2,11:33,44,pass,Pass Complete,Steelers,1,10,75,88,"{'Steelers': 14, 'Ravens': 3}",13,11
-35,2,10:49,44,run,Run,Steelers,2,3,88,95,"{'Steelers': 14, 'Ravens': 3}",7,11
-36,2,10:05,9,pass,Pass Incomplete,Steelers,3,3,95,95,"{'Steelers': 14, 'Ravens': 3}",0,11
-37,2,09:56,45,run,Run,Steelers,1,10,95,25,"{'Steelers': 21, 'Ravens': 3}",12,22
-38,2,09:11,52,pass,Pass Complete,Ravens,1,10,25,45,"{'Steelers': 21, 'Ravens': 3}",20,11
-39,2,08:19,53,pass,Pass Intercepted,Ravens,1,10,45,55,"{'Steelers': 21, 'Ravens': 3}",0,10
-40,2,07:26,7,pass,Pass Incomplete,Steelers,2,10,55,55,"{'Steelers': 21, 'Ravens': 3}",0,11
-41,2,07:19,7,pass,Pass Incomplete,Steelers,3,10,55,55,"{'Steelers': 21, 'Ravens': 3}",0,11
-42,2,07:12,40,run,Run,Steelers,4,6,55,59,"{'Steelers': 21, 'Ravens': 3}",4,11
-43,2,06:32,5,kick,Field Goal Good,Steelers,1,10,59,25,"{'Steelers': 24, 'Ravens': 3}",0,12
-44,2,06:27,41,run,Run,Ravens,2,2,25,33,"{'Steelers': 24, 'Ravens': 3}",8,11
-45,2,05:46,5,pass,Pass Incomplete,Ravens,3,2,33,33,"{'Steelers': 24, 'Ravens': 3}",0,11
-46,2,05:41,51,pass,Pass Complete,Ravens,1,10,33,48,"{'Steelers': 24, 'Ravens': 3}",15,12
-47,2,04:50,31,run,Run,Ravens,2,4,48,54,"{'Steelers': 24, 'Ravens': 3}",6,11
-48,2,04:19,38,run,Run,Ravens,1,10,54,61,"{'Steelers': 24, 'Ravens': 3}",7,11
-49,2,03:41,33,run,Run,Ravens,2,4,61,67,"{'Steelers': 24, 'Ravens': 3}",6,11
-50,2,03:08,49,pass,Pass Intercepted,Ravens,1,10,67,33,"{'Steelers': 24, 'Ravens': 3}",0,11
-51,2,02:19,49,pass,Pass Complete (Big Play),Steelers,1,10,33,78,"{'Steelers': 24, 'Ravens': 3}",45,10
-52,2,01:30,47,pass,Pass Complete,Steelers,2,4,78,84,"{'Steelers': 24, 'Ravens': 3}",6,10
-53,2,00:43,8,pass,Pass Incomplete,Steelers,3,4,84,84,"{'Steelers': 24, 'Ravens': 3}",0,11
-54,2,00:35,9,pass,Pass Incomplete,Steelers,4,4,84,84,"{'Steelers': 24, 'Ravens': 3}",0,11
-55,2,00:26,9,kick,Field Goal Good,Steelers,1,10,84,25,"{'Steelers': 27, 'Ravens': 3}",0,12
-56,2,00:17,44,run,Run,Ravens,2,6,25,29,"{'Steelers': 27, 'Ravens': 3}",4,10
-57,3,15:00,50,pass,Pass Complete,Ravens,1,10,29,36,"{'Steelers': 27, 'Ravens': 3}",7,11
-58,3,14:10,46,pass,Pass Complete,Ravens,2,2,36,44,"{'Steelers': 27, 'Ravens': 3}",8,11
-59,3,13:24,50,run,Run,Ravens,1,10,44,54,"{'Steelers': 27, 'Ravens': 3}",10,22
-60,3,12:34,45,pass,Pass Complete (Big Play),Ravens,1,10,54,98,"{'Steelers': 27, 'Ravens': 3}",44,11
-61,3,11:49,7,pass,Pass Incomplete,Ravens,2,10,98,98,"{'Steelers': 27, 'Ravens': 3}",0,11
-62,3,11:42,7,pass,Penalty (Offense),Ravens,2,20,98,88,"{'Steelers': 27, 'Ravens': 3}",-10,10
-63,3,11:35,47,run,Run,Ravens,3,9,88,99,"{'Steelers': 27, 'Ravens': 3}",11,11
-64,3,10:48,44,run,Run,Ravens,1,10,99,25,"{'Steelers': 27, 'Ravens': 10}",4,11
-65,3,10:04,45,pass,Pass Intercepted,Steelers,1,10,25,75,"{'Steelers': 27, 'Ravens': 10}",0,11
-66,3,09:19,48,pass,Pass Complete,Ravens,2,6,75,79,"{'Steelers': 27, 'Ravens': 10}",4,11
-67,3,08:31,54,pass,Pass Complete,Ravens,3,6,79,79,"{'Steelers': 27, 'Ravens': 10}",0,12
-68,3,07:37,50,run,Run,Ravens,4,6,79,79,"{'Steelers': 27, 'Ravens': 10}",0,11
-69,3,06:47,9,kick,Field Goal Good,Ravens,1,10,79,25,"{'Steelers': 27, 'Ravens': 13}",0,11
-70,3,06:38,49,pass,Pass Complete,Steelers,2,2,25,33,"{'Steelers': 27, 'Ravens': 13}",8,11
-71,3,05:49,37,run,Run,Steelers,3,1,33,34,"{'Steelers': 27, 'Ravens': 13}",1,12
-72,3,05:12,44,run,Run,Steelers,1,10,34,36,"{'Steelers': 27, 'Ravens': 13}",2,11
-73,3,04:28,51,pass,Pass Complete,Steelers,2,4,36,42,"{'Steelers': 27, 'Ravens': 13}",6,11
-74,3,03:37,42,pass,Pass Complete (Big Play),Steelers,1,10,42,89,"{'Steelers': 27, 'Ravens': 13}",47,11
-75,3,02:55,43,pass,Pass Complete,Steelers,1,10,89,25,"{'Steelers': 34, 'Ravens': 13}",17,10
-76,3,02:12,39,pass,Pass Complete,Ravens,2,1,25,34,"{'Steelers': 34, 'Ravens': 13}",9,11
-77,3,01:33,34,run,Run,Ravens,1,10,34,42,"{'Steelers': 34, 'Ravens': 13}",8,22
-78,3,00:59,41,pass,Pass Complete,Ravens,2,1,42,51,"{'Steelers': 34, 'Ravens': 13}",9,11
-79,3,00:18,48,run,Penalty (Defense),Ravens,2,1,51,56,"{'Steelers': 34, 'Ravens': 13}",5,12
-80,4,15:00,36,pass,Pass Complete (Big Play),Ravens,1,10,56,89,"{'Steelers': 34, 'Ravens': 13}",33,11
-81,4,14:24,6,pass,Penalty (Offense),Ravens,1,20,89,79,"{'Steelers': 34, 'Ravens': 13}",-10,11
-82,4,14:18,51,pass,Pass Complete,Ravens,2,12,79,87,"{'Steelers': 34, 'Ravens': 13}",8,10
-83,4,13:27,42,run,Run,Ravens,3,10,87,89,"{'Steelers': 34, 'Ravens': 13}",2,11
-84,4,12:45,7,pass,Pass Incomplete,Ravens,4,10,89,89,"{'Steelers': 34, 'Ravens': 13}",0,11
-85,4,12:38,6,kick,Field Goal Good,Ravens,1,10,89,25,"{'Steelers': 34, 'Ravens': 16}",0,10
-86,4,12:32,10,pass,Pass Incomplete,Steelers,2,10,25,25,"{'Steelers': 34, 'Ravens': 16}",0,10
-87,4,12:22,37,run,Run,Steelers,3,3,25,32,"{'Steelers': 34, 'Ravens': 16}",7,11
-88,4,11:45,45,run,Run,Steelers,1,10,32,44,"{'Steelers': 34, 'Ravens': 16}",12,12
-89,4,11:00,42,run,Run,Steelers,2,6,44,48,"{'Steelers': 34, 'Ravens': 16}",4,10
-90,4,10:18,6,pass,Pass Incomplete,Steelers,3,6,48,48,"{'Steelers': 34, 'Ravens': 16}",0,11
-91,4,10:12,54,pass,Pass Complete,Steelers,1,10,48,60,"{'Steelers': 34, 'Ravens': 16}",12,11
-92,4,09:18,44,run,Run,Steelers,2,9,60,61,"{'Steelers': 34, 'Ravens': 16}",1,10
-93,4,08:34,7,pass,Penalty (Defense),Steelers,2,4,61,66,"{'Steelers': 34, 'Ravens': 16}",5,11
-94,4,08:27,45,pass,Pass Complete (Big Play),Steelers,1,10,66,92,"{'Steelers': 34, 'Ravens': 16}",26,12
-95,4,07:42,36,run,Run,Steelers,2,3,92,99,"{'Steelers': 34, 'Ravens': 16}",7,11
-96,4,07:06,33,run,Run,Steelers,1,10,99,25,"{'Steelers': 41, 'Ravens': 16}",7,11
-97,4,06:33,35,run,Run,Ravens,2,6,25,29,"{'Steelers': 41, 'Ravens': 16}",4,11
-98,4,05:58,43,pass,Pass Complete,Ravens,1,10,29,40,"{'Steelers': 41, 'Ravens': 16}",11,11
-99,4,05:15,47,pass,Pass Complete,Ravens,2,10,40,40,"{'Steelers': 41, 'Ravens': 16}",0,10
-100,4,04:28,40,pass,Pass Complete,Ravens,1,10,40,56,"{'Steelers': 41, 'Ravens': 16}",16,10
-101,4,03:48,47,run,Run,Ravens,2,7,56,59,"{'Steelers': 41, 'Ravens': 16}",3,11
-102,4,03:01,33,run,Run,Ravens,3,7,59,59,"{'Steelers': 41, 'Ravens': 16}",0,11
-103,4,02:28,54,pass,Pass Complete,Ravens,1,10,59,68,"{'Steelers': 41, 'Ravens': 16}",9,11
-104,4,01:34,35,pass,Pass Complete,Ravens,2,6,68,72,"{'Steelers': 41, 'Ravens': 16}",4,11
-105,4,00:59,38,pass,Pass Intercepted,Ravens,1,10,72,28,"{'Steelers': 41, 'Ravens': 16}",0,11
-106,4,00:21,51,pass,Pass Complete (Big Play),Steelers,1,10,28,53,"{'Steelers': 41, 'Ravens': 16}",25,11
+2,1,15:00,40,run,rush,Broncos,1,10,28,36,"{'Titans': 0, 'Broncos': 0}",8,11
+3,1,14:20,45,run,rush,Broncos,2,2,36,46,"{'Titans': 0, 'Broncos': 0}",10,12
+4,1,13:35,37,pass,sack,Broncos,1,10,46,41,"{'Titans': 0, 'Broncos': 0}",-5,11
+5,1,12:58,36,run,rush,Broncos,2,15,41,50,"{'Titans': 0, 'Broncos': 0}",9,12
+6,1,12:22,40,run,rush,Broncos,3,6,50,56,"{'Titans': 0, 'Broncos': 0}",6,12
+7,1,11:42,8,pass,incomplete,Broncos,1,10,56,56,"{'Titans': 0, 'Broncos': 0}",0,11
+8,1,11:34,34,pass,complete,Broncos,2,10,56,63,"{'Titans': 0, 'Broncos': 0}",7,11
+9,1,11:00,34,run,rush,Broncos,3,3,63,65,"{'Titans': 0, 'Broncos': 0}",2,12
+10,1,10:26,44,run,rush,Broncos,4,1,65,38,"{'Titans': 0, 'Broncos': 0}",-3,22
+11,1,9:42,6,run,rush,Titans,1,10,38,36,"{'Titans': 0, 'Broncos': 0}",-2,11
+12,1,9:36,8,run,rush,Titans,2,12,36,42,"{'Titans': 0, 'Broncos': 0}",6,12
+13,1,9:28,37,pass,complete,Titans,3,6,42,67,"{'Titans': 0, 'Broncos': 0}",25,11
+14,1,8:51,38,run,rush,Titans,1,10,67,74,"{'Titans': 0, 'Broncos': 0}",7,11
+15,1,8:13,33,run,rush,Titans,2,3,74,79,"{'Titans': 0, 'Broncos': 0}",5,12
+16,1,7:40,37,pass,complete,Titans,1,10,79,97,"{'Titans': 0, 'Broncos': 0}",18,11
+17,1,7:03,33,run,rush,Titans,1,3,97,98,"{'Titans': 0, 'Broncos': 0}",1,11
+18,1,6:30,38,run,scramble,Titans,2,2,98,98,"{'Titans': 6, 'Broncos': 0}",2,21
+21,1,5:52,43,run,rush,Broncos,1,10,22,25,"{'Titans': 7, 'Broncos': 0}",3,11
+22,1,5:09,41,pass,complete,Broncos,2,7,25,52,"{'Titans': 7, 'Broncos': 0}",27,11
+23,1,4:28,7,penalty,offense_penalty,Broncos,1,10,52,47,"{'Titans': 7, 'Broncos': 0}",-5,
+24,1,4:21,38,run,rush,Broncos,1,15,47,47,"{'Titans': 7, 'Broncos': 0}",0,22
+25,1,3:43,51,run,rush,Broncos,2,15,47,49,"{'Titans': 7, 'Broncos': 0}",2,22
+26,1,2:52,30,pass,complete,Broncos,3,13,49,72,"{'Titans': 7, 'Broncos': 0}",23,12
+27,1,2:22,40,pass,complete,Broncos,1,10,72,83,"{'Titans': 7, 'Broncos': 0}",11,11
+28,1,1:42,37,pass,complete,Broncos,1,10,83,97,"{'Titans': 7, 'Broncos': 0}",14,10
+29,1,1:05,34,pass,complete,Broncos,1,3,97,97,"{'Titans': 7, 'Broncos': 6}",3,11
+32,1,0:31,42,run,rush,Titans,1,10,26,46,"{'Titans': 7, 'Broncos': 7}",20,11
+33,2,15:00,37,pass,interception,Titans,1,10,46,42,"{'Titans': 7, 'Broncos': 7}",11,10
+34,2,14:23,41,run,rush,Broncos,1,10,42,45,"{'Titans': 7, 'Broncos': 7}",3,22
+35,2,13:42,43,run,rush,Broncos,2,7,45,50,"{'Titans': 7, 'Broncos': 7}",5,11
+37,2,12:59,40,pass,complete,Broncos,3,2,50,80,"{'Titans': 7, 'Broncos': 7}",30,11
+38,2,12:19,40,run,rush,Broncos,1,10,80,79,"{'Titans': 7, 'Broncos': 7}",-1,11
+39,2,11:39,35,run,rush,Broncos,2,11,79,78,"{'Titans': 7, 'Broncos': 7}",-1,11
+40,2,11:04,40,pass,complete,Broncos,3,12,78,93,"{'Titans': 7, 'Broncos': 7}",15,11
+41,2,10:24,5,run,rush,Broncos,1,7,93,94,"{'Titans': 7, 'Broncos': 7}",1,21
+42,2,10:19,41,run,rush,Broncos,2,6,94,99,"{'Titans': 7, 'Broncos': 7}",5,12
+43,2,9:38,33,pass,complete,Broncos,3,1,99,99,"{'Titans': 7, 'Broncos': 13}",1,10
+46,2,9:05,42,pass,complete,Titans,1,10,30,39,"{'Titans': 7, 'Broncos': 14}",9,20
+47,2,8:23,7,pass,incomplete,Titans,2,1,39,39,"{'Titans': 7, 'Broncos': 14}",0,11
+48,2,8:16,32,run,rush,Titans,3,1,39,48,"{'Titans': 7, 'Broncos': 14}",9,12
+49,2,7:44,38,pass,complete,Titans,1,10,48,52,"{'Titans': 7, 'Broncos': 14}",4,11
+50,2,7:06,8,pass,incomplete,Titans,2,6,52,52,"{'Titans': 7, 'Broncos': 14}",0,11
+51,2,6:58,42,run,rush,Titans,3,6,52,64,"{'Titans': 7, 'Broncos': 14}",12,20
+52,2,6:16,34,pass,complete,Titans,1,10,64,68,"{'Titans': 7, 'Broncos': 14}",4,11
+53,2,5:42,8,pass,incomplete,Titans,2,6,68,68,"{'Titans': 7, 'Broncos': 14}",0,11
+54,2,5:34,48,run,rush,Titans,3,6,68,75,"{'Titans': 7, 'Broncos': 14}",7,21
+55,2,4:46,8,run,rush,Titans,1,10,75,75,"{'Titans': 7, 'Broncos': 14}",0,21
+56,2,4:38,8,pass,incomplete,Titans,2,10,75,75,"{'Titans': 7, 'Broncos': 14}",0,11
+57,2,4:30,39,run,rush,Titans,3,10,75,78,"{'Titans': 7, 'Broncos': 14}",3,21
+58,2,3:51,5,kick,good,Titans,4,7,78,78,"{'Titans': 10, 'Broncos': 14}",39,
+60,2,3:46,35,pass,complete,Broncos,1,10,30,38,"{'Titans': 10, 'Broncos': 14}",8,10
+61,2,3:11,37,run,rush,Broncos,2,2,38,44,"{'Titans': 10, 'Broncos': 14}",6,21
+62,2,2:34,10,penalty,offense_penalty,Broncos,1,10,44,34,"{'Titans': 10, 'Broncos': 14}",-10,
+63,2,2:24,6,pass,incomplete,Broncos,1,20,34,34,"{'Titans': 10, 'Broncos': 14}",0,12
+64,2,2:18,8,run,rush,Broncos,2,20,34,36,"{'Titans': 10, 'Broncos': 14}",2,20
+65,2,2:10,8,pass,complete,Broncos,3,18,36,45,"{'Titans': 10, 'Broncos': 14}",9,11
+66,2,2:02,10,punt,downed,Broncos,4,9,45,22,"{'Titans': 10, 'Broncos': 14}",46,
+67,2,2:00,41,run,rush,Titans,1,10,22,23,"{'Titans': 10, 'Broncos': 14}",1,21
+69,2,1:54,16,pass,complete,Titans,2,9,23,42,"{'Titans': 10, 'Broncos': 14}",19,11
+70,2,1:38,7,pass,incomplete,Titans,1,10,42,42,"{'Titans': 10, 'Broncos': 14}",0,11
+71,2,1:31,15,penalty,defense_penalty,Titans,2,10,42,52,"{'Titans': 10, 'Broncos': 14}",10,
+72,2,1:16,8,pass,incomplete,Titans,1,10,52,52,"{'Titans': 10, 'Broncos': 14}",0,10
+73,2,1:08,5,pass,incomplete,Titans,2,10,52,52,"{'Titans': 10, 'Broncos': 14}",0,11
+74,2,1:03,8,pass,incomplete,Titans,3,10,52,52,"{'Titans': 10, 'Broncos': 14}",0,10
+75,2,0:55,10,punt,touchback,Titans,4,10,52,20,"{'Titans': 10, 'Broncos': 14}",58,
+76,2,0:45,39,pass,complete,Broncos,1,10,20,27,"{'Titans': 10, 'Broncos': 14}",7,11
+78,2,0:39,44,run,scramble,Broncos,2,3,27,34,"{'Titans': 10, 'Broncos': 14}",7,12
+80,3,15:00,44,run,rush,Titans,1,10,20,20,"{'Titans': 10, 'Broncos': 14}",0,12
+81,3,14:16,8,pass,incomplete,Titans,2,10,20,20,"{'Titans': 10, 'Broncos': 14}",0,11
+82,3,14:08,32,pass,complete,Titans,3,10,20,30,"{'Titans': 10, 'Broncos': 14}",10,11
+84,3,13:36,40,run,rush,Titans,1,10,30,32,"{'Titans': 10, 'Broncos': 14}",2,11
+85,3,12:56,37,pass,complete,Titans,2,8,32,40,"{'Titans': 10, 'Broncos': 14}",8,11
+86,3,12:19,34,pass,complete,Titans,1,10,40,65,"{'Titans': 10, 'Broncos': 14}",25,12
+87,3,11:45,39,run,rush,Titans,1,10,65,66,"{'Titans': 10, 'Broncos': 14}",1,21
+88,3,11:06,5,pass,incomplete,Titans,2,9,66,66,"{'Titans': 10, 'Broncos': 14}",0,21
+89,3,11:01,27,pass,complete,Titans,3,9,66,70,"{'Titans': 10, 'Broncos': 14}",4,11
+90,3,10:34,5,kick,missed,Titans,4,5,70,37,"{'Titans': 10, 'Broncos': 14}",47,
+91,3,10:29,15,penalty,offense_penalty,Broncos,1,10,37,27,"{'Titans': 10, 'Broncos': 14}",-10,
+92,3,10:14,35,pass,complete,Broncos,1,20,27,39,"{'Titans': 10, 'Broncos': 14}",12,10
+93,3,9:39,8,pass,incomplete,Broncos,2,8,39,39,"{'Titans': 10, 'Broncos': 14}",0,11
+94,3,9:31,36,pass,complete,Broncos,3,8,39,57,"{'Titans': 10, 'Broncos': 14}",18,10
+95,3,8:55,44,run,rush,Broncos,1,10,57,60,"{'Titans': 10, 'Broncos': 14}",3,21
+96,3,8:11,5,pass,incomplete,Broncos,2,7,60,60,"{'Titans': 10, 'Broncos': 14}",0,11
+97,3,8:06,38,pass,complete,Broncos,3,7,60,68,"{'Titans': 10, 'Broncos': 14}",8,12
+98,3,7:28,35,pass,complete,Broncos,1,10,68,76,"{'Titans': 10, 'Broncos': 14}",8,11
+99,3,6:53,42,run,rush,Broncos,2,2,76,76,"{'Titans': 10, 'Broncos': 14}",0,21
+100,3,6:11,39,run,rush,Broncos,3,2,76,76,"{'Titans': 10, 'Broncos': 14}",0,13
+101,3,5:32,5,run,rush,Broncos,4,2,76,83,"{'Titans': 10, 'Broncos': 14}",7,22
+102,3,5:27,38,run,rush,Broncos,1,10,83,88,"{'Titans': 10, 'Broncos': 14}",5,10
+103,3,4:49,24,pass,complete,Broncos,2,5,88,88,"{'Titans': 10, 'Broncos': 14}",0,11
+104,3,4:25,40,pass,complete,Broncos,3,5,88,88,"{'Titans': 10, 'Broncos': 20}",12,11
+107,3,3:45,42,run,rush,Titans,1,10,30,33,"{'Titans': 10, 'Broncos': 21}",3,12
+108,3,3:03,7,pass,incomplete,Titans,2,7,33,33,"{'Titans': 10, 'Broncos': 21}",0,10
+109,3,2:56,7,penalty,defense_penalty,Titans,3,7,33,38,"{'Titans': 10, 'Broncos': 21}",5,
+110,3,2:49,36,run,scramble,Titans,3,2,38,39,"{'Titans': 10, 'Broncos': 21}",1,11
+112,3,2:13,10,punt,downed,Titans,4,1,39,14,"{'Titans': 10, 'Broncos': 21}",53,
+113,3,2:03,41,run,rush,Broncos,1,10,14,22,"{'Titans': 10, 'Broncos': 21}",8,11
+114,3,1:22,41,run,rush,Broncos,2,2,22,28,"{'Titans': 10, 'Broncos': 21}",6,13
+115,3,0:41,46,run,rush,Broncos,1,10,28,33,"{'Titans': 10, 'Broncos': 21}",5,21
+116,4,15:00,6,penalty,offense_penalty,Broncos,2,5,33,28,"{'Titans': 10, 'Broncos': 21}",-5,
+117,4,14:54,39,run,rush,Broncos,2,10,28,30,"{'Titans': 10, 'Broncos': 21}",2,21
+118,4,14:15,30,pass,complete,Broncos,3,8,30,45,"{'Titans': 10, 'Broncos': 21}",15,11
+119,4,13:45,39,run,rush,Broncos,1,10,45,52,"{'Titans': 10, 'Broncos': 21}",7,11
+120,4,13:06,36,run,rush,Broncos,2,3,52,60,"{'Titans': 10, 'Broncos': 21}",8,10
+121,4,12:30,28,pass,complete,Broncos,1,10,60,68,"{'Titans': 10, 'Broncos': 21}",8,11
+122,4,12:02,35,run,rush,Broncos,2,2,68,67,"{'Titans': 10, 'Broncos': 21}",-1,22
+123,4,11:27,33,pass,complete,Broncos,3,3,67,69,"{'Titans': 10, 'Broncos': 21}",2,10
+124,4,10:54,41,pass,complete,Broncos,4,1,69,31,"{'Titans': 10, 'Broncos': 21}",0,10
+125,4,10:13,41,run,rush,Titans,1,10,31,34,"{'Titans': 10, 'Broncos': 21}",3,12
+126,4,9:32,6,penalty,defense_penalty,Titans,2,7,34,44,"{'Titans': 10, 'Broncos': 21}",10,
+127,4,9:26,36,run,scramble,Titans,1,10,44,45,"{'Titans': 10, 'Broncos': 21}",1,11
+128,4,8:50,43,pass,complete,Titans,2,9,45,57,"{'Titans': 10, 'Broncos': 21}",12,11
+129,4,8:07,42,run,rush,Titans,1,10,57,55,"{'Titans': 10, 'Broncos': 21}",-2,12
+130,4,7:25,38,pass,complete,Titans,2,12,55,69,"{'Titans': 10, 'Broncos': 21}",14,11
+131,4,6:47,37,run,rush,Titans,1,10,69,75,"{'Titans': 10, 'Broncos': 21}",6,20
+132,4,6:10,5,pass,incomplete,Titans,2,4,75,75,"{'Titans': 10, 'Broncos': 21}",0,11
+133,4,6:05,28,pass,complete,Titans,3,4,75,79,"{'Titans': 10, 'Broncos': 21}",4,11
+134,4,5:37,5,pass,incomplete,Titans,1,10,79,79,"{'Titans': 10, 'Broncos': 21}",0,11
+135,4,5:32,6,pass,incomplete,Titans,2,10,79,79,"{'Titans': 10, 'Broncos': 21}",0,10
+136,4,5:26,6,pass,incomplete,Titans,3,10,79,79,"{'Titans': 10, 'Broncos': 21}",0,11
+137,4,5:20,8,pass,complete,Titans,4,10,79,20,"{'Titans': 10, 'Broncos': 21}",1,10
+138,4,5:12,35,run,rush,Broncos,1,10,20,26,"{'Titans': 10, 'Broncos': 21}",6,21
+140,4,5:06,38,run,rush,Broncos,2,4,26,33,"{'Titans': 10, 'Broncos': 21}",7,22
+142,4,5:00,36,run,rush,Broncos,1,10,33,34,"{'Titans': 10, 'Broncos': 21}",1,22
+144,4,4:54,40,run,rush,Broncos,2,9,34,39,"{'Titans': 10, 'Broncos': 21}",5,12
+145,4,4:14,48,run,rush,Broncos,3,4,39,46,"{'Titans': 10, 'Broncos': 21}",7,21
+146,4,3:26,42,run,rush,Broncos,1,10,46,52,"{'Titans': 10, 'Broncos': 21}",6,21
+147,4,2:44,29,pass,complete,Broncos,2,4,52,62,"{'Titans': 10, 'Broncos': 21}",10,12
+148,4,2:15,40,run,rush,Broncos,1,10,62,63,"{'Titans': 10, 'Broncos': 21}",1,12
+149,4,2:00,5,pass,incomplete,Broncos,2,9,63,63,"{'Titans': 10, 'Broncos': 21}",0,11
+150,4,1:55,36,pass,complete,Broncos,3,9,63,75,"{'Titans': 10, 'Broncos': 21}",12,11
+151,4,1:19,40,kneel,kneel,Broncos,1,10,75,74,"{'Titans': 10, 'Broncos': 21}",-1,
+152,4,0:39,40,kneel,kneel,Broncos,2,11,74,73,"{'Titans': 10, 'Broncos': 21}",-1,

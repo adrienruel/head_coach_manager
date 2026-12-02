@@ -1,0 +1,167 @@
+# TODO — MATCH ENGINE
+
+## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)
+- Matchups individuels : chaque rusher affronte son bloqueur (pression si un duel est perdu à temps, sack crédité au rusher vainqueur, RB / TE
+  qui ramassent un blitzeur avec blitz_beater), point d'attaque des courses (bloqueur contre défenseur de son gap, bloqueur battu = perte),
+  défenseur de zone responsable du receveur ; les duels clés sont dans PlayEvent.matchups["duels"] et la liste des joueurs sur le terrain dans
+  PlayEvent.on_field (pour la 2D / 3D).
+- Rotations, fatigue, blessures en match : énergie par joueur (baisse selon le poste et l'endurance, remonte sur le banc), repos / retour des
+  titulaires, rotation de la ligne défensive selon la probabilité de passe estimée (rushers à la passe), RB selon la situation, remplaçants à
+  tous les postes quand un joueur se blesse (~0,55 blessure par équipe et par match) ; les blessures du match alimentent les blessures de
+  la saison (Game/player_status.week_update(game_injuries=...)).
+- Playbooks enrichis : formations (sous le centre / shotgun / pistol), courses draw / counter / QB sneak, passes écran / hitch / out / flood /
+  corner / play action (post, boot), Cover 6 et 2-Man, press coverage, schémas des coordinateurs (FootballEngine/schemes.py : concepts,
+  formations, personnels, couvertures favorites, jeux « signature » +1,2 pt).
+- Coachs : coachs de poste (teaching / cohésion = bonus d'attributs de leur groupe, QB coach = lecture de la défense), coordinateur des équipes
+  spéciales (field goals, dégagements), tempo (rythme), discipline (pénalités), ajustements de mi-temps (la défense cible ce que l'attaque a le
+  plus fait, l'attaque cible la famille de couverture la plus vue : bonus selon gameplanning / play_calling).
+- Tendances et scouting : tendances de la saison (Games/<année>/tendencies.json, mises à jour chaque semaine) qui servent de scouting préalable
+  aux IA (poids selon le coordinateur) ; rapport de scouting avec maillons faibles en couverture, sack leaders, bloqueurs souvent battus, part de press.
+
+## ÉTAT (Phase 1 livrée dans FootballEngine/, voir FootballEngine/__init__.py)
+- Fait : playbook off/déf (personnels, run plays, concepts de passe extensibles, couvertures, blitz), résolution par matchups, QB reads
+  (lecture de la couverture, progression de cibles, pression / sack / scramble / throw away), tags off/déf (2e tag plus risqué),
+  IA de défense qui devine sans connaître le jeu (personnel vu + situation + tendances), gestion de match (downs, temps, 4e essai,
+  2 points, prolongations, kneel), événements JSON, renderer texte, simulation de milliers de matchs (python -m FootballEngine.balance 1500)
+  avec cibles NFL et sensibilité aux attributs. Texte d'un match : python -m FootballEngine.render_text Patriots Chiefs 3.
+- Branchement au jeu : FOOTBALL_ENGINE=new (ancien moteur par défaut) ; même fichiers de journal / stats + <id>_events.json.
+- Ajouté en fin de v1 : tags de zone précise (cover_2/3/4_beater : bonus fort si exact, petit bonus si autre zone, malus sinon) + blitz_beater
+  (protection renforcée : moins de pression, surtout contre le blitz, mais 2 lectures max), contrôleurs d'appels (Game(controllers=...) ;
+  mode console : python -m FootballEngine.play Patriots Chiefs --user Patriots), scouting report (FootballEngine/scouting.py, onglet Scouting :
+  attaque / défense / tendances par situation / points clés ; détail défensif seulement avec le nouveau moteur), choix du moteur dans l'onglet
+  Saison (sauvegardé dans save.json : match_engine), python -m Game.make_save 6 Patriots "nom" new, sensibilité des unités défensives.
+- Temps morts (3 par mi-temps, 2 en prolongation ; IA de fin de mi-temps / de match, contrôleur via timeout(), two-minute warning) ; le nouveau
+  moteur est le moteur par défaut (FOOTBALL_ENGINE=old pour l'ancien, ou choix dans l'onglet Saison).
+- Interface de jeu (Game/live_match.py, onglet Saison) : « Jouer le match en direct » appel par appel (attaque : personnel / course ou passe /
+  concept / tag ; défense : personnel / couverture / blitz / 2 tags ; 4e essai ; temps morts ; aides : tendances vues pendant le match),
+  « Laisser le coordinateur décider » à tout moment, « staff finit le match ». Le match est écrit comme un match simulé (drapeau _live.flag :
+  la simulation de la semaine ne le rejoue pas).
+- Coaches meeting du mardi (Game/gameweek.py) : revue du dernier match (stats par équipe, points marquants), scouting de l'adversaire (points clés,
+  rapport complet), focus de la semaine (2 par côté, FootballEngine/gameplan.py : bonus d'exécution selon le jeu appelé, ×0,6 à ×1 selon le
+  coordinateur ; conseils tirés du scouting ; l'IA a aussi un plan selon ses philosophies) puis bouton du match. Entraînements mer-ven : plus tard.
+- Reste : match en direct pour les playoffs, revue des résultats universitaires / choix des joueurs à scouter (meeting), entraînements,
+  équilibrer le jeu complet (league_health) avant de passer le nouveau moteur par défaut, Phase 2+.
+
+## Priorité : construire un moteur de match simplifié
+
+Le moteur doit être totalement indépendant de sa représentation graphique. Il devra pouvoir alimenter successivement une version texte, 2D puis 3D sans réécriture de la simulation.
+
+### PHASE 1 — Match Engine texte (MVP)
+
+**1. Playbook offensif**
+- Choix du personnel offensif : 10, 11, 12, 21, etc.
+- Choix du jeu :
+  - Inside run : gauche, centre, droite.
+  - Outside run : gauche, droite.
+  - Pass short, intermediate, deep.
+- Prévoir une architecture extensible pour ajouter des concepts de passes (Slant, Curl, Post, Mesh, etc.).
+
+**2. Playbook défensif**
+- Choix du personnel : 4-3, 3-4, Nickel, Dime.
+- Choix de la couverture : Cover 1, 2, 3, 4, Man.
+- Prévoir l'ajout du Blitz, Press Coverage et Zone Blitz.
+- La défense doit anticiper le jeu offensif en fonction du personnel, de la situation et des tendances adverses, sans connaître automatiquement le jeu choisi.
+
+**3. Résolution des actions**
+Calculer le résultat à partir de plusieurs facteurs :
+- Attributs des joueurs.
+- Matchups individuels attaque/défense.
+- Adéquation entre jeu offensif et couverture défensive.
+- Qualité des coachs et coordinateurs.
+- Aléatoire pour conserver de l'imprévisibilité.
+
+**4. QB Reads**
+- Identification de la couverture défensive.
+- Capacité à lire correctement la défense selon les attributs du QB.
+- Priorisation des cibles.
+- Possibilité de passer à une deuxième lecture.
+- Gestion de la pression : sack, passe précipitée, improvisation.
+
+Attributs importants : Awareness.
+
+**5. Concepts anti-défense**
+- Pour la passe : on peut (ou pas) ajouter un tag  avec la défense qu'on veut battre (exemple, on choisit pass puis on tag avec man-beater)
+- Si la defense joue la bonne couverture, on a un bonus. Sinon on a un malus
+- Pareil pour la défense : on peut choisir (ou pas) un tag pour course et passe, puis un 2eme sur le type voulu (attention, le 2eme tag appoorte des plus gros bonus mais aussi des plus gros malus)
+- pour les st, on choisit juste le jeu pour le moment
+
+**6. Gestion du match**
+- Down, distance, yards.
+- First downs, touchdowns, interceptions, sacks.
+- Gestion du temps et des possessions.
+- Production d'un log détaillé des actions.
+- Simulation complète d'un match.
+
+### PHASE 2 — Approfondissement tactique  (FAIT, voir « ÉTAT PHASE 2 » en haut)
+- Matchups individuels plus détaillés.
+- Substitutions et rotations défensives.
+- Gestion de l'ensemble des joueurs, pas uniquement des titulaires.
+- Gestion de la fatigue et des blessures
+- Playbooks enrichis.
+- Tendances et scouting des adversaires.
+- Influence des coachs et coordinateurs sur les décisions et l'exécution.
+
+### PHASE 3 — Facteurs complémentaires
+- Special teams et retours.
+- Météo.
+- Avantage domicile.
+- Discipline des coachs et pénalités.
+
+### PHASE 4 — Représentation 2D
+- Terrain vu du dessus.
+- Positionnement des joueurs.
+- Déplacements et courses.
+- Trajectoires de passes.
+- Réceptions et plaquages.
+- Visualisation des événements produits par le moteur.
+
+### PHASE 5 — Représentation 3D
+- Modèles joueurs 3D style Bobblehead.
+- Animations individuelles et collectives.
+- Passes, réceptions, collisions et plaquages.
+- Caméra dynamique et ralentis.
+- Réutilisation des événements du moteur existant.
+
+## ARCHITECTURE TECHNIQUE — IMPORTANT
+
+Séparer strictement :
+
+1. Match Engine : calculs, décisions et résolution.
+2. Match Events : événements structurés produits par le moteur.
+3. Renderers : texte, 2D et 3D.
+
+Le moteur ne doit jamais dépendre du système graphique.
+
+Prévoir des événements structurés (JSON ou objets Python) contenant notamment :
+- Type d'action.
+- Joueurs impliqués.
+- Résultat.
+- Yards gagnés.
+- Situation de match.
+- Événements particuliers.
+
+## TESTS ET ÉQUILIBRAGE
+
+Prévoir dès le MVP un système de simulation automatique de milliers de matchs.
+
+Indicateurs à contrôler :
+- Points moyens par match.
+- Yards moyens par action.
+- Taux de réussite des passes.
+- Taux d'interceptions.
+- Efficacité des courses.
+- Impact réel des attributs des joueurs.
+- Équilibre des couvertures défensives.
+- Influence des choix tactiques.
+
+Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'investir dans les animations.
+
+## ORDRE DE PRIORITÉ
+
+1. Match Engine texte fonctionnel.
+2. Validation statistique sur plusieurs milliers de matchs.
+3. Approfondissement tactique.
+4. Représentation 2D.
+5. Représentation 3D.
+
+**Principe directeur : construire d'abord un bon jeu de football, puis un beau jeu de football.**
