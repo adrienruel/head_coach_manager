@@ -18,16 +18,19 @@
   mordent), lecture du QB sur la vraie fenêtre de passe (progression et awareness du moteur abstrait), vol du ballon, contestation, YAC.
 - Les points de contexte (coachs, tags, plans de match, adéquation concept / couverture, formation) passent dans les duels, les plaquages,
   la réaction des défenseurs et la fenêtre perçue par le QB : les choix tactiques gardent leur effet.
-- Calibrage (python -m FootballEngine.compare2d 400 ; 400 matchs, mêmes graines, jeux du lot seulement) :
-      points / équipe 19,0 (abstrait 19,1) ; actions / équipe 62,8 (65,2)
-      courses : 4,08 yd (4,15), stuff 20 % (22 %), 10+ 8,9 % (6,4 %)
-      passes : réussite 47,8 % (54,3 %), yards / tentative 8,0 (6,9), INT 3,5 % (3,7 %), sacks 8,7 % (7,6 %), yards / dropback 6,2 (5,6)
+- Calibrage (python -m FootballEngine.compare2d 400 ; 400 matchs, mêmes graines, jeux du lot seulement ; constantes de plays2d.T2 réglées par
+  compare2d.tune, recherche par coordonnées à nombres aléatoires communs) :
+      points / équipe 18,8 (abstrait 19,1) ; actions / équipe 62,3 (65,2)
+      courses : 4,40 yd (4,15), stuff 18 % (22 %), 10+ 9,4 % (6,4 %)
+      passes : réussite 47,4 % (54,3 %), yards / tentative 7,5 (6,9), INT 3,7 % (3,7 %), sacks 7,9 % (7,6 %), yards / dropback 5,7 (5,6)
   Sensibilité (python -m FootballEngine.compare2d sens) : toutes les directions sont bonnes (QB, WR/TE, OL, DL, DB, RB) ; le RB pèse plus
   qu'en abstrait (+2,4 yd pour +10 contre +0,6), l'OL moins sur la course (+0,35 contre +1,2), les DB plus sur la passe.
+- Couleurs des équipes : colonnes PrimaryColor / SecondaryColor de Teams/team_info.csv (roster.team_colors) ; le replay habille chaque
+  équipe à ses couleurs (couleur secondaire pour l'équipe à l'extérieur si les deux se ressemblent).
 - Performance : ~0,15 s par match complet en Python pur (budget 2D-B : < 3 s).
 - Reste à faire (ordre conseillé) :
-  1. resserrer le calibrage à ±5 % : passes longues (air yards ~30 contre 23, YAC), play action (trop de sacks), queue des courses (10+) ;
-     poids de l'OL contre le RB sur la course ; part de pression ; actions par match ;
+  1. resserrer le calibrage à ±5 % : réussite des passes (-13 %), YAC des passes courtes, air yards des passes longues, play action
+     (réussite basse), queue des courses (10+), poids de l'OL contre le RB sur la course, actions par match ;
   2. ajouter les concepts nommés (routes déjà dans geometry.ROUTES : slant, curl, dig, post, out, corner... = une entrée CONCEPT_ROUTES + tests),
      puis écran, draw, counter, sneak ;
   3. brancher le replay dans l'interface (onglet du match en direct, revue de match) et le choix du moteur par match (2D-D) ; stockage des traces ;

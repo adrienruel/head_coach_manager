@@ -190,6 +190,23 @@ class GameIn2D(unittest.TestCase):
             simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1, engine="3d")
 
 
+class TeamColors(unittest.TestCase):
+    def test_team_info_holds_the_colors(self):
+        colors = roster.team_colors()
+        self.assertEqual(len(colors), 32)
+        self.assertTrue(all(c["primary"].startswith("#") and len(c["primary"]) == 7 for c in colors.values()))
+
+    def test_replay_kits_avoid_two_similar_colors(self):
+        kits = view2d.kit_colors("A", "B", {"A": {"primary": "#AA0000", "secondary": "#FFFFFF"}, "B": {"primary": "#B00000", "secondary": "#002244"}})
+        self.assertEqual(kits["A"]["fill"], "#AA0000")
+        self.assertEqual(kits["B"]["fill"], "#002244")                 # l'équipe à l'extérieur passe sur sa couleur secondaire
+        self.assertIn(kits["A"]["text"], ("#111111", "#ffffff"))
+
+    def test_missing_colors_fall_back_to_defaults(self):
+        kits = view2d.kit_colors("X", "Y", {})
+        self.assertEqual((kits["X"]["fill"], kits["Y"]["fill"]), roster.DEFAULT_COLORS)
+
+
 class Calibration(unittest.TestCase):
     def test_bench_compares_both_engines_on_the_same_plays(self):
         st = compare2d.bench("inside_left", 30, 1)

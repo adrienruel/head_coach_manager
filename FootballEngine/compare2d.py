@@ -145,7 +145,7 @@ def _boost(players, delta: float):
         p.a = {k: min(99.0, v + delta) if v > 15 else v for k, v in p.a.items()}      # attributs « réels » seulement (pas les 10 par défaut)
 
 
-def bench(play: str, n: int = 400, seed: int = 0, boost=None):
+def bench(play: str, n: int = 400, seed: int = 0, boost=None, engines=("abstract", "2d")):
     """
     Le même jeu, n fois, joué par les deux moteurs avec les mêmes unités et les mêmes appels défensifs.
     boost = ("off" | "def", ("WR", "TE"), delta) : on remonte un groupe de joueurs pour mesurer la sensibilité aux attributs.
@@ -171,7 +171,7 @@ def bench(play: str, n: int = 400, seed: int = 0, boost=None):
         form = _pick(rng, {"under_center": .4, "shotgun": .4, "pistol": .2}) if kind == "run" else _pick(rng, {"shotgun": .7, "under_center": .2, "pistol": .1})
         press = cov.family == "man" and rng.random() < 0.4
         los = rng.randint(15, 75)
-        for eng in ("abstract", "2d"):
+        for eng in engines:
             r2 = random.Random(seed * 7919 + i)
             m = stats[eng]
             if kind == "run":
@@ -259,3 +259,54 @@ if __name__ == "__main__":
         print_sensitivity(sensitivity(int(a[1]) if len(a) > 1 else 600))
     else:
         print_compare(run(int(a[0]) if a else 200, int(a[1]) if len(a) > 1 else 0))
+
+
+# ----------------------------------------------------------------------------- ajustement automatique des constantes (2D-V)
+TUNE_PLAYS = ("inside_center", "inside_left", "outside_right", "short", "intermediate", "deep", "pa_post", "pa_boot")
+# (métrique, poids) : écarts relatifs au carré contre le moteur abstrait
+TUNE_RUN = (("ypc", 1.0), ("stuff", 0.5), ("10+", 0.5))
+TUNE_PASS = (("y/drop", 1.0), ("cmp%", 1.0), ("int%", 0.3), ("sack%", 0.3))
+
+
+def _family_metrics(play, stats):
+    m = metrics(stats)
+    return m["run_play"] if "run_play" in m else m["pass_play"]
+
+
+def tune_loss(reference, n=250, seed=11, plays=TUNE_PLAYS, verbose=False):
+    loss = 0.0
+    for play in plays:
+        got = _family_metrics(play, bench(play, n, seed, engines=("2d",))["2d"])
+        ref = reference[play]
+        for key, w in (TUNE_RUN if play in RUN_PLAYS else TUNE_PASS):
+            denom = max(abs(ref[key]), 0.02 if key.endswith("%") or key in ("stuff", "10+") else 0.5)
+            loss += w * ((got[key] - ref[key]) / denom) ** 2
+            if verbose:
+                print(f"  {play:14} {key:7} 2D {got[key]:7.3f}  abstrait {ref[key]:7.3f}")
+    return loss
+
+
+def tune(knobs, n=250, seed=11, rounds=2, plays=TUNE_PLAYS):
+    """
+    Recherche par coordonnées sur des constantes de plays2d.T2 (knobs = {nom: (pas relatif, min, max)}), avec les mêmes graines à chaque
+    évaluation (nombres aléatoires communs) pour comparer des réglages sans bruit. Retourne les meilleures valeurs trouvées.
+    """
+    T2 = plays2d.T2
+    reference = {p: _family_metrics(p, bench(p, n, seed, engines=("abstract",))["abstract"]) for p in plays}
+    best = tune_loss(reference, n, seed, plays)
+    print(f"perte de départ {best:.3f}")
+    for r in range(rounds):
+        for name, (step, lo, hi) in knobs.items():
+            base = getattr(T2, name)
+            for factor in (1 + step, 1 - step):
+                val = min(hi, max(lo, base * factor))
+                setattr(T2, name, val)
+                loss = tune_loss(reference, n, seed, plays)
+                if loss < best - 1e-6:
+                    best, base = loss, val
+                    print(f"  tour {r + 1} : {name} = {val:.4g} -> perte {loss:.3f}")
+                    break
+                setattr(T2, name, base)
+            setattr(T2, name, base)
+    tune_loss(reference, n, seed, plays, verbose=True)
+    return {name: getattr(T2, name) for name in knobs}

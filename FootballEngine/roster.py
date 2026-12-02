@@ -169,3 +169,19 @@ def _load_coaches(folder) -> Dict[str, Dict[str, Coach]]:
         if r.Coach in cc.index:
             out.setdefault(r.Team, {})[r.Position] = _coach(cc.loc[r.Coach].to_dict() | {"name": cc.loc[r.Coach].get("name", "?")})
     return out
+
+
+DEFAULT_COLORS = ("#3b82f6", "#ef4444")
+
+
+def team_colors(path="Teams/team_info.csv") -> Dict[str, Dict[str, str]]:
+    """Couleurs des équipes (colonnes PrimaryColor / SecondaryColor de Teams/team_info.csv) : {équipe: {primary, secondary}}."""
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path, sep=";")
+    out = {}
+    for r in df.to_dict("records"):
+        p, s = r.get("PrimaryColor"), r.get("SecondaryColor")
+        if isinstance(p, str) and p.startswith("#"):
+            out[str(r["Team"])] = {"primary": p, "secondary": s if isinstance(s, str) and s.startswith("#") else "#ffffff"}
+    return out

@@ -39,7 +39,7 @@ def supports(kind: str, play: str) -> bool:
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
-    RUN_SHED, RUN_SCALE = 0.07, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
+    RUN_SHED, RUN_SCALE = 0.06, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
     NEAR_SHED = 1.6                          # un défenseur bloqué se dégage plus facilement quand le porteur passe à côté de lui
     RUN_CTX_W = 1.0                          # poids des points de contexte (coachs, tags, plans) dans chaque duel
@@ -47,7 +47,7 @@ class T2:
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    TACKLE_BIAS, TACKLE_SCALE = 2.1, 16.0
+    TACKLE_BIAS, TACKLE_SCALE = 2.09, 16.0
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -55,32 +55,32 @@ class T2:
     MISS_STUN = 0.7
     EVADE_R, EVADE = 6.5, 1.1                # le porteur s'écarte des défenseurs libres à moins de 6,5 yards devant lui
     DIVE_R, DIVE = 2.1, -1.0
-    FALL_FRONT, FALL_SIDE = 0.9, 1.1         # yards gagnés en tombant (face au plaqueur / plaqué de côté)
+    FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
     # --- protection
     RUSH_RATE, RUSH_SCALE = 0.13, 8.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 3.2                            # un rusher libre à moins de 3,2 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 0.4, 12.0
+    SACK_BIAS, SACK_SCALE = 0.15, 12.0
     # --- lecture et lancer
     READ_DT = 0.55
-    THR_BASE, THR_ACC, THR_STEP = 1.6, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
+    THR_BASE, THR_ACC, THR_STEP = 1.92, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
     OPEN_NOISE, MISREAD_NOISE = 0.8, 3.2
     CTX_WIN = 0.12                           # yards de fenêtre par point de contexte (concept contre couverture, tags, plans)
     CTX_LAG = 0.022                          # secondes de retard du défenseur par point de contexte
     MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
-    ERR_SD = {"short": 0.75, "intermediate": 1.05, "deep": 2.3}
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.75, 0.81, 2.27          # imprécision du lancer (yards) par profondeur
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.965, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.55, 1.3, 14.0
     INT_SHARE = 0.32
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.2
-    CATCH_SLOW = {"short": 0.8, "intermediate": 0.65, "deep": 0.45}
-    YAC_CTX = -8.0                           # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
-    PA_EXTRA = 0.1
+    SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
+    YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
+    PA_EXTRA = 0.05
     PA_DL_BITE = 0.45                        # la ligne défensive joue la course pendant la fausse remise
     MAX_T = 12.0
 
@@ -1109,7 +1109,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
-    sd = T2.ERR_SD[depth] * (1.0 + 0.03 * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.12 if boot else 1.0)
+    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * (1.0 + 0.03 * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.12 if boot else 1.0)
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
@@ -1190,7 +1190,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     # 2. réception puis yards après la réception
     w.mark("catch", player=rp.id)
     r.x, r.y = bx + (r.x - bx) * 0.3, by + (r.y - by) * 0.3
-    slow = T2.CATCH_SLOW[depth]                               # la réception coûte de la vitesse (surtout en extension sur une passe longue)
+    slow = {"short": T2.SLOW_SHORT, "intermediate": T2.SLOW_MID, "deep": T2.SLOW_DEEP}[depth]                               # la réception coûte de la vitesse (surtout en extension sur une passe longue)
     r.vx, r.vy = r.vx * slow, r.vy * slow
     w.holder = r
     r.state = "carrier"

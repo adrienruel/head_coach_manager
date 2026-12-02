@@ -250,7 +250,7 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
               "RB": "checkdown", "FB": "flat"},
     "intermediate": {"X": "dig", "Z": "curl", "SL": "out", "SR": "out", "SL2": "curl", "Y": "dig", "Y2": "flat", "H": "out",
                      "RB": "checkdown", "FB": "flat"},
-    "deep": {"X": "go", "Z": "post", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "seam", "Y2": "dig", "H": "corner",
+    "deep": {"X": "go", "Z": "post", "SL": "dig", "SR": "corner", "SL2": "go", "Y": "seam", "Y2": "dig", "H": "corner",
              "RB": "checkdown", "FB": "block"},
     "pa_post": {"X": "post", "Z": "deep_cross", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                 "RB": "flat", "FB": "block"},

@@ -14,7 +14,35 @@ from FootballEngine.render_text import describe, headline
 GROUP_LETTER = {"QB": "Q", "RB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S"}
 
 
-def payload(result) -> dict:
+def _rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else (128, 128, 128)
+
+
+def _close(a, b) -> bool:
+    return sum((x - y) ** 2 for x, y in zip(_rgb(a), _rgb(b))) ** 0.5 < 110
+
+
+def kit_colors(home: str, away: str, colors=None) -> dict:
+    """
+    Maillot de chaque équipe pour le replay : couleur principale (Teams/team_info.csv) et couleur du numéro ; si les deux couleurs principales
+    se ressemblent, l'équipe à l'extérieur joue avec sa couleur secondaire. Couleurs par défaut si l'équipe n'en a pas.
+    """
+    from FootballEngine import roster
+    colors = roster.team_colors() if colors is None else colors
+    out = {}
+    for team, default in ((home, roster.DEFAULT_COLORS[0]), (away, roster.DEFAULT_COLORS[1])):
+        c = colors.get(team, {"primary": default, "secondary": "#ffffff"})
+        out[team] = {"fill": c["primary"], "trim": c["secondary"]}
+    if _close(out[home]["fill"], out[away]["fill"]):
+        out[away] = {"fill": out[away]["trim"], "trim": out[away]["fill"]}
+    for k in out.values():                                     # numéro lisible sur le maillot
+        r, g, b = _rgb(k["fill"])
+        k["text"] = "#111111" if 0.299 * r + 0.587 * g + 0.114 * b > 150 else "#ffffff"
+    return out
+
+
+def payload(result, colors=None) -> dict:
     plays = []
     for ev in result.events:
         if ev.type in ("timeout", "injury"):
@@ -28,7 +56,7 @@ def payload(result) -> dict:
             item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
                              "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
         plays.append(item)
-    return {"home": result.home, "away": result.away, "final": result.score, "plays": plays}
+    return {"home": result.home, "away": result.away, "final": result.score, "plays": plays, "kits": kit_colors(result.home, result.away, colors)}
 
 
 PAGE = r"""<!DOCTYPE html>
@@ -43,7 +71,7 @@ button,select{background:#24303c;color:#e8edf2;border:1px solid #3a4a5a;border-r
 button:hover{background:#2e3d4c} #head{color:#9fb3c8;font-size:13px} #text{font-size:15px;margin-top:4px;min-height:22px}
 #marks{color:#9fb3c8;font-size:12px;margin-top:4px} .leg span{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin:0 4px 0 12px}
 </style></head><body>
-<header><b>__TITLE__</b><span class="score" id="score"></span><span class="leg"><span style="background:#3b82f6"></span>attaque<span style="background:#ef4444"></span>défense<span style="background:#f59e0b"></span>ballon</span></header>
+<header><b>__TITLE__</b><span class="score" id="score"></span><span class="leg" id="leg"></span></header>
 <div id="wrap">
 <div class="ctrl">
 <button id="prev">◀ Action</button><button id="play">⏸ Pause</button><button id="next">Action ▶</button><button id="again">↺ Revoir</button>
@@ -61,6 +89,8 @@ const cv = document.getElementById('c'), cx = cv.getContext('2d');
 const W = 53.333;
 let idx = 0, t = 0, playing = true, last = null;
 const plays = DATA.plays;
+const kit = team => DATA.kits[team] || {fill:'#888', trim:'#fff', text:'#fff'};
+document.getElementById('leg').innerHTML = [DATA.home, DATA.away].map(t => `<span style="background:${kit(t).fill};border:2px solid ${kit(t).trim}"></span>${t}`).join('') + '<span style="background:#f59e0b"></span>ballon';
 function visible(){ return plays.map((p,i)=>i).filter(i => !document.getElementById('only2d').checked || plays[i].trace); }
 function fillList(){
   const sel = document.getElementById('list'); sel.innerHTML='';
@@ -91,8 +121,8 @@ function draw(){
   const X = x => (x - x0) * sx, Y = y => cv.height - y * sy;
   cx.fillStyle = '#2f6b33'; cx.fillRect(0,0,cv.width,cv.height);
   // en-buts
-  cx.fillStyle = '#1f4f8a'; cx.fillRect(X(-10),0,10*sx,cv.height);
-  cx.fillStyle = '#8a1f2a'; cx.fillRect(X(100),0,10*sx,cv.height);
+  cx.fillStyle = kit(p.offense).fill; cx.fillRect(X(-10),0,10*sx,cv.height);
+  cx.fillStyle = kit(p.defense).fill; cx.fillRect(X(100),0,10*sx,cv.height);
   cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = `bold ${Math.max(12, 2.2*sx)}px system-ui`; cx.textAlign='center';
   cx.save(); cx.translate(X(-5), cv.height/2); cx.rotate(-Math.PI/2); cx.fillText(p.offense||'', 0, 0); cx.restore();
   cx.save(); cx.translate(X(105), cv.height/2); cx.rotate(Math.PI/2); cx.fillText(p.defense||'', 0, 0); cx.restore();
@@ -111,8 +141,9 @@ function draw(){
   tr.players.forEach((pl, k) => {
     const x = row[2*k]/sc, y = row[2*k+1]/sc;
     cx.beginPath(); cx.arc(X(x), Y(y), r, 0, 2*Math.PI);
-    cx.fillStyle = pl.t === 'O' ? '#3b82f6' : '#ef4444'; cx.fill(); cx.strokeStyle = '#0b1117'; cx.lineWidth = 1.5; cx.stroke();
-    cx.fillStyle = '#fff'; cx.font = `bold ${Math.max(9, r*1.1)}px system-ui`; cx.fillText(pl.g, X(x), Y(y) + r*0.38);
+    const kt = kit(pl.t === 'O' ? p.offense : p.defense);
+    cx.fillStyle = kt.fill; cx.fill(); cx.strokeStyle = kt.trim; cx.lineWidth = 2; cx.stroke();
+    cx.fillStyle = kt.text; cx.font = `bold ${Math.max(9, r*1.1)}px system-ui`; cx.fillText(pl.g, X(x), Y(y) + r*0.38);
     if (sx > 18){ cx.fillStyle = 'rgba(255,255,255,.8)'; cx.font = `${Math.max(9, r*0.8)}px system-ui`; cx.fillText(pl.l, X(x), Y(y) - r - 3); }
   });
   const b = tr.ball[fr]; const bz = b[2]/sc;
@@ -141,8 +172,8 @@ idx = visible()[0] || 0; fillList(); info(); requestAnimationFrame(loop);
 """
 
 
-def render_html(result, title: str = "") -> str:
-    data = json.dumps(payload(result), ensure_ascii=False, separators=(",", ":"))
+def render_html(result, title: str = "", colors=None) -> str:
+    data = json.dumps(payload(result, colors), ensure_ascii=False, separators=(",", ":"))
     title = title or f"{result.away} @ {result.home} — {result.score[result.away]}-{result.score[result.home]}"
     return PAGE.replace("__TITLE__", title).replace("__DATA__", data.replace("</", "<\\/"))
 
