@@ -8,7 +8,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, gameplan, recap, render_text, roster, season_tendencies
+from FootballEngine import adapter, callsheet, gameplan, recap, render_text, roster, season_tendencies
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
@@ -25,6 +25,11 @@ class LiveController:
         self.live = live
 
     def offense_call(self, s, game):
+        if not self.live.script:                              # de base, l'attaque suit la play calling sheet (situations vides : on demande)
+            call = callsheet.pick(self.live.sheet, s.down, s.distance, s.yard_line, game.rng)
+            if call is not None:
+                self.live.sheet_calls += 1
+                return call
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line})
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None)
 
@@ -58,6 +63,9 @@ class LiveMatch:
         self.seq = 0
         self.auto = False
         self.finished = False
+        self.sheet = adapter.load_call_sheet(self.year, self.user)
+        self.script = not self.sheet                         # sans feuille : tout se joue à la main
+        self.sheet_calls = 0
         self.error = None
         self.result = None
         self.final = None
@@ -108,6 +116,11 @@ class LiveMatch:
     def decide(self, payload):
         with self.cond:
             if self.finished:
+                return self.state()
+            if payload.get("action") in ("script", "sheet"):          # bouton : appeler à la main (script) / revenir à la feuille
+                if payload["action"] == "sheet" and not self.sheet:
+                    raise ValueError("Aucune play calling sheet : préparez-la au coaches meeting.")
+                self.script = payload["action"] == "script"
                 return self.state()
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
                 self.auto = True
@@ -171,6 +184,13 @@ class LiveMatch:
             out["offense"] = {"bucket": bucket, "pass_pct": round(100 * rate), "plays": n}
         return out
 
+    def sheet_now(self, sit):
+        """Jeux de la play calling sheet pour la situation en cours (la plus précise qui en contient), ou None."""
+        for key in callsheet.situation_key(sit.down, sit.distance, sit.yard_line):
+            if self.sheet.get(key):
+                return {"situation": key, "label": callsheet.SITUATIONS[key], "entries": self.sheet[key]}
+        return None
+
     def state(self):
         g = self.game
         sit = g.situation()
@@ -179,6 +199,7 @@ class LiveMatch:
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
                 "away": g.away.name, "week": self.week, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
+                "script": self.script, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts),
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],

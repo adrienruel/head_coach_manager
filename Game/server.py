@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import gameweek, live_match, stats_view
+from Game import gameweek, live_match, prospect_scouting, stats_view, week_days
 
 from Game import engine
 
@@ -70,8 +70,12 @@ GET = {
     "/api/roster": lambda s, q: engine.roster_view(s),
     "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new"))},
     "/api/meeting": lambda s, q: gameweek.meeting(s),
+    "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
+    "/api/week_days": lambda s, q: week_days.view(s),
+    "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
-    "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None),
+    "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None, (q.get("down") or [None])[0] or None,
+                                                   (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None),
     "/api/stats": lambda s, q: stats_view.league_stats((q.get("year") or [None])[0], (q.get("team") or [None])[0] or None),
     "/api/player": lambda s, q: engine.player_detail(s, q["id"][0]),
     "/api/resign": lambda s, q: engine.resign_candidates(s),
@@ -201,6 +205,7 @@ POST = {
     "/api/fa_finish": post_fa_finish,
     "/api/trade_eval": lambda s, b: engine.evaluate_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
     "/api/trade_execute": lambda s, b: engine.execute_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
+    "/api/shop_player": lambda s, b: engine.shop_player(s, b["player_id"]),
     "/api/block": lambda s, b: engine.set_block(s, b["player_id"], b["on"]),
     "/api/swap_accept": lambda s, b: engine.accept_swap(s, b["team"], b["give"], b["get"]),
     "/api/offer_accept": lambda s, b: engine.accept_offer(s, b["team"], b["player_id"], b["picks"]),
@@ -221,6 +226,11 @@ POST = {
     "/api/auto_fix_roster": lambda s, b: engine.auto_fix_roster(s) or {"ok": True},
     "/api/sim_season": post_sim_season,
     "/api/season_start": post_season_start,
+    "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
+    "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
+    "/api/week_advance": lambda s, b: week_days.advance(s),
+    "/api/week_skip": lambda s, b: week_days.skip_to_game(s),
+    "/api/call_sheet_set": lambda s, b: week_days.set_sheet(s, b.get("sheet") or {}),
     "/api/meeting_focus": lambda s, b: gameweek.set_focus(s, b.get("offense", []), b.get("defense", [])),
     "/api/live_start": lambda s, b: live_match.start(s),
     "/api/live_decide": lambda s, b: live_match.decide(s, b),

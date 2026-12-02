@@ -2,8 +2,8 @@
 Plan de match de la semaine : quelques « focus » stratégiques travaillés par le staff. Un focus donne un bonus d'exécution quand le jeu
 appelé (ou la défense face à lui) correspond. L'efficacité dépend de la qualité du coordinateur concerné (play_calling / gameplanning).
 """
-from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
 
 MAX_FOCUS = 2                 # par côté du ballon
 FOCUS_POINTS = 2.5            # points de notes à qualité maximale
@@ -25,9 +25,13 @@ class Plan:
     defense: Tuple[str, ...] = ()
     quality_off: float = 1.0
     quality_def: float = 1.0
+    weights: Dict[str, float] = field(default_factory=dict)      # poids de chaque focus (entraînements accumulés) ; absent = 1,0
 
     def to_dict(self):
-        return {"offense": list(self.offense), "defense": list(self.defense)}
+        return {"offense": list(self.offense), "defense": list(self.defense), "weights": dict(self.weights)}
+
+    def w(self, focus: str) -> float:
+        return self.weights.get(focus, 1.0)
 
 
 def quality(coach_value: float) -> float:
@@ -50,15 +54,48 @@ def validate(offense, defense):
     return off, dfn
 
 
-def make_plan(offense, defense, oc_quality: float, dc_quality: float) -> Plan:
-    off, dfn = validate(offense, defense)
-    return Plan(off, dfn, quality(oc_quality), quality(dc_quality))
+def make_plan(offense, defense, oc_quality: float, dc_quality: float, weights: Optional[Dict[str, float]] = None) -> Plan:
+    """`weights` (focus -> poids) vient de la semaine d'entraînement : il autorise plus de 2 focus par côté (voir week_focus)."""
+    off, dfn = (tuple(offense or ()), tuple(defense or ())) if weights else validate(offense, defense)
+    if weights:
+        validate(off[:MAX_FOCUS], dfn[:MAX_FOCUS])
+        for f in off + dfn:
+            if f not in OFFENSE_FOCUS and f not in DEFENSE_FOCUS:
+                raise ValueError(f"Focus inconnu : {f}")
+    return Plan(off, dfn, quality(oc_quality), quality(dc_quality), dict(weights or {}))
+
+
+# --- Semaine d'entraînement : le focus stratégique du lundi + un focus par jour (mercredi, jeudi, vendredi) et par côté s'accumulent
+BASE_WEIGHT = 1.0             # un focus choisi (au meeting ou à l'entraînement) vaut un focus plein : multiplicateur x1,0
+DAY_WEIGHT = 0.35             # chaque jour d'entraînement sur ce focus ajoute +0,35 au multiplicateur (1 jour : x1,35)
+MAX_WEIGHT = 1.6
+TRAINING_DAYS = ("wed", "thu", "fri")
+
+
+def week_focus(monday_off, monday_def, training: List[Dict]) -> Tuple[Tuple[str, ...], Tuple[str, ...], Dict[str, float]]:
+    """
+    Combine le plan du lundi et les entraînements [{offense: focus|None, defense: focus|None}, ...] :
+    renvoie (focus offensifs, focus défensifs, poids de chaque focus). Les jours répétés sur le même focus s'accumulent (plafonné).
+    """
+    weights: Dict[str, float] = {f: BASE_WEIGHT for f in list(monday_off or ()) + list(monday_def or ())}
+    off, dfn = list(monday_off or ()), list(monday_def or ())
+    for day in training or ():
+        for side, table, bucket in (("offense", OFFENSE_FOCUS, off), ("defense", DEFENSE_FOCUS, dfn)):
+            f = day.get(side)
+            if not f:
+                continue
+            if f not in table:
+                raise ValueError(f"Focus inconnu : {f}")
+            weights[f] = weights.get(f, BASE_WEIGHT) + DAY_WEIGHT          # le premier jour donne x1,35 (base 1,0 + 0,35)
+            if f not in bucket:
+                bucket.append(f)
+    return tuple(off), tuple(dfn), {k: round(min(MAX_WEIGHT, v), 2) for k, v in weights.items()}
 
 
 def run_points(off: Optional[Plan], dfn: Optional[Plan], gap: str) -> Tuple[float, float]:
     """(points pour l'attaque, points pour la défense) sur une course inside / outside."""
-    a = FOCUS_POINTS * off.quality_off if off and f"run_{gap}" in off.offense else 0.0
-    d = FOCUS_POINTS * dfn.quality_def if dfn and f"stop_{gap}" in dfn.defense else 0.0
+    a = FOCUS_POINTS * off.quality_off * off.w(f"run_{gap}") if off and f"run_{gap}" in off.offense else 0.0
+    d = FOCUS_POINTS * dfn.quality_def * dfn.w(f"stop_{gap}") if dfn and f"stop_{gap}" in dfn.defense else 0.0
     return a, d
 
 
@@ -67,14 +104,16 @@ def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: st
     a = d = p = 0.0
     if off:
         q = FOCUS_POINTS * off.quality_off
-        a += q if f"pass_{depth}" in off.offense else 0.0
-        a += 0.8 * q if f"beat_{family}" in off.offense else 0.0
-        p -= 0.8 * q if "protection" in off.offense else 0.0
+        a += q * off.w(f"pass_{depth}") if f"pass_{depth}" in off.offense else 0.0
+        a += 0.8 * q * off.w(f"beat_{family}") if f"beat_{family}" in off.offense else 0.0
+        p -= 0.8 * q * off.w("protection") if "protection" in off.offense else 0.0
     if dfn:
         q = FOCUS_POINTS * dfn.quality_def
-        d += q if f"cover_{depth}" in dfn.defense else 0.0
-        d += 0.8 * q if (family == "man" and "press_man" in dfn.defense) or (family == "zone" and "zone_discipline" in dfn.defense) else 0.0
-        p += 0.8 * q if "pass_rush" in dfn.defense else 0.0
+        d += q * dfn.w(f"cover_{depth}") if f"cover_{depth}" in dfn.defense else 0.0
+        for fam, focus in (("man", "press_man"), ("zone", "zone_discipline")):
+            if family == fam and focus in dfn.defense:
+                d += 0.8 * q * dfn.w(focus)
+        p += 0.8 * q * dfn.w("pass_rush") if "pass_rush" in dfn.defense else 0.0
     return a, d, p
 
 

@@ -9,6 +9,7 @@ Deux sortes de presets :
 Un preset = un dossier Game/presets/<nom>/ contenant data/<Dossier>/*.csv, games/<année>/ (sans GameLogs),
 save.json et meta.json. Toutes les fonctions travaillent depuis la racine du projet (répertoire courant).
 """
+import gzip
 import json
 import os
 import shutil
@@ -59,14 +60,46 @@ def _copy_file(src, dest):
     shutil.copy2(src, dest)
 
 
+def _pack(src, dest_gz):
+    """Copie `src` compressé en gzip (les CSV de données se compressent d'environ 85 %)."""
+    if os.path.exists(dest_gz):
+        try:
+            os.chmod(dest_gz, stat.S_IWRITE)
+        except OSError:
+            pass
+    with open(src, "rb") as fin, gzip.open(dest_gz, "wb", compresslevel=6) as fout:
+        shutil.copyfileobj(fin, fout)
+
+
+def _unpack(src_gz, dest):
+    if os.path.exists(dest):
+        try:
+            os.chmod(dest, stat.S_IWRITE)
+        except OSError:
+            pass
+    with gzip.open(src_gz, "rb") as fin, open(dest, "wb") as fout:
+        shutil.copyfileobj(fin, fout)
+
+
 def _path(name, *parts):
     return os.path.join(PRESET_DIR, name, *parts)
 
 
 def _csvs(folder):
+    """CSV d'un dossier de données (noms sans l'éventuel suffixe .gz : un preset compact stocke « x.csv.gz »)."""
     if not os.path.isdir(folder):
         return []
-    return [f for f in os.listdir(folder) if f.endswith(".csv") and os.path.isfile(os.path.join(folder, f))]
+    names = {f[:-3] if f.endswith(".csv.gz") else f for f in os.listdir(folder) if (f.endswith(".csv") or f.endswith(".csv.gz"))
+             and os.path.isfile(os.path.join(folder, f))}
+    return sorted(names)
+
+
+def _stored(folder, name):
+    """Chemin du fichier tel que stocké dans un preset (compressé de préférence), ou None."""
+    for candidate in (os.path.join(folder, name + ".gz"), os.path.join(folder, name)):
+        if os.path.isfile(candidate):
+            return candidate
+    return None
 
 
 def _read_json(path):
@@ -121,7 +154,7 @@ def snapshot(name, label, save=None, kind="save", data_root=None):
         src = os.path.join(root, folder)
         os.makedirs(os.path.join(dest, "data", folder), exist_ok=True)
         for f in _csvs(src):
-            _copy_file(os.path.join(src, f), os.path.join(dest, "data", folder, f))
+            _pack(os.path.join(src, f), os.path.join(dest, "data", folder, f + ".gz"))
     save = dict(save or {"phase": "setup"})
     year = save.get("year")
     if year and not data_root:
@@ -144,10 +177,14 @@ def restore(name):
         data = os.path.join(src, "data", folder)
         os.makedirs(folder, exist_ok=True)
         for f in _csvs(data):
-            _copy_file(os.path.join(data, f), os.path.join(folder, f))
+            stored = _stored(data, f)
+            if stored.endswith(".gz"):
+                _unpack(stored, os.path.join(folder, f))
+            else:
+                _copy_file(stored, os.path.join(folder, f))
     for path in STATE_FILES:                                  # état de la partie absent du preset : repart de zéro
         folder, name = os.path.split(path)
-        if os.path.exists(path) and not os.path.exists(os.path.join(src, "data", folder, name)):
+        if os.path.exists(path) and _stored(os.path.join(src, "data", folder), name) is None:
             try:
                 os.chmod(path, stat.S_IWRITE)
                 os.remove(path)
@@ -195,3 +232,27 @@ def ensure_base(last_played_year):
 
 def save_slots():
     return [m for m in list_presets() if m["kind"] == "save"]
+
+
+def compact(name=None):
+    """Compresse les presets déjà créés (CSV bruts -> .csv.gz, sans perte). Retourne (octets avant, octets après)."""
+    before = after = 0
+    for preset in ([name] if name else [m["name"] for m in list_presets()]):
+        for folder in DATA_FOLDERS:
+            data = _path(preset, "data", folder)
+            for f in (os.listdir(data) if os.path.isdir(data) else []):
+                full = os.path.join(data, f)
+                if f.endswith(".csv") and os.path.isfile(full):
+                    before += os.path.getsize(full)
+                    _pack(full, full + ".gz")
+                    os.chmod(full, stat.S_IWRITE)
+                    os.remove(full)
+                    after += os.path.getsize(full + ".gz")
+    return before, after
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["compact"]:
+        b, a = compact()
+        print(f"Presets compressés : {b / 1e6:.1f} Mo -> {a / 1e6:.1f} Mo")

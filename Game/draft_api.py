@@ -24,9 +24,10 @@ def prepare_draft(save, progress):
     import warnings
     warnings.filterwarnings("ignore")
     year = save["year"]
-    progress("Draft : génération de la classe de prospects...")
-    generate_all_prospects.main()
-    generate_prospects_potential.main()
+    progress("Draft : classe de prospects...")
+    from Draft import college_season
+    college_season.ensure_class(year, progress)          # déjà générée au début de la saison : on la garde (et sa saison universitaire)
+    college_season.finish_season()
     progress("Draft : besoins des équipes...")
     team_needs_generate.main()
     progress("Draft : tableaux de draft de chaque équipe (scouting)...")

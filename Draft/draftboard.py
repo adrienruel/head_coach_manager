@@ -1,8 +1,11 @@
+import os
+
 import numpy as np
 import pandas
 
+from Draft import user_scouting
 from Draft.colleges import context_effect, load_colleges
-from Teams.scouting import _gain_noise, perceived_values, ponderate_need, team_normals, team_weights
+from Teams.scouting import _gain_noise, perceived_drive, perceived_values, ponderate_need, team_normals, team_weights
 
 # Effet de la production universitaire sur la note d'une équipe : points de grade par écart-type
 # de production (~15 points) une fois le contexte universitaire retiré par les scouts.
@@ -10,6 +13,8 @@ PRODUCTION_STOCK_POINTS = 1.2
 PRODUCTION_SPREAD = 15.0
 # La production d'un kicker/punter dit peu de choses sur sa valeur
 PRODUCTION_POSITION_FACTOR = {"K": 0.5, "P": 0.5}
+# Le drive perçu (interview) rend un prospect plus ou moins attractif : il progressera plus ou moins vite. Points de potentiel par écart-type de drive.
+DRIVE_POTENTIAL_POINTS = 1.0
 
 
 def production_bonus(position, prospects, colleges, scouts):
@@ -43,7 +48,10 @@ def create_draftboard(team, data):
         pos_df = prospects[prospects["position"] == pos]
         weights = team_weights(pos, player_philo, player_weights, pos_df.columns)
         pot = pot_all.reindex(pos_df["player_id"])
-        grade, potential_gain = perceived_values(pos, pos_df, pot, weights, scouts, attribute_cat, z_by_id)
+        sd_factor = user_scouting.factor(team, pos_df)                                     # séances de scouting en saison + notoriété
+        grade, potential_gain = perceived_values(pos, pos_df, pot, weights, scouts, attribute_cat, z_by_id, sd_factor=sd_factor)
+        if "drive" in pos_df.columns:
+            potential_gain = potential_gain + DRIVE_POTENTIAL_POINTS * (perceived_drive(team, pos_df, scouts, sd_factor) - 60.0) / 15.0
 
         bonus = production_bonus(pos, pos_df, colleges, scouts)
         grade = grade + bonus
@@ -69,8 +77,8 @@ def create_draftboard(team, data):
     return pandas.concat(frames, ignore_index=True)
 
 
-def main():
-    data = (
+def load_data():
+    return (
         pandas.read_csv("Draft/all_prospects_ratings.csv"),
         pandas.read_csv("Draft/all_prospects_potentials.csv"),
         pandas.read_csv("Teams/team_scouts.csv"),
@@ -81,6 +89,18 @@ def main():
         pandas.read_csv("Players/attribute_cat.csv", sep=";"),
         load_colleges(),
     )
+
+
+def refresh_team(team):
+    """Recalcule le tableau de draft d'UNE équipe (après des séances de scouting) et le remplace dans Draft/draftboards.csv."""
+    board = create_draftboard(team, load_data())
+    old = pandas.read_csv("Draft/draftboards.csv", index_col=0) if os.path.exists("Draft/draftboards.csv") else None
+    merged = board if old is None else pandas.concat([old[old["Team"] != team], board], ignore_index=True)
+    merged.to_csv("Draft/draftboards.csv")
+
+
+def main():
+    data = load_data()
     teams = list(pandas.read_csv("Teams/team_info.csv", sep=";").Team)
     output_df = pandas.concat([create_draftboard(t, data) for t in teams])
     output_df.to_csv("Draft/draftboards.csv")

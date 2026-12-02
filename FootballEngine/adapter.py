@@ -8,7 +8,7 @@ import os
 
 import pandas as pd
 
-from FootballEngine import gameplan, roster, season_tendencies
+from FootballEngine import callsheet, gameplan, roster, season_tendencies
 from FootballEngine.game import STAT_FIELDS, simulate_game
 
 
@@ -48,16 +48,55 @@ def load_user_plans(year, game_id):
         return json.load(f).get(str(game_id), {})
 
 
-def save_user_plan(year, game_id, team, offense, defense):
+def save_user_plan(year, game_id, team, offense, defense, weights=None):
     path = gameplans_path(year)
     data = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-    data.setdefault(str(game_id), {})[team] = {"offense": list(offense), "defense": list(defense)}
+    data.setdefault(str(game_id), {})[team] = {"offense": list(offense), "defense": list(defense), **({"weights": dict(weights)} if weights else {})}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
+
+
+def callsheets_path(year):
+    return f"Games/{year}/callsheets.json"
+
+
+def load_call_sheet(year, team):
+    """Play calling sheet de l'équipe pour cette saison (à défaut, celle des saisons précédentes : la feuille se reporte d'année en année)."""
+    for y in range(int(year), int(year) - 4, -1):
+        path = callsheets_path(y)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                sheet = json.load(f).get(team)
+            if sheet is not None:
+                return sheet
+    return {}
+
+
+def save_call_sheet(year, team, sheet):
+    path = callsheets_path(year)
+    data = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    data[team] = callsheet.validate_sheet(sheet)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    return data[team]
+
+
+def build_controllers(home, away, year):
+    """Contrôleurs des équipes qui ont une play calling sheet (la vôtre) : l'attaque suit la feuille quand le match est simulé."""
+    out = {}
+    for t in (home, away):
+        sheet = load_call_sheet(year, t.name)
+        if sheet:
+            out[t.name] = callsheet.SheetController(sheet)
+    return out
 
 
 def build_plans(home, away, year, game_id):
@@ -66,7 +105,8 @@ def build_plans(home, away, year, game_id):
     out = {}
     for t in (home, away):
         if t.name in mine:
-            out[t.name] = gameplan.make_plan(mine[t.name].get("offense"), mine[t.name].get("defense"), t.oc.play_calling, t.dc.gameplanning)
+            out[t.name] = gameplan.make_plan(mine[t.name].get("offense"), mine[t.name].get("defense"), t.oc.play_calling, t.dc.gameplanning,
+                                           weights=mine[t.name].get("weights"))
         else:
             out[t.name] = gameplan.ai_plan(t)
     return out
@@ -88,7 +128,8 @@ def write_game_files(result, year, game_id):
 
 def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False):
     home, away = roster.load_team(team1_name), roster.load_team(team2_name)
-    result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id), history=season_tendencies.load(year))
+    result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id), history=season_tendencies.load(year),
+                           controllers=build_controllers(home, away, year))
     log, stats = write_game_files(result, year, game_id)
     return {"Home": result.score[team1_name], "Away": result.score[team2_name], "winner": result.winner, "overtime": result.overtime,
             "final_quarter": 5 if result.overtime else 4, "play_log": log, "player_stats": stats}

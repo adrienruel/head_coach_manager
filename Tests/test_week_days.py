@@ -1,0 +1,150 @@
+"""Semaine jour par jour : focus accumulés, play calling sheet, blessures à l'entraînement."""
+import os
+import random
+import sys
+import unittest
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+from FootballEngine import callsheet, gameplan, roster  # noqa: E402
+from FootballEngine.game import simulate_game  # noqa: E402
+from Game import player_status as PS  # noqa: E402
+
+
+class AccumulatedFocus(unittest.TestCase):
+    def test_days_add_up_and_cap(self):
+        off, dfn, w = gameplan.week_focus(["run_inside"], ["pass_rush"], [{"offense": "run_inside", "defense": "cover_deep"}] * 3)
+        self.assertEqual(off, ("run_inside",))
+        self.assertEqual(dfn, ("pass_rush", "cover_deep"))
+        self.assertEqual(w["run_inside"], gameplan.MAX_WEIGHT)             # 1,0 + 3 x 0,35 plafonné
+        self.assertAlmostEqual(w["cover_deep"], gameplan.MAX_WEIGHT)   # 3 jours : 1,0 + 1,05 plafonné
+        self.assertAlmostEqual(w["pass_rush"], 1.0)
+
+    def test_one_training_day_gives_x1_35_never_x0_35(self):
+        _, _, w = gameplan.week_focus([], [], [{"offense": "pass_deep"}])
+        self.assertAlmostEqual(w["pass_deep"], 1.35)
+        _, _, w = gameplan.week_focus([], [], [{"offense": "pass_deep"}] * 2)
+        self.assertAlmostEqual(w["pass_deep"], 1.6)
+
+    def test_more_than_two_focus_per_side_allowed_with_training(self):
+        days = [{"offense": "run_inside"}, {"offense": "pass_deep"}, {"offense": "beat_man"}]
+        off, dfn, w = gameplan.week_focus(["protection"], [], days)
+        plan = gameplan.make_plan(off, dfn, 90, 90, weights=w)
+        self.assertEqual(len(plan.offense), 4)
+
+    def test_weight_scales_the_bonus(self):
+        base = gameplan.make_plan(["run_inside"], [], 90, 90)
+        trained = gameplan.make_plan(["run_inside"], [], 90, 90, weights={"run_inside": 1.6})
+        self.assertAlmostEqual(gameplan.run_points(trained, None, "inside")[0], 1.6 * gameplan.run_points(base, None, "inside")[0])
+
+    def test_unknown_focus_refused(self):
+        with self.assertRaises(ValueError):
+            gameplan.week_focus([], [], [{"offense": "inconnu"}])
+
+
+class CallSheet(unittest.TestCase):
+    def test_validation(self):
+        ok = callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}]})
+        self.assertEqual(ok["1st"][0]["play"], "inside_left")
+        with self.assertRaises(ValueError):
+            callsheet.validate_sheet({"inconnue": []})
+        with self.assertRaises(ValueError):
+            callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "zzz"}]})
+        with self.assertRaises(ValueError):
+            callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}] * 7})
+
+    def test_most_precise_situation_wins(self):
+        sheet = {"red_zone": [{"personnel": "11", "kind": "pass", "play": "slant"}], "3rd_long": [{"personnel": "11", "kind": "pass", "play": "deep"}]}
+        rng = random.Random(1)
+        self.assertEqual(callsheet.pick(sheet, 3, 9, 85, rng).play, "slant")       # zone de rouge avant down & distance
+        self.assertEqual(callsheet.pick(sheet, 3, 9, 40, rng).play, "deep")
+        self.assertIsNone(callsheet.pick(sheet, 1, 10, 40, rng))                   # feuille muette : l'IA décide
+
+    def test_engine_follows_the_sheet(self):
+        sheet = callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "inside_center"}]})
+        res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, controllers={"Patriots": callsheet.SheetController(sheet)})
+        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1]
+        self.assertGreater(len(firsts), 10)
+        self.assertGreater(sum(e.offense_call.get("play") == "inside_center" for e in (x for x in firsts)) / len(firsts), 0.9)
+
+
+class TrainingInjuries(unittest.TestCase):
+    def test_rate_scales_with_intensity_and_is_lower_than_certain(self):
+        rng = np.random.default_rng(3)
+        n = 20000
+        base = sum(PS.training_injury_weeks(75, True, rng) > 0 for _ in range(n)) / n
+        heavy = sum(PS.training_injury_weeks(75, True, rng, intensity=1.45) > 0 for _ in range(n)) / n
+        self.assertGreater(base, 0.0005)
+        self.assertLess(base, 0.01)
+        self.assertGreater(heavy, base)
+
+    def test_forced_training_injury_is_reported_with_its_cause(self):
+        import pandas as pd
+        status = pd.DataFrame({"player_id": ["A"], "production": 50.0, "games": 0, "injured_weeks": 0, "injury_total": 0, "refuses_extension": False, "ask_prev": np.nan})
+        players = pd.DataFrame({"player_id": ["A"], "position": "RB", "grade": 70.0, "durability": 20.0, "team": "T", "starter": True})
+        out, hurt = PS.week_update(status, players, {"T": (0.0, 0.0)}, np.random.default_rng(1), game_injuries=set(), training_rate=10.0)
+        self.assertEqual(hurt[0]["cause"], "training")
+        self.assertGreater(int(out.set_index("player_id").loc["A", "injured_weeks"]), 0)
+        out2, hurt2 = PS.week_update(status, players, {"T": (0.0, 0.0)}, np.random.default_rng(1), game_injuries=set(), training_rate=0.0)
+        self.assertEqual(hurt2, [])
+
+
+class WeekFlow(unittest.TestCase):
+    YEAR = 2098
+
+    def setUp(self):
+        import shutil
+        from unittest import mock
+        shutil.rmtree(f"Games/{self.YEAR}", ignore_errors=True)
+        os.makedirs(f"Games/{self.YEAR}", exist_ok=True)
+        game = {"game_id": 7, "week": 4, "home": "Patriots", "away": "Chiefs", "opponent": "Chiefs", "at_home": True}
+        self.patches = [mock.patch("Game.gameweek.upcoming_game", return_value=game), mock.patch("Game.week_days.write_save"),
+                        mock.patch("Game.modes.controls_coach", return_value=True)]
+        for p in self.patches:
+            p.start()
+        self.save = {"year": self.YEAR, "team": "Patriots", "phase": "season", "week": 3}
+
+    def tearDown(self):
+        import shutil
+        for p in self.patches:
+            p.stop()
+        shutil.rmtree(f"Games/{self.YEAR}", ignore_errors=True)
+
+    def test_week_goes_day_by_day_and_focus_accumulate(self):
+        from FootballEngine import adapter
+        from Game import week_days
+        v = week_days.view(self.save)
+        self.assertEqual([d["id"] for d in v["days"]], ["mon", "wed", "thu", "fri", "sun"])
+        self.assertEqual(v["day"], "mon")
+        week_days.on_focus_set(self.save, v["game"], ["run_inside"], ["pass_rush"])          # lundi : coaches meeting
+        week_days.advance(self.save)
+        week_days.set_training(self.save, "wed", "run_inside", "cover_deep")
+        week_days.advance(self.save)
+        v = week_days.set_training(self.save, "thu", "run_inside", None)
+        self.assertEqual(v["day"], "thu")
+        acc = {x["id"]: x["weight"] for x in v["accumulated"]["offense"]}
+        self.assertAlmostEqual(acc["run_inside"], gameplan.MAX_WEIGHT)               # 1,0 + 2 x 0,35 = 1,7 plafonné
+        self.assertAlmostEqual(v["injury_risk"], 1.0 + 2 * week_days.TRAINING_RISK_PER_DAY)
+        with self.assertRaises(ValueError):
+            week_days.set_training(self.save, "wed", "pass_deep", None)                          # on est jeudi : mercredi est passé
+        saved = adapter.load_user_plans(self.YEAR, 7)["Patriots"]
+        self.assertIn("cover_deep", saved["defense"])
+        self.assertAlmostEqual(saved["weights"]["run_inside"], acc["run_inside"])
+        week_days.skip_to_game(self.save)
+        self.assertEqual(week_days.view(self.save)["day"], "sun")
+
+    def test_sheet_roundtrip(self):
+        from FootballEngine import adapter
+        from Game import week_days
+        out = week_days.set_sheet(self.save, {"3rd_long": [{"personnel": "11", "kind": "pass", "play": "slant", "tag": "man_beater"}]})
+        self.assertEqual(out["sheet"]["3rd_long"][0]["play"], "slant")
+        self.assertEqual(adapter.load_call_sheet(self.YEAR + 1, "Patriots")["3rd_long"][0]["tag"], "man_beater")        # reportée à la saison suivante
+        with self.assertRaises(ValueError):
+            week_days.set_sheet(self.save, {"3rd_long": [{"personnel": "11", "kind": "pass", "play": "nope"}]})
+
+
+if __name__ == "__main__":
+    unittest.main()

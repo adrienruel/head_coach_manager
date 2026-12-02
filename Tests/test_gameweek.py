@@ -123,6 +123,24 @@ class LiveMatchFlow(unittest.TestCase):
             self.assertTrue(os.path.exists(base + suffix), suffix)
         self.assertTrue(lm.final and "Patriots" in lm.final["teams"])
 
+    def test_live_match_follows_the_sheet_until_script_mode(self):
+        from FootballEngine import adapter
+        adapter.save_call_sheet(self.YEAR, "Patriots", {"1st": [{"personnel": "12", "kind": "run", "play": "inside_center"}]})
+        lm = self.make()
+        self.wait_pending(lm)
+        self.assertTrue(lm.state()["has_sheet"] and not lm.state()["script"])
+        while lm.pending and not lm.finished:                     # les premiers essais sont appelés par la feuille : jamais de question « 1er essai »
+            p = lm.pending
+            self.assertFalse(p["kind"] == "offense" and p["down"] == 1)
+            if len(lm.game.events) > 40:
+                break
+            lm.decide({"action": "auto", "id": p["id"]})
+            self.wait_pending(lm)
+        self.assertGreater(lm.sheet_calls, 0)
+        self.assertTrue(lm.decide({"action": "script"})["script"])
+        self.assertFalse(lm.decide({"action": "sheet"})["script"])
+        lm.decide({"action": "auto_rest"})
+
     def test_simulation_skips_a_match_already_played_live(self):
         import Games.play_season as ps
         lm = self.make()

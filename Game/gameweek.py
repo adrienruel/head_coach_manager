@@ -1,6 +1,6 @@
 """
 Semaine de jeu : coaches meeting (mardi) puis match. Revue du dernier match, scouting de l'adversaire, focus stratégiques de la semaine.
-Les entraînements (mercredi à vendredi) viendront plus tard : on passe pour l'instant du meeting au bouton du match.
+Le déroulé jour par jour (lundi à dimanche) et la play calling sheet sont dans Game/week_days.py.
 """
 import json
 import os
@@ -152,7 +152,7 @@ def meeting(save):
     playoffs = bool(save.get("regular_done"))
     nxt = next_playoff_game(save) if playoffs else None
     out = {"available": True, "week": nxt["round"] if nxt else int(save.get("week", 0)) + 1, "playoffs": playoffs, "next_game": game, "review": review,
-           "can_coach": modes.controls_coach(save), "regular_done": playoffs, "round": nxt["round"] if nxt else None}
+           "can_coach": modes.controls_coach(save), "can_scout": modes.controls_gm(save), "regular_done": playoffs, "round": nxt["round"] if nxt else None}
     if not game:
         return {**out, "bye": not playoffs, "scouting": None, "focus": None}
     report = scouting_api.scouting_report(save, game["opponent"])
@@ -184,7 +184,7 @@ def set_focus(save, offense, defense):
     if not game:
         raise ValueError("Pas de match cette semaine.")
     off, dfn = gameplan.validate(offense, defense)
-    adapter.save_user_plan(save["year"], game["game_id"], save["team"], off, dfn)
-    save["gameplan"] = {"game_id": game["game_id"], "offense": list(off), "defense": list(dfn)}
+    from Game import week_days
+    week_days.on_focus_set(save, game, off, dfn)             # enregistre le plan (entraînements déjà faits compris)
     write_save(save)
     return meeting(save)

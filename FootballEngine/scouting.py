@@ -170,6 +170,63 @@ def _defense(team, plays: List[Dict], games) -> Dict:
     }
 
 
+DISTANCES = {"short": (0, 3), "medium": (4, 7), "long": (8, 99)}
+POSITION_STARTERS = {"QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
+
+
+def _matches(e, down=None, distance=None, personnel=None) -> bool:
+    s = e["situation"]
+    if down and s["down"] != int(down):
+        return False
+    if distance in DISTANCES and not DISTANCES[distance][0] <= s["distance"] <= DISTANCES[distance][1]:
+        return False
+    return not personnel or e["offense_call"].get("personnel") == personnel
+
+
+def situational(team: str, games: Iterable[Dict], down=None, distance=None, personnel=None) -> Dict:
+    """
+    Tendances de `team` filtrées par down / distance (short, medium, long) / personnel offensif (ex. « 11 »).
+    Attaque : passe / course, trous, concepts. Défense : couvertures et blitz contre ce même type de situation.
+    """
+    games = list(games)
+    every = [e for g in games for e in g["events"] if e["type"] in ("run", "pass", "sack")]
+    off = [e for e in every if e["situation"]["offense"] == team and _matches(e, down, distance, personnel)]
+    dfn = [e for e in every if e["situation"]["defense"] == team and _matches(e, down, distance, personnel)]
+    n = len(off)
+    passes = [e for e in off if e["type"] in PASS_TYPES]
+    runs = [e for e in off if e["type"] == "run"]
+    run_plays = Counter(e["offense_call"]["play"] for e in runs if e["offense_call"].get("play") in RUN_PLAYS)
+    gaps = Counter(RUN_PLAYBOOK[k].gap for k, v in run_plays.items() for _ in range(v))
+    dirs = Counter("left" if k.endswith("left") else "right" if k.endswith("right") else "middle" for k, v in run_plays.items() for _ in range(v))
+    pass_plays = [e for e in passes if e["type"] == "pass"]
+    depth = Counter(DEPTH_OF.get(e["offense_call"].get("play"), "short") for e in pass_plays)
+    concepts = Counter(e["offense_call"]["play"] for e in pass_plays)
+    all_pers = Counter(e["offense_call"].get("personnel") for e in every if e["situation"]["offense"] == team and e["offense_call"].get("personnel"))
+    cov = Counter(e["defense_call"].get("coverage") for e in dfn if e["defense_call"].get("coverage"))
+    blitz = sum(e["defense_call"].get("blitz", "none") != "none" for e in dfn)
+    return {"filter": {"down": int(down) if down else None, "distance": distance if distance in DISTANCES else None, "personnel": personnel or None},
+            "plays": n, "pass_pct": _pct(len(passes), n), "run_pct": _pct(len(runs), n),
+            "yds_per_play": round(sum(e["yards"] for e in off) / max(1, n), 2),
+            "run_gaps": _top(gaps, sum(gaps.values()), 2), "run_direction": _top(dirs, sum(dirs.values()), 3),
+            "run_plays": _top(run_plays, sum(run_plays.values()), 4, RUN_LABEL), "pass_depth": _top(depth, sum(depth.values()), 3),
+            "pass_concepts": _top(concepts, sum(concepts.values()), 4),
+            "defense": {"plays": len(dfn), "coverages": _top(cov, sum(cov.values()), 3, COVERAGE_LABEL), "blitz_pct": _pct(blitz, len(dfn))},
+            "personnel_options": [k for k, _ in all_pers.most_common()]}
+
+
+def key_players(rows: List[Dict]) -> Dict:
+    """
+    rows : joueurs de l'équipe [{name, position, grade}] (note réelle). Renvoie les meilleurs joueurs et les titulaires les plus faibles
+    (titulaires = les mieux notés de chaque poste, selon POSITION_STARTERS).
+    """
+    starters: List[Dict] = []
+    for pos, count in POSITION_STARTERS.items():
+        starters += sorted((r for r in rows if r["position"] == pos), key=lambda r: -r["grade"])[:count]
+    pick = lambda r: {"name": r["name"], "position": r["position"], "grade": round(float(r["grade"]), 1)}
+    return {"best": [pick(r) for r in sorted(rows, key=lambda r: -r["grade"])[:6]],
+            "weakest": [pick(r) for r in sorted(starters, key=lambda r: r["grade"])[:6] if r["position"] not in ("K", "P")]}
+
+
 def _keys(rep) -> List[str]:
     """Points clés en une phrase chacun, pour le plan de match."""
     keys: List[str] = []

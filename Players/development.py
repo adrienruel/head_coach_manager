@@ -16,12 +16,13 @@ import pandas as pd
 
 # --- pondérations des trois composantes (chacune ~ N(0,1) avant pondération)
 COACH_W = 0.50
-DRIVE_W = 0.30
+DRIVE_W = 0.10                # le drive pèse peu sur le plafond : son rôle principal est la vitesse de progression (DRIVE_SPEED)
 LUCK_W = 0.30
 
 # --- effets
 POTENTIAL_SHIFT_SCALE = 2.5   # points de potentiel par unité de dev et par an (fenêtre de développement)
 GROWTH_SENSITIVITY = 0.30     # +30 % de progression par unité de dev
+DRIVE_SPEED = 0.15            # +15 % de progression par écart-type de drive (drive 90 : x1,3 ; drive 30 : x0,7), en plus de l'effet de dev
 UNSIGNED_COACH_TERM = -0.5    # pas d'équipe = pas de staff qui développe le joueur
 CATEGORY_SCALE = {"physical": 0.5, "technical": 1.0, "mental": 1.0}
 
@@ -120,7 +121,7 @@ def shift_potentials(ratings, potentials, attributes, scores):
     """
     w = window(ratings["age"].values)
     ratings["dev_coach_cum"] += w * COACH_W * scores["coach_term"].values
-    ratings["dev_drive_cum"] += w * DRIVE_W * scores["drive_term"].values
+    ratings["dev_drive_cum"] += w * (DRIVE_W + DRIVE_SPEED / GROWTH_SENSITIVITY) * scores["drive_term"].values     # plafond + vitesse
     ratings["dev_luck_cum"] += w * LUCK_W * scores["luck_term"].values
 
     pot = potentials.set_index("player_id", drop=False).reindex(ratings["player_id"])
@@ -148,9 +149,9 @@ def shift_potentials(ratings, potentials, attributes, scores):
     return out.reset_index(drop=True)
 
 
-def growth_multiplier(dev):
-    """Multiplicateur des progressions positives d'un joueur."""
-    return float(np.clip(1 + GROWTH_SENSITIVITY * dev, 0.5, 1.5))
+def growth_multiplier(dev, drive_term=0.0):
+    """Multiplicateur des progressions positives d'un joueur : développement (coach, chance...) + vitesse due au drive."""
+    return float(np.clip(1 + GROWTH_SENSITIVITY * dev + DRIVE_SPEED * drive_term, 0.5, 1.8))
 
 
 def bust_gem_report(ratings):

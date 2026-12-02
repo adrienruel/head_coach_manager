@@ -5,6 +5,8 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
+from Players import roles
+
 ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "elusiveness", "carrying",
               "stamina", "vision", "catching", "route running", "pass_block_footwork", "pass_block_strenght", "run_block_footwork",
               "run_block_strength", "tackle", "pass_rush_technique", "pass_rush_strength", "strength", "block_shedding",
@@ -20,23 +22,25 @@ class Player:
     position: str
     grade: float
     a: Dict[str, float] = field(default_factory=dict)
+    role: str = ""                # OT / G / C, DE / DT, ILB / OLB, RB / FB (voir Players/roles.py)
     # état propre à un match (copies créées par TeamSheet.fresh : le cache de la ligue n'est jamais modifié)
     energy: float = 100.0         # baisse à chaque action jouée, remonte sur le banc
     tired: float = 0.0            # points perdus sur tous les attributs à cause de la fatigue
+    misfit: float = 0.0           # points perdus parce que le joueur n'est pas à son rôle (OT au centre, DT en bout de ligne...)
     boost: float = 0.0            # points gagnés grâce au coach de poste (teaching) et à la cohésion
     resting: bool = False         # sur le banc jusqu'à avoir récupéré
     out: bool = False             # blessé pendant le match
 
     def __getitem__(self, attr):
-        return self.a.get(attr, 40.0) + self.boost - self.tired
+        return self.a.get(attr, 40.0) + self.boost - self.tired - self.misfit
 
     def mix(self, **weights) -> float:
         """Moyenne pondérée d'attributs : p.mix(speed=.4, catching=.6) (bonus de coach et fatigue inclus)."""
         total = sum(weights.values())
-        return sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired
+        return sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired - self.misfit
 
     def copy(self) -> "Player":
-        return Player(self.id, self.name, self.position, self.grade, self.a)
+        return Player(self.id, self.name, self.position, self.grade, self.a, self.role)
 
 
 @dataclass
@@ -100,7 +104,8 @@ def _player(row) -> Player:
         v = row.get(k)
         if v is not None and not pd.isna(v):
             attrs[k] = float(v)
-    return Player(str(row["player_id"]), str(row["name"]), str(row["position"]), float(row["grade"]), attrs)
+    role = row.get("role")
+    return Player(str(row["player_id"]), str(row["name"]), str(row["position"]), float(row["grade"]), attrs, "" if role is None or pd.isna(role) else str(role))
 
 
 def _coach(row) -> Coach:
@@ -124,6 +129,8 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
         g = g.sort_values("grade", ascending=False)
         if pos in order:
             g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade"], ascending=[True, False])
+        elif pos in roles.SLOTS and "role" in g.columns:             # composition automatique : chaque rôle à son emplacement
+            g = pd.DataFrame(roles.auto_order(pos, g.to_dict("records")))
         players[pos] = [_player(r) for r in g.to_dict("records")]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
@@ -139,7 +146,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")))
     if _LEAGUE["key"] != key:
         from Players import spread
-        frame = spread.engine_frame(pd.read_csv(roster_path))                  # même échelle de notes que l'ancien moteur
+        frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
         depth = pd.read_csv(depth_path) if os.path.exists(depth_path) else None
         team_col = "Team"
         coaches = _load_coaches(coaches_dir)

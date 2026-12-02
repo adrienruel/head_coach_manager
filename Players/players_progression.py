@@ -16,10 +16,10 @@ def _stochastic_round(x):
     return int(base + (np.random.rand() < x - base))
 
 
-def player_progression(actual_row, potential_row, attributes, dev=0.0):
-    """`dev` : score de développement (coach, mentalité, chance) qui amplifie/réduit les progressions positives."""
+def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0):
+    """`dev` : score de développement (coach, chance) et `drive_term` (drive en écarts-types) : amplifient / réduisent les progressions positives."""
     age = actual_row['age']
-    multiplier = growth_multiplier(dev)
+    multiplier = growth_multiplier(dev, drive_term)
     for attr, cat in zip(attributes['Attribute'], attributes['Category']):
         actual_value = actual_row[attr]
         if actual_value <= 10:  # attribut non applicable au poste (valeur de remplissage)
@@ -172,7 +172,7 @@ def main():
             print(f"⚠️ Pas de potentiel pour {pid} ({player['name']}), progression ignorée")
             updated_players.append(player)
             continue
-        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'])
+        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'])
         player = recalculate_grade(player, weights_df)
         updated_players.append(player)
 
@@ -257,6 +257,9 @@ def retire_players():
     all_players[~all_players['player_id'].isin(gone_ids)].to_csv("Players/all_players_ratings.csv", index=False)
     all_potential[~all_potential['player_id'].isin(gone_ids)].to_csv("Players/all_players_potentials.csv", index=False)
     roster_table[~roster_table['player'].isin(retirees['player_id'])].to_csv("Rosters/roster_table.csv", index=False)
+    if os.path.exists("Rosters/contracts.csv"):                 # leur contrat disparaît aussi (sinon il pèserait pour toujours sur le plafond)
+        contracts = pd.read_csv("Rosters/contracts.csv")
+        contracts[~contracts['Player'].isin(gone_ids)].to_csv("Rosters/contracts.csv", index=False)
     print(f"✅ {len(retirees)} joueurs à la retraite : {', '.join(retirees['name'])}")
     print(f"📦 {len(archived)} joueurs archivés (sans contrat depuis {YEARS_UNSIGNED_LIMIT} saisons)")
 

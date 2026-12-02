@@ -234,7 +234,7 @@ async function showTip(id,anchor){
     const d=tipCache[S.phase+id]??=await api("/api/player?id="+id);
     if(tipId!==id)return;
     const i=d.info,ev=d.eval,c=d.contract;
-    $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)} · ${i.age} ans · ${i.exp} an(s) d'exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
+    $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)}${i.role?" ("+esc(i.role)+")":""} · ${i.age} ans · ${i.exp} an(s) d'exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
       ${ev?`<div style="margin:5px 0"><b>Note ${num(ev.grade)}</b> · pot. ${num(ev.potential)} · total ${num(ev.final)}</div>`:""}
       ${c?`<div class="muted">${esc(c.team)} · ${c.salary?money(c.salary):"–"} · ${c.years} an${c.years>1?"s":""}</div>`:""}
       ${i.production!=null&&!d.form?`<div class="muted">Production univ. ${num(i.production,0)}</div>`:""}
@@ -253,7 +253,7 @@ async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(i.name)}</h2><button class="btn" onclick="closeModal()">Fermer</button></div>
-    <p class="muted">${esc(i.position)} · ${i.age} ans · ${i.exp} an(s) d'expérience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}</p>
+    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} ans · ${i.exp} an(s) d'expérience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Éthique de travail : lue en interview, avec une marge d'erreur. Un drive élevé accélère la progression.">drive estimé ~${i.drive_estimate}</span>`:""}</p>
     <p class="muted" style="font-size:12px">Valeurs estimées par vos scouts (elles peuvent différer de la réalité, surtout pour le mental).</p>
     ${d.eval?`<p><b>Note ${num(d.eval.grade)}</b> · potentiel <b>${num(d.eval.potential)}</b> · évaluation globale ${num(d.eval.final)} <span class="muted">(vue par vos scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Actuel ${a.value} · potentiel ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
@@ -290,8 +290,8 @@ async function vStats(){
     </div></div><div class="card">${body}</div>`;
 }
 
-/* ---------- Coaches meeting (mardi) ---------- */
-function meetingCard(m){
+/* ---------- Coaches meeting (lundi) ---------- */
+function meetingCard(m,withActions=true){
   if(!m.available)return "";
   const g=m.next_game, r=m.review, f=m.focus;
   const stat=(label,a,b)=>`<tr><td class="num">${a}</td><td class="muted" style="text-align:center">${label}</td><td class="num">${b}</td></tr>`;
@@ -314,7 +314,7 @@ function meetingCard(m){
   const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"attaque":"défense"}) — ${esc(x.reason)} ${m.can_coach?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Choisir</button>`:""}</li>`).join("");
   window._focus={offense:[...f.offense],defense:[...f.defense],max:f.max};
   return `<div class="card"><h2>${title} · Coaches meeting</h2>
-    <p>Prochain match : <b>${g.at_home?"contre":"à"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"semaine "+g.week}). Mardi : revue du match, scouting et focus de la semaine (entraînements du mercredi au vendredi : à venir).</p>
+    <p>Prochain match : <b>${g.at_home?"contre":"à"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"semaine "+g.week}). Lundi : revue du match, scouting, focus de la semaine et play calling sheet.</p>
     <div class="grid2"><div><h3>Revue du dernier match</h3>${review}</div>
     <div><h3>Scouting : ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Pas encore assez de matchs analysés.</p>`}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Rapport complet</button></div></div>
@@ -322,9 +322,114 @@ function meetingCard(m){
     ${m.can_coach?"":`<p class="muted">Mode GM : le staff IA choisit le plan de match.</p>`}
     <div class="grid2"><div><b>Attaque</b><div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b><div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Conseils d'après le scouting :</p><ul>${sug}</ul>`:""}
-    <p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Jouer le match en direct</button>`:""}
-      <button class="btn ${m.can_coach?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simuler ${m.playoffs?"la ronde":"la semaine"}</button></p></div>`;
+    ${withActions?matchButtons(m):""}</div>`;
 }
+const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Jouer le match en direct</button>`:""}
+      <button class="btn ${m.can_coach?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simuler ${m.playoffs?"la ronde":"la semaine"}</button></p>`;
+
+/* ---------- Semaine de jeu jour par jour ---------- */
+function weekCard(m,wd){
+  if(!m.available||!m.next_game||!wd||!wd.available||wd.bye||!wd.can_coach)return meetingCard(m)+(m.available&&m.next_game&&m.can_scout?collegeCard():"");
+  const stepper=`<div class="card"><div class="row" style="gap:6px">${wd.days.map(d=>`<span class="chip ${d.state==="current"?"good":""}" style="${d.state==="done"?"opacity:.55":""}${d.state==="current"?";font-weight:700":""}">${d.state==="done"?"✓ ":""}${d.label} <span class="muted" style="font-size:11px">${d.role}</span></span>`).join('<span class="muted">›</span>')}</div></div>`;
+  const next=wd.day!=="sun"?`<p class="row"><button class="btn primary" onclick="weekAdvance()">${{mon:"Terminer le coaches meeting → Mercredi",wed:"Jour suivant → Jeudi",thu:"Jour suivant → Vendredi",fri:"Jour suivant → Dimanche (match)"}[wd.day]}</button>
+    ${wd.day==="mon"?`<button class="btn" onclick="weekSkip()">Passer directement au match</button>`:""}</p>`:"";
+  let body="";
+  if(wd.day==="mon")body=meetingCard(m,false)+sheetCard()+(m.can_scout?collegeCard():"")+`<div class="card">${next}</div>`;
+  else if(wd.day==="sun")body=`<div class="card"><h2>Dimanche · jour de match</h2>${accumHtml(wd)}${matchButtons(m)}</div>`;
+  else{
+    const cur=wd.days.find(d=>d.id===wd.day).choice||{offense:null,defense:null};
+    const sel=(side,list,v)=>`<select onchange="trainPick('${wd.day}','${side}',this.value)"><option value="">Séance légère (aucun focus)</option>${list.map(o=>`<option value="${o.id}" ${o.id===v?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`;
+    body=`<div class="card"><h2>${wd.days.find(d=>d.id===wd.day).label} · Entraînement</h2>
+      <p class="muted">Un focus en attaque (vous améliorez cette famille de jeux) et un en défense (vous réduisez la performance de leur attaque sur cette famille). Les jours répétés sur le même focus s'accumulent ; chaque séance chargée augmente le risque de blessure à l'entraînement (actuellement ×${wd.injury_risk}).</p>
+      <div class="grid2"><label>Attaque ${sel("offense",wd.options.offense,cur.offense)}</label><label>Défense ${sel("defense",wd.options.defense,cur.defense)}</label></div>
+      ${accumHtml(wd)}${next}</div>`;
+  }
+  return stepper+body;
+}
+const accumHtml=wd=>{
+  const row=(l)=>l.length?l.map(x=>`${esc(x.label)} <b>×${x.weight}</b>`).join(" · "):"–";
+  return `<p><b>Bonus accumulés</b> (plafond ×${wd.max_weight}) — attaque : ${row(wd.accumulated.offense)} · défense : ${row(wd.accumulated.defense)}</p>`;
+};
+async function weekAdvance(){try{await api("/api/week_advance",{});vSeason()}catch(e){toast(e.message,true)}}
+async function weekSkip(){try{await api("/api/week_skip",{});vSeason()}catch(e){toast(e.message,true)}}
+window._train={};
+async function trainPick(day,side,value){
+  const t=window._train[day]||(window._train[day]={});t[side]=value||null;
+  try{await api("/api/week_training",{day,offense:t.offense||null,defense:t.defense||null});vSeason()}catch(e){toast(e.message,true)}
+}
+
+
+/* ---------- Scouting universitaire (lundi) ---------- */
+let COL={position:"QB",q:"",view:null};
+function collegeCard(){return `<div class="card" id="collegeCard"><h2>Scouting universitaire</h2><p class="muted">Chargement...</p></div>`}
+async function loadCollege(){
+  const qs="?position="+COL.position+(COL.q?"&q="+encodeURIComponent(COL.q):"");
+  try{COL.view=await api("/api/prospect_scouting"+qs);renderCollege()}catch(e){const el=document.getElementById("collegeCard");if(el)el.innerHTML=`<h2>Scouting universitaire</h2><p class="muted">${esc(e.message)}</p>`}
+}
+function renderCollege(){
+  const el=document.getElementById("collegeCard"),v=COL.view;if(!el||!v)return;
+  if(!v.available){el.innerHTML=`<h2>Scouting universitaire</h2><p class="muted">${esc(v.reason||"")}</p>`;return}
+  const line=l=>Object.entries(l||{}).map(([k,x])=>`${x} ${k.replace("pass_","").replace("rush_","").replace("rec_","").replace("_"," ")}`).join(" · ")||"—";
+  const as=v.assigned, left=v.budget-v.used;
+  const prow=r=>`<tr><td><a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a> ${posTag(r.position)} <span class="muted">${esc(r.college)}</span></td>
+    <td class="muted" style="font-size:12px">${r.games?r.games+" m · ":""}${esc(line(r.line))}</td>
+    <td class="num">${r.estimate?`${r.estimate.grade} <span class="muted">/ ${r.estimate.potential}</span>`:"–"}</td>
+    <td class="num" title="Plus la précision est grande, plus vos scouts se trompent peu">×${r.precision}</td>
+    <td>${r.scouted?`<button class="btn" onclick="collegeToggle('players','${r.player_id}')">Retirer</button>`:`<button class="btn" ${left<v.costs.player?"disabled":""} onclick="collegeToggle('players','${r.player_id}')">Scouter (${v.costs.player})</button>`}</td></tr>`;
+  const head=`<thead><tr><th>Prospect</th><th>Saison</th><th class="num" title="Note / potentiel selon vos scouts">Éval.</th><th class="num">Précision</th><th></th></tr></thead>`;
+  const rank=v.ranking.slice(0,10).map(r=>`<tr><td class="num">${r.rank}</td><td>${esc(r.college)}</td><td class="num">${r.wins}-${r.losses}</td></tr>`).join("");
+  const res=v.results.slice(0,6).map(g=>`<div class="muted" style="font-size:12px">${esc(g.away)} ${g.away_score} @ ${esc(g.home)} ${g.home_score}</div>`).join("");
+  el.innerHTML=`<h2>Scouting universitaire <span class="muted" style="font-size:13px;font-weight:400">semaine ${v.college_week}/${v.last_week} · draft ${v.draft_year}</span></h2>
+    <p class="muted">Niveau de vos scouts : ${v.level} → <b>${v.budget} points</b> par semaine (poste entier : ${v.costs.position}, joueur précis : ${v.costs.player}). Un poste améliore un peu la lecture de tous ses prospects ; un joueur est beaucoup mieux connu. Les séances s'accumulent d'une semaine à l'autre.
+      Utilisés : <b>${v.used}</b> / ${v.budget}.</p>
+    <div class="grid2"><div><h3>Classement</h3><table class="scores"><tbody>${rank||`<tr><td class="muted">Saison pas commencée</td></tr>`}</tbody></table></div>
+      <div><h3>Résultats de la semaine</h3>${res||`<p class="muted">Aucun match.</p>`}</div></div>
+    <h3>Postes à scouter cette semaine</h3>
+    <p class="row">${v.positions.map(p=>`<button class="btn ${as.positions.includes(p)?"primary":""}" ${!as.positions.includes(p)&&left<v.costs.position?"disabled":""} onclick="collegeToggle('positions','${p}')">${p}${v.position_reps[p]?` <span class="muted">×${v.position_reps[p]}</span>`:""}</button>`).join("")}</p>
+    <h3>Prospects</h3>
+    <div class="row"><label>Meilleurs du poste <select onchange="COL.position=this.value;COL.q='';loadCollege()">${v.positions.map(p=>`<option ${p===v.position?"selected":""}>${p}</option>`).join("")}</select></label>
+      <input id="colQ" placeholder="Chercher un prospect" value="${esc(COL.q)}" onkeydown="if(event.key==='Enter'){COL.q=this.value;loadCollege()}"> <button class="btn" onclick="COL.q=document.getElementById('colQ').value;loadCollege()">Chercher</button></div>
+    ${v.search.length?`<table class="scores">${head}<tbody>${v.search.map(prow).join("")}</tbody></table>`:`<table class="scores">${head}<tbody>${v.leaders.map(prow).join("")}</tbody></table>`}
+    ${v.watched.length?`<h3>Prospects suivis</h3><table class="scores">${head}<tbody>${v.watched.map(prow).join("")}</tbody></table>`:""}`;
+}
+async function collegeToggle(kind,id){
+  const a=COL.view.assigned, list=[...a[kind]], i=list.indexOf(id);
+  if(i>=0)list.splice(i,1);else list.push(id);
+  try{COL.view=await api("/api/prospect_scout",{positions:kind==="positions"?list:a.positions,players:kind==="players"?list:a.players});await loadCollege()}catch(e){toast(e.message,true)}
+}
+
+/* ---------- Play calling sheet ---------- */
+let SHEET=null;
+function sheetCard(){return `<div class="card" id="sheetCard"><h2>Play calling sheet</h2><p class="muted">Chargement...</p></div>`}
+async function loadSheet(){
+  SHEET=await api("/api/call_sheet");renderSheet();
+}
+function renderSheet(){
+  const el=document.getElementById("sheetCard");if(!el||!SHEET)return;
+  const o=SHEET.options,B=SHEET.sheet,A=window._sheetAdd||(window._sheetAdd={});
+  const lab=(list,id)=>((list||[]).find(x=>x.id===id)||{}).label||id;
+  const entry=e=>`${esc(e.personnel)} · ${e.kind==="run"?"Course":"Passe"} : ${esc(lab(o[e.kind],e.play))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}${e.formation?" · "+esc(lab(o.formations,e.formation)):""}`;
+  el.innerHTML=`<h2>Play calling sheet</h2><p class="muted">Jeux préparés par situation (jusqu'à ${SHEET.max}, tirés au hasard parmi eux). En match, l'attaque suit la feuille ; situation sans jeu : le coordinateur décide. En direct, un bouton permet de passer en mode script.</p>
+  ${SHEET.situations.map(s=>{
+    const list=B[s.id]||[],a=A[s.id]||(A[s.id]={kind:"pass",personnel:"11",play:"",tag:""});
+    const plays=a.kind==="run"?o.run:o.pass;
+    const isOpen=(window._sheetOpen||{})[s.id]??list.length>0;
+    return `<details ${isOpen?"open":""} ontoggle="(window._sheetOpen=window._sheetOpen||{})['${s.id}']=this.open" style="margin:4px 0"><summary><b>${esc(s.label)}</b> <span class="muted">(${list.length})</span></summary>
+      ${list.map((e,i)=>`<div class="row" style="margin:2px 0">${entry(e)} <button class="btn" onclick="sheetDel('${s.id}',${i})">✕</button></div>`).join("")}
+      ${list.length<SHEET.max?`<div class="row"><select onchange="sheetField('${s.id}','kind',this.value)"><option value="pass" ${a.kind==="pass"?"selected":""}>Passe</option><option value="run" ${a.kind==="run"?"selected":""}>Course</option></select>
+        <select onchange="sheetField('${s.id}','personnel',this.value,true)">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===a.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
+        <select onchange="sheetField('${s.id}','play',this.value,true)"><option value="">Jeu...</option>${plays.map(x=>`<option value="${x.id}" ${x.id===a.play?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
+        ${a.kind==="pass"?`<select onchange="sheetField('${s.id}','tag',this.value,true)"><option value="">aucun tag</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===a.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select>`:""}
+        <button class="btn" onclick="sheetAdd('${s.id}')">Ajouter</button></div>`:""}</details>`;}).join("")}`;
+}
+function sheetField(sid,key,value,quiet){window._sheetAdd[sid][key]=value;if(key==="kind")window._sheetAdd[sid].play="";if(!quiet)renderSheet()}
+async function sheetSave(sheet){try{SHEET=await api("/api/call_sheet_set",{sheet});renderSheet()}catch(e){toast(e.message,true)}}
+function sheetAdd(sid){
+  const a=window._sheetAdd[sid];if(!a.play){toast("Choisissez un jeu",true);return}
+  const sheet={...SHEET.sheet};sheet[sid]=[...(sheet[sid]||[]),{personnel:a.personnel,kind:a.kind,play:a.play,tag:a.kind==="pass"?a.tag:"",formation:""}];
+  a.play="";sheetSave(sheet);
+}
+function sheetDel(sid,i){const sheet={...SHEET.sheet};sheet[sid]=sheet[sid].filter((_,k)=>k!==i);sheetSave(sheet)}
 async function saveFocus(){
   try{await api("/api/meeting_focus",{offense:window._focus.offense,defense:window._focus.defense});toast("Plan de match enregistré")}catch(e){toast(e.message,true);vSeason()}
 }
@@ -382,7 +487,10 @@ function renderLive(){
       <div style="position:absolute;left:0;width:${pos}%;height:100%;background:var(--accent);opacity:.25"></div>
       <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1er essai"></div>
       <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Balle"></div></div>
-    <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>but ${esc(l.offense)}</span><span>but adverse</span></div>`}</div>`;
+    <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>but ${esc(l.offense)}</span><span>but adverse</span></div>
+    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Feuille — ${l.sheet_now?`${esc(l.sheet_now.label)} : ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"aucun jeu prévu dans cette situation (le coordinateur décide)"}</div>`:""}
+    ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Mode script : vous appelez chaque jeu.":`Play calling sheet active (${l.sheet_calls} jeux appelés).`}</span>
+      <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Revenir à la feuille":"Passer en mode script"}</button></p>`:""}`}</div>`;
   const log=`<div class="card"><h3 style="margin-top:0">Déroulé du match</h3><div style="max-height:520px;overflow:auto">${l.events.map(e=>
     `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted" style="font-size:11px">${esc(e.headline)}</div>
      <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div></div>`).join("")}</div></div>`;
@@ -406,13 +514,15 @@ function renderLive(){
 function btnGrid(items,key,cur,onclickKey,extra=""){
   return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${o.id}')" ${extra}>${esc(o.label)}</button>`).join(" ");
 }
+const sheetLabel=(o,e)=>((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=n=>n===1?"1er":n+"e";
   const auto=`<button class="btn" onclick="liveAuto()" title="Le coordinateur choisit cet appel">Laisser le coordinateur décider</button>`;
   if(p.kind==="offense"){
     const plays=LS.kind==="run"?`<div>${btnGrid(o.run,"play",LS.play,"play")}</div>`:
       ["short","intermediate","deep"].map(d=>`<div style="margin:4px 0"><span class="muted" style="display:inline-block;width:110px">${{short:"Court",intermediate:"Intermédiaire",deep:"Long"}[d]}</span>${btnGrid(o.pass.filter(x=>x.depth===d),"play",LS.play,"play")}</div>`).join("");
-    return `<div class="card"><h2 style="margin-top:0">Votre attaque · ${ord(p.down)} & ${p.distance}</h2>
+    const sh=l.sheet_now&&l.sheet_now.entries.length?`<p class="row"><b>Feuille (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</p>`:"";
+    return `<div class="card"><h2 style="margin-top:0">Votre attaque · ${ord(p.down)} & ${p.distance}</h2>${sh}
       <p class="row"><button class="btn ${LS.kind==="run"?"primary":""}" onclick="LS.kind='run';LS.play=null;renderLive()">Course</button>
         <button class="btn ${LS.kind==="pass"?"primary":""}" onclick="LS.kind='pass';LS.play=null;renderLive()">Passe</button>
         <label>Personnel <select onchange="LS.personnel=this.value">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
@@ -454,14 +564,16 @@ const miniTable=(head,rows)=>`<table class="scores"><thead><tr>${head.map(h=>`<t
 const shareList=l=>l&&l.length?l.map(x=>`${esc(x.name)} <b>${x.share}%</b>`).join(" · "):"–";
 async function vScouting(){
   const sel=cache.scoutTeam||"";
-  const d=await api("/api/scouting"+(sel?`?team=${encodeURIComponent(sel)}`:""));
+  const F=cache.scoutFilter||(cache.scoutFilter={down:"",distance:"",personnel:""});
+  const qs=[["team",sel],["down",F.down],["distance",F.distance],["personnel",F.personnel]].filter(x=>x[1]).map(x=>x[0]+"="+encodeURIComponent(x[1])).join("&");
+  const d=await api("/api/scouting"+(qs?"?"+qs:""));
   const o=d.offense,f=d.defense,opp=d.next_opponent;
   const head=`<div class="card"><div class="row"><h2 style="margin:0">Scouting report</h2>
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
     ${opp?`<span class="muted">Prochain adversaire : <b>${esc(opp.team)}</b> (semaine ${opp.week}, ${opp.home?"à domicile":"à l'extérieur"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';vScouting()">Voir</button>`:""}</div>
     <p class="muted">${d.games} match(s) analysé(s) · bilan ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" marqués / "+d.record.points_against+" encaissés":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`S${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
-  if(!o){$("#main").innerHTML=head+`<div class="card muted">Aucun match joué pour l'instant : le rapport se remplit au fil de la saison.</div>`;return}
+  if(!o){$("#main").innerHTML=head+scoutPlayers(d.key_players)+`<div class="card muted">Aucun match joué pour l'instant : le rapport se remplit au fil de la saison.</div>`;return}
   const keys=d.keys&&d.keys.length?`<div class="card"><h2>Points clés</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
   const offense=`<div class="card"><h2>Attaque</h2>
     <p>${o.plays} actions (${o.plays_per_game}/match) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% courses · ${o.yds_per_play} yds/action · ${o.ypc} yds/course · ${o.yds_per_att} yds/passe · réussite ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pression subie ${o.pressure_pct}% · ${o.turnovers_per_game} pertes de balle/match</p>
@@ -483,7 +595,26 @@ async function vScouting(){
     ${f.sack_leaders&&f.sack_leaders.length?`<p><b>Sacks</b> : ${f.sack_leaders.map(w=>esc(w.name)+" "+w.sacks).join(", ")}</p>`:""}
     <p><b>Tags</b> : 1er ${shareList(f.tags.first)} · 2e ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Détail défensif indisponible : les matchs ont été joués avec l'ancien moteur (activez le nouveau moteur dans l'onglet Saison).</div>`;
-  $("#main").innerHTML=head+keys+offense+defense;
+  $("#main").innerHTML=head+keys+scoutPlayers(d.key_players)+scoutSituational(d.situational,F)+offense+defense;
+}
+function scoutPlayers(k){
+  if(!k)return "";
+  const row=p=>`<li>${esc(p.name)} <span class="muted">${p.position}</span> <b>${p.grade}</b></li>`;
+  return `<div class="card"><h2>Joueurs clés</h2><div class="grid2"><div><h3>Les meilleurs</h3><ul>${k.best.map(row).join("")}</ul></div>
+    <div><h3>Titulaires les plus faibles</h3><ul>${k.weakest.map(row).join("")}</ul></div></div></div>`;
+}
+function scoutSituational(s,F){
+  if(!s)return "";
+  const sel=(key,opts)=>`<select onchange="cache.scoutFilter.${key}=this.value;vScouting()">${opts.map(([v,l])=>`<option value="${v}" ${String(F[key])===String(v)?"selected":""}>${l}</option>`).join("")}</select>`;
+  const dir={left:"gauche",middle:"milieu",right:"droite"};
+  return `<div class="card"><h2>Tendances selon la situation</h2>
+    <div class="row">${sel("down",[["","Tous les downs"],["1","1er essai"],["2","2e essai"],["3","3e essai"],["4","4e essai"]])}
+    ${sel("distance",[["","Toutes distances"],["short","Court (1-3)"],["medium","Moyen (4-7)"],["long","Long (8+)"]])}
+    ${sel("personnel",[["","Tous personnels"],...s.personnel_options.map(p=>[p,"Personnel "+p])])}</div>
+    ${s.plays?`<p><b>${s.plays} actions</b> · <b>${s.pass_pct}% passes</b> / ${s.run_pct}% courses · ${s.yds_per_play} yds/action</p>
+    <p><b>Course</b> : ${shareList(s.run_gaps)} · direction ${s.run_direction.map(x=>`${dir[x.name]||x.name} <b>${x.share}%</b>`).join(" · ")||"–"} — ${shareList(s.run_plays)}</p>
+    <p><b>Passe</b> (profondeur) : ${shareList(s.pass_depth)} — concepts : ${shareList(s.pass_concepts)}</p>`:`<p class="muted">Aucune action dans cette situation.</p>`}
+    <p class="muted"><b>Défense</b> (${s.defense.plays} actions) : couvertures ${shareList(s.defense.coverages)} · blitz ${s.defense.blitz_pct}%</p></div>`;
 }
 function closeModal(){$("#modal").style.display="none"}
 
@@ -563,7 +694,7 @@ async function vRoster(){
      ${check.issues.length?`<p class="bad">${check.issues.map(esc).join("<br>")}</p><button class="btn" onclick="autoFix()">Corriger automatiquement (agents libres + coupes)</button>`:`<p class="good">Effectif valide pour la saison.</p>`}
    </div>
    <div class="card">${table([
-     {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
+     {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)+(r.role&&r.role!==r.position?` <span class="muted" style="font-size:11px">${r.role}</span>`:"")},{h:"Âge",k:"age",num:1},
      {h:"Note",k:"grade",num:1,f:r=>num(r.grade)},{h:"Pot.",k:"potential",num:1,f:r=>num(r.potential)},
      {h:"Forme",k:"production",num:1,f:r=>r.production==null?"–":`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
      {h:"Santé",k:"injured_weeks",num:1,f:r=>r.injured_weeks>0?`<span class="bad" title="Absent encore ${r.injured_weeks} semaine(s)">🩹 ${r.injured_weeks} sem.</span>`:`<span class="muted">apte</span>`},
@@ -590,14 +721,18 @@ async function refreshOverview(){S=await api("/api/state");for(const k in tipCac
 
 /* ---------- Composition (depth chart) ---------- */
 let DEPTH=null;
+const ROLE_OF_SLOT={LT:"OT",RT:"OT",LG:"G",RG:"G",C:"C",LE:"DE",RE:"DE","DT-G":"DT","DT-D":"DT",RB:"RB",FB:"FB"};
+const SLOT_TIP={OL:"L'ordre compte : les courses à gauche sont bloquées par LT et LG, au centre par LG, C et RG, à droite par RG et RT. En protection, chaque bloqueur affronte le rusher du même rang.",
+  DL:"L'ordre compte : LE et DT-G font face aux courses à gauche, DT-D et RE à celles de droite."};
 async function vDepth(){
   DEPTH=await api("/api/depth");drawDepth();
 }
 function drawDepth(){
   $("#main").innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Composition</h2>
-    <p class="muted">Choisissez vos titulaires à chaque poste (les premiers de la liste jouent ; un blessé est remplacé par le suivant). Un poste sans réglage est géré automatiquement : meilleurs joueurs d'abord.</p></div>
+    <p class="muted">Choisissez vos titulaires à chaque poste (les premiers de la liste jouent ; un blessé est remplacé par le suivant). Un poste sans réglage est géré automatiquement : meilleurs joueurs d'abord.</p>
+    <p class="muted">Placement : <b>OL</b> = LT, LG, C, RG, RT (OT = tackle, G = guard, C = centre ; vos meilleurs bloqueurs à gauche aident les courses à gauche) ; <b>DL</b> = LE, DT-G, DT-D, RE (DE / DT) ; <b>RB</b> : un running back puis un fullback (FB) pour les formations à deux backs. Un joueur hors de son rôle (en rouge) perd quelques points d'attributs.</p></div>
     <div class="grid2">${Object.entries(DEPTH).map(([pos,d])=>`<div class="card"><div class="row"><h2 style="margin:0">${pos}</h2><span class="muted">${d.starters} titulaire${d.starters>1?"s":""} · ${d.custom?"réglé à la main":"automatique"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetDepth('${pos}')">Réinitialiser</button>`:""}</div>
-      <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td>${i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.injured_weeks>0?` <span class="bad" title="Blessé">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} ans</td>
+      <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td title="${SLOT_TIP[pos]||""}">${(d.slots||[])[i]&&i<d.starters?`<b>${d.slots[i]}</b>`:i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.role?` <span class="chip" style="font-size:11px;${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"color:var(--bad,#c33)":""}" title="${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"Hors rôle : malus aux attributs":"Rôle"}">${p.role}</span>`:""}${p.injured_weeks>0?` <span class="bad" title="Blessé">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} ans</td>
         <td><button class="btn" ${i===0?"disabled":""} onclick="moveDepth('${pos}',${i},-1)">↑</button> <button class="btn" ${i===d.players.length-1?"disabled":""} onclick="moveDepth('${pos}',${i},1)">↓</button></td></tr>`).join("")}</table></div>`).join("")}</div>`;
 }
 async function moveDepth(pos,i,dir){
@@ -901,7 +1036,7 @@ async function vTrade(){
 const sel=(set,id)=>set.has(id)?"checked":"";
 function tradeRows(list,setName,valueLabel,valueKey,otherKey){
   const onBlock=new Set((TR.offers&&TR.offers.block_ids)||[]);
-  const marketCol=setName==="give"?[{h:"Marché",f:r=>r.locked?"":`<input type="checkbox" title="Recevoir des offres pour ce joueur" ${onBlock.has(r.player_id)?"checked":""} onchange="toggleBlock('${r.player_id}',this.checked)">`}]:[];
+  const marketCol=setName==="give"?[{h:"Marché",f:r=>r.locked?"":`<button class="btn" title="Proposer ce joueur à toute la ligue et voir les offres" onclick="shopPlayer('${r.player_id}')">Shop</button> <input type="checkbox" title="Recevoir des offres pour ce joueur" ${onBlock.has(r.player_id)?"checked":""} onchange="toggleBlock('${r.player_id}',this.checked)">`}]:[];
   return table([...marketCol,{h:"",f:r=>r.locked?`<span class="muted" title="Fin de contrat : non échangeable pendant les re-signatures">🔒</span>`:`<input type="checkbox" ${sel(TR[setName],r.player_id)} onchange="toggleTrade('${setName}','${r.player_id}',this.checked)">`},
     {h:"Joueur",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>`},{h:"Pos",k:"position",f:r=>posTag(r.position)},
     {h:"Âge",k:"age",num:1},{h:"Note",k:"grade",num:1,f:r=>num(r.grade)},{h:"Salaire",k:"salary",num:1,f:r=>money(r.salary)},
@@ -939,6 +1074,22 @@ async function acceptSwap(team,give,get){
 async function acceptOffer(team,pid,picks){
   try{const r=await api("/api/offer_accept",{team,player_id:pid,picks:picks.split("|")});
     if(r.accepted){toast("Échange conclu !");cache={};await refreshOverview();TR.data=null;vTrade()}else toast(r.reason||"Offre refusée",true)}catch(e){toast(e.message,true)}
+}
+async function shopPlayer(pid){
+  try{
+    const r=await api("/api/shop_player",{player_id:pid});
+    if(r.error){toast(r.error,true);return}
+    const p=r.player;
+    const offers=r.offers.map(x=>`<tr><td>${esc(x.team)} <span class="muted">(${esc(x.mode)}) · marge ${money(x.cap_room)}</span></td><td class="muted">${x.labels.map(esc).join(", ")}</td><td class="num"><b>${x.value}</b> <span class="muted">vs ${p.my_value}</span></td>
+      <td><button class="btn primary" onclick="closeModal();acceptOffer('${x.team}','${pid}','${x.picks.join("|")}')">Accepter</button></td></tr>`).join("");
+    const swaps=r.swaps.map(x=>`<tr><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> donne <b>${esc(x.get_name)}</b> ${posTag(x.get_position)} <span class="muted">${x.get_age} ans · ${money(x.get_salary)}</span></td><td class="num">+${x.my_gain}</td>
+      <td><button class="btn primary" onclick="closeModal();acceptSwap('${esc(x.team)}','${x.give}','${x.get}')">Accepter</button></td></tr>`).join("");
+    $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Shop : ${esc(p.name)} ${posTag(p.position)}</h2><button class="btn" onclick="closeModal()">Fermer</button></div>
+      <p class="muted">${p.age} ans · ${money(p.salary)} · valeur pour vous ${p.my_value}. ${r.teams_without_room} équipe(s) sur ${r.teams_checked} écartée(s) : pas assez de marge sous le plafond pour son salaire.</p>
+      <h3>Offres en picks</h3>${offers?`<table class="scores">${offers}</table>`:`<p class="muted">Aucune offre en picks.</p>`}
+      <h3>Échanges joueur contre joueur</h3>${swaps?`<table class="scores">${swaps}</table>`:`<p class="muted">Aucun échange proposé.</p>`}`;
+    $("#modal").style.display="flex";
+  }catch(e){toast(e.message,true)}
 }
 async function toggleBlock(pid,on){try{await api("/api/block",{player_id:pid,on});TR.offers=await api("/api/offers");drawTrade()}catch(e){toast(e.message,true)}}
 function drawTrade(){
@@ -1063,7 +1214,7 @@ async function vSeasonBody(){
     const live=await api("/api/live");
     if(live.active){LIVE=live;renderLive();return}
     const s=await api("/api/season"), me=S.team;
-    const meet=await api("/api/meeting");
+    const meet=await api("/api/meeting"), wd=await api("/api/week_days");
     const left=s.weeks-s.week;
     const win=S.overview.trade_window;
     $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Saison ${S.year} — semaine ${s.week}/${s.weeks}</h2>
@@ -1074,10 +1225,12 @@ async function vSeasonBody(){
         `<button class="btn primary" onclick="simWeeks(1)">+1 semaine</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 semaines</button>`:""}
          <button class="btn" onclick="simWeeks('regular')">Fin de la saison régulière</button>`}
         <button class="btn" onclick="simSeason()">Tout simuler</button></p></div>
-      ${meet?meetingCard(meet):""}${scenarioCard(s)}${noticeCard(s)}${planCard(s)}<div id="ext"></div>
+      ${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}${planCard(s)}<div id="ext"></div>
       <div class="grid2"><div class="card"><h2>Vos matchs</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${leadersCard(s)}`;
     loadExtensions();
+    if(document.getElementById("sheetCard"))loadSheet();
+    if(document.getElementById("collegeCard"))loadCollege();
     return;
   }
   if(S.phase!=="season_done"){$("#main").innerHTML=`<div class="card muted">La saison se jouera après la draft.</div>`;return}

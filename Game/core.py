@@ -12,10 +12,12 @@ from contextlib import contextmanager
 import numpy as np
 import pandas as pd
 
-from Game import economy
+from Game import economy, fastcsv
 from Game import player_status as PS
 from Game import trade_windows
 
+
+fastcsv.install()               # les CSV de données sont relus très souvent : lectures mises en cache (voir Game/fastcsv.py)
 
 SAVE_PATH = "Game/save.json"
 BACKUP_DIR = "Game/backups"
@@ -186,6 +188,22 @@ DEAD_PREFIX = "DEAD_"            # lignes de masse salariale morte dans contract
 def payroll_by_team(roster_table, contracts):
     """Masse salariale par équipe (index de l'équipe) : salaires + masse salariale morte des joueurs coupés."""
     return contracts.groupby("Team")["Offer"].sum()
+
+
+def purge_orphan_contracts():
+    """
+    Retire de contracts.csv les contrats sans joueur dans l'effectif (retraités, archivés, joueurs partis) : ils comptaient dans la masse
+    salariale pour toujours. La masse salariale morte (lignes DEAD_...) est conservée. Retourne le nombre de lignes supprimées.
+    """
+    ct = pd.read_csv("Rosters/contracts.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    alive = set(zip(rt["team"], rt["player"]))
+    dead = ct["Player"].astype(str).str.startswith(DEAD_PREFIX)
+    keep = dead | pd.Series([(t, p) in alive for t, p in zip(ct["Team"], ct["Player"])], index=ct.index)
+    if keep.all():
+        return 0
+    ct[keep].to_csv("Rosters/contracts.csv", index=False)
+    return int((~keep).sum())
 
 
 def release_contract(team_index, player_id, year):

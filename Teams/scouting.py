@@ -19,6 +19,11 @@ PERSISTENT_SHARE = 0.7
 CATEGORY_SHARE = 0.36
 
 CATEGORIES = ["physical", "technical", "mental"]
+# Les attributs mentaux (awareness...) restent flous même après beaucoup de scouting : l'erreur ne descend pas sous ce facteur
+MENTAL_MIN_FACTOR = 0.6
+# Drive (éthique de travail, caché) : lu en « interview », avec une grosse erreur ; un scouting poussé l'affine un peu (jamais sous DRIVE_MIN_FACTOR)
+DRIVE_SD = 16.0
+DRIVE_MIN_FACTOR = 0.5
 
 
 def scout_scale(level):
@@ -82,14 +87,15 @@ def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by
         cat = cat_of.get(att, "technical")
         j = attrs.index(att)
         c = CATEGORIES.index(cat)
-        sd = BASE_SD[cat] * scout_scale(scouts.get(f"{position}_{cat}", 5)) * sd_factor
+        cat_factor = np.maximum(sd_factor, MENTAL_MIN_FACTOR) if cat == "mental" else sd_factor
+        sd = BASE_SD[cat] * scout_scale(scouts.get(f"{position}_{cat}", 5)) * cat_factor
 
         true_val = pos_df[att].values.astype(float)
         noise = sd * _mixed_noise(z[:, c], z[:, 3 + j], np.random.standard_normal(n))
         grade += w * np.clip(true_val + noise, 0, 99)
 
         true_gap = np.nan_to_num(pot[att].values.astype(float) - true_val, nan=0.0).clip(min=0)
-        pot_sd = BASE_SD[cat] * scout_scale(scouts.get("potential", scouts.get(f"{position}_{cat}", 5))) * sd_factor    # flair du scout pour le potentiel
+        pot_sd = BASE_SD[cat] * scout_scale(scouts.get("potential", scouts.get(f"{position}_{cat}", 5))) * cat_factor    # flair du scout pour le potentiel
         pot_noise = POTENTIAL_SD_MULT * pot_sd * _mixed_noise(
             z[:, 3 + n_attr + c], z[:, 6 + n_attr + j], np.random.standard_normal(n))
         potential_gain += w * (true_gap + pot_noise)   # non borné : estimation non biaisée
@@ -116,3 +122,17 @@ def team_normals(team, player_ids, n_attr):
 def _gain_noise(n, rng=np.random.default_rng()):
     """Petit bruit positif sur le potentiel perçu : évite que beaucoup de joueurs aient exactement potentiel = niveau."""
     return rng.uniform(0.0, 2.5, n)
+
+
+def perceived_drive(team, prospects, scouts, sd_factor=None):
+    """
+    Drive perçu (interview) de chaque prospect par `team` : vraie valeur + erreur persistante (propre à l'équipe et au joueur), grande, que le
+    niveau du scout (« <poste>_mental ») et les séances de scouting réduisent sans l'annuler. Tableau numpy aligné sur `prospects`.
+    """
+    n = len(prospects)
+    sd_factor = np.ones(n) if sd_factor is None else np.maximum(np.asarray(sd_factor, dtype=float), DRIVE_MIN_FACTOR)
+    team_key = zlib.crc32((team + "|drive").encode())
+    z = np.array([np.random.default_rng([team_key, zlib.crc32(str(pid).encode())]).standard_normal() for pid in prospects["player_id"]])
+    scale = np.array([scout_scale(scouts.get(f"{pos}_mental", 5)) for pos in prospects["position"]])
+    true = prospects["drive"].fillna(60).values.astype(float) if "drive" in prospects.columns else np.full(n, 60.0)
+    return np.clip(true + DRIVE_SD * 0.5 * scale * sd_factor * z, 20, 99)

@@ -7,6 +7,7 @@ import os
 import numpy as np
 import pandas as pd
 from Game import economy
+from Players import roles
 from Game import stats as game_stats
 from Game import stats_view
 from Game import progression_report, roster_flags
@@ -35,12 +36,12 @@ def team_needs(save):
 
 def roster_view(save):
     ti, team = save["team_index"], save["team"]
-    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    ratings = roles.add_roles(pd.read_csv("Players/all_players_ratings.csv"))
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     mine = rt[rt["team"] == ti].merge(ct[ct["Team"] == ti][["Player", "Offer"]], left_on="player", right_on="Player", how="left")
-    mine = mine.merge(ratings[["player_id", "name", "position", "age", "exp", "type", "college", "production"]
-                             if "college" in ratings.columns else ["player_id", "name", "position", "age", "exp", "type"]],
+    mine = mine.merge(ratings[["player_id", "name", "position", "role", "age", "exp", "type", "college", "production"]
+                             if "college" in ratings.columns else ["player_id", "name", "position", "role", "age", "exp", "type"]],
                       left_on="player", right_on="player_id", how="left")
     ev = _eval_for_team(team)
     for col in ("Grade", "Potential Grade", "Final Grade"):
@@ -52,7 +53,7 @@ def roster_view(save):
         mine["production"] = mine["player_id"].map(st["production"]).round(1)
         mine["injured_weeks"] = mine["player_id"].map(st["injured_weeks"])
         mine["refuses"] = mine["player_id"].map(st["refuses_extension"]).fillna(False)
-    keep = ["player_id", "name", "position", "age", "exp", "type", "grade", "potential", "final", "salary", "contract"]
+    keep = ["player_id", "name", "position", "role", "age", "exp", "type", "grade", "potential", "final", "salary", "contract"]
     keep += [c for c in ("production", "injured_weeks", "refuses") if c in mine.columns]
     flags = load_flags()
     mine["flag"] = mine["player_id"].map(flags)
@@ -67,7 +68,7 @@ def roster_view(save):
 
 def player_detail(save, player_id):
     """Fiche joueur vue par les scouts de l'équipe (erreur persistante, mêmes tirages que l'évaluation)."""
-    from Teams.scouting import BASE_SD, CATEGORIES, scout_scale, team_normals
+    from Teams.scouting import BASE_SD, CATEGORIES, MENTAL_MIN_FACTOR, perceived_drive, scout_scale, team_normals
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     p = ratings[ratings["player_id"] == player_id].iloc[0]
     attrs = pd.read_csv("Players/attribute_cat.csv", sep=";")
@@ -78,6 +79,9 @@ def player_detail(save, player_id):
     w = weights[(weights["Position"] == p["position"]) & (weights["Philosophy"] == "Balanced")]
     relevant = [] if w.empty else [a for a in attrs["Attribute"] if a in w.columns and w.iloc[0][a] > 0]
     own = save["team_index"] in set(pd.read_csv("Rosters/roster_table.csv").query("player == @player_id")["team"])
+    from Draft import user_scouting                        # séances de scouting en saison : un prospect suivi est mieux connu
+    pos_reps, ply_reps = user_scouting.reps_for(save["team"])
+    seen = user_scouting.factor_of(p["position"], player_id, pos_reps, ply_reps)
     out = []
     pot_all = pd.read_csv("Players/all_players_potentials.csv")
     pot_rows = pot_all[pot_all["player_id"] == player_id]
@@ -85,13 +89,17 @@ def player_detail(save, player_id):
     for j, (att, cat) in enumerate(zip(attrs["Attribute"], attrs["Category"])):
         if att not in relevant:
             continue
-        sd = BASE_SD[cat] * scout_scale(scouts.get(f"{p['position']}_{cat}", 5)) * (0.6 if own else 1.0)
+        sd = BASE_SD[cat] * scout_scale(scouts.get(f"{p['position']}_{cat}", 5)) * (0.6 if own else 1.0) * (max(seen, MENTAL_MIN_FACTOR) if cat == "mental" else seen)
         c = CATEGORIES.index(cat)
         noise = sd * (np.sqrt(0.36) * z[c] + np.sqrt(0.64) * z[3 + j])
         value = int(np.clip(round(p[att] + noise), 0, 99))
         ceiling = int(np.clip(round(pot[att] + noise), 0, 99)) if att in pot and not pd.isna(pot[att]) else value
         out.append({"attribute": att, "category": cat, "value": value, "potential": max(value, ceiling)})
     info = {k: (None if pd.isna(p.get(k)) else p.get(k)) for k in ("name", "position", "age", "exp", "type", "college", "production")}
+    drive = perceived_drive(save["team"], p.to_frame().T, scouts, [(0.6 if own else 1.0) * seen])         # interview : lecture bruitée du drive
+    info["drive_estimate"] = int(round(float(drive[0])))
+    info["role"] = roles.classify(p.to_frame().T).iloc[0] or None
+    info["role_label"] = roles.LABELS.get(info["role"])
     info = {k: (v.item() if hasattr(v, "item") else v) for k, v in info.items()}
     # stats clés : les 6 attributs qui pèsent le plus pour ce poste
     key = []
@@ -180,7 +188,7 @@ def depth_chart(save):
     titulaires. Un poste sans ordre choisi est géré automatiquement par le moteur (meilleurs joueurs d'abord).
     """
     team, ti = save["team"], save["team_index"]
-    ratings = pd.read_csv("Players/all_players_ratings.csv")[["player_id", "name", "position", "age"]]
+    ratings = roles.add_roles(pd.read_csv("Players/all_players_ratings.csv"))[["player_id", "name", "position", "age", "role"]]
     rt = pd.read_csv("Rosters/roster_table.csv")
     mine = rt[rt["team"] == ti].merge(ratings, left_on="player", right_on="player_id")
     inactive = {p for p, f in load_flags().items() if f in ("IR", "PS")}
@@ -199,8 +207,12 @@ def depth_chart(save):
         rank = {pid: i for i, pid in enumerate(order)}
         group["_rank"] = group["player_id"].map(rank).fillna(10_000)
         group = group.sort_values(["_rank", "grade"], ascending=[True, False])
-        out[pos] = {"custom": custom, "starters": economy.STARTERS.get(pos, 1),
-                    "players": [{"player_id": r.player_id, "name": r.name, "age": int(r.age), "grade": None if pd.isna(r.grade) else round(float(r.grade), 1),
+        if not custom and pos in roles.SLOTS:                          # composition automatique : chaque rôle à son emplacement (LT, LG, C...)
+            rows = group.fillna({"grade": 0}).to_dict("records")
+            group = pd.DataFrame(roles.auto_order(pos, rows))
+        out[pos] = {"custom": custom, "starters": economy.STARTERS.get(pos, 1), "slots": roles.SLOTS.get(pos),
+                    "players": [{"player_id": r.player_id, "name": r.name, "age": int(r.age), "role": r.role or None,
+                                 "grade": None if pd.isna(r.grade) else round(float(r.grade), 1),
                                  "injured_weeks": int(injured.get(r.player_id, 0))} for r in group.itertuples()]}
     return out
 

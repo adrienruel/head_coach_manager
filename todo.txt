@@ -1,28 +1,17 @@
 ROAD MAP
 ========
 
-BUGS (signalés, à corriger en priorité)
+BUGS et PRIOS (signalés, à corriger en priorité)
+(aucun en attente)
+
 ---------------------------------------
-- [x] Scénario Reconstruction : les Packers commencent avec le pick 29, trop bas pour une équipe nulle (devrait avoir un pick de tête).
-- [x] Draft : un punter choisi n°1 et 2 punters au 1er tour ; revoir l'importance des postes dans les tableaux de draft.
-- [x] Draft : on ne peut choisir que parmi les 120 premiers de son tableau de draft (doit pouvoir choisir n'importe quel prospect).
-- [x] Fiche joueur : au survol / dans le détail des attributs, afficher aussi le potentiel (surtout pour la draft).
-- [x] On ne peut pas signer d'agents libres pendant la saison.
-- [x] Génération des calendriers : bug (à reproduire et corriger).
-- [x] Il manque un onglet Stats (stats détaillées des joueurs et des équipes, dans le détail du joueur aussi).
-- [x] Des joueurs ont un niveau supérieur à leur potentiel.
 
-RESTE À FAIRE
-Deepen Match Engine : à faire plus tard avec Opus
 
-1 - Créer un match Engine réduit avec un playbook attaque et un playbook defense
-2 - Playbook : choix du personnel offensive (la défense réagit) puis choix (inside run middle/right/left, outside run right/left)
-3 - Pour la passe : deep, middle, long (avec la possibilité de rajouter man-beater ou cover 2 beater ou toutes les autres tactiques defensives, qui fait un bonus si la defense choisit ça mais malus si la defense fait autre chose
-4 - Se pose la question de comment gérer la lecture du qb et des matchs up defensifs, la pression sur le QB
-5- Puis on gere , équipes spéciales (retours), météo/domicile, composition des défenseurs et pas seulement les titulaires,
-   pénalités liées à la discipline des coachs
+MATCH ENGINE (plus tard)
+voir le todo matchengine 
 
-Sachant qu'on voudra un moteur 3D , il faut valider qu'on fait texte puis 2D puis 3D
+
+
 Pour la refonte de la Gameweek :
 On avance Jour par jour. Lundi : Coaches meetings
 - Revue du dernier match
@@ -30,7 +19,12 @@ On avance Jour par jour. Lundi : Coaches meetings
 - Décisions : choix des focus stratégiques à bosser cette semaine (Inside runs ? To the right ? Man to Man ? Etc...)
 - Revue des résultats universitaires puis choix des joueurs à scouter (nombre suivant le niveau du scout, avec plus ou moins de précision : on peut scouter 20 joueurs ou 5 joueurs plus finement par exemple)
 
-Mardi/Mercredi/Jeudi/Vendredi : choix des jeux spécifiques à travailler (en accord avec les focus stratégiques) ou alors fitness training (recuperation/musculation)
+
+RESTE À FAIRE
+Deepen Match Engine : à faire plus tard avec Opus
+
+
+POUR PLUS TARD
 Samedi : revue de la semaine, conférence de presse, réunion d'équipe)
 Dimanche match
 
@@ -67,6 +61,34 @@ DETTE / QUALITÉ
 
 FAIT
 ----
+- Plafond salarial : les contrats des retraités / archivés restaient dans contracts.csv (jusqu'à 39 % du plafond de chaque équipe après 15 saisons) ;
+  purge à la retraite + purge de sécurité au début de chaque saison (Game/core.purge_orphan_contracts). Échanges IA : une équipe ne reçoit plus de picks
+  au-delà de 8 % du capital de la ligue (trade_api.PICK_HOARD_LIMIT). Drive = vitesse de progression, lu en interview par les scouts ; mental flou.
+- Optimisation : cache de lecture des CSV (Game/fastcsv.py, coupe-circuit FOOTBALL_NO_CSV_CACHE=1), un seul groupe de processus pour les matchs d'une
+  simulation de semaines, mise à jour hebdo de la forme vectorisée : une saison simulée passe de ~157 s à ~108 s (offseason + saison + offseason).
+- Saves compacts : presets compressés en gzip (94 Mo -> 36 Mo, sans perte, anciens presets toujours lisibles ; python -m Game.presets compact).
+- Health check en parallèle du jeu : python -m Game.league_health N travaille dans une copie temporaire des données (jamais vos fichiers) et écrit le
+  rapport dans Game/reports ; --inplace pour l'ancien comportement.
+- Rôles précis (Players/roles.py, déduits des attributs, rien à migrer) : OL = OT / G / C, DL = DE / DT, LB = ILB / OLB, RB = RB / FB (31 fullbacks
+  dans la ligue ; un type « Fullback » l'est d'office). Composition automatique par emplacement (LT LG C RG RT / LE DT DT RE / RB FB), malus d'attributs
+  hors rôle dans le moteur (-3, tackle à l'intérieur -1,5), fullback : 2e back des formations 21 / 22 et bonus de blocage sur les courses. Affichés dans
+  l'effectif, la composition et la fiche joueur. Pas de nouveaux joueurs FB générés : ce sont des RB au profil de fullback.
+- Saison universitaire légère (Draft/college_season.py) : la classe de la prochaine draft est créée au début de la saison (plus à la préparation de la
+  draft), 64 programmes jouent 12 semaines + bowls en même temps que la NFL (une semaine universitaire par semaine NFL, quelques ms), bilans, classement,
+  statistiques des prospects (liées à leur production). La draft garde la classe existante.
+- Scouting en saison (Game/prospect_scouting.py, lundi) : budget = 6 + 3 x niveau de vos scouts ; un poste (8 points) rend tous ses prospects un peu mieux
+  connus, un joueur (3 points) beaucoup mieux ; séances cumulées, effet sur le tableau de draft de votre équipe et sur la fiche du prospect (Draft/user_scouting.py).
+- Bouton « Shop » (Échanges, vos joueurs) : propose le joueur à la ligue, offres en picks et échanges joueur contre joueur, seules les équipes
+  avec la marge sous le plafond répondent (Game/trade_api.shop_player). Composition : les postes OL (LT LG C RG RT) et DL (LE DT-G DT-D RE)
+  sont étiquetés, l'ordre compte pour les courses à gauche / droite. Play calling sheet : les situations ne se referment plus, la feuille est
+  visible en match (jeux de la situation, boutons pour les appeler). Bonus d'entraînement : x1,35 pour un jour (base 1,0 + 0,35 par jour, plafond x1,6).
+- Scouting report : tendances filtrables par down / distance / personnel (FootballEngine/scouting.situational), joueurs clés
+  (meilleurs + titulaires les plus faibles) ; malus accrus si la défense devine « course » face à une play action ou « passe » face à un écran.
+- Play calling sheet (FootballEngine/callsheet.py, Game/week_days.py) : jeux par situation (down & distance, zone de rouge, ligne de but) ;
+  l'attaque la suit en match simulé et en direct, bouton « mode script » pour appeler à la main.
+- Game Week jour par jour (Game/week_days.py) : lundi coaches meeting, mercredi / jeudi / vendredi un focus attaque + un focus défense par
+  jour (bonus accumulés, plafond x1,6), dimanche match ; chaque séance chargée augmente le risque de blessure à l'entraînement
+  (Game/player_status.training_injury_weeks, bien plus faible qu'en match). Mardi : pas d'activité (le meeting est le lundi).
 - Génération des joueurs, potentiel, normalisation de fin d'année par poste, archivage des joueurs sans contrat.
 - Scouting par équipe, production universitaire (vraies universités), busts / gems organiques, besoins par poste.
 - Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft

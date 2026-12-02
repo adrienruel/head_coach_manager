@@ -1,0 +1,154 @@
+"""
+Scouting des prospects pendant la saison (coaches meeting du lundi) : revue de la saison universitaire, puis assignation de vos scouts.
+Budget de la semaine selon le niveau de vos scouts : un POSTE entier (coûteux : tous ses prospects un peu mieux connus) ou des JOUEURS précis
+(peu chers, mais chaque joueur est bien mieux connu). Les séances s'accumulent semaine après semaine (Draft/user_scouting.py) et réduisent
+l'erreur de vos évaluations : tableau de draft et fiche du prospect.
+"""
+import os
+
+import pandas as pd
+
+from Draft import college_season, user_scouting
+from Game.core import POSITIONS, write_save
+
+BASE_BUDGET, BUDGET_PER_LEVEL = 6, 3          # points par semaine = 6 + 3 x niveau moyen de vos scouts (1 à 6)
+POSITION_COST, PLAYER_COST = 8, 3
+SCOUT_POSITIONS = [p for p in POSITIONS]
+
+
+def draft_year(save):
+    """Année de la draft de la classe qu'on suit : la saison en cours (ou à venir) prépare la draft de l'année suivante."""
+    return int(save["year"]) + (1 if save.get("phase") in ("preseason", "season", "season_done") else 0)
+
+
+def prepare(save, progress=lambda m: None):
+    """Classe de prospects + saison universitaire prêtes pour la saison ; tableaux de draft calculés quand la classe vient d'être créée."""
+    created = college_season.ensure_class(draft_year(save), progress)
+    if created:
+        user_scouting.reset()
+        if save.get("team"):
+            import Draft.draftboard as draftboard
+            progress("Tableaux de draft de la nouvelle classe...")
+            draftboard.main()
+    return created
+
+
+def scout_level(team):
+    scouts = pd.read_csv("Teams/team_scouts.csv")
+    row = scouts[scouts["Team"] == team]
+    if row.empty:
+        return 3.0
+    values = row.iloc[0][[c for c in scouts.columns if c.endswith(("_physical", "_technical", "_mental"))]].astype(float)
+    return float(values.mean())
+
+
+def budget(save):
+    return int(round(BASE_BUDGET + BUDGET_PER_LEVEL * scout_level(save["team"])))
+
+
+def cost(positions, players):
+    return POSITION_COST * len(positions) + PLAYER_COST * len(players)
+
+
+def _prospects():
+    return pd.read_csv(college_season.PROSPECTS_PATH, usecols=lambda c: c in ("player_id", "name", "position", "college", "production", "age"))\
+        .drop_duplicates("player_id")
+
+
+def _pending(save):
+    mine = user_scouting.load()
+    mine = mine[(mine["team"] == save["team"]) & (mine["pending"].fillna(0) > 0)]
+    return (mine.loc[mine["kind"] == "position", "target"].tolist(), mine.loc[mine["kind"] == "player", "target"].tolist())
+
+
+def view(save, position=None, query=None):
+    if not save.get("team"):
+        return {"available": False, "reason": "Pas d'équipe."}
+    prepare(save)
+    info = college_season.class_info()
+    if info is None:
+        return {"available": False, "reason": "Pas de classe de prospects."}
+    college_season.advance_to(int(save.get("week", 0)) if save.get("phase") == "season" else college_season.LAST_WEEK)
+    info = college_season.class_info()
+    positions, players = _pending(save)
+    pos_reps, ply_reps = user_scouting.reps_for(save["team"])
+    pros = _prospects().set_index("player_id")
+    position = position if position in SCOUT_POSITIONS else "QB"
+    board = pd.read_csv("Draft/draftboards.csv", index_col=0) if os.path.exists("Draft/draftboards.csv") else None
+    mine = board[board["Team"] == save["team"]].drop_duplicates("player_id").set_index("player_id") if board is not None else None
+
+    def row(r):
+        pid = r["player_id"]
+        f = user_scouting.factor_of(r["position"], pid, pos_reps, ply_reps)
+        est = None
+        if mine is not None and pid in mine.index:
+            est = {"grade": round(float(mine.loc[pid, "Grade"]), 1), "potential": round(float(mine.loc[pid, "Potential Grade"]), 1)}
+        return {**r, "scouted": pid in players, "player_reps": ply_reps.get(str(pid), 0), "precision": round(1.0 / f, 2), "estimate": est}
+
+    leaders = [row(r) for r in college_season.leaders(position, 15)]
+    found = []
+    if query:
+        q = str(query).lower()
+        hit = pros[pros["name"].str.lower().str.contains(q, regex=False)].head(12).reset_index()
+        found = [row({"player_id": r.player_id, "name": r.name, "position": r.position, "college": r.college, "age": int(r.age), "score": 0,
+                      "games": 0, "line": {}}) for r in hit.itertuples()]
+    watched = [row({"player_id": pid, "name": pros.loc[pid, "name"], "position": pros.loc[pid, "position"], "college": pros.loc[pid, "college"],
+                    "age": int(pros.loc[pid, "age"]), "score": 0, "games": 0, "line": {}}) for pid in {p for p in ply_reps if p in pros.index}
+               if ply_reps.get(pid, 0) > 0]
+    total = budget(save)
+    return {"available": True, "draft_year": info["draft_year"], "college_week": info["week"], "last_week": college_season.LAST_WEEK,
+            "ranking": college_season.ranking(25), "results": college_season.results(), "position": position, "positions": SCOUT_POSITIONS,
+            "leaders": leaders, "search": found, "watched": sorted(watched, key=lambda x: -x["player_reps"]),
+            "budget": total, "used": cost(positions, players), "costs": {"position": POSITION_COST, "player": PLAYER_COST},
+            "level": round(scout_level(save["team"]), 1), "assigned": {"positions": positions, "players": players},
+            "position_reps": pos_reps}
+
+
+def assign(save, positions, players):
+    """Assignations de la semaine (elles remplacent les précédentes de la même semaine)."""
+    if save.get("phase") not in ("season", "season_done"):
+        raise ValueError("Le scouting universitaire se fait pendant la saison.")
+    positions, players = list(dict.fromkeys(positions or [])), [str(p) for p in dict.fromkeys(players or [])]
+    if any(p not in SCOUT_POSITIONS for p in positions):
+        raise ValueError("Poste inconnu.")
+    known = set(_prospects()["player_id"].astype(str))
+    if any(p not in known for p in players):
+        raise ValueError("Prospect inconnu.")
+    if cost(positions, players) > budget(save):
+        raise ValueError(f"Budget dépassé : {cost(positions, players)} points demandés pour {budget(save)} disponibles.")
+    user_scouting.set_pending(save["team"], positions, players)
+    import Draft.draftboard as draftboard
+    draftboard.refresh_team(save["team"])
+    return view(save)
+
+
+def ai_scouting(save):
+    """Les équipes IA scoutent selon leurs besoins, et les meilleurs prospects deviennent connus de tous (notoriété)."""
+    from Draft import espn
+    teams = [t for t in pd.read_csv("Teams/team_info.csv", sep=";")["Team"] if t != save.get("team")]
+    scouts = pd.read_csv("Teams/team_scouts.csv")
+    cols = [c for c in scouts.columns if c.endswith(("_physical", "_technical", "_mental"))]
+    levels = dict(zip(scouts["Team"], scouts[cols].astype(float).mean(axis=1)))
+    needs_df = pd.read_csv("Teams/team_needs.csv", index_col=0)
+    needs = {t: {p: needs_df.loc[t, p] for p in needs_df.columns if p in POSITIONS} for t in needs_df.index}
+    boards = pd.read_csv("Draft/draftboards.csv", index_col=0) if os.path.exists("Draft/draftboards.csv") else None
+    user_scouting.ai_round(teams, levels, needs, boards, lambda lvl: int(round(BASE_BUDGET + BUDGET_PER_LEVEL * lvl)), POSITION_COST, PLAYER_COST)
+    prospects = pd.read_csv(college_season.PROSPECTS_PATH)
+    pot = pd.read_csv("Draft/all_prospects_potentials.csv") if os.path.exists("Draft/all_prospects_potentials.csv") else None
+    user_scouting.mark_public(espn.espn_scores(prospects, pot))
+
+
+def week_hook(save, week):
+    """Après chaque semaine NFL : les séances de la semaine deviennent définitives, les équipes IA scoutent et la saison universitaire avance."""
+    prepare(save)
+    user_scouting.commit(save.get("team"))
+    college_season.advance_to(week)
+    if week <= college_season.LAST_WEEK and os.path.exists("Teams/team_needs.csv"):
+        ai_scouting(save)
+
+
+def _hook(save, week):
+    week_hook(save, week)
+
+
+_hook.__name__ = "_college_week"

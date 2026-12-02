@@ -106,7 +106,8 @@ def alerts(history):
     return out
 
 
-def write_report(history, directory=REPORT_DIR):
+def write_report(history, directory=None):
+    directory = directory or REPORT_DIR
     os.makedirs(directory, exist_ok=True)
     history.to_csv(os.path.join(directory, "league_health.csv"), index=False)
     problems = alerts(history)
@@ -163,14 +164,54 @@ def run(first_year, seasons, progress=print):
     return pd.DataFrame(rows)
 
 
+SANDBOX_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft", "utils"]
+
+
+def make_sandbox(root):
+    """
+    Copie légère des données (sans journaux de match, ni presets) dans un dossier temporaire : la simulation s'y déroule seule et ne touche
+    jamais vos fichiers, donc vous pouvez jouer pendant qu'elle tourne. Retourne le chemin du dossier.
+    """
+    import shutil
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="league_health_")
+    for folder in SANDBOX_FOLDERS:
+        src = os.path.join(root, folder)
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(tmp, folder), ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc", "*.xlsx"))
+    os.makedirs(os.path.join(tmp, "Game"), exist_ok=True)
+    save = os.path.join(root, "Game", "headless_save.json")
+    if os.path.exists(save):
+        shutil.copy2(save, os.path.join(tmp, "Game", "headless_save.json"))
+    games = os.path.join(root, "Games")
+    if os.path.isdir(games):
+        shutil.copytree(games, os.path.join(tmp, "Games"), ignore=shutil.ignore_patterns("GameLogs", "__pycache__", "*.py", "*.xlsx"))
+    return tmp
+
+
 if __name__ == "__main__":
-    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    sys.path.insert(0, os.getcwd())
-    from Game import core, headless
-    headless.install_retrying_writes()
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-    first = core.last_played_season() + 1
-    headless.play_offseason(first)
-    history = run(first, n)
-    for line in alerts(history):
-        print("ALERTE :", line)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    os.chdir(root)
+    sys.path.insert(0, root)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
+    n = int(args[0]) if args else 5
+    sandbox = None
+    REPORT_DIR = os.path.join(root, "Game", "reports")
+    if not inplace:
+        sandbox = make_sandbox(root)
+        os.chdir(sandbox)
+        print(f"Simulation isolée dans {sandbox} (vos fichiers ne sont pas touchés ; --inplace pour travailler dessus).", flush=True)
+    try:
+        from Game import core, headless
+        headless.install_retrying_writes()
+        first = core.last_played_season() + 1
+        headless.play_offseason(first)
+        history = run(first, n)
+        for line in alerts(history):
+            print("ALERTE :", line)
+    finally:
+        if sandbox:
+            import shutil
+            os.chdir(root)
+            shutil.rmtree(sandbox, ignore_errors=True)

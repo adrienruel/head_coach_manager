@@ -42,7 +42,8 @@ def empty_status():
 def ensure(status, ratings, player_ids):
     """Ajoute une ligne neutre (ou héritée de la production universitaire) pour chaque joueur qui n'en a pas."""
     status = status.copy()
-    missing = [p for p in player_ids if p not in set(status["player_id"])]
+    known = set(status["player_id"])
+    missing = [p for p in player_ids if p not in known]
     if not missing:
         return status
     r = ratings.drop_duplicates("player_id").set_index("player_id")
@@ -104,7 +105,21 @@ def injury_weeks(position, durability, starter, rng, risk=1.0):
     return injury_severity(rng)
 
 
-def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None):
+TRAINING_INJURY_RATE = 0.0035       # par joueur et par semaine à l'entraînement (bien plus bas qu'en match) ; x risque du physio x charge d'entraînement
+
+
+def training_injury_weeks(durability, starter, rng, risk=1.0, intensity=1.0, rate=None):
+    """Blessure survenue à l'entraînement (0 = aucune). Moins grave qu'en match : une blessure de fin de saison est souvent ramenée à 4-8 semaines."""
+    p = (TRAINING_INJURY_RATE if rate is None else rate) * (1.6 - float(durability) / 100.0) * (1.0 if starter else BENCH_EXPOSURE) * float(risk) * float(intensity)
+    if rng.random() >= min(1.0, p):
+        return 0
+    weeks = injury_severity(rng)
+    if weeks >= SEASON_ENDING_WEEKS and rng.random() < 0.6:
+        weeks = int(rng.integers(4, 9))
+    return weeks
+
+
+def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None):
     """
     Met à jour forme et blessures après une semaine de matchs.
     players  : DataFrame (player_id, position, grade, durability, team, starter) des joueurs sous contrat ;
@@ -114,53 +129,69 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
     staff    : {équipe: profil} (Game/coaching.py) : bonus de forme du coordinateur et du schéma, durée des blessures.
     game_injuries : ensemble des joueurs blessés PENDANT les matchs de la semaine (moteur de match) ; s'il est fourni, ce sont eux
     (et eux seuls) qui se blessent, avec la durée tirée par injury_severity ; sinon les blessures sont tirées au hasard comme avant.
-    Retourne (status mis à jour, liste des nouvelles blessures [{player_id, weeks}]).
+    Les joueurs qui jouent peuvent aussi se blesser à l'entraînement (training_injury_weeks ; `training_intensity` du profil de l'équipe).
+    Retourne (status mis à jour, liste des nouvelles blessures [{player_id, weeks, cause}]).
     """
     status = status.copy().set_index("player_id")
     injuries = []
     # niveau relatif à son poste parmi les titulaires de la ligue
     starters = players[players["starter"]]
     stats = starters.groupby("position")["grade"].agg(["mean", "std"]).replace(0, 1).fillna(1)
-    for _, p in players.iterrows():
-        pid = p["player_id"]
-        if pid not in status.index:
+    stat_mean, stat_std = stats["mean"].to_dict(), stats["std"].to_dict()
+    # colonnes de l'état en tableaux numpy (bien plus rapide que des status.loc[...] joueur par joueur) ; réécrites en fin de fonction
+    position_of = {pid: i for i, pid in reversed(list(enumerate(status.index)))}
+    production = status["production"].to_numpy(dtype=float).copy()
+    games = status["games"].fillna(0).to_numpy(dtype=np.int64).copy()
+    injured = status["injured_weeks"].fillna(0).to_numpy(dtype=np.int64).copy()
+    injury_total = status["injury_total"].fillna(0).to_numpy(dtype=np.int64).copy()
+    durabilities = players["durability"].tolist() if "durability" in players.columns else [75] * len(players)
+    from Game import coaching
+    profiles = staff or {}
+    for pid, team, pos, grade, starter, durability in zip(players["player_id"], players["team"], players["position"], players["grade"],
+                                                         players["starter"], durabilities):
+        i = position_of.get(pid)
+        if i is None:
             continue
-        row = status.loc[pid]
-        if row["injured_weeks"] > 0:                       # absent cette semaine : il guérit, aucune production
-            status.loc[pid, "injured_weeks"] = row["injured_weeks"] - 1
+        if injured[i] > 0:                                 # absent cette semaine : il guérit, aucune production
+            injured[i] -= 1
             continue
-        if p["team"] not in contexts:                      # semaine de repos
+        if team not in contexts:                           # semaine de repos
             continue
-        pos = p["position"]
-        off_z, def_z = contexts[p["team"]]
+        off_z, def_z = contexts[team]
         ctx = off_z if pos in OFFENSE else (def_z if pos in DEFENSE else 0.0)
         z = 0.0
-        if pos in stats.index:
-            z = (float(p["grade"]) - stats.loc[pos, "mean"]) / stats.loc[pos, "std"]
+        if pos in stat_mean:
+            z = (float(grade) - stat_mean[pos]) / stat_std[pos]
         if measured is not None and pid in measured:
             perf = 0.7 * float(measured[pid]) + 0.3 * (50 + PRODUCTION_SKILL_WEIGHT * z + PRODUCTION_TEAM_WEIGHT * ctx)
         else:
             perf = 50 + PRODUCTION_SKILL_WEIGHT * z + PRODUCTION_TEAM_WEIGHT * ctx + rng.normal(0, PRODUCTION_NOISE)
-        if not p["starter"] and (measured is None or pid not in measured):
+        if not starter and (measured is None or pid not in measured):
             perf = 50 + 0.4 * (perf - 50)                    # petit rôle : performances peu lisibles
-        if staff and p["starter"]:
-            from Game import coaching
-            perf += coaching.form_bonus(staff.get(p["team"]), pos, z)
-            perf -= coaching.learning_penalty(staff.get(p["team"]), int(row["games"]))
+        if staff and starter:
+            perf += coaching.form_bonus(staff.get(team), pos, z)
+            perf -= coaching.learning_penalty(staff.get(team), int(games[i]))
         perf = float(np.clip(perf, 0, 100))
-        status.loc[pid, "production"] = (1 - PRODUCTION_ALPHA) * row["production"] + PRODUCTION_ALPHA * perf
-        status.loc[pid, "games"] = row["games"] + 1
+        production[i] = (1 - PRODUCTION_ALPHA) * production[i] + PRODUCTION_ALPHA * perf
+        games[i] += 1
+        cause = "match"
+        profile = profiles.get(team, {})
         if game_injuries is not None:
-            weeks = injury_severity(rng) if pid in game_injuries and rng.random() < min(1.0, (staff or {}).get(p["team"], {}).get("injury_risk", 1.0)) else 0
+            weeks = injury_severity(rng) if pid in game_injuries and rng.random() < min(1.0, profile.get("injury_risk", 1.0)) else 0
+            if not weeks:
+                weeks = training_injury_weeks(durability, bool(starter), rng, profile.get("injury_risk", 1.0), profile.get("training_intensity", 1.0),
+                                              training_rate)
+                cause = "training" if weeks else "match"
         else:
-            weeks = injury_weeks(pos, p.get("durability", 75), bool(p["starter"]), rng, (staff or {}).get(p["team"], {}).get("injury_risk", 1.0))
+            weeks = injury_weeks(pos, durability, bool(starter), rng, profile.get("injury_risk", 1.0))
         if staff and weeks and weeks < SEASON_ENDING_WEEKS:
-            from Game import coaching
-            weeks = coaching.injury_duration(staff.get(p["team"]), weeks)
+            weeks = coaching.injury_duration(staff.get(team), weeks)
         if weeks:
-            status.loc[pid, "injured_weeks"] = weeks
-            status.loc[pid, "injury_total"] = weeks
-            injuries.append({"player_id": pid, "weeks": int(weeks)})
+            injured[i] = weeks
+            injury_total[i] = weeks
+            injuries.append({"player_id": pid, "weeks": int(weeks), "cause": cause})
+    status["production"], status["games"] = production, games
+    status["injured_weeks"], status["injury_total"] = injured, injury_total
     return status.reset_index(), injuries
 
 

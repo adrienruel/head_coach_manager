@@ -13,7 +13,7 @@ from Game import stats as game_stats
 from Game import player_status as PS
 from Game import modes, trade_windows
 from Game import roster_flags
-from Game.core import team_cap, team_caps, POSITIONS, load_flags, load_save, release_contract, ROSTER_LIMIT, _eval_for_team, _fmt, load_status, market, teams_info, write_flags, write_save, write_status
+from Game.core import purge_orphan_contracts, team_cap, team_caps, POSITIONS, load_flags, load_save, release_contract, ROSTER_LIMIT, _eval_for_team, _fmt, load_status, market, teams_info, write_flags, write_save, write_status
 
 
 def roster_issues(save):
@@ -93,6 +93,7 @@ def _prepare_season(save, progress):
     import Games.generate_schedule as generate_schedule
     import Rosters.rosters_functions as rf
     year = save["year"]
+    purge_orphan_contracts()                                   # contrats de joueurs disparus : ne comptent plus dans la masse salariale
     progress("Les équipes IA complètent leur effectif...")
     rf.create_full_table()
     teams = teams_info()["Team"].tolist()
@@ -185,6 +186,8 @@ def start_season(save, progress):
     _init_season_status(save)
     _set_owner_objective(save)
     save.update(phase="season", week=0, regular_done=False)
+    from Game import prospect_scouting
+    prospect_scouting.prepare(save, progress)                     # la classe de la prochaine draft joue sa saison universitaire en même temps
     write_save(save)
 
 
@@ -287,6 +290,12 @@ def _after_week(save, week, rows, game_ids=()):
     if save.get("team") and save.get("week_plan") and modes.controls_coach(save):
         staff = dict(staff or {})
         staff[save["team"]] = coaching.with_week_plan(staff.get(save["team"]), save["week_plan"])      # plan de match et entraînements
+    if save.get("team") and save.get("week_days") and modes.controls_coach(save):
+        from Game import week_days
+        staff = dict(staff or {})
+        staff[save["team"]] = {**(staff.get(save["team"]) or {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}),
+                               "training_intensity": week_days.training_intensity(save)}   # entraînements chargés
+    save.pop("week_days", None)                                        # la semaine repart de lundi
     from FootballEngine import season_tendencies
     match_injuries = _match_injuries(save["year"], game_ids)         # blessures survenues pendant les matchs (nouveau moteur) ou None
     season_tendencies.update(save["year"], game_ids)                  # scouting de la saison : tendances de chaque équipe
@@ -385,24 +394,24 @@ def sim_weeks(save, weeks, progress):
         raise ValueError("La saison régulière est terminée : simulez les playoffs.")
     target, stopped = trade_windows.sim_target(done_week, weeks, last_week)
     results = pd.read_csv(f"Games/{year}/season_results.csv")
-    for week in range(done_week + 1, target + 1):
-        progress(f"Semaine {week}/{last_week}...")
-        games = sched[sched["Week"] == week]
-        _write_game_roster()                      # les joueurs blessés ne jouent pas cette semaine
-        out = {}
-        with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor() as pool:           # un seul groupe de processus pour toutes les semaines : démarrer ~16 processus (import de pandas...) à chaque semaine coûtait cher
+        for week in range(done_week + 1, target + 1):
+            progress(f"Semaine {week}/{last_week}...")
+            games = sched[sched["Week"] == week]
+            _write_game_roster()                      # les joueurs blessés ne jouent pas cette semaine
+            out = {}
             futures = {pool.submit(ps._simulate_single_game, r["Home"], r["Away"], year, r["GameId"]): idx
                        for idx, r in games.iterrows()}
             for fut in as_completed(futures):
                 out[futures[fut]] = fut.result()
-        rows = pd.DataFrame([out[i] for i in sorted(out)], columns=results.columns)
-        results = pd.concat([results, rows], ignore_index=True)
-        results.to_csv(f"Games/{year}/season_results.csv", index=False)
-        save["week"] = week
-        _after_week(save, week, rows, games["GameId"].tolist())
-        for hook in WEEK_HOOKS:
-            hook(save, week)
-        write_save(save)
+            rows = pd.DataFrame([out[i] for i in sorted(out)], columns=results.columns)
+            results = pd.concat([results, rows], ignore_index=True)
+            results.to_csv(f"Games/{year}/season_results.csv", index=False)
+            save["week"] = week
+            _after_week(save, week, rows, games["GameId"].tolist())
+            for hook in WEEK_HOOKS:
+                hook(save, week)
+            write_save(save)
     import Rosters.rosters_functions as rf
     rf.create_full_table()                         # effectifs complets pour le reste du jeu (blessés inclus)
     if stopped:
@@ -754,3 +763,11 @@ def league_records(save):
     return {"years": years, "records": records.season_records(table), "hall_of_fame": records.hall_of_fame(career, retired)[:30],
             "careers": [{"player_id": r.player_id, "name": r.name, "position": r.position, "team": r.team, "seasons": int(r.seasons),
                          "score": round(float(r.score))} for r in career.nlargest(10, "score").itertuples()] if len(career) else []}
+
+
+def _college_week(save, week):
+    from Game import prospect_scouting
+    prospect_scouting.week_hook(save, week)
+
+
+WEEK_HOOKS[:] = [h for h in WEEK_HOOKS if getattr(h, "__name__", "") != "_college_week"] + [_college_week]

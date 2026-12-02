@@ -1,7 +1,8 @@
-Saisons simulées : 2
+Saisons simulées : 3
 ALERTES :
   aucune
 
  year  wins_std  best_wins champion  payroll_ratio  teams_over_cap  starter_age  share_33_plus  starter_grade  grade_p95  pick_share_max  pick_gini  points_per_team  top_qb_yards
  2028     3.275         14    Bills          0.988               0       26.383          0.019         78.020     85.480           0.060      0.146           21.173        5338.0
  2029     3.249         16    Bills          0.989               0       26.905          0.018         78.032     86.153           0.058      0.141           21.733        5058.0
+ 2030     3.306         15    Bills          0.988               0       27.481          0.019         78.379     86.880           0.068      0.154           21.792        5214.0

@@ -47,13 +47,28 @@ def _events_from_play_log(path, game, team):
     return events
 
 
-def scouting_report(save, team=None):
+def team_key_players(team):
+    """Meilleurs joueurs et titulaires les plus faibles de l'équipe (notes de l'effectif)."""
+    from Game.core import team_index
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ids = rt.loc[rt["team"] == team_index(team), "player"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv", usecols=["player_id", "name", "position", "grade"])
+    rows = ratings[ratings["player_id"].isin(ids)].to_dict("records")
+    return scouting.key_players(rows)
+
+
+def scouting_report(save, team=None, down=None, distance=None, personnel=None):
     year = save["year"]
     teams = sorted(teams_info()["Team"].tolist())
     opponent = next_opponent(save) if save.get("phase") == "season" else None
     team = team or (opponent["team"] if opponent else save["team"])
     sched, played = _schedule_played(year)
     out = {"team": team, "teams": teams, "next_opponent": opponent, "year": year}
+    if team in teams:
+        try:
+            out["key_players"] = team_key_players(team)
+        except (OSError, ValueError, KeyError):
+            out["key_players"] = None
     if played is None or team not in teams:
         return {**out, **scouting.build_report(team, [])}
     games = []
@@ -70,4 +85,4 @@ def scouting_report(save, team=None):
         home = g["Home"] == team
         games.append({"week": int(g["Week"]), "opponent": g["Away"] if home else g["Home"], "events": events,
                       "points_for": int(g["Home_Score"] if home else g["Away_Score"]), "points_against": int(g["Away_Score"] if home else g["Home_Score"])})
-    return {**out, **scouting.build_report(team, games)}
+    return {**out, **scouting.build_report(team, games), "situational": scouting.situational(team, games, down, distance, personnel)}

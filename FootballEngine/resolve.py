@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import rotation
+from Players import roles
 from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
                                      OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
                                      BLITZ_PROTECT_VS_BLITZ, defense_tag_points, offense_tag_points)
@@ -74,17 +75,45 @@ class DefUnit:
         return self.dl + self.lb + self.cb + self.s
 
 
+def _place(players: List[Player], position: str) -> None:
+    """Le joueur à l'emplacement n (LT, LG, C, RG, RT / LE, DT, DT, RE) joue à son rôle ou perd quelques points (Players/roles.misfit)."""
+    for i, p in enumerate(players):
+        p.misfit = roles.misfit(position, i, p.role) if p.position == position else 0.0
+
+
+def _arrange_backs(team: TeamSheet, rbs: List[Player], n: int, used: set) -> List[Player]:
+    """Un seul back : un vrai running back ; deux backs ou plus : le fullback (s'il est frais) en deuxième, le porteur de balle d'abord."""
+    if not rbs:
+        return rbs
+    pool = [p for p in rotation.candidates(team, "RB", used) if not p.resting]
+    fbs = [p for p in rbs if p.role == "FB"]
+    if n == 1 and fbs:
+        alt = next((p for p in pool if p.role != "FB"), None)
+        if alt:
+            used.discard(fbs[0].id)
+            used.add(alt.id)
+            rbs = [alt]
+    elif n >= 2 and not fbs:
+        fb = next((p for p in pool if p.role == "FB"), None)
+        if fb:
+            used.discard(rbs[-1].id)
+            used.add(fb.id)
+            rbs = rbs[:-1] + [fb]
+    return sorted(rbs, key=lambda p: p.role == "FB")
+
+
 def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str] = None, distance: int = 10) -> OffUnit:
     """Les 11 joueurs de l'attaque : titulaires reposés d'abord ; le RB s'adapte à la situation (3e option à la passe, puissance au sneak)."""
     used: set = set()
     qb = rotation.select(team, "QB", 1, used, ("RB", "WR", "TE"))            # plus aucun QB valide : un joueur de champ prend le ballon
     ol = rotation.select(team, "OL", 5, used, ("TE", "DL"))
+    _place(ol, "OL")
     back_key = None
     if kind == "pass" and distance >= 6:
         back_key = lambda p: p.mix(catching=.4, route__running=.3, pass_block_footwork=.3)          # noqa: E731
     elif kind == "run" and distance <= 2:
         back_key = lambda p: p.mix(trucking=.5, strength=.2, carrying=.3)                           # noqa: E731
-    rbs = rotation.select(team, "RB", personnel.rb, used, ("WR", "TE"), back_key)
+    rbs = _arrange_backs(team, rotation.select(team, "RB", personnel.rb, used, ("WR", "TE"), back_key), personnel.rb, used)
     tes = rotation.select(team, "TE", personnel.te, used, ("OL", "WR"))
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
@@ -102,6 +131,7 @@ def build_def_unit(team: TeamSheet, personnel: DefPersonnel, p_pass: float = 0.5
     else:
         dl_key = None
     dl = rotation.select(team, "DL", personnel.dl, used, ("LB",), dl_key)
+    _place(dl, "DL")
     lb = rotation.select(team, "LB", personnel.lb, used, ("DL", "S"))
     cb = rotation.select(team, "CB", personnel.cb, used, ("S",))
     s = rotation.select(team, "S", personnel.s, used, ("CB", "LB"))
@@ -157,6 +187,9 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     tackling = _avg(p.mix(tackle=.6, awareness=.2, speed=.2) for p in dfn.lb + dfn.s)
     box = len(dfn.dl) + len(dfn.lb) + sum(1 for _ in dfn.s) * cov.run_support
     personnel_bonus = 1.5 * (off.personnel.te + off.personnel.rb - 2)
+    for fb in (p for p in off.rbs[1:] if p.role == "FB"):                   # le fullback ouvre la voie : surtout sur les courses inside
+        lead = fb.mix(run_block_strength=.5, run_block_footwork=.3, trucking=.2)
+        personnel_bonus += clip(0.05 * (lead - 60.0), -0.5, 1.5) * (1.0 if inside else 0.5)
     fit = play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + play.bonus
     if formation:
         fit += FORMATIONS[formation]["run"].get("draw" if play.id == "draw" else play.gap, 0.0)
@@ -272,7 +305,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
         rushers += pool[:blitz.extra_rushers]
     common = (cov.pressure + coach_points(dc_quality) - coach_points(oc_quality) + plan_pressure - Tuning.PRESS_CENTER
-              + (FORMATIONS[formation]["pressure"] if formation else 0.0) + (1.5 if def_tags and def_tags[0] == "pass" else 0.0))
+              + (FORMATIONS[formation]["pressure"] if formation else 0.0) + (1.5 if def_tags and def_tags[0] == "pass" and concept.id != "screen" else 0.0))
     if protect:
         common -= BLITZ_PROTECT_BONUS
     helpers = off.rbs[:1] + off.tes[:1] if protect else []
@@ -344,7 +377,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             d = _zone_defender(dfn, t, off, depth)
             dskill = 0.5 * (d.mix(zone_coverage=.55, awareness=.2, speed=.25) if d else 60.0) + 0.5 * _avg(p.mix(zone_coverage=.55, awareness=.2, speed=.25) for p in unit)
         o = (_receiver_skill(t, depth) - dskill - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
-             - defense_tag_points(def_tags, "pass", depth) + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
+             - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
+             + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
              + plan_off - plan_def + coach_points(oc_quality) - coach_points(dc_quality) + pa_bonus
              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - (PRESS_DEPTH[depth] if pressed_man else 0.0)
              + rng.gauss(0, Tuning.OPEN_NOISE))

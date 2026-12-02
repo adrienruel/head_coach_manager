@@ -1,0 +1,1 @@
+{"5": {"Patriots": {"offense": ["run_inside", "pass_short", "beat_man"], "defense": ["stop_inside", "stop_outside", "pass_rush"], "weights": {"run_inside": 1.6, "pass_short": 1.0, "stop_inside": 1.35, "stop_outside": 1.35, "beat_man": 0.35, "pass_rush": 0.35}}}}

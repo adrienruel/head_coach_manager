@@ -190,16 +190,25 @@ def offense_tag_points(tag: Optional[str], coverage: Coverage) -> float:
     return -OFFENSE_SPECIFIC_MALUS
 
 
-def defense_tag_points(tags: Tuple[Optional[str], Optional[str]], play_type: str, detail: str) -> float:
+TRICK_RUN_GUESS_MALUS = 4.0      # défense qui devine « course » face à une play action : les linebackers mordent à fond
+TRICK_PASS_GUESS_MALUS = 4.0     # défense qui devine « passe » face à un écran : la ligne défensive est piégée
+
+
+def defense_tag_points(tags: Tuple[Optional[str], Optional[str]], play_type: str, detail: str, trick: Optional[str] = None) -> float:
     """
     tags = (tag1, tag2) : tag1 « run » / « pass », tag2 = précision (inside / outside, short / intermediate / deep).
-    play_type : « run » / « pass » réellement joué ; detail : gap (inside/outside) ou profondeur de la passe. Points pour la défense.
+    play_type : « run » / « pass » réellement joué ; detail : gap (inside/outside) ou profondeur de la passe.
+    trick : « play_action » / « screen » si la passe jouée est un faux jeu ; malus supplémentaire quand la défense a deviné le piège à l'envers
+    (course devinée contre une play action, passe devinée contre un écran) ; une passe classique ne coûte qu'un léger malus. Points pour la défense.
     """
     tag1, tag2 = tags if tags else (None, None)
     if not tag1:
         return 0.0
     if tag1 != play_type:
-        return -DEFENSE_TAG1_MALUS * (2.0 if tag2 else 1.0)            # un 2e tag sur la mauvaise famille aggrave l'erreur
+        extra = TRICK_RUN_GUESS_MALUS if trick == "play_action" and tag1 == "run" else 0.0
+        return -DEFENSE_TAG1_MALUS * (2.0 if tag2 else 1.0) - extra     # un 2e tag sur la mauvaise famille aggrave l'erreur
+    if trick == "screen" and tag1 == "pass":
+        return -TRICK_PASS_GUESS_MALUS - (DEFENSE_TAG2_MALUS if tag2 else 0.0)
     points = DEFENSE_TAG1_BONUS
     if tag2:
         points += DEFENSE_TAG2_BONUS if tag2 == detail else -DEFENSE_TAG2_MALUS

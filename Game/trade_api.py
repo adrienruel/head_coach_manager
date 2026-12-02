@@ -507,6 +507,35 @@ def trade_offers(save, max_per_player=3):
     return out
 
 
+def shop_player(save, player_id, max_offers=8):
+    """
+    « Shop player » : propose immédiatement un de vos joueurs à toute la ligue (en saison comme en intersaison, fenêtre d'échanges ouverte).
+    Seules les équipes qui ont la place sous leur plafond pour son salaire peuvent faire une offre (picks) ou proposer un échange joueur
+    contre joueur. Retourne les offres, les échanges possibles et le nombre d'équipes écartées faute de marge salariale.
+    """
+    win = trade_windows.window(save["phase"], int(save.get("week", 0)))
+    if not win["open"]:
+        return {"window": win, "error": "Les échanges sont fermés : impossible de proposer un joueur maintenant."}
+    ctx = TradeContext(save)
+    me = save["team"]
+    mine = {p["player_id"]: p for p in ctx.roster(me)}
+    p = mine.get(player_id)
+    if p is None:
+        raise ValueError("Ce joueur n'est pas dans votre effectif.")
+    if p["locked"]:
+        raise ValueError("Ce joueur est en fin de contrat : il ne peut pas être échangé pendant les re-signatures.")
+    ai_teams = [t for t in ctx.teams if t != me]
+    with_room = [t for t in ai_teams if _can_afford(ctx, save, t, float(p["salary"]))]
+    offers = [o for o in (offer_for_player(ctx, save, t, player_id) for t in with_room) if o]
+    for o in offers:
+        o["cap_room"] = round(team_cap(save, o["team"]) - ctx.payroll(o["team"]))
+    offers.sort(key=lambda o: -o["value"])
+    swaps = swap_offers(ctx, save, [p], with_room, limit=max_offers)
+    return {"window": win, "player": {"player_id": player_id, "name": p["name"], "position": p["position"], "age": p["age"], "salary": p["salary"],
+                                      "my_value": _my_value(ctx, save, player_id)},
+            "offers": offers[:max_offers], "swaps": swaps, "teams_checked": len(ai_teams), "teams_without_room": len(ai_teams) - len(with_room)}
+
+
 def league_block(save, limit=60):
     """
     Joueurs rendus disponibles par les équipes IA (refus de prolonger, surplus, reconstruction, plafond, blessure...), triés
@@ -562,6 +591,16 @@ def accept_offer(save, team, player_id, pick_keys):
     return execute_player_trade(save, team, [player_id], [], [], list(pick_keys))
 
 
+PICK_HOARD_LIMIT = 0.08          # une équipe IA n'accepte plus de picks au-delà de 8 % du capital de picks de la ligue (moyenne : ~3 %)
+
+
+def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT):
+    """Vrai si `team` dépasserait `limit` du capital de picks de la ligue en recevant des picks pour `incoming_value`."""
+    owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
+    total = sum(owned.values())
+    return total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit
+
+
 def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
     """
     Échanges entre équipes IA (une équipe vend un joueur dont une autre a davantage besoin, contre des picks) : les deux
@@ -597,6 +636,8 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
             accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys), ctx.trading_skill(b))
             accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
             if not (accepted_a and accepted_b):
+                continue
+            if _would_hoard(ctx, a, total):                 # le vendeur accumule déjà trop de picks : pas de dynasties de capital
                 continue
             move_assets(save, {pid: b}, {k: a for k in keys})
             done.append({"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0)), "from": a, "to": b,

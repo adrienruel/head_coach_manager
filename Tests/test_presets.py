@@ -101,6 +101,39 @@ class SnapshotRestore(InTempProject):
         self.assertEqual(kinds, ["template", "save"])
 
 
+class CompactPresets(InTempProject):
+    def test_snapshot_is_gzipped_and_restores_identically(self):
+        big = "a,b\n" + "1,2\n" * 5000
+        write("Players/data.csv", big)
+        presets.snapshot("p1", "x", {"phase": "resign", "year": 2028})
+        stored = os.path.join(presets.PRESET_DIR, "p1", "data", "Players")
+        self.assertIn("data.csv.gz", os.listdir(stored))
+        self.assertNotIn("data.csv", os.listdir(stored))
+        self.assertLess(os.path.getsize(os.path.join(stored, "data.csv.gz")), len(big) / 10)
+        write("Players/data.csv", "autre\n")
+        presets.restore("p1")
+        self.assertEqual(read("Players/data.csv"), big)
+
+    def test_old_raw_presets_still_restore_and_can_be_compacted(self):
+        presets.snapshot("old", "x", {"phase": "resign", "year": 2028})
+        stored = os.path.join(presets.PRESET_DIR, "old", "data", "Players")
+        import gzip
+        with gzip.open(os.path.join(stored, "data.csv.gz"), "rb") as f:         # on refait un preset à l'ancienne : CSV brut
+            raw = f.read()
+        os.remove(os.path.join(stored, "data.csv.gz"))
+        with open(os.path.join(stored, "data.csv"), "wb") as f:
+            f.write(raw)
+        write("Players/data.csv", "autre\n")
+        presets.restore("old")
+        self.assertEqual(read("Players/data.csv").splitlines(), raw.decode().splitlines())
+        before, after = presets.compact("old")
+        self.assertGreater(before, 0)
+        self.assertTrue(os.path.exists(os.path.join(stored, "data.csv.gz")) and not os.path.exists(os.path.join(stored, "data.csv")))
+        write("Players/data.csv", "autre\n")
+        presets.restore("old")
+        self.assertEqual(read("Players/data.csv").splitlines(), raw.decode().splitlines())
+
+
 class LockedFiles(InTempProject):
     """Régression : « PermissionError [WinError 5] » en réécrivant un preset (fichiers en lecture seule / verrouillés par OneDrive)."""
 
