@@ -1,0 +1,275 @@
+"""
+Géométrie du terrain pour le moteur 2D : alignements de départ, routes des receveurs, zones des couvertures.
+
+Repère (décisions de cadrage 2D-0) :
+    x = yard line absolue 0-100 (comme Situation.yard_line) : l'attaque va toujours vers les x croissants, l'en-but adverse est à x = 100 ;
+    y = largeur 0-53,3 ; « gauche » de l'attaque = y croissants (le renderer retourne la vue à l'affichage).
+Les données sont des tables lisibles (décalages en yards par rapport au ballon) : ajouter une formation, une route ou une couverture = une entrée.
+Aucune dépendance graphique ni aléatoire : les mêmes entrées donnent toujours le même alignement.
+"""
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Tuple
+
+FIELD_W = 160.0 / 3.0                 # 53,33 yards
+MID = FIELD_W / 2.0
+HASH_LO, HASH_HI = 23.58, 29.75       # hash marks NFL (yards depuis la ligne de touche droite)
+NUMBERS_IN = 12.0                     # les receveurs extérieurs s'alignent sur les numéros
+
+
+@dataclass
+class Slot:
+    player: object        # roster.Player
+    label: str            # LT, LG, C, X, Z, SL, Y, RB, FB, QB / LE, DT, MLB, CB1, FS...
+    group: str            # OL QB RB WR TE / DL LB CB S
+    x: float
+    y: float
+    side: int = 0         # +1 = à gauche du ballon (y croissants), -1 = à droite
+
+
+def clamp(v, lo, hi):
+    return lo if v < lo else hi if v > hi else v
+
+
+def snap_y(y: float) -> float:
+    """Le ballon est replacé entre les hash marks."""
+    return clamp(y, HASH_LO, HASH_HI)
+
+
+# ----------------------------------------------------------------------------- attaque
+OL_LABELS = ("LT", "LG", "C", "RG", "RT")
+OL_Y = (4.2, 2.1, 0.0, -2.1, -4.2)            # LT à gauche (y croissants)
+QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0}
+# backs : (dx, dy) par formation, pour 1 ou 2 backs (le 2e est le fullback / H-back)
+BACKS = {
+    "under_center": ((-7.0, 0.0), (-4.5, 0.0)),
+    "shotgun": ((-5.2, -1.8), (-5.2, 1.8)),
+    "pistol": ((-7.0, 0.0), (-4.2, -2.2)),
+}
+TE_SPOTS = ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, -7.8, "H"))          # inline droite, inline gauche, wing droite
+
+
+def _wr_spots(n_wr: int, n_te: int, ball_y: float) -> List[Tuple[float, float, str]]:
+    """X à gauche sur la ligne, Z à droite en retrait, puis les slots (côté opposé au TE d'abord)."""
+    left_wide, right_wide = FIELD_W - NUMBERS_IN, NUMBERS_IN
+    spots = [(-0.4, left_wide - ball_y, "X"), (-1.2, right_wide - ball_y, "Z")]
+    slot_l, slot_r = (-1.2, 8.5, "SL"), (-1.2, -8.5, "SR")
+    spots += [slot_l, slot_r, (-1.2, 13.5, "SL2")]
+    return spots[:n_wr]
+
+
+def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Slot]:
+    """Onze joueurs de l'attaque (resolve.OffUnit) placés selon la formation ; OL d'après leurs emplacements LT LG C RG RT."""
+    formation = formation if formation in QB_SPOT else "shotgun"
+    out: List[Slot] = []
+    for i, p in enumerate(off.ol[:5]):
+        out.append(Slot(p, OL_LABELS[i] if i < 5 else f"OL{i}", "OL", los - (0.5 if i == 2 else 0.8), ball_y + OL_Y[i], 0))
+    out.append(Slot(off.qb, "QB", "QB", los + QB_SPOT[formation], ball_y, 0))
+    backs = BACKS[formation]
+    for i, p in enumerate(off.rbs[:2]):
+        dx, dy = backs[i]
+        out.append(Slot(p, "RB" if i == 0 else "FB", "RB", los + dx, ball_y + dy, 1 if dy > 0 else -1 if dy < 0 else 0))
+    for i, p in enumerate(off.tes[:3]):
+        dx, dy, lab = TE_SPOTS[i]
+        out.append(Slot(p, lab, "TE", los + dx, ball_y + dy, 1 if dy > 0 else -1))
+    for p, (dx, dy, lab) in zip(off.wrs, _wr_spots(len(off.wrs), len(off.tes), ball_y)):
+        out.append(Slot(p, lab, "WR", los + dx, clamp(ball_y + dy, 2.0, FIELD_W - 2.0), 1 if dy > 0 else -1))
+    return out
+
+
+# ----------------------------------------------------------------------------- défense : alignement et assignations
+DL_Y = {1: (0.0,), 2: (-1.5, 1.5), 3: (-4.0, 0.0, 4.0), 4: (-5.6, -1.2, 1.2, 5.6), 5: (-6.5, -3.0, 0.0, 3.0, 6.5)}
+DL_LABELS = {3: ("LE", "NT", "RE"), 4: ("LE", "DT", "DT2", "RE")}         # LE en face de la droite de l'attaque
+LB_Y = {1: (0.0,), 2: (-2.8, 2.8), 3: (-4.5, 0.0, 4.5), 4: (-7.0, -2.6, 2.6, 7.0)}
+LB_LABELS = {1: ("MLB",), 2: ("WLB", "MLB"), 3: ("SLB", "MLB", "WLB"), 4: ("ROLB", "RILB", "LILB", "LOLB")}
+TWO_HIGH = ("cover_2", "cover_4", "cover_6", "two_man")
+
+
+@dataclass
+class Job:
+    kind: str                     # rush / man / zone / deep_free / spy
+    target: Optional[object] = None   # receveur suivi (man)
+    x: float = 0.0                # landmark de zone (absolu)
+    y: float = 0.0
+    deep: bool = False
+
+
+def _receivers(off_slots: Sequence[Slot]) -> List[Slot]:
+    order = {"WR": 0, "TE": 1, "RB": 2}
+    return sorted((s for s in off_slots if s.group in order), key=lambda s: order[s.group])
+
+
+def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence[Slot], los: float, ball_y: float,
+                      press: bool = False) -> Tuple[List[Slot], Dict[int, Job]]:
+    """
+    Alignement de la défense (resolve.DefUnit) et mission de chaque joueur (dict id(player) -> Job) : rush pour la ligne et les blitzeurs,
+    homme suivi pour les couvertures individuelles, landmark pour les zones. Les blitzeurs gardent leur alignement (pas de déguisement).
+    """
+    rush_ids = {id(p) for p in rushers}
+    out: List[Slot] = []
+    n = len(dfn.dl)
+    for i, p in enumerate(dfn.dl):
+        ys = DL_Y.get(n, DL_Y[4])
+        lab = DL_LABELS.get(n, tuple(f"DL{k}" for k in range(n)))[i] if i < len(DL_LABELS.get(n, ())) else f"DL{i}"
+        out.append(Slot(p, lab, "DL", los + 1.0, ball_y + ys[min(i, len(ys) - 1)], 0))
+    nl = len(dfn.lb)
+    for i, p in enumerate(dfn.lb):
+        ys = LB_Y.get(nl, LB_Y[3])
+        edge = nl == 4 and i in (0, 3)
+        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", los + (2.0 if edge else 4.5), ball_y + ys[min(i, len(ys) - 1)], 0))
+    recv = _receivers(off_slots)
+    wrs = [s for s in recv if s.group == "WR"]
+    two_high = coverage in TWO_HIGH
+    # corners : sur les receveurs extérieurs puis les slots
+    for i, p in enumerate(dfn.cb):
+        if i < len(wrs):
+            w = wrs[i]
+            depth = 1.0 if press else (6.5 if coverage == "cover_3" else 5.0 if coverage == "cover_2" else 6.0)
+            out.append(Slot(p, f"CB{i + 1}", "CB", los + depth, w.y + (0.0 if press else -0.8 * w.side), 0))
+        else:
+            out.append(Slot(p, f"CB{i + 1}", "CB", los + 5.0, ball_y + (6.0 if i % 2 else -6.0), 0))
+    for i, p in enumerate(dfn.s):
+        if two_high:
+            out.append(Slot(p, ("FS", "SS")[i % 2] if i < 2 else f"S{i + 1}", "S", los + 12.0, ball_y + (9.0 if i == 0 else -9.0), 0))
+        elif coverage == "man":
+            out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + 7.5, ball_y + (5.0 if i == 0 else -5.0), 0))
+        else:                                                    # un seul safety profond, le second dans la boîte côté TE
+            out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + (13.0 if i == 0 else 7.0), ball_y + (0.0 if i == 0 else -4.0), 0))
+    jobs: Dict[int, Job] = {id(s.player): Job("rush") for s in out if id(s.player) in rush_ids}
+    cover = [s for s in out if id(s.player) not in rush_ids]
+    family = "man" if coverage in ("cover_1", "man", "two_man") else "zone"
+    if family == "man":
+        _man_jobs(coverage, cover, recv, jobs, los, ball_y)
+        if press:                                                # en press, le défenseur se colle à son receveur
+            for s in cover:
+                j = jobs.get(id(s.player))
+                if j and j.kind == "man" and s.group == "CB":
+                    t = next((r for r in recv if r.player is j.target), None)
+                    if t is not None:
+                        s.x, s.y = los + 1.0, t.y
+    else:
+        _zone_jobs(coverage, cover, jobs, los, ball_y)
+    return out, jobs
+
+
+def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
+    pool = list(cover)
+    deep = []
+    if coverage in ("cover_1", "two_man"):
+        safeties = [s for s in pool if s.group == "S"] or [s for s in pool if s.group == "CB"][-1:]
+        n_deep = 1 if coverage == "cover_1" else 2
+        for k, s in enumerate(safeties[:n_deep]):
+            pool.remove(s)
+            ly = ball_y if n_deep == 1 else (FIELD_W * 0.72 if k == 0 else FIELD_W * 0.28)
+            jobs[id(s.player)] = Job("deep_free", x=los + (15.0 if n_deep == 1 else 17.0), y=ly, deep=True)
+            deep.append(s)
+    pref = {"WR": ("CB", "S", "LB"), "TE": ("S", "LB", "CB"), "RB": ("LB", "S", "CB")}
+    for r in recv:
+        for g in pref[r.group]:
+            cands = [s for s in pool if s.group == g]
+            if cands:
+                d = min(cands, key=lambda s: abs(s.y - r.y) + (0 if g != "CB" else 0.01 * cover.index(s)))
+                if r.group == "WR" and g == "CB":
+                    d = cands[0]                                  # corners dans l'ordre : CB1 sur le premier receveur
+                pool.remove(d)
+                jobs[id(d.player)] = Job("man", r.player)
+                break
+    for s in pool:                                                # défenseur en trop : robber au milieu
+        jobs[id(s.player)] = Job("zone", x=los + 8.0, y=ball_y, deep=False)
+
+
+# landmarks profonds par couverture : (groupes préférés, profondeur, y absolu)
+DEEP = {
+    "cover_2": ((("S", "CB"), 17.0, FIELD_W * 0.75), (("S", "CB"), 17.0, FIELD_W * 0.25)),
+    "cover_3": ((("CB", "S"), 15.0, FIELD_W * 0.84), (("S", "CB"), 16.0, MID), (("CB", "S"), 15.0, FIELD_W * 0.16)),
+    "cover_4": ((("CB", "S"), 15.0, FIELD_W * 0.86), (("S", "CB"), 16.0, FIELD_W * 0.62), (("S", "CB"), 16.0, FIELD_W * 0.38),
+                (("CB", "S"), 15.0, FIELD_W * 0.14)),
+    "cover_6": ((("CB", "S"), 15.0, FIELD_W * 0.86), (("S", "CB"), 16.0, FIELD_W * 0.62), (("S", "CB"), 17.0, FIELD_W * 0.25)),
+}
+FLATS = {"cover_2": 2, "cover_6": 1}          # corners qui jouent le flat (cover 2 : les deux ; cover 6 : côté cover 2)
+
+
+def _zone_jobs(coverage, cover: List[Slot], jobs, los, ball_y):
+    pool = list(cover)
+    spec = DEEP.get(coverage, DEEP["cover_3"])
+    # les profondeurs se répartissent de gauche à droite : on prend, pour chaque landmark, le joueur préféré le plus proche en y
+    for groups, depth, ly in spec:
+        chosen = None
+        for g in groups:
+            cands = [s for s in pool if s.group == g]
+            if cands:
+                chosen = min(cands, key=lambda s: abs(s.y - ly))
+                break
+        if chosen is None and pool:
+            chosen = max(pool, key=lambda s: s.x)
+        if chosen is None:
+            break
+        pool.remove(chosen)
+        jobs[id(chosen.player)] = Job("zone", x=los + depth, y=ly, deep=True)
+    flats = FLATS.get(coverage, 0)
+    corners = sorted((s for s in pool if s.group == "CB"), key=lambda s: -abs(s.y - ball_y))
+    flat_y = (FIELD_W - 6.0, 6.0) if flats == 2 else (6.0,)
+    for fy in flat_y[:flats]:
+        if corners:
+            c = min(corners, key=lambda s: abs(s.y - fy))
+            corners.remove(c)
+            pool.remove(c)
+            jobs[id(c.player)] = Job("zone", x=los + 5.0, y=fy)
+    pool.sort(key=lambda s: -s.y)                                  # zones courtes réparties de gauche à droite
+    k = len(pool)
+    if k:
+        span = 11.0 if k >= 3 else 6.0
+        for i, s in enumerate(pool):
+            ly = ball_y + (span - 2 * span * i / (k - 1) if k > 1 else 0.0)
+            edge = k >= 4 and i in (0, k - 1)
+            jobs[id(s.player)] = Job("zone", x=los + (5.5 if edge else 9.0), y=clamp(ly + (6.0 if edge and i == 0 else -6.0 if edge else 0.0), 4.0, FIELD_W - 4.0))
+
+
+# ----------------------------------------------------------------------------- routes
+# waypoints (dx en profondeur depuis le départ, d_in vers l'intérieur du terrain) ; « settle » = le receveur s'arrête et se présente au QB
+ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
+    "hitch": (((6.0, 0.0), (5.2, 0.4)), True),
+    "quick_out": (((5.0, 0.0), (5.6, -9.0)), False),
+    "quick_in": (((5.0, 0.0), (5.8, 8.0), (6.0, 16.0)), False),
+    "stick": (((5.0, 0.0), (5.0, 0.5)), True),
+    "flat": (((1.5, -2.5), (3.0, -10.0), (3.5, -14.0)), False),
+    "checkdown": (((1.0, -3.0), (4.0, -5.0)), True),
+    "dig": (((13.5, 0.0), (14.0, 14.0), (14.5, 26.0)), False),
+    "curl": (((13.5, 0.0), (12.0, 1.2)), True),
+    "out": (((12.0, 0.0), (12.5, -10.0)), False),
+    "seam": (((12.0, 0.0), (40.0, 0.0)), False),
+    "go": (((10.0, 0.0), (45.0, -1.5)), False),
+    "post": (((12.0, 0.0), (40.0, 11.0)), False),
+    "corner": (((12.0, 0.0), (26.0, -11.0)), False),
+    "drag": (((2.0, 2.0), (4.5, 16.0), (5.0, 32.0)), False),
+    "deep_cross": (((10.0, 0.0), (16.0, 14.0), (18.0, 30.0)), False),
+    "block": ((), True),                     # reste protéger le QB
+}
+# route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
+CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
+    "short": {"X": "hitch", "Z": "quick_out", "SL": "quick_in", "SR": "quick_in", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+              "RB": "checkdown", "FB": "flat"},
+    "intermediate": {"X": "dig", "Z": "curl", "SL": "out", "SR": "out", "SL2": "curl", "Y": "dig", "Y2": "flat", "H": "out",
+                     "RB": "checkdown", "FB": "flat"},
+    "deep": {"X": "go", "Z": "post", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "seam", "Y2": "dig", "H": "corner",
+             "RB": "checkdown", "FB": "block"},
+    "pa_post": {"X": "post", "Z": "deep_cross", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
+                "RB": "flat", "FB": "block"},
+    "pa_boot": {"X": "out", "Z": "post", "SL": "corner", "SR": "dig", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "drag",
+                "RB": "flat", "FB": "flat"},
+}
+DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
+BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)
+
+
+def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple[float, float]], bool]:
+    """Waypoints absolus d'une route pour un receveur parti de (x0, y0) ; side = côté du ballon où il est aligné."""
+    pts, settle = ROUTES.get(name, ROUTES["hitch"])
+    inward = -side if side else 1
+    out = [(x0 + dx, clamp(y0 + d_in * inward, 1.0, FIELD_W - 1.0)) for dx, d_in in pts]
+    return out, settle
+
+
+def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
+    """Point visé à la ligne (y) et largeur du couloir pour une course (gauche = y croissants)."""
+    return {"inside_left": (ball_y + 2.6, 1.6), "inside_center": (ball_y, 1.4), "inside_right": (ball_y - 2.6, 1.6),
+            "outside_left": (ball_y + 8.5, 2.5), "outside_right": (ball_y - 8.5, 2.5)}.get(play_id, (ball_y, 1.5))

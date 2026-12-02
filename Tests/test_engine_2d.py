@@ -1,0 +1,209 @@
+"""Moteur de match 2D (FootballEngine.geometry / sim2d / plays2d) : alignements, noyau spatial, jeux joués en 2D, branchement et replay."""
+import json
+import os
+import random
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+from FootballEngine import adapter, compare2d, geometry as G, playbook as PB, plays2d, resolve as R, roster, sim2d, view2d  # noqa: E402
+from FootballEngine.game import simulate_game  # noqa: E402
+
+
+def units(off_code="11", def_id="4-3", kind="run", off_name="Patriots", def_name="Chiefs"):
+    a, b = roster.load_team(off_name).fresh(), roster.load_team(def_name).fresh()
+    return a, b, R.build_off_unit(a, PB.OFF_PERSONNEL[off_code], kind), R.build_def_unit(b, PB.DEF_PERSONNEL[def_id])
+
+
+def run(play="inside_center", seed=1, los=30, cov="cover_3", def_id="4-3", record=True):
+    a, b, off, dfn = units(def_id=def_id)
+    return plays2d.run_2d(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES[cov], (None, None), 70, 70, random.Random(seed), formation="under_center",
+                          blitz=PB.BLITZES["none"], los=los, record=record)
+
+
+def pas(concept="short", seed=1, ytg=70, cov="cover_3", blitz="none", def_id="nickel", record=True, tag=None):
+    a, b, off, dfn = units(def_id=def_id, kind="pass")
+    return plays2d.pass_2d(off, dfn, PB.PASS_CONCEPTS[concept], PB.COVERAGES[cov], PB.BLITZES[blitz], tag, (None, None), 70, 70,
+                           random.Random(seed), ytg, formation="shotgun", record=record)
+
+
+class Geometry(unittest.TestCase):
+    def test_every_personnel_and_coverage_puts_eleven_players_in_the_field(self):
+        for oc in PB.OFF_PERSONNEL:
+            for dp in PB.DEF_PERSONNEL:
+                for cov in PB.COVERAGES:
+                    a, b, off, dfn = units(oc, dp, "pass")
+                    os_ = G.offense_alignment(off, "shotgun", 40, G.MID)
+                    rushers = plays2d._rushers(dfn, PB.BLITZES["lb"])
+                    ds, jobs = G.defense_alignment(dfn, cov, rushers, os_, 40, G.MID)
+                    self.assertEqual((len(os_), len(ds)), (11, 11))
+                    for s in os_ + ds:
+                        self.assertTrue(0 <= s.y <= G.FIELD_W)
+                    self.assertTrue(all(id(s.player) in jobs for s in ds), f"{oc} {dp} {cov}")
+                    self.assertTrue(all(s.x < 40 for s in os_) and all(s.x > 40 for s in ds))
+
+    def test_offensive_line_keeps_its_composition_slots(self):
+        a, b, off, dfn = units()
+        os_ = G.offense_alignment(off, "under_center", 30, G.MID)
+        ol = [s for s in os_ if s.group == "OL"]
+        self.assertEqual([s.label for s in ol], ["LT", "LG", "C", "RG", "RT"])
+        self.assertEqual([s.player for s in ol], off.ol)
+        self.assertTrue(ol[0].y > ol[-1].y)                       # LT à gauche = y croissants
+
+    def test_man_coverage_assigns_a_defender_to_each_wide_receiver(self):
+        a, b, off, dfn = units("11", "nickel", "pass")
+        os_ = G.offense_alignment(off, "shotgun", 30, G.MID)
+        ds, jobs = G.defense_alignment(dfn, "man", list(dfn.dl), os_, 30, G.MID)
+        covered = {id(j.target) for j in jobs.values() if j.kind == "man"}
+        self.assertTrue(all(id(w) in covered for w in off.wrs))
+
+
+class Kinematics(unittest.TestCase):
+    def test_speed_attribute_sets_top_speed(self):
+        self.assertAlmostEqual(sim2d.max_speed(type("P", (), {"__getitem__": lambda s, k: 60.0})()), 6.5, places=2)
+        self.assertAlmostEqual(sim2d.max_speed(type("P", (), {"__getitem__": lambda s, k: 99.0})()), 10.5, places=2)
+
+    def test_a_faster_pursuer_catches_the_runner_more_often_and_the_angle_matters(self):
+        rb = roster.load_team("Patriots").best("RB")
+        safeties = sorted(roster.load_team("Chiefs").players["S"], key=lambda p: p["speed"])
+        slow, fast = safeties[0], safeties[-1]
+        self.assertGreater(fast["speed"], slow["speed"])
+        rng = random.Random(3)
+        rate = lambda s, ang: sum(sim2d.chase(rb, s, rng, 8.0, ang)[0] for _ in range(60)) / 60      # noqa: E731
+        self.assertGreaterEqual(rate(fast, 35), rate(slow, 35))
+        self.assertGreater(rate(fast, 70), 0.0)
+
+    def test_bodies_never_cross_without_contact(self):
+        a, b = sim2d.Body(None, "O", "A", "RB", 10.0, 20.0), sim2d.Body(None, "D", "B", "S", 12.0, 20.0)
+        a.vx, b.vx = 9.0, -9.0
+        a.drift(9.0, 0.0)
+        b.drift(-9.0, 0.0)
+        self.assertLess(sim2d.closest_approach(a, b), 1.0)
+
+
+class RunsIn2D(unittest.TestCase):
+    def test_run_result_matches_its_trace(self):
+        for play in plays2d.RUN_PLAYS_2D:
+            res = run(play)
+            tr = res.trace
+            self.assertEqual(len(tr["players"]), 22)
+            self.assertGreater(len(tr["frames"]), 5)
+            self.assertTrue(all(len(f) == 44 for f in tr["frames"]))
+            end_ball_x = tr["ball"][-1][0] / tr["scale"]
+            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" else 99)
+            self.assertEqual(res.matchups["engine"], "2d")
+            self.assertEqual(len(res.matchups["duels"]), 2)
+            self.assertIsNotNone(res.carrier)
+            self.assertTrue(res.tackler is not None or res.matchups["end"] in ("touchdown", "out_of_bounds", "timeout"))
+
+    def test_same_seed_same_play_and_the_trace_never_changes_the_result(self):
+        a, b = run(seed=7), run(seed=7)
+        self.assertEqual((a.yards, a.flags), (b.yards, b.flags))
+        c = run(seed=7, record=False)
+        self.assertEqual((a.yards, a.flags), (c.yards, c.flags))
+        self.assertIsNone(c.trace)
+
+    def test_run_yards_follow_the_abstract_engine_on_the_same_matchup(self):
+        for play in ("inside_center", "outside_left"):
+            ys = [run(play, s).yards for s in range(80)]
+            ref = []
+            for s in range(200):
+                a, b, off, dfn = units()
+                ref.append(R.resolve_run(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(s),
+                                         formation="under_center").yards)
+            self.assertLess(abs(sum(ys) / len(ys) - sum(ref) / len(ref)), 2.5, play)
+            self.assertTrue(any(y <= 0 for y in ys) and any(y >= 4 for y in ys))
+
+
+class PassesIn2D(unittest.TestCase):
+    def test_every_concept_produces_a_known_outcome_and_a_trace(self):
+        kinds = set()
+        for concept in plays2d.PASS_CONCEPTS_2D:
+            for s in range(12):
+                res = pas(concept, s)
+                kinds.add(res.kind)
+                self.assertIn(res.kind, ("complete", "incomplete", "interception", "sack", "scramble", "throwaway"))
+                self.assertEqual(len(res.trace["players"]), 22)
+                if res.kind in ("complete", "incomplete", "interception"):
+                    self.assertTrue(res.reads and any(r.get("thrown") for r in res.reads))
+                    self.assertTrue(any(m["type"] == "throw" for m in res.trace["marks"]))
+                if res.kind == "sack":
+                    self.assertLess(res.yards, 0)
+        self.assertIn("complete", kinds)
+
+    def test_ball_starts_in_the_qb_hands(self):
+        res = pas("intermediate", 2)
+        tr = res.trace
+        qb = next(k for k, p in enumerate(tr["players"]) if p["label"] == "QB")
+        self.assertEqual(tr["ball"][0][:2], tr["frames"][0][2 * qb:2 * qb + 2])
+
+    def test_completion_rate_drops_with_depth(self):
+        def rate(concept):
+            res = [pas(concept, s) for s in range(80)]
+            att = [r for r in res if r.kind in ("complete", "incomplete", "interception")]
+            return sum(r.kind == "complete" for r in att) / max(1, len(att))
+        self.assertGreater(rate("short"), rate("deep"))
+
+    def test_blitz_beater_keeps_backs_in_protection(self):
+        res = pas("short", 1, blitz="all_out", tag="blitz_beater")
+        self.assertLessEqual(len(res.reads), 2)
+
+
+class GameIn2D(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, engine="2d")
+
+    def test_supported_plays_carry_a_trace_and_the_others_stay_abstract(self):
+        scrim = [e for e in self.res.events if e.type in ("run", "pass", "sack")]
+        self.assertTrue(scrim)
+        for e in scrim:
+            play = e.offense_call.get("play")
+            supported = plays2d.supports("run" if play in PB.RUN_PLAYS else "pass", play)
+            self.assertEqual(e.trace is not None, supported, play)
+
+    def test_stats_stay_coherent(self):
+        stats = self.res.stats.values()
+        self.assertEqual(sum(s["pass_yds"] for s in stats), sum(s["rec_yds"] for s in stats))
+        self.assertEqual(sum(s["pass_cmp"] for s in stats), sum(s["rec"] for s in stats))
+        pts = sum(self.res.score.values())
+        self.assertTrue(0 <= pts < 120)
+
+    def test_events_file_does_not_store_traces(self):
+        d = adapter._event_dict(next(e for e in self.res.events if e.trace))
+        self.assertNotIn("trace", d)
+        json.dumps(d)
+
+    def test_replay_page_contains_the_plays(self):
+        html = view2d.render_html(self.res)
+        self.assertIn("<canvas", html)
+        self.assertIn('"frames"', html)
+
+    def test_abstract_engine_is_unchanged_by_default(self):
+        a = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=11)
+        self.assertTrue(all(e.trace is None for e in a.events))
+
+    def test_unknown_engine_is_refused(self):
+        with self.assertRaises(ValueError):
+            simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1, engine="3d")
+
+
+class Calibration(unittest.TestCase):
+    def test_bench_compares_both_engines_on_the_same_plays(self):
+        st = compare2d.bench("inside_left", 30, 1)
+        self.assertEqual(st["abstract"]["run_play.n"], st["2d"]["run_play.n"])
+        m = compare2d.metrics(st["2d"])
+        self.assertTrue(0.0 < m["run_play"]["ypc"] < 12.0)
+
+    def test_better_receivers_gain_more_in_2d(self):
+        base = boosted = 0.0
+        for concept in ("short", "intermediate", "deep"):
+            base += compare2d._per_play(compare2d.bench(concept, 200, 3)["2d"])
+            boosted += compare2d._per_play(compare2d.bench(concept, 200, 3, ("off", ("WR", "TE"), 15.0))["2d"])
+        self.assertGreater(boosted, base)
+
+
+if __name__ == "__main__":
+    unittest.main()

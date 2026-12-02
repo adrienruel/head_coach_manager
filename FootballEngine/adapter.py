@@ -112,6 +112,12 @@ def build_plans(home, away, year, game_id):
     return out
 
 
+def _event_dict(e):
+    d = e.to_dict()
+    d.pop("trace", None)
+    return d
+
+
 def write_game_files(result, year, game_id):
     """Journal du match, statistiques par joueur et flux d'événements : les fichiers que le reste du jeu relit."""
     log = play_log_rows(result)
@@ -120,7 +126,7 @@ def write_game_files(result, year, game_id):
     stats.insert(0, "game_id", game_id)
     stats.to_csv(f"Games/{year}/GameLogs/{game_id}_player_stats.csv", index=False)
     with open(f"Games/{year}/GameLogs/{game_id}_events.json", "w", encoding="utf-8") as f:
-        json.dump([e.to_dict() for e in result.events], f, ensure_ascii=False)
+        json.dump([_event_dict(e) for e in result.events], f, ensure_ascii=False)      # traces 2D : stockées à part (voir 2D-D)
     with open(f"Games/{year}/GameLogs/{game_id}_injuries.json", "w", encoding="utf-8") as f:     # blessures en match (lues par Game/season)
         json.dump(result.injuries, f, ensure_ascii=False)
     return log, stats

@@ -1,0 +1,243 @@
+"""
+Noyau spatial du moteur 2D (phase 2D-B) : corps en mouvement, attributs physiques dérivés, steering, poursuite, plaquage, trace.
+
+Cinématique seulement (pas de physique articulée) : la position dit QUI est au contact et QUAND, le contact lui-même reste un tirage pondéré
+par les attributs. Pas de temps DT = 0,1 s. Tout l'aléatoire passe par le rng fourni : même graine, même action.
+
+Attributs dérivés (aucune donnée à migrer, cf. todo 2D-0) :
+    vitesse max  6,5 yd/s à speed 60 -> 10,5 yd/s à speed 99 ;
+    accélération  speed + agilité (elusiveness), moins la masse (size) ;
+    fatigue      déjà incluse dans Player.__getitem__ (tired), donc dans la vitesse.
+
+Bac à sable : python -m FootballEngine.sim2d [équipe_attaque] [équipe_défense] [essais]
+    un running back lancé vers l'en-but contre un safety qui part avec un angle : la vitesse décide, l'angle aussi.
+"""
+import math
+import random
+import sys
+from typing import List, Optional, Tuple
+
+from FootballEngine.geometry import FIELD_W, clamp
+
+DT = 0.1
+CONTACT = 1.0                 # rayon de contact (yards) : un plaquage peut être tenté
+SCALE_TRACE = 10              # trace stockée en décimètres (entiers)
+
+
+def max_speed(p) -> float:
+    if p is None:
+        return 7.0
+    return clamp(6.5 + 4.0 * (p["speed"] - 60.0) / 39.0, 4.8, 10.8)
+
+
+def acceleration(p) -> float:
+    """yd/s² : un receveur explosif ~8-9, un offensive lineman ~5."""
+    if p is None:
+        return 7.0
+    agile = max(p["elusiveness"], 0.6 * p["speed"]) if p.a.get("elusiveness", 10) > 15 else 0.8 * p["speed"]
+    return clamp(5.6 + 0.06 * (p["speed"] - 60.0) + 0.03 * (agile - 60.0) - 0.015 * (p["size"] - 80.0), 4.5, 11.0)
+
+
+class Body:
+    """Un joueur sur le terrain pendant une action."""
+    __slots__ = ("p", "team", "label", "group", "x", "y", "vx", "vy", "vmax", "acc", "state", "job", "stun", "pair", "route", "wp",
+                 "settle", "react", "info", "idx", "x0", "y0", "side", "hist", "px", "py")
+
+    def __init__(self, p, team: str, label: str, group: str, x: float, y: float, side: int = 0):
+        self.p, self.team, self.label, self.group = p, team, label, group
+        self.x, self.y, self.vx, self.vy = x, y, 0.0, 0.0
+        self.px, self.py = x, y      # position au pas précédent (contact continu : deux joueurs ne se traversent pas)
+        self.x0, self.y0, self.side = x, y, side
+        self.vmax, self.acc = max_speed(p), acceleration(p)
+        self.state = "idle"          # block, engaged, rush, route, cover, zone, pursue, carrier, down, done
+        self.job = None              # geometry.Job (défense)
+        self.stun = 0.0              # temps restant où le joueur est gêné (plaquage manqué, chute)
+        self.pair = None             # duel de blocage en cours
+        self.route: List[Tuple[float, float]] = []
+        self.wp = 0
+        self.settle = False
+        self.react = 0.0             # temps de réaction propre (lecture, retard en couverture)
+        self.info = {}               # notes libres (cible de blocage, temps de lecture...)
+        self.idx = 0
+        self.hist: List[Tuple[float, float]] = []      # positions passées (couverture individuelle avec retard)
+
+    @property
+    def speed(self) -> float:
+        return math.hypot(self.vx, self.vy)
+
+    def attr(self, key: str) -> float:
+        return self.p[key] if self.p is not None else 60.0
+
+    def dist(self, other) -> float:
+        return math.hypot(self.x - other.x, self.y - other.y)
+
+    def dist_to(self, x: float, y: float) -> float:
+        return math.hypot(self.x - x, self.y - y)
+
+    def steer(self, tx: float, ty: float, factor: float = 1.0, arrive: bool = True, acc_mult: float = 1.0, v_end: Optional[float] = None):
+        """
+        Accélère vers la vitesse voulue (direction de la cible) dans la limite de l'accélération, puis avance d'un pas.
+        arrive : freine pour s'arrêter sur le point ; v_end : vitesse voulue en passant le point (cassure d'une route).
+        """
+        dx, dy = tx - self.x, ty - self.y
+        d = math.hypot(dx, dy)
+        vmax = self.vmax * factor * (0.35 if self.stun > 0 else 1.0)
+        brake = 2.0 * 0.9 * self.acc * acc_mult * d
+        if arrive:
+            want = min(vmax, math.sqrt(brake), vmax * d / 0.6)
+        elif v_end is not None:
+            want = min(vmax, math.sqrt(v_end * v_end + brake))
+        else:
+            want = vmax
+        if d > 1e-6:
+            wx, wy = dx / d * want, dy / d * want
+        else:
+            wx = wy = 0.0
+        self._accelerate(wx, wy, vmax, acc_mult)
+
+    def drift(self, wx: float, wy: float, acc_mult: float = 1.0):
+        """Va dans une direction (vitesse voulue en yd/s) plutôt que vers un point."""
+        self._accelerate(wx, wy, self.vmax * (0.35 if self.stun > 0 else 1.0), acc_mult)
+
+    def _accelerate(self, wx, wy, vmax, acc_mult):
+        ax, ay = wx - self.vx, wy - self.vy
+        a = math.hypot(ax, ay)
+        lim = self.acc * acc_mult * DT
+        if a > lim:
+            ax, ay = ax / a * lim, ay / a * lim
+        self.vx += ax
+        self.vy += ay
+        s = math.hypot(self.vx, self.vy)
+        if s > vmax:
+            self.vx, self.vy = self.vx / s * vmax, self.vy / s * vmax
+        self.px, self.py = self.x, self.y
+        self.x += self.vx * DT
+        self.y += self.vy * DT
+        if self.stun > 0:
+            self.stun = max(0.0, self.stun - DT)
+
+    def place(self, x: float, y: float):
+        """Déplacement imposé (joueur tenu dans un bloc, porté par le duel)."""
+        self.px, self.py = self.x, self.y
+        self.vx, self.vy = (x - self.x) / DT, (y - self.y) / DT
+        self.x, self.y = x, y
+
+    def hold(self, damp: float = 0.5):
+        self.vx *= damp
+        self.vy *= damp
+        self.px, self.py = self.x, self.y
+        self.x += self.vx * DT
+        self.y += self.vy * DT
+        if self.stun > 0:
+            self.stun = max(0.0, self.stun - DT)
+
+
+def closest_approach(a: Body, b: Body) -> float:
+    """Distance minimale entre deux corps pendant le dernier pas (évite qu'ils se croisent entre deux pas de 0,1 s)."""
+    rx0, ry0 = a.px - b.px, a.py - b.py
+    rx1, ry1 = a.x - b.x, a.y - b.y
+    dx, dy = rx1 - rx0, ry1 - ry0
+    dd = dx * dx + dy * dy
+    t = 0.0 if dd < 1e-9 else clamp(-(rx0 * dx + ry0 * dy) / dd, 0.0, 1.0)
+    return math.hypot(rx0 + dx * t, ry0 + dy * t)
+
+
+def intercept_point(chaser: Body, tx: float, ty: float, tvx: float, tvy: float, lead: float = 1.0, horizon: float = 3.0) -> Tuple[float, float]:
+    """Point d'interception approché : où sera la cible quand on l'atteint (lead < 1 = angle de poursuite moins bon)."""
+    t = math.hypot(tx - chaser.x, ty - chaser.y) / max(chaser.vmax, 1.0)
+    for _ in range(3):
+        tt = min(t, horizon) * lead
+        px, py = tx + tvx * tt, ty + tvy * tt
+        t = math.hypot(px - chaser.x, py - chaser.y) / max(chaser.vmax, 1.0)
+    tt = min(t, horizon) * lead
+    return tx + tvx * tt, ty + tvy * tt
+
+
+def logistic(z: float) -> float:
+    if z > 30:
+        return 1.0
+    if z < -30:
+        return 0.0
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+# ----------------------------------------------------------------------------- trace (positions dans le temps)
+class Recorder:
+    """Positions de tous les corps à chaque pas + ballon + moments clés ; rien n'est lu par la simulation (la trace ne change jamais le résultat)."""
+
+    def __init__(self, bodies: List[Body], los: float, ball_y: float, on: bool = True):
+        self.on = on
+        self.bodies = bodies
+        self.frames: List[List[int]] = []
+        self.ball: List[List[int]] = []
+        self.marks: List[dict] = []
+        self.los, self.ball_y = los, ball_y
+
+    def frame(self, bx: float, by: float, bz: float = 0.0):
+        if not self.on:
+            return
+        row = []
+        for b in self.bodies:
+            row.append(int(round(b.x * SCALE_TRACE)))
+            row.append(int(round(b.y * SCALE_TRACE)))
+        self.frames.append(row)
+        self.ball.append([int(round(bx * SCALE_TRACE)), int(round(by * SCALE_TRACE)), int(round(bz * SCALE_TRACE))])
+
+    def mark(self, kind: str, t: float, **kw):
+        if self.on:
+            self.marks.append({"t": round(t, 1), "type": kind, **kw})
+
+    def export(self) -> Optional[dict]:
+        if not self.on:
+            return None
+        return {"dt": DT, "scale": SCALE_TRACE, "los": self.los, "ball_y": round(self.ball_y, 2),
+                "players": [{"id": b.p.id if b.p is not None else None, "name": b.p.name if b.p is not None else "", "team": b.team,
+                             "label": b.label, "group": b.group} for b in self.bodies],
+                "frames": self.frames, "ball": self.ball, "marks": self.marks}
+
+
+# ----------------------------------------------------------------------------- bac à sable
+def chase(runner, pursuer, rng, start_gap: float = 8.0, angle_deg: float = 35.0, field_x: float = 40.0):
+    """
+    Un porteur part à pleine vitesse vers l'en-but (x = 100) ; un poursuivant part à `start_gap` yards avec un angle. Retourne
+    (rattrapé ?, x final, temps). Sert à vérifier que la vitesse et l'angle décident (tests unitaires et bac à sable).
+    """
+    r = Body(runner, "O", "RB", runner.position if runner else "RB", field_x, FIELD_W / 2)
+    a = math.radians(angle_deg)
+    d = Body(pursuer, "D", "S", pursuer.position if pursuer else "S", field_x + start_gap * math.cos(a), FIELD_W / 2 + start_gap * math.sin(a))
+    r.vx = r.vmax * 0.6
+    t = 0.0
+    while t < 15.0:
+        t += DT
+        r.drift(r.vmax, 0.0)
+        px, py = intercept_point(d, r.x, r.y, r.vx, r.vy, lead=0.9)
+        d.steer(px, py, arrive=False)
+        if closest_approach(r, d) < CONTACT:
+            return True, r.x, t
+        if r.x >= 100.0:
+            return False, 100.0, t
+    return False, r.x, t
+
+
+def _sandbox(argv):
+    from FootballEngine import roster
+    off_name = argv[0] if argv else "Patriots"
+    def_name = argv[1] if len(argv) > 1 else "Chiefs"
+    n = int(argv[2]) if len(argv) > 2 else 200
+    rb = roster.load_team(off_name).best("RB")
+    rng = random.Random(1)
+    print(f"Porteur : {rb.name} ({off_name}, speed {rb['speed']:.0f}, {max_speed(rb):.2f} yd/s, accél. {acceleration(rb):.1f} yd/s²)")
+    for s in roster.load_team(def_name).players.get("S", [])[:3]:
+        print(f"  contre {s.name} (speed {s['speed']:.0f}, {max_speed(s):.2f} yd/s)")
+        for angle in (15, 35, 60):
+            caught, xs = 0, []
+            for _ in range(n):
+                c, x, _t = chase(rb, s, rng, start_gap=rng.uniform(6, 10), angle_deg=angle + rng.uniform(-8, 8))
+                caught += c
+                xs.append(x)
+            print(f"    angle {angle:>2}° : rattrapé {caught / n:5.1%}, gain moyen {sum(xs) / n - 40:5.1f} yards")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    _sandbox(sys.argv[1:])

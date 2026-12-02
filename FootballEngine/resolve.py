@@ -165,6 +165,8 @@ class RunResult:
     fumble_lost: bool = False
     flags: List[str] = field(default_factory=list)
     matchups: Dict = field(default_factory=dict)
+    trace: Optional[Dict] = None          # moteur 2D : positions par pas (jamais relues par la simulation)
+    end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
 
 
 def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], List[Player]]:
@@ -246,6 +248,9 @@ class PassResult:
     dpi: bool = False
     air_yards: int = 0
     return_yards: int = 0
+    tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
+    trace: Optional[Dict] = None
+    end_y: Optional[float] = None
 
 
 def _receiver_skill(p: Player, depth: str) -> float:

@@ -45,6 +45,7 @@ class PlayEvent:
     matchups: Dict[str, Any] = field(default_factory=dict)             # écarts clés et « duels » individuels (bloqueur / rusher, receveur / défenseur)
     score_after: Dict[str, int] = field(default_factory=dict)
     next_situation: Optional[Situation] = None
+    trace: Optional[Dict[str, Any]] = None      # moteur 2D : positions par pas de 0,1 s (FootballEngine.sim2d.Recorder) ; None sinon
 
     def to_dict(self):
         return asdict(self)

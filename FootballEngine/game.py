@@ -8,6 +8,8 @@ from typing import Dict, List, Optional
 
 from FootballEngine import ai as ai_mod
 from FootballEngine import gameplan as GP
+from FootballEngine import geometry as GEO
+from FootballEngine import plays2d as P2D
 from FootballEngine import resolve as R
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
@@ -33,8 +35,18 @@ class GameResult:
     injuries: List[Dict] = field(default_factory=list)       # joueurs blessés pendant le match
 
 
+ENGINES = ("abstract", "2d")
+
+
 class Game:
-    def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None):
+    def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
+                 engine: str = "abstract", keep_traces: bool = True):
+        # engine : « abstract » (moteur de référence, simulation de la ligue) ou « 2d » (les jeux de FootballEngine.plays2d sont joués dans
+        # l'espace, les autres restent abstraits) ; keep_traces : garder les positions de chaque action 2D (PlayEvent.trace) pour les rejouer
+        if engine not in ENGINES:
+            raise ValueError(f"Moteur inconnu : {engine}")
+        self.engine, self.keep_traces = engine, keep_traces
+        self.ball_y = GEO.MID                    # position du ballon en largeur (moteur 2D : replacé entre les hash marks)
         # history : tendances observées pendant la saison {équipe: {off, cov, blitz}} (FootballEngine.season_tendencies) : scouting préalable
         self.plans = plans or {}                 # {équipe: gameplan.Plan} : focus de la semaine (aucun = pas de bonus)
         # controllers : {équipe: objet} avec offense_call(state, game), defense_call(state, off_personnel, game), fourth_down(state, options, game)
@@ -147,6 +159,7 @@ class Game:
     # ------------------------------------------------------------------ changements de possession
     def _flip(self, new_yard: int):
         self.offense = self.other(self.offense)
+        self.ball_y = GEO.MID
         self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
         self.dist = min(10, 100 - self.yard)
 
@@ -314,8 +327,14 @@ class Game:
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap)
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap)
-        res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
-                            ev.offense_call.get("formation"), dcall.blitz != "none")
+        if self.engine == "2d" and P2D.supports("run", play.id):
+            res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
+                             ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
+                             record=self.keep_traces, press=dcall.press)
+        else:
+            res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
+                                ev.offense_call.get("formation"), dcall.blitz != "none")
+        self._spatial(ev, res)
         yards = min(res.yards, 100 - self.yard)
         td = self.yard + yards >= 100
         ev.players = {"carrier": self._who(res.carrier), "tackler": self._who(res.tackler)}
@@ -331,7 +350,7 @@ class Game:
             return
         if res.tackler and not td:
             self._bump(res.tackler, def_t.name, tackles=1, tfl=int(yards < 0))
-        self._advance(ev, yards, "rush", self.rng.random() < (0.12 if not self._hurry() else 0.35), off_t)
+        self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35), off_t)
 
     # --- passe
     def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t):
@@ -340,8 +359,13 @@ class Game:
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.012 * (qb_coach.teaching - 70.0) / 10.0 if qb_coach else 0.0
-        res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, 100 - self.yard,
-                             pa, pd_, pp, call.formation, dcall.press, read_bonus)
+        if self.engine == "2d" and P2D.supports("pass", concept.id):
+            res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
+                              100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces)
+        else:
+            res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
+                                 100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus)
+        self._spatial(ev, res)
         ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
         ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}
         k = res.kind
@@ -365,7 +389,7 @@ class Game:
             ev.type, ev.yards = "run", yards
             td = self.yard + yards >= 100
             self._bump(res.qb, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
-            return self._advance(ev, yards, "scramble", self.rng.random() < 0.25, off_t, kind="scramble")
+            return self._advance(ev, yards, "scramble", self._out_of_bounds(res, 0.25, 0.25), off_t, kind="scramble")
         if k == "throwaway":
             ev.result, ev.yards, ev.seconds = "throwaway", 0, self._runoff("pass", True)
             self._tick(ev.seconds)
@@ -378,11 +402,14 @@ class Game:
             self._bump(res.qb, off_t.name, pass_cmp=1, pass_yds=yards, pass_td=int(td))
             self._bump(res.target, off_t.name, rec=1, rec_yds=yards, rec_td=int(td))
             ev.yards = yards
-            tackler = self.rng.choice(dfn.lb + dfn.s + dfn.cb) if not td else None
+            if res.trace is not None or res.tackler is not None:                  # moteur 2D : le vrai plaqueur
+                tackler = res.tackler if not td else None
+            else:
+                tackler = self.rng.choice(dfn.lb + dfn.s + dfn.cb) if not td else None
             if tackler:
                 ev.players["tackler"] = self._who(tackler)
                 self._bump(tackler, def_t.name, tackles=1)
-            return self._advance(ev, yards, "complete", self.rng.random() < (0.10 if not self._hurry() else 0.40), off_t, kind="pass")
+            return self._advance(ev, yards, "complete", self._out_of_bounds(res, 0.10, 0.40), off_t, kind="pass")
         if k == "interception":
             self._bump(res.qb, off_t.name, int_thrown=1)
             self._bump(res.defender, def_t.name, ints=1)
@@ -411,6 +438,18 @@ class Game:
             ev.flags.append("dpi")
             return
         self._next_down(ev, off_t)
+
+    def _spatial(self, ev, res):
+        """Moteur 2D : trace de l'action et position du ballon en largeur pour l'action suivante."""
+        ev.trace = getattr(res, "trace", None)
+        end_y = getattr(res, "end_y", None)
+        self.ball_y = GEO.snap_y(end_y) if end_y is not None else GEO.MID
+
+    def _out_of_bounds(self, res, normal: float, hurry: float) -> bool:
+        """Sortie du terrain (l'horloge s'arrête) : constatée par le moteur 2D, tirée au sort par le moteur abstrait."""
+        if getattr(res, "end_y", None) is not None:
+            return "out_of_bounds" in res.flags
+        return self.rng.random() < (normal if not self._hurry() else hurry)
 
     # --- mise à jour après un jeu normal
     def _advance(self, ev, yards, result, out_of_bounds, off_t, kind="run"):
@@ -568,5 +607,6 @@ class Game:
         return GameResult(a, b, dict(self.score), winner, self.overtime, self.events, self.stats, len(self.events), list(self.injuries))
 
 
-def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history).play()
+def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
+                  engine: str = "abstract", keep_traces: bool = True) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces).play()

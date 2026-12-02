@@ -8,6 +8,8 @@ FootballEngine : moteur de match indépendant de toute représentation.
     events              événements structurés (JSON) : seul contrat avec les renderers
     render_text         renderer texte ; les renderers 2D / 3D consommeront les mêmes événements
     balance             simulation de milliers de matchs et indicateurs d'équilibrage
+    geometry / sim2d / plays2d   moteur 2D (Game(engine="2d")) : alignements, noyau spatial, jeux joués dans l'espace (+ trace)
+    compare2d / view2d  calibrage 2D contre le moteur abstrait ; replay HTML des traces
 """
 from FootballEngine.events import PlayEvent  # noqa: F401
 from FootballEngine.game import Game, simulate_game  # noqa: F401

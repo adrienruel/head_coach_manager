@@ -1,5 +1,38 @@
 # TODO — MATCH ENGINE
 
+## ÉTAT MOTEUR 2D — premier lot (2D-0, 2D-B, 2D-C partiel, 2D-V partiel, replay)
+- Branchement : Game(..., engine="2d") / simulate_game(..., engine="2d", keep_traces=True). Le moteur abstrait reste le défaut (ligue, health
+  check). En 2D, chaque action est jouée dans l'espace si le jeu est dans le lot (plays2d.supports), sinon par resolve.py : même contrat
+  (RunResult / PassResult, mêmes stats, mêmes PlayEvent) + PlayEvent.trace (positions par pas de 0,1 s, en décimètres) que la simulation ne relit
+  jamais (même graine = même résultat avec ou sans trace). Le ballon est replacé entre les hash marks d'une action à l'autre.
+- Lot joué en 2D : courses inside gauche / centre / droite, outside gauche / droite ; passes courte / intermédiaire / longue (concepts génériques) ;
+  play action post et bootleg. Pas encore : draw, counter, sneak, slant, mesh, curl, dig, post, verticals, écran, hitch, out, flood, corner, ST.
+- Fichiers : geometry.py (repère, alignements off/déf par personnel / formation / couverture, missions rush / man / zone, routes, landmarks
+  des zones), sim2d.py (corps, vitesse / accélération dérivées des attributs, steering avec freinage aux cassures, poursuite, contact continu,
+  enregistreur de trace, bac à sable : python -m FootballEngine.sim2d Patriots Chiefs), plays2d.py (les jeux ; constantes dans T2),
+  compare2d.py (calibrage), view2d.py (replay HTML : python -m FootballEngine.view2d Patriots Chiefs 4 match.html), Tests/test_engine_2d.py.
+- Ce que l'espace décide : assignations de blocage (défenseurs les plus proches du point d'attaque d'abord, OL qui montent au 2e rideau,
+  fullback en tête, receveurs qui bloquent), duels de blocage dans le temps (taux de dégagement / de victoire par seconde selon les mêmes mélanges
+  d'attributs que resolve.py), couloir choisi par le porteur (vision), poursuite et plaquage (tackle contre trucking / elusiveness, angle, plongeon,
+  plaquages manqués, yards après contact), routes et coussins en man / zones profondes et courtes, fausse remise (linebackers et ligne qui
+  mordent), lecture du QB sur la vraie fenêtre de passe (progression et awareness du moteur abstrait), vol du ballon, contestation, YAC.
+- Les points de contexte (coachs, tags, plans de match, adéquation concept / couverture, formation) passent dans les duels, les plaquages,
+  la réaction des défenseurs et la fenêtre perçue par le QB : les choix tactiques gardent leur effet.
+- Calibrage (python -m FootballEngine.compare2d 400 ; 400 matchs, mêmes graines, jeux du lot seulement) :
+      points / équipe 19,0 (abstrait 19,1) ; actions / équipe 62,8 (65,2)
+      courses : 4,08 yd (4,15), stuff 20 % (22 %), 10+ 8,9 % (6,4 %)
+      passes : réussite 47,8 % (54,3 %), yards / tentative 8,0 (6,9), INT 3,5 % (3,7 %), sacks 8,7 % (7,6 %), yards / dropback 6,2 (5,6)
+  Sensibilité (python -m FootballEngine.compare2d sens) : toutes les directions sont bonnes (QB, WR/TE, OL, DL, DB, RB) ; le RB pèse plus
+  qu'en abstrait (+2,4 yd pour +10 contre +0,6), l'OL moins sur la course (+0,35 contre +1,2), les DB plus sur la passe.
+- Performance : ~0,15 s par match complet en Python pur (budget 2D-B : < 3 s).
+- Reste à faire (ordre conseillé) :
+  1. resserrer le calibrage à ±5 % : passes longues (air yards ~30 contre 23, YAC), play action (trop de sacks), queue des courses (10+) ;
+     poids de l'OL contre le RB sur la course ; part de pression ; actions par match ;
+  2. ajouter les concepts nommés (routes déjà dans geometry.ROUTES : slant, curl, dig, post, out, corner... = une entrée CONCEPT_ROUTES + tests),
+     puis écran, draw, counter, sneak ;
+  3. brancher le replay dans l'interface (onglet du match en direct, revue de match) et le choix du moteur par match (2D-D) ; stockage des traces ;
+  4. équipes spéciales et retours, pénalités spatiales (2D-C 5-6).
+
 ## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)
 - Matchups individuels : chaque rusher affronte son bloqueur (pression si un duel est perdu à temps, sack crédité au rusher vainqueur, RB / TE
   qui ramassent un blitzeur avec blitz_beater), point d'attaque des courses (bloqueur contre défenseur de son gap, bloqueur battu = perte),
