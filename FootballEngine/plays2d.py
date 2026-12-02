@@ -27,8 +27,10 @@ from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS
                                      defense_tag_points, offense_tag_points)
 from FootballEngine.sim2d import CONTACT, DT, Body, Recorder, closest_approach, intercept_point, logistic
 
-RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right"})
-PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot"})
+RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
+                          "counter_right", "qb_sneak"})
+PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot",
+                              "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner"})
 
 
 def supports(kind: str, play: str) -> bool:
@@ -57,11 +59,11 @@ class T2:
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.13, 8.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.17, 8.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 3.2                            # un rusher libre à moins de 3,2 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 0.15, 12.0
+    SACK_BIAS, SACK_SCALE = 0.6, 12.0 
     # --- lecture et lancer
     READ_DT = 0.55
     THR_BASE, THR_ACC, THR_STEP = 1.92, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
@@ -78,6 +80,13 @@ class T2:
     INT_SHARE = 0.32
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.2
+    SIDELINE = 3.0                           # à moins de 3 yards de la touche, un porteur rattrapé sort du terrain
+    # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
+    CONCEPT_ADJ: Dict[str, float] = {"short": -7.7, "intermediate": 3.5, "deep": -4.9, "pa_post": 3.0, "pa_boot": -7.7, "slant": -5.4,
+                                     "mesh": -21.3, "hitch": -4.5, "curl": 7.3, "dig": 6.3, "out": 15.7, "flood": 10.1, "post": -4.5,
+                                     "verticals": -11.0, "corner": -13.4}
+    RUN_ADJ: Dict[str, float] = {"inside_left": 4.3, "inside_center": -3.2, "inside_right": -1.3, "outside_left": -1.3, "outside_right": -1.3,
+                                 "draw": 5.2, "counter_left": 1.5, "counter_right": 0.5, "qb_sneak": 29.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     PA_EXTRA = 0.05
@@ -236,10 +245,10 @@ def _open_field(w: World, c: Body, side_pref: float):
         fy -= lateral * wt * T2.EVADE
         if dx > 0:
             fx -= 0.22 * wt * dx / (dist + 0.1)
-    if c.y < 4.0:
-        fy += (4.0 - c.y) * 0.7
-    elif c.y > G.FIELD_W - 4.0:
-        fy -= (c.y - (G.FIELD_W - 4.0)) * 0.7
+    if c.y < 2.5:
+        fy += (2.5 - c.y) * 0.7
+    elif c.y > G.FIELD_W - 2.5:
+        fy -= (c.y - (G.FIELD_W - 2.5)) * 0.7
     fx = max(fx, 0.35)
     elus = c.attr("elusiveness")
     c.steer(c.x + 4.0 * fx, c.y + 4.0 * fy, factor=0.97, arrive=False, acc_mult=max(0.7, 1.0 + (elus - 75.0) / 110.0))
@@ -331,9 +340,14 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
             return None, "out_of_bounds"
         if slide_after is not None and c.x - start_x >= slide_after and any(d.pair is None and c.dist(d) < 2.2 for d in w.dfn):
             return None, "slide"
+        edge = min(c.y, G.FIELD_W - c.y)
+        if edge < T2.SIDELINE and c.x < 95.0 and any(d.pair is None and d.stun <= 0 and c.dist(d) < 3.0 for d in w.dfn):
+            c.y = -0.5 if c.y < G.MID else G.FIELD_W + 0.5          # près de la touche et rattrapé : il sort du terrain plutôt que d'être plaqué
+            w.frame()
+            return None, "out_of_bounds"
         t = _tackles(w, c, ctx, flags)
         if t is not None:
-            if c.y < 1.2 or c.y > G.FIELD_W - 1.2:                 # plaqué contre la ligne de touche : poussé dehors, l'horloge s'arrête
+            if edge < T2.SIDELINE + 1.0:                            # plaqué contre la ligne de touche : poussé dehors, l'horloge s'arrête
                 return t, "out_of_bounds"
             return t, "tackled"
     return None, "timeout"
@@ -402,19 +416,28 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     ctx = (play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + play.bonus
            + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
            - defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
+    ctx += T2.RUN_ADJ.get(play.id, 0.0)
+    style = "draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if play.carrier == "QB" else "base"
     tag1 = def_tags[0] if def_tags else None
-    react_shift = -0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0
+    react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
+    if style == "draw":
+        formation = "shotgun"
     off_slots = G.offense_alignment(off, formation, los, ball_y)
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     qb = w.body(off.qb)
-    runner_p = off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
+    runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
     c = w.body(runner_p)
     aim_y, width = G.run_aim(play.id, ball_y)
     shotgun = formation == "shotgun"
     t_hand = 0.45 if shotgun else 0.6
     mesh = (min(c.x0 + (1.2 if shotgun else 2.8), los - 2.6), qb.y0 + 0.3 * (aim_y - ball_y))
+    if style == "draw":                                      # le QB montre la passe, le RB attend : remise tardive
+        t_hand, mesh = 1.15, (los - 5.6, ball_y)
+    elif style == "counter":                                 # pas de leurre du côté opposé, puis retour vers le point d'attaque
+        mesh = (mesh[0], ball_y - 1.2 * (1 if aim_y >= ball_y else -1))
+        t_hand += 0.15
     stretch = (los - 1.2, aim_y) if not inside else None             # outside : le porteur prend la largeur avant de remonter
     # --- assignations de blocage : les défenseurs les plus proches du point d'attaque d'abord, chacun pris par le bloqueur libre le
     # plus proche en largeur (ligne, TE) ; les linebackers sont pris par un bloqueur qui monte au second rideau
@@ -431,6 +454,15 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         o.info["climb"] = d.x >= los + 2.5
         taken.add(id(d))
     fb = w.body(off.rbs[1]) if len(off.rbs) > 1 else None
+    if fb is not None and style != "sneak":
+        fb.info["lead"] = True
+    if style == "counter":                                   # le guard du côté opposé tire et ouvre la voie
+        pull = next((b for b in w.off if b.label == ("RG" if aim_y >= ball_y else "LG")), None)
+        if pull is not None:
+            t_ = pull.info.pop("target", None)
+            if t_ is not None:
+                taken.discard(id(t_))
+            pull.info["lead"], pull.info["climb"] = True, False
     for wr in (b for b in w.off if b.group == "WR"):
         cands = [d for d in w.dfn if d.group in ("CB", "S") and id(d) not in taken and d.dist(wr) < 10.0]
         if cands:
@@ -446,6 +478,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             d.react = max(0.2, T2.DB_REACT + (0.15 if d.job and d.job.deep else 0.0) - 0.008 * (aw - 75.0) + react_shift)
     flags: List[str] = []
     w.holder = qb
+    if style == "sneak":
+        w.holder = c
+        width = 0.8
     lane = aim_y
     next_lane_t = t_hand
     vision = runner_p["vision"] if play.carrier != "QB" else 60.0
@@ -457,14 +492,19 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         has_ball = w.holder is c
         # attaque
         if not has_ball:
-            qb.steer(mesh[0] - 0.4, mesh[1] + 0.6 * (1 if aim_y >= ball_y else -1), factor=0.7)
-            tx, ty = (stretch if stretch and c.dist_to(*mesh) < 1.0 else mesh)
-            c.steer(tx, ty, factor=0.85 if t < t_hand else 1.0, arrive=False)
+            if style == "draw":
+                qb.steer(los - 7.0, ball_y, factor=0.6)
+                c.steer(mesh[0], mesh[1] - 0.8, factor=0.4)
+            else:
+                qb.steer(mesh[0] - 0.4, mesh[1] + 0.6 * (1 if aim_y >= ball_y else -1), factor=0.7)
+                tx, ty = (stretch if stretch and c.dist_to(*mesh) < 1.0 else mesh)
+                c.steer(tx, ty, factor=0.85 if t < t_hand else 1.0, arrive=False)
             if t >= t_hand and (qb.dist(c) < 2.2 or t >= t_hand + 0.4):
                 w.holder = c
                 w.mark("handoff", player=c.p.id)
         else:
-            qb.steer(qb.x - 1.0, qb.y - (1.0 if aim_y >= ball_y else -1.0), factor=0.5)
+            if c is not qb:
+                qb.steer(qb.x - 1.0, qb.y - (1.0 if aim_y >= ball_y else -1.0), factor=0.5)
             if t >= next_lane_t:
                 lane = _choose_lane(w, c, aim_y, width, vision, los)
                 next_lane_t = t + 0.3
@@ -479,6 +519,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         # défense
         for d in w.dfn:
             if d.pair is not None:
+                continue
+            if style == "draw" and t < t_hand and d.job is not None and d.job.kind == "rush":     # la ligne monte vers le QB
+                d.steer(qb.x, qb.y, arrive=False)
                 continue
             _run_defender(w, d, c, t, los, aim_y, has_ball)
         _update_pairs(w, (los - 2.0, aim_y), c if has_ball else None, aim_y)
@@ -504,6 +547,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     yards = int(round(end_x - los))
     if how == "touchdown":
         yards = int(100 - los)
+    if play.max_yards and yards > play.max_yards:            # sneak : quelques yards au plus
+        yards = play.max_yards
     if yards >= 15:
         flags.append("explosive")
     if yards < 0 and tackler is not None and tackler.group == "DL" and any(p.d is tackler for p in w.duels):
@@ -548,7 +593,10 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
     if o.stun > 0:
         o.hold(0.6)
         return
-    if o is fb and o.info.get("target") is None and t > 0.3:     # le fullback ouvre la voie : le premier défenseur libre devant le couloir
+    if o.info.get("lead") and o.group == "OL" and t <= 0.45:      # guard qui tire : longe la ligne derrière ses coéquipiers
+        o.steer(los - 1.6, o.y + 0.6 * (aim_y - o.y), arrive=False)
+        return
+    if o.info.get("lead") and o.info.get("target") is None and t > (0.45 if o.group == "OL" else 0.3):     # bloqueur de tête : le premier défenseur libre devant le couloir
         cands = [d for d in w.dfn if d.pair is None and d.x > los - 1 and abs(d.y - aim_y) < 5.0]
         if cands:
             o.info["target"] = min(cands, key=lambda d: d.dist_to(los + 1.0, aim_y))
@@ -610,6 +658,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
     common = (concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov) - defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
               + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth])
+    common += T2.CONCEPT_ADJ.get(concept.id, 0.0)                # recalage du concept sur le moteur abstrait (compare2d.calibrate_concepts)
     skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     mean = sum(skills.values()) / max(1, len(skills))
     return {k: common - R.STAR_ATTENTION * max(0.0, v - mean) for k, v in skills.items()}

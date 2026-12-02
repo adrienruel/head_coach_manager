@@ -310,3 +310,54 @@ def tune(knobs, n=250, seed=11, rounds=2, plays=TUNE_PLAYS):
             setattr(T2, name, base)
     tune_loss(reference, n, seed, plays, verbose=True)
     return {name: getattr(T2, name) for name in knobs}
+
+
+CALIBRATED_CONCEPTS = ("short", "intermediate", "deep", "pa_post", "pa_boot", "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post",
+                       "verticals", "corner")
+
+
+def calibrate_concepts(n=500, seed=11, concepts=CALIBRATED_CONCEPTS, lo=-30.0, hi=30.0, iters=7):
+    """
+    Recale chaque concept joué en 2D sur le moteur abstrait (yards par dropback, INT = -45) : bissection sur plays2d.T2.CONCEPT_ADJ, des
+    points de contexte communs à tous les receveurs du concept. L'espace garde les écarts entre concepts selon la couverture ; la moyenne
+    du concept reste celle du moteur de référence. Retourne le dictionnaire à recopier dans T2.CONCEPT_ADJ.
+    """
+    adj = dict(plays2d.T2.CONCEPT_ADJ)
+    for c in concepts:
+        target = _per_play(bench(c, n, seed, engines=("abstract",))["abstract"])
+        a, b = lo, hi
+        for _ in range(iters):
+            mid = (a + b) / 2
+            plays2d.T2.CONCEPT_ADJ = {**adj, c: mid}
+            got = _per_play(bench(c, n, seed, engines=("2d",))["2d"])
+            if got > target:
+                b = mid
+            else:
+                a = mid
+        adj[c] = round((a + b) / 2, 1)
+        plays2d.T2.CONCEPT_ADJ = dict(adj)
+        print(f"  {c:13} cible {target:5.2f}  réglage {adj[c]:+5.1f}  2D {_per_play(bench(c, n, seed, engines=('2d',))['2d']):5.2f}")
+    return adj
+
+
+CALIBRATED_RUNS = ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left", "counter_right",
+                   "qb_sneak")
+
+
+def calibrate_runs(n=600, seed=11, plays=CALIBRATED_RUNS, lo=-20.0, hi=20.0, iters=6):
+    """Même principe que calibrate_concepts pour les courses (yards par course) : plays2d.T2.RUN_ADJ."""
+    adj = dict(plays2d.T2.RUN_ADJ)
+    for p in plays:
+        target = _per_play(bench(p, n, seed, engines=("abstract",))["abstract"])
+        a, b = lo, hi
+        for _ in range(iters):
+            mid = (a + b) / 2
+            plays2d.T2.RUN_ADJ = {**adj, p: mid}
+            if _per_play(bench(p, n, seed, engines=("2d",))["2d"]) > target:
+                b = mid
+            else:
+                a = mid
+        adj[p] = round((a + b) / 2, 1)
+        plays2d.T2.RUN_ADJ = dict(adj)
+        print(f"  {p:13} cible {target:5.2f}  réglage {adj[p]:+5.1f}  2D {_per_play(bench(p, n, seed, engines=('2d',))['2d']):5.2f}")
+    return adj

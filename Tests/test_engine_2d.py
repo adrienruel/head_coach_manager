@@ -89,10 +89,11 @@ class RunsIn2D(unittest.TestCase):
             res = run(play)
             tr = res.trace
             self.assertEqual(len(tr["players"]), 22)
-            self.assertGreater(len(tr["frames"]), 5)
+            self.assertGreaterEqual(len(tr["frames"]), 2)
             self.assertTrue(all(len(f) == 44 for f in tr["frames"]))
             end_ball_x = tr["ball"][-1][0] / tr["scale"]
-            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" else 99)
+            capped = PB.RUN_PLAYS[play].max_yards and res.yards == PB.RUN_PLAYS[play].max_yards
+            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" and not capped else 99)
             self.assertEqual(res.matchups["engine"], "2d")
             self.assertEqual(len(res.matchups["duels"]), 2)
             self.assertIsNotNone(res.carrier)
