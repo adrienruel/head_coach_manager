@@ -323,6 +323,7 @@ def _after_week(save, week, rows, game_ids=()):
     playbook_learning.week_update(save, week, game_ids)              # entraînement sur les jeux du meeting + snaps du match
     from Game import training
     training.week_development(save, week)                             # entraînement personnel (l'autre part du temps d'entraînement)
+    training.st_week(save)                                            # équipes spéciales : préparation de chaque équipe
 
 
 def _ai_poach(save, players, rng):

@@ -6,6 +6,12 @@ Chaque semaine, une équipe partage son temps d'entraînement :
     personnel       les joueurs progressent sur leurs attributs techniques et mentaux (un peu sur les attributs de force), vers leur potentiel.
 La part playbook se règle au coaches meeting (save["training_focus"], 25 / 50 / 75 % ; 50 % par défaut, comme les équipes IA).
 
+Équipes spéciales : une part du temps (save["st_practice"] : 0 / 10 / 20 %, 10 % par défaut et pour les IA) est prise sur le reste
+(playbook et personnel diminuent d'autant : facteur (100 - part ST) / 90). Elle fait monter chaque semaine la préparation des équipes
+spéciales de l'équipe (Teams/st_readiness.csv, 0-100) vers une cible (50 + 2,5 x part, +/- 5 selon le teaching du coordinateur ST) ;
+la préparation joue en match comme le teaching du coordinateur (FootballEngine/game.py : _st_bonus) : distance des dégagements,
+field goals, touchbacks, retours et couverture, onside kicks. À 20 % toute la saison : ~+25 points de préparation sur une équipe IA.
+
 Progression personnelle (par semaine, par attribut, +1 point avec une probabilité) :
     BASE x (part personnelle / 50 %) x âge (jeunes > vétérans) x drive (trait caché) x teaching du coach de poste x poids de l'attribut
     x marge jusqu'au potentiel (rien au-delà du potentiel).
@@ -28,6 +34,96 @@ TRAINABLE = {"awareness": 1.0, "vision": 1.0, "zone_coverage": 1.0, "accuracy": 
              "strength": 0.5, "stamina": 0.5, "trucking": 0.5, "pass_block_strenght": 0.5, "run_block_strength": 0.5, "pass_rush_strength": 0.5,
              "kick_power": 0.3}
 POSITION_COACH = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "OL": "OL", "DL": "DL", "LB": "LB", "CB": "DB", "S": "DB", "K": "ST", "P": "ST"}
+
+
+ST_LEVELS = {"light": 0, "normal": 10, "intense": 20}
+DEFAULT_ST = 10
+ST_PATH = "Teams/st_readiness.csv"           # lu par FootballEngine/roster.py (TeamSheet.st_ready)
+ST_START = 70.0              # préparation au début de la saison (avant les semaines d'entraînement)
+ST_RATE = 0.22               # part de l'écart à la cible comblée chaque semaine
+
+
+def st_share(save, team=None):
+    """Part du temps d'entraînement donnée aux équipes spéciales (en %)."""
+    if team is None or team == save.get("team"):
+        return int(save.get("st_practice", DEFAULT_ST))
+    return DEFAULT_ST
+
+
+def set_st_share(save, value):
+    value = ST_LEVELS.get(value, value)
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("Part des équipes spéciales inconnue.")
+    if value not in ST_LEVELS.values():
+        raise ValueError("Part des équipes spéciales : 0, 10 ou 20 %.")
+    save["st_practice"] = value
+    write_save(save)
+    return {"st_practice": value}
+
+
+def time_factor(save, team=None) -> float:
+    """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales servies (1 à la part par défaut)."""
+    return (100.0 - st_share(save, team)) / (100.0 - DEFAULT_ST)
+
+
+def st_target(st_pct: float, teaching: float = 70.0) -> float:
+    return max(0.0, min(100.0, 50.0 + 2.5 * st_pct + 5.0 * (teaching - 70.0) / 30.0))
+
+
+def load_st_readiness(path=ST_PATH) -> dict:
+    import os
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path)
+    return dict(zip(df["Team"], df["readiness"].astype(float)))
+
+
+def write_st_readiness(values: dict, path=ST_PATH):
+    pd.DataFrame(sorted(values.items()), columns=["Team", "readiness"]).round(2).to_csv(path, index=False)
+
+
+def _st_teaching():
+    from FootballEngine import roster
+    roster.load_team(next(iter(_teams())))
+    return {t: sh.position_coaches["ST"].teaching for t, sh in roster._LEAGUE["teams"].items() if "ST" in sh.position_coaches}
+
+
+def st_week(save, teams=None, teaching=None):
+    """Après chaque semaine : la préparation des équipes spéciales de chaque équipe se rapproche de sa cible."""
+    teams = list(teams) if teams is not None else list(_teams())
+    teaching = teaching if teaching is not None else _st_teaching()
+    cur = load_st_readiness()
+    out = {}
+    for t in teams:
+        target = st_target(st_share(save, t), teaching.get(t, 70.0))
+        r = cur.get(t, ST_START)
+        out[t] = r + ST_RATE * (target - r)
+    write_st_readiness({**cur, **out})
+    if save.get("team") in out:
+        prev = save.get("st_report") or {}
+        save["st_report"] = {"year": save.get("year"), "readiness": round(out[save["team"]], 1),
+                             "start": prev.get("start") if prev.get("year") == save.get("year") else round(cur.get(save["team"], ST_START), 1)}
+    return out
+
+
+def st_offseason():
+    """Intersaison : la préparation retombe vers la valeur de départ (nouveaux joueurs, coordinateurs qui changent)."""
+    cur = load_st_readiness()
+    if cur:
+        write_st_readiness({t: ST_START + 0.3 * (r - ST_START) for t, r in cur.items()})
+
+
+def st_view(save):
+    me = save.get("team")
+    cur = load_st_readiness()
+    league = sorted(cur.values())
+    r = cur.get(me, ST_START)
+    rank = 1 + sum(v > r for v in league) if league else None
+    from FootballEngine.game import ST_READY_REF
+    return {"share": st_share(save), "options": ST_LEVELS, "readiness": round(r, 1), "rank": rank, "teams": len(league),
+            "points": round((r - ST_READY_REF) / 10.0, 2), "report": save.get("st_report") if (save.get("st_report") or {}).get("year") == save.get("year") else None}
 
 
 def share(save, team=None):
@@ -112,7 +208,7 @@ def week_development(save, week=None, rng=None):
     ratings["player_id"] = ratings["player_id"].astype(str)
     potentials.index = potentials.index.astype(str)
     rat = ratings.set_index("player_id")
-    personal = {t: 1.0 - share(save, t) / 100.0 for t in set(team_of.values())}
+    personal = {t: (1.0 - share(save, t) / 100.0) * time_factor(save, t) for t in set(team_of.values())}
     new, gains = develop(rat, potentials, team_of, personal, _teaching_table(), rng)
     if not gains:
         return {}

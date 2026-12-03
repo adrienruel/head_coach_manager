@@ -55,6 +55,15 @@ DETTE / QUALITÉ
 
 FAIT
 ----
+- Équipes spéciales à l'entraînement (Game/training.py) : au coaches meeting, part du temps donnée aux équipes spéciales (0 / 10 / 20 %,
+  10 % par défaut et pour les IA), prise sur le playbook et l'entraînement personnel. Elle fait monter la préparation des unités
+  spéciales (Teams/st_readiness.csv, reprise dans les presets ; vers 50 + 2,5 x part, +/- teaching du coordinateur ST ; retombe à
+  l'intersaison) qui compte en match comme le teaching du coordinateur : dégagements, field goals, touchbacks, retours et couverture
+  (moteur 2D et abstrait), onside kicks. Le meeting affiche la préparation, le rang dans la ligue et l'avantage en match.
+- Onside kicks (FootballEngine/game.py, returns2d.onside_2d) : l'IA tente l'onside quand elle est menée en fin de match (plus tôt à deux
+  ou trois possessions) ; en match en direct, on vous le propose en 2e mi-temps quand vous êtes mené. Onside attendu (hands team) :
+  ~10 % de réussite ; surprise : ~45 %. Joué dans l'espace en 2D (ballon qui doit faire 10 yards, rebonds, premier au ballon), tiré au
+  sort en abstrait ; ~0,2 tentative par match.
 - Historique compact des statistiques (Game/career_stats.py) : Players/career_stats.csv, une ligne par joueur et par saison (équipe, poste,
   matchs, totaux, note de performance moyenne), alimenté à l'intersaison et repris dans les presets et les sauvegardes. Les saisons dont le
   détail match par match a disparu restent consultables dans l'onglet Stats (totaux archivés) ; records, Hall of Fame et fiche de carrière

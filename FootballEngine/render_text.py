@@ -40,6 +40,11 @@ def headline(ev) -> str:
 def describe(ev) -> str:
     """Une phrase décrivant l'action."""
     t, y = ev.type, ev.yards
+    if t == "kickoff" and "onside" in ev.flags:
+        who = f" par {_name(ev, 'recoverer')}" if (ev.players or {}).get("recoverer") else ""
+        kind = "Onside kick surprise" if "surprise" in ev.flags else "Onside kick"
+        return f"{kind} : RÉCUPÉRÉ{who}, l'équipe qui a botté garde le ballon !" if ev.result == "onside_recovered" \
+            else f"{kind} : le ballon revient à l'équipe qui reçoit" + (f" ({_name(ev, 'recoverer')})." if who else ".")
     if t == "kickoff":
         if ev.result == "touchback":
             return "Coup d'envoi : touchback, la balle est sortie à la 30."

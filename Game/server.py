@@ -250,6 +250,7 @@ POST = {
     "/api/live_start": lambda s, b: live_match.start(s),
     "/api/training_camp_run": lambda s, b: playbook_learning.run_camp(s, b.get("plays"), b.get("players")),
     "/api/training_focus": lambda s, b: training.set_share(s, b.get("playbook")),
+    "/api/st_practice": lambda s, b: training.set_st_share(s, b.get("share")),
     "/api/live_decide": lambda s, b: live_match.decide(s, b),
     "/api/live_close": lambda s, b: live_match.close(s),
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),

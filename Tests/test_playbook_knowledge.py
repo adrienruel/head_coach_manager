@@ -254,3 +254,97 @@ class TrainingTradeoff(unittest.TestCase):
                 training.set_share(save, 140)
         finally:
             training.write_save = old
+
+
+class SpecialTeamsTraining(unittest.TestCase):
+    """Temps d'entraînement des équipes spéciales : préparation qui monte, coût sur le reste, effet en match (Game/training.py)."""
+
+    def setUp(self):
+        from Game import training
+        self.old_cwd, self.tmp = os.getcwd(), tempfile.mkdtemp()
+        os.chdir(self.tmp)
+        os.makedirs("Teams")
+        self.old_ws, training.write_save = training.write_save, (lambda s: None)
+
+    def tearDown(self):
+        from Game import training
+        training.write_save = self.old_ws
+        os.chdir(self.old_cwd)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_settings_and_cost_on_the_rest_of_practice(self):
+        from Game import training
+        save = {"team": "A"}
+        self.assertEqual(training.time_factor(save), 1.0)
+        training.set_st_share(save, "intense")
+        self.assertEqual(training.st_share(save), 20)
+        self.assertAlmostEqual(training.time_factor(save), 80 / 90)
+        self.assertEqual(training.st_share(save, "B"), training.DEFAULT_ST)
+        with self.assertRaises(ValueError):
+            training.set_st_share(save, 35)
+
+    def test_readiness_rises_with_practice_time(self):
+        from Game import training
+        save = {"team": "A", "st_practice": 20, "year": 2030}
+        for _ in range(17):
+            r = training.st_week(save, ["A", "B"], {})
+        self.assertGreater(r["A"], 95)
+        self.assertAlmostEqual(r["B"], 75, delta=1.0)                     # IA : 10 % du temps
+        self.assertEqual(save["st_report"]["readiness"], round(r["A"], 1))
+        training.st_offseason()
+        self.assertLess(training.load_st_readiness()["A"], r["A"])
+
+
+class SpecialTeamsInGame(unittest.TestCase):
+    def test_better_prepared_special_teams_win_field_position(self):
+        import dataclasses
+        from FootballEngine import roster
+        from FootballEngine.game import simulate_game
+
+        def net(ready):
+            tot = n = 0
+            for seed in range(8):
+                home = dataclasses.replace(roster.load_team("Patriots"), st_ready=ready)
+                res = simulate_game(home, roster.load_team("Chiefs"), seed=seed, keep_traces=False)
+                for e in res.events:
+                    if e.type == "punt" and e.situation.offense == "Patriots":
+                        tot += 100 - e.next_situation.yard_line - e.situation.yard_line
+                        n += 1
+            return tot / max(1, n)
+        self.assertGreater(net(100.0), net(45.0))
+
+    def test_onside_kicks(self):
+        import random
+        from FootballEngine import returns2d as RT, roster
+        from FootballEngine.game import Game
+        g = Game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1)
+        g.quarter, g.clock = 4, 100
+        g.score = {"Patriots": 10, "Chiefs": 14}
+        self.assertTrue(g._onside_wanted("Patriots"))
+        self.assertFalse(g._onside_wanted("Chiefs"))
+        g.quarter = 2
+        self.assertFalse(g._onside_wanted("Patriots"))
+        rate = {}
+        for exp in (True, False):
+            rng, k = random.Random(5), 0
+            for _ in range(300):
+                a, b = roster.load_team("Patriots").fresh(), roster.load_team("Chiefs").fresh()
+                k += RT.onside_2d(a, b, b.best("K"), rng, expected=exp, record=False).kicking_recovers
+            rate[exp] = k / 300
+        self.assertLess(rate[True], 0.25)
+        self.assertGreater(rate[False], rate[True] + 0.15)
+
+    def test_the_user_is_offered_the_onside_kick_when_trailing(self):
+        from FootballEngine import roster
+        from FootballEngine.game import simulate_game
+
+        class Always:
+            asked = 0
+
+            def onside(self, game, kicking):
+                Always.asked += 1
+                return True
+        res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=2, controllers={"Patriots": Always()})
+        ons = [e for e in res.events if "onside" in e.flags]
+        self.assertTrue(ons and Always.asked == len(ons))
+        self.assertTrue(all(e.result in ("onside_recovered", "onside_lost") for e in ons))

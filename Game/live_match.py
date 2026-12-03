@@ -53,6 +53,15 @@ class LiveController:
             return None
         return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
 
+    def onside(self, game, kicking):
+        """Coup d'envoi de votre équipe : en 2e mi-temps quand vous êtes mené, on vous propose l'onside kick (sinon coup d'envoi normal)."""
+        diff = game.score[kicking] - game.score[game.other(kicking)]
+        if game.overtime or game.quarter < 3 or diff >= 0:
+            return None
+        ans = self.live.ask("onside", {"diff": diff, "clock": game.clock, "quarter": game.quarter,
+                                       "expected": game._onside_wanted(kicking), "suggested": game._onside_wanted(kicking)})
+        return None if ans is None else bool(ans["choice"])
+
     def fourth_down(self, s, options, game):
         ans = self.live.ask("fourth", dict(options))
         return None if ans is None else ans["choice"]
@@ -183,7 +192,7 @@ class LiveMatch:
             if payload.get("choice") not in ("go", "fg", "punt"):
                 raise ValueError("Choix invalide.")
             return {"choice": payload["choice"]}
-        if kind == "timeout":
+        if kind in ("timeout", "onside"):
             return {"choice": bool(payload.get("choice"))}
         raise ValueError("Décision inconnue.")
 

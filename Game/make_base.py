@@ -20,7 +20,7 @@ from datetime import datetime
 DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
 # état de partie et historique qui ne doivent pas entrer dans un preset de départ
 STATE_AND_RECORDS = ["Players/retired_players.csv", "Players/player_status.csv", "Rosters/roster_flags.csv", "Rosters/depth_chart.csv",
-                     "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv",
+                     "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/st_readiness.csv",
                      "Draft/user_scouting.csv", "Draft/college_class.csv", "Draft/college_games.csv", "Draft/college_standings.csv", "Draft/college_stats.csv"]
 KEEP_GAME_FILES_EXCEPT = ("player_stats.csv", "awards.json", "tendencies.json")       # statistiques et trophées d'une saison : ils nourrissent les records, pas repris
 

@@ -2,6 +2,7 @@
 Déroulement d'un match : possessions, downs, temps, score, prolongations. Produit une liste de PlayEvent (aucun affichage).
 Pas de temps morts ni de retours de coups de pied dans ce MVP (phases 2 et 3 du plan).
 """
+import math
 import random
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
@@ -22,6 +23,7 @@ from FootballEngine.roster import Player, TeamSheet
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
 PENALTY_RATE = 0.064
+ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
 
 @dataclass
@@ -173,6 +175,8 @@ class Game:
     def _kickoff(self, kicking: str, from_safety: bool = False):
         rng = self.rng
         kicker = self.teams[kicking].best("K")
+        if not from_safety and self._onside_choice(kicking):
+            return self._onside(kicking, kicker)
         power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
         touchback = rng.random() < R.clip(0.55 + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.3, 0.85)
         receiving = self.other(kicking)
@@ -183,7 +187,7 @@ class Game:
             ret = RT.kickoff_return(self.teams[receiving], self.teams[kicking], kicker, rng, self._st_edge(receiving, kicking), self.keep_traces)
             start = 30 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
         else:
-            start = int(R.clip(rng.gauss(27, 6), 12, 55))
+            start = int(R.clip(rng.gauss(27 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
         ev.players = {"kicker": self._who(kicker)}
         self.offense = kicking
@@ -192,6 +196,56 @@ class Game:
             self._return_event(ev, ret, receiving, kicking)
         self._emit(ev, ev.situation)
         self._after_return_td()
+
+    # --- onside kick
+    def _onside_wanted(self, kicking: str) -> bool:
+        """IA : onside quand il faut récupérer le ballon (menée en fin de match, plus tôt si deux possessions de retard)."""
+        if self.overtime or self.quarter < 4:
+            return False
+        diff = self.score[kicking] - self.score[self.other(kicking)]
+        return (-8 <= diff < 0 and self.clock <= 150) or (-16 <= diff <= -9 and self.clock <= 420) or (-24 <= diff <= -17 and self.clock <= 600)
+
+    def _onside_choice(self, kicking: str) -> bool:
+        ctrl = self.controllers.get(kicking)
+        fn = getattr(ctrl, "onside", None) if ctrl else None
+        ans = fn(self, kicking) if fn else None
+        return self._onside_wanted(kicking) if ans is None else bool(ans)
+
+    def _onside(self, kicking: str, kicker):
+        """Onside kick : l'équipe qui reçoit l'attend (situation évidente : hands team) ou non (surprise, bien plus souvent réussie)."""
+        receiving = self.other(kicking)
+        expected = self._onside_wanted(kicking)
+        edge = self._st_edge(receiving, kicking)
+        trace = None
+        if self.engine == "2d" and RT.ENABLED:
+            r = RT.onside_2d(self.teams[receiving], self.teams[kicking], kicker, self.rng, expected, edge, self.keep_traces)
+            won, spot, who, trace = r.kicking_recovers, r.spot_x, r.recoverer, r.trace
+        else:
+            base = RT.ONSIDE.ABSTRACT_EXPECTED if expected else RT.ONSIDE.ABSTRACT_SURPRISE
+            won = self.rng.random() < P2D.logistic(math.log(base / (1 - base)) - edge / 14.0)
+            spot, who = 100.0 - 45.0 - self.rng.uniform(0.0, 4.0), None
+            team = self.teams[kicking if won else receiving]
+            pool = team.players.get("WR", [])[2:4] + team.players.get("TE", [])[1:2] + team.players.get("LB", [])[2:4]
+            who = self.rng.choice(pool) if pool else None
+        ev = self._new_event("kickoff", 3, result="onside_recovered" if won else "onside_lost", yards=int(round(spot)))
+        ev.flags.append("onside")
+        if not expected:
+            ev.flags.append("surprise")
+        ev.players = {"kicker": self._who(kicker), "recoverer": self._who(who)}
+        if trace is not None:
+            trace["teams"] = {"O": receiving, "D": kicking}
+            ev.trace = trace
+        self._tick(3)
+        if won:                                               # l'équipe qui a botté garde le ballon là où il a été récupéré
+            self.offense = kicking
+            self.ball_y = GEO.MID
+            self.yard, self.down = int(R.clip(round(100 - spot), 1, 99)), 1
+            self.dist = min(10, 100 - self.yard)
+            ev.turnover = False
+        else:
+            self.offense = kicking
+            self._flip(int(R.clip(round(spot), 1, 99)))
+        self._emit(ev, ev.situation)
 
     # ------------------------------------------------------------------ une action
     def _penalty_roll(self) -> Optional[PlayEvent]:
@@ -318,9 +372,13 @@ class Game:
                 return
 
     def _st_bonus(self, team: str, scale: float) -> float:
-        """Bonus du coordinateur des équipes spéciales : `scale` par tranche de 10 points de teaching au-dessus de 70."""
-        st = self.teams[team].position_coaches.get("ST")
-        return scale * (st.teaching - 70.0) / 10.0 if st else 0.0
+        """
+        Équipes spéciales : `scale` par tranche de 10 points de teaching du coordinateur au-dessus de 70, et par tranche de 10 points de
+        préparation (temps d'entraînement donné aux équipes spéciales, Game/training.py) au-dessus de la référence de la ligue.
+        """
+        t = self.teams[team]
+        st = t.position_coaches.get("ST")
+        return scale * (((st.teaching - 70.0) if st else 0.0) + (getattr(t, "st_ready", ST_READY_REF) - ST_READY_REF)) / 10.0
 
     def _presnap(self, team, s, call, formation, off, dfn, dcall):
         """
@@ -601,7 +659,7 @@ class Game:
             net_spot = 20 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
             result = "fair_catch" if ret.fair_catch else "return"
         else:
-            roll = max(0, int(self.rng.gauss(6, 5)))
+            roll = max(0, int(self.rng.gauss(6 + 0.5 * self._st_edge(receiving, off_t.name), 5)))
             net_spot = max(1, 100 - (landing - roll if self.rng.random() > 0.2 else landing))
             result = "downed"
         ev = self._new_event("punt", 10, result=result, yards=gross)

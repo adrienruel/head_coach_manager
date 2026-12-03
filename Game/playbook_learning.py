@@ -278,7 +278,7 @@ def week_update(save, week, game_ids=()):
             plays = list(dict.fromkeys(base.get(team, []) + top))
         if not plays:
             continue
-        teach = _teaching(team) * training.share(save, team) / training.DEFAULT_SHARE      # temps donné au playbook (coaches meeting)
+        teach = _teaching(team) * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)      # temps donné au playbook (coaches meeting)
         dil = min(1.0, 6.0 / len(plays)) ** 0.7
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil

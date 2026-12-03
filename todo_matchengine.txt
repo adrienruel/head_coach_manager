@@ -15,7 +15,8 @@
   touchdowns de retour. Duels génériques (plays2d.st_block_value / st_shed_value, T2.ST_SHED). Calibrage (60 matchs) : départ après
   kickoff retourné 25,7 (abstrait 27), dégagements retournables 42 % d'arrêts de volée, 8,7 yards par retour, ~0,13 TD de retour par
   match ; returns2d.ENABLED = False pour comparer. Le texte nomme le retourneur et le plaqueur ; le replay les montre (temps forts : TD et
-  retours de 25 yards et plus).
+  retours de 25 yards et plus). Onside kicks joués dans l'espace (returns2d.onside_2d) ; préparation des équipes spéciales
+  (entraînement, Game/training.py) dans _st_bonus.
 - Fichiers : geometry.py (repère, alignements off/déf par personnel / formation / couverture, missions rush / man / zone, routes, routes de
   chaque concept, landmarks des zones), sim2d.py (corps, vitesse / accélération dérivées des attributs, steering avec freinage aux cassures,
   poursuite, contact continu, trace ; bac à sable : python -m FootballEngine.sim2d Patriots Chiefs), plays2d.py (les jeux ; constantes dans T2),

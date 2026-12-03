@@ -346,8 +346,21 @@ function trainingBlock(t){
   return `<p class="muted" style="margin-bottom:2px">Entraînements de la semaine : temps donné au playbook contre l'entraînement personnel
     (playbook = les jeux du meeting progressent plus vite ; individuel = les joueurs progressent sur leurs attributs, surtout les jeunes).</p>
     <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
+    ${stBlock(t.special_teams)}
     ${r?`<p class="muted" style="font-size:12px">Semaine ${r.week} : ${r.players} joueur(s) ont progressé (+${r.points} points d'attributs ; +${r.season} depuis le début de la saison)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
 }
+function stBlock(st){
+  if(!st)return "";
+  const lab={light:"Minimum (0 %)",normal:"Normal (10 %)",intense:"Intensif (20 %)"};
+  const pts=st.points, eff=pts>=0?"good":"bad";
+  return `<p class="muted" style="margin:10px 0 2px">Équipes spéciales : temps pris sur le reste (playbook et entraînement personnel). Il fait monter la préparation
+    de vos unités spéciales semaine après semaine : dégagements plus longs, field goals plus sûrs, retours plus longs, couverture plus serrée, onside kicks mieux joués.</p>
+    <p class="row">${Object.entries(st.options).map(([k,v])=>`<button class="btn ${st.share===v?"primary":""}" onclick="setSt(${v})">${lab[k]}</button>`).join("")}</p>
+    <div class="bar"><span class="l">Préparation</span><div class="t"><i class="cur" style="width:${st.readiness}%"></i></div><b style="width:34px;text-align:right">${Math.round(st.readiness)}</b></div>
+    <p class="muted" style="font-size:12px">${st.rank?`${st.rank}e de la ligue sur ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> tranche(s) d'avantage en match
+      (une tranche ≈ +1,5 yard par dégagement, +1 % de réussite en field goal, des retours plus longs) ; une équipe IA s'entraîne à 10 % (préparation ~75).</p>`;
+}
+async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Équipes spéciales : ${v} % du temps`);vSeason()}catch(e){toast(e.message,true)}}
 async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Entraînements : ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}
 function playbookBlock(pb){
   if(!pb)return "";
@@ -570,7 +583,7 @@ async function openFullReplay(gameId){
     const only=!!R2D.onlyHl&&hl.length>0;
     R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
     if(!all.length){toast("Aucune action jouée en 2D dans ce match",true);return}
-    const HL={td:"TD",turnover:"Perte de balle",sack:"Sack",big:"Gros gain"};
+    const HL={td:"TD",turnover:"Perte de balle",sack:"Sack",big:"Gros gain",onside:"Onside kick"};
     $("#main").innerHTML=r2dCard(`Replay 2D : ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
       ` <button class="btn" onclick="r2dStep(-1)">◀ Action</button><button class="btn" onclick="r2dStep(1)">Action ▶</button>
         <label><input type="checkbox" id="r2dauto" checked> enchaîner</label>
@@ -713,6 +726,14 @@ function decisionPanel(l){
       <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Tenter le 1er essai</button>
         <button class="btn ${p.suggested==="fg"?"primary":""}" onclick="liveSend({action:'call',choice:'fg'})">Field goal</button>
         <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Dégager</button></p></div>`;
+  }
+  if(p.kind==="onside"){
+    return `<div class="card"><h2 style="margin-top:0">Coup d'envoi : onside kick ?</h2>
+      <p>Vous êtes mené de ${-p.diff} point(s), Q${p.quarter} ${fmtClock(p.clock)}.
+      ${p.expected?"L'adversaire s'y attend (hands team en place) : environ une chance sur dix de récupérer le ballon.":"L'adversaire ne s'y attend pas : un onside surprise réussit presque une fois sur deux, mais un échec lui donne le ballon vers le milieu du terrain."}
+      Vos équipes spéciales (préparation à l'entraînement) pèsent sur le résultat.</p>
+      <p class="row"><button class="btn ${p.suggested?"primary":""}" onclick="liveSend({action:'call',choice:true})">Onside kick</button>
+      <button class="btn ${p.suggested?"":"primary"}" onclick="liveSend({action:'call',choice:false})">Coup d'envoi normal</button></p></div>`;
   }
   if(p.kind==="timeout"){
     return `<div class="card"><h2 style="margin-top:0">Temps mort ?</h2><p>Il reste ${fmtClock(p.clock)} : arrêter l'horloge maintenant (il vous en reste ${l.timeouts[l.user]}).</p>

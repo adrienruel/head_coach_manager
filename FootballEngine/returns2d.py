@@ -246,3 +246,101 @@ def punt_return(ret_team, cov_team, punter, los_x: float, gross: int, rng, ctx: 
     land_y = G.MID + max(-16.0, min(16.0, rng.gauss(0.0, 7.0)))
     hang = ST.PUNT_HANG + 0.045 * (gross - 40)
     return return_2d(ret_team, cov_team, "punt", los_x, land_x, land_y, hang, rng, ctx, record, punter)
+
+
+# ----------------------------------------------------------------------------- onside kick
+class ONSIDE:
+    DIST = (10.5, 13.5)           # le ballon doit parcourir 10 yards avant que l'équipe qui botte puisse le toucher
+    T_ROLL = 1.25                 # durée du roulé avant que le ballon soit jouable (s)
+    HOP = 1.6                     # rebonds imprévisibles : écart-type du point où il finit (yards)
+    GRAB = 0.55                   # chance de base de sécuriser le ballon au contact (sinon il rebondit encore)
+    REACT, REACT_SURPRISE = 0.79, 0.95  # temps avant que l'équipe qui reçoit attaque le ballon (attendue / surprise)
+    HANDS_DEPTH = 14.5            # hands team : distance au kicker
+    ABSTRACT_EXPECTED, ABSTRACT_SURPRISE = 0.11, 0.47      # moteur abstrait : chance de récupérer (onside attendu / surprise)
+    MAX_T = 6.0
+
+
+@dataclass
+class OnsideResult:
+    kicking_recovers: bool
+    spot_x: float                 # où le ballon est récupéré (repère de l'équipe qui reçoit)
+    recoverer: object = None
+    expected: bool = True
+    trace: Optional[dict] = None
+
+
+def onside_2d(ret_team, kick_team, kicker, rng, expected: bool = True, ctx: float = 0.0, record: bool = True) -> OnsideResult:
+    """
+    Onside kick joué dans l'espace. Repère de l'équipe qui reçoit (elle défend x = 0 ; le kicker frappe de x = 65, le ballon roule vers
+    x = 55 ou en deçà). expected : l'équipe qui reçoit attend l'onside (« hands team » serrée devant) ; sinon elle est alignée pour un
+    retour normal et l'onside surprise a de bonnes chances de réussir. ctx > 0 favorise l'équipe qui reçoit (équipes spéciales).
+    """
+    kick_x = 65.0
+    side = 1 if rng.random() < 0.5 else -1
+    dist = rng.uniform(*ONSIDE.DIST)
+    bx = kick_x - dist
+    by = max(6.0, min(G.FIELD_W - 6.0, G.MID + side * rng.uniform(6.0, 16.0) + rng.gauss(0.0, 2.0)))
+    hands = sorted(_pool(ret_team), key=lambda p: -p.mix(catching=.6, awareness=.25, speed=.15))[:11]
+    kickers = _pool(kick_team)[:10]
+    off_slots, def_slots = [], []
+    for i, p in enumerate(hands):
+        if expected:                                                  # hands team : 8 devant (à 10-12 yards), 3 derrière
+            x, y = (kick_x - ONSIDE.HANDS_DEPTH, 6.0 + i * (G.FIELD_W - 12.0) / 7) if i < 8 else (kick_x - 22.0, G.MID + (i - 9) * 10.0)
+        else:                                                         # alignement de retour normal
+            x, y = (kick_x - 15.0, 6.0 + i * (G.FIELD_W - 12.0) / 4) if i < 5 else \
+                   (kick_x - 32.0, G.MID + (i - 6.5) * 9.0) if i < 9 else (kick_x - 58.0, G.MID + (i - 9.5) * 6.0)
+        off_slots.append(Slot(p, "H", _group(p), x, y))
+    for i, p in enumerate(kickers):
+        def_slots.append(Slot(p, "C", _group(p), kick_x + 1.0, 4.0 + i * (G.FIELD_W - 8.0) / max(1, len(kickers) - 1)))
+    if kicker is not None:
+        def_slots.append(Slot(kicker, "K", "K", kick_x + 3.0, G.MID))
+    w = P.World(rng, kick_x, G.MID, off_slots, def_slots, {}, record)
+    w.st = True
+    ball = [kick_x, G.MID]
+    t_roll = ONSIDE.T_ROLL * dist / 12.0
+    w.flight = (kick_x, G.MID, bx, by, 0.0, t_roll)
+    react = ONSIDE.REACT if expected else ONSIDE.REACT_SURPRISE      # l'équipe qui reçoit attend de lire le rebond (surprise : bien plus tard)
+    w.frame()
+    res = None
+    loose_at = t_roll
+    while w.t < ONSIDE.MAX_T and res is None:
+        w.t += DT
+        if w.flight is not None and w.t >= loose_at:
+            ball = [bx, by]
+            w.flight = None
+            w.rest = (bx, by)
+        target = (bx, by)
+        for b in w.bodies:
+            if b.team == "O" and w.t < react:
+                b.hold(0.5)
+                continue
+            if b.label == "K":
+                b.steer(bx + 3.0, by, factor=0.8)
+                continue
+            b.steer(target[0], target[1], arrive=False)
+        if w.flight is not None:
+            w.frame()
+            continue
+        # ballon libre : le premier au contact tente de le sécuriser ; l'équipe qui botte ne peut le toucher qu'après 10 yards
+        near = sorted((b for b in w.bodies if b.dist_to(bx, by) < 1.1), key=lambda b: b.dist_to(bx, by))
+        for b in near:
+            if b.team == "D" and bx > kick_x - 10.0:
+                continue
+            skill = b.p.mix(catching=.5, awareness=.3, strength=.2) if b.p is not None else 60.0
+            edge = (ctx if b.team == "O" else -ctx) / 14.0
+            crowd = sum(1 for o in w.bodies if o is not b and o.team != b.team and o.dist_to(bx, by) < 1.6)
+            if rng.random() < P.logistic(math.log(ONSIDE.GRAB / (1 - ONSIDE.GRAB)) + (skill - 70.0) / 20.0 + edge - 0.45 * crowd):
+                res = OnsideResult(b.team == "D", bx, b.p, expected)
+                w.holder = b
+                w.mark("recovery", player=b.p.id if b.p is not None else None, team=b.team)
+                break
+            bx = max(1.0, min(kick_x - 4.0, bx + rng.gauss(-0.5, ONSIDE.HOP)))    # il rebondit encore
+            by = max(1.0, min(G.FIELD_W - 1.0, by + rng.gauss(0.0, ONSIDE.HOP)))
+            w.rest = (bx, by)
+            break
+        w.frame()
+    if res is None:                                                   # mêlée : l'équipe qui reçoit finit dessus
+        res = OnsideResult(False, bx, None, expected)
+    res.spot_x = bx
+    res.trace = w.rec.export()
+    return res

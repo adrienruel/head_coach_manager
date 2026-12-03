@@ -44,6 +44,8 @@ def kit_colors(home: str, away: str, colors=None) -> dict:
 
 def highlight(ev) -> str:
     """Temps fort du replay : touchdown, perte de balle, sack ou gain de 20 yards et plus ("" sinon)."""
+    if ev.type == "kickoff" and "onside" in ev.flags:
+        return "onside"
     if ev.type in ("kickoff", "punt") and ev.trace:
         return "td" if ev.touchdown else "big" if any(f.startswith("return_") and int(f.split("_")[1]) >= 25 for f in ev.flags) else ""
     if ev.type not in ("run", "pass", "sack", "scramble"):

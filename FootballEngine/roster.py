@@ -78,6 +78,7 @@ class TeamSheet:
     oc: Coach = field(default_factory=Coach)
     dc: Coach = field(default_factory=Coach)
     position_coaches: Dict[str, Coach] = field(default_factory=dict)      # QB RB WR TE OL DL LB DB ST
+    st_ready: float = 75.0                           # préparation des équipes spéciales (Game/training.py : temps d'entraînement ST)
 
     def at(self, position: str, n: int) -> List[Player]:
         return self.players.get(position, [])[:n]
@@ -99,7 +100,7 @@ class TeamSheet:
                 q = p.copy()
                 q.boost = boost
                 players[pos].append(q)
-        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches)
+        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready)
 
     def rating(self) -> float:
         """Note moyenne des titulaires (indicateur pour les tests d'équilibrage)."""
@@ -156,13 +157,14 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
 
 
 _LEAGUE = {"key": None, "teams": {}}
+ST_READY_PATH = "Teams/st_readiness.csv"         # écrit par Game/training.py (préparation des équipes spéciales)
 
 
 def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coaches", depth_path="Rosters/depth_chart.csv") -> TeamSheet:
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -171,6 +173,11 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         coaches = _load_coaches(coaches_dir)
         mastery, traits = knowledge.load_mastery(), knowledge.load_trait_overrides()
         _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits) for t, g in frame.groupby(team_col)}
+        if os.path.exists(ST_READY_PATH):
+            st = pd.read_csv(ST_READY_PATH)
+            for t, v in zip(st["Team"], st["readiness"]):
+                if t in _LEAGUE["teams"]:
+                    _LEAGUE["teams"][t].st_ready = float(v)
         _LEAGUE["key"] = key
     return _LEAGUE["teams"][name]
 
