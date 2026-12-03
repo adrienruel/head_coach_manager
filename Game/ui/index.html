@@ -318,6 +318,15 @@ function campAll(on){document.querySelectorAll(".campP").forEach(b=>{b.checked=o
 async function runCamp(){
   try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp terminé");vSeason()}catch(e){toast(e.message,true)}
 }
+function trainingBlock(t){
+  const lab={playbook:"Playbook (75 %)",balanced:"Équilibré (50 %)",personal:"Individuel (25 % playbook)"};
+  const r=t.report;
+  return `<p class="muted" style="margin-bottom:2px">Entraînements de la semaine : temps donné au playbook contre l'entraînement personnel
+    (playbook = les jeux du meeting progressent plus vite ; individuel = les joueurs progressent sur leurs attributs, surtout les jeunes).</p>
+    <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
+    ${r?`<p class="muted" style="font-size:12px">Semaine ${r.week} : ${r.players} joueur(s) ont progressé (+${r.points} points d'attributs ; +${r.season} depuis le début de la saison)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
+}
+async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Entraînements : ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}
 function playbookBlock(pb){
   if(!pb)return "";
   const rows=[...pb].sort((a,b)=>(b.base-a.base)||(b.mastery-a.mastery));
@@ -358,6 +367,7 @@ function meetingCard(m,withActions=true){
     ${m.can_coach?"":`<p class="muted">Mode GM : le staff IA choisit le plan de match.</p>`}
     <div class="grid2"><div><b>Attaque</b><div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b><div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Conseils d'après le scouting :</p><ul>${sug}</ul>`:""}
+    ${m.training?trainingBlock(m.training):""}
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Jeux travaillés cette semaine (play calling sheet + focus offensifs ; maîtrise moyenne de votre attaque) :</p>
       <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;

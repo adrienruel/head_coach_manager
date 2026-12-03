@@ -171,6 +171,10 @@ def meeting(save):
                     "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
                     "points": gameplan.FOCUS_POINTS}
     out["practice"] = _practice(save)
+    from Game import training
+    rep = save.get("training_report") or {}
+    out["training"] = {"share": training.share(save), "options": training.SHARES,
+                       "report": rep if rep.get("year") == save.get("year") else None}
     return out
 
 

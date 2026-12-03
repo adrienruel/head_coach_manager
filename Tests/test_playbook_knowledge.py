@@ -206,3 +206,51 @@ class Learning(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrainingTradeoff(unittest.TestCase):
+    """Arbitrage des entraînements en saison : playbook contre entraînement personnel (Game/training.py)."""
+
+    def frames(self, n=400, age=23):
+        from Game import training
+        ids = [f"P{i}" for i in range(n)]
+        base = {a: 60.0 for a in training.TRAINABLE}
+        r = pd.DataFrame([{**base, "position": "WR", "age": age, "drive": 60, "speed": 80.0} for _ in ids], index=ids)
+        pot = pd.DataFrame([{**{a: 80.0 for a in training.TRAINABLE}, "speed": 95.0} for _ in ids], index=ids)
+        return r, pot, {p: "A" for p in ids[: n // 2]} | {p: "B" for p in ids[n // 2:]}
+
+    def test_personal_training_raises_attributes_toward_the_potential_only(self):
+        import numpy as np
+        from Game import training
+        r, pot, team_of = self.frames()
+        new, gains = training.develop(r, pot, team_of, {"A": 0.75, "B": 0.25}, {}, np.random.default_rng(1))
+        a = sum(v for p, v in gains.items() if team_of[p] == "A")
+        b = sum(v for p, v in gains.items() if team_of[p] == "B")
+        self.assertGreater(a, 2 * b)                                     # plus de temps personnel, plus de progrès
+        self.assertTrue((new["speed"] == 80.0).all())                    # la vitesse ne s'entraîne pas en semaine
+        pot2 = pot.copy()
+        for c in training.TRAINABLE:
+            pot2[c] = 60.0
+        _, none = training.develop(r, pot2, team_of, {"A": 1.0, "B": 1.0}, {}, np.random.default_rng(1))
+        self.assertEqual(none, {})                                       # rien au-delà du potentiel
+
+    def test_young_players_progress_more_than_veterans(self):
+        import numpy as np
+        from Game import training
+        young = sum(training.develop(*self.frames(age=22)[:2], self.frames()[2], {"A": .5, "B": .5}, {}, np.random.default_rng(2))[1].values())
+        old = sum(training.develop(*self.frames(age=32)[:2], self.frames()[2], {"A": .5, "B": .5}, {}, np.random.default_rng(2))[1].values())
+        self.assertGreater(young, 2 * old)
+
+    def test_share_setting(self):
+        from Game import training
+        save = {"team": "A"}
+        old = training.write_save
+        training.write_save = lambda s: None
+        try:
+            training.set_share(save, "playbook")
+            self.assertEqual(training.share(save), 75)
+            self.assertEqual(training.share(save, "B"), training.DEFAULT_SHARE)
+            with self.assertRaises(ValueError):
+                training.set_share(save, 140)
+        finally:
+            training.write_save = old

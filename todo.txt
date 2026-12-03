@@ -65,6 +65,12 @@ DETTE / QUALITÉ
 
 FAIT
 ----
+- Progression pendant la saison, qui résulte de l'arbitrage des entraînements (Game/training.py) : au coaches meeting, part du temps donnée
+  au playbook (75 / 50 / 25 %, 50 % par défaut et pour les IA). Playbook : les jeux du meeting progressent en proportion. Entraînement personnel :
+  chaque semaine, +1 point avec une probabilité sur les attributs techniques et mentaux (moitié moins sur la force, rien sur la vitesse, la
+  taille, le bras, la durabilité, le learning), selon la part personnelle, l'âge, le drive (caché), le teaching du coach de poste et la marge
+  jusqu'au potentiel (jamais au-delà). Sur une saison à 50 % : environ +0,2 de grade en moyenne, jusqu'à ~+1,5 pour un jeune. Le meeting
+  affiche les progrès de la semaine et de la saison.
 - Connaissance du playbook (FootballEngine/knowledge.py, Game/playbook_learning.py) : chaque joueur offensif a une maîtrise 0-100 de chaque
   jeu (25 jeux : courses et concepts de passe). En match, la maîtrise du jeu appelé donne -3,5 à +2,5 points d'attributs à chaque joueur
   de l'attaque pendant l'action (66 = moyenne de la ligue, sans effet) ; les deux moteurs (abstrait et 2D) en tiennent compte.
