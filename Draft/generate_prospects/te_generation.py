@@ -86,6 +86,7 @@ def main():
     df.to_csv("Draft/generate_prospects/te_real.csv")
     list_cols = ["awareness","speed","trucking","elusiveness","carrying","size","durability","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","learning"]
     for col in list_cols:
+        df[col] = df[col].astype(object)          # pandas 3 : la colonne passe de notes à lettres
         ma = df[col].max()
         mi = df[col].min()
         spread = 99 - 50

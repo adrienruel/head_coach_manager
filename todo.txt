@@ -44,8 +44,6 @@ DETTE / QUALITÉ
 - Interface : fichier unique Game/ui/index.html (~900 lignes) ; à découper en modules JS si elle grossit encore.
   Un test de démarrage existe (Tests/test_ui_smoke.py : navigateur sans tête, page d'accueil sans erreur) ; il manque des
   tests de bout en bout qui parcourent les onglets (draft, free agency, roster fill, scénarios).
-- Les anciens tests Tests/test_nfl_draft.py, test_roster_table.py et Tests/Datasets sont des copies de l'ancien pipeline :
-  à supprimer ou à brancher sur les nouveaux modules.
 - Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent encore la ligue initiale avec
   l'ancienne échelle de salaires (repassés à l'échelle NFL au démarrage par Game/lifecycle.ensure_economy) et l'ancienne
   échelle de notes (étalée au démarrage par Players/spread.py) : à migrer vers Game/economy.py et Players/spread.py.

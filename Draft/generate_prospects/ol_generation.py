@@ -74,6 +74,7 @@ def main():
 
     list_cols = ["awareness","speed","size","durability","learning","stamina", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength"]
     for col in list_cols:
+        df[col] = df[col].astype(object)          # pandas 3 : la colonne passe de notes à lettres
         ma = df[col].max()
         mi = df[col].min()
         spread = 99 - 50
