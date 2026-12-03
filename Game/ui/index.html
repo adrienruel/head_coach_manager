@@ -274,7 +274,9 @@ async function vStats(){
   if(!d.year){$("#main").innerHTML=`<div class="card muted">Aucune statistique pour l'instant : elles apparaissent dès la première semaine de matchs.</div>`;return}
   const cats=Object.keys(d.players);
   let body="";
-  if(view==="teams"){
+  if(view==="teams"&&d.archived){
+    body=`<p class="muted">Saison archivée : seules les statistiques individuelles sont conservées.</p>`;
+  }else if(view==="teams"){
     body=table([{h:"Équipe",k:"team"},...d.team_columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>r[c[0]]??0}))],d.teams,"statteams");
   }else{
     const t=d.players[cat];
@@ -285,9 +287,29 @@ async function vStats(){
     <select onchange="cache.statsYear=this.value;vStats()">${d.years.map(y=>`<option ${y===d.year?"selected":""}>${y}</option>`).join("")}</select>
     <button class="btn ${view==="players"?"primary":""}" onclick="cache.statsView='players';vStats()">Joueurs</button>
     <button class="btn ${view==="teams"?"primary":""}" onclick="cache.statsView='teams';vStats()">Équipes</button>
+    <button class="btn" onclick="vHistory()">Historique</button>
     ${view==="players"?`<select onchange="cache.statsTeam=this.value;vStats()"><option value="">Toutes les équipes</option>${d.team_names.map(t=>`<option ${t===cache.statsTeam?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <select onchange="cache.statsCat=this.value;vStats()">${cats.map(c=>`<option ${c===cat?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
     </div></div><div class="card">${body}</div>`;
+}
+
+/* ---------- Historique : équipe saison par saison, leaders par saison (Players/career_stats.csv) ---------- */
+const HIST_STATS={pass_yds:"Yards à la passe",pass_td:"TD à la passe",rush_yds:"Yards à la course",rush_td:"TD à la course",rec_yds:"Yards en réception",rec:"Réceptions",tackles:"Plaquages",sacks:"Sacks",ints:"Interceptions",fgm:"Field goals"};
+async function vHistory(){
+  const team=cache.histTeam||S.team, stat=cache.histStat||"pass_yds";
+  try{
+    const [h,l,st]=await Promise.all([api("/api/team_history?team="+encodeURIComponent(team)),api("/api/season_leaders?stat="+stat),api("/api/stats")]);
+    const teams=st.team_names&&st.team_names.length?st.team_names:[team];
+    const hist=h.length?h.map(y=>`<tr><td><b>${y.year}</b></td>${["Passe","Course","Réception","Plaquages","Sacks","Interceptions"].map(k=>{const x=y.leaders[k];
+      return `<td>${x?`<a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a> <span class="muted">${x.value}</span>`:"-"}</td>`}).join("")}</tr>`).join(""):`<tr><td class="muted">Aucune saison jouée.</td></tr>`;
+    const lead=l.map(y=>`<tr><td><b>${y.year}</b></td><td>${y.rows.map((r,i)=>`${i+1}. <a class="pl" onclick="showCareer('${r.player_id}')">${esc(r.name)}</a> <span class="muted">${esc(r.team)}</span> ${r.value}`).join(" · ")}</td></tr>`).join("");
+    $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Historique</h2><button class="btn" onclick="vStats()">← Statistiques</button></div>
+      <p class="muted">Une ligne par saison, conservée dans les sauvegardes et les presets (l'historique démarre à la première saison jouée).</p></div>
+      <div class="card"><div class="row"><h3 style="margin:0">Meneurs de l'équipe</h3><select onchange="cache.histTeam=this.value;vHistory()">${teams.map(t=>`<option ${t===team?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
+      <div style="overflow-x:auto"><table class="scores"><tr><th>Saison</th><th>Passe</th><th>Course</th><th>Réception</th><th>Plaquages</th><th>Sacks</th><th>INT</th></tr>${hist}</table></div></div>
+      <div class="card"><div class="row"><h3 style="margin:0">Leaders par saison</h3><select onchange="cache.histStat=this.value;vHistory()">${Object.entries(HIST_STATS).map(([k,v])=>`<option value="${k}" ${k===stat?"selected":""}>${v}</option>`).join("")}</select></div>
+      <table class="scores">${lead||`<tr><td class="muted">Aucune saison.</td></tr>`}</table></div>`;
+  }catch(e){toast(e.message,true)}
 }
 
 /* ---------- Training camp (intersaison) : base offense et joueurs qui l'apprennent ---------- */
@@ -1251,8 +1273,29 @@ async function showCareer(pid){
       ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
       <div style="overflow-x:auto"><table class="scores"><tr><th>Année</th><th>Équipe</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
       ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
-      <tr style="font-weight:700"><td colspan="2">Carrière</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>`;
+      <tr style="font-weight:700"><td colspan="2">Carrière</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
+      ${careerCurves(d.curves)}`;
     $("#modal").style.display="flex"}catch(e){toast(e.message,true)}
+}
+/* courbes saison par saison : statistique principale du poste et note de performance, contre la moyenne des titulaires du poste */
+function lineChart(pts,key,peerKey,label){
+  if(pts.length<2)return "";
+  const W=420,H=150,P=28,vals=pts.flatMap(p=>[p[key],peerKey?p[peerKey]:null]).filter(v=>v!=null);
+  const lo=Math.min(0,...vals),hi=Math.max(1,...vals),X=i=>P+i*(W-2*P)/(pts.length-1),Y=v=>H-P+( -(v-lo)/(hi-lo||1))*(H-2*P);
+  const path=k=>pts.map((p,i)=>p[k]==null?"":`${i&&pts[i-1][k]!=null?"L":"M"}${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join("");
+  return `<div><b style="font-size:13px">${esc(label)}</b><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block">
+    <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#3a4a5a"/>
+    ${peerKey?`<path d="${path(peerKey)}" fill="none" stroke="#9fb3c8" stroke-dasharray="4 3" stroke-width="1.5"/>`:""}
+    <path d="${path(key)}" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+    ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[key])}" r="3.5" fill="#60a5fa"><title>${p.year} : ${p[key]}</title></circle>
+      <text x="${X(i)}" y="${H-8}" font-size="10" fill="#9fb3c8" text-anchor="middle">${p.year}</text>`).join("")}
+    <text x="${P}" y="12" font-size="10" fill="#9fb3c8">${hi}</text></svg></div>`;
+}
+function careerCurves(c){
+  if(!c||c.points.length<2)return "";
+  const L=k=>COUNT_LABELS[k]||k;
+  return `<h3 style="margin:14px 0 4px">Saison par saison <span class="muted" style="font-size:12px;font-weight:400">(pointillés : moyenne des titulaires du poste)</span></h3>
+    <div class="grid2">${lineChart(c.points,c.main,"peer_"+c.main,L(c.main))}${lineChart(c.points,c.second,null,L(c.second))}${lineChart(c.points,"perf","peer_perf","Note de performance (50 = attendue)")}</div>`;
 }
 async function loadRecords(){
   const el=$("#recs");if(!el)return;

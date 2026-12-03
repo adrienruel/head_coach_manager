@@ -1,0 +1,150 @@
+"""
+Historique compact des statistiques : une ligne par joueur et par saison (Players/career_stats.csv).
+
+Les statistiques match par match d'une saison (Games/<année>/player_stats.csv, ~1 Mo) ne sont gardées que 2 saisons dans un preset ou une
+sauvegarde : l'historique se perdait. Ce fichier (~150 Ko par saison) est alimenté à chaque début d'intersaison (et complété avec toute saison
+encore présente dans Games/), repris dans les presets et les sauvegardes ; records, Hall of Fame, fiches de carrière, historique d'équipe et
+leaders des saisons passées se calculent depuis lui. Le preset de base n'en contient pas : l'historique démarre à la première saison jouée.
+"""
+import os
+
+import numpy as np
+import pandas as pd
+
+from Game import stats as game_stats
+
+PATH = "Players/career_stats.csv"
+EXTRA = ["games", "perf"]                    # matchs joués, note de performance moyenne (50 = attendue)
+
+
+def _empty():
+    return pd.DataFrame(columns=["player_id", "year", "name", "team", "position"] + EXTRA + game_stats.COUNTING)
+
+
+def load_archive():
+    if not os.path.exists(PATH):
+        return _empty()
+    df = pd.read_csv(PATH, dtype={"player_id": str})
+    for c in game_stats.COUNTING + EXTRA:
+        if c not in df.columns:
+            df[c] = 0
+    return df
+
+
+def season_rows(year, per_game=None):
+    """Lignes d'une saison (totaux + note de performance moyenne) depuis les statistiques match par match ; None si absentes."""
+    per_game = game_stats.load_season(year) if per_game is None else per_game
+    if per_game is None or len(per_game) == 0:
+        return None
+    t = game_stats.season_totals(per_game)
+    perf = per_game.assign(_perf=game_stats.performance(per_game)).groupby("player_id")["_perf"].mean()
+    t["perf"] = t["player_id"].map(perf).round(1)
+    t["year"] = int(year)
+    t["player_id"] = t["player_id"].astype(str)
+    return t[["player_id", "year", "name", "team", "position"] + EXTRA + game_stats.COUNTING]
+
+
+def _live_years():
+    if not os.path.isdir("Games"):
+        return []
+    return sorted(int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d))))
+
+
+def archive(years=None):
+    """Écrit (ou réécrit) les saisons données (par défaut : toutes celles encore présentes dans Games/) dans l'historique."""
+    years = _live_years() if years is None else years
+    df = load_archive()
+    frames = [df]
+    done = []
+    for y in years:
+        rows = season_rows(y)
+        if rows is None:
+            continue
+        frames[0] = frames[0][frames[0]["year"] != int(y)]
+        frames.append(rows)
+        done.append(int(y))
+    if not done:
+        return []
+    out = pd.concat([f for f in frames if len(f)], ignore_index=True).sort_values(["year", "team", "position", "name"])
+    out.to_csv(PATH, index=False)
+    return done
+
+
+def season_table():
+    """Toutes les saisons : l'historique, complété (et remplacé) par les saisons encore détaillées dans Games/ (la saison en cours)."""
+    df = load_archive()
+    live = [r for r in (season_rows(y) for y in _live_years()) if r is not None]
+    if live:
+        lv = pd.concat(live, ignore_index=True)
+        df = pd.concat([df[~df["year"].isin(set(lv["year"]))], lv], ignore_index=True)
+    for c in game_stats.COUNTING + EXTRA:
+        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
+    df["year"] = df["year"].astype(int)
+    return df
+
+
+def years():
+    t = season_table()
+    return sorted(t["year"].unique().tolist(), reverse=True) if len(t) else []
+
+
+def totals_for(table, year):
+    """Totaux d'une saison (mêmes colonnes que stats.season_totals) depuis la table des saisons."""
+    t = table[table["year"] == int(year)].copy()
+    t["passer_rating"] = game_stats.passer_rating(t["pass_att"], t["pass_cmp"], t["pass_yds"], t["pass_td"], t["int_thrown"])
+    t["ypc"] = t["rush_yds"] / t["rush_att"].replace(0, np.nan)
+    return t
+
+
+# ----------------------------------------------------------------------------- vues
+MAIN_STATS = {"QB": ("pass_yds", "pass_td"), "RB": ("rush_yds", "rush_td"), "WR": ("rec_yds", "rec_td"), "TE": ("rec_yds", "rec_td"),
+              "DL": ("sacks", "tackles"), "LB": ("tackles", "sacks"), "CB": ("ints", "tackles"), "S": ("tackles", "ints"), "K": ("fgm", "fga"),
+              "P": ("punts", "punt_yds")}
+
+
+def player_curves(table, player_id):
+    """Courbes de la fiche joueur : statistique principale du poste, touchdowns / 2e statistique et note de performance, saison par saison,
+    avec la moyenne des titulaires du même poste la même saison (joueurs avec au moins 8 matchs)."""
+    rows = table[table["player_id"] == str(player_id)].sort_values("year")
+    if rows.empty:
+        return None
+    pos = rows.iloc[-1]["position"]
+    main, second = MAIN_STATS.get(pos, ("tackles", "sacks"))
+    out = {"position": pos, "main": main, "second": second, "points": []}
+    for r in rows.itertuples():
+        peers = table[(table["year"] == r.year) & (table["position"] == r.position) & (table["games"] >= 8)]
+        out["points"].append({"year": int(r.year), "team": r.team, "games": int(r.games), main: int(getattr(r, main)),
+                              second: int(getattr(r, second)), "perf": round(float(r.perf), 1),
+                              "peer_" + main: round(float(peers[main].mean()), 1) if len(peers) else None,
+                              "peer_perf": round(float(peers["perf"].mean()), 1) if len(peers) else None})
+    return out
+
+
+def team_history(table, team):
+    """Page historique d'une équipe : pour chaque saison, ses meneurs (passe, course, réception, plaquages, sacks, interceptions)."""
+    t = table[table["team"] == team]
+    out = []
+    for y in sorted(t["year"].unique(), reverse=True):
+        s = t[t["year"] == y]
+        leaders = {}
+        for label, col in (("Passe", "pass_yds"), ("Course", "rush_yds"), ("Réception", "rec_yds"), ("Plaquages", "tackles"), ("Sacks", "sacks"),
+                           ("Interceptions", "ints")):
+            if len(s) and s[col].max() > 0:
+                b = s.loc[s[col].idxmax()]
+                leaders[label] = {"player_id": b["player_id"], "name": b["name"], "position": b["position"], "value": int(b[col])}
+        out.append({"year": int(y), "players": int(len(s)), "leaders": leaders,
+                    "totals": {k: int(s[k].sum()) for k in ("pass_yds", "rush_yds", "pass_td", "rush_td", "sacks", "ints")}})
+    return out
+
+
+def leaders_by_season(table, stat, position=None, n=5):
+    """Leaders d'une statistique pour chaque saison (comparaison entre les années)."""
+    if stat not in game_stats.COUNTING:
+        raise ValueError(f"Statistique inconnue : {stat}")
+    t = table if position is None else table[table["position"] == position]
+    out = []
+    for y in sorted(t["year"].unique(), reverse=True):
+        top = t[t["year"] == y].nlargest(n, stat)
+        out.append({"year": int(y), "rows": [{"player_id": r.player_id, "name": r.name, "team": r.team, "position": r.position,
+                                              "value": int(getattr(r, stat))} for r in top.itertuples() if getattr(r, stat) > 0]})
+    return out

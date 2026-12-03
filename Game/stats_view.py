@@ -4,6 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from Game import career_stats
 from Game import stats as game_stats
 
 # catégorie -> (colonnes affichées (clé, libellé), colonne de tri, filtre minimal)
@@ -20,9 +21,11 @@ TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass
 
 
 def available_years():
-    if not os.path.isdir("Games"):
-        return []
-    return sorted((int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d)))), reverse=True)
+    """Saisons consultables : détaillées dans Games/ (match par match) ou seulement dans l'historique compact (Players/career_stats.csv)."""
+    live = set()
+    if os.path.isdir("Games"):
+        live = {int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d)))}
+    return sorted(live | set(int(y) for y in career_stats.load_archive()["year"].unique()), reverse=True)
 
 
 def _clean(value):
@@ -41,9 +44,9 @@ def _derived(totals):
     return t
 
 
-def player_tables(per_game, n=40, team=None):
-    """{catégorie: {columns: [(clé, libellé)], rows: [...]}} : les n meilleurs joueurs de chaque catégorie."""
-    totals = _derived(game_stats.season_totals(per_game))
+def player_tables(per_game, n=40, team=None, totals=None):
+    """{catégorie: {columns: [(clé, libellé)], rows: [...]}} : les n meilleurs joueurs de chaque catégorie (per_game ou totaux déjà faits)."""
+    totals = _derived(game_stats.season_totals(per_game) if totals is None else totals)
     if team:
         totals = totals[totals["team"] == team]
         n = 100
@@ -105,6 +108,10 @@ def league_stats(year=None, team=None):
         return {"years": [], "year": None, "players": {}, "teams": [], "team_columns": TEAM_COLUMNS}
     year = int(year) if year and int(year) in years else years[0]
     per_game = game_stats.load_season(year)
+    if per_game is None:                                        # saison archivée : totaux de l'historique, pas de détail par match
+        totals = career_stats.totals_for(career_stats.season_table(), year)
+        return {"years": years, "year": year, "players": player_tables(None, team=team or None, totals=totals), "team": team or None,
+                "team_names": sorted(totals["team"].unique()), "teams": [], "team_columns": TEAM_COLUMNS, "archived": True}
     base = f"Games/{year}"
     teams = []
     if os.path.exists(f"{base}/schedule.csv") and os.path.exists(f"{base}/season_results.csv"):

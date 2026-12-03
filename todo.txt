@@ -2,15 +2,7 @@ ROAD MAP
 ========
 
 BUGS et PRIOS (signalés, à corriger en priorité)
-- Visualisation des statistiques des joueurs sur les saisons précédentes (futur). Existe déjà : onglet Stats (choix de l'année, joueurs par catégorie, équipes)
-  et fiche de carrière d'un joueur (saisons, totaux, trophées). À faire :
-  * Persistance : les statistiques d'une saison vivent dans Games/<année>/player_stats.csv (~1 Mo, une ligne par joueur et par match) et un preset / une
-    sauvegarde n'en garde que 2 saisons -> l'historique se perd. Ajouter un fichier compact Players/career_stats.csv (une ligne par joueur et par saison :
-    équipe, poste, matchs, totaux de comptage ; ~150 Ko par saison, ~20 Ko compressé) alimenté à la fin de chaque saison, repris dans les presets et les
-    sauvegardes ; records et Hall of Fame se calculent depuis ce fichier.
-  * Interface : fiche joueur avec tableau saison par saison + courbes (yards, TD, note de forme, comparaison à la moyenne du poste) ; page « historique »
-    d'une équipe (stats de ses joueurs par saison) ; leaders par saison et par poste avec comparaison entre années ; filtre carrière / saison.
-  * Le preset de base ne contient volontairement aucune statistique passée : l'historique démarre à la première saison jouée.
+(aucune)
 
 ---------------------------------------
 
@@ -65,6 +57,11 @@ DETTE / QUALITÉ
 
 FAIT
 ----
+- Historique compact des statistiques (Game/career_stats.py) : Players/career_stats.csv, une ligne par joueur et par saison (équipe, poste,
+  matchs, totaux, note de performance moyenne), alimenté à l'intersaison et repris dans les presets et les sauvegardes. Les saisons dont le
+  détail match par match a disparu restent consultables dans l'onglet Stats (totaux archivés) ; records, Hall of Fame et fiche de carrière
+  lisent ce fichier. Fiche de carrière : courbes saison par saison (stat principale du poste, 2e stat, note de performance) contre la moyenne
+  des titulaires du poste. Onglet Stats > Historique : meneurs d'une équipe saison par saison et leaders de la ligue par saison.
 - Progression pendant la saison, qui résulte de l'arbitrage des entraînements (Game/training.py) : au coaches meeting, part du temps donnée
   au playbook (75 / 50 / 25 %, 50 % par défaut et pour les IA). Playbook : les jeux du meeting progressent en proportion. Entraînement personnel :
   chaque semaine, +1 point avec une probabilité sur les attributs techniques et mentaux (moitié moins sur la force, rien sur la vitesse, la

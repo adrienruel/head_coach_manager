@@ -56,6 +56,8 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     progression.main()
     from Game import playbook_learning
     playbook_learning.offseason_decay()                 # le playbook non entretenu s'oublie un peu
+    from Game import career_stats
+    career_stats.archive()                              # historique compact des statistiques (repris dans les presets)
     _reset_roster_flags(user_team)
     status = load_status()
     if len(status):                                     # les blessés guérissent pendant l'intersaison

@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import gameweek, live_match, playbook_learning, prospect_scouting, stats_view, training, week_days
+from Game import career_stats, gameweek, live_match, playbook_learning, prospect_scouting, stats_view, training, week_days
 
 from Game import engine
 
@@ -75,6 +75,9 @@ GET = {
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
+    "/api/team_history": lambda s, q: career_stats.team_history(career_stats.season_table(), (q.get("team") or [s.get("team")])[0]),
+    "/api/season_leaders": lambda s, q: career_stats.leaders_by_season(career_stats.season_table(), (q.get("stat") or ["pass_yds"])[0],
+                                                                       (q.get("position") or [None])[0]),
     "/api/replay": lambda s, q: live_match.replay(s, (q.get("game_id") or [None])[0]),
     "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None, (q.get("down") or [None])[0] or None,
                                                    (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None),

@@ -738,9 +738,9 @@ WEEK_HOOKS[:] = [h for h in WEEK_HOOKS if getattr(h, "__name__", "") != "_coach_
 def player_career_sheet(save, player_id):
     """Fiche de carrière d'un joueur (même retraité) : saisons, totaux, trophées, entrée au Hall of Fame."""
     import json
-    from Game import records
-    years = sorted(int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d)))) if os.path.isdir("Games") else []
-    table = records.season_table({y: game_stats.load_season(y) for y in years})
+    from Game import career_stats, records
+    table = career_stats.season_table()
+    years = sorted(table["year"].unique().tolist()) if len(table) else []
     sheet = records.player_career(table, player_id)
     if sheet is None:
         raise ValueError("Aucune statistique pour ce joueur.")
@@ -755,14 +755,15 @@ def player_career_sheet(save, player_id):
     retired = pd.read_csv("Players/retired_players.csv")["player_id"].tolist() if os.path.exists("Players/retired_players.csv") else []
     career = records.career_table(table)
     inducted = player_id in {p["player_id"] for p in records.hall_of_fame(career, retired)}
-    return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted}
+    return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted,
+            "curves": career_stats.player_curves(table, player_id)}
 
 
 def league_records(save):
     """Records de la ligue et Hall of Fame d'après les statistiques de toutes les saisons jouées."""
-    from Game import records
-    years = sorted(int(d) for d in os.listdir("Games") if d.isdigit() and os.path.exists(game_stats.season_path(int(d)))) if os.path.isdir("Games") else []
-    table = records.season_table({y: game_stats.load_season(y) for y in years})
+    from Game import career_stats, records
+    table = career_stats.season_table()
+    years = sorted(table["year"].unique().tolist()) if len(table) else []
     career = records.career_table(table)
     retired = []
     if os.path.exists("Players/retired_players.csv"):
