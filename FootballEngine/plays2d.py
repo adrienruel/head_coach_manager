@@ -57,9 +57,12 @@ class T2:
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
     GANG = 0.6                               # un second défenseur au contact
     MISS_STUN = 0.7
+    PURSUIT_LEAD, PURSUIT_AWARE = 0.85, 0.004 # angle de poursuite en terrain ouvert (part de l'avance prise sur le porteur) selon l'awareness
     EVADE_R, EVADE = 6.5, 1.1                # le porteur s'écarte des défenseurs libres à moins de 6,5 yards devant lui
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
+    RUN_DRIVE = 1.2                          # course : yards de plus en poussant sur le plaqueur avant de tomber
+    DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
     RUSH_RATE, RUSH_SCALE = 0.21, 8.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
@@ -87,8 +90,7 @@ class T2:
     CONCEPT_ADJ: Dict[str, float] = {"short": -6.8, "intermediate": 6.8, "deep": -6.8, "pa_post": 4.1, "pa_boot": -5.7, "slant": -4.1,
                                      "mesh": -17.8, "hitch": -1.4, "curl": 10.1, "dig": 7.4, "out": 17.2, "flood": 11.8, "post": 5.2,
                                      "verticals": -7.9, "corner": -3.6, "screen": 11.8}
-    RUN_ADJ: Dict[str, float] = {"inside_left": 4.3, "inside_center": -3.2, "inside_right": -1.3, "outside_left": -1.3, "outside_right": -1.3,
-                                 "draw": 5.2, "counter_left": 1.5, "counter_right": 0.5, "qb_sneak": 29.2}
+    RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -2.8, "outside_right": -2.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     PA_EXTRA = 0.05
@@ -171,6 +173,7 @@ class World:
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
         self.flags_screen = False
+        self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
         self.st = False                        # retour de coup de pied (FootballEngine/returns2d.py) : duels de blocage génériques
 
     def body(self, p) -> Optional[Body]:
@@ -328,11 +331,14 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
         front = hx * ux + hy * uy
         z = T2.TACKLE_BIAS + (tk - br) / T2.TACKLE_SCALE + extra + gang - ctx / T2.TACKLE_CTX + (T2.TACKLE_BEHIND if front < -0.3 else 0.0)
         if rng.random() < logistic(z):
+            drive = 0.0
+            if w.run_play:                                     # course : le porteur continue de pousser sur le plaqueur (yards après contact),
+                drive = T2.RUN_DRIVE * (0.25 if c.x < w.los else 1.0) * (0.5 if gang else 1.0)   # peu dans le champ arrière ou à deux
             if front > 0.3:                                    # yards après contact : le porteur tombe en avant (trucking contre plaquage)
-                fall = rng.gauss(T2.FALL_FRONT + 0.035 * (c.attr("trucking") - tk) + 0.08 * sp, 0.8)
+                fall = rng.gauss(T2.FALL_FRONT + drive + T2.DRIVE_TRUCK * (c.attr("trucking") - tk) + 0.08 * sp, 0.8 + 0.4 * drive)
             else:
-                fall = rng.gauss(T2.FALL_SIDE + 0.08 * sp, 0.7)
-            c.x += max(-1.0, min(3.5, fall))
+                fall = rng.gauss(T2.FALL_SIDE + 0.5 * drive + 0.08 * sp, 0.7)
+            c.x += max(-1.0, min(3.5 + 1.5 * drive, fall))
             return d
         d.stun = T2.MISS_STUN
         c.vx *= 0.8
@@ -349,7 +355,7 @@ def _pursue(w: World, d: Body, c: Body, factor: float = 1.0):
         d.steer(c.x + c.vx * 0.1, c.y + c.vy * 0.1, factor=factor, arrive=False)
         return
     # loin : angle de poursuite selon l'awareness ; près : on se place sur sa trajectoire (point d'interception exact)
-    lead = 1.0 if dist < 6.0 else max(0.5, min(1.0, 0.6 + 0.005 * (d.attr("awareness") - 60.0)))
+    lead = 1.0 if dist < 6.0 else max(0.5, min(1.0, T2.PURSUIT_LEAD + T2.PURSUIT_AWARE * (d.attr("awareness") - 60.0)))
     px, py = intercept_point(d, c.x, c.y, c.vx, c.vy, lead=lead)
     d.steer(px, py, factor=factor, arrive=False)
 
@@ -484,6 +490,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
+    w.run_play = True
     qb = w.body(off.qb)
     runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
     c = w.body(runner_p)

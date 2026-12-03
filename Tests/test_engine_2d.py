@@ -220,6 +220,23 @@ class GameIn2D(unittest.TestCase):
             simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1, engine="3d")
 
 
+class RunShape(unittest.TestCase):
+    def test_runs_gain_yards_after_contact_and_the_middle_of_the_distribution_is_there(self):
+        ys = [run(("inside_center", "outside_right", "inside_left")[s % 3], seed=s, record=False).yards for s in range(300)]
+        mid = sum(4 <= y <= 9 for y in ys) / len(ys)
+        long_ = sum(y >= 10 for y in ys) / len(ys)
+        self.assertGreater(mid, 0.25)
+        self.assertGreater(mid, 2.5 * long_)
+
+    def test_drive_after_contact_only_on_runs(self):
+        plays2d.T2.RUN_DRIVE, old = 0.0, plays2d.T2.RUN_DRIVE
+        try:
+            base = sum(run(seed=s, record=False).yards for s in range(120))
+        finally:
+            plays2d.T2.RUN_DRIVE = old
+        self.assertGreater(sum(run(seed=s, record=False).yards for s in range(120)), base)
+
+
 class UnlearnedPlays(unittest.TestCase):
     def test_a_badly_known_play_shows_on_the_field(self):
         a, b, off, dfn = units(def_id="nickel", kind="pass")
