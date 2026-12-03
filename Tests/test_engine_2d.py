@@ -220,6 +220,25 @@ class GameIn2D(unittest.TestCase):
             simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1, engine="3d")
 
 
+class PassSituation(unittest.TestCase):
+    def test_third_down_routes_and_reads_go_past_the_sticks(self):
+        def conv(down, to_go):
+            n = ok = 0
+            for seed in range(150):
+                a, b, off, dfn = units(def_id="nickel", kind="pass")
+                r = plays2d.pass_2d(off, dfn, PB.PASS_CONCEPTS["short"], PB.COVERAGES["cover_3"], PB.BLITZES["none"], None, (None, None),
+                                    70, 70, random.Random(seed), 70, formation="shotgun", record=False, down=down, to_go=to_go)
+                if r.kind == "complete":
+                    n += 1
+                    ok += r.yards >= to_go
+            return ok / max(1, n)
+        self.assertGreater(conv(3, 8), conv(1, 8) + 0.1)
+
+    def test_clean_pocket_without_an_open_receiver_throws_it_away_sometimes(self):
+        kinds = [pas("verticals", seed=s, record=False).kind for s in range(200)]
+        self.assertIn("throwaway", kinds)
+
+
 class RunShape(unittest.TestCase):
     def test_runs_gain_yards_after_contact_and_the_middle_of_the_distribution_is_there(self):
         ys = [run(("inside_center", "outside_right", "inside_left")[s % 3], seed=s, record=False).yards for s in range(300)]

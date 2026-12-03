@@ -236,9 +236,9 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "dig": (((13.5, 0.0), (14.0, 14.0), (14.5, 26.0)), False),
     "curl": (((13.5, 0.0), (12.0, 1.2)), True),
     "out": (((12.0, 0.0), (12.3, -7.0)), False),
-    "seam": (((12.0, 0.0), (40.0, 0.0)), False),
-    "go": (((10.0, 0.0), (45.0, -1.5)), False),
-    "post": (((12.0, 0.0), (40.0, 11.0)), False),
+    "seam": (((12.0, 0.0), (34.0, 0.0)), False),
+    "go": (((10.0, 0.0), (36.0, -1.5)), False),
+    "post": (((12.0, 0.0), (32.0, 10.0)), False),
     "corner": (((12.0, 0.0), (26.0, -11.0)), False),
     "drag": (((2.0, 2.0), (4.5, 16.0), (5.0, 32.0)), False),
     "deep_cross": (((10.0, 0.0), (16.0, 14.0), (18.0, 30.0)), False),
@@ -279,8 +279,8 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "screen": {"X": "go", "Z": "go", "SL": "go", "SR": "go", "SL2": "go", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "rb_screen", "FB": "flat"},
     "pa_post": {"X": "post", "Z": "deep_cross", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                 "RB": "flat", "FB": "block"},
-    "pa_boot": {"X": "out", "Z": "post", "SL": "corner", "SR": "dig", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "drag",
-                "RB": "flat", "FB": "flat"},
+    "pa_boot": {"X": "out", "Z": "deep_cross", "SL": "corner", "SR": "dig", "SL2": "out", "Y": "drag", "Y2": "flat", "H": "drag",
+                "RB": "flat", "FB": "flat"},       # flood du côté du bootleg : flat, out / drag, crosser ; une seule route profonde (corner)
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
 BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)

@@ -361,3 +361,57 @@ def calibrate_runs(n=600, seed=11, plays=CALIBRATED_RUNS, lo=-20.0, hi=20.0, ite
         plays2d.T2.RUN_ADJ = dict(adj)
         print(f"  {p:13} cible {target:5.2f}  réglage {adj[p]:+5.1f}  2D {_per_play(bench(p, n, seed, engines=('2d',))['2d']):5.2f}")
     return adj
+
+
+# ----------------------------------------------------------------------------- recalage des concepts au niveau des matchs
+def _concept_game(args):
+    seed, h, a, eng, adj = args
+    if adj is not None:
+        plays2d.T2.CONCEPT_ADJ = adj
+    th, ta = roster.load_team(h), roster.load_team(a)
+    r = simulate_game(th, ta, seed=seed, plans={h: gameplan.ai_plan(th), a: gameplan.ai_plan(ta)}, engine=eng, keep_traces=False)
+    m = defaultdict(float)
+    for e in r.events:
+        if e.type not in ("pass", "sack"):
+            continue
+        p = e.offense_call.get("play")
+        m[p + ".n"] += 1
+        m[p + ".y"] += e.yards if (e.type == "sack" or e.result in ("complete", "scramble")) else 0
+    m["points"] += sum(r.score.values())
+    m["teams"] += 2
+    return m
+
+
+def _concept_run(n, seed, eng, adj=None, workers=None):
+    rng = random.Random(seed)
+    roster.load_team("Patriots")
+    teams = sorted(roster._LEAGUE["teams"])
+    jobs = [(seed * 100_000 + i, *rng.sample(teams, 2), eng, adj) for i in range(n)]
+    total = defaultdict(float)
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        for m in ex.map(_concept_game, jobs, chunksize=4):
+            for k, v in m.items():
+                total[k] += v
+    return total
+
+
+def calibrate_concepts_games(n=400, seed=3, iters=3, slope=0.09, damp=0.6, min_n=120):
+    """
+    Recale T2.CONCEPT_ADJ sur les yards par dropback de chaque concept mesurés EN MATCH (situations, plans, 3e essai, zone rouge compris),
+    contre le moteur abstrait joué sur les mêmes matchs. slope : yards par dropback gagnés par point de contexte (estimation).
+    """
+    def ydrop(t):
+        return {k[:-2]: (t[k[:-2] + ".y"] / t[k], t[k]) for k in t if k.endswith(".n")}
+    target = ydrop(_concept_run(n, seed, "abstract"))
+    adj = dict(plays2d.T2.CONCEPT_ADJ)
+    for it in range(iters):
+        got = _concept_run(n, seed, "2d", adj)
+        print(f"itération {it + 1} : points / équipe 2D {got['points'] / got['teams']:.2f}")
+        for p, (yb, nb) in sorted(ydrop(got).items()):
+            if p not in target or p not in plays2d.PASS_CONCEPTS_2D or nb < min_n:
+                continue
+            step = max(-8.0, min(8.0, (target[p][0] - yb) / slope * damp))
+            adj[p] = round(adj.get(p, 0.0) + step, 1)
+            print(f"  {p:13} cible {target[p][0]:5.2f}  2D {yb:5.2f}  réglage {adj[p]:+6.1f}")
+    plays2d.T2.CONCEPT_ADJ = dict(adj)
+    return adj

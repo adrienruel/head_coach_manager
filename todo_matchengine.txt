@@ -32,10 +32,24 @@
 - Calibrage automatique (compare2d) : tune (recherche par coordonnées sur T2, nombres aléatoires communs), calibrate_concepts et
   calibrate_runs (T2.CONCEPT_ADJ / T2.RUN_ADJ : points de contexte par jeu pour que chaque jeu ait le rendement du moteur abstrait, l'espace
   gardant les écarts selon la couverture / le front). À relancer après tout changement de géométrie ou de constantes.
-  Résultat (400 matchs, mêmes graines, jeux joués en 2D) :
-      points / équipe 18,4 (abstrait 19,4) ; actions / équipe 64,0 (65,0 ; NFL 63)
-      courses : 3,90 yd (3,99), stuff 21,6 % (21,8 %), 10+ 8,8 % (6,2 %)
-      passes : réussite 65,2 % (63,4 %), yards / tentative 6,3 (6,2), INT 2,3 % (3,2 %), sacks 5,5 % (6,4 %), yards / dropback 5,15 (5,14)
+  Calibrage au niveau des matchs (décembre 2026 : compare2d.calibrate_concepts_games, recalage de CONCEPT_ADJ par concept sur les yards par
+  dropback mesurés en match, 400 matchs par itération) ; résultat (400 matchs, mêmes graines) :
+      points / équipe : écart moyen ~ -0,3 avec l'abstrait selon les séries (avant : -1 à -2) ; actions / équipe ~64 (65)
+      yards / dropback par famille à ±0,3 (court 3,97 / 3,94, intermédiaire 5,47 / 5,55, profond 6,23 / 6,17, PA à ±0,5)
+      sacks ~5,5-6 % (6,5 %), pression 27-47 % selon la famille, INT 2-5 %, interférences 1,3 % (abstrait 1,3 %)
+      3e essai : conversion à la passe 0,41-0,52 selon la distance (abstrait 0,48-0,62 ; avant 0,36-0,49)
+      sensibilité passe +10 points : QB +1,34 (1,33), WR/TE +1,75 (1,78), OL +0,75 (0,28), DL -0,74 (-0,81), DB -1,43 (-1,11)
+  Ce qui a changé pour la passe : rushers moins rapides à gagner (RUSH_RATE 0,16) mais sacks plus sûrs au contact et bras tendu
+  (SACK_BIAS, SACK_REACH) ; play action : la ligne joue la course pendant la fausse remise (aucun rusher ne passe avant 0,9 s), le QB
+  qui sort de la fausse remise ou en bootleg échappe plus souvent (SACK_PA / SACK_BOOT) ; bootleg en flood (une seule route profonde) ;
+  routes profondes moins longues (go 36, seam 34, post 32 yards) ; YAC des passes courtes (YAC_SHORT) ; interceptions (INT_SHARE,
+  INT_DEPTH) et interférences (DPI_MULT) ; fin de progression sans pression : le QB jette le ballon plutôt que de forcer une fenêtre
+  fermée (FORCE_MIN / SAFE_AWAY) ; 3e et 4e essai : les routes qui s'arrêtent se posent 1 yard au-delà de la ligne du 1er essai et le QB
+  lit d'abord les receveurs derrière cette ligne (STICKS_*) ; zone rouge : routes et lectures visent l'en-but, les routes s'arrêtent au
+  fond de l'en-but (RZ_GOAL).
+  Restes connus : plus de dégagements que l'abstrait (5,6 contre 4,6 par équipe : plus de séries courtes), passes en zone rouge moins
+  productives (3,4 yards par passe contre 4,2), CONCEPT_ADJ très négatif pour mesh et verticals (concepts structurellement trop forts dans
+  l'espace : à revoir dans la géométrie plutôt que par le contexte), jets dehors encore fréquents sur les passes longues (~11 %).
   Horloge : les courses 2D finissent encore rarement près de la touche ; une part de 9 % de sorties est tirée au sort en plus
   (Game._out_of_bounds, spatial_floor) pour garder le bon nombre d'actions. Passes complétées : sorties en touche réelles (~15 %).
   Sensibilité (python -m FootballEngine.compare2d sens) : toutes les directions sont bonnes (QB, WR/TE, OL, DL, DB, RB) ; le RB pèse plus
@@ -50,14 +64,14 @@
 - Reste à faire (ordre conseillé) :
   1. pénalités spatiales (2D-C 6 : tenue quand un bloqueur est battu, interférence sur un ballon disputé) : demande de pouvoir annuler
      une action jouée (aujourd'hui la pénalité est tirée avant l'action) ;
-  2. calibrage. Fait : forme de la distribution des courses. Le défaut ne venait pas de la poursuite mais des yards après contact : un
+  2. calibrage. Fait : jeu de passe (voir ci-dessus) et forme de la distribution des courses. Le défaut ne venait pas de la poursuite mais des yards après contact : un
      porteur plaqué s'arrêtait net (chute de ~1 yard), d'où trop de gains de 1-3 yards, pas assez de 4-9, et un réglage de contexte
      (RUN_ADJ) qui gonflait les échappées pour garder la moyenne. Maintenant le porteur pousse sur le plaqueur (T2.RUN_DRIVE, moins
      dans le champ arrière ou à deux plaqueurs, trucking contre tackle) ; angles de poursuite en terrain ouvert relevés
      (T2.PURSUIT_LEAD 0,85). 200 matchs : 2D <=0 22,6 % / 1-3 33,1 % / 4-6 25,9 % / 7-9 9,5 % / 10-19 7,6 % / 20+ 1,2 %, 3,9 yards par
      course ; abstrait 22 / 27 / 31 / 14 / 4,2 / 1,7. Les courses de 10 yards et plus restent plus nombreuses que dans le moteur abstrait
-     (~9 % contre ~6 %) : ordre de grandeur NFL ~10-12 %, c'est l'abstrait qui est bas. Reste : INT un peu basses, courses outside loin
-     de la touche.
+     (~9 % contre ~6 %) : ordre de grandeur NFL ~10-12 %, c'est l'abstrait qui est bas. Reste : courses outside loin de la touche,
+     séries courtes plus fréquentes (dégagements), zone rouge, mesh / verticals (géométrie).
   3. interface : fait. Bouton « Revoir en 2D » et « Temps forts » dans la revue du dernier match du coaches meeting (temps forts :
      touchdowns, pertes de balle, sacks, gains de 20 yards et plus ; view2d.highlight, liste cliquable sous le replay) ; purge des replays à l'intersaison (adapter.purge_replays : seule la saison qui vient de finir reste revisible) ; mode
      pré-snap du match en direct (bouton dans le tableau de score, mémorisé dans save.json : live_presnap) : avant chaque snap de votre

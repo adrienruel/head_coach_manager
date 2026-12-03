@@ -64,11 +64,13 @@ class T2:
     RUN_DRIVE = 1.2                          # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.21, 8.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.16, 8.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
-    PRESS_R = 3.2                            # un rusher libre à moins de 3,2 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 0.6, 12.0 
+    PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
+    SACK_BIAS, SACK_SCALE = 1.8, 12.0
+    SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
+    SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
     # --- lecture et lancer
     READ_DT = 0.55
     THR_BASE, THR_ACC, THR_STEP = 1.92, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
@@ -82,24 +84,32 @@ class T2:
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.965, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.55, 1.3, 14.0
-    INT_SHARE = 0.32
+    INT_SHARE = 0.5
+    INT_DEPTH = {"short": 1.0, "intermediate": 1.15, "deep": 0.75}     # part des ballons disputés interceptés selon la profondeur
+    DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.2
+    FORCE_MIN, SAFE_AWAY = -2.2, 0.30          # fin de progression sans pression : sous -2,2 yards de fenêtre, ballon jeté dehors (selon l'awareness)
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
-    CONCEPT_ADJ: Dict[str, float] = {"short": -6.8, "intermediate": 6.8, "deep": -6.8, "pa_post": 4.1, "pa_boot": -5.7, "slant": -4.1,
-                                     "mesh": -17.8, "hitch": -1.4, "curl": 10.1, "dig": 7.4, "out": 17.2, "flood": 11.8, "post": 5.2,
-                                     "verticals": -7.9, "corner": -3.6, "screen": 11.8}
-    RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -2.8, "outside_right": -2.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2}
+    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -28.6, "hitch": -7.6,
+                                     "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2}
+    RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
+    YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
     PA_EXTRA = 0.05
     SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
     UNLEARNED_FROM = 58.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue 66, rookie 48-56)
     UNLEARNED_DEPTH = 0.005                  # ... profondeur perdue par point de maîtrise manquant
     UNLEARNED_DELAY = 0.008                  # ... et retard au départ (s) par point
-    PA_DL_BITE = 0.45                        # la ligne défensive joue la course pendant la fausse remise
+    PA_DL_BITE = 0.9                        # la ligne défensive joue la course pendant la fausse remise
     MAX_T = 12.0
+    # --- 3e essai : routes converties à la ligne du 1er essai, lecture du QB
+    STICKS_MAX = 12.0                        # au-delà de 3e & 12, pas de conversion (on prend ce qui vient)
+    STICKS_DEPTH = 1.0                       # la route se pose 1 yard au-delà de la ligne
+    RZ_GOAL = 12                             # à 12 yards ou moins de l'en-but : routes et lecture visent l'en-but
+    STICKS_READ = 2.5                        # yards de fenêtre perçue en plus (ou en moins) selon que le receveur est au-delà de la ligne
 
 
 def _ctx_coach(oc_quality, dc_quality):
@@ -112,6 +122,9 @@ def _rushers(dfn, blitz: Optional[Blitz]):
         pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
         rushers += pool[:blitz.extra_rushers]
     return rushers
+
+
+STICK_ROUTES = frozenset({"hitch", "stick", "curl", "out", "quick_out", "quick_in", "dig"})
 
 
 def _unlearned(p, play_id: str) -> Tuple[float, float]:
@@ -244,6 +257,8 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
                 lam *= T2.NEAR_SHED
         else:
             lam = T2.RUSH_RATE * math.exp(-p.edge / T2.RUSH_SCALE)
+            if w.t < d.info.get("bite", 0.0):                    # play action : le rusher joue d'abord la course, il ne cherche pas à passer
+                lam = 0.0
         if rng.random() < 1.0 - math.exp(-lam * DT):
             w.release(p, "d", goal if carrier is None else (carrier.x, carrier.y))
             continue
@@ -778,8 +793,14 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
 
 def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_quality: float, dc_quality: float, rng,
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
-            press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True) -> R.PassResult:
+            press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
+            to_go: Optional[float] = None) -> R.PassResult:
+    """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
+    cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
+    sticks = to_go if (to_go is not None and down >= 3 and to_go <= T2.STICKS_MAX) else None
+    if to_go is not None and yards_to_goal <= T2.RZ_GOAL:                 # zone rouge : on vise l'en-but sur tous les essais
+        sticks = float(yards_to_goal) if sticks is None else min(sticks, float(yards_to_goal))
     formation = formation or "shotgun"
     depth = concept.depth
     qbp = off.qb
@@ -819,6 +840,11 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and not b.side:
                 side = -G.BOOT_SIDE if pa else (1 if rng.random() < 0.5 else -1)
             pts, settle = G.route_points(name, b.x, b.y, side)
+            if sticks is not None and name in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
+                need = los + sticks + T2.STICKS_DEPTH - pts[0][0]
+                if 0.0 < need <= 9.0:
+                    pts = [(x + need, y) for x, y in pts]
+            pts = [(min(x, 109.0), y) for x, y in pts]                         # zone rouge : les routes s'arrêtent au fond de l'en-but
             short, late = _unlearned(b.p, concept.id) if name != "block" else (1.0, 0.0)
             if short < 1.0:                                       # jeu mal su : route coupée trop court, départ hésitant
                 pts = [(b.x + (x - b.x) * short, y) for x, y in pts]
@@ -997,10 +1023,14 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             order = order[:min(len(order), i_read + max_after)]
             if next_read is not None:
                 next_read = min(next_read, t + 0.2)
-        if threat is not None and closest_approach(threat, qb) < CONTACT:
+        reach = closest_approach(threat, qb) if threat is not None else 99.0
+        if reach < T2.SACK_REACH and (reach < CONTACT or threat.info.get("lunge", 0.0) <= t):
             mob = qbp.mix(elusiveness=.6, speed=.4)
             hit = threat.p.mix(tackle=.4, speed=.3, pass_rush_technique=.3)
-            if rng.random() < logistic(T2.SACK_BIAS + (hit - mob) / T2.SACK_SCALE):
+            lunge = 0.0 if reach < CONTACT else T2.SACK_LUNGE                # bras tendu / plongeon : moins sûr
+            threat.info["lunge"] = t + 0.6
+            on_move = T2.SACK_BOOT if boot else T2.SACK_PA if pa else 0.0     # QB en mouvement (bootleg) / drop après la fausse remise
+            if rng.random() < logistic(T2.SACK_BIAS + lunge + on_move + (hit - mob) / T2.SACK_SCALE):
                 outcome, sacker = "sack", threat
                 break
             threat.stun = 0.9
@@ -1010,6 +1040,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             r = w.body(order[i_read])
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0))
             perceived = win + rng.gauss(0.0, noise_sd)
+            if sticks is not None and not screen:                               # 3e essai : derrière la ligne du 1er essai d'abord
+                perceived += T2.STICKS_READ if px - los >= sticks else -T2.STICKS_READ
             thr = T2.THR_BASE - T2.THR_ACC * (qbp["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
             reads.append({"read": i_read + 1, "target": r.p.id, "name": r.p.name, "position": r.p.position, "open": round(perceived, 1)})
             if best is None or perceived > best[0]:
@@ -1028,6 +1060,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             lane_free = not any(d.pair is None and d.x > qb.x - 1 and d.dist(qb) < 5.0 and d.job and d.job.kind == "rush" for d in w.dfn)
             if pressured and lane_free and rng.random() < R.clip(T2.SCRAMBLE_BASE + 0.01 * (qbp["speed"] - 75), 0.05, 0.6):
                 outcome = "scramble"
+                break
+            if best is not None and not pressured and best[0] < T2.FORCE_MIN and \
+                    rng.random() < R.clip(T2.SAFE_AWAY + 0.01 * (aware - 75.0), 0.2, 0.9):
+                outcome = "throwaway"                                           # poche propre, personne d'ouvert : il ne force pas
                 break
             if best is not None and (not imminent or best[0] > -2.5):
                 target_b, outcome = best[1], "throw"
@@ -1255,7 +1291,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
-    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * (1.0 + 0.03 * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.12 if boot else 1.0)
+    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * (1.0 + 0.03 * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.0 if boot else 1.0)
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
@@ -1321,11 +1357,11 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         r_skill = rp.mix(catching=.5, size=.3, route__running=.2)
         z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx
         if rng.random() < logistic(z):
-            p_int = T2.INT_SHARE * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75)
+            p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75)
             if rng.random() < p_int:
                 return _interception(w, qb, rp, best_d, flags, reads, matchups, air, bx, by, los)
             w.mark("breakup", player=best_d.p.id)
-            dpi = rng.random() < R.Tuning.DPI_RATE[depth] * 2.2
+            dpi = rng.random() < R.Tuning.DPI_RATE[depth] * T2.DPI_MULT
             res = R.PassResult("incomplete", 0, qbp, rp, defender, flags + (["dpi"] if dpi else []), reads, matchups, dpi=dpi, air_yards=air)
             return _finish(res, w, qb, w.ball_y)
         p_c *= 0.88
@@ -1343,7 +1379,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     for d in w.dfn:
         if d.job is not None and d.job.kind == "rush" and d.pair is not None:
             w.release(d.pair, "o")
-    yac_ctx = 0.4 * cx + T2.YAC_CTX
+    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0)
     tackler, how = _carry(w, r, yac_ctx, flags, w.t + 10.0)
     if how == "touchdown":
         yards = int(100 - los)
