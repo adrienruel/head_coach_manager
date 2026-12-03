@@ -365,7 +365,7 @@ function meetingCard(m,withActions=true){
   if(r){
     const d=r.detail, me=S.team, ts=d?d.teams[me]:null, os=d?d.teams[r.opponent]:null;
     review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Victoire":r.result==="L"?"Défaite":"Nul"} ${r.for}-${r.against}</b> ${r.at_home?"contre":"à"} ${esc(r.opponent)} (semaine ${r.week})
-      ${r.replay?` <button class="btn" onclick="openFullReplay('${esc(r.game_id)}')">▶ Revoir en 2D</button>`:""}</p>
+      ${r.replay?` <button class="btn" onclick="R2D.onlyHl=false;openFullReplay('${esc(r.game_id)}')">▶ Revoir en 2D</button> <button class="btn" onclick="R2D.onlyHl=true;openFullReplay('${esc(r.game_id)}')">Temps forts</button>`:""}</p>
       ${d?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(r.opponent)}</th></tr>
         ${stat("Yards",ts.yards,os.yards)}${stat("Yards à la passe",ts.pass_yards,os.pass_yards)}${stat("Yards à la course",ts.rush_yards,os.rush_yards)}
         ${stat("1ers essais",ts.first_downs,os.first_downs)}${stat("3e essai",ts.third_down,os.third_down)}${stat("Sacks subis",ts.sacks_taken,os.sacks_taken)}
@@ -552,6 +552,11 @@ function r2dDraw(cv){
   cx.textAlign="left";cx.fillStyle="rgba(0,0,0,.5)";cx.fillRect(6,6,62,20);cx.fillStyle="#fff";cx.font="12px system-ui";cx.fillText(`${(fr*tr.dt).toFixed(1)} s`,12,20);
 }
 function r2dStep(d){if(!R2D.list)return;R2D.idx=Math.max(0,Math.min(R2D.list.plays.length-1,R2D.idx+d));r2dShow(R2D.list.plays[R2D.idx]);const t=document.getElementById("r2dtext");if(t)t.textContent=(R2D.play.head?R2D.play.head+" — ":"")+R2D.play.text}
+function r2dJump(id){
+  if(!R2D.list)return;let i=R2D.list.plays.findIndex(p=>p.id===id);
+  if(i<0&&R2D.full){R2D.list={plays:R2D.full.plays.filter(p=>p.trace)};R2D.onlyHl=false;i=R2D.list.plays.findIndex(p=>p.id===id)}
+  if(i>=0){R2D.idx=i;r2dStep(0);document.getElementById("r2d").scrollIntoView({behavior:"smooth"})}
+}
 function r2dCard(title,extra=""){
   return `<div class="card"><h3 style="margin-top:0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
     <p class="row" style="margin:6px 0"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Revoir</button>
@@ -561,11 +566,17 @@ function r2dCard(title,extra=""){
 }
 async function openFullReplay(gameId){
   try{const data=await api("/api/replay"+(gameId?"?game_id="+encodeURIComponent(gameId):""));
-    R2D.list={plays:data.plays.filter(p=>p.trace)};R2D.kits=data.kits;R2D.idx=0;
-    if(!R2D.list.plays.length){toast("Aucune action jouée en 2D dans ce match",true);return}
+    const all=data.plays.filter(p=>p.trace),hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;
+    const only=!!R2D.onlyHl&&hl.length>0;
+    R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
+    if(!all.length){toast("Aucune action jouée en 2D dans ce match",true);return}
+    const HL={td:"TD",turnover:"Perte de balle",sack:"Sack",big:"Gros gain"};
     $("#main").innerHTML=r2dCard(`Replay 2D : ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
       ` <button class="btn" onclick="r2dStep(-1)">◀ Action</button><button class="btn" onclick="r2dStep(1)">Action ▶</button>
-        <label><input type="checkbox" id="r2dauto" checked> enchaîner</label> <button class="btn" onclick="LIVE?renderLive():vSeason()">Retour</button>`);
+        <label><input type="checkbox" id="r2dauto" checked> enchaîner</label>
+        <button class="btn ${only?"primary":""}" onclick="R2D.onlyHl=${!only};openFullReplay(R2D.gameId)" ${hl.length?"":"disabled"}>Temps forts (${hl.length})</button>
+        <button class="btn" onclick="LIVE?renderLive():vSeason()">Retour</button>`)+
+      (hl.length?`<div class="card"><h3 style="margin-top:0">Temps forts</h3>${hl.map(p=>`<a class="pl" style="display:block;padding:2px 0" onclick="r2dJump(${p.id})"><b>${HL[p.hl]}</b> · Q${p.q} · ${esc(p.text.slice(0,120))}</a>`).join("")}</div>`:"");
     R2D.shownId=null;r2dStep(0);
   }catch(e){toast(e.message,true)}
 }

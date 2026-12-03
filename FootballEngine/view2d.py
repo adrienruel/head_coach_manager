@@ -42,12 +42,25 @@ def kit_colors(home: str, away: str, colors=None) -> dict:
     return out
 
 
+def highlight(ev) -> str:
+    """Temps fort du replay : touchdown, perte de balle, sack ou gain de 20 yards et plus ("" sinon)."""
+    if ev.type not in ("run", "pass", "sack", "scramble"):
+        return ""
+    if ev.touchdown:
+        return "td"
+    if ev.turnover:
+        return "turnover"
+    if ev.type == "sack":
+        return "sack"
+    return "big" if ev.yards >= 20 else ""
+
+
 def play_view(ev) -> dict:
     """Une action telle que le replay la lit (texte, situation et trace compacte ; trace None si l'action a été résolue sans espace)."""
     s = ev.situation
     item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev),
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
-            "score": ev.score_after, "q": s.quarter, "trace": None}
+            "score": ev.score_after, "q": s.quarter, "trace": None, "hl": highlight(ev)}
     if ev.trace:
         t = ev.trace
         item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],

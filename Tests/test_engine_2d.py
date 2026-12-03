@@ -177,6 +177,17 @@ class GameIn2D(unittest.TestCase):
         self.assertNotIn("trace", d)
         json.dumps(d)
 
+    def test_replay_marks_the_highlights(self):
+        plays = view2d.payload(self.res)["plays"]
+        evs = {e.play_id: e for e in self.res.events}
+        for p in plays:
+            e = evs[p["id"]]
+            if e.touchdown and e.type in ("run", "pass"):
+                self.assertEqual(p["hl"], "td")
+            if p["hl"] == "big":
+                self.assertGreaterEqual(e.yards, 20)
+        self.assertTrue(any(p["hl"] for p in plays))
+
     def test_replay_page_contains_the_plays(self):
         html = view2d.render_html(self.res)
         self.assertIn("<canvas", html)
