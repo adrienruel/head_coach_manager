@@ -5,6 +5,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
+from FootballEngine import knowledge
 from Players import roles
 
 ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "elusiveness", "carrying",
@@ -30,17 +31,26 @@ class Player:
     boost: float = 0.0            # points gagnés grâce au coach de poste (teaching) et à la cohésion
     resting: bool = False         # sur le banc jusqu'à avoir récupéré
     out: bool = False             # blessé pendant le match
+    # connaissance du playbook et attributs cachés (FootballEngine/knowledge.py)
+    exp: float = 0.0              # saisons NFL (estimées depuis l'âge) : maîtrise par défaut des jeux jamais travaillés
+    mastery: Dict[str, float] = field(default_factory=dict)      # jeu -> maîtrise 0-100 apprise (camp, entraînements, matchs)
+    consistency: float = 68.0     # caché : régularité d'un match à l'autre
+    clutch: float = 50.0          # caché : rendement dans les fins de match serrées
+    day_form: float = 0.0         # forme du jour (tirée au début du match selon consistency)
+    play_adj: float = 0.0         # points de l'action en cours : maîtrise du jeu appelé + clutch
 
     def __getitem__(self, attr):
-        return self.a.get(attr, 40.0) + self.boost - self.tired - self.misfit
+        return self.a.get(attr, 40.0) + self.boost - self.tired - self.misfit + self.day_form + self.play_adj
 
     def mix(self, **weights) -> float:
-        """Moyenne pondérée d'attributs : p.mix(speed=.4, catching=.6) (bonus de coach et fatigue inclus)."""
+        """Moyenne pondérée d'attributs : p.mix(speed=.4, catching=.6) (bonus de coach, fatigue, forme du jour et maîtrise du jeu inclus)."""
         total = sum(weights.values())
-        return sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired - self.misfit
+        return (sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired - self.misfit
+                + self.day_form + self.play_adj)
 
     def copy(self) -> "Player":
-        return Player(self.id, self.name, self.position, self.grade, self.a, self.role)
+        return Player(self.id, self.name, self.position, self.grade, self.a, self.role, exp=self.exp, mastery=self.mastery,
+                      consistency=self.consistency, clutch=self.clutch)
 
 
 @dataclass
@@ -98,14 +108,21 @@ class TeamSheet:
         return sum(grades) / max(1, len(grades))
 
 
-def _player(row) -> Player:
+def _player(row, mastery=None, traits=None) -> Player:
     attrs = {}
     for k in ATTRIBUTES:
         v = row.get(k)
         if v is not None and not pd.isna(v):
             attrs[k] = float(v)
     role = row.get("role")
-    return Player(str(row["player_id"]), str(row["name"]), str(row["position"]), float(row["grade"]), attrs, "" if role is None or pd.isna(role) else str(role))
+    pid = str(row["player_id"])
+    exp, age = row.get("exp"), row.get("age")
+    exp = 0.0 if exp is None or pd.isna(exp) else float(exp)
+    if exp <= 0 and age is not None and not pd.isna(age):
+        exp = max(0.0, float(age) - 22.0)                         # colonne exp non tenue à jour : saisons estimées depuis l'âge
+    consistency, clutch = knowledge.hidden_traits(pid, traits)
+    return Player(pid, str(row["name"]), str(row["position"]), float(row["grade"]), attrs, "" if role is None or pd.isna(role) else str(role),
+                  exp=exp, mastery=(mastery or {}).get(pid, {}), consistency=consistency, clutch=clutch)
 
 
 def _coach(row) -> Coach:
@@ -118,7 +135,8 @@ def _coach(row) -> Coach:
                  val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme))
 
 
-def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None) -> TeamSheet:
+def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
+               mastery=None, traits=None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
@@ -131,7 +149,7 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
             g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade"], ascending=[True, False])
         elif pos in roles.SLOTS and "role" in g.columns:             # composition automatique : chaque rôle à son emplacement
             g = pd.DataFrame(roles.auto_order(pos, g.to_dict("records")))
-        players[pos] = [_player(r) for r in g.to_dict("records")]
+        players[pos] = [_player(r, mastery, traits) for r in g.to_dict("records")]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
     return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
@@ -143,14 +161,16 @@ _LEAGUE = {"key": None, "teams": {}}
 def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coaches", depth_path="Rosters/depth_chart.csv") -> TeamSheet:
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
-    key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")))
+    key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
         depth = pd.read_csv(depth_path) if os.path.exists(depth_path) else None
         team_col = "Team"
         coaches = _load_coaches(coaches_dir)
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t)) for t, g in frame.groupby(team_col)}
+        mastery, traits = knowledge.load_mastery(), knowledge.load_trait_overrides()
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits) for t, g in frame.groupby(team_col)}
         _LEAGUE["key"] = key
     return _LEAGUE["teams"][name]
 

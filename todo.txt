@@ -65,6 +65,23 @@ DETTE / QUALITÉ
 
 FAIT
 ----
+- Connaissance du playbook (FootballEngine/knowledge.py, Game/playbook_learning.py) : chaque joueur offensif a une maîtrise 0-100 de chaque
+  jeu (25 jeux : courses et concepts de passe). En match, la maîtrise du jeu appelé donne -3,5 à +2,5 points d'attributs à chaque joueur
+  de l'attaque pendant l'action (66 = moyenne de la ligue, sans effet) ; les deux moteurs (abstrait et 2D) en tiennent compte.
+  Maîtrise par défaut d'un jeu jamais travaillé : expérience (estimée depuis l'âge) + un peu de learning. Apprentissage (m += (100 - m) x taux,
+  taux x learn_factor(learning) : x0,7 à 60, x1 à 75, x1,5 à 99, et x teaching du staff offensif) :
+    * training camp (intersaison, carte dans l'onglet Saison avant de lancer la saison) : 4 à 12 jeux = base offense (Teams/base_offense.csv)
+      et les joueurs qui les apprennent ; moins de jeux et de joueurs = plus de progrès chacun. Les équipes IA font leur camp au début de la
+      saison (base selon run_pass / pass_depth de leur OC) ; sans camp, votre staff choisit la base conseillée ;
+    * chaque semaine : jeux de la play calling sheet + focus offensifs du coaches meeting (à défaut la base offense) ; IA : base + jeux les
+      plus appelés au dernier match ; le meeting affiche les jeux travaillés et leur maîtrise ;
+    * en match : chaque snap fait progresser les joueurs sur le terrain ;
+    * intersaison : l'écart à la maîtrise par défaut fond de 20 % ; un joueur qui change d'équipe en perd la moitié.
+  Fichier Players/playbook_mastery.csv (player_id, play, mastery, team), repris dans les presets. Fiche joueur : maîtrise de chaque jeu (vos
+  joueurs). L'ancienne pénalité d'apprentissage du playbook sur la forme en début de saison (coaching.learning_penalty) n'est plus appliquée.
+- Attributs cachés consistency (régularité, moyenne 68) et clutch (moyenne 50), jamais affichés : stables, tirés de l'identifiant du joueur
+  (Players/hidden_traits.csv peut les surcharger). Consistency : forme du jour tirée à chaque match (écart type 0,5 à 5,5 points sur tous les
+  attributs) ; clutch : -3 à +3 points dans les fins de match serrées (4e quart-temps ou prolongation, écart d'une possession au plus).
 - Potentiel aligné sur le niveau avec l'âge (Players/development.align_potentials, appliqué à chaque progression annuelle) : marge maximale entre potentiel et
   niveau par attribut = illimitée jusqu'à 24 ans, puis 8 / 6 / 4 / 3 / 2 points à 25 / 26 / 27 / 28 / 29 ans, 0 à partir de 30 ans (jamais sous le niveau).
   Avant : les 30 ans et plus avaient en moyenne 6,8 points de potentiel au-dessus de leur niveau (67 % à plus de 5) ; après : 0,0. Appliqué aussi au preset de base.

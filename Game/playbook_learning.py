@@ -1,0 +1,317 @@
+"""
+Apprentissage du playbook offensif (la maîtrise est lue par le moteur : FootballEngine/knowledge.py).
+
+    Training camp (intersaison, avant la saison) : chaque équipe choisit quelques jeux qui forment sa base offense et les joueurs qui les
+        travaillent ; gros gain de maîtrise, plus fort pour un joueur au learning élevé, avec un bon staff (teaching), et quand on se concentre
+        sur peu de jeux et peu de joueurs. Les équipes IA choisissent une base selon les préférences de leur coordinateur offensif.
+    Chaque semaine : les jeux choisis au coaches meeting (ceux de la play calling sheet, plus ceux des focus offensifs) gagnent un peu ;
+        sans feuille, la base offense est entretenue. Équipes IA : base offense + jeux les plus appelés au dernier match.
+    En match : chaque snap d'un jeu fait progresser un peu les joueurs qui étaient sur le terrain.
+    Intersaison : ce qui n'est pas entretenu s'oublie un peu ; un joueur qui change d'équipe perd une partie de sa maîtrise (nouvelle
+        terminologie).
+
+Fichiers : Players/playbook_mastery.csv (player_id, play, mastery, team) ; Teams/base_offense.csv (team, play).
+Une maîtrise progresse vers 100 : m += (100 - m) x taux.
+"""
+import json
+import os
+from collections import Counter, defaultdict
+
+import pandas as pd
+
+from FootballEngine import adapter, knowledge
+from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+from Game import modes
+from Game.core import write_save
+
+BASE_PATH = "Teams/base_offense.csv"
+OFF_PLAYS = list(RUN_PLAYS) + list(PASS_CONCEPTS)
+CAMP_MIN, CAMP_MAX = 4, 12                    # jeux de la base offense
+CAMP_RATE = 0.32                              # taux du training camp pour un joueur moyen, staff moyen, 8 jeux
+WEEK_RATE = 0.05                              # taux d'une semaine d'entraînement sur un jeu (6 jeux travaillés)
+SNAP_RATE = 0.006                             # taux d'un snap en match
+DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
+DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
+FOCUS_PLAYS = {                               # focus offensifs du coaches meeting -> jeux travaillés
+    "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak"),
+    "run_outside": ("outside_left", "outside_right", "counter_left", "counter_right"),
+    "pass_short": ("short", "slant", "hitch", "mesh", "screen"),
+    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood"),
+    "pass_deep": ("deep", "post", "verticals", "corner"),
+    "protection": ("pa_post", "pa_boot"),
+}
+
+
+def play_label(play):
+    return (RUN_PLAYS.get(play) or PASS_CONCEPTS.get(play)).name
+
+
+# ----------------------------------------------------------------------------- fichiers
+def load():
+    if not os.path.exists(knowledge.MASTERY_PATH):
+        return pd.DataFrame(columns=["player_id", "play", "mastery", "team"])
+    return pd.read_csv(knowledge.MASTERY_PATH, dtype={"player_id": str})
+
+
+def _write(df):
+    df = df[df["mastery"].notna()]
+    df.assign(mastery=df["mastery"].round(1)).sort_values(["player_id", "play"]).to_csv(knowledge.MASTERY_PATH, index=False)
+
+
+def load_base():
+    if not os.path.exists(BASE_PATH):
+        return {}
+    df = pd.read_csv(BASE_PATH)
+    return {t: list(g["play"]) for t, g in df.groupby("team", sort=False)}
+
+
+def _write_base(base):
+    pd.DataFrame([{"team": t, "play": p} for t, plays in base.items() for p in plays]).to_csv(BASE_PATH, index=False)
+
+
+def offense_players():
+    """Joueurs offensifs sous contrat : player_id, team, position, learning, exp (estimée depuis l'âge)."""
+    df = pd.read_csv("Rosters/full_roster.csv", usecols=lambda c: c in ("player_id", "Team", "position", "learning", "age", "name", "grade"))
+    df = df[df["position"].isin(knowledge.OFFENSE_POSITIONS)].copy()
+    df["player_id"] = df["player_id"].astype(str)
+    df["exp"] = (df["age"] - 22).clip(lower=0)
+    return df.rename(columns={"Team": "team"})
+
+
+def _teaching(team):
+    """Facteur du staff : 0,75 (mauvais pédagogues) à 1,25 (excellents) ; coordinateur offensif et coachs de poste offensifs."""
+    from FootballEngine import roster
+    try:
+        sheet = roster.load_team(team)
+    except KeyError:
+        return 1.0
+    vals = [sheet.oc.teaching] + [c.teaching for k, c in sheet.position_coaches.items() if k in ("QB", "RB", "WR", "TE", "OL")]
+    t = sum(vals) / len(vals)
+    return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
+
+
+class Book:
+    """Maîtrises en mémoire pendant une mise à jour : (player_id, jeu) -> maîtrise, avec la maîtrise par défaut des joueurs."""
+
+    def __init__(self, players):
+        df = load()
+        self.m = {(p, j): float(v) for p, j, v in zip(df["player_id"], df["play"], df["mastery"])}
+        self.team_of = {p: t for p, t in zip(df["player_id"], df["team"])} if len(df) else {}
+        self.players = players.set_index("player_id")
+
+    def default(self, pid):
+        r = self.players.loc[pid]
+        return knowledge.default_mastery(float(r["exp"]), float(r["learning"]))
+
+    def get(self, pid, play):
+        return self.m.get((pid, play), self.default(pid))
+
+    def learn(self, pid, play, rate):
+        m = self.get(pid, play)
+        self.m[(pid, play)] = min(100.0, m + (100.0 - m) * max(0.0, min(0.6, rate)))
+
+    def factor(self, pid):
+        return knowledge.learn_factor(float(self.players.loc[pid, "learning"]))
+
+    def save(self):
+        rows = [{"player_id": p, "play": j, "mastery": v, "team": self.players.loc[p, "team"] if p in self.players.index else self.team_of.get(p)}
+                for (p, j), v in self.m.items()]
+        _write(pd.DataFrame(rows, columns=["player_id", "play", "mastery", "team"]))
+
+
+def _change_of_team(book):
+    """Un joueur qui a changé d'équipe garde une partie de sa maîtrise (même concepts, autre terminologie)."""
+    moved = {p for p, t in book.team_of.items() if p in book.players.index and book.players.loc[p, "team"] != t}
+    for (p, j), v in list(book.m.items()):
+        if p in moved:
+            d = book.default(p)
+            book.m[(p, j)] = d + (v - d) * DECAY_NEW_TEAM
+    return moved
+
+
+# ----------------------------------------------------------------------------- training camp
+def ai_base_offense(team, n=10):
+    """Base offense d'une équipe IA selon son coordinateur : part de courses (run_pass) et profondeur des passes (pass_depth)."""
+    from FootballEngine import roster
+    try:
+        oc = roster.load_team(team).oc
+    except KeyError:
+        oc = None
+    run_pass = oc.run_pass if oc else 50.0
+    depth_pref = (oc.pass_depth if oc else 50.0) / 100.0
+    n_runs = max(3, min(5, round(n * (1.0 - run_pass / 100.0) * 0.7 + 1)))
+    runs = ["inside_center", "outside_right", "inside_left", "outside_left", "inside_right", "draw", "counter_left", "counter_right"][:n_runs]
+    depth_val = {"short": 0.0, "intermediate": 0.5, "deep": 1.0}
+    passes = sorted((c for c in PASS_CONCEPTS.values() if c.id != "screen"), key=lambda c: (abs(depth_val[c.depth] - depth_pref), c.id))
+    return runs + [c.id for c in passes[:n - n_runs]]
+
+
+def camp_view(save):
+    """Training camp de votre équipe (intersaison, avant le début de la saison)."""
+    team = save.get("team")
+    st = save.get("training_camp") or {}
+    if st.get("year") != save.get("year"):
+        st = {}
+    players = offense_players()
+    mine = players[players["team"] == team]
+    book = Book(players)
+    base = load_base().get(team) or ai_base_offense(team)
+    plays = st.get("plays") or base
+    roster_view = mine.sort_values(["position", "grade"], ascending=[True, False])
+    return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "min": CAMP_MIN, "max": CAMP_MAX,
+            "selected": plays, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
+            "plays": [{"id": p, "label": play_label(p), "kind": "run" if p in RUN_PLAYS else "pass",
+                       "mastery": round(sum(book.get(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS],
+            "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
+                         "mastery": round(sum(book.get(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
+
+
+def _camp_gain(book, pids, plays, teach):
+    dil_plays = min(1.0, 8.0 / max(1, len(plays))) ** 0.7
+    dil_players = min(1.25, (22.0 / max(10, len(pids))) ** 0.3)
+    for pid in pids:
+        rate = CAMP_RATE * book.factor(pid) * teach * dil_plays * dil_players
+        for play in plays:
+            book.learn(pid, play, rate)
+
+
+def run_camp(save, plays=None, player_ids=None):
+    """Lance le training camp de votre équipe (choix des jeux de la base offense et des joueurs qui les apprennent)."""
+    if save.get("phase") != "preseason":
+        raise ValueError("Le training camp a lieu en intersaison, avant le début de la saison.")
+    st = save.get("training_camp") or {}
+    if st.get("year") == save["year"] and st.get("done"):
+        raise ValueError("Le training camp de cette saison est déjà fait.")
+    team = save["team"]
+    plays = list(dict.fromkeys(plays or ai_base_offense(team)))
+    if not CAMP_MIN <= len(plays) <= CAMP_MAX:
+        raise ValueError(f"Choisissez entre {CAMP_MIN} et {CAMP_MAX} jeux pour la base offense.")
+    unknown = [p for p in plays if p not in RUN_PLAYS and p not in PASS_CONCEPTS]
+    if unknown:
+        raise ValueError(f"Jeu inconnu : {unknown[0]}")
+    players = offense_players()
+    mine = set(players.loc[players["team"] == team, "player_id"])
+    pids = [str(p) for p in (player_ids or mine) if str(p) in mine]
+    if not pids:
+        raise ValueError("Choisissez au moins un joueur.")
+    book = Book(players)
+    _change_of_team(book)
+    before = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
+    _camp_gain(book, pids, plays, _teaching(team))
+    after = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
+    book.save()
+    base = load_base()
+    base[team] = plays
+    _write_base(base)
+    result = [{"play": p, "label": play_label(p), "before": round(before[p], 1), "after": round(after[p], 1)} for p in plays]
+    save["training_camp"] = {"year": save["year"], "plays": plays, "players": pids, "done": True, "result": result}
+    write_save(save)
+    return camp_view(save)
+
+
+def ai_camps(save):
+    """Début de saison : les équipes IA font leur camp (et la vôtre aussi si vous ne l'avez pas fait, avec la base conseillée)."""
+    players = offense_players()
+    book = Book(players)
+    _change_of_team(book)
+    base = load_base()
+    st = save.get("training_camp") or {}
+    user_done = st.get("year") == save.get("year") and st.get("done")
+    for team, g in players.groupby("team"):
+        if team == save.get("team") and user_done:
+            continue
+        plays = ai_base_offense(team)
+        base[team] = plays
+        _camp_gain(book, list(g["player_id"]), plays, _teaching(team))
+    book.save()
+    _write_base(base)
+    if save.get("team") and not user_done:
+        save["training_camp"] = {"year": save["year"], "plays": base.get(save["team"], []), "done": True, "auto": True}
+
+
+# ----------------------------------------------------------------------------- semaine et matchs
+def user_week_plays(save):
+    """Jeux travaillés cette semaine par votre équipe : play calling sheet + focus offensifs du meeting (à défaut : la base offense)."""
+    team = save.get("team")
+    sheet = adapter.load_call_sheet(save["year"], team) if team else {}
+    plays = [e.get("play") for entries in (sheet or {}).values() for e in entries if e.get("play")]
+    for f in (save.get("gameplan") or {}).get("offense", []):
+        plays += list(FOCUS_PLAYS.get(f, ()))
+    plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
+    return plays or load_base().get(team, [])
+
+
+def _called(year, game_ids):
+    """Jeux appelés par chaque équipe dans les matchs de la semaine, et snaps de chaque joueur offensif par jeu."""
+    calls, snaps = defaultdict(Counter), defaultdict(Counter)
+    for gid in game_ids:
+        path = f"Games/{year}/GameLogs/{gid}_events.json"
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            events = json.load(f)
+        for e in events:
+            if e.get("type") not in ("run", "pass", "sack"):
+                continue
+            play = (e.get("offense_call") or {}).get("play")
+            if not play:
+                continue
+            calls[e["situation"]["offense"]][play] += 1
+            for pid in (e.get("on_field") or {}).get("offense", []):
+                snaps[str(pid)][play] += 1
+    return calls, snaps
+
+
+def week_update(save, week, game_ids=()):
+    """Après une semaine : entraînement (jeux du meeting / base offense) puis apprentissage par les snaps du match."""
+    players = offense_players()
+    if players.empty:
+        return
+    book = Book(players)
+    base = load_base()
+    calls, snaps = _called(save["year"], game_ids)
+    for team, g in players.groupby("team"):
+        if team == save.get("team") and modes.controls_coach(save):
+            plays = user_week_plays(save)
+        else:
+            top = [p for p, _ in calls.get(team, Counter()).most_common(4)]
+            plays = list(dict.fromkeys(base.get(team, []) + top))
+        if not plays:
+            continue
+        teach = _teaching(team)
+        dil = min(1.0, 6.0 / len(plays)) ** 0.7
+        for pid in g["player_id"]:
+            rate = WEEK_RATE * book.factor(pid) * teach * dil
+            for play in plays:
+                book.learn(pid, play, rate)
+    for pid, per_play in snaps.items():
+        if pid not in book.players.index:
+            continue
+        f = book.factor(pid)
+        for play, n in per_play.items():
+            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * f) ** n)
+    book.save()
+
+
+def offseason_decay():
+    """Intersaison : la maîtrise non entretenue se rapproche de la maîtrise par défaut."""
+    df = load()
+    if df.empty:
+        return
+    players = offense_players().set_index("player_id")
+    keep = df["player_id"].isin(players.index)
+    df = df[keep].copy()
+    d = df["player_id"].map(lambda p: knowledge.default_mastery(float(players.loc[p, "exp"]), float(players.loc[p, "learning"])))
+    df["mastery"] = d + (df["mastery"] - d) * DECAY_OFFSEASON
+    _write(df)
+
+
+def player_mastery(player_id):
+    """Maîtrise d'un joueur offensif sur chaque jeu (fiche joueur) ; None pour un joueur défensif / sans contrat."""
+    players = offense_players()
+    if str(player_id) not in set(players["player_id"]):
+        return None
+    book = Book(players)
+    pid = str(player_id)
+    base = load_base().get(players.set_index("player_id").loc[pid, "team"], [])
+    return [{"play": p, "label": play_label(p), "mastery": round(book.get(pid, p), 1), "base": p in base} for p in OFF_PLAYS]

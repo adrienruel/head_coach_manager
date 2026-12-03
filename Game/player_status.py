@@ -170,7 +170,6 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
             perf = 50 + 0.4 * (perf - 50)                    # petit rôle : performances peu lisibles
         if staff and starter:
             perf += coaching.form_bonus(staff.get(team), pos, z)
-            perf -= coaching.learning_penalty(staff.get(team), int(games[i]))
         perf = float(np.clip(perf, 0, 100))
         production[i] = (1 - PRODUCTION_ALPHA) * production[i] + PRODUCTION_ALPHA * perf
         games[i] += 1

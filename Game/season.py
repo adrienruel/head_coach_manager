@@ -183,6 +183,9 @@ def start_season(save, progress):
     if issues:
         raise ValueError("Effectif invalide : " + " ".join(issues))
     _prepare_season(save, progress)
+    from Game import playbook_learning
+    progress("Training camps : base offense de chaque équipe...")
+    playbook_learning.ai_camps(save)                              # IA (et votre équipe si vous n'avez pas fait votre camp)
     _init_season_status(save)
     _set_owner_objective(save)
     save.update(phase="season", week=0, regular_done=False)
@@ -316,6 +319,8 @@ def _after_week(save, week, rows, game_ids=()):
         write_flags({p: f for p, f in flags.items() if p not in healed})
     _ai_extensions(save, players, status, rng)
     _ai_poach(save, players, rng)
+    from Game import playbook_learning
+    playbook_learning.week_update(save, week, game_ids)              # entraînement sur les jeux du meeting + snaps du match
 
 
 def _ai_poach(save, players, rng):

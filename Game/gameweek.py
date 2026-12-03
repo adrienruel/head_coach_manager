@@ -168,7 +168,20 @@ def meeting(save):
                     "offense": off, "defense": dfn, "suggestions": _suggestions(report),
                     "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
                     "points": gameplan.FOCUS_POINTS}
+    out["practice"] = _practice(save)
     return out
+
+
+def _practice(save):
+    """Jeux travaillés cette semaine (play calling sheet + focus offensifs, à défaut la base offense) et maîtrise moyenne de votre attaque."""
+    from Game import playbook_learning as PL
+    plays = PL.user_week_plays(save)
+    if not plays:
+        return []
+    players = PL.offense_players()
+    mine = list(players.loc[players["team"] == save["team"], "player_id"])
+    book = PL.Book(players)
+    return [{"play": p, "label": PL.play_label(p), "mastery": round(sum(book.get(pid, p) for pid in mine) / max(1, len(mine)), 1)} for p in plays]
 
 
 def _compact(side):

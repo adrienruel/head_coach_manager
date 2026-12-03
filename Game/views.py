@@ -140,8 +140,10 @@ def player_detail(save, player_id):
     mine = totals[totals["player_id"] == player_id]
     if len(mine):
         line = game_stats.stat_line(mine.iloc[0])
+    from Game import playbook_learning
+    playbook = playbook_learning.player_mastery(player_id) if own else None          # maîtrise du playbook : vos joueurs seulement
     return {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
-            "stats": stats_view.player_log(player_id, save["year"])}
+            "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
 
 
 def release_player(save, player_id):

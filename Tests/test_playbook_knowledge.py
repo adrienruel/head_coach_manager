@@ -1,0 +1,208 @@
+"""Maîtrise du playbook (FootballEngine/knowledge.py, Game/playbook_learning.py) et attributs cachés consistency / clutch."""
+import json
+import os
+import random
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+import pandas as pd  # noqa: E402
+
+from FootballEngine import knowledge as KN, roster  # noqa: E402
+from FootballEngine.game import Game, simulate_game  # noqa: E402
+
+TEAMS = ("Patriots", "Chiefs")
+
+
+class Knowledge(unittest.TestCase):
+    def test_default_mastery_grows_with_experience_and_learning(self):
+        self.assertLess(KN.default_mastery(0, 70), KN.default_mastery(6, 70))
+        self.assertLess(KN.default_mastery(3, 55), KN.default_mastery(3, 95))
+        self.assertLessEqual(KN.default_mastery(20, 99), 74.0)
+
+    def test_execution_points_are_bounded_and_neutral_at_league_average(self):
+        self.assertEqual(KN.exec_points(KN.NEUTRAL), 0.0)
+        self.assertEqual(KN.exec_points(0), KN.EXEC_MIN)
+        self.assertEqual(KN.exec_points(100), KN.EXEC_MAX)
+        self.assertGreater(KN.learn_factor(95), KN.learn_factor(60))
+
+    def test_hidden_traits_are_stable_and_in_range(self):
+        a, b = KN.hidden_traits("123"), KN.hidden_traits("123")
+        self.assertEqual(a, b)
+        vals = [KN.hidden_traits(str(i)) for i in range(400)]
+        self.assertTrue(all(20 <= c <= 99 and 5 <= k <= 99 for c, k in vals))
+        self.assertGreater(len({v for v in vals}), 300)
+        self.assertEqual(KN.hidden_traits("123", {"123": (90.0, 10.0)}), (90.0, 10.0))
+
+    def test_inconsistent_players_vary_more_from_game_to_game(self):
+        rng = random.Random(1)
+        sd = lambda c: (sum(KN.day_form(c, rng) ** 2 for _ in range(3000)) / 3000) ** 0.5        # noqa: E731
+        self.assertGreater(sd(25), 2 * sd(95))
+
+    def test_clutch_only_in_close_late_games(self):
+        self.assertTrue(KN.is_clutch(4, False, -7))
+        self.assertTrue(KN.is_clutch(4, True, 0))
+        self.assertFalse(KN.is_clutch(3, False, 0))
+        self.assertFalse(KN.is_clutch(4, False, 14))
+        self.assertGreater(KN.clutch_points(90), 0)
+        self.assertLess(KN.clutch_points(10), 0)
+
+
+class InGame(unittest.TestCase):
+    def test_players_carry_traits_and_a_day_form(self):
+        g = Game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3)
+        qb = g.home.best("QB")
+        self.assertEqual((qb.consistency, qb.clutch), KN.hidden_traits(qb.id))
+        self.assertNotEqual(qb.day_form, 0.0)
+        g2 = Game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3)
+        self.assertEqual(g2.home.best("QB").day_form, qb.day_form)            # même graine, même forme du jour
+        self.assertEqual(roster.load_team("Patriots").best("QB").day_form, 0.0)   # le cache de la ligue n'est pas modifié
+
+    def test_play_adjustment_uses_mastery_and_resets_after_the_play(self):
+        g = Game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=4)
+        r = g.play()
+        snaps = [e for e in r.events if e.type in ("run", "pass", "sack")]
+        self.assertTrue(all("mastery" in e.offense_call for e in snaps))
+        self.assertTrue(all(p.play_adj == 0.0 for t in g.teams.values() for lst in t.players.values() for p in lst))
+
+    def test_a_team_that_masters_its_plays_moves_the_ball_better(self):
+        def yards(level):
+            tot = n = 0
+            for seed in range(30):
+                home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
+                for lst in home.players.values():
+                    for p in lst:
+                        p.mastery = {k: level for k in ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "short",
+                                                        "intermediate", "deep", "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post",
+                                                        "verticals", "corner", "pa_post", "pa_boot", "draw", "counter_left", "counter_right",
+                                                        "screen", "qb_sneak")}
+                r = simulate_game(home, away, seed=seed)
+                for lst in home.players.values():
+                    for p in lst:
+                        p.mastery = {}
+                for e in r.events:
+                    if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots":
+                        tot += e.yards
+                        n += 1
+            return tot / n
+        roster.clear_cache()
+        self.assertGreater(yards(98.0), yards(30.0))
+        roster.clear_cache()
+
+
+class Learning(unittest.TestCase):
+    """Apprentissage sur une petite ligue de 2 équipes, dans un dossier temporaire (jamais les fichiers du jeu)."""
+
+    def setUp(self):
+        self.old = os.getcwd()
+        self.tmp = tempfile.mkdtemp()
+        full = pd.read_csv("Rosters/full_roster.csv")
+        os.makedirs(os.path.join(self.tmp, "Rosters"))
+        os.makedirs(os.path.join(self.tmp, "Players"))
+        os.makedirs(os.path.join(self.tmp, "Teams"))
+        full[full["Team"].isin(TEAMS)].to_csv(os.path.join(self.tmp, "Rosters/full_roster.csv"), index=False)
+        os.chdir(self.tmp)
+        roster.clear_cache()
+        from Game import playbook_learning as PL
+        self.PL = PL
+        self._write = PL.write_save
+        PL.write_save = lambda s: None
+        self.save = {"year": 2030, "team": "Patriots", "phase": "preseason"}
+
+    def tearDown(self):
+        self.PL.write_save = self._write
+        os.chdir(self.old)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        roster.clear_cache()
+
+    def mastery(self, pid, play):
+        return self.PL.Book(self.PL.offense_players()).get(str(pid), play)
+
+    def test_camp_raises_mastery_of_the_base_offense_only(self):
+        players = self.PL.offense_players()
+        pid = players.loc[players["team"] == "Patriots", "player_id"].iloc[0]
+        before_base, before_other = self.mastery(pid, "slant"), self.mastery(pid, "verticals")
+        view = self.PL.run_camp(self.save, ["inside_center", "outside_left", "short", "slant", "curl", "pa_post"])
+        self.assertTrue(view["done"])
+        self.assertGreater(self.mastery(pid, "slant"), before_base + 3)
+        self.assertAlmostEqual(self.mastery(pid, "verticals"), before_other, places=3)
+        self.assertEqual(self.PL.load_base()["Patriots"][:2], ["inside_center", "outside_left"])
+        with self.assertRaises(ValueError):
+            self.PL.run_camp(self.save, ["short"] * 4)                    # déjà fait cette saison
+
+    def test_camp_rules(self):
+        with self.assertRaises(ValueError):
+            self.PL.run_camp(self.save, ["short", "slant"])               # trop peu de jeux
+        with self.assertRaises(ValueError):
+            self.PL.run_camp({**self.save, "phase": "season"}, ["short", "slant", "curl", "dig"])
+
+    def test_fast_learners_and_a_narrow_camp_learn_more(self):
+        players = self.PL.offense_players()
+        mine = players[players["team"] == "Patriots"].sort_values("learning")
+        slow, fast = str(mine["player_id"].iloc[0]), str(mine["player_id"].iloc[-1])
+        self.assertLess(mine["learning"].iloc[0], mine["learning"].iloc[-1])
+        b_slow, b_fast = self.mastery(slow, "curl"), self.mastery(fast, "curl")
+        book = self.PL.Book(players)
+        self.PL._camp_gain(book, [slow, fast], ["curl", "dig", "out", "flood"], 1.0)
+        gain_slow = (book.get(slow, "curl") - b_slow) / (100 - b_slow)
+        gain_fast = (book.get(fast, "curl") - b_fast) / (100 - b_fast)
+        self.assertGreater(gain_fast, gain_slow)
+        wide = self.PL.Book(players)
+        self.PL._camp_gain(wide, [slow, fast], self.PL.OFF_PLAYS[:12], 1.0)
+        self.assertGreater(book.get(fast, "curl"), wide.get(fast, "curl"))
+
+    def test_week_practice_and_match_snaps(self):
+        os.makedirs("Games/2030/GameLogs")
+        players = self.PL.offense_players()
+        pid = str(players.loc[players["team"] == "Patriots", "player_id"].iloc[0])
+        events = [{"type": "pass", "situation": {"offense": "Patriots"}, "offense_call": {"play": "verticals"},
+                   "on_field": {"offense": [pid]}}] * 10
+        with open("Games/2030/GameLogs/G1_events.json", "w", encoding="utf-8") as f:
+            json.dump(events, f)
+        self.PL._write_base({"Patriots": ["inside_center", "short", "slant", "curl"], "Chiefs": ["deep", "post", "draw", "out"]})
+        b_vert, b_base, b_other = self.mastery(pid, "verticals"), self.mastery(pid, "slant"), self.mastery(pid, "mesh")
+        self.PL.week_update({**self.save, "phase": "season", "mode": "gm_coach"}, 1, ["G1"])
+        self.assertGreater(self.mastery(pid, "verticals"), b_vert)          # snaps en match
+        self.assertGreater(self.mastery(pid, "slant"), b_base)              # base offense entretenue (pas de feuille)
+        self.assertAlmostEqual(self.mastery(pid, "mesh"), b_other, places=3)
+
+    def test_offseason_and_new_team_forget_part_of_the_playbook(self):
+        self.PL.run_camp(self.save, ["inside_center", "outside_left", "short", "slant"])
+        players = self.PL.offense_players()
+        pid = str(players.loc[players["team"] == "Patriots", "player_id"].iloc[0])
+        trained, d = self.mastery(pid, "slant"), self.PL.Book(players).default(pid)
+        self.PL.offseason_decay()
+        after = self.mastery(pid, "slant")
+        self.assertAlmostEqual(after - d, (trained - d) * self.PL.DECAY_OFFSEASON, places=1)
+        full = pd.read_csv("Rosters/full_roster.csv")
+        full.loc[full["player_id"].astype(str) == pid, "Team"] = "Chiefs"            # échangé
+        full.to_csv("Rosters/full_roster.csv", index=False)
+        book = self.PL.Book(self.PL.offense_players())
+        self.assertEqual(self.PL._change_of_team(book), {pid})
+        self.assertAlmostEqual(book.get(pid, "slant") - d, (after - d) * self.PL.DECAY_NEW_TEAM, places=1)
+
+    def test_ai_camps_cover_every_team_and_keep_the_user_camp(self):
+        self.PL.run_camp(self.save, ["inside_center", "outside_left", "short", "slant"])
+        self.PL.ai_camps(self.save)
+        base = self.PL.load_base()
+        self.assertEqual(set(base), set(TEAMS))
+        self.assertEqual(base["Patriots"], ["inside_center", "outside_left", "short", "slant"])
+        self.assertEqual(len(base["Chiefs"]), 10)
+        roster.clear_cache()
+        p = roster.load_team("Chiefs").best("QB")
+        self.assertTrue(p.mastery and all(KN.mastery_of(p, play) > KN.default_mastery(p.exp, p.a["learning"]) for play in base["Chiefs"]))
+
+    def test_player_sheet_lists_every_play(self):
+        players = self.PL.offense_players()
+        pid = players.loc[players["team"] == "Patriots", "player_id"].iloc[0]
+        rows = self.PL.player_mastery(pid)
+        self.assertEqual(len(rows), len(self.PL.OFF_PLAYS))
+        self.assertIsNone(self.PL.player_mastery("nobody"))
+
+
+if __name__ == "__main__":
+    unittest.main()

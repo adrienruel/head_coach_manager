@@ -39,7 +39,7 @@ GM_ROUTES = {"/api/prospect_scout", "/api/release", "/api/resign_option", "/api/
              "/api/trade_execute", "/api/block", "/api/swap_accept", "/api/offer_accept", "/api/roster_flag", "/api/extend",
              "/api/draft_pick", "/api/draft_auto", "/api/draft_offer", "/api/draft_proposal", "/api/draft_sim", "/api/draft_skip",
              "/api/draft_sim_rest", "/api/draft_finish"}
-COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/week_plan", "/api/meeting_focus", "/api/week_training", "/api/call_sheet_set", "/api/live_start", "/api/live_decide"}
+COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", "/api/week_plan", "/api/meeting_focus", "/api/week_training", "/api/call_sheet_set", "/api/live_start", "/api/live_decide"}
 
 
 def check_route(save, path):

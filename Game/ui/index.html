@@ -257,7 +257,7 @@ async function showPlayer(id){
     <p class="muted" style="font-size:12px">Valeurs estimées par vos scouts (elles peuvent différer de la réalité, surtout pour le mental).</p>
     ${d.eval?`<p><b>Note ${num(d.eval.grade)}</b> · potentiel <b>${num(d.eval.potential)}</b> · évaluation globale ${num(d.eval.final)} <span class="muted">(vue par vos scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Actuel ${a.value} · potentiel ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
-    ${statsBlock(d.stats)}`;
+    ${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
     $("#modal").style.display="flex";
   }catch(e){toast(e.message,true)}
 }
@@ -288,6 +288,41 @@ async function vStats(){
     ${view==="players"?`<select onchange="cache.statsTeam=this.value;vStats()"><option value="">Toutes les équipes</option>${d.team_names.map(t=>`<option ${t===cache.statsTeam?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <select onchange="cache.statsCat=this.value;vStats()">${cats.map(c=>`<option ${c===cat?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
     </div></div><div class="card">${body}</div>`;
+}
+
+/* ---------- Training camp (intersaison) : base offense et joueurs qui l'apprennent ---------- */
+let CAMP=null;
+async function campCard(){
+  const c=CAMP=await api("/api/training_camp");
+  if(c.done){
+    return `<div class="card"><h2 style="margin-top:0">Training camp</h2><p class="good">Base offense travaillée (${c.selected.length} jeux).</p>
+      ${c.result?`<table class="scores"><tr><th>Jeu</th><th class="num">Maîtrise avant</th><th class="num">Après</th></tr>${c.result.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}
+      <p class="muted">Pendant la saison, les jeux de votre play calling sheet et de vos focus offensifs du coaches meeting progressent chaque semaine, et un peu à chaque snap en match.</p></div>`;
+  }
+  window._camp={plays:new Set(c.selected),players:new Set(c.players_selected)};
+  const playBtn=p=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><input type="checkbox" ${window._camp.plays.has(p.id)?"checked":""} onchange="campToggle('plays','${p.id}',this.checked)"> ${esc(p.label)} <span class="muted" style="font-size:11px">${num(p.mastery,0)}</span></label>`;
+  return `<div class="card"><h2 style="margin-top:0">Training camp</h2>
+    <p class="muted">Choisissez entre ${c.min} et ${c.max} jeux : votre base offense. Les joueurs cochés les apprennent ; un joueur au <b>learning</b> élevé apprend plus vite,
+    et moins il y a de jeux et de joueurs, plus chacun progresse. Le chiffre gris = maîtrise moyenne actuelle de votre attaque (66 = moyenne de la ligue).
+    Sans camp, le staff choisit une base conseillée au début de la saison.</p>
+    <h3>Courses</h3><div>${c.plays.filter(p=>p.kind==="run").map(playBtn).join("")}</div>
+    <h3>Passes</h3><div>${c.plays.filter(p=>p.kind==="pass").map(playBtn).join("")}</div>
+    <h3>Joueurs <button class="btn" onclick="campAll(true)">Tous</button> <button class="btn" onclick="campAll(false)">Aucun</button></h3>
+    <div class="tablewrap" style="max-height:320px;overflow:auto"><table class="scores"><tr><th></th><th>Joueur</th><th>Poste</th><th class="num">Learning</th><th class="num">Maîtrise (base)</th></tr>
+    ${c.players.map(p=>`<tr><td><input type="checkbox" class="campP" data-id="${esc(p.player_id)}" ${window._camp.players.has(p.player_id)?"checked":""} onchange="campToggle('players','${esc(p.player_id)}',this.checked)"></td>
+      <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.learning}</td><td class="num">${num(p.mastery,1)}</td></tr>`).join("")}</table></div>
+    <p class="row"><button class="btn primary" onclick="runCamp()">Lancer le training camp</button> <span class="muted" id="campCount"></span></p></div>`;
+}
+function campToggle(kind,id,on){on?window._camp[kind].add(id):window._camp[kind].delete(id);const el=document.getElementById("campCount");if(el)el.textContent=`${window._camp.plays.size} jeux · ${window._camp.players.size} joueurs`}
+function campAll(on){document.querySelectorAll(".campP").forEach(b=>{b.checked=on;campToggle("players",b.dataset.id,on)})}
+async function runCamp(){
+  try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp terminé");vSeason()}catch(e){toast(e.message,true)}
+}
+function playbookBlock(pb){
+  if(!pb)return "";
+  const rows=[...pb].sort((a,b)=>(b.base-a.base)||(b.mastery-a.mastery));
+  return `<h3 style="margin:14px 0 4px">Playbook <span class="muted" style="font-size:12px;font-weight:400">maîtrise de chaque jeu (★ base offense ; 66 = moyenne de la ligue)</span></h3>
+    ${rows.map(r=>`<div class="bar"><span class="l">${r.base?"★ ":""}${esc(r.label)}</span><div class="t"><i class="cur" style="width:${r.mastery}%"></i></div><b style="width:34px;text-align:right">${Math.round(r.mastery)}</b></div>`).join("")}`;
 }
 
 /* ---------- Coaches meeting (lundi) ---------- */
@@ -322,6 +357,8 @@ function meetingCard(m,withActions=true){
     ${m.can_coach?"":`<p class="muted">Mode GM : le staff IA choisit le plan de match.</p>`}
     <div class="grid2"><div><b>Attaque</b><div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b><div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Conseils d'après le scouting :</p><ul>${sug}</ul>`:""}
+    ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Jeux travaillés cette semaine (play calling sheet + focus offensifs ; maîtrise moyenne de votre attaque) :</p>
+      <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;
 }
 const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Jouer le match en direct</button>`:""}
@@ -1271,7 +1308,8 @@ async function vSeasonBody(){
       ${c.issues.length?`<p class="bad">${c.issues.map(esc).join("<br>")}</p><button class="btn" onclick="autoFix().then(vSeason)">Corriger automatiquement</button> <button class="btn" onclick="go('roster')">Gérer l'effectif</button>`:`<p class="good">Votre effectif est valide (${c.size} joueurs).</p>`}
       <p class="row"><button class="btn primary" ${c.issues.length?"disabled":""} onclick="startSeason()">Commencer la saison (semaine par semaine)</button>
       <button class="btn" ${c.issues.length?"disabled":""} onclick="simSeason()">Tout simuler (saison + playoffs)</button></p>
-      <p class="muted">Le début de saison prépare les effectifs des autres équipes et le calendrier. Une semaine = 16 matchs ; la saison complète prend environ 2 minutes.</p></div>`;
+      <p class="muted">Le début de saison prépare les effectifs des autres équipes et le calendrier. Une semaine = 16 matchs ; la saison complète prend environ 2 minutes.</p></div>`
+      +await campCard();
     return;
   }
   if(S.phase==="season"){

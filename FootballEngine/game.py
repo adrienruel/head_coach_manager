@@ -8,6 +8,7 @@ from typing import Dict, List, Optional
 
 from FootballEngine import ai as ai_mod
 from FootballEngine import gameplan as GP
+from FootballEngine import knowledge as KN
 from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
 from FootballEngine import resolve as R
@@ -56,6 +57,11 @@ class Game:
         self.teams = {home.name: home, away.name: away}
         self.home, self.away = home, away
         self.rng = random.Random(seed)
+        form_rng = random.Random(f"day-form-{seed}") if seed is not None else random.Random()     # à part : ne décale pas le tirage du match
+        for t in (home, away):                                       # forme du jour : un joueur irrégulier (consistency basse) varie plus
+            for lst in t.players.values():
+                for p in lst:
+                    p.day_form = KN.day_form(p.consistency, form_rng)
         self.playoff = playoff
         self.score = {home.name: 0, away.name: 0}
         self.quarter, self.clock = 1, 900
@@ -240,11 +246,14 @@ class Game:
                        defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press})
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
+        ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s)
         if call.kind == "run":
             self._run(ev, off, dfn, RUN_PLAYS[call.play], cov, dcall, off_t, def_t)
         else:
             self._pass(ev, off, dfn, PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         self._emit(ev, before)
+        for p in off.everyone() + dfn.everyone():
+            p.play_adj = 0.0
         self._after_snap({off_t.name: off.everyone(), def_t.name: dfn.everyone()})
         self._consider_timeouts(ev, off_t.name, def_t.name)
         td_team, self._pending_td = self._pending_td, None
@@ -253,6 +262,22 @@ class Game:
             self._kickoff_pending, self._kicking_team = True, td_team
         elif self._pending_kick_by:
             self._kickoff_pending, self._kicking_team, self._pending_kick_by = True, self._pending_kick_by, None
+
+    def _play_adjust(self, off, dfn, play: str, s) -> float:
+        """
+        Points de l'action pour chaque joueur sur le terrain : maîtrise du jeu appelé (attaque) et clutch dans une fin de match serrée
+        (les deux côtés). Retourne la maîtrise moyenne de l'attaque pour ce jeu (affichée dans l'événement).
+        """
+        clutch = KN.is_clutch(s.quarter, self.overtime, s.diff)
+        total = 0.0
+        players = off.everyone()
+        for p in players:
+            m = KN.mastery_of(p, play)
+            total += m
+            p.play_adj = KN.exec_points(m) + (KN.clutch_points(p.clutch) if clutch else 0.0)
+        for p in dfn.everyone():
+            p.play_adj = KN.clutch_points(p.clutch) if clutch else 0.0
+        return round(total / max(1, len(players)), 1)
 
     def _consider_timeouts(self, ev, offense: str, defense: str):
         """Après une action qui a fait tourner l'horloge, la défense puis l'attaque peuvent appeler un temps mort (IA ou contrôleur)."""

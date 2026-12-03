@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import gameweek, live_match, prospect_scouting, stats_view, week_days
+from Game import gameweek, live_match, playbook_learning, prospect_scouting, stats_view, week_days
 
 from Game import engine
 
@@ -74,6 +74,7 @@ GET = {
     "/api/week_days": lambda s, q: week_days.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
+    "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
     "/api/replay": lambda s, q: live_match.replay(s, (q.get("game_id") or [None])[0]),
     "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None, (q.get("down") or [None])[0] or None,
                                                    (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None),
@@ -244,6 +245,7 @@ POST = {
     "/api/call_sheet_set": lambda s, b: week_days.set_sheet(s, b.get("sheet") or {}),
     "/api/meeting_focus": lambda s, b: gameweek.set_focus(s, b.get("offense", []), b.get("defense", [])),
     "/api/live_start": lambda s, b: live_match.start(s),
+    "/api/training_camp_run": lambda s, b: playbook_learning.run_camp(s, b.get("plays"), b.get("players")),
     "/api/live_decide": lambda s, b: live_match.decide(s, b),
     "/api/live_close": lambda s, b: live_match.close(s),
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),

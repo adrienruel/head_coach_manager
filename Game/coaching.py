@@ -60,7 +60,10 @@ CHEMISTRY_POINTS = 1.2
 
 
 def learning_penalty(profile, games_played):
-    """Points de forme perdus en début de saison tant que le playbook n'est pas appris ; un staff au teaching élevé l'apprend plus vite."""
+    """
+    Points de forme perdus en début de saison tant que le playbook n'est pas appris ; un staff au teaching élevé l'apprend plus vite.
+    Plus appliqué à la forme : l'apprentissage du playbook est désormais modélisé joueur par joueur (Game/playbook_learning.py).
+    """
     if not profile or games_played >= LEARNING_GAMES:
         return 0.0
     teaching = float(np.clip(profile.get("teaching", MEAN) / 100.0, 0.0, 1.0))
