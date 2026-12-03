@@ -48,8 +48,9 @@
      attaque, l'alignement des deux équipes est affiché (plays2d.presnap_look, sans aucun tirage : regarder ne change rien), avec une lecture
      (safeties profonds, joueurs dans la boîte) ; on garde le jeu ou on change à la ligne (audible : même personnel et même formation,
      PlayEvent.offense_call["audible"] = jeu d'origine). Fonctionne aussi avec le moteur abstrait (la géométrie sert seulement à montrer).
-  4. la maîtrise du playbook (Game/playbook_learning.py) s'applique aussi en 2D ; une maîtrise basse pourrait aussi se voir dans l'espace
-     (routes moins précises, mauvais bloc) plutôt qu'en points d'attributs seulement.
+  4. fait pour les receveurs : un jeu mal su (maîtrise < 58, rookie ou jeu hors de la base offense) se voit dans l'espace, route coupée
+     trop court (jusqu'à -15 %) et départ en retard (jusqu'à +0,25 s), en plus des points d'attributs (plays2d._unlearned, T2.UNLEARNED_*).
+     Effet nul sur la moyenne de la ligue (400 matchs : 18,5 points / équipe). Reste : mauvais bloc / mauvaise assignation des OL.
 
 ## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)
 - Matchups individuels : chaque rusher affronte son bloqueur (pression si un duel est perdu à temps, sack crédité au rusher vainqueur, RB / TE

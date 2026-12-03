@@ -22,6 +22,7 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import geometry as G
+from FootballEngine import knowledge as KN
 from FootballEngine import resolve as R
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
                                      defense_tag_points, offense_tag_points)
@@ -91,6 +92,9 @@ class T2:
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     PA_EXTRA = 0.05
     SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
+    UNLEARNED_FROM = 58.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue 66, rookie 48-56)
+    UNLEARNED_DEPTH = 0.005                  # ... profondeur perdue par point de maîtrise manquant
+    UNLEARNED_DELAY = 0.008                  # ... et retard au départ (s) par point
     PA_DL_BITE = 0.45                        # la ligne défensive joue la course pendant la fausse remise
     MAX_T = 12.0
 
@@ -105,6 +109,21 @@ def _rushers(dfn, blitz: Optional[Blitz]):
         pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
         rushers += pool[:blitz.extra_rushers]
     return rushers
+
+
+def _unlearned(p, play_id: str) -> Tuple[float, float]:
+    """
+    Maîtrise du jeu visible dans l'espace (en plus des points d'attributs) : un jeu mal su (sous T2.UNLEARNED_FROM, typiquement un rookie ou
+    un joueur qui arrive sur un jeu hors de la base offense), le receveur coupe sa route un peu trop court et part avec un temps de retard
+    (jusqu'à -15 % de profondeur et +0,25 s). Aucun tirage.
+    Retourne (facteur de profondeur, retard au départ en secondes).
+    """
+    if p is None:
+        return 1.0, 0.0
+    gap = T2.UNLEARNED_FROM - KN.mastery_of(p, play_id)
+    if gap <= 0:
+        return 1.0, 0.0
+    return 1.0 - min(0.15, gap * T2.UNLEARNED_DEPTH), min(0.25, gap * T2.UNLEARNED_DELAY)
 
 
 def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID) -> dict:
@@ -775,12 +794,15 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and not b.side:
                 side = -G.BOOT_SIDE if pa else (1 if rng.random() < 0.5 else -1)
             pts, settle = G.route_points(name, b.x, b.y, side)
+            short, late = _unlearned(b.p, concept.id) if name != "block" else (1.0, 0.0)
+            if short < 1.0:                                       # jeu mal su : route coupée trop court, départ hésitant
+                pts = [(b.x + (x - b.x) * short, y) for x, y in pts]
             b.route, b.settle, b.wp = pts, settle, 0
             b.state = "block" if name == "block" else "route"
             b.info["route"] = name
-            b.info["release"] = 0.0
+            b.info["release"] = late
             if b.group == "RB" and name != "block":
-                b.info["release"] = 0.95 if pa else 0.8           # vérifie la protection (ou fait la fausse course) avant de sortir
+                b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
     ol = [b for b in w.off if b.group == "OL"]
     rush_b = [d for d in w.dfn if d.job and d.job.kind == "rush"]

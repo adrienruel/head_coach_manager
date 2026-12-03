@@ -220,6 +220,31 @@ class GameIn2D(unittest.TestCase):
             simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1, engine="3d")
 
 
+class UnlearnedPlays(unittest.TestCase):
+    def test_a_badly_known_play_shows_on_the_field(self):
+        a, b, off, dfn = units(def_id="nickel", kind="pass")
+        wr = off.wrs[0]
+        wr.mastery = dict(wr.mastery or {}, dig=30.0)
+        short, late = plays2d._unlearned(wr, "dig")
+        self.assertLess(short, 1.0)
+        self.assertGreater(late, 0.1)
+        wr.mastery["dig"] = 90.0
+        self.assertEqual(plays2d._unlearned(wr, "dig"), (1.0, 0.0))
+
+    def test_the_receiver_is_late_in_the_trace(self):
+        def x_at(m, t=1.0):
+            a, b, off, dfn = units(def_id="nickel", kind="pass")
+            for p in off.wrs + off.tes + off.rbs:
+                p.mastery = {"deep": m}
+            res = plays2d.pass_2d(off, dfn, PB.PASS_CONCEPTS["deep"], PB.COVERAGES["cover_3"], PB.BLITZES["none"], None, (None, None), 70, 70,
+                                  random.Random(3), 70, formation="shotgun")
+            tr = res.trace
+            k = next(i for i, p in enumerate(tr["players"]) if p["group"] == "WR")
+            f = int(t / tr["dt"])
+            return tr["frames"][f][2 * k] - tr["frames"][0][2 * k]
+        self.assertLess(x_at(25.0), x_at(80.0))
+
+
 class TeamColors(unittest.TestCase):
     def test_team_info_holds_the_colors(self):
         colors = roster.team_colors()
