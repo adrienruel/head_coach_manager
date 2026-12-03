@@ -6,8 +6,8 @@
   (RunResult / PassResult, mêmes stats, mêmes PlayEvent) + PlayEvent.trace (positions par pas de 0,1 s, en décimètres) que la simulation ne relit
   jamais (même graine = même résultat avec ou sans trace). Le ballon est replacé entre les hash marks d'une action à l'autre.
 - Joués en 2D : toutes les courses (inside / outside gauche, centre, droite, draw, counter avec guard qui tire, QB sneak) et toutes les passes
-  (courte / intermédiaire / longue, slant, mesh, hitch, curl, dig, out, flood, post, verticals, corner, play action post et bootleg)
-  SAUF l'écran ; équipes spéciales toujours abstraites.
+  (courte / intermédiaire / longue, slant, mesh, hitch, curl, dig, out, flood, post, verticals, corner, play action post et bootleg, écran :
+  RB derrière la ligne ou bulle d'un receveur, OL qui lâchent leurs blocs pour sortir devant) ; équipes spéciales toujours abstraites.
 - Fichiers : geometry.py (repère, alignements off/déf par personnel / formation / couverture, missions rush / man / zone, routes, routes de
   chaque concept, landmarks des zones), sim2d.py (corps, vitesse / accélération dérivées des attributs, steering avec freinage aux cassures,
   poursuite, contact continu, trace ; bac à sable : python -m FootballEngine.sim2d Patriots Chiefs), plays2d.py (les jeux ; constantes dans T2),
@@ -24,9 +24,11 @@
   calibrate_runs (T2.CONCEPT_ADJ / T2.RUN_ADJ : points de contexte par jeu pour que chaque jeu ait le rendement du moteur abstrait, l'espace
   gardant les écarts selon la couverture / le front). À relancer après tout changement de géométrie ou de constantes.
   Résultat (400 matchs, mêmes graines, jeux joués en 2D) :
-      points / équipe 17,9 (abstrait 19,1) ; actions / équipe 62,5 (65,2 ; NFL 63)
-      courses : 3,94 yd (4,06), stuff 21,6 % (22,1 %), 10+ 8,8 % (6,3 %)
-      passes : réussite 56,6 % (56,8 %), yards / tentative 6,7 (6,5), INT 3,2 % (3,7 %), sacks 5,8 % (7,3 %), yards / dropback 5,3 (5,3)
+      points / équipe 18,4 (abstrait 19,4) ; actions / équipe 64,0 (65,0 ; NFL 63)
+      courses : 3,90 yd (3,99), stuff 21,6 % (21,8 %), 10+ 8,8 % (6,2 %)
+      passes : réussite 65,2 % (63,4 %), yards / tentative 6,3 (6,2), INT 2,3 % (3,2 %), sacks 5,5 % (6,4 %), yards / dropback 5,15 (5,14)
+  Horloge : les courses 2D finissent encore rarement près de la touche ; une part de 9 % de sorties est tirée au sort en plus
+  (Game._out_of_bounds, spatial_floor) pour garder le bon nombre d'actions. Passes complétées : sorties en touche réelles (~15 %).
   Sensibilité (python -m FootballEngine.compare2d sens) : toutes les directions sont bonnes (QB, WR/TE, OL, DL, DB, RB) ; le RB pèse plus
   qu'en abstrait, l'OL moins sur la course, les DB plus sur la passe.
 - Couleurs des équipes : colonnes PrimaryColor / SecondaryColor de Teams/team_info.csv (roster.team_colors) ; le replay habille chaque
@@ -37,10 +39,13 @@
   (Games/<année>/GameLogs/<id>_replay.json.gz, jamais dans les presets) et relu par /api/replay?game_id=.
 - Performance : ~0,15 s par match complet en Python pur (budget 2D-B : < 3 s).
 - Reste à faire (ordre conseillé) :
-  1. écran en 2D (bloqueurs devant le RB derrière la ligne) ; équipes spéciales et retours (2D-C 5) ; pénalités spatiales (2D-C 6) ;
-  2. calibrage : queue des courses (10+), sacks un peu bas, points -6 % (moins d'actions : peu de courses finissent en touche), poids OL / RB ;
-  3. interface : bouton « revoir en 2D » dans la revue de match du coaches meeting et sur les points marquants ; purge des replays
-     des anciennes saisons ; mode pré-snap (alignement de la défense visible avant l'appel).
+  1. équipes spéciales et retours (2D-C 5) ; pénalités spatiales (2D-C 6) ;
+  2. calibrage : queue des courses (10+ : +40 %, la recherche automatique sur EVADE / DB_REACT / DIVE_R / MISS_STUN ne trouve pas mieux :
+     c'est structurel, pursuit en terrain ouvert), INT un peu basses, courses outside qui restent loin de la touche, poids OL / RB ;
+  3. interface : « revoir en 2D » sur les points marquants ; purge des replays des anciennes saisons ; mode pré-snap (alignement de la
+     défense visible avant l'appel). Fait : bouton « Revoir en 2D » dans la revue du dernier match du coaches meeting.
+  4. la maîtrise du playbook (Game/playbook_learning.py) s'applique aussi en 2D ; une maîtrise basse pourrait aussi se voir dans l'espace
+     (routes moins précises, mauvais bloc) plutôt qu'en points d'attributs seulement.
 
 ## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)
 - Matchups individuels : chaque rusher affronte son bloqueur (pression si un duel est perdu à temps, sack crédité au rusher vainqueur, RB / TE

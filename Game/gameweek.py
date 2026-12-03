@@ -74,7 +74,8 @@ def _playoff_review(save):
     home = r["Home"] == team
     pf, pa = int(r["Home_Score"] if home else r["Away_Score"]), int(r["Away_Score"] if home else r["Home_Score"])
     opp = r["Away"] if home else r["Home"]
-    out = {"week": label, "opponent": opp, "at_home": bool(home), "for": pf, "against": pa, "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None}
+    out = {"week": label, "opponent": opp, "at_home": bool(home), "for": pf, "against": pa, "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None,
+           "game_id": str(gid), "replay": os.path.exists(adapter.replay_path(year, gid))}
     path = f"Games/{year}/GameLogs/{gid}_events.json"
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -102,7 +103,8 @@ def _last_game_review(save):
     pf, pa = int(g["Home_Score"] if home else g["Away_Score"]), int(g["Away_Score"] if home else g["Home_Score"])
     opp = g["Away"] if home else g["Home"]
     out = {"week": int(g["Week"]), "opponent": opp, "at_home": bool(home), "for": pf, "against": pa,
-           "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None}
+           "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None,
+           "game_id": str(g["GameId"]), "replay": os.path.exists(adapter.replay_path(year, g["GameId"]))}
     events_path = f"Games/{year}/GameLogs/{g['GameId']}_events.json"
     if os.path.exists(events_path):
         with open(events_path, encoding="utf-8") as f:

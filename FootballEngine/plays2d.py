@@ -29,7 +29,7 @@ from FootballEngine.sim2d import CONTACT, DT, Body, Recorder, closest_approach, 
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
                           "counter_right", "qb_sneak"})
-PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot",
+PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot", "screen",
                               "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner"})
 
 
@@ -59,7 +59,7 @@ class T2:
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.17, 8.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.21, 8.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 3.2                            # un rusher libre à moins de 3,2 yards : le QB est sous pression
@@ -80,16 +80,17 @@ class T2:
     INT_SHARE = 0.32
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.2
-    SIDELINE = 3.0                           # à moins de 3 yards de la touche, un porteur rattrapé sort du terrain
+    SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
-    CONCEPT_ADJ: Dict[str, float] = {"short": -7.7, "intermediate": 3.5, "deep": -4.9, "pa_post": 3.0, "pa_boot": -7.7, "slant": -5.4,
-                                     "mesh": -21.3, "hitch": -4.5, "curl": 7.3, "dig": 6.3, "out": 15.7, "flood": 10.1, "post": -4.5,
-                                     "verticals": -11.0, "corner": -13.4}
+    CONCEPT_ADJ: Dict[str, float] = {"short": -6.8, "intermediate": 6.8, "deep": -6.8, "pa_post": 4.1, "pa_boot": -5.7, "slant": -4.1,
+                                     "mesh": -17.8, "hitch": -1.4, "curl": 10.1, "dig": 7.4, "out": 17.2, "flood": 11.8, "post": 5.2,
+                                     "verticals": -7.9, "corner": -3.6, "screen": 11.8}
     RUN_ADJ: Dict[str, float] = {"inside_left": 4.3, "inside_center": -3.2, "inside_right": -1.3, "outside_left": -1.3, "outside_right": -1.3,
                                  "draw": 5.2, "counter_left": 1.5, "counter_right": 0.5, "qb_sneak": 29.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     PA_EXTRA = 0.05
+    SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
     PA_DL_BITE = 0.45                        # la ligne défensive joue la course pendant la fausse remise
     MAX_T = 12.0
 
@@ -132,6 +133,7 @@ class World:
         self.rest = (los, ball_y)              # où le ballon est posé quand personne ne le tient (après une passe incomplète)
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
+        self.flags_screen = False
 
     def body(self, p) -> Optional[Body]:
         return self.by.get(id(p)) if p is not None else None
@@ -353,14 +355,14 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
     return None, "timeout"
 
 
-def _escort(w: World, o: Body, c: Body):
+def _escort(w: World, o: Body, c: Body, skip=()):
     """Bloqueur sans adversaire : va bloquer le défenseur libre le plus menaçant près du porteur."""
     if o.group in ("QB",) or o.stun > 0:
         o.hold(0.6)
         return
     threat, best = None, 9.0
     for d in w.dfn:
-        if d.pair is not None or d.state == "down":
+        if d.pair is not None or d.state == "down" or d in skip:
             continue
         dd = d.dist(c)
         if dd < best and o.dist(d) < 6.0:
@@ -383,17 +385,19 @@ def _shed_value(d: Body, inside: bool) -> float:
     return p.mix(block_shedding=.5, strength=.3, tackle=.2) if inside else p.mix(block_shedding=.4, tackle=.25, speed=.35)
 
 
-def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True):
+def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True, states=None, skip=()):
     """Engagements : un bloqueur au contact de sa cible (ou d'un défenseur libre qui passe devant lui) commence un duel."""
     for o in w.off:
         if o.pair is not None or o.group in ("QB",) or o is carrier or o.stun > 0 or o.state in ("route", "carrier"):
+            continue
+        if states is not None and o.state not in states:
             continue
         tgt = o.info.get("target")
         cands = [tgt] if tgt is not None else []
         cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1]
         beaten = o.info.get("beaten")
         for d in cands:
-            if d is None or d.state == "down" or d.dist(o) > 1.35:
+            if d is None or d.state == "down" or d.dist(o) > 1.35 or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
                 continue
@@ -834,6 +838,21 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         max_reads = min(max_reads, 2)
     order = [t for t in R._targets(off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
+    screen = concept.id == "screen"
+    screen_b = None
+    if screen:                                               # écran : un seul receveur (RB, sinon bulle d'un receveur), les OL lâchent leurs blocs
+        first = next((t for t in R._targets(off, concept, rng) if w.body(t) is not None), None) or (off.rbs or off.wrs)[0]
+        screen_b = w.body(first)
+        side = screen_b.side or (1 if screen_b.y >= ball_y else -1)
+        name = "rb_screen" if screen_b.group == "RB" else "bubble"
+        screen_b.route, screen_b.settle = G.route_points(name, screen_b.x, screen_b.y, side)
+        screen_b.wp, screen_b.state, screen_b.info["release"], screen_b.info["check"] = 0, "route", 0.35, False
+        screen_b.info["route"] = name
+        order = [first]
+        drop_time = 1.15
+        for b in w.off:
+            if b.group == "WR" and b is not screen_b and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
+                b.state, b.info["screen_from"] = "screen", 0.4
     vb = _ball_speed(qbp, depth)
     acc_mix = qbp.mix(accuracy=.5, arm_talent=.4, awareness=.1) if depth == "deep" else qbp.mix(accuracy=.75, awareness=.1, arm_talent=.15)
     pressured = False
@@ -878,8 +897,20 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 if pa and b is rb_main and t < fake_until:
                     continue
                 _route_step(b, t)
+            elif b.state == "screen":
+                if t >= b.info.get("screen_from", 0.0):
+                    _escort(w, b, screen_b, skip=rush_b)              # les rushers sont laissés passer : on bloque devant l'écran
+                else:
+                    b.hold(0.5)
             elif b.group == "OL" or b.state == "block":
                 _pass_block_move(w, b, qb, los)
+        if screen and t >= T2.SCREEN_RELEASE and not w.flags_screen:      # les OL laissent passer les rushers et sortent bloquer devant
+            w.flags_screen = True
+            for o in ol:
+                if o.pair is not None:
+                    w.release(o.pair, "d", (qb.x, qb.y))
+                o.state, o.stun, o.info["screen_from"] = "screen", 0.0, t + 0.2
+                o.info.pop("beaten", None)
         # défense
         for d in w.dfn:
             if d.pair is not None:
@@ -887,6 +918,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             _cover_step(w, d, qb, t, los)
         _update_pairs(w, (qb.x, qb.y), None, ball_y)
         _new_pass_blocks(w, common)
+        if screen:                                           # les bloqueurs de l'écran ne reprennent pas les rushers laissés passer
+            _new_blocks(w, screen_b, "run", 0.0, False, states=("screen",), skip=rush_b)
         for b in w.off:
             if b.state == "route":
                 b.hist.append((b.x, b.y))
@@ -913,7 +946,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             r = w.body(order[i_read])
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0))
             perceived = win + rng.gauss(0.0, noise_sd)
-            thr = T2.THR_BASE - T2.THR_ACC * (qbp["accuracy"] - 80.0) - T2.THR_STEP * i_read
+            thr = T2.THR_BASE - T2.THR_ACC * (qbp["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
             reads.append({"read": i_read + 1, "target": r.p.id, "name": r.p.name, "position": r.p.position, "open": round(perceived, 1)})
             if best is None or perceived > best[0]:
                 best = (perceived, r, win, px, py, T, d_near, i_read)

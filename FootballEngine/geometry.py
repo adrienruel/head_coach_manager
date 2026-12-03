@@ -243,6 +243,8 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "drag": (((2.0, 2.0), (4.5, 16.0), (5.0, 32.0)), False),
     "deep_cross": (((10.0, 0.0), (16.0, 14.0), (18.0, 30.0)), False),
     "slant": (((1.5, 0.0), (6.0, 5.0), (12.0, 11.0)), False),
+    "rb_screen": (((-0.3, -3.5), (0.3, -7.0)), True),     # derrière la ligne, vers l'extérieur : le ballon arrive avec les OL devant
+    "bubble": (((-1.5, -2.0), (-0.8, -5.0)), True),
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -274,6 +276,7 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                   "RB": "checkdown", "FB": "block"},
     "corner": {"X": "corner", "Z": "corner", "SL": "flat", "SR": "flat", "SL2": "corner", "Y": "seam", "Y2": "flat", "H": "flat",
                "RB": "checkdown", "FB": "block"},
+    "screen": {"X": "go", "Z": "go", "SL": "go", "SR": "go", "SL2": "go", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "rb_screen", "FB": "flat"},
     "pa_post": {"X": "post", "Z": "deep_cross", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                 "RB": "flat", "FB": "block"},
     "pa_boot": {"X": "out", "Z": "post", "SL": "corner", "SR": "dig", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "drag",
@@ -294,4 +297,4 @@ def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple
 def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
     """Point visé à la ligne (y) et largeur du couloir pour une course (gauche = y croissants)."""
     return {"inside_left": (ball_y + 2.6, 1.6), "inside_center": (ball_y, 1.4), "inside_right": (ball_y - 2.6, 1.6),
-            "outside_left": (ball_y + 8.5, 2.5), "outside_right": (ball_y - 8.5, 2.5)}.get(play_id, (ball_y, 1.5))
+            "outside_left": (ball_y + 11.5, 2.5), "outside_right": (ball_y - 11.5, 2.5)}.get(play_id, (ball_y, 1.5))

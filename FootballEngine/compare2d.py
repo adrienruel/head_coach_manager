@@ -313,7 +313,7 @@ def tune(knobs, n=250, seed=11, rounds=2, plays=TUNE_PLAYS):
 
 
 CALIBRATED_CONCEPTS = ("short", "intermediate", "deep", "pa_post", "pa_boot", "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post",
-                       "verticals", "corner")
+                       "verticals", "corner", "screen")
 
 
 def calibrate_concepts(n=500, seed=11, concepts=CALIBRATED_CONCEPTS, lo=-30.0, hi=30.0, iters=7):

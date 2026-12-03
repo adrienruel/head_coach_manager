@@ -333,7 +333,8 @@ function meetingCard(m,withActions=true){
   let review=`<p class="muted">Aucun match joué pour l'instant.</p>`;
   if(r){
     const d=r.detail, me=S.team, ts=d?d.teams[me]:null, os=d?d.teams[r.opponent]:null;
-    review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Victoire":r.result==="L"?"Défaite":"Nul"} ${r.for}-${r.against}</b> ${r.at_home?"contre":"à"} ${esc(r.opponent)} (semaine ${r.week})</p>
+    review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Victoire":r.result==="L"?"Défaite":"Nul"} ${r.for}-${r.against}</b> ${r.at_home?"contre":"à"} ${esc(r.opponent)} (semaine ${r.week})
+      ${r.replay?` <button class="btn" onclick="openFullReplay('${esc(r.game_id)}')">▶ Revoir en 2D</button>`:""}</p>
       ${d?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(r.opponent)}</th></tr>
         ${stat("Yards",ts.yards,os.yards)}${stat("Yards à la passe",ts.pass_yards,os.pass_yards)}${stat("Yards à la course",ts.rush_yards,os.rush_yards)}
         ${stat("1ers essais",ts.first_downs,os.first_downs)}${stat("3e essai",ts.third_down,os.third_down)}${stat("Sacks subis",ts.sacks_taken,os.sacks_taken)}

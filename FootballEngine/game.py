@@ -375,7 +375,7 @@ class Game:
             return
         if res.tackler and not td:
             self._bump(res.tackler, def_t.name, tackles=1, tfl=int(yards < 0))
-        self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35), off_t)
+        self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35, spatial_floor=0.09), off_t)
 
     # --- passe
     def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t):
@@ -470,10 +470,14 @@ class Game:
         end_y = getattr(res, "end_y", None)
         self.ball_y = GEO.snap_y(end_y) if end_y is not None else GEO.MID
 
-    def _out_of_bounds(self, res, normal: float, hurry: float) -> bool:
-        """Sortie du terrain (l'horloge s'arrête) : constatée par le moteur 2D, tirée au sort par le moteur abstrait."""
+    def _out_of_bounds(self, res, normal: float, hurry: float, spatial_floor: float = 0.0) -> bool:
+        """
+        Sortie du terrain (l'horloge s'arrête) : constatée par le moteur 2D, tirée au sort par le moteur abstrait. spatial_floor : part
+        tirée au sort en plus en 2D (les courses du moteur 2D finissent encore trop rarement près de la touche : sans ce complément,
+        l'horloge tournerait trop et il y aurait moins d'actions).
+        """
         if getattr(res, "end_y", None) is not None:
-            return "out_of_bounds" in res.flags
+            return "out_of_bounds" in res.flags or self.rng.random() < spatial_floor
         return self.rng.random() < (normal if not self._hurry() else hurry)
 
     # --- mise à jour après un jeu normal
