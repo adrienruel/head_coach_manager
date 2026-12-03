@@ -166,6 +166,33 @@ class LiveMatchFlow(unittest.TestCase):
         self.assertTrue(stored and any(p["trace"] for p in stored["plays"]))
         self.assertEqual(live_match.replay({"year": self.YEAR}, "T1")["home"], "Patriots")
 
+    def test_presnap_mode_shows_the_defense_and_allows_an_audible(self):
+        row = {"week": 1, "game_id": "T3", "home": "Patriots", "away": "Chiefs"}
+        lm = live_match.LiveMatch({"year": self.YEAR, "team": "Patriots", "live_presnap": True}, row)
+        seen = 0
+        for _ in range(300):
+            self.wait_pending(lm)
+            p = lm.pending
+            if lm.finished or p is None or seen >= 3:
+                break
+            if p["kind"] == "offense":
+                lm.decide({"action": "call", "id": p["id"], "call": {"personnel": "11", "kind": "pass", "play": "short"}})
+            elif p["kind"] == "presnap":
+                seen += 1
+                look = p["look"]["trace"]
+                self.assertEqual(len(look["frames"]), 1)
+                self.assertEqual(sum(1 for x in look["players"] if x["t"] == "D"), 11)
+                self.assertEqual(p["call"]["play"], "short")
+                lm.decide({"action": "call", "id": p["id"], "call": {"kind": "run", "play": "inside_left"}})
+            else:
+                lm.decide({"action": "auto", "id": p["id"]})
+        self.assertEqual(seen, 3)
+        lm.decide({"action": "auto_rest"})
+        self.assertIsNone(lm.error)
+        aud = [e for e in lm.result.events if e.offense_call.get("audible")]
+        self.assertTrue(aud)
+        self.assertTrue(all(e.type == "run" and e.offense_call["play"] == "inside_left" and e.offense_call["personnel"] == "11" for e in aud))
+
     def test_live_match_can_stay_text_only(self):
         row = {"week": 1, "game_id": "T2", "home": "Patriots", "away": "Chiefs"}
         lm = live_match.LiveMatch({"year": self.YEAR, "team": "Patriots", "live_engine": "abstract"}, row)

@@ -55,6 +55,17 @@ def play_view(ev) -> dict:
     return item
 
 
+def compact_trace(t: dict) -> dict:
+    return {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
+            "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
+
+
+def look_view(look: dict, offense: str, defense: str, down: int, dist: int, yard: int) -> dict:
+    """Alignement pré-snap (plays2d.presnap_look) au format d'une action du replay (une seule frame)."""
+    return {"id": "presnap", "head": "", "text": "Alignement avant le snap", "offense": offense, "defense": defense, "down": down, "dist": dist,
+            "yard": yard, "score": None, "q": None, "trace": compact_trace(look)}
+
+
 def payload(result, colors=None) -> dict:
     """Tout le match pour le replay : actions (hors temps morts et blessures), score final, maillots des deux équipes."""
     plays = [play_view(ev) for ev in result.events if ev.type not in ("timeout", "injury")]

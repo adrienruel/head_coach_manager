@@ -25,7 +25,7 @@ from FootballEngine import geometry as G
 from FootballEngine import resolve as R
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
                                      defense_tag_points, offense_tag_points)
-from FootballEngine.sim2d import CONTACT, DT, Body, Recorder, closest_approach, intercept_point, logistic
+from FootballEngine.sim2d import CONTACT, DT, SCALE_TRACE, Body, Recorder, closest_approach, intercept_point, logistic
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
                           "counter_right", "qb_sneak"})
@@ -105,6 +105,23 @@ def _rushers(dfn, blitz: Optional[Blitz]):
         pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
         rushers += pool[:blitz.extra_rushers]
     return rushers
+
+
+def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID) -> dict:
+    """
+    Alignement des deux équipes juste avant le snap (même géométrie que l'action jouée), au format d'une trace d'une seule frame : ce que
+    l'attaque voit en arrivant sur la ligne (coquille à 1 ou 2 safeties, joueurs qui montent pour blitzer, press). Ne tire aucun nombre au
+    hasard : regarder l'alignement ne change jamais le résultat.
+    """
+    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y)
+    def_slots, _ = G.defense_alignment(dfn, coverage_id, _rushers(dfn, blitz), off_slots, los, ball_y, press)
+    sc = SCALE_TRACE
+    slots = [(sl, "O") for sl in off_slots] + [(sl, "D") for sl in def_slots]
+    return {"dt": DT, "scale": sc, "los": los, "ball_y": round(ball_y, 2),
+            "players": [{"id": sl.player.id if sl.player is not None else None, "name": sl.player.name if sl.player is not None else "",
+                         "team": t, "label": sl.label, "group": sl.group} for sl, t in slots],
+            "frames": [[v for sl, _ in slots for v in (int(round(sl.x * sc)), int(round(sl.y * sc)))]],
+            "ball": [[int(round(los * sc)), int(round(ball_y * sc)), 0]], "marks": []}
 
 
 # ----------------------------------------------------------------------------- monde d'une action

@@ -186,6 +186,24 @@ class GameIn2D(unittest.TestCase):
         a = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=11)
         self.assertTrue(all(e.trace is None for e in a.events))
 
+    def test_presnap_look_never_changes_the_game(self):
+        seen = []
+
+        class Watcher:
+            def presnap(self, s, call, look, game):
+                seen.append(look)
+                return None
+        a = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=7, engine="2d", keep_traces=False)
+        b = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=7, engine="2d", keep_traces=False,
+                          controllers={"Patriots": Watcher()})
+        self.assertEqual(a.score, b.score)
+        self.assertEqual([e.type for e in a.events], [e.type for e in b.events])
+        self.assertTrue(seen)
+        look = seen[0]
+        self.assertEqual(len(look["players"]), 22)
+        self.assertEqual(len(look["frames"][0]), 44)
+        self.assertTrue(all(x < look["los"] * look["scale"] + 1 for x in look["frames"][0][:22:2]))   # l'attaque est derrière la ligne
+
     def test_unknown_engine_is_refused(self):
         with self.assertRaises(ValueError):
             simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=1, engine="3d")

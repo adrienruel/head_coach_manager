@@ -615,7 +615,9 @@ function renderLive(){
     <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>but ${esc(l.offense)}</span><span>but adverse</span></div>
     ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Feuille — ${l.sheet_now?`${esc(l.sheet_now.label)} : ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"aucun jeu prévu dans cette situation (le coordinateur décide)"}</div>`:""}
     ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Mode script : vous appelez chaque jeu.":`Play calling sheet active (${l.sheet_calls} jeux appelés).`}</span>
-      <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Revenir à la feuille":"Passer en mode script"}</button></p>`:""}`}</div>`;
+      <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Revenir à la feuille":"Passer en mode script"}</button></p>`:""}
+    <p class="row" style="margin:6px 0 0"><span class="muted">${l.presnap?"Mode pré-snap : vous voyez la défense alignée avant chaque snap de votre attaque et pouvez changer de jeu.":"Mode pré-snap désactivé."}</span>
+      <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Désactiver le pré-snap":"Activer le pré-snap"}</button></p>`}</div>`;
   const log=`<div class="card"><h3 style="margin-top:0">Déroulé du match</h3><div style="max-height:520px;overflow:auto">${l.events.map(e=>
     `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted" style="font-size:11px">${esc(e.headline)}</div>
      <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div></div>`).join("")}</div></div>`;
@@ -634,11 +636,20 @@ function renderLive(){
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Tendances vues pendant ce match</h3>
     ${l.hints.defense?`<p>Défense adverse : ${l.hints.defense.man_pct}% de man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
     ${l.hints.offense?`<p>Attaque adverse (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% de passes sur ${l.hints.offense.plays} jeux</p>`:""}</div>`:"";
-  const field=l.replay?r2dCard("Dernière action sur le terrain",` <button class="btn" onclick="openFullReplay()">Revoir tout le match en 2D</button>`):"";
+  const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, shown=look||l.replay;
+  const field=shown?r2dCard(look?"Avant le snap : la défense est alignée":"Dernière action sur le terrain",look?"":` <button class="btn" onclick="openFullReplay()">Revoir tout le match en 2D</button>`):"";
   $("#main").innerHTML=board+`<div class="grid2"><div>${field}${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Laisser le staff finir le match</button></p>`}</div>${log}</div>`;
-  if(l.replay){R2D.list=null;R2D.kits=l.kits||{};
-    if(R2D.shownId!==l.replay.id){R2D.shownId=l.replay.id;r2dShow(l.replay,l.kits)}else{R2D.playing=R2D.playing;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
-    const t=document.getElementById("r2dtext");if(t)t.textContent=(l.replay.head?l.replay.head+" — ":"")+l.replay.text}
+  if(shown){R2D.list=null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:shown.id;
+    if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+    const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(shown.head?shown.head+" — ":"")+shown.text}
+}
+/* lecture de l'alignement pré-snap : safeties profonds, joueurs dans la boîte, défenseurs collés aux receveurs */
+function lookReading(look){
+  const tr=look.trace,sc=tr.scale,row=tr.frames[0],los=tr.los,by=tr.ball[0][1]/sc;
+  const pl=tr.players.map((x,k)=>({...x,x:row[2*k]/sc,y:row[2*k+1]/sc}));
+  const D=pl.filter(x=>x.t==="D"),deep=D.filter(x=>x.x>los+9).length,box=D.filter(x=>x.x<=los+6&&Math.abs(x.y-by)<=6).length;
+  const shell=deep>=2?"coquille à 2 safeties profonds (Cover 2 / 4 / 6 probable)":deep===1?"1 safety profond (Cover 1 / 3 probable)":"aucun safety profond (Cover 0 : blitz probable)";
+  return `Lecture : ${shell} · ${box} défenseurs dans la boîte${box>=8?" (boîte chargée : la course est difficile)":box<=6?" (boîte légère : la course est favorable)":""}.`;
 }
 function btnGrid(items,key,cur,onclickKey,extra=""){
   return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${o.id}')" ${extra}>${esc(o.label)}</button>`).join(" ");
@@ -672,6 +683,18 @@ function decisionPanel(l){
         <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">aucun</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stopper la course":"stopper la passe"}</option>`).join("")}</select></label>
         ${LS.d_tag1?`<label>Tag 2 (plus risqué) <select onchange="LS.d_tag2=this.value"><option value="">aucun</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
       <p class="row"><button class="btn primary" onclick="liveCall()">Appeler la défense</button>${auto}</p></div>`;
+  }
+  if(p.kind==="presnap"){
+    const c=p.call, lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play, kind=LS.aud_kind||"run";
+    const list=(kind==="run"?o.run:o.pass).filter(x=>x.id!==c.play);
+    return `<div class="card"><h2 style="margin-top:0">À la ligne · ${ord(p.down)} & ${p.distance}</h2>
+      <p>Jeu appelé : <b>${esc(lab)}</b> <span class="muted">(personnel ${esc(c.personnel)}${c.formation?", "+esc(c.formation.replace(/_/g," ")):""})</span></p>
+      <p class="muted" style="font-size:12px">${esc(lookReading(p.look))}</p>
+      <p class="row"><button class="btn primary" onclick="liveSend({action:'call',keep:true})">Garder le jeu (snap)</button></p>
+      <p class="row"><span class="muted">Audible (même personnel, même formation) :</span>
+        <button class="btn ${kind==="run"?"primary":""}" onclick="LS.aud_kind='run';renderLive()">Courses</button>
+        <button class="btn ${kind==="pass"?"primary":""}" onclick="LS.aud_kind='pass';renderLive()">Passes</button></p>
+      <div>${list.map(x=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({kind,play:x.id})}})'>${esc(x.label)}</button>`).join(" ")}</div></div>`;
   }
   if(p.kind==="fourth"){
     return `<div class="card"><h2 style="margin-top:0">4e essai & ${p.distance}</h2>

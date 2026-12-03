@@ -40,6 +40,19 @@ class LiveController:
         tags = ans.get("tags") or [None, None]
         return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")))
 
+    def presnap(self, s, call, look, game):
+        """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
+        if not self.live.presnap:
+            return None
+        me = self.live.user
+        view = view2d.look_view(look, me, game.other(me), s.down, s.distance, s.yard_line)
+        ans = self.live.ask("presnap", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "look": view,
+                                        "call": {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag,
+                                                 "formation": call.formation}})
+        if ans is None or ans.get("keep"):
+            return None
+        return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
+
     def fourth_down(self, s, options, game):
         ans = self.live.ask("fourth", dict(options))
         return None if ans is None else ans["choice"]
@@ -65,6 +78,7 @@ class LiveMatch:
         self.finished = False
         self.sheet = adapter.load_call_sheet(self.year, self.user)
         self.script = not self.sheet                         # sans feuille : tout se joue à la main
+        self.presnap = bool(save.get("live_presnap", False))   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
         self.sheet_calls = 0
         self.error = None
         self.result = None
@@ -125,6 +139,9 @@ class LiveMatch:
                     raise ValueError("Aucune play calling sheet : préparez-la au coaches meeting.")
                 self.script = payload["action"] == "script"
                 return self.state()
+            if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
+                self.presnap = payload["action"] == "presnap_on"
+                return self.state()
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
                 self.auto = True
                 self.cond.notify_all()
@@ -154,6 +171,13 @@ class LiveMatch:
             call = {"personnel": c.get("personnel"), "coverage": c.get("coverage"), "blitz": c.get("blitz") or "none",
                     "tags": [(c.get("tags") or [None, None])[0] or None, (c.get("tags") or [None, None, None])[1] or None], "press": bool(c.get("press"))}
             validate_def_call(DefCall(call["personnel"], call["coverage"], call["blitz"], tuple(call["tags"]), call["press"]))
+            return call
+        if kind == "presnap":
+            if payload.get("keep"):
+                return {"keep": True}
+            c = payload.get("call") or {}
+            call = {"kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None}
+            validate_off_call(OffCall("11", call["kind"], call["play"], call["tag"], None))
             return call
         if kind == "fourth":
             if payload.get("choice") not in ("go", "fg", "punt"):
@@ -202,7 +226,7 @@ class LiveMatch:
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
                 "away": g.away.name, "week": self.week, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
-                "script": self.script, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
+                "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts),
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
@@ -274,6 +298,11 @@ def state(save=None):
 def decide(save, payload):
     if CURRENT is None:
         raise ValueError("Aucun match en direct.")
+    if payload.get("action") in ("presnap_on", "presnap_off"):          # préférence gardée pour les matchs suivants
+        from Game import engine as game_engine
+        sv = game_engine.load_save()
+        sv["live_presnap"] = payload["action"] == "presnap_on"
+        game_engine.write_save(sv)
     return CURRENT.decide(payload)
 
 

@@ -145,6 +145,19 @@ def write_replay(result, year, game_id):
         json.dump(view2d.payload(result), f, ensure_ascii=False, separators=(",", ":"))
 
 
+def purge_replays(keep_from):
+    """Supprime les replays 2D des saisons antérieures à keep_from (un replay pèse ~100 Ko ; seule la dernière saison reste revisible).
+    Renvoie le nombre de fichiers supprimés."""
+    import glob
+    n = 0
+    for path in glob.glob("Games/*/GameLogs/*_replay.json.gz"):
+        year = path.replace(os.sep, "/").split("/")[1]
+        if year.isdigit() and int(year) < keep_from:
+            os.remove(path)
+            n += 1
+    return n
+
+
 def load_replay(year, game_id):
     """Replay 2D d'un match regardé (None si le match a été simulé sans espace)."""
     path = replay_path(year, game_id)

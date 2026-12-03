@@ -42,8 +42,12 @@
   1. équipes spéciales et retours (2D-C 5) ; pénalités spatiales (2D-C 6) ;
   2. calibrage : queue des courses (10+ : +40 %, la recherche automatique sur EVADE / DB_REACT / DIVE_R / MISS_STUN ne trouve pas mieux :
      c'est structurel, pursuit en terrain ouvert), INT un peu basses, courses outside qui restent loin de la touche, poids OL / RB ;
-  3. interface : « revoir en 2D » sur les points marquants ; purge des replays des anciennes saisons ; mode pré-snap (alignement de la
-     défense visible avant l'appel). Fait : bouton « Revoir en 2D » dans la revue du dernier match du coaches meeting.
+  3. interface : « revoir en 2D » sur les points marquants. Fait : bouton « Revoir en 2D » dans la revue du dernier match du coaches
+     meeting ; purge des replays à l'intersaison (adapter.purge_replays : seule la saison qui vient de finir reste revisible) ; mode
+     pré-snap du match en direct (bouton dans le tableau de score, mémorisé dans save.json : live_presnap) : avant chaque snap de votre
+     attaque, l'alignement des deux équipes est affiché (plays2d.presnap_look, sans aucun tirage : regarder ne change rien), avec une lecture
+     (safeties profonds, joueurs dans la boîte) ; on garde le jeu ou on change à la ligne (audible : même personnel et même formation,
+     PlayEvent.offense_call["audible"] = jeu d'origine). Fonctionne aussi avec le moteur abstrait (la géométrie sert seulement à montrer).
   4. la maîtrise du playbook (Game/playbook_learning.py) s'applique aussi en 2D ; une maîtrise basse pourrait aussi se voir dans l'espace
      (routes moins précises, mauvais bloc) plutôt qu'en points d'attributs seulement.
 

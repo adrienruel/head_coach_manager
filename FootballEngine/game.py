@@ -233,17 +233,20 @@ class Game:
             self.ai_off[off_t.name].call(s, self.tend[off_t.name], def_t.name, def_t.dc, side_strength)
         dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
             self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
-        for viewer in self.tend.values():
-            viewer.record_off(off_t.name, s.bucket(), call.kind)
-            viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s)
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
+        call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
+        for viewer in self.tend.values():
+            viewer.record_off(off_t.name, s.bucket(), call.kind)
+            viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
         cov, blitz = COVERAGES[dcall.coverage], BLITZES[dcall.blitz]
         before = self.situation()
         ev = PlayEvent(len(self.events) + 1, call.kind, before,
                        offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
                        defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press})
+        if audible:
+            ev.offense_call["audible"] = audible
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
         ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s)
@@ -306,6 +309,25 @@ class Game:
         """Bonus du coordinateur des équipes spéciales : `scale` par tranche de 10 points de teaching au-dessus de 70."""
         st = self.teams[team].position_coaches.get("ST")
         return scale * (st.teaching - 70.0) / 10.0 if st else 0.0
+
+    def _presnap(self, team, s, call, formation, off, dfn, dcall):
+        """
+        Mode pré-snap : un contrôleur qui a une méthode presnap(state, call, look, game) voit l'alignement des deux équipes (plays2d.presnap_look)
+        et peut changer de jeu à la ligne (audible) en gardant son personnel et sa formation. Sans réponse, rien ne change (aucun tirage).
+        Retourne (appel joué, jeu d'origine si audible sinon None).
+        """
+        ctrl = self.controllers.get(team)
+        fn = getattr(ctrl, "presnap", None) if ctrl else None
+        if fn is None:
+            return call, None
+        from FootballEngine import plays2d
+        look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, BLITZES[dcall.blitz], dcall.press, self.yard, self.ball_y)
+        new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
+        if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
+            return call, None
+        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, formation)     # même personnel, même formation : seul le jeu change
+        ai_mod.validate_off_call(new)
+        return new, call.play
 
     def _custom(self, team, method, state, *args, validate):
         ctrl = self.controllers.get(team)

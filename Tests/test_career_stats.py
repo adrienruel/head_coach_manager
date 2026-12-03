@@ -78,6 +78,17 @@ class CareerStats(unittest.TestCase):
         with self.assertRaises(ValueError):
             career_stats.leaders_by_season(t, "nope")
 
+    def test_old_replays_are_purged(self):
+        from FootballEngine import adapter
+        for y in (2030, 2031):
+            os.makedirs(f"Games/{y}/GameLogs", exist_ok=True)
+            open(adapter.replay_path(y, "g1"), "wb").close()
+            open(f"Games/{y}/GameLogs/g1.csv", "w").close()
+        self.assertEqual(adapter.purge_replays(2031), 1)
+        self.assertFalse(os.path.exists(adapter.replay_path(2030, "g1")))
+        self.assertTrue(os.path.exists(adapter.replay_path(2031, "g1")))
+        self.assertTrue(os.path.exists("Games/2030/GameLogs/g1.csv"))
+
     def test_presets_drop_the_history_of_another_game(self):
         from Game import presets
         self.assertIn(career_stats.PATH, presets.STATE_FILES)
