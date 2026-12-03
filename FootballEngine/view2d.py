@@ -44,6 +44,8 @@ def kit_colors(home: str, away: str, colors=None) -> dict:
 
 def highlight(ev) -> str:
     """Temps fort du replay : touchdown, perte de balle, sack ou gain de 20 yards et plus ("" sinon)."""
+    if ev.type in ("kickoff", "punt") and ev.trace:
+        return "td" if ev.touchdown else "big" if any(f.startswith("return_") and int(f.split("_")[1]) >= 25 for f in ev.flags) else ""
     if ev.type not in ("run", "pass", "sack", "scramble"):
         return ""
     if ev.touchdown:
@@ -63,6 +65,8 @@ def play_view(ev) -> dict:
             "score": ev.score_after, "q": s.quarter, "trace": None, "hl": highlight(ev)}
     if ev.trace:
         t = ev.trace
+        if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite
+            item["offense"], item["defense"], item["down"] = t["teams"]["O"], t["teams"]["D"], 0
         item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
                          "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
     return item

@@ -12,6 +12,7 @@ from FootballEngine import knowledge as KN
 from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
 from FootballEngine import resolve as R
+from FootballEngine import returns2d as RT
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine.events import PlayEvent, Situation
@@ -174,12 +175,23 @@ class Game:
         kicker = self.teams[kicking].best("K")
         power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
         touchback = rng.random() < R.clip(0.55 + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.3, 0.85)
-        start = 30 if touchback else int(R.clip(rng.gauss(27, 6), 12, 55))
+        receiving = self.other(kicking)
+        ret = None
+        if touchback:
+            start = 30
+        elif self.engine == "2d" and RT.ENABLED:        # retour joué dans l'espace (FootballEngine/returns2d.py)
+            ret = RT.kickoff_return(self.teams[receiving], self.teams[kicking], kicker, rng, self._st_edge(receiving, kicking), self.keep_traces)
+            start = 30 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
+        else:
+            start = int(R.clip(rng.gauss(27, 6), 12, 55))
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
         ev.players = {"kicker": self._who(kicker)}
         self.offense = kicking
         self._flip(start)
+        if ret is not None:
+            self._return_event(ev, ret, receiving, kicking)
         self._emit(ev, ev.situation)
+        self._after_return_td()
 
     # ------------------------------------------------------------------ une action
     def _penalty_roll(self) -> Optional[PlayEvent]:
@@ -579,8 +591,15 @@ class Game:
         punter = off_t.best("P")
         gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5))
         landing = self.yard + gross
+        ret = None
+        receiving = self.other(off_t.name)
         if landing >= 100:
             net_spot, result = 20, "touchback"
+        elif self.engine == "2d" and RT.ENABLED and 100 - landing >= RT.ST.LET_BOUNCE:     # retour joué dans l'espace : arrêt de volée ou retour
+            ret = RT.punt_return(self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, self.rng,
+                                 self._st_edge(receiving, off_t.name), self.keep_traces)
+            net_spot = 20 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
+            result = "fair_catch" if ret.fair_catch else "return"
         else:
             roll = max(0, int(self.rng.gauss(6, 5)))
             net_spot = max(1, 100 - (landing - roll if self.rng.random() > 0.2 else landing))
@@ -590,8 +609,39 @@ class Game:
         self._tick(10)
         self._bump(punter, off_t.name, punts=1, punt_yds=gross)
         self._flip(net_spot)
+        if ret is not None:
+            self._return_event(ev, ret, receiving, off_t.name)
         self._emit(ev, ev.situation)
         self._after_snap({})
+        self._after_return_td()
+
+    def _st_edge(self, receiving: str, kicking: str) -> float:
+        """Points de contexte d'un retour : coordinateurs des équipes spéciales (teaching) des deux côtés."""
+        return self._st_bonus(receiving, 1.5) - self._st_bonus(kicking, 1.5)
+
+    def _return_event(self, ev, ret, receiving: str, kicking: str):
+        """Retour 2D : retourneur, plaqueur, yards de retour, touchdown éventuel, trace (vue du côté de l'équipe qui reçoit)."""
+        ev.players["returner"] = self._who(ret.returner)
+        if ret.tackler is not None:
+            ev.players["tackler"] = self._who(ret.tackler)
+            self._bump(ret.tackler, kicking, tackles=1)
+        if not ret.fair_catch:
+            ev.flags.append(f"return_{max(0, ret.yards)}")
+        if ret.fair_catch:
+            ev.flags.append("fair_catch")
+        ev.flags += [f for f in ret.flags if f == "broken_tackle"]
+        if ret.trace is not None:
+            ret.trace["teams"] = {"O": receiving, "D": kicking}
+            ev.trace = ret.trace
+        if ret.touchdown:
+            ev.touchdown = True
+            self._score_touchdown(ev, receiving)
+
+    def _after_return_td(self):
+        td_team, self._pending_td = self._pending_td, None
+        if td_team:
+            self._conversion(td_team)
+            self._kickoff_pending, self._kicking_team = True, td_team
 
     def _kneel(self):
         ev = self._new_event("kneel", 40, result="kneel", yards=-1)

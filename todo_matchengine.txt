@@ -1,13 +1,21 @@
 # TODO — MATCH ENGINE
 
-## ÉTAT MOTEUR 2D (2D-0, 2D-B, 2D-C sauf écran et équipes spéciales, 2D-V, replay)
+## ÉTAT MOTEUR 2D (2D-0, 2D-B, 2D-C sauf pénalités spatiales, 2D-V, replay, pré-snap)
 - Branchement : Game(..., engine="2d") / simulate_game(..., engine="2d", keep_traces=True). Le moteur abstrait reste le défaut (ligue, health
   check). En 2D, chaque action est jouée dans l'espace si le jeu est dans le lot (plays2d.supports), sinon par resolve.py : même contrat
   (RunResult / PassResult, mêmes stats, mêmes PlayEvent) + PlayEvent.trace (positions par pas de 0,1 s, en décimètres) que la simulation ne relit
   jamais (même graine = même résultat avec ou sans trace). Le ballon est replacé entre les hash marks d'une action à l'autre.
 - Joués en 2D : toutes les courses (inside / outside gauche, centre, droite, draw, counter avec guard qui tire, QB sneak) et toutes les passes
   (courte / intermédiaire / longue, slant, mesh, hitch, curl, dig, out, flood, post, verticals, corner, play action post et bootleg, écran :
-  RB derrière la ligne ou bulle d'un receveur, OL qui lâchent leurs blocs pour sortir devant) ; équipes spéciales toujours abstraites.
+  RB derrière la ligne ou bulle d'un receveur, OL qui lâchent leurs blocs pour sortir devant).
+- Équipes spéciales (FootballEngine/returns2d.py) : les retours de kickoff et de dégagement sont joués dans l'espace (touchback, distance
+  du punt et field goals restent tirés comme dans le moteur abstrait). Remplaçants de LB / S / CB / TE / RB / WR pour couvrir et bloquer,
+  retourneur rapide et insaisissable, couverture en couloirs avec deux safeties en retrait, gunners retenus par des jammers, mur de bloqueurs
+  (chacun garde son homme), arrêt de volée quand un couvreur est déjà sur le retourneur, puis course / poursuite / plaquages des courses ;
+  touchdowns de retour. Duels génériques (plays2d.st_block_value / st_shed_value, T2.ST_SHED). Calibrage (60 matchs) : départ après
+  kickoff retourné 25,7 (abstrait 27), dégagements retournables 42 % d'arrêts de volée, 8,7 yards par retour, ~0,13 TD de retour par
+  match ; returns2d.ENABLED = False pour comparer. Le texte nomme le retourneur et le plaqueur ; le replay les montre (temps forts : TD et
+  retours de 25 yards et plus).
 - Fichiers : geometry.py (repère, alignements off/déf par personnel / formation / couverture, missions rush / man / zone, routes, routes de
   chaque concept, landmarks des zones), sim2d.py (corps, vitesse / accélération dérivées des attributs, steering avec freinage aux cassures,
   poursuite, contact continu, trace ; bac à sable : python -m FootballEngine.sim2d Patriots Chiefs), plays2d.py (les jeux ; constantes dans T2),
@@ -39,7 +47,8 @@
   (Games/<année>/GameLogs/<id>_replay.json.gz, jamais dans les presets) et relu par /api/replay?game_id=.
 - Performance : ~0,15 s par match complet en Python pur (budget 2D-B : < 3 s).
 - Reste à faire (ordre conseillé) :
-  1. équipes spéciales et retours (2D-C 5) ; pénalités spatiales (2D-C 6) ;
+  1. pénalités spatiales (2D-C 6 : tenue quand un bloqueur est battu, interférence sur un ballon disputé) : demande de pouvoir annuler
+     une action jouée (aujourd'hui la pénalité est tirée avant l'action) ;
   2. calibrage : queue des courses (10+ : +40 %, la recherche automatique sur EVADE / DB_REACT / DIVE_R / MISS_STUN ne trouve pas mieux :
      c'est structurel, pursuit en terrain ouvert), INT un peu basses, courses outside qui restent loin de la touche, poids OL / RB ;
   3. interface : fait. Bouton « Revoir en 2D » et « Temps forts » dans la revue du dernier match du coaches meeting (temps forts :

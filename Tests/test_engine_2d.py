@@ -245,6 +245,53 @@ class UnlearnedPlays(unittest.TestCase):
         self.assertLess(x_at(25.0), x_at(80.0))
 
 
+class SpecialTeams(unittest.TestCase):
+    """Retours de kickoff et de dégagement joués dans l'espace (FootballEngine/returns2d.py)."""
+
+    def teams(self):
+        return roster.load_team("Patriots").fresh(), roster.load_team("Chiefs").fresh()
+
+    def test_kickoff_return_is_played_in_space(self):
+        from FootballEngine import returns2d as RT
+        a, b = self.teams()
+        r = RT.kickoff_return(a, b, b.best("K"), random.Random(2))
+        self.assertIsNotNone(r.returner)
+        self.assertGreater(r.end_x, r.catch_x)
+        self.assertEqual(len(r.trace["players"]), 22)
+        self.assertTrue(any(m["type"] == "catch" for m in r.trace["marks"]))
+
+    def test_a_short_hang_time_leaves_no_time_to_cover(self):
+        from FootballEngine import returns2d as RT
+        long_fc = short_fc = 0
+        for seed in range(40):
+            a, b = self.teams()
+            long_fc += RT.return_2d(a, b, "punt", 60.0, 15.0, G.MID, 5.2, random.Random(seed), record=False).fair_catch
+            a, b = self.teams()
+            short_fc += RT.return_2d(a, b, "punt", 60.0, 15.0, G.MID, 2.6, random.Random(seed), record=False).fair_catch
+        self.assertGreater(long_fc, short_fc)
+
+    def test_a_faster_returner_gains_more(self):
+        from FootballEngine import returns2d as RT
+
+        def mean(boost):
+            tot = 0
+            for seed in range(60):
+                a, b = self.teams()
+                RT.returner_of(a, "kickoff").boost += boost
+                tot += RT.kickoff_return(a, b, b.best("K"), random.Random(seed), record=False).end_x
+            return tot / 60
+        self.assertGreater(mean(15.0), mean(-15.0))
+
+    def test_games_in_2d_play_the_returns(self):
+        res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3, engine="2d")
+        st = [e for e in res.events if e.type in ("kickoff", "punt") and e.result in ("return", "fair_catch")]
+        self.assertTrue(st)
+        self.assertTrue(all(e.trace and e.trace["teams"]["O"] == e.next_situation.offense for e in st if not e.touchdown))
+        self.assertTrue(all(e.players.get("returner") for e in st))
+        abstract = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3)
+        self.assertFalse(any(e.players.get("returner") for e in abstract.events))
+
+
 class TeamColors(unittest.TestCase):
     def test_team_info_holds_the_colors(self):
         colors = roster.team_colors()

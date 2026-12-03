@@ -44,6 +44,7 @@ class T2:
     # --- course : duels de blocage
     RUN_SHED, RUN_SCALE = 0.06, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
+    ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
     NEAR_SHED = 1.6                          # un défenseur bloqué se dégage plus facilement quand le porteur passe à côté de lui
     RUN_CTX_W = 1.0                          # poids des points de contexte (coachs, tags, plans) dans chaque duel
     LB_FILL = 3.5                            # profondeur (yards au-delà de la ligne) où le linebacker attend le porteur
@@ -170,6 +171,7 @@ class World:
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
         self.flags_screen = False
+        self.st = False                        # retour de coup de pied (FootballEngine/returns2d.py) : duels de blocage génériques
 
     def body(self, p) -> Optional[Body]:
         return self.by.get(id(p)) if p is not None else None
@@ -234,7 +236,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
     for p in list(w.pairs):
         b, d = p.b, p.d
         if p.kind == "run":
-            lam = T2.RUN_SHED * math.exp(-p.edge / T2.RUN_SCALE)
+            lam = (T2.ST_SHED if w.st else T2.RUN_SHED) * math.exp(-p.edge / T2.RUN_SCALE)
             if carrier is not None and math.hypot(carrier.x - d.x, carrier.y - d.y) < 2.5:
                 lam *= T2.NEAR_SHED
         else:
@@ -396,6 +398,11 @@ def _escort(w: World, o: Body, c: Body, skip=()):
     if o.group in ("QB",) or o.stun > 0:
         o.hold(0.6)
         return
+    tgt = o.info.get("target") if w.st else None
+    if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.dist(tgt) < 12.0 and tgt.dist(c) < 25.0:
+        ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)              # retour : chaque bloqueur garde son homme et se place entre lui et le porteur
+        o.steer(tgt.x + ux * 0.8, tgt.y + uy * 0.8, arrive=False)
+        return
     threat, best = None, 9.0
     for d in w.dfn:
         if d.pair is not None or d.state == "down" or d in skip:
@@ -421,6 +428,15 @@ def _shed_value(d: Body, inside: bool) -> float:
     return p.mix(block_shedding=.5, strength=.3, tackle=.2) if inside else p.mix(block_shedding=.4, tackle=.25, speed=.35)
 
 
+def st_block_value(b: Body) -> float:
+    """Équipes spéciales : les mêmes qualités de base des deux côtés (les remplaçants de tous les postes s'y affrontent)."""
+    return b.p.mix(strength=.4, awareness=.3, size=.2, run_block_strength=.1)
+
+
+def st_shed_value(d: Body) -> float:
+    return d.p.mix(strength=.4, awareness=.3, size=.2, block_shedding=.1)
+
+
 def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True, states=None, skip=()):
     """Engagements : un bloqueur au contact de sa cible (ou d'un défenseur libre qui passe devant lui) commence un duel."""
     for o in w.off:
@@ -439,7 +455,9 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
                 continue
             if beaten is not None and beaten[0] is d and w.t < beaten[1]:
                 continue
-            if kind == "run":
+            if kind == "run" and w.st:                          # équipes spéciales : n'importe quel poste bloque et se dégage
+                edge = st_block_value(o) - st_shed_value(d) + T2.RUN_CTX_W * ctx
+            elif kind == "run":
                 edge = _block_value_run(o, inside) - _shed_value(d, inside) + T2.RUN_CTX_W * ctx
             else:
                 edge = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) - d.p.mix(pass_rush_technique=.55, pass_rush_strength=.45) - ctx

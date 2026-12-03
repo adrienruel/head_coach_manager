@@ -41,13 +41,28 @@ def describe(ev) -> str:
     """Une phrase décrivant l'action."""
     t, y = ev.type, ev.yards
     if t == "kickoff":
-        return "Coup d'envoi : touchback, la balle est sortie à la 30." if ev.result == "touchback" else f"Coup d'envoi retourné jusqu'à la {y}."
+        if ev.result == "touchback":
+            return "Coup d'envoi : touchback, la balle est sortie à la 30."
+        who = f" par {_name(ev, 'returner')}" if ev.players.get("returner") else ""
+        if ev.touchdown:
+            return f"Coup d'envoi retourné{who} jusqu'en en-but : TOUCHDOWN (+6) !"
+        return f"Coup d'envoi retourné{who} jusqu'à la {y}" + (f", plaqué par {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
     if t == "extra_point":
         return "Point supplémentaire réussi (+1)." if ev.result == "good" else "Point supplémentaire manqué."
     if t == "two_point":
         return "Transformation à deux points réussie (+2)." if ev.result == "good" else "Transformation à deux points manquée."
     if t == "punt":
-        return f"Dégagement de {_name(ev, 'punter')} ({y} yards)" + (", touchback." if ev.result == "touchback" else ".")
+        base = f"Dégagement de {_name(ev, 'punter')} ({y} yards)"
+        if ev.result == "touchback":
+            return base + ", touchback."
+        if ev.result == "fair_catch":
+            return base + f", arrêt de volée de {_name(ev, 'returner')}."
+        if ev.result == "return":
+            ry = next((int(f.split("_")[1]) for f in ev.flags if f.startswith("return_")), 0)
+            if ev.touchdown:
+                return base + f", retourné par {_name(ev, 'returner')} jusqu'en en-but : TOUCHDOWN (+6) !"
+            return base + f", retour de {ry} yards par {_name(ev, 'returner')}" + (f", plaqué par {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
+        return base + "."
     if t == "field_goal":
         return f"Field goal de {y} yards par {_name(ev, 'kicker')} : {'RÉUSSI (+3)' if ev.result == 'good' else 'manqué'}."
     if t == "injury":
