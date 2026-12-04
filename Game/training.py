@@ -86,8 +86,7 @@ def write_st_readiness(values: dict, path=ST_PATH):
 
 def _st_teaching():
     from FootballEngine import roster
-    roster.load_team(next(iter(_teams())))
-    return {t: sh.position_coaches["ST"].teaching for t, sh in roster._LEAGUE["teams"].items() if "ST" in sh.position_coaches}
+    return {t: c["ST"].teaching for t, c in roster.coach_table().items() if "ST" in c}
 
 
 def st_week(save, teams=None, teaching=None):
@@ -186,9 +185,10 @@ def _teaching_table():
     """(équipe, groupe) -> facteur 0,8-1,2 selon le teaching du coach de poste (1 sans coach)."""
     from FootballEngine import roster
     out = {}
-    roster.load_team(next(iter(_teams())))
-    for team, sheet in roster._LEAGUE["teams"].items():
-        for group, coach in sheet.position_coaches.items():
+    for team, coaches in roster.coach_table().items():
+        for group, coach in coaches.items():
+            if group in ("HC", "OC", "DC"):
+                continue
             out[(team, group)] = max(0.8, min(1.2, 0.8 + 0.4 * (coach.teaching - 40.0) / 60.0))
     return out
 

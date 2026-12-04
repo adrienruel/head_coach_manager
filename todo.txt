@@ -1,253 +1,81 @@
-ROAD MAP
-========
+TODO
+====
 
-BUGS et PRIOS : tout est fait (voir « FAIT » plus bas)
-
-FAIT : team chemistry, capitaines et moral (Game/chemistry.py, onglet Vestiaire) : moral par joueur (résultats, forme, capitaines, troublemakers,
-perte d'un joueur important sur blessure, team building au choix en semaine de jeu, sensibilité cachée), cohésion d'équipe (±1 point en match),
-capitaines (3, choisis ou auto, leadership caché), momentum en match (touchdowns / turnovers, amorti par le leadership).
-FAIT aussi : santé par zone du corps (tête, torse, bras, jambes, genoux ; Game/body.py, rares complications), focus d'intersaison pour tous
-(auto par défaut / physique / technique / mental / équilibré, colonne Focus de l'effectif).
-FAIT aussi (vestiaire) : tags de moral (effectif, fiche), discours de mi-temps en live (calme / motivant / dur), conflits entre joueurs, demandes de temps de jeu (promesse / refus) dans l'onglet Team Chemistry, momentum affiché en match.
-FAIT aussi : les demandes de temps de jeu se calculent sur la part d'actions jouées (titulaire ou remplaçant, selon ce qu'attend son niveau) ; le moral pèse sur les prolongations (aigri : refuse de prolonger, heureux : rouvre la discussion) ; coaches meeting découpé en onglets (revue, focus, sheet, scouting universitaire, team building).
-
-APRES tout ça ==> Health Check
----------------------------------------
-Refonte interface
-Interface plus joli et meilleur UX, et qui ressemble à un jeu video
-Voir les jeux qu'on va appeler avant de les lancer
-Plus d'onglet car certaines pages trop longues
-  FAIT : interface découpée (Game/ui/css + Game/ui/js), menu latéral groupé, thème sombre, en-tête compact + bouton « Suivant »,
-  besoins par poste limités aux écrans d'effectif / marché, page Saison en sous-onglets, « Mon playbook » (schémas des 25 jeux,
-  Game/playbook_view.py).
-  FAIT aussi : bouton SUIVANT (étape suivante en dessous, le dimanche il lance le match en direct), prolongations dans l'onglet
-  Re-signatures en saison, Échanges en 3 sections (Trading block / Offers / Propose a trade) avec alerte et pastille d'offre reçue.
-  FAIT aussi : notes en couleur (vert foncé > 90, rouge vers 65), onglet Draft Prospects (suivi des prospects, lettre A+ à D tant qu'un
-  prospect n'est pas scouté, notes chiffrées dès qu'une séance vise lui ou son poste ; Game/prospect_view.py).
-  FAIT aussi : scouting par paliers 1-5 (note globale, potentiel global, 1re estimation, affinage, attributs cachés), dossier universitaire
-  (blessures = parfois malchance, incidents), tag troublemaker Minor / Moderate / Major (Game/conduct.py : incidents hebdo, amendes, suspensions
-  qui sortent le joueur du match, nouvelles de l'équipe, dossier disciplinaire dans la fiche).
-  Troublemaker : niveau CACHÉ (joueur et IA), connu seulement par scouting palier 5, suspension passée ou alerte aléatoire
-  (Players/character_known.csv) ; tags Minor / Moderate / Major sur les blessures et incidents des prospects, semaine par semaine ;
-  malus d'évaluation à la draft selon la philosophie du GM (character_tolerance : Trouble_Averse / Neutral / Troublemaker_Risk_Taker).
-  Le malus de caractère (philosophie du GM) vaut aussi pour les re-signatures, prolongations IA, free agency / roster fill et échanges
-  (Game/conduct.CharacterView : public + enquête de moralité ~30 %), et un gros incident peut faire couper le joueur (release_after_incidents).
-  FAIT aussi : l'IA qui coupe un joueur après un incident signe un remplaçant au même poste (Game/season._ai_replace_cuts) et le roster fill
-  écarte les agents libres à problèmes connus ; consistency existe déjà (attribut caché, FootballEngine/knowledge.py, lu au palier 5 du scouting) ;
-  déclin d'âge progressif (plateau puis accélération, Players/players_progression.decline_mean) ; focus d'intersaison physique / technique / mental
-  pour 6 joueurs max (Game/dev_focus.py, bouton dans la fiche joueur) ; usure wear & tear (Game/player_status : s'accumule avec les matchs, retombe
-  au repos / avec le physio, +risque de blessure, -points en match, colonne Usure de l'effectif) ; elusiveness renommé agility (attribut physique,
-  Game/attribute_migration.py migre aussi les presets restaurés).
-  À FAIRE (conduite) : en mode GM, vous seul décidez de couper un de vos joueurs (pas de suggestion de l'IA).
-  RESTE : sous-onglets pour Staff / Draft / Scouting, schémas dans la play calling sheet et au choix en match,
-  cartes joueur plus « jeu vidéo », couleurs d'équipe.
-
-MATCH ENGINE (plus tard)
-voir le todo matchengine 
-
-
-RESTE À FAIRE
-Deepen Match Engine : à faire plus tard avec Opus
-
-
-POUR PLUS TARD
-Samedi : revue de la semaine, conférence de presse, réunion d'équipe)
-Dimanche match
-
-Deeper and more Plays/Formations/Playbook
-OC / CD mode. Mode carrière : le joueur peut commencer coordinateur et recevoir des offres d'équipes et progresser dans la NFL. Peut négocier de plus en plus de responsabilité (pour aller jusqua GM + coach)
-Version Light du jeu pour ceux qui ne veulent pas se prendre la tete
-Custom Teams / League Structure
-Create a play / create a playbook
-- Corrigé : preset de scénario périmé détecté et reconstruit (Game/scenarios.BUILD_VERSION ; cause du QB blessé qui ne
-  démarrait pas en semaine 3), pick n°1 pour Reconstruction, K/P fortement dévalués au tableau de draft, tableau de draft
-  complet (600), agents libres signables en saison (effectif 53), potentiel perçu jamais sous le niveau.
-- Calendrier NFL (Games/generate_schedule.py) : 17 matchs, 18 semaines, 1 repos par équipe (semaines 5-12), dernière semaine
-  100 % division, rotations intra / extra-conférence ; onglet Stats (joueurs par catégorie, équipes, stats dans la fiche joueur) ;
-  potentiel par attribut dans la fiche et l'infobulle ; potentiel perçu >= niveau avec un peu de bruit.
-- Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
+À FAIRE (par priorité)
+----------------------
+1. Vérifier le dernier réglage du moteur au health check 25 saisons (python -m Game.league_health) : yards de course (fatigue par course : CARRY_DRAIN 5,0, repos RB sous 70,
+   RB1 ~14 courses par match), cibles du meilleur receveur (STAR_ATTENTION 1,2), capital de picks (plafond de vente à la draft 8 %, achats prioritaires des équipes riches ;
+   bornes : part max 4-9 %, Gini 0,05-0,30 ; colonne pick_top_team) et parité des victoires (écart-type < 4). Le moteur de ligue est l'ABSTRAIT (resolve.py) ; le 2D ne sert
+   qu'aux matchs en direct, et il est trop sensible à la vitesse du porteur (vitesse 99 : 9 yards par course, 6,9 avec un plafond souple) : à recaler avec compare2d si besoin.
+2. Interface : vérifier à l'usage les sous-onglets Staff / Draft / Scouting, les schémas (feuille d'appels, choix en match) et la carte joueur (en-tête note globale) ; pousser le style « jeu vidéo » (radar d'attributs, cartes par poste) si voulu.
 
 DETTE / QUALITÉ
 ---------------
-- Interface : fichier unique Game/ui/index.html (~900 lignes) ; à découper en modules JS si elle grossit encore.
-  Un test de démarrage existe (Tests/test_ui_smoke.py : navigateur sans tête, page d'accueil sans erreur) ; il manque des
-  tests de bout en bout qui parcourent les onglets (draft, free agency, roster fill, scénarios).
-- Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent encore la ligue initiale avec
-  l'ancienne échelle de salaires (repassés à l'échelle NFL au démarrage par Game/lifecycle.ensure_economy) et l'ancienne
-  échelle de notes (étalée au démarrage par Players/spread.py) : à migrer vers Game/economy.py et Players/spread.py.
-- Le test de santé de la ligue (python -m Game.league_health N) existe ; il n'a été lancé que sur 3 saisons, avant l'échelle
-  de notes étalée et le nouveau moteur. À relancer sur 20 saisons (plusieurs heures) et à brancher sur une alerte régulière.
-- Les presets de scénario (Game/presets/scenario_*) sont construits au premier lancement : à supprimer pour les reconstruire
-  si les données de départ changent.
-- Des processus Python d'anciens tests peuvent rester ouverts (Game.server sur les ports 8765 et 8791 à 8797) : à fermer.
+- Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent la ligue initiale avec l'ancienne échelle de salaires
+  (repassés à l'échelle NFL au démarrage par Game/lifecycle.ensure_economy) et l'ancienne échelle de notes (Players/spread.py) : à migrer vers
+  Game/economy.py et Players/spread.py.
+- Pas de tests de bout en bout qui parcourent les onglets (draft, free agency, roster fill, scénarios) ; seul Tests/test_ui_smoke.py (page d'accueil).
+- Les presets de scénario (Game/presets/scenario_*) sont construits au premier lancement : à supprimer pour les reconstruire si les données de départ changent.
+- Des processus Python d'anciens tests peuvent rester ouverts (Game.server, ports 8765 et 8791 à 8797) : à fermer.
+- Il reste des fonctions utilitaires jamais appelées (outils de calibrage FootballEngine/compare2d.tune / calibrate_concepts_games, fastcsv.uninstall) : à garder ou supprimer.
+- Portage futur dans un langage plus rapide : seul FootballEngine/ (calcul pur) en vaut la peine ; le reste est de l'accès aux fichiers et de l'interface.
+
+PLUS TARD
+---------
+- Deepen Match Engine (voir le todo matchengine).
+- Samedi : revue de la semaine, conférence de presse, réunion d'équipe ; dimanche : match.
+- Plus de jeux / formations / playbook ; créer un jeu / un playbook.
+- Mode carrière OC / DC : commencer coordinateur, recevoir des offres, progresser jusqu'à GM + coach.
+- Version « light » du jeu ; équipes et structure de ligue personnalisées.
+
+COMMANDES
+---------
+- Health check de la ligue (copie temporaire des données, ne touche pas vos fichiers ; rapport dans Game/reports) :
+    python -m Game.league_health          (25 saisons)      |      python -m Game.league_health 5          (nombre au choix)
+  Options : --export-state-at=15 (exporte l'état après la 15e saison), --inplace (travaille dans les vrais dossiers).
+- Preset de base : python -m Game.league_health 25 --export-state-at=15 puis python -m Game.make_base --start-year=2026
+- Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
+- Équilibrage du moteur : python -m FootballEngine.balance 300 7
+- Tests (environ 3 min, 620 tests) : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##')
+  À lancer dans une COPIE du projet (les tests du serveur et des sauvegardes écrivent dans les fichiers du jeu).
 
 FAIT
 ----
-- Équipes spéciales à l'entraînement (Game/training.py) : au coaches meeting, part du temps donnée aux équipes spéciales (0 / 10 / 20 %,
-  10 % par défaut et pour les IA), prise sur le playbook et l'entraînement personnel. Elle fait monter la préparation des unités
-  spéciales (Teams/st_readiness.csv, reprise dans les presets ; vers 50 + 2,5 x part, +/- teaching du coordinateur ST ; retombe à
-  l'intersaison) qui compte en match comme le teaching du coordinateur : dégagements, field goals, touchbacks, retours et couverture
-  (moteur 2D et abstrait), onside kicks. Le meeting affiche la préparation, le rang dans la ligue et l'avantage en match.
-- Onside kicks (FootballEngine/game.py, returns2d.onside_2d) : l'IA tente l'onside quand elle est menée en fin de match (plus tôt à deux
-  ou trois possessions) ; en match en direct, on vous le propose en 2e mi-temps quand vous êtes mené. Onside attendu (hands team) :
-  ~10 % de réussite ; surprise : ~45 %. Joué dans l'espace en 2D (ballon qui doit faire 10 yards, rebonds, premier au ballon), tiré au
-  sort en abstrait ; ~0,2 tentative par match.
-- Historique compact des statistiques (Game/career_stats.py) : Players/career_stats.csv, une ligne par joueur et par saison (équipe, poste,
-  matchs, totaux, note de performance moyenne), alimenté à l'intersaison et repris dans les presets et les sauvegardes. Les saisons dont le
-  détail match par match a disparu restent consultables dans l'onglet Stats (totaux archivés) ; records, Hall of Fame et fiche de carrière
-  lisent ce fichier. Fiche de carrière : courbes saison par saison (stat principale du poste, 2e stat, note de performance) contre la moyenne
-  des titulaires du poste. Onglet Stats > Historique : meneurs d'une équipe saison par saison et leaders de la ligue par saison.
-- Progression pendant la saison, qui résulte de l'arbitrage des entraînements (Game/training.py) : au coaches meeting, part du temps donnée
-  au playbook (75 / 50 / 25 %, 50 % par défaut et pour les IA). Playbook : les jeux du meeting progressent en proportion. Entraînement personnel :
-  chaque semaine, +1 point avec une probabilité sur les attributs techniques et mentaux (moitié moins sur la force, rien sur la vitesse, la
-  taille, le bras, la durabilité, le learning), selon la part personnelle, l'âge, le drive (caché), le teaching du coach de poste et la marge
-  jusqu'au potentiel (jamais au-delà). Sur une saison à 50 % : environ +0,2 de grade en moyenne, jusqu'à ~+1,5 pour un jeune. Le meeting
-  affiche les progrès de la semaine et de la saison.
-- Connaissance du playbook (FootballEngine/knowledge.py, Game/playbook_learning.py) : chaque joueur offensif a une maîtrise 0-100 de chaque
-  jeu (25 jeux : courses et concepts de passe). En match, la maîtrise du jeu appelé donne -3,5 à +2,5 points d'attributs à chaque joueur
-  de l'attaque pendant l'action (66 = moyenne de la ligue, sans effet) ; les deux moteurs (abstrait et 2D) en tiennent compte.
-  Maîtrise par défaut d'un jeu jamais travaillé : expérience (estimée depuis l'âge) + un peu de learning. Apprentissage (m += (100 - m) x taux,
-  taux x learn_factor(learning) : x0,7 à 60, x1 à 75, x1,5 à 99, et x teaching du staff offensif) :
-    * training camp (intersaison, carte dans l'onglet Saison avant de lancer la saison) : 4 à 12 jeux = base offense (Teams/base_offense.csv)
-      et les joueurs qui les apprennent ; moins de jeux et de joueurs = plus de progrès chacun. Les équipes IA font leur camp au début de la
-      saison (base selon run_pass / pass_depth de leur OC) ; sans camp, votre staff choisit la base conseillée ;
-    * chaque semaine : jeux de la play calling sheet + focus offensifs du coaches meeting (à défaut la base offense) ; IA : base + jeux les
-      plus appelés au dernier match ; le meeting affiche les jeux travaillés et leur maîtrise ;
-    * en match : chaque snap fait progresser les joueurs sur le terrain ;
-    * intersaison : l'écart à la maîtrise par défaut fond de 20 % ; un joueur qui change d'équipe en perd la moitié.
-  Fichier Players/playbook_mastery.csv (player_id, play, mastery, team), repris dans les presets. Fiche joueur : maîtrise de chaque jeu (vos
-  joueurs). L'ancienne pénalité d'apprentissage du playbook sur la forme en début de saison (coaching.learning_penalty) n'est plus appliquée.
-- Attributs cachés consistency (régularité, moyenne 68) et clutch (moyenne 50), jamais affichés : stables, tirés de l'identifiant du joueur
-  (Players/hidden_traits.csv peut les surcharger). Consistency : forme du jour tirée à chaque match (écart type 0,5 à 5,5 points sur tous les
-  attributs) ; clutch : -3 à +3 points dans les fins de match serrées (4e quart-temps ou prolongation, écart d'une possession au plus).
-- Potentiel aligné sur le niveau avec l'âge (Players/development.align_potentials, appliqué à chaque progression annuelle) : marge maximale entre potentiel et
-  niveau par attribut = illimitée jusqu'à 24 ans, puis 8 / 6 / 4 / 3 / 2 points à 25 / 26 / 27 / 28 / 29 ans, 0 à partir de 30 ans (jamais sous le niveau).
-  Avant : les 30 ans et plus avaient en moyenne 6,8 points de potentiel au-dessus de leur niveau (67 % à plus de 5) ; après : 0,0. Appliqué aussi au preset de base.
-  Rôles (Players/roles.py) recalibrés sur la nouvelle ligue de départ.
-- Preset de base reconstruit depuis l'état final d'une simulation de 15 ans (python -m Game.league_health 25 --export-state-at=15 puis
-  python -m Game.make_base --start-year=2026) : saisons renommées pour démarrer en 2026 (salaires et plafond ramenés à l'échelle de 2026, picks et dossiers de
-  saison décalés), sans records, sans statistiques passées, sans forme ni blessures ; anciens presets rangés dans Game/presets_old/ ; restaurer un template
-  repart d'une histoire de saisons neuve.
-- Health check des statistiques individuelles (Game/league_health.py) : records de la ligue, part de cibles, charge de travail, cohérence des yards ;
-  constat avant correction : meilleur receveur à 2 500 yards, 12 à 19 receveurs au-dessus de 1 500, 1er receveur à 43-49 % des cibles, 22 coureurs au-dessus de 1 500.
-  Corrigé dans le moteur (resolve.py) : ordre de progression pondéré par rôle, attention portée à la vedette, comité de running backs -> meilleur receveur d'une
-  équipe ~1 200-1 400 yards, premier coureur ~1 400 yards. Run de 25 saisons avec ces réglages : voir Game/reports (ancien moteur : Game/reports/ancien).
-- Noms diversifiés (utils/name_pools.py, 17 origines pondérées : anglo, afro-américain, hispanique, polynésien, ouest-africain, allemand, italien, slave, nordique,
-  asiatique, arabe...) ; plus jamais deux joueurs / coachs / GM au même nom ; prénoms masculins seulement ; listes plates régénérées pour coachs et GM.
-  Les joueurs déjà créés gardent leur nom ; seules les nouvelles classes de prospects, les coachs et les GM en profitent.
-- Plafond salarial : les contrats des retraités / archivés restaient dans contracts.csv (jusqu'à 39 % du plafond de chaque équipe après 15 saisons) ;
-  purge à la retraite + purge de sécurité au début de chaque saison (Game/core.purge_orphan_contracts). Échanges IA : une équipe ne reçoit plus de picks
-  au-delà de 8 % du capital de la ligue (trade_api.PICK_HOARD_LIMIT). Drive = vitesse de progression, lu en interview par les scouts ; mental flou.
-- Optimisation : cache de lecture des CSV (Game/fastcsv.py, coupe-circuit FOOTBALL_NO_CSV_CACHE=1), un seul groupe de processus pour les matchs d'une
-  simulation de semaines, mise à jour hebdo de la forme vectorisée : une saison simulée passe de ~157 s à ~108 s (offseason + saison + offseason).
-- Saves compacts : presets compressés en gzip (94 Mo -> 36 Mo, sans perte, anciens presets toujours lisibles ; python -m Game.presets compact).
-- Health check en parallèle du jeu : python -m Game.league_health N travaille dans une copie temporaire des données (jamais vos fichiers) et écrit le
-  rapport dans Game/reports ; --inplace pour l'ancien comportement.
-- Rôles précis (Players/roles.py, déduits des attributs, rien à migrer) : OL = OT / G / C, DL = DE / DT, LB = ILB / OLB, RB = RB / FB (31 fullbacks
-  dans la ligue ; un type « Fullback » l'est d'office). Composition automatique par emplacement (LT LG C RG RT / LE DT DT RE / RB FB), malus d'attributs
-  hors rôle dans le moteur (-3, tackle à l'intérieur -1,5), fullback : 2e back des formations 21 / 22 et bonus de blocage sur les courses. Affichés dans
-  l'effectif, la composition et la fiche joueur. Pas de nouveaux joueurs FB générés : ce sont des RB au profil de fullback.
-- Saison universitaire légère (Draft/college_season.py) : la classe de la prochaine draft est créée au début de la saison (plus à la préparation de la
-  draft), 64 programmes jouent 12 semaines + bowls en même temps que la NFL (une semaine universitaire par semaine NFL, quelques ms), bilans, classement,
-  statistiques des prospects (liées à leur production). La draft garde la classe existante.
-- Scouting en saison (Game/prospect_scouting.py, lundi) : budget = 6 + 3 x niveau de vos scouts ; un poste (8 points) rend tous ses prospects un peu mieux
-  connus, un joueur (3 points) beaucoup mieux ; séances cumulées, effet sur le tableau de draft de votre équipe et sur la fiche du prospect (Draft/user_scouting.py).
-- Bouton « Shop » (Échanges, vos joueurs) : propose le joueur à la ligue, offres en picks et échanges joueur contre joueur, seules les équipes
-  avec la marge sous le plafond répondent (Game/trade_api.shop_player). Composition : les postes OL (LT LG C RG RT) et DL (LE DT-G DT-D RE)
-  sont étiquetés, l'ordre compte pour les courses à gauche / droite. Play calling sheet : les situations ne se referment plus, la feuille est
-  visible en match (jeux de la situation, boutons pour les appeler). Bonus d'entraînement : x1,35 pour un jour (base 1,0 + 0,35 par jour, plafond x1,6).
-- Scouting report : tendances filtrables par down / distance / personnel (FootballEngine/scouting.situational), joueurs clés
-  (meilleurs + titulaires les plus faibles) ; malus accrus si la défense devine « course » face à une play action ou « passe » face à un écran.
-- Play calling sheet (FootballEngine/callsheet.py, Game/week_days.py) : jeux par situation (down & distance, zone de rouge, ligne de but) ;
-  l'attaque la suit en match simulé et en direct, bouton « mode script » pour appeler à la main.
-- Game Week jour par jour (Game/week_days.py) : lundi coaches meeting, mercredi / jeudi / vendredi un focus attaque + un focus défense par
-  jour (bonus accumulés, plafond x1,6), dimanche match ; chaque séance chargée augmente le risque de blessure à l'entraînement
-  (Game/player_status.training_injury_weeks, bien plus faible qu'en match). Mardi : pas d'activité (le meeting est le lundi).
-- Génération des joueurs, potentiel, normalisation de fin d'année par poste, archivage des joueurs sans contrat.
-- Scouting par équipe, production universitaire (vraies universités), busts / gems organiques, besoins par poste.
-- Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft
-  avec chrono réaliste, offres de l'IA (sans spam), échanges de picks et de joueurs, saison semaine par semaine, deadline,
-  prolongations pendant la saison, blessures, forme, presets / sauvegardes.
-- Économie calée sur la NFL (plafond 279,2 M$ en 2025, +7 %/an, barème par poste, rookies) ; mode win now / rebuild ;
-  coupures avec masse salariale morte ; équipes IA ramenées sous le plafond avant la saison.
-- 1. Statistiques par joueur dans le moteur de match (passe, course, réception, plaquages, field goals), leaders de la saison,
-     trophées (MVP, meilleur attaquant, meilleur défenseur, rookie de l'année), infobulle avec la ligne de stats, forme mesurée
-     sur les vraies stats (Game/stats.py) ; moteur de match recalibré (et 3,5 fois plus rapide).
-- 2. Test de santé de la ligue (Game/league_health.py : parité, plafond, âge, qualité, picks, dynasties, rapport CSV/PNG/texte).
-- 3. Échanges proposés par l'IA : marché des transferts (cochez « Marché »), offres spontanées, échanges entre équipes IA
-     (offseason et chaque semaine avant la deadline), liste des échanges de la ligue.
-- 4. Contrats : masse salariale morte à la coupure, franchise tag (vous et l'IA), conformité au plafond.
-- 5. Composition (depth chart) par poste : le moteur de match aligne vos titulaires.
-- 6. Liste des blessés (IR), équipe d'entraînement (16 places), effectif d'intersaison à 90 joueurs puis coupes à 53.
-- 7. Propriétaire : objectif de victoires, patience, verdict, licenciement avec offres d'autres équipes, historique de carrière.
-- a) Page de progression : évaluation avant / après de vos joueurs par vos scouts (onglet Re-signatures).
-- Simulation sans interface (Game/headless.py) qui réutilise le code du jeu ; draft automatique = même moteur que la draft du jeu.
-- Échelle de notes étalée (Players/spread.py : moyenne ~74, écart-type ~6,5, migration automatique des anciennes données ;
-  le moteur de match reste calé sur l'ancienne échelle). Free agency : signatures résolues en fin de semaine. Draft : échange
-  proposé à l'équipe à l'horloge. Roster fill après la draft (agents libres restants, coupes, puis saison).
-- Scénarios sous forme de presets avec équipe imposée (Quarterback blessé : saison lancée, 3 semaines jouées ; Reconstruction ;
-  Three-peat), effets des staffs et remplacement de head coach à mi-saison (Game/coaching.py), plan de
-  semaine (plan de match + entraînements), restructuration et option de 5e année (Game/contract_extras.py), IR / équipe
-  d'entraînement pour l'IA, sacks / interceptions / fumbles / pénalités dans le moteur (recalibré : ~21 points par équipe),
-  records de la ligue et Hall of Fame (Game/records.py), roster fill avec tour des équipes IA.
-- Plafond par équipe avec report des économies (limité à 10 % du plafond), liste des joueurs disponibles dans la ligue
-  (refus de prolonger, surplus, reconstruction, plafond, blessure), correctifs de restauration des presets (fichiers d'état,
-  dossier des journaux de match).
-- Génération des coachs (Coaches/coach_model.py) : 6 attributs (team chemistry, play calling, gameplanning, discipline, teaching,
-  player development), influence par rôle (HC / coordinateur / coach de poste), poste principal et secondaire, cumul de rôles avec
-  malus, 7 philosophies, schémas réalistes (West Coast, Air Coryell, Air Raid, Erhardt-Perkins, 4-3 Under, 3-4, Tampa 2, Press
-  Man, 46 Pressure...), vivier de physios (recovery, injury prevention, cardio, team chemistry) ; migration automatique des anciens
-  coachs ; embauche par note de rôle ; potentiel par attribut et progression annuelle des coachs (mentorat : teaching du head coach
-  et du coordinateur du côté du ballon ; seul, un coach progresse plus lentement ; léger recul après 62 ans), normalisation
-  annuelle des coachs (moyenne 67, pas de dérive vers 99), 12 joueurs retraités par an deviennent coachs (même poste, âge du
-  joueur), onglet Staff : licencier / embaucher (head coach, coordinateurs, coachs de poste, ST), candidats notés par rôle,
-  refus des meilleurs coachs si l'équipe perd, cumul de postes avec malus ; votre head coach n'est plus licencié par l'IA.
-- Phase « Coachs » en début d'intersaison (avant les re-signatures) : marché en 4 tours (head coachs, coordinateurs, coachs de poste,
-  postes restants), salaires et budget de staff, motivation de chaque coach (argent, équipe gagnante, philosophie proche du head
-  coach, sécurité du contrat), offres du joueur (3 par poste), IA qui construit des staffs cohérents (philosophies proches du head
-  coach et des coordinateurs, budget respecté, head coach qui cumule OC / DC), 60 retraités par an deviennent coachs (≈ la moitié
-  des coachs ont joué en pro).
-- Scout : un par équipe (Coaches/scouts.csv, poste SCOUT), notes d'évaluation pour chacun des 11 postes + évaluation du potentiel,
-  marché des coachs aux tours 3 et 4, niveau de scouting de l'équipe (Teams/team_scouts.csv) et évaluations recalculées quand il
-  change ; vivier de scouts renouvelé chaque année.
-- GM des équipes IA (Teams/gms.csv, Teams/gm_model.py) : négociation (salaires des agents libres et des re-signatures : ±8 %) et
-  trading (exigences des échanges : x0,5 à x1,5), philosophie (5 curseurs qui fixent Teams/draft_philosophy.csv), renvois selon les
-  résultats, retraite, vivier libre ; GM de l'équipe adverse affiché dans l'onglet Échanges.
-- Scénarios Cap Hell (mauvais contrats, marge à retrouver) et Jeune QB (22 ans, gros potentiel, petit contrat de 4 ans).
-- Échanges joueur contre joueur proposés par l'IA (Échanges > Offres reçues) ; fiche de carrière des joueurs (records et Hall of
-  Fame cliquables : saisons, totaux, trophées) ; les non-draftés sont déjà dans le marché des agents libres après la draft.
-- Équipe d'entraînement : les équipes IA peuvent débaucher un bon joueur de la vôtre (avis dans la saison) ; waivers : un joueur
-  que vous coupez peut être réclamé par une équipe IA (selon son niveau à son poste).
-- Physio dans le staff (guérison, prévention des blessures, moral ; l'endurance sera utilisée avec le moteur) ; effets des coachs :
-  team chemistry (forme de toute l'équipe), teaching (apprentissage du playbook en début de saison), physio, plan de semaine.
-- Marché des coachs : vos coachs en fin de contrat reviennent sur le marché (étiquette « votre ancien coach »), l'IA licencie des
-  coordinateurs après une mauvaise attaque / défense, indemnités de départ (50 % des années restantes) déduites du budget du staff,
-  budget du staff lié à la popularité.
-- Propriétaire : popularité et finances (recettes, dépenses, bénéfice) en plus des victoires.
-- Modes de jeu GM / Coach / GM + Coach (Game/modes.py) : choix à la création ; en mode Coach un GM IA déroule l'intersaison (marché
-  des coachs, re-signatures, free agency, draft, effectif) et prolonge vos joueurs ; en mode GM le coach IA fait la composition
-  (votre composition est ignorée) et le plan de semaine est masqué ; onglets adaptés au mode.
-- Draft : tableau de draft consultable à tout moment (boutons « Choisir » seulement à l'horloge) ; mock draft ESPN (Draft/espn.py)
-  généré une fois à la préparation de la draft (classement ESPN : niveau, potentiel, production + besoins des équipes, 64 picks), affiché avec
-  la comparaison au réel au fil des picks ; le rang ESPN du tableau utilise la même note.
-- Équipe d'entraînement / IR vérifiés : statut lié à l'équipe (disparaît à l'échange, coupe, signature, retraite), IR vidé et PS limité aux
-  2 premières saisons à chaque nouvelle année, composition sans les joueurs à l'IR / PS, décompte limité à votre équipe (l'interface
-  affichait « 144/16 »), confirmation avant de mettre un titulaire à l'IR / PS.
-- Contrats recalés sur la NFL : médianes de titulaires par poste (WR ~11 M$, OL ~11, DL ~11, CB ~9 en 2025 inflaté) et masse salariale
-  moyenne ~97 % du plafond au départ. Cause de l'excès de marge : le repassage des contrats utilisait le plafond périmé enregistré dans
-  l'ancien preset « prête » (231 M$ au lieu de 342 M$) et écrasait les salaires à ~70 % du plafond (ECONOMY_VERSION 3 : repassage au
-  prochain changement d'année / nouvelle partie).
-- Modes de jeu complets : écrans en lecture seule pour les parties que l'IA gère (au lieu de masqués), actions refusées côté serveur
-  selon le mode, GM du joueur (négociation : -8 % à +8 % sur ses salaires, échanges : réduit les exigences de l'IA, progresse chaque
-  saison), demandes au GM IA en mode Coach (joueurs à garder / laisser partir, postes à privilégier à la draft) respectées pendant
-  l'intersaison automatique.
-- Propriétaire selon le mode (GM : bénéfice x1,5 ; Coach : victoires x1,2, finances ignorées) et selon le scénario (+15 / -12 de
-  confiance quand l'objectif est atteint / manqué) ; détail des variations affiché.
-- GM IA : marges de négociation des picks de draft selon leur talent en échanges, prix des prolongations en saison selon leur négociation.
-- Scouts : potentiels par évaluation (progression vers ces potentiels), poste favori (+10), embauche par l'IA selon les besoins de l'équipe.
-- Scénario « Course aux playoffs » (mi-saison, 8 matchs joués).
-- Équilibrage : HC licenciés ~6 par an (11 avant), pick à l'horloge +25 % (aucun lot de 3 gros picks n'est accepté pour le n°1), report de
-  plafond des équipes IA ~1 % (limite 5 %), staffs à ~86 % du budget ; l'IA garde de la place pour ses rookies (masse salariale ~102 % du
-  plafond avant coupes au lieu de 70 % puis 106 %) ; la mise en règle automatique de l'effectif refait des passes jusqu'à respecter le plafond.
-- 368 tests (environ 2 min), à lancer avec :
-  python -m unittest Tests.test_trading Tests.test_draft_clock Tests.test_draft_session Tests.test_player_trading Tests.test_team_mode Tests.test_presets Tests.test_trade_windows Tests.test_contracts Tests.test_free_agency Tests.test_economy Tests.test_player_status Tests.test_stats Tests.test_league_health Tests.test_depth_chart Tests.test_roster_flags Tests.test_career Tests.test_progression_report Tests.test_season_flow Tests.test_spread Tests.test_ui_smoke Tests.test_scenarios Tests.test_coaching Tests.test_contract_extras Tests.test_records Tests.test_coach_model Tests.test_staff Tests.test_coach_market Tests.test_scouts Tests.test_gm Tests.test_modes Tests.test_espn_mock
+Jeu et règles
+- Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft avec chrono réaliste, offres
+  et échanges (picks, joueurs, Shop), saison semaine par semaine, deadline, prolongations, blessures, forme, presets / sauvegardes, scénarios
+  (QB blessé, Reconstruction, Three-peat, Cap Hell, Jeune QB, Course aux playoffs).
+- Modes GM / Coach / GM + Coach (Game/modes.py) : en mode Coach un GM IA déroule l'intersaison ; écrans en lecture seule pour ce que l'IA gère.
+- Économie calée sur la NFL (plafond, barème par poste, rookies, masse morte, tag, report de plafond) ; propriétaire (objectifs, popularité, finances, licenciement).
+- Calendrier NFL (17 matchs, 18 semaines, repos 5-12), IR, équipe d'entraînement, effectif 90 -> 53, waivers.
+- Statistiques par joueur, leaders, trophées, records, Hall of Fame, historique de carrière (Game/career_stats.py), onglet Stats.
+
+Staff et GM
+- Coachs (Coaches/coach_model.py) : attributs, philosophies, schémas, marché en 4 tours, budget, motivations, progression, retraités devenus coachs, physios, scouts.
+- GM des équipes IA (négociation, échanges, philosophie de draft) ; GM du joueur qui progresse.
+
+Match et semaine
+- Moteur 2D (FootballEngine/) : statistiques, sacks / INT / fumbles / pénalités, onside kicks, équipes spéciales, rôles précis (OT / G / C, DE / DT, ILB / OLB, RB / FB).
+- Game Week jour par jour : coaches meeting (lundi, en onglets), focus attaque / défense mercredi-vendredi, match le dimanche ; play calling sheet et mode script ;
+  match en direct avec choix à la mi-temps et momentum.
+- Entraînement (Game/training.py) : arbitrage playbook / personnel / équipes spéciales ; connaissance du playbook (maîtrise par jeu, training camp) ;
+  progression en saison selon le drive et le staff ; déclin d'âge progressif ; focus d'intersaison pour tous les joueurs (auto / physique / technique / mental / équilibré).
+- Conseil de coupes du staff en mode GM (Game/cut_advice.py, carte dans l'Effectif) ; usure selon les courses / réceptions du match ; l'interface prend les
+  couleurs de l'équipe (utils/team_colors.csv, les presets n'ont pas les couleurs) ; filtre de la carte pré-draft sans perte de curseur ; tests du moteur
+  indépendants des données (Tests/synthetic_league.py).
+- Vestiaire : moral, cohésion d'équipe (onglet Team Chemistry), capitaines, demandes de temps de jeu (selon les snaps), conflits, team building, promesses.
+- Santé : usure (wear & tear), santé par zone du corps (tête, torse, bras, jambes, genoux), blessures d'usure ; fatigue par course (rotation.CARRY_DRAIN).
+- Attributs cachés : consistency, clutch, drive, learning, durabilité, caractère ; elusiveness renommé agility (Game/attribute_migration.py).
+
+Draft et scouting
+- Classe de prospects créée au début de la saison, saison universitaire légère (64 programmes), tableau de draft par équipe, mock draft ESPN.
+- Scouting par paliers 1-5 (lettres A+ à D, notes, attributs cachés), séances hebdomadaires, dossier universitaire (blessures, incidents), tag troublemaker
+  Minor / Moderate / Major (Game/conduct.py) avec malus selon la philosophie du GM, partout (draft, re-signatures, FA, échanges, coupes après incident).
+- Calendrier pré-draft (Game/predraft.py, predraft_info.py ; carte dans l'onglet Prospects) : Senior / Shrine Bowl = lecture technique ; Combine = tests physiques
+  publics + médical flou ; Interviews = drive, apprentissage, régularité, sang-froid, caractère en 3 niveaux ; Pro Days ; Workouts privés.
+
+Interface et outillage
+- Interface découpée (Game/ui/css + js), thème sombre, bouton « Suivant », page Saison en sous-onglets, Mon playbook, notes en couleur, onglet Prospects.
+- Health check de la ligue (Game/league_health.py) : parité, plafond, âge, qualité, picks, stats individuelles ; 25 saisons par défaut ; en parallèle du jeu.
+- Optimisation : cache CSV (Game/fastcsv.py), table des coachs sans reconstruction des équipes (roster.coach_table) : une saison simulée passe de 228 s à 96 s.
+- Saves compactes (presets gzip), noms diversifiés (utils/name_pools.py), preset de base reconstruit depuis une simulation de 15 ans, potentiel aligné sur le niveau avec l'âge.

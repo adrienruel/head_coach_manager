@@ -8,13 +8,24 @@ from FootballEngine.roster import Player, TeamSheet
 
 # énergie perdue par action jouée (avant l'effet de l'endurance du joueur)
 DRAIN = {"QB": 0.25, "RB": 1.7, "WR": 1.0, "TE": 1.1, "OL": 0.8, "DL": 1.7, "LB": 1.1, "CB": 1.1, "S": 0.9, "K": 0.0, "P": 0.0}
+# énergie perdue EN PLUS par un porteur de balle à chaque course (contacts, accélérations) : un coureur ne peut pas enchaîner 35 courses
+CARRY_STAMINA_CAP = 84.0
+CARRY_DRAIN = {"RB": 5.0, "QB": 0.8, "WR": 1.5, "TE": 1.5}
 RECOVER = 0.9                       # énergie regagnée par action jouée par l'équipe quand on est sur le banc
 # énergie sous laquelle un joueur laisse sa place (0 = ne tourne jamais) ; il revient une fois remonté de REST_MARGIN
-REST_BELOW = {"RB": 58.0, "DL": 62.0, "WR": 48.0, "TE": 40.0, "LB": 35.0, "CB": 30.0, "S": 25.0}
+REST_BELOW = {"RB": 70.0, "DL": 62.0, "WR": 48.0, "TE": 40.0, "LB": 35.0, "CB": 30.0, "S": 25.0}
 REST_MARGIN = 14.0
 TIRED_FROM, TIRED_SLOPE = 60.0, 0.16      # sous 60 d'énergie : -0,16 point d'attributs par point manquant
 INJURY_RATE = 0.00042                     # par joueur et par action (~1 blessure par équipe tous les 2 matchs)
 INJURY_FACTOR = {"RB": 1.5, "DL": 1.2, "LB": 1.2, "WR": 1.1, "CB": 1.1, "TE": 1.0, "OL": 0.8, "S": 1.0, "QB": 0.5, "K": 0.1, "P": 0.1}
+
+
+def carry(p: Optional[Player]) -> None:
+    """Fatigue d'une course (en plus de celle de l'action) : à endurance égale, le porteur s'épuise bien plus vite que le reste de l'attaque."""
+    if p is None or p.out:
+        return
+    stamina = min(p.a.get("stamina", 80.0), CARRY_STAMINA_CAP)         # même un athlète d'exception se fatigue sur 25 courses
+    p.energy = max(0.0, p.energy - CARRY_DRAIN.get(p.position, 2.0) * (110.0 - stamina) / 30.0)
 
 
 def candidates(team: TeamSheet, pos: str, used: set) -> List[Player]:

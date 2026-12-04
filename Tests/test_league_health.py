@@ -62,10 +62,17 @@ class Measures(unittest.TestCase):
 
 class Alerts(unittest.TestCase):
     def history(self, **kwargs):
+        kwargs.setdefault("owner_weights", np.linspace(0.6, 1.6, 32))          # capital de picks réaliste : de 2 % à 5 % selon l'équipe (pas une égalité parfaite)
         return pd.DataFrame([metrics(2030 + i, champion=c, **kwargs) for i, c in enumerate(["A", "B", "C", "D", "E", "F"])])
 
     def test_a_healthy_league_has_no_alert(self):
         self.assertEqual(LH.alerts(self.history()), [])
+
+    def test_a_dead_pick_market_and_a_pick_dynasty_are_detected(self):
+        dead = " | ".join(LH.alerts(self.history(owner_weights=np.ones(32))))               # égalité parfaite : personne n'échange
+        self.assertIn("trop bas", dead)
+        rich = " | ".join(LH.alerts(self.history(owner_weights=np.r_[np.ones(31), 12.0])))  # une équipe à 28 % du capital
+        self.assertIn("Part max du capital de picks trop haut", rich)
 
     def test_dynasty_is_detected(self):
         h = pd.DataFrame([metrics(2030 + i, champion="T01") for i in range(6)])

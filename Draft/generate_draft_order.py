@@ -1,6 +1,5 @@
 import pandas
 import random
-import math
 def main(year = 2024,initial = False):
     teams = pandas.read_csv("Teams/team_info.csv", sep = ";")
     teams = list(teams.Team)

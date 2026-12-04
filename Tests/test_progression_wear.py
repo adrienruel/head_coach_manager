@@ -35,12 +35,13 @@ class DeclineCurve(unittest.TestCase):
 
 
 class Wear(unittest.TestCase):
-    def _run(self, weeks, bye=False, recovery=1.0):
+    def _run(self, weeks, bye=False, recovery=1.0, touches=None):
         status = PS.ensure(PS.empty_status(), pd.DataFrame({"player_id": ["a"]}), ["a"])
         players = pd.DataFrame({"player_id": ["a"], "position": ["RB"], "grade": [80.0], "durability": [90], "team": ["T"], "starter": [True], "age": [28]})
         rng = np.random.default_rng(0)
         for _ in range(weeks):
-            status, _inj = PS.week_update(status, players, {} if bye else {"T": (0.0, 0.0)}, rng, staff={"T": {"recovery": recovery, "injury_risk": 0.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}})
+            status, _inj = PS.week_update(status, players, {} if bye else {"T": (0.0, 0.0)}, rng, staff={"T": {"recovery": recovery, "injury_risk": 0.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}},
+                                       touches=None if touches is None else {"a": touches})
         return float(status["wear"].iloc[0])
 
     def test_wear_builds_then_recovers(self):
@@ -49,6 +50,14 @@ class Wear(unittest.TestCase):
         status = PS.ensure(PS.empty_status(), pd.DataFrame({"player_id": ["a"]}), ["a"])
         status["wear"] = 80.0
         self.assertAlmostEqual(float(PS.new_season(status)["wear"].iloc[0]), 80.0 * PS.WEAR_OFFSEASON_KEEP)
+
+    def test_a_heavy_workload_wears_a_running_back_faster(self):
+        light, normal, heavy = self._run(8, touches=8), self._run(8, touches=18), self._run(8, touches=35)
+        self.assertLess(light, normal)
+        self.assertLess(normal, heavy)
+        self.assertEqual(PS.touch_factor("OL", 40), 1.0)                                    # pas de ballon : pas d'effet
+        self.assertEqual(PS.touch_factor("RB", None), 1.0)
+        self.assertAlmostEqual(PS.touch_factor("RB", 18), 1.0)
 
     def test_wear_penalty(self):
         from FootballEngine import knowledge

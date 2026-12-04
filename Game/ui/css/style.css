@@ -150,3 +150,7 @@ a.star.on,a.star:hover{color:var(--warn)}
 .tier{display:inline-flex;gap:2px;vertical-align:middle;cursor:help}
 .tier i{width:7px;height:12px;border-radius:2px;background:var(--line)}
 .tier i.on{background:var(--accent2)}
+.pvw{flex:none;margin:8px 0}.pvw svg{width:150px;height:auto;border-radius:8px;border:1px solid var(--line)}
+.hero{display:flex;align-items:center;gap:14px;margin:10px 0;padding:10px 14px;border-radius:14px;border:1px solid var(--gc);background:linear-gradient(120deg,color-mix(in srgb,var(--gc) 22%,var(--panel)),var(--panel));box-shadow:0 0 14px color-mix(in srgb,var(--gc) 35%,transparent)}
+.hero .ovr{display:flex;flex-direction:column;align-items:center;min-width:64px}.hero .ovr b{font-size:34px;line-height:1;color:var(--gc);text-shadow:0 0 10px color-mix(in srgb,var(--gc) 50%,transparent)}
+.hero .ovr span{font-size:10px;letter-spacing:.15em;color:var(--muted)}.hero .hpos{font-size:18px;font-weight:700;letter-spacing:.05em}

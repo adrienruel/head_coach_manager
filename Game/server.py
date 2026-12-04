@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import career_stats, chemistry, dev_focus, gameweek, live_match, playbook_learning, playbook_view, prospect_scouting, prospect_view, stats_view, training, week_days
+from Game import career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, prospect_scouting, prospect_view, stats_view, training, week_days
 
 from Game import engine
 
@@ -71,6 +71,8 @@ GET = {
     "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d")},
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
+    "/api/predraft": lambda s, q: predraft.view(s),
+    "/api/cut_advice": lambda s, q: cut_advice.advice(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
@@ -246,6 +248,8 @@ POST = {
     "/api/sim_season": post_sim_season,
     "/api/season_start": post_season_start,
     "/api/prospect_watch": lambda s, b: prospect_view.watch(s, b["player_id"], bool(b.get("on", True))),
+    "/api/predraft_pick": lambda s, b: predraft.pick(s, b["event"], b.get("targets", [])),
+    "/api/predraft_next": lambda s, b: predraft.next_stage(s),
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
     "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
     "/api/week_advance": lambda s, b: week_days.advance(s),

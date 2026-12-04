@@ -39,10 +39,6 @@ def install_retrying_writes(attempts=8):
     pd.DataFrame.to_csv = to_csv
 
 
-def _quiet(_message):
-    pass
-
-
 def play_offseason(year, progress=print):
     """Intersaison complète de `year` : staffs, retraites, progression, re-signatures, free agency, draft, effectifs."""
     with core.use_save_path(HEADLESS_SAVE):

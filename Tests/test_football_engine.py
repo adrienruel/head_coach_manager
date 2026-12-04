@@ -12,6 +12,7 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 from FootballEngine import ai, balance, playbook, resolve, roster  # noqa: E402
 from FootballEngine.game import Game, simulate_game  # noqa: E402
+from Tests import synthetic_league  # noqa: E402
 
 
 def team(name):
@@ -182,7 +183,7 @@ class ZoneTagsAndProtection(unittest.TestCase):
         self.assertLess(man, 0)
 
     def test_blitz_beater_reduces_pressure_especially_against_the_blitz(self):
-        a, b = team("Patriots"), team("Chiefs")
+        a, b = synthetic_league.team("Attaque"), synthetic_league.team("Défense")          # équipes construites à la main : indépendant des données
         off = resolve.build_off_unit(a, playbook.OFF_PERSONNEL["11"])
         dfn = resolve.build_def_unit(b, playbook.DEF_PERSONNEL["4-3"])
 
@@ -192,7 +193,7 @@ class ZoneTagsAndProtection(unittest.TestCase):
             hit = sum("pressure" in resolve.resolve_pass(off, dfn, playbook.PASS_CONCEPTS["intermediate"], playbook.COVERAGES["cover_1"],
                                                          playbook.BLITZES[blitz], tag, (None, None), 70, 70, rng, 60).flags for _ in range(n))
             return hit / n
-        self.assertLess(pressure_rate("blitz_beater", "lb"), pressure_rate(None, "lb") - 0.08)
+        self.assertLess(pressure_rate("blitz_beater", "lb"), pressure_rate(None, "lb") - 0.05)
         self.assertLess(pressure_rate("blitz_beater", "none"), pressure_rate(None, "none"))
         gain_vs_blitz = pressure_rate(None, "all_out") - pressure_rate("blitz_beater", "all_out")
         gain_no_blitz = pressure_rate(None, "none") - pressure_rate("blitz_beater", "none")

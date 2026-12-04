@@ -2,15 +2,14 @@
 Résolution des actions. Tout se calcule en « points de notes » (échelle ~0-100) : écarts entre joueurs, adéquation jeu / couverture,
 tags, coachs, puis un aléatoire. Les constantes d'équilibrage sont dans Tuning (réglées par FootballEngine.balance).
 """
-import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import rotation
 from Players import roles
-from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
+from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
                                      OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
-                                     BLITZ_PROTECT_VS_BLITZ, defense_tag_points, offense_tag_points)
+                                     defense_tag_points, offense_tag_points)
 from FootballEngine.roster import Player, TeamSheet
 
 
@@ -291,7 +290,7 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
     return pool[i % len(pool)] if pool else None
 
 
-STAR_ATTENTION = 0.9          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
+STAR_ATTENTION = 1.2          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
 PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
 CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
 READ_SHUFFLE = 0.7           # part des passes où la défense / la lecture du QB fait commencer la progression ailleurs que sur la 1re option du concept

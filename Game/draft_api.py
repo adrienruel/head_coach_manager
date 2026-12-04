@@ -4,7 +4,6 @@ Draft côté jeu : préparation, état pour l'interface, choix de l'utilisateur,
 Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce fichier pour la vue d'ensemble.
 """
 import os
-import zlib
 import pandas as pd
 from Draft.session import DraftSession as _DraftSession
 from Game.core import _fmt, write_save

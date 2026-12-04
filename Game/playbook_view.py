@@ -36,10 +36,6 @@ def _formation(play_id, is_run):
     return "11", "shotgun"
 
 
-def _points(slots, to_screen):
-    return [{"label": s.label, "group": s.group, "x": round(to_screen(s)[0], 1), "y": round(to_screen(s)[1], 1)} for s in slots]
-
-
 def diagram(play_id):
     """Schéma d'un jeu en repère d'écran : x = largeur (0 à gauche, 53,3 à droite), y = profondeur en yards (positif vers l'en-but adverse)."""
     is_run = play_id in RUN_PLAYS

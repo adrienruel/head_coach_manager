@@ -511,6 +511,7 @@ class Game:
         ev.matchups, ev.flags = res.matchups, list(res.flags)
         ev.yards = yards
         self._bump(res.carrier, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
+        rotation.carry(res.carrier)
         if res.fumble_lost and not td:
             ev.flags.append("fumble")
             ev.result, ev.turnover, ev.seconds = "fumble", True, self._runoff("run", False)

@@ -4,7 +4,6 @@ Games/<année>/tendencies.json est mis à jour après chaque semaine ; le moteur
 """
 import json
 import os
-from collections import Counter, defaultdict
 
 
 def path(year):

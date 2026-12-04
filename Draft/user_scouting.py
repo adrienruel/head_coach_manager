@@ -82,6 +82,18 @@ def _add_rows(df, team, positions, players):
     return df[(df["reps"].fillna(0) > 0) | (df["pending"].fillna(0) > 0)]
 
 
+def add_reps(team, reps):
+    """Séances définitives ajoutées d'un coup (événements pré-draft) : reps = {player_id: nombre de séances}."""
+    df = load()
+    for pid, n in reps.items():
+        hit = (df["team"] == team) & (df["kind"] == "player") & (df["target"] == str(pid))
+        if hit.any():
+            df.loc[hit, "reps"] = df.loc[hit, "reps"].fillna(0).astype(int) + int(n)
+        else:
+            df.loc[len(df)] = [team, "player", str(pid), int(n), 0]
+    _save(df)
+
+
 def commit(team=None):
     """Fin de semaine : les séances en attente deviennent définitives."""
     df = load()

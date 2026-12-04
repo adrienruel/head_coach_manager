@@ -9,7 +9,7 @@ import os
 import pandas as pd
 
 from Draft import college_season, user_scouting
-from Game.core import POSITIONS, write_save
+from Game.core import POSITIONS
 
 BASE_BUDGET, BUDGET_PER_LEVEL = 6, 3          # points par semaine = 6 + 3 x niveau moyen de vos scouts (1 à 6)
 POSITION_COST, PLAYER_COST = 8, 3

@@ -36,10 +36,13 @@ async function vStaff(){
       <div class="muted" style="font-size:12px">${c.age} ans · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div></td>
       <td class="num"><b>${num(c.rating)}</b></td><td style="font-size:12px">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td class="num">${c.contract} an${c.contract>1?"s":""}<div class="muted" style="font-size:12px">${money(c.salary)}</div></td>
       <td>${d.open?`<button class="btn danger" onclick="fireStaff('${r.role}','${esc(c.name).replace(/'/g,"")}')">Licencier</button>`:""}</td></tr>`:
-    `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Poste vacant</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';vStaff()">${d.market?"Chercher":"Embaucher"}</button>`:""}</td></tr>`}).join("");
-  $("#main").innerHTML=`${mk}<div class="card"><h2>Staff — ${esc(d.team)}</h2><p class="muted">Masse salariale du staff : <b>${money(d.payroll)}</b> / budget ${money(d.budget)}</p>
+    `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Poste vacant</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';SUBS.staff='hire';vStaff()">${d.market?"Chercher":"Embaucher"}</button>`:""}</td></tr>`}).join("");
+  const team=`<div class="card"><h2>Staff — ${esc(d.team)}</h2><p class="muted">Masse salariale du staff : <b>${money(d.payroll)}</b> / budget ${money(d.budget)}</p>
     <p class="muted">${d.open?"Licenciez un titulaire pour libérer son poste, puis embauchez un coach libre. La note tient compte du poste de prédilection du coach et du rôle (head coach : tout sauf play calling et développement ; coordinateur : play calling et gameplanning ; coach de poste : développement et teaching). Un coach de votre staff peut cumuler un second poste avec un malus.":esc(d.reason)}</p>
-    <table class="scores">${rows}</table></div><div id="cands"></div>`;
+    <table class="scores">${rows}</table></div>`;
+  const hire=mk||(ST.role&&d.open);
+  $("#main").innerHTML=hire?subNav("staff",[["team","👥 Votre staff"],["hire","🔍 Recrutement"]])+`<div class="sub" data-sub="team">${team}</div><div class="sub" data-sub="hire">${mk}<div id="cands"></div></div>`:team;
+  if(hire)setSub("staff",SUBS.staff||(ST.role||mk?"hire":"team"));
   if(ST.role&&d.open)loadCandidates();
 }
 async function loadCandidates(){
@@ -63,7 +66,7 @@ async function loadCandidates(){
 }
 async function fireStaff(role,name){
   if(!confirm(`Licencier ${name} ?`))return;
-  try{await api("/api/staff_fire",{role});toast("Coach licencié");cache={};ST.role=role;vStaff()}catch(e){toast(e.message,true)}
+  try{await api("/api/staff_fire",{role});toast("Coach licencié");cache={};ST.role=role;SUBS.staff='hire';vStaff()}catch(e){toast(e.message,true)}
 }
 async function hireStaff(id){
   try{const r=await api("/api/staff_hire",{role:ST.role,coach_id:id,years:parseInt($("#yrs_"+id).value)});

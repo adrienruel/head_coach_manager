@@ -18,7 +18,7 @@ async function vRoster(){
   const fpos=cache.fpos||"";
   const shown=rows.filter(r=>!fpos||r.position===fpos);
   const canCut=S.phase!=="season_done";
-  const gmr=modeOf()==="coach"?await gmRequestsCard():"";
+  const gmr=modeOf()==="coach"?await gmRequestsCard():await cutAdviceCard(canCut);
   $("#main").innerHTML=`${gmr}
    <div class="card"><div class="row"><h2 style="margin:0">Effectif — ${check.size}/53 <span class="muted" style="font-weight:400;font-size:12px">IR ${check.ir||0} · entraînement ${check.ps||0}/16</span></h2>
      <select onchange="cache.fpos=this.value;vRoster()"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===fpos?"selected":""}>${p}</option>`).join("")}</select>
@@ -41,6 +41,15 @@ async function vRoster(){
      {h:"Si coupé",k:"dead_if_cut",num:1,f:r=>r.dead_if_cut?`<span class="warn" title="Masse salariale morte laissée à votre charge">${money(r.dead_if_cut)}</span>`:`<span class="muted">0</span>`},
      {h:"",f:r=>canCut?(r.contract>=2&&r.contract<=4?`<button class="btn" title="Étirer le contrat d'un an : salaire annuel plus bas" onclick="restructure('${r.player_id}','${esc(r.name).replace(/'/g,"")}')">Rééch.</button> `:"")+`<button class="btn danger" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Couper</button>`:""}
    ],shown,"roster")}</div>`;
+}
+/* conseil de coupes du staff (mode GM) : Game/cut_advice.py ; vous décidez, rien n'est coupé sans votre clic */
+async function cutAdviceCard(canCut){
+  let a;try{a=await api("/api/cut_advice")}catch(e){return""}
+  if(!a.suggestions.length)return"";
+  return`<div class="card"><div class="row"><h2 style="margin:0">Conseil de coupes du staff</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} joueur${a.over>1?"s":""} de trop</b> (${a.size}/${a.limit})`:`effectif ${a.size}/${a.limit}`} · jamais un titulaire, jamais un poste sous son minimum</span></div>
+    ${table([{h:"Joueur",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>`},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},{h:"Note",k:"grade",num:1,f:r=>gr(r.grade)},
+      {h:"Pourquoi",f:r=>`<span class="muted" style="font-size:12px">${r.reasons.map(esc).join(" · ")}</span>`},
+      {h:"",f:r=>canCut?`<button class="btn" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Couper</button>`:""}],a.suggestions,"cutadvice")}</div>`;
 }
 async function cut(id,name,dead){if(!confirm(dead?`Couper ${name} ? Il vous restera ${money(dead)} de masse salariale morte (25 % du salaire par année de contrat restante, 3 ans max).`:`Couper ${name} ? Aucune masse salariale morte (petit contrat).`))return;const r=await act("/api/release",{player_id:id},null);toast(name+" coupé"+(r.claimed_by?` — réclamé aux waivers par les ${r.claimed_by}`:""));cache={};await refreshOverview();render2()}
 async function setFlag(id,flag){

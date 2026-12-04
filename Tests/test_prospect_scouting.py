@@ -39,6 +39,12 @@ class Store(unittest.TestCase):
         self.assertGreaterEqual(f2[0], user_scouting.MIN_FACTOR)
         self.assertTrue((user_scouting.factor("AUTRE", pros) == 1.0).all())
 
+    def test_predraft_reps_are_added_at_once_and_count_for_knowledge(self):
+        user_scouting.add_reps("T", {"A": 2, "B": 1})
+        user_scouting.add_reps("T", {"A": 1})
+        _, ply = user_scouting.reps_for("T")
+        self.assertEqual(ply, {"A": 3, "B": 1})
+
     def test_new_assignment_replaces_the_pending_week_only(self):
         user_scouting.set_pending("T", ["QB"], [])
         user_scouting.commit("T")

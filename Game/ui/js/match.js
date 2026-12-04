@@ -161,7 +161,7 @@ function decisionPanel(l){
         <button class="btn ${LS.kind==="pass"?"primary":""}" onclick="LS.kind='pass';LS.play=null;renderLive()">Passe</button>
         <label>Personnel <select onchange="LS.personnel=this.value">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         <label>Formation <select onchange="LS.formation=this.value"><option value="">auto</option>${o.formations.map(x=>`<option value="${x.id}" ${x.id===LS.formation?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label></p>
-      ${plays}
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1">${plays}</div>${LS.play?playPreview(LS.play,renderLive):""}</div>
       ${LS.kind==="pass"?`<p class="row"><label>Tag anti-défense <select onchange="LS.tag=this.value"><option value="">aucun</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         <span class="muted" style="font-size:12px">Bonus si la défense joue ce que vous visez, malus sinon. « blitz beater » = protection renforcée (2 lectures max).</span></p>`:""}
       <p class="row"><button class="btn primary" onclick="liveCall()">Appeler le jeu</button>${auto}</p></div>`;
@@ -256,7 +256,10 @@ async function vScouting(){
     ${f.sack_leaders&&f.sack_leaders.length?`<p><b>Sacks</b> : ${f.sack_leaders.map(w=>esc(w.name)+" "+w.sacks).join(", ")}</p>`:""}
     <p><b>Tags</b> : 1er ${shareList(f.tags.first)} · 2e ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Détail défensif indisponible : les matchs ont été joués avec l'ancien moteur (activez le nouveau moteur dans l'onglet Saison).</div>`;
-  $("#main").innerHTML=head+keys+scoutPlayers(d.key_players)+scoutSituational(d.situational,F)+offense+defense;
+  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Synthèse"],["sit","🎯 Situations"],["off","🏈 Attaque"],["def","🛡️ Défense"]])+
+    `<div class="sub" data-sub="sum">${keys}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit">${scoutSituational(d.situational,F)}</div>`+
+    `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div>`;
+  setSub("scout",SUBS.scout||"sum");
 }
 function scoutPlayers(k){
   if(!k)return "";

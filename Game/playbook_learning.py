@@ -81,11 +81,8 @@ def offense_players():
 def _teaching(team):
     """Facteur du staff : 0,75 (mauvais pédagogues) à 1,25 (excellents) ; coordinateur offensif et coachs de poste offensifs."""
     from FootballEngine import roster
-    try:
-        sheet = roster.load_team(team)
-    except KeyError:
-        return 1.0
-    vals = [sheet.oc.teaching] + [c.teaching for k, c in sheet.position_coaches.items() if k in ("QB", "RB", "WR", "TE", "OL")]
+    coaches = roster.coach_table().get(team) or {}
+    vals = [coaches["OC"].teaching if "OC" in coaches else roster.Coach().teaching] + [c.teaching for k, c in coaches.items() if k in ("QB", "RB", "WR", "TE", "OL")]
     t = sum(vals) / len(vals)
     return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
 
@@ -98,10 +95,13 @@ class Book:
         self.m = {(p, j): float(v) for p, j, v in zip(df["player_id"], df["play"], df["mastery"])}
         self.team_of = {p: t for p, t in zip(df["player_id"], df["team"])} if len(df) else {}
         self.players = players.set_index("player_id")
+        learning = self.players["learning"].astype(float)
+        self._default = {p: knowledge.default_mastery(float(e), float(l)) for p, e, l in zip(self.players.index, self.players["exp"], learning)}
+        self._factor = {p: knowledge.learn_factor(float(l)) for p, l in zip(self.players.index, learning)}
+        self._team = self.players["team"].to_dict()
 
     def default(self, pid):
-        r = self.players.loc[pid]
-        return knowledge.default_mastery(float(r["exp"]), float(r["learning"]))
+        return self._default[pid]
 
     def get(self, pid, play):
         return self.m.get((pid, play), self.default(pid))
@@ -111,17 +111,17 @@ class Book:
         self.m[(pid, play)] = min(100.0, m + (100.0 - m) * max(0.0, min(0.6, rate)))
 
     def factor(self, pid):
-        return knowledge.learn_factor(float(self.players.loc[pid, "learning"]))
+        return self._factor[pid]
 
     def save(self):
-        rows = [{"player_id": p, "play": j, "mastery": v, "team": self.players.loc[p, "team"] if p in self.players.index else self.team_of.get(p)}
+        rows = [{"player_id": p, "play": j, "mastery": v, "team": self._team[p] if p in self._team else self.team_of.get(p)}
                 for (p, j), v in self.m.items()]
         _write(pd.DataFrame(rows, columns=["player_id", "play", "mastery", "team"]))
 
 
 def _change_of_team(book):
     """Un joueur qui a changé d'équipe garde une partie de sa maîtrise (même concepts, autre terminologie)."""
-    moved = {p for p, t in book.team_of.items() if p in book.players.index and book.players.loc[p, "team"] != t}
+    moved = {p for p, t in book.team_of.items() if p in book._team and book._team[p] != t}
     for (p, j), v in list(book.m.items()):
         if p in moved:
             d = book.default(p)
@@ -133,10 +133,7 @@ def _change_of_team(book):
 def ai_base_offense(team, n=10):
     """Base offense d'une équipe IA selon son coordinateur : part de courses (run_pass) et profondeur des passes (pass_depth)."""
     from FootballEngine import roster
-    try:
-        oc = roster.load_team(team).oc
-    except KeyError:
-        oc = None
+    oc = (roster.coach_table().get(team) or {}).get("OC") or (roster.Coach() if team in roster.coach_table() else None)
     run_pass = oc.run_pass if oc else 50.0
     depth_pref = (oc.pass_depth if oc else 50.0) / 100.0
     n_runs = max(3, min(5, round(n * (1.0 - run_pass / 100.0) * 0.7 + 1)))

@@ -61,7 +61,7 @@ class T2:
     EVADE_R, EVADE = 6.5, 1.1                # le porteur s'écarte des défenseurs libres à moins de 6,5 yards devant lui
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
-    RUN_DRIVE = 1.2                          # course : yards de plus en poussant sur le plaqueur avant de tomber
+    RUN_DRIVE = 1.8                          # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
     RUSH_RATE, RUSH_SCALE = 0.16, 8.0        # taux de victoire d'un rusher par seconde à écart nul
@@ -309,13 +309,25 @@ def _open_field(w: World, c: Body, side_pref: float):
         fy -= (c.y - (G.FIELD_W - 2.5)) * 0.7
     fx = max(fx, 0.35)
     elus = c.attr("agility")
-    c.steer(c.x + 4.0 * fx, c.y + 4.0 * fy, factor=0.97, arrive=False, acc_mult=max(0.7, 1.0 + (elus - 75.0) / 110.0))
+    c.steer(c.x + 4.0 * fx, c.y + 4.0 * fy, factor=0.97 * carry_speed_factor(c.vmax), arrive=False, acc_mult=max(0.7, 1.0 + (elus - 75.0) / 110.0))
+
+
+CARRY_V_CAP, CARRY_V_SLOPE = 9.0, 0.2       # yd/s : le ballon et les défenseurs en poursuite limitent le sprint d'un porteur au-delà de ~9,2 yd/s
+
+
+def carry_speed_factor(vmax: float) -> float:
+    return 1.0 if vmax <= CARRY_V_CAP else (CARRY_V_CAP + CARRY_V_SLOPE * (vmax - CARRY_V_CAP)) / vmax
+
+
+BREAK_CAP, BREAK_SLOPE = 80.0, 0.5          # rendements décroissants : un 99 en trucking / agility ne rend pas le porteur intouchable
 
 
 def _break_skill(c: Body) -> float:
     if c.group in ("WR", "TE") or c.group == "QB":
-        return c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
-    return c.p.mix(trucking=.4, agility=.4, size=.2)
+        v = c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
+    else:
+        v = c.p.mix(trucking=.4, agility=.4, size=.2)
+    return v if v <= BREAK_CAP else BREAK_CAP + BREAK_SLOPE * (v - BREAK_CAP)
 
 
 def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
@@ -578,7 +590,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             else:
                 qb.steer(mesh[0] - 0.4, mesh[1] + 0.6 * (1 if aim_y >= ball_y else -1), factor=0.7)
                 tx, ty = (stretch if stretch and c.dist_to(*mesh) < 1.0 else mesh)
-                c.steer(tx, ty, factor=0.85 if t < t_hand else 1.0, arrive=False)
+                c.steer(tx, ty, factor=(0.85 if t < t_hand else 1.0) * carry_speed_factor(c.vmax), arrive=False)
             if t >= t_hand and (qb.dist(c) < 2.2 or t >= t_hand + 0.4):
                 w.holder = c
                 w.mark("handoff", player=c.p.id)
@@ -589,9 +601,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 lane = _choose_lane(w, c, aim_y, width, vision, los)
                 next_lane_t = t + 0.3
             if not inside and c.x < los - 0.8 and abs(c.y - aim_y) > 1.5:
-                c.steer(los - 0.6, lane, arrive=False)
+                c.steer(los - 0.6, lane, factor=carry_speed_factor(c.vmax), arrive=False)
             else:
-                c.steer(los + 1.5, lane, arrive=False)
+                c.steer(los + 1.5, lane, factor=carry_speed_factor(c.vmax), arrive=False)
         for o in w.off:
             if o is c or o is qb or o.pair is not None:
                 continue

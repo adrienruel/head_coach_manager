@@ -130,14 +130,6 @@ def fill_roster(team):
     return
 
 
-def fill_roster_all_teams():
-    create_full_table()
-    teams = pandas.read_csv("Teams/team_info.csv", sep=";")
-    for t in teams.Team:
-        print("Filling roster for", t)
-        fill_roster(t)
-
-
 def roster_cuts(n_players, team):
     full_roster = pandas.read_csv("Rosters/full_roster.csv")
     team_roster = full_roster[full_roster['Team'] == team]
@@ -201,12 +193,6 @@ def roster_cuts(n_players, team):
     roster_table.to_csv("Rosters/roster_table.csv", index=False)
     contracts.to_csv("Rosters/contracts.csv", index=False)
     create_full_table()
-
-
-def all_teams_roster_cuts(n_players):
-    teams = pandas.read_csv("Teams/team_info.csv", sep=";")
-    for t in teams.Team:
-        roster_cuts(n_players, t)
 
 
 def initiate_draft_capital():

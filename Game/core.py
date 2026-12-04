@@ -274,6 +274,12 @@ def team_cap(save, team):
     return caps[team]
 
 
+def _team_colors(name):
+    """Couleurs de l'équipe pour l'interface (utils/team_colors.csv) ; None si absentes."""
+    from FootballEngine import roster
+    return roster.team_colors().get(name)
+
+
 def overview(save):
     teams = teams_info()
     if save["phase"] == "setup":
@@ -293,11 +299,8 @@ def overview(save):
         "payroll": float(pay.get(ti, 0)), "committed": float(committed),
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),
+        "colors": _team_colors(save["team"]),
     }
-
-
-def _signed_ids():
-    return set(pd.read_csv("Rosters/roster_table.csv")["player"])
 
 
 def _append_row(df, values):

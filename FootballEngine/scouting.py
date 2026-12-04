@@ -24,10 +24,6 @@ def _pct(n, total) -> float:
     return round(100.0 * n / total, 1) if total else 0.0
 
 
-def _is_pass(e) -> bool:
-    return e["type"] in PASS_TYPES or (e["type"] == "run" and e["result"] == "scramble" and False)
-
-
 def _top(counter: Counter, total: int, n=5, label=None):
     return [{"name": (label or {}).get(k, k), "share": _pct(v, total), "count": v} for k, v in counter.most_common(n)]
 

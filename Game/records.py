@@ -16,11 +16,6 @@ SCORE_WEIGHTS = {"pass_yds": 1 / 250, "pass_td": 1.5, "rush_yds": 1 / 100, "rush
 HOF_THRESHOLD = 400.0
 
 
-def career_score(totals):
-    """Score de carrière d'une ligne (ou colonne) de totaux."""
-    return sum(totals.get(k, 0) * w for k, w in SCORE_WEIGHTS.items())
-
-
 def season_table(per_game_by_year):
     """{année: statistiques match par match} -> une ligne par joueur et par saison."""
     frames = []

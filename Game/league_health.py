@@ -1,7 +1,8 @@
 """
 Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dérive, rapport CSV (+ graphique si matplotlib).
 
-    python -m Game.league_health 20      # simule 20 saisons sans interface (long : plusieurs heures) et écrit le rapport
+    python -m Game.league_health         # simule 25 saisons (DEFAULT_SEASONS) sans interface (long : plusieurs heures) et écrit le rapport
+    python -m Game.league_health 5       # nombre de saisons au choix
 
 Les mesures et les seuils sont purs (testés dans Tests/test_league_health.py) ; la simulation passe par Game/headless.py.
 Mesures par saison :
@@ -30,7 +31,10 @@ THRESHOLDS = {
     "starter_age": (25.0, 29.0),
     "share_33_plus": (None, 0.08),
     "starter_grade_drift": (-2.5, 2.5),    # variation de la note moyenne des titulaires par rapport à la 1re saison
-    "pick_share_max": (None, 0.12),
+    # capital de picks = valeur des picks des 3 prochaines drafts. Équilibre parfait : 3,1 % par équipe (1/32) ; en NFL, l'équipe la mieux dotée tourne autour de 5-6 %
+    # (deux ou trois 1ers tours en plus), au-delà de 9 % c'est une dynastie de picks (le plafond d'acquisition des IA est 8 %, plus un peu d'appréciation des picks) ;
+    # sous 4 % le marché des picks est mort (personne n'échange). Gini : ~0,10-0,25 en NFL ; 0 = égalité parfaite.
+    "pick_share_max": (0.04, 0.09), "pick_gini": (0.05, 0.30),
     "points_per_team": (17.0, 29.0),
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
@@ -102,6 +106,7 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         "starter_age": float(starters["age"].mean()), "share_33_plus": float((roster["age"] >= 33).mean()),
         "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
         "pick_share_max": float(shares.max()) if len(shares) else 0.0, "pick_gini": gini(shares.values),
+        "pick_top_team": str(shares.idxmax()) if len(shares) else "",
         "points_per_team": points_per_team, "top_qb_yards": top_qb_yards,
         **player_stat_metrics(player_stats),
     }
@@ -132,6 +137,7 @@ def alerts(history):
     check("starter_age", float(last["starter_age"]), "Âge moyen des titulaires")
     check("share_33_plus", float(last["share_33_plus"]), "Part des 33 ans et plus")
     check("pick_share_max", float(last["pick_share_max"]), "Part max du capital de picks")
+    check("pick_gini", float(last["pick_gini"]), "Inégalité du capital de picks (Gini)")
     if "points_per_team" in history and history["points_per_team"].notna().any():
         check("points_per_team", float(last["points_per_team"]), "Points par équipe")
     for key, label in (("stat_max_rec_yds", "Yards de réception du meilleur receveur"), ("stat_max_rec", "Réceptions du meilleur receveur"),
@@ -211,6 +217,9 @@ def export_state(directory, last_year=None):
             shutil.copytree(src, os.path.join(directory, "Games", str(year)), ignore=shutil.ignore_patterns("GameLogs"), dirs_exist_ok=True)
 
 
+DEFAULT_SEASONS = 25
+
+
 def run(first_year, seasons, progress=print, export_after=None, export_dir=None):
     """
     Simule `seasons` saisons (sans interface) et mesure chacune ; retourne l'historique.
@@ -264,7 +273,10 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     export_after = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--export-state-at=")), None)     # ex. --export-state-at=15
     inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
-    n = int(args[0]) if args else 5
+    n = int(args[0]) if args else DEFAULT_SEASONS
+    for stream in (sys.stdout, sys.stderr):                 # sortie redirigée sous Windows : évite l'UnicodeEncodeError sur les emojis
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     sandbox = None
     REPORT_DIR = os.path.join(root, "Game", "reports")
     if not inplace:

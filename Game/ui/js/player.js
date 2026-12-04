@@ -27,13 +27,20 @@ async function showTip(id,anchor){
 }
 
 /* ---------- fiche joueur ---------- */
+function heroCard(d){
+  const i=d.info, g=d.eval?d.eval.grade:(i.rating!=null?i.rating:null);
+  const col=g!=null?gradeColor(g):"var(--muted)";
+  return `<div class="hero" style="--gc:${col}"><div class="ovr"><b>${g!=null?Math.round(g):"?"}</b><span>NOTE</span></div>
+    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} ans · ${i.exp} an(s) d'exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div></div>`;
+}
 async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(i.name)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted" style="font-size:11px">(lecture de vos scouts)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ suspendu ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Fermer</button></div>
+    ${heroCard(d)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} ans · ${i.exp} an(s) d'expérience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Éthique de travail : lue en interview, avec une marge d'erreur. Un drive élevé accélère la progression.">drive estimé ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted" style="font-size:12px">Valeurs estimées par vos scouts (elles peuvent différer de la réalité, surtout pour le mental).</p>`:""}
-    ${scoutingBlock(d)}
+    ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Note ${gr(d.eval.grade)}</b> · potentiel <b>${gr(d.eval.potential)}</b> · évaluation globale ${gr(d.eval.final)} <span class="muted">(vue par vos scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Actuel ${a.value} · potentiel ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
     ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
@@ -89,6 +96,19 @@ async function vStats(){
 }
 
 
+/* informations débloquées par le calendrier pré-draft (Game/predraft_info.py) */
+const ATT_LBL={drive:"Drive",learning:"Apprentissage",consistency:"Régularité",clutch:"Sang-froid"};
+const LVL_COL=v=>({"Élevé":"good","Élite":"good","Très bon":"good","Bon":"","Correct":"","Moyen":"","Faible":"bad","Limité":"bad","RAS":"good","Drapeau rouge":"bad"}[v]||"");
+function predraftBlock(d){
+  const p=d.predraft;if(!p)return"";
+  const chips=(arr)=>arr.map(a=>`<span class="chip ${LVL_COL(a.label)}" title="Lecture à vue d'œil, peut se tromper d'un cran">${esc(a.attribute.replaceAll("_"," "))} : ${esc(a.label)}</span>`).join(" ");
+  let h="";
+  if(p.combine){const c=p.combine;h+=`<p style="margin:4px 0"><b>Combine</b> (résultats publics) : 40 yards <b>${c.forty}s</b> · développé couché <b>${c.bench}</b> reps · détente <b>${c.vertical}"</b> · 3 cônes <b>${c.cone}s</b> · poids <b>${c.weight} lb</b>${p.medical?` · médical <span class="chip ${LVL_COL(p.medical)}">${esc(p.medical)}</span>`:""}</p>`}
+  else if(p.medical)h+=`<p style="margin:4px 0"><b>Médical</b> <span class="chip ${LVL_COL(p.medical)}">${esc(p.medical)}</span></p>`;
+  if(p.interview){const i=p.interview;h+=`<p style="margin:4px 0"><b>Interview</b> : ${["drive","learning","consistency","clutch"].map(k=>`${ATT_LBL[k]} <span class="chip ${LVL_COL(i[k])}">${esc(i[k])}</span>`).join(" ")} · caractère ${i.character.level>0?charTag(i.character.level):`<span class="chip good">Sans histoire</span>`} <span class="muted" style="font-size:11px">(une bonne idée, pas la valeur exacte)</span></p>`}
+  for(const [k,t] of [["workout","Workout privé"],["pro_day","Pro Day"],["bowl","Senior / Shrine Bowl"]])if(p[k])h+=`<p style="margin:4px 0"><b>${t}</b> : ${chips(p[k])}</p>`;
+  return h?`<div class="card" style="margin:10px 0"><b>Pré-draft</b>${h}</div>`:"";
+}
 /* palier de scouting d'un prospect : ce qu'on voit, ce qu'il reste à découvrir */
 function scoutingBlock(d){
   const sc=d.scouting; if(!sc)return "";
@@ -100,8 +120,8 @@ function hiddenBlock(d){
   const h=d.hidden; if(!h)return "";
   const ch=h.character;
   return `<h3 style="margin:14px 0 4px">Attributs cachés <span class="muted" style="font-weight:400;font-size:12px">(palier 5)</span></h3>
-    <p>Régularité <b>${esc(h.consistency)}</b> · Clutch <b>${esc(h.clutch)}</b> · Caractère ${ch.level?charTag(ch.level):`<span class="chip good">Sans histoire</span>`}</p>
-    <p class="muted" style="font-size:12px">${esc(h.reliability)} Le drive, le learning et la durabilité apparaissent dans la liste des attributs.</p>`;
+    <p>${h.drive?`Drive <b>${esc(h.drive)}</b> · `:""}Régularité <b>${esc(h.consistency)}</b> · Clutch <b>${esc(h.clutch)}</b> · Caractère ${ch.level?charTag(ch.level):`<span class="chip good">Sans histoire</span>`}</p>
+    <p class="muted" style="font-size:12px">${esc(h.reliability)} Le learning et la durabilité apparaissent dans la liste des attributs.</p>`;
 }
 function collegeBlock(d){
   const c=d.college; if(!c)return "";

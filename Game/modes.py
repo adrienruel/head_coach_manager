@@ -33,7 +33,7 @@ def controls_coach(save):
 
 
 # Actions réservées au rôle de GM (mode Coach : le GM IA s'en charge) ou de coach (mode GM : le coach IA s'en charge)
-GM_ROUTES = {"/api/prospect_scout", "/api/release", "/api/resign_option", "/api/coach_bid", "/api/coach_bid_cancel", "/api/coach_round", "/api/coach_finish",
+GM_ROUTES = {"/api/prospect_scout", "/api/predraft_pick", "/api/predraft_next", "/api/release", "/api/resign_option", "/api/coach_bid", "/api/coach_bid_cancel", "/api/coach_round", "/api/coach_finish",
              "/api/staff_fire", "/api/staff_hire", "/api/restructure", "/api/resign_tag", "/api/resign_offer", "/api/resign_finish",
              "/api/fa_sign", "/api/fa_bid", "/api/fa_cancel", "/api/fa_fill", "/api/fa_week", "/api/fa_finish", "/api/trade_eval",
              "/api/trade_execute", "/api/block", "/api/swap_accept", "/api/offer_accept", "/api/roster_flag", "/api/extend",

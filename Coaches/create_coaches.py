@@ -188,7 +188,6 @@ def generate_unique_ids(n):
     return ids
 
 
-
 def generate_coach_id():
     suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
     return f"COACH-{suffix}"
@@ -277,22 +276,6 @@ def increment_year_coaches():
     coaches["age"] = coaches["age"] +1
     coaches.to_csv("Coaches/coaches.csv", index = False)
 
-
-
-
-def position_coach_offseason(position):
-    team_df = pandas.read_csv("Teams/team_info.csv", sep = ";")
-    teams = team_df["Team"].tolist()
-    team_coaches = pandas.read_csv("Coaches/team_coaches.csv")
-
-    ## HC Hirings
-    hc_coachs = team_coaches[team_coaches['Position'] == position]
-    hc_teams = hc_coachs['Team'].tolist()
-
-    list_with_no_hc = [team for team in teams if team not in hc_teams]
-    random.shuffle(list_with_no_hc)
-    for team in list_with_no_hc:
-        hire_coaches(team,position)
 
 def coaches_firings(year, user_team=None):
     """Licenciements de head coachs selon le bilan ; votre équipe est épargnée : vous seul décidez de son staff."""

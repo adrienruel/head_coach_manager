@@ -165,6 +165,16 @@ def _tolerance(base, skills, team):
     return base / trade_scale(skills[team])
 
 
+PICK_HOARD_LIMIT = 0.08          # une équipe IA qui vend son pick n'accepte plus de paquet qui la ferait dépasser 8 % du capital de picks de la ligue (moyenne : ~3 %)
+
+
+def hoard_share(draft_capital, team, extra=0.0):
+    """Part du capital de picks de la ligue détenue par `team` après avoir reçu `extra` de valeur (plus tout ce qu'elle possède déjà)."""
+    values = draft_capital["Value"].astype(float)
+    total = float(values.sum())
+    return (float(values[draft_capital["Owner"] == team].sum()) + extra) / total if total > 0 else 0.0
+
+
 def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_counts=None, year=None,
                excluded_buyers=(), rng=None, skills=None):
     """
@@ -215,6 +225,8 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
                     "pick_value": base}
     if best is None or (rng is not None and rng.random() >= trade_probability(rnd, seller_phil)):
         return None
+    if seller not in excluded_buyers and hoard_share(draft_capital, seller, best["bundle_value"] - base) > PICK_HOARD_LIMIT:
+        return None                                      # le vendeur IA accumule déjà trop de capital : pas de dynasties de picks
     best["picks"] = [pick_key(r) for _, r in draft_capital.iloc[best_idx].iterrows()]      # les clés ne sont construites que pour l'offre retenue
     return best
 
@@ -308,5 +320,3 @@ def rollover_capital(draft_capital, year):
     return pd.concat([dc, latest], ignore_index=True)
 
 
-def capital_by_team(draft_capital):
-    return draft_capital.groupby("Owner")["Value"].sum()

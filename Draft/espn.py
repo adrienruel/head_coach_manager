@@ -9,7 +9,6 @@ ESPN encore disponible, avec un bonus ou un malus selon son besoin à ce poste.
 import zlib
 
 import numpy as np
-import pandas as pd
 
 NOISE_SD = 2.5
 POSITION_ADJUST = {"QB": 3.0, "K": -14.0, "P": -14.0, "RB": -2.0, "TE": -1.0, "OL": 0.5, "DL": 1.0, "CB": 0.5}

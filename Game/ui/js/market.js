@@ -163,15 +163,16 @@ function renderDraft(d){
       <button class="btn primary" onclick="answerProposal(true)">Accepter</button> <button class="btn" onclick="answerProposal(false)">Refuser</button></div>`;
   }
   const myTurn=!!(d.current_pick&&d.current_pick.mine&&live);
+  let mockH="",boardH="",actH="";
   if(d.mock&&d.mock.length){
     const hits=d.mock.filter(m=>m.actual&&m.actual.hit).length, made=d.mock.filter(m=>m.actual).length;
-    html+=`<div class="card"><h2>Mock draft ESPN <span class="muted" style="font-weight:400;font-size:12px">(généré avant la draft d'après le classement ESPN et les besoins des équipes ; ${made?`${hits}/${made} picks déjà joués conformes`:"aucun pick joué"})</span></h2>
+    mockH=`<div class="card"><h2>Mock draft ESPN <span class="muted" style="font-weight:400;font-size:12px">(généré avant la draft d'après le classement ESPN et les besoins des équipes ; ${made?`${hits}/${made} picks déjà joués conformes`:"aucun pick joué"})</span></h2>
       <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Équipe</th><th>Mock ESPN</th><th>Pos</th><th>Rang ESPN</th><th>Réel</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a></td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
         <td>${m.actual?(m.actual.hit?`<span class="good">✓ identique</span>`:`<span class="muted">${esc(m.actual.name)}${m.actual.team!==m.team?` (${esc(m.actual.team)})`:""}</span>`):""}</td></tr>`).join("")}</table></div></div>`;
   }
   if(d.board&&!d.offer){
     const shown=d.board.filter(r=>!fp||r.Position===fp);
-    html+=`<div class="card"><div class="row"><h2 style="margin:0">Votre tableau de draft${myTurn?"":` <span class="muted" style="font-weight:400;font-size:12px">(consultation : vous n'êtes pas à l'horloge)</span>`}</h2>
+    boardH=`<div class="card"><div class="row"><h2 style="margin:0">Votre tableau de draft${myTurn?"":` <span class="muted" style="font-weight:400;font-size:12px">(consultation : vous n'êtes pas à l'horloge)</span>`}</h2>
       <select onchange="cache.dpos=this.value;renderDraft(draftData)"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===fp?"selected":""}>${p}</option>`).join("")}</select></div>
       <p class="muted">Rang ESPN : consensus des médias (immersion). La production tient compte du contexte universitaire selon la qualité de vos scouts.</p>
       ${table([{h:"#",k:"rank",num:1},{h:"Joueur",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>`},
@@ -182,11 +183,14 @@ function renderDraft(d){
         {h:"Total",k:"Final Grade",num:1,f:r=>r.known===false?"":gr(r["Final Grade"])},
         {h:"",f:r=>myTurn?`<button class="btn primary" onclick="draftPick('${r.player_id}','${esc(r.Player).replace(/'/g,"")}')">Choisir</button>`:""}],shown,"draft")}</div>`;
   }
-  html+=`<div class="grid2"><div class="card"><h2>Dernières sélections</h2>
+  actH=`<div class="grid2"><div class="card"><h2>Dernières sélections</h2>
     <table class="scores">${d.recent.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.team)}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune</td></tr>`}</table></div>
     <div class="card"><h2>Échanges</h2><table class="scores">${(d.trades||[]).map(t=>`<tr><td>#${t.pick}</td><td>${esc(t.seller)} → ${esc(t.buyer)}</td><td class="muted">${t.received.map(esc).join(", ")}</td></tr>`).join("")||`<tr><td class="muted">Aucun pour l'instant</td></tr>`}</table></div>
     <div class="card"><h2>Vos sélections</h2><table class="scores">${d.my_picks.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune pour l'instant</td></tr>`}</table></div></div>`;
+  const subs=[...(boardH?[["board","📋 Tableau"]]:[]),...(mockH?[["mock","📰 Mock ESPN"]]:[]),["log","🧾 Sélections & échanges"]];
+  html+=subNav("draft",subs)+(boardH?`<div class="sub" data-sub="board">${boardH}</div>`:"")+(mockH?`<div class="sub" data-sub="mock">${mockH}</div>`:"")+`<div class="sub" data-sub="log">${actH}</div>`;
   $("#main").innerHTML=html;
+  setSub("draft",SUBS.draft||subs[0][0]);
 }
 function toggleClock(){draftRunning=!draftRunning;draftSig="";if(draftRunning)startDraftTimer();else stopDraftTimer();renderDraft(draftData);updateClock(draftData)}
 async function setSpeed(v){try{await api("/api/draft_speed",{seconds:parseFloat(v)});draftData.speed=parseFloat(v)}catch(e){toast(e.message,true)}}

@@ -151,6 +151,12 @@ def _coach(row) -> Coach:
                  val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme))
 
 
+def _records(df: pd.DataFrame) -> List[dict]:
+    """Lignes sous forme de dicts, comme DataFrame.to_dict("records") mais bien plus rapide (to_dict convertit cellule par cellule)."""
+    cols = list(df.columns)
+    return [dict(zip(cols, row)) for row in df.to_numpy(dtype=object)]
+
+
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
                mastery=None, traits=None, wear=None, body=None, morale=None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
@@ -165,7 +171,7 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
             g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade"], ascending=[True, False])
         elif pos in roles.SLOTS and "role" in g.columns:             # composition automatique : chaque rôle à son emplacement
             g = pd.DataFrame(roles.auto_order(pos, g.to_dict("records")))
-        players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in g.to_dict("records")]
+        players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in _records(g)]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
     return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
@@ -202,7 +208,20 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     return _LEAGUE["teams"][name]
 
 
+_COACHES = {"key": None, "table": {}}
+
+
+def coach_table(coaches_dir="Coaches") -> Dict[str, Dict[str, Coach]]:
+    """{équipe: {poste: Coach}} sans reconstruire les effectifs (load_team les rebuilt dès qu'un fichier de statut change) ; rechargé si les coachs changent."""
+    paths = [os.path.join(coaches_dir, "team_coaches.csv"), os.path.join(coaches_dir, "coaches.csv")]
+    key = tuple(os.path.getmtime(p) if os.path.exists(p) else 0 for p in paths)
+    if _COACHES["key"] != key:
+        _COACHES.update(key=key, table=_load_coaches(coaches_dir))
+    return _COACHES["table"]
+
+
 def clear_cache():
+    _COACHES.update(key=None, table={})
     _LEAGUE.update(key=None, teams={})
 
 
@@ -221,14 +240,20 @@ def _load_coaches(folder) -> Dict[str, Dict[str, Coach]]:
 DEFAULT_COLORS = ("#3b82f6", "#ef4444")
 
 
-def team_colors(path="Teams/team_info.csv") -> Dict[str, Dict[str, str]]:
-    """Couleurs des équipes (colonnes PrimaryColor / SecondaryColor de Teams/team_info.csv) : {équipe: {primary, secondary}}."""
-    if not os.path.exists(path):
-        return {}
-    df = pd.read_csv(path, sep=";")
+def team_colors(path="Teams/team_info.csv", static="utils/team_colors.csv") -> Dict[str, Dict[str, str]]:
+    """
+    Couleurs des équipes : {équipe: {primary, secondary}}. Elles vivent dans utils/team_colors.csv (les presets de partie remplacent
+    Teams/team_info.csv, qui peut donc ne pas les avoir) ; les colonnes PrimaryColor / SecondaryColor de Teams/team_info.csv ont priorité si présentes.
+    """
     out = {}
-    for r in df.to_dict("records"):
-        p, s = r.get("PrimaryColor"), r.get("SecondaryColor")
-        if isinstance(p, str) and p.startswith("#"):
-            out[str(r["Team"])] = {"primary": p, "secondary": s if isinstance(s, str) and s.startswith("#") else "#ffffff"}
+    for source in (static, path):
+        if not os.path.exists(source):
+            continue
+        df = pd.read_csv(source, sep=";")
+        if "PrimaryColor" not in df.columns:
+            continue
+        for r in df.to_dict("records"):
+            p, s = r.get("PrimaryColor"), r.get("SecondaryColor")
+            if isinstance(p, str) and p.startswith("#"):
+                out[str(r["Team"])] = {"primary": p, "secondary": s if isinstance(s, str) and s.startswith("#") else "#ffffff"}
     return out

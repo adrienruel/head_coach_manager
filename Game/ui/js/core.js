@@ -86,8 +86,20 @@ function renderNav(){
 }
 const TABNAME={setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",locker:"Team Chemistry",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison",scouting:"Scouting",stats:"Stats",playbook:"Mon playbook",prospects:"Prospects"};
 
+/* couleurs de l'équipe : l'accent de l'interface prend la couleur de l'équipe (éclaircie si elle est trop sombre pour le thème) */
+function teamAccent(colors){
+  const root=document.documentElement.style;
+  if(!colors){["--accent","--glow","--accent-ink"].forEach(v=>root.removeProperty(v));return}
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), lum=c=>(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;
+  let c=[colors.secondary,colors.primary].filter(x=>/^#[0-9a-f]{6}$/i.test(x||"")).map(rgb).sort((a,b)=>lum(b)-lum(a))[0];
+  if(!c){root.removeProperty("--accent");return}
+  while(lum(c)<0.38)c=c.map(v=>Math.round(v+(255-v)*0.18));                  // trop sombre sur le fond : on l'éclaircit
+  const hex=`rgb(${c.join(",")})`;
+  root.setProperty("--accent",hex);root.setProperty("--accent-ink",lum(c)>0.6?"#0a0e14":"#fff");root.setProperty("--glow",`0 0 0 1px rgba(${c.join(",")},.35),0 6px 24px rgba(${c.join(",")},.12)`);
+}
 function render(){
   const o=S.overview, ph=S.phase;
+  teamAccent(ph==="setup"?null:o.colors);
   if(S.server)$("#srv").textContent=`Serveur démarré à ${S.server.started} · port ${S.server.port} · processus ${S.server.pid} · ${S.server.folder}`;
   $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choisissez une équipe pour commencer</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
    `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Saison ${S.year}</span></div>

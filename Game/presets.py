@@ -235,10 +235,6 @@ def ensure_base(last_played_year):
     return snapshot(BASE, f"Ligue de départ (après la saison {last_played_year})", save, kind="template", data_root=backup)
 
 
-def save_slots():
-    return [m for m in list_presets() if m["kind"] == "save"]
-
-
 def compact(name=None):
     """Compresse les presets déjà créés (CSV bruts -> .csv.gz, sans perte). Retourne (octets avant, octets après)."""
     before = after = 0

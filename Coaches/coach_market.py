@@ -38,11 +38,6 @@ def fit_floor(round_no):
     return 0.9 if round_no <= 3 else 0.6
 
 
-def vacancies(staff):
-    """Postes vacants d'une équipe. staff : {rôle: coach_id}."""
-    return [r for r in ALL_ROLES if r not in staff]
-
-
 SCOUT_NEEDS_WEIGHT = 0.6           # poids de l'adéquation d'un scout aux besoins de l'équipe (points de note par point d'écart)
 
 

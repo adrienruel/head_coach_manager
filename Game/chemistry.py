@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from FootballEngine import knowledge as KN
-from Game.core import load_status, teams_info, write_save, write_status
+from Game.core import load_status, write_save, write_status
 
 CHEMISTRY_PATH = KN.CHEMISTRY_PATH
 MAX_CAPTAINS = 3

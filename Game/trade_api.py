@@ -11,6 +11,7 @@ import pandas as pd
 
 from Game import economy, gm
 from Game import player_trading as PT
+from Draft.trading import PICK_HOARD_LIMIT as PT_HOARD_LIMIT
 from Game import season, team_mode, trade_windows
 from Game.core import (team_cap, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
 from Game.season import season_progress
@@ -598,7 +599,7 @@ def accept_offer(save, team, player_id, pick_keys):
     return execute_player_trade(save, team, [player_id], [], [], list(pick_keys))
 
 
-PICK_HOARD_LIMIT = 0.08          # une équipe IA n'accepte plus de picks au-delà de 8 % du capital de picks de la ligue (moyenne : ~3 %)
+PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de picks au-delà de 8 % du capital de picks de la ligue (moyenne : ~3 %)
 
 
 def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT):
@@ -606,6 +607,17 @@ def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT):
     owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
     total = sum(owned.values())
     return total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit
+
+
+PICK_DRAIN_FROM = 0.085          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
+PICK_DRAIN_CHANCE = 0.7
+
+
+def _rich_teams(ctx, candidates, threshold=PICK_DRAIN_FROM):
+    """Équipes parmi `candidates` dont la part du capital de picks de la ligue dépasse `threshold`."""
+    owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
+    total = sum(owned.values())
+    return [t for t in candidates if total > 0 and owned.get(t, 0.0) / total > threshold]
 
 
 def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
@@ -622,6 +634,10 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
         if len(done) >= max_trades:
             break
         a, b = (str(x) for x in rng.choice(teams, size=2, replace=False))
+        rich = _rich_teams(ctx, teams)
+        if rich and rng.random() < PICK_DRAIN_CHANCE:         # une équipe qui accumule les picks achète : elle les dépense
+            b = str(rng.choice(rich))
+            a = str(rng.choice([t for t in teams if t != b]))
         roster_a = ctx.roster(a)
         if not roster_a:
             continue

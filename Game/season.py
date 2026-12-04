@@ -308,8 +308,11 @@ def _after_week(save, week, rows, game_ids=()):
     from FootballEngine import season_tendencies
     match_injuries = _match_injuries(save["year"], game_ids)         # blessures survenues pendant les matchs (nouveau moteur) ou None
     season_tendencies.update(save["year"], game_ids)                  # scouting de la saison : tendances de chaque équipe
+    touches = None
+    if len(week_stats) and {"rush_att", "rec"} <= set(week_stats.columns):
+        touches = (week_stats["rush_att"].fillna(0) + week_stats["rec"].fillna(0)).groupby(week_stats["player_id"]).sum().to_dict()      # charge du match
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
-                                      game_injuries=match_injuries)
+                                      game_injuries=match_injuries, touches=touches)
     save.setdefault("injuries", []).extend({"week": week, **i} for i in injuries)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés

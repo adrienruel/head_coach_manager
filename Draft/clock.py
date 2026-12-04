@@ -11,7 +11,6 @@ Pour chaque pick, des événements sont tirés au hasard :
       * `offer`    : entre 2 et 5 min, une équipe IA lui propose un lot pour son pick (`offer2` : seconde offre, rare) ;
       * `deadline` : à la fin du chrono, le staff choisit à sa place.
 """
-import numpy as np
 
 # chrono réel de la NFL : tour 1 = 10 min, tour 2 = 7, tour 3 = 5, tours 4 à 7 = 4
 CLOCK_MINUTES = {1: 10.0, 2: 7.0, 3: 5.0}

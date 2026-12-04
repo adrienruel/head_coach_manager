@@ -27,7 +27,8 @@ SCALE_TRACE = 10              # trace stockée en décimètres (entiers)
 def max_speed(p) -> float:
     if p is None:
         return 7.0
-    return clamp(6.5 + 4.0 * (p["speed"] - 60.0) / 39.0, 4.8, 10.8)
+    sp = p["speed"]
+    return clamp(6.5 + 4.0 * (sp - 60.0) / 39.0, 4.8, 10.8)
 
 
 def acceleration(p) -> float:

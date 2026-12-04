@@ -120,6 +120,8 @@ def view(save, position=None, query=None, watch_only=False):
     pros = pd.read_csv(college_season.PROSPECTS_PATH, usecols=lambda c: c in ("player_id", "name", "position", "college", "production", "age", "type", "durability"))\
         .drop_duplicates("player_id").set_index("player_id")
     watch = set(save.get("prospect_watch", []))
+    from Game import predraft_info
+    pre = predraft_info.table(save)
     assessed = _assess(save, board)
     rows = []
     for pid, k in assessed.items():
@@ -135,7 +137,9 @@ def view(save, position=None, query=None, watch_only=False):
                      "final": k["shown"]["final"] if k["shown"] else None,
                      "injuries": len(rec["injuries"]), "games_missed": sum(i["weeks"] for i in rec["injuries"]),
                      "injury_tag": max([i["severity"] for i in rec["injuries"]] or [0]), "incidents": len(rec["incidents"]),
-                     "incident_tag": max([i["severity"] for i in rec["incidents"]] or [0])})
+                     "incident_tag": max([i["severity"] for i in rec["incidents"]] or [0]),
+                     "forty": (pre.get(pid) or {}).get("forty"), "medical": (pre.get(pid) or {}).get("medical"),
+                     "interviewed": (pre.get(pid) or {}).get("interviewed", False)})
     rows.sort(key=lambda r: -r["sort"])
     for i, r in enumerate(rows, 1):                          # rang tel que vous le percevez (pas le vrai rang pour les prospects peu connus)
         r["rank"] = i
@@ -190,6 +194,8 @@ def mask_detail(save, player_id, detail, durability=None, prospect_row=None):
     detail["scouting"] = {"tier": t, "tier_name": TIER_NAMES[t], "tiers": TIER_NAMES, "known": k["known"], "letter": k["letter"], "pot_letter": k["pot_letter"],
                           "reps": k["reps"], "pos_reps": k["pos_reps"]}
     detail["college"] = conduct.college_record(player_id, year, dur, _class_week())
+    from Game import predraft_info
+    detail["predraft"] = predraft_info.view(save, player_id)
     if t < 3:
         detail["attributes"], detail["key"], detail["eval"] = [], [], None
     else:
@@ -204,7 +210,8 @@ def mask_detail(save, player_id, detail, durability=None, prospect_row=None):
         read = lambda v, label, sd: v + _z(team, year, player_id, label) * sd  # noqa: E731
         bucket = lambda v, lo, hi: "Élevée" if v >= hi else ("Faible" if v < lo else "Correcte")  # noqa: E731
         lvl = conduct.read_level(player_id, team, year)
-        detail["hidden"] = {"consistency": bucket(read(cons, "cons", 7), 58, 76), "clutch": bucket(read(clutch, "clutch", 8), 42, 60),
+        drive = detail["info"].get("drive_estimate")
+        detail["hidden"] = {"drive": bucket(float(drive), 58, 76).replace("Élevée", "Élevé").replace("Correcte", "Correct") if drive is not None else None, "consistency": bucket(read(cons, "cons", 7), 58, 76), "clutch": bucket(read(clutch, "clutch", 8), 42, 60),
                             "character": conduct.level_info(lvl), "reliability": "Lecture du caractère fiable dans environ 8 cas sur 10."}
         if conduct.known_character(player_id) is None:
             conduct.reveal(player_id, lvl, "scouting", year)     # vous le savez désormais (lecture conservée après la draft)

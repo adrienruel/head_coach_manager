@@ -216,9 +216,9 @@ function renderSheet(){
       ${list.map((e,i)=>`<div class="row" style="margin:2px 0">${entry(e)} <button class="btn" onclick="sheetDel('${s.id}',${i})">✕</button></div>`).join("")}
       ${list.length<SHEET.max?`<div class="row"><select onchange="sheetField('${s.id}','kind',this.value)"><option value="pass" ${a.kind==="pass"?"selected":""}>Passe</option><option value="run" ${a.kind==="run"?"selected":""}>Course</option></select>
         <select onchange="sheetField('${s.id}','personnel',this.value,true)">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===a.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
-        <select onchange="sheetField('${s.id}','play',this.value,true)"><option value="">Jeu...</option>${plays.map(x=>`<option value="${x.id}" ${x.id===a.play?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
+        <select onchange="sheetField('${s.id}','play',this.value)"><option value="">Jeu...</option>${plays.map(x=>`<option value="${x.id}" ${x.id===a.play?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
         ${a.kind==="pass"?`<select onchange="sheetField('${s.id}','tag',this.value,true)"><option value="">aucun tag</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===a.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select>`:""}
-        <button class="btn" onclick="sheetAdd('${s.id}')">Ajouter</button></div>`:""}</details>`;}).join("")}`;
+        <button class="btn" onclick="sheetAdd('${s.id}')">Ajouter</button></div>${a.play?playPreview(a.play,renderSheet):""}`:""}</details>`;}).join("")}`;
 }
 function sheetField(sid,key,value,quiet){window._sheetAdd[sid][key]=value;if(key==="kind")window._sheetAdd[sid].play="";if(!quiet)renderSheet()}
 async function sheetSave(sheet){try{SHEET=await api("/api/call_sheet_set",{sheet});renderSheet()}catch(e){toast(e.message,true)}}

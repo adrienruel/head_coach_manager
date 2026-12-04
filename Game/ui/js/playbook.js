@@ -28,6 +28,13 @@ function playSvg(d,big){
   return o+"</svg>";
 }
 
+/* aperçu d'un jeu (schéma) dans la feuille d'appels et au choix en match ; le playbook est chargé une fois */
+let _pbLoading=false;
+function playPreview(id,after){
+  if(!cache.playbook){if(!_pbLoading){_pbLoading=true;api("/api/playbook").then(d=>{cache.playbook=d;if(after)after()}).catch(()=>{}).finally(()=>{_pbLoading=false})}return ""}
+  const p=cache.playbook.plays.find(x=>x.id===id);
+  return p?`<div class="pvw">${playSvg(p.diagram,false)}<div class="muted" style="font-size:12px">${esc(p.label)}${p.base?" · base":""}</div></div>`:"";
+}
 function masteryClass(m){return m>=75?"good":m>=62?"":"warn"}
 async function vPlaybook(){
   const d=await api("/api/playbook"); cache.playbook=d;

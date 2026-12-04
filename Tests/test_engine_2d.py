@@ -10,6 +10,7 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 from FootballEngine import adapter, compare2d, geometry as G, playbook as PB, plays2d, resolve as R, roster, sim2d, view2d  # noqa: E402
 from FootballEngine.game import simulate_game  # noqa: E402
+from Tests import synthetic_league  # noqa: E402
 
 
 def units(off_code="11", def_id="4-3", kind="run", off_name="Patriots", def_name="Chiefs"):
@@ -66,8 +67,8 @@ class Kinematics(unittest.TestCase):
         self.assertAlmostEqual(sim2d.max_speed(type("P", (), {"__getitem__": lambda s, k: 99.0})()), 10.5, places=2)
 
     def test_a_faster_pursuer_catches_the_runner_more_often_and_the_angle_matters(self):
-        rb = roster.load_team("Patriots").best("RB")
-        safeties = sorted(roster.load_team("Chiefs").players["S"], key=lambda p: p["speed"])
+        rb = synthetic_league.team("Attaque").best("RB")                       # équipes construites à la main : indépendant des données de la partie
+        safeties = sorted(synthetic_league.team("Défense").players["S"], key=lambda p: p["speed"])
         slow, fast = safeties[0], safeties[-1]
         self.assertGreater(fast["speed"], slow["speed"])
         rng = random.Random(3)
