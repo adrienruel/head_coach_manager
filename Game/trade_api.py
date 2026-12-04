@@ -44,6 +44,8 @@ class TradeContext:
         self.capital = trading.refresh_future_values(dc, save["year"], pd.read_csv("Draft/picks_value.csv"))
         self.trading = trading
         self._eval_cache = {}
+        from Game import conduct
+        self.char = conduct.CharacterView(save["year"], self.teams)      # malus de caractère des équipes IA (philosophie de leur GM)
         status = load_status()
         st = status.drop_duplicates("player_id").set_index("player_id") if len(status) else None
         self.refusals = st["refuses_extension"].to_dict() if st is not None else {}
@@ -115,13 +117,17 @@ class TradeContext:
             ti = self.teams.index(team)
             grades = self.team_eval(team)
             df = self.players[self.players["team"] == ti]
-            cache[team] = [self.entry(r, grades) for _, r in df.iterrows()]
+            cache[team] = [self.entry(r, grades, team) for _, r in df.iterrows()]
         return cache[team]
 
-    def entry(self, r, grades):
+    def entry(self, r, grades, team=None):
+        """Joueur vu par `team` : sa note selon ses scouts, moins le malus de caractère connu (jamais pour vous : à vous de juger)."""
         g = grades.get(r["player_id"])
+        grade = float(r["grade"] if pd.isna(g) else g)
+        if team is not None and team != self.save.get("team"):
+            grade -= self.char.penalty(team, r["player_id"])
         return {"player_id": r["player_id"], "name": r["name"], "position": r["position"], "age": int(r["age"]),
-                "grade": float(r["grade"] if pd.isna(g) else g), "years": int(r["years"]), "salary": float(r["salary"]),
+                "grade": grade, "years": int(r["years"]), "salary": float(r["salary"]),
                 "ask": float(r["ask"]),
                 # pendant les re-signatures, un joueur en fin de contrat ne peut pas être échangé
                 "locked": bool(self.save["phase"] == "resign" and int(r["years"]) <= 1),
@@ -185,7 +191,7 @@ class TradeContext:
         grades = self.team_eval(team)
         roster = self.roster(team)
         by_id = {p["player_id"]: p for p in roster}
-        inc = [self.entry(self.players.loc[i], grades) for i in incoming_ids]
+        inc = [self.entry(self.players.loc[i], grades, team) for i in incoming_ids]
         out = [by_id[i] for i in outgoing_ids]
         phil = self.philosophy.loc[team] if team in self.philosophy.index else {}
         pick_in = self.pick_values(pick_in_keys) * self.trading.acquire_multiplier(phil)
@@ -225,7 +231,8 @@ def trade_overview(save, other):
     modes = ctx.modes()
     return {"team": them, "allowed": win["open"], "window": win, "cap": team_cap(save, me), "their_cap": team_cap(save, them),
             "their_mode": modes[them], "my_mode": modes[me],
-            "their_gm": ({"name": ctx.gms[them]["name"], "negotiation": int(ctx.gms[them]["negotiation"]), "trading": int(ctx.gms[them]["trading"])}
+            "their_gm": ({"name": ctx.gms[them]["name"], "negotiation": int(ctx.gms[them]["negotiation"]), "trading": int(ctx.gms[them]["trading"]),
+                         "character_stance": __import__("Game.conduct", fromlist=["x"]).team_stance(them)}
                          if them in ctx.gms else None),
             "my_payroll": ctx.payroll(me), "their_payroll": ctx.payroll(them),
             "mine": sorted(mine, key=lambda r: (r["position"], -r["grade"])),

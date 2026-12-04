@@ -80,8 +80,8 @@ def returner_of(team, kind: str):
     cands = [p for p in cands if not getattr(p, "out", False)] or team.players.get("WR", [])[:1] or team.players.get("RB", [])[:1]
     if not cands:
         return None
-    w = {"speed": .45, "elusiveness": .35, "carrying": .1, "vision": .1} if kind == "kickoff" else \
-        {"speed": .3, "elusiveness": .35, "catching": .2, "vision": .15}
+    w = {"speed": .45, "agility": .35, "carrying": .1, "vision": .1} if kind == "kickoff" else \
+        {"speed": .3, "agility": .35, "catching": .2, "vision": .15}
     return max(cands, key=lambda p: p.mix(**w))
 
 

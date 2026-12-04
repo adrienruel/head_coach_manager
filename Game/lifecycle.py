@@ -53,7 +53,16 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     create_coaches.coaches_offseason(year, user_team=user_team, defer_hiring=defer_hiring)       # des joueurs retraités deviennent coachs
     _snapshot_previous_evaluations()
     progress("Intersaison : progression des joueurs...")
-    progression.main()
+    focus, saved = {}, None
+    try:
+        from Game import dev_focus
+        saved = load_save()
+        focus = dev_focus.take(saved)                  # focus d'intersaison choisis pour vos joueurs (physique / technique / mental)
+    except (FileNotFoundError, KeyError, ValueError):
+        pass
+    progression.main(focus=focus)
+    if focus and saved is not None:
+        dev_focus.clear(saved)
     from Game import playbook_learning
     playbook_learning.offseason_decay()                 # le playbook non entretenu s'oublie un peu
     from Game import training

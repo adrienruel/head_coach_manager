@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import career_stats, gameweek, live_match, playbook_learning, prospect_scouting, stats_view, training, week_days
+from Game import career_stats, chemistry, dev_focus, gameweek, live_match, playbook_learning, playbook_view, prospect_scouting, prospect_view, stats_view, training, week_days
 
 from Game import engine
 
@@ -70,11 +70,13 @@ GET = {
     "/api/roster": lambda s, q: engine.roster_view(s),
     "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d")},
     "/api/meeting": lambda s, q: gameweek.meeting(s),
+    "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
+    "/api/playbook": lambda s, q: playbook_view.view(s),
     "/api/team_history": lambda s, q: career_stats.team_history(career_stats.season_table(), (q.get("team") or [s.get("team")])[0]),
     "/api/season_leaders": lambda s, q: career_stats.leaders_by_season(career_stats.season_table(), (q.get("stat") or ["pass_yds"])[0],
                                                                        (q.get("position") or [None])[0]),
@@ -102,6 +104,8 @@ GET = {
     "/api/offers": lambda s, q: engine.trade_offers(s),
     "/api/depth": lambda s, q: engine.depth_chart(s),
     "/api/progression": lambda s, q: engine.progression_view(s),
+    "/api/dev_focus": lambda s, q: dev_focus.view(s),
+    "/api/locker_room": lambda s, q: chemistry.view(s),
     "/api/roster_check": lambda s, q: engine.roster_issues(s),
     "/api/season": lambda s, q: engine.season_summary(s),
 }
@@ -241,6 +245,7 @@ POST = {
     "/api/auto_fix_roster": lambda s, b: engine.auto_fix_roster(s) or {"ok": True},
     "/api/sim_season": post_sim_season,
     "/api/season_start": post_season_start,
+    "/api/prospect_watch": lambda s, b: prospect_view.watch(s, b["player_id"], bool(b.get("on", True))),
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
     "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
     "/api/week_advance": lambda s, b: week_days.advance(s),
@@ -250,6 +255,11 @@ POST = {
     "/api/live_start": lambda s, b: live_match.start(s),
     "/api/training_camp_run": lambda s, b: playbook_learning.run_camp(s, b.get("plays"), b.get("players")),
     "/api/training_focus": lambda s, b: training.set_share(s, b.get("playbook")),
+    "/api/dev_focus_many": lambda s, b: dev_focus.set_many(s, b["player_ids"], b.get("focus")),
+    "/api/locker_request": lambda s, b: chemistry.answer_request(s, b["player_id"], b.get("answer")),
+    "/api/captains_set": lambda s, b: chemistry.set_captains(s, b.get("ids") or []),
+    "/api/team_building": lambda s, b: week_days.set_team_building(s, b.get("on")),
+    "/api/dev_focus_set": lambda s, b: dev_focus.set_focus(s, b["player_id"], b.get("focus")),
     "/api/st_practice": lambda s, b: training.set_st_share(s, b.get("share")),
     "/api/live_decide": lambda s, b: live_match.decide(s, b),
     "/api/live_close": lambda s, b: live_match.close(s),
@@ -301,6 +311,13 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             with open(os.path.join(UI_DIR, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html")
+        if path.startswith("/static/"):                       # modules de l'interface (css / js), confinés au dossier ui
+            full = os.path.normpath(os.path.join(UI_DIR, path[len("/static/"):]))
+            ctype = {".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml"}.get(os.path.splitext(full)[1])
+            if ctype and full.startswith(UI_DIR + os.sep) and os.path.isfile(full):
+                with open(full, "rb") as f:
+                    return self._send(200, f.read(), ctype)
+            return self._send(404, {"error": "Fichier introuvable"})
         self._dispatch(GET, None)
 
     def do_POST(self):

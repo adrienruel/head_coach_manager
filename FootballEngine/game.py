@@ -77,6 +77,9 @@ class Game:
         self._seed_scouting(history or {})
         self.adjust = {t.name: {} for t in self.teams.values()}
         self.injuries: List[Dict] = []
+        self._mom_applied = {home.name: False, away.name: False}
+        self.speeches: Dict[str, str] = {}
+        self.momentum = {home.name: 0.0, away.name: 0.0}            # élan de chaque équipe (-1 à 1) : touchdowns, turnovers ; joue sur le moral des joueurs
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
         self.ai_def = {t.name: ai_mod.DefenseAI(t.dc, t.hc, self.rng) for t in self.teams.values()}
         self.overtime = False
@@ -321,6 +324,7 @@ class Game:
         else:
             self._pass(ev, off, dfn, PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         self._emit(ev, before)
+        self._update_momentum(ev, off_t.name, def_t.name)
         for p in off.everyone() + dfn.everyone():
             p.play_adj = 0.0
         self._after_snap({off_t.name: off.everyone(), def_t.name: dfn.everyone()})
@@ -331,6 +335,55 @@ class Game:
             self._kickoff_pending, self._kicking_team = True, td_team
         elif self._pending_kick_by:
             self._kickoff_pending, self._kicking_team, self._pending_kick_by = True, self._pending_kick_by, None
+
+    MOMENTUM_DECAY, MOMENTUM_TD, MOMENTUM_TURNOVER = 0.88, 0.45, 0.40
+
+    def _update_momentum(self, ev, off: str, dfn: str):
+        """Momentum : un touchdown ou un turnover fait basculer l'élan, qui retombe action après action. Il modifie le moral (attributs) des joueurs
+        selon leur sensibilité ; le leadership des capitaines amortit l'élan adverse."""
+        delta = self.MOMENTUM_TD if ev.touchdown else (-self.MOMENTUM_TURNOVER if ev.turnover else 0.0)
+        for t in self.momentum:
+            self.momentum[t] *= self.MOMENTUM_DECAY
+        if delta:
+            self.momentum[off] = max(-1.0, min(1.0, self.momentum[off] + delta))
+            self.momentum[dfn] = max(-1.0, min(1.0, self.momentum[dfn] - delta))
+        elif all(abs(m) < 0.02 for m in self.momentum.values()) and not any(self._mom_applied.values()):
+            return
+        self._apply_momentum()
+
+    def _apply_momentum(self):
+        for name, team in self.teams.items():
+            m = self.momentum[name]
+            if m < 0:
+                m *= 1.0 - 0.5 * max(0.0, min(1.0, (team.lead - 65.0) / 35.0))           # des capitaines solides encaissent mieux les coups durs
+            pts = m * KN.MOMENTUM_SCALE
+            self._mom_applied[name] = abs(pts) > 0.01
+            for lst in team.players.values():
+                for p in lst:
+                    p.mom = pts * p.sens / 50.0
+
+    SPEECHES = ("calm", "motivate", "harsh")
+
+    def _halftime_speech(self):
+        """Discours de mi-temps de chaque équipe (calme / motivant / dur) : change l'élan. Votre équipe choisit (contrôleur), l'IA suit une règle simple."""
+        for name, team in self.teams.items():
+            diff = self.score[name] - self.score[self.other(name)]
+            ctrl = self.controllers.get(name)
+            choice = ctrl.halftime(self, name, diff) if ctrl and hasattr(ctrl, "halftime") else None
+            if choice not in self.SPEECHES:
+                choice = "motivate" if diff < 0 else "calm"
+            lead = max(0.0, min(1.0, (team.lead - 65.0) / 35.0))                     # des capitaines solides font passer le message
+            m = self.momentum[name]
+            if choice == "calm":
+                m = m * 0.4 + 0.05                                                    # on efface l'élan, bon ou mauvais
+            elif choice == "motivate":
+                m = m + 0.18 + 0.17 * lead
+            else:                                                                     # discours dur : paye surtout quand l'équipe est mal embarquée ou bien dirigée
+                gamble = self.rng.random() < 0.40 + 0.35 * lead + (0.10 if diff < 0 else -0.15)
+                m = m + (0.45 if gamble else -0.35)
+            self.momentum[name] = max(-1.0, min(1.0, m))
+            self.speeches[name] = choice
+        self._apply_momentum()
 
     def _play_adjust(self, off, dfn, play: str, s) -> float:
         """
@@ -718,6 +771,7 @@ class Game:
             return False
         if self.quarter == 2:                                              # mi-temps : l'autre équipe reçoit
             self._halftime_adjustments()
+            self._halftime_speech()
             self.quarter, self.clock = 3, 900
             self.timeouts = {t: 3 for t in self.timeouts}
             self._kicking_team, self._kickoff_pending = self.first_receiver, True

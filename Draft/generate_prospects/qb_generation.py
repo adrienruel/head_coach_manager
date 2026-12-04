@@ -6,7 +6,7 @@ import random
 
 
 def main():
-    df= pandas.DataFrame(columns = ["name","awareness","accuracy","arm_talent","speed","learning","size","durability","trucking","elusiveness","carrying","stamina","grade","type","age","exp"])
+    df= pandas.DataFrame(columns = ["name","awareness","accuracy","arm_talent","speed","learning","size","durability","trucking","agility","carrying","stamina","grade","type","age","exp"])
     list_grade = ["F","D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+"]
     types = ["Pocket Passer","Balanced","Scrambler","Game Manager", "Athlete"]
     for j in range(0,25):
@@ -61,33 +61,33 @@ def main():
         durability = random.randint(60, 99)
         if type == "Scrambler":
             trucking  = random.randint(40, 80)
-            elusiveness = random.randint(70, 90)
+            agility = random.randint(70, 90)
             carrying = random.randint(70, 95)
         if type == "Game Manager":
             trucking  = random.randint(20, 50)
-            elusiveness = random.randint(40, 70)
+            agility = random.randint(40, 70)
             carrying = random.randint(70, 95)
         if type == "Athlete":
             trucking  = random.randint(50, 90)
-            elusiveness = random.randint(50, 90)
+            agility = random.randint(50, 90)
             carrying = random.randint(70, 90)
         if type == "Balanced":
             trucking  = random.randint(20, 80)
-            elusiveness = random.randint(20, 90)
+            agility = random.randint(20, 90)
             carrying = random.randint(60, 95)
         if type == "Pocket Passer":
             trucking  = random.randint(20, 50)
-            elusiveness = random.randint(20, 50)
+            agility = random.randint(20, 50)
             carrying = random.randint(60, 85)
         stamina= random.randint(60, 99)
         weights = [18,18,18,7,10,5,5,1,1,1,0]
         weights = [x / sum(weights) for x in weights]
         grade = 0
-        var = [awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina]
+        var = [awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,agility,carrying,stamina]
         for i in range(0, len(weights)):
             grade = grade + var[i] * (weights[i])
 
-        list_app = [name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina,grade,type,age,exp]
+        list_app = [name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,agility,carrying,stamina,grade,type,age,exp]
         df.loc[len(df)] = list_app
     df['position'] = "QB"
     df.to_csv("Draft/generate_prospects/qb_real.csv")
@@ -95,7 +95,7 @@ def main():
 
     
     
-    list_cols = ["awareness","accuracy","arm_talent","speed","learning","size","durability","trucking","elusiveness","carrying","stamina"]
+    list_cols = ["awareness","accuracy","arm_talent","speed","learning","size","durability","trucking","agility","carrying","stamina"]
     
     for col in list_cols:
     

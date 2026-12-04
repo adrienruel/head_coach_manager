@@ -49,6 +49,7 @@ class DraftSession:
         self.board = self.board[~self.board["player_id"].isin(taken)]
         self._apply_user_requests()
         self._replay_penalties()
+        self._apply_character_penalties()
         self._new_contracts = []                      # (équipe, joueur, années, salaire) en attente d'écriture
         self._batching = False
 
@@ -71,6 +72,31 @@ class DraftSession:
         if penalty:
             self.board["Final Grade"] = self.board["Final Grade"] - [
                 penalty.get(k, 0.0) for k in zip(self.board["Team"], self.board["Position"])]
+
+    def _apply_character_penalties(self):
+        """
+        Malus d'évaluation des prospects à problèmes (blessures et incidents du dossier universitaire, + niveau caché si l'équipe l'a découvert),
+        selon la philosophie du GM de chaque équipe (Game/conduct.py : Trouble_Averse / Neutral / Troublemaker_Risk_Taker). Les équipes que vous
+        dirigez ne sont pas touchées : à vous de décider.
+        """
+        try:
+            from Game import conduct, modes
+            year = self.save.get("year", 0) + (1 if self.save.get("phase") in ("preseason", "season", "season_done") else 0)
+            mine = self.save.get("team") if modes.controls_gm(self.save) else None
+            dur = self.prospects.set_index("player_id")["durability"].to_dict() if "durability" in self.prospects.columns else {}
+            records = {pid: conduct.college_record(pid, year, dur.get(pid, 70.0)) for pid in self.prospects["player_id"]}
+            levels = {pid: conduct.character_level(pid) for pid in records}
+            stances = {t: conduct.team_stance(t) for t in self.teams}
+            adjust = []
+            for team, pid in zip(self.board["Team"], self.board["player_id"]):
+                if team == mine or pid not in records:
+                    adjust.append(0.0)
+                    continue
+                adjust.append(conduct.draft_penalty(stances[team], records[pid], conduct.ai_knows_level(team, pid, year) if levels[pid] else 0))
+            self.board["Final Grade"] = self.board["Final Grade"] - adjust
+        except Exception:  # noqa: BLE001 - jamais de blocage de la draft pour un malus de confort
+            import traceback
+            traceback.print_exc()
 
     @contextmanager
     def batch(self):

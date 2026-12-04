@@ -1,4 +1,4 @@
-name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina,grade,type,age,exp,position,espn_grade,vision,catching,route running,pass_block_footwork,pass_block_strenght,run_block_footwork,run_block_strength,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,man_coverage,zone_coverage,kick_accuracy,kick_power,player_id
+name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,agility,carrying,stamina,grade,type,age,exp,position,espn_grade,vision,catching,route running,pass_block_footwork,pass_block_strenght,run_block_footwork,run_block_strength,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,man_coverage,zone_coverage,kick_accuracy,kick_power,player_id
 VOUTSINAS  Lewis,A,D+,C,B+,D+,A+,C,F,B+,B+,A-,77.40476190476191,Balanced,26,2,QB,C,,,,,,,,,,,,,,,,,PLY000001
 UMBRELL  Bharat,B,B,C+,C+,C+,B+,C+,C-,B+,B-,B,80.55952380952381,Scrambler,25,1,QB,B-,,,,,,,,,,,,,,,,,PLY000002
 COLQUETT  Xerxes,C-,C+,C+,B+,B+,B+,C+,C+,D,C+,C+,78.49999999999997,Athlete,26,6,QB,C+,,,,,,,,,,,,,,,,,PLY000003

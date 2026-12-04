@@ -74,7 +74,7 @@ def after_snap(on_field: Dict[str, List[Player]], teams: Dict[str, TeamSheet], r
         for p in plist:
             if p.out:
                 continue
-            risk = INJURY_RATE * INJURY_FACTOR.get(p.position, 1.0) * (1.0 + (78.0 - p.a.get("durability", 78.0)) / 120.0)
+            risk = INJURY_RATE * INJURY_FACTOR.get(p.position, 1.0) * (1.0 + (78.0 - p.a.get("durability", 78.0)) / 120.0) * getattr(p, "frag", 1.0)
             if rng.random() < max(0.0, risk):
                 p.out = True
                 hurt.append(p)

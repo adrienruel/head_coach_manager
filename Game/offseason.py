@@ -176,6 +176,8 @@ def finish_resign(save):
     new_rows, new_ct, kept_expiring = [], [], set()
 
     ai_for_user = not modes.controls_gm(save)                      # mode Coach : un GM IA re-signe vos joueurs
+    from Game import conduct
+    char = conduct.CharacterView(save["year"], list(teams["Team"]))      # malus de caractère selon la philosophie du GM
     for ti, team in enumerate(teams["Team"]):
         if ti == save["team_index"] and not ai_for_user:
             continue
@@ -190,7 +192,10 @@ def finish_resign(save):
         for pid in expiring["player"]:
             if pid in wanted["let_go"]:
                 continue                                         # vous avez demandé à votre GM de le laisser partir
-            scored.append((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0, pid))
+            pen = char.penalty(team, pid)
+            if pen >= conduct.RESIGN_REFUSAL and pid not in wanted["keep"]:
+                continue                                         # joueur à problèmes connu : l'équipe ne le re-signe pas
+            scored.append(((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0) - pen, pid))
         if len(expiring) and rng.random() < 0.4:                     # franchise tag sur le joueur le plus cher à garder
             star = max(expiring["player"], key=lambda p: float(ask.get(p, 0)))
             price = economy.franchise_tag_price(tag_prices.get(pos.get(star), []), ask[star])
@@ -445,6 +450,8 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     ev_idx = {t: g.drop_duplicates("player_id").set_index("player_id")["Final Grade"] for t, g in ev.groupby("Team")} \
         if "player_id" in ev.columns else {}
     states = {}
+    from Game import conduct
+    char = conduct.CharacterView(save["year"], teams)           # un agent libre à problèmes connu est moins demandé, selon le GM de chaque équipe
     caps = team_caps(save)
     neg_factors = gm.negotiation_factors()
     rookies = rookie_reserve(save)
@@ -465,7 +472,7 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
                         "thresholds": thresholds, "minimum": {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS},
                         "starters": {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS},
                         "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY + rookies.get(team, 0.0), "neg_factor": neg_factors.get(team, 1.0),
-                        "grades": {pid: float(grades[pid]) for pid in fa_ids if pid in grades.index}}
+                        "grades": {pid: float(grades[pid]) - char.penalty(team, pid) for pid in fa_ids if pid in grades.index}}
     return states
 
 

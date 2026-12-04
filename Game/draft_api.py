@@ -105,9 +105,11 @@ def draft_state(save, limit=600, tick_seconds=None):
             production=board["player_id"].map(pr.get("production")), espn_rank=board["player_id"].map(espn_score),
             type=board["player_id"].map(pr["type"]))
         board["rank"] = range(1, len(board) + 1)
+        board = board.round({"Grade": 1, "Potential Grade": 1, "Final Grade": 1, "production": 0, "espn_rank": 0})
+        from Game import prospect_view                      # prospects jamais scoutés : lettre à la place des notes
+        board = prospect_view.mask_board(save, board)
         out["board"] = _fmt(board[["rank", "player_id", "Player", "Position", "age", "college", "production",
-                                   "espn_rank", "Grade", "Potential Grade", "Final Grade", "type"]]
-                            .round({"Grade": 1, "Potential Grade": 1, "Final Grade": 1, "production": 0, "espn_rank": 0}))
+                                   "espn_rank", "Grade", "Potential Grade", "Final Grade", "type", "letter", "known"]])
     return out
 
 

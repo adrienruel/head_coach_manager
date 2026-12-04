@@ -308,14 +308,14 @@ def _open_field(w: World, c: Body, side_pref: float):
     elif c.y > G.FIELD_W - 2.5:
         fy -= (c.y - (G.FIELD_W - 2.5)) * 0.7
     fx = max(fx, 0.35)
-    elus = c.attr("elusiveness")
+    elus = c.attr("agility")
     c.steer(c.x + 4.0 * fx, c.y + 4.0 * fy, factor=0.97, arrive=False, acc_mult=max(0.7, 1.0 + (elus - 75.0) / 110.0))
 
 
 def _break_skill(c: Body) -> float:
     if c.group in ("WR", "TE") or c.group == "QB":
-        return c.p.mix(elusiveness=.45, trucking=.25, size=.15, speed=.15)
-    return c.p.mix(trucking=.4, elusiveness=.4, size=.2)
+        return c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
+    return c.p.mix(trucking=.4, agility=.4, size=.2)
 
 
 def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
@@ -895,7 +895,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             continue
         if job.kind == "man":
             r = w.body(job.target)
-            rr = r.p.mix(route__running=.6, speed=.25, elusiveness=.15) if r is not None else 70.0
+            rr = r.p.mix(route__running=.6, speed=.25, agility=.15) if r is not None else 70.0
             ms = d.p.mix(man_coverage=.6, speed=.2, awareness=.2)
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
             if press and d.group == "CB" and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
@@ -1025,7 +1025,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 next_read = min(next_read, t + 0.2)
         reach = closest_approach(threat, qb) if threat is not None else 99.0
         if reach < T2.SACK_REACH and (reach < CONTACT or threat.info.get("lunge", 0.0) <= t):
-            mob = qbp.mix(elusiveness=.6, speed=.4)
+            mob = qbp.mix(agility=.6, speed=.4)
             hit = threat.p.mix(tackle=.4, speed=.3, pass_rush_technique=.3)
             lunge = 0.0 if reach < CONTACT else T2.SACK_LUNGE                # bras tendu / plongeon : moins sûr
             threat.info["lunge"] = t + 0.6

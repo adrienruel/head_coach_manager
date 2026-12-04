@@ -62,6 +62,11 @@ class LiveController:
                                        "expected": game._onside_wanted(kicking), "suggested": game._onside_wanted(kicking)})
         return None if ans is None else bool(ans["choice"])
 
+    def halftime(self, game, team, diff):
+        """Discours de mi-temps : calme, motivant ou dur (vous choisissez)."""
+        ans = self.live.ask("halftime", {"diff": diff, "lead": round(float(game.teams[team].lead)), "quarter": 2})
+        return None if ans is None else ans["choice"]
+
     def fourth_down(self, s, options, game):
         ans = self.live.ask("fourth", dict(options))
         return None if ans is None else ans["choice"]
@@ -192,6 +197,10 @@ class LiveMatch:
             if payload.get("choice") not in ("go", "fg", "punt"):
                 raise ValueError("Choix invalide.")
             return {"choice": payload["choice"]}
+        if kind == "halftime":
+            if payload.get("choice") not in ("calm", "motivate", "harsh"):
+                raise ValueError("Discours inconnu.")
+            return {"choice": payload["choice"]}
         if kind in ("timeout", "onside"):
             return {"choice": bool(payload.get("choice"))}
         raise ValueError("Décision inconnue.")
@@ -237,7 +246,7 @@ class LiveMatch:
                 "away": g.away.name, "week": self.week, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
                 "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
-                "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts),
+                "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "final": self.final,

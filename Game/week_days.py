@@ -27,7 +27,22 @@ def _state(save, game):
 
 
 def _training_list(st):
-    return [st["training"].get(d, {}) for d in gameplan.TRAINING_DAYS]
+    days = [d for d in gameplan.TRAINING_DAYS if not (st.get("team_building") and d == gameplan.TRAINING_DAYS[-1])]      # le team building prend la dernière séance
+    return [st["training"].get(d, {}) for d in days]
+
+
+def set_team_building(save, on):
+    """Décision d'entraînement : une séance de team building cette semaine (moral et cohésion en hausse, mais le dernier entraînement saute)."""
+    if not modes.controls_coach(save):
+        raise ValueError("Le coach IA gère les entraînements.")
+    game = gameweek.upcoming_game(save)
+    if not game:
+        raise ValueError("Pas de match cette semaine.")
+    st = _state(save, game)
+    st["team_building"] = bool(on)
+    _write_plan(save, game, st)
+    write_save(save)
+    return {"team_building": st["team_building"]}
 
 
 def on_focus_set(save, game, offense, defense):
@@ -68,7 +83,7 @@ def view(save):
     return {"available": True, "game": game, "bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.controls_coach(save),
             "accumulated": {"offense": [{"id": f, "label": gameplan.OFFENSE_FOCUS[f], "weight": weights[f]} for f in off],
                             "defense": [{"id": f, "label": gameplan.DEFENSE_FOCUS[f], "weight": weights[f]} for f in dfn]},
-            "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
+            "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
             "sheet_ready": bool(adapter.load_call_sheet(save["year"], save["team"]))}
 
 

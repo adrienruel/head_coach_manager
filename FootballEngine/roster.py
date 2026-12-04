@@ -8,7 +8,7 @@ import pandas as pd
 from FootballEngine import knowledge
 from Players import roles
 
-ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "elusiveness", "carrying",
+ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "agility", "carrying",
               "stamina", "vision", "catching", "route running", "pass_block_footwork", "pass_block_strenght", "run_block_footwork",
               "run_block_strength", "tackle", "pass_rush_technique", "pass_rush_strength", "strength", "block_shedding",
               "man_coverage", "zone_coverage", "kick_accuracy", "kick_power"]
@@ -36,21 +36,28 @@ class Player:
     mastery: Dict[str, float] = field(default_factory=dict)      # jeu -> maîtrise 0-100 apprise (camp, entraînements, matchs)
     consistency: float = 68.0     # caché : régularité d'un match à l'autre
     clutch: float = 50.0          # caché : rendement dans les fins de match serrées
+    morale_pts: float = 0.0       # points d'attributs liés au moral du joueur (voir Game/chemistry.py)
+    sens: float = 50.0            # caché : sensibilité du moral (momentum en match)
+    mom: float = 0.0              # points d'attributs liés au momentum de l'équipe en cours de match
+    frag: float = 1.0             # multiplicateur du risque de blessure (zones du corps abîmées)
+    body_pen: float = 0.0         # points perdus à cause de jambes / genoux abîmés
+    wear: float = 0.0             # usure de la saison (Game/player_status.py) : retire quelques points d'attributs à l'entrée en match
     day_form: float = 0.0         # forme du jour (tirée au début du match selon consistency)
     play_adj: float = 0.0         # points de l'action en cours : maîtrise du jeu appelé + clutch
 
     def __getitem__(self, attr):
-        return self.a.get(attr, 40.0) + self.boost - self.tired - self.misfit + self.day_form + self.play_adj
+        return self.a.get(attr, 40.0) + self.boost - self.tired - self.misfit + self.day_form + self.play_adj + self.mom
 
     def mix(self, **weights) -> float:
         """Moyenne pondérée d'attributs : p.mix(speed=.4, catching=.6) (bonus de coach, fatigue, forme du jour et maîtrise du jeu inclus)."""
         total = sum(weights.values())
         return (sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired - self.misfit
-                + self.day_form + self.play_adj)
+                + self.day_form + self.play_adj + self.mom)
 
     def copy(self) -> "Player":
         return Player(self.id, self.name, self.position, self.grade, self.a, self.role, exp=self.exp, mastery=self.mastery,
-                      consistency=self.consistency, clutch=self.clutch)
+                      consistency=self.consistency, clutch=self.clutch, wear=self.wear, frag=self.frag, body_pen=self.body_pen,
+                      morale_pts=self.morale_pts, sens=self.sens)
 
 
 @dataclass
@@ -79,6 +86,8 @@ class TeamSheet:
     dc: Coach = field(default_factory=Coach)
     position_coaches: Dict[str, Coach] = field(default_factory=dict)      # QB RB WR TE OL DL LB DB ST
     st_ready: float = 75.0                           # préparation des équipes spéciales (Game/training.py : temps d'entraînement ST)
+    chem_pts: float = 0.0                            # points d'attributs de la cohésion d'équipe (Game/chemistry.py)
+    lead: float = 50.0                               # leadership des capitaines : amortit le momentum adverse
 
     def at(self, position: str, n: int) -> List[Player]:
         return self.players.get(position, [])[:n]
@@ -89,7 +98,7 @@ class TeamSheet:
 
     def fresh(self) -> "TeamSheet":
         """Copie pour UN match : joueurs neufs (énergie pleine), bonus des coachs de poste et de la cohésion appliqués."""
-        chem = 0.15 * (self.hc.team_chemistry - 70.0) / 10.0
+        chem = 0.15 * (self.hc.team_chemistry - 70.0) / 10.0 + self.chem_pts
         coach_pos = {"CB": "DB", "S": "DB"}
         players = {}
         for pos, lst in self.players.items():
@@ -98,9 +107,9 @@ class TeamSheet:
             players[pos] = []
             for p in lst:
                 q = p.copy()
-                q.boost = boost
+                q.boost = boost - knowledge.wear_penalty(p.wear) - p.body_pen + p.morale_pts
                 players[pos].append(q)
-        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready)
+        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead)
 
     def rating(self) -> float:
         """Note moyenne des titulaires (indicateur pour les tests d'équilibrage)."""
@@ -109,7 +118,7 @@ class TeamSheet:
         return sum(grades) / max(1, len(grades))
 
 
-def _player(row, mastery=None, traits=None) -> Player:
+def _player(row, mastery=None, traits=None, wear=None, body=None, morale=None) -> Player:
     attrs = {}
     for k in ATTRIBUTES:
         v = row.get(k)
@@ -122,8 +131,14 @@ def _player(row, mastery=None, traits=None) -> Player:
     if exp <= 0 and age is not None and not pd.isna(age):
         exp = max(0.0, float(age) - 22.0)                         # colonne exp non tenue à jour : saisons estimées depuis l'âge
     consistency, clutch = knowledge.hidden_traits(pid, traits)
+    frag, body_pen = 1.0, 0.0
+    if body and pid in body:                                      # zones du corps abîmées par d'anciennes blessures
+        ratings = knowledge.body_ratings(pid, attrs.get("durability", 75.0), body[pid])
+        frag, body_pen = knowledge.fragility(ratings), knowledge.body_penalty(ratings)
     return Player(pid, str(row["name"]), str(row["position"]), float(row["grade"]), attrs, "" if role is None or pd.isna(role) else str(role),
-                  exp=exp, mastery=(mastery or {}).get(pid, {}), consistency=consistency, clutch=clutch)
+                  exp=exp, mastery=(mastery or {}).get(pid, {}), consistency=consistency, clutch=clutch, wear=(wear or {}).get(pid, 0.0),
+                  frag=frag, body_pen=body_pen, sens=knowledge.sensitivity(pid),
+                  morale_pts=(((morale or {}).get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))
 
 
 def _coach(row) -> Coach:
@@ -137,7 +152,7 @@ def _coach(row) -> Coach:
 
 
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
-               mastery=None, traits=None) -> TeamSheet:
+               mastery=None, traits=None, wear=None, body=None, morale=None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
@@ -150,7 +165,7 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
             g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade"], ascending=[True, False])
         elif pos in roles.SLOTS and "role" in g.columns:             # composition automatique : chaque rôle à son emplacement
             g = pd.DataFrame(roles.auto_order(pos, g.to_dict("records")))
-        players[pos] = [_player(r, mastery, traits) for r in g.to_dict("records")]
+        players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in g.to_dict("records")]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
     return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
@@ -164,20 +179,25 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
         depth = pd.read_csv(depth_path) if os.path.exists(depth_path) else None
         team_col = "Team"
         coaches = _load_coaches(coaches_dir)
-        mastery, traits = knowledge.load_mastery(), knowledge.load_trait_overrides()
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits) for t, g in frame.groupby(team_col)}
+        mastery, traits, wear, body = knowledge.load_mastery(), knowledge.load_trait_overrides(), knowledge.load_wear(), knowledge.load_body()
+        morale = knowledge.load_morale()
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale) for t, g in frame.groupby(team_col)}
         if os.path.exists(ST_READY_PATH):
             st = pd.read_csv(ST_READY_PATH)
             for t, v in zip(st["Team"], st["readiness"]):
                 if t in _LEAGUE["teams"]:
                     _LEAGUE["teams"][t].st_ready = float(v)
+        for t, (chem, lead) in knowledge.load_team_chemistry().items():
+            if t in _LEAGUE["teams"]:
+                _LEAGUE["teams"][t].chem_pts = max(-1.0, min(1.0, (chem - knowledge.CHEM_NEUTRAL) * knowledge.CHEM_SLOPE))
+                _LEAGUE["teams"][t].lead = lead
         _LEAGUE["key"] = key
     return _LEAGUE["teams"][name]
 

@@ -158,11 +158,15 @@ def _init_season_status(save):
     players = _roster_players(save)
     status = PS.ensure(load_status(), ratings, list(players["player_id"]))
     status = PS.new_season(status)
+    from Game import conduct
+    conduct.new_season()                                  # suspensions purgées
     pos_rank = players.groupby("position")["grade"].rank(ascending=False, pct=True)
     cand = players.assign(grade_rank_fraction=pos_rank, team_win_pct=0.5)[["player_id", "years", "grade_rank_fraction", "team_win_pct"]]
     rng = np.random.default_rng(zlib.crc32(f"refusals-{save['year']}".encode()))
     status = PS.draw_refusals(status, cand, rng)
     write_status(status)
+    from Game import chemistry
+    chemistry.new_season()                                # moral : retour à moitié vers la normale (après l'écriture de l'état)
 
 
 def _set_owner_objective(save):
@@ -206,7 +210,8 @@ def _write_game_roster():
     if not len(status):
         return
     full = pd.read_csv("Rosters/full_roster.csv")
-    injured = set(status[status["injured_weeks"] > 0]["player_id"]) | {p for p, f in load_flags().items() if f in roster_flags.FLAGS}
+    from Game import conduct
+    injured = set(status[status["injured_weeks"] > 0]["player_id"]) | {p for p, f in load_flags().items() if f in roster_flags.FLAGS} | set(conduct.suspended_weeks())
     if not injured:
         return
     full["_out"] = full["player_id"].isin(injured)
@@ -298,6 +303,7 @@ def _after_week(save, week, rows, game_ids=()):
         staff = dict(staff or {})
         staff[save["team"]] = {**(staff.get(save["team"]) or {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}),
                                "training_intensity": week_days.training_intensity(save)}   # entraînements chargés
+    building = bool((save.get("week_days") or {}).get("team_building")) and modes.controls_coach(save)      # décision d'entraînement : team building
     save.pop("week_days", None)                                        # la semaine repart de lundi
     from FootballEngine import season_tendencies
     match_injuries = _match_injuries(save["year"], game_ids)         # blessures survenues pendant les matchs (nouveau moteur) ou None
@@ -317,6 +323,15 @@ def _after_week(save, week, rows, game_ids=()):
     healed = roster_flags.healed_on_ir(flags, status.set_index("player_id")["injured_weeks"].to_dict())
     if healed:
         write_flags({p: f for p, f in flags.items() if p not in healed})
+    from Game import conduct
+    events = conduct.week_update(save, week, players, rng)             # incidents de conduite, suspensions et renvois (tag troublemaker)
+    cut = {e["player_id"] for e in events if e.get("cut")}
+    if cut:
+        players = players[~players["player_id"].isin(cut)]            # un joueur coupé ne peut plus prolonger ni être débauché
+    _ai_replace_cuts(save, events, rng)
+    from Game import chemistry
+    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids):      # moral, cohésion d'équipe, capitaines
+        save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": text})
     _ai_extensions(save, players, status, rng)
     _ai_poach(save, players, rng)
     from Game import playbook_learning
@@ -324,6 +339,52 @@ def _after_week(save, week, rows, game_ids=()):
     from Game import training
     training.week_development(save, week)                             # entraînement personnel (l'autre part du temps d'entraînement)
     training.st_week(save)                                            # équipes spéciales : préparation de chaque équipe
+
+
+def _ai_replace_cuts(save, events, rng):
+    """
+    Une équipe qui vient de couper un joueur après un incident signe un remplaçant au même poste : le meilleur agent libre que son GM
+    juge fréquentable (caractère connu sous le seuil de refus), au prix du marché, si la marge salariale le permet (sinon au minimum).
+    """
+    cuts = [e for e in events if e.get("cut")]
+    if not cuts:
+        return
+    from Game import conduct
+    from Game.core import _commit
+    from Game import free_agency as FA
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    ct = pd.read_csv("Rosters/contracts.csv")
+    names = teams_info()["Team"].tolist()
+    char = conduct.CharacterView(save["year"], names)
+    asks = market(save, ratings)
+    caps = team_caps(save)
+    payroll = ct.groupby("Team")["Offer"].sum().to_dict()
+    taken = set(rt["player"])
+    minimum = int(economy.min_salary(save["year"]))
+    pos_of = ratings.set_index("player_id")["position"]
+    pool = ratings[~ratings["player_id"].isin(taken)]
+    for e in cuts:
+        team = e["team"]
+        if team == save.get("team") and modes.controls_gm(save):
+            continue
+        ti = names.index(team)
+        pos = pos_of.get(e["player_id"])
+        cands = pool[(pool["position"] == pos) & ~pool["player_id"].isin(taken)]
+        cands = cands[[char.penalty(team, p) < conduct.RESIGN_REFUSAL and p != e["player_id"] for p in cands["player_id"]]]
+        if cands.empty:
+            continue
+        room = caps[team] - payroll.get(ti, 0)
+        cands = cands.assign(ask=cands["player_id"].map(asks))
+        affordable = cands[cands["ask"] <= room]
+        pick = (affordable if not affordable.empty else cands).sort_values("grade", ascending=False).iloc[0]
+        price = int(max(minimum, round(float(pick["ask"]) if not affordable.empty else minimum, -3)))
+        years = int(FA.contract_years(int(pick["age"]), rng))
+        _commit(ti, pick["player_id"], price, years)
+        taken.add(pick["player_id"])
+        payroll[ti] = payroll.get(ti, 0) + price
+        e["replacement"] = pick["name"]
+        e["cut_text"] = f"{e.get('cut_text', '')} Remplaçant signé : {pick['name']}."
 
 
 def _ai_poach(save, players, rng):
@@ -351,6 +412,11 @@ def _ai_extensions(save, players, status, rng):
     """Chaque semaine, des joueurs d'équipes IA en dernière année (qui ne refusent pas) prolongent à leur prix du moment."""
     ai = players if not modes.controls_gm(save) else players[players["team_name"] != save["team"]]     # mode Coach : un GM IA prolonge aussi les vôtres
     chosen = PS.ai_extension_candidates(ai, status, rng)
+    if chosen:
+        from Game import conduct
+        char = conduct.CharacterView(save["year"], teams_info()["Team"].tolist())
+        owner = players.drop_duplicates("player_id").set_index("player_id")["team_name"]
+        chosen = [p for p in chosen if char.penalty(owner.get(p), p) < conduct.RESIGN_REFUSAL]     # pas de prolongation pour un joueur à problèmes connu
     if not chosen:
         return
     ratings = pd.read_csv("Players/all_players_ratings.csv")

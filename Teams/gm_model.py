@@ -12,11 +12,14 @@ Philosophie (0-100) : elle fixe la philosophie de l'équipe (Teams/draft_philoso
   trade_activity      0 = n'échange presque jamais, 100 = très actif
   pick_hoarding       0 = remonte au classement de la draft, 100 = accumule les picks (recule)
   potential_focus     0 = joueurs prêts, 100 = potentiel
+Trait (hors fichier de philosophie)
+  character_tolerance 0 = Trouble_Averse, 100 = Troublemaker_Risk_Taker : malus des joueurs à problèmes à la draft (Game/conduct.py)
 """
 import numpy as np
 
 SKILLS = ["negotiation", "trading"]
 PHILOSOPHY = ["future_orientation", "need_focus", "trade_activity", "pick_hoarding", "potential_focus"]
+TRAITS = ["character_tolerance"]       # 0 = Trouble_Averse (fuit les joueurs à problèmes), 100 = Troublemaker_Risk_Taker (les accepte) : voir Game/conduct.py
 PRICE_EDGE = 0.08
 TRADE_EDGE = 0.5
 HIGH, LOW = 65, 35
@@ -27,7 +30,7 @@ def generate_gm(rng, name, gm_id):
     out = {"gm_id": gm_id, "name": name, "age": age}
     for a in SKILLS:
         out[a] = int(np.clip(round(rng.normal(60, 15) + 0.1 * (age - 52)), 25, 95))
-    for p in PHILOSOPHY:
+    for p in PHILOSOPHY + TRAITS:
         out[p] = int(np.clip(round(rng.normal(50, 22)), 0, 100))
     return out
 

@@ -194,7 +194,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     if play.carrier == "QB":
         runner = carrier.mix(trucking=.5, carrying=.3, awareness=.2)
     else:
-        runner = carrier.mix(vision=.3, trucking=.25, elusiveness=.2, speed=.15, carrying=.1) if inside else carrier.mix(speed=.35, elusiveness=.3, vision=.2, trucking=.15)
+        runner = carrier.mix(vision=.3, trucking=.25, agility=.2, speed=.15, carrying=.1) if inside else carrier.mix(speed=.35, agility=.3, vision=.2, trucking=.15)
     tackling = _avg(p.mix(tackle=.6, awareness=.2, speed=.2) for p in dfn.lb + dfn.s)
     box = len(dfn.dl) + len(dfn.lb) + sum(1 for _ in dfn.s) * cov.run_support
     personnel_bonus = 1.5 * (off.personnel.te + off.personnel.rb - 2)
@@ -255,7 +255,7 @@ class PassResult:
 
 def _receiver_skill(p: Player, depth: str) -> float:
     if depth == "short":
-        return p.mix(route__running=.35, catching=.25, elusiveness=.2, speed=.2)
+        return p.mix(route__running=.35, catching=.25, agility=.2, speed=.2)
     if depth == "intermediate":
         return p.mix(route__running=.4, catching=.25, speed=.2, size=.15)
     return p.mix(speed=.45, route__running=.25, catching=.15, size=.15)
@@ -372,7 +372,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 winner_i = i
                 break
         sacker, _, d_win = pairs[winner_i]
-        mobility = qb.mix(elusiveness=.5, speed=.2, awareness=.3)
+        mobility = qb.mix(agility=.5, speed=.2, awareness=.3)
         if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
             return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
                               fumble_lost=rng.random() < 0.10)
@@ -439,7 +439,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         short_screen = concept.air_scale < 1.0
         air = int(clip(rng.gauss(mu, sd * min(1.0, concept.air_scale + 0.4)), -3 if short_screen else lo, 6 if short_screen else hi))
         tackle = _avg(p.mix(tackle=.6, speed=.2, awareness=.2) for p in (dfn.lb + dfn.s + dfn.cb)[:5])
-        shiftiness = chosen.mix(elusiveness=.4, speed=.3, trucking=.3)
+        shiftiness = chosen.mix(agility=.4, speed=.3, trucking=.3)
         yac_mean = (Tuning.YAC[depth] + concept.yac) * clip(1 + 0.025 * (shiftiness - tackle) + 0.05 * chosen_o / 10, 0.3, 2.2)
         yac = max(0.0, rng.gauss(yac_mean, 2.4))
         if rng.random() < clip(0.03 + 0.003 * (shiftiness - tackle), 0.005, 0.10):

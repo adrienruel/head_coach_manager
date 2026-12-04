@@ -28,7 +28,7 @@ SHARES = {"playbook": 75, "balanced": 50, "personal": 25}
 DEFAULT_SHARE = 50
 BASE = 0.060
 # attributs entraînables et leur poids (ce qui ne s'entraîne pas en semaine : vitesse, taille, bras, durabilité, learning)
-TRAINABLE = {"awareness": 1.0, "vision": 1.0, "zone_coverage": 1.0, "accuracy": 1.0, "elusiveness": 1.0, "carrying": 1.0, "catching": 1.0,
+TRAINABLE = {"awareness": 1.0, "vision": 1.0, "zone_coverage": 1.0, "accuracy": 1.0, "agility": 1.0, "carrying": 1.0, "catching": 1.0,
              "route running": 1.0, "pass_block_footwork": 1.0, "run_block_footwork": 1.0, "tackle": 1.0, "pass_rush_technique": 1.0,
              "block_shedding": 1.0, "man_coverage": 1.0, "kick_accuracy": 1.0,
              "strength": 0.5, "stamina": 0.5, "trucking": 0.5, "pass_block_strenght": 0.5, "run_block_strength": 0.5, "pass_rush_strength": 0.5,

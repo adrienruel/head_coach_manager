@@ -53,8 +53,19 @@ def roster_view(save):
         mine["production"] = mine["player_id"].map(st["production"]).round(1)
         mine["injured_weeks"] = mine["player_id"].map(st["injured_weeks"])
         mine["refuses"] = mine["player_id"].map(st["refuses_extension"]).fillna(False)
+        if "morale" in st.columns:
+            mine["morale"] = mine["player_id"].map(st["morale"]).round(0)
+        if "wear" in st.columns:
+            mine["wear"] = mine["player_id"].map(st["wear"]).fillna(0).round(0)                       # usure de la saison (0-100)
     keep = ["player_id", "name", "position", "role", "age", "exp", "type", "grade", "potential", "final", "salary", "contract"]
-    keep += [c for c in ("production", "injured_weeks", "refuses") if c in mine.columns]
+    from Game import conduct
+    levels = conduct.known_levels(mine["player_id"])                                  # niveau CONNU seulement (suspension passée, alerte, scouting)
+    mine["character"] = mine["player_id"].map(levels)
+    from Game import dev_focus
+    chosen = save.get("dev_focus") or {}
+    mine["focus"] = mine["player_id"].map(lambda p: chosen.get(p, dev_focus.DEFAULT))
+    mine["suspended_weeks"] = mine["player_id"].map(conduct.suspended_weeks()).fillna(0).astype(int)
+    keep += [c for c in ("production", "injured_weeks", "refuses", "wear", "morale", "focus", "character", "suspended_weeks") if c in mine.columns]
     flags = load_flags()
     mine["flag"] = mine["player_id"].map(flags)
     mine["exp"] = mine["exp"].fillna(0)
@@ -70,6 +81,9 @@ def player_detail(save, player_id):
     """Fiche joueur vue par les scouts de l'équipe (erreur persistante, mêmes tirages que l'évaluation)."""
     from Teams.scouting import BASE_SD, CATEGORIES, MENTAL_MIN_FACTOR, perceived_drive, scout_scale, team_normals
     ratings = pd.read_csv("Players/all_players_ratings.csv")
+    is_prospect = not (ratings["player_id"] == player_id).any()                       # prospect de la prochaine draft : fichiers Draft/
+    if is_prospect:
+        ratings = pd.read_csv("Draft/all_prospects_ratings.csv")
     p = ratings[ratings["player_id"] == player_id].iloc[0]
     attrs = pd.read_csv("Players/attribute_cat.csv", sep=";")
     weights = pd.read_csv("Players/Players_weights.csv", sep=";")
@@ -82,8 +96,11 @@ def player_detail(save, player_id):
     from Draft import user_scouting                        # séances de scouting en saison : un prospect suivi est mieux connu
     pos_reps, ply_reps = user_scouting.reps_for(save["team"])
     seen = user_scouting.factor_of(p["position"], player_id, pos_reps, ply_reps)
+    if is_prospect:                                        # l'erreur dépend aussi du palier de connaissance (voir Game/prospect_view.py)
+        from Game import prospect_view
+        seen *= prospect_view.attr_noise_multiplier(save, player_id)
     out = []
-    pot_all = pd.read_csv("Players/all_players_potentials.csv")
+    pot_all = pd.read_csv("Draft/all_prospects_potentials.csv" if is_prospect else "Players/all_players_potentials.csv")
     pot_rows = pot_all[pot_all["player_id"] == player_id]
     pot = pot_rows.iloc[0] if len(pot_rows) else p
     for j, (att, cat) in enumerate(zip(attrs["Attribute"], attrs["Category"])):
@@ -142,8 +159,32 @@ def player_detail(save, player_id):
         line = game_stats.stat_line(mine.iloc[0])
     from Game import playbook_learning
     playbook = playbook_learning.player_mastery(player_id) if own else None          # maîtrise du playbook : vos joueurs seulement
-    return {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
-            "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
+    detail = {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
+              "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
+    if is_prospect:
+        from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs
+        prospect_view.mask_detail(save, player_id, detail, durability=p.get("durability"))
+    else:
+        from Game import conduct
+        detail["conduct"] = conduct.player_history(player_id)                 # dossier public : incidents depuis son arrivée dans la ligue
+        detail["suspended_weeks"] = conduct.suspended_weeks().get(player_id, 0)
+        if own:
+            from Game import body, dev_focus
+            srow = status[status["player_id"] == player_id].iloc[0] if len(status) and (status["player_id"] == player_id).any() else None
+            detail["body"] = body.view(player_id, float(p.get("durability", 75) or 75), srow)               # santé par zone du corps
+            from FootballEngine import knowledge as KN_
+            from Game import chemistry
+            ex = 0.0 if pd.isna(p.get("exp")) else float(p.get("exp"))
+            ex = ex if ex > 0 else max(0.0, float(p.get("age", 22)) - 22.0)
+            detail["locker"] = {"morale": None if srow is None or "morale" not in srow.index or pd.isna(srow["morale"]) else round(float(srow["morale"])),
+                                "leadership": chemistry.label(KN_.leadership(player_id, ex), chemistry.LEAD_CUTS), "sensitivity": chemistry.label(KN_.sensitivity(player_id)),
+                                "captain": player_id in (save.get("captains") or [])}
+            detail["wear"] = None if srow is None or "wear" not in srow.index else round(float(srow["wear"] or 0), 0)
+            detail["dev_focus"] = {**dev_focus.view(save), "current": (save.get("dev_focus") or {}).get(player_id, dev_focus.DEFAULT)}      # focus d'intersaison
+        k = conduct.known_character(player_id)                                  # le niveau reste caché tant que vous ne l'avez pas appris
+        if k:
+            detail["character"] = {**conduct.level_info(k["level"]), "source": k["source"]}
+    return detail
 
 
 def release_player(save, player_id):

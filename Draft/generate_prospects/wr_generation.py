@@ -6,7 +6,7 @@ import random
 
 def main():
 
-    df= pandas.DataFrame(columns = ["name","awareness","speed","trucking","elusiveness","carrying","size","durability","learning","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","grade",'type',"age","exp"])
+    df= pandas.DataFrame(columns = ["name","awareness","speed","trucking","agility","carrying","size","durability","learning","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","grade",'type',"age","exp"])
     list_grade = ["F","D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+"]
     types = ["Speedster","Balanced","Route Runner","Tall"]
     for j in range(0,50):
@@ -35,11 +35,11 @@ def main():
         durability = random.randint(60, 99)
         trucking  = random.randint(20, 60)
         if type == "Speedster":
-            elusiveness = random.randint(70, 99)
+            agility = random.randint(70, 99)
         elif type == "Balanced":
-            elusiveness = random.randint(40, 99)
+            agility = random.randint(40, 99)
         else:
-            elusiveness = random.randint(40, 80)
+            agility = random.randint(40, 80)
         
         carrying = random.randint(50, 85)
         stamina= random.randint(60, 99)
@@ -65,16 +65,16 @@ def main():
         weights = [5,15,1,6,2,10,5,5,5,15,15,1,1,1,1]
         weights = [x / sum(weights) for x in weights]
         grade = 0
-        var = [awareness,speed, trucking, elusiveness,carrying,size,durability,learning,stamina,catching,route_running,pbf,pbs,rbf,rbs]
+        var = [awareness,speed, trucking, agility,carrying,size,durability,learning,stamina,catching,route_running,pbf,pbs,rbf,rbs]
         for i in range(0, len(weights)):
             grade = grade + var[i] * (weights[i] )
 
-        list_app = [name,awareness,speed, trucking, elusiveness,carrying,size,durability,learning,stamina,catching,route_running,pbf,pbs,rbf,rbs,grade,type,age,exp]
+        list_app = [name,awareness,speed, trucking, agility,carrying,size,durability,learning,stamina,catching,route_running,pbf,pbs,rbf,rbs,grade,type,age,exp]
         df.loc[len(df)] = list_app
     df['position'] = "WR"
     df.to_csv("Draft/generate_prospects/wr_real.csv")
     
-    list_cols = ["awareness","speed","trucking","elusiveness","carrying","size","durability","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","learning"]
+    list_cols = ["awareness","speed","trucking","agility","carrying","size","durability","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","learning"]
     for col in list_cols:
         df[col] = df[col].astype(object)          # pandas 3 : la colonne passe de notes à lettres
         ma = df[col].max()

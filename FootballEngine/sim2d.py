@@ -6,7 +6,7 @@ par les attributs. Pas de temps DT = 0,1 s. Tout l'aléatoire passe par le rng f
 
 Attributs dérivés (aucune donnée à migrer, cf. todo 2D-0) :
     vitesse max  6,5 yd/s à speed 60 -> 10,5 yd/s à speed 99 ;
-    accélération  speed + agilité (elusiveness), moins la masse (size) ;
+    accélération  speed + agilité (agility), moins la masse (size) ;
     fatigue      déjà incluse dans Player.__getitem__ (tired), donc dans la vitesse.
 
 Bac à sable : python -m FootballEngine.sim2d [équipe_attaque] [équipe_défense] [essais]
@@ -34,7 +34,7 @@ def acceleration(p) -> float:
     """yd/s² : un receveur explosif ~8-9, un offensive lineman ~5."""
     if p is None:
         return 7.0
-    agile = max(p["elusiveness"], 0.6 * p["speed"]) if p.a.get("elusiveness", 10) > 15 else 0.8 * p["speed"]
+    agile = max(p["agility"], 0.6 * p["speed"]) if p.a.get("agility", 10) > 15 else 0.8 * p["speed"]
     return clamp(5.6 + 0.06 * (p["speed"] - 60.0) + 0.03 * (agile - 60.0) - 0.015 * (p["size"] - 80.0), 4.5, 11.0)
 
 

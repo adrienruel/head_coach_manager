@@ -16,9 +16,51 @@ def _stochastic_round(x):
     return int(base + (np.random.rand() < x - base))
 
 
-def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0):
-    """`dev` : score de développement (coach, chance) et `drive_term` (drive en écarts-types) : amplifient / réduisent les progressions positives."""
+GROWTH_UNTIL = {"physical": 26, "technical": 28, "mental": 34}      # âge avant lequel le joueur progresse encore
+DECLINE_START = {"physical": 28, "technical": 31, "mental": 35}     # âge du premier déclin mesurable (avant : plateau)
+DECLINE_SCALE = {"physical": 1.0, "technical": 0.9, "mental": 0.4}
+FOCUS_GAIN, FOCUS_OTHERS, FOCUS_DECLINE = 1.5, 0.75, 0.6
+AUTO_GAIN, AUTO_OTHERS, AUTO_DECLINE = 1.25, 0.9, 0.8             # focus « auto » : même logique, effet modeste
+BALANCED_GAIN, BALANCED_DECLINE = 1.1, 0.9               # focus d'intersaison : catégorie ciblée / autres catégories / déclin de la catégorie ciblée
+DECLINE_CAP = 4.5                                                   # perte moyenne maximale par an et par attribut
+
+
+def decline_mean(cat, age):
+    """
+    Variation moyenne annuelle d'un attribut après la phase de croissance : plateau, puis un déclin nul au début qui s'accélère avec l'âge
+    (t = années depuis le début du déclin ; -0,2 t - 0,08 t² : -0,3 la 1re année, -1,3 à la 3e, -3 à la 5e, plafond à -4,5).
+    """
+    t = age - DECLINE_START[cat] + 1
+    if t <= 0:
+        return 0.0
+    return -min(DECLINE_CAP, DECLINE_SCALE[cat] * (0.2 * t + 0.08 * t * t))
+
+
+def auto_category(actual_row, potential_row, attributes):
+    """Catégorie que le staff privilégie sans consigne : le physique à partir de 28 ans (freiner le déclin), sinon celle où la marge est la plus grande."""
+    if actual_row['age'] >= DECLINE_START["physical"]:
+        return "physical"
+    room = {}
+    for attr, cat in zip(attributes['Attribute'], attributes['Category']):
+        if attr in actual_row and actual_row[attr] > 10 and attr in potential_row and not pd.isna(potential_row[attr]):
+            room.setdefault(cat, []).append(max(0.0, potential_row[attr] - actual_row[attr]))
+    return max(room, key=lambda c: np.mean(room[c])) if room else "technical"
+
+
+def _focus_effect(focus, cat):
+    """(multiplicateur des progrès, multiplicateur du déclin) d'une catégorie selon le focus ; focus 'auto:<cat>' = auto ayant choisi <cat>."""
+    if focus == "balanced":
+        return BALANCED_GAIN, BALANCED_DECLINE
+    if focus.startswith("auto:"):
+        return (AUTO_GAIN, AUTO_DECLINE) if cat == focus[5:] else (AUTO_OTHERS, 1.0)
+    return (FOCUS_GAIN, FOCUS_DECLINE) if cat == focus else (FOCUS_OTHERS, 1.0)
+
+
+def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0, focus=None):
+    """`focus` (physical / technical / mental) : intersaison orientée sur une catégorie (x1,5 de progression, déclin atténué), les autres progressent moins. `dev` : score de développement (coach, chance) et `drive_term` (drive en écarts-types) : amplifient / réduisent les progressions positives."""
     age = actual_row['age']
+    if focus == 'auto':
+        focus = 'auto:' + auto_category(actual_row, potential_row, attributes)
     multiplier = growth_multiplier(dev, drive_term)
     for attr, cat in zip(attributes['Attribute'], attributes['Category']):
         actual_value = actual_row[attr]
@@ -26,31 +68,19 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
             continue
         diff = potential_row[attr] - actual_value
 
-        # règles d'amélioration selon catégorie et âge
-        if cat == 'mental':
-            if age < 34:
-                improvement = np.random.randint(-1, 6)
-            elif age < 37:
-                improvement = np.random.randint(-2, 4)   # déclin très léger (~+0.5)
-            else:
-                improvement = np.random.randint(-3, 3)   # ~-0.5
-        elif cat == 'technical':
-            if age < 28:
-                improvement = np.random.randint(-1, 6)
-            elif age < 32:
-                improvement = np.random.randint(-2, 3)
-            else:
-                improvement = np.random.randint(-5, 2)
-        elif cat == 'physical':
-            if age < 26:
-                improvement = np.random.randint(-1, 6)
-            elif age < 30:
-                improvement = np.random.randint(-2, 3)
-            else:
-                improvement = np.random.randint(-5, 2)
-        else:
+        # règles d'amélioration selon catégorie et âge : croissance jusqu'à un âge, plateau, puis déclin qui s'accélère avec l'âge
+        if cat not in GROWTH_UNTIL:
             continue
-
+        if age < GROWTH_UNTIL[cat]:
+            improvement = np.random.randint(-1, 6)
+        else:
+            improvement = _stochastic_round(decline_mean(cat, age) + np.random.uniform(-1.5, 1.5))
+        if focus:
+            gain, shield = _focus_effect(focus, cat)
+            if improvement > 0:
+                improvement = _stochastic_round(improvement * gain)
+            elif improvement < 0:
+                improvement = -_stochastic_round(-improvement * shield)
         if improvement > 0 and multiplier != 1:
             improvement = _stochastic_round(improvement * multiplier)
         actual_value = actual_value + min(diff, improvement)
@@ -148,7 +178,9 @@ def normalize_league(ratings, potentials, attributes, weights_df, signed_ids):
     return ratings, pot.reset_index(drop=True)
 
 
-def main():
+def main(focus=None):
+    """`focus` : {player_id: catégorie} choisie par l'utilisateur pour ses joueurs (voir Game/dev_focus.py)."""
+    focus = focus or {}
     # chargements uniques
     attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")
     weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
@@ -172,7 +204,7 @@ def main():
             print(f"⚠️ Pas de potentiel pour {pid} ({player['name']}), progression ignorée")
             updated_players.append(player)
             continue
-        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'])
+        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'], focus=focus.get(pid, 'auto'))
         player = recalculate_grade(player, weights_df)
         updated_players.append(player)
 

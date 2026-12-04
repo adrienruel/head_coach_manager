@@ -76,13 +76,17 @@ def view(save, position=None, query=None):
     position = position if position in SCOUT_POSITIONS else "QB"
     board = pd.read_csv("Draft/draftboards.csv", index_col=0) if os.path.exists("Draft/draftboards.csv") else None
     mine = board[board["Team"] == save["team"]].drop_duplicates("player_id").set_index("player_id") if board is not None else None
+    from Game import prospect_view                                   # palier de connaissance : lettres tant que le prospect est peu scouté
+    assessed = prospect_view._assess(save, mine) if mine is not None and len(mine) else {}
 
     def row(r):
         pid = r["player_id"]
         f = user_scouting.factor_of(r["position"], pid, pos_reps, ply_reps)
         est = None
-        if mine is not None and pid in mine.index:
-            est = {"grade": round(float(mine.loc[pid, "Grade"]), 1), "potential": round(float(mine.loc[pid, "Potential Grade"]), 1)}
+        k = assessed.get(pid)
+        if k:
+            est = {"tier": k["tier"], "known": k["known"], "letter": k["letter"], "pot_letter": k["pot_letter"],
+                   "grade": k["shown"]["grade"] if k["shown"] else None, "potential": k["shown"]["potential"] if k["shown"] else None}
         return {**r, "scouted": pid in players, "player_reps": ply_reps.get(str(pid), 0), "precision": round(1.0 / f, 2), "estimate": est}
 
     leaders = [row(r) for r in college_season.leaders(position, 15)]
@@ -119,6 +123,8 @@ def assign(save, positions, players):
     user_scouting.set_pending(save["team"], positions, players)
     import Draft.draftboard as draftboard
     draftboard.refresh_team(save["team"])
+    from Game import prospect_view
+    prospect_view.record_reveals(save)                    # palier 5 atteint : vous apprenez (à peu près) son caractère
     return view(save)
 
 

@@ -68,6 +68,24 @@ def team_free_agents_eval(team):
     return free_agents_team_eval
 
 
+def _character_filter(team, players_id):
+    """Fonction qui retire d'une liste d'agents libres ceux dont le caractère (connu de cette équipe) dépasse le seuil de refus de son GM."""
+    try:
+        from Game import conduct
+        from Game.core import load_save
+        view = conduct.CharacterView(load_save()["year"], [team])
+    except Exception:  # noqa: BLE001 - sans partie en cours (tests, génération initiale) : aucun filtre
+        return lambda df: df
+    ids = players_id.drop_duplicates("name").set_index("name")["player_id"]
+
+    def keep(df):
+        if df.empty:
+            return df
+        ok = df[[view.penalty(team, ids.get(n)) < conduct.RESIGN_REFUSAL for n in df["Player"]]]
+        return ok if not ok.empty else df
+    return keep
+
+
 def fill_roster(team):
     roster_minimum = pandas.read_csv("Rosters/roster_minimum.csv", sep=";")
     full_roster = pandas.read_csv("Rosters/full_roster.csv")
@@ -77,6 +95,7 @@ def fill_roster(team):
     teams = pandas.read_csv("Teams/team_info.csv", sep=";")
     teams['index'] = teams.index
     team_roster = full_roster[full_roster['Team'] == team]
+    char = _character_filter(team, players_id)
 
     for pos in roster_minimum.position:
         minimum_value = roster_minimum.loc[roster_minimum['position'] == pos, 'minimum'].values[0]
@@ -86,6 +105,7 @@ def fill_roster(team):
             while new_team_number < minimum_value:
                 fas = team_free_agents_eval(team)
                 fas_position = fas[fas['Position'] == pos]
+                fas_position = char(fas_position)                   # les joueurs à problèmes connus sont écartés (selon le GM), sauf s'il n'y a pas d'autre choix
                 fas_position = fas_position.sort_values('Final Grade', ascending=False)
                 top_fa = fas_position.head(1)['Player'].values[0]
 

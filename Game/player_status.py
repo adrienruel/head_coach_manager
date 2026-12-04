@@ -15,7 +15,7 @@ import pandas as pd
 from Game import economy
 
 STATUS_PATH = "Players/player_status.csv"
-COLUMNS = ["player_id", "production", "games", "injured_weeks", "injury_total", "refuses_extension", "ask_prev"]
+COLUMNS = ["player_id", "production", "games", "injured_weeks", "injury_total", "refuses_extension", "ask_prev", "wear"]
 
 OFFENSE = {"QB", "RB", "WR", "TE", "OL"}
 DEFENSE = {"DL", "LB", "CB", "S"}
@@ -32,16 +32,29 @@ PRODUCTION_NOISE = 9.0
 REFUSAL_BASE = 0.30
 PERSUASION_PREMIUM = 1.30          # un joueur qui refuse accepte quand même s'il reçoit 130 % de son prix
 
+# --- usure (wear & tear) : la charge de jeu s'accumule semaine après semaine ; le repos, la semaine de bye et le staff médical la font baisser
+WEAR_LOAD = {"QB": 4.0, "RB": 10.0, "WR": 7.0, "TE": 7.0, "OL": 7.0, "DL": 9.0, "LB": 8.0, "CB": 8.0, "S": 7.0, "K": 1.0, "P": 1.0}   # usure ajoutée par un match de titulaire
+WEAR_BENCH = 0.3                   # un remplaçant s'use bien moins
+WEAR_RECOVERY = 0.85               # part de l'usure conservée d'une semaine à l'autre (staff médical / plan « récupération » : recovery < 1 = l'usure retombe plus vite)
+WEAR_BYE_RECOVERY = 0.55           # semaine de repos ou blessé : l'usure fond
+WEAR_AGE_START, WEAR_AGE_SLOPE = 26, 0.05      # après 26 ans, +5 % de charge par an
+WEAR_OFFSEASON_KEEP = 0.15         # il en reste 15 % après l'intersaison
+WEAR_INJURY = 0.0030               # blessure d'usure par semaine pour un titulaire à 50 d'usure (croît au carré)
+WEAR_MAX = 100.0
+
+
 
 def empty_status():
     return pd.DataFrame({"player_id": pd.Series(dtype=str), "production": pd.Series(dtype=float), "games": pd.Series(dtype=int),
                          "injured_weeks": pd.Series(dtype=int), "injury_total": pd.Series(dtype=int),
-                         "refuses_extension": pd.Series(dtype=bool), "ask_prev": pd.Series(dtype=float)})
+                         "refuses_extension": pd.Series(dtype=bool), "ask_prev": pd.Series(dtype=float), "wear": pd.Series(dtype=float)})
 
 
 def ensure(status, ratings, player_ids):
     """Ajoute une ligne neutre (ou héritée de la production universitaire) pour chaque joueur qui n'en a pas."""
     status = status.copy()
+    if "wear" not in status.columns:
+        status["wear"] = 0.0
     known = set(status["player_id"])
     missing = [p for p in player_ids if p not in known]
     if not missing:
@@ -53,7 +66,7 @@ def ensure(status, ratings, player_ids):
         c = college.get(pid)
         prior = 50.0 if c is None or pd.isna(c) else 50.0 + 0.3 * (float(c) - 50.0)
         rows.append({"player_id": pid, "production": prior, "games": 0, "injured_weeks": 0, "injury_total": 0,
-                     "refuses_extension": False, "ask_prev": np.nan})
+                     "refuses_extension": False, "ask_prev": np.nan, "wear": 0.0})
     return pd.concat([status, pd.DataFrame(rows)], ignore_index=True)
 
 
@@ -66,7 +79,10 @@ def new_season(status):
     status["injury_total"] = 0
     status["refuses_extension"] = False
     status["ask_prev"] = np.nan
-    return status
+    if "wear" in status.columns:
+        status["wear"] = status["wear"].fillna(0.0) * WEAR_OFFSEASON_KEEP
+    from Game import body
+    return body.offseason(status)
 
 
 def draw_refusals(status, players, rng):
@@ -145,18 +161,32 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
     injured = status["injured_weeks"].fillna(0).to_numpy(dtype=np.int64).copy()
     injury_total = status["injury_total"].fillna(0).to_numpy(dtype=np.int64).copy()
     durabilities = players["durability"].tolist() if "durability" in players.columns else [75] * len(players)
+    ages = players["age"].tolist() if "age" in players.columns else [26] * len(players)
+    if "wear" not in status.columns:
+        status["wear"] = 0.0
+    wear = status["wear"].fillna(0.0).to_numpy(dtype=float).copy()
+    from Game import body
+    status = body.ensure_columns(status)
+    damage = {p: status[c].to_numpy(dtype=float).copy() for p, c in body.COLUMNS.items()}        # séquelles par zone du corps
     from Game import coaching
     profiles = staff or {}
-    for pid, team, pos, grade, starter, durability in zip(players["player_id"], players["team"], players["position"], players["grade"],
-                                                         players["starter"], durabilities):
+    for pid, team, pos, grade, starter, durability, age in zip(players["player_id"], players["team"], players["position"], players["grade"],
+                                                              players["starter"], durabilities, ages):
         i = position_of.get(pid)
         if i is None:
             continue
         if injured[i] > 0:                                 # absent cette semaine : il guérit, aucune production
             injured[i] -= 1
+            wear[i] *= WEAR_BYE_RECOVERY
             continue
         if team not in contexts:                           # semaine de repos
+            wear[i] *= WEAR_BYE_RECOVERY
             continue
+        recovery = float(profiles.get(team, {}).get("recovery", 1.0) or 1.0)
+        dmg_row = {p: damage[p][i] for p in body.PARTS}
+        frag = body.fragility_excess(body.ratings_of(pid, durability, dmg_row)) if any(v > 0 for v in dmg_row.values()) else 0.0
+        load = WEAR_LOAD.get(pos, 6.0) * (1.0 if starter else WEAR_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, int(age) - WEAR_AGE_START))
+        wear[i] = min(WEAR_MAX, wear[i] * WEAR_RECOVERY ** (1.0 / max(0.5, recovery)) + load)
         off_z, def_z = contexts[team]
         ctx = off_z if pos in OFFENSE else (def_z if pos in DEFENSE else 0.0)
         z = 0.0
@@ -183,13 +213,24 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
                 cause = "training" if weeks else "match"
         else:
             weeks = injury_weeks(pos, durability, bool(starter), rng, profile.get("injury_risk", 1.0))
+        if not weeks and starter and rng.random() < WEAR_INJURY * ((wear[i] / 50.0) ** 2 + 6.0 * frag) * (1.6 - float(durability) / 100.0) * float(profile.get("injury_risk", 1.0)):
+            weeks, cause = min(injury_severity(rng), 8), "wear"           # blessure d'usure : un joueur épuisé se blesse plus facilement
+        part, complication = None, False
+        if weeks:                                           # zone du corps touchée, séquelles et éventuelles complications (Game/body.py)
+            dmg_row = {p: damage[p][i] for p in body.PARTS}
+            part, weeks, complication = body.injure(pid, pos, durability, weeks, dmg_row, rng)
+            for p_ in body.PARTS:
+                damage[p_][i] = dmg_row[p_]
         if staff and weeks and weeks < SEASON_ENDING_WEEKS:
             weeks = coaching.injury_duration(staff.get(team), weeks)
         if weeks:
             injured[i] = weeks
             injury_total[i] = weeks
-            injuries.append({"player_id": pid, "weeks": int(weeks), "cause": cause})
+            injuries.append({"player_id": pid, "weeks": int(weeks), "cause": cause, "part": part, "complication": complication})
     status["production"], status["games"] = production, games
+    status["wear"] = wear
+    for p_, c_ in body.COLUMNS.items():
+        status[c_] = damage[p_]
     status["injured_weeks"], status["injury_total"] = injured, injury_total
     return status.reset_index(), injuries
 

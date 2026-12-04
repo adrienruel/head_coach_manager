@@ -1,23 +1,49 @@
 ROAD MAP
 ========
 
-BUGS et PRIOS (signalés, à corriger en priorité)
-(aucune)
+BUGS et PRIOS : tout est fait (voir « FAIT » plus bas)
 
+FAIT : team chemistry, capitaines et moral (Game/chemistry.py, onglet Vestiaire) : moral par joueur (résultats, forme, capitaines, troublemakers,
+perte d'un joueur important sur blessure, team building au choix en semaine de jeu, sensibilité cachée), cohésion d'équipe (±1 point en match),
+capitaines (3, choisis ou auto, leadership caché), momentum en match (touchdowns / turnovers, amorti par le leadership).
+FAIT aussi : santé par zone du corps (tête, torse, bras, jambes, genoux ; Game/body.py, rares complications), focus d'intersaison pour tous
+(auto par défaut / physique / technique / mental / équilibré, colonne Focus de l'effectif).
+FAIT aussi (vestiaire) : tags de moral (effectif, fiche), discours de mi-temps en live (calme / motivant / dur), conflits entre joueurs, demandes de temps de jeu (promesse / refus) dans l'onglet Team Chemistry, momentum affiché en match.
+FAIT aussi : les demandes de temps de jeu se calculent sur la part d'actions jouées (titulaire ou remplaçant, selon ce qu'attend son niveau) ; le moral pèse sur les prolongations (aigri : refuse de prolonger, heureux : rouvre la discussion) ; coaches meeting découpé en onglets (revue, focus, sheet, scouting universitaire, team building).
+
+APRES tout ça ==> Health Check
 ---------------------------------------
-
+Refonte interface
+Interface plus joli et meilleur UX, et qui ressemble à un jeu video
+Voir les jeux qu'on va appeler avant de les lancer
+Plus d'onglet car certaines pages trop longues
+  FAIT : interface découpée (Game/ui/css + Game/ui/js), menu latéral groupé, thème sombre, en-tête compact + bouton « Suivant »,
+  besoins par poste limités aux écrans d'effectif / marché, page Saison en sous-onglets, « Mon playbook » (schémas des 25 jeux,
+  Game/playbook_view.py).
+  FAIT aussi : bouton SUIVANT (étape suivante en dessous, le dimanche il lance le match en direct), prolongations dans l'onglet
+  Re-signatures en saison, Échanges en 3 sections (Trading block / Offers / Propose a trade) avec alerte et pastille d'offre reçue.
+  FAIT aussi : notes en couleur (vert foncé > 90, rouge vers 65), onglet Draft Prospects (suivi des prospects, lettre A+ à D tant qu'un
+  prospect n'est pas scouté, notes chiffrées dès qu'une séance vise lui ou son poste ; Game/prospect_view.py).
+  FAIT aussi : scouting par paliers 1-5 (note globale, potentiel global, 1re estimation, affinage, attributs cachés), dossier universitaire
+  (blessures = parfois malchance, incidents), tag troublemaker Minor / Moderate / Major (Game/conduct.py : incidents hebdo, amendes, suspensions
+  qui sortent le joueur du match, nouvelles de l'équipe, dossier disciplinaire dans la fiche).
+  Troublemaker : niveau CACHÉ (joueur et IA), connu seulement par scouting palier 5, suspension passée ou alerte aléatoire
+  (Players/character_known.csv) ; tags Minor / Moderate / Major sur les blessures et incidents des prospects, semaine par semaine ;
+  malus d'évaluation à la draft selon la philosophie du GM (character_tolerance : Trouble_Averse / Neutral / Troublemaker_Risk_Taker).
+  Le malus de caractère (philosophie du GM) vaut aussi pour les re-signatures, prolongations IA, free agency / roster fill et échanges
+  (Game/conduct.CharacterView : public + enquête de moralité ~30 %), et un gros incident peut faire couper le joueur (release_after_incidents).
+  FAIT aussi : l'IA qui coupe un joueur après un incident signe un remplaçant au même poste (Game/season._ai_replace_cuts) et le roster fill
+  écarte les agents libres à problèmes connus ; consistency existe déjà (attribut caché, FootballEngine/knowledge.py, lu au palier 5 du scouting) ;
+  déclin d'âge progressif (plateau puis accélération, Players/players_progression.decline_mean) ; focus d'intersaison physique / technique / mental
+  pour 6 joueurs max (Game/dev_focus.py, bouton dans la fiche joueur) ; usure wear & tear (Game/player_status : s'accumule avec les matchs, retombe
+  au repos / avec le physio, +risque de blessure, -points en match, colonne Usure de l'effectif) ; elusiveness renommé agility (attribut physique,
+  Game/attribute_migration.py migre aussi les presets restaurés).
+  À FAIRE (conduite) : en mode GM, vous seul décidez de couper un de vos joueurs (pas de suggestion de l'IA).
+  RESTE : sous-onglets pour Staff / Draft / Scouting, schémas dans la play calling sheet et au choix en match,
+  cartes joueur plus « jeu vidéo », couleurs d'équipe.
 
 MATCH ENGINE (plus tard)
 voir le todo matchengine 
-
-
-
-Pour la refonte de la Gameweek :
-On avance Jour par jour. Lundi : Coaches meetings
-- Revue du dernier match
-- Scouting report de l'équipe adverse
-- Décisions : choix des focus stratégiques à bosser cette semaine (Inside runs ? To the right ? Man to Man ? Etc...)
-- Revue des résultats universitaires puis choix des joueurs à scouter (nombre suivant le niveau du scout, avec plus ou moins de précision : on peut scouter 20 joueurs ou 5 joueurs plus finement par exemple)
 
 
 RESTE À FAIRE
@@ -28,9 +54,11 @@ POUR PLUS TARD
 Samedi : revue de la semaine, conférence de presse, réunion d'équipe)
 Dimanche match
 
-
-
-
+Deeper and more Plays/Formations/Playbook
+OC / CD mode. Mode carrière : le joueur peut commencer coordinateur et recevoir des offres d'équipes et progresser dans la NFL. Peut négocier de plus en plus de responsabilité (pour aller jusqua GM + coach)
+Version Light du jeu pour ceux qui ne veulent pas se prendre la tete
+Custom Teams / League Structure
+Create a play / create a playbook
 - Corrigé : preset de scénario périmé détecté et reconstruit (Game/scenarios.BUILD_VERSION ; cause du QB blessé qui ne
   démarrait pas en semaine 3), pick n°1 pour Reconstruction, K/P fortement dévalués au tableau de draft, tableau de draft
   complet (600), agents libres signables en saison (effectif 53), potentiel perçu jamais sous le niveau.

@@ -17,7 +17,7 @@ REF = {
     "OL": {"size": (72.8, 15.4), "speed": (49.6, 12.3), "awareness": (62.5, 18.3), "learning": (57.5, 19.8), "pass_block_footwork": (63.1, 17.5), "run_block_strength": (66.6, 15.9)},
     "DL": {"size": (73.5, 14.4), "speed": (62.4, 13.1), "strength": (73.4, 14.6), "pass_rush_technique": (68.6, 14.8), "block_shedding": (64.0, 15.6)},
     "LB": {"size": (71.4, 12.6), "speed": (74.0, 10.3), "tackle": (75.9, 13.9), "pass_rush_technique": (68.6, 14.3), "awareness": (62.9, 16.8)},
-    "RB": {"size": (72.5, 14.1), "speed": (78.0, 10.2), "trucking": (60.6, 15.2), "elusiveness": (65.9, 17.0), "run_block_strength": (45.9, 18.7), "run_block_footwork": (45.6, 19.8), "catching": (61.2, 16.0)},
+    "RB": {"size": (72.5, 14.1), "speed": (78.0, 10.2), "trucking": (60.6, 15.2), "agility": (65.9, 17.0), "run_block_strength": (45.9, 18.7), "run_block_footwork": (45.6, 19.8), "catching": (61.2, 16.0)},
 }
 CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 1.0, -0.31, -0.02, 0.54, 3.24
 ROLE_TOLERANCE_SD = 0.7       # écarts-types de note (de l'effectif du poste) qu'on accepte de perdre pour mettre un joueur à son rôle
@@ -76,7 +76,7 @@ def classify(df: pd.DataFrame) -> pd.Series:
     if m.any():
         d = df[m]
         fb = (_z(d, "RB", "size") + _z(d, "RB", "trucking") + _z(d, "RB", "run_block_strength") + 0.7 * _z(d, "RB", "run_block_footwork")
-              - 1.2 * _z(d, "RB", "speed") - _z(d, "RB", "elusiveness") - 0.5 * _z(d, "RB", "catching"))
+              - 1.2 * _z(d, "RB", "speed") - _z(d, "RB", "agility") - 0.5 * _z(d, "RB", "catching"))
         forced = d["type"].eq("Fullback") if "type" in d.columns else pd.Series(False, index=d.index)
         out[m] = ["FB" if (v >= FB_THRESHOLD or f) else "RB" for v, f in zip(fb, forced)]
     return out

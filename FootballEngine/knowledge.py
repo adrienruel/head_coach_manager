@@ -57,6 +57,104 @@ def load_mastery(path: str = MASTERY_PATH) -> Dict[str, Dict[str, float]]:
     return out
 
 
+STATUS_PATH = "Players/player_status.csv"
+
+
+def load_wear(path: str = STATUS_PATH) -> Dict[str, float]:
+    """Usure accumulée (0-100, voir Game/player_status.py) de chaque joueur : elle retire quelques points d'attributs en match."""
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path, dtype={"player_id": str})
+    if "wear" not in df.columns:
+        return {}
+    return {p: float(w) for p, w in zip(df["player_id"], df["wear"].fillna(0.0)) if w > 0}
+
+
+def wear_penalty(wear: float) -> float:
+    """Points d'attributs perdus à cause de l'usure : rien sous 35, jusqu'à 2,5 à 100."""
+    return max(0.0, min(1.0, (float(wear) - 35.0) / 65.0)) * 2.5
+
+
+# --- santé par partie du corps (voir Game/body.py) : note de chaque zone = base propre au joueur - séquelles accumulées
+BODY_PARTS = ("head", "torso", "arms", "legs", "knees")
+BODY_COLUMNS = {part: f"bd_{part}" for part in BODY_PARTS}
+
+
+def body_baseline(player_id: str, durability: float, part: str) -> float:
+    """Solidité d'origine d'une zone du corps (stable, propre au joueur) : autour de sa durabilité, avec des zones plus fragiles que d'autres."""
+    h = int(hashlib.sha1(f"body-{player_id}-{part}".encode()).hexdigest()[:12], 16)
+    return max(35.0, min(99.0, float(durability) + random.Random(h).gauss(0.0, 9.0)))
+
+
+def body_ratings(player_id: str, durability: float, damage: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+    damage = damage or {}
+    return {part: max(5.0, body_baseline(player_id, durability, part) - float(damage.get(part, 0.0))) for part in BODY_PARTS}
+
+
+def fragility(ratings: Dict[str, float]) -> float:
+    """Multiplicateur du risque de blessure : 1 si toutes les zones sont saines (>= 70), jusqu'à ~2,5 pour une zone en ruine."""
+    return 1.0 + 1.5 * max(0.0, (70.0 - min(ratings.values())) / 70.0 * 1.6)
+
+
+def body_penalty(ratings: Dict[str, float]) -> float:
+    """Points d'attributs perdus en match : jambes et genoux abîmés (sous 60) ralentissent le joueur."""
+    return 0.05 * max(0.0, 60.0 - min(ratings["legs"], ratings["knees"]))
+
+
+def load_body(path: str = STATUS_PATH) -> Dict[str, Dict[str, float]]:
+    """Séquelles par zone {player_id: {zone: points}} des joueurs qui en ont."""
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path, dtype={"player_id": str})
+    cols = {part: c for part, c in BODY_COLUMNS.items() if c in df.columns}
+    if not cols:
+        return {}
+    out = {}
+    for row in df[["player_id", *cols.values()]].fillna(0.0).itertuples(index=False):
+        dmg = {part: float(v) for part, v in zip(cols, row[1:]) if v > 0}
+        if dmg:
+            out[row[0]] = dmg
+    return out
+
+
+# --- vestiaire : leadership, sensibilité du moral, moral (voir Game/chemistry.py)
+CHEMISTRY_PATH = "Teams/team_chemistry.csv"
+MORALE_NEUTRAL = 60.0
+MORALE_SLOPE = 1.0 / 40.0          # points d'attributs par point de moral (±1 pour 60 ± 40)
+CHEM_SLOPE = 1.0 / 40.0            # idem pour la cohésion de l'équipe (55 = neutre)
+CHEM_NEUTRAL = 55.0
+MOMENTUM_SCALE = 1.6               # points d'attributs pour un momentum de +1 (joueur de sensibilité 50)
+
+
+def leadership(player_id: str, exp: float = 0.0) -> float:
+    """Leadership (caché, 5-99) : un trait stable + l'expérience (un vétéran porte plus facilement le vestiaire)."""
+    h = int(hashlib.sha1(f"leader-{player_id}".encode()).hexdigest()[:12], 16)
+    return round(max(5.0, min(99.0, random.Random(h).gauss(46.0, 16.0) + 1.8 * min(max(exp, 0.0), 10.0))), 1)
+
+
+def sensitivity(player_id: str) -> float:
+    """Sensibilité du moral (caché, 10-95) : propension du moral à bouger (résultats, momentum, ambiance). 50 = moyenne."""
+    h = int(hashlib.sha1(f"sens-{player_id}".encode()).hexdigest()[:12], 16)
+    return round(max(10.0, min(95.0, random.Random(h).gauss(50.0, 20.0))), 1)
+
+
+def load_morale(path: str = STATUS_PATH) -> Dict[str, float]:
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path, dtype={"player_id": str})
+    if "morale" not in df.columns:
+        return {}
+    return {p: float(m) for p, m in zip(df["player_id"], df["morale"]) if not pd.isna(m)}
+
+
+def load_team_chemistry(path: str = CHEMISTRY_PATH) -> Dict[str, Tuple[float, float]]:
+    """{équipe: (cohésion 0-100, leadership des capitaines 0-100)}."""
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path)
+    return {t: (float(c), float(l)) for t, c, l in zip(df["Team"], df["chemistry"], df["lead"])}
+
+
 # --- attributs cachés
 CLUTCH_SLOPE = 0.06           # points par point de clutch au-dessus / en dessous de 50 (environ ±3)
 FORM_SD_MIN, FORM_SD_SPAN = 0.5, 5.0       # écart type de la forme du jour : 0,5 (consistency 100) à 5,5 (consistency 0)

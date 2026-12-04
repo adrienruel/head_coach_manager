@@ -113,6 +113,8 @@ class LiveMatchFlow(unittest.TestCase):
                 lm.decide({"action": "call", "id": p["id"], "call": {"personnel": "4-3", "coverage": "cover_3", "blitz": "none", "tags": ["run", "inside"]}})
             elif p["kind"] == "fourth":
                 lm.decide({"action": "call", "id": p["id"], "choice": "punt"})
+            elif p["kind"] == "halftime":
+                lm.decide({"action": "call", "id": p["id"], "choice": "calm"})
             else:
                 lm.decide({"action": "call", "id": p["id"], "choice": False})
         self.assertTrue(lm.finished and lm.error is None, lm.error)
