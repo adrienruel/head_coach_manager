@@ -10,7 +10,8 @@ async function vResign(){
     ${table([{h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
       {h:"Note",k:"delta_grade",num:1,f:r=>`${gr(r.grade_before)} → <b>${gr(r.grade_after)}</b> ${arrow(r.delta_grade)}`},
       {h:"Potentiel",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],pg.players.slice(0,25),"prog")}</div>`:"";
-  $("#main").innerHTML=progCard+`<div class="card"><div class="row"><h2 style="margin:0">Joueurs en fin de contrat (${rows.length})</h2>
+  await calLoad();
+  $("#main").innerHTML=calStrip()+progCard+`<div class="card"><div class="row"><h2 style="margin:0">Joueurs en fin de contrat (${rows.length})</h2>
     <button class="btn primary" style="margin-left:auto" onclick="finishResign()">Terminer les re-signatures →</button></div>
     <p class="muted">Les joueurs non re-signés partent sur le marché. Proposez au moins leur demande. Les autres équipes décident de leurs re-signatures à la fin de cette phase.</p></div>
     <div class="card">${table([
@@ -50,11 +51,13 @@ async function vFA(){
   const pos=cache.fapos||"", q=cache.faq||"";
   const d=await api(`/api/fa?pos=${pos}&q=${encodeURIComponent(q)}`), rows=d.players;
   const last=d.last;
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">${inSeason?"Agents libres (en saison, effectif limité à 53)":fill?"Roster fill — agents libres restants":`Free agency — ${d.over?"période terminée":`semaine ${d.week}/${d.weeks}`}`}</h2>
+  await calLoad();
+  const calCur=!fill?calCurrent():null;
+  $("#main").innerHTML=(!fill?calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 style="margin:0">${inSeason?"Agents libres (en saison, effectif limité à 53)":fill?"Roster fill — agents libres restants":`Free agency — ${d.over?"période terminée":`semaine ${d.week}/${d.weeks}`}`}</h2>
     <select onchange="cache.fapos=this.value;vFA()"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===pos?"selected":""}>${p}</option>`).join("")}</select>
     <input placeholder="Rechercher un nom" value="${esc(q)}" onkeydown="if(event.key==='Enter'){cache.faq=this.value;vFA()}">
     <span style="margin-left:auto" class="row">
-      ${d.over?"":`<button class="btn primary" onclick="faNextWeek()">Semaine suivante →</button><button class="btn" onclick="faToEnd()">Simuler jusqu'à la fin</button>`}
+      ${d.over||fill?"":`<button class="btn primary" onclick="calNext()">${calCur?"Suivant : "+esc(calCur.label)+" ▶":"Semaine suivante →"}</button><button class="btn" onclick="faToEnd()" title="Joue le calendrier restant jusqu'à la draft">Tout simuler jusqu'à la draft</button>`}
       ${fill&&!inSeason?`<button class="btn" onclick="fillRound()" title="Chaque équipe IA signe au plus un joueur">Tour des équipes IA</button><button class="btn" onclick="go('roster')">Effectif</button><button class="btn primary" onclick="go('season')">Passer à la saison →</button>`:`<button class="btn ${d.over?"primary":""}" onclick="finishFA()">Terminer → draft</button>`}</span></div>
     ${fill?`<p class="muted"><b>Roster fill.</b> La draft est finie : complétez votre effectif comme vous voulez. Les agents libres restants se signent directement à leur prix (aucune enchère) : à chacune de vos signatures, chaque équipe IA peut aussi en signer un. Il faut 53 joueurs maximum au coup d'envoi, au moins le minimum à chaque poste et une masse salariale sous le plafond ; les équipes IA complètent le leur au début de la saison.</p>`:""}
     <p class="muted">Chaque joueur réclame un prix minimum, souvent au-dessus de sa valeur. Placez une <b>offre maximale</b> : à la fin de la semaine il signe avec la plus haute offre qui atteint son minimum, et le gagnant paie le minimum ou la 2e offre + 2 % (jamais plus que son maximum). Aucune signature n'est immédiate : vous saurez en fin de semaine si le joueur a signé chez vous ou ailleurs. Si personne n'atteint son prix, il baisse ses prétentions pour la semaine suivante. « Signer » conclut tout de suite au prix demandé.</p>
@@ -89,12 +92,9 @@ async function signFA(id){
 }
 async function fillRound(){try{const r=await api("/api/fa_fill",{});toast(r.ai_signed+" signature(s) des équipes IA");cache={};vFA()}catch(e){toast(e.message,true)}}
 async function faNextWeek(){try{await api("/api/fa_week",{});cache={};await refreshOverview()}catch(e){toast(e.message,true)}}
-async function faToEnd(){
-  if(!confirm("Jouer toutes les semaines restantes ? Vos offres en cours ne seront prises en compte que pour la semaine actuelle."))return;
-  try{for(let i=0;i<20;i++){const d=await api("/api/fa?limit=1");if(d.over)break;await api("/api/fa_week",{})}cache={};await refreshOverview()}catch(e){toast(e.message,true)}
-}
+async function faToEnd(){finishFA()}
 async function finishFA(){
-  if(!confirm("Terminer la free agency ? Les semaines restantes sont jouées, puis la draft est préparée (1 à 2 minutes)."))return;
+  if(!confirm("Jouer tout le calendrier restant (scouting et semaines de free agency) puis préparer la draft (1 à 2 minutes) ? Vos offres en cours ne comptent que pour la semaine actuelle."))return;
   startJob("/api/fa_finish",{});
 }
 
@@ -130,7 +130,7 @@ async function vDraft(){
 function renderDraft(d){
   const fp=cache.dpos||"";
   const live=S.phase==="draft"&&!d.finished;
-  let html=`<div class="card"><div class="row"><h2 style="margin:0">Draft ${S.year}</h2>
+  let html=`<div class="card"><div class="row"><h2 style="margin:0">${d.initial?"Draft initiale":"Draft"} ${S.year}</h2>${d.no_trades?` <span class="chip">sans échanges</span>`:""}
      <span class="muted">${d.made}/${d.total_picks} sélections · vos prochains picks : ${d.my_next_picks.join(", ")||"aucun"}</span>
      <span style="margin-left:auto" class="row">
        ${S.phase!=="draft"?`<span class="good">Draft terminée</span>`:d.finished?`<button class="btn primary" onclick="finishDraft()">Terminer la draft →</button>`:`<button class="btn" onclick="go('trade')">Échanges</button><button class="btn" onclick="draftSim('one')">+1 pick</button><button class="btn" onclick="draftSim('next_round')">Fin du tour</button><span class="row" style="gap:4px"><input id="simPick" class="small" type="number" min="1" placeholder="#"><button class="btn" onclick="simToPick()">Aller au pick</button></span><button class="btn" onclick="draftSim('mine')">Mon prochain pick</button><button class="btn" onclick="simRest()">Tout simuler</button>`}
@@ -144,7 +144,7 @@ function renderDraft(d){
       <label class="muted">Vitesse <select onchange="setSpeed(this.value)">${[[60,"Réaliste (1 min = 1 min)"],[6,"Lente (1 min = 6 s)"],[3,"Normale (1 min = 3 s)"],[1,"Rapide (1 min = 1 s)"],[0.4,"Très rapide"]].map(([v,l])=>`<option value="${v}" ${Number(d.speed)===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
       <p class="muted" style="margin:6px 0 0">Les durées sont celles de la NFL (10 min au tour 1). Entre 2 et 5 min, les équipes peuvent accepter un échange. Si votre temps expire, le staff choisit à votre place.</p>`;
   }
-  if(d.current_pick&&!d.current_pick.mine&&live) html+=`<p><button class="btn primary" onclick="tradeForClock('${esc(d.current_pick.team)}')">Proposer un échange aux ${esc(d.current_pick.team)} pour le pick #${d.current_pick.pick} (à l'horloge)</button></p>`;
+  if(d.current_pick&&!d.current_pick.mine&&live&&!d.no_trades) html+=`<p><button class="btn primary" onclick="tradeForClock('${esc(d.current_pick.team)}')">Proposer un échange aux ${esc(d.current_pick.team)} pour le pick #${d.current_pick.pick} (à l'horloge)</button></p>`;
   if(d.current_pick&&d.current_pick.mine&&live) html+=`<p><b class="good">À vous de choisir.</b> <button class="btn" onclick="draftAuto()">Laisser le staff choisir</button></p>`;
   html+=`</div>`;
   if(d.offer){

@@ -27,8 +27,9 @@ class DraftSession:
         self.clock = clock
         self.save = save
         self.persist_save = persist
-        self.allow_trades = True                      # False : aucune équipe IA n'échange de picks
         self.draft = save["draft"]
+        self.initial = bool(self.draft.get("initial"))               # draft initiale (Game/initial_league.py) : 53 tours, contrats de barème, chrono court
+        self.allow_trades = not self.draft.get("no_trades")           # False : aucune équipe n'échange de picks
         self.teams = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
         order = pd.read_csv("Draft/draft_order.csv")
         self.order = order[["Teams", "Round", "Pick"]].reset_index(drop=True)
@@ -176,6 +177,13 @@ class DraftSession:
         if not self._batching:
             self._flush()
 
+    def _initial_ask(self):
+        """Draft initiale : chaque joueur signe à 80 % de son salaire de marché (calculé une fois) : les premiers choisis restent sous le plafond."""
+        if getattr(self, "_ask_cache", None) is None:
+            from Game.core import market
+            self._ask_cache = {k: int(0.8 * v) for k, v in market(self.save, pd.read_csv("Players/all_players_ratings.csv")).items()}
+        return self._ask_cache
+
     # --- sélections
     def make_pick(self, player_id, auto=False):
         row = self.order.iloc[self.current]
@@ -186,7 +194,8 @@ class DraftSession:
                            "position": info["position"], "auto": bool(auto)})
         self.board = self.board[self.board["player_id"] != player_id]
         self._penalize(team, info["position"], rnd)
-        self._new_contracts.append((ti, player_id, economy.ROOKIE_YEARS, economy.rookie_salary(pick, self.year)))
+        years = 1 + zlib.crc32(str(player_id).encode()) % 4 if self.initial else economy.ROOKIE_YEARS
+        self._new_contracts.append((ti, player_id, years, self._initial_ask().get(player_id, economy.rookie_salary(pick, self.year)) if self.initial else economy.rookie_salary(pick, self.year)))
         self.capital = self.trading.consume_pick(self.capital, pick, self.year)
         if self.draft.get("offer") or self.draft.get("proposal"):
             self._note_answer(False)                    # offre ignorée = refus : on se fait plus discret
@@ -256,7 +265,7 @@ class DraftSession:
             return c
         user_turn = row["Teams"] == self.save["team"]
         c = {"selection": sel, "elapsed": 0.0, "fired": [],
-             "events": self.clock.schedule(self._rng(), int(row["Round"]), user_turn, self._prompts()["declines"])}
+             "events": self.clock.schedule(self._rng(), int(row["Round"]), user_turn, self._prompts()["declines"], limit=1.5 if self.initial else None)}
         self.draft["clock"] = c
         return c
 
@@ -282,7 +291,7 @@ class DraftSession:
         owner, sel, rnd = row["Teams"], int(row["Pick"]), int(row["Round"])
         c = self.draft["clock"]
         pending = bool(self.draft.get("offer") or self.draft.get("proposal"))
-        if name == "proposal" and owner != user:
+        if name == "proposal" and owner != user and self.allow_trades:
             if self.draft.get("proposal_declined") == sel or \
                     not self.clock.prompt_allowed(self._prompts(), self.current, "proposal", pending):
                 return

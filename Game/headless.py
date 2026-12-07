@@ -62,6 +62,24 @@ def play_offseason(year, progress=print):
     return save
 
 
+def play_initial_draft(year, progress=print, preset="ready"):
+    """
+    Départ « Draft initiale » (Game/initial_league.py) sans équipe humaine : on restaure la ligue du preset, on vide les effectifs, puis les 32 équipes
+    se partagent les joueurs en 53 tours sans échanges. La saison de `year` peut ensuite commencer (play_season).
+    """
+    from Game import initial_league, presets
+    with core.use_save_path(HEADLESS_SAVE):
+        tmpl = presets.restore(preset)
+        save = {**tmpl, "phase": "resign", "team": None, "team_index": -1, "year": year, "cap": core.salary_cap(year), "draft": None, "log": []}
+        core.write_save(save)
+        progress(f"{year} : draft initiale")
+        initial_league.convert(save, progress)
+        draft_api.sim_draft_rest(save)
+        draft_api.finish_draft(save, progress)
+        core.write_save({**save, "phase": "preseason"})
+    return save
+
+
 def play_season(year, progress=print):
     """Saison régulière (17 matchs, 18 semaines) et playoffs de `year`, avec forme, blessures et prolongations IA."""
     with core.use_save_path(HEADLESS_SAVE):

@@ -36,7 +36,7 @@ def _num(row, col, default=None):
 
 
 def _label(value, scale):
-    return next(name for lo, name in scale if value >= lo)
+    return next((name for lo, name in scale if value >= lo), scale[-1][1])      # sous le dernier seuil (bruit négatif) : le palier le plus bas
 
 
 def measurables(row):

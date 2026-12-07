@@ -1,65 +1,65 @@
 college,wins,losses,pf,pa,diff,rank
-Michigan,12,1,428,327,101,1
-Georgia,11,2,419,286,133,2
-USC,11,2,394,308,86,3
-Louisville,10,3,395,288,107,4
-Florida,10,3,357,257,100,5
-Kansas State,10,3,351,277,74,6
-Alabama,9,4,357,283,74,7
-Florida State,9,4,384,324,60,8
-Appalachian State,9,4,381,351,30,9
-Texas,8,5,386,302,84,10
-Wisconsin,8,5,387,312,75,11
-Minnesota,8,5,421,367,54,12
-Boise State,8,5,376,322,54,13
-Ohio State,8,5,368,332,36,14
-Arkansas,8,5,377,343,34,15
-LSU,8,5,350,322,28,16
-Notre Dame,8,5,359,336,23,17
-South Carolina,8,5,380,357,23,18
-Memphis,8,5,365,354,11,19
-Oregon,7,6,377,293,84,20
-NC State,7,6,360,319,41,21
-Oklahoma State,7,6,332,297,35,22
-Utah,7,6,333,312,21,23
-SMU,7,6,355,337,18,24
-Iowa,7,6,342,334,8,25
-Texas A&M,7,6,323,317,6,26
-Clemson,7,6,376,385,-9,27
-Houston,7,6,345,361,-16,28
-Stanford,7,6,327,358,-31,29
-Marshall,7,6,318,354,-36,30
-Fresno State,7,6,349,388,-39,31
-North Carolina,7,6,315,369,-54,32
-Ole Miss,6,7,331,306,25,33
-UCF,6,7,329,312,17,34
-Texas Tech,6,7,316,303,13,35
-Virginia Tech,6,7,333,322,11,36
-Washington,6,7,344,339,5,37
-Arizona State,6,7,308,307,1,38
-Cincinnati,6,7,362,377,-15,39
-Tulane,6,7,335,352,-17,40
-Miami,6,7,353,376,-23,41
-Auburn,6,7,341,379,-38,42
-Baylor,6,7,361,400,-39,43
-Kentucky,6,7,315,359,-44,44
-West Virginia,6,7,329,376,-47,45
-San Diego State,6,7,310,374,-64,46
-Michigan State,5,8,407,386,21,47
-Penn State,5,8,356,336,20,48
-UCLA,5,8,318,324,-6,49
-Vanderbilt,5,8,313,327,-14,50
-Pittsburgh,5,8,335,357,-22,51
-California,5,8,360,410,-50,52
-Toledo,5,8,297,357,-60,53
-Mississippi State,5,8,311,380,-69,54
-Oklahoma,4,9,363,398,-35,55
-Nebraska,4,9,282,340,-58,56
-Air Force,4,9,320,407,-87,57
-Troy,4,9,311,415,-104,58
-Missouri,3,10,363,404,-41,59
-Western Kentucky,3,10,299,387,-88,60
-Liberty,2,11,304,396,-92,61
-TCU,2,11,294,393,-99,62
-Colorado,2,11,284,386,-102,63
-Tennessee,2,11,317,431,-114,64
+Tulane,11,2,415,291,124,1
+Texas A&M,10,3,410,296,114,2
+Texas Tech,10,3,348,274,74,3
+West Virginia,10,3,347,304,43,4
+Oklahoma State,9,4,427,296,131,5
+Michigan State,9,4,403,328,75,6
+Texas,9,4,407,347,60,7
+Baylor,9,4,368,317,51,8
+Minnesota,9,4,375,349,26,9
+Kentucky,9,4,342,356,-14,10
+Kansas State,8,5,420,360,60,11
+Pittsburgh,8,5,388,340,48,12
+Nebraska,8,5,378,331,47,13
+Iowa,8,5,362,327,35,14
+California,8,5,337,302,35,15
+Notre Dame,8,5,373,341,32,16
+Florida State,8,5,364,335,29,17
+NC State,8,5,338,326,12,18
+Michigan,8,5,335,338,-3,19
+South Carolina,8,5,342,352,-10,20
+Wisconsin,7,6,390,320,70,21
+San Diego State,7,6,358,295,63,22
+Clemson,7,6,355,308,47,23
+Arkansas,7,6,358,335,23,24
+Ohio State,7,6,327,306,21,25
+Miami,7,6,344,325,19,26
+Missouri,7,6,340,337,3,27
+Tennessee,7,6,391,403,-12,28
+SMU,7,6,357,375,-18,29
+Boise State,7,6,316,341,-25,30
+Georgia,7,6,343,376,-33,31
+UCF,6,7,387,325,62,32
+USC,6,7,376,347,29,33
+UCLA,6,7,390,365,25,34
+Toledo,6,7,368,353,15,35
+Penn State,6,7,364,350,14,36
+Cincinnati,6,7,350,355,-5,37
+Oklahoma,6,7,301,309,-8,38
+Western Kentucky,6,7,299,307,-8,39
+Fresno State,6,7,342,351,-9,40
+North Carolina,6,7,353,364,-11,41
+Memphis,6,7,332,349,-17,42
+Arizona State,6,7,322,342,-20,43
+Appalachian State,6,7,344,374,-30,44
+Virginia Tech,6,7,310,349,-39,45
+Auburn,6,7,289,330,-41,46
+LSU,6,7,327,393,-66,47
+Florida,5,8,374,370,4,48
+Oregon,5,8,333,340,-7,49
+Houston,5,8,370,395,-25,50
+Colorado,5,8,363,395,-32,51
+Ole Miss,5,8,313,379,-66,52
+Marshall,5,8,319,436,-117,53
+Troy,4,9,317,365,-48,54
+Utah,4,9,350,399,-49,55
+Washington,4,9,313,369,-56,56
+Mississippi State,4,9,336,396,-60,57
+Air Force,4,9,301,364,-63,58
+Alabama,4,9,334,418,-84,59
+Vanderbilt,4,9,293,385,-92,60
+Stanford,3,10,322,406,-84,61
+TCU,3,10,293,391,-98,62
+Louisville,2,11,314,366,-52,63
+Liberty,2,11,317,406,-89,64

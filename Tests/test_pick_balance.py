@@ -19,6 +19,40 @@ class FakeContext:
         return [{"value": self.values[team]}]
 
 
+class Scarcity(unittest.TestCase):
+    @staticmethod
+    def capital(counts):
+        rows = []
+        for team, n in counts.items():
+            rows += [{"Team": team, "Owner": team, "Value": 10.0}] * n
+        return pd.DataFrame(rows)
+
+    def test_no_malus_for_a_team_with_enough_picks(self):
+        dc = self.capital({"A": 10, "B": 10, "C": 10})
+        self.assertEqual(T.scarcity_multiplier(dc, "A"), 1.0)
+        self.assertEqual(T.scarcity_multiplier(dc, "A", giving=1), 1.0)         # 9 sur une moyenne de 10 : encore confortable (seuil à 85,7 %)
+
+    def test_malus_grows_as_the_team_runs_out_of_picks_and_is_capped(self):
+        dc = self.capital({"A": 4, "B": 13, "C": 13})                             # moyenne 10 ; A est à 40 %
+        m = T.scarcity_multiplier(dc, "A")
+        self.assertGreater(m, 1.0)
+        self.assertGreater(T.scarcity_multiplier(dc, "A", giving=2), m)
+        self.assertLessEqual(T.scarcity_multiplier(dc, "A", giving=4), T.PICK_SCARCITY_CAP)
+
+
+class Glut(unittest.TestCase):
+    def test_hoarder_is_less_keen_on_more_picks(self):
+        dc = Scarcity.capital({"A": 30, "B": 10, "C": 10})                        # moyenne 16,7 ; A à 1,8x
+        self.assertEqual(T.glut_multiplier(dc, "B", receiving=2), 1.0)
+        self.assertGreater(T.glut_multiplier(dc, "A", receiving=3), 1.0)
+        self.assertLessEqual(T.glut_multiplier(dc, "A", receiving=40), T.PICK_HOARD_CAP)
+
+    def test_malus_grows_exponentially(self):
+        dc = Scarcity.capital({"A": 40, "B": 10, "C": 10})
+        a, b = T.glut_multiplier(dc, "B", receiving=14), T.glut_multiplier(dc, "B", receiving=20)
+        self.assertGreater(b / a, a)                                              # le malus accélère
+
+
 class Concentration(unittest.TestCase):
     def test_rich_teams_are_those_above_the_threshold(self):
         ctx = FakeContext({"A": 60.0, "B": 1.0, "C": 1.0, "D": 1.0, "E": 1.0})          # A : 94 % du capital
@@ -35,3 +69,16 @@ class Concentration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Retention(unittest.TestCase):
+    def test_no_malus_above_70_percent_kept_then_exponential(self):
+        def cap(kept):
+            rows = [{"Team": "A", "Owner": "A"}] * kept + [{"Team": "A", "Owner": "B"}] * (10 - kept) + [{"Team": "B", "Owner": "B"}] * 10
+            return pd.DataFrame(rows)
+        self.assertEqual(T.retention_multiplier(cap(10), "A"), 1.0)
+        self.assertEqual(T.retention_multiplier(cap(7), "A"), 1.0)
+        m6, m5, m3 = (T.retention_multiplier(cap(k), "A") for k in (6, 5, 3))
+        self.assertTrue(1.0 < m6 < m5 < m3)
+        self.assertLessEqual(T.retention_multiplier(cap(0), "A"), T.RETAIN_CAP)
+        self.assertGreater(T.retention_multiplier(cap(7), "A", giving_own=1), 1.0)

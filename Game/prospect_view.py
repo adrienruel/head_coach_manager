@@ -180,7 +180,8 @@ def mask_board(save, board):
     board["pot_letter"] = board["player_id"].map(lambda p: get(p, "pot_letter"))
     for col, key in (("Grade", "grade"), ("Potential Grade", "potential"), ("Final Grade", "final")):
         board[col] = [((assess[p]["shown"] or {}).get(key) if p in assess else v) for p, v in zip(board["player_id"], board[col])]
-    return board
+    board["_sort"] = board["player_id"].map(lambda p: get(p, "sort", 0.0))
+    return board.sort_values("_sort", ascending=False).drop(columns="_sort")      # l'ordre est celui de VOTRE estimation, pas celui des vraies notes
 
 
 def mask_detail(save, player_id, detail, durability=None, prospect_row=None):

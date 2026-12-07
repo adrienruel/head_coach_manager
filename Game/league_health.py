@@ -100,6 +100,9 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
     starters = _starters(roster)
     shares = capital.groupby("Owner")["Value"].sum()
     shares = shares / shares.sum() if shares.sum() else shares
+    counts = capital.groupby("Owner").size()
+    if "Team" in capital.columns:
+        counts = counts.reindex(sorted(capital["Team"].unique()), fill_value=0)       # nombre de picks par équipe (3 ans à venir)
     return {
         "year": year, "wins_std": float(wins.std(ddof=0)), "best_wins": int(wins.max()), "champion": champion,
         "payroll_ratio": float(payroll.mean() / cap), "teams_over_cap": int((payroll > cap * 1.0).sum()),
@@ -107,6 +110,8 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
         "pick_share_max": float(shares.max()) if len(shares) else 0.0, "pick_gini": gini(shares.values),
         "pick_top_team": str(shares.idxmax()) if len(shares) else "",
+        "pick_own_share": float((capital["Team"] == capital["Owner"]).mean()) if "Team" in capital.columns and len(capital) else None,
+        "picks_min": int(counts.min()), "picks_min_team": str(counts.idxmin()), "picks_max": int(counts.max()), "picks_max_team": str(counts.idxmax()),
         "points_per_team": points_per_team, "top_qb_yards": top_qb_yards,
         **player_stat_metrics(player_stats),
     }
@@ -183,6 +188,63 @@ def write_report(history, directory=None):
     return problems
 
 
+def rookie_outcomes(players):
+    """
+    Pépites et flops de la cohorte arrivée il y a 3 saisons (players : position, grade, age, entry_age, entry_grade pour les joueurs sous contrat).
+    « Titulaire » = au moins la note du 32e meilleur joueur de son poste. Pépite : joueur du bas de la cohorte à l'entrée (60 % les plus faibles,
+    équivalent de la fin de draft) devenu titulaire ; flop : joueur du haut de la cohorte (15 % les plus forts) qui n'est pas titulaire.
+    """
+    ok = {"entry_grade", "entry_age", "age"} <= set(players.columns)
+    df = players.dropna(subset=["entry_grade", "entry_age"]) if ok else players.iloc[0:0]
+    cohort = df[(df["age"] - df["entry_age"]) == 3]          # la colonne exp n'est pas tenue à jour : les saisons depuis l'arrivée se déduisent de l'âge
+    if len(cohort) < 20:
+        return {"gem_rate": None, "bust_rate": None, "cohort_size": int(len(cohort))}
+    line = players.groupby("position")["grade"].apply(lambda g: g.nlargest(32).min())
+    starter = cohort["grade"] >= cohort["position"].map(line)
+    low = cohort["entry_grade"] <= cohort["entry_grade"].quantile(0.60)
+    high = cohort["entry_grade"] >= cohort["entry_grade"].quantile(0.85)
+    return {"gem_rate": float(starter[low].mean()) if low.any() else None, "bust_rate": float((~starter[high]).mean()) if high.any() else None,
+            "cohort_size": int(len(cohort))}
+
+
+ROUND_OF = {}          # player_id -> tour de draft (drafts classiques seulement)
+INITIAL_CLASS = set()  # joueurs issus de la draft initiale à 53 tours : ni drafté « classique » ni non-drafté
+# Part des titulaires de la semaine 1 de 2023 selon leur tour de draft (NFL, 22 postes par équipe, hors spécialistes), en %
+NFL_ROUND_SHARE = {"r1": 27.6, "r2": 20.3, "r3": 15.2, "r4": 10.9, "r5": 7.4, "r6": 4.7, "r7": 2.6, "udfa": 11.4}
+
+
+def record_draft_rounds():
+    """Mémorise le tour de draft de la classe qui vient d'être draftée (Draft/draft_recap.csv est écrasé chaque année)."""
+    try:
+        recap = pd.read_csv("Draft/draft_recap.csv")
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        return
+    if "round" in recap.columns and "player_id" in recap.columns:
+        if recap["round"].max() > 7:
+            INITIAL_CLASS.update(recap["player_id"])
+        elif len(recap):
+            ROUND_OF.update(dict(zip(recap["player_id"], recap["round"].astype(int))))
+
+
+def round_shares(players):
+    """
+    Part des titulaires (32 meilleurs du poste) selon leur origine, en % du total (comme le tableau NFL) : tours 1 à 7 et non-draftés (starters_udfa :
+    arrivés par une classe de prospects sans avoir été choisis). Les joueurs de la draft initiale ou plus anciens sont exclus du total.
+    """
+    line = players.groupby("position")["grade"].apply(lambda g: g.nlargest(32).min())
+    st = players[players["grade"] >= players["position"].map(line)]
+    rounds = st["player_id"].map(ROUND_OF)
+    entered = st["entry_age"].notna() & ~st["player_id"].isin(INITIAL_CLASS) if "entry_age" in st.columns else rounds.notna()
+    udfa = entered & rounds.isna()
+    total = int(rounds.notna().sum() + udfa.sum())
+    keys = [f"starters_r{r}" for r in range(1, 8)] + ["starters_udfa"]
+    if total < 50:
+        return {k: None for k in keys}
+    out = {f"starters_r{r}": float((rounds == r).sum() / total * 100) for r in range(1, 8)}
+    out["starters_udfa"] = float(udfa.sum() / total * 100)
+    return out
+
+
 def collect(year):
     """Mesure la saison `year` à partir des fichiers du projet (à appeler après les playoffs, avant l'intersaison)."""
     from Game import economy
@@ -200,17 +262,22 @@ def collect(year):
     if os.path.exists(stats_path):
         per_game = pd.read_csv(stats_path)
         qb_yards = float(per_game.groupby("player_id")["pass_yds"].sum().max())
-    return season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
+    metrics = season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
+    full = pd.read_csv("Players/all_players_ratings.csv")
+    signed = full[full["player_id"].isin(rt["player"])]
+    metrics.update(rookie_outcomes(signed))
+    metrics.update(round_shares(signed))
+    return metrics
 
 
 def export_state(directory, last_year=None):
     """Copie les données de la ligue (sans journaux de match ni records) : état de départ d'un nouveau preset de base (voir Game/make_base.py)."""
     import shutil
     if os.path.isdir(directory):
-        shutil.rmtree(directory, ignore_errors=True)
+        shutil.rmtree(directory, ignore_errors=True)           # peut échouer sous OneDrive (fichiers verrouillés) : la copie écrase alors par-dessus
     for folder in ("Players", "Rosters", "Teams", "Coaches", "Draft"):
         if os.path.isdir(folder):
-            shutil.copytree(folder, os.path.join(directory, folder), ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc", "*.xlsx"))
+            shutil.copytree(folder, os.path.join(directory, folder), ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc", "*.xlsx"), dirs_exist_ok=True)
     for year in ([last_year, last_year - 1] if last_year else []):          # classement et résultats des deux dernières saisons (sans journaux de match)
         src = os.path.join("Games", str(year))
         if os.path.isdir(src):
@@ -229,8 +296,18 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
     rows = []
     for year in range(first_year, first_year + seasons):
         headless.play_season(year, progress)
+        record_draft_rounds()
         rows.append(collect(year))
+        from Draft import trading as _tr
+        rows[-1].update({"trades_draft": _tr.TRADE_STATS["draft_trades"], "picks_moved_draft": _tr.TRADE_STATS["draft_picks"],
+                         "trades_other": _tr.TRADE_STATS["other_trades"], "picks_moved_other": _tr.TRADE_STATS["other_picks"]})
+        _tr.TRADE_STATS.clear()
         write_report(pd.DataFrame(rows))
+        if len(rows) % 5 == 0 or len(rows) == 1:                          # point d'étape : nombre de picks par équipe sur les 3 années à venir
+            r = rows[-1]
+            progress(f"PICKS année {len(rows)} ({year}) : min {r['picks_min']} ({r['picks_min_team']}), max {r['picks_max']} ({r['picks_max_team']}) ; "
+                     f"part max {r['pick_share_max']:.1%} ({r['pick_top_team']}), Gini {r['pick_gini']:.2f}, picks d'origine {r['pick_own_share']:.0%} ; "
+                     f"échanges draft {r['trades_draft']} ({r['picks_moved_draft']} picks), hors draft {r['trades_other']} ({r['picks_moved_other']} picks)")
         if export_after and export_dir and len(rows) == export_after:
             export_state(export_dir, year)
             with open(os.path.join(export_dir, "export.json"), "w", encoding="utf-8") as f:
@@ -272,6 +349,10 @@ if __name__ == "__main__":
     sys.path.insert(0, root)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     export_after = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--export-state-at=")), None)     # ex. --export-state-at=15
+    initial = "--initial-draft" in sys.argv                 # départ par la draft initiale (effectifs vides, 53 tours, tous les picks à leur équipe)
+    if "--no-normalize" in sys.argv:                        # pas de recalage annuel de la moyenne des notes par poste (voir Players/players_progression.py)
+        from Players import players_progression
+        players_progression.NORMALIZE_GRADES = False
     inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
     n = int(args[0]) if args else DEFAULT_SEASONS
     for stream in (sys.stdout, sys.stderr):                 # sortie redirigée sous Windows : évite l'UnicodeEncodeError sur les emojis
@@ -281,13 +362,26 @@ if __name__ == "__main__":
     REPORT_DIR = os.path.join(root, "Game", "reports")
     if not inplace:
         sandbox = make_sandbox(root)
+        if initial:                                         # la draft initiale restaure le preset « prête » : il faut le fournir au dossier isolé
+            import shutil
+            for name in ("ready", "base"):
+                src = os.path.join(root, "Game", "presets", name)
+                if os.path.isdir(src):
+                    shutil.copytree(src, os.path.join(sandbox, "Game", "presets", name))
+            shutil.rmtree(os.path.join(sandbox, "Games"), ignore_errors=True)         # saisons déjà jouées : repartir d'un historique vide (celui du preset)
+            os.makedirs(os.path.join(sandbox, "Games"), exist_ok=True)
         os.chdir(sandbox)
         print(f"Simulation isolée dans {sandbox} (vos fichiers ne sont pas touchés ; --inplace pour travailler dessus).", flush=True)
     try:
         from Game import core, headless
         headless.install_retrying_writes()
-        first = core.last_played_season() + 1
-        headless.play_offseason(first)
+        if initial:
+            from Game import presets
+            first = int(presets.get_meta("ready" if presets.exists("ready") else "base")["year"])
+            headless.play_initial_draft(first, preset="ready" if presets.exists("ready") else "base")
+        else:
+            first = core.last_played_season() + 1
+            headless.play_offseason(first)
         history = run(first, n, export_after=export_after, export_dir=os.path.join(root, "Game", "reports", "etat_exporte") if export_after else None)
         for line in alerts(history):
             print("ALERTE :", line)

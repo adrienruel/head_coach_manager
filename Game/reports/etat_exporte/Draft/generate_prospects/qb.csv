@@ -1,26 +1,26 @@
-,name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,elusiveness,carrying,stamina,grade,type,age,exp,position,espn_grade
-0,SOW  Moussa,C,A-,C+,C+,B-,B-,B+,A,A+,A-,A-,80.64285714285715,Game Manager,20,0,QB,B-
-1,NGO  Cameron,D+,C,B-,A-,F,B+,C-,D-,B-,B-,B+,71.74999999999999,Scrambler,22,0,QB,F
-2,JENNINGS  Lawrence,D+,A,B+,F,C+,C,C-,F,C+,B+,B+,77.17857142857144,Balanced,22,0,QB,C
-3,OWUSU  Bradley,C,D-,A,A-,D,C+,C,D-,C+,B,A-,75.0,Balanced,22,0,QB,D+
-4,PARK  Gregory,C-,F,C,B-,A+,A-,C+,B-,D-,B,D,66.03571428571429,Athlete,23,0,QB,F
-5,PAPANIKOLAOU  Harold,C+,B+,C+,C-,C+,B+,D+,A-,C+,D+,B-,76.95238095238096,Pocket Passer,24,0,QB,C-
-6,DUONG  David,B-,C,A-,D-,D+,B+,B,B,A+,C-,D,76.90476190476191,Pocket Passer,24,0,QB,C-
-7,REMBERT  Kavon,D+,B-,B+,C-,A+,B,C-,D-,D-,C+,C-,72.67857142857143,Balanced,22,0,QB,F
-8,BALL  Carter,C,B,D,C+,A+,B-,C+,F,D-,A-,C,70.10714285714286,Game Manager,20,0,QB,F
-9,STALLWORTH  Douglas,B-,C-,C+,C+,F,B,B+,A-,F,A,C-,73.04761904761905,Game Manager,21,0,QB,D-
-10,SUZUKI  Eric,F,D,C,A-,F,A-,A,F,B+,C+,A-,66.75,Athlete,22,0,QB,F
-11,HATCHER  Josiah,B,B+,C+,D+,D,A+,C+,A+,F,C,D+,78.42857142857143,Pocket Passer,23,0,QB,C+
-12,KELLER  Alan,B-,A,C+,C-,C+,B-,B+,F,C-,B,B+,81.03571428571429,Game Manager,21,0,QB,B
-13,BRYANT  Jaylen,C-,C,B-,C,F,B+,D+,B+,F,C,A+,70.14285714285712,Pocket Passer,24,0,QB,F
-14,GRASSI  Paolo,B,D-,B,D-,D+,A+,C+,C+,A+,A-,A-,73.67857142857143,Balanced,20,0,QB,D-
-15,CHEN  Nicholas,D+,C+,C-,C-,C-,B+,D+,F,F,B-,C,70.3452380952381,Game Manager,24,0,QB,F
-16,SEGURA  Carlos,C+,B,B-,C+,F,C+,B,D-,C-,B+,C-,75.80952380952381,Balanced,21,0,QB,D+
-17,VOLKOV  Lukasz,D+,C+,C+,B,F,A-,C-,B+,C+,C,B-,71.85714285714286,Athlete,20,0,QB,F
-18,LYLES  Otis,F,C+,A-,B-,C-,C+,A-,B,D+,B+,B,73.52380952380952,Balanced,22,0,QB,D-
-19,STRAND  Nicholas,C,C-,B-,C,D-,B,C-,B,A-,C-,D,70.66666666666667,Pocket Passer,20,0,QB,F
-20,MORETTI  Anthony,B-,A-,C-,D+,A+,B,B+,A,F,C,B,74.47619047619048,Game Manager,23,0,QB,D
-21,KEITA  Matthew,C,C,D,B+,C+,C,B-,F,B+,C,B,71.91666666666666,Scrambler,23,0,QB,F
-22,SALINAS  Pablo,D,D+,B,B,C,B+,B+,C,B-,B,D+,73.39285714285714,Athlete,22,0,QB,D-
-23,VALENCIA  Diego,D,D-,C-,B-,C+,A-,A,F,C+,B+,B-,68.52380952380952,Scrambler,23,0,QB,F
-24,NORMAN  Arthur,D,D-,C-,C+,D+,C,C-,F,B-,C+,D+,64.16666666666667,Scrambler,20,0,QB,F
+,name,awareness,accuracy,arm_talent,speed,learning,size,durability,trucking,agility,carrying,stamina,grade,type,age,exp,position,espn_grade
+0,KAPOOR  Aryan,C,C+,A,D-,D,A,A,A-,B+,C-,D,78.15476190476188,Pocket Passer,21,0,QB,C+
+1,MONTOYA  Oscar,D+,D+,C-,B-,F,C+,A+,A,A+,C+,B,66.60714285714285,Game Manager,21,0,QB,F
+2,BRYANT  Chris,F,D-,D,A,C+,B+,A+,B-,B+,C+,A-,66.48809523809524,Balanced,23,0,QB,F
+3,AUMUA  Malakai,B-,D+,C+,B,D,A-,C-,B-,D-,B-,B,73.02380952380953,Game Manager,21,0,QB,D-
+4,SANTORO  Gary,C,C-,B-,C+,A+,B,D+,A,C-,A-,B,70.55952380952381,Game Manager,20,0,QB,F
+5,STINSON  Zaire,C-,C-,A,D+,B,B+,D,C+,B,D,B,75.69047619047619,Pocket Passer,20,0,QB,D+
+6,MICHALSKI  Roger,F,C,A,C+,C,B,B,B+,F,C+,B,74.3690476190476,Athlete,24,0,QB,D
+7,GILLIAM  Jerome,C+,B,A,C,C-,A,D+,A,C+,B,A-,81.44047619047619,Pocket Passer,21,0,QB,B
+8,HOWELL  Michael,C+,C,A-,A-,F,A+,B-,C+,D,B,A-,78.54761904761904,Athlete,22,0,QB,C+
+9,ZHENG  Donald,C,C-,C,D-,F,C+,B-,B-,B-,C,B+,68.60714285714285,Balanced,23,0,QB,F
+10,PRESLEY  Pierre,F,B-,C+,B,F,B,C+,B+,C+,B,C-,70.48809523809524,Athlete,20,0,QB,F
+11,WATTS  Chase,C,D,C-,D,D,A,C-,D+,B+,C,C+,67.77380952380953,Balanced,24,0,QB,F
+12,BAPTISTE  Dwight,C-,C,A-,D-,D,C+,A+,C-,C+,C,B-,74.80952380952378,Balanced,20,0,QB,D
+13,LUND  Christian,C,C+,D+,C,B,B+,A,B-,A+,B-,B+,74.70238095238095,Game Manager,22,0,QB,D
+14,PADILLA  Drew,C-,C-,B,D-,D,A,B,B,B-,D+,A-,71.28571428571428,Pocket Passer,23,0,QB,F
+15,GOLSTON  Spencer,D+,A-,D,C-,B-,A,A+,A-,A+,B+,D+,75.60714285714285,Game Manager,22,0,QB,D+
+16,GREEN  Jason,B-,D+,B-,D+,A,A-,B+,A,D,A-,A-,72.02380952380953,Game Manager,24,0,QB,F
+17,LAUVAO  Filipo,D+,B,C,D+,D-,B+,B,C+,F,D,C-,71.8095238095238,Pocket Passer,21,0,QB,F
+18,PICKETT  Travis,D-,D,A,D-,F,B,A,D,B,B+,C+,70.48809523809523,Balanced,22,0,QB,F
+19,HOPKINS  Rhett,C,D-,C,B+,F,C,B,D-,B,A-,B,68.25000000000001,Scrambler,23,0,QB,F
+20,COLEMAN  Hakeem,B,B+,A-,F,C,B,C-,B+,A-,B,A,81.33333333333334,Pocket Passer,20,0,QB,B
+21,MARIC  Mikhail,D-,D-,C-,C+,B,C+,D+,C-,B,B,A-,67.20238095238093,Scrambler,21,0,QB,F
+22,KONSTANTINOU  Bryce,D+,D,D+,B,F,B,C,F,C-,B,A,65.85714285714286,Scrambler,20,0,QB,F
+23,GUIDRY  Antoine,F,D+,B+,C,F,A-,B+,A,D-,B+,C-,68.79761904761907,Balanced,22,0,QB,F
+24,WEEMS  Maurice,D+,C+,A,C,C-,B+,B,B-,A+,B-,B,76.76190476190474,Pocket Passer,22,0,QB,C-

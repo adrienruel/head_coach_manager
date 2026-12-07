@@ -29,11 +29,11 @@ class Tuning:
     SACK_BASE, SACK_SLOPE = 0.21, 0.006
     SCRAMBLE_BASE = 0.07
     # --- passe
-    COMP_BASE = {"short": 0.715, "intermediate": 0.57, "deep": 0.35}
+    COMP_BASE = {"short": 0.735, "intermediate": 0.59, "deep": 0.37}
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.006, 0.10
-    AIR = {"short": (3.3, 2.4, -2, 11), "intermediate": (10.0, 3.2, 5, 20), "deep": (23.0, 7.0, 13, 50)}
-    YAC = {"short": 3.0, "intermediate": 2.45, "deep": 1.4}
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.085, 0.004, 0.03
+    AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
+    YAC = {"short": 3.3, "intermediate": 2.7, "deep": 1.6}
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.07, 0.004, 0.03
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -122,6 +122,11 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
             used.discard(rbs[0].id)
             used.add(spare.id)
             rbs = [spare]
+    if kind == "run" and personnel.rb == 1 and rbs and rbs[0].resting:          # seul back, épuisé : un receveur prend la série (pas de 35 courses de suite)
+        wr = max((p for p in rotation.candidates(team, "WR", used) if not p.resting), key=lambda p: p.mix(speed=.4, agility=.3, carrying=.3), default=None)
+        if wr is not None:
+            used.add(wr.id)
+            rbs = [wr]
     tes = rotation.select(team, "TE", personnel.te, used, ("OL", "WR"))
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
@@ -290,7 +295,8 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
     return pool[i % len(pool)] if pool else None
 
 
-STAR_ATTENTION = 1.2          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
+STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
+TARGET_COMFORT, TARGET_FATIGUE = 8, 2.2   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus)
 PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
 CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
 READ_SHUFFLE = 0.7           # part des passes où la défense / la lecture du QB fait commencer la progression ailleurs que sur la 1re option du concept
@@ -322,7 +328,7 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None) -> List[Player]:
 def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags,
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
-                 formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0) -> PassResult:
+                 formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None) -> PassResult:
     qb = off.qb
     depth = concept.depth
     aware = qb["awareness"]
@@ -412,6 +418,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              + plan_off - plan_def + coach_points(oc_quality) - coach_points(dc_quality) + pa_bonus
              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - (PRESS_DEPTH[depth] if pressed_man else 0.0)
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
+             - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})

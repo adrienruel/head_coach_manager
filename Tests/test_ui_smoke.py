@@ -66,8 +66,7 @@ class UiSmoke(unittest.TestCase):
         self.assertEqual(page["errors"], [], page["errors"])
         self.assertFalse(page["fatal"], "bannière d'erreur affichée")
         self.assertIn("Nouvelle partie", page["text"])
-        self.assertIn("Patriots", page["text"])
-        self.assertIn("Eagles", page["text"])
+        self.assertIn("Charger", page["text"])                    # l'accueil est un assistant : les équipes viennent après le choix du mode
 
     def test_header_is_present(self):
         page = load_page(self.browser, self.port)

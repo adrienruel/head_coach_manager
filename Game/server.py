@@ -15,9 +15,9 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, prospect_scouting, prospect_view, stats_view, training, week_days
+from Game import career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
-from Game import engine
+from Game import deadline_day, engine, offseason_calendar
 
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
 UI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
@@ -72,6 +72,7 @@ GET = {
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
     "/api/predraft": lambda s, q: predraft.view(s),
+    "/api/calendar": lambda s, q: offseason_calendar.view(s),
     "/api/cut_advice": lambda s, q: cut_advice.advice(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
@@ -100,10 +101,13 @@ GET = {
     "/api/league_block": lambda s, q: engine.league_block(s),
     "/api/player_career": lambda s, q: engine.player_career_sheet(s, q["id"][0]),
     "/api/records": lambda s, q: engine.league_records(s),
+    "/api/team_preview": lambda s, q: team_preview.view((q.get("preset") or [None])[0], q["team"][0]),
     "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets), "modes": engine.modes.listing()},
     "/api/needs": lambda s, q: engine.team_needs(s),
     "/api/extensions": lambda s, q: engine.extension_list(s),
     "/api/offers": lambda s, q: engine.trade_offers(s),
+    "/api/league_team": lambda s, q: engine.league_team(s, q["team"][0]),
+    "/api/deadline_state": lambda s, q: deadline_day.state(s),
     "/api/depth": lambda s, q: engine.depth_chart(s),
     "/api/progression": lambda s, q: engine.progression_view(s),
     "/api/dev_focus": lambda s, q: dev_focus.view(s),
@@ -120,7 +124,7 @@ def _job(name, fn):
 
 
 def post_new_game(s, b):
-    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode")))
+    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start")))
 
 
 def set_match_engine(engine_name):
@@ -151,6 +155,9 @@ def post_fa_finish(s, b):
     def run(progress):
         save = engine.load_save()
         progress("Les équipes IA signent les agents libres...")
+        for label in offseason_calendar.finish_all(save):          # le scouting et les semaines de FA qui restent se jouent dans l'ordre du calendrier
+            progress(f"Calendrier : {label}")
+        save = engine.load_save()
         n = engine.finish_free_agency(save)
         engine.prepare_draft(save, progress)
         progress(f"Free agency terminée ({n} signatures IA). Draft prête.")
@@ -198,7 +205,7 @@ def post_reset(s, b):
 
 POST = {
     "/api/new_game": post_new_game,
-    "/api/scenario_start": lambda s, b: _job("Scénario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"))),
+    "/api/scenario_start": lambda s, b: _job("Scénario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"))),
     "/api/home": lambda s, b: engine.go_home(),
     "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
     "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
@@ -218,14 +225,20 @@ POST = {
     "/api/resign_tag": lambda s, b: engine.tag_player(s, b["player_id"]),
     "/api/resign_offer": lambda s, b: engine.offer_resign(s, b["player_id"], b["salary"], b["years"]),
     "/api/resign_finish": post_resign_finish,
+    "/api/udfa": lambda s, q: __import__("Game.udfa", fromlist=["x"]).view(s),
+    "/api/udfa_sign": lambda s, b: __import__("Game.udfa", fromlist=["x"]).sign(s, b.get("player_ids", [])),
+    "/api/udfa_finish": lambda s, b: __import__("Game.udfa", fromlist=["x"]).finish(s),
     "/api/fa_sign": lambda s, b: engine.sign_free_agent(s, b["player_id"], b["salary"], b["years"]),
     "/api/fa_bid": lambda s, b: engine.place_fa_bid(s, b["player_id"], b["salary"], b["years"]),
     "/api/fa_cancel": lambda s, b: engine.cancel_fa_bid(s, b["player_id"]),
     "/api/fa_fill": lambda s, b: {"ai_signed": len(engine.roster_fill_round(s))},
-    "/api/fa_week": lambda s, b: engine.advance_fa_week(s),
+    "/api/fa_week": lambda s, b: (offseason_calendar.assert_current(s, "fa_week"), engine.advance_fa_week(s))[1],
     "/api/fa_finish": post_fa_finish,
     "/api/trade_eval": lambda s, b: engine.evaluate_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
     "/api/trade_execute": lambda s, b: engine.execute_player_trade(s, b["team"], b.get("give", []), b.get("get", []), b.get("give_picks", []), b.get("get_picks", [])),
+    "/api/deadline_start": lambda s, b: deadline_day.start(s),
+    "/api/deadline_decline": lambda s, b: deadline_day.decline(s, b["id"]),
+    "/api/deadline_finish": lambda s, b: deadline_day.finish(s),
     "/api/shop_player": lambda s, b: engine.shop_player(s, b["player_id"]),
     "/api/block": lambda s, b: engine.set_block(s, b["player_id"], b["on"]),
     "/api/swap_accept": lambda s, b: engine.accept_swap(s, b["team"], b["give"], b["get"]),
@@ -249,7 +262,8 @@ POST = {
     "/api/season_start": post_season_start,
     "/api/prospect_watch": lambda s, b: prospect_view.watch(s, b["player_id"], bool(b.get("on", True))),
     "/api/predraft_pick": lambda s, b: predraft.pick(s, b["event"], b.get("targets", [])),
-    "/api/predraft_next": lambda s, b: predraft.next_stage(s),
+    "/api/predraft_next": lambda s, b: (offseason_calendar.assert_current(s, "predraft"), predraft.next_stage(s))[1],
+    "/api/calendar_next": lambda s, b: {"played": offseason_calendar.play_current(s), "calendar": offseason_calendar.view(engine.load_save())},
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
     "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
     "/api/week_advance": lambda s, b: week_days.advance(s),

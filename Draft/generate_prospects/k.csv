@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,DORSEY  Quincy,B-,D+,B,,,,,,76.10526315789474,Clutch,22,0,K,C-
-1,DELGADO  Isaac,D+,D+,B+,,,,,,74.68421052631578,Power Kicker,23,0,K,D
-2,BLAHA  Tomasz,C-,B,C,,,,,,76.26315789473685,Accurate Kicker,23,0,K,C-
-3,HAWKINS  Wesley,B-,D+,B-,,,,,,74.78947368421052,Clutch,22,0,K,D
-4,LEROUX  Remy,D-,D+,B,,,,,,72.68421052631578,Balanced,22,0,K,F
-5,LAZARIDIS  Cameron,C-,C+,A,,,,,,83.05263157894737,Power Kicker,23,0,K,B+
-6,VALENTINI  Stefano,B,B-,C+,,,,,,79.36842105263158,Balanced,21,0,K,B-
-7,FOUNTAIN  Pierre,B-,B,D+,,,,,,75.94736842105263,Balanced,21,0,K,D+
-8,HIGHTOWER  Lorenzo,F,C,B,,,,,,74.89473684210526,Balanced,20,0,K,D
-9,KRAWCZYK  Ralph,D,D+,B+,,,,,,75.05263157894737,Balanced,22,0,K,D+
+0,OWUSU  Olu,B-,C-,B-,,,,,,75.26315789473684,Balanced,22,0,K,D+
+1,TRAN  Hideo,D-,C,A-,,,,,,78.4736842105263,Power Kicker,22,0,K,C+
+2,SALEAPAGA  Mosese,C+,C+,C+,,,,,,78.0,Clutch,22,0,K,C+
+3,PALUMBO  Dominic,C,B+,B,,,,,,84.05263157894737,Balanced,23,0,K,B+
+4,COLIN  Zachary,F,B,B-,,,,,,77.0,Accurate Kicker,20,0,K,C
+5,LOUIS  Shaquille,B,C-,C,,,,,,73.05263157894737,Clutch,21,0,K,D-
+6,GAINES  Mario,B,D,D,,,,,,64.36842105263158,Balanced,23,0,K,F
+7,HOOKS  Zeke,C-,B-,C+,,,,,,77.15789473684211,Balanced,24,0,K,C
+8,BERGSTROM  Rasmus,C,C+,B-,,,,,,78.47368421052632,Power Kicker,20,0,K,C+
+9,BIANCO  Keith,C+,D,C+,,,,,,70.94736842105263,Balanced,21,0,K,F

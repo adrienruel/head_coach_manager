@@ -1,0 +1,9 @@
+{
+ "name": "base",
+ "label": "Ligue de départ (après la saison 2025, 25 ans simulés)",
+ "kind": "template",
+ "year": 2026,
+ "phase": "setup",
+ "team": null,
+ "created": "2026-12-05 13:21:13"
+}

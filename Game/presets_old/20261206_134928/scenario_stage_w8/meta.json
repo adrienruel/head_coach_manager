@@ -1,0 +1,9 @@
+{
+ "name": "scenario_stage_w8",
+ "label": "Scénarios : saison à la semaine 8",
+ "kind": "template",
+ "year": 2026,
+ "phase": "season",
+ "team": "Patriots",
+ "created": "2026-12-06 12:26:38"
+}

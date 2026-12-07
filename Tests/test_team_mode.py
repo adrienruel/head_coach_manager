@@ -111,3 +111,12 @@ class Description(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HoardPush(unittest.TestCase):
+    def test_no_push_for_a_normal_capital_and_growing_push_for_a_hoarder(self):
+        from Game import team_mode as tm
+        self.assertEqual(tm.hoard_push(1.0), 0.0)
+        self.assertEqual(tm.hoard_push(1.5), 0.0)
+        self.assertGreater(tm.hoard_push(2.5), tm.hoard_push(2.0))
+        self.assertLessEqual(tm.hoard_push(10.0), tm.HOARD_MAX)

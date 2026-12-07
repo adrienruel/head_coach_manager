@@ -3,11 +3,9 @@ TODO
 
 À FAIRE (par priorité)
 ----------------------
-1. Vérifier le dernier réglage du moteur au health check 25 saisons (python -m Game.league_health) : yards de course (fatigue par course : CARRY_DRAIN 5,0, repos RB sous 70,
-   RB1 ~14 courses par match), cibles du meilleur receveur (STAR_ATTENTION 1,2), capital de picks (plafond de vente à la draft 8 %, achats prioritaires des équipes riches ;
-   bornes : part max 4-9 %, Gini 0,05-0,30 ; colonne pick_top_team) et parité des victoires (écart-type < 4). Le moteur de ligue est l'ABSTRAIT (resolve.py) ; le 2D ne sert
-   qu'aux matchs en direct, et il est trop sensible à la vitesse du porteur (vitesse 99 : 9 yards par course, 6,9 avec un plafond souple) : à recaler avec compare2d si besoin.
-2. Interface : vérifier à l'usage les sous-onglets Staff / Draft / Scouting, les schémas (feuille d'appels, choix en match) et la carte joueur (en-tête note globale) ; pousser le style « jeu vidéo » (radar d'attributs, cartes par poste) si voulu.
+1. Divers équilibrage (health check)
+2. Pré saison : on dévoile semaine après semaine un peu plus d'inforamtion sur les rookies (draftés ou pas)
+3. Dans les free agents, les UDFA ont toutes leurs informations cachés après l'étape de filling (?? à la place des notes)
 
 DETTE / QUALITÉ
 ---------------
@@ -33,7 +31,7 @@ COMMANDES
 - Health check de la ligue (copie temporaire des données, ne touche pas vos fichiers ; rapport dans Game/reports) :
     python -m Game.league_health          (25 saisons)      |      python -m Game.league_health 5          (nombre au choix)
   Options : --export-state-at=15 (exporte l'état après la 15e saison), --inplace (travaille dans les vrais dossiers).
-- Preset de base : python -m Game.league_health 25 --export-state-at=15 puis python -m Game.make_base --start-year=2026
+- Preset de base : python -m Game.league_health 25 --export-state-at=25 puis python -m Game.make_base --start-year=2026
 - Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
 - Équilibrage du moteur : python -m FootballEngine.balance 300 7
 - Tests (environ 3 min, 620 tests) : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##')
@@ -68,6 +66,7 @@ Match et semaine
 - Attributs cachés : consistency, clutch, drive, learning, durabilité, caractère ; elusiveness renommé agility (Game/attribute_migration.py).
 
 Draft et scouting
+- Départ « Draft initiale » (Game/initial_league.py) : effectifs vides, 53 tours en serpentin sans échanges, tous les picks à leur équipe ; choix du type de départ à l'accueil.
 - Classe de prospects créée au début de la saison, saison universitaire légère (64 programmes), tableau de draft par équipe, mock draft ESPN.
 - Scouting par paliers 1-5 (lettres A+ à D, notes, attributs cachés), séances hebdomadaires, dossier universitaire (blessures, incidents), tag troublemaker
   Minor / Moderate / Major (Game/conduct.py) avec malus selon la philosophie du GM, partout (draft, re-signatures, FA, échanges, coupes après incident).

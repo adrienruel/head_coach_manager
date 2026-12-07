@@ -99,6 +99,33 @@ class TeamChoice(unittest.TestCase):
         self.assertEqual(scenarios.preset_name("qb_out"), "scenario_qb_out")
 
 
+class EligibleTeams(unittest.TestCase):
+    strengths = {t: float(i) for i, t in enumerate("ABCDEFGHIJ")}
+
+    def test_qb_out_needs_a_star_qb_and_a_weak_backup(self):
+        qbs = {"A": (85, 60), "B": (90, 75), "C": (79, 50), "D": (88, 65)}
+        self.assertEqual(sorted(scenarios.eligible_teams("qb_out", {t: 1.0 for t in qbs}, qbs)), ["A", "D"])
+
+    def test_playoff_race_takes_teams_around_fifty_percent(self):
+        records = {"A": (4, 4), "B": (7, 1), "C": (3, 5), "D": (1, 7), "E": (5, 3)}
+        out = scenarios.eligible_teams("playoff_race", {t: 1.0 for t in records}, records=records)
+        self.assertEqual(sorted(out), ["A", "C", "E"])
+
+    def test_rebuild_cap_hell_young_qb_and_three_peat(self):
+        s = self.strengths
+        self.assertTrue(set(scenarios.eligible_teams("rebuild", s)) <= {"A", "B", "C"})
+        self.assertTrue(set(scenarios.eligible_teams("cap_hell", s)) <= set("CDEFGHI"))
+        self.assertEqual(scenarios.eligible_teams("young_qb", s), list("ABCDE"))
+        self.assertEqual(scenarios.eligible_teams("three_peat", s, champion="D")[0], "D")
+
+    def test_stage_and_listing(self):
+        self.assertEqual(scenarios.stage_of("qb_out"), 3)
+        self.assertEqual(scenarios.stage_of("rebuild"), 0)
+        self.assertEqual(scenarios.stage_preset(8), "scenario_stage_w8")
+        item = next(x for x in scenarios.listing() if x["id"] == "playoff_race")
+        self.assertEqual(item["stage_preset"], "scenario_stage_w8")
+
+
 class NewScenarios(unittest.TestCase):
     def test_cap_hell_inflates_mid_roster_contracts_up_to_the_cap(self):
         players = [{"player_id": f"P{i}", "grade": 90 - i, "salary": 3e6, "ask": 3e6} for i in range(40)]

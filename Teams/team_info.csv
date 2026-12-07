@@ -1,33 +1,33 @@
-Team;City;Conference;Division;PrimaryColor;SecondaryColor
-Patriots;New England;AFC;AFC East;#002244;#C60C30
-Dolphins;Miami;AFC;AFC East;#008E97;#FC4C02
-Bills;Buffalo;AFC;AFC East;#00338D;#C60C30
-Jets;New York;AFC;AFC East;#125740;#FFFFFF
-Steelers;Pittsburgh;AFC;AFC North;#FFB612;#101820
-Ravens;Baltimore;AFC;AFC North;#241773;#9E7C0C
-Browns;Cleveland;AFC;AFC North;#311D00;#FF3C00
-Bengals;Cincinnati;AFC;AFC North;#FB4F14;#000000
-Colts;Indianapolis;AFC;AFC South;#002C5F;#A2AAAD
-Jaguars;Jacksonville;AFC;AFC South;#006778;#D7A22A
-Texans;Houston;AFC;AFC South;#03202F;#A71930
-Titans;Tennessee;AFC;AFC South;#4B92DB;#0C2340
-Chiefs;Kansas City;AFC;AFC West;#E31837;#FFB81C
-Chargers;Los Angeles;AFC;AFC West;#0080C6;#FFC20E
-Raiders;Las Vegas;AFC;AFC West;#000000;#A5ACAF
-Broncos;Denver;AFC;AFC West;#FB4F14;#002244
-Giants;New York;NFC;NFC East;#0B2265;#A71930
-Cowboys;Dallas;NFC;NFC East;#003594;#869397
-Commanders;Washington;NFC;NFC East;#5A1414;#FFB612
-Eagles;Philadelphia;NFC;NFC East;#004C54;#A5ACAF
-Vikings;Minnesota;NFC;NFC North;#4F2683;#FFC62F
-Packers;Green Bay;NFC;NFC North;#203731;#FFB612
-Lions;Detroit;NFC;NFC North;#0076B6;#B0B7BC
-Bears;Chicago;NFC;NFC North;#0B162A;#C83803
-Falcons;Atlanta;NFC;NFC South;#A71930;#000000
-Saints;New Orleans;NFC;NFC South;#D3BC8D;#101820
-Buccaneers;Tampa Bay;NFC;NFC South;#D50A0A;#34302B
-Panthers;Carolina;NFC;NFC South;#0085CA;#101820
-49ers;San Francisco;NFC;NFC West;#AA0000;#B3995D
-Seahawks;Seattle;NFC;NFC West;#002244;#69BE28
-Rams;Los Angeles;NFC;NFC West;#003594;#FFA300
-Cardinals;Arizona;NFC;NFC West;#97233F;#000000
+Team;City;Conference;Division
+Patriots;New England;AFC;AFC East
+Dolphins;Miami;AFC;AFC East
+Bills;Buffalo;AFC;AFC East
+Jets;New York;AFC;AFC East
+Steelers;Pittsburgh;AFC;AFC North
+Ravens;Baltimore;AFC;AFC North
+Browns;Cleveland;AFC;AFC North
+Bengals;Cincinnati;AFC;AFC North
+Colts;Indianapolis;AFC;AFC South
+Jaguars;Jacksonville;AFC;AFC South
+Texans;Houston;AFC;AFC South
+Titans;Tennessee;AFC;AFC South
+Chiefs;Kansas City;AFC;AFC West
+Chargers;Los Angeles;AFC;AFC West
+Raiders;Las Vegas;AFC;AFC West
+Broncos;Denver;AFC;AFC West
+Giants;New York;NFC;NFC East
+Cowboys;Dallas;NFC;NFC East
+Commanders;Washington;NFC;NFC East
+Eagles;Philadelphia;NFC;NFC East
+Vikings;Minnesota;NFC;NFC North
+Packers;Green Bay;NFC;NFC North
+Lions;Detroit;NFC;NFC North
+Bears;Chicago;NFC;NFC North
+Falcons;Atlanta;NFC;NFC South
+Saints;New Orleans;NFC;NFC South
+Buccaneers;Tampa Bay;NFC;NFC South
+Panthers;Carolina;NFC;NFC South
+49ers;San Francisco;NFC;NFC West
+Seahawks;Seattle;NFC;NFC West
+Rams;Los Angeles;NFC;NFC West
+Cardinals;Arizona;NFC;NFC West

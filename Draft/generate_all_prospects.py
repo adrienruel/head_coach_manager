@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from Players.players_progression import compute_grades, _weights_by_position
 import re
@@ -63,6 +64,27 @@ def big_df():
 
 
 
+TALENT_SD = 4.0                  # points d'écart-type du facteur de talent commun à tous les attributs d'un prospect
+TALENT_SKIP = {"size", "durability", "learning", "drive"}      # le gabarit, la santé et le mental ne suivent pas le talent athlétique
+
+
+def apply_talent(df, attributes, sd=TALENT_SD, rng=None):
+    """
+    Facteur de talent : un prospect dont le gabarit athlétique est exceptionnel l'est rarement sur UN seul attribut. Tirer chaque attribut
+    indépendamment resserre les notes globales autour de la moyenne (une moyenne de nombreux tirages indépendants varie peu) : la classe n'avait
+    aucun vrai premier choix. Un facteur commun (un tirage normal par prospect, ajouté à tous ses attributs de jeu) étale les notes globales sans
+    toucher à la moyenne de la classe : quelques prospects d'élite en haut, quelques joueurs très limités en bas.
+    """
+    rng = rng or np.random.default_rng()
+    df = df.copy()
+    z = rng.normal(0.0, sd, size=len(df))
+    for col in (a for a in attributes if a in df.columns and a not in TALENT_SKIP):
+        values = df[col].astype(float)
+        applicable = (values > 10).values                     # 10 = attribut sans objet pour ce poste
+        df[col] = np.where(applicable, np.clip(values.values + z, 1, 99), values.values)
+    return df
+
+
 def ratings_df():
     # --- Chargement des fichiers individuels
     qb_df = pd.read_csv("Draft/generate_prospects/qb_real.csv")
@@ -85,6 +107,7 @@ def ratings_df():
     # grade calculé avec les pondérations officielles (Players_weights.csv)
     weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
     wbp = _weights_by_position(weights_df)
+    final_df = apply_talent(final_df, pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist())
     final_df["grade"] = compute_grades(final_df, wbp)
     # échelle de notes étalée (voir Players/spread.py) ; les potentiels sont dérivés de ces notes
     from Players import spread

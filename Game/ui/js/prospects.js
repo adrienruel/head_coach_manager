@@ -5,6 +5,7 @@ async function vProspects(){
   const d=PR.data=await api("/api/prospects"+(qs?"?"+qs:""));
   if(!d.available){$("#main").innerHTML=`<div class="card muted">${esc(d.reason)}</div>`;return}
   try{PD.data=await api("/api/predraft")}catch(e){PD.data={available:false}}
+  await calLoad();
   drawProspects();
 }
 /* ---------- calendrier pré-draft : Senior Bowl, Shrine Bowl, Combine, Pro Days, workouts (Game/predraft.py) ---------- */
@@ -13,11 +14,13 @@ function predraftCard(){
   const d=PD.data;if(!d||!d.available)return"";
   const cur=d.events.find(e=>e.status==="current");
   if(PD.ev!==(cur&&cur.id)){PD.ev=cur&&cur.id;PD.sel=cur?[...cur.picks]:[];PD.q=""}
-  const steps=d.events.map(e=>`<span class="chip ${e.status==="current"?"on":""}" title="${esc(e.text)}" style="${e.status==="done"?"opacity:.55":""}">${e.status==="done"?"✓ ":""}${esc(e.name)}</span>`).join(" → ");
-  if(!cur)return`<div class="card"><h2 style="margin:0 0 6px">Calendrier pré-draft</h2><p>${steps}</p><p class="muted">Tournée terminée : vos scouts ont tout vu. Place à la draft.</p></div>`;
-  if(cur.kind==="auto")return`<div class="card"><h2 style="margin:0 0 6px">Calendrier pré-draft</h2><p style="margin:0 0 8px">${steps}</p>
+  const calCur=calCurrent(), strip=calStrip().replace(/<button class="btn primary"[^>]*>[^<]*<\/button>/,"");
+  if(!cur)return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting</h2><p class="muted">Tournée terminée : vos scouts ont tout vu. Place à la draft.</p></div>`;
+  if(!calCur||calCur.id!==cur.id)return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting : ${esc(cur.name)}</h2><p class="muted">${esc(cur.text)}</p>
+    <p class="muted">Cet événement n'a pas encore lieu. Étape en cours du calendrier : <b>${esc(calCur?calCur.label:"—")}</b>.</p>${calCur?`<button class="btn primary" onclick="calNext()">Suivant : ${esc(calCur.label)} ▶</button>`:""}</div>`;
+  if(cur.kind==="auto")return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting : ${esc(cur.name)}</h2>
     <p class="muted" style="margin:0 0 8px">${esc(cur.text)} ${cur.invited} invités.</p><button class="btn primary" onclick="pdNext()">Étape suivante : ${esc(cur.name)} ▶</button></div>`;
-  return`<div class="card"><h2 style="margin:0 0 6px">Calendrier pré-draft</h2><p style="margin:0 0 8px">${steps}</p>
+  return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting : ${esc(cur.name)}</h2>
     <p class="muted" style="margin:0 0 8px">${esc(cur.text)} <span id="pdBudget">${pdBudget(cur)}</span></p>
     <div class="row" style="gap:8px;margin-bottom:6px"><input placeholder="Filtrer" value="${esc(PD.q)}" oninput="pdFilter(this.value)" style="width:160px">
       <button class="btn" onclick="pdSave()">Enregistrer le choix</button><button class="btn primary" onclick="pdNext()">Étape suivante : ${esc(cur.name)} ▶</button></div>

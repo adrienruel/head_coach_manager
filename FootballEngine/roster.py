@@ -157,8 +157,41 @@ def _records(df: pd.DataFrame) -> List[dict]:
     return [dict(zip(cols, row)) for row in df.to_numpy(dtype=object)]
 
 
+BASE_OFFENSE_PATH = "Teams/base_offense.csv"          # écrit par Game/playbook_learning.py : jeux de base de chaque attaque
+PLAYBOOK_SELECTION = 1.0                              # poids de la maîtrise du playbook dans le choix des titulaires par le staff (1 = comme le moteur)
+
+
+def load_base_offense(path: str = BASE_OFFENSE_PATH) -> Dict[str, List[str]]:
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path)
+    return {t: list(g["play"]) for t, g in df.groupby("team", sort=False)}
+
+
+def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
+    """
+    Note « de composition » d'un joueur d'attaque : sa note + les points d'attributs que lui rapporte (ou lui coûte) sa maîtrise des jeux de base
+    de l'équipe, exactement comme le moteur les applique en match (knowledge.exec_points). Un rookie très talentueux qui ne connaît pas le
+    playbook peut donc passer derrière un vétéran moins doué qui le maîtrise : le staff arbitre entre talent et connaissance.
+    """
+    mastery = mastery or {}
+    out = []
+    for r in _records(g):
+        pid = str(r["player_id"])
+        exp, age, learn = r.get("exp"), r.get("age"), r.get("learning")
+        exp = 0.0 if exp is None or pd.isna(exp) else float(exp)
+        if exp <= 0 and age is not None and not pd.isna(age):
+            exp = max(0.0, float(age) - 22.0)
+        learn = 70.0 if learn is None or pd.isna(learn) else float(learn)
+        known = mastery.get(pid, {})
+        default = knowledge.default_mastery(exp, learn)
+        vals = [known.get(pl, default) for pl in plays] if plays else (list(known.values()) or [default])
+        out.append(float(r["grade"]) + PLAYBOOK_SELECTION * knowledge.exec_points(sum(vals) / len(vals)))
+    return pd.Series(out, index=g.index)
+
+
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
-               mastery=None, traits=None, wear=None, body=None, morale=None) -> TeamSheet:
+               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
@@ -166,11 +199,16 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
             order[pos] = {pid: i for i, pid in enumerate(g.sort_values("rank")["player_id"])}
     players = {}
     for pos, g in roster.groupby("position"):
-        g = g.sort_values("grade", ascending=False)
+        if pos in OFFENSE_POS and pos not in order:                   # composition automatique : talent ET maîtrise du playbook
+            g = g.assign(grade_sel=effective_grades(g, mastery, base_plays or []))
+        else:
+            g = g.assign(grade_sel=g["grade"])
+        g = g.sort_values("grade_sel", ascending=False)
         if pos in order:
-            g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade"], ascending=[True, False])
+            g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade_sel"], ascending=[True, False])
         elif pos in roles.SLOTS and "role" in g.columns:             # composition automatique : chaque rôle à son emplacement
-            g = pd.DataFrame(roles.auto_order(pos, g.to_dict("records")))
+            g = pd.DataFrame(roles.auto_order(pos, g.assign(grade_raw=g["grade"], grade=g["grade_sel"]).to_dict("records")))
+            g["grade"] = g["grade_raw"]                                # la composition utilise la note de sélection, le joueur garde sa vraie note
         players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in _records(g)]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
@@ -185,7 +223,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -194,7 +232,8 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         coaches = _load_coaches(coaches_dir)
         mastery, traits, wear, body = knowledge.load_mastery(), knowledge.load_trait_overrides(), knowledge.load_wear(), knowledge.load_body()
         morale = knowledge.load_morale()
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale) for t, g in frame.groupby(team_col)}
+        base = load_base_offense()
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t)) for t, g in frame.groupby(team_col)}
         if os.path.exists(ST_READY_PATH):
             st = pd.read_csv(ST_READY_PATH)
             for t, v in zip(st["Team"], st["readiness"]):

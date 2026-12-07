@@ -93,6 +93,9 @@ def _prepare_season(save, progress):
     import Games.generate_schedule as generate_schedule
     import Rosters.rosters_functions as rf
     year = save["year"]
+    from Game import udfa
+    if udfa.is_open(save):                                     # vous n'avez pas fini les non-draftés : les équipes IA jouent les rondes qui restent
+        udfa.finish(save)
     purge_orphan_contracts()                                   # contrats de joueurs disparus : ne comptent plus dans la masse salariale
     progress("Les équipes IA complètent leur effectif...")
     rf.create_full_table()
@@ -109,6 +112,10 @@ def _prepare_season(save, progress):
     for ti, t in enumerate(teams):
         if t != save["team"]:
             enforce_cap(save, ti)
+    rf.create_full_table()
+    for t in teams:                                            # les coupes pour le plafond peuvent vider un poste (3 RB minimum, etc.) : on le recomplète
+        if t != save["team"]:
+            rf.fill_roster(t)
     rf.create_full_table()
     progress("Calendrier...")
     generate_schedule.main(year)
@@ -461,6 +468,8 @@ def sim_weeks(save, weeks, progress):
     if save.get("phase") != "season":
         raise ValueError("La saison n'a pas commencé.")
     year = save["year"]
+    from Game import deadline_day
+    deadline_day.finish(save)                         # on quitte la fenêtre : les derniers échanges de la deadline tombent maintenant
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     if not modes.controls_coach(save):
         _reset_user_depth(save)                       # mode GM : le coach IA fait la composition

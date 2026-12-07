@@ -2,7 +2,8 @@
 Reconstruit le preset de base (« Ligue de départ ») à partir de l'état final d'une longue simulation, sans reprendre les records.
 
     python -m Game.league_health 25 --export-state-at=15      # simule 25 saisons et exporte l'état après la 15e dans Game/reports/etat_exporte
-    python -m Game.make_base [dossier exporté] [--start-year=2026]   # fabrique le preset de base (+ « intersaison prête ») depuis cet export
+    python -m Game.make_base [dossier exporté] [--start-year=2026]   # fabrique le preset de base (+ « intersaison prête » + scénarios) depuis cet export
+    python -m Game.make_base --scenarios-only [id ...]               # reconstruit seulement les scénarios (qb_out, playoff_race démarrent déjà en pleine saison)
 
 Ce qui est repris : joueurs, effectifs, contrats, picks, coachs, GM, scouts, besoins, philosophies, programmes universitaires (CSV de données).
 Ce qui est volontairement laissé de côté : records et Hall of Fame (retired_players.csv, statistiques des saisons passées), forme / blessures,
@@ -95,6 +96,17 @@ def shift_to_start_year(target, last_season, start_year):
     return factor
 
 
+def reset_draft_capital(target):
+    """Chaque équipe repart avec tous ses propres picks : le capital de picks hérité d'une longue simulation est très inégal (l'inégalité vient du point de départ)."""
+    import pandas as pd
+    path = os.path.join(target, "Rosters", "draft_capital.csv")
+    if os.path.exists(path):
+        df = pd.read_csv(path)
+        if {"Team", "Owner"} <= set(df.columns):
+            df["Owner"] = df["Team"]
+            df.to_csv(path, index=False)
+
+
 def archive_old_presets(preset_dir="Game/presets", archive_root="Game/presets_old"):
     """Range les presets de départ (base, prête, scénarios) dans Game/presets_old/<date>/ ; les sauvegardes de parties restent en place."""
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -110,7 +122,7 @@ def archive_old_presets(preset_dir="Game/presets", archive_root="Game/presets_ol
     return moved
 
 
-def build_base(export_dir, label=None, start_year=None):
+def build_base(export_dir, label=None, start_year=None, reset_picks=False):
     """
     Crée le preset « base » depuis `export_dir`. Retourne ses métadonnées. À lancer depuis la racine du projet.
     start_year : renomme les saisons pour que la ligue démarre cette année-là (ex. 2026) ; sinon l'année qui suit la dernière saison simulée.
@@ -125,6 +137,8 @@ def build_base(export_dir, label=None, start_year=None):
         if start_year and int(start_year) != last + 1:
             shift_to_start_year(stage, last, int(start_year))
             last = int(start_year) - 1
+        if reset_picks:                                     # par défaut les picks restent ceux de la simulation (les équipes qui ont échangé gardent leur avantage)
+            reset_draft_capital(stage)
         archive_old_presets()
         label = label or f"Ligue de départ (après la saison {last}, {info.get('seasons', '?')} ans simulés)"
         meta = presets.snapshot(presets.BASE, label, {"phase": "setup", "year": last + 1}, kind="template", data_root=stage)
@@ -165,15 +179,64 @@ def build_ready(progress=print):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def build_scenarios(ids=None, progress=print):
+    """
+    Prépare les scénarios depuis le preset de base / prêt, dans un dossier temporaire : les presets d'ÉTAPE (Game/presets/scenario_stage_w<semaine>,
+    saison déjà jouée jusqu'à la bonne semaine : rien n'est simulé au lancement) et les équipes éligibles de chaque scénario (Game/scenario_eligible.json).
+    Les données du jeu et la partie en cours ne sont pas touchées. Demande 1 à 3 minutes par scénario.
+    """
+    root = os.getcwd()
+    from Game import scenarios as sc
+    wanted = [k for k in (ids or sc.SCENARIOS) if k != "standard"]
+    tmp = tempfile.mkdtemp(prefix="make_scen_")
+    try:
+        os.makedirs(os.path.join(tmp, "Game", "presets"))
+        for name in ("base", "ready"):
+            src = os.path.join(root, "Game", "presets", name)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(tmp, "Game", "presets", name))
+        shutil.copytree(os.path.join(root, "utils"), os.path.join(tmp, "utils"), ignore=shutil.ignore_patterns("__pycache__"))
+        for folder in DATA_FOLDERS:
+            os.makedirs(os.path.join(tmp, folder), exist_ok=True)
+        os.makedirs(os.path.join(tmp, "Games"), exist_ok=True)
+        gp = os.path.join(root, "Draft", "generate_prospects")                       # modèles de prospects (lus et réécrits à la création d'une classe)
+        shutil.copytree(gp, os.path.join(tmp, "Draft", "generate_prospects"), ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc"))
+        os.chdir(tmp)
+        sys.path.insert(0, root)
+        from Game import lifecycle
+        all_eligible = {}
+        for week in sorted({sc.stage_of(k) for k in wanted}):
+            progress(f"Étape « {'intersaison' if not week else 'semaine ' + str(week)} »...")
+            all_eligible.update(lifecycle.build_stage(week, progress))
+            if week:
+                dest = os.path.join(root, "Game", "presets", sc.stage_preset(week))
+                if os.path.isdir(dest):
+                    shutil.rmtree(dest, ignore_errors=True)
+                shutil.copytree(os.path.join(tmp, "Game", "presets", sc.stage_preset(week)), dest)
+        os.chdir(root)
+        sc.save_eligible({k: v for k, v in all_eligible.items() if k in wanted})
+        for k in wanted:
+            progress(f"  {k} : {len(all_eligible.get(k, []))} équipes éligibles ({', '.join(all_eligible.get(k, [])[:6])}...)")
+    finally:
+        os.chdir(root)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(root)
     sys.path.insert(0, root)
+    if "--scenarios-only" in sys.argv:                  # python -m Game.make_base --scenarios-only [id ...] : reconstruit seulement les scénarios
+        build_scenarios([a for a in sys.argv[1:] if not a.startswith("--")] or None)
+        sys.exit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     export = args[0] if args else os.path.join(root, "Game", "reports", "etat_exporte")
     start = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--start-year=")), None)        # ex. --start-year=2026
-    meta = build_base(export, start_year=start)
+    meta = build_base(export, start_year=start, reset_picks="--reset-picks" in sys.argv)
     print(f"Preset de base créé : {meta['label']} (année {meta['year']})")
     if "--no-ready" not in sys.argv:
         build_ready()
         print("Intersaison prête recalculée.")
+        if "--no-scenarios" not in sys.argv:
+            build_scenarios()
+            print("Scénarios préparés.")

@@ -48,12 +48,12 @@ def clock_limit(rnd):
     return CLOCK_MINUTES.get(int(rnd), DEFAULT_CLOCK)
 
 
-def schedule(rng, rnd, user_on_clock, declines=0):
+def schedule(rng, rnd, user_on_clock, declines=0, limit=None):
     """
     Événements d'un pick : dict {nom: minute de jeu}.
     `declines` : refus consécutifs de l'utilisateur ; ils rendent les offres plus rares (anti-spam).
     """
-    limit = clock_limit(rnd)
+    limit = limit if limit else clock_limit(rnd)
     lo, hi = TRADE_WINDOW
     hi = min(hi, 0.8 * limit)
     t_trade = float(rng.uniform(lo, max(lo, hi)))

@@ -1,33 +1,99 @@
 /* ---------- Choix de l'équipe ---------- */
+/* Accueil en étapes : menu (Nouvelle partie / Charger / Settings) -> mode de jeu + réglages de départ -> équipe (avec aperçu) ou scénario */
+const goHomeStep=k=>{HOME.step=k;vSetup()};
+const homeBack=(to,label)=>`<p><button class="btn" onclick="goHomeStep('${to}')">← ${label}</button></p>`;
 async function vSetup(){
   const P=await api("/api/presets");MODES=P.modes;
   const templates=P.presets.filter(p=>p.kind==="template"&&!p.name.startsWith("scenario_")), saves=P.presets.filter(p=>p.kind==="save");
   if(!TPL||!templates.find(t=>t.name===TPL))TPL=P.default;
-  const teams=S.overview.teams;
-  const byDiv={};teams.forEach(t=>(byDiv[t.Division]??=[]).push(t));
-  $("#main").innerHTML=`<div class="card"><h2>Nouvelle partie</h2>
-    <p class="muted">À chaque démarrage du serveur, la partie repart de zéro (l'ancienne est conservée dans le preset « autosave »). Un preset « intersaison prête » démarre instantanément ; la ligue de départ recalcule l'intersaison (1 à 2 min).</p>
-    <div class="row"><label>Mode de jeu <select onchange="MODE=this.value;$('#modeDetail').textContent=(MODES.find(m=>m.id===MODE)||{}).detail||''">${P.modes.map(m=>`<option value="${m.id}" ${m.id===MODE?"selected":""}>${esc(m.label)}</option>`).join("")}</select></label>
-      <span class="muted" id="modeDetail">${esc((P.modes.find(m=>m.id===MODE)||{}).detail||"")}</span></div>
-    <div class="row"><label>Point de départ <select onchange="TPL=this.value">${templates.map(t=>`<option value="${t.name}" ${t.name===TPL?"selected":""}>${esc(t.label)}</option>`).join("")}</select></label>
-    ${templates.find(t=>t.name==="ready")?`<button class="btn" onclick="regenReady()">Régénérer l'intersaison de départ</button>`:""}</div></div>
-    <div class="card"><h2>Scénarios</h2><p class="muted">Des situations toutes prêtes : l'équipe est imposée (preset). Le premier lancement d'un scénario prépare ses données (1 à 2 minutes).</p>
-      <div class="teams">${P.scenarios.map(x=>`<button onclick="startScenario('${x.id}')"><b>${esc(x.label)}</b>${x.team?` · ${esc(x.team)}`:""}<div class="muted" style="font-size:12px;font-weight:400">${esc(x.detail)}</div></button>`).join("")}</div></div>
-    ${saves.length?`<div class="card"><h2>Parties sauvegardées</h2>${presetTable(saves)}</div>`:""}
-    ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button onclick="newGame('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b></button>`).join("")}</div></div>`).join("")}`;
+  if(!MODES.find(m=>m.id===MODE))MODE=MODES[0].id;
+  const step=HOME.step, modeLabel=(MODES.find(m=>m.id===MODE)||{}).label||"";
+  let html="";
+  if(step==="menu"){
+    html=`<div class="card"><h2>Draft GM</h2><p class="muted">À chaque démarrage du serveur, la partie repart de zéro (l'ancienne est conservée dans le preset « autosave »).</p>
+      <div class="teams"><button onclick="goHomeStep('mode')"><b>🆕 Nouvelle partie</b><div class="muted" style="font-size:12px;font-weight:400">Mode de jeu, puis équipe ou scénario.</div></button>
+      <button onclick="goHomeStep('load')"><b>📂 Charger</b><div class="muted" style="font-size:12px;font-weight:400">${saves.length} sauvegarde(s).</div></button>
+      <button onclick="goHomeStep('settings')"><b>⚙️ Settings</b><div class="muted" style="font-size:12px;font-weight:400">Moteur de match, point de départ.</div></button></div></div>`;
+  }else if(step==="load"){
+    html=homeBack("menu","Accueil")+(saves.length?`<div class="card"><h2>Parties sauvegardées</h2>${presetTable(saves)}</div>`:`<div class="card muted">Aucune partie sauvegardée.</div>`);
+  }else if(step==="settings"){
+    let eng="";try{eng=await engineCard()}catch(e){eng=""}
+    html=homeBack("menu","Accueil")+`<div class="card"><h2>Settings</h2>${startSettings(templates)}</div>${eng}`;
+  }else if(step==="mode"){
+    html=homeBack("menu","Accueil")+`<div class="card"><h2>Nouvelle partie · mode de jeu</h2><div class="teams">${MODES.map(m=>`<button class="${m.id===MODE?"sel":""}" onclick="MODE='${m.id}';vSetup()"><b>${esc(m.label)}</b><div class="muted" style="font-size:12px;font-weight:400">${esc(m.detail||"")}</div></button>`).join("")}</div></div>
+      <div class="card"><h2>Type de départ</h2><div class="teams">
+        <button class="${START==="league"?"sel":""}" onclick="START='league';vSetup()"><b>🏟️ Ligue installée</b><div class="muted" style="font-size:12px;font-weight:400">Les effectifs existent (ligue simulée sur 25 ans) : intersaison, re-signatures, draft de 7 tours.</div></button>
+        <button class="${START==="initial"?"sel":""}" onclick="START='initial';vSetup()"><b>🧱 Draft initiale</b><div class="muted" style="font-size:12px;font-weight:400">Toutes les équipes à 0 joueur : draft de 53 tours en serpentin, sans échanges, tous les picks à leur équipe.</div></button></div></div>
+      <div class="card"><h2>Réglages de départ</h2>${startSettings(templates)}</div>
+      <p><button class="btn primary" onclick="goHomeStep('pick')">Continuer : ${esc(modeLabel)} →</button></p>`;
+  }else{
+    const teams=S.overview.teams, byDiv={};teams.forEach(t=>(byDiv[t.Division]??=[]).push(t));
+    const scen=HOME.mode==="scenario";
+    const tabs=`<div class="subnav"><button class="${scen?"":"on"}" onclick="HOME.mode='game';HOME.preview=null;vSetup()">🏈 Choisir une équipe</button><button class="${scen?"on":""}" onclick="HOME.mode='scenario';HOME.preview=null;vSetup()">🎬 Scénario</button></div>`;
+    const sel=P.scenarios.find(x=>x.id===HOME.scenario);
+    const teamBtns=(list,cur)=>`<div class="teams">${list.map(t=>`<button data-team="${esc(t)}" class="${cur===t?"sel":""}" onclick="previewTeam('${t}')"><b>${esc(t)}</b></button>`).join("")}</div>`;
+    const body=scen?`<div class="card"><h2>Scénarios</h2>
+        <div class="teams">${P.scenarios.map(x=>`<button class="${x.id===HOME.scenario?"sel":""}" onclick="pickScenario('${x.id}')"><b>${esc(x.label)}</b>${x.start_week?` · semaine ${x.start_week}`:""}<div class="muted" style="font-size:12px;font-weight:400">${esc(x.detail)}</div></button>`).join("")}</div></div>
+        ${sel?(sel.teams&&sel.teams.length?`<div class="card"><h2>${esc(sel.label)} · équipes éligibles</h2><p class="muted">Cliquez sur une équipe pour voir son effectif, son staff et ses picks.</p>${teamBtns(sel.teams,HOME.preview)}</div><div id="teamPreview"></div>`
+          :`<div class="card muted">${sel.teams?"Aucune équipe éligible dans cette ligue.":"Scénario non préparé : lancez « python -m Game.make_base --scenarios-only »."}</div>`):""}`
+      :`<p class="muted">Cliquez sur une équipe pour voir son effectif, son staff et ses picks avant de commencer.</p><div id="teamPreview"></div>
+        ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button data-team="${esc(t.Team)}" class="${HOME.preview===t.Team?"sel":""}" onclick="previewTeam('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b></button>`).join("")}</div></div>`).join("")}`;
+    html=homeBack("mode","Mode de jeu")+`<div class="card"><h2 style="margin:0">Nouvelle partie · ${esc(modeLabel)}${START==="initial"?" · Draft initiale":""}</h2>${tabs}</div>${body}`;
+  }
+  $("#main").innerHTML=html;
+  HOME.scenarios=P.scenarios;
+  if(step==="pick"&&HOME.preview&&(HOME.mode!=="scenario"||sel0(P)))renderPreview();
 }
+function startSettings(templates){
+  return `<div class="row"><label>Point de départ <select onchange="TPL=this.value;HOME.preview=null;HOME.data=null">${templates.map(t=>`<option value="${t.name}" ${t.name===TPL?"selected":""}>${esc(t.label)}</option>`).join("")}</select></label>
+    ${templates.find(t=>t.name==="ready")?`<button class="btn" onclick="regenReady()">Régénérer l'intersaison de départ</button>`:""}</div>
+    <p class="muted">Un preset « intersaison prête » démarre instantanément ; la ligue de départ recalcule l'intersaison (1 à 2 min).</p>`;
+}
+const sel0=P=>P.scenarios.find(x=>x.id===HOME.scenario);
+function pickScenario(id){HOME.scenario=id;HOME.preview=null;HOME.data=null;vSetup()}
+const HOME={step:"menu",mode:"game",scenario:null,preview:null,data:null,tab:"players"};
+async function previewTeam(team){
+  HOME.preview=team;HOME.data=null;
+  document.querySelectorAll("#main .teams button[data-team]").forEach(b=>b.classList.toggle("sel",b.dataset.team===team));
+  await renderPreview();
+  const el=document.getElementById("teamPreview");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function previewPreset(){
+  if(HOME.mode!=="scenario")return TPL;
+  const x=(HOME.scenarios||[]).find(y=>y.id===HOME.scenario);return (x&&x.stage_preset)||TPL;
+}
+async function renderPreview(){
+  const el=document.getElementById("teamPreview");if(!el||!HOME.preview)return;
+  if(!HOME.data||HOME.data.team!==HOME.preview){try{HOME.data=await api("/api/team_preview?preset="+encodeURIComponent(previewPreset())+"&team="+encodeURIComponent(HOME.preview))}catch(e){toast(e.message,true);return}}
+  const d=HOME.data, T=HOME.tab;
+  const tab=(k,n)=>`<button class="${T===k?"on":""}" onclick="HOME.tab='${k}';renderPreview()">${n}</button>`;
+  let body="";
+  if(T==="players"){
+    const by={};d.players.forEach(p=>(by[p.position]??=[]).push(p));
+    body=`<div class="grid2">${Object.entries(by).map(([pos,list])=>`<div><h3>${posTag(pos)} <span class="muted">${list.length}</span></h3><table class="scores">${list.map(p=>`<tr><td>${esc(p.name)}</td><td class="num muted">${p.age} ans</td><td class="num">${gr(p.grade)}</td><td class="num muted">${p.salary?money(p.salary):""}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
+  }else if(T==="staff"){
+    body=`<table class="scores">${d.staff.map(c=>`<tr><td><b>${esc(ROLE_NAMES[c.role]||c.role)}</b></td><td>${esc(c.name)} <span class="muted">${c.age} ans · ${esc(c.scheme)}</span></td><td class="num">${cl(c.rating)}</td></tr>`).join("")||`<tr><td class="muted">Aucun staff.</td></tr>`}</table>`;
+  }else{
+    const years=[...new Set(d.picks.map(p=>p.year))];
+    body=years.map(y=>`<h3>Draft ${y}</h3><div class="row" style="gap:6px;flex-wrap:wrap">${d.picks.filter(p=>p.year===y).map(p=>`<span class="chip ${p.from!==d.team?"good":""}" title="Valeur ${p.value}">T${p.round}${p.from!==d.team?" (via "+esc(p.from)+")":""}</span>`).join("")}</div>`).join("")||`<p class="muted">Aucun pick.</p>`;
+  }
+  el.innerHTML=`<div class="card" style="border-color:var(--accent)"><div class="row"><h2 style="margin:0">${esc(d.team)}</h2><span class="muted">${d.players.length} joueurs · masse salariale ${money(d.payroll)} · ${d.picks.length} picks</span>
+    <button class="btn primary" style="margin-left:auto" onclick="${HOME.mode==="scenario"?`startScenario('${HOME.scenario}','${esc(d.team)}')`:`newGame('${esc(d.team)}')`}">Commencer avec les ${esc(d.team)} →</button></div>
+    <div class="subnav" style="margin-top:10px">${tab("players","👥 Effectif")}${tab("staff","🧢 Staff")}${tab("picks","🎟️ Picks")}</div>${body}</div>`;
+}
+let START='league';
 let TPL=null, MODE='gm_coach', MODES=[];
 async function goHome(){
   if(!confirm("Retourner à l'accueil et recommencer une partie ?\n\nLa partie en cours est conservée dans « Dernière partie (sauvegarde automatique) » : vous pourrez la recharger depuis l'accueil (ou avec le bouton Presets)."))return;
-  try{stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Retour à l'accueil")}catch(e){toast(e.message,true)}
+  try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Retour à l'accueil")}catch(e){toast(e.message,true)}
 }
 async function newGame(team){
   if(!confirm(`Commencer avec les ${team} ?`))return;
-  startJob("/api/new_game",{team,preset:TPL,mode:MODE});
+  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START});
 }
-async function startScenario(id){
-  if(!confirm("Lancer ce scénario ? La partie en cours est conservée dans l'autosave."))return;
-  startJob("/api/scenario_start",{id,mode:MODE});
+async function startScenario(id,team){
+  if(!confirm(`Lancer ce scénario avec les ${team} ? La partie en cours est conservée dans l'autosave.`))return;
+  startJob("/api/scenario_start",{id,team,mode:MODE});
 }
 async function regenReady(){if(!confirm("Supprimer l'intersaison prête ? La prochaine partie recalculera l'intersaison depuis la ligue de départ."))return;try{await api("/api/preset_regen",{});toast("Preset supprimé");vSetup()}catch(e){toast(e.message,true)}}
 function presetTable(list){

@@ -24,6 +24,10 @@ const tierDots=t=>`<span class="tier" title="Palier ${t}/5 : ${TIER_TXT[t]}">${[
 /* lettre d'un prospect jamais scouté (A+ à D), même palette */
 const LETTER_VAL={"A+":93,"A":89,"A-":85,"B+":81,"B":77,"B-":73,"C+":70,"C":67,"C-":65,"D":61};
 const letterTag=l=>l?`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[l]||60)}" title="Évaluation globale, potentiellement imprécise (palier 1 ou 2 de scouting)">${esc(l)}</span>`:"–";
+/* note de coach / scout / physio : lettre (A+ à D) ; la valeur exacte reste dans l'infobulle */
+const COACH_LETTERS=[[90,"A+"],[85,"A"],[80,"A-"],[75,"B+"],[70,"B"],[65,"B-"],[60,"C+"],[55,"C"],[50,"C-"],[0,"D"]];
+const coachLetter=v=>(COACH_LETTERS.find(([m])=>v>=m)||[0,"D"])[1];
+const cl=(v,tip)=>`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[coachLetter(v)]||60)}" title="${tip!=null?esc(String(tip)):Math.round(v)}">${coachLetter(v)}</span>`;
 function toast(m,bad){const t=$("#toast");t.textContent=m;t.style.background=bad?"var(--bad)":"var(--ink)";t.style.color=bad?"#fff":"var(--bg)";t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3800)}
 
 async function api(path,body){
@@ -63,7 +67,7 @@ const modeOf=()=>(S.overview&&S.overview.mode)||"gm_coach";
 const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach"};
 function tabsFor(ph){
   if(ph==="setup")return["setup"];
-  return["roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","season","scouting","stats"];
+  return["roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","season","scouting","stats","teams"];
 }
 /* écrans en lecture seule : les parties que l'IA gère pour vous restent consultables mais sans actions */
 const READONLY={gm:{depth:"Le coach IA de votre équipe fait la composition (mode GM)."},
@@ -73,8 +77,8 @@ const READONLY={gm:{depth:"Le coach IA de votre équipe fait la composition (mod
 const roMessage=t=>((READONLY[modeOf()]||{})[t])||"";
 function defaultTab(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"roster",season:"season",season_done:"season"}[ph]||"roster"}
 /* menu latéral : les 10 écrans regroupés en 4 rubriques ; la rubrique de la phase en cours est signalée */
-const NAV_GROUPS=[["Équipe","🏈",["roster","depth","locker","staff"]],["Marché","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook"]],["Semaine","📅",["season","scouting"]],["Ligue","🏆",["stats"]]];
-const NAV_ICON={roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",scouting:"🔭",stats:"📊",playbook:"📖",prospects:"🔍"};
+const NAV_GROUPS=[["Équipe","🏈",["roster","depth","locker","staff"]],["Marché","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook"]],["Semaine","📅",["season","scouting"]],["Ligue","🏆",["stats","teams"]]];
+const NAV_ICON={roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",prospects:"🔍"};
 const NAV_BADGE={};
 function renderNav(){
   const tabs=tabsFor(S.phase), nav=$("#nav");
@@ -84,7 +88,7 @@ function renderNav(){
   nav.innerHTML=NAV_GROUPS.map(([g,ic,ts])=>`<div class="ng"><div class="ngt">${ic} ${g}</div>`+ts.filter(t=>tabs.includes(t)).map(t=>
     `<button data-tab="${t}" class="${t===tab?"on":""}" onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Étape en cours"></i>':""}</button>`).join("")+`</div>`).join("")+`<div class="ng foot"><button onclick="goHome()" title="Retour à l'accueil pour recommencer une partie"><span class="ni">⌂</span>Accueil</button><button onclick="showPresets()"><span class="ni">💾</span>Sauvegardes</button></div>`;
 }
-const TABNAME={setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",locker:"Team Chemistry",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison",scouting:"Scouting",stats:"Stats",playbook:"Mon playbook",prospects:"Prospects"};
+const TABNAME={setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",locker:"Team Chemistry",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison",scouting:"Scouting",stats:"Stats",teams:"Équipes",playbook:"Mon playbook",prospects:"Prospects"};
 
 /* couleurs de l'équipe : l'accent de l'interface prend la couleur de l'équipe (éclaircie si elle est trop sombre pour le thème) */
 function teamAccent(colors){
@@ -122,7 +126,7 @@ function render2(){
   $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
   main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Lecture seule — "+msg:"";
-  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,playbook:vPlaybook,prospects:vProspects}[tab])();
+  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,prospects:vProspects}[tab])();
 }
 
 /* ---------- besoins de l'équipe ---------- */
@@ -170,7 +174,7 @@ async function nextStep(){
   try{
     if(ph==="coach_hiring")return coachRound();
     if(ph==="resign")return finishResign();
-    if(ph==="free_agency"){const d=await api("/api/fa?limit=1");return d.over?finishFA():faNextWeek()}
+    if(ph==="free_agency")return calNext();
     if(ph==="draft"){const d=await api("/api/draft");if(d.finished)return finishDraft();go("draft");return toast("La draft est en cours : choisissez, ou simulez la suite depuis l'écran Draft.")}
     if(ph==="preseason")return startSeason();
     if(ph==="season"){const wd=await api("/api/week_days");

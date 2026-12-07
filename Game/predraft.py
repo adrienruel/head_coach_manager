@@ -37,7 +37,7 @@ INTERVIEW_BASE = 12
 
 
 def available(save):
-    return bool(save.get("team")) and save.get("phase") in ("resign", "free_agency", "draft") and not (save.get("draft") or {}).get("picks")
+    return bool(save.get("team")) and save.get("phase") in ("resign", "free_agency", "draft") and not (save.get("draft") or {}).get("picks") and not (save.get("draft") or {}).get("initial")
 
 
 def _state(save):

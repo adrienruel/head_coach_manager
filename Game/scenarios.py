@@ -10,9 +10,15 @@ Scénarios : des départs de partie avec une situation et un objectif particulie
   * young_qb   : une équipe faible avec un jeune QB à très fort potentiel sur un petit contrat de 4 ans ; objectif : playoffs en
                  3 saisons en gardant ce QB.
 
-Chaque scénario est un preset « template » (scenario_<id>) avec son équipe imposée : on ne choisit pas l'équipe. Le preset est
-construit au premier lancement puis réutilisé. Il suit ensuite un objectif au fil des saisons (`save["scenario"]`).
+Chaque scénario a des ÉQUIPES ÉLIGIBLES (règles dans `eligible_teams` : ex. QB star > 80 et remplaçant < 70 pour « QB blessé », bilan proche de
+50 % pour la course aux playoffs) : on choisit l'une d'elles, avec un aperçu. Les scénarios qui démarrent en cours de saison partent d'un preset
+d'ÉTAPE commun (scenario_stage_w<semaine>, déjà joué jusqu'à la bonne semaine : rien n'est simulé au lancement) ; les équipes éligibles sont
+calculées à la préparation (Game/make_base.py) et stockées dans Game/scenario_eligible.json. La situation (QB blessé, contrats...) est appliquée à
+l'équipe choisie au lancement. Le scénario suit ensuite un objectif au fil des saisons (`save["scenario"]`).
 """
+import json
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -38,22 +44,79 @@ SCENARIOS = {
 }
 CAP_SPACE_GOAL = 0.08
 BAD_CONTRACTS = 10
-YOUNG_QB_NOW, YOUNG_QB_CEILING = 76, 95           # note actuelle et potentiel du jeune QB
+YOUNG_QB_NOW, YOUNG_QB_CEILING = 75, 92           # note actuelle et potentiel du jeune QB
 RUIN_SHIFT, BOOST_SHIFT, AFFECTED = -9, 6, 22        # décalage des attributs et nombre de joueurs touchés (les mieux notés)
 BACKUP_QB_SHIFT = -14
 START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0, "playoff_race": 65.0}
 EXPECTED = {"three_peat": 13.5}
 
 
+ELIGIBLE_FILE = "Game/scenario_eligible.json"
+QB_STAR, QB_BACKUP_MAX = 80.0, 70.0          # « QB blessé » : QB titulaire au-dessus de 80, remplaçant sous 70
+RACE_PCT = (0.35, 0.65)                      # « Course aux playoffs » : bilan de 3-5 à 5-3 après 8 matchs
+
+
+def stage_of(scenario):
+    """Semaine de départ du scénario (0 = intersaison, re-signatures)."""
+    return int(SCENARIOS[scenario].get("start_week") or 0)
+
+
+def stage_preset(week):
+    return f"scenario_stage_w{int(week)}"
+
+
+def load_eligible():
+    try:
+        with open(ELIGIBLE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_eligible(update):
+    data = load_eligible()
+    data.update(update)
+    with open(ELIGIBLE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+
+
+def eligible_teams(scenario, strengths, qbs=None, records=None, champion=None):
+    """
+    Équipes éligibles à un scénario. strengths {équipe: force} ; qbs {équipe: (note du QB titulaire, note du remplaçant)} ;
+    records {équipe: (victoires, défaites)} ; champion : dernier champion.
+    """
+    ranked = sorted(strengths, key=strengths.get)            # de la plus faible à la plus forte
+    n = len(ranked)
+    if scenario == "rebuild":
+        return ranked[:max(3, n // 5)]
+    if scenario == "three_peat":
+        return ([champion] if champion in strengths else []) + [t for t in ranked[-3:] if t != champion]
+    if scenario == "cap_hell":
+        return ranked[n // 4: 3 * n // 4]
+    if scenario == "young_qb":
+        return ranked[:n // 2]
+    if scenario == "qb_out":
+        return [t for t in ranked if t in (qbs or {}) and qbs[t][0] > QB_STAR and qbs[t][1] < QB_BACKUP_MAX]
+    if scenario == "playoff_race":
+        out = []
+        for t in ranked:
+            w, l = (records or {}).get(t, (0, 0))
+            if w + l and RACE_PCT[0] <= w / (w + l) <= RACE_PCT[1]:
+                out.append(t)
+        return out
+    return ranked
+
+
 def listing(presets_module=None):
-    """Scénarios proposés (sans « partie libre »), avec l'équipe imposée quand le preset est déjà construit."""
+    """Scénarios proposés (sans « partie libre ») avec leurs équipes éligibles (si préparées) et le preset d'aperçu."""
     out = []
+    elig = load_eligible()
     for k, v in SCENARIOS.items():
         if k == "standard":
             continue
-        name = preset_name(k)
-        meta = presets_module.get_meta(name) if presets_module and presets_module.exists(name) else None
-        out.append({"id": k, "label": v["label"], "detail": v["detail"], "team": meta["team"] if meta else None, "built": bool(meta)})
+        week = stage_of(k)
+        out.append({"id": k, "label": v["label"], "detail": v["detail"], "teams": elig.get(k), "start_week": week or None,
+                    "stage_preset": stage_preset(week) if week else None})
     return out
 
 
@@ -72,6 +135,32 @@ def team_strengths(ratings, roster_table, names):
     """Force de chaque équipe : moyenne des 22 meilleures notes de son effectif."""
     df = roster_table.merge(ratings[["player_id", "grade"]], left_on="player", right_on="player_id")
     return {names[int(t)]: float(g.nlargest(22).mean()) for t, g in df.groupby("team")["grade"] if 0 <= int(t) < len(names)}
+
+
+def context(save, with_records=False):
+    """Données des équipes pour les règles d'éligibilité, lues dans les fichiers du jeu (partie ou preset d'étape restauré)."""
+    from Game import core
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    rt = pd.read_csv("Rosters/roster_table.csv")
+    names = core.teams_info()["Team"].tolist()
+    strengths = team_strengths(ratings, rt, names)
+    df = rt.merge(ratings[["player_id", "grade", "position"]], left_on="player", right_on="player_id")
+    qbs = {}
+    for t, g in df[df["position"] == "QB"].groupby("team"):
+        if 0 <= int(t) < len(names):
+            top = sorted(g["grade"].tolist(), reverse=True)
+            qbs[names[int(t)]] = (top[0], top[1] if len(top) > 1 else 0.0)
+    records = None
+    if with_records:
+        records = {r["Team"]: (int(r["Wins"]), int(r["Losses"])) for r in season.season_progress(save)["standings"]}
+    return {"strengths": strengths, "qbs": qbs, "records": records}
+
+
+def compute_eligible(save, champion=None):
+    """Équipes éligibles de chaque scénario dont l'étape est celle de `save` (intersaison ou semaine jouée)."""
+    week = int(save.get("week") or 0) if save.get("phase") == "season" else 0
+    ctx = context(save, with_records=bool(week))
+    return {k: eligible_teams(k, ctx["strengths"], ctx["qbs"], ctx["records"], champion) for k in SCENARIOS if k != "standard" and stage_of(k) == week}
 
 
 def pick_team(scenario, strengths, champion=None):
@@ -156,19 +245,7 @@ def _young_qb(save, ratings, attributes, wbp):
     return ratings, pid
 
 
-BUILD_VERSION = 3          # à incrémenter quand la construction d'un scénario change : les presets plus anciens sont reconstruits
-
-
-def preset_stale(scenario, presets_module):
-    """Vrai si le preset du scénario a été construit avec une ancienne version (ex. avant le démarrage en pleine saison)."""
-    name = preset_name(scenario)
-    if not presets_module.exists(name):
-        return False
-    try:
-        save = presets_module._read_json(presets_module._path(name, "save.json"))
-    except (OSError, ValueError):
-        return True
-    return save.get("scenario_build") != BUILD_VERSION
+BUILD_VERSION = 4          # à incrémenter quand la construction d'un scénario change : les presets plus anciens sont reconstruits
 
 
 def grant_top_pick(save):
@@ -228,6 +305,8 @@ def apply(save, scenario, progress=lambda m: None):
     import Teams.team_players_eval as team_players_eval
     team_players_eval.main()
     team_needs_generate.main()
+    if scenario == "qb_out" and int(save.get("week") or 0) >= QB_OUT_AFTER_WEEK:       # départ après la semaine 3 : la blessure est déjà arrivée
+        injure_star_qb(save)
     return save
 
 
@@ -283,9 +362,10 @@ def progress_view(save):
     return {**sc, "label": info["label"], "detail": info["detail"]}
 
 
-def _qb_out_hook(save, week):
+def injure_star_qb(save):
+    """Le QB titulaire de votre équipe est blessé pour le reste de la saison."""
     sc = save.get("scenario") or {}
-    if sc.get("id") != "qb_out" or week != QB_OUT_AFTER_WEEK or sc.get("event"):
+    if sc.get("id") != "qb_out" or sc.get("event"):
         return
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     rt = pd.read_csv("Rosters/roster_table.csv")
@@ -299,6 +379,11 @@ def _qb_out_hook(save, week):
     status.loc[mask, "injury_total"] = PS.SEASON_ENDING_WEEKS
     write_status(status)
     sc["event"] = f"{qb['name']} (QB) est blessé pour le reste de la saison."
+
+
+def _qb_out_hook(save, week):
+    if week == QB_OUT_AFTER_WEEK:
+        injure_star_qb(save)
 
 
 qb_out_hook = _qb_out_hook

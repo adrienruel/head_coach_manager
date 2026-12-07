@@ -38,7 +38,7 @@ GM_ROUTES = {"/api/prospect_scout", "/api/predraft_pick", "/api/predraft_next", 
              "/api/fa_sign", "/api/fa_bid", "/api/fa_cancel", "/api/fa_fill", "/api/fa_week", "/api/fa_finish", "/api/trade_eval",
              "/api/trade_execute", "/api/block", "/api/swap_accept", "/api/offer_accept", "/api/roster_flag", "/api/extend",
              "/api/draft_pick", "/api/draft_auto", "/api/draft_offer", "/api/draft_proposal", "/api/draft_sim", "/api/draft_skip",
-             "/api/draft_sim_rest", "/api/draft_finish"}
+             "/api/draft_sim_rest", "/api/draft_finish", "/api/udfa_sign"}
 COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", "/api/training_focus", "/api/dev_focus_set", "/api/captains_set", "/api/locker_request", "/api/team_building", "/api/dev_focus_many", "/api/st_practice", "/api/week_plan", "/api/meeting_focus", "/api/week_training", "/api/call_sheet_set", "/api/live_start", "/api/live_decide"}
 
 

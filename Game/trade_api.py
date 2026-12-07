@@ -11,6 +11,7 @@ import pandas as pd
 
 from Game import economy, gm
 from Game import player_trading as PT
+from Draft import trading as DT
 from Draft.trading import PICK_HOARD_LIMIT as PT_HOARD_LIMIT
 from Game import season, team_mode, trade_windows
 from Game.core import (team_cap, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
@@ -89,10 +90,15 @@ class TradeContext:
         strength_rank = strength.rank(ascending=False).astype(int)
         win_pct = pd.Series({t: wins.get(t, (0.5, ""))[0] for t in self.teams})
         win_rank_pct = win_pct.rank(pct=True)
+        values = self.capital.groupby("Owner")["Value"].sum()
+        total = float(values.sum())
+        wealth = (values / total).to_dict() if total > 0 else {}
+        mean_share = 1.0 / max(1, len(self.teams))
         out = {}
         for ti, team in enumerate(self.teams):
             phil = self.philosophy.loc[team]["Future_philosophy"] if team in self.philosophy.index and "Future_philosophy" in self.philosophy.columns else "Neutral"
             score = team_mode.mode_score(win_rank_pct[team], strength_pct.get(ti, 0.5), float(age.get(ti, 27.5)), phil)
+            score = min(1.0, score + team_mode.hoard_push(wealth.get(team, 0.0) / mean_share))      # des années à thésauriser les picks : il est temps de les dépenser (win now)
             mode = team_mode.classify(score)
             record = wins.get(team, (0.5, ""))[1]
             out[team] = {"mode": mode, "score": round(score, 2), "label": team_mode.LABELS[mode],
@@ -187,6 +193,11 @@ class TradeContext:
             value += (self.CLOCK_PREMIUM - 1.0) * float(hot["Value"].sum())
         return value
 
+    def home_value(self, keys, team):
+        """Valeur brute, parmi `keys`, des picks dont `team` est l'équipe d'origine."""
+        mine = [k for k in keys if str(k).endswith("-" + team)]
+        return self.pick_values(mine) if mine else 0.0
+
     def side(self, team, incoming_ids, outgoing_ids, pick_in_keys=(), pick_out_keys=()):
         """Variation de valeur pour `team` (selon ses propres notes) si elle reçoit/cède ces joueurs et ces picks."""
         grades = self.team_eval(team)
@@ -197,9 +208,36 @@ class TradeContext:
         phil = self.philosophy.loc[team] if team in self.philosophy.index else {}
         pick_in = self.pick_values(pick_in_keys) * self.trading.acquire_multiplier(phil)
         pick_out = self.pick_values(pick_out_keys)
+        if team != self.save["team"]:                               # attachement à ses propres picks : récupérer le sien vaut plus, le céder coûte plus (malus doux)
+            pick_in += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_in_keys, team)
+            pick_out += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_out_keys, team)
+            own_out = [k for k in pick_out_keys if str(k).endswith("-" + team)]
+            if own_out:                                              # il a déjà cédé beaucoup de ses propres picks : malus exponentiel sous 70 % gardés
+                pick_out += (self.trading.retention_multiplier(self.capital, team, giving_own=len(own_out)) - 1.0) * self.home_value(pick_out_keys, team)
+        if team != self.save["team"] and len(pick_in_keys) > len(pick_out_keys):   # une équipe IA qui accumule les picks en valorise moins de nouveaux
+            pick_in /= self.trading.glut_multiplier(self.capital, team, receiving=len(pick_in_keys) - len(pick_out_keys))
+        if team != self.save["team"] and pick_out_keys:            # une équipe IA à court de picks les cède plus difficilement (malus doux)
+            pick_out *= self.trading.scarcity_multiplier(self.capital, team, giving=len(pick_out_keys))
         # l'équipe adverse (IA) évalue selon son mode ; vos propres valeurs affichées restent neutres
         mode = self.modes()[team]["mode"] if team != self.save["team"] else "balanced"
         return PT.trade_delta(roster, inc, out, self.replacement(team), pick_in, pick_out, mode=mode)
+
+
+def league_team(save, team):
+    """Effectif d'une équipe de la ligue vu par VOUS : notes selon votre évaluation (scouts), contrats, blessures, picks, mode et GM."""
+    ctx = TradeContext(save)
+    if team not in ctx.teams:
+        raise ValueError("Équipe inconnue.")
+    me = save["team"]
+    mine = ctx.team_eval(me)
+    ti = ctx.teams.index(team)
+    rows = [ctx.entry(r, mine, me) for _, r in ctx.players[ctx.players["team"] == ti].iterrows()]
+    rows.sort(key=lambda p: (POSITIONS.index(p["position"]) if p["position"] in POSITIONS else 99, -p["grade"]))
+    modes = ctx.modes()
+    gm_row = ctx.gms.get(team)
+    return {"team": team, "players": rows, "payroll": ctx.payroll(team), "cap": team_cap(save, team), "mode": modes[team],
+            "gm": ({"name": gm_row["name"], "negotiation": int(gm_row["negotiation"]), "trading": int(gm_row["trading"])} if gm_row else None),
+            "picks": ctx.picks(team), "is_me": team == me}
 
 
 def trade_overview(save, other):
@@ -263,6 +301,8 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     win = trade_windows.window(save["phase"], int(save.get("week", 0)))
     if not win["open"]:
         raise ValueError(win["label"] + ".")
+    from Game import deadline_day
+    deadline_day.assert_open(save)
     if other == me:
         raise ValueError("Choisissez une autre équipe.")
     ctx = TradeContext(save)
@@ -319,6 +359,9 @@ def move_assets(save, player_moves, pick_moves):
     Met à jour effectifs, contrats, capital de picks, ordre de la draft en cours, forme (refus de prolonger remis à zéro).
     """
     teams = teams_info()["Team"].tolist()
+    if pick_moves or player_moves:
+        DT.TRADE_STATS["other_trades"] += 1
+        DT.TRADE_STATS["other_picks"] += len(pick_moves)
     if player_moves:
         rt = pd.read_csv("Rosters/roster_table.csv")
         ct = pd.read_csv("Rosters/contracts.csv")
@@ -386,7 +429,8 @@ def _best_picks(ctx, team, limit):
     picks = ctx.picks(team)
     if not picks or limit <= 0:
         return None
-    found = ctx.trading.best_bundle_under([p["value"] for p in picks], limit)
+    weights = [ctx.trading.HOME_PICK_PREMIUM if str(p["key"]).endswith("-" + team) else 1.0 for p in picks]      # on paie d'abord avec les picks des autres
+    found = ctx.trading.best_bundle_under([p["value"] for p in picks], limit, weights=weights)
     if found is None:
         return None
     idx, total = found
@@ -461,8 +505,10 @@ def swap_offers(ctx, save, my_players, teams, limit=4):
                 if my_side["delta"] < SWAP_MIN_GAIN:
                     continue
                 out.append({"team": team, "mode": ctx.modes()[team]["label"], "give": mine["player_id"], "give_name": mine["name"],
-                            "give_position": mine["position"], "get": want["player_id"], "get_name": want["name"], "get_position": want["position"],
-                            "get_age": want["age"], "get_salary": want["salary"], "my_gain": round(my_side["delta"])})
+                            "give_position": mine["position"], "give_age": mine["age"], "give_grade": round(mine["grade"], 1), "give_salary": mine["salary"],
+                            "get": want["player_id"], "get_name": want["name"], "get_position": want["position"],
+                            "get_age": want["age"], "get_salary": want["salary"], "get_grade": round(float(mygrades.get(want["player_id"], want["grade"])), 1),
+                            "my_gain": round(my_side["delta"])})
     out.sort(key=lambda o: -o["my_gain"])
     seen, best = set(), []
     for o in out:
@@ -492,7 +538,7 @@ def trade_offers(save, max_per_player=3):
         offers = [o for o in (offer_for_player(ctx, save, t, pid) for t in ai_teams) if o]
         offers.sort(key=lambda o: -o["value"])
         p = mine[pid]
-        out["block"].append({"player_id": pid, "name": p["name"], "position": p["position"], "age": p["age"], "my_value": _my_value(ctx, save, pid),
+        out["block"].append({"player_id": pid, "name": p["name"], "position": p["position"], "age": p["age"], "grade": round(p["grade"], 1), "my_value": _my_value(ctx, save, pid),
                              "offers": offers[:max_per_player]})
     seed = zlib.crc32(f"offers-{save['year']}-{save['phase']}-{save.get('week', 0)}".encode())
     rng = np.random.default_rng(seed)
@@ -506,7 +552,7 @@ def trade_offers(save, max_per_player=3):
             if o and (best is None or o["value"] > best["value"]):
                 best = o
         if best and best["value"] >= 1.1 * mv + 60:
-            out["unsolicited"].append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"],
+            out["unsolicited"].append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"], "grade": round(p["grade"], 1),
                                        "my_value": mv, **best})
     out["unsolicited"] = sorted(out["unsolicited"], key=lambda o: -(o["value"] - o["my_value"]))[:4]
     # échanges joueur contre joueur : vos joueurs sur le marché, sinon vos plus chers
@@ -609,7 +655,7 @@ def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT):
     return total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit
 
 
-PICK_DRAIN_FROM = 0.085          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
+PICK_DRAIN_FROM = 0.055          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
 PICK_DRAIN_CHANCE = 0.7
 
 
@@ -618,6 +664,40 @@ def _rich_teams(ctx, candidates, threshold=PICK_DRAIN_FROM):
     owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
     total = sum(owned.values())
     return [t for t in candidates if total > 0 and owned.get(t, 0.0) / total > threshold]
+
+
+def _position_minimum(position):
+    return int(pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position").loc[position, "minimum"])
+
+
+SWAP_SHARE = 0.6              # part des tentatives d'échange IA qui essaient d'abord un échange joueur contre joueur (les picks ne sont plus la seule monnaie)
+AI_SWAP_CANDIDATES = 5        # joueurs les plus chers de chaque équipe étudiés
+
+
+def _ai_swap(ctx, save, a, b):
+    """
+    Échange joueur contre joueur entre deux équipes IA : chacune juge selon son propre gain marginal (le joueur qui arrive contre celui qui part,
+    par rapport au remplaçant disponible à ce poste), son mode et son GM. On retient l'échange qui satisfait le mieux les deux. None s'il n'y en a pas.
+    """
+    ra = sorted((p for p in ctx.roster(a) if not p["locked"]), key=lambda p: -p["ask"])[:AI_SWAP_CANDIDATES]
+    rb = sorted((p for p in ctx.roster(b) if not p["locked"]), key=lambda p: -p["ask"])[:AI_SWAP_CANDIDATES]
+    counts = {t: pd.Series([p["position"] for p in ctx.roster(t)]).value_counts() for t in (a, b)}
+    best = None
+    for p in ra:
+        for q in rb:
+            if p["position"] != q["position"]:
+                if counts[a].get(p["position"], 0) <= _position_minimum(p["position"]) or counts[b].get(q["position"], 0) <= _position_minimum(q["position"]):
+                    continue                                  # un poste ne passe jamais sous son minimum
+            if not (_can_afford(ctx, save, b, p["salary"], q["salary"]) and _can_afford(ctx, save, a, q["salary"], p["salary"])):
+                continue
+            side_a = ctx.side(a, [q["player_id"]], [p["player_id"]])
+            side_b = ctx.side(b, [p["player_id"]], [q["player_id"]])
+            if not (PT.ai_accepts(side_a, ctx.trading_skill(a)) and PT.ai_accepts(side_b, ctx.trading_skill(b))):
+                continue
+            score = side_a["delta"] + side_b["delta"]
+            if best is None or score > best[0]:
+                best = (score, p, q)
+    return best
 
 
 def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
@@ -641,6 +721,15 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
         roster_a = ctx.roster(a)
         if not roster_a:
             continue
+        if rng.random() < SWAP_SHARE:
+            swap = _ai_swap(ctx, save, a, b)
+            if swap is not None:
+                _, p, q = swap
+                move_assets(save, {p["player_id"]: b, q["player_id"]: a}, {})
+                done.append({"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0)), "from": a, "to": b,
+                             "player": f"{p['name']} ⇄ {q['name']}", "position": p["position"], "picks": [], "value": 0})
+                ctx = TradeContext(save)
+                continue
         for i in rng.choice(len(roster_a), size=min(6, len(roster_a)), replace=False):
             p = roster_a[int(i)]
             if p["locked"]:
@@ -648,6 +737,8 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
             pid = p["player_id"]
             if not _can_afford(ctx, save, b, p["salary"], 0.0):
                 continue
+            if sum(1 for q in roster_a if q["position"] == p["position"]) <= _position_minimum(p["position"]):
+                continue                                    # le vendeur garde le minimum de joueurs à ce poste (3 RB, etc.)
             gain_b = ctx.side(b, [pid], [])["delta"]
             if gain_b < 100:
                 continue
@@ -678,7 +769,14 @@ def _weekly_ai_trades(save, week):
     """Crochet de saison : avant la deadline, quelques échanges entre équipes IA par semaine."""
     if trade_windows.window("season", week)["open"]:
         rng = np.random.default_rng(zlib.crc32(f"ai-trades-{save['year']}-{week}".encode()))
-        ai_trade_round(save, rng, max_trades=int(rng.integers(0, 3)))
+        if week == trade_windows.TRADE_DEADLINE_WEEK - 1:          # dernière fenêtre : la moitié des échanges de la saison se font à la deadline (33 à 60 % dans la NFL)
+            if save.get("team"):
+                from Game import deadline_day
+                deadline_day.prepare(save)                         # joueur humain : les échanges tombent un par un pendant le chrono de la Deadline Day
+                return
+            ai_trade_round(save, rng, attempts=300, max_trades=int(rng.integers(6, 11)))
+        else:
+            ai_trade_round(save, rng, max_trades=int(rng.integers(0, 3)))
 
 
 season.WEEK_HOOKS[:] = [h for h in season.WEEK_HOOKS if getattr(h, "__name__", "") != "_weekly_ai_trades"] + [_weekly_ai_trades]

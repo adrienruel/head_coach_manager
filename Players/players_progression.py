@@ -9,6 +9,7 @@ GRADE_TARGETS_PATH = "Players/grade_targets.csv"
 ARCHIVE_PATH = "Players/archived_players.csv"
 YEARS_UNSIGNED_LIMIT = 3      # saisons sans contrat avant archivage
 MAX_NORMALIZATION_SHIFT = 2   # décalage max (en points) appliqué par an et par poste
+NORMALIZE_GRADES = True       # False : plus de recalage annuel de la moyenne des notes de chaque poste sur Players/grade_targets.csv (test : league_health --no-normalize)
 
 
 def _stochastic_round(x):
@@ -17,7 +18,7 @@ def _stochastic_round(x):
 
 
 GROWTH_UNTIL = {"physical": 26, "technical": 28, "mental": 34}      # âge avant lequel le joueur progresse encore
-DECLINE_START = {"physical": 28, "technical": 31, "mental": 35}     # âge du premier déclin mesurable (avant : plateau)
+DECLINE_START = {"physical": 27, "technical": 29, "mental": 34}     # âge du premier déclin mesurable (avant : plateau)
 DECLINE_SCALE = {"physical": 1.0, "technical": 0.9, "mental": 0.4}
 FOCUS_GAIN, FOCUS_OTHERS, FOCUS_DECLINE = 1.5, 0.75, 0.6
 AUTO_GAIN, AUTO_OTHERS, AUTO_DECLINE = 1.25, 0.9, 0.8             # focus « auto » : même logique, effet modeste
@@ -151,7 +152,7 @@ def normalize_league(ratings, potentials, attributes, weights_df, signed_ids):
     pot.index = ratings.index
 
     for pos, cur in current.items():
-        if pos not in targets.index:
+        if not NORMALIZE_GRADES or pos not in targets.index:
             continue
         delta = float(np.clip(targets[pos] - cur, -MAX_NORMALIZATION_SHIFT, MAX_NORMALIZATION_SHIFT))
         if abs(delta) < 0.05:
@@ -262,6 +263,10 @@ def retire_players():
     all_potential = pd.read_csv("Players/all_players_potentials.csv")
     roster_table = pd.read_csv("Rosters/roster_table.csv")
     all_players['age'] += 1  # Incrémente l’âge de tous les joueurs
+    # Expérience : +1 chaque saison (initialisée depuis l'âge si la colonne n'a jamais été tenue à jour)
+    if 'exp' not in all_players.columns or all_players['exp'].fillna(0).max() <= 0:
+        all_players['exp'] = (all_players['age'] - 23).clip(lower=0)
+    all_players['exp'] = all_players['exp'].fillna(0).astype(int) + 1
 
     # Saisons consécutives sans contrat
     signed = all_players['player_id'].isin(roster_table['player'])

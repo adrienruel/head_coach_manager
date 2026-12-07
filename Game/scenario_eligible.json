@@ -1,0 +1,76 @@
+{
+ "rebuild": [
+  "Lions",
+  "Packers",
+  "Browns",
+  "Commanders",
+  "Raiders",
+  "Giants"
+ ],
+ "three_peat": [
+  "Rams",
+  "Panthers",
+  "Bengals",
+  "Bears"
+ ],
+ "cap_hell": [
+  "Cardinals",
+  "Titans",
+  "Buccaneers",
+  "Dolphins",
+  "Vikings",
+  "Cowboys",
+  "Falcons",
+  "Texans",
+  "Rams",
+  "Chargers",
+  "Broncos",
+  "Ravens",
+  "Eagles",
+  "Saints",
+  "Bills",
+  "Colts"
+ ],
+ "young_qb": [
+  "Lions",
+  "Packers",
+  "Browns",
+  "Commanders",
+  "Raiders",
+  "Giants",
+  "Chiefs",
+  "Patriots",
+  "Cardinals",
+  "Titans",
+  "Buccaneers",
+  "Dolphins",
+  "Vikings",
+  "Cowboys",
+  "Falcons",
+  "Texans"
+ ],
+ "qb_out": [
+  "Cowboys",
+  "Buccaneers",
+  "Chiefs"
+ ],
+ "playoff_race": [
+  "Lions",
+  "Packers",
+  "Browns",
+  "Titans",
+  "Patriots",
+  "Buccaneers",
+  "Cardinals",
+  "Broncos",
+  "Chargers",
+  "Eagles",
+  "Dolphins",
+  "Chiefs",
+  "Seahawks",
+  "Ravens",
+  "Colts",
+  "Bengals",
+  "Bears"
+ ]
+}

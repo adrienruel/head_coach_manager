@@ -1,0 +1,1691 @@
+year,week,player_id,name,team,level,incident,games,fine,cut
+2026,1,PLY079193,HOLLOWAY  Otis,Cowboys,2,Détention d'une arme non déclarée,2,55000,0
+2026,2,PLY075506,SHARP  Timothy,Patriots,2,Conduite en état d'ivresse (DUI),2,60000,0
+2026,2,PLY076760,SIMON  Roger,Bengals,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,2,PLY075444,BLACKMON  Dalton,Patriots,1,Violation du règlement interne (couvre-feu),1,30000,0
+2026,2,PLY079717,HENRY  Roger,Packers,2,Violation de la politique de conduite,1,45000,0
+2026,2,PLY079620,RICHTER  Brian,Chargers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2026,2,PLY079082,PEREZ  Francois,Colts,3,Suspension indéfinie (substances et conduite),17,250000,0
+2026,3,PLY075849,THORNTON  Melvin,Saints,1,Bagarre à l'entraînement,0,20000,0
+2026,3,PLY079559,PERKINS  Gerald,Lions,3,Port d'arme illégal,7,120000,0
+2026,3,PLY079742,HAYWOOD  Terron,Vikings,2,Violation de la politique sur les substances,3,50000,1
+2026,4,PLY078486,RUSSELL  Alexander,Falcons,2,Détention d'une arme non déclarée,2,55000,0
+2026,5,PLY076821,AFOLABI  Chukwuemeka,Bears,1,Excès de vitesse et conduite imprudente,0,10000,0
+2026,5,PLY079116,TUBBS  Maurice,Cowboys,2,Violation de la politique de conduite,3,45000,0
+2026,6,PLY076503,SAPOLU  Ioasa,Falcons,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,6,PLY079656,MOSLEY  Terron,Vikings,1,Violation du règlement interne (couvre-feu),0,30000,0
+2026,6,PLY079164,DELGADO  Rolando,49ers,3,Arrestation après une altercation,6,100000,1
+2026,7,PLY075943,NEWSOME  Peter,Packers,2,Bagarre dans un bar,2,40000,0
+2026,7,PLY075780,TRUJILLO  Hugo,Jaguars,2,Conduite en état d'ivresse (DUI),3,60000,0
+2026,7,PLY079235,PINKNEY  Wendell,Giants,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2026,7,PLY074288,TORRES  Christian,Chargers,2,Bagarre dans un bar,0,40000,0
+2026,7,PLY077180,EPPS  Josiah,Panthers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2026,8,PLY078490,JACKSON  Carl,Texans,2,Violation de la politique de conduite,2,45000,0
+2026,8,PLY078411,STEIN  Hans,Chiefs,3,Arrestation pour violences,6,150000,0
+2026,8,PLY079063,WALLER  DeMarco,Falcons,3,Arrestation pour violences,8,150000,0
+2026,8,PLY078863,SORIA  Nestor,Bills,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2026,9,PLY076289,STALLWORTH  Alvin,Saints,2,Conduite en état d'ivresse (DUI),0,60000,0
+2026,9,PLY076727,COOK  Trevor,Patriots,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,9,PLY076589,PAPADOPOULOS  Kevin,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,9,PLY077447,WU  Zachary,Rams,1,Violation du règlement interne (couvre-feu),1,30000,0
+2026,10,PLY076601,KOENIG  Otto,Commanders,2,Violation de la politique sur les substances,2,50000,0
+2026,10,PLY078528,HOLLAND  Parker,49ers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2026,11,PLY077008,LOUIS  Jose,Packers,2,Bagarre dans un bar,2,40000,0
+2026,11,PLY076031,WAGNER  Rolf,Steelers,2,Violation de la politique de conduite,3,45000,0
+2026,12,PLY077223,SY  Chijioke,Chiefs,3,Port d'arme illégal,6,120000,0
+2026,12,PLY076480,NEWTON  Benjamin,Browns,3,Arrestation après une altercation,5,100000,0
+2026,12,PLY078482,ENGEL  Douglas,49ers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2026,13,PLY077567,LEVENTIS  Gary,Lions,2,Violation de la politique sur les substances,4,50000,0
+2026,13,PLY076329,HUNT  Hayden,Seahawks,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,13,PLY077180,EPPS  Josiah,Panthers,2,Violation de la politique de conduite,3,45000,0
+2026,14,PLY078422,JOHNSON  Mark,Titans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,14,PLY075921,RICHTER  Otto,Raiders,2,Violation de la politique de conduite,2,45000,0
+2026,14,PLY078013,SCOTT  Ethan,Titans,2,Conduite en état d'ivresse (DUI),3,60000,0
+2026,15,PLY078395,KRAWCZYK  Marek,Bengals,1,Violation du règlement interne (couvre-feu),1,30000,0
+2026,15,PLY075943,NEWSOME  Peter,Packers,2,Violation de la politique de conduite,2,45000,0
+2026,15,PLY077865,SANNA  Dominic,Eagles,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,15,PLY074240,MCKINNEY  Joe,Dolphins,2,Violation de la politique sur les substances,3,50000,0
+2026,15,PLY077823,SCHWARTZ  Willie,Rams,1,Bagarre à l'entraînement,0,20000,0
+2026,15,PLY079502,RUIZ  Randy,Chargers,3,Arrestation après une altercation,5,100000,1
+2026,16,PLY078027,TARVER  Arthur,Falcons,2,Violation de la politique sur les substances,2,50000,0
+2026,16,PLY078417,ELLIS  Sean,Falcons,2,Conduite en état d'ivresse (DUI),2,60000,0
+2026,16,PLY077001,WIGGINS  Otis,49ers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2026,16,PLY074288,TORRES  Christian,Chargers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2026,17,PLY079174,ADDERLEY  Brandon,Chiefs,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,17,PLY079165,SANNA  Shane,Saints,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2026,18,PLY076446,ARMSTRONG  William,Steelers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2026,18,PLY076503,SAPOLU  Ioasa,Falcons,1,Excès de vitesse et conduite imprudente,0,10000,0
+2026,18,PLY077223,SY  Chijioke,Chiefs,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,0
+2026,18,PLY076808,CERVANTES  Thomas,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2026,18,PLY077117,THORNTON  Jamal,Ravens,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2026,18,PLY078417,ELLIS  Sean,Falcons,2,Détention d'une arme non déclarée,0,55000,0
+2026,18,PLY076168,CRUMP  William,Rams,3,Suspension indéfinie (substances et conduite),17,250000,0
+2027,1,PLY077882,WOFFORD  Steven,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2027,1,PLY074866,SARPONG  Uche,Saints,3,Arrestation après une altercation,5,100000,0
+2027,1,PLY079598,ROTH  Erik,Packers,3,Port d'arme illégal,4,120000,0
+2027,2,PLY076270,OUATTARA  Willie,Broncos,2,Violation de la politique sur les substances,3,50000,0
+2027,2,PLY079649,CRUMP  Tariq,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2027,2,PLY077187,DAY  Donald,Commanders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,2,PLY077180,EPPS  Josiah,Panthers,2,Violation de la politique de conduite,3,45000,0
+2027,3,PLY076835,CORONA  Lorenzo,49ers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,3,PLY080192,ESTRADA  Tanner,Ravens,2,Conduite en état d'ivresse (DUI),0,60000,0
+2027,4,PLY078630,MCDANIEL  Ronald,Lions,2,Violation de la politique sur les substances,3,50000,0
+2027,4,PLY078198,FALEOLO  Blake,Bears,3,Port d'arme illégal,6,120000,0
+2027,4,PLY076791,BETHEA  Billy,49ers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2027,4,PLY076937,PITTMAN  Roy,Falcons,2,Violation de la politique sur les substances,3,50000,0
+2027,4,PLY078335,KUEHN  Bruce,Jaguars,3,Arrestation pour violences,6,150000,1
+2027,4,PLY077247,KANAHELE  Stephen,Rams,2,Conduite en état d'ivresse (DUI),2,60000,0
+2027,4,PLY078411,STEIN  Hans,Chiefs,3,Arrestation pour violences,7,150000,0
+2027,4,PLY079841,MAGGIO  Gerald,Raiders,1,Bagarre à l'entraînement,0,20000,0
+2027,4,PLY080138,ACOSTA  Gerald,Packers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2027,5,PLY079425,CARROLL  Robert,Saints,1,Violation du règlement interne (couvre-feu),1,30000,0
+2027,5,PLY078288,SHAW  Samuel,Buccaneers,2,Détention d'une arme non déclarée,2,55000,0
+2027,6,PLY078395,KRAWCZYK  Marek,Bengals,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,6,PLY079710,COOPER  Jesse,Patriots,2,Conduite en état d'ivresse (DUI),2,60000,0
+2027,6,PLY079298,SWAIN  Louis,Steelers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,6,PLY079733,MACK  Juan,Dolphins,1,Retards répétés aux réunions d'équipe,0,25000,0
+2027,6,PLY079521,ROSS  Johnny,Raiders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2027,7,PLY079041,WALDEN  Jamal,Broncos,2,Violation de la politique de conduite,2,45000,0
+2027,7,PLY078417,ELLIS  Sean,Falcons,2,Bagarre dans un bar,1,40000,0
+2027,7,PLY079907,WITHERSPOON  Stephen,Falcons,2,Détention d'une arme non déclarée,2,55000,0
+2027,7,PLY079425,CARROLL  Robert,Saints,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,8,PLY076372,HOSKINS  Dustin,Bears,1,Violation du règlement interne (couvre-feu),1,30000,0
+2027,9,PLY079063,WALLER  DeMarco,Falcons,3,Violences conjugales (politique de la ligue : 6 matchs minimum),6,200000,0
+2027,9,PLY079339,LUND  Rasmus,Dolphins,3,Suspension indéfinie (substances et conduite),17,250000,0
+2027,10,PLY078630,MCDANIEL  Ronald,Lions,2,Détention d'une arme non déclarée,0,55000,0
+2027,10,PLY075887,KUHN  Erik,Falcons,3,Arrestation pour violences,6,150000,0
+2027,10,PLY077117,THORNTON  Jamal,Commanders,3,Suspension indéfinie (substances et conduite),17,250000,0
+2027,10,PLY077026,NGUYEN  Keith,Chiefs,2,Conduite en état d'ivresse (DUI),2,60000,0
+2027,10,PLY075565,RAGLAND  Derrick,Jets,1,Violation du règlement interne (couvre-feu),0,30000,0
+2027,10,PLY078999,GAINES  Calvin,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2027,11,PLY075891,MARKOVIC  Marko,Chiefs,1,Retards répétés aux réunions d'équipe,0,25000,0
+2027,11,PLY076027,TRAMMELL  Lamar,Commanders,3,Port d'arme illégal,8,120000,0
+2027,11,PLY080092,CARON  Henri,Bills,2,Bagarre dans un bar,2,40000,0
+2027,11,PLY078949,BALLARD  Donald,49ers,2,Détention d'une arme non déclarée,3,55000,0
+2027,11,PLY076180,MCCLAIN  Kareem,Browns,3,Port d'arme illégal,8,120000,0
+2027,11,PLY080015,HARDAWAY  Derrick,Packers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2027,11,PLY079598,ROTH  Erik,Packers,3,Arrestation pour violences,6,150000,0
+2027,12,PLY078198,FALEOLO  Blake,Bears,3,Port d'arme illégal,5,120000,0
+2027,12,PLY076937,PITTMAN  Roy,Falcons,2,Bagarre dans un bar,2,40000,0
+2027,12,PLY075565,RAGLAND  Derrick,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2027,12,PLY076499,MCKNIGHT  Chris,Eagles,1,Retards répétés aux réunions d'équipe,0,25000,0
+2027,12,PLY078863,SORIA  Nestor,Packers,3,Arrestation pour violences,7,150000,0
+2027,12,PLY078209,FOSTER  Andrew,Giants,3,Arrestation pour violences,6,150000,1
+2027,12,PLY079620,RICHTER  Brian,Commanders,3,Arrestation pour violences,8,150000,0
+2027,12,PLY074937,GADSON  Rahsaan,Broncos,2,Conduite en état d'ivresse (DUI),3,60000,0
+2027,12,PLY080192,ESTRADA  Tanner,Ravens,2,Violation de la politique sur les substances,3,50000,0
+2027,13,PLY080214,ADKINS  Paul,Patriots,2,Conduite en état d'ivresse (DUI),2,60000,0
+2027,13,PLY076220,DOBBINS  Stanley,Colts,1,Excès de vitesse et conduite imprudente,0,10000,0
+2027,14,PLY074866,SARPONG  Uche,Saints,3,Arrestation après une altercation,5,100000,0
+2027,14,PLY076480,NEWTON  Benjamin,Browns,3,Violences conjugales (politique de la ligue : 6 matchs minimum),11,200000,0
+2027,14,PLY079161,LARA  Rolando,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2027,15,PLY078610,HAYWOOD  DeMarco,Vikings,3,Arrestation après une altercation,4,100000,0
+2027,15,PLY078411,STEIN  Hans,Chiefs,3,Arrestation pour violences,7,150000,1
+2027,15,PLY075550,LECOMTE  Clement,Saints,3,Arrestation pour violences,9,150000,1
+2027,15,PLY079488,PACHECO  Raul,Packers,1,Bagarre à l'entraînement,0,20000,0
+2027,16,PLY079723,CASTRO  Tomas,Chiefs,2,Détention d'une arme non déclarée,2,55000,0
+2027,16,PLY078490,JACKSON  Carl,Texans,2,Violation de la politique sur les substances,3,50000,0
+2027,16,PLY075811,FRANKLIN  Juan,Commanders,1,Bagarre à l'entraînement,0,20000,0
+2027,16,PLY078324,RODRIGUEZ  Henri,Dolphins,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,17,PLY076808,CERVANTES  Thomas,Lions,3,Arrestation après une altercation,0,100000,0
+2027,17,PLY078482,ENGEL  Douglas,49ers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2027,17,PLY076168,CRUMP  William,Rams,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2027,17,PLY079917,DESANTIS  Travis,Dolphins,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,18,PLY078743,HART  Jerry,Broncos,3,Suspension indéfinie (substances et conduite),17,250000,0
+2027,18,PLY076423,MANCINI  Arthur,Jets,1,Violation du règlement interne (couvre-feu),1,30000,0
+2027,18,PLY077412,LEGGETT  Raheem,Jaguars,1,Excès de vitesse et conduite imprudente,0,10000,0
+2027,18,PLY079455,PIERCE  Jalen,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2027,18,PLY078203,RANGEL  Hugo,Jaguars,1,Excès de vitesse et conduite imprudente,0,10000,0
+2027,18,PLY080180,EPPS  Wendell,Jets,2,Conduite en état d'ivresse (DUI),3,60000,0
+2027,18,PLY079559,PERKINS  Gerald,Lions,3,Port d'arme illégal,8,120000,1
+2027,18,PLY080003,THOMAS  Lavar,Dolphins,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2027,18,PLY080140,PIERCE  Quentin,Lions,3,Port d'arme illégal,6,120000,0
+2028,1,PLY077983,PHILIPPE  Willie,Chiefs,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,0
+2028,1,PLY077670,KEARSE  Jonathan,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2028,1,PLY080460,RAINEY  Melvin,Cowboys,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,2,PLY079174,ADDERLEY  Brandon,Cardinals,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,2,PLY076808,CERVANTES  Thomas,Lions,3,Arrestation après une altercation,5,100000,0
+2028,2,PLY079210,WARREN  Richard,Packers,2,Bagarre dans un bar,2,40000,0
+2028,2,PLY080015,HARDAWAY  Derrick,Packers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2028,2,PLY080444,FLUKER  Trevon,Falcons,3,Port d'arme illégal,8,120000,1
+2028,3,PLY078863,SORIA  Nestor,Packers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2028,3,PLY079116,TUBBS  Maurice,Packers,2,Détention d'une arme non déclarée,0,55000,0
+2028,3,PLY080242,STEPIEN  Walter,Lions,2,Violation de la politique sur les substances,3,50000,0
+2028,4,PLY078610,HAYWOOD  DeMarco,Vikings,3,Arrestation pour violences,6,150000,1
+2028,4,PLY080227,BARNES  Tariq,Commanders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2028,4,PLY076829,BRYANT  Raymond,Lions,2,Violation de la politique de conduite,2,45000,0
+2028,4,PLY075689,HATCHER  Paul,Packers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,1
+2028,4,PLY079839,GRAHAM  Blake,Patriots,2,Violation de la politique sur les substances,3,50000,0
+2028,4,PLY078345,BRADY  Edward,Lions,2,Violation de la politique sur les substances,2,50000,0
+2028,5,PLY076951,GAINES  Hakeem,Chiefs,1,Excès de vitesse et conduite imprudente,0,10000,0
+2028,5,PLY079474,KEALOHA  Keith,Bills,2,Bagarre dans un bar,2,40000,0
+2028,5,PLY075720,WOMACK  Rahsaan,Bears,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,5,PLY080510,GUTIERREZ  Santiago,Ravens,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,5,PLY074937,GADSON  Rahsaan,Broncos,2,Bagarre dans un bar,1,40000,0
+2028,5,PLY079838,PAUL  Drew,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2028,6,PLY079312,BAKKER  Dirk,Eagles,2,Bagarre dans un bar,0,40000,0
+2028,7,PLY079730,HARDAWAY  Jerry,Texans,2,Détention d'une arme non déclarée,2,55000,0
+2028,8,PLY075689,HATCHER  Paul,Vikings,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,1
+2028,8,PLY077266,OWUSU  Bryce,Saints,2,Conduite en état d'ivresse (DUI),2,60000,0
+2028,8,PLY079620,RICHTER  Brian,Commanders,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,1
+2028,8,PLY080190,WINTER  Jack,Bengals,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,8,PLY079942,HIGHTOWER  DeMarco,Broncos,2,Bagarre dans un bar,2,40000,0
+2028,9,PLY077117,THORNTON  Jamal,Commanders,3,Arrestation pour violences,9,150000,1
+2028,9,PLY079488,PACHECO  Raul,Packers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2028,10,PLY077121,MCDONALD  Roger,Broncos,1,Bagarre à l'entraînement,0,20000,0
+2028,10,PLY077222,DEANGELIS  Raymond,Packers,2,Détention d'une arme non déclarée,3,55000,0
+2028,10,PLY079312,BAKKER  Dirk,Eagles,2,Bagarre dans un bar,1,40000,0
+2028,10,PLY079615,HARRINGTON  Colby,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,10,PLY079109,RUCKER  Roderick,Eagles,2,Violation de la politique sur les substances,2,50000,0
+2028,11,PLY076329,HUNT  Hayden,Seahawks,1,Excès de vitesse et conduite imprudente,0,10000,0
+2028,11,PLY076376,CASSIDY  Dalton,Patriots,3,Violences conjugales (politique de la ligue : 6 matchs minimum),11,200000,0
+2028,12,PLY078048,SATO  Louis,Chiefs,1,Violation du règlement interne (couvre-feu),1,30000,0
+2028,12,PLY076791,BETHEA  Billy,Dolphins,3,Arrestation après une altercation,6,100000,0
+2028,12,PLY079559,PERKINS  Gerald,Bengals,3,Port d'arme illégal,5,120000,1
+2028,12,PLY078883,LEGGETT  Trevon,Colts,2,Violation de la politique de conduite,0,45000,0
+2028,12,PLY079339,LUND  Rasmus,Dolphins,3,Port d'arme illégal,7,120000,0
+2028,13,PLY079672,LEMAIRE  Ethan,Cardinals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2028,13,PLY077865,SANNA  Dominic,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2028,13,PLY078059,CARLSON  Sean,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,14,PLY076772,RASHAD  Michael,Ravens,1,Violation du règlement interne (couvre-feu),0,30000,0
+2028,14,PLY078613,MORENO  Emilio,Browns,2,Bagarre dans un bar,2,40000,0
+2028,14,PLY077035,FRANCIS  Henry,Seahawks,1,Bagarre à l'entraînement,0,20000,0
+2028,15,PLY076808,CERVANTES  Thomas,Lions,3,Arrestation après une altercation,5,100000,0
+2028,15,PLY077149,CURRY  Nathan,Chiefs,3,Arrestation pour violences,8,150000,0
+2028,15,PLY078486,RUSSELL  Alexander,Falcons,2,Violation de la politique de conduite,1,45000,0
+2028,15,PLY079717,HENRY  Roger,Packers,2,Bagarre dans un bar,0,40000,0
+2028,15,PLY080304,BALLARD  Hakeem,Chiefs,1,Bagarre à l'entraînement,0,20000,0
+2028,16,PLY076270,OUATTARA  Willie,Broncos,2,Violation de la politique sur les substances,0,50000,0
+2028,16,PLY078335,KUEHN  Bruce,Bills,3,Arrestation pour violences,6,150000,1
+2028,16,PLY076418,JUNG  Jeffrey,Lions,3,Port d'arme illégal,5,120000,0
+2028,16,PLY077983,PHILIPPE  Willie,Chiefs,3,Arrestation après une altercation,5,100000,0
+2028,16,PLY078417,ELLIS  Sean,Falcons,2,Bagarre dans un bar,1,40000,0
+2028,16,PLY079152,LIE  Sven,Broncos,1,Violation du règlement interne (couvre-feu),1,30000,0
+2028,17,PLY079789,SUZUKI  David,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2028,17,PLY075416,LEONARD  Ethan,Dolphins,1,Violation du règlement interne (couvre-feu),0,30000,0
+2028,17,PLY077906,KRAWCZYK  Christopher,Bengals,3,Suspension indéfinie (substances et conduite),0,250000,1
+2028,17,PLY078866,WORTHY  Walter,Patriots,2,Détention d'une arme non déclarée,2,55000,0
+2028,17,PLY079235,PINKNEY  Wendell,Giants,3,Arrestation pour violences,6,150000,1
+2028,17,PLY080592,MAFI  Wesley,Browns,3,Port d'arme illégal,4,120000,0
+2028,17,PLY080178,TANG  Tyler,Packers,2,Détention d'une arme non déclarée,3,55000,0
+2028,18,PLY078381,HOSKINS  Jabari,Patriots,2,Bagarre dans un bar,0,40000,0
+2028,18,PLY079154,REYES  Ricardo,Vikings,1,Retards répétés aux réunions d'équipe,0,25000,0
+2029,1,PLY077223,SY  Chijioke,Patriots,3,Arrestation après une altercation,6,100000,1
+2029,1,PLY080906,WALDEN  Sedrick,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,2,PLY075550,LECOMTE  Clement,Rams,3,Arrestation après une altercation,5,100000,1
+2029,2,PLY080325,NYGARD  Leif,Bengals,1,Violation du règlement interne (couvre-feu),0,30000,0
+2029,2,PLY080878,GUPTA  Jeremy,Jets,2,Conduite en état d'ivresse (DUI),3,60000,0
+2029,3,PLY078335,KUEHN  Bruce,Bengals,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,1
+2029,3,PLY080727,BLACKWOOD  Kervens,Chiefs,3,Arrestation pour violences,9,150000,0
+2029,4,PLY076226,SOTO  Gerald,Packers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2029,4,PLY080987,RHODES  Russell,Packers,2,Violation de la politique sur les substances,0,50000,0
+2029,4,PLY078986,DAYE  Jaylen,Ravens,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,4,PLY079843,MURDOCH  Fraser,Jets,1,Excès de vitesse et conduite imprudente,0,10000,0
+2029,4,PLY079951,SHARP  Wesley,Saints,1,Violation du règlement interne (couvre-feu),0,30000,0
+2029,5,PLY078395,KRAWCZYK  Marek,Bengals,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,5,PLY077731,NASCIMENTO  Rhett,Vikings,1,Bagarre à l'entraînement,0,20000,0
+2029,5,PLY076821,AFOLABI  Chukwuemeka,Bears,1,Violation du règlement interne (couvre-feu),0,30000,0
+2029,5,PLY079705,LAMB  Brock,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,5,PLY079802,FRASER  Trevor,Vikings,3,Arrestation après une altercation,6,100000,0
+2029,6,PLY078696,COBBS  Jerome,Bengals,1,Retards répétés aux réunions d'équipe,0,25000,0
+2029,6,PLY080775,DUNNE  Jared,Bears,1,Violation du règlement interne (couvre-feu),0,30000,0
+2029,7,PLY076418,JUNG  Jeffrey,Lions,3,Arrestation après une altercation,6,100000,0
+2029,7,PLY080830,HIGHTOWER  Isaiah,Packers,3,Arrestation après une altercation,4,100000,0
+2029,7,PLY079450,SIMMONS  Justin,49ers,2,Violation de la politique de conduite,3,45000,0
+2029,7,PLY080579,PAUL  Roy,Broncos,2,Détention d'une arme non déclarée,3,55000,0
+2029,8,PLY078198,FALEOLO  Blake,Bears,3,Arrestation après une altercation,6,100000,1
+2029,8,PLY078863,SORIA  Nestor,Chargers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),6,200000,0
+2029,8,PLY076758,HOLM  Gunnar,Ravens,2,Violation de la politique sur les substances,3,50000,0
+2029,8,PLY080803,HERRERA  Carlos,Bears,1,Bagarre à l'entraînement,0,20000,0
+2029,8,PLY080763,HAWTHORNE  Earl,Patriots,2,Conduite en état d'ivresse (DUI),3,60000,0
+2029,9,PLY078630,MCDANIEL  Ronald,Lions,2,Bagarre dans un bar,0,40000,0
+2029,9,PLY078490,JACKSON  Carl,Texans,2,Bagarre dans un bar,2,40000,0
+2029,9,PLY080415,BROWN  Zion,Saints,1,Bagarre à l'entraînement,0,20000,0
+2029,11,PLY080516,SINCLAIR  Niall,Commanders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,11,PLY080318,DUNNE  Colby,Jets,3,Suspension indéfinie (substances et conduite),17,250000,1
+2029,11,PLY080932,ULUAVE  Russell,Falcons,1,Violation du règlement interne (couvre-feu),1,30000,0
+2029,11,PLY080020,MEYER  Samuel,Broncos,1,Bagarre à l'entraînement,0,20000,0
+2029,12,PLY076829,BRYANT  Raymond,Lions,2,Détention d'une arme non déclarée,2,55000,0
+2029,12,PLY079705,LAMB  Brock,Eagles,1,Violation du règlement interne (couvre-feu),1,30000,0
+2029,12,PLY078326,WILDER  Dante,Jets,1,Violation du règlement interne (couvre-feu),1,30000,0
+2029,12,PLY080786,BANDA  Kofi,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,13,PLY077865,SANNA  Dominic,Eagles,1,Retards répétés aux réunions d'équipe,0,25000,0
+2029,13,PLY075416,LEONARD  Ethan,Dolphins,1,Bagarre à l'entraînement,0,20000,0
+2029,13,PLY079598,ROTH  Erik,Packers,3,Port d'arme illégal,6,120000,0
+2029,14,PLY079729,CABRERA  Ezequiel,Giants,1,Bagarre à l'entraînement,0,20000,0
+2029,14,PLY076791,BETHEA  Billy,Dolphins,3,Arrestation après une altercation,4,100000,0
+2029,15,PLY078937,DIETRICH  Joseph,Titans,3,Port d'arme illégal,5,120000,0
+2029,16,PLY079729,CABRERA  Ezequiel,Giants,1,Bagarre à l'entraînement,0,20000,0
+2029,16,PLY078943,MONTOYA  Sergio,Ravens,2,Violation de la politique de conduite,3,45000,1
+2029,16,PLY079186,MCCOY  Noah,Titans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,16,PLY080552,ALEXANDER  Patrick,Jaguars,2,Conduite en état d'ivresse (DUI),3,60000,1
+2029,16,PLY079563,VEGA  Santiago,49ers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2029,16,PLY080742,KYRIAKOU  Panos,Steelers,2,Violation de la politique de conduite,0,45000,0
+2029,17,PLY078048,SATO  Louis,Chiefs,1,Bagarre à l'entraînement,0,20000,0
+2029,17,PLY080698,HALE  Wyatt,Rams,3,Arrestation pour violences,8,150000,0
+2029,17,PLY080407,THEODOROU  Eric,Ravens,1,Bagarre à l'entraînement,0,20000,0
+2029,17,PLY080138,ACOSTA  Gerald,Packers,2,Détention d'une arme non déclarée,3,55000,0
+2029,18,PLY078486,RUSSELL  Alexander,Falcons,2,Violation de la politique de conduite,2,45000,0
+2030,1,PLY078743,HART  Jerry,Broncos,3,Arrestation pour violences,0,150000,1
+2030,1,PLY079827,REILLY  Dermot,Chiefs,1,Violation du règlement interne (couvre-feu),1,30000,0
+2030,2,PLY079759,NEWTON  Blake,Dolphins,1,Retards répétés aux réunions d'équipe,0,25000,0
+2030,2,PLY081202,COLLIER  Daniel,Cowboys,2,Détention d'une arme non déclarée,2,55000,0
+2030,3,PLY080270,ZERVAS  Jason,Falcons,1,Violation du règlement interne (couvre-feu),0,30000,0
+2030,3,PLY081325,SMITH  Jared,Steelers,3,Arrestation après une altercation,4,100000,0
+2030,3,PLY080465,GRESHAM  Riley,Broncos,2,Conduite en état d'ivresse (DUI),2,60000,0
+2030,3,PLY079943,MARIC  Zoran,Bears,1,Violation du règlement interne (couvre-feu),1,30000,0
+2030,4,PLY080563,BUSH  Gerald,Jets,3,Arrestation après une altercation,6,100000,1
+2030,4,PLY078059,CARLSON  Sean,Commanders,1,Bagarre à l'entraînement,0,20000,0
+2030,4,PLY081168,CALDWELL  Hunter,Chiefs,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,5,PLY078937,DIETRICH  Joseph,Titans,3,Arrestation après une altercation,6,100000,1
+2030,5,PLY076418,JUNG  Jeffrey,Lions,3,Arrestation après une altercation,5,100000,0
+2030,5,PLY079210,WARREN  Richard,Packers,2,Bagarre dans un bar,2,40000,0
+2030,5,PLY081393,SCHUBERT  Harold,Steelers,2,Violation de la politique de conduite,1,45000,0
+2030,6,PLY078381,HOSKINS  Jabari,Seahawks,2,Violation de la politique de conduite,3,45000,0
+2030,6,PLY079638,PETTWAY  Dashawn,Rams,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,6,PLY079277,LOVE  Andrew,Jets,1,Violation du règlement interne (couvre-feu),0,30000,0
+2030,7,PLY080180,EPPS  Wendell,Jets,2,Détention d'une arme non déclarée,3,55000,0
+2030,7,PLY077001,WIGGINS  Otis,49ers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2030,8,PLY078610,HAYWOOD  DeMarco,Vikings,3,Port d'arme illégal,8,120000,0
+2030,8,PLY078198,FALEOLO  Blake,Bengals,3,Arrestation pour violences,6,150000,1
+2030,8,PLY075780,TRUJILLO  Hugo,Jaguars,2,Détention d'une arme non déclarée,0,55000,0
+2030,8,PLY080830,HIGHTOWER  Isaiah,Packers,3,Port d'arme illégal,8,120000,1
+2030,8,PLY078101,SCALES  Khalil,Bears,2,Violation de la politique sur les substances,4,50000,0
+2030,8,PLY080178,TANG  Tyler,Packers,2,Violation de la politique de conduite,3,45000,1
+2030,8,PLY080969,CANNON  Nelson,Buccaneers,2,Détention d'une arme non déclarée,2,55000,0
+2030,9,PLY079240,DUCKETT  Terrell,Ravens,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,9,PLY080092,CARON  Henri,Bills,2,Bagarre dans un bar,0,40000,0
+2030,9,PLY079710,COOPER  Jesse,Patriots,2,Détention d'une arme non déclarée,2,55000,0
+2030,9,PLY076206,MORGAN  Bryan,Giants,1,Bagarre à l'entraînement,0,20000,0
+2030,9,PLY081442,BOOKER  Mark,Packers,2,Violation de la politique de conduite,3,45000,0
+2030,9,PLY081272,GHOLSTON  Pierre,Seahawks,2,Violation de la politique sur les substances,4,50000,0
+2030,10,PLY078447,BAKER  Jose,Patriots,1,Violation du règlement interne (couvre-feu),0,30000,0
+2030,10,PLY078696,COBBS  Jerome,Bengals,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,10,PLY079360,SULLIVAN  Connor,Broncos,2,Violation de la politique de conduite,3,45000,1
+2030,10,PLY077607,LEWANDOWSKI  Stanislav,Broncos,3,Arrestation pour violences,0,150000,0
+2030,10,PLY075689,HATCHER  Paul,Bears,3,Arrestation après une altercation,4,100000,1
+2030,12,PLY080727,BLACKWOOD  Kervens,Chiefs,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,1
+2030,12,PLY079914,HANKINS  Jaylen,Eagles,1,Violation du règlement interne (couvre-feu),1,30000,0
+2030,12,PLY081447,POWERS  Kevin,Broncos,2,Violation de la politique sur les substances,0,50000,0
+2030,12,PLY078528,HOLLAND  Parker,49ers,2,Bagarre dans un bar,1,40000,0
+2030,13,PLY078741,BUTLER  Douglas,Patriots,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,13,PLY080192,ESTRADA  Tanner,Ravens,2,Bagarre dans un bar,2,40000,0
+2030,14,PLY079339,LUND  Rasmus,Dolphins,3,Arrestation pour violences,6,150000,0
+2030,15,PLY079827,REILLY  Dermot,Chiefs,1,Retards répétés aux réunions d'équipe,0,25000,0
+2030,15,PLY078417,ELLIS  Sean,Falcons,2,Conduite en état d'ivresse (DUI),3,60000,0
+2030,15,PLY078326,WILDER  Dante,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2030,16,PLY079673,DEJONG  Wout,Bills,1,Retards répétés aux réunions d'équipe,0,25000,0
+2030,16,PLY077169,MARCHAND  Hayden,Texans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,16,PLY079210,WARREN  Richard,Packers,2,Violation de la politique sur les substances,2,50000,0
+2030,16,PLY079337,SCHUSTER  Daniel,Commanders,1,Violation du règlement interne (couvre-feu),0,30000,0
+2030,16,PLY081368,SALEAPAGA  Keanu,Cowboys,1,Retards répétés aux réunions d'équipe,0,25000,0
+2030,17,PLY078866,WORTHY  Walter,Patriots,2,Bagarre dans un bar,2,40000,0
+2030,17,PLY080775,DUNNE  Jared,Bears,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2030,17,PLY080920,LOZANO  Leonardo,Titans,1,Bagarre à l'entraînement,0,20000,0
+2030,17,PLY080694,GALLEGOS  Andres,Bengals,2,Conduite en état d'ivresse (DUI),2,60000,0
+2030,17,PLY078101,SCALES  Khalil,Bears,2,Bagarre dans un bar,1,40000,0
+2030,17,PLY081272,GHOLSTON  Pierre,Seahawks,2,Violation de la politique sur les substances,3,50000,0
+2031,1,PLY078422,JOHNSON  Mark,Titans,1,Bagarre à l'entraînement,0,20000,0
+2031,1,PLY080092,CARON  Henri,Bills,2,Violation de la politique sur les substances,3,50000,0
+2031,1,PLY080563,BUSH  Gerald,Eagles,3,Violences conjugales (politique de la ligue : 6 matchs minimum),0,200000,0
+2031,1,PLY081720,JACKSON  Stephen,Cardinals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,2,PLY081850,HEALY  Ryan,Steelers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2031,2,PLY081700,OGBONNA  Nnamdi,Eagles,3,Port d'arme illégal,5,120000,1
+2031,2,PLY081876,HILL  Blake,Bears,2,Conduite en état d'ivresse (DUI),0,60000,0
+2031,3,PLY079710,COOPER  Jesse,Patriots,2,Violation de la politique de conduite,0,45000,0
+2031,3,PLY080563,BUSH  Gerald,Eagles,3,Suspension indéfinie (substances et conduite),17,250000,0
+2031,3,PLY077521,LAWSON  Michael,Falcons,3,Arrestation après une altercation,5,100000,1
+2031,3,PLY077961,CASTILLO  Hunter,Dolphins,1,Bagarre à l'entraînement,0,20000,0
+2031,3,PLY079224,FERRARO  Santo,Commanders,2,Violation de la politique sur les substances,0,50000,0
+2031,3,PLY081837,GOODMAN  Easton,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2031,3,PLY079943,MARIC  Zoran,Bears,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2031,4,PLY079868,JOHNSON  Gerald,Ravens,1,Retards répétés aux réunions d'équipe,0,25000,0
+2031,4,PLY080592,MAFI  Wesley,Browns,3,Arrestation pour violences,6,150000,0
+2031,4,PLY081325,SMITH  Jared,Steelers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2031,4,PLY079615,HARRINGTON  Colby,Commanders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2031,5,PLY079815,MARSH  Jesse,Patriots,2,Violation de la politique sur les substances,3,50000,0
+2031,5,PLY080534,FUCHS  Fabian,Packers,1,Bagarre à l'entraînement,0,20000,0
+2031,5,PLY078943,MONTOYA  Sergio,Broncos,2,Violation de la politique de conduite,2,45000,0
+2031,5,PLY080374,DIAZ  Owen,Lions,3,Arrestation après une altercation,6,100000,0
+2031,5,PLY079540,VEAL  Tyrone,Patriots,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,5,PLY079816,KELIIHOOMALU  Ofa,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2031,6,PLY079339,LUND  Rasmus,Dolphins,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2031,6,PLY081536,CALLOWAY  Jerod,Seahawks,1,Retards répétés aux réunions d'équipe,0,25000,0
+2031,6,PLY081755,RHODES  Evan,Steelers,2,Violation de la politique sur les substances,2,50000,0
+2031,6,PLY080969,CANNON  Nelson,Buccaneers,2,Bagarre dans un bar,1,40000,0
+2031,7,PLY079432,YOUSEF  Ahmad,Bears,1,Violation du règlement interne (couvre-feu),1,30000,0
+2031,7,PLY081644,ALFORD  Terrell,Steelers,3,Port d'arme illégal,7,120000,0
+2031,7,PLY079109,RUCKER  Roderick,Titans,2,Violation de la politique sur les substances,0,50000,0
+2031,7,PLY080878,GUPTA  Jeremy,Jets,2,Bagarre dans un bar,1,40000,0
+2031,7,PLY080815,SVOBODA  Zoran,Cowboys,3,Arrestation après une altercation,6,100000,1
+2031,8,PLY078610,HAYWOOD  DeMarco,Raiders,3,Arrestation pour violences,7,150000,1
+2031,8,PLY079710,COOPER  Jesse,Patriots,2,Violation de la politique sur les substances,2,50000,0
+2031,8,PLY080366,GROSS  Roy,Dolphins,1,Bagarre à l'entraînement,0,20000,0
+2031,8,PLY079109,RUCKER  Roderick,Titans,2,Violation de la politique sur les substances,0,50000,0
+2031,9,PLY078681,SCHWARTZ  Ronald,Chiefs,2,Conduite en état d'ivresse (DUI),2,60000,0
+2031,9,PLY080763,HAWTHORNE  Earl,Patriots,2,Détention d'une arme non déclarée,3,55000,0
+2031,9,PLY081846,WALDEN  Kobe,Falcons,3,Port d'arme illégal,8,120000,1
+2031,10,PLY078335,KUEHN  Bruce,Dolphins,3,Violences conjugales (politique de la ligue : 6 matchs minimum),0,200000,1
+2031,10,PLY079723,CASTRO  Tomas,Chiefs,2,Bagarre dans un bar,2,40000,0
+2031,10,PLY078866,WORTHY  Walter,Patriots,2,Détention d'une arme non déclarée,3,55000,0
+2031,10,PLY081418,SPIVEY  Booker,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2031,10,PLY080415,BROWN  Zion,Saints,1,Violation du règlement interne (couvre-feu),0,30000,0
+2031,10,PLY081700,OGBONNA  Nnamdi,Cowboys,3,Arrestation pour violences,6,150000,1
+2031,10,PLY081257,COMEAUX  Charles,Bears,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,11,PLY081828,BASILE  Easton,Buccaneers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2031,11,PLY080506,RAO  Arjun,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,11,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Bagarre dans un bar,2,40000,0
+2031,11,PLY081806,VAUGHN  Christian,Jaguars,2,Détention d'une arme non déclarée,2,55000,0
+2031,12,PLY077487,ZIEGLER  Austin,Bears,2,Violation de la politique de conduite,0,45000,0
+2031,13,PLY080727,BLACKWOOD  Kervens,Cowboys,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2031,13,PLY080698,HALE  Wyatt,Rams,3,Violences conjugales (politique de la ligue : 6 matchs minimum),6,200000,0
+2031,13,PLY079116,TUBBS  Maurice,Packers,2,Violation de la politique sur les substances,0,50000,0
+2031,13,PLY080592,MAFI  Wesley,Browns,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2031,13,PLY081020,KUFFOUR  Mamadou,Falcons,2,Bagarre dans un bar,2,40000,0
+2031,13,PLY080336,GIULIANI  Vincent,Ravens,1,Bagarre à l'entraînement,0,20000,0
+2031,14,PLY080270,ZERVAS  Jason,Falcons,1,Violation du règlement interne (couvre-feu),1,30000,0
+2031,14,PLY081008,CLARKE  Samuel,Rams,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2031,14,PLY078453,YAMAMOTO  Eugene,Seahawks,2,Bagarre dans un bar,0,40000,0
+2031,14,PLY081094,RIVERA  Isaac,Saints,3,Suspension indéfinie (substances et conduite),17,250000,1
+2031,14,PLY078863,SORIA  Nestor,Chargers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2031,14,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Violation de la politique sur les substances,2,50000,0
+2031,15,PLY079432,YOUSEF  Ahmad,Bears,1,Retards répétés aux réunions d'équipe,0,25000,0
+2031,15,PLY077882,WOFFORD  Steven,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,15,PLY079174,ADDERLEY  Brandon,Cowboys,1,Bagarre à l'entraînement,0,20000,0
+2031,15,PLY080269,RICHARDSON  Brady,Seahawks,1,Bagarre à l'entraînement,0,20000,0
+2031,15,PLY079339,LUND  Rasmus,Dolphins,3,Arrestation pour violences,7,150000,1
+2031,15,PLY079337,SCHUSTER  Daniel,Commanders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,16,PLY078198,FALEOLO  Blake,Rams,3,Suspension indéfinie (substances et conduite),17,250000,1
+2031,16,PLY080180,EPPS  Wendell,Chargers,2,Violation de la politique de conduite,3,45000,0
+2031,16,PLY080830,HIGHTOWER  Isaiah,Bengals,3,Port d'arme illégal,4,120000,1
+2031,16,PLY081834,POLE  Eric,Texans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2031,17,PLY080214,ADKINS  Paul,Patriots,2,Bagarre dans un bar,1,40000,0
+2031,17,PLY080795,KRAUS  Sander,Texans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2031,17,PLY077223,SY  Chijioke,Rams,3,Arrestation pour violences,7,150000,1
+2031,17,PLY078156,SHELTON  Brady,Cardinals,2,Détention d'une arme non déclarée,2,55000,0
+2031,17,PLY079116,TUBBS  Maurice,Packers,2,Détention d'une arme non déclarée,2,55000,0
+2031,17,PLY080223,LYNCH  Patrick,Saints,3,Suspension indéfinie (substances et conduite),17,250000,0
+2031,18,PLY076775,DURAN  Willie,Broncos,2,Violation de la politique sur les substances,2,50000,0
+2032,1,PLY079743,STOVALL  Dwayne,49ers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2032,1,PLY081020,KUFFOUR  Mamadou,Falcons,2,Détention d'une arme non déclarée,2,55000,0
+2032,2,PLY079063,WALLER  DeMarco,Ravens,3,Port d'arme illégal,7,120000,1
+2032,2,PLY079672,LEMAIRE  Ethan,Cardinals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2032,2,PLY081755,RHODES  Evan,Steelers,2,Détention d'une arme non déclarée,0,55000,0
+2032,2,PLY081052,FITZGERALD  Owen,Buccaneers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,3,PLY080970,KONE  Tucker,Vikings,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,3,PLY079224,FERRARO  Santo,Commanders,2,Violation de la politique de conduite,0,45000,0
+2032,3,PLY080969,CANNON  Nelson,Buccaneers,2,Violation de la politique de conduite,2,45000,0
+2032,4,PLY078943,MONTOYA  Sergio,Broncos,2,Violation de la politique de conduite,2,45000,0
+2032,4,PLY080510,GUTIERREZ  Santiago,Ravens,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2032,4,PLY081420,NEUMANN  Eugene,49ers,1,Bagarre à l'entraînement,0,20000,0
+2032,5,PLY080180,EPPS  Wendell,Chargers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2032,5,PLY082279,FLEMING  Levi,Ravens,2,Bagarre dans un bar,1,40000,0
+2032,6,PLY081094,RIVERA  Isaac,Seahawks,3,Arrestation après une altercation,6,100000,1
+2032,6,PLY078564,CROSBY  Jermaine,Eagles,2,Détention d'une arme non déclarée,3,55000,0
+2032,6,PLY075780,TRUJILLO  Hugo,Jaguars,2,Détention d'une arme non déclarée,2,55000,0
+2032,6,PLY081932,HERNANDEZ  Francisco,Rams,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,6,PLY080002,FLEMING  Bradley,Jaguars,1,Bagarre à l'entraînement,0,20000,0
+2032,6,PLY081280,SIMS  Roger,Browns,2,Conduite en état d'ivresse (DUI),2,60000,0
+2032,7,PLY079977,LUCAS  Stephen,Lions,1,Bagarre à l'entraînement,0,20000,0
+2032,7,PLY078335,KUEHN  Bruce,Cowboys,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,1
+2032,7,PLY080269,RICHARDSON  Brady,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2032,7,PLY079339,LUND  Rasmus,Rams,3,Arrestation après une altercation,5,100000,1
+2032,7,PLY081586,TOLBERT  Brady,Steelers,3,Arrestation pour violences,10,150000,1
+2032,7,PLY081272,GHOLSTON  Pierre,Seahawks,2,Détention d'une arme non déclarée,2,55000,0
+2032,7,PLY080815,SVOBODA  Zoran,Bengals,3,Arrestation après une altercation,5,100000,1
+2032,8,PLY078681,SCHWARTZ  Ronald,Chiefs,2,Bagarre dans un bar,2,40000,0
+2032,8,PLY078863,SORIA  Nestor,Chargers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2032,8,PLY082009,SATTERFIELD  Earl,Texans,1,Bagarre à l'entraînement,0,20000,0
+2032,9,PLY080579,PAUL  Roy,Broncos,2,Conduite en état d'ivresse (DUI),3,60000,0
+2032,10,PLY079839,GRAHAM  Blake,Patriots,2,Violation de la politique de conduite,3,45000,0
+2032,10,PLY081010,SALEAPAGA  Kekoa,Broncos,1,Violation du règlement interne (couvre-feu),1,30000,0
+2032,10,PLY080336,GIULIANI  Vincent,Ravens,1,Excès de vitesse et conduite imprudente,0,10000,0
+2032,10,PLY079966,ADAMS  Peter,Cowboys,1,Bagarre à l'entraînement,0,20000,0
+2032,10,PLY081209,OKAFOR  Segun,Panthers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2032,10,PLY081921,PAYNE  Johnny,Saints,1,Bagarre à l'entraînement,0,20000,0
+2032,10,PLY082188,JEFFERSON  Mark,Panthers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2032,11,PLY081368,SALEAPAGA  Keanu,Cowboys,1,Excès de vitesse et conduite imprudente,0,10000,0
+2032,11,PLY082001,LYONS  Anthony,Steelers,3,Arrestation après une altercation,6,100000,0
+2032,11,PLY082087,KELLER  Willie,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,12,PLY079717,HENRY  Roger,Packers,2,Violation de la politique sur les substances,4,50000,0
+2032,12,PLY080192,ESTRADA  Tanner,Ravens,2,Violation de la politique de conduite,2,45000,0
+2032,12,PLY081649,SILVA  Thomas,Falcons,2,Conduite en état d'ivresse (DUI),3,60000,0
+2032,13,PLY079868,JOHNSON  Gerald,Ravens,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,13,PLY078381,HOSKINS  Jabari,Browns,2,Violation de la politique de conduite,3,45000,0
+2032,13,PLY079528,LEONARD  Garrett,Falcons,2,Détention d'une arme non déclarée,3,55000,0
+2032,13,PLY078528,HOLLAND  Parker,49ers,2,Détention d'une arme non déclarée,2,55000,0
+2032,14,PLY079729,CABRERA  Ezequiel,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,14,PLY078610,HAYWOOD  DeMarco,Rams,3,Port d'arme illégal,4,120000,1
+2032,14,PLY079638,PETTWAY  Dashawn,Rams,1,Excès de vitesse et conduite imprudente,0,10000,0
+2032,14,PLY081920,WONG  Ronald,Texans,1,Bagarre à l'entraînement,0,20000,0
+2032,14,PLY080009,SATTERFIELD  Zion,Giants,2,Violation de la politique de conduite,1,45000,0
+2032,14,PLY081381,COLEMAN  George,Seahawks,2,Bagarre dans un bar,1,40000,0
+2032,14,PLY082272,OSEI  Noah,Jaguars,1,Violation du règlement interne (couvre-feu),0,30000,0
+2032,15,PLY080374,DIAZ  Owen,Dolphins,3,Arrestation après une altercation,5,100000,0
+2032,15,PLY081124,FERREIRA  Colby,Broncos,1,Retards répétés aux réunions d'équipe,0,25000,0
+2032,16,PLY079041,WALDEN  Jamal,Broncos,2,Violation de la politique sur les substances,3,50000,0
+2032,16,PLY080694,GALLEGOS  Andres,Bengals,2,Violation de la politique de conduite,0,45000,0
+2032,16,PLY078863,SORIA  Nestor,Chargers,3,Port d'arme illégal,6,120000,0
+2032,16,PLY081850,HEALY  Ryan,Steelers,2,Violation de la politique sur les substances,2,50000,0
+2032,16,PLY079116,TUBBS  Maurice,Packers,2,Violation de la politique sur les substances,3,50000,0
+2032,16,PLY080742,KYRIAKOU  Panos,Steelers,2,Détention d'une arme non déclarée,0,55000,0
+2032,16,PLY080192,ESTRADA  Tanner,Ravens,2,Détention d'une arme non déclarée,2,55000,0
+2032,16,PLY080815,SVOBODA  Zoran,Cowboys,3,Port d'arme illégal,7,120000,1
+2032,17,PLY079868,JOHNSON  Gerald,Ravens,1,Violation du règlement interne (couvre-feu),1,30000,0
+2032,17,PLY078081,ALVES  Fabio,Lions,2,Conduite en état d'ivresse (DUI),3,60000,0
+2032,17,PLY077731,NASCIMENTO  Rhett,Browns,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2032,17,PLY080742,KYRIAKOU  Panos,Steelers,2,Violation de la politique de conduite,2,45000,0
+2032,17,PLY081285,HINTON  Jerry,Texans,2,Bagarre dans un bar,2,40000,0
+2032,17,PLY081973,FABBRI  Rocco,Steelers,2,Bagarre dans un bar,1,40000,0
+2032,17,PLY081535,MARTINO  Roberto,Packers,1,Bagarre à l'entraînement,0,20000,0
+2032,18,PLY078998,ZIEGLER  Rolf,Colts,1,Violation du règlement interne (couvre-feu),1,30000,0
+2032,18,PLY080763,HAWTHORNE  Earl,Patriots,2,Violation de la politique de conduite,3,45000,0
+2033,1,PLY080180,EPPS  Wendell,Chargers,2,Bagarre dans un bar,1,40000,0
+2033,1,PLY081876,HILL  Blake,Bears,2,Détention d'une arme non déclarée,0,55000,0
+2033,1,PLY082516,CHARLES  Trevor,Seahawks,2,Violation de la politique de conduite,1,45000,0
+2033,2,PLY079737,POOLE  William,Raiders,1,Violation du règlement interne (couvre-feu),1,30000,0
+2033,2,PLY078866,WORTHY  Walter,Patriots,2,Conduite en état d'ivresse (DUI),3,60000,0
+2033,2,PLY080823,PERKINS  Patrick,Chiefs,2,Violation de la politique de conduite,2,45000,0
+2033,2,PLY081700,OGBONNA  Nnamdi,Dolphins,3,Arrestation après une altercation,4,100000,1
+2033,2,PLY081536,CALLOWAY  Jerod,Seahawks,1,Excès de vitesse et conduite imprudente,0,10000,0
+2033,2,PLY080912,PETERSON  Caleb,49ers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2033,2,PLY081564,HICKS  Noah,Chargers,3,Arrestation après une altercation,5,100000,1
+2033,2,PLY081941,GREGORY  James,Patriots,2,Violation de la politique de conduite,3,45000,0
+2033,3,PLY081470,VAUGHN  Trayvon,Rams,1,Bagarre à l'entraînement,0,20000,0
+2033,4,PLY080830,HIGHTOWER  Isaiah,Bengals,3,Suspension indéfinie (substances et conduite),17,250000,1
+2033,5,PLY080409,MAYFIELD  Walter,Lions,2,Violation de la politique de conduite,3,45000,0
+2033,5,PLY082490,RICE  Owen,Texans,1,Violation du règlement interne (couvre-feu),0,30000,0
+2033,5,PLY077961,CASTILLO  Hunter,Dolphins,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2033,5,PLY081255,ROY  Jeremy,Panthers,1,Bagarre à l'entraînement,0,20000,0
+2033,5,PLY081827,COPELAND  Grant,Cowboys,2,Violation de la politique de conduite,0,45000,0
+2033,5,PLY081883,FIGUEROA  Nathan,Broncos,2,Détention d'une arme non déclarée,3,55000,1
+2033,6,PLY080180,EPPS  Wendell,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2033,6,PLY078943,MONTOYA  Sergio,Broncos,2,Conduite en état d'ivresse (DUI),0,60000,0
+2033,6,PLY080694,GALLEGOS  Andres,Bengals,2,Détention d'une arme non déclarée,0,55000,0
+2033,6,PLY081574,WIMBERLY  Chris,Buccaneers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2033,6,PLY081941,GREGORY  James,Patriots,2,Violation de la politique sur les substances,3,50000,0
+2033,7,PLY080242,STEPIEN  Walter,Jaguars,2,Détention d'une arme non déclarée,2,55000,0
+2033,7,PLY080192,ESTRADA  Tanner,Ravens,2,Conduite en état d'ivresse (DUI),3,60000,0
+2033,7,PLY081285,HINTON  Jerry,Texans,2,Détention d'une arme non déclarée,2,55000,0
+2033,7,PLY081257,COMEAUX  Charles,Bears,1,Bagarre à l'entraînement,0,20000,0
+2033,8,PLY080444,FLUKER  Trevon,Lions,3,Arrestation après une altercation,4,100000,0
+2033,8,PLY081280,SIMS  Roger,Browns,2,Conduite en état d'ivresse (DUI),2,60000,0
+2033,9,PLY079839,GRAHAM  Blake,Patriots,2,Violation de la politique de conduite,2,45000,0
+2033,9,PLY082099,GOODE  Travis,Raiders,1,Violation du règlement interne (couvre-feu),0,30000,0
+2033,10,PLY077385,MUNOZ  Isaac,Patriots,1,Violation du règlement interne (couvre-feu),1,30000,0
+2033,10,PLY081834,POLE  Eric,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2033,10,PLY080604,WALDEN  Alan,Seahawks,2,Bagarre dans un bar,0,40000,0
+2033,10,PLY081837,GOODMAN  Easton,Lions,3,Arrestation après une altercation,5,100000,1
+2033,10,PLY081973,FABBRI  Rocco,Steelers,2,Bagarre dans un bar,1,40000,0
+2033,11,PLY081418,SPIVEY  Booker,Texans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2033,11,PLY082568,PRUITT  Tyrese,Chargers,2,Violation de la politique sur les substances,0,50000,0
+2033,11,PLY078696,COBBS  Jerome,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2033,11,PLY079116,TUBBS  Maurice,Packers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2033,12,PLY080987,RHODES  Russell,Rams,2,Bagarre dans un bar,0,40000,0
+2033,12,PLY080223,LYNCH  Patrick,Saints,3,Port d'arme illégal,5,120000,0
+2033,12,PLY079563,VEGA  Santiago,49ers,1,Bagarre à l'entraînement,0,20000,0
+2033,13,PLY080633,TUITELE  Spencer,Saints,1,Bagarre à l'entraînement,0,20000,0
+2033,13,PLY081325,SMITH  Jared,Steelers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2033,14,PLY081310,JEFFRIES  Randy,Jets,1,Excès de vitesse et conduite imprudente,0,10000,0
+2033,14,PLY079743,STOVALL  Dwayne,49ers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2033,14,PLY081876,HILL  Blake,Bears,2,Conduite en état d'ivresse (DUI),0,60000,0
+2033,14,PLY081827,COPELAND  Grant,Cowboys,2,Détention d'une arme non déclarée,3,55000,0
+2033,15,PLY080823,PERKINS  Patrick,Chiefs,2,Conduite en état d'ivresse (DUI),2,60000,0
+2033,15,PLY082279,FLEMING  Levi,Ravens,2,Conduite en état d'ivresse (DUI),2,60000,0
+2033,16,PLY080516,SINCLAIR  Niall,Commanders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2033,16,PLY080374,DIAZ  Owen,Dolphins,3,Port d'arme illégal,5,120000,0
+2033,16,PLY082681,SANDOVAL  Rolando,Raiders,2,Violation de la politique de conduite,3,45000,0
+2033,16,PLY080786,BANDA  Kofi,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2033,16,PLY080015,HARDAWAY  Derrick,Falcons,3,Arrestation après une altercation,6,100000,1
+2033,16,PLY082220,KAISER  Leon,Buccaneers,2,Détention d'une arme non déclarée,2,55000,0
+2033,16,PLY082674,GUERIN  Hugo,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2033,16,PLY082527,RAGLAND  Alan,Patriots,1,Retards répétés aux réunions d'équipe,0,25000,0
+2033,17,PLY081310,JEFFRIES  Randy,Jets,1,Bagarre à l'entraînement,0,20000,0
+2033,17,PLY080269,RICHARDSON  Brady,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2033,17,PLY082659,EXANTUS  Gerald,Texans,2,Bagarre dans un bar,0,40000,0
+2033,18,PLY080878,GUPTA  Jeremy,Jets,2,Violation de la politique sur les substances,2,50000,0
+2033,18,PLY082001,LYONS  Anthony,Steelers,3,Arrestation après une altercation,5,100000,0
+2034,1,PLY080480,PRUITT  Lorenzo,Seahawks,1,Bagarre à l'entraînement,0,20000,0
+2034,1,PLY080830,HIGHTOWER  Isaiah,Giants,3,Suspension indéfinie (substances et conduite),17,250000,1
+2034,1,PLY079474,KEALOHA  Keith,Bills,2,Conduite en état d'ivresse (DUI),3,60000,1
+2034,1,PLY081644,ALFORD  Terrell,Steelers,3,Port d'arme illégal,4,120000,1
+2034,1,PLY083131,GIORDANO  Jose,Giants,2,Bagarre dans un bar,1,40000,0
+2034,1,PLY082634,MCCRAY  Dante,Chiefs,2,Bagarre dans un bar,0,40000,0
+2034,2,PLY081442,BOOKER  Mark,Lions,2,Violation de la politique sur les substances,3,50000,0
+2034,2,PLY080190,WINTER  Jack,Bengals,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,2,PLY080815,SVOBODA  Zoran,Dolphins,3,Arrestation pour violences,6,150000,1
+2034,2,PLY082756,BROOKS  Trayvon,Texans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,3,PLY082809,WORTHY  Terrance,Rams,1,Bagarre à l'entraînement,0,20000,0
+2034,4,PLY078610,HAYWOOD  DeMarco,Lions,3,Arrestation après une altercation,4,100000,1
+2034,4,PLY078564,CROSBY  Jermaine,Eagles,2,Conduite en état d'ivresse (DUI),2,60000,0
+2034,4,PLY082551,HAIRSTON  Darren,Texans,3,Violences conjugales (politique de la ligue : 6 matchs minimum),6,200000,1
+2034,5,PLY079551,CORSO  Steven,Jaguars,1,Excès de vitesse et conduite imprudente,0,10000,0
+2034,5,PLY081644,ALFORD  Terrell,Giants,3,Arrestation pour violences,8,150000,1
+2034,5,PLY081325,SMITH  Jared,Ravens,3,Arrestation après une altercation,6,100000,0
+2034,5,PLY081649,SILVA  Thomas,Falcons,2,Violation de la politique de conduite,3,45000,1
+2034,5,PLY080192,ESTRADA  Tanner,Ravens,2,Conduite en état d'ivresse (DUI),3,60000,0
+2034,6,PLY080727,BLACKWOOD  Kervens,Cowboys,3,Port d'arme illégal,8,120000,0
+2034,6,PLY080698,HALE  Wyatt,Bills,3,Arrestation après une altercation,5,100000,0
+2034,6,PLY080180,EPPS  Wendell,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2034,6,PLY082032,BHATT  Dev,Bears,2,Violation de la politique sur les substances,3,50000,0
+2034,7,PLY079455,PIERCE  Jalen,Chiefs,2,Conduite en état d'ivresse (DUI),3,60000,0
+2034,7,PLY080830,HIGHTOWER  Isaiah,Dolphins,3,Arrestation pour violences,10,150000,1
+2034,7,PLY081700,OGBONNA  Nnamdi,Bengals,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,1
+2034,7,PLY078528,HOLLAND  Parker,49ers,2,Bagarre dans un bar,0,40000,0
+2034,7,PLY081971,IBARRA  Rafael,Lions,1,Violation du règlement interne (couvre-feu),1,30000,0
+2034,7,PLY083036,BRADY  Blake,49ers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2034,7,PLY082344,MEBANE  Shawn,Giants,1,Retards répétés aux réunions d'équipe,0,25000,0
+2034,8,PLY082681,SANDOVAL  Rolando,Raiders,2,Bagarre dans un bar,0,40000,0
+2034,8,PLY081857,NWOSU  Obi,Broncos,1,Violation du règlement interne (couvre-feu),1,30000,0
+2034,8,PLY083087,TUBBS  Arthur,Bengals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2034,9,PLY081418,SPIVEY  Booker,Texans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2034,9,PLY080209,MENDEZ  Paul,Chiefs,1,Bagarre à l'entraînement,0,20000,0
+2034,9,PLY082223,BURGESS  Christian,Bears,2,Conduite en état d'ivresse (DUI),0,60000,0
+2034,9,PLY080444,FLUKER  Trevon,Lions,3,Arrestation pour violences,7,150000,0
+2034,9,PLY083161,GALLOWAY  Donovan,Colts,1,Bagarre à l'entraînement,0,20000,0
+2034,9,PLY081257,COMEAUX  Charles,Bears,1,Retards répétés aux réunions d'équipe,0,25000,0
+2034,9,PLY082527,RAGLAND  Alan,Patriots,1,Violation du règlement interne (couvre-feu),1,30000,0
+2034,9,PLY082590,HU  Hunter,Jets,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,10,PLY080015,HARDAWAY  Derrick,Giants,3,Suspension indéfinie (substances et conduite),17,250000,1
+2034,10,PLY082659,EXANTUS  Gerald,Texans,2,Détention d'une arme non déclarée,0,55000,0
+2034,10,PLY082422,GROSS  Jesse,Texans,2,Conduite en état d'ivresse (DUI),2,60000,0
+2034,10,PLY083078,HOSKINS  Vincent,Bills,2,Violation de la politique sur les substances,4,50000,0
+2034,11,PLY080374,DIAZ  Owen,Dolphins,3,Arrestation après une altercation,5,100000,0
+2034,11,PLY080534,FUCHS  Fabian,Packers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2034,11,PLY082568,PRUITT  Tyrese,Chargers,2,Bagarre dans un bar,1,40000,0
+2034,11,PLY082001,LYONS  Anthony,Steelers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2034,11,PLY079339,LUND  Rasmus,Chiefs,3,Suspension indéfinie (substances et conduite),17,250000,1
+2034,12,PLY081364,MOALA  Adam,Colts,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,12,PLY082032,BHATT  Dev,Bears,2,Bagarre dans un bar,2,40000,0
+2034,12,PLY081335,TRIPLETT  George,Steelers,2,Violation de la politique de conduite,1,45000,0
+2034,12,PLY079933,TRUITT  Calvin,Saints,1,Excès de vitesse et conduite imprudente,0,10000,0
+2034,12,PLY082774,SANFORD  William,Browns,2,Détention d'une arme non déclarée,2,55000,0
+2034,12,PLY083154,KEARSE  Levi,Browns,1,Bagarre à l'entraînement,0,20000,0
+2034,13,PLY079815,MARSH  Jesse,Patriots,2,Détention d'une arme non déclarée,0,55000,0
+2034,13,PLY082681,SANDOVAL  Rolando,Raiders,2,Bagarre dans un bar,0,40000,0
+2034,13,PLY079063,WALLER  DeMarco,Commanders,3,Arrestation pour violences,6,150000,1
+2034,14,PLY079868,JOHNSON  Gerald,Ravens,1,Bagarre à l'entraînement,0,20000,0
+2034,14,PLY080823,PERKINS  Patrick,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2034,14,PLY081837,GOODMAN  Easton,Packers,3,Port d'arme illégal,6,120000,0
+2034,14,PLY081720,JACKSON  Stephen,Cardinals,1,Retards répétés aux réunions d'équipe,0,25000,0
+2034,14,PLY082779,TAYLOR  Robert,Giants,1,Bagarre à l'entraînement,0,20000,0
+2034,14,PLY082878,VEAL  Dylan,Texans,3,Arrestation pour violences,8,150000,0
+2034,15,PLY080563,BUSH  Gerald,Eagles,3,Arrestation après une altercation,6,100000,1
+2034,15,PLY078910,OGUNLEYE  Tunde,Jets,1,Bagarre à l'entraînement,0,20000,0
+2034,16,PLY079723,CASTRO  Tomas,Chiefs,2,Bagarre dans un bar,0,40000,0
+2034,16,PLY082257,QUINTERO  Mateo,Steelers,2,Violation de la politique sur les substances,4,50000,0
+2034,16,PLY082650,DOZIER  Rhett,Rams,1,Retards répétés aux réunions d'équipe,0,25000,0
+2034,17,PLY079737,POOLE  William,Raiders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,17,PLY082099,GOODE  Travis,Raiders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,17,PLY081720,JACKSON  Stephen,Cardinals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2034,18,PLY081418,SPIVEY  Booker,Texans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2034,18,PLY082813,HAIRSTON  Jabari,Browns,2,Conduite en état d'ivresse (DUI),3,60000,0
+2034,18,PLY080579,PAUL  Roy,Broncos,2,Conduite en état d'ivresse (DUI),3,60000,0
+2034,18,PLY080009,SATTERFIELD  Zion,Giants,2,Détention d'une arme non déclarée,2,55000,0
+2034,18,PLY082487,GRESHAM  Lamar,Chargers,3,Port d'arme illégal,6,120000,0
+2035,1,PLY079559,PERKINS  Gerald,Bills,3,Arrestation pour violences,10,150000,1
+2035,1,PLY079710,COOPER  Jesse,Patriots,2,Détention d'une arme non déclarée,3,55000,0
+2035,1,PLY078846,FAKATOU  Sefo,Steelers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2035,1,PLY080742,KYRIAKOU  Panos,Steelers,2,Conduite en état d'ivresse (DUI),3,60000,1
+2035,2,PLY080823,PERKINS  Patrick,Chiefs,2,Bagarre dans un bar,0,40000,0
+2035,2,PLY082527,RAGLAND  Alan,Patriots,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2035,2,PLY083558,RUIZ  Richard,Seahawks,1,Excès de vitesse et conduite imprudente,0,10000,0
+2035,3,PLY081094,RIVERA  Isaac,Panthers,3,Port d'arme illégal,4,120000,1
+2035,3,PLY080803,HERRERA  Carlos,Bears,1,Violation du règlement interne (couvre-feu),0,30000,0
+2035,3,PLY083313,MONTANARI  Brian,Lions,3,Violences conjugales (politique de la ligue : 6 matchs minimum),0,200000,0
+2035,3,PLY082094,WADE  Bradley,Buccaneers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2035,4,PLY082018,RIZZI  Joshua,Giants,1,Excès de vitesse et conduite imprudente,0,10000,0
+2035,4,PLY081272,GHOLSTON  Pierre,Seahawks,2,Conduite en état d'ivresse (DUI),0,60000,0
+2035,4,PLY082659,EXANTUS  Gerald,Texans,2,Bagarre dans un bar,2,40000,0
+2035,4,PLY083554,ZHANG  Hao,Lions,3,Arrestation après une altercation,0,100000,1
+2035,5,PLY081891,BANKS  Sheldon,Lions,1,Bagarre à l'entraînement,0,20000,0
+2035,5,PLY080284,GAMBLE  Isaiah,Giants,1,Retards répétés aux réunions d'équipe,0,25000,0
+2035,5,PLY080552,ALEXANDER  Patrick,Patriots,2,Violation de la politique sur les substances,0,50000,0
+2035,5,PLY078866,WORTHY  Walter,Patriots,2,Violation de la politique de conduite,1,45000,0
+2035,5,PLY081614,TEAGUE  Nicholas,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2035,5,PLY083558,RUIZ  Richard,Seahawks,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2035,5,PLY082710,WALDEN  Brian,Chiefs,2,Conduite en état d'ivresse (DUI),2,60000,0
+2035,6,PLY078715,CHEEKS  Malik,Packers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2035,6,PLY079339,LUND  Rasmus,Eagles,3,Port d'arme illégal,6,120000,1
+2035,6,PLY083505,NGUYEN  Aaron,Texans,3,Suspension indéfinie (substances et conduite),17,250000,0
+2035,6,PLY082921,SINCLAIR  Fraser,Jets,2,Violation de la politique de conduite,0,45000,0
+2035,6,PLY082825,RUCKER  Mason,Chiefs,2,Violation de la politique sur les substances,2,50000,0
+2035,7,PLY081941,GREGORY  James,Patriots,2,Détention d'une arme non déclarée,2,55000,0
+2035,7,PLY083275,WEST  William,Buccaneers,2,Violation de la politique sur les substances,3,50000,0
+2035,8,PLY081202,COLLIER  Daniel,Cowboys,2,Violation de la politique sur les substances,0,50000,0
+2035,8,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Violation de la politique de conduite,3,45000,0
+2035,9,PLY083255,GOODMAN  Juan,Vikings,1,Excès de vitesse et conduite imprudente,0,10000,0
+2035,10,PLY081682,ALFORD  Noah,Bengals,1,Violation du règlement interne (couvre-feu),1,30000,0
+2035,10,PLY083491,GAINES  Tyrese,Packers,2,Détention d'une arme non déclarée,0,55000,0
+2035,10,PLY083295,OKAFOR  Bobby,Bengals,2,Détention d'une arme non déclarée,3,55000,0
+2035,11,PLY080830,HIGHTOWER  Isaiah,Commanders,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2035,13,PLY082681,SANDOVAL  Rolando,Raiders,2,Violation de la politique sur les substances,2,50000,0
+2035,14,PLY080694,GALLEGOS  Andres,Bengals,2,Bagarre dans un bar,0,40000,0
+2035,14,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2035,14,PLY078156,SHELTON  Brady,Cardinals,2,Violation de la politique sur les substances,0,50000,0
+2035,14,PLY080579,PAUL  Roy,Broncos,2,Bagarre dans un bar,0,40000,0
+2035,14,PLY080444,FLUKER  Trevon,Lions,3,Arrestation pour violences,8,150000,1
+2035,15,PLY079063,WALLER  DeMarco,Rams,3,Violences conjugales (politique de la ligue : 6 matchs minimum),6,200000,0
+2035,15,PLY079488,PACHECO  Raul,Packers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2035,15,PLY082268,MAZUR  Alexander,Jets,2,Conduite en état d'ivresse (DUI),3,60000,0
+2035,15,PLY082772,MASRI  Albert,Texans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2035,16,PLY080727,BLACKWOOD  Kervens,Cowboys,3,Port d'arme illégal,7,120000,0
+2035,16,PLY079210,WARREN  Richard,Packers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2035,16,PLY083233,KYRIAKOU  Tyler,Packers,2,Violation de la politique sur les substances,4,50000,0
+2035,17,PLY082530,FITZPATRICK  Carl,Giants,1,Retards répétés aux réunions d'équipe,0,25000,0
+2035,17,PLY081636,FOUNTAIN  Warren,Cowboys,2,Conduite en état d'ivresse (DUI),3,60000,0
+2035,17,PLY080823,PERKINS  Patrick,Chiefs,2,Conduite en état d'ivresse (DUI),2,60000,0
+2035,17,PLY081442,BOOKER  Mark,Lions,2,Violation de la politique sur les substances,3,50000,0
+2035,17,PLY083131,GIORDANO  Jose,Giants,2,Conduite en état d'ivresse (DUI),0,60000,0
+2035,17,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Bagarre dans un bar,1,40000,0
+2035,18,PLY081368,SALEAPAGA  Keanu,Cowboys,1,Retards répétés aux réunions d'équipe,0,25000,0
+2035,18,PLY081837,GOODMAN  Easton,Packers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2035,18,PLY081049,THIBODEAUX  Guillaume,Bears,1,Bagarre à l'entraînement,0,20000,0
+2035,18,PLY082487,GRESHAM  Lamar,Chargers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2036,1,PLY080003,THOMAS  Lavar,Buccaneers,1,Bagarre à l'entraînement,0,20000,0
+2036,1,PLY081325,SMITH  Jared,Ravens,3,Port d'arme illégal,8,120000,0
+2036,1,PLY083636,MULLINS  Billy,Bengals,2,Détention d'une arme non déclarée,2,55000,0
+2036,1,PLY080444,FLUKER  Trevon,Chargers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2036,1,PLY081806,VAUGHN  Christian,Jaguars,2,Détention d'une arme non déclarée,3,55000,0
+2036,2,PLY080374,DIAZ  Owen,Dolphins,3,Arrestation pour violences,8,150000,0
+2036,2,PLY081941,GREGORY  James,Patriots,2,Conduite en état d'ivresse (DUI),2,60000,0
+2036,2,PLY082660,CASTRO  Billy,Buccaneers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2036,3,PLY080932,ULUAVE  Russell,Falcons,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,3,PLY083924,ARELLANO  Samuel,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,4,PLY079839,GRAHAM  Blake,Bills,2,Violation de la politique de conduite,0,45000,0
+2036,4,PLY081700,OGBONNA  Nnamdi,Giants,3,Port d'arme illégal,7,120000,1
+2036,4,PLY082714,CHARLES  Delroy,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,4,PLY081124,FERREIRA  Colby,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2036,4,PLY081168,CALDWELL  Hunter,Chiefs,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2036,4,PLY083444,TULIAUPUPU  Sione,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,4,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Conduite en état d'ivresse (DUI),0,60000,0
+2036,4,PLY083280,FOREMAN  Tyrone,Titans,3,Port d'arme illégal,4,120000,0
+2036,4,PLY082674,GUERIN  Hugo,Eagles,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,4,PLY083927,KAVANAGH  Liam,Packers,3,Port d'arme illégal,4,120000,0
+2036,5,PLY082712,ATKINS  Garrett,Broncos,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,5,PLY082659,EXANTUS  Gerald,Texans,2,Violation de la politique de conduite,3,45000,0
+2036,5,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Détention d'une arme non déclarée,2,55000,0
+2036,5,PLY081399,FRANCIS  Drew,Titans,1,Bagarre à l'entraînement,0,20000,0
+2036,5,PLY082829,YANCEY  Cedric,Packers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,6,PLY081970,KNIGHT  Griffin,Steelers,3,Arrestation après une altercation,5,100000,1
+2036,6,PLY081375,DAYE  Deshawn,Chargers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2036,7,PLY082666,NWOSU  Bryce,Buccaneers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,7,PLY079425,CARROLL  Robert,Saints,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,7,PLY081850,HEALY  Ryan,Steelers,2,Violation de la politique de conduite,2,45000,0
+2036,8,PLY079839,GRAHAM  Blake,Bills,2,Bagarre dans un bar,1,40000,0
+2036,9,PLY080214,ADKINS  Paul,Patriots,2,Conduite en état d'ivresse (DUI),3,60000,0
+2036,9,PLY082008,CHATMAN  Alexander,Chargers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,9,PLY080563,BUSH  Gerald,Ravens,3,Arrestation après une altercation,0,100000,1
+2036,9,PLY082621,BISHARA  Yusuf,Buccaneers,2,Bagarre dans un bar,2,40000,0
+2036,9,PLY083288,VITALE  Brock,Chargers,2,Violation de la politique sur les substances,3,50000,0
+2036,9,PLY081600,MALONE  Daniel,Cowboys,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,9,PLY081837,GOODMAN  Easton,Packers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2036,9,PLY081649,SILVA  Thomas,Bengals,2,Violation de la politique sur les substances,4,50000,1
+2036,9,PLY080009,SATTERFIELD  Zion,Giants,2,Violation de la politique de conduite,2,45000,0
+2036,9,PLY083684,RODRIGUEZ  Eduardo,Panthers,3,Arrestation pour violences,0,150000,1
+2036,10,PLY081399,FRANCIS  Drew,Titans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,10,PLY083066,NIKOLIC  Roy,49ers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,11,PLY082683,FONOTI  Siaosi,Colts,1,Bagarre à l'entraînement,0,20000,0
+2036,11,PLY080694,GALLEGOS  Andres,Bengals,2,Conduite en état d'ivresse (DUI),2,60000,0
+2036,11,PLY083927,KAVANAGH  Liam,Packers,3,Arrestation après une altercation,6,100000,0
+2036,11,PLY082772,MASRI  Albert,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,11,PLY083066,NIKOLIC  Roy,49ers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,12,PLY083288,VITALE  Brock,Chargers,2,Bagarre dans un bar,1,40000,0
+2036,12,PLY082659,EXANTUS  Gerald,Texans,2,Bagarre dans un bar,1,40000,0
+2036,12,PLY079966,ADAMS  Peter,Cowboys,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,13,PLY082001,LYONS  Anthony,Lions,3,Port d'arme illégal,8,120000,0
+2036,13,PLY081325,SMITH  Jared,Ravens,3,Arrestation après une altercation,6,100000,0
+2036,13,PLY079210,WARREN  Richard,Packers,2,Violation de la politique sur les substances,0,50000,0
+2036,14,PLY081951,BAH  Chukwuemeka,Chargers,2,Détention d'une arme non déclarée,2,55000,0
+2036,14,PLY082787,THOMPSON  Bryce,Buccaneers,2,Violation de la politique sur les substances,0,50000,0
+2036,15,PLY080374,DIAZ  Owen,Dolphins,3,Port d'arme illégal,8,120000,0
+2036,15,PLY081008,CLARKE  Samuel,Rams,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,15,PLY081331,TAUFA  Samu,Buccaneers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2036,15,PLY083362,HUBER  Axel,Rams,3,Arrestation pour violences,8,150000,0
+2036,16,PLY080409,MAYFIELD  Walter,Lions,2,Détention d'une arme non déclarée,3,55000,0
+2036,16,PLY083660,GIORDANO  David,Lions,1,Retards répétés aux réunions d'équipe,0,25000,0
+2036,16,PLY080878,GUPTA  Jeremy,Jets,2,Conduite en état d'ivresse (DUI),0,60000,0
+2036,16,PLY083530,HAWKINS  Justin,49ers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2036,17,PLY080763,HAWTHORNE  Earl,Patriots,2,Conduite en état d'ivresse (DUI),2,60000,0
+2036,17,PLY082634,MCCRAY  Dante,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2036,17,PLY083964,SATTERFIELD  Donald,Texans,2,Détention d'une arme non déclarée,2,55000,0
+2036,18,PLY080180,EPPS  Wendell,Chargers,2,Bagarre dans un bar,1,40000,0
+2036,18,PLY082663,GAINES  Douglas,Steelers,2,Bagarre dans un bar,0,40000,0
+2036,18,PLY083336,NEUMANN  Erik,Jaguars,2,Conduite en état d'ivresse (DUI),3,60000,0
+2036,18,PLY083325,PARSONS  Seth,Panthers,3,Arrestation après une altercation,5,100000,1
+2036,18,PLY083491,GAINES  Tyrese,Packers,2,Violation de la politique de conduite,0,45000,0
+2037,1,PLY080288,REED  Colton,Raiders,1,Violation du règlement interne (couvre-feu),1,30000,0
+2037,1,PLY081644,ALFORD  Terrell,Packers,3,Port d'arme illégal,8,120000,1
+2037,1,PLY083288,VITALE  Brock,Chargers,2,Violation de la politique de conduite,3,45000,0
+2037,1,PLY079425,CARROLL  Robert,Saints,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2037,1,PLY082659,EXANTUS  Gerald,Texans,2,Violation de la politique sur les substances,4,50000,0
+2037,1,PLY082220,KAISER  Leon,Buccaneers,2,Détention d'une arme non déclarée,3,55000,0
+2037,2,PLY081447,POWERS  Kevin,Broncos,2,Violation de la politique sur les substances,4,50000,0
+2037,2,PLY081272,GHOLSTON  Pierre,Seahawks,2,Conduite en état d'ivresse (DUI),0,60000,0
+2037,2,PLY081684,HOPKINS  Calvin,Steelers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,2,PLY082917,SCHMITT  Ethan,Bills,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,3,PLY081845,BELLINI  Mason,Jets,1,Bagarre à l'entraînement,0,20000,0
+2037,3,PLY082487,GRESHAM  Lamar,Ravens,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,0
+2037,3,PLY084118,SHAHEEN  Daniel,Ravens,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,3,PLY083586,LUO  Chen,Dolphins,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,4,PLY081368,SALEAPAGA  Keanu,Cowboys,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2037,4,PLY082825,RUCKER  Mason,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2037,4,PLY083948,AAS  Wayne,Packers,3,Arrestation après une altercation,6,100000,0
+2037,5,PLY080374,DIAZ  Owen,Dolphins,3,Port d'arme illégal,8,120000,0
+2037,5,PLY082094,WADE  Bradley,Buccaneers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2037,5,PLY082938,YOUNGER  Rahsaan,Browns,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,6,PLY080786,BANDA  Kofi,Broncos,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,6,PLY081845,BELLINI  Mason,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,6,PLY084051,KELLEY  Brady,Lions,2,Violation de la politique de conduite,1,45000,0
+2037,7,PLY079972,CARUSO  Zachary,Vikings,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,8,PLY081700,OGBONNA  Nnamdi,Lions,3,Suspension indéfinie (substances et conduite),17,250000,1
+2037,8,PLY082659,EXANTUS  Gerald,Texans,2,Conduite en état d'ivresse (DUI),0,60000,0
+2037,8,PLY079914,HANKINS  Jaylen,Eagles,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,8,PLY082650,DOZIER  Rhett,Rams,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,9,PLY080242,STEPIEN  Walter,Ravens,2,Violation de la politique de conduite,2,45000,0
+2037,9,PLY084118,SHAHEEN  Daniel,Ravens,1,Bagarre à l'entraînement,0,20000,0
+2037,9,PLY083873,WHITFIELD  Willie,Giants,2,Conduite en état d'ivresse (DUI),2,60000,0
+2037,9,PLY084434,ADDERLEY  Seth,Steelers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2037,10,PLY084071,SOLHEIM  Tucker,Chargers,1,Bagarre à l'entraînement,0,20000,0
+2037,10,PLY081335,TRIPLETT  George,Steelers,2,Bagarre dans un bar,1,40000,0
+2037,10,PLY081280,SIMS  Roger,49ers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2037,11,PLY079521,ROSS  Johnny,Buccaneers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,11,PLY083325,PARSONS  Seth,Lions,3,Arrestation pour violences,7,150000,1
+2037,12,PLY081368,SALEAPAGA  Keanu,Cowboys,1,Violation du règlement interne (couvre-feu),1,30000,0
+2037,12,PLY083502,ELLERBE  Nate,Vikings,2,Violation de la politique sur les substances,2,50000,0
+2037,12,PLY083948,AAS  Wayne,Packers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2037,13,PLY080830,HIGHTOWER  Isaiah,Commanders,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2037,13,PLY082568,PRUITT  Tyrese,Chargers,2,Bagarre dans un bar,0,40000,0
+2037,13,PLY082279,FLEMING  Levi,Eagles,2,Conduite en état d'ivresse (DUI),2,60000,0
+2037,13,PLY081255,ROY  Jeremy,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,13,PLY082487,GRESHAM  Lamar,Ravens,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2037,13,PLY084118,SHAHEEN  Daniel,Ravens,1,Bagarre à l'entraînement,0,20000,0
+2037,14,PLY080763,HAWTHORNE  Earl,Patriots,2,Bagarre dans un bar,1,40000,0
+2037,14,PLY084427,KOWALCZYK  Ryan,Jaguars,3,Port d'arme illégal,7,120000,0
+2037,14,PLY080444,FLUKER  Trevon,Chargers,3,Port d'arme illégal,7,120000,1
+2037,15,PLY080288,REED  Colton,Raiders,1,Violation du règlement interne (couvre-feu),0,30000,0
+2037,15,PLY084338,ISSA  Jamal,Dolphins,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,15,PLY083530,HAWKINS  Justin,49ers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,15,PLY084377,VEAL  Ulysses,Bills,2,Détention d'une arme non déclarée,0,55000,0
+2037,16,PLY082116,FLUKER  Spencer,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2037,16,PLY082001,LYONS  Anthony,Lions,3,Arrestation pour violences,7,150000,1
+2037,16,PLY081331,TAUFA  Samu,Buccaneers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2037,17,PLY080278,LI  Donald,Colts,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,17,PLY082756,BROOKS  Trayvon,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2037,17,PLY084103,MABRY  Micah,Steelers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2037,17,PLY083873,WHITFIELD  Willie,Giants,2,Violation de la politique sur les substances,2,50000,0
+2037,18,PLY079551,CORSO  Steven,Jaguars,1,Excès de vitesse et conduite imprudente,0,10000,0
+2037,18,PLY082008,CHATMAN  Alexander,Chargers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2037,18,PLY082774,SANFORD  William,Browns,2,Détention d'une arme non déclarée,3,55000,0
+2037,18,PLY082652,DIETRICH  Alan,Saints,2,Conduite en état d'ivresse (DUI),2,60000,0
+2038,1,PLY081973,FABBRI  Rocco,Steelers,2,Détention d'une arme non déclarée,3,55000,0
+2038,1,PLY083873,WHITFIELD  Willie,Giants,2,Violation de la politique de conduite,1,45000,0
+2038,2,PLY080830,HIGHTOWER  Isaiah,Ravens,3,Arrestation après une altercation,4,100000,1
+2038,2,PLY081579,DUVAL  Tanner,Chargers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2038,2,PLY083952,BIVENS  Eugene,Dolphins,1,Bagarre à l'entraînement,0,20000,0
+2038,2,PLY084480,DAWSON  Arthur,Rams,2,Détention d'une arme non déclarée,3,55000,0
+2038,3,PLY081020,KUFFOUR  Mamadou,49ers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2038,3,PLY084427,KOWALCZYK  Ryan,Jaguars,3,Suspension indéfinie (substances et conduite),17,250000,0
+2038,3,PLY081226,VEAL  Beau,Cowboys,2,Conduite en état d'ivresse (DUI),2,60000,0
+2038,3,PLY083948,AAS  Wayne,Packers,3,Arrestation pour violences,8,150000,0
+2038,4,PLY083770,HAVILI  Blake,Panthers,1,Bagarre à l'entraînement,0,20000,0
+2038,4,PLY082666,NWOSU  Bryce,Buccaneers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2038,4,PLY082001,LYONS  Anthony,Packers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,0
+2038,4,PLY081970,KNIGHT  Griffin,Chargers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,0
+2038,4,PLY082148,GILMORE  Samuel,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2038,4,PLY083973,DIXON  Clayton,Jaguars,1,Bagarre à l'entraînement,0,20000,0
+2038,4,PLY084330,NGUYEN  Nicolas,Bengals,2,Détention d'une arme non déclarée,3,55000,0
+2038,4,PLY082652,DIETRICH  Alan,Saints,2,Conduite en état d'ivresse (DUI),3,60000,0
+2038,5,PLY080420,TUCKER  Tyrell,Vikings,1,Excès de vitesse et conduite imprudente,0,10000,0
+2038,5,PLY083411,FARINA  Nathan,Jaguars,2,Violation de la politique de conduite,1,45000,0
+2038,5,PLY084495,WIMBERLY  Alexander,Patriots,2,Conduite en état d'ivresse (DUI),0,60000,0
+2038,5,PLY083558,RUIZ  Richard,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2038,5,PLY084551,ADDERLEY  Marlon,Packers,2,Détention d'une arme non déclarée,2,55000,0
+2038,5,PLY082500,ROWLAND  Rickey,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2038,6,PLY082347,BARKER  Jeffrey,Packers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2038,6,PLY082223,BURGESS  Christian,Bears,2,Bagarre dans un bar,1,40000,0
+2038,7,PLY083116,WINFIELD  Julius,Buccaneers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2038,7,PLY082148,GILMORE  Samuel,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2038,7,PLY083325,PARSONS  Seth,Packers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2038,7,PLY084475,PATRICK  Dustin,Bengals,3,Port d'arme illégal,8,120000,0
+2038,8,PLY082660,CASTRO  Billy,Buccaneers,2,Violation de la politique sur les substances,2,50000,0
+2038,9,PLY080242,STEPIEN  Walter,Ravens,2,Bagarre dans un bar,1,40000,0
+2038,9,PLY083336,NEUMANN  Erik,Jaguars,2,Violation de la politique sur les substances,3,50000,0
+2038,9,PLY084626,KAMAKA  Timothy,Bengals,2,Détention d'une arme non déclarée,0,55000,0
+2038,9,PLY084050,ANTWI  Kwabena,Packers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2038,9,PLY083716,WALTON  Gary,Packers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2038,10,PLY081906,BANKS  Bradley,Cardinals,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2038,10,PLY082873,THIGPEN  Mark,Rams,1,Violation du règlement interne (couvre-feu),0,30000,0
+2038,10,PLY084187,MAKUA  Malakai,Rams,3,Arrestation pour violences,10,150000,1
+2038,11,PLY080707,KRAWCZYK  Jesse,Colts,1,Violation du règlement interne (couvre-feu),0,30000,0
+2038,11,PLY083671,STEPIEN  Dmitri,49ers,2,Bagarre dans un bar,1,40000,0
+2038,11,PLY083161,GALLOWAY  Donovan,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2038,12,PLY082516,CHARLES  Trevor,Vikings,2,Bagarre dans un bar,2,40000,0
+2038,12,PLY083502,ELLERBE  Nate,Vikings,2,Conduite en état d'ivresse (DUI),3,60000,1
+2038,12,PLY084603,LEALAO  Jeffrey,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2038,12,PLY084377,VEAL  Ulysses,Bills,2,Conduite en état d'ivresse (DUI),3,60000,1
+2038,13,PLY081700,OGBONNA  Nnamdi,Lions,3,Suspension indéfinie (substances et conduite),17,250000,1
+2038,13,PLY081580,PRESLEY  Isaiah,Browns,1,Retards répétés aux réunions d'équipe,0,25000,0
+2038,13,PLY084500,BARAN  Kyle,Panthers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2038,13,PLY082654,COBBS  Ethan,Eagles,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2038,14,PLY082116,FLUKER  Spencer,Chargers,2,Détention d'une arme non déclarée,2,55000,0
+2038,14,PLY080775,DUNNE  Jared,Ravens,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2038,14,PLY081202,COLLIER  Daniel,Cowboys,2,Conduite en état d'ivresse (DUI),0,60000,0
+2038,14,PLY082756,BROOKS  Trayvon,Texans,1,Bagarre à l'entraînement,0,20000,0
+2038,14,PLY080407,THEODOROU  Eric,Ravens,1,Violation du règlement interne (couvre-feu),0,30000,0
+2038,14,PLY082487,GRESHAM  Lamar,Chargers,3,Port d'arme illégal,6,120000,0
+2038,14,PLY083066,NIKOLIC  Roy,49ers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2038,14,PLY084481,HOLLAND  Raymond,Jaguars,2,Détention d'une arme non déclarée,2,55000,0
+2038,15,PLY079839,GRAHAM  Blake,Bills,2,Bagarre dans un bar,1,40000,0
+2038,15,PLY081970,KNIGHT  Griffin,Chargers,3,Arrestation après une altercation,5,100000,0
+2038,15,PLY083716,WALTON  Gary,Packers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2038,16,PLY080830,HIGHTOWER  Isaiah,Lions,3,Arrestation pour violences,10,150000,0
+2038,16,PLY080815,SVOBODA  Zoran,Falcons,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,1
+2038,16,PLY082352,OUATTARA  Seun,Dolphins,2,Violation de la politique de conduite,3,45000,0
+2038,16,PLY083381,MOSLEY  Benjamin,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2038,17,PLY081447,POWERS  Kevin,Broncos,2,Violation de la politique sur les substances,2,50000,0
+2038,17,PLY082659,EXANTUS  Gerald,Texans,2,Violation de la politique sur les substances,3,50000,0
+2038,17,PLY081399,FRANCIS  Drew,Vikings,1,Bagarre à l'entraînement,0,20000,0
+2038,18,PLY082621,BISHARA  Yusuf,Buccaneers,2,Détention d'une arme non déclarée,3,55000,1
+2038,18,PLY084111,MITSAKIS  Wyatt,Jets,1,Violation du règlement interne (couvre-feu),1,30000,0
+2038,18,PLY083491,GAINES  Tyrese,Packers,2,Détention d'une arme non déclarée,2,55000,0
+2039,1,PLY082018,RIZZI  Joshua,Giants,1,Bagarre à l'entraînement,0,20000,0
+2039,1,PLY082001,LYONS  Anthony,Packers,3,Port d'arme illégal,6,120000,0
+2039,1,PLY080534,FUCHS  Fabian,Packers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2039,1,PLY082298,ONYEKA  Brock,Cowboys,2,Bagarre dans un bar,0,40000,0
+2039,1,PLY084475,PATRICK  Dustin,Bengals,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2039,1,PLY084330,NGUYEN  Nicolas,Bengals,2,Violation de la politique de conduite,2,45000,0
+2039,2,PLY084051,KELLEY  Brady,Lions,2,Détention d'une arme non déclarée,3,55000,0
+2039,2,PLY084026,MCKINNEY  Austin,Chargers,2,Violation de la politique sur les substances,2,50000,0
+2039,2,PLY084434,ADDERLEY  Seth,Eagles,1,Violation du règlement interne (couvre-feu),1,30000,0
+2039,3,PLY081951,BAH  Chukwuemeka,Chargers,2,Violation de la politique sur les substances,3,50000,0
+2039,3,PLY083233,KYRIAKOU  Tyler,Packers,2,Détention d'une arme non déclarée,0,55000,0
+2039,3,PLY085161,WU  Dennis,Dolphins,2,Conduite en état d'ivresse (DUI),0,60000,0
+2039,3,PLY080534,FUCHS  Fabian,Packers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2039,3,PLY084427,KOWALCZYK  Ryan,Jaguars,3,Arrestation après une altercation,4,100000,0
+2039,3,PLY082787,THOMPSON  Bryce,Buccaneers,2,Violation de la politique de conduite,3,45000,0
+2039,4,PLY083169,LEGGETT  Parker,Eagles,1,Retards répétés aux réunions d'équipe,0,25000,0
+2039,4,PLY080763,HAWTHORNE  Earl,Patriots,2,Bagarre dans un bar,1,40000,0
+2039,4,PLY083952,BIVENS  Eugene,Dolphins,1,Bagarre à l'entraînement,0,20000,0
+2039,4,PLY084626,KAMAKA  Timothy,Bengals,2,Violation de la politique de conduite,3,45000,0
+2039,4,PLY085093,FALEOLO  Christopher,Raiders,1,Bagarre à l'entraînement,0,20000,0
+2039,4,PLY083535,SANDERS  George,Bills,1,Bagarre à l'entraînement,0,20000,0
+2039,5,PLY083948,AAS  Wayne,Packers,3,Port d'arme illégal,5,120000,0
+2039,6,PLY081020,KUFFOUR  Mamadou,49ers,2,Violation de la politique sur les substances,4,50000,0
+2039,7,PLY081325,SMITH  Jared,Ravens,3,Suspension indéfinie (substances et conduite),17,250000,0
+2039,7,PLY085246,PEOPLES  Jerry,Lions,2,Violation de la politique sur les substances,4,50000,0
+2039,7,PLY084330,NGUYEN  Nicolas,Bengals,2,Conduite en état d'ivresse (DUI),2,60000,0
+2039,7,PLY084624,TUCKER  Billy,Vikings,2,Conduite en état d'ivresse (DUI),3,60000,0
+2039,8,PLY082023,GUZMAN  Esteban,Saints,2,Détention d'une arme non déclarée,2,55000,0
+2039,8,PLY082487,GRESHAM  Lamar,Chargers,3,Arrestation après une altercation,6,100000,0
+2039,8,PLY081513,PAWLOWSKI  Ivan,Chiefs,2,Violation de la politique de conduite,1,45000,0
+2039,8,PLY084313,BARAN  Vincent,Saints,1,Retards répétés aux réunions d'équipe,0,25000,0
+2039,9,PLY082659,EXANTUS  Gerald,Texans,2,Bagarre dans un bar,2,40000,0
+2039,9,PLY084938,NICHOLS  Hunter,Cardinals,3,Arrestation après une altercation,4,100000,1
+2039,9,PLY084475,PATRICK  Dustin,Bengals,3,Port d'arme illégal,4,120000,0
+2039,10,PLY081700,OGBONNA  Nnamdi,Falcons,3,Suspension indéfinie (substances et conduite),17,250000,1
+2039,10,PLY084051,KELLEY  Brady,Lions,2,Détention d'une arme non déclarée,2,55000,0
+2039,11,PLY081951,BAH  Chukwuemeka,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2039,11,PLY081442,BOOKER  Mark,Lions,2,Violation de la politique sur les substances,3,50000,0
+2039,11,PLY083325,PARSONS  Seth,Packers,3,Arrestation après une altercation,6,100000,1
+2039,11,PLY081257,COMEAUX  Charles,Bears,1,Bagarre à l'entraînement,0,20000,0
+2039,12,PLY082659,EXANTUS  Gerald,Texans,2,Bagarre dans un bar,0,40000,0
+2039,12,PLY081255,ROY  Jeremy,Panthers,1,Bagarre à l'entraînement,0,20000,0
+2039,12,PLY084054,ORTEGA  Gilberto,Vikings,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2039,13,PLY079839,GRAHAM  Blake,Bills,2,Détention d'une arme non déclarée,2,55000,0
+2039,13,PLY081331,TAUFA  Samu,Buccaneers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2039,13,PLY084004,DAYE  Zion,Chiefs,1,Retards répétés aux réunions d'équipe,0,25000,0
+2039,13,PLY084947,SIMEON  Jovany,Rams,2,Détention d'une arme non déclarée,3,55000,0
+2039,14,PLY080773,BLACK  Billy,Raiders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2039,14,PLY084632,GIBSON  Timothy,Giants,1,Excès de vitesse et conduite imprudente,0,10000,0
+2039,14,PLY084807,LATU  Kai,Falcons,1,Violation du règlement interne (couvre-feu),1,30000,0
+2039,15,PLY082023,GUZMAN  Esteban,Saints,2,Violation de la politique de conduite,1,45000,0
+2039,15,PLY084462,BRAVO  Rhett,Falcons,1,Excès de vitesse et conduite imprudente,0,10000,0
+2039,15,PLY083847,CORONA  Jesus,Chiefs,1,Violation du règlement interne (couvre-feu),0,30000,0
+2039,16,PLY080795,KRAUS  Sander,Eagles,1,Violation du règlement interne (couvre-feu),0,30000,0
+2039,16,PLY082279,FLEMING  Levi,Eagles,2,Détention d'une arme non déclarée,2,55000,0
+2039,16,PLY085246,PEOPLES  Jerry,Lions,2,Violation de la politique de conduite,1,45000,0
+2039,17,PLY083671,STEPIEN  Dmitri,49ers,2,Violation de la politique de conduite,2,45000,0
+2039,17,PLY083233,KYRIAKOU  Tyler,Packers,2,Violation de la politique de conduite,2,45000,0
+2039,17,PLY083894,PREVIL  Rodney,Chargers,2,Violation de la politique sur les substances,3,50000,0
+2039,17,PLY084804,SHAW  Logan,Browns,3,Arrestation pour violences,6,150000,1
+2039,18,PLY082681,SANDOVAL  Rolando,Raiders,2,Détention d'une arme non déclarée,2,55000,0
+2039,18,PLY081614,TEAGUE  Nicholas,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2039,18,PLY084745,MORRIS  Dalton,Chargers,2,Bagarre dans un bar,1,40000,0
+2040,1,PLY081094,RIVERA  Isaac,Packers,3,Arrestation après une altercation,5,100000,0
+2040,1,PLY081876,HILL  Blake,Bears,2,Détention d'une arme non déclarée,2,55000,0
+2040,1,PLY081574,WIMBERLY  Chris,Buccaneers,1,Bagarre à l'entraînement,0,20000,0
+2040,1,PLY085609,CISSE  Joseph,Lions,2,Bagarre dans un bar,2,40000,0
+2040,2,PLY083776,MCGREGOR  Cian,Colts,1,Violation du règlement interne (couvre-feu),1,30000,0
+2040,2,PLY084976,TUBBS  Deshawn,Jets,3,Arrestation après une altercation,5,100000,0
+2040,2,PLY082654,COBBS  Ethan,Eagles,3,Port d'arme illégal,8,120000,0
+2040,3,PLY081845,BELLINI  Mason,Jets,1,Excès de vitesse et conduite imprudente,0,10000,0
+2040,3,PLY085097,PHAM  William,Saints,2,Conduite en état d'ivresse (DUI),2,60000,0
+2040,4,PLY083288,VITALE  Brock,Chargers,2,Détention d'une arme non déclarée,3,55000,0
+2040,5,PLY085161,WU  Dennis,Dolphins,2,Conduite en état d'ivresse (DUI),2,60000,0
+2040,5,PLY083169,LEGGETT  Parker,Eagles,1,Bagarre à l'entraînement,0,20000,0
+2040,5,PLY082487,GRESHAM  Lamar,Chargers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2040,7,PLY082279,FLEMING  Levi,Eagles,2,Détention d'une arme non déclarée,3,55000,0
+2040,7,PLY083057,MANUMALEUNA  Ofa,Raiders,2,Violation de la politique de conduite,3,45000,0
+2040,7,PLY085081,MWANGI  Tobechi,Buccaneers,1,Bagarre à l'entraînement,0,20000,0
+2040,7,PLY083087,TUBBS  Arthur,Bengals,1,Violation du règlement interne (couvre-feu),0,30000,0
+2040,7,PLY082023,GUZMAN  Esteban,Saints,2,Violation de la politique de conduite,0,45000,0
+2040,8,PLY081700,OGBONNA  Nnamdi,Lions,3,Arrestation après une altercation,4,100000,1
+2040,8,PLY082634,MCCRAY  Dante,Chiefs,2,Violation de la politique de conduite,0,45000,0
+2040,8,PLY085331,MATHIS  Noah,Rams,2,Bagarre dans un bar,2,40000,0
+2040,8,PLY084729,BRADFORD  Octavius,Bengals,2,Bagarre dans un bar,2,40000,0
+2040,8,PLY084947,SIMEON  Jovany,Rams,2,Bagarre dans un bar,0,40000,0
+2040,9,PLY081973,FABBRI  Rocco,Steelers,2,Bagarre dans un bar,2,40000,0
+2040,10,PLY082116,FLUKER  Spencer,Chargers,2,Violation de la politique de conduite,0,45000,0
+2040,10,PLY080420,TUCKER  Tyrell,Vikings,1,Excès de vitesse et conduite imprudente,0,10000,0
+2040,10,PLY083087,TUBBS  Arthur,Bengals,1,Violation du règlement interne (couvre-feu),0,30000,0
+2040,10,PLY084829,CRAIG  Owen,Steelers,1,Bagarre à l'entraînement,0,20000,0
+2040,11,PLY083313,MONTANARI  Brian,Lions,3,Port d'arme illégal,6,120000,0
+2040,11,PLY083847,CORONA  Jesus,Chiefs,1,Violation du règlement interne (couvre-feu),1,30000,0
+2040,11,PLY084976,TUBBS  Deshawn,Jets,3,Arrestation après une altercation,6,100000,0
+2040,12,PLY083927,KAVANAGH  Liam,Packers,3,Arrestation après une altercation,0,100000,1
+2040,12,PLY085246,PEOPLES  Jerry,Lions,2,Bagarre dans un bar,1,40000,0
+2040,12,PLY080227,BARNES  Tariq,Commanders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2040,12,PLY085311,MAYFIELD  Ronnie,Chargers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2040,12,PLY082223,BURGESS  Christian,Bears,2,Violation de la politique sur les substances,3,50000,0
+2040,13,PLY081020,KUFFOUR  Mamadou,49ers,2,Détention d'une arme non déclarée,3,55000,0
+2040,13,PLY085246,PEOPLES  Jerry,Lions,2,Bagarre dans un bar,2,40000,0
+2040,13,PLY082487,GRESHAM  Lamar,Chargers,3,Arrestation après une altercation,4,100000,0
+2040,13,PLY081209,OKAFOR  Segun,Panthers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2040,14,PLY081857,NWOSU  Obi,Eagles,1,Excès de vitesse et conduite imprudente,0,10000,0
+2040,15,PLY082116,FLUKER  Spencer,Chargers,2,Violation de la politique sur les substances,4,50000,0
+2040,15,PLY082099,GOODE  Travis,Raiders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2040,15,PLY084500,BARAN  Kyle,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2040,15,PLY083154,KEARSE  Levi,Browns,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2040,15,PLY084708,MORENO  Alberto,Commanders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2040,15,PLY085351,TRAMMELL  Noah,Titans,2,Violation de la politique de conduite,1,45000,0
+2040,15,PLY085473,FLOWERS  Ethan,Steelers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2040,16,PLY081789,GREENE  Andrew,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2040,16,PLY082660,CASTRO  Billy,Buccaneers,2,Violation de la politique de conduite,1,45000,0
+2040,16,PLY082370,MONTES  Jacob,Texans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2040,16,PLY084475,PATRICK  Dustin,Bengals,3,Arrestation pour violences,9,150000,1
+2040,17,PLY082257,QUINTERO  Mateo,Chargers,2,Violation de la politique sur les substances,3,50000,0
+2040,17,PLY082674,GUERIN  Hugo,Eagles,1,Bagarre à l'entraînement,0,20000,0
+2040,17,PLY082654,COBBS  Ethan,Eagles,3,Violences conjugales (politique de la ligue : 6 matchs minimum),11,200000,0
+2040,18,PLY082099,GOODE  Travis,Raiders,1,Bagarre à l'entraînement,0,20000,0
+2040,18,PLY084311,KEARSE  Nicholas,Rams,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2040,18,PLY081941,GREGORY  James,Patriots,2,Violation de la politique sur les substances,0,50000,0
+2040,18,PLY083964,SATTERFIELD  Donald,Texans,2,Violation de la politique sur les substances,3,50000,1
+2040,18,PLY082298,ONYEKA  Brock,Cowboys,2,Bagarre dans un bar,0,40000,0
+2040,18,PLY081973,FABBRI  Rocco,Steelers,2,Violation de la politique de conduite,1,45000,0
+2041,1,PLY082032,BHATT  Dev,Bears,2,Violation de la politique sur les substances,4,50000,0
+2041,1,PLY084881,WRIGHT  Bryce,Rams,1,Bagarre à l'entraînement,0,20000,0
+2041,1,PLY085964,YANCEY  Javon,Bills,2,Bagarre dans un bar,2,40000,0
+2041,1,PLY082921,SINCLAIR  Fraser,Jets,2,Bagarre dans un bar,1,40000,0
+2041,1,PLY084235,WALLER  Nelson,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2041,1,PLY085389,HUSSAIN  Sanjay,Eagles,1,Bagarre à l'entraînement,0,20000,0
+2041,1,PLY086005,HINTON  Randy,Bengals,2,Violation de la politique de conduite,3,45000,0
+2041,2,PLY083924,ARELLANO  Samuel,Ravens,1,Excès de vitesse et conduite imprudente,0,10000,0
+2041,2,PLY082813,HAIRSTON  Jabari,Packers,2,Bagarre dans un bar,0,40000,0
+2041,2,PLY083362,HUBER  Axel,Rams,3,Arrestation après une altercation,5,100000,0
+2041,2,PLY082516,CHARLES  Trevor,Vikings,2,Détention d'une arme non déclarée,0,55000,0
+2041,2,PLY084976,TUBBS  Deshawn,Jets,3,Arrestation pour violences,10,150000,0
+2041,3,PLY081828,BASILE  Easton,Cardinals,1,Bagarre à l'entraînement,0,20000,0
+2041,3,PLY082660,CASTRO  Billy,Buccaneers,2,Violation de la politique de conduite,2,45000,0
+2041,3,PLY083227,HARGROVE  Trent,Saints,1,Retards répétés aux réunions d'équipe,0,25000,0
+2041,3,PLY085609,CISSE  Joseph,Lions,2,Conduite en état d'ivresse (DUI),2,60000,0
+2041,4,PLY084495,WIMBERLY  Alexander,Patriots,2,Violation de la politique de conduite,0,45000,0
+2041,5,PLY084416,CHAPMAN  Jesse,Giants,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2041,5,PLY081700,OGBONNA  Nnamdi,Bills,3,Port d'arme illégal,4,120000,1
+2041,5,PLY084829,CRAIG  Owen,Steelers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2041,5,PLY083948,AAS  Wayne,Packers,3,Port d'arme illégal,5,120000,1
+2041,5,PLY085074,JANKOWSKI  Oleg,Bills,1,Excès de vitesse et conduite imprudente,0,10000,0
+2041,6,PLY082257,QUINTERO  Mateo,Bears,2,Violation de la politique de conduite,3,45000,0
+2041,6,PLY085112,VAITAI  Mahina,Packers,1,Bagarre à l'entraînement,0,20000,0
+2041,7,PLY084387,TOMIC  Dawid,49ers,2,Détention d'une arme non déclarée,3,55000,0
+2041,7,PLY084224,HAYES  Connor,Texans,2,Bagarre dans un bar,1,40000,0
+2041,7,PLY084134,MENDOZA  Shane,Rams,2,Violation de la politique de conduite,1,45000,0
+2041,8,PLY083057,MANUMALEUNA  Ofa,Raiders,2,Violation de la politique sur les substances,3,50000,0
+2041,8,PLY084910,KOENIG  Cole,Seahawks,2,Violation de la politique de conduite,0,45000,0
+2041,8,PLY085403,MURPHY  Nicholas,Cardinals,1,Bagarre à l'entraînement,0,20000,0
+2041,9,PLY081094,RIVERA  Isaac,Packers,3,Port d'arme illégal,6,120000,0
+2041,9,PLY085192,MORRISON  Noah,Patriots,3,Suspension indéfinie (substances et conduite),0,250000,0
+2041,9,PLY085934,HARRINGTON  Evan,Ravens,1,Violation du règlement interne (couvre-feu),0,30000,0
+2041,10,PLY085081,MWANGI  Tobechi,Buccaneers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2041,10,PLY084626,KAMAKA  Timothy,Bengals,2,Bagarre dans un bar,1,40000,0
+2041,10,PLY085964,YANCEY  Javon,Bills,2,Conduite en état d'ivresse (DUI),3,60000,0
+2041,10,PLY085932,BULLOCK  Pierre,Texans,1,Violation du règlement interne (couvre-feu),1,30000,0
+2041,11,PLY080420,TUCKER  Tyrell,Vikings,1,Violation du règlement interne (couvre-feu),1,30000,0
+2041,11,PLY082487,GRESHAM  Lamar,Chargers,3,Arrestation pour violences,10,150000,1
+2041,11,PLY085401,SEABROOK  Quincy,Bengals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2041,12,PLY084181,SOUZA  Diego,Cardinals,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2041,13,PLY083028,MAGGIO  Raymond,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2041,13,PLY083255,GOODMAN  Juan,Bears,1,Excès de vitesse et conduite imprudente,0,10000,0
+2041,13,PLY084071,SOLHEIM  Tucker,Chargers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2041,13,PLY083894,PREVIL  Rodney,Chargers,2,Détention d'une arme non déclarée,0,55000,0
+2041,13,PLY082779,TAYLOR  Robert,Giants,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2041,14,PLY083973,DIXON  Clayton,Jaguars,1,Retards répétés aux réunions d'équipe,0,25000,0
+2041,14,PLY084939,GUERRA  Bradley,Bills,2,Violation de la politique sur les substances,4,50000,0
+2041,14,PLY084976,TUBBS  Deshawn,Jets,3,Arrestation pour violences,8,150000,0
+2041,15,PLY080987,RHODES  Russell,Rams,2,Violation de la politique de conduite,3,45000,0
+2041,15,PLY085192,MORRISON  Noah,Patriots,3,Arrestation pour violences,8,150000,0
+2041,15,PLY082921,SINCLAIR  Fraser,Jets,2,Détention d'une arme non déclarée,2,55000,0
+2041,16,PLY084172,SWAIN  Melvin,Chargers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2041,16,PLY083362,HUBER  Axel,Rams,3,Violences conjugales (politique de la ligue : 6 matchs minimum),6,200000,1
+2041,16,PLY084462,BRAVO  Rhett,Jets,1,Bagarre à l'entraînement,0,20000,0
+2041,16,PLY082660,CASTRO  Billy,Buccaneers,2,Détention d'une arme non déclarée,3,55000,0
+2041,16,PLY085787,BOONE  Ryan,Titans,3,Suspension indéfinie (substances et conduite),17,250000,0
+2041,17,PLY082001,LYONS  Anthony,Packers,3,Port d'arme illégal,6,120000,0
+2041,17,PLY085634,ALA  Makoa,Seahawks,2,Violation de la politique sur les substances,0,50000,0
+2041,17,PLY082257,QUINTERO  Mateo,Bears,2,Violation de la politique de conduite,0,45000,0
+2041,17,PLY085857,MARIANI  Patrick,Lions,1,Violation du règlement interne (couvre-feu),0,30000,0
+2041,18,PLY081837,GOODMAN  Easton,Packers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2041,18,PLY084603,LEALAO  Jeffrey,Lions,3,Suspension indéfinie (substances et conduite),17,250000,1
+2041,18,PLY085443,ROMANO  Cody,Bills,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,0
+2041,18,PLY084975,DUCKETT  Willie,Chiefs,1,Bagarre à l'entraînement,0,20000,0
+2041,18,PLY085654,GEORGIOU  Nick,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2041,18,PLY084134,MENDOZA  Shane,Rams,2,Détention d'une arme non déclarée,2,55000,0
+2041,18,PLY084947,SIMEON  Jovany,Rams,2,Détention d'une arme non déclarée,3,55000,0
+2042,1,PLY083595,HUBBARD  Trevor,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2042,1,PLY084051,KELLEY  Brady,Lions,2,Violation de la politique de conduite,1,45000,0
+2042,1,PLY084456,JOSEPH  Bryce,Eagles,2,Conduite en état d'ivresse (DUI),3,60000,0
+2042,1,PLY083411,FARINA  Nathan,Jaguars,2,Violation de la politique sur les substances,0,50000,0
+2042,1,PLY082571,BALLARD  Terrell,Lions,2,Bagarre dans un bar,1,40000,0
+2042,2,PLY084993,FLORES  Emilio,Chargers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2042,2,PLY083894,PREVIL  Rodney,Chargers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2042,2,PLY085426,JEFFERSON  Zeke,Titans,1,Violation du règlement interne (couvre-feu),0,30000,0
+2042,3,PLY081700,OGBONNA  Nnamdi,Chargers,3,Arrestation après une altercation,5,100000,1
+2042,3,PLY084434,ADDERLEY  Seth,Eagles,1,Bagarre à l'entraînement,0,20000,0
+2042,3,PLY085491,SUTTON  Mason,49ers,2,Bagarre dans un bar,1,40000,0
+2042,3,PLY086234,YANG  Min-jun,Chiefs,1,Violation du règlement interne (couvre-feu),1,30000,0
+2042,4,PLY081891,BANKS  Sheldon,Lions,1,Retards répétés aux réunions d'équipe,0,25000,0
+2042,4,PLY085926,TOLBERT  Josiah,Raiders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2042,5,PLY083927,KAVANAGH  Liam,Lions,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,0
+2042,5,PLY081891,BANKS  Sheldon,Lions,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2042,5,PLY084938,NICHOLS  Hunter,Colts,3,Arrestation pour violences,8,150000,0
+2042,5,PLY082571,BALLARD  Terrell,Lions,2,Conduite en état d'ivresse (DUI),3,60000,0
+2042,5,PLY086301,FINAU  Shane,Seahawks,1,Bagarre à l'entraînement,0,20000,0
+2042,6,PLY084632,GIBSON  Timothy,Giants,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2042,6,PLY085443,ROMANO  Cody,Bills,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,1
+2042,6,PLY085467,GILBERT  Tanner,Raiders,2,Violation de la politique sur les substances,4,50000,0
+2042,7,PLY083325,PARSONS  Seth,Lions,3,Arrestation pour violences,8,150000,0
+2042,7,PLY083535,SANDERS  George,Bills,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2042,7,PLY085787,BOONE  Ryan,Titans,3,Port d'arme illégal,7,120000,0
+2042,8,PLY081700,OGBONNA  Nnamdi,Bills,3,Suspension indéfinie (substances et conduite),17,250000,1
+2042,8,PLY082298,ONYEKA  Brock,Cowboys,2,Conduite en état d'ivresse (DUI),0,60000,0
+2042,8,PLY085562,VISSER  Russell,Patriots,2,Détention d'une arme non déclarée,3,55000,0
+2042,9,PLY083288,VITALE  Brock,Chargers,2,Violation de la politique de conduite,0,45000,0
+2042,9,PLY084456,JOSEPH  Bryce,Eagles,2,Détention d'une arme non déclarée,2,55000,0
+2042,9,PLY085443,ROMANO  Cody,Bills,3,Suspension indéfinie (substances et conduite),17,250000,0
+2042,9,PLY082487,GRESHAM  Lamar,Rams,3,Suspension indéfinie (substances et conduite),17,250000,1
+2042,9,PLY085505,ODOM  Amari,Rams,2,Violation de la politique de conduite,2,45000,0
+2042,10,PLY085849,LUDWIG  Dieter,Bills,2,Détention d'une arme non déclarée,3,55000,0
+2042,10,PLY085798,VOIGT  Vincent,Jaguars,3,Port d'arme illégal,7,120000,0
+2042,10,PLY085991,VALDEZ  Armando,Titans,2,Violation de la politique de conduite,1,45000,0
+2042,11,PLY082018,RIZZI  Joshua,Giants,1,Bagarre à l'entraînement,0,20000,0
+2042,11,PLY083976,VARGAS  Luis,Packers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2042,11,PLY082659,EXANTUS  Gerald,Texans,2,Violation de la politique sur les substances,4,50000,0
+2042,11,PLY085491,SUTTON  Mason,49ers,2,Bagarre dans un bar,2,40000,0
+2042,11,PLY085584,HOGAN  Kenneth,Falcons,1,Excès de vitesse et conduite imprudente,0,10000,0
+2042,12,PLY082020,WEEMS  Jalen,Colts,1,Excès de vitesse et conduite imprudente,0,10000,0
+2042,12,PLY081700,OGBONNA  Nnamdi,Rams,3,Arrestation après une altercation,6,100000,0
+2042,12,PLY086260,TARVER  Jaylen,Jets,1,Bagarre à l'entraînement,0,20000,0
+2042,12,PLY086332,HATCHER  Xavier,Titans,2,Détention d'une arme non déclarée,3,55000,0
+2042,12,PLY086178,MCGREGOR  Hamish,Broncos,2,Bagarre dans un bar,0,40000,0
+2042,13,PLY083288,VITALE  Brock,Chargers,2,Bagarre dans un bar,2,40000,0
+2042,14,PLY083671,STEPIEN  Dmitri,49ers,2,Violation de la politique sur les substances,0,50000,0
+2042,14,PLY086191,CALDERON  Hugo,Cowboys,2,Violation de la politique sur les substances,4,50000,0
+2042,14,PLY081941,GREGORY  James,Titans,2,Violation de la politique sur les substances,0,50000,0
+2042,14,PLY086356,WIMBERLY  Jason,Dolphins,2,Violation de la politique sur les substances,0,50000,0
+2042,14,PLY085814,SNEED  Nate,Lions,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2042,14,PLY082921,SINCLAIR  Fraser,Jets,2,Détention d'une arme non déclarée,0,55000,0
+2042,14,PLY085548,BARNES  Rickey,Eagles,1,Bagarre à l'entraînement,0,20000,0
+2042,15,PLY083924,ARELLANO  Samuel,Ravens,1,Excès de vitesse et conduite imprudente,0,10000,0
+2042,15,PLY083362,HUBER  Axel,Lions,3,Arrestation pour violences,8,150000,0
+2042,15,PLY081649,SILVA  Thomas,Panthers,2,Violation de la politique de conduite,3,45000,0
+2042,15,PLY086023,COBBS  Wesley,Giants,1,Bagarre à l'entraînement,0,20000,0
+2042,16,PLY082809,WORTHY  Terrance,Rams,1,Excès de vitesse et conduite imprudente,0,10000,0
+2042,16,PLY082527,RAGLAND  Alan,Patriots,1,Bagarre à l'entraînement,0,20000,0
+2042,17,PLY081941,GREGORY  James,Titans,2,Détention d'une arme non déclarée,0,55000,0
+2042,17,PLY083307,FENNELL  Scott,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2042,17,PLY084624,TUCKER  Billy,Vikings,2,Bagarre dans un bar,2,40000,0
+2042,18,PLY085161,WU  Dennis,Dolphins,2,Violation de la politique de conduite,1,45000,0
+2042,18,PLY083505,NGUYEN  Aaron,Texans,3,Arrestation après une altercation,4,100000,0
+2042,18,PLY084387,TOMIC  Dawid,49ers,2,Violation de la politique de conduite,2,45000,0
+2042,18,PLY086052,PEETERS  Timothy,Bills,1,Bagarre à l'entraînement,0,20000,0
+2042,18,PLY086455,LEIATAUA  Taylor,Jets,2,Bagarre dans un bar,1,40000,0
+2042,18,PLY085403,MURPHY  Nicholas,Cardinals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2043,1,PLY084181,SOUZA  Diego,Cardinals,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,1,PLY083362,HUBER  Axel,Lions,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,0
+2043,1,PLY084804,SHAW  Logan,Jaguars,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2043,1,PLY086141,VAITAI  Uati,Jaguars,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,2,PLY083640,FUENTES  Xavier,Titans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,2,PLY081644,ALFORD  Terrell,Commanders,3,Port d'arme illégal,7,120000,1
+2043,2,PLY083948,AAS  Wayne,Packers,3,Arrestation pour violences,7,150000,1
+2043,2,PLY086752,ROWLAND  Logan,Packers,2,Violation de la politique sur les substances,3,50000,1
+2043,3,PLY083927,KAVANAGH  Liam,Lions,3,Arrestation pour violences,9,150000,1
+2043,3,PLY084427,KOWALCZYK  Ryan,Cowboys,3,Violences conjugales (politique de la ligue : 6 matchs minimum),0,200000,0
+2043,3,PLY083313,MONTANARI  Brian,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2043,3,PLY082659,EXANTUS  Gerald,Texans,2,Conduite en état d'ivresse (DUI),2,60000,0
+2043,4,PLY085311,MAYFIELD  Ronnie,Chargers,3,Arrestation pour violences,8,150000,1
+2043,4,PLY084804,SHAW  Logan,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2043,4,PLY082148,GILMORE  Samuel,Lions,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,4,PLY085192,MORRISON  Noah,Patriots,3,Suspension indéfinie (substances et conduite),17,250000,1
+2043,4,PLY085467,GILBERT  Tanner,Raiders,2,Bagarre dans un bar,0,40000,0
+2043,4,PLY086634,NWANKWO  William,Panthers,2,Violation de la politique sur les substances,3,50000,0
+2043,4,PLY085403,MURPHY  Nicholas,Cardinals,1,Violation du règlement interne (couvre-feu),0,30000,0
+2043,5,PLY085540,JOHNSON  Beau,Chiefs,2,Violation de la politique de conduite,3,45000,1
+2043,5,PLY086321,TUCKER  Griffin,Raiders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,5,PLY086695,VIEIRA  Ronaldo,Saints,2,Violation de la politique de conduite,2,45000,0
+2043,6,PLY085964,YANCEY  Javon,Bills,2,Violation de la politique de conduite,0,45000,0
+2043,6,PLY081951,BAH  Chukwuemeka,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2043,6,PLY081700,OGBONNA  Nnamdi,Rams,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,1
+2043,6,PLY083894,PREVIL  Rodney,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2043,7,PLY085690,ODOM  Devin,Bills,2,Conduite en état d'ivresse (DUI),0,60000,0
+2043,7,PLY083873,WHITFIELD  Willie,Giants,2,Violation de la politique sur les substances,4,50000,0
+2043,7,PLY086057,KONE  Blake,Bills,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,7,PLY085898,ABNEY  Sheldon,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2043,8,PLY085161,WU  Dennis,Jets,2,Violation de la politique sur les substances,3,50000,0
+2043,8,PLY082917,SCHMITT  Ethan,Bills,1,Bagarre à l'entraînement,0,20000,0
+2043,9,PLY084071,SOLHEIM  Tucker,Chargers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,9,PLY083131,GIORDANO  Jose,Packers,2,Violation de la politique sur les substances,2,50000,0
+2043,9,PLY083671,STEPIEN  Dmitri,49ers,2,Bagarre dans un bar,0,40000,0
+2043,9,PLY082659,EXANTUS  Gerald,Texans,2,Bagarre dans un bar,0,40000,0
+2043,9,PLY086003,LOVE  Cody,Falcons,2,Conduite en état d'ivresse (DUI),2,60000,0
+2043,10,PLY085364,RIZZUTO  Brian,Packers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,10,PLY081941,GREGORY  James,Titans,2,Violation de la politique de conduite,1,45000,0
+2043,11,PLY084626,KAMAKA  Timothy,Bengals,2,Bagarre dans un bar,2,40000,0
+2043,11,PLY082727,MATOUS  Marek,Vikings,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,11,PLY083864,NIXON  Tariq,Titans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,11,PLY084976,TUBBS  Deshawn,Jets,3,Suspension indéfinie (substances et conduite),17,250000,0
+2043,11,PLY085584,HOGAN  Kenneth,Falcons,1,Violation du règlement interne (couvre-feu),0,30000,0
+2043,11,PLY083903,GREENE  Gabriel,Broncos,2,Violation de la politique sur les substances,2,50000,0
+2043,11,PLY086908,KENNEDY  Nathan,Texans,2,Conduite en état d'ivresse (DUI),2,60000,0
+2043,11,PLY085562,VISSER  Russell,Patriots,2,Détention d'une arme non déclarée,3,55000,0
+2043,11,PLY086289,MARSH  Lawrence,Ravens,2,Conduite en état d'ivresse (DUI),2,60000,0
+2043,11,PLY086546,PIERCE  Clayton,Texans,2,Violation de la politique de conduite,0,45000,0
+2043,12,PLY082530,FITZPATRICK  Carl,Giants,1,Violation du règlement interne (couvre-feu),0,30000,0
+2043,12,PLY081973,FABBRI  Rocco,Steelers,2,Détention d'une arme non déclarée,2,55000,0
+2043,12,PLY086602,THIBODEAUX  Douglas,Lions,3,Arrestation pour violences,8,150000,0
+2043,13,PLY083802,ROBERTSON  Hayden,Chargers,2,Détention d'une arme non déclarée,0,55000,0
+2043,13,PLY085774,CHAVEZ  Emilio,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,13,PLY083671,STEPIEN  Dmitri,49ers,2,Violation de la politique de conduite,0,45000,0
+2043,13,PLY086575,RHODES  William,Vikings,1,Excès de vitesse et conduite imprudente,0,10000,0
+2043,13,PLY084829,CRAIG  Owen,Steelers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,13,PLY084427,KOWALCZYK  Ryan,Cowboys,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,0
+2043,14,PLY081834,POLE  Eric,Falcons,1,Violation du règlement interne (couvre-feu),1,30000,0
+2043,14,PLY086192,SEIDEL  Mason,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,15,PLY085777,KUMAR  Terry,Cowboys,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,0
+2043,15,PLY084462,BRAVO  Rhett,Jets,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2043,15,PLY084551,ADDERLEY  Marlon,Rams,2,Détention d'une arme non déclarée,3,55000,0
+2043,15,PLY086583,ADDERLEY  Otis,Texans,2,Détention d'une arme non déclarée,3,55000,0
+2043,15,PLY083864,NIXON  Tariq,Titans,1,Violation du règlement interne (couvre-feu),0,30000,0
+2043,15,PLY084748,SHERIDAN  Alistair,Dolphins,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,16,PLY081970,KNIGHT  Griffin,Chargers,3,Arrestation après une altercation,6,100000,1
+2043,16,PLY082621,BISHARA  Yusuf,Bills,2,Violation de la politique de conduite,2,45000,0
+2043,16,PLY080987,RHODES  Russell,Rams,2,Détention d'une arme non déclarée,2,55000,0
+2043,17,PLY084051,KELLEY  Brady,Lions,2,Violation de la politique sur les substances,3,50000,0
+2043,17,PLY083444,TULIAUPUPU  Sione,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2043,17,PLY085723,DEKKER  Wout,Panthers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2043,17,PLY083948,AAS  Wayne,Patriots,3,Arrestation après une altercation,6,100000,1
+2043,17,PLY086351,WHALEY  Tavares,Cowboys,2,Conduite en état d'ivresse (DUI),0,60000,0
+2044,1,PLY085540,JOHNSON  Beau,Vikings,2,Conduite en état d'ivresse (DUI),2,60000,0
+2044,1,PLY082257,QUINTERO  Mateo,Bears,2,Conduite en état d'ivresse (DUI),3,60000,0
+2044,1,PLY085991,VALDEZ  Armando,Titans,2,Conduite en état d'ivresse (DUI),2,60000,0
+2044,1,PLY086850,RICCI  Christian,Bengals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,2,PLY086388,POUTASI  Sama,Jaguars,2,Détention d'une arme non déclarée,3,55000,0
+2044,3,PLY084938,NICHOLS  Hunter,Colts,3,Suspension indéfinie (substances et conduite),17,250000,0
+2044,3,PLY085926,TOLBERT  Josiah,Raiders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,3,PLY085112,VAITAI  Mahina,Packers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2044,3,PLY086332,HATCHER  Xavier,Titans,2,Détention d'une arme non déclarée,2,55000,0
+2044,3,PLY086287,ALVARADO  Blake,Buccaneers,2,Bagarre dans un bar,2,40000,0
+2044,4,PLY084311,KEARSE  Nicholas,Rams,1,Retards répétés aux réunions d'équipe,0,25000,0
+2044,4,PLY083927,KAVANAGH  Liam,Falcons,3,Port d'arme illégal,8,120000,0
+2044,4,PLY085036,UNDERWOOD  William,Patriots,2,Détention d'une arme non déclarée,3,55000,1
+2044,4,PLY085467,GILBERT  Tanner,Raiders,2,Violation de la politique de conduite,1,45000,0
+2044,4,PLY084976,TUBBS  Deshawn,Lions,3,Port d'arme illégal,6,120000,0
+2044,4,PLY083491,GAINES  Tyrese,Packers,2,Détention d'une arme non déclarée,2,55000,0
+2044,5,PLY082932,VILLANUEVA  Adrian,Panthers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,5,PLY086351,WHALEY  Tavares,Cowboys,2,Violation de la politique de conduite,2,45000,0
+2044,5,PLY086535,MAREK  Mason,Commanders,3,Suspension indéfinie (substances et conduite),0,250000,1
+2044,6,PLY084895,ADKINS  Preston,Buccaneers,2,Violation de la politique sur les substances,4,50000,0
+2044,6,PLY085787,BOONE  Ryan,Titans,3,Violences conjugales (politique de la ligue : 6 matchs minimum),7,200000,0
+2044,7,PLY084102,GRAF  Klaus,Cowboys,1,Violation du règlement interne (couvre-feu),1,30000,0
+2044,7,PLY085192,MORRISON  Noah,Patriots,3,Arrestation pour violences,10,150000,1
+2044,7,PLY084648,ELLIOTT  Wayne,Eagles,1,Violation du règlement interne (couvre-feu),0,30000,0
+2044,7,PLY086412,WILDER  Trent,Jaguars,2,Violation de la politique de conduite,0,45000,0
+2044,8,PLY085825,EVANS  Philip,49ers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2044,9,PLY085690,ODOM  Devin,Bills,2,Bagarre dans un bar,1,40000,0
+2044,9,PLY084071,SOLHEIM  Tucker,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2044,9,PLY084481,HOLLAND  Raymond,Jaguars,2,Violation de la politique sur les substances,2,50000,0
+2044,9,PLY085609,CISSE  Joseph,Lions,2,Violation de la politique sur les substances,4,50000,0
+2044,9,PLY084729,BRADFORD  Octavius,Bengals,2,Violation de la politique de conduite,2,45000,0
+2044,9,PLY082921,SINCLAIR  Fraser,Jets,2,Détention d'une arme non déclarée,3,55000,0
+2044,9,PLY086908,KENNEDY  Nathan,Texans,2,Détention d'une arme non déclarée,2,55000,0
+2044,9,PLY087294,PHELPS  Roy,Chiefs,2,Conduite en état d'ivresse (DUI),2,60000,0
+2044,10,PLY083288,VITALE  Brock,Chargers,2,Détention d'une arme non déclarée,3,55000,0
+2044,10,PLY085665,HATCHER  Tanner,Bears,1,Violation du règlement interne (couvre-feu),0,30000,0
+2044,10,PLY083505,NGUYEN  Aaron,Texans,3,Suspension indéfinie (substances et conduite),17,250000,0
+2044,10,PLY086301,FINAU  Shane,Seahawks,1,Retards répétés aux réunions d'équipe,0,25000,0
+2044,10,PLY087351,MCNEIL  Ladarius,Dolphins,2,Détention d'une arme non déclarée,0,55000,0
+2044,10,PLY087226,SHIELDS  Dashawn,Titans,2,Violation de la politique de conduite,2,45000,0
+2044,11,PLY084456,JOSEPH  Bryce,Titans,2,Violation de la politique sur les substances,0,50000,0
+2044,11,PLY084481,HOLLAND  Raymond,Jaguars,2,Bagarre dans un bar,2,40000,0
+2044,11,PLY084332,FERREIRA  Raymond,Falcons,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,11,PLY087112,PURNELL  Kenny,Jets,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,11,PLY085584,HOGAN  Kenneth,Falcons,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,11,PLY086833,JEFFERSON  Jaden,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2044,12,PLY084330,NGUYEN  Nicolas,Bengals,2,Conduite en état d'ivresse (DUI),0,60000,0
+2044,13,PLY084976,TUBBS  Deshawn,Lions,3,Port d'arme illégal,5,120000,0
+2044,14,PLY085443,ROMANO  Cody,Bills,3,Arrestation après une altercation,5,100000,1
+2044,15,PLY082681,SANDOVAL  Rolando,Browns,2,Bagarre dans un bar,2,40000,0
+2044,15,PLY086583,ADDERLEY  Otis,Texans,2,Détention d'une arme non déclarée,0,55000,0
+2044,15,PLY082917,SCHMITT  Ethan,Bills,1,Violation du règlement interne (couvre-feu),1,30000,0
+2044,15,PLY085467,GILBERT  Tanner,Raiders,2,Violation de la politique sur les substances,0,50000,0
+2044,15,PLY087080,TALANOA  Christian,Dolphins,1,Violation du règlement interne (couvre-feu),0,30000,0
+2044,15,PLY087258,KLEIN  Benjamin,Vikings,2,Bagarre dans un bar,0,40000,0
+2044,16,PLY083595,HUBBARD  Trevor,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2044,16,PLY084729,BRADFORD  Octavius,Bengals,2,Détention d'une arme non déclarée,2,55000,0
+2044,16,PLY084050,ANTWI  Kwabena,Packers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2044,17,PLY086590,CARLSON  Gregory,Steelers,1,Bagarre à l'entraînement,0,20000,0
+2044,17,PLY083154,KEARSE  Levi,Browns,1,Bagarre à l'entraînement,0,20000,0
+2044,17,PLY086289,MARSH  Lawrence,Ravens,2,Violation de la politique de conduite,3,45000,0
+2044,17,PLY087176,DUNN  Christopher,Chargers,2,Violation de la politique sur les substances,4,50000,0
+2044,18,PLY084456,JOSEPH  Bryce,Titans,2,Bagarre dans un bar,1,40000,0
+2044,18,PLY084859,LOFTON  Davon,Vikings,1,Retards répétés aux réunions d'équipe,0,25000,0
+2044,18,PLY085609,CISSE  Joseph,Lions,2,Détention d'une arme non déclarée,3,55000,0
+2044,18,PLY086219,REID  Kemar,Bills,1,Bagarre à l'entraînement,0,20000,0
+2044,18,PLY087226,SHIELDS  Dashawn,Titans,2,Détention d'une arme non déclarée,2,55000,0
+2045,1,PLY082714,CHARLES  Delroy,Commanders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2045,1,PLY086460,SHIELDS  Lonnie,Rams,2,Conduite en état d'ivresse (DUI),2,60000,0
+2045,1,PLY086430,PEOPLES  Derrick,49ers,2,Bagarre dans un bar,0,40000,0
+2045,1,PLY087572,CAPUTO  Stefano,49ers,2,Violation de la politique sur les substances,2,50000,0
+2045,1,PLY087426,RAO  Donald,Steelers,1,Bagarre à l'entraînement,0,20000,0
+2045,1,PLY082675,UPSHAW  Tyrese,Giants,1,Retards répétés aux réunions d'équipe,0,25000,0
+2045,1,PLY087525,WILSON  Dustin,Texans,2,Détention d'une arme non déclarée,3,55000,0
+2045,2,PLY085560,HOOKS  Tyreek,Ravens,2,Bagarre dans un bar,2,40000,0
+2045,2,PLY087446,KRAUSE  Elijah,Dolphins,1,Retards répétés aux réunions d'équipe,0,25000,0
+2045,2,PLY087569,MACIAS  Jose,Ravens,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,0
+2045,2,PLY085991,VALDEZ  Armando,Titans,2,Conduite en état d'ivresse (DUI),0,60000,0
+2045,3,PLY086460,SHIELDS  Lonnie,Rams,2,Bagarre dans un bar,1,40000,0
+2045,3,PLY085246,PEOPLES  Jerry,Lions,2,Détention d'une arme non déclarée,2,55000,0
+2045,3,PLY087572,CAPUTO  Stefano,49ers,2,Violation de la politique de conduite,3,45000,0
+2045,3,PLY082527,RAGLAND  Alan,Patriots,1,Violation du règlement interne (couvre-feu),1,30000,0
+2045,4,PLY085536,WIGGINS  Cedric,Titans,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2045,4,PLY082032,BHATT  Dev,Bears,2,Détention d'une arme non déclarée,2,55000,0
+2045,4,PLY084224,HAYES  Connor,Steelers,2,Détention d'une arme non déclarée,2,55000,0
+2045,4,PLY084976,TUBBS  Deshawn,Lions,3,Port d'arme illégal,5,120000,0
+2045,4,PLY087460,WATTS  John,Packers,3,Arrestation pour violences,9,150000,1
+2045,5,PLY086590,CARLSON  Gregory,Steelers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2045,5,PLY083505,NGUYEN  Aaron,Texans,3,Arrestation pour violences,0,150000,1
+2045,5,PLY085798,VOIGT  Vincent,Jaguars,3,Arrestation après une altercation,6,100000,1
+2045,5,PLY087618,HOLLOWAY  Terrance,Texans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2045,6,PLY085777,KUMAR  Terry,Cowboys,3,Port d'arme illégal,5,120000,0
+2045,6,PLY087089,SERRANO  Parker,Raiders,2,Détention d'une arme non déclarée,3,55000,0
+2045,7,PLY083924,ARELLANO  Samuel,Ravens,1,Excès de vitesse et conduite imprudente,0,10000,0
+2045,7,PLY083802,ROBERTSON  Hayden,Patriots,2,Violation de la politique sur les substances,2,50000,0
+2045,7,PLY083131,GIORDANO  Jose,Packers,2,Violation de la politique sur les substances,4,50000,0
+2045,7,PLY084051,KELLEY  Brady,Colts,2,Violation de la politique de conduite,2,45000,0
+2045,7,PLY084500,BARAN  Kyle,Dolphins,1,Violation du règlement interne (couvre-feu),1,30000,0
+2045,7,PLY085926,TOLBERT  Josiah,Raiders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2045,7,PLY085609,CISSE  Joseph,Lions,2,Violation de la politique de conduite,3,45000,0
+2045,7,PLY087068,WILDER  Hakeem,Eagles,2,Détention d'une arme non déclarée,0,55000,0
+2045,7,PLY087343,TUIPULOTU  Junior,Lions,2,Bagarre dans un bar,2,40000,0
+2045,7,PLY087765,RASMUSSEN  Axel,Jaguars,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2045,9,PLY086768,RIOS  Gustavo,Dolphins,2,Violation de la politique sur les substances,4,50000,0
+2045,9,PLY084626,KAMAKA  Timothy,Bengals,2,Bagarre dans un bar,1,40000,0
+2045,9,PLY086371,THIGPEN  Adam,Jaguars,2,Conduite en état d'ivresse (DUI),3,60000,0
+2045,9,PLY084603,LEALAO  Jeffrey,Bengals,3,Violences conjugales (politique de la ligue : 6 matchs minimum),11,200000,1
+2045,9,PLY084086,BURKS  Winston,Bills,1,Violation du règlement interne (couvre-feu),1,30000,0
+2045,9,PLY087040,BRIDGES  Easton,Cowboys,2,Conduite en état d'ivresse (DUI),3,60000,0
+2045,9,PLY086863,COLEMAN  Christopher,Browns,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2045,10,PLY085560,HOOKS  Tyreek,Ravens,2,Conduite en état d'ivresse (DUI),3,60000,0
+2045,10,PLY083336,NEUMANN  Erik,Jaguars,2,Conduite en état d'ivresse (DUI),3,60000,0
+2045,11,PLY082813,HAIRSTON  Jabari,Packers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2045,11,PLY085521,ESCOBAR  Samuel,Bengals,1,Violation du règlement interne (couvre-feu),0,30000,0
+2045,11,PLY083873,WHITFIELD  Willie,Giants,2,Violation de la politique de conduite,0,45000,0
+2045,11,PLY084729,BRADFORD  Octavius,Bengals,2,Violation de la politique sur les substances,2,50000,0
+2045,11,PLY085608,TONGA  Ioasa,Bills,2,Bagarre dans un bar,1,40000,0
+2045,11,PLY082921,SINCLAIR  Fraser,Jets,2,Violation de la politique de conduite,2,45000,0
+2045,11,PLY087310,YOUNG  Willie,Packers,1,Bagarre à l'entraînement,0,20000,0
+2045,11,PLY087158,JACKSON  Roger,Bills,1,Bagarre à l'entraînement,0,20000,0
+2045,12,PLY086356,WIMBERLY  Jason,Vikings,2,Conduite en état d'ivresse (DUI),0,60000,0
+2045,12,PLY085317,ANTOINE  Leroy,Buccaneers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2045,12,PLY084224,HAYES  Connor,Steelers,2,Violation de la politique sur les substances,4,50000,0
+2045,12,PLY087005,LOGAN  Spencer,Saints,1,Bagarre à l'entraînement,0,20000,0
+2045,12,PLY086137,AKANA  Gerald,Raiders,1,Bagarre à l'entraînement,0,20000,0
+2045,13,PLY084895,ADKINS  Preston,Bengals,2,Violation de la politique sur les substances,3,50000,1
+2045,13,PLY086634,NWANKWO  William,Panthers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2045,14,PLY083927,KAVANAGH  Liam,Falcons,3,Suspension indéfinie (substances et conduite),17,250000,0
+2045,14,PLY083313,MONTANARI  Brian,Lions,3,Port d'arme illégal,6,120000,0
+2045,14,PLY086435,THIGPEN  Brady,Dolphins,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2045,14,PLY085505,ODOM  Amari,Rams,2,Détention d'une arme non déclarée,2,55000,0
+2045,15,PLY083028,MAGGIO  Raymond,Titans,1,Bagarre à l'entraînement,0,20000,0
+2045,15,PLY083325,PARSONS  Seth,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2045,15,PLY085609,CISSE  Joseph,Lions,2,Bagarre dans un bar,2,40000,0
+2045,15,PLY087371,MAKUA  Elijah,Commanders,1,Bagarre à l'entraînement,0,20000,0
+2045,16,PLY082909,PARKS  Kenneth,Jaguars,1,Bagarre à l'entraînement,0,20000,0
+2045,16,PLY086287,ALVARADO  Blake,Buccaneers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2045,17,PLY084632,GIBSON  Timothy,Giants,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2045,17,PLY086392,MALINOWSKI  Marko,Seahawks,2,Bagarre dans un bar,0,40000,0
+2045,17,PLY082813,HAIRSTON  Jabari,Packers,2,Détention d'une arme non déclarée,2,55000,0
+2045,17,PLY085797,RUIZ  Nicolas,Bears,1,Retards répétés aux réunions d'équipe,0,25000,0
+2045,17,PLY086289,MARSH  Lawrence,Ravens,2,Conduite en état d'ivresse (DUI),0,60000,0
+2045,18,PLY084045,WALKER  Devon,Steelers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2045,18,PLY083362,HUBER  Axel,Lions,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,1
+2045,18,PLY082279,FLEMING  Levi,Eagles,2,Bagarre dans un bar,0,40000,0
+2045,18,PLY087344,ANGELOPOULOS  Sam,Chargers,2,Détention d'une arme non déclarée,3,55000,0
+2045,18,PLY087258,KLEIN  Benjamin,Vikings,2,Violation de la politique de conduite,0,45000,0
+2046,1,PLY087633,CRUZ  Ezequiel,Lions,3,Port d'arme illégal,6,120000,0
+2046,1,PLY083952,BIVENS  Eugene,Dolphins,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2046,1,PLY085609,CISSE  Joseph,Lions,2,Violation de la politique sur les substances,4,50000,0
+2046,1,PLY086023,COBBS  Wesley,Giants,1,Excès de vitesse et conduite imprudente,0,10000,0
+2046,1,PLY085584,HOGAN  Kenneth,Falcons,1,Violation du règlement interne (couvre-feu),1,30000,0
+2046,2,PLY085074,JANKOWSKI  Oleg,Bills,1,Excès de vitesse et conduite imprudente,0,10000,0
+2046,2,PLY083362,HUBER  Axel,Bengals,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,0
+2046,2,PLY087040,BRIDGES  Easton,Cowboys,2,Violation de la politique sur les substances,4,50000,0
+2046,2,PLY082032,BHATT  Dev,Bears,2,Conduite en état d'ivresse (DUI),2,60000,0
+2046,2,PLY087902,GONCALVES  Matheus,Chargers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2046,3,PLY085540,JOHNSON  Beau,Vikings,2,Violation de la politique sur les substances,3,50000,0
+2046,4,PLY086539,OATS  Dontae,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2046,4,PLY084551,ADDERLEY  Marlon,Rams,2,Détention d'une arme non déclarée,2,55000,0
+2046,4,PLY086762,UZOMA  Tunde,Panthers,3,Suspension indéfinie (substances et conduite),17,250000,1
+2046,4,PLY087105,BALDWIN  Spencer,Panthers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2046,4,PLY087735,CURRY  Joe,Chargers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2046,5,PLY085825,EVANS  Philip,49ers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2046,7,PLY085777,KUMAR  Terry,Cowboys,3,Violences conjugales (politique de la ligue : 6 matchs minimum),8,200000,1
+2046,7,PLY084993,FLORES  Emilio,Chargers,2,Détention d'une arme non déclarée,2,55000,0
+2046,7,PLY087633,CRUZ  Ezequiel,Lions,3,Suspension indéfinie (substances et conduite),17,250000,0
+2046,7,PLY086318,FLOWERS  Alexander,Buccaneers,2,Violation de la politique sur les substances,0,50000,0
+2046,7,PLY082032,BHATT  Dev,Bears,2,Violation de la politique sur les substances,0,50000,0
+2046,8,PLY083770,HAVILI  Blake,Commanders,1,Bagarre à l'entraînement,0,20000,0
+2046,8,PLY086371,THIGPEN  Adam,Jaguars,2,Bagarre dans un bar,0,40000,0
+2046,8,PLY085609,CISSE  Joseph,Lions,2,Violation de la politique de conduite,2,45000,0
+2046,9,PLY084804,SHAW  Logan,Lions,3,Arrestation après une altercation,4,100000,0
+2046,9,PLY087569,MACIAS  Jose,Ravens,3,Arrestation après une altercation,6,100000,1
+2046,9,PLY088092,SALAVE'A  Mosese,Packers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2046,10,PLY084051,KELLEY  Brady,Colts,2,Bagarre dans un bar,2,40000,0
+2046,10,PLY086539,OATS  Dontae,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2046,10,PLY084492,FITZGERALD  Philip,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2046,10,PLY087040,BRIDGES  Easton,Cowboys,2,Violation de la politique sur les substances,4,50000,1
+2046,10,PLY087187,IOANE  Vincent,Dolphins,2,Détention d'une arme non déclarée,2,55000,0
+2046,10,PLY086388,POUTASI  Sama,Jaguars,2,Bagarre dans un bar,0,40000,0
+2046,11,PLY087710,LY  Cameron,49ers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2046,12,PLY084648,ELLIOTT  Wayne,Eagles,1,Excès de vitesse et conduite imprudente,0,10000,0
+2046,12,PLY084976,TUBBS  Deshawn,Lions,3,Port d'arme illégal,6,120000,0
+2046,13,PLY083970,SANTIAGO  Joseph,Eagles,1,Violation du règlement interne (couvre-feu),0,30000,0
+2046,13,PLY085691,WITHERSPOON  Maurice,Buccaneers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2046,13,PLY087572,CAPUTO  Stefano,49ers,2,Bagarre dans un bar,2,40000,0
+2046,13,PLY085277,POSPISIL  James,Broncos,1,Violation du règlement interne (couvre-feu),1,30000,0
+2046,13,PLY086695,VIEIRA  Ronaldo,Saints,2,Bagarre dans un bar,0,40000,0
+2046,13,PLY087858,BARBIERI  Mason,Vikings,3,Arrestation pour violences,9,150000,0
+2046,14,PLY085638,HENRY  Levi,Rams,2,Bagarre dans un bar,2,40000,0
+2046,14,PLY087664,HOLT  Parker,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2046,15,PLY084481,HOLLAND  Raymond,Saints,2,Violation de la politique de conduite,0,45000,0
+2046,15,PLY084224,HAYES  Connor,Steelers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2046,15,PLY085562,VISSER  Russell,Patriots,2,Violation de la politique sur les substances,2,50000,0
+2046,15,PLY087661,ELLIS  Junior,Cowboys,3,Arrestation après une altercation,6,100000,1
+2046,16,PLY085467,GILBERT  Tanner,Raiders,2,Violation de la politique sur les substances,2,50000,0
+2046,16,PLY086602,THIBODEAUX  Douglas,Lions,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,1
+2046,16,PLY087258,KLEIN  Benjamin,Vikings,2,Détention d'une arme non déclarée,0,55000,0
+2046,17,PLY083131,GIORDANO  Jose,Packers,2,Bagarre dans un bar,2,40000,0
+2046,17,PLY084603,LEALAO  Jeffrey,Lions,3,Port d'arme illégal,6,120000,1
+2046,17,PLY083716,WALTON  Gary,Dolphins,1,Violation du règlement interne (couvre-feu),1,30000,0
+2046,17,PLY087258,KLEIN  Benjamin,Vikings,2,Conduite en état d'ivresse (DUI),2,60000,0
+2046,17,PLY086850,RICCI  Christian,Bengals,1,Violation du règlement interne (couvre-feu),1,30000,0
+2046,18,PLY084481,HOLLAND  Raymond,Saints,2,Conduite en état d'ivresse (DUI),3,60000,0
+2046,18,PLY087839,KAMAU  Femi,Steelers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2046,18,PLY087664,HOLT  Parker,Lions,1,Violation du règlement interne (couvre-feu),1,30000,0
+2047,1,PLY085690,ODOM  Devin,Bills,2,Violation de la politique de conduite,1,45000,0
+2047,1,PLY085665,HATCHER  Tanner,Bears,1,Bagarre à l'entraînement,0,20000,0
+2047,1,PLY088365,KRUEGER  Gerald,Steelers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2047,2,PLY085390,KAHANANUI  Makoa,49ers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2047,3,PLY085506,LOCKETT  Trevor,Steelers,2,Violation de la politique sur les substances,0,50000,0
+2047,3,PLY085798,VOIGT  Vincent,Falcons,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,0
+2047,3,PLY085691,WITHERSPOON  Maurice,Buccaneers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,3,PLY087661,ELLIS  Junior,Bears,3,Arrestation pour violences,9,150000,0
+2047,3,PLY088047,WOJCIK  Sean,Lions,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2047,3,PLY088437,JURIC  Riley,Ravens,3,Port d'arme illégal,4,120000,0
+2047,3,PLY087987,VITALE  Spencer,Bengals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,4,PLY086392,MALINOWSKI  Marko,Seahawks,2,Détention d'une arme non déclarée,2,55000,0
+2047,4,PLY085473,FLOWERS  Ethan,Chiefs,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,4,PLY086634,NWANKWO  William,Panthers,2,Violation de la politique sur les substances,2,50000,0
+2047,4,PLY086023,COBBS  Wesley,Giants,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,4,PLY087068,WILDER  Hakeem,Eagles,2,Détention d'une arme non déclarée,3,55000,0
+2047,4,PLY087788,BURKS  Kevin,Lions,3,Arrestation pour violences,7,150000,0
+2047,4,PLY087483,HAMILTON  Joseph,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,5,PLY085726,RANGEL  Rolando,Cowboys,1,Bagarre à l'entraînement,0,20000,0
+2047,5,PLY086696,CHANDLER  David,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2047,5,PLY084492,FITZGERALD  Philip,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,6,PLY085697,HENRIKSEN  Elijah,Cowboys,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,6,PLY083964,SATTERFIELD  Donald,Bengals,2,Bagarre dans un bar,1,40000,0
+2047,6,PLY087187,IOANE  Vincent,Dolphins,2,Conduite en état d'ivresse (DUI),3,60000,1
+2047,6,PLY087268,DORSEY  Tyreek,49ers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,0
+2047,7,PLY086918,BASS  Brandon,Raiders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2047,8,PLY085638,HENRY  Levi,Rams,2,Conduite en état d'ivresse (DUI),3,60000,0
+2047,8,PLY086836,NORMAN  Arthur,Raiders,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,8,PLY083970,SANTIAGO  Joseph,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2047,8,PLY084098,SCALES  Marlon,Bills,2,Bagarre dans un bar,2,40000,0
+2047,9,PLY086833,JEFFERSON  Jaden,Jets,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,9,PLY088146,TOLBERT  Leroy,Cowboys,1,Bagarre à l'entraînement,0,20000,0
+2047,9,PLY088446,TOWNSEND  Austin,Buccaneers,3,Arrestation après une altercation,4,100000,1
+2047,11,PLY085311,MAYFIELD  Ronnie,Rams,3,Suspension indéfinie (substances et conduite),17,250000,1
+2047,11,PLY087717,DVORAK  Mikhail,Packers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2047,12,PLY086373,CAMARA  Joe,Browns,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,12,PLY086863,COLEMAN  Christopher,Browns,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,12,PLY084976,TUBBS  Deshawn,Lions,3,Arrestation après une altercation,4,100000,0
+2047,12,PLY087677,SCHREIBER  Adam,Saints,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,12,PLY085403,MURPHY  Nicholas,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2047,12,PLY088322,BOUDREAUX  Etienne,Vikings,2,Violation de la politique sur les substances,4,50000,0
+2047,13,PLY085690,ODOM  Devin,Bills,2,Violation de la politique sur les substances,4,50000,0
+2047,13,PLY085277,POSPISIL  James,Broncos,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2047,13,PLY085823,PHELPS  Blake,Cardinals,2,Bagarre dans un bar,2,40000,0
+2047,13,PLY087735,CURRY  Joe,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,14,PLY084632,GIBSON  Timothy,Giants,1,Excès de vitesse et conduite imprudente,0,10000,0
+2047,14,PLY085467,GILBERT  Tanner,Raiders,2,Violation de la politique de conduite,0,45000,0
+2047,14,PLY088238,BENSON  Shane,Dolphins,2,Détention d'une arme non déclarée,3,55000,0
+2047,14,PLY087993,GUERIN  Jack,Broncos,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,14,PLY086850,RICCI  Christian,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2047,14,PLY083313,MONTANARI  Brian,Bears,3,Arrestation pour violences,6,150000,0
+2047,15,PLY082932,VILLANUEVA  Adrian,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,15,PLY085787,BOONE  Ryan,Titans,3,Arrestation pour violences,10,150000,1
+2047,15,PLY086430,PEOPLES  Derrick,49ers,2,Violation de la politique sur les substances,3,50000,0
+2047,15,PLY087120,BOYKIN  Arthur,Broncos,1,Bagarre à l'entraînement,0,20000,0
+2047,15,PLY086301,FINAU  Shane,Seahawks,1,Violation du règlement interne (couvre-feu),1,30000,0
+2047,17,PLY087463,CRUMP  Jaden,Titans,1,Retards répétés aux réunions d'équipe,0,25000,0
+2047,17,PLY086392,MALINOWSKI  Marko,Seahawks,2,Bagarre dans un bar,1,40000,0
+2047,17,PLY088238,BENSON  Shane,Dolphins,2,Violation de la politique sur les substances,0,50000,0
+2047,18,PLY083924,ARELLANO  Samuel,Ravens,1,Violation du règlement interne (couvre-feu),0,30000,0
+2047,18,PLY085467,GILBERT  Tanner,Raiders,2,Violation de la politique de conduite,3,45000,1
+2047,18,PLY086762,UZOMA  Tunde,Buccaneers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2047,18,PLY088057,WARREN  Ethan,Eagles,1,Violation du règlement interne (couvre-feu),1,30000,0
+2048,1,PLY085161,WU  Dennis,Lions,2,Détention d'une arme non déclarée,3,55000,0
+2048,1,PLY085691,WITHERSPOON  Maurice,Buccaneers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2048,1,PLY085562,VISSER  Russell,Patriots,2,Détention d'une arme non déclarée,3,55000,0
+2048,1,PLY086310,CASEY  Henry,Chargers,1,Bagarre à l'entraînement,0,20000,0
+2048,1,PLY088437,JURIC  Riley,Ravens,3,Arrestation pour violences,6,150000,0
+2048,2,PLY088686,UPSHAW  Jason,Panthers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2048,2,PLY087167,KYRIAKOU  Trevor,Jets,2,Conduite en état d'ivresse (DUI),2,60000,0
+2048,3,PLY085331,MATHIS  Noah,Rams,2,Bagarre dans un bar,0,40000,0
+2048,3,PLY087632,PAGE  Chase,Commanders,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2048,3,PLY087398,MARTINEZ  Isaac,Jets,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,3,PLY088457,JONES  Tyrone,Lions,2,Conduite en état d'ivresse (DUI),0,60000,0
+2048,4,PLY088914,STRICKLAND  Mason,Bears,3,Arrestation pour violences,10,150000,0
+2048,5,PLY084224,HAYES  Connor,Bears,2,Violation de la politique de conduite,0,45000,0
+2048,5,PLY088165,GARNER  Dalton,Eagles,1,Violation du règlement interne (couvre-feu),1,30000,0
+2048,6,PLY085467,GILBERT  Tanner,Titans,2,Violation de la politique de conduite,3,45000,0
+2048,6,PLY086806,FLEURY  Fabrice,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2048,6,PLY088349,PARKS  Griffin,Commanders,2,Violation de la politique de conduite,2,45000,0
+2048,6,PLY087664,HOLT  Parker,Lions,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,7,PLY085443,ROMANO  Cody,Bears,3,Arrestation pour violences,6,150000,0
+2048,7,PLY086318,FLOWERS  Alexander,Buccaneers,2,Violation de la politique sur les substances,4,50000,0
+2048,7,PLY089024,WALDEN  Wesley,Packers,3,Suspension indéfinie (substances et conduite),17,250000,0
+2048,7,PLY088238,BENSON  Shane,Dolphins,2,Bagarre dans un bar,2,40000,0
+2048,7,PLY088986,UNDERWOOD  Henry,Jaguars,3,Arrestation après une altercation,5,100000,0
+2048,7,PLY085192,MORRISON  Noah,Dolphins,3,Suspension indéfinie (substances et conduite),17,250000,1
+2048,7,PLY088477,ODOM  Alvin,Cowboys,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,8,PLY085964,YANCEY  Javon,Bills,2,Violation de la politique sur les substances,3,50000,0
+2048,8,PLY087902,GONCALVES  Matheus,Chargers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2048,8,PLY085320,PAYNE  Tanner,Ravens,1,Violation du règlement interne (couvre-feu),1,30000,0
+2048,9,PLY086539,OATS  Dontae,Chiefs,2,Bagarre dans un bar,1,40000,0
+2048,9,PLY086089,BOYD  Willie,Dolphins,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,9,PLY087620,UMEH  Stephen,Broncos,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,9,PLY085584,HOGAN  Kenneth,Falcons,1,Bagarre à l'entraînement,0,20000,0
+2048,9,PLY088333,WIMBERLY  Darren,Eagles,1,Violation du règlement interne (couvre-feu),1,30000,0
+2048,10,PLY085777,KUMAR  Terry,Packers,3,Arrestation pour violences,9,150000,0
+2048,10,PLY087482,KAPULE  Ofa,Dolphins,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,10,PLY088572,MURRAY  Alistair,Ravens,2,Conduite en état d'ivresse (DUI),2,60000,0
+2048,10,PLY088349,PARKS  Griffin,Commanders,2,Violation de la politique de conduite,1,45000,0
+2048,11,PLY086583,ADDERLEY  Otis,Texans,2,Violation de la politique de conduite,1,45000,0
+2048,11,PLY086149,MAHONEY  Niall,Chiefs,2,Détention d'une arme non déclarée,3,55000,0
+2048,11,PLY086721,FRASER  Seamus,Seahawks,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2048,11,PLY088604,ELLERBE  Jabari,Giants,2,Conduite en état d'ivresse (DUI),3,60000,0
+2048,12,PLY087569,MACIAS  Jose,Lions,3,Arrestation pour violences,9,150000,1
+2048,12,PLY084928,DUCKETT  Clarence,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2048,12,PLY086023,COBBS  Wesley,Giants,1,Retards répétés aux réunions d'équipe,0,25000,0
+2048,12,PLY087344,ANGELOPOULOS  Sam,Chargers,2,Détention d'une arme non déclarée,2,55000,0
+2048,13,PLY086260,TARVER  Jaylen,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2048,13,PLY083964,SATTERFIELD  Donald,Bengals,2,Bagarre dans un bar,0,40000,0
+2048,13,PLY087521,CARRILLO  Cesar,Dolphins,3,Port d'arme illégal,8,120000,0
+2048,13,PLY088320,SMIT  Daniel,Chiefs,1,Bagarre à l'entraînement,0,20000,0
+2048,13,PLY086943,STINSON  Lonnie,Saints,2,Violation de la politique de conduite,1,45000,0
+2048,13,PLY088572,MURRAY  Alistair,Ravens,2,Bagarre dans un bar,1,40000,0
+2048,13,PLY088847,MCKINNEY  Charles,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2048,14,PLY085161,WU  Dennis,Lions,2,Violation de la politique sur les substances,4,50000,0
+2048,14,PLY086318,FLOWERS  Alexander,Buccaneers,2,Violation de la politique de conduite,3,45000,0
+2048,14,PLY085638,HENRY  Levi,Rams,2,Bagarre dans un bar,2,40000,0
+2048,14,PLY082813,HAIRSTON  Jabari,Packers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2048,14,PLY086287,ALVARADO  Blake,Buccaneers,2,Violation de la politique sur les substances,3,50000,0
+2048,14,PLY086739,EDWARDS  Scott,Bengals,2,Conduite en état d'ivresse (DUI),0,60000,0
+2048,14,PLY088215,MARINO  Matteo,Titans,1,Excès de vitesse et conduite imprudente,0,10000,0
+2048,15,PLY087633,CRUZ  Ezequiel,Lions,3,Port d'arme illégal,5,120000,1
+2048,15,PLY084603,LEALAO  Jeffrey,Lions,3,Violences conjugales (politique de la ligue : 6 matchs minimum),10,200000,1
+2048,15,PLY086435,THIGPEN  Brady,Dolphins,1,Violation du règlement interne (couvre-feu),0,30000,0
+2048,16,PLY085036,UNDERWOOD  William,Rams,2,Bagarre dans un bar,1,40000,0
+2048,16,PLY084993,FLORES  Emilio,Chargers,2,Violation de la politique de conduite,3,45000,0
+2048,16,PLY088322,BOUDREAUX  Etienne,Vikings,2,Conduite en état d'ivresse (DUI),2,60000,0
+2048,17,PLY085823,PHELPS  Blake,Cardinals,2,Détention d'une arme non déclarée,3,55000,0
+2048,17,PLY088320,SMIT  Daniel,Chiefs,1,Violation du règlement interne (couvre-feu),0,30000,0
+2048,18,PLY087171,REEVES  Alexander,Panthers,2,Violation de la politique de conduite,1,45000,0
+2048,18,PLY084624,TUCKER  Billy,Vikings,2,Bagarre dans un bar,1,40000,0
+2048,18,PLY088572,MURRAY  Alistair,Ravens,2,Bagarre dans un bar,0,40000,0
+2049,1,PLY085467,GILBERT  Tanner,Titans,2,Violation de la politique de conduite,3,45000,1
+2049,2,PLY086768,RIOS  Gustavo,Dolphins,2,Détention d'une arme non déclarée,0,55000,0
+2049,2,PLY085074,JANKOWSKI  Oleg,Falcons,1,Violation du règlement interne (couvre-feu),1,30000,0
+2049,2,PLY089370,ESPARZA  Enrique,Jets,1,Violation du règlement interne (couvre-feu),0,30000,0
+2049,2,PLY088039,JACKSON  Trayvon,Jets,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2049,2,PLY088349,PARKS  Griffin,Commanders,2,Violation de la politique de conduite,1,45000,0
+2049,3,PLY085036,UNDERWOOD  William,Rams,2,Violation de la politique de conduite,2,45000,0
+2049,3,PLY087120,BOYKIN  Arthur,Broncos,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,3,PLY087858,BARBIERI  Mason,Vikings,3,Arrestation après une altercation,4,100000,0
+2049,4,PLY086943,STINSON  Lonnie,Saints,2,Bagarre dans un bar,0,40000,0
+2049,5,PLY086191,CALDERON  Hugo,Cowboys,2,Détention d'une arme non déclarée,3,55000,0
+2049,5,PLY085857,MARIANI  Patrick,Lions,1,Bagarre à l'entraînement,0,20000,0
+2049,5,PLY088455,GUEYE  Parker,Vikings,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,5,PLY086775,TUCKER  Warren,Cowboys,1,Violation du règlement interne (couvre-feu),0,30000,0
+2049,5,PLY086908,KENNEDY  Nathan,Commanders,2,Bagarre dans un bar,0,40000,0
+2049,5,PLY089447,ZHENG  Christopher,Texans,2,Détention d'une arme non déclarée,2,55000,0
+2049,5,PLY088619,HERNANDEZ  Guillermo,Seahawks,2,Bagarre dans un bar,0,40000,0
+2049,6,PLY086094,ORTIZ  Lorenzo,Saints,1,Bagarre à l'entraînement,0,20000,0
+2049,6,PLY084975,DUCKETT  Willie,Saints,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2049,6,PLY084705,NEAL  Brock,Giants,2,Bagarre dans un bar,2,40000,0
+2049,6,PLY085562,VISSER  Russell,Patriots,2,Conduite en état d'ivresse (DUI),3,60000,0
+2049,6,PLY088313,CHRISTENSEN  Bobby,Steelers,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,7,PLY084481,HOLLAND  Raymond,Saints,2,Violation de la politique de conduite,2,45000,0
+2049,7,PLY087112,PURNELL  Kenny,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2049,7,PLY086430,PEOPLES  Derrick,Panthers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2049,7,PLY086634,NWANKWO  William,Panthers,2,Bagarre dans un bar,2,40000,0
+2049,7,PLY087863,WITHERSPOON  Lonnie,Texans,2,Violation de la politique sur les substances,4,50000,1
+2049,7,PLY088320,SMIT  Daniel,Chiefs,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,7,PLY085403,MURPHY  Nicholas,Browns,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,7,PLY087268,DORSEY  Tyreek,49ers,3,Port d'arme illégal,6,120000,1
+2049,7,PLY088438,ROSSETTI  Vincent,Bengals,1,Bagarre à l'entraînement,0,20000,0
+2049,8,PLY088103,MCKINNEY  Easton,Vikings,2,Violation de la politique de conduite,0,45000,0
+2049,8,PLY084708,MORENO  Alberto,Commanders,1,Bagarre à l'entraînement,0,20000,0
+2049,8,PLY088914,STRICKLAND  Mason,Bears,3,Port d'arme illégal,5,120000,0
+2049,9,PLY086371,THIGPEN  Adam,Jaguars,2,Bagarre dans un bar,2,40000,0
+2049,9,PLY088589,DOYLE  Elijah,Buccaneers,2,Violation de la politique sur les substances,0,50000,0
+2049,9,PLY086739,EDWARDS  Scott,Bengals,2,Violation de la politique sur les substances,2,50000,0
+2049,9,PLY085609,CISSE  Joseph,Lions,2,Bagarre dans un bar,2,40000,0
+2049,9,PLY088538,HARGROVE  Keshawn,Patriots,1,Violation du règlement interne (couvre-feu),0,30000,0
+2049,10,PLY085991,VALDEZ  Armando,Titans,2,Violation de la politique sur les substances,2,50000,0
+2049,11,PLY083770,HAVILI  Blake,Dolphins,1,Retards répétés aux réunions d'équipe,0,25000,0
+2049,11,PLY085638,HENRY  Levi,Rams,2,Violation de la politique de conduite,2,45000,0
+2049,11,PLY088437,JURIC  Riley,Ravens,3,Violences conjugales (politique de la ligue : 6 matchs minimum),12,200000,0
+2049,11,PLY087962,DAVIS  Raymond,Ravens,2,Violation de la politique sur les substances,3,50000,0
+2049,11,PLY089446,LINDSEY  Bryce,Ravens,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2049,12,PLY085311,MAYFIELD  Ronnie,Vikings,3,Arrestation pour violences,10,150000,1
+2049,12,PLY084624,TUCKER  Billy,Vikings,2,Détention d'une arme non déclarée,2,55000,0
+2049,12,PLY087457,BRADLEY  Philip,Chiefs,2,Conduite en état d'ivresse (DUI),3,60000,0
+2049,12,PLY088320,SMIT  Daniel,Chiefs,1,Bagarre à l'entraînement,0,20000,0
+2049,13,PLY087841,BAPTISTE  Winston,Titans,3,Suspension indéfinie (substances et conduite),17,250000,0
+2049,13,PLY085857,MARIANI  Patrick,Lions,1,Violation du règlement interne (couvre-feu),0,30000,0
+2049,13,PLY085798,VOIGT  Vincent,Falcons,3,Port d'arme illégal,8,120000,0
+2049,13,PLY087525,WILSON  Dustin,Texans,2,Violation de la politique sur les substances,3,50000,1
+2049,13,PLY088589,DOYLE  Elijah,Buccaneers,2,Violation de la politique de conduite,3,45000,0
+2049,14,PLY089024,WALDEN  Wesley,Packers,3,Port d'arme illégal,8,120000,0
+2049,14,PLY087402,ANTOINE  Ladarius,Jets,1,Bagarre à l'entraînement,0,20000,0
+2049,15,PLY084181,SOUZA  Diego,Cardinals,1,Violation du règlement interne (couvre-feu),0,30000,0
+2049,15,PLY088988,PRATT  Seth,Bears,1,Retards répétés aux réunions d'équipe,0,25000,0
+2049,16,PLY085690,ODOM  Devin,Bills,2,Violation de la politique de conduite,1,45000,0
+2049,16,PLY087661,ELLIS  Junior,Bears,3,Suspension indéfinie (substances et conduite),17,250000,0
+2049,16,PLY085638,HENRY  Levi,Rams,2,Détention d'une arme non déclarée,3,55000,0
+2049,16,PLY087710,LY  Cameron,49ers,2,Violation de la politique sur les substances,2,50000,0
+2049,16,PLY087104,MICHALSKI  Jakub,Colts,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,16,PLY088921,BROWN  Maurice,Bengals,1,Excès de vitesse et conduite imprudente,0,10000,0
+2049,17,PLY087700,CRUMP  Jaylen,Falcons,2,Détention d'une arme non déclarée,3,55000,0
+2049,17,PLY087040,BRIDGES  Easton,Ravens,2,Violation de la politique sur les substances,3,50000,0
+2049,17,PLY088986,UNDERWOOD  Henry,Jaguars,3,Arrestation pour violences,10,150000,1
+2049,17,PLY086863,COLEMAN  Christopher,Browns,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2050,1,PLY088692,BOEHM  Jonas,Bengals,2,Violation de la politique sur les substances,4,50000,0
+2050,1,PLY087620,UMEH  Stephen,Broncos,1,Excès de vitesse et conduite imprudente,0,10000,0
+2050,1,PLY087176,DUNN  Christopher,Chargers,2,Violation de la politique de conduite,1,45000,0
+2050,1,PLY089511,CULLORS  Wesley,Falcons,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2050,2,PLY085331,MATHIS  Noah,Rams,2,Conduite en état d'ivresse (DUI),2,60000,0
+2050,2,PLY088349,PARKS  Griffin,Commanders,2,Bagarre dans un bar,1,40000,0
+2050,3,PLY084895,ADKINS  Preston,Texans,2,Détention d'une arme non déclarée,3,55000,0
+2050,3,PLY085798,VOIGT  Vincent,Falcons,3,Port d'arme illégal,5,120000,1
+2050,3,PLY088686,UPSHAW  Jason,Panthers,1,Violation du règlement interne (couvre-feu),0,30000,0
+2050,4,PLY085311,MAYFIELD  Ronnie,Eagles,3,Violences conjugales (politique de la ligue : 6 matchs minimum),11,200000,0
+2050,4,PLY087105,BALDWIN  Spencer,Panthers,2,Détention d'une arme non déclarée,2,55000,0
+2050,4,PLY089349,OUATTARA  Donald,Broncos,1,Bagarre à l'entraînement,0,20000,0
+2050,4,PLY088050,MACIAS  George,Titans,2,Violation de la politique de conduite,3,45000,1
+2050,4,PLY089787,HOLLIS  Shawn,Panthers,3,Port d'arme illégal,8,120000,0
+2050,5,PLY087525,WILSON  Dustin,Cardinals,2,Violation de la politique de conduite,0,45000,0
+2050,5,PLY085074,JANKOWSKI  Oleg,Falcons,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2050,5,PLY089498,PINKNEY  John,Steelers,1,Retards répétés aux réunions d'équipe,0,25000,0
+2050,6,PLY087763,VEAL  Tre,Jets,1,Retards répétés aux réunions d'équipe,0,25000,0
+2050,6,PLY088692,BOEHM  Jonas,Bengals,2,Détention d'une arme non déclarée,3,55000,0
+2050,6,PLY089285,VERMA  Rohan,Seahawks,2,Conduite en état d'ivresse (DUI),2,60000,0
+2050,7,PLY085634,ALA  Makoa,49ers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2050,7,PLY085331,MATHIS  Noah,Rams,2,Violation de la politique de conduite,1,45000,0
+2050,7,PLY088829,WOOTEN  Tanner,Broncos,1,Violation du règlement interne (couvre-feu),0,30000,0
+2050,7,PLY088349,PARKS  Griffin,Commanders,2,Détention d'une arme non déclarée,2,55000,0
+2050,7,PLY089583,MASSEY  Samuel,Raiders,2,Conduite en état d'ivresse (DUI),3,60000,0
+2050,8,PLY088986,UNDERWOOD  Henry,Texans,3,Arrestation après une altercation,6,100000,1
+2050,8,PLY086430,PEOPLES  Derrick,Panthers,2,Conduite en état d'ivresse (DUI),0,60000,0
+2050,8,PLY087104,MICHALSKI  Jakub,Colts,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2050,8,PLY089508,OTIENO  Mamadou,Falcons,3,Arrestation après une altercation,4,100000,0
+2050,9,PLY088594,GOODE  Alvin,Chargers,2,Conduite en état d'ivresse (DUI),2,60000,0
+2050,10,PLY085723,DEKKER  Wout,Panthers,1,Violation du règlement interne (couvre-feu),1,30000,0
+2050,10,PLY089792,KRAUSE  Fabian,Bears,3,Suspension indéfinie (substances et conduite),17,250000,0
+2050,11,PLY088322,BOUDREAUX  Etienne,Vikings,2,Violation de la politique sur les substances,0,50000,0
+2050,11,PLY087176,DUNN  Christopher,Chargers,2,Violation de la politique de conduite,1,45000,0
+2050,12,PLY085540,JOHNSON  Beau,Vikings,2,Bagarre dans un bar,0,40000,0
+2050,12,PLY087105,BALDWIN  Spencer,Panthers,2,Conduite en état d'ivresse (DUI),3,60000,0
+2050,12,PLY086806,FLEURY  Fabrice,Commanders,1,Retards répétés aux réunions d'équipe,0,25000,0
+2050,12,PLY089062,MALDONADO  Gustavo,Panthers,3,Violences conjugales (politique de la ligue : 6 matchs minimum),9,200000,1
+2050,13,PLY085036,UNDERWOOD  William,Rams,2,Bagarre dans un bar,1,40000,0
+2050,13,PLY089738,ERIKSEN  Hayden,Cowboys,1,Bagarre à l'entraînement,0,20000,0
+2050,14,PLY087841,BAPTISTE  Winston,Titans,3,Arrestation après une altercation,4,100000,0
+2050,14,PLY087763,VEAL  Tre,Jets,1,Bagarre à l'entraînement,0,20000,0
+2050,14,PLY087572,CAPUTO  Stefano,49ers,2,Bagarre dans un bar,0,40000,0
+2050,14,PLY085467,GILBERT  Tanner,Texans,2,Violation de la politique sur les substances,4,50000,1
+2050,14,PLY087788,BURKS  Kevin,Lions,3,Arrestation pour violences,10,150000,0
+2050,14,PLY085562,VISSER  Russell,Patriots,2,Détention d'une arme non déclarée,0,55000,0
+2050,15,PLY087632,PAGE  Chase,Commanders,1,Bagarre à l'entraînement,0,20000,0
+2050,15,PLY088349,PARKS  Griffin,Commanders,2,Violation de la politique sur les substances,3,50000,0
+2050,15,PLY088764,CARR  Gerald,Giants,2,Bagarre dans un bar,1,40000,0
+2050,15,PLY087717,DVORAK  Mikhail,Packers,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2050,15,PLY089787,HOLLIS  Shawn,Panthers,3,Arrestation après une altercation,6,100000,0
+2050,16,PLY086356,WIMBERLY  Jason,Browns,2,Conduite en état d'ivresse (DUI),3,60000,1
+2050,16,PLY088692,BOEHM  Jonas,Bengals,2,Violation de la politique de conduite,0,45000,0
+2050,16,PLY088847,MCKINNEY  Charles,Eagles,1,Publication polémique sur les réseaux sociaux,0,15000,0
+2050,16,PLY089028,SCHWARTZ  Kevin,Cardinals,1,Bagarre à l'entraînement,0,20000,0
+2050,18,PLY089828,MA  Michael,Patriots,1,Bagarre à l'entraînement,0,20000,0
+2050,18,PLY087226,SHIELDS  Dashawn,Titans,2,Violation de la politique de conduite,1,45000,0

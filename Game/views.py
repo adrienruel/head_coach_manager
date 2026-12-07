@@ -82,6 +82,10 @@ def player_detail(save, player_id):
     from Teams.scouting import BASE_SD, CATEGORIES, MENTAL_MIN_FACTOR, perceived_drive, scout_scale, team_normals
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     is_prospect = not (ratings["player_id"] == player_id).any()                       # prospect de la prochaine draft : fichiers Draft/
+    if not is_prospect and os.path.exists("Draft/all_prospects_ratings.csv") and save.get("phase") in ("coach_hiring", "resign", "free_agency", "draft")             and not (save.get("draft") or {}).get("initial"):
+        # la préparation de la draft verse la classe dans le fichier des joueurs AVANT les sélections : tant que la draft n'a pas eu lieu, un prospect reste un prospect
+        # (palier de scouting, notes masquées), sinon sa fiche montrerait ses vraies valeurs
+        is_prospect = bool((pd.read_csv("Draft/all_prospects_ratings.csv", usecols=["player_id"])["player_id"] == player_id).any())
     if is_prospect:
         ratings = pd.read_csv("Draft/all_prospects_ratings.csv")
     p = ratings[ratings["player_id"] == player_id].iloc[0]

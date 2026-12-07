@@ -83,7 +83,7 @@ def draft_state(save, limit=600, tick_seconds=None):
            "recent": ds.picks[-12:][::-1], "my_picks": [p for p in ds.picks if p["team"] == save["team"]],
            "total_picks": len(ds.order), "made": ds.current, "offer": save["draft"].get("offer"),
            "proposal": prop, "trades": save["draft"].get("trades", [])[::-1][:15], "clock": _clock_info(ds),
-           "speed": save["draft"].get("speed", 3.0)}
+           "speed": save["draft"].get("speed", 3.0), "initial": bool(save["draft"].get("initial")), "no_trades": bool(save["draft"].get("no_trades"))}
     done = {p["pick"]: p for p in ds.picks}
     out["mock"] = [{**m, "mine": m["team"] == save["team"], "actual": ({"name": done[m["pick"]]["name"], "player_id": done[m["pick"]]["player_id"],
                                                                          "team": done[m["pick"]]["team"], "hit": done[m["pick"]]["player_id"] == m["player_id"]}
@@ -105,10 +105,17 @@ def draft_state(save, limit=600, tick_seconds=None):
             type=board["player_id"].map(pr["type"]))
         board["rank"] = range(1, len(board) + 1)
         board = board.round({"Grade": 1, "Potential Grade": 1, "Final Grade": 1, "production": 0, "espn_rank": 0})
-        from Game import prospect_view                      # prospects jamais scoutés : lettre à la place des notes
-        board = prospect_view.mask_board(save, board)
+        if save["draft"].get("initial"):                    # draft initiale : tous les joueurs sont connus (notes visibles)
+            board = board.assign(letter=None, pot_letter=None, tier=5, known=True)
+        else:
+            from Game import prospect_view                  # prospects jamais scoutés : lettre à la place des notes
+            board = prospect_view.mask_board(save, board)
+        board["rank"] = range(1, len(board) + 1)
+        for col in ("tier", "pot_letter"):
+            if col not in board.columns:
+                board[col] = 5 if col == "tier" else None
         out["board"] = _fmt(board[["rank", "player_id", "Player", "Position", "age", "college", "production",
-                                   "espn_rank", "Grade", "Potential Grade", "Final Grade", "type", "letter", "known"]])
+                                   "espn_rank", "Grade", "Potential Grade", "Final Grade", "type", "letter", "pot_letter", "tier", "known"]])
     return out
 
 
@@ -211,7 +218,16 @@ def finish_draft(save, progress):
     team_needs_generate.main()
     save.setdefault("first_round", {}).update({p["player_id"]: year for p in ds.picks if p["round"] == 1})
     save["draft"]["finished"] = True
+    if save["draft"].get("initial"):
+        from Game import initial_league
+        initial_league.close(save)
     save["phase"] = "preseason"
+    if not save["draft"].get("initial"):                   # non-draftés : vous signez par lots de 3 (Game/udfa.py) ; sans utilisateur, seules les équipes IA jouent
+        from Game import udfa
+        udfa.open_window(save)
+        if not save.get("team"):
+            progress("Agents libres non draftés...")
+            udfa.finish(save)
     from Game import trade_api
     trade_api.ai_trade_round(save, max_trades=3)           # échanges entre équipes IA après la draft
     write_save(save)

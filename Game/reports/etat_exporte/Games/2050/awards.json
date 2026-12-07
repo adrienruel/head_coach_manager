@@ -1,0 +1,30 @@
+{
+ "MVP": {
+  "player_id": "PLY085285",
+  "name": "BAUMANN  Tucker",
+  "team": "Dolphins",
+  "position": "QB",
+  "score": 502.4
+ },
+ "Meilleur attaquant": {
+  "player_id": "PLY085285",
+  "name": "BAUMANN  Tucker",
+  "team": "Dolphins",
+  "position": "QB",
+  "score": 418.7
+ },
+ "Meilleur défenseur": {
+  "player_id": "PLY086094",
+  "name": "ORTIZ  Lorenzo",
+  "team": "Saints",
+  "position": "S",
+  "score": 173.0
+ },
+ "Rookie de l'année": {
+  "player_id": "PLY089490",
+  "name": "WALTON  Scott",
+  "team": "Bears",
+  "position": "QB",
+  "score": 182.6
+ }
+}

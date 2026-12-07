@@ -28,6 +28,14 @@ def mode_score(win_pct_percentile, strength_percentile, avg_starter_age, philoso
     return float(np.clip(base + age_shift + PHILOSOPHY_SHIFT.get(philosophy, 0.0), 0.0, 1.0))
 
 
+HOARD_FROM, HOARD_SLOPE, HOARD_MAX = 1.5, 0.25, 0.4
+
+
+def hoard_push(share_ratio):
+    """Poussée vers win_now d'une équipe qui détient `share_ratio` fois la part moyenne du capital de picks : au-delà de 1,5 x, elle doit les dépenser."""
+    return float(np.clip((share_ratio - HOARD_FROM) * HOARD_SLOPE, 0.0, HOARD_MAX))
+
+
 def classify(score):
     if score >= WIN_NOW_THRESHOLD:
         return "win_now"

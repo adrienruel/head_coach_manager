@@ -1,0 +1,30 @@
+{
+ "MVP": {
+  "player_id": "PLY085285",
+  "name": "BAUMANN  Tucker",
+  "team": "Dolphins",
+  "position": "QB",
+  "score": 549.7
+ },
+ "Meilleur attaquant": {
+  "player_id": "PLY085285",
+  "name": "BAUMANN  Tucker",
+  "team": "Dolphins",
+  "position": "QB",
+  "score": 416.4
+ },
+ "Meilleur défenseur": {
+  "player_id": "PLY087674",
+  "name": "CHANDLER  Walter",
+  "team": "Giants",
+  "position": "LB",
+  "score": 136.0
+ },
+ "Rookie de l'année": {
+  "player_id": "PLY089068",
+  "name": "FENNELL  Jaylon",
+  "team": "Bills",
+  "position": "QB",
+  "score": 160.9
+ }
+}

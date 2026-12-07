@@ -28,11 +28,13 @@ Corrections par rapport à la première version :
   * les picks futurs sont valorisés à la valeur moyenne de leur tour (le tour 1 futur valait 800 pour
     1158 une fois la position connue : arbitrage gratuit pour qui accumulait les 1ers tours futurs).
 """
+import collections
 import itertools
 
 import numpy as np
 import pandas as pd
 
+TRADE_STATS = collections.Counter()      # compteurs de mesure (health check) : échanges et picks déplacés, à la draft et hors draft
 MIN_BUNDLE = 2
 MAX_BUNDLE = 3
 MAX_TRADES_PER_TEAM = 4        # échanges (achat ou vente) par équipe et par draft (moyenne réelle ~2 ; les plus actifs en font 5-8)
@@ -135,7 +137,7 @@ def min_bundle(rnd):
     return MIN_BUNDLE if int(rnd) <= 3 else 1
 
 
-def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE):
+def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE, cost=None, bonus=None):
     """
     Meilleur lot (indices) de MIN_BUNDLE à MAX_BUNDLE picks dont la somme est dans [low, high] :
     la plus grande somme (mode "max", ce que le vendeur retient) ou la plus petite (mode "min", l'offre la plus juste).
@@ -147,14 +149,16 @@ def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE):
         if len(combos) == 0:
             continue
         sums = values[combos].sum(axis=1)
-        ok = (sums >= low) & (sums <= high)
+        paid = sums if cost is None else cost[combos].sum(axis=1)       # coût perçu par l'acheteur (ses propres picks lui coûtent davantage)
+        ok = (sums >= low) & (paid <= high)
         if not ok.any():
             continue
-        j = int(np.argmax(np.where(ok, sums, -1))) if mode == "max" else int(np.argmin(np.where(ok, sums, np.inf)))
+        score = sums if bonus is None else sums + bonus[combos].sum(axis=1)     # à valeur proche, le vendeur retient le lot qui lui rend ses propres picks
+        j = int(np.argmax(np.where(ok, score, -1))) if mode == "max" else int(np.argmin(np.where(ok, sums, np.inf)))
         total = float(sums[j])
-        if best is None or (total > best[1] if mode == "max" else total < best[1]):
-            best = (combos[j], total)
-    return best
+        if best is None or (score[j] > best[2] if mode == "max" else total < best[1]):
+            best = (combos[j], total, float(score[j]))
+    return None if best is None else best[:2]
 
 
 def _tolerance(base, skills, team):
@@ -166,6 +170,62 @@ def _tolerance(base, skills, team):
 
 
 PICK_HOARD_LIMIT = 0.08          # une équipe IA qui vend son pick n'accepte plus de paquet qui la ferait dépasser 8 % du capital de picks de la ligue (moyenne : ~3 %)
+
+
+CURRENT_YEAR_PREFERENCE = 0.5   # à valeur proche, le vendeur retient le lot payé en picks de la draft en cours (bonus de classement, pas de valeur)
+HOME_PICK_PREMIUM = 1.35         # un pick qu'une équipe a elle-même créé compte x1,35 pour elle : on paie avec les picks des autres, on rachète les siens (malus doux)
+PICK_COMFORT_RATIO = 0.857       # sous 18 picks sur 3 saisons (base 21 ; 6 par saison), une équipe IA devient très réticente à en céder (malus exponentiel, pas de limite dure)
+PICK_SCARCITY_RATE = 4.0         # exp(4 x ratio manquant) : x1,8 à 15 picks, x3 à 12, x5,6 à 9, x12 (plafond) vers 5
+PICK_SCARCITY_CAP = 12.0
+
+
+def scarcity_multiplier(draft_capital, team, giving=0):
+    """
+    Multiplicateur de valeur des picks que `team` cède : 1 si elle en garde assez, jusqu'à PICK_SCARCITY_CAP si elle en manque.
+    Mesuré en nombre de picks (sur les années du capital) rapporté à la moyenne des équipes, après avoir cédé `giving` picks.
+    """
+    teams = max(1, draft_capital["Team"].nunique())
+    mean = len(draft_capital) / teams
+    if mean <= 0:
+        return 1.0
+    after = int((draft_capital["Owner"] == team).sum()) - int(giving)
+    return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean))))
+
+
+RETAIN_COMFORT = 0.70            # une équipe qui a déjà cédé plus de 30 % de ses propres picks devient très réticente à en céder d'autres
+RETAIN_RATE = 3.5                # malus exponentiel : exp(3,5 x manque) ; x1,4 à 60 % gardés, x2 à 50 %, x3 à 40 %, x8 (plafond) vers 0 %
+RETAIN_CAP = 8.0
+
+
+def retention_multiplier(draft_capital, team, giving_own=0):
+    """Multiplicateur de ce que `team` exige pour céder `giving_own` de ses propres picks : 1 tant qu'elle en garde au moins 70 %, exponentiel en dessous."""
+    own = draft_capital["Team"] == team
+    total = int(own.sum())
+    if total <= 0:
+        return 1.0
+    kept = int((own & (draft_capital["Owner"] == team)).sum()) - int(giving_own)
+    return min(RETAIN_CAP, float(np.exp(RETAIN_RATE * max(0.0, RETAIN_COMFORT - kept / total))))
+
+
+PICK_HOARD_COUNT_RATIO = 1.15    # au-delà de 1,15 x le nombre moyen de picks (~24 sur 3 saisons), une équipe IA devient réticente à en recevoir de nouveaux
+PICK_HOARD_COUNT_RATE = 4.0      # malus EXPONENTIEL : exp(4 x excès) ; x3 à 30 picks sur 3 saisons (10 par saison), x12 (plafond) vers 37
+PICK_HOARD_CAP = 12.0
+
+
+def _glut(owned, receiving, mean):
+    after = owned + receiving
+    return min(PICK_HOARD_CAP, float(np.exp(PICK_HOARD_COUNT_RATE * max(0.0, after / mean - PICK_HOARD_COUNT_RATIO)))) if mean > 0 else 1.0
+
+
+def glut_multiplier(draft_capital, team, receiving=0):
+    """Multiplicateur de ce que `team` exige pour recevoir `receiving` picks de plus : 1 tant qu'elle en a un nombre normal, jusqu'à x2 si elle en accumule."""
+    mean = len(draft_capital) / max(1, draft_capital["Team"].nunique())
+    return _glut(int((draft_capital["Owner"] == team).sum()), int(receiving), mean)
+
+
+def _scarcity(owned, giving, mean):
+    after = owned - giving
+    return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean)))) if mean > 0 else 1.0
 
 
 def hoard_share(draft_capital, team, extra=0.0):
@@ -198,9 +258,13 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
 
     seller_phil = philosophy.loc[seller] if seller in philosophy.index else {}
     asking = base * (1 + (8 - rnd) * EARLY_ROUND_BONUS) * hold_multiplier(seller_phil) * (1 + gaps.get(seller, 0) / 100)
+    if str(on_clock.iloc[0]["Team"]) == seller:
+        asking *= retention_multiplier(draft_capital, seller, giving_own=1)          # il a déjà cédé beaucoup de ses propres picks : il ne brade pas celui-ci
     seller_gain = acquire_multiplier(seller_phil)
     tol = ROUND_TOLERANCE.get(int(rnd), max(ROUND_TOLERANCE.values()))
     seller_tol = min(0.9, _tolerance(tol, skills, seller))
+    mean_picks = len(draft_capital) / max(1, draft_capital["Team"].nunique())
+    seller_glut = _glut(len(owner_positions.get(seller, [])), min_bundle(rnd) - 1, mean_picks)      # le vendeur qui accumule déjà exige davantage pour en recevoir encore
 
     best, best_idx = None, None
     for buyer in philosophy.index:
@@ -208,7 +272,7 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
             continue
         buyer_phil = philosophy.loc[buyer]
         willingness = base * acquire_multiplier(buyer_phil) * (1 + gaps.get(buyer, 0) / 100) * (1 + _tolerance(tol, skills, buyer)) + ABSOLUTE_SLACK
-        low = max(0.0, asking / seller_gain * (1 - seller_tol) - ABSOLUTE_SLACK)   # valeur brute minimale pour que le vendeur y trouve son compte
+        low = max(0.0, asking / seller_gain * (1 - seller_tol) * seller_glut - ABSOLUTE_SLACK)   # valeur brute minimale pour que le vendeur y trouve son compte
         if willingness <= low:
             continue
         positions = owner_positions.get(buyer)
@@ -217,7 +281,15 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
         positions = positions[positions != clock_pos]
         if len(positions) < min_bundle(rnd):
             continue
-        found = _bundle(values_all[positions], low, willingness, "max", min_bundle(rnd))
+        willingness /= retention_multiplier(draft_capital, buyer, giving_own=0)             # l'acheteur qui a déjà dispersé ses propres picks paie moins cher (malus doux)
+        willingness /= _scarcity(len(positions) + 1, min_bundle(rnd), mean_picks)      # une équipe qui manque de picks paie moins cher (malus doux)
+        if willingness <= low:
+            continue
+        vals = values_all[positions]
+        home = np.where(draft_capital["Team"].to_numpy()[positions] == seller, HOME_PICK_PREMIUM - 1.0, 0.0) * vals
+        if year:                                                      # les picks de cette draft disparaissent aussitôt : ils déplacent moins de capital futur que des picks futurs
+            home = home + np.where(draft_capital["Year"].to_numpy()[positions] == year, CURRENT_YEAR_PREFERENCE, 0.0) * vals
+        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), bonus=home)
         if found is not None and (best is None or found[1] > best["bundle_value"] + 1e-9):
             idx, total = found
             best_idx = positions[idx]
@@ -231,7 +303,7 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
     return best
 
 
-def best_bundle_under(values, limit, max_k=MAX_BUNDLE):
+def best_bundle_under(values, limit, max_k=MAX_BUNDLE, weights=None):
     """
     Plus grande valeur de lot (1 à max_k picks parmi `values`) qui ne dépasse pas `limit`.
     Retourne (indices, somme) ou None. Sert à calculer la meilleure offre en picks qu'une équipe peut faire.
@@ -239,13 +311,14 @@ def best_bundle_under(values, limit, max_k=MAX_BUNDLE):
     values = np.asarray(values, dtype=float)
     if len(values) == 0 or limit <= 0:
         return None
+    eff = values * np.asarray(weights, dtype=float) if weights is not None else values      # `weights` : coût perçu (picks d'origine plus chers à céder)
     best = None
     for k in range(1, max_k + 1):
         combos = _combos(len(values), k)
         if len(combos) == 0:
             continue
         sums = values[combos].sum(axis=1)
-        ok = sums <= limit + 1e-9
+        ok = eff[combos].sum(axis=1) <= limit + 1e-9
         if not ok.any():
             continue
         j = int(np.argmax(np.where(ok, sums, -1.0)))
@@ -289,6 +362,8 @@ def apply_trade(order, draft_capital, selection, seller, trade, year):
     """
     order, dc = order.copy(), draft_capital.copy()
     buyer = trade["buyer"]
+    TRADE_STATS["draft_trades"] += 1
+    TRADE_STATS["draft_picks"] += 1 + len(trade["picks"])
     # pick échangé
     sel_mask = (dc["Pick"] == selection) & (dc["Year"] == year)
     dc.loc[sel_mask, "Owner"] = buyer

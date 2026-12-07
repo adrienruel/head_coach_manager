@@ -248,8 +248,9 @@ def auto_offseason(save, progress):
         save = load_save()
     if save["phase"] == "draft" or save.get("draft") is None:
         progress("GM IA : draft...")
-        draft_api.prepare_draft(save, progress)
-        save = load_save()
+        if not (save.get("draft") or {}).get("initial"):          # draft initiale : la classe et les tableaux existent déjà
+            draft_api.prepare_draft(save, progress)
+            save = load_save()
         draft_api.sim_draft_rest(save)
         save = load_save()
     if save["phase"] == "draft":
@@ -260,7 +261,7 @@ def auto_offseason(save, progress):
     return load_save()
 
 
-def new_game(team, progress, preset=None, mode=None):
+def new_game(team, progress, preset=None, mode=None, start=None):
     """
     Démarre une partie avec `team` depuis un template. Avec « intersaison prête » c'est instantané ;
     depuis la ligue de départ, l'intersaison est calculée une fois (coachs, retraites, progression, scouting),
@@ -292,41 +293,46 @@ def new_game(team, progress, preset=None, mode=None):
     from Game import gm as gm_mod
     save["user_gm"] = gm_mod.new_user_gm()
     write_save(save)
+    if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges
+        from Game import initial_league
+        save = initial_league.convert(save, progress)
     if not modes.controls_gm(save):
         auto_offseason(save, progress)
 
 
-def build_scenario(scenario, progress):
-    """Construit le preset « template » d'un scénario : équipe imposée, données modifiées, état de départ prêt (re-signatures)."""
-    from Game import scenarios
-    tmpl_name = default_template()
-    presets.restore(tmpl_name)
-    ratings = pd.read_csv("Players/all_players_ratings.csv")
-    names = teams_info()["Team"].tolist()
-    champion = None
+STAGE_TEAM = "Patriots"          # équipe « porteuse » des presets d'étape ; l'équipe réellement jouée est choisie au lancement
+
+
+def last_champion(tmpl_name):
     last = int(presets.get_meta(tmpl_name).get("year") or 0) - 1
     path = f"Games/{last}/super_bowl_result.csv"
     if os.path.exists(path):
         sb = pd.read_csv(path).iloc[0]
-        champion = sb["Home"] if sb["Home_Score"] > sb["Away_Score"] else sb["Away"]
-    team = scenarios.pick_team(scenario, scenarios.team_strengths(ratings, pd.read_csv("Rosters/roster_table.csv"), names), champion)
-    new_game(team, progress, tmpl_name)
-    save = load_save()
-    scenarios.apply(save, scenario, progress)
-    if scenario == "rebuild":
-        scenarios.grant_top_pick(save)
-    save["scenario_build"] = scenarios.BUILD_VERSION
-    save["template"] = scenarios.preset_name(scenario)
-    write_save(save)
-    week = scenarios.SCENARIOS[scenario].get("start_week")
+        return sb["Home"] if sb["Home_Score"] > sb["Away_Score"] else sb["Away"]
+    return None
+
+
+def build_stage(week, progress):
+    """
+    Prépare l'étape de départ des scénarios : intersaison prête (week = 0) ou saison déjà jouée jusqu'à `week` (preset « scenario_stage_w<week> »).
+    Calcule et enregistre les équipes éligibles de chaque scénario de cette étape (Game/scenario_eligible.json). Retourne ces équipes.
+    """
+    from Game import scenarios
+    tmpl_name = default_template()
+    presets.restore(tmpl_name)
+    champion = last_champion(tmpl_name)
+    new_game(STAGE_TEAM, progress, tmpl_name)
     if week:
         fast_forward_to_week(week, progress)
-        save = load_save()
-        save["template"] = scenarios.preset_name(scenario)
+    save = load_save()
+    eligible = scenarios.compute_eligible(save, champion)
+    if week:
+        save["template"] = scenarios.stage_preset(week)
         save["scenario_build"] = scenarios.BUILD_VERSION
         write_save(save)
-    presets.snapshot(scenarios.preset_name(scenario), f"Scénario : {scenarios.SCENARIOS[scenario]['label']} ({team})", save, kind="template")
-    return team
+        presets.snapshot(scenarios.stage_preset(week), f"Scénarios : saison à la semaine {week}", save, kind="template")
+    scenarios.save_eligible(eligible)
+    return eligible
 
 
 def fast_forward_to_week(week, progress):
@@ -359,29 +365,41 @@ def fast_forward_to_week(week, progress):
     season.sim_weeks(save, week, progress)
 
 
-def start_scenario(scenario, progress, mode=None):
-    """Démarre une partie de scénario (le preset est construit au premier lancement)."""
+def start_scenario(scenario, progress, mode=None, team=None):
+    """
+    Démarre une partie de scénario avec une des équipes éligibles. Les scénarios en cours de saison restaurent un preset d'étape déjà joué
+    (préparé par Game/make_base.py ; construit ici au premier lancement s'il manque) : aucune semaine n'est simulée.
+    """
     from Game import scenarios
     if scenario not in scenarios.SCENARIOS or scenario == "standard":
         raise ValueError("Scénario inconnu.")
-    name = scenarios.preset_name(scenario)
-    if presets.exists(name) and scenarios.preset_stale(scenario, presets):
-        presets.delete(name)
-    if not presets.exists(name):
-        progress("Création du scénario (première fois, 1 à 2 minutes)...")
-        build_scenario(scenario, progress)
-    progress("Chargement du scénario...")
-    save = presets.restore(name)
-    ensure_spread(progress)
-    if save.get("phase") == "resign":
-        _prepare_pick_order(int(save["year"]))
+    week = scenarios.stage_of(scenario)
+    eligible = scenarios.load_eligible().get(scenario)
+    stage = scenarios.stage_preset(week) if week else None
+    if eligible is None or (stage and not presets.exists(stage)):
+        progress("Préparation du scénario (première fois, 1 à 2 minutes)...")
+        eligible = build_stage(week, progress).get(scenario, [])
+    if team not in eligible:
+        raise ValueError("Cette équipe n'est pas éligible à ce scénario.")
+    if week:
+        progress("Chargement du scénario...")
+        save = presets.restore(stage)
+        ensure_spread(progress)
+        save.update({"team": team, "team_index": team_index(team), "patience": 70.0, "career": [], "fired": False, "template": stage})
+        from Game import gm as gm_mod
+        save["user_gm"] = gm_mod.new_user_gm()
+    else:
+        new_game(team, progress, default_template())
+        save = load_save()
+    scenarios.apply(save, scenario, progress)
+    if scenario == "rebuild":
+        scenarios.grant_top_pick(save)
+    save["scenario_build"] = scenarios.BUILD_VERSION
     save["mode"] = mode if mode in modes.MODES else modes.DEFAULT
-    from Game import gm as gm_mod
-    save.setdefault("user_gm", gm_mod.new_user_gm())
     write_save(save)
     if not modes.controls_gm(save) and save.get("phase") in ("coach_hiring", "resign"):
         auto_offseason(save, progress)
-    return {"ok": True, "team": save["team"]}
+    return {"ok": True, "team": team}
 
 
 def next_year(progress):

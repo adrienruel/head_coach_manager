@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,PETERS  Patrick,B,C-,D+,,,,,,67.47058823529412,Placement Kicker,20,0,P,F
-1,GALLOWAY  Niall,C,C-,D,,,,,,65.88235294117646,Balanced,24,0,P,F
-2,SOMMER  Eugene,C+,D,D+,,,,,,63.35294117647059,Placement Kicker,23,0,P,F
-3,NORRIS  Benjamin,C-,C-,C-,,,,,,68.41176470588235,Placement Kicker,24,0,P,F
-4,JOSEPH  Winston,C+,D,D,,,,,,61.529411764705884,Placement Kicker,21,0,P,F
-5,UPSHAW  Willie,D+,D,C,,,,,,66.76470588235294,Balanced,22,0,P,F
-6,JOHNSEN  Travis,C-,C-,C+,,,,,,71.23529411764706,Placement Kicker,21,0,P,F
-7,SPENCER  Austin,F,D,B+,,,,,,74.05882352941177,Big Foot Punter,21,0,P,D
-8,BIANCO  Louis,C,C-,B-,,,,,,74.47058823529412,Big Foot Punter,20,0,P,D
-9,SORENSEN  Jerry,C+,D+,C-,,,,,,68.47058823529412,Placement Kicker,21,0,P,F
+0,UPSHAW  Zeke,C,D,B-,,,,,,70.23529411764706,Big Foot Punter,24,0,P,F
+1,THIGPEN  Nate,D+,C,B+,,,,,,80.52941176470588,Balanced,20,0,P,B-
+2,CHRISTENSEN  Hunter,C,C,C-,,,,,,70.64705882352942,Placement Kicker,24,0,P,F
+3,FRANCIS  Bobby,C-,D+,B-,,,,,,72.23529411764706,Big Foot Punter,20,0,P,F
+4,TAUMOEPEAU  Johnny,B,C+,D+,,,,,,72.6470588235294,Balanced,23,0,P,F
+5,ESPARZA  Juan,F,C,C,,,,,,70.23529411764706,Placement Kicker,22,0,P,F
+6,FAURE  Randy,D,C,D+,,,,,,68.0,Placement Kicker,20,0,P,F
+7,JENSEN  Ryan,C+,C+,B-,,,,,,76.94117647058823,Placement Kicker,21,0,P,C-
+8,UPSHAW  Tariq,D-,B-,B+,,,,,,82.41176470588235,Balanced,23,0,P,B
+9,LLOYD  Tanner,C-,C+,B-,,,,,,77.0,Balanced,20,0,P,C
