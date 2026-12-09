@@ -164,7 +164,9 @@ def player_detail(save, player_id):
         line = game_stats.stat_line(mine.iloc[0])
     from Game import playbook_learning
     playbook = playbook_learning.player_mastery(player_id) if own else None          # maîtrise du playbook : vos joueurs seulement
-    detail = {"info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
+    hurt = [{"year": save.get("year"), "week": i.get("week"), "part": i.get("part"), "weeks": int(i.get("weeks", 0)), "lost": i.get("lost") or {}}
+            for i in (save.get("injuries") or []) if i.get("player_id") == player_id]
+    detail = {"injury_history": hurt, "info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
               "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
     if is_prospect:
         from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs

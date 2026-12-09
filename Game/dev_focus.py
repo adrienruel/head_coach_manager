@@ -39,15 +39,16 @@ def set_many(save, player_ids, focus):
     if focus not in FOCI:
         raise ValueError("Focus inconnu.")
     from Game import modes
-    attack_only = modes.mode_of(save) == "career" and not modes.controls_coach(save)          # coordinateur offensif : il ne développe que l'attaque
-    if attack_only:
+    allowed = None
+    if modes.mode_of(save) == "career":                                                      # coordinateur : il ne développe que son côté du ballon
         from Game import oc_career
+        allowed = oc_career.controlled_positions(save)
     current = dict(save.get("dev_focus") or {})
     for pid in player_ids:
         if not _mine(save, pid):
             raise ValueError("Ce joueur n'est pas dans votre effectif.")
-        if attack_only and _position_of(pid) not in oc_career.OFFENSE_POSITIONS:
-            raise ValueError("Mode Carrière : vous ne dirigez que le développement des joueurs d'attaque.")
+        if allowed is not None and _position_of(pid) not in allowed:
+            raise ValueError("Mode Carrière : vous ne dirigez que le développement des joueurs de votre côté du ballon.")
         if focus == DEFAULT:
             current.pop(pid, None)
         else:

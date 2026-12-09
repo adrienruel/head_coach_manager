@@ -296,9 +296,10 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None)
         from Game import oc_career
         if not character:
             raise ValueError("Mode Carrière : créez votre coach (nom, âge, schéma).")
-        coach = oc_career.new_character(character.get("name"), character.get("age"), character.get("scheme"), character.get("boosts"))
-        oc_career.install(save, coach)
-        save["career_mode"] = oc_career.new_state(coach["name"], team, year)
+        side = character.get("side") or "offense"
+        coach = oc_career.new_character(character.get("name"), character.get("age"), character.get("scheme"), character.get("boosts"), side=side)
+        oc_career.install(save, coach, side=side)
+        save["career_mode"] = oc_career.new_state(coach["name"], team, year, side)
     write_save(save)
     if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges
         from Game import initial_league

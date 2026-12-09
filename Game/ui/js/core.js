@@ -94,7 +94,7 @@ function careerReadonly(t){
   const gm={roster:"Le GM de votre équipe gère l'effectif (mode Carrière).",resign:"Le GM gère les re-signatures (mode Carrière).",fa:"Le GM gère la free agency (mode Carrière).",
             draft:"Le GM gère la draft (mode Carrière).",trade:"Le GM gère les échanges (mode Carrière)."};
   if(gm[t])return gm[t];
-  if(t==="staff"&&!has("staff_offense")&&!has("staff_all"))return "Le staff est géré par le head coach et le GM (mode Carrière) : vous gagnerez la main sur le staff offensif en montant d'échelon.";
+  if(t==="staff"&&!has("staff_offense")&&!has("staff_defense")&&!has("staff_all"))return "Le staff est géré par le head coach et le GM (mode Carrière) : vous gagnerez la main sur le staff de votre côté du ballon en montant d'échelon.";
   if(["locker"].includes(t)&&!has("coach_all"))return "Le head coach gère le vestiaire (mode Carrière).";
   return "";
 }

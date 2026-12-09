@@ -35,10 +35,11 @@ def set_request(save, kind, value, on=True):
         from Game import oc_career
         if not oc_career.has_power(save, "gm_requests"):
             raise ValueError("Mode Carrière : vous pourrez faire des demandes au GM en devenant OC confirmé.")
-        if not oc_career.has_power(save, "coach_all"):
+        allowed = oc_career.controlled_positions(save)
+        if allowed is not None:
             position = value if kind == "draft_positions" else _position_of(value)
-            if position not in oc_career.OFFENSE_POSITIONS:
-                raise ValueError("Mode Carrière : vos demandes au GM ne portent que sur les postes d'attaque.")
+            if position not in allowed and not (position == "CB" and "DB" in allowed):
+                raise ValueError("Mode Carrière : vos demandes au GM ne portent que sur les postes de votre côté du ballon.")
     if kind == "draft_positions" and value not in POSITIONS:
         raise ValueError("Poste inconnu.")
     r = requests_of(save)
@@ -70,9 +71,10 @@ def view(save):
     if modes.mode_of(save) == "career":
         from Game import oc_career
         enabled = enabled and oc_career.has_power(save, "gm_requests")
-        if not oc_career.has_power(save, "coach_all"):
-            positions = [p for p in POSITIONS if p in oc_career.OFFENSE_POSITIONS]
-            rows = [x for x in rows if x["position"] in oc_career.OFFENSE_POSITIONS]
+        allowed = oc_career.controlled_positions(save)
+        if allowed is not None:
+            positions = [p for p in POSITIONS if p in allowed]
+            rows = [x for x in rows if x["position"] in allowed]
     return {"enabled": enabled, "requests": r, "expiring": rows, "positions": positions}
 
 

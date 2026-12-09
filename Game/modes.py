@@ -50,13 +50,23 @@ def runs_week(save):
     return False
 
 
+def runs_offense(save):
+    """Fait les appels et le playbook d'attaque : le coach, ou un coordinateur offensif (un coordinateur défensif laisse l'attaque à l'IA)."""
+    if controls_coach(save):
+        return True
+    if mode_of(save) == "career":
+        from Game import oc_career
+        return oc_career.has_power(save, "offense_live")
+    return False
+
+
 def can_plan(save, side):
     """Fixe le plan de match / l'entraînement d'un côté du ballon ("offense" ou "defense") : le coach des deux côtés ; un coordinateur offensif de l'attaque."""
     if controls_coach(save):
         return True
     if mode_of(save) == "career":
         from Game import oc_career
-        return side == "offense" and oc_career.has_power(save, "offense_plan")
+        return oc_career.has_power(save, side + "_plan")
     return False
 
 

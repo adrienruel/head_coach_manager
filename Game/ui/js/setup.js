@@ -88,7 +88,9 @@ async function goHome(){
   try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Retour à l'accueil")}catch(e){toast(e.message,true)}
 }
 /* mode Carrière : création du coach (nom, âge, schéma, répartition de points) */
-const CHAR={name:"",age:36,scheme:"West Coast",boosts:{}};
+const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{}};
+const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Multiple (Hybrid)"];
+function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
 const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70;
 const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
 const CHAR_ATTRS={play_calling:"Appel des jeux",gameplanning:"Plan de match",player_developpement:"Développement",teaching:"Pédagogie",team_chemistry:"Cohésion",discipline:"Discipline"};
@@ -102,14 +104,15 @@ function charCard(){
   return `<div class="card"><h2>Votre coach</h2><div class="row" style="gap:12px;flex-wrap:wrap">
     <label>Nom <input value="${esc(CHAR.name)}" oninput="CHAR.name=this.value" placeholder="Prénom NOM"></label>
     <label>Âge <input type="number" min="30" max="48" value="${CHAR.age}" style="width:70px" oninput="CHAR.age=+this.value"></label>
-    <label>Schéma offensif <select onchange="CHAR.scheme=this.value">${CHAR_SCHEMES.map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
-    <p class="muted">Vous débutez coordinateur offensif d'une équipe de votre choix. Répartissez ${CHAR_POINTS} points (${charLeft()} restants) ; les attributs progressent ensuite avec les saisons.</p>
+    <label>Poste <select onchange="charSide(this.value)"><option value="offense" ${CHAR.side==="offense"?"selected":""}>Coordinateur offensif</option><option value="defense" ${CHAR.side==="defense"?"selected":""}>Coordinateur défensif</option></select></label>
+    <label>Schéma ${CHAR.side==="offense"?"offensif":"défensif"} <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
+    <p class="muted">Vous débutez coordinateur ${CHAR.side==="offense"?"offensif":"défensif"} d'une équipe de votre choix. Répartissez ${CHAR_POINTS} points (${charLeft()} restants) ; les attributs progressent ensuite avec les saisons.</p>
     <table class="scores">${Object.entries(CHAR_ATTRS).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(CHAR.boosts[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-1)">−</button> <button class="btn" onclick="charBoost('${a}',1)">+</button> <button class="btn" onclick="charBoost('${a}',5)">+5</button></td></tr>`).join("")}</table></div>`;
 }
 async function newGame(team){
   if(MODE==="career"&&!CHAR.name.trim()){toast("Donnez un nom à votre coach (étape précédente).",true);return}
   if(!confirm(`Commencer avec les ${team} ?`))return;
-  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:MODE==="career"?{name:CHAR.name,age:CHAR.age,scheme:CHAR.scheme,boosts:CHAR.boosts}:undefined});
+  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:MODE==="career"?{name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:CHAR.boosts}:undefined});
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Les scénarios ne sont pas disponibles en mode Carrière.",true);return}

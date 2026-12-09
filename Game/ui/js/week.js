@@ -106,7 +106,7 @@ function meetingCard(m,withActions=true,part){
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Rapport complet</button></div></div>`;
   const decisions=`<div class="card"><h3 style="margin-top:0">Décisions : focus de la semaine <span class="muted" style="font-size:12px">(${f.max} par côté ; +${f.points} pts d'exécution × efficacité de votre coordinateur : attaque ×${f.quality_offense}, défense ×${f.quality_defense})</span></h3>
     ${m.can_coach?"":`<p class="muted">Mode GM : le staff IA choisit le plan de match.</p>`}
-    <div class="grid2"><div><b>Attaque</b><div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b>${planOf("defense")?"":` <span class="muted" style="font-size:12px">préparée par votre coordinateur défensif</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
+    <div class="grid2"><div><b>Attaque</b>${planOf("offense")?"":` <span class="muted" style="font-size:12px">préparée par votre coordinateur offensif</span>`}<div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b>${planOf("defense")?"":` <span class="muted" style="font-size:12px">préparée par votre coordinateur défensif</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Conseils d'après le scouting :</p><ul>${sug}</ul>`:""}
     ${m.training?trainingBlock(m.training):""}
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Jeux travaillés cette semaine (play calling sheet + focus offensifs ; maîtrise moyenne de votre attaque) :</p>

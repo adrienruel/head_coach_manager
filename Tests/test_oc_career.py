@@ -207,5 +207,56 @@ class Offers(unittest.TestCase):
             self.assertIsNone(C.club_summary("Nobody"))
 
 
+class DefensiveCoordinator(unittest.TestCase):
+    def dc_save(self, level="dc1", rep=30.0):
+        st = C.new_state("X", "Bears", 2026, "defense")
+        st.update(level=level, reputation=rep)
+        return {"mode": "career", "career_mode": st, "team": "Bears", "year": 2026}
+
+    def test_character_and_state_are_defensive(self):
+        ch = C.new_character("A B", 40, "Tampa 2", {}, side="defense")
+        self.assertEqual(ch["scheme"], "Tampa 2")
+        with self.assertRaises(ValueError):
+            C.new_character("A B", 40, "West Coast", {}, side="defense")
+        self.assertEqual(C.level_of(self.dc_save())["id"], "dc1")
+
+    def test_dc_runs_defense_live_calls_and_leaves_offense_to_the_ai(self):
+        s = self.dc_save()
+        self.assertTrue(C.can_play_live(s))
+        self.assertNotIn("defense", C.delegated_decisions(s))
+        self.assertIn("offense", C.delegated_decisions(s))
+        self.assertIn("presnap", C.delegated_decisions(s))
+
+    def test_oc_still_delegates_defense(self):
+        s = save_at("oc1", 30.0)
+        self.assertIn("defense", C.delegated_decisions(s))
+        self.assertNotIn("offense", C.delegated_decisions(s))
+
+    def test_routes_follow_the_side(self):
+        s = self.dc_save()
+        self.assertTrue(C.route_allowed(s, "/api/depth_set", {"position": "LB"})[0])
+        self.assertFalse(C.route_allowed(s, "/api/depth_set", {"position": "QB"})[0])
+        self.assertFalse(C.route_allowed(s, "/api/call_sheet_set", {})[0])
+        self.assertFalse(C.route_allowed(self.dc_save(), "/api/staff_hire", {"role": "DL"})[0])      # staff défensif seulement dès dc2
+        self.assertTrue(C.route_allowed(self.dc_save("dc2", 50), "/api/staff_hire", {"role": "DL"})[0])
+        self.assertFalse(C.route_allowed(self.dc_save("dc2", 50), "/api/staff_hire", {"role": "QB"})[0])
+
+    def test_defense_objectives_reward_fewer_points_allowed(self):
+        objs = C.make_objectives({"side": "defense", "last_ppg": 24.0, "last_rank": 20}, 9)
+        done = C.check_objectives(objs, 20.0, 10, 10, "defense")
+        self.assertTrue(all(o["met"] for o in done))
+        bad = C.check_objectives(objs, 27.0, 25, 5, "defense")
+        self.assertFalse(any(o["met"] for o in bad))
+
+    def test_dc_promotes_inside_its_ladder_and_gets_hc_offers(self):
+        st = self.dc_save(rep=45)["career_mode"]
+        self.assertEqual(C.next_level(st, 2), "dc2")
+        st.update(level="dc3", reputation=95)
+        self.assertIsNone(C.next_level(st, 3))                                    # dc3 ne monte pas sans une offre de head coach
+        offers = C.make_offers(st, {t: 8 + i % 6 for i, t in enumerate("ABCDEFGHIJKLMNOP")}, "A", np.random.default_rng(1), 2026, vacancies=["B"])
+        self.assertTrue(any(o["kind"] == "HC" for o in offers))
+        self.assertTrue(any(o["kind"] == "DC" and "défensif" in o["label"] for o in offers))
+
+
 if __name__ == "__main__":
     unittest.main()

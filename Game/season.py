@@ -462,7 +462,15 @@ def _ai_extensions(save, players, status, rng):
     ct.to_csv("Rosters/contracts.csv", index=False)
 
 
-def _reset_user_depth(save, keep_offense=False):
+def _kept_lineup(save):
+    """Postes dont la composition reste la vôtre (mode Carrière : le côté du ballon d'un coordinateur) ; vide sinon."""
+    if modes.mode_of(save) != "career":
+        return None
+    from Game import oc_career
+    return oc_career.lineup_positions(save) if (modes.can_plan(save, "offense") or modes.can_plan(save, "defense")) else None
+
+
+def _reset_user_depth(save, keep=None):
     """Retire votre composition personnalisée : l'IA aligne les meilleurs titulaires (mode Carrière : l'attaque d'un coordinateur offensif reste la sienne)."""
     path = "Rosters/depth_chart.csv"
     if os.path.exists(path):
@@ -470,7 +478,7 @@ def _reset_user_depth(save, keep_offense=False):
         mine = depth["team"] == save["team"]
         if mine.any():
             from Game import oc_career
-            kept = mine & depth["position"].isin(oc_career.OFFENSE_POSITIONS) if keep_offense else mine & False
+            kept = mine & depth["position"].isin(keep) if keep else mine & False
             depth[~mine | kept].to_csv(path, index=False)
 
 
@@ -485,7 +493,7 @@ def sim_weeks(save, weeks, progress):
     deadline_day.finish(save)                         # on quitte la fenêtre : les derniers échanges de la deadline tombent maintenant
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     if not modes.controls_coach(save):
-        _reset_user_depth(save, keep_offense=modes.mode_of(save) == "career" and modes.can_plan(save, "offense"))      # mode GM : le coach IA fait la composition
+        _reset_user_depth(save, keep=_kept_lineup(save))      # mode GM : le coach IA fait la composition
     sched = _schedule(year)
     last_week = int(sched["Week"].max())
     done_week = int(save.get("week", 0))
