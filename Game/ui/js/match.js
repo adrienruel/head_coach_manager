@@ -226,12 +226,13 @@ const shareList=l=>l&&l.length?l.map(x=>`${esc(x.name)} <b>${x.share}%</b>`).joi
 async function vScouting(){
   const sel=cache.scoutTeam||"";
   const F=cache.scoutFilter||(cache.scoutFilter={down:"",distance:"",personnel:""});
-  const qs=[["team",sel],["down",F.down],["distance",F.distance],["personnel",F.personnel]].filter(x=>x[1]).map(x=>x[0]+"="+encodeURIComponent(x[1])).join("&");
+  const qs=[["team",sel],["year",cache.scoutYear],["down",F.down],["distance",F.distance],["personnel",F.personnel]].filter(x=>x[1]).map(x=>x[0]+"="+encodeURIComponent(x[1])).join("&");
   const d=await api("/api/scouting"+(qs?"?"+qs:""));
   const o=d.offense,f=d.defense,opp=d.next_opponent;
   const head=`<div class="card"><div class="row"><h2 style="margin:0">Scouting report</h2>
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
-    ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';vScouting()">View</button>`:""}</div>
+    <select title="Season analyzed" onchange="cache.scoutYear=this.options[this.selectedIndex].dataset.cur?null:+this.value;vScouting()">${[d.current_year,...d.years.filter(y=>y!==d.current_year)].map(y=>`<option value="${y}" ${y===d.current_year?"data-cur=1":""} ${y===d.year?"selected":""}>${y}${y===d.current_year?" (current)":""}</option>`).join("")}</select>
+    ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>
     <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`S${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
   if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}

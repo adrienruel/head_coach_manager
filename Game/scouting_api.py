@@ -57,15 +57,22 @@ def team_key_players(team):
     return scouting.key_players(rows)
 
 
-def scouting_report(save, team=None, down=None, distance=None, personnel=None):
-    year = save["year"]
+def available_years(save):
+    """Seasons with game logs, most recent first (the current one comes first once games have been played)."""
+    years = sorted((int(d) for d in os.listdir("Games") if d.isdigit() and os.path.isdir(f"Games/{d}/GameLogs") and os.listdir(f"Games/{d}/GameLogs")), reverse=True) if os.path.isdir("Games") else []
+    return [y for y in years if y <= int(save["year"])]
+
+
+def scouting_report(save, team=None, down=None, distance=None, personnel=None, year=None):
+    current = int(save["year"])
+    year = int(year) if year else current
     teams = sorted(teams_info()["Team"].tolist())
     opponent = next_opponent(save) if save.get("phase") == "season" else None
     team = team or (opponent["team"] if opponent else save["team"])
     sched, played = _schedule_played(year)
-    out = {"team": team, "teams": teams, "next_opponent": opponent, "year": year}
+    out = {"team": team, "teams": teams, "next_opponent": opponent, "year": year, "current_year": current, "years": available_years(save)}
     if team in teams:
-        out["staff"] = staff_profile(team)                 # public information: schemes and philosophies of the coordinators
+        out["staff"] = staff_profile(team, save)                # public information: schemes and philosophies of the coordinators
     if team in teams:
         try:
             out["key_players"] = team_key_players(team)
@@ -90,12 +97,41 @@ def scouting_report(save, team=None, down=None, distance=None, personnel=None):
     return {**out, **scouting.build_report(team, games), "situational": scouting.situational(team, games, down, distance, personnel)}
 
 
+def _staff_history(team, table, save):
+    """[{year, oc: {name, scheme, same}, dc: {...}}] of the previous seasons (from the staff log), most recent first."""
+    if not save:
+        return []
+    log, out = save.get("staff_log") or {}, []
+    for y in sorted(log, reverse=True):
+        if int(y) >= int(save["year"]):
+            continue
+        row = (log[y] or {}).get(team) or {}
+        item = {"year": int(y)}
+        for key, pos in (("oc", "OC"), ("dc", "DC")):
+            old, now = row.get(pos), table.get(pos)
+            item[key] = {**old, "same": bool(now and old["name"] == now.name)} if old else None
+        out.append(item)
+    return out
+
+
 # ----------------------------------------------------------------------------- opposing staff: public information (scheme and philosophy)
 def _band(v, lo, hi, low_text, high_text):
     return high_text if v >= hi else low_text if v <= lo else None
 
 
-def staff_profile(team):
+def log_staff(save):
+    """Remembers every team's coordinators for the season (start of season): lets the scouting show how a staff changed from one year to the next."""
+    from FootballEngine import roster
+    log = save.setdefault("staff_log", {})
+    snap = {}
+    for team, table in roster.coach_table().items():
+        snap[team] = {pos: {"name": table[pos].name, "scheme": table[pos].scheme} for pos in ("HC", "OC", "DC") if table.get(pos)}
+    log[str(save["year"])] = snap
+    for y in sorted(log)[:-6]:
+        del log[y]
+
+
+def staff_profile(team, save=None):
     """
     What everybody knows about a team's coordinators before any game is analyzed: scheme, philosophy, what to expect, and the game plan
     a scout would suggest (`prior`: [{focus, side, reason}], same shape as gameweek._suggestions).
@@ -106,6 +142,7 @@ def staff_profile(team):
     out = {"team": team, "hc": None, "offense": None, "defense": None, "prior": []}
     if table.get("HC"):
         out["hc"] = {"name": table["HC"].name}
+    out["history"] = _staff_history(team, table, save)
     oc, dc = table.get("OC"), table.get("DC")
     if oc:
         c = SC.OFFENSE.get(oc.scheme, {})
@@ -144,3 +181,23 @@ def staff_profile(team):
         if pick and not any(x["focus"] == pick[0] and x["side"] == "offense" for x in out["prior"]):
             out["prior"].append({"focus": pick[0], "side": "offense", "reason": pick[1]})
     return out
+
+
+_LAST = {}
+
+
+def last_season(save, team):
+    """Summary of the team's most recent previous season (key points, record, style), cached: shown when no game of this season is analyzed yet."""
+    years = [y for y in available_years(save) if y < int(save["year"])]
+    if not years:
+        return None
+    y = years[0]
+    path = f"Games/{y}/season_results.csv"
+    key = (y, team, os.path.getmtime(path) if os.path.exists(path) else 0)
+    if key not in _LAST:
+        _LAST.clear() if len(_LAST) > 80 else None
+        rep = scouting_report(save, team, year=y)
+        _LAST[key] = {"year": y, "games": rep.get("games"), "record": rep.get("record"), "keys": rep.get("keys") or [],
+                      "offense": {k: (rep.get("offense") or {}).get(k) for k in ("pass_pct", "run_pct", "yds_per_play", "sack_pct")} if rep.get("offense") else None,
+                      "defense": {k: (rep.get("defense") or {}).get(k) for k in ("man_pct", "zone_pct", "blitz_pct", "pressure_pct")} if rep.get("defense") else None}
+    return _LAST[key]

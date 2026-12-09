@@ -199,6 +199,8 @@ def start_season(save, progress):
     from Game import preseason
     preseason.finish(save)                                        # étapes de pré-saison restantes, jouées automatiquement
     _prepare_season(save, progress)
+    from Game import scouting_api
+    scouting_api.log_staff(save)                                  # staff of every team this season (history shown in scouting)
     from Game import playbook_learning
     progress("Training camps: base offense for each team...")
     playbook_learning.ai_camps(save)                              # IA (et votre équipe si vous n'avez pas fait votre camp)

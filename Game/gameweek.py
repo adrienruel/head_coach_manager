@@ -171,6 +171,7 @@ def meeting(save):
             dfn = list(auto.defense)
     staff = scouting_api.staff_profile(game["opponent"])
     out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")}, "staff": staff,
+                       "last_season": scouting_api.last_season(save, game["opponent"]) if int(report.get("games") or 0) < 4 else None,
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
     out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
                     "defense_options": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()],

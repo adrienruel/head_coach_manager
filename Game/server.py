@@ -89,7 +89,7 @@ GET = {
                                                                        (q.get("position") or [None])[0]),
     "/api/replay": lambda s, q: live_match.replay(s, (q.get("game_id") or [None])[0]),
     "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None, (q.get("down") or [None])[0] or None,
-                                                   (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None),
+                                                   (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None, (q.get("year") or [None])[0] or None),
     "/api/stats": lambda s, q: stats_view.league_stats((q.get("year") or [None])[0], (q.get("team") or [None])[0] or None),
     "/api/player": lambda s, q: engine.player_detail(s, q["id"][0]),
     "/api/resign": lambda s, q: engine.resign_candidates(s),

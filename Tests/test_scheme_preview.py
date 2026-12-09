@@ -61,3 +61,24 @@ class OpposingStaff(unittest.TestCase):
         self.assertIn(("defense", "cover_short"), focuses)          # a pass-heavy air raid: expect short throws
         self.assertIn(("offense", "beat_man"), focuses)             # press man defense
         self.assertEqual(none["prior"], [])
+
+
+class StaffHistory(unittest.TestCase):
+    def test_staff_log_tracks_changes_between_seasons(self):
+        from unittest import mock
+
+        from FootballEngine.roster import Coach
+        from Game import scouting_api
+        old = {"Chiefs": {"OC": Coach(name="B Bates", scheme="West Coast"), "DC": Coach(name="C Spags", scheme="Press Man")}}
+        new = {"Chiefs": {"OC": Coach(name="D New", scheme="Air Raid / Spread"), "DC": Coach(name="C Spags", scheme="Press Man")}}
+        save = {"year": 2026}
+        with mock.patch("FootballEngine.roster.coach_table", return_value=old):
+            scouting_api.log_staff(save)
+        save["year"] = 2027
+        with mock.patch("FootballEngine.roster.coach_table", return_value=new):
+            st = scouting_api.staff_profile("Chiefs", save)
+        h = st["history"][0]
+        self.assertEqual(h["year"], 2026)
+        self.assertFalse(h["oc"]["same"])
+        self.assertTrue(h["dc"]["same"])
+        self.assertEqual(scouting_api.staff_profile("Chiefs")["history"], [])

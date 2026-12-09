@@ -112,7 +112,7 @@ function meetingCard(m,withActions=true,part){
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Plays worked this week (play calling sheet + offensive focus; average mastery of your offense):</p>
       <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;
-  const staffBlock=staffCard(sc.staff,g.opponent);
+  const staffBlock=staffCard(sc.staff,g.opponent)+lastSeasonBlock(sc.last_season,g.opponent);
   return part==="review"?head+"</div>"+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 style="margin-top:0">','<h3>')+staffBlock;
 }
 const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Play live game</button>`:""}
@@ -302,5 +302,20 @@ function staffSide(title,x){
 function staffCard(st,team){
   if(!st||(!st.offense&&!st.defense))return "";
   return `<div class="card"><h2 style="margin-top:0">${esc(team||st.team)}: coaching staff <span class="muted" style="font-size:12px;font-weight:400">public knowledge: scheme and philosophy${st.hc?" · head coach "+esc(st.hc.name):""}</span></h2>
-    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div></div>`;
+    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div>${staffHistory(st)}</div>`;
+}
+
+function staffHistory(st){
+  const h=(st&&st.history)||[];
+  if(!h.length)return `<p class="muted" style="font-size:12px">No record of this staff's previous seasons yet (history starts with the first season played).</p>`;
+  const line=(label,x)=>x?`${label} <b>${esc(x.name)}</b> (${esc(x.scheme||"?")})${x.same?"":` <span class="warn">changed</span>`}`:"";
+  return `<p style="font-size:12px;margin:6px 0 0"><b>Previous seasons:</b> ${h.map(y=>`${y.year}: ${[line("OC",y.oc),line("DC",y.dc)].filter(Boolean).join(" · ")}`).join(" | ")}</p>`;
+}
+function lastSeasonBlock(ls,team){
+  if(!ls)return "";
+  const r=ls.record, o=ls.offense, d=ls.defense;
+  return `<div class="card"><h2 style="margin-top:0">${esc(team)} in ${ls.year} <span class="muted" style="font-size:12px;font-weight:400">last season's tendencies (their staff may have changed)</span></h2>
+    <p>${r?`Record ${r.wins}-${r.losses} · ${r.points_for} points scored / ${r.points_against} allowed`:""}${o?` · offense ${o.pass_pct}% pass / ${o.run_pct}% run, ${o.yds_per_play} yds/play`:""}${d?` · defense ${d.man_pct}% man / ${d.zone_pct}% zone, blitz ${d.blitz_pct}%`:""}</p>
+    ${ls.keys.length?`<ul>${ls.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:""}
+    <button class="btn" onclick="cache.scoutTeam='${esc(team)}';cache.scoutYear=${ls.year};go('scouting')">Full ${ls.year} report</button></div>`;
 }
