@@ -60,3 +60,50 @@ function showPlay(id){
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";
 }
+
+
+/* ---------- Scheme preview: football culture + favored plays of each system (Game/playbook_view.scheme_preview) ---------- */
+async function vSchemes(){
+  try{
+    const list=cache.schemeList||(cache.schemeList=await api("/api/schemes"));
+    const side=cache.schemeSide||(cache.schemeSide="offense"), names=list[side];
+    if(!cache.schemeName||!names.some(n=>n.name===cache.schemeName))cache.schemeName=names[0].name;
+    const d=cache.schemePrev=await api("/api/scheme_preview?side="+side+"&scheme="+encodeURIComponent(cache.schemeName));
+    const c=d.culture;
+    const sideBtns=[["offense","Offense"],["defense","Defense"]].map(([k,n])=>`<button class="btn ${side===k?"primary":""}" onclick="cache.schemeSide='${k}';cache.schemeName=null;vSchemes()">${n}</button>`).join(" ");
+    const chips=names.map(n=>`<button class="btn ${n.name===d.name?"primary":""}" title="${esc(n.tagline)}" onclick="cache.schemeName=this.dataset.n;vSchemes()" data-n="${esc(n.name)}">${esc(n.name)}</button>`).join(" ");
+    const meter=m=>`<div class="bar"><span class="l" style="width:110px;font-size:12px">${esc(m.low)}</span><div class="t"><i style="width:${m.value}%"></i></div><span class="l" style="width:110px;font-size:12px;text-align:right">${esc(m.high)}</span></div>`;
+    const ul=a=>`<ul style="margin:4px 0 0 18px">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+    const useBtn=S.phase==="setup"&&typeof CHAR!=="undefined"?`<button class="btn primary" onclick="useScheme()">Use this system for my coach</button>`:"";
+    let body=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">${sideBtns}<span class="muted">|</span>${chips}</div></div>
+      <div class="card"><div class="row"><h2 style="margin:0">${esc(d.name)}</h2><span class="muted">${esc(c.tagline)}</span><span style="margin-left:auto">${useBtn}</span></div>
+        <div class="grid2" style="margin-top:10px"><div><h3 style="margin:0 0 4px">Football culture</h3>
+          <p><b>Origin.</b> ${esc(c.origin)}</p><p><b>Philosophy.</b> ${esc(c.philosophy)}</p><p><b>Known for.</b> ${esc(c.known_for)}</p><p><b>Ideal personnel.</b> ${esc(c.ideal)}</p></div>
+        <div><h3 style="margin:0 0 4px">How it plays</h3>${d.philosophy.map(meter).join("")}
+          <h3 style="margin:10px 0 0;font-size:13px" class="good">Strengths</h3>${ul(c.strengths)}<h3 style="margin:10px 0 0;font-size:13px" class="warn">Weaknesses</h3>${ul(c.weaknesses)}</div></div></div>`;
+    if(side==="offense"){
+      const grid=(title,ps)=>ps.length?`<h3 class="pbh">${title} <span class="muted">${ps.length}</span></h3><div class="pbgrid">`+ps.map(p=>
+        `<div class="pbcard" onclick="showSchemePlay('${p.id}')">${playSvg(p.diagram,false)}<div class="pbt"><b>${esc(p.label)}</b>${p.signature?` <span class="chip" style="font-size:10px" title="Signature play: worked all week, small execution bonus">SIGNATURE</span>`:""}</div>
+        <div class="bar" title="Weight in this playbook"><span class="l" style="width:auto;margin-right:4px">Usage</span><div class="t"><i style="width:${Math.min(100,p.weight*30)}%"></i></div></div></div>`).join("")+`</div>`:"";
+      body+=`<div class="card"><h3 style="margin:0 0 6px">Formations and personnel</h3><table><tbody>${d.formations.map(f=>`<tr><td><b>${esc(f.label)}</b></td><td class="num muted">×${f.weight}</td><td class="muted">${esc(f.note)}</td></tr>`).join("")}</tbody></table>
+        <p class="muted" style="margin:8px 0 0">Favorite personnel: ${d.personnel.map(p=>`<b>${esc(p.id)}</b> (×${p.weight})`).join(" · ")||"—"}</p></div>`+grid("Signature plays",d.signature)+grid("Favorite passes",d.passes)+grid("Favorite runs",d.runs);
+    }else{
+      body+=`<div class="card"><h3 style="margin:0 0 6px">Coverages</h3>${d.coverages.length?d.coverages.map(x=>`<div class="bar"><span class="l" style="width:110px">${esc(x.label)}${d.signature.includes(x.id)?` <span class="chip" style="font-size:10px">SIG</span>`:""}</span><div class="t"><i style="width:${Math.min(100,x.weight*30)}%"></i></div><b style="width:40px;text-align:right">×${x.weight}</b></div>`).join(""):`<p class="muted">No preferred coverage: the plan is chosen against each opponent.</p>`}
+        <p class="muted" style="margin:8px 0 0">${d.blitz!=null?`Blitz rate ×${d.blitz} · Press ${Math.round((d.press||0)*100)} %`:""}${d.personnel.length?` · Favorite packages: ${d.personnel.map(p=>`<b>${esc(p.id)}</b>`).join(", ")}`:""}</p></div>`;
+    }
+    $("#main").innerHTML=body;
+  }catch(e){toast(e.message,true)}
+}
+function showSchemePlay(id){
+  const all=[...(cache.schemePrev.signature||[]),...(cache.schemePrev.passes||[]),...(cache.schemePrev.runs||[])];
+  const p=all.find(x=>x.id===id); if(!p)return;
+  $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(p.label)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
+    <table><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)}</td></tr></tbody></table>${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}</div></div>`;
+  $("#modal").style.display="flex";
+}
+function useScheme(){CHAR.side=cache.schemeSide;CHAR.scheme=cache.schemeName;toast(cache.schemeName+" selected");go("setup")}
+async function schemeBlurb(side,name){
+  const list=cache.schemeList||(cache.schemeList=await api("/api/schemes"));
+  const x=(list[side]||[]).find(n=>n.name===name);return x?x.tagline:"";
+}

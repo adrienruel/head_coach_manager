@@ -82,6 +82,8 @@ GET = {
     "/api/live": lambda s, q: live_match.state(s),
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
     "/api/playbook": lambda s, q: playbook_view.view(s),
+    "/api/schemes": lambda s, q: playbook_view.scheme_list(),
+    "/api/scheme_preview": lambda s, q: playbook_view.scheme_preview((q.get("side") or ["offense"])[0], (q.get("scheme") or [""])[0]),
     "/api/team_history": lambda s, q: career_stats.team_history(career_stats.season_table(), (q.get("team") or [s.get("team")])[0]),
     "/api/season_leaders": lambda s, q: career_stats.leaders_by_season(career_stats.season_table(), (q.get("stat") or ["pass_yds"])[0],
                                                                        (q.get("position") or [None])[0]),

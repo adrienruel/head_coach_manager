@@ -192,3 +192,57 @@ def view(save):
         plays.append(item)
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": formations()}
+
+
+# ----------------------------------------------------------------------------- scheme preview (before creating a coach)
+def _weighted(plays, weights_key, scheme):
+    out = []
+    for pid in plays:
+        w = SCH.play_weight(scheme, weights_key, pid)
+        out.append((w, pid))
+    return sorted(out, key=lambda x: (-x[0], x[1]))
+
+
+def scheme_list():
+    from Coaches import coach_model as M
+    from Game import scheme_culture as SC
+    return {"offense": [{"name": n, "tagline": SC.OFFENSE[n]["tagline"]} for n in M.OFFENSE_SCHEMES if n in SC.OFFENSE],
+            "defense": [{"name": n, "tagline": SC.DEFENSE[n]["tagline"]} for n in M.DEFENSE_SCHEMES if n in SC.DEFENSE]}
+
+
+def scheme_preview(side, name):
+    """Everything about one system: football culture, favored plays (with diagrams), formations, personnel, coverages."""
+    from Game import scheme_culture as SC
+    if side not in ("offense", "defense"):
+        raise ValueError("Unknown side.")
+    culture = SC.info(side, name)
+    if not culture:
+        raise ValueError("Unknown scheme.")
+    from Coaches import coach_model as M
+    centers = (M.OFFENSE_SCHEMES if side == "offense" else M.DEFENSE_SCHEMES).get(name, {})
+    labels = {"run_pass": ("Run", "Pass"), "pass_depth": ("Short passes", "Deep passes"), "tempo": ("Slow", "Fast tempo"), "trick_plays": ("Conventional", "Trick plays"),
+              "aggressiveness": ("Conservative", "Aggressive"), "blitz": ("Cautious", "Blitz-heavy"), "man_zone": ("Zone", "Man")}
+    out = {"side": side, "name": name, "culture": culture,
+           "philosophy": [{"id": k, "low": labels[k][0], "high": labels[k][1], "value": int(centers.get(k, 50))} for k in (["run_pass", "pass_depth", "tempo", "trick_plays", "aggressiveness"] if side == "offense" else ["blitz", "man_zone"])]}
+    if side == "offense":
+        scheme = SCH.OFFENSE_SCHEMES[name]
+        signature = set(scheme.get("signature", ()))
+
+        def card(pid, w, kind):
+            return {"id": pid, "label": PL.play_label(pid), "kind": kind, "weight": round(w, 1), "signature": pid in signature, "note": NOTES.get(pid, ""),
+                    "category": category(pid), "diagram": diagram(pid)}
+        passes = [card(p, w, "pass") for w, p in _weighted(PL.OFF_PLAYS, "concepts", scheme) if p not in RUN_PLAYS][:10]
+        runs = [card(p, w, "run") for w, p in _weighted(PL.OFF_PLAYS, "runs", scheme) if p in RUN_PLAYS][:6]
+        sig = [card(p, SCH.play_weight(scheme, "runs" if p in RUN_PLAYS else "concepts", p), "run" if p in RUN_PLAYS else "pass") for p in scheme.get("signature", ()) if p in PL.OFF_PLAYS]
+        forms = sorted(scheme.get("formations", {}).items(), key=lambda kv: -kv[1])
+        notes = {f["id"]: f for f in formations()}
+        out.update({"signature": sig, "passes": passes, "runs": runs,
+                    "formations": [{"id": k, "label": notes.get(k, {}).get("label", k), "weight": round(v, 1), "note": notes.get(k, {}).get("note", "")} for k, v in forms if v >= 1.2][:6],
+                    "personnel": [{"id": k, "weight": round(v, 1)} for k, v in sorted(scheme.get("personnel", {}).items(), key=lambda kv: -kv[1])]})
+    else:
+        scheme = SCH.DEFENSE_SCHEMES.get(name, {})
+        cov = scheme.get("coverage", {})
+        out.update({"coverages": [{"id": k, "label": COVER_LABEL.get(k, k.replace("_", " ").title()), "weight": round(v, 1)} for k, v in sorted(cov.items(), key=lambda kv: -kv[1])],
+                    "signature": list(scheme.get("signature", ())), "blitz": scheme.get("blitz"), "press": scheme.get("press"),
+                    "personnel": [{"id": k, "weight": round(v, 1)} for k, v in sorted(scheme.get("personnel", {}).items(), key=lambda kv: -kv[1])]})
+    return out

@@ -4,6 +4,7 @@ const goHomeStep=k=>{HOME.step=k;vSetup()};
 const homeBack=(to,label)=>`<p><button class="btn" onclick="goHomeStep('${to}')">← ${label}</button></p>`;
 async function vSetup(){
   const P=await api("/api/presets");MODES=P.modes;
+  if(!cache.schemeList)try{cache.schemeList=await api("/api/schemes")}catch(e){}
   const templates=P.presets.filter(p=>p.kind==="template"&&!p.name.startsWith("scenario_")), saves=P.presets.filter(p=>p.kind==="save");
   if(!TPL||!templates.find(t=>t.name===TPL))TPL=P.default;
   if(!MODES.find(m=>m.id===MODE))MODE=MODES[0].id;
@@ -106,8 +107,10 @@ function charCard(){
     <label>Name <input value="${esc(CHAR.name)}" oninput="CHAR.name=this.value" placeholder="Firstname LASTNAME"></label>
     <label>Age <input type="number" min="30" max="48" value="${CHAR.age}" style="width:70px" oninput="CHAR.age=+this.value"></label>
     <label>Position <select onchange="charSide(this.value)"><option value="offense" ${CHAR.side==="offense"?"selected":""}>Offensive coordinator</option><option value="defense" ${CHAR.side==="defense"?"selected":""}>Defensive coordinator</option></select></label>
-    <label>Scheme ${CHAR.side==="offense"?"offensif":"Defensive"} <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
-    <p class="muted">You are starting as coordinator ${CHAR.side==="offense"?"offensif":"Defensive"} from a team of your choice. Distribute ${CHAR_POINTS} points (${charLeft()} (remaining); lower an attribute down to ${CHAR_MIN} regain points; attributes then progress with seasons.</p>
+    <label>System ${CHAR.side==="offense"?"Offensive":"Defensive"} <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+    <button class="btn" onclick="previewScheme()">🧠 Preview this system</button></div>
+    <p class="muted" style="margin:6px 0 0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>
+    <p class="muted">You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. Distribute ${CHAR_POINTS} points (${charLeft()} (remaining); lower an attribute down to ${CHAR_MIN} regain points; attributes then progress with seasons.</p>
     <table class="scores">${Object.entries(CHAR_ATTRS).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(CHAR.boosts[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-5)">−5</button> <button class="btn" onclick="charBoost('${a}',-1)">−</button> <button class="btn" onclick="charBoost('${a}',1)">+</button> <button class="btn" onclick="charBoost('${a}',5)">+5</button></td></tr>`).join("")}</table></div>`;
 }
 async function newGame(team){
@@ -136,3 +139,5 @@ async function savePreset(){try{await api("/api/preset_save",{label:$("#presetLa
 async function loadPreset(name){if(!confirm("Load this save? The current game will be replaced (remember to save it first)."))return;try{await api("/api/preset_load",{name});closeModal();cache={};tab=null;await refresh()}catch(e){toast(e.message,true)}}
 async function deletePreset(name){if(!confirm("Delete this save?"))return;try{await api("/api/preset_delete",{name});S.phase==="setup"?vSetup():showPresets()}catch(e){toast(e.message,true)}}
 
+
+function previewScheme(){cache.schemeSide=CHAR.side;cache.schemeName=CHAR.scheme;go("schemes")}
