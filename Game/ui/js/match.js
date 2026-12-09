@@ -234,7 +234,7 @@ async function vScouting(){
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';vScouting()">View</button>`:""}</div>
     <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`S${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
-  if(!o){$("#main").innerHTML=head+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
+  if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
   const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
   const offense=`<div class="card"><h2>Offense</h2>
     <p>${o.plays} plays (${o.plays_per_game}/game) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% runs · ${o.yds_per_play} yds/play · ${o.ypc} yds/run · ${o.yds_per_att} yds/pass · completion ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pressure taken ${o.pressure_pct}% · ${o.turnovers_per_game} turnover/game</p>
@@ -257,7 +257,7 @@ async function vScouting(){
     <p><b>Tags</b> : 1er ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Defensive detail unavailable: games were played with the old engine (activate the new engine in the Season tab).</div>`;
   $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
-    `<div class="sub" data-sub="sum">${keys}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit">${scoutSituational(d.situational,F)}</div>`+
+    `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit">${scoutSituational(d.situational,F)}</div>`+
     `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div>`;
   setSub("scout",SUBS.scout||"sum");
 }

@@ -65,6 +65,8 @@ def scouting_report(save, team=None, down=None, distance=None, personnel=None):
     sched, played = _schedule_played(year)
     out = {"team": team, "teams": teams, "next_opponent": opponent, "year": year}
     if team in teams:
+        out["staff"] = staff_profile(team)                 # public information: schemes and philosophies of the coordinators
+    if team in teams:
         try:
             out["key_players"] = team_key_players(team)
         except (OSError, ValueError, KeyError):
@@ -86,3 +88,59 @@ def scouting_report(save, team=None, down=None, distance=None, personnel=None):
         games.append({"week": int(g["Week"]), "opponent": g["Away"] if home else g["Home"], "events": events,
                       "points_for": int(g["Home_Score"] if home else g["Away_Score"]), "points_against": int(g["Away_Score"] if home else g["Home_Score"])})
     return {**out, **scouting.build_report(team, games), "situational": scouting.situational(team, games, down, distance, personnel)}
+
+
+# ----------------------------------------------------------------------------- opposing staff: public information (scheme and philosophy)
+def _band(v, lo, hi, low_text, high_text):
+    return high_text if v >= hi else low_text if v <= lo else None
+
+
+def staff_profile(team):
+    """
+    What everybody knows about a team's coordinators before any game is analyzed: scheme, philosophy, what to expect, and the game plan
+    a scout would suggest (`prior`: [{focus, side, reason}], same shape as gameweek._suggestions).
+    """
+    from FootballEngine import roster
+    from Game import scheme_culture as SC
+    table = roster.coach_table().get(team) or {}
+    out = {"team": team, "hc": None, "offense": None, "defense": None, "prior": []}
+    if table.get("HC"):
+        out["hc"] = {"name": table["HC"].name}
+    oc, dc = table.get("OC"), table.get("DC")
+    if oc:
+        c = SC.OFFENSE.get(oc.scheme, {})
+        meters = [("Run / pass", oc.run_pass, "run-heavy", "pass-heavy"), ("Pass depth", oc.pass_depth, "short passes", "deep passes"), ("Tempo", oc.tempo, "slow tempo", "hurry-up"),
+                  ("Trick plays", oc.trick_plays, "conventional", "trick plays"), ("Aggressiveness", oc.aggressiveness, "conservative", "aggressive on 4th down")]
+        expect = [t for t in (_band(v, 38, 62, lo, hi) for _, v, lo, hi in meters) if t]
+        out["offense"] = {"name": oc.name, "scheme": oc.scheme, "tagline": c.get("tagline"), "philosophy": c.get("philosophy"), "strengths": c.get("strengths", []),
+                          "weaknesses": c.get("weaknesses", []), "meters": [{"label": l, "value": round(v), "low": lo, "high": hi} for l, v, lo, hi in meters], "expect": expect}
+        if oc.run_pass >= 62:
+            out["prior"].append({"focus": "cover_short", "side": "defense", "reason": f"{oc.scheme} with a pass-heavy coordinator: expect lots of quick throws."})
+        elif oc.run_pass <= 40:
+            out["prior"].append({"focus": "stop_inside", "side": "defense", "reason": f"{oc.scheme}: this coordinator wants to run the ball."})
+        if oc.pass_depth >= 65:
+            out["prior"].append({"focus": "cover_deep", "side": "defense", "reason": "He likes to throw deep: keep safeties over the top."})
+        if oc.trick_plays >= 62:
+            out["prior"].append({"focus": "zone_discipline", "side": "defense", "reason": "Fond of trick plays and play action: stay disciplined in your zones."})
+    if dc:
+        c = SC.DEFENSE.get(dc.scheme, {})
+        meters = [("Blitz", dc.blitz, "cautious", "blitz-heavy"), ("Man / zone", dc.man_zone, "zone", "man coverage")]
+        expect = [t for t in (_band(v, 38, 62, lo, hi) for _, v, lo, hi in meters) if t]
+        out["defense"] = {"name": dc.name, "scheme": dc.scheme, "tagline": c.get("tagline"), "philosophy": c.get("philosophy"), "strengths": c.get("strengths", []),
+                          "weaknesses": c.get("weaknesses", []), "meters": [{"label": l, "value": round(v), "low": lo, "high": hi} for l, v, lo, hi in meters], "expect": expect}
+        if dc.man_zone >= 65:
+            out["prior"].append({"focus": "beat_man", "side": "offense", "reason": f"{dc.scheme}: mostly man coverage."})
+        elif dc.man_zone <= 35:
+            out["prior"].append({"focus": "beat_zone", "side": "offense", "reason": f"{dc.scheme}: mostly zone coverage."})
+        if dc.blitz >= 62:
+            out["prior"].append({"focus": "protection", "side": "offense", "reason": "Blitz-heavy coordinator: protect your quarterback."})
+        elif dc.blitz <= 30:
+            out["prior"].append({"focus": "pass_intermediate", "side": "offense", "reason": "Cautious defense that rarely blitzes: take your time and attack the middle."})
+        specific = {"Tampa 2": ("pass_intermediate", "Cover 2 leaves the seams and the deep middle."), "Cover 3 (Seattle)": ("pass_short", "Cover 3 leaves the flats and shallow crossers."),
+                    "Fangio (Cover 6)": ("run_inside", "Two-high shells and light boxes: run inside."), "4-3 Under": ("run_outside", "The Under front is strong inside: stretch it outside."),
+                    "Press Man": ("beat_man", "Press man: win with releases and crossing routes."), "46 Pressure": ("protection", "46 pressure: send your protection first."),
+                    "3-4 Base": ("run_outside", "The nose tackle holds the middle: run to the edge.")}
+        pick = specific.get(dc.scheme)
+        if pick and not any(x["focus"] == pick[0] and x["side"] == "offense" for x in out["prior"]):
+            out["prior"].append({"focus": pick[0], "side": "offense", "reason": pick[1]})
+    return out

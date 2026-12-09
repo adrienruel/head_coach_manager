@@ -169,11 +169,13 @@ def meeting(save):
             off = list(auto.offense)
         if not modes.can_plan(save, "defense"):
             dfn = list(auto.defense)
-    out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")},
+    staff = scouting_api.staff_profile(game["opponent"])
+    out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")}, "staff": staff,
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
     out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
                     "defense_options": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()],
-                    "offense": off, "defense": dfn, "suggestions": _suggestions(report),
+                    "offense": off, "defense": dfn,
+                    "suggestions": _suggestions(report) or [{**x, "prior": True} for x in staff["prior"]],        # no game analyzed yet: the staff's reputation guides the plan
                     "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
                     "points": gameplan.FOCUS_POINTS}
     out["practice"] = _practice(save)

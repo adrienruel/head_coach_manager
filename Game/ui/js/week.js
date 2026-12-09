@@ -97,12 +97,12 @@ function meetingCard(m,withActions=true,part){
   const sc=m.scouting, keys=(sc.report.keys||[]).slice(0,5);
   const planOf=side=>m.can_plan?m.can_plan[side]:m.can_coach;               // mode Carrière : un coordinateur offensif ne prépare que l'attaque
   const opt=(list,sel,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block"><input type="checkbox" ${sel.includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleFocus('${side}','${o.id}',this)"> ${esc(o.label)}</label>`).join("");
-  const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"attaque":"defense"}) — ${esc(x.reason)} ${planOf(x.side)?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Select</button>`:""}</li>`).join("");
+  const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"offense":"defense"}) — ${esc(x.reason)}${x.prior?` <span class="muted">(from their staff's reputation)</span>`:""} ${planOf(x.side)?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Select</button>`:""}</li>`).join("");
   window._focus={offense:[...f.offense],defense:[...f.defense],max:f.max};
   const head=`<div class="card"><h2>${title} · Coaches meeting</h2>
     <p>Next Game: <b>${g.at_home?"contre":"à"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"semaine "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
-    <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet.</p>`}
+    <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
   const decisions=`<div class="card"><h3 style="margin-top:0">Decisions: focus of the week <span class="muted" style="font-size:12px">(${f.max} by side; +${f.points} execution pts × coordinator efficiency: offense ×${f.quality_offense}, defense ×${f.quality_defense})</span></h3>
     ${m.can_coach?"":`<p class="muted">GM Mode: the AI staff chooses the game plan.</p>`}
@@ -112,7 +112,8 @@ function meetingCard(m,withActions=true,part){
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Plays worked this week (play calling sheet + offensive focus; average mastery of your offense):</p>
       <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;
-  return part==="review"?head+"</div>":part==="focus"?decisions:head+decisions.replace('<div class="card"><h3 style="margin-top:0">','<h3>')+"";
+  const staffBlock=staffCard(sc.staff,g.opponent);
+  return part==="review"?head+"</div>"+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 style="margin-top:0">','<h3>')+staffBlock;
 }
 const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Play live game</button>`:""}
       <button class="btn ${m.can_coach?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simulate ${m.playoffs?"Round":"week"}</button></p>`;
@@ -288,3 +289,18 @@ function satMeeting(d){
 }
 async function pressAnswer(index,choice){try{await api("/api/press_answer",{index,choice});vSeason()}catch(e){toast(e.message,true)}}
 async function teamSpeech(speech){try{await api("/api/team_speech",{speech});vSeason()}catch(e){toast(e.message,true)}}
+
+/* ---------- Opposing staff: scheme and philosophy are public (Game/scouting_api.staff_profile) ---------- */
+function staffMeters(ms){return ms.map(m=>`<div class="bar" title="${esc(m.label)}: ${m.value}/100"><span class="l" style="width:92px;font-size:12px">${esc(m.low)}</span><div class="t"><i style="width:${m.value}%"></i></div><span class="l" style="width:130px;font-size:12px;text-align:right">${esc(m.high)}</span></div>`).join("")}
+function staffSide(title,x){
+  if(!x)return "";
+  return `<div><h3 style="margin:0 0 2px">${title}: ${esc(x.scheme||"?")}</h3><p class="muted" style="margin:0 0 4px">Coordinator ${esc(x.name)}${x.tagline?" · "+esc(x.tagline):""}</p>
+    ${staffMeters(x.meters)}${x.expect.length?`<p style="margin:6px 0 2px"><b>Expect:</b> ${x.expect.map(esc).join(" · ")}</p>`:""}
+    ${x.philosophy?`<p class="muted" style="font-size:12px;margin:4px 0">${esc(x.philosophy)}</p>`:""}
+    ${x.weaknesses&&x.weaknesses.length?`<p style="font-size:12px;margin:2px 0"><span class="warn">Weak against:</span> ${x.weaknesses.map(esc).join(" · ")}</p>`:""}</div>`;
+}
+function staffCard(st,team){
+  if(!st||(!st.offense&&!st.defense))return "";
+  return `<div class="card"><h2 style="margin-top:0">${esc(team||st.team)}: coaching staff <span class="muted" style="font-size:12px;font-weight:400">public knowledge: scheme and philosophy${st.hc?" · head coach "+esc(st.hc.name):""}</span></h2>
+    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div></div>`;
+}

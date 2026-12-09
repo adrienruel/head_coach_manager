@@ -41,3 +41,23 @@ class SchemePreview(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpposingStaff(unittest.TestCase):
+    def test_staff_profile_gives_philosophy_and_a_prior_game_plan(self):
+        from unittest import mock
+
+        from FootballEngine.roster import Coach
+        from Game import scouting_api
+        table = {"Chiefs": {"HC": Coach(name="A Reid"), "OC": Coach(name="B Bates", scheme="Air Raid / Spread", run_pass=82, pass_depth=62, tempo=82, trick_plays=55),
+                            "DC": Coach(name="C Spags", scheme="Press Man", blitz=55, man_zone=92)}}
+        with mock.patch("FootballEngine.roster.coach_table", return_value=table):
+            st = scouting_api.staff_profile("Chiefs")
+            none = scouting_api.staff_profile("Nobody")
+        self.assertEqual(st["offense"]["scheme"], "Air Raid / Spread")
+        self.assertIn("pass-heavy", st["offense"]["expect"])
+        self.assertIn("hurry-up", st["offense"]["expect"])
+        focuses = {(x["side"], x["focus"]) for x in st["prior"]}
+        self.assertIn(("defense", "cover_short"), focuses)          # a pass-heavy air raid: expect short throws
+        self.assertIn(("offense", "beat_man"), focuses)             # press man defense
+        self.assertEqual(none["prior"], [])
