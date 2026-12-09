@@ -42,18 +42,18 @@ class Writing(unittest.TestCase):
 
     def test_invalid_llm_text_is_retried_then_replaced(self):
         calls = []
-        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: calls.append(1) or "Title\n\nOnly Trammell."):
+        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0, t=0.7: calls.append(1) or "Title\n\nOnly Trammell."):
             _, _, source, _, notes = news.make_article(SPEC, FACTS, PERSONA, None, True)
         self.assertEqual((len(calls), source, len(notes)), (2, "template", 2))
 
     def test_valid_llm_text_is_kept(self):
-        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: "## A title\n\n" + LONG):
+        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0, t=0.7: "## A title\n\n" + LONG):
             title, _, source, _, _ = news.make_article(SPEC, FACTS, PERSONA, None, True)
         self.assertEqual((title, source), ("A title", "llm"))
 
     def test_short_comment_has_no_title(self):
         spec = {**SPEC, "short": True, "min_words": 5}
-        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: "Trammell and Campbell, what choice for this team tonight."):
+        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0, t=0.7: "Trammell and Campbell, what choice for this team tonight."):
             title, body, source, _, _ = news.make_article(spec, FACTS, PERSONA, None, True)
         self.assertEqual((title, source), ("", "llm"))
 
@@ -122,7 +122,7 @@ class SeriesTemplates(unittest.TestCase):
         deb = {"annee": 2026, "aubaines": [], "paris": [], "meilleures_classes": [{"equipe": "Bears", "note": "A"}], "pires_classes": [{"equipe": "Jets", "note": "D"}],
                "votre_equipe": {"equipe": "Bears", "note": "A", "rang_parmi_les_equipes": 1, "choix": ["n°1 A B (OL)"]}}
         self.assertIn("Your class", NS.debrief_template(deb, None)[1])
-        live = {"choix": 1, "equipe": "Bears", "joueur": "A B", "poste": "OL", "universite": "Ohio", "lecture": "consensus pick", "besoin_de_l_equipe_au_poste": "besoin"}
+        live = {"choix": 1, "equipe": "Bears", "joueur": "A B", "poste": "OL", "universite": "Ohio", "lecture": "consensus pick", "besoin_de_l_equipe_au_poste": "besoin", "ecart_avec_le_consensus": 0, "rang_consensus": 1, "age": 21, "angle_a_developper": "board", "meilleurs_joueurs_encore_la": ["C D (QB, rank 2)"]}
         self.assertIn("A B", NS.live_template(live, None)[1])
 
 
@@ -209,3 +209,20 @@ class SeasonSeries(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiveCommentary(unittest.TestCase):
+    def test_tone_follows_the_facts_and_surprise_is_reserved(self):
+        self.assertIn("enthusiastic", NS._live_reaction(-20, "Need"))
+        self.assertIn("puzzled", NS._live_reaction(30, "Need"))
+        self.assertIn("understanding", NS._live_reaction(12, "dire need"))
+        self.assertIn("calm", NS._live_reaction(2, "No Need"))
+        facts = {"choix": 5, "ecart_avec_le_consensus": 0, "tendance_au_poste": "first QB off the board", "besoin_de_l_equipe_au_poste": "dire need"}
+        self.assertIn(NS._live_angle(facts), ("run", "fit", "board"))
+        angles = {NS._live_angle({**facts, "choix": n}) for n in range(1, 13)}
+        self.assertGreater(len(angles), 1)                       # comments rotate between angles instead of repeating the same one
+        full = {**facts, "angle_a_developper": "run", "ton": "calm", "joueur": "A B", "equipe": "Bears", "_prev_start": "The Bears select"}
+        prompt = NS.live_prompt(full, None)
+        self.assertIn("Do NOT express surprise", prompt)
+        self.assertIn("The Bears select", prompt)
+        self.assertGreaterEqual(len(NS.COMMENTATORS), 3)

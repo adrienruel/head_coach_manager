@@ -74,10 +74,10 @@ def llm_available():
         return False
 
 
-def llm_generate(system, prompt, max_tokens=1800):
+def llm_generate(system, prompt, max_tokens=1800, temperature=0.7):
     cfg = llm_config()
     body = json.dumps({"model": cfg["model"], "stream": False, "think": False, "keep_alive": KEEP_ALIVE,
-                       "options": {"temperature": 0.7, "num_predict": max_tokens},
+                       "options": {"temperature": temperature, "top_p": 0.95, "repeat_penalty": 1.15, "num_predict": max_tokens},
                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}).encode()
     req = urllib.request.Request(cfg["url"] + "/api/chat", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=LLM_TIMEOUT) as r:
@@ -129,7 +129,7 @@ def make_article(spec, facts, persona, previous, use_llm):
     if use_llm and llm_available():
         for attempt in range(2):
             try:
-                text = llm_generate(system_prompt(persona, short), spec["prompt"](facts, previous), spec.get("max_tokens", 1800))
+                text = llm_generate(system_prompt(persona, short), spec["prompt"](facts, previous), spec.get("max_tokens", 1800), spec.get("temperature", 0.7))
             except Exception as e:  # noqa: BLE001
                 notes.append(f"LLM unavailable: {type(e).__name__}")
                 break

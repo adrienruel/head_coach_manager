@@ -23,9 +23,14 @@ JOURNALISTS = [
 ]
 MARKET_WRITER = {"name": "Julien Mercier", "role": "market and salary cap specialist", "outlet": "Cap Space Insider",
                  "style": "analytical, pragmatic, speaks of money and needs directly"}
-COMMENTATOR = {"name": "Antoine Reynaud", "role": "commentator", "outlet": "Draft Night", "style": "lively, cheerful, like on a live mic; one or two short sentences"}
+COMMENTATORS = [
+    {"name": "Antoine Reynaud", "role": "commentator", "outlet": "Draft Night", "style": "lively and knowledgeable like a TV draft host; has clear opinions, varies his tone with the pick, never gushes"},
+    {"name": "Sophie Marchand", "role": "former scout turned analyst", "outlet": "Draft Night", "style": "calm and precise; talks about fit, projection and numbers, dry humor"},
+    {"name": "Dwight Cole", "role": "veteran analyst", "outlet": "Draft Night", "style": "blunt, experienced, a little skeptical of hype; compares to past drafts without inventing names"},
+]
+COMMENTATOR = COMMENTATORS[0]
 PERSONAS = {"fa_week": [MARKET_WRITER], "fa_wrap": [MARKET_WRITER], "prospects": JOURNALISTS, "predraft_stage": JOURNALISTS, "draft_preview": JOURNALISTS, "draft_debrief": JOURNALISTS,
-            "fa_preview": [MARKET_WRITER], "draft_live": [COMMENTATOR]}
+            "fa_preview": [MARKET_WRITER], "draft_live": COMMENTATORS}
 
 
 def persona(kind, n):
@@ -522,10 +527,70 @@ def preview_template(facts, persona):
 LIVE_LLM_ROUNDS = 2
 
 
+def _incumbent(team, position):
+    """The team's best player at the position (name, age, contract years left): who the pick replaces or backs up."""
+    try:
+        rt = pd.read_csv("Rosters/roster_table.csv")
+        names = teams_names()
+        idx = names.index(team)
+        ratings = pd.read_csv("Players/all_players_ratings.csv").drop_duplicates("player_id").set_index("player_id")
+        mine = rt[rt["team"] == idx].merge(ratings[["name", "position", "age", "grade"]], left_on="player", right_index=True)
+        mine = mine[mine["position"] == position].sort_values("grade", ascending=False)
+        if mine.empty:
+            return None
+        r = mine.iloc[0]
+        return {"name": surname_first(r["name"]), "age": int(r["age"]), "contract_years_left": int(r["contract"])}
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def teams_names():
+    from Game.core import teams_info
+    return teams_info()["Team"].tolist()
+
+
+LIVE_ANGLES = ("fit", "value", "run", "profile", "team", "board")
+
+
+def _live_angle(facts):
+    """The angle the commentator develops: chosen from what is really interesting about THIS pick, rotated so that comments differ."""
+    ranked = []
+    if abs(facts["ecart_avec_le_consensus"]) >= 10:
+        ranked.append("value")
+    if facts.get("tendance_au_poste"):
+        ranked.append("run")
+    if facts.get("besoin_de_l_equipe_au_poste") in ("dire need", "position locked", "position already well covered") or facts.get("titulaire_actuel"):
+        ranked.append("fit")
+    if facts.get("points_forts") or facts.get("incidents") or facts.get("blessures"):
+        ranked.append("profile")
+    if facts.get("choix_precedents_de_l_equipe"):
+        ranked.append("team")
+    ranked.append("board")
+    n = facts["choix"]
+    return ranked[n % len(ranked)] if len(ranked) > 1 else ranked[0]
+
+
+def _live_reaction(gap, need):
+    """Tone of the commentator from the facts (surprise is reserved to real surprises)."""
+    if gap <= -15:
+        return "enthusiastic (a steal: the player fell)"
+    if gap <= -6:
+        return "pleased (good value)"
+    if gap >= 25:
+        return "puzzled (a big reach)"
+    if gap >= 10:
+        return "skeptical (a reach, unless the need explains it)" if need not in ("dire need", "besoin") else "understanding (a reach, but the need is real)"
+    if need == "dire need":
+        return "approving (fills a big need)"
+    return "calm and analytical (consensus pick)"
+
+
 def live_facts(save, ctx, previous=None):
     pick = (ctx or {}).get("pick")
     if not pick:
         return None
+    from Draft import college_season
+    from Game import conduct, predraft_info
     pros, ranks = _espn(save)
     pid = pick["player_id"]
     if pid not in pros.index:
@@ -533,28 +598,121 @@ def live_facts(save, ctx, previous=None):
     p = pros.loc[pid]
     rank = int(ranks[pid])
     gap = rank - int(pick["pick"])
-    verdict = "a consensus steal" if gap <= -10 else "a bet above consensus" if gap >= 10 else "consensus pick"
     need = _needs().get(pick["team"], {}).get(pick["position"])
+    need_txt = NEED_FR.get(need)
     name = surname_first(pick["name"])
-    return {"choix": int(pick["pick"]), "tour": int(pick["round"]), "equipe": pick["team"], "joueur": name, "poste": pick["position"], "universite": p.get("college"),
-            "age": int(p["age"]), "profil": p.get("type"), "rang_consensus": rank, "lecture": verdict, "besoin_de_l_equipe_au_poste": NEED_FR.get(need),
-            "choix_de_votre_equipe": bool(pick["team"] == save.get("team")), "_cite": [name.split()[-1]], "_round": int(pick["round"]), "_team": pick["team"]}
+    team = pick["team"]
+    n = int(pick["pick"])
+    info = college_season.class_info() or {}
+    recap = pd.read_csv("Draft/draft_recap.csv") if os.path.exists("Draft/draft_recap.csv") else pd.DataFrame(columns=["pick", "team", "player_id", "position", "name"])
+    done = recap[recap["pick"] < n]
+    taken = set(done["player_id"]) | {pid}
+    board = [q for q in ranks.sort_values().index if q not in taken][:3]
+    facts = {"choix": n, "tour": int(pick["round"]), "equipe": team, "joueur": name, "poste": pick["position"], "universite": p.get("college"), "age": int(p["age"]),
+             "profil": p.get("type"), "rang_consensus": rank, "ecart_avec_le_consensus": int(gap),
+             "lecture": "a consensus steal" if gap <= -10 else "a bet above consensus" if gap >= 10 else "consensus pick",
+             "besoin_de_l_equipe_au_poste": need_txt, "choix_de_votre_equipe": bool(team == save.get("team")),
+             "_cite": [name.split()[-1]], "_round": int(pick["round"]), "_team": team}
+    inc = _incumbent(team, pick["position"])
+    if inc:
+        facts["titulaire_actuel"] = inc
+    row = {**p.to_dict(), "player_id": pid}
+    try:
+        strong, weak = _scouting_report(row, info.get("draft_year", save["year"]))
+        if strong:
+            facts["points_forts"] = strong[:3]
+        if weak:
+            facts["reserves"] = weak[:2]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        rec = conduct.college_record(pid, info["draft_year"], 70.0 if pd.isna(p.get("durability")) else float(p["durability"]), min(int(info["week"]), conduct.COLLEGE_WEEKS))
+        if rec["injuries"]:
+            facts["blessures"] = [f"{i['weeks']} missed game(s) ({_injury_part(i)})" for i in rec["injuries"][:2]]
+        if rec["incidents"]:
+            facts["incidents"] = [str(i["text"]) for i in rec["incidents"][:2]]
+    except Exception:  # noqa: BLE001
+        pass
+    prod = p.get("production")
+    if not pd.isna(prod):
+        grp = pros[pros["position"] == pick["position"]]["production"].fillna(0).sort_values(ascending=False)
+        pos_i = list(grp.index).index(pid) + 1
+        if pos_i <= 3:
+            facts["statistiques"] = f"{_ordinal(pos_i)} best statistical line of the class at his position"
+    same = done[done["position"] == pick["position"]]
+    last8 = done.tail(8)
+    ofpos = int((last8["position"] == pick["position"]).sum())
+    if len(same) == 0:
+        facts["tendance_au_poste"] = f"first {pick['position']} off the board"
+    elif ofpos >= 3:
+        facts["tendance_au_poste"] = f"run on {pick['position']}: {ofpos + 1} of the last {len(last8) + 1} picks"
+    else:
+        facts["tendance_au_poste"] = f"{_ordinal(len(same) + 1)} {pick['position']} taken in this draft"
+    mine = done[done["team"] == team]
+    if len(mine):
+        facts["choix_precedents_de_l_equipe"] = [f"{surname_first(r['name'])} ({r['position']}, #{int(r['pick'])})" for _, r in mine.iterrows()][:3]
+    if board:
+        facts["meilleurs_joueurs_encore_la"] = [f"{surname_first(pros.loc[q, 'name'])} ({pros.loc[q, 'position']}, rank {int(ranks[q])})" for q in board]
+    try:
+        from Game import draft_api
+        mock = {m["pick"]: m for m in draft_api._espn_mock()}
+        if n in mock and mock[n]["player_id"] != pid:
+            mp = mock[n]
+            facts["mock_draft_pour_ce_choix"] = f"media mock draft had {surname_first(pros.loc[mp['player_id'], 'name']) if mp['player_id'] in pros.index else '?'} at #{n}"
+        elif n in mock:
+            facts["mock_draft_pour_ce_choix"] = "exactly what the media mock draft predicted"
+    except Exception:  # noqa: BLE001
+        pass
+    facts["angle_a_developper"] = _live_angle(facts)
+    facts["ton"] = _live_reaction(gap, need_txt)
+    prev_body = (previous or {}).get("body") or ""
+    if prev_body:
+        facts["_prev_start"] = " ".join(prev_body.split()[:10])
+    return facts
 
 
 def live_tag(facts):
     return f"#{facts['choix']} · {facts['equipe']}"
 
 
+ANGLE_GUIDE = {"fit": "how the player fits THIS team: need, the current starter at the position (age, contract), what changes on the field",
+               "value": "the value of the pick: where the consensus had him, whether he fell or was reached, who was left on the board",
+               "run": "the position trend of the draft (run on the position, first of the position, how that shapes the next picks)",
+               "profile": "the player himself: strengths, college program, stat line, injury or incident history",
+               "team": "what this pick says about the team's draft so far (its previous picks, strategy)",
+               "board": "the best players still on the board and what this pick means for those who are next"}
+
+
 def live_prompt(facts, previous):
     from Game import news
-    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nComment on this choice live: 40 to 60 words, one or two sentences, mention the player and the team, "
-            "give your opinion on the pick (consensus, team need). No title.")
+    angle = facts["angle_a_developper"]
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nComment on this pick live, 45 to 70 words, two or three sentences. Develop ONLY this angle: "
+            + ANGLE_GUIDE[angle] + f". Adopt this tone: {facts['ton']}. Name the player and the team. Use at least two precise facts from the file (names, ages, positions, picks). "
+            "Speak like live TV commentary: punchy, confident, no hedging (avoid \"it seems\", \"perhaps\", \"it is noted\"), never address the reader as \"you\", never mention the file. "
+            "Do NOT express surprise or astonishment (no 'wow', 'shocking', 'unbelievable', 'surprise', 'incredible') unless the tone says puzzled. "
+            "Do not repeat the same sentence structure as the previous comments" + (f" (the previous one started with: «{facts['_prev_start']}...»)" if facts.get("_prev_start") else "") + ". No title.")
 
 
 def live_template(facts, persona):
-    s = f"Pick #{facts['choix']}: the {facts['equipe']} select {facts['joueur']} ({facts['poste']}, {facts['universite']})."
-    s += f" {facts['lecture'].capitalize()}" + (f" ; {facts['besoin_de_l_equipe_au_poste']} position for the team" if facts.get("besoin_de_l_equipe_au_poste") else "") + "."
-    return "", s
+    j, t, pos = facts["joueur"], facts["equipe"], facts["poste"]
+    n, gap, angle = facts["choix"], facts["ecart_avec_le_consensus"], facts["angle_a_developper"]
+    head = f"#{n}: {t} take {j} ({pos}, {facts['universite']})."
+    inc = facts.get("titulaire_actuel")
+    if angle == "value":
+        body = (f"The consensus had him at #{facts['rang_consensus']}: {'he slides ' + str(-gap) + ' spots, good value' if gap < 0 else 'a reach of ' + str(gap) + ' spots over the board'}."
+                + (f" Still on the board: {facts['meilleurs_joueurs_encore_la'][0]}." if facts.get("meilleurs_joueurs_encore_la") else ""))
+    elif angle == "run":
+        body = f"{facts['tendance_au_poste'].capitalize()}: the position market is moving."
+    elif angle == "fit":
+        body = (f"Replaces or backs up {inc['name']} ({inc['age']}, {inc['contract_years_left']} year(s) left)." if inc else f"The need at {pos} was {facts.get('besoin_de_l_equipe_au_poste') or 'moderate'}.")
+    elif angle == "profile":
+        bits = (facts.get("points_forts") or []) + (facts.get("incidents") or []) + (facts.get("blessures") or [])
+        body = ("Scouting: " + ", ".join(bits[:2]) + ".") if bits else f"Profile: {facts.get('profil') or pos}, age {facts['age']}."
+    elif angle == "team":
+        body = f"After {', '.join(facts['choix_precedents_de_l_equipe'][:2])}, the {t} keep building their class."
+    else:
+        body = f"On the board: {', '.join(facts['meilleurs_joueurs_encore_la'][:2])}." if facts.get("meilleurs_joueurs_encore_la") else f"{facts['lecture'].capitalize()}."
+    return "", f"{head} {body}"
 
 
 def live_uses_llm(facts, save_team=None):
@@ -630,7 +788,7 @@ SERIES = {
     "fa_preview": {"label": "Free agency", "facts": fa_facts, "prompt": fa_prompt, "template": fa_template, "min_words": 120},
     "predraft_stage": {"label": "Pre-draft calendar", "facts": stage_facts, "prompt": stage_prompt, "template": stage_template, "min_words": 80},
     "draft_preview": {"label": "Draft preview", "facts": preview_facts, "prompt": preview_prompt, "template": preview_template, "min_words": 150},
-    "draft_live": {"label": "Live Draft", "facts": live_facts, "prompt": live_prompt, "template": live_template, "short": True, "min_words": 15, "max_tokens": 200,
+    "draft_live": {"label": "Live Draft", "facts": live_facts, "prompt": live_prompt, "template": live_template, "short": True, "min_words": 20, "max_tokens": 260, "temperature": 0.95,
                    "llm_if": live_uses_llm, "tag": live_tag},
     "fa_week": {"label": "Free agency: week by week", "facts": fa_week_facts, "prompt": fa_week_prompt, "template": fa_week_template, "min_words": 100},
     "fa_wrap": {"label": "Free Agency Summary", "facts": fa_wrap_facts, "prompt": fa_wrap_prompt, "template": fa_wrap_template, "min_words": 120},
