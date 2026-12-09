@@ -165,7 +165,7 @@ def snap_shares(year, game_ids):
     return out
 
 
-def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=()):
+def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=(), boost=None):
     """
     Après une semaine de matchs. players : joueurs sous contrat (player_id, team_name, starter, grade, position) ; rows : résultats de la semaine
     (Home, Away, Home_Score, Away_Score) ; injuries : nouvelles blessures [{player_id, weeks}] ; building : votre équipe a fait du team building.
@@ -223,6 +223,8 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     delta = delta - KEY_INJURY_SHOCK * t_ser.map(key_hit).fillna(0.0) * damp
     if building:
         delta = delta + np.where(t_ser == save.get("team"), BUILDING_MORALE, 0.0)
+    if boost:                                                                             # Saturday: press conference and team meeting
+        delta = delta + np.where(t_ser == save.get("team"), float(boost.get("morale", 0.0)), 0.0)
     delta = delta * sens                                                                  # sensibilité du joueur
     morale = (morale + delta + REVERT * (MORALE_START - morale)).clip(5.0, 98.0)
     morale, locker_news = _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps)
@@ -244,6 +246,8 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
         inj_pen = prev_pen * 0.7 + 6.0 * key_hit.get(t, 0)
         trouble_pen = float(np.clip(3.0 * trouble_rel.get(t, 0.0), -3.0, 12.0)) * (1.0 - 0.4 * float(np.clip((lead[t] - LEAD_NEUTRAL) / 25.0, 0.0, 1.0)))
         bld = BUILDING_CHEM if (building and t == save.get("team")) else 0.0
+        if boost and t == save.get("team"):
+            bld += float(boost.get("chem", 0.0))
         chem = 0.35 * m_avg + 0.20 * res + 0.20 * coach + 0.25 * float(np.clip(50.0 + (lead[t] - LEAD_NEUTRAL) * 1.2, 10.0, 95.0)) - trouble_pen - min(15.0, inj_pen) + bld
         cap_lead = [float(frame.set_index("player_id").loc[p, "leadership"]) for p in caps[t]]
         out.append({"Team": t, "chemistry": round(float(np.clip(chem, 15.0, 95.0)), 1), "lead": round(float(np.mean(cap_lead)) if cap_lead else 40.0, 1),

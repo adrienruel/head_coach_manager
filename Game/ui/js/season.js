@@ -122,6 +122,7 @@ async function vSeasonBody(){
     if(live.active){LIVE=live;renderLive();return}
     const s=await api("/api/season"), me=S.team;
     const meet=await api("/api/meeting"), wd=await api("/api/week_days");
+    window._sat=(wd&&wd.day==="sat"&&!wd.bye)?await api("/api/saturday"):null;
     const left=s.weeks-s.week;
     const win=S.overview.trade_window;
     $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Season ${S.year} — week ${s.week}/${s.weeks}</h2>

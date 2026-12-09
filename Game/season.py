@@ -318,6 +318,8 @@ def _after_week(save, week, rows, game_ids=()):
         staff[save["team"]] = {**(staff.get(save["team"]) or {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}),
                                "training_intensity": week_days.training_intensity(save)}   # entraînements chargés
     building = bool((save.get("week_days") or {}).get("team_building")) and modes.controls_coach(save)      # décision d'entraînement : team building
+    from Game import saturday
+    boost = saturday.settle(save, rows) if modes.runs_week(save) else None      # samedi : conférence de presse et réunion d'équipe
     save.pop("week_days", None)                                        # la semaine repart de lundi
     from FootballEngine import season_tendencies
     match_injuries = _match_injuries(save["year"], game_ids)         # blessures survenues pendant les matchs (nouveau moteur) ou None
@@ -354,7 +356,7 @@ def _after_week(save, week, rows, game_ids=()):
         players = players[~players["player_id"].isin(cut)]            # un joueur coupé ne peut plus prolonger ni être débauché
     _ai_replace_cuts(save, events, rng)
     from Game import chemistry
-    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids):      # moral, cohésion d'équipe, capitaines
+    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost):      # moral, cohésion d'équipe, capitaines
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": text})
     _ai_extensions(save, players, status, rng)
     _ai_poach(save, players, rng)

@@ -91,7 +91,7 @@ def facts_for_prompt(facts):
 
 def system_prompt(persona, short=False):
     base = (f"You are {persona['name']}, {persona['role']} from the fictional media \" {persona['outlet']} ». Your style: {persona['style']}. "
-            "You write in French. You ONLY use the facts from the JSON file: no other names, no statistics, no invented numbers, "
+            "You write in English. You ONLY use the facts from the JSON file: no other names, no statistics, no invented numbers, "
             "No technical variable names, no formulas like \"according to the file\". Vary the vocabulary: do not repeat the same word from one paragraph to another. "
             "Never write a field name from the folder. American football vocabulary: free agency, free agents, signing, salary cap, draft, franchise, quarterback, cornerback... "
             "(no \"transfer,\" \"free agency,\" or European football terms).")
@@ -227,6 +227,15 @@ def generate_prospects_now(save):
 def on_week(save, week):
     if week and week % 4 == 0:
         enqueue(save, "prospects", f"w{week}", week=week)
+    if week and save.get("team") and save.get("phase") == "season":
+        enqueue(save, "week_recap", f"w{week}", week=week)
+        if week >= 8 and week % 3 == 2:
+            enqueue(save, "playoff_race", f"w{week}", week=week)
+
+
+def on_press(save, entry):
+    """A press conference answer was given: the quote goes into the feed."""
+    enqueue(save, "press", f"w{entry['week']}-q{entry['index']}", ctx={"entry": entry}, week=entry["week"])
 
 
 def on_free_agency_start(save):

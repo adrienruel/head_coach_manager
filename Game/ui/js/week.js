@@ -121,7 +121,7 @@ const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary"
 function weekCard(m,wd){
   if(!m.available||!m.next_game||!wd||!wd.available||wd.bye||!wd.can_coach)return meetingCard(m)+(m.available&&m.next_game&&m.can_scout?collegeCard():"");
   const stepper=`<div class="card"><div class="row" style="gap:6px">${wd.days.map(d=>`<span class="chip ${d.state==="current"?"good":""}" style="${d.state==="done"?"opacity:.55":""}${d.state==="current"?";font-weight:700":""}">${d.state==="done"?"✓ ":""}${d.label} <span class="muted" style="font-size:11px">${d.role}</span></span>`).join('<span class="muted">›</span>')}</div></div>`;
-  const next=wd.day!=="sun"?`<p class="row"><button class="btn primary" onclick="weekAdvance()">${{mon:"Finish the coaches meeting → Wednesday",wed:"Next day → Thursday",thu:"Next day → Friday",fri:"Next day → Sunday (game)"}[wd.day]}</button>
+  const next=wd.day!=="sun"?`<p class="row"><button class="btn primary" onclick="weekAdvance()">${{mon:"Finish the coaches meeting → Wednesday",wed:"Next day → Thursday",thu:"Next day → Friday",fri:"Next day → Saturday",sat:"Finish Saturday → Sunday (game)"}[wd.day]}</button>
     ${wd.day==="mon"?`<button class="btn" onclick="weekSkip()">Skip to game</button>`:""}</p>`:"";
   let body="";
   const bld=wd.day==="sun"?"":`<div class="card"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" ${wd.team_building?"checked":""} onchange="setTeamBuilding(this.checked)"> <b>Team building this week</b> <span class="muted" style="font-size:12px">morale +3 for everyone and team cohesion up, but Friday's session is skipped (today's focus lost).</span></label></div>`;
@@ -132,6 +132,7 @@ function weekCard(m,wd){
     body=`<div class="subnav">${tabs.map(t=>`<button class="mt ${t[0]===cur?"on":""}" data-mt="${t[0]}" onclick="setMeetTab('${t[0]}')">${t[1]}</button>`).join("")}</div>`+
       tabs.map(t=>`<div class="mpanel" data-mt="${t[0]}" style="display:${t[0]===cur?"block":"none"}">${t[2]}</div>`).join("")+`<div class="card" style="margin-top:8px">${next}</div>`;
   }
+  else if(wd.day==="sat")body=saturdayCard()+`<div class="card" style="margin-top:8px">${next}</div>`;
   else if(wd.day==="sun")body=`<div class="card"><h2>Sunday · Game Day</h2>${accumHtml(wd)}${matchButtons(m)}</div>`;
   else{
     const cur=wd.days.find(d=>d.id===wd.day).choice||{offense:null,defense:null};
@@ -244,3 +245,46 @@ function applySuggestion(side,id){
   saveFocus().then(vSeason);
 }
 
+
+/* ---------- Samedi : revue de la semaine, conférence de presse, réunion d'équipe ---------- */
+function saturdayCard(){
+  const d=window._sat;
+  if(!d||!d.available||d.bye)return `<div class="card"><h2>Saturday</h2><p class="muted">Nothing this week.</p></div>`;
+  const tabs=[["recap","📰 Week recap"],["press","🎙️ Press conference"+(d.press.done?" ✓":"")],["meet","🤝 Team meeting"+(d.meeting.chosen?" ✓":"")]];
+  const cur=tabs.some(t=>t[0]===cache.satTab)?cache.satTab:"recap";
+  const panels={recap:satRecap(d.recap),press:satPress(d),meet:satMeeting(d)};
+  return `<div class="subnav">${tabs.map(t=>`<button class="mt ${t[0]===cur?"on":""}" data-mt="${t[0]}" onclick="setSatTab('${t[0]}')">${t[1]}</button>`).join("")}</div>`+
+    tabs.map(t=>`<div class="mpanel" data-mt="${t[0]}" style="display:${t[0]===cur?"block":"none"}">${panels[t[0]]}</div>`).join("");
+}
+function setSatTab(k){cache.satTab=k;setMeetTab(k)}
+const satOrd=n=>n+((n%100>=11&&n%100<=13)?"th":{1:"st",2:"nd",3:"rd"}[n%10]||"th");
+function satRecap(r){
+  const rv=r.review, st=r.streak;
+  const last=rv?`<p><span class="chip ${rv.result==="W"?"good":rv.result==="L"?"bad":""}">${rv.result}</span> <b>${rv.for}-${rv.against}</b> ${rv.at_home?"vs":"at"} ${esc(rv.opponent)} <span class="muted">(week ${esc(String(rv.week))})</span></p>`:`<p class="muted">No game played yet.</p>`;
+  const inj=r.injured.length?`<ul>${r.injured.map(i=>`<li>${nameLink(i)} ${posTag(i.position)} <span class="muted">out ${i.weeks} week(s)</span></li>`).join("")}</ul>`:`<p class="muted">No injured starter.</p>`;
+  const clip=(r.clippings||[]).length?`<h3>Press clippings</h3>${r.clippings.map(c=>`<p class="muted">Week ${c.week}: <i>“${esc(c.quote)}”</i></p>`).join("")}`:"";
+  return `<div class="card"><h2 style="margin-top:0">Week recap</h2>${last}
+    <p>Record <b>${esc(r.record)}</b>${r.rank?` · ${satOrd(r.rank)} of ${r.teams} in the league`:""}${st?` · <span class="${st>0?"good":"bad"}">${Math.abs(st)} ${st>0?"wins":"losses"} in a row</span>`:""}</p>
+    <p>Next: <b>${r.next.at_home?"vs":"at"} ${esc(r.next.opponent)}</b>${r.next.record?` <span class="muted">(${esc(r.next.record)})</span>`:""}</p>
+    <h3>Injuries</h3>${inj}
+    <h3>Club</h3><p>Locker room: <b>${r.locker?esc(String(r.locker.label)):"–"}</b>${r.locker?` <span class="muted">(cohesion ${num(r.locker.value,0)}, morale ${num(r.locker.morale,0)})</span>`:""}
+      · Fans' popularity: <b>${r.popularity}</b> · Owner's patience: <b>${r.owner.patience}</b>${r.owner.expected_wins?` <span class="muted">(goal ${num(r.owner.expected_wins,1)} wins)</span>`:""}</p>${clip}</div>`;
+}
+function satPress(d){
+  const act=d.can_act;
+  return `<div class="card"><h2 style="margin-top:0">Press conference</h2>
+    <p class="muted">Three questions. Every answer moves the locker room and the fans; a bold answer is a <b>promise</b> that Sunday's result will confirm or break.</p>
+    ${d.press.questions.map(q=>`<div style="margin:12px 0;padding:8px;border-left:3px solid var(--accent,#4a90d9)"><p><b>“${esc(q.text)}”</b></p>
+      ${q.answers.map(a=>`<p style="margin:3px 0"><button class="btn ${q.chosen===a.id?"primary":""}" ${(q.chosen!==null&&q.chosen!==undefined)||!act?"disabled":""} onclick="pressAnswer(${q.index},${a.id})">${esc(a.text)}</button> <span class="muted" style="font-size:12px">${esc(a.hint)}</span></p>`).join("")}</div>`).join("")}
+    ${d.press.done?`<p class="good">Press conference over.</p>`:""}</div>`;
+}
+function satMeeting(d){
+  const m=d.meeting, act=d.can_act;
+  return `<div class="card"><h2 style="margin-top:0">Team meeting</h2>
+    <p class="muted">One speech per week. Its effect depends on how the last game went.</p>
+    <div class="grid2">${m.options.map(o=>`<div class="card" style="margin:0"><b>${esc(o.label)}</b><p class="muted" style="font-size:12px">${esc(o.detail)}</p>
+      <p style="font-size:12px">Expected: morale ${o.effect.morale>=0?"+":""}${o.effect.morale} · cohesion ${o.effect.chem>=0?"+":""}${o.effect.chem}</p>
+      <button class="btn ${m.chosen===o.id?"primary":""}" ${m.chosen||!act?"disabled":""} onclick="teamSpeech('${o.id}')">${m.chosen===o.id?"Given":"Give this speech"}</button></div>`).join("")}</div></div>`;
+}
+async function pressAnswer(index,choice){try{await api("/api/press_answer",{index,choice});vSeason()}catch(e){toast(e.message,true)}}
+async function teamSpeech(speech){try{await api("/api/team_speech",{speech});vSeason()}catch(e){toast(e.message,true)}}

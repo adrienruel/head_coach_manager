@@ -18,12 +18,12 @@ import numpy as np
 import pandas as pd
 
 JOURNALISTS = [
-    {"name": "Marc Delorme", "role": "journaliste", "outlet": "The Draft Daily", "style": "enthusiastic, likes explosive profiles and potential, doesn't hesitate to bet on a prospect"},
-    {"name": "Claire Vasseur", "role": "journaliste", "outlet": "Gridiron Hebdo", "style": "skeptical and precise, emphasizes risks: injuries, incidents, level of competition"},
+    {"name": "Marc Delorme", "role": "reporter", "outlet": "The Draft Daily", "style": "enthusiastic, likes explosive profiles and potential, doesn't hesitate to bet on a prospect"},
+    {"name": "Claire Vasseur", "role": "reporter", "outlet": "Gridiron Hebdo", "style": "skeptical and precise, emphasizes risks: injuries, incidents, level of competition"},
 ]
 MARKET_WRITER = {"name": "Julien Mercier", "role": "market and salary cap specialist", "outlet": "Cap Space Insider",
                  "style": "analytical, pragmatic, speaks of money and needs directly"}
-COMMENTATOR = {"name": "Antoine Reynaud", "role": "commentateur", "outlet": "Draft Night", "style": "lively, cheerful, like on a live mic; one or two short sentences"}
+COMMENTATOR = {"name": "Antoine Reynaud", "role": "commentator", "outlet": "Draft Night", "style": "lively, cheerful, like on a live mic; one or two short sentences"}
 PERSONAS = {"fa_week": [MARKET_WRITER], "fa_wrap": [MARKET_WRITER], "prospects": JOURNALISTS, "predraft_stage": JOURNALISTS, "draft_preview": JOURNALISTS, "draft_debrief": JOURNALISTS,
             "fa_preview": [MARKET_WRITER], "draft_live": [COMMENTATOR]}
 
@@ -552,7 +552,7 @@ def live_prompt(facts, previous):
 
 
 def live_template(facts, persona):
-    s = f"Round{facts['choix']} : the {facts['equipe']} select {facts['joueur']} ({facts['poste']}, {facts['universite']})."
+    s = f"Pick #{facts['choix']}: the {facts['equipe']} select {facts['joueur']} ({facts['poste']}, {facts['universite']})."
     s += f" {facts['lecture'].capitalize()}" + (f" ; {facts['besoin_de_l_equipe_au_poste']} position for the team" if facts.get("besoin_de_l_equipe_au_poste") else "") + "."
     return "", s
 
@@ -616,7 +616,7 @@ def debrief_template(facts, persona):
     if facts["aubaines"]:
         lines.append("Bargains: " + ", ".join(f"{s['nom']} ({s['poste']}, #{s['choix']}, to {s['equipe']})" for s in facts["aubaines"]) + ".")
     if facts["paris"]:
-        lines.append("Paris : " + ", ".join(f"{s['nom']} ({s['poste']}, #{s['choix']}, to {s['equipe']})" for s in facts["paris"]) + ".")
+        lines.append("Bets: " + ", ".join(f"{s['nom']} ({s['poste']}, #{s['choix']}, to {s['equipe']})" for s in facts["paris"]) + ".")
     lines.append("Best classes: " + " ; ".join(f"{c['equipe']} ({c['note']})" for c in facts["meilleures_classes"]) + ".")
     lines.append("Classes to review: " + " ; ".join(f"{c['equipe']} ({c['note']})" for c in facts["pires_classes"]) + ".")
     if facts.get("votre_equipe"):
@@ -636,3 +636,119 @@ SERIES = {
     "fa_wrap": {"label": "Free Agency Summary", "facts": fa_wrap_facts, "prompt": fa_wrap_prompt, "template": fa_wrap_template, "min_words": 120},
     "draft_debrief": {"label": "Draft recap", "facts": debrief_facts, "prompt": debrief_prompt, "template": debrief_template, "min_words": 150},
 }
+
+
+# ---------------------------------------------------------------- 7. en saison : bilan de la semaine, course aux playoffs, conférence de presse
+def _season_ok(save):
+    return bool(save.get("team")) and save.get("phase") == "season"
+
+
+def week_recap_facts(save, ctx=None, previous=None):
+    if not _season_ok(save):
+        return None
+    from Game import gameweek, saturday
+    rv = gameweek._last_game_review(save)
+    if not rv or save.get("regular_done"):
+        return None
+    rec = saturday._record_table(save)
+    team = save["team"]
+    table = sorted(rec, key=lambda t: -saturday._pct(rec[t]))
+    hurt = saturday._injured(save, limit=3)
+    streak = saturday._streak(save)
+    facts = {"week": int(rv["week"]), "team": team, "opponent": rv["opponent"], "at_home": bool(rv["at_home"]), "points_for": int(rv["for"]), "points_against": int(rv["against"]),
+             "result": {"W": "win", "L": "loss", "T": "tie"}[rv["result"]], "record": saturday._fmt(rec.get(team, (0, 0, 0))),
+             "league_rank": table.index(team) + 1 if team in table else None, "streak": (f"{abs(streak)} {'wins' if streak > 0 else 'losses'} in a row" if abs(streak) >= 2 else None),
+             "injured_starters": [{"name": surname_first(h["name"]), "position": h["position"], "weeks_out": h["weeks"]} for h in hurt]}
+    d = rv.get("detail") or {}
+    if isinstance(d, dict) and d.get("turnovers") is not None:
+        facts["turnovers_in_game"] = len(d["turnovers"])
+        if d.get("big_plays"):
+            facts["longest_play"] = str(d["big_plays"][0]["text"])
+    facts["_cite"] = [rv["opponent"]] + [h["name"].split()[-1] for h in facts["injured_starters"][:1]]
+    return facts
+
+
+def week_recap_prompt(facts, previous):
+    from Game import news
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nWrite the weekly column about this team after its game, about 220 words: a title on the first line (no hash or quotes), "
+            "what the result means for the season, the injuries if any, and what to watch next week. Mention the opponent by name.")
+
+
+def week_recap_template(facts, persona):
+    verb = {"win": "beat", "loss": "lost to", "tie": "tied with"}[facts["result"]]
+    s = f"The {facts['team']} {verb} the {facts['opponent']} {facts['points_for']}-{facts['points_against']} in week {facts['week']} and stand at {facts['record']}."
+    if facts.get("league_rank"):
+        s += f" That puts them {facts['league_rank']} in the league standings."
+    if facts.get("streak"):
+        s += f" They are on {facts['streak']}."
+    if facts["injured_starters"]:
+        s += " Injury report: " + ", ".join(f"{h['name']} ({h['position']}, {h['weeks_out']} week(s))" for h in facts["injured_starters"]) + "."
+    return f"Week {facts['week']}: {facts['team']} {facts['result']}", s
+
+
+def race_facts(save, ctx=None, previous=None):
+    if not _season_ok(save) or save.get("regular_done"):
+        return None
+    from Game import saturday
+    from Game.core import teams_info
+    rec = saturday._record_table(save)
+    if not rec or sum(sum(r) for r in rec.values()) < 32 * 6:
+        return None
+    info = teams_info().set_index("Team")["Conference"].to_dict()
+    conf_out = {}
+    for conf in ("AFC", "NFC"):
+        order = sorted((t for t in rec if info.get(t) == conf), key=lambda t: (-saturday._pct(rec[t]), t))
+        conf_out[conf] = {"in": [{"team": t, "record": saturday._fmt(rec[t])} for t in order[:7]], "bubble": [{"team": t, "record": saturday._fmt(rec[t])} for t in order[7:10]]}
+    mine = save.get("team")
+    facts = {"week": int(save.get("week", 0)), "year": int(save["year"]), "AFC": conf_out["AFC"], "NFC": conf_out["NFC"]}
+    for conf in conf_out.values():
+        for i, row in enumerate(conf["in"] + conf["bubble"]):
+            if row["team"] == mine:
+                facts["your_team"] = {"team": mine, "record": row["record"], "status": "in the playoff picture" if row in conf["in"] else "on the bubble"}
+    facts["_cite"] = [conf_out["AFC"]["in"][0]["team"], conf_out["NFC"]["in"][0]["team"]]
+    return facts
+
+
+def race_prompt(facts, previous):
+    from Game import news
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nWrite the playoff race column, about 250 words: a title on the first line (no hash or quotes), "
+            "the leaders of each conference, the teams on the bubble, and the user's team if it is in the file.")
+
+
+def race_template(facts, persona):
+    lines = []
+    for conf in ("AFC", "NFC"):
+        c = facts[conf]
+        lines.append(f"{conf}: " + ", ".join(f"{r['team']} ({r['record']})" for r in c["in"]) + ". Bubble: " + ", ".join(f"{r['team']} ({r['record']})" for r in c["bubble"]) + ".")
+    if facts.get("your_team"):
+        y = facts["your_team"]
+        lines.append(f"Your team, the {y['team']} ({y['record']}), is {y['status']}.")
+    return f"Playoff race after week {facts['week']}", "\n\n".join(lines)
+
+
+def press_facts(save, ctx=None, previous=None):
+    q = (ctx or {}).get("entry")
+    if not q or not _season_ok(save):
+        return None
+    return {"question": q["question"], "quote": q["quote"], "tone": q["tone"], "week": int(q["week"]), "team": save["team"]}
+
+
+def press_template(facts, persona):
+    return "", f"Press conference, week {facts['week']} — asked: “{facts['question']}” The {facts['team']} head coach: “{facts['quote']}”"
+
+
+def press_tag(facts):
+    return f"Press · {facts['team']}"
+
+
+def _never(facts, save_team=None):
+    return False
+
+
+SERIES.update({
+    "week_recap": {"label": "Week recap", "facts": week_recap_facts, "prompt": week_recap_prompt, "template": week_recap_template, "min_words": 80, "max_tokens": 700},
+    "playoff_race": {"label": "Playoff race", "facts": race_facts, "prompt": race_prompt, "template": race_template, "min_words": 100, "max_tokens": 900},
+    "press": {"label": "Press conference", "facts": press_facts, "prompt": lambda f, p: "", "template": press_template, "short": True, "min_words": 5, "max_tokens": 50,
+              "llm_if": _never, "tag": press_tag},
+})
+PERSONAS.update({"week_recap": JOURNALISTS, "playoff_race": [MARKET_WRITER] + JOURNALISTS[:1], "press": [COMMENTATOR]})

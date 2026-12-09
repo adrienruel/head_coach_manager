@@ -117,7 +117,7 @@ class WeekFlow(unittest.TestCase):
         from FootballEngine import adapter
         from Game import week_days
         v = week_days.view(self.save)
-        self.assertEqual([d["id"] for d in v["days"]], ["mon", "wed", "thu", "fri", "sun"])
+        self.assertEqual([d["id"] for d in v["days"]], ["mon", "wed", "thu", "fri", "sat", "sun"])
         self.assertEqual(v["day"], "mon")
         week_days.on_focus_set(self.save, v["game"], ["run_inside"], ["pass_rush"])          # lundi : coaches meeting
         week_days.advance(self.save)

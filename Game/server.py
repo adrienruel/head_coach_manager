@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
+from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
 from Game import deadline_day, engine, offseason_calendar
 
@@ -77,6 +77,7 @@ GET = {
     "/api/cut_advice": lambda s, q: cut_advice.advice(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
+    "/api/saturday": lambda s, q: saturday.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
@@ -278,6 +279,8 @@ POST = {
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
     "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
     "/api/week_advance": lambda s, b: week_days.advance(s),
+    "/api/press_answer": lambda s, b: saturday.answer(s, b["index"], b["choice"]),
+    "/api/team_speech": lambda s, b: saturday.give_speech(s, b["speech"]),
     "/api/week_skip": lambda s, b: week_days.skip_to_game(s),
     "/api/call_sheet_set": lambda s, b: week_days.set_sheet(s, b.get("sheet") or {}),
     "/api/meeting_focus": lambda s, b: gameweek.set_focus(s, b.get("offense", []), b.get("defense", [])),

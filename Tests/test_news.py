@@ -186,5 +186,26 @@ class DraftFeed(unittest.TestCase):
         self.assertEqual([c["id"] for c in feed], ["1"])
 
 
+class SeasonSeries(unittest.TestCase):
+    def test_week_recap_race_and_press_templates(self):
+        facts = {"week": 5, "team": "Patriots", "opponent": "Jets", "at_home": True, "points_for": 17, "points_against": 24, "result": "loss", "record": "1-4",
+                 "league_rank": 28, "streak": "3 losses in a row", "injured_starters": [{"name": "Mac Jones", "position": "QB", "weeks_out": 5}]}
+        title, body = NS.week_recap_template(facts, None)
+        self.assertIn("Jets", body)
+        self.assertIn("Mac Jones", body)
+        self.assertIn("1-4", body)
+        race = {"week": 11, "AFC": {"in": [{"team": "Chiefs", "record": "9-1"}], "bubble": [{"team": "Jets", "record": "5-5"}]},
+                "NFC": {"in": [{"team": "Eagles", "record": "8-2"}], "bubble": [{"team": "Bears", "record": "5-5"}]},
+                "your_team": {"team": "Jets", "record": "5-5", "status": "on the bubble"}}
+        title, body = NS.race_template(race, None)
+        self.assertIn("Chiefs", body)
+        self.assertIn("on the bubble", body)
+        title, body = NS.press_template({"question": "Why?", "quote": "Next man up.", "tone": "confident", "week": 5, "team": "Patriots"}, None)
+        self.assertIn("Next man up.", body)
+        for kind in ("week_recap", "playoff_race", "press"):
+            self.assertIn(kind, NS.SERIES)
+            self.assertTrue(NS.persona(kind, 0)["name"])
+
+
 if __name__ == "__main__":
     unittest.main()

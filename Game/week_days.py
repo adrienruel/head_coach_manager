@@ -4,6 +4,7 @@ Semaine de jeu jour par jour (saison régulière et playoffs) :
   Mercredi  entraînement : un focus en attaque et un en défense
   Jeudi     entraînement : idem
   Vendredi  entraînement : idem
+  Samedi    revue de la semaine, conférence de presse, réunion d'équipe (Game/saturday.py)
   Dimanche  match
 Les focus choisis s'accumulent (voir FootballEngine/gameplan.week_focus) ; chaque jour d'entraînement chargé augmente un peu le risque
 de blessure à l'entraînement de votre équipe. L'état (save["week_days"]) est lié au match à venir : il repart de lundi à chaque semaine.
@@ -12,9 +13,9 @@ from FootballEngine import adapter, callsheet, gameplan
 from Game import gameweek, modes
 from Game.core import write_save
 
-DAYS = ("mon", "wed", "thu", "fri", "sun")
-LABELS = {"mon": "Monday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday", "sun": "Sunday"}
-ROLES = {"mon": "Coaches meeting", "wed": "Practice", "thu": "Practice", "fri": "Practice", "sun": "Game"}
+DAYS = ("mon", "wed", "thu", "fri", "sat", "sun")
+LABELS = {"mon": "Monday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday", "sat": "Saturday", "sun": "Sunday"}
+ROLES = {"mon": "Coaches meeting", "wed": "Practice", "thu": "Practice", "fri": "Practice", "sat": "Recap, press & team meeting", "sun": "Game"}
 TRAINING_RISK_PER_DAY = 0.15       # sur le risque de blessure à l'entraînement, par jour avec un focus
 
 
@@ -64,7 +65,8 @@ def training_intensity(save):
     """Multiplicateur du risque de blessure à l'entraînement pour votre équipe (1,0 sans entraînement chargé)."""
     st = save.get("week_days") or {}
     days = sum(1 for d in st.get("training", {}).values() if d.get("offense") or d.get("defense"))
-    return 1.0 + TRAINING_RISK_PER_DAY * days
+    from Game import saturday
+    return (1.0 + TRAINING_RISK_PER_DAY * days) * saturday.rest_factor(save)
 
 
 def view(save):
