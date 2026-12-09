@@ -3,10 +3,8 @@ TODO
 
 À FAIRE (par priorité)
 ----------------------
-0. Mode Carrière (OC / DC, Game/oc_career.py) : jouable de bout en bout ; il reste :
-   - la préparation du côté du ballon que vous ne dirigez pas est faite par l'IA (focus recalculé à chaque fois) : à affiner ;
-   - Carrière + scénarios (non disponible) ;
-   - interface non ouverte dans un navigateur : création du coach (offensif / défensif), onglet Carrière, pré-saison, semaine de jeu, match en direct côté défense, licenciement.
+0. Mode Carrière (OC / DC, Game/oc_career.py) : terminé côté code ; il reste seulement à l'essayer à la main dans un navigateur (création du coach offensif / défensif, onglet
+   Carrière, pré-saison, semaine de jeu, match en direct côté défense, licenciement). Choix assumé : pas de scénarios en mode Carrière (leurs objectifs concurrencent ceux du coach).
 1. Équilibrage (health check) : EN PAUSE (l'utilisateur veut avancer sur les fonctionnalités). Run « health25t7 » (tous les changements de la section FAIT « Équilibrage des joueurs ») : insuffisant. Saison 25 : rookies 2,8 % des titulaires (cible 6),
    1-3 ans 23 % (cible 40), 4-6 ans 34 % (40), 7 ans et plus 40 % (15), UDFA 1,1 % (~11), 1ers tours titulaires à 3 ans 81-97 % (aucun flop), à 8 ans 53-75 %. À recaler :
    - parts de titulaires par expérience (starters_exp0 6 %, exp1_3 40 %, exp4_6 40 %, exp7p 15 % : cibles données par l'utilisateur) ; UDFA ~11 % des titulaires ; tours 3-7 ;
@@ -51,8 +49,15 @@ COMMANDES
   À lancer dans une COPIE du projet (les tests du serveur et des sauvegardes écrivent dans les fichiers du jeu).
 
 FAIT
+- Actualités (Game/news.py = moteur, Game/news_series.py = faits / prompts / gabarits par série, js/news.js, onglet Ligue > Actualités) : articles rédigés par un LLM local (Ollama,
+  gemma4 par défaut ; NEWS_LLM_MODEL), faits calculés par le code (publics uniquement), validation des noms et nombres, repli à gabarit, file d'attente en fil de fond.
+  Réglage du joueur dans l'onglet : IA locale / articles automatiques sans IA / désactivées (NEWS_MODE=off l'impose ; les tests et le health check l'imposent).
+  Séries : big board des prospects (début de saison puis toutes les 4 semaines), preview free agency, résumé de chaque semaine de free agency et bilan à la clôture, résumés Senior Bowl / Shrine Bowl / Combine / Pro Days, preview finale de la draft,
+  commentaire de chaque pick en direct (IA pour les 2 premiers tours et vos choix, gabarit ensuite), bilan de la draft. Tests/test_news.py.
+  À faire : vestiaire, course aux playoffs, bilans de mi-saison ; effets de jeu éventuels ; interviews / workouts (privés, non couverts) ; résumé des re-signatures (pas de journal des re-signatures IA) ; test dans le navigateur. Les commentaires en direct s'affichent aussi dans l'écran Draft.
 - Pré-saison (Game/preseason.py, js/preseason.js) : camp + 3 matchs, chaque étape révèle les rookies (+0,8 de connaissance), observation ciblée (3 pts du budget de scouting,
   rookies de l'effectif et agents libres non draftés, +1,0 permanent) ; lancer la saison termine les étapes restantes. Tests/test_preseason.py.
+- Carrière : objectif de victoires plafonné à 11 pour un coordinateur (COORDINATOR_MAX_WINS) ; saison DC complète vérifiée par script.
 - Séquelles durables de blessure visibles sur la fiche joueur.
 - Suite complète : 715 tests, 1 échec connu : Tests.test_engine_2d.PassSituation (test statistique du 3e essai, 0,34 contre 0,37 attendu ; données d'effectif rebasées, sans lien avec les derniers ajouts).
 ----
@@ -96,7 +101,7 @@ Match et semaine
 - Coachs : étape de licenciement avant le marché (seulement hors fin de contrat) et offres d'un autre club (coach de poste -> coordinateur, coordinateur -> head coach).
 
 Mode Carrière (Game/oc_career.py ; écran Carrière + création du coach dans le choix du mode)
-- Création d'un coach (nom, âge 30-48, poste offensif ou défensif, schéma, 24 points à répartir) placé coordinateur de l'équipe choisie ; l'IA tient le reste.
+- Création d'un coach (nom, âge 30-48, poste offensif ou défensif, schéma, 24 points à répartir, attributs de 40 à 70 (en baisser un redonne des points)) placé coordinateur de l'équipe choisie ; l'IA tient le reste.
 - Échelons et pouvoirs : OC ou DC (plan, composition, appels en match, développement de son côté du ballon) -> confirmé (staff de son côté, demandes au GM, lecture de l'autre côté)
   -> vedette (gestion de match, avis) -> head coach -> head coach + GM. Promotion interne : réputation ET 2 objectifs sur 3 ; offres d'autres clubs selon la réputation
   (coordinateur dans une meilleure équipe ; HC dès « confirmé » ; pleins pouvoirs après 2 saisons de HC) avec aperçu de l'effectif du club.

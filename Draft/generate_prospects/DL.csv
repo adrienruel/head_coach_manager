@@ -1,71 +1,71 @@
 ,name,awareness,speed,learning,size,durability,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,stamina,grade,type,age,exp,position,espn_grade
-0,LAURENT  Yves,C+,C-,C+,B-,B,C-,C-,B-,C+,C,D+,74.17021276595743,Anchor,20,0,DL,D
-1,POWELL  Daniel,C-,C,D+,D+,A,D+,B-,B,B-,D,C+,74.70212765957447,Pass Rusher,22,0,DL,D
-2,NUU  Aaron,F,D+,C,A,C,C-,D,D,D,C-,B,68.91489361702126,Run Stopper,22,0,DL,F
-3,SIMON  Hugo,C,F,B,A+,C-,B+,D-,C,C+,C-,A,75.46808510638299,Anchor,20,0,DL,D+
-4,FITZPATRICK  Luke,B-,D+,C-,C,D+,B+,B-,B-,B+,B-,B,79.89361702127658,Balanced,24,0,DL,B-
-5,CONTE  Robert,B,D,A,A,C+,C-,C-,C+,C,C,C,73.56382978723403,Run Stopper,23,0,DL,D-
-6,MERRITT  Evan,B,B,D,B+,C,A-,B,C+,B+,C-,B-,80.98936170212767,Anchor,23,0,DL,B-
-7,BROUSSARD  Jean,B,D-,C,C+,D,D+,B-,D,D+,B-,B-,71.31914893617021,Run Stopper,22,0,DL,F
-8,WASHINGTON  Jacob,C,D+,C-,B-,A-,B-,B,D+,B+,C,A+,78.75531914893617,Anchor,23,0,DL,C+
-9,MARCHAND  Etienne,D+,D+,B-,B,A-,B+,B,C+,B,C+,C-,80.42553191489361,Pass Rusher,22,0,DL,B-
-10,AUMUA  Nainoa,C+,D-,D-,A,C-,D+,C-,B-,B,B-,B+,76.80851063829786,Run Stopper,21,0,DL,C-
-11,OSEI  Peter,C-,F,A+,C-,D+,C-,C,D-,D+,B+,B+,67.8936170212766,Run Stopper,21,0,DL,F
-12,HINTON  Tavares,C-,D+,C,D,B,C+,D+,C-,A-,C+,C-,73.0531914893617,Run Stopper,24,0,DL,D-
-13,WINTER  Sander,D,C,C,D+,A-,C+,D-,B-,D,F,C-,66.59574468085106,Balanced,21,0,DL,F
-14,AHMED  Evan,D,D+,B-,B+,B,C-,D-,D+,A+,D-,B-,72.27659574468085,Anchor,23,0,DL,F
-15,BOS  Christian,D+,D,C,B,B,A,D+,D-,A-,D+,B+,73.72340425531915,Balanced,20,0,DL,D-
-16,FRANCIS  Beau,D-,D+,C,A-,B,A-,C-,C,C+,D,D,73.32978723404256,Balanced,20,0,DL,D-
-17,PEDERSEN  Gerald,D-,D+,D-,A,A,D+,C+,C-,B,D+,C+,73.85106382978724,Anchor,21,0,DL,D-
-18,GRESHAM  Lamont,D,C-,F,C-,A,B,C+,C,C,D,C+,72.32978723404256,Balanced,21,0,DL,F
-19,HOLMES  Elijah,B,C+,B,C,B+,D+,D+,D-,A,B-,A,76.13829787234042,Run Stopper,21,0,DL,C-
-20,PEOPLES  Colby,D,B+,D,B-,D+,B-,C,C,B,D,C-,72.31914893617022,Pass Rusher,24,0,DL,F
-21,BAPTISTE  Preston,D-,C,F,A,D,D,C,B,C-,B,A,75.7872340425532,Pass Rusher,21,0,DL,D+
-22,PADILLA  Brady,B-,D+,F,C,C-,D+,B-,B,A,C+,A,78.56382978723404,Pass Rusher,23,0,DL,C+
-23,THIGPEN  Kyle,C,B-,C+,B-,D+,D+,D-,D+,B,C,D+,69.85106382978722,Run Stopper,22,0,DL,F
-24,PELLEGRINO  Tony,B,C,C+,A,B+,C,C,B+,B-,B,A-,83.32978723404256,Pass Rusher,22,0,DL,B+
-25,PHELPS  Joshua,D,D+,B,B,D,C+,B-,B,B-,D+,C+,75.90425531914893,Balanced,20,0,DL,D+
-26,VARGAS  Austin,C,C,C+,B-,C-,D+,C,B+,D,D+,B-,73.40425531914893,Pass Rusher,23,0,DL,D-
-27,ALFORD  Walter,C,C-,C+,C,A,B+,C-,C+,C,D+,A-,75.2872340425532,Balanced,23,0,DL,D+
-28,MEJIA  Nicholas,C+,C-,C-,A,B-,C+,D,D-,B+,C+,A,74.79787234042553,Run Stopper,22,0,DL,D
-29,TRIPLETT  Michael,D+,C+,F,C-,A-,C-,C+,B-,A,C,C+,76.19148936170212,Run Stopper,20,0,DL,C-
-30,TAGOVAILOA  Dennis,C+,C+,F,D+,B,B+,C,C,B-,C+,B-,74.90425531914894,Pass Rusher,21,0,DL,D
-31,GAYLE  Luke,C+,C+,B-,A,C,C,D-,B-,C+,D+,C,74.53191489361701,Balanced,21,0,DL,D
-32,MEYER  Stefan,D+,C,C+,A-,C-,D+,B,B,B+,D+,C-,77.79787234042553,Anchor,24,0,DL,C
-33,MABRY  Nicholas,C,C-,F,A-,B,C,D-,D,A,F,C+,70.59574468085107,Balanced,21,0,DL,F
-34,WOFFORD  Spencer,D+,D-,A+,A-,B,B+,C+,C-,A,C-,B,77.10638297872342,Anchor,24,0,DL,C
-35,TURNER  Alexander,D-,B+,A,B-,A,B,B,B+,C-,C+,A-,78.70212765957447,Pass Rusher,22,0,DL,C+
-36,PINKNEY  Earl,C,D,B,D+,C,C+,C-,C+,B+,C+,B-,75.08510638297872,Run Stopper,20,0,DL,D+
-37,MUNOZ  Jonathan,D+,C,C,C,B-,C,B+,B,B-,C+,A-,79.68085106382979,Pass Rusher,22,0,DL,B-
-38,NKOSI  Grant,D,B-,D+,A,C+,D,B+,B-,C-,C-,A-,77.24468085106383,Pass Rusher,24,0,DL,C
-39,FASHOLA  Gabriel,B,C-,F,A+,A,D+,C,D,B,B-,D+,75.67021276595744,Balanced,23,0,DL,D+
-40,GAITHER  Maurice,C+,B+,D+,A-,D,B+,B,B+,C,D-,C+,77.85106382978724,Pass Rusher,21,0,DL,C
-41,LENOIR  Timothy,C+,D-,C,A-,C+,C+,D,D+,C+,D,C,70.75531914893617,Anchor,21,0,DL,F
-42,MORELLI  Matteo,F,B+,B-,A,D,D+,D,C-,C+,F,A,70.41489361702128,Balanced,20,0,DL,F
-43,JIMENEZ  Diego,C+,C+,C+,B,B-,B+,D-,D+,B+,B,A+,76.72340425531914,Balanced,23,0,DL,C-
-44,IYER  Griffin,F,D,C-,C-,A-,B,B-,C,C,C,A-,74.05319148936171,Run Stopper,22,0,DL,D
-45,TRAN  Bryce,D,C+,F,A+,C-,C+,D,D,A-,C+,C-,72.59574468085106,Anchor,24,0,DL,F
-46,JENNINGS  Jerry,C-,F,D,B-,B+,B,D+,D,D+,C,C+,69.24468085106383,Run Stopper,21,0,DL,F
-47,MILLS  Gabriel,B-,D-,B-,C,A-,A-,D-,C-,C-,B-,C-,72.56382978723404,Run Stopper,24,0,DL,F
-48,HINES  Patrick,C-,C,B-,C,D+,D,B,C+,C,D-,B-,72.61702127659574,Pass Rusher,22,0,DL,F
-49,QUINTERO  Marco,B,D,D-,D,B-,D+,C-,D-,D,C+,B-,66.81914893617021,Run Stopper,22,0,DL,F
-50,ERIKSEN  Grant,D-,D-,F,A+,C,B+,B,D+,A-,C-,B-,77.37234042553192,Balanced,22,0,DL,C
-51,WILSON  Gregory,B,C-,C,A-,A-,B-,B,C,C-,C+,D+,77.82978723404256,Balanced,22,0,DL,C
-52,FRENCH  Bryan,F,D+,D-,C,D+,A,D+,D+,B+,B-,A-,73.29787234042553,Run Stopper,20,0,DL,D-
-53,WIMBERLY  Dennis,F,C-,A+,C+,A-,C-,C-,C+,C,F,A,70.32978723404256,Pass Rusher,24,0,DL,F
-54,BETHEA  George,D+,D-,A+,B,A,B-,C,C,B-,D+,B,74.23404255319149,Anchor,21,0,DL,D
-55,HUFF  Nathan,D,C-,D+,B+,A-,C+,C,C,A-,D,C-,76.32978723404256,Pass Rusher,23,0,DL,C-
-56,YANCEY  Emmanuel,D-,C+,D-,A+,C,B-,D,D-,A+,B-,B,75.0,Anchor,20,0,DL,D+
-57,RAINEY  Jaden,D,B,D+,A+,A,B+,C+,D+,D,F,C+,72.72340425531915,Balanced,22,0,DL,F
-58,RIZZO  Ronald,F,C+,D+,B,D+,A-,B+,D,D,C+,B+,73.81914893617022,Balanced,21,0,DL,D-
-59,ANASTASIOU  Connor,C-,B-,C+,C-,D+,C-,D+,C,C,B,A-,72.8936170212766,Balanced,21,0,DL,F
-60,EASON  Xavier,C-,D,D-,B,D+,C-,C-,C-,B+,C,B-,71.85106382978724,Run Stopper,23,0,DL,F
-61,SOLIAI  Trevor,C,F,F,B+,D+,C-,B,D+,A+,C,A-,76.95744680851062,Run Stopper,24,0,DL,C-
-62,MARQUES  Drew,C-,F,C-,B+,C-,C-,B,D,B+,F,B,72.81914893617021,Balanced,24,0,DL,F
-63,MUNOZ  Randy,F,D+,D,A+,D+,C,C+,D,B+,C+,B-,75.18085106382979,Balanced,24,0,DL,D+
-64,SHELTON  Jack,D+,C+,D,C+,B,C,C,C-,A-,D,C,73.29787234042554,Balanced,24,0,DL,D-
-65,MCCLAIN  Devin,D+,C,C+,C-,B,B+,C,B,D+,C+,D+,74.63829787234043,Pass Rusher,23,0,DL,D
-66,MARCHETTI  Salvatore,C-,D+,D-,A+,B-,C-,D+,D+,A-,C,B,74.77659574468085,Anchor,22,0,DL,D
-67,BURKS  Colton,C-,F,D,B+,B,B+,D+,B-,A-,C-,A,78.24468085106383,Anchor,23,0,DL,C+
-68,ROBINSON  Evan,D+,C+,C+,C-,B,B+,C,B+,B,C-,A-,78.19148936170211,Pass Rusher,22,0,DL,C+
-69,HANKINS  Ethan,C,C,C-,B+,B,C+,D-,D,D,C-,A-,68.98936170212767,Balanced,24,0,DL,F
+0,JACKSON  Levi,C-,C,D-,B+,B,A-,D-,C+,B-,C-,D,73.32978723404256,Run Stopper,24,0,DL,D-
+1,CHAMBERS  Dane,F,B,D-,C-,B+,C,C-,B,B,F,A,73.14893617021276,Balanced,22,0,DL,D-
+2,FAKATOU  Patrick,C-,B,D-,A-,D,C+,B-,D+,B,C,B+,75.75531914893617,Run Stopper,21,0,DL,D+
+3,ARCENEAUX  Jean,D-,C-,D+,B,B-,B,B-,C+,A-,D-,B-,77.06382978723404,Anchor,21,0,DL,C
+4,PAPADOPOULOS  Chase,D,B-,C,C-,B,B+,B-,B,C,C,A+,77.55319148936171,Run Stopper,24,0,DL,C
+5,ERIKSEN  Walter,B-,B,D,A,B+,C,C+,C+,C-,C-,B-,76.7127659574468,Pass Rusher,22,0,DL,C-
+6,BUCHANAN  Lawrence,B-,C-,F,D+,D+,A-,C,C-,C+,F,D+,68.60638297872342,Pass Rusher,21,0,DL,F
+7,SULLIVAN  Nathan,D+,D-,D,C+,A,C+,B-,B+,B,D+,D+,75.98936170212765,Balanced,21,0,DL,D+
+8,LARSON  Carter,C+,C,B-,A,B+,B-,B+,B,B-,D+,C,81.61702127659574,Pass Rusher,22,0,DL,B
+9,RUSSELL  Evan,B-,C,C+,B,C+,C-,B-,C+,D,B-,C,75.42553191489361,Pass Rusher,23,0,DL,D+
+10,JUNG  Jonas,F,B+,F,C-,B-,C+,C,B-,C+,F,D,68.75531914893617,Pass Rusher,23,0,DL,F
+11,HEALY  Craig,B-,F,F,A,A-,D+,C+,C-,C+,D+,B+,73.64893617021276,Anchor,23,0,DL,D-
+12,MABRY  Daniel,F,B-,C,B-,B+,B,D-,C,B,C+,C-,72.61702127659575,Balanced,24,0,DL,F
+13,MAGNUSSON  Mark,B-,C,F,A,C-,B-,D-,C+,C+,D+,D+,72.24468085106383,Anchor,24,0,DL,F
+14,RAY  Roger,D+,C+,D,A,C-,B+,C,C-,B+,D-,A-,75.46808510638297,Anchor,21,0,DL,D+
+15,MASSEY  Mark,C-,B,D-,C-,D+,C+,B,B-,C+,D+,A-,75.04255319148936,Pass Rusher,21,0,DL,D+
+16,LEWIS  Cody,F,B-,A,C+,A,C+,C+,D,B-,B+,A-,74.99999999999999,Run Stopper,20,0,DL,D
+17,WHITE  Clayton,D+,C-,D,B+,A,D+,D-,B,B,C,C,74.06382978723404,Run Stopper,20,0,DL,D
+18,DEJONG  Harold,C,C,C,D+,B,B+,D,B+,B-,C,B,75.24468085106383,Balanced,22,0,DL,D+
+19,DAY  David,D,D-,D+,A+,A,D+,D,D,B+,C+,C-,72.7872340425532,Anchor,21,0,DL,F
+20,MONTGOMERY  Mark,C-,C,B,B,D,D,D+,B,C,B,D+,74.88297872340425,Run Stopper,24,0,DL,D
+21,MAKUA  Colton,C+,C,C,A+,C-,D+,B-,C+,B+,D-,A-,78.04255319148936,Anchor,21,0,DL,C+
+22,GARNER  Jeremy,D+,C-,B-,C+,B+,C-,C+,C,C+,C,B+,75.41489361702128,Run Stopper,24,0,DL,D+
+23,EDWARDS  Joe,B,C-,D+,A-,C,A-,D+,B,A-,D,B+,78.5,Anchor,20,0,DL,C+
+24,GOLSTON  Isaiah,F,F,D-,C-,C,B-,C+,C,C,D+,C-,69.31914893617022,Balanced,23,0,DL,F
+25,TAYLOR  Garrett,C+,D,A+,A-,D,C+,D,D,C+,C-,A-,69.36170212765958,Anchor,24,0,DL,F
+26,MAGGIO  Wesley,B,C,C-,A-,B,A-,D-,D-,C,C-,D,70.26595744680851,Balanced,23,0,DL,F
+27,KUEHN  Sebastian,F,F,D-,B+,A-,C+,D-,B+,C+,C-,B-,72.80851063829788,Balanced,23,0,DL,F
+28,CHATMAN  DeMarco,C+,D+,C+,B-,B-,B+,B-,B+,B-,D-,C,77.76595744680851,Pass Rusher,22,0,DL,C
+29,HART  Carl,C-,B,D,A-,C,A-,C+,C,B-,D,A,76.90425531914893,Anchor,22,0,DL,C-
+30,YATES  Carl,B,C-,C,A,B,B,C-,D-,C-,B-,A-,75.70212765957447,Run Stopper,22,0,DL,D+
+31,KRAUSE  Douglas,C-,C-,C,A,C,B+,D-,D+,B-,B,C+,74.6063829787234,Anchor,23,0,DL,D
+32,DOYLE  Philip,D,C-,B,A,C-,B,C-,D+,B,D+,C+,74.41489361702126,Anchor,22,0,DL,D
+33,REID  Jason,C,B,B,D+,A,B-,D-,B,C,C-,D+,72.54255319148936,Balanced,22,0,DL,F
+34,STOJANOVIC  Oleg,F,C,C,B,A-,C+,C,B-,B+,B-,A+,80.0531914893617,Anchor,22,0,DL,B-
+35,FOREMAN  Octavius,C-,C,C+,B+,D+,C-,C-,C+,C+,B,D,74.41489361702128,Run Stopper,23,0,DL,D
+36,HOLLIS  Elijah,D-,D+,F,B-,C,B-,C+,C,B,C+,B+,75.81914893617022,Pass Rusher,23,0,DL,D+
+37,BERNARDI  Anthony,C-,C,B-,A-,C-,D,D,B,B,B,A-,77.73404255319149,Anchor,24,0,DL,C
+38,JOHNSON  Reggie,C+,D+,D-,A,B-,B+,D-,C+,D+,B,B,75.1063829787234,Run Stopper,21,0,DL,D+
+39,RASHAD  Tyrese,D-,D+,F,C+,C+,B-,D-,D,C-,D-,B+,65.88297872340425,Balanced,20,0,DL,F
+40,WHITE  Logan,B,C,C,B,C,C+,C,C+,B,C,C-,76.87234042553192,Anchor,23,0,DL,C-
+41,RICCI  Cameron,B-,D,D+,C+,A-,A,D+,C+,A,B-,B+,79.93617021276594,Run Stopper,23,0,DL,B-
+42,BURRELL  Warren,D+,D-,D-,B,B-,C-,B-,D-,B,D+,B+,72.72340425531914,Anchor,20,0,DL,F
+43,BLAIR  Michael,D-,C,B-,A,B,B,D-,B-,C-,B+,C+,76.8723404255319,Run Stopper,20,0,DL,C-
+44,BRANDT  Henk,D-,F,D+,A,A,C-,B,D-,B+,B-,C+,76.92553191489361,Anchor,20,0,DL,C-
+45,VO  Jack,C-,B,B-,A,A-,A-,C,B-,A-,D+,C-,81.44680851063829,Balanced,20,0,DL,B
+46,PETTERSEN  Wyatt,B,C+,B-,A-,D,D,C+,D,B,D+,D+,73.08510638297872,Balanced,23,0,DL,D-
+47,HOLT  James,D+,C-,C+,B+,B-,D+,C-,C+,B,F,B+,73.01063829787235,Anchor,22,0,DL,D-
+48,COBB  Jeffrey,B-,C+,B,A-,C-,C,C+,B+,C+,C,C-,78.54255319148936,Pass Rusher,20,0,DL,C+
+49,GUZMAN  Bryan,F,C-,D-,A,B,A-,B+,B,B-,C-,A,81.35106382978724,Pass Rusher,21,0,DL,B
+50,BERGER  Russell,C,C-,D-,C-,C,B,D,C+,A,C-,B+,74.0212765957447,Run Stopper,23,0,DL,D
+51,GAITHER  Jabari,C-,B,F,A,A-,D+,D-,D+,B-,C+,C,71.54255319148936,Anchor,23,0,DL,F
+52,GUERRA  Bryce,C-,C,B-,B-,B,B+,D+,D+,B+,B,A-,77.25531914893618,Anchor,23,0,DL,C
+53,HARGROVE  Jarvis,D+,D,F,B+,A-,B+,D-,D,C,B-,B,71.85106382978722,Run Stopper,24,0,DL,F
+54,MOURA  Wayne,D,D+,B,B+,D,C,D,D+,A+,C,D+,73.2127659574468,Balanced,22,0,DL,D-
+55,NEUMANN  Moritz,D+,B-,A,C-,D+,A-,B,C+,C,F,C+,71.9468085106383,Pass Rusher,20,0,DL,F
+56,MATHIEU  Terry,C+,D+,C,B,B-,A-,B,C+,A,B-,D,81.89361702127658,Pass Rusher,24,0,DL,B
+57,BISHOP  Andrew,D,C+,D-,A,A-,B-,D-,B,A,C,C-,78.26595744680851,Run Stopper,22,0,DL,C+
+58,SMITH  Jason,D,C,D-,B-,B-,C-,C+,D+,B+,D,A-,72.90425531914893,Anchor,23,0,DL,F
+59,MATTHEWS  Cody,C-,B-,B-,C,A-,C,B-,C+,C+,C,C,76.46808510638297,Pass Rusher,20,0,DL,C-
+60,HICKS  Elijah,F,C,A+,A,C+,C+,C-,C+,A-,B-,D,76.13829787234042,Anchor,21,0,DL,C-
+61,FRIEDRICH  Dirk,C+,D+,D+,A-,C-,C-,B,B+,C-,B-,D+,78.08510638297872,Pass Rusher,22,0,DL,C+
+62,PURNELL  Booker,F,D+,C+,A,D+,A-,B-,C+,C+,C,B+,78.72340425531914,Run Stopper,21,0,DL,C+
+63,HUNT  Garrett,C+,C+,F,A,D,D+,B+,C+,B-,B,B-,79.52127659574468,Balanced,21,0,DL,B-
+64,HAYES  David,D-,F,F,B,C-,C,D,B+,B+,C-,C+,73.93617021276597,Balanced,22,0,DL,D-
+65,FIFITA  Haloti,B,C+,F,B+,C,D+,C-,B,B+,D+,C+,76.0,Balanced,24,0,DL,C-
+66,AUSTIN  Jaxon,F,D-,D+,B+,A,A,C+,B,B-,B-,B,79.54255319148935,Run Stopper,24,0,DL,B-
+67,ABRUZZO  Bradley,D-,C,C,B-,C,D+,C,C,B,C+,D+,73.40425531914893,Pass Rusher,23,0,DL,D-
+68,MAY  Beau,C-,C+,A+,C+,B+,D,C,C+,D+,C,B,71.04255319148936,Pass Rusher,24,0,DL,F
+69,RHODES  Roderick,F,D,B-,B-,C+,B+,C,D+,B-,C,B,74.22340425531914,Anchor,23,0,DL,D

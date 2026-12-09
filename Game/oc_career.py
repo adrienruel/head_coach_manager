@@ -67,6 +67,7 @@ LEVELS = [
 ]
 LEVEL_INDEX = {lv["id"]: i for i, lv in enumerate(LEVELS)}
 START_REPUTATION = 30.0
+COORDINATOR_MAX_WINS = 11.0           # objectif de victoires plafonné pour un coordinateur
 OBJECTIVES_NEEDED = 2                 # objectifs remplis (sur 3) pour monter d'un échelon
 OFFER_MIN_REPUTATION = {"OC": 45.0, "HC": 60.0, "HCGM": 85.0}
 HC_OFFER_LEVELS = ("oc2", "oc3", "dc2", "dc3")
@@ -75,7 +76,7 @@ REPUTATION_CENTER = 40.0
 STAGE_REPUTATION = {"Non qualifié": 0, "Éliminé au Wild Card": 1.5, "Éliminé en Divisional": 3, "Éliminé en finale de conférence": 4.5,
                     "Finaliste du Super Bowl": 6, "Champion": 10}
 CHARACTER_POINTS = 24                 # points à répartir à la création
-CHARACTER_BASE, CHARACTER_MAX = 52, 70
+CHARACTER_BASE, CHARACTER_MAX, CHARACTER_MIN = 52, 70, 40      # on peut descendre un attribut jusqu'à CHARACTER_MIN pour récupérer des points
 CHARACTER_AGE = (30, 48)
 
 
@@ -98,11 +99,11 @@ def new_character(name, age, scheme, boosts=None, rng=None, side="offense"):
     if scheme not in schemes:
         raise ValueError("Schéma inconnu.")
     boosts = {a: int(v) for a, v in (boosts or {}).items() if int(v)}
-    if any(a not in M.ATTRS or v < 0 for a, v in boosts.items()):
+    if any(a not in M.ATTRS or CHARACTER_BASE + v < CHARACTER_MIN or CHARACTER_BASE + v > CHARACTER_MAX for a, v in boosts.items()):
         raise ValueError("Répartition de points invalide.")
     if sum(boosts.values()) > CHARACTER_POINTS:
         raise ValueError(f"Vous disposez de {CHARACTER_POINTS} points au maximum.")
-    attrs = {a: int(min(CHARACTER_MAX, CHARACTER_BASE + boosts.get(a, 0))) for a in M.ATTRS}
+    attrs = {a: int(min(CHARACTER_MAX, max(CHARACTER_MIN, CHARACTER_BASE + boosts.get(a, 0)))) for a in M.ATTRS}
     coach = {"name": name, "age": age, "position": "QB" if side == "offense" else "LB", "secondary position": "", "scheme": scheme, **attrs}
     coach.update(M.potentials_for(coach, age, rng))
     centers = dict(M.NEUTRAL)
@@ -261,6 +262,8 @@ def offense_stats(year, team, side="offense"):
 
 def make_objectives(st, expected_wins, league_ppg=None):
     """3 objectifs de la saison : rang d'attaque (ou de défense), victoires, progression des points marqués (ou baisse des points encaissés)."""
+    if LEVELS[LEVEL_INDEX[st.get("level", "oc1")]]["role"] in ("OC", "DC"):
+        expected_wins = min(float(expected_wins), COORDINATOR_MAX_WINS)         # un coordinateur ne répond pas de tout le bilan de l'équipe
     last_rank = st.get("last_rank")
     target_rank = int(np.clip((last_rank if last_rank else 20) - 3, 3, 24))
     last_ppg = st.get("last_ppg") or league_ppg or 22.0

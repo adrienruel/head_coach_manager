@@ -77,7 +77,7 @@ const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach",career:"Carrière"
 let CAREER=null;                       // mode Carrière : niveau, pouvoirs, réputation (/api/career)
 function tabsFor(ph){
   if(ph==="setup")return["setup"];
-  const all=["roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","season","scouting","stats","teams"];
+  const all=["roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","season","scouting","news","stats","teams"];
   if(ph==="preseason")all.unshift("preseason");
   return modeOf()==="career"?["career",...all]:all;
 }
@@ -101,8 +101,8 @@ function careerReadonly(t){
 const roMessage=t=>modeOf()==="career"?careerReadonly(t):(((READONLY[modeOf()]||{})[t])||"");
 function defaultTab(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"preseason",season:"season",season_done:"season"}[ph]||"roster"}
 /* menu latéral : les 10 écrans regroupés en 4 rubriques ; la rubrique de la phase en cours est signalée */
-const NAV_GROUPS=[["Équipe","🏈",["career","roster","depth","locker","staff"]],["Marché","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook"]],["Semaine","📅",["preseason","season","scouting"]],["Ligue","🏆",["stats","teams"]]];
-const NAV_ICON={preseason:"🏕️",career:"🧭",roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",prospects:"🔍"};
+const NAV_GROUPS=[["Équipe","🏈",["career","roster","depth","locker","staff"]],["Marché","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook"]],["Semaine","📅",["preseason","season","scouting"]],["Ligue","🏆",["news","stats","teams"]]];
+const NAV_ICON={news:"📰",preseason:"🏕️",career:"🧭",roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",prospects:"🔍"};
 const NAV_BADGE={};
 function renderNav(){
   const tabs=tabsFor(S.phase), nav=$("#nav");
@@ -112,7 +112,7 @@ function renderNav(){
   nav.innerHTML=NAV_GROUPS.map(([g,ic,ts])=>`<div class="ng"><div class="ngt">${ic} ${g}</div>`+ts.filter(t=>tabs.includes(t)).map(t=>
     `<button data-tab="${t}" class="${t===tab?"on":""}" onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Étape en cours"></i>':""}</button>`).join("")+`</div>`).join("")+`<div class="ng foot"><button onclick="goHome()" title="Retour à l'accueil pour recommencer une partie"><span class="ni">⌂</span>Accueil</button><button onclick="showPresets()"><span class="ni">💾</span>Sauvegardes</button></div>`;
 }
-const TABNAME={preseason:"Pré-saison",career:"Carrière",setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",locker:"Team Chemistry",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison",scouting:"Scouting",stats:"Stats",teams:"Équipes",playbook:"Mon playbook",prospects:"Prospects"};
+const TABNAME={news:"Actualités",preseason:"Pré-saison",career:"Carrière",setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",locker:"Team Chemistry",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison",scouting:"Scouting",stats:"Stats",teams:"Équipes",playbook:"Mon playbook",prospects:"Prospects"};
 
 /* couleurs de l'équipe : l'accent de l'interface prend la couleur de l'équipe (éclaircie si elle est trop sombre pour le thème) */
 function teamAccent(colors){
@@ -150,7 +150,7 @@ function render2(){
   $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
   main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Lecture seule — "+msg:"";
-  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,prospects:vProspects,career:vCareer,preseason:vPreseason}[tab])();
+  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,prospects:vProspects,career:vCareer,preseason:vPreseason,news:vNews}[tab])();
 }
 
 /* ---------- besoins de l'équipe ---------- */

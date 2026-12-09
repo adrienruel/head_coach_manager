@@ -337,6 +337,9 @@ def export_state(directory, last_year=None):
 DEFAULT_SEASONS = 25
 
 
+os.environ.setdefault("NEWS_MODE", "off")          # pas d'actualités ni d'appel à un LLM pendant les simulations de santé de la ligue
+
+
 def run(first_year, seasons, progress=print, export_after=None, export_dir=None):
     """
     Simule `seasons` saisons (sans interface) et mesure chacune ; retourne l'historique.

@@ -91,13 +91,14 @@ async function goHome(){
 const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{}};
 const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Multiple (Hybrid)"];
 function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
-const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70;
+const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
 const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
 const CHAR_ATTRS={play_calling:"Appel des jeux",gameplanning:"Plan de match",player_developpement:"Développement",teaching:"Pédagogie",team_chemistry:"Cohésion",discipline:"Discipline"};
 const charLeft=()=>CHAR_POINTS-Object.values(CHAR.boosts).reduce((a,b)=>a+b,0);
 function charBoost(a,d){
-  const cur=CHAR.boosts[a]||0, v=Math.max(0,Math.min(CHAR_MAX-CHAR_BASE,cur+d));
-  if(d>0&&charLeft()<d)return;
+  const cur=CHAR.boosts[a]||0;
+  if(d>0)d=Math.min(d,charLeft());                                  // « +5 » avec moins de 5 points restants : on met ce qui reste
+  const v=Math.max(CHAR_MIN-CHAR_BASE,Math.min(CHAR_MAX-CHAR_BASE,cur+d));
   CHAR.boosts[a]=v;vSetup();
 }
 function charCard(){
@@ -106,8 +107,8 @@ function charCard(){
     <label>Âge <input type="number" min="30" max="48" value="${CHAR.age}" style="width:70px" oninput="CHAR.age=+this.value"></label>
     <label>Poste <select onchange="charSide(this.value)"><option value="offense" ${CHAR.side==="offense"?"selected":""}>Coordinateur offensif</option><option value="defense" ${CHAR.side==="defense"?"selected":""}>Coordinateur défensif</option></select></label>
     <label>Schéma ${CHAR.side==="offense"?"offensif":"défensif"} <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
-    <p class="muted">Vous débutez coordinateur ${CHAR.side==="offense"?"offensif":"défensif"} d'une équipe de votre choix. Répartissez ${CHAR_POINTS} points (${charLeft()} restants) ; les attributs progressent ensuite avec les saisons.</p>
-    <table class="scores">${Object.entries(CHAR_ATTRS).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(CHAR.boosts[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-1)">−</button> <button class="btn" onclick="charBoost('${a}',1)">+</button> <button class="btn" onclick="charBoost('${a}',5)">+5</button></td></tr>`).join("")}</table></div>`;
+    <p class="muted">Vous débutez coordinateur ${CHAR.side==="offense"?"offensif":"défensif"} d'une équipe de votre choix. Répartissez ${CHAR_POINTS} points (${charLeft()} restants) ; baisser un attribut jusqu'à ${CHAR_MIN} redonne des points ; les attributs progressent ensuite avec les saisons.</p>
+    <table class="scores">${Object.entries(CHAR_ATTRS).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(CHAR.boosts[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-5)">−5</button> <button class="btn" onclick="charBoost('${a}',-1)">−</button> <button class="btn" onclick="charBoost('${a}',1)">+</button> <button class="btn" onclick="charBoost('${a}',5)">+5</button></td></tr>`).join("")}</table></div>`;
 }
 async function newGame(team){
   if(MODE==="career"&&!CHAR.name.trim()){toast("Donnez un nom à votre coach (étape précédente).",true);return}

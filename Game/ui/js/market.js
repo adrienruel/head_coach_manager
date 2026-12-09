@@ -109,7 +109,7 @@ function startDraftTimer(){
     try{const d=await api("/api/draft?tick=1");applyDraft(d)}catch(e){stopDraftTimer();toast(e.message,true)}
   },1000);
 }
-const draftSignature=d=>JSON.stringify([d.made,d.my_next_picks&&d.my_next_picks[0],d.current_pick&&d.current_pick.team,!!d.offer,d.proposal&&d.proposal.selection,(d.trades||[]).length,d.finished,draftRunning]);
+const draftSignature=d=>JSON.stringify([d.made,d.my_next_picks&&d.my_next_picks[0],d.current_pick&&d.current_pick.team,!!d.offer,d.proposal&&d.proposal.selection,(d.trades||[]).length,d.finished,draftRunning,(d.commentary||[]).length&&d.commentary[0].id]);
 function applyDraft(d){
   draftData=d;
   if(draftSignature(d)!==draftSig){draftSig=draftSignature(d);renderDraft(d)}
@@ -187,8 +187,12 @@ function renderDraft(d){
     <table class="scores">${d.recent.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.team)}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune</td></tr>`}</table></div>
     <div class="card"><h2>Échanges</h2><table class="scores">${(d.trades||[]).map(t=>`<tr><td>#${t.pick}</td><td>${esc(t.seller)} → ${esc(t.buyer)}</td><td class="muted">${t.received.map(esc).join(", ")}</td></tr>`).join("")||`<tr><td class="muted">Aucun pour l'instant</td></tr>`}</table></div>
     <div class="card"><h2>Vos sélections</h2><table class="scores">${d.my_picks.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune pour l'instant</td></tr>`}</table></div></div>`;
-  const subs=[...(boardH?[["board","📋 Tableau"]]:[]),...(mockH?[["mock","📰 Mock ESPN"]]:[]),["log","🧾 Sélections & échanges"]];
-  html+=subNav("draft",subs)+(boardH?`<div class="sub" data-sub="board">${boardH}</div>`:"")+(mockH?`<div class="sub" data-sub="mock">${mockH}</div>`:"")+`<div class="sub" data-sub="log">${actH}</div>`;
+  const com=d.commentary||[];
+  const comLine=c=>`<div style="margin:7px 0">${c.tag?`<span class="chip">${esc(c.tag)}</span> `:""}${esc(c.body)}${c.source==="llm"?' <span class="muted" style="font-size:11px">· IA</span>':""}</div>`;
+  const comH=com.length?`<div class="card"><h2 style="margin:0 0 6px">🎙️ Commentaires en direct</h2>${com.map(comLine).join("")}</div>`:"";
+  if(com.length&&live)html+=`<div class="card" style="border-left:3px solid var(--accent)"><b>🎙️ En direct</b> ${com.slice(0,2).map(comLine).join("")}<div class="muted" style="font-size:12px"><a onclick="setSub('draft','talk')" style="cursor:pointer">Tous les commentaires</a> · réglage dans l'onglet Actualités</div></div>`;
+  const subs=[...(boardH?[["board","📋 Tableau"]]:[]),...(mockH?[["mock","📰 Mock ESPN"]]:[]),["log","🧾 Sélections & échanges"],...(comH?[["talk","🎙️ Commentaires"]]:[])];
+  html+=subNav("draft",subs)+(comH?`<div class="sub" data-sub="talk">${comH}</div>`:"")+(boardH?`<div class="sub" data-sub="board">${boardH}</div>`:"")+(mockH?`<div class="sub" data-sub="mock">${mockH}</div>`:"")+`<div class="sub" data-sub="log">${actH}</div>`;
   $("#main").innerHTML=html;
   setSub("draft",SUBS.draft||subs[0][0]);
 }

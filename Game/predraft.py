@@ -204,4 +204,6 @@ def next_stage(save):
     draftboard.refresh_team(save["team"])
     from Game import prospect_view
     prospect_view.record_reveals(save)
+    from Game import news
+    news.on_predraft_stage(save, event["id"])              # actualités : résumé de l'étape (Senior Bowl, Shrine Bowl, Combine, Pro Days)
     return view(save)

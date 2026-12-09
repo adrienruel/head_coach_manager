@@ -233,6 +233,8 @@ def finish_resign(save):
     save["phase"] = "free_agency"
     _fa_init(save)
     write_save(save)
+    from Game import news
+    news.on_free_agency_start(save)                              # actualités : preview de la free agency
 
 
 def _fa_init(save):
@@ -530,6 +532,8 @@ def advance_fa_week(save):
     fa["bids"] = {}
     fa["week"] = week + 1
     fa["over"] = fa["week"] > fa["weeks"]
+    from Game import news
+    news.on_fa_week(save, fa["last"], fa["weeks"], fa["over"])       # actualités : résumé de la semaine (puis bilan à la clôture)
     write_save(save)
     return fa["last"]
 

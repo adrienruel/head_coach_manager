@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,HAMMOND  Bryan,C+,D,C+,,,,,,69.41176470588235,Balanced,22,0,P,F
-1,RODRIGUEZ  Joaquin,C+,D+,D+,,,,,,65.17647058823529,Placement Kicker,23,0,P,F
-2,DOMINGUEZ  Cody,B-,B-,C,,,,,,78.05882352941177,Balanced,20,0,P,C+
-3,ZHENG  Johnny,B-,D,B,,,,,,74.35294117647058,Balanced,24,0,P,D
-4,TURNER  Samuel,C+,B-,B,,,,,,81.70588235294119,Balanced,20,0,P,B
-5,FISCHER  Wilhelm,B-,D,B+,,,,,,75.76470588235294,Balanced,23,0,P,D+
-6,NOWAK  Robert,D+,D,B,,,,,,72.52941176470588,Balanced,20,0,P,F
-7,CARDENAS  Frank,B-,C-,D,,,,,,66.0,Balanced,24,0,P,F
-8,BURNS  Mark,C-,D,C-,,,,,,64.64705882352942,Placement Kicker,22,0,P,F
-9,BURKE  Ryan,F,C,C+,,,,,,73.52941176470588,Balanced,21,0,P,D-
+0,HAIRSTON  Keshawn,C+,D,B-,,,,,,69.88235294117646,Placement Kicker,21,0,P,F
+1,BURRELL  Tyquan,C-,C,B-,,,,,,76.05882352941177,Balanced,23,0,P,C-
+2,OLSON  Eugene,D+,D+,C,,,,,,69.70588235294117,Placement Kicker,24,0,P,F
+3,BYRNE  Jason,D+,D+,D+,,,,,,65.35294117647058,Placement Kicker,22,0,P,F
+4,POTTER  Landon,B-,D,C+,,,,,,69.11764705882354,Big Foot Punter,23,0,P,F
+5,SHARPER  Chase,D+,C,B-,,,,,,76.29411764705881,Big Foot Punter,23,0,P,C-
+6,BENEDETTI  Edward,D,C+,B+,,,,,,79.8235294117647,Big Foot Punter,22,0,P,B-
+7,KLEIN  Joost,C,D,B+,,,,,,75.41176470588235,Big Foot Punter,21,0,P,D+
+8,GEORGE  Tyler,F,C-,B-,,,,,,73.1764705882353,Big Foot Punter,24,0,P,D-
+9,CHATMAN  Dwayne,C+,C-,C-,,,,,,69.35294117647058,Balanced,24,0,P,F

@@ -37,6 +37,8 @@ def prepare_draft(save, progress):
     save["phase"] = "draft"
     write_save(save)
     _draft_day_player_trades(save)
+    from Game import news
+    news.on_draft_open(save)                                   # actualités : preview finale de la draft
 
 
 DRAFT_PLAYER_TRADES = (0, 4)          # [min, max[ d'échanges joueur contre picks conclus avant la draft (~5 % des ~25 échanges de la journée, le reste = picks seuls)
@@ -98,6 +100,8 @@ def draft_state(save, limit=600, tick_seconds=None):
            "total_picks": len(ds.order), "made": ds.current, "offer": save["draft"].get("offer"),
            "proposal": prop, "trades": save["draft"].get("trades", [])[::-1][:15], "clock": _clock_info(ds),
            "speed": save["draft"].get("speed", 3.0), "initial": bool(save["draft"].get("initial")), "no_trades": bool(save["draft"].get("no_trades"))}
+    from Game import news
+    out["commentary"] = news.draft_feed(save)                # commentaires en direct (rédigés en tâche de fond)
     done = {p["pick"]: p for p in ds.picks}
     out["mock"] = [{**m, "mine": m["team"] == save["team"], "actual": ({"name": done[m["pick"]]["name"], "player_id": done[m["pick"]]["player_id"],
                                                                          "team": done[m["pick"]]["team"], "hit": done[m["pick"]]["player_id"] == m["player_id"]}
@@ -245,6 +249,8 @@ def finish_draft(save, progress):
         if not save.get("team"):
             progress("Agents libres non draftés...")
             udfa.finish(save)
-    from Game import trade_api
+    from Game import trade_api, news
     trade_api.ai_trade_round(save, max_trades=3)           # échanges entre équipes IA après la draft
+    if not save["draft"].get("initial"):
+        news.on_draft_finished(save)                       # actualités : bilan de la draft
     write_save(save)

@@ -207,6 +207,18 @@ class Offers(unittest.TestCase):
             self.assertIsNone(C.club_summary("Nobody"))
 
 
+class CharacterPoints(unittest.TestCase):
+    def test_lowering_an_attribute_refunds_points(self):
+        low = -(C.CHARACTER_BASE - C.CHARACTER_MIN)
+        ch = C.new_character("A B", 40, "West Coast", {"play_calling": 18, "teaching": 18, "discipline": low})        # 18 + 18 - 12 = 24 points
+        self.assertEqual(ch["discipline"], C.CHARACTER_MIN)
+        self.assertEqual(ch["teaching"], C.CHARACTER_MAX)
+        with self.assertRaises(ValueError):                                      # plus de points que le total, même avec une baisse
+            C.new_character("A B", 40, "West Coast", {"play_calling": 18, "teaching": 18, "gameplanning": 18, "discipline": low})
+        with self.assertRaises(ValueError):                                      # sous le plancher
+            C.new_character("A B", 40, "West Coast", {"discipline": low - 1})
+
+
 class DefensiveCoordinator(unittest.TestCase):
     def dc_save(self, level="dc1", rep=30.0):
         st = C.new_state("X", "Bears", 2026, "defense")

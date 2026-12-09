@@ -1,51 +1,51 @@
 ,name,awareness,speed,learning,size,durability,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,stamina,man_coverage,zone_coverage,catching,grade,type,age,exp,position,espn_grade
-0,MAZZA  Alan,D,B-,D+,B-,A,C-,A,C+,C,D,D+,C+,B-,D-,75.62025316455697,Run Support,24,0,CB,D+
-1,HAIRSTON  Larry,D+,B,D+,C,B+,C+,A-,A-,D+,C+,B,C-,C+,D-,74.37974683544303,Run Support,24,0,CB,D
-2,ROY  Adam,D-,B-,A+,A-,C+,D+,B,B,D,A+,B,C+,C-,D,70.93670886075951,Shutdown,23,0,CB,F
-3,COBBS  Patrick,B-,B+,F,C-,D+,F,B,B,D,D-,B-,B+,B-,A+,77.49367088607596,Shutdown,22,0,CB,C
-4,PIOTROWSKI  Yuri,C-,C+,C-,C,C-,D+,B-,B-,F,F,B-,B,C-,A+,71.73417721518987,Shutdown,24,0,CB,F
-5,PETERS  Maarten,D-,A-,D+,D,D+,B,A,A,C,B-,A,B,D,D-,75.02531645569621,Balanced,22,0,CB,D+
-6,HENRY  Donald,D,A,F,A-,B-,C-,A-,A,C-,D+,B+,D,C,C+,73.31645569620254,Run Support,24,0,CB,D-
-7,BLOUNT  Jaxon,F,A-,D-,B,B,B-,B+,F,C-,F,B+,C,D+,B+,72.77215189873418,Balanced,23,0,CB,F
-8,RYAN  Owen,B,C+,B+,A-,B+,A,F,A,B,A+,A,C+,D,F,74.34177215189874,Shutdown,24,0,CB,D
-9,WIGGINS  Devonte,B-,A-,D,C-,C+,C-,A-,F,C+,F,B-,C-,D-,F,70.93670886075951,Shutdown,22,0,CB,F
-10,GENTILE  Santo,D,B-,A,B,C+,D+,B,F,D,D-,A-,D-,C+,B,72.84810126582279,Cover 3,24,0,CB,F
-11,VUKOVIC  Cooper,C,A,A,B+,A,C,F,A,D,D-,D+,D,C-,B-,71.8101265822785,Balanced,24,0,CB,F
-12,SANDBERG  Harold,D-,A,F,A-,C,C+,A,F,F,F,B+,C,B+,F,78.30379746835445,Cover 3,23,0,CB,C+
-13,WALKER  Elijah,D-,C+,C-,C,C-,B-,B+,B,A+,D+,B+,C-,B,D+,73.27848101265822,Cover 3,21,0,CB,D-
-14,SATTERFIELD  Roger,D-,A,D,C-,B-,C,A-,F,F,F,B,D+,C+,F,74.27848101265823,Balanced,22,0,CB,D
-15,CHUKWU  Chukwuemeka,D,A-,F,B-,B-,C+,A-,B-,D,D-,B,C+,C+,F,76.0886075949367,Cover 3,24,0,CB,C-
-16,ALLEN  Easton,F,C+,F,B+,A+,C,A+,B,F,D+,D+,D-,C+,D+,67.58227848101266,Cover 3,22,0,CB,F
-17,TUIPULOTU  Etu,C+,C+,A,B,B+,F,A+,A-,C-,A+,B+,C+,C-,C,75.34177215189874,Cover 3,22,0,CB,D+
-18,DOBBINS  Devin,D+,C+,C-,D+,B-,B,A+,A-,C,C+,A+,C-,C,B+,73.17721518987341,Run Support,22,0,CB,D-
-19,NUNES  Gustavo,C-,B+,F,A,C-,D+,C+,C+,B-,C,C+,D,B,B,74.29113924050634,Run Support,21,0,CB,D
-20,FERRARA  Sean,F,A,A+,B,A-,B,A+,B,B,C,C+,B,C-,A+,80.0253164556962,Run Support,24,0,CB,B-
-21,MAXWELL  Spencer,B,A,A,B+,B,C-,A-,A-,B+,B-,A-,C-,D,B-,74.1012658227848,Balanced,23,0,CB,D
-22,WATANABE  Ming,C-,B,B,A,B-,C,A,B,B,D-,C-,C-,D+,D-,72.13924050632912,Run Support,24,0,CB,F
-23,VAKALAHI  Evan,F,C+,A,B+,C+,D,F,B-,F,D,C+,C+,C+,D+,74.64556962025317,Cover 3,20,0,CB,D
-24,URBAN  Ronald,D+,A-,A+,A-,D+,C,B+,A+,B-,D-,A,D,C,D-,71.78481012658229,Cover 3,22,0,CB,F
-25,MATHISEN  Caleb,D-,A+,A+,A-,B-,F,C+,B,D-,F,B-,C+,B-,C,77.36708860759495,Shutdown,23,0,CB,C
-26,PETERS  Larry,F,B-,D-,A,A-,B-,A,A-,B-,D+,B+,C-,C+,C-,75.06329113924052,Cover 3,21,0,CB,D+
-27,EIDE  Lars,D,B+,F,B+,C+,B,A,F,B-,D+,B+,D+,C+,D,73.20253164556962,Run Support,20,0,CB,D-
-28,MCGUIRE  Grant,D,A+,B+,A,B-,A,B,F,C,C,C,B+,D-,B-,78.18987341772154,Balanced,24,0,CB,C+
-29,PORTER  Jason,D-,B+,C-,B+,C-,D+,B+,B,B,F,A,C,C+,D+,75.39240506329114,Balanced,20,0,CB,D+
-30,CHAMBERS  Jerry,C+,B,D+,A,C+,F,B-,A,D-,A+,D,B-,C,D,74.29113924050634,Cover 3,22,0,CB,D
-31,STANLEY  Carl,C+,A-,A-,C+,C+,C+,A,F,D-,F,A,B-,C,B+,80.45569620253166,Shutdown,21,0,CB,B-
-32,KENDRICK  Lorenzo,D-,C+,A,B+,D,C+,A+,A+,B,D-,A-,C+,C,B-,71.82278481012658,Balanced,23,0,CB,F
-33,TUITELE  Christian,D-,B,A+,B+,B-,D-,B,F,B,D,B,C+,D-,D,73.45569620253166,Shutdown,20,0,CB,D-
-34,WEBER  Friedrich,B-,B+,D-,A-,C-,D+,A-,A,A+,F,A,D-,B-,A+,72.81012658227849,Balanced,24,0,CB,F
-35,WOFFORD  Mark,F,A+,B+,A-,C,D+,B-,B,D+,C,B+,B,D+,C-,78.27848101265825,Balanced,21,0,CB,C+
-36,TONGA  Trevor,C+,A-,A,D,C-,D,A+,A,B-,D+,D,B,D+,B,76.81012658227849,Balanced,23,0,CB,C-
-37,HAMDAN  Jamal,D-,C+,C+,B+,B+,C,F,A-,C,F,D+,C-,C,F,71.22784810126583,Cover 3,22,0,CB,F
-38,SATTERFIELD  Gabriel,D,A+,D+,B+,C,C-,F,B+,B-,D,B+,D,B-,F,75.86075949367088,Run Support,20,0,CB,D+
-39,DABROWSKI  Igor,C,B,D-,D,D+,C+,A+,B-,B+,F,A,B+,C+,F,76.82278481012659,Balanced,22,0,CB,C-
-40,JOLY  Carl,C-,C+,D,B-,A,C-,B,F,F,F,B+,D-,B-,B,72.13924050632912,Cover 3,20,0,CB,F
-41,BLOUNT  Timothy,D+,A,D+,D+,A-,D+,B,B,B-,D+,C,B,D+,F,76.0126582278481,Shutdown,23,0,CB,C-
-42,CASTRO  Scott,D+,B-,F,D,C,B-,A+,A,F,C+,B,C-,C,B+,71.82278481012659,Balanced,21,0,CB,F
-43,NOWAK  Branko,C-,B+,B+,A+,B+,F,A,A-,C-,D+,C+,D,B-,B+,76.0379746835443,Cover 3,24,0,CB,C-
-44,POLE  Kalani,D,B-,A+,C,A-,D+,B,A+,B,A,C-,C+,B,D-,74.37974683544306,Cover 3,24,0,CB,D
-45,AGYEMAN  Beau,C+,B,A,B+,D,A+,F,B+,C+,A+,C+,B,B+,D-,76.48101265822785,Cover 3,20,0,CB,C-
-46,KELLER  Preston,C,B-,C,B,B,D,B+,F,A+,D+,A-,B-,C+,B+,76.93670886075951,Cover 3,21,0,CB,C-
-47,BECK  Lukas,D+,A-,D+,A,D,C+,F,B-,B,F,B+,B-,C,B,77.32911392405063,Cover 3,20,0,CB,C
-48,MCGUIRE  Peter,B-,B,C+,B+,A-,D+,B,A+,B-,F,D,C+,D+,D-,74.60759493670885,Shutdown,23,0,CB,D
-49,ESPOSITO  Daniel,D-,A,A,A-,C+,D-,A,A+,B,A+,C+,C+,B-,F,79.9367088607595,Shutdown,23,0,CB,B-
+0,DORSEY  Jaylen,C+,B-,A,D,A-,F,C+,A+,F,F,C-,C+,D-,F,71.27848101265825,Balanced,20,0,CB,F
+1,ABNEY  George,F,B-,C+,B+,B-,D-,F,A,D,D,A-,B+,D-,D,73.21518987341771,Balanced,23,0,CB,D-
+2,CASTILLO  Spencer,F,B-,D-,A-,B,B,A-,A+,C+,C-,D,C-,C+,A,71.26582278481013,Run Support,21,0,CB,F
+3,KRISTIANSEN  Hunter,D,A,C-,A-,B+,F,C+,B+,A,D+,B-,C,B-,F,78.02531645569621,Cover 3,21,0,CB,C+
+4,BLACKMON  Noah,B-,B-,A+,B,B+,A+,C+,A-,F,F,D+,D-,D-,C+,68.43037974683544,Balanced,23,0,CB,F
+5,ANTWI  Chase,D-,C+,D-,C-,C-,F,F,A,B-,D+,B,C+,D-,D,66.94936708860759,Balanced,23,0,CB,F
+6,FIFITA  Willie,B,B,C,B+,D,C+,F,B-,C+,C-,A,C,B-,F,77.45569620253166,Run Support,23,0,CB,C
+7,GOLSTON  Wayne,D-,A,D,C-,B,D,C+,A-,D,F,C-,C,B,C-,75.9493670886076,Balanced,24,0,CB,D+
+8,PALUMBO  Sal,C-,C+,B+,D+,C+,C+,B+,A,C,A+,C,B-,C,F,74.37974683544304,Shutdown,24,0,CB,D
+9,SCHMITT  Dirk,C,A-,D-,A,C-,F,A,A+,C+,D+,A+,B+,C+,B+,80.08860759493672,Shutdown,21,0,CB,B-
+10,SPENCER  Wyatt,C,A,F,A-,C,B,B-,F,A+,C-,A-,C-,D,A+,72.40506329113924,Balanced,24,0,CB,F
+11,BRADLEY  Evan,C-,B-,B,A-,A,F,A,F,C+,C,A-,B,C,B,79.83544303797468,Balanced,20,0,CB,B-
+12,BECK  Tobias,C,B-,F,A-,B+,D,B+,C+,A+,A+,C+,B,C-,C,73.58227848101265,Shutdown,21,0,CB,D-
+13,PURNELL  Kobe,C-,C+,C+,B+,D+,C+,B,B-,C+,B-,A,D-,D-,C+,67.59493670886077,Balanced,20,0,CB,F
+14,ALMEIDA  Leandro,F,B,B+,A-,B-,D+,C+,B,F,A+,A-,B+,C,C+,78.89873417721519,Balanced,20,0,CB,C+
+15,NASSER  Jerry,C,B-,A,B,B-,F,A+,A-,F,D-,D,D+,C-,C,68.45569620253164,Cover 3,21,0,CB,F
+16,WASHINGTON  Juan,D-,B+,C+,B,C+,B-,A,B+,F,C-,C,C,C,D+,74.20253164556962,Balanced,20,0,CB,D
+17,FOUNTAIN  Mason,C-,A-,B-,A-,A,D,A,C+,F,D+,A,D+,D-,B-,73.70886075949367,Balanced,21,0,CB,D-
+18,COLE  William,D,A-,C+,A-,D+,C,B-,C+,D+,F,D+,C-,C,A,72.53164556962024,Run Support,21,0,CB,F
+19,HOLLOWAY  Dashawn,C+,A-,B-,C,D,F,A-,A-,C-,A,B-,C+,B,C,77.91139240506331,Cover 3,21,0,CB,C
+20,NAONE  Albert,D+,B,D-,B-,A+,C,A-,B+,C+,C-,C-,C,D+,C,71.77215189873418,Run Support,22,0,CB,F
+21,DIAZ  Christian,C-,B+,C,C-,A-,A+,F,B,B-,D-,B,B+,D,C+,76.39240506329114,Shutdown,24,0,CB,C-
+22,RASHAD  Donte,C-,B+,F,A,B,A,C+,B-,D+,F,D+,D-,C+,A+,69.9746835443038,Cover 3,23,0,CB,F
+23,TRIPLETT  Patrick,D,B+,F,A+,B-,D+,A-,A-,C-,C+,C-,C,D,C-,70.88607594936707,Balanced,24,0,CB,F
+24,BELLINI  Landon,D-,B-,B-,C+,A-,C,A,A,C,D-,D,B+,C-,C-,76.31645569620254,Shutdown,20,0,CB,C-
+25,WALSH  Owen,B-,B,C-,B-,C,D+,B+,C+,C+,D+,B,B-,D,D-,73.73417721518987,Run Support,24,0,CB,D-
+26,PATTON  Gabriel,C,C+,B-,A,D+,C,A-,A,C,F,C-,B-,C+,D,75.0126582278481,Cover 3,24,0,CB,D+
+27,STINSON  Marquis,D-,B-,C,C-,C+,B,B-,A,C+,C-,C,D,C+,D,70.41772151898735,Run Support,23,0,CB,F
+28,BOOKER  Amari,C+,A-,C,B,B+,D+,A+,F,B+,B-,A-,C+,D,D-,76.17721518987342,Run Support,23,0,CB,C-
+29,GIRAUD  Matthew,B,A,B,B+,D,F,A+,B,C-,F,B-,B+,C+,A+,80.78481012658229,Shutdown,20,0,CB,B-
+30,GOODWIN  Andrew,D,A+,B+,C-,D,F,B+,A+,D+,D-,A-,D,C+,C,74.31645569620254,Balanced,24,0,CB,D
+31,DIXON  Ethan,C+,B,C,C+,A,D,B-,A,C-,D+,D+,C+,B,D+,77.75949367088607,Cover 3,24,0,CB,C
+32,SANFORD  DeAndre,B,B,B,A,B,F,B-,B-,D+,F,B-,C+,B+,C,80.46835443037975,Cover 3,24,0,CB,B-
+33,VEGA  Abel,F,A+,B-,B,B+,F,A+,F,A,A,B,C+,D+,A,75.98734177215191,Shutdown,23,0,CB,D+
+34,JONES  Wayne,D+,B-,C,B-,A,C,F,A+,D-,D-,C-,C+,D+,D-,73.20253164556961,Shutdown,23,0,CB,D-
+35,DUCKETT  Jerod,C+,B,B+,C+,B+,D+,B-,A-,D-,F,D+,B,C,F,76.32911392405063,Shutdown,21,0,CB,C-
+36,CHEEKS  Jalen,C,B+,C,C-,C+,C,A+,A,B-,D-,C,C,B,B,78.37974683544303,Shutdown,22,0,CB,C+
+37,MOELLER  Seth,C+,B-,B,B+,A-,C,A,F,C-,D,A-,C,C,B,77.13924050632912,Run Support,20,0,CB,C
+38,LEALAO  Charles,C,B+,A-,B-,B+,C+,B,A-,D+,D-,C,D-,B,F,75.9620253164557,Cover 3,22,0,CB,D+
+39,JOHNSON  Sean,D+,A,F,C,A+,D+,A-,B-,C+,D,A,C+,C,B-,77.50632911392405,Shutdown,24,0,CB,C
+40,GARNER  Stephen,C,C+,A-,A-,A-,F,C+,A+,B,A+,C+,C-,B,F,76.00000000000001,Cover 3,24,0,CB,C-
+41,KONATE  Jesse,B-,C+,D+,C-,D+,C,A+,B+,B,D,B-,C-,B,D-,73.46835443037975,Run Support,23,0,CB,D-
+42,MAXWELL  Jeremy,F,B+,F,C+,C+,A+,B+,A+,A+,F,B-,C,D-,B-,67.68354430379746,Shutdown,21,0,CB,F
+43,SWAIN  Lamont,F,A,D-,C,C,D+,A-,A,F,D-,C,D,C+,A+,70.87341772151899,Cover 3,20,0,CB,F
+44,AXELSSON  Emil,F,B+,A+,C-,B,D-,A+,B-,B,A+,B,B-,C,C+,74.24050632911393,Shutdown,20,0,CB,D
+45,RAY  Jerry,C,B+,A+,A,A,F,A-,C+,C-,D-,A-,B-,C-,D+,75.84810126582278,Balanced,22,0,CB,D+
+46,GREENLEE  Kendrick,F,B-,F,B,A+,D,A-,C+,B-,D,C,B+,D+,B,74.0886075949367,Shutdown,24,0,CB,D
+47,WARREN  James,D+,B,A+,A-,A-,D+,B,F,F,D+,A-,D+,C,D,72.32911392405063,Cover 3,24,0,CB,F
+48,COOK  Paul,B,B,A,B,B-,D+,B-,F,A,F,D+,C,C+,C-,75.98734177215191,Balanced,23,0,CB,D+
+49,TUCKER  Cody,B-,B,A-,B+,B,C,A,A+,A+,D,D,C-,B-,B+,77.1012658227848,Cover 3,24,0,CB,C

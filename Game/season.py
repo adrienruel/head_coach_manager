@@ -207,6 +207,8 @@ def start_season(save, progress):
     save.update(phase="season", week=0, regular_done=False)
     from Game import prospect_scouting
     prospect_scouting.prepare(save, progress)                     # la classe de la prochaine draft joue sa saison universitaire en même temps
+    from Game import news
+    news.on_season_start(save)                                    # actualités : article de début d'année sur les prospects (fil séparé)
     write_save(save)
 
 
@@ -331,6 +333,8 @@ def _after_week(save, week, rows, game_ids=()):
     from Game import injury_loss
     injury_loss.apply(injuries, rng)                       # séquelles durables des blessures graves (genou : vitesse, agilité...)
     save.setdefault("injuries", []).extend({"week": week, **i} for i in injuries)
+    from Game import news
+    news.on_week(save, week)                                # actualités : mise à jour du big board toutes les 4 semaines (fil séparé, sans bloquer)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
     hurt = status.set_index("player_id")["injured_weeks"].to_dict()

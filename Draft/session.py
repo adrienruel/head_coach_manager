@@ -203,6 +203,9 @@ class DraftSession:
         self.draft["proposal"] = None
         self.draft["clock"] = None
         self._persist()
+        if self.persist_save is not None and not self.initial:         # partie réelle (pas la simulation sans interface) : commentaire en direct
+            from Game import news
+            news.on_pick(self.save, self.picks[-1])
 
     # --- échanges
     def _describe(self, keys):

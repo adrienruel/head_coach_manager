@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,GRECO  Marco,C-,C+,C-,,,,,,71.63157894736842,Balanced,24,0,K,F
-1,OKONKWO  Patrick,B-,B-,B+,,,,,,83.52631578947368,Balanced,23,0,K,B+
-2,OTTO  Cameron,D+,C,B,,,,,,76.63157894736841,Power Kicker,20,0,K,C-
-3,BOEHM  Christian,F,D,B+,,,,,,71.94736842105263,Power Kicker,20,0,K,F
-4,VANCE  Austin,C,B+,C+,,,,,,80.57894736842104,Balanced,22,0,K,B-
-5,DELUCA  Frankie,B-,B-,C-,,,,,,75.63157894736841,Clutch,24,0,K,D+
-6,RUIZ  Rolando,B,B+,B-,,,,,,84.26315789473684,Balanced,20,0,K,B+
-7,FITZGERALD  Derek,D-,B,C+,,,,,,76.21052631578948,Accurate Kicker,22,0,K,C-
-8,BIANCHI  Rhett,B-,D+,C,,,,,,69.73684210526315,Clutch,24,0,K,F
-9,MOREIRA  Joao,D+,B-,A-,,,,,,81.68421052631578,Power Kicker,21,0,K,B
+0,MILLER  Landon,B-,C+,B,,,,,,80.68421052631578,Balanced,24,0,K,B-
+1,ZAVALA  Andrew,C-,D,A-,,,,,,74.63157894736841,Balanced,24,0,K,D
+2,SHARP  Connor,C+,B-,B,,,,,,81.31578947368422,Power Kicker,20,0,K,B
+3,ZIEGLER  Moritz,D+,C,B,,,,,,75.63157894736841,Balanced,22,0,K,D+
+4,CRAWFORD  John,D-,B+,D+,,,,,,73.42105263157895,Accurate Kicker,20,0,K,D-
+5,PIOTROWSKI  Ralph,D,B+,C-,,,,,,74.73684210526315,Accurate Kicker,21,0,K,D
+6,SHAH  Garrett,C-,C+,B+,,,,,,81.4736842105263,Power Kicker,23,0,K,B
+7,DOZIER  Johnny,C-,C,C,,,,,,71.26315789473684,Balanced,20,0,K,F
+8,COLEMAN  Justin,C-,B-,C,,,,,,74.63157894736841,Accurate Kicker,24,0,K,D
+9,GREENE  Blake,B-,C,D,,,,,,68.47368421052632,Clutch,22,0,K,F
