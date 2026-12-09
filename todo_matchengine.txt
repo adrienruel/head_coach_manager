@@ -439,3 +439,10 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
   dos au mur (<= 10 : pas de screens ni de jeux profonds), 2 minutes (routes vers la ligne de touche, peu de screens), coups de poker (pa_shot, pa_leak, pa_post, double_move
   sur 1re/2e down courte entre les 30 et 78 yd), tenir le ballon en tête au 4e quart (courses intérieures). Tests : Tests/test_situational_calls.py.
 - Reste : nub_trips (formation), recaler switch / stick_nod, passes systèmes suivants (West Coast, Power Run, Wide Zone, Erhardt-Perkins, Option).
+
+--- Architecture du playbook : formations / concepts / défenses battues ---
+- FootballEngine/concepts.py : CONCEPTS (24 familles : mesh, smash, stick, slant, screens, play action, zone intérieure, power, option...), PLAY_CONCEPT (un jeu = un concept),
+  beats(pid) = défenses battues (calculées depuis playbook : fit contre les couvertures, packages, blitz ; cover_6 / two_man dérivés), grand_type(pid).
+  Les RPO battent ce que bat leur passe rapide. Un nouveau jeu doit être listé dans un concept (test).
+- Game/playbook_view.py : chaque jeu expose concept, beats, fits, formations ; la vue renvoie aussi concepts[] et defenses[], formations[].plays.
+- UI (playbook.js) : 4 onglets : par grand type, par formation, par concept, par défense battue ; la fiche d'un jeu affiche concept et défenses battues.

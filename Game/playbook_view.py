@@ -6,12 +6,12 @@ dessiné est exactement ce que le moteur 2D fait jouer (mêmes alignements, mêm
 from types import SimpleNamespace
 
 from FootballEngine import geometry as G
+from FootballEngine import concepts as CPT
 from FootballEngine import schemes as SCH
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 from Game import playbook_learning as PL
 
-CATEGORIES = [("run", "Courses"), ("pass_short", "Passes courtes"), ("pass_intermediate", "Passes intermédiaires"),
-              ("pass_deep", "Passes longues"), ("play_action", "Play action et trick plays")]
+CATEGORIES = CPT.GRAND_TYPES                       # grands types : courses, option / RPO, écrans, passes courtes / intermédiaires / longues, play action, trick plays
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
@@ -159,11 +159,13 @@ def diagram(play_id):
 
 
 def category(play_id):
-    if play_id in RUN_PLAYS:
-        return "run"
-    if PASS_CONCEPTS[play_id].play_action:
-        return "play_action"
-    return "pass_" + PASS_CONCEPTS[play_id].depth
+    return CPT.grand_type(play_id)
+
+
+def play_formation_table(play_id):
+    """Formations où le jeu peut se jouer, de la plus courante à la plus rare ; sans table, sa seule formation de schéma."""
+    table = SCH.play_formations(play_id)
+    return [f for f, _ in sorted(table.items(), key=lambda kv: -kv[1])] if table else [_formation(play_id, play_id in RUN_PLAYS)[1]]
 
 
 FORMATION_NOTES = {
@@ -213,9 +215,21 @@ def view(save):
             item["info"] = {"Profondeur": {"short": "Courte", "intermediate": "Intermédiaire", "deep": "Longue"}[c.depth],
                             "Première cible": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
+        item["concept"] = CPT.PLAY_CONCEPT[pid]
+        item["beats"] = CPT.beats(pid)
+        item["fits"] = {k: round(v, 1) for k, v in CPT.fits(pid).items() if v}
+        item["formations"] = play_formation_table(pid)
+        item["home_formation"] = _formation(pid, is_run)[1]
         forms = SCH.play_formations(pid)
         if forms:
             item["info"]["Formations"] = ", ".join(FORMATIONS[f]["label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1]))
         plays.append(item)
+    forms = formations()
+    for f in forms:
+        f["plays"] = [p["id"] for p in plays if f["id"] in p["formations"]]
+    concepts = [{"id": c.id, "label": c.label, "note": c.note, "plays": [p for p in c.plays if p in PL.OFF_PLAYS], "kind": "run" if c.plays[0] in RUN_PLAYS and not
+                 any(p in PASS_CONCEPTS for p in c.plays) else "pass" if not any(p in RUN_PLAYS for p in c.plays) else "mixed"} for c in CPT.CONCEPTS.values()]
+    defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
+                for k, (lab, grp) in CPT.DEFENSES.items()]
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
-            "formations": formations()}
+            "formations": forms, "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
