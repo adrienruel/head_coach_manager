@@ -9,7 +9,7 @@ from FootballEngine import rotation
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
                                      OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
-                                     defense_tag_points, formation_cover_points, offense_tag_points)
+                                     defense_tag_points, formation_cover_points, offense_tag_points, run_bonus)
 from FootballEngine.roster import Player, TeamSheet
 
 
@@ -29,7 +29,7 @@ class Tuning:
     SACK_BASE, SACK_SLOPE = 0.21, 0.006
     SCRAMBLE_BASE = 0.07
     # --- passe
-    COMP_BASE = {"short": 0.735, "intermediate": 0.59, "deep": 0.37}
+    COMP_BASE = {"short": 0.755, "intermediate": 0.605, "deep": 0.37}
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.006, 0.10
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
     YAC = {"short": 3.3, "intermediate": 2.7, "deep": 1.6}
@@ -207,7 +207,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     for fb in (p for p in off.rbs[1:] if p.role == "FB"):                   # le fullback ouvre la voie : surtout sur les courses inside
         lead = fb.mix(run_block_strength=.5, run_block_footwork=.3, trucking=.2)
         personnel_bonus += clip(0.05 * (lead - 60.0), -0.5, 1.5) * (1.0 if inside else 0.5)
-    fit = play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + play.bonus
+    fit = play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + run_bonus(play, len(off.rbs))
     if formation:
         fit += FORMATIONS[formation]["run"].get("draw" if play.id == "draw" else play.gap, 0.0)
     edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + 0.4 * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus

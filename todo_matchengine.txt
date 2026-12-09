@@ -96,14 +96,26 @@
 - Philosophie du coordinateur : schemes.PLAY_STYLE (jeu -> philosophies : trick_plays, tempo, aggressiveness, run_pass) et schemes.philosophy_weight ;
   OffenseAI multiplie le poids de chaque jeu par ce goût (un coach à trick_plays 0 n'appelle presque jamais reverse / flea flicker, un coach agressif
   appelle plus de double moves, un coach qui veut courir plus de power). schemes.SPECIALTY : un playbook qui ne liste pas un jeu de spécialité ne l'appelle
-  que rarement (poids 0,4). schemes.PLAY_HOME : formation de prédilection d'un jeu (diagramme de Mon playbook, 35 % des appels). Chaque schéma (Air Raid,
+  que rarement (poids 0,4). schemes.PLAY_HOME : formation de prédilection d'un jeu (diagramme de Mon playbook, jusqu'à 45 % des appels). Chaque schéma (Air Raid,
   West Coast, Air Coryell, Erhardt-Perkins, Wide Zone, Power Run, Option / RPO) liste ses jeux, formations et jeux signature (schemes.OFFENSE_SCHEMES) ;
   Coaches/coach_model.py : trick_plays et aggressiveness au centre des schémas (coachs générés après cette date seulement).
 - Base offense des équipes IA (playbook_learning.ai_base_offense) : inside_center + jeux les plus « goûtés » (schéma, signature, philosophie) ; pas de trick
   play pour un coach qui n'en veut pas. Mon playbook : chip SIGNATURE, schéma du coordinateur, liste des formations avec leur effet.
+- Deuxième série (même mois, branche feature/playbooks-formations) : 7 formations de plus (« off_balanced » : LT passé du côté fort, OL_Y_FORMATION ; « empty » :
+  le back s'aligne en receveur, passes seulement, personnel 10 / 11, pression +0,4 ; « quads » : 4 WR du même côté, +2,0 contre zone ; « ace » : 2 TE, 1 back ;
+  « offset_i » : fullback décalé ; « wing » : TE en aile, TE_FORMATION_SPOTS ; « trey » : TE + 2 WR du même côté). Nouvelles contraintes dans
+  formation_allowed : min_te, max_rb. 15 courses (dive, trap, iso [demande un fullback : playbook.run_bonus, -1,5 sans lui], stretch, buck sweep, triple option,
+  QB power, jet sweep [porteur WR, moteur abstrait]) et 14 passes (spacing, shallow, bubble_screen, swing, choice, levels, dagger, angle, mills, wheel, fade,
+  deep_out, pa_cross, pa_dig). Routes ajoutées : angle, wheel, fade, deep_out, choice. Recalage 2D : calibrate_runs (700 courses) et boucle sur les yards par
+  dropback en match (4 x 500 matchs, moyenne des deux dernières itérations ; angle et bubble_screen refaits après un changement de fits). iso_left / iso_right
+  relevés de +3 car le recalage moyen inclut des personnels sans fullback. OffenseAI : poids de base de chaque formation, SCHEMES (empty / quads pour Air Raid,
+  offset_i / wing pour Power Run et Wide Zone, off_balanced / ace / trey pour Erhardt-Perkins...), formation de prédilection d'un jeu (PLAY_HOME) jouée avec
+  une probabilité qui suit le goût du playbook pour cette formation (_home_odds) ; pas d'iso sans fullback ; pas de fausse remise depuis empty / quads.
+  Tuning.COMP_BASE short 0,735 -> 0,755 et intermediate 0,59 -> 0,605 : les nouvelles passes faisaient passer le pourcentage de passes complétées sous 0,58
+  (bruit de simulation, test_statistics_in_line_with_nfl) ; moyenne de 5 saisons simulées : 0,59 (INT 3,6 %, points 19,7).
 - Restes : (1) relancer compare2d.calibrate_concepts_games sur TOUS les concepts après stabilisation (un passage global à 600 matchs bouge les anciens réglages
   de plusieurs points : bruit de simulation, non adopté) ; (2) INT_BASE du moteur abstrait 0,07 -> 0,066 pour garder ~3,9 % d'interceptions avec les nouvelles
-  passes profondes ; (3) formations pas encore jouées par l'IA défensive (aucun déguisement) ; (4) pas de formation « empty », wildcat ni motion ;
+  passes profondes ; (3) formations pas encore jouées par l'IA défensive (aucun déguisement) ; (4) pas de wildcat, flexbone (3 backs) ni motion ;
   (5) Tests/test_engine_2d.py::PassSituation::test_third_down_routes_and_reads_go_past_the_sticks échouait déjà avant ces changements (0,34 contre 0,37).
 
 ## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)

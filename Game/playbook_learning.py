@@ -34,13 +34,16 @@ SNAP_RATE = 0.006                             # taux d'un snap en match
 DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
 FOCUS_PLAYS = {                               # focus offensifs du coaches meeting -> jeux travaillés
-    "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak", "power_left", "power_right"),
+    "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak", "power_left", "power_right", "dive", "trap_left", "trap_right",
+                   "iso_left", "iso_right", "qb_power_left", "qb_power_right"),
     "run_outside": ("outside_left", "outside_right", "counter_left", "counter_right", "toss_left", "toss_right", "read_option_left", "read_option_right",
-                    "reverse"),
-    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash"),
-    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood", "drive", "comeback"),
-    "pass_deep": ("deep", "post", "verticals", "corner", "y_cross", "double_move"),
-    "protection": ("pa_post", "pa_boot", "pa_leak", "flea_flicker"),
+                    "reverse",
+                    "stretch_left", "stretch_right", "buck_left", "buck_right", "triple_option_left", "triple_option_right",
+                    "jet_sweep_left", "jet_sweep_right"),
+    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash", "spacing", "shallow", "bubble_screen", "swing", "choice"),
+    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood", "drive", "comeback", "levels", "dagger", "angle"),
+    "pass_deep": ("deep", "post", "verticals", "corner", "y_cross", "double_move", "mills", "wheel", "fade", "deep_out"),
+    "protection": ("pa_post", "pa_boot", "pa_leak", "flea_flicker", "pa_cross", "pa_dig"),
 }
 
 

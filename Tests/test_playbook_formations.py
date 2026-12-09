@@ -1,5 +1,6 @@
-"""Formations et jeux de spécialité (split backs, heavy, trips, bunch ; power, toss, read option, reverse, stick, smash, drive, y-cross, comeback,
-double move, play action leak, flea flicker) : géométrie, règles de personnel, choix de l'IA selon le schéma et la philosophie du coordinateur.
+"""Formations et jeux de spécialité (split backs, heavy, trips, bunch, off balanced, empty, quads, ace, offset I, wing, trey ; courses power, toss,
+read option, reverse, dive, trap, iso, stretch, buck, triple option, QB power, jet sweep ; passes stick, smash, drive, y-cross, comeback, double move,
+spacing, shallow, bubble screen, levels, mills, wheel, fade...) : géométrie, règles de personnel, choix de l'IA selon le schéma et la philosophie.
     python -m unittest Tests.test_playbook_formations -v
 """
 import math
@@ -16,9 +17,15 @@ from FootballEngine import ai, geometry as G, playbook as PB, plays2d, resolve a
 from Game import playbook_learning as PL, playbook_view as PV  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
-NEW_FORMATIONS = ("split_back", "heavy", "trips", "bunch")
-NEW_RUNS = ("power_left", "power_right", "toss_left", "toss_right", "read_option_left", "read_option_right", "reverse")
-NEW_PASSES = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker")
+NEW_FORMATIONS = ("split_back", "heavy", "trips", "bunch", "off_balanced", "empty", "quads", "ace", "offset_i", "wing", "trey")
+NEW_RUNS = ("power_left", "power_right", "toss_left", "toss_right", "read_option_left", "read_option_right", "reverse",
+            "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right", "buck_left", "buck_right",
+            "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right")
+NEW_PASSES = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
+              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out",
+              "pa_cross", "pa_dig")
+ABSTRACT_ONLY_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
+ABSTRACT_ONLY_PASSES = ("flea_flicker",)
 
 
 def stub_unit(code):
@@ -73,6 +80,70 @@ class FormationGeometry(unittest.TestCase):
         self.assertAlmostEqual(slots["RB"].y, slots["FB"].y, places=1)
         self.assertLess(slots["FB"].x - 30.0, 0.0)
         self.assertGreater(slots["FB"].x, slots["RB"].x)                                 # le fullback est devant le running back
+
+
+class NewFormationGeometry(unittest.TestCase):
+    def slots(self, form, code):
+        return {s.label: s for s in G.offense_alignment(stub_unit(code), form, 30.0, G.MID)}
+
+    def test_off_balanced_moves_the_left_tackle_to_the_strong_side(self):
+        sl = self.slots("off_balanced", "12")
+        self.assertLess(sl["LT"].y, sl["C"].y)                      # le tackle gauche est passé du côté droit du centre
+        right = [s for s in sl.values() if s.group == "OL" and s.y < G.MID]
+        self.assertEqual(len(right), 3)
+        self.assertLess(sl["Y"].y, sl["LT"].y)                       # le TE est au-delà du tackle déplacé
+        base = self.slots("under_center", "12")
+        self.assertGreater(base["LT"].y, base["C"].y)
+
+    def test_empty_has_no_back_in_the_backfield(self):
+        sl = self.slots("empty", "11")
+        self.assertLess(sl["QB"].x, 30.0 - 4.0)
+        self.assertTrue(all(abs(s.y - G.MID) > 6.0 for s in sl.values() if s.group in ("RB", "WR", "TE")), "tous les receveurs sont écartés")
+        self.assertGreaterEqual(sum(1 for s in sl.values() if s.group in ("WR", "RB")), 4)
+
+    def test_quads_stack_four_receivers_on_one_side(self):
+        sl = self.slots("quads", "10")
+        left = [s for s in sl.values() if s.group == "WR" and s.y > G.MID]
+        self.assertEqual(len(left), 4)
+
+    def test_offset_i_and_wing_offset_the_fullback_and_the_tight_end(self):
+        oi = self.slots("offset_i", "21")
+        self.assertNotAlmostEqual(oi["FB"].y, oi["RB"].y, places=1)
+        self.assertGreater(oi["FB"].x, oi["RB"].x)
+        wing = self.slots("wing", "21")
+        self.assertLess(wing["Y"].x, 30.0)                           # le TE est en retrait, en aile
+        self.assertGreater(abs(wing["Y"].y - G.MID), 6.0)
+        self.assertGreater(wing["FB"].y, G.MID)                      # fullback côté faible
+
+    def test_trey_puts_the_tight_end_and_two_receivers_on_the_same_side(self):
+        sl = self.slots("trey", "11")
+        side = [s for s in sl.values() if s.group in ("WR", "TE") and s.y > G.MID]
+        self.assertEqual(len(side), 3)
+
+    def test_ace_needs_two_tight_ends_and_a_single_back(self):
+        self.assertTrue(PB.formation_allowed("ace", "12", "run"))
+        self.assertFalse(PB.formation_allowed("ace", "11", "run"))   # un seul TE
+        self.assertFalse(PB.formation_allowed("ace", "22", "run"))   # deux backs
+        self.assertFalse(PB.formation_allowed("empty", "21", "pass"))
+        self.assertTrue(PB.formation_allowed("empty", "11", "pass"))
+        self.assertFalse(PB.formation_allowed("empty", "11", "run"))
+        self.assertTrue(PB.formation_allowed("quads", "10", "pass"))
+        self.assertFalse(PB.formation_allowed("quads", "11", "pass"))
+        self.assertTrue(PB.formation_allowed("off_balanced", "21", "run"))
+        self.assertFalse(PB.formation_allowed("off_balanced", "10", "run"))
+        self.assertTrue(PB.formation_allowed("offset_i", "21", "run"))
+        self.assertFalse(PB.formation_allowed("offset_i", "11", "run"))
+        self.assertTrue(PB.formation_allowed("wing", "21", "run"))
+        self.assertFalse(PB.formation_allowed("wing", "20", "run"))   # pas de TE
+        self.assertTrue(PB.formation_allowed("trey", "21", "pass"))
+        self.assertFalse(PB.formation_allowed("trey", "22", "pass"))  # un seul WR
+
+    def test_empty_exposes_the_quarterback_quads_beat_zone(self):
+        self.assertGreater(PB.FORMATIONS["empty"]["pressure"], PB.FORMATIONS["shotgun"]["pressure"] + 1.0)
+        zone, man = PB.COVERAGES["cover_3"], PB.COVERAGES["man"]
+        self.assertGreater(PB.formation_cover_points("quads", zone), PB.formation_cover_points("quads", man))
+        self.assertGreater(PB.FORMATIONS["off_balanced"]["run"]["outside"], PB.FORMATIONS["under_center"]["run"]["outside"])
+        self.assertGreater(PB.FORMATIONS["offset_i"]["run"]["inside"], PB.FORMATIONS["shotgun"]["run"]["inside"])
 
 
 class FormationRules(unittest.TestCase):
@@ -152,13 +223,22 @@ class NewPlays(unittest.TestCase):
                             self.assertIn(res.kind, ("complete", "incomplete", "interception", "sack", "scramble", "throwaway"))
                         self.assertTrue(-15 <= res.yards <= 100, (form, code, pid, res.yards))
 
-    def test_reverse_and_flea_flicker_stay_in_the_abstract_engine(self):
-        self.assertFalse(plays2d.supports("run", "reverse"))
-        self.assertFalse(plays2d.supports("pass", "flea_flicker"))
-        for pid in set(NEW_RUNS) - {"reverse"}:
+    def test_receiver_carriers_and_trick_passes_stay_in_the_abstract_engine(self):
+        for pid in ABSTRACT_ONLY_RUNS:
+            self.assertFalse(plays2d.supports("run", pid), pid)
+        for pid in ABSTRACT_ONLY_PASSES:
+            self.assertFalse(plays2d.supports("pass", pid), pid)
+        for pid in set(NEW_RUNS) - set(ABSTRACT_ONLY_RUNS):
             self.assertTrue(plays2d.supports("run", pid), pid)
-        for pid in set(NEW_PASSES) - {"flea_flicker"}:
+        for pid in set(NEW_PASSES) - set(ABSTRACT_ONLY_PASSES):
             self.assertTrue(plays2d.supports("pass", pid), pid)
+
+    def test_a_play_that_needs_a_fullback_is_badly_executed_without_one(self):
+        iso = PB.RUN_PLAYS["iso_left"]
+        self.assertEqual(iso.min_rb, 2)
+        self.assertEqual(PB.run_bonus(iso, 2), iso.bonus)
+        self.assertLess(PB.run_bonus(iso, 1), PB.run_bonus(iso, 2) - 1.0)
+        self.assertEqual(PB.run_bonus(PB.RUN_PLAYS["inside_left"], 1), PB.RUN_PLAYS["inside_left"].bonus)
 
     def test_a_quarterback_keeper_is_driven_by_the_quarterbacks_legs(self):
         a, b = roster.load_team("Patriots").fresh(), roster.load_team("Chiefs").fresh()
@@ -208,6 +288,32 @@ class PhilosophyDrivesTheCalls(unittest.TestCase):
         self.assertGreater(share(option, lambda c: c.play.startswith("read_option")), share(power, lambda c: c.play.startswith("read_option")) + 0.02)
         self.assertGreater(share(ep, lambda c: c.play == "drive"), share(power, lambda c: c.play == "drive") + 0.02)
         self.assertGreater(share(raid, lambda c: c.formation == "bunch"), share(power, lambda c: c.formation == "bunch"))
+
+    def test_new_formations_follow_the_playbook(self):
+        raid, power, wide = calls("Air Raid / Spread", n=4000), calls("Power Run", n=4000), calls("Wide Zone (Shanahan)", n=4000)
+        f = lambda name: (lambda c: c.formation == name)  # noqa: E731
+        self.assertGreater(share(raid, f("empty")), share(power, f("empty")) + 0.01)
+        self.assertGreater(share(raid, f("quads")), share(power, f("quads")))
+        self.assertGreater(share(power, f("offset_i")), share(raid, f("offset_i")))
+        self.assertGreater(share(wide, f("wing")), share(raid, f("wing")))
+        self.assertGreater(share(power, f("ace")), share(raid, f("ace")))
+
+    def test_the_ai_only_calls_iso_with_a_fullback_and_never_fakes_from_empty_or_quads(self):
+        for scheme in SCH.OFFENSE_SCHEMES:
+            for c in calls(scheme, n=1500):
+                if c.play.startswith("iso"):
+                    self.assertGreaterEqual(PB.OFF_PERSONNEL[c.personnel].rb, 2, (scheme, c))
+                if c.formation in ("empty", "quads"):
+                    self.assertEqual(c.kind, "pass")
+                    self.assertFalse(PB.PASS_CONCEPTS[c.play].play_action, (scheme, c))
+
+    def test_new_runs_and_passes_belong_to_playbooks_with_the_right_identity(self):
+        raid, option, power, wide = (calls(s, n=4000) for s in ("Air Raid / Spread", "Option / RPO", "Power Run", "Wide Zone (Shanahan)"))
+        starts = lambda *p: (lambda c: c.play.startswith(p))  # noqa: E731
+        self.assertGreater(share(option, starts("triple_option", "qb_power", "jet_sweep")), share(power, starts("triple_option", "qb_power", "jet_sweep")))
+        self.assertGreater(share(power, starts("iso", "trap")), share(raid, starts("iso", "trap")) + 0.01)
+        self.assertGreater(share(wide, starts("stretch", "buck")), share(power, starts("stretch", "buck")))
+        self.assertGreater(share(raid, lambda c: c.play == "bubble_screen"), share(power, lambda c: c.play == "bubble_screen"))
 
     def test_every_call_the_ai_makes_is_valid(self):
         for scheme in SCH.OFFENSE_SCHEMES:

@@ -25,15 +25,19 @@ from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
 from FootballEngine import resolve as R
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
-                                     defense_tag_points, formation_cover_points, offense_tag_points)
+                                     defense_tag_points, formation_cover_points, offense_tag_points, run_bonus)
 from FootballEngine.sim2d import CONTACT, DT, SCALE_TRACE, Body, Recorder, closest_approach, intercept_point, logistic
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
                           "counter_right", "qb_sneak", "power_left", "power_right", "toss_left", "toss_right", "read_option_left",
-                          "read_option_right"})              # reverse : moteur abstrait (trick play)
+                          "read_option_right", "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right",
+                          "buck_left", "buck_right", "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right"})
+# reverse, jet sweep : porteur receveur, moteur abstrait
 PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot", "screen",
                               "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner",
-                              "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak"})     # flea flicker : moteur abstrait
+                              "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak",
+                              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade",
+                              "deep_out", "pa_cross", "pa_dig"})     # flea flicker : moteur abstrait
 
 
 def supports(kind: str, play: str) -> bool:
@@ -97,10 +101,18 @@ class T2:
     CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -28.6, "hitch": -7.6,
                                      "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2,
                                      # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
-                                     "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5}
+                                     "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
+                                     # deuxième série (décembre 2026) : moyenne des deux dernières itérations d'un recalage de 4 x 500 matchs
+                                     "spacing": -5.3, "shallow": -29.2, "bubble_screen": -17.1, "swing": 0.3, "choice": -9.9, "levels": -1.9,
+                                     "dagger": -20.0, "angle": 22.7, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
+                                     "pa_dig": 2.1}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
-                                 "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": 7.6, "read_option_right": 10.0}
+                                 "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": 7.6, "read_option_right": 10.0,
+                                 # deuxième série (décembre 2026), 700 courses par jeu
+                                 "dive": -3.5, "trap_left": 0.4, "trap_right": -1.2, "iso_left": -2.1, "iso_right": 1.0, "stretch_left": 5.9,
+                                 "stretch_right": 8.2, "buck_left": 8.2, "buck_right": 9.8, "triple_option_left": 9.8, "triple_option_right": 9.0,
+                                 "qb_power_left": -1.2, "qb_power_right": -0.4}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
@@ -510,7 +522,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
            ball_y: float = G.MID, record: bool = True, press: bool = False) -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
-    ctx = (play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + play.bonus
+    ctx = (play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
            + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
            - defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
     ctx += T2.RUN_ADJ.get(play.id, 0.0)

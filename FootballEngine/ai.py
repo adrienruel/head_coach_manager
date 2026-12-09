@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -165,9 +165,11 @@ class OffenseAI:
     def _formation(self, kind: str, s: State, personnel: str) -> str:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
-            base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04}
+            base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
+                    "off_balanced": 0.05, "empty": 0.08, "quads": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09}
         else:
-            base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06}
+            base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
+                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08}
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
@@ -179,6 +181,10 @@ class OffenseAI:
                 base[f] *= m
         table = {f: w for f, w in base.items() if formation_allowed(f, personnel, kind)}
         return _weighted(self.rng, table)
+
+    def _home_odds(self, formation: str) -> float:
+        """Chance de jouer un jeu dans sa formation de prédilection : plus faible si le playbook n'aime pas cette formation."""
+        return 0.45 * min(1.0, self.scheme.get("formations", {}).get(formation, 0.6))
 
     def _style(self, play_id: str) -> float:
         """Goût du coordinateur pour ce jeu (philosophie : run_pass, tempo, agressivité, trick plays) : multiplicateur du poids du jeu."""
@@ -204,7 +210,14 @@ class OffenseAI:
             weights.update({"draw": 0.05 + (0.08 if s.down >= 2 and 4 <= s.distance <= 8 else 0.0), "counter_left": 0.05, "counter_right": 0.05,
                             "qb_sneak": 0.9 if s.distance <= 1 else 0.0,
                             "power_left": 0.07, "power_right": 0.07, "toss_left": 0.04, "toss_right": 0.04,
-                            "read_option_left": 0.04, "read_option_right": 0.04, "reverse": 0.015})
+                            "read_option_left": 0.04, "read_option_right": 0.04, "reverse": 0.015,
+                            "dive": 0.06, "trap_left": 0.03, "trap_right": 0.03, "iso_left": 0.05, "iso_right": 0.05,
+                            "stretch_left": 0.05, "stretch_right": 0.05, "buck_left": 0.03, "buck_right": 0.03,
+                            "triple_option_left": 0.03, "triple_option_right": 0.03, "qb_power_left": 0.03, "qb_power_right": 0.03,
+                            "jet_sweep_left": 0.02, "jet_sweep_right": 0.02})
+            if OFF_PERSONNEL[personnel].rb < 2:                                       # iso : demande un fullback
+                for pid in ("iso_left", "iso_right"):
+                    weights[pid] = 0.0
             if s.distance <= 3:
                 for pid in weights:
                     if pid != "qb_sneak":
@@ -216,7 +229,7 @@ class OffenseAI:
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
             home = SCH.PLAY_HOME.get(play)
-            if home and rng.random() < 0.35 and formation_allowed(home[1], personnel, "run"):          # le jeu a sa formation de prédilection
+            if home and rng.random() < self._home_odds(home[1]) and formation_allowed(home[1], personnel, "run"):          # le jeu a sa formation de prédilection
                 formation = home[1]
             return OffCall(personnel, "run", play, None, formation)
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
@@ -243,11 +256,13 @@ class OffenseAI:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
                   * (0.2 if c.trick else 1.0) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
-        if concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.5:
+        if concept.play_action and formation in ("empty", "quads"):             # pas de fausse remise sans back dans le champ arrière
+            formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
+        elif concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.5:
             formation = "under_center"
         else:
             home = SCH.PLAY_HOME.get(concept.id)
-            if home and rng.random() < 0.35 and formation_allowed(home[1], personnel, "pass"):         # le concept a sa formation de prédilection
+            if home and rng.random() < self._home_odds(home[1]) and formation_allowed(home[1], personnel, "pass"):         # le concept a sa formation de prédilection
                 formation = home[1]
         tag = None
         if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50, 0.0, 0.5):

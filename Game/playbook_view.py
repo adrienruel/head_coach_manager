@@ -36,6 +36,35 @@ NOTES = {
     "double_move": "Le receveur sort puis repart tout droit : gros gain contre l'individuelle et les corners agressifs, risqué en zone.",
     "pa_leak": "Fausse remise, le TE bloque puis s'échappe derrière les linebackers qui ont mordu : profite d'une course qui marche.",
     "flea_flicker": "Trick play : fausse course, remise au QB puis passe profonde. Bat les défenses qui ont mordu à la course.",
+    "dive": "Remise rapide dans le trou du centre : gain court mais sûr, bon contre les nickel / dime.",
+    "trap_left": "Le guard du côté opposé piège le tackle qui pénètre : bat les fronts qui attaquent et le blitz.",
+    "trap_right": "Le guard du côté opposé piège le tackle qui pénètre : bat les fronts qui attaquent et le blitz.",
+    "iso_left": "Le fullback ouvre dans le trou, le RB suit : force pure contre les fronts à 4 ; demande 2 backs (sans fullback, jeu mal exécuté).",
+    "iso_right": "Le fullback ouvre dans le trou, le RB suit : force pure contre les fronts à 4 ; demande 2 backs (sans fullback, jeu mal exécuté).",
+    "stretch_left": "Course de zone en étirement : le RB lit les blocs et recoupe. Très bon contre les fronts légers et les nickel / dime.",
+    "stretch_right": "Course de zone en étirement : le RB lit les blocs et recoupe. Très bon contre les fronts légers et les nickel / dime.",
+    "buck_left": "Le guard tire vers l'extérieur et ouvre un couloir de sweep : force et largeur à la fois.",
+    "buck_right": "Le guard tire vers l'extérieur et ouvre un couloir de sweep : force et largeur à la fois.",
+    "triple_option_left": "Le QB lit deux défenseurs : remise au fullback, garde, ou pitch au RB. Gros gains contre nickel / dime, perte si le front blitze.",
+    "triple_option_right": "Le QB lit deux défenseurs : remise au fullback, garde, ou pitch au RB. Gros gains contre nickel / dime, perte si le front blitze.",
+    "qb_power_left": "Le QB garde dans le trou derrière un guard qui tire : décisif avec un QB solide qui court, un pocket passer s'y fait punir.",
+    "qb_power_right": "Le QB garde dans le trou derrière un guard qui tire : décisif avec un QB solide qui court, un pocket passer s'y fait punir.",
+    "jet_sweep_left": "Un receveur part en motion et prend le ballon à pleine vitesse : bat les fronts lents ; joué en moteur abstrait.",
+    "jet_sweep_right": "Un receveur part en motion et prend le ballon à pleine vitesse : bat les fronts lents ; joué en moteur abstrait.",
+    "spacing": "Cinq routes courtes étalées sur le terrain : la parade aux zones (Cover 3 surtout), ballon sorti vite.",
+    "shallow": "Deux croiseurs à faible profondeur : bat l'individuelle et la Cover 1, souffre en Cover 3.",
+    "bubble_screen": "Écran vers le slot, les receveurs bloquent : sort le ballon vite pour les yards après la prise, la parade au blitz.",
+    "swing": "Le back sort dans le flat : le ballon de sécurité, bon contre le blitz et les zones.",
+    "choice": "Le slot choisit sa route selon le défenseur : le jeu qui bat l'individuelle.",
+    "levels": "Digs et croiseurs à plusieurs profondeurs : bat la Cover 2 et les zones qui défendent en couches.",
+    "dagger": "Un receveur dégage la couche du milieu et le dig vient derrière : bat la Cover 2 et la Cover 3, risqué contre la Cover 4.",
+    "angle": "Le back sort, feinte, puis coupe vers l'intérieur derrière les linebackers (Texas) : bat la Cover 1 et la Cover 3.",
+    "mills": "Post et dig qui se croisent : bat la Cover 2 et casse les deux safeties.",
+    "wheel": "Le back sort puis monte le long de la touche : bat les linebackers en individuelle, bat la Cover 1.",
+    "fade": "Balle en coin de terrain : gros gain contre l'individuelle, surtout dans la zone rouge.",
+    "deep_out": "Out à 16 yards : bat la Cover 3 et la Cover 4, perdu en Cover 2.",
+    "pa_cross": "Fausse remise puis croiseurs profonds derrière les linebackers qui ont mordu : bat Cover 1, Man et Cover 2.",
+    "pa_dig": "Fausse remise puis dig derrière les linebackers : profite d'une course qui marche, bat la Cover 2.",
 }
 
 
@@ -76,9 +105,9 @@ def diagram(play_id):
                 pts = [(by, -6.0), (by + 10.0, -3.0), (by + 17.0, 4.0), (by + 17.0, 10.0)]
             elif run.gap == "outside" and run.carrier == "QB":
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.5, 0.5), (aim_y, 4.0), (aim_y + (3 if aim_y > by else -3), 10.0)]
-            elif play_id.startswith("outside") or play_id.startswith("toss"):
+            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck")):
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.7, -1.5), (aim_y, 3.0), (aim_y + (3 if aim_y > by else -3), 9.0)]
-            elif play_id.startswith(("counter", "power")):
+            elif play_id.startswith(("counter", "power", "trap")):
                 pts = [(carrier.y + (-3.5 if aim_y > by else 3.5), carrier.x - los + 0.5), (aim_y, 2.0), (aim_y, 8.0)]
             else:
                 pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]
@@ -121,6 +150,13 @@ FORMATION_NOTES = {
     "heavy": "Fullback et TE serrés : course intérieure +2,4 et protection, mais défense qui ne se laisse pas surprendre. Demande 3 bloqueurs (12, 13, 21, 22).",
     "trips": "Trois receveurs du même côté : surcharge la zone (+1,4 contre zone). Passes seulement, 3 WR (10, 11, 20).",
     "bunch": "Trois receveurs groupés : leurs routes se croisent et gênent l'individuelle (+2,2 contre man), moins bon contre la zone. Passes seulement, 3 WR.",
+    "off_balanced": "Ligne déséquilibrée : le tackle gauche passe à droite, quatre linemen du même côté. Course extérieure +1,8 du côté fort ; demande un TE (11, 12, 13, 21, 22).",
+    "empty": "Plus de back dans le champ arrière : cinq receveurs. La défense doit déclarer sa couverture, mais plus personne n'aide à la protection : le QB subit plus de pression que depuis un shotgun classique. Passes seulement (10, 11).",
+    "quads": "Quatre receveurs du même côté : surcharge la zone (+2,0 contre zone) mais pénalise l'individuelle. Passes seulement, 4 WR (10).",
+    "ace": "Deux tight ends en ligne et un seul back sous le centre : équilibré, bonne menace de course et de play action. Demande 2 TE et 1 seul back (12, 13).",
+    "offset_i": "Le fullback est décalé derrière le tackle : course intérieure +1,8, base du Power Run et des jeux iso. Demande 2 backs (20, 21, 22).",
+    "wing": "Un TE en aile et un fullback décalé : courses extérieures +1,6 et fausses remises. Demande 1 TE et 2 backs (21, 22).",
+    "trey": "Un TE et deux receveurs du même côté, le dernier receveur isolé de l'autre : mix course / passe, +1,0 contre zone. Demande 1 TE et 2 WR (11, 12, 21).",
 }
 
 
