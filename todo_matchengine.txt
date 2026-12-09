@@ -426,3 +426,16 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 - Tags offensifs : ai.expected_coverage mêle les habitudes observées (match + scouting de la saison) et le prior du DC adverse (coverage_prior : man_zone + schéma).
   Si une couverture domine (>= 34 %, ex. cover 3), le OC appelle plus souvent un « cover 3 beater » (OffenseAI._beater_tag) ; le choix des concepts utilise la même distribution.
   Bug connu évité : la clé « man » de Tendencies.cov sert à la fois de famille et de Cover 0 ; expected_coverage retire les couvertures individuelles connues.
+
+--- Playbook Spread / Air Raid (passe par système : 1er système) ---
+- 11 nouveaux concepts de passe : switch, mesh_wheel, mesh_dig, snag, double_smash, stick_nod, fade_stop, tunnel_screen, slip_screen, middle_screen, pa_shot.
+  Poids dans schemes._NEW_CONCEPT_WEIGHTS (Air Raid / Spread, mais aussi Option / RPO, West Coast...), formations légales dans PLAY_FORMATIONS, routes dans geometry.ROUTES / CONCEPT_ROUTES.
+- 13 nouvelles courses : speed_option, counter_read, power_read (option=True : décision du QB comme la read option), qb_draw (porteur QB),
+  rpo_bubble / rpo_slant / rpo_stick (RunPlay.rpo = id de la passe rapide) : resolve.rpo_decision. Le QB lit le LB de l'edge (qualité = 60 % awareness + 40 % accuracy) :
+  p_commit dépend des tags, du blitz et de la famille de couverture ; bonne lecture = lance quand la boîte se vide, donne sinon. Flags rpo_throw / rpo_give / bad_read,
+  offense_call["rpo"]. L'événement est une passe (type "pass") quand le QB lance. Les RPO exigent au moins 2 receveurs.
+- Calibrage 2D : T2.CONCEPT_ADJ (2 itérations, calib_new3) et T2.RUN_ADJ (calib_runs3) ; refaire si le moteur 2D bouge. switch / stick_nod restent légèrement hauts à la dernière mesure.
+- Situations (ai.situation_mult) : zone rouge (>= 80 yd : concepts courts, peu de profond), ligne de but (>= 95 : fade, slant, mesh ; courses intérieures, dive, iso),
+  dos au mur (<= 10 : pas de screens ni de jeux profonds), 2 minutes (routes vers la ligne de touche, peu de screens), coups de poker (pa_shot, pa_leak, pa_post, double_move
+  sur 1re/2e down courte entre les 30 et 78 yd), tenir le ballon en tête au 4e quart (courses intérieures). Tests : Tests/test_situational_calls.py.
+- Reste : nub_trips (formation), recaler switch / stick_nod, passes systèmes suivants (West Coast, Power Run, Wide Zone, Erhardt-Perkins, Option).

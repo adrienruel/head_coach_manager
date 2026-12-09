@@ -351,6 +351,12 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "fade": (((8.0, 0.0), (32.0, -5.0)), False),                              # monte en s'écartant vers la ligne de touche (balle en coin de terrain)
     "deep_out": (((16.0, 0.0), (16.5, -8.0)), False),                         # out de 16 yards
     "choice": (((5.5, 0.0), (6.5, 3.5)), True),                               # route à choix du slot : lit le défenseur et s'ouvre
+    "spot": (((5.5, 0.0), (7.5, -6.5)), False),                               # route « spot » du snag : 5 yards puis angle vers la touche
+    "tunnel": (((-1.0, 1.0), (-0.5, 3.0)), True),                             # tunnel screen : le slot reçoit derrière la ligne, les receveurs extérieurs bloquent
+    "slip": (((0.5, -1.5), (1.5, -6.0)), True),                               # le back bloque d'abord puis se glisse dans le flat (slip screen)
+    "rb_mid": (((-0.6, 2.5), (-0.4, 1.0)), True),                             # écran du back au centre : s'écarte puis revient derrière les OL
+    "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
+    "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -437,6 +443,29 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     # play action
     "pa_cross": {"X": "go", "Z": "deep_cross", "SL": "dig", "SR": "deep_cross", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                  "RB": "flat", "FB": "block"},
+    # spread / Air Raid
+    "switch": {"X": "go", "Z": "go", "SL": "post", "SR": "corner", "SL2": "seam", "Y": "seam", "Y2": "flat", "H": "corner",
+               "RB": "checkdown", "FB": "block"},
+    "mesh_wheel": {"X": "post", "Z": "post", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "fade",
+                   "RB": "checkdown", "FB": "flat"},
+    "mesh_dig": {"X": "dig", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "flat",
+                 "RB": "checkdown", "FB": "flat"},
+    "snag": {"X": "spot", "Z": "spot", "SL": "hitch", "SR": "hitch", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+             "RB": "flat", "FB": "flat"},
+    "double_smash": {"X": "hitch", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "corner", "Y": "stick", "Y2": "flat", "H": "flat",
+                     "RB": "flat", "FB": "flat"},
+    "stick_nod": {"X": "go", "Z": "go", "SL": "stick_go", "SR": "stick_go", "SL2": "stick_go", "Y": "stick_go", "Y2": "flat", "H": "flat",
+                  "RB": "checkdown", "FB": "block"},
+    "fade_stop": {"X": "fade_stop", "Z": "fade_stop", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "dig", "Y2": "flat", "H": "flat",
+                  "RB": "checkdown", "FB": "flat"},
+    "tunnel_screen": {"X": "go", "Z": "go", "SL": "tunnel", "SR": "tunnel", "SL2": "tunnel", "Y": "block", "Y2": "block", "H": "block",
+                      "RB": "block", "FB": "block"},
+    "slip_screen": {"X": "go", "Z": "go", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "block", "Y2": "block", "H": "block",
+                    "RB": "slip", "FB": "block"},
+    "middle_screen": {"X": "go", "Z": "go", "SL": "go", "SR": "go", "SL2": "go", "Y": "seam", "Y2": "flat", "H": "flat",
+                      "RB": "rb_mid", "FB": "flat"},
+    "pa_shot": {"X": "go", "Z": "post", "SL": "post", "SR": "corner", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
+                "RB": "flat", "FB": "block"},
     "pa_dig": {"X": "dig", "Z": "go", "SL": "dig", "SR": "post", "SL2": "dig", "Y": "drag", "Y2": "flat", "H": "flat",
                "RB": "flat", "FB": "block"},
 }
@@ -465,4 +494,9 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "buck_left": (ball_y + 12.5, 2.5), "buck_right": (ball_y - 12.5, 2.5),
             "triple_option_left": (ball_y + 13.0, 2.6), "triple_option_right": (ball_y - 13.0, 2.6),
             "qb_power_left": (ball_y + 3.0, 1.5), "qb_power_right": (ball_y - 3.0, 1.5),
-            "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8)}.get(play_id, (ball_y, 1.5))
+            "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8),
+            "speed_option_left": (ball_y + 12.5, 2.5), "speed_option_right": (ball_y - 12.5, 2.5),
+            "counter_read_left": (ball_y + 4.0, 1.8), "counter_read_right": (ball_y - 4.0, 1.8),
+            "power_read_left": (ball_y + 3.4, 1.6), "power_read_right": (ball_y - 3.4, 1.6), "qb_draw": (ball_y, 1.4),
+            "rpo_bubble_left": (ball_y + 2.6, 1.6), "rpo_bubble_right": (ball_y - 2.6, 1.6), "rpo_slant_left": (ball_y + 2.6, 1.6),
+            "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))

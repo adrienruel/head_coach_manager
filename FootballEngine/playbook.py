@@ -49,6 +49,7 @@ class RunPlay:
     trick: bool = False  # jeu « truqué » : privilégié par les coachs qui aiment les trick plays (philosophie trick_plays)
     min_rb: int = 0      # nombre de running backs / fullbacks demandé (iso : un fullback de tête)
     option: bool = False  # le QB lit un défenseur et décide en cours de jeu : garder le ballon ou le donner (resolve.option_decision)
+    rpo: str = ""         # RPO : identifiant de la passe rapide lancée si la lecture dit « lance » (resolve.rpo_decision), sinon remise du jeu de course
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
@@ -86,6 +87,20 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
     # --- le quarterback garde : QB power (dans le trou, courses de lecture), le résultat vient de sa vitesse / agilité
     RunPlay("qb_power_left", "QB power gauche", "inside", "left", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
     RunPlay("qb_power_right", "QB power droite", "inside", "right", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
+    # --- spread : speed option, counter read (bash), power read, QB draw, RPO (inside zone + bubble / slant / stick)
+    RunPlay("speed_option_left", "Speed option gauche", "outside", "left", {"nickel": 0.8, "dime": 1.5, "3-4": -1.0, "blitz": -1.5}, bonus=4.0, option=True),
+    RunPlay("speed_option_right", "Speed option droite", "outside", "right", {"nickel": 0.8, "dime": 1.5, "3-4": -1.0, "blitz": -1.5}, bonus=4.0, option=True),
+    RunPlay("counter_read_left", "Counter read gauche (bash)", "inside", "left", {"blitz": 1.5, "3-4": 0.5, "nickel": 0.3}, bonus=3.5, style="counter", option=True),
+    RunPlay("counter_read_right", "Counter read droite (bash)", "inside", "right", {"blitz": 1.5, "3-4": 0.5, "nickel": 0.3}, bonus=3.5, style="counter", option=True),
+    RunPlay("power_read_left", "Power read gauche", "inside", "left", {"nickel": 0.5, "dime": 1.0, "3-4": -1.0, "blitz": -1.5}, bonus=3.5, style="power", option=True),
+    RunPlay("power_read_right", "Power read droite", "inside", "right", {"nickel": 0.5, "dime": 1.0, "3-4": -1.0, "blitz": -1.5}, bonus=3.5, style="power", option=True),
+    RunPlay("qb_draw", "QB draw", "inside", "center", {"dime": 3.0, "nickel": 1.5, "4-3": -1.0, "3-4": -2.0, "blitz": 3.0}, "QB", 0, 4.5),
+    RunPlay("rpo_bubble_left", "RPO inside zone + bubble gauche", "inside", "left", {}, bonus=0.5, rpo="bubble_screen"),
+    RunPlay("rpo_bubble_right", "RPO inside zone + bubble droite", "inside", "right", {}, bonus=0.5, rpo="bubble_screen"),
+    RunPlay("rpo_slant_left", "RPO inside zone + slant gauche", "inside", "left", {}, bonus=0.5, rpo="slant"),
+    RunPlay("rpo_slant_right", "RPO inside zone + slant droite", "inside", "right", {}, bonus=0.5, rpo="slant"),
+    RunPlay("rpo_stick_left", "RPO inside zone + stick gauche", "inside", "left", {}, bonus=0.5, rpo="stick"),
+    RunPlay("rpo_stick_right", "RPO inside zone + stick droite", "inside", "right", {}, bonus=0.5, rpo="stick"),
     # --- receveur porteur (motion) : jet sweep, le receveur part en mouvement et prend le ballon à pleine vitesse (moteur abstrait)
     RunPlay("jet_sweep_left", "Jet sweep gauche", "outside", "left", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6),
     RunPlay("jet_sweep_right", "Jet sweep droite", "outside", "right", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6))}
@@ -272,6 +287,29 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 4, "man": 4, "cover_2": 4, "cover_3": -1, "cover_4": -2}, play_action=True),
     PassConcept("pa_dig", "Play action dig", "intermediate", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0)),
                 {"cover_1": 2, "man": 2, "cover_2": 5, "cover_3": 2, "cover_4": -1}, play_action=True),
+    # --- spread / Air Raid : switch, mesh + wheel / dig, snag, double smash, stick nod, fade stop, écrans (tunnel, back, centre), shot en play action
+    PassConcept("switch", "Switch (verticales croisées)", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 4, "cover_2": 3, "cover_3": -1, "cover_4": 3}),
+    PassConcept("mesh_wheel", "Mesh + wheel", "intermediate", _R(("TE", 0), ("WR", 1), ("RB", 0), ("WR", 0)),
+                {"cover_1": 5, "man": 6, "cover_2": 2, "cover_3": -2, "cover_4": -1}),
+    PassConcept("mesh_dig", "Mesh + dig (smoke)", "intermediate", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0)),
+                {"cover_1": 4, "man": 5, "cover_2": 3, "cover_3": -1, "cover_4": -2}),
+    PassConcept("snag", "Snag (spot)", "short", _R(("WR", 1), ("WR", 0), ("RB", 0), ("TE", 0)),
+                {"cover_1": 1, "man": 0, "cover_2": 2, "cover_3": 4, "cover_4": 0}),
+    PassConcept("double_smash", "Double smash", "short", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 1, "man": 0, "cover_2": 6, "cover_3": 1, "cover_4": 2}),
+    PassConcept("stick_nod", "Stick nod (stick and go)", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 4, "man": 5, "cover_2": 1, "cover_3": 2, "cover_4": 2}),
+    PassConcept("fade_stop", "Fade stop", "intermediate", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 2, "man": 2, "cover_2": -1, "cover_3": 3, "cover_4": 0}),
+    PassConcept("tunnel_screen", "Tunnel screen", "short", _R(("WR", 1), ("WR", 2), ("RB", 0), ("TE", 0)),
+                {"cover_1": 2, "man": 3, "cover_2": 2, "cover_3": 3, "cover_4": 3}, yac=3.8, air_scale=0.3, fit_blitz=5.0),
+    PassConcept("slip_screen", "Slip screen (back)", "short", _R(("RB", 0), ("WR", 1), ("TE", 0), ("WR", 0)),
+                {"cover_1": 1, "man": 2, "cover_2": 1, "cover_3": 2, "cover_4": 2}, yac=3.2, air_scale=0.3, fit_blitz=6.0),
+    PassConcept("middle_screen", "Écran du back au centre", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
+                {"cover_1": 1, "man": 1, "cover_2": 2, "cover_3": 3, "cover_4": 3}, yac=4.2, air_scale=0.3, fit_blitz=7.0),
+    PassConcept("pa_shot", "Play action shot", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 4, "man": 4, "cover_2": 3, "cover_3": -3, "cover_4": -3}, play_action=True),
 )}
 
 

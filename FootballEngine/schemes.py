@@ -100,6 +100,10 @@ PLAY_STYLE = {
     "mills": (("aggressiveness", 0.5),), "wheel": (("aggressiveness", 0.5), ("trick_plays", 0.2)), "fade": (("aggressiveness", 0.7),),
     "deep_out": (("aggressiveness", 0.3),), "dagger": (("aggressiveness", 0.3),),
     "pa_cross": (("trick_plays", 0.4), ("aggressiveness", 0.4)), "pa_dig": (("trick_plays", 0.3),),
+    "switch": (("aggressiveness", 0.4),), "mesh_wheel": (("tempo", 0.3),), "mesh_dig": (("tempo", 0.3),), "snag": (("tempo", 0.3),),
+    "double_smash": (("tempo", 0.3),), "stick_nod": (("trick_plays", 0.4), ("aggressiveness", 0.3)), "fade_stop": (("aggressiveness", 0.3),),
+    "tunnel_screen": (("tempo", 0.4),), "slip_screen": (("trick_plays", 0.2),), "middle_screen": (("trick_plays", 0.2),),
+    "pa_shot": (("aggressiveness", 0.6), ("trick_plays", 0.3)),
 }
 # jeux « truqués » : un coach qui n'aime pas ça ne les appelle presque jamais
 TRICK_PLAYS = ("reverse", "flea_flicker")
@@ -115,6 +119,9 @@ PLAY_HOME = {                                                  # personnel et fo
     "spacing": ("11", "trips"), "shallow": ("11", "shotgun"), "bubble_screen": ("10", "doubles"), "swing": ("11", "trey"), "choice": ("11", "trey"),
     "levels": ("12", "ace"), "dagger": ("11", "trey"), "angle": ("21", "offset_i"), "mills": ("12", "off_balanced"), "wheel": ("21", "split_back"),
     "fade": ("11", "empty"), "deep_out": ("12", "ace"), "pa_cross": ("12", "ace"), "pa_dig": ("21", "wing"),
+    "switch": ("10", "shotgun"), "mesh_wheel": ("11", "trips"), "mesh_dig": ("10", "doubles"), "snag": ("11", "trips"), "double_smash": ("10", "doubles"),
+    "stick_nod": ("11", "trips"), "fade_stop": ("10", "empty"), "tunnel_screen": ("10", "doubles"), "slip_screen": ("11", "shotgun"),
+    "middle_screen": ("11", "pistol"), "pa_shot": ("12", "ace"),
 }
 
 
@@ -161,6 +168,62 @@ for _base, _side in (("power", "right"), ("toss", "right"), ("read_option", "rig
     PLAY_FORMATIONS[f"{_base}_{_side}"] = PLAY_FORMATIONS[f"{_base}_left"]
 
 
+PLAY_FORMATIONS.update({
+    "switch": {"shotgun": 3, "trips": 2.5, "doubles": 2, "trey": 1.5, "empty": 1.5, "pistol": 1, "bunch": 1},
+    "mesh_wheel": {"trips": 2.5, "doubles": 2, "shotgun": 2, "trey": 1.5, "bunch": 1.5, "empty": 1, "pistol": 1},
+    "mesh_dig": {"shotgun": 2.5, "trips": 2, "doubles": 2, "empty": 1.5, "trey": 1.5, "bunch": 1},
+    "snag": {"trips": 3, "bunch": 2, "shotgun": 2, "trey": 1.5, "doubles": 1.5, "empty": 1, "under_center": 1},
+    "double_smash": {"doubles": 3, "shotgun": 2.5, "empty": 2, "trips": 1, "trey": 1.5, "pistol": 1},
+    "stick_nod": {"trips": 2.5, "shotgun": 2.5, "doubles": 2, "trey": 1.5, "bunch": 1.5, "empty": 1, "under_center": 1},
+    "fade_stop": {"empty": 2.5, "doubles": 2, "trips": 2, "shotgun": 2, "bunch": 1.5, "trey": 1},
+    "tunnel_screen": {"doubles": 3, "trips": 2, "shotgun": 2, "empty": 1, "bunch": 1.5, "trey": 1.5},
+    "slip_screen": {"shotgun": 3, "pistol": 2, "doubles": 1.5, "trey": 1.5, "under_center": 1.5, "split_back": 1},
+    "middle_screen": {"shotgun": 3, "pistol": 2, "under_center": 2, "split_back": 1.5, "doubles": 1, "trey": 1},
+    "pa_shot": {"under_center": 3, "ace": 2, "pistol": 2, "split_back": 1.5, "wing": 1.5, "trey": 1, "shotgun": 1},
+})
+# nouveaux concepts spread / Air Raid : poids dans chaque playbook (la table de chaque schéma ci-dessus ne les liste pas)
+_NEW_CONCEPT_WEIGHTS = {
+    "Air Raid / Spread": {"mesh_wheel": 1.8, "mesh_dig": 1.9, "switch": 1.4, "snag": 1.6, "double_smash": 1.6, "stick_nod": 1.2, "fade_stop": 1.1,
+                          "tunnel_screen": 1.8, "slip_screen": 1.0, "middle_screen": 0.7, "pa_shot": 0.9},
+    "West Coast": {"snag": 2.0, "double_smash": 1.5, "slip_screen": 1.6, "middle_screen": 1.4, "tunnel_screen": 0.9, "mesh_dig": 1.2, "stick_nod": 0.9, "fade_stop": 0.9},
+    "Air Coryell": {"switch": 1.8, "pa_shot": 2.0, "stick_nod": 1.6, "fade_stop": 1.4, "mesh_dig": 0.8},
+    "Erhardt-Perkins": {"snag": 1.3, "mesh_dig": 1.5, "switch": 1.0, "double_smash": 1.0, "middle_screen": 0.9},
+    "Wide Zone (Shanahan)": {"pa_shot": 2.0, "slip_screen": 1.0, "snag": 0.8},
+    "Power Run": {"pa_shot": 1.6, "middle_screen": 0.9},
+    "Option / RPO": {"tunnel_screen": 1.6, "slip_screen": 1.0, "snag": 1.2, "pa_shot": 1.0},
+}
+for _name, _extra in _NEW_CONCEPT_WEIGHTS.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+_NEW_RUN_WEIGHTS = {'Air Raid / Spread': {'rpo_bubble_left': 2.4, 'rpo_bubble_right': 2.4, 'rpo_slant_left': 2.0, 'rpo_slant_right': 2.0, 'rpo_stick_left': 1.6, 'rpo_stick_right': 1.6, 'read_option_left': 1.8, 'read_option_right': 1.8, 'power_read_left': 1.5, 'power_read_right': 1.5, 'counter_read_left': 1.2, 'counter_read_right': 1.2, 'qb_draw': 1.4, 'jet_sweep_left': 1.4, 'jet_sweep_right': 1.4, 'speed_option_left': 0.8, 'speed_option_right': 0.8},
+    'Option / RPO': {'rpo_bubble_left': 2.2, 'rpo_bubble_right': 2.2, 'rpo_slant_left': 1.8, 'rpo_slant_right': 1.8, 'rpo_stick_left': 1.4, 'rpo_stick_right': 1.4, 'speed_option_left': 2.2, 'speed_option_right': 2.2, 'counter_read_left': 2.0, 'counter_read_right': 2.0, 'power_read_left': 1.8, 'power_read_right': 1.8, 'qb_draw': 1.2},
+    'Erhardt-Perkins': {'rpo_slant_left': 0.8, 'rpo_slant_right': 0.8, 'rpo_stick_left': 0.8, 'rpo_stick_right': 0.8, 'power_read_left': 0.7, 'power_read_right': 0.7},
+    'West Coast': {'rpo_slant_left': 0.9, 'rpo_slant_right': 0.9, 'rpo_stick_left': 0.8, 'rpo_stick_right': 0.8},
+    'Power Run': {'power_read_left': 1.2, 'power_read_right': 1.2, 'counter_read_left': 1.2, 'counter_read_right': 1.2, 'qb_draw': 0.8},
+    'Wide Zone (Shanahan)': {'rpo_stick_left': 0.9, 'rpo_stick_right': 0.9, 'rpo_bubble_left': 0.8, 'rpo_bubble_right': 0.8}}
+for _name, _extra in _NEW_RUN_WEIGHTS.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+PLAY_FORMATIONS.update({
+    "speed_option_left": {"pistol": 3, "shotgun": 2.5, "trey": 1.5, "doubles": 1, "split_back": 0.8, "off_balanced": 0.7},
+    "counter_read_left": {"shotgun": 3, "pistol": 2.5, "trey": 1.5, "off_balanced": 1, "doubles": 1, "under_center": 0.7},
+    "power_read_left": {"shotgun": 3, "pistol": 2.5, "trey": 1.5, "doubles": 1.2, "off_balanced": 1},
+    "qb_draw": {"shotgun": 3, "pistol": 2, "doubles": 2, "trey": 1.2, "off_balanced": 0.8, "under_center": 0.6},
+    "rpo_bubble_left": {"doubles": 3, "shotgun": 2.5, "pistol": 2, "trey": 1.2, "off_balanced": 0.8},
+    "rpo_slant_left": {"shotgun": 3, "doubles": 2.5, "pistol": 2.5, "trey": 1.5, "off_balanced": 0.8},
+    "rpo_stick_left": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "off_balanced": 0.8, "under_center": 0.6},
+})
+for _base in ("speed_option", "counter_read", "power_read", "rpo_bubble", "rpo_slant", "rpo_stick"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"speed_option_left": ("11", "pistol"), "speed_option_right": ("11", "pistol"), "counter_read_left": ("11", "shotgun"),
+                  "counter_read_right": ("11", "shotgun"), "power_read_left": ("11", "shotgun"), "power_read_right": ("11", "shotgun"),
+                  "qb_draw": ("11", "shotgun"), "rpo_bubble_left": ("10", "doubles"), "rpo_bubble_right": ("10", "doubles"),
+                  "rpo_slant_left": ("11", "shotgun"), "rpo_slant_right": ("11", "shotgun"), "rpo_stick_left": ("11", "pistol"), "rpo_stick_right": ("11", "pistol")})
+PLAY_STYLE.update({"speed_option_left": (("trick_plays", 0.5), ("tempo", 0.3)), "speed_option_right": (("trick_plays", 0.5), ("tempo", 0.3)),
+                   "counter_read_left": (("trick_plays", 0.4), ("run_pass", -0.2)), "counter_read_right": (("trick_plays", 0.4), ("run_pass", -0.2)),
+                   "power_read_left": (("trick_plays", 0.3), ("run_pass", -0.2)), "power_read_right": (("trick_plays", 0.3), ("run_pass", -0.2)),
+                   "qb_draw": (("trick_plays", 0.3), ("aggressiveness", 0.3)),
+                   **{f"rpo_{k}_{s}": (("tempo", 0.5), ("trick_plays", 0.2)) for k in ("bubble", "slant", "stick") for s in ("left", "right")}})
+
+
 def play_formations(play_id: str) -> dict:
     """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
     return PLAY_FORMATIONS.get(play_id, {})
@@ -172,7 +235,7 @@ SPECIALTY = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "p
              "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right", "buck_left", "buck_right",
              "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out",
-             "pa_cross", "pa_dig")
+             "pa_cross", "pa_dig", "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot")
 SPECIALTY_DEFAULT = 0.4
 
 

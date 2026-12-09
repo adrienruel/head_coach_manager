@@ -11,7 +11,12 @@ PLAY_NAMES = {"inside_left": "inside run à gauche", "inside_center": "inside ru
               "short": "passe courte", "intermediate": "passe intermédiaire", "deep": "passe longue", "slant": "slant", "mesh": "mesh",
               "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "counter à gauche",
               "counter_right": "counter à droite", "qb_sneak": "QB sneak", "screen": "écran", "hitch": "hitch", "out": "out", "flood": "flood",
-              "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot"}
+              "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot",
+              "speed_option_left": "speed option à gauche", "speed_option_right": "speed option à droite", "counter_read_left": "counter read à gauche",
+              "counter_read_right": "counter read à droite", "power_read_left": "power read à gauche", "power_read_right": "power read à droite", "qb_draw": "QB draw",
+              "rpo_bubble_left": "RPO inside zone + bubble (gauche)", "rpo_bubble_right": "RPO inside zone + bubble (droite)",
+              "rpo_slant_left": "RPO inside zone + slant (gauche)", "rpo_slant_right": "RPO inside zone + slant (droite)",
+              "rpo_stick_left": "RPO inside zone + stick (gauche)", "rpo_stick_right": "RPO inside zone + stick (droite)"}
 FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9", "bear": "bear", "stack_46": "46", "tite": "tite", "okie": "okie",
                "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
@@ -101,6 +106,8 @@ def describe(ev) -> str:
         extra.append("jeu explosif")
     if "dpi" in flags:
         extra.append("faute sur le receveur")
+    if "rpo_throw" in flags or "rpo_give" in flags:
+        extra.append(("le QB lance la passe rapide" if "rpo_throw" in flags else "le QB donne le ballon") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
     if "option_keep" in flags or "option_give" in flags:
         extra.append(("le QB garde" if "option_keep" in flags else "le QB donne") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
     tail = f" ({', '.join(extra)})" if extra else ""

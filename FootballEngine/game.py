@@ -321,10 +321,21 @@ class Game:
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
         ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s)
-        if call.kind == "run":
-            self._run(ev, off, dfn, RUN_PLAYS[call.play], cov, dcall, off_t, def_t)
+        rpo = None
+        if call.kind == "run" and RUN_PLAYS[call.play].rpo:                      # RPO : le QB lit le linebacker et lance ou donne
+            rpo = R.rpo_decision(off, dfn, dcall.tags[0], dcall.blitz != "none", cov, self.rng)
+            bonus = R.Tuning.OPTION_RIGHT if rpo["correct"] else R.Tuning.OPTION_WRONG
+        if rpo and rpo["throw"]:
+            ev.type = "pass"
+            pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation)
+            self._pass(ev, off, dfn, PASS_CONCEPTS[pcall.play], cov, blitz, pcall, dcall, off_t, def_t, bonus)
+        elif call.kind == "run":
+            self._run(ev, off, dfn, RUN_PLAYS[call.play], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
         else:
             self._pass(ev, off, dfn, PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
+        if rpo:
+            ev.flags += ["rpo_throw" if rpo["throw"] else "rpo_give"] + ([] if rpo["correct"] else ["bad_read"])
+            ev.offense_call["rpo"] = "throw" if rpo["throw"] else "give"
         self._emit(ev, before)
         self._update_momentum(ev, off_t.name, def_t.name)
         for p in off.everyone() + dfn.everyone():
@@ -495,8 +506,9 @@ class Game:
         return {"left": (v[0] + v[1]) / 2, "center": (v[1] + v[2] + v[3]) / 3, "right": (v[3] + v[4]) / 2}
 
     # --- course
-    def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t):
+    def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, bonus: float = 0.0):
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap)
+        pa += bonus
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
         if self.engine == "2d" and P2D.supports("run", play.id):
@@ -526,8 +538,9 @@ class Game:
         self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35, spatial_floor=0.09), off_t)
 
     # --- passe
-    def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t):
+    def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t, bonus: float = 0.0):
         pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family)
+        pa += bonus
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
         pp += DEF_FRONTS[dcall.front or "base"].rush

@@ -193,6 +193,23 @@ def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng) -> Dict:
     return {"keep": crash if correct else not crash, "correct": correct, "crash": crash, "quality": round(quality, 1)}
 
 
+def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng) -> Dict:
+    """
+    RPO : le QB lit un défenseur (le linebacker de la boîte). S'il monte sur la course, la bonne lecture est de lancer la passe rapide (la boîte est
+    allégée) ; s'il recule en couverture, de donner le ballon. La qualité de la lecture mêle awareness et précision, moins la discipline du défenseur.
+    Retourne {throw, correct, commit, quality}.
+    """
+    qb = off.qb
+    quality = 0.6 * qb["awareness"] + 0.4 * qb["accuracy"]
+    reader = dfn.lb[0] if dfn.lb else (dfn.s[-1] if dfn.s else None)
+    discipline = reader["awareness"] if reader is not None else 70.0
+    p_commit = clip(0.5 + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0) + (-0.05 if cov.family == "man" else 0.03), 0.3, 0.7)
+    commit = rng.random() < p_commit
+    p_right = clip(0.55 + 0.0075 * (quality - 40.0) - 0.003 * (discipline - 70.0), 0.35, 0.97)
+    correct = rng.random() < p_right
+    return {"throw": commit if correct else not commit, "correct": correct, "commit": commit, "quality": round(quality, 1)}
+
+
 def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], List[Player]]:
     ol, dl = off.ol, dfn.dl
     blockers = {"left": ol[0:2], "center": ol[1:4], "right": ol[3:5]}[side]

@@ -45,6 +45,19 @@ NOTES = {
     "stretch_right": "Course de zone en étirement : le RB lit les blocs et recoupe. Très bon contre les fronts légers et les nickel / dime.",
     "buck_left": "Le guard tire vers l'extérieur et ouvre un couloir de sweep : force et largeur à la fois.",
     "buck_right": "Le guard tire vers l'extérieur et ouvre un couloir de sweep : force et largeur à la fois.",
+    "speed_option_left": "Le QB court vers la touche et lit l'ailier : il garde ou pitche au dernier moment. Dangereux avec un QB rapide.",
+    "speed_option_right": "Le QB court vers la touche et lit l'ailier : il garde ou pitche au dernier moment. Dangereux avec un QB rapide.",
+    "counter_read_left": "Counter (guard et tackle tirent) avec lecture de l'ailier : le QB garde ou donne, casse les défenses qui poursuivent à plat.",
+    "counter_read_right": "Counter (guard et tackle tirent) avec lecture de l'ailier : le QB garde ou donne, casse les défenses qui poursuivent à plat.",
+    "power_read_left": "Power avec lecture de l'ailier : un guard tire et le QB garde ou donne. Mélange course de puissance et menace du QB.",
+    "power_read_right": "Power avec lecture de l'ailier : un guard tire et le QB garde ou donne. Mélange course de puissance et menace du QB.",
+    "qb_draw": "Fausse passe puis course du QB au centre : fonctionne contre les nickel / dime et les rushers qui montent.",
+    "rpo_bubble_left": "Inside zone avec bubble : le QB lit le linebacker, il donne si la boîte reste lourde, lance le bubble si elle se vide.",
+    "rpo_bubble_right": "Inside zone avec bubble : le QB lit le linebacker, il donne si la boîte reste lourde, lance le bubble si elle se vide.",
+    "rpo_slant_left": "Inside zone avec slant derrière le linebacker : la lecture donne la course ou la passe rapide, punit les linebackers qui montent.",
+    "rpo_slant_right": "Inside zone avec slant derrière le linebacker : la lecture donne la course ou la passe rapide, punit les linebackers qui montent.",
+    "rpo_stick_left": "Inside zone avec stick : lecture du linebacker, passe de 5 yards si il monte, remise sinon.",
+    "rpo_stick_right": "Inside zone avec stick : lecture du linebacker, passe de 5 yards si il monte, remise sinon.",
     "triple_option_left": "Le QB lit deux défenseurs : remise au fullback, garde, ou pitch au RB. Gros gains contre nickel / dime, perte si le front blitze.",
     "triple_option_right": "Le QB lit deux défenseurs : remise au fullback, garde, ou pitch au RB. Gros gains contre nickel / dime, perte si le front blitze.",
     "qb_power_left": "Le QB garde dans le trou derrière un guard qui tire : décisif avec un QB solide qui court, un pocket passer s'y fait punir.",
@@ -64,6 +77,17 @@ NOTES = {
     "fade": "Balle en coin de terrain : gros gain contre l'individuelle, surtout dans la zone rouge.",
     "deep_out": "Out à 16 yards : bat la Cover 3 et la Cover 4, perdu en Cover 2.",
     "pa_cross": "Fausse remise puis croiseurs profonds derrière les linebackers qui ont mordu : bat Cover 1, Man et Cover 2.",
+    "switch": "Deux receveurs échangent leurs verticales (post / corner) : le pattern-match de la défense se grippe, bon contre la Cover 4 et la Cover 2.",
+    "mesh_wheel": "Mesh sous la défense et wheel par-dessus : bat la man et la Cover 1, ouvre le fond quand les linebackers suivent les croisements.",
+    "mesh_dig": "Mesh à mi-hauteur et dig au-dessus (smoke) : la man se prend dans les croisements, le dig profite des linebackers collés au mesh.",
+    "snag": "Triangle snag : corner (spot), hitch du slot et flat. Lecture simple du flat au hitch, bat la Cover 3 et la zone courte.",
+    "double_smash": "Hitch + corner des deux côtés : met le corner devant un choix, très bon contre la Cover 2 (le corner colle au hitch).",
+    "stick_nod": "Le slot montre le stick puis part en profondeur : punit le défenseur qui a mordu au jeu court, bon contre la man et la Cover 1.",
+    "fade_stop": "Fade puis arrêt devant le safety : le ballon dans le coin ou le stop selon le défenseur, bat la Cover 3 sans prendre trop de risques.",
+    "tunnel_screen": "Le slot reçoit derrière la ligne avec un mur de blocs à l'extérieur : sort le ballon vite, la parade au blitz et à la Cover 4.",
+    "slip_screen": "Le back bloque, puis se glisse dans le flat : le ballon de secours au blitz, avec de bons blocs devant.",
+    "middle_screen": "Écran du back au centre derrière les OL qui lâchent leurs blocs : piège les pass rushers, gros gain si le blitz vient.",
+    "pa_shot": "Fausse remise puis coup profond (post + corner) : exploite une course qui marche, gros gain contre une défense qui monte.",
     "pa_dig": "Fausse remise puis dig derrière les linebackers : profite d'une course qui marche, bat la Cover 2.",
 }
 
@@ -105,9 +129,9 @@ def diagram(play_id):
                 pts = [(by, -6.0), (by + 10.0, -3.0), (by + 17.0, 4.0), (by + 17.0, 10.0)]
             elif run.gap == "outside" and run.carrier == "QB":
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.5, 0.5), (aim_y, 4.0), (aim_y + (3 if aim_y > by else -3), 10.0)]
-            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck")):
+            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck", "speed_option")):
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.7, -1.5), (aim_y, 3.0), (aim_y + (3 if aim_y > by else -3), 9.0)]
-            elif play_id.startswith(("counter", "power", "trap")):
+            elif play_id.startswith(("counter", "power", "trap")):            # counter, counter_read, power, power_read, trap
                 pts = [(carrier.y + (-3.5 if aim_y > by else 3.5), carrier.x - los + 0.5), (aim_y, 2.0), (aim_y, 8.0)]
             else:
                 pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]

@@ -31,13 +31,15 @@ from FootballEngine.sim2d import CONTACT, DT, SCALE_TRACE, Body, Recorder, close
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
                           "counter_right", "qb_sneak", "power_left", "power_right", "toss_left", "toss_right", "read_option_left",
                           "read_option_right", "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right",
-                          "buck_left", "buck_right", "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right"})
+                          "buck_left", "buck_right", "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right",
+                          "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw"})
 # reverse, jet sweep : porteur receveur, moteur abstrait
 PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot", "screen",
                               "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner",
                               "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak",
                               "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade",
-                              "deep_out", "pa_cross", "pa_dig"})     # flea flicker : moteur abstrait
+                              "deep_out", "pa_cross", "pa_dig",
+                              "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot"})     # flea flicker : moteur abstrait
 
 
 def supports(kind: str, play: str) -> bool:
@@ -106,14 +108,19 @@ class T2:
                                      # deuxième série (décembre 2026) : moyenne des deux dernières itérations d'un recalage de 4 x 500 matchs
                                      "spacing": -5.3, "shallow": -29.2, "bubble_screen": -17.1, "swing": 0.3, "choice": -9.9, "levels": -1.9,
                                      "dagger": -20.0, "angle": 22.7, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
-                                     "pa_dig": 2.1}
+                                     "pa_dig": 2.1,
+                                     # spread / Air Raid (décembre 2026) : recalés (compare2d / calib_new3, 2 itérations)
+                                     "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
+                                     "tunnel_screen": -9.5, "slip_screen": 0.3, "middle_screen": -3.7, "pa_shot": 1.3}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
                                  "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": -2.0, "read_option_right": -0.4,
                                  # deuxième série (décembre 2026), 700 courses par jeu
                                  "dive": -3.5, "trap_left": 0.4, "trap_right": -1.2, "iso_left": -2.1, "iso_right": 1.0, "stretch_left": 5.9,
                                  "stretch_right": 8.2, "buck_left": 8.2, "buck_right": 9.8, "triple_option_left": 1.2, "triple_option_right": 6.6,
-                                 "qb_power_left": -1.2, "qb_power_right": -0.4}
+                                 "qb_power_left": -1.2, "qb_power_right": -0.4,
+                                 # spread (décembre 2026) : recalés (calib_runs3)
+                                 "speed_option_left": 0.4, "speed_option_right": 3.5, "counter_read_left": -15.2, "counter_read_right": -9.0, "power_read_left": -15.2, "power_read_right": -12.9, "rpo_bubble_left": 4.3, "rpo_bubble_right": 4.3, "rpo_slant_left": 4.3, "rpo_slant_right": 4.3, "rpo_stick_left": 4.3, "rpo_stick_right": 4.3, "qb_draw": 4.3}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception

@@ -201,6 +201,51 @@ def _weighted(rng, table: Dict[str, float]):
     return rng.choices(keys, [table[k] for k in keys])[0]
 
 
+# situations : multiplicateurs de poids par jeu (zone rouge, ligne de but, dos au mur, 2 minutes, coups de poker, tenir le ballon)
+RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "stick": 1.5, "stick_nod": 1.5, "snag": 1.6, "mesh": 1.4, "slant": 1.4,
+           "pa_cross": 1.4, "corner": 1.3}
+GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5}
+TWO_MIN_PASS = {"out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
+SHOT_PASS = {"pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
+
+
+def situation_mult(kind: str, pid: str, s: State) -> float:
+    """Pondération situationnelle d'un jeu (>1 = favorisé). Ne lit rien du jeu adverse."""
+    m = 1.0
+    red, goal, backed = s.yard_line >= 80, s.yard_line >= 95, s.yard_line <= 10
+    two_min = s.quarter in (2, 4) and s.clock < 120 and (s.diff < 0 or s.quarter == 2)
+    if kind == "pass":
+        if red:
+            m *= RZ_PASS.get(pid, 1.0) * (0.5 if pid in SCREENS else 1.0)
+        if goal:
+            m *= GOAL_PASS.get(pid, 1.0)
+        if backed and (pid in SCREENS or pid in ("verticals", "pa_shot", "dagger")):
+            m *= 0.4                                                      # dos au mur : pas de jeu à risque
+        if two_min:
+            m *= TWO_MIN_PASS.get(pid, 1.0) * (0.4 if pid in SCREENS else 1.0)
+        if s.down in (1, 2) and s.distance <= 6 and 30 <= s.yard_line < 78 and not two_min:
+            m *= SHOT_PASS.get(pid, 1.0)                                  # coup de poker sur down favorable, hors zone rouge
+        if s.down >= 3 and s.distance >= 8 and pid in SCREENS:
+            m *= 0.6
+        return m
+    play = RUN_PLAYS.get(pid)
+    if play is None:
+        return m
+    if goal:
+        m *= 1.6 if play.gap == "inside" else 0.5
+        m *= 1.5 if pid in ("dive", "iso_left", "iso_right", "qb_power_left", "qb_power_right") else 1.0
+    elif red and play.option:
+        m *= 1.25
+    if s.quarter == 4 and s.clock < 420 and s.diff > 0:                   # tenir le ballon : courses intérieures
+        m *= 1.4 if play.gap == "inside" else 0.7
+    if backed and play.gap == "outside":
+        m *= 0.7
+    if s.down == 3 and s.distance >= 6 and pid == "draw":
+        m *= 1.4
+    return m
+
+
 class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
@@ -272,7 +317,15 @@ class OffenseAI:
                             "dive": 0.06, "trap_left": 0.03, "trap_right": 0.03, "iso_left": 0.05, "iso_right": 0.05,
                             "stretch_left": 0.05, "stretch_right": 0.05, "buck_left": 0.03, "buck_right": 0.03,
                             "triple_option_left": 0.03, "triple_option_right": 0.03, "qb_power_left": 0.03, "qb_power_right": 0.03,
-                            "jet_sweep_left": 0.02, "jet_sweep_right": 0.02})
+                            "jet_sweep_left": 0.02, "jet_sweep_right": 0.02,
+                            "speed_option_left": 0.02, "speed_option_right": 0.02, "counter_read_left": 0.02, "counter_read_right": 0.02,
+                            "power_read_left": 0.03, "power_read_right": 0.03, "qb_draw": 0.03 if s.distance > 3 else 0.0,
+                            "rpo_bubble_left": 0.03, "rpo_bubble_right": 0.03, "rpo_slant_left": 0.03, "rpo_slant_right": 0.03,
+                            "rpo_stick_left": 0.03, "rpo_stick_right": 0.03})
+            if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
+                for pid in weights:
+                    if RUN_PLAYS[pid].rpo:
+                        weights[pid] = 0.0
             if OFF_PERSONNEL[personnel].rb < 2:                                       # iso : demande un fullback
                 for pid in ("iso_left", "iso_right"):
                     weights[pid] = 0.0
@@ -282,7 +335,7 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid)
+                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
@@ -296,6 +349,10 @@ class OffenseAI:
             weights.update({"short": weights["short"] * 1.6, "deep": weights["deep"] * 0.6})
         if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
             weights["deep"] *= 1.8
+        if s.yard_line >= 80:                                         # peu de terrain derrière la défense
+            weights["deep"] *= 0.35 if s.yard_line < 95 else 0.1
+        elif s.yard_line <= 10:
+            weights["deep"] *= 0.6
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -306,11 +363,12 @@ class OffenseAI:
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60, 0.1, 0.75):      # reconnaît la faille probable de la défense
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
-                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0))
+                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
+                                                                    * situation_mult("pass", c.id, s))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"

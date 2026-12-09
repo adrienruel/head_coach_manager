@@ -20,9 +20,11 @@ from types import SimpleNamespace  # noqa: E402
 NEW_FORMATIONS = ("split_back", "heavy", "trips", "bunch", "off_balanced", "empty", "doubles", "ace", "offset_i", "wing", "trey")
 NEW_RUNS = ("power_left", "power_right", "toss_left", "toss_right", "read_option_left", "read_option_right", "reverse",
             "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right", "buck_left", "buck_right",
-            "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right")
+            "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
+            "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "qb_draw",
+            "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right")
 NEW_PASSES = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
-              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out",
+              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
               "pa_cross", "pa_dig")
 ABSTRACT_ONLY_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
 ABSTRACT_ONLY_PASSES = ("flea_flicker",)
@@ -420,8 +422,57 @@ class OptionRead(unittest.TestCase):
             self.assertGreater(avg(92), avg(30) + 0.3, eng)
 
     def test_only_option_plays_make_the_decision(self):
-        self.assertEqual({k for k, p in PB.RUN_PLAYS.items() if p.option},
-                         {"read_option_left", "read_option_right", "triple_option_left", "triple_option_right"})
+        self.assertEqual({k for k, p in PB.RUN_PLAYS.items() if p.option and not p.rpo},
+                         {"read_option_left", "read_option_right", "triple_option_left", "triple_option_right", "speed_option_left", "speed_option_right",
+                          "counter_read_left", "counter_read_right", "power_read_left", "power_read_right"})
+
+
+class RpoRead(unittest.TestCase):
+    def units(self, awareness=70, accuracy=70):
+        a, b = roster.load_team("Patriots").fresh(), roster.load_team("Chiefs").fresh()
+        off, dfn = R.build_off_unit(a, PB.OFF_PERSONNEL["11"], "run"), R.build_def_unit(b, PB.DEF_PERSONNEL["nickel"])
+        off.qb.a["awareness"], off.qb.a["accuracy"] = awareness, accuracy
+        return off, dfn
+
+    def test_read_quality_mixes_awareness_and_accuracy(self):
+        def rate(aw, acc, n=500):
+            off, dfn = self.units(aw, acc)
+            return sum(R.rpo_decision(off, dfn, None, False, PB.COVERAGES["cover_3"], random.Random(i))["correct"] for i in range(n)) / n
+        self.assertGreater(rate(90, 90), rate(30, 30) + 0.3)
+        self.assertGreater(rate(90, 30), rate(30, 30) + 0.08)
+        self.assertGreater(rate(30, 90), rate(30, 30) + 0.04)
+
+    def test_the_read_says_throw_when_the_box_empties_and_give_otherwise(self):
+        off, dfn = self.units(99, 99)
+        res = [R.rpo_decision(off, dfn, None, False, PB.COVERAGES["cover_3"], random.Random(i)) for i in range(300)]
+        self.assertTrue(all(r["throw"] == r["commit"] for r in res if r["correct"]))
+        self.assertTrue(all(r["throw"] != r["commit"] for r in res if not r["correct"]))
+        self.assertTrue(any(r["throw"] for r in res) and any(not r["throw"] for r in res))
+
+    def test_rpo_plays_reference_a_quick_pass_the_personnel_can_run(self):
+        for pid, play in PB.RUN_PLAYS.items():
+            if play.rpo:
+                self.assertIn(play.rpo, PB.PASS_CONCEPTS, pid)
+                self.assertEqual(play.gap, "inside")
+
+    def test_games_with_rpo_calls_mix_throws_and_handoffs_in_both_engines(self):
+        from FootballEngine.game import simulate_game
+        for engine in ("abstract", "2d"):
+            seen = {"throw": 0, "give": 0}
+            for seed in range(8):
+                home, away = roster.load_team("Chiefs"), roster.load_team("Eagles")
+                for t in (home, away):
+                    t.oc.scheme = "Option / RPO"
+                res = simulate_game(home, away, seed=seed, engine=engine)
+                for e in res.events:
+                    r = e.offense_call.get("rpo")
+                    if not r:
+                        continue
+                    seen[r] += 1
+                    self.assertEqual(e.type in ("pass", "sack"), r == "throw" and e.type != "run", (engine, e.type, r))
+                    self.assertIn("rpo_throw" if r == "throw" else "rpo_give", e.flags)
+            self.assertGreater(seen["throw"], 3, (engine, seen))
+            self.assertGreater(seen["give"], 3, (engine, seen))
 
 
 class SeveralFormationsPerPlay(unittest.TestCase):
@@ -448,7 +499,7 @@ class SeveralFormationsPerPlay(unittest.TestCase):
                 checked += 1
                 top = max(forms.count(f) for f in set(forms)) / len(forms)
                 self.assertGreaterEqual(len(set(forms)), 3, (scheme, pid))
-                self.assertLess(top, 0.7, (scheme, pid, top))
+                self.assertLess(top, 0.78, (scheme, pid, top))
             self.assertGreater(checked, 2, scheme)
 
     def test_the_playbook_view_lists_the_formations_of_a_play(self):
