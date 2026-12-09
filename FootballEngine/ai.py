@@ -203,10 +203,10 @@ def _weighted(rng, table: Dict[str, float]):
 
 # situations : multiplicateurs de poids par jeu (zone rouge, ligne de but, dos au mur, 2 minutes, coups de poker, tenir le ballon)
 RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "stick": 1.5, "stick_nod": 1.5, "snag": 1.6, "mesh": 1.4, "slant": 1.4,
-           "pa_cross": 1.4, "corner": 1.3, "hi_lo": 1.4, "texas": 1.4, "sprint_out": 1.3}
-GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5, "texas": 1.4, "pa_texas": 1.4, "waggle": 1.5}
+           "pa_cross": 1.4, "corner": 1.3, "hi_lo": 1.4, "texas": 1.4, "sprint_out": 1.3, "pa_drive": 1.4, "all_curls": 1.2}
+GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5, "texas": 1.4, "pa_texas": 1.4, "waggle": 1.5, "pa_wheel": 1.3, "pa_drive": 1.5, "pa_sprint": 1.3, "pa_power_cross": 1.3}
 TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
-SHOT_PASS = {"bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 
 
@@ -234,7 +234,7 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
         return m
     if goal:
         m *= 1.6 if play.gap == "inside" else 0.5
-        m *= 1.5 if pid in ("dive", "iso_left", "iso_right", "qb_power_left", "qb_power_right") else 1.0
+        m *= 1.5 if pid in ("dive", "iso_left", "iso_right", "qb_power_left", "qb_power_right", "duo_left", "duo_right") else 1.0
     elif red and play.option:
         m *= 1.25
     if s.quarter == 4 and s.clock < 420 and s.diff > 0:                   # tenir le ballon : courses intérieures
@@ -322,13 +322,16 @@ class OffenseAI:
                             "power_read_left": 0.03, "power_read_right": 0.03, "qb_draw": 0.03 if s.distance > 3 else 0.0,
                             "rpo_bubble_left": 0.03, "rpo_bubble_right": 0.03, "rpo_slant_left": 0.03, "rpo_slant_right": 0.03,
                             "rpo_stick_left": 0.03, "rpo_stick_right": 0.03,
-                            "zone_slice_left": 0.04, "zone_slice_right": 0.04, "lead_stretch_left": 0.03, "lead_stretch_right": 0.03})
+                            "zone_slice_left": 0.04, "zone_slice_right": 0.04, "lead_stretch_left": 0.03, "lead_stretch_right": 0.03,
+                            "duo_left": 0.05, "duo_right": 0.05, "crack_toss_left": 0.03, "crack_toss_right": 0.03, "pin_pull_left": 0.03, "pin_pull_right": 0.03,
+                            "wham_left": 0.03, "wham_right": 0.03, "gt_counter_left": 0.03, "gt_counter_right": 0.03, "power_1b_left": 0.04, "power_1b_right": 0.04,
+                            "counter_lead_left": 0.03, "counter_lead_right": 0.03})
             if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
                 for pid in weights:
                     if RUN_PLAYS[pid].rpo:
                         weights[pid] = 0.0
             if OFF_PERSONNEL[personnel].rb < 2:                                       # iso, stretch avec fullback : demandent un fullback
-                for pid in ("iso_left", "iso_right", "lead_stretch_left", "lead_stretch_right"):
+                for pid in ("iso_left", "iso_right", "lead_stretch_left", "lead_stretch_right", "counter_lead_left", "counter_lead_right"):
                     weights[pid] = 0.0
             if s.distance <= 3:
                 for pid in weights:

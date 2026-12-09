@@ -32,7 +32,7 @@ RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outsi
                           "counter_right", "qb_sneak", "power_left", "power_right", "toss_left", "toss_right", "read_option_left",
                           "read_option_right", "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right",
                           "buck_left", "buck_right", "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right",
-                          "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right", "qb_draw"})
+                          "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right", "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right", "qb_draw"})
 # reverse, jet sweep : porteur receveur, moteur abstrait
 PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot", "screen",
                               "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner",
@@ -40,10 +40,12 @@ PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_bo
                               "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade",
                               "deep_out", "pa_cross", "pa_dig",
                               "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
-                              "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas"})     # flea flicker : moteur abstrait
+                              "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
+                              "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive",
+                              "pa_power_cross", "pa_te_corner", "pa_sprint"})     # flea flicker : moteur abstrait
 
 
-BOOT_CONCEPTS = frozenset({"pa_boot", "waggle", "sprint_out"})      # le QB sort de la poche
+BOOT_CONCEPTS = frozenset({"pa_boot", "waggle", "sprint_out", "pa_wheel", "pa_drive", "pa_sprint"})      # le QB sort de la poche
 
 
 def supports(kind: str, play: str) -> bool:
@@ -117,7 +119,11 @@ class T2:
                                      "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
                                      "tunnel_screen": -9.5, "slip_screen": 0.3, "middle_screen": -3.7, "pa_shot": 1.3,
                                      # West Coast (décembre 2026) : recalés (4 itérations ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas)
-                                     "texas": -9.7, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": -32.0}
+                                     "texas": -9.7, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": -32.0,
+                                     # Wide Zone (décembre 2026) : à recaler
+                                     "yankee": 14.2, "deep_cross": 11.2, "pa_wheel": 1.5, "all_curls": -17.0, "pa_drive": 2.0,
+                                     # Power Run (décembre 2026)
+                                     "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
                                  "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": -2.0, "read_option_right": -0.4,
@@ -128,7 +134,12 @@ class T2:
                                  # spread (décembre 2026) : recalés (calib_runs3)
                                  "speed_option_left": 0.4, "speed_option_right": 3.5, "counter_read_left": -15.2, "counter_read_right": -9.0, "power_read_left": -15.2, "power_read_right": -12.9, "rpo_bubble_left": 4.3, "rpo_bubble_right": 4.3, "rpo_slant_left": 4.3, "rpo_slant_right": 4.3, "rpo_stick_left": 4.3, "rpo_stick_right": 4.3, "qb_draw": 4.3,
                                  # West Coast (décembre 2026) : recalés (calib_runs3)
-                                 "zone_slice_left": -4.3, "zone_slice_right": -0.4, "lead_stretch_left": 5.1, "lead_stretch_right": 7.4}
+                                 "zone_slice_left": -4.3, "zone_slice_right": -0.4, "lead_stretch_left": 5.1, "lead_stretch_right": 7.4,
+                                 # Wide Zone (décembre 2026) : recalés (calib_runs3)
+                                 "duo_left": 2.7, "duo_right": 1.2, "crack_toss_left": 9.0, "crack_toss_right": 8.2, "pin_pull_left": 5.9, "pin_pull_right": 7.4,
+                                 # Power Run (décembre 2026)
+                                 "wham_left": -0.4, "wham_right": 0.4, "gt_counter_left": -2.7, "gt_counter_right": 2.7, "power_1b_left": -3.5, "power_1b_right": -0.4,
+                                 "counter_lead_left": -3.5, "counter_lead_right": 2.7}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception

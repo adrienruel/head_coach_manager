@@ -35,15 +35,15 @@ DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
 FOCUS_PLAYS = {                               # focus offensifs du coaches meeting -> jeux travaillés
     "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak", "power_left", "power_right", "dive", "trap_left", "trap_right",
-                   "iso_left", "iso_right", "qb_power_left", "qb_power_right", "zone_slice_left", "zone_slice_right"),
+                   "iso_left", "iso_right", "qb_power_left", "qb_power_right", "zone_slice_left", "zone_slice_right", "duo_left", "duo_right", "wham_left", "wham_right", "power_1b_left", "power_1b_right"),
     "run_outside": ("outside_left", "outside_right", "counter_left", "counter_right", "toss_left", "toss_right", "read_option_left", "read_option_right",
                     "reverse",
-                    "stretch_left", "stretch_right", "lead_stretch_left", "lead_stretch_right", "buck_left", "buck_right", "triple_option_left", "triple_option_right",
+                    "stretch_left", "stretch_right", "lead_stretch_left", "lead_stretch_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right", "gt_counter_left", "gt_counter_right", "counter_lead_left", "counter_lead_right", "buck_left", "buck_right", "triple_option_left", "triple_option_right",
                     "jet_sweep_left", "jet_sweep_right", "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw"),
-    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash", "spacing", "shallow", "bubble_screen", "swing", "choice", "snag", "double_smash", "tunnel_screen", "slip_screen", "middle_screen", "texas", "hi_lo", "sprint_out"),
-    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood", "drive", "comeback", "levels", "dagger", "angle", "mesh_wheel", "mesh_dig", "fade_stop", "y_option", "sail"),
-    "pass_deep": ("deep", "post", "verticals", "corner", "y_cross", "double_move", "mills", "wheel", "fade", "deep_out", "switch", "stick_nod", "pa_shot", "bang8"),
-    "protection": ("pa_post", "pa_boot", "pa_leak", "flea_flicker", "pa_cross", "pa_dig", "pa_shot", "waggle", "pa_texas"),
+    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash", "spacing", "shallow", "bubble_screen", "swing", "choice", "snag", "double_smash", "tunnel_screen", "slip_screen", "middle_screen", "texas", "hi_lo", "sprint_out", "all_curls", "pa_sprint"),
+    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood", "drive", "comeback", "levels", "dagger", "angle", "mesh_wheel", "mesh_dig", "fade_stop", "y_option", "sail", "pa_drive"),
+    "pass_deep": ("deep", "post", "verticals", "corner", "y_cross", "double_move", "mills", "wheel", "fade", "deep_out", "switch", "stick_nod", "pa_shot", "bang8", "yankee", "deep_cross", "pa_te_corner"),
+    "protection": ("pa_post", "pa_boot", "pa_leak", "flea_flicker", "pa_cross", "pa_dig", "pa_shot", "waggle", "pa_texas", "yankee", "pa_wheel", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint"),
 }
 
 

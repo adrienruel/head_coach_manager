@@ -461,3 +461,10 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 - playbook.canonical_formation : un singleback sous le centre avec deux backs devient i_form (appliqué dans OffenseAI.call et game.py), donc plus de « sous le centre » à 21 personnel.
 - Vue du playbook : formations = alignements ; chaque carte indique les snaps possibles pour ce jeu dans la formation. Les clés internes ne changent pas (tables PLAY_FORMATIONS).
 - Reste : tables par jeu pour les 25 jeux de base (inside, outside, slant...), côté fort / faible (strong left/right) non modélisé, Twins left/right non distingué.
+
+== Wide Zone, tables de base, Power Run (décembre 2026) ==
+- Wide Zone : zone_slice, lead_stretch, duo, crack_toss, pin_pull + passes yankee, deep_cross, pa_wheel, all_curls, pa_drive (calibrés 2D).
+- Les 25 jeux de base ont chacun une table de formations (i_form, weak_i, twins inclus).
+- Power Run : courses wham, gt_counter, power_1b, counter_lead (L/R) ; passes pa_power_cross, pa_te_corner, pa_sprint. Calibrage 2D fait.
+- Reste : pa_te_corner oscillait (cible 9.1 vs 2D ~7.6, adj +18.7 à surveiller), yankee et all_curls encore instables entre itérations.
+- Motions (à faire plus tard, demande de Dana) : crack_toss, jet_sweep, power_read etc. n'ont pas de motion pré-snap ; le crack block du WR est seulement porté par le bonus/ajustement du jeu. Ajouter un système de motion (orbit, jet, short motion) avec effet sur les ajustements de la défense.

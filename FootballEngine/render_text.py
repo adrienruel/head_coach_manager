@@ -6,7 +6,12 @@ feront de même avec ce même flux.
 """
 import sys
 
-PLAY_NAMES = {"zone_slice_left": "zone slice à gauche", "zone_slice_right": "zone slice à droite", "lead_stretch_left": "stretch avec fullback à gauche",
+PLAY_NAMES = {"wham_left": "wham à gauche", "wham_right": "wham à droite", "gt_counter_left": "GT counter à gauche", "gt_counter_right": "GT counter à droite",
+              "power_1b_left": "power un back à gauche", "power_1b_right": "power un back à droite", "counter_lead_left": "counter avec fullback à gauche",
+              "counter_lead_right": "counter avec fullback à droite", "pa_power_cross": "power cross en play action", "pa_te_corner": "corner du TE en play action",
+              "pa_sprint": "sprint out en play action", "duo_left": "duo à gauche", "duo_right": "duo à droite", "crack_toss_left": "crack toss à gauche", "crack_toss_right": "crack toss à droite",
+              "pin_pull_left": "pin and pull à gauche", "pin_pull_right": "pin and pull à droite", "yankee": "Yankee", "deep_cross": "deep cross", "pa_wheel": "wheel en play action",
+              "all_curls": "all curls", "pa_drive": "naked drive", "zone_slice_left": "zone slice à gauche", "zone_slice_right": "zone slice à droite", "lead_stretch_left": "stretch avec fullback à gauche",
               "lead_stretch_right": "stretch avec fullback à droite", "texas": "Texas", "pa_texas": "Texas en play action", "y_option": "Y-option", "hi_lo": "hi-lo",
               "sprint_out": "sprint out", "waggle": "waggle", "sail": "sail", "bang8": "Bang 8", "inside_left": "inside run à gauche", "inside_center": "inside run au centre", "inside_right": "inside run à droite",
               "outside_left": "outside run à gauche", "outside_right": "outside run à droite",

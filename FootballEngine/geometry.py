@@ -489,6 +489,24 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
              "RB": "flat", "FB": "flat"},
     "bang8": {"X": "post", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "post", "Y": "seam", "Y2": "flat", "H": "flat",
               "RB": "checkdown", "FB": "block"},
+    # Wide Zone / Shanahan
+    "yankee": {"X": "post", "Z": "hitch", "SL": "deep_cross", "SR": "drag", "SL2": "post", "Y": "leak", "Y2": "flat", "H": "flat",
+               "RB": "flat", "FB": "block"},
+    "deep_cross": {"X": "deep_cross", "Z": "corner", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "seam", "Y2": "flat", "H": "flat",
+                   "RB": "checkdown", "FB": "block"},
+    "pa_wheel": {"X": "post", "Z": "out", "SL": "drag", "SR": "corner", "SL2": "out", "Y": "wheel", "Y2": "drag", "H": "flat",
+                 "RB": "flat", "FB": "block"},
+    "all_curls": {"X": "curl", "Z": "curl", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "curl", "Y2": "flat", "H": "flat",
+                  "RB": "checkdown", "FB": "flat"},
+    "pa_drive": {"X": "post", "Z": "drag", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "leak", "Y2": "flat", "H": "flat",
+                 "RB": "flat", "FB": "block"},
+    # Power Run
+    "pa_power_cross": {"X": "go", "Z": "dig", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "deep_cross", "Y2": "flat", "H": "flat",
+                       "RB": "flat", "FB": "block"},
+    "pa_te_corner": {"X": "post", "Z": "go", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "corner", "Y2": "leak", "H": "flat",
+                     "RB": "flat", "FB": "block"},
+    "pa_sprint": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+                  "RB": "flat", "FB": "block"},
     "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
                  "RB": "angle", "FB": "angle"},
 }
@@ -524,4 +542,8 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "rpo_bubble_left": (ball_y + 2.6, 1.6), "rpo_bubble_right": (ball_y - 2.6, 1.6), "rpo_slant_left": (ball_y + 2.6, 1.6),
             "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6),
             "zone_slice_left": (ball_y + 3.6, 1.8), "zone_slice_right": (ball_y - 3.6, 1.8),
-            "lead_stretch_left": (ball_y + 10.5, 2.4), "lead_stretch_right": (ball_y - 10.5, 2.4)}.get(play_id, (ball_y, 1.5))
+            "lead_stretch_left": (ball_y + 10.5, 2.4), "lead_stretch_right": (ball_y - 10.5, 2.4),
+            "duo_left": (ball_y + 2.4, 1.6), "duo_right": (ball_y - 2.4, 1.6), "crack_toss_left": (ball_y + 13.0, 3.2), "crack_toss_right": (ball_y - 13.0, 3.2),
+            "pin_pull_left": (ball_y + 9.0, 2.2), "pin_pull_right": (ball_y - 9.0, 2.2),
+            "wham_left": (ball_y + 2.0, 1.5), "wham_right": (ball_y - 2.0, 1.5), "gt_counter_left": (ball_y + 4.2, 1.9), "gt_counter_right": (ball_y - 4.2, 1.9),
+            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0)}.get(play_id, (ball_y, 1.5))

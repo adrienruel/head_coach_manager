@@ -18,12 +18,14 @@ from Game import playbook_learning as PL, playbook_view as PV  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 NEW_FORMATIONS = ("split_back", "heavy", "trips", "bunch", "off_balanced", "empty", "doubles", "ace", "offset_i", "wing", "trey")
-NEW_RUNS = ("zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right", "power_left", "power_right", "toss_left", "toss_right", "read_option_left", "read_option_right", "reverse",
+NEW_RUNS = ("duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
+            "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right",
+            "counter_lead_left", "counter_lead_right", "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right", "power_left", "power_right", "toss_left", "toss_right", "read_option_left", "read_option_right", "reverse",
             "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right", "buck_left", "buck_right",
             "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
             "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "qb_draw",
             "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right")
-NEW_PASSES = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
+NEW_PASSES = ("yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint", "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
               "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
               "pa_cross", "pa_dig", "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas")
 ABSTRACT_ONLY_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
@@ -476,6 +478,16 @@ class RpoRead(unittest.TestCase):
 
 
 class SeveralFormationsPerPlay(unittest.TestCase):
+    def test_every_play_of_the_playbook_has_a_table_of_legal_formations(self):
+        from Game import playbook_learning as PL
+        for pid in PL.OFF_PLAYS:
+            self.assertIn(pid, SCH.PLAY_FORMATIONS, pid)
+
+    def test_pass_only_formations_are_never_in_a_run_table(self):
+        for pid in PB.RUN_PLAYS:
+            for f in SCH.play_formations(pid):
+                self.assertIn("run", PB.FORMATIONS[f].get("kinds", ("run", "pass")), (pid, f))
+
     def test_every_specialty_play_has_a_table_of_legal_formations(self):
         for pid in SCH.SPECIALTY:
             table = SCH.play_formations(pid)
