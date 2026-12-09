@@ -286,6 +286,32 @@ def week_update(save, week, game_ids=()):
     book = Book(players)
     base = load_base()
     calls, snaps = _called(save["year"], game_ids)
+    _train(save, players, book, base, calls)
+    _learn_snaps(book, snaps)
+    book.save()
+
+
+def snap_update(save, game_ids=()):
+    """Match de présaison : seuls les actions jouées font apprendre le playbook (pas d'entraînement de la semaine)."""
+    players = offense_players()
+    if players.empty:
+        return
+    book = Book(players)
+    _calls, snaps = _called(save["year"], game_ids)
+    _learn_snaps(book, snaps)
+    book.save()
+
+
+def _learn_snaps(book, snaps):
+    for pid, per_play in snaps.items():
+        if pid not in book.players.index:
+            continue
+        f = book.factor(pid)
+        for play, n in per_play.items():
+            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * f) ** n)
+
+
+def _train(save, players, book, base, calls):
     for team, g in players.groupby("team"):
         if team == save.get("team") and modes.runs_offense(save):
             plays = user_week_plays(save)
@@ -300,13 +326,6 @@ def week_update(save, week, game_ids=()):
             rate = WEEK_RATE * book.factor(pid) * teach * dil
             for play in plays:
                 book.learn(pid, play, rate)
-    for pid, per_play in snaps.items():
-        if pid not in book.players.index:
-            continue
-        f = book.factor(pid)
-        for play, n in per_play.items():
-            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * f) ** n)
-    book.save()
 
 
 def offseason_decay():

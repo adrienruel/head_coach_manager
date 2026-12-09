@@ -167,10 +167,10 @@ def load_replay(year, game_id):
         return json.load(f)
 
 
-def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False):
+def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False, preseason=0):
     home, away = roster.load_team(team1_name), roster.load_team(team2_name)
     result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id), history=season_tendencies.load(year),
-                           controllers=build_controllers(home, away, year))
+                           controllers=build_controllers(home, away, year), preseason=preseason)
     log, stats = write_game_files(result, year, game_id)
     return {"Home": result.score[team1_name], "Away": result.score[team2_name], "winner": result.winner, "overtime": result.overtime,
             "final_quarter": 5 if result.overtime else 4, "play_log": log, "player_stats": stats}

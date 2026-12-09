@@ -1,7 +1,12 @@
 """
-Pré-saison (entre la draft et la saison) : un camp d'entraînement et trois matchs de présaison pour découvrir vos rookies.
+Pré-saison (entre la draft et la saison) : un camp d'entraînement et trois VRAIS matchs de présaison (toute la ligue joue, avec blessures).
 
-Le palier de scouting d'un rookie (Game/rookie_reveal.py) monte à chaque étape (EXPOSURE_PER_STEP de connaissance par étape). Vous pouvez en plus observer
+Les matchs utilisent le moteur de match : les titulaires ne jouent qu'une partie du match (FootballEngine/game.py : PRESEASON_STARTER_QUARTERS), puis la seconde et la
+troisième garde. Conséquences de chaque match : les joueurs apprennent le playbook par leurs actions (Game/playbook_learning.snap_update), les blessures sont réelles
+(durées, séquelles), et les rookies qui ont joué sont mieux connus de vos coachs (PLAY_GAIN de connaissance, selon la part d'actions jouées). Les résultats vont dans
+save["preseason"]["games"], jamais dans le classement de la saison.
+
+Le palier de scouting d'un rookie (Game/rookie_reveal.py) monte à chaque étape (EXPOSURE_PER_STEP au camp, GAME_EXPOSURE par match + le temps de jeu). Vous pouvez en plus observer
 de près des joueurs précis (rookies de votre effectif ou agents libres, ex. les non-draftés) : chaque observation coûte des points du budget de scouting de
 l'étape (même budget que le scouting des prospects, Game/prospect_scouting.py) et ajoute OBSERVE_GAIN de connaissance, définitivement. Un agent libre n'avance
 que par vos observations : s'il n'est pas observé, il garde son palier. Lancer la saison termine les étapes restantes automatiquement.
@@ -12,7 +17,11 @@ from Game import modes, prospect_scouting, prospect_view as pv, rookie_reveal as
 from Game.core import write_save
 
 STEPS = [("camp", "Training camp"), ("g1", "Preseason Game 1"), ("g2", "Preseason Game 2"), ("g3", "Preseason Game 3")]
-EXPOSURE_PER_STEP = 0.8          # connaissance gagnée par étape par tous les rookies sous contrat (4 étapes : 3,2 ; la saison prend le relais, voir rookie_reveal.exposure)
+EXPOSURE_PER_STEP = 0.8          # connaissance gagnée au camp par tous les rookies sous contrat
+GAME_EXPOSURE = 0.3              # connaissance gagnée par match de présaison par tous les rookies (en regardant le match)
+PLAY_GAIN = 0.9                  # connaissance en plus (au maximum) pour un rookie qui joue vraiment : racine de sa part d'actions / FULL_SHARE
+FULL_SHARE = 0.4                 # part d'actions de l'équipe à partir de laquelle le gain de temps de jeu est maximal
+TOTAL_EXPOSURE = EXPOSURE_PER_STEP + 3 * GAME_EXPOSURE
 OBSERVE_GAIN = 1.0               # connaissance ajoutée par une observation
 OBSERVE_COST = prospect_scouting.PLAYER_COST
 MAX_OBSERVATIONS = 3             # par joueur et par pré-saison
@@ -21,9 +30,17 @@ MAX_OBSERVATIONS = 3             # par joueur et par pré-saison
 def _state(save):
     st = save.get("preseason")
     if not st or st.get("year") != save.get("year"):
-        st = {"year": save.get("year"), "step": 0, "spent": 0, "observed": {}, "log": []}
+        st = {"year": save.get("year"), "step": 0, "spent": 0, "observed": {}, "log": [], "games": [], "played": {}}
         save["preseason"] = st
+    st.setdefault("games", [])
+    st.setdefault("played", {})
     return st
+
+
+def base_exposure(save):
+    """Connaissance 'de base' acquise pendant la pré-saison (camp, puis chaque match regardé)."""
+    n = int(_state(save)["step"])
+    return min(n, 1) * EXPOSURE_PER_STEP + max(0, n - 1) * GAME_EXPOSURE
 
 
 def step(save):
@@ -56,7 +73,7 @@ def candidates(save):
         r, e = ratings.loc[pid], entries[pid]
         out.append({"player_id": pid, "name": r["name"], "position": r["position"], "age": int(r["age"]), "mine": pid in mine, "tier": t,
                     "tier_name": pv.TIER_NAMES[t], "letter": e["letter"], "pot_letter": e["pot_letter"] if t >= 2 else None,
-                    "observed": int(_state(save)["observed"].get(pid, 0))})
+                    "observed": int(_state(save)["observed"].get(pid, 0)), "played": round(100 * float(_state(save)["played"].get(pid, 0.0)) / max(1, int(_state(save)["step"]) - 1))})
     out.sort(key=lambda x: (not x["mine"], x["tier"], x["name"]))
     return out
 
@@ -72,7 +89,9 @@ def view(save):
     done = int(st["step"])
     return {"available": True, "steps": [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS)],
             "step": done, "finished": done >= len(STEPS), "budget": budget(save), "spent": int(st["spent"]), "cost": OBSERVE_COST, "max_observations": MAX_OBSERVATIONS,
-            "can_scout": modes.controls_gm(save), "players": candidates(save), "log": st["log"][-30:]}
+            "can_scout": modes.controls_gm(save), "players": candidates(save), "log": st["log"][-30:],
+            "games": [g for g in st["games"] if save.get("team") in (g["home"], g["away"])], "league_games": st["games"][-16:] if st["games"] else [],
+            "next_is_game": done >= 1 and done < len(STEPS), "rotation": {"1": 1, "2": 2, "3": 1}}
 
 
 def observe(save, player_id):
@@ -100,15 +119,118 @@ def observe(save, player_id):
     return {"ok": True, "tier_before": before, "tier_after": after, "spent": st["spent"], "budget": budget(save)}
 
 
-def advance(save, silent=False):
-    """Étape suivante (camp, puis les 3 matchs) : les rookies se révèlent un peu ; le budget d'observation est remis à zéro. Retourne les changements de palier."""
+def _pairings(save, n):
+    """16 matchs de présaison : chaque équipe joue une fois ; on évite de rejouer un adversaire déjà rencontré (tirage fixé par l'année et le tour)."""
+    import numpy as np
+    from Game.core import teams_info
+    teams = teams_info()["Team"].tolist()
+    met = {frozenset((g["home"], g["away"])) for g in _state(save)["games"]}
+    rng = np.random.default_rng(int(save["year"]) * 10 + n)
+    for _ in range(200):
+        order = list(rng.permutation(teams))
+        pairs = [(order[i], order[i + 1]) for i in range(0, len(order) - 1, 2)]
+        if not any(frozenset(p) in met for p in pairs):
+            break
+    return pairs
+
+
+def play_round(save, n, progress=None):
+    """Joue le tour de présaison n (1 à 3) pour toute la ligue ; applique blessures, apprentissage du playbook et connaissance des rookies."""
+    import os
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    import Games.play_season as ps
+    from Game import season as S
+    year = save["year"]
+    st = _state(save)
+    os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
+    pairs = _pairings(save, n)
+    S._write_game_roster()                                      # les blessés ne jouent pas
+    if not modes.controls_coach(save):
+        S._reset_user_depth(save, keep=S._kept_lineup(save))    # le coach IA fait la composition de votre équipe
+    ids = [f"PS{year}-{n}-{i + 1}" for i in range(len(pairs))]
+    if progress:
+        progress(f"Preseason game {n}/3...")
+    out = {}
+    with ProcessPoolExecutor() as pool:
+        futures = {pool.submit(ps._simulate_single_game, h, a, year, gid, False, n): i for i, ((h, a), gid) in enumerate(zip(pairs, ids))}
+        for fut in as_completed(futures):
+            out[futures[fut]] = fut.result()
+    rows = pd.DataFrame([out[i] for i in sorted(out)], columns=["Home", "Away", "Home_Score", "Away_Score"])
+    for (h, a, hs, as_), gid in zip((out[i] for i in sorted(out)), ids):
+        st["games"].append({"round": n, "home": h, "away": a, "home_score": int(hs), "away_score": int(as_), "game_id": gid})
+    return _after_games(save, n, rows, ids)
+
+
+def _after_games(save, n, rows, game_ids):
+    """Blessures (réelles), apprentissage du playbook par les actions jouées, connaissance des rookies selon leur temps de jeu."""
+    import zlib
+    import numpy as np
+    from Game import chemistry, injury_loss, playbook_learning, player_status as PS, season as S
+    from Game.core import load_status, write_status
+    year = save["year"]
+    st = _state(save)
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    players = S._roster_players(save)
+    status = PS.ensure(load_status(), ratings, list(players["player_id"]))
+    contexts = {t: (0.0, 0.0) for t in set(rows["Home"]) | set(rows["Away"])}
+    staff = None
+    try:
+        from Game import coach_hiring, coaching
+        merged, team_staffs = coach_hiring.load_all(int(year))
+        staff = coaching.staff_profiles(team_staffs, merged)
+    except Exception:  # noqa: BLE001 - sans staff, récupération et blessures par défaut
+        staff = None
+    hurt = S._match_injuries(year, game_ids)
+    rng = np.random.default_rng(zlib.crc32(f"preseason-{year}-{n}".encode()))
+    status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=None, staff=staff, game_injuries=hurt)
+    injury_loss.apply(injuries, rng)
+    write_status(status)
+    names = players.drop_duplicates("player_id").set_index("player_id")
+    team_of = names["team_name"].to_dict()
+    mine = []
+    for i in injuries:
+        save.setdefault("injuries", []).append({"week": 0, "preseason": n, **i})
+        if team_of.get(i["player_id"]) == save.get("team") and i["player_id"] in names.index:
+            mine.append({"player_id": i["player_id"], "name": names.loc[i["player_id"], "name"], "position": names.loc[i["player_id"], "position"], "weeks": int(i["weeks"])})
+    for m in mine:
+        save.setdefault("notices", []).append({"year": year, "week": 0, "text": f"Preseason game {n}: {m['name']} ({m['position']}) is injured for {m['weeks']} week(s)."})
+    playbook_learning.snap_update(save, game_ids)            # les joueurs apprennent le playbook en jouant
+    shares = chemistry.snap_shares(year, game_ids)
+    played = st.setdefault("played", {})
+    entries = (save.get("rookie_reveal") or {}).get("players") or {}
+    for pid, share in shares.items():
+        if share <= 0:
+            continue
+        played[pid] = round(played.get(pid, 0.0) + share, 3)
+        e = entries.get(pid)
+        if e is not None and not RR._is_free_agent(pid):
+            e["k"] = round(float(e["k"]) + PLAY_GAIN * min(1.0, share / FULL_SHARE) ** 0.5, 2)       # vos coachs voient jouer le rookie
+    st["injuries"] = st.get("injuries", {})
+    st["injuries"][str(n)] = mine
+    return {"injuries": mine, "games": len(game_ids)}
+
+
+def my_game(save, n):
+    team = save.get("team")
+    for g in (_state(save)["games"]):
+        if g["round"] == n and team in (g["home"], g["away"]):
+            return g
+    return None
+
+
+def advance(save, silent=False, progress=None):
+    """Étape suivante (camp, puis les 3 matchs, joués pour toute la ligue) : les rookies se révèlent un peu ; le budget d'observation est remis à zéro. Retourne les changements de palier."""
     if save.get("phase") != "preseason":
         raise ValueError("No preseason in progress.")
     st = _state(save)
     if int(st["step"]) >= len(STEPS):
         raise ValueError("Preseason is over: start the season.")
     before = {c["player_id"]: c["tier"] for c in candidates(save)}
-    st["step"] = int(st["step"]) + 1
+    upcoming = int(st["step"])                                      # 0 = camp, 1 à 3 = matchs
+    report = None
+    if upcoming >= 1 and save.get("team") and play_games(save):
+        report = play_round(save, upcoming, progress)
+    st["step"] = upcoming + 1
     st["spent"] = 0
     after = {c["player_id"]: c for c in candidates(save)}
     ratings = pd.read_csv("Players/all_players_ratings.csv").drop_duplicates("player_id").set_index("player_id")
@@ -120,14 +242,19 @@ def advance(save, silent=False):
                             "mine": (after[pid]["mine"] if pid in after else True)})
     label = STEPS[st["step"] - 1][1]
     if not silent:
-        st["log"].append({"step": label, "changes": changes})
+        st["log"].append({"step": label, "changes": changes, "game": my_game(save, upcoming), "injuries": (report or {}).get("injuries", [])})
     write_save(save)
     return {"step": label, "changes": changes}
 
 
-def finish(save):
-    """Termine les étapes restantes (lancement de la saison) sans interaction."""
+def play_games(save):
+    """Les matchs de présaison se jouent avec le moteur ; un test ou un outil headless peut les désactiver (save['no_preseason_games'])."""
+    return not save.get("no_preseason_games")
+
+
+def finish(save, progress=None):
+    """Termine les étapes restantes (lancement de la saison) : les matchs restants sont joués, sans interaction."""
     if save.get("phase") != "preseason":
         return
     while int(_state(save)["step"]) < len(STEPS):
-        advance(save, silent=True)
+        advance(save, silent=True, progress=progress)

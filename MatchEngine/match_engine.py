@@ -791,7 +791,7 @@ class MatchEngine:
 # ========================================
 
 def main(team1_name: str, team2_name: str, year: str, game_id: str, 
-         is_playoff: bool = False) -> Dict:
+         is_playoff: bool = False, preseason: int = 0) -> Dict:
     """
     Fonction principale pour simuler un match (compatible avec l'ancien code)
     
@@ -805,11 +805,11 @@ def main(team1_name: str, team2_name: str, year: str, game_id: str,
     Returns:
         Dictionnaire avec les résultats du match
     """
-    return simulate_match(team1_name, team2_name, year, game_id, is_playoff)
+    return simulate_match(team1_name, team2_name, year, game_id, is_playoff, preseason)
 
 
 def simulate_match(team1_name: str, team2_name: str, year: str, game_id: str, 
-                   is_playoff: bool = False) -> Dict:
+                   is_playoff: bool = False, preseason: int = 0) -> Dict:
     """
     Simule un match entre deux équipes
     
@@ -826,7 +826,7 @@ def simulate_match(team1_name: str, team2_name: str, year: str, game_id: str,
     import os
     if os.environ.get("FOOTBALL_ENGINE", "new") == "new":              # nouveau moteur (FootballEngine) par défaut ; FOOTBALL_ENGINE=old pour l'ancien
         from FootballEngine.adapter import simulate_match as new_engine
-        return new_engine(team1_name, team2_name, year, game_id, is_playoff)
+        return new_engine(team1_name, team2_name, year, game_id, is_playoff, preseason)
     # Chargement des rosters
     team_roster = pd.read_csv("Rosters/full_roster.csv")
     team1_roster = team_roster[team_roster['Team'] == team1_name]['name'].tolist()

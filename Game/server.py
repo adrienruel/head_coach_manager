@@ -223,7 +223,7 @@ POST = {
     "/api/coach_bid_cancel": lambda s, b: engine.coach_hiring.cancel_bid(s, b["role"], b["coach_id"]),
     "/api/coach_poach_answer": lambda s, b: engine.coach_hiring.answer_poach(s, b["coach_id"], bool(b["keep"])),
     "/api/preseason_observe": lambda s, b: __import__("Game.preseason", fromlist=["observe"]).observe(s, b["player_id"]),
-    "/api/preseason_advance": lambda s, b: __import__("Game.preseason", fromlist=["advance"]).advance(s),
+    "/api/preseason_advance": lambda s, b: _job("Preseason", lambda p: __import__("Game.preseason", fromlist=["advance"]).advance(engine.load_save(), progress=p)),
     "/api/career_offer_decline": lambda s, b: __import__("Game.oc_career", fromlist=["decline_offer"]).decline_offer(s, b["id"]),
     "/api/career_offer": lambda s, b: __import__("Game.oc_career", fromlist=["apply_offer"]).apply_offer(s, b["id"]),
     "/api/coach_firing_done": lambda s, b: engine.coach_hiring.end_firing(s),

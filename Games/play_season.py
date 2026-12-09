@@ -11,14 +11,14 @@ from typing import Tuple
 # FONCTION HELPER POUR PARALLÉLISATION
 # ========================================
 
-def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_playoff: bool = False) -> Tuple[str, str, int, int]:
+def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_playoff: bool = False, preseason: int = 0) -> Tuple[str, str, int, int]:
     """
     Simule un seul match et retourne le résultat
     Fonction helper pour la parallélisation
     """
     try:
         if not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):      # match joué en direct par l'utilisateur : déjà simulé
-            match_engine.main(home, away, year, game_id, is_playoff=is_playoff)
+            match_engine.main(home, away, year, game_id, is_playoff=is_playoff, preseason=preseason)
         play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')
         game_result = play_log.loc[play_log.shape[0]-1]
         home_score = ast.literal_eval(game_result.score)[home]

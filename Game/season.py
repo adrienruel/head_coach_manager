@@ -197,7 +197,7 @@ def start_season(save, progress):
     if issues:
         raise ValueError("Invalid roster: " + " ".join(issues))
     from Game import preseason
-    preseason.finish(save)                                        # étapes de pré-saison restantes, jouées automatiquement
+    preseason.finish(save, progress)                              # étapes de pré-saison restantes (matchs compris), jouées automatiquement
     _prepare_season(save, progress)
     from Game import scouting_api
     scouting_api.log_staff(save)                                  # staff of every team this season (history shown in scouting)

@@ -46,9 +46,9 @@ def exposure(save):
     """Semaines de connaissance acquises depuis la draft."""
     from Game import preseason
     phase = save.get("phase")
-    base = len(preseason.STEPS) * preseason.EXPOSURE_PER_STEP                  # pré-saison complète : camp + 3 matchs
+    base = preseason.TOTAL_EXPOSURE                                            # pré-saison complète : camp + 3 matchs (le temps de jeu s'ajoute dans les entrées)
     if phase == "preseason":
-        return preseason.step(save) * preseason.EXPOSURE_PER_STEP
+        return preseason.base_exposure(save)
     if phase == "season":
         return base + float(save.get("week", 0)) * WEEKLY_GAIN
     return 99.0 if phase in ("season_done",) else 0.0

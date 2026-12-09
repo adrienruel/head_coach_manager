@@ -128,3 +128,6 @@ FAIT — Traduction en anglais (UI, textes du moteur, tests) : appliquée par tr
   Tests statistiques connus instables : test_statistics_in_line_with_nfl, test_kickoff_return_is_played_in_space, test_your_gm_improves...
 
 FAIT — Onglet "System previews" (menu Playbook, accessible des la creation du coach) : culture foot de chaque systeme (Game/scheme_culture.py), philosophie, formations, jeux favoris avec schemas.
+
+FAIT — Pre-saison : 3 vrais matchs de ligue (moteur, blessures reelles, rotation titulaires/remplacants, apprentissage du playbook par les actions, connaissance des rookies selon le temps de jeu).
+  Reste : jouer SON match de presaison en direct ; coupes de l effectif (53) en fin de presaison ; blessures de presaison dans le journal de la saison.

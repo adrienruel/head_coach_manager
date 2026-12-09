@@ -7,7 +7,7 @@ from Game import rookie_reveal as R
 
 def _save(phase="preseason"):
     return {"year": 2026, "phase": phase, "week": 0, "team": "X", "team_index": 1, "mode": "gm",
-            "rookie_reveal": {"year": 2026, "players": {"a": {"k": 0.5, "letter": "B", "pot_letter": "A", "year": 2026}}}}
+            "no_preseason_games": True, "rookie_reveal": {"year": 2026, "players": {"a": {"k": 0.5, "letter": "B", "pot_letter": "A", "year": 2026}}}}
 
 
 class Preseason(unittest.TestCase):
@@ -30,7 +30,7 @@ class Preseason(unittest.TestCase):
 
     def test_season_continues_from_preseason_exposure(self):
         full = _save(); P.finish(full)
-        self.assertAlmostEqual(R.exposure(full), len(P.STEPS) * P.EXPOSURE_PER_STEP)
+        self.assertAlmostEqual(R.exposure(full), P.TOTAL_EXPOSURE)
         season = _save("season")
         self.assertGreaterEqual(R.exposure(season), R.exposure(full))
 
@@ -57,6 +57,61 @@ class Preseason(unittest.TestCase):
             P.observe(_save("season"), "a")
         with mock.patch.object(P.modes, "controls_gm", lambda save: False), self.assertRaises(ValueError):
             P.observe(_save(), "a")
+
+
+class PreseasonGames(unittest.TestCase):
+    def test_starters_rest_in_preseason_games_and_backups_play(self):
+        from types import SimpleNamespace as NS
+
+        from FootballEngine.game import Game
+        mk = lambda pos, n: [NS(id=f"{pos}{i}") for i in range(n)]            # noqa: E731
+        players = {"QB": mk("QB", 3), "OL": mk("OL", 9), "WR": mk("WR", 6)}
+        team = NS(name="A", players={k: list(v) for k, v in players.items()})
+        g = Game.__new__(Game)
+        g.teams, g._base_depth, g.preseason = {"A": team}, {}, 2          # match 2 : titulaires 2 quarts
+        g.quarter = 1
+        g._preseason_rotation()
+        self.assertEqual(team.players["QB"][0].id, "QB0")                 # Q1 : titulaires
+        g.quarter = 2
+        g._preseason_rotation()
+        self.assertEqual(team.players["QB"][0].id, "QB0")                 # Q2 : encore les titulaires
+        g.quarter = 3
+        g._preseason_rotation()
+        self.assertEqual(team.players["QB"][0].id, "QB1")                 # Q3 : seconde garde
+        self.assertEqual([p.id for p in team.players["OL"][:4]], ["OL4", "OL5", "OL6", "OL7"])     # 9 OL : la rotation est limitée par la profondeur (un titulaire reste)
+        g.quarter = 4
+        g._preseason_rotation()
+        self.assertEqual(team.players["QB"][0].id, "QB2")                 # Q4 : troisième garde
+        g.preseason = 0
+        g.quarter = 1
+        g._preseason_rotation()                                           # saison régulière : jamais de rotation forcée
+        self.assertEqual(team.players["QB"][0].id, "QB2")
+
+    def test_pairings_play_every_team_once_without_rematch(self):
+        from unittest import mock
+
+        import pandas as pd
+        teams = pd.DataFrame({"Team": [f"T{i}" for i in range(32)]})
+        save = {"year": 2026, "phase": "preseason"}
+        with mock.patch("Game.core.teams_info", return_value=teams):
+            seen = set()
+            for n in (1, 2, 3):
+                pairs = P._pairings(save, n)
+                self.assertEqual(sorted(t for p in pairs for t in p), sorted(teams["Team"]))
+                for h, a in pairs:
+                    self.assertNotIn(frozenset((h, a)), seen)
+                    seen.add(frozenset((h, a)))
+                    P._state(save)["games"].append({"round": n, "home": h, "away": a})
+
+    def test_view_exposes_games_and_next_step(self):
+        s = _save()
+        s["preseason"] = {"year": 2026, "step": 1, "spent": 0, "observed": {}, "log": [],
+                          "games": [{"round": 1, "home": "X", "away": "Y", "home_score": 17, "away_score": 10, "game_id": "g"}, {"round": 1, "home": "A", "away": "B", "home_score": 3, "away_score": 0, "game_id": "h"}],
+                          "played": {}}
+        with mock.patch.object(P, "candidates", lambda save: []), mock.patch.object(P, "budget", lambda save: 6):
+            v = P.view(s)
+        self.assertEqual(len(v["games"]), 1)                     # your game only
+        self.assertTrue(v["next_is_game"])
 
 
 if __name__ == "__main__":

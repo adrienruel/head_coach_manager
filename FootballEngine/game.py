@@ -40,11 +40,14 @@ class GameResult:
 
 
 ENGINES = ("abstract", "2d")
+PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les titulaires aux matchs de présaison 1, 2 et 3 (le reste : seconde puis troisième garde)
+PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
 
 
 class Game:
     def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
-                 engine: str = "abstract", keep_traces: bool = True):
+                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0):
+        # preseason : numéro du match de présaison (1 à 3) ; les titulaires ne jouent qu'une partie du match, puis la rotation fait jouer les remplaçants (voir PRESEASON_*)
         # engine : « abstract » (moteur de référence, simulation de la ligue) ou « 2d » (les jeux de FootballEngine.plays2d sont joués dans
         # l'espace, les autres restent abstraits) ; keep_traces : garder les positions de chaque action 2D (PlayEvent.trace) pour les rejouer
         if engine not in ENGINES:
@@ -66,6 +69,8 @@ class Game:
                 for p in lst:
                     p.day_form = KN.day_form(p.consistency, form_rng)
         self.playoff = playoff
+        self.preseason = int(preseason or 0)
+        self._base_depth: Dict[str, Dict[str, List]] = {}
         self.score = {home.name: 0, away.name: 0}
         self.quarter, self.clock = 1, 900
         self.offense = self.rng.choice([home.name, away.name])           # équipe qui reçoit le coup d'envoi
@@ -767,15 +772,31 @@ class Game:
         self._emit(ev, ev.situation)
 
     # ------------------------------------------------------------------ boucle
+    def _preseason_rotation(self) -> None:
+        """Match de présaison : titulaires pendant PRESEASON_STARTER_QUARTERS quarts, puis la seconde garde, puis la troisième (les blessés restent écartés)."""
+        if not self.preseason or self.quarter > 4:
+            return
+        starter_q = PRESEASON_STARTER_QUARTERS.get(self.preseason, 1)
+        second = -(-(4 - starter_q) // 2)
+        tier = 0 if self.quarter <= starter_q else 1 if self.quarter <= starter_q + second else 2
+        for team in self.teams.values():
+            base = self._base_depth.setdefault(team.name, {pos: list(lst) for pos, lst in team.players.items()})
+            for pos, lst in base.items():
+                n = PRESEASON_STARTERS.get(pos, 1)
+                k = min(tier * n, max(0, len(lst) - n))
+                team.players[pos] = lst[k:] + lst[:k]
+
     def _end_period(self) -> bool:
         """Fin d'un quart (temps écoulé). Retourne True si le match est terminé."""
         if self.quarter in (1, 3):
             self.quarter, self.clock = self.quarter + 1, 900
+            self._preseason_rotation()
             return False
         if self.quarter == 2:                                              # mi-temps : l'autre équipe reçoit
             self._halftime_adjustments()
             self._halftime_speech()
             self.quarter, self.clock = 3, 900
+            self._preseason_rotation()
             self.timeouts = {t: 3 for t in self.timeouts}
             self._kicking_team, self._kickoff_pending = self.first_receiver, True
             return False
@@ -791,6 +812,7 @@ class Game:
     def play(self) -> GameResult:
         guard = 0
         self._kicking_team, self._kickoff_pending = self.other(self.first_receiver), True
+        self._preseason_rotation()
         while guard < 4000:
             guard += 1
             if self._kickoff_pending:
@@ -825,5 +847,5 @@ class Game:
 
 
 def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
-                  engine: str = "abstract", keep_traces: bool = True) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces).play()
+                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason).play()
