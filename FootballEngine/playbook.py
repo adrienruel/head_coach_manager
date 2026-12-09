@@ -112,9 +112,9 @@ FORMATIONS: Dict[str, Dict] = {
     # Empty : plus de back dans le champ arrière (5 receveurs), le QB seul en shotgun ; la défense doit déclarer sa couverture, mais personne pour aider à la protection (plus de pression)
     "empty": {"label": "Empty", "run": {"inside": -3.0, "outside": -2.0, "draw": -0.5}, "pressure": 0.4, "play_action": -2.0,
               "kinds": ("pass",), "min_wr": 3, "max_rb": 1, "vs_man": 0.8, "vs_zone": 0.6},
-    # Quads : quatre receveurs du même côté, le QB en shotgun ; la zone ne peut pas tout couvrir de ce côté
-    "quads": {"label": "Quads", "run": {"inside": -1.8, "outside": -0.5, "draw": 0.8}, "pressure": -0.9, "play_action": -0.8,
-              "kinds": ("pass",), "min_wr": 4, "vs_man": -1.0, "vs_zone": 2.0},
+    # Doubles (2x2) : personnel 10, deux receveurs de chaque côté (un extérieur et un slot), le QB en shotgun ; la défense ne peut pas se cacher d'un côté
+    "doubles": {"label": "Doubles (2x2)", "run": {"inside": -1.2, "outside": 0.2, "draw": 1.0}, "pressure": -0.9, "play_action": -0.5,
+                "kinds": ("run", "pass"), "min_wr": 4, "vs_man": 0.6, "vs_zone": 0.4},
     # Ace : deux tight ends en ligne, un seul back sous le centre (12) ; équilibré, bonne menace de course et de play action
     "ace": {"label": "Ace (2 TE)", "run": {"inside": 1.2, "outside": 0.6, "draw": -1.2}, "pressure": 0.3, "play_action": 1.9,
             "kinds": ("run", "pass"), "min_te": 2, "max_rb": 1},
@@ -138,7 +138,23 @@ def formation_allowed(formation: Optional[str], personnel: str, kind: str) -> bo
         return False
     pers = OFF_PERSONNEL[personnel]
     return (kind in f.get("kinds", ("run", "pass")) and f.get("min_rb", 0) <= pers.rb <= f.get("max_rb", 9) and pers.wr >= f.get("min_wr", 0)
-            and pers.te >= f.get("min_te", 0) and pers.rb + pers.te >= f.get("min_blockers", 0))
+            and pers.te >= f.get("min_te", 0) and pers.rb + pers.te >= f.get("min_blockers", 0) and _legal(formation, personnel))
+
+
+_LEGAL: Dict[Tuple[str, str], bool] = {}
+
+
+def _legal(formation: str, personnel: str) -> bool:
+    """L'alignement respecte les règles (7 sur la ligne, extrémités éligibles, 4 au plus en retrait) : vérifié sur la géométrie réelle, mis en cache."""
+    key = (formation, personnel)
+    if key not in _LEGAL:
+        from types import SimpleNamespace
+        from FootballEngine import geometry as G
+        n = OFF_PERSONNEL[personnel]
+        mk = lambda k: [SimpleNamespace() for _ in range(k)]  # noqa: E731
+        unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
+        _LEGAL[key] = not G.alignment_problems(G.offense_alignment(unit, formation, 30.0, G.MID), 30.0)
+    return _LEGAL[key]
 
 
 def run_bonus(play: "RunPlay", n_rb: int) -> float:

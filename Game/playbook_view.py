@@ -152,7 +152,7 @@ FORMATION_NOTES = {
     "bunch": "Trois receveurs groupés : leurs routes se croisent et gênent l'individuelle (+2,2 contre man), moins bon contre la zone. Passes seulement, 3 WR.",
     "off_balanced": "Ligne déséquilibrée : le tackle gauche passe à droite, quatre linemen du même côté. Course extérieure +1,8 du côté fort ; demande un TE (11, 12, 13, 21, 22).",
     "empty": "Plus de back dans le champ arrière : cinq receveurs. La défense doit déclarer sa couverture, mais plus personne n'aide à la protection : le QB subit plus de pression que depuis un shotgun classique. Passes seulement (10, 11).",
-    "quads": "Quatre receveurs du même côté : surcharge la zone (+2,0 contre zone) mais pénalise l'individuelle. Passes seulement, 4 WR (10).",
+    "doubles": "Personnel 10, deux receveurs de chaque côté (un extérieur, un slot) : le jeu à 4 receveurs équilibré, léger avantage sur toutes les couvertures. Demande 4 WR (10).",
     "ace": "Deux tight ends en ligne et un seul back sous le centre : équilibré, bonne menace de course et de play action. Demande 2 TE et 1 seul back (12, 13).",
     "offset_i": "Le fullback est décalé derrière le tackle : course intérieure +1,8, base du Power Run et des jeux iso. Demande 2 backs (20, 21, 22).",
     "wing": "Un TE en aile et un fullback décalé : courses extérieures +1,6 et fausses remises. Demande 1 TE et 2 backs (21, 22).",

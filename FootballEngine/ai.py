@@ -166,7 +166,7 @@ class OffenseAI:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
             base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
-                    "off_balanced": 0.05, "empty": 0.08, "quads": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09}
+                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09}
         else:
             base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
                     "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08}
@@ -256,7 +256,7 @@ class OffenseAI:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
                   * (0.2 if c.trick else 1.0) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
-        if concept.play_action and formation in ("empty", "quads"):             # pas de fausse remise sans back dans le champ arrière
+        if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
         elif concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.5:
             formation = "under_center"

@@ -39,7 +39,7 @@ def snap_y(y: float) -> float:
 OL_LABELS = ("LT", "LG", "C", "RG", "RT")
 OL_Y = (4.2, 2.1, 0.0, -2.1, -4.2)            # LT à gauche (y croissants)
 QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0, "split_back": -1.0, "heavy": -1.0, "trips": -5.0, "bunch": -5.0,
-           "off_balanced": -1.0, "empty": -5.0, "quads": -5.0, "ace": -1.0, "offset_i": -1.0, "wing": -1.0, "trey": -4.0}
+           "off_balanced": -1.0, "empty": -5.0, "doubles": -5.0, "ace": -1.0, "offset_i": -1.0, "wing": -1.0, "trey": -4.0}
 # backs : (dx, dy) par formation, pour 1 ou 2 backs (le 2e est le fullback / H-back)
 BACKS = {
     "under_center": ((-7.0, 0.0), (-4.5, 0.0)),
@@ -51,17 +51,17 @@ BACKS = {
     "bunch": ((-5.2, -1.8), (-5.2, 1.8)),
     "off_balanced": ((-7.0, 0.0), (-4.5, 0.0)),
     "empty": ((-1.2, -12.5), (-1.2, 12.5)),            # le back s'aligne en receveur, à droite (un seul back possible)
-    "quads": ((-5.2, -1.8), (-5.2, 1.8)),
+    "doubles": ((-5.2, -1.8), (-5.2, 1.8)),
     "ace": ((-7.0, 0.0), (-4.5, 0.0)),
     "offset_i": ((-7.0, 0.0), (-4.5, -1.8)),           # fullback décalé derrière le tackle droit
-    "wing": ((-7.0, 0.0), (-4.5, 2.2)),                # fullback décalé du côté faible, le TE en aile côté fort
+    "wing": ((-7.0, 0.0), (-1.6, -8.6)),               # le fullback est l'« aile » : en retrait, à l'extérieur du TE aligné en ligne
     "trey": ((-7.0, 0.0), (-4.2, -2.2)),
 }
 TE_SPOTS = ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, -7.8, "H"))          # inline droite, inline gauche, wing droite
 # tight ends de formations spéciales : off balanced (tous du côté fort, au-delà du tackle déplacé), wing (TE en aile), trey (TE côté receveurs)
 TE_FORMATION_SPOTS = {
     "off_balanced": ((-1.0, -8.6, "Y"), (-1.0, -11.0, "Y2"), (-1.6, -12.4, "H")),
-    "wing": ((-1.6, -7.8, "Y"), (-1.0, 6.4, "Y2"), (-1.6, 7.8, "H")),
+    "wing": ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, 7.8, "H")),
     "trey": ((-1.0, 6.4, "Y"), (-1.0, -6.4, "Y2"), (-1.6, -7.8, "H")),
 }
 # ligne offensive : le tackle gauche passe à droite quand la ligne est déséquilibrée (LT, LG, C, RG, RT)
@@ -73,7 +73,7 @@ OL_Y_FORMATION = {"off_balanced": (-6.3, 2.1, 0.0, -2.1, -4.2)}
 WR_FORMATION_SPOTS = {
     "trips": {"X": "wide_left", "Z": (-1.2, 6.6), "SL": (-1.2, 10.4), "SR": "wide_right", "SL2": (-1.2, -8.5)},
     "bunch": {"X": (-0.4, 10.4), "Z": (-1.6, 8.6), "SL": (-1.6, 12.2), "SR": "wide_right", "SL2": (-1.2, -8.5)},
-    "quads": {"X": "wide_left", "Z": (-1.2, 6.4), "SL": (-1.2, 10.0), "SR": (-1.2, 13.4), "SL2": "wide_right"},      # quatre receveurs à gauche
+    "doubles": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 8.5), "SR": (-1.2, -8.5), "SL2": (-1.2, 13.5)},      # 2x2 : un extérieur et un slot de chaque côté
     "empty": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 9.0), "SR": (-1.2, -8.5), "SL2": (-1.2, 14.0)},
     "trey": {"X": "wide_left", "Z": (-1.2, 10.8), "SL": "wide_right", "SR": (-1.2, -8.5), "SL2": (-1.2, -13.0)},      # TE + 2 WR à gauche
 }
@@ -90,6 +90,46 @@ def _wr_spots(n_wr: int, n_te: int, ball_y: float, formation: str = "shotgun") -
         wide = {"wide_left": (-0.4, left_wide - ball_y), "wide_right": (-1.2, right_wide - ball_y)}
         spots = [(*(wide[special[lab]] if isinstance(special[lab], str) else special[lab]), lab) for lab in ("X", "Z", "SL", "SR", "SL2")]
     return spots[:n_wr]
+
+
+def _on_line(s: Slot, los: float) -> bool:
+    return s.x >= los - 1.0
+
+
+def _legalize(slots: List[Slot], los: float, ball_y: float) -> None:
+    """
+    Règles d'alignement : au moins 7 joueurs sur la ligne de mêlée, et l'homme qui termine la ligne de chaque côté doit être éligible (receveur ou TE,
+    jamais un lineman). Un receveur placé en retrait (flanker, slot) monte sur la ligne quand il manque un homme ou une extrémité.
+    """
+    def promote(s):
+        s.x = los - (0.4 if s.group == "WR" else 1.0)
+
+    for sign in (1, -1):
+        side = [s for s in slots if _on_line(s, los) and sign * (s.y - ball_y) > 0]
+        if side and max(side, key=lambda s: sign * (s.y - ball_y)).group == "OL" or not side:
+            cands = [s for s in slots if s.group in ("WR", "TE") and not _on_line(s, los) and sign * (s.y - ball_y) > 4.0]
+            if cands:
+                promote(max(cands, key=lambda s: sign * (s.y - ball_y)))
+    while sum(1 for s in slots if _on_line(s, los)) < 7:
+        cands = [s for s in slots if s.group in ("WR", "TE") and not _on_line(s, los)]
+        if not cands:
+            break
+        promote(max(cands, key=lambda s: abs(s.y - ball_y)))
+
+
+def alignment_problems(slots: Sequence[Slot], los: float, ball_y: float = MID) -> List[str]:
+    """Infractions d'alignement (liste vide = formation légale) : 7 sur la ligne, 4 au plus en retrait, extrémités éligibles."""
+    on = [s for s in slots if _on_line(s, los)]
+    bad = []
+    if len(on) < 7:
+        bad.append(f"{len(on)} joueurs sur la ligne")
+    if len(slots) - len(on) > 4:
+        bad.append("plus de 4 joueurs en retrait")
+    for sign in (1, -1):
+        side = [s for s in on if sign * (s.y - ball_y) > 0]
+        if side and max(side, key=lambda s: sign * (s.y - ball_y)).group == "OL":
+            bad.append("extrémité de la ligne inéligible")
+    return bad
 
 
 def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Slot]:
@@ -110,6 +150,7 @@ def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Sl
         out.append(Slot(p, lab, "TE", los + dx, ball_y + dy, 1 if dy > 0 else -1))
     for p, (dx, dy, lab) in zip(off.wrs, _wr_spots(len(off.wrs), len(off.tes), ball_y, formation)):
         out.append(Slot(p, lab, "WR", los + dx, clamp(ball_y + dy, 2.0, FIELD_W - 2.0), 1 if dy > 0 else -1))
+    _legalize(out, los, ball_y)
     return out
 
 
