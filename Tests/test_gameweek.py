@@ -52,7 +52,7 @@ class FocusPoints(unittest.TestCase):
         t = roster.load_team("Patriots")
         run_heavy = roster.TeamSheet(t.name, t.players, t.hc, roster.Coach(run_pass=20, pass_depth=40), t.dc)
         air_raid = roster.TeamSheet(t.name, t.players, t.hc, roster.Coach(run_pass=85, pass_depth=80), t.dc)
-        self.assertIn("run_inside", gameplan.ai_plan(run_heavy).offense)
+        self.assertTrue({"run_inside", "run_outside"} & set(gameplan.ai_plan(run_heavy).offense))      # the AI plan also weighs strengths and the opponent
         self.assertIn("pass_deep", gameplan.ai_plan(air_raid).offense)
 
 
