@@ -105,6 +105,12 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
     RunPlay("jet_sweep_left", "Jet sweep gauche", "outside", "left", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6),
     RunPlay("jet_sweep_right", "Jet sweep droite", "outside", "right", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6))}
 
+RUN_PLAYS.update({p.id: p for p in (
+    RunPlay("zone_slice_left", "Inside zone slice gauche", "inside", "left", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
+    RunPlay("zone_slice_right", "Inside zone slice droite", "inside", "right", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
+    RunPlay("lead_stretch_left", "Stretch avec fullback gauche", "outside", "left", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2),
+    RunPlay("lead_stretch_right", "Stretch avec fullback droite", "outside", "right", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2))})
+
 # formation de l'attaque : ajustement des courses selon le jeu / le gap, et de la pression sur les passes
 FORMATIONS: Dict[str, Dict] = {
     "under_center": {"label": "Sous le centre", "run": {"inside": 1.5, "outside": 0.5, "draw": -1.5}, "pressure": 0.8, "play_action": 2.0},
@@ -310,6 +316,23 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 1, "man": 1, "cover_2": 2, "cover_3": 3, "cover_4": 3}, yac=4.2, air_scale=0.3, fit_blitz=7.0),
     PassConcept("pa_shot", "Play action shot", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 4, "man": 4, "cover_2": 3, "cover_3": -3, "cover_4": -3}, play_action=True),
+    # West Coast (décembre 2026)
+    PassConcept("texas", "Texas (angle du back)", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
+                {"cover_1": 4, "man": 5, "cover_2": 1, "cover_3": 3, "cover_4": -1}),
+    PassConcept("y_option", "Y-option (route à option du TE)", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+                {"cover_1": 2, "man": 1, "cover_2": 4, "cover_3": 3, "cover_4": 2}),
+    PassConcept("hi_lo", "Hi-Lo (flat et curl)", "short", _R(("WR", 1), ("RB", 0), ("TE", 0), ("WR", 0)),
+                {"cover_1": 1, "man": -1, "cover_2": 5, "cover_3": 4, "cover_4": 3}),
+    PassConcept("sprint_out", "Sprint out", "short", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
+                {"cover_1": 1, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, fit_blitz=2.5),
+    PassConcept("waggle", "Waggle (bootleg avec fuite du TE)", "intermediate", _R(("TE", 0), ("WR", 1), ("RB", 0), ("WR", 0)),
+                {"cover_1": 0, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=3.0),
+    PassConcept("sail", "Sail (go, out, flat)", "intermediate", _R(("WR", 1), ("WR", 0), ("RB", 0), ("TE", 0)),
+                {"cover_1": 2, "man": 1, "cover_2": -1, "cover_3": 4, "cover_4": 2}),
+    PassConcept("bang8", "Bang 8 (post et dig)", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 3, "cover_2": 5, "cover_3": 0, "cover_4": -3}),
+    PassConcept("pa_texas", "Play action Texas", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
+                {"cover_1": 3, "man": 3, "cover_2": 2, "cover_3": 3, "cover_4": 2}, play_action=True),
 )}
 
 

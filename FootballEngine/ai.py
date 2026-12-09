@@ -203,10 +203,10 @@ def _weighted(rng, table: Dict[str, float]):
 
 # situations : multiplicateurs de poids par jeu (zone rouge, ligne de but, dos au mur, 2 minutes, coups de poker, tenir le ballon)
 RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "stick": 1.5, "stick_nod": 1.5, "snag": 1.6, "mesh": 1.4, "slant": 1.4,
-           "pa_cross": 1.4, "corner": 1.3}
-GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5}
-TWO_MIN_PASS = {"out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
-SHOT_PASS = {"pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+           "pa_cross": 1.4, "corner": 1.3, "hi_lo": 1.4, "texas": 1.4, "sprint_out": 1.3}
+GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5, "texas": 1.4, "pa_texas": 1.4, "waggle": 1.5}
+TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
+SHOT_PASS = {"bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 
 
@@ -224,7 +224,7 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
             m *= 0.4                                                      # dos au mur : pas de jeu à risque
         if two_min:
             m *= TWO_MIN_PASS.get(pid, 1.0) * (0.4 if pid in SCREENS else 1.0)
-        if s.down in (1, 2) and s.distance <= 6 and 30 <= s.yard_line < 78 and not two_min:
+        if (s.down == 1 or (s.down == 2 and s.distance <= 6)) and 30 <= s.yard_line < 78 and not two_min:
             m *= SHOT_PASS.get(pid, 1.0)                                  # coup de poker sur down favorable, hors zone rouge
         if s.down >= 3 and s.distance >= 8 and pid in SCREENS:
             m *= 0.6
@@ -321,13 +321,14 @@ class OffenseAI:
                             "speed_option_left": 0.02, "speed_option_right": 0.02, "counter_read_left": 0.02, "counter_read_right": 0.02,
                             "power_read_left": 0.03, "power_read_right": 0.03, "qb_draw": 0.03 if s.distance > 3 else 0.0,
                             "rpo_bubble_left": 0.03, "rpo_bubble_right": 0.03, "rpo_slant_left": 0.03, "rpo_slant_right": 0.03,
-                            "rpo_stick_left": 0.03, "rpo_stick_right": 0.03})
+                            "rpo_stick_left": 0.03, "rpo_stick_right": 0.03,
+                            "zone_slice_left": 0.04, "zone_slice_right": 0.04, "lead_stretch_left": 0.03, "lead_stretch_right": 0.03})
             if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
                 for pid in weights:
                     if RUN_PLAYS[pid].rpo:
                         weights[pid] = 0.0
-            if OFF_PERSONNEL[personnel].rb < 2:                                       # iso : demande un fullback
-                for pid in ("iso_left", "iso_right"):
+            if OFF_PERSONNEL[personnel].rb < 2:                                       # iso, stretch avec fullback : demandent un fullback
+                for pid in ("iso_left", "iso_right", "lead_stretch_left", "lead_stretch_right"):
                     weights[pid] = 0.0
             if s.distance <= 3:
                 for pid in weights:

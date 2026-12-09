@@ -224,6 +224,49 @@ PLAY_STYLE.update({"speed_option_left": (("trick_plays", 0.5), ("tempo", 0.3)), 
                    **{f"rpo_{k}_{s}": (("tempo", 0.5), ("trick_plays", 0.2)) for k in ("bubble", "slant", "stick") for s in ("left", "right")}})
 
 
+# West Coast (décembre 2026) : formations, style, poids par système
+PLAY_FORMATIONS.update({
+    "texas": {"split_back": 3, "under_center": 2.5, "offset_i": 2, "shotgun": 2, "pistol": 1.5, "ace": 1.5, "trey": 1},
+    "y_option": {"shotgun": 2.5, "trey": 2.5, "ace": 2, "under_center": 2, "trips": 1.5, "doubles": 1.5, "split_back": 1},
+    "hi_lo": {"shotgun": 2.5, "doubles": 2, "trey": 2, "trips": 2, "under_center": 1.5, "split_back": 1.5, "pistol": 1.5},
+    "sprint_out": {"under_center": 3, "split_back": 2.5, "ace": 2, "pistol": 2, "wing": 1.5, "trey": 1, "shotgun": 1},
+    "waggle": {"under_center": 3, "ace": 2.5, "split_back": 2, "wing": 2, "offset_i": 1.5, "pistol": 1, "heavy": 1},
+    "sail": {"shotgun": 2.5, "trey": 2, "doubles": 2, "under_center": 2, "trips": 1.5, "split_back": 1.5, "ace": 1},
+    "bang8": {"under_center": 2.5, "shotgun": 2.5, "split_back": 2, "trey": 1.5, "ace": 1.5, "pistol": 1.5, "trips": 1},
+    "pa_texas": {"under_center": 3, "split_back": 2.5, "offset_i": 2, "ace": 2, "pistol": 1.5, "wing": 1.5, "shotgun": 1},
+    "zone_slice_left": {"under_center": 3, "pistol": 2.5, "split_back": 2, "ace": 2, "wing": 1.5, "shotgun": 1.5, "trey": 1, "offset_i": 1},
+    "lead_stretch_left": {"offset_i": 3, "split_back": 2.5, "wing": 2.5, "under_center": 2, "pistol": 1.5, "ace": 1.5, "trey": 1},
+})
+for _base in ("zone_slice", "lead_stretch"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"texas": ("21", "split_back"), "y_option": ("11", "trey"), "hi_lo": ("11", "shotgun"), "sprint_out": ("12", "ace"), "waggle": ("12", "ace"),
+                  "sail": ("11", "trey"), "bang8": ("11", "under_center"), "pa_texas": ("21", "offset_i"),
+                  "zone_slice_left": ("12", "under_center"), "zone_slice_right": ("12", "under_center"),
+                  "lead_stretch_left": ("21", "offset_i"), "lead_stretch_right": ("21", "offset_i")})
+PLAY_STYLE.update({"texas": (("tempo", 0.2),), "y_option": (("tempo", 0.2),), "hi_lo": (("tempo", 0.3),), "sprint_out": (("trick_plays", 0.2), ("run_pass", -0.1)),
+                   "waggle": (("trick_plays", 0.4), ("aggressiveness", 0.3)), "sail": (("aggressiveness", 0.3),), "bang8": (("aggressiveness", 0.4),),
+                   "pa_texas": (("trick_plays", 0.3),),
+                   **{f"{k}_{s}": (("run_pass", 0.2), ("tempo", 0.2)) for k in ("zone_slice", "lead_stretch") for s in ("left", "right")}})
+_WC_WEIGHTS = {
+    "West Coast": {"texas": 2.4, "y_option": 1.8, "hi_lo": 2.2, "sprint_out": 1.6, "waggle": 2.0, "sail": 1.4, "bang8": 1.3, "pa_texas": 1.8},
+    "Erhardt-Perkins": {"texas": 1.2, "y_option": 1.4, "hi_lo": 1.3, "sail": 1.0},
+    "Wide Zone (Shanahan)": {"waggle": 2.4, "sprint_out": 1.6, "pa_texas": 1.6, "bang8": 1.4},
+    "Air Coryell": {"sail": 1.4, "bang8": 1.6, "y_option": 1.0},
+    "Air Raid / Spread": {"hi_lo": 1.2, "sail": 1.1},
+    "Power Run": {"pa_texas": 1.0, "waggle": 1.0},
+    "Option / RPO": {"sprint_out": 1.2, "waggle": 1.0},
+}
+for _name, _extra in _WC_WEIGHTS.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+_WC_RUNS = {"West Coast": {"zone_slice_left": 1.8, "zone_slice_right": 1.8, "lead_stretch_left": 1.6, "lead_stretch_right": 1.6},
+            "Wide Zone (Shanahan)": {"zone_slice_left": 2.0, "zone_slice_right": 2.0, "lead_stretch_left": 1.8, "lead_stretch_right": 1.8},
+            "Erhardt-Perkins": {"zone_slice_left": 0.9, "zone_slice_right": 0.9},
+            "Power Run": {"lead_stretch_left": 1.0, "lead_stretch_right": 1.0, "zone_slice_left": 0.8, "zone_slice_right": 0.8}}
+for _name, _extra in _WC_RUNS.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+OFFENSE_SCHEMES["West Coast"]["signature"] = ["slant", "hitch", "texas", "hi_lo", "screen"]
+
+
 def play_formations(play_id: str) -> dict:
     """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
     return PLAY_FORMATIONS.get(play_id, {})
@@ -236,6 +279,8 @@ SPECIALTY = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "p
              "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out",
              "pa_cross", "pa_dig", "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot")
+SPECIALTY += ("texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
+              "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right")
 SPECIALTY_DEFAULT = 0.4
 
 

@@ -6,7 +6,9 @@ feront de même avec ce même flux.
 """
 import sys
 
-PLAY_NAMES = {"inside_left": "inside run à gauche", "inside_center": "inside run au centre", "inside_right": "inside run à droite",
+PLAY_NAMES = {"zone_slice_left": "zone slice à gauche", "zone_slice_right": "zone slice à droite", "lead_stretch_left": "stretch avec fullback à gauche",
+              "lead_stretch_right": "stretch avec fullback à droite", "texas": "Texas", "pa_texas": "Texas en play action", "y_option": "Y-option", "hi_lo": "hi-lo",
+              "sprint_out": "sprint out", "waggle": "waggle", "sail": "sail", "bang8": "Bang 8", "inside_left": "inside run à gauche", "inside_center": "inside run au centre", "inside_right": "inside run à droite",
               "outside_left": "outside run à gauche", "outside_right": "outside run à droite",
               "short": "passe courte", "intermediate": "passe intermédiaire", "deep": "passe longue", "slant": "slant", "mesh": "mesh",
               "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "counter à gauche",

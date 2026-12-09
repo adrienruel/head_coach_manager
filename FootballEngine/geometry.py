@@ -357,6 +357,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "rb_mid": (((-0.6, 2.5), (-0.4, 1.0)), True),                             # écran du back au centre : s'écarte puis revient derrière les OL
     "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
+    "y_opt": (((10.0, 0.0), (11.5, 4.5)), True),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -468,6 +469,23 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                 "RB": "flat", "FB": "block"},
     "pa_dig": {"X": "dig", "Z": "go", "SL": "dig", "SR": "post", "SL2": "dig", "Y": "drag", "Y2": "flat", "H": "flat",
                "RB": "flat", "FB": "block"},
+    # West Coast
+    "texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
+              "RB": "angle", "FB": "angle"},
+    "y_option": {"X": "dig", "Z": "curl", "SL": "out", "SR": "curl", "SL2": "dig", "Y": "y_opt", "Y2": "flat", "H": "flat",
+                 "RB": "checkdown", "FB": "flat"},
+    "hi_lo": {"X": "curl", "Z": "hitch", "SL": "flat", "SR": "stick", "SL2": "flat", "Y": "curl", "Y2": "flat", "H": "flat",
+              "RB": "flat", "FB": "flat"},
+    "sprint_out": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+                   "RB": "flat", "FB": "block"},
+    "waggle": {"X": "deep_cross", "Z": "out", "SL": "drag", "SR": "corner", "SL2": "out", "Y": "leak", "Y2": "drag", "H": "drag",
+               "RB": "flat", "FB": "block"},
+    "sail": {"X": "drag", "Z": "go", "SL": "out", "SR": "out", "SL2": "hitch", "Y": "drag", "Y2": "flat", "H": "flat",
+             "RB": "flat", "FB": "flat"},
+    "bang8": {"X": "post", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "post", "Y": "seam", "Y2": "flat", "H": "flat",
+              "RB": "checkdown", "FB": "block"},
+    "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
+                 "RB": "angle", "FB": "angle"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
 BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)
@@ -499,4 +517,6 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "counter_read_left": (ball_y + 4.0, 1.8), "counter_read_right": (ball_y - 4.0, 1.8),
             "power_read_left": (ball_y + 3.4, 1.6), "power_read_right": (ball_y - 3.4, 1.6), "qb_draw": (ball_y, 1.4),
             "rpo_bubble_left": (ball_y + 2.6, 1.6), "rpo_bubble_right": (ball_y - 2.6, 1.6), "rpo_slant_left": (ball_y + 2.6, 1.6),
-            "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))
+            "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6),
+            "zone_slice_left": (ball_y + 3.6, 1.8), "zone_slice_right": (ball_y - 3.6, 1.8),
+            "lead_stretch_left": (ball_y + 10.5, 2.4), "lead_stretch_right": (ball_y - 10.5, 2.4)}.get(play_id, (ball_y, 1.5))
