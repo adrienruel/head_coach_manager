@@ -52,6 +52,10 @@ class TradeContext:
         st = status.drop_duplicates("player_id").set_index("player_id") if len(status) else None
         self.refusals = st["refuses_extension"].to_dict() if st is not None else {}
         self.injuries = st["injured_weeks"].to_dict() if st is not None else {}
+        log = conduct.load_log()                                     # dossier PUBLIC : suspensions en cours, incidents connus de tous, niveau déjà appris
+        self._incidents = log.groupby("player_id").size().to_dict() if len(log) else {}
+        self._suspended = conduct.suspended_weeks()
+        self._known_level = conduct.known_levels(set(log["player_id"]) | set(conduct.load_known()["player_id"])) if len(log) or len(conduct.load_known()) else {}
         self.on_clock = None
         if save["phase"] == "draft" and save.get("draft"):
             order = pd.read_csv("Draft/draft_order.csv")
@@ -139,7 +143,13 @@ class TradeContext:
                 # pendant les re-signatures, un joueur en fin de contrat ne peut pas être échangé
                 "locked": bool(self.save["phase"] == "resign" and int(r["years"]) <= 1),
                 "refuses": bool(self.refusals.get(r["player_id"], False) and int(r["years"]) <= 1),
-                "injured_weeks": int(self.injuries.get(r["player_id"], 0))}
+                **self.flags(r["player_id"])}
+
+    def flags(self, player_id):
+        """Ce que tout le monde sait d'un joueur : blessure, suspension, incidents publics et caractère déjà appris (jamais le niveau caché)."""
+        pid = str(player_id)
+        return {"injured_weeks": int(self.injuries.get(player_id, 0)), "suspended_weeks": int(self._suspended.get(pid, 0)),
+                "incidents": int(self._incidents.get(pid, 0)), "character": int(self._known_level.get(pid, 0))}
 
     def replacement(self, team):
         cache = self.__dict__.setdefault("_repl_cache", {})
@@ -195,7 +205,7 @@ class TradeContext:
 
     def home_value(self, keys, team):
         """Valeur brute, parmi `keys`, des picks dont `team` est l'équipe d'origine."""
-        mine = [k for k in keys if str(k).endswith("-" + team)]
+        mine = [k for k in keys if str(k).endswith("-" + team) and int(str(k).split("-")[1]) > self.trading.PREMIUM_FREE_ROUNDS]       # tours 1-2 : pas d'attachement
         return self.pick_values(mine) if mine else 0.0
 
     def side(self, team, incoming_ids, outgoing_ids, pick_in_keys=(), pick_out_keys=()):
@@ -211,13 +221,28 @@ class TradeContext:
         if team != self.save["team"]:                               # attachement à ses propres picks : récupérer le sien vaut plus, le céder coûte plus (malus doux)
             pick_in += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_in_keys, team)
             pick_out += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_out_keys, team)
-            own_out = [k for k in pick_out_keys if str(k).endswith("-" + team)]
+            own_out = [k for k in pick_out_keys if str(k).endswith("-" + team) and int(str(k).split("-")[1]) > self.trading.PREMIUM_FREE_ROUNDS]
             if own_out:                                              # il a déjà cédé beaucoup de ses propres picks : malus exponentiel sous 70 % gardés
                 pick_out += (self.trading.retention_multiplier(self.capital, team, giving_own=len(own_out)) - 1.0) * self.home_value(pick_out_keys, team)
         if team != self.save["team"] and len(pick_in_keys) > len(pick_out_keys):   # une équipe IA qui accumule les picks en valorise moins de nouveaux
             pick_in /= self.trading.glut_multiplier(self.capital, team, receiving=len(pick_in_keys) - len(pick_out_keys))
-        if team != self.save["team"] and pick_out_keys:            # une équipe IA à court de picks les cède plus difficilement (malus doux)
-            pick_out *= self.trading.scarcity_multiplier(self.capital, team, giving=len(pick_out_keys))
+        if team != self.save["team"]:                               # fourchette de 1ers / 2es tours (Draft/trading.TIER_BANDS) : ni vide, ni accumulation
+            for tier in self.trading.TIER_BANDS:
+                outs = [k for k in pick_out_keys if int(str(k).split("-")[1]) == tier]
+                ins = [k for k in pick_in_keys if int(str(k).split("-")[1]) == tier]
+                if len(outs) == len(ins):
+                    continue
+                after = self.trading.tier_count(self.capital, team, tier) - len(outs) + len(ins)
+                below, above = self.trading.tier_multipliers(after, tier)
+                if len(outs) > len(ins) and below > 1.0:
+                    pick_out += (below - 1.0) * self.pick_values(outs)
+                if len(ins) > len(outs) and above > 1.0:
+                    pick_in -= (1.0 - 1.0 / above) * self.pick_values(ins) * self.trading.acquire_multiplier(phil)
+        net_out = len(pick_out_keys) - len(pick_in_keys)
+        if team != self.save["team"] and net_out > 0:              # une équipe IA à court de picks cède plus difficilement SES PROPRES picks (malus doux) ;
+            own_keys = [k for k in pick_out_keys if str(k).endswith("-" + team)]       # pas de malus à nombre égal ni sur des picks acquis ailleurs
+            if own_keys:
+                pick_out += (self.trading.scarcity_multiplier(self.capital, team, giving=net_out) - 1.0) * self.pick_values(own_keys)
         # l'équipe adverse (IA) évalue selon son mode ; vos propres valeurs affichées restent neutres
         mode = self.modes()[team]["mode"] if team != self.save["team"] else "balanced"
         return PT.trade_delta(roster, inc, out, self.replacement(team), pick_in, pick_out, mode=mode)
@@ -266,6 +291,9 @@ def trade_overview(save, other):
     for p in theirs:
         p["my_value"] = p["viewer_gain"]
         p["their_value"] = p["owner_cost"]
+    from Game import rookie_reveal
+    for rows in (mine, theirs):                                  # rookies de la classe pas encore entièrement connus : lettre au lieu de la note
+        rookie_reveal.mask_rows(save, rows, ("grade",))
     win = trade_windows.window(save["phase"], int(save.get("week", 0)))
     modes = ctx.modes()
     return {"team": them, "allowed": win["open"], "window": win, "cap": team_cap(save, me), "their_cap": team_cap(save, them),
@@ -274,8 +302,8 @@ def trade_overview(save, other):
                          "character_stance": __import__("Game.conduct", fromlist=["x"]).team_stance(them)}
                          if them in ctx.gms else None),
             "my_payroll": ctx.payroll(me), "their_payroll": ctx.payroll(them),
-            "mine": sorted(mine, key=lambda r: (r["position"], -r["grade"])),
-            "theirs": sorted(theirs, key=lambda r: (r["position"], -r["grade"])),
+            "mine": sorted(mine, key=lambda r: (r["position"], -(r["grade"] if r["grade"] is not None else -1))),
+            "theirs": sorted(theirs, key=lambda r: (r["position"], -(r["grade"] if r["grade"] is not None else -1))),
             "my_picks": ctx.picks(me), "their_picks": ctx.picks(them)}
 
 
@@ -362,6 +390,16 @@ def move_assets(save, player_moves, pick_moves):
     if pick_moves or player_moves:
         DT.TRADE_STATS["other_trades"] += 1
         DT.TRADE_STATS["other_picks"] += len(pick_moves)
+        if not player_moves:
+            DT.TRADE_STATS["other_pick_pick"] += 1
+        elif not pick_moves:
+            DT.TRADE_STATS["other_player_player"] += 1
+        elif not (set(player_moves.values()) & set(pick_moves.values())):
+            DT.TRADE_STATS["other_pick_player"] += 1
+        else:
+            DT.TRADE_STATS["other_mixed"] += 1
+        for key in pick_moves:
+            DT.TRADE_STATS[f"round{int(str(key).split('-')[1])}_moved"] += 1
     if player_moves:
         rt = pd.read_csv("Rosters/roster_table.csv")
         ct = pd.read_csv("Rosters/contracts.csv")
@@ -429,7 +467,7 @@ def _best_picks(ctx, team, limit):
     picks = ctx.picks(team)
     if not picks or limit <= 0:
         return None
-    weights = [ctx.trading.HOME_PICK_PREMIUM if str(p["key"]).endswith("-" + team) else 1.0 for p in picks]      # on paie d'abord avec les picks des autres
+    weights = [ctx.trading.HOME_PICK_PREMIUM if str(p["key"]).endswith("-" + team) and int(str(p["key"]).split("-")[1]) > ctx.trading.PREMIUM_FREE_ROUNDS else 1.0 for p in picks]      # on paie d'abord avec les picks des autres
     found = ctx.trading.best_bundle_under([p["value"] for p in picks], limit, weights=weights)
     if found is None:
         return None
@@ -507,7 +545,7 @@ def swap_offers(ctx, save, my_players, teams, limit=4):
                 out.append({"team": team, "mode": ctx.modes()[team]["label"], "give": mine["player_id"], "give_name": mine["name"],
                             "give_position": mine["position"], "give_age": mine["age"], "give_grade": round(mine["grade"], 1), "give_salary": mine["salary"],
                             "get": want["player_id"], "get_name": want["name"], "get_position": want["position"],
-                            "get_age": want["age"], "get_salary": want["salary"], "get_grade": round(float(mygrades.get(want["player_id"], want["grade"])), 1),
+                            "get_age": want["age"], "get_salary": want["salary"], "get_flags": ctx.flags(want["player_id"]), "get_grade": round(float(mygrades.get(want["player_id"], want["grade"])), 1),
                             "my_gain": round(my_side["delta"])})
     out.sort(key=lambda o: -o["my_gain"])
     seen, best = set(), []
@@ -622,7 +660,7 @@ def league_block(save, limit=60):
         mine_view = {**p, "grade": ctx.team_eval(me).get(p["player_id"], p["grade"])}
         gain = PT.trade_delta(my_roster, [mine_view], [], my_repl)["delta"]
         out.append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"], "grade": round(p["grade"], 1),
-                    "my_grade": round(float(mine_view["grade"]), 1), "salary": p["salary"], "years": p["years"], "team": team,
+                    "my_grade": round(float(mine_view["grade"]), 1), "flags": ctx.flags(p["player_id"]), "salary": p["salary"], "years": p["years"], "team": team,
                     "mode": modes[team]["label"], "reasons": [PT.BLOCK_REASONS[r] for r in reasons], "my_value": round(gain)})
     out.sort(key=lambda r: -r["my_value"])
     return {"window": win, "players": out[:limit], "total": len(out)}
@@ -670,7 +708,6 @@ def _position_minimum(position):
     return int(pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position").loc[position, "minimum"])
 
 
-SWAP_SHARE = 0.6              # part des tentatives d'échange IA qui essaient d'abord un échange joueur contre joueur (les picks ne sont plus la seule monnaie)
 AI_SWAP_CANDIDATES = 5        # joueurs les plus chers de chaque équipe étudiés
 
 
@@ -700,16 +737,47 @@ def _ai_swap(ctx, save, a, b):
     return best
 
 
-def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
+# Répartition cible des échanges IA hors draft : picks contre joueur / joueur contre joueur / le reste (picks contre picks)
+TRADE_MIX = {"pick_player": 0.60, "player_player": 0.15, "pick_pick": 0.25}
+_KIND_STATS = {k: [1.0, 10.0] for k in TRADE_MIX}      # [réussites, tentatives] (a priori faible), pour corriger la fréquence de tirage de chaque type
+
+
+def _pick_kind(rng, kinds=None):
+    """Type d'échange à tenter : tirage pondéré par cible / taux de réussite, pour que les échanges CONCLUS respectent TRADE_MIX (`kinds` restreint les types)."""
+    kinds = list(kinds or TRADE_MIX)
+    weights = np.array([TRADE_MIX[k] / max(0.02, _KIND_STATS[k][0] / _KIND_STATS[k][1]) for k in kinds])
+    return str(rng.choice(kinds, p=weights / weights.sum()))
+
+
+def _ai_pick_swap(ctx, a, b):
+    """Picks contre picks entre deux équipes IA (monter / descendre dans un tour, ou changer d'année) : valeurs proches, chacune doit y gagner selon son mode."""
+    pa, pb = ctx.picks(a), ctx.picks(b)
+    best = None
+    for x in pa:
+        for y in pb:
+            if not (0.8 <= x["value"] / max(1.0, y["value"]) <= 1.25) or x["on_clock"] or y["on_clock"]:
+                continue
+            side_a = ctx.side(a, [], [], pick_in_keys=[y["key"]], pick_out_keys=[x["key"]])
+            side_b = ctx.side(b, [], [], pick_in_keys=[x["key"]], pick_out_keys=[y["key"]])
+            if not (PT.ai_accepts(side_a, ctx.trading_skill(a)) and PT.ai_accepts(side_b, ctx.trading_skill(b))):
+                continue
+            score = side_a["delta"] + side_b["delta"]
+            if best is None or score > best[0]:
+                best = (score, x, y)
+    return best
+
+
+def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
     """
-    Échanges entre équipes IA (une équipe vend un joueur dont une autre a davantage besoin, contre des picks) : les deux
-    camps doivent y trouver leur compte selon leur propre évaluation et leur mode (win now / reconstruction).
+    Échanges entre équipes IA, selon TRADE_MIX : picks contre joueur (une équipe vend un joueur dont une autre a davantage besoin), joueur contre joueur,
+    ou picks contre picks. Les deux camps doivent y trouver leur compte selon leur propre évaluation et leur mode (win now / reconstruction).
     Retourne la liste des échanges conclus.
     """
     rng = rng or np.random.default_rng()
     ctx = TradeContext(save)
     teams = [t for t in ctx.teams if t != save.get("team")]
     done = []
+    base = {"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0))}
     for _ in range(attempts):
         if len(done) >= max_trades:
             break
@@ -721,43 +789,52 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3):
         roster_a = ctx.roster(a)
         if not roster_a:
             continue
-        if rng.random() < SWAP_SHARE:
+        kind = _pick_kind(rng, kinds)
+        _KIND_STATS[kind][1] += 1
+        entry = None
+        if kind == "player_player":
             swap = _ai_swap(ctx, save, a, b)
             if swap is not None:
                 _, p, q = swap
                 move_assets(save, {p["player_id"]: b, q["player_id"]: a}, {})
-                done.append({"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0)), "from": a, "to": b,
-                             "player": f"{p['name']} ⇄ {q['name']}", "position": p["position"], "picks": [], "value": 0})
-                ctx = TradeContext(save)
-                continue
-        for i in rng.choice(len(roster_a), size=min(6, len(roster_a)), replace=False):
-            p = roster_a[int(i)]
-            if p["locked"]:
-                continue
-            pid = p["player_id"]
-            if not _can_afford(ctx, save, b, p["salary"], 0.0):
-                continue
-            if sum(1 for q in roster_a if q["position"] == p["position"]) <= _position_minimum(p["position"]):
-                continue                                    # le vendeur garde le minimum de joueurs à ce poste (3 RB, etc.)
-            gain_b = ctx.side(b, [pid], [])["delta"]
-            if gain_b < 100:
-                continue
-            limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"]), ctx.trading_skill(b)) * 0.95
-            best = _best_picks(ctx, b, limit)
-            if best is None:
-                continue
-            keys, labels, total = best
-            accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys), ctx.trading_skill(b))
-            accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
-            if not (accepted_a and accepted_b):
-                continue
-            if _would_hoard(ctx, a, total):                 # le vendeur accumule déjà trop de picks : pas de dynasties de capital
-                continue
-            move_assets(save, {pid: b}, {k: a for k in keys})
-            done.append({"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0)), "from": a, "to": b,
-                         "player": p["name"], "position": p["position"], "picks": labels, "value": round(total)})
-            ctx = TradeContext(save)             # les effectifs ont changé
-            break
+                entry = {**base, "from": a, "to": b, "player": f"{p['name']} ⇄ {q['name']}", "position": p["position"], "picks": [], "value": 0, "kind": kind}
+        elif kind == "pick_pick":
+            swap = _ai_pick_swap(ctx, a, b)
+            if swap is not None and not _would_hoard(ctx, a, 0.0):
+                _, x, y = swap
+                move_assets(save, {}, {x["key"]: b, y["key"]: a})
+                entry = {**base, "from": a, "to": b, "player": "", "position": "", "picks": [x["label"], "⇄ " + y["label"]], "value": round(x["value"]), "kind": kind}
+        else:
+            for i in rng.choice(len(roster_a), size=min(6, len(roster_a)), replace=False):
+                p = roster_a[int(i)]
+                if p["locked"]:
+                    continue
+                pid = p["player_id"]
+                if not _can_afford(ctx, save, b, p["salary"], 0.0):
+                    continue
+                if sum(1 for q in roster_a if q["position"] == p["position"]) <= _position_minimum(p["position"]):
+                    continue                                    # le vendeur garde le minimum de joueurs à ce poste (3 RB, etc.)
+                gain_b = ctx.side(b, [pid], [])["delta"]
+                if gain_b < 100:
+                    continue
+                limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"]), ctx.trading_skill(b)) * 0.95
+                best = _best_picks(ctx, b, limit)
+                if best is None:
+                    continue
+                keys, labels, total = best
+                accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys), ctx.trading_skill(b))
+                accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
+                if not (accepted_a and accepted_b):
+                    continue
+                if _would_hoard(ctx, a, total):                 # le vendeur accumule déjà trop de picks : pas de dynasties de capital
+                    continue
+                move_assets(save, {pid: b}, {k: a for k in keys})
+                entry = {**base, "from": a, "to": b, "player": p["name"], "position": p["position"], "picks": labels, "value": round(total), "kind": kind}
+                break
+        if entry is not None:
+            _KIND_STATS[kind][0] += 1
+            done.append(entry)
+            ctx = TradeContext(save)                            # effectifs et picks ont changé
     if done:
         save.setdefault("ai_trades", []).extend(done)
         save["ai_trades"] = save["ai_trades"][-60:]

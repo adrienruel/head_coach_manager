@@ -7,6 +7,9 @@ accepte selon sa motivation (argent, niveau de l'équipe, philosophie, sécurit�
 second poste (malus sur le poste inférieur, 40 % du salaire demandé en plus). Budget de staff limité. Changements possibles hors
 saison régulière.
 """
+import os
+
+import numpy as np
 import pandas as pd
 
 from Coaches import coach_market as CM
@@ -81,6 +84,66 @@ def staff_view(save):
     return {"open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
             "payroll": float(mine["salary"].sum()), "budget": coach_hiring.budget_of(save), "severance": float(save.get("staff_severance", 0.0)),
             "reason": "" if staff_open(save) else "Le staff se modifie hors saison régulière (après la saison, jusqu'à l'avant-saison)."}
+
+
+def _last_season(save):
+    """(victoires de votre équipe, 8 pires attaques, 8 pires défenses) de la saison qui vient de se terminer ; vides si les résultats manquent."""
+    path = f"Games/{int(save['year']) - 1}/season_results.csv"
+    stand = f"Games/{int(save['year']) - 1}/season_standings.csv"
+    if not os.path.exists(path):
+        return None, set(), set()
+    res = pd.read_csv(path)
+    pf, pa = {}, {}
+    for r in res.itertuples():
+        pf[r.Home], pa[r.Home] = pf.get(r.Home, 0) + r.Home_Score, pa.get(r.Home, 0) + r.Away_Score
+        pf[r.Away], pa[r.Away] = pf.get(r.Away, 0) + r.Away_Score, pa.get(r.Away, 0) + r.Home_Score
+    wins = None
+    if os.path.exists(stand):
+        st = pd.read_csv(stand).set_index("Team")
+        if save["team"] in st.index:
+            wins = int(st.loc[save["team"], "Wins"])
+    return wins, set(sorted(pf, key=pf.get)[:8]), set(sorted(pa, key=pa.get, reverse=True)[:8])
+
+
+WEAK_SHARE = 0.25            # parmi les 25 % les plus faibles de la ligue à ce poste : le staff conseille de le remplacer
+
+
+def firing_review(save):
+    """
+    Étape « Licenciements » (avant le marché des coachs) : chaque membre de votre staff avec sa note, son contrat, l'indemnité s'il part (la moitié des années restantes)
+    et un conseil : bilan de la saison (head coach, attaque / défense) et niveau par rapport aux autres staffs de la ligue.
+    """
+    coaches, tc, mine = _load(save)
+    by_id = coaches.drop_duplicates("coach_id").set_index("coach_id", drop=False)
+    league = {}
+    for _, r in tc.iterrows():
+        if r["Coach"] in by_id.index and r["Position"] in ROLES:
+            c = by_id.loc[r["Coach"]]
+            sec = c["secondary position"] if isinstance(c["secondary position"], str) else ""
+            league.setdefault(r["Position"], []).append(M.fit_rating(c, r["Position"], c["position"], sec))
+    wins, bad_off, bad_def = _last_season(save)
+    team = save["team"]
+    out = []
+    for entry in staff_view(save)["roles"]:
+        c = entry["coach"]
+        if not c:
+            continue
+        role = entry["role"]
+        scores = np.array(league.get(role, [c["rating"]]))
+        rank = float((scores < c["rating"]).mean())
+        reasons = []
+        if rank < WEAK_SHARE:
+            reasons.append(f"parmi les {round(WEAK_SHARE * 100)} % les plus faibles de la ligue à ce poste")
+        if role == "HC" and wins is not None and wins <= 6:
+            reasons.append(f"seulement {wins} victoires la saison dernière")
+        if role == "OC" and team in bad_off:
+            reasons.append("une des 8 pires attaques de la ligue")
+        if role == "DC" and team in bad_def:
+            reasons.append("une des 8 pires défenses de la ligue")
+        owed = 0.5 * float(c.get("salary") or 0) * max(0, int(c.get("contract") or 1) - 1)
+        out.append({"role": role, "label": entry["label"], "name": c["name"], "rating": c["rating"], "percentile": round(rank * 100), "contract": c.get("contract"),
+                    "salary": c.get("salary"), "severance": owed, "advice": "fire" if reasons else "keep", "reasons": reasons})
+    return out
 
 
 def candidates(save, role, search=None, limit=40):

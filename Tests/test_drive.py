@@ -15,8 +15,8 @@ from Teams import scouting  # noqa: E402
 
 class DriveSpeed(unittest.TestCase):
     def test_multiplier_follows_drive(self):
-        self.assertAlmostEqual(dev.growth_multiplier(0.0, 2.0), 1.3)
-        self.assertAlmostEqual(dev.growth_multiplier(0.0, -2.0), 0.7)
+        self.assertAlmostEqual(dev.growth_multiplier(0.0, 2.0), dev.GROWTH_MAX_MULT)
+        self.assertAlmostEqual(dev.growth_multiplier(0.0, -2.0), dev.GROWTH_MIN_MULT)
         self.assertGreater(dev.growth_multiplier(0.5, 1.0), dev.growth_multiplier(0.5, -1.0))
 
     def test_high_drive_progresses_faster_on_average(self):

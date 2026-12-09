@@ -77,11 +77,13 @@ MODE_WEIGHTS = {
     "gm": {"wins": 0.8, "finance": 1.5, "popularity": 1.0},          # le GM répond des comptes : bénéfice et plafond comptent davantage
     "coach": {"wins": 1.2, "finance": 0.0, "popularity": 1.0},       # le coach répond des résultats sur le terrain
     "gm_coach": {"wins": 1.0, "finance": 1.0, "popularity": 1.0},
+    "career": {"wins": 1.0, "finance": 0.0, "popularity": 0.5},      # un coordinateur répond des résultats ; son vrai juge est sa réputation (Game/oc_career.py)
 }
 MODE_OBJECTIVES = {
     "gm": "Gagner, mais surtout gérer : bénéfice positif, plafond maîtrisé, popularité.",
     "coach": "Gagner : victoires et parcours en playoffs (les finances ne sont pas de votre ressort).",
     "gm_coach": "Gagner et gérer : victoires, parcours en playoffs, bénéfice et popularité.",
+    "career": "Gagner : victoires et parcours en playoffs ; votre réputation de coach (écran Carrière) décide des promotions et des offres.",
 }
 SCENARIO_WON_BONUS = 15.0
 SCENARIO_LOST_PENALTY = -12.0

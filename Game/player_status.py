@@ -36,9 +36,10 @@ WEAR_LOAD = {"QB": 4.0, "RB": 10.0, "WR": 7.0, "TE": 7.0, "OL": 7.0, "DL": 9.0, 
 WEAR_BENCH = 0.3                   # un remplaçant s'use bien moins
 WEAR_RECOVERY = 0.85               # part de l'usure conservée d'une semaine à l'autre (staff médical / plan « récupération » : recovery < 1 = l'usure retombe plus vite)
 WEAR_BYE_RECOVERY = 0.55           # semaine de repos ou blessé : l'usure fond
-WEAR_AGE_START, WEAR_AGE_SLOPE = 26, 0.05      # après 26 ans, +5 % de charge par an
+WEAR_AGE_START, WEAR_AGE_SLOPE = 25, 0.10      # après 25 ans, +10 % de charge par an : les vieux s'usent vite et sont plus souvent out
 WEAR_OFFSEASON_KEEP = 0.15         # il en reste 15 % après l'intersaison
-WEAR_INJURY = 0.0030               # blessure d'usure par semaine pour un titulaire à 50 d'usure (croît au carré)
+WEAR_INJURY = 0.0045               # blessure d'usure par semaine pour un titulaire à 50 d'usure (croît au carré)
+WEAR_INJURY_AGE_SLOPE = 0.08      # après 26 ans, +8 % de risque de blessure d'usure par an
 WEAR_MAX = 100.0
 TOUCH_NORMAL = {"RB": 18.0, "WR": 6.0, "TE": 4.0, "QB": 4.0}       # courses + réceptions d'un match « ordinaire » : charge normale
 TOUCH_FACTOR_RANGE = (0.6, 1.9)                                      # une charge moitié moindre use 0,6 x, 35 courses presque 2 x
@@ -225,7 +226,8 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
                 cause = "training" if weeks else "match"
         else:
             weeks = injury_weeks(pos, durability, bool(starter), rng, profile.get("injury_risk", 1.0))
-        if not weeks and starter and rng.random() < WEAR_INJURY * ((wear[i] / 50.0) ** 2 + 6.0 * frag) * (1.6 - float(durability) / 100.0) * float(profile.get("injury_risk", 1.0)):
+        if not weeks and starter and rng.random() < (WEAR_INJURY * ((wear[i] / 50.0) ** 2 + 6.0 * frag) * (1.6 - float(durability) / 100.0) * float(profile.get("injury_risk", 1.0))
+                                                  * (1.0 + WEAR_INJURY_AGE_SLOPE * max(0, int(age) - 26))):
             weeks, cause = min(injury_severity(rng), 8), "wear"           # blessure d'usure : un joueur épuisé se blesse plus facilement
         part, complication = None, False
         if weeks:                                           # zone du corps touchée, séquelles et éventuelles complications (Game/body.py)

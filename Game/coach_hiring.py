@@ -223,10 +223,97 @@ def run_round(year, round_no, ai_teams, user_offers=(), rng=None):
     return all_hires, first_report or {}
 
 
+# Promotions : une équipe qui a un poste de head coach / coordinateur vacant peut débaucher un coach sous contrat ailleurs au rang juste en dessous
+# (un coordinateur pour un poste de head coach, un coach de poste pour un poste de coordinateur).
+PROMOTION_FEED = {"HC": ("OC", "DC"), "OC": ("QB", "RB", "WR", "TE", "OL"), "DC": ("DL", "LB", "DB")}
+PROMOTION_MIN_RATING = 70.0          # note minimale au nouveau poste pour être débauché
+PROMOTION_MARGIN = 2.0               # et au moins 2 points de mieux que dans son poste actuel
+PROMOTION_CHANCE = 0.55              # chance qu'une équipe avec un poste vacant tente de débaucher
+PROMOTION_YEARS = 3
+RETAIN_RAISE = 1.25                  # pour le retenir, vous augmentez son salaire de 25 % (et prolongez d'au moins 2 ans)
+
+
+def poaching(year, user_team=None, rng=None):
+    """
+    Débauchages avant le marché : pour chaque poste vacant de HC / OC / DC d'une équipe IA, le meilleur coach éligible du rang inférieur d'une autre équipe
+    peut recevoir une offre. Si son équipe est une équipe IA, il part tout de suite (son poste devient vacant) ; si c'est la vôtre (`user_team`), l'offre
+    vous est renvoyée et vous décidez (le retenir coûte une augmentation, sinon il part). Retourne (offres pour votre staff, départs conclus entre équipes IA).
+    """
+    rng = rng or np.random.default_rng()
+    coaches, tc = load_all(year)
+    records = _records(coaches)
+    staffs = staffs_of(tc)
+    teams = teams_info()["Team"].tolist()
+    vacant = [(t, role) for role in ("HC", "OC", "DC") for t in teams if t != user_team and role not in staffs.get(t, {})]
+    rng.shuffle(vacant)
+    vacant.sort(key=lambda tr: ("HC", "OC", "DC").index(tr[1]))                # on pourvoit d'abord les postes les plus hauts
+    used, offers, moves = set(), [], []
+    tc = tc.copy()
+    for team, role in vacant:
+        if rng.random() >= PROMOTION_CHANCE:
+            continue
+        best = None
+        for i, r in tc[tc["Position"].isin(PROMOTION_FEED[role]) & (tc["Team"] != team)].iterrows():
+            cid = r["Coach"]
+            if cid in used or cid not in records or cid == "COACH-USER":
+                continue                                          # le coach du mode Carrière reçoit ses offres par l'écran Carrière
+            c = records[cid]
+            sec = c["secondary position"] if isinstance(c["secondary position"], str) else ""
+            new = M.fit_rating(c, role, c["position"], sec)
+            old = M.fit_rating(c, r["Position"], c["position"], sec)
+            if new >= PROMOTION_MIN_RATING and new >= old + PROMOTION_MARGIN and (best is None or new > best[0]):
+                best = (new, i, r, c)
+        if best is None:
+            continue
+        new, i, r, c = best
+        used.add(r["Coach"])
+        price = float(M.ask_salary(new, role, year))
+        if r["Team"] == user_team:
+            offers.append({"coach_id": r["Coach"], "name": c["name"], "from_role": r["Position"], "to_role": role, "team": team, "rating": round(float(new), 1),
+                           "old_rating": round(float(M.fit_rating(c, r["Position"], c["position"], c["secondary position"] if isinstance(c["secondary position"], str) else "")), 1),
+                           "salary": price, "years": PROMOTION_YEARS, "current_salary": float(r["salary"]), "answer": None})
+        else:
+            tc.loc[i, ["Team", "Position", "contract", "salary"]] = [team, role, PROMOTION_YEARS, price]
+            moves.append({"coach_id": r["Coach"], "from_team": r["Team"], "from_role": r["Position"], "to_team": team, "to_role": role})
+    if moves:
+        tc.to_csv(TEAM_COACHES, index=False)
+    return offers, moves
+
+
+def answer_poach(save, coach_id, keep):
+    """Votre réponse à une offre reçue par un de vos coachs : le retenir (salaire +25 %, contrat d'au moins 2 ans, dans la limite du budget) ou le laisser partir (poste vacant)."""
+    m = _market(save)
+    offer = next((o for o in m.get("poach", []) if o["coach_id"] == coach_id and o["answer"] is None), None)
+    if offer is None:
+        raise ValueError("Pas d'offre en attente pour ce coach.")
+    year, team = int(save["year"]), save["team"]
+    coaches, tc = load_all(year)
+    mask = (tc["Team"] == team) & (tc["Coach"] == coach_id)
+    if not mask.any():
+        raise ValueError("Ce coach n'est plus dans votre staff.")
+    row = tc[mask].iloc[0]
+    if keep:
+        raised = float(row["salary"]) * RETAIN_RAISE
+        if payrolls_of(tc).get(team, 0.0) - float(row["salary"]) + raised > budget_of(save):
+            return {"accepted": False, "reason": "Cette augmentation dépasserait le budget de votre staff."}
+        tc.loc[mask, ["salary", "contract"]] = [raised, max(int(row["contract"]), 2)]
+        offer["answer"] = "kept"
+    else:
+        if (tc["Team"] == offer["team"]).any() and ((tc["Team"] == offer["team"]) & (tc["Position"] == offer["to_role"])).any():
+            tc = tc[~mask]                                       # le poste visé a été pourvu entre-temps : il part sans promotion
+        else:
+            tc.loc[mask, ["Team", "Position", "contract", "salary"]] = [offer["team"], offer["to_role"], offer["years"], offer["salary"]]
+        offer["answer"] = "left"
+    tc.to_csv(TEAM_COACHES, index=False)
+    write_save(save)
+    return {"accepted": True, "answer": offer["answer"]}
+
+
 def run_ai_market(year, user_team=None):
-    """Marché complet sans intervention du joueur (simulation, nouvelle partie) : 4 tours puis remplissage des postes vacants."""
+    """Marché complet sans intervention du joueur (simulation, nouvelle partie) : débauchages, 4 tours puis remplissage des postes vacants."""
     teams = [t for t in teams_info()["Team"].tolist() if t != user_team]
     rng = np.random.default_rng()
+    poaching(year, user_team, rng)
     for round_no in range(1, CM.ROUNDS + 1):
         run_round(year, round_no, teams, (), rng)
     fill_vacancies(year, teams, rng)
@@ -234,7 +321,30 @@ def run_ai_market(year, user_team=None):
 
 # ----------------------------------------------------------------------------------------------- partie interactive
 def start_market(save):
-    save["coach_market"] = {"round": 1, "rounds": CM.ROUNDS, "bids": {}, "log": [], "over": False}
+    # étape préalable « Licenciements » : vous décidez de qui part (avec indemnités) avant l'ouverture du marché (sans équipe humaine : pas d'étape)
+    save["coach_market"] = {"round": 1, "rounds": CM.ROUNDS, "bids": {}, "log": [], "over": False, "firing": bool(save.get("team")), "poach": []}
+    if save.get("team"):
+        save["coach_market"]["poach"], _ = poaching(int(save["year"]), save["team"])             # des équipes débauchent : vos coachs reçoivent des offres
+
+
+def firing_open(save):
+    return market_open(save) and bool(_market(save).get("firing"))
+
+
+def end_firing(save):
+    """Clôt l'étape des licenciements : le marché s'ouvre."""
+    if not market_open(save):
+        raise ValueError("Le marché des coachs est fermé.")
+    if any(o["answer"] is None for o in _market(save).get("poach", [])):
+        raise ValueError("Répondez d'abord aux offres reçues par vos coachs (les retenir ou les laisser partir).")
+    _market(save)["firing"] = False
+    write_save(save)
+    return {"ok": True}
+
+
+def _require_market_step(save):
+    if firing_open(save):
+        raise ValueError("Terminez d'abord l'étape des licenciements (qui part, qui reste) avant d'ouvrir le marché.")
 
 
 def _market(save):
@@ -301,7 +411,11 @@ def state(save):
     coaches, tc = load_all(int(save["year"]))
     team = save["team"]
     staff = staffs_of(tc).get(team, {})
-    return {"open": market_open(save), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
+    review = None
+    if m.get("firing") and market_open(save):
+        from Game import staff
+        review = staff.firing_review(save)
+    return {"open": market_open(save), "firing": bool(m.get("firing")) and market_open(save), "review": review, "poach": m.get("poach", []), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
             "round_roles": _round_roles(save), "vacant": [r for r in CM.ALL_ROLES if r not in staff],
             "payroll": float(payrolls_of(tc).get(team, 0.0)), "budget": budget_of(save),
             "bids": m["bids"], "log": m["log"][-6:]}
@@ -311,6 +425,7 @@ def place_bid(save, role, coach_id, salary, years):
     m = _market(save)
     if not market_open(save):
         raise ValueError("Le marché des coachs est fermé.")
+    _require_market_step(save)
     if role not in _round_roles(save):
         raise ValueError("Ce poste ne se joue pas à ce tour.")
     coaches, tc = load_all(int(save["year"]))
@@ -344,6 +459,7 @@ def advance_round(save):
     m = _market(save)
     if not market_open(save):
         raise ValueError("Le marché des coachs est fermé.")
+    _require_market_step(save)
     year, team = int(save["year"]), save["team"]
     roles = _round_roles(save)
     user_offers = [{"team": team, "role": r, "coach_id": cid, "salary": b["salary"], "years": b["years"]}

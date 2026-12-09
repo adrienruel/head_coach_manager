@@ -123,27 +123,6 @@ def migrate_league(progress=lambda m: None):
     return changed
 
 
-def maintain_spread(ratings, potentials, cols, weights_by_pos, compute_grades, signed_ids):
-    """
-    Entretien annuel : les progressions et la normalisation tassent peu à peu les notes. Si l'écart-type d'un poste
-    (joueurs sous contrat) tombe sous 90 % de la cible, on l'étire doucement (au plus x1,15 par an).
-    `potentials` doit avoir le même index que `ratings` (et une colonne player_id).
-    """
-    signed = ratings["player_id"].isin(signed_ids)
-    for pos, g in ratings[signed].groupby("position")["grade"]:
-        std, mean = float(g.std()), float(g.mean())
-        if not np.isfinite(std) or std <= 0 or std >= 0.9 * TARGET_STD:
-            continue
-        k = min(1.15, TARGET_STD / std)
-        mask = (ratings["position"] == pos).values
-        sub, pot = stretch(ratings[mask], cols, weights_by_pos, compute_grades,
-                           lambda g_, m=mean, k_=k: m + k_ * (g_ - m), potentials[mask])
-        ratings.loc[mask, cols + ["grade"]] = sub[cols + ["grade"]].values
-        potentials.loc[mask, [c for c in pot.columns if c in potentials.columns]] = pot[[c for c in pot.columns if c in potentials.columns]].values
-        print(f"  étalement {pos}: écart-type {std:.1f} -> x{k:.2f}")
-    return ratings, potentials
-
-
 def engine_frame(df):
     """Remet les attributs à l'échelle d'origine pour le moteur de match (si les notes sont à la nouvelle échelle)."""
     if "grade" not in df.columns or not is_wide(df["grade"]):

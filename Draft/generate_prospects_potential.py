@@ -25,9 +25,91 @@ def growth_factors(df, rng=None):
     return numpy.clip(base * numpy.clip(mod, 0.6, 1.5), GROWTH_MIN, GROWTH_MAX)
 
 
+POTENTIAL_FLOOR, POTENTIAL_TOP = 75.0, 97.0      # un potentiel sous ~75 n'a rien à faire en NFL : tout le monde est relevé dans [75 ; 95] (le classement de départ reste celui du potentiel tiré)
+POTENTIAL_MARGIN = 5.0                             # le potentiel dépasse toujours le niveau actuel d'au moins 5 points de note
+SIZE_CATS = ("durability", "size")
+
+
+def lift_potentials(output_df, att_cat, weights_by_pos, floor=POTENTIAL_FLOOR, top=POTENTIAL_TOP, margin=POTENTIAL_MARGIN):
+    """
+    Relève les potentiels de toute la classe : note de potentiel remappée sur [floor ; top] selon son rang dans la classe (ordre conservé, quelques très hauts potentiels), au moins `margin` au-dessus de la note actuelle.
+    Les meilleurs de la draft restent ceux dont le NIVEAU ACTUEL est le plus haut ; un joueur à 55-60 peut avoir 95 de potentiel : le drive décide s'il y arrive
+    (Players/development.DRIVE_SPEED). Chaque attribut applicable gagne le même nombre de points (plafonné à 99), deux passes pour corriger les plafonnements.
+    """
+    grades = compute_grades(output_df, weights_by_pos)
+    ratings = pandas.read_csv("Draft/all_prospects_ratings.csv")
+    current = compute_grades(ratings, weights_by_pos)
+    rank = grades.rank(pct=True)
+    target = floor + (rank ** 1.2) * (top - floor)
+    target = numpy.maximum(target, current + margin)
+    applicable = {a: (output_df[a] > 10).values for a, c in zip(att_cat.Attribute, att_cat.Category) if c not in SIZE_CATS and a in output_df.columns}
+    for _ in range(3):
+        delta = (target - compute_grades(output_df, weights_by_pos)).values
+        if numpy.nanmax(numpy.abs(delta)) < 0.3:
+            break
+        for a, mask in applicable.items():
+            values = output_df[a].values.astype(float)
+            floor_value = ratings[a].values.astype(float) if a in ratings.columns else 0.0       # jamais sous le niveau actuel
+            output_df[a] = numpy.where(mask, numpy.clip(values + delta, floor_value, 99), values).round()
+    return output_df
+
+
+DEFLATE_PIVOT = 68.0     # les prospects au-dessus de cette note actuelle arrivent plus bas : le potentiel (inchangé) fait le reste
+DEFLATE_RATE = 0.35      # part de l'excédent au-dessus du pivot retirée (82 -> 78, 76 -> 73, 72 -> 70) ; l'ordre de la classe est conservé
+
+
+def deflate_current(ratings, att_cat, weights_by_pos, pivot=DEFLATE_PIVOT, rate=DEFLATE_RATE):
+    """
+    Abaisse le niveau ACTUEL des meilleurs prospects sans toucher à leur potentiel : un top de draft n'est plus titulaire d'office, son sort dépend
+    de sa progression (coach, drive, chance) -> vrais flops (stagnation sous la ligne de titulaire) et vraies pépites. Même retrait sur chaque attribut applicable, deux passes.
+    """
+    out = ratings.copy()
+    target = None
+    for _ in range(3):
+        grades = compute_grades(out, weights_by_pos)
+        if target is None:
+            target = grades - rate * numpy.maximum(grades - pivot, 0)
+        delta = (grades - target).values
+        if numpy.nanmax(delta) < 0.3:
+            break
+        for a, c in zip(att_cat.Attribute, att_cat.Category):
+            if c in SIZE_CATS or a not in out.columns:
+                continue
+            values = out[a].values.astype(float)
+            out[a] = numpy.where(values > 10, numpy.clip(values - numpy.maximum(delta, 0), 11, 99), values).round()
+    return out
+
+
+PHYSICAL_BOOST = 4       # points ajoutés aux attributs physiques des rookies (la progression physique est freinée, les vieux étaient surnotés)
+
+
+def boost_physical(ratings, att_cat, boost=PHYSICAL_BOOST):
+    """Relève les attributs physiques applicables (> 10) des prospects ; la note globale est recalculée par l'appelant."""
+    out = ratings.copy()
+    for a in att_cat[att_cat.Category == "physical"].Attribute:
+        if a in out.columns:
+            out[a] = numpy.where(out[a] > 10, numpy.clip(out[a] + boost, 11, 99), out[a])
+    return out
+
+
+CLASS_BOOST = 3          # points ajoutés aux attributs techniques et mentaux de toute la classe : trop peu de rookies démarraient (1,5 % des titulaires, NFL ~10 %)
+
+
+def boost_class(ratings, att_cat, boost=CLASS_BOOST):
+    """Relève tous les attributs techniques et mentaux applicables (> 10) des prospects."""
+    out = ratings.copy()
+    for a, c in zip(att_cat.Attribute, att_cat.Category):
+        if c in ("technical", "mental") and a in out.columns:
+            out[a] = numpy.where(out[a] > 10, numpy.clip(out[a] + boost, 11, 99), out[a])
+    return out
+
+
 def main():
     full_ratings = pandas.read_csv("Draft/all_prospects_ratings.csv")
     att_cat = pandas.read_csv("Players/attribute_cat.csv", sep = ";")
+    full_ratings = boost_class(boost_physical(full_ratings, att_cat), att_cat)
+    full_ratings["grade"] = compute_grades(full_ratings, _weights_by_position(pandas.read_csv("Players/Players_weights.csv", sep=";")))
+    full_ratings.to_csv("Draft/all_prospects_ratings.csv", index=False)      # lift_potentials relit ce fichier comme niveau actuel
     tech_modifier = 25
     phy_modifier = 10
     mental_modifier = 40
@@ -53,7 +135,12 @@ def main():
                         potential_value = 99 
                     output_df.loc[index,att] = potential_value
     weights_df = pandas.read_csv("Players/Players_weights.csv", sep=";")
+    output_df = lift_potentials(output_df, att_cat, _weights_by_position(weights_df))
     output_df["potential_grade"] = compute_grades(output_df, _weights_by_position(weights_df))
 
     output_df.to_csv("Draft/all_prospects_potentials.csv")
+    weights = _weights_by_position(weights_df)
+    deflated = deflate_current(full_ratings, att_cat, weights)
+    deflated["grade"] = compute_grades(deflated, weights)
+    deflated.to_csv("Draft/all_prospects_ratings.csv", index=False)
     

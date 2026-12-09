@@ -1,36 +1,36 @@
 ,name,awareness,speed,learning,size,durability,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,stamina,man_coverage,zone_coverage,catching,grade,type,age,exp,position,espn_grade
-0,TRUITT  Terrell,C,B,C,B+,D+,D-,D-,D-,C,F,B+,D+,B+,B,75.11764705882354,Centerfielder,20,0,S,D+
-1,GAMBLE  James,F,C+,D+,B-,B-,B,D,D,F,D,B,B-,B+,B+,77.9264705882353,Centerfielder,22,0,S,C
-2,RAGLAND  Curtis,C-,A+,D,D,B-,B+,D,A,B+,C-,B+,A+,B,B,78.73529411764707,Balanced,23,0,S,C+
-3,CAMARA  Sekou,C+,C+,A+,B-,C+,C,F,F,B,D,A,C,C,B-,72.86764705882351,Balanced,20,0,S,F
-4,DEANGELIS  Luca,C+,A,B,C+,C,D-,D-,A-,D+,C,C+,B,B-,D,76.8235294117647,Buck,22,0,S,C-
-5,PEREZ  Tomas,D-,A-,B-,B,D,C+,D-,A-,B+,D-,B+,D,C+,D,74.30882352941177,Balanced,24,0,S,D
-6,LAUVAO  Jesse,D+,B-,D,B+,C,C,D-,A+,B-,D,A,D-,C-,B-,72.20588235294119,Run Support,22,0,S,F
-7,DIALLO  Yaw,D+,B,D+,B,B,B-,F,F,D,D,C,C+,D+,B+,73.44117647058825,Buck,22,0,S,D-
-8,NAKOA  Clayton,D,A-,F,B,D+,B,D-,A+,B+,B-,D,C,C+,F,74.97058823529412,Run Support,24,0,S,D
-9,ALBRECHT  Rolf,D-,B+,A+,C-,D,D,F,D,A+,C+,B+,B-,B+,F,75.5735294117647,Balanced,22,0,S,D+
-10,QUINTERO  Jose,C-,C+,A+,C,C+,C,A,F,B-,D,B,C+,C+,B-,72.85294117647058,Centerfielder,21,0,S,F
-11,KNIGHT  Shane,C,A,D-,D,C+,D,F,F,D+,C,A-,D+,A-,F,76.86764705882354,Centerfielder,21,0,S,C-
-12,HEALY  Tanner,C-,C,A,C+,B-,C,F,A-,A-,D-,C+,F,C+,F,68.33823529411765,Run Support,24,0,S,F
-13,ZERVAS  Juan,C-,C,B,B,C+,A-,F,F,A-,D,A,C-,B,D+,77.48529411764706,Run Support,20,0,S,C
-14,FARMER  Brady,D+,B-,A+,B-,C,C-,A-,F,A-,D-,A-,D-,C,B,70.52941176470588,Run Support,23,0,S,F
-15,ODOM  Rahsaan,B,A-,D,A,C-,C,A-,D,C,D+,C+,C,B-,A,76.08823529411764,Balanced,22,0,S,C-
-16,PEARSON  Arthur,B-,A,B-,D,A-,C-,D,D+,D,C,C+,F,A-,C+,80.79411764705884,Balanced,21,0,S,B-
-17,TUIPULOTU  Ioasa,C-,B-,D-,B-,C-,F,A+,A,F,D+,B,C+,C+,B+,71.91176470588236,Balanced,22,0,S,F
-18,OLIVARES  Marco,B-,B,F,B+,D+,C,F,F,C,F,A-,C,C-,C-,72.41176470588235,Buck,23,0,S,F
-19,WATKINS  Luke,C+,B-,A,C,B+,C+,D-,A+,A-,B-,A,F,C+,A+,73.92647058823529,Run Support,20,0,S,D-
-20,MELNYK  Steven,F,B+,B-,C-,C-,C-,A-,A,D-,A+,B+,C+,C+,B-,73.00000000000001,Buck,24,0,S,D-
-21,MESSINA  Bruce,C,A-,D,D,C-,B-,D,A-,D,D,A,C,B,B-,77.83823529411765,Buck,20,0,S,C
-22,HANKINS  Malik,B-,C+,F,B-,B+,B,A,F,C+,C,B+,A+,B-,C,75.20588235294119,Run Support,21,0,S,D+
-23,MAIER  Leon,C+,A,C+,B,B,F,F,F,D+,D-,D,D-,A-,B-,77.79411764705883,Centerfielder,21,0,S,C
-24,ANDREWS  Colby,C+,B+,A+,B-,B+,B-,F,A,B,D+,B,C-,B+,D+,78.77941176470588,Centerfielder,23,0,S,C+
-25,WILLIAMSON  Jonathan,D-,A,B-,C,C+,F,F,A,D+,D,B+,B-,C,D-,73.05882352941175,Centerfielder,24,0,S,D-
-26,ALVARADO  Salvador,B-,B-,F,B+,B-,D+,A,A-,A-,C-,B-,C,B-,D,74.70588235294119,Balanced,22,0,S,D
-27,LINDGREN  Henrik,D-,C+,A+,C+,C+,D+,A+,D+,D,D-,B-,B-,B+,F,72.3529411764706,Buck,20,0,S,F
-28,SALAZAR  Cristian,C,A+,B-,B+,D+,D-,D+,A,F,C-,B-,B-,A,C+,80.9705882352941,Balanced,21,0,S,B-
-29,MOTEN  Laquan,D+,C+,D-,A+,B,A-,A+,A,F,C,A,F,C-,F,73.57352941176472,Balanced,22,0,S,D-
-30,JONES  Raheem,D,B+,D-,A,D,D-,F,A,B-,C-,B,D,C,F,70.10294117647058,Centerfielder,21,0,S,F
-31,MCCOY  Riley,B-,A,C+,B+,C+,D-,D,F,D-,D+,D,D-,C,C+,73.86764705882354,Centerfielder,21,0,S,D-
-32,KLEIN  Michael,D,B-,D-,A-,B,B+,D-,F,B+,D,C+,F,C,C+,73.42647058823528,Run Support,20,0,S,D-
-33,FA'AETEETE  Billy,D,B+,D+,C+,C,C-,A+,F,C+,C-,A,C,D+,B-,72.41176470588235,Run Support,20,0,S,F
-34,CONNOLLY  Duncan,C,A-,D+,B,B-,C,D-,F,B,D+,B+,A,B-,F,76.1764705882353,Run Support,20,0,S,C-
+0,ONYEKA  Kwabena,D+,C+,D+,B+,A-,A-,A,D,A,C-,C-,D+,C-,C,75.36764705882352,Run Support,21,0,S,D+
+1,EXANTUS  Willie,B-,C,D+,A-,B+,B,A,F,A-,C+,C+,D-,D+,B-,73.04411764705881,Run Support,20,0,S,D-
+2,MCCORMICK  Tucker,C-,B-,C+,B+,D+,B-,F,A-,A,B-,B+,F,C-,F,72.20588235294119,Balanced,22,0,S,F
+3,COULIBALY  Kofi,C,C+,B-,A+,A,D,A,D+,D+,C,C+,B-,B,C+,78.1470588235294,Centerfielder,20,0,S,C+
+4,LOVE  Henry,C,B-,C-,C-,B-,F,F,D,F,A+,B,F,C+,C,69.77941176470588,Centerfielder,23,0,S,F
+5,KING  Bryan,B-,B+,B-,C-,A-,C+,A+,D,F,D,A-,C,B+,C,80.73529411764707,Centerfielder,21,0,S,B-
+6,MARTIN  Erik,D+,B+,C+,C-,A,B+,F,F,B+,D,B,F,C+,C-,77.30882352941178,Run Support,22,0,S,C
+7,WATANABE  Samuel,C-,A,D-,C,C,B-,F,A+,D,C-,B-,C-,B+,B-,79.75000000000001,Centerfielder,23,0,S,B-
+8,ONYEKA  Beau,F,B+,B-,C+,D,F,D+,A,C+,C+,C-,C-,C,F,68.88235294117646,Buck,22,0,S,F
+9,BURNS  Johnny,D+,B-,A,A-,D,C+,A-,A,B+,D,B+,D,B-,C,72.23529411764706,Run Support,24,0,S,F
+10,PEETERS  Hunter,F,B+,C+,C-,B,B,A+,D+,C+,F,D+,B,C,F,73.54411764705881,Centerfielder,24,0,S,D-
+11,STINSON  Tyrese,F,A-,C+,B,B,A-,D-,A-,B+,D+,B,F,B-,C-,77.58823529411767,Run Support,21,0,S,C
+12,LAWRENCE  Chase,C-,C-,B,B+,A-,A-,A,A-,A-,B-,B+,C-,C,C+,76.69117647058825,Run Support,24,0,S,C-
+13,NUU  Wyatt,D-,B+,A,A,A+,D-,F,D,D-,C-,D,C-,B+,A+,74.07352941176471,Centerfielder,21,0,S,D
+14,MASSEY  Blake,C-,C,F,B+,C,B,A,A,A-,C,B-,F,B,B-,73.69117647058825,Run Support,23,0,S,D-
+15,FOWLER  Nathan,C,B-,F,D+,D,C,A-,A,B,D,A,C,B-,B+,73.23529411764704,Buck,21,0,S,D-
+16,BONNET  Rene,B,B+,B-,D,C-,B+,D+,F,D,B,D,B-,B+,F,80.52941176470588,Balanced,20,0,S,B-
+17,MEBANE  Gregory,D-,B+,F,A+,A-,D,D,A,C-,C-,C+,D+,C,B+,73.41176470588236,Buck,22,0,S,D-
+18,BURRELL  Derrick,D,A,F,C,B+,B-,D-,F,C-,D-,B-,C-,B+,A+,77.52941176470587,Centerfielder,23,0,S,C
+19,MARIC  Stanislav,B,B,F,C+,B,F,A,F,B,C-,B-,C,C-,C,71.79411764705883,Balanced,22,0,S,F
+20,PARK  Dalton,B,A,D,B-,B-,D-,F,A,F,B,A,F,A-,B-,79.44117647058823,Balanced,21,0,S,B-
+21,GRESHAM  Quincy,D+,A-,A+,B,D+,D+,A-,F,D-,D-,D,B-,B,D,72.8529411764706,Centerfielder,20,0,S,F
+22,KRISTOFFERSEN  Shane,B,A,C-,A+,C,C,A-,A,A-,D-,A+,D-,C-,C,75.80882352941175,Run Support,20,0,S,D+
+23,MACK  Hayden,C-,B-,D,C-,C,C-,F,D,B+,D+,D,C,D+,D+,69.3235294117647,Run Support,21,0,S,F
+24,SHARPER  Gerald,C+,B,C+,C-,C,F,F,A,C-,D,B-,B-,A-,D-,75.83823529411764,Centerfielder,21,0,S,D+
+25,COLVIN  Grant,F,B-,D,B-,B,B-,D+,A,D+,D+,D,B+,C,A,72.27941176470587,Buck,24,0,S,F
+26,GRASSI  Lawrence,D+,A,D,D+,B+,D+,D-,D-,D,F,B-,B,B-,B+,76.73529411764706,Balanced,23,0,S,C-
+27,FLUKER  Gregory,C,A,D+,B-,C+,B,D+,F,B,C,D+,C-,D+,D-,75.47058823529413,Run Support,24,0,S,D+
+28,ROMERO  Matthew,F,B+,D+,B,B-,D-,A,A,A-,C-,C-,A+,B+,A,72.2205882352941,Balanced,23,0,S,F
+29,LUNA  Bruce,B-,A,B,D+,A-,D,F,A,C,F,C+,C+,B+,B+,80.2794117647059,Centerfielder,21,0,S,B-
+30,LOCKETT  Jaden,D,A-,C-,B-,B-,C-,D-,F,C,C+,C+,B-,C-,B,74.52941176470588,Buck,23,0,S,D
+31,FORBES  Samuel,C+,A-,A,C+,A-,C-,A+,F,C-,D,A-,D-,B-,F,75.14705882352942,Centerfielder,21,0,S,D+
+32,HAYNES  Daniel,D-,A,B-,A-,D+,D,A-,F,D+,C,A,B-,B,D-,77.88235294117649,Buck,20,0,S,C
+33,DANQUAH  Griffin,C-,A-,F,C-,B,C+,A+,A,C+,B-,C+,D-,B-,D,76.57352941176471,Run Support,20,0,S,C-
+34,JACOBS  Gregory,C+,A-,B-,A-,D,D-,D,F,D+,D+,D+,F,C+,C-,72.76470588235294,Balanced,23,0,S,F

@@ -1,33 +1,33 @@
 ,Team,Off_philo,Def_philo,QB,RB,WR,TE,OL,DL,LB,CB,S,K,P
-0,Patriots,Vertical Passing,Cover 3,Strong Arm,Receiving,Tall/Speed,Playmaker,Pass Pro,Pass Rusher,Zone,Zone,Centerfield,Kick Accuracy,Balanced
-1,Dolphins,Option,Custom,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Balanced,Zone,Balanced,Run Support,Kick Accuracy,Placement Punter
-2,Bills,Custom,Custom,Balanced,Balanced,Route Running,Balanced,Run Block,Balanced,Run Stopper,Balanced,Balanced,Balanced,Balanced
-3,Jets,Power Running,Heavy Blitz,Game Manager,Workhorse,Balanced,Blocking,Run Block,Run Stopper,Pass Rusher,Man,Buck,Balanced,Big Foot Punter
-4,Steelers,Custom,Cover 2 / 4,Scrambler,Three Down Back,Speedster,Playmaker,Run Block,Run Stopper,Zone,Balanced,Buck,Kick Accuracy,Placement Punter
-5,Ravens,Option,Heavy Blitz,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Pass Rusher,Man,Buck,Kick Power,Placement Punter
-6,Browns,Custom,Custom,Game Manager,Elusive,Tall/Speed,Blocking,Run Block,Balanced,Buck,Balanced,Run Support,Kick Power,Big Foot Punter
-7,Bengals,West Coast,Heavy Blitz,Balanced,Three Down Back,Route Running,Balanced,Balanced,Run Stopper,Pass Rusher,Man,Buck,Balanced,Placement Punter
-8,Colts,West Coast,Heavy Blitz,Balanced,Three Down Back,Route Running,Balanced,Balanced,Run Stopper,Pass Rusher,Man,Buck,Kick Power,Placement Punter
-9,Jaguars,Custom,Cover 2 / 4,Pocket,Three Down Back,Balanced,Blocking,Run Block,Run Stopper,Zone,Balanced,Buck,Balanced,Placement Punter
-10,Texans,Custom,Cover 3,Scrambler,Balanced,Speedster,Playmaker,Run Block,Pass Rusher,Zone,Zone,Centerfield,Balanced,Big Foot Punter
-11,Titans,Option,Custom,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Balanced,Buck,Balanced,Centerfield,Kick Accuracy,Placement Punter
-12,Chiefs,Custom,Cover 2 / 4,Strong Arm,Balanced,Tall/Speed,Balanced,Balanced,Run Stopper,Zone,Balanced,Buck,Kick Accuracy,Big Foot Punter
-13,Chargers,Option,Heavy Blitz,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Pass Rusher,Man,Buck,Kick Accuracy,Placement Punter
-14,Raiders,Option,Custom,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Pass Rusher,Balanced,Man,Buck,Kick Accuracy,Big Foot Punter
-15,Broncos,Custom,Heavy Blitz,Balanced,Balanced,Balanced,Playmaker,Balanced,Run Stopper,Pass Rusher,Man,Buck,Kick Accuracy,Balanced
-16,Giants,Custom,Man to Man,Scrambler,Balanced,Tall/Speed,Playmaker,Balanced,Balanced,Buck,Man,Centerfield,Kick Accuracy,Placement Punter
-17,Cowboys,Vertical Passing,Cover 2 / 4,Strong Arm,Receiving,Tall/Speed,Playmaker,Pass Pro,Run Stopper,Zone,Balanced,Buck,Kick Power,Placement Punter
-18,Commanders,Custom,Heavy Blitz,Game Manager,Workhorse,Balanced,Balanced,Balanced,Run Stopper,Pass Rusher,Man,Buck,Kick Accuracy,Balanced
-19,Eagles,Option,Cover 2 / 4,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Zone,Balanced,Buck,Kick Accuracy,Balanced
-20,Vikings,Custom,Cover 3,Balanced,Balanced,Route Running,Playmaker,Run Block,Pass Rusher,Zone,Zone,Centerfield,Kick Accuracy,Big Foot Punter
-21,Packers,Vertical Passing,Custom,Strong Arm,Receiving,Tall/Speed,Playmaker,Pass Pro,Balanced,Zone,Run Support,Run Support,Balanced,Placement Punter
-22,Lions,Option,Heavy Blitz,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Pass Rusher,Man,Buck,Balanced,Placement Punter
-23,Bears,Custom,Cover 3,Game Manager,Workhorse,Speedster,Blocking,Run Block,Pass Rusher,Zone,Zone,Centerfield,Kick Accuracy,Placement Punter
-24,Falcons,Custom,Man to Man,Pocket,Three Down Back,Tall/Speed,Blocking,Pass Pro,Balanced,Buck,Man,Centerfield,Balanced,Placement Punter
-25,Saints,Custom,Heavy Blitz,Strong Arm,Three Down Back,Tall/Speed,Blocking,Pass Pro,Run Stopper,Pass Rusher,Man,Buck,Kick Accuracy,Placement Punter
-26,Buccaneers,West Coast,Custom,Balanced,Three Down Back,Route Running,Balanced,Balanced,Run Stopper,Pass Rusher,Zone,Centerfield,Kick Power,Placement Punter
-27,Panthers,Option,Heavy Blitz,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Pass Rusher,Man,Buck,Kick Accuracy,Placement Punter
-28,49ers,Option,Heavy Blitz,Scrambler,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Pass Rusher,Man,Buck,Balanced,Balanced
-29,Seahawks,Custom,Man to Man,Game Manager,Workhorse,Tall/Speed,Blocking,Pass Pro,Balanced,Buck,Man,Centerfield,Kick Power,Big Foot Punter
-30,Rams,West Coast,Cover 3,Balanced,Three Down Back,Route Running,Balanced,Balanced,Pass Rusher,Zone,Zone,Centerfield,Kick Accuracy,Placement Punter
-31,Cardinals,Power Running,Cover 2 / 4,Game Manager,Workhorse,Balanced,Blocking,Run Block,Run Stopper,Zone,Balanced,Buck,Balanced,Balanced
+0,Patriots,Air Coryell,Cover 3 (Seattle),Strong Arm,Receiving,Speedster,Playmaker,Pass Pro,Run Stopper,Run Stopper,Balanced,Balanced,Kick Accuracy,Balanced
+1,Dolphins,Wide Zone (Shanahan),3-4 Base,Balanced,Elusive,Balanced,Balanced,Run Block,Balanced,Buck,Zone,Centerfield,Kick Accuracy,Placement Punter
+2,Bills,Wide Zone (Shanahan),Cover 3 (Seattle),Balanced,Elusive,Balanced,Balanced,Balanced,Run Stopper,Zone,Balanced,Balanced,Balanced,Balanced
+3,Jets,Wide Zone (Shanahan),3-4 Base,Balanced,Elusive,Tall/Speed,Balanced,Balanced,Pass Rusher,Pass Rusher,Balanced,Balanced,Balanced,Big Foot Punter
+4,Steelers,Wide Zone (Shanahan),4-3 Under,Balanced,Elusive,Route Running,Balanced,Balanced,Balanced,Balanced,Man,Run Support,Kick Accuracy,Placement Punter
+5,Ravens,Erhardt-Perkins,Multiple (Hybrid),Balanced,Receiving,Balanced,Playmaker,Pass Pro,Run Stopper,Run Stopper,Balanced,Balanced,Kick Power,Placement Punter
+6,Browns,Erhardt-Perkins,Press Man,Balanced,Balanced,Balanced,Balanced,Balanced,Pass Rusher,Pass Rusher,Man,Run Support,Kick Power,Big Foot Punter
+7,Bengals,Air Coryell,4-3 Under,Strong Arm,Balanced,Tall/Speed,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Placement Punter
+8,Colts,Air Raid / Spread,46 Pressure,Strong Arm,Receiving,Tall/Speed,Playmaker,Pass Pro,Pass Rusher,Pass Rusher,Balanced,Balanced,Kick Power,Placement Punter
+9,Jaguars,Power Run,Fangio (Cover 6),Balanced,Power,Balanced,Balanced,Balanced,Run Stopper,Zone,Balanced,Balanced,Balanced,Placement Punter
+10,Texans,Erhardt-Perkins,Multiple (Hybrid),Balanced,Balanced,Route Running,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Big Foot Punter
+11,Titans,Option / RPO,3-4 Base,Scrambler,Balanced,Route Running,Balanced,Balanced,Balanced,Buck,Balanced,Balanced,Kick Accuracy,Placement Punter
+12,Chiefs,Erhardt-Perkins,Multiple (Hybrid),Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Kick Accuracy,Big Foot Punter
+13,Chargers,Wide Zone (Shanahan),Multiple (Hybrid),Balanced,Elusive,Balanced,Balanced,Run Block,Balanced,Balanced,Balanced,Balanced,Kick Accuracy,Placement Punter
+14,Raiders,Erhardt-Perkins,Fangio (Cover 6),Strong Arm,Balanced,Tall/Speed,Balanced,Run Block,Run Stopper,Zone,Zone,Centerfield,Kick Accuracy,Big Foot Punter
+15,Broncos,Option / RPO,3-4 Base,Scrambler,Balanced,Balanced,Balanced,Run Block,Run Stopper,Buck,Balanced,Balanced,Kick Accuracy,Balanced
+16,Giants,Erhardt-Perkins,46 Pressure,Balanced,Balanced,Balanced,Balanced,Balanced,Pass Rusher,Pass Rusher,Man,Run Support,Kick Accuracy,Placement Punter
+17,Cowboys,West Coast,Fangio (Cover 6),Balanced,Three Down Back,Route Running,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Kick Power,Placement Punter
+18,Commanders,West Coast,Multiple (Hybrid),Balanced,Three Down Back,Route Running,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Kick Accuracy,Balanced
+19,Eagles,Option / RPO,Fangio (Cover 6),Scrambler,Balanced,Balanced,Balanced,Balanced,Run Stopper,Zone,Zone,Centerfield,Kick Accuracy,Balanced
+20,Vikings,Wide Zone (Shanahan),4-3 Under,Balanced,Elusive,Balanced,Balanced,Balanced,Run Stopper,Run Stopper,Balanced,Balanced,Kick Accuracy,Big Foot Punter
+21,Packers,Option / RPO,Fangio (Cover 6),Scrambler,Balanced,Balanced,Balanced,Run Block,Balanced,Balanced,Balanced,Balanced,Balanced,Placement Punter
+22,Lions,Air Coryell,4-3 Under,Strong Arm,Balanced,Speedster,Balanced,Balanced,Balanced,Zone,Zone,Centerfield,Balanced,Placement Punter
+23,Bears,Air Coryell,Multiple (Hybrid),Strong Arm,Balanced,Speedster,Balanced,Balanced,Run Stopper,Run Stopper,Man,Run Support,Kick Accuracy,Placement Punter
+24,Falcons,Wide Zone (Shanahan),Fangio (Cover 6),Balanced,Elusive,Balanced,Balanced,Balanced,Run Stopper,Zone,Balanced,Balanced,Balanced,Placement Punter
+25,Saints,Erhardt-Perkins,3-4 Base,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Buck,Balanced,Balanced,Kick Accuracy,Placement Punter
+26,Buccaneers,Option / RPO,4-3 Under,Scrambler,Balanced,Balanced,Balanced,Run Block,Balanced,Zone,Balanced,Balanced,Kick Power,Placement Punter
+27,Panthers,Air Coryell,Multiple (Hybrid),Strong Arm,Receiving,Speedster,Playmaker,Pass Pro,Balanced,Balanced,Balanced,Balanced,Kick Accuracy,Placement Punter
+28,49ers,West Coast,Multiple (Hybrid),Balanced,Receiving,Route Running,Playmaker,Pass Pro,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced
+29,Seahawks,West Coast,3-4 Base,Game Manager,Three Down Back,Route Running,Balanced,Balanced,Pass Rusher,Pass Rusher,Balanced,Balanced,Kick Power,Big Foot Punter
+30,Rams,Erhardt-Perkins,Cover 3 (Seattle),Balanced,Balanced,Balanced,Balanced,Run Block,Run Stopper,Zone,Zone,Centerfield,Kick Accuracy,Placement Punter
+31,Cardinals,Power Run,Fangio (Cover 6),Balanced,Power,Balanced,Blocking,Run Block,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced

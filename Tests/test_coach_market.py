@@ -163,7 +163,11 @@ class FullMarket(unittest.TestCase):
 
     def test_user_offers_play_out_round_by_round_and_finish_fills_vacancies(self):
         coach_hiring.start_market(self.save)
+        with self.assertRaises(ValueError):                                                       # l'étape des licenciements passe d'abord
+            coach_hiring.advance_round(self.save)
+        coach_hiring.end_firing(self.save)
         state = coach_hiring.state(self.save)
+        self.assertFalse(state["firing"])
         self.assertEqual(state["round_roles"], ["HC"])
         cands = coach_hiring.candidates(self.save, "HC")["players"]
         best = cands[0]
@@ -183,12 +187,58 @@ class FullMarket(unittest.TestCase):
 
     def test_bids_are_capped_per_role_and_by_budget(self):
         coach_hiring.start_market(self.save)
+        coach_hiring.end_firing(self.save)
         cands = coach_hiring.candidates(self.save, "HC")["players"]
         for c in cands[:3]:
             coach_hiring.place_bid(self.save, "HC", c["coach_id"], 3e6, 3)
         with self.assertRaises(ValueError):
             coach_hiring.place_bid(self.save, "HC", cands[3]["coach_id"], 3e6, 3)
         self.assertFalse(coach_hiring.place_bid(self.save, "HC", cands[0]["coach_id"], 9e9, 3)["accepted"])
+
+
+class Poaching(FullMarket):
+    """Débauchages : un coach de poste devient coordinateur ailleurs ; les offres reçues par VOTRE staff vous laissent la décision."""
+
+    def build_staffs(self):
+        coach_hiring.run_ai_market(YEAR, user_team="A")                       # tout le monde sauf A a un staff complet
+        coach_hiring.fill_vacancies(YEAR, ["A"], np.random.default_rng(1))    # A aussi
+
+    def test_promotion_moves_a_position_coach_to_a_vacant_coordinator_job(self):
+        self.build_staffs()
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        tc = tc[~((tc.Team == "B") & (tc.Position == "OC"))]
+        tc.to_csv("Coaches/team_coaches.csv", index=False)
+        from unittest import mock
+        with mock.patch.object(coach_hiring, "PROMOTION_MIN_RATING", 0.0), mock.patch.object(coach_hiring, "PROMOTION_MARGIN", -100.0),                 mock.patch.object(coach_hiring, "PROMOTION_CHANCE", 1.1):
+            offers, moves = coach_hiring.poaching(YEAR, user_team="A", rng=np.random.default_rng(3))
+        after = pd.read_csv("Coaches/team_coaches.csv")
+        self.assertFalse(after.duplicated(["Team", "Position"]).any())
+        gone = [m for m in moves if m["to_team"] == "B" and m["to_role"] == "OC"]
+        self.assertTrue(gone or any(o["team"] == "B" for o in offers))         # le poste vacant a été pourvu (par un autre staff) ou proposé à votre coach
+        for m in moves:
+            self.assertIn(m["from_role"], coach_hiring.PROMOTION_FEED[m["to_role"]])
+
+    def test_user_answers_an_offer(self):
+        self.build_staffs()
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        tc = tc[~((tc.Team == "B") & (tc.Position == "OC"))]
+        tc = tc[(tc.Team == "A") | ~tc.Position.isin(coach_hiring.PROMOTION_FEED["OC"])]       # seuls les coachs de poste de A sont éligibles
+        tc.to_csv("Coaches/team_coaches.csv", index=False)
+        from unittest import mock
+        self.save["coach_market"] = {"round": 1, "rounds": 4, "bids": {}, "log": [], "over": False, "firing": True, "poach": []}
+        with mock.patch.object(coach_hiring, "PROMOTION_MIN_RATING", 0.0), mock.patch.object(coach_hiring, "PROMOTION_MARGIN", -100.0),                 mock.patch.object(coach_hiring, "PROMOTION_CHANCE", 1.1):
+            for seed in range(30):
+                offers, _ = coach_hiring.poaching(YEAR, user_team="A", rng=np.random.default_rng(seed))
+                if offers:
+                    break
+        if not offers:
+            self.skipTest("aucun coach de A éligible dans ce mini-championnat")
+        self.save["coach_market"]["poach"] = offers
+        with self.assertRaises(ValueError):
+            coach_hiring.end_firing(self.save)                                  # il faut répondre d'abord
+        o = offers[0]
+        coach_hiring.answer_poach(self.save, o["coach_id"], False)
+        self.assertFalse(((pd.read_csv("Coaches/team_coaches.csv").Team == "A") & (pd.read_csv("Coaches/team_coaches.csv").Coach == o["coach_id"])).any())
 
 
 class StaffFirings(unittest.TestCase):

@@ -1,30 +1,30 @@
 {
  "MVP": {
-  "player_id": "PLY085285",
-  "name": "BAUMANN  Tucker",
-  "team": "Dolphins",
+  "player_id": "PLY147441",
+  "name": "MILLER  Louis",
+  "team": "Patriots",
   "position": "QB",
-  "score": 549.7
+  "score": 488.5
  },
  "Meilleur attaquant": {
-  "player_id": "PLY085285",
-  "name": "BAUMANN  Tucker",
-  "team": "Dolphins",
+  "player_id": "PLY147441",
+  "name": "MILLER  Louis",
+  "team": "Patriots",
   "position": "QB",
-  "score": 416.4
+  "score": 407.1
  },
  "Meilleur défenseur": {
-  "player_id": "PLY087674",
-  "name": "CHANDLER  Walter",
-  "team": "Giants",
+  "player_id": "PLY147335",
+  "name": "SALEM  Clayton",
+  "team": "Ravens",
   "position": "LB",
-  "score": 136.0
+  "score": 141.0
  },
  "Rookie de l'année": {
-  "player_id": "PLY089068",
-  "name": "FENNELL  Jaylon",
-  "team": "Bills",
-  "position": "QB",
-  "score": 160.9
+  "player_id": "PLY151318",
+  "name": "LIMA  Fabio",
+  "team": "Falcons",
+  "position": "RB",
+  "score": 312.5
  }
 }

@@ -112,7 +112,7 @@ function predraftBlock(d){
 /* palier de scouting d'un prospect : ce qu'on voit, ce qu'il reste à découvrir */
 function scoutingBlock(d){
   const sc=d.scouting; if(!sc)return "";
-  const next=sc.tier<5?`Prochain palier : <b>${TIER_TXT[sc.tier+1]}</b> — programmez une séance de scouting sur ce joueur (coaches meeting du lundi, pendant la saison). Une séance sur son poste aide aussi, moins vite.`:"Tout est découvert.";
+  const next=sc.rookie?(sc.tier<5?`Rookie : vous apprenez à le connaître semaine après semaine (camp, puis chaque semaine de saison).`:""):sc.tier<5?`Prochain palier : <b>${TIER_TXT[sc.tier+1]}</b> — programmez une séance de scouting sur ce joueur (coaches meeting du lundi, pendant la saison). Une séance sur son poste aide aussi, moins vite.`:"Tout est découvert.";
   const lets=sc.tier<3?`${letterTag(sc.letter)} note globale${sc.pot_letter?` · ${letterTag(sc.pot_letter)} potentiel global`:""} <span class="muted">(lettres potentiellement fausses d'un ou deux crans)</span>`:"";
   return `<div class="card" style="margin:10px 0"><div class="row">${tierDots(sc.tier)}<b>Palier ${sc.tier}/5 : ${esc(sc.tier_name)}</b></div>${lets?`<p style="margin:6px 0 0">${lets}</p>`:""}<p class="muted" style="margin:6px 0 0;font-size:12px">${next}</p></div>`;
 }

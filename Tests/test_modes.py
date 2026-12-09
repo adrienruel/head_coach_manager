@@ -22,8 +22,8 @@ class Modes(unittest.TestCase):
         self.assertEqual((modes.controls_gm({"mode": "coach"}), modes.controls_coach({"mode": "coach"})), (False, True))
         self.assertEqual((modes.controls_gm({"mode": "gm_coach"}), modes.controls_coach({"mode": "gm_coach"})), (True, True))
 
-    def test_listing_describes_the_three_modes(self):
-        self.assertEqual([m["id"] for m in modes.listing()], ["gm", "coach", "gm_coach"])
+    def test_listing_describes_the_modes(self):
+        self.assertEqual([m["id"] for m in modes.listing()], ["gm", "coach", "gm_coach", "career"])
         self.assertTrue(all(m["detail"] for m in modes.listing()))
 
 

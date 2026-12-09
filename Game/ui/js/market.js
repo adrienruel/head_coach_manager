@@ -16,7 +16,7 @@ async function vResign(){
     <p class="muted">Les joueurs non re-signés partent sur le marché. Proposez au moins leur demande. Les autres équipes décident de leurs re-signatures à la fin de cette phase.</p></div>
     <div class="card">${table([
      {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
-     {h:"Note",k:"grade",num:1,f:r=>gr(r.grade)},{h:"Pot.",k:"potential",num:1,f:r=>gr(r.potential)},
+     {h:"Note",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Salaire actuel",k:"salary",num:1,f:r=>money(r.salary)},{h:"Demande",k:"ask",num:1,f:r=>money(r.ask)},
      {h:"Offre (M$ / an)",f:r=>r.resigned?`<span class="good">Re-signé ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> ans <button class="btn primary" onclick="offerResign('${r.player_id}')">Proposer</button>${r.option_price?` <button class="btn" title="Option de 5e année (1er tour) : 1 an à 90 % de son prix" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 an à ${money(r.tag_price)} (moyenne des 5 plus hauts salaires du poste, au moins 120 % de son prix). Un seul par intersaison." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
     ],rows,"resign")}</div>`;
@@ -68,7 +68,7 @@ async function vFA(){
       <table class="scores">${last.signings.slice(0,14).map(x=>`<tr ${x.mine?'style="font-weight:700"':""}><td>${esc(x.name)}</td><td>${posTag(x.position)}</td><td>${esc(x.team)}</td><td class="num">${money(x.salary)}</td><td class="num">${x.years} an${x.years>1?"s":""}</td><td class="muted num">${x.bids} offre${x.bids>1?"s":""}</td></tr>`).join("")}</table></div>`:""}
     <div class="card">${table([
      {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
-     {h:"Note",k:"my_grade",num:1,f:r=>gr(r.my_grade)},{h:"Pot.",k:"my_potential",num:1,f:r=>gr(r.my_potential)},
+     {h:"Note",k:"my_grade",num:1,f:r=>grL(r,"my_grade")},{h:"Pot.",k:"my_potential",num:1,f:r=>grL(r,"my_potential")},
      {h:"Marché",k:"market",num:1,f:r=>money(r.market)},
      {h:"Demande",k:"asking",num:1,f:r=>money(r.asking)+(r.initial>r.asking+1000?` <span class="good" title="Il a baissé ses prétentions (initial ${money(r.initial)})">↓${Math.round((1-r.asking/r.initial)*100)}%</span>`:"")},
      {h:"Votre offre",f:r=>faActions(r,d.over)}],rows,"fa")}</div>`;

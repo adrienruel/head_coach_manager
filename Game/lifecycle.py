@@ -261,7 +261,7 @@ def auto_offseason(save, progress):
     return load_save()
 
 
-def new_game(team, progress, preset=None, mode=None, start=None):
+def new_game(team, progress, preset=None, mode=None, start=None, character=None):
     """
     Démarre une partie avec `team` depuis un template. Avec « intersaison prête » c'est instantané ;
     depuis la ligue de départ, l'intersaison est calculée une fois (coachs, retraites, progression, scouting),
@@ -292,6 +292,13 @@ def new_game(team, progress, preset=None, mode=None, start=None):
             "patience": 70.0, "career": [], "fired": False, "mode": mode if mode in modes.MODES else modes.DEFAULT}
     from Game import gm as gm_mod
     save["user_gm"] = gm_mod.new_user_gm()
+    if save["mode"] == "career":                                  # mode Carrière : le coach créé devient l'OC de l'équipe
+        from Game import oc_career
+        if not character:
+            raise ValueError("Mode Carrière : créez votre coach (nom, âge, schéma).")
+        coach = oc_career.new_character(character.get("name"), character.get("age"), character.get("scheme"), character.get("boosts"))
+        oc_career.install(save, coach)
+        save["career_mode"] = oc_career.new_state(coach["name"], team, year)
     write_save(save)
     if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges
         from Game import initial_league

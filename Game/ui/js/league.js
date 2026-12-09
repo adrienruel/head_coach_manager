@@ -7,7 +7,7 @@ async function vTeams(){
   const d=await api("/api/league_team?team="+encodeURIComponent(TM.team));
   const cols=[{h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
     {h:"Ma note",k:"grade",num:1,f:r=>gr(r.grade)},{h:"Salaire",k:"salary",num:1,f:r=>money(r.salary)},
-    {h:"Ans",k:"years",num:1,f:r=>r.years+(r.injured_weeks>0?` <span class="bad" title="Blessé : ${r.injured_weeks} sem.">🩹</span>`:"")}];
+    {h:"Ans",k:"years",num:1,f:r=>r.years},{h:"Statut",f:r=>flagTags(r)||`<span class="muted">–</span>`}];
   const picks=d.picks.map(p=>`<span class="chip">${esc(p.label)} <span class="muted">${p.value}</span></span>`).join(" ");
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Équipes de la ligue</h2>
       <select onchange="TM.team=this.value;vTeams()">${TM.list.map(t=>`<option ${t===TM.team?"selected":""}>${esc(t)}</option>`).join("")}</select>

@@ -154,15 +154,21 @@ def meeting(save):
     playoffs = bool(save.get("regular_done"))
     nxt = next_playoff_game(save) if playoffs else None
     out = {"available": True, "week": nxt["round"] if nxt else int(save.get("week", 0)) + 1, "playoffs": playoffs, "next_game": game, "review": review,
-           "can_coach": modes.controls_coach(save), "can_scout": modes.controls_gm(save), "regular_done": playoffs, "round": nxt["round"] if nxt else None}
+           "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")}, "can_scout": modes.controls_gm(save), "regular_done": playoffs, "round": nxt["round"] if nxt else None}
     if not game:
         return {**out, "bye": not playoffs, "scouting": None, "focus": None}
     report = scouting_api.scouting_report(save, game["opponent"])
     team = roster.load_team(save["team"])
     off, dfn = selected_focus(save, game)
-    if not modes.controls_coach(save) and not (off or dfn):
+    if not modes.controls_coach(save) and not (off or dfn) and modes.mode_of(save) != "career":
         auto = gameplan.ai_plan(team, report)
         off, dfn = list(auto.offense), list(auto.defense)
+    elif not (modes.can_plan(save, "offense") and modes.can_plan(save, "defense")):      # mode Carrière : le côté que vous ne dirigez est préparé par l'IA
+        auto = gameplan.ai_plan(team, report)
+        if not modes.can_plan(save, "offense"):
+            off = list(auto.offense)
+        if not modes.can_plan(save, "defense"):
+            dfn = list(auto.defense)
     out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")},
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
     out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
@@ -202,6 +208,10 @@ def set_focus(save, offense, defense):
     game = upcoming_game(save)
     if not game:
         raise ValueError("Pas de match cette semaine.")
+    if not (modes.can_plan(save, "offense") and modes.can_plan(save, "defense")):         # mode Carrière : l'IA prépare le côté que vous ne dirigez pas
+        auto = gameplan.ai_plan(roster.load_team(save["team"]), scouting_api.scouting_report(save, game["opponent"]))
+        offense = offense if modes.can_plan(save, "offense") else list(auto.offense)
+        defense = defense if modes.can_plan(save, "defense") else list(auto.defense)
     off, dfn = gameplan.validate(offense, defense)
     from Game import week_days
     week_days.on_focus_set(save, game, off, dfn)             # enregistre le plan (entraînements déjà faits compris)

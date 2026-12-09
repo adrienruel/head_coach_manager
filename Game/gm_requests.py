@@ -19,12 +19,26 @@ def requests_of(save):
     return {"keep": list(r.get("keep", [])), "let_go": list(r.get("let_go", [])), "draft_positions": list(r.get("draft_positions", []))}
 
 
+def _position_of(player_id):
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    row = ratings[ratings["player_id"] == player_id]
+    return row.iloc[0]["position"] if len(row) else None
+
+
 def set_request(save, kind, value, on=True):
     """Ajoute (on) ou retire (off) une demande ; keep et let_go s'excluent mutuellement."""
     if modes.controls_gm(save):
         raise ValueError("Vous êtes votre propre GM : agissez directement (re-signatures, draft...).")
     if kind not in ("keep", "let_go", "draft_positions"):
         raise ValueError("Demande inconnue.")
+    if modes.mode_of(save) == "career":                       # mode Carrière : les demandes s'ouvrent à l'échelon « OC confirmé » et ne portent que sur l'attaque
+        from Game import oc_career
+        if not oc_career.has_power(save, "gm_requests"):
+            raise ValueError("Mode Carrière : vous pourrez faire des demandes au GM en devenant OC confirmé.")
+        if not oc_career.has_power(save, "coach_all"):
+            position = value if kind == "draft_positions" else _position_of(value)
+            if position not in oc_career.OFFENSE_POSITIONS:
+                raise ValueError("Mode Carrière : vos demandes au GM ne portent que sur les postes d'attaque.")
     if kind == "draft_positions" and value not in POSITIONS:
         raise ValueError("Poste inconnu.")
     r = requests_of(save)
@@ -51,7 +65,15 @@ def view(save):
              "grade": round(float(ratings.loc[p, "grade"]), 1), "ask": float(ask.get(p, 0)), "keep": p in r["keep"], "let_go": p in r["let_go"]}
             for p in mine["player"]]
     rows.sort(key=lambda x: -x["ask"])
-    return {"enabled": not modes.controls_gm(save), "requests": r, "expiring": rows, "positions": POSITIONS}
+    enabled = not modes.controls_gm(save)
+    positions = POSITIONS
+    if modes.mode_of(save) == "career":
+        from Game import oc_career
+        enabled = enabled and oc_career.has_power(save, "gm_requests")
+        if not oc_career.has_power(save, "coach_all"):
+            positions = [p for p in POSITIONS if p in oc_career.OFFENSE_POSITIONS]
+            rows = [x for x in rows if x["position"] in oc_career.OFFENSE_POSITIONS]
+    return {"enabled": enabled, "requests": r, "expiring": rows, "positions": positions}
 
 
 def prioritize_board(board, team, positions):

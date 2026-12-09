@@ -84,6 +84,8 @@ class LiveMatch:
         self.game_id = game_row["game_id"]
         self.user = save["team"]
         home, away = roster.load_team(game_row["home"]), roster.load_team(game_row["away"])
+        from Game import oc_career
+        self.delegated = oc_career.delegated_decisions(save)        # mode Carrière : l'IA prend les décisions hors de vos responsabilités
         self.cond = threading.Condition()
         self.pending = None
         self.answer = None
@@ -130,6 +132,8 @@ class LiveMatch:
 
     def ask(self, kind, info):
         """Appelé par le fil du match : publie la décision et attend la réponse. Retourne le dict de réponse, ou None (IA)."""
+        if kind in self.delegated:
+            return None
         with self.cond:
             if self.auto:
                 return None
@@ -287,7 +291,8 @@ def start(save):
     global CURRENT
     if save.get("phase") != "season":
         raise ValueError("Pas de match à jouer.")
-    if not modes.controls_coach(save):
+    from Game import oc_career
+    if not modes.controls_coach(save) and not (modes.mode_of(save) == "career" and oc_career.can_play_live(save)):
         raise ValueError("Mode GM : le coach IA dirige vos matchs.")
     game = gameweek.upcoming_game(save)
     if not game:

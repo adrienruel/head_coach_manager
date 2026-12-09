@@ -21,7 +21,7 @@ async function vSetup(){
     html=homeBack("menu","Accueil")+`<div class="card"><h2>Settings</h2>${startSettings(templates)}</div>${eng}`;
   }else if(step==="mode"){
     html=homeBack("menu","Accueil")+`<div class="card"><h2>Nouvelle partie · mode de jeu</h2><div class="teams">${MODES.map(m=>`<button class="${m.id===MODE?"sel":""}" onclick="MODE='${m.id}';vSetup()"><b>${esc(m.label)}</b><div class="muted" style="font-size:12px;font-weight:400">${esc(m.detail||"")}</div></button>`).join("")}</div></div>
-      <div class="card"><h2>Type de départ</h2><div class="teams">
+      ${MODE==="career"?charCard():""}<div class="card"><h2>Type de départ</h2><div class="teams">
         <button class="${START==="league"?"sel":""}" onclick="START='league';vSetup()"><b>🏟️ Ligue installée</b><div class="muted" style="font-size:12px;font-weight:400">Les effectifs existent (ligue simulée sur 25 ans) : intersaison, re-signatures, draft de 7 tours.</div></button>
         <button class="${START==="initial"?"sel":""}" onclick="START='initial';vSetup()"><b>🧱 Draft initiale</b><div class="muted" style="font-size:12px;font-weight:400">Toutes les équipes à 0 joueur : draft de 53 tours en serpentin, sans échanges, tous les picks à leur équipe.</div></button></div></div>
       <div class="card"><h2>Réglages de départ</h2>${startSettings(templates)}</div>
@@ -87,11 +87,32 @@ async function goHome(){
   if(!confirm("Retourner à l'accueil et recommencer une partie ?\n\nLa partie en cours est conservée dans « Dernière partie (sauvegarde automatique) » : vous pourrez la recharger depuis l'accueil (ou avec le bouton Presets)."))return;
   try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Retour à l'accueil")}catch(e){toast(e.message,true)}
 }
+/* mode Carrière : création du coach (nom, âge, schéma, répartition de points) */
+const CHAR={name:"",age:36,scheme:"West Coast",boosts:{}};
+const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70;
+const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
+const CHAR_ATTRS={play_calling:"Appel des jeux",gameplanning:"Plan de match",player_developpement:"Développement",teaching:"Pédagogie",team_chemistry:"Cohésion",discipline:"Discipline"};
+const charLeft=()=>CHAR_POINTS-Object.values(CHAR.boosts).reduce((a,b)=>a+b,0);
+function charBoost(a,d){
+  const cur=CHAR.boosts[a]||0, v=Math.max(0,Math.min(CHAR_MAX-CHAR_BASE,cur+d));
+  if(d>0&&charLeft()<d)return;
+  CHAR.boosts[a]=v;vSetup();
+}
+function charCard(){
+  return `<div class="card"><h2>Votre coach</h2><div class="row" style="gap:12px;flex-wrap:wrap">
+    <label>Nom <input value="${esc(CHAR.name)}" oninput="CHAR.name=this.value" placeholder="Prénom NOM"></label>
+    <label>Âge <input type="number" min="30" max="48" value="${CHAR.age}" style="width:70px" oninput="CHAR.age=+this.value"></label>
+    <label>Schéma offensif <select onchange="CHAR.scheme=this.value">${CHAR_SCHEMES.map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>
+    <p class="muted">Vous débutez coordinateur offensif d'une équipe de votre choix. Répartissez ${CHAR_POINTS} points (${charLeft()} restants) ; les attributs progressent ensuite avec les saisons.</p>
+    <table class="scores">${Object.entries(CHAR_ATTRS).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(CHAR.boosts[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-1)">−</button> <button class="btn" onclick="charBoost('${a}',1)">+</button> <button class="btn" onclick="charBoost('${a}',5)">+5</button></td></tr>`).join("")}</table></div>`;
+}
 async function newGame(team){
+  if(MODE==="career"&&!CHAR.name.trim()){toast("Donnez un nom à votre coach (étape précédente).",true);return}
   if(!confirm(`Commencer avec les ${team} ?`))return;
-  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START});
+  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:MODE==="career"?{name:CHAR.name,age:CHAR.age,scheme:CHAR.scheme,boosts:CHAR.boosts}:undefined});
 }
 async function startScenario(id,team){
+  if(MODE==="career"){toast("Les scénarios ne sont pas disponibles en mode Carrière.",true);return}
   if(!confirm(`Lancer ce scénario avec les ${team} ? La partie en cours est conservée dans l'autosave.`))return;
   startJob("/api/scenario_start",{id,team,mode:MODE});
 }

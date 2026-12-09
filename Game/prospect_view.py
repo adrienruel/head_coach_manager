@@ -46,6 +46,17 @@ def tier_of(score):
     return 1 + sum(1 for t in TIER_THRESHOLDS if score >= t)
 
 
+SEASON_TIER_CAP = ((9, 3), (99, 4))      # pendant la saison régulière : palier max 3 avant la semaine 9, 4 ensuite ; le palier 5 (attributs cachés) attend l'intersaison (interviews)
+
+
+def season_cap(save):
+    """Palier maximal atteignable en ce moment : la saison universitaire est en cours, les séances de scouting ne disent pas tout (jamais le caractère)."""
+    if save.get("phase") != "season":
+        return 5
+    week = int(save.get("week", 0))
+    return next(cap for limit, cap in SEASON_TIER_CAP if week < limit)
+
+
 def _z(team, year, pid, label):
     return float(np.random.default_rng(zlib.crc32(f"{label}-{team}-{year}-{pid}".encode())).normal())
 
@@ -69,9 +80,10 @@ def _assess(save, board):
     pos_reps, ply_reps = user_scouting.reps_for(save["team"])
     team, year = save["team"], college_season.class_info()["draft_year"]
     tiers, g_val, p_val = {}, {}, {}
+    cap = season_cap(save)
     for pid, r in board.iterrows():
         score = knowledge_score(r["Position"], pid, pos_reps, ply_reps)
-        tiers[pid] = tier_of(score)
+        tiers[pid] = min(cap, tier_of(score))
         pub = user_scouting.PUBLIC_FACTOR.get(ply_reps.get("pub:" + str(pid), 0), 1.0)
         sd = LETTER_ERROR_SD * pub * (0.8 if tiers[pid] >= 2 else 1.0)
         g_val[pid] = float(r["Grade"]) + _z(team, year, pid, "g") * sd
@@ -85,7 +97,7 @@ def _assess(save, board):
         if t >= 3:
             shown = {"grade": round(float(r["Grade"]) + _z(team, year, pid, "ng") * sd, 1), "potential": round(float(r["Potential Grade"]) + _z(team, year, pid, "np") * sd, 1),
                      "final": round(float(r["Final Grade"]) + _z(team, year, pid, "nf") * sd * 0.7, 1)}
-        out[pid] = {"tier": t, "known": t >= 3, "sort": shown["final"] if shown else g_val[pid] * 0.5 + p_val[pid] * 0.5 if t >= 2 else g_val[pid],
+        out[pid] = {"score": float(knowledge_score(r["Position"], pid, pos_reps, ply_reps)), "tier": t, "known": t >= 3, "sort": shown["final"] if shown else g_val[pid] * 0.5 + p_val[pid] * 0.5 if t >= 2 else g_val[pid],
                     "letter": g_let[pid], "pot_letter": p_let[pid] if t >= 2 else None, "shown": shown,
                     "reps": int(ply_reps.get(str(pid), 0)), "pos_reps": int(pos_reps.get(r["Position"], 0)),
                     "precision": round(1.0 / user_scouting.factor_of(r["Position"], pid, pos_reps, ply_reps), 2)}

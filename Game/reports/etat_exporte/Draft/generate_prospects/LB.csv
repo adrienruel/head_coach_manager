@@ -1,36 +1,36 @@
 ,name,awareness,speed,learning,size,durability,tackle,pass_rush_technique,pass_rush_strength,strength,block_shedding,stamina,man_coverage,zone_coverage,catching,grade,type,age,exp,position,espn_grade
-0,LINDBERG  Albert,C+,B,C+,A,C-,B+,D,D,B,C-,C,D,D+,F,73.53684210526316,Run Stopper,21,0,LB,D-
-1,CHRISTENSEN  Mikkel,C,B,D+,C+,B,C,B+,D-,B+,D-,D,B,C-,B+,73.39999999999999,Balanced,21,0,LB,D-
-2,HENDERSON  Arthur,C+,C+,F,B,B,A,C,C-,C+,C+,C+,D-,D+,F,75.33684210526316,Run Stopper,21,0,LB,D+
-3,PEREZ  Donald,D-,C,D,B,C,C+,C,C+,C-,B,B-,C,D-,D,72.33684210526316,Pass Rusher,22,0,LB,F
-4,FIASEU  Jack,D+,B+,B,C+,C+,A+,D+,D,D,C+,C+,D-,F,A+,73.88421052631578,Run Stopper,22,0,LB,D-
-5,KEKUEWA  Charles,C-,B+,F,B-,D+,B-,C,C+,B,C,D+,C,D,A+,72.14736842105262,Pass Rusher,21,0,LB,F
-6,FRANCIS  Mark,D,A-,B-,C+,B+,B-,D+,C-,B+,D-,C,D-,B+,C,75.29473684210525,Zone Coverage,24,0,LB,D+
-7,TONGA  Wesley,B-,B,C-,D+,D+,C,D,C,B,D-,A+,C+,C,D-,72.73684210526315,Buck,24,0,LB,F
-8,FREEMAN  Jabari,C+,C-,D,B+,D+,A-,D+,C,C+,D-,D+,F,F,D,68.82105263157895,Run Stopper,20,0,LB,F
-9,MUNOZ  Mateo,B,A-,B,A,A+,B-,C+,B+,B-,B-,C-,C,C-,D+,81.27368421052633,Balanced,24,0,LB,B
-10,GOODE  Cooper,B-,A,D,C,C-,B,C,C+,D,C-,A-,C-,C-,F,75.33684210526316,Buck,23,0,LB,D+
-11,BIANCHI  Mark,B-,B+,B,B,A-,B,C+,D+,B+,B-,B,B-,C,D-,81.78947368421052,Buck,24,0,LB,B
-12,CAMPBELL  Logan,D+,C-,C,C,A-,A-,B-,C,A-,C-,C+,D,D,A,75.0,Balanced,23,0,LB,D+
-13,POLE  Brock,F,B,C+,C,D+,D+,C+,B,C,C-,A+,F,C,F,71.69473684210526,Pass Rusher,23,0,LB,F
-14,HART  Frank,F,C+,F,C-,C-,B,A-,B,C-,D+,C,F,D,F,71.6315789473684,Pass Rusher,21,0,LB,F
-15,RINALDI  Tony,B-,C-,D-,B,A-,B+,B-,C+,D+,C-,A-,C-,F,C-,75.07368421052632,Balanced,22,0,LB,D+
-16,ESCOBAR  Leonardo,C+,A-,F,B-,B,B,D-,C-,B+,B+,C-,D,C,A+,74.9578947368421,Balanced,20,0,LB,D
-17,REDDICK  Mark,D+,B,A,C,B-,B,B-,C+,B,D,D,C-,D-,C-,71.71578947368421,Buck,20,0,LB,F
-18,KEARSE  Trayvon,C-,B+,D-,D+,C-,B-,C+,D-,C+,B-,A-,D,B+,D,75.78947368421053,Zone Coverage,20,0,LB,D+
-19,MUNOZ  Manuel,D+,B+,F,C+,A+,C,D+,D-,B,C+,D+,D,C+,D,72.07368421052631,Zone Coverage,21,0,LB,F
-20,MERRITT  Jerod,C-,B-,B-,B-,B+,B-,C+,D+,D+,B,A-,F,B,C-,77.64210526315789,Zone Coverage,22,0,LB,C
-21,WILDER  Jason,B-,B,C-,B+,C,B,D-,C+,B-,D,A+,B,D+,D-,75.38947368421053,Buck,24,0,LB,D+
-22,ONYEKA  Randy,C,A,C-,C,A-,C-,D,C-,C,A-,D,F,B-,A-,73.87368421052632,Balanced,24,0,LB,D-
-23,MENDOZA  Wyatt,C+,B,D-,B,C+,B,D,C,B-,B-,B+,D+,C-,F,74.84210526315789,Run Stopper,21,0,LB,D
-24,KEARSE  Deshawn,D+,C,C-,B-,D+,B,B+,D-,C+,D+,B,C-,B+,C-,76.12631578947368,Balanced,22,0,LB,C-
-25,TURNER  Dennis,B-,C+,D-,C,D+,C+,B-,B+,B,C,C+,D-,D,A+,72.91578947368421,Pass Rusher,23,0,LB,F
-26,BRYAN  Brandon,C-,B+,F,B+,A,B-,C+,B,B-,C+,C-,C+,C-,F,76.49473684210525,Balanced,22,0,LB,C-
-27,NIXON  Joshua,C-,B-,D-,B+,C,B+,C-,B-,D+,D,B,C,D+,A+,73.08421052631579,Pass Rusher,22,0,LB,D-
-28,BRIDGES  Colby,D+,B+,D,B,D+,A-,D+,B+,D,D+,D+,D+,C,F,73.0736842105263,Balanced,24,0,LB,D-
-29,GRESHAM  Ronald,D+,B-,B-,B,B-,C-,D+,C-,D,C-,D,C+,D-,D+,69.6736842105263,Buck,22,0,LB,F
-30,MENDEZ  Francisco,C+,B,C,B-,A,B+,B,D+,D+,C+,B+,C+,B+,D-,80.9157894736842,Zone Coverage,20,0,LB,B-
-31,JAEGER  Cooper,C-,B-,C,A-,C-,C,B-,C+,D+,A-,B-,D,B-,A,75.84210526315789,Balanced,20,0,LB,D+
-32,MCCOY  Stephen,B-,B+,B,B-,D,B,D+,D-,B-,C,D+,C+,C+,D,75.37894736842105,Buck,20,0,LB,D+
-33,WHYTE  Cole,D,C+,C,A-,C,C,C,C+,C-,B,B-,C-,F,A,71.98947368421052,Pass Rusher,24,0,LB,F
-34,SCALES  Tre,C-,C,F,A,C,B-,C+,C,B+,C-,D+,C-,F,A+,71.34736842105262,Run Stopper,23,0,LB,F
+0,SMITH  George,C+,A-,B,C,B,C,D,D+,B+,B,B-,F,B,C-,76.14736842105262,Zone Coverage,20,0,LB,C-
+1,GILMORE  Douglas,D-,A-,D,B,B-,C+,D,C-,C+,C+,B,D,C,F,72.94736842105263,Zone Coverage,21,0,LB,F
+2,LOWE  Nicholas,D-,B-,B-,C-,B-,D+,C,C-,D+,B-,B,C,D,D-,71.94736842105263,Buck,23,0,LB,F
+3,ZIMMERMAN  Jordan,F,B-,F,C,B,B-,B,D,D+,C-,A-,C-,C,C-,72.98947368421052,Zone Coverage,23,0,LB,F
+4,TILLMAN  Darryl,B-,B-,B,B,A-,A-,D+,C+,B+,C+,C,B,C,F,80.63157894736841,Buck,24,0,LB,B-
+5,SHARMA  Neil,B-,A-,B,D+,C,C-,D+,D+,D+,B,D,B+,F,D-,73.65263157894736,Buck,21,0,LB,D-
+6,GILMORE  Kevin,C-,B-,A,B,A,C,C+,D,C,D+,B-,B,F,D-,71.6842105263158,Buck,23,0,LB,F
+7,TALANOA  Kalani,C+,B+,D,A,D,B,C+,C,D,C,A-,D+,B,D,76.86315789473684,Zone Coverage,23,0,LB,C-
+8,BROWN  Nathan,C-,B+,D,A-,B-,B-,D,C-,C-,C-,B,C,D+,A-,72.64210526315789,Run Stopper,22,0,LB,F
+9,LITTLE  Trent,C,B,B-,A+,B+,A,B-,B-,C+,B,A,F,C,D,81.41052631578947,Run Stopper,20,0,LB,B
+10,KEARSE  Brock,F,B+,F,D+,D,A-,D,D-,D+,C-,C,C,C+,D+,70.5578947368421,Zone Coverage,22,0,LB,F
+11,HAJEK  Branko,C+,B+,C-,A-,B-,C,B+,B+,B-,D+,C,D+,C-,A+,76.21052631578947,Pass Rusher,24,0,LB,C-
+12,WHALEY  Scott,D+,B,D-,B-,B-,A-,C+,C-,C-,D-,D,B+,B-,F,75.8,Balanced,20,0,LB,D+
+13,BANKS  Dwayne,C,C-,D,C,A,B-,A-,D-,A-,C-,C,B,F,C-,75.21052631578948,Balanced,24,0,LB,D+
+14,PEREZ  Dylan,D,B-,C+,B+,B-,C+,C,C+,D+,D-,C,D-,C,A+,71.23157894736842,Run Stopper,23,0,LB,F
+15,GOLSTON  Walter,F,B-,D+,A-,A,B-,B,C,C,D-,B+,B,C-,C+,75.73684210526314,Buck,23,0,LB,D+
+16,UNDERWOOD  Jacob,B,B,C-,C+,A+,A-,D-,C+,B+,D+,C-,C-,C-,D,76.81052631578947,Buck,20,0,LB,C-
+17,PUA  Carl,D,B+,F,A,C,B,B,D+,B-,C,B+,C-,B+,D-,78.03157894736843,Zone Coverage,22,0,LB,C+
+18,BASS  Gabriel,C,C+,A,B,C+,C+,C+,C+,B,B-,C+,D-,F,F,71.54736842105264,Pass Rusher,22,0,LB,F
+19,HABIB  Khalid,D,C,D+,A,B,A,D-,C-,B,D-,B+,D-,D,D-,72.17894736842105,Run Stopper,23,0,LB,F
+20,RADIC  Stanislav,C+,B,F,A-,A-,B-,B-,B-,C,C+,D+,C,C-,F,75.96842105263157,Pass Rusher,23,0,LB,D+
+21,COLEMAN  Blake,D+,C,F,A,C-,B-,C,D+,D,C-,D+,C+,D+,A-,69.50526315789473,Run Stopper,23,0,LB,F
+22,GRANT  Levi,B,B+,C-,B,C-,B,C+,B,B,D-,C+,C,F,D,74.8,Pass Rusher,24,0,LB,D
+23,NORRIS  Aaron,C+,B+,B-,B,B,A,B+,B-,C,C,B-,D,F,A,77.94736842105264,Pass Rusher,24,0,LB,C
+24,WITHERSPOON  Kelvin,D-,A,C-,B,B,C,D+,D+,C,C-,B,D,B+,D,73.56842105263159,Zone Coverage,24,0,LB,D-
+25,KANAHELE  Daniel,D-,B,F,A,B,B+,A-,B,B,B+,D+,D,C-,D-,78.23157894736842,Balanced,23,0,LB,C+
+26,LEROY  Etienne,F,B-,F,C+,B,C,B,C-,B+,B,B-,C-,C,D+,74.77894736842106,Zone Coverage,22,0,LB,D
+27,BURKS  Otis,B,B-,D+,B+,D+,D+,B-,D,B-,D,C,D,B-,C-,71.52631578947368,Zone Coverage,20,0,LB,F
+28,REED  Grant,D-,C+,C+,A,C-,B+,B-,B,C+,B-,A-,C,C+,D,78.64210526315789,Pass Rusher,22,0,LB,C+
+29,TAFUNA  Haloti,B-,A-,C+,B,A-,D+,D,C,B-,D+,A,C,B+,D-,76.06315789473682,Zone Coverage,21,0,LB,C-
+30,FALEOLO  Sefo,C,C-,A,C,B,B+,C,C,D+,D,A,C-,C,A-,72.18947368421053,Pass Rusher,24,0,LB,F
+31,MAIAVA  Nainoa,C+,B+,F,B-,A-,B,B-,B-,D+,C-,A,D-,D,F,76.06315789473683,Pass Rusher,22,0,LB,C-
+32,STOVALL  Wendell,C,B,C,C,A-,B,C-,D-,B+,C-,B+,B-,C+,F,76.9578947368421,Balanced,20,0,LB,C-
+33,SHIELDS  Paul,D+,C+,C+,B-,B+,C-,A-,C-,C,D,B+,D-,D+,D-,72.29473684210527,Pass Rusher,22,0,LB,F
+34,MOTEN  Alan,C+,C,C-,B,C+,C-,C+,D,C,D+,A-,D+,B-,D+,72.57894736842104,Balanced,20,0,LB,F

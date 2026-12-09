@@ -95,8 +95,9 @@ function meetingCard(m,withActions=true,part){
   if(!g)return `<div class="card"><h2>${title} · Coaches meeting</h2><p class="muted">${m.playoffs?"Votre équipe ne joue pas cette ronde (non qualifiée, éliminée ou bye).":"Semaine de repos : pas de match."}</p>${review}
     ${m.playoffs?`<button class="btn primary" onclick="simRound()">Simuler la ronde</button>`:""}</div>`;
   const sc=m.scouting, keys=(sc.report.keys||[]).slice(0,5);
-  const opt=(list,sel,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block"><input type="checkbox" ${sel.includes(o.id)?"checked":""} ${m.can_coach?"":"disabled"} onchange="toggleFocus('${side}','${o.id}',this)"> ${esc(o.label)}</label>`).join("");
-  const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"attaque":"défense"}) — ${esc(x.reason)} ${m.can_coach?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Choisir</button>`:""}</li>`).join("");
+  const planOf=side=>m.can_plan?m.can_plan[side]:m.can_coach;               // mode Carrière : un coordinateur offensif ne prépare que l'attaque
+  const opt=(list,sel,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block"><input type="checkbox" ${sel.includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleFocus('${side}','${o.id}',this)"> ${esc(o.label)}</label>`).join("");
+  const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"attaque":"défense"}) — ${esc(x.reason)} ${planOf(x.side)?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Choisir</button>`:""}</li>`).join("");
   window._focus={offense:[...f.offense],defense:[...f.defense],max:f.max};
   const head=`<div class="card"><h2>${title} · Coaches meeting</h2>
     <p>Prochain match : <b>${g.at_home?"contre":"à"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"semaine "+g.week}). Lundi : revue du match, scouting, focus de la semaine et play calling sheet.</p>
@@ -105,7 +106,7 @@ function meetingCard(m,withActions=true,part){
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Rapport complet</button></div></div>`;
   const decisions=`<div class="card"><h3 style="margin-top:0">Décisions : focus de la semaine <span class="muted" style="font-size:12px">(${f.max} par côté ; +${f.points} pts d'exécution × efficacité de votre coordinateur : attaque ×${f.quality_offense}, défense ×${f.quality_defense})</span></h3>
     ${m.can_coach?"":`<p class="muted">Mode GM : le staff IA choisit le plan de match.</p>`}
-    <div class="grid2"><div><b>Attaque</b><div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b><div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
+    <div class="grid2"><div><b>Attaque</b><div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Défense</b>${planOf("defense")?"":` <span class="muted" style="font-size:12px">préparée par votre coordinateur défensif</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Conseils d'après le scouting :</p><ul>${sug}</ul>`:""}
     ${m.training?trainingBlock(m.training):""}
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Jeux travaillés cette semaine (play calling sheet + focus offensifs ; maîtrise moyenne de votre attaque) :</p>
@@ -137,7 +138,7 @@ function weekCard(m,wd){
     const sel=(side,list,v)=>`<select onchange="trainPick('${wd.day}','${side}',this.value)"><option value="">Séance légère (aucun focus)</option>${list.map(o=>`<option value="${o.id}" ${o.id===v?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`;
     body=`<div class="card"><h2>${wd.days.find(d=>d.id===wd.day).label} · Entraînement</h2>
       <p class="muted">Un focus en attaque (vous améliorez cette famille de jeux) et un en défense (vous réduisez la performance de leur attaque sur cette famille). Les jours répétés sur le même focus s'accumulent ; chaque séance chargée augmente le risque de blessure à l'entraînement (actuellement ×${wd.injury_risk}).</p>
-      <div class="grid2"><label>Attaque ${sel("offense",wd.options.offense,cur.offense)}</label><label>Défense ${sel("defense",wd.options.defense,cur.defense)}</label></div>
+      <div class="grid2"><label>Attaque ${sel("offense",wd.options.offense,cur.offense)}</label><label>Défense ${wd.can_plan&&!wd.can_plan.defense?`<span class="muted">gérée par l'IA</span>`:sel("defense",wd.options.defense,cur.defense)}</label></div>
       ${accumHtml(wd)}${next}</div>`+bld;
   }
   return stepper+body;

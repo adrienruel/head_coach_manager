@@ -173,6 +173,7 @@ PICK_HOARD_LIMIT = 0.08          # une équipe IA qui vend son pick n'accepte pl
 
 
 CURRENT_YEAR_PREFERENCE = 0.5   # à valeur proche, le vendeur retient le lot payé en picks de la draft en cours (bonus de classement, pas de valeur)
+PREMIUM_FREE_ROUNDS = 2          # tours 1 et 2 : ni prime de propriétaire ni malus de rétention (en NFL les 1ers tours circulent : ~5 à 10 changent de main par saison)
 HOME_PICK_PREMIUM = 1.35         # un pick qu'une équipe a elle-même créé compte x1,35 pour elle : on paie avec les picks des autres, on rachète les siens (malus doux)
 PICK_COMFORT_RATIO = 0.857       # sous 18 picks sur 3 saisons (base 21 ; 6 par saison), une équipe IA devient très réticente à en céder (malus exponentiel, pas de limite dure)
 PICK_SCARCITY_RATE = 4.0         # exp(4 x ratio manquant) : x1,8 à 15 picks, x3 à 12, x5,6 à 9, x12 (plafond) vers 5
@@ -187,6 +188,8 @@ def scarcity_multiplier(draft_capital, team, giving=0):
     teams = max(1, draft_capital["Team"].nunique())
     mean = len(draft_capital) / teams
     if mean <= 0:
+        return 1.0
+    if int(giving) <= 0:                                         # le nombre de picks ne baisse pas (échange à nombre égal) : pas de malus
         return 1.0
     after = int((draft_capital["Owner"] == team).sum()) - int(giving)
     return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean))))
@@ -207,12 +210,36 @@ def retention_multiplier(draft_capital, team, giving_own=0):
     return min(RETAIN_CAP, float(np.exp(RETAIN_RATE * max(0.0, RETAIN_COMFORT - kept / total))))
 
 
+# Fourchette de 1ers et 2es tours détenus (sur les 3 années du capital, 3 picks par tour d'origine) : sous le minimum, l'équipe vend très cher ; au-dessus
+# du maximum, elle n'en veut plus. Empêche les équipes sans aucun 1er tour d'un côté et celles qui en ont 4 de l'autre, sans figer le marché.
+TIER_BANDS = {1: (2, 4), 2: (2, 5)}      # tour -> (minimum conservé, maximum détenu)
+TIER_FLOOR = {1: 1, 2: 1}                 # plancher ABSOLU : jamais moins (un seul 1er tour sur 3 ans reste admissible pour un coup de poker, zéro non)
+TIER_RATE = 0.7                           # exp(0.7 x écart à la fourchette) : x2 à un pick sous le minimum (permis, mais cher)
+TIER_RATE_ABOVE = 2.0                     # au-dessus du maximum : x7 par pick en trop
+TIER_CAP = 10.0
+TIER_FORBIDDEN = 1e6                      # multiplicateur prohibitif sous le plancher
+
+
+def tier_count(draft_capital, team, rnd):
+    return int(((draft_capital["Owner"] == team) & (draft_capital["Round"] == rnd)).sum())
+
+
+def tier_multipliers(count_after, rnd):
+    """(multiplicateur du prix de vente si l'équipe tombe sous son minimum, diviseur de la valeur d'achat si elle dépasse son maximum) pour le tour `rnd`."""
+    lo, hi = TIER_BANDS[rnd]
+    if count_after < TIER_FLOOR.get(rnd, 0):
+        return (TIER_FORBIDDEN, min(TIER_CAP, float(np.exp(TIER_RATE_ABOVE * max(0, count_after - hi)))))
+    return (min(TIER_CAP, float(np.exp(TIER_RATE * max(0, lo - count_after)))), min(TIER_CAP, float(np.exp(TIER_RATE_ABOVE * max(0, count_after - hi)))))
+
+
 PICK_HOARD_COUNT_RATIO = 1.15    # au-delà de 1,15 x le nombre moyen de picks (~24 sur 3 saisons), une équipe IA devient réticente à en recevoir de nouveaux
 PICK_HOARD_COUNT_RATE = 4.0      # malus EXPONENTIEL : exp(4 x excès) ; x3 à 30 picks sur 3 saisons (10 par saison), x12 (plafond) vers 37
 PICK_HOARD_CAP = 12.0
 
 
 def _glut(owned, receiving, mean):
+    if receiving <= 0:                                           # le nombre de picks n'augmente pas (échange à nombre égal) : pas de malus
+        return 1.0
     after = owned + receiving
     return min(PICK_HOARD_CAP, float(np.exp(PICK_HOARD_COUNT_RATE * max(0.0, after / mean - PICK_HOARD_COUNT_RATIO)))) if mean > 0 else 1.0
 
@@ -224,6 +251,8 @@ def glut_multiplier(draft_capital, team, receiving=0):
 
 
 def _scarcity(owned, giving, mean):
+    if giving <= 0:
+        return 1.0
     after = owned - giving
     return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean)))) if mean > 0 else 1.0
 
@@ -258,8 +287,10 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
 
     seller_phil = philosophy.loc[seller] if seller in philosophy.index else {}
     asking = base * (1 + (8 - rnd) * EARLY_ROUND_BONUS) * hold_multiplier(seller_phil) * (1 + gaps.get(seller, 0) / 100)
-    if str(on_clock.iloc[0]["Team"]) == seller:
+    if str(on_clock.iloc[0]["Team"]) == seller and int(rnd) > PREMIUM_FREE_ROUNDS:
         asking *= retention_multiplier(draft_capital, seller, giving_own=1)          # il a déjà cédé beaucoup de ses propres picks : il ne brade pas celui-ci
+    if int(rnd) in TIER_BANDS:                                    # le vendeur qui n'aurait plus assez de 1ers / 2es tours ne brade pas celui-ci
+        asking *= tier_multipliers(tier_count(draft_capital, seller, int(rnd)) - 1, int(rnd))[0]
     seller_gain = acquire_multiplier(seller_phil)
     tol = ROUND_TOLERANCE.get(int(rnd), max(ROUND_TOLERANCE.values()))
     seller_tol = min(0.9, _tolerance(tol, skills, seller))
@@ -281,15 +312,25 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
         positions = positions[positions != clock_pos]
         if len(positions) < min_bundle(rnd):
             continue
-        willingness /= retention_multiplier(draft_capital, buyer, giving_own=0)             # l'acheteur qui a déjà dispersé ses propres picks paie moins cher (malus doux)
-        willingness /= _scarcity(len(positions) + 1, min_bundle(rnd), mean_picks)      # une équipe qui manque de picks paie moins cher (malus doux)
-        if willingness <= low:
-            continue
         vals = values_all[positions]
-        home = np.where(draft_capital["Team"].to_numpy()[positions] == seller, HOME_PICK_PREMIUM - 1.0, 0.0) * vals
+        # malus de l'acheteur (rétention : il a déjà dispersé ses propres picks ; rareté : il en manque et le lot en réduit le nombre) : seulement sur
+        # SES PROPRES picks du lot (payer avec des picks acquis ailleurs ne coûte rien de plus) et seulement si le nombre de picks baisse (k > 1)
+        buyer_own = (draft_capital["Team"].to_numpy()[positions] == buyer) & (draft_capital["Round"].to_numpy()[positions] > PREMIUM_FREE_ROUNDS)
+        penalty = retention_multiplier(draft_capital, buyer, giving_own=0) * _scarcity(len(positions) + 1, min_bundle(rnd), mean_picks)
+        cost = vals * np.where(buyer_own, penalty, 1.0)
+        rounds_p = draft_capital["Round"].to_numpy()[positions]
+        for tier in TIER_BANDS:                                   # ses propres 1ers / 2es tours coûtent plus cher à l'acheteur s'il tombe sous son minimum ; trop en recevoir l'en dissuade
+            after = tier_count(draft_capital, buyer, tier) + (1 if int(rnd) == tier else 0)
+            cost = cost * np.where(rounds_p == tier, tier_multipliers(after - 1, tier)[0], 1.0)
+        if int(rnd) in TIER_BANDS:
+            willingness /= tier_multipliers(tier_count(draft_capital, buyer, int(rnd)) + 1, int(rnd))[1]
+            if willingness <= low:
+                continue
+        home = np.where((draft_capital["Team"].to_numpy()[positions] == seller) & (draft_capital["Round"].to_numpy()[positions] > PREMIUM_FREE_ROUNDS),
+                        HOME_PICK_PREMIUM - 1.0, 0.0) * vals
         if year:                                                      # les picks de cette draft disparaissent aussitôt : ils déplacent moins de capital futur que des picks futurs
             home = home + np.where(draft_capital["Year"].to_numpy()[positions] == year, CURRENT_YEAR_PREFERENCE, 0.0) * vals
-        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), bonus=home)
+        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), cost=cost, bonus=home)
         if found is not None and (best is None or found[1] > best["bundle_value"] + 1e-9):
             idx, total = found
             best_idx = positions[idx]
@@ -364,6 +405,11 @@ def apply_trade(order, draft_capital, selection, seller, trade, year):
     buyer = trade["buyer"]
     TRADE_STATS["draft_trades"] += 1
     TRADE_STATS["draft_picks"] += 1 + len(trade["picks"])
+    for key in trade["picks"]:                                   # picks déplacés par tour (health check : un 1er tour change-t-il de main ?)
+        TRADE_STATS[f"round{int(key.split('-')[1])}_moved"] += 1
+    sel_round = draft_capital.loc[(draft_capital["Pick"] == selection) & (draft_capital["Year"] == year), "Round"]
+    if len(sel_round):
+        TRADE_STATS[f"round{int(sel_round.iloc[0])}_moved"] += 1
     # pick échangé
     sel_mask = (dc["Pick"] == selection) & (dc["Year"] == year)
     dc.loc[sel_mask, "Owner"] = buyer

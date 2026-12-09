@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
@@ -65,7 +66,16 @@ def own_players_by_team(teams_info, roster_table):
     return out
 
 
+def _sync_philosophy():
+    """La philosophie des équipes suit le playbook de leurs OC / DC (Teams/coach_philosophy.py) : recalculée avant chaque évaluation."""
+    if not (os.path.exists("Coaches/coaches.csv") and os.path.exists("Coaches/team_coaches.csv")):
+        return
+    from Teams import coach_philosophy
+    coach_philosophy.sync(pd.read_csv("Coaches/coaches.csv"), pd.read_csv("Coaches/team_coaches.csv"))
+
+
 def main():
+    _sync_philosophy()
     # Chargements uniques
     teams_info = pd.read_csv("Teams/team_info.csv", sep=";")
     base_data = (

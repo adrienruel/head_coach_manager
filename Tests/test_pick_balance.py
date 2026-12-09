@@ -34,7 +34,8 @@ class Scarcity(unittest.TestCase):
 
     def test_malus_grows_as_the_team_runs_out_of_picks_and_is_capped(self):
         dc = self.capital({"A": 4, "B": 13, "C": 13})                             # moyenne 10 ; A est à 40 %
-        m = T.scarcity_multiplier(dc, "A")
+        self.assertEqual(T.scarcity_multiplier(dc, "A"), 1.0)                     # rien cédé (ou échange à nombre égal) : pas de malus
+        m = T.scarcity_multiplier(dc, "A", giving=1)
         self.assertGreater(m, 1.0)
         self.assertGreater(T.scarcity_multiplier(dc, "A", giving=2), m)
         self.assertLessEqual(T.scarcity_multiplier(dc, "A", giving=4), T.PICK_SCARCITY_CAP)
@@ -82,3 +83,19 @@ class Retention(unittest.TestCase):
         self.assertTrue(1.0 < m6 < m5 < m3)
         self.assertLessEqual(T.retention_multiplier(cap(0), "A"), T.RETAIN_CAP)
         self.assertGreater(T.retention_multiplier(cap(7), "A", giving_own=1), 1.0)
+
+
+class TierBands(unittest.TestCase):
+    def test_multipliers_only_outside_the_band(self):
+        lo, hi = T.TIER_BANDS[1]
+        self.assertEqual(T.tier_multipliers(lo, 1), (1.0, 1.0))
+        self.assertEqual(T.tier_multipliers(hi, 1), (1.0, 1.0))
+        self.assertGreater(T.tier_multipliers(lo - 1, 1)[0], 1.5)               # ne garder qu'un 1er tour : permis, mais cher
+        self.assertLess(T.tier_multipliers(lo - 1, 1)[0], 3.0)
+        self.assertGreaterEqual(T.tier_multipliers(0, 1)[0], T.TIER_FORBIDDEN)  # zéro : interdit
+        self.assertGreater(T.tier_multipliers(hi + 1, 1)[1], 5.0)               # un 5e 1er tour ne l'intéresse presque plus
+
+    def test_tier_count(self):
+        dc = pd.DataFrame({"Team": ["A", "A", "B"], "Owner": ["A", "B", "B"], "Round": [1, 1, 1], "Year": [2027, 2028, 2027]})
+        self.assertEqual(T.tier_count(dc, "B", 1), 2)
+        self.assertEqual(T.tier_count(dc, "A", 2), 0)

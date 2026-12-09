@@ -71,7 +71,7 @@ def enforce_cap(save, team_index, max_releases=25):
 def auto_fix_roster(save):
     """
     Complète les postes manquants avec les meilleurs agents libres, coupe jusqu'à 53 joueurs et ramène la masse salariale sous le plafond.
-    Les coupes pour le plafond peuvent vider un poste et les remplaçants coûtent un minimum : on recommence jusqu'à 3 fois.
+    Les coupes pour le plafond peuvent vider un poste et les remplaçants coûtent un minimum : on recommence jusqu'à 6 fois.
     """
     import Rosters.rosters_functions as rf
     rf.create_full_table()
@@ -80,7 +80,7 @@ def auto_fix_roster(save):
     flagged = sum(1 for p, f in load_flags().items() if f in roster_flags.FLAGS and p in mine_ids)         # seulement vos joueurs IR / PS
     if roster_issues(save)["size"] > ROSTER_LIMIT:
         rf.roster_cuts(ROSTER_LIMIT + flagged, save["team"])     # les joueurs sur l'IR / à l'entraînement ne comptent pas dans les 53
-    for _ in range(3):
+    for _ in range(6):
         enforce_cap(save, save["team_index"])
         rf.create_full_table()
         rf.fill_roster(save["team"])                           # les coupes pour le plafond peuvent avoir vidé un poste
@@ -185,6 +185,9 @@ def _set_owner_objective(save):
     pct = float(strength.get(save.get("team_index"), 0.5)) if save.get("team_index") is not None else 0.5
     from Game import scenarios
     save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct))
+    if save.get("career_mode"):                                   # mode Carrière : objectifs personnels du coordinateur
+        from Game import oc_career
+        oc_career.start_season(save, save["owner_expected"])
 
 
 def start_season(save, progress):
@@ -193,6 +196,8 @@ def start_season(save, progress):
     issues = roster_issues(save)["issues"]
     if issues:
         raise ValueError("Effectif invalide : " + " ".join(issues))
+    from Game import preseason
+    preseason.finish(save)                                        # étapes de pré-saison restantes, jouées automatiquement
     _prepare_season(save, progress)
     from Game import playbook_learning
     progress("Training camps : base offense de chaque équipe...")
@@ -302,10 +307,10 @@ def _after_week(save, week, rows, game_ids=()):
         from Game import coach_hiring
         merged, team_staffs = coach_hiring.load_all(int(save["year"]))              # coachs, scout, physio
         staff = coaching.staff_profiles(team_staffs, merged)
-    if save.get("team") and save.get("week_plan") and modes.controls_coach(save):
+    if save.get("team") and save.get("week_plan") and modes.runs_week(save):
         staff = dict(staff or {})
         staff[save["team"]] = coaching.with_week_plan(staff.get(save["team"]), save["week_plan"])      # plan de match et entraînements
-    if save.get("team") and save.get("week_days") and modes.controls_coach(save):
+    if save.get("team") and save.get("week_days") and modes.runs_week(save):
         from Game import week_days
         staff = dict(staff or {})
         staff[save["team"]] = {**(staff.get(save["team"]) or {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}),
@@ -320,6 +325,11 @@ def _after_week(save, week, rows, game_ids=()):
         touches = (week_stats["rush_att"].fillna(0) + week_stats["rec"].fillna(0)).groupby(week_stats["player_id"]).sum().to_dict()      # charge du match
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
                                       game_injuries=match_injuries, touches=touches)
+    from Game import conduct as _conduct
+    idle = (status["injured_weeks"].fillna(0) > 0) | status["player_id"].isin(_conduct.suspended_weeks())
+    status["idle_weeks"] = (status["idle_weeks"].fillna(0.0) if "idle_weeks" in status.columns else 0.0) + idle.astype(float)   # rouille : lue par la progression
+    from Game import injury_loss
+    injury_loss.apply(injuries, rng)                       # séquelles durables des blessures graves (genou : vitesse, agilité...)
     save.setdefault("injuries", []).extend({"week": week, **i} for i in injuries)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
@@ -452,13 +462,16 @@ def _ai_extensions(save, players, status, rng):
     ct.to_csv("Rosters/contracts.csv", index=False)
 
 
-def _reset_user_depth(save):
-    """Retire votre composition personnalisée : l'IA aligne les meilleurs titulaires."""
+def _reset_user_depth(save, keep_offense=False):
+    """Retire votre composition personnalisée : l'IA aligne les meilleurs titulaires (mode Carrière : l'attaque d'un coordinateur offensif reste la sienne)."""
     path = "Rosters/depth_chart.csv"
     if os.path.exists(path):
         depth = pd.read_csv(path)
-        if (depth["team"] == save["team"]).any():
-            depth[depth["team"] != save["team"]].to_csv(path, index=False)
+        mine = depth["team"] == save["team"]
+        if mine.any():
+            from Game import oc_career
+            kept = mine & depth["position"].isin(oc_career.OFFENSE_POSITIONS) if keep_offense else mine & False
+            depth[~mine | kept].to_csv(path, index=False)
 
 
 def sim_weeks(save, weeks, progress):
@@ -472,7 +485,7 @@ def sim_weeks(save, weeks, progress):
     deadline_day.finish(save)                         # on quitte la fenêtre : les derniers échanges de la deadline tombent maintenant
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     if not modes.controls_coach(save):
-        _reset_user_depth(save)                       # mode GM : le coach IA fait la composition
+        _reset_user_depth(save, keep_offense=modes.mode_of(save) == "career" and modes.can_plan(save, "offense"))      # mode GM : le coach IA fait la composition
     sched = _schedule(year)
     last_week = int(sched["Week"].max())
     done_week = int(save.get("week", 0))
@@ -644,6 +657,12 @@ def _team_playoff_stage(year, team):
     return career.playoff_stage(True, won)
 
 
+def _hc_vacancies(year, team):
+    """Équipes dont le head coach est le plus menacé (pires bilans de la saison) : elles recrutent un nouveau head coach."""
+    standings = pd.read_csv(f"Games/{year}/season_standings.csv").set_index("Team")
+    return [t for t in standings["Wins"].sort_values().index[:8] if t != team]
+
+
 def evaluate_owner(save):
     """Verdict du propriétaire en fin de saison : patience, historique de carrière, licenciement éventuel."""
     year, team = save["year"], save.get("team")
@@ -677,8 +696,16 @@ def evaluate_owner(save):
     save["patience"] = after
     save.setdefault("career", []).append(entry)
     save["fired"] = career.is_fired(after)
-    if save["fired"]:
-        rng = np.random.default_rng(zlib.crc32(f"jobs-{year}".encode()))
+    rng = np.random.default_rng(zlib.crc32(f"jobs-{year}".encode()))
+    if save.get("career_mode"):                                   # mode Carrière : réputation, promotion, offres d'autres clubs
+        from Game import oc_career
+        entry["career"] = oc_career.after_season(save, year, wins, expected, stage, standings["Wins"].to_dict(), rng, _hc_vacancies(year, team))
+        if save["fired"]:                                         # licencié : plusieurs clubs proposent un poste de même rang, à choisir avant de passer à l'intersaison
+            st = save["career_mode"]
+            st["reputation"] = max(0.0, st["reputation"] - 10.0)
+            save["job_offers"] = career.job_offers(standings["Wins"].to_dict(), team, rng)
+            st["history"].append({"year": year, "event": "Licencié par " + team})
+    elif save["fired"]:
         save["job_offers"] = career.job_offers(standings["Wins"].to_dict(), team, rng)
     return entry
 
@@ -689,6 +716,9 @@ def take_new_job(save, team):
         raise ValueError("Vous n'êtes pas licencié.")
     if team not in save.get("job_offers", []):
         raise ValueError("Cette équipe ne vous propose pas de poste.")
+    if save.get("career_mode"):                                   # mode Carrière : le coach prend le même poste dans le nouveau club
+        from Game import oc_career
+        return oc_career.take_job_after_firing(save, team)
     save.update(team=team, team_index=teams_info()["Team"].tolist().index(team), patience=60.0, fired=False, job_offers=[],
                 resigned=[], tagged=[], tag_used=False, block=[])
     write_save(save)

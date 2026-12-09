@@ -3,10 +3,25 @@ TODO
 
 À FAIRE (par priorité)
 ----------------------
-1. Divers équilibrage (health check)
-2. Pré saison : on dévoile semaine après semaine un peu plus d'inforamtion sur les rookies (draftés ou pas)
-3. Dans les free agents, les UDFA ont toutes leurs informations cachés après l'étape de filling (?? à la place des notes)
-
+0. Mode Carrière OC (Game/oc_career.py) : jouable de bout en bout ; il reste :
+   - offres : l'écran ne montre pas encore l'effectif du club qui propose ;
+   - GM + HC : l'offre « pleins pouvoirs » donne l'accès GM mais il faut vérifier toutes les phases (draft, free agency) du joueur qui reprend le rôle en cours de partie ;
+   - défense : la préparation de la défense (focus, entraînements) est laissée à l'IA tant qu'on n'est pas head coach (focus de l'IA recalculé à chaque fois) ;
+   - mode DC / carrière défensive ; Carrière + scénarios ; interface non ouverte dans un navigateur (création du coach, onglet Carrière, semaine de jeu, licenciement).
+1. Équilibrage (health check) : EN PAUSE (l'utilisateur veut avancer sur les fonctionnalités). Run « health25t7 » (tous les changements de la section FAIT « Équilibrage des joueurs ») : insuffisant. Saison 25 : rookies 2,8 % des titulaires (cible 6),
+   1-3 ans 23 % (cible 40), 4-6 ans 34 % (40), 7 ans et plus 40 % (15), UDFA 1,1 % (~11), 1ers tours titulaires à 3 ans 81-97 % (aucun flop), à 8 ans 53-75 %. À recaler :
+   - parts de titulaires par expérience (starters_exp0 6 %, exp1_3 40 %, exp4_6 40 %, exp7p 15 % : cibles données par l'utilisateur) ; UDFA ~11 % des titulaires ; tours 3-7 ;
+   - r1_starters_3y / r1_starters_8y (part des 1ers tours encore titulaires ; remplace bust_rate qui ne voyait aucun flop) ;
+   - réglages à ajuster selon les chiffres : CLASS_BOOST, PHYSICAL_BOOST, DEFLATE_RATE (Draft/generate_prospects_potential.py), GROWTH_BASE / PHYSICAL_GROWTH
+     (Players/players_progression.py), DRIVE_SPEED (Players/development.py), usure (Game/player_status.py), CHANCE_SERIOUS (Game/injury_loss.py),
+     PHILOSOPHY_SELECTION / MORALE_SELECTION (FootballEngine/roster.py : 5 est fort, à baisser si la parité se dégrade).
+   - si les vétérans restent trop nombreux : retraite et déclin accélérés après 31 ans.
+2. Presets : reconstruits après le health t7 (dernier rebase). Refaire make_base après chaque nouvelle série de réglages d'équilibrage.
+3. Échanges IA : mix visé hors draft 60 % picks / joueur, 15 % joueur / joueur, reste picks / picks (dernier run : 73 / 26 / 0,5) ; volume faible (~5 par an hors draft : monter
+   max_trades / attempts dans Game/trade_api.ai_trade_round) ; relier le licenciement du GM à l'accumulation de picks et aux blockbusters.
+4. Interface à tester à la main (rien n'a été ouvert dans un navigateur, pas de node pour vérifier le JS) : étape de licenciement des coachs et offres d'un autre club,
+   lettres des rookies non dévoilés (Effectif, échanges, FA), blessures et comportements connus dans l'écran d'échange, fiche UDFA ; afficher le palier de scouting de la saison
+   et les pertes durables de blessure (champ « lost » des blessures, non affiché).
 DETTE / QUALITÉ
 ---------------
 - Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent la ligue initiale avec l'ancienne échelle de salaires
@@ -31,13 +46,14 @@ COMMANDES
 - Health check de la ligue (copie temporaire des données, ne touche pas vos fichiers ; rapport dans Game/reports) :
     python -m Game.league_health          (25 saisons)      |      python -m Game.league_health 5          (nombre au choix)
   Options : --export-state-at=15 (exporte l'état après la 15e saison), --inplace (travaille dans les vrais dossiers).
-- Preset de base : python -m Game.league_health 25 --export-state-at=25 puis python -m Game.make_base --start-year=2026
+- Preset de base : python -m Game.league_health 25 --initial-draft --export-state-at=25 puis python -m Game.make_base --start-year=2026 (un seul health à la fois)
 - Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
 - Équilibrage du moteur : python -m FootballEngine.balance 300 7
 - Tests (environ 3 min, 620 tests) : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##')
   À lancer dans une COPIE du projet (les tests du serveur et des sauvegardes écrivent dans les fichiers du jeu).
 
 FAIT
+- Pré-saison (Game/preseason.py, js/preseason.js) : camp + 3 matchs, chaque étape révèle les rookies (+0,8 de connaissance), observation ciblée (3 pts du budget de scouting, rookies de l'effectif et agents libres non draftés, +1,0 permanent), « Étape suivante » dans la barre, lancer la saison termine les étapes restantes. Tests/test_preseason.py (5 tests). Suite complète : 715 tests, 1 échec Tests.test_engine_2d.PassSituation (test statistique du 3e essai, 0,34 vs 0,37 : à surveiller, données d'effectif rebasées ; sans lien avec la pré-saison). UI non ouverte dans un navigateur.
 ----
 Jeu et règles
 - Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft avec chrono réaliste, offres
@@ -64,6 +80,29 @@ Match et semaine
 - Vestiaire : moral, cohésion d'équipe (onglet Team Chemistry), capitaines, demandes de temps de jeu (selon les snaps), conflits, team building, promesses.
 - Santé : usure (wear & tear), santé par zone du corps (tête, torse, bras, jambes, genoux), blessures d'usure ; fatigue par course (rotation.CARRY_DRAIN).
 - Attributs cachés : consistency, clutch, drive, learning, durabilité, caractère ; elusiveness renommé agility (Game/attribute_migration.py).
+
+Équilibrage des joueurs (health check, derniers changements, à valider par le run en cours)
+- Mesures : parts de titulaires par expérience (starters_exp*), part des 1ers tours titulaires à 3 et 8 ans (r1_starters_3y / 8y), mix des échanges (trades_pick_player...).
+- Rookies : potentiels relevés pour toute la classe ([75 ; 97], le drive décide), notes des meilleurs prospects abaissées sans toucher au potentiel (deflate_current),
+  physique +4 et techniques / mentaux +3 pour toute la classe ; progression de base x0,7, physique x0,8, drive dominant (x0,3 à x2,2).
+- Usure plus forte avec l'âge (+10 % de charge par an après 25 ans, blessures d'usure plus fréquentes) ; séquelles durables des blessures graves
+  (Game/injury_loss.py : genou = vitesse / agilité...) ; rouille : semaines de blessure ou de suspension (idle_weeks) et année sans équipe (progression bloquée + perte).
+- Philosophie des équipes tirée du playbook de l'OC / DC (Teams/coach_philosophy.py, recalculée avant chaque évaluation) ; composition automatique selon cette philosophie
+  et le moral (FootballEngine/roster.py).
+- Échanges : bornes par tour de picks (1er tour jamais à 0), échanges de joueurs possibles pendant la draft, mix pick / joueur adaptatif.
+- Scouting : paliers conservés après la draft, informations des rookies dévoilées semaine après semaine (Game/rookie_reveal.py), cachés 3 ans si le joueur reste free agent ;
+  blessures et comportements connus visibles dans l'écran d'échange.
+- Coachs : étape de licenciement avant le marché (seulement hors fin de contrat) et offres d'un autre club (coach de poste -> coordinateur, coordinateur -> head coach).
+
+Mode Carrière (premier jet, Game/oc_career.py ; interface : écran Carrière + création du coach dans le choix du mode)
+- Création d'un coach (nom, âge 30-48, schéma offensif, 24 points à répartir) placé OC de l'équipe choisie ; l'IA tient tout le reste (head coach, GM, défense).
+- Échelons et pouvoirs : OC (attaque : plan, composition, appels, développement) -> OC confirmé (staff offensif, demandes au GM, lecture du plan défensif) -> coordinateur vedette
+  (gestion de match, avis défense) -> head coach (tout le coach) -> head coach + GM. Promotion interne : réputation ET 2 objectifs sur 3 remplis ; offres d'autres clubs selon la réputation
+  (OC dans une meilleure équipe ; HC pour un OC confirmé, clubs aux pires bilans ; pleins pouvoirs après 2 saisons de HC).
+- Objectifs de saison (rang d'attaque, victoires, points par match), réputation, historique ; routes filtrées par pouvoir (Game/modes.check_route -> oc_career.route_allowed).
+- Le coach du joueur n'est ni débauché, ni licencié par l'IA, ne prend pas sa retraite, son contrat est prolongé d'office ; licencié par le propriétaire : choix entre plusieurs clubs (même rang) avant l'intersaison.
+- Un OC dirige l'attaque seulement : appels en match (défense, 4es essais, temps morts, mi-temps et onside déléguées à l'IA selon les pouvoirs), plan de match et entraînements offensifs
+  (la défense est préparée par l'IA), composition de l'attaque, développement des joueurs d'attaque, demandes au GM sur les postes d'attaque à partir d'OC confirmé.
 
 Draft et scouting
 - Départ « Draft initiale » (Game/initial_league.py) : effectifs vides, 53 tours en serpentin sans échanges, tous les picks à leur équipe ; choix du type de départ à l'accueil.

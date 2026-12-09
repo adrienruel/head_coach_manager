@@ -55,6 +55,20 @@ class GrowthFactor(unittest.TestCase):
         self.assertGreater(GP.growth_factors(hi, np.random.default_rng(1)).mean(), GP.growth_factors(lo, np.random.default_rng(1)).mean() + 0.3)
 
 
+class DeflateCurrent(unittest.TestCase):
+    def test_top_prospects_start_lower_but_keep_their_order(self):
+        from Draft import generate_prospects_potential as GP
+        from Players.players_progression import compute_grades, _weights_by_position
+        r = pd.read_csv("Draft/all_prospects_ratings.csv")
+        att = pd.read_csv("Players/attribute_cat.csv", sep=";")
+        w = _weights_by_position(pd.read_csv("Players/Players_weights.csv", sep=";"))
+        before, after = compute_grades(r, w), compute_grades(GP.deflate_current(r, att, w), w)
+        top = before >= before.quantile(0.95)
+        self.assertGreater(float((before[top] - after[top]).mean()), 1.5)         # les meilleurs perdent plusieurs points
+        self.assertLess(float((before[before < 60] - after[before < 60]).abs().max()), 0.5)   # les autres ne bougent pas
+        self.assertGreater(float(np.corrcoef(before, after)[0, 1]), 0.98)
+
+
 class RookieOutcomes(unittest.TestCase):
     def test_gems_and_busts_are_measured_on_the_three_year_cohort(self):
         from Game import league_health as H

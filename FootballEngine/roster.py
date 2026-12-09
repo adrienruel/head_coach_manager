@@ -190,8 +190,44 @@ def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
     return pd.Series(out, index=g.index)
 
 
+PHILOSOPHY_SELECTION = 5.0       # poids de l'écart (note selon la philosophie de l'équipe - note équilibrée) dans le choix des titulaires par le staff
+MORALE_SELECTION = 3.0           # le moral compte dans le choix des titulaires : points de sélection par point d'attribut de moral (cf. knowledge.MORALE_SLOPE)
+PHILOSOPHY_PATH = "Teams/team_players_philosophy.csv"
+WEIGHTS_PATH = "Players/Players_weights.csv"
+
+
+def philosophy_weights(path=PHILOSOPHY_PATH, weights_path=WEIGHTS_PATH):
+    """{équipe: {poste: (pondérations de la philosophie, pondérations équilibrées)}} ; {} si les fichiers manquent."""
+    if not (os.path.exists(path) and os.path.exists(weights_path)):
+        return {}
+    philo, table = pd.read_csv(path, index_col=0), pd.read_csv(weights_path, sep=";")
+
+    def row(position, kind):
+        r = table[(table["Position"] == position) & (table["Philosophy"] == kind)]
+        return None if r.empty else r.iloc[0].drop(["Position", "Philosophy"]).dropna().astype(float)
+
+    out = {}
+    for r in philo.itertuples(index=False):
+        team = {}
+        for pos in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S"):
+            mine, balanced = row(pos, getattr(r, pos)), row(pos, "Balanced")
+            if mine is not None and balanced is not None and getattr(r, pos) != "Balanced":
+                team[pos] = (mine, balanced)
+        out[r.Team] = team
+    return out
+
+
+def philosophy_delta(g: pd.DataFrame, weights) -> pd.Series:
+    """Note du joueur selon la philosophie de l'équipe moins sa note équilibrée (points ; > 0 : le profil colle à ce que le coordinateur recherche)."""
+    def grade(w):
+        cols = [c for c in w.index if c in g.columns]
+        values = g[cols].astype(float)
+        return (values * w[cols]).sum(axis=1) / w[cols].sum()
+    return grade(weights[0]) - grade(weights[1])
+
+
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
-               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None) -> TeamSheet:
+               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None, philo=None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
@@ -203,6 +239,12 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
             g = g.assign(grade_sel=effective_grades(g, mastery, base_plays or []))
         else:
             g = g.assign(grade_sel=g["grade"])
+        if pos not in order:                                           # + philosophie de l'équipe (playbook des coordinateurs) et moral
+            if philo and pos in philo:
+                g = g.assign(grade_sel=g["grade_sel"] + PHILOSOPHY_SELECTION * philosophy_delta(g, philo[pos]))
+            if morale:
+                g = g.assign(grade_sel=g["grade_sel"] + MORALE_SELECTION * g["player_id"].astype(str).map(
+                    lambda pid: (morale.get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))
         g = g.sort_values("grade_sel", ascending=False)
         if pos in order:
             g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade_sel"], ascending=[True, False])
@@ -223,7 +265,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(PHILOSOPHY_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -233,7 +275,8 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         mastery, traits, wear, body = knowledge.load_mastery(), knowledge.load_trait_overrides(), knowledge.load_wear(), knowledge.load_body()
         morale = knowledge.load_morale()
         base = load_base_offense()
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t)) for t, g in frame.groupby(team_col)}
+        philo = philosophy_weights()
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t)) for t, g in frame.groupby(team_col)}
         if os.path.exists(ST_READY_PATH):
             st = pd.read_csv(ST_READY_PATH)
             for t, v in zip(st["Team"], st["readiness"]):

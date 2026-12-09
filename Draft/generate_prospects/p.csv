@@ -1,11 +1,11 @@
 ,name,awareness,kick_accuracy,kick_power,speed,learning,size,durability,stamina,grade,type,age,exp,position,espn_grade
-0,CARRILLO  Miguel,F,C,C+,,,,,,72.58823529411765,Big Foot Punter,21,0,P,F
-1,MEBANE  Elijah,D,C,C,,,,,,72.17647058823529,Placement Kicker,20,0,P,F
-2,MATHIS  Jermaine,B-,D,C+,,,,,,68.8235294117647,Big Foot Punter,20,0,P,F
-3,HARRIS  Benjamin,D,C-,D,,,,,,64.23529411764706,Placement Kicker,24,0,P,F
-4,MUNOZ  Ronald,C-,C,C-,,,,,,70.76470588235293,Placement Kicker,22,0,P,F
-5,WORTHY  Terry,C,D,B,,,,,,73.52941176470588,Balanced,21,0,P,D-
-6,FOUNTAIN  Kareem,D-,B,C-,,,,,,75.41176470588235,Balanced,23,0,P,D+
-7,COMEAUX  Henri,C+,C,B+,,,,,,81.23529411764706,Big Foot Punter,21,0,P,B
-8,BELL  Henry,C-,C-,B-,,,,,,74.52941176470588,Big Foot Punter,23,0,P,D
-9,FREEMAN  Gabriel,F,D,C-,,,,,,63.23529411764706,Placement Kicker,21,0,P,F
+0,HAMMOND  Bryan,C+,D,C+,,,,,,69.41176470588235,Balanced,22,0,P,F
+1,RODRIGUEZ  Joaquin,C+,D+,D+,,,,,,65.17647058823529,Placement Kicker,23,0,P,F
+2,DOMINGUEZ  Cody,B-,B-,C,,,,,,78.05882352941177,Balanced,20,0,P,C+
+3,ZHENG  Johnny,B-,D,B,,,,,,74.35294117647058,Balanced,24,0,P,D
+4,TURNER  Samuel,C+,B-,B,,,,,,81.70588235294119,Balanced,20,0,P,B
+5,FISCHER  Wilhelm,B-,D,B+,,,,,,75.76470588235294,Balanced,23,0,P,D+
+6,NOWAK  Robert,D+,D,B,,,,,,72.52941176470588,Balanced,20,0,P,F
+7,CARDENAS  Frank,B-,C-,D,,,,,,66.0,Balanced,24,0,P,F
+8,BURNS  Mark,C-,D,C-,,,,,,64.64705882352942,Placement Kicker,22,0,P,F
+9,BURKE  Ryan,F,C,C+,,,,,,73.52941176470588,Balanced,21,0,P,D-

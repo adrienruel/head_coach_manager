@@ -36,6 +36,20 @@ def prepare_draft(save, progress):
     save["draft"] = {"picks": [], "finished": False, "mock": _espn_mock()}
     save["phase"] = "draft"
     write_save(save)
+    _draft_day_player_trades(save)
+
+
+DRAFT_PLAYER_TRADES = (0, 4)          # [min, max[ d'échanges joueur contre picks conclus avant la draft (~5 % des ~25 échanges de la journée, le reste = picks seuls)
+
+
+def _draft_day_player_trades(save):
+    """Quelques équipes IA vendent un joueur contre des picks le jour de la draft (les échanges de picks seuls restent la grande majorité)."""
+    import numpy as np
+    from Game import trade_api
+    rng = np.random.default_rng()
+    n = int(rng.integers(*DRAFT_PLAYER_TRADES))
+    if n:
+        trade_api.ai_trade_round(save, rng, attempts=150, max_trades=n, kinds=("pick_player",))
 
 
 def _espn_scores():
@@ -218,6 +232,9 @@ def finish_draft(save, progress):
     team_needs_generate.main()
     save.setdefault("first_round", {}).update({p["player_id"]: year for p in ds.picks if p["round"] == 1})
     save["draft"]["finished"] = True
+    if not save["draft"].get("initial"):
+        from Game import rookie_reveal
+        rookie_reveal.snapshot(save)                       # votre niveau de connaissance des rookies (draftés ou non) : il se précise semaine après semaine
     if save["draft"].get("initial"):
         from Game import initial_league
         initial_league.close(save)

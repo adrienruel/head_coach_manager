@@ -268,7 +268,7 @@ def week_update(save, week, game_ids=()):
     base = load_base()
     calls, snaps = _called(save["year"], game_ids)
     for team, g in players.groupby("team"):
-        if team == save.get("team") and modes.controls_coach(save):
+        if team == save.get("team") and modes.runs_week(save):
             plays = user_week_plays(save)
         else:
             top = [p for p, _ in calls.get(team, Counter()).most_common(4)]

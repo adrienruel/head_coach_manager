@@ -8,8 +8,6 @@ from Players.development import (development_scores, coach_quality_by_player, en
 GRADE_TARGETS_PATH = "Players/grade_targets.csv"
 ARCHIVE_PATH = "Players/archived_players.csv"
 YEARS_UNSIGNED_LIMIT = 3      # saisons sans contrat avant archivage
-MAX_NORMALIZATION_SHIFT = 2   # décalage max (en points) appliqué par an et par poste
-NORMALIZE_GRADES = True       # False : plus de recalage annuel de la moyenne des notes de chaque poste sur Players/grade_targets.csv (test : league_health --no-normalize)
 
 
 def _stochastic_round(x):
@@ -23,6 +21,8 @@ DECLINE_SCALE = {"physical": 1.0, "technical": 0.9, "mental": 0.4}
 FOCUS_GAIN, FOCUS_OTHERS, FOCUS_DECLINE = 1.5, 0.75, 0.6
 AUTO_GAIN, AUTO_OTHERS, AUTO_DECLINE = 1.25, 0.9, 0.8             # focus « auto » : même logique, effet modeste
 BALANCED_GAIN, BALANCED_DECLINE = 1.1, 0.9               # focus d'intersaison : catégorie ciblée / autres catégories / déclin de la catégorie ciblée
+GROWTH_BASE = 0.7                                                   # progression de base réduite : les rookies arrivent plus haut, le drive fait la différence (Players/development.DRIVE_SPEED)
+PHYSICAL_GROWTH = 0.8                                               # les progrès des attributs physiques sont un peu freinés (les vieux étaient surnotés)
 DECLINE_CAP = 4.5                                                   # perte moyenne maximale par an et par attribut
 
 
@@ -57,7 +57,17 @@ def _focus_effect(focus, cat):
     return (FOCUS_GAIN, FOCUS_DECLINE) if cat == focus else (FOCUS_OTHERS, 1.0)
 
 
-def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0, focus=None):
+IDLE_WEEKS_PER_POINT = {"physical": 10.0, "technical": 20.0, "mental": 80.0}   # semaines de blessure / suspension pour perdre 1 point par attribut de la catégorie
+FREE_AGENT_LOSS = {"physical": 1.5, "technical": 1.0, "mental": 0.3}            # perte moyenne par an d'un joueur sans équipe (pas de jeu, pas de staff) ; il ne progresse plus
+
+
+def layoff_loss(cat, idle_weeks, free_agent):
+    """Points perdus par un attribut de la catégorie `cat` à cause de l'inactivité (semaines de blessure ou de suspension) ou d'une année sans équipe."""
+    mean = idle_weeks / IDLE_WEEKS_PER_POINT.get(cat, 1e9) + (FREE_AGENT_LOSS.get(cat, 0.0) if free_agent else 0.0)
+    return _stochastic_round(mean) if mean > 0 else 0
+
+
+def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0, focus=None, idle_weeks=0, free_agent=False):
     """`focus` (physical / technical / mental) : intersaison orientée sur une catégorie (x1,5 de progression, déclin atténué), les autres progressent moins. `dev` : score de développement (coach, chance) et `drive_term` (drive en écarts-types) : amplifient / réduisent les progressions positives."""
     age = actual_row['age']
     if focus == 'auto':
@@ -82,9 +92,13 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
                 improvement = _stochastic_round(improvement * gain)
             elif improvement < 0:
                 improvement = -_stochastic_round(-improvement * shield)
-        if improvement > 0 and multiplier != 1:
-            improvement = _stochastic_round(improvement * multiplier)
-        actual_value = actual_value + min(diff, improvement)
+        if improvement > 0:
+            improvement = _stochastic_round(improvement * GROWTH_BASE * multiplier)
+        if improvement > 0 and cat == "physical":
+            improvement = _stochastic_round(improvement * PHYSICAL_GROWTH)
+        if free_agent and improvement > 0:
+            improvement = 0                                         # sans équipe : aucun progrès
+        actual_value = actual_value + min(diff, improvement) - layoff_loss(cat, idle_weeks, free_agent)
         actual_row[attr] = max(0, min(100, actual_value))  # bornage 0-100
     return actual_row
 
@@ -126,57 +140,28 @@ def recalculate_grade(actual_row, weights_df):
     return actual_row
 
 
-def normalize_league(ratings, potentials, attributes, weights_df, signed_ids):
-    """
-    Ramène la moyenne des joueurs sous contrat de chaque poste vers sa cible
-    (Players/grade_targets.csv, créée au premier appel à partir de l'état courant).
-    On décale tous les attributs applicables du poste (ratings ET potentiels, du même
-    montant, pour conserver la marge de progression), borné à +/- MAX_NORMALIZATION_SHIFT.
-    Retourne (ratings, potentials) avec grades recalculés.
-    """
+def recompute_grades(ratings, potentials, weights_df):
+    """Recalcule les notes globales (niveau et potentiel) après la progression. Aucune normalisation : ni recalage de la moyenne par poste,
+    ni étirement des écarts ; les notes de la ligue évoluent seulement par la progression, le déclin, les retraites et les nouvelles classes."""
     wbp = _weights_by_position(weights_df)
     ratings['grade'] = compute_grades(ratings, wbp)
-    signed = ratings['player_id'].isin(signed_ids)
-    current = ratings[signed].groupby('position')['grade'].mean()
+    potentials = potentials.copy()
+    potentials['potential_grade'] = compute_grades(potentials, wbp)
+    return ratings, potentials
 
-    if os.path.exists(GRADE_TARGETS_PATH):
-        targets = pd.read_csv(GRADE_TARGETS_PATH, index_col=0)['target']
-    else:
-        targets = current.rename('target')
-        targets.to_csv(GRADE_TARGETS_PATH, header=True)
-        print(f"Cibles de grade créées : {GRADE_TARGETS_PATH}")
 
-    attr_cols = [a for a in attributes['Attribute'] if a in ratings.columns]
-    pot = potentials.set_index('player_id', drop=False)
-    pot = pot.reindex(ratings['player_id'])
-    pot.index = ratings.index
-
-    for pos, cur in current.items():
-        if not NORMALIZE_GRADES or pos not in targets.index:
-            continue
-        delta = float(np.clip(targets[pos] - cur, -MAX_NORMALIZATION_SHIFT, MAX_NORMALIZATION_SHIFT))
-        if abs(delta) < 0.05:
-            continue
-        mask = (ratings['position'] == pos).values
-        base = np.floor(delta)
-        frac = delta - base
-        for attr in attr_cols:
-            applicable = mask & (ratings[attr].values > 10)
-            n = applicable.sum()
-            if n == 0:
-                continue
-            shift = base + (np.random.rand(n) < frac)   # arrondi stochastique -> entiers
-            ratings.loc[applicable, attr] = np.clip(ratings.loc[applicable, attr] + shift, 0, 99)
-            ok = applicable & pot[attr].notna().values
-            pot.loc[ok, attr] = np.clip(pot.loc[ok, attr] + shift[pot.loc[applicable, attr].notna().values], 0, 99)
-        print(f"  normalisation {pos}: moyenne {cur:.2f} -> cible {targets[pos]:.2f} (decalage {delta:+.2f})")
-
-    pot['player_id'] = ratings['player_id'].values
-    from Players import spread
-    ratings, pot = spread.maintain_spread(ratings, pot, attr_cols, wbp, compute_grades, signed_ids)   # garde des notes bien étalées
-    ratings['grade'] = compute_grades(ratings, wbp)
-    pot['potential_grade'] = compute_grades(pot, wbp)
-    return ratings, pot.reset_index(drop=True)
+def _idle_weeks(path="Players/player_status.csv", reset=True):
+    """{player_id: semaines de blessure ou de suspension de la saison} (colonne idle_weeks de l'état des joueurs, remise à zéro après usage)."""
+    if not os.path.exists(path):
+        return {}
+    status = pd.read_csv(path)
+    if "idle_weeks" not in status.columns:
+        return {}
+    idle = {p: float(w) for p, w in zip(status["player_id"], status["idle_weeks"].fillna(0)) if w > 0}
+    if reset and idle:
+        status["idle_weeks"] = 0.0
+        status.to_csv(path, index=False)
+    return idle
 
 
 def main(focus=None):
@@ -197,6 +182,8 @@ def main(focus=None):
     all_potential = shift_potentials(all_players, all_potential, attributes, scores)
     potential_by_id = all_potential.drop_duplicates('player_id').set_index('player_id')
 
+    idle = _idle_weeks()
+    signed_ids = set(roster_table["player"])
     updated_players = []
 
     for count, (index, player) in enumerate(all_players.iterrows()):
@@ -205,7 +192,8 @@ def main(focus=None):
             print(f"⚠️ Pas de potentiel pour {pid} ({player['name']}), progression ignorée")
             updated_players.append(player)
             continue
-        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'], focus=focus.get(pid, 'auto'))
+        player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'], focus=focus.get(pid, 'auto'),
+                                    idle_weeks=idle.get(pid, 0), free_agent=pid not in signed_ids)
         player = recalculate_grade(player, weights_df)
         updated_players.append(player)
 
@@ -217,9 +205,7 @@ def main(focus=None):
     # le potentiel rejoint le niveau avec l'âge (un ancien espoir qui décline n'a plus de marge)
     all_potential = align_potentials(updated_df, all_potential, attributes)
 
-    # normalisation de fin d'année
-    signed_ids = roster_table['player']
-    updated_df, all_potential = normalize_league(updated_df, all_potential, attributes, weights_df, signed_ids)
+    updated_df, all_potential = recompute_grades(updated_df, all_potential, weights_df)
 
     updated_df.sort_values('grade', ascending=False, inplace=True)
     updated_df.to_csv("Players/all_players_ratings.csv", index=False)

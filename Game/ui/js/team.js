@@ -18,7 +18,7 @@ async function vRoster(){
   const fpos=cache.fpos||"";
   const shown=rows.filter(r=>!fpos||r.position===fpos);
   const canCut=S.phase!=="season_done";
-  const gmr=modeOf()==="coach"?await gmRequestsCard():await cutAdviceCard(canCut);
+  const gmr=(modeOf()==="coach"||modeOf()==="career")?await gmRequestsCard():await cutAdviceCard(canCut);
   $("#main").innerHTML=`${gmr}
    <div class="card"><div class="row"><h2 style="margin:0">Effectif — ${check.size}/53 <span class="muted" style="font-weight:400;font-size:12px">IR ${check.ir||0} · entraînement ${check.ps||0}/16</span></h2>
      <select onchange="cache.fpos=this.value;vRoster()"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===fpos?"selected":""}>${p}</option>`).join("")}</select>
@@ -28,7 +28,7 @@ async function vRoster(){
    </div>
    <div class="card">${table([
      {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)+(r.role&&r.role!==r.position?` <span class="muted" style="font-size:11px">${r.role}</span>`:"")},{h:"Âge",k:"age",num:1},{h:"Caractère",k:"character",f:r=>charTag(r.character)},
-     {h:"Note",k:"grade",num:1,f:r=>gr(r.grade)},{h:"Pot.",k:"potential",num:1,f:r=>gr(r.potential)},
+     {h:"Note",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Forme",k:"production",num:1,f:r=>r.production==null?"–":`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
      {h:"Santé",k:"injured_weeks",num:1,f:r=>r.suspended_weeks>0?`<span class="bad" title="Suspendu encore ${r.suspended_weeks} match(s)">⛔ ${r.suspended_weeks} m.</span>`:r.injured_weeks>0?`<span class="bad" title="Absent encore ${r.injured_weeks} semaine(s)">🩹 ${r.injured_weeks} sem.</span>`:`<span class="muted">apte</span>`},
      {h:"Moral",k:"morale",num:1,f:r=>moraleTag(r.morale)},

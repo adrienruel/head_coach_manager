@@ -103,6 +103,8 @@ GET = {
     "/api/records": lambda s, q: engine.league_records(s),
     "/api/team_preview": lambda s, q: team_preview.view((q.get("preset") or [None])[0], q["team"][0]),
     "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets), "modes": engine.modes.listing()},
+    "/api/preseason": lambda s, q: __import__("Game.preseason", fromlist=["view"]).view(s),
+    "/api/career": lambda s, q: __import__("Game.oc_career", fromlist=["view"]).view(s),
     "/api/needs": lambda s, q: engine.team_needs(s),
     "/api/extensions": lambda s, q: engine.extension_list(s),
     "/api/offers": lambda s, q: engine.trade_offers(s),
@@ -124,7 +126,7 @@ def _job(name, fn):
 
 
 def post_new_game(s, b):
-    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start")))
+    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character")))
 
 
 def set_match_engine(engine_name):
@@ -215,8 +217,14 @@ POST = {
     "/api/resign_option": lambda s, b: engine.exercise_option(s, b["player_id"]),
     "/api/coach_bid": lambda s, b: engine.coach_hiring.place_bid(s, b["role"], b["coach_id"], b["salary"], b["years"]),
     "/api/coach_bid_cancel": lambda s, b: engine.coach_hiring.cancel_bid(s, b["role"], b["coach_id"]),
+    "/api/coach_poach_answer": lambda s, b: engine.coach_hiring.answer_poach(s, b["coach_id"], bool(b["keep"])),
+    "/api/preseason_observe": lambda s, b: __import__("Game.preseason", fromlist=["observe"]).observe(s, b["player_id"]),
+    "/api/preseason_advance": lambda s, b: __import__("Game.preseason", fromlist=["advance"]).advance(s),
+    "/api/career_offer_decline": lambda s, b: __import__("Game.oc_career", fromlist=["decline_offer"]).decline_offer(s, b["id"]),
+    "/api/career_offer": lambda s, b: __import__("Game.oc_career", fromlist=["apply_offer"]).apply_offer(s, b["id"]),
+    "/api/coach_firing_done": lambda s, b: engine.coach_hiring.end_firing(s),
     "/api/coach_round": lambda s, b: engine.coach_hiring.advance_round(s),
-    "/api/coach_finish": lambda s, b: engine.coach_hiring.finish_market(s),
+    "/api/coach_finish": lambda s, b: (engine.coach_hiring._require_market_step(s), engine.coach_hiring.finish_market(s))[1],
     "/api/staff_fire": lambda s, b: engine.staff.fire_coach(s, b["role"]),
     "/api/staff_hire": lambda s, b: engine.staff.hire_coach(s, b["role"], b["coach_id"], b["years"]),
     "/api/gm_request": lambda s, b: engine.gm_requests.set_request(s, b["kind"], b["value"], b.get("on", True)),
@@ -317,7 +325,7 @@ class Handler(BaseHTTPRequestHandler):
             with engine._lock:
                 save = engine.load_save() if url.path != "/api/job" else None       # /api/job n'a pas besoin de la sauvegarde
                 if table is POST:
-                    engine.modes.check_route(save, url.path)
+                    engine.modes.check_route(save, url.path, body)
                 result = route(save, body if table is POST else parse_qs(url.query))
             self._send(200, result)
         except Exception as e:  # noqa: BLE001

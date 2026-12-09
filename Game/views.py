@@ -74,7 +74,8 @@ def roster_view(save):
     mine = mine[keep].round({"grade": 1, "potential": 1, "final": 1})
     order = {p: i for i, p in enumerate(POSITIONS)}
     mine = mine.sort_values(by=["position", "grade"], key=lambda s: s.map(order) if s.name == "position" else -s.fillna(0))
-    return _fmt(mine)
+    from Game import rookie_reveal
+    return rookie_reveal.mask_rows(save, _fmt(mine))
 
 
 def player_detail(save, player_id):
@@ -185,6 +186,8 @@ def player_detail(save, player_id):
                                 "captain": player_id in (save.get("captains") or [])}
             detail["wear"] = None if srow is None or "wear" not in srow.index else round(float(srow["wear"] or 0), 0)
             detail["dev_focus"] = {**dev_focus.view(save), "current": (save.get("dev_focus") or {}).get(player_id, dev_focus.DEFAULT)}      # focus d'intersaison
+        from Game import rookie_reveal
+        rookie_reveal.mask_detail(save, player_id, detail)                      # rookie de cette classe pas encore connu : palier de scouting
         k = conduct.known_character(player_id)                                  # le niveau reste caché tant que vous ne l'avez pas appris
         if k:
             detail["character"] = {**conduct.level_info(k["level"]), "source": k["source"]}

@@ -80,7 +80,7 @@ def view(save):
     opts = {"offense": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
             "defense": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()]}
     off, dfn, weights = gameplan.week_focus(st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", []), _training_list(st))
-    return {"available": True, "game": game, "bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.controls_coach(save),
+    return {"available": True, "game": game, "bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")},
             "accumulated": {"offense": [{"id": f, "label": gameplan.OFFENSE_FOCUS[f], "weight": weights[f]} for f in off],
                             "defense": [{"id": f, "label": gameplan.DEFENSE_FOCUS[f], "weight": weights[f]} for f in dfn]},
             "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
@@ -89,8 +89,12 @@ def view(save):
 
 def set_training(save, day, offense, defense):
     """Choisit les focus d'un jour d'entraînement (aucun = jour léger). Possible tant que la journée n'est pas passée."""
-    if not modes.controls_coach(save):
+    if not (modes.can_plan(save, "offense") or modes.can_plan(save, "defense")):
         raise ValueError("Le coach IA gère les entraînements.")
+    if not modes.can_plan(save, "offense"):
+        offense = None
+    if not modes.can_plan(save, "defense"):
+        defense = None                                  # mode Carrière : vous ne dirigez que l'attaque, la défense s'entraîne sans focus particulier
     game = gameweek.upcoming_game(save)
     if not game:
         raise ValueError("Pas de match cette semaine.")
@@ -143,7 +147,7 @@ def sheet_view(save):
 
 
 def set_sheet(save, sheet):
-    if not modes.controls_coach(save):
+    if not modes.runs_week(save):
         raise ValueError("Le coach IA gère la play calling sheet.")
     adapter.save_call_sheet(save["year"], save["team"], sheet)
     return sheet_view(save)

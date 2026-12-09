@@ -28,14 +28,26 @@ def set_focus(save, player_id, focus):
     return set_many(save, [player_id], focus)
 
 
+def _position_of(player_id):
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    row = ratings[ratings["player_id"] == player_id]
+    return row.iloc[0]["position"] if len(row) else None
+
+
 def set_many(save, player_ids, focus):
     focus = focus or DEFAULT
     if focus not in FOCI:
         raise ValueError("Focus inconnu.")
+    from Game import modes
+    attack_only = modes.mode_of(save) == "career" and not modes.controls_coach(save)          # coordinateur offensif : il ne développe que l'attaque
+    if attack_only:
+        from Game import oc_career
     current = dict(save.get("dev_focus") or {})
     for pid in player_ids:
         if not _mine(save, pid):
             raise ValueError("Ce joueur n'est pas dans votre effectif.")
+        if attack_only and _position_of(pid) not in oc_career.OFFENSE_POSITIONS:
+            raise ValueError("Mode Carrière : vous ne dirigez que le développement des joueurs d'attaque.")
         if focus == DEFAULT:
             current.pop(pid, None)
         else:

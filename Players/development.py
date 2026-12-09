@@ -17,12 +17,13 @@ import pandas as pd
 # --- pondérations des trois composantes (chacune ~ N(0,1) avant pondération)
 COACH_W = 0.50
 DRIVE_W = 0.10                # le drive pèse peu sur le plafond : son rôle principal est la vitesse de progression (DRIVE_SPEED)
-LUCK_W = 0.30
+LUCK_W = 0.50
 
 # --- effets
-POTENTIAL_SHIFT_SCALE = 2.5   # points de potentiel par unité de dev et par an (fenêtre de développement)
+POTENTIAL_SHIFT_SCALE = 3.5   # points de potentiel par unité de dev et par an (fenêtre de développement)
 GROWTH_SENSITIVITY = 0.30     # +30 % de progression par unité de dev
-DRIVE_SPEED = 0.15            # +15 % de progression par écart-type de drive (drive 90 : x1,3 ; drive 30 : x0,7), en plus de l'effet de dev
+DRIVE_SPEED = 0.70            # +35 % de progression par écart-type de drive (drive 90 : x1,7 ; drive 30 : x0,5, plancher du multiplicateur), en plus de l'effet de dev
+GROWTH_MIN_MULT, GROWTH_MAX_MULT = 0.3, 2.2   # bornes du multiplicateur de progression : le drive est le facteur dominant (drive 90 : x2,2 ; drive 30 : x0,3)
 UNSIGNED_COACH_TERM = -0.5    # pas d'équipe = pas de staff qui développe le joueur
 CATEGORY_SCALE = {"physical": 0.5, "technical": 1.0, "mental": 1.0}
 
@@ -186,7 +187,7 @@ def align_potentials(ratings, potentials, attributes):
 
 def growth_multiplier(dev, drive_term=0.0):
     """Multiplicateur des progressions positives d'un joueur : développement (coach, chance...) + vitesse due au drive."""
-    return float(np.clip(1 + GROWTH_SENSITIVITY * dev + DRIVE_SPEED * drive_term, 0.5, 1.8))
+    return float(np.clip(1 + GROWTH_SENSITIVITY * dev + DRIVE_SPEED * drive_term, GROWTH_MIN_MULT, GROWTH_MAX_MULT))
 
 
 def bust_gem_report(ratings):

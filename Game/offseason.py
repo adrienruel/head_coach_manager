@@ -291,7 +291,7 @@ def free_agents(save, position=None, search=None, limit=300):
     cols = ["player_id", "name", "position", "age", "exp", "my_grade", "my_potential", "market", "asking", "initial", "auction", "bid", "bid_years"]
     return {"week": fa["week"], "weeks": fa["weeks"], "over": _fa_over(save, fa), "last": fa["last"],
             "reserved": float(sum(b["max"] for b in bids.values())), "pending": len(bids),
-            "players": _fmt(pool[cols])}
+            "players": __import__("Game.rookie_reveal", fromlist=["x"]).mask_rows(save, _fmt(pool[cols]), ("my_grade", "my_potential"))}
 
 
 def place_fa_bid(save, player_id, max_salary, years):

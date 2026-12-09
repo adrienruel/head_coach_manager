@@ -249,8 +249,8 @@ def staff_firings(year, user_team=None, rng=None):
     tc = pandas.read_csv("Coaches/team_coaches.csv")
     fired = []
     for i, r in tc.iterrows():
-        if r["Team"] == user_team or r["Position"] in ("HC", "SCOUT", "PHYSIO"):
-            continue
+        if r["Team"] == user_team or r["Position"] in ("HC", "SCOUT", "PHYSIO") or r["Coach"] == "COACH-USER":
+            continue                                            # le coach du mode Carrière n'est licencié que par la patience du propriétaire
         p = 0.04
         if r["Position"] == "OC" and r["Team"] in worst_offense:
             p = 0.25
@@ -266,6 +266,7 @@ def staff_firings(year, user_team=None, rng=None):
 def increment_year_coaches():
     team_coaches = pandas.read_csv("Coaches/team_coaches.csv")
     team_coaches["contract"] = team_coaches["contract"] - 1
+    team_coaches.loc[(team_coaches["Coach"] == "COACH-USER") & (team_coaches["contract"] <= 0), "contract"] = 3     # mode Carrière : contrat prolongé d'office
     expired = team_coaches[team_coaches["contract"] == 0]
     cols = [c for c in ("Team", "Position", "Coach", "salary") if c in expired.columns]
     expired[cols].to_csv(EXPIRED_PATH, index=False)                  # fins de contrat : ils reviennent sur le marché
@@ -321,6 +322,7 @@ def coaches_retirements():
     coaches = pandas.read_csv("Coaches/coaches.csv")
     prob = (coaches['age'] - 60) * 0.05  # 5% par année au-dessus de retirement_age
     prob = numpy.clip(prob, 0, 0.99)           # bornée entre 0 et max_prob
+    prob = numpy.where(coaches['coach_id'] == "COACH-USER", 0.0, prob)       # le coach du mode Carrière ne prend pas sa retraite
     
     coaches['retirement_prob'] = prob
     random_vals = numpy.random.rand(len(coaches))

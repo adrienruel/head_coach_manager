@@ -1,0 +1,9 @@
+{
+ "name": "scenario_stage_w3",
+ "label": "Scénarios : saison à la semaine 3",
+ "kind": "template",
+ "year": 2026,
+ "phase": "season",
+ "team": "Patriots",
+ "created": "2026-12-09 11:40:11"
+}

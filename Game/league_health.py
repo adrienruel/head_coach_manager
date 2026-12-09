@@ -188,6 +188,15 @@ def write_report(history, directory=None):
     return problems
 
 
+def starter_lines(players):
+    """
+    Note du dernier titulaire de chaque poste : 32 équipes x nombre de titulaires du poste (Game/economy.STARTERS : 3 WR, 5 OL, 4 DL...). Avant, la ligne
+    était la 32e meilleure note de CHAQUE poste (un seul titulaire par équipe) : seules les vedettes comptaient, donc surtout des 1ers tours.
+    """
+    from Game import economy
+    return players.groupby("position")["grade"].apply(lambda g: g.nlargest(32 * economy.STARTERS.get(g.name, 1)).min())
+
+
 def rookie_outcomes(players):
     """
     Pépites et flops de la cohorte arrivée il y a 3 saisons (players : position, grade, age, entry_age, entry_grade pour les joueurs sous contrat).
@@ -199,7 +208,7 @@ def rookie_outcomes(players):
     cohort = df[(df["age"] - df["entry_age"]) == 3]          # la colonne exp n'est pas tenue à jour : les saisons depuis l'arrivée se déduisent de l'âge
     if len(cohort) < 20:
         return {"gem_rate": None, "bust_rate": None, "cohort_size": int(len(cohort))}
-    line = players.groupby("position")["grade"].apply(lambda g: g.nlargest(32).min())
+    line = starter_lines(players)
     starter = cohort["grade"] >= cohort["position"].map(line)
     low = cohort["entry_grade"] <= cohort["entry_grade"].quantile(0.60)
     high = cohort["entry_grade"] >= cohort["entry_grade"].quantile(0.85)
@@ -207,14 +216,15 @@ def rookie_outcomes(players):
             "cohort_size": int(len(cohort))}
 
 
+DRAFT_YEAR = {}        # player_id -> année de la saison pendant laquelle il a été drafté
 ROUND_OF = {}          # player_id -> tour de draft (drafts classiques seulement)
 INITIAL_CLASS = set()  # joueurs issus de la draft initiale à 53 tours : ni drafté « classique » ni non-drafté
 # Part des titulaires de la semaine 1 de 2023 selon leur tour de draft (NFL, 22 postes par équipe, hors spécialistes), en %
 NFL_ROUND_SHARE = {"r1": 27.6, "r2": 20.3, "r3": 15.2, "r4": 10.9, "r5": 7.4, "r6": 4.7, "r7": 2.6, "udfa": 11.4}
 
 
-def record_draft_rounds():
-    """Mémorise le tour de draft de la classe qui vient d'être draftée (Draft/draft_recap.csv est écrasé chaque année)."""
+def record_draft_rounds(year=None):
+    """Mémorise le tour (et l'année) de draft de la classe qui vient d'être draftée (Draft/draft_recap.csv est écrasé chaque année)."""
     try:
         recap = pd.read_csv("Draft/draft_recap.csv")
     except (FileNotFoundError, pd.errors.EmptyDataError):
@@ -224,15 +234,53 @@ def record_draft_rounds():
             INITIAL_CLASS.update(recap["player_id"])
         elif len(recap):
             ROUND_OF.update(dict(zip(recap["player_id"], recap["round"].astype(int))))
+            if year is not None:
+                DRAFT_YEAR.update({pid: year for pid in recap["player_id"]})
+
+
+def r1_retention(year, signed):
+    """
+    Part des 1ers tours encore titulaires 3 et 8 saisons après leur draft (r1_starters_3y / r1_starters_8y). Dénominateur = TOUS les 1ers tours de la classe
+    (coupés ou partis compris) : un flop coupé compte comme un échec. None tant que la classe n'existe pas ou qu'elle compte moins de 20 joueurs.
+    """
+    line = starter_lines(signed)
+    grades = signed.set_index("player_id")
+    out = {}
+    for years in (3, 8):
+        ids = [pid for pid, r in ROUND_OF.items() if r == 1 and DRAFT_YEAR.get(pid) == year - years]
+        if len(ids) < 20:
+            out[f"r1_starters_{years}y"] = None
+            continue
+        kept = grades.reindex(ids).dropna(subset=["grade"])
+        ok = kept["grade"] >= kept["position"].map(line)
+        out[f"r1_starters_{years}y"] = float(ok.sum() / len(ids))
+    return out
+
+
+# Part des titulaires selon l'expérience (NFL, en %) : rookies, 1 à 3 ans, 4 à 6 ans, 7 ans et plus
+NFL_EXP_SHARE = {"exp0": 6.0, "exp1_3": 40.0, "exp4_6": 40.0, "exp7p": 15.0}
+
+
+def experience_shares(players):
+    """Part des titulaires (hors K/P) par années d'expérience (âge - âge d'entrée), en % ; à comparer à NFL_EXP_SHARE."""
+    if not {"entry_age", "age"} <= set(players.columns):
+        return {k: None for k in NFL_EXP_SHARE}
+    line = starter_lines(players)
+    st = players[(players["grade"] >= players["position"].map(line)) & ~players["position"].isin(["K", "P"])].dropna(subset=["entry_age"])
+    if len(st) < 50:
+        return {k: None for k in NFL_EXP_SHARE}
+    exp = st["age"] - st["entry_age"]
+    return {"exp0": float((exp <= 0).mean() * 100), "exp1_3": float(exp.between(1, 3).mean() * 100),
+            "exp4_6": float(exp.between(4, 6).mean() * 100), "exp7p": float((exp >= 7).mean() * 100)}
 
 
 def round_shares(players):
     """
-    Part des titulaires (32 meilleurs du poste) selon leur origine, en % du total (comme le tableau NFL) : tours 1 à 7 et non-draftés (starters_udfa :
+    Part des titulaires (titulaires de chaque poste selon économie.STARTERS, hors K et P) selon leur origine, en % du total (comme le tableau NFL) : tours 1 à 7 et non-draftés (starters_udfa :
     arrivés par une classe de prospects sans avoir été choisis). Les joueurs de la draft initiale ou plus anciens sont exclus du total.
     """
-    line = players.groupby("position")["grade"].apply(lambda g: g.nlargest(32).min())
-    st = players[players["grade"] >= players["position"].map(line)]
+    line = starter_lines(players)
+    st = players[(players["grade"] >= players["position"].map(line)) & ~players["position"].isin(["K", "P"])]      # le tableau NFL exclut les spécialistes
     rounds = st["player_id"].map(ROUND_OF)
     entered = st["entry_age"].notna() & ~st["player_id"].isin(INITIAL_CLASS) if "entry_age" in st.columns else rounds.notna()
     udfa = entered & rounds.isna()
@@ -267,6 +315,8 @@ def collect(year):
     signed = full[full["player_id"].isin(rt["player"])]
     metrics.update(rookie_outcomes(signed))
     metrics.update(round_shares(signed))
+    metrics.update(r1_retention(year, signed))
+    metrics.update({f"starters_{k}": v for k, v in experience_shares(signed).items()})
     return metrics
 
 
@@ -296,11 +346,13 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
     rows = []
     for year in range(first_year, first_year + seasons):
         headless.play_season(year, progress)
-        record_draft_rounds()
+        record_draft_rounds(year)
         rows.append(collect(year))
         from Draft import trading as _tr
         rows[-1].update({"trades_draft": _tr.TRADE_STATS["draft_trades"], "picks_moved_draft": _tr.TRADE_STATS["draft_picks"],
-                         "trades_other": _tr.TRADE_STATS["other_trades"], "picks_moved_other": _tr.TRADE_STATS["other_picks"]})
+                         "trades_other": _tr.TRADE_STATS["other_trades"], "picks_moved_other": _tr.TRADE_STATS["other_picks"],
+                         **{f"trades_{k}": _tr.TRADE_STATS[f"other_{k}"] for k in ("pick_player", "player_player", "pick_pick", "mixed")},
+                         **{f"round{r}_moved": _tr.TRADE_STATS[f"round{r}_moved"] for r in range(1, 8)}})
         _tr.TRADE_STATS.clear()
         write_report(pd.DataFrame(rows))
         if len(rows) % 5 == 0 or len(rows) == 1:                          # point d'étape : nombre de picks par équipe sur les 3 années à venir
@@ -350,9 +402,6 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     export_after = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--export-state-at=")), None)     # ex. --export-state-at=15
     initial = "--initial-draft" in sys.argv                 # départ par la draft initiale (effectifs vides, 53 tours, tous les picks à leur équipe)
-    if "--no-normalize" in sys.argv:                        # pas de recalage annuel de la moyenne des notes par poste (voir Players/players_progression.py)
-        from Players import players_progression
-        players_progression.NORMALIZE_GRADES = False
     inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
     n = int(args[0]) if args else DEFAULT_SEASONS
     for stream in (sys.stdout, sys.stderr):                 # sortie redirigée sous Windows : évite l'UnicodeEncodeError sur les emojis
