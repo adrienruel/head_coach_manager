@@ -34,7 +34,7 @@ PLUS TARD
 ---------
 - Deepen Match Engine (voir le todo matchengine).
 - Samedi : revue de la semaine, conférence de presse, réunion d'équipe ; dimanche : match.
-- Plus de jeux / formations / playbook ; créer un jeu / un playbook.
+- Plus de jeux / formations / playbook (fait en décembre 2026 : 4 formations, 15 jeux, goûts du coordinateur, voir todo_matchengine) ; créer un jeu / un playbook (éditeur de playbook : à faire).
 - Version « light » du jeu ; équipes et structure de ligue personnalisées.
 
 COMMANDES

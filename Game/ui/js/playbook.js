@@ -44,10 +44,11 @@ async function vPlaybook(){
     const ps=d.plays.filter(p=>p.category===c.id&&(f==="all"||p.base));
     if(!ps.length)return "";
     return `<h3 class="pbh">${esc(c.label)} <span class="muted">${ps.length}</span></h3><div class="pbgrid">`+ps.map(p=>
-      `<div class="pbcard" onclick="showPlay('${p.id}')">${playSvg(p.diagram,false)}<div class="pbt"><b>${esc(p.label)}</b>${p.base?` <span class="chip" style="font-size:10px">BASE</span>`:""}</div>
+      `<div class="pbcard" onclick="showPlay('${p.id}')">${playSvg(p.diagram,false)}<div class="pbt"><b>${esc(p.label)}</b>${p.base?` <span class="chip" style="font-size:10px">BASE</span>`:""}${p.signature?` <span class="chip" style="font-size:10px" title="Scheme signature play: worked all week, small execution bonus">SIGNATURE</span>`:""}</div>
        <div class="bar" title="Average offensive control: ${p.mastery}"><span class="l" style="width:auto;margin-right:4px">Mastery</span><div class="t"><i style="width:${Math.max(0,Math.min(100,p.mastery))}%"></i></div><b class="${masteryClass(p.mastery)}" style="font-size:12px;width:30px;text-align:right">${Math.round(p.mastery)}</b></div></div>`).join("")+`</div>`}).join("");
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.plays.length} games · click a game for details</span><span style="margin-left:auto">${chips}</span></div>
-    <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · white line = route, green dotted line = course, gray line = blocking. Mastery is the average of your offensive linemen (it improves at training camp and practice).</p></div>${sec}`;
+  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} games · click a game for details</span><span style="margin-left:auto">${chips}</span></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · white line = route, green dotted line = course, gray line = blocking. Mastery is the average of your offensive linemen (it improves at training camp and practice).</p></div>
+    <div class="card"><h3 style="margin:0 0 6px">Formations <span class="muted">${d.formations.length}</span></h3><table><tbody>${d.formations.map(f=>`<tr><td><b>${esc(f.label)}</b></td><td class="muted">${esc(f.note)}</td></tr>`).join("")}</tbody></table></div>${sec}`;
 }
 function showPlay(id){
   const p=(cache.playbook||{plays:[]}).plays.find(x=>x.id===id); if(!p)return;
@@ -55,7 +56,7 @@ function showPlay(id){
   const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row" style="gap:6px">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
   $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
-    <table><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${p.diagram.formation==="shotgun"?"shotgun":"under center"}</td></tr>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
+    <table><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)}</td></tr>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";
 }

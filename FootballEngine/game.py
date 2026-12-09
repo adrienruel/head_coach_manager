@@ -302,7 +302,7 @@ class Game:
             self.ai_off[off_t.name].call(s, self.tend[off_t.name], def_t.name, def_t.dc, side_strength)
         dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
             self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
-        formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s)
+        formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
@@ -448,7 +448,8 @@ class Game:
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
-        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, formation)     # même personnel, même formation : seul le jeu change
+        form = formation if ai_mod.formation_allowed(formation, call.personnel, new.kind) else ai_mod.OffenseAI._formation(self.ai_off[team], new.kind, s, call.personnel)
+        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, form)     # same personnel; the formation stays unless illegal for the new play type
         ai_mod.validate_off_call(new)
         return new, call.play
 

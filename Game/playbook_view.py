@@ -1,16 +1,17 @@
 """
-Playbook de votre équipe : les 25 jeux offensifs avec leur schéma (formation, routes, couloir de course), la maîtrise moyenne de
+Playbook de votre équipe : les jeux offensifs (courses, passes, play action, trick plays) avec leur schéma (formation, routes, couloir de course), la maîtrise moyenne de
 l'effectif, la base offense et l'adéquation face aux couvertures. Les schémas viennent de FootballEngine/geometry.py : ce qui est
 dessiné est exactement ce que le moteur 2D fait jouer (mêmes alignements, mêmes routes).
 """
 from types import SimpleNamespace
 
 from FootballEngine import geometry as G
-from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine import schemes as SCH
+from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 from Game import playbook_learning as PL
 
 CATEGORIES = [("run", "Runs"), ("pass_short", "Short passes"), ("pass_intermediate", "Intermediate passes"),
-              ("pass_deep", "Deep passes"), ("play_action", "Play action")]
+              ("pass_deep", "Deep passes"), ("play_action", "Play action and trick plays")]
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
@@ -20,6 +21,50 @@ NOTES = {
     "screen": "A screen pass behind the line, the OL open the lane: the blitz dodge.",
     "pa_post": "Fake handoff then deep post: take advantage of a running play that works.",
     "pa_boot": "Fake handoff, bootleg, and crossers: the QB throws it out of the pocket.",
+    "power_left": "The weak side guard pulls and opens the lane: Power Run, very good against 4-fronts and in heavy formations.",
+    "power_right": "The weak side guard pulls and opens the lane: Power Run, very good against 4-fronts and in heavy formations.",
+    "toss_left": "The RB catches a pitch and takes the whole width: big gain against light fronts, likely loss if the OLBs hold the edge.",
+    "toss_right": "The RB catches a pitch and takes the whole width: big gain against light fronts, likely loss if the OLBs hold the edge.",
+    "read_option_left": "The QB reads the defensive end and holds the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
+    "read_option_right": "The QB reads the defensive end and holds the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
+    "reverse": "Trick play: a receiver catches the ball against the run. Called mostly by coaches who like trick plays.",
+    "stick": "The TE stops at 5 yards, the outside receiver pops out and the RB runs in the flat: quick play, beats zone 3 / zone 4.",
+    "smash": "Hitch underneath, corner over: the flat defender is trapped. The play that beats Cover 2.",
+    "drive": "Two digs and a crossing route underneath: the Erhardt-Perkins tandem that beats man and Cover 1.",
+    "y_cross": "The TE crosses deep while the outside receivers clear out: beats Cover 1, Man, and Cover 3.",
+    "comeback": "Deep route that comes back to the QB: beats corners who are retreating (Cover 1, Cover 3).",
+    "double_move": "The receiver runs out and then back straight: big gain against man coverage and aggressive corners, risky in the zone.",
+    "pa_leak": "Play-action fake, the TE blocks then breaks behind the linebackers who bit: takes advantage of a run that works.",
+    "flea_flicker": "Trick play: fake run, handoff to the QB then deep pass. Beats defenses that bit on the run.",
+    "dive": "Quick handoff into the center gap: short but safe gain, good against nickel / dime.",
+    "trap_left": "The guard on the opposite side traps the tackle who penetrates: beats fronts that attack and the blitz.",
+    "trap_right": "The guard on the opposite side traps the tackle who penetrates: beats fronts that attack and the blitz.",
+    "iso_left": "The fullback opens in the gap, the RB follows: pure power against 4-fronts; calls for 2 backs (without fullback, poorly executed play).",
+    "iso_right": "The fullback opens in the gap, the RB follows: pure power against 4-fronts; calls for 2 backs (without fullback, poorly executed play).",
+    "stretch_left": "Stretch zone run: the RB reads the blocks and crosses over. Very good against light fronts and nickel / dime.",
+    "stretch_right": "Stretch zone run: the RB reads the blocks and crosses over. Very good against light fronts and nickel / dime.",
+    "buck_left": "The guard pulls outside and opens a sweep lane: both power and width.",
+    "buck_right": "The guard pulls outside and opens a sweep lane: both power and width.",
+    "triple_option_left": "The QB reads two defenders: handoff to the fullback, guard, or pitch to the RB. Big gains against nickel / dime, loss if the front blitze.",
+    "triple_option_right": "The QB reads two defenders: handoff to the fullback, guard, or pitch to the RB. Big gains against nickel / dime, loss if the front blitze.",
+    "qb_power_left": "The QB holds in the hole behind a pulling guard: decisive with a mobile QB, a pocket passer gets punished.",
+    "qb_power_right": "The QB holds in the hole behind a pulling guard: decisive with a mobile QB, a pocket passer gets punished.",
+    "jet_sweep_left": "A receiver runs a motion and catches the ball at full speed: beats slow fronts; played as an abstract engine.",
+    "jet_sweep_right": "A receiver runs a motion and catches the ball at full speed: beats slow fronts; played as an abstract engine.",
+    "spacing": "Five short routes spread across the field: the zone read (Cover 3 especially), quick release.",
+    "shallow": "Two crossing routes at shallow depth: beats man and Cover 1, struggles in Cover 3.",
+    "bubble_screen": "Screen to the slot, receivers block: gets the ball out fast for yards after the catch, the blitz read.",
+    "swing": "The back runs into the flat: the safe ball, good against the blitz and zone.",
+    "choice": "The slot chooses his route based on the defender: the play that beats man coverage.",
+    "levels": "Digs and crossing routes at multiple depths: beats Cover 2 and zone coverage that defends in layers.",
+    "dagger": "A receiver clears the middle layer and the dig comes behind: beats Cover 2 and Cover 3, risky against Cover 4.",
+    "angle": "The back runs out, fakes, then cuts inside behind the linebackers (Texas): beats Cover 1 and Cover 3.",
+    "mills": "Post and dig crossing: beats Cover 2 and breaks both safeties.",
+    "wheel": "The back runs out then up the sideline: beats linebackers in man coverage, beats Cover 1.",
+    "fade": "Ball in the corner of the end zone: big gain against man coverage, especially in the red zone.",
+    "deep_out": "Out to 16 yards: beats Cover 3 and Cover 4, vulnerable in Cover 2.",
+    "pa_cross": "Play-action fake then deep crossing routes behind the linebackers who bite: beats Cover 1, Man, and Cover 2.",
+    "pa_dig": "Play-action fake then dig behind the linebackers: takes advantage of a running play, beats Cover 2.",
 }
 
 
@@ -28,7 +73,9 @@ def _stub(n):
 
 
 def _formation(play_id, is_run):
-    """Personnel et formation d'attaque servant au schéma."""
+    """Personnel et formation d'attaque servant au schéma (prédilection du jeu si elle en a une)."""
+    if play_id in SCH.PLAY_HOME:
+        return SCH.PLAY_HOME[play_id]
     if is_run:
         return ("21" if play_id == "qb_sneak" or play_id.startswith(("inside", "counter")) else "11"), "under_center"
     if play_id in ("pa_post", "pa_boot"):
@@ -49,14 +96,18 @@ def diagram(play_id):
     routes = []
     if is_run:
         run = RUN_PLAYS[play_id]
-        carrier = next((s for s in slots if s.label == ("QB" if run.carrier == "QB" else "RB")), None)
+        carrier = next((s for s in slots if s.label == {"QB": "QB", "WR": "Z"}.get(run.carrier, "RB")), None)
         aim_y, width = G.run_aim(play_id, by)
         if carrier:
             if play_id == "qb_sneak":
                 pts = [(carrier.y, 3.0)]
-            elif play_id.startswith("outside"):
+            elif play_id == "reverse":                       # le receveur revient derrière le QB puis court à contre-courant
+                pts = [(by, -6.0), (by + 10.0, -3.0), (by + 17.0, 4.0), (by + 17.0, 10.0)]
+            elif run.gap == "outside" and run.carrier == "QB":
+                pts = [(carrier.y + (aim_y - carrier.y) * 0.5, 0.5), (aim_y, 4.0), (aim_y + (3 if aim_y > by else -3), 10.0)]
+            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck")):
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.7, -1.5), (aim_y, 3.0), (aim_y + (3 if aim_y > by else -3), 9.0)]
-            elif play_id.startswith("counter"):
+            elif play_id.startswith(("counter", "power", "trap")):
                 pts = [(carrier.y + (-3.5 if aim_y > by else 3.5), carrier.x - los + 0.5), (aim_y, 2.0), (aim_y, 8.0)]
             else:
                 pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]
@@ -80,15 +131,37 @@ def diagram(play_id):
             pts, settle = G.route_points(name, s.x, s.y, s.side)
             routes.append({"label": s.label, "kind": "route", "route": name, "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in pts],
                            "settle": settle, "start": [flip(s.y), round(s.x - los, 1)]})
-    return {"personnel": code, "formation": form, "players": players, "routes": routes}
+    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["label"], "players": players, "routes": routes}
 
 
 def category(play_id):
     if play_id in RUN_PLAYS:
         return "run"
-    if play_id in ("pa_post", "pa_boot"):
+    if PASS_CONCEPTS[play_id].play_action:
         return "play_action"
     return "pass_" + PASS_CONCEPTS[play_id].depth
+
+
+FORMATION_NOTES = {
+    "under_center": "QB in the pocket: good inside runs, better play-action fake.",
+    "shotgun": "QB at 5 yards: read earlier, less pressure, effective draw.",
+    "pistol": "QB at 4 yards, RB behind him: run/pass balance, foundation of the Option.",
+    "split_back": "Two backs side-by-side: outside runs and play-action fakes. Needs 2 RB (20, 21, 22).",
+    "heavy": "Fullback and TE tight: inside run +2,4 and protection, but defense won't be fooled. Needs 3 blockers (12, 13, 21, 22).",
+    "trips": "Three receivers on the same side: overloads the zone (+1,4 vs zone). Passes only, 3 WR (10, 11, 20).",
+    "bunch": "Three clustered receivers: their routes cross and hinder man coverage (+2,2 vs man), less good vs zone. Passes only, 3 WR.",
+    "off_balanced": "Un unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
+    "empty": "More backs in the backfield: five receivers. The defense needs to declare its coverage, but no one is helping with protection: the QB faces more pressure than from a classic shotgun. Pass only (10, 11).",
+    "doubles": "Personnel 10, two receivers on each side (one outside, one slot): a balanced 4-receiver set, slight advantage against all coverages. Needs 4 WR (10).",
+    "ace": "Two tight ends in line and only one back under center: balanced, good run and play-action threat. Needs 2 TE and 1 back (12, 13).",
+    "offset_i": "The fullback is offset behind the tackle: inside run +1.8, base for Power Run and iso plays. Needs 2 backs (20, 21, 22).",
+    "wing": "One TE wing and an offset fullback: outside runs +1.6 and play-action fakes. Needs 1 TE and 2 backs (21, 22).",
+    "trey": "One TE and two receivers on the same side, the last receiver isolated on the other: run/pass mix, +1.0 against zone. Needs 1 TE and 2 WR (11, 12, 21).",
+}
+
+
+def formations():
+    return [{"id": k, "label": v["label"], "note": FORMATION_NOTES.get(k, ""), "kinds": list(v.get("kinds", ("run", "pass")))} for k, v in FORMATIONS.items()]
 
 
 def view(save):
@@ -97,10 +170,14 @@ def view(save):
     mine = players[players["team"] == team]
     book = PL.Book(players)
     base = PL.load_base().get(team) or PL.ai_base_offense(team)
+    from FootballEngine import roster
+    oc = (roster.coach_table().get(team) or {}).get("OC")
+    scheme = oc.scheme if oc else ""
+    signature = SCH.offense_scheme(scheme).get("signature", ())
     plays = []
     for pid in PL.OFF_PLAYS:
         is_run = pid in RUN_PLAYS
-        item = {"id": pid, "label": PL.play_label(pid), "kind": "run" if is_run else "pass", "category": category(pid), "base": pid in base,
+        item = {"id": pid, "label": PL.play_label(pid), "kind": "run" if is_run else "pass", "category": category(pid), "base": pid in base, "signature": pid in signature,
                 "mastery": round(sum(book.get(p, pid) for p in mine["player_id"]) / max(1, len(mine)), 1), "note": NOTES.get(pid, ""),
                 "diagram": diagram(pid)}
         if is_run:
@@ -113,4 +190,5 @@ def view(save):
                             "First target": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
         plays.append(item)
-    return {"team": team, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base}
+    return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+            "formations": formations()}

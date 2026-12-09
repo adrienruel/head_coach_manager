@@ -75,6 +75,7 @@ class Coach:
     teaching: float = 65.0
     team_chemistry: float = 65.0
     scheme: str = ""
+    trick_plays: float = 50.0         # goût des jeux truqués (reverse, flea flicker) et des fausses courses
 
 
 @dataclass
@@ -148,7 +149,8 @@ def _coach(row) -> Coach:
     scheme = row.get("scheme")
     return Coach(str(row.get("name", "?")), val("play_calling", 65), val("gameplanning", 65), val("discipline", 65), val("run_pass", 50),
                  val("aggressiveness", 50), val("blitz", 50), val("man_zone", 50), val("tempo", 50), val("pass_depth", 50),
-                 val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme))
+                 val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme),
+                 val("trick_plays", 50))
 
 
 def _records(df: pd.DataFrame) -> List[dict]:

@@ -54,12 +54,12 @@ NEUTRAL = {k: 50.0 for k in PHILOSOPHY}
 
 # schéma -> centre des philosophies concernées (les autres restent neutres)
 OFFENSE_SCHEMES = {
-    "West Coast": {"run_pass": 62, "pass_depth": 25, "tempo": 50},
-    "Air Coryell": {"run_pass": 72, "pass_depth": 88, "tempo": 50},
-    "Air Raid / Spread": {"run_pass": 82, "pass_depth": 62, "tempo": 82},
-    "Erhardt-Perkins": {"run_pass": 50, "pass_depth": 50, "tempo": 45},
-    "Wide Zone (Shanahan)": {"run_pass": 40, "pass_depth": 55, "tempo": 50},
-    "Power Run": {"run_pass": 22, "pass_depth": 40, "tempo": 30},
+    "West Coast": {"run_pass": 62, "pass_depth": 25, "tempo": 50, "trick_plays": 40},
+    "Air Coryell": {"run_pass": 72, "pass_depth": 88, "tempo": 50, "trick_plays": 55, "aggressiveness": 62},
+    "Air Raid / Spread": {"run_pass": 82, "pass_depth": 62, "tempo": 82, "trick_plays": 55, "aggressiveness": 58},
+    "Erhardt-Perkins": {"run_pass": 50, "pass_depth": 50, "tempo": 45, "trick_plays": 45},
+    "Wide Zone (Shanahan)": {"run_pass": 40, "pass_depth": 55, "tempo": 50, "trick_plays": 62},
+    "Power Run": {"run_pass": 22, "pass_depth": 40, "tempo": 30, "trick_plays": 35, "aggressiveness": 42},
     "Option / RPO": {"run_pass": 35, "pass_depth": 45, "tempo": 68, "trick_plays": 70},
 }
 DEFENSE_SCHEMES = {
