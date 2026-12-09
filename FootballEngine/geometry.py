@@ -158,6 +158,25 @@ def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Sl
 DL_Y = {1: (0.0,), 2: (-1.5, 1.5), 3: (-4.0, 0.0, 4.0), 4: (-5.6, -1.2, 1.2, 5.6), 5: (-6.5, -3.0, 0.0, 3.0, 6.5)}
 DL_LABELS = {3: ("LE", "NT", "RE"), 4: ("LE", "DT", "DT2", "RE")}         # LE en face de la droite de l'attaque
 LB_Y = {1: (0.0,), 2: (-2.8, 2.8), 3: (-4.5, 0.0, 4.5), 4: (-7.0, -2.6, 2.6, 7.0)}
+# fronts défensifs : décalage en y de la ligne (dl_y) et des linebackers (lb_y) selon le nombre de joueurs, profondeur des linebackers (lb_dx)
+FRONT_GEOM = {
+    "over": {"dl_y": {4: (-6.4, -2.4, 0.4, 4.4), 3: (-4.0, 0.0, 4.0)}, "lb_y": {3: (-5.5, -1.0, 3.5)}},
+    "under": {"dl_y": {4: (-4.4, -0.4, 2.4, 6.4), 3: (-4.0, 0.0, 4.0)}, "lb_y": {3: (-3.5, 1.0, 5.5)}},
+    "wide_9": {"dl_y": {4: (-8.0, -1.6, 1.6, 8.0)}, "lb_y": {3: (-5.0, 0.0, 5.0), 2: (-3.4, 3.4), 1: (0.0,)}, "lb_dx": 0.5},
+    "bear": {"dl_y": {4: (-4.2, -0.8, 0.8, 4.2)}, "lb_y": {3: (-4.0, 0.0, 4.0)}, "lb_dx": -1.5, "dl_dx": 0.0},
+    "stack_46": {"dl_y": {4: (-5.0, -1.0, 1.0, 5.0)}, "lb_y": {3: (-3.0, 0.0, 3.0)}, "lb_dx": -2.0},
+    "tite": {"dl_y": {3: (-3.0, 0.0, 3.0)}, "lb_y": {4: (-6.0, -2.2, 2.2, 6.0)}, "lb_dx": -0.5},
+    "okie": {"dl_y": {3: (-5.0, 0.0, 5.0)}, "lb_y": {4: (-7.4, -3.0, 3.0, 7.4)}},
+    "odd_stack": {"dl_y": {3: (-4.4, 0.0, 4.4)}, "lb_y": {4: (-6.5, -2.0, 2.0, 6.5)}, "lb_dx": 1.5},
+    "double_edge": {"dl_y": {4: (-7.2, -1.0, 1.0, 7.2), 3: (-6.0, 0.0, 6.0)}, "lb_y": {3: (-3.5, 0.0, 3.5), 2: (-2.0, 2.0), 1: (0.0,), 4: (-5.0, -1.8, 1.8, 5.0)}},
+    "quarter_fill": {"dl_y": {4: (-5.8, -1.4, 1.4, 5.8)}, "lb_y": {2: (-3.4, 2.0), 1: (-2.5,)}, "lb_dx": 0.5},
+}
+
+
+def front_ys(front, key: str, n: int, default):
+    return FRONT_GEOM.get(front, {}).get(key, {}).get(n, default)
+
+
 LB_LABELS = {1: ("MLB",), 2: ("WLB", "MLB"), 3: ("SLB", "MLB", "WLB"), 4: ("ROLB", "RILB", "LILB", "LOLB")}
 TWO_HIGH = ("cover_2", "cover_4", "cover_6", "two_man")
 
@@ -186,14 +205,15 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
     out: List[Slot] = []
     n = len(dfn.dl)
     for i, p in enumerate(dfn.dl):
-        ys = DL_Y.get(n, DL_Y[4])
+        ys = front_ys(getattr(dfn, "front", None), "dl_y", n, DL_Y.get(n, DL_Y[4]))
         lab = DL_LABELS.get(n, tuple(f"DL{k}" for k in range(n)))[i] if i < len(DL_LABELS.get(n, ())) else f"DL{i}"
         out.append(Slot(p, lab, "DL", los + 1.0, ball_y + ys[min(i, len(ys) - 1)], 0))
     nl = len(dfn.lb)
     for i, p in enumerate(dfn.lb):
-        ys = LB_Y.get(nl, LB_Y[3])
+        ys = front_ys(getattr(dfn, "front", None), "lb_y", nl, LB_Y.get(nl, LB_Y[3]))
         edge = nl == 4 and i in (0, 3)
-        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", los + (2.0 if edge else 4.5), ball_y + ys[min(i, len(ys) - 1)], 0))
+        dx = FRONT_GEOM.get(getattr(dfn, "front", None), {}).get("lb_dx", 0.0)
+        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", max(los + 1.5, los + (2.0 if edge else 4.5) + dx), ball_y + ys[min(i, len(ys) - 1)], 0))
     recv = _receivers(off_slots)
     wrs = [s for s in recv if s.group == "WR"]
     two_high = coverage in TWO_HIGH
@@ -331,6 +351,12 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "fade": (((8.0, 0.0), (32.0, -5.0)), False),                              # monte en s'écartant vers la ligne de touche (balle en coin de terrain)
     "deep_out": (((16.0, 0.0), (16.5, -8.0)), False),                         # out de 16 yards
     "choice": (((5.5, 0.0), (6.5, 3.5)), True),                               # route à choix du slot : lit le défenseur et s'ouvre
+    "spot": (((5.5, 0.0), (7.5, -6.5)), False),                               # route « spot » du snag : 5 yards puis angle vers la touche
+    "tunnel": (((-1.0, 1.0), (-0.5, 3.0)), True),                             # tunnel screen : le slot reçoit derrière la ligne, les receveurs extérieurs bloquent
+    "slip": (((0.5, -1.5), (1.5, -6.0)), True),                               # le back bloque d'abord puis se glisse dans le flat (slip screen)
+    "rb_mid": (((-0.6, 2.5), (-0.4, 1.0)), True),                             # écran du back au centre : s'écarte puis revient derrière les OL
+    "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
+    "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -417,6 +443,29 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     # play action
     "pa_cross": {"X": "go", "Z": "deep_cross", "SL": "dig", "SR": "deep_cross", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                  "RB": "flat", "FB": "block"},
+    # spread / Air Raid
+    "switch": {"X": "go", "Z": "go", "SL": "post", "SR": "corner", "SL2": "seam", "Y": "seam", "Y2": "flat", "H": "corner",
+               "RB": "checkdown", "FB": "block"},
+    "mesh_wheel": {"X": "post", "Z": "post", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "fade",
+                   "RB": "checkdown", "FB": "flat"},
+    "mesh_dig": {"X": "dig", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "flat",
+                 "RB": "checkdown", "FB": "flat"},
+    "snag": {"X": "spot", "Z": "spot", "SL": "hitch", "SR": "hitch", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+             "RB": "flat", "FB": "flat"},
+    "double_smash": {"X": "hitch", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "corner", "Y": "stick", "Y2": "flat", "H": "flat",
+                     "RB": "flat", "FB": "flat"},
+    "stick_nod": {"X": "go", "Z": "go", "SL": "stick_go", "SR": "stick_go", "SL2": "stick_go", "Y": "stick_go", "Y2": "flat", "H": "flat",
+                  "RB": "checkdown", "FB": "block"},
+    "fade_stop": {"X": "fade_stop", "Z": "fade_stop", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "dig", "Y2": "flat", "H": "flat",
+                  "RB": "checkdown", "FB": "flat"},
+    "tunnel_screen": {"X": "go", "Z": "go", "SL": "tunnel", "SR": "tunnel", "SL2": "tunnel", "Y": "block", "Y2": "block", "H": "block",
+                      "RB": "block", "FB": "block"},
+    "slip_screen": {"X": "go", "Z": "go", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "block", "Y2": "block", "H": "block",
+                    "RB": "slip", "FB": "block"},
+    "middle_screen": {"X": "go", "Z": "go", "SL": "go", "SR": "go", "SL2": "go", "Y": "seam", "Y2": "flat", "H": "flat",
+                      "RB": "rb_mid", "FB": "flat"},
+    "pa_shot": {"X": "go", "Z": "post", "SL": "post", "SR": "corner", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
+                "RB": "flat", "FB": "block"},
     "pa_dig": {"X": "dig", "Z": "go", "SL": "dig", "SR": "post", "SL2": "dig", "Y": "drag", "Y2": "flat", "H": "flat",
                "RB": "flat", "FB": "block"},
 }
@@ -445,4 +494,9 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "buck_left": (ball_y + 12.5, 2.5), "buck_right": (ball_y - 12.5, 2.5),
             "triple_option_left": (ball_y + 13.0, 2.6), "triple_option_right": (ball_y - 13.0, 2.6),
             "qb_power_left": (ball_y + 3.0, 1.5), "qb_power_right": (ball_y - 3.0, 1.5),
-            "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8)}.get(play_id, (ball_y, 1.5))
+            "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8),
+            "speed_option_left": (ball_y + 12.5, 2.5), "speed_option_right": (ball_y - 12.5, 2.5),
+            "counter_read_left": (ball_y + 4.0, 1.8), "counter_read_right": (ball_y - 4.0, 1.8),
+            "power_read_left": (ball_y + 3.4, 1.6), "power_read_right": (ball_y - 3.4, 1.6), "qb_draw": (ball_y, 1.4),
+            "rpo_bubble_left": (ball_y + 2.6, 1.6), "rpo_bubble_right": (ball_y - 2.6, 1.6), "rpo_slant_left": (ball_y + 2.6, 1.6),
+            "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))

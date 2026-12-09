@@ -6,12 +6,12 @@ dessiné est exactement ce que le moteur 2D fait jouer (mêmes alignements, mêm
 from types import SimpleNamespace
 
 from FootballEngine import geometry as G
+from FootballEngine import concepts as CPT
 from FootballEngine import schemes as SCH
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 from Game import playbook_learning as PL
 
-CATEGORIES = [("run", "Runs"), ("pass_short", "Short passes"), ("pass_intermediate", "Intermediate passes"),
-              ("pass_deep", "Deep passes"), ("play_action", "Play action and trick plays")]
+CATEGORIES = CPT.GRAND_TYPES                       # grands types : courses, option / RPO, écrans, passes courtes / intermédiaires / longues, play action, trick plays
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
@@ -45,6 +45,19 @@ NOTES = {
     "stretch_right": "Stretch zone run: the RB reads the blocks and crosses over. Very good against light fronts and nickel / dime.",
     "buck_left": "The guard pulls outside and opens a sweep lane: both power and width.",
     "buck_right": "The guard pulls outside and opens a sweep lane: both power and width.",
+    "speed_option_left": "QB runs to the sideline and reads the wide receiver: he keeps or pitches at the last second. Dangerous with a quick QB.",
+    "speed_option_right": "QB runs to the sideline and reads the wide receiver: he keeps or pitches at the last second. Dangerous with a quick QB.",
+    "counter_read_left": "Counter (guard and tackle pull) with wide receiver read: QB keeps or hands, breaking down pursuing defenses flat.",
+    "counter_read_right": "Counter (guard and tackle pull) with wide receiver read: QB keeps or hands, breaking down pursuing defenses flat.",
+    "power_read_left": "Power with wide receiver read: a guard pulls and the QB keeps or hands. Mixes power run with QB threat.",
+    "power_read_right": "Power with wide receiver read: a guard pulls and the QB keeps or hands. Mixes power run with QB threat.",
+    "qb_draw": "Play-action fake then QB run up the middle: works against nickel / dime and rushers who stack up.",
+    "rpo_bubble_left": "Inside zone with bubble: QB reads the linebacker, throws the bubble if the box stays heavy, or throws it if it opens up.",
+    "rpo_bubble_right": "Inside zone with bubble: QB reads the linebacker, throws the bubble if the box stays heavy, or throws it if it opens up.",
+    "rpo_slant_left": "Inside zone with slant behind the linebacker: The read gives a run or a quick pass, punishing linebackers who get too high.",
+    "rpo_slant_right": "Inside zone with slant behind the linebacker: The read gives a run or a quick pass, punishing linebackers who get too high.",
+    "rpo_stick_left": "Inside zone with stick: Read the linebacker, throw a 5-yard pass if he gets high, or a handoff otherwise.",
+    "rpo_stick_right": "Inside zone with stick: Read the linebacker, throw a 5-yard pass if he gets high, or a handoff otherwise.",
     "triple_option_left": "The QB reads two defenders: handoff to the fullback, guard, or pitch to the RB. Big gains against nickel / dime, loss if the front blitze.",
     "triple_option_right": "The QB reads two defenders: handoff to the fullback, guard, or pitch to the RB. Big gains against nickel / dime, loss if the front blitze.",
     "qb_power_left": "The QB holds in the hole behind a pulling guard: decisive with a mobile QB, a pocket passer gets punished.",
@@ -64,6 +77,17 @@ NOTES = {
     "fade": "Ball in the corner of the end zone: big gain against man coverage, especially in the red zone.",
     "deep_out": "Out to 16 yards: beats Cover 3 and Cover 4, vulnerable in Cover 2.",
     "pa_cross": "Play-action fake then deep crossing routes behind the linebackers who bite: beats Cover 1, Man, and Cover 2.",
+    "switch": "Two receivers exchange their verticals (post / corner): The defense's pattern matching gets tangled, good against Cover 4 and Cover 2.",
+    "mesh_wheel": "Mesh under the defense and wheel over top: Beats man and Cover 1, opens the deep field when linebackers follow the crosses.",
+    "mesh_dig": "Mid-height mesh and dig over top (smoke): Man gets caught in the crosses, the dig benefits from linebackers sticking to the mesh.",
+    "snag": "Triangle snag: corner (spot), slot hitch, and flat. Simple read from the flat to the hitch, beats Cover 3 and short zone.",
+    "double_smash": "Hitch + corner on both sides: Puts the corner in a choice, very good against Cover 2 (the corner sticks to the hitch).",
+    "stick_nod": "The slot shows the stick then goes deep: punish the defender who bit on the short game, good against man and Cover 1.",
+    "fade_stop": "Fade then stop in front of the safety: the ball in the corner or the stop depending on the defender, beats Cover 3 without taking too many risks.",
+    "tunnel_screen": "The slot receives behind the line with a wall of blocks outside: get the ball out fast, the counter against the blitz and Cover 4.",
+    "slip_screen": "The back blocks, then slips into the flat: the backup ball against the blitz, with good blocks up front.",
+    "middle_screen": "Back screen in the center behind the OL who give up their blocks: trap the pass rushers, big gain if the blitz comes.",
+    "pa_shot": "Play-action fake then deep hit (post + corner): exploits a run that works, big gain against a defense that gets up.",
     "pa_dig": "Play-action fake then dig behind the linebackers: takes advantage of a running play, beats Cover 2.",
 }
 
@@ -105,9 +129,9 @@ def diagram(play_id):
                 pts = [(by, -6.0), (by + 10.0, -3.0), (by + 17.0, 4.0), (by + 17.0, 10.0)]
             elif run.gap == "outside" and run.carrier == "QB":
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.5, 0.5), (aim_y, 4.0), (aim_y + (3 if aim_y > by else -3), 10.0)]
-            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck")):
+            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck", "speed_option")):
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.7, -1.5), (aim_y, 3.0), (aim_y + (3 if aim_y > by else -3), 9.0)]
-            elif play_id.startswith(("counter", "power", "trap")):
+            elif play_id.startswith(("counter", "power", "trap")):            # counter, counter_read, power, power_read, trap
                 pts = [(carrier.y + (-3.5 if aim_y > by else 3.5), carrier.x - los + 0.5), (aim_y, 2.0), (aim_y, 8.0)]
             else:
                 pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]
@@ -135,11 +159,13 @@ def diagram(play_id):
 
 
 def category(play_id):
-    if play_id in RUN_PLAYS:
-        return "run"
-    if PASS_CONCEPTS[play_id].play_action:
-        return "play_action"
-    return "pass_" + PASS_CONCEPTS[play_id].depth
+    return CPT.grand_type(play_id)
+
+
+def play_formation_table(play_id):
+    """Formations où le jeu peut se jouer, de la plus courante à la plus rare ; sans table, sa seule formation de schéma."""
+    table = SCH.play_formations(play_id)
+    return [f for f, _ in sorted(table.items(), key=lambda kv: -kv[1])] if table else [_formation(play_id, play_id in RUN_PLAYS)[1]]
 
 
 FORMATION_NOTES = {
@@ -150,7 +176,7 @@ FORMATION_NOTES = {
     "heavy": "Fullback and TE tight: inside run +2,4 and protection, but defense won't be fooled. Needs 3 blockers (12, 13, 21, 22).",
     "trips": "Three receivers on the same side: overloads the zone (+1,4 vs zone). Passes only, 3 WR (10, 11, 20).",
     "bunch": "Three clustered receivers: their routes cross and hinder man coverage (+2,2 vs man), less good vs zone. Passes only, 3 WR.",
-    "off_balanced": "Un unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
+    "off_balanced": "An unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
     "empty": "More backs in the backfield: five receivers. The defense needs to declare its coverage, but no one is helping with protection: the QB faces more pressure than from a classic shotgun. Pass only (10, 11).",
     "doubles": "Personnel 10, two receivers on each side (one outside, one slot): a balanced 4-receiver set, slight advantage against all coverages. Needs 4 WR (10).",
     "ace": "Two tight ends in line and only one back under center: balanced, good run and play-action threat. Needs 2 TE and 1 back (12, 13).",
@@ -189,9 +215,24 @@ def view(save):
             item["info"] = {"Depth": {"short": "Short", "intermediate": "Interception", "deep": "Long"}[c.depth],
                             "First target": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
+        item["concept"] = CPT.PLAY_CONCEPT[pid]
+        item["beats"] = CPT.beats(pid)
+        item["fits"] = {k: round(v, 1) for k, v in CPT.fits(pid).items() if v}
+        item["formations"] = play_formation_table(pid)
+        item["home_formation"] = _formation(pid, is_run)[1]
+        forms = SCH.play_formations(pid)
+        if forms:
+            item["info"]["Formations"] = ", ".join(FORMATIONS[f]["label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1]))
         plays.append(item)
+    forms = formations()
+    for f in forms:
+        f["plays"] = [p["id"] for p in plays if f["id"] in p["formations"]]
+    concepts = [{"id": c.id, "label": c.label, "note": c.note, "plays": [p for p in c.plays if p in PL.OFF_PLAYS], "kind": "run" if c.plays[0] in RUN_PLAYS and not
+                 any(p in PASS_CONCEPTS for p in c.plays) else "pass" if not any(p in RUN_PLAYS for p in c.plays) else "mixed"} for c in CPT.CONCEPTS.values()]
+    defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
+                for k, (lab, grp) in CPT.DEFENSES.items()]
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
-            "formations": formations()}
+            "formations": forms, "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 
 # ----------------------------------------------------------------------------- scheme preview (before creating a coach)

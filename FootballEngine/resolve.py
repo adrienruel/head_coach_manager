@@ -36,6 +36,8 @@ class Tuning:
     INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.066, 0.004, 0.03
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
+    # --- option : le QB lit le défenseur de l'ailier ; bonne lecture / mauvaise lecture (points d'écart de la course)
+    OPTION_RIGHT, OPTION_WRONG = 3.0, -5.0
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
     COACH_POINTS = 0.6
 
@@ -69,6 +71,7 @@ class DefUnit:
     lb: List[Player]
     cb: List[Player]
     s: List[Player]
+    front: Optional[str] = None      # front défensif choisi (playbook.DEF_FRONTS) : décale l'alignement de la ligne et des linebackers
 
     def everyone(self):
         return self.dl + self.lb + self.cb + self.s
@@ -173,6 +176,40 @@ class RunResult:
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
 
 
+def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng) -> Dict:
+    """
+    Option : le QB lit le défenseur de l'ailier. Si celui-ci plonge sur le running back, la bonne lecture est de garder le ballon ; s'il reste
+    sur le QB, de le donner (ou de pitcher). La qualité de la lecture mêle la conscience du jeu (awareness) et le maniement du ballon (carrying),
+    moins la discipline du défenseur. Retourne {keep, correct, crash, quality}.
+    """
+    qb = off.qb
+    quality = 0.5 * qb["awareness"] + 0.5 * qb["carrying"]
+    edge = dfn.dl[-1] if dfn.dl else None
+    discipline = edge["awareness"] if edge is not None else 70.0
+    p_crash = clip(0.5 + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0), 0.3, 0.7)
+    crash = rng.random() < p_crash
+    p_right = clip(0.55 + 0.0075 * (quality - 40.0) - 0.003 * (discipline - 70.0), 0.35, 0.97)
+    correct = rng.random() < p_right
+    return {"keep": crash if correct else not crash, "correct": correct, "crash": crash, "quality": round(quality, 1)}
+
+
+def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng) -> Dict:
+    """
+    RPO : le QB lit un défenseur (le linebacker de la boîte). S'il monte sur la course, la bonne lecture est de lancer la passe rapide (la boîte est
+    allégée) ; s'il recule en couverture, de donner le ballon. La qualité de la lecture mêle awareness et précision, moins la discipline du défenseur.
+    Retourne {throw, correct, commit, quality}.
+    """
+    qb = off.qb
+    quality = 0.6 * qb["awareness"] + 0.4 * qb["accuracy"]
+    reader = dfn.lb[0] if dfn.lb else (dfn.s[-1] if dfn.s else None)
+    discipline = reader["awareness"] if reader is not None else 70.0
+    p_commit = clip(0.5 + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0) + (-0.05 if cov.family == "man" else 0.03), 0.3, 0.7)
+    commit = rng.random() < p_commit
+    p_right = clip(0.55 + 0.0075 * (quality - 40.0) - 0.003 * (discipline - 70.0), 0.35, 0.97)
+    correct = rng.random() < p_right
+    return {"throw": commit if correct else not commit, "correct": correct, "commit": commit, "quality": round(quality, 1)}
+
+
 def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], List[Player]]:
     ol, dl = off.ol, dfn.dl
     blockers = {"left": ol[0:2], "center": ol[1:4], "right": ol[3:5]}[side]
@@ -194,9 +231,13 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     block = _avg(block_of(b) for b in blockers)
     lb = _avg(p.mix(tackle=.4, block_shedding=.25, awareness=.2, speed=.15) if inside else p.mix(speed=.3, tackle=.3, awareness=.2, block_shedding=.2)
               for p in dfn.lb) if dfn.lb else _avg(shed_of(d) for d in front)
-    carrier = (off.qb if play.carrier == "QB" else (off.wrs[0] if off.wrs else off.qb) if play.carrier == "WR"
-               else (off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)))
-    if play.carrier == "QB":
+    back = off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
+    option = option_decision(off, dfn, def_tags[0] if def_tags else None, bool(blitz), rng) if play.option else None
+    if option is not None:
+        carrier = off.qb if option["keep"] else back
+    else:
+        carrier = off.qb if play.carrier == "QB" else (off.wrs[0] if off.wrs else off.qb) if play.carrier == "WR" else back
+    if carrier is off.qb:
         runner = (carrier.mix(trucking=.5, carrying=.3, awareness=.2) if play.max_yards      # sneak : force
                   else carrier.mix(speed=.35, agility=.25, vision=.2, trucking=.2))           # option : le QB qui garde court dans l'espace
     else:
@@ -210,6 +251,8 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     fit = play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + run_bonus(play, len(off.rbs))
     if formation:
         fit += FORMATIONS[formation]["run"].get("draw" if play.id == "draw" else play.gap, 0.0)
+    if option is not None:
+        fit += Tuning.OPTION_RIGHT if option["correct"] else Tuning.OPTION_WRONG
     edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + 0.4 * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
             + coach_points(oc_quality) - coach_points(dc_quality)
             - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit)
@@ -235,8 +278,12 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     lost = rng.random() < Tuning.FUMBLE_RATE * (1 + (80 - carrier["carrying"]) / 200)
     best, bad = max(zip(pairs, pair_edges), key=lambda x: x[1]), min(zip(pairs, pair_edges), key=lambda x: x[1])
     duels = [_duel(best[0][0], best[0][1], best[1]), _duel(bad[0][0], bad[0][1], bad[1])]
+    if option is not None:
+        flags.append("option_keep" if option["keep"] else "option_give")
+        if not option["correct"]:
+            flags.append("bad_read")
     return RunResult(yards, carrier, tackler, lost, flags, {"edge": round(edge, 2), "block": round(block, 1), "front": round(front_edge, 1),
-                                                          "runner": round(runner, 1), "duels": duels})
+                                                          "runner": round(runner, 1), "duels": duels, **({"option": option} if option else {})})
 
 
 # ----------------------------------------------------------------------------- passe

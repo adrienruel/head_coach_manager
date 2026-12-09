@@ -406,3 +406,43 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 5. Représentation 3D.
 
 **Principe directeur : construire d'abord un bon jeu de football, puis un beau jeu de football.**
+--- Décision du QB sur les options, formations multiples, fronts défensifs ---
+- Read option / triple option (RunPlay.option) : resolve.option_decision. Le QB lit le défenseur de l'edge ; qualité de lecture = 50 % awareness + 50 % carrying.
+  Bonne lecture : +Tuning.OPTION_RIGHT, mauvaise : Tuning.OPTION_WRONG. Il garde (carrier = QB) ou donne (carrier = RB), flags option_keep / option_give / bad_read.
+  2D : T2.OPTION_SCALE amplifie l'effet (le 2D est moins sensible aux points de contexte) ; RUN_ADJ recalibrés après la décision.
+- Formations multiples par jeu (attaque) : schemes.PLAY_FORMATIONS (jeu -> {formation: poids}). ai._play_formation tire dans la table (formations légales
+  avec le personnel, pondérées par le goût du playbook), 75 % du temps ; sinon la formation choisie d'après la situation. PLAY_HOME reste la formation du diagramme.
+- Fronts défensifs : playbook.DEF_FRONTS (base, over, under, wide_9, bear, stack_46, tite, okie, odd_stack, double_edge, quarter_fill), chacun avec un package autorisé,
+  un bonus course (run) et un bonus de pression (rush). schemes.COVERAGE_FRONTS / BLITZ_FRONTS / DEFENSE_SCHEMES[..]["fronts"] pondèrent le choix de l'IA
+  (DefCall.front). geometry.FRONT_GEOM décale la ligne et les linebackers (DefUnit.front lu par defense_alignment) : les deux moteurs en profitent.
+  Tests : Tests/test_defense_fronts.py, Tests/test_playbook_formations.py (OptionRead, SeveralFormationsPerPlay).
+
+--- Gameplan de l'IA (gameplan.ai_plan) et tags anti-couverture ---
+- ai_plan(team, opponent_report=None, opponent=None) : chaque focus reçoit un score = philosophie du coordinateur (run_pass, pass_depth, man_zone, blitz)
+  + forces/faiblesses de l'équipe (gameplan.unit_profile : écarts-types par rapport à la ligue, UNIT_LEAGUE) + adversaire (unités faibles de son effectif
+  et habitudes du scouting : man_pct, blitz_pct, deep_share, pass_pct, ypc_allowed...). On retient les 2 meilleurs focus compatibles (EXCLUSIVE).
+- Qualité des coachs : decision_quality(team, side) = 0.45 gameplanning du coordinateur + 0.30 play_calling (attaque) + 0.25 gameplanning du head coach.
+  Elle règle le poids donné à l'adversaire (0.3 -> 1.2) et le bruit de lecture (un mauvais staff peut rater le bon focus) ; Plan.quality_* règle toujours la puissance du plan.
+- Tags offensifs : ai.expected_coverage mêle les habitudes observées (match + scouting de la saison) et le prior du DC adverse (coverage_prior : man_zone + schéma).
+  Si une couverture domine (>= 34 %, ex. cover 3), le OC appelle plus souvent un « cover 3 beater » (OffenseAI._beater_tag) ; le choix des concepts utilise la même distribution.
+  Bug connu évité : la clé « man » de Tendencies.cov sert à la fois de famille et de Cover 0 ; expected_coverage retire les couvertures individuelles connues.
+
+--- Playbook Spread / Air Raid (passe par système : 1er système) ---
+- 11 nouveaux concepts de passe : switch, mesh_wheel, mesh_dig, snag, double_smash, stick_nod, fade_stop, tunnel_screen, slip_screen, middle_screen, pa_shot.
+  Poids dans schemes._NEW_CONCEPT_WEIGHTS (Air Raid / Spread, mais aussi Option / RPO, West Coast...), formations légales dans PLAY_FORMATIONS, routes dans geometry.ROUTES / CONCEPT_ROUTES.
+- 13 nouvelles courses : speed_option, counter_read, power_read (option=True : décision du QB comme la read option), qb_draw (porteur QB),
+  rpo_bubble / rpo_slant / rpo_stick (RunPlay.rpo = id de la passe rapide) : resolve.rpo_decision. Le QB lit le LB de l'edge (qualité = 60 % awareness + 40 % accuracy) :
+  p_commit dépend des tags, du blitz et de la famille de couverture ; bonne lecture = lance quand la boîte se vide, donne sinon. Flags rpo_throw / rpo_give / bad_read,
+  offense_call["rpo"]. L'événement est une passe (type "pass") quand le QB lance. Les RPO exigent au moins 2 receveurs.
+- Calibrage 2D : T2.CONCEPT_ADJ (2 itérations, calib_new3) et T2.RUN_ADJ (calib_runs3) ; refaire si le moteur 2D bouge. switch / stick_nod restent légèrement hauts à la dernière mesure.
+- Situations (ai.situation_mult) : zone rouge (>= 80 yd : concepts courts, peu de profond), ligne de but (>= 95 : fade, slant, mesh ; courses intérieures, dive, iso),
+  dos au mur (<= 10 : pas de screens ni de jeux profonds), 2 minutes (routes vers la ligne de touche, peu de screens), coups de poker (pa_shot, pa_leak, pa_post, double_move
+  sur 1re/2e down courte entre les 30 et 78 yd), tenir le ballon en tête au 4e quart (courses intérieures). Tests : Tests/test_situational_calls.py.
+- Reste : nub_trips (formation), recaler switch / stick_nod, passes systèmes suivants (West Coast, Power Run, Wide Zone, Erhardt-Perkins, Option).
+
+--- Architecture du playbook : formations / concepts / défenses battues ---
+- FootballEngine/concepts.py : CONCEPTS (24 familles : mesh, smash, stick, slant, screens, play action, zone intérieure, power, option...), PLAY_CONCEPT (un jeu = un concept),
+  beats(pid) = défenses battues (calculées depuis playbook : fit contre les couvertures, packages, blitz ; cover_6 / two_man dérivés), grand_type(pid).
+  Les RPO battent ce que bat leur passe rapide. Un nouveau jeu doit être listé dans un concept (test).
+- Game/playbook_view.py : chaque jeu expose concept, beats, fits, formations ; la vue renvoie aussi concepts[] et defenses[], formations[].plays.
+- UI (playbook.js) : 4 onglets : par grand type, par formation, par concept, par défense battue ; la fiche d'un jeu affiche concept et défenses battues.

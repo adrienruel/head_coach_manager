@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -49,6 +49,7 @@ class DefCall:
     tags: Tuple[Optional[str], Optional[str]] = (None, None)
     press: bool = False                  # press coverage (couvertures individuelles)
     pass_est: float = 0.5                # probabilité de passe estimée par la défense (sert à la rotation de la ligne)
+    front: Optional[str] = None          # front défensif (playbook.DEF_FRONTS) ; None = le front de base du package
 
 
 def validate_off_call(call: OffCall):
@@ -70,11 +71,54 @@ def validate_def_call(call: DefCall):
     from FootballEngine.playbook import BLITZES, DEFENSE_TAGS1, DEFENSE_TAGS2
     if call.personnel not in DEF_PERSONNEL or call.coverage not in COVERAGES or call.blitz not in BLITZES:
         raise ValueError(f"Invalid defensive call: {call}")
+    if call.front is not None:
+        from FootballEngine.playbook import DEF_FRONTS, front_allowed
+        if call.front not in DEF_FRONTS or not front_allowed(call.front, call.personnel):
+            raise ValueError(f"Front {call.front} Impossible with the personnel {call.personnel}")
     tag1, tag2 = call.tags or (None, None)
     if tag1 and tag1 not in DEFENSE_TAGS1:
         raise ValueError(f"Invalid defensive tag: {tag1}")
     if tag2 and (not tag1 or tag2 not in DEFENSE_TAGS2[tag1]):
         raise ValueError(f"Invalid second defensive tag: {tag2}")
+
+
+
+def coverage_prior(dc: Coach) -> Dict[str, float]:
+    """Ce que l'on sait d'un coordinateur défensif avant le match : répartition probable de ses couvertures (philosophie man/zone + schéma)."""
+    scheme = SCH.defense_scheme(dc.scheme)
+    man = clip(0.04 + 0.32 * dc.man_zone / 100, 0.03, 0.75)
+    base = {"cover_1": man * 0.66, "two_man": man * 0.18, "man": man * 0.10, "cover_3": (1 - man) * 0.38, "cover_2": (1 - man) * 0.26,
+            "cover_4": (1 - man) * 0.22, "cover_6": (1 - man) * 0.14}
+    table = {c: w * scheme.get("coverage", {}).get(c, 1.0) for c, w in base.items()}
+    tot = sum(table.values())
+    return {c: w / tot for c, w in table.items()}
+
+
+def expected_coverage(tend: "Tendencies", opp_name: str, opp_dc: Coach, quality: float = 1.0) -> Dict[str, float]:
+    """
+    Couvertures attendues de l'adversaire : ses habitudes observées (match en cours + scouting de la saison) mêlées à ce que sa philosophie et son schéma laissent prévoir.
+    Plus les habitudes sont nombreuses, plus elles comptent ; `quality` (0-1, le coordinateur offensif) diminue le crédit donné à ces lectures.
+    """
+    prior = coverage_prior(opp_dc)
+    n = sum(tend.cov[opp_name][c] for c in ("man", "zone"))
+    if not n:
+        return prior
+    w = n * (0.4 + 0.6 * quality)
+    cv = tend.cov[opp_name]
+    counts = {c: cv[c] for c in prior}
+    counts["man"] = max(0, cv["man"] - cv["cover_1"] - cv["two_man"])          # la clé « man » sert aussi de famille : on en retire les couvertures individuelles connues
+    tot_c = sum(counts.values())
+    if tot_c <= 0:
+        return prior
+    n = min(n, tot_c) if tot_c < n else n
+    obs = {c: counts[c] / tot_c for c in prior}
+    k = 6.0                                                    # poids du prior (équivalent de 6 snaps)
+    mix = {c: (prior[c] * k + obs[c] * w) / (k + w) for c in prior}
+    tot = sum(mix.values())
+    return {c: v / tot for c, v in mix.items()}
+
+
+COVERAGE_BEATER = {"cover_1": "cover_1_beater", "cover_2": "cover_2_beater", "cover_3": "cover_3_beater", "cover_4": "cover_4_beater"}
 
 
 class Tendencies:
@@ -157,6 +201,51 @@ def _weighted(rng, table: Dict[str, float]):
     return rng.choices(keys, [table[k] for k in keys])[0]
 
 
+# situations : multiplicateurs de poids par jeu (zone rouge, ligne de but, dos au mur, 2 minutes, coups de poker, tenir le ballon)
+RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "stick": 1.5, "stick_nod": 1.5, "snag": 1.6, "mesh": 1.4, "slant": 1.4,
+           "pa_cross": 1.4, "corner": 1.3}
+GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5}
+TWO_MIN_PASS = {"out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
+SHOT_PASS = {"pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
+
+
+def situation_mult(kind: str, pid: str, s: State) -> float:
+    """Pondération situationnelle d'un jeu (>1 = favorisé). Ne lit rien du jeu adverse."""
+    m = 1.0
+    red, goal, backed = s.yard_line >= 80, s.yard_line >= 95, s.yard_line <= 10
+    two_min = s.quarter in (2, 4) and s.clock < 120 and (s.diff < 0 or s.quarter == 2)
+    if kind == "pass":
+        if red:
+            m *= RZ_PASS.get(pid, 1.0) * (0.5 if pid in SCREENS else 1.0)
+        if goal:
+            m *= GOAL_PASS.get(pid, 1.0)
+        if backed and (pid in SCREENS or pid in ("verticals", "pa_shot", "dagger")):
+            m *= 0.4                                                      # dos au mur : pas de jeu à risque
+        if two_min:
+            m *= TWO_MIN_PASS.get(pid, 1.0) * (0.4 if pid in SCREENS else 1.0)
+        if s.down in (1, 2) and s.distance <= 6 and 30 <= s.yard_line < 78 and not two_min:
+            m *= SHOT_PASS.get(pid, 1.0)                                  # coup de poker sur down favorable, hors zone rouge
+        if s.down >= 3 and s.distance >= 8 and pid in SCREENS:
+            m *= 0.6
+        return m
+    play = RUN_PLAYS.get(pid)
+    if play is None:
+        return m
+    if goal:
+        m *= 1.6 if play.gap == "inside" else 0.5
+        m *= 1.5 if pid in ("dive", "iso_left", "iso_right", "qb_power_left", "qb_power_right") else 1.0
+    elif red and play.option:
+        m *= 1.25
+    if s.quarter == 4 and s.clock < 420 and s.diff > 0:                   # tenir le ballon : courses intérieures
+        m *= 1.4 if play.gap == "inside" else 0.7
+    if backed and play.gap == "outside":
+        m *= 0.7
+    if s.down == 3 and s.distance >= 6 and pid == "draw":
+        m *= 1.4
+    return m
+
+
 class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
@@ -182,9 +271,23 @@ class OffenseAI:
         table = {f: w for f, w in base.items() if formation_allowed(f, personnel, kind)}
         return _weighted(self.rng, table)
 
-    def _home_odds(self, formation: str) -> float:
-        """Chance de jouer un jeu dans sa formation de prédilection : plus faible si le playbook n'aime pas cette formation."""
-        return 0.45 * min(1.0, self.scheme.get("formations", {}).get(formation, 0.6))
+    def _play_formation(self, play: str, personnel: str, kind: str, default: str) -> str:
+        """Formation d'un jeu : le plus souvent tirée dans sa table (plusieurs alignements possibles, pondérés par le goût du playbook), sinon celle
+        choisie d'après la situation. L'attaque n'a donc pas un seul visuel par jeu."""
+        table = {f: w * self.scheme.get("formations", {}).get(f, 0.7) ** 0.5 for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
+        if not table or self.rng.random() > 0.75:
+            return default
+        return _weighted(self.rng, table)
+
+    def _beater_tag(self, exp_cov: Dict[str, float], rng) -> str:
+        """Tag anti-couverture : si le coordinateur adverse s'appuie sur une couverture (ex. cover 3), le OC demande un « cover 3 beater » ;
+        sinon un tag de famille (man / zone) selon ce qui domine."""
+        man = sum(v for c, v in exp_cov.items() if COVERAGES[c].family == "man")
+        best = max(COVERAGE_BEATER, key=lambda c: exp_cov.get(c, 0.0) + rng.random() * 0.03)
+        share = exp_cov.get(best, 0.0)
+        if share >= 0.34 and rng.random() < clip(0.45 + 1.2 * (share - 0.34), 0.0, 0.92):
+            return COVERAGE_BEATER[best]
+        return "man_beater" if man > 0.5 else "zone_beater"
 
     def _style(self, play_id: str) -> float:
         """Goût du coordinateur pour ce jeu (philosophie : run_pass, tempo, agressivité, trick plays) : multiplicateur du poids du jeu."""
@@ -214,7 +317,15 @@ class OffenseAI:
                             "dive": 0.06, "trap_left": 0.03, "trap_right": 0.03, "iso_left": 0.05, "iso_right": 0.05,
                             "stretch_left": 0.05, "stretch_right": 0.05, "buck_left": 0.03, "buck_right": 0.03,
                             "triple_option_left": 0.03, "triple_option_right": 0.03, "qb_power_left": 0.03, "qb_power_right": 0.03,
-                            "jet_sweep_left": 0.02, "jet_sweep_right": 0.02})
+                            "jet_sweep_left": 0.02, "jet_sweep_right": 0.02,
+                            "speed_option_left": 0.02, "speed_option_right": 0.02, "counter_read_left": 0.02, "counter_read_right": 0.02,
+                            "power_read_left": 0.03, "power_read_right": 0.03, "qb_draw": 0.03 if s.distance > 3 else 0.0,
+                            "rpo_bubble_left": 0.03, "rpo_bubble_right": 0.03, "rpo_slant_left": 0.03, "rpo_slant_right": 0.03,
+                            "rpo_stick_left": 0.03, "rpo_stick_right": 0.03})
+            if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
+                for pid in weights:
+                    if RUN_PLAYS[pid].rpo:
+                        weights[pid] = 0.0
             if OFF_PERSONNEL[personnel].rb < 2:                                       # iso : demande un fullback
                 for pid in ("iso_left", "iso_right"):
                     weights[pid] = 0.0
@@ -224,14 +335,11 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid)
+                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
-            home = SCH.PLAY_HOME.get(play)
-            if home and rng.random() < self._home_odds(home[1]) and formation_allowed(home[1], personnel, "run"):          # le jeu a sa formation de prédilection
-                formation = home[1]
-            return OffCall(personnel, "run", play, None, formation)
+            return OffCall(personnel, "run", play, None, self._play_formation(play, personnel, "run", formation))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
         weights = {"short": 0.52 - 0.25 * deep_bias, "intermediate": 0.32, "deep": 0.16 + 0.25 * deep_bias}
@@ -241,7 +349,12 @@ class OffenseAI:
             weights.update({"short": weights["short"] * 1.6, "deep": weights["deep"] * 0.6})
         if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
             weights["deep"] *= 1.8
+        if s.yard_line >= 80:                                         # peu de terrain derrière la défense
+            weights["deep"] *= 0.35 if s.yard_line < 95 else 0.1
+        elif s.yard_line <= 10:
+            weights["deep"] *= 0.6
         depth = _weighted(rng, weights)
+        exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
         man_expect = (man_rate * n + 0.30 + 0.45 * opp_dc.man_zone / 100 * 3) / (n + 3) if n else 0.30 + 0.45 * opp_dc.man_zone / 100
         blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
@@ -249,31 +362,26 @@ class OffenseAI:
         concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60, 0.1, 0.75):      # reconnaît la faille probable de la défense
             def expected_fit(c):
-                fit = sum(c.fit.get(cid, 0.0) * (man_expect if COVERAGES[cid].family == "man" else 1 - man_expect) for cid in COVERAGES) / len(COVERAGES) * 2
-                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0))
+                fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
+                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
+                                                                    * situation_mult("pass", c.id, s))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
-        elif concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.5:
+        elif concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.3:
             formation = "under_center"
         else:
-            home = SCH.PLAY_HOME.get(concept.id)
-            if home and rng.random() < self._home_odds(home[1]) and formation_allowed(home[1], personnel, "pass"):         # le concept a sa formation de prédilection
-                formation = home[1]
+            formation = self._play_formation(concept.id, personnel, "pass", formation)
         tag = None
-        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50, 0.0, 0.5):
+        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40, 0.0, 0.6):
             if blitz_exp > 0.33 and rng.random() < 0.6:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
-            elif man_expect > 0.5:
-                tag = "man_beater"
             else:
-                best_zone = max(("cover_2", "cover_3", "cover_4"), key=lambda c: tend.coverage_rate(opp_name, c)[0] + rng.random() * 0.1)
-                rate, n = tend.coverage_rate(opp_name, best_zone)
-                tag = f"{best_zone}_beater" if (n >= 6 and rate >= 0.35 and rng.random() < 0.7) else "zone_beater"
+                tag = self._beater_tag(exp_cov, rng)
         return OffCall(personnel, "pass", concept.id, tag, formation)
 
 
@@ -344,7 +452,18 @@ class DefenseAI:
                 else:
                     tag2 = "deep" if s.distance >= 12 else "short" if s.distance <= 4 else "intermediate"
             tags = (tag1, tag2)
-        return DefCall(pers, cov, blitz, tags, press, p_pass)
+        front = self._front(pers, cov, blitz, scheme)
+        return DefCall(pers, cov, blitz, tags, press, p_pass, front)
+
+    def _front(self, personnel: str, coverage: str, blitz: str, scheme: dict) -> str:
+        """Front défensif : une couverture ou un blitz se joue de plusieurs alignements (sinon la défense est lisible). Pondéré par le schéma."""
+        table = {}
+        for f, w in SCH.coverage_fronts(coverage).items():
+            if front_allowed(f, personnel):
+                table[f] = w * SCH.blitz_fronts(blitz).get(f, 1.0) * scheme.get("fronts", {}).get(f, 1.0) ** 0.7
+        if not table:
+            return "base"
+        return _weighted(self.rng, table)
 
 
 def fourth_down_choice(s: State, hc: Coach, fg_probability: float, fg_distance: int) -> str:

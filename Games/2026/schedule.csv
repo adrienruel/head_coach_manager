@@ -1,0 +1,273 @@
+GameId,Week,Home,Away,Type
+0,1,Steelers,Ravens,Division
+1,1,Jaguars,Colts,Division
+2,1,Raiders,Chiefs,Division
+3,1,Patriots,Texans,Intra Conference
+4,1,Broncos,Jets,Same Rank
+5,1,Panthers,Buccaneers,Division
+6,1,Giants,Falcons,Intra Conference
+7,1,Saints,Commanders,Intra Conference
+8,1,Vikings,49ers,Intra Conference
+9,1,Cowboys,Packers,Same Rank
+10,1,Dolphins,Seahawks,Extra Conference
+11,1,Bills,Rams,Extra Conference
+12,1,Browns,Cardinals,Extra Conference
+13,1,Bengals,Eagles,Extra Conference
+14,1,Titans,Bears,Extra Conference
+15,1,Chargers,Lions,Extra Conference
+16,2,Broncos,Chiefs,Division
+17,2,Titans,Patriots,Intra Conference
+18,2,Texans,Dolphins,Intra Conference
+19,2,Raiders,Ravens,Intra Conference
+20,2,Bengals,Chargers,Intra Conference
+21,2,Falcons,Buccaneers,Division
+22,2,Vikings,Rams,Intra Conference
+23,2,Packers,Cardinals,Intra Conference
+24,2,Lions,49ers,Intra Conference
+25,2,Eagles,Bears,Same Rank
+26,2,Panthers,Bills,Extra Conference
+27,2,Jets,Saints,Extra Conference
+28,2,Steelers,Seahawks,Extra Conference
+29,2,Browns,Commanders,Extra Conference
+30,2,Colts,Giants,Extra Conference
+31,2,Jaguars,Cowboys,Extra Conference
+32,3,Patriots,Dolphins,Division
+33,3,Steelers,Browns,Division
+34,3,Texans,Colts,Division
+35,3,Jaguars,Titans,Division
+36,3,Chargers,Broncos,Division
+37,3,Cowboys,Giants,Division
+38,3,Vikings,Bears,Division
+39,3,Panthers,Commanders,Intra Conference
+40,3,Buccaneers,Eagles,Intra Conference
+41,3,Falcons,49ers,Same Rank
+42,3,Saints,Bills,Extra Conference
+43,3,Jets,Cardinals,Extra Conference
+44,3,Ravens,Rams,Extra Conference
+45,3,Seahawks,Bengals,Extra Conference
+46,3,Chiefs,Packers,Extra Conference
+47,3,Lions,Raiders,Extra Conference
+48,4,Browns,Bengals,Division
+49,4,Texans,Jaguars,Division
+50,4,Chiefs,Chargers,Division
+51,4,Steelers,Colts,Same Rank
+52,4,Commanders,Giants,Division
+53,4,Packers,Lions,Division
+54,4,Buccaneers,Rams,Same Rank
+55,4,Seahawks,Cowboys,Same Rank
+56,4,Dolphins,Saints,Extra Conference
+57,4,Bills,Falcons,Extra Conference
+58,4,Jets,Panthers,Extra Conference
+59,4,Patriots,49ers,Extra Conference
+60,4,Cardinals,Ravens,Extra Conference
+61,4,Titans,Eagles,Extra Conference
+62,4,Raiders,Bears,Extra Conference
+63,4,Broncos,Vikings,Extra Conference
+64,5,Dolphins,Patriots,Division
+65,5,Ravens,Bengals,Division
+66,5,Bills,Browns,Same Rank
+67,5,Falcons,Saints,Division
+68,5,Seahawks,Cardinals,Division
+69,5,Bears,Panthers,Same Rank
+70,5,49ers,Steelers,Extra Conference
+71,5,Eagles,Colts,Extra Conference
+72,5,Commanders,Jaguars,Extra Conference
+73,5,Texans,Giants,Extra Conference
+74,5,Titans,Cowboys,Extra Conference
+75,5,Lions,Chiefs,Extra Conference
+76,5,Packers,Chargers,Extra Conference
+77,5,Raiders,Buccaneers,Extra Conference
+78,6,Bills,Jets,Division
+79,6,Colts,Texans,Division
+80,6,Raiders,Chargers,Division
+81,6,Dolphins,Ravens,Same Rank
+82,6,Titans,Broncos,Same Rank
+83,6,Chiefs,Patriots,Same Rank
+84,6,Giants,Commanders,Division
+85,6,Buccaneers,Cowboys,Intra Conference
+86,6,Seahawks,Lions,Intra Conference
+87,6,Vikings,Falcons,Same Rank
+88,6,Panthers,Cardinals,Same Rank
+89,6,Rams,Browns,Extra Conference
+90,6,Bengals,49ers,Extra Conference
+91,6,Jaguars,Packers,Extra Conference
+92,7,Jaguars,Texans,Division
+93,7,Colts,Jets,Intra Conference
+94,7,Patriots,Steelers,Same Rank
+95,7,Bengals,Titans,Same Rank
+96,7,Raiders,Bills,Same Rank
+97,7,Cardinals,Rams,Division
+98,7,Panthers,Giants,Intra Conference
+99,7,Eagles,Saints,Intra Conference
+100,7,Packers,Seahawks,Intra Conference
+101,7,Buccaneers,Dolphins,Extra Conference
+102,7,49ers,Browns,Extra Conference
+103,7,Ravens,Cowboys,Extra Conference
+104,7,Chargers,Vikings,Extra Conference
+105,7,Bears,Broncos,Extra Conference
+106,8,Patriots,Bills,Division
+107,8,Colts,Titans,Division
+108,8,Ravens,Chargers,Intra Conference
+109,8,Browns,Chiefs,Intra Conference
+110,8,Jets,Bengals,Same Rank
+111,8,Eagles,Commanders,Division
+112,8,Packers,Vikings,Division
+113,8,Cowboys,Panthers,Intra Conference
+114,8,49ers,Bears,Intra Conference
+115,8,Saints,Seahawks,Same Rank
+116,8,Falcons,Dolphins,Extra Conference
+117,8,Rams,Steelers,Extra Conference
+118,8,Giants,Jaguars,Extra Conference
+119,8,Broncos,Lions,Extra Conference
+120,9,Jets,Bills,Division
+121,9,Browns,Steelers,Division
+122,9,Broncos,Raiders,Division
+123,9,Ravens,Jaguars,Same Rank
+124,9,Colts,Chiefs,Same Rank
+125,9,Chargers,Dolphins,Same Rank
+126,9,Lions,Bears,Division
+127,9,Rams,49ers,Division
+128,9,Cowboys,Saints,Intra Conference
+129,9,Commanders,Buccaneers,Intra Conference
+130,9,Cardinals,Vikings,Intra Conference
+131,9,Patriots,Falcons,Extra Conference
+132,9,Eagles,Texans,Extra Conference
+133,9,Giants,Titans,Extra Conference
+134,10,Dolphins,Jets,Division
+135,10,Steelers,Bengals,Division
+136,10,Chargers,Raiders,Division
+137,10,Jaguars,Bills,Intra Conference
+138,10,Panthers,Falcons,Division
+139,10,Buccaneers,Saints,Division
+140,10,Lions,Rams,Intra Conference
+141,10,49ers,Giants,Same Rank
+142,10,Cardinals,Eagles,Same Rank
+143,10,Browns,Seahawks,Extra Conference
+144,10,Texans,Commanders,Extra Conference
+145,10,Colts,Vikings,Extra Conference
+146,10,Chiefs,Bears,Extra Conference
+147,10,Packers,Broncos,Extra Conference
+148,11,Ravens,Browns,Division
+149,11,Bills,Texans,Intra Conference
+150,11,Jets,Titans,Intra Conference
+151,11,Commanders,Eagles,Division
+152,11,Lions,Packers,Division
+153,11,Bears,Seahawks,Intra Conference
+154,11,Patriots,Buccaneers,Extra Conference
+155,11,Steelers,Cardinals,Extra Conference
+156,11,Bengals,Rams,Extra Conference
+157,11,Cowboys,Colts,Extra Conference
+158,11,Vikings,Raiders,Extra Conference
+159,11,Chiefs,Falcons,Extra Conference
+160,11,Chargers,Saints,Extra Conference
+161,11,Broncos,Panthers,Extra Conference
+162,12,Patriots,Jets,Division
+163,12,Texans,Titans,Division
+164,12,Steelers,Chiefs,Intra Conference
+165,12,Ravens,Broncos,Intra Conference
+166,12,Raiders,Bengals,Intra Conference
+167,12,Giants,Cowboys,Division
+168,12,Bears,Vikings,Division
+169,12,Buccaneers,Falcons,Division
+170,12,Seahawks,49ers,Division
+171,12,Cardinals,Lions,Intra Conference
+172,12,Packers,Saints,Same Rank
+173,12,Rams,Commanders,Same Rank
+174,12,Dolphins,Panthers,Extra Conference
+175,12,Jaguars,Eagles,Extra Conference
+176,13,Dolphins,Bills,Division
+177,13,Browns,Ravens,Division
+178,13,Titans,Jaguars,Division
+179,13,Patriots,Colts,Intra Conference
+180,13,Texans,Jets,Intra Conference
+181,13,Broncos,Steelers,Intra Conference
+182,13,Chiefs,Bengals,Intra Conference
+183,13,Cowboys,Eagles,Division
+184,13,Vikings,Lions,Division
+185,13,Saints,Panthers,Division
+186,13,49ers,Cardinals,Division
+187,13,Rams,Seahawks,Division
+188,13,Giants,Buccaneers,Intra Conference
+189,13,Commanders,Falcons,Intra Conference
+190,13,Bears,Chargers,Extra Conference
+191,13,Raiders,Packers,Extra Conference
+192,14,Raiders,Broncos,Division
+193,14,Dolphins,Titans,Intra Conference
+194,14,Bills,Colts,Intra Conference
+195,14,Jets,Jaguars,Intra Conference
+196,14,Chargers,Steelers,Intra Conference
+197,14,Browns,Texans,Same Rank
+198,14,Eagles,Giants,Division
+199,14,Cowboys,Commanders,Division
+200,14,Bears,Packers,Division
+201,14,Falcons,Panthers,Division
+202,14,49ers,Rams,Division
+203,14,Lions,Buccaneers,Same Rank
+204,14,Saints,Patriots,Extra Conference
+205,14,Seahawks,Ravens,Extra Conference
+206,14,Cardinals,Bengals,Extra Conference
+207,14,Vikings,Chiefs,Extra Conference
+208,15,Jets,Patriots,Division
+209,15,Dolphins,Jaguars,Intra Conference
+210,15,Titans,Bills,Intra Conference
+211,15,Chiefs,Ravens,Intra Conference
+212,15,Chargers,Browns,Intra Conference
+213,15,Bengals,Broncos,Intra Conference
+214,15,Texans,Raiders,Same Rank
+215,15,Lions,Vikings,Division
+216,15,Saints,Buccaneers,Division
+217,15,Cardinals,Seahawks,Division
+218,15,Falcons,Cowboys,Intra Conference
+219,15,Eagles,Panthers,Intra Conference
+220,15,49ers,Packers,Intra Conference
+221,15,Rams,Bears,Intra Conference
+222,15,Steelers,Giants,Extra Conference
+223,15,Colts,Commanders,Extra Conference
+224,16,Bengals,Steelers,Division
+225,16,Chiefs,Broncos,Division
+226,16,Colts,Dolphins,Intra Conference
+227,16,Browns,Raiders,Intra Conference
+228,16,Jaguars,Chargers,Same Rank
+229,16,Eagles,Cowboys,Division
+230,16,Saints,Giants,Intra Conference
+231,16,Seahawks,Vikings,Intra Conference
+232,16,Rams,Packers,Intra Conference
+233,16,Bears,Cardinals,Intra Conference
+234,16,Panthers,Patriots,Extra Conference
+235,16,Bills,Buccaneers,Extra Conference
+236,16,Falcons,Jets,Extra Conference
+237,16,Ravens,49ers,Extra Conference
+238,16,Commanders,Titans,Extra Conference
+239,16,Texans,Lions,Extra Conference
+240,17,Bills,Dolphins,Division
+241,17,Bengals,Ravens,Division
+242,17,Titans,Colts,Division
+243,17,Chargers,Chiefs,Division
+244,17,Jaguars,Patriots,Intra Conference
+245,17,Steelers,Raiders,Intra Conference
+246,17,Broncos,Browns,Intra Conference
+247,17,Packers,Bears,Division
+248,17,Panthers,Saints,Division
+249,17,Cardinals,49ers,Division
+250,17,Seahawks,Rams,Division
+251,17,Falcons,Eagles,Intra Conference
+252,17,Giants,Vikings,Same Rank
+253,17,Commanders,Lions,Same Rank
+254,17,Buccaneers,Jets,Extra Conference
+255,17,Cowboys,Texans,Extra Conference
+256,18,Bills,Patriots,Division
+257,18,Jets,Dolphins,Division
+258,18,Ravens,Steelers,Division
+259,18,Bengals,Browns,Division
+260,18,Colts,Jaguars,Division
+261,18,Titans,Texans,Division
+262,18,Chiefs,Raiders,Division
+263,18,Broncos,Chargers,Division
+264,18,Giants,Eagles,Division
+265,18,Commanders,Cowboys,Division
+266,18,Vikings,Packers,Division
+267,18,Bears,Lions,Division
+268,18,Saints,Falcons,Division
+269,18,Buccaneers,Panthers,Division
+270,18,49ers,Seahawks,Division
+271,18,Rams,Cardinals,Division

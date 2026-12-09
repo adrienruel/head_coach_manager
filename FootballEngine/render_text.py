@@ -11,7 +11,14 @@ PLAY_NAMES = {"inside_left": "inside run left", "inside_center": "inside run in 
               "short": "short pass", "intermediate": "intermediate pass", "deep": "deep pass", "slant": "slant", "mesh": "mesh",
               "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "left counter",
               "counter_right": "right counter", "qb_sneak": "QB sneak", "screen": "screen", "hitch": "hitch", "out": "out", "flood": "flood",
-              "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot"}
+              "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot",
+              "speed_option_left": "speed option left", "speed_option_right": "speed option right", "counter_read_left": "counter read left",
+              "counter_read_right": "counter read right", "power_read_left": "power read left", "power_read_right": "power read right", "qb_draw": "QB draw",
+              "rpo_bubble_left": "RPO inside zone + bubble (gauche)", "rpo_bubble_right": "RPO inside zone + bubble (droite)",
+              "rpo_slant_left": "RPO inside zone + slant (gauche)", "rpo_slant_right": "RPO inside zone + slant (droite)",
+              "rpo_stick_left": "RPO inside zone + stick (gauche)", "rpo_stick_right": "RPO inside zone + stick (droite)"}
+FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9", "bear": "bear", "stack_46": "46", "tite": "tite", "okie": "okie",
+               "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
 FORMATION_NAMES = {"under_center": "under center", "shotgun": "shotgun", "pistol": "pistol", "split_back": "split backs", "heavy": "heavy", "trips": "trips",
                    "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "offset I",
@@ -87,7 +94,7 @@ def describe(ev) -> str:
     tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
     dtags = [x for x in (d.get("tags") or []) if x]
     form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
-    setup = f"({pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}" \
+    setup = f"({pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {FRONT_NAMES.get(d.get('front'), '') + ' ' if FRONT_NAMES.get(d.get('front')) else ''}{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}" \
             + (f", defense tags {'/'.join(dtags)}" if dtags else "") + ")"
     flags = ev.flags
     extra = []
@@ -99,6 +106,10 @@ def describe(ev) -> str:
         extra.append("explosive play")
     if "dpi" in flags:
         extra.append("penalty on receiver")
+    if "rpo_throw" in flags or "rpo_give" in flags:
+        extra.append(("QB throws quick pass" if "rpo_throw" in flags else "QB hands off") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
+    if "option_keep" in flags or "option_give" in flags:
+        extra.append(("QB keeps" if "option_keep" in flags else "QB hands") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
     tail = f" ({', '.join(extra)})" if extra else ""
     if t == "run":
         who = _name(ev, "carrier") if ev.result != "scramble" else _name(ev, "qb")
