@@ -96,6 +96,7 @@ class T2:
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.2
     FORCE_MIN, SAFE_AWAY = -2.2, 0.30          # fin de progression sans pression : sous -2,2 yards de fenêtre, ballon jeté dehors (selon l'awareness)
+    OPTION_SCALE = 3.0                       # le moteur 2D réagit moins aux points de contexte : la lecture de l'option pèse plus
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
     CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -28.6, "hitch": -7.6,
@@ -108,10 +109,10 @@ class T2:
                                      "pa_dig": 2.1}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
-                                 "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": 7.6, "read_option_right": 10.0,
+                                 "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": -2.0, "read_option_right": -0.4,
                                  # deuxième série (décembre 2026), 700 courses par jeu
                                  "dive": -3.5, "trap_left": 0.4, "trap_right": -1.2, "iso_left": -2.1, "iso_right": 1.0, "stretch_left": 5.9,
-                                 "stretch_right": 8.2, "buck_left": 8.2, "buck_right": 9.8, "triple_option_left": 9.8, "triple_option_right": 9.0,
+                                 "stretch_right": 8.2, "buck_left": 8.2, "buck_right": 9.8, "triple_option_left": 1.2, "triple_option_right": 6.6,
                                  "qb_power_left": -1.2, "qb_power_right": -0.4}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
@@ -526,7 +527,11 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
            + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
            - defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
     ctx += T2.RUN_ADJ.get(play.id, 0.0)
-    style = play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if play.carrier == "QB" else "base")
+    option = R.option_decision(off, dfn, def_tags[0] if def_tags else None, blitz is not None and bool(blitz.extra_rushers), rng) if play.option else None
+    if option is not None:                                   # le QB lit l'ailier : il garde (style « sneak » : le QB porte) ou il donne (le back porte)
+        ctx += T2.OPTION_SCALE * (R.Tuning.OPTION_RIGHT if option["correct"] else R.Tuning.OPTION_WRONG)
+    keeps = option["keep"] if option is not None else play.carrier == "QB"
+    style = play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if keeps else "base")
     tag1 = def_tags[0] if def_tags else None
     react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
     if style == "draw":
@@ -594,7 +599,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             width = 0.8
     lane = aim_y
     next_lane_t = t_hand
-    vision = runner_p["vision"] if play.carrier != "QB" else 60.0
+    vision = runner_p["vision"] if runner_p is not off.qb else 60.0
     tackler, how = None, "timeout"
     # --- avant que le porteur ne passe la ligne
     while w.t < 3.5:
@@ -669,8 +674,13 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     lost = how != "touchdown" and rng.random() < R.Tuning.FUMBLE_RATE * (1 + (80 - runner_p["carrying"]) / 200)
     duels = sorted(_summarize_duels(w, "run"), key=lambda x: -x["edge"])
     duels = [duels[0], duels[-1]] if len(duels) >= 2 else (duels * 2 if duels else [{"offense": None, "defense": None, "edge": 0.0}] * 2)
-    res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags,
-                      {"engine": "2d", "edge": round(ctx, 2), "duels": duels, "end": how, "lane": round(lane - ball_y, 1)})
+    meta = {"engine": "2d", "edge": round(ctx, 2), "duels": duels, "end": how, "lane": round(lane - ball_y, 1)}
+    if option is not None:
+        flags.append("option_keep" if option["keep"] else "option_give")
+        if not option["correct"]:
+            flags.append("bad_read")
+        meta["option"] = option
+    res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta)
     res.trace = w.rec.export()
     res.end_y = c.y
     return res

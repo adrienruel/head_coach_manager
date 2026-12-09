@@ -189,6 +189,9 @@ def view(save):
             item["info"] = {"Profondeur": {"short": "Courte", "intermediate": "Intermédiaire", "deep": "Longue"}[c.depth],
                             "Première cible": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
+        forms = SCH.play_formations(pid)
+        if forms:
+            item["info"]["Formations"] = ", ".join(FORMATIONS[f]["label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1]))
         plays.append(item)
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": formations()}

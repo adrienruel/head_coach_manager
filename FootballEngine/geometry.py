@@ -158,6 +158,25 @@ def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Sl
 DL_Y = {1: (0.0,), 2: (-1.5, 1.5), 3: (-4.0, 0.0, 4.0), 4: (-5.6, -1.2, 1.2, 5.6), 5: (-6.5, -3.0, 0.0, 3.0, 6.5)}
 DL_LABELS = {3: ("LE", "NT", "RE"), 4: ("LE", "DT", "DT2", "RE")}         # LE en face de la droite de l'attaque
 LB_Y = {1: (0.0,), 2: (-2.8, 2.8), 3: (-4.5, 0.0, 4.5), 4: (-7.0, -2.6, 2.6, 7.0)}
+# fronts défensifs : décalage en y de la ligne (dl_y) et des linebackers (lb_y) selon le nombre de joueurs, profondeur des linebackers (lb_dx)
+FRONT_GEOM = {
+    "over": {"dl_y": {4: (-6.4, -2.4, 0.4, 4.4), 3: (-4.0, 0.0, 4.0)}, "lb_y": {3: (-5.5, -1.0, 3.5)}},
+    "under": {"dl_y": {4: (-4.4, -0.4, 2.4, 6.4), 3: (-4.0, 0.0, 4.0)}, "lb_y": {3: (-3.5, 1.0, 5.5)}},
+    "wide_9": {"dl_y": {4: (-8.0, -1.6, 1.6, 8.0)}, "lb_y": {3: (-5.0, 0.0, 5.0), 2: (-3.4, 3.4), 1: (0.0,)}, "lb_dx": 0.5},
+    "bear": {"dl_y": {4: (-4.2, -0.8, 0.8, 4.2)}, "lb_y": {3: (-4.0, 0.0, 4.0)}, "lb_dx": -1.5, "dl_dx": 0.0},
+    "stack_46": {"dl_y": {4: (-5.0, -1.0, 1.0, 5.0)}, "lb_y": {3: (-3.0, 0.0, 3.0)}, "lb_dx": -2.0},
+    "tite": {"dl_y": {3: (-3.0, 0.0, 3.0)}, "lb_y": {4: (-6.0, -2.2, 2.2, 6.0)}, "lb_dx": -0.5},
+    "okie": {"dl_y": {3: (-5.0, 0.0, 5.0)}, "lb_y": {4: (-7.4, -3.0, 3.0, 7.4)}},
+    "odd_stack": {"dl_y": {3: (-4.4, 0.0, 4.4)}, "lb_y": {4: (-6.5, -2.0, 2.0, 6.5)}, "lb_dx": 1.5},
+    "double_edge": {"dl_y": {4: (-7.2, -1.0, 1.0, 7.2), 3: (-6.0, 0.0, 6.0)}, "lb_y": {3: (-3.5, 0.0, 3.5), 2: (-2.0, 2.0), 1: (0.0,), 4: (-5.0, -1.8, 1.8, 5.0)}},
+    "quarter_fill": {"dl_y": {4: (-5.8, -1.4, 1.4, 5.8)}, "lb_y": {2: (-3.4, 2.0), 1: (-2.5,)}, "lb_dx": 0.5},
+}
+
+
+def front_ys(front, key: str, n: int, default):
+    return FRONT_GEOM.get(front, {}).get(key, {}).get(n, default)
+
+
 LB_LABELS = {1: ("MLB",), 2: ("WLB", "MLB"), 3: ("SLB", "MLB", "WLB"), 4: ("ROLB", "RILB", "LILB", "LOLB")}
 TWO_HIGH = ("cover_2", "cover_4", "cover_6", "two_man")
 
@@ -186,14 +205,15 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
     out: List[Slot] = []
     n = len(dfn.dl)
     for i, p in enumerate(dfn.dl):
-        ys = DL_Y.get(n, DL_Y[4])
+        ys = front_ys(getattr(dfn, "front", None), "dl_y", n, DL_Y.get(n, DL_Y[4]))
         lab = DL_LABELS.get(n, tuple(f"DL{k}" for k in range(n)))[i] if i < len(DL_LABELS.get(n, ())) else f"DL{i}"
         out.append(Slot(p, lab, "DL", los + 1.0, ball_y + ys[min(i, len(ys) - 1)], 0))
     nl = len(dfn.lb)
     for i, p in enumerate(dfn.lb):
-        ys = LB_Y.get(nl, LB_Y[3])
+        ys = front_ys(getattr(dfn, "front", None), "lb_y", nl, LB_Y.get(nl, LB_Y[3]))
         edge = nl == 4 and i in (0, 3)
-        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", los + (2.0 if edge else 4.5), ball_y + ys[min(i, len(ys) - 1)], 0))
+        dx = FRONT_GEOM.get(getattr(dfn, "front", None), {}).get("lb_dx", 0.0)
+        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", max(los + 1.5, los + (2.0 if edge else 4.5) + dx), ball_y + ys[min(i, len(ys) - 1)], 0))
     recv = _receivers(off_slots)
     wrs = [s for s in recv if s.group == "WR"]
     two_high = coverage in TWO_HIGH

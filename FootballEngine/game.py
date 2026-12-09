@@ -17,7 +17,7 @@ from FootballEngine import returns2d as RT
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine.events import PlayEvent, Situation
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS
 from FootballEngine.roster import Player, TeamSheet
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
@@ -305,6 +305,7 @@ class Game:
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
+        dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         for viewer in self.tend.values():
             viewer.record_off(off_t.name, s.bucket(), call.kind)
@@ -313,7 +314,8 @@ class Game:
         before = self.situation()
         ev = PlayEvent(len(self.events) + 1, call.kind, before,
                        offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
-                       defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press})
+                       defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press,
+                                     "front": dcall.front or "base"})
         if audible:
             ev.offense_call["audible"] = audible
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
@@ -496,7 +498,7 @@ class Game:
     def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t):
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap)
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
-        pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap)
+        pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
         if self.engine == "2d" and P2D.supports("run", play.id):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
@@ -528,6 +530,7 @@ class Game:
         pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family)
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
+        pp += DEF_FRONTS[dcall.front or "base"].rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.012 * (qb_coach.teaching - 70.0) / 10.0 if qb_coach else 0.0
         if self.engine == "2d" and P2D.supports("pass", concept.id):

@@ -48,6 +48,7 @@ class RunPlay:
     style: str = ""      # « power » : le guard du côté faible tire sans leurre ; vide : déduit de l'identifiant (draw, counter, sneak)
     trick: bool = False  # jeu « truqué » : privilégié par les coachs qui aiment les trick plays (philosophie trick_plays)
     min_rb: int = 0      # nombre de running backs / fullbacks demandé (iso : un fullback de tête)
+    option: bool = False  # le QB lit un défenseur et décide en cours de jeu : garder le ballon ou le donner (resolve.option_decision)
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
@@ -65,8 +66,8 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
     RunPlay("toss_left", "Toss sweep gauche", "outside", "left", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
     RunPlay("toss_right", "Toss sweep droite", "outside", "right", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
     # Option / RPO : le quarterback lit l'ailier défensif et garde le ballon (résultat selon sa vitesse et son agilité, pas sa force)
-    RunPlay("read_option_left", "Read option gauche (QB garde)", "outside", "left", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0),
-    RunPlay("read_option_right", "Read option droite (QB garde)", "outside", "right", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0),
+    RunPlay("read_option_left", "Read option gauche (le QB lit)", "outside", "left", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0, option=True),
+    RunPlay("read_option_right", "Read option droite (le QB lit)", "outside", "right", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0, option=True),
     # trick play : reverse, un receveur reprend le ballon à contre-courant (la défense qui court vers l'autre côté est piégée)
     RunPlay("reverse", "Reverse", "outside", "right", {"blitz": 2.0, "3-4": 0.5}, "WR", 0, 0.3, "", True),
     # --- course intérieure : dive rapide, trap (le guard piège le tackle qui pénètre), iso (le fullback ouvre dans le trou)
@@ -80,8 +81,8 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
     RunPlay("stretch_right", "Stretch droite", "outside", "right", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
     RunPlay("buck_left", "Buck sweep gauche", "outside", "left", {"4-3": 0.8, "3-4": -0.5, "nickel": 0.5, "blitz": -1.0}, bonus=0.5, style="power"),
     RunPlay("buck_right", "Buck sweep droite", "outside", "right", {"4-3": 0.8, "3-4": -0.5, "nickel": 0.5, "blitz": -1.0}, bonus=0.5, style="power"),
-    RunPlay("triple_option_left", "Triple option gauche (pitch)", "outside", "left", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=1.0),
-    RunPlay("triple_option_right", "Triple option droite (pitch)", "outside", "right", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=1.0),
+    RunPlay("triple_option_left", "Triple option gauche (pitch)", "outside", "left", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=4.2, option=True),
+    RunPlay("triple_option_right", "Triple option droite (pitch)", "outside", "right", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=4.2, option=True),
     # --- le quarterback garde : QB power (dans le trou, courses de lecture), le résultat vient de sa vitesse / agilité
     RunPlay("qb_power_left", "QB power gauche", "inside", "left", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
     RunPlay("qb_power_right", "QB power droite", "inside", "right", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
@@ -325,6 +326,37 @@ DEFENSE_TAGS2 = {"run": ("inside", "outside"), "pass": DEPTHS}
 OFFENSE_SPECIFIC_BONUS, OFFENSE_SPECIFIC_SAME_FAMILY, OFFENSE_SPECIFIC_MALUS = 6.0, 1.0, 3.0
 OFFENSE_TAGS = ("man_beater", "zone_beater", "cover_1_beater", "cover_2_beater", "cover_3_beater", "cover_4_beater", "blitz_beater")
 # blitz_beater : protection renforcée (RB / TE restent bloquer) -> moins de pression, surtout face au blitz, mais seulement 2 lectures
+# ----------------------------------------------------------------------------- fronts défensifs (alignement de la ligne et des linebackers)
+@dataclass(frozen=True)
+class DefFront:
+    id: str
+    name: str
+    personnel: Tuple[str, ...]       # packages défensifs qui peuvent s'aligner ainsi
+    run: float = 0.0                 # points en faveur de la défense contre la course
+    rush: float = 0.0                # points en faveur de la défense sur le passer rush (pression sur le QB)
+    note: str = ""
+
+
+DEF_FRONTS: Dict[str, DefFront] = {f.id: f for f in (
+    DefFront("base", "Front de base", ("4-3", "3-4", "nickel", "dime"), 0.0, 0.0, "alignement standard du package"),
+    DefFront("over", "Over", ("4-3", "nickel"), 0.8, 0.0, "la ligne glisse vers le côté fort (TE) : plus solide contre la course vers ce côté"),
+    DefFront("under", "Under", ("4-3", "nickel"), 0.8, 0.3, "la ligne glisse vers le côté faible, le SAM se colle au TE : bouche les trous intérieurs"),
+    DefFront("wide_9", "Wide 9", ("4-3", "nickel", "dime"), -1.5, 1.6, "les ends très larges : rush de passe d'élite mais la course intérieure passe"),
+    DefFront("bear", "Bear", ("4-3",), 2.5, -1.0, "trois défenseurs tête à tête sur les OL du milieu : mur contre la course, peu de pression"),
+    DefFront("stack_46", "46", ("4-3",), 1.4, 0.9, "safety dans la boîte, huit hommes près de la ligne : très agressif, derrière la couverture est fragile"),
+    DefFront("tite", "Tite", ("3-4",), 1.5, -0.5, "ligne resserrée, deux ends en 3-tech : solide contre la course"),
+    DefFront("okie", "Okie", ("3-4",), 0.4, 0.5, "ligne classique à trois, linebackers qui bougent avant le snap"),
+    DefFront("odd_stack", "Odd stack", ("3-4",), 0.9, 0.2, "linebackers cachés derrière la ligne : cache le blitz et la couverture"),
+    DefFront("double_edge", "Double edge", ("nickel", "dime", "4-3"), -0.4, 0.9, "deux rushers aux extrémités, deux interieurs au centre : rush de passe"),
+    DefFront("quarter_fill", "Quarters fill", ("nickel", "dime"), -0.6, 0.0, "linebacker du côté fort remplacé par un défensif : léger en course, plus de couverture"),
+)}
+
+
+def front_allowed(front: str, personnel: str) -> bool:
+    f = DEF_FRONTS.get(front)
+    return f is not None and personnel in f.personnel
+
+
 BLITZ_PROTECT_BONUS, BLITZ_PROTECT_VS_BLITZ = 7.0, 5.0
 BLITZ_PROTECT_OPENNESS_COST = 2.0
 

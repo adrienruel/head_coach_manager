@@ -12,6 +12,8 @@ PLAY_NAMES = {"inside_left": "inside run à gauche", "inside_center": "inside ru
               "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "counter à gauche",
               "counter_right": "counter à droite", "qb_sneak": "QB sneak", "screen": "écran", "hitch": "hitch", "out": "out", "flood": "flood",
               "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot"}
+FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9", "bear": "bear", "stack_46": "46", "tite": "tite", "okie": "okie",
+               "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
 FORMATION_NAMES = {"under_center": "sous le centre", "shotgun": "shotgun", "pistol": "pistol", "split_back": "split backs", "heavy": "heavy", "trips": "trips",
                    "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "offset I",
@@ -87,7 +89,7 @@ def describe(ev) -> str:
     tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
     dtags = [x for x in (d.get("tags") or []) if x]
     form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
-    setup = f"({pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}" \
+    setup = f"({pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {FRONT_NAMES.get(d.get('front'), '') + ' ' if FRONT_NAMES.get(d.get('front')) else ''}{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}" \
             + (f", tags défense {'/'.join(dtags)}" if dtags else "") + ")"
     flags = ev.flags
     extra = []
@@ -99,6 +101,8 @@ def describe(ev) -> str:
         extra.append("jeu explosif")
     if "dpi" in flags:
         extra.append("faute sur le receveur")
+    if "option_keep" in flags or "option_give" in flags:
+        extra.append(("le QB garde" if "option_keep" in flags else "le QB donne") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
     tail = f" ({', '.join(extra)})" if extra else ""
     if t == "run":
         who = _name(ev, "carrier") if ev.result != "scramble" else _name(ev, "qb")

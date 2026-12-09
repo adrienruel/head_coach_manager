@@ -118,6 +118,54 @@ PLAY_HOME = {                                                  # personnel et fo
 }
 
 
+# formations possibles d'un jeu (poids) : un jeu ne se joue pas toujours du même alignement, sinon l'attaque est lisible. L'IA tire dans cette table
+# (formations légales avec le personnel appelé, pondérées par le goût du playbook) ; la formation « de référence » PLAY_HOME sert au schéma.
+PLAY_FORMATIONS = {
+    "power_left": {"under_center": 3, "offset_i": 2.5, "heavy": 2, "ace": 1.5, "off_balanced": 1.5, "wing": 1, "pistol": 1},
+    "toss_left": {"split_back": 3, "wing": 2, "offset_i": 1, "under_center": 1, "pistol": 1, "off_balanced": 1, "shotgun": 1},
+    "read_option_left": {"pistol": 3, "shotgun": 3, "trey": 1.5, "doubles": 1, "off_balanced": 0.7},
+    "reverse": {"split_back": 2, "trey": 2, "shotgun": 1.5, "pistol": 1.5, "wing": 1},
+    "dive": {"split_back": 2, "under_center": 2, "offset_i": 1.5, "pistol": 1.5, "shotgun": 1, "ace": 1, "heavy": 1},
+    "trap_left": {"under_center": 3, "heavy": 1.5, "ace": 1.5, "offset_i": 1.5, "off_balanced": 1.2, "wing": 1, "split_back": 1},
+    "iso_left": {"offset_i": 3, "under_center": 2, "split_back": 1.5, "heavy": 1.5, "wing": 1, "pistol": 1},
+    "stretch_left": {"wing": 2, "under_center": 2, "pistol": 2, "split_back": 1.5, "off_balanced": 1, "trey": 1, "shotgun": 1, "ace": 1},
+    "buck_left": {"wing": 3, "offset_i": 1.5, "under_center": 1.5, "off_balanced": 1.5, "split_back": 1.5, "ace": 1},
+    "triple_option_left": {"pistol": 3, "shotgun": 1.5, "split_back": 1.2, "offset_i": 1, "under_center": 1},
+    "qb_power_left": {"pistol": 2.5, "shotgun": 2, "trey": 1.5, "off_balanced": 1.5, "under_center": 1, "heavy": 1},
+    "jet_sweep_left": {"trey": 3, "shotgun": 2, "pistol": 2, "doubles": 1.5, "split_back": 1},
+    "stick": {"trips": 3, "trey": 2, "shotgun": 2, "doubles": 1.5, "bunch": 1, "under_center": 1, "pistol": 1},
+    "smash": {"trips": 2.5, "shotgun": 2, "doubles": 2, "trey": 2, "pistol": 1, "bunch": 1},
+    "drive": {"bunch": 2.5, "shotgun": 2, "trey": 2, "under_center": 1.5, "doubles": 1.5, "ace": 1, "trips": 1},
+    "y_cross": {"under_center": 2, "ace": 2, "shotgun": 2, "off_balanced": 1.5, "trey": 1.5, "split_back": 1, "doubles": 1, "pistol": 1},
+    "comeback": {"shotgun": 3, "doubles": 2, "trips": 1.5, "pistol": 1.5, "trey": 1, "empty": 1, "under_center": 1},
+    "double_move": {"shotgun": 3, "doubles": 2, "trips": 1.5, "empty": 1.5, "pistol": 1, "trey": 1},
+    "pa_leak": {"heavy": 2, "ace": 2.5, "under_center": 2, "wing": 1.5, "split_back": 1.5, "offset_i": 1.5, "off_balanced": 1},
+    "flea_flicker": {"split_back": 2.5, "offset_i": 1.5, "under_center": 2, "ace": 1, "wing": 1, "heavy": 1},
+    "spacing": {"trips": 2, "doubles": 2, "shotgun": 2, "trey": 1.5, "bunch": 1.5, "empty": 1.5, "pistol": 1},
+    "shallow": {"shotgun": 3, "doubles": 2, "trey": 1.5, "trips": 1, "empty": 1, "under_center": 1, "pistol": 1},
+    "bubble_screen": {"doubles": 3, "trips": 2, "shotgun": 2, "trey": 1.5, "bunch": 1, "empty": 1},
+    "swing": {"trey": 2, "shotgun": 2, "doubles": 1.5, "pistol": 1.5, "split_back": 1.5, "under_center": 1, "empty": 1},
+    "choice": {"trey": 2.5, "doubles": 2, "shotgun": 2, "trips": 1.5, "empty": 1, "bunch": 1},
+    "levels": {"ace": 2, "shotgun": 2, "trey": 2, "under_center": 1.5, "off_balanced": 1.5, "doubles": 1.5, "bunch": 1},
+    "dagger": {"trey": 2, "shotgun": 2, "ace": 1.5, "doubles": 1.5, "under_center": 1.5, "trips": 1},
+    "angle": {"offset_i": 2, "split_back": 2, "shotgun": 2, "trey": 1.5, "pistol": 1.5, "under_center": 1},
+    "mills": {"off_balanced": 2, "ace": 1.5, "under_center": 2, "shotgun": 2, "trey": 1.5, "split_back": 1, "doubles": 1},
+    "wheel": {"split_back": 2.5, "shotgun": 2, "offset_i": 1.5, "trey": 1.5, "pistol": 1.5, "under_center": 1},
+    "fade": {"empty": 2.5, "trips": 2, "doubles": 2, "shotgun": 2, "bunch": 1.5, "trey": 1, "ace": 1},
+    "deep_out": {"ace": 2, "under_center": 2, "shotgun": 2, "doubles": 1.5, "trey": 1.5, "off_balanced": 1},
+    "pa_cross": {"ace": 2.5, "under_center": 2.5, "wing": 1.5, "offset_i": 1.5, "split_back": 1.5, "heavy": 1, "off_balanced": 1},
+    "pa_dig": {"wing": 2.5, "under_center": 2.5, "ace": 1.5, "offset_i": 1.5, "split_back": 1.5, "heavy": 1, "pistol": 1},
+}
+for _base, _side in (("power", "right"), ("toss", "right"), ("read_option", "right"), ("trap", "right"), ("iso", "right"), ("stretch", "right"),
+                     ("buck", "right"), ("triple_option", "right"), ("qb_power", "right"), ("jet_sweep", "right")):
+    PLAY_FORMATIONS[f"{_base}_{_side}"] = PLAY_FORMATIONS[f"{_base}_left"]
+
+
+def play_formations(play_id: str) -> dict:
+    """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
+    return PLAY_FORMATIONS.get(play_id, {})
+
+
 # jeux de spécialité : un playbook qui ne les liste pas ne les appelle que rarement (les autres jeux valent 1,0 par défaut)
 SPECIALTY = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker", "power_left", "power_right", "toss_left",
              "toss_right", "read_option_left", "read_option_right", "reverse",
@@ -141,20 +189,52 @@ def philosophy_weight(coach, play_id) -> float:
 
 DEFENSE_SCHEMES = {
     "4-3 Under": {"coverage": {"cover_3": 1.5, "cover_1": 1.2}, "blitz": 0.9, "press": 0.15, "personnel": {"4-3": 1.5, "nickel": 0.9},
-                  "signature": ["cover_3"]},
+                  "signature": ["cover_3"],
+                  "fronts": {"under": 2.2, "over": 1.4, "base": 1.0, "bear": 0.7}},
     "3-4 Base": {"coverage": {"cover_3": 1.3, "cover_1": 1.3, "cover_6": 1.2}, "blitz": 1.3, "press": 0.2, "personnel": {"3-4": 2.5, "4-3": 0.2},
-                 "signature": ["cover_1", "cover_3"]},
+                 "signature": ["cover_1", "cover_3"], "fronts": {"okie": 2.0, "odd_stack": 1.8, "tite": 1.4, "base": 0.8}},
     "Tampa 2": {"coverage": {"cover_2": 3.2, "cover_3": 0.8, "cover_4": 0.4, "cover_1": 0.3, "man": 0.2, "cover_6": 0.4, "two_man": 0.3}, "blitz": 0.5, "press": 0.0,
-                "personnel": {"4-3": 1.4}, "signature": ["cover_2"]},
+                "personnel": {"4-3": 1.4}, "signature": ["cover_2"], "fronts": {"wide_9": 2.2, "base": 1.6, "over": 1.2, "bear": 0.4, "stack_46": 0.3}},
     "Cover 3 (Seattle)": {"coverage": {"cover_3": 3.0, "cover_1": 0.9, "cover_2": 0.5, "cover_4": 0.7, "man": 0.3, "cover_6": 0.4, "two_man": 0.3}, "blitz": 0.7, "press": 0.3,
-                          "personnel": {"4-3": 1.3, "nickel": 1.1}, "signature": ["cover_3"]},
+                          "personnel": {"4-3": 1.3, "nickel": 1.1}, "signature": ["cover_3"],
+                          "fronts": {"under": 2.4, "over": 1.6, "wide_9": 1.0, "bear": 0.6, "stack_46": 0.4, "base": 0.9}},
     "Fangio (Cover 6)": {"coverage": {"cover_6": 3.0, "cover_4": 1.6, "cover_2": 0.8, "cover_3": 0.5, "cover_1": 0.5, "man": 0.3, "two_man": 0.4}, "blitz": 0.9, "press": 0.05,
-                         "personnel": {"nickel": 1.5, "dime": 1.4}, "signature": ["cover_6", "cover_4"]},
+                         "personnel": {"nickel": 1.5, "dime": 1.4}, "signature": ["cover_6", "cover_4"],
+                         "fronts": {"double_edge": 2.0, "quarter_fill": 1.8, "wide_9": 1.4, "odd_stack": 1.3, "bear": 0.2, "stack_46": 0.3}},
     "Press Man": {"coverage": {"cover_1": 2.8, "two_man": 1.8, "man": 1.6, "cover_3": 0.4, "cover_2": 0.2, "cover_4": 0.3, "cover_6": 0.25}, "blitz": 1.3, "press": 0.75,
-                  "personnel": {"nickel": 1.2}, "signature": ["cover_1", "two_man"]},
+                  "personnel": {"nickel": 1.2}, "signature": ["cover_1", "two_man"],
+                  "fronts": {"bear": 1.6, "stack_46": 1.5, "double_edge": 1.4, "base": 1.0}},
     "46 Pressure": {"coverage": {"man": 2.0, "cover_1": 2.0, "two_man": 1.0, "cover_3": 0.5, "cover_4": 0.2, "cover_6": 0.2, "cover_2": 0.2}, "blitz": 2.4, "press": 0.45,
-                    "personnel": {"4-3": 1.5, "3-4": 1.2}, "signature": ["man", "cover_1"]},
+                    "personnel": {"4-3": 1.5, "3-4": 1.2}, "signature": ["man", "cover_1"],
+                    "fronts": {"stack_46": 3.5, "bear": 2.4, "double_edge": 1.2, "base": 0.5, "wide_9": 0.4}},
 }
+
+
+# fronts possibles d'une couverture (poids) et d'un blitz (multiplicateurs) : une même couverture sort de plusieurs alignements de ligne.
+COVERAGE_FRONTS = {
+    "cover_1": {"base": 3, "over": 1.5, "under": 1.5, "bear": 1.2, "stack_46": 1.4, "wide_9": 0.8, "tite": 1.5, "okie": 1.3, "odd_stack": 1.2, "double_edge": 1.0},
+    "cover_2": {"base": 3, "over": 2, "under": 2, "wide_9": 1.8, "double_edge": 1.2, "okie": 1.5, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
+    "cover_3": {"base": 3, "over": 2, "under": 2.2, "wide_9": 1.0, "bear": 0.8, "tite": 1.6, "okie": 1.5, "odd_stack": 1.2, "double_edge": 0.9, "quarter_fill": 0.6},
+    "cover_4": {"base": 3, "over": 1.5, "under": 1.5, "wide_9": 1.0, "okie": 1.0, "odd_stack": 1.4, "double_edge": 1.4, "quarter_fill": 1.5},
+    "man": {"base": 2, "stack_46": 2.5, "bear": 1.5, "double_edge": 1.5, "under": 1.2, "okie": 1.0, "odd_stack": 1.5, "wide_9": 1.0},
+    "cover_6": {"base": 3, "over": 1.6, "under": 1.6, "wide_9": 1.0, "odd_stack": 1.4, "okie": 1.2, "double_edge": 1.2, "quarter_fill": 1.2},
+    "two_man": {"base": 3, "over": 1.4, "under": 1.4, "wide_9": 1.4, "double_edge": 1.4, "okie": 1.2, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
+}
+BLITZ_FRONTS = {
+    "none": {},
+    "lb": {"stack_46": 2.0, "odd_stack": 1.8, "bear": 1.4, "base": 0.8, "wide_9": 0.6, "quarter_fill": 0.4},
+    "db": {"quarter_fill": 2.5, "double_edge": 1.5, "wide_9": 1.2, "bear": 0.5, "tite": 0.6},
+    "zone": {"odd_stack": 1.8, "okie": 1.6, "double_edge": 1.4, "stack_46": 1.2},
+    "all_out": {"stack_46": 2.5, "bear": 1.5, "base": 0.5, "wide_9": 0.5},
+}
+
+
+def coverage_fronts(coverage: str) -> dict:
+    return COVERAGE_FRONTS.get(coverage, {"base": 1.0})
+
+
+def blitz_fronts(blitz: str) -> dict:
+    return BLITZ_FRONTS.get(blitz or "none", {})
 
 
 def offense_scheme(name):

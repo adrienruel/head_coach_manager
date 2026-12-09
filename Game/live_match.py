@@ -38,7 +38,7 @@ class LiveController:
         if ans is None:
             return None
         tags = ans.get("tags") or [None, None]
-        return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")))
+        return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None)
 
     def presnap(self, s, call, look, game):
         """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
@@ -187,8 +187,8 @@ class LiveMatch:
         if kind == "defense":
             c = payload.get("call") or {}
             call = {"personnel": c.get("personnel"), "coverage": c.get("coverage"), "blitz": c.get("blitz") or "none",
-                    "tags": [(c.get("tags") or [None, None])[0] or None, (c.get("tags") or [None, None, None])[1] or None], "press": bool(c.get("press"))}
-            validate_def_call(DefCall(call["personnel"], call["coverage"], call["blitz"], tuple(call["tags"]), call["press"]))
+                    "tags": [(c.get("tags") or [None, None])[0] or None, (c.get("tags") or [None, None, None])[1] or None], "press": bool(c.get("press")), "front": c.get("front") or None}
+            validate_def_call(DefCall(call["personnel"], call["coverage"], call["blitz"], tuple(call["tags"]), call["press"], front=call["front"]))
             return call
         if kind == "presnap":
             if payload.get("keep"):

@@ -406,3 +406,13 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 5. Représentation 3D.
 
 **Principe directeur : construire d'abord un bon jeu de football, puis un beau jeu de football.**
+--- Décision du QB sur les options, formations multiples, fronts défensifs ---
+- Read option / triple option (RunPlay.option) : resolve.option_decision. Le QB lit le défenseur de l'edge ; qualité de lecture = 50 % awareness + 50 % carrying.
+  Bonne lecture : +Tuning.OPTION_RIGHT, mauvaise : Tuning.OPTION_WRONG. Il garde (carrier = QB) ou donne (carrier = RB), flags option_keep / option_give / bad_read.
+  2D : T2.OPTION_SCALE amplifie l'effet (le 2D est moins sensible aux points de contexte) ; RUN_ADJ recalibrés après la décision.
+- Formations multiples par jeu (attaque) : schemes.PLAY_FORMATIONS (jeu -> {formation: poids}). ai._play_formation tire dans la table (formations légales
+  avec le personnel, pondérées par le goût du playbook), 75 % du temps ; sinon la formation choisie d'après la situation. PLAY_HOME reste la formation du diagramme.
+- Fronts défensifs : playbook.DEF_FRONTS (base, over, under, wide_9, bear, stack_46, tite, okie, odd_stack, double_edge, quarter_fill), chacun avec un package autorisé,
+  un bonus course (run) et un bonus de pression (rush). schemes.COVERAGE_FRONTS / BLITZ_FRONTS / DEFENSE_SCHEMES[..]["fronts"] pondèrent le choix de l'IA
+  (DefCall.front). geometry.FRONT_GEOM décale la ligne et les linebackers (DefUnit.front lu par defense_alignment) : les deux moteurs en profitent.
+  Tests : Tests/test_defense_fronts.py, Tests/test_playbook_formations.py (OptionRead, SeveralFormationsPerPlay).
