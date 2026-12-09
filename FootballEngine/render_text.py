@@ -13,7 +13,8 @@ PLAY_NAMES = {"inside_left": "inside run à gauche", "inside_center": "inside ru
               "counter_right": "counter à droite", "qb_sneak": "QB sneak", "screen": "écran", "hitch": "hitch", "out": "out", "flood": "flood",
               "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
-FORMATION_NAMES = {"under_center": "sous le centre", "shotgun": "shotgun", "pistol": "pistol"}
+FORMATION_NAMES = {"under_center": "sous le centre", "shotgun": "shotgun", "pistol": "pistol", "split_back": "split backs", "heavy": "heavy", "trips": "trips",
+                   "bunch": "bunch"}
 BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz"}
 
 

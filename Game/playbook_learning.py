@@ -14,6 +14,7 @@ Fichiers : Players/playbook_mastery.csv (player_id, play, mastery, team) ; Teams
 Une maîtrise progresse vers 100 : m += (100 - m) x taux.
 """
 import json
+import math
 import os
 from collections import Counter, defaultdict
 
@@ -33,12 +34,13 @@ SNAP_RATE = 0.006                             # taux d'un snap en match
 DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
 FOCUS_PLAYS = {                               # focus offensifs du coaches meeting -> jeux travaillés
-    "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak"),
-    "run_outside": ("outside_left", "outside_right", "counter_left", "counter_right"),
-    "pass_short": ("short", "slant", "hitch", "mesh", "screen"),
-    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood"),
-    "pass_deep": ("deep", "post", "verticals", "corner"),
-    "protection": ("pa_post", "pa_boot"),
+    "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak", "power_left", "power_right"),
+    "run_outside": ("outside_left", "outside_right", "counter_left", "counter_right", "toss_left", "toss_right", "read_option_left", "read_option_right",
+                    "reverse"),
+    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash"),
+    "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood", "drive", "comeback"),
+    "pass_deep": ("deep", "post", "verticals", "corner", "y_cross", "double_move"),
+    "protection": ("pa_post", "pa_boot", "pa_leak", "flea_flicker"),
 }
 
 
@@ -131,15 +133,29 @@ def _change_of_team(book):
 
 # ----------------------------------------------------------------------------- training camp
 def ai_base_offense(team, n=10):
-    """Base offense d'une équipe IA selon son coordinateur : part de courses (run_pass) et profondeur des passes (pass_depth)."""
+    """
+    Base offense d'une équipe IA selon son coordinateur : part de courses (run_pass), profondeur des passes (pass_depth), schéma (jeux listés et
+    jeux signature) et goûts (tempo, agressivité, trick plays : schemes.philosophy_weight). Les trick plays n'entrent jamais dans la base d'un coach qui
+    n'aime pas ça ; un playbook ne retient pas non plus de jeux de spécialité qu'il ne liste pas.
+    """
     from FootballEngine import roster
+    from FootballEngine import schemes as SCH
     oc = (roster.coach_table().get(team) or {}).get("OC") or (roster.Coach() if team in roster.coach_table() else None)
     run_pass = oc.run_pass if oc else 50.0
     depth_pref = (oc.pass_depth if oc else 50.0) / 100.0
+    scheme = SCH.offense_scheme(oc.scheme) if oc else {}
+
+    def taste(kind, pid):
+        w = SCH.play_weight(scheme, kind, pid) * (SCH.philosophy_weight(oc, pid) if oc else 1.0)
+        return w * (0.35 if getattr(RUN_PLAYS.get(pid) or PASS_CONCEPTS.get(pid), "trick", False) else 1.0) * (1.4 if pid in scheme.get("signature", ()) else 1.0)
+
     n_runs = max(3, min(5, round(n * (1.0 - run_pass / 100.0) * 0.7 + 1)))
-    runs = ["inside_center", "outside_right", "inside_left", "outside_left", "inside_right", "draw", "counter_left", "counter_right"][:n_runs]
+    classic = ["inside_center", "outside_right", "inside_left", "outside_left", "inside_right", "draw", "counter_left", "counter_right"]
+    run_pool = [p for p in RUN_PLAYS if p not in ("qb_sneak", "inside_center") and taste("runs", p) >= 0.7]       # le sneak est un jeu de situation
+    runs = ["inside_center"] + sorted(run_pool, key=lambda p: (-round(taste("runs", p), 2), classic.index(p) if p in classic else 99, p))[:n_runs - 1]
     depth_val = {"short": 0.0, "intermediate": 0.5, "deep": 1.0}
-    passes = sorted((c for c in PASS_CONCEPTS.values() if c.id != "screen"), key=lambda c: (abs(depth_val[c.depth] - depth_pref), c.id))
+    passes = sorted((c for c in PASS_CONCEPTS.values() if c.id != "screen" and taste("concepts", c.id) >= 0.7),
+                    key=lambda c: (round(abs(depth_val[c.depth] - depth_pref) - 0.3 * math.log(taste("concepts", c.id)), 2), c.id))
     return runs + [c.id for c in passes[:n - n_runs]]
 
 

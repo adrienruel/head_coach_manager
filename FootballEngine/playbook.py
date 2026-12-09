@@ -42,9 +42,11 @@ class RunPlay:
     gap: str             # inside / outside
     side: str            # left / center / right
     fit: Dict[str, float] = field(default_factory=dict)      # points pour l'attaque selon le personnel défensif vu (« blitz » : si la défense blitze)
-    carrier: str = "RB"  # « QB » : le quarterback porte le ballon
+    carrier: str = "RB"  # « QB » : le quarterback porte le ballon ; « WR » : un receveur (reverse)
     max_yards: int = 0   # plafond de gain (0 = aucun) : le sneak ne donne que quelques yards
     bonus: float = 0.0   # points d'exécution propres au jeu
+    style: str = ""      # « power » : le guard du côté faible tire sans leurre ; vide : déduit de l'identifiant (draw, counter, sneak)
+    trick: bool = False  # jeu « truqué » : privilégié par les coachs qui aiment les trick plays (philosophie trick_plays)
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
@@ -54,14 +56,54 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
     RunPlay("draw", "Draw", "inside", "center", {"dime": 4.0, "nickel": 2.0, "4-3": -1.0, "3-4": -2.0, "blitz": 3.0}),
     RunPlay("counter_left", "Counter gauche", "inside", "left", {"blitz": 2.5, "3-4": 1.0}),
     RunPlay("counter_right", "Counter droite", "inside", "right", {"blitz": 2.5, "3-4": 1.0}),
-    RunPlay("qb_sneak", "QB sneak", "inside", "center", {}, "QB", 3, 4.0))}
+    RunPlay("qb_sneak", "QB sneak", "inside", "center", {}, "QB", 3, 4.0),
+    # Power Run : le guard du côté faible tire et ouvre le couloir (mêmes blocs que le counter, sans le leurre)
+    RunPlay("power_left", "Power gauche", "inside", "left", {"4-3": 1.0, "3-4": -0.5, "blitz": -1.5}, bonus=0.6, style="power"),
+    RunPlay("power_right", "Power droite", "inside", "right", {"4-3": 1.0, "3-4": -0.5, "blitz": -1.5}, bonus=0.6, style="power"),
+    # Wide Zone / Option : toss sweep, le porteur prend toute la largeur ; bon contre les fronts légers, risqué contre les OLB qui tiennent le bord
+    RunPlay("toss_left", "Toss sweep gauche", "outside", "left", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
+    RunPlay("toss_right", "Toss sweep droite", "outside", "right", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
+    # Option / RPO : le quarterback lit l'ailier défensif et garde le ballon (résultat selon sa vitesse et son agilité, pas sa force)
+    RunPlay("read_option_left", "Read option gauche (QB garde)", "outside", "left", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0),
+    RunPlay("read_option_right", "Read option droite (QB garde)", "outside", "right", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0),
+    # trick play : reverse, un receveur reprend le ballon à contre-courant (la défense qui court vers l'autre côté est piégée)
+    RunPlay("reverse", "Reverse", "outside", "right", {"blitz": 2.0, "3-4": 0.5}, "WR", 0, 0.3, "", True))}
 
 # formation de l'attaque : ajustement des courses selon le jeu / le gap, et de la pression sur les passes
 FORMATIONS: Dict[str, Dict] = {
     "under_center": {"label": "Sous le centre", "run": {"inside": 1.5, "outside": 0.5, "draw": -1.5}, "pressure": 0.8, "play_action": 2.0},
     "shotgun": {"label": "Shotgun", "run": {"inside": -1.0, "outside": 0.3, "draw": 1.5}, "pressure": -1.0, "play_action": 0.0},
     "pistol": {"label": "Pistol", "run": {"inside": 0.8, "outside": 0.8, "draw": 0.5}, "pressure": -0.5, "play_action": 1.0},
+    # Split backs : QB sous le centre, deux backs de part et d'autre (West Coast / Wide Zone) : course extérieure et fausses remises
+    "split_back": {"label": "Split backs", "run": {"inside": 0.6, "outside": 1.2, "draw": -1.0}, "pressure": 0.3, "play_action": 1.8,
+                   "kinds": ("run", "pass"), "min_rb": 2},
+    # Heavy : fullback, tight ends serrés, trois à quatre blocs devant le QB (Power Run) : course intérieure, protection, play action courte
+    "heavy": {"label": "Heavy (jumbo)", "run": {"inside": 2.4, "outside": -0.3, "draw": -2.0}, "pressure": 0.0, "play_action": 2.4,
+              "kinds": ("run", "pass"), "min_blockers": 3},
+    # Trips : trois receveurs du même côté, le QB en shotgun ; surcharge une zone, bonne contre les couvertures zone
+    "trips": {"label": "Trips", "run": {"inside": -1.5, "outside": -0.3, "draw": 0.8}, "pressure": -0.8, "play_action": -0.5,
+              "kinds": ("pass",), "min_wr": 3, "vs_man": -0.4, "vs_zone": 1.4},
+    # Bunch : trois receveurs groupés qui se croisent ; les défenseurs en individuelle se gênent (picks), la zone ferme mieux les routes serrées
+    "bunch": {"label": "Bunch", "run": {"inside": -1.5, "outside": -0.5, "draw": 0.5}, "pressure": -0.6, "play_action": -0.5,
+              "kinds": ("pass",), "min_wr": 3, "vs_man": 2.2, "vs_zone": -0.6},
 }
+BASE_FORMATIONS = ("under_center", "shotgun", "pistol")
+
+
+def formation_allowed(formation: Optional[str], personnel: str, kind: str) -> bool:
+    """La formation est-elle jouable avec ce personnel offensif et ce type de jeu (course / passe) ?"""
+    f = FORMATIONS.get(formation or "")
+    if f is None:
+        return False
+    pers = OFF_PERSONNEL[personnel]
+    return (kind in f.get("kinds", ("run", "pass")) and pers.rb >= f.get("min_rb", 0) and pers.wr >= f.get("min_wr", 0)
+            and pers.rb + pers.te >= f.get("min_blockers", 0))
+
+
+def formation_cover_points(formation: Optional[str], coverage) -> float:
+    """Points pour l'attaque selon la formation face à la famille de couverture (man / zone) : trips contre zone, bunch contre individuelle."""
+    f = FORMATIONS.get(formation or "")
+    return 0.0 if f is None else f.get("vs_" + coverage.family, 0.0)
 
 # ----------------------------------------------------------------------------- passes
 DEPTHS = ("short", "intermediate", "deep")
@@ -78,6 +120,7 @@ class PassConcept:
     air_scale: float = 1.0                                   # part des yards en l'air (écran : très court)
     play_action: bool = False                                # fausse remise : profite de la menace de la course
     fit_blitz: float = 0.0                                   # points pour l'attaque quand la défense blitze
+    trick: bool = False                                      # jeu « truqué » : privilégié par les coachs qui aiment les trick plays
 
 
 _R = lambda *r: tuple(r)  # noqa: E731
@@ -113,6 +156,27 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 3, "man": 4, "cover_2": 4, "cover_3": -1, "cover_4": -3}, play_action=True),
     PassConcept("pa_boot", "Play action boot", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 3, "cover_4": 1}, play_action=True),
+    # --- jeu rapide (West Coast / Air Raid) : timing, ballon sorti vite
+    PassConcept("stick", "Stick", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+                {"cover_1": 1, "man": -1, "cover_2": 2, "cover_3": 4, "cover_4": 2}),
+    PassConcept("smash", "Smash", "short", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 1, "man": -2, "cover_2": 6, "cover_3": 1, "cover_4": 1}),
+    # --- Erhardt-Perkins : couches de routes sur le même terrain, lecture par niveaux
+    PassConcept("drive", "Drive (shallow + dig)", "intermediate", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
+                {"cover_1": 4, "man": 5, "cover_2": 3, "cover_3": 3, "cover_4": 1}),
+    # --- Air Coryell : routes profondes et jeux de faux-semblants
+    PassConcept("y_cross", "Y-cross", "deep", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0)),
+                {"cover_1": 4, "man": 4, "cover_2": 2, "cover_3": 4, "cover_4": -2}),
+    PassConcept("comeback", "Comeback", "intermediate", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 3, "cover_2": -1, "cover_3": 3, "cover_4": 1}),
+    PassConcept("double_move", "Double move", "deep", _R(("WR", 0), ("WR", 1), ("WR", 2), ("TE", 0)),
+                {"cover_1": 5, "man": 5, "cover_2": 0, "cover_3": 3, "cover_4": -1}),
+    # --- Power Run / Wide Zone : la course qui marche ouvre la passe ; le TE s'échappe derrière les linebackers qui mordent
+    PassConcept("pa_leak", "Play action leak (TE)", "short", _R(("TE", 0), ("RB", 0), ("WR", 0), ("WR", 1)),
+                {"cover_1": 2, "man": 1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True),
+    # --- trick play : faux jeu + passe à un receveur remis au QB (la défense qui mord à la course est battue sur toute la ligne)
+    PassConcept("flea_flicker", "Flea flicker", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 4, "cover_2": 4, "cover_3": 2, "cover_4": -1}, play_action=True, trick=True),
 )}
 
 

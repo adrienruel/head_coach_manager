@@ -1,16 +1,17 @@
 """
-Playbook de votre équipe : les 25 jeux offensifs avec leur schéma (formation, routes, couloir de course), la maîtrise moyenne de
+Playbook de votre équipe : les jeux offensifs (courses, passes, play action, trick plays) avec leur schéma (formation, routes, couloir de course), la maîtrise moyenne de
 l'effectif, la base offense et l'adéquation face aux couvertures. Les schémas viennent de FootballEngine/geometry.py : ce qui est
 dessiné est exactement ce que le moteur 2D fait jouer (mêmes alignements, mêmes routes).
 """
 from types import SimpleNamespace
 
 from FootballEngine import geometry as G
-from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine import schemes as SCH
+from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 from Game import playbook_learning as PL
 
 CATEGORIES = [("run", "Courses"), ("pass_short", "Passes courtes"), ("pass_intermediate", "Passes intermédiaires"),
-              ("pass_deep", "Passes longues"), ("play_action", "Play action")]
+              ("pass_deep", "Passes longues"), ("play_action", "Play action et trick plays")]
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
@@ -20,6 +21,21 @@ NOTES = {
     "screen": "Passe de dégagement derrière la ligne, les OL ouvrent le couloir : la parade au blitz.",
     "pa_post": "Fausse remise puis post profond : profite d'une course qui marche.",
     "pa_boot": "Fausse remise, bootleg et crossers : le QB sort de la poche.",
+    "power_left": "Le guard du côté faible tire et ouvre le couloir : course de Power Run, très bonne contre les fronts à 4 et en formation heavy.",
+    "power_right": "Le guard du côté faible tire et ouvre le couloir : course de Power Run, très bonne contre les fronts à 4 et en formation heavy.",
+    "toss_left": "Le RB reçoit un pitch et prend toute la largeur : gros gain contre les fronts légers, perte probable si les OLB tiennent le bord.",
+    "toss_right": "Le RB reçoit un pitch et prend toute la largeur : gros gain contre les fronts légers, perte probable si les OLB tiennent le bord.",
+    "read_option_left": "Le QB lit l'ailier défensif et garde le ballon : décisif avec un QB rapide et agile, un pocket passer s'y fait punir.",
+    "read_option_right": "Le QB lit l'ailier défensif et garde le ballon : décisif avec un QB rapide et agile, un pocket passer s'y fait punir.",
+    "reverse": "Trick play : un receveur reprend le ballon à contre-courant. Appelé surtout par les coachs qui aiment les jeux truqués.",
+    "stick": "Le TE s'arrête à 5 yards, le receveur extérieur sort et le RB part dans le flat : jeu rapide, la parade au zone 3 / zone 4.",
+    "smash": "Hitch dessous, corner dessus : le défenseur du flat est coincé. Le jeu qui bat la Cover 2.",
+    "drive": "Deux digs et un croiseur court dessous : le tandem Erhardt-Perkins qui bat l'individuelle et la Cover 1.",
+    "y_cross": "Le TE traverse en profondeur pendant que les receveurs extérieurs dégagent : bat Cover 1, Man et Cover 3.",
+    "comeback": "Route profonde qui revient vers le QB : bat les corners qui reculent (Cover 1, Cover 3).",
+    "double_move": "Le receveur sort puis repart tout droit : gros gain contre l'individuelle et les corners agressifs, risqué en zone.",
+    "pa_leak": "Fausse remise, le TE bloque puis s'échappe derrière les linebackers qui ont mordu : profite d'une course qui marche.",
+    "flea_flicker": "Trick play : fausse course, remise au QB puis passe profonde. Bat les défenses qui ont mordu à la course.",
 }
 
 
@@ -28,7 +44,9 @@ def _stub(n):
 
 
 def _formation(play_id, is_run):
-    """Personnel et formation d'attaque servant au schéma."""
+    """Personnel et formation d'attaque servant au schéma (prédilection du jeu si elle en a une)."""
+    if play_id in SCH.PLAY_HOME:
+        return SCH.PLAY_HOME[play_id]
     if is_run:
         return ("21" if play_id == "qb_sneak" or play_id.startswith(("inside", "counter")) else "11"), "under_center"
     if play_id in ("pa_post", "pa_boot"):
@@ -49,14 +67,18 @@ def diagram(play_id):
     routes = []
     if is_run:
         run = RUN_PLAYS[play_id]
-        carrier = next((s for s in slots if s.label == ("QB" if run.carrier == "QB" else "RB")), None)
+        carrier = next((s for s in slots if s.label == {"QB": "QB", "WR": "Z"}.get(run.carrier, "RB")), None)
         aim_y, width = G.run_aim(play_id, by)
         if carrier:
             if play_id == "qb_sneak":
                 pts = [(carrier.y, 3.0)]
-            elif play_id.startswith("outside"):
+            elif play_id == "reverse":                       # le receveur revient derrière le QB puis court à contre-courant
+                pts = [(by, -6.0), (by + 10.0, -3.0), (by + 17.0, 4.0), (by + 17.0, 10.0)]
+            elif run.gap == "outside" and run.carrier == "QB":
+                pts = [(carrier.y + (aim_y - carrier.y) * 0.5, 0.5), (aim_y, 4.0), (aim_y + (3 if aim_y > by else -3), 10.0)]
+            elif play_id.startswith("outside") or play_id.startswith("toss"):
                 pts = [(carrier.y + (aim_y - carrier.y) * 0.7, -1.5), (aim_y, 3.0), (aim_y + (3 if aim_y > by else -3), 9.0)]
-            elif play_id.startswith("counter"):
+            elif play_id.startswith(("counter", "power")):
                 pts = [(carrier.y + (-3.5 if aim_y > by else 3.5), carrier.x - los + 0.5), (aim_y, 2.0), (aim_y, 8.0)]
             else:
                 pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]
@@ -80,15 +102,30 @@ def diagram(play_id):
             pts, settle = G.route_points(name, s.x, s.y, s.side)
             routes.append({"label": s.label, "kind": "route", "route": name, "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in pts],
                            "settle": settle, "start": [flip(s.y), round(s.x - los, 1)]})
-    return {"personnel": code, "formation": form, "players": players, "routes": routes}
+    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["label"], "players": players, "routes": routes}
 
 
 def category(play_id):
     if play_id in RUN_PLAYS:
         return "run"
-    if play_id in ("pa_post", "pa_boot"):
+    if PASS_CONCEPTS[play_id].play_action:
         return "play_action"
     return "pass_" + PASS_CONCEPTS[play_id].depth
+
+
+FORMATION_NOTES = {
+    "under_center": "QB sous le centre : bonnes courses intérieures, meilleure fausse remise.",
+    "shotgun": "QB à 5 yards : lecture plus tôt, moins de pression, draw efficace.",
+    "pistol": "QB à 4 yards, RB derrière lui : équilibre course / passe, base de l'Option.",
+    "split_back": "Deux backs côte à côte : courses extérieures et fausses remises. Demande 2 RB (20, 21, 22).",
+    "heavy": "Fullback et TE serrés : course intérieure +2,4 et protection, mais défense qui ne se laisse pas surprendre. Demande 3 bloqueurs (12, 13, 21, 22).",
+    "trips": "Trois receveurs du même côté : surcharge la zone (+1,4 contre zone). Passes seulement, 3 WR (10, 11, 20).",
+    "bunch": "Trois receveurs groupés : leurs routes se croisent et gênent l'individuelle (+2,2 contre man), moins bon contre la zone. Passes seulement, 3 WR.",
+}
+
+
+def formations():
+    return [{"id": k, "label": v["label"], "note": FORMATION_NOTES.get(k, ""), "kinds": list(v.get("kinds", ("run", "pass")))} for k, v in FORMATIONS.items()]
 
 
 def view(save):
@@ -97,10 +134,14 @@ def view(save):
     mine = players[players["team"] == team]
     book = PL.Book(players)
     base = PL.load_base().get(team) or PL.ai_base_offense(team)
+    from FootballEngine import roster
+    oc = (roster.coach_table().get(team) or {}).get("OC")
+    scheme = oc.scheme if oc else ""
+    signature = SCH.offense_scheme(scheme).get("signature", ())
     plays = []
     for pid in PL.OFF_PLAYS:
         is_run = pid in RUN_PLAYS
-        item = {"id": pid, "label": PL.play_label(pid), "kind": "run" if is_run else "pass", "category": category(pid), "base": pid in base,
+        item = {"id": pid, "label": PL.play_label(pid), "kind": "run" if is_run else "pass", "category": category(pid), "base": pid in base, "signature": pid in signature,
                 "mastery": round(sum(book.get(p, pid) for p in mine["player_id"]) / max(1, len(mine)), 1), "note": NOTES.get(pid, ""),
                 "diagram": diagram(pid)}
         if is_run:
@@ -113,4 +154,5 @@ def view(save):
                             "Première cible": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
         plays.append(item)
-    return {"team": team, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base}
+    return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+            "formations": formations()}

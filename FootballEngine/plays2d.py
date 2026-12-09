@@ -25,13 +25,15 @@ from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
 from FootballEngine import resolve as R
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
-                                     defense_tag_points, offense_tag_points)
+                                     defense_tag_points, formation_cover_points, offense_tag_points)
 from FootballEngine.sim2d import CONTACT, DT, SCALE_TRACE, Body, Recorder, closest_approach, intercept_point, logistic
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
-                          "counter_right", "qb_sneak"})
+                          "counter_right", "qb_sneak", "power_left", "power_right", "toss_left", "toss_right", "read_option_left",
+                          "read_option_right"})              # reverse : moteur abstrait (trick play)
 PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot", "screen",
-                              "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner"})
+                              "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner",
+                              "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak"})     # flea flicker : moteur abstrait
 
 
 def supports(kind: str, play: str) -> bool:
@@ -93,8 +95,12 @@ class T2:
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
     CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -28.6, "hitch": -7.6,
-                                     "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2}
-    RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2}
+                                     "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2,
+                                     # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
+                                     "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5}
+    RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
+                                 # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
+                                 "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": 7.6, "read_option_right": 10.0}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
@@ -508,7 +514,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
            + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
            - defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
     ctx += T2.RUN_ADJ.get(play.id, 0.0)
-    style = "draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if play.carrier == "QB" else "base"
+    style = play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if play.carrier == "QB" else "base")
     tag1 = def_tags[0] if def_tags else None
     react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
     if style == "draw":
@@ -548,7 +554,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     fb = w.body(off.rbs[1]) if len(off.rbs) > 1 else None
     if fb is not None and style != "sneak":
         fb.info["lead"] = True
-    if style == "counter":                                   # le guard du côté opposé tire et ouvre la voie
+    if style in ("counter", "power"):                        # le guard du côté opposé tire et ouvre la voie
         pull = next((b for b in w.off if b.label == ("RG" if aim_y >= ball_y else "LG")), None)
         if pull is not None:
             t_ = pull.info.pop("target", None)
@@ -572,7 +578,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     w.holder = qb
     if style == "sneak":
         w.holder = c
-        width = 0.8
+        if play.max_yards:                                   # sneak : couloir étroit ; le QB qui garde sur une option court dans la largeur du jeu
+            width = 0.8
     lane = aim_y
     next_lane_t = t_hand
     vision = runner_p["vision"] if play.carrier != "QB" else 60.0
@@ -743,13 +750,13 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
 
 # ----------------------------------------------------------------------------- PASSE
 def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_q, dc_q, plan_off, plan_def,
-                  protect: bool) -> Dict[int, float]:
+                  protect: bool, formation: Optional[str] = None) -> Dict[int, float]:
     """Points de contexte par receveur (mêmes termes que resolve_pass, sans les écarts de joueurs que l'espace mesure déjà)."""
     depth = concept.depth
     trick = "play_action" if concept.play_action else None
     common = (concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov) - defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
-              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth])
+              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth] + formation_cover_points(formation, cov))
     common += T2.CONCEPT_ADJ.get(concept.id, 0.0)                # recalage du concept sur le moteur abstrait (compare2d.calibrate_concepts)
     skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     mean = sum(skills.values()) / max(1, len(skills))
@@ -828,7 +835,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     w.holder = qb
     common = (cov.pressure + R.coach_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
               + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0))
-    ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect)
+    ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
     # --- QB : drop, fausse remise, bootleg
     drop_depth, drop_time = G.DROP[depth]
     set_x = los + (drop_depth if formation == "under_center" else min(drop_depth + 0.5, -5.8 - (0.0 if depth == "short" else 1.0)))

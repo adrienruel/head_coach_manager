@@ -11,7 +11,7 @@ from typing import Optional
 from FootballEngine import adapter, callsheet, recap, render_text, roster, season_tendencies, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
 from Game import gameweek, modes
 
 CURRENT: Optional["LiveMatch"] = None
@@ -279,6 +279,7 @@ def options():
             "pass": [{"id": k, "label": v.name, "depth": v.depth} for k, v in PASS_CONCEPTS.items()],
             "tags": [{"id": t, "label": t.replace("_", " ")} for t in OFFENSE_TAGS],
             "formations": [{"id": k, "label": v["label"]} for k, v in FORMATIONS.items()],
+            "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
             "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
             "blitz": [{"id": "none", "label": "Aucun"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},

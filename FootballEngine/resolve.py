@@ -9,7 +9,7 @@ from FootballEngine import rotation
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
                                      OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
-                                     defense_tag_points, offense_tag_points)
+                                     defense_tag_points, formation_cover_points, offense_tag_points)
 from FootballEngine.roster import Player, TeamSheet
 
 
@@ -33,7 +33,7 @@ class Tuning:
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.006, 0.10
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
     YAC = {"short": 3.3, "intermediate": 2.7, "deep": 1.6}
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.07, 0.004, 0.03
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.066, 0.004, 0.03
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -194,9 +194,11 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     block = _avg(block_of(b) for b in blockers)
     lb = _avg(p.mix(tackle=.4, block_shedding=.25, awareness=.2, speed=.15) if inside else p.mix(speed=.3, tackle=.3, awareness=.2, block_shedding=.2)
               for p in dfn.lb) if dfn.lb else _avg(shed_of(d) for d in front)
-    carrier = off.qb if play.carrier == "QB" else (off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb))
+    carrier = (off.qb if play.carrier == "QB" else (off.wrs[0] if off.wrs else off.qb) if play.carrier == "WR"
+               else (off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)))
     if play.carrier == "QB":
-        runner = carrier.mix(trucking=.5, carrying=.3, awareness=.2)
+        runner = (carrier.mix(trucking=.5, carrying=.3, awareness=.2) if play.max_yards      # sneak : force
+                  else carrier.mix(speed=.35, agility=.25, vision=.2, trucking=.2))           # option : le QB qui garde court dans l'espace
     else:
         runner = carrier.mix(vision=.3, trucking=.25, agility=.2, speed=.15, carrying=.1) if inside else carrier.mix(speed=.35, agility=.3, vision=.2, trucking=.15)
     tackling = _avg(p.mix(tackle=.6, awareness=.2, speed=.2) for p in dfn.lb + dfn.s)
@@ -413,6 +415,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             d = _zone_defender(dfn, t, off, depth)
             dskill = 0.5 * (d.mix(zone_coverage=.55, awareness=.2, speed=.25) if d else 60.0) + 0.5 * _avg(p.mix(zone_coverage=.55, awareness=.2, speed=.25) for p in unit)
         o = (_receiver_skill(t, depth) - dskill - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
+             + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
              + plan_off - plan_def + coach_points(oc_quality) - coach_points(dc_quality) + pa_bonus

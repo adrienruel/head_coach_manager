@@ -82,6 +82,30 @@
      trop court (jusqu'à -15 %) et départ en retard (jusqu'à +0,25 s), en plus des points d'attributs (plays2d._unlearned, T2.UNLEARNED_*).
      Effet nul sur la moyenne de la ligue (400 matchs : 18,5 points / équipe). Reste : mauvais bloc / mauvaise assignation des OL.
 
+## PLAYBOOKS : FORMATIONS ET JEUX DE SPÉCIALITÉ (décembre 2026, Tests/test_playbook_formations.py)
+- Formations (FootballEngine/playbook.py FORMATIONS, géométrie dans geometry.py QB_SPOT / BACKS / WR_FORMATION_SPOTS) : en plus de under_center, shotgun et
+  pistol, « split_back » (2 backs côte à côte), « heavy » (fullback et TE serrés, course intérieure +2,4), « trips » (3 receveurs du même côté, +1,4 contre
+  zone) et « bunch » (3 receveurs groupés, +2,2 contre individuelle). Règles de personnel : playbook.formation_allowed (kinds / min_rb / min_wr /
+  min_blockers) ; ai.validate_off_call refuse une formation impossible ; live_match.options() donne formation_rules à l'interface (le menu de formations suit
+  le personnel et le type de jeu). Effet face à la couverture : playbook.formation_cover_points, lu par resolve.resolve_pass et plays2d._receiver_ctx.
+- Jeux : courses power_left/right (guard qui tire sans leurre : RunPlay.style = "power"), toss_left/right (sweep), read_option_left/right (le QB garde,
+  porteur « QB » sans plafond : résultat selon vitesse / agilité), reverse (trick, porteur « WR », moteur abstrait) ; passes stick, smash, drive, y_cross,
+  comeback, double_move, pa_leak (play action, TE qui s'échappe), flea_flicker (trick, moteur abstrait). Routes : geometry.ROUTES (comeback, double_move,
+  leak) et CONCEPT_ROUTES. CONCEPT_ADJ / RUN_ADJ des nouveaux jeux : recalés sur le moteur abstrait (calibrate_concepts_games sur les 7 passes, 3 itérations,
+  500 matchs ; calibrate_runs sur les 6 courses). reverse et flea_flicker restent dans le moteur abstrait (RUN_PLAYS_2D / PASS_CONCEPTS_2D).
+- Philosophie du coordinateur : schemes.PLAY_STYLE (jeu -> philosophies : trick_plays, tempo, aggressiveness, run_pass) et schemes.philosophy_weight ;
+  OffenseAI multiplie le poids de chaque jeu par ce goût (un coach à trick_plays 0 n'appelle presque jamais reverse / flea flicker, un coach agressif
+  appelle plus de double moves, un coach qui veut courir plus de power). schemes.SPECIALTY : un playbook qui ne liste pas un jeu de spécialité ne l'appelle
+  que rarement (poids 0,4). schemes.PLAY_HOME : formation de prédilection d'un jeu (diagramme de Mon playbook, 35 % des appels). Chaque schéma (Air Raid,
+  West Coast, Air Coryell, Erhardt-Perkins, Wide Zone, Power Run, Option / RPO) liste ses jeux, formations et jeux signature (schemes.OFFENSE_SCHEMES) ;
+  Coaches/coach_model.py : trick_plays et aggressiveness au centre des schémas (coachs générés après cette date seulement).
+- Base offense des équipes IA (playbook_learning.ai_base_offense) : inside_center + jeux les plus « goûtés » (schéma, signature, philosophie) ; pas de trick
+  play pour un coach qui n'en veut pas. Mon playbook : chip SIGNATURE, schéma du coordinateur, liste des formations avec leur effet.
+- Restes : (1) relancer compare2d.calibrate_concepts_games sur TOUS les concepts après stabilisation (un passage global à 600 matchs bouge les anciens réglages
+  de plusieurs points : bruit de simulation, non adopté) ; (2) INT_BASE du moteur abstrait 0,07 -> 0,066 pour garder ~3,9 % d'interceptions avec les nouvelles
+  passes profondes ; (3) formations pas encore jouées par l'IA défensive (aucun déguisement) ; (4) pas de formation « empty », wildcat ni motion ;
+  (5) Tests/test_engine_2d.py::PassSituation::test_third_down_routes_and_reads_go_past_the_sticks échouait déjà avant ces changements (0,34 contre 0,37).
+
 ## ÉTAT PHASE 2 (FootballEngine, Tests/test_engine_phase2.py)
 - Matchups individuels : chaque rusher affronte son bloqueur (pression si un duel est perdu à temps, sack crédité au rusher vainqueur, RB / TE
   qui ramassent un blitzeur avec blitz_beater), point d'attaque des courses (bloqueur contre défenseur de son gap, bloqueur battu = perte),

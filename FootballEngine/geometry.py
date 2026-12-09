@@ -38,22 +38,38 @@ def snap_y(y: float) -> float:
 # ----------------------------------------------------------------------------- attaque
 OL_LABELS = ("LT", "LG", "C", "RG", "RT")
 OL_Y = (4.2, 2.1, 0.0, -2.1, -4.2)            # LT à gauche (y croissants)
-QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0}
+QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0, "split_back": -1.0, "heavy": -1.0, "trips": -5.0, "bunch": -5.0}
 # backs : (dx, dy) par formation, pour 1 ou 2 backs (le 2e est le fullback / H-back)
 BACKS = {
     "under_center": ((-7.0, 0.0), (-4.5, 0.0)),
     "shotgun": ((-5.2, -1.8), (-5.2, 1.8)),
     "pistol": ((-7.0, 0.0), (-4.2, -2.2)),
+    "split_back": ((-6.0, -2.4), (-6.0, 2.4)),         # deux backs côte à côte derrière les guards / tackles
+    "heavy": ((-6.0, 0.0), (-3.6, 0.0)),               # fullback collé derrière le QB, running back derrière lui
+    "trips": ((-5.2, -1.8), (-5.2, 1.8)),
+    "bunch": ((-5.2, -1.8), (-5.2, 1.8)),
 }
 TE_SPOTS = ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, -7.8, "H"))          # inline droite, inline gauche, wing droite
 
 
-def _wr_spots(n_wr: int, n_te: int, ball_y: float) -> List[Tuple[float, float, str]]:
-    """X à gauche sur la ligne, Z à droite en retrait, puis les slots (côté opposé au TE d'abord)."""
+# receveurs de formations spéciales, dans l'ordre des étiquettes X, Z, SL, SR, SL2 : (dx, dy par rapport au ballon) ; None = place habituelle.
+# trips : trois receveurs à gauche (le TE reste à droite) ; bunch : trois receveurs groupés à gauche, en triangle serré.
+WR_FORMATION_SPOTS = {
+    "trips": {"X": "wide_left", "Z": (-1.2, 6.6), "SL": (-1.2, 10.4), "SR": "wide_right", "SL2": (-1.2, -8.5)},
+    "bunch": {"X": (-0.4, 10.4), "Z": (-1.6, 8.6), "SL": (-1.6, 12.2), "SR": "wide_right", "SL2": (-1.2, -8.5)},
+}
+
+
+def _wr_spots(n_wr: int, n_te: int, ball_y: float, formation: str = "shotgun") -> List[Tuple[float, float, str]]:
+    """X à gauche sur la ligne, Z à droite en retrait, puis les slots (côté opposé au TE d'abord) ; trips / bunch regroupent trois receveurs à gauche."""
     left_wide, right_wide = FIELD_W - NUMBERS_IN, NUMBERS_IN
     spots = [(-0.4, left_wide - ball_y, "X"), (-1.2, right_wide - ball_y, "Z")]
     slot_l, slot_r = (-1.2, 8.5, "SL"), (-1.2, -8.5, "SR")
     spots += [slot_l, slot_r, (-1.2, 13.5, "SL2")]
+    special = WR_FORMATION_SPOTS.get(formation)
+    if special:
+        wide = {"wide_left": (-0.4, left_wide - ball_y), "wide_right": (-1.2, right_wide - ball_y)}
+        spots = [(*(wide[special[lab]] if isinstance(special[lab], str) else special[lab]), lab) for lab in ("X", "Z", "SL", "SR", "SL2")]
     return spots[:n_wr]
 
 
@@ -71,7 +87,7 @@ def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Sl
     for i, p in enumerate(off.tes[:3]):
         dx, dy, lab = TE_SPOTS[i]
         out.append(Slot(p, lab, "TE", los + dx, ball_y + dy, 1 if dy > 0 else -1))
-    for p, (dx, dy, lab) in zip(off.wrs, _wr_spots(len(off.wrs), len(off.tes), ball_y)):
+    for p, (dx, dy, lab) in zip(off.wrs, _wr_spots(len(off.wrs), len(off.tes), ball_y, formation)):
         out.append(Slot(p, lab, "WR", los + dx, clamp(ball_y + dy, 2.0, FIELD_W - 2.0), 1 if dy > 0 else -1))
     return out
 
@@ -245,6 +261,9 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "slant": (((1.5, 0.0), (6.0, 5.0), (12.0, 11.0)), False),
     "rb_screen": (((-0.3, -3.5), (0.3, -7.0)), True),     # derrière la ligne, vers l'extérieur : le ballon arrive avec les OL devant
     "bubble": (((-1.5, -2.0), (-0.8, -5.0)), True),
+    "comeback": (((16.0, 0.0), (12.8, -2.5)), True),                          # monte à 16 yards puis revient vers la ligne de touche
+    "double_move": (((7.0, 0.0), (8.0, -3.0), (36.0, -3.5)), False),          # sort puis repart tout droit : bat le défenseur qui saute la première route
+    "leak": (((1.5, 0.5), (7.0, -4.0), (9.0, -11.0)), False),                 # le TE bloque, puis s'échappe vers le flat derrière les linebackers
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -281,6 +300,26 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                 "RB": "flat", "FB": "block"},
     "pa_boot": {"X": "out", "Z": "deep_cross", "SL": "corner", "SR": "dig", "SL2": "out", "Y": "drag", "Y2": "flat", "H": "drag",
                 "RB": "flat", "FB": "flat"},       # flood du côté du bootleg : flat, out / drag, crosser ; une seule route profonde (corner)
+    # jeu rapide
+    "stick": {"X": "quick_out", "Z": "hitch", "SL": "stick", "SR": "stick", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat",
+              "RB": "flat", "FB": "flat"},
+    "smash": {"X": "hitch", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "hitch", "Y": "corner", "Y2": "flat", "H": "flat",
+              "RB": "checkdown", "FB": "flat"},
+    # Erhardt-Perkins : deux digs et un croiseur court dessous
+    "drive": {"X": "dig", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "curl", "Y": "stick", "Y2": "flat", "H": "flat",
+              "RB": "checkdown", "FB": "flat"},
+    # Air Coryell
+    "y_cross": {"X": "go", "Z": "go", "SL": "seam", "SR": "dig", "SL2": "go", "Y": "deep_cross", "Y2": "flat", "H": "flat",
+                "RB": "checkdown", "FB": "block"},
+    "comeback": {"X": "comeback", "Z": "comeback", "SL": "seam", "SR": "seam", "SL2": "curl", "Y": "stick", "Y2": "flat", "H": "flat",
+                 "RB": "checkdown", "FB": "flat"},
+    "double_move": {"X": "double_move", "Z": "double_move", "SL": "post", "SR": "corner", "SL2": "go", "Y": "seam", "Y2": "flat", "H": "flat",
+                    "RB": "checkdown", "FB": "block"},
+    # play action : le TE s'échappe, les receveurs extérieurs dégagent en profondeur
+    "pa_leak": {"X": "post", "Z": "go", "SL": "dig", "SR": "dig", "SL2": "go", "Y": "leak", "Y2": "flat", "H": "flat",
+                "RB": "flat", "FB": "block"},
+    "flea_flicker": {"X": "go", "Z": "post", "SL": "seam", "SR": "corner", "SL2": "go", "Y": "block", "Y2": "block", "H": "block",
+                     "RB": "flat", "FB": "block"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
 BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)
@@ -297,4 +336,7 @@ def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple
 def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
     """Point visé à la ligne (y) et largeur du couloir pour une course (gauche = y croissants)."""
     return {"inside_left": (ball_y + 2.6, 1.6), "inside_center": (ball_y, 1.4), "inside_right": (ball_y - 2.6, 1.6),
-            "outside_left": (ball_y + 11.5, 2.5), "outside_right": (ball_y - 11.5, 2.5)}.get(play_id, (ball_y, 1.5))
+            "outside_left": (ball_y + 11.5, 2.5), "outside_right": (ball_y - 11.5, 2.5),
+            "power_left": (ball_y + 3.4, 1.6), "power_right": (ball_y - 3.4, 1.6),                       # entre guard et tackle
+            "toss_left": (ball_y + 14.0, 2.6), "toss_right": (ball_y - 14.0, 2.6),                       # toute la largeur
+            "read_option_left": (ball_y + 7.5, 2.2), "read_option_right": (ball_y - 7.5, 2.2)}.get(play_id, (ball_y, 1.5))
