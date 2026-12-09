@@ -6,3 +6,4 @@ credentials
 Game/presets/
 Game/backups/
 Game/save.json
+build_tmp/
