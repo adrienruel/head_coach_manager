@@ -82,6 +82,45 @@ def validate_def_call(call: DefCall):
         raise ValueError(f"Second tag défensif invalide : {tag2}")
 
 
+
+def coverage_prior(dc: Coach) -> Dict[str, float]:
+    """Ce que l'on sait d'un coordinateur défensif avant le match : répartition probable de ses couvertures (philosophie man/zone + schéma)."""
+    scheme = SCH.defense_scheme(dc.scheme)
+    man = clip(0.04 + 0.32 * dc.man_zone / 100, 0.03, 0.75)
+    base = {"cover_1": man * 0.66, "two_man": man * 0.18, "man": man * 0.10, "cover_3": (1 - man) * 0.38, "cover_2": (1 - man) * 0.26,
+            "cover_4": (1 - man) * 0.22, "cover_6": (1 - man) * 0.14}
+    table = {c: w * scheme.get("coverage", {}).get(c, 1.0) for c, w in base.items()}
+    tot = sum(table.values())
+    return {c: w / tot for c, w in table.items()}
+
+
+def expected_coverage(tend: "Tendencies", opp_name: str, opp_dc: Coach, quality: float = 1.0) -> Dict[str, float]:
+    """
+    Couvertures attendues de l'adversaire : ses habitudes observées (match en cours + scouting de la saison) mêlées à ce que sa philosophie et son schéma laissent prévoir.
+    Plus les habitudes sont nombreuses, plus elles comptent ; `quality` (0-1, le coordinateur offensif) diminue le crédit donné à ces lectures.
+    """
+    prior = coverage_prior(opp_dc)
+    n = sum(tend.cov[opp_name][c] for c in ("man", "zone"))
+    if not n:
+        return prior
+    w = n * (0.4 + 0.6 * quality)
+    cv = tend.cov[opp_name]
+    counts = {c: cv[c] for c in prior}
+    counts["man"] = max(0, cv["man"] - cv["cover_1"] - cv["two_man"])          # la clé « man » sert aussi de famille : on en retire les couvertures individuelles connues
+    tot_c = sum(counts.values())
+    if tot_c <= 0:
+        return prior
+    n = min(n, tot_c) if tot_c < n else n
+    obs = {c: counts[c] / tot_c for c in prior}
+    k = 6.0                                                    # poids du prior (équivalent de 6 snaps)
+    mix = {c: (prior[c] * k + obs[c] * w) / (k + w) for c in prior}
+    tot = sum(mix.values())
+    return {c: v / tot for c, v in mix.items()}
+
+
+COVERAGE_BEATER = {"cover_1": "cover_1_beater", "cover_2": "cover_2_beater", "cover_3": "cover_3_beater", "cover_4": "cover_4_beater"}
+
+
 class Tendencies:
     """Ce que chaque équipe a montré pendant le match (les IA l'utilisent pour deviner)."""
 
@@ -195,6 +234,16 @@ class OffenseAI:
             return default
         return _weighted(self.rng, table)
 
+    def _beater_tag(self, exp_cov: Dict[str, float], rng) -> str:
+        """Tag anti-couverture : si le coordinateur adverse s'appuie sur une couverture (ex. cover 3), le OC demande un « cover 3 beater » ;
+        sinon un tag de famille (man / zone) selon ce qui domine."""
+        man = sum(v for c, v in exp_cov.items() if COVERAGES[c].family == "man")
+        best = max(COVERAGE_BEATER, key=lambda c: exp_cov.get(c, 0.0) + rng.random() * 0.03)
+        share = exp_cov.get(best, 0.0)
+        if share >= 0.34 and rng.random() < clip(0.45 + 1.2 * (share - 0.34), 0.0, 0.92):
+            return COVERAGE_BEATER[best]
+        return "man_beater" if man > 0.5 else "zone_beater"
+
     def _style(self, play_id: str) -> float:
         """Goût du coordinateur pour ce jeu (philosophie : run_pass, tempo, agressivité, trick plays) : multiplicateur du poids du jeu."""
         return SCH.philosophy_weight(self.oc, play_id)
@@ -248,6 +297,7 @@ class OffenseAI:
         if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
             weights["deep"] *= 1.8
         depth = _weighted(rng, weights)
+        exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
         man_expect = (man_rate * n + 0.30 + 0.45 * opp_dc.man_zone / 100 * 3) / (n + 3) if n else 0.30 + 0.45 * opp_dc.man_zone / 100
         blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
@@ -255,7 +305,7 @@ class OffenseAI:
         concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60, 0.1, 0.75):      # reconnaît la faille probable de la défense
             def expected_fit(c):
-                fit = sum(c.fit.get(cid, 0.0) * (man_expect if COVERAGES[cid].family == "man" else 1 - man_expect) for cid in COVERAGES) / len(COVERAGES) * 2
+                fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
@@ -269,15 +319,11 @@ class OffenseAI:
         else:
             formation = self._play_formation(concept.id, personnel, "pass", formation)
         tag = None
-        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50, 0.0, 0.5):
+        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40, 0.0, 0.6):
             if blitz_exp > 0.33 and rng.random() < 0.6:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
-            elif man_expect > 0.5:
-                tag = "man_beater"
             else:
-                best_zone = max(("cover_2", "cover_3", "cover_4"), key=lambda c: tend.coverage_rate(opp_name, c)[0] + rng.random() * 0.1)
-                rate, n = tend.coverage_rate(opp_name, best_zone)
-                tag = f"{best_zone}_beater" if (n >= 6 and rate >= 0.35 and rng.random() < 0.7) else "zone_beater"
+                tag = self._beater_tag(exp_cov, rng)
         return OffCall(personnel, "pass", concept.id, tag, formation)
 
 

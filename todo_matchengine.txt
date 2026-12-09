@@ -416,3 +416,13 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
   un bonus course (run) et un bonus de pression (rush). schemes.COVERAGE_FRONTS / BLITZ_FRONTS / DEFENSE_SCHEMES[..]["fronts"] pondèrent le choix de l'IA
   (DefCall.front). geometry.FRONT_GEOM décale la ligne et les linebackers (DefUnit.front lu par defense_alignment) : les deux moteurs en profitent.
   Tests : Tests/test_defense_fronts.py, Tests/test_playbook_formations.py (OptionRead, SeveralFormationsPerPlay).
+
+--- Gameplan de l'IA (gameplan.ai_plan) et tags anti-couverture ---
+- ai_plan(team, opponent_report=None, opponent=None) : chaque focus reçoit un score = philosophie du coordinateur (run_pass, pass_depth, man_zone, blitz)
+  + forces/faiblesses de l'équipe (gameplan.unit_profile : écarts-types par rapport à la ligue, UNIT_LEAGUE) + adversaire (unités faibles de son effectif
+  et habitudes du scouting : man_pct, blitz_pct, deep_share, pass_pct, ypc_allowed...). On retient les 2 meilleurs focus compatibles (EXCLUSIVE).
+- Qualité des coachs : decision_quality(team, side) = 0.45 gameplanning du coordinateur + 0.30 play_calling (attaque) + 0.25 gameplanning du head coach.
+  Elle règle le poids donné à l'adversaire (0.3 -> 1.2) et le bruit de lecture (un mauvais staff peut rater le bon focus) ; Plan.quality_* règle toujours la puissance du plan.
+- Tags offensifs : ai.expected_coverage mêle les habitudes observées (match + scouting de la saison) et le prior du DC adverse (coverage_prior : man_zone + schéma).
+  Si une couverture domine (>= 34 %, ex. cover 3), le OC appelle plus souvent un « cover 3 beater » (OffenseAI._beater_tag) ; le choix des concepts utilise la même distribution.
+  Bug connu évité : la clé « man » de Tendencies.cov sert à la fois de famille et de Cover 0 ; expected_coverage retire les couvertures individuelles connues.

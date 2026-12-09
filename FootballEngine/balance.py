@@ -25,7 +25,7 @@ TARGETS = {   # moyenne NFL récente, par équipe et par match
 def _one(args):
     seed, h, a = args
     th, ta = roster.load_team(h), roster.load_team(a)
-    r = simulate_game(th, ta, seed=seed, plans={h: gameplan.ai_plan(th), a: gameplan.ai_plan(ta)})     # comme dans le jeu : chaque staff a son plan
+    r = simulate_game(th, ta, seed=seed, plans={h: gameplan.ai_plan(th, opponent=ta), a: gameplan.ai_plan(ta, opponent=th)})     # comme dans le jeu : chaque staff a son plan
     return summarize(r, roster.load_team(h).rating(), roster.load_team(a).rating())
 
 

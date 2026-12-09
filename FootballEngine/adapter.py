@@ -104,12 +104,12 @@ def build_plans(home, away, year, game_id):
     """Plan de chaque équipe : celui du joueur s'il l'a défini, sinon celui que le staff IA choisit."""
     mine = load_user_plans(year, game_id)
     out = {}
-    for t in (home, away):
+    for t, other in ((home, away), (away, home)):
         if t.name in mine:
             out[t.name] = gameplan.make_plan(mine[t.name].get("offense"), mine[t.name].get("defense"), t.oc.play_calling, t.dc.gameplanning,
                                            weights=mine[t.name].get("weights"))
         else:
-            out[t.name] = gameplan.ai_plan(t)
+            out[t.name] = gameplan.ai_plan(t, opponent=other)
     return out
 
 

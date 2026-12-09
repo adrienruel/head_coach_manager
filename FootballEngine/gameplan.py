@@ -117,15 +117,147 @@ def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: st
     return a, d, p
 
 
-def ai_plan(team, opponent_report: Optional[dict] = None) -> Plan:
-    """Plan choisi par le staff IA : fidèle aux philosophies des coordinateurs, ajusté si on a un scouting de l'adversaire."""
-    oc, dc = team.oc, team.dc
-    off = []
-    off.append("run_inside" if oc.run_pass < 45 else "pass_short" if oc.pass_depth < 45 else "pass_deep" if oc.pass_depth > 60 else "pass_intermediate")
-    off.append("run_outside" if oc.run_pass < 35 else "protection" if oc.run_pass > 70 else "beat_zone" if oc.man_zone < 50 else "beat_man")
-    dfn = ["pass_rush" if dc.blitz > 55 else "stop_inside" if oc.run_pass > 0 and dc.blitz < 35 else "cover_intermediate"]
-    dfn.append("press_man" if dc.man_zone > 55 else "zone_discipline")
-    rep = (opponent_report or {}).get("offense") if opponent_report else None
-    if rep and rep.get("plays", 0) >= 60:
-        dfn[0] = "stop_inside" if rep["pass_pct"] < 50 else "cover_short" if rep["pass_pct"] > 62 else dfn[0]
-    return make_plan(off, dfn, oc.play_calling, dc.gameplanning)
+# --- Plan de l'IA : philosophie du staff + forces et faiblesses de l'équipe + adversaire ; la qualité de lecture dépend des coachs
+LEAGUE_MEAN, LEAGUE_SPREAD = 70.0, 12.0
+
+
+def _z(players, attrs, n: int) -> float:
+    """Écart (en écarts-types de ligue) de la note moyenne des n premiers joueurs sur ces attributs ; None si le poste est vide (profil neutre)."""
+    vals = [p.a[a] for p in players[:n] for a in attrs if a in p.a]
+    return (sum(vals) / len(vals) - LEAGUE_MEAN) / LEAGUE_SPREAD if vals else None
+
+
+# moyenne et dispersion (entre équipes) de chaque unité dans la ligue : une unité est « forte » ou « faible » par rapport aux autres équipes
+UNIT_LEAGUE = {"run_block": (1.17, 0.25), "pass_block": (1.05, 0.36), "rb": (1.78, 0.35), "qb": (1.41, 0.43), "qb_arm": (1.38, 0.65), "qb_acc": (1.42, 0.63),
+               "route": (1.15, 0.46), "speed": (1.53, 0.36), "te": (0.75, 0.55), "dl_run": (1.36, 0.26), "rush": (1.0, 0.47), "lb": (1.23, 0.31),
+               "man_cov": (1.35, 0.29), "zone_cov": (1.08, 0.26), "deep_cov": (1.56, 0.25)}
+
+
+def unit_profile(team) -> Dict[str, float]:
+    """Forces (> 0) et faiblesses (< 0) d'une équipe par unité, en écarts-types par rapport aux autres équipes de la ligue (bornés à ±2,5)."""
+    raw = _raw_profile(team)
+    return {k: (0.0 if v is None else max(-2.5, min(2.5, (v - UNIT_LEAGUE[k][0]) / UNIT_LEAGUE[k][1]))) for k, v in raw.items()}
+
+
+def _raw_profile(team) -> Dict[str, float]:
+    g = lambda pos: team.players.get(pos, [])
+    ol, dl, lb, cb, s_, wr = g("OL"), g("DL"), g("LB"), g("CB"), g("S"), g("WR")
+    return {
+        "run_block": _z(ol, ("run_block_strength", "run_block_footwork"), 5), "pass_block": _z(ol, ("pass_block_strength", "pass_block_footwork"), 5),
+        "rb": _z(g("RB"), ("carrying", "vision", "speed"), 1), "qb": _z(g("QB"), ("accuracy", "arm_talent", "awareness"), 1),
+        "qb_arm": _z(g("QB"), ("arm_talent",), 1), "qb_acc": _z(g("QB"), ("accuracy", "awareness"), 1),
+        "route": _z(wr, ("route running", "catching"), 3), "speed": _z(wr, ("speed",), 3), "te": _z(g("TE"), ("catching", "route running", "run_block_strength"), 1),
+        "dl_run": _z(dl, ("block_shedding", "strength", "tackle"), 4), "rush": _z(dl, ("pass_rush_strength", "pass_rush_technique"), 4),
+        "lb": _z(lb, ("tackle", "block_shedding", "zone_coverage"), 3), "man_cov": _z(cb + s_, ("man_coverage", "speed"), 4), "zone_cov": _z(cb + s_, ("zone_coverage", "awareness"), 5),
+        "deep_cov": _z(cb + s_, ("speed", "zone_coverage"), 4),
+    }
+
+
+def decision_quality(team, side: str) -> float:
+    """0 à 1 : à quel point le staff lit bien l'adversaire et sa propre équipe (gameplanning, play-calling du coordinateur, gameplanning du head coach)."""
+    c = team.oc if side == "offense" else team.dc
+    hc = getattr(team, "hc", None)
+    base = (0.45 * c.gameplanning + (0.30 * c.play_calling if side == "offense" else 0.30 * c.gameplanning) + 0.25 * (hc.gameplanning if hc else c.gameplanning))
+    return max(0.0, min(1.0, (base - 40.0) / 50.0))
+
+
+def _opp_tendencies(report: Optional[dict]) -> Dict[str, float]:
+    """Habitudes de l'adversaire d'après le scouting (vide si moins de 3 matchs observés ou rapport partiel)."""
+    out: Dict[str, float] = {}
+    if not report or (report.get("games") or 0) < 2:
+        return out
+    off, dfn = report.get("offense") or {}, report.get("defense") or {}
+    if off.get("plays", 0) >= 60:
+        out["pass_pct"] = off["pass_pct"]
+        depth = {d["name"] if "name" in d else d.get("label"): d.get("share", d.get("pct", 0)) for d in off.get("pass_depth") or [] if isinstance(d, dict)}
+        out["deep_share"] = depth.get("deep", depth.get("profonde", 0.0))
+        gaps = {d.get("name") or d.get("label"): d.get("share", d.get("pct", 0)) for d in off.get("run_gaps") or [] if isinstance(d, dict)}
+        out["outside_share"] = gaps.get("outside", gaps.get("extérieur", 0.0))
+        out["sack_pct"] = off.get("sack_pct", 0.0)
+        out["off_ypc"] = off.get("ypc", 4.2)
+    if dfn:
+        out["man_pct"], out["blitz_pct"] = dfn.get("man_pct", 0.0), dfn.get("blitz_pct", 0.0)
+        out["ypc_allowed"], out["press_pct"] = dfn.get("ypc_allowed", 4.2), dfn.get("pressure_pct", 0.0)
+    return out
+
+
+def _offense_scores(team, opp_prof: Optional[Dict[str, float]], t: Dict[str, float], wopp: float) -> Dict[str, float]:
+    oc, me = team.oc, unit_profile(team)
+    pp = (oc.run_pass - 50.0) / 50.0                  # + : philosophie passe
+    depth = (oc.pass_depth - 50.0) / 50.0              # + : jeu en profondeur
+    mz = (oc.man_zone - 50.0) / 50.0
+    o = opp_prof or {}
+    rd = lambda k: o.get(k, 0.0)
+    sc = {
+        "run_inside": -1.3 * pp + 0.7 * me["run_block"] + 0.35 * me["rb"] + wopp * (-0.9 * rd("dl_run") - 0.5 * rd("lb")),
+        "run_outside": -1.0 * pp - 0.3 * depth + 0.25 * me["run_block"] + 0.6 * me["rb"] + 0.25 * me["speed"] + wopp * (-0.6 * rd("lb") - 0.4 * rd("dl_run") - 0.3 * rd("deep_cov")),
+        "pass_short": 0.6 * pp - 1.0 * depth + 0.55 * me["qb_acc"] + 0.5 * me["route"] + wopp * (0.8 * rd("rush") - 0.5 * rd("zone_cov") - 0.5 * rd("lb")),
+        "pass_intermediate": 0.5 * pp - 0.1 * abs(depth) + 0.35 * me["qb"] + 0.35 * me["route"] + 0.2 * me["te"] + wopp * (-0.6 * rd("zone_cov") - 0.3 * rd("lb")),
+        "pass_deep": 0.4 * pp + 1.0 * depth + 0.6 * me["qb_arm"] + 0.55 * me["speed"] + 0.3 * me["pass_block"] + wopp * (-0.8 * rd("deep_cov") - 0.5 * rd("rush")),
+        "beat_man": 0.5 * mz * -1.0 + 0.5 * me["route"] + 0.4 * me["speed"] + wopp * (-0.8 * rd("man_cov") + 0.012 * (t.get("man_pct", 0.0) - 30.0)),
+        "beat_zone": 0.5 * mz + 0.4 * me["qb"] + 0.3 * me["te"] + wopp * (-0.8 * rd("zone_cov") + 0.012 * (30.0 - t.get("man_pct", 30.0))),
+        "protection": 0.3 * pp - 0.9 * me["pass_block"] + wopp * (0.9 * rd("rush") + 0.015 * (t.get("blitz_pct", 25.0) - 25.0)),
+    }
+    if t:
+        sc["run_inside"] += wopp * 0.25 * (t.get("ypc_allowed", 4.2) - 4.2)
+        sc["pass_deep"] -= wopp * 0.015 * (t.get("press_pct", 25.0) - 25.0)
+    return sc
+
+
+def _defense_scores(team, opp_prof: Optional[Dict[str, float]], t: Dict[str, float], wopp: float) -> Dict[str, float]:
+    dc, me = team.dc, unit_profile(team)
+    bl = (dc.blitz - 50.0) / 50.0
+    mz = (dc.man_zone - 50.0) / 50.0
+    o = opp_prof or {}
+    rd = lambda k: o.get(k, 0.0)
+    pass_pct = t.get("pass_pct", 58.0)
+    runny = (50.0 - pass_pct) / 12.0
+    sc = {
+        "stop_inside": 0.6 * me["dl_run"] + 0.3 * me["lb"] - 0.2 * bl + wopp * (0.6 * rd("rb") + 0.5 * rd("run_block") + 0.5 * runny),
+        "stop_outside": 0.4 * me["lb"] + 0.3 * me["deep_cov"] + 0.15 * me["dl_run"] + wopp * (0.5 * rd("rb") + 0.012 * (t.get("outside_share", 40.0) - 40.0) + 0.3 * runny),
+        "cover_short": 0.3 * me["lb"] + 0.3 * me["zone_cov"] + wopp * (0.5 * rd("qb_acc") + 0.4 * rd("route") + 0.012 * (pass_pct - 58.0) - 0.015 * (t.get("deep_share", 20.0) - 20.0)),
+        "cover_intermediate": 0.3 * me["zone_cov"] + 0.2 * me["lb"] + wopp * (0.3 * rd("qb") + 0.3 * rd("te") + 0.2 * rd("route")),
+        "cover_deep": 0.6 * me["deep_cov"] + wopp * (0.6 * rd("qb_arm") + 0.5 * rd("speed") + 0.03 * (t.get("deep_share", 20.0) - 20.0)),
+        "pass_rush": 0.7 * me["rush"] + 1.5 * bl + wopp * (-0.9 * rd("pass_block") + 0.03 * (t.get("sack_pct", 6.5) - 6.5)),
+        "press_man": 1.2 * mz + 0.6 * me["man_cov"] + wopp * (-0.5 * rd("route") - 0.3 * rd("speed")),
+        "zone_discipline": -1.2 * mz + 0.6 * me["zone_cov"] + wopp * (0.2 * rd("qb") - 0.2 * rd("route") + 0.2 * rd("te")),
+    }
+    return sc
+
+
+EXCLUSIVE = {frozenset(("beat_man", "beat_zone")), frozenset(("press_man", "zone_discipline"))}
+
+
+def _pick(scores: Dict[str, float], k: int = MAX_FOCUS) -> list:
+    """Les k meilleurs focus compatibles entre eux (pas deux plans qui se contredisent : battre la man ET la zone, man coverage ET discipline en zone)."""
+    chosen: list = []
+    for f, _ in sorted(scores.items(), key=lambda kv: -kv[1]):
+        if all(frozenset((f, c)) not in EXCLUSIVE for c in chosen):
+            chosen.append(f)
+        if len(chosen) == k:
+            break
+    return chosen
+
+
+def ai_plan(team, opponent_report: Optional[dict] = None, opponent=None) -> Plan:
+    """
+    Plan choisi par le staff IA, à partir de quatre choses : la philosophie des coordinateurs, les forces et faiblesses de leur propre équipe,
+    le scouting de l'adversaire (habitudes) et son effectif (unités faibles/fortes). Seuls des focus compatibles sont retenus.
+    La qualité des stats des coachs (gameplanning, play_calling, gameplanning du head coach) joue sur trois points : le poids donné à l'adversaire
+    (un mauvais staff reste sur ses habitudes), le bruit de la lecture (il peut se tromper de focus) et, comme avant, la puissance du plan (Plan.quality_*).
+    """
+    import random
+    import zlib
+    seed = zlib.crc32(f"{team.name}|{getattr(opponent, 'name', '')}|{(opponent_report or {}).get('games', 0)}".encode())
+    rng = random.Random(seed)
+    tend = _opp_tendencies(opponent_report)
+    opp_prof = unit_profile(opponent) if opponent is not None else None
+    out = {}
+    for side, scorer in (("offense", _offense_scores), ("defense", _defense_scores)):
+        q = decision_quality(team, side)
+        wopp = 0.3 + 0.9 * q                                  # un bon staff s'adapte à l'adversaire, un faible reste sur ses habitudes
+        scores = scorer(team, opp_prof, tend if q > 0.15 else {}, wopp)
+        sd = 0.55 * (1.0 - q) ** 1.5                           # une mauvaise lecture peut faire passer à côté du bon focus
+        scores = {f: v + rng.gauss(0.0, sd) for f, v in scores.items()}
+        out[side] = _pick(scores)
+    return make_plan(out["offense"], out["defense"], team.oc.play_calling, team.dc.gameplanning)
