@@ -453,3 +453,11 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
   Signature West Coast : slant, hitch, texas, hi_lo, screen. Situations : texas / hi_lo en zone rouge, bang8 en coup de poker, sail / y_option aux 2 minutes.
 - Calibrage 2D fait (concepts : 4 itérations ; courses : calib_runs3) ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas.
 - Correction : les coups de poker se jouent dès la 1re down (avant : down courte seulement, donc jamais en 1st & 10).
+
+--- Formations = alignements, snap à part ---
+- Une formation est un ALIGNEMENT : singleback, I-formation, Strong I (offset_i), Weak I, Pro set (split_back), Ace, Heavy, Wing, Unbalanced, Twins, Trey, Doubles, Trips, Bunch, Empty.
+  Le snap (sous le centre / shotgun / pistol) est la profondeur du QB : playbook.SNAPS, FORMATION_SET_OF (clé du moteur -> formation, nom, snap). Le singleback a trois clés
+  (under_center, shotgun, pistol) = une formation jouée de trois façons. Nouvelles clés : i_form, weak_i, twins (geometry : QB_SPOT / BACKS / WR_FORMATION_SPOTS).
+- playbook.canonical_formation : un singleback sous le centre avec deux backs devient i_form (appliqué dans OffenseAI.call et game.py), donc plus de « sous le centre » à 21 personnel.
+- Vue du playbook : formations = alignements ; chaque carte indique les snaps possibles pour ce jeu dans la formation. Les clés internes ne changent pas (tables PLAY_FORMATIONS).
+- Reste : tables par jeu pour les 25 jeux de base (inside, outside, slant...), côté fort / faible (strong left/right) non modélisé, Twins left/right non distingué.

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, front_allowed
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -255,10 +255,10 @@ class OffenseAI:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
             base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
-                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09}
+                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07}
         else:
             base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
-                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08}
+                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06}
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
@@ -340,7 +340,7 @@ class OffenseAI:
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
-            return OffCall(personnel, "run", play, None, self._play_formation(play, personnel, "run", formation))
+            return OffCall(personnel, "run", play, None, canonical_formation(self._play_formation(play, personnel, "run", formation), personnel))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
         weights = {"short": 0.52 - 0.25 * deep_bias, "intermediate": 0.32, "deep": 0.16 + 0.25 * deep_bias}
@@ -383,7 +383,7 @@ class OffenseAI:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
             else:
                 tag = self._beater_tag(exp_cov, rng)
-        return OffCall(personnel, "pass", concept.id, tag, formation)
+        return OffCall(personnel, "pass", concept.id, tag, canonical_formation(formation, personnel))
 
 
 class DefenseAI:

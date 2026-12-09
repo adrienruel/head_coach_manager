@@ -17,7 +17,7 @@ from FootballEngine import returns2d as RT
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine.events import PlayEvent, Situation
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS, canonical_formation
 from FootballEngine.roster import Player, TeamSheet
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
@@ -303,6 +303,9 @@ class Game:
         dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
             self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
+        formation = canonical_formation(formation, call.personnel)
+        if call.formation:
+            call.formation = formation
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
@@ -461,7 +464,11 @@ class Game:
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
-        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, formation)     # même personnel, même formation : seul le jeu change
+        form = formation                                                                  # même personnel, même formation : seul le jeu change
+        if not ai_mod.formation_allowed(form, call.personnel, new.kind):                   # trips / bunch / empty n'existent pas pour une course : on se replie sur un alignement de base
+            form = next(f for f in ("shotgun", "under_center", "pistol") if ai_mod.formation_allowed(f, call.personnel, new.kind))
+            form = canonical_formation(form, call.personnel)
+        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, form)
         ai_mod.validate_off_call(new)
         return new, call.play
 

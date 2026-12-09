@@ -150,7 +150,40 @@ FORMATIONS: Dict[str, Dict] = {
     "trey": {"label": "Trey (TE + 2 WR)", "run": {"inside": 0.0, "outside": 0.4, "draw": 0.3}, "pressure": -0.5, "play_action": 0.8,
              "kinds": ("run", "pass"), "min_te": 1, "min_wr": 2, "vs_zone": 1.0, "vs_man": 0.3},
 }
+FORMATIONS.update({
+    # I-formation : fullback puis tailback alignés derrière le QB sous le centre (deux backs obligatoires) ; la formation reine de la course intérieure
+    "i_form": {"label": "I-formation", "run": {"inside": 1.9, "outside": 0.2, "draw": -1.8}, "pressure": 0.4, "play_action": 2.2,
+               "kinds": ("run", "pass"), "min_rb": 2},
+    # Weak I : le fullback est décalé du côté faible (l'inverse du Strong I) : le tailback choisit son côté, la défense lit mal la force
+    "weak_i": {"label": "Weak I", "run": {"inside": 1.4, "outside": 0.9, "draw": -1.6}, "pressure": 0.3, "play_action": 2.0,
+               "kinds": ("run", "pass"), "min_rb": 2},
+    # Twins : deux receveurs du même côté (extérieur et slot), un receveur seul de l'autre, TE en ligne : 2x1 équilibré
+    "twins": {"label": "Twins", "run": {"inside": 0.6, "outside": 0.6, "draw": -0.3}, "pressure": -0.2, "play_action": 1.2,
+              "kinds": ("run", "pass"), "min_wr": 2, "min_te": 1, "vs_zone": 0.4},
+})
+
+# Une formation est un ALIGNEMENT (I-formation, Strong I, Twins, Trips...) ; le snap (sous le centre, shotgun, pistol) est la profondeur du QB.
+# Clé du moteur -> (identifiant de la formation, nom, snap). Le singleback se joue des trois façons : trois clés, une seule formation.
+SNAPS: Dict[str, str] = {"under_center": "Sous le centre", "shotgun": "Shotgun", "pistol": "Pistol"}
+FORMATION_SET_OF: Dict[str, Tuple[str, str, str]] = {
+    "under_center": ("singleback", "Singleback", "under_center"), "shotgun": ("singleback", "Singleback", "shotgun"), "pistol": ("singleback", "Singleback", "pistol"),
+    "i_form": ("i_form", "I-formation", "under_center"), "offset_i": ("strong_i", "Strong I", "under_center"), "weak_i": ("weak_i", "Weak I", "under_center"),
+    "split_back": ("pro_set", "Pro set (split backs)", "under_center"), "ace": ("ace", "Ace (2 TE)", "under_center"), "heavy": ("heavy", "Heavy (jumbo)", "under_center"),
+    "wing": ("wing", "Wing", "under_center"), "off_balanced": ("unbalanced", "Unbalanced", "under_center"), "twins": ("twins", "Twins", "under_center"),
+    "trey": ("trey", "Trey (TE + 2 WR)", "pistol"), "doubles": ("doubles", "Doubles (2x2)", "shotgun"), "trips": ("trips", "Trips", "shotgun"),
+    "bunch": ("bunch", "Bunch", "shotgun"), "empty": ("empty", "Empty", "shotgun"),
+}
+for _k, (_sid, _sl, _snap) in FORMATION_SET_OF.items():
+    FORMATIONS[_k]["set"], FORMATIONS[_k]["set_label"], FORMATIONS[_k]["snap"] = _sid, _sl, _snap
+    FORMATIONS[_k]["label"] = _sl if _sid != "singleback" else f"{_sl} · {SNAPS[_snap].lower()}"
 BASE_FORMATIONS = ("under_center", "shotgun", "pistol")
+
+
+def canonical_formation(formation: Optional[str], personnel: str) -> Optional[str]:
+    """Un singleback sous le centre avec deux backs dans le champ arrière est un I-formation."""
+    if formation == "under_center" and OFF_PERSONNEL[personnel].rb >= 2:
+        return "i_form"
+    return formation
 
 
 def formation_allowed(formation: Optional[str], personnel: str, kind: str) -> bool:

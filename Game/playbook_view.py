@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from FootballEngine import geometry as G
 from FootballEngine import concepts as CPT
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation
 from Game import playbook_learning as PL
 
 CATEGORIES = CPT.GRAND_TYPES                       # grands types : courses, option / RPO, écrans, passes courtes / intermédiaires / longues, play action, trick plays
@@ -109,14 +109,16 @@ def _stub(n):
 
 
 def _formation(play_id, is_run):
-    """Personnel et formation d'attaque servant au schéma (prédilection du jeu si elle en a une)."""
+    """Personnel et formation d'attaque servant au schéma (prédilection du jeu si elle en a une) ; sous le centre avec deux backs = I-formation."""
     if play_id in SCH.PLAY_HOME:
-        return SCH.PLAY_HOME[play_id]
-    if is_run:
-        return ("21" if play_id == "qb_sneak" or play_id.startswith(("inside", "counter")) else "11"), "under_center"
-    if play_id in ("pa_post", "pa_boot"):
-        return "11", "under_center"
-    return "11", "shotgun"
+        code, form = SCH.PLAY_HOME[play_id]
+    elif is_run:
+        code, form = ("21" if play_id == "qb_sneak" or play_id.startswith(("inside", "counter")) else "11"), "under_center"
+    elif play_id in ("pa_post", "pa_boot"):
+        code, form = "11", "under_center"
+    else:
+        code, form = "11", "shotgun"
+    return code, canonical_formation(form, code)
 
 
 def diagram(play_id):
@@ -167,7 +169,7 @@ def diagram(play_id):
             pts, settle = G.route_points(name, s.x, s.y, s.side)
             routes.append({"label": s.label, "kind": "route", "route": name, "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in pts],
                            "settle": settle, "start": [flip(s.y), round(s.x - los, 1)]})
-    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["label"], "players": players, "routes": routes}
+    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes}
 
 
 def category(play_id):
@@ -180,26 +182,34 @@ def play_formation_table(play_id):
     return [f for f, _ in sorted(table.items(), key=lambda kv: -kv[1])] if table else [_formation(play_id, play_id in RUN_PLAYS)[1]]
 
 
-FORMATION_NOTES = {
-    "under_center": "QB sous le centre : bonnes courses intérieures, meilleure fausse remise.",
-    "shotgun": "QB à 5 yards : lecture plus tôt, moins de pression, draw efficace.",
-    "pistol": "QB à 4 yards, RB derrière lui : équilibre course / passe, base de l'Option.",
-    "split_back": "Deux backs côte à côte : courses extérieures et fausses remises. Demande 2 RB (20, 21, 22).",
-    "heavy": "Fullback et TE serrés : course intérieure +2,4 et protection, mais défense qui ne se laisse pas surprendre. Demande 3 bloqueurs (12, 13, 21, 22).",
+FORMATION_NOTES = {                   # clés = identifiant de la formation (alignement), pas du snap
+    "singleback": "Un seul back derrière le QB, un TE et trois receveurs (11) ou deux TE (12) : la formation la plus courante. Se joue sous le centre (courses intérieures, meilleure fausse remise), en shotgun (lecture plus tôt, draw) ou en pistol (équilibre course / passe, base de l'Option).",
+    "i_form": "Fullback puis tailback alignés derrière le QB sous le centre : la formation reine de la course intérieure (+1,9) et de la fausse remise. Demande 2 backs (20, 21, 22).",
+    "strong_i": "Le fullback est décalé du côté fort, derrière le tackle : course intérieure +1,8, base du Power Run et des jeux iso. Demande 2 backs (20, 21, 22).",
+    "weak_i": "Le fullback est décalé du côté faible, l'inverse du Strong I : le tailback choisit son côté et la défense lit mal la force. Demande 2 backs.",
+    "pro_set": "Deux backs côte à côte derrière le QB : courses extérieures et fausses remises, base du West Coast. Demande 2 backs (20, 21, 22).",
+    "ace": "Deux tight ends en ligne et un seul back : équilibré, bonne menace de course et de play action. Demande 2 TE et 1 seul back (12, 13).",
+    "heavy": "Fullback et TE serrés, trois à quatre blocs devant le QB : course intérieure +2,4 et protection, mais défense qui ne se laisse pas surprendre. Demande 3 bloqueurs (12, 13, 21, 22).",
+    "wing": "Un TE en aile et un fullback décalé : courses extérieures +1,6 et fausses remises. Demande 1 TE et 2 backs (21, 22).",
+    "unbalanced": "Ligne déséquilibrée : le tackle gauche passe à droite, quatre linemen du même côté. Course extérieure +1,8 du côté fort ; demande un TE (11, 12, 13, 21, 22).",
+    "twins": "Deux receveurs (extérieur et slot) du même côté, un seul de l'autre, le TE en ligne : le 2x1 équilibré. Demande 2 WR et 1 TE (11, 12, 21).",
+    "trey": "Un TE et deux receveurs du même côté, le dernier receveur isolé de l'autre : mix course / passe, +1,0 contre zone. Demande 1 TE et 2 WR (11, 12, 21).",
+    "doubles": "Personnel 10, deux receveurs de chaque côté (un extérieur, un slot) : le jeu à 4 receveurs équilibré, léger avantage sur toutes les couvertures. Demande 4 WR (10).",
     "trips": "Trois receveurs du même côté : surcharge la zone (+1,4 contre zone). Passes seulement, 3 WR (10, 11, 20).",
     "bunch": "Trois receveurs groupés : leurs routes se croisent et gênent l'individuelle (+2,2 contre man), moins bon contre la zone. Passes seulement, 3 WR.",
-    "off_balanced": "Ligne déséquilibrée : le tackle gauche passe à droite, quatre linemen du même côté. Course extérieure +1,8 du côté fort ; demande un TE (11, 12, 13, 21, 22).",
-    "empty": "Plus de back dans le champ arrière : cinq receveurs. La défense doit déclarer sa couverture, mais plus personne n'aide à la protection : le QB subit plus de pression que depuis un shotgun classique. Passes seulement (10, 11).",
-    "doubles": "Personnel 10, deux receveurs de chaque côté (un extérieur, un slot) : le jeu à 4 receveurs équilibré, léger avantage sur toutes les couvertures. Demande 4 WR (10).",
-    "ace": "Deux tight ends en ligne et un seul back sous le centre : équilibré, bonne menace de course et de play action. Demande 2 TE et 1 seul back (12, 13).",
-    "offset_i": "Le fullback est décalé derrière le tackle : course intérieure +1,8, base du Power Run et des jeux iso. Demande 2 backs (20, 21, 22).",
-    "wing": "Un TE en aile et un fullback décalé : courses extérieures +1,6 et fausses remises. Demande 1 TE et 2 backs (21, 22).",
-    "trey": "Un TE et deux receveurs du même côté, le dernier receveur isolé de l'autre : mix course / passe, +1,0 contre zone. Demande 1 TE et 2 WR (11, 12, 21).",
+    "empty": "Plus de back dans le champ arrière : cinq receveurs. La défense doit déclarer sa couverture, mais plus personne n'aide à la protection : le QB subit plus de pression. Passes seulement (10, 11).",
 }
+SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "wing", "unbalanced", "twins", "trey", "doubles", "trips", "bunch", "empty")
 
 
 def formations():
-    return [{"id": k, "label": v["label"], "note": FORMATION_NOTES.get(k, ""), "kinds": list(v.get("kinds", ("run", "pass")))} for k, v in FORMATIONS.items()]
+    """Formations = alignements (singleback, I-formation, Strong I, Twins, Trips...). Le snap (sous le centre, shotgun, pistol) est une propriété à part."""
+    out = []
+    for sid in SET_ORDER:
+        keys = [k for k, f in FORMATIONS.items() if f["set"] == sid]
+        out.append({"id": sid, "label": FORMATIONS[keys[0]]["set_label"], "note": FORMATION_NOTES.get(sid, ""), "snaps": [FORMATIONS[k]["snap"] for k in keys],
+                    "kinds": sorted({kd for k in keys for kd in FORMATIONS[k].get("kinds", ("run", "pass"))}, reverse=True), "keys": keys})
+    return out
 
 
 def view(save):
@@ -230,11 +240,14 @@ def view(save):
         item["concept"] = CPT.PLAY_CONCEPT[pid]
         item["beats"] = CPT.beats(pid)
         item["fits"] = {k: round(v, 1) for k, v in CPT.fits(pid).items() if v}
-        item["formations"] = play_formation_table(pid)
-        item["home_formation"] = _formation(pid, is_run)[1]
+        table = play_formation_table(pid)
+        item["formations"] = list(dict.fromkeys(FORMATIONS[k]["set"] for k in table))
+        item["formation_snaps"] = {sid: [FORMATIONS[k]["snap"] for k in table if FORMATIONS[k]["set"] == sid] for sid in item["formations"]}
+        item["home_formation"] = FORMATIONS[_formation(pid, is_run)[1]]["set"]
+        item["home_snap"] = FORMATIONS[_formation(pid, is_run)[1]]["snap"]
         forms = SCH.play_formations(pid)
         if forms:
-            item["info"]["Formations"] = ", ".join(FORMATIONS[f]["label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1]))
+            item["info"]["Formations"] = ", ".join(dict.fromkeys(FORMATIONS[f]["set_label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1])))
         plays.append(item)
     forms = formations()
     for f in forms:
@@ -244,4 +257,4 @@ def view(save):
     defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
                 for k, (lab, grp) in CPT.DEFENSES.items()]
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
-            "formations": forms, "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
+            "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}

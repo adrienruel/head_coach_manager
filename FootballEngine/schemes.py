@@ -267,6 +267,22 @@ for _name, _extra in _WC_RUNS.items():
 OFFENSE_SCHEMES["West Coast"]["signature"] = ["slant", "hitch", "texas", "hi_lo", "screen"]
 
 
+# nouvelles formations : I-formation (singleback à deux backs sous le centre), Weak I (inverse du Strong I), Twins (proche du Trey)
+for _t in PLAY_FORMATIONS.values():
+    if "under_center" in _t and "i_form" not in _t:
+        _t["i_form"] = round(_t["under_center"] * 0.9, 2)
+    if "offset_i" in _t and "weak_i" not in _t:
+        _t["weak_i"] = round(_t["offset_i"] * 0.6, 2)
+    if "trey" in _t and "twins" not in _t:
+        _t["twins"] = round(_t["trey"] * 0.8, 2)
+for _sch in OFFENSE_SCHEMES.values():
+    _f = _sch.get("formations")
+    if _f:
+        _f.setdefault("i_form", _f.get("under_center", 0.7))
+        _f.setdefault("weak_i", _f.get("offset_i", 0.7) * 0.8)
+        _f.setdefault("twins", _f.get("trey", 0.7))
+
+
 def play_formations(play_id: str) -> dict:
     """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
     return PLAY_FORMATIONS.get(play_id, {})

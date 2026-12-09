@@ -22,8 +22,9 @@ PLAY_NAMES = {"zone_slice_left": "zone slice à gauche", "zone_slice_right": "zo
 FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9", "bear": "bear", "stack_46": "46", "tite": "tite", "okie": "okie",
                "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
-FORMATION_NAMES = {"under_center": "sous le centre", "shotgun": "shotgun", "pistol": "pistol", "split_back": "split backs", "heavy": "heavy", "trips": "trips",
-                   "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "offset I",
+FORMATION_NAMES = {"under_center": "singleback sous le centre", "shotgun": "singleback shotgun", "pistol": "singleback pistol", "i_form": "I-formation",
+                   "weak_i": "weak I", "twins": "twins", "split_back": "pro set", "heavy": "heavy", "trips": "trips",
+                   "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "strong I",
                    "wing": "wing", "trey": "trey"}
 BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz"}
 
