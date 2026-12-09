@@ -25,7 +25,7 @@ def evaluate_position(position, df, potential_df, scouts, needs, philo, player_p
         g = ponderate_need(grade[k], needs[position], philo["Need_or_value"])
         pg = ponderate_need(potential_grade[k], needs[position], philo["Need_or_value"])
 
-        if philo["Actual_or_potential"] == "Actual":
+        if philo["Actual_or_potential"] == "News":
             final_grade = (2 * g + pg) / 3
         elif philo["Actual_or_potential"] == "Potential":
             final_grade = (g + 2 * pg) / 3
@@ -97,7 +97,7 @@ def main():
 
     output_df = pd.concat(results, ignore_index=True)
     output_df.to_csv("Teams/team_players_evaluation.csv", index=False)
-    print("✅ Draftboards générés pour toutes les équipes !")
+    print("✅ Draftboards generated for all teams!")
 
 
 if __name__ == "__main__":

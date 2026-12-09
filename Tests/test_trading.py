@@ -92,8 +92,8 @@ def simulate(years=12, seed=0, philosophy=None, **kwargs):
         logs.append(log)
         all_counts.append(counts)
         keys = T.pick_keys(dc)
-        assert keys.is_unique, "un pick existe en double"
-        assert len(dc) == 32 * 7 * 3, "le nombre de picks a changé"
+        assert keys.is_unique, "a duplicate pick exists"
+        assert len(dc) == 32 * 7 * 3, "the number of picks has changed"
     return dc, pd.concat(logs, ignore_index=True), all_counts, philosophy
 
 
@@ -141,7 +141,7 @@ class SingleTrade(unittest.TestCase):
             trade = T.find_trade(sel, rnd, owner, self.dc, self.phil, g, year=START_YEAR, **kw)
             if trade:
                 return sel, owner, trade
-        self.fail("aucun échange trouvé sur 60 picks")
+        self.fail("no trades found on 60 picks")
 
     def test_trade_value_window(self):
         sel, owner, t = self._find()

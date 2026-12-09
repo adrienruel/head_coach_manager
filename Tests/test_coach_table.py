@@ -20,8 +20,8 @@ def coach_test():
                 missing.append((team, pos))
 
     if missing:
-        print("⚠️ Postes manquants :")
+        print("⚠️ Missing positions:")
         for team, pos in missing:
-            print(f"Equipe {team} n'a pas de coach pour {pos}")
+            print(f"Team {team} has no coach for {pos}")
     else:
-        print("✅ Toutes les équipes ont un coach pour chaque poste !")
+        print("✅ All teams have a coach for every position!")

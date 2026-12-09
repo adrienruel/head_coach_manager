@@ -54,25 +54,25 @@ class DefCall:
 def validate_off_call(call: OffCall):
     from FootballEngine.playbook import OFF_PERSONNEL, OFFENSE_TAGS
     if call.personnel not in OFF_PERSONNEL:
-        raise ValueError(f"Personnel offensif inconnu : {call.personnel}")
+        raise ValueError(f"Offensive staff unknown: {call.personnel}")
     table = RUN_PLAYS if call.kind == "run" else PASS_CONCEPTS
     if call.kind not in ("run", "pass") or call.play not in table:
-        raise ValueError(f"Jeu inconnu : {call.kind} / {call.play}")
+        raise ValueError(f"Unknown play: {call.kind} / {call.play}")
     if call.tag and (call.kind != "pass" or call.tag not in OFFENSE_TAGS):
-        raise ValueError(f"Tag offensif invalide : {call.tag}")
+        raise ValueError(f"Invalid offensive tag: {call.tag}")
     if call.formation and call.formation not in FORMATIONS:
-        raise ValueError(f"Formation inconnue : {call.formation}")
+        raise ValueError(f"Unknown formation: {call.formation}")
 
 
 def validate_def_call(call: DefCall):
     from FootballEngine.playbook import BLITZES, DEFENSE_TAGS1, DEFENSE_TAGS2
     if call.personnel not in DEF_PERSONNEL or call.coverage not in COVERAGES or call.blitz not in BLITZES:
-        raise ValueError(f"Appel défensif invalide : {call}")
+        raise ValueError(f"Invalid defensive call: {call}")
     tag1, tag2 = call.tags or (None, None)
     if tag1 and tag1 not in DEFENSE_TAGS1:
-        raise ValueError(f"Tag défensif invalide : {tag1}")
+        raise ValueError(f"Invalid defensive tag: {tag1}")
     if tag2 and (not tag1 or tag2 not in DEFENSE_TAGS2[tag1]):
-        raise ValueError(f"Second tag défensif invalide : {tag2}")
+        raise ValueError(f"Invalid second defensive tag: {tag2}")
 
 
 class Tendencies:

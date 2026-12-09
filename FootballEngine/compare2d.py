@@ -123,11 +123,11 @@ def print_compare(res):
             cells = "  ".join(f"{e:>9}={v:8.3f}" if v is not None else f"{e:>9}=     n/a" for e, v in zip(engines, vals))
             delta = ""
             if len(vals) == 2 and None not in vals and k != "n" and abs(vals[0]) > 1e-9:
-                delta = f"   écart {100 * (vals[1] - vals[0]) / abs(vals[0]):+6.1f} %"
+                delta = f"   gap {100 * (vals[1] - vals[0]) / abs(vals[0]):+6.1f} %"
             print(f"  {k:>8}  {cells}{delta}")
     g = ms.get("2d", {}).get("game")
     if g:
-        print(f"\nCible NFL : points/équipe {TARGETS['points'][0]}, actions/équipe {TARGETS['plays'][0]}")
+        print(f"\nNFL Target: points/team {TARGETS['points'][0]}, team actions {TARGETS['plays'][0]}")
 
 
 # ----------------------------------------------------------------------------- banc d'essai jeu par jeu (plus rapide que des matchs complets)
@@ -247,7 +247,7 @@ def _per_play(m):
 
 
 def print_sensitivity(rows, delta=10.0):
-    print(f"\nSensibilité : +{delta:.0f} points d'attributs sur un groupe (yards par action, avec INT = -45)")
+    print(f"Sensitivity : +{delta:.0f} attribute points on a group (yards per play, with INT = -45)")
     for label, row in rows:
         print(f"  {label:38} abstrait {row['abstract']:+6.2f}   2D {row['2d']:+6.2f}")
 
@@ -294,7 +294,7 @@ def tune(knobs, n=250, seed=11, rounds=2, plays=TUNE_PLAYS):
     T2 = plays2d.T2
     reference = {p: _family_metrics(p, bench(p, n, seed, engines=("abstract",))["abstract"]) for p in plays}
     best = tune_loss(reference, n, seed, plays)
-    print(f"perte de départ {best:.3f}")
+    print(f"sacks {best:.3f}")
     for r in range(rounds):
         for name, (step, lo, hi) in knobs.items():
             base = getattr(T2, name)
@@ -304,7 +304,7 @@ def tune(knobs, n=250, seed=11, rounds=2, plays=TUNE_PLAYS):
                 loss = tune_loss(reference, n, seed, plays)
                 if loss < best - 1e-6:
                     best, base = loss, val
-                    print(f"  tour {r + 1} : {name} = {val:.4g} -> perte {loss:.3f}")
+                    print(f"  tour {r + 1} : {name} = {val:.4g} -> loss {loss:.3f}")
                     break
                 setattr(T2, name, base)
             setattr(T2, name, base)
@@ -336,7 +336,7 @@ def calibrate_concepts(n=500, seed=11, concepts=CALIBRATED_CONCEPTS, lo=-30.0, h
                 a = mid
         adj[c] = round((a + b) / 2, 1)
         plays2d.T2.CONCEPT_ADJ = dict(adj)
-        print(f"  {c:13} cible {target:5.2f}  réglage {adj[c]:+5.1f}  2D {_per_play(bench(c, n, seed, engines=('2d',))['2d']):5.2f}")
+        print(f"  {c:13} cible {target:5.2f}  setting {adj[c]:+5.1f}  2D {_per_play(bench(c, n, seed, engines=('2d',))['2d']):5.2f}")
     return adj
 
 
@@ -359,7 +359,7 @@ def calibrate_runs(n=600, seed=11, plays=CALIBRATED_RUNS, lo=-20.0, hi=20.0, ite
                 a = mid
         adj[p] = round((a + b) / 2, 1)
         plays2d.T2.RUN_ADJ = dict(adj)
-        print(f"  {p:13} cible {target:5.2f}  réglage {adj[p]:+5.1f}  2D {_per_play(bench(p, n, seed, engines=('2d',))['2d']):5.2f}")
+        print(f"  {p:13} cible {target:5.2f}  setting {adj[p]:+5.1f}  2D {_per_play(bench(p, n, seed, engines=('2d',))['2d']):5.2f}")
     return adj
 
 
@@ -406,12 +406,12 @@ def calibrate_concepts_games(n=400, seed=3, iters=3, slope=0.09, damp=0.6, min_n
     adj = dict(plays2d.T2.CONCEPT_ADJ)
     for it in range(iters):
         got = _concept_run(n, seed, "2d", adj)
-        print(f"itération {it + 1} : points / équipe 2D {got['points'] / got['teams']:.2f}")
+        print(f"iteration {it + 1} : points / 2D team {got['points'] / got['teams']:.2f}")
         for p, (yb, nb) in sorted(ydrop(got).items()):
             if p not in target or p not in plays2d.PASS_CONCEPTS_2D or nb < min_n:
                 continue
             step = max(-8.0, min(8.0, (target[p][0] - yb) / slope * damp))
             adj[p] = round(adj.get(p, 0.0) + step, 1)
-            print(f"  {p:13} cible {target[p][0]:5.2f}  2D {yb:5.2f}  réglage {adj[p]:+6.1f}")
+            print(f"  {p:13} cible {target[p][0]:5.2f}  2D {yb:5.2f}  setting {adj[p]:+6.1f}")
     plays2d.T2.CONCEPT_ADJ = dict(adj)
     return adj

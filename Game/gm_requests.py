@@ -28,20 +28,20 @@ def _position_of(player_id):
 def set_request(save, kind, value, on=True):
     """Ajoute (on) ou retire (off) une demande ; keep et let_go s'excluent mutuellement."""
     if modes.controls_gm(save):
-        raise ValueError("Vous êtes votre propre GM : agissez directement (re-signatures, draft...).")
+        raise ValueError("You are your own GM: act directly (re-signings, draft...).")
     if kind not in ("keep", "let_go", "draft_positions"):
-        raise ValueError("Demande inconnue.")
+        raise ValueError("Unknown request.")
     if modes.mode_of(save) == "career":                       # mode Carrière : les demandes s'ouvrent à l'échelon « OC confirmé » et ne portent que sur l'attaque
         from Game import oc_career
         if not oc_career.has_power(save, "gm_requests"):
-            raise ValueError("Mode Carrière : vous pourrez faire des demandes au GM en devenant OC confirmé.")
+            raise ValueError("Career Mode: you can make requests to the GM by becoming a confirmed OC.")
         allowed = oc_career.controlled_positions(save)
         if allowed is not None:
             position = value if kind == "draft_positions" else _position_of(value)
             if position not in allowed and not (position == "CB" and "DB" in allowed):
-                raise ValueError("Mode Carrière : vos demandes au GM ne portent que sur les postes de votre côté du ballon.")
+                raise ValueError("Career Mode: your requests to the GM are limited to positions on your side of the ball.")
     if kind == "draft_positions" and value not in POSITIONS:
-        raise ValueError("Poste inconnu.")
+        raise ValueError("Unknown position.")
     r = requests_of(save)
     values = [v for v in r[kind] if v != value]
     if on:

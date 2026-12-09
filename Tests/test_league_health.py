@@ -70,34 +70,34 @@ class Alerts(unittest.TestCase):
 
     def test_a_dead_pick_market_and_a_pick_dynasty_are_detected(self):
         dead = " | ".join(LH.alerts(self.history(owner_weights=np.ones(32))))               # égalité parfaite : personne n'échange
-        self.assertIn("trop bas", dead)
+        self.assertIn("too low", dead)
         rich = " | ".join(LH.alerts(self.history(owner_weights=np.r_[np.ones(31), 12.0])))  # une équipe à 28 % du capital
-        self.assertIn("Part max du capital de picks trop haut", rich)
+        self.assertIn("Max pick capital too high", rich)
 
     def test_dynasty_is_detected(self):
         h = pd.DataFrame([metrics(2030 + i, champion="T01") for i in range(6)])
-        self.assertTrue(any("Dynastie" in a for a in LH.alerts(h)))
+        self.assertTrue(any("Dynasty" in a for a in LH.alerts(h)))
 
     def test_cap_and_age_and_picks_problems(self):
         h = self.history(payroll_ratio=1.25, age_mean=31.0, owner_weights=np.r_[np.ones(31), 60.0])
         text = " | ".join(LH.alerts(h))
-        self.assertIn("Masse salariale", text)
-        self.assertIn("Âge moyen", text)
-        self.assertIn("capital de picks", text)
-        self.assertIn("Équipes au-dessus du plafond", text)
+        self.assertIn("Payroll", text)
+        self.assertIn("Average Starter Age", text)
+        self.assertIn("pick capital", text)
+        self.assertIn("Teams over the cap", text)
 
     def test_parity_problems(self):
         flat = self.history(wins=np.full(32, 8.5))
         spread = self.history(wins=np.r_[np.full(16, 15.0), np.full(16, 1.0)])
-        self.assertTrue(any("Écart-type" in a and "bas" in a for a in LH.alerts(flat)))
-        self.assertTrue(any("Écart-type" in a and "haut" in a for a in LH.alerts(spread)))
+        self.assertTrue(any("Standard deviation" in a and "too low" in a for a in LH.alerts(flat)))
+        self.assertTrue(any("Standard deviation" in a and "too high" in a for a in LH.alerts(spread)))
 
     def test_grade_drift_is_detected(self):
         h = self.history()
         h["starter_grade"] = np.linspace(80, 85, len(h))                 # +5 points en 6 saisons
-        self.assertTrue(any("Dérive" in a for a in LH.alerts(h)))
+        self.assertTrue(any("grade drift" in a for a in LH.alerts(h)))
         h["starter_grade"] = 80.0
-        self.assertFalse(any("Dérive" in a for a in LH.alerts(h)))
+        self.assertFalse(any("grade drift" in a for a in LH.alerts(h)))
 
     def test_empty_history(self):
         self.assertEqual(LH.alerts(pd.DataFrame()), [])
@@ -110,7 +110,7 @@ class Report(unittest.TestCase):
             LH.write_report(h, d)
             self.assertTrue(os.path.exists(os.path.join(d, "league_health.csv")))
             text = open(os.path.join(d, "league_health.txt"), encoding="utf-8").read()
-            self.assertIn("Saisons simulées : 5", text)
+            self.assertIn("Simulated seasons: 5", text)
             self.assertEqual(len(pd.read_csv(os.path.join(d, "league_health.csv"))), 5)
 
 
@@ -146,5 +146,5 @@ class PlayerStats(unittest.TestCase):
         crazy = dict(ok, stat_max_rec_yds=3000.0, year=2031)
         history = pd.DataFrame([ok, crazy])
         text = " ".join(LH.alerts(history))
-        self.assertIn("Yards de réception du meilleur receveur trop haut", text)
-        self.assertNotIn("Yards de réception du meilleur receveur", " ".join(LH.alerts(history.iloc[:1])))
+        self.assertIn("Best receiver's receiving yards too high", text)
+        self.assertNotIn("Best receiver's receiving yards", " ".join(LH.alerts(history.iloc[:1])))

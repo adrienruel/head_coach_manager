@@ -7,7 +7,7 @@ from Teams import team_needs_generate
 
 def main():
     start_time = time.time()
-    print("🏈 Initialisation de la draft NFL...\n")
+    print("🏈 Initializing NFL draft...\n")
 
     # --- Chargement initial des fichiers (évite de recharger dans la boucle)
     draftboards = pd.read_csv("Teams/team_players_evaluation.csv")
@@ -21,7 +21,7 @@ def main():
     draft_recap = pd.DataFrame(columns=['Teams', 'Round', 'Pick', 'Player', 'Position'])
     trade_log = pd.DataFrame(columns=['Round', 'Pick', 'Traded Down', 'Traded Up', 'Compensation'])
 
-    print(f"📋 {n_pick} choix à effectuer.\n")
+    print(f"📋 {n_pick} choice to make.\n")
 
     # --- Boucle principale
     for i in range(n_pick):
@@ -66,7 +66,7 @@ def main():
         player_name = top_db['Player']
         position = top_db['Position']
 
-        print(f"   🧩 Sélectionné : {player_name} ({position})")
+        print(f"   🧩 Selected : {player_name} ({position})")
 
                 # Suppression du joueur drafté des bases
             # Suppression du joueur drafté des bases
@@ -95,10 +95,10 @@ def main():
         draft_recap.loc[len(draft_recap)] = [team_name, round_num, pick_num, player_name, position]
 
         if (i + 1) % 10 == 0:
-            print(f"   ✅ {i+1}/{n_pick} picks effectués ({round((i+1)/n_pick*100, 1)}%)")
+            print(f"   ✅ {i+1}/{n_pick} picks made ({round((i+1)/n_pick*100, 1)}%)")
 
     # --- Post-traitement
-    print("\n🧾 Compilation des résultats de draft...")
+    print("\n🧾 Draft results compilation...")
 
     prospects = pd.read_csv("Players/all_players_espn.csv")
     draft_recap = draft_recap.merge(prospects, how="left", left_on="Player", right_on="name").drop(columns=['name'])
@@ -106,8 +106,8 @@ def main():
     draft_recap.to_csv("Draft/draft_recap.csv", index=False)
     trade_log.to_csv("Draft/trade_log.csv", index=False)
 
-    print(f"\n🏁 Draft terminée en {round(time.time() - start_time, 2)} secondes.")
-    print("📊 Résultats enregistrés : Draft/draft_recap.csv et Draft/trade_log.csv\n")
+    print(f"\n🏁 Draft ended in {round(time.time() - start_time, 2)} secondes.")
+    print("📊 Results saved: Draft/draft_recap.csv and Draft/trade_log.csv\n")
 
 
 if __name__ == "__main__":

@@ -6,9 +6,9 @@ import pandas as pd
 
 from Game import news, news_series as NS
 
-LONG = "Trammell et Campbell dominent le classement. " * 20
+LONG = "Trammell and Campbell dominate the standings. " * 20
 FACTS = {"annee": 2027, "_cite": ["Trammell", "Campbell"], "valeur": 12.5}
-SPEC = {"label": "Test", "prompt": lambda f, p: "écris", "template": lambda f, p: ("Gabarit", "Texte automatique Trammell Campbell."), "min_words": 80, "keep": ("valeur",)}
+SPEC = {"label": "Test", "prompt": lambda f, p: "write", "template": lambda f, p: ("Template", "Automatic text Trammell Campbell."), "min_words": 80, "keep": ("valeur",)}
 PERSONA = {"name": "A B", "role": "journaliste", "outlet": "Journal", "style": "neutre"}
 
 
@@ -17,13 +17,13 @@ class Validation(unittest.TestCase):
         self.assertTrue(news.validate(LONG, FACTS)[0])
 
     def test_missing_names_and_foreign_numbers_are_refused(self):
-        ok, why = news.validate("Trammell seul. " * 40, FACTS)
+        ok, why = news.validate("Trammell only. " * 40, FACTS)
         self.assertFalse(ok)
         self.assertIn("Campbell", " ".join(why))
-        ok, why = news.validate(LONG + " Il a marqué 99 points.", FACTS)
+        ok, why = news.validate(LONG + " He scored 99 points.", FACTS)
         self.assertFalse(ok)
         self.assertIn("99", " ".join(why))
-        self.assertTrue(news.validate(LONG + " Il vaut 12 millions.", FACTS)[0])      # 12 figure dans le dossier
+        self.assertTrue(news.validate(LONG + " It's worth 12 million.", FACTS)[0])      # 12 figure dans le dossier
 
     def test_too_short_is_refused(self):
         self.assertFalse(news.validate("Trammell Campbell", FACTS)[0])
@@ -33,7 +33,7 @@ class Writing(unittest.TestCase):
     def test_template_when_llm_is_down(self):
         with mock.patch.object(news, "llm_available", lambda: False):
             title, body, source, model, notes = news.make_article(SPEC, FACTS, PERSONA, None, True)
-        self.assertEqual((title, source), ("Gabarit", "template"))
+        self.assertEqual((title, source), ("Template", "template"))
 
     def test_no_llm_call_when_ai_is_not_wanted(self):
         with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate") as gen:
@@ -42,18 +42,18 @@ class Writing(unittest.TestCase):
 
     def test_invalid_llm_text_is_retried_then_replaced(self):
         calls = []
-        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: calls.append(1) or "Titre\n\nSeulement Trammell."):
+        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: calls.append(1) or "Title\n\nOnly Trammell."):
             _, _, source, _, notes = news.make_article(SPEC, FACTS, PERSONA, None, True)
         self.assertEqual((len(calls), source, len(notes)), (2, "template", 2))
 
     def test_valid_llm_text_is_kept(self):
-        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: "## Un titre\n\n" + LONG):
+        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: "## A title\n\n" + LONG):
             title, _, source, _, _ = news.make_article(SPEC, FACTS, PERSONA, None, True)
-        self.assertEqual((title, source), ("Un titre", "llm"))
+        self.assertEqual((title, source), ("A title", "llm"))
 
     def test_short_comment_has_no_title(self):
         spec = {**SPEC, "short": True, "min_words": 5}
-        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: "Trammell et Campbell, quel choix pour cette équipe ce soir."):
+        with mock.patch.object(news, "llm_available", lambda: True), mock.patch.object(news, "llm_generate", lambda s, p, n=0: "Trammell and Campbell, what choice for this team tonight."):
             title, body, source, _, _ = news.make_article(spec, FACTS, PERSONA, None, True)
         self.assertEqual((title, source), ("", "llm"))
 
@@ -121,22 +121,22 @@ class SeriesTemplates(unittest.TestCase):
         self.assertIn("Bears", NS.preview_template(prev, None)[1])
         deb = {"annee": 2026, "aubaines": [], "paris": [], "meilleures_classes": [{"equipe": "Bears", "note": "A"}], "pires_classes": [{"equipe": "Jets", "note": "D"}],
                "votre_equipe": {"equipe": "Bears", "note": "A", "rang_parmi_les_equipes": 1, "choix": ["n°1 A B (OL)"]}}
-        self.assertIn("Votre classe", NS.debrief_template(deb, None)[1])
-        live = {"choix": 1, "equipe": "Bears", "joueur": "A B", "poste": "OL", "universite": "Ohio", "lecture": "un choix conforme au consensus", "besoin_de_l_equipe_au_poste": "besoin"}
+        self.assertIn("Your class", NS.debrief_template(deb, None)[1])
+        live = {"choix": 1, "equipe": "Bears", "joueur": "A B", "poste": "OL", "universite": "Ohio", "lecture": "consensus pick", "besoin_de_l_equipe_au_poste": "besoin"}
         self.assertIn("A B", NS.live_template(live, None)[1])
 
 
 class DebriefFacts(unittest.TestCase):
     def test_steals_reaches_and_grades(self):
-        recap = pd.DataFrame([{"pick": i + 1, "round": 1, "team": f"T{i % 3}", "player_id": f"p{i}", "name": f"NOM{i}  Prenom", "position": "QB", "auto": True} for i in range(6)])
-        pros = pd.DataFrame({"name": [f"NOM{i}  Prenom" for i in range(6)]}, index=[f"p{i}" for i in range(6)])
+        recap = pd.DataFrame([{"pick": i + 1, "round": 1, "team": f"T{i % 3}", "player_id": f"p{i}", "name": f"NOM{i}  First Name", "position": "QB", "auto": True} for i in range(6)])
+        pros = pd.DataFrame({"name": [f"NOM{i}  First Name" for i in range(6)]}, index=[f"p{i}" for i in range(6)])
         ranks = pd.Series([30, 2, 3, 4, 5, 6], index=pros.index)            # p0 pris n°1 alors que 30e du consensus : un pari
         real = pd.read_csv
         with mock.patch.object(NS, "_espn", lambda save=None: (pros, ranks)), mock.patch.object(NS, "_needs", lambda: {}), \
                 mock.patch("pandas.read_csv", lambda p, *a, **k: recap.copy() if str(p) == "Draft/draft_recap.csv" else real(p, *a, **k)), \
                 mock.patch("os.path.exists", lambda p: True):
             f = NS.debrief_facts({"year": 2026, "team": "T0"})
-        self.assertEqual(f["paris"][0]["nom"], "Prenom Nom0")
+        self.assertEqual(f["paris"][0]["nom"], "First Name Nom0")
         self.assertEqual(len(f["meilleures_classes"]), 3)
         self.assertIn("votre_equipe", f)
 
@@ -151,10 +151,10 @@ class FreeAgencyWeeks(unittest.TestCase):
         with mock.patch.object(NS, "_best_unsigned", lambda save, n=5: [{"nom": "Jean Z", "poste": "QB", "age": 30, "valeur_marchande_millions": 3.0}]):
             f = NS.fa_week_facts({"year": 2026, "team": "Bears"}, {"last": last, "weeks": 8})
         self.assertEqual(f["semaine"], 2)
-        self.assertEqual(f["plus_gros_mouvements"][0]["lecture"], "au-dessus de sa valeur de marché")
+        self.assertEqual(f["plus_gros_mouvements"][0]["lecture"], "above his market value")
         self.assertEqual(f["vos_signatures"][0]["equipe"], "Bears")
         title, body = NS.fa_week_template(f, None)
-        self.assertIn("semaine 2", title)
+        self.assertIn("week 2", title)
         self.assertIn("Jean A", body)
 
     def test_empty_week_has_no_article(self):
@@ -171,7 +171,7 @@ class FreeAgencyWeeks(unittest.TestCase):
         with mock.patch.object(NS, "_best_unsigned", lambda save, n=5: []):
             wrap = NS.fa_wrap_facts(save)
         self.assertEqual(wrap["signatures_au_total"], 2)
-        self.assertIn("Votre classe" if False else "Free agency 2026", NS.fa_wrap_template(wrap, None)[0])
+        self.assertIn("Your grade" if False else "Free agency 2026", NS.fa_wrap_template(wrap, None)[0])
 
 
 class DraftFeed(unittest.TestCase):

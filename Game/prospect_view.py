@@ -28,7 +28,7 @@ TIER_THRESHOLDS = (1.0, 2.0, 3.5, 5.0)           # score de connaissance minimal
 POSITION_WEIGHT = 0.4
 PUBLIC_SCORE = {2: 1.0, 1: 0.5}
 HIDDEN_ATTRIBUTES = ("learning", "durability", "drive")
-TIER_NAMES = {1: "Note globale", 2: "Potentiel global", 3: "Première estimation", 4: "Estimation affinée", 5: "Attributs cachés"}
+TIER_NAMES = {1: "Overall Grade", 2: "Overall Potential", 3: "Initial estimate", 4: "Refined estimate", 5: "Hidden Attributes"}
 # (part haute de la classe, lettre) : le meilleur 3 % = A+, etc.
 LETTERS = [(0.03, "A+"), (0.08, "A"), (0.15, "A-"), (0.25, "B+"), (0.38, "B"), (0.52, "B-"), (0.65, "C+"), (0.78, "C"), (0.90, "C-"), (1.01, "D")]
 
@@ -124,11 +124,11 @@ def _class_week():
 
 def view(save, position=None, query=None, watch_only=False):
     if not save.get("team"):
-        return {"available": False, "reason": "Pas d'équipe."}
+        return {"available": False, "reason": "No team."}
     info = college_season.class_info()
     board = _board(save)
     if info is None or board is None or board.empty:
-        return {"available": False, "reason": "La classe de prospects est créée au début de la saison : revenez à ce moment-là."}
+        return {"available": False, "reason": "The prospect class is created at the start of the season: return to that time."}
     pros = pd.read_csv(college_season.PROSPECTS_PATH, usecols=lambda c: c in ("player_id", "name", "position", "college", "production", "age", "type", "durability"))\
         .drop_duplicates("player_id").set_index("player_id")
     watch = set(save.get("prospect_watch", []))
@@ -221,11 +221,11 @@ def mask_detail(save, player_id, detail, durability=None, prospect_row=None):
         cons, clutch = knowledge.hidden_traits(player_id)
         team = save["team"]
         read = lambda v, label, sd: v + _z(team, year, player_id, label) * sd  # noqa: E731
-        bucket = lambda v, lo, hi: "Élevée" if v >= hi else ("Faible" if v < lo else "Correcte")  # noqa: E731
+        bucket = lambda v, lo, hi: "High" if v >= hi else ("Weak" if v < lo else "Average")  # noqa: E731
         lvl = conduct.read_level(player_id, team, year)
         drive = detail["info"].get("drive_estimate")
-        detail["hidden"] = {"drive": bucket(float(drive), 58, 76).replace("Élevée", "Élevé").replace("Correcte", "Correct") if drive is not None else None, "consistency": bucket(read(cons, "cons", 7), 58, 76), "clutch": bucket(read(clutch, "clutch", 8), 42, 60),
-                            "character": conduct.level_info(lvl), "reliability": "Lecture du caractère fiable dans environ 8 cas sur 10."}
+        detail["hidden"] = {"drive": bucket(float(drive), 58, 76).replace("High", "High").replace("Average", "Correct") if drive is not None else None, "consistency": bucket(read(cons, "cons", 7), 58, 76), "clutch": bucket(read(clutch, "clutch", 8), 42, 60),
+                            "character": conduct.level_info(lvl), "reliability": "Reading the reliable character in about 8 out of 10 cases."}
         if conduct.known_character(player_id) is None:
             conduct.reveal(player_id, lvl, "scouting", year)     # vous le savez désormais (lecture conservée après la draft)
     else:

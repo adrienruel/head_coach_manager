@@ -122,3 +122,7 @@ Interface et outillage
 - Health check de la ligue (Game/league_health.py) : parité, plafond, âge, qualité, picks, stats individuelles ; 25 saisons par défaut ; en parallèle du jeu.
 - Optimisation : cache CSV (Game/fastcsv.py), table des coachs sans reconstruction des équipes (roster.coach_table) : une saison simulée passe de 228 s à 96 s.
 - Saves compactes (presets gzip), noms diversifiés (utils/name_pools.py), preset de base reconstruit depuis une simulation de 15 ans, potentiel aligné sur le niveau avec l'âge.
+
+FAIT — Traduction en anglais (UI, textes du moteur, tests) : appliquée par traduction automatique (gemma + glossaire).
+  Reste : commentaires/docstrings et noms de clés JSON des articles toujours en français ; relire l'UI dans le navigateur (formats d'argent, pluriels, fragments mixtes).
+  Tests statistiques connus instables : test_statistics_in_line_with_nfl, test_kickoff_return_is_played_in_space, test_your_gm_improves...

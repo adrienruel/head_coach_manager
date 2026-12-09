@@ -56,7 +56,7 @@ class Store(unittest.TestCase):
         self.assertEqual(pos, {"QB": 1})
 
 
-@unittest.skipUnless(os.path.isdir(os.path.join(ROOT, "Teams")), "données absentes")
+@unittest.skipUnless(os.path.isdir(os.path.join(ROOT, "Teams")), "missing data")
 class WithGameData(unittest.TestCase):
     """Copie des dossiers de données dans un dossier temporaire, puis scouting d'une vraie classe."""
 

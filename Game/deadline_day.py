@@ -44,7 +44,7 @@ def prepare(save):
 def start(save):
     st = _fresh(save)
     if not st or not is_deadline(save):
-        raise ValueError("La deadline des échanges n'est pas ouverte.")
+        raise ValueError("The trade deadline is not open.")
     if st["started"] is None:
         st["started"] = time.time()
         write_save(save)
@@ -143,4 +143,4 @@ def assert_open(save):
     """Les échanges de la deadline sont refusés une fois la journée terminée."""
     st = _fresh(save)
     if st and st["closed"] and is_deadline(save):
-        raise ValueError("La deadline des échanges est passée.")
+        raise ValueError("The trade deadline has passed.")

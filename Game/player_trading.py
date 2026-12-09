@@ -127,12 +127,12 @@ def payable_limit(value_of_asset, pick_multiplier=1.0, trading_skill=50.0):
 
 # --- Joueurs rendus disponibles par les équipes IA (trading block de la ligue)
 BLOCK_REASONS = {
-    "refuses": "Refuse de prolonger",
-    "surplus": "Surplus à son poste",
-    "rebuild": "Reconstruction : vend ses vétérans",
-    "cap": "Masse salariale trop lourde",
-    "injured": "Blessé longtemps",
-    "win_now_young": "Win now : cède un jeune remplaçant",
+    "refuses": "Refuses to re-sign",
+    "surplus": "Over at position",
+    "rebuild": "Rebuilding: sells his veterans",
+    "cap": "Payroll too heavy",
+    "injured": "Long-term Injured",
+    "win_now_young": "Win now: trades a young backup",
 }
 CAP_PRESSURE = 0.97                 # masse salariale / plafond à partir duquel une équipe veut se délester
 OVERPAID_RATIO = 1.25

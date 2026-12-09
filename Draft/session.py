@@ -215,7 +215,7 @@ class DraftSession:
             row = self.capital[(self.capital["Year"] == int(y)) & (self.capital["Round"] == int(r)) & (self.capital["Team"] == t)]
             label = f"{y} tour {r} ({t})"
             if not row.empty and int(row.iloc[0]["Year"]) == self.year:
-                label = f"pick #{int(row.iloc[0]['Pick'])} ({y}, tour {r})"
+                label = f"pick #{int(row.iloc[0]['Pick'])} ({y}, round {r})"
             out.append(label)
         return out
 
@@ -368,7 +368,7 @@ class DraftSession:
         """Offre d'une équipe IA pour VOTRE pick."""
         offer = self.draft.get("offer")
         if not offer:
-            raise ValueError("Aucune offre en attente.")
+            raise ValueError("No offers pending.")
         self._note_answer(bool(accept))
         if accept:
             self._execute(offer, self.save["team"])
@@ -384,17 +384,17 @@ class DraftSession:
         """Proposition d'une équipe IA : son pick contre un lot de VOS picks."""
         prop = self.draft.get("proposal")
         if not prop:
-            raise ValueError("Aucune proposition en attente.")
+            raise ValueError("No offers pending.")
         row = self.order.iloc[self.current]
         if int(row["Pick"]) != prop["selection"]:
             self.draft["proposal"] = None
-            raise ValueError("Cette proposition a expiré.")
+            raise ValueError("This proposal has expired.")
         c = self.draft["clock"]
         self._note_answer(bool(accept))
         if accept:
             if c["elapsed"] > prop["expires"] + 1e-9:
                 self.draft["proposal"] = None
-                raise ValueError("Cette proposition a expiré.")
+                raise ValueError("This proposal has expired.")
             seller = row["Teams"]
             self._execute(prop, seller)
             limit = c["events"]["limit"]

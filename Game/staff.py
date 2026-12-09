@@ -17,9 +17,9 @@ from Coaches import coach_model as M
 from Game import coach_hiring
 
 ROLES = ["HC", "OC", "DC", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST", "SCOUT", "PHYSIO"]
-ROLE_LABELS = {"HC": "Head coach", "OC": "Coordinateur offensif", "DC": "Coordinateur défensif", "ST": "Coordinateur équipes spéciales",
-               "QB": "Coach QB", "RB": "Coach RB", "WR": "Coach WR", "TE": "Coach TE", "OL": "Coach OL", "DL": "Coach DL",
-               "LB": "Coach LB", "DB": "Coach DB", "SCOUT": "Scout", "PHYSIO": "Physio"}
+ROLE_LABELS = {"HC": "Head coach", "OC": "Offensive coordinator", "DC": "Defensive coordinator", "ST": "Special Teams Coordinator",
+               "QB": "QB Coach", "RB": "RB Coach", "WR": "WR Coach", "TE": "TE Coach", "OL": "OL Coach", "DL": "DL Coach",
+               "LB": "LB Coach", "DB": "DB Coach", "SCOUT": "Scout", "PHYSIO": "Physio"}
 OPEN_PHASES = ("coach_hiring", "resign", "free_agency", "draft", "preseason", "season_done")
 TEAM_COACHES, COACHES = "Coaches/team_coaches.csv", "Coaches/coaches.csv"
 SHOWN = ["team_chemistry", "play_calling", "gameplanning", "discipline", "teaching", "player_developpement"]
@@ -83,7 +83,7 @@ def staff_view(save):
     year = int(save["year"])
     return {"open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
             "payroll": float(mine["salary"].sum()), "budget": coach_hiring.budget_of(save), "severance": float(save.get("staff_severance", 0.0)),
-            "reason": "" if staff_open(save) else "Le staff se modifie hors saison régulière (après la saison, jusqu'à l'avant-saison)."}
+            "reason": "" if staff_open(save) else "The staff changes outside the regular season (after the season, until pre-season)."}
 
 
 def _last_season(save):
@@ -133,13 +133,13 @@ def firing_review(save):
         rank = float((scores < c["rating"]).mean())
         reasons = []
         if rank < WEAK_SHARE:
-            reasons.append(f"parmi les {round(WEAK_SHARE * 100)} % les plus faibles de la ligue à ce poste")
+            reasons.append(f"among the {round(WEAK_SHARE * 100)} % of the weakest in the league at this position")
         if role == "HC" and wins is not None and wins <= 6:
-            reasons.append(f"seulement {wins} victoires la saison dernière")
+            reasons.append(f"seulement {wins} last season's wins")
         if role == "OC" and team in bad_off:
-            reasons.append("une des 8 pires attaques de la ligue")
+            reasons.append("one of the league's 8 worst offenses")
         if role == "DC" and team in bad_def:
-            reasons.append("une des 8 pires défenses de la ligue")
+            reasons.append("one of the league's 8 worst defenses")
         owed = 0.5 * float(c.get("salary") or 0) * max(0, int(c.get("contract") or 1) - 1)
         out.append({"role": role, "label": entry["label"], "name": c["name"], "rating": c["rating"], "percentile": round(rank * 100), "contract": c.get("contract"),
                     "salary": c.get("salary"), "severance": owed, "advice": "fire" if reasons else "keep", "reasons": reasons})
@@ -148,7 +148,7 @@ def firing_review(save):
 
 def candidates(save, role, search=None, limit=40):
     if role not in ROLES:
-        raise ValueError("Poste inconnu.")
+        raise ValueError("Unknown position.")
     coaches, tc, mine = _load(save)
     year = int(save["year"])
     hired_elsewhere = set(tc[tc["Team"] != save["team"]]["Coach"])
@@ -179,11 +179,11 @@ def candidates(save, role, search=None, limit=40):
 
 def fire_coach(save, role):
     if not staff_open(save):
-        raise ValueError("Le staff se modifie hors saison régulière.")
+        raise ValueError("The staff changes off the regular season.")
     tc = pd.read_csv(TEAM_COACHES)
     mask = (tc["Team"] == save["team"]) & (tc["Position"] == role)
     if not mask.any():
-        raise ValueError("Ce poste est déjà vacant.")
+        raise ValueError("This position is already vacant.")
     row = tc[mask].iloc[0]
     owed = 0.5 * float(row["salary"]) * max(0, int(row["contract"]) - 1) if "salary" in tc.columns else 0.0       # moitié des années restantes
     save["staff_severance"] = float(save.get("staff_severance", 0.0)) + owed
@@ -198,29 +198,29 @@ def fire_coach(save, role):
 
 def hire_coach(save, role, coach_id, years):
     if not staff_open(save):
-        raise ValueError("Le staff se modifie hors saison régulière.")
+        raise ValueError("The staff changes off the regular season.")
     if save.get("phase") == "coach_hiring":
-        raise ValueError("Pendant la phase Coachs, l'embauche passe par les offres du marché.")
+        raise ValueError("During the Coach phase, hiring goes through market offers.")
     years = int(years)
     if not 1 <= years <= 5:
-        raise ValueError("Durée entre 1 et 5 ans.")
+        raise ValueError("Duration between 1 and 5 years.")
     coaches, tc, mine = _load(save)
     if role not in ROLES:
-        raise ValueError("Poste inconnu.")
+        raise ValueError("Unknown position.")
     if (mine["Position"] == role).any():
-        raise ValueError("Ce poste est occupé : licenciez d'abord son titulaire.")
+        raise ValueError("This position is occupied: fire the starter first.")
     match = coaches[coaches["coach_id"] == coach_id]
     if match.empty:
-        raise ValueError("Coach inconnu.")
+        raise ValueError("Unknown coach.")
     if coach_id in set(tc[tc["Team"] != save["team"]]["Coach"]):
-        raise ValueError("Ce coach est sous contrat avec une autre équipe.")
+        raise ValueError("This coach is under contract with another team.")
     c = match.iloc[0]
     row = _row(c, role, mine)
     ask = M.ask_salary(row["rating"], role, int(save["year"]))
     ours = coach_id in set(mine["Coach"])
     price = CM.CUMUL_SHARE * ask if ours else ask * DIRECT_PREMIUM
     if float(mine["salary"].sum()) + price > coach_hiring.budget_of(save):
-        return {"accepted": False, "reason": "Budget du staff dépassé."}
+        return {"accepted": False, "reason": "Staff budget exceeded."}
     if not ours:
         u = M.utility(c["motivation"], price, ask, years, coach_hiring.appeals(int(save["year"])).get(save["team"], 0.5),
                       M.alignment(c, _reference(coaches, mine), role))

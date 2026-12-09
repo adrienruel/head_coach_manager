@@ -176,7 +176,7 @@ def ratings_df():
 
     # --- Sauvegarde
     final_df.to_csv("Draft/all_prospects_ratings.csv", index=False)
-    print(f"✅ {n_new} prospects générés avec des IDs uniques (à partir de {start}).")
+    print(f"✅ {n_new} prospects generated with unique IDs (starting from {start}).")
 
 
 

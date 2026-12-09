@@ -29,18 +29,18 @@ class Objectives(unittest.TestCase):
     def test_three_peat_is_lost_on_the_first_miss(self):
         save = self.sc("three_peat")
         scenarios.after_season(save, entry("Champion"))
-        scenarios.after_season(save, entry("Éliminé en Divisional"))
+        scenarios.after_season(save, entry("Eliminated in Divisional"))
         self.assertEqual(save["scenario"]["done"], "lost")
 
     def test_rebuild_is_won_by_one_playoff_run_and_lost_after_three_seasons(self):
         save = self.sc("rebuild")
-        scenarios.after_season(save, entry("Non qualifié"))
+        scenarios.after_season(save, entry("Did not qualify"))
         self.assertIsNone(save["scenario"]["done"])
-        scenarios.after_season(save, entry("Éliminé au Wild Card"))
+        scenarios.after_season(save, entry("Eliminated in Wild Card"))
         self.assertEqual(save["scenario"]["done"], "won")
         save = self.sc("rebuild")
         for _ in range(3):
-            scenarios.after_season(save, entry("Non qualifié"))
+            scenarios.after_season(save, entry("Did not qualify"))
         self.assertEqual(save["scenario"]["done"], "lost")
 
     def test_standard_has_no_objective(self):
@@ -149,7 +149,7 @@ class NewScenarios(unittest.TestCase):
         orig = scenarios._still_on_team
         scenarios._still_on_team = lambda s, pid: False
         try:
-            scenarios.after_season(save, entry("Éliminé au Wild Card"))
+            scenarios.after_season(save, entry("Eliminated in Wild Card"))
         finally:
             scenarios._still_on_team = orig
         self.assertEqual(save["scenario"]["done"], "lost")
@@ -159,10 +159,10 @@ class PlayoffRace(unittest.TestCase):
         info = scenarios.SCENARIOS["playoff_race"]
         self.assertEqual((info["start_week"], info["seasons"]), (8, 1))
         save = {"scenario": {"id": "playoff_race", "seasons_left": 1, "titles": 0, "playoffs": 0, "done": None}}
-        scenarios.after_season(save, entry("Éliminé au Wild Card"))
+        scenarios.after_season(save, entry("Eliminated in Wild Card"))
         self.assertEqual(save["scenario"]["done"], "won")
         save = {"scenario": {"id": "playoff_race", "seasons_left": 1, "titles": 0, "playoffs": 0, "done": None}}
-        scenarios.after_season(save, entry("Non qualifié"))
+        scenarios.after_season(save, entry("Did not qualify"))
         self.assertEqual(save["scenario"]["done"], "lost")
 
 

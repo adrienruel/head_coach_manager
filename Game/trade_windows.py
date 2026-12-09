@@ -5,21 +5,21 @@ deadline, on ouvre une étape d'échanges avant de continuer.
 
 TRADE_DEADLINE_WEEK = 9     # dernière semaine de matchs précédée d'une fenêtre d'échanges
 OFFSEASON_PHASES = ("resign", "free_agency", "draft", "preseason")
-LABELS = {"resign": "Re-signatures", "free_agency": "Free agency", "draft": "Draft", "preseason": "Avant-saison"}
+LABELS = {"resign": "Re-signings", "free_agency": "Free agency", "draft": "Draft", "preseason": "Preseason"}
 
 
 def window(phase, week=0):
     """{'open': bool, 'label': str, 'detail': str} pour l'étape courante (`week` = semaines de matchs déjà jouées)."""
     if phase in OFFSEASON_PHASES:
-        extra = " (les joueurs en fin de contrat ne peuvent pas être échangés)" if phase == "resign" else ""
-        return {"open": True, "label": f"Échanges ouverts — {LABELS[phase]}", "detail": "Joueurs et picks" + extra}
+        extra = " (players on expiring contracts cannot be traded)" if phase == "resign" else ""
+        return {"open": True, "label": f"Trades open — {LABELS[phase]}", "detail": "Players and picks" + extra}
     if phase == "season":
         if week < TRADE_DEADLINE_WEEK:
-            return {"open": True, "label": f"Échanges ouverts — avant la semaine {week + 1}",
-                    "detail": f"Dernière fenêtre : avant la semaine {TRADE_DEADLINE_WEEK}"}
-        return {"open": False, "label": "Deadline des échanges passée",
-                "detail": f"La dernière fenêtre était avant la semaine {TRADE_DEADLINE_WEEK}"}
-    return {"open": False, "label": "Échanges fermés", "detail": ""}
+            return {"open": True, "label": f"Trades open — before the week {week + 1}",
+                    "detail": f"Last window: before the week {TRADE_DEADLINE_WEEK}"}
+        return {"open": False, "label": "Trade deadline passed",
+                "detail": f"The last window was before week {TRADE_DEADLINE_WEEK}"}
+    return {"open": False, "label": "Trades closed", "detail": ""}
 
 
 def sim_target(done_week, requested, last_week):

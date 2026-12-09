@@ -164,7 +164,7 @@ class FullGame(unittest.TestCase):
                     os.symlink(os.path.join(ROOT, folder), os.path.join(tmp, folder), target_is_directory=True) if hasattr(os, "symlink") else None
                 out = adapter.simulate_match("Patriots", "Chiefs", "2030", "1")
             except OSError:
-                self.skipTest("liens symboliques indisponibles")
+                self.skipTest("unavailable symbolic links")
             finally:
                 os.chdir(old)
                 roster.clear_cache()
@@ -183,7 +183,7 @@ class ZoneTagsAndProtection(unittest.TestCase):
         self.assertLess(man, 0)
 
     def test_blitz_beater_reduces_pressure_especially_against_the_blitz(self):
-        a, b = synthetic_league.team("Attaque"), synthetic_league.team("Défense")          # équipes construites à la main : indépendant des données
+        a, b = synthetic_league.team("Offense"), synthetic_league.team("Defense")          # équipes construites à la main : indépendant des données
         off = resolve.build_off_unit(a, playbook.OFF_PERSONNEL["11"])
         dfn = resolve.build_def_unit(b, playbook.DEF_PERSONNEL["4-3"])
 

@@ -31,17 +31,17 @@ def stat_line(totals_row):
     r = totals_row
     pos = r["position"]
     if pos == "QB" and r["pass_att"] > 0:
-        return f"{int(r['pass_cmp'])}/{int(r['pass_att'])} · {int(r['pass_yds'])} yds · {int(r['pass_td'])} TD · {int(r.get('int_thrown', 0))} INT · note {r['passer_rating']:.0f}"
+        return f"{int(r['pass_cmp'])}/{int(r['pass_att'])} · {int(r['pass_yds'])} yds · {int(r['pass_td'])} TD · {int(r.get('int_thrown', 0))} INT · grade {r['passer_rating']:.0f}"
     if pos == "RB" and r["rush_att"] > 0:
-        return f"{int(r['rush_att'])} courses · {int(r['rush_yds'])} yds · {int(r['rush_td'])} TD · {int(r['rec'])} réc."
+        return f"{int(r['rush_att'])} runs · {int(r['rush_yds'])} yds · {int(r['rush_td'])} TD · {int(r['rec'])} rec."
     if pos in ("WR", "TE", "RB") and r["targets"] > 0:
-        return f"{int(r['rec'])} réc. sur {int(r['targets'])} cibles · {int(r['rec_yds'])} yds · {int(r['rec_td'])} TD"
+        return f"{int(r['rec'])} rec. on {int(r['targets'])} targets · {int(r['rec_yds'])} yds · {int(r['rec_td'])} TD"
     if pos in ("DL", "LB", "CB", "S"):
-        return f"{int(r['tackles'])} plaquages · {int(r['tfl'])} pertes de yards · {int(r.get('sacks', 0))} sacks · {int(r.get('ints', 0))} INT"
+        return f"{int(r['tackles'])} tackles · {int(r['tfl'])} yards lost · {int(r.get('sacks', 0))} sacks · {int(r.get('ints', 0))} INT"
     if pos == "K":
         return f"{int(r['fgm'])}/{int(r['fga'])} field goals"
     if pos == "P":
-        return f"{int(r['punts'])} dégagements · {r['punt_yds'] / max(1, r['punts']):.0f} yds de moyenne"
+        return f"{int(r['punts'])} sacks · {r['punt_yds'] / max(1, r['punts']):.0f} Avg yds"
     return ""
 
 
@@ -73,15 +73,15 @@ def season_totals(per_game):
 
 
 LEADER_BOARDS = {
-    "Yards à la passe": ("pass_yds", "pass_att", 100),
-    "Touchdowns à la passe": ("pass_td", "pass_att", 100),
-    "Yards à la course": ("rush_yds", "rush_att", 30),
-    "Yards en réception": ("rec_yds", "targets", 20),
-    "Réceptions": ("rec", "targets", 20),
-    "Plaquages": ("tackles", None, 0),
+    "Passing Yards": ("pass_yds", "pass_att", 100),
+    "Passing touchdowns": ("pass_td", "pass_att", 100),
+    "Rushing yards": ("rush_yds", "rush_att", 30),
+    "Receiving yards": ("rec_yds", "targets", 20),
+    "Receptions": ("rec", "targets", 20),
+    "Tackles": ("tackles", None, 0),
     "Sacks": ("sacks", None, 0),
     "Interceptions": ("ints", None, 0),
-    "Field goals réussis": ("fgm", "fga", 5),
+    "Field goals made": ("fgm", "fga", 5),
 }
 
 
@@ -169,6 +169,6 @@ def awards(totals, wins=None, rookies=()):
         return {"player_id": r["player_id"], "name": r["name"], "team": r["team"], "position": r["position"], "score": round(float(r[col]), 1)}
 
     rookie_rows = t[t["player_id"].isin(set(rookies))]
-    return {"MVP": best(t, "mvp_score"), "Meilleur attaquant": best(t, "offense"),
-            "Meilleur défenseur": best(t[t["position"].isin(["DL", "LB", "CB", "S"])], "defense"),
-            "Rookie de l'année": best(rookie_rows, "mvp_score")}
+    return {"MVP": best(t, "mvp_score"), "Best offensive player": best(t, "offense"),
+            "Best defensive player": best(t[t["position"].isin(["DL", "LB", "CB", "S"])], "defense"),
+            "Rookie of the Year": best(rookie_rows, "mvp_score")}

@@ -157,7 +157,7 @@ def assign_weeks(games, teams, rng, attempts=400):
                 last[(games[idx][0], games[idx][1])] = week
         if ok and not remaining:
             return week_of
-    raise RuntimeError("Impossible de générer un calendrier valide.")
+    raise RuntimeError("Unable to generate a valid schedule.")
 
 
 def main(year):
@@ -180,7 +180,7 @@ def main(year):
 
     # --- Sauvegarde
     schedule.to_csv(f"Games/{year}/schedule.csv", index=False)
-    print(f"Calendrier {year} généré avec {len(schedule)} matchs.")
+    print(f"Schedule {year} generated with {len(schedule)} matchs.")
     return schedule
 
 

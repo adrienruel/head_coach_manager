@@ -19,17 +19,17 @@ from Game.core import write_save
 
 EVENTS = [
     {"id": "senior_bowl", "name": "Senior Bowl", "kind": "player", "cost": 1, "reps": 1, "ranks": (13, 140), "source": "bowl",
-     "text": "Entraînements et match : vos scouts jugent la technique des joueurs observés (appréciations par qualité clé du poste, à vue d'œil)."},
+     "text": "Training and game: your scouts judge the technique of observed players (ratings by key position quality, on sight)."},
     {"id": "shrine_bowl", "name": "Shrine Bowl", "kind": "player", "cost": 1, "reps": 1, "ranks": (45, 220), "source": "bowl",
-     "text": "Seconde vitrine, plus tournée vers le milieu de classe : même lecture technique des joueurs observés."},
+     "text": "Second showcase, more geared towards the mid-tier: same technical reading of observed players."},
     {"id": "combine", "name": "Combine", "kind": "auto", "cost": 0, "reps": 0, "ranks": (1, 330),
-     "text": "Tests physiques de tous les invités (40 yards, développé couché, détente, 3 cônes), résultats publics, et bilan médical (durabilité, flou). Rien à choisir."},
+     "text": "Physical testing for all invitees (40 yards, bench press, vertical jump, 3 cones), public results, and medical evaluation (durability, vague). Nothing to choose."},
     {"id": "interviews", "name": "Interviews", "kind": "player", "cost": 1, "reps": 1, "ranks": (1, 330), "source": "interview",
-     "text": "Entretiens avec les invités du Combine : drive, apprentissage, régularité, sang-froid et caractère, en trois niveaux : une bonne idée, pas la valeur exacte."},
+     "text": "Interviews with Combine invitees: drive, learnability, consistency, composure, and character, on three levels: a good idea, not the exact value."},
     {"id": "pro_days", "name": "Pro Days", "kind": "college", "cost": 4, "reps": 1, "ranks": None, "source": "pro_day",
-     "text": "Vos scouts se déplacent dans une université : mesures des prospects absents du Combine et lecture technique de tous ses prospects."},
-    {"id": "workouts", "name": "Workouts individuels", "kind": "visit", "cost": 1, "reps": 2, "ranks": None, "source": "workout",
-     "text": "Séance privée sur le poste : lecture technique précise (peu de places)."},
+     "text": "Your scouts move around a college: measuring prospects absent from the Combine and reading the technique of all his prospects."},
+    {"id": "workouts", "name": "Individual Workouts", "kind": "visit", "cost": 1, "reps": 2, "ranks": None, "source": "workout",
+     "text": "Private session on the position: precise technical reading (few spots)."},
 ]
 STAGE_BY_ID = {e["id"]: i for i, e in enumerate(EVENTS)}
 VISIT_BASE = 8
@@ -85,7 +85,7 @@ def _cost(event, picks):
 
 def view(save):
     if not available(save):
-        return {"available": False, "reason": "Le calendrier pré-draft s'ouvre à la re-signature et se ferme au premier choix de la draft."}
+        return {"available": False, "reason": "The pre-draft calendar opens at re-signings and closes at the first pick of the draft."}
     prospect_scouting.prepare(save)
     st = _fresh(save)
     pool = _pool(save)
@@ -116,10 +116,10 @@ def view(save):
 
 def pick(save, event_id, targets):
     if not available(save):
-        raise ValueError("Calendrier pré-draft fermé.")
+        raise ValueError("Pre-draft calendar closed.")
     st = _fresh(save)
     if event_id not in STAGE_BY_ID or STAGE_BY_ID[event_id] != st["stage"]:
-        raise ValueError("Ce n'est pas l'étape en cours.")
+        raise ValueError("This is not the current step.")
     event = EVENTS[st["stage"]]
     targets = [str(t) for t in dict.fromkeys(targets or [])]
     pool = _pool(save)
@@ -131,9 +131,9 @@ def pick(save, event_id, targets):
     else:
         valid = set(pool["college"])
     if any(t not in valid for t in targets):
-        raise ValueError("Cible non invitée à cet événement.")
+        raise ValueError("Target not invited to this event.")
     if _cost(event, targets) > budget(save, event):
-        raise ValueError(f"Budget dépassé : {_cost(event, targets)} points demandés pour {budget(save, event)} disponibles.")
+        raise ValueError(f"Budget Overrun: {_cost(event, targets)} Points demanded for {budget(save, event)} disponibles.")
     st["picks"][event["id"]] = targets
     write_save(save)
     return view(save)
@@ -185,10 +185,10 @@ def _apply(save, st, event, players, pool):
 def next_stage(save):
     """Joue l'étape en cours avec les cibles choisies, les équipes IA font leur tournée, puis on passe à l'étape suivante."""
     if not available(save):
-        raise ValueError("Calendrier pré-draft fermé.")
+        raise ValueError("Pre-draft calendar closed.")
     st = _fresh(save)
     if st["stage"] >= len(EVENTS):
-        raise ValueError("Le calendrier est terminé.")
+        raise ValueError("The schedule is complete.")
     event = EVENTS[st["stage"]]
     picks = st["picks"].get(event["id"], [])
     pool = _pool(save)

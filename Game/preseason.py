@@ -11,7 +11,7 @@ import pandas as pd
 from Game import modes, prospect_scouting, prospect_view as pv, rookie_reveal as RR
 from Game.core import write_save
 
-STEPS = [("camp", "Training camp"), ("g1", "Match de présaison 1"), ("g2", "Match de présaison 2"), ("g3", "Match de présaison 3")]
+STEPS = [("camp", "Training camp"), ("g1", "Preseason Game 1"), ("g2", "Preseason Game 2"), ("g3", "Preseason Game 3")]
 EXPOSURE_PER_STEP = 0.8          # connaissance gagnée par étape par tous les rookies sous contrat (4 étapes : 3,2 ; la saison prend le relais, voir rookie_reveal.exposure)
 OBSERVE_GAIN = 1.0               # connaissance ajoutée par une observation
 OBSERVE_COST = prospect_scouting.PLAYER_COST
@@ -67,7 +67,7 @@ def budget(save):
 
 def view(save):
     if save.get("phase") != "preseason":
-        return {"available": False, "reason": "La pré-saison a lieu entre la draft et la saison."}
+        return {"available": False, "reason": "The preseason takes place between the draft and the season."}
     st = _state(save)
     done = int(st["step"])
     return {"available": True, "steps": [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS)],
@@ -78,19 +78,19 @@ def view(save):
 def observe(save, player_id):
     """Observe un rookie de près (coûte OBSERVE_COST points du budget de l'étape)."""
     if save.get("phase") != "preseason":
-        raise ValueError("Les observations se font pendant la pré-saison.")
+        raise ValueError("Observations are made during the preseason.")
     if not modes.controls_gm(save):
-        raise ValueError("Vos scouts sont gérés par le GM IA de votre équipe.")
+        raise ValueError("Your scouts are managed by your team's AI GM.")
     st = _state(save)
     if int(st["step"]) >= len(STEPS):
-        raise ValueError("La pré-saison est terminée.")
+        raise ValueError("The preseason is over.")
     entry = ((save.get("rookie_reveal") or {}).get("players") or {}).get(str(player_id))
     if entry is None or str(player_id) not in {c["player_id"] for c in candidates(save)}:
-        raise ValueError("Ce joueur n'est pas observable (déjà entièrement connu, ou sous contrat ailleurs).")
+        raise ValueError("This player is unobservable (already fully known, or under contract elsewhere).")
     if st["observed"].get(str(player_id), 0) >= MAX_OBSERVATIONS:
-        raise ValueError("Vous avez déjà observé ce joueur au maximum.")
+        raise ValueError("You have already scouted this player to the maximum.")
     if st["spent"] + OBSERVE_COST > budget(save):
-        raise ValueError("Plus de budget de scouting pour cette étape.")
+        raise ValueError("No more scouting budget for this stage.")
     before = _tier(save, player_id)
     entry["k"] = round(float(entry["k"]) + OBSERVE_GAIN, 2)
     st["spent"] += OBSERVE_COST
@@ -103,10 +103,10 @@ def observe(save, player_id):
 def advance(save, silent=False):
     """Étape suivante (camp, puis les 3 matchs) : les rookies se révèlent un peu ; le budget d'observation est remis à zéro. Retourne les changements de palier."""
     if save.get("phase") != "preseason":
-        raise ValueError("Pas de pré-saison en cours.")
+        raise ValueError("No preseason in progress.")
     st = _state(save)
     if int(st["step"]) >= len(STEPS):
-        raise ValueError("La pré-saison est terminée : lancez la saison.")
+        raise ValueError("Preseason is over: start the season.")
     before = {c["player_id"]: c["tier"] for c in candidates(save)}
     st["step"] = int(st["step"]) + 1
     st["spent"] = 0

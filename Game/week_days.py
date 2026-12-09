@@ -13,8 +13,8 @@ from Game import gameweek, modes
 from Game.core import write_save
 
 DAYS = ("mon", "wed", "thu", "fri", "sun")
-LABELS = {"mon": "Lundi", "wed": "Mercredi", "thu": "Jeudi", "fri": "Vendredi", "sun": "Dimanche"}
-ROLES = {"mon": "Coaches meeting", "wed": "Entraînement", "thu": "Entraînement", "fri": "Entraînement", "sun": "Match"}
+LABELS = {"mon": "Monday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday", "sun": "Sunday"}
+ROLES = {"mon": "Coaches meeting", "wed": "Practice", "thu": "Practice", "fri": "Practice", "sun": "Game"}
 TRAINING_RISK_PER_DAY = 0.15       # sur le risque de blessure à l'entraînement, par jour avec un focus
 
 
@@ -34,10 +34,10 @@ def _training_list(st):
 def set_team_building(save, on):
     """Décision d'entraînement : une séance de team building cette semaine (moral et cohésion en hausse, mais le dernier entraînement saute)."""
     if not modes.controls_coach(save):
-        raise ValueError("Le coach IA gère les entraînements.")
+        raise ValueError("The AI coach manages practices.")
     game = gameweek.upcoming_game(save)
     if not game:
-        raise ValueError("Pas de match cette semaine.")
+        raise ValueError("No games this week.")
     st = _state(save, game)
     st["team_building"] = bool(on)
     _write_plan(save, game, st)
@@ -69,7 +69,7 @@ def training_intensity(save):
 
 def view(save):
     if save.get("phase") != "season":
-        return {"available": False, "reason": "La semaine de jeu a lieu pendant la saison."}
+        return {"available": False, "reason": "The game week occurs during the season."}
     game = gameweek.upcoming_game(save)
     if not game:
         return {"available": True, "game": None, "bye": True, "days": []}
@@ -90,23 +90,23 @@ def view(save):
 def set_training(save, day, offense, defense):
     """Choisit les focus d'un jour d'entraînement (aucun = jour léger). Possible tant que la journée n'est pas passée."""
     if not (modes.can_plan(save, "offense") or modes.can_plan(save, "defense")):
-        raise ValueError("Le coach IA gère les entraînements.")
+        raise ValueError("The AI coach manages practices.")
     if not modes.can_plan(save, "offense"):
         offense = None
     if not modes.can_plan(save, "defense"):
         defense = None                                  # mode Carrière : vous ne dirigez que l'attaque, la défense s'entraîne sans focus particulier
     game = gameweek.upcoming_game(save)
     if not game:
-        raise ValueError("Pas de match cette semaine.")
+        raise ValueError("No games this week.")
     if day not in gameplan.TRAINING_DAYS:
-        raise ValueError("Pas d'entraînement ce jour-là.")
+        raise ValueError("No practice that day.")
     st = _state(save, game)
     if DAYS.index(day) < DAYS.index(st["day"]):
-        raise ValueError("Cette journée est passée.")
+        raise ValueError("This day has passed.")
     if offense and offense not in gameplan.OFFENSE_FOCUS:
-        raise ValueError(f"Focus offensif inconnu : {offense}")
+        raise ValueError(f"Unknown offensive focus : {offense}")
     if defense and defense not in gameplan.DEFENSE_FOCUS:
-        raise ValueError(f"Focus défensif inconnu : {defense}")
+        raise ValueError(f"Unknown defensive focus : {defense}")
     st["training"][day] = {"offense": offense or None, "defense": defense or None}
     _write_plan(save, game, st)
     write_save(save)
@@ -117,7 +117,7 @@ def advance(save):
     """Passe au jour suivant (jusqu'au dimanche). Le lundi garde le plan enregistré au coaches meeting."""
     game = gameweek.upcoming_game(save)
     if not game:
-        raise ValueError("Pas de match cette semaine.")
+        raise ValueError("No games this week.")
     st = _state(save, game)
     if st["day"] == "mon" and "monday" not in st:
         plan = save.get("gameplan") or {}
@@ -133,7 +133,7 @@ def advance(save):
 def skip_to_game(save):
     game = gameweek.upcoming_game(save)
     if not game:
-        raise ValueError("Pas de match cette semaine.")
+        raise ValueError("No games this week.")
     while _state(save, game)["day"] != "sun":
         advance(save)
     return view(save)
@@ -148,6 +148,6 @@ def sheet_view(save):
 
 def set_sheet(save, sheet):
     if not modes.runs_week(save):
-        raise ValueError("Le coach IA gère la play calling sheet.")
+        raise ValueError("The AI coach manages the play calling sheet.")
     adapter.save_call_sheet(save["year"], save["team"], sheet)
     return sheet_view(save)

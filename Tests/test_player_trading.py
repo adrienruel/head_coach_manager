@@ -97,7 +97,7 @@ class AiAcceptance(unittest.TestCase):
         for backup, expect in ((87, True), (60, False)):
             roster = qb_team(89, backup)
             res = PT.trade_delta(roster, [], [roster[0]], REPL, pick_in=pick_value)
-            self.assertEqual(PT.ai_accepts(res), expect, f"remplaçant {backup}")
+            self.assertEqual(PT.ai_accepts(res), expect, f"Backup {backup}")
 
     def test_accepted_trades_always_leave_the_ai_ahead(self):
         rng = np.random.default_rng(5)

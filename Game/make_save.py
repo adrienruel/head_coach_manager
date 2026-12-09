@@ -21,8 +21,8 @@ def main(week=3, team=None, label=None, engine=None):
         lifecycle.write_save(save)
     lifecycle.fast_forward_to_week(int(week), progress)
     save = lifecycle.load_save()
-    meta = lifecycle.preset_save(save, label or f"{save['team']} {save['year']} - après la semaine {week}")
-    print("Sauvegarde créée :", meta["name"])
+    meta = lifecycle.preset_save(save, label or f"{save['team']} {save['year']} - after week {week}")
+    print("Save created:", meta["name"])
     return meta
 
 

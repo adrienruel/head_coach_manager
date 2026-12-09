@@ -22,8 +22,8 @@ REF = {
 CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 1.0, -0.31, -0.02, 0.54, 3.24
 ROLE_TOLERANCE_SD = 0.7       # écarts-types de note (de l'effectif du poste) qu'on accepte de perdre pour mettre un joueur à son rôle
 ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "RB": ("RB", "FB")}
-LABELS = {"OT": "Offensive tackle", "G": "Guard", "C": "Centre", "DE": "Defensive end", "DT": "Defensive tackle", "ILB": "Linebacker intérieur",
-          "OLB": "Linebacker extérieur", "RB": "Running back", "FB": "Fullback"}
+LABELS = {"OT": "Offensive tackle", "G": "Guard", "C": "Center", "DE": "Defensive end", "DT": "Defensive tackle", "ILB": "Inside Linebacker",
+          "OLB": "Outside Linebacker", "RB": "Running back", "FB": "Fullback"}
 # poste -> emplacements dans l'ordre de la composition (les premiers rangs sont titulaires)
 SLOTS = {"OL": ["LT", "LG", "C", "RG", "RT"], "DL": ["LE", "DT-G", "DT-D", "RE"], "RB": ["RB", "FB"]}
 SLOT_ROLE = {"LT": "OT", "RT": "OT", "LG": "G", "RG": "G", "C": "C", "LE": "DE", "RE": "DE", "DT-G": "DT", "DT-D": "DT", "RB": "RB", "FB": "FB"}

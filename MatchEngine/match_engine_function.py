@@ -87,7 +87,7 @@ def get_team_grade(selected_players, offense=True, play_type="pass"):
 
     play_type = play_type.lower()
     if play_type not in ["pass", "run"]:
-        raise ValueError("play_type doit être 'pass' ou 'run'.")
+        raise ValueError("play_type must be 'pass' or 'run'.")
 
     # -----------------------------
     # ⚙️ Pondérations Attaque
@@ -149,7 +149,7 @@ def get_team_grade(selected_players, offense=True, play_type="pass"):
     for name in selected_players:
         row = ratings[ratings["name"] == name]
         if row.empty:
-            print(f"⚠️ Joueur introuvable : {name}")
+            print(f"⚠️ Player not found: {name}")
             continue
 
         row = row.iloc[0]

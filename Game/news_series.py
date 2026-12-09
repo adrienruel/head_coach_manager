@@ -18,12 +18,12 @@ import numpy as np
 import pandas as pd
 
 JOURNALISTS = [
-    {"name": "Marc Delorme", "role": "journaliste", "outlet": "Le Quotidien de la Draft", "style": "enthousiaste, aime les profils explosifs et le potentiel, n'hésite pas à parier sur un prospect"},
-    {"name": "Claire Vasseur", "role": "journaliste", "outlet": "Gridiron Hebdo", "style": "sceptique et précise, insiste sur les risques : blessures, incidents, niveau de compétition"},
+    {"name": "Marc Delorme", "role": "journaliste", "outlet": "The Draft Daily", "style": "enthusiastic, likes explosive profiles and potential, doesn't hesitate to bet on a prospect"},
+    {"name": "Claire Vasseur", "role": "journaliste", "outlet": "Gridiron Hebdo", "style": "skeptical and precise, emphasizes risks: injuries, incidents, level of competition"},
 ]
-MARKET_WRITER = {"name": "Julien Mercier", "role": "spécialiste du marché et du plafond salarial", "outlet": "Cap Space Insider",
-                 "style": "analytique, pragmatique, parle d'argent et de besoins sans détour"}
-COMMENTATOR = {"name": "Antoine Reynaud", "role": "commentateur", "outlet": "La Soirée de la Draft", "style": "vif, enjoué, comme au micro en direct ; une ou deux phrases courtes"}
+MARKET_WRITER = {"name": "Julien Mercier", "role": "market and salary cap specialist", "outlet": "Cap Space Insider",
+                 "style": "analytical, pragmatic, speaks of money and needs directly"}
+COMMENTATOR = {"name": "Antoine Reynaud", "role": "commentateur", "outlet": "Draft Night", "style": "lively, cheerful, like on a live mic; one or two short sentences"}
 PERSONAS = {"fa_week": [MARKET_WRITER], "fa_wrap": [MARKET_WRITER], "prospects": JOURNALISTS, "predraft_stage": JOURNALISTS, "draft_preview": JOURNALISTS, "draft_debrief": JOURNALISTS,
             "fa_preview": [MARKET_WRITER], "draft_live": [COMMENTATOR]}
 
@@ -44,7 +44,7 @@ def surname(name):
 
 
 def _ordinal(n, feminine=False):
-    return "1re" if n == 1 and feminine else "1er" if n == 1 else f"{n}e"
+    return "1st" if n == 1 else "2nd" if n == 2 else "3rd" if n == 3 else f"{n}th"
 
 
 def _millions(x):
@@ -79,17 +79,17 @@ def _needs():
     return {t: {p: df.loc[t, p] for p in df.columns if p != "Team"} for t in df.index}
 
 
-NEED_FR = {"Heavy Need": "besoin criant", "Need": "besoin", "No Need": "pas de besoin", "Filled": "poste déjà bien pourvu", "No Room": "poste verrouillé"}
+NEED_FR = {"Heavy Need": "dire need", "Need": "besoin", "No Need": "no need", "Filled": "position already well covered", "No Room": "position locked"}
 
 
 # ---------------------------------------------------------------- 1. prospects (big board)
-QUALITY = {"accuracy": "précision de passe", "arm_talent": "puissance de bras", "awareness": "lecture du jeu", "vision": "vision du terrain",
-           "carrying": "sécurité du ballon", "trucking": "puissance de course", "agility": "agilité", "catching": "qualité des mains",
-           "route running": "précision des routes", "speed": "vitesse pure", "pass_block_footwork": "jeu de jambes en protection",
-           "pass_block_strenght": "puissance en protection", "run_block_footwork": "mobilité sur les blocs de course", "run_block_strength": "puissance sur les blocs de course",
-           "pass_rush_technique": "technique de rush", "pass_rush_strength": "puissance de rush", "block_shedding": "capacité à se défaire des blocs",
-           "tackle": "qualité de plaquage", "zone_coverage": "couverture en zone", "man_coverage": "couverture individuelle",
-           "kick_accuracy": "précision au pied", "kick_power": "puissance de frappe"}
+QUALITY = {"accuracy": "passing accuracy", "arm_talent": "arm strength", "awareness": "reading the play", "vision": "field vision",
+           "carrying": "ball security", "trucking": "running power", "agility": "agility", "catching": "hand quality",
+           "route running": "route precision", "speed": "pure speed", "pass_block_footwork": "Footwork in pass protection",
+           "pass_block_strenght": "protection power", "run_block_footwork": "mobility on running plays", "run_block_strength": "power on run plays",
+           "pass_rush_technique": "rush technique", "pass_rush_strength": "rush power", "block_shedding": "ability to break tackles",
+           "tackle": "tackling quality", "zone_coverage": "zone coverage", "man_coverage": "individual coverage",
+           "kick_accuracy": "kicking accuracy", "kick_power": "hitting power"}
 TOP_N = 10
 
 
@@ -97,17 +97,17 @@ def _scouting_report(row, year):
     """Lecture « média » des qualités clés du poste (bruit propre aux médias, stable) : points forts et réserves, jamais de chiffre."""
     from Game import predraft_info
     reads = predraft_info.technical(row, "bowl", "media", year)
-    strong = [QUALITY[r["attribute"]] + (" (élite)" if r["label"] == "Élite" else "") for r in reads if r["label"] in ("Élite", "Très bon") and r["attribute"] in QUALITY]
-    weak = [QUALITY[r["attribute"]] for r in reads if r["label"] == "Limité" and r["attribute"] in QUALITY]
+    strong = [QUALITY[r["attribute"]] + (" (elite)" if r["label"] == "Elite" else "") for r in reads if r["label"] in ("Elite", "Very good") and r["attribute"] in QUALITY]
+    weak = [QUALITY[r["attribute"]] for r in reads if r["label"] == "Limited" and r["attribute"] in QUALITY]
     return strong[:2], weak[:1]
 
 
 def _program_label(talent):
-    return None if talent is None else "programme de tout premier plan" if talent >= 60 else "programme solide" if talent >= 50 else "programme plus modeste"
+    return None if talent is None else "state-of-the-art program" if talent >= 60 else "solid program" if talent >= 50 else "more modest program"
 
 
 def _injury_part(inj):
-    return {"head": "tête", "torso": "torse", "arm": "bras", "leg": "jambe", "knee": "genou"}.get(inj.get("part"), inj.get("part") or "blessure")
+    return {"head": "head", "torso": "torse", "arm": "bras", "leg": "jambe", "knee": "genou"}.get(inj.get("part"), inj.get("part") or "blessure")
 
 
 def prospect_facts(save, ctx=None, previous=None, top=TOP_N):
@@ -146,15 +146,15 @@ def prospect_facts(save, ctx=None, previous=None, top=TOP_N):
         strong, weak = _scouting_report(row, info["draft_year"])
         i_pos, n_pos, i_prod = pos_rank[pid]
         e = {"rang": int(ranks[pid]), "nom": surname_first(p["name"]), "poste": p["position"], "universite": p.get("college"), "age": int(p["age"]),
-             "profil": p.get("type"), "rang_au_poste": f"{_ordinal(i_pos)} {p['position']} de la classe sur {n_pos}", "points_forts": strong, "reserves": weak}
+             "profil": p.get("type"), "rang_au_poste": f"{_ordinal(i_pos)} {p['position']} from the class of {n_pos}", "points_forts": strong, "reserves": weak}
         if int(p["age"]) == min(top_ages):
-            e["age_note"] = "le plus jeune du top"
+            e["age_note"] = "the youngest of the top"
         elif int(p["age"]) == max(top_ages):
-            e["age_note"] = "le plus âgé du top"
+            e["age_note"] = "oldest of the top"
         if i_prod <= 3 and not pd.isna(p.get("production")):
-            e["statistiques"] = f"{_ordinal(i_prod, True)} meilleure ligne statistique de la classe à son poste"
+            e["statistiques"] = f"{_ordinal(i_prod, True)} best statistical line of the class at his position"
         elif not pd.isna(p.get("production")) and float(p["production"]) < 40:
-            e["statistiques"] = "ligne statistique discrète"
+            e["statistiques"] = "discrete stat line"
         if _program_label(talent.get(p.get("college"))):
             e["programme"] = _program_label(talent.get(p.get("college")))
         meas = predraft_info.measurables(row)
@@ -162,13 +162,13 @@ def prospect_facts(save, ctx=None, previous=None, top=TOP_N):
         if pid in tested:
             e["temps_40_yards"] = meas["forty"]
         if pid in mock:
-            e["mock_draft_medias"] = f"mock draft des médias : choix global n°{mock[pid]['pick']} (tour {mock[pid]['round']}), aux {mock[pid]['team']}"
-        new = lambda w: " (nouveau)" if previous is not None and w > since_week else ""  # noqa: E731
-        e["blessures"] = [f"{i['weeks']} match(s) manqué(s) (semaine {i['week']}, {_injury_part(i)}){new(i['week'])}" for i in rec["injuries"]]
-        e["incidents"] = [f"{i['text']} (gravité {i['severity']}){new(i['week'])}" for i in rec["incidents"]]
+            e["mock_draft_medias"] = f"media mock draft: overall pick #{mock[pid]['pick']} (round {mock[pid]['round']}), for {mock[pid]['team']}"
+        new = lambda w: " (new)" if previous is not None and w > since_week else ""  # noqa: E731
+        e["blessures"] = [f"{i['weeks']} Missed game(s) (week {i['week']}, {_injury_part(i)}){new(i['week'])}" for i in rec["injuries"]]
+        e["incidents"] = [f"{i['text']} (gravity {i['severity']}){new(i['week'])}" for i in rec["incidents"]]
         if prev_ranks is not None:
             old = prev_ranks.get(pid)
-            e["mouvement"] = "nouveau dans le top" if old is None else (f"monte de {old - e['rang']} place(s)" if old > e["rang"] else f"recule de {e['rang'] - old} place(s)" if old < e["rang"] else "stable")
+            e["mouvement"] = "top newcomer" if old is None else (f"rises to {old - e['rang']} slot(s)" if old > e["rang"] else f"recedes by {e['rang'] - old} slot(s)" if old < e["rang"] else "stable")
         entries.append(e)
     dropped = []
     if prev_ranks:
@@ -181,25 +181,25 @@ def prospect_facts(save, ctx=None, previous=None, top=TOP_N):
 def prospects_prompt(facts, previous):
     from Game import news
     update = bool(facts["prospects"]) and "mouvement" in facts["prospects"][0]
-    p = "Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n"
+    p = "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n"
     if update and previous:
-        p += f"Ton article précédent s'intitulait « {previous['title']} ». Écris la SUITE : raconte ce qui a changé (mouvements, blessures, incidents) sans tout répéter.\n"
-    p += ("Écris un article d'environ 450 mots : un titre sur la première ligne (sans dièse ni guillemets), puis une courte introduction, puis un court paragraphe par prospect "
-          "dans l'ordre du classement (cite chaque prospect par son nom ; un angle différent chacun : point fort, réserve, âge, université, mock draft, événement récent), puis une phrase de conclusion.")
+        p += f"Your previous article was titled « {previous['title']} ». Write the CONTINUATION: recount what changed (moves, injuries, incidents) without repeating everything.\n"
+    p += ("Write an article of about 450 words: a title on the first line (no hash or quotes), followed by a short introduction, and then a short paragraph per prospect "
+          "In standings order (list each prospect by name; a different angle for each: strength, backup, age, college, mock draft, recent event), followed by a concluding sentence.")
     return p
 
 
 def prospects_template(facts, persona):
     n = len(facts["prospects"])
     update = bool(facts["prospects"]) and "mouvement" in facts["prospects"][0]
-    title = f"Big board de la draft {facts['annee_draft']} : la mise à jour du top {n}" if update else f"Draft {facts['annee_draft']} : le top {n} des prospects"
-    lines = [f"Voici le classement du moment, établi à la semaine {facts['semaine_universitaire']} de la saison universitaire."]
+    title = f"Draft big board {facts['annee_draft']} : the top update {n}" if update else f"Draft {facts['annee_draft']} : the top {n} prospects"
+    lines = [f"Here are the current standings, as of week {facts['semaine_universitaire']} of the college season."]
     for e in facts["prospects"]:
-        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['universite']}, {e['age']} ans) — profil {str(e['profil']).lower()}, {e['rang_au_poste']}"
+        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['universite']}, {e['age']} years) — profile {str(e['profil']).lower()}, {e['rang_au_poste']}"
         if e.get("points_forts"):
-            s += " ; atouts : " + ", ".join(e["points_forts"])
+            s += " ; strengths: " + ", ".join(e["points_forts"])
         if e.get("reserves"):
-            s += " ; réserve : " + ", ".join(e["reserves"])
+            s += " ; reserve : " + ", ".join(e["reserves"])
         if e.get("statistiques"):
             s += f" ; {e['statistiques']}"
         if e.get("mock_draft_medias"):
@@ -207,12 +207,12 @@ def prospects_template(facts, persona):
         if e.get("mouvement") and e["mouvement"] != "stable":
             s += f" ; {e['mouvement']}"
         if e["blessures"]:
-            s += f" ; blessure : {e['blessures'][-1]}"
+            s += f" ; injury: {e['blessures'][-1]}"
         if e["incidents"]:
-            s += f" ; à surveiller : {e['incidents'][-1]}"
+            s += f" ; to watch: {e['incidents'][-1]}"
         lines.append(s + ".")
     if facts.get("sortis_du_top"):
-        lines.append("Sortent du top : " + ", ".join(facts["sortis_du_top"]) + ".")
+        lines.append("Dropping from the top: " + ", ".join(facts["sortis_du_top"]) + ".")
     return title, "\n\n".join(lines)
 
 
@@ -256,29 +256,29 @@ def fa_facts(save, ctx=None, previous=None, top=12):
 
 def fa_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nÉcris la preview de la free agency, environ 450 mots : un titre sur la première ligne (sans dièse ni guillemets), "
-            "une introduction sur l'enjeu du marché, puis les gros noms (au moins six, un angle différent chacun : poste rare, âge, prix, équipes à l'affût), "
-            "puis les équipes qui ont les moyens ou des besoins criants, puis une conclusion avec un pronostic prudent. Les montants sont en millions de dollars.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "Write the free agency preview, about 450 words: a title on the first line (no hash or quotes), "
+            "an introduction to the market's stakes, then the big names (at least six, a different angle for each: rare position, age, price, teams watching), "
+            "then the teams that have the means or dire needs, then a conclusion with a cautious prediction. Amounts are in millions of dollars.")
 
 
 def fa_template(facts, persona):
-    lines = [f"La free agency {facts['annee']} s'ouvre. Voici les noms du marché."]
+    lines = [f"Free agency {facts['annee']} opens. Here are the names on the market."]
     for e in facts["agents_libres"]:
-        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['age']} ans, {e['annees_experience']} an(s) d'expérience) — valeur estimée {e['valeur_marchande_millions']} M$"
+        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['age']} year, {e['annees_experience']} year(s) of experience) — estimated value {e['valeur_marchande_millions']} M$"
         if e["equipes_a_l_affut"]:
-            s += " ; à l'affût : " + ", ".join(e["equipes_a_l_affut"])
+            s += " ; looking for : " + ", ".join(e["equipes_a_l_affut"])
         lines.append(s + ".")
-    lines.append("Les plus grandes marges salariales : " + ", ".join(f"{x['equipe']} ({x['marge_millions']} M$)" for x in facts["equipes_avec_le_plus_de_marge"]) + ".")
+    lines.append("The largest salary cap space: " + ", ".join(f"{x['equipe']} ({x['marge_millions']} M$)" for x in facts["equipes_avec_le_plus_de_marge"]) + ".")
     if facts["equipes_aux_besoins_criants"]:
-        lines.append("Besoins criants : " + " ; ".join(f"{x['equipe']} ({', '.join(x['postes'])})" for x in facts["equipes_aux_besoins_criants"]) + ".")
-    return f"Free agency {facts['annee']} : le marché et les équipes qui comptent", "\n\n".join(lines)
+        lines.append("Urgent needs: " + " ; ".join(f"{x['equipe']} ({', '.join(x['postes'])})" for x in facts["equipes_aux_besoins_criants"]) + ".")
+    return f"Free agency {facts['annee']} : the market and the teams to watch", "\n\n".join(lines)
 
 
 # ---------------------------------------------------------------- 2 bis. free agency : chaque semaine, puis le bilan
 def _deal(s):
     """Un contrat lu par rapport à la valeur de marché du joueur."""
     ratio = s["salaire"] / max(1.0, s["valeur_marchande"])
-    return "au-dessus de sa valeur de marché" if ratio >= 1.15 else "sous sa valeur de marché" if ratio <= 0.9 else "au prix du marché"
+    return "above his market value" if ratio >= 1.15 else "below market value" if ratio <= 0.9 else "at market price"
 
 
 def _signing_entry(s, user_team):
@@ -322,20 +322,20 @@ def fa_week_facts(save, ctx, previous=None):
 
 def fa_week_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + f"\n\nÉcris le résumé de la semaine {facts['semaine']} sur {facts['semaines_au_total']} de la free agency, environ 300 mots : "
-            "un titre sur la première ligne (sans dièse ni guillemets), puis les gros mouvements (au moins trois : prix, durée, concurrence, contrat au prix du marché ou non), "
-            "les équipes qui dépensent, et ce qu'il reste sur le marché. Les montants sont en millions de dollars.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + f"\n\nWrite the week summary {facts['semaine']} of {facts['semaines_au_total']} of free agency, approx. 300 words: "
+            "A title on the first line (no hash or quotes), then the big moves (at least three: price, duration, competition, contract at market price or not), "
+            "Teams spending, and what's left on the market. Amounts are in millions of dollars.")
 
 
 def fa_week_template(facts, persona):
-    lines = [f"Semaine {facts['semaine']} sur {facts['semaines_au_total']} de la free agency : {facts['signatures_cette_semaine']} signature(s)."]
+    lines = [f"Week {facts['semaine']} of {facts['semaines_au_total']} free agency: {facts['signatures_cette_semaine']} signing(s)."]
     for e in facts["plus_gros_mouvements"]:
-        lines.append(f"{e['nom']} ({e['poste']}) signe aux {e['equipe']} : {e['salaire_millions']} M$ sur {e['annees']} an(s), {e['lecture']} ({e['offres_recues']} offre(s)).")
+        lines.append(f"{e['nom']} ({e['poste']}) signs to {e['equipe']} : {e['salaire_millions']} M$ over {e['annees']} year(s), {e['lecture']} ({e['offres_recues']} offer(s)).")
     if facts["equipes_les_plus_depensieres_cette_semaine"]:
-        lines.append("Les plus dépensières : " + ", ".join(f"{x['equipe']} ({x['depense_millions']} M$)" for x in facts["equipes_les_plus_depensieres_cette_semaine"]) + ".")
+        lines.append("The most expensive: " + ", ".join(f"{x['equipe']} ({x['depense_millions']} M$)" for x in facts["equipes_les_plus_depensieres_cette_semaine"]) + ".")
     if facts["joueurs_encore_disponibles"]:
-        lines.append("Toujours sur le marché : " + ", ".join(f"{x['nom']} ({x['poste']})" for x in facts["joueurs_encore_disponibles"]) + ".")
-    return f"Free agency, semaine {facts['semaine']} : le point sur le marché", "\n\n".join(lines)
+        lines.append("Still on the market: " + ", ".join(f"{x['nom']} ({x['poste']})" for x in facts["joueurs_encore_disponibles"]) + ".")
+    return f"Free agency, week {facts['semaine']} : market update", "\n\n".join(lines)
 
 
 def fa_wrap_facts(save, ctx=None, previous=None):
@@ -364,20 +364,20 @@ def fa_wrap_facts(save, ctx=None, previous=None):
 
 def fa_wrap_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nÉcris le bilan de la free agency, environ 450 mots : un titre sur la première ligne (sans dièse ni guillemets), "
-            "les plus gros contrats, les équipes les plus actives et les plus discrètes, les contrats généreux et les bonnes affaires, les joueurs restés sans contrat, "
-            "puis un paragraphe sur les signatures de « votre équipe » si elles figurent au dossier, et une conclusion. Les montants sont en millions de dollars.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "Write the free agency summary, about 450 words: a title on the first line (no hash or quotes), "
+            "The biggest contracts, the most active and most discreet teams, the generous deals and the good buys, the players who are out of contract, "
+            "And a paragraph on \"your team's\" signings if they are in the file, and a conclusion. Amounts are in millions of dollars.")
 
 
 def fa_wrap_template(facts, persona):
-    lines = [f"La free agency {facts['annee']} est terminée : {facts['signatures_au_total']} signatures."]
-    lines.append("Plus gros contrats : " + " ; ".join(f"{e['nom']} ({e['poste']}, {e['equipe']}, {e['salaire_millions']} M$ sur {e['annees']} an(s))" for e in facts["plus_gros_contrats"]) + ".")
-    lines.append("Équipes les plus actives : " + ", ".join(f"{x['equipe']} ({x['depense_millions']} M$, {x['signatures']} signatures)" for x in facts["equipes_les_plus_depensieres"]) + ".")
+    lines = [f"Free agency {facts['annee']} is over: {facts['signatures_au_total']} signatures."]
+    lines.append("Largest contracts: " + " ; ".join(f"{e['nom']} ({e['poste']}, {e['equipe']}, {e['salaire_millions']} M$ over {e['annees']} an(s)" for e in facts["plus_gros_contrats"]) + ".")
+    lines.append("Most active teams: " + ", ".join(f"{x['equipe']} ({x['depense_millions']} M$ {x['signatures']} signatures)" for x in facts["equipes_les_plus_depensieres"]) + ".")
     if facts["bonnes_affaires"]:
-        lines.append("Bonnes affaires : " + ", ".join(f"{e['nom']} ({e['equipe']})" for e in facts["bonnes_affaires"]) + ".")
+        lines.append("Good deals: " + ", ".join(f"{e['nom']} ({e['equipe']})" for e in facts["bonnes_affaires"]) + ".")
     if facts.get("vos_signatures"):
-        lines.append("Vos signatures : " + ", ".join(f"{e['nom']} ({e['poste']}, {e['salaire_millions']} M$)" for e in facts["vos_signatures"]) + ".")
-    return f"Free agency {facts['annee']} : le bilan", "\n\n".join(lines)
+        lines.append("Your signings: " + ", ".join(f"{e['nom']} ({e['poste']}, {e['salaire_millions']} M$)" for e in facts["vos_signatures"]) + ".")
+    return f"Free agency {facts['annee']} : the record", "\n\n".join(lines)
 
 
 # ---------------------------------------------------------------- 3. étapes publiques du calendrier pré-draft
@@ -404,8 +404,8 @@ def stage_facts(save, ctx, previous=None):
         scored = []
         for pid in field:
             reads = predraft_info.technical(rows[pid], "bowl", "media", year)
-            score = sum(2 if r["label"] == "Élite" else 1 if r["label"] == "Très bon" else 0 for r in reads)
-            strong = [QUALITY[r["attribute"]] for r in reads if r["label"] in ("Élite", "Très bon") and r["attribute"] in QUALITY]
+            score = sum(2 if r["label"] == "Elite" else 1 if r["label"] == "Very good" else 0 for r in reads)
+            strong = [QUALITY[r["attribute"]] for r in reads if r["label"] in ("Elite", "Very good") and r["attribute"] in QUALITY]
             scored.append((score, -ranks[pid], pid, strong))
         scored.sort(reverse=True)
         facts["vedettes"] = [{"nom": surname_first(rows[pid]["name"]), "poste": rows[pid]["position"], "universite": rows[pid].get("college"), "rang_consensus": int(ranks[pid]),
@@ -451,22 +451,22 @@ def stage_facts(save, ctx, previous=None):
 
 def stage_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + f"\n\nÉcris un résumé de l'étape « {facts['etape']} » du calendrier de la draft, environ 300 mots : un titre sur la première ligne "
-            "(sans dièse ni guillemets), puis ce qui a marqué (noms, postes, résultats), les surprises, et ce que cela change pour les prospects concernés. Les chronos sont en secondes, "
-            "les poids en livres.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + f"\n\nWrite a summary of the « {facts['etape']} » from the draft board, approx. 300 words: a title on the first line "
+            "(no hash or quotes), then what stood out (names, positions, results), the surprises, and what this changes for the affected prospects. Times are in seconds, "
+            "weights in pounds.")
 
 
 def stage_template(facts, persona):
-    lines = [f"Retour sur le {facts['etape']}."]
-    for key, label in (("vedettes", "Les joueurs qui ont brillé"), ("coups_de_projecteur_inattendus", "Les coups de projecteur inattendus"),
-                       ("les_plus_rapides_40_yards_secondes", "Les plus rapides au 40 yards"), ("developpe_couche_repetitions", "Au développé couché"),
-                       ("detente_verticale_pouces", "À la détente"), ("meilleurs_chronos_parmi_les_absents_du_combine", "Meilleurs chronos des absents du Combine")):
+    lines = [f"Return on the {facts['etape']}."]
+    for key, label in (("vedettes", "Players who shone"), ("coups_de_projecteur_inattendus", "Unexpected spotlights"),
+                       ("les_plus_rapides_40_yards_secondes", "Fastest to the 40 yards"), ("developpe_couche_repetitions", "Bench press"),
+                       ("detente_verticale_pouces", "Vertical jump"), ("meilleurs_chronos_parmi_les_absents_du_combine", "Best Combine times of absent players")):
         items = facts.get(key)
         if items:
             lines.append(label + " : " + ", ".join(f"{i['nom']} ({i['poste']}" + (f", {i['resultat']}" if "resultat" in i else f", {i['temps_40_yards']} s" if "temps_40_yards" in i else "") + ")" for i in items) + ".")
     if facts.get("universites_les_plus_representees_dans_le_top_100"):
-        lines.append("Universités les plus représentées dans le top 100 : " + ", ".join(f"{u['universite']} ({u['prospects']})" for u in facts["universites_les_plus_representees_dans_le_top_100"]) + ".")
-    return f"{facts['etape']} : ce qu'il faut retenir", "\n\n".join(lines)
+        lines.append("Most represented colleges in the top 100: " + ", ".join(f"{u['universite']} ({u['prospects']})" for u in facts["universites_les_plus_representees_dans_le_top_100"]) + ".")
+    return f"{facts['etape']} : Key Takeaways", "\n\n".join(lines)
 
 
 # ---------------------------------------------------------------- 4. preview finale de la draft
@@ -493,7 +493,7 @@ def preview_facts(save, ctx=None, previous=None, top=14):
     for pos in ("QB", "WR", "OL", "DL", "CB"):
         ids = [pid for pid in ranks.sort_values().index if pros.loc[pid, "position"] == pos][:1]
         if ids:
-            best_by_pos[pos] = f"{surname_first(pros.loc[ids[0], 'name'])} (rang consensus n°{int(ranks[ids[0]])})"
+            best_by_pos[pos] = f"{surname_first(pros.loc[ids[0], 'name'])} (consensus rank #{int(ranks[ids[0]])})"
     qbs_top10 = sum(1 for m in mock[:10] if m["position"] == "QB")
     return {"annee": int(save["year"]), "mock_draft_final": entries, "meilleur_prospect_par_poste": best_by_pos, "quarterbacks_dans_le_top_10_du_mock": qbs_top10,
             "equipes_avec_plusieurs_choix_au_premier_tour": [{"equipe": t, "choix": int(n)} for t, n in multi.items() if n > 1], "_cite": [e["nom"].split()[-1] for e in entries[:8]]}
@@ -501,21 +501,21 @@ def preview_facts(save, ctx=None, previous=None, top=14):
 
 def preview_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nÉcris la preview finale de la draft, environ 500 mots : un titre sur la première ligne (sans dièse ni guillemets), "
-            "une introduction sur les enjeux de la soirée, puis le haut du mock draft pick par pick (au moins huit choix : équipe, joueur, pourquoi cela colle ou non à ses besoins), "
-            "puis les intrigues (quarterbacks, équipes à plusieurs choix) et une conclusion avec un pronostic.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "Write the final draft preview, about 500 words: a title on the first line (no hash or quotes), "
+            "an introduction to the stakes of the night, then the top of the mock draft pick by pick (at least eight picks: team, player, why it fits or doesn't fit their needs), "
+            "then the storylines (quarterbacks, multi-choice teams) and a conclusion with a prediction.")
 
 
 def preview_template(facts, persona):
-    lines = [f"La draft {facts['annee']} approche. Voici le mock draft final des médias."]
+    lines = [f"The draft {facts['annee']} Approach. Here is the final media mock draft."]
     for e in facts["mock_draft_final"]:
-        s = f"Choix n°{e['choix']} : {e['equipe']} — {e['nom']} ({e['poste']}" + (f", {e['universite']}" if e["universite"] else "") + ")"
+        s = f"Round{e['choix']} : {e['equipe']} — {e['nom']} ({e['poste']}" + (f", {e['universite']}" if e["universite"] else "") + ")"
         if e["besoin_de_l_equipe_au_poste"]:
-            s += f" ; {e['besoin_de_l_equipe_au_poste']} au poste"
+            s += f" ; {e['besoin_de_l_equipe_au_poste']} at position"
         lines.append(s + ".")
     if facts["meilleur_prospect_par_poste"]:
-        lines.append("Meilleurs par poste : " + " ; ".join(f"{p} {v}" for p, v in facts["meilleur_prospect_par_poste"].items()) + ".")
-    return f"Draft {facts['annee']} : le mock final", "\n\n".join(lines)
+        lines.append("Best by position: " + " ; ".join(f"{p} {v}" for p, v in facts["meilleur_prospect_par_poste"].items()) + ".")
+    return f"Draft {facts['annee']} : final mock", "\n\n".join(lines)
 
 
 # ---------------------------------------------------------------- 5. commentaire d'un pick en direct
@@ -533,7 +533,7 @@ def live_facts(save, ctx, previous=None):
     p = pros.loc[pid]
     rank = int(ranks[pid])
     gap = rank - int(pick["pick"])
-    verdict = "une aubaine selon le consensus" if gap <= -10 else "un pari au-dessus du consensus" if gap >= 10 else "un choix conforme au consensus"
+    verdict = "a consensus steal" if gap <= -10 else "a bet above consensus" if gap >= 10 else "consensus pick"
     need = _needs().get(pick["team"], {}).get(pick["position"])
     name = surname_first(pick["name"])
     return {"choix": int(pick["pick"]), "tour": int(pick["round"]), "equipe": pick["team"], "joueur": name, "poste": pick["position"], "universite": p.get("college"),
@@ -547,13 +547,13 @@ def live_tag(facts):
 
 def live_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nCommente ce choix en direct : 40 à 60 mots, une ou deux phrases, cite le joueur et l'équipe, "
-            "donne ton avis sur le choix (consensus, besoin de l'équipe). Pas de titre.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nComment on this choice live: 40 to 60 words, one or two sentences, mention the player and the team, "
+            "give your opinion on the pick (consensus, team need). No title.")
 
 
 def live_template(facts, persona):
-    s = f"Choix n°{facts['choix']} : les {facts['equipe']} sélectionnent {facts['joueur']} ({facts['poste']}, {facts['universite']})."
-    s += f" {facts['lecture'].capitalize()}" + (f" ; {facts['besoin_de_l_equipe_au_poste']} au poste pour l'équipe" if facts.get("besoin_de_l_equipe_au_poste") else "") + "."
+    s = f"Round{facts['choix']} : the {facts['equipe']} select {facts['joueur']} ({facts['poste']}, {facts['universite']})."
+    s += f" {facts['lecture'].capitalize()}" + (f" ; {facts['besoin_de_l_equipe_au_poste']} position for the team" if facts.get("besoin_de_l_equipe_au_poste") else "") + "."
     return "", s
 
 
@@ -593,7 +593,7 @@ def debrief_facts(save, ctx=None, previous=None):
 
     def klass(team):
         g = recap[recap["team"] == team].sort_values("pick")
-        return {"equipe": team, "note": letters.get(team), "choix": [f"n°{int(r['pick'])} {r['nom']} ({r['position']})" for _, r in g.head(4).iterrows()]}
+        return {"equipe": team, "note": letters.get(team), "choix": [f"#{int(r['pick'])} {r['nom']} ({r['position']})" for _, r in g.head(4).iterrows()]}
     positions_r1 = recap[recap["round"] == 1]["position"].value_counts().to_dict()
     mine = save.get("team")
     facts = {"annee": int(save["year"]), "premier_tour": [pick_line(r) for _, r in recap[recap["round"] == 1].sort_values("pick").iterrows()],
@@ -606,33 +606,33 @@ def debrief_facts(save, ctx=None, previous=None):
 
 def debrief_prompt(facts, previous):
     from Game import news
-    return ("Dossier :\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nÉcris le bilan de la draft, environ 500 mots : un titre sur la première ligne (sans dièse ni guillemets), "
-            "une introduction, les aubaines et les paris (noms et choix), les meilleures et les pires classes avec leur note, les tendances du premier tour (postes), "
-            "puis un paragraphe sur la classe de « votre équipe » si elle figure au dossier, et une conclusion.")
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "Write the draft summary, about 500 words: a title on the first line (no hash or quotes), "
+            "An introduction, the bargains and the bets (names and choices), the best and worst classes with their grade, the first round trends (positions), "
+            "then a paragraph on the 'your team' class if it is in the file, and a conclusion.")
 
 
 def debrief_template(facts, persona):
-    lines = [f"La draft {facts['annee']} est terminée. Voici le bilan."]
+    lines = [f"The draft {facts['annee']} is finished. Here is the summary."]
     if facts["aubaines"]:
-        lines.append("Aubaines : " + ", ".join(f"{s['nom']} ({s['poste']}, n°{s['choix']}, aux {s['equipe']})" for s in facts["aubaines"]) + ".")
+        lines.append("Bargains: " + ", ".join(f"{s['nom']} ({s['poste']}, #{s['choix']}, to {s['equipe']})" for s in facts["aubaines"]) + ".")
     if facts["paris"]:
-        lines.append("Paris : " + ", ".join(f"{s['nom']} ({s['poste']}, n°{s['choix']}, aux {s['equipe']})" for s in facts["paris"]) + ".")
-    lines.append("Meilleures classes : " + " ; ".join(f"{c['equipe']} ({c['note']})" for c in facts["meilleures_classes"]) + ".")
-    lines.append("Classes à revoir : " + " ; ".join(f"{c['equipe']} ({c['note']})" for c in facts["pires_classes"]) + ".")
+        lines.append("Paris : " + ", ".join(f"{s['nom']} ({s['poste']}, #{s['choix']}, to {s['equipe']})" for s in facts["paris"]) + ".")
+    lines.append("Best classes: " + " ; ".join(f"{c['equipe']} ({c['note']})" for c in facts["meilleures_classes"]) + ".")
+    lines.append("Classes to review: " + " ; ".join(f"{c['equipe']} ({c['note']})" for c in facts["pires_classes"]) + ".")
     if facts.get("votre_equipe"):
         v = facts["votre_equipe"]
-        lines.append(f"Votre classe ({v['equipe']}) : note {v['note']}, {v['rang_parmi_les_equipes']}e sur 32. Premiers choix : " + ", ".join(v["choix"]) + ".")
-    return f"Draft {facts['annee']} : le bilan", "\n\n".join(lines)
+        lines.append(f"Your class ({v['equipe']}) : grade {v['note']}, {_ordinal(int(v['rang_parmi_les_equipes']))} out of 32. First round picks: " + ", ".join(v["choix"]) + ".")
+    return f"Draft {facts['annee']} : the record", "\n\n".join(lines)
 
 
 SERIES = {
     "prospects": {"label": "Prospects", "facts": prospect_facts, "prompt": prospects_prompt, "template": prospects_template, "keep": ("_ranks", "semaine_universitaire"), "min_words": 120},
     "fa_preview": {"label": "Free agency", "facts": fa_facts, "prompt": fa_prompt, "template": fa_template, "min_words": 120},
-    "predraft_stage": {"label": "Calendrier pré-draft", "facts": stage_facts, "prompt": stage_prompt, "template": stage_template, "min_words": 80},
-    "draft_preview": {"label": "Preview de la draft", "facts": preview_facts, "prompt": preview_prompt, "template": preview_template, "min_words": 150},
-    "draft_live": {"label": "Draft en direct", "facts": live_facts, "prompt": live_prompt, "template": live_template, "short": True, "min_words": 15, "max_tokens": 200,
+    "predraft_stage": {"label": "Pre-draft calendar", "facts": stage_facts, "prompt": stage_prompt, "template": stage_template, "min_words": 80},
+    "draft_preview": {"label": "Draft preview", "facts": preview_facts, "prompt": preview_prompt, "template": preview_template, "min_words": 150},
+    "draft_live": {"label": "Live Draft", "facts": live_facts, "prompt": live_prompt, "template": live_template, "short": True, "min_words": 15, "max_tokens": 200,
                    "llm_if": live_uses_llm, "tag": live_tag},
-    "fa_week": {"label": "Free agency : semaine par semaine", "facts": fa_week_facts, "prompt": fa_week_prompt, "template": fa_week_template, "min_words": 100},
-    "fa_wrap": {"label": "Bilan de la free agency", "facts": fa_wrap_facts, "prompt": fa_wrap_prompt, "template": fa_wrap_template, "min_words": 120},
-    "draft_debrief": {"label": "Bilan de la draft", "facts": debrief_facts, "prompt": debrief_prompt, "template": debrief_template, "min_words": 150},
+    "fa_week": {"label": "Free agency: week by week", "facts": fa_week_facts, "prompt": fa_week_prompt, "template": fa_week_template, "min_words": 100},
+    "fa_wrap": {"label": "Free Agency Summary", "facts": fa_wrap_facts, "prompt": fa_wrap_prompt, "template": fa_wrap_template, "min_words": 120},
+    "draft_debrief": {"label": "Draft recap", "facts": debrief_facts, "prompt": debrief_prompt, "template": debrief_template, "min_words": 150},
 }

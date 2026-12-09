@@ -49,7 +49,7 @@ USER_START_SKILL = 55
 USER_MAX_SKILL = 90
 
 
-def new_user_gm(name="Vous"):
+def new_user_gm(name="You"):
     """Votre GM (modes GM et GM + Coach) : il débute moyen et progresse avec l'expérience."""
     return {"name": name, "negotiation": USER_START_SKILL, "trading": USER_START_SKILL, "seasons": 0}
 

@@ -116,13 +116,13 @@ def replace_head_coach(team_coaches, coaches, team, rng):
 
 
 # --- Semaine de match : plan de match du lundi et entraînements du mardi au vendredi (vous seulement)
-PRACTICE = {"balanced": {"label": "Équilibré", "off": 0.5, "def": 0.5, "recovery": 1.0},
-            "offense": {"label": "Attaque", "off": 2.0, "def": -1.0, "recovery": 1.0},
-            "defense": {"label": "Défense", "off": -1.0, "def": 2.0, "recovery": 1.0},
-            "recovery": {"label": "Récupération", "off": -0.5, "def": -0.5, "recovery": 0.75}}
-GAME_PLANS = {"balanced": {"label": "Équilibré", "positions": set()},
-              "pass": {"label": "Jeu aérien", "positions": {"QB", "WR", "TE"}},
-              "run": {"label": "Jeu au sol", "positions": {"RB", "OL", "TE"}}}
+PRACTICE = {"balanced": {"label": "Balanced", "off": 0.5, "def": 0.5, "recovery": 1.0},
+            "offense": {"label": "Offense", "off": 2.0, "def": -1.0, "recovery": 1.0},
+            "defense": {"label": "Defense", "off": -1.0, "def": 2.0, "recovery": 1.0},
+            "recovery": {"label": "Recovery", "off": -0.5, "def": -0.5, "recovery": 0.75}}
+GAME_PLANS = {"balanced": {"label": "Balanced", "positions": set()},
+              "pass": {"label": "Air game", "positions": {"QB", "WR", "TE"}},
+              "run": {"label": "Ground game", "positions": {"RB", "OL", "TE"}}}
 PLAN_BONUS = 1.5
 
 

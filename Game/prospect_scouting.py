@@ -28,7 +28,7 @@ def prepare(save, progress=lambda m: None):
         user_scouting.reset()
         if save.get("team"):
             import Draft.draftboard as draftboard
-            progress("Tableaux de draft de la nouvelle classe...")
+            progress("Draft boards for the new class...")
             draftboard.main()
     return created
 
@@ -63,11 +63,11 @@ def _pending(save):
 
 def view(save, position=None, query=None):
     if not save.get("team"):
-        return {"available": False, "reason": "Pas d'équipe."}
+        return {"available": False, "reason": "No team."}
     prepare(save)
     info = college_season.class_info()
     if info is None:
-        return {"available": False, "reason": "Pas de classe de prospects."}
+        return {"available": False, "reason": "No prospect class."}
     college_season.advance_to(int(save.get("week", 0)) if save.get("phase") == "season" else college_season.LAST_WEEK)
     info = college_season.class_info()
     positions, players = _pending(save)
@@ -111,15 +111,15 @@ def view(save, position=None, query=None):
 def assign(save, positions, players):
     """Assignations de la semaine (elles remplacent les précédentes de la même semaine)."""
     if save.get("phase") not in ("season", "season_done"):
-        raise ValueError("Le scouting universitaire se fait pendant la saison.")
+        raise ValueError("College scouting happens during the season.")
     positions, players = list(dict.fromkeys(positions or [])), [str(p) for p in dict.fromkeys(players or [])]
     if any(p not in SCOUT_POSITIONS for p in positions):
-        raise ValueError("Poste inconnu.")
+        raise ValueError("Unknown position.")
     known = set(_prospects()["player_id"].astype(str))
     if any(p not in known for p in players):
-        raise ValueError("Prospect inconnu.")
+        raise ValueError("Unknown prospect.")
     if cost(positions, players) > budget(save):
-        raise ValueError(f"Budget dépassé : {cost(positions, players)} points demandés pour {budget(save)} disponibles.")
+        raise ValueError(f"Budget Overrun: {cost(positions, players)} Points demanded for {budget(save)} disponibles.")
     user_scouting.set_pending(save["team"], positions, players)
     import Draft.draftboard as draftboard
     draftboard.refresh_team(save["team"])

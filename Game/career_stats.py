@@ -127,7 +127,7 @@ def team_history(table, team):
     for y in sorted(t["year"].unique(), reverse=True):
         s = t[t["year"] == y]
         leaders = {}
-        for label, col in (("Passe", "pass_yds"), ("Course", "rush_yds"), ("Réception", "rec_yds"), ("Plaquages", "tackles"), ("Sacks", "sacks"),
+        for label, col in (("Pass", "pass_yds"), ("Run", "rush_yds"), ("Receptions", "rec_yds"), ("Tackles", "tackles"), ("Sacks", "sacks"),
                            ("Interceptions", "ints")):
             if len(s) and s[col].max() > 0:
                 b = s.loc[s[col].idxmax()]
@@ -140,7 +140,7 @@ def team_history(table, team):
 def leaders_by_season(table, stat, position=None, n=5):
     """Leaders d'une statistique pour chaque saison (comparaison entre les années)."""
     if stat not in game_stats.COUNTING:
-        raise ValueError(f"Statistique inconnue : {stat}")
+        raise ValueError(f"Unknown statistic: {stat}")
     t = table if position is None else table[table["position"] == position]
     out = []
     for y in sorted(t["year"].unique(), reverse=True):

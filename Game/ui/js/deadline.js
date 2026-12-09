@@ -16,16 +16,16 @@ function dlRender(){
   const offers=(d.offers||[]).map(o=>{const secs=Math.max(0,o.left-(Date.now()-DL.at)/1000);return `<tr><td><b>${esc(o.team)}</b> <span class="muted">(${esc(o.mode)})</span></td>
     <td>veut <a class="pl" onclick="showPlayer('${esc(o.player_id)}')"><b>${esc(o.name)}</b></a> ${esc(o.position)} <span class="muted">${o.age} ans</span> ${o.grade!=null?gr(o.grade):""}</td><td class="muted">${(o.labels||[]).map(esc).join(", ")}</td>
     <td class="num"><b>${o.value}</b> <span class="muted">vs ${o.my_value}</span></td><td class="num" style="color:${secs<15?"#ff5d5d":"inherit"}">${Math.ceil(secs)}s</td>
-    <td><button class="btn primary" onclick="dlAccept('${esc(o.team)}','${esc(o.player_id)}','${o.picks.join("|")}','${esc(o.id)}')">Accepter</button><button class="btn" onclick="dlDecline('${esc(o.id)}')">Refuser</button></td></tr>`}).join("");
+    <td><button class="btn primary" onclick="dlAccept('${esc(o.team)}','${esc(o.player_id)}','${o.picks.join("|")}','${esc(o.id)}')">Accept</button><button class="btn" onclick="dlDecline('${esc(o.id)}')">Decline</button></td></tr>`}).join("");
   b.style.display="block";
   b.innerHTML=`<div class="row" style="padding:8px 14px;gap:12px;align-items:center">
     <b style="letter-spacing:.06em">⏱ DEADLINE DAY</b>
-    ${!d.started?`<span class="muted">${d.planned} échanges attendus dans la ligue</span><button class="btn primary" onclick="dlStart()">Lancer le chrono (${dlFmt(d.duration)})</button>`
-      :d.closed?`<span class="bad">Fenêtre fermée</span><span class="muted">${(d.feed||[]).length} échange(s) dans la ligue</span><button class="btn" onclick="DL.dismissed=S.year;dlRender()">Fermer</button>`
+    ${!d.started?`<span class="muted">${d.planned} Expected league trades</span><button class="btn primary" onclick="dlStart()">Start clock (${dlFmt(d.duration)})</button>`
+      :d.closed?`<span class="bad">Window closed</span><span class="muted">${(d.feed||[]).length} Trades in the league</span><button class="btn" onclick="DL.dismissed=S.year;dlRender()">Close</button>`
       :`<span style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:${urgent?"#ff5d5d":"inherit"}">${dlFmt(left)}</span>
-        <button class="btn" onclick="go('trade')">Échanges</button><button class="btn" onclick="DL.open=!DL.open;dlRender()">Fil (${(d.feed||[]).length})</button>
-        <button class="btn" onclick="dlFinish()" title="Passer à la fin de la journée : les derniers échanges tombent maintenant">Terminer</button>`}
-  </div>${offers&&d.started&&!d.closed?`<div style="padding:0 14px 6px"><div class="muted" style="font-size:12px">📞 Offres reçues</div><table class="scores" style="width:100%;font-size:13px">${offers}</table></div>`:""}${DL.open&&feed?`<table class="scores" style="width:100%;font-size:13px;margin:0 0 6px">${feed}</table>`:""}`;
+        <button class="btn" onclick="go('trade')">Trades</button><button class="btn" onclick="DL.open=!DL.open;dlRender()">Fil (${(d.feed||[]).length})</button>
+        <button class="btn" onclick="dlFinish()" title="Advance to the end of the day: the last trades are happening now">Finish</button>`}
+  </div>${offers&&d.started&&!d.closed?`<div style="padding:0 14px 6px"><div class="muted" style="font-size:12px">📞 Offers received</div><table class="scores" style="width:100%;font-size:13px">${offers}</table></div>`:""}${DL.open&&feed?`<table class="scores" style="width:100%;font-size:13px;margin:0 0 6px">${feed}</table>`:""}`;
 }
 async function dlPoll(){
   if(!S||S.phase!=="season"){dlRender();return}
@@ -33,17 +33,17 @@ async function dlPoll(){
     const d=await api("/api/deadline_state");
     const known=DL.data?(DL.data.feed||[]).length:0;
     DL.data=d;DL.at=Date.now();
-    if(d.feed&&d.feed.length>known&&known>=0&&DL.seen>0){const t=d.feed[0];toast(`Échange : ${t.from} → ${t.to} (${t.player})`)}
+    if(d.feed&&d.feed.length>known&&known>=0&&DL.seen>0){const t=d.feed[0];toast(`Trade : ${t.from} → ${t.to} (${t.player})`)}
     DL.seen=1;
     if(d.closed&&d.feed&&known!==d.feed.length&&typeof refresh==="function")refresh();
   }catch(e){}
   dlRender();
 }
-async function dlStart(){try{DL.data=await api("/api/deadline_start",{});DL.at=Date.now();dlRender();toast("Deadline Day : le chrono est lancé")}catch(e){toast(e.message,true)}}
+async function dlStart(){try{DL.data=await api("/api/deadline_start",{});DL.at=Date.now();dlRender();toast("Deadline Day: The clock is ticking")}catch(e){toast(e.message,true)}}
 async function dlDecline(id){try{DL.data=await api("/api/deadline_decline",{id});DL.at=Date.now();dlRender()}catch(e){toast(e.message,true)}}
 async function dlAccept(team,pid,picks,id){
   try{const r=await api("/api/offer_accept",{team,player_id:pid,picks:picks.split("|")});
-    if(r.accepted){toast("Échange conclu !");await dlDecline(id);if(typeof refreshOverview==="function")await refreshOverview();if(typeof refresh==="function")refresh()}else toast(r.reason||"Offre refusée",true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast("Trade complete!");await dlDecline(id);if(typeof refreshOverview==="function")await refreshOverview();if(typeof refresh==="function")refresh()}else toast(r.reason||"Offer Declined",true)}catch(e){toast(e.message,true)}
 }
 async function dlFinish(){try{DL.data=await api("/api/deadline_finish",{});DL.at=Date.now();dlRender();if(typeof refresh==="function")refresh()}catch(e){toast(e.message,true)}}
 setInterval(dlPoll,3000);setInterval(()=>{if(DL.data&&DL.data.started&&!DL.data.closed)dlRender()},500);setTimeout(dlPoll,1500);

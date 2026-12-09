@@ -25,7 +25,7 @@ class Rules(unittest.TestCase):
         self.assertFalse(RF.validate("PS", 0, RF.PS_MAX_EXP + 1, None, 0)[0])
         ok, why = RF.validate("PS", 0, 1, None, RF.PS_SLOTS)
         self.assertFalse(ok)
-        self.assertIn("pleine", why)
+        self.assertIn("full", why)
 
     def test_cannot_repeat_a_status_or_use_an_unknown_one(self):
         self.assertFalse(RF.validate("IR", 10, 3, "IR", 0)[0])

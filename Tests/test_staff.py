@@ -75,7 +75,7 @@ class StaffTest(unittest.TestCase):
         staff.fire_coach(self.save, "HC")
         result = staff.hire_coach(self.save, "HC", "STAR", 3)
         self.assertFalse(result["accepted"])
-        self.assertIn("compétitive", result["reason"])
+        self.assertIn("competitive", result["reason"])
 
     def test_staff_coach_can_double_up_with_a_penalty(self):
         cands = {c["coach_id"]: c for c in staff.candidates(self.save, "DC")["players"]}

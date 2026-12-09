@@ -15,7 +15,7 @@ WIN_NOW_THRESHOLD = 0.60
 REBUILD_THRESHOLD = 0.32
 PHILOSOPHY_SHIFT = {"Value_Now": 0.08, "Value_Future": -0.08}
 PICK_MULTIPLIER = {"win_now": 0.80, "rebuild": 1.25, "balanced": 1.0}
-LABELS = {"win_now": "Win now", "rebuild": "Reconstruction", "balanced": "Équilibré"}
+LABELS = {"win_now": "Win now", "rebuild": "Rebuild", "balanced": "Balanced"}
 
 
 def mode_score(win_pct_percentile, strength_percentile, avg_starter_age, philosophy="Neutral"):
@@ -64,11 +64,11 @@ def pick_multiplier(mode):
 def describe(mode, record=None, strength_rank=None):
     parts = []
     if record:
-        parts.append(f"bilan {record}")
+        parts.append(f"record {record}")
     if strength_rank:
-        parts.append(f"effectif n°{strength_rank}")
+        parts.append(f"roster #{strength_rank}")
     detail = " · ".join(parts)
-    effect = {"win_now": "paie plus pour les vétérans, moins pour les picks",
-              "rebuild": "veut des picks et des jeunes, brade ses vétérans",
-              "balanced": "valorise joueurs et picks normalement"}[mode]
+    effect = {"win_now": "pay more for veterans, less for picks",
+              "rebuild": "wants picks and young guys, trades away his veterans",
+              "balanced": "values players and picks normally"}[mode]
     return f"{LABELS[mode]} ({detail}) : {effect}" if detail else f"{LABELS[mode]} : {effect}"

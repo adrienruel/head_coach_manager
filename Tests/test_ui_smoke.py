@@ -43,7 +43,7 @@ class UiSmoke(unittest.TestCase):
     def setUpClass(cls):
         cls.browser = find_browser()
         if not cls.browser:
-            raise unittest.SkipTest("Aucun navigateur (Chrome / Edge) trouvé")
+            raise unittest.SkipTest("No browser (Chrome / Edge) found")
         cls._cwd = os.getcwd()
         cls.tmp = tempfile.TemporaryDirectory()
         os.chdir(cls.tmp.name)
@@ -64,9 +64,9 @@ class UiSmoke(unittest.TestCase):
     def test_home_screen_renders_without_script_errors(self):
         page = load_page(self.browser, self.port)
         self.assertEqual(page["errors"], [], page["errors"])
-        self.assertFalse(page["fatal"], "bannière d'erreur affichée")
-        self.assertIn("Nouvelle partie", page["text"])
-        self.assertIn("Charger", page["text"])                    # l'accueil est un assistant : les équipes viennent après le choix du mode
+        self.assertFalse(page["fatal"], "error banner displayed")
+        self.assertIn("New game", page["text"])
+        self.assertIn("Load", page["text"])                    # l'accueil est un assistant : les équipes viennent après le choix du mode
 
     def test_header_is_present(self):
         page = load_page(self.browser, self.port)

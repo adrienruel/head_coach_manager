@@ -1,4 +1,4 @@
-const PHASES=[["coach_hiring","Coachs"],["resign","Re-signatures"],["free_agency","Free agency"],["draft","Draft"],["preseason","Pré-saison"],["season","Saison"],["season_done","Résultats"]];
+const PHASES=[["coach_hiring","Coach(es)"],["resign","Re-signings"],["free_agency","Free agency"],["draft","Draft"],["preseason","Preseason"],["season","Season"],["season_done","Results"]];
 const POS=["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"];
 let S=null, tab=null, lastPhase=null, cache={}, sortKey={}, jobTimer=null;
 
@@ -10,13 +10,13 @@ const num=(v,d=1)=>v==null?"–":Number(v).toFixed(d);
 function gradeColor(v){if(v>=90)return "hsl(142 80% 21%)";const t=Math.max(0,Math.min(1,(v-65)/25));return `hsl(${Math.round(t*118)} 68% ${38-Math.round(t*6)}%)`}
 const gr=(v,d=1)=>v==null||v===""?"–":`<span class="gr" style="background:${gradeColor(Number(v))}">${num(v,d)}</span>`;
 /* tag « troublemaker » (3 niveaux, Game/conduct.py) */
-const CHAR_TXT={1:["Minor","Indiscipliné : retards, bagarres de vestiaire, excès de vitesse. Amendes, suspension rare (1 match)."],
-  2:["Moderate","Récidiviste : conduite en état d'ivresse, substances, bagarres hors terrain. Suspensions de 2 à 4 matchs."],
-  3:["Major","Risque criminel : violences, arme, arrestations. Suspensions de 4 à 17 matchs, voire indéfinies."]};
+const CHAR_TXT={1:["Minor","Indisciplined: tardiness, locker room fights, speeding. Fines, rare suspension (1 game)."],
+  2:["Moderate","Repeat offender: DUI, substances, off-field fights. Suspensions of 2 to 4 games."],
+  3:["Major","Criminal risk: violence, weapons, arrests. Suspensions of 4 to 17 games, or even indefinite."]};
 /* ce que tout le monde sait d'un joueur : blessure, suspension, incidents publics, caractère déjà appris */
-const flagTags=f=>!f?"":[f.injured_weeks>0?`<span class="bad" title="Absent encore ${f.injured_weeks} semaine(s)">🩹 ${f.injured_weeks} sem.</span>`:"",
-  f.suspended_weeks>0?`<span class="bad" title="Suspendu encore ${f.suspended_weeks} match(s)">⛔ ${f.suspended_weeks} m.</span>`:"",
-  f.incidents>0?`<span class="warn" title="${f.incidents} incident(s) dans son dossier public depuis son arrivée dans la ligue">⚠ ${f.incidents} incident${f.incidents>1?"s":""}</span>`:"",
+const flagTags=f=>!f?"":[f.injured_weeks>0?`<span class="bad" title="Still Out ${f.injured_weeks} Week(s)">🩹 ${f.injured_weeks} sem.</span>`:"",
+  f.suspended_weeks>0?`<span class="bad" title="Still suspended ${f.suspended_weeks} game(s)">⛔ ${f.suspended_weeks} m.</span>`:"",
+  f.incidents>0?`<span class="warn" title="${f.incidents} incident(s) in his public record since joining the league">⚠ ${f.incidents} incident${f.incidents>1?"s":""}</span>`:"",
   f.character>0?charTag(f.character):""].filter(Boolean).join(" ");
 /* note d'un joueur : lettre si c'est un rookie encore peu connu (Game/rookie_reveal.py), sinon la note */
 const grL=(r,k)=>r[k]==null&&r.letter?letterTag(/pot/i.test(k)?r.pot_letter:r.letter):gr(r[k]);
@@ -26,11 +26,11 @@ const SEV_TXT=["","Minor","Moderate","Major"];
 const sevTag=(kind,sev,title)=>sev>0?`<span class="ctag l${sev}" title="${esc(title||"")}">${kind==="inj"?"🩹":"⚠"} ${SEV_TXT[sev]}</span>`:"";
 const STANCE_TXT={Trouble_Averse:"Trouble Averse",Neutral:"Neutral",Troublemaker_Risk_Taker:"Troublemaker Risk-Taker"};
 /* palier de connaissance d'un prospect (1 à 5) */
-const TIER_TXT=["","Note globale","Potentiel global","Première estimation","Estimation affinée","Attributs cachés"];
-const tierDots=t=>`<span class="tier" title="Palier ${t}/5 : ${TIER_TXT[t]}">${[1,2,3,4,5].map(i=>`<i class="${i<=t?"on":""}"></i>`).join("")}</span>`;
+const TIER_TXT=["","Overall Grade","Overall Potential","Initial estimate","Refined estimate","Hidden Attributes"];
+const tierDots=t=>`<span class="tier" title="Tier ${t}/5 : ${TIER_TXT[t]}">${[1,2,3,4,5].map(i=>`<i class="${i<=t?"on":""}"></i>`).join("")}</span>`;
 /* lettre d'un prospect jamais scouté (A+ à D), même palette */
 const LETTER_VAL={"A+":93,"A":89,"A-":85,"B+":81,"B":77,"B-":73,"C+":70,"C":67,"C-":65,"D":61};
-const letterTag=l=>l?`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[l]||60)}" title="Évaluation globale, potentiellement imprécise (palier 1 ou 2 de scouting)">${esc(l)}</span>`:"–";
+const letterTag=l=>l?`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[l]||60)}" title="Overall evaluation, potentially inaccurate (scouting tier 1 or 2)">${esc(l)}</span>`:"–";
 /* note de coach / scout / physio : lettre (A+ à D) ; la valeur exacte reste dans l'infobulle */
 const COACH_LETTERS=[[90,"A+"],[85,"A"],[80,"A-"],[75,"B+"],[70,"B"],[65,"B-"],[60,"C+"],[55,"C"],[50,"C-"],[0,"D"]];
 const coachLetter=v=>(COACH_LETTERS.find(([m])=>v>=m)||[0,"D"])[1];
@@ -40,7 +40,7 @@ function toast(m,bad){const t=$("#toast");t.textContent=m;t.style.background=bad
 async function api(path,body){
   const opt=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
   const r=await fetch(path,opt); const j=await r.json();
-  if(!r.ok) throw new Error(j.error||"Erreur");
+  if(!r.ok) throw new Error(j.error||"Error");
   return j;
 }
 async function act(path,body,okMsg){
@@ -73,7 +73,7 @@ async function refresh(){
   render();
 }
 const modeOf=()=>(S.overview&&S.overview.mode)||"gm_coach";
-const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach",career:"Carrière"};
+const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach",career:"Career"};
 let CAREER=null;                       // mode Carrière : niveau, pouvoirs, réputation (/api/career)
 function tabsFor(ph){
   if(ph==="setup")return["setup"];
@@ -82,26 +82,26 @@ function tabsFor(ph){
   return modeOf()==="career"?["career",...all]:all;
 }
 /* écrans en lecture seule : les parties que l'IA gère pour vous restent consultables mais sans actions */
-const READONLY={gm:{depth:"Le coach IA de votre équipe fait la composition (mode GM)."},
-  coach:{roster:"Le GM IA gère l'effectif (mode Coach) : vous pouvez lui faire des demandes ci-dessous.",staff:"Le GM IA gère le staff (mode Coach).",
-         resign:"Le GM IA gère les re-signatures (mode Coach).",fa:"Le GM IA gère la free agency (mode Coach).",draft:"Le GM IA gère la draft (mode Coach).",
-         trade:"Le GM IA gère les échanges (mode Coach)."}};
+const READONLY={gm:{depth:"Your team's AI coach will set the depth chart (GM mode)."},
+  coach:{roster:"The AI GM manages the roster (Coach mode): you can make requests below.",staff:"AI GM manages staff (Coach mode).",
+         resign:"AI GM manages re-signings (Coach mode).",fa:"AI GM handles free agency (Coach mode).",draft:"AI GM manages draft (Coach mode).",
+         trade:"AI GM handles trades (Coach mode)."}};
 /* mode Carrière : les écrans du GM restent en lecture seule tant que l'échelon ne donne pas ses pouvoirs */
 function careerReadonly(t){
   if(!CAREER||!CAREER.enabled)return "";
   const has=id=>CAREER.powers.some(p=>p.id===id);
   if(has("gm_all"))return "";
-  const gm={roster:"Le GM de votre équipe gère l'effectif (mode Carrière).",resign:"Le GM gère les re-signatures (mode Carrière).",fa:"Le GM gère la free agency (mode Carrière).",
-            draft:"Le GM gère la draft (mode Carrière).",trade:"Le GM gère les échanges (mode Carrière)."};
+  const gm={roster:"Your team's GM manages the roster (Career Mode).",resign:"GM manages re-signings (Career mode).",fa:"GM handles free agency (Career mode).",
+            draft:"GM manages draft (Career mode).",trade:"GM handles trades (Career mode)."};
   if(gm[t])return gm[t];
-  if(t==="staff"&&!has("staff_offense")&&!has("staff_defense")&&!has("staff_all"))return "Le staff est géré par le head coach et le GM (mode Carrière) : vous gagnerez la main sur le staff de votre côté du ballon en montant d'échelon.";
-  if(["locker"].includes(t)&&!has("coach_all"))return "Le head coach gère le vestiaire (mode Carrière).";
+  if(t==="staff"&&!has("staff_offense")&&!has("staff_defense")&&!has("staff_all"))return "The staff is managed by the head coach and the GM (Career mode): you will gain control of the staff on your side of the ball by leveling up.";
+  if(["locker"].includes(t)&&!has("coach_all"))return "The head coach manages the locker room (Career mode).";
   return "";
 }
 const roMessage=t=>modeOf()==="career"?careerReadonly(t):(((READONLY[modeOf()]||{})[t])||"");
 function defaultTab(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"preseason",season:"season",season_done:"season"}[ph]||"roster"}
 /* menu latéral : les 10 écrans regroupés en 4 rubriques ; la rubrique de la phase en cours est signalée */
-const NAV_GROUPS=[["Équipe","🏈",["career","roster","depth","locker","staff"]],["Marché","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook"]],["Semaine","📅",["preseason","season","scouting"]],["Ligue","🏆",["news","stats","teams"]]];
+const NAV_GROUPS=[["Team","🏈",["career","roster","depth","locker","staff"]],["Market","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook"]],["Week","📅",["preseason","season","scouting"]],["League","🏆",["news","stats","teams"]]];
 const NAV_ICON={news:"📰",preseason:"🏕️",career:"🧭",roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",prospects:"🔍"};
 const NAV_BADGE={};
 function renderNav(){
@@ -110,9 +110,9 @@ function renderNav(){
   if(tabs.length<2){nav.innerHTML="";return}
   const cur=defaultTab(S.phase);
   nav.innerHTML=NAV_GROUPS.map(([g,ic,ts])=>`<div class="ng"><div class="ngt">${ic} ${g}</div>`+ts.filter(t=>tabs.includes(t)).map(t=>
-    `<button data-tab="${t}" class="${t===tab?"on":""}" onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Étape en cours"></i>':""}</button>`).join("")+`</div>`).join("")+`<div class="ng foot"><button onclick="goHome()" title="Retour à l'accueil pour recommencer une partie"><span class="ni">⌂</span>Accueil</button><button onclick="showPresets()"><span class="ni">💾</span>Sauvegardes</button></div>`;
+    `<button data-tab="${t}" class="${t===tab?"on":""}" onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Step in progress"></i>':""}</button>`).join("")+`</div>`).join("")+`<div class="ng foot"><button onclick="goHome()" title="Return to main menu to start a new game"><span class="ni">⌂</span>Home</button><button onclick="showPresets()"><span class="ni">💾</span>Saves</button></div>`;
 }
-const TABNAME={news:"Actualités",preseason:"Pré-saison",career:"Carrière",setup:"Choisir une équipe",roster:"Effectif",depth:"Composition",locker:"Team Chemistry",resign:"Re-signatures",fa:"Agents libres",draft:"Draft",trade:"Échanges",staff:"Staff",season:"Saison",scouting:"Scouting",stats:"Stats",teams:"Équipes",playbook:"Mon playbook",prospects:"Prospects"};
+const TABNAME={news:"News",preseason:"Preseason",career:"Career",setup:"Select team",roster:"Roster",depth:"Depth chart",locker:"Team Chemistry",resign:"Re-signings",fa:"Free Agents",draft:"Draft",trade:"Trades",staff:"Staff",season:"Season",scouting:"Scouting",stats:"Stats",teams:"Teams",playbook:"My playbook",prospects:"Prospects"};
 
 /* couleurs de l'équipe : l'accent de l'interface prend la couleur de l'équipe (éclaircie si elle est trop sombre pour le thème) */
 function teamAccent(colors){
@@ -128,14 +128,14 @@ function teamAccent(colors){
 function render(){
   const o=S.overview, ph=S.phase;
   teamAccent(ph==="setup"?null:o.colors);
-  if(S.server)$("#srv").textContent=`Serveur démarré à ${S.server.started} · port ${S.server.port} · processus ${S.server.pid} · ${S.server.folder}`;
-  $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choisissez une équipe pour commencer</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
-   `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Saison ${S.year}</span></div>
-    <span class="chip" title="${modeOf()!=="coach"&&o.user_gm?esc("Mode de jeu. Votre GM : la négociation baisse les salaires que vous payez ("+o.user_gm.negotiation+"), les échanges réduisent les exigences des équipes adverses ("+o.user_gm.trading+"). Il progresse chaque saison."):"Mode de jeu"}">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
+  if(S.server)$("#srv").textContent=`Server started at ${S.server.started} · port ${S.server.port} · process ${S.server.pid} · ${S.server.folder}`;
+  $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choose a team to start</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
+   `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Season ${S.year}</span></div>
+    <span class="chip" title="${modeOf()!=="coach"&&o.user_gm?esc("Play mode. Your GM: negotiation lowers the salaries you pay ("+o.user_gm.negotiation+"), trades reduce the requirements of opposing teams ("+o.user_gm.trading+"). He improves every season."):"Game Mode"}">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
     <div class="stepper">${PHASES.map(([k,n])=>{const i=PHASES.findIndex(p=>p[0]===ph),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===ph?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
-    <div class="cap" title="${money(o.committed)} engagés / plafond ${money(o.cap)}${o.cap_carry>0?` (dont ${money(o.cap_carry)} reportés)`:""}${ph==="resign"?" (hors contrats expirants)":""}"><div class="row" style="justify-content:space-between"><span>Marge <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} joueurs</span></div>
+    <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (dont ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row" style="justify-content:space-between"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} joueurs</span></div>
     <div class="capbar"><i style="width:${Math.min(100,Math.max(0,o.committed/o.cap*100))}%"></i></div></div>
-    <button class="btn primary nextbtn" onclick="nextStep()" title="Passe à l'étape suivante du jeu"><span class="nb1">SUIVANT ▶</span><small id="nextsub">${esc(nextSubLabel(ph))}</small></button>`;
+    <button class="btn primary nextbtn" onclick="nextStep()" title="Proceed to the next game stage"><span class="nb1">NEXT ▶</span><small id="nextsub">${esc(nextSubLabel(ph))}</small></button>`;
   updateNextSub();
   renderNeeds();
   renderNav();
@@ -149,22 +149,22 @@ function render2(){
   if(tab!=="draft")stopDraftTimer();
   $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
-  main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Lecture seule — "+msg:"";
+  main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Read-only — "+msg:"";
   ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,prospects:vProspects,career:vCareer,preseason:vPreseason,news:vNews}[tab])();
 }
 
 /* ---------- besoins de l'équipe ---------- */
 const NEED_CLASS={"Heavy Need":"heavy","Need":"need","No Need":"","Filled":"filled","No Room":"noroom"};
-const NEED_FR={"Heavy Need":"Urgent","Need":"Besoin","No Need":"OK","Filled":"Comblé","No Room":"Complet"};
+const NEED_FR={"Heavy Need":"Urgent","Need":"Need","No Need":"OK","Filled":"Met","No Room":"Complete"};
 const NEEDS_TABS=["roster","depth","resign","fa","draft","trade","prospects"];   // les besoins par poste ne s'affichent que là où ils servent
 function renderNeeds(){
   const box=$("#needs");
   if(!S.needs||S.phase==="setup"||!NEEDS_TABS.includes(tab)){box.hidden=true;return}
   box.hidden=false;
-  box.innerHTML=`<span class="muted">Besoins :</span>`+POS.map(p=>{const n=S.needs[p];
-    return `<span class="nd ${NEED_CLASS[n.need]}" title="${p} : ${NEED_FR[n.need]} — ${n.count} joueur(s) (min ${n.minimum}, max ${n.maximum})${n.best.length?" · titulaires : "+n.best.join(", "):""}"><b>${p}</b> ${NEED_FR[n.need]} <span class="muted">${n.count}</span></span>`}).join("");
+  box.innerHTML=`<span class="muted">Needs:</span>`+POS.map(p=>{const n=S.needs[p];
+    return `<span class="nd ${NEED_CLASS[n.need]}" title="${p} : ${NEED_FR[n.need]} — ${n.count} player(s) (min ${n.minimum}, max ${n.maximum})${n.best.length?" · starters: "+n.best.join(", "):""}"><b>${p}</b> ${NEED_FR[n.need]} <span class="muted">${n.count}</span></span>`}).join("");
 }
-const needDot=p=>{const n=S.needs&&S.needs[p];return n&&(n.need==="Heavy Need"||n.need==="Need")?` <span class="${n.need==="Heavy Need"?"bad":"warn"}" title="${NEED_FR[n.need]} à ce poste" style="font-size:10px">●</span>`:""};
+const needDot=p=>{const n=S.needs&&S.needs[p];return n&&(n.need==="Heavy Need"||n.need==="Need")?` <span class="${n.need==="Heavy Need"?"bad":"warn"}" title="${NEED_FR[n.need]} at this position" style="font-size:10px">●</span>`:""};
 
 /* ---------- utilitaires de tableau ---------- */
 function table(cols,rows,id){
@@ -180,17 +180,17 @@ const posTag=p=>`<span class="pos">${esc(p)}</span>${needDot(p)}`;
 
 /* ---------- bouton « Suivant » : fait avancer l'étape en cours (mêmes actions que les boutons de chaque écran) ---------- */
 function nextSubLabel(ph){
-  return {coach_hiring:"Re-signatures",resign:"Free agency",free_agency:"Draft",draft:"Pré-saison",preseason:"Étape suivante de la pré-saison",
-          season:"…",season_done:"Intersaison "+(S.year+1)}[ph]||"";
+  return {coach_hiring:"Re-signings",resign:"Free agency",free_agency:"Draft",draft:"Preseason",preseason:"Next preseason stage",
+          season:"…",season_done:"Offseason "+(S.year+1)}[ph]||"";
 }
 /* en saison, la prochaine étape dépend du jour de la semaine */
 async function updateNextSub(){
   if(S.phase!=="season")return;
   try{
     const wd=await api("/api/week_days"), el=$("#nextsub"); if(!el||S.phase!=="season")return;
-    if(wd.bye||!wd.game){el.textContent="Semaine de repos / playoffs";return}
+    if(wd.bye||!wd.game){el.textContent="Bye week / playoffs";return}
     const i=wd.days.findIndex(d=>d.state==="current"), nx=wd.days[i+1];
-    el.textContent=nx?(nx.id==="sun"?(wd.can_coach?"Dimanche : match en direct":"Dimanche : match"):nx.label+" : "+nx.role):(wd.can_coach?"Match en direct":"Simuler le match");
+    el.textContent=nx?(nx.id==="sun"?(wd.can_coach?"Sunday: live game":"Sunday: game"):nx.label+" : "+nx.role):(wd.can_coach?"Live game":"Simulate game");
   }catch(e){}
 }
 async function nextStep(){
@@ -199,7 +199,7 @@ async function nextStep(){
     if(ph==="coach_hiring")return coachRound();
     if(ph==="resign")return finishResign();
     if(ph==="free_agency")return calNext();
-    if(ph==="draft"){const d=await api("/api/draft");if(d.finished)return finishDraft();go("draft");return toast("La draft est en cours : choisissez, ou simulez la suite depuis l'écran Draft.")}
+    if(ph==="draft"){const d=await api("/api/draft");if(d.finished)return finishDraft();go("draft");return toast("The draft is underway: choose, or simulate the rest from the Draft screen.")}
     if(ph==="preseason"){const p=await api("/api/preseason");if(p.finished)return startSeason();return preseasonAdvance()}
     if(ph==="season"){const wd=await api("/api/week_days");
       if(!wd.bye&&wd.game){
@@ -239,12 +239,12 @@ async function checkOffers(){
 function showOfferAlert(n){
   let b=document.getElementById("offerAlert");
   if(!b){b=document.createElement("div");b.id="offerAlert";document.body.appendChild(b)}
-  b.innerHTML=`<span class="oa-ico">📩</span><div><b>${n} offre${n>1?"s":""} d'échange reçue${n>1?"s":""}</b><br><small>Des équipes vous proposent un échange</small></div>
-    <button class="btn primary" onclick="openOffers()">Voir</button><button class="btn" onclick="markOffersSeen()" title="Ignorer">✕</button>`;
+  b.innerHTML=`<span class="oa-ico">📩</span><div><b>${n} offre${n>1?"s":""} trade received${n>1?"s":""}</b><br><small>Teams are offering you a trade</small></div>
+    <button class="btn primary" onclick="openOffers()">View</button><button class="btn" onclick="markOffersSeen()" title="Ignore">✕</button>`;
   b.style.display="flex";
 }
 function hideOfferAlert(){const b=document.getElementById("offerAlert");if(b)b.style.display="none"}
 function markOffersSeen(){offersSeenKey=offersWindowKey();NAV_BADGE.trade=0;hideOfferAlert();if(S&&S.phase!=="setup")renderNav()}
 function openOffers(){SUBS.trade="offers";markOffersSeen();go("trade")}
 
-const moraleTag=m=>m==null?"":`<span title="Moral ${m}" style="color:${m>=65?"var(--good)":m>=45?"var(--warn)":"var(--bad)"}">${m>=65?"😀":m>=45?"😐":"😟"} ${m}</span>`;
+const moraleTag=m=>m==null?"":`<span title="Morale ${m}" style="color:${m>=65?"var(--good)":m>=45?"var(--warn)":"var(--bad)"}">${m>=65?"😀":m>=45?"😐":"😟"} ${m}</span>`;

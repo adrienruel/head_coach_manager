@@ -9,17 +9,17 @@ from FootballEngine import geometry as G
 from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 from Game import playbook_learning as PL
 
-CATEGORIES = [("run", "Courses"), ("pass_short", "Passes courtes"), ("pass_intermediate", "Passes intermédiaires"),
-              ("pass_deep", "Passes longues"), ("play_action", "Play action")]
+CATEGORIES = [("run", "Runs"), ("pass_short", "Short passes"), ("pass_intermediate", "Intermediate passes"),
+              ("pass_deep", "Deep passes"), ("play_action", "Play action")]
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
-    "draw": "Fausse passe puis remise : fonctionne contre les nickel / dime et le blitz.",
-    "qb_sneak": "Le QB plonge : 1 à 3 yards, idéal pour une 4e et 1.",
-    "counter_left": "Le guard tire : bonne contre le blitz et les 3-4.", "counter_right": "Le guard tire : bonne contre le blitz et les 3-4.",
-    "screen": "Passe de dégagement derrière la ligne, les OL ouvrent le couloir : la parade au blitz.",
-    "pa_post": "Fausse remise puis post profond : profite d'une course qui marche.",
-    "pa_boot": "Fausse remise, bootleg et crossers : le QB sort de la poche.",
+    "draw": "Fake pass then throw: works against nickel / dime and the blitz.",
+    "qb_sneak": "The QB dives: 1 to 3 yards, ideal for a 4th and 1.",
+    "counter_left": "The guard throws: good against the blitz and the 3-4.", "counter_right": "The guard throws: good against the blitz and the 3-4.",
+    "screen": "A screen pass behind the line, the OL open the lane: the blitz dodge.",
+    "pa_post": "Fake handoff then deep post: take advantage of a running play that works.",
+    "pa_boot": "Fake handoff, bootleg, and crossers: the QB throws it out of the pocket.",
 }
 
 
@@ -105,12 +105,12 @@ def view(save):
                 "diagram": diagram(pid)}
         if is_run:
             r = RUN_PLAYS[pid]
-            item["info"] = {"Type": "Course " + ("intérieure" if r.gap == "inside" else "extérieure"), "Porteur": r.carrier,
-                            "Contre": ", ".join(f"{k} {v:+g}" for k, v in sorted(r.fit.items(), key=lambda kv: -kv[1]) if v > 0) or "—"}
+            item["info"] = {"Type": "Run " + ("interior" if r.gap == "inside" else "exterior"), "Ball carrier": r.carrier,
+                            "Vs.": ", ".join(f"{k} {v:+g}" for k, v in sorted(r.fit.items(), key=lambda kv: -kv[1]) if v > 0) or "—"}
         else:
             c = PASS_CONCEPTS[pid]
-            item["info"] = {"Profondeur": {"short": "Courte", "intermediate": "Intermédiaire", "deep": "Longue"}[c.depth],
-                            "Première cible": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
+            item["info"] = {"Depth": {"short": "Short", "intermediate": "Interception", "deep": "Long"}[c.depth],
+                            "First target": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
         plays.append(item)
     return {"team": team, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base}

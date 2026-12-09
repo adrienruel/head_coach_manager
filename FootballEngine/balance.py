@@ -184,23 +184,23 @@ def report(results) -> dict:
 
 
 def print_report(rep):
-    print(f"{'indicateur':<18}{'moteur':>9}{'cible NFL':>11}   écart")
+    print(f"{'indicateur':<18}{'moteur':>9}{'cible NFL':>11}   gap")
     for key, (target, tol) in TARGETS.items():
         v = rep[key]
-        flag = "OK" if abs(v - target) <= tol else ("trop haut" if v > target else "trop bas")
+        flag = "OK" if abs(v - target) <= tol else ("too high" if v > target else "too low")
         print(f"{key:<18}{v:>9.3f}{target:>11.3f}   {flag}")
-    print(f"\nblessures en match : {rep['injuries_per_team']:.2f} par équipe · actions jouées par des remplaçants : " + ", ".join(f"{k} {v:.0%}" for k, v in rep["sub_share"].items()))
-    print(f"\nfield goals réussis : {rep['fg_pct']:.1%} · pression : {rep['pressure_rate']:.1%} · victoire domicile : {rep['home_win']:.1%}")
-    print(f"équipes les mieux notées gagnent {rep['win_pct_rating_quartile_high']:.1%} ; les moins bien notées {rep['win_pct_rating_quartile_low']:.1%} ; "
-          f"{rep['points_per_rating_point']:.2f} points d'écart par point de note")
-    print("\nCouvertures (passes) :")
+    print(f"\ninjuries in game: {rep['injuries_per_team']:.2f} by team · backup plays: " + ", ".join(f"{k} {v:.0%}" for k, v in rep["sub_share"].items()))
+    print(f"\nfield goals made : {rep['fg_pct']:.1%} · pressure: {rep['pressure_rate']:.1%} · home win: {rep['home_win']:.1%}")
+    print(f"highest-rated teams win {rep['win_pct_rating_quartile_high']:.1%} ; the lowest graded {rep['win_pct_rating_quartile_low']:.1%} ; "
+          f"{rep['points_per_rating_point']:.2f} point differential per grade point")
+    print("\nPasses (coverage) :")
     for c, d in rep["coverage"].items():
-        print(f"  {c:<8} part {d['share']:.1%}  réussite {d['comp_pct']:.1%}  yds/passe {d['yds_per_att']:.2f}  int {d['int_rate']:.1%}  sacks {d['sack_rate']:.1%}")
-    print("\nChoix tactiques (yards par action) :")
+        print(f"  {c:<8} part {d['share']:.1%}  success {d['comp_pct']:.1%}  yds/passe {d['yds_per_att']:.2f}  int {d['int_rate']:.1%}  sacks {d['sack_rate']:.1%}")
+    print("\nTactical choices (yards per play):")
     for k, d in rep["tactics"].items():
         print(f"  {k:<20} n={int(d['n']):>6}  {d['yds']:.2f}")
     q = rep["qb_misread"]
-    print(f"\nQB qui lit mal : {q['share']:.1%} des passes, {q['yds_per_att']:.2f} yds/passe, {q['int_rate']:.1%} d'interceptions")
+    print(f"\nQB who reads poorly: {q['share']:.1%} Passes, {q['yds_per_att']:.2f} yds/pass, {q['int_rate']:.1%} interceptions")
 
 
 # ----------------------------------------------------------------------------- sensibilité aux attributs
@@ -259,14 +259,14 @@ def sensitivity(n=600, delta=10.0, seed=0):
 
 
 def print_sensitivity(res):
-    print("Sensibilité : +10 sur tous les attributs d'une unité (écarts par rapport au même match sans bonus)")
-    print("  unité offensive : statistiques de son attaque ; unité défensive : statistiques de l'attaque adverse")
+    print("Sensitivity: +10 on all unit attributes (deviation compared to the same game without bonus)")
+    print("  offensive unit: stats of its offense; defensive unit: stats of the opponent's offense")
     for label, v in res.items():
         if label.startswith("base"):
             continue
         base = res["base_def"] if v["defensive"] else res["base_off"]
         print(f"  {label:<6} marge {v['margin'] - base['margin']:+.2f}  ypc {v['ypc'] - base['ypc']:+.2f}  yds/passe {v['ypa'] - base['ypa']:+.2f}  "
-              f"réussite {100 * (v['comp'] - base['comp']):+.1f} pts  int {100 * (v['int'] - base['int']):+.2f} pts  sacks {100 * (v['sack'] - base['sack']):+.2f} pts")
+              f"success {100 * (v['comp'] - base['comp']):+.1f} pts  int {100 * (v['int'] - base['int']):+.2f} pts  sacks {100 * (v['sack'] - base['sack']):+.2f} pts")
 
 
 if __name__ == "__main__":

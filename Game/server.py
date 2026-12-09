@@ -61,7 +61,7 @@ def full_state():
 # --- routes GET : (save, query) -> données
 def _need_idle():
     if engine.JOB["running"]:
-        raise RuntimeError("Une tâche est en cours, patientez : " + engine.JOB["message"])
+        raise RuntimeError("A task is in progress, please wait: " + engine.JOB["message"])
 
 
 GET = {
@@ -127,12 +127,12 @@ def _job(name, fn):
 
 
 def post_new_game(s, b):
-    return _job("Nouvelle partie", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character")))
+    return _job("New Game", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character")))
 
 
 def set_match_engine(engine_name):
     if engine_name not in ("old", "new"):
-        raise ValueError("Moteur inconnu.")
+        raise ValueError("Unknown engine.")
     save = engine.load_save()
     save["match_engine"] = engine_name
     engine.write_save(save)
@@ -143,7 +143,7 @@ def set_match_engine(engine_name):
 def set_live_engine(engine_name):
     """Moteur des matchs joués en direct : « 2d » (replay de chaque action, par défaut) ou « abstract »."""
     if engine_name not in ("2d", "abstract"):
-        raise ValueError("Moteur inconnu")
+        raise ValueError("Unknown engine")
     save = engine.load_save()
     save["live_engine"] = engine_name
     engine.write_save(save)
@@ -151,33 +151,33 @@ def set_live_engine(engine_name):
 
 
 def post_resign_finish(s, b):
-    return _job("Fin des re-signatures", lambda p: (p("Les équipes IA re-signent leurs joueurs..."), engine.finish_resign(engine.load_save())))
+    return _job("Re-signings ended", lambda p: (p("AI teams re-sign their players..."), engine.finish_resign(engine.load_save())))
 
 
 def post_fa_finish(s, b):
     def run(progress):
         save = engine.load_save()
-        progress("Les équipes IA signent les agents libres...")
+        progress("AI teams are signing free agents...")
         for label in offseason_calendar.finish_all(save):          # le scouting et les semaines de FA qui restent se jouent dans l'ordre du calendrier
-            progress(f"Calendrier : {label}")
+            progress(f"Schedule: {label}")
         save = engine.load_save()
         n = engine.finish_free_agency(save)
         engine.prepare_draft(save, progress)
-        progress(f"Free agency terminée ({n} signatures IA). Draft prête.")
+        progress(f"Free agency finished ({n} AI signings). Draft ready.")
     return _job("Free agency", run)
 
 
 def post_draft_finish(s, b):
-    return _job("Fin de la draft", lambda p: engine.finish_draft(engine.load_save(), p))
+    return _job("Draft end", lambda p: engine.finish_draft(engine.load_save(), p))
 
 
 def post_sim_season(s, b):
     live_match.guard()
-    return _job("Saison", lambda p: engine.play_season(engine.load_save(), p))
+    return _job("Season", lambda p: engine.play_season(engine.load_save(), p))
 
 
 def post_season_start(s, b):
-    return _job("Début de saison", lambda p: engine.start_season(engine.load_save(), p))
+    return _job("Start of Season", lambda p: engine.start_season(engine.load_save(), p))
 
 
 def post_season_sim(s, b):
@@ -192,11 +192,11 @@ def post_season_playoffs(s, b):
 
 def post_playoff_round(s, b):
     live_match.guard()
-    return _job("Ronde de playoffs", lambda p: engine.sim_playoffs(engine.load_save(), p, one_round=True))
+    return _job("Playoff round", lambda p: engine.sim_playoffs(engine.load_save(), p, one_round=True))
 
 
 def post_next_year(s, b):
-    return _job("Nouvelle intersaison", engine.next_year)
+    return _job("New Offseason", engine.next_year)
 
 
 def post_reset(s, b):
@@ -208,7 +208,7 @@ def post_reset(s, b):
 
 POST = {
     "/api/new_game": post_new_game,
-    "/api/scenario_start": lambda s, b: _job("Scénario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"))),
+    "/api/scenario_start": lambda s, b: _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"))),
     "/api/home": lambda s, b: engine.go_home(),
     "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
     "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
@@ -321,10 +321,10 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         route = table.get(url.path)
         if route is None:
-            return self._send(404, {"error": "Route inconnue"})
+            return self._send(404, {"error": "Unknown route"})
         try:
             if engine.JOB["running"] and url.path not in READ_ONLY_ROUTES:
-                return self._send(409, {"error": "Une tâche est en cours : " + engine.JOB["message"]})
+                return self._send(409, {"error": "A task is in progress: " + engine.JOB["message"]})
             with engine._lock:
                 save = engine.load_save() if url.path != "/api/job" else None       # /api/job n'a pas besoin de la sauvegarde
                 if table is POST:
@@ -346,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
             if ctype and full.startswith(UI_DIR + os.sep) and os.path.isfile(full):
                 with open(full, "rb") as f:
                     return self._send(200, f.read(), ctype)
-            return self._send(404, {"error": "Fichier introuvable"})
+            return self._send(404, {"error": "File not found"})
         self._dispatch(GET, None)
 
     def do_POST(self):
@@ -380,7 +380,7 @@ def bind(start_port, handler, tries=20):
             return GameServer(("127.0.0.1", port), handler), port
         except OSError as e:
             last_error = e
-    raise OSError(f"Aucun port libre entre {start_port} et {start_port + tries - 1} : {last_error}")
+    raise OSError(f"No free agents between {start_port} et {start_port + tries - 1} : {last_error}")
 
 
 def main():
@@ -390,17 +390,17 @@ def main():
     if "--port" in sys.argv:
         PORT = int(sys.argv[sys.argv.index("--port") + 1])
     if "--resume" in sys.argv:
-        print("Reprise de la partie en cours (--resume).")
+        print("Resume the ongoing game (--resume).")
     else:
         try:
             name = engine.fresh_start()
-            print(f"Nouvelle partie : données remises à l'état du preset « {name} » "
-                  f"(l'ancienne partie est dans le preset « autosave »). Utilisez --resume pour la reprendre.")
+            print(f"New game: data reset to the preset \" {name} » "
+                  f"(the previous game is in the 'autosave' preset). Use --resume to resume.")
         except Exception:  # noqa: BLE001 - un échec de remise à zéro ne doit pas empêcher d'ouvrir le jeu
             traceback.print_exc()
-            print("ATTENTION : la remise à zéro de la partie a échoué (détail ci-dessus). Le jeu démarre quand même sur l'écran "
-                  "d'accueil ; vos données n'ont pas été supprimées. Si l'erreur est « Accès refusé », fermez ce qui utilise les "
-                  "fichiers du projet (Excel, synchronisation OneDrive) et relancez.")
+            print("WARNING: The game reset failed (details above). The game starts anyway on the screen "
+                  "welcome; your data has not been deleted. If the error is 'Access denied', close what uses the "
+                  "project files (Excel, OneDrive sync) and resubmit.")
             try:
                 engine.write_save({"phase": "setup"})
             except Exception:  # noqa: BLE001
@@ -410,9 +410,9 @@ def main():
     PORT_IN_USE = port
     url = f"http://localhost:{port}"
     if port != PORT:
-        print(f"ATTENTION : le port {PORT} est déjà utilisé par un autre serveur (probablement un ancien Game.server resté ouvert). "
-              f"Ce serveur-ci utilise le port {port} : ouvrez {url} (l'ancien onglet affiche l'ancien jeu).")
-    print(f"Jeu disponible sur {url}  (Ctrl+C pour arrêter)")
+        print(f"WARNING: the port {PORT} is already used by another server (probably an old Game.server left open). "
+              f"This server uses port {port} : open {url} (the previous tab shows the previous game).")
+    print(f"Game available on {url}  (Ctrl+C to stop)")
     if not os.environ.get("NO_BROWSER"):
         try:
             webbrowser.open(url)

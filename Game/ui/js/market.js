@@ -1,100 +1,100 @@
 /* ---------- Re-signatures ---------- */
 async function vResign(){
-  if(S.phase==="coach_hiring"){$("#main").innerHTML=`<div class="card muted">Terminez d'abord le marché des coachs (onglet Staff).</div>`;return}
+  if(S.phase==="coach_hiring"){$("#main").innerHTML=`<div class="card muted">Finish the coach market first (Staff tab).</div>`;return}
   if(S.phase==="season"){$("#main").innerHTML=`<div id="ext"></div>`;await loadExtensions(true);return}      // en saison : prolongations
-  if(S.phase!=="resign"){$("#main").innerHTML=`<div class="card muted">La phase de re-signature est terminée.</div>`;return}
+  if(S.phase!=="resign"){$("#main").innerHTML=`<div class="card muted">The re-signing period is over.</div>`;return}
   const rd=await api("/api/resign"), rows=rd.players;
   const pg=await api("/api/progression");
   const arrow=v=>v==null?"":(v>=1?`<span class="good">▲ ${num(v)}</span>`:v<=-1?`<span class="bad">▼ ${num(-v)}</span>`:`<span class="muted">≈</span>`);
-  const progCard=pg.available?`<div class="card"><h2>Évolution de votre effectif</h2><p class="muted">Réévaluation de vos scouts après la saison (ce n'est pas la vraie progression, qui reste cachée) : note actuelle et potentiel, avant → après.</p>
-    ${table([{h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
-      {h:"Note",k:"delta_grade",num:1,f:r=>`${gr(r.grade_before)} → <b>${gr(r.grade_after)}</b> ${arrow(r.delta_grade)}`},
-      {h:"Potentiel",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],pg.players.slice(0,25),"prog")}</div>`:"";
+  const progCard=pg.available?`<div class="card"><h2>Roster evolution</h2><p class="muted">Re-evaluation of your scouts after the season (this is not the real progression, which remains hidden): current grade and potential, before → after.</p>
+    ${table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
+      {h:"Grade",k:"delta_grade",num:1,f:r=>`${gr(r.grade_before)} → <b>${gr(r.grade_after)}</b> ${arrow(r.delta_grade)}`},
+      {h:"Potential",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],pg.players.slice(0,25),"prog")}</div>`:"";
   await calLoad();
-  $("#main").innerHTML=calStrip()+progCard+`<div class="card"><div class="row"><h2 style="margin:0">Joueurs en fin de contrat (${rows.length})</h2>
-    <button class="btn primary" style="margin-left:auto" onclick="finishResign()">Terminer les re-signatures →</button></div>
-    <p class="muted">Les joueurs non re-signés partent sur le marché. Proposez au moins leur demande. Les autres équipes décident de leurs re-signatures à la fin de cette phase.</p></div>
+  $("#main").innerHTML=calStrip()+progCard+`<div class="card"><div class="row"><h2 style="margin:0">Players with expiring contracts (${rows.length})</h2>
+    <button class="btn primary" style="margin-left:auto" onclick="finishResign()">Finish re-signings →</button></div>
+    <p class="muted">Players who are not re-signing hit the market. Propose at least their asking price. Other teams decide on their re-signings at the end of this phase.</p></div>
     <div class="card">${table([
-     {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
-     {h:"Note",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
-     {h:"Salaire actuel",k:"salary",num:1,f:r=>money(r.salary)},{h:"Demande",k:"ask",num:1,f:r=>money(r.ask)},
-     {h:"Offre (M$ / an)",f:r=>r.resigned?`<span class="good">Re-signé ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> ans <button class="btn primary" onclick="offerResign('${r.player_id}')">Proposer</button>${r.option_price?` <button class="btn" title="Option de 5e année (1er tour) : 1 an à 90 % de son prix" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 an à ${money(r.tag_price)} (moyenne des 5 plus hauts salaires du poste, au moins 120 % de son prix). Un seul par intersaison." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
+     {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
+     {h:"Grade",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
+     {h:"Current salary",k:"salary",num:1,f:r=>money(r.salary)},{h:"Demand",k:"ask",num:1,f:r=>money(r.ask)},
+     {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> ans <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
     ],rows,"resign")}</div>`;
 }
 async function useOption(id,price){
-  if(!confirm(`Lever l'option de 5e année : 1 an à ${money(price)} ?`))return;
-  try{const r=await api("/api/resign_option",{player_id:id});if(r.accepted){toast("Option levée");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+  if(!confirm(`Raise the 5th year option: 1 year to ${money(price)} ?`))return;
+  try{const r=await api("/api/resign_option",{player_id:id});if(r.accepted){toast("Option lifted");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function restructure(id,name){
-  if(!confirm(`Restructurer le contrat de ${name} ? Même montant total, étalé sur un an de plus : salaire annuel plus bas maintenant. Une fois par saison.`))return;
-  try{const r=await api("/api/restructure",{player_id:id});toast(`Contrat restructuré : ${money(r.salary)} sur ${r.years} ans (économie ${money(r.saved)})`);cache={};await refreshOverview()}catch(e){toast(e.message,true)}
+  if(!confirm(`Restructure the contract of ${name} ? Same total amount, spread over an extra year: lower annual salary now. Once per season.`))return;
+  try{const r=await api("/api/restructure",{player_id:id});toast(`Contract restructured: ${money(r.salary)} sur ${r.years} years (economy ${money(r.saved)})`);cache={};await refreshOverview()}catch(e){toast(e.message,true)}
 }
 async function tagPlayer(id,name,price){
-  if(!confirm(`Poser le franchise tag sur ${name} ? 1 an à ${money(price)}. Un seul tag par intersaison.`))return;
-  try{const r=await api("/api/resign_tag",{player_id:id});if(r.accepted){toast("Franchise tag posé");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+  if(!confirm(`Place the franchise tag on ${name} ? 1 year to ${money(price)}. One tag per offseason.`))return;
+  try{const r=await api("/api/resign_tag",{player_id:id});if(r.accepted){toast("Franchise tag placed");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function offerResign(id){
   const salary=Math.round(parseFloat($("#s_"+id).value)*1e6), years=parseInt($("#y_"+id).value);
   try{const r=await api("/api/resign_offer",{player_id:id,salary,years});
-    if(r.accepted){toast("Contrat signé !");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast("Contract signed!");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function finishResign(){
-  if(!confirm("Terminer les re-signatures ? Les joueurs non re-signés partent sur le marché."))return;
+  if(!confirm("Finalize re-signings? Unre-signed players hit the market."))return;
   startJob("/api/resign_finish",{});
 }
 
 /* ---------- Agents libres (enchères hebdomadaires) ---------- */
 async function vFA(){
-  if(["coach_hiring","resign"].includes(S.phase)){$("#main").innerHTML=`<div class="card muted">Terminez d'abord ${S.phase==="resign"?"les re-signatures":"le marché des coachs et les re-signatures"}.</div>`;return}
-  if(!["free_agency","preseason","season"].includes(S.phase)){$("#main").innerHTML=`<div class="card muted">${["resign","setup"].includes(S.phase)?"La free agency viendra après les re-signatures.":"La free agency est terminée."}</div>`;return}
+  if(["coach_hiring","resign"].includes(S.phase)){$("#main").innerHTML=`<div class="card muted">Finish first ${S.phase==="resign"?"Re-signings":"the coach market and re-signings"}.</div>`;return}
+  if(!["free_agency","preseason","season"].includes(S.phase)){$("#main").innerHTML=`<div class="card muted">${["resign","setup"].includes(S.phase)?"Free agency will come after re-signings.":"Free agency is over."}</div>`;return}
   const fill=S.phase==="preseason"||S.phase==="season", inSeason=S.phase==="season";
   const pos=cache.fapos||"", q=cache.faq||"";
   const d=await api(`/api/fa?pos=${pos}&q=${encodeURIComponent(q)}`), rows=d.players;
   const last=d.last;
   await calLoad();
   const calCur=!fill?calCurrent():null;
-  $("#main").innerHTML=(!fill?calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 style="margin:0">${inSeason?"Agents libres (en saison, effectif limité à 53)":fill?"Roster fill — agents libres restants":`Free agency — ${d.over?"période terminée":`semaine ${d.week}/${d.weeks}`}`}</h2>
-    <select onchange="cache.fapos=this.value;vFA()"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===pos?"selected":""}>${p}</option>`).join("")}</select>
-    <input placeholder="Rechercher un nom" value="${esc(q)}" onkeydown="if(event.key==='Enter'){cache.faq=this.value;vFA()}">
+  $("#main").innerHTML=(!fill?calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 style="margin:0">${inSeason?"Free agents (in season, roster limited to 53)":fill?"Roster fill — remaining free agents":`Free agency — ${d.over?"period ended":`semaine ${d.week}/${d.weeks}`}`}</h2>
+    <select onchange="cache.fapos=this.value;vFA()"><option value="">All positions</option>${POS.map(p=>`<option ${p===pos?"selected":""}>${p}</option>`).join("")}</select>
+    <input placeholder="Search name" value="${esc(q)}" onkeydown="if(event.key==='Enter'){cache.faq=this.value;vFA()}">
     <span style="margin-left:auto" class="row">
-      ${d.over||fill?"":`<button class="btn primary" onclick="calNext()">${calCur?"Suivant : "+esc(calCur.label)+" ▶":"Semaine suivante →"}</button><button class="btn" onclick="faToEnd()" title="Joue le calendrier restant jusqu'à la draft">Tout simuler jusqu'à la draft</button>`}
-      ${fill&&!inSeason?`<button class="btn" onclick="fillRound()" title="Chaque équipe IA signe au plus un joueur">Tour des équipes IA</button><button class="btn" onclick="go('roster')">Effectif</button><button class="btn primary" onclick="go('season')">Passer à la saison →</button>`:`<button class="btn ${d.over?"primary":""}" onclick="finishFA()">Terminer → draft</button>`}</span></div>
-    ${fill?`<p class="muted"><b>Roster fill.</b> La draft est finie : complétez votre effectif comme vous voulez. Les agents libres restants se signent directement à leur prix (aucune enchère) : à chacune de vos signatures, chaque équipe IA peut aussi en signer un. Il faut 53 joueurs maximum au coup d'envoi, au moins le minimum à chaque poste et une masse salariale sous le plafond ; les équipes IA complètent le leur au début de la saison.</p>`:""}
-    <p class="muted">Chaque joueur réclame un prix minimum, souvent au-dessus de sa valeur. Placez une <b>offre maximale</b> : à la fin de la semaine il signe avec la plus haute offre qui atteint son minimum, et le gagnant paie le minimum ou la 2e offre + 2 % (jamais plus que son maximum). Aucune signature n'est immédiate : vous saurez en fin de semaine si le joueur a signé chez vous ou ailleurs. Si personne n'atteint son prix, il baisse ses prétentions pour la semaine suivante. « Signer » conclut tout de suite au prix demandé.</p>
-    <p class="muted">Offres en cours : <b>${d.pending}</b> · montant maximal réservé : <b>${money(d.reserved)}</b></p></div>
-    ${last?`<div class="card"><h2>Semaine ${last.week} : résultats</h2>
-      <p class="muted">${last.signings.length} signature(s) · ${last.lowered} joueur(s) sans offre ont baissé leur prix · ${last.remaining} encore aux enchères</p>
-      ${last.user.length?last.user.map(u=>`<p class="${u.won?"good":"bad"}">${u.won?"✓":"✗"} ${esc(u.name)} — ${u.won?"signé pour "+money(u.price):esc(u.reason)}</p>`).join(""):""}
+      ${d.over||fill?"":`<button class="btn primary" onclick="calNext()">${calCur?"Next: "+esc(calCur.label)+" ▶":"Next week →"}</button><button class="btn" onclick="faToEnd()" title="Play through the remaining schedule until the draft">Simulate through the draft</button>`}
+      ${fill&&!inSeason?`<button class="btn" onclick="fillRound()" title="Each AI team signs at most one player">AI team round</button><button class="btn" onclick="go('roster')">Roster</button><button class="btn primary" onclick="go('season')">Advance to Season →</button>`:`<button class="btn ${d.over?"primary":""}" onclick="finishFA()">Finish → draft</button>`}</span></div>
+    ${fill?`<p class="muted"><b>Roster fill.</b> The draft is over: build your roster however you want. Remaining free agents sign directly at their price (no bidding): with each of your signings, each AI team can also sign one. You need a maximum of 53 players at kickoff, at least the minimum at each position, and a payroll under the salary cap; the AI teams will complete theirs at the start of the season.</p>`:""}
+    <p class="muted">Every player demands a minimum price, often above their value. Place a <b>max offer</b> : at the end of the week, he signs with the highest offer that meets his minimum, and the winner pays the minimum or the 2nd offer + 2% (never more than his maximum). No signing is immediate: you will know at the end of the week if the player signed with you or elsewhere. If no one meets his price, he lowers his asking price for the following week. "Sign" concludes immediately at the asking price.</p>
+    <p class="muted">Pending offers: <b>${d.pending}</b> · maximum amount reserved: <b>${money(d.reserved)}</b></p></div>
+    ${last?`<div class="card"><h2>Week ${last.week} : results</h2>
+      <p class="muted">${last.signings.length} signing(s) · ${last.lowered} Player(s) without offers have lowered their price · ${last.remaining} still up for grabs</p>
+      ${last.user.length?last.user.map(u=>`<p class="${u.won?"good":"bad"}">${u.won?"✓":"✗"} ${esc(u.name)} — ${u.won?"signed for "+money(u.price):esc(u.reason)}</p>`).join(""):""}
       <table class="scores">${last.signings.slice(0,14).map(x=>`<tr ${x.mine?'style="font-weight:700"':""}><td>${esc(x.name)}</td><td>${posTag(x.position)}</td><td>${esc(x.team)}</td><td class="num">${money(x.salary)}</td><td class="num">${x.years} an${x.years>1?"s":""}</td><td class="muted num">${x.bids} offre${x.bids>1?"s":""}</td></tr>`).join("")}</table></div>`:""}
     <div class="card">${table([
-     {h:"Joueur",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Âge",k:"age",num:1},
-     {h:"Note",k:"my_grade",num:1,f:r=>grL(r,"my_grade")},{h:"Pot.",k:"my_potential",num:1,f:r=>grL(r,"my_potential")},
-     {h:"Marché",k:"market",num:1,f:r=>money(r.market)},
-     {h:"Demande",k:"asking",num:1,f:r=>money(r.asking)+(r.initial>r.asking+1000?` <span class="good" title="Il a baissé ses prétentions (initial ${money(r.initial)})">↓${Math.round((1-r.asking/r.initial)*100)}%</span>`:"")},
-     {h:"Votre offre",f:r=>faActions(r,d.over)}],rows,"fa")}</div>`;
+     {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
+     {h:"Grade",k:"my_grade",num:1,f:r=>grL(r,"my_grade")},{h:"Pot.",k:"my_potential",num:1,f:r=>grL(r,"my_potential")},
+     {h:"Market",k:"market",num:1,f:r=>money(r.market)},
+     {h:"Demand",k:"asking",num:1,f:r=>money(r.asking)+(r.initial>r.asking+1000?` <span class="good" title="He lowered his asking price (initial ${money(r.initial)})">↓${Math.round((1-r.asking/r.initial)*100)}%</span>`:"")},
+     {h:"Your offer",f:r=>faActions(r,d.over)}],rows,"fa")}</div>`;
 }
 function faActions(r,over){
   const sal=r.bid?r.bid/1e6:(r.asking/1e6);
-  const inputs=`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${sal.toFixed(2)}" title="Offre maximale (M$/an)"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="${r.bid_years||3}"> ans`;
-  if(over)return `${inputs} <button class="btn primary" onclick="signFA('${r.player_id}')">Signer</button>`;
-  return `${inputs} <button class="btn ${r.bid?"":"primary"}" onclick="bidFA('${r.player_id}')">${r.bid?"Modifier":"Enchérir"}</button>`
-    +(r.bid?` <button class="btn danger" onclick="cancelBid('${r.player_id}')">Retirer</button>`:"");
+  const inputs=`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${sal.toFixed(2)}" title="Max offer (M$/year)"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="${r.bid_years||3}"> ans`;
+  if(over)return `${inputs} <button class="btn primary" onclick="signFA('${r.player_id}')">Sign</button>`;
+  return `${inputs} <button class="btn ${r.bid?"":"primary"}" onclick="bidFA('${r.player_id}')">${r.bid?"Modify":"Bid"}</button>`
+    +(r.bid?` <button class="btn danger" onclick="cancelBid('${r.player_id}')">Remove</button>`:"");
 }
 const faInputs=id=>({salary:Math.round(parseFloat($("#s_"+id).value)*1e6),years:parseInt($("#y_"+id).value)});
 async function bidFA(id){
   try{const r=await api("/api/fa_bid",{player_id:id,...faInputs(id)});
-    if(r.accepted){toast("Offre enregistrée");await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast("Offer recorded");await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
-async function cancelBid(id){try{await api("/api/fa_cancel",{player_id:id});toast("Offre retirée");vFA()}catch(e){toast(e.message,true)}}
+async function cancelBid(id){try{await api("/api/fa_cancel",{player_id:id});toast("Offer Withdrawn");vFA()}catch(e){toast(e.message,true)}}
 async function signFA(id){
   try{const r=await api("/api/fa_sign",{player_id:id,...faInputs(id)});
-    if(r.accepted){toast("Joueur signé !"+(r.ai_signed?` ${r.ai_signed} équipe(s) ont aussi complété leur effectif.`:""));cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast("Player signed!"+(r.ai_signed?` ${r.ai_signed} Team(s) have also completed their roster.`:""));cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
-async function fillRound(){try{const r=await api("/api/fa_fill",{});toast(r.ai_signed+" signature(s) des équipes IA");cache={};vFA()}catch(e){toast(e.message,true)}}
+async function fillRound(){try{const r=await api("/api/fa_fill",{});toast(r.ai_signed+" AI team signature(s)");cache={};vFA()}catch(e){toast(e.message,true)}}
 async function faNextWeek(){try{await api("/api/fa_week",{});cache={};await refreshOverview()}catch(e){toast(e.message,true)}}
 async function faToEnd(){finishFA()}
 async function finishFA(){
-  if(!confirm("Jouer tout le calendrier restant (scouting et semaines de free agency) puis préparer la draft (1 à 2 minutes) ? Vos offres en cours ne comptent que pour la semaine actuelle."))return;
+  if(!confirm("Play out the rest of the schedule (scouting and free agency weeks) then prepare for the draft (1 to 2 minutes)? Your current offers only count for the current week."))return;
   startJob("/api/fa_finish",{});
 }
 
@@ -122,7 +122,7 @@ function updateClock(d){
   const pe=$("#propExp"); if(pe&&d.proposal)pe.textContent=mmss(Math.max(0,d.proposal.expires-d.clock.elapsed));
 }
 async function vDraft(){
-  if(["coach_hiring","resign","free_agency"].includes(S.phase)){$("#main").innerHTML=`<div class="card muted">La draft viendra après la free agency.</div>`;return}
+  if(["coach_hiring","resign","free_agency"].includes(S.phase)){$("#main").innerHTML=`<div class="card muted">The draft will come after free agency.</div>`;return}
   const d=await api("/api/draft");
   draftSig="";applyDraft(d);
   if(draftRunning&&S.phase==="draft")startDraftTimer();
@@ -130,68 +130,68 @@ async function vDraft(){
 function renderDraft(d){
   const fp=cache.dpos||"";
   const live=S.phase==="draft"&&!d.finished;
-  let html=`<div class="card"><div class="row"><h2 style="margin:0">${d.initial?"Draft initiale":"Draft"} ${S.year}</h2>${d.no_trades?` <span class="chip">sans échanges</span>`:""}
-     <span class="muted">${d.made}/${d.total_picks} sélections · vos prochains picks : ${d.my_next_picks.join(", ")||"aucun"}</span>
+  let html=`<div class="card"><div class="row"><h2 style="margin:0">${d.initial?"Initial draft":"Draft"} ${S.year}</h2>${d.no_trades?` <span class="chip">without trades</span>`:""}
+     <span class="muted">${d.made}/${d.total_picks} Selections · your next picks: ${d.my_next_picks.join(", ")||"aucun"}</span>
      <span style="margin-left:auto" class="row">
-       ${S.phase!=="draft"?`<span class="good">Draft terminée</span>`:d.finished?`<button class="btn primary" onclick="finishDraft()">Terminer la draft →</button>`:`<button class="btn" onclick="go('trade')">Échanges</button><button class="btn" onclick="draftSim('one')">+1 pick</button><button class="btn" onclick="draftSim('next_round')">Fin du tour</button><span class="row" style="gap:4px"><input id="simPick" class="small" type="number" min="1" placeholder="#"><button class="btn" onclick="simToPick()">Aller au pick</button></span><button class="btn" onclick="draftSim('mine')">Mon prochain pick</button><button class="btn" onclick="simRest()">Tout simuler</button>`}
+       ${S.phase!=="draft"?`<span class="good">Draft complete</span>`:d.finished?`<button class="btn primary" onclick="finishDraft()">Finish draft →</button>`:`<button class="btn" onclick="go('trade')">Trades</button><button class="btn" onclick="draftSim('one')">+1 pick</button><button class="btn" onclick="draftSim('next_round')">End of round</button><span class="row" style="gap:4px"><input id="simPick" class="small" type="number" min="1" placeholder="#"><button class="btn" onclick="simToPick()">Go to pick</button></span><button class="btn" onclick="draftSim('mine')">My next pick</button><button class="btn" onclick="simRest()">Simulate all</button>`}
      </span></div>`;
   if(live&&d.current_pick){
     const cp=d.current_pick;
-    html+=`<div class="row" style="margin-top:10px"><div style="min-width:260px"><b>Pick #${cp.pick}</b> · tour ${cp.round} · à l'horloge : <b class="${cp.mine?"good":""}">${esc(cp.team)}</b></div>
+    html+=`<div class="row" style="margin-top:10px"><div style="min-width:260px"><b>Pick #${cp.pick}</b> · round ${cp.round} · on the clock: <b class="${cp.mine?"good":""}">${esc(cp.team)}</b></div>
       <div style="flex:1;min-width:200px"><div class="row" style="gap:8px"><b id="clockTxt" style="font-variant-numeric:tabular-nums;font-size:20px">--:--</b>
        <div class="capbar" style="flex:1"><i id="clockBar" style="width:0%"></i></div></div></div>
-      <button class="btn ${draftRunning?"":"primary"}" onclick="toggleClock()">${draftRunning?"⏸ Pause":"▶ Lancer le chrono"}</button>
-      <label class="muted">Vitesse <select onchange="setSpeed(this.value)">${[[60,"Réaliste (1 min = 1 min)"],[6,"Lente (1 min = 6 s)"],[3,"Normale (1 min = 3 s)"],[1,"Rapide (1 min = 1 s)"],[0.4,"Très rapide"]].map(([v,l])=>`<option value="${v}" ${Number(d.speed)===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
-      <p class="muted" style="margin:6px 0 0">Les durées sont celles de la NFL (10 min au tour 1). Entre 2 et 5 min, les équipes peuvent accepter un échange. Si votre temps expire, le staff choisit à votre place.</p>`;
+      <button class="btn ${draftRunning?"":"primary"}" onclick="toggleClock()">${draftRunning?"⏸ Pause":"▶ Start clock"}</button>
+      <label class="muted">Speed <select onchange="setSpeed(this.value)">${[[60,"Realistic (1 min = 1 min)"],[6,"Slow (1 min = 6 s)"],[3,"Normal (1 min = 3 s)"],[1,"Quick (1 min = 1 s)"],[0.4,"Very fast"]].map(([v,l])=>`<option value="${v}" ${Number(d.speed)===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+      <p class="muted" style="margin:6px 0 0">Durations are NFL standard (10 min for Round 1). Between 2 and 5 min, teams can accept a trade. If your time expires, the staff will choose for you.</p>`;
   }
-  if(d.current_pick&&!d.current_pick.mine&&live&&!d.no_trades) html+=`<p><button class="btn primary" onclick="tradeForClock('${esc(d.current_pick.team)}')">Proposer un échange aux ${esc(d.current_pick.team)} pour le pick #${d.current_pick.pick} (à l'horloge)</button></p>`;
-  if(d.current_pick&&d.current_pick.mine&&live) html+=`<p><b class="good">À vous de choisir.</b> <button class="btn" onclick="draftAuto()">Laisser le staff choisir</button></p>`;
+  if(d.current_pick&&!d.current_pick.mine&&live&&!d.no_trades) html+=`<p><button class="btn primary" onclick="tradeForClock('${esc(d.current_pick.team)}')">Offer a trade to ${esc(d.current_pick.team)} for pick #${d.current_pick.pick} (on the clock)</button></p>`;
+  if(d.current_pick&&d.current_pick.mine&&live) html+=`<p><b class="good">Your turn to choose.</b> <button class="btn" onclick="draftAuto()">Let staff choose</button></p>`;
   html+=`</div>`;
   if(d.offer){
-    html+=`<div class="card" style="border-color:var(--accent)"><h2>Offre pour votre pick</h2>
-      <p>Les <b>${esc(d.offer.buyer)}</b> proposent, pour votre pick #${d.offer.selection} (valeur ${Math.round(d.offer.pick_value)}) :</p>
+    html+=`<div class="card" style="border-color:var(--accent)"><h2>Offer for your pick</h2>
+      <p>The <b>${esc(d.offer.buyer)}</b> offer, for your pick #${d.offer.selection} (value ${Math.round(d.offer.pick_value)}) :</p>
       <ul>${d.offer.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-      <p class="muted">Valeur du lot : ${Math.round(d.offer.bundle_value)} (+${Math.round(d.offer.bundle_value-d.offer.pick_value)})</p>
-      <button class="btn primary" onclick="answerOffer(true)">Accepter</button> <button class="btn" onclick="answerOffer(false)">Refuser</button></div>`;
+      <p class="muted">Lot value: ${Math.round(d.offer.bundle_value)} (+${Math.round(d.offer.bundle_value-d.offer.pick_value)})</p>
+      <button class="btn primary" onclick="answerOffer(true)">Accept</button> <button class="btn" onclick="answerOffer(false)">Decline</button></div>`;
   }
   if(d.proposal){
     const p=d.proposal;
-    html+=`<div class="card" style="border-color:var(--warn)"><h2>Proposition des ${esc(d.current_pick?d.current_pick.team:"")}</h2>
-      <p>Ils vous cèdent leur pick <b>#${p.selection}</b> (valeur ${Math.round(p.pick_value)}) contre votre lot :</p>
+    html+=`<div class="card" style="border-color:var(--warn)"><h2>Offers from ${esc(d.current_pick?d.current_pick.team:"")}</h2>
+      <p>They give you their pick <b>#${p.selection}</b> (value ${Math.round(p.pick_value)}) against your group:</p>
       <ul>${p.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-      <p class="muted">Valeur du lot : ${Math.round(p.bundle_value)} · l'offre expire dans <b id="propExp">--:--</b> (une autre équipe pourrait la prendre avant vous)</p>
-      <button class="btn primary" onclick="answerProposal(true)">Accepter</button> <button class="btn" onclick="answerProposal(false)">Refuser</button></div>`;
+      <p class="muted">Lot value: ${Math.round(p.bundle_value)} · offer expires in <b id="propExp">--:--</b> (another team might take it before you)</p>
+      <button class="btn primary" onclick="answerProposal(true)">Accept</button> <button class="btn" onclick="answerProposal(false)">Decline</button></div>`;
   }
   const myTurn=!!(d.current_pick&&d.current_pick.mine&&live);
   let mockH="",boardH="",actH="";
   if(d.mock&&d.mock.length){
     const hits=d.mock.filter(m=>m.actual&&m.actual.hit).length, made=d.mock.filter(m=>m.actual).length;
-    mockH=`<div class="card"><h2>Mock draft ESPN <span class="muted" style="font-weight:400;font-size:12px">(généré avant la draft d'après le classement ESPN et les besoins des équipes ; ${made?`${hits}/${made} picks déjà joués conformes`:"aucun pick joué"})</span></h2>
-      <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Équipe</th><th>Mock ESPN</th><th>Pos</th><th>Rang ESPN</th><th>Réel</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a></td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
-        <td>${m.actual?(m.actual.hit?`<span class="good">✓ identique</span>`:`<span class="muted">${esc(m.actual.name)}${m.actual.team!==m.team?` (${esc(m.actual.team)})`:""}</span>`):""}</td></tr>`).join("")}</table></div></div>`;
+    mockH=`<div class="card"><h2>ESPN Mock Draft <span class="muted" style="font-weight:400;font-size:12px">(generated before the draft based on ESPN rankings and team needs; ${made?`${hits}/${made} already played picks valid`:"no picks played"})</span></h2>
+      <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Team</th><th>Mock ESPN</th><th>Pos</th><th>ESPN Rank</th><th>Real</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a></td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
+        <td>${m.actual?(m.actual.hit?`<span class="good">✓ identical</span>`:`<span class="muted">${esc(m.actual.name)}${m.actual.team!==m.team?` (${esc(m.actual.team)})`:""}</span>`):""}</td></tr>`).join("")}</table></div></div>`;
   }
   if(d.board&&!d.offer){
     const shown=d.board.filter(r=>!fp||r.Position===fp);
-    boardH=`<div class="card"><div class="row"><h2 style="margin:0">Votre tableau de draft${myTurn?"":` <span class="muted" style="font-weight:400;font-size:12px">(consultation : vous n'êtes pas à l'horloge)</span>`}</h2>
-      <select onchange="cache.dpos=this.value;renderDraft(draftData)"><option value="">Tous les postes</option>${POS.map(p=>`<option ${p===fp?"selected":""}>${p}</option>`).join("")}</select></div>
-      <p class="muted">Rang ESPN : consensus des médias (immersion). La production tient compte du contexte universitaire selon la qualité de vos scouts.</p>
-      ${table([{h:"#",k:"rank",num:1},{h:"Joueur",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>`},
-        {h:"Pos",k:"Position",f:r=>posTag(r.Position)},{h:"Âge",k:"age",num:1},{h:"Université",k:"college"},
+    boardH=`<div class="card"><div class="row"><h2 style="margin:0">Your draft board${myTurn?"":` <span class="muted" style="font-weight:400;font-size:12px">(consultation: you are not on the clock)</span>`}</h2>
+      <select onchange="cache.dpos=this.value;renderDraft(draftData)"><option value="">All positions</option>${POS.map(p=>`<option ${p===fp?"selected":""}>${p}</option>`).join("")}</select></div>
+      <p class="muted">ESPN Rank: media consensus (immersion). Production takes into account the college context according to the quality of your scouts.</p>
+      ${table([{h:"#",k:"rank",num:1},{h:"Player",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>`},
+        {h:"Pos",k:"Position",f:r=>posTag(r.Position)},{h:"Age",k:"age",num:1},{h:"College",k:"college"},
         {h:"Prod.",k:"production",num:1,f:r=>num(r.production,0)},{h:"ESPN",k:"espn_rank",num:1,f:r=>num(r.espn_rank,0)},
-        {h:"Palier",k:"tier",f:r=>tierDots(r.tier||5)},
-        {h:"Note",k:"Grade",num:1,f:r=>r.known===false?letterTag(r.letter):gr(r.Grade)},{h:"Pot.",k:"Potential Grade",num:1,f:r=>r.known===false?(r.pot_letter?letterTag(r.pot_letter):""):gr(r["Potential Grade"])},
+        {h:"Tier",k:"tier",f:r=>tierDots(r.tier||5)},
+        {h:"Grade",k:"Grade",num:1,f:r=>r.known===false?letterTag(r.letter):gr(r.Grade)},{h:"Pot.",k:"Potential Grade",num:1,f:r=>r.known===false?(r.pot_letter?letterTag(r.pot_letter):""):gr(r["Potential Grade"])},
         {h:"Total",k:"Final Grade",num:1,f:r=>r.known===false?"":gr(r["Final Grade"])},
-        {h:"",f:r=>myTurn?`<button class="btn primary" onclick="draftPick('${r.player_id}','${esc(r.Player).replace(/'/g,"")}')">Choisir</button>`:""}],shown,"draft")}</div>`;
+        {h:"",f:r=>myTurn?`<button class="btn primary" onclick="draftPick('${r.player_id}','${esc(r.Player).replace(/'/g,"")}')">Select</button>`:""}],shown,"draft")}</div>`;
   }
-  actH=`<div class="grid2"><div class="card"><h2>Dernières sélections</h2>
-    <table class="scores">${d.recent.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.team)}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune</td></tr>`}</table></div>
-    <div class="card"><h2>Échanges</h2><table class="scores">${(d.trades||[]).map(t=>`<tr><td>#${t.pick}</td><td>${esc(t.seller)} → ${esc(t.buyer)}</td><td class="muted">${t.received.map(esc).join(", ")}</td></tr>`).join("")||`<tr><td class="muted">Aucun pour l'instant</td></tr>`}</table></div>
-    <div class="card"><h2>Vos sélections</h2><table class="scores">${d.my_picks.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">Aucune pour l'instant</td></tr>`}</table></div></div>`;
+  actH=`<div class="grid2"><div class="card"><h2>Latest picks</h2>
+    <table class="scores">${d.recent.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.team)}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">None</td></tr>`}</table></div>
+    <div class="card"><h2>Trades</h2><table class="scores">${(d.trades||[]).map(t=>`<tr><td>#${t.pick}</td><td>${esc(t.seller)} → ${esc(t.buyer)}</td><td class="muted">${t.received.map(esc).join(", ")}</td></tr>`).join("")||`<tr><td class="muted">None yet</td></tr>`}</table></div>
+    <div class="card"><h2>Your selections</h2><table class="scores">${d.my_picks.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">None for now</td></tr>`}</table></div></div>`;
   const com=d.commentary||[];
-  const comLine=c=>`<div style="margin:7px 0">${c.tag?`<span class="chip">${esc(c.tag)}</span> `:""}${esc(c.body)}${c.source==="llm"?' <span class="muted" style="font-size:11px">· IA</span>':""}</div>`;
-  const comH=com.length?`<div class="card"><h2 style="margin:0 0 6px">🎙️ Commentaires en direct</h2>${com.map(comLine).join("")}</div>`:"";
-  if(com.length&&live)html+=`<div class="card" style="border-left:3px solid var(--accent)"><b>🎙️ En direct</b> ${com.slice(0,2).map(comLine).join("")}<div class="muted" style="font-size:12px"><a onclick="setSub('draft','talk')" style="cursor:pointer">Tous les commentaires</a> · réglage dans l'onglet Actualités</div></div>`;
-  const subs=[...(boardH?[["board","📋 Tableau"]]:[]),...(mockH?[["mock","📰 Mock ESPN"]]:[]),["log","🧾 Sélections & échanges"],...(comH?[["talk","🎙️ Commentaires"]]:[])];
+  const comLine=c=>`<div style="margin:7px 0">${c.tag?`<span class="chip">${esc(c.tag)}</span> `:""}${esc(c.body)}${c.source==="llm"?' <span class="muted" style="font-size:11px">· AI</span>':""}</div>`;
+  const comH=com.length?`<div class="card"><h2 style="margin:0 0 6px">🎙️ Live Commentary</h2>${com.map(comLine).join("")}</div>`:"";
+  if(com.length&&live)html+=`<div class="card" style="border-left:3px solid var(--accent)"><b>🎙️ Live</b> ${com.slice(0,2).map(comLine).join("")}<div class="muted" style="font-size:12px"><a onclick="setSub('draft','talk')" style="cursor:pointer">All comments</a> · setting in the News tab</div></div>`;
+  const subs=[...(boardH?[["board","📋 Board"]]:[]),...(mockH?[["mock","📰 Mock ESPN"]]:[]),["log","🧾 Selections & Trades"],...(comH?[["talk","🎙️ Commentary"]]:[])];
   html+=subNav("draft",subs)+(comH?`<div class="sub" data-sub="talk">${comH}</div>`:"")+(boardH?`<div class="sub" data-sub="board">${boardH}</div>`:"")+(mockH?`<div class="sub" data-sub="mock">${mockH}</div>`:"")+`<div class="sub" data-sub="log">${actH}</div>`;
   $("#main").innerHTML=html;
   setSub("draft",SUBS.draft||subs[0][0]);
@@ -199,18 +199,18 @@ function renderDraft(d){
 function toggleClock(){draftRunning=!draftRunning;draftSig="";if(draftRunning)startDraftTimer();else stopDraftTimer();renderDraft(draftData);updateClock(draftData)}
 async function setSpeed(v){try{await api("/api/draft_speed",{seconds:parseFloat(v)});draftData.speed=parseFloat(v)}catch(e){toast(e.message,true)}}
 async function draftSim(mode,pick){
-  if(mode==="one"&&draftData.current_pick&&draftData.current_pick.mine&&!confirm("C'est votre pick : le staff choisira à votre place. Continuer ?"))return;
+  if(mode==="one"&&draftData.current_pick&&draftData.current_pick.mine&&!confirm("It's your pick: the staff will choose in your place. Continue?"))return;
   try{draftRunning=false;stopDraftTimer();const r=await api("/api/draft_sim",{mode,pick});
-    if(r.stopped_at_mine)toast("Arrêt : c'est à vous de choisir");
+    if(r.stopped_at_mine)toast("Pause: It's your turn to choose");
     draftSig="";await vDraft()}catch(e){toast(e.message,true)}
 }
-function simToPick(){const v=parseInt($("#simPick").value);if(!v){toast("Indiquez un numéro de pick",true);return}draftSim("to_pick",v)}
+function simToPick(){const v=parseInt($("#simPick").value);if(!v){toast("Enter a pick number",true);return}draftSim("to_pick",v)}
 async function skipToMine(){try{draftRunning=false;stopDraftTimer();await api("/api/draft_skip",{});await vDraft()}catch(e){toast(e.message,true)}}
-async function answerOffer(ok){try{await api("/api/draft_offer",{accept:ok});toast(ok?"Échange accepté":"Offre refusée");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
-async function answerProposal(ok){try{await api("/api/draft_proposal",{accept:ok});toast(ok?"Échange accepté : le pick est à vous":"Proposition refusée");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
-async function draftPick(id,name){if(!confirm(`Sélectionner ${name} ?`))return;try{await api("/api/draft_pick",{player_id:id});toast(name+" sélectionné");await refreshOverview();}catch(e){toast(e.message,true)}}
+async function answerOffer(ok){try{await api("/api/draft_offer",{accept:ok});toast(ok?"Trade accepted":"Offer Declined");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
+async function answerProposal(ok){try{await api("/api/draft_proposal",{accept:ok});toast(ok?"Trade accepted: the pick is yours":"Offer rejected");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
+async function draftPick(id,name){if(!confirm(`Select ${name} ?`))return;try{await api("/api/draft_pick",{player_id:id});toast(name+" selected");await refreshOverview();}catch(e){toast(e.message,true)}}
 async function draftAuto(){try{await api("/api/draft_auto",{});await refreshOverview()}catch(e){toast(e.message,true)}}
-async function simRest(){if(!confirm("Simuler le reste de la draft (le staff choisira à votre place, les offres sont refusées) ?"))return;try{draftRunning=false;stopDraftTimer();await api("/api/draft_sim_rest",{});await refreshOverview()}catch(e){toast(e.message,true)}}
+async function simRest(){if(!confirm("Simulate the rest of the draft (staff will choose for you, offers are declined)?"))return;try{draftRunning=false;stopDraftTimer();await api("/api/draft_sim_rest",{});await refreshOverview()}catch(e){toast(e.message,true)}}
 async function finishDraft(){startJob("/api/draft_finish",{})}
 
 /* ---------- Échanges de joueurs ---------- */

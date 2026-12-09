@@ -296,4 +296,4 @@ def write_files():
 
 
 if __name__ == "__main__":
-    print("prénoms, noms écrits :", write_files())
+    print("First name, last name written:", write_files())

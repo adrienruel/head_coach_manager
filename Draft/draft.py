@@ -28,13 +28,13 @@ def main(fast_mode=True, trading=True, year=None):
     def narrate(pick):
         if fast_mode:
             return
-        print(f"Avec le pick n°{pick['pick']} de la draft {year}, les {pick['team']} sélectionnent {pick['name']} ({pick['position']})")
+        print(f"With pick #{pick['pick']} Draft {year}, the {pick['team']} select {pick['name']} ({pick['position']})")
         time.sleep(1)
 
     session.simulate_all(narrate)
 
     for t in session.draft["trades"]:
-        print(f"Échange : les {t['seller']} cèdent le pick n°{t['pick']} aux {t['buyer']} contre {', '.join(t['received'])}")
+        print(f"Trade: the {t['seller']} give up pick #{t['pick']} aux {t['buyer']} contre {', '.join(t['received'])}")
 
     recap = session.recap()
     prospects = pd.read_csv("Draft/all_prospects_espn.csv")

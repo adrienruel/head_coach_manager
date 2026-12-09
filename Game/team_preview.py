@@ -21,7 +21,7 @@ def _read(preset, folder, name):
 def view(preset, team):
     roster = _read(preset, "Rosters", "full_roster.csv")
     if roster is None or team not in set(roster["Team"]):
-        raise ValueError("Équipe inconnue.")
+        raise ValueError("Unknown Team.")
     mine = roster[roster["Team"] == team]
     salary = _read(preset, "Rosters", "contracts.csv")
     pay = {}

@@ -275,9 +275,9 @@ def set_depth(save, position, order):
     ratings = pd.read_csv("Players/all_players_ratings.csv").set_index("player_id")
     mine = set(rt[rt["team"] == save["team_index"]]["player"])
     if position not in POSITIONS:
-        raise ValueError("Poste inconnu.")
+        raise ValueError("Unknown position.")
     if len(set(order)) != len(order) or not all(p in mine and ratings.loc[p, "position"] == position for p in order):
-        raise ValueError("Cette liste contient un joueur qui n'est pas dans votre effectif à ce poste.")
+        raise ValueError("This list contains a player who is not on your roster at this position.")
     depth = _depth_table()
     depth = depth[~((depth["team"] == save["team"]) & (depth["position"] == position))]
     rows = pd.DataFrame({"team": save["team"], "position": position, "rank": range(len(order)), "player_id": order})
@@ -295,7 +295,7 @@ def set_roster_flag(save, player_id, flag):
     """Place un joueur sur la liste des blessés (IR), à l'équipe d'entraînement (PS), ou le réactive (flag = None)."""
     rt = pd.read_csv("Rosters/roster_table.csv")
     if not ((rt["team"] == save["team_index"]) & (rt["player"] == player_id)).any():
-        raise ValueError("Ce joueur n'est pas dans votre effectif.")
+        raise ValueError("This player is not on your roster.")
     flags = load_flags()
     if flag in (None, "", "ACTIVE"):
         flags.pop(player_id, None)

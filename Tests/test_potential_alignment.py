@@ -52,7 +52,7 @@ class Alignment(unittest.TestCase):
 
 
 class RealLeague(unittest.TestCase):
-    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "Players", "all_players_potentials.csv")), "données absentes")
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "Players", "all_players_potentials.csv")), "missing data")
     def test_no_veteran_keeps_a_young_potential_after_alignment(self):
         os.chdir(ROOT)
         ratings, pot = pd.read_csv("Players/all_players_ratings.csv"), pd.read_csv("Players/all_players_potentials.csv")

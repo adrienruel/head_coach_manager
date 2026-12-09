@@ -22,8 +22,8 @@ class Objective(unittest.TestCase):
 
 class Patience(unittest.TestCase):
     def test_beating_expectations_raises_patience_and_missing_them_lowers_it(self):
-        good = C.update_patience(60, 12, 8, "Éliminé au Wild Card")
-        bad = C.update_patience(60, 3, 8, "Non qualifié")
+        good = C.update_patience(60, 12, 8, "Eliminated in Wild Card")
+        bad = C.update_patience(60, 3, 8, "Did not qualify")
         self.assertGreater(good, 60)
         self.assertLess(bad, 60)
 
@@ -36,34 +36,34 @@ class Patience(unittest.TestCase):
 
     def test_patience_is_bounded(self):
         self.assertLessEqual(C.update_patience(99, 16, 5, "Champion"), 100)
-        self.assertGreaterEqual(C.update_patience(1, 0, 13, "Non qualifié"), 0)
+        self.assertGreaterEqual(C.update_patience(1, 0, 13, "Did not qualify"), 0)
 
     def test_a_terrible_season_from_a_normal_start_gets_you_fired_but_one_bad_year_does_not(self):
-        self.assertFalse(C.is_fired(C.update_patience(70, 5, 8, "Non qualifié")))
+        self.assertFalse(C.is_fired(C.update_patience(70, 5, 8, "Did not qualify")))
         p = C.START_PATIENCE
         for _ in range(3):                                                    # trois saisons catastrophiques de suite
-            p = C.update_patience(p, 2, 9, "Non qualifié")
+            p = C.update_patience(p, 2, 9, "Did not qualify")
         self.assertTrue(C.is_fired(p))
 
     def test_patience_drifts_back_toward_neutral(self):
-        self.assertLess(C.update_patience(95, 8, 8, "Non qualifié"), 95)
-        self.assertGreater(C.update_patience(10, 8, 8, "Non qualifié"), 10)
+        self.assertLess(C.update_patience(95, 8, 8, "Did not qualify"), 95)
+        self.assertGreater(C.update_patience(10, 8, 8, "Did not qualify"), 10)
 
     def test_verdict_labels(self):
-        self.assertEqual(C.verdict(90), "Confiance totale")
-        self.assertEqual(C.verdict(60), "Confiance")
-        self.assertEqual(C.verdict(40), "Sous surveillance")
-        self.assertEqual(C.verdict(25), "Sur la sellette")
-        self.assertEqual(C.verdict(10), "Licencié")
+        self.assertEqual(C.verdict(90), "Total confidence")
+        self.assertEqual(C.verdict(60), "Confidence")
+        self.assertEqual(C.verdict(40), "Under watch")
+        self.assertEqual(C.verdict(25), "On the hot seat")
+        self.assertEqual(C.verdict(10), "Fired")
 
 
 class Stages(unittest.TestCase):
     def test_stages(self):
-        self.assertEqual(C.playoff_stage(False, 0), "Non qualifié")
-        self.assertEqual(C.playoff_stage(True, 0), "Éliminé au Wild Card")
-        self.assertEqual(C.playoff_stage(True, 1), "Éliminé en Divisional")
-        self.assertEqual(C.playoff_stage(True, 2), "Éliminé en finale de conférence")
-        self.assertEqual(C.playoff_stage(True, 3, lost_final=True), "Finaliste du Super Bowl")
+        self.assertEqual(C.playoff_stage(False, 0), "Did not qualify")
+        self.assertEqual(C.playoff_stage(True, 0), "Eliminated in Wild Card")
+        self.assertEqual(C.playoff_stage(True, 1), "Eliminated in Divisional")
+        self.assertEqual(C.playoff_stage(True, 2), "Eliminated in conference championship")
+        self.assertEqual(C.playoff_stage(True, 3, lost_final=True), "Super Bowl finalist")
         self.assertEqual(C.playoff_stage(True, 3, champion=True), "Champion")
 
 
@@ -76,7 +76,7 @@ class JobsAndHistory(unittest.TestCase):
         self.assertTrue(all(int(t[1:]) <= 12 for t in offers))
 
     def test_career_summary(self):
-        hist = [{"year": 2028, "team": "A", "wins": 10, "losses": 7, "stage": "Éliminé au Wild Card"},
+        hist = [{"year": 2028, "team": "A", "wins": 10, "losses": 7, "stage": "Eliminated in Wild Card"},
                 {"year": 2029, "team": "A", "wins": 13, "losses": 4, "stage": "Champion"}]
         s = C.career_summary(hist)
         self.assertEqual((s["seasons"], s["titles"], s["wins"], s["losses"]), (2, 1, 23, 11))
@@ -87,16 +87,16 @@ class JobsAndHistory(unittest.TestCase):
 
 class FinancesAndPopularity(unittest.TestCase):
     def test_popularity_follows_results_and_regresses_to_the_mean(self):
-        good = C.update_popularity(50, 13, "Éliminé en Divisional")
-        bad = C.update_popularity(50, 3, "Non qualifié")
+        good = C.update_popularity(50, 13, "Eliminated in Divisional")
+        bad = C.update_popularity(50, 3, "Did not qualify")
         self.assertGreater(good, 55)
         self.assertLess(bad, 45)
-        self.assertLess(C.update_popularity(95, 8, "Non qualifié"), 95)
+        self.assertLess(C.update_popularity(95, 8, "Did not qualify"), 95)
 
     def test_profit_depends_on_revenue_popularity_and_spending(self):
         cap = 300e6
         rich = C.season_finances(cap, 80, "Champion", 0.9 * cap, 30e6)
-        poor = C.season_finances(cap, 20, "Non qualifié", 1.0 * cap, 30e6)
+        poor = C.season_finances(cap, 20, "Did not qualify", 1.0 * cap, 30e6)
         self.assertGreater(rich["profit"], poor["profit"])
         self.assertAlmostEqual(rich["revenue"] - rich["expenses"], rich["profit"])
         self.assertGreater(C.finance_delta(0.05 * cap, cap), 0)
@@ -110,7 +110,7 @@ class FinancesAndPopularity(unittest.TestCase):
 
 
 class OwnerByModeAndScenario(unittest.TestCase):
-    ARGS = dict(before=60.0, wins=10, expected=9.0, stage="Éliminé au Wild Card", profit=0.0, cap=300e6, popularity=50.0)
+    ARGS = dict(before=60.0, wins=10, expected=9.0, stage="Eliminated in Wild Card", profit=0.0, cap=300e6, popularity=50.0)
 
     def run_mode(self, mode, **over):
         args = {**self.ARGS, **over}
@@ -128,8 +128,8 @@ class OwnerByModeAndScenario(unittest.TestCase):
     def test_coach_is_judged_harder_on_wins_than_a_gm(self):
         good_coach, _ = self.run_mode("coach", wins=14, stage="Champion")
         good_gm, _ = self.run_mode("gm", wins=14, stage="Champion")
-        bad_coach, _ = self.run_mode("coach", wins=3, stage="Non qualifié")
-        bad_gm, _ = self.run_mode("gm", wins=3, stage="Non qualifié")
+        bad_coach, _ = self.run_mode("coach", wins=3, stage="Did not qualify")
+        bad_gm, _ = self.run_mode("gm", wins=3, stage="Did not qualify")
         self.assertGreater(good_coach, good_gm)
         self.assertLess(bad_coach, bad_gm)
 

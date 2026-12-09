@@ -19,7 +19,7 @@ def synthetic_prospects(n=420, seed=3):
     rng = np.random.default_rng(seed)
     colleges = pd.read_csv("Draft/colleges.csv")["college"].tolist()
     positions = ["QB"] * 25 + ["RB"] * 40 + ["WR"] * 55 + ["TE"] * 30 + ["OL"] * 75 + ["DL"] * 65 + ["LB"] * 45 + ["CB"] * 40 + ["S"] * 30 + ["K"] * 8 + ["P"] * 7
-    df = pd.DataFrame({"player_id": [f"PLY{i:06d}" for i in range(n)], "name": [f"NOM{i}  Prenom" for i in range(n)], "position": positions[:n],
+    df = pd.DataFrame({"player_id": [f"PLY{i:06d}" for i in range(n)], "name": [f"NOM{i}  First Name" for i in range(n)], "position": positions[:n],
                        "college": rng.choice(colleges, n), "production": np.clip(rng.normal(50, 18, n), 0, 100).round(1), "age": rng.integers(20, 25, n)})
     return df
 

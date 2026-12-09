@@ -42,9 +42,9 @@ function r2dJump(id){
 }
 function r2dCard(title,extra=""){
   return `<div class="card"><h3 style="margin-top:0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
-    <p class="row" style="margin:6px 0"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Revoir</button>
+    <p class="row" style="margin:6px 0"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Review</button>
     <button class="btn" onclick="R2D.playing=!R2D.playing">⏯</button>
-    <select onchange="R2D.speed=parseFloat(this.value)"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>${extra}</p>
+    <select onchange="R2D.speed=parseFloat(this.value)"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>${extra}</p>
     <div class="muted" id="r2dtext" style="font-size:12px"></div></div>`;
 }
 async function openFullReplay(gameId){
@@ -52,14 +52,14 @@ async function openFullReplay(gameId){
     const all=data.plays.filter(p=>p.trace),hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;
     const only=!!R2D.onlyHl&&hl.length>0;
     R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
-    if(!all.length){toast("Aucune action jouée en 2D dans ce match",true);return}
-    const HL={td:"TD",turnover:"Perte de balle",sack:"Sack",big:"Gros gain",onside:"Onside kick"};
-    $("#main").innerHTML=r2dCard(`Replay 2D : ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
+    if(!all.length){toast("No 2D action played in this game",true);return}
+    const HL={td:"TD",turnover:"Fumble",sack:"Sack",big:"Big gain",onside:"Onside kick"};
+    $("#main").innerHTML=r2dCard(`Replay 2D: ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
       ` <button class="btn" onclick="r2dStep(-1)">◀ Action</button><button class="btn" onclick="r2dStep(1)">Action ▶</button>
-        <label><input type="checkbox" id="r2dauto" checked> enchaîner</label>
-        <button class="btn ${only?"primary":""}" onclick="R2D.onlyHl=${!only};openFullReplay(R2D.gameId)" ${hl.length?"":"disabled"}>Temps forts (${hl.length})</button>
-        <button class="btn" onclick="LIVE?renderLive():vSeason()">Retour</button>`)+
-      (hl.length?`<div class="card"><h3 style="margin-top:0">Temps forts</h3>${hl.map(p=>`<a class="pl" style="display:block;padding:2px 0" onclick="r2dJump(${p.id})"><b>${HL[p.hl]}</b> · Q${p.q} · ${esc(p.text.slice(0,120))}</a>`).join("")}</div>`:"");
+        <label><input type="checkbox" id="r2dauto" checked> Chain</label>
+        <button class="btn ${only?"primary":""}" onclick="R2D.onlyHl=${!only};openFullReplay(R2D.gameId)" ${hl.length?"":"disabled"}>Highlights (${hl.length})</button>
+        <button class="btn" onclick="LIVE?renderLive():vSeason()">Return</button>`)+
+      (hl.length?`<div class="card"><h3 style="margin-top:0">Highlights</h3>${hl.map(p=>`<a class="pl" style="display:block;padding:2px 0" onclick="r2dJump(${p.id})"><b>${HL[p.hl]}</b> · Q${p.q} · ${esc(p.text.slice(0,120))}</a>`).join("")}</div>`:"");
     R2D.shownId=null;r2dStep(0);
   }catch(e){toast(e.message,true)}
 }
@@ -75,19 +75,19 @@ async function liveSend(payload){
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
-    if(!LS.play){toast("Choisissez un jeu",true);return}
+    if(!LS.play){toast("Choose game",true);return}
     liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation}});
   }else if(p.kind==="defense"){
     liveSend({action:"call",call:{personnel:LS.d_personnel,coverage:LS.d_coverage,blitz:LS.d_blitz,tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press}});
   }
 }
 const liveAuto=()=>liveSend({action:"auto"});
-function liveAutoRest(){if(confirm("Laisser le staff IA jouer le reste du match ?"))liveSend({action:"auto_rest"})}
+function liveAutoRest(){if(confirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"})}
 async function liveFinish(){
   try{const po=LIVE&&LIVE.playoff;await api("/api/live_close",{});LIVE=null;cache={};startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
 }
 async function liveAbandon(){
-  if(!confirm("Quitter : le staff IA finit le match à votre place. Continuer ?"))return;
+  if(!confirm("Quit: the AI staff finishes the game in your place. Continue?"))return;
   try{LIVE=await api("/api/live_decide",{action:"auto_rest"});renderLive()}catch(e){toast(e.message,true)}
 }
 const pickLS=(k,v)=>{LS[k]=v;renderLive()};
@@ -96,43 +96,43 @@ function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
   const me=l.user, opp=l.opponent, ord=n=>n===1?"1er":n+"e";
   const dots=n=>"●".repeat(n)+"○".repeat(Math.max(0,3-n));
-  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`ligne des ${pos} de ${l.offense}`:`ligne des ${100-pos} adverse`;
+  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`Line of ${pos} de ${l.offense}`:`Line of ${100-pos} adverse`;
   const board=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
-    <div>${l.finished?"<b>Match terminé</b>":`<b>${l.overtime?"Prolongations":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
-    <div class="muted">TO : ${esc(l.away)} ${dots(l.timeouts[l.away]||0)} · ${esc(l.home)} ${dots(l.timeouts[l.home]||0)}</div>${l.momentum?`<div class="muted" title="Élan : touchdowns et turnovers font monter le moral, il retombe ensuite">Momentum : ${esc(l.away)} ${momTag(l.momentum[l.away])} · ${esc(l.home)} ${momTag(l.momentum[l.home])}</div>`:""}</div>
-    ${l.finished?"":`<p style="margin:6px 0"><b>${esc(l.offense)}</b> a la balle : ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
+    <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
+    <div class="muted">TO : ${esc(l.away)} ${dots(l.timeouts[l.away]||0)} · ${esc(l.home)} ${dots(l.timeouts[l.home]||0)}</div>${l.momentum?`<div class="muted" title="Momentum: touchdowns and turnovers boost morale, which then drops">Momentum : ${esc(l.away)} ${momTag(l.momentum[l.away])} · ${esc(l.home)} ${momTag(l.momentum[l.home])}</div>`:""}</div>
+    ${l.finished?"":`<p style="margin:6px 0"><b>${esc(l.offense)}</b> on ball: ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
     <div style="position:relative;height:18px;background:var(--chip);border-radius:9px;overflow:hidden">
       <div style="position:absolute;left:0;width:${pos}%;height:100%;background:var(--accent);opacity:.25"></div>
-      <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1er essai"></div>
-      <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Balle"></div></div>
-    <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>but ${esc(l.offense)}</span><span>but adverse</span></div>
-    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Feuille — ${l.sheet_now?`${esc(l.sheet_now.label)} : ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"aucun jeu prévu dans cette situation (le coordinateur décide)"}</div>`:""}
-    ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Mode script : vous appelez chaque jeu.":`Play calling sheet active (${l.sheet_calls} jeux appelés).`}</span>
-      <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Revenir à la feuille":"Passer en mode script"}</button></p>`:""}
-    <p class="row" style="margin:6px 0 0"><span class="muted">${l.presnap?"Mode pré-snap : vous voyez la défense alignée avant chaque snap de votre attaque et pouvez changer de jeu.":"Mode pré-snap désactivé."}</span>
-      <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Désactiver le pré-snap":"Activer le pré-snap"}</button></p>`}</div>`;
-  const log=`<div class="card"><h3 style="margin-top:0">Déroulé du match</h3><div style="max-height:520px;overflow:auto">${l.events.map(e=>
+      <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1st down"></div>
+      <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Ball"></div></div>
+    <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>but ${esc(l.offense)}</span><span>opponent score</span></div>
+    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)} : ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
+    ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
+      <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
+    <p class="row" style="margin:6px 0 0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
+      <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Disable pre-snap":"Activate pre-snap"}</button></p>`}</div>`;
+  const log=`<div class="card"><h3 style="margin-top:0">Game play</h3><div style="max-height:520px;overflow:auto">${l.events.map(e=>
     `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted" style="font-size:11px">${esc(e.headline)}</div>
      <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div></div>`).join("")}</div></div>`;
-  const lp=l.last_play&&l.last_play.reads&&l.last_play.reads.length?`<p class="muted" style="font-size:12px">Dernière passe — lectures du QB : ${l.last_play.reads.map(r=>`${esc(r.name.split(" ").pop())} (${r.open>0?"+":""}${r.open})${r.thrown?" ✓":""}`).join(" → ")}</p>`:"";
+  const lp=l.last_play&&l.last_play.reads&&l.last_play.reads.length?`<p class="muted" style="font-size:12px">Last pass — QB reads: ${l.last_play.reads.map(r=>`${esc(r.name.split(" ").pop())} (${r.open>0?"+":""}${r.open})${r.thrown?" ✓":""}`).join(" → ")}</p>`:"";
   let panel="";
-  if(l.error)panel=`<div class="card"><p class="bad">Erreur du moteur : ${esc(l.error)}</p></div>`;
+  if(l.error)panel=`<div class="card"><p class="bad">Engine error: ${esc(l.error)}</p></div>`;
   else if(l.finished){
     const f=l.final, t=f?f.teams:null;
-    panel=`<div class="card"><h2>Match terminé : ${esc(me)} ${l.score[me]} - ${l.score[opp]} ${esc(opp)}</h2>
-      ${t?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(opp)}</th></tr>${[["Yards","yards"],["Yards à la passe","pass_yards"],["Yards à la course","rush_yards"],["1ers essais","first_downs"],["3e essai","third_down"],["Pertes de balle","turnovers"]].map(([lab,k])=>`<tr><td class="num">${t[me][k]}</td><td class="muted" style="text-align:center">${lab}</td><td class="num">${t[opp][k]}</td></tr>`).join("")}</table>`:""}
-      <p class="row"><button class="btn primary" onclick="liveFinish()">${l.playoff?"Terminer la ronde →":"Terminer la semaine →"}</button></p>
-      <p class="muted" style="font-size:12px">Les autres matchs de la semaine (ou de la ronde) sont simulés, puis les résultats sont enregistrés.</p></div>`;
+    panel=`<div class="card"><h2>Game over: ${esc(me)} ${l.score[me]} - ${l.score[opp]} ${esc(opp)}</h2>
+      ${t?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(opp)}</th></tr>${[["Yards","yards"],["Passing Yards","pass_yards"],["Rushing yards","rush_yards"],["1st downs","first_downs"],["3rd down","third_down"],["Fumbles lost","turnovers"]].map(([lab,k])=>`<tr><td class="num">${t[me][k]}</td><td class="muted" style="text-align:center">${lab}</td><td class="num">${t[opp][k]}</td></tr>`).join("")}</table>`:""}
+      <p class="row"><button class="btn primary" onclick="liveFinish()">${l.playoff?"Finish round →":"End week →"}</button></p>
+      <p class="muted" style="font-size:12px">The other games of the week (or round) are simulated, then the results are recorded.</p></div>`;
   }else if(l.pending){
     panel=decisionPanel(l)+lp;
-  }else panel=`<div class="card muted">Le match avance...</div>`;
-  const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Tendances vues pendant ce match</h3>
-    ${l.hints.defense?`<p>Défense adverse : ${l.hints.defense.man_pct}% de man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
-    ${l.hints.offense?`<p>Attaque adverse (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% de passes sur ${l.hints.offense.plays} jeux</p>`:""}</div>`:"";
+  }else panel=`<div class="card muted">The game advances...</div>`;
+  const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Trends seen during this game</h3>
+    ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
+    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% of passes on ${l.hints.offense.plays} jeux</p>`:""}</div>`:"";
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, shown=look||l.replay;
-  const field=shown?r2dCard(look?"Avant le snap : la défense est alignée":"Dernière action sur le terrain",look?"":` <button class="btn" onclick="openFullReplay()">Revoir tout le match en 2D</button>`):"";
-  $("#main").innerHTML=board+`<div class="grid2"><div>${field}${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Laisser le staff finir le match</button></p>`}</div>${log}</div>`;
+  const field=shown?r2dCard(look?"Pre-snap: the defense is set":"Last play on the field",look?"":` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
+  $("#main").innerHTML=board+`<div class="grid2"><div>${field}${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Let the staff finish the game</button></p>`}</div>${log}</div>`;
   if(shown){R2D.list=null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:shown.id;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(shown.head?shown.head+" — ":"")+shown.text}
@@ -142,8 +142,8 @@ function lookReading(look){
   const tr=look.trace,sc=tr.scale,row=tr.frames[0],los=tr.los,by=tr.ball[0][1]/sc;
   const pl=tr.players.map((x,k)=>({...x,x:row[2*k]/sc,y:row[2*k+1]/sc}));
   const D=pl.filter(x=>x.t==="D"),deep=D.filter(x=>x.x>los+9).length,box=D.filter(x=>x.x<=los+6&&Math.abs(x.y-by)<=6).length;
-  const shell=deep>=2?"coquille à 2 safeties profonds (Cover 2 / 4 / 6 probable)":deep===1?"1 safety profond (Cover 1 / 3 probable)":"aucun safety profond (Cover 0 : blitz probable)";
-  return `Lecture : ${shell} · ${box} défenseurs dans la boîte${box>=8?" (boîte chargée : la course est difficile)":box<=6?" (boîte légère : la course est favorable)":""}.`;
+  const shell=deep>=2?"shell with 2 deep safeties (Cover 2 / 4 / 6 probable)":deep===1?"1 deep safety (Cover 1 / 3 probable)":"no deep safety (Cover 0: likely blitz)";
+  return `Read: ${shell} · ${box} defenders in the box${box>=8?" (loaded box: the race is difficult)":box<=6?" (light box: the race is favorable)":""}.`;
 }
 function btnGrid(items,key,cur,onclickKey,extra=""){
   return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${o.id}')" ${extra}>${esc(o.label)}</button>`).join(" ");
@@ -151,71 +151,71 @@ function btnGrid(items,key,cur,onclickKey,extra=""){
 const sheetLabel=(o,e)=>((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=n=>n===1?"1er":n+"e";
-  const auto=`<button class="btn" onclick="liveAuto()" title="Le coordinateur choisit cet appel">Laisser le coordinateur décider</button>`;
+  const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
   if(p.kind==="offense"){
     const plays=LS.kind==="run"?`<div>${btnGrid(o.run,"play",LS.play,"play")}</div>`:
-      ["short","intermediate","deep"].map(d=>`<div style="margin:4px 0"><span class="muted" style="display:inline-block;width:110px">${{short:"Court",intermediate:"Intermédiaire",deep:"Long"}[d]}</span>${btnGrid(o.pass.filter(x=>x.depth===d),"play",LS.play,"play")}</div>`).join("");
-    const sh=l.sheet_now&&l.sheet_now.entries.length?`<p class="row"><b>Feuille (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</p>`:"";
-    return `<div class="card"><h2 style="margin-top:0">Votre attaque · ${ord(p.down)} & ${p.distance}</h2>${sh}
-      <p class="row"><button class="btn ${LS.kind==="run"?"primary":""}" onclick="LS.kind='run';LS.play=null;renderLive()">Course</button>
-        <button class="btn ${LS.kind==="pass"?"primary":""}" onclick="LS.kind='pass';LS.play=null;renderLive()">Passe</button>
+      ["short","intermediate","deep"].map(d=>`<div style="margin:4px 0"><span class="muted" style="display:inline-block;width:110px">${{short:"Short",intermediate:"Interception",deep:"Long"}[d]}</span>${btnGrid(o.pass.filter(x=>x.depth===d),"play",LS.play,"play")}</div>`).join("");
+    const sh=l.sheet_now&&l.sheet_now.entries.length?`<p class="row"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</p>`:"";
+    return `<div class="card"><h2 style="margin-top:0">Your offense · ${ord(p.down)} & ${p.distance}</h2>${sh}
+      <p class="row"><button class="btn ${LS.kind==="run"?"primary":""}" onclick="LS.kind='run';LS.play=null;renderLive()">Run</button>
+        <button class="btn ${LS.kind==="pass"?"primary":""}" onclick="LS.kind='pass';LS.play=null;renderLive()">Pass</button>
         <label>Personnel <select onchange="LS.personnel=this.value">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         <label>Formation <select onchange="LS.formation=this.value"><option value="">auto</option>${o.formations.map(x=>`<option value="${x.id}" ${x.id===LS.formation?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label></p>
       <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1">${plays}</div>${LS.play?playPreview(LS.play,renderLive):""}</div>
-      ${LS.kind==="pass"?`<p class="row"><label>Tag anti-défense <select onchange="LS.tag=this.value"><option value="">aucun</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <span class="muted" style="font-size:12px">Bonus si la défense joue ce que vous visez, malus sinon. « blitz beater » = protection renforcée (2 lectures max).</span></p>`:""}
-      <p class="row"><button class="btn primary" onclick="liveCall()">Appeler le jeu</button>${auto}</p></div>`;
+      ${LS.kind==="pass"?`<p class="row"><label>Anti-defense tag <select onchange="LS.tag=this.value"><option value="">aucun</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+        <span class="muted" style="font-size:12px">Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).</span></p>`:""}
+      <p class="row"><button class="btn primary" onclick="liveCall()">Call play</button>${auto}</p></div>`;
   }
   if(p.kind==="defense"){
     const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
-    return `<div class="card"><h2 style="margin-top:0">Votre défense · ${ord(p.down)} & ${p.distance}</h2>
-      <p>L'attaque adverse est en <b>personnel ${esc(p.off_personnel)}</b> (vous ne voyez pas le jeu appelé).</p>
+    return `<div class="card"><h2 style="margin-top:0">Your defense · ${ord(p.down)} & ${p.distance}</h2>
+      <p>Opponent offense is in <b>personnel ${esc(p.off_personnel)}</b> (you do not see the game called).</p>
       <p><span class="muted">Personnel</span> ${btnGrid(o.def_personnel,"d",LS.d_personnel,"d_personnel")}</p>
-      <p><span class="muted">Couverture</span> ${btnGrid(o.coverage,"d",LS.d_coverage,"d_coverage")}</p>
-      <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted" style="font-size:12px">(man : gêne le court, expose derrière)</span></label>
+      <p><span class="muted">Cover</span> ${btnGrid(o.coverage,"d",LS.d_coverage,"d_coverage")}</p>
+      <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted" style="font-size:12px">(man: stunts the short, exposes the deep)</span></label>
         <label>Blitz <select onchange="LS.d_blitz=this.value">${o.blitz.map(x=>`<option value="${x.id}" ${x.id===LS.d_blitz?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">aucun</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stopper la course":"stopper la passe"}</option>`).join("")}</select></label>
-        ${LS.d_tag1?`<label>Tag 2 (plus risqué) <select onchange="LS.d_tag2=this.value"><option value="">aucun</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
-      <p class="row"><button class="btn primary" onclick="liveCall()">Appeler la défense</button>${auto}</p></div>`;
+        <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">aucun</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stop the run":"stop the pass"}</option>`).join("")}</select></label>
+        ${LS.d_tag1?`<label>Tag 2 (riskier) <select onchange="LS.d_tag2=this.value"><option value="">aucun</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
+      <p class="row"><button class="btn primary" onclick="liveCall()">Call Defense</button>${auto}</p></div>`;
   }
   if(p.kind==="presnap"){
     const c=p.call, lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play, kind=LS.aud_kind||"run";
     const list=(kind==="run"?o.run:o.pass).filter(x=>x.id!==c.play);
-    return `<div class="card"><h2 style="margin-top:0">À la ligne · ${ord(p.down)} & ${p.distance}</h2>
-      <p>Jeu appelé : <b>${esc(lab)}</b> <span class="muted">(personnel ${esc(c.personnel)}${c.formation?", "+esc(c.formation.replace(/_/g," ")):""})</span></p>
+    return `<div class="card"><h2 style="margin-top:0">At the line · ${ord(p.down)} & ${p.distance}</h2>
+      <p>Play called: <b>${esc(lab)}</b> <span class="muted">(staff ${esc(c.personnel)}${c.formation?", "+esc(c.formation.replace(/_/g," ")):""})</span></p>
       <p class="muted" style="font-size:12px">${esc(lookReading(p.look))}</p>
-      <p class="row"><button class="btn primary" onclick="liveSend({action:'call',keep:true})">Garder le jeu (snap)</button></p>
-      <p class="row"><span class="muted">Audible (même personnel, même formation) :</span>
-        <button class="btn ${kind==="run"?"primary":""}" onclick="LS.aud_kind='run';renderLive()">Courses</button>
+      <p class="row"><button class="btn primary" onclick="liveSend({action:'call',keep:true})">Keep play (snap)</button></p>
+      <p class="row"><span class="muted">Audible (same personnel, same formation):</span>
+        <button class="btn ${kind==="run"?"primary":""}" onclick="LS.aud_kind='run';renderLive()">Runs</button>
         <button class="btn ${kind==="pass"?"primary":""}" onclick="LS.aud_kind='pass';renderLive()">Passes</button></p>
       <div>${list.map(x=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({kind,play:x.id})}})'>${esc(x.label)}</button>`).join(" ")}</div></div>`;
   }
   if(p.kind==="fourth"){
-    return `<div class="card"><h2 style="margin-top:0">4e essai & ${p.distance}</h2>
-      <p>Field goal de ${p.fg_distance} yards : ${(p.fg_probability*100).toFixed(0)} % de réussite · conseil du staff : <b>${esc({go:"tenter",fg:"field goal",punt:"dégager"}[p.suggested])}</b></p>
-      <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Tenter le 1er essai</button>
+    return `<div class="card"><h2 style="margin-top:0">4th down & ${p.distance}</h2>
+      <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)} % success rate · staff advice: <b>${esc({go:"tenter",fg:"field goal",punt:"Clear"}[p.suggested])}</b></p>
+      <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Attempt 1st down</button>
         <button class="btn ${p.suggested==="fg"?"primary":""}" onclick="liveSend({action:'call',choice:'fg'})">Field goal</button>
-        <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Dégager</button></p></div>`;
+        <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Clear</button></p></div>`;
   }
   if(p.kind==="onside"){
-    return `<div class="card"><h2 style="margin-top:0">Coup d'envoi : onside kick ?</h2>
-      <p>Vous êtes mené de ${-p.diff} point(s), Q${p.quarter} ${fmtClock(p.clock)}.
-      ${p.expected?"L'adversaire s'y attend (hands team en place) : environ une chance sur dix de récupérer le ballon.":"L'adversaire ne s'y attend pas : un onside surprise réussit presque une fois sur deux, mais un échec lui donne le ballon vers le milieu du terrain."}
-      Vos équipes spéciales (préparation à l'entraînement) pèsent sur le résultat.</p>
+    return `<div class="card"><h2 style="margin-top:0">Kickoff: onside kick?</h2>
+      <p>You trail by ${-p.diff} point(s), Q${p.quarter} ${fmtClock(p.clock)}.
+      ${p.expected?"The opponent expects it (hands team in place): about a one-in-ten chance of recovering the ball.":"The opponent doesn't expect it: a surprise onside succeeds almost one in two times, but a failure gives them the ball around the middle of the field."}
+      Your special teams (practice preparation) weigh on the result.</p>
       <p class="row"><button class="btn ${p.suggested?"primary":""}" onclick="liveSend({action:'call',choice:true})">Onside kick</button>
-      <button class="btn ${p.suggested?"":"primary"}" onclick="liveSend({action:'call',choice:false})">Coup d'envoi normal</button></p></div>`;
+      <button class="btn ${p.suggested?"":"primary"}" onclick="liveSend({action:'call',choice:false})">Normal kickoff</button></p></div>`;
   }
   if(p.kind==="halftime"){
-    return `<div class="card"><h2 style="margin-top:0">Mi-temps : votre discours</h2>
-      <p>${p.diff===0?"Match nul":p.diff>0?`Vous menez de ${p.diff} point(s)`:`Vous êtes mené de ${-p.diff} point(s)`}. Le leadership de vos capitaines (${p.lead}) aide le message à passer.</p>
-      <p class="row"><button class="btn" onclick="liveSend({action:'call',choice:'calm'})">Calme <span class="muted">· efface l'élan, bon ou mauvais</span></button>
-      <button class="btn ${p.diff<0?"primary":""}" onclick="liveSend({action:'call',choice:'motivate'})">Motivant <span class="muted">· élan en hausse</span></button>
-      <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Dur <span class="muted">· gros pari : grosse hausse ou chute</span></button></p></div>`;
+    return `<div class="card"><h2 style="margin-top:0">Halftime: your speech</h2>
+      <p>${p.diff===0?"Tie":p.diff>0?`Leading by ${p.diff} points`:`You trail by ${-p.diff} points`}. Your captains' leadership (${p.lead}) helps the message get across.</p>
+      <p class="row"><button class="btn" onclick="liveSend({action:'call',choice:'calm'})">Calm <span class="muted">· erases momentum, good or bad</span></button>
+      <button class="btn ${p.diff<0?"primary":""}" onclick="liveSend({action:'call',choice:'motivate'})">Motivating <span class="muted">· momentum up</span></button>
+      <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Dur <span class="muted">· big bet: big rise or fall</span></button></p></div>`;
   }
   if(p.kind==="timeout"){
-    return `<div class="card"><h2 style="margin-top:0">Temps mort ?</h2><p>Il reste ${fmtClock(p.clock)} : arrêter l'horloge maintenant (il vous en reste ${l.timeouts[l.user]}).</p>
-      <p class="row"><button class="btn primary" onclick="liveSend({action:'call',choice:true})">Appeler un temps mort</button>
-      <button class="btn" onclick="liveSend({action:'call',choice:false})">Non</button></p></div>`;
+    return `<div class="card"><h2 style="margin-top:0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)} : stop the clock now (you have ${l.timeouts[l.user]}).</p>
+      <p class="row"><button class="btn primary" onclick="liveSend({action:'call',choice:true})">Call timeout</button>
+      <button class="btn" onclick="liveSend({action:'call',choice:false})">No</button></p></div>`;
   }
   return "";
 }
@@ -231,32 +231,32 @@ async function vScouting(){
   const o=d.offense,f=d.defense,opp=d.next_opponent;
   const head=`<div class="card"><div class="row"><h2 style="margin:0">Scouting report</h2>
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
-    ${opp?`<span class="muted">Prochain adversaire : <b>${esc(opp.team)}</b> (semaine ${opp.week}, ${opp.home?"à domicile":"à l'extérieur"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';vScouting()">Voir</button>`:""}</div>
-    <p class="muted">${d.games} match(s) analysé(s) · bilan ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" marqués / "+d.record.points_against+" encaissés":""}</p>
+    ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';vScouting()">View</button>`:""}</div>
+    <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`S${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
-  if(!o){$("#main").innerHTML=head+scoutPlayers(d.key_players)+`<div class="card muted">Aucun match joué pour l'instant : le rapport se remplit au fil de la saison.</div>`;return}
-  const keys=d.keys&&d.keys.length?`<div class="card"><h2>Points clés</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
-  const offense=`<div class="card"><h2>Attaque</h2>
-    <p>${o.plays} actions (${o.plays_per_game}/match) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% courses · ${o.yds_per_play} yds/action · ${o.ypc} yds/course · ${o.yds_per_att} yds/passe · réussite ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pression subie ${o.pressure_pct}% · ${o.turnovers_per_game} pertes de balle/match</p>
-    <div class="grid2"><div><h3>Selon la situation</h3>${miniTable(["Situation","Actions","% passes"],o.by_situation.map(s=>[esc(s.situation),s.plays,s.pass_pct+"%"]))}</div>
-    <div><h3>Personnel</h3>${miniTable(["Personnel","Usage","Yds/action","% passes"],o.personnel.map(p=>[esc(p.personnel),p.share+"%",p.yds_per_play,p.pass_pct+"%"]))}</div></div>
-    <p><b>Course</b> : ${shareList(o.run_gaps)} — ${shareList(o.run_plays)}</p>
-    <p><b>Passe</b> (profondeur) : ${shareList(o.pass_depth)} — concepts : ${shareList(o.pass_concepts)}</p>
+  if(!o){$("#main").innerHTML=head+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
+  const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
+  const offense=`<div class="card"><h2>Offense</h2>
+    <p>${o.plays} plays (${o.plays_per_game}/game) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% runs · ${o.yds_per_play} yds/play · ${o.ypc} yds/run · ${o.yds_per_att} yds/pass · completion ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pressure taken ${o.pressure_pct}% · ${o.turnovers_per_game} turnover/game</p>
+    <div class="grid2"><div><h3>Depending on situation</h3>${miniTable(["Situation","Actions","% passes"],o.by_situation.map(s=>[esc(s.situation),s.plays,s.pass_pct+"%"]))}</div>
+    <div><h3>Personnel</h3>${miniTable(["Personnel","Usage","Yds/play","% passes"],o.personnel.map(p=>[esc(p.personnel),p.share+"%",p.yds_per_play,p.pass_pct+"%"]))}</div></div>
+    <p><b>Run</b> : ${shareList(o.run_gaps)} — ${shareList(o.run_plays)}</p>
+    <p><b>Pass</b> (depth) : ${shareList(o.pass_depth)} — concepts: ${shareList(o.pass_concepts)}</p>
     <p><b>Tags</b> : ${shareList(o.tags)}</p>
-    ${o.weak_blockers&&o.weak_blockers.length?`<p><b>Bloqueurs souvent battus</b> (passes sous pression) : ${o.weak_blockers.map(b=>esc(b.name)+" ×"+b.times).join(", ")}</p>`:""}
-    <p><b>Zone de rouge</b> : ${o.red_zone.plays} actions, ${o.red_zone.pass_pct}% de passes · <b>4e essai</b> (${o.fourth_down.situations}) : go ${o.fourth_down.go||0}% · FG ${o.fourth_down.fg||0}% · dégagement ${o.fourth_down.punt||0}%</p>
-    <p class="muted">Passeur : ${esc(o.passer||"–")} · Courses : ${o.top_rushers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"} · Réceptions : ${o.top_receivers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"}</p></div>`;
-  const defense=f?`<div class="card"><h2>Défense</h2>
-    <p><b>${f.man_pct}% man</b> / ${f.zone_pct}% zone · blitz ${f.blitz_pct}% (${f.blitz_third_pct}% à la 3e) · ${f.yds_per_play_allowed} yds/action concédés · ${f.ypc_allowed} yds/course · pression ${f.pressure_pct}% · sacks ${f.sack_pct}% · ${f.takeaways_per_game} prises de balle/match</p>
-    <div class="grid2"><div><h3>Couvertures</h3>${miniTable(["Couverture","Usage","Yds/passe concédés"],f.coverages.map(c=>[esc(c.name),c.share+"%",c.yds_per_att_allowed]))}</div>
-    <div><h3>Réponse au personnel adverse</h3>${miniTable(["Attaque","Défense"],f.personnel_vs.map(p=>[esc(p.offense),shareList(p.defense)]))}</div></div>
+    ${o.weak_blockers&&o.weak_blockers.length?`<p><b>Often beaten blockers</b> (passes under pressure) : ${o.weak_blockers.map(b=>esc(b.name)+" ×"+b.times).join(", ")}</p>`:""}
+    <p><b>Red zone</b> : ${o.red_zone.plays} actions, ${o.red_zone.pass_pct}% of passes · <b>4th down</b> (${o.fourth_down.situations}) : go ${o.fourth_down.go||0}% · FG ${o.fourth_down.fg||0}% · pass ${o.fourth_down.punt||0}%</p>
+    <p class="muted">Quarterback: ${esc(o.passer||"–")} · Runs: ${o.top_rushers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"} · Receptions : ${o.top_receivers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"}</p></div>`;
+  const defense=f?`<div class="card"><h2>Defense</h2>
+    <p><b>${f.man_pct}% man</b> / ${f.zone_pct}% zone · blitz ${f.blitz_pct}% (${f.blitz_third_pct}% on 3rd · ${f.yds_per_play_allowed} yards/play allowed · ${f.ypc_allowed} yards/rush · pressure ${f.pressure_pct}% · sacks ${f.sack_pct}% · ${f.takeaways_per_game} receptions/game</p>
+    <div class="grid2"><div><h3>Coverages</h3>${miniTable(["Cover","Usage","Yds/pass yards allowed"],f.coverages.map(c=>[esc(c.name),c.share+"%",c.yds_per_att_allowed]))}</div>
+    <div><h3>Response to opposing staff</h3>${miniTable(["Offense","Defense"],f.personnel_vs.map(p=>[esc(p.offense),shareList(p.defense)]))}</div></div>
     <p><b>Personnel</b> : ${shareList(f.personnel)} · <b>Blitz</b> : ${shareList(f.blitz_kinds)} · <b>Press</b> ${f.press_pct}%</p>
-    ${f.weak_links&&f.weak_links.length?`<p><b>Maillons faibles en couverture</b> : ${f.weak_links.map(w=>`${esc(w.name)} (${w.position}, ${w.yards_per_target} yds/cible sur ${w.targets})`).join(" · ")}</p>`:""}
-    ${f.strong_links&&f.strong_links.length?`<p class="muted"><b>Plus solides</b> : ${f.strong_links.map(w=>`${esc(w.name)} (${w.yards_per_target} yds/cible)`).join(" · ")}</p>`:""}
+    ${f.weak_links&&f.weak_links.length?`<p><b>Weak links in coverage</b> : ${f.weak_links.map(w=>`${esc(w.name)} (${w.position}, ${w.yards_per_target} yards/target on ${w.targets})`).join(" · ")}</p>`:""}
+    ${f.strong_links&&f.strong_links.length?`<p class="muted"><b>Strongest</b> : ${f.strong_links.map(w=>`${esc(w.name)} (${w.yards_per_target} yds/target)`).join(" · ")}</p>`:""}
     ${f.sack_leaders&&f.sack_leaders.length?`<p><b>Sacks</b> : ${f.sack_leaders.map(w=>esc(w.name)+" "+w.sacks).join(", ")}</p>`:""}
-    <p><b>Tags</b> : 1er ${shareList(f.tags.first)} · 2e ${shareList(f.tags.second)}</p></div>`
-    :`<div class="card muted">Détail défensif indisponible : les matchs ont été joués avec l'ancien moteur (activez le nouveau moteur dans l'onglet Saison).</div>`;
-  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Synthèse"],["sit","🎯 Situations"],["off","🏈 Attaque"],["def","🛡️ Défense"]])+
+    <p><b>Tags</b> : 1er ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
+    :`<div class="card muted">Defensive detail unavailable: games were played with the old engine (activate the new engine in the Season tab).</div>`;
+  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
     `<div class="sub" data-sub="sum">${keys}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit">${scoutSituational(d.situational,F)}</div>`+
     `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div>`;
   setSub("scout",SUBS.scout||"sum");
@@ -264,21 +264,21 @@ async function vScouting(){
 function scoutPlayers(k){
   if(!k)return "";
   const row=p=>`<li>${esc(p.name)} <span class="muted">${p.position}</span> <b>${p.grade}</b></li>`;
-  return `<div class="card"><h2>Joueurs clés</h2><div class="grid2"><div><h3>Les meilleurs</h3><ul>${k.best.map(row).join("")}</ul></div>
-    <div><h3>Titulaires les plus faibles</h3><ul>${k.weakest.map(row).join("")}</ul></div></div></div>`;
+  return `<div class="card"><h2>Key players</h2><div class="grid2"><div><h3>The best</h3><ul>${k.best.map(row).join("")}</ul></div>
+    <div><h3>Weakest starters</h3><ul>${k.weakest.map(row).join("")}</ul></div></div></div>`;
 }
 function scoutSituational(s,F){
   if(!s)return "";
   const sel=(key,opts)=>`<select onchange="cache.scoutFilter.${key}=this.value;vScouting()">${opts.map(([v,l])=>`<option value="${v}" ${String(F[key])===String(v)?"selected":""}>${l}</option>`).join("")}</select>`;
   const dir={left:"gauche",middle:"milieu",right:"droite"};
-  return `<div class="card"><h2>Tendances selon la situation</h2>
-    <div class="row">${sel("down",[["","Tous les downs"],["1","1er essai"],["2","2e essai"],["3","3e essai"],["4","4e essai"]])}
-    ${sel("distance",[["","Toutes distances"],["short","Court (1-3)"],["medium","Moyen (4-7)"],["long","Long (8+)"]])}
-    ${sel("personnel",[["","Tous personnels"],...s.personnel_options.map(p=>[p,"Personnel "+p])])}</div>
-    ${s.plays?`<p><b>${s.plays} actions</b> · <b>${s.pass_pct}% passes</b> / ${s.run_pct}% courses · ${s.yds_per_play} yds/action</p>
-    <p><b>Course</b> : ${shareList(s.run_gaps)} · direction ${s.run_direction.map(x=>`${dir[x.name]||x.name} <b>${x.share}%</b>`).join(" · ")||"–"} — ${shareList(s.run_plays)}</p>
-    <p><b>Passe</b> (profondeur) : ${shareList(s.pass_depth)} — concepts : ${shareList(s.pass_concepts)}</p>`:`<p class="muted">Aucune action dans cette situation.</p>`}
-    <p class="muted"><b>Défense</b> (${s.defense.plays} actions) : couvertures ${shareList(s.defense.coverages)} · blitz ${s.defense.blitz_pct}%</p></div>`;
+  return `<div class="card"><h2>Trends by Situation</h2>
+    <div class="row">${sel("down",[["","All downs"],["1","1st down"],["2","2nd down"],["3","3rd down"],["4","4th down"]])}
+    ${sel("distance",[["","All distances"],["short","Short (1-3)"],["medium","Medium (4-7)"],["long","Long (8+)"]])}
+    ${sel("personnel",[["","All staff"],...s.personnel_options.map(p=>[p,"Personnel "+p])])}</div>
+    ${s.plays?`<p><b>${s.plays} actions</b> · <b>${s.pass_pct}% passes</b> / ${s.run_pct}% runs · ${s.yds_per_play} yds/action</p>
+    <p><b>Run</b> : ${shareList(s.run_gaps)} · direction ${s.run_direction.map(x=>`${dir[x.name]||x.name} <b>${x.share}%</b>`).join(" · ")||"–"} — ${shareList(s.run_plays)}</p>
+    <p><b>Pass</b> (depth) : ${shareList(s.pass_depth)} — concepts: ${shareList(s.pass_concepts)}</p>`:`<p class="muted">No action in this situation.</p>`}
+    <p class="muted"><b>Defense</b> (${s.defense.plays} actions) : coverages ${shareList(s.defense.coverages)} · blitz ${s.defense.blitz_pct}%</p></div>`;
 }
 function closeModal(){$("#modal").style.display="none"}
 

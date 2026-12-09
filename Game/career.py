@@ -9,11 +9,11 @@ import numpy as np
 
 START_PATIENCE = 70.0
 FIRING_THRESHOLD = 20.0
-VERDICTS = [(75, "Confiance totale"), (50, "Confiance"), (35, "Sous surveillance"), (FIRING_THRESHOLD, "Sur la sellette"), (-1e9, "Licencié")]
-PLAYOFF_STAGES = ["Non qualifié", "Éliminé au Wild Card", "Éliminé en Divisional", "Éliminé en finale de conférence",
-                  "Finaliste du Super Bowl", "Champion"]
-STAGE_BONUS = {"Non qualifié": 0, "Éliminé au Wild Card": 6, "Éliminé en Divisional": 11, "Éliminé en finale de conférence": 16,
-               "Finaliste du Super Bowl": 22, "Champion": 40}
+VERDICTS = [(75, "Total confidence"), (50, "Confidence"), (35, "Under watch"), (FIRING_THRESHOLD, "On the hot seat"), (-1e9, "Fired")]
+PLAYOFF_STAGES = ["Did not qualify", "Eliminated in Wild Card", "Eliminated in Divisional", "Eliminated in conference championship",
+                  "Super Bowl finalist", "Champion"]
+STAGE_BONUS = {"Did not qualify": 0, "Eliminated in Wild Card": 6, "Eliminated in Divisional": 11, "Eliminated in conference championship": 16,
+               "Super Bowl finalist": 22, "Champion": 40}
 
 
 def expected_wins(strength_percentile):
@@ -37,8 +37,8 @@ def update_patience(patience, wins, expected, stage):
 START_POPULARITY = 50.0
 REVENUE_BASE = 1.25                 # recettes = REVENUE_BASE x plafond à popularité 50
 REVENUE_POPULARITY = 0.30           # +/- 30 % du plafond entre popularité 0 et 100
-PLAYOFF_REVENUE = {"Non qualifié": 0.0, "Éliminé au Wild Card": 0.006, "Éliminé en Divisional": 0.012, "Éliminé en finale de conférence": 0.018,
-                   "Finaliste du Super Bowl": 0.026, "Champion": 0.035}
+PLAYOFF_REVENUE = {"Did not qualify": 0.0, "Eliminated in Wild Card": 0.006, "Eliminated in Divisional": 0.012, "Eliminated in conference championship": 0.018,
+                   "Super Bowl finalist": 0.026, "Champion": 0.035}
 OPERATIONS_COST = 0.12              # autres frais d'exploitation, en part du plafond
 PROFIT_WEIGHT, POPULARITY_WEIGHT = 1.5, 0.08
 
@@ -80,10 +80,10 @@ MODE_WEIGHTS = {
     "career": {"wins": 1.0, "finance": 0.0, "popularity": 0.5},      # un coordinateur répond des résultats ; son vrai juge est sa réputation (Game/oc_career.py)
 }
 MODE_OBJECTIVES = {
-    "gm": "Gagner, mais surtout gérer : bénéfice positif, plafond maîtrisé, popularité.",
-    "coach": "Gagner : victoires et parcours en playoffs (les finances ne sont pas de votre ressort).",
-    "gm_coach": "Gagner et gérer : victoires, parcours en playoffs, bénéfice et popularité.",
-    "career": "Gagner : victoires et parcours en playoffs ; votre réputation de coach (écran Carrière) décide des promotions et des offres.",
+    "gm": "Win, but especially manage: positive profit, controlled cap, popularity.",
+    "coach": "Win: wins and playoff appearances (finances are not your concern).",
+    "gm_coach": "Win and manage: wins, playoff run, profit, and popularity.",
+    "career": "Winning: wins and playoff runs; your coach reputation (Career screen) determines promotions and offers.",
 }
 SCENARIO_WON_BONUS = 15.0
 SCENARIO_LOST_PENALTY = -12.0

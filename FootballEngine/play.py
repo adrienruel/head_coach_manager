@@ -26,7 +26,7 @@ def ask(prompt, options, default=None):
             return options[int(raw) - 1]
         if raw in options:
             return raw
-        print("   choix invalide")
+        print("   invalid choice")
 
 
 class ConsoleController:
@@ -40,38 +40,38 @@ class ConsoleController:
 
     def offense_call(self, s, game):
         self._header(s, game)
-        print("(? = laisser l'IA décider)")
-        kind = ask("Course ou passe ?", ["run", "pass"])
+        print("(? = let AI decide)")
+        kind = ask("Run or pass?", ["run", "pass"])
         if kind is None:
             return None
         personnel = ask("Personnel", list(OFF_PERSONNEL), "11")
         if personnel is None:
             return None
         if kind == "run":
-            play = ask("Jeu de course", list(RUN_PLAYS))
+            play = ask("Run play", list(RUN_PLAYS))
             return OffCall(personnel, "run", play) if play else None
-        play = ask("Concept de passe", list(PASS_CONCEPTS))
+        play = ask("Passing concept", list(PASS_CONCEPTS))
         if play is None:
             return None
-        tag = ask("Tag (Entrée = aucun)", list(OFFENSE_TAGS), "")
+        tag = ask("Tag (Entry = none)", list(OFFENSE_TAGS), "")
         return OffCall(personnel, "pass", play, tag or None)
 
     def defense_call(self, s, off_personnel, game):
         self._header(s, game)
-        print(f"La défense voit : personnel offensif {off_personnel}")
-        personnel = ask("Personnel défensif", ["4-3", "3-4", "nickel", "dime"])
+        print(f"Defense sees: offensive personnel {off_personnel}")
+        personnel = ask("Defensive personnel", ["4-3", "3-4", "nickel", "dime"])
         if personnel is None:
             return None
-        coverage = ask("Couverture", list(COVERAGES), "cover_3")
-        blitz = ask("Blitz (Entrée = aucun)", ["none", "lb", "db", "zone", "all_out"], "none")
-        tag1 = ask("Tag 1 (Entrée = aucun)", ["run", "pass"], "")
-        tag2 = ask("Tag 2 (plus risqué)", list(DEFENSE_TAGS2[tag1]), "") if tag1 else None
+        coverage = ask("Cover", list(COVERAGES), "cover_3")
+        blitz = ask("Blitz (Entry = none)", ["none", "lb", "db", "zone", "all_out"], "none")
+        tag1 = ask("Tag 1 (Entry = none)", ["run", "pass"], "")
+        tag2 = ask("Tag 2 (riskier)", list(DEFENSE_TAGS2[tag1]), "") if tag1 else None
         return DefCall(personnel, coverage, blitz or "none", (tag1 or None, tag2 or None))
 
     def fourth_down(self, s, options, game):
         self._header(s, game)
-        print(f"4e essai : field goal de {options['fg_distance']} yards ({options['fg_probability']:.0%}), conseillé : {options['suggested']}")
-        return ask("Décision", ["go", "fg", "punt"], options["suggested"])
+        print(f"4th down : field goal from {options['fg_distance']} yards ({options['fg_probability']:.0%}), recommended: {options['suggested']}")
+        return ask("Decision", ["go", "fg", "punt"], options["suggested"])
 
 
 if __name__ == "__main__":

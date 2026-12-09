@@ -25,7 +25,7 @@ def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_play
         away_score = ast.literal_eval(game_result.score)[away]
         return (home, away, home_score, away_score)
     except Exception as e:
-        print(f"❌ Erreur lors de la simulation {home} vs {away} (GameId: {game_id}): {e}")
+        print(f"❌ Simulation error {home} vs {away} (GameId: {game_id}): {e}")
         return (home, away, 0, 0)
 
 
@@ -60,11 +60,11 @@ def play_season(year, parallel=True, max_workers=None):
     else:
         # Version parallélisée par semaine
         weeks = sorted(games['Week'].unique())
-        print(f"🏈 Saison {year} - {len(weeks)} semaines - Parallélisation activée")
+        print(f"🏈 Season {year} - {len(weeks)} Weeks - Parallelization enabled")
         
         for week in weeks:
             week_games = games[games['Week'] == week]
-            print(f"\n📆 Semaine {week} - {len(week_games)} matchs")
+            print(f"\n📆 Week {week} - {len(week_games)} matchs")
             
             # Simulation parallèle des matchs de la semaine
             with ProcessPoolExecutor(max_workers=max_workers) as executor:
@@ -94,9 +94,9 @@ def play_season(year, parallel=True, max_workers=None):
             
             # Sauvegarde après chaque semaine
             output_df.to_csv(f"Games/{year}/season_results.csv", index=False)
-            print(f"  💾 Semaine {week} sauvegardée")
+            print(f"  💾 Week {week} saved")
     
-    print(f"\n✅ Saison {year} terminée")
+    print(f"\n✅ Season {year} ended")
     return output_df
 
 
@@ -246,7 +246,7 @@ def play_divisional_round(year, parallel=True, max_workers=None):
             i = i + 1
     else:
         # Version parallélisée
-        print(f"\n🏈 Divisional Round - {len(all_matches)} matchs")
+        print(f"🏈 Divisional Round - {len(all_matches)} matchs")
         
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             futures = {
@@ -273,7 +273,7 @@ def play_divisional_round(year, parallel=True, max_workers=None):
             for idx in sorted(match_results.keys()):
                 results.loc[len(results)] = list(match_results[idx])
     
-    print("\n📋 Divisional Round Results (in order):")
+    print("📋 Divisional Round Results (in order):")
     print(results)
     results.to_csv(f"Games/{year}/divisional_round_results.csv", index=False)
     return results
@@ -282,7 +282,7 @@ def play_divisional_round(year, parallel=True, max_workers=None):
 def play_conference_championships(year):
     """Simule les Championship Games (séquentiel - seulement 2 matchs)"""
     results = pandas.DataFrame(columns=['Home', 'Away', 'Home_Score', 'Away_Score'])
-    print(f"\n🏈 Conference Championships - 2 matchs")
+    print(f"\n🏈 Conference Championships - 2 games")
     for home_team, away_team, game_id in conference_matchups(year):
         _run_match(home_team, away_team, year, game_id)
         play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')      # journal du match (les deux moteurs l'écrivent)
@@ -366,7 +366,7 @@ def super_bowl_matchup(year):
 
 
 PLAYOFF_ROUNDS = [("wildcard", "Wild card", "wildcard_round_results"), ("divisional", "Divisional", "divisional_round_results"),
-                  ("conference", "Finales de conférence", "conference_round_results"), ("super_bowl", "Super Bowl", "super_bowl_result")]
+                  ("conference", "Conference Finals", "conference_round_results"), ("super_bowl", "Super Bowl", "super_bowl_result")]
 
 
 def next_playoff_round(year):
@@ -400,15 +400,15 @@ def run_full_season(year, parallel=True, max_workers=None):
         max_workers: Nombre de workers (None = auto)
     """
     print(f"\n{'='*60}")
-    print(f"🏈 SAISON NFL {year}")
+    print(f"🏈 NFL SEASON {year}")
     print(f"{'='*60}\n")
     
     # Saison régulière
-    print("📅 SAISON RÉGULIÈRE")
+    print("📅 REGULAR SEASON")
     play_season(year, parallel=parallel, max_workers=max_workers)
     
     # Classement
-    print("\n📊 CALCUL DU CLASSEMENT")
+    print("\n📊 STANDINGS CALCULATION")
     compute_standings(year)
     
     # Seeding playoffs
@@ -426,7 +426,7 @@ def run_full_season(year, parallel=True, max_workers=None):
     play_super_bowl(year)
     
     print(f"\n{'='*60}")
-    print(f"✅ SAISON {year} TERMINÉE")
+    print(f"✅ SEASON {year} ENDED")
     print(f"{'='*60}\n")
 
 

@@ -22,7 +22,7 @@ import threading
 import time
 import urllib.request
 
-MODES = {"ai": "IA locale", "template": "Articles automatiques (sans IA)", "off": "Désactivées"}
+MODES = {"ai": "Local AI", "template": "Automatic articles (no AI)", "off": "Disabled"}
 MAX_ARTICLES = 80
 MAX_FEED = 400
 LLM_TIMEOUT = 600
@@ -46,7 +46,7 @@ def mode(save):
 def set_mode(save, value):
     from Game.core import write_save
     if value not in MODES:
-        raise ValueError("Réglage inconnu.")
+        raise ValueError("Unknown setting.")
     _state(save)["mode"] = value
     write_save(save)
     return {"mode": value}
@@ -90,12 +90,12 @@ def facts_for_prompt(facts):
 
 
 def system_prompt(persona, short=False):
-    base = (f"Tu es {persona['name']}, {persona['role']} du média fictif « {persona['outlet']} ». Ton style : {persona['style']}. "
-            "Tu écris en français. Tu n'utilises QUE les faits du dossier JSON : aucun autre nom, aucune statistique, aucun chiffre inventé, "
-            "pas de noms de variables techniques, pas de formules du type « selon le dossier ». Varie le vocabulaire : ne répète pas un même mot d'un paragraphe à l'autre. "
-            "N'écris jamais de nom de champ du dossier. Vocabulaire du football américain : free agency, agents libres, signature, plafond salarial, draft, franchise, quarterback, cornerback... "
-            "(pas de « transfert », « libre engagement » ni de termes du football européen).")
-    return base + (" Réponds par un seul paragraphe, sans titre." if short else "")
+    base = (f"You are {persona['name']}, {persona['role']} from the fictional media \" {persona['outlet']} ». Your style: {persona['style']}. "
+            "You write in French. You ONLY use the facts from the JSON file: no other names, no statistics, no invented numbers, "
+            "No technical variable names, no formulas like \"according to the file\". Vary the vocabulary: do not repeat the same word from one paragraph to another. "
+            "Never write a field name from the folder. American football vocabulary: free agency, free agents, signing, salary cap, draft, franchise, quarterback, cornerback... "
+            "(no \"transfer,\" \"free agency,\" or European football terms).")
+    return base + (" Respond in a single paragraph, with no title." if short else "")
 
 
 def split_title(text):
@@ -113,11 +113,11 @@ def validate(text, facts, min_words=80):
     foreign = sorted(set(re.findall(r"\d+", text)) - allowed)
     reasons = []
     if missing:
-        reasons.append("noms non cités : " + ", ".join(missing))
+        reasons.append("unmentioned names: " + ", ".join(missing))
     if foreign:
-        reasons.append("nombres hors dossier : " + ", ".join(foreign))
+        reasons.append("numbers outside file: " + ", ".join(foreign))
     if len(text.split()) < min_words:
-        reasons.append("texte trop court")
+        reasons.append("text too short")
     return not reasons, reasons
 
 
@@ -131,13 +131,13 @@ def make_article(spec, facts, persona, previous, use_llm):
             try:
                 text = llm_generate(system_prompt(persona, short), spec["prompt"](facts, previous), spec.get("max_tokens", 1800))
             except Exception as e:  # noqa: BLE001
-                notes.append(f"LLM indisponible : {type(e).__name__}")
+                notes.append(f"LLM unavailable: {type(e).__name__}")
                 break
             title, body = ("", text.strip()) if short else split_title(text)
             ok, reasons = validate(body, facts, spec.get("min_words", 80))
             if ok and (title or short):
                 return title, body, "llm", llm_config()["model"], notes
-            notes.append(f"essai {attempt + 1} refusé : " + " ; ".join(reasons))
+            notes.append(f"essai {attempt + 1} declined: " + " ; ".join(reasons))
     title, body = spec["template"](facts, persona)
     return title, body, "template", None, notes
 
@@ -158,7 +158,7 @@ def _work():
             import traceback
             traceback.print_exc()
             with _lock:
-                _pending.append({**job["meta"], "title": "Article indisponible", "body": f"La génération a échoué ({type(e).__name__}).", "source": "error", "model": None,
+                _pending.append({**job["meta"], "title": "Article unavailable", "body": f"Generation failed ({type(e).__name__}).", "source": "error", "model": None,
                                  "notes": []})
         finally:
             _jobs.task_done()
@@ -220,7 +220,7 @@ def on_season_start(save):
 def generate_prospects_now(save):
     """Bouton « Générer maintenant » : nouvel article sur le big board (clé unique)."""
     if not enqueue(save, "prospects", f"manual{int(time.time())}", week=int(save.get("week", 0))):
-        raise ValueError("Impossible de rédiger maintenant (actualités désactivées ou classe de prospects pas encore créée).")
+        raise ValueError("Cannot write now (news disabled or prospect class not yet created).")
     return {"started": True}
 
 

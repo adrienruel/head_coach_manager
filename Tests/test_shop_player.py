@@ -11,7 +11,7 @@ os.chdir(ROOT)
 from Game import trade_api  # noqa: E402
 
 
-@unittest.skipUnless(os.path.exists("Game/headless_save.json"), "sauvegarde de test absente")
+@unittest.skipUnless(os.path.exists("Game/headless_save.json"), "test save missing")
 class ShopPlayer(unittest.TestCase):
     def setUp(self):
         with open("Game/headless_save.json", encoding="utf-8") as f:

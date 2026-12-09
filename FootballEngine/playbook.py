@@ -48,17 +48,17 @@ class RunPlay:
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
-    RunPlay("inside_left", "Inside run gauche", "inside", "left"), RunPlay("inside_center", "Inside run centre", "inside", "center"),
-    RunPlay("inside_right", "Inside run droite", "inside", "right"), RunPlay("outside_left", "Outside run gauche", "outside", "left"),
-    RunPlay("outside_right", "Outside run droite", "outside", "right"),
+    RunPlay("inside_left", "Inside run left", "inside", "left"), RunPlay("inside_center", "Inside run center", "inside", "center"),
+    RunPlay("inside_right", "Inside run right", "inside", "right"), RunPlay("outside_left", "Outside run left", "outside", "left"),
+    RunPlay("outside_right", "Outside run right", "outside", "right"),
     RunPlay("draw", "Draw", "inside", "center", {"dime": 4.0, "nickel": 2.0, "4-3": -1.0, "3-4": -2.0, "blitz": 3.0}),
-    RunPlay("counter_left", "Counter gauche", "inside", "left", {"blitz": 2.5, "3-4": 1.0}),
-    RunPlay("counter_right", "Counter droite", "inside", "right", {"blitz": 2.5, "3-4": 1.0}),
+    RunPlay("counter_left", "Left counter", "inside", "left", {"blitz": 2.5, "3-4": 1.0}),
+    RunPlay("counter_right", "Right counter", "inside", "right", {"blitz": 2.5, "3-4": 1.0}),
     RunPlay("qb_sneak", "QB sneak", "inside", "center", {}, "QB", 3, 4.0))}
 
 # formation de l'attaque : ajustement des courses selon le jeu / le gap, et de la pression sur les passes
 FORMATIONS: Dict[str, Dict] = {
-    "under_center": {"label": "Sous le centre", "run": {"inside": 1.5, "outside": 0.5, "draw": -1.5}, "pressure": 0.8, "play_action": 2.0},
+    "under_center": {"label": "Under center", "run": {"inside": 1.5, "outside": 0.5, "draw": -1.5}, "pressure": 0.8, "play_action": 2.0},
     "shotgun": {"label": "Shotgun", "run": {"inside": -1.0, "outside": 0.3, "draw": 1.5}, "pressure": -1.0, "play_action": 0.0},
     "pistol": {"label": "Pistol", "run": {"inside": 0.8, "outside": 0.8, "draw": 0.5}, "pressure": -0.5, "play_action": 1.0},
 }
@@ -83,9 +83,9 @@ class PassConcept:
 _R = lambda *r: tuple(r)  # noqa: E731
 PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     # génériques (choisis quand on ne précise que la profondeur)
-    PassConcept("short", "Passe courte", "short", _R(("WR", 1), ("TE", 0), ("RB", 0), ("WR", 0))),
-    PassConcept("intermediate", "Passe intermédiaire", "intermediate", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0))),
-    PassConcept("deep", "Passe longue", "deep", _R(("WR", 0), ("WR", 1), ("WR", 2), ("TE", 0), ("RB", 0))),
+    PassConcept("short", "Short pass", "short", _R(("WR", 1), ("TE", 0), ("RB", 0), ("WR", 0))),
+    PassConcept("intermediate", "Intermediate pass", "intermediate", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0))),
+    PassConcept("deep", "Deep pass", "deep", _R(("WR", 0), ("WR", 1), ("WR", 2), ("TE", 0), ("RB", 0))),
     # concepts nommés
     PassConcept("slant", "Slant", "short", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 4, "man": 6, "cover_2": -3, "cover_3": 1, "cover_4": 2}),
@@ -99,7 +99,7 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 3, "man": 4, "cover_2": 6, "cover_3": -4, "cover_4": -5}),
     PassConcept("verticals", "Verticals", "deep", _R(("WR", 0), ("WR", 1), ("WR", 2), ("TE", 0), ("RB", 0)),
                 {"cover_1": 1, "man": 2, "cover_2": 5, "cover_3": -3, "cover_4": -7}),
-    PassConcept("screen", "Écran", "short", _R(("RB", 0), ("WR", 2), ("WR", 1), ("TE", 0)),
+    PassConcept("screen", "Screen", "short", _R(("RB", 0), ("WR", 2), ("WR", 1), ("TE", 0)),
                 {"cover_1": 1, "man": 2, "cover_2": 2, "cover_3": 3, "cover_4": 3}, yac=3.5, air_scale=0.3, fit_blitz=6.0),
     PassConcept("hitch", "Hitch", "short", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 0, "man": -2, "cover_2": -1, "cover_3": 4, "cover_4": -1}),
@@ -152,8 +152,8 @@ class Blitz:
 
 
 BLITZES: Dict[str, Blitz] = {b.id: b for b in (
-    Blitz("none", "Aucun blitz", 0, 0.0), Blitz("lb", "Blitz de linebacker", 1, 3.0), Blitz("db", "Blitz de défensif", 1, 5.0),
-    Blitz("zone", "Zone blitz", 1, 1.5), Blitz("all_out", "Tout le monde", 2, 8.0),
+    Blitz("none", "No blitz", 0, 0.0), Blitz("lb", "Linebacker blitz", 1, 3.0), Blitz("db", "Defensive blitz", 1, 5.0),
+    Blitz("zone", "Zone blitz", 1, 1.5), Blitz("all_out", "Everyone", 2, 8.0),
 )}
 
 # ----------------------------------------------------------------------------- tags (anti-défense)

@@ -150,7 +150,7 @@ def fit_rating(attrs, role, primary, secondary, roles_held=()):
 
 # --- Motivation d'un coach et marché de l'emploi
 MOTIVATIONS = ["money", "winning", "fit", "security"]          # argent, niveau de l'équipe, philosophie proche, contrat long
-MOTIVATION_LABELS = {"money": "Argent", "winning": "Équipe gagnante", "fit": "Philosophie", "security": "Sécurité"}
+MOTIVATION_LABELS = {"money": "Money", "winning": "Winning team", "fit": "Philosophy", "security": "Safety"}
 MAIN_WEIGHT, OTHER_WEIGHT = 0.55, 0.15
 PLAYED_PRO_RATE = 0.45             # part des coachs inventés qui ont été joueurs professionnels (les retraités le sont tous)
 ROLE_SALARY = {"HC": (2.0e6, 14.0e6), "OC": (0.8e6, 5.0e6), "DC": (0.8e6, 5.0e6), "ST": (0.4e6, 1.6e6), "SCOUT": (0.4e6, 1.8e6), "PHYSIO": (0.3e6, 1.4e6)}
@@ -217,8 +217,8 @@ def reservation(rating, round_no):
 
 
 def refusal_reason(motivation):
-    return {"money": "veut un meilleur salaire", "winning": "préfère une équipe plus compétitive",
-            "fit": "ne croit pas à votre philosophie de jeu", "security": "veut un contrat plus long"}[motivation]
+    return {"money": "wants a better salary", "winning": "prefers a more competitive team",
+            "fit": "doesn't believe in your playing philosophy", "security": "wants a longer contract"}[motivation]
 
 
 def philosophy_for(scheme, side, rng):

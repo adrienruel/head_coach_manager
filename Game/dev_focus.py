@@ -10,7 +10,7 @@ import pandas as pd
 
 from Game.core import write_save
 
-FOCI = {"auto": "Auto", "physical": "Physique", "technical": "Technique", "mental": "Mental", "balanced": "Équilibré"}
+FOCI = {"auto": "Auto", "physical": "Physical", "technical": "Technique", "mental": "Mental", "balanced": "Balanced"}
 DEFAULT = "auto"
 
 
@@ -37,7 +37,7 @@ def _position_of(player_id):
 def set_many(save, player_ids, focus):
     focus = focus or DEFAULT
     if focus not in FOCI:
-        raise ValueError("Focus inconnu.")
+        raise ValueError("Unknown focus.")
     from Game import modes
     allowed = None
     if modes.mode_of(save) == "career":                                                      # coordinateur : il ne développe que son côté du ballon
@@ -46,9 +46,9 @@ def set_many(save, player_ids, focus):
     current = dict(save.get("dev_focus") or {})
     for pid in player_ids:
         if not _mine(save, pid):
-            raise ValueError("Ce joueur n'est pas dans votre effectif.")
+            raise ValueError("This player is not on your roster.")
         if allowed is not None and _position_of(pid) not in allowed:
-            raise ValueError("Mode Carrière : vous ne dirigez que le développement des joueurs de votre côté du ballon.")
+            raise ValueError("Career Mode: you only manage player development on your side of the ball.")
         if focus == DEFAULT:
             current.pop(pid, None)
         else:

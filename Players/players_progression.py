@@ -189,7 +189,7 @@ def main(focus=None):
     for count, (index, player) in enumerate(all_players.iterrows()):
         pid = player['player_id']
         if pid not in potential_by_id.index:
-            print(f"⚠️ Pas de potentiel pour {pid} ({player['name']}), progression ignorée")
+            print(f"⚠️ No potential for {pid} ({player['name']}), progression ignored")
             updated_players.append(player)
             continue
         player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'], focus=focus.get(pid, 'auto'),
@@ -211,7 +211,7 @@ def main(focus=None):
     updated_df.to_csv("Players/all_players_ratings.csv", index=False)
     all_potential.to_csv("Players/all_players_potentials.csv", index=False)
     print(updated_df.head(10))
-    print("✅ Mise à jour terminée !")
+    print("✅ Update complete!")
 
 
 def player_retirement(player_row, league_avg_grade):
@@ -286,8 +286,8 @@ def retire_players():
     if os.path.exists("Rosters/contracts.csv"):                 # leur contrat disparaît aussi (sinon il pèserait pour toujours sur le plafond)
         contracts = pd.read_csv("Rosters/contracts.csv")
         contracts[~contracts['Player'].isin(gone_ids)].to_csv("Rosters/contracts.csv", index=False)
-    print(f"✅ {len(retirees)} joueurs à la retraite : {', '.join(retirees['name'])}")
-    print(f"📦 {len(archived)} joueurs archivés (sans contrat depuis {YEARS_UNSIGNED_LIMIT} saisons)")
+    print(f"✅ {len(retirees)} retired players: {', '.join(retirees['name'])}")
+    print(f"📦 {len(archived)} archived players (without contract since {YEARS_UNSIGNED_LIMIT} seasons)")
 
 
 if __name__ == "__main__":

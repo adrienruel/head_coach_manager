@@ -20,9 +20,9 @@ TECH = {"QB": ["accuracy", "arm_talent", "awareness", "vision"], "RB": ["carryin
         "K": ["kick_accuracy", "kick_power"], "P": ["kick_accuracy", "kick_power"]}
 STRENGTH_COLS = ["strength", "run_block_strength", "pass_block_strenght", "pass_rush_strength", "trucking"]
 READ_SD = {"bowl": 7.0, "pro_day": 6.0, "workout": 3.5, "interview": 8.0, "medical": 9.0}
-GRADES = [(85, "Élite"), (75, "Très bon"), (65, "Bon"), (55, "Moyen"), (0, "Limité")]
-BUCKETS = [(76, "Élevé"), (58, "Correct"), (0, "Faible")]
-CLUTCH_BUCKETS = [(60, "Élevé"), (42, "Correct"), (0, "Faible")]
+GRADES = [(85, "Elite"), (75, "Very good"), (65, "Good"), (55, "Medium"), (0, "Limited")]
+BUCKETS = [(76, "High"), (58, "Correct"), (0, "Weak")]
+CLUTCH_BUCKETS = [(60, "High"), (42, "Correct"), (0, "Weak")]
 WEIGHT = {"QB": 220, "RB": 215, "WR": 200, "TE": 250, "OL": 315, "DL": 285, "LB": 240, "CB": 192, "S": 205, "K": 195, "P": 200}
 
 
@@ -85,7 +85,7 @@ def interview(row, team, year):
 def medical(row, team, year):
     """Bilan médical du Combine : 'RAS' / 'À surveiller' / 'Drapeau rouge' d'après la durabilité (floue)."""
     v = _num(row, "durability", 70.0) + READ_SD["medical"] * _z("med", team, year, row["player_id"])
-    return "RAS" if v >= 62 else ("À surveiller" if v >= 48 else "Drapeau rouge")
+    return "RAS" if v >= 62 else ("Monitor" if v >= 48 else "Red flag")
 
 
 def prospect_row(player_id):

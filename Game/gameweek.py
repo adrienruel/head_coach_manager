@@ -120,22 +120,22 @@ def _suggestions(report):
     d, o = report.get("defense"), report["offense"]
     if d:
         if d["man_pct"] >= 45:
-            out.append({"focus": "beat_man", "side": "offense", "reason": f"Ils jouent {d['man_pct']:.0f} % de man."})
+            out.append({"focus": "beat_man", "side": "offense", "reason": f"They play {d['man_pct']:.0f} % of man."})
         elif d["zone_pct"] >= 62:
-            out.append({"focus": "beat_zone", "side": "offense", "reason": f"Ils jouent {d['zone_pct']:.0f} % de zone."})
+            out.append({"focus": "beat_zone", "side": "offense", "reason": f"They play {d['zone_pct']:.0f} % of zone."})
         if d["blitz_pct"] >= 33:
-            out.append({"focus": "protection", "side": "offense", "reason": f"Blitz {d['blitz_pct']:.0f} % du temps."})
+            out.append({"focus": "protection", "side": "offense", "reason": f"Blitz {d['blitz_pct']:.0f} % of time."})
         if d["ypc_allowed"] >= 4.6:
-            out.append({"focus": "run_inside", "side": "offense", "reason": f"Ils concèdent {d['ypc_allowed']:.1f} yds par course."})
+            out.append({"focus": "run_inside", "side": "offense", "reason": f"They give up {d['ypc_allowed']:.1f} Yards per rush."})
     if o["pass_pct"] >= 62:
-        out.append({"focus": "cover_short", "side": "defense", "reason": f"Ils passent {o['pass_pct']:.0f} % du temps."})
+        out.append({"focus": "cover_short", "side": "defense", "reason": f"They pass {o['pass_pct']:.0f} % of time."})
     elif o["run_pct"] >= 47:
-        out.append({"focus": "stop_inside", "side": "defense", "reason": f"Ils courent {o['run_pct']:.0f} % du temps."})
+        out.append({"focus": "stop_inside", "side": "defense", "reason": f"They run {o['run_pct']:.0f} % of time."})
     if o["sack_pct"] >= 8:
-        out.append({"focus": "pass_rush", "side": "defense", "reason": f"Leur protection concède {o['sack_pct']:.1f} % de sacks."})
+        out.append({"focus": "pass_rush", "side": "defense", "reason": f"Their protection gives up {o['sack_pct']:.1f} % of sacks."})
     deep = next((x for x in o["pass_depth"] if x["name"] == "deep"), None)
     if deep and deep["share"] >= 20:
-        out.append({"focus": "cover_deep", "side": "defense", "reason": f"{deep['share']:.0f} % de leurs passes sont longues."})
+        out.append({"focus": "cover_deep", "side": "defense", "reason": f"{deep['share']:.0f} % of their passes are long."})
     return out
 
 
@@ -148,7 +148,7 @@ def selected_focus(save, game):
 def meeting(save):
     """Tout ce que le coaches meeting affiche : dernier match, adversaire, rapport de scouting, focus et leur efficacité."""
     if save.get("phase") != "season":
-        return {"available": False, "reason": "Le coaches meeting a lieu pendant la saison."}
+        return {"available": False, "reason": "The coaches meeting takes place during the season."}
     game = upcoming_game(save)
     review = _last_game_review(save)
     playoffs = bool(save.get("regular_done"))
@@ -207,7 +207,7 @@ def _compact(side):
 def set_focus(save, offense, defense):
     game = upcoming_game(save)
     if not game:
-        raise ValueError("Pas de match cette semaine.")
+        raise ValueError("No games this week.")
     if not (modes.can_plan(save, "offense") and modes.can_plan(save, "defense")):         # mode Carrière : l'IA prépare le côté que vous ne dirigez pas
         auto = gameplan.ai_plan(roster.load_team(save["team"]), scouting_api.scouting_report(save, game["opponent"]))
         offense = offense if modes.can_plan(save, "offense") else list(auto.offense)

@@ -10,14 +10,14 @@ from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS as RUN_PLAYBOOK  # 
 
 RUN_PLAYS = set(RUN_PLAYBOOK)
 DEPTH_OF = {k: v.depth for k, v in PASS_CONCEPTS.items()}
-RUN_LABEL = {"inside_left": "Inside gauche", "inside_center": "Inside centre", "inside_right": "Inside droite", "outside_left": "Outside gauche",
-             "outside_right": "Outside droite", "draw": "Draw", "counter_left": "Counter gauche", "counter_right": "Counter droite", "qb_sneak": "QB sneak"}
+RUN_LABEL = {"inside_left": "Inside left", "inside_center": "Inside center", "inside_right": "Inside right", "outside_left": "Left outside",
+             "outside_right": "Right outside", "draw": "Draw", "counter_left": "Left counter", "counter_right": "Right counter", "qb_sneak": "QB sneak"}
 COVERAGE_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
 
 
 def bucket(down: int, distance: int) -> str:
-    d = "court (1-3)" if distance <= 3 else "moyen (4-7)" if distance <= 7 else "long (8+)"
-    return f"{down}e & {d}" if down > 1 else "1er essai"
+    d = "short (1-3)" if distance <= 3 else "medium (4-7)" if distance <= 7 else "long (8+)"
+    return f"{down}e & {d}" if down > 1 else "1st down"
 
 
 def _pct(n, total) -> float:
@@ -58,7 +58,7 @@ def _offense(team, plays: List[Dict], games) -> Dict:
     for e in plays:
         s = e["situation"]
         by_bucket[bucket(s["down"], s["distance"])][0 if e["type"] in PASS_TYPES else 1] += 1
-    order = ["1er essai", "2e & court (1-3)", "2e & moyen (4-7)", "2e & long (8+)", "3e & court (1-3)", "3e & moyen (4-7)", "3e & long (8+)"]
+    order = ["1st down", "2nd & short (1-3)", "2nd & medium (4-7)", "2nd & long (8+)", "3rd & short (1-3)", "3rd & medium (4-7)", "3rd & long (8+)"]
     situations = [{"situation": k, "plays": sum(by_bucket[k]), "pass_pct": _pct(by_bucket[k][0], sum(by_bucket[k]))} for k in order if sum(by_bucket[k])]
     pers = defaultdict(lambda: {"n": 0, "yds": 0, "pass": 0})
     for e in plays:
@@ -229,28 +229,28 @@ def _keys(rep) -> List[str]:
     o, d = rep["offense"], rep["defense"]
     team = rep["team"]
     if o["plays"] >= 30:
-        keys.append(f"{team} passe {o['pass_pct']:.0f} % du temps ({o['yds_per_att']:.1f} yds/passe, {o['ypc']:.1f} yds/course).")
-        third_long = next((s for s in o["by_situation"] if s["situation"] == "3e & long (8+)"), None)
+        keys.append(f"{team} passe {o['pass_pct']:.0f} % of time ({o['yds_per_att']:.1f} yds/pass, {o['ypc']:.1f} yds/run).")
+        third_long = next((s for s in o["by_situation"] if s["situation"] == "3rd & long (8+)"), None)
         if third_long and third_long["plays"] >= 6:
-            keys.append(f"À la 3e & long, passe dans {third_long['pass_pct']:.0f} % des cas.")
+            keys.append(f"On 3rd & long, pass to {third_long['pass_pct']:.0f} % of times.")
         short = [s for s in o["by_situation"] if "court" in s["situation"] and s["plays"] >= 5]
         if short:
             avg = sum(s["pass_pct"] * s["plays"] for s in short) / sum(s["plays"] for s in short)
-            keys.append(f"Situations courtes : {100 - avg:.0f} % de courses.")
+            keys.append(f"Short situations: {100 - avg:.0f} % rushing.")
         if o["personnel"]:
             top = o["personnel"][0]
-            keys.append(f"Personnel le plus utilisé : {top['personnel']} ({top['share']:.0f} %, {top['pass_pct']:.0f} % de passes).")
+            keys.append(f"Most used staff: {top['personnel']} ({top['share']:.0f} %, {top['pass_pct']:.0f} % passing).")
         if o["pass_depth"]:
             deep = next((x for x in o["pass_depth"] if x["name"] == "deep"), None)
             if deep and deep["share"] >= 18:
-                keys.append(f"Joue en profondeur ({deep['share']:.0f} % des passes).")
+                keys.append(f"Play deep ({deep['share']:.0f} % of passes).")
         if o["sack_pct"] >= 8:
-            keys.append(f"Protection fragile : {o['sack_pct']:.1f} % de sacks.")
+            keys.append(f"Fragile protection: {o['sack_pct']:.1f} % of sacks.")
     if d and d["plays"] >= 30 and d["coverages"]:
         top = d["coverages"][0]
-        keys.append(f"Couverture favorite : {top['name']} ({top['share']:.0f} %) ; {d['man_pct']:.0f} % de man, {d['zone_pct']:.0f} % de zone.")
-        keys.append(f"Blitz {d['blitz_pct']:.0f} % du temps ({d['blitz_third_pct']:.0f} % à la 3e).")
+        keys.append(f"Favorite coverage: {top['name']} ({top['share']:.0f} %) ; {d['man_pct']:.0f} % of man, {d['zone_pct']:.0f} % of zone.")
+        keys.append(f"Blitz {d['blitz_pct']:.0f} % of time ({d['blitz_third_pct']:.0f} % on 3rd down).")
         weak = max((c for c in d["coverages"] if c["share"] >= 8), key=lambda c: c["yds_per_att_allowed"], default=None)
         if weak:
-            keys.append(f"Plus vulnérable en {weak['name']} ({weak['yds_per_att_allowed']:.1f} yds/passe concédés).")
+            keys.append(f"Most vulnerable at {weak['name']} ({weak['yds_per_att_allowed']:.1f} yds/pass yards allowed).")
     return keys

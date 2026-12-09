@@ -91,7 +91,7 @@ class Knowledge(unittest.TestCase):
 
     def test_a_past_suspension_makes_the_level_public_but_a_fine_does_not(self):
         pid = next(f"PLY{i}" for i in range(500) if conduct.character_level(f"PLY{i}") == 2)
-        pd.DataFrame([{"year": 2026, "week": 3, "player_id": pid, "name": "X", "team": "A", "level": 2, "incident": "Amende", "games": 0, "fine": 1}]).to_csv(conduct.LOG_PATH, index=False)
+        pd.DataFrame([{"year": 2026, "week": 3, "player_id": pid, "name": "X", "team": "A", "level": 2, "incident": "Fine", "games": 0, "fine": 1}]).to_csv(conduct.LOG_PATH, index=False)
         self.assertIsNone(conduct.known_character(pid))
         pd.DataFrame([{"year": 2026, "week": 4, "player_id": pid, "name": "X", "team": "A", "level": 2, "incident": "DUI", "games": 2, "fine": 1}]).to_csv(conduct.LOG_PATH, index=False)
         self.assertEqual(conduct.known_character(pid), {"level": 2, "source": "suspension"})
@@ -104,9 +104,9 @@ class Knowledge(unittest.TestCase):
         for week in range(1, 18):
             conduct.week_update(save, week, players, rng)
         self.assertTrue(len(conduct.load_known()))                             # des alertes aléatoires ont eu lieu
-        self.assertTrue(any("vous alerte" in n["text"] for n in save["notices"]))
+        self.assertTrue(any("alerts you" in n["text"] for n in save["notices"]))
         for n in save["notices"]:
-            if "vous alerte" not in n["text"] and "public" not in n["text"]:
+            if "alerts you" not in n["text"] and "public" not in n["text"]:
                 self.assertNotIn("Major", n["text"])
 
 
@@ -187,7 +187,7 @@ class TeamView(unittest.TestCase):
 
     def test_a_public_incident_is_seen_by_everyone_and_the_stance_scales_it(self):
         pid = next(f"PLY{i}" for i in range(500) if conduct.character_level(f"PLY{i}") == 3)
-        pd.DataFrame([{"year": 2026, "week": 2, "player_id": pid, "name": "X", "team": "A", "level": 3, "incident": "Arrestation", "games": 6,
+        pd.DataFrame([{"year": 2026, "week": 2, "player_id": pid, "name": "X", "team": "A", "level": 3, "incident": "Arrest", "games": 6,
                        "fine": 1, "cut": 0}]).to_csv(conduct.LOG_PATH, index=False)
         view = conduct.CharacterView(2026, ["A", "B", "C"])
         view.stance = {"A": "Trouble_Averse", "B": "Neutral", "C": "Troublemaker_Risk_Taker"}

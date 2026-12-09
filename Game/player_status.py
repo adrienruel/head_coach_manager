@@ -252,9 +252,9 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
 def extension_decision(ask, offer, refuses):
     """Un joueur accepte une prolongation s'il reçoit au moins 98 % de son prix ; un refus se force à 130 %."""
     if refuses and offer < ask * PERSUASION_PREMIUM:
-        return False, "refuse de prolonger avec cette équipe cette saison (il faudrait une offre bien supérieure à son prix)"
+        return False, "Refuses to re-sign with this team this season (would require an offer much higher than his price)"
     if offer < ask * 0.98:
-        return False, "offre insuffisante"
+        return False, "insufficient offer"
     return True, ""
 
 

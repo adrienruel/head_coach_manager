@@ -93,7 +93,7 @@ def migrate_league(progress=lambda m: None):
     wbp = _weights_by_position(pd.read_csv("Players/Players_weights.csv", sep=";"))
     changed = False
     if not is_wide(signed):
-        progress("Notes : étalement de la ligue (plus de variance)...")
+        progress("Notes: league balancing (more variance)...")
         cols = attribute_columns(ratings, attributes)
         pots = pd.read_csv("Players/all_players_potentials.csv")
         ratings, pots = stretch(ratings, cols, wbp, compute_grades, to_new, pots)

@@ -41,14 +41,14 @@ def advice(save):
             saving = max(0.0, salary - dead) / 1e6
             surplus = len(g) > int(lim["maximum"]) and rank >= int(lim["maximum"])
             priority = -keep + SAVING_WEIGHT * saving + (SURPLUS_BONUS if surplus else 0.0)
-            reasons = [f"{pos} n°{rank + 1} sur {len(g)} (titulaires : {int(lim['for_ratings'])})"]
+            reasons = [f"{pos} #{rank + 1} of {len(g)} (starters: {int(lim['for_ratings'])})"]
             if surplus:
-                reasons.append(f"au-delà du maximum du poste ({int(lim['maximum'])})")
+                reasons.append(f"beyond the position maximum ({int(lim['maximum'])})")
             if hurt >= LONG_INJURY_WEEKS:
-                reasons.append(f"blessé encore {hurt} semaines")
+                reasons.append(f"still injured {hurt} semaines")
             if age >= OLD_FROM:
                 reasons.append(f"{age} ans")
-            reasons.append(f"économie {saving:.1f} M$" + (f" (masse morte {dead / 1e6:.1f} M$)" if dead else ""))
+            reasons.append(f"economy {saving:.1f} M$" + (f" (dead cap {dead / 1e6:.1f} M$)" if dead else ""))
             suggestions.append({"player_id": r["player_id"], "name": r["name"], "position": pos, "age": age, "grade": float(r["value"]),
                                 "potential": r["potential"], "salary": salary, "dead_if_cut": dead, "priority": round(priority, 2), "reasons": reasons})
     suggestions.sort(key=lambda s: -s["priority"])

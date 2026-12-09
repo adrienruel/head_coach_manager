@@ -58,7 +58,7 @@ def convert(save, progress=print):
     import Draft.draftboard as draftboard
     import Teams.team_needs_generate as team_needs_generate
     year = int(save["year"])
-    progress("Draft initiale : les effectifs sont vidés...")
+    progress("Initial draft: rosters are emptied...")
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     potentials = pd.read_csv("Players/all_players_potentials.csv")
     ratings.drop_duplicates("player_id").to_csv("Draft/all_prospects_ratings.csv", index=False)
@@ -76,7 +76,7 @@ def convert(save, progress=print):
     order.to_csv("Draft/draft_order.csv", index=False)
     capital = build_capital(order, pd.read_csv("Rosters/draft_capital.csv"), year, teams)
     capital.to_csv("Rosters/draft_capital.csv", index=False)
-    progress("Draft initiale : besoins et tableaux de draft des équipes...")
+    progress("Initial draft: team needs and draft boards...")
     import Rosters.rosters_functions as rf
     rf.create_full_table()
     team_needs_generate.main()

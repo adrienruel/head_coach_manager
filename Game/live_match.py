@@ -14,7 +14,7 @@ from FootballEngine.game import Game
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 from Game import gameweek, modes
 
-CURRENT: Optional["LiveMatch"] = None
+CURRENT: Optional["LiveGame"] = None
 WAIT_SECONDS = 20
 
 
@@ -154,7 +154,7 @@ class LiveMatch:
                 return self.state()
             if payload.get("action") in ("script", "sheet"):          # bouton : appeler à la main (script) / revenir à la feuille
                 if payload["action"] == "sheet" and not self.sheet:
-                    raise ValueError("Aucune play calling sheet : préparez-la au coaches meeting.")
+                    raise ValueError("No play calling sheet: prepare it at the coaches meeting.")
                 self.script = payload["action"] == "script"
                 return self.state()
             if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
@@ -166,9 +166,9 @@ class LiveMatch:
                 self.cond.wait_for(lambda: self.finished, timeout=WAIT_SECONDS)
                 return self.state()
             if not self.pending:
-                raise ValueError("Aucune décision en attente.")
+                raise ValueError("No decisions pending.")
             if payload.get("id") not in (None, self.pending["id"]):
-                raise ValueError("Cette décision n'est plus d'actualité.")
+                raise ValueError("This decision is no longer current.")
             answer = {"auto": True} if payload.get("action") == "auto" else self._validate(self.pending["kind"], payload)
             previous = self.pending["id"]
             self.answer = answer
@@ -199,15 +199,15 @@ class LiveMatch:
             return call
         if kind == "fourth":
             if payload.get("choice") not in ("go", "fg", "punt"):
-                raise ValueError("Choix invalide.")
+                raise ValueError("Invalid selection.")
             return {"choice": payload["choice"]}
         if kind == "halftime":
             if payload.get("choice") not in ("calm", "motivate", "harsh"):
-                raise ValueError("Discours inconnu.")
+                raise ValueError("Unknown speech.")
             return {"choice": payload["choice"]}
         if kind in ("timeout", "onside"):
             return {"choice": bool(payload.get("choice"))}
-        raise ValueError("Décision inconnue.")
+        raise ValueError("Unknown decision.")
 
     def _event_view(self, e):
         if e.play_id not in self._texts:
@@ -281,8 +281,8 @@ def options():
             "formations": [{"id": k, "label": v["label"]} for k, v in FORMATIONS.items()],
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
             "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
-            "blitz": [{"id": "none", "label": "Aucun"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
-                      {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Tout le monde"}],
+            "blitz": [{"id": "none", "label": "None"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
+                      {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Everyone"}],
             "def_tags": {"first": ["run", "pass"], "second": {"run": ["inside", "outside"], "pass": ["short", "intermediate", "deep"]}}}
 
 
@@ -290,20 +290,20 @@ def options():
 def start(save):
     global CURRENT
     if save.get("phase") != "season":
-        raise ValueError("Pas de match à jouer.")
+        raise ValueError("No game to play.")
     from Game import oc_career
     if not modes.controls_coach(save) and not (modes.mode_of(save) == "career" and oc_career.can_play_live(save)):
-        raise ValueError("Mode GM : le coach IA dirige vos matchs.")
+        raise ValueError("GM Mode: the AI coach directs your games.")
     game = gameweek.upcoming_game(save)
     if not game:
-        raise ValueError("Pas de match à jouer : semaine de repos, ou votre équipe n'est pas / plus en playoffs.")
+        raise ValueError("No game to play: bye week, or your team is not / no longer in the playoffs.")
     if CURRENT is not None and CURRENT.game_id == game["game_id"]:
         return CURRENT.state()
     if CURRENT is not None and not CURRENT.finished:
-        raise ValueError("Un autre match en direct est en cours.")
+        raise ValueError("Another live game is in progress.")
     import os
     if os.path.exists(f"Games/{save['year']}/GameLogs/{game['game_id']}_live.flag"):
-        raise ValueError("Ce match a déjà été joué en direct.")
+        raise ValueError("This game has already been played live.")
     from Game import season
     season._write_game_roster()                       # les blessés ne jouent pas
     roster.clear_cache()
@@ -320,7 +320,7 @@ def state(save=None):
 
 def decide(save, payload):
     if CURRENT is None:
-        raise ValueError("Aucun match en direct.")
+        raise ValueError("No live games.")
     if payload.get("action") in ("presnap_on", "presnap_off"):          # préférence gardée pour les matchs suivants
         from Game import engine as game_engine
         sv = game_engine.load_save()
@@ -337,7 +337,7 @@ def replay(save=None, game_id=None):
         data = adapter.load_replay(save["year"], game_id)
         if data is not None:
             return data
-    raise ValueError("Pas de replay 2D pour ce match (simulé sans le moteur 2D).")
+    raise ValueError("No 2D replay for this game (simulated without the 2D engine).")
 
 
 def close(save):
@@ -353,4 +353,4 @@ def close(save):
 def guard():
     """À appeler avant toute simulation de semaine : un match en direct non terminé serait joué deux fois."""
     if CURRENT is not None and not CURRENT.finished:
-        raise ValueError("Un match en direct est en cours : terminez-le ou abandonnez-le (le staff IA le finit) avant de simuler.")
+        raise ValueError("A live game is in progress: finish it or abandon it (the AI staff finishes) before simulating.")

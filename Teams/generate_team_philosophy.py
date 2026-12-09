@@ -5,7 +5,7 @@ future = ['Value_Future','Neutral','Value_Now']
 tendency = ['Heavy_Trader','Neutral','Light_Trader']
 direction = ['Trade_Up','Neutral','Trade_Down']
 needy = ['Need', 'Neutral','Value']
-potential = ['Actual','Neutral','Potential']
+potential = ['News','Neutral','Potential']
 
 teams = pandas.read_csv("Teams/team_info.csv", sep = ";")
 teams = list(teams.Team)

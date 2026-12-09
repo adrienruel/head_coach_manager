@@ -140,7 +140,7 @@ def build_base(export_dir, label=None, start_year=None, reset_picks=False):
         if reset_picks:                                     # par défaut les picks restent ceux de la simulation (les équipes qui ont échangé gardent leur avantage)
             reset_draft_capital(stage)
         archive_old_presets()
-        label = label or f"Ligue de départ (après la saison {last}, {info.get('seasons', '?')} ans simulés)"
+        label = label or f"Starting league (after the season {last}, {info.get('seasons', '?')} years simulated)"
         meta = presets.snapshot(presets.BASE, label, {"phase": "setup", "year": last + 1}, kind="template", data_root=stage)
         games_src = os.path.join(stage, "Games")
         if os.path.isdir(games_src):                                       # classement et résultats de la dernière saison : nécessaires à l'intersaison
@@ -206,7 +206,7 @@ def build_scenarios(ids=None, progress=print):
         from Game import lifecycle
         all_eligible = {}
         for week in sorted({sc.stage_of(k) for k in wanted}):
-            progress(f"Étape « {'intersaison' if not week else 'semaine ' + str(week)} »...")
+            progress(f"Step « {'intersaison' if not week else 'semaine ' + str(week)} »...")
             all_eligible.update(lifecycle.build_stage(week, progress))
             if week:
                 dest = os.path.join(root, "Game", "presets", sc.stage_preset(week))
@@ -216,7 +216,7 @@ def build_scenarios(ids=None, progress=print):
         os.chdir(root)
         sc.save_eligible({k: v for k, v in all_eligible.items() if k in wanted})
         for k in wanted:
-            progress(f"  {k} : {len(all_eligible.get(k, []))} équipes éligibles ({', '.join(all_eligible.get(k, [])[:6])}...)")
+            progress(f"  {k} : {len(all_eligible.get(k, []))} Eligible teams ({', '.join(all_eligible.get(k, [])[:6])}...)")
     finally:
         os.chdir(root)
         shutil.rmtree(tmp, ignore_errors=True)
@@ -233,10 +233,10 @@ if __name__ == "__main__":
     export = args[0] if args else os.path.join(root, "Game", "reports", "etat_exporte")
     start = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--start-year=")), None)        # ex. --start-year=2026
     meta = build_base(export, start_year=start, reset_picks="--reset-picks" in sys.argv)
-    print(f"Preset de base créé : {meta['label']} (année {meta['year']})")
+    print(f"Base preset created: {meta['label']} (year {meta['year']})")
     if "--no-ready" not in sys.argv:
         build_ready()
-        print("Intersaison prête recalculée.")
+        print("Offseason salary cap recalculated.")
         if "--no-scenarios" not in sys.argv:
             build_scenarios()
-            print("Scénarios préparés.")
+            print("Prepared scenarios.")

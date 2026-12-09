@@ -83,7 +83,7 @@ class ShiftYears(InTemp):
         write("export/Coaches/team_coaches.csv", "Team,Coach,Position,contract,salary\nA,C1,HC,3,5000000\n")
         meta = make_base.build_base("export", start_year=2026)
         self.assertEqual(meta["year"], 2026)
-        self.assertTrue(meta["label"].startswith("Ligue de départ (après la saison 2025"))
+        self.assertTrue(meta["label"].startswith("Starting league (after the season 2025"))
         self.assertEqual(sorted(os.listdir("Game/presets/base/games")), ["2024", "2025"])
         presets.restore("base")
         factor = economy.inflation(2026) / economy.inflation(2043)

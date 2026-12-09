@@ -28,19 +28,19 @@ from Game.core import load_status, write_status
 
 QB_OUT_AFTER_WEEK = 3
 SCENARIOS = {
-    "standard": {"label": "Partie libre", "detail": "Aucune contrainte particulière."},
-    "rebuild": {"label": "Reconstruction", "detail": "Votre équipe est en ruine (titulaires affaiblis). Le propriétaire est patient : "
-                                                      "objectif, une qualification en playoffs en 3 saisons.", "seasons": 3},
-    "qb_out": {"label": "Quarterback blessé", "detail": "La saison est lancée : 3 semaines jouées, et votre QB star se blesse pour "
-                                                        "le reste de l'année, avec un remplaçant très faible. Objectif : aller quand même en playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK},
-    "three_peat": {"label": "Three-peat", "detail": "Vous héritez d'un effectif de champion, avec un propriétaire exigeant. "
-                                                   "Objectif : 3 titres de suite.", "seasons": 3},
-    "cap_hell": {"label": "Cap Hell", "detail": "Une équipe moyenne dont la masse salariale est étranglée par de mauvais contrats. Objectif : "
-                                                "retrouver au moins 8 % du plafond de marge ET aller en playoffs en 3 saisons.", "seasons": 3},
-    "playoff_race": {"label": "Course aux playoffs", "detail": "Mi-saison : 8 matchs sont joués, votre équipe du milieu de tableau doit "
-                                                              "décrocher une place en playoffs. La deadline des échanges approche.", "seasons": 1, "start_week": 8},
-    "young_qb": {"label": "Jeune QB", "detail": "Une équipe faible, mais un QB de 22 ans à très fort potentiel sur un petit contrat de 4 ans. "
-                                                "Objectif : aller en playoffs en 3 saisons en gardant ce QB.", "seasons": 3},
+    "standard": {"label": "Free agency", "detail": "No particular constraints."},
+    "rebuild": {"label": "Rebuild", "detail": "Your team is in ruins (weak starters). The owner is patient: "
+                                                      "Goal: A playoff qualification within 3 seasons.", "seasons": 3},
+    "qb_out": {"label": "Quarterback injured", "detail": "The season has started: 3 weeks played, and your star QB gets injured for "
+                                                        "the rest of the year, with a very weak backup. Goal: still make the playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK},
+    "three_peat": {"label": "Three-peat", "detail": "You inherit a championship roster, with a demanding owner. "
+                                                   "Goal: 3 consecutive titles.", "seasons": 3},
+    "cap_hell": {"label": "Cap Hell", "detail": "An average team whose payroll is strangled by bad contracts. Goal: "
+                                                "Achieve at least 8% of the salary cap space AND make the playoffs in 3 seasons.", "seasons": 3},
+    "playoff_race": {"label": "Playoff race", "detail": "Mid-season: 8 games are played, your middle-of-the-pack team must "
+                                                              "snag a playoff spot. The trade deadline is approaching.", "seasons": 1, "start_week": 8},
+    "young_qb": {"label": "Young QB", "detail": "A weak team, but a 22-year-old QB with very high potential on a small 4-year contract. "
+                                                "Goal: make the playoffs in 3 seasons while keeping this QB.", "seasons": 3},
 }
 CAP_SPACE_GOAL = 0.08
 BAD_CONTRACTS = 10
@@ -277,7 +277,7 @@ def apply(save, scenario, progress=lambda m: None):
         save["scenario"] = {"id": "standard"}
         return save
     if scenario not in SCENARIOS:
-        raise ValueError(f"Scénario inconnu : {scenario}")
+        raise ValueError(f"Unknown scenario: {scenario}")
     save["scenario"] = {"id": scenario, "seasons_left": SCENARIOS[scenario]["seasons"], "titles": 0, "playoffs": 0, "done": None}
     save["patience"] = START_PATIENCE[scenario]
     from Players.players_progression import _weights_by_position, compute_grades
@@ -300,7 +300,7 @@ def apply(save, scenario, progress=lambda m: None):
         top = mine.sort_values("grade", ascending=False).head(AFFECTED)["player_id"]
         ratings = shift_players(ratings, set(top), RUIN_SHIFT if scenario == "rebuild" else BOOST_SHIFT, attributes, compute_grades, wbp)
     ratings.to_csv("Players/all_players_ratings.csv", index=False)
-    progress("Scénario : mise à jour des évaluations...")
+    progress("Scenario: updating evaluations...")
     import Teams.team_needs_generate as team_needs_generate
     import Teams.team_players_eval as team_players_eval
     team_players_eval.main()
@@ -320,7 +320,7 @@ def after_season(save, entry):
     if not sc or sc.get("id") in (None, "standard") or sc.get("done") is not None:
         return sc
     stage = entry["stage"]
-    made = stage != "Non qualifié"
+    made = stage != "Did not qualify"
     sc["playoffs"] += int(made)
     sc["titles"] = sc["titles"] + 1 if stage == "Champion" else (sc["titles"] if sc["id"] != "three_peat" else 0)
     sc["seasons_left"] -= 1
@@ -378,7 +378,7 @@ def injure_star_qb(save):
     status.loc[mask, "injured_weeks"] = PS.SEASON_ENDING_WEEKS
     status.loc[mask, "injury_total"] = PS.SEASON_ENDING_WEEKS
     write_status(status)
-    sc["event"] = f"{qb['name']} (QB) est blessé pour le reste de la saison."
+    sc["event"] = f"{qb['name']} (QB) is injured for the rest of the season."
 
 
 def _qb_out_hook(save, week):

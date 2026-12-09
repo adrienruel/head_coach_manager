@@ -38,7 +38,7 @@ COLUMNS = ["Team", "chemistry", "lead", "results", "morale", "coaches", "leaders
 
 
 def label(value, cuts=(80, 62, 42)):
-    return "Exceptionnel" if value >= cuts[0] else "Élevé" if value >= cuts[1] else "Moyen" if value >= cuts[2] else "Faible"
+    return "Exceptional" if value >= cuts[0] else "High" if value >= cuts[1] else "Medium" if value >= cuts[2] else "Weak"
 
 
 LEAD_CUTS = (90, 74, 54)           # le leadership monte avec l'expérience : seuils plus hauts
@@ -132,11 +132,11 @@ def _morale_contracts(save, week, frame, morale, status):
         if not refuses and m < MUTINY_BELOW and rng.random() < MUTINY_CHANCE:
             status.loc[pid, "refuses_extension"] = True
             if last_year.loc[pid, "team_name"] == save.get("team"):
-                news.append(f"Vestiaire : {last_year.loc[pid, 'name']} est aigri et ne veut plus prolonger.")
+                news.append(f"Locker room: {last_year.loc[pid, 'name']} is upset and does not want to re-sign.")
         elif refuses and m > CONTENT_ABOVE and rng.random() < CONTENT_CHANCE:
             status.loc[pid, "refuses_extension"] = False
             if last_year.loc[pid, "team_name"] == save.get("team"):
-                news.append(f"Vestiaire : {last_year.loc[pid, 'name']} se sent bien dans l'équipe et accepte de discuter d'une prolongation.")
+                news.append(f"Locker room: {last_year.loc[pid, 'name']} feels good about the team and agrees to discuss an extension.")
     return news
 
 
@@ -202,7 +202,7 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
             t = frame.set_index("player_id").loc[pid, "team_name"]
             key_hit[t] = key_hit.get(t, 0) + 1
             if t == save.get("team"):
-                news.append(f"Vestiaire : la blessure de {names[pid]} ({inj['weeks']} sem.) pèse sur le moral de l'équipe.")
+                news.append(f"Locker room: the injury of {names[pid]} ({inj['weeks']} week(s) weighs on team morale.")
     # troublemakers (niveau réel) et capitaines par équipe
     trouble, caps, lead = {}, {}, {}
     for t in teams:
@@ -286,7 +286,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
         for x in (a, b):
             morale[x] = max(5.0, morale[x] - hit * float(sens.get(x, 1.0)))
         if t == me:
-            news.append(f"Vestiaire : {fi.loc[a, 'name']} et {fi.loc[b, 'name']} se sont accrochés" + (" — un capitaine a calmé le jeu." if calmed else " : l'ambiance en souffre."))
+            news.append(f"Locker room: {fi.loc[a, 'name']} et {fi.loc[b, 'name']} held on" + (" — a captain calmed the game." if calmed else " : the atmosphere is suffering."))
     # temps de jeu : part des actions jouées par rapport à ce qu'attend un joueur de ce niveau (titulaire ou remplaçant)
     reqs = [r for r in (save.get("requests") or []) if r["player_id"] in fi.index]
     promises = dict(save.get("promises") or {})
@@ -308,7 +308,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
             morale[pid] = max(5.0, morale[pid] - FRUSTRATION * deficit * float(sens.get(pid, 1.0)))
         if r["team_name"] == me and deficit > 0.3 and morale[pid] < REQUEST_BELOW and pid not in promises and cooldown.get(pid, -99) <= week                 and not any(q["player_id"] == pid for q in reqs):
             reqs.append({"player_id": pid, "name": r["name"], "position": r["position"], "week": int(week), "share": round(share * 100)})
-            news.append(f"Vestiaire : {r['name']} ({r['position']}) réclame plus de temps de jeu ({round(share * 100)} % des actions).")
+            news.append(f"Locker room: {r['name']} ({r['position']}) requests more playing time ({round(share * 100)} % of plays).")
     # promesses : tenues si le joueur a vraiment joué ce qu'il attendait, rompues à l'échéance sinon
     for pid, due in list(promises.items()):
         if pid not in fi.index or fi.loc[pid, "team_name"] != me:
@@ -316,11 +316,11 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
             continue
         if pid in snaps and snaps[pid] >= 0.8 * EXPECTED_SHARE.get(fi.loc[pid, "position"], 0.55):
             morale[pid] = min(98.0, morale[pid] + KEPT_BONUS)
-            news.append(f"Vestiaire : {fi.loc[pid, 'name']} a obtenu le temps de jeu promis.")
+            news.append(f"Locker room: {fi.loc[pid, 'name']} received promised playing time.")
             promises.pop(pid)
         elif week >= due:
             morale[pid] = max(5.0, morale[pid] - BROKEN_PENALTY)
-            news.append(f"Vestiaire : {fi.loc[pid, 'name']} est furieux, la promesse de temps de jeu n'a pas été tenue.")
+            news.append(f"Locker room: {fi.loc[pid, 'name']} is furious, the promise of playing time was not kept.")
             promises.pop(pid)
             cooldown[pid] = week + REQUEST_COOLDOWN
     save["requests"], save["promises"], save["request_cooldown"] = reqs, promises, cooldown
@@ -336,9 +336,9 @@ def answer_request(save, player_id, answer):
     """Réponse à une demande de temps de jeu : promettre (moral en hausse, à tenir sous 3 semaines) ou refuser (moral en baisse)."""
     reqs = save.get("requests") or []
     if not any(r["player_id"] == player_id for r in reqs):
-        raise ValueError("Aucune demande de ce joueur.")
+        raise ValueError("No request from this player.")
     if answer not in ("promise", "refuse"):
-        raise ValueError("Réponse inconnue.")
+        raise ValueError("Unknown response.")
     status = load_status()
     i = status.index[status["player_id"] == player_id]
     if "morale" not in status.columns:
@@ -391,11 +391,11 @@ def view(save):
 
 def set_captains(save, ids):
     if len(ids) > MAX_CAPTAINS:
-        raise ValueError(f"{MAX_CAPTAINS} capitaines au maximum.")
+        raise ValueError(f"{MAX_CAPTAINS} captains at maximum.")
     from Game.season import _roster_players
     mine = set(_roster_players(save).query("team_name == @save['team']")["player_id"])
     if any(p not in mine for p in ids):
-        raise ValueError("Un capitaine doit être dans votre effectif.")
+        raise ValueError("A captain must be on your roster.")
     save["captains"] = list(ids)
     write_save(save)
     return {"captains": save["captains"]}

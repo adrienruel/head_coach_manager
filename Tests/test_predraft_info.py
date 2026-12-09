@@ -24,7 +24,7 @@ class Measurables(unittest.TestCase):
         reads = info.technical(row("A"), "workout", "T", 2026)
         self.assertEqual([r["attribute"] for r in reads], ["catching", "route running", "agility", "speed"])
         self.assertEqual(reads, info.technical(row("A"), "workout", "T", 2026))
-        self.assertIn(reads[0]["label"], ("Élite", "Très bon", "Bon", "Moyen", "Limité"))
+        self.assertIn(reads[0]["label"], ("Elite", "Very good", "Good", "Medium", "Limited"))
 
     def test_medical_flags_fragile_players_more_often(self):
         bad = sum(info.medical(row(f"P{i}", durability=25), "T", 2026) != "RAS" for i in range(200))
@@ -35,8 +35,8 @@ class Measurables(unittest.TestCase):
 class NegativeNoise(unittest.TestCase):
     def test_label_never_raises_below_the_lowest_threshold(self):
         # un attribut très bas + un bruit négatif donne une valeur < 0 : le palier le plus bas, pas une StopIteration
-        self.assertEqual(info._label(-12.0, info.GRADES), "Limité")
-        self.assertEqual(info._label(-3.0, info.BUCKETS), "Faible")
+        self.assertEqual(info._label(-12.0, info.GRADES), "Limited")
+        self.assertEqual(info._label(-3.0, info.BUCKETS), "Weak")
 
 
 if __name__ == "__main__":

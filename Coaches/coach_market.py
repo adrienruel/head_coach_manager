@@ -132,13 +132,13 @@ def resolve_round(offers, coaches_by_id, staffs, payrolls, budget, appeals, roun
             key = (o["team"], o["role"], cid)
             team_staff = staffs.setdefault(o["team"], {})
             if o["role"] in team_staff:
-                report[key] = ("annulée", "poste déjà pourvu")
+                report[key] = ("canceled", "position already filled")
                 continue
             if cid in hired_ids and not o.get("cumul"):
-                report[key] = ("refus", "a déjà signé ailleurs")
+                report[key] = ("refus", "already signed elsewhere")
                 continue
             if not o.get("cumul") and payrolls.get(o["team"], 0.0) + o["salary"] > budget:
-                report[key] = ("refus", "budget du staff dépassé")
+                report[key] = ("refus", "staff budget exceeded")
                 continue
             rating = rating_of(o)
             if o.get("cumul"):
@@ -160,11 +160,11 @@ def resolve_round(offers, coaches_by_id, staffs, payrolls, budget, appeals, roun
         if not best.get("cumul"):
             hired_ids.add(cid)
         hires.append(best)
-        report[(best["team"], best["role"], cid)] = ("embauché", "")
+        report[(best["team"], best["role"], cid)] = ("Hired", "")
         for o in by_coach[cid]:
             key = (o["team"], o["role"], cid)
             if key not in report:
-                report[key] = ("refus", "a choisi une autre offre")
+                report[key] = ("refus", "chose another offer")
     for o in offers:
-        report.setdefault((o["team"], o["role"], o["coach_id"]), ("refus", "a choisi une autre offre"))
+        report.setdefault((o["team"], o["role"], o["coach_id"]), ("refus", "chose another offer"))
     return hires, report

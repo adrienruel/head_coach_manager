@@ -175,22 +175,22 @@ def _camp_gain(book, pids, plays, teach):
 def run_camp(save, plays=None, player_ids=None):
     """Lance le training camp de votre équipe (choix des jeux de la base offense et des joueurs qui les apprennent)."""
     if save.get("phase") != "preseason":
-        raise ValueError("Le training camp a lieu en intersaison, avant le début de la saison.")
+        raise ValueError("Training camp takes place in the offseason, before the season starts.")
     st = save.get("training_camp") or {}
     if st.get("year") == save["year"] and st.get("done"):
-        raise ValueError("Le training camp de cette saison est déjà fait.")
+        raise ValueError("This season's training camp is already done.")
     team = save["team"]
     plays = list(dict.fromkeys(plays or ai_base_offense(team)))
     if not CAMP_MIN <= len(plays) <= CAMP_MAX:
-        raise ValueError(f"Choisissez entre {CAMP_MIN} et {CAMP_MAX} jeux pour la base offense.")
+        raise ValueError(f"Choose between {CAMP_MIN} et {CAMP_MAX} plays for the base offense.")
     unknown = [p for p in plays if p not in RUN_PLAYS and p not in PASS_CONCEPTS]
     if unknown:
-        raise ValueError(f"Jeu inconnu : {unknown[0]}")
+        raise ValueError(f"Unknown play: {unknown[0]}")
     players = offense_players()
     mine = set(players.loc[players["team"] == team, "player_id"])
     pids = [str(p) for p in (player_ids or mine) if str(p) in mine]
     if not pids:
-        raise ValueError("Choisissez au moins un joueur.")
+        raise ValueError("Select at least one player.")
     book = Book(players)
     _change_of_team(book)
     before = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}

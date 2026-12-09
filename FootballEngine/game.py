@@ -48,7 +48,7 @@ class Game:
         # engine : « abstract » (moteur de référence, simulation de la ligue) ou « 2d » (les jeux de FootballEngine.plays2d sont joués dans
         # l'espace, les autres restent abstraits) ; keep_traces : garder les positions de chaque action 2D (PlayEvent.trace) pour les rejouer
         if engine not in ENGINES:
-            raise ValueError(f"Moteur inconnu : {engine}")
+            raise ValueError(f"Unknown engine: {engine}")
         self.engine, self.keep_traces = engine, keep_traces
         self.ball_y = GEO.MID                    # position du ballon en largeur (moteur 2D : replacé entre les hash marks)
         # history : tendances observées pendant la saison {équipe: {off, cov, blitz}} (FootballEngine.season_tendencies) : scouting préalable

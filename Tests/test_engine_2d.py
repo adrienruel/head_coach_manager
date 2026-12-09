@@ -67,8 +67,8 @@ class Kinematics(unittest.TestCase):
         self.assertAlmostEqual(sim2d.max_speed(type("P", (), {"__getitem__": lambda s, k: 99.0})()), 10.5, places=2)
 
     def test_a_faster_pursuer_catches_the_runner_more_often_and_the_angle_matters(self):
-        rb = synthetic_league.team("Attaque").best("RB")                       # équipes construites à la main : indépendant des données de la partie
-        safeties = sorted(synthetic_league.team("Défense").players["S"], key=lambda p: p["speed"])
+        rb = synthetic_league.team("Offense").best("RB")                       # équipes construites à la main : indépendant des données de la partie
+        safeties = sorted(synthetic_league.team("Defense").players["S"], key=lambda p: p["speed"])
         slow, fast = safeties[0], safeties[-1]
         self.assertGreater(fast["speed"], slow["speed"])
         rng = random.Random(3)

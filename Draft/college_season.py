@@ -69,7 +69,7 @@ def ensure_class(draft_year, progress=lambda m: None) -> bool:
             pass
     import Draft.generate_all_prospects as generate_all_prospects
     import Draft.generate_prospects_potential as generate_prospects_potential
-    progress("Classe de prospects (saison universitaire)...")
+    progress("Prospect class (college season)...")
     generate_all_prospects.main()
     generate_prospects_potential.main()
     reset_season(draft_year)

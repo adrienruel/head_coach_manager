@@ -132,32 +132,32 @@ def alerts(history):
         if value is None or (isinstance(value, float) and np.isnan(value)):
             return
         if lo is not None and value < lo:
-            out.append(f"{label} trop bas : {value:.2f} (minimum {lo})")
+            out.append(f"{label} too low: {value:.2f} (minimum {lo})")
         if hi is not None and value > hi:
-            out.append(f"{label} trop haut : {value:.2f} (maximum {hi})")
+            out.append(f"{label} too high: {value:.2f} (maximum {hi})")
 
-    check("wins_std", float(last["wins_std"]), "Écart-type des victoires")
-    check("payroll_ratio", float(last["payroll_ratio"]), "Masse salariale / plafond")
-    check("teams_over_cap", int(last["teams_over_cap"]), "Équipes au-dessus du plafond")
-    check("starter_age", float(last["starter_age"]), "Âge moyen des titulaires")
-    check("share_33_plus", float(last["share_33_plus"]), "Part des 33 ans et plus")
-    check("pick_share_max", float(last["pick_share_max"]), "Part max du capital de picks")
-    check("pick_gini", float(last["pick_gini"]), "Inégalité du capital de picks (Gini)")
+    check("wins_std", float(last["wins_std"]), "Standard deviation of wins")
+    check("payroll_ratio", float(last["payroll_ratio"]), "Payroll / Salary Cap")
+    check("teams_over_cap", int(last["teams_over_cap"]), "Teams over the cap")
+    check("starter_age", float(last["starter_age"]), "Average Starter Age")
+    check("share_33_plus", float(last["share_33_plus"]), "Share of 33 and over")
+    check("pick_share_max", float(last["pick_share_max"]), "Max pick capital")
+    check("pick_gini", float(last["pick_gini"]), "Pick capital imbalance (Gini)")
     if "points_per_team" in history and history["points_per_team"].notna().any():
-        check("points_per_team", float(last["points_per_team"]), "Points par équipe")
-    for key, label in (("stat_max_rec_yds", "Yards de réception du meilleur receveur"), ("stat_max_rec", "Réceptions du meilleur receveur"),
-                       ("stat_max_targets", "Cibles du premier receveur"), ("stat_max_rush_yds", "Yards de course du meilleur coureur"),
-                       ("stat_max_pass_yds", "Yards à la passe du meilleur QB"), ("stat_max_pass_td", "TD à la passe du meilleur QB"),
-                       ("stat_max_sacks", "Sacks du meilleur défenseur"), ("stat_max_ints", "Interceptions du meilleur défenseur"),
-                       ("stat_max_target_share", "Part des cibles d'un seul receveur"), ("stat_rec_vs_pass_yds", "Yards de réception / yards de passe")):
+        check("points_per_team", float(last["points_per_team"]), "Points per team")
+    for key, label in (("stat_max_rec_yds", "Best receiver's receiving yards"), ("stat_max_rec", "Top receiver's receptions"),
+                       ("stat_max_targets", "Top primary receiver targets"), ("stat_max_rush_yds", "Best running back rushing yards"),
+                       ("stat_max_pass_yds", "Top QB's passing yards"), ("stat_max_pass_td", "QB's passing TD"),
+                       ("stat_max_sacks", "Best defender sacks"), ("stat_max_ints", "Best defensive player interceptions"),
+                       ("stat_max_target_share", "Share of targets from a single receiver"), ("stat_rec_vs_pass_yds", "Receiving yards / passing yards")):
         if key in history and pd.notna(last.get(key)):
             check(key, float(last[key]), label)
     recent = history["champion"].dropna().tail(5)
     if len(recent) >= 5 and recent.nunique() < THRESHOLDS["champions_last5"][0]:
-        out.append(f"Dynastie : seulement {recent.nunique()} champions différents sur les 5 dernières saisons ({', '.join(recent)})")
+        out.append(f"Dynasty: only {recent.nunique()} different champions in the last 5 seasons ({', '.join(recent)})")
     if len(history) >= 4:
         drift = float(history["starter_grade"].iloc[-1] - history["starter_grade"].iloc[0])
-        check("starter_grade_drift", drift, "Dérive de la note des titulaires depuis la 1re saison")
+        check("starter_grade_drift", drift, "Starter grade drift since the 1st season")
     return out
 
 
@@ -167,17 +167,17 @@ def write_report(history, directory=None):
     history.to_csv(os.path.join(directory, "league_health.csv"), index=False)
     problems = alerts(history)
     with open(os.path.join(directory, "league_health.txt"), "w", encoding="utf-8") as f:
-        f.write(f"Saisons simulées : {len(history)}\n")
-        f.write("ALERTES :\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n\n")
+        f.write(f"Simulated seasons: {len(history)}\n")
+        f.write("ALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n\n")
         f.write(history.round(3).to_string(index=False))
     try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         fig, axes = plt.subplots(2, 3, figsize=(13, 6))
-        for ax, (col, title) in zip(axes.flat, [("wins_std", "Parité (écart-type des victoires)"), ("payroll_ratio", "Masse salariale / plafond"),
-                                                 ("starter_age", "Âge moyen des titulaires"), ("starter_grade", "Note moyenne des titulaires"),
-                                                 ("pick_share_max", "Part max du capital de picks"), ("points_per_team", "Points par équipe")]):
+        for ax, (col, title) in zip(axes.flat, [("wins_std", "Parity (standard deviation of wins)"), ("payroll_ratio", "Payroll / Salary Cap"),
+                                                 ("starter_age", "Average Starter Age"), ("starter_grade", "Average starter grade"),
+                                                 ("pick_share_max", "Max pick capital"), ("points_per_team", "Points per team")]):
             ax.plot(history["year"], history[col], marker="o")
             ax.set_title(title, fontsize=10)
             ax.grid(alpha=.3)
@@ -360,14 +360,14 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
         write_report(pd.DataFrame(rows))
         if len(rows) % 5 == 0 or len(rows) == 1:                          # point d'étape : nombre de picks par équipe sur les 3 années à venir
             r = rows[-1]
-            progress(f"PICKS année {len(rows)} ({year}) : min {r['picks_min']} ({r['picks_min_team']}), max {r['picks_max']} ({r['picks_max_team']}) ; "
-                     f"part max {r['pick_share_max']:.1%} ({r['pick_top_team']}), Gini {r['pick_gini']:.2f}, picks d'origine {r['pick_own_share']:.0%} ; "
-                     f"échanges draft {r['trades_draft']} ({r['picks_moved_draft']} picks), hors draft {r['trades_other']} ({r['picks_moved_other']} picks)")
+            progress(f"YEAR PICKS {len(rows)} ({year}) : min {r['picks_min']} ({r['picks_min_team']}), max {r['picks_max']} ({r['picks_max_team']}) ; "
+                     f"max share {r['pick_share_max']:.1%} ({r['pick_top_team']}), Gini {r['pick_gini']:.2f}, draft picks {r['pick_own_share']:.0%} ; "
+                     f"Draft trades {r['trades_draft']} ({r['picks_moved_draft']} picks), undrafted {r['trades_other']} ({r['picks_moved_other']} picks)")
         if export_after and export_dir and len(rows) == export_after:
             export_state(export_dir, year)
             with open(os.path.join(export_dir, "export.json"), "w", encoding="utf-8") as f:
                 f.write('{"last_season": %d, "seasons": %d}' % (year, len(rows)))
-            progress(f"État après {len(rows)} saisons exporté dans {export_dir}")
+            progress(f"State after {len(rows)} seasons exported in {export_dir}")
         if len(rows) < seasons:
             headless.play_offseason(year + 1, progress)
     return pd.DataFrame(rows)
@@ -423,7 +423,7 @@ if __name__ == "__main__":
             shutil.rmtree(os.path.join(sandbox, "Games"), ignore_errors=True)         # saisons déjà jouées : repartir d'un historique vide (celui du preset)
             os.makedirs(os.path.join(sandbox, "Games"), exist_ok=True)
         os.chdir(sandbox)
-        print(f"Simulation isolée dans {sandbox} (vos fichiers ne sont pas touchés ; --inplace pour travailler dessus).", flush=True)
+        print(f"Isolated simulation in {sandbox} (your files are not touched; --inplace to work on them).", flush=True)
     try:
         from Game import core, headless
         headless.install_retrying_writes()
@@ -436,7 +436,7 @@ if __name__ == "__main__":
             headless.play_offseason(first)
         history = run(first, n, export_after=export_after, export_dir=os.path.join(root, "Game", "reports", "etat_exporte") if export_after else None)
         for line in alerts(history):
-            print("ALERTE :", line)
+            print("ALERT :", line)
     finally:
         if sandbox:
             import shutil

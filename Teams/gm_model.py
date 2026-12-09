@@ -58,7 +58,7 @@ def team_philosophy(gm):
         "Trading_tendency": pick(gm["trade_activity"], "Heavy_Trader", "Neutral", "Light_Trader"),
         "Trading_direction": pick(gm["pick_hoarding"], "Trade_Down", "Neutral", "Trade_Up"),
         "Need_or_value": pick(gm["need_focus"], "Need", "Neutral", "Value"),
-        "Actual_or_potential": pick(gm["potential_focus"], "Potential", "Neutral", "Actual"),
+        "Actual_or_potential": pick(gm["potential_focus"], "Potential", "Neutral", "News"),
     }
 
 

@@ -134,17 +134,17 @@ def view(save):
 def sign(save, player_ids):
     """Signe un lot (3 au plus) pour votre équipe, puis les équipes IA font une ronde."""
     if not is_open(save):
-        raise ValueError("L'étape des agents libres non draftés n'est pas ouverte.")
+        raise ValueError("The undrafted free agent stage is not open.")
     ids = list(dict.fromkeys(player_ids))
     if not ids or len(ids) > BATCH:
-        raise ValueError(f"Choisissez de 1 à {BATCH} joueurs par lot.")
+        raise ValueError(f"Choose from 1 to {BATCH} players by batch.")
     free = pool().set_index("player_id")
     if any(i not in free.index for i in ids):
-        raise ValueError("Joueur non disponible.")
+        raise ValueError("Player unavailable.")
     ti = save["team_index"]
     size = int((pd.read_csv("Rosters/roster_table.csv")["team"] == ti).sum())
     if size + len(ids) > OFFSEASON_ROSTER_LIMIT:
-        raise ValueError(f"Effectif plein : {size} joueurs, maximum {OFFSEASON_ROSTER_LIMIT}.")
+        raise ValueError(f"Full Roster : {size} players, maximum {OFFSEASON_ROSTER_LIMIT}.")
     salary = int(economy.min_salary(int(save["year"])))
     for pid in ids:
         _commit(ti, pid, salary, YEARS)

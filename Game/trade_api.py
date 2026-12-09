@@ -185,7 +185,7 @@ class TradeContext:
             if on_clock and team == self.save["team"]:
                 continue                                      # on ne cède pas son propre pick en train d'être joué
             origin = "" if r["Team"] == team else f" ({r['Team']})"
-            label = f"pick #{int(r['Pick'])} (tour {int(r['Round'])}){origin}" if current \
+            label = f"pick #{int(r['Pick'])} (round {int(r['Round'])}){origin}" if current \
                 else f"{int(r['Year'])} tour {int(r['Round'])}{origin}"
             out.append({"key": self.trading.pick_key(r), "label": label, "value": round(float(r["Value"])),
                         "current": bool(current), "on_clock": bool(on_clock)})
@@ -252,7 +252,7 @@ def league_team(save, team):
     """Effectif d'une équipe de la ligue vu par VOUS : notes selon votre évaluation (scouts), contrats, blessures, picks, mode et GM."""
     ctx = TradeContext(save)
     if team not in ctx.teams:
-        raise ValueError("Équipe inconnue.")
+        raise ValueError("Unknown Team.")
     me = save["team"]
     mine = ctx.team_eval(me)
     ti = ctx.teams.index(team)
@@ -315,11 +315,11 @@ def _season_roster_issues(ctx, team_idx, outgoing, incoming):
     minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
     issues = []
     if len(positions) > ROSTER_LIMIT:
-        issues.append(f"Votre effectif aurait {len(positions)} joueurs (maximum {ROSTER_LIMIT}) : coupez ou rendez un joueur.")
+        issues.append(f"Your roster would {len(positions)} players (maximum {ROSTER_LIMIT}) : cut or release a player.")
     for p in POSITIONS:
         n = positions.count(p)
         if n < int(minimum.loc[p, "minimum"]):
-            issues.append(f"Après l'échange, il vous resterait {n} joueur(s) au poste {p} (minimum {int(minimum.loc[p, 'minimum'])}).")
+            issues.append(f"After the trade, you would have {n} player(s) at position {p} (minimum {int(minimum.loc[p, 'minimum'])}).")
     return issues
 
 
@@ -332,44 +332,44 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     from Game import deadline_day
     deadline_day.assert_open(save)
     if other == me:
-        raise ValueError("Choisissez une autre équipe.")
+        raise ValueError("Choose another team.")
     ctx = TradeContext(save)
     mi, oi = ctx.teams.index(me), ctx.teams.index(other)
     pl = ctx.players
     if not all(i in pl.index and pl.loc[i, "team"] == mi for i in give):
-        raise ValueError("Un joueur cédé n'est pas dans votre effectif.")
+        raise ValueError("A released player is not on your roster.")
     if not all(i in pl.index and pl.loc[i, "team"] == oi for i in get):
-        raise ValueError("Un joueur demandé n'est pas dans l'effectif adverse.")
+        raise ValueError("A requested player is not on the opposing roster.")
     locked = [i for i in list(give) + list(get) if ctx.entry(pl.loc[i], ctx.team_eval(me))["locked"]]
     if locked:
-        raise ValueError("Un joueur en fin de contrat ne peut pas être échangé pendant les re-signatures.")
+        raise ValueError("A player whose contract is expiring cannot be traded during re-signings.")
     dc = ctx.capital
     keys = ctx.trading.pick_keys(dc)
     available = {p["key"] for p in ctx.picks(me) + ctx.picks(other)}
     for k in list(give_picks) + list(get_picks):
         if k not in available:
-            raise ValueError("Un des picks n'est pas échangeable (déjà utilisé ou à l'horloge).")
+            raise ValueError("One pick is not tradeable (already used or at the clock).")
     for k in give_picks:
         if not ((keys == k) & (dc["Owner"] == me)).any():
-            raise ValueError("Un pick cédé ne vous appartient pas.")
+            raise ValueError("A traded pick is not yours.")
     for k in get_picks:
         if not ((keys == k) & (dc["Owner"] == other)).any():
-            raise ValueError("Un pick demandé n'appartient pas à l'équipe adverse.")
+            raise ValueError("A requested pick does not belong to the opposing team.")
     if not (give or get or give_picks or get_picks):
-        raise ValueError("L'échange est vide.")
+        raise ValueError("The trade is empty.")
 
     ai = ctx.side(other, give, get, give_picks, get_picks)
     mine = ctx.side(me, get, give, get_picks, give_picks)
     issues = []
     out_me, in_me = pl.loc[list(give), "salary"].sum(), pl.loc[list(get), "salary"].sum()
     if ctx.payroll(me) - out_me + in_me > team_cap(save, me):
-        issues.append("Votre masse salariale dépasserait le plafond.")
+        issues.append("Your payroll would exceed the cap.")
     if ctx.payroll(other) - in_me + out_me > team_cap(save, other):
-        issues.append("La masse salariale de l'équipe adverse dépasserait le plafond.")
+        issues.append("The opposing team's payroll would exceed the cap.")
     n_me = int((pl["team"] == mi).sum()) - len(give) + len(get)
     n_other = int((pl["team"] == oi).sum()) - len(get) + len(give)
     if max(n_me, n_other) > OFFSEASON_ROSTER_LIMIT:
-        issues.append(f"Un effectif dépasserait {OFFSEASON_ROSTER_LIMIT} joueurs.")
+        issues.append(f"A roster would exceed {OFFSEASON_ROSTER_LIMIT} joueurs.")
     if save["phase"] == "season":
         # en saison votre effectif doit rester jouable ; l'IA ajuste le sien (signatures/coupes) après l'échange
         issues += _season_roster_issues(ctx, mi, give, get)
@@ -378,7 +378,7 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     shortfall = max(0.0, PT.required_gain(ai["given"], skill, mine_skill) - ai["delta"])
     return {"accepted": bool(accepted), "issues": issues, "ai": ai, "me": mine, "shortfall": round(shortfall),
             "reason": ("" if accepted else (issues[0] if issues else
-                       f"Les {other} refusent : il leur manque environ {round(shortfall)} points de valeur."))}
+                       f"The {other} refuse: they are missing about {round(shortfall)} value points."))}
 
 
 def move_assets(save, player_moves, pick_moves):
@@ -607,15 +607,15 @@ def shop_player(save, player_id, max_offers=8):
     """
     win = trade_windows.window(save["phase"], int(save.get("week", 0)))
     if not win["open"]:
-        return {"window": win, "error": "Les échanges sont fermés : impossible de proposer un joueur maintenant."}
+        return {"window": win, "error": "Trades are closed: it is impossible to offer a player now."}
     ctx = TradeContext(save)
     me = save["team"]
     mine = {p["player_id"]: p for p in ctx.roster(me)}
     p = mine.get(player_id)
     if p is None:
-        raise ValueError("Ce joueur n'est pas dans votre effectif.")
+        raise ValueError("This player is not on your roster.")
     if p["locked"]:
-        raise ValueError("Ce joueur est en fin de contrat : il ne peut pas être échangé pendant les re-signatures.")
+        raise ValueError("This player is under contract expiration: he cannot be traded during re-signings.")
     ai_teams = [t for t in ctx.teams if t != me]
     with_room = [t for t in ai_teams if _can_afford(ctx, save, t, float(p["salary"]))]
     offers = [o for o in (offer_for_player(ctx, save, t, player_id) for t in with_room) if o]

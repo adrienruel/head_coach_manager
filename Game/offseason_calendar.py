@@ -13,15 +13,15 @@ from Game import predraft
 
 FA_WEEKS = 8
 # (identifiant, libellé, type, référence) : type = resign | predraft | fa_week | draft ; référence = id d'événement pré-draft ou numéro de semaine
-STEPS = [("resign", "Re-signatures + franchise tag", "resign", None)]
+STEPS = [("resign", "Re-signings + franchise tag", "resign", None)]
 for _ev in ("senior_bowl", "shrine_bowl"):
     STEPS.append((_ev, next(e["name"] for e in predraft.EVENTS if e["id"] == _ev), "predraft", _ev))
-STEPS += [("fa_1", "Free agency — semaine 1", "fa_week", 1), ("fa_2", "Free agency — semaine 2", "fa_week", 2)]
+STEPS += [("fa_1", "Free Agency — Week 1", "fa_week", 1), ("fa_2", "Free Agency — Week 2", "fa_week", 2)]
 for _ev in ("combine", "interviews"):
     STEPS.append((_ev, next(e["name"] for e in predraft.EVENTS if e["id"] == _ev), "predraft", _ev))
-STEPS += [("fa_3", "Free agency — semaine 3", "fa_week", 3), ("pro_days", "Pro Days", "predraft", "pro_days"),
-          ("fa_4", "Free agency — semaine 4", "fa_week", 4), ("workouts", "Workouts individuels", "predraft", "workouts")]
-STEPS += [(f"fa_{w}", f"Free agency — semaine {w}", "fa_week", w) for w in range(5, FA_WEEKS + 1)]
+STEPS += [("fa_3", "Free Agency — Week 3", "fa_week", 3), ("pro_days", "Pro Days", "predraft", "pro_days"),
+          ("fa_4", "Free Agency — Week 4", "fa_week", 4), ("workouts", "Individual Workouts", "predraft", "workouts")]
+STEPS += [(f"fa_{w}", f"Free agency — week {w}", "fa_week", w) for w in range(5, FA_WEEKS + 1)]
 STEPS.append(("draft", "Draft", "draft", None))
 
 
@@ -71,7 +71,7 @@ def assert_current(save, kind):
         return
     step = STEPS[cur]
     if step[2] != kind:
-        raise ValueError(f"Étape en cours du calendrier : {step[1]}. Utilisez « Suivant » pour la jouer.")
+        raise ValueError(f"Current calendar step: {step[1]}. Use \"Next\" to play.")
 
 
 def play_current(save):
@@ -79,14 +79,14 @@ def play_current(save):
     from Game import offseason
     cur = current_index(save)
     if cur is None:
-        raise ValueError("Le calendrier de l'intersaison est terminé.")
+        raise ValueError("The offseason schedule is complete.")
     sid, label, kind, ref = STEPS[cur]
     if kind == "predraft":
         predraft.next_stage(save)
     elif kind == "fa_week":
         offseason.advance_fa_week(save)
     else:
-        raise ValueError(f"« {label} » se joue par son propre bouton.")
+        raise ValueError(f"« {label} » is played by its own button.")
     return label
 
 

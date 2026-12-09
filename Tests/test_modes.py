@@ -78,7 +78,7 @@ class GmCharacterAndRequests(unittest.TestCase):
 
     def test_in_coach_mode_the_ai_gm_negotiates_and_trades_for_you(self):
         from Game import gm
-        save = {"mode": "coach", "user_gm": {"name": "Vous", "negotiation": 90, "trading": 90}}
+        save = {"mode": "coach", "user_gm": {"name": "You", "negotiation": 90, "trading": 90}}
         self.assertEqual(gm.user_negotiation_factor(save), 1.0)
         self.assertEqual(gm.user_trading_skill(save), 50.0)
 

@@ -9,15 +9,15 @@ from Game import stats as game_stats
 
 # catégorie -> (colonnes affichées (clé, libellé), colonne de tri, filtre minimal)
 CATEGORIES = {
-    "Passes": ([("pass_cmp", "Cmp"), ("pass_att", "Att"), ("pass_yds", "Yds"), ("pass_td", "TD"), ("int_thrown", "INT"), ("passer_rating", "Note")],
+    "Passes": ([("pass_cmp", "Cmp"), ("pass_att", "Att"), ("pass_yds", "Yds"), ("pass_td", "TD"), ("int_thrown", "INT"), ("passer_rating", "Grade")],
                "pass_yds", ("pass_att", 1)),
-    "Courses": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Moy."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
-    "Réceptions": ([("targets", "Cibles"), ("rec", "Réc."), ("rec_yds", "Yds"), ("yac_avg", "Moy."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
-    "Défense": ([("tackles", "Plaq."), ("tfl", "Pertes"), ("sacks", "Sacks"), ("ints", "INT")], "tackles", None),
-    "Botteurs": ([("fgm", "FG"), ("fga", "FG tentés"), ("fg_pct", "%"), ("punts", "Dégag."), ("punt_avg", "Moy. dég.")], "fgm", None),
+    "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
+    "Receptions": ([("targets", "Targets"), ("rec", "rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
+    "Defense": ([("tackles", "Plaq."), ("tfl", "Losses"), ("sacks", "Sacks"), ("ints", "INT")], "tackles", None),
+    "Kickers": ([("fgm", "FG"), ("fga", "FG attempted"), ("fg_pct", "%"), ("punts", "Sacks"), ("punt_avg", "Avg. score.")], "fgm", None),
 }
-TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Yds passe"), ("rush_yds", "Yds course"),
-                ("yds_allowed", "Yds concédés"), ("sacks", "Sacks"), ("takeaways", "Prises de balle"), ("giveaways", "Pertes de balle")]
+TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Pass yds"), ("rush_yds", "Rush Yds"),
+                ("yds_allowed", "Yds allowed"), ("sacks", "Sacks"), ("takeaways", "Receptions"), ("giveaways", "Fumbles lost")]
 
 
 def available_years():
@@ -53,9 +53,9 @@ def player_tables(per_game, n=40, team=None, totals=None):
     out = {}
     for title, (cols, sort, minimum) in CATEGORIES.items():
         d = totals
-        if title == "Botteurs":
+        if title == "Kickers":
             d = d[d["position"].isin(["K", "P"])]
-        elif title == "Défense":
+        elif title == "Defense":
             d = d[d["position"].isin(["DL", "LB", "CB", "S"])]
         if minimum:
             d = d[d[minimum[0]] >= minimum[1]]
@@ -135,7 +135,7 @@ def player_log(player_id, year):
             "WR": ["targets", "rec", "rec_yds", "rec_td", "rush_att", "rush_yds"], "TE": ["targets", "rec", "rec_yds", "rec_td"],
             "K": ["fgm", "fga"], "P": ["punts", "punt_yds"]}.get(pos, ["tackles", "tfl", "sacks", "ints"] if pos in ("DL", "LB", "CB", "S") else [])
     labels = {k: l for cols, _, _ in CATEGORIES.values() for k, l in cols}
-    labels.update({"int_thrown": "INT", "punt_yds": "Yds dég.", "fumbles_lost": "Fum."})
+    labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "fumbles_lost": "Fum."})
     cols = [(k, labels.get(k, k)) for k in keys]
     for k, _ in cols:
         if k not in mine.columns:

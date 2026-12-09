@@ -23,29 +23,29 @@ OFFENSE_POSITIONS = {"QB", "RB", "WR", "TE", "OL"}
 OFFENSE_STAFF_ROLES = {"QB", "RB", "WR", "TE", "OL"}
 DEFENSE_POSITIONS = {"DL", "LB", "CB", "S", "DB"}
 DEFENSE_STAFF_ROLES = {"DL", "LB", "DB"}
-SIDES = {"offense": {"role": "OC", "label": "Coordinateur offensif", "positions": OFFENSE_POSITIONS, "staff": OFFENSE_STAFF_ROLES},
-         "defense": {"role": "DC", "label": "Coordinateur défensif", "positions": DEFENSE_POSITIONS, "staff": DEFENSE_STAFF_ROLES}}
+SIDES = {"offense": {"role": "OC", "label": "Offensive coordinator", "positions": OFFENSE_POSITIONS, "staff": OFFENSE_STAFF_ROLES},
+         "defense": {"role": "DC", "label": "Defensive coordinator", "positions": DEFENSE_POSITIONS, "staff": DEFENSE_STAFF_ROLES}}
 
 POWERS = {
-    "offense_plan": "Plan de match offensif et focus de la semaine",
-    "offense_lineup": "Composition de l'attaque",
-    "offense_live": "Appels offensifs en match",
-    "offense_dev": "Développement des joueurs d'attaque",
-    "staff_offense": "Staff offensif (coachs QB / RB / WR / TE / OL)",
-    "defense_plan": "Plan de match défensif et focus de la semaine",
-    "defense_lineup": "Composition de la défense",
-    "defense_live": "Appels défensifs en match",
-    "defense_dev": "Développement des joueurs de défense",
-    "staff_defense": "Staff défensif (coachs DL / LB / DB)",
-    "view_offense": "Lecture du plan offensif",
-    "offense_input": "Avis sur l'attaque",
-    "gm_requests": "Demandes au GM (signatures, draft)",
-    "view_defense": "Lecture du plan défensif",
-    "game_management": "Gestion de match (4e essais, temps morts, mi-temps)",
-    "defense_input": "Avis sur la défense",
-    "coach_all": "Tout ce qui relève du coach",
-    "staff_all": "Tout le staff",
-    "gm_all": "Tout ce qui relève du GM",
+    "offense_plan": "Offensive game plan and focus of the week",
+    "offense_lineup": "Offense Depth Chart",
+    "offense_live": "Offensive plays in game",
+    "offense_dev": "Offensive player development",
+    "staff_offense": "Offensive staff (QB / RB / WR / TE / OL)",
+    "defense_plan": "Defensive game plan and focus of the week",
+    "defense_lineup": "Defensive formation",
+    "defense_live": "Defensive plays in game",
+    "defense_dev": "Defensive player development",
+    "staff_defense": "Defensive staff (DL / LB / DB) coach(es)",
+    "view_offense": "Reading the Offensive Play",
+    "offense_input": "Offense assessment",
+    "gm_requests": "GM requests (signings, draft)",
+    "view_defense": "Reading the Defensive Play",
+    "game_management": "Game management (4th downs, timeouts, halftime)",
+    "defense_input": "Defense assessment",
+    "coach_all": "Everything related to the coach",
+    "staff_all": "Entire staff",
+    "gm_all": "Everything for the GM",
 }
 _OC1 = {"offense_plan", "offense_lineup", "offense_live", "offense_dev"}
 _OC2 = _OC1 | {"staff_offense", "gm_requests", "view_defense"}
@@ -56,12 +56,12 @@ _DC3 = _DC2 | {"game_management", "offense_input"}
 _HC = set(POWERS) - {"gm_all"}
 _HCGM = set(POWERS)
 LEVELS = [
-    {"id": "oc1", "role": "OC", "label": "Coordinateur offensif", "reputation": 0, "powers": _OC1},
-    {"id": "oc2", "role": "OC", "label": "OC confirmé", "reputation": 40, "powers": _OC2},
-    {"id": "oc3", "role": "OC", "label": "Coordinateur vedette", "reputation": 65, "powers": _OC3},
-    {"id": "dc1", "role": "DC", "label": "Coordinateur défensif", "reputation": 0, "powers": _DC1},
-    {"id": "dc2", "role": "DC", "label": "DC confirmé", "reputation": 40, "powers": _DC2},
-    {"id": "dc3", "role": "DC", "label": "Coordinateur vedette (défense)", "reputation": 65, "powers": _DC3},
+    {"id": "oc1", "role": "OC", "label": "Offensive coordinator", "reputation": 0, "powers": _OC1},
+    {"id": "oc2", "role": "OC", "label": "Confirmed OC", "reputation": 40, "powers": _OC2},
+    {"id": "oc3", "role": "OC", "label": "Star coordinator", "reputation": 65, "powers": _OC3},
+    {"id": "dc1", "role": "DC", "label": "Defensive coordinator", "reputation": 0, "powers": _DC1},
+    {"id": "dc2", "role": "DC", "label": "Confirmed DC", "reputation": 40, "powers": _DC2},
+    {"id": "dc3", "role": "DC", "label": "Defensive Coordinator (Star)", "reputation": 65, "powers": _DC3},
     {"id": "hc", "role": "HC", "label": "Head coach", "reputation": 0, "powers": _HC},
     {"id": "hcgm", "role": "HC", "label": "Head coach + GM", "reputation": 0, "powers": _HCGM},
 ]
@@ -73,8 +73,8 @@ OFFER_MIN_REPUTATION = {"OC": 45.0, "HC": 60.0, "HCGM": 85.0}
 HC_OFFER_LEVELS = ("oc2", "oc3", "dc2", "dc3")
 HCGM_MIN_SEASONS_AS_HC = 2
 REPUTATION_CENTER = 40.0
-STAGE_REPUTATION = {"Non qualifié": 0, "Éliminé au Wild Card": 1.5, "Éliminé en Divisional": 3, "Éliminé en finale de conférence": 4.5,
-                    "Finaliste du Super Bowl": 6, "Champion": 10}
+STAGE_REPUTATION = {"Did not qualify": 0, "Eliminated in Wild Card": 1.5, "Eliminated in Divisional": 3, "Eliminated in conference championship": 4.5,
+                    "Super Bowl finalist": 6, "Champion": 10}
 CHARACTER_POINTS = 24                 # points à répartir à la création
 CHARACTER_BASE, CHARACTER_MAX, CHARACTER_MIN = 52, 70, 40      # on peut descendre un attribut jusqu'à CHARACTER_MIN pour récupérer des points
 CHARACTER_AGE = (30, 48)
@@ -89,20 +89,20 @@ def new_character(name, age, scheme, boosts=None, rng=None, side="offense"):
     rng = rng or np.random.default_rng()
     name = str(name or "").strip()
     if not name:
-        raise ValueError("Donnez un nom à votre coach.")
+        raise ValueError("Name your coach.")
     age = int(age)
     if not CHARACTER_AGE[0] <= age <= CHARACTER_AGE[1]:
-        raise ValueError(f"L'âge doit être entre {CHARACTER_AGE[0]} et {CHARACTER_AGE[1]} ans.")
+        raise ValueError(f"Age must be between {CHARACTER_AGE[0]} et {CHARACTER_AGE[1]} ans.")
     if side not in SIDES:
-        raise ValueError("Côté du ballon inconnu.")
+        raise ValueError("Unknown side of the ball.")
     schemes = M.OFFENSE_SCHEMES if side == "offense" else M.DEFENSE_SCHEMES
     if scheme not in schemes:
-        raise ValueError("Schéma inconnu.")
+        raise ValueError("Unknown scheme.")
     boosts = {a: int(v) for a, v in (boosts or {}).items() if int(v)}
     if any(a not in M.ATTRS or CHARACTER_BASE + v < CHARACTER_MIN or CHARACTER_BASE + v > CHARACTER_MAX for a, v in boosts.items()):
-        raise ValueError("Répartition de points invalide.")
+        raise ValueError("Invalid point distribution.")
     if sum(boosts.values()) > CHARACTER_POINTS:
-        raise ValueError(f"Vous disposez de {CHARACTER_POINTS} points au maximum.")
+        raise ValueError(f"You have {CHARACTER_POINTS} points at maximum.")
     attrs = {a: int(min(CHARACTER_MAX, max(CHARACTER_MIN, CHARACTER_BASE + boosts.get(a, 0)))) for a in M.ATTRS}
     coach = {"name": name, "age": age, "position": "QB" if side == "offense" else "LB", "secondary position": "", "scheme": scheme, **attrs}
     coach.update(M.potentials_for(coach, age, rng))
@@ -229,17 +229,17 @@ def route_allowed(save, path, body=None):
     """(autorisé ?, message). Seulement en mode carrière : les routes de coach / GM dépendent des pouvoirs de l'échelon."""
     needed = ROUTE_POWERS.get(path)
     if needed is None:
-        return False, "Cette action est gérée par l'IA de votre équipe (hors de vos responsabilités actuelles)."
+        return False, "This action is managed by your team's AI (outside your current responsibilities)."
     owned = powers_of(save)
     if not owned & needed:
-        return False, "Cette action n'est pas encore dans vos responsabilités : montez d'échelon pour l'obtenir."
+        return False, "This action is not yet in your purview: level up to obtain it."
     side = SIDES.get(side_of(save), SIDES["offense"])
     if path in ("/api/depth_set", "/api/depth_reset") and "coach_all" not in owned:
         if (body or {}).get("position") not in side["positions"]:
-            return False, f"En tant que {side['label'].lower()}, vous ne composez que {'l' + chr(39) + 'attaque' if side['role'] == 'OC' else 'la défense'}."
+            return False, f"As a {side['label'].lower()}, you only field {'l' + chr(39) + 'attaque' if side['role'] == 'OC' else 'la défense'}."
     if path in ("/api/staff_hire", "/api/staff_fire") and "staff_all" not in owned:
         if (body or {}).get("role") not in side["staff"]:
-            return False, f"Vous ne gérez que le staff {'offensif' if side['role'] == 'OC' else 'défensif'}."
+            return False, f"You only manage the staff {'offensif' if side['role'] == 'OC' else 'défensif'}."
     return True, ""
 
 
@@ -269,12 +269,12 @@ def make_objectives(st, expected_wins, league_ppg=None):
     last_ppg = st.get("last_ppg") or league_ppg or 22.0
     if st.get("side") == "defense":
         goal = max(10.0, float(last_ppg) - 1.0)
-        return [{"id": "points_rank", "label": f"Défense dans le top {target_rank} aux points encaissés", "target": target_rank},
-                {"id": "wins", "label": f"Au moins {int(np.ceil(expected_wins))} victoires", "target": float(expected_wins)},
-                {"id": "ppg_gain", "label": f"Encaisser au plus {goal:.1f} points par match", "target": round(goal, 2)}]
-    return [{"id": "points_rank", "label": f"Attaque dans le top {target_rank} aux points marqués", "target": target_rank},
-            {"id": "wins", "label": f"Au moins {int(np.ceil(expected_wins))} victoires", "target": float(expected_wins)},
-            {"id": "ppg_gain", "label": f"Marquer au moins {last_ppg + 1.0:.1f} points par match", "target": round(float(last_ppg) + 1.0, 2)}]
+        return [{"id": "points_rank", "label": f"Top defense {target_rank} points allowed", "target": target_rank},
+                {"id": "wins", "label": f"At least {int(np.ceil(expected_wins))} victoires", "target": float(expected_wins)},
+                {"id": "ppg_gain", "label": f"Take in at most {goal:.1f} points per game", "target": round(goal, 2)}]
+    return [{"id": "points_rank", "label": f"Top offense {target_rank} points scored", "target": target_rank},
+            {"id": "wins", "label": f"At least {int(np.ceil(expected_wins))} victoires", "target": float(expected_wins)},
+            {"id": "ppg_gain", "label": f"Score at least {last_ppg + 1.0:.1f} points per game", "target": round(float(last_ppg) + 1.0, 2)}]
 
 
 def check_objectives(objectives, ppg, rank, wins, side="offense"):
@@ -329,9 +329,9 @@ def make_offers(st, standings_wins, team, rng, year, vacancies=()):
         weak = [t for t in vacancies if t != team] or [t for t, w in sorted(standings_wins.items(), key=lambda kv: kv[1]) if t != team][:10]
         n = 1 + int(rep >= 75) + int(rep >= 90)
         for t in rng.permutation(weak)[:n] if len(weak) else []:
-            offers.append({"kind": "HC", "team": str(t), "role": "HC", "label": f"Head coach des {t}"})
+            offers.append({"kind": "HC", "team": str(t), "role": "HC", "label": f"Head coach of {t}"})
     if level == "hc" and st.get("seasons_as_hc", 0) >= HCGM_MIN_SEASONS_AS_HC and rep >= OFFER_MIN_REPUTATION["HCGM"]:
-        offers.append({"kind": "HCGM", "team": team, "role": "HC", "label": f"Pleins pouvoirs (head coach + GM) chez les {team}"})
+        offers.append({"kind": "HCGM", "team": team, "role": "HC", "label": f"Full power (head coach + GM) with the {team}"})
     for i, o in enumerate(offers):
         o["id"] = f"{year}-{i}"
         o["years"] = 3
@@ -340,7 +340,7 @@ def make_offers(st, standings_wins, team, rng, year, vacancies=()):
         wins = standings_wins.get(o["team"])
         o["last_wins"] = None if wins is None else int(wins)
         o["expected_wins"] = None if wins is None else int(max(6, min(12, wins + 2)))      # ce que le propriétaire du club attend de vous
-        o["expires"] = "au début de la prochaine saison"
+        o["expires"] = "at the start of next season"
     return offers
 
 
@@ -351,7 +351,7 @@ def decline_offer(save, offer_id):
     before = len(st.get("offers", []))
     st["offers"] = [o for o in st.get("offers", []) if o["id"] != offer_id]
     if len(st["offers"]) == before:
-        raise ValueError("Cette offre n'existe plus.")
+        raise ValueError("This offer no longer exists.")
     write_save(save)
     return {"ok": True, "offers": len(st["offers"])}
 
@@ -366,7 +366,7 @@ def apply_offer(save, offer_id, rng=None):
     st = state_of(save)
     offer = next((o for o in st.get("offers", []) if o["id"] == offer_id), None)
     if offer is None:
-        raise ValueError("Cette offre n'existe plus.")
+        raise ValueError("This offer no longer exists.")
     year = int(save["year"])
     rng = rng or np.random.default_rng()
     if offer["kind"] == "HCGM":
@@ -397,7 +397,7 @@ def take_job_after_firing(save, team):
     st = state_of(save)
     role = LEVELS[LEVEL_INDEX[st["level"]]]["role"]
     year = int(save["year"])
-    labels = {"OC": "Coordinateur offensif", "DC": "Coordinateur défensif", "HC": "Head coach"}
+    labels = {"OC": "Offensive coordinator", "DC": "Defensive coordinator", "HC": "Head coach"}
     st["offers"] = [{"id": f"{year}-fired", "kind": role, "team": team, "role": role, "years": 2, "label": f"{labels[role]} des {team}",
                      "salary": float(M.ask_salary(55 + 0.2 * (st["reputation"] - 40), role, year))}]
     return apply_offer(save, f"{year}-fired")
@@ -410,7 +410,7 @@ def start_season(save, expected_wins, league_ppg=None):
     if st is None:
         return None
     if st.get("offers"):                                      # les offres non acceptées expirent au début de la saison
-        st["history"].append({"year": int(save["year"]), "event": f"{len(st['offers'])} offre(s) expirée(s)"})
+        st["history"].append({"year": int(save["year"]), "event": f"{len(st['offers'])} Expired offer(s)"})
         st["offers"] = []
     st["objectives"] = make_objectives(st, expected_wins, league_ppg)
     return st["objectives"]

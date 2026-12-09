@@ -9,13 +9,13 @@ MAX_FOCUS = 2                 # par côté du ballon
 FOCUS_POINTS = 2.5            # points de notes à qualité maximale
 
 OFFENSE_FOCUS: Dict[str, str] = {
-    "run_inside": "Courses inside", "run_outside": "Courses outside", "pass_short": "Passes courtes", "pass_intermediate": "Passes intermédiaires",
-    "pass_deep": "Passes longues", "beat_man": "Battre la man", "beat_zone": "Battre la zone", "protection": "Protection du QB",
+    "run_inside": "Inside runs", "run_outside": "Outside runs", "pass_short": "Short passes", "pass_intermediate": "Intermediate passes",
+    "pass_deep": "Deep passes", "beat_man": "Beat the man", "beat_zone": "Beat the zone", "protection": "QB Protection",
 }
 DEFENSE_FOCUS: Dict[str, str] = {
-    "stop_inside": "Stopper les courses inside", "stop_outside": "Stopper les courses outside", "cover_short": "Couvrir le court",
-    "cover_intermediate": "Couvrir l'intermédiaire", "cover_deep": "Couvrir le profond", "pass_rush": "Pression sur le QB",
-    "press_man": "Man coverage", "zone_discipline": "Discipline en zone",
+    "stop_inside": "Stop inside runs", "stop_outside": "Stop outside runs", "cover_short": "Cover short",
+    "cover_intermediate": "Cover the intermediate", "cover_deep": "Cover deep", "pass_rush": "Pressure the QB",
+    "press_man": "Man coverage", "zone_discipline": "Zone discipline",
 }
 
 
@@ -42,15 +42,15 @@ def quality(coach_value: float) -> float:
 def validate(offense, defense):
     off, dfn = tuple(offense or ()), tuple(defense or ())
     if len(off) > MAX_FOCUS or len(dfn) > MAX_FOCUS:
-        raise ValueError(f"Au plus {MAX_FOCUS} focus par côté du ballon.")
+        raise ValueError(f"At most {MAX_FOCUS} focus by side of ball.")
     if len(set(off)) != len(off) or len(set(dfn)) != len(dfn):
-        raise ValueError("Focus en double.")
+        raise ValueError("Focus on double.")
     for f in off:
         if f not in OFFENSE_FOCUS:
-            raise ValueError(f"Focus offensif inconnu : {f}")
+            raise ValueError(f"Unknown offensive focus : {f}")
     for f in dfn:
         if f not in DEFENSE_FOCUS:
-            raise ValueError(f"Focus défensif inconnu : {f}")
+            raise ValueError(f"Unknown defensive focus : {f}")
     return off, dfn
 
 
@@ -61,7 +61,7 @@ def make_plan(offense, defense, oc_quality: float, dc_quality: float, weights: O
         validate(off[:MAX_FOCUS], dfn[:MAX_FOCUS])
         for f in off + dfn:
             if f not in OFFENSE_FOCUS and f not in DEFENSE_FOCUS:
-                raise ValueError(f"Focus inconnu : {f}")
+                raise ValueError(f"Unknown focus : {f}")
     return Plan(off, dfn, quality(oc_quality), quality(dc_quality), dict(weights or {}))
 
 
@@ -85,7 +85,7 @@ def week_focus(monday_off, monday_def, training: List[Dict]) -> Tuple[Tuple[str,
             if not f:
                 continue
             if f not in table:
-                raise ValueError(f"Focus inconnu : {f}")
+                raise ValueError(f"Unknown focus : {f}")
             weights[f] = weights.get(f, BASE_WEIGHT) + DAY_WEIGHT          # le premier jour donne x1,35 (base 1,0 + 0,35)
             if f not in bucket:
                 bucket.append(f)

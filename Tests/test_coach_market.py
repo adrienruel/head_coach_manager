@@ -72,7 +72,7 @@ class Resolution(unittest.TestCase):
         ask = M.ask_salary(M.fit_rating(self.coaches["S1"], "QB", "QB", ""), "QB", YEAR)
         (hires, report), _ = self.resolve([{"team": "A", "role": "QB", "coach_id": "S1", "salary": ask * 0.6, "years": 1}])
         self.assertEqual(hires, [])
-        self.assertIn("salaire", report[("A", "QB", "S1")][1])
+        self.assertIn("salary", report[("A", "QB", "S1")][1])
 
     def test_budget_is_enforced_and_a_filled_role_cancels_other_offers(self):
         (hires, report), _ = self.resolve([{"team": "A", "role": "QB", "coach_id": "S1", "salary": 5e6, "years": 3}], budget=3e6)
@@ -232,7 +232,7 @@ class Poaching(FullMarket):
                 if offers:
                     break
         if not offers:
-            self.skipTest("aucun coach de A éligible dans ce mini-championnat")
+            self.skipTest("no A-eligible coach in this mini-championship")
         self.save["coach_market"]["poach"] = offers
         with self.assertRaises(ValueError):
             coach_hiring.end_firing(self.save)                                  # il faut répondre d'abord

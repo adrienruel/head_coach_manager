@@ -34,24 +34,24 @@ SUSPENSION_COLUMNS = ["player_id", "weeks", "total", "reason"]
 LOG_COLUMNS = ["year", "week", "player_id", "name", "team", "level", "incident", "games", "fine", "cut"]
 
 LEVELS = {
-    0: {"id": "clean", "label": "Sans histoire", "short": ""},
+    0: {"id": "clean", "label": "No story", "short": ""},
     1: {"id": "minor", "label": "Minor", "short": "Minor",
-        "detail": "Indiscipliné : retards, bagarres de vestiaire, excès de vitesse, publications polémiques. Amendes ; suspension rare (1 match)."},
+        "detail": "Indisciplined: tardiness, locker room fights, speeding, controversial posts. Fines; rare suspension (1 game)."},
     2: {"id": "moderate", "label": "Moderate", "short": "Moderate",
-        "detail": "Récidiviste : conduite en état d'ivresse, substances, bagarres hors terrain. Suspensions de 2 à 4 matchs."},
+        "detail": "Repeat offender: DUI, substances, off-field fights. Suspensions of 2 to 4 games."},
     3: {"id": "major", "label": "Major", "short": "Major",
-        "detail": "Risque criminel : violences, arme, arrestations. Suspensions de 4 à 17 matchs, voire indéfinies."},
+        "detail": "Criminal risk: violence, weapons, arrests. Suspensions of 4 to 17 games, or even indefinite."},
 }
 LEVEL_SHARE = ((0.82, 0), (0.93, 1), (0.98, 2), (1.01, 3))          # tirage cumulatif du niveau
 WEEKLY_INCIDENT = {1: 0.007, 2: 0.018, 3: 0.040}                       # probabilité d'incident par semaine de saison (~11 / 27 / 50 % par saison)
 # (texte, matchs min, matchs max, amende en milliers de $) ; la part des incidents qui entraînent une suspension dépend du niveau
 INCIDENTS = {
-    1: [("Retards répétés aux réunions d'équipe", 0, 0, 25), ("Bagarre à l'entraînement", 0, 0, 20), ("Publication polémique sur les réseaux sociaux", 0, 0, 15),
-        ("Excès de vitesse et conduite imprudente", 0, 0, 10), ("Violation du règlement interne (couvre-feu)", 1, 1, 30)],
-    2: [("Conduite en état d'ivresse (DUI)", 2, 3, 60), ("Violation de la politique sur les substances", 2, 4, 50), ("Bagarre dans un bar", 1, 2, 40),
-        ("Détention d'une arme non déclarée", 2, 3, 55), ("Violation de la politique de conduite", 1, 3, 45)],
-    3: [("Arrestation pour violences", 6, 10, 150), ("Port d'arme illégal", 4, 8, 120), ("Violences conjugales (politique de la ligue : 6 matchs minimum)", 6, 12, 200),
-        ("Suspension indéfinie (substances et conduite)", 17, 17, 250), ("Arrestation après une altercation", 4, 6, 100)],
+    1: [("Repeated delays at team meetings", 0, 0, 25), ("Practice brawl", 0, 0, 20), ("Controversial social media post", 0, 0, 15),
+        ("Speeding and reckless running", 0, 0, 10), ("Internal rule violation (curfew)", 1, 1, 30)],
+    2: [("Driving under the influence (DUI)", 2, 3, 60), ("Violation of substance policy", 2, 4, 50), ("Bar fight", 1, 2, 40),
+        ("Possession of an undeclared weapon", 2, 3, 55), ("Conduct policy violation", 1, 3, 45)],
+    3: [("Arrested for violence", 6, 10, 150), ("Illegal weapon", 4, 8, 120), ("Domestic violence (league policy: minimum 6 games)", 6, 12, 200),
+        ("Indefinite suspension (substances and conduct)", 17, 17, 250), ("Arrest after an altercation", 4, 6, 100)],
 }
 SUSPENSION_SHARE = {1: 0.60, 2: 0.80, 3: 0.95}     # part des incidents « à matchs » qui se soldent bien par une suspension (le reste : amende)
 
@@ -152,8 +152,8 @@ def week_update(save, week, players, rng):
     for e in (e for e in events if e["team"] == save.get("team")):         # nouvelles de votre équipe (le niveau reste caché sauf suspension)
         if e.get("cut"):
             continue                                                       # l'avis « votre GM a coupé » a déjà été ajouté
-        tail = f" : suspendu {e['games']} match{'s' if e['games'] > 1 else ''}" if e["games"] else " : amende"
-        extra = f" Son dossier est désormais public : profil {LEVELS[e['level']]['label']}." if e["games"] else ""
+        tail = f" : suspended {e['games']} match{'s' if e['games'] > 1 else ''}" if e["games"] else " : fine"
+        extra = f" His file is now public: profile {LEVELS[e['level']]['label']}." if e["games"] else ""
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": f"{e['name']} — {e['incident']}{tail}.{extra}"})
     tip_off(save, week, players, rng)
     return events
@@ -217,9 +217,9 @@ def release_after_incidents(save, week, events, players, rng):
             e["cut"] = 1
             cut.add(pid)
             counts[key] -= 1
-            e["cut_text"] = f"{team} a coupé {e['name']} après : {e['incident']}."
+            e["cut_text"] = f"{team} cut {e['name']} after: {e['incident']}."
             if team == save.get("team"):                                   # mode Coach : votre GM IA s'est séparé du joueur
-                save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": f"Votre GM a coupé {e['name']} après : {e['incident']}."})
+                save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": f"Your GM cut {e['name']} after: {e['incident']}."})
     return cut
 
 
@@ -237,7 +237,7 @@ def tip_off(save, week, players, rng):
         if level and rng.random() < TIP_CHANCE:
             reveal(pid, level, "tip", save["year"])
             save.setdefault("notices", []).append({"year": save["year"], "week": int(week),
-                                                   "text": f"Un proche du vestiaire vous alerte : {name} a un comportement à problèmes (profil {LEVELS[level]['label']})."})
+                                                   "text": f"A locker room insider alerts you: {name} has problematic behavior (profile {LEVELS[level]['label']})."})
 
 
 # ----------------------------------------------------------------------------- ce que VOUS savez du caractère d'un joueur
@@ -282,13 +282,13 @@ def known_levels(player_ids):
 
 
 # ----------------------------------------------------------------------------- dossier universitaire d'un prospect
-BODY_PARTS = ["cheville", "genou", "ischio-jambier", "épaule", "poignet", "côtes", "pied", "mollet"]
+BODY_PARTS = ["cheville", "genou", "ischio-jambier", "shoulder", "poignet", "odds", "pied", "mollet"]
 # (texte, gravité 1-3) : la gravité est celle du TAG visible ; le niveau caché du joueur influence ce qui arrive, pas ce qu'on voit
-COLLEGE_INCIDENTS = {0: [("Retard à une réunion d'équipe (rappel à l'ordre)", 1)],
-                     1: [("Suspendu 1 match par son université (règlement interne)", 1), ("Bagarre de vestiaire", 1), ("Amende pour excès de vitesse", 1)],
-                     2: [("Suspendu 2 matchs (violation du règlement sur les substances)", 2), ("Arrêté pour conduite en état d'ivresse", 2), ("Bagarre dans un bar", 2)],
-                     3: [("Arrêté pour violences (charges abandonnées)", 3), ("Suspendu 4 matchs (conduite)", 2), ("Port d'arme sans permis", 3),
-                         ("Écarté de l'équipe un temps", 3)]}
+COLLEGE_INCIDENTS = {0: [("Late for a team meeting (warning)", 1)],
+                     1: [("Suspended 1 game by his university (internal rule)", 1), ("Locker room brawl", 1), ("Speeding ticket", 1)],
+                     2: [("Suspended for 2 games (substance violation)", 2), ("Suspended for DUI", 2), ("Bar fight", 2)],
+                     3: [("Suspended for violence (charges dropped)", 3), ("Suspended for 4 games (driving)", 2), ("Unlicensed weapon", 3),
+                         ("Temporarily excluded from the team", 3)]}
 COLLEGE_RECORD_CHANCE = {0: 0.03, 1: 0.30, 2: 0.60, 3: 0.65}
 COLLEGE_WEEKS = 12
 SEVERITY = {1: "Minor", 2: "Moderate", 3: "Major"}

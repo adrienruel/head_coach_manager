@@ -11,13 +11,13 @@ Modes de jeu, à la OOTP.
 """
 DEFAULT = "gm_coach"
 MODES = {
-    "gm": {"label": "GM", "detail": "Vous gérez l'effectif, les contrats, la draft, les échanges et le staff. Un coach IA fait la composition, "
-                                    "le plan de match et les entraînements."},
-    "coach": {"label": "Coach", "detail": "Vous gérez la composition, le plan de match et les entraînements. Un GM IA gère contrats, free agency, "
-                                          "draft, échanges et staff : l'intersaison se déroule toute seule."},
-    "gm_coach": {"label": "GM + Coach", "detail": "Vous gérez tout : effectif, staff, composition, plan de match."},
-    "career": {"label": "Carrière", "detail": "Vous créez un coach qui débute coordinateur offensif : vous gérez l'attaque, gagnez des responsabilités selon vos résultats "
-                                              "et recevez des offres d'autres clubs (coordinateur, puis head coach, puis GM)."},
+    "gm": {"label": "GM", "detail": "You manage the roster, contracts, draft, trades, and staff. An AI coach handles the depth chart, "
+                                    "the game plan and practices."},
+    "coach": {"label": "Coach", "detail": "You manage the depth chart, game plan, and practices. An AI GM manages contracts, free agency, "
+                                          "draft, trades, and staff: the offseason runs by itself."},
+    "gm_coach": {"label": "GM + Coach", "detail": "You manage everything: roster, staff, depth chart, game plan."},
+    "career": {"label": "Career", "detail": "You create a coach who starts as offensive coordinator: you manage the offense, gain responsibilities based on your results "
+                                              "and receive offers from other teams (coordinator, then head coach, then GM)."},
 }
 
 
@@ -90,19 +90,19 @@ def check_route(save, path, body=None):
     if mode_of(save) == "career" and (path in GM_ROUTES or path in COACH_ROUTES):
         from Game import oc_career
         if path in GM_ROUTES and path not in oc_career.ROUTE_POWERS and path not in CAREER_GM_ROUTES and not controls_gm(save):
-            raise ValueError("Mode Carrière : cette action est gérée par le GM de votre équipe.")
+            raise ValueError("Career Mode: this action is managed by your team's GM.")
         if path in oc_career.ROUTE_POWERS:
             ok, message = oc_career.route_allowed(save, path, body)
             if not ok:
-                raise ValueError("Mode Carrière : " + message)
+                raise ValueError("Career Mode: " + message)
             return
         if path in COACH_ROUTES and not controls_coach(save):
-            raise ValueError("Mode Carrière : cette action n'est pas dans vos responsabilités actuelles.")
+            raise ValueError("Career Mode: this action is not in your current responsibilities.")
         return
     if path in GM_ROUTES and not controls_gm(save):
-        raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : cette action est gérée par le GM IA de votre équipe.")
+        raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : this action is handled by your team's AI GM.")
     if path in COACH_ROUTES and not controls_coach(save):
-        raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : cette action est gérée par le coach IA de votre équipe.")
+        raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : this action is handled by your team's AI coach.")
 
 
 def listing():

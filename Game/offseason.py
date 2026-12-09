@@ -48,22 +48,22 @@ def _tag_prices(save, ratings, ask):
 def tag_player(save, player_id):
     """Franchise tag : un joueur en fin de contrat est retenu un an à un salaire élevé ; un seul tag par intersaison."""
     if save.get("phase") != "resign":
-        raise ValueError("Le franchise tag se pose pendant les re-signatures.")
+        raise ValueError("The franchise tag is applied during re-signings.")
     if save.get("tag_used"):
-        raise ValueError("Vous avez déjà utilisé votre franchise tag cette année.")
+        raise ValueError("You have already used your franchise tag this year.")
     ti = save["team_index"]
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     if rt[(rt["team"] == ti) & (rt["player"] == player_id) & (rt["contract"] <= 1)].empty:
-        raise ValueError("Ce joueur n'est pas en fin de contrat dans votre effectif.")
+        raise ValueError("This player is not on a contract expiring on your roster.")
     ask = market(save, ratings)
     position = ratings.set_index("player_id").loc[player_id, "position"]
     price = economy.franchise_tag_price(_tag_prices(save, ratings, ask).get(position, []), ask[player_id])
     expiring = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]["player"]
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring)]["Offer"].sum()
     if committed + price > team_cap(save, ti):
-        return {"accepted": False, "price": price, "reason": "Vous n'avez pas assez de marge sous le plafond pour ce tag."}
+        return {"accepted": False, "price": price, "reason": "You do not have enough cap space for this tag."}
     _commit(ti, player_id, price, 2)                    # 1 an (décompté une fois au changement d'année)
     save.setdefault("resigned", []).append(player_id)
     save.setdefault("tagged", []).append(player_id)
@@ -76,18 +76,18 @@ def exercise_option(save, player_id):
     """Option de 5e année d'un rookie de 1er tour : un an de plus à 90 % de son prix (voir Game/contract_extras.py)."""
     from Game import contract_extras as CE
     if save.get("phase") != "resign":
-        raise ValueError("L'option se lève pendant les re-signatures.")
+        raise ValueError("The option is available during re-signings.")
     ti = save["team_index"]
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     row = rt[(rt["team"] == ti) & (rt["player"] == player_id)]
     if row.empty or not CE.option_available(save.get("first_round", {}), player_id, save["year"], int(row.iloc[0]["contract"])):
-        raise ValueError("Ce joueur n'est pas éligible à l'option de 5e année.")
+        raise ValueError("This player is not eligible for the fifth-year option.")
     price = CE.option_price(market(save, ratings)[player_id])
     expiring = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]["player"]
     if ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring)]["Offer"].sum() + price > team_cap(save, ti):
-        return {"accepted": False, "price": price, "reason": "Pas assez de marge sous le plafond pour lever l'option."}
+        return {"accepted": False, "price": price, "reason": "Not enough room under the cap to raise the option."}
     _commit(ti, player_id, price, 2)
     save.setdefault("resigned", []).append(player_id)
     save["first_round"].pop(player_id, None)
@@ -99,20 +99,20 @@ def restructure_contract(save, player_id):
     """Étire le contrat d'un an à montant total égal : le salaire annuel (et votre masse salariale) baisse."""
     from Game import contract_extras as CE
     if save.get("phase") in (None, "setup", "season_done") or not save.get("team"):
-        raise ValueError("Restructuration impossible à cette étape.")
+        raise ValueError("Restructuring is not possible at this stage.")
     ti = save["team_index"]
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     row = rt[(rt["team"] == ti) & (rt["player"] == player_id)]
     if row.empty:
-        raise ValueError("Ce joueur n'est pas dans votre effectif.")
+        raise ValueError("This player is not on your roster.")
     done = save.setdefault("restructured", {})
     if done.get(player_id) == save["year"]:
-        raise ValueError("Ce contrat a déjà été restructuré cette saison.")
+        raise ValueError("This contract has already been restructured this season.")
     salary = float(ct[ct["Player"] == player_id]["Offer"].sum())
     terms = CE.restructure_terms(salary, int(row.iloc[0]["contract"]))
     if terms is None:
-        raise ValueError("Seuls les contrats de 2 à 4 ans restants peuvent être restructurés.")
+        raise ValueError("Only contracts remaining for 2 to 4 years can be restructured.")
     new_salary, years = terms
     rt.loc[rt["player"] == player_id, "contract"] = years
     ct.loc[ct["Player"] == player_id, "Offer"] = new_salary
@@ -130,17 +130,17 @@ def offer_resign(save, player_id, salary, years):
     ct = pd.read_csv("Rosters/contracts.csv")
     row = rt[(rt["team"] == ti) & (rt["player"] == player_id) & (rt["contract"] <= 1)]
     if row.empty:
-        raise ValueError("Ce joueur n'est pas en fin de contrat dans votre effectif.")
+        raise ValueError("This player is not on a contract expiring on your roster.")
     ask = float(market(save, ratings)[player_id])
     salary, years = int(salary), int(years)
     if not 1 <= years <= 5:
-        raise ValueError("Durée entre 1 et 5 ans.")
+        raise ValueError("Duration between 1 and 5 years.")
     expiring_ids = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]["player"]
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring_ids)]["Offer"].sum()
     if committed + salary > team_cap(save, ti):
-        return {"accepted": False, "reason": "Vous n'avez pas assez de marge sous le plafond.", "ask": ask}
+        return {"accepted": False, "reason": "You don't have enough room under the cap.", "ask": ask}
     if salary < ask * 0.97 * gm.user_negotiation_factor(save):             # un bon négociateur obtient son joueur pour moins cher
-        return {"accepted": False, "reason": f"Offre insuffisante : le joueur demande environ {ask:,.0f} $.".replace(",", " "), "ask": ask}
+        return {"accepted": False, "reason": f"Offer insufficient: player demands approx {ask:,.0f} $.".replace(",", " "), "ask": ask}
     _commit(ti, player_id, salary, years + 1)
     save.setdefault("resigned", []).append(player_id)
     write_save(save)
@@ -300,25 +300,25 @@ def place_fa_bid(save, player_id, max_salary, years):
     """Offre maximale (enchère à procuration) : vous payez le prix minimum du joueur ou la 2e meilleure offre + 2 %."""
     fa = _fa(save)
     if _fa_over(save, fa):
-        raise ValueError("La période d'enchères est terminée : signez directement le joueur à son prix.")
+        raise ValueError("The bidding period is over: sign the player directly at their price.")
     rt = pd.read_csv("Rosters/roster_table.csv")
     if (rt["player"] == player_id).any():
-        raise ValueError("Ce joueur est déjà sous contrat.")
+        raise ValueError("This player is already under contract.")
     max_salary, years = int(max_salary), int(years)
     if not 1 <= years <= 5:
-        raise ValueError("Durée entre 1 et 5 ans.")
+        raise ValueError("Duration between 1 and 5 years.")
     asking = _asking_for(save, fa, player_id)
     if max_salary < asking:
-        return {"accepted": False, "reason": f"Sous son prix minimum ({asking:,.0f} $) : il refuserait. Il baissera ses prétentions s'il reste sans offre.".replace(",", " ")}
+        return {"accepted": False, "reason": f"Below his minimum price ({asking:,.0f} $): he would refuse. He will lower his asking price if he remains without an offer.".replace(",", " ")}
     others = sum(b["max"] for pid, b in fa["bids"].items() if pid != player_id)
     ti = save["team_index"]
     ct = pd.read_csv("Rosters/contracts.csv")
     payroll = float(ct[ct["Team"] == ti]["Offer"].sum())
     if payroll + others + max_salary > team_cap(save, ti):
-        return {"accepted": False, "reason": "Vos offres en cours (montants maximaux réservés) dépasseraient le plafond salarial."}
+        return {"accepted": False, "reason": "Your pending offers (maximum reserved amounts) would exceed the salary cap."}
     n_pending = len([p for p in fa["bids"] if p != player_id]) + 1
     if int((rt["team"] == ti).sum()) + n_pending > OFFSEASON_ROSTER_LIMIT:
-        return {"accepted": False, "reason": "Trop d'offres pour la taille de votre effectif."}
+        return {"accepted": False, "reason": "Too many offers for the size of your roster."}
     fa["bids"][player_id] = {"max": max_salary, "years": years}
     write_save(save)
     return {"accepted": True, "asking": asking}
@@ -346,26 +346,26 @@ def sign_free_agent(save, player_id, salary, years):
     """
     fa = _fa(save)
     if not _fa_over(save, fa):
-        raise ValueError("Pendant la free agency, placez une offre : le joueur signe (ou non) à la fin de la semaine.")
+        raise ValueError("During free agency, place an offer: the player signs (or not) at the end of the week.")
     ti = save["team_index"]
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     if (rt["player"] == player_id).any():
-        raise ValueError("Ce joueur est déjà sous contrat.")
+        raise ValueError("This player is already under contract.")
     salary, years = int(salary), int(years)
     if not 1 <= years <= 5:
-        raise ValueError("Durée entre 1 et 5 ans.")
+        raise ValueError("Duration between 1 and 5 years.")
     asking = float(fa["asking"].get(player_id, market(save, ratings)[player_id] * 0.9)) * gm.user_negotiation_factor(save)
     reserved = sum(b["max"] for pid, b in fa["bids"].items() if pid != player_id)
     payroll = ct[ct["Team"] == ti]["Offer"].sum()
     if payroll + reserved + salary > team_cap(save, ti):
-        return {"accepted": False, "reason": "Pas assez de marge sous le plafond salarial (offres en cours comprises).", "ask": asking}
+        return {"accepted": False, "reason": "Not enough room under the salary cap (including pending offers).", "ask": asking}
     limit = ROSTER_LIMIT if save["phase"] == "season" else OFFSEASON_ROSTER_LIMIT
     if (rt["team"] == ti).sum() >= limit:
-        return {"accepted": False, "reason": f"Effectif plein ({limit} joueurs max" + ("" if limit == ROSTER_LIMIT else " pendant l'intersaison") + ") : coupez un joueur d'abord.", "ask": asking}
+        return {"accepted": False, "reason": f"Full Roster ({limit} max players" + ("" if limit == ROSTER_LIMIT else " during the offseason") + ")( : drop a player first.", "ask": asking}
     if salary < asking:
-        return {"accepted": False, "reason": f"Le joueur demande {asking:,.0f} $ au minimum.".replace(",", " "), "ask": asking}
+        return {"accepted": False, "reason": f"Player demands {asking:,.0f} $ minimum.".replace(",", " "), "ask": asking}
     _commit(ti, player_id, salary, years)
     fa["bids"].pop(player_id, None)
     fa["asking"].pop(player_id, None)
@@ -482,7 +482,7 @@ def advance_fa_week(save):
     """Résout la semaine d'enchères en cours : signatures IA et vôtres, baisse des prétentions des invendus."""
     fa = _fa(save)
     if fa["over"]:
-        raise ValueError("La free agency est terminée.")
+        raise ValueError("Free agency is over.")
     week = fa["week"]
     FA.MIN_SALARY = economy.min_salary(save["year"])
     ratings = pd.read_csv("Players/all_players_ratings.csv")

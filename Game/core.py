@@ -104,8 +104,8 @@ def run_job(name, fn):
     """Lance fn(progress) en arrière-plan ; une seule tâche à la fois."""
     with _lock:
         if JOB["running"]:
-            raise RuntimeError("Une tâche est déjà en cours : " + JOB["name"])
-        JOB.update(running=True, name=name, message="Démarrage...", error=None, started=time.time())
+            raise RuntimeError("A task is already in progress: " + JOB["name"])
+        JOB.update(running=True, name=name, message="Starting...", error=None, started=time.time())
 
     def progress(msg):
         JOB["message"] = msg
@@ -119,7 +119,7 @@ def run_job(name, fn):
             JOB["error"] = f"{type(e).__name__}: {e}"
         finally:
             JOB["running"] = False
-            JOB["message"] = JOB["message"] if JOB["error"] else "Terminé"
+            JOB["message"] = JOB["message"] if JOB["error"] else "Finished"
 
     threading.Thread(target=target, daemon=True).start()
 
@@ -215,7 +215,7 @@ def release_contract(team_index, player_id, year):
     ct = pd.read_csv("Rosters/contracts.csv")
     mine = (rt["team"] == team_index) & (rt["player"] == player_id)
     if not mine.any():
-        raise ValueError("Ce joueur n'est pas dans l'effectif.")
+        raise ValueError("This player is not on the roster.")
     years = int(rt.loc[mine, "contract"].iloc[0])
     salary = float(ct.loc[(ct["Team"] == team_index) & (ct["Player"] == player_id), "Offer"].sum())
     dead = economy.dead_cap(salary, years, year)

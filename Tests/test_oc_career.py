@@ -126,8 +126,8 @@ class Firing(unittest.TestCase):
 
 class Reputation(unittest.TestCase):
     def test_good_season_raises_reputation_and_bad_lowers_it(self):
-        good = C.reputation_delta(rank=2, wins=12, expected=9, stage="Éliminé en Divisional", met=3, missed=0)
-        bad = C.reputation_delta(rank=30, wins=4, expected=9, stage="Non qualifié", met=0, missed=3)
+        good = C.reputation_delta(rank=2, wins=12, expected=9, stage="Eliminated in Divisional", met=3, missed=0)
+        bad = C.reputation_delta(rank=30, wins=4, expected=9, stage="Did not qualify", met=0, missed=3)
         self.assertGreater(good, 10)
         self.assertLess(bad, -10)
         self.assertLessEqual(C.update_reputation(99.0, 30.0), 100.0)
@@ -267,7 +267,7 @@ class DefensiveCoordinator(unittest.TestCase):
         self.assertIsNone(C.next_level(st, 3))                                    # dc3 ne monte pas sans une offre de head coach
         offers = C.make_offers(st, {t: 8 + i % 6 for i, t in enumerate("ABCDEFGHIJKLMNOP")}, "A", np.random.default_rng(1), 2026, vacancies=["B"])
         self.assertTrue(any(o["kind"] == "HC" for o in offers))
-        self.assertTrue(any(o["kind"] == "DC" and "défensif" in o["label"] for o in offers))
+        self.assertTrue(any(o["kind"] == "DC" and "Defensive" in o["label"] for o in offers))
 
 
 if __name__ == "__main__":

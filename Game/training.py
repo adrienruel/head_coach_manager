@@ -55,9 +55,9 @@ def set_st_share(save, value):
     try:
         value = int(value)
     except (TypeError, ValueError):
-        raise ValueError("Part des équipes spéciales inconnue.")
+        raise ValueError("Special teams share unknown.")
     if value not in ST_LEVELS.values():
-        raise ValueError("Part des équipes spéciales : 0, 10 ou 20 %.")
+        raise ValueError("Special teams share: 0, 10, or 20%.")
     save["st_practice"] = value
     write_save(save)
     return {"st_practice": value}
@@ -137,9 +137,9 @@ def set_share(save, value):
     try:
         value = int(value)
     except (TypeError, ValueError):
-        raise ValueError("Part d'entraînement inconnue.")
+        raise ValueError("Unknown practice squad.")
     if not 0 <= value <= 100:
-        raise ValueError("La part du playbook va de 0 à 100 %.")
+        raise ValueError("Playbook share ranges from 0 to 100%.")
     save["training_focus"] = value
     write_save(save)
     return {"training_focus": value}

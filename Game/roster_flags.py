@@ -16,16 +16,16 @@ FLAGS = ("IR", "PS")
 def validate(flag, injured_weeks, experience, current_flag, ps_count):
     """Peut-on placer ce joueur dans `flag` ('IR' ou 'PS') ? Retourne (ok, raison)."""
     if flag not in FLAGS:
-        return False, "Statut inconnu."
+        return False, "Unknown status."
     if current_flag == flag:
-        return False, "Le joueur a déjà ce statut."
+        return False, "Player already has this status."
     if flag == "IR" and injured_weeks < IR_MIN_WEEKS:
-        return False, f"Il faut une blessure d'au moins {IR_MIN_WEEKS} semaines pour aller sur la liste des blessés."
+        return False, f"Requires an injury of at least {IR_MIN_WEEKS} weeks to go on the injured list."
     if flag == "PS":
         if experience > PS_MAX_EXP:
-            return False, f"L'équipe d'entraînement est réservée aux joueurs de {PS_MAX_EXP} saisons d'expérience ou moins."
+            return False, f"The practice squad is reserved for players from {PS_MAX_EXP} season(s) of experience or less."
         if ps_count >= PS_SLOTS and current_flag != "PS":
-            return False, f"L'équipe d'entraînement est pleine ({PS_SLOTS} places)."
+            return False, f"Practice squad is full ({PS_SLOTS} slot(s)."
     return True, ""
 
 

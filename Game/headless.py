@@ -51,7 +51,7 @@ def play_offseason(year, progress=print):
         lifecycle.ensure_economy(save)                       # contrats de l'ancienne échelle -> échelle NFL (une seule fois)
         save.update(phase="resign", resigned=[])
         core.write_save(save)
-        progress(f"{year} : re-signatures et free agency")
+        progress(f"{year} : re-signings and free agency")
         offseason.finish_resign(save)                        # l'IA re-signe, puis les contrats avancent d'un an
         offseason.finish_free_agency(save)
         draft_api.prepare_draft(save, progress)
@@ -72,7 +72,7 @@ def play_initial_draft(year, progress=print, preset="ready"):
         tmpl = presets.restore(preset)
         save = {**tmpl, "phase": "resign", "team": None, "team_index": -1, "year": year, "cap": core.salary_cap(year), "draft": None, "log": []}
         core.write_save(save)
-        progress(f"{year} : draft initiale")
+        progress(f"{year} : initial draft")
         initial_league.convert(save, progress)
         draft_api.sim_draft_rest(save)
         draft_api.finish_draft(save, progress)

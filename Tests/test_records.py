@@ -25,9 +25,9 @@ class Records(unittest.TestCase):
 
     def test_best_single_seasons(self):
         recs = records.season_records(self.table, n=2)
-        self.assertEqual(recs["Yards à la passe"][0]["value"], 5000)
-        self.assertEqual(recs["Yards à la passe"][0]["year"], 2028)
-        self.assertEqual(recs["Yards à la course"][0]["name"], "Back")
+        self.assertEqual(recs["Passing Yards"][0]["value"], 5000)
+        self.assertEqual(recs["Passing Yards"][0]["year"], 2028)
+        self.assertEqual(recs["Rushing yards"][0]["name"], "Back")
         self.assertNotIn("Interceptions", recs.get("Interceptions", [{}])[0] if recs.get("Interceptions") else {})
 
     def test_career_adds_seasons_and_hall_of_fame_needs_retirement(self):

@@ -11,7 +11,7 @@ import numpy as np
 from FootballEngine import knowledge as KN
 
 PARTS = KN.BODY_PARTS
-LABELS = {"head": "Tête", "torso": "Torse", "arms": "Bras", "legs": "Jambes", "knees": "Genoux"}
+LABELS = {"head": "Head", "torso": "Torso", "arms": "Arm", "legs": "Legs", "knees": "Knees"}
 COLUMNS = KN.BODY_COLUMNS
 
 # exposition de chaque zone selon le poste (somme ~1)

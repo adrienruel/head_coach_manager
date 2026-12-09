@@ -62,7 +62,7 @@ def create_draftboard(team, data):
             g = ponderate_need(grade[k], needs[pos], philo["Need_or_value"])
             pg = ponderate_need(potential_grade[k], needs[pos], philo["Need_or_value"])
 
-            if philo["Actual_or_potential"] == "Actual":
+            if philo["Actual_or_potential"] == "News":
                 final_grade = (3 * g + pg) / 4
             elif philo["Actual_or_potential"] == "Potential":
                 final_grade = (g + pg) / 2

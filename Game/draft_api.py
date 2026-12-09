@@ -23,13 +23,13 @@ def prepare_draft(save, progress):
     import warnings
     warnings.filterwarnings("ignore")
     year = save["year"]
-    progress("Draft : classe de prospects...")
+    progress("Draft: prospect class...")
     from Draft import college_season
     college_season.ensure_class(year, progress)          # déjà générée au début de la saison : on la garde (et sa saison universitaire)
     college_season.finish_season()
-    progress("Draft : besoins des équipes...")
+    progress("Draft: team needs...")
     team_needs_generate.main()
-    progress("Draft : tableaux de draft de chaque équipe (scouting)...")
+    progress("Draft: draft boards for each team (scouting)...")
     draftboard.main()
     draft_preparation.main()
     _prepare_pick_order(year)
@@ -139,16 +139,16 @@ def draft_state(save, limit=600, tick_seconds=None):
 
 def _check_user_turn(ds, save):
     if ds.finished or ds.order.iloc[ds.current]["Teams"] != save["team"]:
-        raise ValueError("Ce n'est pas à votre tour de choisir.")
+        raise ValueError("It's not your turn to pick.")
     if save["draft"].get("offer"):
-        raise ValueError("Répondez d'abord à l'offre d'échange en attente.")
+        raise ValueError("Respond to the pending trade offer first.")
 
 
 def user_pick(save, player_id):
     ds = DraftSession(save)
     _check_user_turn(ds, save)
     if player_id not in set(ds.board["player_id"]):
-        raise ValueError("Ce joueur n'est plus disponible.")
+        raise ValueError("This player is no longer available.")
     ds.make_pick(player_id)
 
 
@@ -180,7 +180,7 @@ def draft_sim(save, mode, pick=None):
     """
     ds = DraftSession(save)
     if ds.finished:
-        raise ValueError("La draft est terminée.")
+        raise ValueError("The draft is over.")
     order = ds.order
     if mode == "one":
         ds.sim_step()
@@ -188,7 +188,7 @@ def draft_sim(save, mode, pick=None):
     if mode == "to_pick":
         target = int(pick)
         if target <= int(order.iloc[ds.current]["Pick"]):
-            raise ValueError(f"Le pick #{target} est déjà passé ou en cours.")
+            raise ValueError(f"Pick #{target} has already passed or is in progress.")
         idx = order.index[order["Pick"] == target]
         if len(idx) == 0:
             raise ValueError(f"Pick #{target} inconnu.")
@@ -200,7 +200,7 @@ def draft_sim(save, mode, pick=None):
         ds.sim_until(lambda i: False)
         n = None
     else:
-        raise ValueError("Mode de simulation inconnu.")
+        raise ValueError("Unknown simulation mode.")
     stopped = (not ds.finished) and order.iloc[ds.current]["Teams"] == save["team"]
     return {"simulated": n, "stopped_at_mine": bool(stopped)}
 
@@ -223,15 +223,15 @@ def finish_draft(save, progress):
     import Teams.team_players_eval as team_players_eval
     ds = DraftSession(save)
     if not ds.finished:
-        raise ValueError("La draft n'est pas terminée.")
+        raise ValueError("The draft is not finished.")
     if save["phase"] != "draft" or save["draft"].get("finished"):
-        raise ValueError("La draft est déjà clôturée.")
+        raise ValueError("The draft is already closed.")
     year = save["year"]
-    progress("Draft : mise à jour des picks et des besoins...")
+    progress("Draft: updating picks and needs...")
     from Draft import trading
     trading.rollover_capital(ds.capital, year).to_csv("Rosters/draft_capital.csv", index=False)
     ds.recap().to_csv("Draft/draft_recap.csv", index=False)
-    progress("Évaluations des équipes (rookies inclus)...")
+    progress("Team evaluations (including rookies)...")
     team_players_eval.main()
     team_needs_generate.main()
     save.setdefault("first_round", {}).update({p["player_id"]: year for p in ds.picks if p["round"] == 1})
@@ -247,7 +247,7 @@ def finish_draft(save, progress):
         from Game import udfa
         udfa.open_window(save)
         if not save.get("team"):
-            progress("Agents libres non draftés...")
+            progress("Undrafted free agents...")
             udfa.finish(save)
     from Game import trade_api, news
     trade_api.ai_trade_round(save, max_trades=3)           # échanges entre équipes IA après la draft

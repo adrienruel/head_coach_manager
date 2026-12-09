@@ -39,23 +39,23 @@ function masteryClass(m){return m>=75?"good":m>=62?"":"warn"}
 async function vPlaybook(){
   const d=await api("/api/playbook"); cache.playbook=d;
   const f=cache.pbFilter||"all";
-  const chips=[["all","Tous les jeux"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybook()">${n}</button>`).join(" ");
+  const chips=[["all","All games"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybook()">${n}</button>`).join(" ");
   const sec=d.categories.map(c=>{
     const ps=d.plays.filter(p=>p.category===c.id&&(f==="all"||p.base));
     if(!ps.length)return "";
     return `<h3 class="pbh">${esc(c.label)} <span class="muted">${ps.length}</span></h3><div class="pbgrid">`+ps.map(p=>
       `<div class="pbcard" onclick="showPlay('${p.id}')">${playSvg(p.diagram,false)}<div class="pbt"><b>${esc(p.label)}</b>${p.base?` <span class="chip" style="font-size:10px">BASE</span>`:""}</div>
-       <div class="bar" title="Maîtrise moyenne de l'attaque : ${p.mastery}"><span class="l" style="width:auto;margin-right:4px">Maîtrise</span><div class="t"><i style="width:${Math.max(0,Math.min(100,p.mastery))}%"></i></div><b class="${masteryClass(p.mastery)}" style="font-size:12px;width:30px;text-align:right">${Math.round(p.mastery)}</b></div></div>`).join("")+`</div>`}).join("");
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.plays.length} jeux · cliquez sur un jeu pour le détail</span><span style="margin-left:auto">${chips}</span></div>
-    <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · ligne blanche = route, pointillé vert = course, trait gris = blocage. La maîtrise est la moyenne de vos joueurs offensifs (elle s'améliore au training camp et à l'entraînement).</p></div>${sec}`;
+       <div class="bar" title="Average offensive control: ${p.mastery}"><span class="l" style="width:auto;margin-right:4px">Mastery</span><div class="t"><i style="width:${Math.max(0,Math.min(100,p.mastery))}%"></i></div><b class="${masteryClass(p.mastery)}" style="font-size:12px;width:30px;text-align:right">${Math.round(p.mastery)}</b></div></div>`).join("")+`</div>`}).join("");
+  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.plays.length} games · click a game for details</span><span style="margin-left:auto">${chips}</span></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · white line = route, green dotted line = course, gray line = blocking. Mastery is the average of your offensive linemen (it improves at training camp and practice).</p></div>${sec}`;
 }
 function showPlay(id){
   const p=(cache.playbook||{plays:[]}).plays.find(x=>x.id===id); if(!p)return;
   const info=Object.entries(p.info||{}).map(([k,v])=>`<tr><td class="muted">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
-  const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Adéquation face aux couvertures</h3><div class="row" style="gap:6px">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Points d'avantage pour l'attaque">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
-  $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Fermer</button></div>
+  const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row" style="gap:6px">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
+  $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
-    <table><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${p.diagram.formation==="shotgun"?"shotgun":"sous le centre"}</td></tr>${info}<tr><td class="muted">Maîtrise</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
+    <table><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${p.diagram.formation==="shotgun"?"shotgun":"under center"}</td></tr>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";
 }

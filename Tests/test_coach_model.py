@@ -180,11 +180,11 @@ class Calibration(unittest.TestCase):
 
 class RetireesBecomeCoaches(unittest.TestCase):
     def player(self, **kw):
-        return {"player_id": "PLY1", "name": "DOE  John", "position": "CB", "age": 34, "grade": 90.0, "drive": 85.0, **kw}
+        return {"player_id": "PLY1", "name": "DOE John", "position": "CB", "age": 34, "grade": 90.0, "drive": 85.0, **kw}
 
     def test_position_and_age_follow_the_player(self):
         c = M.coach_from_player(self.player(), np.random.default_rng(0))
-        self.assertEqual((c["name"], c["position"], c["age"], c["former_player_id"]), ("DOE  John", "DB", 34, "PLY1"))
+        self.assertEqual((c["name"], c["position"], c["age"], c["former_player_id"]), ("DOE John", "DB", 34, "PLY1"))
         self.assertEqual(M.coach_from_player(self.player(position="P"), np.random.default_rng(0))["position"], "ST")
 
     def test_stars_are_better_leaders_but_not_better_teachers(self):

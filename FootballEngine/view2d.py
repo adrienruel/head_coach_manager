@@ -81,7 +81,7 @@ def compact_trace(t: dict) -> dict:
 
 def look_view(look: dict, offense: str, defense: str, down: int, dist: int, yard: int) -> dict:
     """Alignement pré-snap (plays2d.presnap_look) au format d'une action du replay (une seule frame)."""
-    return {"id": "presnap", "head": "", "text": "Alignement avant le snap", "offense": offense, "defense": defense, "down": down, "dist": dist,
+    return {"id": "presnap", "head": "", "text": "Pre-snap alignment", "offense": offense, "defense": defense, "down": down, "dist": dist,
             "yard": yard, "score": None, "q": None, "trace": compact_trace(look)}
 
 
@@ -222,4 +222,4 @@ if __name__ == "__main__":
     with open(out, "w", encoding="utf-8") as f:
         f.write(render_html(res))
     n2d = sum(1 for e in res.events if e.trace)
-    print(f"{out} : {res.score} — {n2d} actions jouées en 2D sur {sum(1 for e in res.events if e.type in ('run', 'pass', 'sack'))}")
+    print(f"{out} : {res.score} — {n2d} actions played in 2D on {sum(1 for e in res.events if e.type in ('run', 'pass', 'sack'))}")

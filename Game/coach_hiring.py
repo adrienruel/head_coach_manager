@@ -285,17 +285,17 @@ def answer_poach(save, coach_id, keep):
     m = _market(save)
     offer = next((o for o in m.get("poach", []) if o["coach_id"] == coach_id and o["answer"] is None), None)
     if offer is None:
-        raise ValueError("Pas d'offre en attente pour ce coach.")
+        raise ValueError("No offers pending for this coach.")
     year, team = int(save["year"]), save["team"]
     coaches, tc = load_all(year)
     mask = (tc["Team"] == team) & (tc["Coach"] == coach_id)
     if not mask.any():
-        raise ValueError("Ce coach n'est plus dans votre staff.")
+        raise ValueError("This coach is no longer on your staff.")
     row = tc[mask].iloc[0]
     if keep:
         raised = float(row["salary"]) * RETAIN_RAISE
         if payrolls_of(tc).get(team, 0.0) - float(row["salary"]) + raised > budget_of(save):
-            return {"accepted": False, "reason": "Cette augmentation dépasserait le budget de votre staff."}
+            return {"accepted": False, "reason": "This raise would exceed your staff's budget."}
         tc.loc[mask, ["salary", "contract"]] = [raised, max(int(row["contract"]), 2)]
         offer["answer"] = "kept"
     else:
@@ -334,9 +334,9 @@ def firing_open(save):
 def end_firing(save):
     """Clôt l'étape des licenciements : le marché s'ouvre."""
     if not market_open(save):
-        raise ValueError("Le marché des coachs est fermé.")
+        raise ValueError("The coach market is closed.")
     if any(o["answer"] is None for o in _market(save).get("poach", [])):
-        raise ValueError("Répondez d'abord aux offres reçues par vos coachs (les retenir ou les laisser partir).")
+        raise ValueError("First respond to the offers received by your coaches (keep them or let them go).")
     _market(save)["firing"] = False
     write_save(save)
     return {"ok": True}
@@ -344,7 +344,7 @@ def end_firing(save):
 
 def _require_market_step(save):
     if firing_open(save):
-        raise ValueError("Terminez d'abord l'étape des licenciements (qui part, qui reste) avant d'ouvrir le marché.")
+        raise ValueError("Finish the release step (who leaves, who stays) before opening the market.")
 
 
 def _market(save):
@@ -364,7 +364,7 @@ def _round_roles(save):
 def candidates(save, role, search=None, limit=40):
     """Coachs libres avec note pour `role`, salaire demandé, motivation, chance d'accepter une offre standard et vos offres."""
     if role not in CM.ALL_ROLES:
-        raise ValueError("Poste inconnu.")
+        raise ValueError("Unknown position.")
     year, team = int(save["year"]), save["team"]
     coaches, tc = load_all(year)
     records = _records(coaches)
@@ -424,24 +424,24 @@ def state(save):
 def place_bid(save, role, coach_id, salary, years):
     m = _market(save)
     if not market_open(save):
-        raise ValueError("Le marché des coachs est fermé.")
+        raise ValueError("The coach market is closed.")
     _require_market_step(save)
     if role not in _round_roles(save):
-        raise ValueError("Ce poste ne se joue pas à ce tour.")
+        raise ValueError("This position is not played this round.")
     coaches, tc = load_all(int(save["year"]))
     if role in staffs_of(tc).get(save["team"], {}):
-        raise ValueError("Ce poste est occupé : licenciez d'abord son titulaire (onglet Staff).")
+        raise ValueError("This position is filled: fire the starter first (Staff tab).")
     if coach_id in set(tc["Coach"]) or coach_id not in set(coaches["coach_id"]):
-        raise ValueError("Ce coach n'est pas libre.")
+        raise ValueError("This coach is not free.")
     salary, years = float(salary), int(years)
     if not 1 <= years <= 5 or salary <= 0:
-        raise ValueError("Offre invalide (durée de 1 à 5 ans, salaire positif).")
+        raise ValueError("Invalid offer (duration of 1 to 5 years, positive salary).")
     bids = m["bids"].setdefault(role, {})
     if coach_id not in bids and len(bids) >= MAX_BIDS_PER_ROLE:
-        raise ValueError(f"Au plus {MAX_BIDS_PER_ROLE} offres par poste.")
+        raise ValueError(f"At most {MAX_BIDS_PER_ROLE} offers by position.")
     budget = budget_of(save)
     if payrolls_of(tc).get(save["team"], 0.0) + salary > budget:
-        return {"accepted": False, "reason": "Cette offre dépasserait le budget de votre staff."}
+        return {"accepted": False, "reason": "This offer would exceed your staff's budget."}
     bids[coach_id] = {"salary": salary, "years": years}
     write_save(save)
     return {"accepted": True}
@@ -458,7 +458,7 @@ def advance_round(save):
     """Joue le tour en cours : retourne le résultat de vos offres et les embauches de la ligue."""
     m = _market(save)
     if not market_open(save):
-        raise ValueError("Le marché des coachs est fermé.")
+        raise ValueError("The coach market is closed.")
     _require_market_step(save)
     year, team = int(save["year"]), save["team"]
     roles = _round_roles(save)
@@ -509,8 +509,8 @@ def finish_market(save):
     if mine:
         coaches, _ = load_all(year)
         names = coaches.drop_duplicates("coach_id").set_index("coach_id")["name"].to_dict()
-        m["log"].append({"round": "auto", "mine": [{"role": h["role"], "coach": names.get(h["coach_id"]), "status": "embauché",
-                                                     "reason": "poste vacant pourvu automatiquement"} for h in mine], "league": []})
+        m["log"].append({"round": "auto", "mine": [{"role": h["role"], "coach": names.get(h["coach_id"]), "status": "Hired",
+                                                     "reason": "vacant position filled automatically"} for h in mine], "league": []})
     save["phase"] = "resign"
     write_save(save)
     return {"ok": True, "auto_hired": len(mine)}

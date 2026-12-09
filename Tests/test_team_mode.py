@@ -104,9 +104,9 @@ class TradeValueByMode(unittest.TestCase):
 class Description(unittest.TestCase):
     def test_text_mentions_mode_and_context(self):
         text = TM.describe("rebuild", "4-13", 28)
-        self.assertIn("Reconstruction", text)
+        self.assertIn("Rebuild", text)
         self.assertIn("4-13", text)
-        self.assertIn("n°28", text)
+        self.assertIn("#28", text)
 
 
 if __name__ == "__main__":

@@ -112,7 +112,7 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
         if not valid:
             new_asking[pid] = lowered_asking(p["asking"], p["market"], week, rng)
             if mine is not None:
-                user_results[pid] = {"won": False, "reason": "Personne n'a atteint son prix minimum cette semaine."}
+                user_results[pid] = {"won": False, "reason": "No one reached their minimum price this week."}
             continue
         winner = valid[0]
         runner = valid[1]["max"] if len(valid) > 1 else 0.0
@@ -129,5 +129,5 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
                          "bids": len(valid), "runner_up": runner})
         if mine is not None:
             user_results[pid] = ({"won": True, "price": price, "bids": len(valid)} if winner["team"] == user_team else
-                                 {"won": False, "reason": f"Les {winner['team']} ont fait une meilleure offre."})
+                                 {"won": False, "reason": f"The {winner['team']} made a better offer."})
     return {"signings": signings, "asking": new_asking, "user": user_results}

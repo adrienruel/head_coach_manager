@@ -72,7 +72,7 @@ class CareerStats(unittest.TestCase):
         self.assertEqual(c["points"][0]["peer_pass_yds"], 2200.0)       # moyenne des QB titulaires de la saison
         h = career_stats.team_history(t, "Bears")
         self.assertEqual(h[0]["year"], 2031)
-        self.assertEqual(h[0]["leaders"]["Course"]["player_id"], "R1")
+        self.assertEqual(h[0]["leaders"]["Run"]["player_id"], "R1")
         lead = career_stats.leaders_by_season(t, "pass_yds")
         self.assertEqual(lead[0]["rows"][0]["player_id"], "Q1")
         with self.assertRaises(ValueError):

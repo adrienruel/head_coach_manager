@@ -227,7 +227,7 @@ def _sandbox(argv):
     n = int(argv[2]) if len(argv) > 2 else 200
     rb = roster.load_team(off_name).best("RB")
     rng = random.Random(1)
-    print(f"Porteur : {rb.name} ({off_name}, speed {rb['speed']:.0f}, {max_speed(rb):.2f} yd/s, accél. {acceleration(rb):.1f} yd/s²)")
+    print(f"Carrier: {rb.name} ({off_name}, speed {rb['speed']:.0f}, {max_speed(rb):.2f} yds/sec, acc. {acceleration(rb):.1f} yd/s²)")
     for s in roster.load_team(def_name).players.get("S", [])[:3]:
         print(f"  contre {s.name} (speed {s['speed']:.0f}, {max_speed(s):.2f} yd/s)")
         for angle in (15, 35, 60):
@@ -236,7 +236,7 @@ def _sandbox(argv):
                 c, x, _t = chase(rb, s, rng, start_gap=rng.uniform(6, 10), angle_deg=angle + rng.uniform(-8, 8))
                 caught += c
                 xs.append(x)
-            print(f"    angle {angle:>2}° : rattrapé {caught / n:5.1%}, gain moyen {sum(xs) / n - 40:5.1f} yards")
+            print(f"    angle {angle:>2}° : recovered {caught / n:5.1%}, avg gain {sum(xs) / n - 40:5.1f} yards")
 
 
 if __name__ == "__main__":

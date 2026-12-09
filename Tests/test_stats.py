@@ -50,9 +50,9 @@ class Totals(unittest.TestCase):
     def test_leaders_are_sorted_and_respect_minimums_with_a_fallback(self):
         g = frame(row(player_id="A", pass_att=200, pass_cmp=130, pass_yds=1500), row(player_id="B", pass_att=30, pass_cmp=25, pass_yds=2000),
                   row(player_id="C", pass_att=150, pass_cmp=90, pass_yds=1000))
-        lead = ST.leaders(ST.season_totals(g))["Yards à la passe"]
+        lead = ST.leaders(ST.season_totals(g))["Passing Yards"]
         self.assertEqual([p["player_id"] for p in lead], ["A", "C"])                          # B n'a pas 100 tentatives
-        early = ST.leaders(ST.season_totals(frame(row(player_id="B", pass_att=30, pass_yds=200))))["Yards à la passe"]
+        early = ST.leaders(ST.season_totals(frame(row(player_id="B", pass_att=30, pass_yds=200))))["Passing Yards"]
         self.assertEqual(early[0]["player_id"], "B")                                          # début de saison : repli sans minimum
 
 
@@ -106,8 +106,8 @@ class Awards(unittest.TestCase):
             row(player_id="D", name="D", team="Win", position="LB", tackles=140, tfl=15)))
         a = ST.awards(t, {"Win": 14, "Lose": 3}, rookies={"R"})
         self.assertEqual(a["MVP"]["player_id"], "A")
-        self.assertEqual(a["Rookie de l'année"]["player_id"], "R")
-        self.assertEqual(a["Meilleur défenseur"]["player_id"], "D")
+        self.assertEqual(a["Rookie of the Year"]["player_id"], "R")
+        self.assertEqual(a["Best defensive player"]["player_id"], "D")
 
     def test_empty_season(self):
         self.assertEqual(ST.awards(ST.season_totals(None)), {})
