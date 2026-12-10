@@ -25,17 +25,6 @@ def to_new(grade):
     return C_NEW + K * (np.asarray(grade, dtype=float) - C_OLD)
 
 
-ROOKIE_FLOOR, ROOKIE_KNEE = 60.0, 68.0       # plancher des notes de rookies à la génération (ordre de grandeur) ; au-dessus du genou, rien ne change
-
-
-def to_rookie(grade):
-    """Échelle des prospects : comme `to_new`, mais les notes sous le genou (68) sont écrasées vers un plancher de 60 (courbe exponentielle, pente 1 au genou :
-    l'ordre est conservé et le haut de classe ne bouge pas). 28 → 60,1 · 50 → 60,8 · 60 → 62,9 · 64 → 64,9 · 68 et plus : inchangé."""
-    x = to_new(grade)
-    span = ROOKIE_KNEE - ROOKIE_FLOOR
-    return np.where(x < ROOKIE_KNEE, ROOKIE_KNEE - span * (1.0 - np.exp(-(ROOKIE_KNEE - x) / span)), x)
-
-
 def to_legacy(grade):
     return C_OLD + (np.asarray(grade, dtype=float) - C_NEW) / K
 
