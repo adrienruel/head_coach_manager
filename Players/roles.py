@@ -89,24 +89,31 @@ def add_roles(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _slot_cost(position: str, slot_index: int, role: str) -> float:
+    """Points de note perdus par un joueur de rôle `role` à l'emplacement `slot_index` (la pénalité de match ; pour RB/FB, MISFIT aussi)."""
+    if position == "RB":
+        slots = SLOTS["RB"]
+        return 0.0 if not role or SLOT_ROLE[slots[slot_index]] == role else MISFIT
+    return misfit(position, slot_index, role)
+
+
 def auto_order(position: str, players: List[Dict]) -> List[Dict]:
     """
-    Composition automatique d'un poste : chaque emplacement reçoit le meilleur joueur de son rôle (puis, à défaut, le meilleur restant) ;
-    les autres suivent par note. players : dicts avec « grade » et « role ». Postes sans emplacements : meilleurs joueurs d'abord.
+    Composition automatique d'un poste : affectation OPTIMALE des meilleurs joueurs aux emplacements (LT, LG, C... / LE, DT, DT, RE) en
+    maximisant la somme des notes moins la pénalité de rôle que le match applique vraiment (un DT en bout de ligne perd MISFIT points).
+    Un joueur nettement meilleur passe donc devant un spécialiste, un spécialiste à peine moins bon est préféré, et aucun DE/DT n'est
+    inversé quand l'échange est rentable. Les autres joueurs suivent par note. players : dicts avec « grade » et « role ».
     """
     ranked = sorted(players, key=lambda p: -(p.get("grade") or 0))
-    grades = [float(p.get("grade") or 0) for p in ranked]
-    tolerance = ROLE_TOLERANCE_SD * (pstdev(grades) if len(grades) > 1 else 0.0)        # indépendant de l'échelle de notes
     slots = SLOTS.get(position)
-    if not slots:
+    if not slots or not ranked:
         return ranked
-    left, chosen = list(ranked), []
-    for slot in slots:
-        want = SLOT_ROLE[slot]
-        pick = next((p for p in left if p.get("role") == want), None)
-        if left and (pick is None or (left[0].get("grade") or 0) - (pick.get("grade") or 0) > tolerance):
-            pick = left[0]                          # pas de spécialiste, ou un spécialiste bien plus faible : le meilleur restant
-        if pick is not None:
-            chosen.append(pick)
-            left.remove(pick)
-    return chosen + left
+    pool = ranked[:len(slots) + 5]                                        # au-delà, personne ne peut entrer dans le onze (écart de note > pénalité)
+    from scipy.optimize import linear_sum_assignment
+    import numpy as np
+    value = np.array([[float(p.get("grade") or 0) - _slot_cost(position, j, p.get("role")) for j in range(len(slots))] for p in pool])
+    rows, cols = linear_sum_assignment(-value)
+    by_slot = {int(c): pool[int(r)] for r, c in zip(rows, cols)}
+    chosen = [by_slot[j] for j in range(len(slots)) if j in by_slot]
+    taken = {id(p) for p in chosen}
+    return chosen + [p for p in ranked if id(p) not in taken]

@@ -51,6 +51,14 @@ class AutoOrder(unittest.TestCase):
         self.assertEqual(order[:5], ["t1", "g1", "c1", "g2", "t2"])           # LT LG C RG RT
         self.assertEqual(sorted(order), sorted(p["name"] for p in ol))
 
+    def test_no_end_plays_tackle_and_no_tackle_plays_end_when_the_swap_pays_off(self):
+        mk = lambda n, role, g: {"name": n, "role": role, "grade": g}  # noqa: E731
+        dl = [mk("dt1", "DT", 80), mk("dt2", "DT", 79), mk("dt3", "DT", 78), mk("de1", "DE", 77), mk("de2", "DE", 76), mk("de3", "DE", 60)]
+        order = [p["name"] for p in roles.auto_order("DL", dl)]
+        self.assertEqual(sorted(order[:4]), ["de1", "de2", "dt1", "dt2"])        # DT3 à 78 perdrait 3 points en bout de ligne : DE1/DE2 aux bouts
+        self.assertEqual({order[0], order[3]}, {"de1", "de2"})
+        self.assertEqual({order[1], order[2]}, {"dt1", "dt2"})
+
     def test_a_much_better_player_is_not_benched_for_a_specialist(self):
         mk = lambda n, role, g: {"name": n, "role": role, "grade": g}  # noqa: E731
         ol = [mk("star", "C", 99), mk("t1", "OT", 50), mk("g1", "G", 49), mk("g2", "G", 48), mk("t2", "OT", 47), mk("c1", "C", 46)]
