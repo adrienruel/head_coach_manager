@@ -76,6 +76,7 @@ class Coach:
     team_chemistry: float = 65.0
     scheme: str = ""
     trick_plays: float = 50.0         # goût des jeux truqués (reverse, flea flicker) et des fausses courses
+    youth: float = 50.0               # préférence du head coach : 0 = vétérans, 100 = jeunes (choix des titulaires à talent proche)
 
 
 @dataclass
@@ -142,6 +143,12 @@ def _player(row, mastery=None, traits=None, wear=None, body=None, morale=None) -
                   morale_pts=(((morale or {}).get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))
 
 
+def _default_youth(name) -> float:
+    """Préférence jeunes / vétérans par défaut d'un coach sans valeur enregistrée : stable (tirée du nom), de 20 à 80, moyenne 50."""
+    import zlib
+    return 20.0 + zlib.crc32(str(name).encode("utf-8")) % 61
+
+
 def _coach(row) -> Coach:
     def val(key, default):
         v = row.get(key)
@@ -150,7 +157,7 @@ def _coach(row) -> Coach:
     return Coach(str(row.get("name", "?")), val("play_calling", 65), val("gameplanning", 65), val("discipline", 65), val("run_pass", 50),
                  val("aggressiveness", 50), val("blitz", 50), val("man_zone", 50), val("tempo", 50), val("pass_depth", 50),
                  val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme),
-                 val("trick_plays", 50))
+                 val("trick_plays", 50), val("youth", _default_youth(row.get("name"))))
 
 
 def _records(df: pd.DataFrame) -> List[dict]:
@@ -194,6 +201,8 @@ def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
 
 PHILOSOPHY_SELECTION = 5.0       # poids de l'écart (note selon la philosophie de l'équipe - note équilibrée) dans le choix des titulaires par le staff
 MORALE_SELECTION = 3.0           # le moral compte dans le choix des titulaires : points de sélection par point d'attribut de moral (cf. knowledge.MORALE_SLOPE)
+YOUTH_SELECTION = 4.0            # préférence jeunes / vétérans du staff : points de sélection (±) à l'extrême ; sert surtout à départager des joueurs proches
+YOUTH_REF_AGE, YOUTH_AGE_SPAN = 27.0, 5.0
 PHILOSOPHY_PATH = "Teams/team_players_philosophy.csv"
 WEIGHTS_PATH = "Players/Players_weights.csv"
 
@@ -217,6 +226,12 @@ def philosophy_weights(path=PHILOSOPHY_PATH, weights_path=WEIGHTS_PATH):
                 team[pos] = (mine, balanced)
         out[r.Team] = team
     return out
+
+
+def youth_bonus(ages, youth: float) -> pd.Series:
+    """Points de sélection selon l'âge et la préférence du coach (youth 0 = vétérans, 100 = jeunes) : un coach « jeunes » pousse les moins de 27 ans, un coach « vétérans » les plus âgés."""
+    term = ((YOUTH_REF_AGE - ages.astype(float)) / YOUTH_AGE_SPAN).clip(-1.0, 1.0)
+    return YOUTH_SELECTION * (float(youth) - 50.0) / 50.0 * term
 
 
 def philosophy_delta(g: pd.DataFrame, weights) -> pd.Series:
@@ -244,6 +259,9 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
         if pos not in order:                                           # + philosophie de l'équipe (playbook des coordinateurs) et moral
             if philo and pos in philo:
                 g = g.assign(grade_sel=g["grade_sel"] + PHILOSOPHY_SELECTION * philosophy_delta(g, philo[pos]))
+            hc = (coaches or {}).get("HC")
+            if hc is not None and "age" in g.columns and getattr(hc, "youth", 50.0) != 50.0:
+                g = g.assign(grade_sel=g["grade_sel"] + youth_bonus(g["age"], hc.youth))
             if morale:
                 g = g.assign(grade_sel=g["grade_sel"] + MORALE_SELECTION * g["player_id"].astype(str).map(
                     lambda pid: (morale.get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))

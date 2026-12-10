@@ -23,6 +23,7 @@ AUTO_GAIN, AUTO_OTHERS, AUTO_DECLINE = 1.25, 0.9, 0.8             # focus « aut
 BALANCED_GAIN, BALANCED_DECLINE = 1.1, 0.9               # focus d'intersaison : catégorie ciblée / autres catégories / déclin de la catégorie ciblée
 GROWTH_BASE = 0.7                                                   # progression de base réduite : les rookies arrivent plus haut, le drive fait la différence (Players/development.DRIVE_SPEED)
 PHYSICAL_GROWTH = 0.8                                               # les progrès des attributs physiques sont un peu freinés (les vieux étaient surnotés)
+YOUNG_GROWTH_BOOST = {22: 1.5, 23: 1.4, 24: 1.25, 25: 1.1}            # coefficient de progression des jeunes (<= 22 ans : x1,5) : les années 1-3 comptent plus de titulaires, comme en NFL
 DECLINE_CAP = 4.5                                                   # perte moyenne maximale par an et par attribut
 
 
@@ -64,21 +65,43 @@ def _focus_effect(focus, cat):
 
 
 IDLE_WEEKS_PER_POINT = {"physical": 10.0, "technical": 20.0, "mental": 80.0}   # semaines de blessure / suspension pour perdre 1 point par attribut de la catégorie
+WEAR_AGE_START, WEAR_AGE_SLOPE, WEAR_AGE_MAX = 28, 0.2, 2.5                     # un joueur de plus de 28 ans se remet moins bien d'une absence : x1,4 à 30 ans, x2 à 33 ans (plafond x2,5)
 FREE_AGENT_LOSS = {"physical": 1.5, "technical": 1.0, "mental": 0.3}            # perte moyenne par an d'un joueur sans équipe (pas de jeu, pas de staff) ; il ne progresse plus
 
 
-def layoff_loss(cat, idle_weeks, free_agent):
-    """Points perdus par un attribut de la catégorie `cat` à cause de l'inactivité (semaines de blessure ou de suspension) ou d'une année sans équipe."""
-    mean = idle_weeks / IDLE_WEEKS_PER_POINT.get(cat, 1e9) + (FREE_AGENT_LOSS.get(cat, 0.0) if free_agent else 0.0)
+def wear_factor(age):
+    """Coefficient d'usure des absences selon l'âge : 1 jusqu'à WEAR_AGE_START, puis croissant."""
+    if age is None or age <= WEAR_AGE_START:
+        return 1.0
+    return min(WEAR_AGE_MAX, 1.0 + WEAR_AGE_SLOPE * (age - WEAR_AGE_START))
+
+
+def layoff_loss(cat, idle_weeks, free_agent, age=None):
+    """Points perdus par un attribut de la catégorie `cat` à cause de l'inactivité (semaines de blessure ou de suspension, d'autant plus lourdes que le joueur est âgé) ou d'une année sans équipe."""
+    mean = idle_weeks / IDLE_WEEKS_PER_POINT.get(cat, 1e9) * wear_factor(age) + (FREE_AGENT_LOSS.get(cat, 0.0) if free_agent else 0.0)
     return _stochastic_round(mean) if mean > 0 else 0
 
 
-def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0, focus=None, idle_weeks=0, free_agent=False):
-    """`focus` (physical / technical / mental) : intersaison orientée sur une catégorie (x1,5 de progression, déclin atténué), les autres progressent moins. `dev` : score de développement (coach, chance) et `drive_term` (drive en écarts-types) : amplifient / réduisent les progressions positives."""
+PLAY_GROWTH_MIN, PLAY_GROWTH_MAX, PLAY_GROWTH_AGE = 0.6, 1.3, 25         # plus un jeune joue, plus il progresse : x0,6 sans jouer, x1,3 en titulaire à plein temps (jusqu'à 25 ans)
+IN_SEASON_SHARE = 0.4                                                       # part de la croissance annuelle acquise pendant la saison (le reste à l'intersaison)
+
+
+def play_multiplier(age, snap_share):
+    """Coefficient de progression selon le temps de jeu (snap_share : 0 à 1 ; None = inconnu, neutre)."""
+    if snap_share is None or age > PLAY_GROWTH_AGE:
+        return 1.0
+    return PLAY_GROWTH_MIN + (PLAY_GROWTH_MAX - PLAY_GROWTH_MIN) * min(1.0, max(0.0, snap_share))
+
+
+def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_term=0.0, focus=None, idle_weeks=0, free_agent=False,
+                       snap_share=None, growth_scale=1.0, in_season=False):
+    """`snap_share` : part de temps de jeu (modifie la croissance des jeunes). `growth_scale` : fraction de la croissance annuelle appliquée (intersaison : 1 - IN_SEASON_SHARE).
+    `in_season` : palier de milieu de saison, croissance seule (ni déclin, ni usure : ils restent à l'intersaison).
+    `focus` (physical / technical / mental) : intersaison orientée sur une catégorie (x1,5 de progression, déclin atténué), les autres progressent moins. `dev` : score de développement (coach, chance) et `drive_term` (drive en écarts-types) : amplifient / réduisent les progressions positives."""
     age = actual_row['age']
     if focus == 'auto':
         focus = 'auto:' + auto_category(actual_row, potential_row, attributes)
-    multiplier = growth_multiplier(dev, drive_term)
+    multiplier = growth_multiplier(dev, drive_term) * play_multiplier(age, snap_share) * growth_scale
     for attr, cat in zip(attributes['Attribute'], attributes['Category']):
         actual_value = actual_row[attr]
         if actual_value <= 10:  # attribut non applicable au poste (valeur de remplissage)
@@ -90,8 +113,12 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
             continue
         if age < GROWTH_UNTIL[cat]:
             improvement = np.random.randint(-1, 6)
+        elif in_season:
+            continue
         else:
             improvement = _stochastic_round(decline_mean(cat, age, actual_row.get('position')) + np.random.uniform(-1.5, 1.5))
+        if in_season and improvement < 0:
+            improvement = 0
         if focus:
             gain, shield = _focus_effect(focus, cat)
             if improvement > 0:
@@ -99,12 +126,14 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
             elif improvement < 0:
                 improvement = -_stochastic_round(-improvement * shield)
         if improvement > 0:
-            improvement = _stochastic_round(improvement * GROWTH_BASE * multiplier)
+            young = YOUNG_GROWTH_BOOST.get(max(age, 22), 1.0)
+            improvement = _stochastic_round(improvement * GROWTH_BASE * multiplier * young)
         if improvement > 0 and cat == "physical":
             improvement = _stochastic_round(improvement * PHYSICAL_GROWTH)
         if free_agent and improvement > 0:
             improvement = 0                                         # sans équipe : aucun progrès
-        actual_value = actual_value + min(diff, improvement) - layoff_loss(cat, idle_weeks, free_agent)
+        loss = 0 if in_season else layoff_loss(cat, idle_weeks, free_agent, age)
+        actual_value = actual_value + min(diff, improvement) - loss
         actual_row[attr] = max(0, min(100, actual_value))  # bornage 0-100
     return actual_row
 
@@ -189,6 +218,8 @@ def main(focus=None):
     potential_by_id = all_potential.drop_duplicates('player_id').set_index('player_id')
 
     idle = _idle_weeks()
+    from Game import playing_time
+    share = playing_time.season_share()
     signed_ids = set(roster_table["player"])
     updated_players = []
 
@@ -199,7 +230,8 @@ def main(focus=None):
             updated_players.append(player)
             continue
         player = player_progression(player.copy(), potential_by_id.loc[pid], attributes, dev=scores.loc[index, 'dev'], drive_term=scores.loc[index, 'drive_term'], focus=focus.get(pid, 'auto'),
-                                    idle_weeks=idle.get(pid, 0), free_agent=pid not in signed_ids)
+                                    idle_weeks=idle.get(pid, 0), free_agent=pid not in signed_ids,
+                                    snap_share=share.get(str(pid), 0.0), growth_scale=1.0 - IN_SEASON_SHARE)
         player = recalculate_grade(player, weights_df)
         updated_players.append(player)
 
@@ -216,6 +248,7 @@ def main(focus=None):
     updated_df.sort_values('grade', ascending=False, inplace=True)
     updated_df.to_csv("Players/all_players_ratings.csv", index=False)
     all_potential.to_csv("Players/all_players_potentials.csv", index=False)
+    playing_time.reset()                                         # nouvelle saison : compteurs de snaps remis à zéro
     print(updated_df.head(10))
     print("✅ Update complete!")
 
