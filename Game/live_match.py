@@ -8,7 +8,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, callsheet, recap, render_text, roster, season_tendencies, view2d
+from FootballEngine import adapter, callsheet, concepts, recap, render_text, roster, season_tendencies, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
@@ -276,8 +276,9 @@ class LiveMatch:
 def options():
     """Vocabulaire proposé par l'interface (identifiants et libellés)."""
     return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
-            "run": [{"id": k, "label": v.name} for k, v in RUN_PLAYS.items()],
-            "pass": [{"id": k, "label": v.name, "depth": v.depth} for k, v in PASS_CONCEPTS.items()],
+            "categories": [{"id": k, "label": n} for k, n in concepts.GRAND_TYPES],           # grands types : l'interface n'affiche qu'une catégorie à la fois
+            "run": [{"id": k, "label": v.name, "category": concepts.grand_type(k)} for k, v in RUN_PLAYS.items()],
+            "pass": [{"id": k, "label": v.name, "depth": v.depth, "category": concepts.grand_type(k)} for k, v in PASS_CONCEPTS.items()],
             "tags": [{"id": t, "label": t.replace("_", " ")} for t in OFFENSE_TAGS],
             "formations": [{"id": k, "label": v["label"]} for k, v in FORMATIONS.items()],
             "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},

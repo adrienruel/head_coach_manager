@@ -75,7 +75,7 @@ async function liveSend(payload){
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
-    if(!LS.play){toast("Choose game",true);return}
+    if(!LS.play){toast("Choose a play",true);return}
     liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation}});
   }else if(p.kind==="defense"){
     liveSend({action:"call",call:{personnel:LS.d_personnel,coverage:LS.d_coverage,blitz:LS.d_blitz,tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press}});
@@ -95,9 +95,9 @@ const pickLS=(k,v)=>{LS[k]=v;renderLive()};
 const fmtClock=c=>`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`;
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
-  const me=l.user, opp=l.opponent, ord=n=>n===1?"1er":n+"e";
+  const me=l.user, opp=l.opponent, ord=ordinal;
   const dots=n=>"●".repeat(n)+"○".repeat(Math.max(0,3-n));
-  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`Line of ${pos} de ${l.offense}`:`Line of ${100-pos} adverse`;
+  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`On ${esc(l.offense)} ${pos}`:`On the opponent ${100-pos}`;
   const board=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
     <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
@@ -107,7 +107,7 @@ function renderLive(){
       <div style="position:absolute;left:0;width:${pos}%;height:100%;background:var(--accent);opacity:.25"></div>
       <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1st down"></div>
       <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Ball"></div></div>
-    <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>but ${esc(l.offense)}</span><span>opponent score</span></div>
+    <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>${esc(l.offense)} end zone</span><span>opponent end zone</span></div>
     ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)} : ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
     ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
       <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
@@ -130,7 +130,7 @@ function renderLive(){
   }else panel=`<div class="card muted">The game advances...</div>`;
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Trends seen during this game</h3>
     ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
-    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% of passes on ${l.hints.offense.plays} jeux</p>`:""}</div>`:"";
+    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% of passes on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, shown=look||l.replay;
   const field=shown?r2dCard(look?"Pre-snap: the defense is set":"Last play on the field",look?"":` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
   $("#main").innerHTML=board+`<div class="grid2"><div>${field}${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Let the staff finish the game</button></p>`}</div>${log}</div>`;
@@ -150,22 +150,32 @@ function btnGrid(items,key,cur,onclickKey,extra=""){
   return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${o.id}')" ${extra}>${esc(o.label)}</button>`).join(" ");
 }
 const sheetLabel=(o,e)=>((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
+const ordinal=n=>n+({1:"st",2:"nd",3:"rd"}[n]||"th");
+function pickPlay(id){const o=LIVE.options;LS.play=id;LS.kind=o.run.some(x=>x.id===id)?"run":"pass";LS.formation="";renderLive()}
 function decisionPanel(l){
-  const p=l.pending, o=l.options, ord=n=>n===1?"1er":n+"e";
+  const p=l.pending, o=l.options, ord=ordinal;
   const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
   if(p.kind==="offense"){
-    const plays=LS.kind==="run"?`<div>${btnGrid(o.run,"play",LS.play,"play")}</div>`:
-      ["short","intermediate","deep"].map(d=>`<div style="margin:4px 0"><span class="muted" style="display:inline-block;width:110px">${{short:"Short",intermediate:"Interception",deep:"Long"}[d]}</span>${btnGrid(o.pass.filter(x=>x.depth===d),"play",LS.play,"play")}</div>`).join("");
-    const sh=l.sheet_now&&l.sheet_now.entries.length?`<p class="row"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</p>`:"";
-    return `<div class="card"><h2 style="margin-top:0">Your offense · ${ord(p.down)} & ${p.distance}</h2>${sh}
-      <p class="row"><button class="btn ${LS.kind==="run"?"primary":""}" onclick="LS.kind='run';LS.play=null;LS.formation='';renderLive()">Run</button>
-        <button class="btn ${LS.kind==="pass"?"primary":""}" onclick="LS.kind='pass';LS.play=null;LS.formation='';renderLive()">Pass</button>
-        <label>Personnel <select onchange="LS.personnel=this.value;LS.formation='';renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label>Formation <select onchange="LS.formation=this.value"><option value="">auto</option>${o.formations.filter(x=>((o.formation_rules||{})[x.id]||{})[LS.personnel]===undefined||((o.formation_rules||{})[x.id][LS.personnel]).includes(LS.kind)).map(x=>`<option value="${x.id}" ${x.id===LS.formation?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label></p>
-      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1">${plays}</div>${LS.play?playPreview(LS.play,renderLive):""}</div>
-      ${LS.kind==="pass"?`<p class="row"><label>Anti-defense tag <select onchange="LS.tag=this.value"><option value="">aucun</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <span class="muted" style="font-size:12px">Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).</span></p>`:""}
-      <p class="row"><button class="btn primary" onclick="liveCall()">Call play</button>${auto}</p></div>`;
+    const all=[...o.run.map(x=>({...x,kind:"run"})),...o.pass.map(x=>({...x,kind:"pass"}))];
+    const cats=(o.categories||[]).map(c=>({...c,n:all.filter(x=>x.category===c.id).length})).filter(c=>c.n);
+    const q=(LS.q||"").trim().toLowerCase();
+    if(!cats.some(c=>c.id===LS.cat))LS.cat=(cats.find(c=>c.id==="run")||cats[0]||{}).id;
+    const shown=q?all.filter(x=>x.label.toLowerCase().includes(q)):all.filter(x=>x.category===LS.cat);
+    const tabs=cats.map(c=>`<button class="pbtab ${!q&&c.id===LS.cat?"on":""}" onclick="LS.cat='${c.id}';LS.q='';renderLive()">${esc(c.label)} <span>${c.n}</span></button>`).join("");
+    const list=shown.length?shown.map(x=>`<button class="pcall ${LS.play===x.id?"on":""}" onclick="pickPlay('${x.id}')" title="${esc(x.label)}">${esc(x.label)}${q?` <span class="muted">${x.kind==="run"?"run":"pass"}</span>`:""}</button>`).join(""):`<p class="muted">No play matches.</p>`;
+    const sh=l.sheet_now&&l.sheet_now.entries.length?`<div class="row" style="margin-bottom:8px"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</div>`:"";
+    const chosen=LS.play?all.find(x=>x.id===LS.play):null;
+    const forms=o.formations.filter(x=>((o.formation_rules||{})[x.id]||{})[LS.personnel]===undefined||((o.formation_rules||{})[x.id][LS.personnel]).includes(LS.kind));
+    return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
+        <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
+      ${sh}<div class="pbtabs">${tabs}</div>
+      <div class="callgrid"><div class="pcalls">${list}</div>
+        <div class="callside">${chosen?`<div class="muted" style="font-size:12px">${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${playPreview(LS.play,renderLive)}`:`<div class="muted" style="padding:18px 4px">Pick a play to see its diagram.</div>`}</div></div>
+      <div class="row" style="margin-top:10px;gap:10px">
+        <label class="muted">Personnel <select onchange="LS.personnel=this.value;LS.formation='';renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+        <label class="muted">Formation <select onchange="LS.formation=this.value"><option value="">auto</option>${forms.map(x=>`<option value="${x.id}" ${x.id===LS.formation?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+        ${LS.kind==="pass"&&chosen?`<label class="muted" title="Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).">Anti-defense tag <select onchange="LS.tag=this.value"><option value="">none</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>`:""}
+        <span style="margin-left:auto" class="row"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${auto}</span></div></div>`;
   }
   if(p.kind==="defense"){
     const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
@@ -175,8 +185,8 @@ function decisionPanel(l){
       <p><span class="muted">Cover</span> ${btnGrid(o.coverage,"d",LS.d_coverage,"d_coverage")}</p>
       <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted" style="font-size:12px">(man: stunts the short, exposes the deep)</span></label>
         <label>Blitz <select onchange="LS.d_blitz=this.value">${o.blitz.map(x=>`<option value="${x.id}" ${x.id===LS.d_blitz?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">aucun</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stop the run":"stop the pass"}</option>`).join("")}</select></label>
-        ${LS.d_tag1?`<label>Tag 2 (riskier) <select onchange="LS.d_tag2=this.value"><option value="">aucun</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
+        <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">none</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stop the run":"stop the pass"}</option>`).join("")}</select></label>
+        ${LS.d_tag1?`<label>Tag 2 (riskier) <select onchange="LS.d_tag2=this.value"><option value="">none</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
       <p class="row"><button class="btn primary" onclick="liveCall()">Call Defense</button>${auto}</p></div>`;
   }
   if(p.kind==="presnap"){
@@ -193,10 +203,10 @@ function decisionPanel(l){
   }
   if(p.kind==="fourth"){
     return `<div class="card"><h2 style="margin-top:0">4th down & ${p.distance}</h2>
-      <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)} % success rate · staff advice: <b>${esc({go:"tenter",fg:"field goal",punt:"Clear"}[p.suggested])}</b></p>
+      <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)} % success rate · staff advice: <b>${esc({go:"go for it",fg:"field goal",punt:"punt"}[p.suggested])}</b></p>
       <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Attempt 1st down</button>
         <button class="btn ${p.suggested==="fg"?"primary":""}" onclick="liveSend({action:'call',choice:'fg'})">Field goal</button>
-        <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Clear</button></p></div>`;
+        <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Punt</button></p></div>`;
   }
   if(p.kind==="onside"){
     return `<div class="card"><h2 style="margin-top:0">Kickoff: onside kick?</h2>
@@ -211,7 +221,7 @@ function decisionPanel(l){
       <p>${p.diff===0?"Tie":p.diff>0?`Leading by ${p.diff} points`:`You trail by ${-p.diff} points`}. Your captains' leadership (${p.lead}) helps the message get across.</p>
       <p class="row"><button class="btn" onclick="liveSend({action:'call',choice:'calm'})">Calm <span class="muted">· erases momentum, good or bad</span></button>
       <button class="btn ${p.diff<0?"primary":""}" onclick="liveSend({action:'call',choice:'motivate'})">Motivating <span class="muted">· momentum up</span></button>
-      <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Dur <span class="muted">· big bet: big rise or fall</span></button></p></div>`;
+      <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Harsh <span class="muted">· big bet: big rise or fall</span></button></p></div>`;
   }
   if(p.kind==="timeout"){
     return `<div class="card"><h2 style="margin-top:0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)} : stop the clock now (you have ${l.timeouts[l.user]}).</p>
@@ -256,7 +266,7 @@ async function vScouting(){
     ${f.weak_links&&f.weak_links.length?`<p><b>Weak links in coverage</b> : ${f.weak_links.map(w=>`${esc(w.name)} (${w.position}, ${w.yards_per_target} yards/target on ${w.targets})`).join(" · ")}</p>`:""}
     ${f.strong_links&&f.strong_links.length?`<p class="muted"><b>Strongest</b> : ${f.strong_links.map(w=>`${esc(w.name)} (${w.yards_per_target} yds/target)`).join(" · ")}</p>`:""}
     ${f.sack_leaders&&f.sack_leaders.length?`<p><b>Sacks</b> : ${f.sack_leaders.map(w=>esc(w.name)+" "+w.sacks).join(", ")}</p>`:""}
-    <p><b>Tags</b> : 1er ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
+    <p><b>Tags</b> : 1st ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Defensive detail unavailable: games were played with the old engine (activate the new engine in the Season tab).</div>`;
   $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
     `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit">${scoutSituational(d.situational,F)}</div>`+
