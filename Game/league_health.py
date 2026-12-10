@@ -404,6 +404,7 @@ if __name__ == "__main__":
     sys.path.insert(0, root)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     export_after = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--export-state-at=")), None)     # ex. --export-state-at=15
+    from_preset = "--from-preset" in sys.argv               # départ propre : restaure le preset « base » dans le dossier isolé (au lieu de l'état de la partie en cours)
     initial = "--initial-draft" in sys.argv                 # départ par la draft initiale (effectifs vides, 53 tours, tous les picks à leur équipe)
     inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
     n = int(args[0]) if args else DEFAULT_SEASONS
@@ -414,6 +415,14 @@ if __name__ == "__main__":
     REPORT_DIR = os.path.join(root, "Game", "reports")
     if not inplace:
         sandbox = make_sandbox(root)
+        if from_preset:
+            import shutil
+            src = os.path.join(root, "Game", "presets", "base")
+            if not os.path.isdir(src):
+                raise SystemExit("No 'base' preset.")
+            shutil.copytree(src, os.path.join(sandbox, "Game", "presets", "base"))
+            shutil.rmtree(os.path.join(sandbox, "Games"), ignore_errors=True)
+            os.makedirs(os.path.join(sandbox, "Games"), exist_ok=True)
         if initial:                                         # la draft initiale restaure le preset « prête » : il faut le fournir au dossier isolé
             import shutil
             for name in ("ready", "base"):
@@ -431,6 +440,13 @@ if __name__ == "__main__":
             from Game import presets
             first = int(presets.get_meta("ready" if presets.exists("ready") else "base")["year"])
             headless.play_initial_draft(first, preset="ready" if presets.exists("ready") else "base")
+        elif from_preset:
+            from Game import presets
+            with core.use_save_path(headless.HEADLESS_SAVE):
+                tmpl = presets.restore("base")
+                core.write_save({**tmpl, "phase": "setup", "team": None, "team_index": -1, "log": []})
+            first = int(presets.get_meta("base")["year"])
+            headless.play_offseason(first)
         else:
             first = core.last_played_season() + 1
             headless.play_offseason(first)
