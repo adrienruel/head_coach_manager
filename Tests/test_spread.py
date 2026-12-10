@@ -54,6 +54,17 @@ class Spread(unittest.TestCase):
         self.assertTrue(spread.engine_frame(df)["grade"].equals(df["grade"]))
 
 
+class RookieFloor(unittest.TestCase):
+    def test_rookie_scale_has_a_soft_floor_at_60_and_keeps_the_top_and_the_order(self):
+        legacy = np.linspace(55.0, 95.0, 400)                      # all legacy grades, from very weak to elite
+        new, rookie = spread.to_new(legacy), spread.to_rookie(legacy)
+        self.assertGreaterEqual(float(rookie.min()), spread.ROOKIE_FLOOR)           # nobody below the floor, however weak
+        self.assertTrue(np.all(np.diff(rookie) > 0))                                # strictly ordered: no pile of ties
+        top = new >= spread.ROOKIE_KNEE
+        self.assertTrue(np.allclose(rookie[top], new[top]))                         # above the knee: identical to the normal scale
+        self.assertLess(float(rookie[new < 40].max()), 60.3)                        # the very weak all land just above 60
+
+
 class FreeAgencyWeek(unittest.TestCase):
     def test_no_instant_signing_during_the_auction(self):
         save = {"phase": "free_agency", "fa": {"over": False, "bids": {}, "asking": {}, "auction": [], "week": 1, "weeks": 8}}
