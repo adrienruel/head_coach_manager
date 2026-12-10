@@ -133,7 +133,8 @@ function renderLive(){
     ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% of passes on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, shown=look||l.replay;
   const field=shown?r2dCard(look?"Pre-snap: the defense is set":"Last play on the field",look?"":` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
-  $("#main").innerHTML=board+`<div class="grid2"><div>${field}${panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Let the staff finish the game</button></p>`}</div>${log}</div>`;
+  const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
+  $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Let the staff finish the game</button></p>`}</div>${log}</div>`;
   if(shown){R2D.list=null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:shown.id;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(shown.head?shown.head+" — ":"")+shown.text}
@@ -151,7 +152,7 @@ function btnGrid(items,key,cur,onclickKey,extra=""){
 }
 const sheetLabel=(o,e)=>((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 const ordinal=n=>n+({1:"st",2:"nd",3:"rd"}[n]||"th");
-function pickPlay(id){const o=LIVE.options;LS.play=id;LS.kind=o.run.some(x=>x.id===id)?"run":"pass";LS.formation="";renderLive()}
+function pickPlay(id){const o=LIVE.options;LS.play=id;LS.kind=o.run.some(x=>x.id===id)?"run":"pass";renderLive()}
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=ordinal;
   const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
@@ -160,20 +161,35 @@ function decisionPanel(l){
     const cats=(o.categories||[]).map(c=>({...c,n:all.filter(x=>x.category===c.id).length})).filter(c=>c.n);
     const q=(LS.q||"").trim().toLowerCase();
     if(!cats.some(c=>c.id===LS.cat))LS.cat=(cats.find(c=>c.id==="run")||cats[0]||{}).id;
-    const shown=q?all.filter(x=>x.label.toLowerCase().includes(q)):all.filter(x=>x.category===LS.cat);
-    const tabs=cats.map(c=>`<button class="pbtab ${!q&&c.id===LS.cat?"on":""}" onclick="LS.cat='${c.id}';LS.q='';renderLive()">${esc(c.label)} <span>${c.n}</span></button>`).join("");
-    const list=shown.length?shown.map(x=>`<button class="pcall ${LS.play===x.id?"on":""}" onclick="pickPlay('${x.id}')" title="${esc(x.label)}">${esc(x.label)}${q?` <span class="muted">${x.kind==="run"?"run":"pass"}</span>`:""}</button>`).join(""):`<p class="muted">No play matches.</p>`;
+    const inCat=all.filter(x=>x.category===LS.cat);
+    const subs=[];inCat.forEach(x=>{if(x.concept_label&&!subs.some(s=>s.id===x.concept))subs.push({id:x.concept,label:x.concept_label})});
+    if(LS.sub&&!subs.some(s=>s.id===LS.sub))LS.sub="";
+    const shown=q?all.filter(x=>x.label.toLowerCase().includes(q)||(x.concept_label||"").toLowerCase().includes(q)):inCat.filter(x=>!LS.sub||x.concept===LS.sub);
+    const tabs=cats.map(c=>`<button class="pbtab ${!q&&c.id===LS.cat?"on":""}" onclick="LS.cat='${c.id}';LS.sub='';LS.q='';renderLive()">${esc(c.label)} <span>${c.n}</span></button>`).join("");
+    const subbar=!q&&subs.length>1?`<div class="subchips"><button class="chip ${!LS.sub?"on":""}" onclick="LS.sub='';renderLive()">All <span>${inCat.length}</span></button>${subs.map(s=>`<button class="chip ${LS.sub===s.id?"on":""}" onclick="LS.sub='${s.id}';renderLive()">${esc(s.label)} <span>${inCat.filter(x=>x.concept===s.id).length}</span></button>`).join("")}</div>`:"";
+    const book=cache.playbook;
+    if(!book)playPreview("",renderLive);
+    const diag=id=>{const d=book&&book.plays.find(x=>x.id===id);return d?playSvg(d.diagram,false):`<div class="tileph"></div>`};
+    const tiles=shown.length?shown.map(x=>`<button class="ptile ${LS.play===x.id?"on":""}" onclick="pickPlay('${x.id}')" ondblclick="pickPlay('${x.id}');liveCall()" title="${esc(x.label)}">${diag(x.id)}<b>${esc(x.label)}</b>${q?`<span class="muted">${esc(x.concept_label||x.kind)}</span>`:""}</button>`).join(""):`<p class="muted" style="padding:14px">No play matches this search.</p>`;
     const sh=l.sheet_now&&l.sheet_now.entries.length?`<div class="row" style="margin-bottom:8px"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</div>`:"";
     const chosen=LS.play?all.find(x=>x.id===LS.play):null;
-    const forms=o.formations.filter(x=>((o.formation_rules||{})[x.id]||{})[LS.personnel]===undefined||((o.formation_rules||{})[x.id][LS.personnel]).includes(LS.kind));
-    return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
+    const rules=o.formation_rules||{};
+    const allowed=f=>{const r=(rules[f.id]||{})[LS.personnel];return r===undefined||(chosen?r.includes(chosen.kind):r.length>0)};
+    const forms=o.formations.filter(allowed);
+    const sets=[];forms.forEach(f=>{let g=sets.find(x=>x.id===f.set);if(!g){g={id:f.set,label:f.set_label||f.label,items:[]};sets.push(g)}g.items.push(f)});
+    const snapTxt={under_center:"Under center",shotgun:"Shotgun",pistol:"Pistol"};
+    if(LS.formation&&!forms.some(f=>f.id===LS.formation))LS.formation="";
+    const fcol=`<button class="fbtn ${!LS.formation?"on":""}" onclick="LS.formation='';renderLive()"><b>Auto</b><span>best for the play</span></button>`+sets.map(g=>g.items.length===1?`<button class="fbtn ${LS.formation===g.items[0].id?"on":""}" onclick="LS.formation='${g.items[0].id}';renderLive()"><b>${esc(g.label)}</b><span>${esc(snapTxt[g.items[0].snap]||"")}</span></button>`
+      :`<div class="fgrp"><b>${esc(g.label)}</b>${g.items.map(f=>`<button class="fbtn ${LS.formation===f.id?"on":""}" onclick="LS.formation='${f.id}';renderLive()"><span>${esc(snapTxt[f.snap]||f.snap)}</span></button>`).join("")}</div>`).join("");
+    const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d?`<div class="pvw">${playSvg(d.diagram,true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted" style="font-size:12px">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:18px 4px">Pick a play (double-click to call it right away).</div>`;
+    return `<div class="card madden"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
         <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
-      ${sh}<div class="pbtabs">${tabs}</div>
-      <div class="callgrid"><div class="pcalls">${list}</div>
-        <div class="callside">${chosen?`<div class="muted" style="font-size:12px">${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${playPreview(LS.play,renderLive)}`:`<div class="muted" style="padding:18px 4px">Pick a play to see its diagram.</div>`}</div></div>
+      ${sh}<div class="pbtabs">${tabs}</div>${subbar}
+      <div class="madgrid"><div class="madform"><div class="muted madh">Formation</div>${fcol}</div>
+        <div class="madplays"><div class="ptiles">${tiles}</div></div>
+        <div class="callside">${info}</div></div>
       <div class="row" style="margin-top:10px;gap:10px">
-        <label class="muted">Personnel <select onchange="LS.personnel=this.value;LS.formation='';renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label class="muted">Formation <select onchange="LS.formation=this.value"><option value="">auto</option>${forms.map(x=>`<option value="${x.id}" ${x.id===LS.formation?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+        <label class="muted">Personnel <select onchange="LS.personnel=this.value;renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         ${LS.kind==="pass"&&chosen?`<label class="muted" title="Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).">Anti-defense tag <select onchange="LS.tag=this.value"><option value="">none</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>`:""}
         <span style="margin-left:auto" class="row"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${auto}</span></div></div>`;
   }

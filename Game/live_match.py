@@ -273,14 +273,19 @@ class LiveMatch:
                 "plays": [view2d.play_view(e) for e in list(g.events) if e.type not in ("timeout", "injury")]}
 
 
+def _concept_label(pid):
+    c = concepts.CONCEPTS.get(concepts.PLAY_CONCEPT.get(pid, ""))
+    return c.label if c else ""
+
+
 def options():
     """Vocabulaire proposé par l'interface (identifiants et libellés)."""
     return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
             "categories": [{"id": k, "label": n} for k, n in concepts.GRAND_TYPES],           # grands types : l'interface n'affiche qu'une catégorie à la fois
-            "run": [{"id": k, "label": v.name, "category": concepts.grand_type(k)} for k, v in RUN_PLAYS.items()],
-            "pass": [{"id": k, "label": v.name, "depth": v.depth, "category": concepts.grand_type(k)} for k, v in PASS_CONCEPTS.items()],
+            "run": [{"id": k, "label": v.name, "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in RUN_PLAYS.items()],
+            "pass": [{"id": k, "label": v.name, "depth": v.depth, "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in PASS_CONCEPTS.items()],
             "tags": [{"id": t, "label": t.replace("_", " ")} for t in OFFENSE_TAGS],
-            "formations": [{"id": k, "label": v["label"]} for k, v in FORMATIONS.items()],
+            "formations": [{"id": k, "label": v["label"], "set": v["set"], "set_label": v["set_label"], "snap": v["snap"]} for k, v in FORMATIONS.items()],
             "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
             "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],

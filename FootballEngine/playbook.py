@@ -182,7 +182,7 @@ FORMATIONS.update({
 
 # Une formation est un ALIGNEMENT (I-formation, Strong I, Twins, Trips...) ; le snap (sous le centre, shotgun, pistol) est la profondeur du QB.
 # Clé du moteur -> (identifiant de la formation, nom, snap). Le singleback se joue des trois façons : trois clés, une seule formation.
-SNAPS: Dict[str, str] = {"under_center": "Sous le centre", "shotgun": "Shotgun", "pistol": "Pistol"}
+SNAPS: Dict[str, str] = {"under_center": "Under center", "shotgun": "Shotgun", "pistol": "Pistol"}
 FORMATION_SET_OF: Dict[str, Tuple[str, str, str]] = {
     "under_center": ("singleback", "Singleback", "under_center"), "shotgun": ("singleback", "Singleback", "shotgun"), "pistol": ("singleback", "Singleback", "pistol"),
     "i_form": ("i_form", "I-formation", "under_center"), "offset_i": ("strong_i", "Strong I", "under_center"), "weak_i": ("weak_i", "Weak I", "under_center"),
