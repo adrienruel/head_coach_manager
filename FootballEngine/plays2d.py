@@ -171,7 +171,11 @@ def _ctx_coach(oc_quality, dc_quality):
 def _rushers(dfn, blitz: Optional[Blitz]):
     rushers = list(dfn.dl)
     if blitz is not None and blitz.extra_rushers:
-        pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
+        key = lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5)
+        groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
+        pool = sorted([p for g in blitz.pool for p in groups[g]], key=key)
+        if len(pool) < blitz.extra_rushers:                      # pas assez de joueurs à ce poste (nickel / dime) : on complète avec les autres
+            pool += sorted([p for g in groups.values() for p in g if p not in pool], key=key)
         rushers += pool[:blitz.extra_rushers]
     return rushers
 

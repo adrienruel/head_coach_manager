@@ -468,11 +468,16 @@ class Blitz:
     name: str
     extra_rushers: int
     coverage_penalty: float          # points perdus en couverture (moins de défenseurs en retrait)
+    pool: Tuple[str, ...] = ("lb", "s", "cb")      # postes qui blitzent (les meilleurs rushers de ces postes partent)
 
 
 BLITZES: Dict[str, Blitz] = {b.id: b for b in (
     Blitz("none", "Aucun blitz", 0, 0.0), Blitz("lb", "Blitz de linebacker", 1, 3.0), Blitz("db", "Blitz de défensif", 1, 5.0),
-    Blitz("zone", "Zone blitz", 1, 1.5), Blitz("all_out", "Tout le monde", 2, 8.0),
+    Blitz("zone", "Fire zone (zone blitz)", 1, 1.5), Blitz("all_out", "Tout le monde", 2, 8.0),
+    # blitzes précis (décembre 2026) : qui part, et ce que la couverture derrière perd
+    Blitz("dog", "Dog (linebacker, homme derrière)", 1, 2.0, ("lb",)), Blitz("double_a", "Double A-gap", 2, 6.0, ("lb",)),
+    Blitz("corner", "Blitz de corner", 1, 5.5, ("cb",)), Blitz("safety", "Blitz de safety", 1, 4.5, ("s",)),
+    Blitz("cross", "Cross blitz (échange de linebackers)", 2, 4.5, ("lb",)),
 )}
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
@@ -508,6 +513,10 @@ DEF_FRONTS: Dict[str, DefFront] = {f.id: f for f in (
     DefFront("okie", "Okie", ("3-4",), 0.4, 0.5, "ligne classique à trois, linebackers qui bougent avant le snap"),
     DefFront("odd_stack", "Odd stack", ("3-4",), 0.9, 0.2, "linebackers cachés derrière la ligne : cache le blitz et la couverture"),
     DefFront("double_edge", "Double edge", ("nickel", "dime", "4-3"), -0.4, 0.9, "deux rushers aux extrémités, deux interieurs au centre : rush de passe"),
+    DefFront("goal_line", "Goal line", ("4-3", "3-4"), 3.5, -1.5, "toute la ligne sur le ballon : le mur des yards courts, aucune couverture derrière"),
+    DefFront("mug", "Mug", ("4-3", "nickel", "3-4"), 0.5, 0.6, "deux linebackers dans les A-gaps : cache le blitz ou la couverture jusqu'au snap"),
+    DefFront("amoeba", "Amoeba", ("nickel", "dime", "3-4"), -0.3, 0.7, "des joueurs debout sans point d'appui qui bougent : brouille les annonces de protection"),
+    DefFront("eagle", "Eagle (5-2)", ("3-4", "nickel"), 1.0, 0.4, "cinq hommes sur la ligne avec deux linebackers : course d'abord, pression à l'extérieur"),
     DefFront("quarter_fill", "Quarters fill", ("nickel", "dime"), -0.6, 0.0, "linebacker du côté fort remplacé par un défensif : léger en course, plus de couverture"),
 )}
 

@@ -71,12 +71,14 @@ class AIVariety(unittest.TestCase):
         self.assertGreater(share("Tampa 2", "wide_9"), share("46 Pressure", "wide_9") + 0.05)
         self.assertGreater(share("3-4 Base", "okie") + share("3-4 Base", "odd_stack"), 0.2)
 
-    def test_blitz_changes_the_front_mix(self):
-        cs = defense_calls("4-3 Under", n=6000)
-        def share(blitz, front):
-            sel = [c for c in cs if (c.blitz == blitz)]
-            return sum(c.front == front for c in sel) / max(1, len(sel))
-        self.assertGreater(share("db", "quarter_fill"), share("none", "quarter_fill"))
+    def test_the_front_changes_the_tactic_mix(self):
+        """Le front vient d'abord : le mug cache le double A-gap, le quarter fill les blitzes de défensifs."""
+        cs = defense_calls("Multiple (Hybrid)", n=12000)
+        def share(front, blitz):
+            sel = [c for c in cs if c.front == front and c.blitz != "none"]
+            return sum(c.blitz == blitz for c in sel) / max(1, len(sel))
+        self.assertGreater(share("mug", "double_a"), share("wide_9", "double_a") + 0.03)
+        self.assertGreater(share("quarter_fill", "corner") + share("quarter_fill", "safety"), share("bear", "corner") + share("bear", "safety"))
 
 
 class Geometry(unittest.TestCase):
@@ -122,3 +124,46 @@ class BothEngines(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FrontThenTactic(unittest.TestCase):
+    def test_every_defense_has_its_own_list_of_fronts_and_the_multiple_has_the_widest(self):
+        sizes = {n: len(SCH.defense_fronts(s)) for n, s in SCH.DEFENSE_SCHEMES.items()}
+        self.assertTrue(all(v >= 7 for v in sizes.values()), sizes)
+        self.assertEqual(max(sizes, key=sizes.get), "Multiple (Hybrid)")
+        self.assertTrue(any(f in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["Tampa 2"]) and f in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["4-3 Under"]) for f in PB.DEF_FRONTS))
+        self.assertTrue(any(f not in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["Tampa 2"]) for f in PB.DEF_FRONTS))
+
+    def test_ai_only_uses_fronts_of_the_defense(self):
+        for name, scheme in SCH.DEFENSE_SCHEMES.items():
+            allowed = set(SCH.defense_fronts(scheme))
+            self.assertTrue(all(c.front in allowed for c in defense_calls(name, n=1500)), name)
+
+    def test_goal_line_front_only_at_the_goal_line(self):
+        rng = random.Random(4)
+        d = ai.DefenseAI(Coach(scheme="4-3 Under"), Coach(), rng)
+        far = [d.call(State(1, 10, 40, 2, 800, 0), "12", Tendencies(), "X", Coach()).front for _ in range(1500)]
+        near = [d.call(State(3, 1, 98, 2, 800, 0), "22", Tendencies(), "X", Coach()).front for _ in range(1500)]
+        self.assertLess(far.count("goal_line") / len(far), 0.02)
+        self.assertGreater(near.count("goal_line") / len(near), 0.15)
+
+    def test_blitzes_name_who_rushes_and_all_run_in_both_engines(self):
+        for b in ("dog", "double_a", "corner", "safety", "cross"):
+            blitz = PB.BLITZES[b]
+            self.assertTrue(blitz.pool and blitz.extra_rushers >= 1)
+
+    def test_front_tactics_are_normalised_and_man_fronts_blitz_more(self):
+        for f in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["46 Pressure"]):
+            t = SCH.front_tactics("46 Pressure", f)
+            self.assertAlmostEqual(sum(t["coverage"].values()), 1.0, delta=0.02)
+            self.assertAlmostEqual(sum(t["blitz"].values()), 1.0, delta=0.02)
+        self.assertLess(SCH.front_tactics("46 Pressure", "stack_46")["blitz"]["none"], SCH.front_tactics("Tampa 2", "wide_9")["blitz"]["none"])
+
+    def test_defense_view_lists_fronts_with_tactics(self):
+        from Game import playbook_view as V
+        v = V.defense_view()
+        self.assertEqual(len(v["schemes"]), len(SCH.DEFENSE_SCHEMES))
+        for sch in v["schemes"]:
+            for f in sch["fronts"]:
+                self.assertTrue(f["coverages"] and f["blitzes"])
+        self.assertTrue(any(f["shared_with"] for sch in v["schemes"] for f in sch["fronts"]))

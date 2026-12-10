@@ -483,43 +483,96 @@ def philosophy_weight(coach, play_id) -> float:
 DEFENSE_SCHEMES = {
     "4-3 Under": {"coverage": {"cover_3": 1.5, "cover_1": 1.2}, "blitz": 0.9, "press": 0.15, "personnel": {"4-3": 1.5, "nickel": 0.9},
                   "signature": ["cover_3"],
-                  "fronts": {"under": 2.2, "over": 1.4, "base": 1.0, "bear": 0.7}},
+                  "fronts": {"under": 2.2, "over": 1.4, "base": 1.0, "bear": 0.7, "goal_line": 1.0, "mug": 0.8, "double_edge": 0.6, "amoeba": 0.4},
+                  "blitz_types": {"lb": 1.2, "dog": 1.3, "safety": 1.2, "cross": 0.8, "corner": 0.6}},
     "3-4 Base": {"coverage": {"cover_3": 1.3, "cover_1": 1.3, "cover_6": 1.2}, "blitz": 1.3, "press": 0.2, "personnel": {"3-4": 2.5, "4-3": 0.2},
-                 "signature": ["cover_1", "cover_3"], "fronts": {"okie": 2.0, "odd_stack": 1.8, "tite": 1.4, "base": 0.8}},
+                 "signature": ["cover_1", "cover_3"],
+                 "fronts": {"okie": 2.0, "odd_stack": 1.8, "tite": 1.4, "base": 0.8, "eagle": 1.0, "goal_line": 1.0, "mug": 1.0, "amoeba": 0.6},
+                 "blitz_types": {"zone": 1.8, "cross": 1.4, "double_a": 1.0, "dog": 0.8, "lb": 0.9}},
     "Tampa 2": {"coverage": {"cover_2": 3.2, "cover_3": 0.8, "cover_4": 0.4, "cover_1": 0.3, "man": 0.2, "cover_6": 0.4, "two_man": 0.3}, "blitz": 0.5, "press": 0.0,
-                "personnel": {"4-3": 1.4}, "signature": ["cover_2"], "fronts": {"wide_9": 2.2, "base": 1.6, "over": 1.2, "bear": 0.4, "stack_46": 0.3}},
+                "personnel": {"4-3": 1.4}, "signature": ["cover_2"], "fronts": {"wide_9": 2.2, "base": 1.6, "over": 1.2, "bear": 0.4, "stack_46": 0.3, "under": 0.8, "goal_line": 0.8, "mug": 0.3},
+                "blitz_types": {"lb": 1.0, "zone": 0.6, "corner": 0.3, "dog": 0.4}},
     "Cover 3 (Seattle)": {"coverage": {"cover_3": 3.0, "cover_1": 0.9, "cover_2": 0.5, "cover_4": 0.7, "man": 0.3, "cover_6": 0.4, "two_man": 0.3}, "blitz": 0.7, "press": 0.3,
                           "personnel": {"4-3": 1.3, "nickel": 1.1}, "signature": ["cover_3"],
-                          "fronts": {"under": 2.4, "over": 1.6, "wide_9": 1.0, "bear": 0.6, "stack_46": 0.4, "base": 0.9}},
+                          "fronts": {"under": 2.4, "over": 1.6, "wide_9": 1.0, "bear": 0.6, "stack_46": 0.4, "base": 0.9, "goal_line": 1.0, "mug": 0.7, "double_edge": 0.7},
+                          "blitz_types": {"lb": 1.0, "dog": 1.0, "safety": 1.2, "zone": 0.8}},
     "Fangio (Cover 6)": {"coverage": {"cover_6": 3.0, "cover_4": 1.6, "cover_2": 0.8, "cover_3": 0.5, "cover_1": 0.5, "man": 0.3, "two_man": 0.4}, "blitz": 0.9, "press": 0.05,
                          "personnel": {"nickel": 1.5, "dime": 1.4}, "signature": ["cover_6", "cover_4"],
-                         "fronts": {"double_edge": 2.0, "quarter_fill": 1.8, "wide_9": 1.4, "odd_stack": 1.3, "bear": 0.2, "stack_46": 0.3}},
+                         "fronts": {"double_edge": 2.0, "quarter_fill": 1.8, "wide_9": 1.4, "odd_stack": 1.3, "bear": 0.2, "stack_46": 0.3, "amoeba": 1.6, "mug": 1.2, "goal_line": 0.8, "base": 0.8},
+                         "blitz_types": {"zone": 1.4, "safety": 1.5, "corner": 1.2, "db": 1.2, "lb": 0.6, "double_a": 0.5}},
     "Press Man": {"coverage": {"cover_1": 2.8, "two_man": 1.8, "man": 1.6, "cover_3": 0.4, "cover_2": 0.2, "cover_4": 0.3, "cover_6": 0.25}, "blitz": 1.3, "press": 0.75,
                   "personnel": {"nickel": 1.2}, "signature": ["cover_1", "two_man"],
-                  "fronts": {"bear": 1.6, "stack_46": 1.5, "double_edge": 1.4, "base": 1.0}},
+                  "fronts": {"bear": 1.6, "stack_46": 1.5, "double_edge": 1.4, "base": 1.0, "mug": 1.2, "goal_line": 1.0, "amoeba": 0.8, "wide_9": 0.6, "under": 0.7},
+                  "blitz_types": {"dog": 2.0, "corner": 1.8, "lb": 1.0, "safety": 1.0, "cross": 0.8, "zone": 0.3}},
     "46 Pressure": {"coverage": {"man": 2.0, "cover_1": 2.0, "two_man": 1.0, "cover_3": 0.5, "cover_4": 0.2, "cover_6": 0.2, "cover_2": 0.2}, "blitz": 2.4, "press": 0.45,
                     "personnel": {"4-3": 1.5, "3-4": 1.2}, "signature": ["man", "cover_1"],
-                    "fronts": {"stack_46": 3.5, "bear": 2.4, "double_edge": 1.2, "base": 0.5, "wide_9": 0.4}},
+                    "fronts": {"stack_46": 3.5, "bear": 2.4, "double_edge": 1.2, "base": 0.5, "wide_9": 0.4, "mug": 1.6, "goal_line": 1.0, "amoeba": 0.5, "under": 0.5},
+                    "blitz_types": {"double_a": 2.0, "cross": 1.8, "all_out": 1.5, "dog": 1.4, "lb": 1.2, "zone": 0.4}},
+    "Zone Blitz (LeBeau)": {"coverage": {"cover_3": 2.0, "cover_1": 0.9, "cover_2": 0.8, "cover_4": 0.6, "cover_6": 0.7, "man": 0.2, "two_man": 0.2}, "blitz": 1.9, "press": 0.05,
+                            "personnel": {"3-4": 2.2, "nickel": 1.2, "4-3": 0.3}, "signature": ["cover_3"],
+                            "fronts": {"odd_stack": 2.2, "okie": 2.0, "amoeba": 1.6, "mug": 1.2, "eagle": 1.2, "double_edge": 1.0, "tite": 0.8, "goal_line": 0.8, "base": 0.7},
+                            "blitz_types": {"zone": 3.0, "cross": 1.6, "safety": 1.2, "corner": 1.0, "lb": 0.7, "dog": 0.4}},
+    "Multiple (Hybrid)": {"coverage": {"cover_1": 1.3, "cover_3": 1.3, "cover_2": 1.1, "cover_4": 1.1, "man": 0.9, "two_man": 1.1, "cover_6": 1.1}, "blitz": 1.0, "press": 0.3,
+                             "personnel": {"3-4": 1.4, "4-3": 1.4, "nickel": 1.2, "dime": 1.0}, "signature": ["cover_1", "two_man"],
+                             "fronts": {"base": 1.2, "over": 1.4, "under": 1.4, "bear": 1.2, "okie": 1.3, "tite": 1.2, "odd_stack": 1.2, "double_edge": 1.3, "wide_9": 1.0,
+                                        "stack_46": 1.0, "quarter_fill": 1.2, "mug": 1.3, "amoeba": 1.3, "eagle": 1.2, "goal_line": 1.2},
+                             "blitz_types": {}},
 }
 
 
 # fronts possibles d'une couverture (poids) et d'un blitz (multiplicateurs) : une même couverture sort de plusieurs alignements de ligne.
 COVERAGE_FRONTS = {
-    "cover_1": {"base": 3, "over": 1.5, "under": 1.5, "bear": 1.2, "stack_46": 1.4, "wide_9": 0.8, "tite": 1.5, "okie": 1.3, "odd_stack": 1.2, "double_edge": 1.0},
-    "cover_2": {"base": 3, "over": 2, "under": 2, "wide_9": 1.8, "double_edge": 1.2, "okie": 1.5, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
-    "cover_3": {"base": 3, "over": 2, "under": 2.2, "wide_9": 1.0, "bear": 0.8, "tite": 1.6, "okie": 1.5, "odd_stack": 1.2, "double_edge": 0.9, "quarter_fill": 0.6},
-    "cover_4": {"base": 3, "over": 1.5, "under": 1.5, "wide_9": 1.0, "okie": 1.0, "odd_stack": 1.4, "double_edge": 1.4, "quarter_fill": 1.5},
-    "man": {"base": 2, "stack_46": 2.5, "bear": 1.5, "double_edge": 1.5, "under": 1.2, "okie": 1.0, "odd_stack": 1.5, "wide_9": 1.0},
-    "cover_6": {"base": 3, "over": 1.6, "under": 1.6, "wide_9": 1.0, "odd_stack": 1.4, "okie": 1.2, "double_edge": 1.2, "quarter_fill": 1.2},
-    "two_man": {"base": 3, "over": 1.4, "under": 1.4, "wide_9": 1.4, "double_edge": 1.4, "okie": 1.2, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
+    "cover_1": {"goal_line": 0.6, "mug": 2.0, "amoeba": 1.0, "eagle": 1.3, "base": 3, "over": 1.5, "under": 1.5, "bear": 1.2, "stack_46": 1.4, "wide_9": 0.8, "tite": 1.5, "okie": 1.3, "odd_stack": 1.2, "double_edge": 1.0},
+    "cover_2": {"goal_line": 0.5, "mug": 0.8, "amoeba": 0.8, "eagle": 1.0, "base": 3, "over": 2, "under": 2, "wide_9": 1.8, "double_edge": 1.2, "okie": 1.5, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
+    "cover_3": {"goal_line": 2.0, "mug": 1.5, "amoeba": 1.2, "eagle": 1.4, "base": 3, "over": 2, "under": 2.2, "wide_9": 1.0, "bear": 0.8, "tite": 1.6, "okie": 1.5, "odd_stack": 1.2, "double_edge": 0.9, "quarter_fill": 0.6},
+    "cover_4": {"goal_line": 0.5, "mug": 1.2, "amoeba": 1.6, "eagle": 0.8, "base": 3, "over": 1.5, "under": 1.5, "wide_9": 1.0, "okie": 1.0, "odd_stack": 1.4, "double_edge": 1.4, "quarter_fill": 1.5},
+    "man": {"goal_line": 2.5, "mug": 2.2, "amoeba": 1.2, "eagle": 0.8, "base": 2, "stack_46": 2.5, "bear": 1.5, "double_edge": 1.5, "under": 1.2, "okie": 1.0, "odd_stack": 1.5, "wide_9": 1.0},
+    "cover_6": {"goal_line": 0.4, "mug": 1.2, "amoeba": 1.8, "eagle": 0.8, "base": 3, "over": 1.6, "under": 1.6, "wide_9": 1.0, "odd_stack": 1.4, "okie": 1.2, "double_edge": 1.2, "quarter_fill": 1.2},
+    "two_man": {"goal_line": 0.8, "mug": 1.0, "amoeba": 1.2, "eagle": 0.8, "base": 3, "over": 1.4, "under": 1.4, "wide_9": 1.4, "double_edge": 1.4, "okie": 1.2, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
 }
 BLITZ_FRONTS = {
     "none": {},
-    "lb": {"stack_46": 2.0, "odd_stack": 1.8, "bear": 1.4, "base": 0.8, "wide_9": 0.6, "quarter_fill": 0.4},
-    "db": {"quarter_fill": 2.5, "double_edge": 1.5, "wide_9": 1.2, "bear": 0.5, "tite": 0.6},
-    "zone": {"odd_stack": 1.8, "okie": 1.6, "double_edge": 1.4, "stack_46": 1.2},
-    "all_out": {"stack_46": 2.5, "bear": 1.5, "base": 0.5, "wide_9": 0.5},
+    "lb": {"stack_46": 2.0, "odd_stack": 1.8, "bear": 1.4, "base": 0.8, "wide_9": 0.6, "quarter_fill": 0.4, "mug": 1.6, "goal_line": 0.5},
+    "db": {"quarter_fill": 2.5, "double_edge": 1.5, "wide_9": 1.2, "bear": 0.5, "tite": 0.6, "amoeba": 1.4, "goal_line": 0.2},
+    "zone": {"odd_stack": 1.8, "okie": 1.6, "double_edge": 1.4, "stack_46": 1.2, "amoeba": 1.8, "mug": 1.4, "goal_line": 0.3},
+    "all_out": {"stack_46": 2.5, "bear": 1.5, "base": 0.5, "wide_9": 0.5, "mug": 1.6, "goal_line": 1.0},
+    "dog": {"stack_46": 1.8, "bear": 1.5, "mug": 1.6, "odd_stack": 1.4, "base": 0.9, "quarter_fill": 0.5, "wide_9": 0.6},
+    "double_a": {"mug": 3.0, "stack_46": 1.6, "bear": 1.3, "odd_stack": 1.2, "wide_9": 0.3, "quarter_fill": 0.2, "base": 0.5},
+    "corner": {"quarter_fill": 2.2, "double_edge": 1.5, "amoeba": 1.4, "wide_9": 1.0, "bear": 0.4, "tite": 0.5},
+    "safety": {"quarter_fill": 2.0, "amoeba": 1.6, "double_edge": 1.3, "wide_9": 1.0, "base": 0.9, "bear": 0.6},
+    "cross": {"odd_stack": 2.0, "okie": 1.5, "amoeba": 1.6, "stack_46": 1.4, "mug": 1.3, "eagle": 1.2, "wide_9": 0.5},
 }
+
+
+def front_coverage(front: str, coverage: str) -> float:
+    """Affinité d'un front pour une couverture (le même tableau que coverage_fronts, lu dans l'autre sens) : 1,0 = neutre."""
+    table = COVERAGE_FRONTS.get(coverage) or {}
+    if not table:
+        return 1.0
+    mean = sum(table.values()) / len(table)
+    return (table.get(front, 0.6 * mean) / mean) ** 0.8
+
+
+def defense_fronts(scheme: dict) -> dict:
+    """Liste de fronts d'une défense (poids) ; le front de base est toujours disponible. Une même formation de ligne peut servir plusieurs défenses."""
+    fronts = dict(scheme.get("fronts") or {})
+    fronts.setdefault("base", 0.8)
+    return fronts
+
+
+def front_tactics(scheme_name: str, front: str) -> dict:
+    """Tactiques d'un front pour une défense : couvertures et blitzes possibles avec leur poids relatif (somme à 1), sans la situation."""
+    scheme = DEFENSE_SCHEMES.get(scheme_name or "", {})
+    cov = {c: front_coverage(front, c) * scheme.get("coverage", {}).get(c, 1.0) for c in COVERAGE_FRONTS}
+    blitzes = {"none": 3.0 / max(0.2, scheme.get("blitz", 1.0))}
+    for b, fm in BLITZ_FRONTS.items():
+        if b != "none":
+            blitzes[b] = fm.get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0)
+    out = {}
+    for name, table in (("coverage", cov), ("blitz", blitzes)):
+        t = sum(table.values())
+        out[name] = {k: round(v / t, 3) for k, v in sorted(table.items(), key=lambda kv: -kv[1])}
+    return out
 
 
 def coverage_fronts(coverage: str) -> dict:

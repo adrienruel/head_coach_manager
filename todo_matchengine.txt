@@ -490,3 +490,13 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 - Adaptabilité par schéma, clé "plan_adapt" : Erhardt-Perkins 1,0 ; West Coast 0,5 ; Air Coryell / Option 0,4 ; Air Raid / Wide Zone 0,3 ; Power Run 0,15.
   Gain = plan_adapt x qualité du coordinateur x poids du focus (gameplan.play_in_focus donne le lien focus -> jeu).
 - Reste : focus propres aux schémas, plan différent selon la mi-temps (ajustements), motions.
+
+== Défense : front d'abord, puis tactique (décembre 2026) ==
+- Architecture miroir de l'attaque : front = alignement (liste propre à chaque défense, partageable : schemes.defense_fronts), tactique = couverture + blitz choisis
+  d'après le front (schemes.front_coverage / BLITZ_FRONTS, DefenseAI._choose_front puis couverture puis _choose_blitz).
+- Nouveaux fronts : goal_line (uniquement ligne de but / yards courts), mug, amoeba, eagle. Nouveaux blitzes avec poste qui part (Blitz.pool) :
+  dog, double_a, corner, safety, cross ; « zone » devient fire zone.
+- Nouvelles défenses : Zone Blitz (LeBeau), Multiple (Hybrid) (existait côté coachs sans table ; la liste de fronts la plus large). Chaque défense a "blitz_types".
+- Vue : playbook_view.defense_view() (défenses -> fronts -> couvertures/blitzes) ; pas encore d'onglet dans l'interface (playbook.js).
+- À faire : onglet UI de la défense, front choisi selon le plan de match (reprendre plan_adapt côté défense), couvertures supplémentaires (quarters match, palms),
+  apprentissage/maîtrise des tactiques par les défenseurs.

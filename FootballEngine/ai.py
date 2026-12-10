@@ -10,7 +10,7 @@ from typing import Dict, Optional, Tuple
 
 from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
+from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -444,7 +444,9 @@ class DefenseAI:
             pers = "3-4" if rng.random() < pref34 / (pref34 + m.get("4-3", 1.0)) else "4-3"
         if p_pass > 0.85 and s.distance >= 8 and pers == "nickel" and rng.random() < 0.35 * scheme.get("personnel", {}).get("dime", 1.0) ** 0.5:
             pers = "dime"
-        # couverture : famille (man / zone) d'après la philosophie et la situation, puis couverture selon le schéma
+        # front d'abord (la liste de fronts de la défense, choisie selon la situation), puis la tactique : couverture et blitz compatibles avec ce front
+        front = self._choose_front(pers, s, p_pass, scheme)
+        # couverture : famille (man / zone) d'après la philosophie et la situation, puis couverture selon le schéma et le front
         man = clip(0.04 + 0.32 * self.dc.man_zone / 100 + (0.10 if s.distance <= 3 else 0.0) + (0.08 if s.yard_line >= 90 else 0.0), 0.03, 0.75)
         within_man = {"cover_1": 0.66, "two_man": 0.18, "man": 0.16 if p_pass > 0.5 else 0.04}
         zone = {"cover_3": 0.38, "cover_2": 0.26, "cover_4": 0.22, "cover_6": 0.14}
@@ -454,9 +456,9 @@ class DefenseAI:
             zone.update({"cover_2": 0.30, "cover_3": 0.40, "cover_4": 0.14, "cover_6": 0.16})
         table = {}
         for cid, w in within_man.items():
-            table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0)
+            table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         for cid, w in zone.items():
-            table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0)
+            table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         cov = _weighted(rng, table)
         press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
         # blitz
@@ -464,7 +466,7 @@ class DefenseAI:
                        * scheme.get("blitz", 1.0), 0.02, 0.7)
         blitz = "none"
         if rng.random() < p_blitz:
-            blitz = _weighted(rng, {"lb": .42, "db": .18, "zone": .32, "all_out": .08 if cov == "man" else 0.0})
+            blitz = self._choose_blitz(front, cov, scheme)
         # tags : plus un coordinateur est fort, plus il ose parier
         tags: Tuple[Optional[str], Optional[str]] = (None, None)
         if rng.random() < clip(0.10 + 0.5 * (self.dc.gameplanning - 40) / 60, 0.0, 0.55):
@@ -477,17 +479,29 @@ class DefenseAI:
                 else:
                     tag2 = "deep" if s.distance >= 12 else "short" if s.distance <= 4 else "intermediate"
             tags = (tag1, tag2)
-        front = self._front(pers, cov, blitz, scheme)
         return DefCall(pers, cov, blitz, tags, press, p_pass, front)
 
-    def _front(self, personnel: str, coverage: str, blitz: str, scheme: dict) -> str:
-        """Front défensif : une couverture ou un blitz se joue de plusieurs alignements (sinon la défense est lisible). Pondéré par le schéma."""
+    def _choose_front(self, personnel: str, s: State, p_pass: float, scheme: dict) -> str:
+        """Front : pris dans la liste de la défense (poids du schéma), légal avec le package ; la situation le pousse vers les fronts de course
+        (ligne de but, yards courts, course attendue) ou de rush (passe attendue)."""
         table = {}
-        for f, w in SCH.coverage_fronts(coverage).items():
-            if front_allowed(f, personnel):
-                table[f] = w * SCH.blitz_fronts(blitz).get(f, 1.0) * scheme.get("fronts", {}).get(f, 1.0) ** 0.7
-        if not table:
-            return "base"
+        for f, w in SCH.defense_fronts(scheme).items():
+            if not front_allowed(f, personnel):
+                continue
+            d = DEF_FRONTS[f]
+            situ = math.exp(0.45 * ((1.0 - p_pass) * d.run + p_pass * d.rush))
+            if f == "goal_line":
+                situ = 4.0 if (s.yard_line >= 95 and s.distance <= 3) else 0.05 if s.yard_line < 95 or s.distance > 3 else 1.0
+            table[f] = w * situ
+        return _weighted(self.rng, table) if table else "base"
+
+    def _choose_blitz(self, front: str, coverage: str, scheme: dict) -> str:
+        """Type de blitz une fois le front et la couverture connus : dog et blitz de corner derrière une individuelle, fire zone derrière une zone,
+        double A-gap et cross depuis les fronts qui les cachent ; la défense a ses blitzes favoris (« blitz_types »)."""
+        man = COVERAGES[coverage].family == "man"
+        base = {"lb": .22, "db": .06, "zone": .26, "dog": .12, "double_a": .06, "corner": .07, "safety": .06, "cross": .06, "all_out": .08 if coverage == "man" else 0.0}
+        compat = {"zone": 0.25 if man else 1.6, "dog": 2.2 if man else 0.2, "corner": 1.6 if man else 0.5, "safety": 1.2 if man else 0.9}
+        table = {b: w * compat.get(b, 1.0) * SCH.blitz_fronts(b).get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0) for b, w in base.items()}
         return _weighted(self.rng, table)
 
 

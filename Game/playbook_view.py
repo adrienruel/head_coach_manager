@@ -298,3 +298,28 @@ def view(save):
                 for k, (lab, grp) in CPT.DEFENSES.items()]
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
+
+
+def defense_view():
+    """Playbook défensif : pour chaque défense, sa liste de fronts (alignements, partageables entre défenses) et, pour chaque front, les tactiques
+    possibles (couverture + blitz). Même logique que l'attaque : formation d'un côté, jeu de l'autre."""
+    from FootballEngine import schemes as SCH
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    users = {}
+    for name, scheme in SCH.DEFENSE_SCHEMES.items():
+        for f in SCH.defense_fronts(scheme):
+            users.setdefault(f, []).append(name)
+    out = []
+    for name, scheme in SCH.DEFENSE_SCHEMES.items():
+        fronts = []
+        for f, w in sorted(SCH.defense_fronts(scheme).items(), key=lambda kv: -kv[1]):
+            d = DEF_FRONTS[f]
+            tac = SCH.front_tactics(name, f)
+            fronts.append({"id": f, "name": d.name, "personnel": list(d.personnel), "weight": round(w, 2), "run": d.run, "rush": d.rush, "note": d.note,
+                           "shared_with": [n for n in users[f] if n != name],
+                           "coverages": [{"id": c, "name": COVERAGES[c].name, "weight": v} for c, v in tac["coverage"].items() if c in COVERAGES][:5],
+                           "blitzes": [{"id": b, "name": BLITZES[b].name, "weight": v} for b, v in tac["blitz"].items() if b in BLITZES][:5]})
+        out.append({"scheme": name, "signature": list(scheme.get("signature", ())), "blitz_rate": scheme.get("blitz", 1.0), "fronts": fronts})
+    return {"schemes": out, "fronts": {f: {"name": d.name, "personnel": list(d.personnel), "run": d.run, "rush": d.rush, "note": d.note, "schemes": users.get(f, [])}
+                                       for f, d in DEF_FRONTS.items()},
+            "blitzes": {b: {"name": x.name, "extra_rushers": x.extra_rushers, "coverage_penalty": x.coverage_penalty, "pool": list(x.pool)} for b, x in BLITZES.items()}}
