@@ -189,6 +189,11 @@ def post_season_sim(s, b):
     return _job("Simulation", lambda p: engine.sim_weeks(engine.load_save(), b.get("weeks", 1), p))
 
 
+def post_season_sim_until(s, b):
+    live_match.guard()
+    return _job("Simulation", lambda p: engine.sim_until(engine.load_save(), b.get("until"), p))
+
+
 def post_season_playoffs(s, b):
     live_match.guard()
     return _job("Playoffs", lambda p: engine.sim_playoffs(engine.load_save(), p))
@@ -301,6 +306,7 @@ POST = {
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/season_sim": post_season_sim,
+    "/api/season_sim_until": post_season_sim_until,
     "/api/season_playoffs": post_season_playoffs,
     "/api/playoff_round": post_playoff_round,
     "/api/next_year": post_next_year,

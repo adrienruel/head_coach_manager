@@ -565,6 +565,71 @@ def sim_weeks(save, weeks, progress):
         write_save(save)
 
 
+def until_options(save):
+    """Cibles proposées par « Simuler jusqu'à... » : [{id, label}] selon l'étape (saison régulière : deadline, bye, une semaine précise, fin ; playoffs : avant une ronde)."""
+    import Games.play_season as ps
+    if save.get("phase") != "season":
+        return []
+    year = save["year"]
+    out = []
+    if save.get("regular_done"):
+        nxt = ps.next_playoff_round(year)
+        keys = [k for k, _, _ in ps.PLAYOFF_ROUNDS]
+        if nxt is not None:
+            for key, label, _ in ps.PLAYOFF_ROUNDS[keys.index(nxt[0]) + 1:]:
+                out.append({"id": f"round:{key}", "label": f"Before the {label}"})
+        return out
+    sched = _schedule(year)
+    last_week, done = int(sched["Week"].max()), int(save.get("week", 0))
+    window = trade_windows.TRADE_DEADLINE_WEEK - 1
+    if done < window:
+        out.append({"id": "deadline", "label": f"Last trade window (before week {trade_windows.TRADE_DEADLINE_WEEK})"})
+    team = save.get("team")
+    playing = set(sched[(sched["Home"] == team) | (sched["Away"] == team)]["Week"].astype(int)) if team else set()
+    bye = next((w for w in range(done + 1, last_week + 1) if team and w not in playing), None)
+    if bye is not None and bye > done + 1:
+        out.append({"id": "bye", "label": f"Your bye week (week {bye}, played up to the week before)"})
+    for w in range(done + 2, last_week):
+        out.append({"id": f"week:{w}", "label": f"End of week {w}"})
+    out.append({"id": "regular", "label": "End of regular season"})
+    return out
+
+
+def sim_until(save, until, progress):
+    """Simule jusqu'à une cible de until_options : 'deadline', 'bye', 'week:N', 'regular' ou 'round:<ronde>' (playoffs : s'arrête avant cette ronde)."""
+    import Games.play_season as ps
+    if save.get("phase") != "season":
+        raise ValueError("The season has not started.")
+    if str(until) not in {o["id"] for o in until_options(save)}:
+        raise ValueError("This target is no longer available.")
+    until = str(until)
+    if until.startswith("round:"):
+        target = until.split(":", 1)[1]
+        year = save["year"]
+        while True:
+            nxt = ps.next_playoff_round(year)
+            if nxt is None or nxt[0] == target:
+                break
+            sim_playoffs(save, progress, one_round=True)
+            save = load_save()
+        return
+    sched = _schedule(save["year"])
+    done = int(save.get("week", 0))
+    if until == "deadline":
+        weeks = trade_windows.TRADE_DEADLINE_WEEK - 1 - done
+    elif until == "bye":
+        team = save["team"]
+        playing = set(sched[(sched["Home"] == team) | (sched["Away"] == team)]["Week"].astype(int))
+        weeks = next(w for w in range(done + 1, int(sched["Week"].max()) + 1) if w not in playing) - 1 - done
+    elif until == "regular":
+        weeks = "regular"
+    else:
+        weeks = int(until.split(":", 1)[1]) - done
+    if weeks != "regular" and weeks < 1:
+        raise ValueError("Already there: the next game is the one right after.")
+    sim_weeks(save, weeks, progress)
+
+
 def sim_playoffs(save, progress, one_round=False):
     """Joue les playoffs (ou seulement la prochaine ronde) ; après le Super Bowl : trophées, verdict du propriétaire, fin de saison."""
     import Games.play_season as ps
@@ -812,7 +877,7 @@ def season_progress(save):
             "regular_done": bool(save.get("regular_done")), "standings": _fmt(standings), "my_games": _fmt(mine),
             "leaders": season_leaders(year), "owner_expected": save.get("owner_expected"),
             "notices": save.get("notices", []), "scenario": scenarios.progress_view(save), "week_plan": save.get("week_plan") or {"practice": "balanced", "plan": "balanced"},
-            "plan_options": coaching.week_plan_options()}
+            "plan_options": coaching.week_plan_options(), "until": until_options(save)}
 
 
 def season_summary(save):

@@ -132,7 +132,8 @@ async function vSeasonBody(){
       <p class="row">${s.regular_done?`<button class="btn primary" onclick="simPlayoffs()">Simulate playoffs</button>`:
         `<button class="btn primary" onclick="simWeeks(1)">+1 week</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 weeks</button>`:""}
          <button class="btn" onclick="simWeeks('regular')">End of regular season</button>`}
-        <button class="btn" onclick="simSeason()">Simulate all</button></p></div>
+        <button class="btn" onclick="simSeason()">Simulate all</button></p>
+      ${(s.until||[]).length?`<p class="row" style="gap:8px"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted" style="font-size:12px">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
       <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}${planCard(s)}</div>
       <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
@@ -178,6 +179,7 @@ async function extend(id){
 }
 async function startSeason(){if(!confirm("Start season?"))return;startJob("/api/season_start",{})}
 async function simWeeks(w){startJob("/api/season_sim",{weeks:w})}
+function simUntil(){const el=document.getElementById("simUntil");if(el&&el.value)startJob("/api/season_sim_until",{until:el.value})}
 async function simRound(){startJob("/api/playoff_round",{})}
 async function simPlayoffs(){startJob("/api/season_playoffs",{})}
 async function simSeason(){if(!confirm("Simulate the rest of the season, including playoffs?"))return;startJob("/api/sim_season",{})}
