@@ -1,3 +1,4 @@
+from Draft.generate_prospects import pool
 from utils.names import SURNAMES, FIRSTNAMES, pick_name
 import pandas
 import numpy
@@ -9,7 +10,7 @@ def main():
     df= pandas.DataFrame(columns = ["name","awareness","speed","trucking","agility","carrying","size","durability","learning","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","grade",'type',"age","exp"])
     list_grade = ["F","D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+"]
     types = ["Speedster","Balanced","Route Runner","Tall"]
-    for j in range(0,50):
+    for j in range(0, pool.n(50)):
 
         name = pick_name()
 

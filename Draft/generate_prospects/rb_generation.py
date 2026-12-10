@@ -1,3 +1,4 @@
+from Draft.generate_prospects import pool
 from utils.names import SURNAMES, FIRSTNAMES, pick_name
 import pandas
 import numpy
@@ -10,7 +11,7 @@ def main():
     list_grade = ["F","D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+"]
     types = ["Workhorse","Power","Elusive","Receiving","Three Down Back","Balanced"]
     
-    for j in range(0,40):
+    for j in range(0, pool.n(40)):
 
         name = pick_name()
         age = random.randint(20, 24)

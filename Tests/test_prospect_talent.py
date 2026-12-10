@@ -32,6 +32,30 @@ class TalentFactor(unittest.TestCase):
         self.assertGreater(both(out).std(), both(df).std())
 
 
+class ClassSelection(unittest.TestCase):
+    def _pool(self, rng):
+        from Draft.generate_prospects import pool
+        rows = []
+        for pos, quota in pool.BASE_COUNTS.items():
+            for k in range(pool.n(quota)):
+                rows.append({"name": f"{pos}{k}", "position": pos, "grade": float(rng.normal(75.0, 4.0))})
+        return pd.DataFrame(rows)
+
+    def test_each_position_keeps_exactly_its_quota(self):
+        from Draft.generate_all_prospects import select_class
+        from Draft.generate_prospects import pool
+        out = select_class(self._pool(np.random.default_rng(1)), np.random.default_rng(2))
+        self.assertEqual(out["position"].value_counts().to_dict(), pool.BASE_COUNTS)
+
+    def test_selection_cuts_the_weak_tail_without_a_hard_limit(self):
+        from Draft.generate_all_prospects import select_class
+        raw = self._pool(np.random.default_rng(3))
+        out = select_class(raw, np.random.default_rng(4))
+        self.assertGreater(out["grade"].median(), raw["grade"].median() + 2.0)        # the class is better than the whole pool
+        self.assertGreater(out["grade"].quantile(0.05), raw["grade"].quantile(0.05) + 3.0)      # and its weak tail is much shorter
+        self.assertLess(out["grade"].min(), raw["grade"].quantile(0.5))                # but no cliff: a weak prospect can still slip through
+
+
 if __name__ == "__main__":
     unittest.main()
 

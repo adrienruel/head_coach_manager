@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 from Players.players_progression import compute_grades, _weights_by_position
+from Players.spread import C_OLD as spread_C_OLD
 import re
 
 from Draft.colleges import assign_college_and_production, update_colleges
@@ -85,6 +86,28 @@ def apply_talent(df, attributes, sd=TALENT_SD, rng=None):
     return df
 
 
+ROOKIE_K, ROOKIE_C = 1.7, 71.5     # échelle des prospects : note = C + K × (note d'origine − 82) ; plus plate que celle de la ligue (K 2,2 / C 74) : une classe de rookies est moins étalée
+
+
+def rookie_scale(grade):
+    return ROOKIE_C + ROOKIE_K * (np.asarray(grade, dtype=float) - spread_C_OLD)
+
+
+def select_class(df, rng=None):
+    """
+    Sélection de la classe : chaque poste a généré plus de candidats que de places (pool.OVERSAMPLE) ; on garde les meilleurs selon leur note
+    plus un bruit de scouting (pool.SELECT_NOISE). Les très faibles ne se déclarent presque jamais, sans plancher dur : la coupe est floue.
+    """
+    from Draft.generate_prospects import pool
+    rng = rng or np.random.default_rng()
+    noisy = df["grade"].astype(float) + rng.normal(0.0, pool.SELECT_NOISE, size=len(df))
+    keep = []
+    for pos, quota in pool.BASE_COUNTS.items():
+        idx = noisy[df["position"] == pos].sort_values(ascending=False).index[:quota]
+        keep.extend(idx)
+    return df.loc[sorted(keep)].reset_index(drop=True)
+
+
 def ratings_df():
     # --- Chargement des fichiers individuels
     qb_df = pd.read_csv("Draft/generate_prospects/qb_real.csv")
@@ -109,10 +132,12 @@ def ratings_df():
     wbp = _weights_by_position(weights_df)
     final_df = apply_talent(final_df, pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist())
     final_df["grade"] = compute_grades(final_df, wbp)
+    final_df = select_class(final_df)                     # seuls les meilleurs candidats se déclarent : plancher naturel des rookies
+    final_df["grade"] = compute_grades(final_df, wbp)
     # échelle de notes étalée (voir Players/spread.py) ; les potentiels sont dérivés de ces notes
     from Players import spread
     attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist()
-    final_df, _ = spread.stretch(final_df, spread.attribute_columns(final_df, attributes), wbp, compute_grades, spread.to_new)
+    final_df, _ = spread.stretch(final_df, spread.attribute_columns(final_df, attributes), wbp, compute_grades, rookie_scale)
     # trait caché de mentalité, université d'origine et production universitaire
     final_df["drive"] = generate_drive(len(final_df))
     final_df = assign_college_and_production(final_df)
@@ -176,6 +201,11 @@ def ratings_df():
 
     # --- Sauvegarde
     final_df.to_csv("Draft/all_prospects_ratings.csv", index=False)
+    try:                                                       # la fiche ESPN ne garde que la classe retenue
+        espn = pd.read_csv("Draft/all_prospects_espn.csv", index_col=0)
+        espn[espn["name"].isin(set(final_df["name"]))].reset_index(drop=True).to_csv("Draft/all_prospects_espn.csv")
+    except (FileNotFoundError, KeyError):
+        pass
     print(f"✅ {n_new} prospects generated with unique IDs (starting from {start}).")
 
 
