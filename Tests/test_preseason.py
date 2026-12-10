@@ -181,5 +181,14 @@ class PreseasonLiveAndCuts(unittest.TestCase):
         self.assertEqual(cuts["notable"][0]["team"], "T1")
 
 
+    def test_notable_cuts_are_weighted_by_position(self):
+        s = self._save(step=3)
+        cut = lambda pid, pos, g: {"player_id": pid, "name": pid, "position": pos, "age": 25, "grade": g}      # noqa: E731
+        report = [{"team": "T1", "cut": [cut("kicker", "K", 83.0), cut("qb", "QB", 62.0), cut("cb", "CB", 70.0)]}]
+        with mock.patch("Game.season.ai_cutdown", return_value=report):
+            P._ai_cuts(s)
+        self.assertEqual([c["name"] for c in s["preseason"]["cuts"]["notable"]], ["qb", "cb", "kicker"])      # a 62 QB matters more than an 83 kicker
+
+
 if __name__ == "__main__":
     unittest.main()

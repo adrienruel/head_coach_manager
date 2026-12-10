@@ -24,6 +24,7 @@ FULL_SHARE = 0.4                 # part d'actions de l'équipe à partir de laqu
 TOTAL_EXPOSURE = EXPOSURE_PER_STEP + 3 * GAME_EXPOSURE
 OBSERVE_GAIN = 1.0               # connaissance ajoutée par une observation
 OBSERVE_COST = prospect_scouting.PLAYER_COST
+POSITION_WEIGHT = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}     # même échelle que l'objectif du propriétaire (Game/season.py)
 MAX_OBSERVATIONS = 3             # par joueur et par pré-saison
 
 
@@ -119,7 +120,7 @@ def _ai_cuts(save):
     from Game import season as S
     report = S.ai_cutdown(save)
     flat = [dict(c, team=r["team"]) for r in report for c in r["cut"]]
-    flat.sort(key=lambda c: -c["grade"])
+    flat.sort(key=lambda c: -c["grade"] * POSITION_WEIGHT.get(c["position"], 1.0))
     _state(save)["cuts"] = {"total": len(flat), "teams": len(report), "notable": flat[:12]}
 
 
