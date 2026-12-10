@@ -95,6 +95,30 @@ class ShiftYears(InTemp):
         self.assertEqual(sorted(d for d in os.listdir("Games") if d.isdigit()), ["2024", "2025"])
 
 
+class PickHoldings(InTemp):
+    def test_traded_picks_stay_with_owner_but_excess_over_cap_goes_back(self):
+        import pandas as pd
+        from Game import make_base
+        teams = [f"T{i}" for i in range(8)]
+        rows = [(t, r, 2026, t, 1000 * r, 10.0 - r) for t in teams for r in range(1, 8)]
+        df = pd.DataFrame(rows, columns=["Team", "Round", "Year", "Owner", "Pick", "Value"])
+        df.loc[(df["Team"] == "T1") & (df["Round"] <= 3), "Owner"] = "T0"             # un échange normal : reste en place
+        df.loc[(df["Team"].isin(["T2", "T3", "T4", "T5", "T6"])), "Owner"] = "T0"      # T0 devient absurdement riche
+        os.makedirs("Rosters", exist_ok=True)
+        df.to_csv("Rosters/draft_capital.csv", index=False)
+        moved = make_base.cap_pick_holdings(".")
+        out = pd.read_csv("Rosters/draft_capital.csv")
+        cap = int(1.6 * len(out) / 8)
+        self.assertGreater(moved, 0)
+        self.assertLessEqual(int((out["Owner"] == "T0").sum()), cap)
+        self.assertEqual(len(out), len(df))
+        returned = out[(out["Owner"] != df["Owner"])]
+        self.assertTrue((returned["Owner"] == returned["Team"]).all())                  # rendus à l'équipe d'origine
+        kept = out[(out["Owner"] == "T0") & (out["Team"] != "T0")]
+        if len(kept):
+            self.assertGreaterEqual(kept["Value"].min(), returned["Value"].min())      # les moins bons picks repartent d'abord
+
+
 class SaveKeepsOlderSeasons(InTemp):
     def test_loading_a_save_does_not_wipe_older_seasons(self):
         presets.snapshot("p1", "x", {"phase": "season", "year": 2043, "team": "A"}, kind="save")

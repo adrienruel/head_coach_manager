@@ -105,6 +105,33 @@ def trim_pick_window(target, year):
         df[df["Year"] <= year + 2].to_csv(path, index=False)
 
 
+def cap_pick_holdings(target):
+    """
+    Les picks échangés pendant la simulation restent à leur propriétaire (les équipes qui ont échangé leurs picks contre des joueurs gardent cet écart),
+    sauf l'excédent au-delà du plafond de Draft.trading.PICK_COUNT_LIMIT x la moyenne : les moins bons picks en trop retournent à l'équipe d'origine.
+    Retourne le nombre de picks rendus.
+    """
+    import pandas as pd
+    from Draft import trading
+    path = os.path.join(target, "Rosters", "draft_capital.csv")
+    if not os.path.exists(path):
+        return 0
+    df = pd.read_csv(path)
+    if not {"Team", "Owner", "Value"} <= set(df.columns):
+        return 0
+    cap = int(trading.PICK_COUNT_LIMIT * len(df) / max(1, df["Team"].nunique()))
+    moved = 0
+    for team, n in df["Owner"].value_counts().items():
+        if n <= cap:
+            continue
+        mine = df[(df["Owner"] == team) & (df["Team"] != team)].sort_values("Value")
+        for idx in mine.index[: n - cap]:
+            df.loc[idx, "Owner"] = df.loc[idx, "Team"]
+            moved += 1
+    df.to_csv(path, index=False)
+    return moved
+
+
 def reset_draft_capital(target):
     """Chaque équipe repart avec tous ses propres picks : le capital de picks hérité d'une longue simulation est très inégal (l'inégalité vient du point de départ)."""
     import pandas as pd
@@ -147,6 +174,8 @@ def build_base(export_dir, label=None, start_year=None, reset_picks=False):
             shift_to_start_year(stage, last, int(start_year))
             last = int(start_year) - 1
         trim_pick_window(stage, int(start_year) if start_year else last + 1)
+        if not reset_picks:
+            cap_pick_holdings(stage)
         if reset_picks:                                     # par défaut les picks restent ceux de la simulation (les équipes qui ont échangé gardent leur avantage)
             reset_draft_capital(stage)
         archive_old_presets()

@@ -3,6 +3,14 @@ Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dériv
 
     python -m Game.league_health         # simule 25 saisons (DEFAULT_SEASONS) sans interface (long : plusieurs heures) et écrit le rapport
     python -m Game.league_health 5       # nombre de saisons au choix
+    --from-preset                        # départ propre : preset « base » (au lieu de l'état de la partie en cours)
+    --export-state-at=N                  # l'export d'état (ci-dessous) s'arrête à la saison N
+    --no-export                          # pas d'export d'état
+    --cycle                              # procédure complète : pool du preset -> draft initiale (picks remis à tous) -> simulation -> rebase du preset (picks échangés gardés)
+    --report-dir=NOM                     # écrit le rapport dans Game/reports/NOM (pour lancer deux runs en parallèle)
+
+Par défaut, l'état de la ligue est exporté à la fin de chaque saison dans Game/reports/etat_exporte (dossier remplacé à chaque saison) :
+un run peut être coupé à tout moment puis rebasé (python -m Game.make_base Game/reports/etat_exporte --start-year=2026).
 
 Les mesures et les seuils sont purs (testés dans Tests/test_league_health.py) ; la simulation passe par Game/headless.py.
 Mesures par saison :
@@ -161,15 +169,22 @@ def alerts(history):
     return out
 
 
+def _write_atomic(path, text):
+    """Écrit via un fichier temporaire puis remplace : un éditeur qui rouvre le rapport pendant l'écriture ne le voit jamais vide ni tronqué."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
 def write_report(history, directory=None):
     directory = directory or REPORT_DIR
     os.makedirs(directory, exist_ok=True)
-    history.to_csv(os.path.join(directory, "league_health.csv"), index=False)
     problems = alerts(history)
-    with open(os.path.join(directory, "league_health.txt"), "w", encoding="utf-8") as f:
-        f.write(f"Simulated seasons: {len(history)}\n")
-        f.write("ALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n\n")
-        f.write(history.round(3).to_string(index=False))
+    _write_atomic(os.path.join(directory, "league_health.csv"), history.to_csv(index=False))
+    _write_atomic(os.path.join(directory, "league_health.txt"),
+                  f"Simulated seasons: {len(history)}\nALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n\n"
+                  + history.round(3).to_string(index=False))
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -274,6 +289,79 @@ def experience_shares(players):
             "exp4_6": float(exp.between(4, 6).mean() * 100), "exp7p": float((exp >= 7).mean() * 100)}
 
 
+def game_starts(year):
+    """Titulaires de chaque match de la saison `year` (saison régulière et playoffs) : {(game_id, équipe): [player_id...]}, d'après les joueurs sur le terrain au premier snap de chaque unité (attaque et défense)."""
+    import glob
+    import json
+    out = {}
+    for path in glob.glob(f"Games/{year}/GameLogs/*_events.json"):
+        gid = os.path.basename(path).split("_")[0]
+        with open(path, encoding="utf-8") as f:
+            events = json.load(f)
+        seen = set()
+        for e in events:
+            field, sit = e.get("on_field"), e.get("situation")
+            if not field or not sit or e.get("type") not in ("run", "pass", "sack"):
+                continue
+            for side, team in (("offense", sit.get("offense")), ("defense", sit.get("defense"))):
+                if team and (team, side) not in seen and field.get(side):
+                    seen.add((team, side))
+                    out.setdefault((gid, team), []).extend(str(p) for p in field[side])
+            if len(seen) == 4:
+                break
+    return out
+
+
+def start_metrics(starts, roster, full, status=None, team_names=None):
+    """
+    Mesures sur les titulaires RÉELS des matchs (qui a commencé chaque match, remplaçants compris quand le titulaire est absent), préfixe gs_ :
+    expérience (gs_exp*, % des départs), âge et note moyens, part des départs par un joueur qui n'est pas parmi les titulaires par la note (gs_backup_share),
+    disponibilité des titulaires (gs_availability : % des matchs de son équipe commencés par le titulaire ; gs_full_season : % des titulaires présents à 90 % des matchs),
+    et ce qui manque à cette disponibilité : gs_loss_injury (estimé : matchs manqués dans la limite des semaines de blessure de la saison) et gs_loss_other (le reste : choix du staff).
+    `team_names` : noms des équipes dans l'ordre de Teams/team_info.csv. `status` : état des joueurs (idle_weeks) pour la part de joueurs sans blessure ni suspension (healthy_share, healthy_share_starters).
+    """
+    keys = ["gs_exp0", "gs_exp1_3", "gs_exp4_6", "gs_exp7p", "gs_age", "gs_grade", "gs_backup_share", "gs_availability", "gs_full_season"]
+    if not starts:
+        return {k: None for k in keys}
+    rows = [(team, pid) for (gid, team), ids in starts.items() for pid in ids]
+    df = pd.DataFrame(rows, columns=["team", "player_id"])
+    info = full.drop_duplicates("player_id").set_index("player_id")
+    cols = [c for c in ("position", "grade", "age", "entry_age") if c in info.columns]
+    df = df.join(info[cols], on="player_id")
+    df = df[df["position"].notna() & ~df["position"].isin(["K", "P"])]
+    out = {k: None for k in keys}
+    if len(df) < 200:
+        return out
+    if "entry_age" in df.columns:
+        exp = (df["age"] - df["entry_age"]).dropna()
+        if len(exp):
+            out.update({"gs_exp0": float((exp <= 0).mean() * 100), "gs_exp1_3": float(exp.between(1, 3).mean() * 100),
+                        "gs_exp4_6": float(exp.between(4, 6).mean() * 100), "gs_exp7p": float((exp >= 7).mean() * 100)})
+    out["gs_age"], out["gs_grade"] = float(df["age"].mean()), float(df["grade"].mean())
+    nominal = _starters(roster[~roster["position"].isin(["K", "P"])])
+    nominal_ids = set(nominal["player_id"])
+    out["gs_backup_share"] = float((~df["player_id"].isin(nominal_ids)).mean() * 100)
+    games = pd.Series({t: sum(1 for (g, tt) in starts if tt == t) for t in {t for (_, t) in starts}})
+    n_started = df.groupby("player_id").size()
+    tm = nominal.set_index("player_id")["team"]
+    if team_names is not None:                                           # la table des effectifs désigne l'équipe par son numéro
+        tm = tm.map(lambda i: team_names[int(i)] if isinstance(i, (int, float)) or str(i).isdigit() else i)
+    avail = (n_started.reindex(tm.index).fillna(0) / tm.map(games).clip(lower=1)).clip(upper=1.0)
+    out["gs_availability"], out["gs_full_season"] = float(avail.mean() * 100), float((avail >= 0.9).mean() * 100)
+    if status is not None and "idle_weeks" in status.columns:
+        idle = status.set_index("player_id")["idle_weeks"].fillna(0)
+        team_games = tm.map(games).clip(lower=1)
+        missed = (team_games - n_started.reindex(tm.index).fillna(0)).clip(lower=0)
+        by_injury = pd.concat([missed, idle.reindex(tm.index).fillna(0)], axis=1).min(axis=1)          # absences expliquées par des semaines de blessure / suspension
+        out["gs_loss_injury"] = float((by_injury / team_games).mean() * 100)                              # % des matchs perdus par les titulaires pour blessure
+        out["gs_loss_other"] = float(((missed - by_injury) / team_games).mean() * 100)                    # % perdus sans blessure : choix du staff (rôle, maîtrise, moral, jeunes)
+        rostered = idle.reindex(roster["player_id"]).dropna()
+        out["healthy_share"] = float((rostered == 0).mean() * 100)
+        out["healthy_share_starters"] = float((idle.reindex(list(nominal_ids)).dropna() == 0).mean() * 100)
+    return out
+
+
+
 def round_shares(players):
     """
     Part des titulaires (titulaires de chaque poste selon économie.STARTERS, hors K et P) selon leur origine, en % du total (comme le tableau NFL) : tours 1 à 7 et non-draftés (starters_udfa :
@@ -317,6 +405,13 @@ def collect(year):
     metrics.update(round_shares(signed))
     metrics.update(r1_retention(year, signed))
     metrics.update({f"starters_{k}": v for k, v in experience_shares(signed).items()})
+    status = pd.read_csv("Players/player_status.csv") if os.path.exists("Players/player_status.csv") else None
+    team_names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
+    metrics.update(start_metrics(game_starts(year), rt, full, status, team_names))                # titulaires réels match par match
+    for k in NFL_EXP_SHARE:                                      # starters_exp* = part des DÉPARTS RÉELS par expérience ; l'ancienne mesure (par la note) est gardée en starters_by_grade_exp*
+        metrics[f"starters_by_grade_{k}"] = metrics.get(f"starters_{k}")
+        if metrics.get(f"gs_{k}") is not None:
+            metrics[f"starters_{k}"] = metrics[f"gs_{k}"]
     return metrics
 
 
@@ -334,6 +429,39 @@ def export_state(directory, last_year=None):
             shutil.copytree(src, os.path.join(directory, "Games", str(year)), ignore=shutil.ignore_patterns("GameLogs"), dirs_exist_ok=True)
 
 
+def export_rolling(directory, year, seasons):
+    """Exporte l'état dans un dossier temporaire puis remplace `directory` (jamais d'export à moitié écrit si le run est interrompu)."""
+    import shutil
+    tmp = directory + ".tmp"
+    export_state(tmp, year)
+    with open(os.path.join(tmp, "export.json"), "w", encoding="utf-8") as f:
+        f.write('{"last_season": %d, "seasons": %d}' % (year, seasons))
+    shutil.rmtree(directory, ignore_errors=True)
+    try:
+        os.replace(tmp, directory)
+    except OSError:                                              # dossier verrouillé (OneDrive) : copie par-dessus
+        shutil.copytree(tmp, directory, dirs_exist_ok=True)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def rebase_after_cycle(export_dir, first_year, seasons):
+    """
+    Fin d'un cycle (--cycle) : le preset « base » est refait depuis l'état exporté de la dernière saison, démarrant en `first_year`. Les picks échangés pendant la simulation
+    sont gardés (sauf l'excédent au-delà du plafond, rendu à l'équipe d'origine : voir make_base.cap_pick_holdings). Retourne les métadonnées, ou None si l'export est incomplet.
+    À appeler depuis la racine du projet (le preset est écrit dans Game/presets).
+    """
+    import json
+    path = os.path.join(export_dir, "export.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        info = json.load(f)
+    if int(info.get("seasons", 0)) != int(seasons) or int(info.get("last_season", -1)) != int(first_year) + int(seasons) - 1:
+        return None                                        # run interrompu : on ne rebase pas sur un état intermédiaire sans le demander (make_base à la main)
+    from Game import make_base
+    return make_base.build_base(export_dir, start_year=int(first_year))
+
+
 DEFAULT_SEASONS = 25
 
 
@@ -343,7 +471,8 @@ os.environ.setdefault("NEWS_MODE", "off")          # pas d'actualités ni d'appe
 def run(first_year, seasons, progress=print, export_after=None, export_dir=None):
     """
     Simule `seasons` saisons (sans interface) et mesure chacune ; retourne l'historique.
-    export_after = N : à la fin de la N-ième saison (avant l'intersaison suivante), l'état des données est copié dans `export_dir`.
+    export_dir : à la fin de CHAQUE saison (avant l'intersaison suivante), l'état des données est copié dans ce dossier, qui est remplacé : un run interrompu
+    reste donc rebasable sur sa dernière saison terminée (voir Game/make_base.py). export_after = N : l'export s'arrête à la N-ième saison (c'est cet état qui reste).
     """
     from Game import headless
     rows = []
@@ -363,10 +492,8 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
             progress(f"YEAR PICKS {len(rows)} ({year}) : min {r['picks_min']} ({r['picks_min_team']}), max {r['picks_max']} ({r['picks_max_team']}) ; "
                      f"max share {r['pick_share_max']:.1%} ({r['pick_top_team']}), Gini {r['pick_gini']:.2f}, draft picks {r['pick_own_share']:.0%} ; "
                      f"Draft trades {r['trades_draft']} ({r['picks_moved_draft']} picks), undrafted {r['trades_other']} ({r['picks_moved_other']} picks)")
-        if export_after and export_dir and len(rows) == export_after:
-            export_state(export_dir, year)
-            with open(os.path.join(export_dir, "export.json"), "w", encoding="utf-8") as f:
-                f.write('{"last_season": %d, "seasons": %d}' % (year, len(rows)))
+        if export_dir and (not export_after or len(rows) <= export_after):
+            export_rolling(export_dir, year, len(rows))
             progress(f"State after {len(rows)} seasons exported in {export_dir}")
         if len(rows) < seasons:
             headless.play_offseason(year + 1, progress)
@@ -405,14 +532,16 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     export_after = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--export-state-at=")), None)     # ex. --export-state-at=15
     from_preset = "--from-preset" in sys.argv               # départ propre : restaure le preset « base » dans le dossier isolé (au lieu de l'état de la partie en cours)
-    initial = "--initial-draft" in sys.argv                 # départ par la draft initiale (effectifs vides, 53 tours, tous les picks à leur équipe)
+    cycle = "--cycle" in sys.argv                           # cycle complet : draft initiale puis rebase du preset sur le résultat
+    initial = "--initial-draft" in sys.argv or cycle        # départ par la draft initiale (effectifs vides, 53 tours, tous les picks à leur équipe)
     inplace = "--inplace" in sys.argv                       # ancien comportement : travaille directement dans les dossiers du jeu
     n = int(args[0]) if args else DEFAULT_SEASONS
     for stream in (sys.stdout, sys.stderr):                 # sortie redirigée sous Windows : évite l'UnicodeEncodeError sur les emojis
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     sandbox = None
-    REPORT_DIR = os.path.join(root, "Game", "reports")
+    report_name = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--report-dir=")), "")     # sous-dossier de Game/reports (deux runs en parallèle sans écraser leurs rapports)
+    REPORT_DIR = os.path.join(root, "Game", "reports", report_name)
     if not inplace:
         sandbox = make_sandbox(root)
         if from_preset:
@@ -450,11 +579,17 @@ if __name__ == "__main__":
         else:
             first = core.last_played_season() + 1
             headless.play_offseason(first)
-        history = run(first, n, export_after=export_after, export_dir=os.path.join(root, "Game", "reports", "etat_exporte") if export_after else None)
+        export_dir = None if "--no-export" in sys.argv and not cycle else os.path.join(root, "Game", "reports", "etat_exporte")
+        history = run(first, n, export_after=export_after, export_dir=export_dir)
         for line in alerts(history):
             print("ALERT :", line)
+        cycle_done = cycle and not export_after
     finally:
         if sandbox:
             import shutil
             os.chdir(root)
             shutil.rmtree(sandbox, ignore_errors=True)
+    if cycle and locals().get("cycle_done"):                 # le dossier isolé est supprimé : le rebase écrit dans le vrai preset
+        os.chdir(root)
+        meta = rebase_after_cycle(os.path.join(root, "Game", "reports", "etat_exporte"), first, n)
+        print("Rebase of the base preset:", meta["label"] if meta else "skipped (incomplete export)", flush=True)
