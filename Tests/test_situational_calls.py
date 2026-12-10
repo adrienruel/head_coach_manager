@@ -62,3 +62,22 @@ class Situational(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeeklyPlanSteersCalls(unittest.TestCase):
+    """Le plan de match de la semaine oriente les appels du coordinateur ; l'Erhardt-Perkins s'y plie bien plus que le Power Run."""
+
+    @staticmethod
+    def _deep_share(scheme, focus, n=3000):
+        from FootballEngine import gameplan as GP
+        coach = roster.Coach(scheme=scheme, play_calling=70)
+        o = ai.OffenseAI(coach, roster.Coach(), random.Random(5))
+        o.plan = GP.make_plan(focus, (), 80.0, 60.0) if focus else None
+        calls = [o.call(ai.State(2, 8, 45, 2, 800, 0), ai.Tendencies(), "X", roster.Coach(), {}) for _ in range(n)]
+        passes = [c for c in calls if c.kind == "pass"]
+        return sum(PB.PASS_CONCEPTS[c.play].depth == "deep" for c in passes) / max(1, len(passes))
+
+    def test_focus_changes_the_calls_and_the_ep_adapts_most(self):
+        gain = {sch: self._deep_share(sch, ("pass_deep",)) - self._deep_share(sch, None) for sch in ("Erhardt-Perkins", "Power Run")}
+        self.assertGreater(gain["Erhardt-Perkins"], 0.02)
+        self.assertGreater(gain["Erhardt-Perkins"], gain["Power Run"])

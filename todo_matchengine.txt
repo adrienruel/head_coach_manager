@@ -483,3 +483,10 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
   divise le taux du camp, des semaines d'entraînement et des snaps (Game/playbook_learning.scheme_complexity).
 - pop_pass : l'ajustement 2D (-23,5) est élevé et n'a pas convergé franchement (cible 3,5, 2D 3,8) ; à surveiller.
 - Reste : motions (jet, orbit, TE motion de Coryell), plan de match hebdomadaire.
+
+== Plan de match hebdomadaire (décembre 2026) ==
+- Le plan (gameplan.Plan : focus offensifs de la semaine) oriente maintenant les appels : OffenseAI.plan, _plan_mult (courses inside/outside, concepts par profondeur,
+  anti-man / anti-zone, protection) et la profondeur des passes.
+- Adaptabilité par schéma, clé "plan_adapt" : Erhardt-Perkins 1,0 ; West Coast 0,5 ; Air Coryell / Option 0,4 ; Air Raid / Wide Zone 0,3 ; Power Run 0,15.
+  Gain = plan_adapt x qualité du coordinateur x poids du focus (gameplan.play_in_focus donne le lien focus -> jeu).
+- Reste : focus propres aux schémas, plan différent selon la mi-temps (ajustements), motions.

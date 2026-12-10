@@ -8,6 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
+from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
@@ -250,6 +251,19 @@ class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
         self.scheme = SCH.offense_scheme(oc.scheme)
+        self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
+
+    def _plan_mult(self, play_id: str) -> float:
+        """Poids supplémentaire d'un jeu qui relève d'un focus du plan de match. L'adaptabilité vient du schéma (« plan_adapt » : l'Erhardt-Perkins
+        refait son plan chaque semaine, le Power Run garde son identité) et de la qualité de lecture du coordinateur."""
+        if not self.plan or not self.plan.offense:
+            return 1.0
+        gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
+        m = 1.0
+        for f in self.plan.offense:
+            if GP.play_in_focus(f, play_id):
+                m *= 1.0 + gain * self.plan.w(f)
+        return m
 
     def _formation(self, kind: str, s: State, personnel: str) -> str:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
@@ -341,7 +355,7 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s)
+                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
@@ -359,6 +373,11 @@ class OffenseAI:
             weights["deep"] *= 0.35 if s.yard_line < 95 else 0.1
         elif s.yard_line <= 10:
             weights["deep"] *= 0.6
+        if self.plan and self.plan.offense:                      # le plan de match oriente d'abord la profondeur des passes
+            gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
+            for d in weights:
+                if f"pass_{d}" in self.plan.offense:
+                    weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -370,11 +389,11 @@ class OffenseAI:
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
-                                                                    * situation_mult("pass", c.id, s))
+                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"

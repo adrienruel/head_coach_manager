@@ -395,6 +395,8 @@ _EP["personnel"] = {"12": 1.3, "11": 1.0, "21": 1.0, "22": 0.8, "13": 0.5}
 for _n, _c in {"Erhardt-Perkins": 1.35, "West Coast": 1.15, "Air Coryell": 1.1, "Option / RPO": 1.15, "Wide Zone (Shanahan)": 1.0,
                "Air Raid / Spread": 0.85, "Power Run": 0.8}.items():
     OFFENSE_SCHEMES[_n]["complexity"] = _c        # difficulté d'apprentissage du playbook (la contrepartie de sa richesse)
+for _n, _a in {"Erhardt-Perkins": 1.0, "West Coast": 0.5, "Air Coryell": 0.4, "Air Raid / Spread": 0.3, "Wide Zone (Shanahan)": 0.3, "Option / RPO": 0.4, "Power Run": 0.15}.items():
+    OFFENSE_SCHEMES[_n]["plan_adapt"] = _a        # à quel point le plan de la semaine déplace les appels (identité fixe vs plan refait chaque semaine)
 _EP["tailor"] = 0.25                      # plan de match : repère la faille de la défense adverse bien plus souvent
 _EP["formation_variety"] = 0.95           # le même jeu sort de formations très variées
 # Largeur de formations : l'E-P ouvre tout le catalogue à poids égaux ; les autres schémas se resserrent sur leurs formations signature
