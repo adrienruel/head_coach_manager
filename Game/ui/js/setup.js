@@ -71,9 +71,9 @@ async function renderPreview(){
   let body="";
   if(T==="players"){
     const by={};d.players.forEach(p=>(by[p.position]??=[]).push(p));
-    body=`<div class="grid2">${Object.entries(by).map(([pos,list])=>`<div><h3>${posTag(pos)} <span class="muted">${list.length}</span></h3><table class="scores">${list.map(p=>`<tr><td>${esc(p.name)}</td><td class="num muted">${p.age} ans</td><td class="num">${gr(p.grade)}</td><td class="num muted">${p.salary?money(p.salary):""}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
+    body=`<div class="grid2">${Object.entries(by).map(([pos,list])=>`<div><h3>${posTag(pos)} <span class="muted">${list.length}</span></h3><table class="scores">${list.map(p=>`<tr><td>${esc(p.name)}</td><td class="num muted">${p.age} yrs</td><td class="num">${gr(p.grade)}</td><td class="num muted">${p.salary?money(p.salary):""}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
   }else if(T==="staff"){
-    body=`<table class="scores">${d.staff.map(c=>`<tr><td><b>${esc(ROLE_NAMES[c.role]||c.role)}</b></td><td>${esc(c.name)} <span class="muted">${c.age} ans · ${esc(c.scheme)}</span></td><td class="num">${cl(c.rating)}</td></tr>`).join("")||`<tr><td class="muted">No staff.</td></tr>`}</table>`;
+    body=`<table class="scores">${d.staff.map(c=>`<tr><td><b>${esc(ROLE_NAMES[c.role]||c.role)}</b></td><td>${esc(c.name)} <span class="muted">${c.age} yrs · ${esc(c.scheme)}</span></td><td class="num">${cl(c.rating)}</td></tr>`).join("")||`<tr><td class="muted">No staff.</td></tr>`}</table>`;
   }else{
     const years=[...new Set(d.picks.map(p=>p.year))];
     body=years.map(y=>`<h3>Draft ${y}</h3><div class="row" style="gap:6px;flex-wrap:wrap">${d.picks.filter(p=>p.year===y).map(p=>`<span class="chip ${p.from!==d.team?"good":""}" title="Value ${p.value}">T${p.round}${p.from!==d.team?" (via "+esc(p.from)+")":""}</span>`).join("")}</div>`).join("")||`<p class="muted">No pick.</p>`;

@@ -14,7 +14,7 @@ function dlRender(){
   const left=dlSecs(),urgent=d.started&&!d.closed&&left<60;
   const feed=(d.feed||[]).map(t=>`<tr><td class="muted">${t.minute}%</td><td><b>${esc(t.from)}</b> → ${esc(t.to)}</td><td>${esc(t.player)} <span class="muted">${esc(t.position)}</span></td><td class="muted">${(t.picks||[]).map(esc).join(", ")}</td></tr>`).join("");
   const offers=(d.offers||[]).map(o=>{const secs=Math.max(0,o.left-(Date.now()-DL.at)/1000);return `<tr><td><b>${esc(o.team)}</b> <span class="muted">(${esc(o.mode)})</span></td>
-    <td>veut <a class="pl" onclick="showPlayer('${esc(o.player_id)}')"><b>${esc(o.name)}</b></a> ${esc(o.position)} <span class="muted">${o.age} ans</span> ${o.grade!=null?gr(o.grade):""}</td><td class="muted">${(o.labels||[]).map(esc).join(", ")}</td>
+    <td>wants <a class="pl" onclick="showPlayer('${esc(o.player_id)}')"><b>${esc(o.name)}</b></a> ${esc(o.position)} <span class="muted">${o.age} yrs</span> ${o.grade!=null?gr(o.grade):""}</td><td class="muted">${(o.labels||[]).map(esc).join(", ")}</td>
     <td class="num"><b>${o.value}</b> <span class="muted">vs ${o.my_value}</span></td><td class="num" style="color:${secs<15?"#ff5d5d":"inherit"}">${Math.ceil(secs)}s</td>
     <td><button class="btn primary" onclick="dlAccept('${esc(o.team)}','${esc(o.player_id)}','${o.picks.join("|")}','${esc(o.id)}')">Accept</button><button class="btn" onclick="dlDecline('${esc(o.id)}')">Decline</button></td></tr>`}).join("");
   b.style.display="block";

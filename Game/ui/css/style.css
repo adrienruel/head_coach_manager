@@ -160,3 +160,128 @@ a.star.on,a.star:hover{color:var(--warn)}
 .pbtab:hover{opacity:1;background:rgba(127,127,127,.12)}
 .pbtab.on{opacity:1;font-weight:600;background:rgba(127,127,127,.2);border-color:rgba(127,127,127,.4)}
 .pbtab span{font-size:11px;opacity:.6;margin-left:2px}
+
+/* ============================================================================================
+   Refonte « HUD » : palette néon, cartes à coins marqués, tableaux de stats, barres segmentées.
+   Ne touche à aucune structure : uniquement l'habillage (les variables du thème clair restent valables).
+   ============================================================================================ */
+:root{
+  --bg:#06090f; --panel:#0e141d; --panel2:#131b27; --ink:#eaf1fb; --muted:#7f8da3; --line:#1f2a3a; --line2:#2b394e;
+  --accent:#2f8cff; --accent2:#18e0c0; --hot:#ff4d6d; --gold:#ffc83d;
+  --good:#38e08f; --bad:#ff5d73; --warn:#ffc04a; --chip:#192332;
+  --glow:0 0 0 1px rgba(47,140,255,.28),0 8px 28px rgba(47,140,255,.10);
+  --hud:"Bahnschrift","Segoe UI Variable Display","Segoe UI Semibold","Arial Narrow",system-ui,sans-serif;
+}
+:root[data-theme=light]{--hot:#d6304f;--gold:#b7791f;--line2:#cfd6e2}
+body{background:
+  linear-gradient(rgba(47,140,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(47,140,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+  radial-gradient(1100px 520px at 78% -8%,rgba(47,140,255,.16),transparent 70%),
+  radial-gradient(800px 420px at -5% 105%,rgba(24,224,192,.08),transparent 70%),var(--bg);
+  background-attachment:fixed}
+:root[data-theme=light] body{background:radial-gradient(1100px 500px at 75% -10%,rgba(31,94,255,.08),transparent),var(--bg)}
+::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+
+/* titres et libellés : look « scoreboard » */
+h2,h3,.ngt,.pbh,.card h2{font-family:var(--hud)}
+main h2{font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.card{position:relative;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel) 70%);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border:2px solid var(--accent);opacity:.75}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.card h2{color:var(--ink);display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent2));box-shadow:0 0 10px var(--accent)}
+
+/* en-tête */
+header{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 94%,transparent),color-mix(in srgb,var(--panel) 90%,transparent));border-bottom:1px solid var(--line2);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+header .team{font-family:var(--hud);font-size:20px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.step{font-family:var(--hud);letter-spacing:.06em;text-transform:uppercase;font-size:11px;padding:3px 11px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);border:0;background:var(--chip)}
+.step.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));box-shadow:none;color:#04111f}
+.step.done{color:var(--good)}
+.capbar{height:7px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--chip) 0 6px,transparent 6px 8px),var(--chip)}
+.capbar>i{border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}
+
+/* menu latéral */
+#nav{background:linear-gradient(180deg,#0b1119,#070b11);border-right:1px solid var(--line2)}
+#nav::before{font-family:var(--hud);font-size:17px;letter-spacing:.3em;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-bottom:16px}
+.ngt{color:var(--muted);letter-spacing:.2em;font-size:10px;opacity:.8}
+#nav button{border-radius:4px;font-family:var(--hud);letter-spacing:.04em;transition:background .12s,color .12s,transform .08s}
+#nav button:hover{transform:translateX(2px)}
+#nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,transparent),transparent 85%);border-left-color:var(--accent2);box-shadow:inset 0 0 18px color-mix(in srgb,var(--accent) 12%,transparent)}
+#nav .now{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+
+/* boutons */
+button.btn,select,input{border-radius:5px;border-color:var(--line2);background:color-mix(in srgb,var(--panel2) 85%,var(--bg))}
+button.btn{font-family:var(--hud);letter-spacing:.04em;position:relative}
+button.btn:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+button.primary{border-radius:5px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent) 50%,color-mix(in srgb,var(--accent) 78%,#000));color:var(--accent-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px color-mix(in srgb,var(--accent) 38%,transparent);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+button.primary:hover:not(:disabled){filter:brightness(1.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 26px color-mix(in srgb,var(--accent) 55%,transparent)}
+.nextbtn{border-radius:6px;animation:readyglow 2.6s ease-in-out infinite}
+.nextbtn .nb1{font-family:var(--hud)}
+@keyframes readyglow{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 28px color-mix(in srgb,var(--accent) 60%,transparent)}}
+button.danger:hover:not(:disabled){border-color:var(--bad);box-shadow:0 0 14px color-mix(in srgb,var(--bad) 30%,transparent)}
+input:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* tableaux : lecture « fiche de stats » */
+th{position:sticky;top:0;background:var(--panel);font-family:var(--hud);font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid var(--line2);z-index:1}
+th:hover{color:var(--ink)}
+td{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+tbody tr:nth-child(even) td,table tr:nth-child(even) td{background:color-mix(in srgb,var(--panel2) 45%,transparent)}
+tr:hover td{background:color-mix(in srgb,var(--accent) 11%,transparent)!important;box-shadow:none}
+tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.num,th.num{font-family:var(--hud);letter-spacing:.02em}
+a.pl{border-bottom:1px dotted color-mix(in srgb,var(--accent) 60%,var(--muted));transition:color .1s}
+a.pl:hover{color:var(--accent2)}
+
+/* pastilles, notes, barres */
+.chip{font-family:var(--hud);letter-spacing:.06em;text-transform:uppercase;font-size:10.5px;padding:2px 9px;border:1px solid var(--line2);border-radius:3px;background:var(--chip)}
+.chip.good{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 14%,var(--chip))}
+.chip.warn{border-color:color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 14%,var(--chip))}
+.chip.bad{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 14%,var(--chip))}
+.gr{border-radius:4px;font-family:var(--hud);letter-spacing:.02em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 10px rgba(0,0,0,.2)}
+.pos{font-family:var(--hud);letter-spacing:.06em}
+.bar .t{height:9px;border-radius:2px;background:var(--chip);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bar .t i{border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 50%,transparent);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px)}
+.bar .t i.pot{opacity:.32;-webkit-mask:none;mask:none;box-shadow:none}
+.bar span.l{font-family:var(--hud);letter-spacing:.04em}
+.nd{border-radius:3px;font-family:var(--hud);letter-spacing:.03em}
+.tier i{border-radius:1px}.tier i.on{box-shadow:0 0 6px var(--accent2)}
+
+/* cartes cliquables (équipes, jeux), onglets, modales */
+.teams button{border-radius:6px;border-color:var(--line2);background:linear-gradient(180deg,var(--panel2),var(--panel));font-family:var(--hud);letter-spacing:.03em}
+.teams button:hover,.teams button.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 26px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pbcard{border-radius:8px;border-color:var(--line2)}
+.pbcard:hover{box-shadow:0 0 0 1px var(--accent),0 12px 28px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pbtabs{border-bottom:1px solid var(--line2);gap:2px}
+.pbtab,.subnav button{font-family:var(--hud);letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;border-radius:3px 3px 0 0;opacity:.7;transition:opacity .1s,background .1s}
+.pbtab.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 24%,transparent),transparent);border:1px solid var(--line2);border-bottom:2px solid var(--accent2);opacity:1;box-shadow:0 -6px 18px color-mix(in srgb,var(--accent) 12%,transparent)}
+.subnav button{border-radius:3px;background:var(--chip);border:1px solid var(--line2);opacity:1}
+.subnav button.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent2) 60%,var(--accent)));color:#04111f;border-color:transparent;box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 35%,transparent)}
+#modal,#overlay{backdrop-filter:blur(5px);background:rgba(2,5,10,.62)}
+#modal .box,#overlay .box{border:1px solid var(--line2);border-radius:10px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.toast{border-radius:6px;font-family:var(--hud);letter-spacing:.03em;box-shadow:0 10px 36px rgba(0,0,0,.5);border-left:4px solid var(--accent2)}
+#tip{border-radius:8px;border-color:var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.hero{border-radius:10px;border-width:1px;box-shadow:0 0 30px color-mix(in srgb,var(--gc) 18%,transparent)}
+.hero .ovr b{font-family:var(--hud)}
+.badge{border-radius:3px;font-family:var(--hud);box-shadow:0 0 10px color-mix(in srgb,var(--bad) 55%,transparent)}
+#offerAlert{border-radius:8px}
+
+/* chiffres clés dans le contenu : plus lisibles */
+b,strong{font-weight:700}
+.good{text-shadow:0 0 12px color-mix(in srgb,var(--good) 30%,transparent)}
+.bad{text-shadow:0 0 12px color-mix(in srgb,var(--bad) 30%,transparent)}
+main>*{animation:rise .22s cubic-bezier(.2,.7,.2,1)}
+
+/* thème clair : on garde l'esprit sans les lueurs */
+:root[data-theme=light] .card::before,:root[data-theme=light] .card::after{opacity:.5}
+:root[data-theme=light] header,:root[data-theme=light] #nav{background:var(--panel)}
+:root[data-theme=light] #nav::before{color:var(--accent);-webkit-text-fill-color:currentColor}
+:root[data-theme=light] .good,:root[data-theme=light] .bad{text-shadow:none}
+:root[data-theme=light] .step.on,:root[data-theme=light] .subnav button.on{color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

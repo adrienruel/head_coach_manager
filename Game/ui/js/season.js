@@ -166,10 +166,10 @@ async function loadExtensions(standalone){
     ${table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
       {h:"Grade",k:"grade",num:1,f:r=>gr(r.grade)},
       {h:"Form",k:"production",num:1,f:r=>`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
-      {h:"Health",k:"injured_weeks",num:1,f:r=>r.injured_weeks>0?`<span class="bad">🩹 ${r.injured_weeks} sem.</span>`:`<span class="muted">apte</span>`},
+      {h:"Health",k:"injured_weeks",num:1,f:r=>r.injured_weeks>0?`<span class="bad">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
       {h:"Contract",k:"years",num:1,f:r=>`${r.years} an${r.years>1?"s":""} · ${money(r.salary)}${r.refuses&&r.years<=1?" 🚪":""}`},
       {h:"Price",k:"ask",num:1,f:r=>`${money(r.ask)} ${trend(r)}`},
-      {h:"Offer (M$ / yr)",f:r=>`<input id="xs_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="xy_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> ans <button class="btn primary" onclick="extend('${r.player_id}')">Extend</button>`}],d.players,"ext")}</div>`;
+      {h:"Offer (M$ / yr)",f:r=>`<input id="xs_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="xy_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="extend('${r.player_id}')">Extend</button>`}],d.players,"ext")}</div>`;
 }
 async function extend(id){
   const salary=Math.round(parseFloat($("#xs_"+id).value)*1e6), years=parseInt($("#xy_"+id).value);

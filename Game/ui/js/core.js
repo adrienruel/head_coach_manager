@@ -14,7 +14,7 @@ const CHAR_TXT={1:["Minor","Indisciplined: tardiness, locker room fights, speedi
   2:["Moderate","Repeat offender: DUI, substances, off-field fights. Suspensions of 2 to 4 games."],
   3:["Major","Criminal risk: violence, weapons, arrests. Suspensions of 4 to 17 games, or even indefinite."]};
 /* ce que tout le monde sait d'un joueur : blessure, suspension, incidents publics, caractère déjà appris */
-const flagTags=f=>!f?"":[f.injured_weeks>0?`<span class="bad" title="Still Out ${f.injured_weeks} Week(s)">🩹 ${f.injured_weeks} sem.</span>`:"",
+const flagTags=f=>!f?"":[f.injured_weeks>0?`<span class="bad" title="Still Out ${f.injured_weeks} Week(s)">🩹 ${f.injured_weeks} wk</span>`:"",
   f.suspended_weeks>0?`<span class="bad" title="Still suspended ${f.suspended_weeks} game(s)">⛔ ${f.suspended_weeks} m.</span>`:"",
   f.incidents>0?`<span class="warn" title="${f.incidents} incident(s) in his public record since joining the league">⚠ ${f.incidents} incident${f.incidents>1?"s":""}</span>`:"",
   f.character>0?charTag(f.character):""].filter(Boolean).join(" ");
@@ -133,7 +133,7 @@ function render(){
    `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Season ${S.year}</span></div>
     <span class="chip" title="${modeOf()!=="coach"&&o.user_gm?esc("Play mode. Your GM: negotiation lowers the salaries you pay ("+o.user_gm.negotiation+"), trades reduce the requirements of opposing teams ("+o.user_gm.trading+"). He improves every season."):"Game Mode"}">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
     <div class="stepper">${PHASES.map(([k,n])=>{const i=PHASES.findIndex(p=>p[0]===ph),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===ph?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
-    <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (dont ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row" style="justify-content:space-between"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} joueurs</span></div>
+    <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (incl. ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row" style="justify-content:space-between"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} players</span></div>
     <div class="capbar"><i style="width:${Math.min(100,Math.max(0,o.committed/o.cap*100))}%"></i></div></div>
     <button class="btn primary nextbtn" onclick="nextStep()" title="Proceed to the next game stage"><span class="nb1">NEXT ▶</span><small id="nextsub">${esc(nextSubLabel(ph))}</small></button>`;
   updateNextSub();

@@ -40,7 +40,7 @@ async function campCard(){
       <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.learning}</td><td class="num">${num(p.mastery,1)}</td></tr>`).join("")}</table></div>
     <p class="row"><button class="btn primary" onclick="runCamp()">Start training camp</button> <span class="muted" id="campCount"></span></p></div>`;
 }
-function campToggle(kind,id,on){on?window._camp[kind].add(id):window._camp[kind].delete(id);const el=document.getElementById("campCount");if(el)el.textContent=`${window._camp.plays.size} games · ${window._camp.players.size} joueurs`}
+function campToggle(kind,id,on){on?window._camp[kind].add(id):window._camp[kind].delete(id);const el=document.getElementById("campCount");if(el)el.textContent=`${window._camp.plays.size} games · ${window._camp.players.size} players`}
 function campAll(on){document.querySelectorAll(".campP").forEach(b=>{b.checked=on;campToggle("players",b.dataset.id,on)})}
 async function runCamp(){
   try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp finished");vSeason()}catch(e){toast(e.message,true)}

@@ -52,7 +52,7 @@ async function vStaff(){
   const mk=d.market?await marketPanel():"";
   const rows=d.roles.map(r=>{const c=r.coach;return c?
     `<tr><td><b>${esc(r.label)}</b></td><td><a>${esc(c.name)}</a>${c.former_player?` <span class="chip" title="Former league player">ex-joueur</span>`:""}${c.other_roles.length?` <span class="chip warn" title="Accumulates multiple positions: penalty on the lower position">+ ${c.other_roles.join(", ")}</span>`:""}
-      <div class="muted" style="font-size:12px">${c.age} ans · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div></td>
+      <div class="muted" style="font-size:12px">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div></td>
       <td class="num">${cl(c.rating)}</td><td style="font-size:12px">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td class="num">${c.contract} an${c.contract>1?"s":""}<div class="muted" style="font-size:12px">${money(c.salary)}</div></td>
       <td>${d.open?`<button class="btn danger" onclick="fireStaff('${r.role}','${esc(c.name).replace(/'/g,"")}')">Fire</button>`:""}</td></tr>`:
     `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Open position</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';SUBS.staff='hire';vStaff()">${d.market?"Search":"Hire"}</button>`:""}</td></tr>`}).join("");
@@ -70,11 +70,11 @@ async function loadCandidates(){
   const rows=d.players.map(c=>{
     const action=market?`<input id="sal_${c.coach_id}" type="number" step="0.1" min="0.1" value="${((c.bid?c.bid.salary:c.ask*1.05)/1e6).toFixed(2)}" title="Annual Salary (M$)" style="width:70px"> M$ <input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="${c.bid?c.bid.years:3}"> ans
         <button class="btn ${c.bid?"":"primary"}" onclick="placeCoachBid('${c.coach_id}')">${c.bid?"Modify":"Offer"}</button>`:
-      (c.willing?`<input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="3"> ans <button class="btn primary" onclick="hireStaff('${c.coach_id}')" title="Salary ${money(c.price)}">Hire (${money(c.price)})</button>`:`<span class="bad" title="${esc(c.reason)}">Refuse : ${esc(c.reason)}</span>`);
+      (c.willing?`<input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="hireStaff('${c.coach_id}')" title="Salary ${money(c.price)}">Hire (${money(c.price)})</button>`:`<span class="bad" title="${esc(c.reason)}">Refuse : ${esc(c.reason)}</span>`);
     const hint=market?`<div class="muted" style="font-size:12px">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation)}</b> · ${c.margin>=0?`<span class="good">standard acceptable offer</span>`:`<span class="warn">standard offer insufficient</span>`}</div>`:
       `<div class="muted" style="font-size:12px">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation||"")}</b></div>`;
     return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="Played in pro">ex-joueur</span>`:""}${c.in_staff?` <span class="chip warn">in your staff</span>`:""}${c.former_staff?` <span class="chip good" title="His contract with your team just expired: offer him an extension">your former coach</span>`:""}
-      <div class="muted" style="font-size:12px">${c.age} ans · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
+      <div class="muted" style="font-size:12px">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
       <td class="num">${cl(c.rating)}</td><td style="font-size:12px">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
   $("#cands").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Candidates — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>
     <input placeholder="Search name" value="${esc(ST.q)}" onkeydown="if(event.key==='Enter'){ST.q=this.value;loadCandidates()}">
@@ -117,7 +117,7 @@ function tradeRows(list,setName,valueLabel,valueKey,otherKey){
 }
 function availableCard(){
   const a=TR.avail; if(!a||!a.players||!a.players.length)return "";
-  const rows=a.players.slice(0,25).map(p=>`<tr><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> ${posTag(p.position)} <span class="muted">${p.age} ans · ${num(p.my_grade)}</span> ${flagTags(p.flags)}</td>
+  const rows=a.players.slice(0,25).map(p=>`<tr><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> ${posTag(p.position)} <span class="muted">${p.age} yrs · ${num(p.my_grade)}</span> ${flagTags(p.flags)}</td>
     <td>${esc(p.team)} <span class="muted">(${esc(p.mode)})</span></td><td>${p.reasons.map(r=>`<span class="chip">${esc(r)}</span>`).join(" ")}</td>
     <td class="num">${money(p.salary)} · ${p.years} an${p.years>1?"s":""}</td><td class="num" title="What it would bring you">${p.my_value}</td>
     <td><button class="btn" onclick="askFor('${esc(p.team)}','${p.player_id}')">Negotiate</button></td></tr>`).join("");
@@ -127,7 +127,7 @@ function availableCard(){
 async function askFor(team,pid){TR.team=team;TR.wantPlayer=pid;await vTrade()}
 /* offres : même ligne pour une offre spontanée ou une offre sur un joueur du trading block */
 const offerRow=(x,pid,name,pos,age,mv)=>`<tr><td><a class="pl" onclick="showPlayer('${pid}')">${esc(name)}</a> ${posTag(pos)} <span class="muted">${age} ans</span>${x.grade!=null?` ${gr(x.grade)}`:""}</td><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span></td><td class="muted">${x.labels.map(esc).join(", ")}</td><td class="num"><b>${x.value}</b> <span class="muted">vs ${mv}</span></td><td><button class="btn primary" onclick="acceptOffer('${x.team}','${pid}','${x.picks.join("|")}')">Accept</button></td></tr>`;
-const swapRow=x=>`<tr><td>You cede <a class="pl" onclick="showPlayer('${x.give}')"><b>${esc(x.give_name)}</b></a> ${posTag(x.give_position)} <span class="muted">${x.give_age||""} ans · ${money(x.give_salary||0)}</span> ${x.give_grade!=null?gr(x.give_grade):""}</td><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> donne <a class="pl" onclick="showPlayer('${x.get}')"><b>${esc(x.get_name)}</b></a> ${posTag(x.get_position)} <span class="muted">${x.get_age} ans · ${money(x.get_salary)}</span> ${x.get_grade!=null?gr(x.get_grade):""} ${flagTags(x.get_flags)}</td><td class="num" title="What the trade brings you">+${x.my_gain}</td><td><button class="btn primary" onclick="acceptSwap('${esc(x.team)}','${x.give}','${x.get}')">Accept</button></td></tr>`;
+const swapRow=x=>`<tr><td>You cede <a class="pl" onclick="showPlayer('${x.give}')"><b>${esc(x.give_name)}</b></a> ${posTag(x.give_position)} <span class="muted">${x.give_age||""} ans · ${money(x.give_salary||0)}</span> ${x.give_grade!=null?gr(x.give_grade):""}</td><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> gives <a class="pl" onclick="showPlayer('${x.get}')"><b>${esc(x.get_name)}</b></a> ${posTag(x.get_position)} <span class="muted">${x.get_age} ans · ${money(x.get_salary)}</span> ${x.get_grade!=null?gr(x.get_grade):""} ${flagTags(x.get_flags)}</td><td class="num" title="What the trade brings you">+${x.my_gain}</td><td><button class="btn primary" onclick="acceptSwap('${esc(x.team)}','${x.give}','${x.get}')">Accept</button></td></tr>`;
 const offersCount=o=>o?((o.unsolicited||[]).length+(o.swaps||[]).length):0;      // offres reçues (hors trading block, qui sont sollicitées)
 /* section « Offers » : ce que les équipes vous proposent */
 function offersPanel(){
@@ -167,10 +167,10 @@ async function shopPlayer(pid){
     const p=r.player;
     const offers=r.offers.map(x=>`<tr><td>${esc(x.team)} <span class="muted">(${esc(x.mode)}) · margin ${money(x.cap_room)}</span></td><td class="muted">${x.labels.map(esc).join(", ")}</td><td class="num"><b>${x.value}</b> <span class="muted">vs ${p.my_value}</span></td>
       <td><button class="btn primary" onclick="closeModal();acceptOffer('${x.team}','${pid}','${x.picks.join("|")}')">Accept</button></td></tr>`).join("");
-    const swaps=r.swaps.map(x=>`<tr><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> donne <b>${esc(x.get_name)}</b> ${posTag(x.get_position)} <span class="muted">${x.get_age} ans · ${money(x.get_salary)}</span> ${flagTags(x.get_flags)}</td><td class="num">+${x.my_gain}</td>
+    const swaps=r.swaps.map(x=>`<tr><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> gives <b>${esc(x.get_name)}</b> ${posTag(x.get_position)} <span class="muted">${x.get_age} ans · ${money(x.get_salary)}</span> ${flagTags(x.get_flags)}</td><td class="num">+${x.my_gain}</td>
       <td><button class="btn primary" onclick="closeModal();acceptSwap('${esc(x.team)}','${x.give}','${x.get}')">Accept</button></td></tr>`).join("");
     $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Shop : ${esc(p.name)} ${posTag(p.position)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-      <p class="muted">${p.age} ans · ${money(p.salary)} · value for you ${p.my_value}. ${r.teams_without_room} team(s) on ${r.teams_checked} ruled out(s): not enough cap space for their salary.</p>
+      <p class="muted">${p.age} yrs · ${money(p.salary)} · value for you ${p.my_value}. ${r.teams_without_room} team(s) on ${r.teams_checked} ruled out(s): not enough cap space for their salary.</p>
       <h3>Pick offers</h3>${offers?`<table class="scores">${offers}</table>`:`<p class="muted">No offers on picks.</p>`}
       <h3>Player-for-player trade</h3>${swaps?`<table class="scores">${swaps}</table>`:`<p class="muted">No trades proposed.</p>`}`;
     $("#modal").style.display="flex";

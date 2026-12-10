@@ -12,13 +12,13 @@ async function showTip(id,anchor){
     const d=tipCache[S.phase+id]??=await api("/api/player?id="+id);
     if(tipId!==id)return;
     const i=d.info,ev=d.eval,c=d.contract;
-    $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)}${i.role?" ("+esc(i.role)+")":""} · ${i.age} ans · ${i.exp} an(s) exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
+    $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)}${i.role?" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} an(s) exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
       ${ev?`<div style="margin:5px 0"><b>Grade ${gr(ev.grade)}</b> · pot. ${gr(ev.potential)} · total ${gr(ev.final)}</div>`:""}
       ${c?`<div class="muted">${esc(c.team)} · ${c.salary?money(c.salary):"–"} · ${c.years} an${c.years>1?"s":""}</div>`:""}
       ${i.production!=null&&!d.form?`<div class="muted">Univ. Production ${num(i.production,0)}</div>`:""}
       ${d.season_line?`<div style="margin-top:3px"><b>Season</b> : ${esc(d.season_line)}</div>`:""}
       ${(d.injury_history||[]).length?`<div class="muted">Injuries this season: ${d.injury_history.map(h=>`${h.weeks} week (${esc(h.part||"?")}${h.preseason?", preseason game "+h.preseason:""})${Object.keys(h.lost).length?` <span class="bad" title="Lingering effects">−${Object.entries(h.lost).map(([a,k])=>k+" "+esc(a)).join(", −")}</span>`:""}`).join(" · ")}</div>`:""}
-      ${d.form?`<div class="muted">Form ${num(d.form.production,0)} (${d.form.games} match${d.form.games>1?"s":""})${d.form.injured_weeks>0?` · <span class="bad">injured ${d.form.injured_weeks} sem.</span>`:""}${d.form.refuses?" · 🚪 refuses to re-sign":""}</div>`:""}
+      ${d.form?`<div class="muted">Form ${num(d.form.production,0)} (${d.form.games} match${d.form.games>1?"s":""})${d.form.injured_weeks>0?` · <span class="bad">injured ${d.form.injured_weeks} wk</span>`:""}${d.form.refuses?" · 🚪 refuses to re-sign":""}</div>`:""}
       <div style="margin-top:6px">${d.key.map(a=>`<div class="bar"><span class="l">${esc(a.attribute.replaceAll("_"," "))}</span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:24px;text-align:right">${a.value}</b><span class="muted" style="width:34px;font-size:11px">${a.potential>a.value?"→"+a.potential:""}</span></div>`).join("")}</div>
       <div class="muted" style="margin-top:4px;font-size:11px">Scout estimate · click for full profile</div>`;
     const t=$("#tip"),r=anchor.getBoundingClientRect(); t.style.display="block";
@@ -32,14 +32,14 @@ function heroCard(d){
   const i=d.info, g=d.eval?d.eval.grade:(i.rating!=null?i.rating:null);
   const col=g!=null?gradeColor(g):"var(--muted)";
   return `<div class="hero" style="--gc:${col}"><div class="ovr"><b>${g!=null?Math.round(g):"?"}</b><span>NOTE</span></div>
-    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} ans · ${i.exp} an(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div></div>`;
+    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} yrs · ${i.exp} an(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div></div>`;
 }
 async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(i.name)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted" style="font-size:11px">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     ${heroCard(d)}
-    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} ans · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
+    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted" style="font-size:12px">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
