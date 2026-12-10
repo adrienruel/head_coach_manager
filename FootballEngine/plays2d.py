@@ -42,7 +42,7 @@ PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_bo
                               "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
                               "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
                               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive",
-                              "pa_power_cross", "pa_te_corner", "pa_sprint"})     # flea flicker : moteur abstrait
+                              "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip"})     # flea flicker : moteur abstrait
 
 
 BOOT_CONCEPTS = frozenset({"pa_boot", "waggle", "sprint_out", "pa_wheel", "pa_drive", "pa_sprint"})      # le QB sort de la poche
@@ -123,7 +123,9 @@ class T2:
                                      # Wide Zone (décembre 2026) : à recaler
                                      "yankee": 14.2, "deep_cross": 11.2, "pa_wheel": 1.5, "all_curls": -17.0, "pa_drive": 2.0,
                                      # Power Run (décembre 2026)
-                                     "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7}
+                                     "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7,
+                                     # Erhardt-Perkins (décembre 2026)
+                                     "rub_pick": -5.9, "rb_delay": -9.1, "te_whip": -8.7}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
                                  "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": -2.0, "read_option_right": -0.4,

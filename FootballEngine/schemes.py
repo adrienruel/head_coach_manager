@@ -379,6 +379,36 @@ for _name, _extra in {"Power Run": {"wham_left": 2.0, "wham_right": 2.0, "gt_cou
 OFFENSE_SCHEMES["Power Run"]["signature"] = ["power_left", "power_right", "counter_lead_left", "counter_lead_right", "iso_left", "iso_right"]
 
 
+# Erhardt-Perkins (décembre 2026)
+PLAY_FORMATIONS.update({
+    "rub_pick": {"bunch": 3, "trey": 2.5, "trips": 2, "off_balanced": 2, "doubles": 1.5, "shotgun": 1.5, "twins": 1.5, "ace": 1},
+    "rb_delay": {"shotgun": 2.5, "under_center": 2, "pistol": 2, "ace": 2, "split_back": 1.5, "doubles": 1.5, "trey": 1.5, "off_balanced": 1.5},
+    "te_whip": {"off_balanced": 2.5, "ace": 2.5, "trey": 2.5, "twins": 2, "under_center": 2, "shotgun": 2, "bunch": 1.5, "heavy": 1},
+})
+PLAY_HOME.update({"rub_pick": ("11", "bunch"), "rb_delay": ("12", "ace"), "te_whip": ("12", "off_balanced")})
+for _name, _extra in {"Erhardt-Perkins": {"rub_pick": 2.4, "rb_delay": 2.0, "te_whip": 2.2}, "West Coast": {"rb_delay": 1.2, "te_whip": 1.0},
+                      "Air Raid / Spread": {"rub_pick": 1.2}, "Air Coryell": {"te_whip": 0.8}}.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+_EP = OFFENSE_SCHEMES["Erhardt-Perkins"]
+_EP["signature"] = ["drive", "levels", "dagger", "rub_pick", "te_whip"]
+_EP["personnel"] = {"12": 1.3, "11": 1.0, "21": 1.0, "22": 0.8, "13": 0.5}
+_EP["tailor"] = 0.25                      # plan de match : repère la faille de la défense adverse bien plus souvent
+_EP["formation_variety"] = 0.95           # le même jeu sort de formations très variées
+# Largeur de formations : l'E-P ouvre tout le catalogue à poids égaux ; les autres schémas se resserrent sur leurs formations signature
+import FootballEngine.playbook as _pb
+for _n, _s in OFFENSE_SCHEMES.items():
+    _w = _s.setdefault("formations", {})
+    if _n == "Erhardt-Perkins":
+        for _f in _pb.FORMATIONS:
+            _w[_f] = round(max(1.0, _w.get(_f, 1.0) ** 0.5), 2)
+    else:
+        for _f in list(_w):
+            _w[_f] = round(_w[_f] ** 1.4, 2)
+            if _w[_f] < 0.3:
+                del _w[_f]
+        _s.setdefault("formation_variety", 0.65)
+
+
 def play_formations(play_id: str) -> dict:
     """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
     return PLAY_FORMATIONS.get(play_id, {})
@@ -395,7 +425,7 @@ SPECIALTY += ("texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "ban
               "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right",
               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
               "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right",
-              "pa_power_cross", "pa_te_corner", "pa_sprint")
+              "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip")
 SPECIALTY_DEFAULT = 0.4
 
 

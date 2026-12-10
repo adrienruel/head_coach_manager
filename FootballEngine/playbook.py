@@ -402,6 +402,13 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 3, "man": 1, "cover_2": 5, "cover_3": 1, "cover_4": -2}, play_action=True),
     PassConcept("pa_sprint", "Play action sprint out", "short", _R(("WR", 1), ("TE", 0), ("RB", 0), ("WR", 0)),
                 {"cover_1": 1, "man": 0, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=2.5),
+    # Erhardt-Perkins (décembre 2026) : le plan de match se construit avec des concepts nommés
+    PassConcept("rub_pick", "Rub / pick", "short", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 2, "man": 5, "cover_2": 0, "cover_3": 1, "cover_4": 0}, fit_blitz=2.0),
+    PassConcept("rb_delay", "Delay du back", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
+                {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 4, "cover_4": 2}, fit_blitz=3.5),
+    PassConcept("te_whip", "Whip du TE", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 4, "cover_2": 1, "cover_3": 1, "cover_4": 1}, fit_blitz=1.5),
 )}
 
 

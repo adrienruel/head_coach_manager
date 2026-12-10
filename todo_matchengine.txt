@@ -468,3 +468,10 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 - Power Run : courses wham, gt_counter, power_1b, counter_lead (L/R) ; passes pa_power_cross, pa_te_corner, pa_sprint. Calibrage 2D fait.
 - Reste : pa_te_corner oscillait (cible 9.1 vs 2D ~7.6, adj +18.7 à surveiller), yankee et all_curls encore instables entre itérations.
 - Motions (à faire plus tard, demande de Dana) : crack_toss, jet_sweep, power_read etc. n'ont pas de motion pré-snap ; le crack block du WR est seulement porté par le bonus/ajustement du jeu. Ajouter un système de motion (orbit, jet, short motion) avec effet sur les ajustements de la défense.
+
+== Erhardt-Perkins (décembre 2026) ==
+- Identité : l'E-P ouvre tout le catalogue de formations à poids égaux (entropie la plus haute), le même jeu sort de formations variées (formation_variety 0.95) ;
+  les autres schémas se resserrent sur leurs formations signature (poids ^1.4, petites formations supprimées, variété 0.65).
+- Plan de match : clé "tailor" (0.25) : l'OC repère la faille de la défense adverse plus souvent et pose plus de tags anti-couverture.
+- Concepts propres : rub_pick (anti-man), rb_delay (anti-blitz/zone), te_whip (option du TE) ; poids dans West Coast / Air Raid / Coryell.
+- À faire : motions (tight end motion, jet), plan de match hebdomadaire explicite (changer l'identité selon l'adversaire).

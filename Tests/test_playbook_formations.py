@@ -25,7 +25,7 @@ NEW_RUNS = ("duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin
             "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
             "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "qb_draw",
             "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right")
-NEW_PASSES = ("yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint", "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
+NEW_PASSES = ("rub_pick", "rb_delay", "te_whip", "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint", "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
               "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
               "pa_cross", "pa_dig", "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas")
 ABSTRACT_ONLY_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
@@ -551,3 +551,30 @@ class BaseOffense(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ErhardtPerkinsIdentity(unittest.TestCase):
+    from FootballEngine import playbook as PB
+    @staticmethod
+    def _entropy(w):
+        import math
+        t = sum(w.values())
+        return -sum(v / t * math.log(v / t) for v in w.values())
+
+    def test_erhardt_perkins_has_the_widest_formation_set(self):
+        from FootballEngine import schemes as S
+        ent = {n: self._entropy(s["formations"]) for n, s in S.OFFENSE_SCHEMES.items()}
+        ep = ent.pop("Erhardt-Perkins")
+        self.assertTrue(all(ep > v + 0.15 for v in ent.values()), (ep, ent))
+        self.assertEqual(set(S.OFFENSE_SCHEMES["Erhardt-Perkins"]["formations"]), set(self.PB.FORMATIONS))
+
+    def test_other_schemes_are_focused_on_their_signature_formations(self):
+        from FootballEngine import schemes as S
+        for n, s in S.OFFENSE_SCHEMES.items():
+            if n != "Erhardt-Perkins":
+                self.assertLess(len(s["formations"]), len(self.PB.FORMATIONS), n)
+
+    def test_erhardt_perkins_tailors_its_calls_to_the_opponent(self):
+        from FootballEngine import schemes as S
+        self.assertGreater(S.OFFENSE_SCHEMES["Erhardt-Perkins"]["tailor"], 0.0)
+        self.assertGreater(S.OFFENSE_SCHEMES["Erhardt-Perkins"]["formation_variety"], 0.9)

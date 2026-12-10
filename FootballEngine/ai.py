@@ -275,7 +275,7 @@ class OffenseAI:
         """Formation d'un jeu : le plus souvent tirée dans sa table (plusieurs alignements possibles, pondérés par le goût du playbook), sinon celle
         choisie d'après la situation. L'attaque n'a donc pas un seul visuel par jeu."""
         table = {f: w * self.scheme.get("formations", {}).get(f, 0.7) ** 0.5 for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
-        if not table or self.rng.random() > 0.75:
+        if not table or self.rng.random() > self.scheme.get("formation_variety", 0.75):
             return default
         return _weighted(self.rng, table)
 
@@ -364,7 +364,7 @@ class OffenseAI:
         blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
         blitz_exp = (blitz_obs * nb + 0.2 + 0.3 * opp_dc.blitz / 100 * 3) / (nb + 3) if nb else 0.2 + 0.3 * opp_dc.blitz / 100
         concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
-        if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60, 0.1, 0.75):      # reconnaît la faille probable de la défense
+        if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
@@ -381,7 +381,7 @@ class OffenseAI:
         else:
             formation = self._play_formation(concept.id, personnel, "pass", formation)
         tag = None
-        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40, 0.0, 0.6):
+        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40 + 0.5 * self.scheme.get("tailor", 0.0), 0.0, 0.7):
             if blitz_exp > 0.33 and rng.random() < 0.6:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
             else:

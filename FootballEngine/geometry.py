@@ -507,6 +507,10 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                      "RB": "flat", "FB": "block"},
     "pa_sprint": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                   "RB": "flat", "FB": "block"},
+    # Erhardt-Perkins
+    "rub_pick": {"X": "hitch", "Z": "slant", "SL": "slant", "SR": "out", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    "rb_delay": {"X": "go", "Z": "curl", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "angle", "FB": "block"},
+    "te_whip": {"X": "dig", "Z": "curl", "SL": "slant", "SR": "out", "SL2": "flat", "Y": "choice", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
     "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
                  "RB": "angle", "FB": "angle"},
 }
