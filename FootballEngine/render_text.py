@@ -6,7 +6,7 @@ feront de même avec ce même flux.
 """
 import sys
 
-PLAY_NAMES = {"rub_pick": "rub (pick)", "rb_delay": "delay du back", "te_whip": "whip du TE", "wham_left": "wham à gauche", "wham_right": "wham à droite", "gt_counter_left": "GT counter à gauche", "gt_counter_right": "GT counter à droite",
+PLAY_NAMES = {"inside_veer_left": "inside veer (gauche)", "inside_veer_right": "inside veer (droite)", "midline_left": "midline option (gauche)", "midline_right": "midline option (droite)", "load_option_left": "load option (gauche)", "load_option_right": "load option (droite)", "rpo_glance_left": "RPO glance (gauche)", "rpo_glance_right": "RPO glance (droite)", "rpo_pop_left": "RPO pop pass (gauche)", "rpo_pop_right": "RPO pop pass (droite)", "glance": "glance", "pop_pass": "pop pass du TE", "dino": "dino (post-curl)", "twin_post": "double post", "sluggo": "sluggo", "rub_pick": "rub (pick)", "rb_delay": "delay du back", "te_whip": "whip du TE", "wham_left": "wham à gauche", "wham_right": "wham à droite", "gt_counter_left": "GT counter à gauche", "gt_counter_right": "GT counter à droite",
               "power_1b_left": "power un back à gauche", "power_1b_right": "power un back à droite", "counter_lead_left": "counter avec fullback à gauche",
               "counter_lead_right": "counter avec fullback à droite", "pa_power_cross": "power cross en play action", "pa_te_corner": "corner du TE en play action",
               "pa_sprint": "sprint out en play action", "duo_left": "duo à gauche", "duo_right": "duo à droite", "crack_toss_left": "crack toss à gauche", "crack_toss_right": "crack toss à droite",

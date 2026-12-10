@@ -325,7 +325,9 @@ class OffenseAI:
                             "zone_slice_left": 0.04, "zone_slice_right": 0.04, "lead_stretch_left": 0.03, "lead_stretch_right": 0.03,
                             "duo_left": 0.05, "duo_right": 0.05, "crack_toss_left": 0.03, "crack_toss_right": 0.03, "pin_pull_left": 0.03, "pin_pull_right": 0.03,
                             "wham_left": 0.03, "wham_right": 0.03, "gt_counter_left": 0.03, "gt_counter_right": 0.03, "power_1b_left": 0.04, "power_1b_right": 0.04,
-                            "counter_lead_left": 0.03, "counter_lead_right": 0.03})
+                            "counter_lead_left": 0.03, "counter_lead_right": 0.03,
+                            "inside_veer_left": 0.02, "inside_veer_right": 0.02, "midline_left": 0.015, "midline_right": 0.015, "load_option_left": 0.015, "load_option_right": 0.015,
+                            "rpo_glance_left": 0.03, "rpo_glance_right": 0.03, "rpo_pop_left": 0.03, "rpo_pop_right": 0.03})
             if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
                 for pid in weights:
                     if RUN_PLAYS[pid].rpo:

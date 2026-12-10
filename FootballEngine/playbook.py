@@ -129,6 +129,18 @@ RUN_PLAYS.update({p.id: p for p in (
     RunPlay("counter_lead_left", "Counter avec fullback gauche", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
     RunPlay("counter_lead_right", "Counter avec fullback droite", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
 
+RUN_PLAYS.update({p.id: p for p in (
+    RunPlay("inside_veer_left", "Inside veer gauche", "inside", "left", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
+    RunPlay("inside_veer_right", "Inside veer droite", "inside", "right", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
+    RunPlay("midline_left", "Midline option gauche", "inside", "left", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
+    RunPlay("midline_right", "Midline option droite", "inside", "right", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
+    RunPlay("load_option_left", "Load option gauche", "outside", "left", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
+    RunPlay("load_option_right", "Load option droite", "outside", "right", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
+    RunPlay("rpo_glance_left", "RPO inside zone + glance gauche", "inside", "left", {}, bonus=0.5, rpo="glance"),
+    RunPlay("rpo_glance_right", "RPO inside zone + glance droite", "inside", "right", {}, bonus=0.5, rpo="glance"),
+    RunPlay("rpo_pop_left", "RPO inside zone + pop pass gauche", "inside", "left", {}, bonus=0.5, rpo="pop_pass"),
+    RunPlay("rpo_pop_right", "RPO inside zone + pop pass droite", "inside", "right", {}, bonus=0.5, rpo="pop_pass"))})
+
 # formation de l'attaque : ajustement des courses selon le jeu / le gap, et de la pression sur les passes
 FORMATIONS: Dict[str, Dict] = {
     "under_center": {"label": "Sous le centre", "run": {"inside": 1.5, "outside": 0.5, "draw": -1.5}, "pressure": 0.8, "play_action": 2.0},
@@ -409,6 +421,17 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 4, "cover_4": 2}, fit_blitz=3.5),
     PassConcept("te_whip", "Whip du TE", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 4, "cover_2": 1, "cover_3": 1, "cover_4": 1}, fit_blitz=1.5),
+    # Option / RPO et Air Coryell (décembre 2026)
+    PassConcept("glance", "Glance (slant RPO)", "short", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 1, "man": 2, "cover_2": 2, "cover_3": 3, "cover_4": 2}, fit_blitz=2.0),
+    PassConcept("pop_pass", "Pop pass du TE", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+                {"cover_1": 1, "man": 0, "cover_2": 2, "cover_3": 3, "cover_4": 3}, fit_blitz=1.5),
+    PassConcept("dino", "Dino (post-curl)", "deep", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0)),
+                {"cover_1": 3, "man": 2, "cover_2": 4, "cover_3": 2, "cover_4": 1}),
+    PassConcept("twin_post", "Double post", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 2, "man": 1, "cover_2": 3, "cover_3": 4, "cover_4": 0}),
+    PassConcept("sluggo", "Sluggo (slant et go)", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 4, "cover_2": -1, "cover_3": 1, "cover_4": 0}, fit_blitz=-1.0),
 )}
 
 

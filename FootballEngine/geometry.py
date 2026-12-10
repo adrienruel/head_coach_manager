@@ -511,6 +511,12 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "rub_pick": {"X": "hitch", "Z": "slant", "SL": "slant", "SR": "out", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "checkdown", "FB": "flat"},
     "rb_delay": {"X": "go", "Z": "curl", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "angle", "FB": "block"},
     "te_whip": {"X": "dig", "Z": "curl", "SL": "slant", "SR": "out", "SL2": "flat", "Y": "choice", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    # Option / RPO, Air Coryell
+    "glance": {"X": "slant", "Z": "hitch", "SL": "slant", "SR": "flat", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "flat", "FB": "block"},
+    "pop_pass": {"X": "go", "Z": "slant", "SL": "slant", "SR": "flat", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "flat", "FB": "block"},
+    "dino": {"X": "post", "Z": "curl", "SL": "dig", "SR": "out", "SL2": "flat", "Y": "post", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
+    "twin_post": {"X": "post", "Z": "post", "SL": "post", "SR": "dig", "SL2": "flat", "Y": "drag", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
+    "sluggo": {"X": "stick_go", "Z": "stick_go", "SL": "slant", "SR": "go", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
     "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
                  "RB": "angle", "FB": "angle"},
 }
@@ -550,4 +556,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "duo_left": (ball_y + 2.4, 1.6), "duo_right": (ball_y - 2.4, 1.6), "crack_toss_left": (ball_y + 13.0, 3.2), "crack_toss_right": (ball_y - 13.0, 3.2),
             "pin_pull_left": (ball_y + 9.0, 2.2), "pin_pull_right": (ball_y - 9.0, 2.2),
             "wham_left": (ball_y + 2.0, 1.5), "wham_right": (ball_y - 2.0, 1.5), "gt_counter_left": (ball_y + 4.2, 1.9), "gt_counter_right": (ball_y - 4.2, 1.9),
-            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0)}.get(play_id, (ball_y, 1.5))
+            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0),
+            "inside_veer_left": (ball_y + 3.5, 1.8), "inside_veer_right": (ball_y - 3.5, 1.8), "midline_left": (ball_y + 2.0, 1.6), "midline_right": (ball_y - 2.0, 1.6),
+            "load_option_left": (ball_y + 11.0, 2.5), "load_option_right": (ball_y - 11.0, 2.5), "rpo_glance_left": (ball_y + 2.6, 1.6), "rpo_glance_right": (ball_y - 2.6, 1.6),
+            "rpo_pop_left": (ball_y + 2.6, 1.6), "rpo_pop_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))

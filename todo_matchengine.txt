@@ -475,3 +475,11 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 - Plan de match : clé "tailor" (0.25) : l'OC repère la faille de la défense adverse plus souvent et pose plus de tags anti-couverture.
 - Concepts propres : rub_pick (anti-man), rb_delay (anti-blitz/zone), te_whip (option du TE) ; poids dans West Coast / Air Raid / Coryell.
 - À faire : motions (tight end motion, jet), plan de match hebdomadaire explicite (changer l'identité selon l'adversaire).
+
+== Air Coryell, Option / RPO et coût d'apprentissage (décembre 2026) ==
+- Air Coryell : dino (post-curl), twin_post, sluggo + poids des courses (gt_counter, power un back) ; signature post, verticals, dino, twin_post, pa_post, y_cross.
+- Option / RPO : inside_veer, midline, load_option (option=True), rpo_glance, rpo_pop (passes glance et pop_pass) ; signature inside_veer, read_option, rpo_glance, pa_boot.
+- Coût d'apprentissage : clé "complexity" par schéma (E-P 1,35 ; West Coast 1,15 ; Option 1,15 ; Coryell 1,1 ; Wide Zone 1,0 ; Air Raid 0,85 ; Power Run 0,8) :
+  divise le taux du camp, des semaines d'entraînement et des snaps (Game/playbook_learning.scheme_complexity).
+- pop_pass : l'ajustement 2D (-23,5) est élevé et n'a pas convergé franchement (cible 3,5, 2D 3,8) ; à surveiller.
+- Reste : motions (jet, orbit, TE motion de Coryell), plan de match hebdomadaire.

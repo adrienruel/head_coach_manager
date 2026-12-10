@@ -33,8 +33,8 @@ CONCEPTS: Dict[str, Concept] = {c.id: c for c in (
     # passes
     _c("mesh", "Mesh", "Deux croisements courts qui se frôlent : un écran humain contre l'individuelle.", "mesh", "mesh_wheel", "mesh_dig"),
     _c("smash", "Smash", "Hitch court + corner : met le cornerback devant un choix, bat les Cover 2.", "smash", "double_smash", "corner"),
-    _c("stick", "Stick", "Le TE ou le slot s'arrête à 5 yards, lecture rapide du flat : bat les zones.", "stick", "stick_nod", *_LR("rpo_stick")),
-    _c("slant", "Slant", "Entrée rapide derrière les linebackers : bat l'individuelle et le Cover 1.", "slant", "choice", *_LR("rpo_slant")),
+    _c("stick", "Stick", "Le TE ou le slot s'arrête à 5 yards, lecture rapide du flat : bat les zones.", "stick", "stick_nod", *_LR("rpo_stick"), "pop_pass", *_LR("rpo_pop")),
+    _c("slant", "Slant", "Entrée rapide derrière les linebackers : bat l'individuelle et le Cover 1.", "slant", "choice", *_LR("rpo_slant"), "glance", *_LR("rpo_glance")),
     _c("hitch_curl", "Hitch / Curl", "L'arrêt devant la zone : le receveur s'assoit entre les défenseurs.", "hitch", "curl", "all_curls"),
     _c("out_routes", "Routes vers la touche", "Out, comeback, fade stop, sail : le ballon va vers la ligne de touche (jeu des 2 minutes).", "out", "deep_out", "comeback", "fade_stop", "sail"),
     _c("texas", "Texas (angle du back)", "Le back sort puis coupe derrière les linebackers pendant que les receveurs les occupent : base du West Coast contre l'individuelle.", "texas", "pa_texas"),
@@ -47,7 +47,7 @@ CONCEPTS: Dict[str, Concept] = {c.id: c for c in (
     _c("crossers", "Croisements", "Routes qui traversent le terrain : Drive, Shallow, Y-cross, Mills.", "drive", "shallow", "y_cross", "mills"),
     _c("dig", "Dig / Levels", "Entrées intermédiaires à plusieurs niveaux derrière les linebackers.", "dig", "levels", "dagger"),
     _c("verticals", "Verticales", "Quatre receveurs lancés en profondeur : bat le Cover 2 et casse la couverture à deux safeties.", "verticals", "switch", "fade", "wheel"),
-    _c("post", "Post / Doubles mouvements", "Post et double move : profite des safeties qui montent.", "post", "double_move", "bang8"),
+    _c("post", "Post / Doubles mouvements", "Post et double move : profite des safeties qui montent.", "post", "double_move", "bang8", "dino", "twin_post", "sluggo"),
     _c("backs", "Routes de RB", "Swing et angle : le back s'échappe par le flat.", "swing", "angle", "rb_delay"),
     _c("screens", "Écrans", "Le ballon part derrière la ligne, les OL ouvrent le couloir : la parade au blitz.",
        "screen", "bubble_screen", "tunnel_screen", "slip_screen", "middle_screen", *_LR("rpo_bubble")),
@@ -63,7 +63,7 @@ CONCEPTS: Dict[str, Concept] = {c.id: c for c in (
     _c("draw", "Draw", "Fausse passe puis remise : bat les défenses légères et les blitzs.", "draw"),
     _c("sweep", "Toss / Jet / Reverse", "Le ballon va sur le bord à grande vitesse : bat les fronts légers.", *_LR("toss"), *_LR("crack_toss"), *_LR("jet_sweep"), "reverse"),
     _c("option", "Option", "Le QB lit un défenseur et garde ou donne le ballon.",
-       *_LR("read_option"), *_LR("triple_option"), *_LR("speed_option"), *_LR("power_read"), *_LR("counter_read")),
+       *_LR("read_option"), *_LR("triple_option"), *_LR("speed_option"), *_LR("power_read"), *_LR("counter_read"), *_LR("inside_veer"), *_LR("midline"), *_LR("load_option")),
     _c("qb_run", "Courses du QB", "Le QB porte le ballon : puissance ou draw.", *_LR("qb_power"), "qb_draw"),
 )}
 

@@ -18,14 +18,15 @@ from Game import playbook_learning as PL, playbook_view as PV  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 NEW_FORMATIONS = ("split_back", "heavy", "trips", "bunch", "off_balanced", "empty", "doubles", "ace", "offset_i", "wing", "trey")
-NEW_RUNS = ("duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
+NEW_RUNS = ("inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right",
+            "rpo_glance_left", "rpo_glance_right", "rpo_pop_left", "rpo_pop_right", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
             "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right",
             "counter_lead_left", "counter_lead_right", "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right", "power_left", "power_right", "toss_left", "toss_right", "read_option_left", "read_option_right", "reverse",
             "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right", "buck_left", "buck_right",
             "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
             "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "qb_draw",
             "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right")
-NEW_PASSES = ("rub_pick", "rb_delay", "te_whip", "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint", "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
+NEW_PASSES = ("glance", "pop_pass", "dino", "twin_post", "sluggo", "rub_pick", "rb_delay", "te_whip", "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint", "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
               "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
               "pa_cross", "pa_dig", "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas")
 ABSTRACT_ONLY_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
@@ -426,7 +427,8 @@ class OptionRead(unittest.TestCase):
     def test_only_option_plays_make_the_decision(self):
         self.assertEqual({k for k, p in PB.RUN_PLAYS.items() if p.option and not p.rpo},
                          {"read_option_left", "read_option_right", "triple_option_left", "triple_option_right", "speed_option_left", "speed_option_right",
-                          "counter_read_left", "counter_read_right", "power_read_left", "power_read_right"})
+                          "counter_read_left", "counter_read_right", "power_read_left", "power_read_right",
+                          "inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right"})
 
 
 class RpoRead(unittest.TestCase):
@@ -578,3 +580,12 @@ class ErhardtPerkinsIdentity(unittest.TestCase):
         from FootballEngine import schemes as S
         self.assertGreater(S.OFFENSE_SCHEMES["Erhardt-Perkins"]["tailor"], 0.0)
         self.assertGreater(S.OFFENSE_SCHEMES["Erhardt-Perkins"]["formation_variety"], 0.9)
+
+
+class SchemeLearningCost(unittest.TestCase):
+    def test_complex_playbooks_are_slower_to_learn(self):
+        from FootballEngine import schemes as S
+        c = {n: s["complexity"] for n, s in S.OFFENSE_SCHEMES.items()}
+        self.assertEqual(max(c, key=c.get), "Erhardt-Perkins")
+        self.assertEqual(min(c, key=c.get), "Power Run")
+        self.assertTrue(all(v > 0 for v in c.values()))

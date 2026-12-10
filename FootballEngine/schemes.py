@@ -392,6 +392,9 @@ for _name, _extra in {"Erhardt-Perkins": {"rub_pick": 2.4, "rb_delay": 2.0, "te_
 _EP = OFFENSE_SCHEMES["Erhardt-Perkins"]
 _EP["signature"] = ["drive", "levels", "dagger", "rub_pick", "te_whip"]
 _EP["personnel"] = {"12": 1.3, "11": 1.0, "21": 1.0, "22": 0.8, "13": 0.5}
+for _n, _c in {"Erhardt-Perkins": 1.35, "West Coast": 1.15, "Air Coryell": 1.1, "Option / RPO": 1.15, "Wide Zone (Shanahan)": 1.0,
+               "Air Raid / Spread": 0.85, "Power Run": 0.8}.items():
+    OFFENSE_SCHEMES[_n]["complexity"] = _c        # difficulté d'apprentissage du playbook (la contrepartie de sa richesse)
 _EP["tailor"] = 0.25                      # plan de match : repère la faille de la défense adverse bien plus souvent
 _EP["formation_variety"] = 0.95           # le même jeu sort de formations très variées
 # Largeur de formations : l'E-P ouvre tout le catalogue à poids égaux ; les autres schémas se resserrent sur leurs formations signature
@@ -407,6 +410,40 @@ for _n, _s in OFFENSE_SCHEMES.items():
             if _w[_f] < 0.3:
                 del _w[_f]
         _s.setdefault("formation_variety", 0.65)
+
+
+# Option / RPO et Air Coryell (décembre 2026)
+PLAY_FORMATIONS.update({
+    "inside_veer_left": {"pistol": 3, "split_back": 2.5, "offset_i": 2, "shotgun": 2, "under_center": 1.5, "i_form": 1.5, "trey": 1, "twins": 1},
+    "midline_left": {"pistol": 3, "shotgun": 2.5, "split_back": 2, "under_center": 2, "offset_i": 1.5, "i_form": 1.5, "ace": 1},
+    "load_option_left": {"pistol": 3, "split_back": 2.5, "offset_i": 2.5, "wing": 2, "under_center": 2, "i_form": 1.5, "off_balanced": 1.5, "trey": 1},
+    "rpo_glance_left": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "twins": 1.5, "off_balanced": 0.8},
+    "rpo_pop_left": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "off_balanced": 1.2, "under_center": 0.8},
+    "glance": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 2, "twins": 1.5, "trips": 1.5, "under_center": 1},
+    "pop_pass": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "off_balanced": 1.5, "ace": 1, "under_center": 1},
+    "dino": {"under_center": 3, "split_back": 2.5, "twins": 2, "trey": 2, "ace": 2, "shotgun": 1.5, "i_form": 1.5, "off_balanced": 1.5},
+    "twin_post": {"under_center": 2.5, "shotgun": 2.5, "twins": 2.5, "trey": 2, "doubles": 2, "split_back": 1.5, "trips": 1.5, "pistol": 1.5},
+    "sluggo": {"shotgun": 3, "doubles": 2.5, "trips": 2.5, "trey": 2, "twins": 2, "under_center": 2, "empty": 1, "pistol": 1.5},
+})
+for _base in ("inside_veer", "midline", "load_option", "rpo_glance", "rpo_pop"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"inside_veer_left": ("11", "pistol"), "inside_veer_right": ("11", "pistol"), "midline_left": ("11", "pistol"), "midline_right": ("11", "pistol"),
+                  "load_option_left": ("21", "split_back"), "load_option_right": ("21", "split_back"), "rpo_glance_left": ("11", "shotgun"), "rpo_glance_right": ("11", "shotgun"),
+                  "rpo_pop_left": ("11", "shotgun"), "rpo_pop_right": ("11", "shotgun"), "glance": ("11", "shotgun"), "pop_pass": ("12", "shotgun"),
+                  "dino": ("21", "twins"), "twin_post": ("11", "under_center"), "sluggo": ("11", "trips")})
+PLAY_STYLE.update({**{f"{k}_{s}": (("trick_plays", 0.5), ("tempo", 0.3)) for k in ("inside_veer", "midline", "load_option") for s in ("left", "right")},
+                   "dino": (("aggressiveness", 0.5),), "twin_post": (("aggressiveness", 0.4),), "sluggo": (("aggressiveness", 0.5), ("trick_plays", 0.2),)})
+for _name, _extra in {"Air Coryell": {"dino": 2.4, "twin_post": 2.2, "sluggo": 1.8}, "Option / RPO": {"glance": 1.8, "pop_pass": 1.6},
+                      "Air Raid / Spread": {"glance": 1.4, "pop_pass": 1.0, "sluggo": 1.3}, "West Coast": {"dino": 0.8, "glance": 1.0}, "Erhardt-Perkins": {"pop_pass": 1.2, "glance": 1.0}}.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+for _name, _extra in {"Option / RPO": {"inside_veer_left": 2.2, "inside_veer_right": 2.2, "midline_left": 1.8, "midline_right": 1.8, "load_option_left": 2.0, "load_option_right": 2.0,
+                                       "rpo_glance_left": 2.0, "rpo_glance_right": 2.0, "rpo_pop_left": 1.8, "rpo_pop_right": 1.8},
+                      "Air Raid / Spread": {"rpo_glance_left": 1.4, "rpo_glance_right": 1.4, "rpo_pop_left": 1.2, "rpo_pop_right": 1.2},
+                      "Air Coryell": {"gt_counter_left": 1.2, "gt_counter_right": 1.2, "power_1b_left": 1.0, "power_1b_right": 1.0, "wham_left": 0.8, "wham_right": 0.8},
+                      "Power Run": {"inside_veer_left": 0.5, "inside_veer_right": 0.5}}.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+OFFENSE_SCHEMES["Air Coryell"]["signature"] = ["post", "verticals", "dino", "twin_post", "pa_post", "y_cross"]
+OFFENSE_SCHEMES["Option / RPO"]["signature"] = ["inside_veer_left", "inside_veer_right", "read_option_left", "read_option_right", "rpo_glance_left", "pa_boot"]
 
 
 def play_formations(play_id: str) -> dict:
@@ -425,7 +462,8 @@ SPECIALTY += ("texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "ban
               "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right",
               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
               "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right",
-              "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip")
+              "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip", "glance", "pop_pass", "dino", "twin_post", "sluggo",
+              "inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right")
 SPECIALTY_DEFAULT = 0.4
 
 
