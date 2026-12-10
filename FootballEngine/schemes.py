@@ -379,6 +379,75 @@ for _name, _extra in {"Power Run": {"wham_left": 2.0, "wham_right": 2.0, "gt_cou
 OFFENSE_SCHEMES["Power Run"]["signature"] = ["power_left", "power_right", "counter_lead_left", "counter_lead_right", "iso_left", "iso_right"]
 
 
+# Erhardt-Perkins (décembre 2026)
+PLAY_FORMATIONS.update({
+    "rub_pick": {"bunch": 3, "trey": 2.5, "trips": 2, "off_balanced": 2, "doubles": 1.5, "shotgun": 1.5, "twins": 1.5, "ace": 1},
+    "rb_delay": {"shotgun": 2.5, "under_center": 2, "pistol": 2, "ace": 2, "split_back": 1.5, "doubles": 1.5, "trey": 1.5, "off_balanced": 1.5},
+    "te_whip": {"off_balanced": 2.5, "ace": 2.5, "trey": 2.5, "twins": 2, "under_center": 2, "shotgun": 2, "bunch": 1.5, "heavy": 1},
+})
+PLAY_HOME.update({"rub_pick": ("11", "bunch"), "rb_delay": ("12", "ace"), "te_whip": ("12", "off_balanced")})
+for _name, _extra in {"Erhardt-Perkins": {"rub_pick": 2.4, "rb_delay": 2.0, "te_whip": 2.2}, "West Coast": {"rb_delay": 1.2, "te_whip": 1.0},
+                      "Air Raid / Spread": {"rub_pick": 1.2}, "Air Coryell": {"te_whip": 0.8}}.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+_EP = OFFENSE_SCHEMES["Erhardt-Perkins"]
+_EP["signature"] = ["drive", "levels", "dagger", "rub_pick", "te_whip"]
+_EP["personnel"] = {"12": 1.3, "11": 1.0, "21": 1.0, "22": 0.8, "13": 0.5}
+for _n, _c in {"Erhardt-Perkins": 1.35, "West Coast": 1.15, "Air Coryell": 1.1, "Option / RPO": 1.15, "Wide Zone (Shanahan)": 1.0,
+               "Air Raid / Spread": 0.85, "Power Run": 0.8}.items():
+    OFFENSE_SCHEMES[_n]["complexity"] = _c        # difficulté d'apprentissage du playbook (la contrepartie de sa richesse)
+for _n, _a in {"Erhardt-Perkins": 1.0, "West Coast": 0.5, "Air Coryell": 0.4, "Air Raid / Spread": 0.3, "Wide Zone (Shanahan)": 0.3, "Option / RPO": 0.4, "Power Run": 0.15}.items():
+    OFFENSE_SCHEMES[_n]["plan_adapt"] = _a        # à quel point le plan de la semaine déplace les appels (identité fixe vs plan refait chaque semaine)
+_EP["tailor"] = 0.25                      # plan de match : repère la faille de la défense adverse bien plus souvent
+_EP["formation_variety"] = 0.95           # le même jeu sort de formations très variées
+# Largeur de formations : l'E-P ouvre tout le catalogue à poids égaux ; les autres schémas se resserrent sur leurs formations signature
+import FootballEngine.playbook as _pb
+for _n, _s in OFFENSE_SCHEMES.items():
+    _w = _s.setdefault("formations", {})
+    if _n == "Erhardt-Perkins":
+        for _f in _pb.FORMATIONS:
+            _w[_f] = round(max(1.0, _w.get(_f, 1.0) ** 0.5), 2)
+    else:
+        for _f in list(_w):
+            _w[_f] = round(_w[_f] ** 1.4, 2)
+            if _w[_f] < 0.3:
+                del _w[_f]
+        _s.setdefault("formation_variety", 0.65)
+
+
+# Option / RPO et Air Coryell (décembre 2026)
+PLAY_FORMATIONS.update({
+    "inside_veer_left": {"pistol": 3, "split_back": 2.5, "offset_i": 2, "shotgun": 2, "under_center": 1.5, "i_form": 1.5, "trey": 1, "twins": 1},
+    "midline_left": {"pistol": 3, "shotgun": 2.5, "split_back": 2, "under_center": 2, "offset_i": 1.5, "i_form": 1.5, "ace": 1},
+    "load_option_left": {"pistol": 3, "split_back": 2.5, "offset_i": 2.5, "wing": 2, "under_center": 2, "i_form": 1.5, "off_balanced": 1.5, "trey": 1},
+    "rpo_glance_left": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "twins": 1.5, "off_balanced": 0.8},
+    "rpo_pop_left": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "off_balanced": 1.2, "under_center": 0.8},
+    "glance": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 2, "twins": 1.5, "trips": 1.5, "under_center": 1},
+    "pop_pass": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "off_balanced": 1.5, "ace": 1, "under_center": 1},
+    "dino": {"under_center": 3, "split_back": 2.5, "twins": 2, "trey": 2, "ace": 2, "shotgun": 1.5, "i_form": 1.5, "off_balanced": 1.5},
+    "twin_post": {"under_center": 2.5, "shotgun": 2.5, "twins": 2.5, "trey": 2, "doubles": 2, "split_back": 1.5, "trips": 1.5, "pistol": 1.5},
+    "sluggo": {"shotgun": 3, "doubles": 2.5, "trips": 2.5, "trey": 2, "twins": 2, "under_center": 2, "empty": 1, "pistol": 1.5},
+})
+for _base in ("inside_veer", "midline", "load_option", "rpo_glance", "rpo_pop"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"inside_veer_left": ("11", "pistol"), "inside_veer_right": ("11", "pistol"), "midline_left": ("11", "pistol"), "midline_right": ("11", "pistol"),
+                  "load_option_left": ("21", "split_back"), "load_option_right": ("21", "split_back"), "rpo_glance_left": ("11", "shotgun"), "rpo_glance_right": ("11", "shotgun"),
+                  "rpo_pop_left": ("11", "shotgun"), "rpo_pop_right": ("11", "shotgun"), "glance": ("11", "shotgun"), "pop_pass": ("12", "shotgun"),
+                  "dino": ("21", "twins"), "twin_post": ("11", "under_center"), "sluggo": ("11", "trips")})
+PLAY_STYLE.update({**{f"{k}_{s}": (("trick_plays", 0.5), ("tempo", 0.3)) for k in ("inside_veer", "midline", "load_option") for s in ("left", "right")},
+                   "dino": (("aggressiveness", 0.5),), "twin_post": (("aggressiveness", 0.4),), "sluggo": (("aggressiveness", 0.5), ("trick_plays", 0.2),)})
+for _name, _extra in {"Air Coryell": {"dino": 2.4, "twin_post": 2.2, "sluggo": 1.8}, "Option / RPO": {"glance": 1.8, "pop_pass": 1.6},
+                      "Air Raid / Spread": {"glance": 1.4, "pop_pass": 1.0, "sluggo": 1.3}, "West Coast": {"dino": 0.8, "glance": 1.0}, "Erhardt-Perkins": {"pop_pass": 1.2, "glance": 1.0}}.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+for _name, _extra in {"Option / RPO": {"inside_veer_left": 2.2, "inside_veer_right": 2.2, "midline_left": 1.8, "midline_right": 1.8, "load_option_left": 2.0, "load_option_right": 2.0,
+                                       "rpo_glance_left": 2.0, "rpo_glance_right": 2.0, "rpo_pop_left": 1.8, "rpo_pop_right": 1.8},
+                      "Air Raid / Spread": {"rpo_glance_left": 1.4, "rpo_glance_right": 1.4, "rpo_pop_left": 1.2, "rpo_pop_right": 1.2},
+                      "Air Coryell": {"gt_counter_left": 1.2, "gt_counter_right": 1.2, "power_1b_left": 1.0, "power_1b_right": 1.0, "wham_left": 0.8, "wham_right": 0.8},
+                      "Power Run": {"inside_veer_left": 0.5, "inside_veer_right": 0.5}}.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+OFFENSE_SCHEMES["Air Coryell"]["signature"] = ["post", "verticals", "dino", "twin_post", "pa_post", "y_cross"]
+OFFENSE_SCHEMES["Option / RPO"]["signature"] = ["inside_veer_left", "inside_veer_right", "read_option_left", "read_option_right", "rpo_glance_left", "pa_boot"]
+
+
 def play_formations(play_id: str) -> dict:
     """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
     return PLAY_FORMATIONS.get(play_id, {})
@@ -395,7 +464,8 @@ SPECIALTY += ("texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "ban
               "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right",
               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
               "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right",
-              "pa_power_cross", "pa_te_corner", "pa_sprint")
+              "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip", "glance", "pop_pass", "dino", "twin_post", "sluggo",
+              "inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right")
 SPECIALTY_DEFAULT = 0.4
 
 
@@ -413,43 +483,96 @@ def philosophy_weight(coach, play_id) -> float:
 DEFENSE_SCHEMES = {
     "4-3 Under": {"coverage": {"cover_3": 1.5, "cover_1": 1.2}, "blitz": 0.9, "press": 0.15, "personnel": {"4-3": 1.5, "nickel": 0.9},
                   "signature": ["cover_3"],
-                  "fronts": {"under": 2.2, "over": 1.4, "base": 1.0, "bear": 0.7}},
+                  "fronts": {"under": 2.2, "over": 1.4, "base": 1.0, "bear": 0.7, "goal_line": 1.0, "mug": 0.8, "double_edge": 0.6, "amoeba": 0.4},
+                  "blitz_types": {"lb": 1.2, "dog": 1.3, "safety": 1.2, "cross": 0.8, "corner": 0.6}},
     "3-4 Base": {"coverage": {"cover_3": 1.3, "cover_1": 1.3, "cover_6": 1.2}, "blitz": 1.3, "press": 0.2, "personnel": {"3-4": 2.5, "4-3": 0.2},
-                 "signature": ["cover_1", "cover_3"], "fronts": {"okie": 2.0, "odd_stack": 1.8, "tite": 1.4, "base": 0.8}},
+                 "signature": ["cover_1", "cover_3"],
+                 "fronts": {"okie": 2.0, "odd_stack": 1.8, "tite": 1.4, "base": 0.8, "eagle": 1.0, "goal_line": 1.0, "mug": 1.0, "amoeba": 0.6},
+                 "blitz_types": {"zone": 1.8, "cross": 1.4, "double_a": 1.0, "dog": 0.8, "lb": 0.9}},
     "Tampa 2": {"coverage": {"cover_2": 3.2, "cover_3": 0.8, "cover_4": 0.4, "cover_1": 0.3, "man": 0.2, "cover_6": 0.4, "two_man": 0.3}, "blitz": 0.5, "press": 0.0,
-                "personnel": {"4-3": 1.4}, "signature": ["cover_2"], "fronts": {"wide_9": 2.2, "base": 1.6, "over": 1.2, "bear": 0.4, "stack_46": 0.3}},
+                "personnel": {"4-3": 1.4}, "signature": ["cover_2"], "fronts": {"wide_9": 2.2, "base": 1.6, "over": 1.2, "bear": 0.4, "stack_46": 0.3, "under": 0.8, "goal_line": 0.8, "mug": 0.3},
+                "blitz_types": {"lb": 1.0, "zone": 0.6, "corner": 0.3, "dog": 0.4}},
     "Cover 3 (Seattle)": {"coverage": {"cover_3": 3.0, "cover_1": 0.9, "cover_2": 0.5, "cover_4": 0.7, "man": 0.3, "cover_6": 0.4, "two_man": 0.3}, "blitz": 0.7, "press": 0.3,
                           "personnel": {"4-3": 1.3, "nickel": 1.1}, "signature": ["cover_3"],
-                          "fronts": {"under": 2.4, "over": 1.6, "wide_9": 1.0, "bear": 0.6, "stack_46": 0.4, "base": 0.9}},
+                          "fronts": {"under": 2.4, "over": 1.6, "wide_9": 1.0, "bear": 0.6, "stack_46": 0.4, "base": 0.9, "goal_line": 1.0, "mug": 0.7, "double_edge": 0.7},
+                          "blitz_types": {"lb": 1.0, "dog": 1.0, "safety": 1.2, "zone": 0.8}},
     "Fangio (Cover 6)": {"coverage": {"cover_6": 3.0, "cover_4": 1.6, "cover_2": 0.8, "cover_3": 0.5, "cover_1": 0.5, "man": 0.3, "two_man": 0.4}, "blitz": 0.9, "press": 0.05,
                          "personnel": {"nickel": 1.5, "dime": 1.4}, "signature": ["cover_6", "cover_4"],
-                         "fronts": {"double_edge": 2.0, "quarter_fill": 1.8, "wide_9": 1.4, "odd_stack": 1.3, "bear": 0.2, "stack_46": 0.3}},
+                         "fronts": {"double_edge": 2.0, "quarter_fill": 1.8, "wide_9": 1.4, "odd_stack": 1.3, "bear": 0.2, "stack_46": 0.3, "amoeba": 1.6, "mug": 1.2, "goal_line": 0.8, "base": 0.8},
+                         "blitz_types": {"zone": 1.4, "safety": 1.5, "corner": 1.2, "db": 1.2, "lb": 0.6, "double_a": 0.5}},
     "Press Man": {"coverage": {"cover_1": 2.8, "two_man": 1.8, "man": 1.6, "cover_3": 0.4, "cover_2": 0.2, "cover_4": 0.3, "cover_6": 0.25}, "blitz": 1.3, "press": 0.75,
                   "personnel": {"nickel": 1.2}, "signature": ["cover_1", "two_man"],
-                  "fronts": {"bear": 1.6, "stack_46": 1.5, "double_edge": 1.4, "base": 1.0}},
+                  "fronts": {"bear": 1.6, "stack_46": 1.5, "double_edge": 1.4, "base": 1.0, "mug": 1.2, "goal_line": 1.0, "amoeba": 0.8, "wide_9": 0.6, "under": 0.7},
+                  "blitz_types": {"dog": 2.0, "corner": 1.8, "lb": 1.0, "safety": 1.0, "cross": 0.8, "zone": 0.3}},
     "46 Pressure": {"coverage": {"man": 2.0, "cover_1": 2.0, "two_man": 1.0, "cover_3": 0.5, "cover_4": 0.2, "cover_6": 0.2, "cover_2": 0.2}, "blitz": 2.4, "press": 0.45,
                     "personnel": {"4-3": 1.5, "3-4": 1.2}, "signature": ["man", "cover_1"],
-                    "fronts": {"stack_46": 3.5, "bear": 2.4, "double_edge": 1.2, "base": 0.5, "wide_9": 0.4}},
+                    "fronts": {"stack_46": 3.5, "bear": 2.4, "double_edge": 1.2, "base": 0.5, "wide_9": 0.4, "mug": 1.6, "goal_line": 1.0, "amoeba": 0.5, "under": 0.5},
+                    "blitz_types": {"double_a": 2.0, "cross": 1.8, "all_out": 1.5, "dog": 1.4, "lb": 1.2, "zone": 0.4}},
+    "Zone Blitz (LeBeau)": {"coverage": {"cover_3": 2.0, "cover_1": 0.9, "cover_2": 0.8, "cover_4": 0.6, "cover_6": 0.7, "man": 0.2, "two_man": 0.2}, "blitz": 1.9, "press": 0.05,
+                            "personnel": {"3-4": 2.2, "nickel": 1.2, "4-3": 0.3}, "signature": ["cover_3"],
+                            "fronts": {"odd_stack": 2.2, "okie": 2.0, "amoeba": 1.6, "mug": 1.2, "eagle": 1.2, "double_edge": 1.0, "tite": 0.8, "goal_line": 0.8, "base": 0.7},
+                            "blitz_types": {"zone": 3.0, "cross": 1.6, "safety": 1.2, "corner": 1.0, "lb": 0.7, "dog": 0.4}},
+    "Multiple (Hybrid)": {"coverage": {"cover_1": 1.3, "cover_3": 1.3, "cover_2": 1.1, "cover_4": 1.1, "man": 0.9, "two_man": 1.1, "cover_6": 1.1}, "blitz": 1.0, "press": 0.3,
+                             "personnel": {"3-4": 1.4, "4-3": 1.4, "nickel": 1.2, "dime": 1.0}, "signature": ["cover_1", "two_man"],
+                             "fronts": {"base": 1.2, "over": 1.4, "under": 1.4, "bear": 1.2, "okie": 1.3, "tite": 1.2, "odd_stack": 1.2, "double_edge": 1.3, "wide_9": 1.0,
+                                        "stack_46": 1.0, "quarter_fill": 1.2, "mug": 1.3, "amoeba": 1.3, "eagle": 1.2, "goal_line": 1.2},
+                             "blitz_types": {}},
 }
 
 
 # fronts possibles d'une couverture (poids) et d'un blitz (multiplicateurs) : une même couverture sort de plusieurs alignements de ligne.
 COVERAGE_FRONTS = {
-    "cover_1": {"base": 3, "over": 1.5, "under": 1.5, "bear": 1.2, "stack_46": 1.4, "wide_9": 0.8, "tite": 1.5, "okie": 1.3, "odd_stack": 1.2, "double_edge": 1.0},
-    "cover_2": {"base": 3, "over": 2, "under": 2, "wide_9": 1.8, "double_edge": 1.2, "okie": 1.5, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
-    "cover_3": {"base": 3, "over": 2, "under": 2.2, "wide_9": 1.0, "bear": 0.8, "tite": 1.6, "okie": 1.5, "odd_stack": 1.2, "double_edge": 0.9, "quarter_fill": 0.6},
-    "cover_4": {"base": 3, "over": 1.5, "under": 1.5, "wide_9": 1.0, "okie": 1.0, "odd_stack": 1.4, "double_edge": 1.4, "quarter_fill": 1.5},
-    "man": {"base": 2, "stack_46": 2.5, "bear": 1.5, "double_edge": 1.5, "under": 1.2, "okie": 1.0, "odd_stack": 1.5, "wide_9": 1.0},
-    "cover_6": {"base": 3, "over": 1.6, "under": 1.6, "wide_9": 1.0, "odd_stack": 1.4, "okie": 1.2, "double_edge": 1.2, "quarter_fill": 1.2},
-    "two_man": {"base": 3, "over": 1.4, "under": 1.4, "wide_9": 1.4, "double_edge": 1.4, "okie": 1.2, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
+    "cover_1": {"goal_line": 0.6, "mug": 2.0, "amoeba": 1.0, "eagle": 1.3, "base": 3, "over": 1.5, "under": 1.5, "bear": 1.2, "stack_46": 1.4, "wide_9": 0.8, "tite": 1.5, "okie": 1.3, "odd_stack": 1.2, "double_edge": 1.0},
+    "cover_2": {"goal_line": 0.5, "mug": 0.8, "amoeba": 0.8, "eagle": 1.0, "base": 3, "over": 2, "under": 2, "wide_9": 1.8, "double_edge": 1.2, "okie": 1.5, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
+    "cover_3": {"goal_line": 2.0, "mug": 1.5, "amoeba": 1.2, "eagle": 1.4, "base": 3, "over": 2, "under": 2.2, "wide_9": 1.0, "bear": 0.8, "tite": 1.6, "okie": 1.5, "odd_stack": 1.2, "double_edge": 0.9, "quarter_fill": 0.6},
+    "cover_4": {"goal_line": 0.5, "mug": 1.2, "amoeba": 1.6, "eagle": 0.8, "base": 3, "over": 1.5, "under": 1.5, "wide_9": 1.0, "okie": 1.0, "odd_stack": 1.4, "double_edge": 1.4, "quarter_fill": 1.5},
+    "man": {"goal_line": 2.5, "mug": 2.2, "amoeba": 1.2, "eagle": 0.8, "base": 2, "stack_46": 2.5, "bear": 1.5, "double_edge": 1.5, "under": 1.2, "okie": 1.0, "odd_stack": 1.5, "wide_9": 1.0},
+    "cover_6": {"goal_line": 0.4, "mug": 1.2, "amoeba": 1.8, "eagle": 0.8, "base": 3, "over": 1.6, "under": 1.6, "wide_9": 1.0, "odd_stack": 1.4, "okie": 1.2, "double_edge": 1.2, "quarter_fill": 1.2},
+    "two_man": {"goal_line": 0.8, "mug": 1.0, "amoeba": 1.2, "eagle": 0.8, "base": 3, "over": 1.4, "under": 1.4, "wide_9": 1.4, "double_edge": 1.4, "okie": 1.2, "tite": 1.0, "odd_stack": 1.0, "quarter_fill": 0.8},
 }
 BLITZ_FRONTS = {
     "none": {},
-    "lb": {"stack_46": 2.0, "odd_stack": 1.8, "bear": 1.4, "base": 0.8, "wide_9": 0.6, "quarter_fill": 0.4},
-    "db": {"quarter_fill": 2.5, "double_edge": 1.5, "wide_9": 1.2, "bear": 0.5, "tite": 0.6},
-    "zone": {"odd_stack": 1.8, "okie": 1.6, "double_edge": 1.4, "stack_46": 1.2},
-    "all_out": {"stack_46": 2.5, "bear": 1.5, "base": 0.5, "wide_9": 0.5},
+    "lb": {"stack_46": 2.0, "odd_stack": 1.8, "bear": 1.4, "base": 0.8, "wide_9": 0.6, "quarter_fill": 0.4, "mug": 1.6, "goal_line": 0.5},
+    "db": {"quarter_fill": 2.5, "double_edge": 1.5, "wide_9": 1.2, "bear": 0.5, "tite": 0.6, "amoeba": 1.4, "goal_line": 0.2},
+    "zone": {"odd_stack": 1.8, "okie": 1.6, "double_edge": 1.4, "stack_46": 1.2, "amoeba": 1.8, "mug": 1.4, "goal_line": 0.3},
+    "all_out": {"stack_46": 2.5, "bear": 1.5, "base": 0.5, "wide_9": 0.5, "mug": 1.6, "goal_line": 1.0},
+    "dog": {"stack_46": 1.8, "bear": 1.5, "mug": 1.6, "odd_stack": 1.4, "base": 0.9, "quarter_fill": 0.5, "wide_9": 0.6},
+    "double_a": {"mug": 3.0, "stack_46": 1.6, "bear": 1.3, "odd_stack": 1.2, "wide_9": 0.3, "quarter_fill": 0.2, "base": 0.5},
+    "corner": {"quarter_fill": 2.2, "double_edge": 1.5, "amoeba": 1.4, "wide_9": 1.0, "bear": 0.4, "tite": 0.5},
+    "safety": {"quarter_fill": 2.0, "amoeba": 1.6, "double_edge": 1.3, "wide_9": 1.0, "base": 0.9, "bear": 0.6},
+    "cross": {"odd_stack": 2.0, "okie": 1.5, "amoeba": 1.6, "stack_46": 1.4, "mug": 1.3, "eagle": 1.2, "wide_9": 0.5},
 }
+
+
+def front_coverage(front: str, coverage: str) -> float:
+    """Affinité d'un front pour une couverture (le même tableau que coverage_fronts, lu dans l'autre sens) : 1,0 = neutre."""
+    table = COVERAGE_FRONTS.get(coverage) or {}
+    if not table:
+        return 1.0
+    mean = sum(table.values()) / len(table)
+    return (table.get(front, 0.6 * mean) / mean) ** 0.8
+
+
+def defense_fronts(scheme: dict) -> dict:
+    """Liste de fronts d'une défense (poids) ; le front de base est toujours disponible. Une même formation de ligne peut servir plusieurs défenses."""
+    fronts = dict(scheme.get("fronts") or {})
+    fronts.setdefault("base", 0.8)
+    return fronts
+
+
+def front_tactics(scheme_name: str, front: str) -> dict:
+    """Tactiques d'un front pour une défense : couvertures et blitzes possibles avec leur poids relatif (somme à 1), sans la situation."""
+    scheme = DEFENSE_SCHEMES.get(scheme_name or "", {})
+    cov = {c: front_coverage(front, c) * scheme.get("coverage", {}).get(c, 1.0) for c in COVERAGE_FRONTS}
+    blitzes = {"none": 3.0 / max(0.2, scheme.get("blitz", 1.0))}
+    for b, fm in BLITZ_FRONTS.items():
+        if b != "none":
+            blitzes[b] = fm.get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0)
+    out = {}
+    for name, table in (("coverage", cov), ("blitz", blitzes)):
+        t = sum(table.values())
+        out[name] = {k: round(v / t, 3) for k, v in sorted(table.items(), key=lambda kv: -kv[1])}
+    return out
 
 
 def coverage_fronts(coverage: str) -> dict:

@@ -32,7 +32,7 @@ class SchemePreview(unittest.TestCase):
     def test_defense_preview_and_errors(self):
         d = PV.scheme_preview("defense", "Tampa 2")
         self.assertEqual(d["coverages"][0]["id"], "cover_2")
-        self.assertEqual(PV.scheme_preview("defense", "Multiple (Hybrid)")["coverages"], [])
+        self.assertTrue(PV.scheme_preview("defense", "Multiple (Hybrid)")["coverages"])      # the hybrid defense now has its own coverage table
         with self.assertRaises(ValueError):
             PV.scheme_preview("defense", "Nope")
         with self.assertRaises(ValueError):

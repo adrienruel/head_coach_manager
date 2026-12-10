@@ -92,6 +92,25 @@ def week_focus(monday_off, monday_def, training: List[Dict]) -> Tuple[Tuple[str,
     return tuple(off), tuple(dfn), {k: round(min(MAX_WEIGHT, v), 2) for k, v in weights.items()}
 
 
+def play_in_focus(focus: str, play_id: str) -> bool:
+    """Le jeu relève-t-il de ce focus offensif ? (le plan de match oriente les appels du coordinateur, pas seulement l'exécution)"""
+    from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+    run, concept = RUN_PLAYS.get(play_id), PASS_CONCEPTS.get(play_id)
+    if focus in ("run_inside", "run_outside"):
+        return bool(run) and run.gap == focus[4:]
+    if concept is None:
+        return False
+    if focus.startswith("pass_"):
+        return concept.depth == focus[5:]
+    if focus == "beat_man":
+        return concept.fit.get("man", 0.0) >= 3.0
+    if focus == "beat_zone":
+        return (concept.fit.get("cover_2", 0.0) + concept.fit.get("cover_3", 0.0) + concept.fit.get("cover_4", 0.0)) / 3.0 >= 2.5
+    if focus == "protection":
+        return concept.play_action or concept.fit_blitz >= 3.0
+    return False
+
+
 def run_points(off: Optional[Plan], dfn: Optional[Plan], gap: str) -> Tuple[float, float]:
     """(points pour l'attaque, points pour la défense) sur une course inside / outside."""
     a = FOCUS_POINTS * off.quality_off * off.w(f"run_{gap}") if off and f"run_{gap}" in off.offense else 0.0

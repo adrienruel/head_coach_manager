@@ -174,6 +174,10 @@ FRONT_GEOM = {
     "okie": {"dl_y": {3: (-5.0, 0.0, 5.0)}, "lb_y": {4: (-7.4, -3.0, 3.0, 7.4)}},
     "odd_stack": {"dl_y": {3: (-4.4, 0.0, 4.4)}, "lb_y": {4: (-6.5, -2.0, 2.0, 6.5)}, "lb_dx": 1.5},
     "double_edge": {"dl_y": {4: (-7.2, -1.0, 1.0, 7.2), 3: (-6.0, 0.0, 6.0)}, "lb_y": {3: (-3.5, 0.0, 3.5), 2: (-2.0, 2.0), 1: (0.0,), 4: (-5.0, -1.8, 1.8, 5.0)}},
+    "goal_line": {"dl_y": {4: (-4.2, -1.4, 1.4, 4.2), 3: (-3.4, 0.0, 3.4)}, "lb_y": {3: (-3.4, 0.0, 3.4), 4: (-4.8, -1.6, 1.6, 4.8), 2: (-2.0, 2.0)}, "lb_dx": -2.6},
+    "mug": {"dl_y": {4: (-5.6, -1.4, 1.4, 5.6), 3: (-4.0, 0.0, 4.0)}, "lb_y": {3: (-5.0, -0.9, 0.9), 2: (-0.9, 0.9), 4: (-6.0, -0.9, 0.9, 6.0)}, "lb_dx": -2.8},
+    "amoeba": {"dl_y": {4: (-7.0, -2.0, 2.0, 7.0), 3: (-6.0, 0.0, 6.0)}, "lb_y": {2: (-5.0, 3.0), 1: (0.0,), 4: (-7.0, -2.5, 2.5, 7.0)}, "lb_dx": 0.0},
+    "eagle": {"dl_y": {3: (-5.5, 0.0, 5.5), 4: (-6.0, -1.5, 1.5, 6.0)}, "lb_y": {4: (-7.5, -2.5, 2.5, 7.5), 2: (-3.0, 3.0)}, "lb_dx": -0.8},
     "quarter_fill": {"dl_y": {4: (-5.8, -1.4, 1.4, 5.8)}, "lb_y": {2: (-3.4, 2.0), 1: (-2.5,)}, "lb_dx": 0.5},
 }
 
@@ -507,6 +511,16 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                      "RB": "flat", "FB": "block"},
     "pa_sprint": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                   "RB": "flat", "FB": "block"},
+    # Erhardt-Perkins
+    "rub_pick": {"X": "hitch", "Z": "slant", "SL": "slant", "SR": "out", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    "rb_delay": {"X": "go", "Z": "curl", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "angle", "FB": "block"},
+    "te_whip": {"X": "dig", "Z": "curl", "SL": "slant", "SR": "out", "SL2": "flat", "Y": "choice", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    # Option / RPO, Air Coryell
+    "glance": {"X": "slant", "Z": "hitch", "SL": "slant", "SR": "flat", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "flat", "FB": "block"},
+    "pop_pass": {"X": "go", "Z": "slant", "SL": "slant", "SR": "flat", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "flat", "FB": "block"},
+    "dino": {"X": "post", "Z": "curl", "SL": "dig", "SR": "out", "SL2": "flat", "Y": "post", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
+    "twin_post": {"X": "post", "Z": "post", "SL": "post", "SR": "dig", "SL2": "flat", "Y": "drag", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
+    "sluggo": {"X": "stick_go", "Z": "stick_go", "SL": "slant", "SR": "go", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
     "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
                  "RB": "angle", "FB": "angle"},
 }
@@ -546,4 +560,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "duo_left": (ball_y + 2.4, 1.6), "duo_right": (ball_y - 2.4, 1.6), "crack_toss_left": (ball_y + 13.0, 3.2), "crack_toss_right": (ball_y - 13.0, 3.2),
             "pin_pull_left": (ball_y + 9.0, 2.2), "pin_pull_right": (ball_y - 9.0, 2.2),
             "wham_left": (ball_y + 2.0, 1.5), "wham_right": (ball_y - 2.0, 1.5), "gt_counter_left": (ball_y + 4.2, 1.9), "gt_counter_right": (ball_y - 4.2, 1.9),
-            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0)}.get(play_id, (ball_y, 1.5))
+            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0),
+            "inside_veer_left": (ball_y + 3.5, 1.8), "inside_veer_right": (ball_y - 3.5, 1.8), "midline_left": (ball_y + 2.0, 1.6), "midline_right": (ball_y - 2.0, 1.6),
+            "load_option_left": (ball_y + 11.0, 2.5), "load_option_right": (ball_y - 11.0, 2.5), "rpo_glance_left": (ball_y + 2.6, 1.6), "rpo_glance_right": (ball_y - 2.6, 1.6),
+            "rpo_pop_left": (ball_y + 2.6, 1.6), "rpo_pop_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))

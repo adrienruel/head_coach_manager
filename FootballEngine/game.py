@@ -86,6 +86,8 @@ class Game:
         self.speeches: Dict[str, str] = {}
         self.momentum = {home.name: 0.0, away.name: 0.0}            # élan de chaque équipe (-1 à 1) : touchdowns, turnovers ; joue sur le moral des joueurs
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
+        for _name, _ai in self.ai_off.items():
+            _ai.plan = self.plans.get(_name)
         self.ai_def = {t.name: ai_mod.DefenseAI(t.dc, t.hc, self.rng) for t in self.teams.values()}
         self.overtime = False
         self._kickoff_pending = True

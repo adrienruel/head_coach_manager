@@ -39,10 +39,10 @@ FOCUS_PLAYS = {                               # focus offensifs du coaches meeti
     "run_outside": ("outside_left", "outside_right", "counter_left", "counter_right", "toss_left", "toss_right", "read_option_left", "read_option_right",
                     "reverse",
                     "stretch_left", "stretch_right", "lead_stretch_left", "lead_stretch_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right", "gt_counter_left", "gt_counter_right", "counter_lead_left", "counter_lead_right", "buck_left", "buck_right", "triple_option_left", "triple_option_right",
-                    "jet_sweep_left", "jet_sweep_right", "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw"),
-    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash", "spacing", "shallow", "bubble_screen", "swing", "choice", "snag", "double_smash", "tunnel_screen", "slip_screen", "middle_screen", "texas", "hi_lo", "sprint_out", "all_curls", "pa_sprint"),
+                    "jet_sweep_left", "jet_sweep_right", "inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right", "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_glance_left", "rpo_glance_right", "rpo_pop_left", "rpo_pop_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw"),
+    "pass_short": ("short", "slant", "hitch", "mesh", "screen", "stick", "smash", "spacing", "shallow", "bubble_screen", "swing", "choice", "snag", "double_smash", "tunnel_screen", "slip_screen", "middle_screen", "texas", "hi_lo", "sprint_out", "all_curls", "pa_sprint", "glance", "pop_pass", "rub_pick", "rb_delay", "te_whip"),
     "pass_intermediate": ("intermediate", "curl", "dig", "out", "flood", "drive", "comeback", "levels", "dagger", "angle", "mesh_wheel", "mesh_dig", "fade_stop", "y_option", "sail", "pa_drive"),
-    "pass_deep": ("deep", "post", "verticals", "corner", "y_cross", "double_move", "mills", "wheel", "fade", "deep_out", "switch", "stick_nod", "pa_shot", "bang8", "yankee", "deep_cross", "pa_te_corner"),
+    "pass_deep": ("deep", "post", "dino", "twin_post", "sluggo", "verticals", "corner", "y_cross", "double_move", "mills", "wheel", "fade", "deep_out", "switch", "stick_nod", "pa_shot", "bang8", "yankee", "deep_cross", "pa_te_corner"),
     "protection": ("pa_post", "pa_boot", "pa_leak", "flea_flicker", "pa_cross", "pa_dig", "pa_shot", "waggle", "pa_texas", "yankee", "pa_wheel", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint"),
 }
 
@@ -90,6 +90,15 @@ def _teaching(team):
     vals = [coaches["OC"].teaching if "OC" in coaches else roster.Coach().teaching] + [c.teaching for k, c in coaches.items() if k in ("QB", "RB", "WR", "TE", "OL")]
     t = sum(vals) / len(vals)
     return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
+
+
+def scheme_complexity(team):
+    """Difficulté d'apprentissage du schéma de l'OC (schemes « complexity » : 1,0 = moyen). Un playbook vaste ou lu par niveaux (Erhardt-Perkins)
+    s'apprend plus lentement qu'un playbook de base (Power Run)."""
+    from FootballEngine import roster
+    from FootballEngine import schemes as SCH
+    oc = (roster.coach_table().get(team) or {}).get("OC")
+    return float(SCH.offense_scheme(oc.scheme).get("complexity", 1.0)) if oc else 1.0
 
 
 class Book:
@@ -182,11 +191,11 @@ def camp_view(save):
                          "mastery": round(sum(book.get(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
 
 
-def _camp_gain(book, pids, plays, teach):
+def _camp_gain(book, pids, plays, teach, complexity=1.0):
     dil_plays = min(1.0, 8.0 / max(1, len(plays))) ** 0.7
     dil_players = min(1.25, (22.0 / max(10, len(pids))) ** 0.3)
     for pid in pids:
-        rate = CAMP_RATE * book.factor(pid) * teach * dil_plays * dil_players
+        rate = CAMP_RATE * book.factor(pid) * teach * dil_plays * dil_players / complexity
         for play in plays:
             book.learn(pid, play, rate)
 
@@ -213,7 +222,7 @@ def run_camp(save, plays=None, player_ids=None):
     book = Book(players)
     _change_of_team(book)
     before = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
-    _camp_gain(book, pids, plays, _teaching(team))
+    _camp_gain(book, pids, plays, _teaching(team), scheme_complexity(team))
     after = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
     book.save()
     base = load_base()
@@ -306,7 +315,7 @@ def _learn_snaps(book, snaps):
     for pid, per_play in snaps.items():
         if pid not in book.players.index:
             continue
-        f = book.factor(pid)
+        f = book.factor(pid) / scheme_complexity(book._team.get(pid))
         for play, n in per_play.items():
             book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * f) ** n)
 
@@ -321,7 +330,7 @@ def _train(save, players, book, base, calls):
         if not plays:
             continue
         teach = _teaching(team) * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)      # temps donné au playbook (coaches meeting)
-        dil = min(1.0, 6.0 / len(plays)) ** 0.7
+        dil = min(1.0, 6.0 / len(plays)) ** 0.7 / scheme_complexity(team)
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil
             for play in plays:

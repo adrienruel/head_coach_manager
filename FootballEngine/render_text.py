@@ -6,7 +6,7 @@ feront de même avec ce même flux.
 """
 import sys
 
-PLAY_NAMES = {"wham_left": "wham left", "wham_right": "wham right", "gt_counter_left": "GT counter left", "gt_counter_right": "GT counter right",
+PLAY_NAMES = {"inside_veer_left": "inside veer left", "inside_veer_right": "inside veer right", "midline_left": "midline option left", "midline_right": "midline option right", "load_option_left": "load option left", "load_option_right": "load option right", "rpo_glance_left": "RPO glance left", "rpo_glance_right": "RPO glance right", "rpo_pop_left": "RPO pop pass left", "rpo_pop_right": "RPO pop pass right", "glance": "glance", "pop_pass": "TE pop pass", "dino": "dino (post-curl)", "twin_post": "double post", "sluggo": "sluggo", "rub_pick": "rub (pick)", "rb_delay": "back delay", "te_whip": "TE whip", "wham_left": "wham left", "wham_right": "wham right", "gt_counter_left": "GT counter left", "gt_counter_right": "GT counter right",
               "power_1b_left": "one-back power left", "power_1b_right": "one-back power right", "counter_lead_left": "fullback counter left",
               "counter_lead_right": "fullback counter right", "pa_power_cross": "play-action power cross", "pa_te_corner": "play-action TE corner",
               "pa_sprint": "play-action sprint out", "duo_left": "duo left", "duo_right": "duo right", "crack_toss_left": "crack toss left", "crack_toss_right": "crack toss right",

@@ -8,8 +8,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
+from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
+from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -250,6 +251,19 @@ class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
         self.scheme = SCH.offense_scheme(oc.scheme)
+        self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
+
+    def _plan_mult(self, play_id: str) -> float:
+        """Poids supplémentaire d'un jeu qui relève d'un focus du plan de match. L'adaptabilité vient du schéma (« plan_adapt » : l'Erhardt-Perkins
+        refait son plan chaque semaine, le Power Run garde son identité) et de la qualité de lecture du coordinateur."""
+        if not self.plan or not self.plan.offense:
+            return 1.0
+        gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
+        m = 1.0
+        for f in self.plan.offense:
+            if GP.play_in_focus(f, play_id):
+                m *= 1.0 + gain * self.plan.w(f)
+        return m
 
     def _formation(self, kind: str, s: State, personnel: str) -> str:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
@@ -275,7 +289,7 @@ class OffenseAI:
         """Formation d'un jeu : le plus souvent tirée dans sa table (plusieurs alignements possibles, pondérés par le goût du playbook), sinon celle
         choisie d'après la situation. L'attaque n'a donc pas un seul visuel par jeu."""
         table = {f: w * self.scheme.get("formations", {}).get(f, 0.7) ** 0.5 for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
-        if not table or self.rng.random() > 0.75:
+        if not table or self.rng.random() > self.scheme.get("formation_variety", 0.75):
             return default
         return _weighted(self.rng, table)
 
@@ -325,7 +339,9 @@ class OffenseAI:
                             "zone_slice_left": 0.04, "zone_slice_right": 0.04, "lead_stretch_left": 0.03, "lead_stretch_right": 0.03,
                             "duo_left": 0.05, "duo_right": 0.05, "crack_toss_left": 0.03, "crack_toss_right": 0.03, "pin_pull_left": 0.03, "pin_pull_right": 0.03,
                             "wham_left": 0.03, "wham_right": 0.03, "gt_counter_left": 0.03, "gt_counter_right": 0.03, "power_1b_left": 0.04, "power_1b_right": 0.04,
-                            "counter_lead_left": 0.03, "counter_lead_right": 0.03})
+                            "counter_lead_left": 0.03, "counter_lead_right": 0.03,
+                            "inside_veer_left": 0.02, "inside_veer_right": 0.02, "midline_left": 0.015, "midline_right": 0.015, "load_option_left": 0.015, "load_option_right": 0.015,
+                            "rpo_glance_left": 0.03, "rpo_glance_right": 0.03, "rpo_pop_left": 0.03, "rpo_pop_right": 0.03})
             if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
                 for pid in weights:
                     if RUN_PLAYS[pid].rpo:
@@ -339,7 +355,7 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s)
+                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
@@ -357,6 +373,11 @@ class OffenseAI:
             weights["deep"] *= 0.35 if s.yard_line < 95 else 0.1
         elif s.yard_line <= 10:
             weights["deep"] *= 0.6
+        if self.plan and self.plan.offense:                      # le plan de match oriente d'abord la profondeur des passes
+            gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
+            for d in weights:
+                if f"pass_{d}" in self.plan.offense:
+                    weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -364,15 +385,15 @@ class OffenseAI:
         blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
         blitz_exp = (blitz_obs * nb + 0.2 + 0.3 * opp_dc.blitz / 100 * 3) / (nb + 3) if nb else 0.2 + 0.3 * opp_dc.blitz / 100
         concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
-        if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60, 0.1, 0.75):      # reconnaît la faille probable de la défense
+        if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
-                                                                    * situation_mult("pass", c.id, s))
+                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
@@ -381,7 +402,7 @@ class OffenseAI:
         else:
             formation = self._play_formation(concept.id, personnel, "pass", formation)
         tag = None
-        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40, 0.0, 0.6):
+        if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40 + 0.5 * self.scheme.get("tailor", 0.0), 0.0, 0.7):
             if blitz_exp > 0.33 and rng.random() < 0.6:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
             else:
@@ -423,7 +444,9 @@ class DefenseAI:
             pers = "3-4" if rng.random() < pref34 / (pref34 + m.get("4-3", 1.0)) else "4-3"
         if p_pass > 0.85 and s.distance >= 8 and pers == "nickel" and rng.random() < 0.35 * scheme.get("personnel", {}).get("dime", 1.0) ** 0.5:
             pers = "dime"
-        # couverture : famille (man / zone) d'après la philosophie et la situation, puis couverture selon le schéma
+        # front d'abord (la liste de fronts de la défense, choisie selon la situation), puis la tactique : couverture et blitz compatibles avec ce front
+        front = self._choose_front(pers, s, p_pass, scheme)
+        # couverture : famille (man / zone) d'après la philosophie et la situation, puis couverture selon le schéma et le front
         man = clip(0.04 + 0.32 * self.dc.man_zone / 100 + (0.10 if s.distance <= 3 else 0.0) + (0.08 if s.yard_line >= 90 else 0.0), 0.03, 0.75)
         within_man = {"cover_1": 0.66, "two_man": 0.18, "man": 0.16 if p_pass > 0.5 else 0.04}
         zone = {"cover_3": 0.38, "cover_2": 0.26, "cover_4": 0.22, "cover_6": 0.14}
@@ -433,9 +456,9 @@ class DefenseAI:
             zone.update({"cover_2": 0.30, "cover_3": 0.40, "cover_4": 0.14, "cover_6": 0.16})
         table = {}
         for cid, w in within_man.items():
-            table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0)
+            table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         for cid, w in zone.items():
-            table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0)
+            table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         cov = _weighted(rng, table)
         press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
         # blitz
@@ -443,7 +466,7 @@ class DefenseAI:
                        * scheme.get("blitz", 1.0), 0.02, 0.7)
         blitz = "none"
         if rng.random() < p_blitz:
-            blitz = _weighted(rng, {"lb": .42, "db": .18, "zone": .32, "all_out": .08 if cov == "man" else 0.0})
+            blitz = self._choose_blitz(front, cov, scheme)
         # tags : plus un coordinateur est fort, plus il ose parier
         tags: Tuple[Optional[str], Optional[str]] = (None, None)
         if rng.random() < clip(0.10 + 0.5 * (self.dc.gameplanning - 40) / 60, 0.0, 0.55):
@@ -456,17 +479,29 @@ class DefenseAI:
                 else:
                     tag2 = "deep" if s.distance >= 12 else "short" if s.distance <= 4 else "intermediate"
             tags = (tag1, tag2)
-        front = self._front(pers, cov, blitz, scheme)
         return DefCall(pers, cov, blitz, tags, press, p_pass, front)
 
-    def _front(self, personnel: str, coverage: str, blitz: str, scheme: dict) -> str:
-        """Front défensif : une couverture ou un blitz se joue de plusieurs alignements (sinon la défense est lisible). Pondéré par le schéma."""
+    def _choose_front(self, personnel: str, s: State, p_pass: float, scheme: dict) -> str:
+        """Front : pris dans la liste de la défense (poids du schéma), légal avec le package ; la situation le pousse vers les fronts de course
+        (ligne de but, yards courts, course attendue) ou de rush (passe attendue)."""
         table = {}
-        for f, w in SCH.coverage_fronts(coverage).items():
-            if front_allowed(f, personnel):
-                table[f] = w * SCH.blitz_fronts(blitz).get(f, 1.0) * scheme.get("fronts", {}).get(f, 1.0) ** 0.7
-        if not table:
-            return "base"
+        for f, w in SCH.defense_fronts(scheme).items():
+            if not front_allowed(f, personnel):
+                continue
+            d = DEF_FRONTS[f]
+            situ = math.exp(0.45 * ((1.0 - p_pass) * d.run + p_pass * d.rush))
+            if f == "goal_line":
+                situ = 4.0 if (s.yard_line >= 95 and s.distance <= 3) else 0.05 if s.yard_line < 95 or s.distance > 3 else 1.0
+            table[f] = w * situ
+        return _weighted(self.rng, table) if table else "base"
+
+    def _choose_blitz(self, front: str, coverage: str, scheme: dict) -> str:
+        """Type de blitz une fois le front et la couverture connus : dog et blitz de corner derrière une individuelle, fire zone derrière une zone,
+        double A-gap et cross depuis les fronts qui les cachent ; la défense a ses blitzes favoris (« blitz_types »)."""
+        man = COVERAGES[coverage].family == "man"
+        base = {"lb": .22, "db": .06, "zone": .26, "dog": .12, "double_a": .06, "corner": .07, "safety": .06, "cross": .06, "all_out": .08 if coverage == "man" else 0.0}
+        compat = {"zone": 0.25 if man else 1.6, "dog": 2.2 if man else 0.2, "corner": 1.6 if man else 0.5, "safety": 1.2 if man else 0.9}
+        table = {b: w * compat.get(b, 1.0) * SCH.blitz_fronts(b).get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0) for b, w in base.items()}
         return _weighted(self.rng, table)
 
 

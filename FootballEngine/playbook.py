@@ -129,6 +129,18 @@ RUN_PLAYS.update({p.id: p for p in (
     RunPlay("counter_lead_left", "Counter avec fullback left", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
     RunPlay("counter_lead_right", "Counter avec fullback right", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
 
+RUN_PLAYS.update({p.id: p for p in (
+    RunPlay("inside_veer_left", "Inside veer left", "inside", "left", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
+    RunPlay("inside_veer_right", "Inside veer right", "inside", "right", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
+    RunPlay("midline_left", "Midline option left", "inside", "left", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
+    RunPlay("midline_right", "Midline option right", "inside", "right", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
+    RunPlay("load_option_left", "Load option left", "outside", "left", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
+    RunPlay("load_option_right", "Load option right", "outside", "right", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
+    RunPlay("rpo_glance_left", "RPO inside zone + glance left", "inside", "left", {}, bonus=0.5, rpo="glance"),
+    RunPlay("rpo_glance_right", "RPO inside zone + glance right", "inside", "right", {}, bonus=0.5, rpo="glance"),
+    RunPlay("rpo_pop_left", "RPO inside zone + pop pass left", "inside", "left", {}, bonus=0.5, rpo="pop_pass"),
+    RunPlay("rpo_pop_right", "RPO inside zone + pop pass right", "inside", "right", {}, bonus=0.5, rpo="pop_pass"))})
+
 # formation de l'attaque : ajustement des courses selon le jeu / le gap, et de la pression sur les passes
 FORMATIONS: Dict[str, Dict] = {
     "under_center": {"label": "Under center", "run": {"inside": 1.5, "outside": 0.5, "draw": -1.5}, "pressure": 0.8, "play_action": 2.0},
@@ -402,6 +414,24 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 3, "man": 1, "cover_2": 5, "cover_3": 1, "cover_4": -2}, play_action=True),
     PassConcept("pa_sprint", "Play action sprint out", "short", _R(("WR", 1), ("TE", 0), ("RB", 0), ("WR", 0)),
                 {"cover_1": 1, "man": 0, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=2.5),
+    # Erhardt-Perkins (December 2026): the game plan is built from named concepts
+    PassConcept("rub_pick", "Rub / pick", "short", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 2, "man": 5, "cover_2": 0, "cover_3": 1, "cover_4": 0}, fit_blitz=2.0),
+    PassConcept("rb_delay", "Back delay", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
+                {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 4, "cover_4": 2}, fit_blitz=3.5),
+    PassConcept("te_whip", "TE whip", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 4, "cover_2": 1, "cover_3": 1, "cover_4": 1}, fit_blitz=1.5),
+    # Option / RPO and Air Coryell (December 2026)
+    PassConcept("glance", "Glance (slant RPO)", "short", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 1, "man": 2, "cover_2": 2, "cover_3": 3, "cover_4": 2}, fit_blitz=2.0),
+    PassConcept("pop_pass", "TE pop pass", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+                {"cover_1": 1, "man": 0, "cover_2": 2, "cover_3": 3, "cover_4": 3}, fit_blitz=1.5),
+    PassConcept("dino", "Dino (post-curl)", "deep", _R(("WR", 0), ("TE", 0), ("WR", 1), ("RB", 0)),
+                {"cover_1": 3, "man": 2, "cover_2": 4, "cover_3": 2, "cover_4": 1}),
+    PassConcept("twin_post", "Double post", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+                {"cover_1": 2, "man": 1, "cover_2": 3, "cover_3": 4, "cover_4": 0}),
+    PassConcept("sluggo", "Sluggo (slant and go)", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+                {"cover_1": 3, "man": 4, "cover_2": -1, "cover_3": 1, "cover_4": 0}, fit_blitz=-1.0),
 )}
 
 
@@ -438,11 +468,16 @@ class Blitz:
     name: str
     extra_rushers: int
     coverage_penalty: float          # points perdus en couverture (moins de défenseurs en retrait)
+    pool: Tuple[str, ...] = ("lb", "s", "cb")      # positions that blitz (the best rushers of those positions go)
 
 
 BLITZES: Dict[str, Blitz] = {b.id: b for b in (
     Blitz("none", "No blitz", 0, 0.0), Blitz("lb", "Linebacker blitz", 1, 3.0), Blitz("db", "Defensive blitz", 1, 5.0),
-    Blitz("zone", "Zone blitz", 1, 1.5), Blitz("all_out", "Everyone", 2, 8.0),
+    Blitz("zone", "Fire zone (zone blitz)", 1, 1.5), Blitz("all_out", "Everyone", 2, 8.0),
+    # precise blitzes (December 2026): who goes, and what the coverage behind loses
+    Blitz("dog", "Dog (linebacker, man behind)", 1, 2.0, ("lb",)), Blitz("double_a", "Double A-gap", 2, 6.0, ("lb",)),
+    Blitz("corner", "Corner blitz", 1, 5.5, ("cb",)), Blitz("safety", "Safety blitz", 1, 4.5, ("s",)),
+    Blitz("cross", "Cross blitz (linebacker exchange)", 2, 4.5, ("lb",)),
 )}
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
@@ -478,6 +513,10 @@ DEF_FRONTS: Dict[str, DefFront] = {f.id: f for f in (
     DefFront("okie", "Okie", ("3-4",), 0.4, 0.5, "classic three-man line, linebackers that move before the snap"),
     DefFront("odd_stack", "Odd stack", ("3-4",), 0.9, 0.2, "linebackers hidden behind the line: conceals the blitz and the coverage"),
     DefFront("double_edge", "Double edge", ("nickel", "dime", "4-3"), -0.4, 0.9, "two edge rushers, two interior linemen: pass rush"),
+    DefFront("goal_line", "Goal line", ("4-3", "3-4"), 3.5, -1.5, "the whole line on the ball: the short-yardage wall, no coverage behind"),
+    DefFront("mug", "Mug", ("4-3", "nickel", "3-4"), 0.5, 0.6, "two linebackers in the A-gaps: hides the blitz or the coverage until the snap"),
+    DefFront("amoeba", "Amoeba", ("nickel", "dime", "3-4"), -0.3, 0.7, "standing players with no fixed stance who move around: scrambles protection calls"),
+    DefFront("eagle", "Eagle (5-2)", ("3-4", "nickel"), 1.0, 0.4, "five men on the line with two linebackers: run first, pressure on the outside"),
     DefFront("quarter_fill", "Quarters fill", ("nickel", "dime"), -0.6, 0.0, "strong side linebacker replaced by a defensive back: light in run, more coverage"),
 )}
 

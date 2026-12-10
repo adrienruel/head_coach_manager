@@ -468,3 +468,35 @@ Objectif : obtenir un moteur cohérent, équilibré et intéressant avant d'inve
 - Power Run : courses wham, gt_counter, power_1b, counter_lead (L/R) ; passes pa_power_cross, pa_te_corner, pa_sprint. Calibrage 2D fait.
 - Reste : pa_te_corner oscillait (cible 9.1 vs 2D ~7.6, adj +18.7 à surveiller), yankee et all_curls encore instables entre itérations.
 - Motions (à faire plus tard, demande de Dana) : crack_toss, jet_sweep, power_read etc. n'ont pas de motion pré-snap ; le crack block du WR est seulement porté par le bonus/ajustement du jeu. Ajouter un système de motion (orbit, jet, short motion) avec effet sur les ajustements de la défense.
+
+== Erhardt-Perkins (décembre 2026) ==
+- Identité : l'E-P ouvre tout le catalogue de formations à poids égaux (entropie la plus haute), le même jeu sort de formations variées (formation_variety 0.95) ;
+  les autres schémas se resserrent sur leurs formations signature (poids ^1.4, petites formations supprimées, variété 0.65).
+- Plan de match : clé "tailor" (0.25) : l'OC repère la faille de la défense adverse plus souvent et pose plus de tags anti-couverture.
+- Concepts propres : rub_pick (anti-man), rb_delay (anti-blitz/zone), te_whip (option du TE) ; poids dans West Coast / Air Raid / Coryell.
+- À faire : motions (tight end motion, jet), plan de match hebdomadaire explicite (changer l'identité selon l'adversaire).
+
+== Air Coryell, Option / RPO et coût d'apprentissage (décembre 2026) ==
+- Air Coryell : dino (post-curl), twin_post, sluggo + poids des courses (gt_counter, power un back) ; signature post, verticals, dino, twin_post, pa_post, y_cross.
+- Option / RPO : inside_veer, midline, load_option (option=True), rpo_glance, rpo_pop (passes glance et pop_pass) ; signature inside_veer, read_option, rpo_glance, pa_boot.
+- Coût d'apprentissage : clé "complexity" par schéma (E-P 1,35 ; West Coast 1,15 ; Option 1,15 ; Coryell 1,1 ; Wide Zone 1,0 ; Air Raid 0,85 ; Power Run 0,8) :
+  divise le taux du camp, des semaines d'entraînement et des snaps (Game/playbook_learning.scheme_complexity).
+- pop_pass : l'ajustement 2D (-23,5) est élevé et n'a pas convergé franchement (cible 3,5, 2D 3,8) ; à surveiller.
+- Reste : motions (jet, orbit, TE motion de Coryell), plan de match hebdomadaire.
+
+== Plan de match hebdomadaire (décembre 2026) ==
+- Le plan (gameplan.Plan : focus offensifs de la semaine) oriente maintenant les appels : OffenseAI.plan, _plan_mult (courses inside/outside, concepts par profondeur,
+  anti-man / anti-zone, protection) et la profondeur des passes.
+- Adaptabilité par schéma, clé "plan_adapt" : Erhardt-Perkins 1,0 ; West Coast 0,5 ; Air Coryell / Option 0,4 ; Air Raid / Wide Zone 0,3 ; Power Run 0,15.
+  Gain = plan_adapt x qualité du coordinateur x poids du focus (gameplan.play_in_focus donne le lien focus -> jeu).
+- Reste : focus propres aux schémas, plan différent selon la mi-temps (ajustements), motions.
+
+== Défense : front d'abord, puis tactique (décembre 2026) ==
+- Architecture miroir de l'attaque : front = alignement (liste propre à chaque défense, partageable : schemes.defense_fronts), tactique = couverture + blitz choisis
+  d'après le front (schemes.front_coverage / BLITZ_FRONTS, DefenseAI._choose_front puis couverture puis _choose_blitz).
+- Nouveaux fronts : goal_line (uniquement ligne de but / yards courts), mug, amoeba, eagle. Nouveaux blitzes avec poste qui part (Blitz.pool) :
+  dog, double_a, corner, safety, cross ; « zone » devient fire zone.
+- Nouvelles défenses : Zone Blitz (LeBeau), Multiple (Hybrid) (existait côté coachs sans table ; la liste de fronts la plus large). Chaque défense a "blitz_types".
+- Vue : playbook_view.defense_view() (défenses -> fronts -> couvertures/blitzes) ; pas encore d'onglet dans l'interface (playbook.js).
+- À faire : onglet UI de la défense, front choisi selon le plan de match (reprendre plan_adapt côté défense), couvertures supplémentaires (quarters match, palms),
+  apprentissage/maîtrise des tactiques par les défenseurs.

@@ -90,7 +90,7 @@ async function goHome(){
 }
 /* mode Carrière : création du coach (nom, âge, schéma, répartition de points) */
 const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{}};
-const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Multiple (Hybrid)"];
+const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Zone Blitz (LeBeau)","Multiple (Hybrid)"];
 function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
 const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
 const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];

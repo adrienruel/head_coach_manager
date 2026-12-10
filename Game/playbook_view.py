@@ -15,6 +15,24 @@ CATEGORIES = CPT.GRAND_TYPES                       # grands types : courses, opt
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
+    "rub_pick": "Two receivers cross near the line: against man the defender is blocked by his teammate. The great anti-man weapon of the Erhardt-Perkins.",
+    "rb_delay": "The back stays in to block then slips into the flat once the linebackers have gone after the QB: beats Cover 3 and the blitz.",
+    "te_whip": "The TE reads his defender and picks his route under the zone or against man: the same play, two reads depending on the defense.",
+    "inside_veer_left": "The QB reads the edge defender: if he stays, handoff to the back in the hole; if he dives, the QB keeps. The base of the veer, hard to learn.",
+    "inside_veer_right": "The QB reads the edge defender: if he stays, handoff to the back in the hole; if he dives, the QB keeps. The base of the veer, hard to learn.",
+    "midline_left": "The QB reads the middle defensive tackle: hands off or keeps right up the middle. Beats fronts that play wide.",
+    "midline_right": "The QB reads the middle defensive tackle: hands off or keeps right up the middle. Beats fronts that play wide.",
+    "load_option_left": "The option to the outside with a lead blocker: the QB reads the edge, pitches or keeps. Beats nickel and dime, fears OLBs who hold the edge.",
+    "load_option_right": "The option to the outside with a lead blocker: the QB reads the edge, pitches or keeps. Beats nickel and dime, fears OLBs who hold the edge.",
+    "rpo_glance_left": "Inside zone with a glance: if the linebacker steps up, a quick slant behind him; otherwise handoff.",
+    "rpo_glance_right": "Inside zone with a glance: if the linebacker steps up, a quick slant behind him; otherwise handoff.",
+    "rpo_pop_left": "Inside zone with a pop pass: the TE pops up behind the linebackers who step up on the run.",
+    "rpo_pop_right": "Inside zone with a pop pass: the TE pops up behind the linebackers who step up on the run.",
+    "glance": "A quick slant behind the linebackers who step up: the pass half of the glance RPO.",
+    "pop_pass": "The TE fakes the block then pops up in the hole of the zone: beats Cover 3 and Cover 4 stepping up on the run.",
+    "dino": "A deep post and curl on the same side: the safety is forced to choose, the Air Coryell trademark against Cover 2 and Cover 1.",
+    "twin_post": "Two posts one behind the other down the middle: beats Cover 3 by pulling the middle safety, fears Cover 4.",
+    "sluggo": "Slant then go: the defender bites on the slant, the receiver runs past. Beats man and Cover 1.",
     "draw": "Fake pass then handoff: works against nickel / dime and the blitz.",
     "qb_sneak": "The QB dives: 1 to 3 yards, ideal for a 4th and 1.",
     "counter_left": "The guard pulls: good against the blitz and the 3-4.", "counter_right": "The guard pulls: good against the blitz and the 3-4.",
@@ -346,3 +364,28 @@ def scheme_preview(side, name):
                     "signature": list(scheme.get("signature", ())), "blitz": scheme.get("blitz"), "press": scheme.get("press"),
                     "personnel": [{"id": k, "weight": round(v, 1)} for k, v in sorted(scheme.get("personnel", {}).items(), key=lambda kv: -kv[1])]})
     return out
+
+
+def defense_view():
+    """Defensive playbook: for each defense, its list of fronts (alignments, shared between defenses) and, for each front, the possible tactics
+    (coverage + blitz). Same logic as the offense: formation on one side, play on the other."""
+    from FootballEngine import schemes as SCH
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    users = {}
+    for name, scheme in SCH.DEFENSE_SCHEMES.items():
+        for f in SCH.defense_fronts(scheme):
+            users.setdefault(f, []).append(name)
+    out = []
+    for name, scheme in SCH.DEFENSE_SCHEMES.items():
+        fronts = []
+        for f, w in sorted(SCH.defense_fronts(scheme).items(), key=lambda kv: -kv[1]):
+            d = DEF_FRONTS[f]
+            tac = SCH.front_tactics(name, f)
+            fronts.append({"id": f, "name": d.name, "personnel": list(d.personnel), "weight": round(w, 2), "run": d.run, "rush": d.rush, "note": d.note,
+                           "shared_with": [n for n in users[f] if n != name],
+                           "coverages": [{"id": c, "name": COVERAGES[c].name, "weight": v} for c, v in tac["coverage"].items() if c in COVERAGES][:5],
+                           "blitzes": [{"id": b, "name": BLITZES[b].name, "weight": v} for b, v in tac["blitz"].items() if b in BLITZES][:5]})
+        out.append({"scheme": name, "signature": list(scheme.get("signature", ())), "blitz_rate": scheme.get("blitz", 1.0), "fronts": fronts})
+    return {"schemes": out, "fronts": {f: {"name": d.name, "personnel": list(d.personnel), "run": d.run, "rush": d.rush, "note": d.note, "schemes": users.get(f, [])}
+                                       for f, d in DEF_FRONTS.items()},
+            "blitzes": {b: {"name": x.name, "extra_rushers": x.extra_rushers, "coverage_penalty": x.coverage_penalty, "pool": list(x.pool)} for b, x in BLITZES.items()}}
