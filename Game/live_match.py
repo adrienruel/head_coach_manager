@@ -222,6 +222,61 @@ class LiveMatch:
                                       "score": e.score_after if e.points else None, "touchdown": e.touchdown, "turnover": e.turnover}
         return self._texts[e.play_id]
 
+    def box_score(self, events):
+        """Statistiques du match en cours : par équipe (yards, 1ers essais, 3e essai...) et par joueur (passes, courses, réceptions, défense, bottes)."""
+        light = [{"situation": {"offense": e.situation.offense, "down": e.situation.down}, "type": e.type, "yards": e.yards, "first_down": e.first_down,
+                  "turnover": e.turnover, "flags": e.flags, "result": e.result, "touchdown": e.touchdown} for e in events]
+        g = self.game
+        teams = {t: recap.team_stats(light, t) for t in (g.home.name, g.away.name)}
+        rows = {t: {k: {} for k in ("passing", "rushing", "receiving", "defense", "kicking")} for t in teams}
+
+        def row(team, cat, p, **init):
+            d = rows[team][cat].setdefault(p["id"], {"name": p["name"], "pos": p["position"], **{k: 0 for k in init}})
+            return d
+        for e in events:
+            off = e.situation.offense
+            de = g.other(off)
+            P = e.players
+            if e.type in ("pass", "sack") and "qb" in P:
+                q = row(off, "passing", P["qb"], att=0, cmp=0, yds=0, td=0, int=0, sacked=0)
+                if e.type == "sack":
+                    q["sacked"] += 1
+                    q["yds"] += e.yards
+                    if "defender" in P:
+                        row(de, "defense", P["defender"], tkl=0, sck=0, int=0)["sck"] += 1
+                elif e.result in ("complete", "incomplete", "interception"):
+                    q["att"] += 1
+                    if e.result == "complete":
+                        q["cmp"] += 1
+                        q["yds"] += e.yards
+                        q["td"] += e.touchdown
+                    elif e.result == "interception":
+                        q["int"] += 1
+                        if "defender" in P:
+                            row(de, "defense", P["defender"], tkl=0, sck=0, int=0)["int"] += 1
+                    if "target" in P:
+                        t = row(off, "receiving", P["target"], tgt=0, rec=0, yds=0, td=0)
+                        t["tgt"] += 1
+                        if e.result == "complete":
+                            t["rec"] += 1
+                            t["yds"] += e.yards
+                            t["td"] += e.touchdown
+            elif e.type == "run" and ("carrier" in P or "qb" in P):                     # scramble : le QB court
+                r = row(off, "rushing", P.get("carrier") or P["qb"], att=0, yds=0, td=0)
+                r["att"] += 1
+                r["yds"] += e.yards
+                r["td"] += e.touchdown
+            tk = P.get("tackler") or (P.get("defender") if e.type == "run" else None)
+            if tk and e.type in ("run", "pass", "sack"):
+                row(de, "defense", tk, tkl=0, sck=0, int=0)["tkl"] += 1
+            if e.type == "field_goal" and "kicker" in P:
+                k = row(off, "kicking", P["kicker"], fgm=0, fga=0)
+                k["fga"] += 1
+                k["fgm"] += e.result == "good"
+        key = {"passing": "yds", "rushing": "yds", "receiving": "yds", "defense": "tkl", "kicking": "fgm"}
+        players = {t: {c: sorted(d.values(), key=lambda r: -r[key[c]]) for c, d in cats.items() if d} for t, cats in rows.items()}
+        return {"teams": teams, "players": players}
+
     def hints(self):
         """Ce que l'adversaire a montré pendant ce match (tendances en cours) : aide à l'appel."""
         g, opp = self.game, self.game.other(self.user)
@@ -231,7 +286,7 @@ class LiveMatch:
         out = {}
         if total >= 4:
             out["defense"] = {"man_pct": round(100 * cov["man"] / total), "blitz_pct": round(100 * tend.blitz_rate(opp)[0]),
-                              "coverages": {c: cov[c] for c in COVERAGES if cov[c]}}
+                              "coverages": {c: round(100 * cov[c] / max(1, sum(cov[k] for k in COVERAGES))) for c in COVERAGES if cov[c]}}
         bucket = g.state().bucket()
         rate, n = tend.pass_rate(opp, bucket)
         if n >= 3:
@@ -258,7 +313,7 @@ class LiveMatch:
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
-                "hints": self.hints() if not self.finished else {}, "final": self.final,
+                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final,
                 "engine": self.engine, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options()}
 

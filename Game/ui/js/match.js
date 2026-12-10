@@ -113,7 +113,8 @@ function renderLive(){
       <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
     <p class="row" style="margin:6px 0 0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
       <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Disable pre-snap":"Activate pre-snap"}</button></p>`}</div>`;
-  const log=`<div class="card"><h3 style="margin-top:0">Game play</h3><div style="max-height:520px;overflow:auto">${l.events.map(e=>
+  const rt=LS.rtab||"log", rtabs=`<div class="pbtabs">${[["log","Game play"],["team","Team stats"],["players","Player stats"]].map(([k,t])=>`<button class="pbtab ${rt===k?"on":""}" onclick="LS.rtab='${k}';renderLive()">${t}</button>`).join("")}</div>`;
+  const log=rt==="team"?`<div class="card">${rtabs}${teamStatsTable(l)}</div>`:rt==="players"?`<div class="card">${rtabs}${playerStatsTables(l)}</div>`:`<div class="card">${rtabs}<div style="max-height:520px;overflow:auto">${l.events.map(e=>
     `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted" style="font-size:11px">${esc(e.headline)}</div>
      <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div></div>`).join("")}</div></div>`;
   const lp=l.last_play&&l.last_play.reads&&l.last_play.reads.length?`<p class="muted" style="font-size:12px">Last pass — QB reads: ${l.last_play.reads.map(r=>`${esc(r.name.split(" ").pop())} (${r.open>0?"+":""}${r.open})${r.thrown?" ✓":""}`).join(" → ")}</p>`:"";
@@ -129,8 +130,8 @@ function renderLive(){
     panel=decisionPanel(l)+lp;
   }else panel=`<div class="card muted">The game advances...</div>`;
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Trends seen during this game</h3>
-    ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
-    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% of passes on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
+    ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" "+v+"%").join(", ")}</p>`:""}
+    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% pass / ${100-l.hints.offense.pass_pct}% run on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, rec=!look&&l.pending&&(l.recent||[]).length>1?l.recent:null, shown=look||(rec?rec[0]:l.replay);
   const field=shown?r2dCard(look?"Pre-snap: the defense is set":rec?`Since your last call (${rec.length} plays)`:"Last play on the field",look?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
@@ -138,6 +139,21 @@ function renderLive(){
   if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
+}
+function teamStatsTable(l){
+  const b=l.box;if(!b)return "";const A=l.away,H=l.home,a=b.teams[A]||{},h=b.teams[H]||{};
+  const rows=[["Plays","plays"],["Total yards","yards"],["Passing yards (net)","pass_yards"],["Rushing yards","rush_yards"],["1st downs","first_downs"],["3rd down","third_down"],["Sacks taken","sacks_taken"],["Turnovers","turnovers"],["Penalties","penalties"],["Explosive plays","explosive"]];
+  return `<table class="scores"><tr><th class="num">${esc(A)}</th><th></th><th class="num">${esc(H)}</th></tr>${rows.map(([t,k])=>`<tr><td class="num">${a[k]??0}</td><td>${t}</td><td class="num">${h[k]??0}</td></tr>`).join("")}</table>`;
+}
+function playerStatsTables(l){
+  const b=l.box;if(!b)return "";
+  const cols={passing:[["Passing",["cmp/att","yds","td","int","sacked"]],r=>({"cmp/att":r.cmp+"/"+r.att,yds:r.yds,td:r.td,int:r.int,sacked:r.sacked})],
+    rushing:[["Rushing",["att","yds","td"]],r=>r],receiving:[["Receiving",["rec/tgt","yds","td"]],r=>({"rec/tgt":r.rec+"/"+r.tgt,yds:r.yds,td:r.td})],
+    defense:[["Defense",["tkl","sck","int"]],r=>r],kicking:[["Kicking",["fg"]],r=>({fg:r.fgm+"/"+r.fga})]};
+  return [l.user,l.opponent].map(t=>{const c=(b.players||{})[t]||{};
+    return `<h3 style="margin:10px 0 4px">${esc(t)}</h3>`+Object.keys(cols).filter(k=>(c[k]||[]).length).map(k=>{const [[title,hd],fn]=cols[k];
+      return `<table class="scores" style="margin-bottom:8px"><tr><th>${title}</th>${hd.map(x=>`<th class="num">${x}</th>`).join("")}</tr>${c[k].slice(0,6).map(r=>{const v=fn(r);
+        return `<tr><td>${esc(r.name.split(/\s+/).filter(Boolean).reverse().join(" "))} <span class="muted">${esc(r.pos)}</span></td>${hd.map(x=>`<td class="num">${v[x]}</td>`).join("")}</tr>`}).join("")}</table>`}).join("")}).join("");
 }
 /* lecture de l'alignement pré-snap : safeties profonds, joueurs dans la boîte, défenseurs collés aux receveurs */
 function lookReading(look){
