@@ -84,7 +84,8 @@ function liveCall(){
 const liveAuto=()=>liveSend({action:"auto"});
 function liveAutoRest(){if(confirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"})}
 async function liveFinish(){
-  try{const po=LIVE&&LIVE.playoff;await api("/api/live_close",{});LIVE=null;cache={};startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
+  try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason;await api("/api/live_close",{});LIVE=null;cache={};
+    if(pre)startJob("/api/preseason_advance",{});else startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
 }
 async function liveAbandon(){
   if(!confirm("Quit: the AI staff finishes the game in your place. Continue?"))return;
@@ -122,8 +123,8 @@ function renderLive(){
     const f=l.final, t=f?f.teams:null;
     panel=`<div class="card"><h2>Game over: ${esc(me)} ${l.score[me]} - ${l.score[opp]} ${esc(opp)}</h2>
       ${t?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(opp)}</th></tr>${[["Yards","yards"],["Passing Yards","pass_yards"],["Rushing yards","rush_yards"],["1st downs","first_downs"],["3rd down","third_down"],["Fumbles lost","turnovers"]].map(([lab,k])=>`<tr><td class="num">${t[me][k]}</td><td class="muted" style="text-align:center">${lab}</td><td class="num">${t[opp][k]}</td></tr>`).join("")}</table>`:""}
-      <p class="row"><button class="btn primary" onclick="liveFinish()">${l.playoff?"Finish round →":"End week →"}</button></p>
-      <p class="muted" style="font-size:12px">The other games of the week (or round) are simulated, then the results are recorded.</p></div>`;
+      <p class="row"><button class="btn primary" onclick="liveFinish()">${l.playoff?"Finish round →":l.preseason?"End preseason game →":"End week →"}</button></p>
+      <p class="muted" style="font-size:12px">${l.preseason?"The other preseason games of the round are simulated (injuries and playbook learning included), then the results are recorded.":"The other games of the week (or round) are simulated, then the results are recorded."}</p></div>`;
   }else if(l.pending){
     panel=decisionPanel(l)+lp;
   }else panel=`<div class="card muted">The game advances...</div>`;

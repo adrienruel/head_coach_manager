@@ -81,6 +81,7 @@ class LiveController:
 class LiveMatch:
     def __init__(self, save, game_row):
         self.year, self.week = save["year"], game_row["week"]
+        self.preseason = int(game_row.get("preseason") or 0)             # 1 à 3 : match de présaison (rotation des titulaires, hors classement)
         self.game_id = game_row["game_id"]
         self.user = save["team"]
         home, away = roster.load_team(game_row["home"]), roster.load_team(game_row["away"])
@@ -104,7 +105,7 @@ class LiveMatch:
         self.playoff = bool(game_row.get("playoff"))
         self.engine = save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
         self.game = Game(home, away, playoff=self.playoff, controllers={self.user: LiveController(self)}, plans=plans,
-                         history=season_tendencies.load(self.year), engine=self.engine)
+                         history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason)
         self.kits = view2d.kit_colors(home.name, away.name)
         self._replay_cache = (None, None)
         self.thread = threading.Thread(target=self._run, daemon=True)
@@ -247,7 +248,7 @@ class LiveMatch:
         events = list(g.events)
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
-                "away": g.away.name, "week": self.week, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
+                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
                 "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
@@ -290,12 +291,16 @@ def options():
 # ---------------------------------------------------------------- API
 def start(save):
     global CURRENT
-    if save.get("phase") != "season":
+    if save.get("phase") not in ("season", "preseason"):
         raise ValueError("No game to play.")
     from Game import oc_career
     if not modes.controls_coach(save) and not (modes.mode_of(save) == "career" and oc_career.can_play_live(save)):
         raise ValueError("GM Mode: the AI coach directs your games.")
-    game = gameweek.upcoming_game(save)
+    if save.get("phase") == "preseason":
+        from Game import preseason
+        game = preseason.upcoming_game(save)
+    else:
+        game = gameweek.upcoming_game(save)
     if not game:
         raise ValueError("No game to play: bye week, or your team is not / no longer in the playoffs.")
     if CURRENT is not None and CURRENT.game_id == game["game_id"]:
@@ -305,6 +310,7 @@ def start(save):
     import os
     if os.path.exists(f"Games/{save['year']}/GameLogs/{game['game_id']}_live.flag"):
         raise ValueError("This game has already been played live.")
+    os.makedirs(f"Games/{save['year']}/GameLogs", exist_ok=True)            # preseason: the folder does not exist yet
     from Game import season
     season._write_game_roster()                       # les blessés ne jouent pas
     roster.clear_cache()

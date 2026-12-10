@@ -13,9 +13,26 @@ async function vPreseason(){
   const log=p.log.length?p.log.slice().reverse().map(l=>`<div><b>${esc(l.step)}</b>${l.game?` — ${esc(l.game.away)} ${l.game.away_score}, ${esc(l.game.home)} ${l.game.home_score}`:""}${(l.injuries||[]).length?` — <span class="bad">injured: ${l.injuries.map(i=>esc(i.name)+" ("+i.weeks+" wk)").join(", ")}</span>`:""} : ${l.changes.length?l.changes.map(c=>`${esc(c.name)} (${esc(c.position)}) Tier ${c.from}→${c.to}`).join(", "):'<span class="muted">no tier change</span>'}</div>`).join(""):'<p class="muted">No plays made.</p>';
   $("#main").innerHTML=`<div class="card"><h2>Preseason ${S.year}</h2><div class="row" style="gap:6px">${steps}</div>
     <p class="muted">The three preseason games are really played, league-wide (injuries included): starters play only part of each game (1, 2 then 1 quarter), then the backups and rookies get snaps. Playing time makes players learn the playbook and your coaches learn who your rookies are. Keep a close eye on the players you are interested in (including undrafted free agents) so they can pass the knowledge tiers before you cut them.</p>
-    <p class="row"><b>Scouting budget: ${left}/${p.budget} pts</b> <button class="btn primary" onclick="nextStep()">${p.finished?"Start season":(p.step>=1?"Play preseason game "+p.step:"Start training camp")}</button></p></div>
-    ${games}<div class="card"><h2>Players to Discover</h2>${rows?`<table class="scores"><tr><th>Pos</th><th>Player</th><th class="num">Age</th><th>Knowledge</th><th class="num">Grade</th><th class="num">Obs.</th><th class="num" title="Average share of the team's snaps played in preseason games">Snaps</th><th></th></tr>${rows}</table>`:'<p class="muted">All your rookies are already fully known.</p>'}</div>
+    <p class="row"><b>Scouting budget: ${left}/${p.budget} pts</b> <button class="btn primary" onclick="nextStep()" ${p.finished&&p.cutdown&&!p.cutdown.ok?"disabled title=\"Cut your roster to 53 first\"":""}>${p.finished?"Start season":(p.step>=1?(p.live&&p.live.can&&!p.live.played?"Play preseason game "+p.step+" (live)":"Play preseason game "+p.step):"Start training camp")}</button>
+      ${p.live&&p.live.can&&!p.live.played&&!p.finished&&p.step>=1?`<button class="btn" onclick="preseasonAdvance()" title="The staff plays your game for you">Simulate it</button>`:""}
+      ${p.live&&p.live.game?`<span class="muted">${p.live.game.at_home?"vs":"at"} <b>${esc(p.live.game.opponent)}</b>${p.live.played?" · played live, results pending":""}</span>`:""}</p></div>
+    ${cutdownCard(p)}${games}<div class="card"><h2>Players to Discover</h2>${rows?`<table class="scores"><tr><th>Pos</th><th>Player</th><th class="num">Age</th><th>Knowledge</th><th class="num">Grade</th><th class="num">Obs.</th><th class="num" title="Average share of the team's snaps played in preseason games">Snaps</th><th></th></tr>${rows}</table>`:'<p class="muted">All your rookies are already fully known.</p>'}</div>
     <div class="card"><h2>Journal</h2>${log}</div>`;
+}
+/* dernier jour de la présaison : coupes à 53 (votre effectif + ce que les équipes IA ont coupé) */
+function cutdownCard(p){
+  const c=p.cutdown; if(!c)return "";
+  const adv=(c.advice||[]).slice(0,c.over>0?Math.max(c.over,5):5).map(a=>`<tr><td>${posTag(a.position)}</td><td>${esc(a.name)}</td><td class="num">${a.age}</td><td class="num">${num(a.grade,1)}</td><td class="muted">${a.reasons.map(esc).join(" · ")}</td>
+    <td class="num"><button class="btn" onclick="cut('${a.player_id}','${esc(a.name).replace(/'/g,"")}',${Math.round(a.dead_if_cut||0)}).then(vPreseason)">Cut</button></td></tr>`).join("");
+  const ai=c.ai&&c.ai.total?`<p class="muted" style="margin:8px 0 0">The other ${c.ai.teams} teams cut ${c.ai.total} players to reach 53. Best players cut: ${c.ai.notable.slice(0,8).map(x=>`${esc(x.name)} (${esc(x.position)}, ${num(x.grade,0)}, ${esc(x.team)})`).join(" · ")}. They are now free agents.</p>`:"";
+  return `<div class="card"><h2>Final cuts</h2>
+    <p>Roster: <b class="${c.over>0?"bad":"good"}">${c.size}</b> / ${c.limit}${c.over>0?` — cut <b>${c.over}</b> more player(s)`:""}</p>
+    ${c.issues.length?`<ul>${c.issues.map(i=>`<li class="bad">${esc(i)}</li>`).join("")}</ul>`:'<p class="good">Your roster is in order: you can start the season.</p>'}
+    <div class="row" style="gap:6px"><button class="btn" onclick="go('roster')">Open roster</button>${c.gm_auto||c.issues.length?`<button class="btn" onclick="preseasonAutoCut()" title="The staff completes missing positions, cuts the lowest-rated players and fixes the cap">Let the staff fix it</button>`:""}</div>
+    ${adv?`<table class="scores" style="margin-top:8px"><tr><th>Pos</th><th>Player</th><th class="num">Age</th><th class="num">Grade</th><th>Staff's advice</th><th></th></tr>${adv}</table>`:""}${ai}</div>`;
+}
+async function preseasonAutoCut(){
+  try{await api("/api/auto_fix_roster",{});toast("Roster fixed by your staff");await vPreseason()}catch(e){toast(e.message,true)}
 }
 async function preseasonObserve(id){
   try{const r=await api("/api/preseason_observe",{player_id:id});toast(r.tier_after>r.tier_before?"New tier reached!":"Observation recorded");await vPreseason()}catch(e){toast(e.message,true)}

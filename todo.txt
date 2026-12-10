@@ -130,4 +130,6 @@ FAIT — Traduction en anglais (UI, textes du moteur, tests) : appliquée par tr
 FAIT — Onglet "System previews" (menu Playbook, accessible des la creation du coach) : culture foot de chaque systeme (Game/scheme_culture.py), philosophie, formations, jeux favoris avec schemas.
 
 FAIT — Pre-saison : 3 vrais matchs de ligue (moteur, blessures reelles, rotation titulaires/remplacants, apprentissage du playbook par les actions, connaissance des rookies selon le temps de jeu).
-  Reste : jouer SON match de presaison en direct ; coupes de l effectif (53) en fin de presaison ; blessures de presaison dans le journal de la saison.
+FAIT — Pre-saison, suite : votre match de presaison se joue en direct (bouton « Play preseason game n (live) » ou « Simulate it », meme rotation titulaires/remplacants) ;
+  coupes a 53 : les equipes IA coupent a la fin du match 3 (meilleurs joueurs coupes listes), carte « Final cuts » (conseil du staff, coupe, correction auto) et « Start season » bloque tant que l'effectif n'est pas en regle ;
+  blessures de presaison : dans l'historique du joueur (« preseason game n »), et celles qui durent encore ne guerissent plus au coup d'envoi de la saison.

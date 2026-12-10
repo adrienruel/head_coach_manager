@@ -114,5 +114,72 @@ class PreseasonGames(unittest.TestCase):
         self.assertTrue(v["next_is_game"])
 
 
+class PreseasonLiveAndCuts(unittest.TestCase):
+    def setUp(self):
+        import pandas as pd
+        p = mock.patch("Game.core.teams_info", return_value=pd.DataFrame({"Team": [f"T{i}" for i in range(32)]}))
+        p.start(); self.addCleanup(p.stop)
+
+    def _save(self, step=1, team="T5"):
+        s = _save()
+        s["team"] = team
+        s["preseason"] = {"year": 2026, "step": step, "spent": 0, "observed": {}, "log": [], "games": [], "played": {}}
+        return s
+
+    def test_your_game_has_the_id_the_round_will_use(self):
+        s = self._save(step=2)
+        g = P.upcoming_game(s)
+        self.assertEqual(g["preseason"], 2)
+        pairs = P._pairings(s, 2)
+        i = next(k for k, (h, a) in enumerate(pairs) if "T5" in (h, a))
+        self.assertEqual(g["game_id"], f"PS2026-2-{i + 1}")                        # same id as play_round: the live game will be recognised
+        self.assertEqual({g["home"], g["away"]} - {"T5"}, {g["opponent"]})
+
+    def test_no_live_game_at_camp_or_after_the_third_game(self):
+        self.assertIsNone(P.upcoming_game(self._save(step=0)))
+        self.assertIsNone(P.upcoming_game(self._save(step=4)))
+        self.assertIsNone(P.upcoming_game(dict(self._save(), phase="season")))
+
+    def test_live_game_is_not_replayed_by_the_round(self):
+        s = self._save()
+        with mock.patch("os.path.exists", lambda path: str(path).endswith("_live.flag")):
+            self.assertTrue(P.live_played(s))
+        with mock.patch("os.path.exists", lambda path: False):
+            self.assertFalse(P.live_played(s))
+
+    def test_live_start_accepts_the_preseason(self):
+        from Game import live_match
+        with mock.patch.object(live_match, "LiveMatch") as lm, mock.patch("Game.season._write_game_roster"), mock.patch.object(live_match.roster, "clear_cache"), \
+             mock.patch("os.path.exists", lambda path: False), mock.patch.object(live_match.modes, "controls_coach", lambda save: True):
+            lm.return_value.pending, lm.return_value.finished = {"id": 1}, False
+            lm.return_value.game_id = "x"
+            live_match.CURRENT = None
+            try:
+                live_match.start(self._save())
+                self.assertEqual(lm.call_args[0][1]["preseason"], 1)               # the engine plays it with the preseason rotation
+            finally:
+                live_match.CURRENT = None
+
+    def test_injuries_of_the_preseason_carry_into_the_season(self):
+        import pandas as pd
+
+        from Game import season
+        s = self._save()
+        s["injuries"] = [{"player_id": "a", "week": 0, "year": 2026, "preseason": 2, "weeks": 5}, {"player_id": "b", "week": 3, "year": 2026, "weeks": 4},
+                         {"player_id": "c", "week": 0, "year": 2025, "preseason": 1, "weeks": 9}]
+        status = pd.DataFrame({"player_id": ["a", "b", "c", "d"], "injured_weeks": [3, 2, 4, 0]})
+        self.assertEqual(season.preseason_carryover(s, status), {"a": 3})        # only a preseason injury of this year, still running
+
+    def test_ai_cutdown_is_recorded_when_the_last_game_ends(self):
+        s = self._save(step=3)
+        report = [{"team": "T1", "cut": [{"player_id": "p", "name": "Q", "position": "WR", "age": 24, "grade": 60.0}, {"player_id": "q", "name": "R", "position": "WR", "age": 28, "grade": 70.0}]}]
+        with mock.patch("Game.season.ai_cutdown", return_value=report):
+            P._ai_cuts(s)
+        cuts = s["preseason"]["cuts"]
+        self.assertEqual((cuts["total"], cuts["teams"]), (2, 1))
+        self.assertEqual(cuts["notable"][0]["name"], "R")                        # best players cut first
+        self.assertEqual(cuts["notable"][0]["team"], "T1")
+
+
 if __name__ == "__main__":
     unittest.main()

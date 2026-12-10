@@ -200,7 +200,9 @@ async function nextStep(){
     if(ph==="resign")return finishResign();
     if(ph==="free_agency")return calNext();
     if(ph==="draft"){const d=await api("/api/draft");if(d.finished)return finishDraft();go("draft");return toast("The draft is underway: choose, or simulate the rest from the Draft screen.")}
-    if(ph==="preseason"){const p=await api("/api/preseason");if(p.finished)return startSeason();return preseasonAdvance()}
+    if(ph==="preseason"){const p=await api("/api/preseason");if(p.finished)return startSeason();
+      if(p.live&&p.live.can&&!p.live.played){tab="preseason";renderNav();return startLive()}      // votre match de présaison se joue en direct
+      return preseasonAdvance()}
     if(ph==="season"){const wd=await api("/api/week_days");
       if(!wd.bye&&wd.game){
         if(wd.day!=="sun"){await api("/api/week_advance",{});tab="season";renderNav();await vSeason();return updateNextSub()}

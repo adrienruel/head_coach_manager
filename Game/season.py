@@ -88,6 +88,31 @@ def auto_fix_roster(save):
             break
 
 
+def ai_cutdown(save, progress=None):
+    """Les équipes IA complètent leur effectif puis coupent jusqu'à 53 (les jeunes coupés vont à l'équipe d'entraînement).
+    Retourne, par équipe, les joueurs coupés : [{team, cut: [{player_id, name, position, age, grade}]}] (idempotent : un second passage ne coupe plus personne)."""
+    import Rosters.rosters_functions as rf
+    rf.create_full_table()
+    teams = teams_info()["Team"].tolist()
+    ratings = pd.read_csv("Players/all_players_ratings.csv").drop_duplicates("player_id").set_index("player_id")
+    report = []
+    for i, t in enumerate(teams):
+        if t == save["team"]:
+            continue
+        if progress:
+            progress(f"AI Roster: {t} ({i + 1}/{len(teams)})")
+        rf.fill_roster(t)
+        before = set(pd.read_csv("Rosters/roster_table.csv").query("team == @i")["player"])
+        rf.roster_cuts(ROSTER_LIMIT, t)
+        after = set(pd.read_csv("Rosters/roster_table.csv").query("team == @i")["player"])
+        _ai_practice_squad(i, before)
+        cut = [p for p in before - after if p in ratings.index]
+        if cut:
+            report.append({"team": t, "cut": [{"player_id": p, "name": ratings.loc[p, "name"], "position": ratings.loc[p, "position"], "age": int(ratings.loc[p, "age"]),
+                                                "grade": float(ratings.loc[p, "grade"])} for p in sorted(cut, key=lambda p: -float(ratings.loc[p, "grade"]))]})
+    return report
+
+
 def _prepare_season(save, progress):
     """Effectifs IA complétés/réduits, calendrier généré, fichier de résultats vide."""
     import Games.generate_schedule as generate_schedule
@@ -98,16 +123,8 @@ def _prepare_season(save, progress):
         udfa.finish(save)
     purge_orphan_contracts()                                   # contrats de joueurs disparus : ne comptent plus dans la masse salariale
     progress("AI teams complete their roster...")
-    rf.create_full_table()
     teams = teams_info()["Team"].tolist()
-    for i, t in enumerate(teams):
-        if t == save["team"]:
-            continue
-        progress(f"AI Roster: {t} ({i + 1}/{len(teams)})")
-        rf.fill_roster(t)
-        before = set(pd.read_csv("Rosters/roster_table.csv").query("team == @i")["player"])
-        rf.roster_cuts(ROSTER_LIMIT, t)
-        _ai_practice_squad(i, before)
+    ai_cutdown(save, progress)
     progress("Salary cap compliance...")
     for ti, t in enumerate(teams):
         if t != save["team"]:
@@ -159,12 +176,21 @@ def _roster_players(save):
     return df
 
 
+def preseason_carryover(save, status):
+    """{joueur: semaines restantes} des blessures de présaison encore en cours (elles ne guérissent pas au coup d'envoi de la saison)."""
+    hurt = {i["player_id"] for i in (save.get("injuries") or []) if i.get("preseason") and i.get("year", save.get("year")) == save.get("year")}
+    return {p: int(w) for p, w in status.set_index("player_id")["injured_weeks"].fillna(0).items() if w > 0 and p in hurt}
+
+
 def _init_season_status(save):
     """Début de saison : forme regroupée vers la moyenne, blessés guéris, tirage des refus de prolonger."""
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     players = _roster_players(save)
     status = PS.ensure(load_status(), ratings, list(players["player_id"]))
+    carried = preseason_carryover(save, status)
     status = PS.new_season(status)
+    for p, w in carried.items():                          # une blessure de présaison qui dure encore ne guérit pas par magie au coup d'envoi
+        status.loc[status["player_id"] == p, "injured_weeks"] = w
     from Game import conduct
     conduct.new_season()                                  # suspensions purgées
     pos_rank = players.groupby("position")["grade"].rank(ascending=False, pct=True)

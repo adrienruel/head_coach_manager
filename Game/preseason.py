@@ -91,7 +91,36 @@ def view(save):
             "step": done, "finished": done >= len(STEPS), "budget": budget(save), "spent": int(st["spent"]), "cost": OBSERVE_COST, "max_observations": MAX_OBSERVATIONS,
             "can_scout": modes.controls_gm(save), "players": candidates(save), "log": st["log"][-30:],
             "games": [g for g in st["games"] if save.get("team") in (g["home"], g["away"])], "league_games": st["games"][-16:] if st["games"] else [],
-            "next_is_game": done >= 1 and done < len(STEPS), "rotation": {"1": 1, "2": 2, "3": 1}}
+            "next_is_game": done >= 1 and done < len(STEPS), "rotation": {"1": 1, "2": 2, "3": 1},
+            "live": _live_info(save, done), "cutdown": cutdown_view(save) if done >= len(STEPS) else None}
+
+
+def _live_info(save, done):
+    """Peut-on jouer en direct le prochain match de présaison ? (mode Coach, ou Carrière avec les pouvoirs en match)"""
+    from Game import oc_career
+    g = upcoming_game(save) if 1 <= done < len(STEPS) else None
+    can = bool(g) and (modes.controls_coach(save) or (modes.mode_of(save) == "career" and oc_career.can_play_live(save)))
+    return {"can": can, "game": g, "played": live_played(save) if g else False}
+
+
+def cutdown_view(save):
+    """Dernier jour de la présaison : coupes à 53. Votre effectif (taille, problèmes, conseil du staff) et ce que les équipes IA ont coupé."""
+    from Game import cut_advice, season as S
+    st = _state(save)
+    info = S.roster_issues(save)
+    ai = st.get("cuts") or {}
+    return {"size": info["size"], "limit": S.ROSTER_LIMIT, "over": max(0, info["size"] - S.ROSTER_LIMIT), "issues": info["issues"], "ok": not info["issues"],
+            "advice": cut_advice.advice(save)["suggestions"][:12] if modes.controls_gm(save) else [], "gm_auto": not modes.controls_gm(save),
+            "ai": ai}
+
+
+def _ai_cuts(save):
+    """Fin de présaison : les équipes IA ramènent leur effectif à 53. Les coupes notables (meilleures notes) sont gardées pour le journal."""
+    from Game import season as S
+    report = S.ai_cutdown(save)
+    flat = [dict(c, team=r["team"]) for r in report for c in r["cut"]]
+    flat.sort(key=lambda c: -c["grade"])
+    _state(save)["cuts"] = {"total": len(flat), "teams": len(report), "notable": flat[:12]}
 
 
 def observe(save, player_id):
@@ -132,6 +161,28 @@ def _pairings(save, n):
         if not any(frozenset(p) in met for p in pairs):
             break
     return pairs
+
+
+def upcoming_game(save):
+    """Votre match de présaison à venir (tour 1 à 3), sous la forme d'un match de saison (pour le jouer en direct), ou None (camp, présaison finie, équipe sans tour)."""
+    if save.get("phase") != "preseason" or not save.get("team"):
+        return None
+    n = int(_state(save)["step"])
+    if n < 1 or n > 3:
+        return None
+    year = save["year"]
+    for i, (h, a) in enumerate(_pairings(save, n)):
+        if save["team"] in (h, a):
+            return {"game_id": f"PS{year}-{n}-{i + 1}", "week": f"Preseason {n}", "home": h, "away": a, "opponent": a if h == save["team"] else h,
+                    "at_home": h == save["team"], "preseason": n}
+    return None
+
+
+def live_played(save):
+    """Votre match de présaison à venir a-t-il déjà été joué en direct (il ne sera pas rejoué par la simulation du tour) ?"""
+    import os
+    g = upcoming_game(save)
+    return bool(g) and os.path.exists(f"Games/{save['year']}/GameLogs/{g['game_id']}_live.flag")
 
 
 def play_round(save, n, progress=None):
@@ -189,7 +240,7 @@ def _after_games(save, n, rows, game_ids):
     team_of = names["team_name"].to_dict()
     mine = []
     for i in injuries:
-        save.setdefault("injuries", []).append({"week": 0, "preseason": n, **i})
+        save.setdefault("injuries", []).append({"week": 0, "year": year, "preseason": n, **i})
         if team_of.get(i["player_id"]) == save.get("team") and i["player_id"] in names.index:
             mine.append({"player_id": i["player_id"], "name": names.loc[i["player_id"], "name"], "position": names.loc[i["player_id"], "position"], "weeks": int(i["weeks"])})
     for m in mine:
@@ -240,6 +291,8 @@ def advance(save, silent=False, progress=None):
         if t1 > t0:
             changes.append({"player_id": pid, "name": ratings.loc[pid, "name"], "position": ratings.loc[pid, "position"], "from": t0, "to": t1,
                             "mine": (after[pid]["mine"] if pid in after else True)})
+    if st["step"] >= len(STEPS) and play_games(save) and save.get("team"):
+        _ai_cuts(save)
     label = STEPS[st["step"] - 1][1]
     if not silent:
         st["log"].append({"step": label, "changes": changes, "game": my_game(save, upcoming), "injuries": (report or {}).get("injuries", [])})
