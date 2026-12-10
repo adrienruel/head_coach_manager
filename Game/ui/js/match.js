@@ -157,7 +157,10 @@ function decisionPanel(l){
   const p=l.pending, o=l.options, ord=ordinal;
   const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
   if(p.kind==="offense"){
-    const all=[...o.run.map(x=>({...x,kind:"run"})),...o.pass.map(x=>({...x,kind:"pass"}))];
+    const fsel=LS.formation?o.formations.find(f=>f.id===LS.formation):null, bk=cache.playbook;
+    const inForm=id=>{if(!fsel||!bk)return true;const d=bk.plays.find(x=>x.id===id);return !d||(d.formations||[]).includes(fsel.set)&&((d.formation_snaps||{})[fsel.set]||[]).includes(fsel.snap)};
+    const all=[...o.run.map(x=>({...x,kind:"run"})),...o.pass.map(x=>({...x,kind:"pass"}))].filter(x=>inForm(x.id));
+    if(LS.play&&!all.some(x=>x.id===LS.play))LS.play=null;
     const cats=(o.categories||[]).map(c=>({...c,n:all.filter(x=>x.category===c.id).length})).filter(c=>c.n);
     const q=(LS.q||"").trim().toLowerCase();
     if(!cats.some(c=>c.id===LS.cat))LS.cat=(cats.find(c=>c.id==="run")||cats[0]||{}).id;
