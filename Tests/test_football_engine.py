@@ -113,7 +113,7 @@ class Resolution(unittest.TestCase):
 class FullGame(unittest.TestCase):
     def test_game_is_consistent_and_serialisable(self):
         res = simulate_game(team("Patriots"), team("Chiefs"), seed=11)
-        self.assertEqual(res.score["Patriots"], sum(e.points for e in res.events if e.situation.offense == "Patriots" and e.type != "kickoff")
+        self.assertEqual(res.score["Patriots"], sum(e.points for e in res.events if e.situation.offense == "Patriots" and e.type != "kickoff" and "safety" not in e.flags)
                          + sum(2 for e in res.events if e.type == "safety") * 0 + self._safeties(res, "Patriots", "Chiefs"))
         json.dumps([e.to_dict() for e in res.events])
         self.assertTrue(all(e.next_situation is not None for e in res.events))

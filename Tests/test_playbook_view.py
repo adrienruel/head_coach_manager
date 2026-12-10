@@ -86,3 +86,50 @@ class PlaybookArchitecture(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FormationsAreAlignments(unittest.TestCase):
+    """Une formation est un alignement (I-formation, Strong I, Twins...) ; sous le centre / shotgun / pistol est le snap."""
+
+    def test_every_engine_key_has_a_formation_and_a_snap(self):
+        from FootballEngine.playbook import FORMATIONS, SNAPS
+        for k, f in FORMATIONS.items():
+            self.assertIn(f["snap"], SNAPS, k)
+            self.assertTrue(f["set"] and f["set_label"], k)
+
+    def test_the_view_lists_alignments_not_snaps(self):
+        sets = {f["id"]: f for f in pv.formations()}
+        for snap in ("under_center", "shotgun", "pistol"):
+            self.assertNotIn(snap, sets)
+        for sid in ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "twins", "trips", "bunch", "empty", "ace"):
+            self.assertIn(sid, sets)
+        self.assertEqual(set(sets["singleback"]["snaps"]), {"under_center", "shotgun", "pistol"})
+
+    def test_under_center_with_two_backs_is_an_i_formation(self):
+        from FootballEngine.playbook import canonical_formation
+        self.assertEqual(canonical_formation("under_center", "21"), "i_form")
+        self.assertEqual(canonical_formation("under_center", "11"), "under_center")
+        self.assertEqual(canonical_formation("shotgun", "21"), "shotgun")
+
+    def test_i_form_family_is_legal_and_has_plays(self):
+        from FootballEngine.playbook import OFF_PERSONNEL, formation_allowed
+        for f in ("i_form", "weak_i", "twins"):
+            self.assertTrue(any(formation_allowed(f, c, "run") for c in OFF_PERSONNEL), f)
+        self.assertFalse(formation_allowed("i_form", "11", "run"))        # un seul back : pas de I
+        data = pv.view({"team": sorted(__import__("FootballEngine.roster", fromlist=["x"]).coach_table())[0]})
+        by = {f["id"]: f for f in data["formations"]}
+        for sid in ("i_form", "weak_i", "twins"):
+            self.assertGreater(len(by[sid]["plays"]), 10, sid)
+
+    def test_games_never_report_a_two_back_under_center_as_singleback(self):
+        from FootballEngine import roster
+        from FootballEngine.game import simulate_game
+        res = simulate_game(roster.load_team("Chiefs"), roster.load_team("Eagles"), seed=3, engine="2d")
+        seen = set()
+        for e in res.events:
+            c = e.offense_call
+            if c.get("formation"):
+                seen.add(c["formation"])
+                if c["personnel"] in ("20", "21", "22"):
+                    self.assertNotEqual(c["formation"], "under_center", c)
+        self.assertTrue(seen)

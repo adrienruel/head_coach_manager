@@ -224,6 +224,161 @@ PLAY_STYLE.update({"speed_option_left": (("trick_plays", 0.5), ("tempo", 0.3)), 
                    **{f"rpo_{k}_{s}": (("tempo", 0.5), ("trick_plays", 0.2)) for k in ("bubble", "slant", "stick") for s in ("left", "right")}})
 
 
+# West Coast (décembre 2026) : formations, style, poids par système
+PLAY_FORMATIONS.update({
+    "texas": {"split_back": 3, "under_center": 2.5, "offset_i": 2, "shotgun": 2, "pistol": 1.5, "ace": 1.5, "trey": 1},
+    "y_option": {"shotgun": 2.5, "trey": 2.5, "ace": 2, "under_center": 2, "trips": 1.5, "doubles": 1.5, "split_back": 1},
+    "hi_lo": {"shotgun": 2.5, "doubles": 2, "trey": 2, "trips": 2, "under_center": 1.5, "split_back": 1.5, "pistol": 1.5},
+    "sprint_out": {"under_center": 3, "split_back": 2.5, "ace": 2, "pistol": 2, "wing": 1.5, "trey": 1, "shotgun": 1},
+    "waggle": {"under_center": 3, "ace": 2.5, "split_back": 2, "wing": 2, "offset_i": 1.5, "pistol": 1, "heavy": 1},
+    "sail": {"shotgun": 2.5, "trey": 2, "doubles": 2, "under_center": 2, "trips": 1.5, "split_back": 1.5, "ace": 1},
+    "bang8": {"under_center": 2.5, "shotgun": 2.5, "split_back": 2, "trey": 1.5, "ace": 1.5, "pistol": 1.5, "trips": 1},
+    "pa_texas": {"under_center": 3, "split_back": 2.5, "offset_i": 2, "ace": 2, "pistol": 1.5, "wing": 1.5, "shotgun": 1},
+    "zone_slice_left": {"under_center": 3, "pistol": 2.5, "split_back": 2, "ace": 2, "wing": 1.5, "shotgun": 1.5, "trey": 1, "offset_i": 1},
+    "lead_stretch_left": {"offset_i": 3, "split_back": 2.5, "wing": 2.5, "under_center": 2, "pistol": 1.5, "ace": 1.5, "trey": 1},
+})
+for _base in ("zone_slice", "lead_stretch"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"texas": ("21", "split_back"), "y_option": ("11", "trey"), "hi_lo": ("11", "shotgun"), "sprint_out": ("12", "ace"), "waggle": ("12", "ace"),
+                  "sail": ("11", "trey"), "bang8": ("11", "under_center"), "pa_texas": ("21", "offset_i"),
+                  "zone_slice_left": ("12", "under_center"), "zone_slice_right": ("12", "under_center"),
+                  "lead_stretch_left": ("21", "offset_i"), "lead_stretch_right": ("21", "offset_i")})
+PLAY_STYLE.update({"texas": (("tempo", 0.2),), "y_option": (("tempo", 0.2),), "hi_lo": (("tempo", 0.3),), "sprint_out": (("trick_plays", 0.2), ("run_pass", -0.1)),
+                   "waggle": (("trick_plays", 0.4), ("aggressiveness", 0.3)), "sail": (("aggressiveness", 0.3),), "bang8": (("aggressiveness", 0.4),),
+                   "pa_texas": (("trick_plays", 0.3),),
+                   **{f"{k}_{s}": (("run_pass", 0.2), ("tempo", 0.2)) for k in ("zone_slice", "lead_stretch") for s in ("left", "right")}})
+_WC_WEIGHTS = {
+    "West Coast": {"texas": 2.4, "y_option": 1.8, "hi_lo": 2.2, "sprint_out": 1.6, "waggle": 2.0, "sail": 1.4, "bang8": 1.3, "pa_texas": 1.8},
+    "Erhardt-Perkins": {"texas": 1.2, "y_option": 1.4, "hi_lo": 1.3, "sail": 1.0},
+    "Wide Zone (Shanahan)": {"waggle": 2.4, "sprint_out": 1.6, "pa_texas": 1.6, "bang8": 1.4},
+    "Air Coryell": {"sail": 1.4, "bang8": 1.6, "y_option": 1.0},
+    "Air Raid / Spread": {"hi_lo": 1.2, "sail": 1.1},
+    "Power Run": {"pa_texas": 1.0, "waggle": 1.0},
+    "Option / RPO": {"sprint_out": 1.2, "waggle": 1.0},
+}
+for _name, _extra in _WC_WEIGHTS.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+_WC_RUNS = {"West Coast": {"zone_slice_left": 1.8, "zone_slice_right": 1.8, "lead_stretch_left": 1.6, "lead_stretch_right": 1.6},
+            "Wide Zone (Shanahan)": {"zone_slice_left": 2.0, "zone_slice_right": 2.0, "lead_stretch_left": 1.8, "lead_stretch_right": 1.8},
+            "Erhardt-Perkins": {"zone_slice_left": 0.9, "zone_slice_right": 0.9},
+            "Power Run": {"lead_stretch_left": 1.0, "lead_stretch_right": 1.0, "zone_slice_left": 0.8, "zone_slice_right": 0.8}}
+for _name, _extra in _WC_RUNS.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+OFFENSE_SCHEMES["West Coast"]["signature"] = ["slant", "hitch", "texas", "hi_lo", "screen"]
+
+
+# nouvelles formations : I-formation (singleback à deux backs sous le centre), Weak I (inverse du Strong I), Twins (proche du Trey)
+for _t in PLAY_FORMATIONS.values():
+    if "under_center" in _t and "i_form" not in _t:
+        _t["i_form"] = round(_t["under_center"] * 0.9, 2)
+    if "offset_i" in _t and "weak_i" not in _t:
+        _t["weak_i"] = round(_t["offset_i"] * 0.6, 2)
+    if "trey" in _t and "twins" not in _t:
+        _t["twins"] = round(_t["trey"] * 0.8, 2)
+for _sch in OFFENSE_SCHEMES.values():
+    _f = _sch.get("formations")
+    if _f:
+        _f.setdefault("i_form", _f.get("under_center", 0.7))
+        _f.setdefault("weak_i", _f.get("offset_i", 0.7) * 0.8)
+        _f.setdefault("twins", _f.get("trey", 0.7))
+
+
+# Wide Zone / Shanahan (décembre 2026)
+PLAY_FORMATIONS.update({
+    "duo_left": {"i_form": 3, "under_center": 2.5, "offset_i": 2.5, "heavy": 2, "ace": 2, "wing": 1.5, "pistol": 1.5, "shotgun": 1, "split_back": 1.5},
+    "crack_toss_left": {"split_back": 2.5, "offset_i": 2.5, "under_center": 2, "i_form": 2, "wing": 2, "trey": 1.5, "twins": 1.5, "pistol": 1.5, "off_balanced": 1.5},
+    "pin_pull_left": {"under_center": 2.5, "i_form": 2.5, "offset_i": 2, "wing": 2, "ace": 2, "split_back": 1.5, "pistol": 1.5, "trey": 1, "off_balanced": 1.5},
+    "yankee": {"under_center": 3, "split_back": 2.5, "ace": 2, "i_form": 2, "pistol": 2, "twins": 1.5, "trey": 1.5, "shotgun": 1},
+    "deep_cross": {"shotgun": 2.5, "under_center": 2.5, "twins": 2, "trey": 2, "doubles": 1.5, "trips": 1.5, "pistol": 1.5, "split_back": 1.5},
+    "pa_wheel": {"under_center": 3, "ace": 2.5, "wing": 2, "split_back": 2, "offset_i": 2, "i_form": 2, "pistol": 1.5, "heavy": 1},
+    "all_curls": {"shotgun": 2.5, "doubles": 2, "trey": 2, "twins": 2, "trips": 2, "under_center": 1.5, "pistol": 1.5, "empty": 1, "bunch": 1},
+    "pa_drive": {"under_center": 3, "ace": 2, "split_back": 2, "i_form": 2, "pistol": 2, "trey": 1.5, "twins": 1.5, "wing": 1.5},
+})
+for _base in ("duo", "crack_toss", "pin_pull"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"duo_left": ("21", "i_form"), "duo_right": ("21", "i_form"), "crack_toss_left": ("21", "split_back"), "crack_toss_right": ("21", "split_back"),
+                  "pin_pull_left": ("12", "under_center"), "pin_pull_right": ("12", "under_center"), "yankee": ("11", "under_center"), "deep_cross": ("11", "shotgun"),
+                  "pa_wheel": ("12", "ace"), "all_curls": ("11", "shotgun"), "pa_drive": ("21", "split_back")})
+PLAY_STYLE.update({"yankee": (("aggressiveness", 0.4), ("trick_plays", 0.3)), "deep_cross": (("aggressiveness", 0.3),), "pa_wheel": (("trick_plays", 0.4),),
+                   "all_curls": (("tempo", 0.3),), "pa_drive": (("trick_plays", 0.3),),
+                   **{f"{k}_{s}": (("run_pass", 0.2), ("tempo", 0.2)) for k in ("duo", "crack_toss", "pin_pull") for s in ("left", "right")}})
+for _name, _extra in {"Wide Zone (Shanahan)": {"yankee": 2.6, "deep_cross": 2.0, "pa_wheel": 2.2, "pa_drive": 1.8, "all_curls": 1.0},
+                      "West Coast": {"yankee": 1.0, "deep_cross": 1.2, "all_curls": 1.4, "pa_drive": 1.0},
+                      "Power Run": {"pa_wheel": 1.2, "yankee": 0.8}, "Erhardt-Perkins": {"deep_cross": 1.2, "pa_drive": 1.0},
+                      "Air Coryell": {"yankee": 1.4, "deep_cross": 1.4}, "Air Raid / Spread": {"all_curls": 1.4, "deep_cross": 1.2},
+                      "Option / RPO": {"pa_drive": 1.0}}.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+for _name, _extra in {"Wide Zone (Shanahan)": {"crack_toss_left": 2.2, "crack_toss_right": 2.2, "pin_pull_left": 1.6, "pin_pull_right": 1.6, "duo_left": 1.4, "duo_right": 1.4},
+                      "Power Run": {"duo_left": 2.0, "duo_right": 2.0, "pin_pull_left": 1.4, "pin_pull_right": 1.4, "crack_toss_left": 0.8, "crack_toss_right": 0.8},
+                      "Erhardt-Perkins": {"duo_left": 1.2, "duo_right": 1.2}, "Option / RPO": {"crack_toss_left": 1.4, "crack_toss_right": 1.4}}.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+OFFENSE_SCHEMES["Wide Zone (Shanahan)"]["signature"] = ["outside_left", "outside_right", "pa_boot", "yankee", "crack_toss_left", "crack_toss_right"]
+
+
+# les jeux de base : chacun peut se jouer depuis plusieurs formations (alignements) et snaps ; les formations pour passes seulement (trips, bunch, empty) en sont exclues pour les courses
+_BASE_TABLES = {
+    "inside": {"i_form": 3, "under_center": 3, "offset_i": 2.5, "shotgun": 2, "pistol": 2.5, "split_back": 2, "heavy": 2, "ace": 2, "weak_i": 1.2, "wing": 1, "twins": 1, "doubles": 1, "trey": 1, "off_balanced": 1},
+    "outside": {"under_center": 3, "split_back": 2.5, "i_form": 2, "offset_i": 2, "pistol": 2, "shotgun": 1.5, "wing": 2, "ace": 1.5, "trey": 1.5, "twins": 1.5, "off_balanced": 1.5, "doubles": 1, "weak_i": 1},
+    "draw": {"shotgun": 3, "pistol": 2.5, "doubles": 2, "trey": 1.5, "twins": 1.5, "under_center": 1, "split_back": 0.8},
+    "counter": {"under_center": 2.5, "i_form": 2.5, "offset_i": 2, "pistol": 2, "shotgun": 2, "split_back": 2, "weak_i": 1.5, "ace": 1.5, "wing": 1.5, "off_balanced": 1.5, "heavy": 1, "trey": 1},
+    "qb_sneak": {"under_center": 3, "i_form": 2, "heavy": 2, "ace": 1.5, "pistol": 1, "shotgun": 0.5},
+    "short": {"shotgun": 3, "under_center": 2, "pistol": 2, "doubles": 2, "trey": 1.5, "twins": 1.5, "split_back": 1.5, "trips": 1.5, "i_form": 1, "ace": 1, "empty": 1},
+    "intermediate": {"shotgun": 3, "under_center": 2.5, "pistol": 2, "doubles": 2, "trey": 2, "twins": 2, "trips": 1.5, "split_back": 1.5, "ace": 1.5, "i_form": 1, "empty": 1, "bunch": 1},
+    "deep": {"shotgun": 3, "under_center": 2, "pistol": 2, "doubles": 2, "trey": 2, "trips": 2, "twins": 1.5, "empty": 1.5, "split_back": 1, "ace": 1, "i_form": 1},
+    "slant": {"shotgun": 3, "doubles": 2.5, "pistol": 2, "under_center": 2, "trey": 2, "twins": 2, "trips": 1.5, "split_back": 1, "empty": 1},
+    "mesh": {"shotgun": 3, "doubles": 2, "trips": 2, "bunch": 2, "trey": 1.5, "twins": 1.5, "pistol": 1.5, "under_center": 1.5, "empty": 1.5},
+    "curl": {"shotgun": 2.5, "under_center": 2.5, "pistol": 2, "doubles": 2, "twins": 2, "trey": 1.5, "split_back": 1.5, "trips": 1.5, "ace": 1.5, "i_form": 1},
+    "dig": {"under_center": 2.5, "shotgun": 2.5, "pistol": 2, "twins": 2, "trey": 2, "doubles": 1.5, "split_back": 1.5, "ace": 1.5, "trips": 1.5, "i_form": 1},
+    "post": {"under_center": 2.5, "shotgun": 2.5, "pistol": 2, "doubles": 2, "twins": 2, "split_back": 2, "trey": 1.5, "i_form": 1.5, "ace": 1.5, "trips": 1, "empty": 1},
+    "verticals": {"shotgun": 3, "doubles": 2.5, "empty": 2, "trips": 2, "trey": 2, "twins": 1.5, "pistol": 1.5, "under_center": 1.5, "bunch": 1},
+    "screen": {"shotgun": 3, "pistol": 2, "under_center": 2, "doubles": 2, "trey": 1.5, "twins": 1.5, "split_back": 1.5, "trips": 1.5, "i_form": 1, "bunch": 1},
+    "hitch": {"shotgun": 3, "doubles": 2.5, "pistol": 2, "under_center": 2, "twins": 2, "trey": 2, "trips": 1.5, "split_back": 1, "empty": 1, "i_form": 1},
+    "out": {"under_center": 2.5, "shotgun": 2.5, "pistol": 2, "twins": 2, "trey": 2, "doubles": 1.5, "split_back": 1.5, "ace": 1.5, "trips": 1, "i_form": 1},
+    "flood": {"under_center": 2.5, "shotgun": 2.5, "trey": 2.5, "trips": 2, "twins": 2, "pistol": 2, "doubles": 1.5, "ace": 1.5, "split_back": 1.5, "bunch": 1},
+    "corner": {"under_center": 2.5, "shotgun": 2.5, "pistol": 2, "trey": 2, "twins": 2, "doubles": 2, "trips": 1.5, "split_back": 1.5, "ace": 1.5, "i_form": 1},
+    "pa_post": {"under_center": 3, "i_form": 2.5, "split_back": 2.5, "offset_i": 2, "ace": 2, "pistol": 2, "wing": 1.5, "twins": 1.5, "trey": 1.5, "shotgun": 1},
+    "pa_boot": {"under_center": 3, "ace": 2.5, "split_back": 2.5, "i_form": 2, "offset_i": 2, "wing": 2, "pistol": 1.5, "twins": 1.5, "trey": 1.5, "shotgun": 1},
+}
+for _pid in ("inside_left", "inside_center", "inside_right"):
+    PLAY_FORMATIONS.setdefault(_pid, _BASE_TABLES["inside"])
+for _pid in ("outside_left", "outside_right"):
+    PLAY_FORMATIONS.setdefault(_pid, _BASE_TABLES["outside"])
+for _pid in ("counter_left", "counter_right"):
+    PLAY_FORMATIONS.setdefault(_pid, _BASE_TABLES["counter"])
+for _pid in ("draw", "qb_sneak", "short", "intermediate", "deep", "slant", "mesh", "curl", "dig", "post", "verticals", "screen", "hitch", "out", "flood", "corner",
+             "pa_post", "pa_boot"):
+    PLAY_FORMATIONS.setdefault(_pid, _BASE_TABLES[_pid if _pid in _BASE_TABLES else "short"])
+
+
+# Power Run (décembre 2026)
+PLAY_FORMATIONS.update({
+    "wham_left": {"i_form": 3, "offset_i": 2.5, "under_center": 2.5, "heavy": 2.5, "ace": 2, "wing": 2, "split_back": 1.5, "weak_i": 1.5, "pistol": 1.5, "off_balanced": 1.5},
+    "gt_counter_left": {"under_center": 2.5, "i_form": 2.5, "offset_i": 2.5, "split_back": 2, "pistol": 2, "shotgun": 2, "weak_i": 2, "ace": 1.5, "wing": 1.5, "heavy": 1.5, "off_balanced": 2},
+    "power_1b_left": {"under_center": 3, "shotgun": 2.5, "pistol": 2.5, "ace": 2, "twins": 1.5, "trey": 1.5, "doubles": 1, "wing": 1, "heavy": 1},
+    "counter_lead_left": {"i_form": 3, "offset_i": 2.5, "split_back": 2.5, "weak_i": 2, "under_center": 2, "wing": 2, "heavy": 1.5, "pistol": 1.5},
+    "pa_power_cross": {"under_center": 3, "i_form": 2.5, "offset_i": 2.5, "ace": 2, "split_back": 2, "pistol": 2, "wing": 1.5, "twins": 1.5, "heavy": 1, "shotgun": 1},
+    "pa_te_corner": {"under_center": 3, "i_form": 2.5, "offset_i": 2.5, "ace": 2, "wing": 2, "split_back": 2, "heavy": 1.5, "pistol": 1.5, "twins": 1, "trey": 1},
+    "pa_sprint": {"under_center": 3, "split_back": 2.5, "ace": 2, "i_form": 2, "offset_i": 2, "wing": 1.5, "pistol": 1.5, "twins": 1, "trey": 1},
+})
+for _base in ("wham", "gt_counter", "power_1b", "counter_lead"):
+    PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
+PLAY_HOME.update({"wham_left": ("22", "i_form"), "wham_right": ("22", "i_form"), "gt_counter_left": ("21", "offset_i"), "gt_counter_right": ("21", "offset_i"),
+                  "power_1b_left": ("12", "under_center"), "power_1b_right": ("12", "under_center"), "counter_lead_left": ("21", "weak_i"), "counter_lead_right": ("21", "weak_i"),
+                  "pa_power_cross": ("21", "offset_i"), "pa_te_corner": ("12", "ace"), "pa_sprint": ("21", "split_back")})
+PLAY_STYLE.update({"pa_power_cross": (("trick_plays", 0.3),), "pa_te_corner": (("aggressiveness", 0.4), ("trick_plays", 0.3)), "pa_sprint": (("trick_plays", 0.2),),
+                   **{f"{k}_{s}": (("run_pass", 0.3),) for k in ("wham", "gt_counter", "power_1b", "counter_lead") for s in ("left", "right")}})
+for _name, _extra in {"Power Run": {"pa_power_cross": 2.2, "pa_te_corner": 2.0, "pa_sprint": 1.6}, "Erhardt-Perkins": {"pa_power_cross": 1.2},
+                      "Wide Zone (Shanahan)": {"pa_sprint": 1.2}, "West Coast": {"pa_power_cross": 1.0, "pa_sprint": 1.2}, "Air Coryell": {"pa_te_corner": 1.2}}.items():
+    OFFENSE_SCHEMES[_name]["concepts"].update(_extra)
+for _name, _extra in {"Power Run": {"wham_left": 2.0, "wham_right": 2.0, "gt_counter_left": 2.2, "gt_counter_right": 2.2, "power_1b_left": 1.8, "power_1b_right": 1.8,
+                                    "counter_lead_left": 2.0, "counter_lead_right": 2.0},
+                      "Erhardt-Perkins": {"wham_left": 1.2, "wham_right": 1.2, "gt_counter_left": 1.2, "gt_counter_right": 1.2, "power_1b_left": 1.0, "power_1b_right": 1.0},
+                      "Wide Zone (Shanahan)": {"wham_left": 0.8, "wham_right": 0.8, "counter_lead_left": 1.0, "counter_lead_right": 1.0},
+                      "Option / RPO": {"gt_counter_left": 0.8, "gt_counter_right": 0.8}}.items():
+    OFFENSE_SCHEMES[_name].setdefault("runs", {}).update(_extra)
+OFFENSE_SCHEMES["Power Run"]["signature"] = ["power_left", "power_right", "counter_lead_left", "counter_lead_right", "iso_left", "iso_right"]
+
+
 def play_formations(play_id: str) -> dict:
     """Formations possibles d'un jeu (poids) ; vide si le jeu se joue de n'importe quel alignement de base."""
     return PLAY_FORMATIONS.get(play_id, {})
@@ -236,6 +391,11 @@ SPECIALTY = ("stick", "smash", "drive", "y_cross", "comeback", "double_move", "p
              "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right", "jet_sweep_left", "jet_sweep_right",
              "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out",
              "pa_cross", "pa_dig", "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "qb_draw", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot")
+SPECIALTY += ("texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
+              "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right",
+              "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right",
+              "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right",
+              "pa_power_cross", "pa_te_corner", "pa_sprint")
 SPECIALTY_DEFAULT = 0.4
 
 

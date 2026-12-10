@@ -49,8 +49,11 @@ const PB_VIEWS=[["type","Par grand type"],["formation","Par formation"],["concep
 function pbSections(d,view,keep){
   const byId=Object.fromEntries(d.plays.map(p=>[p.id,p]));
   const shown=ids=>ids.map(i=>byId[i]).filter(p=>p&&keep(p));
-  if(view==="formation")return d.formations.map(f=>{const ps=shown(f.plays);
-    return pbSection(f.label,f.note,ps.length,ps.map(p=>pbCard(p,p.home_formation===f.id?"Scheme":"")))}).join("");
+  if(view==="formation"){
+    const snapLab=Object.fromEntries((d.snaps||[]).map(x=>[x.id,x.label.toLowerCase()]));
+    return d.formations.map(f=>{const ps=shown(f.plays);
+      const snaps=[...new Set(f.snaps)].map(x=>snapLab[x]||x).join(" · ");
+      return pbSection(f.label,`${f.note} Snap: ${snaps}.`,ps.length,ps.map(p=>pbCard(p,(p.formation_snaps[f.id]||[]).map(x=>snapLab[x]||x).join(" / ")+(p.home_formation===f.id?" · scheme":""))))}).join("")}
   if(view==="concept")return d.concepts.map(c=>{const ps=shown(c.plays);
     return pbSection(c.label,c.note,ps.length,ps.map(p=>pbCard(p,"")))}).join("");
   if(view==="defense")return ["coverage","pressure","package"].flatMap(g=>d.defenses.filter(x=>x.group===g)).map(x=>{const ps=shown(x.plays);
@@ -75,7 +78,7 @@ function showPlay(id){
   const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row" style="gap:6px">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
   $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
-    <table><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)}</td></tr><tr><td class="muted">Bat</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
+    <table><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)} <span class="muted">(${esc((p.diagram.snap_label||"").toLowerCase())})</span></td></tr><tr><td class="muted">Bat</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";
 }

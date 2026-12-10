@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, front_allowed
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -203,10 +203,10 @@ def _weighted(rng, table: Dict[str, float]):
 
 # situations : multiplicateurs de poids par jeu (zone rouge, ligne de but, dos au mur, 2 minutes, coups de poker, tenir le ballon)
 RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "stick": 1.5, "stick_nod": 1.5, "snag": 1.6, "mesh": 1.4, "slant": 1.4,
-           "pa_cross": 1.4, "corner": 1.3}
-GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5}
-TWO_MIN_PASS = {"out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
-SHOT_PASS = {"pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+           "pa_cross": 1.4, "corner": 1.3, "hi_lo": 1.4, "texas": 1.4, "sprint_out": 1.3, "pa_drive": 1.4, "all_curls": 1.2}
+GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5, "texas": 1.4, "pa_texas": 1.4, "waggle": 1.5, "pa_wheel": 1.3, "pa_drive": 1.5, "pa_sprint": 1.3, "pa_power_cross": 1.3}
+TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
+SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 
 
@@ -224,7 +224,7 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
             m *= 0.4                                                      # dos au mur : pas de jeu à risque
         if two_min:
             m *= TWO_MIN_PASS.get(pid, 1.0) * (0.4 if pid in SCREENS else 1.0)
-        if s.down in (1, 2) and s.distance <= 6 and 30 <= s.yard_line < 78 and not two_min:
+        if (s.down == 1 or (s.down == 2 and s.distance <= 6)) and 30 <= s.yard_line < 78 and not two_min:
             m *= SHOT_PASS.get(pid, 1.0)                                  # coup de poker sur down favorable, hors zone rouge
         if s.down >= 3 and s.distance >= 8 and pid in SCREENS:
             m *= 0.6
@@ -234,7 +234,7 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
         return m
     if goal:
         m *= 1.6 if play.gap == "inside" else 0.5
-        m *= 1.5 if pid in ("dive", "iso_left", "iso_right", "qb_power_left", "qb_power_right") else 1.0
+        m *= 1.5 if pid in ("dive", "iso_left", "iso_right", "qb_power_left", "qb_power_right", "duo_left", "duo_right") else 1.0
     elif red and play.option:
         m *= 1.25
     if s.quarter == 4 and s.clock < 420 and s.diff > 0:                   # tenir le ballon : courses intérieures
@@ -255,10 +255,10 @@ class OffenseAI:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
             base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
-                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09}
+                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07}
         else:
             base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
-                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08}
+                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06}
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
@@ -321,13 +321,17 @@ class OffenseAI:
                             "speed_option_left": 0.02, "speed_option_right": 0.02, "counter_read_left": 0.02, "counter_read_right": 0.02,
                             "power_read_left": 0.03, "power_read_right": 0.03, "qb_draw": 0.03 if s.distance > 3 else 0.0,
                             "rpo_bubble_left": 0.03, "rpo_bubble_right": 0.03, "rpo_slant_left": 0.03, "rpo_slant_right": 0.03,
-                            "rpo_stick_left": 0.03, "rpo_stick_right": 0.03})
+                            "rpo_stick_left": 0.03, "rpo_stick_right": 0.03,
+                            "zone_slice_left": 0.04, "zone_slice_right": 0.04, "lead_stretch_left": 0.03, "lead_stretch_right": 0.03,
+                            "duo_left": 0.05, "duo_right": 0.05, "crack_toss_left": 0.03, "crack_toss_right": 0.03, "pin_pull_left": 0.03, "pin_pull_right": 0.03,
+                            "wham_left": 0.03, "wham_right": 0.03, "gt_counter_left": 0.03, "gt_counter_right": 0.03, "power_1b_left": 0.04, "power_1b_right": 0.04,
+                            "counter_lead_left": 0.03, "counter_lead_right": 0.03})
             if OFF_PERSONNEL[personnel].wr < 2:                                       # RPO : demande au moins deux receveurs pour la passe rapide
                 for pid in weights:
                     if RUN_PLAYS[pid].rpo:
                         weights[pid] = 0.0
-            if OFF_PERSONNEL[personnel].rb < 2:                                       # iso : demande un fullback
-                for pid in ("iso_left", "iso_right"):
+            if OFF_PERSONNEL[personnel].rb < 2:                                       # iso, stretch avec fullback : demandent un fullback
+                for pid in ("iso_left", "iso_right", "lead_stretch_left", "lead_stretch_right", "counter_lead_left", "counter_lead_right"):
                     weights[pid] = 0.0
             if s.distance <= 3:
                 for pid in weights:
@@ -339,7 +343,7 @@ class OffenseAI:
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
-            return OffCall(personnel, "run", play, None, self._play_formation(play, personnel, "run", formation))
+            return OffCall(personnel, "run", play, None, canonical_formation(self._play_formation(play, personnel, "run", formation), personnel))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
         weights = {"short": 0.52 - 0.25 * deep_bias, "intermediate": 0.32, "deep": 0.16 + 0.25 * deep_bias}
@@ -382,7 +386,7 @@ class OffenseAI:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
             else:
                 tag = self._beater_tag(exp_cov, rng)
-        return OffCall(personnel, "pass", concept.id, tag, formation)
+        return OffCall(personnel, "pass", concept.id, tag, canonical_formation(formation, personnel))
 
 
 class DefenseAI:

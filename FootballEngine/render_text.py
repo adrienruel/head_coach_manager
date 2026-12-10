@@ -6,22 +6,30 @@ feront de même avec ce même flux.
 """
 import sys
 
-PLAY_NAMES = {"inside_left": "inside run left", "inside_center": "inside run in the center", "inside_right": "inside run right",
-              "outside_left": "outside run to the left", "outside_right": "outside run to the right",
+PLAY_NAMES = {"wham_left": "wham left", "wham_right": "wham right", "gt_counter_left": "GT counter left", "gt_counter_right": "GT counter right",
+              "power_1b_left": "one-back power left", "power_1b_right": "one-back power right", "counter_lead_left": "fullback counter left",
+              "counter_lead_right": "fullback counter right", "pa_power_cross": "play-action power cross", "pa_te_corner": "play-action TE corner",
+              "pa_sprint": "play-action sprint out", "duo_left": "duo left", "duo_right": "duo right", "crack_toss_left": "crack toss left", "crack_toss_right": "crack toss right",
+              "pin_pull_left": "pin and pull left", "pin_pull_right": "pin and pull right", "yankee": "Yankee", "deep_cross": "deep cross", "pa_wheel": "play-action wheel",
+              "all_curls": "all curls", "pa_drive": "naked drive", "zone_slice_left": "zone slice left", "zone_slice_right": "zone slice right", "lead_stretch_left": "fullback stretch left",
+              "lead_stretch_right": "fullback stretch right", "texas": "Texas", "pa_texas": "play-action Texas", "y_option": "Y-option", "hi_lo": "hi-lo",
+              "sprint_out": "sprint out", "waggle": "waggle", "sail": "sail", "bang8": "Bang 8", "inside_left": "inside run left", "inside_center": "inside run in the center", "inside_right": "inside run right",
+              "outside_left": "outside run left", "outside_right": "outside run right",
               "short": "short pass", "intermediate": "intermediate pass", "deep": "deep pass", "slant": "slant", "mesh": "mesh",
-              "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "left counter",
-              "counter_right": "right counter", "qb_sneak": "QB sneak", "screen": "screen", "hitch": "hitch", "out": "out", "flood": "flood",
+              "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "counter left",
+              "counter_right": "counter right", "qb_sneak": "QB sneak", "screen": "screen", "hitch": "hitch", "out": "out", "flood": "flood",
               "corner": "corner", "pa_post": "play action post", "pa_boot": "play action boot",
               "speed_option_left": "speed option left", "speed_option_right": "speed option right", "counter_read_left": "counter read left",
               "counter_read_right": "counter read right", "power_read_left": "power read left", "power_read_right": "power read right", "qb_draw": "QB draw",
-              "rpo_bubble_left": "RPO inside zone + bubble (gauche)", "rpo_bubble_right": "RPO inside zone + bubble (droite)",
-              "rpo_slant_left": "RPO inside zone + slant (gauche)", "rpo_slant_right": "RPO inside zone + slant (droite)",
-              "rpo_stick_left": "RPO inside zone + stick (gauche)", "rpo_stick_right": "RPO inside zone + stick (droite)"}
+              "rpo_bubble_left": "RPO inside zone + bubble (left)", "rpo_bubble_right": "RPO inside zone + bubble (right)",
+              "rpo_slant_left": "RPO inside zone + slant (left)", "rpo_slant_right": "RPO inside zone + slant (right)",
+              "rpo_stick_left": "RPO inside zone + stick (left)", "rpo_stick_right": "RPO inside zone + stick (right)"}
 FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9", "bear": "bear", "stack_46": "46", "tite": "tite", "okie": "okie",
                "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
-FORMATION_NAMES = {"under_center": "under center", "shotgun": "shotgun", "pistol": "pistol", "split_back": "split backs", "heavy": "heavy", "trips": "trips",
-                   "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "offset I",
+FORMATION_NAMES = {"under_center": "singleback under center", "shotgun": "singleback shotgun", "pistol": "singleback pistol", "i_form": "I-formation",
+                   "weak_i": "weak I", "twins": "twins", "split_back": "pro set", "heavy": "heavy", "trips": "trips",
+                   "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "strong I",
                    "wing": "wing", "trey": "trey"}
 BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz"}
 

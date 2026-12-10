@@ -39,7 +39,8 @@ def snap_y(y: float) -> float:
 OL_LABELS = ("LT", "LG", "C", "RG", "RT")
 OL_Y = (4.2, 2.1, 0.0, -2.1, -4.2)            # LT à gauche (y croissants)
 QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0, "split_back": -1.0, "heavy": -1.0, "trips": -5.0, "bunch": -5.0,
-           "off_balanced": -1.0, "empty": -5.0, "doubles": -5.0, "ace": -1.0, "offset_i": -1.0, "wing": -1.0, "trey": -4.0}
+           "off_balanced": -1.0, "empty": -5.0, "doubles": -5.0, "ace": -1.0, "offset_i": -1.0, "wing": -1.0, "trey": -4.0,
+           "i_form": -1.0, "weak_i": -1.0, "twins": -1.0}
 # backs : (dx, dy) par formation, pour 1 ou 2 backs (le 2e est le fullback / H-back)
 BACKS = {
     "under_center": ((-7.0, 0.0), (-4.5, 0.0)),
@@ -56,6 +57,9 @@ BACKS = {
     "offset_i": ((-7.0, 0.0), (-4.5, -1.8)),           # fullback décalé derrière le tackle droit
     "wing": ((-7.0, 0.0), (-1.6, -8.6)),               # le fullback est l'« aile » : en retrait, à l'extérieur du TE aligné en ligne
     "trey": ((-7.0, 0.0), (-4.2, -2.2)),
+    "i_form": ((-7.0, 0.0), (-4.5, 0.0)),
+    "weak_i": ((-7.0, 0.0), (-4.5, 1.8)),             # fullback décalé du côté faible (gauche)
+    "twins": ((-7.0, 0.0), (-4.5, 0.0)),
 }
 TE_SPOTS = ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, -7.8, "H"))          # inline droite, inline gauche, wing droite
 # tight ends de formations spéciales : off balanced (tous du côté fort, au-delà du tackle déplacé), wing (TE en aile), trey (TE côté receveurs)
@@ -75,6 +79,7 @@ WR_FORMATION_SPOTS = {
     "bunch": {"X": (-0.4, 10.4), "Z": (-1.6, 8.6), "SL": (-1.6, 12.2), "SR": "wide_right", "SL2": (-1.2, -8.5)},
     "doubles": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 8.5), "SR": (-1.2, -8.5), "SL2": (-1.2, 13.5)},      # 2x2 : un extérieur et un slot de chaque côté
     "empty": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 9.0), "SR": (-1.2, -8.5), "SL2": (-1.2, 14.0)},
+    "twins": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 8.5), "SR": (-1.2, -10.5), "SL2": (-1.2, 13.5)},       # X et slot à gauche, Z seul à droite
     "trey": {"X": "wide_left", "Z": (-1.2, 10.8), "SL": "wide_right", "SR": (-1.2, -8.5), "SL2": (-1.2, -13.0)},      # TE + 2 WR à gauche
 }
 
@@ -357,6 +362,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "rb_mid": (((-0.6, 2.5), (-0.4, 1.0)), True),                             # écran du back au centre : s'écarte puis revient derrière les OL
     "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
+    "y_opt": (((10.0, 0.0), (11.5, 4.5)), True),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -468,6 +474,41 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                 "RB": "flat", "FB": "block"},
     "pa_dig": {"X": "dig", "Z": "go", "SL": "dig", "SR": "post", "SL2": "dig", "Y": "drag", "Y2": "flat", "H": "flat",
                "RB": "flat", "FB": "block"},
+    # West Coast
+    "texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
+              "RB": "angle", "FB": "angle"},
+    "y_option": {"X": "dig", "Z": "curl", "SL": "out", "SR": "curl", "SL2": "dig", "Y": "y_opt", "Y2": "flat", "H": "flat",
+                 "RB": "checkdown", "FB": "flat"},
+    "hi_lo": {"X": "curl", "Z": "hitch", "SL": "flat", "SR": "stick", "SL2": "flat", "Y": "curl", "Y2": "flat", "H": "flat",
+              "RB": "flat", "FB": "flat"},
+    "sprint_out": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+                   "RB": "flat", "FB": "block"},
+    "waggle": {"X": "deep_cross", "Z": "out", "SL": "drag", "SR": "corner", "SL2": "out", "Y": "leak", "Y2": "drag", "H": "drag",
+               "RB": "flat", "FB": "block"},
+    "sail": {"X": "drag", "Z": "go", "SL": "out", "SR": "out", "SL2": "hitch", "Y": "drag", "Y2": "flat", "H": "flat",
+             "RB": "flat", "FB": "flat"},
+    "bang8": {"X": "post", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "post", "Y": "seam", "Y2": "flat", "H": "flat",
+              "RB": "checkdown", "FB": "block"},
+    # Wide Zone / Shanahan
+    "yankee": {"X": "post", "Z": "hitch", "SL": "deep_cross", "SR": "drag", "SL2": "post", "Y": "leak", "Y2": "flat", "H": "flat",
+               "RB": "flat", "FB": "block"},
+    "deep_cross": {"X": "deep_cross", "Z": "corner", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "seam", "Y2": "flat", "H": "flat",
+                   "RB": "checkdown", "FB": "block"},
+    "pa_wheel": {"X": "post", "Z": "out", "SL": "drag", "SR": "corner", "SL2": "out", "Y": "wheel", "Y2": "drag", "H": "flat",
+                 "RB": "flat", "FB": "block"},
+    "all_curls": {"X": "curl", "Z": "curl", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "curl", "Y2": "flat", "H": "flat",
+                  "RB": "checkdown", "FB": "flat"},
+    "pa_drive": {"X": "post", "Z": "drag", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "leak", "Y2": "flat", "H": "flat",
+                 "RB": "flat", "FB": "block"},
+    # Power Run
+    "pa_power_cross": {"X": "go", "Z": "dig", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "deep_cross", "Y2": "flat", "H": "flat",
+                       "RB": "flat", "FB": "block"},
+    "pa_te_corner": {"X": "post", "Z": "go", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "corner", "Y2": "leak", "H": "flat",
+                     "RB": "flat", "FB": "block"},
+    "pa_sprint": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+                  "RB": "flat", "FB": "block"},
+    "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
+                 "RB": "angle", "FB": "angle"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
 BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)
@@ -499,4 +540,10 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "counter_read_left": (ball_y + 4.0, 1.8), "counter_read_right": (ball_y - 4.0, 1.8),
             "power_read_left": (ball_y + 3.4, 1.6), "power_read_right": (ball_y - 3.4, 1.6), "qb_draw": (ball_y, 1.4),
             "rpo_bubble_left": (ball_y + 2.6, 1.6), "rpo_bubble_right": (ball_y - 2.6, 1.6), "rpo_slant_left": (ball_y + 2.6, 1.6),
-            "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))
+            "rpo_slant_right": (ball_y - 2.6, 1.6), "rpo_stick_left": (ball_y + 2.6, 1.6), "rpo_stick_right": (ball_y - 2.6, 1.6),
+            "zone_slice_left": (ball_y + 3.6, 1.8), "zone_slice_right": (ball_y - 3.6, 1.8),
+            "lead_stretch_left": (ball_y + 10.5, 2.4), "lead_stretch_right": (ball_y - 10.5, 2.4),
+            "duo_left": (ball_y + 2.4, 1.6), "duo_right": (ball_y - 2.4, 1.6), "crack_toss_left": (ball_y + 13.0, 3.2), "crack_toss_right": (ball_y - 13.0, 3.2),
+            "pin_pull_left": (ball_y + 9.0, 2.2), "pin_pull_right": (ball_y - 9.0, 2.2),
+            "wham_left": (ball_y + 2.0, 1.5), "wham_right": (ball_y - 2.0, 1.5), "gt_counter_left": (ball_y + 4.2, 1.9), "gt_counter_right": (ball_y - 4.2, 1.9),
+            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0)}.get(play_id, (ball_y, 1.5))

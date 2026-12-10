@@ -8,87 +8,121 @@ from types import SimpleNamespace
 from FootballEngine import geometry as G
 from FootballEngine import concepts as CPT
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation
 from Game import playbook_learning as PL
 
 CATEGORIES = CPT.GRAND_TYPES                       # grands types : courses, option / RPO, écrans, passes courtes / intermédiaires / longues, play action, trick plays
 COVERS = ("cover_1", "cover_2", "cover_3", "cover_4", "man")
 COVER_LABEL = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man"}
 NOTES = {
-    "draw": "Fake pass then throw: works against nickel / dime and the blitz.",
+    "draw": "Fake pass then handoff: works against nickel / dime and the blitz.",
     "qb_sneak": "The QB dives: 1 to 3 yards, ideal for a 4th and 1.",
-    "counter_left": "The guard throws: good against the blitz and the 3-4.", "counter_right": "The guard throws: good against the blitz and the 3-4.",
-    "screen": "A screen pass behind the line, the OL open the lane: the blitz dodge.",
-    "pa_post": "Fake handoff then deep post: take advantage of a running play that works.",
-    "pa_boot": "Fake handoff, bootleg, and crossers: the QB throws it out of the pocket.",
-    "power_left": "The weak side guard pulls and opens the lane: Power Run, very good against 4-fronts and in heavy formations.",
-    "power_right": "The weak side guard pulls and opens the lane: Power Run, very good against 4-fronts and in heavy formations.",
+    "counter_left": "The guard pulls: good against the blitz and the 3-4.", "counter_right": "The guard pulls: good against the blitz and the 3-4.",
+    "screen": "A screen pass behind the line, the OL open the lane: the blitz answer.",
+    "pa_post": "Fake handoff then deep post: takes advantage of a running game that works.",
+    "pa_boot": "Fake handoff, bootleg and crossers: the QB leaves the pocket.",
+    "power_left": "The weak side guard pulls and opens the lane: Power Run, very good against 4-man fronts and in heavy formations.",
+    "power_right": "The weak side guard pulls and opens the lane: Power Run, very good against 4-man fronts and in heavy formations.",
     "toss_left": "The RB catches a pitch and takes the whole width: big gain against light fronts, likely loss if the OLBs hold the edge.",
     "toss_right": "The RB catches a pitch and takes the whole width: big gain against light fronts, likely loss if the OLBs hold the edge.",
-    "read_option_left": "The QB reads the defensive end and holds the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
-    "read_option_right": "The QB reads the defensive end and holds the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
-    "reverse": "Trick play: a receiver catches the ball against the run. Called mostly by coaches who like trick plays.",
-    "stick": "The TE stops at 5 yards, the outside receiver pops out and the RB runs in the flat: quick play, beats zone 3 / zone 4.",
-    "smash": "Hitch underneath, corner over: the flat defender is trapped. The play that beats Cover 2.",
-    "drive": "Two digs and a crossing route underneath: the Erhardt-Perkins tandem that beats man and Cover 1.",
-    "y_cross": "The TE crosses deep while the outside receivers clear out: beats Cover 1, Man, and Cover 3.",
-    "comeback": "Deep route that comes back to the QB: beats corners who are retreating (Cover 1, Cover 3).",
-    "double_move": "The receiver runs out and then back straight: big gain against man coverage and aggressive corners, risky in the zone.",
-    "pa_leak": "Play-action fake, the TE blocks then breaks behind the linebackers who bit: takes advantage of a run that works.",
+    "read_option_left": "The QB reads the defensive end and keeps the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
+    "read_option_right": "The QB reads the defensive end and keeps the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
+    "reverse": "Trick play: a receiver takes the ball back against the flow. Called mostly by coaches who like trick plays.",
+    "stick": "The TE stops at 5 yards, the outside receiver pops out and the RB runs to the flat: quick play, the answer to Cover 3 / Cover 4 zone.",
+    "smash": "Hitch underneath, corner over the top: the flat defender is trapped. The play that beats Cover 2.",
+    "drive": "Two digs and a short crosser underneath: the Erhardt-Perkins tandem that beats man and Cover 1.",
+    "y_cross": "The TE crosses deep while the outside receivers clear out: beats Cover 1, Man and Cover 3.",
+    "comeback": "Deep route that comes back to the QB: beats backpedaling corners (Cover 1, Cover 3).",
+    "double_move": "The receiver breaks out then goes straight up: big gain against man and aggressive corners, risky against zone.",
+    "pa_leak": "Fake handoff, the TE blocks then slips out behind the linebackers who bit: takes advantage of a running game that works.",
     "flea_flicker": "Trick play: fake run, handoff to the QB then deep pass. Beats defenses that bit on the run.",
-    "dive": "Quick handoff into the center gap: short but safe gain, good against nickel / dime.",
-    "trap_left": "The guard on the opposite side traps the tackle who penetrates: beats fronts that attack and the blitz.",
-    "trap_right": "The guard on the opposite side traps the tackle who penetrates: beats fronts that attack and the blitz.",
-    "iso_left": "The fullback opens in the gap, the RB follows: pure power against 4-fronts; calls for 2 backs (without fullback, poorly executed play).",
-    "iso_right": "The fullback opens in the gap, the RB follows: pure power against 4-fronts; calls for 2 backs (without fullback, poorly executed play).",
-    "stretch_left": "Stretch zone run: the RB reads the blocks and crosses over. Very good against light fronts and nickel / dime.",
-    "stretch_right": "Stretch zone run: the RB reads the blocks and crosses over. Very good against light fronts and nickel / dime.",
-    "buck_left": "The guard pulls outside and opens a sweep lane: both power and width.",
-    "buck_right": "The guard pulls outside and opens a sweep lane: both power and width.",
-    "speed_option_left": "QB runs to the sideline and reads the wide receiver: he keeps or pitches at the last second. Dangerous with a quick QB.",
-    "speed_option_right": "QB runs to the sideline and reads the wide receiver: he keeps or pitches at the last second. Dangerous with a quick QB.",
-    "counter_read_left": "Counter (guard and tackle pull) with wide receiver read: QB keeps or hands, breaking down pursuing defenses flat.",
-    "counter_read_right": "Counter (guard and tackle pull) with wide receiver read: QB keeps or hands, breaking down pursuing defenses flat.",
-    "power_read_left": "Power with wide receiver read: a guard pulls and the QB keeps or hands. Mixes power run with QB threat.",
-    "power_read_right": "Power with wide receiver read: a guard pulls and the QB keeps or hands. Mixes power run with QB threat.",
-    "qb_draw": "Play-action fake then QB run up the middle: works against nickel / dime and rushers who stack up.",
-    "rpo_bubble_left": "Inside zone with bubble: QB reads the linebacker, throws the bubble if the box stays heavy, or throws it if it opens up.",
-    "rpo_bubble_right": "Inside zone with bubble: QB reads the linebacker, throws the bubble if the box stays heavy, or throws it if it opens up.",
-    "rpo_slant_left": "Inside zone with slant behind the linebacker: The read gives a run or a quick pass, punishing linebackers who get too high.",
-    "rpo_slant_right": "Inside zone with slant behind the linebacker: The read gives a run or a quick pass, punishing linebackers who get too high.",
-    "rpo_stick_left": "Inside zone with stick: Read the linebacker, throw a 5-yard pass if he gets high, or a handoff otherwise.",
-    "rpo_stick_right": "Inside zone with stick: Read the linebacker, throw a 5-yard pass if he gets high, or a handoff otherwise.",
-    "triple_option_left": "The QB reads two defenders: handoff to the fullback, guard, or pitch to the RB. Big gains against nickel / dime, loss if the front blitze.",
-    "triple_option_right": "The QB reads two defenders: handoff to the fullback, guard, or pitch to the RB. Big gains against nickel / dime, loss if the front blitze.",
-    "qb_power_left": "The QB holds in the hole behind a pulling guard: decisive with a mobile QB, a pocket passer gets punished.",
-    "qb_power_right": "The QB holds in the hole behind a pulling guard: decisive with a mobile QB, a pocket passer gets punished.",
-    "jet_sweep_left": "A receiver runs a motion and catches the ball at full speed: beats slow fronts; played as an abstract engine.",
-    "jet_sweep_right": "A receiver runs a motion and catches the ball at full speed: beats slow fronts; played as an abstract engine.",
-    "spacing": "Five short routes spread across the field: the zone read (Cover 3 especially), quick release.",
-    "shallow": "Two crossing routes at shallow depth: beats man and Cover 1, struggles in Cover 3.",
-    "bubble_screen": "Screen to the slot, receivers block: gets the ball out fast for yards after the catch, the blitz read.",
-    "swing": "The back runs into the flat: the safe ball, good against the blitz and zone.",
-    "choice": "The slot chooses his route based on the defender: the play that beats man coverage.",
-    "levels": "Digs and crossing routes at multiple depths: beats Cover 2 and zone coverage that defends in layers.",
-    "dagger": "A receiver clears the middle layer and the dig comes behind: beats Cover 2 and Cover 3, risky against Cover 4.",
-    "angle": "The back runs out, fakes, then cuts inside behind the linebackers (Texas): beats Cover 1 and Cover 3.",
-    "mills": "Post and dig crossing: beats Cover 2 and breaks both safeties.",
-    "wheel": "The back runs out then up the sideline: beats linebackers in man coverage, beats Cover 1.",
-    "fade": "Ball in the corner of the end zone: big gain against man coverage, especially in the red zone.",
-    "deep_out": "Out to 16 yards: beats Cover 3 and Cover 4, vulnerable in Cover 2.",
-    "pa_cross": "Play-action fake then deep crossing routes behind the linebackers who bite: beats Cover 1, Man, and Cover 2.",
-    "switch": "Two receivers exchange their verticals (post / corner): The defense's pattern matching gets tangled, good against Cover 4 and Cover 2.",
-    "mesh_wheel": "Mesh under the defense and wheel over top: Beats man and Cover 1, opens the deep field when linebackers follow the crosses.",
-    "mesh_dig": "Mid-height mesh and dig over top (smoke): Man gets caught in the crosses, the dig benefits from linebackers sticking to the mesh.",
-    "snag": "Triangle snag: corner (spot), slot hitch, and flat. Simple read from the flat to the hitch, beats Cover 3 and short zone.",
-    "double_smash": "Hitch + corner on both sides: Puts the corner in a choice, very good against Cover 2 (the corner sticks to the hitch).",
-    "stick_nod": "The slot shows the stick then goes deep: punish the defender who bit on the short game, good against man and Cover 1.",
-    "fade_stop": "Fade then stop in front of the safety: the ball in the corner or the stop depending on the defender, beats Cover 3 without taking too many risks.",
-    "tunnel_screen": "The slot receives behind the line with a wall of blocks outside: get the ball out fast, the counter against the blitz and Cover 4.",
-    "slip_screen": "The back blocks, then slips into the flat: the backup ball against the blitz, with good blocks up front.",
-    "middle_screen": "Back screen in the center behind the OL who give up their blocks: trap the pass rushers, big gain if the blitz comes.",
-    "pa_shot": "Play-action fake then deep hit (post + corner): exploits a run that works, big gain against a defense that gets up.",
-    "pa_dig": "Play-action fake then dig behind the linebackers: takes advantage of a running play, beats Cover 2.",
+    "dive": "Quick handoff into the center hole: short but safe gain, good against nickel / dime.",
+    "trap_left": "The guard on the opposite side traps the penetrating tackle: beats attacking fronts and the blitz.",
+    "trap_right": "The guard on the opposite side traps the penetrating tackle: beats attacking fronts and the blitz.",
+    "iso_left": "The fullback opens the hole, the RB follows: pure force against 4-man fronts; needs 2 backs (without a fullback, the play is poorly executed).",
+    "iso_right": "The fullback opens the hole, the RB follows: pure force against 4-man fronts; needs 2 backs (without a fullback, the play is poorly executed).",
+    "stretch_left": "Stretch zone run: the RB reads the blocks and cuts back. Very good against light fronts and nickel / dime.",
+    "stretch_right": "Stretch zone run: the RB reads the blocks and cuts back. Very good against light fronts and nickel / dime.",
+    "buck_left": "The guard pulls outside and opens a sweep lane: strength and width at once.",
+    "buck_right": "The guard pulls outside and opens a sweep lane: strength and width at once.",
+    "speed_option_left": "The QB runs toward the sideline and reads the end: he keeps or pitches at the last moment. Dangerous with a fast QB.",
+    "speed_option_right": "The QB runs toward the sideline and reads the end: he keeps or pitches at the last moment. Dangerous with a fast QB.",
+    "counter_read_left": "Counter (guard and tackle pull) with a read of the end: the QB keeps or hands off, breaks defenses that pursue flat.",
+    "counter_read_right": "Counter (guard and tackle pull) with a read of the end: the QB keeps or hands off, breaks defenses that pursue flat.",
+    "power_read_left": "Power with a read of the end: a guard pulls and the QB keeps or hands off. Blends the power run with the QB threat.",
+    "power_read_right": "Power with a read of the end: a guard pulls and the QB keeps or hands off. Blends the power run with the QB threat.",
+    "qb_draw": "Fake pass then QB run up the middle: works against nickel / dime and rushers who rush upfield.",
+    "rpo_bubble_left": "Inside zone with bubble: the QB reads the linebacker, hands off if the box stays heavy, throws the bubble if it empties.",
+    "rpo_bubble_right": "Inside zone with bubble: the QB reads the linebacker, hands off if the box stays heavy, throws the bubble if it empties.",
+    "rpo_slant_left": "Inside zone with slant behind the linebacker: the read gives the run or the quick pass, punishes linebackers who step up.",
+    "rpo_slant_right": "Inside zone with slant behind the linebacker: the read gives the run or the quick pass, punishes linebackers who step up.",
+    "rpo_stick_left": "Inside zone with stick: linebacker read, 5-yard pass if he steps up, handoff otherwise.",
+    "rpo_stick_right": "Inside zone with stick: linebacker read, 5-yard pass if he steps up, handoff otherwise.",
+    "triple_option_left": "The QB reads two defenders: handoff to the fullback, keep, or pitch to the RB. Big gains against nickel / dime, loss if the front blitzes.",
+    "triple_option_right": "The QB reads two defenders: handoff to the fullback, keep, or pitch to the RB. Big gains against nickel / dime, loss if the front blitzes.",
+    "qb_power_left": "The QB keeps it into the hole behind a pulling guard: decisive with a strong running QB, a pocket passer gets punished.",
+    "qb_power_right": "The QB keeps it into the hole behind a pulling guard: decisive with a strong running QB, a pocket passer gets punished.",
+    "jet_sweep_left": "A receiver goes in motion and takes the ball at full speed: beats slow fronts; played in the abstract engine.",
+    "jet_sweep_right": "A receiver goes in motion and takes the ball at full speed: beats slow fronts; played in the abstract engine.",
+    "spacing": "Five short routes spread across the field: the answer to zones (Cover 3 especially), the ball comes out fast.",
+    "shallow": "Two crossers at shallow depth: beats man and Cover 1, struggles against Cover 3.",
+    "bubble_screen": "Screen to the slot, receivers block: gets the ball out fast for yards after the catch, the blitz answer.",
+    "swing": "The back leaves to the flat: the safety valve, good against the blitz and zones.",
+    "choice": "The slot picks his route based on the defender: the play that beats man.",
+    "levels": "Digs and crossers at several depths: beats Cover 2 and zones that defend in layers.",
+    "dagger": "One receiver clears the middle layer and the dig comes behind: beats Cover 2 and Cover 3, risky against Cover 4.",
+    "angle": "The back leaves, fakes, then cuts inside behind the linebackers (Texas): beats Cover 1 and Cover 3.",
+    "mills": "Post and dig crossing each other: beats Cover 2 and breaks both safeties.",
+    "wheel": "The back leaves then climbs the sideline: beats linebackers in man, beats Cover 1.",
+    "fade": "Ball to the corner of the field: big gain against man, especially in the red zone.",
+    "deep_out": "Out at 16 yards: beats Cover 3 and Cover 4, lost against Cover 2.",
+    "pa_cross": "Fake handoff then deep crossers behind the linebackers who bit: beats Cover 1, Man and Cover 2.",
+    "switch": "Two receivers swap their verticals (post / corner): the defense's pattern-match jams, good against Cover 4 and Cover 2.",
+    "mesh_wheel": "Mesh under the defense and wheel over the top: beats man and Cover 1, opens the deep field when the linebackers follow the crossers.",
+    "mesh_dig": "Mesh at mid-depth and dig above it (smoke): man gets tangled in the crossers, the dig profits from linebackers glued to the mesh.",
+    "snag": "Snag triangle: corner (spot), slot hitch and flat. Simple read from the flat to the hitch, beats Cover 3 and short zone.",
+    "double_smash": "Hitch + corner on both sides: puts the corner in a choice, very good against Cover 2 (the corner sticks to the hitch).",
+    "wham_left": "The nose tackle is trapped by a TE or fullback coming from the outside (\"wham\"): the answer to the 3-4 front that blocks the inside.",
+    "wham_right": "The nose tackle is trapped by a TE or fullback coming from the outside (\"wham\"): the answer to the 3-4 front that blocks the inside.",
+    "gt_counter_left": "A guard and a tackle pull in opposite directions: one seals the contain, the other leads into the hole. Beats the blitz and defenses that follow the run flow.",
+    "gt_counter_right": "A guard and a tackle pull in opposite directions: one seals the contain, the other leads into the hole. Beats the blitz and defenses that follow the run flow.",
+    "power_1b_left": "Power without a fullback: the weak side guard pulls and leads the back into the hole. Played from a single back, even in shotgun.",
+    "power_1b_right": "Power without a fullback: the weak side guard pulls and leads the back into the hole. Played from a single back, even in shotgun.",
+    "counter_lead_left": "Counter with a fullback leading behind the pulling guard: the heaviest run in the playbook, needs a fullback.",
+    "counter_lead_right": "Counter with a fullback leading behind the pulling guard: the heaviest run in the playbook, needs a fullback.",
+    "pa_power_cross": "Power fake, then the TE crosses the field at mid-depth: the linebackers step up on the run and leave him the middle.",
+    "pa_te_corner": "Fake handoff, the TE blocks then runs a corner: beats Cover 2 that leaves the deep corner, a real weapon against defenses that load the box.",
+    "pa_sprint": "Fake handoff then sprint out to the strong side: flat, out and corner on one side. Beats Cover 3 and protects the QB.",
+    "yankee": "A deep cross and a post over the top, after a fake handoff: the safeties step up on the run, the post runs behind them. Beats Cover 2 and 1, risky against Cover 4.",
+    "deep_cross": "Deep cross, drop-back version: the receiver cuts behind the linebackers and in front of the safeties. Good against man and Cover 1.",
+    "pa_wheel": "Stretch fake, bootleg, then the TE blocks down and runs a wheel behind the defense: beats Cover 3 that followed the run.",
+    "all_curls": "Every receiver stops in a curl: six possible targets for a zone that can't cover everything. Bad against man.",
+    "pa_drive": "Fake handoff, the QB rolls out and the receivers cross at different depths (drive): in man, defenders get in each other's way.",
+    "duo_left": "Two double-team blocks inside with no puller: simple, hard-to-read power run, good against four-man fronts.",
+    "duo_right": "Two double-team blocks inside with no puller: simple, hard-to-read power run, good against four-man fronts.",
+    "crack_toss_left": "The outside receiver cracks the safety while the ball runs to the edge: beats light fronts, same start as the stretch.",
+    "crack_toss_right": "The outside receiver cracks the safety while the ball runs to the edge: beats light fronts, same start as the stretch.",
+    "pin_pull_left": "A \"pin\" block on the outside defender and a guard who pulls to open the lane: the answer to the front that overplays the stretch.",
+    "pin_pull_right": "A \"pin\" block on the outside defender and a guard who pulls to open the lane: the answer to the front that overplays the stretch.",
+    "texas": "The back leaves then cuts behind the linebackers while the receivers pin them: the West Coast staple against man and Cover 1.",
+    "pa_texas": "Texas after a fake handoff: the linebackers step up on the run and the back arrives free behind them.",
+    "y_option": "The TE reads the defender and chooses between breaking in or out: good against zones, needs a QB and a TE who see the same thing.",
+    "hi_lo": "A low receiver in the flat, a high one on the curl: the flat defender can't follow both. Walsh's \"linchpin\", very good against Cover 2 and 3.",
+    "sprint_out": "The QB leaves the pocket to the strong side: reduces pressure and overloads a side (flat, out, corner). Good against Cover 3 and the blitz.",
+    "waggle": "Fake handoff, the QB bootlegs and the TE slips out behind the linebackers: beats zones and defenses that overreact to the run.",
+    "sail": "A go, a 12-yard out and a flat: stretches the zone cornerback, very good against Cover 3.",
+    "bang8": "Post and dig: the post pulls the safety, the dig takes the hole in Cover 2. Beats Cover 2 and man, uncomfortable against Cover 4.",
+    "zone_slice_left": "Inside zone where the TE or fullback sweeps the weak side: cuts off pursuing linebackers. Base of zone playbooks.",
+    "zone_slice_right": "Inside zone where the TE or fullback sweeps the weak side: cuts off pursuing linebackers. Base of zone playbooks.",
+    "lead_stretch_left": "Stretch with a fullback leading: he opens the contain on the edge. Needs a fullback.",
+    "lead_stretch_right": "Stretch with a fullback leading: he opens the contain on the edge. Needs a fullback.",
+    "stick_nod": "The slot shows the stick then goes deep: punishes the defender who bit on the short play, good against man and Cover 1.",
+    "fade_stop": "Fade then stop in front of the safety: the ball goes to the corner or the stop depending on the defender, beats Cover 3 without taking too many risks.",
+    "tunnel_screen": "The slot catches behind the line with a wall of blocks outside: gets the ball out fast, the answer to the blitz and Cover 4.",
+    "slip_screen": "The back blocks, then slips into the flat: the safety valve against the blitz, with good blocks in front.",
+    "middle_screen": "Back screen in the middle behind OL who release their blocks: traps the pass rushers, big gain if the blitz comes.",
+    "pa_shot": "Fake handoff then deep shot (post + corner): exploits a running game that works, big gain against a defense that steps up.",
+    "pa_dig": "Fake handoff then dig behind the linebackers: takes advantage of a running game that works, beats Cover 2.",
 }
 
 
@@ -97,14 +131,16 @@ def _stub(n):
 
 
 def _formation(play_id, is_run):
-    """Personnel et formation d'attaque servant au schéma (prédilection du jeu si elle en a une)."""
+    """Personnel et formation d'attaque servant au schéma (prédilection du jeu si elle en a une) ; sous le centre avec deux backs = I-formation."""
     if play_id in SCH.PLAY_HOME:
-        return SCH.PLAY_HOME[play_id]
-    if is_run:
-        return ("21" if play_id == "qb_sneak" or play_id.startswith(("inside", "counter")) else "11"), "under_center"
-    if play_id in ("pa_post", "pa_boot"):
-        return "11", "under_center"
-    return "11", "shotgun"
+        code, form = SCH.PLAY_HOME[play_id]
+    elif is_run:
+        code, form = ("21" if play_id == "qb_sneak" or play_id.startswith(("inside", "counter")) else "11"), "under_center"
+    elif play_id in ("pa_post", "pa_boot"):
+        code, form = "11", "under_center"
+    else:
+        code, form = "11", "shotgun"
+    return code, canonical_formation(form, code)
 
 
 def diagram(play_id):
@@ -155,7 +191,7 @@ def diagram(play_id):
             pts, settle = G.route_points(name, s.x, s.y, s.side)
             routes.append({"label": s.label, "kind": "route", "route": name, "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in pts],
                            "settle": settle, "start": [flip(s.y), round(s.x - los, 1)]})
-    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["label"], "players": players, "routes": routes}
+    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes}
 
 
 def category(play_id):
@@ -168,26 +204,34 @@ def play_formation_table(play_id):
     return [f for f, _ in sorted(table.items(), key=lambda kv: -kv[1])] if table else [_formation(play_id, play_id in RUN_PLAYS)[1]]
 
 
-FORMATION_NOTES = {
-    "under_center": "QB in the pocket: good inside runs, better play-action fake.",
-    "shotgun": "QB at 5 yards: read earlier, less pressure, effective draw.",
-    "pistol": "QB at 4 yards, RB behind him: run/pass balance, foundation of the Option.",
-    "split_back": "Two backs side-by-side: outside runs and play-action fakes. Needs 2 RB (20, 21, 22).",
-    "heavy": "Fullback and TE tight: inside run +2,4 and protection, but defense won't be fooled. Needs 3 blockers (12, 13, 21, 22).",
-    "trips": "Three receivers on the same side: overloads the zone (+1,4 vs zone). Passes only, 3 WR (10, 11, 20).",
-    "bunch": "Three clustered receivers: their routes cross and hinder man coverage (+2,2 vs man), less good vs zone. Passes only, 3 WR.",
-    "off_balanced": "An unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
-    "empty": "More backs in the backfield: five receivers. The defense needs to declare its coverage, but no one is helping with protection: the QB faces more pressure than from a classic shotgun. Pass only (10, 11).",
-    "doubles": "Personnel 10, two receivers on each side (one outside, one slot): a balanced 4-receiver set, slight advantage against all coverages. Needs 4 WR (10).",
-    "ace": "Two tight ends in line and only one back under center: balanced, good run and play-action threat. Needs 2 TE and 1 back (12, 13).",
-    "offset_i": "The fullback is offset behind the tackle: inside run +1.8, base for Power Run and iso plays. Needs 2 backs (20, 21, 22).",
-    "wing": "One TE wing and an offset fullback: outside runs +1.6 and play-action fakes. Needs 1 TE and 2 backs (21, 22).",
+FORMATION_NOTES = {                   # keys = formation id (alignment), not the snap
+    "singleback": "One back behind the QB, one TE and three receivers (11) or two TEs (12): the most common formation. Played under center (inside runs, better play fake), in shotgun (earlier read, draw) or in pistol (run / pass balance, base of the Option).",
+    "i_form": "Fullback then tailback lined up behind the QB under center: the king formation of the inside run (+1.9) and the play fake. Needs 2 backs (20, 21, 22).",
+    "strong_i": "The fullback is offset to the strong side, behind the tackle: inside run +1.8, base for Power Run and iso plays. Needs 2 backs (20, 21, 22).",
+    "weak_i": "The fullback is offset to the weak side, the opposite of the Strong I: the tailback chooses his side and the defense misreads the strength. Needs 2 backs.",
+    "pro_set": "Two backs side by side behind the QB: outside runs and play fakes, base of the West Coast. Needs 2 backs (20, 21, 22).",
+    "ace": "Two tight ends in line and only one back: balanced, good run and play-action threat. Needs 2 TE and 1 back (12, 13).",
+    "heavy": "Fullback and TE tight, three to four blockers in front of the QB: inside run +2.4 and protection, but the defense won't be fooled. Needs 3 blockers (12, 13, 21, 22).",
+    "wing": "One TE wing and an offset fullback: outside runs +1.6 and play fakes. Needs 1 TE and 2 backs (21, 22).",
+    "unbalanced": "An unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
+    "twins": "Two receivers (outside and slot) on one side, a single one on the other, the TE in line: the balanced 2x1. Needs 2 WR and 1 TE (11, 12, 21).",
     "trey": "One TE and two receivers on the same side, the last receiver isolated on the other: run/pass mix, +1.0 against zone. Needs 1 TE and 2 WR (11, 12, 21).",
+    "doubles": "Personnel 10, two receivers on each side (one outside, one slot): a balanced 4-receiver set, slight advantage against all coverages. Needs 4 WR (10).",
+    "trips": "Three receivers on the same side: overloads the zone (+1.4 vs zone). Passes only, 3 WR (10, 11, 20).",
+    "bunch": "Three clustered receivers: their routes cross and hinder man coverage (+2.2 vs man), less good vs zone. Passes only, 3 WR.",
+    "empty": "No back in the backfield: five receivers. The defense must declare its coverage, but no one helps with protection: the QB faces more pressure. Pass only (10, 11).",
 }
+SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "wing", "unbalanced", "twins", "trey", "doubles", "trips", "bunch", "empty")
 
 
 def formations():
-    return [{"id": k, "label": v["label"], "note": FORMATION_NOTES.get(k, ""), "kinds": list(v.get("kinds", ("run", "pass")))} for k, v in FORMATIONS.items()]
+    """Formations = alignements (singleback, I-formation, Strong I, Twins, Trips...). Le snap (sous le centre, shotgun, pistol) est une propriété à part."""
+    out = []
+    for sid in SET_ORDER:
+        keys = [k for k, f in FORMATIONS.items() if f["set"] == sid]
+        out.append({"id": sid, "label": FORMATIONS[keys[0]]["set_label"], "note": FORMATION_NOTES.get(sid, ""), "snaps": [FORMATIONS[k]["snap"] for k in keys],
+                    "kinds": sorted({kd for k in keys for kd in FORMATIONS[k].get("kinds", ("run", "pass"))}, reverse=True), "keys": keys})
+    return out
 
 
 def view(save):
@@ -218,11 +262,14 @@ def view(save):
         item["concept"] = CPT.PLAY_CONCEPT[pid]
         item["beats"] = CPT.beats(pid)
         item["fits"] = {k: round(v, 1) for k, v in CPT.fits(pid).items() if v}
-        item["formations"] = play_formation_table(pid)
-        item["home_formation"] = _formation(pid, is_run)[1]
+        table = play_formation_table(pid)
+        item["formations"] = list(dict.fromkeys(FORMATIONS[k]["set"] for k in table))
+        item["formation_snaps"] = {sid: [FORMATIONS[k]["snap"] for k in table if FORMATIONS[k]["set"] == sid] for sid in item["formations"]}
+        item["home_formation"] = FORMATIONS[_formation(pid, is_run)[1]]["set"]
+        item["home_snap"] = FORMATIONS[_formation(pid, is_run)[1]]["snap"]
         forms = SCH.play_formations(pid)
         if forms:
-            item["info"]["Formations"] = ", ".join(FORMATIONS[f]["label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1]))
+            item["info"]["Formations"] = ", ".join(dict.fromkeys(FORMATIONS[f]["set_label"] for f, _ in sorted(forms.items(), key=lambda kv: -kv[1])))
         plays.append(item)
     forms = formations()
     for f in forms:
@@ -232,7 +279,7 @@ def view(save):
     defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
                 for k, (lab, grp) in CPT.DEFENSES.items()]
     return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
-            "formations": forms, "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
+            "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 
 # ----------------------------------------------------------------------------- scheme preview (before creating a coach)
