@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from FootballEngine import geometry as G
 from FootballEngine import concepts as CPT
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation
+from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation, formation_allowed
 from Game import playbook_learning as PL
 
 CATEGORIES = CPT.GRAND_TYPES                       # grands types : courses, option / RPO, écrans, passes courtes / intermédiaires / longues, play action, trick plays
@@ -143,10 +143,17 @@ def _formation(play_id, is_run):
     return code, canonical_formation(form, code)
 
 
-def diagram(play_id):
-    """Schéma d'un jeu en repère d'écran : x = largeur (0 à gauche, 53,3 à droite), y = profondeur en yards (positif vers l'en-but adverse)."""
+def diagram(play_id, formation=None, personnel=None):
+    """Schéma d'un jeu en repère d'écran : x = largeur (0 à gauche, 53,3 à droite), y = profondeur en yards (positif vers l'en-but adverse).
+    `formation` (clé de FORMATIONS) et `personnel` : dessine le jeu depuis cet alignement au lieu de sa formation de schéma."""
     is_run = play_id in RUN_PLAYS
     code, form = _formation(play_id, is_run)
+    if formation in FORMATIONS:
+        kind = "run" if is_run else "pass"
+        for c in (personnel, code, *OFF_PERSONNEL):
+            if c in OFF_PERSONNEL and formation_allowed(formation, c, kind):
+                code, form = c, formation
+                break
     pers = OFF_PERSONNEL[code]
     off = SimpleNamespace(ol=_stub(5), qb=SimpleNamespace(), rbs=_stub(pers.rb), tes=_stub(pers.te), wrs=_stub(pers.wr))
     los, by = 0.0, G.MID
@@ -192,6 +199,11 @@ def diagram(play_id):
             routes.append({"label": s.label, "kind": "route", "route": name, "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in pts],
                            "settle": settle, "start": [flip(s.y), round(s.x - los, 1)]})
     return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes}
+
+
+def diagrams(formation, personnel):
+    """Schémas de tous les jeux jouables depuis `formation` (clé de FORMATIONS), par identifiant de jeu."""
+    return {pid: diagram(pid, formation, personnel) for pid in PL.OFF_PLAYS}
 
 
 def category(play_id):
