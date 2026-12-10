@@ -131,13 +131,13 @@ function renderLive(){
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Trends seen during this game</h3>
     ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" ×"+v).join(", ")}</p>`:""}
     ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% of passes on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
-  const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, shown=look||l.replay;
-  const field=shown?r2dCard(look?"Pre-snap: the defense is set":"Last play on the field",look?"":` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
+  const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, rec=!look&&l.pending&&(l.recent||[]).length>1?l.recent:null, shown=look||(rec?rec[0]:l.replay);
+  const field=shown?r2dCard(look?"Pre-snap: the defense is set":rec?`Since your last call (${rec.length} plays)`:"Last play on the field",look?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
   $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Let the staff finish the game</button></p>`}</div>${log}</div>`;
-  if(shown){R2D.list=null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:shown.id;
+  if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
-    const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(shown.head?shown.head+" — ":"")+shown.text}
+    const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
 }
 /* lecture de l'alignement pré-snap : safeties profonds, joueurs dans la boîte, défenseurs collés aux receveurs */
 function lookReading(look){

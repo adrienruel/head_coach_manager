@@ -108,6 +108,9 @@ class LiveMatch:
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason)
         self.kits = view2d.kit_colors(home.name, away.name)
         self._replay_cache = (None, None)
+        self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
+        self.recent_from = 0
+        self._view_cache = {}
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
@@ -139,6 +142,7 @@ class LiveMatch:
             if self.auto:
                 return None
             self.seq += 1
+            self.recent_from, self.mark = self.mark, len(self.game.events)
             self.pending = {"id": self.seq, "kind": kind, **info}
             self.answer = None
             self.cond.notify_all()
@@ -255,8 +259,21 @@ class LiveMatch:
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "final": self.final,
-                "engine": self.engine, "kits": self.kits, "replay": self.last_replay(events),
+                "engine": self.engine, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options()}
+
+    def recent_plays(self, events):
+        """Actions jouées depuis ta dernière décision, y compris celles que tu n'as pas appelées (défense en tant que OC...) : l'interface les enchaîne."""
+        if not self.pending:
+            return []
+        out = []
+        for e in events[self.recent_from:self.mark]:
+            if not e.trace:
+                continue
+            if e.play_id not in self._view_cache:
+                self._view_cache[e.play_id] = view2d.play_view(e)
+            out.append(self._view_cache[e.play_id])
+        return out[-12:]
 
     def last_replay(self, events):
         """Dernière action jouée en 2D (trace compacte) : l'interface l'anime avant la décision suivante."""
