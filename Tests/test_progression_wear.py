@@ -151,3 +151,15 @@ class LockerExtras(unittest.TestCase):
         from Game import prospect_scouting
         src = open(prospect_scouting.__file__, encoding="utf-8").read()
         self.assertIn("prospect_view._assess", src)
+
+
+class PositionDecline(unittest.TestCase):
+    def test_qb_and_ol_hold_longer_and_rb_wears_out_earlier(self):
+        d = lambda pos, age: PP.decline_mean("physical", age, pos)  # noqa: E731
+        self.assertEqual(d("QB", 29), 0.0)
+        self.assertLess(d(None, 29), 0.0)
+        self.assertGreater(d("QB", 33), d(None, 33))
+        self.assertGreater(d("OL", 32), d(None, 32))
+        self.assertLess(d("RB", 28), d(None, 28))
+        self.assertEqual(PP.decline_mean("physical", 30), PP.decline_mean("physical", 30, "TE"))     # poste sans profil : inchangé
+        self.assertGreaterEqual(min(d("RB", a) for a in range(20, 45)), -PP.DECLINE_CAP)

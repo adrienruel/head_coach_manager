@@ -26,15 +26,21 @@ PHYSICAL_GROWTH = 0.8                                               # les progr�
 DECLINE_CAP = 4.5                                                   # perte moyenne maximale par an et par attribut
 
 
-def decline_mean(cat, age):
+# Déclin par poste : (années de décalage du début du déclin, multiplicateur de sa vitesse). Un QB ou un OL tient bien plus longtemps, un RB s'use vite.
+POSITION_DECLINE = {"QB": (3, 0.8), "OL": (2, 0.9), "K": (6, 0.5), "P": (6, 0.5), "RB": (-2, 1.2), "CB": (-1, 1.1), "WR": (-1, 1.0)}
+
+
+def decline_mean(cat, age, position=None):
     """
     Variation moyenne annuelle d'un attribut après la phase de croissance : plateau, puis un déclin nul au début qui s'accélère avec l'âge
     (t = années depuis le début du déclin ; -0,2 t - 0,08 t² : -0,3 la 1re année, -1,3 à la 3e, -3 à la 5e, plafond à -4,5).
+    `position` : décale le début du déclin et change sa vitesse (POSITION_DECLINE).
     """
-    t = age - DECLINE_START[cat] + 1
+    shift, speed = POSITION_DECLINE.get(position, (0, 1.0))
+    t = age - (DECLINE_START[cat] + shift) + 1
     if t <= 0:
         return 0.0
-    return -min(DECLINE_CAP, DECLINE_SCALE[cat] * (0.2 * t + 0.08 * t * t))
+    return -min(DECLINE_CAP, speed * DECLINE_SCALE[cat] * (0.2 * t + 0.08 * t * t))
 
 
 def auto_category(actual_row, potential_row, attributes):
@@ -85,7 +91,7 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
         if age < GROWTH_UNTIL[cat]:
             improvement = np.random.randint(-1, 6)
         else:
-            improvement = _stochastic_round(decline_mean(cat, age) + np.random.uniform(-1.5, 1.5))
+            improvement = _stochastic_round(decline_mean(cat, age, actual_row.get('position')) + np.random.uniform(-1.5, 1.5))
         if focus:
             gain, shield = _focus_effect(focus, cat)
             if improvement > 0:
