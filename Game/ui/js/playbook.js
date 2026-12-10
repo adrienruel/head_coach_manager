@@ -42,30 +42,45 @@ function pbCard(p,badge){
    <div class="bar" title="Average offensive control: ${p.mastery}"><span class="l" style="width:auto;margin-right:4px">Mastery</span><div class="t"><i style="width:${Math.max(0,Math.min(100,p.mastery))}%"></i></div><b class="${masteryClass(p.mastery)}" style="font-size:12px;width:30px;text-align:right">${Math.round(p.mastery)}</b></div></div>`;
 }
 function pbSection(title,note,count,cards){
-  if(!cards.length)return "";
-  return `<h3 class="pbh">${esc(title)} <span class="muted">${count}</span></h3>${note?`<p class="muted" style="margin:0 0 6px;font-size:12px">${esc(note)}</p>`:""}<div class="pbgrid">${cards.join("")}</div>`;
+  return cards.length?{title,note,count,cards}:null;
 }
-const PB_VIEWS=[["type","Par grand type"],["formation","Par formation"],["concept","Par concept"],["defense","Against a beaten defense"]];
+/* groupes -> barre d'onglets + contenu du groupe actif (un seul groupe affiché à la fois) ; `key` mémorise l'onglet choisi */
+function pbTabs(key,groups){
+  groups=groups.filter(Boolean);
+  if(!groups.length)return `<p class="muted">No play to show.</p>`;
+  cache.pbTab=cache.pbTab||{};
+  let i=groups.findIndex(g=>g.title===cache.pbTab[key]); if(i<0)i=0;
+  const g=groups[i];
+  const bar=groups.map((x,j)=>`<button class="pbtab ${j===i?"on":""}" data-k="${esc(key)}" data-t="${esc(x.title)}" onclick="pbPickTab(this)">${esc(x.title)} <span>${x.count}</span></button>`).join("");
+  return `<div class="pbtabs">${bar}</div>${g.note?`<p class="muted" style="margin:0 0 8px;font-size:12px">${esc(g.note)}</p>`:""}<div class="pbgrid">${g.cards.join("")}</div>`;
+}
+function pbPickTab(b){(cache.pbTab=cache.pbTab||{})[b.dataset.k]=b.dataset.t;
+  if(cache.pbRender)cache.pbRender(); else vPlaybook()}
+const PB_VIEWS=[["type","By type"],["formation","By formation"],["concept","By concept"],["defense","Against a beaten defense"]];
 function pbSections(d,view,keep){
   const byId=Object.fromEntries(d.plays.map(p=>[p.id,p]));
   const shown=ids=>ids.map(i=>byId[i]).filter(p=>p&&keep(p));
   if(view==="formation"){
     const snapLab=Object.fromEntries((d.snaps||[]).map(x=>[x.id,x.label.toLowerCase()]));
-    return d.formations.map(f=>{const ps=shown(f.plays);
+    return pbTabs(view,d.formations.map(f=>{const ps=shown(f.plays);
       const snaps=[...new Set(f.snaps)].map(x=>snapLab[x]||x).join(" · ");
-      return pbSection(f.label,`${f.note} Snap: ${snaps}.`,ps.length,ps.map(p=>pbCard(p,(p.formation_snaps[f.id]||[]).map(x=>snapLab[x]||x).join(" / ")+(p.home_formation===f.id?" · scheme":""))))}).join("")}
-  if(view==="concept")return d.concepts.map(c=>{const ps=shown(c.plays);
-    return pbSection(c.label,c.note,ps.length,ps.map(p=>pbCard(p,"")))}).join("");
-  if(view==="defense")return ["coverage","pressure","package"].flatMap(g=>d.defenses.filter(x=>x.group===g)).map(x=>{const ps=shown(x.plays);
+      return pbSection(f.label,`${f.note} Snap: ${snaps}.`,ps.length,ps.map(p=>pbCard(p,(p.formation_snaps[f.id]||[]).map(x=>snapLab[x]||x).join(" / ")+(p.home_formation===f.id?" · scheme":""))))}))}
+  if(view==="concept")return pbTabs(view,d.concepts.map(c=>{const ps=shown(c.plays);
+    return pbSection(c.label,c.note,ps.length,ps.map(p=>pbCard(p,"")))}));
+  if(view==="defense")return pbTabs(view,["coverage","pressure","package"].flatMap(g=>d.defenses.filter(x=>x.group===g)).map(x=>{const ps=shown(x.plays);
     const note=x.group==="coverage"?"Plays that exploit this coverage (advantage points to the right of the name).":x.group==="pressure"?"Plays that punish the blitz.":"Runs that work against this defensive personnel.";
-    return pbSection(x.label,note,ps.length,ps.map(p=>pbCard(p,`+${p.fits[x.id]}`)))}).join("");
-  return d.categories.map(c=>{const ps=d.plays.filter(p=>p.category===c.id&&keep(p));return pbSection(c.label,"",ps.length,ps.map(p=>pbCard(p,"")))}).join("");
+    return pbSection(x.label,note,ps.length,ps.map(p=>pbCard(p,`+${p.fits[x.id]}`)))}));
+  return pbTabs(view,d.categories.map(c=>{const ps=d.plays.filter(p=>p.category===c.id&&keep(p));return pbSection(c.label,"",ps.length,ps.map(p=>pbCard(p,"")))}));
 }
 async function vPlaybook(){
-  const d=await api("/api/playbook"); cache.playbook=d;
+  const d=await api("/api/playbook"); cache.playbook=d; cache.pbRender=vPlaybookDraw;
+  vPlaybookDraw();
+}
+function vPlaybookDraw(){
+  const d=cache.playbook;
   const f=cache.pbFilter||"all", view=cache.pbView||"type";
-  const chips=[["all","All games"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybook()">${n}</button>`).join(" ");
-  const tabs=PB_VIEWS.map(([k,n])=>`<button class="btn ${view===k?"primary":""}" onclick="cache.pbView='${k}';vPlaybook()">${n}</button>`).join(" ");
+  const chips=[["all","All games"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
+  const tabs=PB_VIEWS.map(([k,n])=>`<button class="btn ${view===k?"primary":""}" onclick="cache.pbView='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const sec=pbSections(d,view,p=>f==="all"||p.base);
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} games · ${d.formations.length} formations · ${d.concepts.length} Concepts · click a play for details</span><span style="margin-left:auto">${chips}</span></div>
     <div class="row" style="margin-top:8px;gap:6px">${tabs}</div>
@@ -103,12 +118,16 @@ async function vSchemes(){
           <p><b>Origin.</b> ${esc(c.origin)}</p><p><b>Philosophy.</b> ${esc(c.philosophy)}</p><p><b>Known for.</b> ${esc(c.known_for)}</p><p><b>Ideal personnel.</b> ${esc(c.ideal)}</p></div>
         <div><h3 style="margin:0 0 4px">How it plays</h3>${d.philosophy.map(meter).join("")}
           <h3 style="margin:10px 0 0;font-size:13px" class="good">Strengths</h3>${ul(c.strengths)}<h3 style="margin:10px 0 0;font-size:13px" class="warn">Weaknesses</h3>${ul(c.weaknesses)}</div></div></div>`;
+    cache.pbRender=vSchemes;
     if(side==="offense"){
-      const grid=(title,ps)=>ps.length?`<h3 class="pbh">${title} <span class="muted">${ps.length}</span></h3><div class="pbgrid">`+ps.map(p=>
+      const grid=ps=>`<div class="pbgrid">`+ps.map(p=>
         `<div class="pbcard" onclick="showSchemePlay('${p.id}')">${playSvg(p.diagram,false)}<div class="pbt"><b>${esc(p.label)}</b>${p.signature?` <span class="chip" style="font-size:10px" title="Signature play: worked all week, small execution bonus">SIGNATURE</span>`:""}</div>
-        <div class="bar" title="Weight in this playbook"><span class="l" style="width:auto;margin-right:4px">Usage</span><div class="t"><i style="width:${Math.min(100,p.weight*30)}%"></i></div></div></div>`).join("")+`</div>`:"";
-      body+=`<div class="card"><h3 style="margin:0 0 6px">Formations and personnel</h3><table><tbody>${d.formations.map(f=>`<tr><td><b>${esc(f.label)}</b></td><td class="num muted">×${f.weight}</td><td class="muted">${esc(f.note)}</td></tr>`).join("")}</tbody></table>
-        <p class="muted" style="margin:8px 0 0">Favorite personnel: ${d.personnel.map(p=>`<b>${esc(p.id)}</b> (×${p.weight})`).join(" · ")||"—"}</p></div>`+grid("Signature plays",d.signature)+grid("Favorite passes",d.passes)+grid("Favorite runs",d.runs);
+        <div class="bar" title="Weight in this playbook"><span class="l" style="width:auto;margin-right:4px">Usage</span><div class="t"><i style="width:${Math.min(100,p.weight*30)}%"></i></div></div></div>`).join("")+`</div>`;
+      const forms=`<table><tbody>${d.formations.map(f=>`<tr><td><b>${esc(f.label)}</b></td><td class="num muted">×${f.weight}</td><td class="muted">${esc(f.note)}</td></tr>`).join("")}</tbody></table>
+        <p class="muted" style="margin:8px 0 0">Favorite personnel: ${d.personnel.map(p=>`<b>${esc(p.id)}</b> (×${p.weight})`).join(" · ")||"—"}</p>`;
+      const tabs=[["Formations",d.formations.length,forms],["Signature plays",d.signature.length,grid(d.signature)],["Favorite passes",d.passes.length,grid(d.passes)],["Favorite runs",d.runs.length,grid(d.runs)]].filter(t=>t[1]);
+      const k="scheme_"+side; let cur=(cache.pbTab||{})[k]; if(!tabs.some(t=>t[0]===cur))cur=tabs[0][0];
+      body+=`<div class="card"><div class="pbtabs">${tabs.map(t=>`<button class="pbtab ${t[0]===cur?"on":""}" data-k="${k}" data-t="${esc(t[0])}" onclick="pbPickTab(this)">${t[0]} <span>${t[1]}</span></button>`).join("")}</div>${tabs.find(t=>t[0]===cur)[2]}</div>`;
     }else{
       body+=`<div class="card"><h3 style="margin:0 0 6px">Coverages</h3>${d.coverages.length?d.coverages.map(x=>`<div class="bar"><span class="l" style="width:110px">${esc(x.label)}${d.signature.includes(x.id)?` <span class="chip" style="font-size:10px">SIG</span>`:""}</span><div class="t"><i style="width:${Math.min(100,x.weight*30)}%"></i></div><b style="width:40px;text-align:right">×${x.weight}</b></div>`).join(""):`<p class="muted">No preferred coverage: the plan is chosen against each opponent.</p>`}
         <p class="muted" style="margin:8px 0 0">${d.blitz!=null?`Blitz rate ×${d.blitz} · Press ${Math.round((d.press||0)*100)} %`:""}${d.personnel.length?` · Favorite packages: ${d.personnel.map(p=>`<b>${esc(p.id)}</b>`).join(", ")}`:""}</p></div>`;

@@ -155,3 +155,8 @@ a.star.on,a.star:hover{color:var(--warn)}
 .hero .ovr{display:flex;flex-direction:column;align-items:center;min-width:64px}.hero .ovr b{font-size:34px;line-height:1;color:var(--gc);text-shadow:0 0 10px color-mix(in srgb,var(--gc) 50%,transparent)}
 .hero .ovr span{font-size:10px;letter-spacing:.15em;color:var(--muted)}.hero .hpos{font-size:18px;font-weight:700;letter-spacing:.05em}
 .teams button.sel{border-color:var(--accent);box-shadow:var(--glow)}
+.pbtabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0;border-bottom:1px solid var(--line,#334);padding-bottom:6px}
+.pbtab{background:transparent;border:1px solid transparent;border-radius:6px 6px 0 0;color:inherit;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px;opacity:.75}
+.pbtab:hover{opacity:1;background:rgba(127,127,127,.12)}
+.pbtab.on{opacity:1;font-weight:600;background:rgba(127,127,127,.2);border-color:rgba(127,127,127,.4)}
+.pbtab span{font-size:11px;opacity:.6;margin-left:2px}
