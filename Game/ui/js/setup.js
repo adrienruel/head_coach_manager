@@ -94,7 +94,7 @@ const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fa
 function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
 const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
 const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
-const CHAR_ATTRS={play_calling:"Play call",gameplanning:"Game plan",player_developpement:"Development",teaching:"Tutorial",team_chemistry:"Cohesion",discipline:"Discipline"};
+const CHAR_ATTRS={play_calling:"Play call",gameplanning:"Game plan",player_developpement:"Development",teaching:"Teaching",team_chemistry:"Cohesion",discipline:"Discipline"};
 const charLeft=()=>CHAR_POINTS-Object.values(CHAR.boosts).reduce((a,b)=>a+b,0);
 function charBoost(a,d){
   const cur=CHAR.boosts[a]||0;
