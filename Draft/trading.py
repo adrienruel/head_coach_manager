@@ -169,6 +169,8 @@ def _tolerance(base, skills, team):
     return base / trade_scale(skills[team])
 
 
+PICK_WINDOW = 3                  # années de picks échangeables : la draft en cours + 2 suivantes (en NFL : 3 drafts à la fois)
+PICK_COUNT_LIMIT = 1.6           # plafond dur en NOMBRE de picks : une équipe ne détient jamais plus de 1,6 x la moyenne de la ligue (~34 picks sur 3 ans pour une moyenne de 21)
 PICK_HOARD_LIMIT = 0.08          # une équipe IA qui vend son pick n'accepte plus de paquet qui la ferait dépasser 8 % du capital de picks de la ligue (moyenne : ~3 %)
 
 
@@ -257,6 +259,18 @@ def _scarcity(owned, giving, mean):
     return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean)))) if mean > 0 else 1.0
 
 
+def overstocked(draft_capital, team, extra=0):
+    """Vrai si `team` détiendrait plus de PICK_COUNT_LIMIT x la moyenne de la ligue en recevant `extra` picks de plus (le plafond en valeur ne voit pas les piles de picks de fin de tour)."""
+    counts = draft_capital["Owner"].value_counts()
+    mean = float(len(draft_capital)) / max(1, draft_capital["Team"].nunique())
+    return mean > 0 and int(counts.get(team, 0)) + extra > PICK_COUNT_LIMIT * mean
+
+
+def trim_window(draft_capital, year):
+    """Retire les picks au-delà de la fenêtre échangeable (draft de `year` et PICK_WINDOW - 1 suivantes)."""
+    return draft_capital[draft_capital["Year"] <= year + PICK_WINDOW - 1].copy()
+
+
 def hoard_share(draft_capital, team, extra=0.0):
     """Part du capital de picks de la ligue détenue par `team` après avoir reçu `extra` de valeur (plus tout ce qu'elle possède déjà)."""
     values = draft_capital["Value"].astype(float)
@@ -338,8 +352,9 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
                     "pick_value": base}
     if best is None or (rng is not None and rng.random() >= trade_probability(rnd, seller_phil)):
         return None
-    if seller not in excluded_buyers and hoard_share(draft_capital, seller, best["bundle_value"] - base) > PICK_HOARD_LIMIT:
-        return None                                      # le vendeur IA accumule déjà trop de capital : pas de dynasties de picks
+    if seller not in excluded_buyers and (hoard_share(draft_capital, seller, best["bundle_value"] - base) > PICK_HOARD_LIMIT
+                                          or overstocked(draft_capital, seller, len(best_idx) - 1)):
+        return None                                      # le vendeur IA accumule déjà trop de capital ou de picks : pas de dynasties de picks
     best["picks"] = [pick_key(r) for _, r in draft_capital.iloc[best_idx].iterrows()]      # les clés ne sont construites que pour l'offre retenue
     return best
 
@@ -434,8 +449,10 @@ def rollover_capital(draft_capital, year):
     Fin de draft : les picks de `year` sont tous consommés ; les numéros de pick des années suivantes redeviennent
     génériques (1000 x tour) et une nouvelle année de picks est ajoutée (chaque équipe garde 3 ans d'avance).
     """
-    dc = draft_capital[draft_capital["Year"] > year].copy()
+    dc = draft_capital[(draft_capital["Year"] > year) & (draft_capital["Year"] <= year + PICK_WINDOW)].copy()     # fenêtre de PICK_WINDOW drafts après celle-ci
     dc["Pick"] = (dc["Pick"] // 1000) * 1000
+    if dc["Year"].max() >= year + PICK_WINDOW:
+        return dc
     latest = dc[dc["Year"] == dc["Year"].max()].copy()
     latest["Year"] += 1
     return pd.concat([dc, latest], ignore_index=True)

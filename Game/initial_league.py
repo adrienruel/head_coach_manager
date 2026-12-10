@@ -47,7 +47,7 @@ def build_capital(order, capital, year, teams):
     cur = order.rename(columns={"Teams": "Team"}).copy()
     cur["Year"], cur["Owner"] = int(year), cur["Team"]
     cur["Value"] = [float(values.get(p, floor)) for p in cur["Pick"]]
-    future = capital[capital["Year"] > year].copy()
+    future = capital[(capital["Year"] > year) & (capital["Year"] <= year + 2)].copy()
     if "Team" in future.columns and "Owner" in future.columns:
         future["Owner"] = future["Team"]
     return pd.concat([cur[["Team", "Round", "Year", "Owner", "Pick", "Value"]], future], ignore_index=True)

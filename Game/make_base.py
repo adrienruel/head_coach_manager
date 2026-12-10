@@ -96,6 +96,15 @@ def shift_to_start_year(target, last_season, start_year):
     return factor
 
 
+def trim_pick_window(target, year):
+    """Le preset ne garde que 3 drafts de picks (celle de `year` et les 2 suivantes) : c'est la fenêtre échangeable."""
+    import pandas as pd
+    path = os.path.join(target, "Rosters", "draft_capital.csv")
+    if os.path.exists(path):
+        df = pd.read_csv(path)
+        df[df["Year"] <= year + 2].to_csv(path, index=False)
+
+
 def reset_draft_capital(target):
     """Chaque équipe repart avec tous ses propres picks : le capital de picks hérité d'une longue simulation est très inégal (l'inégalité vient du point de départ)."""
     import pandas as pd
@@ -137,6 +146,7 @@ def build_base(export_dir, label=None, start_year=None, reset_picks=False):
         if start_year and int(start_year) != last + 1:
             shift_to_start_year(stage, last, int(start_year))
             last = int(start_year) - 1
+        trim_pick_window(stage, int(start_year) if start_year else last + 1)
         if reset_picks:                                     # par défaut les picks restent ceux de la simulation (les équipes qui ont échangé gardent leur avantage)
             reset_draft_capital(stage)
         archive_old_presets()

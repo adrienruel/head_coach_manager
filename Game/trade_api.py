@@ -12,7 +12,7 @@ import pandas as pd
 from Game import economy, gm
 from Game import player_trading as PT
 from Draft import trading as DT
-from Draft.trading import PICK_HOARD_LIMIT as PT_HOARD_LIMIT
+from Draft.trading import PICK_HOARD_LIMIT as PT_HOARD_LIMIT, PICK_COUNT_LIMIT as PT_COUNT_LIMIT
 from Game import season, team_mode, trade_windows
 from Game.core import (team_cap, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
 from Game.season import season_progress
@@ -686,11 +686,15 @@ def accept_offer(save, team, player_id, pick_keys):
 PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de picks au-delà de 8 % du capital de picks de la ligue (moyenne : ~3 %)
 
 
-def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT):
-    """Vrai si `team` dépasserait `limit` du capital de picks de la ligue en recevant des picks pour `incoming_value`."""
+def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_count=0):
+    """Vrai si `team` dépasserait `limit` du capital de picks de la ligue (en valeur) ou le plafond en nombre de picks en recevant `incoming_count` picks pour `incoming_value`."""
     owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
     total = sum(owned.values())
-    return total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit
+    if total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit:
+        return True
+    counts = {t: len(ctx.picks(t)) for t in ctx.teams}
+    mean = sum(counts.values()) / max(1, len(counts))
+    return mean > 0 and counts.get(team, 0) + incoming_count > PT_COUNT_LIMIT * mean
 
 
 PICK_DRAIN_FROM = 0.055          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
@@ -826,7 +830,7 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
                 accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
                 if not (accepted_a and accepted_b):
                     continue
-                if _would_hoard(ctx, a, total):                 # le vendeur accumule déjà trop de picks : pas de dynasties de capital
+                if _would_hoard(ctx, a, total, incoming_count=len(keys)):                 # le vendeur accumule déjà trop de picks : pas de dynasties de capital
                     continue
                 move_assets(save, {pid: b}, {k: a for k in keys})
                 entry = {**base, "from": a, "to": b, "player": p["name"], "position": p["position"], "picks": labels, "value": round(total), "kind": kind}

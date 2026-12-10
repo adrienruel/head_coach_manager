@@ -437,7 +437,7 @@ def next_year(progress):
 def _ensure_draft_capital(year):
     """Supprime les picks des années passées et crée ceux des années à venir s'ils manquent (3 ans d'avance)."""
     dc = pd.read_csv("Rosters/draft_capital.csv")
-    dc = dc[dc["Year"] >= year]
+    dc = dc[(dc["Year"] >= year) & (dc["Year"] <= year + 2)]       # 3 drafts échangeables : la draft en cours + 2
     for y in range(year, year + 3):
         if (dc["Year"] == y).any():
             continue
