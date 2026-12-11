@@ -391,6 +391,56 @@ def defense_view():
             "blitzes": {b: {"name": x.name, "extra_rushers": x.extra_rushers, "coverage_penalty": x.coverage_penalty, "pool": list(x.pool)} for b, x in BLITZES.items()}}
 
 
+DEF_VS_OFFENSE = {"4-3": ("21", "under_center"), "3-4": ("21", "under_center"), "nickel": ("11", "shotgun"), "dime": ("10", "shotgun")}      # offensive look each package is drawn against
+
+
+def defense_diagram(front="base", coverage="cover_3", blitz="none", personnel=None):
+    """
+    Defensive diagram in screen coordinates (same frame as `diagram`): offense in the backfield (context, grey), the defense lined up as the engine does it
+    (FootballEngine/geometry.defense_alignment: front geometry + coverage), and each defender's assignment:
+    rush (arrow to the QB), man (line to his receiver), zone (circle on his landmark). `personnel` defaults to the front's first allowed package.
+    """
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS, DEF_PERSONNEL
+    d = DEF_FRONTS[front]
+    code = personnel if personnel in DEF_PERSONNEL else next((p for p in d.personnel if p in DEF_PERSONNEL), "nickel")
+    dp = DEF_PERSONNEL[code]
+    off_code, snap = DEF_VS_OFFENSE[code]
+    form = canonical_formation(snap, off_code)
+    pers = OFF_PERSONNEL[off_code]
+    off = SimpleNamespace(ol=_stub(5), qb=SimpleNamespace(), rbs=_stub(pers.rb), tes=_stub(pers.te), wrs=_stub(pers.wr))
+    los, by = 0.0, G.MID
+    off_slots = G.offense_alignment(off, form, los, by)
+    dfn = SimpleNamespace(dl=_stub(dp.dl), lb=_stub(dp.lb), cb=_stub(dp.cb), s=_stub(dp.s), front=None if front == "base" else front)
+    b = BLITZES[blitz]
+    groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
+    pool = [p for g in b.pool for p in groups[g]] if b.extra_rushers else []
+    pool += [p for g in groups.values() for p in g if p not in pool] if len(pool) < b.extra_rushers else []
+    rushers = list(dfn.dl) + pool[:b.extra_rushers]
+    slots, jobs = G.defense_alignment(dfn, coverage, rushers, off_slots, los, by)
+    flip = lambda y: round(G.FIELD_W - y, 1)                                      # noqa: E731
+    pos = lambda s: [flip(s.y), round(s.x - los, 1)]                              # noqa: E731
+    players = [{"label": s.label, "group": s.group, "x": flip(s.y), "y": round(s.x - los, 1)} for s in off_slots if s.group in ("OL", "QB", "RB", "WR", "TE")]
+    players += [{"label": s.label, "group": s.group, "x": flip(s.y), "y": round(s.x - los, 1)} for s in slots]
+    receiver = {id(s.player): s for s in off_slots}
+    qb = next((s for s in off_slots if s.group == "QB"), None)
+    routes = []
+    for s in slots:
+        job = jobs.get(id(s.player))
+        if job is None:
+            continue
+        start = pos(s)
+        if job.kind == "rush":
+            end = [flip(qb.y if qb else by) + (0.0 if abs(s.y - by) < 1.0 else (-1.5 if s.y > by else 1.5)), round((qb.x - los) if qb else -4.0, 1) + 1.0]
+            routes.append({"label": s.label, "kind": "rush", "pts": [end], "settle": False, "start": start})
+        elif job.kind == "man" and id(job.target) in receiver:
+            t = receiver[id(job.target)]
+            routes.append({"label": s.label, "kind": "man", "pts": [pos(t)], "settle": True, "start": start})
+        elif job.kind in ("zone", "deep_free"):
+            routes.append({"label": s.label, "kind": "zone", "deep": bool(job.deep), "pts": [[flip(job.y), round(job.x - los, 1)]], "settle": True, "start": start})
+    return {"front": front, "front_name": d.name, "coverage": coverage, "coverage_name": COVERAGES[coverage].name, "blitz": blitz, "blitz_name": b.name,
+            "personnel": code, "against": FORMATIONS[form]["set_label"], "players": players, "routes": routes}
+
+
 def defense_team_view(save):
     """Your defense's playbook: the DC's scheme, its fronts (with the coverages and blitzes it pairs with each) and the team's mastery of every front, coverage and blitz."""
     from FootballEngine import knowledge
@@ -422,10 +472,13 @@ def defense_team_view(save):
             continue
         d = DEF_FRONTS[f]
         tac = SCH.front_tactics(scheme_name, f)
+        top_cov = next(iter(tac["coverage"]), "cover_3")
         fronts.append(item(f"front:{f}", d.name, {"id": f, "personnel": list(d.personnel), "weight": round(w, 2), "run": d.run, "rush": d.rush, "note": d.note,
+                                                  "diagram": defense_diagram(f, top_cov if top_cov in COVERAGES else "cover_3"),
                                                   "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"weight": v}) for c, v in tac["coverage"].items() if c in COVERAGES][:5],
                                                   "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"weight": v}) for b, v in tac["blitz"].items() if b in BLITZES][:5]}))
     return {"team": team, "scheme": scheme_name, "players": len(pids), "signature": [COVERAGES[c].name for c in signature if c in COVERAGES], "fronts": fronts,
-            "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"id": c, "signature": c in signature}) for c in COVERAGES],
-            "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"id": b, "extra_rushers": BLITZES[b].extra_rushers}) for b in BLITZES if b != "none"],
+            "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"id": c, "signature": c in signature, "diagram": defense_diagram("base", c, personnel="nickel")}) for c in COVERAGES],
+            "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"id": b, "extra_rushers": BLITZES[b].extra_rushers, "pool": list(BLITZES[b].pool),
+                                                              "diagram": defense_diagram("base", "cover_1", b, personnel="nickel")}) for b in BLITZES if b != "none"],
             "positions": list(knowledge.DEFENSE_POSITIONS)}

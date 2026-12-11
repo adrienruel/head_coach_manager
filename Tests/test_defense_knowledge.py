@@ -256,6 +256,31 @@ class DefenseView(unittest.TestCase):
         self.assertEqual(len(v["coverages"]), 7)
         self.assertTrue(any(x["base"] for x in v["fronts"]))
 
+    def test_defense_diagrams_place_eleven_defenders_with_assignments(self):
+        from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+        from Game import playbook_view as V
+        for front in DEF_FRONTS:
+            d = V.defense_diagram(front, "cover_3")
+            self.assertEqual(sum(p["group"] in KN.DEFENSE_POSITIONS for p in d["players"]), 11, front)
+            self.assertTrue(all(r["kind"] in ("rush", "man", "zone") for r in d["routes"]))
+            self.assertGreaterEqual(sum(r["kind"] == "rush" for r in d["routes"]), 3)
+        zones = V.defense_diagram("base", "cover_3", personnel="nickel")
+        self.assertTrue(any(r["kind"] == "zone" and r["deep"] for r in zones["routes"]))
+        man = V.defense_diagram("base", "cover_1", personnel="nickel")
+        self.assertTrue(any(r["kind"] == "man" for r in man["routes"]))
+        base = sum(r["kind"] == "rush" for r in V.defense_diagram("base", "cover_1", "none", "nickel")["routes"])
+        for b, spec in BLITZES.items():
+            rush = sum(r["kind"] == "rush" for r in V.defense_diagram("base", "cover_1", b, "nickel")["routes"])
+            self.assertEqual(rush, base + spec.extra_rushers, b)
+        for c in COVERAGES:
+            V.defense_diagram("base", c, personnel="dime")
+
+    def test_view_carries_a_diagram_for_every_item(self):
+        from Game import playbook_view as V
+        v = V.defense_team_view({"team": "Patriots"})
+        for item in v["fronts"] + v["coverages"] + v["blitzes"]:
+            self.assertTrue(item["diagram"]["players"] and item["diagram"]["routes"], item["key"])
+
 
 if __name__ == "__main__":
     unittest.main()

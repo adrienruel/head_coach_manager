@@ -1,6 +1,6 @@
 /* ---------- Playbook : le book de votre équipe, avec le schéma de chaque jeu (Game/playbook_view.py) ---------- */
-const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff"};
-const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6"};
+const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff",DL:"#ff5c5c",LB:"#ff9f43",CB:"#18c5d9",S:"#e8e8ff"};
+const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff"};
 
 /* schéma SVG : x = largeur du terrain (0-53,3), y = profondeur en yards (vers le haut = vers l'en-but adverse) */
 function playSvg(d,big){
@@ -13,8 +13,12 @@ function playSvg(d,big){
     <rect width="${W}" height="${H}" rx="2" fill="#0f2a1c"/>`;
   for(let k=-5;k<=deepest;k+=5){const yy=sy(k);if(yy>=0&&yy<=H)o+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#ffffff" stroke-opacity="${k===0?0:.07}" stroke-width=".2"/>`}
   o+=`<line x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}" stroke="#2f81ff" stroke-opacity=".75" stroke-width=".35" stroke-dasharray="1.2 .8"/>`;
+  const isDef=d.front!==undefined;                              /* defensive diagram: the offense is drawn dimmed for context */
   for(const r of d.routes){
     const pts=[r.start,...r.pts], col=ROUTE_COLOR[r.kind]||"#fff";
+    if(r.kind==="man"){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-dasharray="1 .7" stroke-opacity=".9"/>`;continue}
+    if(r.kind==="zone"){const e=r.pts[0];o+=`<ellipse cx="${e[0]}" cy="${sy(e[1])}" rx="${r.deep?9:5}" ry="${r.deep?4.2:3.2}" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".55" stroke-width=".25" stroke-dasharray="1.2 .8"/>`;
+      o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".25" stroke-opacity=".5"/>`;continue}
     if(r.kind==="block"){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-opacity=".7"/>`;
       o+=`<line x1="${e[0]-1}" y1="${sy(e[1])}" x2="${e[0]+1}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".6" stroke-opacity=".8"/>`;continue}
     const path=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+sy(p[1])).join("");
@@ -22,8 +26,9 @@ function playSvg(d,big){
     if(r.settle){const e=r.pts[r.pts.length-1];o+=`<line x1="${e[0]-1.2}" y1="${sy(e[1])}" x2="${e[0]+1.2}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".7"/>`}
   }
   for(const p of d.players){
-    o+=`<circle cx="${p.x}" cy="${sy(p.y)}" r="${rad}" fill="${GRP_COLOR[p.group]||"#fff"}" stroke="#0a0e14" stroke-width=".3"/>`;
-    if(big&&p.group!=="OL")o+=`<text x="${p.x}" y="${sy(p.y)+.55}" font-size="1.45" text-anchor="middle" font-weight="700" fill="#0a0e14">${esc(p.label.replace(/\d/g,""))}</text>`;
+    const dim=isDef&&["OL","QB","RB","WR","TE"].includes(p.group);
+    o+=`<circle cx="${p.x}" cy="${sy(p.y)}" r="${rad}" fill="${GRP_COLOR[p.group]||"#fff"}" fill-opacity="${dim?.35:1}" stroke="#0a0e14" stroke-width=".3"/>`;
+    if(big&&p.group!=="OL"&&!dim)o+=`<text x="${p.x}" y="${sy(p.y)+.55}" font-size="1.45" text-anchor="middle" font-weight="700" fill="#0a0e14">${esc(p.label.replace(/\d/g,""))}</text>`;
   }
   return o+"</svg>";
 }
@@ -84,14 +89,24 @@ function dfBar(x){
 function dfChips(list,tag){
   return list.map(x=>`<span class="chip" style="font-size:11px" title="Mastery ${x.mastery}${x.base?" · base defense":""}">${esc(x.name)} <b class="${masteryClass(x.mastery)}">${Math.round(x.mastery)}</b> <span class="muted">${Math.round((x.weight||0)*100)}%</span></span>`).join(" ");
 }
+function showDefKey(key){
+  const d=cache.defPlaybook; if(!d)return;
+  const x=[...d.fronts,...d.coverages,...d.blitzes].find(i=>i.key===key); if(!x)return;
+  const dg=x.diagram, info=[["Package",dg.personnel],["Drawn against",dg.against],["Front",dg.front_name],["Coverage",dg.coverage_name],["Pressure",dg.blitz==="none"?"none":dg.blitz_name]].map(([k,v])=>`<tr><td class="muted">${k}</td><td>${esc(v)}</td></tr>`).join("");
+  $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(x.name)}${x.base?` <span class="chip">base defense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(dg,true)}</div><div style="min-width:200px"><table><tbody>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(x.mastery)}"><b>${x.mastery}</b> / 100</td></tr></tbody></table>
+    ${x.note?`<p style="margin:10px 0 0">${esc(x.note)}</p>`:""}
+    <p class="muted" style="margin:10px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.DL}"></span>DL <span class="lg" style="background:${GRP_COLOR.LB}"></span>LB <span class="lg" style="background:${GRP_COLOR.CB}"></span>CB <span class="lg" style="background:${GRP_COLOR.S}"></span>S · red arrow = pass rush, dashed line = man coverage, circle = zone landmark. The offense (dimmed) is only there for context.</p></div></div>`;
+  $("#modal").style.display="flex";
+}
 function dfCard(f){
-  return `<div class="pbcard" style="min-width:300px"><div class="pbt"><b>${esc(f.name)}</b>${f.base?` <span class="chip" style="font-size:10px">BASE</span>`:""} <span class="chip" style="font-size:10px">${esc(f.personnel.join(" / "))}</span></div>
+  return `<div class="pbcard" style="min-width:300px;cursor:pointer" onclick="showDefKey('${f.key}')">${playSvg(f.diagram,false)}<div class="pbt"><b>${esc(f.name)}</b>${f.base?` <span class="chip" style="font-size:10px">BASE</span>`:""} <span class="chip" style="font-size:10px">${esc(f.personnel.join(" / "))}</span></div>
     <p class="muted" style="margin:4px 0;font-size:12px">${esc(f.note||"")}</p>${dfBar(f)}
     <div style="margin-top:6px;font-size:12px"><span class="muted">Coverages</span><div class="row" style="gap:4px;flex-wrap:wrap">${dfChips(f.coverages)}</div></div>
     <div style="margin-top:6px;font-size:12px"><span class="muted">Pressure</span><div class="row" style="gap:4px;flex-wrap:wrap">${dfChips(f.blitzes)}</div></div></div>`;
 }
 function dfSimple(x){
-  return `<div class="pbcard"><div class="pbt"><b>${esc(x.name)}</b>${x.base?` <span class="chip" style="font-size:10px">BASE</span>`:""}${x.signature?` <span class="chip" style="font-size:10px" title="Scheme signature coverage">SIGNATURE</span>`:""}${x.in_playbook?"":` <span class="chip" style="font-size:10px" title="Not in your coordinator's playbook">OFF-BOOK</span>`}</div>${dfBar(x)}</div>`;
+  return `<div class="pbcard" style="cursor:pointer" onclick="showDefKey('${x.key}')">${playSvg(x.diagram,false)}<div class="pbt"><b>${esc(x.name)}</b>${x.base?` <span class="chip" style="font-size:10px">BASE</span>`:""}${x.signature?` <span class="chip" style="font-size:10px" title="Scheme signature coverage">SIGNATURE</span>`:""}${x.in_playbook?"":` <span class="chip" style="font-size:10px" title="Not in your coordinator's playbook">OFF-BOOK</span>`}</div>${dfBar(x)}</div>`;
 }
 function defenseSections(d){
   const keep=cache.pbFilter==="base"?(x=>x.base):(()=>true);
