@@ -54,6 +54,18 @@ class Spread(unittest.TestCase):
         self.assertTrue(spread.engine_frame(df)["grade"].equals(df["grade"]))
 
 
+class ProspectClassScale(unittest.TestCase):
+    def test_a_generated_class_is_not_stretched_again(self):
+        rng = np.random.default_rng(1)
+        new_scale = rng.normal(67.7, 4.0, 420)          # classe fraîchement générée : écart-type sous WIDE_STD, mais déjà à la nouvelle échelle
+        self.assertTrue(spread.is_wide_class(new_scale))
+        self.assertFalse(spread.is_wide(new_scale))      # le critère de la ligue s'y trompait (CB à 55 de vitesse)
+
+    def test_an_old_scale_class_is_still_migrated(self):
+        rng = np.random.default_rng(2)
+        self.assertFalse(spread.is_wide_class(rng.normal(75.0, 2.7, 420)))
+
+
 class FreeAgencyWeek(unittest.TestCase):
     def test_no_instant_signing_during_the_auction(self):
         save = {"phase": "free_agency", "fa": {"over": False, "bids": {}, "asking": {}, "auction": [], "week": 1, "weeks": 8}}

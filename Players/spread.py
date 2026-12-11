@@ -38,6 +38,19 @@ def is_wide(grades):
     return len(grades) > 10 and float(grades.std()) > WIDE_STD
 
 
+CLASS_NEW_MEAN = 71.5               # classe de prospects : moyenne ancienne échelle ~75, échelle des rookies ~67,7 (voir Draft/generate_all_prospects.rookie_scale)
+
+
+def is_wide_class(grades):
+    """
+    Une classe de prospects est-elle déjà à la nouvelle échelle ? Son écart-type (~3,7 à 4,2 une fois générée) est plus faible que celui de la ligue : le
+    critère is_wide la prenait pour l'ancienne échelle et la ré-étalait à chaque chargement de partie (moyenne 68 -> 44 : des CB à 55 de vitesse).
+    On regarde donc la moyenne : l'ancienne échelle est centrée vers 75, la nouvelle sous 71,5.
+    """
+    grades = pd.Series(grades).dropna()
+    return len(grades) > 10 and (float(grades.mean()) < CLASS_NEW_MEAN or float(grades.std()) > WIDE_STD)
+
+
 def stretch(df, cols, weights_by_pos, compute_grades, target_fn, potentials=None, passes=3):
     """
     Décale les attributs applicables (> 10) de chaque joueur pour que sa note devienne `target_fn(note)`.
@@ -111,7 +124,7 @@ def migrate_league(progress=lambda m: None):
         changed = True
     if os.path.exists("Draft/all_prospects_ratings.csv"):
         prospects = pd.read_csv("Draft/all_prospects_ratings.csv")
-        if not is_wide(prospects["grade"]):
+        if not is_wide_class(prospects["grade"]):
             cols = attribute_columns(prospects, attributes)
             pot_path = "Draft/all_prospects_potentials.csv"
             pots = pd.read_csv(pot_path, index_col=0) if os.path.exists(pot_path) else None
