@@ -273,7 +273,7 @@ def r1_retention(year, signed):
 
 
 # Part des titulaires selon l'expérience (NFL, en %) : rookies, 1 à 3 ans, 4 à 6 ans, 7 ans et plus
-NFL_EXP_SHARE = {"exp0": 6.0, "exp1_3": 40.0, "exp4_6": 40.0, "exp7p": 15.0}
+NFL_EXP_SHARE = {"exp0": 6.0, "exp1_3": 35.0, "exp4_6": 35.0, "exp7p": 25.0}
 
 
 def experience_shares(players):
@@ -381,6 +381,26 @@ def round_shares(players):
     return out
 
 
+def round_shares_real(starts, full):
+    """Comme round_shares, mais sur les DÉPARTS RÉELS des matchs (un départ = un joueur au premier snap d'un match, K et P exclus) : mesure aussi les matchs où un remplaçant prend la place du titulaire."""
+    keys = [f"starters_r{r}" for r in range(1, 8)] + ["starters_udfa"]
+    if not starts:
+        return {k: None for k in keys}
+    df = pd.DataFrame([(pid,) for ids in starts.values() for pid in ids], columns=["player_id"])
+    info = full.drop_duplicates("player_id").set_index("player_id")
+    df = df.join(info[[c for c in ("position", "entry_age") if c in info.columns]], on="player_id")
+    df = df[df["position"].notna() & ~df["position"].isin(["K", "P"])]
+    rounds = df["player_id"].map(ROUND_OF)
+    entered = df["entry_age"].notna() & ~df["player_id"].isin(INITIAL_CLASS) if "entry_age" in df.columns else rounds.notna()
+    udfa = entered & rounds.isna()
+    total = int(rounds.notna().sum() + udfa.sum())
+    if total < 200:
+        return {k: None for k in keys}
+    out = {f"starters_r{r}": float((rounds == r).sum() / total * 100) for r in range(1, 8)}
+    out["starters_udfa"] = float(udfa.sum() / total * 100)
+    return out
+
+
 def collect(year):
     """Mesure la saison `year` à partir des fichiers du projet (à appeler après les playoffs, avant l'intersaison)."""
     from Game import economy
@@ -407,7 +427,13 @@ def collect(year):
     metrics.update({f"starters_{k}": v for k, v in experience_shares(signed).items()})
     status = pd.read_csv("Players/player_status.csv") if os.path.exists("Players/player_status.csv") else None
     team_names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
-    metrics.update(start_metrics(game_starts(year), rt, full, status, team_names))                # titulaires réels match par match
+    starts = game_starts(year)
+    metrics.update(start_metrics(starts, rt, full, status, team_names))                # titulaires réels match par match
+    real_rounds = round_shares_real(starts, full)
+    for k, v in real_rounds.items():                             # starters_r* / starters_udfa = part des départs réels ; l'ancienne mesure (par la note) est gardée en starters_by_grade_*
+        metrics[f"starters_by_grade_{k.replace('starters_', '')}"] = metrics.get(k)
+        if v is not None:
+            metrics[k] = v
     for k in NFL_EXP_SHARE:                                      # starters_exp* = part des DÉPARTS RÉELS par expérience ; l'ancienne mesure (par la note) est gardée en starters_by_grade_exp*
         metrics[f"starters_by_grade_{k}"] = metrics.get(f"starters_{k}")
         if metrics.get(f"gs_{k}") is not None:
@@ -493,8 +519,11 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
                      f"max share {r['pick_share_max']:.1%} ({r['pick_top_team']}), Gini {r['pick_gini']:.2f}, draft picks {r['pick_own_share']:.0%} ; "
                      f"Draft trades {r['trades_draft']} ({r['picks_moved_draft']} picks), undrafted {r['trades_other']} ({r['picks_moved_other']} picks)")
         if export_dir and (not export_after or len(rows) <= export_after):
-            export_rolling(export_dir, year, len(rows))
-            progress(f"State after {len(rows)} seasons exported in {export_dir}")
+            try:
+                export_rolling(export_dir, year, len(rows))
+                progress(f"State after {len(rows)} seasons exported in {export_dir}")
+            except Exception as exc:                                  # fichier verrouillé (OneDrive, éditeur) : ne jamais tuer un run de 25 saisons pour un export
+                progress(f"WARNING: export after {len(rows)} seasons failed ({type(exc).__name__}: {str(exc)[:200]}) - the run continues")
         if len(rows) < seasons:
             headless.play_offseason(year + 1, progress)
     return pd.DataFrame(rows)

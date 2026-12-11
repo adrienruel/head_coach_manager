@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import pandas as pd
 
@@ -55,6 +56,18 @@ class GameStarts(unittest.TestCase):
         self.assertGreater(m["gs_backup_share"], 0.0)
         self.assertLess(m["gs_availability"], 100.0)
         self.assertAlmostEqual(m["gs_exp0"] + m["gs_exp1_3"] + m["gs_exp4_6"] + m["gs_exp7p"], 100.0)
+
+
+class RealRounds(unittest.TestCase):
+    def test_shares_follow_real_starts_not_the_depth_by_grade(self):
+        full = pd.DataFrame({"player_id": ["r1", "r2", "u1", "old"], "position": ["WR", "WR", "WR", "WR"], "entry_age": [21, 21, 21, None]})
+        with mock.patch.dict(LH.ROUND_OF, {"r1": 1, "r2": 2}, clear=True), mock.patch.object(LH, "INITIAL_CLASS", set()):
+            starts = {("1", "A"): ["r1"] * 150 + ["u1"] * 50 + ["old"] * 100, ("2", "A"): ["r2"] * 100}
+            out = LH.round_shares_real(starts, full)
+        self.assertAlmostEqual(out["starters_r1"], 150 / 300 * 100)                  # les départs de "old" (hors classes suivies) ne comptent pas
+        self.assertAlmostEqual(out["starters_r2"], 100 / 300 * 100)
+        self.assertAlmostEqual(out["starters_udfa"], 50 / 300 * 100)
+        self.assertIsNone(LH.round_shares_real({}, full)["starters_r1"])
 
 
 class CycleRebase(unittest.TestCase):
