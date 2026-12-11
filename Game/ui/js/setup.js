@@ -34,7 +34,7 @@ async function vSetup(){
     const sel=P.scenarios.find(x=>x.id===HOME.scenario);
     const teamBtns=(list,cur)=>`<div class="teams">${list.map(t=>`<button data-team="${esc(t)}" class="${cur===t?"sel":""}" onclick="previewTeam('${t}')"><b>${esc(t)}</b></button>`).join("")}</div>`;
     const body=scen?`<div class="card"><h2>Scenarios</h2>
-        <div class="teams">${P.scenarios.map(x=>`<button class="${x.id===HOME.scenario?"sel":""}" onclick="pickScenario('${x.id}')"><b>${esc(x.label)}</b>${x.start_week?` · week ${x.start_week}`:""}<div class="muted" style="font-size:12px;font-weight:400">${esc(x.detail)}</div></button>`).join("")}</div></div>
+        <div class="teams">${P.scenarios.map(x=>`<button class="${x.id===HOME.scenario?"sel":""}" onclick="pickScenario('${x.id}')"><b>${esc(x.label)}</b>${x.start_week?` · week ${x.start_week}`:""}<div class="muted" style="font-size:12px;font-weight:400">${esc(x.detail)}</div>${x.warning?`<div style="font-size:12px;font-weight:400;color:#e0a030;margin-top:4px">${esc(x.warning)}</div>`:""}</button>`).join("")}</div></div>
         ${sel?(sel.teams&&sel.teams.length?`<div class="card"><h2>${esc(sel.label)} · Eligible teams</h2><p class="muted">Click on a team to see its roster, staff, and picks.</p>${teamBtns(sel.teams,HOME.preview)}</div><div id="teamPreview"></div>`
           :`<div class="card muted">${sel.teams?"No eligible teams in this league.":"Scenario not prepared: run \"python -m Game.make_base --scenarios-only\"."}</div>`):""}`
       :`<p class="muted">Click on a team to see its roster, staff, and picks before starting.</p><div id="teamPreview"></div>
@@ -120,7 +120,8 @@ async function newGame(team){
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Scenarios are not available in Career Mode.",true);return}
-  if(!confirm(`Run this scenario with the ${team} ? The current game is saved in the autosave.`))return;
+  const wx=((HOME.scenarios||[]).find(y=>y.id===id)||{}).warning;
+  if(!confirm(`Run this scenario with the ${team} ? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
   startJob("/api/scenario_start",{id,team,mode:MODE});
 }
 async function regenReady(){if(!confirm("Delete the ready offseason? The next part will recalculate the offseason from the starting league."))return;try{await api("/api/preset_regen",{});toast("Preset deleted");vSetup()}catch(e){toast(e.message,true)}}

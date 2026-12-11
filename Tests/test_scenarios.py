@@ -118,6 +118,12 @@ class EligibleTeams(unittest.TestCase):
         self.assertEqual(scenarios.eligible_teams("young_qb", s), list("ABCDE"))
         self.assertEqual(scenarios.eligible_teams("three_peat", s, champion="D")[0], "D")
 
+    def test_scenarios_that_rewrite_the_team_carry_a_warning(self):
+        items = {x["id"]: x for x in scenarios.listing()}
+        for k in ("rebuild", "qb_out", "three_peat", "cap_hell", "young_qb"):
+            self.assertTrue(items[k]["warning"].startswith("Warning:"), k)
+        self.assertIsNone(items["playoff_race"]["warning"])               # rien n'est modifié dans l'effectif
+
     def test_stage_and_listing(self):
         self.assertEqual(scenarios.stage_of("qb_out"), 3)
         self.assertEqual(scenarios.stage_of("rebuild"), 0)

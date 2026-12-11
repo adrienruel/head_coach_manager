@@ -30,17 +30,17 @@ QB_OUT_AFTER_WEEK = 3
 SCENARIOS = {
     "standard": {"label": "Free agency", "detail": "No particular constraints."},
     "rebuild": {"label": "Rebuild", "detail": "Your team is in ruins (weak starters). The owner is patient: "
-                                                      "Goal: A playoff qualification within 3 seasons.", "seasons": 3},
+                                                      "Goal: A playoff qualification within 3 seasons.", "seasons": 3, "warning": "Warning: the ratings of your best players are lowered at the start, so your team will be weaker than the real one."},
     "qb_out": {"label": "Quarterback injured", "detail": "The season has started: 3 weeks played, and your star QB gets injured for "
-                                                        "the rest of the year, with a very weak backup. Goal: still make the playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK},
+                                                        "the rest of the year, with a very weak backup. Goal: still make the playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK, "warning": "Warning: your star QB gets injured and your backup QB's ratings are lowered, so your team will not match the real one."},
     "three_peat": {"label": "Three-peat", "detail": "You inherit a championship roster, with a demanding owner. "
-                                                   "Goal: 3 consecutive titles.", "seasons": 3},
+                                                   "Goal: 3 consecutive titles.", "seasons": 3, "warning": "Warning: the ratings of your best players are raised at the start, so your team will be stronger than the real one."},
     "cap_hell": {"label": "Cap Hell", "detail": "An average team whose payroll is strangled by bad contracts. Goal: "
-                                                "Achieve at least 8% of the salary cap space AND make the playoffs in 3 seasons.", "seasons": 3},
+                                                "Achieve at least 8% of the salary cap space AND make the playoffs in 3 seasons.", "seasons": 3, "warning": "Warning: several of your players' contracts are rewritten (salary and length); their ratings are unchanged."},
     "playoff_race": {"label": "Playoff race", "detail": "Mid-season: 8 games are played, your middle-of-the-pack team must "
                                                               "snag a playoff spot. The trade deadline is approaching.", "seasons": 1, "start_week": 8},
     "young_qb": {"label": "Young QB", "detail": "A weak team, but a 22-year-old QB with very high potential on a small 4-year contract. "
-                                                "Goal: make the playoffs in 3 seasons while keeping this QB.", "seasons": 3},
+                                                "Goal: make the playoffs in 3 seasons while keeping this QB.", "seasons": 3, "warning": "Warning: your starting QB is replaced by a young, healthy, hard-working version of himself: his age, ratings, potential, hidden traits and contract are rewritten."},
 }
 CAP_SPACE_GOAL = 0.08
 BAD_CONTRACTS = 10
@@ -116,7 +116,7 @@ def listing(presets_module=None):
         if k == "standard":
             continue
         week = stage_of(k)
-        out.append({"id": k, "label": v["label"], "detail": v["detail"], "teams": elig.get(k), "start_week": week or None,
+        out.append({"id": k, "label": v["label"], "detail": v["detail"], "warning": v.get("warning"), "teams": elig.get(k), "start_week": week or None,
                     "stage_preset": stage_preset(week) if week else None})
     return out
 
