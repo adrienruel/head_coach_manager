@@ -46,10 +46,12 @@ def set_team_building(save, on):
     return {"team_building": st["team_building"]}
 
 
-def on_focus_set(save, game, offense, defense):
-    """Le focus du coaches meeting vient d'être (re)défini : on le garde et on y ajoute les entraînements déjà faits."""
+def on_focus_set(save, game, offense, defense, double=None):
+    """Le focus du coaches meeting vient d'être (re)défini : on le garde et on y ajoute les entraînements déjà faits. `double` : {"rushers": [...], "receivers": [...]} joueurs adverses à doubler (None = inchangé)."""
     st = _state(save, game)
     st["monday"] = {"offense": list(offense), "defense": list(defense)}
+    if double is not None:
+        st["double"] = {"rushers": list(double.get("rushers") or []), "receivers": list(double.get("receivers") or [])}
     _write_plan(save, game, st)
 
 
@@ -57,7 +59,9 @@ def _write_plan(save, game, st):
     """Recalcule et enregistre le plan du match : focus du lundi + entraînements accumulés."""
     m_off, m_def = st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", [])
     off, dfn, weights = gameplan.week_focus(m_off, m_def, _training_list(st))
-    adapter.save_user_plan(save["year"], game["game_id"], save["team"], off, dfn, weights if st["training"] else None)
+    dbl = st.get("double") or {}
+    adapter.save_user_plan(save["year"], game["game_id"], save["team"], off, dfn, weights if st["training"] else None,
+                           double_rushers=dbl.get("rushers", ()), double_receivers=dbl.get("receivers", ()))
     save["gameplan"] = {"game_id": game["game_id"], "offense": list(off), "defense": list(dfn), "weights": weights}
 
 

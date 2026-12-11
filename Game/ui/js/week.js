@@ -195,7 +195,10 @@ function meetingCard(m,withActions=true,part){
   const planOf=side=>m.can_plan?m.can_plan[side]:m.can_coach;               // mode Carrière : un coordinateur offensif ne prépare que l'attaque
   const opt=(list,sel,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block"><input type="checkbox" ${sel.includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleFocus('${side}','${o.id}',this)"> ${esc(o.label)}</label>`).join("");
   const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"offense":"defense"}) — ${esc(x.reason)}${x.prior?` <span class="muted">(from their staff's reputation)</span>`:""} ${planOf(x.side)?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Select</button>`:""}</li>`).join("");
-  window._focus={offense:[...f.offense],defense:[...f.defense],max:f.max};
+  const dbl=f.double||{max:0,options:{rushers:[],receivers:[]},rushers:[],receivers:[]};
+  window._focus={offense:[...f.offense],defense:[...f.defense],max:f.max,double:{rushers:[...dbl.rushers],receivers:[...dbl.receivers],max:dbl.max}};
+  const dopt=(list,key,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block" title="${esc(o.name)}: rating ${num(o.value,0)}, grade ${num(o.grade,0)}"><input type="checkbox" ${dbl[key].includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleDouble('${key}','${o.id}',this)"> ${esc(o.name)} <span class="muted">${esc(o.position)} ${num(o.value,0)}</span></label>`).join("");
+  const dblBox=(key,side,title,help)=>dbl.max?`<div style="margin-top:8px"><b>${title}</b> <span class="muted" style="font-size:12px">(${dbl.max} at most) ${help}</span><div>${dopt(dbl.options[key],key,side)}</div></div>`:"";
   const head=`<div class="card"><h2>${title} · Coaches meeting</h2>
     <p>Next Game: <b>${g.at_home?"contre":"à"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"semaine "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
@@ -203,7 +206,7 @@ function meetingCard(m,withActions=true,part){
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
   const decisions=`<div class="card"><h3 style="margin-top:0">Decisions: focus of the week <span class="muted" style="font-size:12px">(${f.max} by side; +${f.points} execution pts × coordinator efficiency: offense ×${f.quality_offense}, defense ×${f.quality_defense})</span></h3>
     ${m.can_coach?"":`<p class="muted">GM Mode: the AI staff chooses the game plan.</p>`}
-    <div class="grid2"><div><b>Offense</b>${planOf("offense")?"":` <span class="muted" style="font-size:12px">prepared by your offensive coordinator</span>`}<div>${opt(f.offense_options,f.offense,"offense")}</div></div><div><b>Defense</b>${planOf("defense")?"":` <span class="muted" style="font-size:12px">prepared by your defensive coordinator</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div></div></div>
+    <div class="grid2"><div><b>Offense</b>${planOf("offense")?"":` <span class="muted" style="font-size:12px">prepared by your offensive coordinator</span>`}<div>${opt(f.offense_options,f.offense,"offense")}</div>${dblBox("rushers","offense","Double team their pass rushers","One of your blockers (or your RB / TE if your line has none to spare) helps against each of them: fewer sacks, slightly less protection elsewhere.")}</div><div><b>Defense</b>${planOf("defense")?"":` <span class="muted" style="font-size:12px">prepared by your defensive coordinator</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div>${dblBox("receivers","defense","Double team their receivers","Bracket coverage on each of them: far fewer targets for him, a little more room for the others.")}</div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Scouting advice:</p><ul>${sug}</ul>`:""}
     ${m.training?trainingBlock(m.training):""}
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Plays worked this week (play calling sheet + offensive focus; average mastery of your offense):</p>
@@ -329,12 +332,18 @@ function sheetAdd(sid){
 }
 function sheetDel(sid,i){const sheet={...SHEET.sheet};sheet[sid]=sheet[sid].filter((_,k)=>k!==i);sheetSave(sheet)}
 async function saveFocus(){
-  try{await api("/api/meeting_focus",{offense:window._focus.offense,defense:window._focus.defense});toast("Saved game plan")}catch(e){toast(e.message,true);vSeason()}
+  try{const d=window._focus.double;await api("/api/meeting_focus",{offense:window._focus.offense,defense:window._focus.defense,double:d?{rushers:d.rushers,receivers:d.receivers}:undefined});toast("Saved game plan")}catch(e){toast(e.message,true);vSeason()}
 }
 function toggleFocus(side,id,box){
   const list=window._focus[side], i=list.indexOf(id);
   if(i>=0)list.splice(i,1);
   else{if(list.length>=window._focus.max){box.checked=false;toast(`At most ${window._focus.max} Side focus`,true);return}list.push(id)}
+  saveFocus();
+}
+function toggleDouble(key,id,box){
+  const d=window._focus.double, list=d[key], i=list.indexOf(id);
+  if(i>=0)list.splice(i,1);
+  else{if(list.length>=d.max){box.checked=false;toast(`At most ${d.max} players to double team`,true);return}list.push(id)}
   saveFocus();
 }
 function applySuggestion(side,id){

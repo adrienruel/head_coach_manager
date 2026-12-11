@@ -49,13 +49,14 @@ def load_user_plans(year, game_id):
         return json.load(f).get(str(game_id), {})
 
 
-def save_user_plan(year, game_id, team, offense, defense, weights=None):
+def save_user_plan(year, game_id, team, offense, defense, weights=None, double_rushers=(), double_receivers=()):
     path = gameplans_path(year)
     data = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-    data.setdefault(str(game_id), {})[team] = {"offense": list(offense), "defense": list(defense), **({"weights": dict(weights)} if weights else {})}
+    data.setdefault(str(game_id), {})[team] = {"offense": list(offense), "defense": list(defense), **({"weights": dict(weights)} if weights else {}),
+                                         **({"double_rushers": list(double_rushers)} if double_rushers else {}), **({"double_receivers": list(double_receivers)} if double_receivers else {})}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
@@ -107,7 +108,8 @@ def build_plans(home, away, year, game_id):
     for t, other in ((home, away), (away, home)):
         if t.name in mine:
             out[t.name] = gameplan.make_plan(mine[t.name].get("offense"), mine[t.name].get("defense"), t.oc.play_calling, t.dc.gameplanning,
-                                           weights=mine[t.name].get("weights"))
+                                           weights=mine[t.name].get("weights"), double_rushers=mine[t.name].get("double_rushers"),
+                                           double_receivers=mine[t.name].get("double_receivers"))
         else:
             out[t.name] = gameplan.ai_plan(t, opponent=other)
     return out

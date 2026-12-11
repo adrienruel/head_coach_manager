@@ -567,14 +567,16 @@ class Game:
         pp += DEF_FRONTS[dcall.front or "base"].rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.012 * (qb_coach.teaching - 70.0) / 10.0 if qb_coach else 0.0
+        plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
+        doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else ()}     # joueurs adverses désignés pour le double team
         if self.engine == "2d" and P2D.supports("pass", concept.id):
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
-                              down=self.down, to_go=self.dist)
+                              down=self.down, to_go=self.dist, **doubles)
         else:
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
-                                 workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]})
+                                 workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)
         self._spatial(ev, res)
         ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
         ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}

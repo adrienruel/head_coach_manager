@@ -26,9 +26,12 @@ class Plan:
     quality_off: float = 1.0
     quality_def: float = 1.0
     weights: Dict[str, float] = field(default_factory=dict)      # poids de chaque focus (entraînements accumulés) ; absent = 1,0
+    double_rushers: Tuple[str, ...] = ()                         # attaque : rushers adverses (id) que l'on aide à bloquer (double team), MAX_DOUBLE au plus
+    double_receivers: Tuple[str, ...] = ()                       # défense : receveurs adverses (id) que l'on double (bracket), MAX_DOUBLE au plus
 
     def to_dict(self):
-        return {"offense": list(self.offense), "defense": list(self.defense), "weights": dict(self.weights)}
+        return {"offense": list(self.offense), "defense": list(self.defense), "weights": dict(self.weights),
+                "double_rushers": list(self.double_rushers), "double_receivers": list(self.double_receivers)}
 
     def w(self, focus: str) -> float:
         return self.weights.get(focus, 1.0)
@@ -54,7 +57,11 @@ def validate(offense, defense):
     return off, dfn
 
 
-def make_plan(offense, defense, oc_quality: float, dc_quality: float, weights: Optional[Dict[str, float]] = None) -> Plan:
+MAX_DOUBLE = 2                # joueurs adverses que l'on peut désigner par côté (double team contre un rusher, bracket sur un receveur)
+
+
+def make_plan(offense, defense, oc_quality: float, dc_quality: float, weights: Optional[Dict[str, float]] = None,
+              double_rushers=(), double_receivers=()) -> Plan:
     """`weights` (focus -> poids) vient de la semaine d'entraînement : il autorise plus de 2 focus par côté (voir week_focus)."""
     off, dfn = (tuple(offense or ()), tuple(defense or ())) if weights else validate(offense, defense)
     if weights:
@@ -62,7 +69,10 @@ def make_plan(offense, defense, oc_quality: float, dc_quality: float, weights: O
         for f in off + dfn:
             if f not in OFFENSE_FOCUS and f not in DEFENSE_FOCUS:
                 raise ValueError(f"Unknown focus : {f}")
-    return Plan(off, dfn, quality(oc_quality), quality(dc_quality), dict(weights or {}))
+    dr, dv = tuple(str(x) for x in (double_rushers or ())), tuple(str(x) for x in (double_receivers or ()))
+    if len(dr) > MAX_DOUBLE or len(dv) > MAX_DOUBLE:
+        raise ValueError(f"At most {MAX_DOUBLE} players to double team by side of ball.")
+    return Plan(off, dfn, quality(oc_quality), quality(dc_quality), dict(weights or {}), dr, dv)
 
 
 # --- Semaine d'entraînement : le focus stratégique du lundi + un focus par jour (mercredi, jeudi, vendredi) et par côté s'accumulent

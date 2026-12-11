@@ -872,7 +872,7 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
 def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_quality: float, dc_quality: float, rng,
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
-            to_go: Optional[float] = None) -> R.PassResult:
+            to_go: Optional[float] = None, double_rushers=(), double_receivers=()) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -890,7 +890,12 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     rushers = _rushers(dfn, blitz)
     # rusher dominant : l'attaque l'aide (double team par un OL libre) ou protège au maximum (RB et TE restent bloquer), comme dans le moteur de ligue (resolve.star_rusher_plan)
     star_plan, star_p = None, None
-    if rushers and off.ol:
+    chosen = [r for r in rushers if r.id in set(double_rushers or ())]
+    if chosen:                                                       # désignés par le joueur : double team (sans OL de reste, RB et TE restent bloquer)
+        star_p, star_plan = chosen[0], "help"
+        if len(chosen) > max(0, len(off.ol) - len(rushers)):
+            protect = True
+    elif rushers and off.ol:
         rv_of = lambda p: p.mix(pass_rush_technique=.55, pass_rush_strength=.45)      # noqa: E731
         star_p = max(rushers, key=rv_of)
         ol_avg = sum(o.mix(pass_block_footwork=.5, pass_block_strenght=.5) for o in off.ol) / len(off.ol)
@@ -905,6 +910,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     common = (cov.pressure + R.coach_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
               + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0))
     ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
+    if double_receivers:                                             # receveurs désignés par la défense : bracket (ouverture en moins), les autres un peu plus libres
+        qd = max(0.6, min(1.0, 0.6 + 0.4 * (dc_quality - 40.0) / 60.0))
+        for t in off.wrs + off.tes + off.rbs:
+            ctx[id(t)] = ctx.get(id(t), 0.0) - (R.DOUBLE_BRACKET * qd if t.id in set(double_receivers) else -R.DOUBLE_SPILL * qd)
     # --- QB : drop, fausse remise, bootleg
     drop_depth, drop_time = G.DROP[depth]
     set_x = los + (drop_depth if formation == "under_center" else min(drop_depth + 0.5, -5.8 - (0.0 if depth == "short" else 1.0)))
@@ -957,11 +966,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             o.info["target"] = d
             taken.add(id(d))
     extra_ol = [o for o in ol if o.info.get("target") is None]
-    star_d = w.body(star_p) if star_plan and star_p is not None else None
-    for o in extra_ol:                                      # OL sans rusher : aide le duel le plus proche (double-team), ou celui du rusher dominant
+    star_ds = [w.body(p) for p in (chosen or ([star_p] if star_plan and star_p is not None else []))]
+    star_ds = [d for d in star_ds if d is not None and id(d) in taken]
+    star_d = star_ds[0] if star_ds else None
+    for k, o in enumerate(extra_ol):                        # OL sans rusher : aide le duel le plus proche (double-team), ou celui du rusher dominant / désigné
         near = [x for x in ol if x.info.get("target") is not None]
-        if star_d is not None and id(star_d) in taken:
-            o.info["help"] = star_d
+        if star_ds:
+            o.info["help"] = star_ds[k % len(star_ds)]
         elif near:
             o.info["help"] = min(near, key=lambda x: abs(x.y - o.y)).info["target"]
     blockers_extra = [b for b in w.off if b.state == "block" and b.group in ("RB", "TE")]
@@ -972,8 +983,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             unblocked.remove(d)
             b.info["target"] = d
             taken.add(id(d))
-        elif star_d is not None and id(star_d) in taken:        # personne d'autre à prendre : le RB / TE aide contre le rusher dominant
-            b.info["help"] = star_d
+        elif star_ds:                                           # personne d'autre à prendre : le RB / TE aide contre le rusher dominant / désigné
+            b.info["help"] = star_ds[len(star_ds) - 1]
     if rb_main is not None and rb_main.info.get("check") and unblocked:      # le RB ramasse le blitzeur libre au lieu de sortir
         d = min(unblocked, key=lambda d: d.dist(rb_main))
         rb_main.state, rb_main.info["target"] = "block", d

@@ -145,6 +145,24 @@ def selected_focus(save, game):
     return (mine.get("offense", []), mine.get("defense", [])) if mine else ([], [])
 
 
+def selected_double(save, game):
+    """Joueurs adverses désignés pour le double team cette semaine : ({rushers}, {receivers}) d'identifiants."""
+    plans = adapter.load_user_plans(save["year"], game["game_id"]) if game else {}
+    mine = plans.get(save["team"]) or {}
+    return list(mine.get("double_rushers") or []), list(mine.get("double_receivers") or [])
+
+
+def double_options(opponent):
+    """Candidats au double team chez l'adversaire : ses meilleurs rushers (attaque : on les aide à bloquer) et ses meilleurs receveurs (défense : on les double)."""
+    sheet = roster.load_team(opponent)
+
+    def row(p, value):
+        return {"id": p.id, "name": p.name, "position": p.position, "value": round(float(value), 1), "grade": round(float(p.grade), 1)}
+    rush = [row(p, p.mix(pass_rush_technique=.55, pass_rush_strength=.45)) for pos in ("DL", "LB") for p in sheet.at(pos, 5 if pos == "DL" else 3)]
+    rec = [row(p, p.mix(route__running=.4, speed=.25, catching=.25, agility=.1)) for pos, n in (("WR", 4), ("TE", 2), ("RB", 1)) for p in sheet.at(pos, n)]
+    return {"rushers": sorted(rush, key=lambda x: -x["value"])[:6], "receivers": sorted(rec, key=lambda x: -x["value"])[:6]}
+
+
 def meeting(save):
     """Tout ce que le coaches meeting affiche : dernier match, adversaire, rapport de scouting, focus et leur efficacité."""
     if save.get("phase") != "season":
@@ -179,6 +197,8 @@ def meeting(save):
                     "suggestions": _suggestions(report) or [{**x, "prior": True} for x in staff["prior"]],        # no game analyzed yet: the staff's reputation guides the plan
                     "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
                     "points": gameplan.FOCUS_POINTS}
+    sel_r, sel_v = selected_double(save, game)
+    out["focus"]["double"] = {"max": gameplan.MAX_DOUBLE, "options": double_options(game["opponent"]), "rushers": sel_r, "receivers": sel_v}
     out["practice"] = _practice(save)
     from Game import training
     rep = save.get("training_report") or {}
@@ -207,7 +227,8 @@ def _compact(side):
     return {k: side[k] for k in keep if k in side}
 
 
-def set_focus(save, offense, defense):
+def set_focus(save, offense, defense, double=None):
+    """`double` : {"rushers": [id], "receivers": [id]} joueurs adverses à doubler (rushers : attaque ; receveurs : défense) ; None = inchangé."""
     game = upcoming_game(save)
     if not game:
         raise ValueError("No games this week.")
@@ -216,7 +237,13 @@ def set_focus(save, offense, defense):
         offense = offense if modes.can_plan(save, "offense") else list(auto.offense)
         defense = defense if modes.can_plan(save, "defense") else list(auto.defense)
     off, dfn = gameplan.validate(offense, defense)
+    if double is not None:
+        cur_r, cur_v = selected_double(save, game)
+        double = {"rushers": list(double.get("rushers", [])) if modes.can_plan(save, "offense") else cur_r,
+                  "receivers": list(double.get("receivers", [])) if modes.can_plan(save, "defense") else cur_v}
+        if len(double["rushers"]) > gameplan.MAX_DOUBLE or len(double["receivers"]) > gameplan.MAX_DOUBLE:
+            raise ValueError(f"At most {gameplan.MAX_DOUBLE} players to double team by side of ball.")
     from Game import week_days
-    week_days.on_focus_set(save, game, off, dfn)             # enregistre le plan (entraînements déjà faits compris)
+    week_days.on_focus_set(save, game, off, dfn, double)             # enregistre le plan (entraînements déjà faits compris)
     write_save(save)
     return meeting(save)

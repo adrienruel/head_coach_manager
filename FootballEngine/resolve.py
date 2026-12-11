@@ -360,6 +360,7 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
 
 
 STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
+DOUBLE_BRACKET, DOUBLE_SPILL = 6.0, 1.5     # receveur désigné par la défense : points d'ouverture en moins (x qualité du coordinateur) ; les autres en gagnent un peu (un défenseur est pris par le bracket)
 TARGET_COMFORT, TARGET_FATIGUE = 7, 4.0   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus) : 7 / 4,0 ramènent le receveur le plus ciblé de ~175 à ~160 cibles par saison (max ligue < 200)
 PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
 CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
@@ -392,7 +393,8 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None) -> List[Player]:
 def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags,
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
-                 formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None) -> PassResult:
+                 formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None,
+                 double_rushers=(), double_receivers=()) -> PassResult:
     qb = off.qb
     depth = concept.depth
     aware = qb["awareness"]
@@ -409,7 +411,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     helpers = off.rbs[:1] + off.tes[:1] if protect else []
     block_values = [p.mix(pass_block_footwork=.5, pass_block_strenght=.5) for p in off.ol]
 
-    def make_pairs(common_, helpers_, boost_i=None, boost=0.0):
+    def make_pairs(common_, helpers_, boosts=None):
+        boosts = boosts or {}
         helpers_ = list(helpers_)
         out = []
         for j, r in enumerate(rushers):
@@ -420,18 +423,29 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             else:
                 b, bv = None, Tuning.UNBLOCKED_VALUE
             rv = r.mix(pass_rush_technique=.55, pass_rush_strength=.45)
-            out.append((r, b, rv - bv + common_ - (boost if j == boost_i else 0.0)))
+            out.append((r, b, rv - bv + common_ - boosts.get(j, 0.0)))
         return out
 
     pairs = make_pairs(common, helpers)
-    star_i = max(range(len(pairs)), key=lambda i: pairs[i][2]) if pairs else None
-    star_plan = star_rusher_plan(pairs[star_i][2], oc_quality, rng) if star_i is not None else None
-    if star_plan:                                      # l'attaque a repéré le rusher dominant : double team, ou protection maximale
-        if star_plan == "max" and not protect:
+    chosen_i = [j for j, r in enumerate(rushers) if r.id in set(double_rushers or ())]
+    star_plan = None
+    if chosen_i:                                       # le joueur a désigné les rushers à doubler : l'attaque les double (un OL libre ; sans OL de reste, RB et TE restent bloquer)
+        qo = max(0.6, min(1.0, 0.6 + 0.4 * (oc_quality - 40.0) / 60.0))             # exécution selon le coordinateur (comme gameplan.quality)
+        if len(chosen_i) > max(0, len(off.ol) - len(rushers)) and not protect:
             protect = True
             common -= BLITZ_PROTECT_BONUS
             helpers = off.rbs[:1] + off.tes[:1]
-        pairs = make_pairs(common, helpers, star_i, Tuning.STAR_MAX_BONUS if star_plan == "max" else Tuning.STAR_HELP_BONUS)
+        pairs = make_pairs(common, helpers, {j: Tuning.STAR_HELP_BONUS * qo for j in chosen_i})
+        star_plan = "chosen"
+    else:
+        star_i = max(range(len(pairs)), key=lambda i: pairs[i][2]) if pairs else None
+        star_plan = star_rusher_plan(pairs[star_i][2], oc_quality, rng) if star_i is not None else None
+        if star_plan:                                  # l'attaque a repéré le rusher dominant : double team, ou protection maximale
+            if star_plan == "max" and not protect:
+                protect = True
+                common -= BLITZ_PROTECT_BONUS
+                helpers = off.rbs[:1] + off.tes[:1]
+            pairs = make_pairs(common, helpers, {star_i: Tuning.STAR_MAX_BONUS if star_plan == "max" else Tuning.STAR_HELP_BONUS})
     time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0)
     wins = [clip((Tuning.PAIR_BASE + Tuning.PAIR_SLOPE * d) * time_factor, 0.005, 0.5) for _, _, d in pairs]
     p_press = 1.0
@@ -482,6 +496,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     reads, chosen, chosen_o = [], None, 0.0
     candidates = _targets(off, concept, rng)[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
     best = None
+    bracket_ids = set(double_receivers or ())                  # le joueur a désigné des receveurs à doubler : bracket (ouverture en moins), les autres un peu plus libres
+    qd = max(0.6, min(1.0, 0.6 + 0.4 * (dc_quality - 40.0) / 60.0))
     skills = {id(t): _receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     skill_mean = sum(skills.values()) / max(1, len(skills))
     for i, t in enumerate(candidates):
@@ -500,6 +516,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - (PRESS_DEPTH[depth] if pressed_man else 0.0)
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
+             - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
