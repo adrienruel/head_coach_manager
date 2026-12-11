@@ -69,8 +69,11 @@ async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Speci
 async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}
 function playbookBlock(pb){
   if(!pb)return "";
-  const rows=[...pb].sort((a,b)=>(b.base-a.base)||(b.mastery-a.mastery));
-  return `<h3 style="margin:14px 0 4px">Playbook <span class="muted" style="font-size:12px;font-weight:400">mastery of every play (★ base offense; 66 = league average)</span></h3>
+  const skills=pb.filter(r=>r.skill).sort((a,b)=>b.mastery-a.mastery);
+  const rows=pb.filter(r=>!r.skill).sort((a,b)=>(b.base-a.base)||(b.mastery-a.mastery));
+  const bar=r=>`<div class="bar"><span class="l">${r.base?"★ ":""}${esc(r.label)}</span><div class="t"><i class="cur" style="width:${r.mastery}%"></i></div><b style="width:34px;text-align:right">${Math.round(r.mastery)}</b></div>`;
+  return `${skills.length?`<h3 style="margin:14px 0 4px">Assignments <span class="muted" style="font-size:12px;font-weight:400">what he can do in any play (blocks, protections, line tasks)</span></h3>${skills.map(bar).join("")}`:""}
+    <h3 style="margin:14px 0 4px">Playbook <span class="muted" style="font-size:12px;font-weight:400">mastery of every play (★ base offense; 66 = league average)</span></h3>
     ${rows.map(r=>`<div class="bar"><span class="l">${r.base?"★ ":""}${esc(r.label)}</span><div class="t"><i class="cur" style="width:${r.mastery}%"></i></div><b style="width:34px;text-align:right">${Math.round(r.mastery)}</b></div>`).join("")}`;
 }
 

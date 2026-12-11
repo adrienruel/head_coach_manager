@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
-from FootballEngine import adapter, knowledge
+from FootballEngine import adapter, assignments, knowledge
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 from Game import modes, training
 from Game.core import write_save
@@ -35,6 +35,8 @@ DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
 MINICAMP_RATE = 0.15                          # rookie minicamp : taux de base (x facteur d'apprentissage du joueur, 0,7 à 1,5) sur la base offensive ou défensive de son équipe
 KEEP_FAMILIAR = 0.5                           # nouveau coordinateur : part gardée de la maîtrise d'un jeu de son playbook que le joueur connaissait déjà (le reste : 0)
+SKILL_RATE = 0.6                              # une assignation partagée progresse à ce taux à chaque jeu qui la contient (elle revient dans plusieurs jeux : elle monte plus vite qu'un jeu isolé)
+KEEP_SKILL = 0.8                              # nouveau coordinateur : part gardée d'une assignation (bloc, protection, tâche de ligne) que son playbook utilise encore
 BASE_DEF_PATH = "Teams/base_defense.csv"      # (team, key) : base défensive de chaque équipe
 STAFF_PATH = "Teams/playbook_staff.csv"       # (team, side, coach) : coordinateurs au dernier apprentissage, pour détecter un changement
 FOCUS_PLAYS = {                               # focus offensifs du coaches meeting -> jeux travaillés
@@ -178,6 +180,10 @@ def _reset_for_coordinator(book, team, side, playbook):
         for k in keys:
             old = book.m.get((pid, k))
             book.m[(pid, k)] = KEEP_FAMILIAR * old if old is not None and k in playbook else 0.0
+        kept = assignments.skills_of_keys(pos.get(pid), playbook)               # blocs, protections, tâches de ligne : on garde ce que le nouveau playbook utilise encore
+        for s in assignments.all_skills(pos.get(pid)):
+            old = book.m.get((pid, s))
+            book.m[(pid, s)] = KEEP_SKILL * old if old is not None and s in kept else 0.0
 
 
 def _change_of_staff(book):
@@ -271,6 +277,7 @@ class Book:
         self._default = {p: knowledge.default_mastery(float(e), float(l)) for p, e, l in zip(self.players.index, self.players["exp"], learning)}
         self._factor = {p: knowledge.learn_factor(float(l)) for p, l in zip(self.players.index, learning)}
         self._team = self.players["team"].to_dict()
+        self._pos = self.players["position"].to_dict() if "position" in self.players.columns else {}
         self._offense = set(self.players.index[self.players["position"].isin(knowledge.OFFENSE_POSITIONS)]) if "position" in self.players.columns else set(self.players.index)
 
     def default(self, pid):
@@ -280,8 +287,22 @@ class Book:
         return self.m.get((pid, play), self.default(pid))
 
     def learn(self, pid, play, rate):
+        rate = max(0.0, min(0.6, rate))
         m = self.get(pid, play)
-        self.m[(pid, play)] = min(100.0, m + (100.0 - m) * max(0.0, min(0.6, rate)))
+        self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
+        for s in assignments.skills_for(self._pos.get(pid, ""), play):          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
+            ms = self.get(pid, s)
+            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * rate * SKILL_RATE)
+
+    def effective(self, pid, play):
+        """Maîtrise d'un jeu telle que le moteur la lit (knowledge.mastery_of) : assignations partagées + maîtrise propre."""
+        own = self.get(pid, play)
+        pos = self._pos.get(pid, "")
+        skills = assignments.skills_for(pos, play)
+        if not skills:
+            return own
+        w = assignments.WEIGHTS[pos]
+        return w * sum(self.get(pid, s) for s in skills) / len(skills) + (1.0 - w) * own
 
     def factor(self, pid):
         return self._factor[pid]
@@ -345,9 +366,9 @@ def camp_view(save):
     return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "min": CAMP_MIN, "max": CAMP_MAX,
             "selected": plays, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
             "plays": [{"id": p, "label": play_label(p), "kind": "run" if p in RUN_PLAYS else "pass",
-                       "mastery": round(sum(book.get(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS],
+                       "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS],
             "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
-                         "mastery": round(sum(book.get(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
+                         "mastery": round(sum(book.effective(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
 
 
 def _camp_gain(book, pids, plays, teach, complexity=1.0):
@@ -382,9 +403,9 @@ def run_camp(save, plays=None, player_ids=None):
     _change_of_team(book)
     _change_of_staff(book)
     rookie_minicamp(save, book, offense_players(), defense_players())
-    before = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
+    before = {p: sum(book.effective(pid, p) for pid in pids) / len(pids) for p in plays}
     _camp_gain(book, pids, plays, _teaching(team), scheme_complexity(team))
-    after = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
+    after = {p: sum(book.effective(pid, p) for pid in pids) / len(pids) for p in plays}
     book.save()
     base = load_base()
     base[team] = plays
@@ -564,6 +585,9 @@ def player_mastery(player_id):
     row = players.set_index("player_id").loc[pid]
     if row["position"] in knowledge.DEFENSE_POSITIONS:                 # défenseur : fronts, couvertures et blitzes
         base = load_base_defense().get(row["team"], [])
-        return [{"play": k, "label": def_key_label(k), "mastery": round(book.get(pid, k), 1), "base": k in base} for k in def_keys_all()]
-    base = load_base().get(row["team"], [])
-    return [{"play": p, "label": play_label(p), "mastery": round(book.get(pid, p), 1), "base": p in base} for p in OFF_PLAYS]
+        rows = [{"play": k, "label": def_key_label(k), "mastery": round(book.effective(pid, k), 1), "base": k in base} for k in def_keys_all()]
+    else:
+        base = load_base().get(row["team"], [])
+        rows = [{"play": p, "label": play_label(p), "mastery": round(book.effective(pid, p), 1), "base": p in base} for p in OFF_PLAYS]
+    rows += [{"play": s, "label": assignments.label(s), "mastery": round(book.get(pid, s), 1), "base": False, "skill": True} for s in assignments.all_skills(row["position"])]
+    return rows

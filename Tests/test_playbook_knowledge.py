@@ -201,7 +201,7 @@ class Learning(unittest.TestCase):
         players = self.PL.offense_players()
         pid = players.loc[players["team"] == "Patriots", "player_id"].iloc[0]
         rows = self.PL.player_mastery(pid)
-        self.assertEqual(len(rows), len(self.PL.OFF_PLAYS))
+        self.assertEqual(len([r for r in rows if not r.get("skill")]), len(self.PL.OFF_PLAYS))
         self.assertIsNone(self.PL.player_mastery("nobody"))
 
 

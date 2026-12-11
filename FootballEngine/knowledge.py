@@ -15,6 +15,8 @@ from typing import Dict, Optional, Tuple
 
 import pandas as pd
 
+from FootballEngine import assignments as AS
+
 MASTERY_PATH = "Players/playbook_mastery.csv"
 TRAITS_PATH = "Players/hidden_traits.csv"
 OFFENSE_POSITIONS = ("QB", "RB", "WR", "TE", "OL")
@@ -32,11 +34,25 @@ def default_mastery(exp: float, learning: float) -> float:
     return max(15.0, min(50.0, 30.0 + 1.5 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0)))
 
 
-def mastery_of(player, play: str) -> float:
+def own_mastery(player, key: str) -> float:
+    """Maîtrise propre à un jeu ou à un élément d'appel (sans les assignations partagées)."""
     m = getattr(player, "mastery", None) or {}
-    if play in m:
-        return m[play]
+    if key in m:
+        return m[key]
     return default_mastery(getattr(player, "exp", 0.0), player.a.get("learning", 70.0))
+
+
+def mastery_of(player, play: str) -> float:
+    """
+    Maîtrise d'un jeu par un joueur. Les postes qui ont des assignations partagées (FootballEngine/assignments.py : blocs et protections des OL, tâches des DL)
+    mélangent la moyenne de leurs assignations pour ce jeu et leur maîtrise propre du jeu ; les autres postes lisent seulement la maîtrise du jeu.
+    """
+    own = own_mastery(player, play)
+    skills = AS.skills_for(getattr(player, "position", ""), play)
+    if not skills:
+        return own
+    w = AS.WEIGHTS[player.position]
+    return w * sum(own_mastery(player, s) for s in skills) / len(skills) + (1.0 - w) * own
 
 
 def def_keys(front, coverage, blitz) -> list:
@@ -49,6 +65,8 @@ def def_keys(front, coverage, blitz) -> list:
 
 def call_mastery(player, keys) -> float:
     """Maîtrise moyenne d'un joueur sur les composantes d'un appel (défense : front + couverture + blitz)."""
+    if getattr(player, "position", "") == "DL":            # la ligne défensive ne dépend pas de la couverture appelée
+        keys = [k for k in keys if not k.startswith("cov:")] or keys
     return sum(mastery_of(player, k) for k in keys) / max(1, len(keys))
 
 

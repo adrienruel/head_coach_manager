@@ -115,7 +115,7 @@ class ColdPlaybook(unittest.TestCase):
             for rel in ("Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"):
                 self.assertFalse(os.path.exists(rel), rel)                                  # le départ à froid efface aussi les bases et les coordinateurs du preset
             kinds = {p.split(":")[0] if ":" in p else "offense" for p in df["play"]}
-            self.assertEqual(kinds, {"offense", "front", "cov", "blitz"})
+            self.assertEqual(kinds, {"offense", "front", "cov", "blitz", "skill"})
         finally:
             os.chdir(old)
             shutil.rmtree(tmp, ignore_errors=True)

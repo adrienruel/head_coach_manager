@@ -479,6 +479,12 @@ def cold_playbook():
     frames = []
     for players, keys in ((PL.offense_players(), PL.OFF_PLAYS), (PL.defense_players(), PL.def_keys_all())):
         frames.append(players[["player_id", "team"]].merge(pd.DataFrame({"play": list(keys)}), how="cross"))
+    from FootballEngine import assignments
+    for players in (PL.offense_players(), PL.defense_players()):                 # assignations partagées (blocs, protections, tâches de ligne) à 0 aussi
+        for position, g in players.groupby("position"):
+            skills = assignments.all_skills(position)
+            if skills:
+                frames.append(g[["player_id", "team"]].merge(pd.DataFrame({"play": skills}), how="cross"))
     df = pd.concat(frames, ignore_index=True)
     df["mastery"] = 0.0
     PL._write(df[["player_id", "play", "mastery", "team"]])
