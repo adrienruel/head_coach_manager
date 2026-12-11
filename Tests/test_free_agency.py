@@ -152,7 +152,8 @@ class WeeklyAuction(unittest.TestCase):
         self.assertGreaterEqual(s["salary"], 8e6)
         self.assertLessEqual(s["salary"], 14e6 if s["team"] == "HUMAN" else s["salary"])
         if len(res["signings"]) and s["bids"] >= 2:
-            self.assertAlmostEqual(s["salary"], min(s["runner_up"] * 1.02, 14e6) if s["runner_up"] * 1.02 > 8e6 else 8e6, delta=2000)
+            cap = 14e6 if s["team"] == "HUMAN" else float("inf")                                   # un gagnant IA est plafonné par sa propre enchère
+            self.assertAlmostEqual(s["salary"], min(s["runner_up"] * 1.02, cap) if s["runner_up"] * 1.02 > 8e6 else 8e6, delta=2000)
 
     def test_user_bid_below_asking_cannot_win_but_a_higher_one_can(self):
         p = {"player_id": "X", "position": "QB", "age": 27, "market": 10e6, "asking": 12e6, "true_grade": 80.0}

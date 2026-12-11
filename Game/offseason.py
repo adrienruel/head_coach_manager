@@ -7,9 +7,19 @@ import zlib
 import numpy as np
 import pandas as pd
 from Game import economy
+from Game import signing as SG
 from Game import free_agency as FA
 from Game import gm, gm_requests, modes
 from Game.core import DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
+
+
+def resign_asks(save, ratings, ids=None):
+    """Prix de re-signature (par player_id) : le prix du marché x la loyauté du joueur envers son équipe (plus il est loyal, moins il demande). Retourne (marché, re-signature)."""
+    from FootballEngine import knowledge
+    raw = market(save, ratings)
+    ids = list(raw.index) if ids is None else list(ids)
+    factor = pd.Series(economy.loyalty_factor([knowledge.loyalty(str(p)) for p in ids]), index=ids)
+    return raw, raw.reindex(ids) * factor
 
 
 def resign_candidates(save):
@@ -18,22 +28,27 @@ def resign_candidates(save):
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     mine = rt[(rt["team"] == ti) & (rt["contract"] <= 1)]
-    ask = market(save, ratings)
+    raw, adjusted = resign_asks(save, ratings)
+    ask = raw                                                     # franchise tag et option : sur le prix du marché, sans la remise de loyauté
     ev = _eval_for_team(save["team"])
     df = mine.merge(ratings[["player_id", "name", "position", "age", "exp"]], left_on="player", right_on="player_id")
     df = df.merge(ct[ct["Team"] == ti][["Player", "Offer"]], left_on="player", right_on="Player", how="left")
-    df["ask"] = df["player_id"].map(ask)
+    df["market"] = df["player_id"].map(raw)
+    df["ask"] = df["player_id"].map(adjusted)
+    from FootballEngine import knowledge as KN
+    df["loyalty"] = [KN.loyalty(str(p)) for p in df["player_id"]]
+    df["loyalty_pct"] = ((df["ask"] / df["market"] - 1.0) * 100.0).round(1)
     df["grade"] = df["player_id"].map(ev["Grade"]).round(1)
     df["potential"] = df["player_id"].map(ev["Potential Grade"]).round(1)
     df["resigned"] = df["player_id"].isin(save.get("resigned", []))
     df = df.rename(columns={"Offer": "salary"})
     prices = _tag_prices(save, ratings, ask)
-    df["tag_price"] = [economy.franchise_tag_price(prices.get(pos, []), a) for pos, a in zip(df["position"], df["ask"])]
+    df["tag_price"] = [economy.franchise_tag_price(prices.get(pos, []), a) for pos, a in zip(df["position"], df["market"])]
     from Game import contract_extras as CE
     first = save.get("first_round", {})
     df["option_price"] = [CE.option_price(a) if CE.option_available(first, p, save["year"], c) else None
-                          for p, a, c in zip(df["player_id"], df["ask"], df["contract"])]
-    out = _fmt(df[["player_id", "name", "position", "age", "exp", "grade", "potential", "salary", "ask", "resigned", "tag_price", "option_price"]]
+                          for p, a, c in zip(df["player_id"], df["market"], df["contract"])]
+    out = _fmt(df[["player_id", "name", "position", "age", "exp", "grade", "potential", "salary", "ask", "market", "loyalty", "loyalty_pct", "resigned", "tag_price", "option_price"]]
                .sort_values("ask", ascending=False))
     return {"players": out, "tag_used": bool(save.get("tag_used"))}
 
@@ -131,7 +146,7 @@ def offer_resign(save, player_id, salary, years):
     row = rt[(rt["team"] == ti) & (rt["player"] == player_id) & (rt["contract"] <= 1)]
     if row.empty:
         raise ValueError("This player is not on a contract expiring on your roster.")
-    ask = float(market(save, ratings)[player_id])
+    ask = float(resign_asks(save, ratings, [player_id])[1][player_id])          # prix du marché x loyauté
     salary, years = int(salary), int(years)
     if not 1 <= years <= 5:
         raise ValueError("Duration between 1 and 5 years.")
@@ -160,6 +175,7 @@ def rookie_reserve(save):
 def finish_resign(save):
     """Les équipes IA re-signent leurs joueurs, puis les contrats avancent d'un an et les non-signés partent."""
     import Rosters.rosters_functions as rf
+    from FootballEngine import knowledge
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
@@ -169,6 +185,7 @@ def finish_resign(save):
     neg_factors = gm.negotiation_factors()
     rookies = rookie_reserve(save)                     # les rookies de la draft arrivent sans condition : on leur garde de la place
     ask = market(save, ratings)
+    risks = _injury_risks(ratings)
     tag_prices = _tag_prices(save, ratings, ask)
     minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
     pos = ratings.set_index("player_id")["position"]
@@ -195,7 +212,9 @@ def finish_resign(save):
             pen = char.penalty(team, pid)
             if pen >= conduct.RESIGN_REFUSAL and pid not in wanted["keep"]:
                 continue                                         # joueur à problèmes connu : l'équipe ne le re-signe pas
-            scored.append(((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0) - pen, pid))
+            quote = float(ask.get(pid, 0)) * float(economy.loyalty_factor(knowledge.loyalty(str(pid))))
+            adjust = SG.resign_adjustment(float(risks.get(pid, 0.0)), float(ask.get(pid, 0)), quote)       # risque de blessure et rapport qualité / prix de son prix de re-signature
+            scored.append(((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0) - pen + adjust, pid))
         if len(expiring) and rng.random() < 0.4:                     # franchise tag sur le joueur le plus cher à garder
             star = max(expiring["player"], key=lambda p: float(ask.get(p, 0)))
             price = economy.franchise_tag_price(tag_prices.get(pos.get(star), []), ask[star])
@@ -211,7 +230,7 @@ def finish_resign(save):
                 continue
             same_pos = [g for g, p2 in scored if pos.get(p2) == position]
             depth_ok = sum(1 for g in same_pos if g > grade_val) < int(minimum.loc[position, "for_ratings"]) + 1 or pid in wanted["keep"]
-            price = float(ask[pid]) * rng.uniform(0.95, 1.05) * neg_factors.get(team, 1.0)         # le GM négocie le contrat
+            price = float(ask[pid]) * float(economy.loyalty_factor(knowledge.loyalty(str(pid)))) * rng.uniform(0.95, 1.05) * neg_factors.get(team, 1.0)         # le GM négocie le contrat ; un joueur loyal coûte moins
             if depth_ok and committed + price <= cap:
                 committed += price
                 new_rows.append([ti, pid, int(rng.integers(2, 6)) + 1])
@@ -439,6 +458,13 @@ def roster_fill_round(save):
     return log
 
 
+def _injury_risks(ratings):
+    """Risque de blessure (0 à 1) de chaque joueur : séquelles par zone, durabilité, blessure en cours, historique, usure, âge (Game/signing.py)."""
+    from FootballEngine import knowledge
+    from Game.core import load_status
+    return SG.injury_risks(ratings, load_status(), knowledge.load_body())
+
+
 def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     """État de chaque équipe IA pour les enchères : marge salariale, effectif, effectif par poste, seuils de titulaire, notes."""
     teams = teams_info()["Team"].tolist()
@@ -474,7 +500,8 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
                         "thresholds": thresholds, "minimum": {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS},
                         "starters": {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS},
                         "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY + rookies.get(team, 0.0), "neg_factor": neg_factors.get(team, 1.0),
-                        "grades": {pid: float(grades[pid]) - char.penalty(team, pid) for pid in fa_ids if pid in grades.index}}
+                        "grades": {pid: float(grades[pid]) - char.penalty(team, pid) for pid in fa_ids if pid in grades.index},
+                        "behavior": {pid: SG.behavior_risk(char.penalty(team, pid)) for pid in fa_ids if pid in grades.index}}
     return states
 
 
@@ -492,13 +519,14 @@ def advance_fa_week(save):
     mk = market(save, ratings)
     signed = set(rt["player"])
     rating_by = ratings.set_index("player_id")
+    risks = _injury_risks(ratings)
     players = []
     for pid in list(fa["auction"]) + [p for p in fa["bids"] if p not in set(fa["auction"])]:   # + joueurs hors enchères visés par vos offres
         if pid in signed or pid not in rating_by.index:
             continue
         r = rating_by.loc[pid]
         players.append({"player_id": pid, "position": r["position"], "age": int(r["age"]), "market": float(mk[pid]),
-                        "asking": _asking_for(save, fa, pid), "true_grade": float(r["grade"])})
+                        "asking": _asking_for(save, fa, pid), "true_grade": float(r["grade"]), "inj_risk": float(risks.get(pid, 0.0))})
     states = _fa_team_states(save, ratings, rt, ct, ev, [p["player_id"] for p in players])
     rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}-{week}".encode()))
     ai_for_user = not modes.controls_gm(save)

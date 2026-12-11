@@ -193,6 +193,12 @@ CLUTCH_SLOPE = 0.06           # points par point de clutch au-dessus / en dessou
 FORM_SD_MIN, FORM_SD_SPAN = 0.5, 5.0       # écart type de la forme du jour : 0,5 (consistency 100) à 5,5 (consistency 0)
 
 
+def loyalty(player_id: str) -> float:
+    """Loyauté (5-99, stable, propre au joueur) : un joueur loyal demande moins cher à son équipe pour re-signer (voir Game/economy.loyalty_factor). 50 = moyenne."""
+    h = int(hashlib.sha1(f"loyal-{player_id}".encode()).hexdigest()[:12], 16)
+    return round(max(5.0, min(99.0, random.Random(h).gauss(50.0, 18.0))), 1)
+
+
 def hidden_traits(player_id: str, overrides: Optional[Dict[str, Tuple[float, float]]] = None) -> Tuple[float, float]:
     """(consistency, clutch) du joueur : stables d'une saison à l'autre, jamais affichés."""
     if overrides and player_id in overrides:

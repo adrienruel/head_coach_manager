@@ -81,6 +81,27 @@ def age_factor(age):
     return np.where(np.asarray(age) > 29, np.clip(1 - 0.06 * (np.asarray(age) - 29), 0.5, 1.0), 1.0)
 
 
+VET_PREMIUM = 0.30             # les vétérans en pleine force (29-32 ans) demandent 30 % de plus à rang égal (avant la remise à l'échelle qui garde la masse salariale de la ligue)
+VET_RAMP = (25, 29)            # le supplément monte linéairement entre ces deux âges
+VET_HOLD_UNTIL = 32            # puis il reste en place jusqu'à cet âge ; au-delà le déclin attendu fait baisser le prix
+VET_FALL = 0.08                # perte de prix par année au-delà de VET_HOLD_UNTIL (plancher : 60 % du prix en pleine force)
+LOYALTY_SLOPE = 0.15           # un joueur à loyauté 99 demande ~15 % de moins à son équipe pour re-signer, un joueur à loyauté 5 ~13 % de plus (50 : le prix du marché)
+
+
+def vet_factor(age):
+    """Prix selon l'âge : un vétéran expérimenté demande plus qu'un jeune (prime d'expérience), puis le déclin attendu le fait baisser vers la fin de carrière."""
+    a = np.asarray(age, dtype=float)
+    lo, hi = VET_RAMP
+    ramp = 1.0 + VET_PREMIUM * np.clip((a - lo) / (hi - lo), 0.0, 1.0)
+    fall = np.clip(1.0 - VET_FALL * np.maximum(0.0, a - VET_HOLD_UNTIL), 0.6, 1.0)
+    return ramp * fall
+
+
+def loyalty_factor(loyalty):
+    """Multiplicateur du prix de re-signature selon la loyauté du joueur (0-100) : plus il est loyal, moins il coûte."""
+    return 1.0 - LOYALTY_SLOPE * (np.asarray(loyalty, dtype=float) - 50.0) / 50.0
+
+
 def performance_factor(production, injured_weeks=0):
     """
     Effet de la production récente (50 = attendu) et de l'état de santé sur le prix : +/- 20 % au plus pour la production,
@@ -110,7 +131,11 @@ def market_values(ratings, reference_ids, year, production=None, injured_weeks=N
     base = np.array([curve_value(p, qq, year) for p, qq in zip(df["position"], q)])
     prod = production.reindex(df["player_id"]).values if production is not None else np.full(len(df), 50.0)
     inj = injured_weeks.reindex(df["player_id"]).fillna(0).values if injured_weeks is not None else np.zeros(len(df))
-    value = base * age_factor(df["age"].values) * performance_factor(prod, inj)
+    rel = base * performance_factor(prod, inj)
+    value = rel * vet_factor(df["age"].values)
+    in_ref = df["player_id"].isin(reference_ids).values
+    if in_ref.any() and value[in_ref].sum() > 0:
+        value = value * (rel * age_factor(df["age"].values))[in_ref].sum() / value[in_ref].sum()      # la prime des vétérans est prise aux autres : la masse salariale de la ligue ne bouge pas (plafond)
     value = np.maximum(min_salary(year), np.round(value, -3))
     return pd.Series(value, index=df["player_id"].values)
 

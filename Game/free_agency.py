@@ -9,6 +9,7 @@ plus il est confiant. Chaque semaine :
   * si personne n'atteint son prix minimum, il baisse ses prétentions pour la semaine suivante.
 Les vedettes trop confiantes restent donc sur le marché quelques semaines. La période dure FA_WEEKS semaines.
 """
+from Game import signing as SG
 from Players.spread import K as SPREAD_K
 import numpy as np
 
@@ -102,7 +103,9 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
                 continue
             bid = team_valuation(p["market"], g, p["true_grade"], st["thresholds"].get(pos, -1e9),
                                  st["counts"].get(pos, 0), st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng)
-            if bid is None or bid > st["cap_room"] - st.get("reserve", 0):
+            if bid is not None:                                # risque de blessure, risque de comportement et rapport qualité / prix (Game/signing.py)
+                bid *= SG.bid_factor(p.get("inj_risk", 0.0), st.get("behavior", {}).get(pid, 0.0), p["market"], p["asking"])
+            if bid is None or bid < MIN_SALARY or bid > st["cap_room"] - st.get("reserve", 0):
                 continue
             offers.append({"team": team, "max": bid, "years": contract_years(p["age"], rng), "tiebreak": rng.random()})
         mine = user_bids.get(pid)
