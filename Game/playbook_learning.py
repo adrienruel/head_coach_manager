@@ -449,6 +449,20 @@ def run_camp(save, plays=None, player_ids=None):
     return camp_view(save)
 
 
+def run_minicamp(save):
+    """Rookie minicamp seul (une fois par saison, présaison) : les rookies de toute la ligue travaillent la base de leur équipe. Retourne le nombre de rookies."""
+    if save.get("phase") != "preseason":
+        raise ValueError("The rookie minicamp takes place in the preseason, after the draft.")
+    players, dplayers = offense_players(), defense_players()
+    book = Book(pd.concat([players, dplayers], ignore_index=True))
+    _change_of_team(book)
+    _change_of_staff(book)
+    n = rookie_minicamp(save, book, players, dplayers)
+    book.save()
+    write_save(save)
+    return n
+
+
 def ai_camps(save):
     """Début de saison : les équipes IA font leur camp (et la vôtre aussi si vous ne l'avez pas fait, avec la base conseillée)."""
     players, dplayers = offense_players(), defense_players()

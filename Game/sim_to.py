@@ -37,6 +37,11 @@ def targets(save):
     if phase in OFFSEASON:
         out.append({"id": "preseason", "label": "Preseason (after the draft)"})
     if phase in OFFSEASON or phase == "preseason":
+        if save.get("rookie_minicamp") != save.get("year"):
+            out.append({"id": "minicamp", "label": "Rookie minicamp"})
+        if not _camp_done(save):
+            out.append({"id": "camp", "label": "Training camp (rookie minicamp included)"})
+    if phase in OFFSEASON or phase == "preseason":
         out.append({"id": "season", "label": "Start of the season (week 1)"})
     if phase in OFFSEASON or phase == "preseason":
         out.append({"id": "regular", "label": "End of regular season"})
@@ -47,6 +52,11 @@ def targets(save):
         out.append({"id": "playoffs", "label": "End of the playoffs"})
     out.append({"id": "next_year", "label": "Next offseason (new year)"})
     return out
+
+
+def _camp_done(save):
+    st = save.get("training_camp") or {}
+    return st.get("year") == save.get("year") and bool(st.get("done"))
 
 
 def reached(save, target, start_year=None):
@@ -65,6 +75,10 @@ def reached(save, target, start_year=None):
         return phase in ("draft",) + AFTER_DRAFT
     if target == "preseason":
         return phase in AFTER_DRAFT
+    if target == "minicamp":
+        return phase in ("season", "season_done") or (phase == "preseason" and save.get("rookie_minicamp") == save.get("year"))
+    if target == "camp":
+        return phase in ("season", "season_done") or (phase == "preseason" and _camp_done(save))
     if target == "season":
         return phase in ("season", "season_done")
     if target == "regular":
@@ -76,7 +90,7 @@ def reached(save, target, start_year=None):
     raise ValueError("Unknown target.")
 
 
-def _advance(save, progress):
+def _advance(save, progress, target=None):
     """Une étape par défaut (le GM IA décide à votre place) depuis la phase actuelle."""
     from Game import coach_hiring, draft_api, lifecycle, offseason, season, udfa
     phase = save["phase"]
@@ -101,6 +115,15 @@ def _advance(save, progress):
     elif phase == "preseason":
         if udfa.is_open(save):
             udfa.finish(save)
+        if target in ("minicamp", "camp"):                       # s'arrête au camp : l'équipe fait le sien avec la base conseillée
+            from Game import playbook_learning
+            if target == "minicamp":
+                progress("Rookie minicamp...")
+                playbook_learning.run_minicamp(save)
+            else:
+                progress("Training camp...")
+                playbook_learning.run_camp(save)
+            return
         progress("AI GM: roster...")
         season.auto_fix_roster(save)
         season.start_season(save, progress)
@@ -130,5 +153,5 @@ def run(save, target, progress=print):
         guard += 1
         if guard > 200:
             raise RuntimeError("Simulation did not converge.")
-        _advance(save, progress)
+        _advance(save, progress, target)
         save = load_save()
