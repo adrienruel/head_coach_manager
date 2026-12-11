@@ -264,6 +264,37 @@ def formations():
     return out
 
 
+def assignments_view(team, book, players, position, plays):
+    """
+    Shared assignments of a position group (blocks and protections for the OL, line tasks for the DL): average mastery of the group on each, how many
+    plays rely on it, and the staff that teaches it (coordinator + position coach: Game/playbook_learning._skill_teaching).
+    """
+    from FootballEngine import assignments as AS
+    from FootballEngine import roster
+    group = list(players.loc[(players["team"] == team) & (players["position"] == position), "player_id"])
+    uses = {}
+    for key in plays:
+        for s in AS.skills_for(position, key):
+            uses[s] = uses.get(s, 0) + 1
+    items = [{"key": s, "label": AS.label(s), "mastery": round(sum(book.get(p, s) for p in group) / max(1, len(group)), 1), "plays": uses.get(s, 0),
+              "kind": s.split(":")[1]} for s in AS.all_skills(position)]
+    side = "OC" if position in knowledge_positions("offense") else "DC"
+    coaches = roster.coach_table().get(team) or {}
+    pos_key = PL.POSITION_COACH.get(position, "")
+
+    def who(k):
+        c = coaches.get(k)
+        return {"role": k, "name": getattr(c, "name", "—"), "teaching": round(float(c.teaching)) if c else None}
+    return {"position": position, "players": len(group), "weight": AS.WEIGHTS[position], "items": items,
+            "staff": {"coordinator": who(side), "position_coach": who(pos_key), "factor": round(PL._skill_teaching(team, position), 2), "plays_factor": round(
+                PL._teaching(team) if side == "OC" else PL._teaching_def(team), 2)}}
+
+
+def knowledge_positions(side):
+    from FootballEngine import knowledge
+    return knowledge.OFFENSE_POSITIONS if side == "offense" else knowledge.DEFENSE_POSITIONS
+
+
 def view(save):
     team = save.get("team")
     players = PL.offense_players()
@@ -275,6 +306,8 @@ def view(save):
     scheme = oc.scheme if oc else ""
     signature = SCH.offense_scheme(scheme).get("signature", ())
     plays = []
+    assign = assignments_view(team, book, players, "OL", PL.OFF_PLAYS)
+    ol_skill = {i["key"]: i["mastery"] for i in assign["items"]}
     for pid in PL.OFF_PLAYS:
         is_run = pid in RUN_PLAYS
         item = {"id": pid, "label": PL.play_label(pid), "kind": "run" if is_run else "pass", "category": category(pid), "base": pid in base, "signature": pid in signature,
@@ -289,6 +322,10 @@ def view(save):
             item["info"] = {"Depth": {"short": "Short", "intermediate": "Interception", "deep": "Long"}[c.depth],
                             "First target": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: c.fit.get(k, 0) for k in COVERS} if c.fit else {}
+        from FootballEngine import assignments as AS
+        skills = AS.skills_for("OL", pid)
+        if skills:
+            item["assignment"] = {"key": skills[0], "label": AS.label(skills[0]), "mastery": ol_skill.get(skills[0])}
         item["concept"] = CPT.PLAY_CONCEPT[pid]
         item["beats"] = CPT.beats(pid)
         item["fits"] = {k: round(v, 1) for k, v in CPT.fits(pid).items() if v}
@@ -308,7 +345,7 @@ def view(save):
                  any(p in PASS_CONCEPTS for p in c.plays) else "pass" if not any(p in RUN_PLAYS for p in c.plays) else "mixed"} for c in CPT.CONCEPTS.values()]
     defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
                 for k, (lab, grp) in CPT.DEFENSES.items()]
-    return {"team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+    return {"assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 
@@ -477,7 +514,7 @@ def defense_team_view(save):
                                                   "diagram": defense_diagram(f, top_cov if top_cov in COVERAGES else "cover_3"),
                                                   "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"weight": v}) for c, v in tac["coverage"].items() if c in COVERAGES][:5],
                                                   "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"weight": v}) for b, v in tac["blitz"].items() if b in BLITZES][:5]}))
-    return {"team": team, "scheme": scheme_name, "players": len(pids), "signature": [COVERAGES[c].name for c in signature if c in COVERAGES], "fronts": fronts,
+    return {"assignments": assignments_view(team, book, players, "DL", PL.def_keys_all()), "team": team, "scheme": scheme_name, "players": len(pids), "signature": [COVERAGES[c].name for c in signature if c in COVERAGES], "fronts": fronts,
             "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"id": c, "signature": c in signature, "diagram": defense_diagram("base", c, personnel="nickel")}) for c in COVERAGES],
             "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"id": b, "extra_rushers": BLITZES[b].extra_rushers, "pool": list(BLITZES[b].pool),
                                                               "diagram": defense_diagram("base", "cover_1", b, personnel="nickel")}) for b in BLITZES if b != "none"],

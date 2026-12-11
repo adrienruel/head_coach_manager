@@ -115,6 +115,19 @@ function defenseSections(d){
     pbSection("Coverages","Pass coverages: mastery is the average of your defenders.",d.coverages.filter(keep).length,d.coverages.filter(keep).map(dfSimple)),
     pbSection("Blitzes","Pressure packages.",d.blitzes.filter(keep).length,d.blitzes.filter(keep).map(dfSimple))]);
 }
+/* ---------- shared assignments (Game/playbook_view.assignments_view): learned once, reused by every play that contains them ---------- */
+function assignmentsCard(a,side){
+  if(!a)return "";
+  const s=a.staff, who=c=>`${esc(c.name)} <span class="muted">(teaching ${c.teaching==null?"—":c.teaching})</span>`;
+  const pos=a.position, grpName=pos==="OL"?"offensive linemen":"defensive linemen";
+  const kinds=pos==="OL"?[["block","Run blocking schemes"],["pro","Pass protections"]]:[["dl","Line tasks"]];
+  const bar=i=>`<div class="bar" title="${i.plays} ${side==="offense"?"plays":"calls"} use this assignment"><span class="l" style="width:190px">${esc(i.label)}</span><div class="t"><i style="width:${Math.max(0,Math.min(100,i.mastery))}%"></i></div><b class="${masteryClass(i.mastery)}" style="width:34px;text-align:right">${Math.round(i.mastery)}</b><span class="muted" style="width:70px;text-align:right;font-size:11px">${i.plays} ${side==="offense"?"plays":"calls"}</span></div>`;
+  return `<div class="card"><div class="row"><h3 style="margin:0">Assignments — ${pos}</h3><span class="muted">${a.players} ${grpName} · average mastery</span></div>
+    <p class="muted" style="margin:6px 0 8px;font-size:12px">What your ${grpName} can do in <b>any</b> play: they learn it once and it carries over to every play that uses it. A play's mastery for them is ${Math.round(a.weight*100)}% their assignments and ${100-Math.round(a.weight*100)}% the play itself.
+      A play is learned with the ${side==="offense"?"offensive":"defensive"} coordinator's teaching (×${s.plays_factor}); an assignment with the coordinator <i>and</i> the ${pos} coach (×${s.factor}).</p>
+    <div class="row" style="gap:18px;font-size:12px;margin-bottom:6px"><span><span class="muted">${s.coordinator.role}</span> ${who(s.coordinator)}</span><span><span class="muted">${s.position_coach.role} coach</span> ${who(s.position_coach)}</span></div>
+    ${kinds.map(([k,n])=>`<div class="muted" style="font-size:11px;margin:6px 0 2px;text-transform:uppercase;letter-spacing:.04em">${n}</div>${a.items.filter(i=>i.kind===k).sort((x,y)=>y.plays-x.plays).map(bar).join("")}`).join("")}</div>`;
+}
 function vPlaybookDraw(){
   const side=cache.pbSide||"offense";
   const sideBtns=[["offense","Offense"],["defense","Defense"]].map(([k,n])=>`<button class="btn ${side===k?"primary":""}" onclick="cache.pbSide='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
@@ -123,7 +136,7 @@ function vPlaybookDraw(){
     const chips=[["all","Everything"],["base","Base defense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
     $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${x?esc(x.team):""}</h2><span class="muted">${x&&x.scheme?esc(x.scheme)+" · ":""}${x?x.players+" defenders":""}</span><span style="margin-left:auto">${sideBtns} ${chips}</span></div>
       <p class="muted" style="margin:8px 0 0;font-size:12px">A new defensive coordinator resets what your defenders know (they keep part of what his scheme shares with the old one). The base defense is worked in camp and every week; mastery gives or costs a few attribute points in games, and helps decide your starters.</p></div>
-      ${x?defenseSections(x):`<div class="card muted">Defensive playbook unavailable.</div>`}`;
+      ${x?assignmentsCard(x.assignments,"defense")+defenseSections(x):`<div class="card muted">Defensive playbook unavailable.</div>`}`;
     return;
   }
   const d=cache.playbook;
@@ -134,7 +147,7 @@ function vPlaybookDraw(){
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} games · ${d.formations.length} formations · ${d.concepts.length} Concepts · click a play for details</span><span style="margin-left:auto">${sideBtns} ${chips}</span></div>
     <div class="row" style="margin-top:8px;gap:6px">${tabs}</div>
     <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass, dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses. Mastery is the average of your offensive players.</p></div>
-    ${sec}`;
+    ${assignmentsCard(d.assignments,"offense")}${sec}`;
 }
 function showPlay(id){
   const p=(cache.playbook||{plays:[]}).plays.find(x=>x.id===id); if(!p)return;
@@ -142,7 +155,7 @@ function showPlay(id){
   const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row" style="gap:6px">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
   $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
-    <table><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)} <span class="muted">(${esc((p.diagram.snap_label||"").toLowerCase())})</span></td></tr><tr><td class="muted">Bat</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
+    <table><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)} <span class="muted">(${esc((p.diagram.snap_label||"").toLowerCase())})</span></td></tr><tr><td class="muted">Bat</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}${p.assignment?`<tr><td class="muted">Offensive line</td><td>${esc(p.assignment.label)} <span class="muted">· shared with other plays · team ${Math.round(p.assignment.mastery||0)}</span></td></tr>`:""}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";
 }
