@@ -19,16 +19,27 @@ async function vHistory(){
 
 /* ---------- Training camp (intersaison) : base offense et joueurs qui l'apprennent ---------- */
 let CAMP=null;
+/* rookie minicamp: runs automatically right before the training camp (once a year); the rookies' gain depends on their learning */
+function minicampCard(c){
+  const m=c.minicamp;
+  if(m){
+    return `<div class="card"><h2 style="margin-top:0">Rookie minicamp</h2><p class="good">Done: ${m.count} rookies across the league worked their team's base${m.mine.length?` (${m.mine.length} on your team)`:""}.</p>
+      ${m.mine.length?`<table class="scores"><tr><th>Rookie</th><th>Position</th><th class="num">Learning</th><th class="num">Mastery before</th><th class="num">After</th></tr>${m.mine.map(r=>`<tr><td>${nameLink(r)}</td><td>${posTag(r.position)}</td><td class="num">${r.learning}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}</div>`;
+  }
+  const w=c.rookies_waiting||[];
+  return `<div class="card"><h2 style="margin-top:0">Rookie minicamp</h2><p class="muted">Takes place just before the training camp: the rookies work your base offense or defense, and the faster they learn (<b>learning</b>), the more they gain. Nothing to do.</p>
+    ${w.length?`<p>${w.map(r=>`${posTag(r.position)} ${nameLink(r)} <span class="muted">(learning ${r.learning})</span>`).join(" · ")}</p>`:`<p class="muted">No rookies on your roster.</p>`}</div>`;
+}
 async function campCard(){
   const c=CAMP=await api("/api/training_camp");
   if(c.done){
-    return `<div class="card"><h2 style="margin-top:0">Training camp</h2><p class="good">Offense worked (${c.selected.length} games).</p>
+    return minicampCard(c)+`<div class="card"><h2 style="margin-top:0">Training camp</h2><p class="good">Offense worked (${c.selected.length} games).</p>
       ${c.result?`<table class="scores"><tr><th>Game</th><th class="num">Mastery before</th><th class="num">After</th></tr>${c.result.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}
       <p class="muted">During the season, your play calling sheet and your offensive focus from the coaches meeting improve every week, and a little with every snap in a game.</p></div>`;
   }
   window._camp={plays:new Set(c.selected),players:new Set(c.players_selected)};
   const playBtn=p=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><input type="checkbox" ${window._camp.plays.has(p.id)?"checked":""} onchange="campToggle('plays','${p.id}',this.checked)"> ${esc(p.label)} <span class="muted" style="font-size:11px">${num(p.mastery,0)}</span></label>`;
-  return `<div class="card"><h2 style="margin-top:0">Training camp</h2>
+  return minicampCard(c)+`<div class="card"><h2 style="margin-top:0">Training camp</h2>
     <p class="muted">Choose between ${c.min} et ${c.max} games: your base offense. Players checked learn it; a player at <b>learning</b> high learns faster,
     and the fewer the games and players, the more everyone improves. The gray number = current average mastery of your offense (66 = league average).
     Without camp, the staff chooses a recommended base at the start of the season.</p>
@@ -43,7 +54,7 @@ async function campCard(){
 function campToggle(kind,id,on){on?window._camp[kind].add(id):window._camp[kind].delete(id);const el=document.getElementById("campCount");if(el)el.textContent=`${window._camp.plays.size} games · ${window._camp.players.size} players`}
 function campAll(on){document.querySelectorAll(".campP").forEach(b=>{b.checked=on;campToggle("players",b.dataset.id,on)})}
 async function runCamp(){
-  try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp finished");vSeason()}catch(e){toast(e.message,true)}
+  try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp finished");go(tab,true)}catch(e){toast(e.message,true)}
 }
 function trainingBlock(t){
   const lab={playbook:"Playbook (75 %)",balanced:"Balanced (50 %)",personal:"Individual (25 % playbook)"};

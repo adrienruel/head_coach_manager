@@ -254,17 +254,23 @@ def rookie_minicamp(save, book, offense, defense):
     if save.get("rookie_minicamp") == save.get("year"):
         return 0
     base, base_def = load_base(), load_base_defense()
-    rookies, count = rookies_of(pd.concat([offense, defense], ignore_index=True)), 0
+    rookies, count, mine = rookies_of(pd.concat([offense, defense], ignore_index=True)), 0, []
     for df, side in ((offense, "off"), (defense, "def")):
         for team, g in df.groupby("team"):
             keys = (base.get(team) or ai_base_offense(team)) if side == "off" else (base_def.get(team) or ai_base_defense(team))
             dil = min(1.0, 8.0 / max(1, len(keys))) ** 0.7
-            for pid in g["player_id"]:
+            for row in g.itertuples():
+                pid = row.player_id
                 if pid in rookies:
                     count += 1
+                    before = sum(book.effective(pid, k) for k in keys) / max(1, len(keys))
                     for key in keys:
                         book.learn(pid, key, MINICAMP_RATE * book.factor(pid) * dil)
+                    if team == save.get("team"):
+                        after = sum(book.effective(pid, k) for k in keys) / max(1, len(keys))
+                        mine.append({"player_id": pid, "name": row.name, "position": row.position, "learning": int(row.learning), "before": round(before, 1), "after": round(after, 1)})
     save["rookie_minicamp"] = save.get("year")
+    save["rookie_minicamp_result"] = {"year": save.get("year"), "count": count, "mine": sorted(mine, key=lambda x: -x["after"])}
     return count
 
 
@@ -383,7 +389,13 @@ def camp_view(save):
     base = load_base().get(team) or ai_base_offense(team)
     plays = st.get("plays") or base
     roster_view = mine.sort_values(["position", "grade"], ascending=[True, False])
-    return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "min": CAMP_MIN, "max": CAMP_MAX,
+    mc = save.get("rookie_minicamp_result") or {}
+    minicamp = mc if mc.get("year") == save.get("year") else None
+    team_all = all_players()
+    team_all = team_all[team_all["team"] == team]
+    rookies = rookies_of(team_all) if minicamp is None else set()
+    return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "minicamp": minicamp,
+            "rookies_waiting": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning)} for r in team_all.itertuples() if r.player_id in rookies], "min": CAMP_MIN, "max": CAMP_MAX,
             "selected": plays, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
             "plays": [{"id": p, "label": play_label(p), "kind": "run" if p in RUN_PLAYS else "pass",
                        "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS],

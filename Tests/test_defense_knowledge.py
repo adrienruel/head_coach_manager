@@ -211,8 +211,11 @@ class Learning(unittest.TestCase):
         team_of = dict(zip(off["player_id"], off["team"]))
         key = lambda p: (PL.load_base().get(team_of[p]) or PL.ai_base_offense(team_of[p]))[0]       # noqa: E731
         before = {p: book.get(p, key(p)) for p in (slow, fast, vets[0])}
-        save = {"year": 2030}
+        save = {"year": 2030, "team": "Patriots"}
         self.assertGreater(PL.rookie_minicamp(save, book, off, dpl), 0)
+        result = save["rookie_minicamp_result"]                                                  # shown in the camp card
+        self.assertEqual(result["year"], 2030)
+        self.assertTrue(result["mine"] and all(x["after"] > x["before"] for x in result["mine"]))
         gain = lambda p: (book.get(p, key(p)) - before[p]) / (100.0 - before[p])                   # noqa: E731
         self.assertGreater(gain(slow), 0)
         self.assertGreater(gain(fast), gain(slow))                                               # the bonus depends on learning
