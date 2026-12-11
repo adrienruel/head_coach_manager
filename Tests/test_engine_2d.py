@@ -227,8 +227,12 @@ class PassSituation(unittest.TestCase):
         from FootballEngine import knowledge as KN
         patcher = mock.patch.object(KN, "default_mastery", side_effect=lambda exp, learning: max(38.0, min(74.0, 52.0 + 2.2 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0))))
         patcher.start()
+        from Players import spread                      # calibrated on the raw attributes whatever the league's spread (the engine converts the scale only above WIDE_STD)
+        scale = mock.patch.object(spread, "WIDE_STD", 5.5)
+        scale.start()
         roster.clear_cache()                            # teams are built with the default mastery in force
         self.addCleanup(patcher.stop)
+        self.addCleanup(scale.stop)
         self.addCleanup(roster.clear_cache)
 
     def test_third_down_routes_and_reads_go_past_the_sticks(self):
