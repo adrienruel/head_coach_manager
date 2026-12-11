@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
-from Game import deadline_day, engine, offseason_calendar
+from Game import deadline_day, engine, offseason_calendar, sim_to
 
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
 UI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
@@ -74,6 +74,7 @@ GET = {
     "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
     "/api/predraft": lambda s, q: predraft.view(s),
     "/api/calendar": lambda s, q: offseason_calendar.view(s),
+    "/api/sim_targets": lambda s, q: {"targets": sim_to.targets(s)},
     "/api/cut_advice": lambda s, q: cut_advice.advice(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
@@ -196,6 +197,13 @@ def post_season_sim_until(s, b):
     return _job("Simulation", lambda p: engine.sim_until(engine.load_save(), b.get("until"), p))
 
 
+def post_sim_to(s, b):
+    live_match.guard()
+    if not b.get("target"):
+        raise ValueError("Choose a target.")
+    return _job("Simulation", lambda p: sim_to.run(engine.load_save(), b["target"], p))
+
+
 def post_season_playoffs(s, b):
     live_match.guard()
     return _job("Playoffs", lambda p: engine.sim_playoffs(engine.load_save(), p))
@@ -309,6 +317,7 @@ POST = {
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/season_sim": post_season_sim,
     "/api/season_sim_until": post_season_sim_until,
+    "/api/sim_to": post_sim_to,
     "/api/season_playoffs": post_season_playoffs,
     "/api/playoff_round": post_playoff_round,
     "/api/next_year": post_next_year,

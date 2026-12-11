@@ -135,6 +135,7 @@ function render(){
     <div class="stepper">${PHASES.map(([k,n])=>{const i=PHASES.findIndex(p=>p[0]===ph),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===ph?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
     <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (incl. ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row" style="justify-content:space-between"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} players</span></div>
     <div class="capbar"><i style="width:${Math.min(100,Math.max(0,o.committed/o.cap*100))}%"></i></div></div>
+    <button class="btn" onclick="simToOpen()" title="Simulate up to a chosen moment (any phase); your AI GM decides in between">⏩ Sim to…</button>
     <button class="btn primary nextbtn" onclick="nextStep()" title="Proceed to the next game stage"><span class="nb1">NEXT ▶</span><small id="nextsub">${esc(nextSubLabel(ph))}</small></button>`;
   updateNextSub();
   renderNeeds();
