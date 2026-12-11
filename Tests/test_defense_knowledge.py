@@ -1,0 +1,215 @@
+"""Playbook knowledge on defense (fronts, coverages, blitzes), new-coordinator reset (OC and DC) and the lower default mastery."""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+import pandas as pd  # noqa: E402
+
+from FootballEngine import knowledge as KN, roster  # noqa: E402
+from FootballEngine.game import Game, simulate_game  # noqa: E402
+
+TEAMS = ("Patriots", "Chiefs")
+DEF_KEYS_PATRIOTS = ["front:under", "cov:cover_3", "blitz:lb"]
+
+
+class Basics(unittest.TestCase):
+    def test_default_mastery_is_low_and_grows_a_little_with_experience(self):
+        self.assertLessEqual(KN.default_mastery(20, 99), 50.0)
+        self.assertGreaterEqual(KN.default_mastery(0, 30), 15.0)
+        self.assertLess(KN.default_mastery(0, 70), KN.default_mastery(6, 70))
+        self.assertLess(KN.exec_points(KN.default_mastery(0, 70)), 0)           # an unpractised play costs points
+
+    def test_defense_keys(self):
+        self.assertEqual(KN.def_keys("under", "cover_3", "dog"), ["front:under", "cov:cover_3", "blitz:dog"])
+        self.assertEqual(KN.def_keys(None, "cover_2", "none"), ["front:base", "cov:cover_2"])
+
+    def test_call_mastery_averages_the_components(self):
+        p = type("P", (), {"mastery": {"front:under": 90.0, "cov:cover_3": 60.0}, "exp": 0.0, "a": {"learning": 70.0}})()
+        self.assertAlmostEqual(KN.call_mastery(p, ["front:under", "cov:cover_3"]), 75.0)
+
+
+class InGame(unittest.TestCase):
+    def test_defense_events_carry_a_mastery_and_adjustments_are_reset(self):
+        roster.clear_cache()
+        g = Game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5)
+        r = g.play()
+        snaps = [e for e in r.events if e.type in ("run", "pass", "sack")]
+        self.assertTrue(snaps and all("mastery" in e.defense_call for e in snaps))
+        self.assertTrue(all(p.play_adj == 0.0 for t in g.teams.values() for lst in t.players.values() for p in lst))
+
+    def test_a_defense_that_masters_its_calls_allows_less(self):
+        def allowed(level):
+            tot = n = 0
+            for seed in range(24):
+                home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
+                keys = {f"{k}:{i}": level for k, ids in (("front", list(__import__("FootballEngine.playbook", fromlist=["x"]).DEF_FRONTS)),
+                                                          ("cov", list(__import__("FootballEngine.playbook", fromlist=["x"]).COVERAGES)),
+                                                          ("blitz", list(__import__("FootballEngine.playbook", fromlist=["x"]).BLITZES))) for i in ids}
+                for lst in home.players.values():
+                    for p in lst:
+                        p.mastery = dict(keys) if p.position in KN.DEFENSE_POSITIONS else {}
+                r = simulate_game(home, away, seed=seed)
+                for lst in home.players.values():
+                    for p in lst:
+                        p.mastery = {}
+                for e in r.events:
+                    if e.type in ("run", "pass", "sack") and e.situation.defense == "Patriots":
+                        tot += e.yards
+                        n += 1
+            return tot / n
+        roster.clear_cache()
+        self.assertLess(allowed(98.0), allowed(15.0))
+        roster.clear_cache()
+
+
+class Selection(unittest.TestCase):
+    def test_defensive_starters_weigh_knowledge_of_the_base_defense(self):
+        full = pd.read_csv("Rosters/full_roster.csv")
+        s = full[(full["Team"] == "Patriots") & (full["position"] == "S")].head(2).copy()
+        s["grade"] = 75.0
+        a, b = (str(x) for x in s["player_id"])
+        mastery = {a: {k: 5.0 for k in DEF_KEYS_PATRIOTS}, b: {k: 100.0 for k in DEF_KEYS_PATRIOTS}}
+        team = roster.build_team("Patriots", s, None, None, mastery, base_def=DEF_KEYS_PATRIOTS)
+        self.assertEqual(team.players["S"][0].id, b)
+        team = roster.build_team("Patriots", s, None, None, mastery)                      # without base defense: no effect
+        self.assertEqual(len(team.players["S"]), 2)
+
+
+class Learning(unittest.TestCase):
+    def setUp(self):
+        self.old = os.getcwd()
+        self.tmp = tempfile.mkdtemp()
+        full = pd.read_csv("Rosters/full_roster.csv")
+        for d in ("Rosters", "Players", "Teams", "Coaches"):
+            os.makedirs(os.path.join(self.tmp, d))
+        full[full["Team"].isin(TEAMS)].to_csv(os.path.join(self.tmp, "Rosters/full_roster.csv"), index=False)
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        tc[tc["Team"].isin(TEAMS)].to_csv(os.path.join(self.tmp, "Coaches/team_coaches.csv"), index=False)
+        shutil.copy("Coaches/coaches.csv", os.path.join(self.tmp, "Coaches/coaches.csv"))
+        os.chdir(self.tmp)
+        roster.clear_cache()
+        from Game import playbook_learning as PL
+        self.PL = PL
+        self._write = PL.write_save
+        PL.write_save = lambda s: None
+
+    def tearDown(self):
+        self.PL.write_save = self._write
+        os.chdir(self.old)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        roster.clear_cache()
+
+    def book(self):
+        return self.PL.Book(self.PL.all_players())
+
+    def players_of(self, team, side):
+        df = self.PL.offense_players() if side == "OC" else self.PL.defense_players()
+        return [str(p) for p in df.loc[df["team"] == team, "player_id"]]
+
+    def swap_coordinator(self, side):
+        """Patriots take the Chiefs' coordinator (a different coach, so a real change)."""
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        chiefs = tc[(tc["Team"] == "Chiefs") & (tc["Position"] == side)]["Coach"].iloc[0]
+        tc.loc[(tc["Team"] == "Patriots") & (tc["Position"] == side), "Coach"] = chiefs
+        tc.to_csv("Coaches/team_coaches.csv", index=False)
+        roster.clear_cache()
+
+    def test_first_read_only_records_the_staff(self):
+        book = self.book()
+        self.assertEqual(self.PL._change_of_staff(book), [])
+        self.assertTrue(os.path.exists(self.PL.STAFF_PATH))
+        self.assertEqual(self.PL._change_of_staff(self.book()), [])                    # same staff: nothing
+
+    def test_new_offensive_coordinator_zeroes_the_unknown_and_keeps_part_of_the_familiar(self):
+        PL = self.PL
+        PL._change_of_staff(self.book())
+        pid, other = self.players_of("Patriots", "OC")[0], self.players_of("Chiefs", "OC")[0]
+        self.swap_coordinator("OC")
+        new_book = roster.coach_table()["Patriots"]["OC"]
+        playbook = PL.offense_playbook(new_book)
+        familiar = sorted(playbook)[0]
+        outside = next(p for p in PL.OFF_PLAYS if p not in playbook)
+        fresh = next(p for p in sorted(playbook)[1:])
+        book = self.book()
+        book.m[(pid, familiar)], book.m[(pid, outside)], book.m[(other, familiar)] = 80.0, 90.0, 70.0
+        book.save()
+        book = self.book()
+        self.assertEqual(PL._change_of_staff(book), [("Patriots", "OC")])
+        self.assertAlmostEqual(book.get(pid, familiar), 80.0 * PL.KEEP_FAMILIAR)
+        self.assertEqual(book.get(pid, outside), 0.0)
+        self.assertEqual(book.get(pid, fresh), 0.0)                                    # never learned: 0, not the default
+        self.assertEqual(book.get(other, familiar), 70.0)                               # other team untouched
+        dpid = self.players_of("Patriots", "DC")[0]
+        self.assertEqual(book.get(dpid, "cov:cover_3"), book.default(dpid))             # the defense is not touched by an OC change
+        self.assertEqual(PL._change_of_staff(self.book()), [])                          # only once
+
+    def test_new_defensive_coordinator_resets_the_defense(self):
+        PL = self.PL
+        PL._change_of_staff(self.book())
+        pid = self.players_of("Patriots", "DC")[0]
+        opid = self.players_of("Patriots", "OC")[0]
+        self.swap_coordinator("DC")
+        playbook = PL.defense_playbook(roster.coach_table()["Patriots"]["DC"])
+        familiar = sorted(playbook)[0]
+        outside = next(k for k in PL.def_keys_all() if k not in playbook)
+        book = self.book()
+        book.m[(pid, familiar)], book.m[(pid, outside)], book.m[(opid, "short")] = 60.0, 95.0, 77.0
+        book.save()
+        book = self.book()
+        self.assertEqual(PL._change_of_staff(book), [("Patriots", "DC")])
+        self.assertAlmostEqual(book.get(pid, familiar), 60.0 * PL.KEEP_FAMILIAR)
+        self.assertEqual(book.get(pid, outside), 0.0)
+        self.assertEqual(book.get(opid, "short"), 77.0)
+
+    def test_camp_teaches_the_base_defense_to_every_team(self):
+        PL = self.PL
+        pid = self.players_of("Patriots", "DC")[0]
+        keys = PL.ai_base_defense("Patriots")
+        self.assertEqual(len(keys), 8)
+        other = next(k for k in PL.def_keys_all() if k not in keys)
+        before, before_other = self.book().get(pid, keys[0]), self.book().get(pid, other)
+        PL.ai_camps({"year": 2030, "team": "Patriots", "phase": "preseason"})
+        book = self.book()
+        self.assertGreater(book.get(pid, keys[0]), before + 3)
+        self.assertAlmostEqual(book.get(pid, other), before_other, places=3)
+        self.assertEqual(PL.load_base_defense()["Patriots"], keys)
+
+    def test_defenders_learn_from_the_calls_they_face(self):
+        import json
+        PL = self.PL
+        os.makedirs("Games/2030/GameLogs")
+        pid = self.players_of("Patriots", "DC")[0]
+        events = [{"type": "pass", "situation": {"offense": "Chiefs", "defense": "Patriots"}, "offense_call": {"play": "short"},
+                   "defense_call": {"front": "mug", "coverage": "cover_6", "blitz": "corner"}, "on_field": {"offense": [], "defense": [pid]}}] * 12
+        with open("Games/2030/GameLogs/G1_events.json", "w", encoding="utf-8") as f:
+            json.dump(events, f)
+        before = self.book().get(pid, "front:mug")
+        PL.week_update({"year": 2030, "team": "Chiefs", "phase": "season", "mode": "gm_coach"}, 1, ["G1"])
+        self.assertGreater(self.book().get(pid, "front:mug"), before)
+        self.assertGreater(self.book().get(pid, "cov:cover_6"), self.book().default(pid))
+
+    def test_player_sheet_lists_defensive_mastery(self):
+        pid = self.players_of("Patriots", "DC")[0]
+        rows = self.PL.player_mastery(pid)
+        self.assertEqual({r["play"].split(":")[0] for r in rows}, {"front", "cov", "blitz"})
+
+
+class DefenseView(unittest.TestCase):
+    def test_view_lists_fronts_with_tactics_and_mastery(self):
+        from Game import playbook_view
+        roster.clear_cache()
+        v = playbook_view.defense_team_view({"team": "Patriots"})
+        self.assertTrue(v["fronts"] and v["scheme"])
+        f = v["fronts"][0]
+        self.assertTrue(f["coverages"] and f["blitzes"] and 0 <= f["mastery"] <= 100)
+        self.assertEqual(len(v["coverages"]), 7)
+        self.assertTrue(any(x["base"] for x in v["fronts"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

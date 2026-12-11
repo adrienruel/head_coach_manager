@@ -18,6 +18,7 @@ import pandas as pd
 MASTERY_PATH = "Players/playbook_mastery.csv"
 TRAITS_PATH = "Players/hidden_traits.csv"
 OFFENSE_POSITIONS = ("QB", "RB", "WR", "TE", "OL")
+DEFENSE_POSITIONS = ("DL", "LB", "CB", "S")
 
 # --- maîtrise du playbook
 NEUTRAL = 66.0                # maîtrise « moyenne de la ligue » : aucun effet
@@ -26,8 +27,9 @@ EXEC_MIN, EXEC_MAX = -3.5, 2.5
 
 
 def default_mastery(exp: float, learning: float) -> float:
-    """Maîtrise d'un jeu jamais travaillé : un vétéran connaît les concepts de base, un rookie peu (learning aide un peu)."""
-    return max(38.0, min(74.0, 52.0 + 2.2 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0)))
+    """Maîtrise d'un jeu jamais travaillé (aucune ligne dans le fichier) : basse, un vétéran en sait un peu plus qu'un rookie (learning aide un peu).
+    Ce qui compte vraiment s'apprend : camp, entraînements de la semaine, snaps."""
+    return max(15.0, min(50.0, 30.0 + 1.5 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0)))
 
 
 def mastery_of(player, play: str) -> float:
@@ -35,6 +37,19 @@ def mastery_of(player, play: str) -> float:
     if play in m:
         return m[play]
     return default_mastery(getattr(player, "exp", 0.0), player.a.get("learning", 70.0))
+
+
+def def_keys(front, coverage, blitz) -> list:
+    """Clés de maîtrise d'un appel défensif : front, couverture et blitz (pas de clé sans blitz). Même fichier que l'attaque, clés préfixées."""
+    keys = [f"front:{front or 'base'}", f"cov:{coverage}"]
+    if blitz and blitz != "none":
+        keys.append(f"blitz:{blitz}")
+    return keys
+
+
+def call_mastery(player, keys) -> float:
+    """Maîtrise moyenne d'un joueur sur les composantes d'un appel (défense : front + couverture + blitz)."""
+    return sum(mastery_of(player, k) for k in keys) / max(1, len(keys))
 
 
 def exec_points(mastery: float) -> float:

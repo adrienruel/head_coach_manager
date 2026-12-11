@@ -222,6 +222,15 @@ class GameIn2D(unittest.TestCase):
 
 
 class PassSituation(unittest.TestCase):
+    def setUp(self):                                    # these tests measure attributes, not playbook knowledge: players start from the former, higher default mastery
+        from unittest import mock
+        from FootballEngine import knowledge as KN
+        patcher = mock.patch.object(KN, "default_mastery", side_effect=lambda exp, learning: max(38.0, min(74.0, 52.0 + 2.2 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0))))
+        patcher.start()
+        roster.clear_cache()                            # teams are built with the default mastery in force
+        self.addCleanup(patcher.stop)
+        self.addCleanup(roster.clear_cache)
+
     def test_third_down_routes_and_reads_go_past_the_sticks(self):
         def conv(down, to_go):
             n = ok = 0
