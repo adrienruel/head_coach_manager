@@ -37,22 +37,51 @@ async function campCard(){
       ${c.result?`<table class="scores"><tr><th>Game</th><th class="num">Mastery before</th><th class="num">After</th></tr>${c.result.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}
       <p class="muted">During the season, your play calling sheet and your offensive focus from the coaches meeting improve every week, and a little with every snap in a game.</p></div>`;
   }
-  window._camp={plays:new Set(c.selected),players:new Set(c.players_selected)};
-  const playBtn=p=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><input type="checkbox" ${window._camp.plays.has(p.id)?"checked":""} onchange="campToggle('plays','${p.id}',this.checked)"> ${esc(p.label)} <span class="muted" style="font-size:11px">${num(p.mastery,0)}</span></label>`;
-  return minicampCard(c)+`<div class="card"><h2 style="margin-top:0">Training camp</h2>
-    <p class="muted">Choose between ${c.min} et ${c.max} games: your base offense. Players checked learn it; a player at <b>learning</b> high learns faster,
-    and the fewer the games and players, the more everyone improves. The gray number = current average mastery of your offense (66 = league average).
-    Without camp, the staff chooses a recommended base at the start of the season.</p>
-    <h3>Runs</h3><div>${c.plays.filter(p=>p.kind==="run").map(playBtn).join("")}</div>
-    <h3>Passes</h3><div>${c.plays.filter(p=>p.kind==="pass").map(playBtn).join("")}</div>
-    <h3>Players <button class="btn" onclick="campAll(true)">All</button> <button class="btn" onclick="campAll(false)">None</button></h3>
-    <div class="tablewrap" style="max-height:320px;overflow:auto"><table class="scores"><tr><th></th><th>Player</th><th>Position</th><th class="num">Learning</th><th class="num">Mastery (base)</th></tr>
-    ${c.players.map(p=>`<tr><td><input type="checkbox" class="campP" data-id="${esc(p.player_id)}" ${window._camp.players.has(p.player_id)?"checked":""} onchange="campToggle('players','${esc(p.player_id)}',this.checked)"></td>
-      <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.learning}</td><td class="num">${num(p.mastery,1)}</td></tr>`).join("")}</table></div>
-    <p class="row"><button class="btn primary" onclick="runCamp()">Start training camp</button> <span class="muted" id="campCount"></span></p></div>`;
+  window._camp={plays:new Set(c.selected),players:new Set(c.players_selected),onlyBook:true};
+  return minicampCard(c)+`<div class="card" id="campCardBox"><h2 style="margin-top:0">Training camp</h2>
+    <p class="muted" style="margin:0 0 8px">Pick the <b>base offense</b> your team works on (${c.min} to ${c.max} plays) and who works on it. The fewer the plays and the players, the more each one learns;
+      a player with a high <b>learning</b> learns faster. Without a choice, the staff picks the recommended base${c.scheme?` for your ${esc(c.scheme)} offense`:""}.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--card,#141a23);padding:6px 0;z-index:2">
+      <span class="chip" id="campCount">${campCountText()}</span>
+      <button class="btn" onclick="campRecommended()">★ Recommended base</button>
+      <button class="btn" onclick="campClear()">Clear</button>
+      <label class="muted" style="font-size:12px"><input type="checkbox" id="campBook" checked onchange="campBookToggle(this.checked)"> Only my coordinator's playbook</label>
+      <button class="btn primary" style="margin-left:auto" onclick="runCamp()">Start training camp</button></div>
+    <div id="campPlays">${campPlaysHtml()}</div>
+    <h3 style="margin:14px 0 4px">Players <span class="muted" style="font-size:12px;font-weight:400">who works on the base · columns: learning, mastery of the selected plays</span></h3>
+    <div id="campPlayers">${campPlayersHtml()}</div></div>`;
 }
-function campToggle(kind,id,on){on?window._camp[kind].add(id):window._camp[kind].delete(id);const el=document.getElementById("campCount");if(el)el.textContent=`${window._camp.plays.size} games · ${window._camp.players.size} players`}
-function campAll(on){document.querySelectorAll(".campP").forEach(b=>{b.checked=on;campToggle("players",b.dataset.id,on)})}
+function campChip(p){
+  const on=window._camp.plays.has(p.id), rec=(CAMP.recommended||[]).includes(p.id);
+  return `<button class="campchip ${on?"on":""}" data-id="${esc(p.id)}" onclick="campToggle('plays','${p.id}')" title="${rec?"Recommended by your staff · ":""}Team mastery ${num(p.mastery,0)}${p.in_playbook?"":" · not in your coordinator's playbook"}">${rec?"★ ":""}${esc(p.label)} <b class="${masteryClass(p.mastery)}">${num(p.mastery,0)}</b></button>`;
+}
+function campPlaysHtml(){
+  const c=CAMP, st=window._camp, book=st.onlyBook;
+  const shown=c.plays.filter(p=>!book||p.in_playbook||st.plays.has(p.id));
+  const cats=c.categories.map(k=>({k,items:shown.filter(p=>p.category===k.id)})).filter(x=>x.items.length);
+  const hidden=c.plays.length-shown.length;
+  return cats.map(x=>`<div style="margin:8px 0"><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">${esc(x.k.label)} <span style="opacity:.7">· ${x.items.filter(p=>st.plays.has(p.id)).length}/${x.items.length}</span></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(campChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted" style="font-size:12px">${hidden} plays outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
+}
+function campPlayersHtml(){
+  const c=CAMP, st=window._camp, order=["QB","RB","WR","TE","OL"];
+  return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-start">`+order.map(pos=>{
+    const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
+    const all=g.every(p=>st.players.has(p.player_id));
+    return `<div style="min-width:230px;flex:1"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="campGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
+      <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="campToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected base">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
+}
+function campCountText(){const c=CAMP, n=window._camp.plays.size, m=window._camp.players.size;return `${n}/${c.max} plays (min ${c.min}) · ${m} players`}
+function campDraw(){
+  const c=CAMP, n=window._camp.plays.size, m=window._camp.players.size, ok=n>=c.min&&n<=c.max;
+  $("#campPlays").innerHTML=campPlaysHtml(); $("#campPlayers").innerHTML=campPlayersHtml();
+  const el=document.getElementById("campCount"); el.className="chip "+(ok&&m?"good":"bad"); el.textContent=campCountText();
+}
+function campToggle(kind,id){const s=window._camp[kind];s.has(id)?s.delete(id):s.add(id);campDraw()}
+function campGroup(pos,on){CAMP.players.filter(p=>p.position===pos).forEach(p=>on?window._camp.players.add(p.player_id):window._camp.players.delete(p.player_id));campDraw()}
+function campRecommended(){window._camp.plays=new Set(CAMP.recommended);campDraw()}
+function campClear(){window._camp.plays=new Set();campDraw()}
+function campBookToggle(on){window._camp.onlyBook=on;campDraw()}
 async function runCamp(){
   try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp finished");go(tab,true)}catch(e){toast(e.message,true)}
 }

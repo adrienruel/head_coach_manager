@@ -389,6 +389,10 @@ def camp_view(save):
     base = load_base().get(team) or ai_base_offense(team)
     plays = st.get("plays") or base
     roster_view = mine.sort_values(["position", "grade"], ascending=[True, False])
+    from FootballEngine import concepts as CPT
+    from FootballEngine import roster
+    oc = (roster.coach_table().get(team) or {}).get("OC")
+    in_book = offense_playbook(oc)
     mc = save.get("rookie_minicamp_result") or {}
     minicamp = mc if mc.get("year") == save.get("year") else None
     team_all = all_players()
@@ -397,7 +401,8 @@ def camp_view(save):
     return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "minicamp": minicamp,
             "rookies_waiting": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning)} for r in team_all.itertuples() if r.player_id in rookies], "min": CAMP_MIN, "max": CAMP_MAX,
             "selected": plays, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
-            "plays": [{"id": p, "label": play_label(p), "kind": "run" if p in RUN_PLAYS else "pass",
+            "categories": [{"id": k, "label": n} for k, n in CPT.GRAND_TYPES], "recommended": ai_base_offense(team), "scheme": oc.scheme if oc else "",
+            "plays": [{"id": p, "label": play_label(p), "kind": "run" if p in RUN_PLAYS else "pass", "category": CPT.grand_type(p), "in_playbook": p in in_book,
                        "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS],
             "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
                          "mastery": round(sum(book.effective(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
