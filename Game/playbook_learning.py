@@ -33,6 +33,7 @@ WEEK_RATE = 0.05                              # taux d'une semaine d'entraîneme
 SNAP_RATE = 0.006                             # taux d'un snap en match
 DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
+MINICAMP_RATE = 0.15                          # rookie minicamp : taux de base (x facteur d'apprentissage du joueur, 0,7 à 1,5) sur la base offensive ou défensive de son équipe
 KEEP_FAMILIAR = 0.5                           # nouveau coordinateur : part gardée de la maîtrise d'un jeu de son playbook que le joueur connaissait déjà (le reste : 0)
 BASE_DEF_PATH = "Teams/base_defense.csv"      # (team, key) : base défensive de chaque équipe
 STAFF_PATH = "Teams/playbook_staff.csv"       # (team, side, coach) : coordinateurs au dernier apprentissage, pour détecter un changement
@@ -201,6 +202,45 @@ def _change_of_staff(book):
     return reset
 
 
+def rookies_of(players):
+    """player_id des rookies parmi `players` (leur première saison : âge == âge d'arrivée ; à défaut de cette colonne, exp == 0)."""
+    path = "Players/all_players_ratings.csv"
+    if not os.path.exists(path):
+        return set()
+    r = pd.read_csv(path)
+    mine = r[r["player_id"].astype(str).isin(set(players["player_id"]))]
+    if {"entry_age", "age"} <= set(mine.columns) and mine["entry_age"].notna().any():
+        mine = mine[mine["entry_age"] == mine["age"]]
+    elif "exp" in mine.columns:
+        mine = mine[mine["exp"] == 0]
+    else:
+        return set()
+    return set(mine["player_id"].astype(str))
+
+
+def rookie_minicamp(save, book, offense, defense):
+    """
+    Rookie minicamp (avant le training camp, une fois par saison) : les rookies travaillent la base offensive ou défensive de leur équipe ; le gain dépend
+    de leur learning (facteur d'apprentissage). Compense le désavantage des jeunes face aux vétérans qui connaissent déjà le playbook.
+    Retourne le nombre de rookies concernés.
+    """
+    if save.get("rookie_minicamp") == save.get("year"):
+        return 0
+    base, base_def = load_base(), load_base_defense()
+    rookies, count = rookies_of(pd.concat([offense, defense], ignore_index=True)), 0
+    for df, side in ((offense, "off"), (defense, "def")):
+        for team, g in df.groupby("team"):
+            keys = (base.get(team) or ai_base_offense(team)) if side == "off" else (base_def.get(team) or ai_base_defense(team))
+            dil = min(1.0, 8.0 / max(1, len(keys))) ** 0.7
+            for pid in g["player_id"]:
+                if pid in rookies:
+                    count += 1
+                    for key in keys:
+                        book.learn(pid, key, MINICAMP_RATE * book.factor(pid) * dil)
+    save["rookie_minicamp"] = save.get("year")
+    return count
+
+
 def _teaching(team):
     """Facteur du staff : 0,75 (mauvais pédagogues) à 1,25 (excellents) ; coordinateur offensif et coachs de poste offensifs."""
     from FootballEngine import roster
@@ -341,6 +381,7 @@ def run_camp(save, plays=None, player_ids=None):
     book = Book(all_players())
     _change_of_team(book)
     _change_of_staff(book)
+    rookie_minicamp(save, book, offense_players(), defense_players())
     before = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
     _camp_gain(book, pids, plays, _teaching(team), scheme_complexity(team))
     after = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
@@ -360,6 +401,7 @@ def ai_camps(save):
     book = Book(pd.concat([players, dplayers], ignore_index=True))
     _change_of_team(book)
     _change_of_staff(book)
+    rookie_minicamp(save, book, players, dplayers)
     base = load_base()
     st = save.get("training_camp") or {}
     user_done = st.get("year") == save.get("year") and st.get("done")

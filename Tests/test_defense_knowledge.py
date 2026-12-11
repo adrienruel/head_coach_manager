@@ -91,6 +91,7 @@ class Learning(unittest.TestCase):
         tc = pd.read_csv("Coaches/team_coaches.csv")
         tc[tc["Team"].isin(TEAMS)].to_csv(os.path.join(self.tmp, "Coaches/team_coaches.csv"), index=False)
         shutil.copy("Coaches/coaches.csv", os.path.join(self.tmp, "Coaches/coaches.csv"))
+        shutil.copy("Players/all_players_ratings.csv", os.path.join(self.tmp, "Players/all_players_ratings.csv"))
         os.chdir(self.tmp)
         roster.clear_cache()
         from Game import playbook_learning as PL
@@ -192,6 +193,44 @@ class Learning(unittest.TestCase):
         PL.week_update({"year": 2030, "team": "Chiefs", "phase": "season", "mode": "gm_coach"}, 1, ["G1"])
         self.assertGreater(self.book().get(pid, "front:mug"), before)
         self.assertGreater(self.book().get(pid, "cov:cover_6"), self.book().default(pid))
+
+    def test_rookie_minicamp_gives_rookies_a_learning_based_bonus_once_a_year(self):
+        PL = self.PL
+        off, dpl = PL.offense_players(), PL.defense_players()
+        ratings = pd.read_csv("Players/all_players_ratings.csv")
+        young = pd.concat([off, dpl]).sort_values("age").groupby("team").head(12)["player_id"]          # this season's rookies: first season = age == entry age
+        ratings.loc[ratings["player_id"].astype(str).isin(set(young)), "entry_age"] = ratings["age"]
+        ratings.to_csv("Players/all_players_ratings.csv", index=False)
+        rookies = PL.rookies_of(pd.concat([off, dpl]))
+        self.assertTrue(rookies)
+        book = self.book()
+        learning = dict(zip(off["player_id"], off["learning"]))
+        pool = sorted((p for p in rookies if p in learning), key=lambda p: learning[p])
+        slow, fast = pool[0], pool[-1]
+        vets = [p for p in self.players_of("Patriots", "OC") if p not in rookies]
+        team_of = dict(zip(off["player_id"], off["team"]))
+        key = lambda p: (PL.load_base().get(team_of[p]) or PL.ai_base_offense(team_of[p]))[0]       # noqa: E731
+        before = {p: book.get(p, key(p)) for p in (slow, fast, vets[0])}
+        save = {"year": 2030}
+        self.assertGreater(PL.rookie_minicamp(save, book, off, dpl), 0)
+        gain = lambda p: (book.get(p, key(p)) - before[p]) / (100.0 - before[p])                   # noqa: E731
+        self.assertGreater(gain(slow), 0)
+        self.assertGreater(gain(fast), gain(slow))                                               # the bonus depends on learning
+        self.assertEqual(book.get(vets[0], key(vets[0])), before[vets[0]])                       # veterans do not attend
+        self.assertEqual(PL.rookie_minicamp(save, book, off, dpl), 0)                           # once per season
+
+    def test_offseason_decay_also_applies_to_the_defense_playbook(self):
+        PL = self.PL
+        pid = self.players_of("Patriots", "DC")[0]
+        book = self.book()
+        default = book.default(pid)
+        book.m[(pid, "front:under")] = 90.0
+        book.m[(pid, "cov:cover_3")] = 10.0
+        book.save()
+        PL.offseason_decay()
+        book = self.book()
+        self.assertAlmostEqual(book.get(pid, "front:under"), default + (90.0 - default) * PL.DECAY_OFFSEASON, places=1)
+        self.assertAlmostEqual(book.get(pid, "cov:cover_3"), default + (10.0 - default) * PL.DECAY_OFFSEASON, places=1)
 
     def test_player_sheet_lists_defensive_mastery(self):
         pid = self.players_of("Patriots", "DC")[0]
