@@ -63,10 +63,17 @@ class Measures(unittest.TestCase):
 class Alerts(unittest.TestCase):
     def history(self, **kwargs):
         kwargs.setdefault("owner_weights", np.linspace(0.6, 1.6, 32))          # capital de picks réaliste : de 2 % à 5 % selon l'équipe (pas une égalité parfaite)
-        return pd.DataFrame([metrics(2030 + i, champion=c, **kwargs) for i, c in enumerate(["A", "B", "C", "D", "E", "F"])])
+        df = pd.DataFrame([metrics(2030 + i, champion=c, **kwargs) for i, c in enumerate(["A", "B", "C", "D", "E", "F"])])
+        df["picks_min"] = 16                                                   # la fixture ne compte qu'un pick par équipe : on impose le minimum NFL actuel (16 sur 3 saisons)
+        return df
 
     def test_a_healthy_league_has_no_alert(self):
         self.assertEqual(LH.alerts(self.history()), [])
+
+    def test_a_team_below_14_picks_over_three_seasons_is_detected(self):
+        h = self.history()
+        h.loc[3, "picks_min"] = 12
+        self.assertIn("Fewest picks held by a team", " | ".join(LH.alerts(h)))
 
     def test_a_dead_pick_market_and_a_pick_dynasty_are_detected(self):
         dead = " | ".join(LH.alerts(self.history(owner_weights=np.ones(32))))               # égalité parfaite : personne n'échange

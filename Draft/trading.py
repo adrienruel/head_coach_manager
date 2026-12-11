@@ -177,9 +177,12 @@ PICK_HOARD_LIMIT = 0.08          # une équipe IA qui vend son pick n'accepte pl
 CURRENT_YEAR_PREFERENCE = 0.5   # à valeur proche, le vendeur retient le lot payé en picks de la draft en cours (bonus de classement, pas de valeur)
 PREMIUM_FREE_ROUNDS = 2          # tours 1 et 2 : ni prime de propriétaire ni malus de rétention (en NFL les 1ers tours circulent : ~5 à 10 changent de main par saison)
 HOME_PICK_PREMIUM = 1.35         # un pick qu'une équipe a elle-même créé compte x1,35 pour elle : on paie avec les picks des autres, on rachète les siens (malus doux)
-PICK_COMFORT_RATIO = 0.857       # sous 18 picks sur 3 saisons (base 21 ; 6 par saison), une équipe IA devient très réticente à en céder (malus exponentiel, pas de limite dure)
-PICK_SCARCITY_RATE = 4.0         # exp(4 x ratio manquant) : x1,8 à 15 picks, x3 à 12, x5,6 à 9, x12 (plafond) vers 5
-PICK_SCARCITY_CAP = 12.0
+PICK_COMFORT_RATIO = 0.95        # sous 20 picks sur 3 saisons (base 21 ; 7 par saison), une équipe IA devient très réticente à en céder (malus exponentiel) ; en NFL, le minimum actuel sur 3 saisons est 16
+PICK_SCARCITY_RATE = 6.0         # exp(6 x ratio manquant) : x1,7 à 18 picks, x4 à 16, x13 à 14 (plafond 20 à 13), le seuil dur ci-dessous interdit d'aller plus bas
+PICK_SCARCITY_CAP = 20.0
+PICK_FLOOR = 14                  # seuil dur : une équipe ne descend jamais sous 14 picks sur 3 saisons (base 21 ; minimum NFL actuel : 16) ; proportionnel à la moyenne de la ligue (14 / 21)
+PICK_FLOOR_RATIO = PICK_FLOOR / 21.0
+PICK_FORBIDDEN = 1e6             # multiplicateur prohibitif sous le seuil
 
 
 def scarcity_multiplier(draft_capital, team, giving=0):
@@ -194,6 +197,8 @@ def scarcity_multiplier(draft_capital, team, giving=0):
     if int(giving) <= 0:                                         # le nombre de picks ne baisse pas (échange à nombre égal) : pas de malus
         return 1.0
     after = int((draft_capital["Owner"] == team).sum()) - int(giving)
+    if after < PICK_FLOOR_RATIO * mean:
+        return PICK_FORBIDDEN
     return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean))))
 
 
@@ -256,6 +261,8 @@ def _scarcity(owned, giving, mean):
     if giving <= 0:
         return 1.0
     after = owned - giving
+    if mean > 0 and after < PICK_FLOOR_RATIO * mean:
+        return PICK_FORBIDDEN
     return min(PICK_SCARCITY_CAP, float(np.exp(PICK_SCARCITY_RATE * max(0.0, PICK_COMFORT_RATIO - after / mean)))) if mean > 0 else 1.0
 
 

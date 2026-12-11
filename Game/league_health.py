@@ -45,6 +45,7 @@ THRESHOLDS = {
     # (deux ou trois 1ers tours en plus), au-delà de 9 % c'est une dynastie de picks (le plafond d'acquisition des IA est 8 %, plus un peu d'appréciation des picks) ;
     # sous 4 % le marché des picks est mort (personne n'échange). Gini : ~0,10-0,25 en NFL ; 0 = égalité parfaite.
     "pick_share_max": (0.04, 0.09), "pick_gini": (0.05, 0.30),
+    "picks_min": (14, None),               # nombre de picks de l'équipe la moins dotée sur 3 saisons (NFL : le minimum actuel est 16 ; seuil dur du marché : 14)
     "points_per_team": (17.0, 29.0),
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
@@ -153,6 +154,8 @@ def alerts(history):
     check("share_33_plus", float(last["share_33_plus"]), "Share of 33 and over")
     check("pick_share_max", float(last["pick_share_max"]), "Max pick capital")
     check("pick_gini", float(last["pick_gini"]), "Pick capital imbalance (Gini)")
+    if "picks_min" in history and history["picks_min"].notna().any():
+        check("picks_min", float(history["picks_min"].min()), "Fewest picks held by a team over 3 seasons")
     if "points_per_team" in history and history["points_per_team"].notna().any():
         check("points_per_team", float(last["points_per_team"]), "Points per team")
     for key, label in (("stat_max_rec_yds", "Best receiver's receiving yards"), ("stat_max_rec", "Top receiver's receptions"),

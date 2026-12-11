@@ -27,6 +27,10 @@ class Tuning:
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
     SACK_BASE, SACK_SLOPE = 0.21, 0.006
+    # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
+    STAR_HELP_EDGE, STAR_MAX_EDGE = 13.0, 19.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
+    STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
+    STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
     # --- passe
     COMP_BASE = {"short": 0.755, "intermediate": 0.605, "deep": 0.37}
@@ -48,6 +52,17 @@ def clip(x, lo, hi):
 
 def coach_points(quality: float) -> float:
     return Tuning.COACH_POINTS * (quality - 70.0) / 10.0
+
+
+def star_rusher_plan(edge: float, oc_quality: float, rng) -> Optional[str]:
+    """Réponse de l'attaque à un rusher dominant (edge = son avantage sur son bloqueur, en points) : None, « help » (double team : un OL, un TE ou un RB l'aide)
+    ou « max » (protection maximale : RB et TE restent bloquer, au prix de receveurs en moins). Un bon coordinateur la repère plus souvent."""
+    if edge < Tuning.STAR_HELP_EDGE:
+        return None
+    base, slope, lo, hi = Tuning.STAR_RECOGNITION
+    if rng.random() >= clip(base + slope * (oc_quality - 70.0), lo, hi):
+        return None
+    return "max" if edge >= Tuning.STAR_MAX_EDGE else "help"
 
 
 # ----------------------------------------------------------------------------- unités sur le terrain
@@ -345,7 +360,7 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
 
 
 STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
-TARGET_COMFORT, TARGET_FATIGUE = 8, 2.2   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus)
+TARGET_COMFORT, TARGET_FATIGUE = 7, 4.0   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus) : 7 / 4,0 ramènent le receveur le plus ciblé de ~175 à ~160 cibles par saison (max ligue < 200)
 PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
 CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
 READ_SHUFFLE = 0.7           # part des passes où la défense / la lecture du QB fait commencer la progression ailleurs que sur la 1re option du concept
@@ -393,16 +408,30 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         common -= BLITZ_PROTECT_BONUS
     helpers = off.rbs[:1] + off.tes[:1] if protect else []
     block_values = [p.mix(pass_block_footwork=.5, pass_block_strenght=.5) for p in off.ol]
-    pairs = []
-    for j, r in enumerate(rushers):
-        if j < len(off.ol):
-            b, bv = off.ol[j], block_values[j]
-        elif helpers:
-            b, bv = helpers.pop(0), Tuning.PICKED_UP_VALUE
-        else:
-            b, bv = None, Tuning.UNBLOCKED_VALUE
-        rv = r.mix(pass_rush_technique=.55, pass_rush_strength=.45)
-        pairs.append((r, b, rv - bv + common))
+
+    def make_pairs(common_, helpers_, boost_i=None, boost=0.0):
+        helpers_ = list(helpers_)
+        out = []
+        for j, r in enumerate(rushers):
+            if j < len(off.ol):
+                b, bv = off.ol[j], block_values[j]
+            elif helpers_:
+                b, bv = helpers_.pop(0), Tuning.PICKED_UP_VALUE
+            else:
+                b, bv = None, Tuning.UNBLOCKED_VALUE
+            rv = r.mix(pass_rush_technique=.55, pass_rush_strength=.45)
+            out.append((r, b, rv - bv + common_ - (boost if j == boost_i else 0.0)))
+        return out
+
+    pairs = make_pairs(common, helpers)
+    star_i = max(range(len(pairs)), key=lambda i: pairs[i][2]) if pairs else None
+    star_plan = star_rusher_plan(pairs[star_i][2], oc_quality, rng) if star_i is not None else None
+    if star_plan:                                      # l'attaque a repéré le rusher dominant : double team, ou protection maximale
+        if star_plan == "max" and not protect:
+            protect = True
+            common -= BLITZ_PROTECT_BONUS
+            helpers = off.rbs[:1] + off.tes[:1]
+        pairs = make_pairs(common, helpers, star_i, Tuning.STAR_MAX_BONUS if star_plan == "max" else Tuning.STAR_HELP_BONUS)
     time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0)
     wins = [clip((Tuning.PAIR_BASE + Tuning.PAIR_SLOPE * d) * time_factor, 0.005, 0.5) for _, _, d in pairs]
     p_press = 1.0
@@ -412,6 +441,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     pressured = rng.random() < p_press
     prot_avg, rush_avg = _avg(block_values), _avg(r.mix(pass_rush_technique=.55, pass_rush_strength=.45) for r in rushers)
     matchups = {"protection": round(prot_avg, 1), "rush": round(rush_avg, 1), "p_pressure": round(p_press, 3)}
+    if star_plan:
+        matchups["star_plan"] = star_plan
     duels = sorted(({"offense": b.name if b else None, "defense": r.name, "edge": round(d, 1)} for r, b, d in pairs), key=lambda x: -x["edge"])
     matchups["duels"] = duels[:2]
     flags: List[str] = []

@@ -888,6 +888,16 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     boot = concept.id in BOOT_CONCEPTS
     off_slots = G.offense_alignment(off, formation, los, ball_y)
     rushers = _rushers(dfn, blitz)
+    # rusher dominant : l'attaque l'aide (double team par un OL libre) ou protège au maximum (RB et TE restent bloquer), comme dans le moteur de ligue (resolve.star_rusher_plan)
+    star_plan, star_p = None, None
+    if rushers and off.ol:
+        rv_of = lambda p: p.mix(pass_rush_technique=.55, pass_rush_strength=.45)      # noqa: E731
+        star_p = max(rushers, key=rv_of)
+        ol_avg = sum(o.mix(pass_block_footwork=.5, pass_block_strenght=.5) for o in off.ol) / len(off.ol)
+        star_plan = R.star_rusher_plan(rv_of(star_p) - ol_avg + cov.pressure + R.coach_points(dc_quality) - R.coach_points(oc_quality)
+                                       + plan_pressure - R.Tuning.PRESS_CENTER + FORMATIONS[formation]["pressure"], oc_quality, rng)
+        if star_plan == "max":
+            protect = True
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     qb = w.body(qbp)
@@ -947,9 +957,12 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             o.info["target"] = d
             taken.add(id(d))
     extra_ol = [o for o in ol if o.info.get("target") is None]
-    for o in extra_ol:                                      # OL sans rusher : aide le duel le plus proche (double-team)
+    star_d = w.body(star_p) if star_plan and star_p is not None else None
+    for o in extra_ol:                                      # OL sans rusher : aide le duel le plus proche (double-team), ou celui du rusher dominant
         near = [x for x in ol if x.info.get("target") is not None]
-        if near:
+        if star_d is not None and id(star_d) in taken:
+            o.info["help"] = star_d
+        elif near:
             o.info["help"] = min(near, key=lambda x: abs(x.y - o.y)).info["target"]
     blockers_extra = [b for b in w.off if b.state == "block" and b.group in ("RB", "TE")]
     unblocked = [d for d in rush_b if id(d) not in taken]
@@ -959,6 +972,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             unblocked.remove(d)
             b.info["target"] = d
             taken.add(id(d))
+        elif star_d is not None and id(star_d) in taken:        # personne d'autre à prendre : le RB / TE aide contre le rusher dominant
+            b.info["help"] = star_d
     if rb_main is not None and rb_main.info.get("check") and unblocked:      # le RB ramasse le blitzeur libre au lieu de sortir
         d = min(unblocked, key=lambda d: d.dist(rb_main))
         rb_main.state, rb_main.info["target"] = "block", d

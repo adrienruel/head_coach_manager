@@ -28,17 +28,24 @@ class Scarcity(unittest.TestCase):
         return pd.DataFrame(rows)
 
     def test_no_malus_for_a_team_with_enough_picks(self):
-        dc = self.capital({"A": 10, "B": 10, "C": 10})
+        dc = self.capital({"A": 21, "B": 21, "C": 21})
         self.assertEqual(T.scarcity_multiplier(dc, "A"), 1.0)
-        self.assertEqual(T.scarcity_multiplier(dc, "A", giving=1), 1.0)         # 9 sur une moyenne de 10 : encore confortable (seuil à 85,7 %)
+        self.assertEqual(T.scarcity_multiplier(dc, "A", giving=1), 1.0)         # 20 sur une moyenne de 21 : encore confortable (seuil à 95 %)
 
     def test_malus_grows_as_the_team_runs_out_of_picks_and_is_capped(self):
-        dc = self.capital({"A": 4, "B": 13, "C": 13})                             # moyenne 10 ; A est à 40 %
+        dc = self.capital({"A": 17, "B": 25, "C": 25})                            # moyenne 22,3 ; A à 76 %
         self.assertEqual(T.scarcity_multiplier(dc, "A"), 1.0)                     # rien cédé (ou échange à nombre égal) : pas de malus
         m = T.scarcity_multiplier(dc, "A", giving=1)
         self.assertGreater(m, 1.0)
         self.assertGreater(T.scarcity_multiplier(dc, "A", giving=2), m)
-        self.assertLessEqual(T.scarcity_multiplier(dc, "A", giving=4), T.PICK_SCARCITY_CAP)
+        self.assertLessEqual(T.scarcity_multiplier(dc, "A", giving=2), T.PICK_SCARCITY_CAP)
+
+    def test_a_team_never_goes_below_14_picks_over_three_seasons(self):
+        dc = self.capital({"A": 15, "B": 24, "C": 24, "D": 21})                   # moyenne 21
+        self.assertLess(T.scarcity_multiplier(dc, "A", giving=1), T.PICK_FORBIDDEN)      # 14 picks : permis (mais cher)
+        self.assertEqual(T.scarcity_multiplier(dc, "A", giving=2), T.PICK_FORBIDDEN)     # 13 picks : interdit
+        self.assertEqual(T._scarcity(14, 1, 21.0), T.PICK_FORBIDDEN)
+        self.assertLess(T._scarcity(15, 1, 21.0), T.PICK_FORBIDDEN)
 
 
 class Glut(unittest.TestCase):
