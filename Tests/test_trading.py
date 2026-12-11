@@ -195,6 +195,22 @@ class SingleTrade(unittest.TestCase):
             if t:
                 self.assertNotEqual(t["buyer"], "T03")
 
+    def test_a_buyer_at_the_pick_floor_never_pays_with_more_picks_than_it_receives(self):
+        """Plancher dur de 14 picks : même en payant avec des picks acquis ailleurs, un acheteur proche du seuil ne descend jamais dessous."""
+        dc = self.dc.copy()
+        buyer = "T03"
+        mine = dc.index[dc["Owner"] == buyer]
+        dc.loc[mine[15:], "Owner"] = "T04"                            # il ne lui reste que 15 picks (moyenne 21 : seuil à 14)
+        phil = make_philosophy(2, ["Aggressive"] * 32, ["Up"] * 32)
+        floor = T.PICK_FLOOR_RATIO * len(dc) / dc["Team"].nunique()
+        for i in range(120):
+            sel, rnd, owner = int(self.order.loc[i, "Pick"]), int(self.order.loc[i, "Round"]), self.order.loc[i, "Teams"]
+            owner = dc.loc[dc["Pick"] == sel, "Owner"].iloc[0]
+            gaps = {t: 8.0 if t == buyer else 0.0 for t in TEAMS}
+            t = T.find_trade(sel, rnd, owner, dc, phil, gaps, year=START_YEAR)
+            if t and t["buyer"] == buyer:
+                self.assertGreaterEqual(15 - (len(t["picks"]) - 1), floor - 1e-9, t)
+
     def test_no_trade_when_everybody_values_the_pick_the_same(self):
         """Mêmes écarts de tableau et philosophies neutres : personne ne paie la prime du vendeur (tour 1 : sans tolérance)."""
         phil = make_philosophy(0, ["Neutral"] * 32, ["Neutral"] * 32)

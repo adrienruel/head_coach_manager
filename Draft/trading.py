@@ -137,14 +137,14 @@ def min_bundle(rnd):
     return MIN_BUNDLE if int(rnd) <= 3 else 1
 
 
-def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE, cost=None, bonus=None):
+def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE, cost=None, bonus=None, max_k=None):
     """
     Meilleur lot (indices) de MIN_BUNDLE à MAX_BUNDLE picks dont la somme est dans [low, high] :
     la plus grande somme (mode "max", ce que le vendeur retient) ou la plus petite (mode "min", l'offre la plus juste).
     Retourne (indices, somme) ou None.
     """
     best = None
-    for k in range(min_k, MAX_BUNDLE + 1):
+    for k in range(min_k, (MAX_BUNDLE if max_k is None else min(MAX_BUNDLE, max_k)) + 1):
         combos = _combos(len(values), k)
         if len(combos) == 0:
             continue
@@ -330,8 +330,13 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
         positions = owner_positions.get(buyer)
         if positions is None:
             continue
+        owned = len(positions)
         positions = positions[positions != clock_pos]
         if len(positions) < min_bundle(rnd):
+            continue
+        # plancher dur : donner k picks pour un seul ne doit pas faire tomber l'acheteur sous PICK_FLOOR_RATIO x la moyenne (quels que soient les picks donnés, les siens ou non)
+        max_k = max(1, int(np.floor(owned - PICK_FLOOR_RATIO * mean_picks + 1 + 1e-9)))
+        if max_k < min_bundle(rnd):
             continue
         vals = values_all[positions]
         # malus de l'acheteur (rétention : il a déjà dispersé ses propres picks ; rareté : il en manque et le lot en réduit le nombre) : seulement sur
@@ -351,7 +356,7 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
                         HOME_PICK_PREMIUM - 1.0, 0.0) * vals
         if year:                                                      # les picks de cette draft disparaissent aussitôt : ils déplacent moins de capital futur que des picks futurs
             home = home + np.where(draft_capital["Year"].to_numpy()[positions] == year, CURRENT_YEAR_PREFERENCE, 0.0) * vals
-        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), cost=cost, bonus=home)
+        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), cost=cost, bonus=home, max_k=max_k)
         if found is not None and (best is None or found[1] > best["bundle_value"] + 1e-9):
             idx, total = found
             best_idx = positions[idx]

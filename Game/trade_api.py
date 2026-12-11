@@ -258,8 +258,11 @@ class TradeContext:
         net_out = len(pick_out_keys) - len(pick_in_keys)
         if team != self.save["team"] and net_out > 0:              # une équipe IA à court de picks cède plus difficilement SES PROPRES picks (malus doux) ;
             own_keys = [k for k in pick_out_keys if str(k).endswith("-" + team)]       # pas de malus à nombre égal ni sur des picks acquis ailleurs
-            if own_keys:
-                pick_out += (self.trading.scarcity_multiplier(self.capital, team, giving=net_out) - 1.0) * self.pick_values(own_keys)
+            mult = self.trading.scarcity_multiplier(self.capital, team, giving=net_out)
+            if mult >= self.trading.PICK_FORBIDDEN:                  # plancher dur : sous le seuil, AUCUN pick ne part (même ceux acquis ailleurs)
+                pick_out += (mult - 1.0) * self.pick_values(pick_out_keys)
+            elif own_keys:
+                pick_out += (mult - 1.0) * self.pick_values(own_keys)
         # l'équipe adverse (IA) évalue selon son mode ; vos propres valeurs affichées restent neutres
         mode = self.modes()[team]["mode"] if team != self.save["team"] else "balanced"
         return PT.trade_delta(roster, inc, out, self.replacement(team), pick_in, pick_out, mode=mode)
