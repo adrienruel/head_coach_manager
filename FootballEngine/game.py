@@ -330,7 +330,7 @@ class Game:
             ev.offense_call["audible"] = audible
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
-        ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s)
+        ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
         rpo = None
         if call.kind == "run" and RUN_PLAYS[call.play].rpo:                      # RPO : le QB lit le linebacker et lance ou donne
             rpo = R.rpo_decision(off, dfn, dcall.tags[0], dcall.blitz != "none", cov, self.rng)
@@ -408,10 +408,11 @@ class Game:
             self.speeches[name] = choice
         self._apply_momentum()
 
-    def _play_adjust(self, off, dfn, play: str, s) -> float:
+    def _play_adjust(self, off, dfn, play: str, s, def_keys=None, ev=None) -> float:
         """
-        Points de l'action pour chaque joueur sur le terrain : maîtrise du jeu appelé (attaque) et clutch dans une fin de match serrée
-        (les deux côtés). Retourne la maîtrise moyenne de l'attaque pour ce jeu (affichée dans l'événement).
+        Points de l'action pour chaque joueur sur le terrain : maîtrise du jeu appelé (attaque) ou de l'appel défensif (front + couverture + blitz),
+        et clutch dans une fin de match serrée (les deux côtés). Retourne la maîtrise moyenne de l'attaque pour ce jeu (affichée dans l'événement) ;
+        celle de la défense va dans defense_call["mastery"].
         """
         clutch = KN.is_clutch(s.quarter, self.overtime, s.diff)
         total = 0.0
@@ -420,8 +421,14 @@ class Game:
             m = KN.mastery_of(p, play)
             total += m
             p.play_adj = KN.exec_points(m) + (KN.clutch_points(p.clutch) if clutch else 0.0)
-        for p in dfn.everyone():
-            p.play_adj = KN.clutch_points(p.clutch) if clutch else 0.0
+        defenders = dfn.everyone()
+        dtotal = 0.0
+        for p in defenders:
+            m = KN.call_mastery(p, def_keys) if def_keys else KN.NEUTRAL
+            dtotal += m
+            p.play_adj = (KN.exec_points(m) if def_keys else 0.0) + (KN.clutch_points(p.clutch) if clutch else 0.0)
+        if ev is not None and def_keys:
+            ev.defense_call["mastery"] = round(dtotal / max(1, len(defenders)), 1)
         return round(total / max(1, len(players)), 1)
 
     def _consider_timeouts(self, ev, offense: str, defense: str):

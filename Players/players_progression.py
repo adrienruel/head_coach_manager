@@ -24,6 +24,8 @@ BALANCED_GAIN, BALANCED_DECLINE = 1.1, 0.9               # focus d'intersaison :
 GROWTH_BASE = 0.7                                                   # progression de base réduite : les rookies arrivent plus haut, le drive fait la différence (Players/development.DRIVE_SPEED)
 PHYSICAL_GROWTH = 0.8                                               # les progrès des attributs physiques sont un peu freinés (les vieux étaient surnotés)
 YOUNG_GROWTH_BOOST = {22: 1.5, 23: 1.4, 24: 1.25, 25: 1.1}            # coefficient de progression des jeunes (<= 22 ans : x1,5) : les années 1-3 comptent plus de titulaires, comme en NFL
+DRIVE_DECLINE = {"physical": 0.10, "technical": 0.06, "mental": 0.03}   # hygiène de travail : par écart-type de drive, part du déclin moyen en moins (en plus si drive bas) ; le physique réagit le plus
+DRIVE_DECLINE_BOUNDS = (0.75, 1.25)                                  # le facteur reste dans cette fourchette (drive à ±2,5 écarts-types ou plus : plafonné)
 DECLINE_CAP = 4.5                                                   # perte moyenne maximale par an et par attribut
 
 
@@ -42,6 +44,14 @@ def decline_mean(cat, age, position=None):
     if t <= 0:
         return 0.0
     return -min(DECLINE_CAP, speed * DECLINE_SCALE[cat] * (0.2 * t + 0.08 * t * t))
+
+
+def drive_decline_factor(cat, drive_term):
+    """Multiplicateur du déclin moyen d'un joueur selon son drive (en écarts-types) : un joueur à l'excellente hygiène de travail décline moins vite, un joueur négligent plus vite."""
+    if drive_term is None or not np.isfinite(drive_term):
+        return 1.0
+    low, high = DRIVE_DECLINE_BOUNDS
+    return float(min(high, max(low, 1.0 - DRIVE_DECLINE.get(cat, 0.0) * float(drive_term))))
 
 
 def auto_category(actual_row, potential_row, attributes):
@@ -116,7 +126,7 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
         elif in_season:
             continue
         else:
-            improvement = _stochastic_round(decline_mean(cat, age, actual_row.get('position')) + np.random.uniform(-1.5, 1.5))
+            improvement = _stochastic_round(decline_mean(cat, age, actual_row.get('position')) * drive_decline_factor(cat, drive_term) + np.random.uniform(-1.5, 1.5))
         if in_season and improvement < 0:
             improvement = 0
         if focus:

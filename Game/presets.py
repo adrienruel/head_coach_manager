@@ -24,7 +24,7 @@ DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
 BASE, READY, AUTOSAVE = "base", "ready", "autosave"
 # fichiers d'état d'une partie : s'ils sont absents du preset (créé avant leur existence), ils doivent disparaître à la restauration
 STATE_FILES = ["Rosters/roster_flags.csv", "Rosters/depth_chart.csv", "Players/player_status.csv", "Players/retired_players.csv",
-               "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/st_readiness.csv",
+               "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv", "Teams/st_readiness.csv",
                "Players/suspensions.csv", "Players/conduct_log.csv", "Players/character_known.csv", "Teams/team_chemistry.csv"]
 
 

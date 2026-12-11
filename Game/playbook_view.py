@@ -389,3 +389,43 @@ def defense_view():
     return {"schemes": out, "fronts": {f: {"name": d.name, "personnel": list(d.personnel), "run": d.run, "rush": d.rush, "note": d.note, "schemes": users.get(f, [])}
                                        for f, d in DEF_FRONTS.items()},
             "blitzes": {b: {"name": x.name, "extra_rushers": x.extra_rushers, "coverage_penalty": x.coverage_penalty, "pool": list(x.pool)} for b, x in BLITZES.items()}}
+
+
+def defense_team_view(save):
+    """Your defense's playbook: the DC's scheme, its fronts (with the coverages and blitzes it pairs with each) and the team's mastery of every front, coverage and blitz."""
+    from FootballEngine import knowledge
+    from FootballEngine import roster
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    team = save.get("team")
+    players = PL.defense_players()
+    mine = players[players["team"] == team]
+    book = PL.Book(PL.all_players())
+    dc = (roster.coach_table().get(team) or {}).get("DC")
+    scheme_name = dc.scheme if dc else ""
+    base = PL.load_base_defense().get(team) or PL.ai_base_defense(team)
+    playbook = PL.defense_playbook(dc)
+    signature = set(SCH.defense_scheme(scheme_name).get("signature", ()))
+    pids = list(mine["player_id"])
+
+    def mastery(key):
+        return round(sum(book.get(p, key) for p in pids) / max(1, len(pids)), 1)
+
+    def item(key, name, extra=None):
+        out = {"key": key, "name": name, "mastery": mastery(key), "base": key in base, "in_playbook": key in playbook}
+        out.update(extra or {})
+        return out
+
+    scheme = SCH.defense_scheme(scheme_name)
+    fronts = []
+    for f, w in sorted(SCH.defense_fronts(scheme).items(), key=lambda kv: -kv[1]):
+        if f not in DEF_FRONTS:
+            continue
+        d = DEF_FRONTS[f]
+        tac = SCH.front_tactics(scheme_name, f)
+        fronts.append(item(f"front:{f}", d.name, {"id": f, "personnel": list(d.personnel), "weight": round(w, 2), "run": d.run, "rush": d.rush, "note": d.note,
+                                                  "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"weight": v}) for c, v in tac["coverage"].items() if c in COVERAGES][:5],
+                                                  "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"weight": v}) for b, v in tac["blitz"].items() if b in BLITZES][:5]}))
+    return {"team": team, "scheme": scheme_name, "players": len(pids), "signature": [COVERAGES[c].name for c in signature if c in COVERAGES], "fronts": fronts,
+            "coverages": [item(f"cov:{c}", COVERAGES[c].name, {"id": c, "signature": c in signature}) for c in COVERAGES],
+            "blitzes": [item(f"blitz:{b}", BLITZES[b].name, {"id": b, "extra_rushers": BLITZES[b].extra_rushers}) for b in BLITZES if b != "none"],
+            "positions": list(knowledge.DEFENSE_POSITIONS)}

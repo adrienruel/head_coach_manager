@@ -74,15 +74,49 @@ function pbSections(d,view,keep){
 }
 async function vPlaybook(){
   const d=await api("/api/playbook"); cache.playbook=d; cache.pbRender=vPlaybookDraw;
+  try{cache.defPlaybook=await api("/api/defense_playbook")}catch(e){cache.defPlaybook=null}
   vPlaybookDraw();
 }
+/* ---------- defensive playbook: fronts -> coverages / blitzes, with the mastery of your defenders (Game/playbook_view.defense_team_view) ---------- */
+function dfBar(x){
+  return `<div class="bar" title="Average mastery of your defenders: ${x.mastery}"><span class="l" style="width:auto;margin-right:4px">Mastery</span><div class="t"><i style="width:${Math.max(0,Math.min(100,x.mastery))}%"></i></div><b class="${masteryClass(x.mastery)}" style="font-size:12px;width:30px;text-align:right">${Math.round(x.mastery)}</b></div>`;
+}
+function dfChips(list,tag){
+  return list.map(x=>`<span class="chip" style="font-size:11px" title="Mastery ${x.mastery}${x.base?" · base defense":""}">${esc(x.name)} <b class="${masteryClass(x.mastery)}">${Math.round(x.mastery)}</b> <span class="muted">${Math.round((x.weight||0)*100)}%</span></span>`).join(" ");
+}
+function dfCard(f){
+  return `<div class="pbcard" style="min-width:300px"><div class="pbt"><b>${esc(f.name)}</b>${f.base?` <span class="chip" style="font-size:10px">BASE</span>`:""} <span class="chip" style="font-size:10px">${esc(f.personnel.join(" / "))}</span></div>
+    <p class="muted" style="margin:4px 0;font-size:12px">${esc(f.note||"")}</p>${dfBar(f)}
+    <div style="margin-top:6px;font-size:12px"><span class="muted">Coverages</span><div class="row" style="gap:4px;flex-wrap:wrap">${dfChips(f.coverages)}</div></div>
+    <div style="margin-top:6px;font-size:12px"><span class="muted">Pressure</span><div class="row" style="gap:4px;flex-wrap:wrap">${dfChips(f.blitzes)}</div></div></div>`;
+}
+function dfSimple(x){
+  return `<div class="pbcard"><div class="pbt"><b>${esc(x.name)}</b>${x.base?` <span class="chip" style="font-size:10px">BASE</span>`:""}${x.signature?` <span class="chip" style="font-size:10px" title="Scheme signature coverage">SIGNATURE</span>`:""}${x.in_playbook?"":` <span class="chip" style="font-size:10px" title="Not in your coordinator's playbook">OFF-BOOK</span>`}</div>${dfBar(x)}</div>`;
+}
+function defenseSections(d){
+  const keep=cache.pbFilter==="base"?(x=>x.base):(()=>true);
+  return pbTabs("defense_side",[
+    pbSection("Fronts","Alignments of the defensive line and linebackers; each front pairs with its own coverages and blitzes.",d.fronts.filter(keep).length,d.fronts.filter(keep).map(dfCard)),
+    pbSection("Coverages","Pass coverages: mastery is the average of your defenders.",d.coverages.filter(keep).length,d.coverages.filter(keep).map(dfSimple)),
+    pbSection("Blitzes","Pressure packages.",d.blitzes.filter(keep).length,d.blitzes.filter(keep).map(dfSimple))]);
+}
 function vPlaybookDraw(){
+  const side=cache.pbSide||"offense";
+  const sideBtns=[["offense","Offense"],["defense","Defense"]].map(([k,n])=>`<button class="btn ${side===k?"primary":""}" onclick="cache.pbSide='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
+  if(side==="defense"){
+    const x=cache.defPlaybook, f=cache.pbFilter||"all";
+    const chips=[["all","Everything"],["base","Base defense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
+    $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${x?esc(x.team):""}</h2><span class="muted">${x&&x.scheme?esc(x.scheme)+" · ":""}${x?x.players+" defenders":""}</span><span style="margin-left:auto">${sideBtns} ${chips}</span></div>
+      <p class="muted" style="margin:8px 0 0;font-size:12px">A new defensive coordinator resets what your defenders know (they keep part of what his scheme shares with the old one). The base defense is worked in camp and every week; mastery gives or costs a few attribute points in games, and helps decide your starters.</p></div>
+      ${x?defenseSections(x):`<div class="card muted">Defensive playbook unavailable.</div>`}`;
+    return;
+  }
   const d=cache.playbook;
   const f=cache.pbFilter||"all", view=cache.pbView||"type";
   const chips=[["all","All games"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const tabs=PB_VIEWS.map(([k,n])=>`<button class="btn ${view===k?"primary":""}" onclick="cache.pbView='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const sec=pbSections(d,view,p=>f==="all"||p.base);
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} games · ${d.formations.length} formations · ${d.concepts.length} Concepts · click a play for details</span><span style="margin-left:auto">${chips}</span></div>
+  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} games · ${d.formations.length} formations · ${d.concepts.length} Concepts · click a play for details</span><span style="margin-left:auto">${sideBtns} ${chips}</span></div>
     <div class="row" style="margin-top:8px;gap:6px">${tabs}</div>
     <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass, dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses. Mastery is the average of your offensive players.</p></div>
     ${sec}`;

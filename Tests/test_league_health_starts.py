@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import pandas as pd
 
@@ -57,6 +58,18 @@ class GameStarts(unittest.TestCase):
         self.assertAlmostEqual(m["gs_exp0"] + m["gs_exp1_3"] + m["gs_exp4_6"] + m["gs_exp7p"], 100.0)
 
 
+class RealRounds(unittest.TestCase):
+    def test_shares_follow_real_starts_not_the_depth_by_grade(self):
+        full = pd.DataFrame({"player_id": ["r1", "r2", "u1", "old"], "position": ["WR", "WR", "WR", "WR"], "entry_age": [21, 21, 21, None]})
+        with mock.patch.dict(LH.ROUND_OF, {"r1": 1, "r2": 2}, clear=True), mock.patch.object(LH, "INITIAL_CLASS", set()):
+            starts = {("1", "A"): ["r1"] * 150 + ["u1"] * 50 + ["old"] * 100, ("2", "A"): ["r2"] * 100}
+            out = LH.round_shares_real(starts, full)
+        self.assertAlmostEqual(out["starters_r1"], 150 / 300 * 100)                  # les départs de "old" (hors classes suivies) ne comptent pas
+        self.assertAlmostEqual(out["starters_r2"], 100 / 300 * 100)
+        self.assertAlmostEqual(out["starters_udfa"], 50 / 300 * 100)
+        self.assertIsNone(LH.round_shares_real({}, full)["starters_r1"])
+
+
 class CycleRebase(unittest.TestCase):
     def test_incomplete_export_is_not_rebased(self):
         from unittest import mock
@@ -73,9 +86,59 @@ class CycleRebase(unittest.TestCase):
                     json.dump({"last_season": 2050, "seasons": 25}, f)
                 build.return_value = {"label": "ok"}
                 self.assertEqual(LH.rebase_after_cycle(d, 2026, 25), {"label": "ok"})
-                build.assert_called_once_with(d, start_year=2026)                       # picks gardés : pas de reset_picks
+                build.assert_called_once_with(d, start_year=2026, keep_playbook=True)   # picks gardés (pas de reset_picks) et connaissance des jeux gardée
         finally:
             shutil.rmtree(d, ignore_errors=True)
+
+
+class ColdPlaybook(unittest.TestCase):
+    def test_everyone_starts_at_zero_on_every_play_and_the_rebase_keeps_the_knowledge(self):
+        from Game import make_base, playbook_learning as PL
+        from FootballEngine import roster
+        old, tmp = os.getcwd(), tempfile.mkdtemp()
+        try:
+            full = pd.read_csv("Rosters/full_roster.csv")
+            for d in ("Rosters", "Players", "Teams", "Coaches"):
+                os.makedirs(os.path.join(tmp, d))
+            full[full["Team"].isin(("Patriots", "Chiefs"))].to_csv(os.path.join(tmp, "Rosters/full_roster.csv"), index=False)
+            os.chdir(tmp)
+            roster.clear_cache()
+            for rel in ("Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"):
+                with open(rel, "w") as f:
+                    f.write("team,key\n")
+            n = LH.cold_playbook()
+            df = PL.load()
+            self.assertEqual(len(df), n)
+            self.assertTrue((df["mastery"] == 0).all())
+            pids = set(PL.offense_players()["player_id"]) | set(PL.defense_players()["player_id"])
+            self.assertEqual(set(df["player_id"]), pids)
+            for rel in ("Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"):
+                self.assertFalse(os.path.exists(rel), rel)                                  # le départ à froid efface aussi les bases et les coordinateurs du preset
+            kinds = {p.split(":")[0] if ":" in p else "offense" for p in df["play"]}
+            self.assertEqual(kinds, {"offense", "front", "cov", "blitz"})
+        finally:
+            os.chdir(old)
+            shutil.rmtree(tmp, ignore_errors=True)
+            roster.clear_cache()
+
+    def test_clean_export_keeps_the_playbook_files_only_on_request(self):
+        from Game import make_base
+        src, dst1, dst2 = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp()
+        try:
+            for rel in make_base.PLAYBOOK_FILES + ["Players/retired_players.csv"]:
+                os.makedirs(os.path.dirname(os.path.join(src, rel)), exist_ok=True)
+                with open(os.path.join(src, rel), "w") as f:
+                    f.write("a\n1\n")
+            shutil.rmtree(dst1), shutil.rmtree(dst2)
+            make_base.clean_export(src, dst1)
+            make_base.clean_export(src, dst2, keep_playbook=True)
+            for rel in make_base.PLAYBOOK_FILES:
+                self.assertFalse(os.path.exists(os.path.join(dst1, rel)), rel)
+                self.assertTrue(os.path.exists(os.path.join(dst2, rel)), rel)
+            self.assertFalse(os.path.exists(os.path.join(dst2, "Players/retired_players.csv")))       # le reste de l'état de partie est toujours retiré
+        finally:
+            for d in (src, dst1, dst2):
+                shutil.rmtree(d, ignore_errors=True)
 
 
 if __name__ == "__main__":

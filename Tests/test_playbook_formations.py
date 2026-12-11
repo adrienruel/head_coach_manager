@@ -363,6 +363,15 @@ class PhilosophyDrivesTheCalls(unittest.TestCase):
 
 
 class OptionRead(unittest.TestCase):
+    def setUp(self):                                    # these tests measure attributes, not playbook knowledge: players start from the former, higher default mastery
+        from unittest import mock
+        from FootballEngine import knowledge as KN
+        patcher = mock.patch.object(KN, "default_mastery", side_effect=lambda exp, learning: max(38.0, min(74.0, 52.0 + 2.2 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0))))
+        patcher.start()
+        roster.clear_cache()                            # teams are built with the default mastery in force
+        self.addCleanup(patcher.stop)
+        self.addCleanup(roster.clear_cache)
+
     def units(self, seed, awareness=70, carrying=70, pid="read_option_left"):
         a, b = roster.load_team("Patriots").fresh(), roster.load_team("Chiefs").fresh()
         off, dfn = R.build_off_unit(a, PB.OFF_PERSONNEL["11"], "run"), R.build_def_unit(b, PB.DEF_PERSONNEL["nickel"])

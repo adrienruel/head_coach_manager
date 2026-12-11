@@ -7,6 +7,8 @@ Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dériv
     --export-state-at=N                  # l'export d'état (ci-dessous) s'arrête à la saison N
     --no-export                          # pas d'export d'état
     --cycle                              # procédure complète : pool du preset -> draft initiale (picks remis à tous) -> simulation -> rebase du preset (picks échangés gardés)
+    --cold-playbook                      # départ à froid : tous les joueurs à 0 sur tous les jeux (attaque et défense) ; le rebase du cycle garde ensuite la connaissance acquise
+                                         # (implicite avec --cycle ; --warm-playbook garde au contraire la connaissance du preset)
     --report-dir=NOM                     # écrit le rapport dans Game/reports/NOM (pour lancer deux runs en parallèle)
 
 Par défaut, l'état de la ligue est exporté à la fin de chaque saison dans Game/reports/etat_exporte (dossier remplacé à chaque saison) :
@@ -273,7 +275,7 @@ def r1_retention(year, signed):
 
 
 # Part des titulaires selon l'expérience (NFL, en %) : rookies, 1 à 3 ans, 4 à 6 ans, 7 ans et plus
-NFL_EXP_SHARE = {"exp0": 6.0, "exp1_3": 40.0, "exp4_6": 40.0, "exp7p": 15.0}
+NFL_EXP_SHARE = {"exp0": 6.0, "exp1_3": 35.0, "exp4_6": 35.0, "exp7p": 25.0}
 
 
 def experience_shares(players):
@@ -381,6 +383,26 @@ def round_shares(players):
     return out
 
 
+def round_shares_real(starts, full):
+    """Comme round_shares, mais sur les DÉPARTS RÉELS des matchs (un départ = un joueur au premier snap d'un match, K et P exclus) : mesure aussi les matchs où un remplaçant prend la place du titulaire."""
+    keys = [f"starters_r{r}" for r in range(1, 8)] + ["starters_udfa"]
+    if not starts:
+        return {k: None for k in keys}
+    df = pd.DataFrame([(pid,) for ids in starts.values() for pid in ids], columns=["player_id"])
+    info = full.drop_duplicates("player_id").set_index("player_id")
+    df = df.join(info[[c for c in ("position", "entry_age") if c in info.columns]], on="player_id")
+    df = df[df["position"].notna() & ~df["position"].isin(["K", "P"])]
+    rounds = df["player_id"].map(ROUND_OF)
+    entered = df["entry_age"].notna() & ~df["player_id"].isin(INITIAL_CLASS) if "entry_age" in df.columns else rounds.notna()
+    udfa = entered & rounds.isna()
+    total = int(rounds.notna().sum() + udfa.sum())
+    if total < 200:
+        return {k: None for k in keys}
+    out = {f"starters_r{r}": float((rounds == r).sum() / total * 100) for r in range(1, 8)}
+    out["starters_udfa"] = float(udfa.sum() / total * 100)
+    return out
+
+
 def collect(year):
     """Mesure la saison `year` à partir des fichiers du projet (à appeler après les playoffs, avant l'intersaison)."""
     from Game import economy
@@ -407,7 +429,13 @@ def collect(year):
     metrics.update({f"starters_{k}": v for k, v in experience_shares(signed).items()})
     status = pd.read_csv("Players/player_status.csv") if os.path.exists("Players/player_status.csv") else None
     team_names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
-    metrics.update(start_metrics(game_starts(year), rt, full, status, team_names))                # titulaires réels match par match
+    starts = game_starts(year)
+    metrics.update(start_metrics(starts, rt, full, status, team_names))                # titulaires réels match par match
+    real_rounds = round_shares_real(starts, full)
+    for k, v in real_rounds.items():                             # starters_r* / starters_udfa = part des départs réels ; l'ancienne mesure (par la note) est gardée en starters_by_grade_*
+        metrics[f"starters_by_grade_{k.replace('starters_', '')}"] = metrics.get(k)
+        if v is not None:
+            metrics[k] = v
     for k in NFL_EXP_SHARE:                                      # starters_exp* = part des DÉPARTS RÉELS par expérience ; l'ancienne mesure (par la note) est gardée en starters_by_grade_exp*
         metrics[f"starters_by_grade_{k}"] = metrics.get(f"starters_{k}")
         if metrics.get(f"gs_{k}") is not None:
@@ -444,6 +472,22 @@ def export_rolling(directory, year, seasons):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def cold_playbook():
+    """Départ à froid du playbook : tous les joueurs sous contrat à 0 sur chaque jeu offensif et chaque front / couverture / blitz défensif.
+    Retourne le nombre de lignes écrites (Players/playbook_mastery.csv)."""
+    from Game import playbook_learning as PL
+    frames = []
+    for players, keys in ((PL.offense_players(), PL.OFF_PLAYS), (PL.defense_players(), PL.def_keys_all())):
+        frames.append(players[["player_id", "team"]].merge(pd.DataFrame({"play": list(keys)}), how="cross"))
+    df = pd.concat(frames, ignore_index=True)
+    df["mastery"] = 0.0
+    PL._write(df[["player_id", "play", "mastery", "team"]])
+    for path in (PL.BASE_DEF_PATH, PL.STAFF_PATH, "Teams/base_offense.csv"):         # bases et coordinateurs enregistrés viennent du preset : on repart de rien
+        if os.path.exists(path):
+            os.remove(path)
+    return len(df)
+
+
 def rebase_after_cycle(export_dir, first_year, seasons):
     """
     Fin d'un cycle (--cycle) : le preset « base » est refait depuis l'état exporté de la dernière saison, démarrant en `first_year`. Les picks échangés pendant la simulation
@@ -459,7 +503,7 @@ def rebase_after_cycle(export_dir, first_year, seasons):
     if int(info.get("seasons", 0)) != int(seasons) or int(info.get("last_season", -1)) != int(first_year) + int(seasons) - 1:
         return None                                        # run interrompu : on ne rebase pas sur un état intermédiaire sans le demander (make_base à la main)
     from Game import make_base
-    return make_base.build_base(export_dir, start_year=int(first_year))
+    return make_base.build_base(export_dir, start_year=int(first_year), keep_playbook=True)         # la connaissance des jeux acquise pendant la simulation est gardée
 
 
 DEFAULT_SEASONS = 25
@@ -493,8 +537,11 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
                      f"max share {r['pick_share_max']:.1%} ({r['pick_top_team']}), Gini {r['pick_gini']:.2f}, draft picks {r['pick_own_share']:.0%} ; "
                      f"Draft trades {r['trades_draft']} ({r['picks_moved_draft']} picks), undrafted {r['trades_other']} ({r['picks_moved_other']} picks)")
         if export_dir and (not export_after or len(rows) <= export_after):
-            export_rolling(export_dir, year, len(rows))
-            progress(f"State after {len(rows)} seasons exported in {export_dir}")
+            try:
+                export_rolling(export_dir, year, len(rows))
+                progress(f"State after {len(rows)} seasons exported in {export_dir}")
+            except Exception as exc:                                  # fichier verrouillé (OneDrive, éditeur) : ne jamais tuer un run de 25 saisons pour un export
+                progress(f"WARNING: export after {len(rows)} seasons failed ({type(exc).__name__}: {str(exc)[:200]}) - the run continues")
         if len(rows) < seasons:
             headless.play_offseason(year + 1, progress)
     return pd.DataFrame(rows)
@@ -579,6 +626,8 @@ if __name__ == "__main__":
         else:
             first = core.last_played_season() + 1
             headless.play_offseason(first)
+        if "--cold-playbook" in sys.argv or (cycle and "--warm-playbook" not in sys.argv):          # un cycle repart propre : la connaissance du preset est remise à 0
+            print(f"Cold playbook: {cold_playbook()} rows set to 0.", flush=True)
         export_dir = None if "--no-export" in sys.argv and not cycle else os.path.join(root, "Game", "reports", "etat_exporte")
         history = run(first, n, export_after=export_after, export_dir=export_dir)
         for line in alerts(history):

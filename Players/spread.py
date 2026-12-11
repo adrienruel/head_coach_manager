@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 K, C_OLD, C_NEW = 2.2, 82.0, 74.0
-WIDE_STD = 5.5                     # au-dessus : déjà à la nouvelle échelle (ancienne ~3-4, nouvelle ~7-9)
+WIDE_STD = 4.5                     # au-dessus : déjà à la nouvelle échelle (ancienne ~3-4, nouvelle 5-9 : après 24 ans simulés l'écart des joueurs sous contrat tombe à ~5,3, un seuil de 5,5 prenait la ligue pour l'ancienne échelle et la détruisait)
 TARGET_STD = 6.5                   # écart-type visé des joueurs sous contrat, par poste (entretenu chaque année)
 META_COLUMNS = {"player_id", "name", "position", "grade", "age", "exp", "type", "drive", "college", "production", "index",
                 "entry_grade", "entry_potential_grade", "entry_age", "potential_grade"}

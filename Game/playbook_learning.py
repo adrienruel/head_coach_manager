@@ -33,6 +33,10 @@ WEEK_RATE = 0.05                              # taux d'une semaine d'entraîneme
 SNAP_RATE = 0.006                             # taux d'un snap en match
 DECAY_OFFSEASON = 0.8                         # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
+MINICAMP_RATE = 0.15                          # rookie minicamp : taux de base (x facteur d'apprentissage du joueur, 0,7 à 1,5) sur la base offensive ou défensive de son équipe
+KEEP_FAMILIAR = 0.5                           # nouveau coordinateur : part gardée de la maîtrise d'un jeu de son playbook que le joueur connaissait déjà (le reste : 0)
+BASE_DEF_PATH = "Teams/base_defense.csv"      # (team, key) : base défensive de chaque équipe
+STAFF_PATH = "Teams/playbook_staff.csv"       # (team, side, coach) : coordinateurs au dernier apprentissage, pour détecter un changement
 FOCUS_PLAYS = {                               # focus offensifs du coaches meeting -> jeux travaillés
     "run_inside": ("inside_left", "inside_center", "inside_right", "qb_sneak", "power_left", "power_right", "dive", "trap_left", "trap_right",
                    "iso_left", "iso_right", "qb_power_left", "qb_power_right", "zone_slice_left", "zone_slice_right", "duo_left", "duo_right", "wham_left", "wham_right", "power_1b_left", "power_1b_right"),
@@ -83,6 +87,160 @@ def offense_players():
     return df.rename(columns={"Team": "team"})
 
 
+def defense_players():
+    """Joueurs défensifs sous contrat (DL, LB, CB, S) : mêmes colonnes que offense_players."""
+    df = pd.read_csv("Rosters/full_roster.csv", usecols=lambda c: c in ("player_id", "Team", "position", "learning", "age", "name", "grade"))
+    df = df[df["position"].isin(knowledge.DEFENSE_POSITIONS)].copy()
+    df["player_id"] = df["player_id"].astype(str)
+    df["exp"] = (df["age"] - 22).clip(lower=0)
+    return df.rename(columns={"Team": "team"})
+
+
+def all_players():
+    return pd.concat([offense_players(), defense_players()], ignore_index=True)
+
+
+# ----------------------------------------------------------------------------- playbook défensif : fronts, couvertures, blitzes
+def def_keys_all():
+    """Toutes les clés de maîtrise défensives : « front:... », « cov:... », « blitz:... » (knowledge.def_keys)."""
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    return [f"front:{f}" for f in DEF_FRONTS] + [f"cov:{c}" for c in COVERAGES] + [f"blitz:{b}" for b in BLITZES if b != "none"]
+
+
+def def_key_label(key):
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    kind, ident = key.split(":", 1)
+    return {"front": lambda: DEF_FRONTS[ident].name, "cov": lambda: COVERAGES[ident].name, "blitz": lambda: BLITZES[ident].name}[kind]()
+
+
+def _defense_scheme(team):
+    from FootballEngine import roster
+    from FootballEngine import schemes as SCH
+    dc = (roster.coach_table().get(team) or {}).get("DC")
+    return dc, (SCH.defense_scheme(dc.scheme) if dc else {})
+
+
+def ai_base_defense(team, n_fronts=3, n_coverages=3, n_blitzes=2):
+    """Base défensive d'une équipe : les fronts les plus pondérés de son schéma, ses couvertures et ses blitzes préférés (8 clés en tout)."""
+    from FootballEngine import schemes as SCH
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    _dc, scheme = _defense_scheme(team)
+    fronts = [f for f, _ in sorted(SCH.defense_fronts(scheme).items(), key=lambda kv: (-kv[1], kv[0])) if f in DEF_FRONTS and f != "goal_line"][:n_fronts]
+    covs = sorted(COVERAGES, key=lambda c: (-scheme.get("coverage", {}).get(c, 1.0), c))[:n_coverages]
+    common = ("lb", "zone", "db", "dog", "safety", "corner", "double_a", "cross", "all_out")         # à poids égal : les blitzes les plus courants d'abord
+    blitzes = sorted((b for b in BLITZES if b != "none"), key=lambda b: (-scheme.get("blitz_types", {}).get(b, 1.0), common.index(b) if b in common else 99, b))[:n_blitzes]
+    return [f"front:{f}" for f in fronts] + [f"cov:{c}" for c in covs] + [f"blitz:{b}" for b in blitzes]
+
+
+def load_base_defense():
+    from FootballEngine import roster
+    return roster.load_base_defense()
+
+
+def _write_base_defense(base):
+    pd.DataFrame([{"team": t, "key": k} for t, keys in base.items() for k in keys], columns=["team", "key"]).to_csv(BASE_DEF_PATH, index=False)
+
+
+def _teaching_def(team):
+    """Facteur du staff défensif : coordinateur défensif et coachs de poste défensifs (DL, LB, DB) ; même échelle que _teaching."""
+    from FootballEngine import roster
+    coaches = roster.coach_table().get(team) or {}
+    vals = [coaches["DC"].teaching if "DC" in coaches else roster.Coach().teaching] + [c.teaching for k, c in coaches.items() if k in ("DL", "LB", "DB")]
+    t = sum(vals) / len(vals)
+    return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
+
+
+# ----------------------------------------------------------------------------- changement de coordinateur
+def offense_playbook(oc):
+    """Jeux du playbook d'un coordinateur offensif (ceux qu'il utilise vraiment : poids du schéma x philosophie >= 0,7)."""
+    from FootballEngine import schemes as SCH
+    scheme = SCH.offense_scheme(oc.scheme) if oc else {}
+    return {p for p in OFF_PLAYS if SCH.play_weight(scheme, "runs" if p in RUN_PLAYS else "concepts", p) * (SCH.philosophy_weight(oc, p) if oc else 1.0) >= 0.7}
+
+
+def defense_playbook(dc):
+    """Clés du playbook d'un coordinateur défensif : les fronts de sa liste, les couvertures et blitzes que son schéma favorise (poids >= 1,1)."""
+    from FootballEngine import schemes as SCH
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    scheme = SCH.defense_scheme(dc.scheme) if dc else {}
+    keys = {f"front:{f}" for f, w in SCH.defense_fronts(scheme).items() if f in DEF_FRONTS and w >= 0.7}
+    keys |= {f"cov:{c}" for c in COVERAGES if scheme.get("coverage", {}).get(c, 1.0) >= 1.1 or c in scheme.get("signature", ())}
+    keys |= {f"blitz:{b}" for b in BLITZES if b != "none" and scheme.get("blitz_types", {}).get(b, 1.0) >= 1.1}
+    return keys
+
+
+def _reset_for_coordinator(book, team, side, playbook):
+    """Nouveau coordinateur : tout ce que les joueurs de son côté savaient tombe à 0, sauf les éléments de son playbook qu'ils connaissaient déjà (on en garde une part)."""
+    positions = knowledge.OFFENSE_POSITIONS if side == "OC" else knowledge.DEFENSE_POSITIONS
+    pos = book.players["position"].to_dict()
+    keys = OFF_PLAYS if side == "OC" else def_keys_all()
+    for pid in [p for p in book.players.index if book._team.get(p) == team and pos.get(p) in positions]:
+        for k in keys:
+            old = book.m.get((pid, k))
+            book.m[(pid, k)] = KEEP_FAMILIAR * old if old is not None and k in playbook else 0.0
+
+
+def _change_of_staff(book):
+    """Compare les coordinateurs actuels à ceux de la dernière mise à jour (Teams/playbook_staff.csv) et remet à zéro l'apprentissage d'un côté qui a changé de
+    coordinateur. Première lecture d'une équipe : on enregistre seulement (pas de remise à zéro pour une ligue existante). Retourne [(équipe, côté)]."""
+    from FootballEngine import roster
+    known = {}
+    if os.path.exists(STAFF_PATH):
+        df = pd.read_csv(STAFF_PATH)
+        known = {(t, s): c for t, s, c in zip(df["team"], df["side"], df["coach"])}
+    reset = []
+    for team, coaches in roster.coach_table().items():
+        for side in ("OC", "DC"):
+            c = coaches.get(side)
+            if c is None:
+                continue
+            if (team, side) in known and known[(team, side)] != c.name:
+                _reset_for_coordinator(book, team, side, offense_playbook(c) if side == "OC" else defense_playbook(c))
+                reset.append((team, side))
+            known[(team, side)] = c.name
+    pd.DataFrame([{"team": t, "side": s, "coach": c} for (t, s), c in known.items()], columns=["team", "side", "coach"]).to_csv(STAFF_PATH, index=False)
+    return reset
+
+
+def rookies_of(players):
+    """player_id des rookies parmi `players` (leur première saison : âge == âge d'arrivée ; à défaut de cette colonne, exp == 0)."""
+    path = "Players/all_players_ratings.csv"
+    if not os.path.exists(path):
+        return set()
+    r = pd.read_csv(path)
+    mine = r[r["player_id"].astype(str).isin(set(players["player_id"]))]
+    if {"entry_age", "age"} <= set(mine.columns) and mine["entry_age"].notna().any():
+        mine = mine[mine["entry_age"] == mine["age"]]
+    elif "exp" in mine.columns:
+        mine = mine[mine["exp"] == 0]
+    else:
+        return set()
+    return set(mine["player_id"].astype(str))
+
+
+def rookie_minicamp(save, book, offense, defense):
+    """
+    Rookie minicamp (avant le training camp, une fois par saison) : les rookies travaillent la base offensive ou défensive de leur équipe ; le gain dépend
+    de leur learning (facteur d'apprentissage). Compense le désavantage des jeunes face aux vétérans qui connaissent déjà le playbook.
+    Retourne le nombre de rookies concernés.
+    """
+    if save.get("rookie_minicamp") == save.get("year"):
+        return 0
+    base, base_def = load_base(), load_base_defense()
+    rookies, count = rookies_of(pd.concat([offense, defense], ignore_index=True)), 0
+    for df, side in ((offense, "off"), (defense, "def")):
+        for team, g in df.groupby("team"):
+            keys = (base.get(team) or ai_base_offense(team)) if side == "off" else (base_def.get(team) or ai_base_defense(team))
+            dil = min(1.0, 8.0 / max(1, len(keys))) ** 0.7
+            for pid in g["player_id"]:
+                if pid in rookies:
+                    count += 1
+                    for key in keys:
+                        book.learn(pid, key, MINICAMP_RATE * book.factor(pid) * dil)
+    save["rookie_minicamp"] = save.get("year")
+    return count
+
+
 def _teaching(team):
     """Facteur du staff : 0,75 (mauvais pédagogues) à 1,25 (excellents) ; coordinateur offensif et coachs de poste offensifs."""
     from FootballEngine import roster
@@ -113,6 +271,7 @@ class Book:
         self._default = {p: knowledge.default_mastery(float(e), float(l)) for p, e, l in zip(self.players.index, self.players["exp"], learning)}
         self._factor = {p: knowledge.learn_factor(float(l)) for p, l in zip(self.players.index, learning)}
         self._team = self.players["team"].to_dict()
+        self._offense = set(self.players.index[self.players["position"].isin(knowledge.OFFENSE_POSITIONS)]) if "position" in self.players.columns else set(self.players.index)
 
     def default(self, pid):
         return self._default[pid]
@@ -219,8 +378,10 @@ def run_camp(save, plays=None, player_ids=None):
     pids = [str(p) for p in (player_ids or mine) if str(p) in mine]
     if not pids:
         raise ValueError("Select at least one player.")
-    book = Book(players)
+    book = Book(all_players())
     _change_of_team(book)
+    _change_of_staff(book)
+    rookie_minicamp(save, book, offense_players(), defense_players())
     before = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
     _camp_gain(book, pids, plays, _teaching(team), scheme_complexity(team))
     after = {p: sum(book.get(pid, p) for pid in pids) / len(pids) for p in plays}
@@ -236,9 +397,11 @@ def run_camp(save, plays=None, player_ids=None):
 
 def ai_camps(save):
     """Début de saison : les équipes IA font leur camp (et la vôtre aussi si vous ne l'avez pas fait, avec la base conseillée)."""
-    players = offense_players()
-    book = Book(players)
+    players, dplayers = offense_players(), defense_players()
+    book = Book(pd.concat([players, dplayers], ignore_index=True))
     _change_of_team(book)
+    _change_of_staff(book)
+    rookie_minicamp(save, book, players, dplayers)
     base = load_base()
     st = save.get("training_camp") or {}
     user_done = st.get("year") == save.get("year") and st.get("done")
@@ -248,8 +411,14 @@ def ai_camps(save):
         plays = ai_base_offense(team)
         base[team] = plays
         _camp_gain(book, list(g["player_id"]), plays, _teaching(team))
+    base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi)
+    for team, g in dplayers.groupby("team"):
+        keys = ai_base_defense(team)
+        base_def[team] = keys
+        _camp_gain(book, list(g["player_id"]), keys, _teaching_def(team))
     book.save()
     _write_base(base)
+    _write_base_defense(base_def)
     if save.get("team") and not user_done:
         save["training_camp"] = {"year": save["year"], "plays": base.get(save["team"], []), "done": True, "auto": True}
 
@@ -267,7 +436,8 @@ def user_week_plays(save):
 
 
 def _called(year, game_ids):
-    """Jeux appelés par chaque équipe dans les matchs de la semaine, et snaps de chaque joueur offensif par jeu."""
+    """Jeux appelés par chaque équipe dans les matchs de la semaine, et snaps de chaque joueur offensif par jeu. Les appels défensifs (clés front / couverture /
+    blitz) et les snaps des défenseurs sont comptés dans les mêmes tables : calls[équipe défensive] et snaps[joueur défensif]."""
     calls, snaps = defaultdict(Counter), defaultdict(Counter)
     for gid in game_ids:
         path = f"Games/{year}/GameLogs/{gid}_events.json"
@@ -284,18 +454,28 @@ def _called(year, game_ids):
             calls[e["situation"]["offense"]][play] += 1
             for pid in (e.get("on_field") or {}).get("offense", []):
                 snaps[str(pid)][play] += 1
+            dcall = e.get("defense_call") or {}
+            if dcall.get("coverage"):
+                keys = knowledge.def_keys(dcall.get("front"), dcall.get("coverage"), dcall.get("blitz"))
+                for k in keys:
+                    calls[e["situation"]["defense"]][k] += 1
+                for pid in (e.get("on_field") or {}).get("defense", []):
+                    for k in keys:
+                        snaps[str(pid)][k] += 1
     return calls, snaps
 
 
 def week_update(save, week, game_ids=()):
     """Après une semaine : entraînement (jeux du meeting / base offense) puis apprentissage par les snaps du match."""
-    players = offense_players()
+    players, dplayers = offense_players(), defense_players()
     if players.empty:
         return
-    book = Book(players)
+    book = Book(pd.concat([players, dplayers], ignore_index=True))
+    _change_of_staff(book)
     base = load_base()
     calls, snaps = _called(save["year"], game_ids)
     _train(save, players, book, base, calls)
+    _train_defense(save, dplayers, book, calls)
     _learn_snaps(book, snaps)
     book.save()
 
@@ -305,7 +485,7 @@ def snap_update(save, game_ids=()):
     players = offense_players()
     if players.empty:
         return
-    book = Book(players)
+    book = Book(pd.concat([players, defense_players()], ignore_index=True))
     _calls, snaps = _called(save["year"], game_ids)
     _learn_snaps(book, snaps)
     book.save()
@@ -315,7 +495,8 @@ def _learn_snaps(book, snaps):
     for pid, per_play in snaps.items():
         if pid not in book.players.index:
             continue
-        f = book.factor(pid) / scheme_complexity(book._team.get(pid))
+        offense = pid in book._offense
+        f = book.factor(pid) / (scheme_complexity(book._team.get(pid)) if offense else 1.0)
         for play, n in per_play.items():
             book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * f) ** n)
 
@@ -325,7 +506,7 @@ def _train(save, players, book, base, calls):
         if team == save.get("team") and modes.runs_offense(save):
             plays = user_week_plays(save)
         else:
-            top = [p for p, _ in calls.get(team, Counter()).most_common(4)]
+            top = [p for p, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" not in k}).most_common(4)]
             plays = list(dict.fromkeys(base.get(team, []) + top))
         if not plays:
             continue
@@ -337,25 +518,52 @@ def _train(save, players, book, base, calls):
                 book.learn(pid, play, rate)
 
 
+def _train_defense(save, dplayers, book, calls):
+    """Semaine : chaque défense travaille sa base (fronts, couvertures, blitzes) et les 4 éléments les plus appelés au dernier match."""
+    base = load_base_defense()
+    for team, g in dplayers.groupby("team"):
+        top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
+        keys = list(dict.fromkeys(base.get(team, []) + top))
+        if not keys:
+            continue
+        teach = _teaching_def(team) * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)
+        dil = min(1.0, 6.0 / len(keys)) ** 0.7
+        for pid in g["player_id"]:
+            rate = WEEK_RATE * book.factor(pid) * teach * dil
+            for key in keys:
+                book.learn(pid, key, rate)
+
+
+def decay_keep(learning):
+    """Part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre : DECAY_OFFSEASON pour un learning de 75 ; un joueur qui apprend vite oublie moins
+    (même facteur d'apprentissage que le camp : 0,71 à learning 60, 0,87 à 99), un joueur lent oublie plus."""
+    return max(0.5, min(0.95, 1.0 - (1.0 - DECAY_OFFSEASON) / knowledge.learn_factor(float(learning))))
+
+
 def offseason_decay():
-    """Intersaison : la maîtrise non entretenue se rapproche de la maîtrise par défaut."""
+    """Intersaison : la maîtrise non entretenue se rapproche de la maîtrise par défaut, d'autant moins vite que le joueur apprend vite (learning)."""
     df = load()
     if df.empty:
         return
-    players = offense_players().set_index("player_id")
-    keep = df["player_id"].isin(players.index)
-    df = df[keep].copy()
-    d = df["player_id"].map(lambda p: knowledge.default_mastery(float(players.loc[p, "exp"]), float(players.loc[p, "learning"])))
-    df["mastery"] = d + (df["mastery"] - d) * DECAY_OFFSEASON
+    players = all_players().set_index("player_id")
+    df = df[df["player_id"].isin(players.index)].copy()
+    exp, learning = players["exp"].astype(float).to_dict(), players["learning"].astype(float).to_dict()
+    d = df["player_id"].map(lambda p: knowledge.default_mastery(exp[p], learning[p]))
+    keep = df["player_id"].map(lambda p: decay_keep(learning[p]))
+    df["mastery"] = d + (df["mastery"] - d) * keep
     _write(df)
 
 
 def player_mastery(player_id):
     """Maîtrise d'un joueur offensif sur chaque jeu (fiche joueur) ; None pour un joueur défensif / sans contrat."""
-    players = offense_players()
-    if str(player_id) not in set(players["player_id"]):
+    players = all_players()
+    pid = str(player_id)
+    if pid not in set(players["player_id"]):
         return None
     book = Book(players)
-    pid = str(player_id)
-    base = load_base().get(players.set_index("player_id").loc[pid, "team"], [])
+    row = players.set_index("player_id").loc[pid]
+    if row["position"] in knowledge.DEFENSE_POSITIONS:                 # défenseur : fronts, couvertures et blitzes
+        base = load_base_defense().get(row["team"], [])
+        return [{"play": k, "label": def_key_label(k), "mastery": round(book.get(pid, k), 1), "base": k in base} for k in def_keys_all()]
+    base = load_base().get(row["team"], [])
     return [{"play": p, "label": play_label(p), "mastery": round(book.get(pid, p), 1), "base": p in base} for p in OFF_PLAYS]

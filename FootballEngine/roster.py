@@ -167,7 +167,8 @@ def _records(df: pd.DataFrame) -> List[dict]:
 
 
 BASE_OFFENSE_PATH = "Teams/base_offense.csv"          # écrit par Game/playbook_learning.py : jeux de base de chaque attaque
-PLAYBOOK_SELECTION = 1.0                              # poids de la maîtrise du playbook dans le choix des titulaires par le staff (1 = comme le moteur)
+BASE_DEFENSE_PATH = "Teams/base_defense.csv"          # écrit par Game/playbook_learning.py : fronts, couvertures et blitzes de base de chaque défense
+PLAYBOOK_SELECTION = 1.0                           # poids de la maîtrise du playbook dans le choix des titulaires par le staff (1 = comme le moteur)
 
 
 def load_base_offense(path: str = BASE_OFFENSE_PATH) -> Dict[str, List[str]]:
@@ -175,6 +176,14 @@ def load_base_offense(path: str = BASE_OFFENSE_PATH) -> Dict[str, List[str]]:
         return {}
     df = pd.read_csv(path)
     return {t: list(g["play"]) for t, g in df.groupby("team", sort=False)}
+
+
+def load_base_defense(path: str = BASE_DEFENSE_PATH) -> Dict[str, List[str]]:
+    """{équipe: clés de la base défensive} (clés « front:... », « cov:... », « blitz:... », voir knowledge.def_keys)."""
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path)
+    return {t: list(g["key"]) for t, g in df.groupby("team", sort=False)}
 
 
 def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
@@ -244,7 +253,7 @@ def philosophy_delta(g: pd.DataFrame, weights) -> pd.Series:
 
 
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
-               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None, philo=None) -> TeamSheet:
+               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None, philo=None, base_def=None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
@@ -254,6 +263,8 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
     for pos, g in roster.groupby("position"):
         if pos in OFFENSE_POS and pos not in order:                   # composition automatique : talent ET maîtrise du playbook
             g = g.assign(grade_sel=effective_grades(g, mastery, base_plays or []))
+        elif pos in DEFENSE_POS and pos not in order and base_def:        # défense : talent ET maîtrise de la base défensive (fronts, couvertures, blitzes)
+            g = g.assign(grade_sel=effective_grades(g, mastery, base_def))
         else:
             g = g.assign(grade_sel=g["grade"])
         if pos not in order:                                           # + philosophie de l'équipe (playbook des coordinateurs) et moral
@@ -285,7 +296,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(PHILOSOPHY_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -295,8 +306,10 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         mastery, traits, wear, body = knowledge.load_mastery(), knowledge.load_trait_overrides(), knowledge.load_wear(), knowledge.load_body()
         morale = knowledge.load_morale()
         base = load_base_offense()
+        base_def = load_base_defense()
         philo = philosophy_weights()
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t)) for t, g in frame.groupby(team_col)}
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t))
+                            for t, g in frame.groupby(team_col)}
         if os.path.exists(ST_READY_PATH):
             st = pd.read_csv(ST_READY_PATH)
             for t, v in zip(st["Team"], st["readiness"]):
