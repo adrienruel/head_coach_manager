@@ -97,5 +97,43 @@ class Learning(unittest.TestCase):
         self.assertEqual(b.m[("a", "skill:block:outside_zone")], 0.0)
 
 
+class Staff(unittest.TestCase):
+    def table(self, oc, ol, dc=40.0, dl=40.0):
+        from FootballEngine import roster
+        c = lambda v: roster.Coach(teaching=v)  # noqa: E731
+        return {"X": {"OC": c(oc), "OL": c(ol), "DC": c(dc), "DL": c(dl), "QB": c(99.0)}}
+
+    def test_a_play_depends_on_the_coordinator_only(self):
+        with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(40.0, 99.0)):
+            low = PL._teaching("X")
+        with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(40.0, 10.0)):
+            self.assertEqual(PL._teaching("X"), low)                 # le coach des OL ne change rien au jeu
+        with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(90.0, 10.0)):
+            self.assertGreater(PL._teaching("X"), low)
+
+    def test_an_assignment_depends_on_the_coordinator_and_the_position_coach(self):
+        with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(40.0, 40.0)):
+            base = PL._skill_teaching("X", "OL")
+        with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(90.0, 40.0)):
+            self.assertGreater(PL._skill_teaching("X", "OL"), base)
+        with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(40.0, 90.0)):
+            better_coach = PL._skill_teaching("X", "OL")
+            self.assertGreater(better_coach, base)
+            self.assertEqual(PL._skill_teaching("X", "DL"), PL._skill_teaching("X", "DL"))
+            self.assertLess(PL._skill_teaching("X", "DL"), better_coach)     # le coach des DL est resté moyen
+
+    def test_a_good_position_coach_speeds_up_the_assignment_not_the_play(self):
+        def run(ol):
+            with mock.patch("FootballEngine.roster.coach_table", return_value=self.table(60.0, ol)):
+                players = pd.DataFrame({"player_id": ["a"], "team": ["X"], "position": ["OL"], "learning": [75], "age": [26], "exp": [4]})
+                with mock.patch.object(PL, "load", return_value=pd.DataFrame(columns=["player_id", "play", "mastery", "team"])):
+                    b = PL.Book(players)
+                PL._camp_gain(b, ["a"], ["power_left"], PL._teaching("X"), team="X")
+                return b.get("a", "power_left"), b.get("a", "skill:block:gap_power")
+        weak, strong = run(10.0), run(95.0)
+        self.assertAlmostEqual(weak[0], strong[0])
+        self.assertGreater(strong[1], weak[1])
+
+
 if __name__ == "__main__":
     unittest.main()

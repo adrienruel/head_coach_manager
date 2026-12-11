@@ -143,13 +143,34 @@ def _write_base_defense(base):
     pd.DataFrame([{"team": t, "key": k} for t, keys in base.items() for k in keys], columns=["team", "key"]).to_csv(BASE_DEF_PATH, index=False)
 
 
+def _teaching_scale(t):
+    return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
+
+
 def _teaching_def(team):
-    """Facteur du staff défensif : coordinateur défensif et coachs de poste défensifs (DL, LB, DB) ; même échelle que _teaching."""
+    """Facteur d'apprentissage des JEUX défensifs (fronts, couvertures, blitzes) : le coordinateur défensif seul ; 0,75 (mauvais pédagogue) à 1,25."""
     from FootballEngine import roster
     coaches = roster.coach_table().get(team) or {}
-    vals = [coaches["DC"].teaching if "DC" in coaches else roster.Coach().teaching] + [c.teaching for k, c in coaches.items() if k in ("DL", "LB", "DB")]
-    t = sum(vals) / len(vals)
-    return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
+    return _teaching_scale((coaches["DC"] if "DC" in coaches else roster.Coach()).teaching)
+
+
+POSITION_COACH = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "OL": "OL", "DL": "DL", "LB": "LB", "CB": "DB", "S": "DB"}
+
+
+def _skill_teaching(team, position):
+    """Facteur d'apprentissage des ASSIGNATIONS (blocs, protections, tâches de ligne) : le coordinateur ET le coach du poste (OL, DL...), à parts égales."""
+    from FootballEngine import roster
+    coaches = roster.coach_table().get(team) or {}
+    side = "OC" if position in knowledge.OFFENSE_POSITIONS else "DC"
+    default = roster.Coach().teaching
+    coord = coaches[side].teaching if side in coaches else default
+    pos_coach = coaches[POSITION_COACH.get(position, "")].teaching if POSITION_COACH.get(position) in coaches else default
+    return _teaching_scale((coord + pos_coach) / 2.0)
+
+
+def _skill_mult(team, position, coordinator_teaching):
+    """Rapport entre l'apprentissage d'une assignation et celui d'un jeu pour ce joueur (même équipe, même semaine)."""
+    return _skill_teaching(team, position) / coordinator_teaching
 
 
 # ----------------------------------------------------------------------------- changement de coordinateur
@@ -248,12 +269,10 @@ def rookie_minicamp(save, book, offense, defense):
 
 
 def _teaching(team):
-    """Facteur du staff : 0,75 (mauvais pédagogues) à 1,25 (excellents) ; coordinateur offensif et coachs de poste offensifs."""
+    """Facteur d'apprentissage des JEUX offensifs : le coordinateur offensif seul ; 0,75 (mauvais pédagogue) à 1,25. Les assignations dépendent aussi du coach de poste (_skill_teaching)."""
     from FootballEngine import roster
     coaches = roster.coach_table().get(team) or {}
-    vals = [coaches["OC"].teaching if "OC" in coaches else roster.Coach().teaching] + [c.teaching for k, c in coaches.items() if k in ("QB", "RB", "WR", "TE", "OL")]
-    t = sum(vals) / len(vals)
-    return max(0.75, min(1.25, 0.75 + 0.5 * (t - 40.0) / 60.0))
+    return _teaching_scale((coaches["OC"] if "OC" in coaches else roster.Coach()).teaching)
 
 
 def scheme_complexity(team):
@@ -286,13 +305,14 @@ class Book:
     def get(self, pid, play):
         return self.m.get((pid, play), self.default(pid))
 
-    def learn(self, pid, play, rate):
+    def learn(self, pid, play, rate, skill_mult=1.0):
+        """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
         rate = max(0.0, min(0.6, rate))
         m = self.get(pid, play)
         self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
         for s in assignments.skills_for(self._pos.get(pid, ""), play):          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
             ms = self.get(pid, s)
-            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * rate * SKILL_RATE)
+            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * min(0.6, rate * SKILL_RATE * skill_mult))
 
     def effective(self, pid, play):
         """Maîtrise d'un jeu telle que le moteur la lit (knowledge.mastery_of) : assignations partagées + maîtrise propre."""
@@ -371,13 +391,14 @@ def camp_view(save):
                          "mastery": round(sum(book.effective(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
 
 
-def _camp_gain(book, pids, plays, teach, complexity=1.0):
+def _camp_gain(book, pids, plays, teach, complexity=1.0, team=None):
     dil_plays = min(1.0, 8.0 / max(1, len(plays))) ** 0.7
     dil_players = min(1.25, (22.0 / max(10, len(pids))) ** 0.3)
     for pid in pids:
         rate = CAMP_RATE * book.factor(pid) * teach * dil_plays * dil_players / complexity
+        mult = _skill_mult(team, book._pos.get(pid, ""), teach) if team else 1.0
         for play in plays:
-            book.learn(pid, play, rate)
+            book.learn(pid, play, rate, mult)
 
 
 def run_camp(save, plays=None, player_ids=None):
@@ -404,7 +425,7 @@ def run_camp(save, plays=None, player_ids=None):
     _change_of_staff(book)
     rookie_minicamp(save, book, offense_players(), defense_players())
     before = {p: sum(book.effective(pid, p) for pid in pids) / len(pids) for p in plays}
-    _camp_gain(book, pids, plays, _teaching(team), scheme_complexity(team))
+    _camp_gain(book, pids, plays, _teaching(team), scheme_complexity(team), team)
     after = {p: sum(book.effective(pid, p) for pid in pids) / len(pids) for p in plays}
     book.save()
     base = load_base()
@@ -431,12 +452,12 @@ def ai_camps(save):
             continue
         plays = ai_base_offense(team)
         base[team] = plays
-        _camp_gain(book, list(g["player_id"]), plays, _teaching(team))
+        _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)
     base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi)
     for team, g in dplayers.groupby("team"):
         keys = ai_base_defense(team)
         base_def[team] = keys
-        _camp_gain(book, list(g["player_id"]), keys, _teaching_def(team))
+        _camp_gain(book, list(g["player_id"]), keys, _teaching_def(team), team=team)
     book.save()
     _write_base(base)
     _write_base_defense(base_def)
@@ -531,12 +552,14 @@ def _train(save, players, book, base, calls):
             plays = list(dict.fromkeys(base.get(team, []) + top))
         if not plays:
             continue
-        teach = _teaching(team) * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)      # temps donné au playbook (coaches meeting)
+        coord = _teaching(team)
+        teach = coord * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)      # temps donné au playbook (coaches meeting)
         dil = min(1.0, 6.0 / len(plays)) ** 0.7 / scheme_complexity(team)
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil
+            mult = _skill_mult(team, book._pos.get(pid, ""), coord)
             for play in plays:
-                book.learn(pid, play, rate)
+                book.learn(pid, play, rate, mult)
 
 
 def _train_defense(save, dplayers, book, calls):
@@ -547,12 +570,14 @@ def _train_defense(save, dplayers, book, calls):
         keys = list(dict.fromkeys(base.get(team, []) + top))
         if not keys:
             continue
-        teach = _teaching_def(team) * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)
+        coord = _teaching_def(team)
+        teach = coord * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)
         dil = min(1.0, 6.0 / len(keys)) ** 0.7
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil
+            mult = _skill_mult(team, book._pos.get(pid, ""), coord)
             for key in keys:
-                book.learn(pid, key, rate)
+                book.learn(pid, key, rate, mult)
 
 
 def decay_keep(learning):
