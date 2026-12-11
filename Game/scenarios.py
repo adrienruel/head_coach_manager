@@ -53,7 +53,8 @@ EXPECTED = {"three_peat": 13.5}
 
 
 ELIGIBLE_FILE = "Game/scenario_eligible.json"
-QB_STAR, QB_BACKUP_MAX = 80.0, 70.0          # « QB blessé » : QB titulaire au-dessus de 80, remplaçant sous 70
+QB_STAR_RANK = 8                             # « QB blessé » : le QB titulaire est l'un des 8 meilleurs de la ligue (une note absolue de 80 ne veut plus dire « star » : la médiane est ~81)
+                                             # et son remplaçant n'est pas meilleur que le remplaçant médian de la ligue (la chute est réelle ; le scénario l'abaisse encore de 14 points)
 RACE_PCT = (0.35, 0.65)                      # « Course aux playoffs » : bilan de 3-5 à 5-3 après 8 matchs
 
 
@@ -97,7 +98,14 @@ def eligible_teams(scenario, strengths, qbs=None, records=None, champion=None):
     if scenario == "young_qb":
         return ranked[:n // 2]
     if scenario == "qb_out":
-        return [t for t in ranked if t in (qbs or {}) and qbs[t][0] > QB_STAR and qbs[t][1] < QB_BACKUP_MAX]
+        qbs = qbs or {}
+        if not qbs:
+            return []
+        tops = sorted((v[0] for v in qbs.values()), reverse=True)
+        star_cut = tops[min(QB_STAR_RANK, len(tops)) - 1]
+        backups = sorted(v[1] for v in qbs.values())
+        backup_cut = backups[(len(backups) - 1) // 2]            # remplaçant médian
+        return [t for t in ranked if t in qbs and qbs[t][0] >= star_cut and qbs[t][1] <= backup_cut]
     if scenario == "playoff_race":
         out = []
         for t in ranked:

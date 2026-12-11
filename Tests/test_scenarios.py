@@ -103,8 +103,17 @@ class EligibleTeams(unittest.TestCase):
     strengths = {t: float(i) for i, t in enumerate("ABCDEFGHIJ")}
 
     def test_qb_out_needs_a_star_qb_and_a_weak_backup(self):
-        qbs = {"A": (85, 60), "B": (90, 75), "C": (79, 50), "D": (88, 65)}
-        self.assertEqual(sorted(scenarios.eligible_teams("qb_out", {t: 1.0 for t in qbs}, qbs)), ["A", "D"])
+        # 12 équipes : les 8 meilleurs QB sont A-H (85 à 92) ; le remplaçant médian vaut 65
+        qbs = {t: (92 - i, b) for i, (t, b) in enumerate(zip("ABCDEFGHIJKL", [60, 75, 65, 80, 70, 72, 68, 90, 50, 50, 50, 50]))}
+        out = scenarios.eligible_teams("qb_out", {t: 1.0 for t in qbs}, qbs)
+        self.assertEqual(sorted(out), ["A", "C"])                 # star (top 8) ET remplaçant au plus médian
+        self.assertEqual(scenarios.eligible_teams("qb_out", {}, {}), [])
+
+    def test_qb_out_finds_teams_in_a_realistic_league(self):
+        import numpy as np
+        rng = np.random.default_rng(0)
+        qbs = {f"T{i}": (float(rng.normal(81.5, 4.0)), float(rng.normal(75.0, 3.5))) for i in range(32)}       # répartition mesurée dans le preset de base
+        self.assertGreaterEqual(len(scenarios.eligible_teams("qb_out", {t: 1.0 for t in qbs}, qbs)), 3)
 
     def test_playoff_race_takes_teams_around_fifty_percent(self):
         records = {"A": (4, 4), "B": (7, 1), "C": (3, 5), "D": (1, 7), "E": (5, 3)}
