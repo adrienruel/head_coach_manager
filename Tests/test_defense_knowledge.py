@@ -180,6 +180,36 @@ class Learning(unittest.TestCase):
         self.assertAlmostEqual(book.get(pid, other), before_other, places=3)
         self.assertEqual(PL.load_base_defense()["Patriots"], keys)
 
+    def test_the_user_chooses_the_base_defense_and_who_works_on_it(self):
+        PL = self.PL
+        dp = PL.defense_players()
+        mine = list(dp.loc[dp["team"] == "Patriots", "player_id"])
+        chosen, left_out = mine[:-1], mine[-1]
+        keys = ["front:wide_9", "front:bear", "cov:cover_2", "cov:cover_4", "blitz:corner"]
+        save = {"year": 2030, "team": "Patriots", "phase": "preseason"}
+        view = PL.defense_camp_view(save)
+        self.assertEqual(len(view["keys"]), len(PL.def_keys_all()))
+        self.assertTrue(set(view["recommended"]) <= {k["id"] for k in view["keys"]})
+        before = {(p, k): self.book().get(p, k) for p in (chosen[0], left_out) for k in keys}
+        PL.run_defense_camp(save, keys, chosen)
+        book = self.book()
+        self.assertGreater(book.get(chosen[0], keys[0]), before[(chosen[0], keys[0])] + 3)
+        self.assertEqual(book.get(left_out, keys[0]), before[(left_out, keys[0])])             # not selected: no camp gain
+        self.assertEqual(PL.load_base_defense()["Patriots"], keys)
+        self.assertTrue(save["defense_camp"]["done"])
+        with self.assertRaises(ValueError):
+            PL.run_defense_camp(save, keys, chosen)                                            # once a season
+        PL.ai_camps(dict(save))                                                                 # the league camp leaves the user's choice alone
+        self.assertEqual(PL.load_base_defense()["Patriots"], keys)
+
+    def test_defense_camp_validates_the_choice(self):
+        PL = self.PL
+        save = {"year": 2030, "team": "Patriots", "phase": "preseason"}
+        with self.assertRaises(ValueError):
+            PL.run_defense_camp(save, ["front:base"])
+        with self.assertRaises(ValueError):
+            PL.run_defense_camp(save, ["front:base", "cov:cover_3", "blitz:lb", "nope:x"])
+
     def test_defenders_learn_from_the_calls_they_face(self):
         import json
         PL = self.PL

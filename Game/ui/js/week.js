@@ -30,7 +30,7 @@ function minicampCard(c){
   return `<div class="card"><h2 style="margin-top:0">Rookie minicamp</h2><p class="muted">Takes place just before the training camp: the rookies work your base offense or defense, and the faster they learn (<b>learning</b>), the more they gain. Nothing to do.</p>
     ${w.length?`<p>${w.map(r=>`${posTag(r.position)} ${nameLink(r)} <span class="muted">(learning ${r.learning})</span>`).join(" · ")}</p>`:`<p class="muted">No rookies on your roster.</p>`}</div>`;
 }
-async function campCard(){
+async function offenseCampCard(){
   const c=CAMP=await api("/api/training_camp");
   if(c.done){
     return minicampCard(c)+`<div class="card"><h2 style="margin-top:0">Training camp</h2><p class="good">Offense worked (${c.selected.length} games).</p>
@@ -84,6 +84,60 @@ function campClear(){window._camp.plays=new Set();campDraw()}
 function campBookToggle(on){window._camp.onlyBook=on;campDraw()}
 async function runCamp(){
   try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp finished");go(tab,true)}catch(e){toast(e.message,true)}
+}
+/* ---------- training camp, défense : base défensive (fronts, couvertures, blitzes) et défenseurs qui la travaillent ---------- */
+let DCAMP=null;
+async function campCard(){return (await offenseCampCard())+(await defenseCampCard())}
+async function defenseCampCard(){
+  let c; try{c=DCAMP=await api("/api/defense_camp")}catch(e){return ""}
+  if(c.done){
+    return `<div class="card"><h2 style="margin-top:0">Training camp — defense</h2><p class="good">Defense worked (${c.selected.length} elements).</p>
+      ${c.result?`<table class="scores"><tr><th>Element</th><th class="num">Mastery before</th><th class="num">After</th></tr>${c.result.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}</div>`;
+  }
+  window._dcamp={keys:new Set(c.selected),players:new Set(c.players_selected),onlyBook:true};
+  return `<div class="card" id="dcampBox"><h2 style="margin-top:0">Training camp — defense</h2>
+    <p class="muted" style="margin:0 0 8px">Pick the <b>base defense</b> your team works on (${c.min} to ${c.max} elements: fronts, coverages, blitzes) and the defenders who work on it. Same rules as the offense: the fewer the elements and the players, the more each one learns, and fast learners gain more.
+      Without a choice, the staff picks the recommended base${c.scheme?` for your ${esc(c.scheme)} defense`:""}.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--card,#141a23);padding:6px 0;z-index:2">
+      <span class="chip" id="dcampCount">${dcampCountText()}</span>
+      <button class="btn" onclick="dcampRecommended()">★ Recommended base</button>
+      <button class="btn" onclick="dcampClear()">Clear</button>
+      <label class="muted" style="font-size:12px"><input type="checkbox" checked onchange="dcampBookToggle(this.checked)"> Only my coordinator's playbook</label>
+      <button class="btn primary" style="margin-left:auto" onclick="runDefenseCamp()">Start defensive camp</button></div>
+    <div id="dcampKeys">${dcampKeysHtml()}</div>
+    <h3 style="margin:14px 0 4px">Players <span class="muted" style="font-size:12px;font-weight:400">who works on the base · columns: learning, mastery of the selected elements</span></h3>
+    <div id="dcampPlayers">${dcampPlayersHtml()}</div></div>`;
+}
+function dcampChip(k){
+  const on=window._dcamp.keys.has(k.id), rec=(DCAMP.recommended||[]).includes(k.id);
+  return `<button class="campchip ${on?"on":""}" onclick="dcampToggle('keys','${k.id}')" title="${rec?"Recommended by your staff · ":""}Team mastery ${num(k.mastery,0)}${k.in_playbook?"":" · not in your coordinator's playbook"}">${rec?"★ ":""}${esc(k.label)} <b class="${masteryClass(k.mastery)}">${num(k.mastery,0)}</b></button>`;
+}
+function dcampKeysHtml(){
+  const c=DCAMP, st=window._dcamp, shown=c.keys.filter(k=>!st.onlyBook||k.in_playbook||st.keys.has(k.id)), hidden=c.keys.length-shown.length;
+  return c.categories.map(cat=>({cat,items:shown.filter(k=>k.category===cat.id)})).filter(x=>x.items.length).map(x=>`<div style="margin:8px 0"><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">${esc(x.cat.label)} <span style="opacity:.7">· ${x.items.filter(k=>st.keys.has(k.id)).length}/${x.items.length}</span></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(dcampChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted" style="font-size:12px">${hidden} elements outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
+}
+function dcampPlayersHtml(){
+  const c=DCAMP, st=window._dcamp;
+  return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-start">`+["DL","LB","CB","S"].map(pos=>{
+    const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
+    const all=g.every(p=>st.players.has(p.player_id));
+    return `<div style="min-width:230px;flex:1"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="dcampGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
+      <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="dcampToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected elements">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
+}
+function dcampCountText(){const c=DCAMP, n=window._dcamp.keys.size, m=window._dcamp.players.size;return `${n}/${c.max} elements (min ${c.min}) · ${m} players`}
+function dcampDraw(){
+  const c=DCAMP, n=window._dcamp.keys.size, m=window._dcamp.players.size, ok=n>=c.min&&n<=c.max;
+  $("#dcampKeys").innerHTML=dcampKeysHtml(); $("#dcampPlayers").innerHTML=dcampPlayersHtml();
+  const el=document.getElementById("dcampCount"); el.className="chip "+(ok&&m?"good":"bad"); el.textContent=dcampCountText();
+}
+function dcampToggle(kind,id){const s=window._dcamp[kind];s.has(id)?s.delete(id):s.add(id);dcampDraw()}
+function dcampGroup(pos,on){DCAMP.players.filter(p=>p.position===pos).forEach(p=>on?window._dcamp.players.add(p.player_id):window._dcamp.players.delete(p.player_id));dcampDraw()}
+function dcampRecommended(){window._dcamp.keys=new Set(DCAMP.recommended);dcampDraw()}
+function dcampClear(){window._dcamp.keys=new Set();dcampDraw()}
+function dcampBookToggle(on){window._dcamp.onlyBook=on;dcampDraw()}
+async function runDefenseCamp(){
+  try{await api("/api/defense_camp_run",{keys:[...window._dcamp.keys],players:[...window._dcamp.players]});toast("Defensive camp finished");go(tab,true)}catch(e){toast(e.message,true)}
 }
 function trainingBlock(t){
   const lab={playbook:"Playbook (75 %)",balanced:"Balanced (50 %)",personal:"Individual (25 % playbook)"};

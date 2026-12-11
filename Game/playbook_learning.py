@@ -408,6 +408,74 @@ def camp_view(save):
                          "mastery": round(sum(book.effective(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
 
 
+DEF_CAMP_MIN, DEF_CAMP_MAX = 4, 12            # éléments de la base défensive (fronts, couvertures, blitzes)
+
+
+def defense_camp_view(save):
+    """Training camp de votre défense : la base défensive (fronts, couvertures, blitzes) et les défenseurs qui la travaillent."""
+    from FootballEngine import roster
+    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
+    team = save.get("team")
+    st = save.get("defense_camp") or {}
+    if st.get("year") != save.get("year"):
+        st = {}
+    dc = (roster.coach_table().get(team) or {}).get("DC")
+    in_book = defense_playbook(dc)
+    players = defense_players()
+    mine = players[players["team"] == team]
+    book = Book(all_players())
+    base = load_base_defense().get(team) or ai_base_defense(team)
+    keys = st.get("keys") or base
+    pids = list(mine["player_id"])
+    kinds = [("front", "Fronts", DEF_FRONTS), ("cov", "Coverages", COVERAGES), ("blitz", "Blitzes", {b: v for b, v in BLITZES.items() if b != "none"})]
+    items = [{"id": f"{kind}:{i}", "label": v.name, "category": kind, "in_playbook": f"{kind}:{i}" in in_book,
+              "mastery": round(sum(book.effective(pid, f"{kind}:{i}") for pid in pids) / max(1, len(pids)), 1)} for kind, _n, reg in kinds for i, v in reg.items()]
+    roster_view = mine.sort_values(["position", "grade"], ascending=[True, False])
+    return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "min": DEF_CAMP_MIN, "max": DEF_CAMP_MAX, "selected": keys, "recommended": ai_base_defense(team),
+            "players_selected": st.get("players") or pids, "result": st.get("result"), "scheme": dc.scheme if dc else "",
+            "categories": [{"id": k, "label": n} for k, n, _r in kinds], "keys": items,
+            "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
+                         "mastery": round(sum(book.effective(r.player_id, k) for k in keys) / max(1, len(keys)), 1)} for r in roster_view.itertuples()]}
+
+
+def run_defense_camp(save, keys=None, player_ids=None):
+    """Lance le training camp de votre défense (choix des éléments de la base défensive et des défenseurs qui les apprennent)."""
+    if save.get("phase") != "preseason":
+        raise ValueError("Training camp takes place in the offseason, before the season starts.")
+    st = save.get("defense_camp") or {}
+    if st.get("year") == save["year"] and st.get("done"):
+        raise ValueError("This season's defensive camp is already done.")
+    team = save["team"]
+    keys = list(dict.fromkeys(keys or ai_base_defense(team)))
+    if not DEF_CAMP_MIN <= len(keys) <= DEF_CAMP_MAX:
+        raise ValueError(f"Choose between {DEF_CAMP_MIN} and {DEF_CAMP_MAX} elements for the base defense.")
+    valid = set(def_keys_all())
+    unknown = [k for k in keys if k not in valid]
+    if unknown:
+        raise ValueError(f"Unknown defensive element: {unknown[0]}")
+    dplayers = defense_players()
+    mine = set(dplayers.loc[dplayers["team"] == team, "player_id"])
+    pids = [str(p) for p in (player_ids or mine) if str(p) in mine]
+    if not pids:
+        raise ValueError("Select at least one player.")
+    offense = offense_players()
+    book = Book(pd.concat([offense, dplayers], ignore_index=True))
+    _change_of_team(book)
+    _change_of_staff(book)
+    rookie_minicamp(save, book, offense, dplayers)
+    before = {k: sum(book.effective(pid, k) for pid in pids) / len(pids) for k in keys}
+    _camp_gain(book, pids, keys, _teaching_def(team), team=team)
+    after = {k: sum(book.effective(pid, k) for pid in pids) / len(pids) for k in keys}
+    book.save()
+    base = load_base_defense()
+    base[team] = keys
+    _write_base_defense(base)
+    result = [{"key": k, "label": def_key_label(k), "before": round(before[k], 1), "after": round(after[k], 1)} for k in keys]
+    save["defense_camp"] = {"year": save["year"], "keys": keys, "players": pids, "done": True, "result": result}
+    write_save(save)
+    return defense_camp_view(save)
+
+
 def _camp_gain(book, pids, plays, teach, complexity=1.0, team=None):
     dil_plays = min(1.0, 8.0 / max(1, len(plays))) ** 0.7
     dil_players = min(1.25, (22.0 / max(10, len(pids))) ** 0.3)
@@ -486,8 +554,12 @@ def ai_camps(save):
         plays = ai_base_offense(team)
         base[team] = plays
         _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)
-    base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi)
+    base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi si vous ne l'avez pas fait)
+    dst = save.get("defense_camp") or {}
+    user_def_done = dst.get("year") == save.get("year") and dst.get("done")
     for team, g in dplayers.groupby("team"):
+        if team == save.get("team") and user_def_done:
+            continue
         keys = ai_base_defense(team)
         base_def[team] = keys
         _camp_gain(book, list(g["player_id"]), keys, _teaching_def(team), team=team)
@@ -496,6 +568,8 @@ def ai_camps(save):
     _write_base_defense(base_def)
     if save.get("team") and not user_done:
         save["training_camp"] = {"year": save["year"], "plays": base.get(save["team"], []), "done": True, "auto": True}
+    if save.get("team") and not user_def_done:
+        save["defense_camp"] = {"year": save["year"], "keys": base_def.get(save["team"], []), "done": True, "auto": True}
     save["ai_camps"] = save.get("year")
 
 
