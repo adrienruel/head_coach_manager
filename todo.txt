@@ -3,158 +3,71 @@ TODO
 
 À FAIRE (par priorité)
 ----------------------
-0. Mode Carrière (OC / DC, Game/oc_career.py) : terminé côté code ; il reste seulement à l'essayer à la main dans un navigateur (création du coach offensif / défensif, onglet
-   Carrière, pré-saison, semaine de jeu, match en direct côté défense, licenciement). Choix assumé : pas de scénarios en mode Carrière (leurs objectifs concurrencent ceux du coach).
-1. Équilibrage (health check) : EN COURS. Cibles (FootballEngine NFL_EXP_SHARE, parts des DÉPARTS réels) : rookies 6 %, 1-3 ans 35 %, 4-6 ans 35 %, 7 ans et plus 25 %.
-   Avant les contrats / la courbe d'âge : 6,6 / 24,9 / 31,5 / 37,0. Depuis le preset : 7 / 28 / 34 / 31 (12 saisons) ; sur un cycle complet (départ draft initiale) les 7+ remontent
-   vers 33-34 % et les 1-3 ans retombent vers 24 % en fin de cycle : pas encore à l'équilibre visé. Reste à faire :
-   - lancer le health check COMPLET (cycle de 25 saisons) avec tout le code actuel : mesures à valider = sacks du meilleur défenseur (< 24), cibles du receveur principal (< 220),
-     picks_min >= 14 (nouvelle alerte), Gini des picks (0,32-0,34 pour un max de 0,30), parts d'expérience ;
-   - leviers si les 7+ ans restent > 30 % : déclin physique dès 25 ans / technique dès 27, retraite des vétérans qui ne sont plus titulaires (écartés avant 30 ans en NFL),
-     croissance des jeunes encore plus forte ; ne PAS toucher à la préférence jeunes / vétérans du staff (trait de coach, symétrique) ; classe de draft : volontairement laissée telle quelle ;
-   - réglages disponibles : YOUNG_GROWTH_BOOST, DECLINE_START, POSITION_DECLINE, RETIRE_BASE / RETIRE_POSITION_AGE / RETIRE_UNSIGNED / RETIRE_INJURY_* (Players/players_progression.py),
-     VET_PREMIUM / LOYALTY_SLOPE (Game/economy.py), poids de risque et de rapport qualité / prix (Game/signing.py), STAR_* / TARGET_COMFORT / TARGET_FATIGUE (FootballEngine/resolve.py),
-     PICK_FLOOR / PICK_COMFORT_RATIO / PICK_SCARCITY_RATE (Draft/trading.py) ;
-   - mesure : une simulation depuis le preset (12 saisons) sous-estime l'équilibre ; juger sur le cycle complet.
-2. Presets : le cycle complet (python -m Game.league_health 25 --cycle) refait le rebase du preset « base » à la fin (picks échangés et connaissance du playbook conservés).
-   Refaire le cycle après chaque série de réglages d'équilibrage ; ne jamais arrêter un health check en cours sans l'accord de l'utilisateur.
+0. Mode Carrière (OC / DC, Game/oc_career.py) : code terminé ; reste à l'essayer à la main dans un navigateur (création du coach, onglet Carrière, pré-saison, semaine de jeu,
+   match en direct côté défense, licenciement). Choix assumé : pas de scénarios en mode Carrière.
+1. Équilibrage (health check) : EN COURS. Cibles (FootballEngine NFL_EXP_SHARE, parts des départs réels) : rookies 6 %, 1-3 ans 35 %, 4-6 ans 35 %, 7 ans et plus 25 %.
+   Avant contrats / courbe d'âge : 6,6 / 24,9 / 31,5 / 37,0. Depuis le preset (12 saisons) : 7 / 28 / 34 / 31. Sur un cycle complet les 7+ remontent vers 33-34 % : pas encore à l'équilibre.
+   - Lancer le cycle complet (python -m Game.league_health 25 --cycle) avec tout le code actuel. À valider : sacks du meilleur défenseur (< 24), cibles du receveur principal (< 220),
+     picks_min >= 14 (nouvelle alerte), Gini des picks (0,32-0,34 pour un max de 0,30), parts d'expérience.
+   - Leviers si les 7+ ans restent > 30 % : déclin dès 25 ans (physique) / 27 (technique), retraite des vétérans non titulaires, croissance des jeunes plus forte.
+     Ne PAS toucher à la préférence jeunes / vétérans du staff (trait de coach) ni à la qualité de la classe de draft.
+   - Réglages : YOUNG_GROWTH_BOOST, DECLINE_START, POSITION_DECLINE, RETIRE_* (Players/players_progression.py) ; VET_PREMIUM, LOYALTY_SLOPE (Game/economy.py) ; poids de risque et
+     de rapport qualité / prix (Game/signing.py) ; STAR_*, TARGET_COMFORT / TARGET_FATIGUE (FootballEngine/resolve.py) ; PICK_FLOOR, PICK_COMFORT_RATIO, PICK_SCARCITY_RATE (Draft/trading.py).
+   - Une simulation depuis le preset sous-estime l'équilibre : juger sur le cycle complet. Ne jamais arrêter un health check en cours sans l'accord de l'utilisateur.
+2. Presets : le cycle complet refait le rebase du preset « base » à la fin (picks échangés et connaissance du playbook conservés). Refaire le cycle après chaque série de réglages.
 3. Échanges IA : mix visé hors draft 60 % picks / joueur, 15 % joueur / joueur, reste picks / picks (dernier run : 73 / 26 / 0,5) ; volume faible (~5 par an hors draft : monter
    max_trades / attempts dans Game/trade_api.ai_trade_round) ; relier le licenciement du GM à l'accumulation de picks et aux blockbusters.
-4. Interface à tester à la main (rien n'a été ouvert dans un navigateur, pas de node pour vérifier le JS) : étape de licenciement des coachs et offres d'un autre club,
-   lettres des rookies non dévoilés (Effectif, échanges, FA), blessures et comportements connus dans l'écran d'échange, fiche UDFA ; afficher le palier de scouting de la saison
-   (les pertes durables de blessure sont déjà sur la fiche joueur). Ajouts récents à essayer : bouton « Sim to » (toutes les phases), étapes Camps (rookie minicamp, training camp
-   attaque et défense avec choix des jeux / schémas / joueurs), écran « assignations » du playbook, colonne Loyalty du marché, cases de double team du coaches meeting.
-5. Audibles (à concevoir) : avant le match, le coach définit des cas où le QB ou l'ILB doit changer le jeu ; le joueur le fait seulement s'il a assez d'awareness.
-   Exemple : face à un bear front alors qu'une course est appelée => audible en passe courte. À prévoir : éditeur de règles (situation adverse -> jeu de remplacement) dans le coaches meeting
-   ou la play calling sheet, déclencheur lu au snap (front / couverture / blitz vus), probabilité de réussite selon l'awareness (QB en attaque, ILB en défense), coût (temps, mauvaise
-   exécution si le jeu n'est pas maîtrisé), effet visible dans le replay et le journal du match, comportement des équipes IA (selon l'OC / DC).
-6. Storylines / articles IA (Game/news.py, news_series.py) : améliorer la qualité des articles (ton et variété, faits mieux choisis, moins de répétitions d'une semaine à l'autre,
-   cohérence avec l'historique et les rivalités, titres, vérification des noms et des chiffres, repli à gabarit moins visible) ; compléter les séries manquantes (vestiaire, course aux
-   playoffs, bilans de mi-saison) ; comparer des modèles locaux (benchmark Ollama toujours à lire).
+4. Interface à tester à la main (aucun JS vérifié dans un navigateur) : licenciement des coachs et offres d'un autre club, lettres des rookies non dévoilés, blessures et comportements
+   dans l'écran d'échange, fiche UDFA, palier de scouting de la saison ; ajouts récents : « Sim to », étapes Camps (minicamp, training camp attaque / défense), assignations du playbook,
+   colonne Loyalty du marché, cases de double team du coaches meeting.
+5. Audibles : avant le match, le coach définit des cas où le QB ou l'ILB change le jeu ; le joueur le fait seulement s'il a assez d'awareness. Exemple : face à un bear front alors
+   qu'une course est appelée => audible en passe courte. À concevoir : éditeur de règles (situation adverse -> jeu de remplacement), déclencheur lu au snap, réussite selon l'awareness
+   (QB en attaque, ILB en défense), coût d'un jeu mal maîtrisé, effet dans le replay et le journal, comportement de l'IA selon l'OC / DC.
+6. Storylines IA (Game/news.py, news_series.py) : articles de meilleure qualité (ton, variété, moins de répétitions, cohérence avec l'historique et les rivalités, vérification des noms
+   et chiffres, repli à gabarit moins visible) ; séries manquantes (vestiaire, course aux playoffs, bilans de mi-saison) ; lire le benchmark Ollama.
+
 DETTE / QUALITÉ
 ---------------
-- Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent la ligue initiale avec l'ancienne échelle de salaires
-  (repassés à l'échelle NFL au démarrage par Game/lifecycle.ensure_economy) et l'ancienne échelle de notes (Players/spread.py) : à migrer vers
-  Game/economy.py et Players/spread.py.
-- Pas de tests de bout en bout qui parcourent les onglets (draft, free agency, roster fill, scénarios) ; seul Tests/test_ui_smoke.py (page d'accueil).
-- Les presets de scénario (Game/presets/scenario_*) sont construits au premier lancement : à supprimer pour les reconstruire si les données de départ changent.
+- Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent la ligue initiale avec l'ancienne échelle de salaires et de notes : à migrer vers Game/economy.py
+  et Players/spread.py.
+- Pas de tests de bout en bout qui parcourent les onglets ; seul Tests/test_ui_smoke.py (page d'accueil).
+- Presets de scénario (Game/presets/scenario_*) construits au premier lancement : les supprimer pour les reconstruire si les données de départ changent.
 - Des processus Python d'anciens tests peuvent rester ouverts (Game.server, ports 8765 et 8791 à 8797) : à fermer.
-- Il reste des fonctions utilitaires jamais appelées (outils de calibrage FootballEngine/compare2d.tune / calibrate_concepts_games, fastcsv.uninstall) : à garder ou supprimer.
-- Portage futur dans un langage plus rapide : seul FootballEngine/ (calcul pur) en vaut la peine ; le reste est de l'accès aux fichiers et de l'interface.
+- Fonctions utilitaires jamais appelées (FootballEngine/compare2d.tune / calibrate_concepts_games, fastcsv.uninstall) : garder ou supprimer.
+- Portage futur dans un langage plus rapide : seul FootballEngine/ (calcul pur) en vaut la peine.
+- Tests statistiques instables connus : test_third_down_routes_and_reads_go_past_the_sticks, test_kickoff_return_is_played_in_space, test_statistics_in_line_with_nfl, test_your_gm_improves.
+- Traduction anglaise : commentaires / docstrings et clés JSON des articles toujours en français ; relire l'UI dans le navigateur (formats d'argent, pluriels).
 
 PLUS TARD
 ---------
-- Deepen Match Engine (voir le todo matchengine).
+- Deepen Match Engine (voir todo_matchengine).
 - Samedi : revue de la semaine, conférence de presse, réunion d'équipe ; dimanche : match.
-- Plus de jeux / formations / playbook (fait en décembre 2026 : 4 formations, 15 jeux, goûts du coordinateur, voir todo_matchengine) ; créer un jeu / un playbook (éditeur de playbook : à faire).
+- Éditeur de jeux / de playbook.
 - Version « light » du jeu ; équipes et structure de ligue personnalisées.
 
 COMMANDES
 ---------
-- Health check de la ligue (copie temporaire des données, ne touche pas vos fichiers ; rapport dans Game/reports) :
-    python -m Game.league_health          (25 saisons)      |      python -m Game.league_health 5          (nombre au choix)
-  Options : --export-state-at=15 (exporte l'état après la 15e saison), --inplace (travaille dans les vrais dossiers).
-- Preset de base : python -m Game.league_health 25 --initial-draft --export-state-at=25 puis python -m Game.make_base --start-year=2026 (un seul health à la fois)
+- Health check (copie temporaire des données, rapport dans Game/reports) :
+    python -m Game.league_health 25 --cycle      (cycle complet : draft initiale + 25 saisons + rebase du preset)
+    python -m Game.league_health 12 --from-preset --report-dir=nom      (test depuis le preset)
+  Options : --export-state-at=N, --inplace, --no-export, --cold-playbook / --warm-playbook.
+- Preset de base : python -m Game.make_base --start-year=2026 (un seul health à la fois)
 - Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
 - Équilibrage du moteur : python -m FootballEngine.balance 300 7
-- Tests (environ 7 min, 715 tests) : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##')
-  À lancer dans une COPIE du projet (les tests du serveur et des sauvegardes écrivent dans les fichiers du jeu).
+- Tests : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##')   (à lancer dans une COPIE du projet : les tests du serveur et des sauvegardes écrivent dans les fichiers du jeu)
 
-FAIT (décembre 2026, session récente)
-- « Sim to » partout (Game/sim_to.py, js/simto.js) : toutes les phases, cibles dont minicamp et camp.
-- Génération des rookies : classe élargie par poste (spread.is_wide_class) ; plus de CB à 55 de vitesse.
-- Playbook : assignations partagées (blocs / protections OL, tâches de ligne DL ; FootballEngine/assignments.py) apprises une fois et réutilisées ; jeu appris via le coordinateur,
-  assignation via le coordinateur ET le coach de poste ; affichage dans « Mon playbook ».
-- Camps : rookie minicamp et training camp = premières étapes de la pré-saison (étape « Camps »), connaissance des rookies en hausse ; écran de base offense (jeux en puces, base
-  recommandée) et écran de base défense (fronts, couvertures, blitz, défenseurs) avec leur camp ; camps idempotents par saison.
-- Contrats : loyauté (plus loyal = demande moins à la re-signature), prime de vétéran neutre pour le plafond (économie normalisée), choix des signatures IA selon risque de blessure,
-  risque de comportement et rapport qualité / prix (Game/signing.py).
-- Joueurs : croissance des jeunes plus forte, déclin plus tôt (physique 26 ans, technique 28), retraites par poste calées sur l'âge réel de fin de carrière NFL (QB 28,9 ... K/P 31),
-  retraite plus précoce sans équipe et avec blessures accumulées.
-- Moteur : l'attaque aide son bloqueur / protège au maximum contre un rusher dominant (resolve.star_rusher_plan, moteur de ligue et 2D) ; la défense double plus vite le receveur
-  sur-sollicité ; le joueur choisit au coaches meeting les rushers à doubler (attaque) et les receveurs à doubler (défense), 2 au plus par côté (Plan.double_rushers / double_receivers).
-- Picks : seuil dur de 14 picks sur 3 saisons par équipe (proportionnel à la moyenne), pénalité de rareté plus forte, alerte du health check sous 14.
-- Actualités (Game/news.py = moteur, Game/news_series.py = faits / prompts / gabarits par série, js/news.js, onglet Ligue > Actualités) : articles rédigés par un LLM local (Ollama,
-  gemma4 par défaut ; NEWS_LLM_MODEL), faits calculés par le code (publics uniquement), validation des noms et nombres, repli à gabarit, file d'attente en fil de fond.
-  Réglage du joueur dans l'onglet : IA locale / articles automatiques sans IA / désactivées (NEWS_MODE=off l'impose ; les tests et le health check l'imposent).
-  Séries : big board des prospects (début de saison puis toutes les 4 semaines), preview free agency, résumé de chaque semaine de free agency et bilan à la clôture, résumés Senior Bowl / Shrine Bowl / Combine / Pro Days, preview finale de la draft,
-  commentaire de chaque pick en direct (IA pour les 2 premiers tours et vos choix, gabarit ensuite), bilan de la draft. Tests/test_news.py.
-  À faire : vestiaire, course aux playoffs, bilans de mi-saison ; effets de jeu éventuels ; interviews / workouts (privés, non couverts) ; résumé des re-signatures (pas de journal des re-signatures IA) ; test dans le navigateur. Les commentaires en direct s'affichent aussi dans l'écran Draft.
-- Pré-saison (Game/preseason.py, js/preseason.js) : camp + 3 matchs, chaque étape révèle les rookies (+0,8 de connaissance), observation ciblée (3 pts du budget de scouting,
-  rookies de l'effectif et agents libres non draftés, +1,0 permanent) ; lancer la saison termine les étapes restantes. Tests/test_preseason.py.
-- Carrière : objectif de victoires plafonné à 11 pour un coordinateur (COORDINATOR_MAX_WINS) ; saison DC complète vérifiée par script.
-- Séquelles durables de blessure visibles sur la fiche joueur.
-- Suite complète : 715 tests, 1 échec connu : Tests.test_engine_2d.PassSituation (test statistique du 3e essai, 0,34 contre 0,37 attendu ; données d'effectif rebasées, sans lien avec les derniers ajouts).
-----
-Jeu et règles
-- Jeu complet : choix de l'équipe, re-signatures, franchise tag, free agency par enchères hebdomadaires (8 semaines), draft avec chrono réaliste, offres
-  et échanges (picks, joueurs, Shop), saison semaine par semaine, deadline, prolongations, blessures, forme, presets / sauvegardes, scénarios
-  (QB blessé, Reconstruction, Three-peat, Cap Hell, Jeune QB, Course aux playoffs).
-- Modes GM / Coach / GM + Coach (Game/modes.py) : en mode Coach un GM IA déroule l'intersaison ; écrans en lecture seule pour ce que l'IA gère.
-- Économie calée sur la NFL (plafond, barème par poste, rookies, masse morte, tag, report de plafond) ; propriétaire (objectifs, popularité, finances, licenciement).
-- Calendrier NFL (17 matchs, 18 semaines, repos 5-12), IR, équipe d'entraînement, effectif 90 -> 53, waivers.
-- Statistiques par joueur, leaders, trophées, records, Hall of Fame, historique de carrière (Game/career_stats.py), onglet Stats.
-
-Staff et GM
-- Coachs (Coaches/coach_model.py) : attributs, philosophies, schémas, marché en 4 tours, budget, motivations, progression, retraités devenus coachs, physios, scouts.
-- GM des équipes IA (négociation, échanges, philosophie de draft) ; GM du joueur qui progresse.
-
-Match et semaine
-- Moteur 2D (FootballEngine/) : statistiques, sacks / INT / fumbles / pénalités, onside kicks, équipes spéciales, rôles précis (OT / G / C, DE / DT, ILB / OLB, RB / FB).
-- Game Week jour par jour : coaches meeting (lundi, en onglets), focus attaque / défense mercredi-vendredi, match le dimanche ; play calling sheet et mode script ;
-  match en direct avec choix à la mi-temps et momentum.
-- Entraînement (Game/training.py) : arbitrage playbook / personnel / équipes spéciales ; connaissance du playbook (maîtrise par jeu, training camp) ;
-  progression en saison selon le drive et le staff ; déclin d'âge progressif ; focus d'intersaison pour tous les joueurs (auto / physique / technique / mental / équilibré).
-- Conseil de coupes du staff en mode GM (Game/cut_advice.py, carte dans l'Effectif) ; usure selon les courses / réceptions du match ; l'interface prend les
-  couleurs de l'équipe (utils/team_colors.csv, les presets n'ont pas les couleurs) ; filtre de la carte pré-draft sans perte de curseur ; tests du moteur
-  indépendants des données (Tests/synthetic_league.py).
-- Vestiaire : moral, cohésion d'équipe (onglet Team Chemistry), capitaines, demandes de temps de jeu (selon les snaps), conflits, team building, promesses.
-- Santé : usure (wear & tear), santé par zone du corps (tête, torse, bras, jambes, genoux), blessures d'usure ; fatigue par course (rotation.CARRY_DRAIN).
-- Attributs cachés : consistency, clutch, drive, learning, durabilité, caractère ; elusiveness renommé agility (Game/attribute_migration.py).
-
-Équilibrage des joueurs (health check ; changements appliqués, pas encore suffisants : voir À FAIRE 1)
-- Mesures : parts de titulaires par expérience (starters_exp*), part des 1ers tours titulaires à 3 et 8 ans (r1_starters_3y / 8y), mix des échanges (trades_pick_player...).
-- Rookies : potentiels relevés pour toute la classe ([75 ; 97], le drive décide), notes des meilleurs prospects abaissées sans toucher au potentiel (deflate_current),
-  physique +4 et techniques / mentaux +3 pour toute la classe ; progression de base x0,7, physique x0,8, drive dominant (x0,3 à x2,2).
-- Usure plus forte avec l'âge (+10 % de charge par an après 25 ans, blessures d'usure plus fréquentes) ; séquelles durables des blessures graves
-  (Game/injury_loss.py : genou = vitesse / agilité...) ; rouille : semaines de blessure ou de suspension (idle_weeks) et année sans équipe (progression bloquée + perte).
-- Philosophie des équipes tirée du playbook de l'OC / DC (Teams/coach_philosophy.py, recalculée avant chaque évaluation) ; composition automatique selon cette philosophie
-  et le moral (FootballEngine/roster.py).
-- Échanges : bornes par tour de picks (1er tour jamais à 0), échanges de joueurs possibles pendant la draft, mix pick / joueur adaptatif.
-- Scouting : paliers conservés après la draft, informations des rookies dévoilées semaine après semaine (Game/rookie_reveal.py), cachés 3 ans si le joueur reste free agent ;
-  blessures et comportements connus visibles dans l'écran d'échange.
-- Coachs : étape de licenciement avant le marché (seulement hors fin de contrat) et offres d'un autre club (coach de poste -> coordinateur, coordinateur -> head coach).
-
-Mode Carrière (Game/oc_career.py ; écran Carrière + création du coach dans le choix du mode)
-- Création d'un coach (nom, âge 30-48, poste offensif ou défensif, schéma, 24 points à répartir, attributs de 40 à 70 (en baisser un redonne des points)) placé coordinateur de l'équipe choisie ; l'IA tient le reste.
-- Échelons et pouvoirs : OC ou DC (plan, composition, appels en match, développement de son côté du ballon) -> confirmé (staff de son côté, demandes au GM, lecture de l'autre côté)
-  -> vedette (gestion de match, avis) -> head coach -> head coach + GM. Promotion interne : réputation ET 2 objectifs sur 3 ; offres d'autres clubs selon la réputation
-  (coordinateur dans une meilleure équipe ; HC dès « confirmé » ; pleins pouvoirs après 2 saisons de HC) avec aperçu de l'effectif du club.
-- Objectifs de saison (rang et points marqués / encaissés, victoires), réputation, historique ; routes filtrées par pouvoir (Game/modes.check_route -> oc_career.route_allowed).
-- Le coach du joueur n'est ni débauché, ni licencié par l'IA, ne prend pas sa retraite ; licencié par le propriétaire : choix entre plusieurs clubs (même rang).
-- Décisions du match en direct déléguées à l'IA selon les pouvoirs ; GM + HC vérifié par script (intersaison complète).
-
-Draft et scouting
-- Départ « Draft initiale » (Game/initial_league.py) : effectifs vides, 53 tours en serpentin sans échanges, tous les picks à leur équipe ; choix du type de départ à l'accueil.
-- Classe de prospects créée au début de la saison, saison universitaire légère (64 programmes), tableau de draft par équipe, mock draft ESPN.
-- Scouting par paliers 1-5 (lettres A+ à D, notes, attributs cachés), séances hebdomadaires, dossier universitaire (blessures, incidents), tag troublemaker
-  Minor / Moderate / Major (Game/conduct.py) avec malus selon la philosophie du GM, partout (draft, re-signatures, FA, échanges, coupes après incident).
-- Calendrier pré-draft (Game/predraft.py, predraft_info.py ; carte dans l'onglet Prospects) : Senior / Shrine Bowl = lecture technique ; Combine = tests physiques
-  publics + médical flou ; Interviews = drive, apprentissage, régularité, sang-froid, caractère en 3 niveaux ; Pro Days ; Workouts privés.
-
-Interface et outillage
-- Interface découpée (Game/ui/css + js), thème sombre, bouton « Suivant », page Saison en sous-onglets, Mon playbook, notes en couleur, onglet Prospects.
-- Health check de la ligue (Game/league_health.py) : parité, plafond, âge, qualité, picks, stats individuelles ; 25 saisons par défaut ; en parallèle du jeu.
-- Optimisation : cache CSV (Game/fastcsv.py), table des coachs sans reconstruction des équipes (roster.coach_table) : une saison simulée passe de 228 s à 96 s.
-- Saves compactes (presets gzip), noms diversifiés (utils/name_pools.py), preset de base reconstruit depuis une simulation de 15 ans, potentiel aligné sur le niveau avec l'âge.
-
-FAIT — Traduction en anglais (UI, textes du moteur, tests) : appliquée par traduction automatique (gemma + glossaire).
-  Reste : commentaires/docstrings et noms de clés JSON des articles toujours en français ; relire l'UI dans le navigateur (formats d'argent, pluriels, fragments mixtes).
-  Tests statistiques connus instables : test_statistics_in_line_with_nfl, test_kickoff_return_is_played_in_space, test_your_gm_improves...
-
-FAIT — Onglet "System previews" (menu Playbook, accessible des la creation du coach) : culture foot de chaque systeme (Game/scheme_culture.py), philosophie, formations, jeux favoris avec schemas.
-
-FAIT — Pre-saison : 3 vrais matchs de ligue (moteur, blessures reelles, rotation titulaires/remplacants, apprentissage du playbook par les actions, connaissance des rookies selon le temps de jeu).
-FAIT — Pre-saison, suite : votre match de presaison se joue en direct (bouton « Play preseason game n (live) » ou « Simulate it », meme rotation titulaires/remplacants) ;
-  coupes a 53 : les equipes IA coupent a la fin du match 3 (meilleurs joueurs coupes listes), carte « Final cuts » (conseil du staff, coupe, correction auto) et « Start season » bloque tant que l'effectif n'est pas en regle ;
-  blessures de presaison : dans l'historique du joueur (« preseason game n »), et celles qui durent encore ne guerissent plus au coup d'envoi de la saison.
+FAIT (résumé)
+-------------
+- Jeu complet : re-signatures, tag, free agency par enchères, draft, échanges, saison, blessures, presets, scénarios ; modes GM / Coach / GM + Coach ; économie calée sur la NFL ;
+  propriétaire ; calendrier NFL ; IR, équipe d'entraînement, waivers ; stats, records, Hall of Fame.
+- Staff et GM : coachs (attributs, philosophies, marché, progression), GM IA, mode Carrière (OC / DC -> head coach -> GM, objectifs, réputation, offres).
+- Match : moteur 2D et moteur de ligue ; Game Week jour par jour (coaches meeting, focus, play calling sheet, mode script, match en direct) ; vestiaire (moral, cohésion, capitaines) ;
+  santé par zone du corps, usure, séquelles ; attributs cachés.
+- Playbook : maîtrise par jeu, assignations partagées (OL / DL) apprises via coordinateur et coach de poste, camps (rookie minicamp, training camp attaque et défense) en première étape
+  de la pré-saison, 3 matchs de pré-saison réels, coupes à 53 ; « Sim to » dans toutes les phases ; onglet System previews.
+- Draft et scouting : départ « Draft initiale », classes de prospects (génération par poste, classe élargie), scouting par paliers, calendrier pré-draft, tag troublemaker.
+- Actualités par IA locale (Ollama) : séries draft, free agency, bowls / combine, big board ; faits calculés par le code, validation des noms et nombres, repli à gabarit.
+- Équilibrage : parts de titulaires par expérience mesurées ; croissance des jeunes et déclin d'âge ; retraites par poste calées sur la NFL (sans équipe, blessures accumulées) ;
+  contrats (loyauté, prime de vétéran neutre pour le plafond, choix des équipes selon risque et rapport qualité / prix) ; picks : seuil dur de 14 sur 3 saisons.
+- Moteur : l'attaque aide / protège au maximum contre un rusher dominant, la défense double le receveur sur-sollicité ; le joueur choisit les rushers et receveurs à doubler (2 au plus).
+- Outillage : interface en modules, health check (parité, plafond, âge, picks, stats individuelles), cache CSV, saves compactes, tests du moteur indépendants des données.
