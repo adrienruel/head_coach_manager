@@ -23,6 +23,7 @@ DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
 STATE_AND_RECORDS = ["Players/retired_players.csv", "Players/player_status.csv", "Rosters/roster_flags.csv", "Rosters/depth_chart.csv",
                      "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv", "Teams/st_readiness.csv",
                      "Players/suspensions.csv", "Players/conduct_log.csv", "Players/character_known.csv", "Teams/team_chemistry.csv", "Draft/user_scouting.csv", "Draft/college_class.csv", "Draft/college_games.csv", "Draft/college_standings.csv", "Draft/college_stats.csv"]
+PLAYBOOK_FILES = ["Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"]      # connaissance des jeux : gardée par un rebase de cycle
 KEEP_GAME_FILES_EXCEPT = ("player_stats.csv", "awards.json", "tendencies.json")       # statistiques et trophées d'une saison : ils nourrissent les records, pas repris
 
 
@@ -31,13 +32,15 @@ def _read_export(export_dir):
         return json.load(f)
 
 
-def clean_export(export_dir, target):
+def clean_export(export_dir, target, keep_playbook=False):
     """Copie l'export dans `target` sans l'état de partie ni l'historique ; ne garde des saisons jouées que les classements / résultats."""
     for folder in DATA_FOLDERS:
         src = os.path.join(export_dir, folder)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(target, folder), ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc"))
     for rel in STATE_AND_RECORDS:
+        if keep_playbook and rel in PLAYBOOK_FILES:
+            continue
         path = os.path.join(target, rel)
         if os.path.exists(path):
             os.remove(path)
@@ -158,7 +161,7 @@ def archive_old_presets(preset_dir="Game/presets", archive_root="Game/presets_ol
     return moved
 
 
-def build_base(export_dir, label=None, start_year=None, reset_picks=False):
+def build_base(export_dir, label=None, start_year=None, reset_picks=False, keep_playbook=False):
     """
     Crée le preset « base » depuis `export_dir`. Retourne ses métadonnées. À lancer depuis la racine du projet.
     start_year : renomme les saisons pour que la ligue démarre cette année-là (ex. 2026) ; sinon l'année qui suit la dernière saison simulée.
@@ -168,7 +171,7 @@ def build_base(export_dir, label=None, start_year=None, reset_picks=False):
     last = int(info["last_season"])
     stage = tempfile.mkdtemp(prefix="make_base_")
     try:
-        clean_export(export_dir, stage)
+        clean_export(export_dir, stage, keep_playbook)
         realign_potentials(stage)
         if start_year and int(start_year) != last + 1:
             shift_to_start_year(stage, last, int(start_year))

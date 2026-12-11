@@ -229,8 +229,15 @@ class Learning(unittest.TestCase):
         book.save()
         PL.offseason_decay()
         book = self.book()
-        self.assertAlmostEqual(book.get(pid, "front:under"), default + (90.0 - default) * PL.DECAY_OFFSEASON, places=1)
-        self.assertAlmostEqual(book.get(pid, "cov:cover_3"), default + (10.0 - default) * PL.DECAY_OFFSEASON, places=1)
+        keep = PL.decay_keep(float(PL.defense_players().set_index("player_id").loc[pid, "learning"]))
+        self.assertAlmostEqual(book.get(pid, "front:under"), default + (90.0 - default) * keep, places=1)
+        self.assertAlmostEqual(book.get(pid, "cov:cover_3"), default + (10.0 - default) * keep, places=1)
+
+    def test_fast_learners_forget_less_over_the_offseason(self):
+        PL = self.PL
+        self.assertAlmostEqual(PL.decay_keep(75.0), PL.DECAY_OFFSEASON)
+        self.assertGreater(PL.decay_keep(95.0), PL.decay_keep(55.0))
+        self.assertLess(PL.decay_keep(30.0), PL.DECAY_OFFSEASON)
 
     def test_player_sheet_lists_defensive_mastery(self):
         pid = self.players_of("Patriots", "DC")[0]

@@ -534,16 +534,23 @@ def _train_defense(save, dplayers, book, calls):
                 book.learn(pid, key, rate)
 
 
+def decay_keep(learning):
+    """Part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre : DECAY_OFFSEASON pour un learning de 75 ; un joueur qui apprend vite oublie moins
+    (même facteur d'apprentissage que le camp : 0,71 à learning 60, 0,87 à 99), un joueur lent oublie plus."""
+    return max(0.5, min(0.95, 1.0 - (1.0 - DECAY_OFFSEASON) / knowledge.learn_factor(float(learning))))
+
+
 def offseason_decay():
-    """Intersaison : la maîtrise non entretenue se rapproche de la maîtrise par défaut."""
+    """Intersaison : la maîtrise non entretenue se rapproche de la maîtrise par défaut, d'autant moins vite que le joueur apprend vite (learning)."""
     df = load()
     if df.empty:
         return
     players = all_players().set_index("player_id")
-    keep = df["player_id"].isin(players.index)
-    df = df[keep].copy()
-    d = df["player_id"].map(lambda p: knowledge.default_mastery(float(players.loc[p, "exp"]), float(players.loc[p, "learning"])))
-    df["mastery"] = d + (df["mastery"] - d) * DECAY_OFFSEASON
+    df = df[df["player_id"].isin(players.index)].copy()
+    exp, learning = players["exp"].astype(float).to_dict(), players["learning"].astype(float).to_dict()
+    d = df["player_id"].map(lambda p: knowledge.default_mastery(exp[p], learning[p]))
+    keep = df["player_id"].map(lambda p: decay_keep(learning[p]))
+    df["mastery"] = d + (df["mastery"] - d) * keep
     _write(df)
 
 

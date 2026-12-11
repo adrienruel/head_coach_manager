@@ -177,7 +177,8 @@ class Learning(unittest.TestCase):
         trained, d = self.mastery(pid, "slant"), self.PL.Book(players).default(pid)
         self.PL.offseason_decay()
         after = self.mastery(pid, "slant")
-        self.assertAlmostEqual(after - d, (trained - d) * self.PL.DECAY_OFFSEASON, places=1)
+        learning = float(players.loc[players["player_id"] == pid, "learning"].iloc[0])
+        self.assertAlmostEqual(after - d, (trained - d) * self.PL.decay_keep(learning), places=1)
         full = pd.read_csv("Rosters/full_roster.csv")
         full.loc[full["player_id"].astype(str) == pid, "Team"] = "Chiefs"            # échangé
         full.to_csv("Rosters/full_roster.csv", index=False)

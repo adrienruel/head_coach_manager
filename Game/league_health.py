@@ -7,6 +7,7 @@ Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dériv
     --export-state-at=N                  # l'export d'état (ci-dessous) s'arrête à la saison N
     --no-export                          # pas d'export d'état
     --cycle                              # procédure complète : pool du preset -> draft initiale (picks remis à tous) -> simulation -> rebase du preset (picks échangés gardés)
+    --cold-playbook                      # départ à froid : tous les joueurs à 0 sur tous les jeux (attaque et défense) ; le rebase du cycle garde ensuite la connaissance acquise
     --report-dir=NOM                     # écrit le rapport dans Game/reports/NOM (pour lancer deux runs en parallèle)
 
 Par défaut, l'état de la ligue est exporté à la fin de chaque saison dans Game/reports/etat_exporte (dossier remplacé à chaque saison) :
@@ -470,6 +471,19 @@ def export_rolling(directory, year, seasons):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def cold_playbook():
+    """Départ à froid du playbook : tous les joueurs sous contrat à 0 sur chaque jeu offensif et chaque front / couverture / blitz défensif.
+    Retourne le nombre de lignes écrites (Players/playbook_mastery.csv)."""
+    from Game import playbook_learning as PL
+    frames = []
+    for players, keys in ((PL.offense_players(), PL.OFF_PLAYS), (PL.defense_players(), PL.def_keys_all())):
+        frames.append(players[["player_id", "team"]].merge(pd.DataFrame({"play": list(keys)}), how="cross"))
+    df = pd.concat(frames, ignore_index=True)
+    df["mastery"] = 0.0
+    PL._write(df[["player_id", "play", "mastery", "team"]])
+    return len(df)
+
+
 def rebase_after_cycle(export_dir, first_year, seasons):
     """
     Fin d'un cycle (--cycle) : le preset « base » est refait depuis l'état exporté de la dernière saison, démarrant en `first_year`. Les picks échangés pendant la simulation
@@ -485,7 +499,7 @@ def rebase_after_cycle(export_dir, first_year, seasons):
     if int(info.get("seasons", 0)) != int(seasons) or int(info.get("last_season", -1)) != int(first_year) + int(seasons) - 1:
         return None                                        # run interrompu : on ne rebase pas sur un état intermédiaire sans le demander (make_base à la main)
     from Game import make_base
-    return make_base.build_base(export_dir, start_year=int(first_year))
+    return make_base.build_base(export_dir, start_year=int(first_year), keep_playbook=True)         # la connaissance des jeux acquise pendant la simulation est gardée
 
 
 DEFAULT_SEASONS = 25
@@ -608,6 +622,8 @@ if __name__ == "__main__":
         else:
             first = core.last_played_season() + 1
             headless.play_offseason(first)
+        if "--cold-playbook" in sys.argv:
+            print(f"Cold playbook: {cold_playbook()} rows set to 0.", flush=True)
         export_dir = None if "--no-export" in sys.argv and not cycle else os.path.join(root, "Game", "reports", "etat_exporte")
         history = run(first, n, export_after=export_after, export_dir=export_dir)
         for line in alerts(history):
