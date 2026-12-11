@@ -57,7 +57,7 @@ def supports(kind: str, play: str) -> bool:
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
-    RUN_SHED, RUN_SCALE = 0.06, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
+    RUN_SHED, RUN_SCALE = 0.045, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
     NEAR_SHED = 1.6                          # un défenseur bloqué se dégage plus facilement quand le porteur passe à côté de lui
@@ -66,7 +66,7 @@ class T2:
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    TACKLE_BIAS, TACKLE_SCALE = 2.09, 16.0
+    TACKLE_BIAS, TACKLE_SCALE = 1.4, 16.0
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -83,7 +83,7 @@ class T2:
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 1.8, 12.0
+    SACK_BIAS, SACK_SCALE = 0.0, 12.0         # calibré : ~2,6-2,9 sacks par équipe et par match (1,8 en donnait ~3,9 ; NFL ~2,4)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
     # --- lecture et lancer
@@ -99,7 +99,8 @@ class T2:
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.965, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.55, 1.3, 14.0
-    INT_SHARE = 0.5
+    INT_SHARE = 0.21
+    INT_STRAY = 0.11                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 1.0, "intermediate": 1.15, "deep": 0.75}     # part des ballons disputés interceptés selon la profondeur
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE = 0.30
@@ -1451,7 +1452,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     d_catch = best_d.p.mix(catching=.6, awareness=.4) if best_d is not None else 50.0
     # 1. balle hors de portée du receveur
     if dr > T2.CATCH_R + 0.6 or out_of_field:
-        if best_d is not None and dd < T2.PLAY_R and not out_of_field and rng.random() < 0.30 * R.clip((d_catch - 40) / 50, 0.2, 1.2):
+        if best_d is not None and dd < T2.PLAY_R and not out_of_field and rng.random() < T2.INT_STRAY * R.clip((d_catch - 40) / 50, 0.2, 1.2):
             return _interception(w, qb, rp, best_d, flags, reads, matchups, air, bx, by, los)
         w.mark("incomplete")
         res = R.PassResult("incomplete", 0, qbp, rp, defender, flags, reads, matchups, air_yards=air)
