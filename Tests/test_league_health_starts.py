@@ -103,12 +103,17 @@ class ColdPlaybook(unittest.TestCase):
             full[full["Team"].isin(("Patriots", "Chiefs"))].to_csv(os.path.join(tmp, "Rosters/full_roster.csv"), index=False)
             os.chdir(tmp)
             roster.clear_cache()
+            for rel in ("Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"):
+                with open(rel, "w") as f:
+                    f.write("team,key\n")
             n = LH.cold_playbook()
             df = PL.load()
             self.assertEqual(len(df), n)
             self.assertTrue((df["mastery"] == 0).all())
             pids = set(PL.offense_players()["player_id"]) | set(PL.defense_players()["player_id"])
             self.assertEqual(set(df["player_id"]), pids)
+            for rel in ("Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"):
+                self.assertFalse(os.path.exists(rel), rel)                                  # le départ à froid efface aussi les bases et les coordinateurs du preset
             kinds = {p.split(":")[0] if ":" in p else "offense" for p in df["play"]}
             self.assertEqual(kinds, {"offense", "front", "cov", "blitz"})
         finally:

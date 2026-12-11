@@ -8,6 +8,7 @@ Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dériv
     --no-export                          # pas d'export d'état
     --cycle                              # procédure complète : pool du preset -> draft initiale (picks remis à tous) -> simulation -> rebase du preset (picks échangés gardés)
     --cold-playbook                      # départ à froid : tous les joueurs à 0 sur tous les jeux (attaque et défense) ; le rebase du cycle garde ensuite la connaissance acquise
+                                         # (implicite avec --cycle ; --warm-playbook garde au contraire la connaissance du preset)
     --report-dir=NOM                     # écrit le rapport dans Game/reports/NOM (pour lancer deux runs en parallèle)
 
 Par défaut, l'état de la ligue est exporté à la fin de chaque saison dans Game/reports/etat_exporte (dossier remplacé à chaque saison) :
@@ -481,6 +482,9 @@ def cold_playbook():
     df = pd.concat(frames, ignore_index=True)
     df["mastery"] = 0.0
     PL._write(df[["player_id", "play", "mastery", "team"]])
+    for path in (PL.BASE_DEF_PATH, PL.STAFF_PATH, "Teams/base_offense.csv"):         # bases et coordinateurs enregistrés viennent du preset : on repart de rien
+        if os.path.exists(path):
+            os.remove(path)
     return len(df)
 
 
@@ -622,7 +626,7 @@ if __name__ == "__main__":
         else:
             first = core.last_played_season() + 1
             headless.play_offseason(first)
-        if "--cold-playbook" in sys.argv:
+        if "--cold-playbook" in sys.argv or (cycle and "--warm-playbook" not in sys.argv):          # un cycle repart propre : la connaissance du preset est remise à 0
             print(f"Cold playbook: {cold_playbook()} rows set to 0.", flush=True)
         export_dir = None if "--no-export" in sys.argv and not cycle else os.path.join(root, "Game", "reports", "etat_exporte")
         history = run(first, n, export_after=export_after, export_dir=export_dir)
