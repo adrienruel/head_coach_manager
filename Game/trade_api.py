@@ -46,6 +46,8 @@ class TradeContext:
         self.capital = trading.refresh_future_values(dc, save["year"], pd.read_csv("Draft/picks_value.csv"))
         self.trading = trading
         self._eval_cache = {}
+        self._picks_cache = {}
+        self._capital_keys = None
         from Game import conduct
         self.char = conduct.CharacterView(save["year"], self.teams)      # malus de caractère des équipes IA (philosophie de leur GM)
         status = load_status()
@@ -176,27 +178,42 @@ class TradeContext:
         Le pick à l'horloge ne peut pas être cédé par vous (il est en train d'être joué) mais vous pouvez le demander
         à l'équipe adverse : c'est la proposition « à l'équipe qui est on the clock ».
         """
+        key = (team, self.on_clock)
+        cached = self._picks_cache.get(key)                       # le capital ne change pas pendant la vie du contexte : les picks d'une équipe se calculent une fois
+        if cached is not None:
+            return [dict(x) for x in cached]
         dc = self.capital
-        mine = dc[(dc["Owner"] == team) & (dc["Year"] >= self.save["year"])]
+        year = self.save["year"]
+        mine = dc[(dc["Owner"] == team) & (dc["Year"] >= year)].sort_values(["Year", "Round", "Pick"])
         out = []
-        for _, r in mine.sort_values(["Year", "Round", "Pick"]).iterrows():
-            current = int(r["Year"]) == self.save["year"]
-            on_clock = current and self.on_clock is not None and int(r["Pick"]) == self.on_clock
+        for r in mine.itertuples(index=False):
+            current = int(r.Year) == year
+            on_clock = current and self.on_clock is not None and int(r.Pick) == self.on_clock
             if on_clock and team == self.save["team"]:
                 continue                                      # on ne cède pas son propre pick en train d'être joué
-            origin = "" if r["Team"] == team else f" ({r['Team']})"
-            label = f"pick #{int(r['Pick'])} (round {int(r['Round'])}){origin}" if current \
-                else f"{int(r['Year'])} tour {int(r['Round'])}{origin}"
-            out.append({"key": self.trading.pick_key(r), "label": label, "value": round(float(r["Value"])),
+            origin = "" if r.Team == team else f" ({r.Team})"
+            label = f"pick #{int(r.Pick)} (round {int(r.Round)}){origin}" if current \
+                else f"{int(r.Year)} tour {int(r.Round)}{origin}"
+            out.append({"key": f"{int(r.Year)}-{int(r.Round)}-{r.Team}", "label": label, "value": round(float(r.Value)),
                         "current": bool(current), "on_clock": bool(on_clock)})
-        return out
+        self._picks_cache[key] = out
+        return [dict(x) for x in out]
+
+    def owned_pick_values(self):
+        """Valeur des picks détenus par chaque équipe ({équipe: valeur}), comme la somme des valeurs de `picks(équipe)` mais en une passe."""
+        dc = self.capital
+        mine = dc[dc["Year"] >= self.save["year"]]
+        if self.on_clock is not None:                             # le pick à l'horloge de votre équipe ne compte pas (vous ne pouvez pas le céder)
+            mine = mine[~((mine["Owner"] == self.save["team"]) & (mine["Year"] == self.save["year"]) & (mine["Pick"] == self.on_clock))]
+        return mine["Value"].astype(float).round().groupby(mine["Owner"]).sum().to_dict()
 
     CLOCK_PREMIUM = 1.25            # le pick à l'horloge vaut davantage : il se joue maintenant, on ne le cède pas au prix d'un pick ordinaire
 
     def pick_values(self, keys):
         dc = self.capital
-        k = self.trading.pick_keys(dc)
-        chosen = dc[k.isin(keys)]
+        if self._capital_keys is None:                             # clés des picks calculées une fois (la concaténation de textes sur tout le capital coûtait cher)
+            self._capital_keys = self.trading.pick_keys(dc)
+        chosen = dc[self._capital_keys.isin(keys)]
         value = float(chosen["Value"].sum())
         if self.on_clock is not None:
             hot = chosen[(chosen["Pick"] == self.on_clock) & (chosen["Year"] == self.save["year"])]
@@ -688,8 +705,8 @@ PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de pi
 
 def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_count=0):
     """Vrai si `team` dépasserait `limit` du capital de picks de la ligue (en valeur) ou le plafond en nombre de picks en recevant `incoming_count` picks pour `incoming_value`."""
-    owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
-    total = sum(owned.values())
+    owned = ctx.owned_pick_values()
+    total = sum(owned.get(t, 0.0) for t in ctx.teams)
     if total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit:
         return True
     counts = {t: len(ctx.picks(t)) for t in ctx.teams}
