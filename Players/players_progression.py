@@ -16,14 +16,14 @@ def _stochastic_round(x):
 
 
 GROWTH_UNTIL = {"physical": 26, "technical": 28, "mental": 34}      # âge avant lequel le joueur progresse encore
-DECLINE_START = {"physical": 27, "technical": 29, "mental": 34}     # âge du premier déclin mesurable (avant : plateau)
+DECLINE_START = {"physical": 26, "technical": 28, "mental": 34}     # âge du premier déclin mesurable (avant : plateau)
 DECLINE_SCALE = {"physical": 1.0, "technical": 0.9, "mental": 0.4}
 FOCUS_GAIN, FOCUS_OTHERS, FOCUS_DECLINE = 1.5, 0.75, 0.6
 AUTO_GAIN, AUTO_OTHERS, AUTO_DECLINE = 1.25, 0.9, 0.8             # focus « auto » : même logique, effet modeste
 BALANCED_GAIN, BALANCED_DECLINE = 1.1, 0.9               # focus d'intersaison : catégorie ciblée / autres catégories / déclin de la catégorie ciblée
 GROWTH_BASE = 0.7                                                   # progression de base réduite : les rookies arrivent plus haut, le drive fait la différence (Players/development.DRIVE_SPEED)
 PHYSICAL_GROWTH = 0.8                                               # les progrès des attributs physiques sont un peu freinés (les vieux étaient surnotés)
-YOUNG_GROWTH_BOOST = {22: 1.5, 23: 1.4, 24: 1.25, 25: 1.1}            # coefficient de progression des jeunes (<= 22 ans : x1,5) : les années 1-3 comptent plus de titulaires, comme en NFL
+YOUNG_GROWTH_BOOST = {22: 1.8, 23: 1.6, 24: 1.4, 25: 1.2}            # coefficient de progression des jeunes (<= 22 ans : x1,5) : les années 1-3 comptent plus de titulaires, comme en NFL
 DRIVE_DECLINE = {"physical": 0.10, "technical": 0.06, "mental": 0.03}   # hygiène de travail : par écart-type de drive, part du déclin moyen en moins (en plus si drive bas) ; le physique réagit le plus
 DRIVE_DECLINE_BOUNDS = (0.75, 1.25)                                  # le facteur reste dans cette fourchette (drive à ±2,5 écarts-types ou plus : plafonné)
 DECLINE_CAP = 4.5                                                   # perte moyenne maximale par an et par attribut
@@ -263,35 +263,58 @@ def main(focus=None):
     print("✅ Update complete!")
 
 
-def player_retirement(player_row, league_avg_grade):
-    age = player_row['age']
-    grade = player_row['grade']
+# Retraite. Âge moyen de la dernière saison NFL par poste (11 130 carrières terminées entre 1980 et 2019) : QB 28,9, OL 28,0, DL 27,6, TE 27,4, LB 27,3,
+# CB/S 27,1, RB 26,7, WR 26,6, K/P 31,0 ; tous postes 27,4. La courbe d'âge ci-dessous est décalée par poste de l'écart à la moyenne (RETIRE_POSITION_AGE),
+# calée aussi sur l'âge des effectifs NFL (~10 % des joueurs ont 30 ans ou plus).
+RETIRE_BASE = {28: 0.04, 29: 0.08, 30: 0.15, 31: 0.27, 32: 0.40, 33: 0.54, 34: 0.68, 35: 0.80}   # probabilité de retraite à cet âge (avant décalage par poste) ; au-delà de 35 : 0,80 + 0,07 / an
+RETIRE_POSITION_AGE = {"QB": 1.5, "OL": 0.6, "DL": 0.2, "TE": 0.0, "LB": -0.1, "CB": -0.3, "S": -0.3, "RB": -0.7, "WR": -0.8, "K": 3.6, "P": 3.6}
+RETIRE_GRADE_SPAN, RETIRE_GRADE_WEIGHT = 15.0, 0.12                # un joueur sous la moyenne de la ligue de 15 points : +12 points de probabilité (au-dessus : -12)
+# Sans équipe : un joueur qui n'est plus signé depuis des saisons abandonne (probabilité par nombre de saisons consécutives sans contrat, doublée passé 30 ans).
+RETIRE_UNSIGNED = {1: 0.10, 2: 0.30, 3: 0.60}                      # au-delà de 3 saisons : 0,60
+RETIRE_UNSIGNED_AGE = 30
+# Blessures accumulées : séquelles par zone, durabilité, historique, usure (Game/signing.injury_risk, 0 à 1). Au-delà de RETIRE_INJURY_FROM la probabilité grimpe.
+RETIRE_INJURY_FROM, RETIRE_INJURY_WEIGHT = 0.35, 0.45
 
-    # ---- Base retirement probability from age ----
-    if age < 30:
-        return False
-    elif age < 35:
-        retire_chance = 0.05 + (age - 30) * 0.10
+
+def retirement_probability(age, position=None, grade=None, league_avg_grade=None, years_unsigned=0, injury_risk=0.0):
+    """Probabilité annuelle de retraite : âge (décalé par poste), niveau, saisons sans équipe, blessures accumulées."""
+    eff = float(age) - RETIRE_POSITION_AGE.get(position, 0.0)
+    def at(a):
+        return RETIRE_BASE[a] if a in RETIRE_BASE else (0.0 if a < 28 else min(1.0, 0.80 + 0.07 * (a - 35)))
+    if eff < 28:
+        base = 0.0
     else:
-        retire_chance = 0.55 + (age - 35) * 0.15
+        lo = int(np.floor(eff))
+        base = at(lo) + (at(lo + 1) - at(lo)) * (eff - lo)
+    adjust = 0.0
+    if grade is not None and league_avg_grade is not None and not pd.isna(grade):
+        adjust = float(np.clip(-(grade - league_avg_grade) / RETIRE_GRADE_SPAN * RETIRE_GRADE_WEIGHT, -RETIRE_GRADE_WEIGHT, RETIRE_GRADE_WEIGHT))
+    p = base + (adjust if base > 0 else 0.0)
+    yu = int(years_unsigned or 0)
+    if yu > 0:
+        idle = RETIRE_UNSIGNED.get(yu, RETIRE_UNSIGNED[max(RETIRE_UNSIGNED)])
+        p = 1.0 - (1.0 - p) * (1.0 - idle * (2.0 if age >= RETIRE_UNSIGNED_AGE else 1.0))
+    inj = float(injury_risk or 0.0)
+    if inj > RETIRE_INJURY_FROM:
+        p = 1.0 - (1.0 - p) * (1.0 - RETIRE_INJURY_WEIGHT * (inj - RETIRE_INJURY_FROM) / (1.0 - RETIRE_INJURY_FROM))
+    return float(np.clip(p, 0.0, 1.0))
 
-    # ---- Adjustment based on deviation from league average ----
-    # deviation = positive si joueur > moyenne, négatif sinon
-    deviation = grade - league_avg_grade
 
-    # Convert deviation to an adjustment factor
-    # Exemple : ±15 points → ±10% d’ajustement
-    # Tu peux facilement changer ce coefficient (ici 0.10)
-    grade_factor = - deviation / 15 * 0.10
+def player_retirement(player_row, league_avg_grade, injury_risk=0.0):
+    return bool(np.random.rand() < retirement_probability(player_row['age'], player_row.get('position'), player_row['grade'], league_avg_grade,
+                                                          player_row.get('years_unsigned', 0), injury_risk))
 
-    # Clamp pour éviter des valeurs extrêmes
-    grade_factor = max(-0.20, min(0.20, grade_factor))
 
-    # Combine âge + qualité
-    adjusted_chance = retire_chance + grade_factor
-    adjusted_chance = max(0, min(1, adjusted_chance))
+def _injury_risks_of(players):
+    """Risque de blessure cumulé de chaque joueur (Series par player_id) ; vide si l'état des joueurs est absent."""
+    try:
+        from Game import signing
+        from Game.core import load_status
+        from FootballEngine import knowledge
+        return signing.injury_risks(players, load_status(), knowledge.load_body())
+    except Exception:
+        return pd.Series(dtype=float)
 
-    return np.random.rand() < adjusted_chance
 
 def retire_players():
     all_players = pd.read_csv("Players/all_players_ratings.csv")
@@ -311,7 +334,8 @@ def retire_players():
     all_players['years_unsigned'] = np.where(signed, 0, all_players['years_unsigned'] + 1)
 
     league_avg_grade = all_players.loc[signed, 'grade'].mean()
-    retired_mask = np.array([player_retirement(p, league_avg_grade) for _, p in all_players.iterrows()], dtype=bool)
+    risks = _injury_risks_of(all_players)
+    retired_mask = np.array([player_retirement(p, league_avg_grade, float(risks.get(p['player_id'], 0.0))) for _, p in all_players.iterrows()], dtype=bool)
     archive_mask = (~retired_mask) & (all_players['years_unsigned'] >= YEARS_UNSIGNED_LIMIT).values
 
     retirees = all_players[retired_mask]

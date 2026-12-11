@@ -156,8 +156,9 @@ class LockerExtras(unittest.TestCase):
 class PositionDecline(unittest.TestCase):
     def test_qb_and_ol_hold_longer_and_rb_wears_out_earlier(self):
         d = lambda pos, age: PP.decline_mean("physical", age, pos)  # noqa: E731
-        self.assertEqual(d("QB", 29), 0.0)
-        self.assertLess(d(None, 29), 0.0)
+        start = PP.DECLINE_START["physical"]
+        self.assertEqual(d("QB", start + 2), 0.0)
+        self.assertLess(d(None, start + 2), 0.0)
         self.assertGreater(d("QB", 33), d(None, 33))
         self.assertGreater(d("OL", 32), d(None, 32))
         self.assertLess(d("RB", 28), d(None, 28))
