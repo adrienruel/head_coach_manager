@@ -651,3 +651,8 @@ if __name__ == "__main__":
         os.chdir(root)
         meta = rebase_after_cycle(os.path.join(root, "Game", "reports", "etat_exporte"), first, n)
         print("Rebase of the base preset:", meta["label"] if meta else "skipped (incomplete export)", flush=True)
+        if meta:                                            # « ready » et les scénarios dépendent de la base : refaits aussitôt (sinon ils restent sur l'ancienne ligue)
+            from Game import make_base
+            make_base.build_ready()
+            make_base.build_scenarios()
+            print("Ready offseason and scenarios rebuilt.", flush=True)
