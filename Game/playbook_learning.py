@@ -464,7 +464,9 @@ def run_minicamp(save):
 
 
 def ai_camps(save):
-    """Début de saison : les équipes IA font leur camp (et la vôtre aussi si vous ne l'avez pas fait, avec la base conseillée)."""
+    """Training camp : les équipes IA font leur camp (et la vôtre aussi si vous ne l'avez pas fait, avec la base conseillée). Une seule fois par saison."""
+    if save.get("ai_camps") == save.get("year"):
+        return
     players, dplayers = offense_players(), defense_players()
     book = Book(pd.concat([players, dplayers], ignore_index=True))
     _change_of_team(book)
@@ -489,6 +491,7 @@ def ai_camps(save):
     _write_base_defense(base_def)
     if save.get("team") and not user_done:
         save["training_camp"] = {"year": save["year"], "plays": base.get(save["team"], []), "done": True, "auto": True}
+    save["ai_camps"] = save.get("year")
 
 
 # ----------------------------------------------------------------------------- semaine et matchs

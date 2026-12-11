@@ -78,7 +78,8 @@ def reached(save, target, start_year=None):
     if target == "minicamp":
         return phase in ("season", "season_done") or (phase == "preseason" and save.get("rookie_minicamp") == save.get("year"))
     if target == "camp":
-        return phase in ("season", "season_done") or (phase == "preseason" and _camp_done(save))
+        from Game import preseason
+        return phase in ("season", "season_done") or (phase == "preseason" and _camp_done(save) and preseason.step(save) >= 1)
     if target == "season":
         return phase in ("season", "season_done")
     if target == "regular":
@@ -116,13 +117,9 @@ def _advance(save, progress, target=None):
         if udfa.is_open(save):
             udfa.finish(save)
         if target in ("minicamp", "camp"):                       # s'arrête au camp : l'équipe fait le sien avec la base conseillée
-            from Game import playbook_learning
-            if target == "minicamp":
-                progress("Rookie minicamp...")
-                playbook_learning.run_minicamp(save)
-            else:
-                progress("Training camp...")
-                playbook_learning.run_camp(save)
+            from Game import preseason
+            progress("Rookie minicamp..." if target == "minicamp" else "Training camp...")
+            preseason.advance(save, silent=True, progress=progress)          # minicamp d'abord, puis (au tour suivant) le camp : mêmes étapes que l'onglet Preseason
             return
         progress("AI GM: roster...")
         season.auto_fix_roster(save)

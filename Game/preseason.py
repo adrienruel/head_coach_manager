@@ -6,7 +6,7 @@ troisième garde. Conséquences de chaque match : les joueurs apprennent le play
 (durées, séquelles), et les rookies qui ont joué sont mieux connus de vos coachs (PLAY_GAIN de connaissance, selon la part d'actions jouées). Les résultats vont dans
 save["preseason"]["games"], jamais dans le classement de la saison.
 
-Le palier de scouting d'un rookie (Game/rookie_reveal.py) monte à chaque étape (EXPOSURE_PER_STEP au camp, GAME_EXPOSURE par match + le temps de jeu). Vous pouvez en plus observer
+Le palier de scouting d'un rookie (Game/rookie_reveal.py) monte à chaque étape (MINICAMP_EXPOSURE au rookie minicamp, EXPOSURE_PER_STEP au training camp, GAME_EXPOSURE par match + le temps de jeu). Vous pouvez en plus observer
 de près des joueurs précis (rookies de votre effectif ou agents libres, ex. les non-draftés) : chaque observation coûte des points du budget de scouting de
 l'étape (même budget que le scouting des prospects, Game/prospect_scouting.py) et ajoute OBSERVE_GAIN de connaissance, définitivement. Un agent libre n'avance
 que par vos observations : s'il n'est pas observé, il garde son palier. Lancer la saison termine les étapes restantes automatiquement.
@@ -17,11 +17,12 @@ from Game import modes, prospect_scouting, prospect_view as pv, rookie_reveal as
 from Game.core import write_save
 
 STEPS = [("camp", "Training camp"), ("g1", "Preseason Game 1"), ("g2", "Preseason Game 2"), ("g3", "Preseason Game 3")]
-EXPOSURE_PER_STEP = 0.8          # connaissance gagnée au camp par tous les rookies sous contrat
+MINICAMP_EXPOSURE = 0.3          # connaissance gagnée au rookie minicamp par tous les rookies sous contrat (leurs coachs les voient travailler)
+EXPOSURE_PER_STEP = 0.8          # connaissance gagnée au training camp par tous les rookies sous contrat
 GAME_EXPOSURE = 0.3              # connaissance gagnée par match de présaison par tous les rookies (en regardant le match)
 PLAY_GAIN = 0.9                  # connaissance en plus (au maximum) pour un rookie qui joue vraiment : racine de sa part d'actions / FULL_SHARE
 FULL_SHARE = 0.4                 # part d'actions de l'équipe à partir de laquelle le gain de temps de jeu est maximal
-TOTAL_EXPOSURE = EXPOSURE_PER_STEP + 3 * GAME_EXPOSURE
+TOTAL_EXPOSURE = MINICAMP_EXPOSURE + EXPOSURE_PER_STEP + 3 * GAME_EXPOSURE
 OBSERVE_GAIN = 1.0               # connaissance ajoutée par une observation
 OBSERVE_COST = prospect_scouting.PLAYER_COST
 POSITION_WEIGHT = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}     # même échelle que l'objectif du propriétaire (Game/season.py)
@@ -41,7 +42,8 @@ def _state(save):
 def base_exposure(save):
     """Connaissance 'de base' acquise pendant la pré-saison (camp, puis chaque match regardé)."""
     n = int(_state(save)["step"])
-    return min(n, 1) * EXPOSURE_PER_STEP + max(0, n - 1) * GAME_EXPOSURE
+    mini = MINICAMP_EXPOSURE if (n >= 1 or save.get("rookie_minicamp") == save.get("year")) else 0.0
+    return mini + min(n, 1) * EXPOSURE_PER_STEP + max(0, n - 1) * GAME_EXPOSURE
 
 
 def step(save):
@@ -88,7 +90,10 @@ def view(save):
         return {"available": False, "reason": "The preseason takes place between the draft and the season."}
     st = _state(save)
     done = int(st["step"])
-    return {"available": True, "steps": [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS)],
+    mini = save.get("rookie_minicamp") == save.get("year")
+    camp_steps = [{"id": "minicamp", "label": "Rookie minicamp", "state": "done" if mini else "current"},
+                  {"id": "camp", "label": "Training camp", "state": "done" if done >= 1 else "current" if mini else "todo"}]
+    return {"available": True, "camps_stage": done < 1, "steps": camp_steps + [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS) if i >= 1],
             "step": done, "finished": done >= len(STEPS), "budget": budget(save), "spent": int(st["spent"]), "cost": OBSERVE_COST, "max_observations": MAX_OBSERVATIONS,
             "can_scout": modes.controls_gm(save), "players": candidates(save), "log": st["log"][-30:],
             "games": [g for g in st["games"] if save.get("team") in (g["home"], g["away"])], "league_games": st["games"][-16:] if st["games"] else [],
@@ -278,7 +283,18 @@ def advance(save, silent=False, progress=None):
     if int(st["step"]) >= len(STEPS):
         raise ValueError("Preseason is over: start the season.")
     before = {c["player_id"]: c["tier"] for c in candidates(save)}
-    upcoming = int(st["step"])                                      # 0 = camp, 1 à 3 = matchs
+    upcoming = int(st["step"])                                      # 0 = camps (minicamp des rookies, puis training camp), 1 à 3 = matchs
+    if upcoming == 0 and save.get("rookie_minicamp") != save.get("year"):          # sous-étape : le minicamp passe avant le camp, sans consommer d'étape
+        from Game import playbook_learning
+        n = playbook_learning.run_minicamp(save)
+        st["spent"] = 0                                             # nouveau budget d'observation à chaque étape visible
+        if not silent:
+            st["log"].append({"step": "Rookie minicamp", "changes": [], "game": None, "injuries": [], "note": f"{n} rookies worked their team's base"})
+        write_save(save)
+        return {"step": "Rookie minicamp", "changes": []}
+    if upcoming == 0:                                               # training camp de toute la ligue (le vôtre : base conseillée si vous ne l'avez pas fait vous-même, fiche « Training camp »)
+        from Game import playbook_learning
+        playbook_learning.ai_camps(save)
     report = None
     if upcoming >= 1 and save.get("team") and play_games(save):
         report = play_round(save, upcoming, progress)

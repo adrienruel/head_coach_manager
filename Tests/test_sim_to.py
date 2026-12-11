@@ -58,17 +58,17 @@ class Camps(unittest.TestCase):
         self.assertFalse(sim_to.reached(S("preseason"), "minicamp"))
         self.assertTrue(sim_to.reached(S("preseason", rookie_minicamp=2030), "minicamp"))
         self.assertFalse(sim_to.reached(S("preseason", rookie_minicamp=2030), "camp"))
-        self.assertTrue(sim_to.reached(S("preseason", training_camp={"year": 2030, "done": True}), "camp"))
+        self.assertFalse(sim_to.reached(S("preseason", training_camp={"year": 2030, "done": True}), "camp"))          # l'étape du camp n'est pas encore passée
+        self.assertTrue(sim_to.reached(S("preseason", training_camp={"year": 2030, "done": True}, preseason={"year": 2030, "step": 1}), "camp"))
         self.assertTrue(sim_to.reached(S("season"), "camp"))
 
     def test_preseason_stops_at_the_camp_instead_of_starting_the_season(self):
-        from Game import playbook_learning, season, udfa
-        with mock.patch.object(udfa, "is_open", return_value=False), mock.patch.object(playbook_learning, "run_camp") as camp, \
-                mock.patch.object(playbook_learning, "run_minicamp") as mini, mock.patch.object(season, "start_season") as start:
+        from Game import preseason, season, udfa
+        with mock.patch.object(udfa, "is_open", return_value=False), mock.patch.object(preseason, "advance") as adv, \
+                mock.patch.object(season, "start_season") as start:
             sim_to._advance(S("preseason"), lambda m: None, "camp")
-            camp.assert_called_once()
             sim_to._advance(S("preseason"), lambda m: None, "minicamp")
-            mini.assert_called_once()
+            self.assertEqual(adv.call_count, 2)
             start.assert_not_called()
 
 

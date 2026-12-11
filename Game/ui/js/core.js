@@ -1,4 +1,4 @@
-const PHASES=[["coach_hiring","Coach(es)"],["resign","Re-signings"],["free_agency","Free agency"],["draft","Draft"],["preseason","Preseason"],["season","Season"],["season_done","Results"]];
+const PHASES=[["coach_hiring","Coach(es)"],["resign","Re-signings"],["free_agency","Free agency"],["draft","Draft"],["camps","Camps"],["preseason","Preseason"],["season","Season"],["season_done","Results"]];
 const POS=["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"];
 let S=null, tab=null, lastPhase=null, cache={}, sortKey={}, jobTimer=null;
 
@@ -132,7 +132,7 @@ function render(){
   $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choose a team to start</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
    `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Season ${S.year}</span></div>
     <span class="chip" title="${modeOf()!=="coach"&&o.user_gm?esc("Play mode. Your GM: negotiation lowers the salaries you pay ("+o.user_gm.negotiation+"), trades reduce the requirements of opposing teams ("+o.user_gm.trading+"). He improves every season."):"Game Mode"}">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
-    <div class="stepper">${PHASES.map(([k,n])=>{const i=PHASES.findIndex(p=>p[0]===ph),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===ph?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
+    <div class="stepper">${PHASES.map(([k,n])=>{const cur=ph==="preseason"&&o.camps_stage?"camps":ph;const i=PHASES.findIndex(p=>p[0]===cur),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===cur?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
     <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (incl. ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row" style="justify-content:space-between"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} players</span></div>
     <div class="capbar"><i style="width:${Math.min(100,Math.max(0,o.committed/o.cap*100))}%"></i></div></div>
     <button class="btn" onclick="simToOpen()" title="Simulate up to a chosen moment (any phase); your AI GM decides in between">⏩ Sim to…</button>
@@ -181,7 +181,7 @@ const posTag=p=>`<span class="pos">${esc(p)}</span>${needDot(p)}`;
 
 /* ---------- bouton « Suivant » : fait avancer l'étape en cours (mêmes actions que les boutons de chaque écran) ---------- */
 function nextSubLabel(ph){
-  return {coach_hiring:"Re-signings",resign:"Free agency",free_agency:"Draft",draft:"Preseason",preseason:"Next preseason stage",
+  return {coach_hiring:"Re-signings",resign:"Free agency",free_agency:"Draft",draft:"Rookie minicamp",preseason:"Next preseason stage",
           season:"…",season_done:"Offseason "+(S.year+1)}[ph]||"";
 }
 /* en saison, la prochaine étape dépend du jour de la semaine */

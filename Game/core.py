@@ -300,6 +300,7 @@ def overview(save):
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),
         "colors": _team_colors(save["team"]),
+        "camps_stage": save["phase"] == "preseason" and not ((save.get("preseason") or {}).get("year") == save.get("year") and int((save.get("preseason") or {}).get("step", 0)) >= 1),
     }
 
 

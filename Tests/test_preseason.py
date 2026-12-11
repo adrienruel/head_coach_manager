@@ -16,11 +16,34 @@ class Preseason(unittest.TestCase):
             p = mock.patch.object(R, name, val); p.start(); self.addCleanup(p.stop)
         p = mock.patch.object(P, "write_save", lambda s: None); p.start(); self.addCleanup(p.stop)
         p = mock.patch.object(R, "write_save", lambda s: None, create=True); p.start(); self.addCleanup(p.stop)
+        from Game import playbook_learning as PLN
+
+        def minicamp(save):                                         # les camps réels lisent l'effectif complet : ici on ne vérifie que l'enchaînement des étapes
+            save["rookie_minicamp"] = save.get("year")
+            return 0
+        self.camps = []
+        for name, val in [("run_minicamp", minicamp), ("ai_camps", lambda save: self.camps.append(save.get("year")))]:
+            p = mock.patch.object(PLN, name, val); p.start(); self.addCleanup(p.stop)
+
+    def test_the_minicamp_comes_first_then_the_camp_then_the_games(self):
+        s = _save()
+        self.assertEqual([x["id"] for x in P.view(s)["steps"]], ["minicamp", "camp", "g1", "g2", "g3"])
+        self.assertTrue(P.view(s)["camps_stage"])
+        self.assertEqual(R.exposure(s), 0.0)
+        self.assertEqual(P.advance(s)["step"], "Rookie minicamp")
+        self.assertAlmostEqual(R.exposure(s), P.MINICAMP_EXPOSURE)        # le minicamp fait déjà monter la connaissance des rookies
+        self.assertEqual(P.step(s), 0)                              # le minicamp est une sous-étape : le camp reste à faire
+        self.assertEqual([x["state"] for x in P.view(s)["steps"]][:2], ["done", "current"])
+        self.assertEqual(P.advance(s)["step"], "Training camp")
+        self.assertAlmostEqual(R.exposure(s), P.MINICAMP_EXPOSURE + P.EXPOSURE_PER_STEP)          # puis le camp
+        self.assertEqual(self.camps, [2026])                        # le camp de la ligue se joue à cette étape
+        self.assertFalse(P.view(s)["camps_stage"])
+        self.assertEqual(P.step(s), 1)
 
     def test_each_step_reveals_more(self):
         s = _save()
         ks = []
-        for _ in P.STEPS:
+        for _ in range(len(P.STEPS) + 1):                           # + la sous-étape du minicamp
             ks.append(R.exposure(s))
             P.advance(s)
         self.assertEqual(ks, sorted(ks))
