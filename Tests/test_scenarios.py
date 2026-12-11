@@ -153,6 +153,37 @@ class NewScenarios(unittest.TestCase):
         finally:
             scenarios._still_on_team = orig
         self.assertEqual(save["scenario"]["done"], "lost")
+    def test_young_qb_is_healthy_and_very_driven(self):
+        import os
+        import tempfile
+        import numpy as np
+        import pandas as pd
+        from Game import core
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                for d in ("Players", "Rosters"):
+                    os.makedirs(d)
+                pd.DataFrame({"player_id": ["Q1", "Q2"], "position": ["QB", "QB"], "grade": [80.0, 60.0], "age": [29, 25], "exp": [7, 3],
+                              "speed": [70.0, 60.0], "durability": [55.0, 70.0], "drive": [40.0, 60.0]}).to_csv("Players/all_players_ratings.csv", index=False)
+                pd.DataFrame({"player_id": ["Q1", "Q2"], "position": ["QB", "QB"], "speed": [75.0, 65.0], "potential_grade": [80.0, 62.0]}).to_csv("Players/all_players_potentials.csv", index=False)
+                pd.DataFrame({"team": [0, 0], "player": ["Q1", "Q2"], "contract": [2, 2]}).to_csv("Rosters/roster_table.csv", index=False)
+                pd.DataFrame({"Team": [0, 0], "Player": ["Q1", "Q2"], "Offer": [30e6, 2e6]}).to_csv("Rosters/contracts.csv", index=False)
+                core.write_status(pd.DataFrame({"player_id": ["Q1", "Q2"], "injured_weeks": [6, 0], "injury_total": [14, 0], "wear": [40.0, 0.0],
+                                                "bd_knees": [12.0, 0.0], "bd_legs": [5.0, 0.0]}))
+                ratings = pd.read_csv("Players/all_players_ratings.csv")
+                wbp = {"QB": pd.Series({"speed": 1.0})}
+                ratings, pid = scenarios._young_qb({"team_index": 0, "year": 2026}, ratings, ["speed"], wbp)
+                self.assertEqual(pid, "Q1")
+                me = ratings[ratings["player_id"] == "Q1"].iloc[0]
+                self.assertEqual((me["age"], me["drive"]), (22, scenarios.YOUNG_QB_DRIVE))
+                self.assertGreaterEqual(me["durability"], scenarios.YOUNG_QB_DURABILITY)
+                st = core.load_status().set_index("player_id").loc["Q1"]
+                self.assertEqual((st["injured_weeks"], st["injury_total"], st["wear"], st["bd_knees"], st["bd_legs"]), (0, 0, 0, 0, 0))
+                self.assertEqual(core.load_status().set_index("player_id").loc["Q2", "injured_weeks"], 0)
+            finally:
+                os.chdir(old)
 
 class PlayoffRace(unittest.TestCase):
     def test_runs_one_season_from_week_8_and_is_won_by_a_playoff_berth(self):

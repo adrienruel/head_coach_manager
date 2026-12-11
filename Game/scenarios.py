@@ -45,6 +45,7 @@ SCENARIOS = {
 CAP_SPACE_GOAL = 0.08
 BAD_CONTRACTS = 10
 YOUNG_QB_NOW, YOUNG_QB_CEILING = 75, 92           # note actuelle et potentiel du jeune QB
+YOUNG_QB_DRIVE, YOUNG_QB_DURABILITY = 92, 90      # état d'esprit (trait caché : x2,2 de progression) et durabilité : un jeune QB sain et très investi
 RUIN_SHIFT, BOOST_SHIFT, AFFECTED = -9, 6, 22        # décalage des attributs et nombre de joueurs touchés (les mieux notés)
 BACKUP_QB_SHIFT = -14
 START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0, "playoff_race": 65.0}
@@ -227,6 +228,16 @@ def _young_qb(save, ratings, attributes, wbp):
     delta = int(round(YOUNG_QB_NOW - float(row["grade"])))
     ratings = shift_players(ratings, {pid}, delta, attributes, compute_grades, wbp)
     ratings.loc[ratings["player_id"] == pid, ["age", "exp"]] = [22, 1]
+    ratings.loc[ratings["player_id"] == pid, "durability"] = max(float(row.get("durability", 0) or 0), YOUNG_QB_DURABILITY)       # pas fragile : aucune blessure en vue
+    if "drive" not in ratings.columns:
+        ratings["drive"] = np.nan
+    ratings.loc[ratings["player_id"] == pid, "drive"] = max(float(row.get("drive", 0) or 0), YOUNG_QB_DRIVE)                      # très bon drive : il progresse vite
+    status = load_status()                                                  # dossier médical vierge : ni blessure en cours, ni séquelles, ni usure
+    mask_s = status["player_id"] == pid
+    if mask_s.any():
+        for col in [c for c in status.columns if c in ("injured_weeks", "injury_total", "wear", "idle_weeks") or c.startswith("bd_")]:
+            status.loc[mask_s, col] = 0
+        write_status(status)
     pot = pd.read_csv("Players/all_players_potentials.csv")
     cols = [a for a in attributes if a in pot.columns]
     mask = (pot["player_id"] == pid).values
@@ -245,7 +256,7 @@ def _young_qb(save, ratings, attributes, wbp):
     return ratings, pid
 
 
-BUILD_VERSION = 4          # à incrémenter quand la construction d'un scénario change : les presets plus anciens sont reconstruits
+BUILD_VERSION = 5          # à incrémenter quand la construction d'un scénario change : les presets plus anciens sont reconstruits
 
 
 def grant_top_pick(save):
