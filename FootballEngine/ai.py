@@ -129,6 +129,7 @@ class Tendencies:
         self.off = defaultdict(lambda: defaultdict(int))     # équipe -> (bucket, type) -> compte
         self.cov = defaultdict(lambda: defaultdict(int))     # équipe en défense -> famille ou couverture -> compte
         self.blitz = defaultdict(lambda: defaultdict(int))   # équipe en défense -> (down, blitz ou non) -> compte
+        self.depth = defaultdict(lambda: defaultdict(int))   # équipe en attaque -> profondeur des passes (short / intermediate / deep) -> compte
 
     def record_off(self, team, bucket, kind):
         self.off[team][(bucket, kind)] += 1
@@ -167,6 +168,14 @@ class Tendencies:
         passes, runs = self.off[team][(bucket, "pass")], self.off[team][(bucket, "run")]
         return (passes / (passes + runs) if passes + runs else 0.5), passes + runs
 
+    def record_depth(self, team, depth):
+        self.depth[team][depth] += 1
+
+    def depth_shares(self, team) -> Tuple[Dict[str, float], int]:
+        counts = self.depth[team]
+        n = sum(counts.values())
+        return ({d: c / n for d, c in counts.items()} if n else {}), n
+
     def man_rate(self, team) -> Tuple[float, int]:
         man, zone = self.cov[team]["man"], self.cov[team]["zone"]
         return (man / (man + zone) if man + zone else 0.4), man + zone
@@ -194,6 +203,7 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07}
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
+DEPTH_ADAPT = 1.2                     # force de l'adaptation des couvertures aux profondeurs de passe observées (exp(DEPTH_ADAPT x confiance x gain en points))
 PASS_LIKELIHOOD = {"10": 3.0, "11": 1.25, "20": 1.3, "12": 0.6, "13": 0.35, "21": 0.45, "22": 0.25}   # P(passe | personnel) relatif à la moyenne
 
 
@@ -459,10 +469,17 @@ class DefenseAI:
             table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         for cid, w in zone.items():
             table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
+        depth_shares, n_seen = tend.depth_shares(opp_name)           # le coordinateur voit où l'attaque lance : il choisit les couvertures qui défendent ces profondeurs
+        if n_seen:
+            conf = n_seen / (n_seen + 12.0) * (0.4 + 0.6 * clip((self.dc.gameplanning - 40.0) / 60.0, 0.0, 1.0))
+            for cid in table:
+                fit = sum(sh * COVERAGES[cid].depth_strength.get(d, 0.0) for d, sh in depth_shares.items())
+                table[cid] *= math.exp(DEPTH_ADAPT * conf * fit)
         cov = _weighted(rng, table)
         press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
         # blitz
-        p_blitz = clip((0.08 + 0.30 * self.dc.blitz / 100 + (0.08 if s.down == 3 else 0.0) + (0.05 if cov in ("man", "cover_1", "two_man") else 0.0))
+        p_blitz = clip((0.08 + 0.30 * self.dc.blitz / 100 + (0.08 if s.down == 3 else 0.0) + (0.05 if cov in ("man", "cover_1", "two_man") else 0.0)
+                        + 0.30 * max(0.0, p_pass - 0.65) / 0.32)             # une passe quasi certaine (attaque qui ne court plus) : on envoie la pression
                        * scheme.get("blitz", 1.0), 0.02, 0.7)
         blitz = "none"
         if rng.random() < p_blitz:

@@ -40,6 +40,7 @@ class GameResult:
 
 
 ENGINES = ("abstract", "2d")
+RUN_PRIOR = 0.42                     # part de courses d'une attaque normale (la défense y croit tant qu'elle n'a rien vu d'autre)
 PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les titulaires aux matchs de présaison 1, 2 et 3 (le reste : seconde puis troisième garde)
 PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
 
@@ -319,6 +320,8 @@ class Game:
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         for viewer in self.tend.values():
             viewer.record_off(off_t.name, s.bucket(), call.kind)
+            if call.kind == "pass" and call.play in PASS_CONCEPTS:
+                viewer.record_depth(off_t.name, PASS_CONCEPTS[call.play].depth)
             viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
         cov, blitz = COVERAGES[dcall.coverage], BLITZES[dcall.blitz]
         before = self.situation()
@@ -568,7 +571,8 @@ class Game:
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.012 * (qb_coach.teaching - 70.0) / 10.0 if qb_coach else 0.0
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
-        doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else ()}     # joueurs adverses désignés pour le double team
+        doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else (),     # joueurs adverses désignés pour le double team
+                   "run_threat": self._run_threat(off_t.name, def_t.name)}
         if self.engine == "2d" and P2D.supports("pass", concept.id):
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
@@ -650,6 +654,14 @@ class Game:
             ev.flags.append("dpi")
             return
         self._next_down(ev, off_t)
+
+    def _run_threat(self, off_name, def_name):
+        """Part de crédit que la défense donne à la course (1 = équipe normale : ~42 % de courses) d'après ce qu'elle a vu de cette attaque (match + scouting) : sans course, la fausse remise ne mord plus."""
+        seen = self.tend[def_name].off[off_name]
+        runs = sum(n for (_, kind), n in seen.items() if kind == "run")
+        total = runs + sum(n for (_, kind), n in seen.items() if kind == "pass")
+        share = (RUN_PRIOR * 8 + runs) / (8 + total)
+        return max(0.1, min(1.25, share / RUN_PRIOR))
 
     def _spatial(self, ev, res):
         """Moteur 2D : trace de l'action et position du ballon en largeur pour l'action suivante."""

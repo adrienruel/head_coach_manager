@@ -2,7 +2,7 @@
 Équilibrage du moteur 2D : statistiques par équipe et par match sur un échantillon de matchs entre équipes de la ligue, comparées à la NFL (fourchettes larges, l'échantillon est
 de 60 matchs) et au moteur abstrait, qui joue les matchs de ligue (les deux doivent raconter le même football).
 
-Les écarts connus sont marqués `expectedFailure` : le test devient « succès inattendu » quand l'écart est corrigé, il faut alors retirer la marque.
+Les écarts connus (aucun pour l'instant) sont marqués `expectedFailure` : le test devient « succès inattendu » quand l'écart est corrigé, il faut alors retirer la marque.
 Les équipes viennent de Rosters/full_roster.csv (comme les autres tests de moteur) ; l'échantillon est fixé (mêmes graines), seul l'effectif change les résultats.
 Durée : environ 30 secondes.
 """
@@ -87,7 +87,6 @@ class EngineBalance(unittest.TestCase):
         self.between("points", 19, 25)              # NFL ~22
 
     # ---- cohérence avec le moteur abstrait
-    @unittest.expectedFailure                       # le moteur abstrait (matchs de ligue) reste à recalibrer comme le 2D : ~19 points et ~1,2 passe de TD par équipe et par match
     def test_both_engines_agree(self):
         tolerances = {"sacks": 0.7, "cmp_pct": 0.05, "ypa": 0.7, "pass_att": 4, "pass_td": 0.5, "points": 4.0, "fga": 0.6}
         off = {k: (self.d2[k], self.abstract[k]) for k, tol in tolerances.items() if abs(self.d2[k] - self.abstract[k]) > tol}

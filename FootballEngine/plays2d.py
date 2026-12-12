@@ -66,7 +66,7 @@ class T2:
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    TACKLE_BIAS, TACKLE_SCALE = 1.4, 16.0
+    TACKLE_BIAS, TACKLE_SCALE = 1.3, 16.0
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -83,7 +83,7 @@ class T2:
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 0.0, 12.0         # calibré : ~2,6-2,9 sacks par équipe et par match (1,8 en donnait ~3,9 ; NFL ~2,4)
+    SACK_BIAS, SACK_SCALE = -0.6, 12.0        # calibré : ~2,5-2,7 sacks par équipe et par match (1,8 en donnait ~3,9 ; NFL ~2,4)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
     # --- lecture et lancer
@@ -101,7 +101,7 @@ class T2:
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.55, 1.3, 14.0
     INT_SHARE = 0.21
     INT_STRAY = 0.11                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
-    INT_DEPTH = {"short": 1.0, "intermediate": 1.15, "deep": 0.75}     # part des ballons disputés interceptés selon la profondeur
+    INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur ~0,8 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.2
@@ -873,7 +873,7 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
 def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_quality: float, dc_quality: float, rng,
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
-            to_go: Optional[float] = None, double_rushers=(), double_receivers=()) -> R.PassResult:
+            to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -997,7 +997,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         aw = d.attr("awareness")
         d.react = max(0.1, T2.BALL_REACT - 0.005 * (aw - 75.0) + (0.12 if job is not None and job.kind == "man" else 0.0))
         if pa and job is not None and job.kind == "rush" and d.group == "DL":
-            d.info["bite"] = T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)
+            d.info["bite"] = (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat       # la défense ne croit à la fausse remise que si la course est une menace
         if job is None or job.kind == "rush":
             continue
         if job.kind == "man":
@@ -1022,7 +1022,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             carrier = off.rbs[0] if off.rbs else None
             pa_pts = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + FORMATIONS[formation]["play_action"]
             tag_run = def_tags and def_tags[0] == "run"
-            d.info["bite"] = max(0.0, min(1.3, 0.55 + 0.05 * pa_pts - 0.012 * (aw - 75.0) + (0.35 if tag_run else 0.0)))
+            d.info["bite"] = max(0.0, min(1.3, 0.55 + 0.05 * pa_pts - 0.012 * (aw - 75.0) + (0.35 if tag_run else 0.0))) * run_threat
     # --- progression
     p_read = R.clip(0.50 + 0.011 * (aware - 70) - R.coach_points(dc_quality) * 0.02 + read_bonus, 0.25, 0.97)
     read_ok = rng.random() < p_read
@@ -1452,7 +1452,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     d_catch = best_d.p.mix(catching=.6, awareness=.4) if best_d is not None else 50.0
     # 1. balle hors de portée du receveur
     if dr > T2.CATCH_R + 0.6 or out_of_field:
-        if best_d is not None and dd < T2.PLAY_R and not out_of_field and rng.random() < T2.INT_STRAY * R.clip((d_catch - 40) / 50, 0.2, 1.2):
+        if best_d is not None and dd < T2.PLAY_R and not out_of_field and rng.random() < T2.INT_STRAY * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40) / 50, 0.2, 1.2):
             return _interception(w, qb, rp, best_d, flags, reads, matchups, air, bx, by, los)
         w.mark("incomplete")
         res = R.PassResult("incomplete", 0, qbp, rp, defender, flags, reads, matchups, air_yards=air)

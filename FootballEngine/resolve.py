@@ -394,7 +394,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
                  formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None,
-                 double_rushers=(), double_receivers=()) -> PassResult:
+                 double_rushers=(), double_receivers=(), run_threat: float = 1.0) -> PassResult:
     qb = off.qb
     depth = concept.depth
     aware = qb["awareness"]
@@ -490,7 +490,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     pa_bonus = 0.0
     if concept.play_action:                                   # la menace de la course fait mordre les linebackers
         carrier = off.rbs[0] if off.rbs else None
-        pa_bonus = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + (FORMATIONS[formation]["play_action"] if formation else 0.0)
+        pa_bonus = (0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + (FORMATIONS[formation]["play_action"] if formation else 0.0)) * run_threat
     pressed_man = press and cov.family == "man"
     # 3. progression des lectures
     reads, chosen, chosen_o = [], None, 0.0
