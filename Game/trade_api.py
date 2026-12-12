@@ -726,7 +726,7 @@ def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_cou
     return mean > 0 and counts.get(team, 0) + incoming_count > PT_COUNT_LIMIT * mean
 
 
-PICK_DRAIN_FROM = 0.055          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
+PICK_DRAIN_FROM = 0.045          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
 PICK_DRAIN_CHANCE = 0.85
 RICH_COUNT, POOR_COUNT = 1.25, 0.8      # au-delà de 1,25 x la moyenne de la ligue en NOMBRE de picks, une équipe est « riche » ; sous 0,8 x, « pauvre » : elle vend ses joueurs contre des picks en priorité
 
@@ -843,8 +843,13 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
             break
         a, b = (str(x) for x in rng.choice(teams, size=2, replace=False))
         rich = _rich_teams(ctx, teams)
-        if rich and rng.random() < PICK_DRAIN_CHANCE:         # une équipe qui accumule les picks achète : elle les dépense
-            b = str(rng.choice(rich))
+        if rich:
+            owned, _ = _pick_stats(ctx)
+            total = sum(owned.values()) or 1.0
+            excess = np.array([max(0.0, owned.get(t, 0.0) / total - PICK_DRAIN_FROM) + 0.002 for t in rich])
+            chance = min(0.97, PICK_DRAIN_CHANCE * 0.6 + 12.0 * float(excess.max()))        # plus le capital est haut, plus l'équipe est poussée à échanger
+        if rich and rng.random() < chance:         # une équipe qui accumule les picks achète : elle les dépense
+            b = str(rng.choice(rich, p=excess / excess.sum()))          # la plus riche est tirée le plus souvent
             poor = [t for t in _poor_teams(ctx, teams) if t != b]
             a = str(rng.choice(poor if poor and rng.random() < 0.6 else [t for t in teams if t != b]))          # les picks vont de préférence vers les équipes qui en manquent
         roster_a = ctx.roster(a)
@@ -879,12 +884,16 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
                 if gain_b < 100:
                     continue
                 limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"]), ctx.trading_skill(b)) * 0.95
-                best = _best_picks(ctx, b, limit)
-                if best is None:
-                    continue
-                keys, labels, total = best
-                accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys), ctx.trading_skill(b))
-                accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
+                accepted_a = accepted_b = False
+                for shrink in (1.0, 0.7, 0.5, 0.35, 0.22):         # le meilleur lot à la limite brute peut être refusé (prime de ses propres picks, fourchette de 1ers tours) : on essaie des lots plus petits
+                    best = _best_picks(ctx, b, limit * shrink)
+                    if best is None:
+                        break
+                    keys, labels, total = best
+                    accepted_b = PT.ai_accepts(ctx.side(b, [pid], [], pick_out_keys=keys), ctx.trading_skill(b))
+                    accepted_a = PT.ai_accepts(ctx.side(a, [], [pid], pick_in_keys=keys), ctx.trading_skill(a))
+                    if accepted_a and accepted_b:
+                        break
                 if not (accepted_a and accepted_b):
                     continue
                 if _would_hoard(ctx, a, total, incoming_count=len(keys)):                 # le vendeur accumule déjà trop de picks : pas de dynasties de capital

@@ -57,23 +57,20 @@ def create_draftboard(team, data):
         grade = grade + bonus
         potential_grade = grade + np.maximum(potential_gain, 0) + _gain_noise(len(grade))      # jamais sous le niveau actuel
 
-        rows = []
-        for k, (_, row) in enumerate(pos_df.iterrows()):
-            g = ponderate_need(grade[k], needs[pos], philo["Need_or_value"])
-            pg = ponderate_need(potential_grade[k], needs[pos], philo["Need_or_value"])
-
-            if philo["Actual_or_potential"] == "News":
-                final_grade = (3 * g + pg) / 4
-            elif philo["Actual_or_potential"] == "Potential":
-                final_grade = (g + pg) / 2
-            else:
-                final_grade = (2 * g + pg) / 3
-
-            if pos in ["K", "P", "LS"]:
-                final_grade = final_grade * 0.78 - 2      # un K / P (même excellent) ne se prend pas avant les tours tardifs
-            rows.append([row["name"], row["position"], g, pg, final_grade, team, row["player_id"]])
-        frames.append(pandas.DataFrame(
-            rows, columns=["Player", "Position", "Grade", "Potential Grade", "Final Grade", "Team", "player_id"]))
+        shift = ponderate_need(0.0, needs[pos], philo["Need_or_value"])                 # le bonus ou malus de besoin est le même pour tous les prospects du poste
+        g = np.asarray(grade, dtype=float) + shift
+        pg = np.asarray(potential_grade, dtype=float) + shift
+        mode = philo["Actual_or_potential"]
+        if mode == "News":
+            final_grade = (3 * g + pg) / 4
+        elif mode == "Potential":
+            final_grade = (g + pg) / 2
+        else:
+            final_grade = (2 * g + pg) / 3
+        if pos in ["K", "P", "LS"]:
+            final_grade = final_grade * 0.78 - 2      # un K / P (même excellent) ne se prend pas avant les tours tardifs
+        frames.append(pandas.DataFrame({"Player": pos_df["name"].values, "Position": pos_df["position"].values, "Grade": g, "Potential Grade": pg,
+                                        "Final Grade": final_grade, "Team": team, "player_id": pos_df["player_id"].values}))
     return pandas.concat(frames, ignore_index=True)
 
 

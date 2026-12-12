@@ -194,7 +194,7 @@ def survivor_floor(draft_capital):
     """
     mean = len(draft_capital) / max(1, draft_capital["Team"].nunique())
     per_year = mean / max(1, draft_capital["Year"].nunique())
-    return max(0.0, PICK_FLOOR_RATIO * mean - per_year)
+    return max(0.0, (PICK_FLOOR - 2) * (mean - per_year) / max(1e-9, mean - per_year))   # 12 survivants sur ~14 : la fenêtre n'a pas d'année en plus avant l'intersaison suivante
 
 
 def survivors(draft_capital, team):

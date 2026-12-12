@@ -173,6 +173,14 @@ def alerts(history):
     check("share_33_plus", float(last["share_33_plus"]), "Share of 33 and over")
     check("pick_share_max", float(last["pick_share_max"]), "Max pick capital")
     check("pick_gini", float(last["pick_gini"]), "Pick capital imbalance (Gini)")
+    for col, label in (("pick_top_team", "richest pick capital"), ("picks_max_team", "most picks"), ("picks_min_team", "fewest picks")):
+        if col in history.columns and len(history) >= 3:
+            recent = list(history[col].tail(5))
+            run = 1
+            while run < len(recent) and recent[-1 - run] == recent[-1]:
+                run += 1
+            if run >= 3:
+                out.append(f"Pick rotation: {recent[-1]} is the team with the {label} for {run} seasons in a row")
     if "picks_min" in history and history["picks_min"].notna().any():
         check("picks_min", float(history["picks_min"].min()), "Fewest picks held by a team over 3 seasons")
     if "points_per_team" in history and history["points_per_team"].notna().any():
