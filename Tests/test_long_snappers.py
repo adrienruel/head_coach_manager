@@ -193,3 +193,31 @@ class AbstractReturnsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InjuredSnapperTests(unittest.TestCase):
+    def test_field_player_replaces_injured_snapper_and_poor_snapping_is_punished(self):
+        import random
+        from FootballEngine import game as G
+        from FootballEngine.roster import Player
+        from Players import st_attributes
+
+        class Team:
+            def __init__(self, players):
+                self.players = {"TE": players}
+
+            def best(self, pos):
+                return None
+
+        def bad_rate(skill):
+            te = [Player("a", "A", "TE", 70.0, {"long_snapping": 10.0, "awareness": 60.0}), Player("b", "B", "TE", 70.0, {"long_snapping": skill, "awareness": 60.0})]
+            g = G.Game.__new__(G.Game)
+            g.rng, g.teams, g.stats = random.Random(5), {"T": Team(te)}, {}
+            return sum(g._snap("T")[1] for _ in range(4000)) / 4000
+
+        self.assertGreater(bad_rate(10.0), 0.08)           # un joueur qui ne sait pas snapper rate presque un snap sur dix
+        self.assertLess(bad_rate(60.0), bad_rate(10.0))    # le meilleur snappeur de champ est choisi, et vaut mieux
+        df = pd.DataFrame({"position": ["OL"] * 600, "long_snapping": 10.0})
+        out = st_attributes.fill_snapping(df.copy(), seed=3)
+        self.assertTrue(0.05 < (out["long_snapping"] >= 35).mean() < 0.3)
+        self.assertTrue((st_attributes.fill_snapping(out.copy(), seed=4)["long_snapping"] == out["long_snapping"]).all())

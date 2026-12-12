@@ -479,12 +479,19 @@ class Game:
     def _snap(self, team: str):
         """
         Long snap d'un punt ou d'un field goal : (écart de qualité du snapper en dizaines de points autour de 75, mauvais snap ?).
-        Un seul LS par équipe fait tous les snaps. S'il est blessé (retiré de la feuille de match), un joueur de rue le remplace : niveau 45, bien pire. Un mauvais snap fait manquer le field goal ou bloquer le punt.
+        Un seul LS par équipe fait tous les snaps. S'il est blessé (absent de la feuille de match), c'est le joueur de champ qui snappe le mieux
+        (attribut long_snapping, souvent bas) qui le remplace : avoir un joueur qui sait un peu snapper a donc de la valeur.
+        La pénalité d'une mauvaise note est forte : sous 75 le taux de mauvais snaps grimpe vite (un OL ou un RB sans snapping rate presque un snap sur dix).
         """
-        ls = self.teams[team].best("LS")
-        skill = ls.mix(long_snapping=.8, awareness=.2) if ls else 45.0
+        t = self.teams[team]
+        ls = t.best("LS")
+        if ls is None:
+            field = [p for lst in t.players.values() for p in lst]
+            ls = max(field, key=lambda p: p["long_snapping"], default=None)
+        skill = ls.mix(long_snapping=.8, awareness=.2) if ls else 10.0
         delta = (skill - 75.0) / 10.0
-        bad = self.rng.random() < R.clip(0.010 - 0.004 * delta, 0.002, 0.06)
+        rate = 0.010 - 0.004 * delta if delta >= 0 else 0.010 + 0.010 * -delta + 0.004 * delta * delta
+        bad = self.rng.random() < R.clip(rate, 0.002, 0.30)
         self._bump(ls, team, long_snaps=1, bad_snaps=int(bad))
         return delta, bad
 
