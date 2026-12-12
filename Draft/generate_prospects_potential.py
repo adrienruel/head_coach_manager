@@ -107,6 +107,9 @@ def boost_class(ratings, att_cat, boost=CLASS_BOOST):
 def main():
     full_ratings = pandas.read_csv("Draft/all_prospects_ratings.csv")
     att_cat = pandas.read_csv("Players/attribute_cat.csv", sep = ";")
+    for att in att_cat.Attribute:                                              # attribut ajouté après la génération de la classe (ex. long_snapping) : neutre
+        if att not in full_ratings.columns:
+            full_ratings[att] = 10.0
     full_ratings = boost_class(boost_physical(full_ratings, att_cat), att_cat)
     full_ratings["grade"] = compute_grades(full_ratings, _weights_by_position(pandas.read_csv("Players/Players_weights.csv", sep=";")))
     full_ratings.to_csv("Draft/all_prospects_ratings.csv", index=False)      # lift_potentials relit ce fichier comme niveau actuel

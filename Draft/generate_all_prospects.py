@@ -128,6 +128,8 @@ def ratings_df():
     ], ignore_index=True)
     final_df = final_df.reset_index(drop=True).fillna(10)
     from Players import st_attributes
+    if "long_snapping" not in final_df.columns:
+        final_df["long_snapping"] = 10.0                      # aucun prospect n'est long snapper (poste jamais drafté)
     final_df = st_attributes.fill(final_df)                # RB / WR / TE : plaquage et force pour les équipes spéciales
     # grade calculé avec les pondérations officielles (Players_weights.csv)
     weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
