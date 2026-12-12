@@ -76,7 +76,8 @@ def auto_fix_roster(save):
     import Rosters.rosters_functions as rf
     rf.create_full_table()
     rf.fill_roster(save["team"])
-    mine_ids = set(pd.read_csv("Rosters/roster_table.csv").query("team == @save['team_index']")["player"])
+    _rt = pd.read_csv("Rosters/roster_table.csv")
+    mine_ids = set(_rt[_rt["team"] == save["team_index"]]["player"])
     flagged = sum(1 for p, f in load_flags().items() if f in roster_flags.FLAGS and p in mine_ids)         # seulement vos joueurs IR / PS
     if roster_issues(save)["size"] > ROSTER_LIMIT:
         rf.roster_cuts(ROSTER_LIMIT + flagged, save["team"])     # les joueurs sur l'IR / à l'entraînement ne comptent pas dans les 53
