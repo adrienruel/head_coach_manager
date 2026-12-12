@@ -27,6 +27,7 @@ import os
 import sys
 
 import numpy as np
+import json
 import pandas as pd
 
 REPORT_DIR = "Game/reports"
@@ -47,6 +48,7 @@ THRESHOLDS = {
     "pick_share_max": (0.04, 0.09), "pick_gini": (0.05, 0.30),
     "picks_min": (14, None),               # nombre de picks de l'équipe la moins dotée sur 3 saisons (NFL : le minimum actuel est 16 ; seuil dur du marché : 14)
     "points_per_team": (17.0, 29.0),
+    "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
     "stat_max_pass_yds": (None, 5700), "stat_max_pass_td": (None, 58), "stat_max_sacks": (None, 24), "stat_max_ints": (None, 14),
@@ -124,8 +126,22 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         "pick_own_share": float((capital["Team"] == capital["Owner"]).mean()) if "Team" in capital.columns and len(capital) else None,
         "picks_min": int(counts.min()), "picks_min_team": str(counts.idxmin()), "picks_max": int(counts.max()), "picks_max_team": str(counts.idxmax()),
         "points_per_team": points_per_team, "top_qb_yards": top_qb_yards,
+        "team_wins": json.dumps({str(t): float(w) for t, w in zip(standings["Team"], wins)}),
         **player_stat_metrics(player_stats),
     }
+
+
+def win_autocorr(history, last=5):
+    """Corrélation des victoires d'une équipe entre deux saisons consécutives, moyenne des `last` dernières paires (None sans historique)."""
+    if "team_wins" not in history:
+        return None
+    seasons = [json.loads(v) for v in history["team_wins"].dropna() if isinstance(v, str)]
+    vals = []
+    for a, b in zip(seasons[:-1], seasons[1:]):
+        teams = sorted(set(a) & set(b))
+        if len(teams) > 3:
+            vals.append(float(np.corrcoef([a[t] for t in teams], [b[t] for t in teams])[0, 1]))
+    return float(np.mean(vals[-last:])) if vals else None
 
 
 def alerts(history):
@@ -148,6 +164,9 @@ def alerts(history):
             out.append(f"{label} too high: {value:.2f} (maximum {hi})")
 
     check("wins_std", float(last["wins_std"]), "Standard deviation of wins")
+    ac = win_autocorr(history)
+    if ac is not None:
+        check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
     check("payroll_ratio", float(last["payroll_ratio"]), "Payroll / Salary Cap")
     check("teams_over_cap", int(last["teams_over_cap"]), "Teams over the cap")
     check("starter_age", float(last["starter_age"]), "Average Starter Age")
