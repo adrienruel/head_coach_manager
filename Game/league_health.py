@@ -425,6 +425,23 @@ def round_shares_real(starts, full):
     return out
 
 
+def strength_metrics(standings, roster):
+    """
+    Force de chaque équipe cette saison (note du QB titulaire, note moyenne des autres titulaires) et ce qu'elle explique des victoires :
+    corrélation victoires / QB, victoires / autres titulaires, et les deux forces JSON par équipe (pour la persistance du talent d'une saison à l'autre).
+    """
+    names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
+    st = _starters(roster)
+    st = st.assign(name=st["team"].map(lambda i: names[int(i)] if 0 <= int(i) < len(names) else None))
+    qb = st[st["position"] == "QB"].groupby("name")["grade"].max()
+    rest = st[st["position"] != "QB"].groupby("name")["grade"].mean()
+    wins = standings.set_index("Team")["Wins"].astype(float)
+    df = pd.DataFrame({"qb": qb, "rest": rest, "wins": wins}).dropna()
+    c = lambda a, b: float(np.corrcoef(df[a], df[b])[0, 1]) if len(df) > 3 and df[a].std() > 0 else None  # noqa: E731
+    return {"corr_wins_qb": c("qb", "wins"), "corr_wins_starters": c("rest", "wins"),
+            "team_strength": json.dumps({t: [round(float(r.qb), 2), round(float(r.rest), 2)] for t, r in df.iterrows()})}
+
+
 def collect(year):
     """Mesure la saison `year` à partir des fichiers du projet (à appeler après les playoffs, avant l'intersaison)."""
     from Game import economy
@@ -443,6 +460,7 @@ def collect(year):
         per_game = pd.read_csv(stats_path)
         qb_yards = float(per_game.groupby("player_id")["pass_yds"].sum().max())
     metrics = season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
+    metrics.update(strength_metrics(standings, rt))
     full = pd.read_csv("Players/all_players_ratings.csv")
     signed = full[full["player_id"].isin(rt["player"])]
     metrics.update(rookie_outcomes(signed))
