@@ -309,6 +309,64 @@ def reset_depth(save, position):
     return {"ok": True}
 
 
+def st_depth(save):
+    """
+    Depth chart des équipes spéciales de votre équipe : six phases de 11 cases (FootballEngine/special_teams.py). Une case fixée à la main garde son joueur ;
+    les autres sont remplies automatiquement. Pour chaque case : le joueur retenu, sa connaissance de la phase et son aptitude, et les candidats classés par aptitude.
+    """
+    from FootballEngine import roster as R
+    from FootballEngine import special_teams as ST
+    team = R.load_team(save["team"])
+    chosen = ST.load_depth().get(save["team"], {})
+    inactive = {p for p, f in load_flags().items() if f in ("IR", "PS")}
+    everyone = [p for lst in team.players.values() for p in lst if p.id not in inactive]
+    out = {}
+    for phase in ST.PHASES:
+        auto = dict(ST.auto_unit(team, phase, chosen.get(phase)))
+        slots = []
+        for name, role in ST.SLOTS[phase]:
+            p = auto.get(name)
+            cands = []
+            if role in ST.ROLE_WEIGHTS:
+                ranked = sorted(everyone, key=lambda q: -ST.fitness(q, phase, role, 99))[:25]
+                cands = [{"player_id": q.id, "name": q.name, "position": q.position, "grade": round(q.grade, 1), "fit": round(ST.fitness(q, phase, role, 99), 1),
+                          "knowledge": round(ST.st_mastery(q, phase))} for q in ranked]
+            slots.append({"slot": name, "role": role, "fixed": name in (chosen.get(phase) or {}), "specialist": role not in ST.ROLE_WEIGHTS,
+                          "player": None if p is None else {"player_id": p.id, "name": p.name, "position": p.position, "grade": round(p.grade, 1),
+                                                           "knowledge": round(ST.st_mastery(p, phase)), "exposure": round(ST.star_cost(p, phase), 1)},
+                          "candidates": cands})
+        out[phase] = {"label": ST.LABELS[phase], "slots": slots, "custom": bool(chosen.get(phase))}
+    return out
+
+
+def set_st_depth(save, phase, slot, player_id):
+    """Fixe le joueur d'une case des équipes spéciales (player_id vide : la case redevient automatique)."""
+    from FootballEngine import special_teams as ST
+    if phase not in ST.PHASES or slot not in dict(ST.SLOTS[phase]):
+        raise ValueError("Unknown special teams slot.")
+    if dict(ST.SLOTS[phase])[slot] not in ST.ROLE_WEIGHTS:
+        raise ValueError("This slot is held by the specialist (kicker, punter, long snapper).")
+    rows = pd.read_csv(ST.DEPTH_PATH, dtype=str) if os.path.exists(ST.DEPTH_PATH) else pd.DataFrame(columns=["team", "phase", "slot", "player_id"])
+    rows = rows[~((rows["team"] == save["team"]) & (rows["phase"] == phase) & (rows["slot"] == slot))]
+    if player_id:
+        rt = pd.read_csv("Rosters/roster_table.csv")
+        if player_id not in set(rt[rt["team"] == save["team_index"]]["player"]):
+            raise ValueError("This player is not on your roster.")
+        rows = rows[~((rows["team"] == save["team"]) & (rows["phase"] == phase) & (rows["player_id"] == player_id))]      # un joueur par case dans la phase
+        rows = pd.concat([rows, pd.DataFrame([{"team": save["team"], "phase": phase, "slot": slot, "player_id": player_id}])], ignore_index=True)
+    rows.to_csv(ST.DEPTH_PATH, index=False)
+    return {"ok": True}
+
+
+def reset_st_depth(save, phase=None):
+    from FootballEngine import special_teams as ST
+    if os.path.exists(ST.DEPTH_PATH):
+        rows = pd.read_csv(ST.DEPTH_PATH, dtype=str)
+        drop = (rows["team"] == save["team"]) & ((rows["phase"] == phase) if phase else True)
+        rows[~drop].to_csv(ST.DEPTH_PATH, index=False)
+    return {"ok": True}
+
+
 def set_roster_flag(save, player_id, flag):
     """Place un joueur sur la liste des blessés (IR), à l'équipe d'entraînement (PS), ou le réactive (flag = None)."""
     rt = pd.read_csv("Rosters/roster_table.csv")

@@ -83,14 +83,21 @@ def fitness(p, phase: str, role: str, rank_in_position: int = 99) -> float:
     return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0)
 
 
+_CACHE: dict = {}
+
+
 def load_depth(path: str = DEPTH_PATH) -> Dict[str, Dict[str, Dict[str, str]]]:
     """{équipe: {phase: {case: player_id}}} choisi par le joueur (fichier absent : tout est automatique)."""
     if not os.path.exists(path):
         return {}
+    stamp = (os.path.abspath(path), os.path.getmtime(path))
+    if _CACHE.get("stamp") == stamp:
+        return _CACHE["value"]
     df = pd.read_csv(path, dtype=str)
     out: Dict[str, Dict[str, Dict[str, str]]] = {}
     for t, ph, slot, pid in zip(df["team"], df["phase"], df["slot"], df["player_id"]):
         out.setdefault(t, {}).setdefault(ph, {})[slot] = pid
+    _CACHE.update(stamp=stamp, value=out)
     return out
 
 

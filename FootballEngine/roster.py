@@ -313,7 +313,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur

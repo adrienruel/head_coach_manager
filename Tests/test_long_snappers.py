@@ -108,5 +108,30 @@ class StarExposureTests(unittest.TestCase):
         self.assertGreater(PS.WEAR_ST_SNAP, 0)
 
 
+class StDepthTests(unittest.TestCase):
+    def test_hand_set_slot_is_kept_and_specialists_are_protected(self):
+        import random
+        from FootballEngine import special_teams as S
+        from FootballEngine.roster import Player
+
+        class Team:
+            name = "T"
+
+            def __init__(self):
+                self.players = {"LB": [Player(f"lb{i}", f"LB{i}", "LB", 70.0 + i, {"tackle": 70.0, "speed": 70.0, "awareness": 70.0}) for i in range(14)],
+                                "K": [Player("k", "K", "K", 80.0, {})], "P": [Player("p", "P", "P", 80.0, {})], "LS": [Player("ls", "LS", "LS", 80.0, {})]}
+
+            def best(self, pos):
+                return (self.players.get(pos) or [None])[0]
+
+        t = Team()
+        unit = dict(S.auto_unit(t, "KO", {"C1": "lb0"}))
+        self.assertEqual(unit["C1"].id, "lb0")                       # le choix du joueur prime sur l'aptitude
+        self.assertEqual(unit["K"].id, "k")
+        self.assertEqual(len({p.id for p in unit.values()}), len(unit))
+        punt = dict(S.auto_unit(t, "PUNT"))
+        self.assertEqual((punt["P"].id, punt["LS"].id), ("p", "ls"))
+
+
 if __name__ == "__main__":
     unittest.main()

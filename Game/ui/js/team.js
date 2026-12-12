@@ -70,8 +70,23 @@ const ROLE_OF_SLOT={LT:"OT",RT:"OT",LG:"G",RG:"G",C:"C",LE:"DE",RE:"DE","DT-G":"
 const SLOT_TIP={OL:"Order matters: runs to the left are blocked by LT and LG, in the center by LG, C and RG, to the right by RG and RT. On protection, each blocker faces the rusher of the same rank.",
   DL:"Order matters: LT and DT-G face the left runs, DT-D and RE face the right ones."};
 async function vDepth(){
-  DEPTH=await api("/api/depth");DEPTH_YOUTH=(await api("/api/depth_pref")).youth;drawDepth();
+  DEPTH=await api("/api/depth");DEPTH_YOUTH=(await api("/api/depth_pref")).youth;ST_DEPTH=await api("/api/st_depth");drawDepth();
 }
+let ST_DEPTH=null;
+const ST_ROLE={kicker:"Kicker",punter:"Punter",snapper:"Long snapper",holder:"Holder",cover:"Coverage",gunner:"Gunner",block:"Blocker",protect:"Protection",rush:"Rush",returner:"Returner"};
+function drawStDepth(){
+  if(!ST_DEPTH)return"";
+  return `<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Special teams</h2>
+    <p class="muted">Eleven players per phase. Any position can play special teams: a receiver who tackles well is worth a linebacker. <b>Knowledge</b> of the phase weighs a lot (a star who does not know the principle is poor here). Stars and starters are exposed: special teams tire and injure (kickoff &gt; punt &gt; field goal). A slot left on <i>Auto</i> is filled by the staff.</p></div>
+    <div class="grid2">${Object.entries(ST_DEPTH).map(([ph,d])=>`<div class="card"><div class="row"><h2 style="margin:0">${d.label}</h2><span class="muted">${d.custom?"partly set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetStDepth('${ph}')">Reset</button>`:""}</div>
+      <table class="scores">${d.slots.map(sl=>`<tr><td title="${ST_ROLE[sl.role]||sl.role}"><b>${sl.slot}</b></td>
+        <td>${sl.specialist?`${sl.player?`<a class="pl" onclick="showPlayer('${sl.player.player_id}')">${esc(sl.player.name)}</a>`:'<span class="bad">missing</span>'}`:
+          `<select onchange="setStSlot('${ph}','${sl.slot}',this.value)"><option value="">Auto${sl.fixed?"":sl.player?" — "+esc(sl.player.name):""}</option>${sl.candidates.map(c=>`<option value="${c.player_id}" ${sl.fixed&&sl.player&&sl.player.player_id===c.player_id?"selected":""}>${esc(c.name)} · ${c.position} · fit ${c.fit} · know ${c.knowledge}</option>`).join("")}</select>`}</td>
+        <td class="num">${sl.player?sl.player.position:""}</td><td class="num" title="Knowledge of the phase">${sl.player&&!sl.specialist?sl.player.knowledge:""}</td>
+        <td class="num" title="Exposure cost (star)">${sl.player&&sl.player.exposure>0?`<span class="bad">⚠${sl.player.exposure}</span>`:""}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
+}
+async function setStSlot(ph,slot,pid){try{await api("/api/st_depth_set",{phase:ph,slot:slot,player_id:pid||null});ST_DEPTH=await api("/api/st_depth");drawDepth()}catch(e){toast(e.message,true)}}
+async function resetStDepth(ph){try{await api("/api/st_depth_reset",{phase:ph});ST_DEPTH=await api("/api/st_depth");drawDepth()}catch(e){toast(e.message,true)}}
 let DEPTH_YOUTH=null;
 async function setDepthYouth(v,auto){try{await api("/api/depth_youth",{youth:auto?null:+v});DEPTH_YOUTH=auto?null:+v;DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}}
 function drawDepth(){
@@ -83,7 +98,7 @@ function drawDepth(){
     <p class="muted">Placement: <b>OL</b> = LT, LG, C, RG, RT (OT = tackle, G = guard, C = center; your best blockers on the left help runs to the left) ; <b>DL</b> Opponent, DT-G, DT-D, RE (DE / DT) ; <b>RB</b> : a running back then a fullback (FB) for two-back formations. A player out of position (in red) loses some attribute points.</p></div>
     <div class="grid2">${Object.entries(DEPTH).map(([pos,d])=>`<div class="card"><div class="row"><h2 style="margin:0">${pos}</h2><span class="muted">${d.starters} starter${d.starters>1?"s":""} · ${d.custom?"set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetDepth('${pos}')">Reset</button>`:""}</div>
       <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td title="${SLOT_TIP[pos]||""}">${(d.slots||[])[i]&&i<d.starters?`<b>${d.slots[i]}</b>`:i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.role?` <span class="chip" style="font-size:11px;${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"color:var(--bad,#c33)":""}" title="${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"Out of role: attribute penalty":"Role"}">${p.role}</span>`:""}${p.injured_weeks>0?` <span class="bad" title="Injured">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} yrs</td>
-        <td><button class="btn" ${i===0?"disabled":""} onclick="moveDepth('${pos}',${i},-1)">↑</button> <button class="btn" ${i===d.players.length-1?"disabled":""} onclick="moveDepth('${pos}',${i},1)">↓</button></td></tr>`).join("")}</table></div>`).join("")}</div>`;
+        <td><button class="btn" ${i===0?"disabled":""} onclick="moveDepth('${pos}',${i},-1)">↑</button> <button class="btn" ${i===d.players.length-1?"disabled":""} onclick="moveDepth('${pos}',${i},1)">↓</button></td></tr>`).join("")}</table></div>`).join("")}</div>${drawStDepth()}`;
 }
 async function moveDepth(pos,i,dir){
   const ids=DEPTH[pos].players.map(p=>p.player_id);[ids[i],ids[i+dir]]=[ids[i+dir],ids[i]];
