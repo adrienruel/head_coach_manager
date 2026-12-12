@@ -141,7 +141,9 @@ def staff_profile(team, save=None):
     table = roster.coach_table().get(team) or {}
     out = {"team": team, "hc": None, "offense": None, "defense": None, "prior": []}
     if table.get("HC"):
-        out["hc"] = {"name": table["HC"].name}
+        out["hc"] = {"name": table["HC"].name, "st_focus": round(table["HC"].st_focus),
+                     "st_style": "Offense and defense first: special teams get little practice time" if table["HC"].st_focus < 35 else
+                                 "Special teams matter to him: lots of practice time" if table["HC"].st_focus > 65 else "Balanced use of practice time"}
     out["history"] = _staff_history(team, table, save)
     oc, dc = table.get("OC"), table.get("DC")
     if oc:

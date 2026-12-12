@@ -134,21 +134,23 @@ class StDepthTests(unittest.TestCase):
 
 
 class StTrainingTests(unittest.TestCase):
-    def test_ai_share_depends_on_staff(self):
+    def test_ai_share_depends_on_philosophy_and_staff(self):
         from unittest import mock
         from Game import training
 
         class C:
-            def __init__(self, pc=0, gp=0, teaching=0):
-                self.play_calling, self.gameplanning, self.teaching = pc, gp, teaching
+            def __init__(self, pc=0, gp=0, teaching=0, st_focus=50):
+                self.play_calling, self.gameplanning, self.teaching, self.st_focus = pc, gp, teaching, st_focus
 
-        def share(oc, dc, st):
-            with mock.patch("FootballEngine.roster.coach_table", return_value={"T": {"OC": oc, "DC": dc, "ST": st}}):
+        def share(hc, oc, dc, st):
+            with mock.patch("FootballEngine.roster.coach_table", return_value={"T": {"HC": hc, "OC": oc, "DC": dc, "ST": st}}):
                 return training.ai_st_share("T")
 
-        self.assertEqual(share(C(90, 90), C(60, 60), C(teaching=60)), 0)         # attaque d'élite, ST négligées
-        self.assertEqual(share(C(60, 60), C(60, 60), C(teaching=80)), 20)        # coordinateur ST dominant
-        self.assertEqual(share(C(70, 70), C(70, 70), C(teaching=70)), 10)
+        even = C(70, 70)
+        self.assertEqual(share(C(st_focus=15), even, even, C(teaching=70)), 0)           # head coach tourné vers l'attaque / la défense
+        self.assertEqual(share(C(st_focus=85), even, even, C(teaching=70)), 20)          # head coach qui aime les équipes spéciales
+        self.assertEqual(share(C(st_focus=50), even, even, C(teaching=70)), 10)
+        self.assertEqual(share(C(st_focus=50), C(95, 95), even, C(teaching=55)), 0)      # des coordinateurs bien meilleurs que le coach ST pèsent aussi
         self.assertEqual(training.ai_st_share("Nowhere"), training.DEFAULT_ST)
 
 
