@@ -613,7 +613,7 @@ class Game:
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
         pp += DEF_FRONTS[dcall.front or "base"].rush
         qb_coach = off_t.position_coaches.get("QB")
-        read_bonus = 0.012 * (qb_coach.teaching - 70.0) / 10.0 if qb_coach else 0.0
+        read_bonus = 0.025 * (qb_coach.teaching - 70.0) / 10.0 - 0.016 if qb_coach else 0.0          # le coach des QB prépare ses lectures (x2 : le QB dépend plus de son encadrement)
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
         doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else (),     # joueurs adverses désignés pour le double team
                    "run_threat": self._run_threat(off_t.name, def_t.name)}

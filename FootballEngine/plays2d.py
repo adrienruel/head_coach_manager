@@ -883,7 +883,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     formation = formation or "shotgun"
     depth = concept.depth
     qbp = off.qb
-    aware = qbp["awareness"]
+    aware = R.read_skill(qbp, concept.id)
     protect = off_tag == "blitz_beater"
     pa = concept.play_action
     boot = concept.id in BOOT_CONCEPTS
@@ -1024,7 +1024,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             tag_run = def_tags and def_tags[0] == "run"
             d.info["bite"] = max(0.0, min(1.3, 0.55 + 0.05 * pa_pts - 0.012 * (aw - 75.0) + (0.35 if tag_run else 0.0))) * run_threat
     # --- progression
-    p_read = R.clip(0.50 + 0.011 * (aware - 70) - R.coach_points(dc_quality) * 0.02 + read_bonus, 0.25, 0.97)
+    p_read = R.read_probability(aware, dc_quality, oc_quality, read_bonus)
     read_ok = rng.random() < p_read
     flags: List[str] = []
     if not read_ok:

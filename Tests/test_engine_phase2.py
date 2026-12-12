@@ -339,5 +339,23 @@ class InjuriesReachTheSeason(unittest.TestCase):
             shutil.rmtree("Games/2098", ignore_errors=True)
 
 
+
+class QbReadingTests(unittest.TestCase):
+    def test_reading_depends_on_playbook_knowledge_and_staff_not_only_awareness(self):
+        from FootballEngine import resolve as R
+        from FootballEngine.roster import Player
+        def qb(aw, m):
+            p = Player("q", "Q", "QB", 80.0, {"awareness": aw})
+            p.mastery = {"x": m}
+            return p
+        sharp_clueless, avg_expert = qb(92.0, 15.0), qb(75.0, 90.0)
+        self.assertGreater(R.read_skill(avg_expert, "x"), R.read_skill(sharp_clueless, "x") - 8)        # la connaissance rattrape une bonne partie de l'écart
+        self.assertGreater(R.read_skill(qb(85.0, 80.0), "x"), R.read_skill(qb(85.0, 20.0), "x"))
+        self.assertGreater(R.read_skill(qb(90.0, 40.0), "x"), R.read_skill(qb(70.0, 40.0), "x"))         # l'awareness compte toujours
+        base = R.read_probability(75.0, 70.0, 70.0, 0.0)
+        self.assertGreater(R.read_probability(75.0, 70.0, 90.0, 0.0), base)                                # un bon coordinateur offensif aide
+        self.assertGreater(R.read_probability(75.0, 70.0, 70.0, 0.03), base)
+
+
 if __name__ == "__main__":
     unittest.main()

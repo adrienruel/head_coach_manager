@@ -5,6 +5,7 @@ tags, coachs, puis un aléatoire. Les constantes d'équilibrage sont dans Tuning
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from FootballEngine import knowledge as KN
 from FootballEngine import rotation
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
@@ -53,6 +54,24 @@ def clip(x, lo, hi):
 
 def coach_points(quality: float) -> float:
     return Tuning.COACH_POINTS * (quality - 70.0) / 10.0
+
+
+READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
+READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
+READ_OC_SLOPE = 0.02              # le coordinateur offensif prépare les lectures (comme le coordinateur défensif les brouille)
+
+
+def read_skill(qb: Player, play: str) -> float:
+    """
+    Qualité de lecture d'un QB sur un jeu : son awareness mêlée à sa maîtrise du jeu (une maîtrise moyenne de la ligue ne change rien).
+    Un QB très lucide qui ne connaît pas le jeu lit moins bien ; un QB moyen qui le connaît parfaitement lit mieux que ses attributs.
+    """
+    return (1.0 - READ_MASTERY_WEIGHT) * qb["awareness"] + READ_MASTERY_WEIGHT * (70.0 + KN.mastery_of(qb, play) - READ_MASTERY_REF)
+
+
+def read_probability(skill: float, dc_quality: float, oc_quality: float, read_bonus: float) -> float:
+    """Chance que le QB lise correctement la défense : sa lecture du jeu, les coordinateurs (offensif qui prépare, défensif qui brouille), le coach des QB."""
+    return clip(0.50 + 0.011 * (skill - 70) - coach_points(dc_quality) * 0.02 + coach_points(oc_quality) * READ_OC_SLOPE + read_bonus, 0.25, 0.97)
 
 
 def star_rusher_plan(edge: float, oc_quality: float, rng) -> Optional[str]:
@@ -400,7 +419,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                  double_rushers=(), double_receivers=(), run_threat: float = 1.0) -> PassResult:
     qb = off.qb
     depth = concept.depth
-    aware = qb["awareness"]
+    aware = read_skill(qb, concept.id)
     protect = off_tag == "blitz_beater"
     # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
     rushers = list(dfn.dl)
@@ -482,7 +501,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             flags.append("scramble")
             return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)
     # 2. lecture de la défense par le QB
-    p_read = clip(0.50 + 0.011 * (aware - 70) - coach_points(dc_quality) * 0.02 + read_bonus, 0.25, 0.97)
+    p_read = read_probability(aware, dc_quality, oc_quality, read_bonus)
     read_ok = rng.random() < p_read
     if not read_ok:
         flags.append("qb_misread")
