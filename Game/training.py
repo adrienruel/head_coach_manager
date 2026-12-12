@@ -47,7 +47,26 @@ def st_share(save, team=None):
     """Part du temps d'entraînement donnée aux équipes spéciales (en %)."""
     if team is None or team == save.get("team"):
         return int(save.get("st_practice", DEFAULT_ST))
-    return DEFAULT_ST
+    return ai_st_share(team)
+
+
+def ai_st_share(team) -> int:
+    """
+    Part du temps d'entraînement qu'une équipe IA donne aux équipes spéciales : une équipe construite autour de son attaque ou de sa défense (coordinateurs bien
+    meilleurs que celui des équipes spéciales) consacre son temps à l'attaque et à la défense et néglige les ST (0 %) ; une équipe dont le coordinateur ST domine
+    les autres le travaille davantage (20 %) ; sinon 10 %.
+    """
+    try:
+        from FootballEngine import roster
+        coaches = roster.coach_table().get(team) or {}
+        oc, dc, st = coaches.get("OC"), coaches.get("DC"), coaches.get("ST")
+        if not (oc and dc and st):
+            return DEFAULT_ST
+        side = max((oc.play_calling + oc.gameplanning) / 2.0, (dc.play_calling + dc.gameplanning) / 2.0)
+        gap = side - float(st.teaching)
+    except Exception:  # noqa: BLE001 - sans staff connu : réglage par défaut
+        return DEFAULT_ST
+    return 0 if gap >= 10.0 else 20 if gap <= -5.0 else DEFAULT_ST
 
 
 def set_st_share(save, value):

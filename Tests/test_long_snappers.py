@@ -133,5 +133,24 @@ class StDepthTests(unittest.TestCase):
         self.assertEqual((punt["P"].id, punt["LS"].id), ("p", "ls"))
 
 
+class StTrainingTests(unittest.TestCase):
+    def test_ai_share_depends_on_staff(self):
+        from unittest import mock
+        from Game import training
+
+        class C:
+            def __init__(self, pc=0, gp=0, teaching=0):
+                self.play_calling, self.gameplanning, self.teaching = pc, gp, teaching
+
+        def share(oc, dc, st):
+            with mock.patch("FootballEngine.roster.coach_table", return_value={"T": {"OC": oc, "DC": dc, "ST": st}}):
+                return training.ai_st_share("T")
+
+        self.assertEqual(share(C(90, 90), C(60, 60), C(teaching=60)), 0)         # attaque d'élite, ST négligées
+        self.assertEqual(share(C(60, 60), C(60, 60), C(teaching=80)), 20)        # coordinateur ST dominant
+        self.assertEqual(share(C(70, 70), C(70, 70), C(teaching=70)), 10)
+        self.assertEqual(training.ai_st_share("Nowhere"), training.DEFAULT_ST)
+
+
 if __name__ == "__main__":
     unittest.main()

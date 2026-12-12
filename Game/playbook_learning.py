@@ -627,6 +627,7 @@ def week_update(save, week, game_ids=()):
     _train(save, players, book, base, calls)
     _train_defense(save, dplayers, book, calls)
     _learn_snaps(book, snaps)
+    _train_special_teams(save, book)
     book.save()
 
 
@@ -639,6 +640,33 @@ def snap_update(save, game_ids=()):
     _calls, snaps = _called(save["year"], game_ids)
     _learn_snaps(book, snaps)
     book.save()
+
+
+ST_WEEK_RATE = 0.05                           # apprentissage hebdomadaire d'une phase d'équipes spéciales (par part d'entraînement ST normale) : les alignements se répètent peu, il faut les travailler
+
+
+def _train_special_teams(save, book):
+    """
+    Équipes spéciales : chaque semaine, les joueurs alignés dans une phase (KO, KR, PR, PUNT, FG, FGB) en apprennent le principe (clé `st:<phase>`).
+    Le rythme dépend du temps d'entraînement donné aux ST (0 % : rien ne s'apprend ; 20 % : le double) et du coordinateur des équipes spéciales.
+    """
+    from FootballEngine import roster
+    from FootballEngine import special_teams as ST
+    coaches = roster.coach_table()
+    for team in {t for t in book._team.values() if t}:
+        share = training.st_share(save, team)
+        if share <= 0:
+            continue
+        st_coach = (coaches.get(team) or {}).get("ST")
+        teach = _teaching_scale(st_coach.teaching) if st_coach else 1.0
+        try:
+            sheet = roster.load_team(team)
+        except KeyError:
+            continue
+        for phase in ST.PHASES:
+            for _, p in ST.unit(sheet, phase):
+                if p.id in book._team and book._team[p.id] == team:
+                    book.learn(p.id, ST.mastery_key(phase), ST_WEEK_RATE * book.factor(p.id) * teach * share / training.DEFAULT_ST)
 
 
 def _learn_snaps(book, snaps):
