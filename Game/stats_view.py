@@ -54,7 +54,7 @@ def player_tables(per_game, n=40, team=None, totals=None):
     for title, (cols, sort, minimum) in CATEGORIES.items():
         d = totals
         if title == "Kickers":
-            d = d[d["position"].isin(["K", "P"])]
+            d = d[d["position"].isin(["K", "P", "LS"])]
         elif title == "Defense":
             d = d[d["position"].isin(["DL", "LB", "CB", "S"])]
         if minimum:

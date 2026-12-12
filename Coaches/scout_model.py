@@ -7,7 +7,7 @@ plus l'erreur d'évaluation des joueurs est faible) : le niveau d'un poste vient
 """
 import numpy as np
 
-POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
+POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
 EVAL_COLUMNS = ["eval_" + p for p in POSITIONS]
 ALL_EVAL = EVAL_COLUMNS + ["eval_potential"]
 SCOUTS_PATH = "Coaches/scouts.csv"

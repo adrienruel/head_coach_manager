@@ -36,7 +36,7 @@ MIN_CAUSE_STRENGTH = 0.4      # sous ce cumul (en unités de dev), aucune cause 
 HIDDEN_COLUMNS = ["drive", "dev_coach_cum", "dev_drive_cum", "dev_luck_cum"]
 
 _DEF_POSITIONS = {"DL", "LB", "CB", "S"}
-_POSITION_GROUP = {"CB": "DB", "S": "DB", "K": "ST", "P": "ST"}
+_POSITION_GROUP = {"CB": "DB", "S": "DB", "K": "ST", "P": "ST", "LS": "ST"}
 
 
 def generate_drive(n):

@@ -1,7 +1,7 @@
 import pandas
 import numpy
 import Teams.generate_rosters_sheet 
-POSITIONS = ["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"]
+POSITIONS = ["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P","LS"]
 
 
 def position_need(pos, position_roster, team_evaluations, minmax):

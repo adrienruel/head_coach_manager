@@ -12,7 +12,7 @@ from Players import roles
 ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "agility", "carrying",
               "stamina", "vision", "catching", "route running", "pass_block_footwork", "pass_block_strenght", "run_block_footwork",
               "run_block_strength", "tackle", "pass_rush_technique", "pass_rush_strength", "strength", "block_shedding",
-              "man_coverage", "zone_coverage", "kick_accuracy", "kick_power"]
+              "man_coverage", "zone_coverage", "kick_accuracy", "kick_power", "long_snapping"]
 OFFENSE_POS = ("QB", "RB", "WR", "TE", "OL")
 DEFENSE_POS = ("DL", "LB", "CB", "S")
 

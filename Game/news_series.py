@@ -425,7 +425,7 @@ def stage_facts(save, ctx, previous=None):
         meas = {pid: predraft_info.measurables(rows[pid]) for pid in field}
 
         def best(key, n, reverse):
-            ids = [p for p in field if rows[p]["position"] not in ("K", "P")]
+            ids = [p for p in field if rows[p]["position"] not in ("K", "P", "LS")]
             ids.sort(key=lambda p: meas[p][key], reverse=reverse)
             return [{"nom": surname_first(rows[p]["name"]), "poste": rows[p]["position"], "resultat": meas[p][key], "rang_consensus": int(ranks[p])} for p in ids[:n]]
         facts["les_plus_rapides_40_yards_secondes"] = best("forty", 5, False)
@@ -441,7 +441,7 @@ def stage_facts(save, ctx, previous=None):
         absent = [pid for pid in ranks.index if ranks[pid] > STAGE_RANKS["combine"][1]]
         if not absent:
             return None
-        meas = {pid: predraft_info.measurables(rows[pid]) for pid in absent if rows[pid]["position"] not in ("K", "P")}
+        meas = {pid: predraft_info.measurables(rows[pid]) for pid in absent if rows[pid]["position"] not in ("K", "P", "LS")}
         ids = sorted(meas, key=lambda p: meas[p]["forty"])[:5]
         facts["meilleurs_chronos_parmi_les_absents_du_combine"] = [{"nom": surname_first(rows[p]["name"]), "poste": rows[p]["position"], "universite": rows[p].get("college"),
                                                                     "temps_40_yards": meas[p]["forty"], "rang_consensus": int(ranks[p])} for p in ids]

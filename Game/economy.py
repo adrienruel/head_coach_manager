@@ -36,11 +36,12 @@ SALARY_CURVE = {
     "S": [20.0, 10.0, 7.0, 3.5, 1.2],
     "K": [6.4, 4.5, 3.4, 2.4, 1.3],
     "P": [4.2, 3.4, 2.6, 1.9, 1.2],
+    "LS": [1.6, 1.3, 1.1, 1.0, 1.0],
 }
 # Les courbes ci-dessus donnent, sur la ligue du jeu, une masse salariale moyenne ~6 % au-dessus du plafond ; ce facteur
 # la ramène à ~98 % du plafond (part du budget par poste proche de la NFL : QB ~12 %, OL ~19 %, DL ~19 %, WR ~13 %).
 CALIBRATION = 0.92
-STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
+STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
 # prix d'un rookie selon son numéro de pick (2025, $M par an)
 ROOKIE_POINTS = [(1, 12.2), (5, 9.7), (10, 7.5), (32, 3.6), (64, 2.2), (100, 1.5), (150, 1.2), (224, 1.0)]

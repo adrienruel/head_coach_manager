@@ -1,0 +1,129 @@
+"""
+Migration : ajoute le poste LS (long snapper) à une base existante. Idempotente (ne fait rien si des LS existent déjà).
+
+- colonne `long_snapping` (10 = sans rapport avec le poste, comme kick_* pour les autres) dans ratings / potentiels / espn ;
+- `PER_TEAM` LS par équipe sous contrat minimum, plus `FREE` LS libres (réserve de remplaçants) ;
+- jamais draftés : ils n'entrent dans aucune classe de prospects.
+Usage : python -m Players.add_long_snappers [dossier_racine]
+"""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+from Players.generate_players import ls_generation
+
+PER_TEAM = 1
+FREE = 16
+BASE = 10.0
+GRADE_LETTERS = [("A+", 89), ("A", 87), ("A-", 85), ("B+", 82), ("B", 79), ("B-", 76), ("C+", 73), ("C", 70), ("C-", 67), ("D+", 64), ("D", 60), ("D-", 55)]
+
+
+def grade_of(row, weights):
+    w = weights[weights["Philosophy"] == row["type"]].iloc[0]
+    cols = [c for c in weights.columns if c not in ("Position", "Philosophy")]
+    num = sum(float(w[c]) * float(row.get(c, BASE)) for c in cols)
+    den = sum(float(w[c]) for c in cols)
+    return num / den
+
+
+def letter(g):
+    for let, lo in GRADE_LETTERS:
+        if g >= lo:
+            return let
+    return "F"
+
+
+def migrate(root=".", seed=2026):
+    p = lambda *a: os.path.join(root, *a)
+    ratings = pd.read_csv(p("Players", "all_players_ratings.csv"))
+    if (ratings["position"] == "LS").any():
+        return 0
+    pot = pd.read_csv(p("Players", "all_players_potentials.csv"))
+    espn = pd.read_csv(p("Players", "all_players_espn.csv"))
+    weights = pd.read_csv(p("Players", "Players_weights.csv"), sep=";")
+    weights = weights[weights["Position"] == "LS"]
+    teams = pd.read_csv(p("Teams", "team_info.csv"))
+    n_teams = len(teams)
+    n = n_teams * PER_TEAM + FREE
+    for df in (ratings, pot, espn):
+        if "long_snapping" not in df.columns:
+            df["long_snapping"] = BASE
+    new = ls_generation.generate(n, seed)
+    for c in ratings.columns:
+        if c not in new.columns:
+            new[c] = np.nan
+    for c in [c for c in ratings.columns if c not in ("name", "type", "position", "player_id") and ratings[c].dtype != object]:
+        if c in new.columns and c not in ("age", "exp", "grade"):
+            new[c] = new[c].fillna(BASE)
+    new["grade"] = [grade_of(r, weights) for _, r in new.iterrows()]
+    last = int(ratings["player_id"].str[3:].astype(int).max())
+    new["player_id"] = [f"PLY{last + 1 + i:06d}" for i in range(n)]
+    new["years_unsigned"] = 0.0
+    new["drive"] = np.clip(np.random.default_rng(seed).normal(65, 12, n), 30, 99).round()
+    for c in ("dev_coach_cum", "dev_drive_cum", "dev_luck_cum"):
+        new[c] = 0.0
+    new["entry_grade"], new["entry_potential_grade"], new["entry_age"] = new["grade"], new["grade"], new["age"]
+    # un long snapper n'a pas de plafond de formation : son potentiel est sa note
+    ratings = pd.concat([ratings, new[[c for c in ratings.columns if c in new.columns]]], ignore_index=True)
+    pn = new.copy()
+    pn["potential_grade"] = pn["grade"]
+    pot = pd.concat([pot, pn[[c for c in pot.columns if c in pn.columns]]], ignore_index=True)
+    en = new.copy()
+    en["espn_grade"] = en["grade"].map(letter)
+    espn = pd.concat([espn, en[[c for c in espn.columns if c in en.columns]]], ignore_index=True)
+    ratings.to_csv(p("Players", "all_players_ratings.csv"), index=False)
+    pot.to_csv(p("Players", "all_players_potentials.csv"), index=False)
+    espn.to_csv(p("Players", "all_players_espn.csv"), index=False)
+
+    cat = p("Players", "attribute_cat.csv")
+    txt = open(cat, encoding="utf-8", newline="").read()
+    if "long_snapping" not in txt:
+        nl = "\r\n" if "\r\n" in txt else "\n"
+        open(cat, "w", encoding="utf-8", newline="").write(txt.rstrip("\r\n") + nl + "long_snapping;technical" + nl)
+
+    _extend_position_tables(root)
+    rt = pd.read_csv(p("Rosters", "roster_table.csv"))
+    ct = pd.read_csv(p("Rosters", "contracts.csv"))
+    ids = new["player_id"].tolist()
+    team_rows = ids[:n_teams * PER_TEAM]
+    salary = int(ct["Offer"].min()) if len(ct) else 1000000
+    add = [{"team": i % n_teams, "player": pid, "contract": 2} for i, pid in enumerate(team_rows)]
+    rt = pd.concat([rt, pd.DataFrame(add)], ignore_index=True)
+    ct = pd.concat([ct, pd.DataFrame([{"Team": a["team"], "Player": a["player"], "Offer": salary} for a in add])], ignore_index=True)
+    rt.to_csv(p("Rosters", "roster_table.csv"), index=False)
+    ct.to_csv(p("Rosters", "contracts.csv"), index=False)
+    return n
+
+
+def _extend_position_tables(root):
+    """Les tables à une colonne par poste reçoivent LS : évaluations des scouts (comme le P), besoins (comblés), philosophie de poste."""
+    for f in ("scouts.csv", "expired.csv", "coaches.csv"):
+        path = os.path.join(root, "Coaches", f)
+        if not os.path.exists(path):
+            continue
+        df = pd.read_csv(path)
+        for pre in ("eval_", "pot_eval_"):
+            if pre + "P" in df.columns and pre + "LS" not in df.columns:
+                df.insert(list(df.columns).index(pre + "P") + 1, pre + "LS", df[pre + "P"])
+        df.to_csv(path, index=False)
+    for f, value in (("team_needs.csv", "Filled"), ("team_players_philosophy.csv", "Balanced")):
+        path = os.path.join(root, "Teams", f)
+        if os.path.exists(path):
+            df = pd.read_csv(path)
+            if "LS" not in df.columns:
+                df["LS"] = value
+                df.to_csv(path, index=False)
+    path = os.path.join(root, "Players", "grade_targets.csv")
+    if os.path.exists(path):
+        df = pd.read_csv(path, header=None if not open(path).readline().lower().startswith("position") else 0)
+        if "LS" not in df.iloc[:, 0].astype(str).tolist():
+            ref = df[df.iloc[:, 0].astype(str) == "K"]
+            if len(ref):
+                df.loc[len(df)] = ["LS", float(ref.iloc[0, 1])]
+                df.to_csv(path, index=False, header=open(path).readline().lower().startswith("position"))
+
+
+if __name__ == "__main__":
+    print(migrate(sys.argv[1] if len(sys.argv) > 1 else "."), "long snappers ajoutés")

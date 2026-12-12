@@ -158,7 +158,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
     wall_x = land_x + rng.uniform(*ST.WALL_DEPTH)
     # chaque bloqueur prend un couvreur (couloir contre couloir) : il recule jusqu'au mur puis l'attaque quand il arrive
     blk = sorted((o for o in w.off[1:] if o.pair is None), key=lambda o: o.y)
-    cov = sorted((d for d in w.dfn if d.pair is None and d.label not in ("K", "P")), key=lambda d: d.y)
+    cov = sorted((d for d in w.dfn if d.pair is None and d.label not in ("K", "P", "LS")), key=lambda d: d.y)
     for o, d in zip(blk, cov):
         o.info["target"] = d
     w.frame()
@@ -170,7 +170,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
             if punt and d.label not in ("G", "P") and w.t < 0.8:     # la ligne protège d'abord le punter
                 d.hold(0.4)
                 continue
-            if d.label in ("K", "P"):
+            if d.label in ("K", "P", "LS"):
                 d.steer(land_x + 25.0, G.MID, factor=0.7)
                 continue
             if d.label == "S":                                      # safety de la couverture : descend moins vite, reste derrière la vague

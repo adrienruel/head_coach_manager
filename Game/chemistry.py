@@ -299,7 +299,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
     deficits = {}
     for pid, r in fi.iterrows():
         share = snaps.get(pid)
-        if share is None or pid not in morale.index or r["position"] in ("K", "P"):
+        if share is None or pid not in morale.index or r["position"] in ("K", "P", "LS"):
             continue
         floor = starters_min.get((r["team_name"], r["position"]))
         entitled = bool(r["starter"]) or (floor is not None and r["grade"] >= floor - 2.0 and r["age"] <= 31)

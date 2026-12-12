@@ -1,7 +1,7 @@
 import pandas
 import random
 
-POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
+POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
 CATEGORIES = ["physical", "technical", "mental"]
 
 

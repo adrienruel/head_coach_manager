@@ -255,7 +255,7 @@ def depth_chart(save):
     depth = depth[depth["team"] == team]
     youth_pref = save.get("depth_youth")                              # votre préférence jeunes / vétérans pour la composition automatique (None : celle du head coach)
     out = {}
-    for pos in [p for p in POSITIONS if p not in ("K", "P")]:          # un seul K et un seul P : pas de composition à gérer
+    for pos in [p for p in POSITIONS if p not in ("K", "P", "LS")]:          # un seul K, P et LS : composition gérée par le depth chart des équipes spéciales
         group = mine[mine["position"] == pos].copy()
         order = depth[depth["position"] == pos].sort_values("rank")["player_id"].tolist()
         custom = bool(order)

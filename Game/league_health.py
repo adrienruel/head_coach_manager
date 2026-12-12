@@ -286,7 +286,7 @@ def experience_shares(players):
     if not {"entry_age", "age"} <= set(players.columns):
         return {k: None for k in NFL_EXP_SHARE}
     line = starter_lines(players)
-    st = players[(players["grade"] >= players["position"].map(line)) & ~players["position"].isin(["K", "P"])].dropna(subset=["entry_age"])
+    st = players[(players["grade"] >= players["position"].map(line)) & ~players["position"].isin(["K", "P", "LS"])].dropna(subset=["entry_age"])
     if len(st) < 50:
         return {k: None for k in NFL_EXP_SHARE}
     exp = st["age"] - st["entry_age"]
@@ -333,7 +333,7 @@ def start_metrics(starts, roster, full, status=None, team_names=None):
     info = full.drop_duplicates("player_id").set_index("player_id")
     cols = [c for c in ("position", "grade", "age", "entry_age") if c in info.columns]
     df = df.join(info[cols], on="player_id")
-    df = df[df["position"].notna() & ~df["position"].isin(["K", "P"])]
+    df = df[df["position"].notna() & ~df["position"].isin(["K", "P", "LS"])]
     out = {k: None for k in keys}
     if len(df) < 200:
         return out
@@ -343,7 +343,7 @@ def start_metrics(starts, roster, full, status=None, team_names=None):
             out.update({"gs_exp0": float((exp <= 0).mean() * 100), "gs_exp1_3": float(exp.between(1, 3).mean() * 100),
                         "gs_exp4_6": float(exp.between(4, 6).mean() * 100), "gs_exp7p": float((exp >= 7).mean() * 100)})
     out["gs_age"], out["gs_grade"] = float(df["age"].mean()), float(df["grade"].mean())
-    nominal = _starters(roster[~roster["position"].isin(["K", "P"])])
+    nominal = _starters(roster[~roster["position"].isin(["K", "P", "LS"])])
     nominal_ids = set(nominal["player_id"])
     out["gs_backup_share"] = float((~df["player_id"].isin(nominal_ids)).mean() * 100)
     games = pd.Series({t: sum(1 for (g, tt) in starts if tt == t) for t in {t for (_, t) in starts}})
@@ -373,7 +373,7 @@ def round_shares(players):
     arrivés par une classe de prospects sans avoir été choisis). Les joueurs de la draft initiale ou plus anciens sont exclus du total.
     """
     line = starter_lines(players)
-    st = players[(players["grade"] >= players["position"].map(line)) & ~players["position"].isin(["K", "P"])]      # le tableau NFL exclut les spécialistes
+    st = players[(players["grade"] >= players["position"].map(line)) & ~players["position"].isin(["K", "P", "LS"])]      # le tableau NFL exclut les spécialistes
     rounds = st["player_id"].map(ROUND_OF)
     entered = st["entry_age"].notna() & ~st["player_id"].isin(INITIAL_CLASS) if "entry_age" in st.columns else rounds.notna()
     udfa = entered & rounds.isna()
@@ -394,7 +394,7 @@ def round_shares_real(starts, full):
     df = pd.DataFrame([(pid,) for ids in starts.values() for pid in ids], columns=["player_id"])
     info = full.drop_duplicates("player_id").set_index("player_id")
     df = df.join(info[[c for c in ("position", "entry_age") if c in info.columns]], on="player_id")
-    df = df[df["position"].notna() & ~df["position"].isin(["K", "P"])]
+    df = df[df["position"].notna() & ~df["position"].isin(["K", "P", "LS"])]
     rounds = df["player_id"].map(ROUND_OF)
     entered = df["entry_age"].notna() & ~df["player_id"].isin(INITIAL_CLASS) if "entry_age" in df.columns else rounds.notna()
     udfa = entered & rounds.isna()
