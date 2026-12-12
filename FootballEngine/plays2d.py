@@ -1017,7 +1017,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["lag"] = max(0.05, min(0.95, lag))
         else:
             zs = d.p.mix(zone_coverage=.55, awareness=.25, speed=.2)
-            d.info["zreact"] = max(0.1, T2.ZONE_REACT - 0.006 * R.COVERAGE_WEIGHT * (zs - 75.0))
+            d.info["zreact"] = max(0.1, T2.ZONE_REACT - 0.006 * (zs - 75.0) - 0.006 * (R.COVERAGE_WEIGHT - 1.0) * (zs - R.COVERAGE_REF))
         if pa and d.group in ("LB",) or (pa and d.group == "S" and d.x < los + 8.5):     # les linebackers mordent à la fausse course
             carrier = off.rbs[0] if off.rbs else None
             pa_pts = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + FORMATIONS[formation]["play_action"]
