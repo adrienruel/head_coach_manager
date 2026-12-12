@@ -20,7 +20,7 @@ def frame(young_grade=79.0, old_grade=80.0):
             row = {att: 72.0 for att in roster.ATTRIBUTES}
             old = pos == "QB" and i == 0
             young = pos == "QB" and i == 1
-            row.update(player_id=f"T-{pos}{i}", name=f"T {pos}{i}", position=pos, grade=(old_grade if old else young_grade if young else 72.0 - i), age=33 if old else 22 if young else 27)
+            row.update(player_id=f"T-{pos}{i}", name=f"T {pos}{i}", position=pos, grade=(old_grade if old else young_grade if young else 72.0 - i), age=33 if old else 24 if young else 27)
             rows.append(row)
     return pd.DataFrame(rows)
 

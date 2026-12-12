@@ -3,6 +3,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
+import numpy as np
 import pandas as pd
 
 from FootballEngine import knowledge
@@ -211,7 +212,10 @@ def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
 PHILOSOPHY_SELECTION = 5.0       # poids de l'écart (note selon la philosophie de l'équipe - note équilibrée) dans le choix des titulaires par le staff
 MORALE_SELECTION = 3.0           # le moral compte dans le choix des titulaires : points de sélection par point d'attribut de moral (cf. knowledge.MORALE_SLOPE)
 YOUTH_SELECTION = 4.0            # préférence jeunes / vétérans du staff : points de sélection (±) à l'extrême ; sert surtout à départager des joueurs proches
-YOUTH_REF_AGE, YOUTH_AGE_SPAN = 27.0, 5.0
+# Courbe d'âge de la préférence « jeunes » (1 = le plus favorisé quand le staff aime les jeunes) : les rookies ne sont pas les plus visés, ce sont les joueurs de 1 à 3 ans d'expérience (23-25 ans) ;
+# au-delà de 28 ans la courbe devient négative (les vétérans cèdent la place) ; à 27 ans elle est nulle.
+YOUTH_CURVE_AGES = (21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 30.0, 33.0)
+YOUTH_CURVE = (0.0, 0.2, 0.7, 1.0, 1.0, 0.7, 0.0, -0.3, -0.8, -1.0)
 PHILOSOPHY_PATH = "Teams/team_players_philosophy.csv"
 WEIGHTS_PATH = "Players/Players_weights.csv"
 
@@ -251,7 +255,7 @@ def team_youth(path=YOUTH_PATH) -> Dict[str, float]:
 
 def youth_bonus(ages, youth: float) -> pd.Series:
     """Points de sélection selon l'âge et la préférence du coach (youth 0 = vétérans, 100 = jeunes) : un coach « jeunes » pousse les moins de 27 ans, un coach « vétérans » les plus âgés."""
-    term = ((YOUTH_REF_AGE - ages.astype(float)) / YOUTH_AGE_SPAN).clip(-1.0, 1.0)
+    term = pd.Series(np.interp(ages.astype(float), YOUTH_CURVE_AGES, YOUTH_CURVE), index=ages.index)
     return YOUTH_SELECTION * (float(youth) - 50.0) / 50.0 * term
 
 
