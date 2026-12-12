@@ -30,7 +30,7 @@ DECLINE_CAP = 4.5                                                   # perte moye
 
 
 # Déclin par poste : (années de décalage du début du déclin, multiplicateur de sa vitesse). Un QB ou un OL tient bien plus longtemps, un RB s'use vite.
-POSITION_DECLINE = {"QB": (3, 0.8), "OL": (2, 0.9), "K": (6, 0.5), "P": (6, 0.5), "RB": (-2, 1.2), "CB": (-1, 1.1), "WR": (-1, 1.0)}
+POSITION_DECLINE = {"QB": (3, 0.8), "OL": (2, 0.9), "K": (6, 0.5), "P": (6, 0.5), "LS": (7, 0.4), "RB": (-2, 1.2), "CB": (-1, 1.1), "WR": (-1, 1.0)}
 
 
 def decline_mean(cat, age, position=None):
@@ -267,7 +267,7 @@ def main(focus=None):
 # CB/S 27,1, RB 26,7, WR 26,6, K/P 31,0 ; tous postes 27,4. La courbe d'âge ci-dessous est décalée par poste de l'écart à la moyenne (RETIRE_POSITION_AGE),
 # calée aussi sur l'âge des effectifs NFL (~10 % des joueurs ont 30 ans ou plus).
 RETIRE_BASE = {28: 0.04, 29: 0.08, 30: 0.15, 31: 0.27, 32: 0.40, 33: 0.54, 34: 0.68, 35: 0.80}   # probabilité de retraite à cet âge (avant décalage par poste) ; au-delà de 35 : 0,80 + 0,07 / an
-RETIRE_POSITION_AGE = {"QB": 1.5, "OL": 0.6, "DL": 0.2, "TE": 0.0, "LB": -0.1, "CB": -0.3, "S": -0.3, "RB": -0.7, "WR": -0.8, "K": 3.6, "P": 3.6}
+RETIRE_POSITION_AGE = {"QB": 1.5, "OL": 0.6, "DL": 0.2, "TE": 0.0, "LB": -0.1, "CB": -0.3, "S": -0.3, "RB": -0.7, "WR": -0.8, "K": 3.6, "P": 3.6, "LS": 4.5}
 RETIRE_GRADE_SPAN, RETIRE_GRADE_WEIGHT = 15.0, 0.12                # un joueur sous la moyenne de la ligue de 15 points : +12 points de probabilité (au-dessus : -12)
 # Sans équipe : un joueur qui n'est plus signé depuis des saisons abandonne (probabilité par nombre de saisons consécutives sans contrat, doublée passé 30 ans).
 RETIRE_UNSIGNED = {1: 0.10, 2: 0.30, 3: 0.60}                      # au-delà de 3 saisons : 0,60

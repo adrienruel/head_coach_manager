@@ -28,8 +28,10 @@ TODO
 
 7. Statistiques et équipes spéciales :
    - remonter les maximums individuels en course et en réception (aujourd'hui très rares au-delà de 1 500 yards) ;
-   - gestion des équipes spéciales : statistiques de special teams (retours de coups d'envoi et de punts, couvertures) ;
-   - ajouter le poste de long snapper (effectif, notes, draft, contrats, effet sur les snaps de FG / punts).
+   - FAIT : équipes spéciales (6 phases x 11 joueurs, connaissance, usure, depth chart, entraînement, philosophie du head coach, stats de retours) et long snapper ;
+   - à vérifier à la main : l'interface (depth chart des équipes spéciales, stats Returns / Special teams, philosophie du coach) n'a pas été testée dans un navigateur ;
+   - retours de touchdown dans le moteur abstrait (aujourd'hui aucun) et calibrage des retours (coup d'envoi ~22 yards, punt ~9) ;
+   - peser le poids des équipes spéciales sur les résultats (combien de victoires une bonne unité apporte).
 
 DETTE / QUALITÉ
 ---------------

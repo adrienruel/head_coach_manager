@@ -17,7 +17,7 @@ from Game.core import OFFSEASON_ROSTER_LIMIT, _commit, teams_info, write_save
 BATCH = 3
 AI_MAX_ROUNDS = 5
 YEARS = 3
-NEW_SNAPPERS = 8                 # nouveaux long snappers libres par an
+NEW_SNAPPERS = 10                # nouveaux long snappers libres par an
 NEED_BONUS = 4.0
 
 

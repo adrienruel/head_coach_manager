@@ -305,8 +305,10 @@ def onside_2d(ret_team, kick_team, kicker, rng, expected: bool = True, ctx: floa
     dist = rng.uniform(*ONSIDE.DIST)
     bx = kick_x - dist
     by = max(6.0, min(G.FIELD_W - 6.0, G.MID + side * rng.uniform(6.0, 16.0) + rng.gauss(0.0, 2.0)))
-    hands = sorted(_pool(ret_team), key=lambda p: -p.mix(catching=.6, awareness=.25, speed=.15))[:11]
-    kickers = _pool(kick_team)[:10]
+    cands = [p for _, p in ST_.unit(ret_team, "KR")] + [p for p in _pool(ret_team)]                 # hands team : les meilleurs receveurs de l'alignement de retour, complétés par le reste
+    hands = sorted(list({id(p): p for p in cands}.values()), key=lambda p: -p.mix(catching=.6, awareness=.25, speed=.15))[:11]
+    kickers = [p for _, p in ST_.unit(kick_team, "KO") if p.position not in ("K", "P", "LS")][:10]
+    kickers += [p for p in _pool(kick_team) if p not in kickers][:max(0, 10 - len(kickers))]
     off_slots, def_slots = [], []
     for i, p in enumerate(hands):
         if expected:                                                  # hands team : 8 devant (à 10-12 yards), 3 derrière

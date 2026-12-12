@@ -134,6 +134,14 @@ def ensure_gms():
     return gm.ensure_gms()
 
 
+def ensure_long_snappers():
+    """Données d'avant le poste de long snapper (parties sauvegardées, presets anciens) : ajoute les LS, leur colonne, et le plaquage des RB / WR / TE. True si modifié."""
+    from Players import add_long_snappers, st_attributes
+    added = add_long_snappers.migrate(".")
+    touched = st_attributes.migrate(".")
+    return bool(added or touched)
+
+
 def ensure_coaches(year=None):
     """Passe les coachs au modèle complet (gameplanning, philosophies, schémas, physios, un scout par équipe). True si modifié."""
     import Coaches.create_coaches as create_coaches
@@ -150,6 +158,7 @@ def _upgrade_template(name, tmpl, progress=lambda m: None):
     changed = ensure_spread(progress)
     changed = ensure_coaches(tmpl.get("year")) or changed
     changed = ensure_gms() or changed
+    changed = ensure_long_snappers() or changed
     if changed:
         presets.snapshot(name, presets.get_meta(name)["label"], tmpl, kind="template")
 
@@ -190,6 +199,7 @@ def preset_load(name):
     ensure_spread()
     ensure_coaches(save.get("year"))
     ensure_gms()
+    ensure_long_snappers()
     write_save(save)
     return {"ok": True, "phase": save.get("phase")}
 
