@@ -24,6 +24,7 @@ from FootballEngine import special_teams as ST_
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
 PENALTY_RATE = 0.064
+KICKOFF_CATCH = 8               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
 
@@ -213,6 +214,7 @@ class Game:
             start = 30 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
         else:
             start = int(R.clip(rng.gauss(27 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
+            self._credit_return("kickoff", receiving, kicking, max(0, start - KICKOFF_CATCH))
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
         ev.players = {"kicker": self._who(kicker)}
         self.offense = kicking
@@ -800,8 +802,11 @@ class Game:
             result = "fair_catch" if ret.fair_catch else "return"
         else:
             roll = max(0, int(self.rng.gauss(6 + 0.5 * self._st_edge(receiving, off_t.name), 5)))
-            net_spot = max(1, 100 - (landing - roll if self.rng.random() > 0.2 else landing))
-            result = "downed"
+            returned = self.rng.random() > 0.2
+            net_spot = max(1, 100 - (landing - roll if returned else landing))
+            result = "return" if returned else "fair_catch"
+            if returned:
+                self._credit_return("punt", receiving, off_t.name, roll)
         ev = self._new_event("punt", 10, result=result, yards=gross)
         ev.players = {"punter": self._who(punter)}
         self._tick(10)
@@ -820,6 +825,19 @@ class Game:
     def _st_edge(self, receiving: str, kicking: str) -> float:
         """Points de contexte d'un retour : coordinateurs des équipes spéciales (teaching) des deux côtés."""
         return self._st_bonus(receiving, 1.5) - self._st_bonus(kicking, 1.5)
+
+    def _credit_return(self, kind: str, receiving: str, kicking: str, yards: int):
+        """Retour tiré au sort (moteur abstrait) : le retourneur de l'alignement KR / PR est crédité des yards, un joueur de la couverture du plaquage."""
+        phase, cover_phase = ("KR", "KO") if kind == "kickoff" else ("PR", "PUNT")
+        tag = "kr" if kind == "kickoff" else "pr"
+        returners = [p for n, p in ST_.unit(self.teams[receiving], phase) if n.startswith("R")]
+        if returners:
+            self._bump(returners[0], receiving, **{f"{tag}_att": 1, f"{tag}_yds": int(yards)})
+        cover = [p for n, p in ST_.unit(self.teams[kicking], cover_phase) if p.position not in ("K", "P", "LS")]
+        if cover:
+            weights = [max(1.0, p.mix(tackle=.6, speed=.4)) ** 3 for p in cover]       # les meilleurs plaqueurs et les plus rapides arrivent les premiers
+            tackler = self.rng.choices(cover, weights)[0]
+            self._bump(tackler, kicking, tackles=1, st_tackles=1)
 
     def _return_event(self, ev, ret, receiving: str, kicking: str):
         """Retour 2D : retourneur, plaqueur, yards de retour, touchdown éventuel, trace (vue du côté de l'équipe qui reçoit)."""

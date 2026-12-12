@@ -172,5 +172,24 @@ class StGameTests(unittest.TestCase):
         self.assertGreater(tot["st_tackles"], 5)
 
 
+class AbstractReturnsTests(unittest.TestCase):
+    def test_abstract_engine_credits_returns_and_special_teams_tackles(self):
+        import pandas as pd
+        from FootballEngine import roster
+        from FootballEngine.game import simulate_game
+        names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
+        tot = {"kr_att": 0, "kr_yds": 0, "pr_att": 0, "pr_yds": 0, "st_tackles": 0}
+        for i in range(8):
+            r = simulate_game(roster.load_team(names[2]), roster.load_team(names[3]), seed=i)          # moteur abstrait (celui de la ligue)
+            for v in r.stats.values():
+                for k in tot:
+                    tot[k] += v[k]
+        self.assertGreater(tot["kr_att"], 5)
+        self.assertGreater(tot["pr_att"], 5)
+        self.assertTrue(10 < tot["kr_yds"] / tot["kr_att"] < 30)         # retour moyen de coup d'envoi plausible
+        self.assertTrue(0 < tot["pr_yds"] / tot["pr_att"] < 14)
+        self.assertGreater(tot["st_tackles"], 10)
+
+
 if __name__ == "__main__":
     unittest.main()
