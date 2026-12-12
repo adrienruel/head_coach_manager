@@ -221,3 +221,49 @@ class InjuredSnapperTests(unittest.TestCase):
         out = st_attributes.fill_snapping(df.copy(), seed=3)
         self.assertTrue(0.05 < (out["long_snapping"] >= 35).mean() < 0.3)
         self.assertTrue((st_attributes.fill_snapping(out.copy(), seed=4)["long_snapping"] == out["long_snapping"]).all())
+
+
+class CoachPlanTests(unittest.TestCase):
+    def _team(self, with_ls=True):
+        from FootballEngine.roster import Player
+        class T:
+            name = "T"
+            def __init__(s):
+                s.players = {}
+                s.k = 0
+                def mk(pos, n, **a):
+                    base = {"tackle": 50.0, "speed": 60.0, "strength": 50.0, "awareness": 60.0, "run_block_strength": 50.0, "pass_block_footwork": 50.0,
+                            "agility": 60.0, "catching": 50.0, "vision": 50.0, "carrying": 50.0, "man_coverage": 40.0, "block_shedding": 40.0, "pass_rush_strength": 40.0, "long_snapping": 10.0}
+                    base.update(a)
+                    s.players[pos] = [Player(f"{pos}{i}", f"{pos}{i}", pos, 60.0 - i, dict(base)) for i in range(n)]
+                for pos, n in (("WR", 5), ("RB", 4), ("TE", 3), ("OL", 8), ("DL", 7), ("LB", 6), ("CB", 5), ("S", 4)):
+                    mk(pos, n)
+                mk("K", 1); mk("P", 1)
+                if with_ls:
+                    mk("LS", 1, long_snapping=80.0)
+                s.players["TE"][2].a["long_snapping"] = 55.0
+            def best(s, pos):
+                lst = s.players.get(pos, [])
+                return lst[0] if lst else None
+        return T()
+
+    def test_plan_fills_every_phase_with_distinct_players_and_spreads_the_load(self):
+        from FootballEngine import special_teams as S
+        t = self._team()
+        plan = S.plan(t, {})
+        for ph, u in plan.items():
+            self.assertEqual(len({p.id for _, p in u}), len(u))
+            self.assertEqual(len(u), len(S.SLOTS[ph]))
+        self.assertIs(S.plan(t, {}), plan)                                  # mémorisé pour le match
+        counts = {}
+        for ph, u in plan.items():
+            for _, p in u:
+                if p.position not in S.SPECIALIST:
+                    counts[p.id] = counts.get(p.id, 0) + 1
+        self.assertLessEqual(max(counts.values()), 5)
+
+    def test_injured_snapper_is_replaced_in_the_unit_by_the_best_field_snapper(self):
+        from FootballEngine import special_teams as S
+        t = self._team(with_ls=False)
+        names = dict(S.plan(t, {})["PUNT"])
+        self.assertEqual(names["LS"].id, "TE2")

@@ -110,15 +110,34 @@ def _everyone(team):
     return ranked
 
 
-def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None) -> List[tuple]:
-    """Les 11 joueurs de la phase : [(case, joueur)]. `chosen` : cases fixées par le joueur ({case: player_id}) ; le reste est rempli au mieux."""
+BUSY_COST = 3.0                                   # points de note par phase déjà jouée : le coach répartit la charge au lieu d'user les mêmes joueurs sur les six phases
+PLAN_ORDER = ("KO", "PUNT", "KR", "PR", "FG", "FGB")        # les phases où l'on a le plus de monde à placer d'abord : elles prennent leurs meilleurs avant d'être déshabillées
+
+
+def _snapper(team, pool):
+    """Le LS ; sans lui (blessé), le joueur de champ qui snappe le mieux (le même que celui de Game._snap)."""
+    ls = team.best("LS")
+    if ls is not None:
+        return ls
+    field = [p for p, _ in pool if p.position not in SPECIALIST]
+    return max(field, key=lambda p: p["long_snapping"], default=None)
+
+
+def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None, busy: Optional[Dict[str, int]] = None) -> List[tuple]:
+    """
+    Les 11 joueurs de la phase : [(case, joueur)]. `chosen` : cases fixées par le joueur ({case: player_id}). Le reste est le travail du coach : affectation optimale
+    (toutes les cases à la fois, pas case par case) de l'effectif disponible, `busy` ({player_id: phases déjà jouées}) pénalisant ceux qu'il a déjà beaucoup utilisés.
+    """
     chosen = chosen or {}
+    busy = busy or {}
     pool = _everyone(team)
     by_id = {p.id: p for p, _ in pool}
     used, out = set(), []
     for name, role in SLOTS[phase]:                                       # 1. spécialistes et choix du joueur
         p = by_id.get(chosen.get(name)) if chosen.get(name) else None
-        if p is None and name in SPECIALIST:
+        if p is None and name == "LS":
+            p = _snapper(team, pool)
+        elif p is None and name in SPECIALIST:
             p = team.best(SPECIALIST[name])
         if name == "H" and p is None:
             p = team.best("P")
@@ -127,22 +146,40 @@ def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None) -> List
             out.append((name, p))
         else:
             out.append((name, None))
-    for i, (name, p) in enumerate(out):                                   # 2. le reste, les rôles les plus exigeants d'abord
-        if p is not None:
-            continue
-        role = dict(SLOTS[phase])[name]
-        if role not in ROLE_WEIGHTS:                                      # kicker, punter, snapper, holder : spécialistes, personne d'autre ne les remplace
-            continue
-        cands = [(fitness(q, phase, role, rank), q) for q, rank in pool if q.id not in used and q.position not in SPECIALIST]
-        if not cands:
-            continue
-        best = max(cands, key=lambda c: c[0])[1]
-        used.add(best.id)
-        out[i] = (name, best)
+    open_slots = [i for i, (name, p) in enumerate(out) if p is None and dict(SLOTS[phase])[name] in ROLE_WEIGHTS]    # kicker, punter, snapper, holder : spécialistes
+    cands = [(q, rank) for q, rank in pool if q.id not in used and q.position not in SPECIALIST]
+    if open_slots and cands:
+        import numpy as np
+        from scipy.optimize import linear_sum_assignment
+        roles = [dict(SLOTS[phase])[out[i][0]] for i in open_slots]
+        cost = np.array([[-(fitness(q, phase, role, rank) - BUSY_COST * busy.get(q.id, 0)) for q, rank in cands] for role in roles])
+        for r, c in zip(*linear_sum_assignment(cost)):
+            out[open_slots[r]] = (out[open_slots[r]][0], cands[c][0])
     return [(n, p) for n, p in out if p is not None]
 
 
-def unit(team, phase: str, depth: Optional[Dict] = None) -> List[tuple]:
-    """Alignement de la phase pour une équipe, avec le depth chart des équipes spéciales du joueur s'il existe."""
+def plan(team, depth: Optional[Dict] = None) -> Dict[str, List[tuple]]:
+    """Les six alignements de l'équipe, construits ensemble : un même joueur qui sert déjà sur plusieurs phases coûte de plus en plus cher. Mémorisé pour le match."""
     depth = load_depth() if depth is None else depth
-    return auto_unit(team, phase, (depth.get(team.name) or {}).get(phase))
+    mine = depth.get(team.name) or {}
+    key = (tuple(sorted(p.id for p, _ in _everyone(team))), tuple(sorted((ph, tuple(sorted(c.items()))) for ph, c in mine.items())))
+    cached = getattr(team, "_st_plan", None)
+    if cached and cached[0] == key:
+        return cached[1]
+    busy: Dict[str, int] = {}
+    result = {}
+    for phase in PLAN_ORDER:
+        result[phase] = auto_unit(team, phase, mine.get(phase), busy)
+        for _, p in result[phase]:
+            if p.position not in SPECIALIST:
+                busy[p.id] = busy.get(p.id, 0) + 1
+    try:
+        team._st_plan = (key, result)
+    except AttributeError:
+        pass
+    return result
+
+
+def unit(team, phase: str, depth: Optional[Dict] = None) -> List[tuple]:
+    """Alignement de la phase pour une équipe (plan du coach, depth chart des équipes spéciales du joueur compris)."""
+    return plan(team, depth)[phase]
