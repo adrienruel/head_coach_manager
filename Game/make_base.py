@@ -215,7 +215,7 @@ def build_ready(progress=print):
         dest = os.path.join(root, "Game", "presets", presets.READY)
         if os.path.isdir(dest):
             shutil.rmtree(dest, ignore_errors=True)
-        shutil.copytree(ready, dest)
+        shutil.copytree(ready, dest, dirs_exist_ok=True)          # rmtree peut échouer à moitié sous OneDrive
     finally:
         os.chdir(root)
         shutil.rmtree(tmp, ignore_errors=True)
@@ -254,7 +254,7 @@ def build_scenarios(ids=None, progress=print):
                 dest = os.path.join(root, "Game", "presets", sc.stage_preset(week))
                 if os.path.isdir(dest):
                     shutil.rmtree(dest, ignore_errors=True)
-                shutil.copytree(os.path.join(tmp, "Game", "presets", sc.stage_preset(week)), dest)
+                shutil.copytree(os.path.join(tmp, "Game", "presets", sc.stage_preset(week)), dest, dirs_exist_ok=True)
         os.chdir(root)
         sc.save_eligible({k: v for k, v in all_eligible.items() if k in wanted})
         for k in wanted:

@@ -22,6 +22,14 @@ class LongSnapperTests(unittest.TestCase):
         try:
             for d in ("Players", "Rosters", "Teams", "Coaches"):
                 shutil.copytree(d, os.path.join(root, d), ignore=shutil.ignore_patterns("__pycache__", "*.xlsx"))
+            r = pd.read_csv(os.path.join(root, "Players", "all_players_ratings.csv"))              # la base du jeu est déjà migrée : repartir sans LS
+            for f in ("all_players_ratings", "all_players_potentials", "all_players_espn"):
+                path = os.path.join(root, "Players", f + ".csv")
+                d = pd.read_csv(path)
+                d[d["position"] != "LS"].to_csv(path, index=False)
+            rt_path = os.path.join(root, "Rosters", "roster_table.csv")
+            rt0 = pd.read_csv(rt_path)
+            rt0[~rt0["player"].isin(r[r["position"] == "LS"]["player_id"])].to_csv(rt_path, index=False)
             added = add_long_snappers.migrate(root)
             self.assertGreater(added, 0)
             ratings = pd.read_csv(os.path.join(root, "Players", "all_players_ratings.csv"))
