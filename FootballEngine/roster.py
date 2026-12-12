@@ -312,6 +312,27 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
     return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
 
 
+class _LazyTeams(dict):
+    """{équipe: TeamSheet} dont les effectifs ne sont construits qu'à la première lecture (les clés, elles, sont connues d'emblée : sorted() et len() fonctionnent)."""
+
+    def __init__(self, groups, make):
+        super().__init__({t: None for t in groups})
+        self._make = make
+
+    def __getitem__(self, t):
+        v = super().__getitem__(t)
+        if v is None:
+            v = self._make(t)
+            super().__setitem__(t, v)
+        return v
+
+    def values(self):
+        return [self[t] for t in self]
+
+    def items(self):
+        return [(t, self[t]) for t in self]
+
+
 _LEAGUE = {"key": None, "teams": {}}
 ST_READY_PATH = "Teams/st_readiness.csv"         # écrit par Game/training.py (préparation des équipes spéciales)
 
@@ -333,17 +354,21 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         base_def = load_base_defense()
         philo = philosophy_weights()
         youth = team_youth()
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t), youth.get(t))
-                            for t, g in frame.groupby(team_col)}
-        if os.path.exists(ST_READY_PATH):
-            st = pd.read_csv(ST_READY_PATH)
-            for t, v in zip(st["Team"], st["readiness"]):
-                if t in _LEAGUE["teams"]:
-                    _LEAGUE["teams"][t].st_ready = float(v)
-        for t, (chem, lead) in knowledge.load_team_chemistry().items():
-            if t in _LEAGUE["teams"]:
-                _LEAGUE["teams"][t].chem_pts = max(-1.0, min(1.0, (chem - knowledge.CHEM_NEUTRAL) * knowledge.CHEM_SLOPE))
-                _LEAGUE["teams"][t].lead = lead
+        st_ready = dict(zip(*(lambda st: (st["Team"], st["readiness"]))(pd.read_csv(ST_READY_PATH)))) if os.path.exists(ST_READY_PATH) else {}
+        chem_all = knowledge.load_team_chemistry()
+        groups = dict(tuple(frame.groupby(team_col)))
+
+        def make(t):
+            sheet = build_team(t, groups[t], depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t), youth.get(t))
+            if t in st_ready:
+                sheet.st_ready = float(st_ready[t])
+            if t in chem_all:
+                chem, lead = chem_all[t]
+                sheet.chem_pts = max(-1.0, min(1.0, (chem - knowledge.CHEM_NEUTRAL) * knowledge.CHEM_SLOPE))
+                sheet.lead = lead
+            return sheet
+
+        _LEAGUE["teams"] = _LazyTeams(groups, make)             # une équipe n'est construite que quand on la demande (un match n'en utilise que deux sur 32)
         _LEAGUE["key"] = key
     return _LEAGUE["teams"][name]
 
