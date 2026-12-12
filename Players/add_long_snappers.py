@@ -38,11 +38,17 @@ def letter(g):
 def migrate(root=".", seed=2026):
     p = lambda *a: os.path.join(root, *a)
     ratings = pd.read_csv(p("Players", "all_players_ratings.csv"))
+    _ensure_minimum(root)
     if (ratings["position"] == "LS").any():
         return 0
     pot = pd.read_csv(p("Players", "all_players_potentials.csv"))
     espn = pd.read_csv(p("Players", "all_players_espn.csv"))
-    weights = pd.read_csv(p("Players", "Players_weights.csv"), sep=";")
+    weights_path = p("Players", "Players_weights.csv")
+    weights = pd.read_csv(weights_path, sep=";")
+    if "LS" not in set(weights["Position"]):                 # preset ancien : les poids du jeu (avec les LS) remplacent le fichier
+        repo = pd.read_csv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Players", "Players_weights.csv"), sep=";")
+        repo.to_csv(weights_path, sep=";", index=False)
+        weights = repo
     weights = weights[weights["Position"] == "LS"]
     teams = pd.read_csv(p("Teams", "team_info.csv"))
     n_teams = len(teams)
@@ -95,6 +101,15 @@ def migrate(root=".", seed=2026):
     rt.to_csv(p("Rosters", "roster_table.csv"), index=False)
     ct.to_csv(p("Rosters", "contracts.csv"), index=False)
     return n
+
+
+def _ensure_minimum(root):
+    """Le roster minimum doit connaître le poste LS (les presets anciens n'ont pas la ligne)."""
+    path = os.path.join(root, "Rosters", "roster_minimum.csv")
+    df = pd.read_csv(path, sep=";")
+    if "LS" not in set(df["position"]):
+        df.loc[len(df)] = ["LS", 1, 2, 1, 1]
+        df.to_csv(path, sep=";", index=False)
 
 
 def _extend_position_tables(root):
