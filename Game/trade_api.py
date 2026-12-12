@@ -731,18 +731,35 @@ PICK_DRAIN_CHANCE = 0.85
 RICH_COUNT, POOR_COUNT = 1.25, 0.8      # au-delà de 1,25 x la moyenne de la ligue en NOMBRE de picks, une équipe est « riche » ; sous 0,8 x, « pauvre » : elle vend ses joueurs contre des picks en priorité
 
 
+def _pick_stats(ctx):
+    """({équipe: valeur des picks}, {équipe: nombre de picks}) : calculé une fois par contexte (le capital ne change pas pendant sa vie ; chaque échange en crée un nouveau)."""
+    cached = getattr(ctx, "_pick_stats_cache", None)
+    if cached is None:
+        if hasattr(ctx, "capital"):
+            dc = ctx.capital
+            counts = dc[dc["Year"] >= ctx.save["year"]].groupby("Owner").size().to_dict()
+            owned = ctx.owned_pick_values()
+            counts = {t: int(counts.get(t, 0)) for t in ctx.teams}
+            owned = {t: float(owned.get(t, 0.0)) for t in ctx.teams}
+        else:                                                   # contexte simplifié (tests) : on passe par les listes de picks
+            lists = {t: ctx.picks(t) for t in ctx.teams}
+            owned = {t: sum(p["value"] for p in lst) for t, lst in lists.items()}
+            counts = {t: len(lst) for t, lst in lists.items()}
+        cached = ctx._pick_stats_cache = (owned, counts)
+    return cached
+
+
 def _rich_teams(ctx, candidates, threshold=PICK_DRAIN_FROM):
-    """Équipes parmi `candidates` dont la part du capital de picks de la ligue dépasse `threshold`."""
-    owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
+    """Équipes parmi `candidates` dont la part du capital de picks de la ligue dépasse `threshold`, ou qui détiennent bien plus de picks que la moyenne."""
+    owned, counts = _pick_stats(ctx)
     total = sum(owned.values())
-    counts = {t: len(ctx.picks(t)) for t in ctx.teams}
     mean = sum(counts.values()) / max(1, len(counts))
     return [t for t in candidates if (total > 0 and owned.get(t, 0.0) / total > threshold) or (mean > 0 and counts.get(t, 0) > RICH_COUNT * mean)]
 
 
 def _poor_teams(ctx, candidates):
     """Équipes parmi `candidates` qui détiennent nettement moins de picks que la moyenne de la ligue."""
-    counts = {t: len(ctx.picks(t)) for t in ctx.teams}
+    _, counts = _pick_stats(ctx)
     mean = sum(counts.values()) / max(1, len(counts))
     return [t for t in candidates if mean > 0 and counts.get(t, 0) < POOR_COUNT * mean]
 

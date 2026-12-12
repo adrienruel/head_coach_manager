@@ -36,7 +36,7 @@ class LongSnapperTests(unittest.TestCase):
             ls = ratings[ratings["position"] == "LS"]
             self.assertEqual(len(ls), added)
             self.assertTrue(ls["long_snapping"].between(40, 99).all())
-            self.assertTrue((ratings[ratings["position"] != "LS"]["long_snapping"] == 10).all())
+            self.assertTrue((ratings[ratings["position"] != "LS"]["long_snapping"] <= 60).all())          # les joueurs de champ : 10 (neutre) ou un peu de snapping appris (Players/st_attributes.fill_snapping)
             rt = pd.read_csv(os.path.join(root, "Rosters", "roster_table.csv"))
             self.assertTrue((rt[rt["player"].isin(ls["player_id"])].groupby("team").size() >= 1).all())   # chaque équipe a son snapper
             self.assertEqual(add_long_snappers.migrate(root), 0)

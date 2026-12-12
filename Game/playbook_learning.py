@@ -642,6 +642,8 @@ def snap_update(save, game_ids=()):
     book.save()
 
 
+ST_UNIT_WEEKS = 3                             # les alignements d'équipes spéciales utilisés pour l'apprentissage sont recalculés toutes les 3 semaines
+_ST_UNITS = {}
 ST_WEEK_RATE = 0.05                           # apprentissage hebdomadaire d'une phase d'équipes spéciales (par part d'entraînement ST normale) : les alignements se répètent peu, il faut les travailler
 
 
@@ -659,14 +661,21 @@ def _train_special_teams(save, book):
             continue
         st_coach = (coaches.get(team) or {}).get("ST")
         teach = _teaching_scale(st_coach.teaching) if st_coach else 1.0
-        try:
-            sheet = roster.load_team(team)
-        except KeyError:
-            continue
-        for phase in ST.PHASES:
-            for _, p in ST.unit(sheet, phase):
-                if p.id in book._team and book._team[p.id] == team:
-                    book.learn(p.id, ST.mastery_key(phase), ST_WEEK_RATE * book.factor(p.id) * teach * share / training.DEFAULT_ST)
+        key = (team, save.get("year"), int(save.get("week", 0)) // ST_UNIT_WEEKS)
+        units = _ST_UNITS.get(key)
+        if units is None:                                  # charger l'effectif complet coûte cher (0,5 s par équipe) : les alignements sont gardés quelques semaines
+            try:
+                sheet = roster.load_team(team)
+            except KeyError:
+                continue
+            units = {phase: [p.id for _, p in ST.unit(sheet, phase)] for phase in ST.PHASES}
+            if len(_ST_UNITS) > 400:
+                _ST_UNITS.clear()
+            _ST_UNITS[key] = units
+        for phase, ids in units.items():
+            for pid in ids:
+                if pid in book._team and book._team[pid] == team:
+                    book.learn(pid, ST.mastery_key(phase), ST_WEEK_RATE * book.factor(pid) * teach * share / training.DEFAULT_ST)
 
 
 def _learn_snaps(book, snaps):
