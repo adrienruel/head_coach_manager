@@ -220,7 +220,7 @@ def key_players(rows: List[Dict]) -> Dict:
         starters += sorted((r for r in rows if r["position"] == pos), key=lambda r: -r["grade"])[:count]
     pick = lambda r: {"name": r["name"], "position": r["position"], "grade": round(float(r["grade"]), 1)}
     return {"best": [pick(r) for r in sorted(rows, key=lambda r: -r["grade"])[:6]],
-            "weakest": [pick(r) for r in sorted(starters, key=lambda r: r["grade"])[:6] if r["position"] not in ("K", "P")]}
+            "weakest": [pick(r) for r in sorted(starters, key=lambda r: r["grade"])[:6] if r["position"] not in ("K", "P", "LS")]}
 
 
 def _keys(rep) -> List[str]:

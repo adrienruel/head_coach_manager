@@ -15,7 +15,7 @@ async function setPlan(kind,value){
   const cur=(S.planNow||{practice:"balanced",plan:"balanced"});cur[kind]=value;S.planNow=cur;
   try{await api("/api/week_plan",{practice:cur.practice,plan:cur.plan});toast("Week plan saved")}catch(e){toast(e.message,true)}
 }
-const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Pass yds",pass_td:"Passing TD",int_thrown:"INT",rush_att:"Runs",rush_yds:"Rush Yds",rush_td:"TD course",targets:"Targets",rec:"rec.",rec_yds:"Yds rec.",rec_td:"TDs",tackles:"Plaq.",tfl:"TFL",sacks:"Sacks",ints:"Int.",fga:"FG attempted",fgm:"FG made",punts:"Punts",punt_yds:"Yds punt",fumbles_lost:"Fumbles"};
+const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Pass yds",pass_td:"Passing TD",int_thrown:"INT",rush_att:"Runs",rush_yds:"Rush Yds",rush_td:"TD course",targets:"Targets",rec:"rec.",rec_yds:"Yds rec.",rec_td:"TDs",tackles:"Plaq.",tfl:"TFL",sacks:"Sacks",ints:"Int.",fga:"FG attempted",fgm:"FG made",punts:"Punts",punt_yds:"Yds punt",fumbles_lost:"Fumbles",long_snaps:"Long snaps",bad_snaps:"Bad snaps"};
 async function showCareer(pid){
   try{const d=await api("/api/player_career?id="+pid);
     $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>

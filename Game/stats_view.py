@@ -54,7 +54,7 @@ def player_tables(per_game, n=40, team=None, totals=None):
     for title, (cols, sort, minimum) in CATEGORIES.items():
         d = totals
         if title == "Kickers":
-            d = d[d["position"].isin(["K", "P"])]
+            d = d[d["position"].isin(["K", "P", "LS"])]
         elif title == "Defense":
             d = d[d["position"].isin(["DL", "LB", "CB", "S"])]
         if minimum:
@@ -133,9 +133,9 @@ def player_log(player_id, year):
     keys = {"QB": ["pass_cmp", "pass_att", "pass_yds", "pass_td", "int_thrown", "rush_att", "rush_yds", "rush_td"],
             "RB": ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "fumbles_lost"],
             "WR": ["targets", "rec", "rec_yds", "rec_td", "rush_att", "rush_yds"], "TE": ["targets", "rec", "rec_yds", "rec_td"],
-            "K": ["fgm", "fga"], "P": ["punts", "punt_yds"]}.get(pos, ["tackles", "tfl", "sacks", "ints"] if pos in ("DL", "LB", "CB", "S") else [])
+            "K": ["fgm", "fga"], "P": ["punts", "punt_yds"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", "ints"] if pos in ("DL", "LB", "CB", "S") else [])
     labels = {k: l for cols, _, _ in CATEGORIES.values() for k, l in cols}
-    labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "fumbles_lost": "Fum."})
+    labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "fumbles_lost": "Fum.", "long_snaps": "Snaps", "bad_snaps": "Bad snaps"})
     cols = [(k, labels.get(k, k)) for k in keys]
     for k, _ in cols:
         if k not in mine.columns:

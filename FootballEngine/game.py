@@ -21,7 +21,7 @@ from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSO
 from FootballEngine.roster import Player, TeamSheet
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps"]
 PENALTY_RATE = 0.064
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
@@ -42,7 +42,7 @@ class GameResult:
 ENGINES = ("abstract", "2d")
 RUN_PRIOR = 0.42                     # part de courses d'une attaque normale (la défense y croit tant qu'elle n'a rien vu d'autre)
 PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les titulaires aux matchs de présaison 1, 2 et 3 (le reste : seconde puis troisième garde)
-PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
+PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
 
 class Game:
@@ -459,6 +459,18 @@ class Game:
                 self._emit(t, t.situation)
                 return
 
+    def _snap(self, team: str):
+        """
+        Long snap d'un punt ou d'un field goal : (écart de qualité du snapper en dizaines de points autour de 75, mauvais snap ?).
+        Sans long snapper dans l'effectif, un autre joueur remplace : bien pire. Un mauvais snap fait manquer le field goal ou bloquer le punt.
+        """
+        ls = self.teams[team].best("LS")
+        skill = ls.mix(long_snapping=.8, awareness=.2) if ls else 45.0
+        delta = (skill - 75.0) / 10.0
+        bad = self.rng.random() < R.clip(0.010 - 0.004 * delta, 0.002, 0.06)
+        self._bump(ls, team, long_snaps=1, bad_snaps=int(bad))
+        return delta, bad
+
     def _st_bonus(self, team: str, scale: float) -> float:
         """
         Équipes spéciales : `scale` par tranche de 10 points de teaching du coordinateur au-dessus de 70, et par tranche de 10 points de
@@ -740,7 +752,8 @@ class Game:
         self._pending_kick_by = off_t.name
 
     def _field_goal(self, off_t, kicker, distance):
-        ok = self.rng.random() < R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01))
+        snap_delta, bad_snap = self._snap(off_t.name)
+        ok = not bad_snap and self.rng.random() < R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta)
         ev = self._new_event("field_goal", 5, result="good" if ok else "missed", yards=distance, points=3 if ok else 0)
         ev.players = {"kicker": self._who(kicker)}
         self._tick(5)
@@ -756,11 +769,14 @@ class Game:
 
     def _punt(self, off_t):
         punter = off_t.best("P")
-        gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5))
+        snap_delta, bad_snap = self._snap(off_t.name)
+        gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta)
         landing = self.yard + gross
         ret = None
         receiving = self.other(off_t.name)
-        if landing >= 100:
+        if bad_snap:                                         # snap raté : punt bloqué ou ramassé derrière la ligne
+            gross, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
+        elif landing >= 100:
             net_spot, result = 20, "touchback"
         elif self.engine == "2d" and RT.ENABLED and 100 - landing >= RT.ST.LET_BOUNCE:     # retour joué dans l'espace : arrêt de volée ou retour
             ret = RT.punt_return(self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, self.rng,
@@ -775,6 +791,10 @@ class Game:
         ev.players = {"punter": self._who(punter)}
         self._tick(10)
         self._bump(punter, off_t.name, punts=1, punt_yds=gross)
+        if result == "return":                               # le long snapper court dans la couverture : il plaque parfois
+            ls = off_t.best("LS")
+            if ls and self.rng.random() < 0.02 + 0.1 * ls["tackle"] / 100.0:
+                self._bump(ls, off_t.name, tackles=1)
         self._flip(net_spot)
         if ret is not None:
             self._return_event(ev, ret, receiving, off_t.name)

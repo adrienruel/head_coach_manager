@@ -11,7 +11,7 @@ teams = pandas.read_csv("Teams/team_info.csv", sep = ";")
 teams = list(teams.Team)
 
 
-output_df = pandas.DataFrame(columns = ["Team","Off_philo","Def_philo","QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"])
+output_df = pandas.DataFrame(columns = ["Team","Off_philo","Def_philo","QB","RB","WR","TE","OL","DL","LB","CB","S","K","P","LS"])
 qb_types = ["Pocket","Strong Arm","Game Manager","Balanced","Scrambler"]
 rb_types = ["Workhorse","Power","Elusive","Receiving","Three Down Back","Balanced"]
 wr_types = ["Speedster","Balanced","Route Running","Tall/Speed"]

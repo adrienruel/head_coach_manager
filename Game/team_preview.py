@@ -9,7 +9,7 @@ import pandas as pd
 from Coaches import coach_model as M
 from Game import presets
 
-POS_ORDER = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
+POS_ORDER = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
 
 
 def _read(preset, folder, name):

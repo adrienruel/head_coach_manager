@@ -28,7 +28,7 @@ STATUS_PATH = PS.STATUS_PATH
 ROSTER_LIMIT = 53
 OFFSEASON_ROSTER_LIMIT = 90     # limite pendant l'intersaison, comme en NFL (coupes à 53 avant la saison)
 
-POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
+POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
 POSITION_MULT = {"QB": 2.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.1, "DL": 1.35, "LB": 1.2, "CB": 1.3,
                  "S": 1.1, "K": 0.7, "P": 0.6}
 

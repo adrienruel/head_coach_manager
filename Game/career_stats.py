@@ -99,7 +99,7 @@ def totals_for(table, year):
 # ----------------------------------------------------------------------------- vues
 MAIN_STATS = {"QB": ("pass_yds", "pass_td"), "RB": ("rush_yds", "rush_td"), "WR": ("rec_yds", "rec_td"), "TE": ("rec_yds", "rec_td"),
               "DL": ("sacks", "tackles"), "LB": ("tackles", "sacks"), "CB": ("ints", "tackles"), "S": ("tackles", "ints"), "K": ("fgm", "fga"),
-              "P": ("punts", "punt_yds")}
+              "P": ("punts", "punt_yds"), "LS": ("long_snaps", "bad_snaps")}
 
 
 def player_curves(table, player_id):

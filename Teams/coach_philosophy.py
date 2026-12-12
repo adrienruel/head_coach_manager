@@ -8,7 +8,7 @@ import os
 import pandas as pd
 
 PATH = "Teams/team_players_philosophy.csv"
-COLUMNS = ["Team", "Off_philo", "Def_philo", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P"]
+COLUMNS = ["Team", "Off_philo", "Def_philo", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
 
 
 def _v(coach, key):

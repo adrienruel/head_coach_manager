@@ -166,7 +166,7 @@ def lineup_positions(save):
     """Postes du depth chart que vous composez (ceux de votre côté du ballon, ou tous pour un head coach)."""
     owned = controlled_positions(save)
     if owned is None:
-        return set(OFFENSE_POSITIONS) | set(DEFENSE_POSITIONS) | {"K", "P"}
+        return set(OFFENSE_POSITIONS) | set(DEFENSE_POSITIONS) | {"K", "P", "LS"}
     extra = {"OT", "OG", "C", "FB"} if side_of(save) == "offense" else {"DE", "DT", "OLB", "ILB", "MLB", "FS", "SS"}
     return set(owned) | extra
 
@@ -461,7 +461,7 @@ def club_summary(team, side="offense"):
     if ev.empty:
         return None
     off = ev[ev["Position"].isin(OFFENSE_POSITIONS)].sort_values("Grade", ascending=False)
-    dfn = ev[~ev["Position"].isin(OFFENSE_POSITIONS) & ~ev["Position"].isin(("K", "P"))].sort_values("Grade", ascending=False)
+    dfn = ev[~ev["Position"].isin(OFFENSE_POSITIONS) & ~ev["Position"].isin(("K", "P", "LS"))].sort_values("Grade", ascending=False)
     qb = off[off["Position"] == "QB"].head(1)
     return {"qb": None if qb.empty else {"name": str(qb.iloc[0]["Player"]), "grade": round(float(qb.iloc[0]["Grade"]), 1)},
             "offense": round(float(off.head(11)["Grade"].mean()), 1) if len(off) else None,

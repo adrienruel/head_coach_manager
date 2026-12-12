@@ -69,7 +69,7 @@ def create_draftboard(team, data):
             else:
                 final_grade = (2 * g + pg) / 3
 
-            if pos in ["K", "P"]:
+            if pos in ["K", "P", "LS"]:
                 final_grade = final_grade * 0.78 - 2      # un K / P (même excellent) ne se prend pas avant les tours tardifs
             rows.append([row["name"], row["position"], g, pg, final_grade, team, row["player_id"]])
         frames.append(pandas.DataFrame(

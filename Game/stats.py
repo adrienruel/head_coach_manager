@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 COUNTING = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds",
-            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost"]
+            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps"]
 
 
 def season_path(year):
@@ -40,6 +40,8 @@ def stat_line(totals_row):
         return f"{int(r['tackles'])} tackles · {int(r['tfl'])} yards lost · {int(r.get('sacks', 0))} sacks · {int(r.get('ints', 0))} INT"
     if pos == "K":
         return f"{int(r['fgm'])}/{int(r['fga'])} field goals"
+    if pos == "LS":
+        return f"{int(r.get('long_snaps', 0))} snaps · {int(r.get('bad_snaps', 0))} bad · {int(r.get('tackles', 0))} tackles"
     if pos == "P":
         return f"{int(r['punts'])} sacks · {r['punt_yds'] / max(1, r['punts']):.0f} Avg yds"
     return ""
