@@ -78,5 +78,19 @@ class SnapEngineTests(unittest.TestCase):
         self.assertGreater(bad_rate(50), 0.015)
 
 
+class OffensiveStAttributesTests(unittest.TestCase):
+    def test_offensive_players_get_tackling_for_special_teams(self):
+        from Players import st_attributes
+        n = 400
+        df = pd.DataFrame({"position": ["WR"] * n, "tackle": 10.0, "strength": 10.0, "speed": 75.0, "size": 60.0, "awareness": 65.0})
+        out = st_attributes.fill(df.copy(), seed=1)
+        self.assertGreater((out["tackle"] >= 60).mean(), 0.1)            # il y a de vrais joueurs d'équipes spéciales
+        self.assertLess((out["tackle"] >= 60).mean(), 0.45)
+        again = st_attributes.fill(out.copy(), seed=2)
+        self.assertTrue((again["tackle"] == out["tackle"]).all())        # idempotent
+        qb = st_attributes.fill(pd.DataFrame({"position": ["QB"], "tackle": [10.0], "strength": [10.0], "speed": [60.0]}), seed=1)
+        self.assertEqual(qb["tackle"].iloc[0], 10.0)
+
+
 if __name__ == "__main__":
     unittest.main()

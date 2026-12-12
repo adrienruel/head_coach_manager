@@ -16,6 +16,7 @@ from typing import List, Optional
 
 from FootballEngine import geometry as G
 from FootballEngine import plays2d as P
+from FootballEngine import special_teams as ST_
 from FootballEngine.geometry import Slot
 from FootballEngine.sim2d import DT
 
@@ -93,13 +94,37 @@ def _group(p) -> str:
 def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx: float = 0.0,
               record: bool = True, kicker=None) -> ReturnResult:
     """
+    Choisit les 11 joueurs de chaque camp d'après le depth chart des équipes spéciales (FootballEngine/special_teams.py : KR / PR pour le retour,
+    KO / PUNT pour la couverture) ; la connaissance de la phase donne ou retire des points d'attributs pendant tout le retour.
+    """
+    ret_phase, cov_phase = ("KR", "KO") if kind == "kickoff" else ("PR", "PUNT")
+    ret_unit = [p for n, p in ST_.unit(ret_team, ret_phase)]
+    cov_unit = [p for n, p in ST_.unit(cov_team, cov_phase) if p.position not in ("K", "P", "LS")]
+    returners = [p for n, p in ST_.unit(ret_team, ret_phase) if n.startswith("R")]
+    ret = returners[0] if returners else returner_of(ret_team, kind)
+    blockers = [p for p in ret_unit if p is not ret and p not in returners[1:2]][:10]
+    cover = (cov_unit + [p for p in _pool(cov_team) if p not in cov_unit])[:10]
+    blockers = blockers + [p for p in _pool(ret_team, (ret,)) if p not in blockers][:max(0, 10 - len(blockers))]
+    phases = {id(p): ret_phase for p in blockers + [ret]}
+    phases.update({id(p): cov_phase for p in cover})
+    for p in blockers + cover + [ret]:
+        if p is not None:
+            p.play_adj = ST_.exec_points(ST_.st_mastery(p, phases[id(p)]))
+    try:
+        return _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover)
+    finally:
+        for p in blockers + cover + [ret]:
+            if p is not None:
+                p.play_adj = 0.0
+
+
+def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx, record, kicker,
+               ret, blockers, cover) -> ReturnResult:
+    """
     kick_x : ligne de départ de la couverture (kickoff : x = 65, la ligne des 35 adverse ; punt : la ligne de mêlée), land_x / land_y :
     point de réception, hang : temps de vol du ballon. ctx > 0 favorise le retour (coordinateurs des équipes spéciales).
     """
     ctx = ctx + (ST.CTX_PUNT if kind == "punt" else ST.CTX)
-    ret = returner_of(ret_team, kind)
-    blockers = _pool(ret_team, (ret,))[:10]
-    cover = _pool(cov_team)[:10]
     punt = kind == "punt"
     # --- alignements
     off_slots = [Slot(ret, "KR" if not punt else "PR", "RB", land_x - (3.0 if not punt else 0.0), land_y)]

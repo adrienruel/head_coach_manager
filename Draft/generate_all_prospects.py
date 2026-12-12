@@ -127,6 +127,8 @@ def ratings_df():
         qb_df, wr_df, rb_df, te_df, ol_df, dl_df, lb_df, cb_df, s_df, k_df, p_df
     ], ignore_index=True)
     final_df = final_df.reset_index(drop=True).fillna(10)
+    from Players import st_attributes
+    final_df = st_attributes.fill(final_df)                # RB / WR / TE : plaquage et force pour les équipes spéciales
     # grade calculé avec les pondérations officielles (Players_weights.csv)
     weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
     wbp = _weights_by_position(weights_df)
