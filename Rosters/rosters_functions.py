@@ -116,7 +116,14 @@ def fill_roster(team):
                     fas_position = pandas.DataFrame({'Player': raw['name'], 'Final Grade': raw['grade']})
                 top_fa = fas_position.head(1)['Player'].values[0]
 
-                player_id = players_id.loc[players_id['name'] == top_fa, 'player_id'].iloc[0]
+                free = list_free_agents()                              # deux joueurs peuvent porter le même nom : on prend l'agent libre de ce poste, jamais un homonyme déjà sous contrat
+                same = free[(free['name'] == top_fa) & (free['position'] == pos)]
+                if same.empty:
+                    same = free[free['name'] == top_fa]
+                if same.empty:
+                    print(f"fill_roster: {top_fa} is no longer free ({pos}, {team}), roster left short")
+                    break
+                player_id = same['player_id'].iloc[0]
                 team_index = teams.loc[teams['Team'] == team].index.values[0]
 
                 roster_table = pandas.read_csv("Rosters/roster_table.csv")
@@ -133,6 +140,9 @@ def fill_roster(team):
                 full_roster = pandas.read_csv("Rosters/full_roster.csv")
                 team_roster = full_roster[full_roster['Team'] == team]
                 team_position = team_roster[team_roster['position'] == pos]
+                if team_position.shape[0] <= new_team_number:                # la signature n'a pas fait monter l'effectif du poste : on s'arrête plutôt que de boucler
+                    print(f"fill_roster: signing did not fill {pos} for {team}, roster left short")
+                    break
                 new_team_number = team_position.shape[0]
     return
 
