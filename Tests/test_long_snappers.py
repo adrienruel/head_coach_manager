@@ -189,10 +189,12 @@ class AbstractReturnsTests(unittest.TestCase):
         self.assertTrue(10 < tot["kr_yds"] / tot["kr_att"] < 30)         # retour moyen de coup d'envoi plausible
         self.assertTrue(0 < tot["pr_yds"] / tot["pr_att"] < 14)
         self.assertGreater(tot["st_tackles"], 10)
+        td = 0
+        for i in range(60):
+            r = simulate_game(roster.load_team(names[4]), roster.load_team(names[5]), seed=100 + i)
+            td += sum(v["kr_td"] + v["pr_td"] for v in r.stats.values())
+        self.assertTrue(0 <= td <= 12)                                         # des retours pour touchdown, rares (environ 0,2 par match au plus)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class InjuredSnapperTests(unittest.TestCase):
@@ -267,3 +269,7 @@ class CoachPlanTests(unittest.TestCase):
         t = self._team(with_ls=False)
         names = dict(S.plan(t, {})["PUNT"])
         self.assertEqual(names["LS"].id, "TE2")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -24,6 +24,7 @@ from FootballEngine import special_teams as ST_
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
 PENALTY_RATE = 0.064
+KR_TD_RATE, PR_TD_RATE = 0.008, 0.010       # retours pour touchdown (moteur abstrait), par retour joué : ~1 pour 125 coups d'envoi, ~1 pour 100 punts retournés
 KICKOFF_CATCH = 5               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
@@ -207,6 +208,7 @@ class Game:
         touchback = rng.random() < R.clip(0.55 + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.3, 0.85)
         receiving = self.other(kicking)
         ret = None
+        abs_td = False
         if touchback:
             start = 30
         elif self.engine == "2d" and RT.ENABLED:        # retour joué dans l'espace (FootballEngine/returns2d.py)
@@ -214,13 +216,17 @@ class Game:
             start = 30 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
         else:
             start = int(R.clip(rng.gauss(27 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
-            self._credit_return("kickoff", receiving, kicking, max(0, start - KICKOFF_CATCH))
+            abs_td = rng.random() < max(0.0, KR_TD_RATE + 0.001 * self._st_edge(receiving, kicking))
+            self._credit_return("kickoff", receiving, kicking, rng.randint(85, 99) if abs_td else max(0, start - KICKOFF_CATCH), abs_td)
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
         ev.players = {"kicker": self._who(kicker)}
         self.offense = kicking
         self._flip(start)
         if ret is not None:
             self._return_event(ev, ret, receiving, kicking)
+        elif abs_td:
+            ev.touchdown = True
+            self._score_touchdown(ev, receiving)
         self._emit(ev, ev.situation)
         self._st_snap((kicking, "KO"), (receiving, "KR"))
         self._after_return_td()
@@ -797,6 +803,7 @@ class Game:
         gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta)
         landing = self.yard + gross
         ret = None
+        abs_td = False
         receiving = self.other(off_t.name)
         if bad_snap:                                         # snap raté : punt bloqué ou ramassé derrière la ligne
             gross, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
@@ -810,10 +817,13 @@ class Game:
         else:
             roll = max(0, int(self.rng.gauss(8 + 0.5 * self._st_edge(receiving, off_t.name), 5)))
             returned = self.rng.random() > 0.2
+            abs_td = returned and self.rng.random() < max(0.0, PR_TD_RATE + 0.001 * self._st_edge(receiving, off_t.name))
+            if abs_td:
+                roll = landing                                  # tout le terrain depuis la réception jusqu'à l'en-but adverse
             net_spot = max(1, 100 - (landing - roll if returned else landing))
             result = "return" if returned else "fair_catch"
             if returned:
-                self._credit_return("punt", receiving, off_t.name, roll)
+                self._credit_return("punt", receiving, off_t.name, roll, abs_td)
         ev = self._new_event("punt", 10, result=result, yards=gross)
         ev.players = {"punter": self._who(punter)}
         self._tick(10)
@@ -825,6 +835,9 @@ class Game:
         self._flip(net_spot)
         if ret is not None:
             self._return_event(ev, ret, receiving, off_t.name)
+        elif abs_td:
+            ev.touchdown = True
+            self._score_touchdown(ev, receiving)
         self._emit(ev, ev.situation)
         self._st_snap((off_t.name, "PUNT"), (receiving, "PR"))
         self._after_return_td()
@@ -833,13 +846,13 @@ class Game:
         """Points de contexte d'un retour : coordinateurs des équipes spéciales (teaching) des deux côtés."""
         return self._st_bonus(receiving, 1.5) - self._st_bonus(kicking, 1.5)
 
-    def _credit_return(self, kind: str, receiving: str, kicking: str, yards: int):
+    def _credit_return(self, kind: str, receiving: str, kicking: str, yards: int, td: bool = False):
         """Retour tiré au sort (moteur abstrait) : le retourneur de l'alignement KR / PR est crédité des yards, un joueur de la couverture du plaquage."""
         phase, cover_phase = ("KR", "KO") if kind == "kickoff" else ("PR", "PUNT")
         tag = "kr" if kind == "kickoff" else "pr"
         returners = [p for n, p in ST_.unit(self.teams[receiving], phase) if n.startswith("R")]
         if returners:
-            self._bump(returners[0], receiving, **{f"{tag}_att": 1, f"{tag}_yds": int(yards)})
+            self._bump(returners[0], receiving, **{f"{tag}_att": 1, f"{tag}_yds": int(yards), f"{tag}_td": int(td)})
         cover = [p for n, p in ST_.unit(self.teams[kicking], cover_phase) if p.position not in ("K", "P", "LS")]
         if cover:
             weights = [max(1.0, p.mix(tackle=.6, speed=.4)) ** 3 for p in cover]       # les meilleurs plaqueurs et les plus rapides arrivent les premiers
