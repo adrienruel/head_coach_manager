@@ -165,8 +165,10 @@ def build_def_unit(team: TeamSheet, personnel: DefPersonnel, p_pass: float = 0.5
     dl = rotation.select(team, "DL", personnel.dl, used, ("LB",), dl_key)
     _place(dl, "DL")
     lb = rotation.select(team, "LB", personnel.lb, used, ("DL", "S"))
+    _place(lb, "LB")
     cb = rotation.select(team, "CB", personnel.cb, used, ("S",))
     s = rotation.select(team, "S", personnel.s, used, ("CB", "LB"))
+    _place(s, "S")
     return DefUnit(personnel, dl, lb, cb, s)
 
 

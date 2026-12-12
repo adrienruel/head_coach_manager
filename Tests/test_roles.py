@@ -101,3 +101,14 @@ class InTheEngine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LinebackerAndSafetyRoles(unittest.TestCase):
+    def test_safeties_have_free_and_strong_and_slots_place_them(self):
+        mk = lambda n, role, g: {"name": n, "role": role, "grade": g}  # noqa: E731
+        order = [p["name"] for p in roles.auto_order("S", [mk("ss", "SS", 80), mk("fs", "FS", 79), mk("x", "FS", 70)])]
+        self.assertEqual(order[:2], ["fs", "ss"])                                   # FS puis SS
+        lb = [p["name"] for p in roles.auto_order("LB", [mk("o1", "OLB", 80), mk("i1", "ILB", 79), mk("o2", "OLB", 78), mk("i2", "ILB", 70)])]
+        self.assertEqual(lb[1], "i1")                                               # le MLB est un linebacker intérieur
+        self.assertEqual(roles.misfit("S", 0, "SS"), roles.MISFIT)
+        self.assertEqual(roles.misfit("LB", 1, "ILB"), 0.0)

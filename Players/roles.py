@@ -3,9 +3,10 @@ Rôles précis à l'intérieur d'un poste, déduits des attributs (aucune donné
   OL : OT (tackle : pied et mobilité) / G (guard : force sur la course) / C (centre : lecture du jeu, moins massif)
   DL : DE (bout de ligne : pression, vitesse) / DT (tackle défensif : masse, force)
   LB : ILB (linebacker intérieur : plaquages, lecture) / OLB (extérieur : vitesse, rush)
+  S : FS (free safety : vitesse, couverture de zone, profondeur) / SS (strong safety : plaquage, force, près de la ligne ; un « Run Support » l'est d'office)
   RB : RB / FB (fullback : masse, blocage, peu rapide ; un joueur de type « Fullback » l'est d'office)
 Les seuils sont calés sur la ligue de départ (environ 20 % de C, 40 % de OT, 40 % de G ; 50 % de DE ; 40 % de ILB ; 12 % de FB).
-La composition automatique place chaque rôle à son poste : OL = LT, LG, C, RG, RT ; DL = LE, DT, DT, RE ; RB = RB puis FB.
+La composition automatique place chaque rôle à son poste : OL = LT, LG, C, RG, RT ; DL = LE, DT, DT, RE ; LB = SLB, MLB, WLB ; S = FS, SS ; RB = RB puis FB.
 """
 from statistics import pstdev
 from typing import Dict, List
@@ -17,16 +18,18 @@ REF = {
     "OL": {"size": (72.8, 15.4), "speed": (49.6, 12.3), "awareness": (62.5, 18.3), "learning": (57.5, 19.8), "pass_block_footwork": (63.1, 17.5), "run_block_strength": (66.6, 15.9)},
     "DL": {"size": (73.5, 14.4), "speed": (62.4, 13.1), "strength": (73.4, 14.6), "pass_rush_technique": (68.6, 14.8), "block_shedding": (64.0, 15.6)},
     "LB": {"size": (71.4, 12.6), "speed": (74.0, 10.3), "tackle": (75.9, 13.9), "pass_rush_technique": (68.6, 14.3), "awareness": (62.9, 16.8)},
+    "S": {"size": (75.2, 11.4), "speed": (81.2, 8.6), "tackle": (73.8, 12.9), "strength": (69.2, 13.9), "zone_coverage": (81.5, 10.7)},
     "RB": {"size": (72.5, 14.1), "speed": (78.0, 10.2), "trucking": (60.6, 15.2), "agility": (65.9, 17.0), "run_block_strength": (45.9, 18.7), "run_block_footwork": (45.6, 19.8), "catching": (61.2, 16.0)},
 }
+SS_THRESHOLD = 0.07
 CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 1.0, -0.31, -0.02, 0.54, 3.24
 ROLE_TOLERANCE_SD = 0.7       # écarts-types de note (de l'effectif du poste) qu'on accepte de perdre pour mettre un joueur à son rôle
-ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "RB": ("RB", "FB")}
+ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "S": ("FS", "SS"), "RB": ("RB", "FB")}
 LABELS = {"OT": "Offensive tackle", "G": "Guard", "C": "Center", "DE": "Defensive end", "DT": "Defensive tackle", "ILB": "Inside Linebacker",
-          "OLB": "Outside Linebacker", "RB": "Running back", "FB": "Fullback"}
+          "OLB": "Outside Linebacker", "FS": "Free safety", "SS": "Strong safety", "RB": "Running back", "FB": "Fullback"}
 # poste -> emplacements dans l'ordre de la composition (les premiers rangs sont titulaires)
-SLOTS = {"OL": ["LT", "LG", "C", "RG", "RT"], "DL": ["LE", "DT-G", "DT-D", "RE"], "RB": ["RB", "FB"]}
-SLOT_ROLE = {"LT": "OT", "RT": "OT", "LG": "G", "RG": "G", "C": "C", "LE": "DE", "RE": "DE", "DT-G": "DT", "DT-D": "DT", "RB": "RB", "FB": "FB"}
+SLOTS = {"OL": ["LT", "LG", "C", "RG", "RT"], "DL": ["LE", "DT-G", "DT-D", "RE"], "LB": ["SLB", "MLB", "WLB"], "S": ["FS", "SS"], "RB": ["RB", "FB"]}
+SLOT_ROLE = {"LT": "OT", "RT": "OT", "LG": "G", "RG": "G", "C": "C", "LE": "DE", "RE": "DE", "DT-G": "DT", "DT-D": "DT", "SLB": "OLB", "MLB": "ILB", "WLB": "OLB", "FS": "FS", "SS": "SS", "RB": "RB", "FB": "FB"}
 
 
 MISFIT = 3.0                  # points d'attributs perdus par un joueur placé à un emplacement qui n'est pas son rôle
@@ -72,6 +75,12 @@ def classify(df: pd.DataFrame) -> pd.Series:
         il = (_z(d, "LB", "tackle") + _z(d, "LB", "awareness") + 0.5 * _z(d, "LB", "size") - 0.7 * _z(d, "LB", "pass_rush_technique")
               - 0.5 * _z(d, "LB", "speed"))
         out[m] = ["ILB" if v >= ILB_THRESHOLD else "OLB" for v in il]
+    m = pos == "S"
+    if m.any():
+        d = df[m]
+        ss = (_z(d, "S", "tackle") + _z(d, "S", "strength") + 0.5 * _z(d, "S", "size") - _z(d, "S", "speed") - 0.5 * _z(d, "S", "zone_coverage"))
+        typ = d["type"] if "type" in d.columns else pd.Series("", index=d.index)
+        out[m] = ["SS" if (v >= SS_THRESHOLD or t == "Run Support") and t != "Centerfielder" else "FS" for v, t in zip(ss, typ)]
     m = pos == "RB"
     if m.any():
         d = df[m]

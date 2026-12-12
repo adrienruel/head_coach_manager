@@ -66,9 +66,11 @@ async function refreshOverview(){S=await api("/api/state");for(const k in tipCac
 
 /* ---------- Composition (depth chart) ---------- */
 let DEPTH=null;
-const ROLE_OF_SLOT={LT:"OT",RT:"OT",LG:"G",RG:"G",C:"C",LE:"DE",RE:"DE","DT-G":"DT","DT-D":"DT",RB:"RB",FB:"FB"};
+const ROLE_OF_SLOT={LT:"OT",RT:"OT",LG:"G",RG:"G",C:"C",LE:"DE",RE:"DE","DT-G":"DT","DT-D":"DT",RB:"RB",FB:"FB",SLB:"OLB",MLB:"ILB",WLB:"OLB",FS:"FS",SS:"SS"};
 const SLOT_TIP={OL:"Order matters: runs to the left are blocked by LT and LG, in the center by LG, C and RG, to the right by RG and RT. On protection, each blocker faces the rusher of the same rank.",
-  DL:"Order matters: LT and DT-G face the left runs, DT-D and RE face the right ones."};
+  DL:"Order matters: LT and DT-G face the left runs, DT-D and RE face the right ones.",
+  LB:"MLB is an inside linebacker (reads, tackles), SLB and WLB are outside linebackers (speed, rush). A player out of his role loses attribute points.",
+  S:"FS is the free safety (range, zone coverage), SS the strong safety (tackling, close to the line). A player out of his role loses attribute points."};
 async function vDepth(){
   DEPTH=await api("/api/depth");DEPTH_YOUTH=(await api("/api/depth_pref")).youth;ST_DEPTH=await api("/api/st_depth");drawDepth();
 }
