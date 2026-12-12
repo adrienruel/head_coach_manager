@@ -408,7 +408,7 @@ function staffSide(title,x){
 function staffCard(st,team){
   if(!st||(!st.offense&&!st.defense))return "";
   return `<div class="card"><h2 style="margin-top:0">${esc(team||st.team)}: coaching staff <span class="muted" style="font-size:12px;font-weight:400">public knowledge: scheme and philosophy${st.hc?" · head coach "+esc(st.hc.name):""}</span></h2>
-    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div>${staffHistory(st)}</div>`;
+    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div>${st.hc&&st.hc.st_style?`<p class="muted" style="margin:8px 0 0">Special teams: ${esc(st.hc.st_style)} (${st.hc.st_focus}/100).</p>`:""}${staffHistory(st)}</div>`;
 }
 
 function staffHistory(st){

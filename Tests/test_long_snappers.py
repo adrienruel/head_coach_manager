@@ -154,5 +154,23 @@ class StTrainingTests(unittest.TestCase):
         self.assertEqual(training.ai_st_share("Nowhere"), training.DEFAULT_ST)
 
 
+class StGameTests(unittest.TestCase):
+    def test_2d_game_uses_special_teams_units_and_records_returns(self):
+        import pandas as pd
+        from FootballEngine import roster
+        from FootballEngine.game import simulate_game
+        names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
+        tot = {"st_snaps": 0, "kr_att": 0, "pr_att": 0, "st_tackles": 0}
+        for i in range(6):
+            r = simulate_game(roster.load_team(names[0]), roster.load_team(names[1]), seed=i, engine="2d")
+            for v in r.stats.values():
+                for k in tot:
+                    tot[k] += v[k]
+        self.assertGreater(tot["st_snaps"], 500)
+        self.assertGreater(tot["kr_att"], 5)
+        self.assertGreater(tot["pr_att"], 5)
+        self.assertGreater(tot["st_tackles"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()
