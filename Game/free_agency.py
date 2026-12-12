@@ -62,6 +62,9 @@ SPEND_BOOST = 0.30                 # une équipe qui a du capital à dépenser (
 SPEND_MARGINAL = 0.9              # ... et s'intéresse aux joueurs un peu sous son titulaire (écart en points de spread) quand elle veut se renforcer
 
 
+BACKUP_RATIO = 0.2        # poste à un seul titulaire (QB, K, P, LS) : un remplaçant vaut une fraction de ce que vaut un titulaire sur le marché
+
+
 def team_valuation(market, team_grade, true_grade, threshold, count, minimum, starters, rng, spend=0.0):
     """
     Ce qu'une équipe est prête à payer au maximum pour un agent libre (None = pas intéressée).
@@ -74,9 +77,9 @@ def team_valuation(market, team_grade, true_grade, threshold, count, minimum, st
     elif team_grade > threshold:
         factor = 1.02                       # titulaire marginal
     elif spend >= 0.5 and team_grade > threshold - SPEND_MARGINAL * SPREAD_K and count >= starters:
-        factor = 0.95                       # équipe qui doit dépenser : elle prend aussi un joueur à peine sous son titulaire (concurrence, profondeur de qualité)
+        factor = 0.95 * (BACKUP_RATIO if starters == 1 else 1.0)         # équipe qui doit dépenser : elle prend aussi un joueur à peine sous son titulaire (concurrence, profondeur de qualité)
     elif count < starters + 1:
-        factor = 0.80                       # remplaçant manquant
+        factor = 0.80 * (BACKUP_RATIO if starters == 1 else 1.0)         # remplaçant manquant : jamais le prix d'un titulaire sur un poste à un seul titulaire
     else:
         return None
     if spend > 0 and factor >= 1.0:

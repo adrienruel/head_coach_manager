@@ -231,6 +231,10 @@ def finish_resign(save):
             same_pos = [g for g, p2 in scored if pos.get(p2) == position]
             depth_ok = sum(1 for g in same_pos if g > grade_val) < int(minimum.loc[position, "for_ratings"]) + 1 or pid in wanted["keep"]
             price = float(ask[pid]) * float(economy.loyalty_factor(knowledge.loyalty(str(pid)))) * rng.uniform(0.95, 1.05) * neg_factors.get(team, 1.0)         # le GM négocie le contrat ; un joueur loyal coûte moins
+            if depth_ok and int(minimum.loc[position, "for_ratings"]) == 1 and pid not in wanted["keep"]:         # poste à un seul titulaire : le remplaçant ne coûte pas le prix d'un titulaire
+                better = [float(ask.get(p2, 0)) for g, p2 in scored if pos.get(p2) == position and g > grade_val]
+                if better and price > FA.BACKUP_RATIO * max(better):
+                    depth_ok = False
             if depth_ok and committed + price <= cap:
                 committed += price
                 new_rows.append([ti, pid, int(rng.integers(2, 6)) + 1])

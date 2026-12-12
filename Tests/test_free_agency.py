@@ -208,3 +208,15 @@ class SpendPressureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BackupPriceTests(unittest.TestCase):
+    def test_single_starter_position_backup_is_not_paid_like_a_starter(self):
+        import numpy as np
+        from Game import free_agency as FA
+        rng = np.random.default_rng(1)
+        # QB : l'équipe a son titulaire (count 1 = starters) ; un bon QB ne vaut qu'une fraction de son prix comme remplaçant
+        qb = [FA.team_valuation(40e6, 74.0, 74.0, 80.0, 1, 1, 1, rng) for _ in range(50)]
+        wr = [FA.team_valuation(40e6, 74.0, 74.0, 80.0, 3, 3, 3, rng) for _ in range(50)]
+        self.assertTrue(all(v is None or v < 0.25 * 40e6 for v in qb))
+        self.assertTrue(all(v is None or v > 0.7 * 40e6 for v in wr))      # un poste à plusieurs titulaires n'est pas touché
