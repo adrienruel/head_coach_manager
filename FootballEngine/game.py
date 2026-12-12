@@ -24,7 +24,7 @@ from FootballEngine import special_teams as ST_
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
 PENALTY_RATE = 0.064
-KICKOFF_CATCH = 8               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
+KICKOFF_CATCH = 5               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
 
@@ -479,7 +479,7 @@ class Game:
     def _snap(self, team: str):
         """
         Long snap d'un punt ou d'un field goal : (écart de qualité du snapper en dizaines de points autour de 75, mauvais snap ?).
-        Sans long snapper dans l'effectif, un autre joueur remplace : bien pire. Un mauvais snap fait manquer le field goal ou bloquer le punt.
+        Un seul LS par équipe fait tous les snaps. S'il est blessé (retiré de la feuille de match), un joueur de rue le remplace : niveau 45, bien pire. Un mauvais snap fait manquer le field goal ou bloquer le punt.
         """
         ls = self.teams[team].best("LS")
         skill = ls.mix(long_snapping=.8, awareness=.2) if ls else 45.0
@@ -801,7 +801,7 @@ class Game:
             net_spot = 20 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
             result = "fair_catch" if ret.fair_catch else "return"
         else:
-            roll = max(0, int(self.rng.gauss(6 + 0.5 * self._st_edge(receiving, off_t.name), 5)))
+            roll = max(0, int(self.rng.gauss(8 + 0.5 * self._st_edge(receiving, off_t.name), 5)))
             returned = self.rng.random() > 0.2
             net_spot = max(1, 100 - (landing - roll if returned else landing))
             result = "return" if returned else "fair_catch"

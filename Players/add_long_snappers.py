@@ -142,7 +142,7 @@ def _ensure_minimum(root):
     path = os.path.join(root, "Rosters", "roster_minimum.csv")
     df = pd.read_csv(path, sep=";")
     if "LS" not in set(df["position"]):
-        df.loc[len(df)] = ["LS", 1, 2, 1, 1]
+        df.loc[len(df)] = ["LS", 1, 1, 1, 1]
         df.to_csv(path, sep=";", index=False)
 
 
