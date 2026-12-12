@@ -322,6 +322,8 @@ class Game:
             viewer.record_off(off_t.name, s.bucket(), call.kind)
             if call.kind == "pass" and call.play in PASS_CONCEPTS:
                 viewer.record_depth(off_t.name, PASS_CONCEPTS[call.play].depth)
+            elif call.kind == "run" and call.play in RUN_PLAYS and RUN_PLAYS[call.play].gap in ("inside", "outside"):
+                viewer.record_gap(off_t.name, RUN_PLAYS[call.play].gap)
             viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
         cov, blitz = COVERAGES[dcall.coverage], BLITZES[dcall.blitz]
         before = self.situation()

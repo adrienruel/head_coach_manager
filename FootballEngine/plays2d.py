@@ -66,7 +66,7 @@ class T2:
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    TACKLE_BIAS, TACKLE_SCALE = 1.3, 16.0
+    TACKLE_BIAS, TACKLE_SCALE = 1.5, 16.0
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit

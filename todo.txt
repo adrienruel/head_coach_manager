@@ -26,6 +26,11 @@ TODO
 6. Storylines IA (Game/news.py, news_series.py) : articles de meilleure qualité (ton, variété, moins de répétitions, cohérence avec l'historique et les rivalités, vérification des noms
    et chiffres, repli à gabarit moins visible) ; séries manquantes (vestiaire, course aux playoffs, bilans de mi-saison) ; lire le benchmark Ollama.
 
+7. Statistiques et équipes spéciales :
+   - remonter les maximums individuels en course et en réception (aujourd'hui très rares au-delà de 1 500 yards) ;
+   - gestion des équipes spéciales : statistiques de special teams (retours de coups d'envoi et de punts, couvertures) ;
+   - ajouter le poste de long snapper (effectif, notes, draft, contrats, effet sur les snaps de FG / punts).
+
 DETTE / QUALITÉ
 ---------------
 - Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players créent la ligue initiale avec l'ancienne échelle de salaires et de notes : à migrer vers Game/economy.py

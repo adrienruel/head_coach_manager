@@ -16,7 +16,7 @@ from FootballEngine.roster import Player, TeamSheet
 class Tuning:
     # --- course
     RUN_CENTER = 0.0           # recentrage de l'écart moyen d'une course
-    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.0, 0.16, 2.6
+    RUN_MEAN, RUN_SLOPE, RUN_SD = 5.0, 0.16, 2.6      # recalé : ~4,3 yards par course (NFL ~4,3)
     STUFF_BASE, STUFF_SLOPE = 0.14, -0.010
     EXPLOSIVE_BASE, EXPLOSIVE_SLOPE = 0.045, 0.003
     FUMBLE_RATE = 0.008
@@ -33,11 +33,12 @@ class Tuning:
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
     # --- passe
-    COMP_BASE = {"short": 0.755, "intermediate": 0.605, "deep": 0.37}
+    COMP_BASE = {"short": 0.81, "intermediate": 0.67, "deep": 0.42}      # recalé : ~63 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.006, 0.10
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
     YAC = {"short": 3.3, "intermediate": 2.7, "deep": 1.6}
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.066, 0.004, 0.03
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.0, 0.004, 0.02      # recalé : ~0,8 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    INT_DEPTH = {"short": 0.6, "intermediate": 1.0, "deep": 1.8}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
     # --- option : le QB lit le défenseur de l'ailier ; bonne lecture / mauvaise lecture (points d'écart de la course)
@@ -551,7 +552,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             flags.append("explosive")
         total = int(round(air + yac))
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
-    if rng.random() < clip(Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * chosen_o + (Tuning.INT_PRESSURE if pressured else 0.0)
+    if rng.random() < clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * chosen_o + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + 0.0015 * (80 - aware) - 0.0006 * (acc - 85), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
         back = int(clip(rng.gauss(7, 9), 0, 45))

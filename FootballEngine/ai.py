@@ -10,7 +10,7 @@ from typing import Dict, Optional, Tuple
 
 from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
-from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
+from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -130,6 +130,7 @@ class Tendencies:
         self.cov = defaultdict(lambda: defaultdict(int))     # équipe en défense -> famille ou couverture -> compte
         self.blitz = defaultdict(lambda: defaultdict(int))   # équipe en défense -> (down, blitz ou non) -> compte
         self.depth = defaultdict(lambda: defaultdict(int))   # équipe en attaque -> profondeur des passes (short / intermediate / deep) -> compte
+        self.detail = defaultdict(lambda: defaultdict(int))  # idem, avec les courses (inside / outside) : ce que la défense peut parier avec ses tags
 
     def record_off(self, team, bucket, kind):
         self.off[team][(bucket, kind)] += 1
@@ -170,6 +171,16 @@ class Tendencies:
 
     def record_depth(self, team, depth):
         self.depth[team][depth] += 1
+        self.detail[team][depth] += 1
+
+    def record_gap(self, team, gap):
+        self.detail[team][gap] += 1
+
+    def detail_shares(self, team) -> Tuple[Dict[str, float], int]:
+        """Part de chaque détail de jeu vu pour `team` (profondeur des passes, côté des courses) : ce que la défense peut parier."""
+        counts = self.detail[team]
+        n = sum(counts.values())
+        return ({d: c / n for d, c in counts.items()} if n else {}), n
 
     def depth_shares(self, team) -> Tuple[Dict[str, float], int]:
         counts = self.depth[team]
@@ -203,6 +214,7 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07}
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
+SPAM_FROM, SPAM_MIN_PLAYS = 0.50, 8      # un détail de jeu (profondeur, côté) au-delà de 50 % des jeux vus, après 8 jeux : la défense mise dessus avec ses tags
 DEPTH_ADAPT = 1.2                     # force de l'adaptation des couvertures aux profondeurs de passe observées (exp(DEPTH_ADAPT x confiance x gain en points))
 PASS_LIKELIHOOD = {"10": 3.0, "11": 1.25, "20": 1.3, "12": 0.6, "13": 0.35, "21": 0.45, "22": 0.25}   # P(passe | personnel) relatif à la moyenne
 
@@ -486,7 +498,13 @@ class DefenseAI:
             blitz = self._choose_blitz(front, cov, scheme)
         # tags : plus un coordinateur est fort, plus il ose parier
         tags: Tuple[Optional[str], Optional[str]] = (None, None)
-        if rng.random() < clip(0.10 + 0.5 * (self.dc.gameplanning - 40) / 60, 0.0, 0.55):
+        habit, share, n_detail = self._habit(tend, opp_name)
+        spam = clip((share - SPAM_FROM) / (1.0 - SPAM_FROM), 0.0, 1.0) * n_detail / (n_detail + 6.0) if habit else 0.0     # l'attaque répète le même type de jeu
+        p_tag = clip(0.10 + 0.5 * (self.dc.gameplanning - 40) / 60, 0.0, 0.55)
+        p_tag = max(p_tag, spam * (0.55 + 0.4 * clip((self.dc.gameplanning - 40) / 60, 0.0, 1.0)))     # elle finit par la lire : plus elle répète, plus la défense mise dessus
+        if habit and rng.random() < p_tag and rng.random() < 0.35 + 0.6 * spam:
+            tags = ("pass" if habit in DEPTHS else "run", habit)
+        elif rng.random() < p_tag:
             clear = abs(p_pass - 0.5) > 0.2
             tag1 = "pass" if p_pass > 0.5 else "run"
             tag2 = None
@@ -497,6 +515,15 @@ class DefenseAI:
                     tag2 = "deep" if s.distance >= 12 else "short" if s.distance <= 4 else "intermediate"
             tags = (tag1, tag2)
         return DefCall(pers, cov, blitz, tags, press, p_pass, front)
+
+    @staticmethod
+    def _habit(tend: "Tendencies", opp_name: str):
+        """(détail le plus répété, sa part, nombre de jeux vus) si l'attaque abuse d'un type de jeu ; sinon (None, 0, n)."""
+        shares, n = tend.detail_shares(opp_name)
+        if n < SPAM_MIN_PLAYS or not shares:
+            return None, 0.0, n
+        top = max(shares, key=shares.get)
+        return (top, shares[top], n) if shares[top] >= SPAM_FROM else (None, 0.0, n)
 
     def _choose_front(self, personnel: str, s: State, p_pass: float, scheme: dict) -> str:
         """Front : pris dans la liste de la défense (poids du schéma), légal avec le package ; la situation le pousse vers les fronts de course

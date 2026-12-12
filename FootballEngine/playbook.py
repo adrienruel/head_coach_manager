@@ -482,8 +482,8 @@ BLITZES: Dict[str, Blitz] = {b.id: b for b in (
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
 OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 4.0, 3.0
-DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 3.0, 3.0
-DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 5.0, 6.0        # le 2e tag est plus risqué et plus rémunérateur
+DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 5.0, 5.0
+DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 8.0, 9.0        # le 2e tag est plus risqué et plus rémunérateur
 DEFENSE_TAGS1 = ("run", "pass")
 DEFENSE_TAGS2 = {"run": ("inside", "outside"), "pass": DEPTHS}
 
@@ -549,8 +549,8 @@ def offense_tag_points(tag: Optional[str], coverage: Coverage) -> float:
     return -OFFENSE_SPECIFIC_MALUS
 
 
-TRICK_RUN_GUESS_MALUS = 4.0      # défense qui devine « course » face à une play action : les linebackers mordent à fond
-TRICK_PASS_GUESS_MALUS = 4.0     # défense qui devine « passe » face à un écran : la ligne défensive est piégée
+TRICK_RUN_GUESS_MALUS = 6.0      # défense qui devine « course » face à une play action : les linebackers mordent à fond
+TRICK_PASS_GUESS_MALUS = 6.0     # défense qui devine « passe » face à un écran : la ligne défensive est piégée
 
 
 def defense_tag_points(tags: Tuple[Optional[str], Optional[str]], play_type: str, detail: str, trick: Optional[str] = None) -> float:
