@@ -26,7 +26,7 @@ class Tuning:
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
-    SACK_BASE, SACK_SLOPE = 0.21, 0.006
+    SACK_BASE, SACK_SLOPE = 0.17, 0.006
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
     STAR_HELP_EDGE, STAR_MAX_EDGE = 13.0, 19.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
