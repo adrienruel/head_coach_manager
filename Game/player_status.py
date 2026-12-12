@@ -41,6 +41,7 @@ WEAR_OFFSEASON_KEEP = 0.15         # il en reste 15 % après l'intersaison
 WEAR_INJURY = 0.0045               # blessure d'usure par semaine pour un titulaire à 50 d'usure (croît au carré)
 WEAR_INJURY_AGE_SLOPE = 0.08      # après 26 ans, +8 % de risque de blessure d'usure par an
 WEAR_MAX = 100.0
+WEAR_ST_SNAP = 0.14               # usure ajoutée par action d'équipes spéciales (une vingtaine par match : un titulaire qui y joue s'use nettement plus)
 TOUCH_NORMAL = {"RB": 18.0, "WR": 6.0, "TE": 4.0, "QB": 4.0}       # courses + réceptions d'un match « ordinaire » : charge normale
 TOUCH_FACTOR_RANGE = (0.6, 1.9)                                      # une charge moitié moindre use 0,6 x, 35 courses presque 2 x
 
@@ -146,7 +147,7 @@ def touch_factor(position, touches):
     return max(lo, min(hi, 0.6 + 0.4 * float(touches) / normal))
 
 
-def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None, touches=None):
+def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None, touches=None, st_snaps=None):
     """
     Met à jour forme et blessures après une semaine de matchs.
     players  : DataFrame (player_id, position, grade, durability, team, starter) des joueurs sous contrat ;
@@ -157,6 +158,7 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
     game_injuries : ensemble des joueurs blessés PENDANT les matchs de la semaine (moteur de match) ; s'il est fourni, ce sont eux
     (et eux seuls) qui se blessent, avec la durée tirée par injury_severity ; sinon les blessures sont tirées au hasard comme avant.
     Les joueurs qui jouent peuvent aussi se blesser à l'entraînement (training_injury_weeks ; `training_intensity` du profil de l'équipe).
+    st_snaps : {player_id: actions d'équipes spéciales du match} : chaque action ajoute de l'usure (WEAR_ST_SNAP), même à un remplaçant.
     touches : {player_id: courses + réceptions du match} : l'usure d'un RB / WR / TE dépend de sa charge réelle (voir touch_factor).
     Retourne (status mis à jour, liste des nouvelles blessures [{player_id, weeks, cause}]).
     """
@@ -198,7 +200,8 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
         dmg_row = {p: damage[p][i] for p in body.PARTS}
         frag = body.fragility_excess(body.ratings_of(pid, durability, dmg_row)) if any(v > 0 for v in dmg_row.values()) else 0.0
         load = (WEAR_LOAD.get(pos, 6.0) * (1.0 if starter else WEAR_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, int(age) - WEAR_AGE_START))
-                * touch_factor(pos, (touches or {}).get(pid, 0) if touches is not None else None))
+                * touch_factor(pos, (touches or {}).get(pid, 0) if touches is not None else None)
+                + WEAR_ST_SNAP * float((st_snaps or {}).get(pid, 0)))
         wear[i] = min(WEAR_MAX, wear[i] * WEAR_RECOVERY ** (1.0 / max(0.5, recovery)) + load)
         off_z, def_z = contexts[team]
         ctx = off_z if pos in OFFENSE else (def_z if pos in DEFENSE else 0.0)

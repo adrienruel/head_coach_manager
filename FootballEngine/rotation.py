@@ -57,10 +57,10 @@ def select(team: TeamSheet, pos: str, n: int, used: set, fallbacks=(), key: Opti
     return chosen
 
 
-def after_snap(on_field: Dict[str, List[Player]], teams: Dict[str, TeamSheet], rng, observers: Optional[List] = None) -> List[Player]:
+def after_snap(on_field: Dict[str, List[Player]], teams: Dict[str, TeamSheet], rng, observers: Optional[List] = None, scale: float = 1.0) -> List[Player]:
     """
     Fin d'une action : fatigue des joueurs sur le terrain, récupération des autres, mise au repos / retour, blessures.
-    Retourne la liste des joueurs blessés pendant l'action (ils sont marqués `out`).
+    Retourne la liste des joueurs blessés pendant l'action (ils sont marqués `out`). `scale` : intensité de l'action (équipes spéciales : un kickoff use et blesse bien plus qu'une action ordinaire).
     """
     active = {p.id for plist in on_field.values() for p in plist}
     for team in teams.values():
@@ -71,7 +71,7 @@ def after_snap(on_field: Dict[str, List[Player]], teams: Dict[str, TeamSheet], r
                     continue
                 if p.id in active:
                     stamina = p.a.get("stamina", 80.0)
-                    p.energy = max(0.0, p.energy - DRAIN.get(pos, 1.0) * (110.0 - stamina) / 30.0)
+                    p.energy = max(0.0, p.energy - scale * DRAIN.get(pos, 1.0) * (110.0 - stamina) / 30.0)
                 else:
                     p.energy = min(100.0, p.energy + RECOVER)
                 p.tired = max(0.0, TIRED_FROM - p.energy) * TIRED_SLOPE
@@ -85,7 +85,7 @@ def after_snap(on_field: Dict[str, List[Player]], teams: Dict[str, TeamSheet], r
         for p in plist:
             if p.out:
                 continue
-            risk = INJURY_RATE * INJURY_FACTOR.get(p.position, 1.0) * (1.0 + (78.0 - p.a.get("durability", 78.0)) / 120.0) * getattr(p, "frag", 1.0)
+            risk = scale * INJURY_RATE * INJURY_FACTOR.get(p.position, 1.0) * (1.0 + (78.0 - p.a.get("durability", 78.0)) / 120.0) * getattr(p, "frag", 1.0)
             if rng.random() < max(0.0, risk):
                 p.out = True
                 hurt.append(p)

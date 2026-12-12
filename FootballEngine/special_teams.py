@@ -42,7 +42,9 @@ ROLE_WEIGHTS = {
     "returner": {"speed": .3, "agility": .3, "catching": .2, "vision": .1, "carrying": .1},
 }
 # les postes qui jouent beaucoup en attaque / défense jouent moins les équipes spéciales : malus selon leur rang dans l'effectif
-LOAD_PENALTY = {"QB": 30.0, "OL": 14.0, "DL": 9.0, "WR": 6.0, "RB": 5.0, "CB": 6.0, "S": 5.0, "LB": 4.0, "TE": 4.0}
+LOAD_PENALTY = {"QB": 40.0, "OL": 14.0, "DL": 12.0, "WR": 12.0, "RB": 12.0, "CB": 10.0, "S": 9.0, "LB": 8.0, "TE": 9.0}
+# ... sauf là où le titulaire est dans son métier : les OL protègent le punt et le field goal, les DL et LB attaquent le field goal
+NATURAL = {("OL", "PUNT"): 0.3, ("OL", "FG"): 0.3, ("DL", "FGB"): 0.35, ("LB", "FGB"): 0.6, ("TE", "FG"): 0.5, ("TE", "PUNT"): 0.6}
 STARTERS = {"QB": 1, "OL": 5, "DL": 4, "WR": 3, "RB": 1, "CB": 3, "S": 2, "LB": 3, "TE": 1}
 SPECIALIST = {"K": "K", "P": "P", "LS": "LS"}
 
@@ -66,10 +68,19 @@ def skill(p, role: str) -> float:
     return p.mix(**w)
 
 
+STAR_FROM, STAR_COST = 80.0, 5.0          # au-dessus de 80 de note (échelle du moteur), 10 points de moins par tranche de 10 : une star n'a rien à gagner à s'user et à risquer la blessure
+EXPOSURE = {"KO": 1.0, "KR": 1.0, "PUNT": 0.8, "PR": 0.8, "FG": 0.4, "FGB": 0.5}      # exposition de la phase (une action de FG est bien moins physique qu'un kickoff)
+
+
+def star_cost(p, phase: str) -> float:
+    """Ce que coûte d'envoyer ce joueur sur la phase : sa valeur au poste (plus il est bon, plus une blessure ou la fatigue est chère)."""
+    return STAR_COST * max(0.0, (p.grade - STAR_FROM) / 10.0) * EXPOSURE.get(phase, 1.0) * 2.0
+
+
 def fitness(p, phase: str, role: str, rank_in_position: int = 99) -> float:
-    """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité."""
-    load = LOAD_PENALTY.get(p.position, 0.0) if rank_in_position < STARTERS.get(p.position, 0) else 0.0
-    return skill(p, role) + exec_points(st_mastery(p, phase)) - load
+    """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité - coût d'exposer une star."""
+    load = LOAD_PENALTY.get(p.position, 0.0) * NATURAL.get((p.position, phase), 1.0) if rank_in_position < STARTERS.get(p.position, 0) else 0.0
+    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0)
 
 
 def load_depth(path: str = DEPTH_PATH) -> Dict[str, Dict[str, Dict[str, str]]]:

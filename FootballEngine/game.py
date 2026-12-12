@@ -19,9 +19,10 @@ from FootballEngine import schemes as SCH
 from FootballEngine.events import PlayEvent, Situation
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS, canonical_formation
 from FootballEngine.roster import Player, TeamSheet
+from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps"]
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps"]
 PENALTY_RATE = 0.064
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
@@ -125,9 +126,22 @@ class Game:
             self.tend[viewer.name].seed(other.name, cov=h.get("cov"), blitz=h.get("blitz"), scale=q_off)
 
     # ------------------------------------------------------------------ rotation, fatigue, blessures
-    def _after_snap(self, on_field: Dict[str, list]):
+    ST_SCALE = {"KO": 1.6, "KR": 1.6, "PUNT": 1.2, "PR": 1.2, "FG": 0.6, "FGB": 0.7}      # intensité des équipes spéciales (blessures, fatigue)
+
+    def _st_snap(self, *plays):
+        """Une action d'équipes spéciales : chaque joueur des alignements (team, phase) compte un snap ST, se fatigue et peut se blesser comme sur le terrain."""
+        on_field, scale = {}, 0.0
+        for team, phase in plays:
+            unit = [p for _, p in ST_.unit(self.teams[team], phase)]
+            on_field.setdefault(team, []).extend(unit)
+            scale = max(scale, self.ST_SCALE[phase])
+            for p in unit:
+                self._bump(p, team, st_snaps=1)
+        self._after_snap(on_field, scale)
+
+    def _after_snap(self, on_field: Dict[str, list], scale: float = 1.0):
         """Fatigue, récupération et blessures après une action ; les blessés sortent du match et sont remplacés par la rotation."""
-        for p in rotation.after_snap(on_field, self.teams, self.rng):
+        for p in rotation.after_snap(on_field, self.teams, self.rng, scale=scale):
             team = next(t for t, sheet in self.teams.items() if p in sheet.players.get(p.position, []))
             self.injuries.append({"team": team, "player_id": p.id, "name": p.name, "position": p.position, "play_id": len(self.events)})
             ev = self._new_event("injury", 0, result=p.position, flags=[team])
@@ -206,6 +220,7 @@ class Game:
         if ret is not None:
             self._return_event(ev, ret, receiving, kicking)
         self._emit(ev, ev.situation)
+        self._st_snap((kicking, "KO"), (receiving, "KR"))
         self._after_return_td()
 
     # --- onside kick
@@ -765,7 +780,7 @@ class Game:
         else:
             self._flip(100 - max(1, min(80, self.yard - 7)))
         self._emit(ev, ev.situation)
-        self._after_snap({})
+        self._st_snap((off_t.name, "FG"), (self.other(off_t.name), "FGB"))
 
     def _punt(self, off_t):
         punter = off_t.best("P")
@@ -799,7 +814,7 @@ class Game:
         if ret is not None:
             self._return_event(ev, ret, receiving, off_t.name)
         self._emit(ev, ev.situation)
-        self._after_snap({})
+        self._st_snap((off_t.name, "PUNT"), (receiving, "PR"))
         self._after_return_td()
 
     def _st_edge(self, receiving: str, kicking: str) -> float:

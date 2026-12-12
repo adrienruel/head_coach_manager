@@ -92,5 +92,21 @@ class OffensiveStAttributesTests(unittest.TestCase):
         self.assertEqual(qb["tackle"].iloc[0], 10.0)
 
 
+class StarExposureTests(unittest.TestCase):
+    def test_star_costs_more_than_a_reserve_on_special_teams(self):
+        from FootballEngine import special_teams as S
+        from FootballEngine.roster import Player
+        a = {"tackle": 70.0, "speed": 80.0, "strength": 70.0, "awareness": 70.0}
+        star = Player("s", "S", "LB", 95.0, dict(a))
+        reserve = Player("r", "R", "LB", 70.0, dict(a))
+        self.assertLess(S.fitness(star, "KO", "cover", rank_in_position=0), S.fitness(reserve, "KO", "cover", rank_in_position=6))
+        ol = Player("o", "O", "OL", 85.0, {"run_block_strength": 80.0, "pass_block_footwork": 80.0, "strength": 80.0, "awareness": 70.0})
+        self.assertGreater(S.fitness(ol, "PUNT", "protect", 0), S.fitness(ol, "KO", "cover", 0) - 15)      # l'OL titulaire protège le punt sans que ça lui coûte
+
+    def test_special_teams_snaps_wear_players_out(self):
+        from Game import player_status as PS
+        self.assertGreater(PS.WEAR_ST_SNAP, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
