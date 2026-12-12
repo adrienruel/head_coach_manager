@@ -99,7 +99,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
     """
     ret_phase, cov_phase = ("KR", "KO") if kind == "kickoff" else ("PR", "PUNT")
     ret_unit = [p for n, p in ST_.unit(ret_team, ret_phase)]
-    cov_unit = [p for n, p in ST_.unit(cov_team, cov_phase) if p.position not in ("K", "P", "LS")]
+    cov_unit = [p for n, p in ST_.unit(cov_team, cov_phase) if p.position not in ("K", "P", "LS") and (kind == "kickoff" or p.position not in ("OL", "DL"))]       # punt : les protecteurs restent à la ligne
     returners = [p for n, p in ST_.unit(ret_team, ret_phase) if n.startswith("R")]
     ret = returners[0] if returners else returner_of(ret_team, kind)
     blockers = [p for p in ret_unit if p is not ret and p not in returners[1:2]][:10]

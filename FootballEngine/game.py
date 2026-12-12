@@ -22,7 +22,7 @@ from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps"]
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
 PENALTY_RATE = 0.064
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
@@ -809,7 +809,7 @@ class Game:
         if result == "return":                               # le long snapper court dans la couverture : il plaque parfois
             ls = off_t.best("LS")
             if ls and self.rng.random() < 0.02 + 0.1 * ls["tackle"] / 100.0:
-                self._bump(ls, off_t.name, tackles=1)
+                self._bump(ls, off_t.name, tackles=1, st_tackles=1)
         self._flip(net_spot)
         if ret is not None:
             self._return_event(ev, ret, receiving, off_t.name)
@@ -826,9 +826,11 @@ class Game:
         ev.players["returner"] = self._who(ret.returner)
         if ret.tackler is not None:
             ev.players["tackler"] = self._who(ret.tackler)
-            self._bump(ret.tackler, kicking, tackles=1)
+            self._bump(ret.tackler, kicking, tackles=1, st_tackles=1)
         if not ret.fair_catch:
             ev.flags.append(f"return_{max(0, ret.yards)}")
+            tag = "kr" if ret.kind == "kickoff" else "pr"
+            self._bump(ret.returner, receiving, **{f"{tag}_att": 1, f"{tag}_yds": int(ret.yards), f"{tag}_td": int(bool(ret.touchdown))})
         if ret.fair_catch:
             ev.flags.append("fair_catch")
         ev.flags += [f for f in ret.flags if f == "broken_tackle"]
