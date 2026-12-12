@@ -56,6 +56,7 @@ def coach_points(quality: float) -> float:
     return Tuning.COACH_POINTS * (quality - 70.0) / 10.0
 
 
+COVERAGE_WEIGHT, COVERAGE_REF = 1.6, 76.0     # poids de la qualité du défenseur sur l'ouverture d'un receveur, autour du niveau moyen de la ligue (CB et S pesaient trop peu : +5 de note = +1 point par match)
 READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
 READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
 READ_OC_SLOPE = 0.02              # le coordinateur offensif prépare les lectures (comme le coordinateur défensif les brouille)
@@ -530,6 +531,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             unit = _zone_unit(dfn, depth)
             d = _zone_defender(dfn, t, off, depth)
             dskill = 0.5 * (d.mix(zone_coverage=.55, awareness=.2, speed=.25) if d else 60.0) + 0.5 * _avg(p.mix(zone_coverage=.55, awareness=.2, speed=.25) for p in unit)
+        dskill = COVERAGE_REF + COVERAGE_WEIGHT * (dskill - COVERAGE_REF)
         o = (_receiver_skill(t, depth) - dskill - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
              + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))

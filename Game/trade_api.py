@@ -727,14 +727,24 @@ def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_cou
 
 
 PICK_DRAIN_FROM = 0.055          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
-PICK_DRAIN_CHANCE = 0.7
+PICK_DRAIN_CHANCE = 0.85
+RICH_COUNT, POOR_COUNT = 1.25, 0.8      # au-delà de 1,25 x la moyenne de la ligue en NOMBRE de picks, une équipe est « riche » ; sous 0,8 x, « pauvre » : elle vend ses joueurs contre des picks en priorité
 
 
 def _rich_teams(ctx, candidates, threshold=PICK_DRAIN_FROM):
     """Équipes parmi `candidates` dont la part du capital de picks de la ligue dépasse `threshold`."""
     owned = {t: sum(p["value"] for p in ctx.picks(t)) for t in ctx.teams}
     total = sum(owned.values())
-    return [t for t in candidates if total > 0 and owned.get(t, 0.0) / total > threshold]
+    counts = {t: len(ctx.picks(t)) for t in ctx.teams}
+    mean = sum(counts.values()) / max(1, len(counts))
+    return [t for t in candidates if (total > 0 and owned.get(t, 0.0) / total > threshold) or (mean > 0 and counts.get(t, 0) > RICH_COUNT * mean)]
+
+
+def _poor_teams(ctx, candidates):
+    """Équipes parmi `candidates` qui détiennent nettement moins de picks que la moyenne de la ligue."""
+    counts = {t: len(ctx.picks(t)) for t in ctx.teams}
+    mean = sum(counts.values()) / max(1, len(counts))
+    return [t for t in candidates if mean > 0 and counts.get(t, 0) < POOR_COUNT * mean]
 
 
 def _position_minimum(position):
@@ -818,7 +828,8 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
         rich = _rich_teams(ctx, teams)
         if rich and rng.random() < PICK_DRAIN_CHANCE:         # une équipe qui accumule les picks achète : elle les dépense
             b = str(rng.choice(rich))
-            a = str(rng.choice([t for t in teams if t != b]))
+            poor = [t for t in _poor_teams(ctx, teams) if t != b]
+            a = str(rng.choice(poor if poor and rng.random() < 0.6 else [t for t in teams if t != b]))          # les picks vont de préférence vers les équipes qui en manquent
         roster_a = ctx.roster(a)
         if not roster_a:
             continue
