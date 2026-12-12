@@ -15,7 +15,7 @@ import pandas as pd
 from Players.generate_players import ls_generation
 
 PER_TEAM = 1
-FREE = 16
+FREE = 40
 BASE = 10.0
 GRADE_LETTERS = [("A+", 89), ("A", 87), ("A-", 85), ("B+", 82), ("B", 79), ("B-", 76), ("C+", 73), ("C", 70), ("C-", 67), ("D+", 64), ("D", 60), ("D-", 55)]
 
@@ -39,6 +39,7 @@ def migrate(root=".", seed=2026):
     p = lambda *a: os.path.join(root, *a)
     ratings = pd.read_csv(p("Players", "all_players_ratings.csv"))
     _ensure_minimum(root)
+    _ensure_archive_columns(root)
     if (ratings["position"] == "LS").any():
         return 0
     pot = pd.read_csv(p("Players", "all_players_potentials.csv"))
@@ -56,6 +57,31 @@ def migrate(root=".", seed=2026):
     for df in (ratings, pot, espn):
         if "long_snapping" not in df.columns:
             df["long_snapping"] = BASE
+    new = append_players(root, n, seed, ratings, pot, espn, weights)
+
+    cat = p("Players", "attribute_cat.csv")
+    txt = open(cat, encoding="utf-8", newline="").read()
+    if "long_snapping" not in txt:
+        nl = "\r\n" if "\r\n" in txt else "\n"
+        open(cat, "w", encoding="utf-8", newline="").write(txt.rstrip("\r\n") + nl + "long_snapping;technical" + nl)
+
+    _extend_position_tables(root)
+    rt = pd.read_csv(p("Rosters", "roster_table.csv"))
+    ct = pd.read_csv(p("Rosters", "contracts.csv"))
+    ids = new["player_id"].tolist()
+    team_rows = ids[:n_teams * PER_TEAM]
+    salary = int(ct["Offer"].min()) if len(ct) else 1000000
+    add = [{"team": i % n_teams, "player": pid, "contract": 2} for i, pid in enumerate(team_rows)]
+    rt = pd.concat([rt, pd.DataFrame(add)], ignore_index=True)
+    ct = pd.concat([ct, pd.DataFrame([{"Team": a["team"], "Player": a["player"], "Offer": salary} for a in add])], ignore_index=True)
+    rt.to_csv(p("Rosters", "roster_table.csv"), index=False)
+    ct.to_csv(p("Rosters", "contracts.csv"), index=False)
+    return n
+
+
+def append_players(root, n, seed, ratings, pot, espn, weights):
+    """Crée `n` long snappers libres et les écrit dans les trois fichiers de joueurs ; retourne leur table."""
+    p = lambda *a: os.path.join(root, *a)  # noqa: E731
     new = ls_generation.generate(n, seed)
     for c in ratings.columns:
         if c not in new.columns:
@@ -83,24 +109,32 @@ def migrate(root=".", seed=2026):
     pot.to_csv(p("Players", "all_players_potentials.csv"), index=False)
     espn.to_csv(p("Players", "all_players_espn.csv"), index=False)
 
-    cat = p("Players", "attribute_cat.csv")
-    txt = open(cat, encoding="utf-8", newline="").read()
-    if "long_snapping" not in txt:
-        nl = "\r\n" if "\r\n" in txt else "\n"
-        open(cat, "w", encoding="utf-8", newline="").write(txt.rstrip("\r\n") + nl + "long_snapping;technical" + nl)
+    return new
 
-    _extend_position_tables(root)
-    rt = pd.read_csv(p("Rosters", "roster_table.csv"))
-    ct = pd.read_csv(p("Rosters", "contracts.csv"))
-    ids = new["player_id"].tolist()
-    team_rows = ids[:n_teams * PER_TEAM]
-    salary = int(ct["Offer"].min()) if len(ct) else 1000000
-    add = [{"team": i % n_teams, "player": pid, "contract": 2} for i, pid in enumerate(team_rows)]
-    rt = pd.concat([rt, pd.DataFrame(add)], ignore_index=True)
-    ct = pd.concat([ct, pd.DataFrame([{"Team": a["team"], "Player": a["player"], "Offer": salary} for a in add])], ignore_index=True)
-    rt.to_csv(p("Rosters", "roster_table.csv"), index=False)
-    ct.to_csv(p("Rosters", "contracts.csv"), index=False)
+
+def add_free_snappers(n, seed=None, root="."):
+    """Renouvellement annuel : `n` nouveaux long snappers libres (ils ne sont jamais draftés : seule source du poste avec la génération initiale)."""
+    ratings = pd.read_csv(os.path.join(root, "Players", "all_players_ratings.csv"))
+    pot = pd.read_csv(os.path.join(root, "Players", "all_players_potentials.csv"))
+    espn = pd.read_csv(os.path.join(root, "Players", "all_players_espn.csv"))
+    weights = pd.read_csv(os.path.join(root, "Players", "Players_weights.csv"), sep=";")
+    weights = weights[weights["Position"] == "LS"]
+    for df in (ratings, pot, espn):
+        if "long_snapping" not in df.columns:
+            df["long_snapping"] = BASE
+    append_players(root, n, seed, ratings, pot, espn, weights)
     return n
+
+
+def _ensure_archive_columns(root):
+    """Les fichiers de joueurs partis (retraités, archivés) reçoivent la colonne en dernier, comme le fichier des ratings : les lignes ajoutées ensuite gardent la même largeur."""
+    for f in ("archived_players.csv", "retired_players.csv", "all_players_ratings_tmp.csv", "all_players_potentials_tmp.csv"):
+        path = os.path.join(root, "Players", f)
+        if os.path.exists(path):
+            df = pd.read_csv(path)
+            if "kick_power" in df.columns and "long_snapping" not in df.columns:
+                df["long_snapping"] = BASE
+                df.to_csv(path, index=False)
 
 
 def _ensure_minimum(root):

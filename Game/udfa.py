@@ -17,6 +17,7 @@ from Game.core import OFFSEASON_ROSTER_LIMIT, _commit, teams_info, write_save
 BATCH = 3
 AI_MAX_ROUNDS = 5
 YEARS = 3
+NEW_SNAPPERS = 8                 # nouveaux long snappers libres par an
 NEED_BONUS = 4.0
 
 
@@ -27,6 +28,8 @@ def is_open(save):
 
 def open_window(save):
     """Ouvre l'étape (appelée à la fin de la draft)."""
+    from Players import add_long_snappers                                  # les long snappers ne sont jamais draftés : ils arrivent chaque année dans la réserve
+    add_long_snappers.add_free_snappers(NEW_SNAPPERS, seed=int(save.get("year") or 0))
     save["udfa"] = {"year": save.get("year"), "open": True, "round": 0, "signed": []}
 
 
