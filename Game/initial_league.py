@@ -12,7 +12,7 @@ from Game.core import write_save
 
 ROUNDS = 53
 CLOCK_MINUTES = 1.5                       # chrono court : 1 696 sélections à faire
-CLEAR_FILES = ["Rosters/roster_table.csv", "Rosters/contracts.csv", "Rosters/depth_chart.csv", "Rosters/roster_flags.csv"]
+CLEAR_FILES = ["Rosters/roster_table.csv", "Rosters/contracts.csv", "Rosters/depth_chart.csv", "Rosters/st_depth.csv", "Rosters/roster_flags.csv"]
 
 
 def is_initial(save):

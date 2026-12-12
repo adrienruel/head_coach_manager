@@ -78,5 +78,99 @@ class SnapEngineTests(unittest.TestCase):
         self.assertGreater(bad_rate(50), 0.015)
 
 
+class OffensiveStAttributesTests(unittest.TestCase):
+    def test_offensive_players_get_tackling_for_special_teams(self):
+        from Players import st_attributes
+        n = 400
+        df = pd.DataFrame({"position": ["WR"] * n, "tackle": 10.0, "strength": 10.0, "speed": 75.0, "size": 60.0, "awareness": 65.0})
+        out = st_attributes.fill(df.copy(), seed=1)
+        self.assertGreater((out["tackle"] >= 60).mean(), 0.1)            # il y a de vrais joueurs d'équipes spéciales
+        self.assertLess((out["tackle"] >= 60).mean(), 0.45)
+        again = st_attributes.fill(out.copy(), seed=2)
+        self.assertTrue((again["tackle"] == out["tackle"]).all())        # idempotent
+        qb = st_attributes.fill(pd.DataFrame({"position": ["QB"], "tackle": [10.0], "strength": [10.0], "speed": [60.0]}), seed=1)
+        self.assertEqual(qb["tackle"].iloc[0], 10.0)
+
+
+class StarExposureTests(unittest.TestCase):
+    def test_star_costs_more_than_a_reserve_on_special_teams(self):
+        from FootballEngine import special_teams as S
+        from FootballEngine.roster import Player
+        a = {"tackle": 70.0, "speed": 80.0, "strength": 70.0, "awareness": 70.0}
+        star = Player("s", "S", "LB", 95.0, dict(a))
+        reserve = Player("r", "R", "LB", 70.0, dict(a))
+        self.assertLess(S.fitness(star, "KO", "cover", rank_in_position=0), S.fitness(reserve, "KO", "cover", rank_in_position=6))
+        ol = Player("o", "O", "OL", 85.0, {"run_block_strength": 80.0, "pass_block_footwork": 80.0, "strength": 80.0, "awareness": 70.0})
+        self.assertGreater(S.fitness(ol, "PUNT", "protect", 0), S.fitness(ol, "KO", "cover", 0) - 15)      # l'OL titulaire protège le punt sans que ça lui coûte
+
+    def test_special_teams_snaps_wear_players_out(self):
+        from Game import player_status as PS
+        self.assertGreater(PS.WEAR_ST_SNAP, 0)
+
+
+class StDepthTests(unittest.TestCase):
+    def test_hand_set_slot_is_kept_and_specialists_are_protected(self):
+        import random
+        from FootballEngine import special_teams as S
+        from FootballEngine.roster import Player
+
+        class Team:
+            name = "T"
+
+            def __init__(self):
+                self.players = {"LB": [Player(f"lb{i}", f"LB{i}", "LB", 70.0 + i, {"tackle": 70.0, "speed": 70.0, "awareness": 70.0}) for i in range(14)],
+                                "K": [Player("k", "K", "K", 80.0, {})], "P": [Player("p", "P", "P", 80.0, {})], "LS": [Player("ls", "LS", "LS", 80.0, {})]}
+
+            def best(self, pos):
+                return (self.players.get(pos) or [None])[0]
+
+        t = Team()
+        unit = dict(S.auto_unit(t, "KO", {"C1": "lb0"}))
+        self.assertEqual(unit["C1"].id, "lb0")                       # le choix du joueur prime sur l'aptitude
+        self.assertEqual(unit["K"].id, "k")
+        self.assertEqual(len({p.id for p in unit.values()}), len(unit))
+        punt = dict(S.auto_unit(t, "PUNT"))
+        self.assertEqual((punt["P"].id, punt["LS"].id), ("p", "ls"))
+
+
+class StTrainingTests(unittest.TestCase):
+    def test_ai_share_depends_on_philosophy_and_staff(self):
+        from unittest import mock
+        from Game import training
+
+        class C:
+            def __init__(self, pc=0, gp=0, teaching=0, st_focus=50):
+                self.play_calling, self.gameplanning, self.teaching, self.st_focus = pc, gp, teaching, st_focus
+
+        def share(hc, oc, dc, st):
+            with mock.patch("FootballEngine.roster.coach_table", return_value={"T": {"HC": hc, "OC": oc, "DC": dc, "ST": st}}):
+                return training.ai_st_share("T")
+
+        even = C(70, 70)
+        self.assertEqual(share(C(st_focus=15), even, even, C(teaching=70)), 0)           # head coach tourné vers l'attaque / la défense
+        self.assertEqual(share(C(st_focus=85), even, even, C(teaching=70)), 20)          # head coach qui aime les équipes spéciales
+        self.assertEqual(share(C(st_focus=50), even, even, C(teaching=70)), 10)
+        self.assertEqual(share(C(st_focus=50), C(95, 95), even, C(teaching=55)), 0)      # des coordinateurs bien meilleurs que le coach ST pèsent aussi
+        self.assertEqual(training.ai_st_share("Nowhere"), training.DEFAULT_ST)
+
+
+class StGameTests(unittest.TestCase):
+    def test_2d_game_uses_special_teams_units_and_records_returns(self):
+        import pandas as pd
+        from FootballEngine import roster
+        from FootballEngine.game import simulate_game
+        names = pd.read_csv("Teams/team_info.csv", sep=";")["Team"].tolist()
+        tot = {"st_snaps": 0, "kr_att": 0, "pr_att": 0, "st_tackles": 0}
+        for i in range(6):
+            r = simulate_game(roster.load_team(names[0]), roster.load_team(names[1]), seed=i, engine="2d")
+            for v in r.stats.values():
+                for k in tot:
+                    tot[k] += v[k]
+        self.assertGreater(tot["st_snaps"], 500)
+        self.assertGreater(tot["kr_att"], 5)
+        self.assertGreater(tot["pr_att"], 5)
+        self.assertGreater(tot["st_tackles"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()

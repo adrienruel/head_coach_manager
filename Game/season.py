@@ -357,8 +357,11 @@ def _after_week(save, week, rows, game_ids=()):
     touches = None
     if len(week_stats) and {"rush_att", "rec"} <= set(week_stats.columns):
         touches = (week_stats["rush_att"].fillna(0) + week_stats["rec"].fillna(0)).groupby(week_stats["player_id"]).sum().to_dict()      # charge du match
+    st_snaps = None
+    if len(week_stats) and "st_snaps" in week_stats.columns:
+        st_snaps = week_stats["st_snaps"].fillna(0).groupby(week_stats["player_id"]).sum().to_dict()      # actions d'équipes spéciales du match
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
-                                      game_injuries=match_injuries, touches=touches)
+                                      game_injuries=match_injuries, touches=touches, st_snaps=st_snaps)
     from Game import conduct as _conduct
     idle = (status["injured_weeks"].fillna(0) > 0) | status["player_id"].isin(_conduct.suspended_weeks())
     status["idle_weeks"] = (status["idle_weeks"].fillna(0.0) if "idle_weeks" in status.columns else 0.0) + idle.astype(float)   # rouille : lue par la progression

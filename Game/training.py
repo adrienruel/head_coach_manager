@@ -47,7 +47,26 @@ def st_share(save, team=None):
     """Part du temps d'entraînement donnée aux équipes spéciales (en %)."""
     if team is None or team == save.get("team"):
         return int(save.get("st_practice", DEFAULT_ST))
-    return DEFAULT_ST
+    return ai_st_share(team)
+
+
+def ai_st_share(team) -> int:
+    """
+    Part du temps d'entraînement qu'une équipe IA donne aux équipes spéciales. Elle vient de la philosophie du head coach (`st_focus` : 0 = attaque et défense d'abord,
+    100 = équipes spéciales d'abord) corrigée par la valeur du staff : un coordinateur offensif ou défensif bien meilleur que celui des ST pousse à négliger les ST (0 %),
+    un coordinateur ST dominant les fait travailler davantage (20 %) ; sinon 10 %.
+    """
+    try:
+        from FootballEngine import roster
+        coaches = roster.coach_table().get(team) or {}
+        hc, oc, dc, st = coaches.get("HC"), coaches.get("OC"), coaches.get("DC"), coaches.get("ST")
+        if not (hc and oc and dc and st):
+            return DEFAULT_ST
+        side = max((oc.play_calling + oc.gameplanning) / 2.0, (dc.play_calling + dc.gameplanning) / 2.0)
+        score = float(hc.st_focus) + 1.0 * (float(st.teaching) - side)        # philosophie du head coach, corrigée par ce que valent ses coordinateurs
+    except Exception:  # noqa: BLE001 - sans staff connu : réglage par défaut
+        return DEFAULT_ST
+    return 0 if score < 32.0 else 20 if score > 68.0 else DEFAULT_ST
 
 
 def set_st_share(save, value):

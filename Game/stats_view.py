@@ -14,6 +14,9 @@ CATEGORIES = {
     "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
     "Receptions": ([("targets", "Targets"), ("rec", "rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
     "Defense": ([("tackles", "Plaq."), ("tfl", "Losses"), ("sacks", "Sacks"), ("ints", "INT")], "tackles", None),
+    "Returns": ([("kr_att", "KR"), ("kr_yds", "KR yds"), ("kr_avg", "KR avg."), ("kr_td", "KR TD"), ("pr_att", "PR"), ("pr_yds", "PR yds"), ("pr_avg", "PR avg."), ("pr_td", "PR TD")],
+                "ret_yds", ("ret_att", 1)),
+    "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles")], "st_tackles", ("st_tackles", 1)),
     "Kickers": ([("fgm", "FG"), ("fga", "FG attempted"), ("fg_pct", "%"), ("punts", "Sacks"), ("punt_avg", "Avg. score.")], "fgm", None),
 }
 TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Pass yds"), ("rush_yds", "Rush Yds"),
@@ -41,6 +44,9 @@ def _derived(totals):
     t["yac_avg"] = t["rec_yds"] / t["rec"].replace(0, np.nan)
     t["fg_pct"] = 100.0 * t["fgm"] / t["fga"].replace(0, np.nan)
     t["punt_avg"] = t["punt_yds"] / t["punts"].replace(0, np.nan)
+    t["kr_avg"] = t["kr_yds"] / t["kr_att"].replace(0, np.nan)
+    t["pr_avg"] = t["pr_yds"] / t["pr_att"].replace(0, np.nan)
+    t["ret_att"], t["ret_yds"] = t["kr_att"] + t["pr_att"], t["kr_yds"] + t["pr_yds"]
     return t
 
 

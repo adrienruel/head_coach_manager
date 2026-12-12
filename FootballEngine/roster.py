@@ -78,6 +78,7 @@ class Coach:
     scheme: str = ""
     trick_plays: float = 50.0         # goût des jeux truqués (reverse, flea flicker) et des fausses courses
     youth: float = 50.0               # préférence du head coach : 0 = vétérans, 100 = jeunes (choix des titulaires à talent proche)
+    st_focus: float = 50.0            # philosophie du head coach : 0 = tout pour l'attaque et la défense (équipes spéciales négligées), 100 = les équipes spéciales d'abord
 
 
 @dataclass
@@ -144,6 +145,12 @@ def _player(row, mastery=None, traits=None, wear=None, body=None, morale=None) -
                   morale_pts=(((morale or {}).get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))
 
 
+def _default_st_focus(name) -> float:
+    """Priorité aux équipes spéciales par défaut d'un head coach sans valeur enregistrée : stable (tirée du nom, autre graine que la jeunesse), de 15 à 85."""
+    import zlib
+    return 15.0 + zlib.crc32(("st:" + str(name)).encode("utf-8")) % 71
+
+
 def _default_youth(name) -> float:
     """Préférence jeunes / vétérans par défaut d'un coach sans valeur enregistrée : stable (tirée du nom), de 20 à 80, moyenne 50."""
     import zlib
@@ -158,7 +165,7 @@ def _coach(row) -> Coach:
     return Coach(str(row.get("name", "?")), val("play_calling", 65), val("gameplanning", 65), val("discipline", 65), val("run_pass", 50),
                  val("aggressiveness", 50), val("blitz", 50), val("man_zone", 50), val("tempo", 50), val("pass_depth", 50),
                  val("teaching", 65), val("team_chemistry", 65), "" if scheme is None or pd.isna(scheme) else str(scheme),
-                 val("trick_plays", 50), val("youth", _default_youth(row.get("name"))))
+                 val("trick_plays", 50), val("youth", _default_youth(row.get("name"))), val("st_focus", _default_st_focus(row.get("name"))))
 
 
 def _records(df: pd.DataFrame) -> List[dict]:
@@ -313,7 +320,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
