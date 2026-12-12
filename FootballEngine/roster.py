@@ -237,6 +237,18 @@ def philosophy_weights(path=PHILOSOPHY_PATH, weights_path=WEIGHTS_PATH):
     return out
 
 
+YOUTH_PATH = "Rosters/team_youth.csv"       # Team, youth : préférence de composition automatique (0 vétérans ... 100 jeunes) : équipes en reconstruction, réglage du joueur
+REBUILD_YOUTH = 85.0
+
+
+def team_youth(path=YOUTH_PATH) -> Dict[str, float]:
+    """{équipe: préférence jeunes / vétérans} des équipes qui en ont une (sinon c'est celle du head coach)."""
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path)
+    return {r.Team: float(r.youth) for r in df.itertuples() if pd.notna(r.youth)}
+
+
 def youth_bonus(ages, youth: float) -> pd.Series:
     """Points de sélection selon l'âge et la préférence du coach (youth 0 = vétérans, 100 = jeunes) : un coach « jeunes » pousse les moins de 27 ans, un coach « vétérans » les plus âgés."""
     term = ((YOUTH_REF_AGE - ages.astype(float)) / YOUTH_AGE_SPAN).clip(-1.0, 1.0)
@@ -253,7 +265,7 @@ def philosophy_delta(g: pd.DataFrame, weights) -> pd.Series:
 
 
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
-               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None, philo=None, base_def=None) -> TeamSheet:
+               mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None, philo=None, base_def=None, youth: Optional[float] = None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
@@ -271,8 +283,9 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
             if philo and pos in philo:
                 g = g.assign(grade_sel=g["grade_sel"] + PHILOSOPHY_SELECTION * philosophy_delta(g, philo[pos]))
             hc = (coaches or {}).get("HC")
-            if hc is not None and "age" in g.columns and getattr(hc, "youth", 50.0) != 50.0:
-                g = g.assign(grade_sel=g["grade_sel"] + youth_bonus(g["age"], hc.youth))
+            pref = youth if youth is not None else (getattr(hc, "youth", 50.0) if hc is not None else 50.0)       # préférence de l'équipe (reconstruction, réglage du joueur) ou, à défaut, celle du head coach
+            if "age" in g.columns and pref != 50.0:
+                g = g.assign(grade_sel=g["grade_sel"] + youth_bonus(g["age"], pref))
             if morale:
                 g = g.assign(grade_sel=g["grade_sel"] + MORALE_SELECTION * g["player_id"].astype(str).map(
                     lambda pid: (morale.get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))
@@ -296,7 +309,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -308,7 +321,8 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         base = load_base_offense()
         base_def = load_base_defense()
         philo = philosophy_weights()
-        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t))
+        youth = team_youth()
+        _LEAGUE["teams"] = {t: build_team(t, g, depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t), youth.get(t))
                             for t, g in frame.groupby(team_col)}
         if os.path.exists(ST_READY_PATH):
             st = pd.read_csv(ST_READY_PATH)

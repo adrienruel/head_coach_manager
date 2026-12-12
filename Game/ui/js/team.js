@@ -70,11 +70,16 @@ const ROLE_OF_SLOT={LT:"OT",RT:"OT",LG:"G",RG:"G",C:"C",LE:"DE",RE:"DE","DT-G":"
 const SLOT_TIP={OL:"Order matters: runs to the left are blocked by LT and LG, in the center by LG, C and RG, to the right by RG and RT. On protection, each blocker faces the rusher of the same rank.",
   DL:"Order matters: LT and DT-G face the left runs, DT-D and RE face the right ones."};
 async function vDepth(){
-  DEPTH=await api("/api/depth");drawDepth();
+  DEPTH=await api("/api/depth");DEPTH_YOUTH=(await api("/api/depth_pref")).youth;drawDepth();
 }
+let DEPTH_YOUTH=null;
+async function setDepthYouth(v,auto){try{await api("/api/depth_youth",{youth:auto?null:+v});DEPTH_YOUTH=auto?null:+v;DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}}
 function drawDepth(){
   $("#main").innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Depth chart</h2>
     <p class="muted">Set your starters for each position (the first on the list plays; an injured player is replaced by the next). A position without a setting is managed automatically: best players first.</p>
+    <div class="row" style="gap:10px;align-items:center;margin:6px 0"><span class="muted">Automatic lineup preference (positions you have not set by hand; players of close grade):</span>
+      <span>Veterans</span><input type="range" min="0" max="100" step="5" value="${DEPTH_YOUTH==null?50:DEPTH_YOUTH}" onchange="setDepthYouth(this.value,false)" ${DEPTH_YOUTH==null?'style="opacity:.55"':""}><span>Youth</span>
+      <button class="btn" ${DEPTH_YOUTH==null?"disabled":""} onclick="setDepthYouth(50,true)">Head coach's choice</button></div>
     <p class="muted">Placement: <b>OL</b> = LT, LG, C, RG, RT (OT = tackle, G = guard, C = center; your best blockers on the left help runs to the left) ; <b>DL</b> Opponent, DT-G, DT-D, RE (DE / DT) ; <b>RB</b> : a running back then a fullback (FB) for two-back formations. A player out of position (in red) loses some attribute points.</p></div>
     <div class="grid2">${Object.entries(DEPTH).map(([pos,d])=>`<div class="card"><div class="row"><h2 style="margin:0">${pos}</h2><span class="muted">${d.starters} starter${d.starters>1?"s":""} · ${d.custom?"set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetDepth('${pos}')">Reset</button>`:""}</div>
       <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td title="${SLOT_TIP[pos]||""}">${(d.slots||[])[i]&&i<d.starters?`<b>${d.slots[i]}</b>`:i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.role?` <span class="chip" style="font-size:11px;${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"color:var(--bad,#c33)":""}" title="${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"Out of role: attribute penalty":"Role"}">${p.role}</span>`:""}${p.injured_weeks>0?` <span class="bad" title="Injured">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} yrs</td>

@@ -11,6 +11,8 @@ from Players import roles
 from Game import stats as game_stats
 from Game import stats_view
 from Game import progression_report, roster_flags
+from FootballEngine.roster import youth_bonus
+from Game.core import write_save
 from Game.core import POSITIONS, load_flags, write_flags, _eval_for_team, _fmt, load_status, release_contract, teams_info, _commit, OFFSEASON_ROSTER_LIMIT
 
 
@@ -251,6 +253,7 @@ def depth_chart(save):
     injured = status.drop_duplicates("player_id").set_index("player_id")["injured_weeks"].to_dict() if len(status) else {}
     depth = _depth_table()
     depth = depth[depth["team"] == team]
+    youth_pref = save.get("depth_youth")                              # votre préférence jeunes / vétérans pour la composition automatique (None : celle du head coach)
     out = {}
     for pos in [p for p in POSITIONS if p not in ("K", "P")]:          # un seul K et un seul P : pas de composition à gérer
         group = mine[mine["position"] == pos].copy()
@@ -258,7 +261,8 @@ def depth_chart(save):
         custom = bool(order)
         rank = {pid: i for i, pid in enumerate(order)}
         group["_rank"] = group["player_id"].map(rank).fillna(10_000)
-        group = group.sort_values(["_rank", "grade"], ascending=[True, False])
+        group["_sel"] = group["grade"].fillna(0) + (youth_bonus(group["age"], youth_pref) if youth_pref is not None and not custom else 0.0)     # même règle que le moteur
+        group = group.sort_values(["_rank", "_sel"], ascending=[True, False])
         if not custom and pos in roles.SLOTS:                          # composition automatique : chaque rôle à son emplacement (LT, LG, C...)
             rows = group.fillna({"grade": 0}).to_dict("records")
             group = pd.DataFrame(roles.auto_order(pos, rows))
@@ -283,6 +287,20 @@ def set_depth(save, position, order):
     rows = pd.DataFrame({"team": save["team"], "position": position, "rank": range(len(order)), "player_id": order})
     pd.concat([depth, rows], ignore_index=True).to_csv(DEPTH_PATH, index=False)
     return {"ok": True}
+
+
+def set_depth_youth(save, youth):
+    """Préférence de composition automatique (0 vétérans ... 100 jeunes ; None : celle du head coach) pour les postes dont vous n'avez pas fixé l'ordre."""
+    from FootballEngine import roster as R
+    value = None if youth is None else max(0.0, min(100.0, float(youth)))
+    save["depth_youth"] = value
+    rows = R.team_youth()
+    rows.pop(save["team"], None)
+    if value is not None:
+        rows[save["team"]] = value
+    pd.DataFrame({"Team": list(rows), "youth": list(rows.values())}).to_csv(R.YOUTH_PATH, index=False)
+    write_save(save)
+    return {"ok": True, "depth_youth": value}
 
 
 def reset_depth(save, position):

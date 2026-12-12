@@ -134,6 +134,8 @@ def _prepare_season(save, progress):
         if t != save["team"]:
             rf.fill_roster(t)
     rf.create_full_table()
+    from Game import team_mode
+    team_mode.write_lineup_preferences(save)                  # les équipes en reconstruction préfèrent leurs jeunes pour leurs titulaires
     progress("Schedule...")
     generate_schedule.main(year)
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)

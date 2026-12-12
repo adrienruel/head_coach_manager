@@ -72,3 +72,19 @@ def describe(mode, record=None, strength_rank=None):
               "rebuild": "wants picks and young guys, trades away his veterans",
               "balanced": "values players and picks normally"}[mode]
     return f"{LABELS[mode]} ({detail}) : {effect}" if detail else f"{LABELS[mode]} : {effect}"
+
+
+def write_lineup_preferences(save):
+    """
+    Écrit Rosters/team_youth.csv : préférence de composition automatique de chaque équipe (0 vétérans ... 100 jeunes). Une équipe IA en reconstruction préfère ses jeunes
+    (à notes proches) pour ses titulaires ; votre équipe suit votre réglage (save["depth_youth"], Depth chart) ; les autres gardent la préférence de leur head coach.
+    Appelé au début de chaque saison, quand les modes sont à jour.
+    """
+    import pandas as pd
+    from FootballEngine import roster as R
+    from Game import trade_api
+    modes = trade_api.TradeContext(save).modes()
+    rows = [{"Team": t, "youth": R.REBUILD_YOUTH} for t, v in modes.items() if v["mode"] == "rebuild" and t != save.get("team")]
+    if save.get("depth_youth") is not None:
+        rows.append({"Team": save["team"], "youth": float(save["depth_youth"])})
+    pd.DataFrame(rows, columns=["Team", "youth"]).to_csv(R.YOUTH_PATH, index=False)
