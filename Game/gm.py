@@ -15,6 +15,7 @@ GMS_PATH, PHILOSOPHY_PATH = "Teams/gms.csv", "Teams/draft_philosophy.csv"
 FREE_POOL = 24
 NEW_PER_YEAR = 6
 RETIRE_AGE = 68
+NON_RENEWAL = 0.15              # fin de contrat non renouvelée (hors licenciement) : ~7 changements de GM par an avec les licenciements et retraites, comme la NFL
 _NAMES = {}
 
 
@@ -137,7 +138,7 @@ def offseason(year, user_team=None):
         leaves = row["gm_id"] in set(retired)
         if not leaves and team != user_team and team in wins:
             leaves = rng.random() < G.firing_probability(wins[team])
-        if not leaves and row["years"] <= 1 and rng.random() < 0.3:
+        if not leaves and row["years"] <= 1 and rng.random() < NON_RENEWAL:
             leaves = True                                       # fin de contrat non renouvelée
         if leaves:
             free = df[(df["Team"].fillna("") == "") & ~df["gm_id"].isin(retired)]
