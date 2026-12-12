@@ -211,6 +211,24 @@ class SingleTrade(unittest.TestCase):
             if t and t["buyer"] == buyer:
                 self.assertGreaterEqual(15 - (len(t["picks"]) - 1), floor - 1e-9, t)
 
+    def test_a_buyer_never_gives_so_many_future_picks_that_it_ends_below_the_floor_after_the_next_draft(self):
+        """La prochaine draft consomme la première année : il doit rester assez de picks lointains (7 sur 14) pour qu'avec l'année ajoutée l'équipe garde 14 picks."""
+        dc = self.dc.copy()
+        buyer = "T03"
+        far = dc.index[(dc["Owner"] == buyer) & (dc["Year"] > dc["Year"].min())]
+        dc.loc[far[8:], "Owner"] = "T04"                              # 8 picks lointains seulement (seuil : 7) ; il garde tous ses picks de l'année proche
+        phil = make_philosophy(2, ["Aggressive"] * 32, ["Up"] * 32)
+        floor = T.survivor_floor(dc)
+        near = dc["Year"].min()
+        for i in range(120):
+            sel, rnd, owner = int(self.order.loc[i, "Pick"]), int(self.order.loc[i, "Round"]), self.order.loc[i, "Teams"]
+            owner = dc.loc[dc["Pick"] == sel, "Owner"].iloc[0]
+            gaps = {t: 8.0 if t == buyer else 0.0 for t in TEAMS}
+            t = T.find_trade(sel, rnd, owner, dc, phil, gaps, year=START_YEAR)
+            if t and t["buyer"] == buyer:
+                given_far = sum(1 for k in t["picks"] if int(k.split("-")[0]) > near)
+                self.assertGreaterEqual(8 - given_far, floor - 1e-9, t)
+
     def test_no_trade_when_everybody_values_the_pick_the_same(self):
         """Mêmes écarts de tableau et philosophies neutres : personne ne paie la prime du vendeur (tour 1 : sans tolérance)."""
         phil = make_philosophy(0, ["Neutral"] * 32, ["Neutral"] * 32)

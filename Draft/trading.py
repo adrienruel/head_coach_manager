@@ -137,7 +137,7 @@ def min_bundle(rnd):
     return MIN_BUNDLE if int(rnd) <= 3 else 1
 
 
-def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE, cost=None, bonus=None, max_k=None):
+def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE, cost=None, bonus=None, max_k=None, far=None, max_far=None):
     """
     Meilleur lot (indices) de MIN_BUNDLE à MAX_BUNDLE picks dont la somme est dans [low, high] :
     la plus grande somme (mode "max", ce que le vendeur retient) ou la plus petite (mode "min", l'offre la plus juste).
@@ -151,6 +151,8 @@ def _bundle(values, low, high, mode="max", min_k=MIN_BUNDLE, cost=None, bonus=No
         sums = values[combos].sum(axis=1)
         paid = sums if cost is None else cost[combos].sum(axis=1)       # coût perçu par l'acheteur (ses propres picks lui coûtent davantage)
         ok = (sums >= low) & (paid <= high)
+        if max_far is not None and far is not None:                     # le lot ne doit pas vider les picks que l'acheteur garde au-delà de la prochaine draft
+            ok &= far[combos].sum(axis=1) <= max_far
         if not ok.any():
             continue
         score = sums if bonus is None else sums + bonus[combos].sum(axis=1)     # à valeur proche, le vendeur retient le lot qui lui rend ses propres picks
@@ -183,6 +185,21 @@ PICK_SCARCITY_CAP = 20.0
 PICK_FLOOR = 14                  # seuil dur : une équipe ne descend jamais sous 14 picks sur 3 saisons (base 21 ; minimum NFL actuel : 16) ; proportionnel à la moyenne de la ligue (14 / 21)
 PICK_FLOOR_RATIO = PICK_FLOOR / 21.0
 PICK_FORBIDDEN = 1e6             # multiplicateur prohibitif sous le seuil
+
+
+def survivor_floor(draft_capital):
+    """
+    Picks qu'une équipe doit garder AU-DELÀ de la prochaine draft pour ne pas passer sous PICK_FLOOR sur 3 saisons : la prochaine draft consomme les picks de la première année,
+    il ne reste que les suivants, auxquels s'ajoute une année de ses propres picks. Le total des picks ne suffit donc pas (une équipe peut en avoir 21 dont 14 de la saison qui vient).
+    """
+    mean = len(draft_capital) / max(1, draft_capital["Team"].nunique())
+    per_year = mean / max(1, draft_capital["Year"].nunique())
+    return max(0.0, PICK_FLOOR_RATIO * mean - per_year)
+
+
+def survivors(draft_capital, team):
+    """Picks de `team` des années suivant la prochaine draft."""
+    return int(((draft_capital["Owner"] == team) & (draft_capital["Year"] > draft_capital["Year"].min())).sum())
 
 
 def scarcity_multiplier(draft_capital, team, giving=0):
@@ -305,6 +322,11 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
     clock_pos = draft_capital.index.get_loc(on_clock.index[0])
     values_all = draft_capital["Value"].to_numpy(dtype=float)
     owner_positions = draft_capital.groupby("Owner").indices       # {équipe: positions de ses picks}, calculé une seule fois
+    years_all = draft_capital["Year"].to_numpy()
+    far_all = years_all > years_all.min()                           # picks qui survivront à la prochaine draft
+    survivor_floor_value = survivor_floor(draft_capital)
+    clock_far = int(far_all[clock_pos])
+    survivors_buyer = lambda t: int(far_all[owner_positions.get(t, [])].sum())      # noqa: E731
 
     seller_phil = philosophy.loc[seller] if seller in philosophy.index else {}
     asking = base * (1 + (8 - rnd) * EARLY_ROUND_BONUS) * hold_multiplier(seller_phil) * (1 + gaps.get(seller, 0) / 100)
@@ -338,6 +360,7 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
         max_k = max(1, int(np.floor(owned - PICK_FLOOR_RATIO * mean_picks + 1 + 1e-9)))
         if max_k < min_bundle(rnd):
             continue
+        max_far = max(0, int(np.floor(survivors_buyer(buyer) + clock_far - survivor_floor_value + 1e-9)))     # picks lointains que l'acheteur peut encore donner
         vals = values_all[positions]
         # malus de l'acheteur (rétention : il a déjà dispersé ses propres picks ; rareté : il en manque et le lot en réduit le nombre) : seulement sur
         # SES PROPRES picks du lot (payer avec des picks acquis ailleurs ne coûte rien de plus) et seulement si le nombre de picks baisse (k > 1)
@@ -356,7 +379,7 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
                         HOME_PICK_PREMIUM - 1.0, 0.0) * vals
         if year:                                                      # les picks de cette draft disparaissent aussitôt : ils déplacent moins de capital futur que des picks futurs
             home = home + np.where(draft_capital["Year"].to_numpy()[positions] == year, CURRENT_YEAR_PREFERENCE, 0.0) * vals
-        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), cost=cost, bonus=home, max_k=max_k)
+        found = _bundle(vals, low, willingness, "max", min_bundle(rnd), cost=cost, bonus=home, max_k=max_k, far=far_all[positions], max_far=max_far)
         if found is not None and (best is None or found[1] > best["bundle_value"] + 1e-9):
             idx, total = found
             best_idx = positions[idx]

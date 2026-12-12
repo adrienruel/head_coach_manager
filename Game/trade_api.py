@@ -256,12 +256,19 @@ class TradeContext:
                 if len(ins) > len(outs) and above > 1.0:
                     pick_in -= (1.0 - 1.0 / above) * self.pick_values(ins) * self.trading.acquire_multiplier(phil)
         net_out = len(pick_out_keys) - len(pick_in_keys)
-        if team != self.save["team"] and net_out > 0:              # une équipe IA à court de picks cède plus difficilement SES PROPRES picks (malus doux) ;
+        if team != self.save["team"] and (pick_out_keys or pick_in_keys):
+            mult = 1.0
             own_keys = [k for k in pick_out_keys if str(k).endswith("-" + team)]       # pas de malus à nombre égal ni sur des picks acquis ailleurs
-            mult = self.trading.scarcity_multiplier(self.capital, team, giving=net_out)
+            if net_out > 0:                                          # une équipe IA à court de picks cède plus difficilement SES PROPRES picks (malus doux)
+                mult = self.trading.scarcity_multiplier(self.capital, team, giving=net_out)
+            near = int(self.capital["Year"].min())
+            far_out = sum(1 for k in pick_out_keys if int(str(k).split("-")[0]) > near)
+            far_in = sum(1 for k in pick_in_keys if int(str(k).split("-")[0]) > near)
+            if far_out > far_in and self.trading.survivors(self.capital, team) - far_out + far_in < self.trading.survivor_floor(self.capital):
+                mult = self.trading.PICK_FORBIDDEN                  # il ne lui resterait pas assez de picks après la prochaine draft pour garder 14 picks sur 3 saisons
             if mult >= self.trading.PICK_FORBIDDEN:                  # plancher dur : sous le seuil, AUCUN pick ne part (même ceux acquis ailleurs)
                 pick_out += (mult - 1.0) * self.pick_values(pick_out_keys)
-            elif own_keys:
+            elif own_keys and mult > 1.0:
                 pick_out += (mult - 1.0) * self.pick_values(own_keys)
         # l'équipe adverse (IA) évalue selon son mode ; vos propres valeurs affichées restent neutres
         mode = self.modes()[team]["mode"] if team != self.save["team"] else "balanced"
