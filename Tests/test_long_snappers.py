@@ -41,5 +41,34 @@ class LongSnapperTests(unittest.TestCase):
             self.assertNotIn('"LS"', open(f, encoding="utf-8").read())
 
 
+class SnapEngineTests(unittest.TestCase):
+    def _game(self):
+        from FootballEngine import game as G
+        g = G.Game.__new__(G.Game)
+        return G, g
+
+    def test_snap_effect_scales_with_quality(self):
+        import random
+        from FootballEngine import game as G
+        from FootballEngine.roster import Player
+
+        class Team:
+            def __init__(self, p):
+                self.p = p
+
+            def best(self, pos):
+                return self.p if pos == "LS" else None
+
+        def bad_rate(skill):
+            ls = Player("x", "X", "LS", 70.0, {"long_snapping": skill, "awareness": skill})
+            g = G.Game.__new__(G.Game)
+            g.rng, g.teams, g.stats = random.Random(3), {"T": Team(ls)}, {}
+            n = sum(g._snap("T")[1] for _ in range(6000))
+            return n / 6000
+
+        self.assertLess(bad_rate(95), bad_rate(50))
+        self.assertGreater(bad_rate(50), 0.015)
+
+
 if __name__ == "__main__":
     unittest.main()
