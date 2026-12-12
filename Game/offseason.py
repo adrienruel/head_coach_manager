@@ -6,7 +6,7 @@ Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce 
 import zlib
 import numpy as np
 import pandas as pd
-from Game import economy
+from Game import economy, team_mode
 from Game import signing as SG
 from Game import free_agency as FA
 from Game import gm, gm_requests, modes
@@ -465,6 +465,17 @@ def _injury_risks(ratings):
     return SG.injury_risks(ratings, load_status(), knowledge.load_body())
 
 
+def _pick_wealth():
+    """{équipe: capital de picks détenu / part moyenne} (1 = la moyenne de la ligue)."""
+    import os
+    if not os.path.exists("Rosters/draft_capital.csv"):
+        return {}
+    dc = pd.read_csv("Rosters/draft_capital.csv")
+    values = dc.groupby("Owner")["Value"].sum()
+    mean = float(values.sum()) / max(1, len(values))
+    return (values / mean).to_dict() if mean > 0 else {}
+
+
 def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     """État de chaque équipe IA pour les enchères : marge salariale, effectif, effectif par poste, seuils de titulaire, notes."""
     teams = teams_info()["Team"].tolist()
@@ -483,6 +494,7 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     caps = team_caps(save)
     neg_factors = gm.negotiation_factors()
     rookies = rookie_reserve(save)
+    wealth = _pick_wealth()
     for ti, team in enumerate(teams):
         if (team == save["team"] and not ai_for_user) or team not in ev_idx:
             continue
@@ -500,6 +512,7 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
                         "thresholds": thresholds, "minimum": {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS},
                         "starters": {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS},
                         "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY + rookies.get(team, 0.0), "neg_factor": neg_factors.get(team, 1.0),
+                        "spend": team_mode.spend_pressure(wealth.get(team, 1.0), (caps[team] - float(payroll.get(ti, 0.0))) / max(1.0, caps[team])),
                         "grades": {pid: float(grades[pid]) - char.penalty(team, pid) for pid in fa_ids if pid in grades.index},
                         "behavior": {pid: SG.behavior_risk(char.penalty(team, pid)) for pid in fa_ids if pid in grades.index}}
     return states
