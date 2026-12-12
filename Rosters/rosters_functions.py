@@ -107,6 +107,13 @@ def fill_roster(team):
                 fas_position = fas[fas['Position'] == pos]
                 fas_position = char(fas_position)                   # les joueurs à problèmes connus sont écartés (selon le GM), sauf s'il n'y a pas d'autre choix
                 fas_position = fas_position.sort_values('Final Grade', ascending=False)
+                if fas_position.empty:                              # aucun agent libre évalué à ce poste : repli sur la note réelle des agents libres, à défaut on laisse l'effectif court
+                    raw = list_free_agents()
+                    raw = raw[raw['position'] == pos].sort_values('grade', ascending=False)
+                    if raw.empty:
+                        print(f"fill_roster: no free agent at {pos} for {team}, roster left short")
+                        break
+                    fas_position = pandas.DataFrame({'Player': raw['name'], 'Final Grade': raw['grade']})
                 top_fa = fas_position.head(1)['Player'].values[0]
 
                 player_id = players_id.loc[players_id['name'] == top_fa, 'player_id'].iloc[0]
