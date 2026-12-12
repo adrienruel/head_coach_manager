@@ -189,5 +189,22 @@ class WeeklyAuction(unittest.TestCase):
         self.assertLess(len(pool), len(self.players))
 
 
+class SpendPressureTests(unittest.TestCase):
+    def test_team_with_capital_pays_more_and_looks_at_marginal_upgrades(self):
+        rng = lambda: np.random.default_rng(1)  # noqa: E731
+        base = [FA.team_valuation(10e6, 80.0, 80.0, 70.0, 4, 2, 2, rng(), spend=0.0) for _ in range(1)][0]
+        rich = FA.team_valuation(10e6, 80.0, 80.0, 70.0, 4, 2, 2, rng(), spend=1.0)
+        self.assertGreater(rich, base * 1.2)
+        # un joueur à peine sous le titulaire : ignoré par une équipe normale, pris par une équipe qui veut dépenser
+        self.assertIsNone(FA.team_valuation(10e6, 69.9, 69.9, 70.0, 4, 2, 2, rng(), spend=0.0))
+        self.assertIsNotNone(FA.team_valuation(10e6, 69.9, 69.9, 70.0, 4, 2, 2, rng(), spend=1.0))
+
+    def test_spend_pressure_from_cap_room_and_picks(self):
+        from Game import team_mode as TM
+        self.assertEqual(TM.spend_pressure(1.0, 0.05), 0.0)
+        self.assertEqual(TM.spend_pressure(1.0, 0.30), 1.0)
+        self.assertGreater(TM.spend_pressure(2.5, 0.05), 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

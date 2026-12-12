@@ -58,7 +58,11 @@ def contract_years(age, rng):
     return int(rng.integers(1, 3))
 
 
-def team_valuation(market, team_grade, true_grade, threshold, count, minimum, starters, rng):
+SPEND_BOOST = 0.30                 # une équipe qui a du capital à dépenser (marge salariale, picks) paie jusqu'à 30 % de plus pour un joueur qui la renforce
+SPEND_MARGINAL = 0.9              # ... et s'intéresse aux joueurs un peu sous son titulaire (écart en points de spread) quand elle veut se renforcer
+
+
+def team_valuation(market, team_grade, true_grade, threshold, count, minimum, starters, rng, spend=0.0):
     """
     Ce qu'une équipe est prête à payer au maximum pour un agent libre (None = pas intéressée).
     threshold : note du n-ième meilleur joueur de l'équipe à ce poste (n = nombre de titulaires).
@@ -69,10 +73,14 @@ def team_valuation(market, team_grade, true_grade, threshold, count, minimum, st
         factor = 1.15                       # amélioration nette d'un titulaire
     elif team_grade > threshold:
         factor = 1.02                       # titulaire marginal
+    elif spend >= 0.5 and team_grade > threshold - SPEND_MARGINAL * SPREAD_K and count >= starters:
+        factor = 0.95                       # équipe qui doit dépenser : elle prend aussi un joueur à peine sous son titulaire (concurrence, profondeur de qualité)
     elif count < starters + 1:
         factor = 0.80                       # remplaçant manquant
     else:
         return None
+    if spend > 0 and factor >= 1.0:
+        factor *= 1 + SPEND_BOOST * spend                  # du capital à utiliser : on met le prix pour un joueur qui renforce l'équipe
     factor *= 1 + (team_grade - true_grade) / 100          # le scouting de l'équipe peut se tromper
     factor *= 1 + rng.normal(0, 0.05)
     value = market * factor
@@ -99,10 +107,10 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
             if team == user_team or signed_this_week[team] >= limit or st["size"] >= AI_ROSTER_LIMIT:
                 continue
             g = st["grades"].get(pid)
-            if g is None or rng.random() > (STAR_ATTENTION if p["market"] >= STAR_MARKET else ATTENTION):
+            if g is None or rng.random() > min(1.0, (STAR_ATTENTION if p["market"] >= STAR_MARKET else ATTENTION) * (1.0 + 0.5 * st.get("spend", 0.0))):
                 continue
             bid = team_valuation(p["market"], g, p["true_grade"], st["thresholds"].get(pos, -1e9),
-                                 st["counts"].get(pos, 0), st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng)
+                                 st["counts"].get(pos, 0), st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng, st.get("spend", 0.0))
             if bid is not None:                                # risque de blessure, risque de comportement et rapport qualité / prix (Game/signing.py)
                 bid *= SG.bid_factor(p.get("inj_risk", 0.0), st.get("behavior", {}).get(pid, 0.0), p["market"], p["asking"])
             if bid is None or bid < MIN_SALARY or bid > st["cap_room"] - st.get("reserve", 0):

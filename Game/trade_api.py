@@ -105,6 +105,8 @@ class TradeContext:
             phil = self.philosophy.loc[team]["Future_philosophy"] if team in self.philosophy.index and "Future_philosophy" in self.philosophy.columns else "Neutral"
             score = team_mode.mode_score(win_rank_pct[team], strength_pct.get(ti, 0.5), float(age.get(ti, 27.5)), phil)
             score = min(1.0, score + team_mode.hoard_push(wealth.get(team, 0.0) / mean_share))      # des années à thésauriser les picks : il est temps de les dépenser (win now)
+            cap = max(1.0, float(team_cap(self.save, team)))
+            score = min(1.0, score + 0.4 * team_mode.cap_push((cap - float(self.payroll(team))) / cap))       # une grosse marge salariale inutilisée pousse aussi à se renforcer
             mode = team_mode.classify(score)
             record = wins.get(team, (0.5, ""))[1]
             out[team] = {"mode": mode, "score": round(score, 2), "label": team_mode.LABELS[mode],

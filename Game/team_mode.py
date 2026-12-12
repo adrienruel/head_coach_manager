@@ -36,6 +36,22 @@ def hoard_push(share_ratio):
     return float(np.clip((share_ratio - HOARD_FROM) * HOARD_SLOPE, 0.0, HOARD_MAX))
 
 
+CAP_FROM, CAP_FULL = 0.10, 0.25
+
+
+def cap_push(room_share):
+    """0 à 1 : part du plafond laissée libre (marge salariale / plafond). Sous 10 % rien ; à 25 % ou plus, l'équipe a de la marge à utiliser."""
+    return float(np.clip((float(room_share) - CAP_FROM) / (CAP_FULL - CAP_FROM), 0.0, 1.0))
+
+
+def spend_pressure(share_ratio, room_share):
+    """
+    Envie de dépenser d'une équipe (0 à 1) : capital de picks accumulé (hoard_push ramené à 0-1) ou marge salariale inutilisée, le plus fort des deux.
+    Une équipe riche en capital change de mentalité : elle paie plus cher en agence libre et ses picks se spendent en échanges (voir hoard_push).
+    """
+    return float(max(hoard_push(share_ratio) / HOARD_MAX, cap_push(room_share)))
+
+
 def classify(score):
     if score >= WIN_NOW_THRESHOLD:
         return "win_now"
