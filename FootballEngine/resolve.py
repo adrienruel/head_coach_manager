@@ -16,7 +16,8 @@ from FootballEngine.roster import Player, TeamSheet
 
 class Tuning:
     # --- course
-    RUN_CENTER = 0.0           # recentrage de l'écart moyen d'une course
+    RUN_CENTER = 0.25          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
+    RUNNER_WEIGHT = 0.28       # poids du porteur contre le tackling dans l'écart d'une course (0,4 : le RB valait autant que le QB, alors qu'il porte sans passer par la lecture)
     RUN_MEAN, RUN_SLOPE, RUN_SD = 5.0, 0.16, 2.6      # recalé : ~4,3 yards par course (NFL ~4,3)
     STUFF_BASE, STUFF_SLOPE = 0.14, -0.010
     EXPLOSIVE_BASE, EXPLOSIVE_SLOPE = 0.045, 0.003
@@ -291,7 +292,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
         fit += FORMATIONS[formation]["run"].get("draw" if play.id == "draw" else play.gap, 0.0)
     if option is not None:
         fit += Tuning.OPTION_RIGHT if option["correct"] else Tuning.OPTION_WRONG
-    edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + 0.4 * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
+    edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + Tuning.RUNNER_WEIGHT * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
             + coach_points(oc_quality) - coach_points(dc_quality)
             - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit)
     worst = min(pair_edges)
