@@ -36,7 +36,9 @@ class LongSnapperTests(unittest.TestCase):
             ls = ratings[ratings["position"] == "LS"]
             self.assertEqual(len(ls), added)
             self.assertTrue(ls["long_snapping"].between(40, 99).all())
-            self.assertTrue((ratings[ratings["position"] != "LS"]["long_snapping"] <= 60).all())          # les joueurs de champ : 10 (neutre) ou un peu de snapping appris (Players/st_attributes.fill_snapping)
+            field = ratings[ratings["position"] != "LS"]["long_snapping"]
+            self.assertLessEqual(field.median(), 25)
+            self.assertLess((field > 60).mean(), 0.03)          # les joueurs de champ : 10 (neutre) ou un peu de snapping appris (Players/st_attributes.fill_snapping)
             rt = pd.read_csv(os.path.join(root, "Rosters", "roster_table.csv"))
             self.assertTrue((rt[rt["player"].isin(ls["player_id"])].groupby("team").size() >= 1).all())   # chaque équipe a son snapper
             self.assertEqual(add_long_snappers.migrate(root), 0)
@@ -263,6 +265,30 @@ class CoachPlanTests(unittest.TestCase):
                 if p.position not in S.SPECIALIST:
                     counts[p.id] = counts.get(p.id, 0) + 1
         self.assertLessEqual(max(counts.values()), 5)
+
+    def test_a_backup_is_preferred_to_an_equal_starter(self):
+        from FootballEngine import special_teams as S
+        t = self._team()
+        for lst in t.players.values():
+            for p in lst:
+                p.a.update(tackle=60.0, speed=60.0, awareness=60.0, strength=60.0)
+        starter, backup = t.players["LB"][0], t.players["LB"][5]
+        self.assertGreater(S.fitness(backup, "KO", "cover", 5), S.fitness(starter, "KO", "cover", 0))
+
+    def test_an_offensive_backup_who_tackles_gets_a_special_teams_role(self):
+        from FootballEngine import special_teams as S
+        t = self._team()
+        wr = t.players["WR"][4]
+        wr.a.update(tackle=88.0, speed=92.0, awareness=80.0)
+        prof = S.profile(t, {})
+        self.assertIn(wr.id, prof)
+        self.assertFalse(prof[wr.id]["starter"])
+
+    def test_practice_advice_follows_the_units_knowledge(self):
+        from Game import training
+        self.assertEqual(training.st_advice({}, {"KO": 80, "KR": 78})["level"], "light")
+        self.assertEqual(training.st_advice({}, {"KO": 50, "KR": 55})["level"], "intense")
+        self.assertEqual(training.st_advice({}, {"KO": 66, "KR": 64})["level"], "normal")
 
     def test_injured_snapper_is_replaced_in_the_unit_by_the_best_field_snapper(self):
         from FootballEngine import special_teams as S

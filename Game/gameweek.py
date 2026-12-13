@@ -112,6 +112,14 @@ def _last_game_review(save):
     return out
 
 
+def _st_suggestions(save):
+    try:
+        from Game import views
+        return views.st_suggestions(save)
+    except Exception:  # noqa: BLE001 - un conseil ne doit jamais bloquer la page
+        return None
+
+
 def _suggestions(report):
     """Focus conseillés d'après le scouting de l'adversaire : [{focus, side, reason}]."""
     out = []
@@ -203,7 +211,7 @@ def meeting(save):
     from Game import training
     rep = save.get("training_report") or {}
     out["training"] = {"share": training.share(save), "options": training.SHARES,
-                       "report": rep if rep.get("year") == save.get("year") else None, "special_teams": training.st_view(save)}
+                       "report": rep if rep.get("year") == save.get("year") else None, "special_teams": {**training.st_view(save), "suggestions": _st_suggestions(save)}}
     return out
 
 

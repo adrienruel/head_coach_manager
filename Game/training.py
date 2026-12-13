@@ -133,6 +133,23 @@ def st_offseason():
         write_st_readiness({t: ST_START + 0.3 * (r - ST_START) for t, r in cur.items()})
 
 
+def st_advice(save, knowledge):
+    """
+    Réglage conseillé du temps d'entraînement ST selon la connaissance moyenne des joueurs alignés (`knowledge` : {phase: moyenne}, 66 = moyenne de la ligue) :
+    des unités qui connaissent bien leurs phases n'ont plus besoin de temps, des unités à la traîne en profitent le plus (surtout avec un bon coordinateur ST).
+    """
+    vals = [v for v in knowledge.values() if v]
+    avg = sum(vals) / len(vals) if vals else 66.0
+    weakest = min(knowledge, key=knowledge.get) if knowledge else None
+    if avg >= 74:
+        level, why = "light", f"Your units already know their phases well (average {avg:.0f}) : the time is better spent on the playbook."
+    elif avg < 58:
+        level, why = "intense", f"Your units are behind (average {avg:.0f}, weakest phase : {weakest}) : intensive practice pays off most now."
+    else:
+        level, why = "normal", f"Average knowledge {avg:.0f} (league average 66) : keep the normal load."
+    return {"level": level, "share": ST_LEVELS[level], "average": round(avg, 1), "weakest": weakest, "why": why}
+
+
 def st_view(save):
     me = save.get("team")
     cur = load_st_readiness()

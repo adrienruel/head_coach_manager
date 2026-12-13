@@ -320,6 +320,7 @@ def st_depth(save):
     chosen = ST.load_depth().get(save["team"], {})
     inactive = {p for p, f in load_flags().items() if f in ("IR", "PS")}
     everyone = [p for lst in team.players.values() for p in lst if p.id not in inactive]
+    rk = ST.ranks(team)
     out = {}
     for phase in ST.PHASES:
         auto = dict(ST.auto_unit(team, phase, chosen.get(phase)))
@@ -328,15 +329,54 @@ def st_depth(save):
             p = auto.get(name)
             cands = []
             if role in ST.ROLE_WEIGHTS:
-                ranked = sorted(everyone, key=lambda q: -ST.fitness(q, phase, role, 99))[:25]
-                cands = [{"player_id": q.id, "name": q.name, "position": q.position, "grade": round(q.grade, 1), "fit": round(ST.fitness(q, phase, role, 99), 1),
-                          "knowledge": round(ST.st_mastery(q, phase))} for q in ranked]
+                ranked = sorted(everyone, key=lambda q: -ST.fitness(q, phase, role, rk.get(q.id, 99)))[:25]
+                cands = [{"player_id": q.id, "name": q.name, "position": q.position, "grade": round(q.grade, 1), "fit": round(ST.fitness(q, phase, role, rk.get(q.id, 99)), 1),
+                          "knowledge": round(ST.st_mastery(q, phase)), "starter": rk.get(q.id, 99) < ST.STARTERS.get(q.position, 0),
+                          "tackle": round(q["tackle"]), "speed": round(q["speed"]), "suggested": bool(p is not None and q.id == p.id)} for q in ranked]
             slots.append({"slot": name, "role": role, "fixed": name in (chosen.get(phase) or {}), "specialist": role not in ST.ROLE_WEIGHTS,
                           "player": None if p is None else {"player_id": p.id, "name": p.name, "position": p.position, "grade": round(p.grade, 1),
                                                            "knowledge": round(ST.st_mastery(p, phase)), "exposure": round(ST.star_cost(p, phase), 1)},
                           "candidates": cands})
         out[phase] = {"label": ST.LABELS[phase], "slots": slots, "custom": bool(chosen.get(phase))}
     return out
+
+
+def st_suggestions(save):
+    """
+    Conseils du staff pour les équipes spéciales : remplaçants à utiliser (surtout les attaquants qui plaquent), titulaires exposés sans nécessité, phases mal connues
+    et réglage d'entraînement conseillé (voir training.st_advice). Rien n'est fait à votre place.
+    """
+    from FootballEngine import roster as R
+    from FootballEngine import special_teams as ST
+    from Game import training
+    team = R.load_team(save["team"])
+    chosen = ST.load_depth().get(save["team"], {})
+    prof = ST.profile(team, chosen)
+    rk = ST.ranks(team)
+    inactive = {p for p, f in load_flags().items() if f in ("IR", "PS")}
+    field = [p for lst in team.players.values() for p in lst if p.id not in inactive and p.position not in ST.SPECIALIST]
+    weakest = {}                                           # le moins bon joueur aligné dans chaque rôle : un remplaçant n'est conseillé que s'il fait mieux
+    byid = {p.id: p for p in field}
+    for pid, e in prof.items():
+        for role in set(e["roles"]):
+            if pid in byid:
+                weakest[role] = min(weakest.get(role, 1e9), ST.skill(byid[pid], role))
+    unused = []
+    for p in field:
+        if p.id in prof or rk.get(p.id, 99) < ST.STARTERS.get(p.position, 0):
+            continue
+        role, val = ST.aptitude(p)
+        if val <= weakest.get(role, 0.0):
+            continue
+        unused.append({"player_id": p.id, "name": p.name, "position": p.position, "role": role, "aptitude": round(val, 1), "tackle": round(p["tackle"]), "speed": round(p["speed"]),
+                       "note": ("Offensive player who tackles" if p.position in ("RB", "WR", "TE") and p["tackle"] >= 55 else "Backup with no special-teams role")})
+    unused.sort(key=lambda x: -x["aptitude"])
+    exposed = [{"player_id": pid, "name": next(q.name for q in field if q.id == pid), "phases": e["phases"]} for pid, e in prof.items() if e["starter"] and len(e["phases"]) >= 3]
+    know = {}
+    for phase in ST.PHASES:
+        vals = [ST.st_mastery(p, phase) for _, p in ST.unit(team, phase, chosen) if p.position not in ST.SPECIALIST]
+        know[phase] = round(sum(vals) / len(vals)) if vals else 0
+    return {"unused_backups": unused[:8], "exposed_starters": exposed, "knowledge": know, "training": training.st_advice(save, know)}
 
 
 def set_st_depth(save, phase, slot, player_id):

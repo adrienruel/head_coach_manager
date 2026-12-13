@@ -120,6 +120,7 @@ GET = {
     "/api/deadline_state": lambda s, q: deadline_day.state(s),
     "/api/depth": lambda s, q: engine.depth_chart(s),
     "/api/st_depth": lambda s, q: engine.st_depth(s),
+    "/api/st_suggestions": lambda s, q: engine.st_suggestions(s),
     "/api/depth_pref": lambda s, q: {"youth": s.get("depth_youth")},
     "/api/progression": lambda s, q: engine.progression_view(s),
     "/api/dev_focus": lambda s, q: dev_focus.view(s),

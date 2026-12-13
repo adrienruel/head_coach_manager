@@ -77,10 +77,15 @@ def star_cost(p, phase: str) -> float:
     return STAR_COST * max(0.0, (p.grade - STAR_FROM) / 10.0) * EXPOSURE.get(phase, 1.0) * 2.0
 
 
+RESERVE_BONUS = 3.0               # un remplaçant n'a que les équipes spéciales pour jouer (et se faire voir) : à valeur égale, le coach le préfère à un titulaire
+
+
 def fitness(p, phase: str, role: str, rank_in_position: int = 99) -> float:
-    """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité - coût d'exposer une star."""
-    load = LOAD_PENALTY.get(p.position, 0.0) * NATURAL.get((p.position, phase), 1.0) if rank_in_position < STARTERS.get(p.position, 0) else 0.0
-    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0)
+    """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité - coût d'exposer une star + bonus d'un remplaçant."""
+    starter = rank_in_position < STARTERS.get(p.position, 0)
+    load = LOAD_PENALTY.get(p.position, 0.0) * NATURAL.get((p.position, phase), 1.0) if starter else 0.0
+    reserve = RESERVE_BONUS if (not starter and rank_in_position < 99) else 0.0
+    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0) + reserve
 
 
 _CACHE: dict = {}
@@ -183,3 +188,31 @@ def plan(team, depth: Optional[Dict] = None) -> Dict[str, List[tuple]]:
 def unit(team, phase: str, depth: Optional[Dict] = None) -> List[tuple]:
     """Alignement de la phase pour une équipe (plan du coach, depth chart des équipes spéciales du joueur compris)."""
     return plan(team, depth)[phase]
+
+
+def ranks(team) -> Dict[str, int]:
+    """Rang de chaque joueur disponible dans son poste (0 = titulaire de tête) : le même que celui de `auto_unit`."""
+    return {p.id: i for p, i in _everyone(team)}
+
+
+def profile(team, depth: Optional[Dict] = None) -> Dict[str, Dict]:
+    """
+    Qui sert dans quelles équipes spéciales : {player_id: {"phases": [phases], "roles": [rôles], "starter": bool}} pour les joueurs de champ alignés au moins une fois
+    (les spécialistes K, P, LS sont exclus). Sert aux conseils de coupe, de recrutement et d'entraînement.
+    """
+    rk = ranks(team)
+    out: Dict[str, Dict] = {}
+    for phase, lineup in plan(team, depth).items():
+        for slot, p in lineup:
+            if p.position in SPECIALIST:
+                continue
+            e = out.setdefault(p.id, {"phases": [], "roles": [], "starter": rk.get(p.id, 99) < STARTERS.get(p.position, 0)})
+            e["phases"].append(phase)
+            e["roles"].append(dict(SLOTS[phase])[slot])
+    return out
+
+
+def aptitude(p, rank: int = 99):
+    """(meilleur rôle, note) d'un joueur de champ toutes phases confondues, connaissance neutre : sert à repérer un remplaçant utile (attaquant qui plaque, etc.)."""
+    best = max(((skill(p, role), role) for role in ROLE_WEIGHTS), key=lambda x: x[0])
+    return best[1], best[0]

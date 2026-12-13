@@ -157,7 +157,14 @@ function stBlock(st){
     <p class="row">${Object.entries(st.options).map(([k,v])=>`<button class="btn ${st.share===v?"primary":""}" onclick="setSt(${v})">${lab[k]}</button>`).join("")}</p>
     <div class="bar"><span class="l">Preparation</span><div class="t"><i class="cur" style="width:${st.readiness}%"></i></div><b style="width:34px;text-align:right">${Math.round(st.readiness)}</b></div>
     <p class="muted" style="font-size:12px">${st.rank?`${st.rank}of the league on ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
-      (a chunk ≈ +1.5 yards per turnover, +1% field goal success, longer returns) ; an AI team trains at 10% (prep ~75).</p>`;
+      (a chunk ≈ +1.5 yards per turnover, +1% field goal success, longer returns) ; an AI team trains at 10% (prep ~75).</p>${stAdvice(st.suggestions)}`;
+}
+function stAdvice(sg){
+  if(!sg)return "";
+  const t=sg.training, ub=sg.unused_backups||[], ex=sg.exposed_starters||[];
+  return `<p style="font-size:12px;margin:6px 0 2px"><b>Staff advice</b> — suggested practice: <b>${esc(t.level)}</b>. ${esc(t.why)}</p>
+    ${ub.length?`<p class="muted" style="font-size:12px;margin:2px 0">Backups not used on special teams: ${ub.slice(0,5).map(x=>`${esc(x.name)} (${esc(x.position)}, tackle ${x.tackle}, speed ${x.speed}${x.position==="RB"||x.position==="WR"||x.position==="TE"?" — offensive player who tackles":""})`).join(" · ")}</p>`:""}
+    ${ex.length?`<p class="muted" style="font-size:12px;margin:2px 0">Starters used on 3+ units (injury risk): ${ex.map(x=>`${esc(x.name)} (${x.phases.join("/")})`).join(" · ")}</p>`:""}`;
 }
 async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Special Teams: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
 async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}
