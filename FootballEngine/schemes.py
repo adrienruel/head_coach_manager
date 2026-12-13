@@ -496,7 +496,7 @@ DEFENSE_SCHEMES = {
                           "personnel": {"4-3": 1.3, "nickel": 1.1}, "signature": ["cover_3"],
                           "fronts": {"under": 2.4, "over": 1.6, "wide_9": 1.0, "bear": 0.6, "stack_46": 0.4, "base": 0.9, "goal_line": 1.0, "mug": 0.7, "double_edge": 0.7},
                           "blitz_types": {"lb": 1.0, "dog": 1.0, "safety": 1.2, "zone": 0.8}},
-    "Fangio (Cover 6)": {"coverage": {"cover_6": 3.0, "cover_4": 1.6, "cover_2": 0.8, "cover_3": 0.5, "cover_1": 0.5, "man": 0.3, "two_man": 0.4}, "blitz": 0.9, "press": 0.05,
+    "Fangio (Cover 6)": {"coverage": {"cover_6": 2.1, "cover_4": 1.3, "cover_3": 1.0, "cover_2": 0.9, "cover_1": 0.8, "man": 0.4, "two_man": 0.6}, "blitz": 0.9, "press": 0.05,
                          "personnel": {"nickel": 1.5, "dime": 1.4}, "signature": ["cover_6", "cover_4"],
                          "fronts": {"double_edge": 2.0, "quarter_fill": 1.8, "wide_9": 1.4, "odd_stack": 1.3, "bear": 0.2, "stack_46": 0.3, "amoeba": 1.6, "mug": 1.2, "goal_line": 0.8, "base": 0.8},
                          "blitz_types": {"zone": 1.4, "safety": 1.5, "corner": 1.2, "db": 1.2, "lb": 0.6, "double_a": 0.5}},

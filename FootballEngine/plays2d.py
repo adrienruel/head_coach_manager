@@ -76,7 +76,7 @@ class T2:
     EVADE_R, EVADE = 6.5, 1.1                # le porteur s'écarte des défenseurs libres à moins de 6,5 yards devant lui
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
-    RUN_DRIVE = 1.8                          # course : yards de plus en poussant sur le plaqueur avant de tomber
+    RUN_DRIVE = 2.05                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
     RUSH_RATE, RUSH_SCALE = 0.16, 8.0        # taux de victoire d'un rusher par seconde à écart nul
@@ -377,6 +377,7 @@ def carry_speed_factor(vmax: float) -> float:
 
 
 BREAK_CAP, BREAK_SLOPE = 80.0, 0.5          # rendements décroissants : un 99 en trucking / agility ne rend pas le porteur intouchable
+BACK_BREAK_CAP, BACK_BREAK_SLOPE = 68.0, 0.25     # running backs : un RB pesait autant que le QB (2,9 contre 2,8 points par match pour +5 d'attributs) ; seul le porteur de course est touché, pas les receveurs
 
 
 def _break_skill(c: Body) -> float:
@@ -384,7 +385,8 @@ def _break_skill(c: Body) -> float:
         v = c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
     else:
         v = c.p.mix(trucking=.4, agility=.4, size=.2)
-    return v if v <= BREAK_CAP else BREAK_CAP + BREAK_SLOPE * (v - BREAK_CAP)
+    cap, slope = (BACK_BREAK_CAP, BACK_BREAK_SLOPE) if c.group == "RB" else (BREAK_CAP, BREAK_SLOPE)
+    return v if v <= cap else cap + slope * (v - cap)
 
 
 def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:

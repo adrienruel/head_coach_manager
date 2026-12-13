@@ -38,6 +38,11 @@ def cell(args):
     """Points moyens de l'attaque A contre la défense B pour un couple de schémas ; `pairs` : [(équipe A, équipe B)], `seeds` : graines."""
     off, dfn, pairs, seeds = args
     from FootballEngine import roster
+    if os.environ.get("PATCH"):                          # essai : PATCH='{"Fangio (Cover 6)": {"fronts": {...}}}' remplace des clés d'un schéma défensif (sans toucher au fichier)
+        import json
+        from FootballEngine import schemes as _S
+        for name, keys in json.loads(os.environ["PATCH"]).items():
+            _S.DEFENSE_SCHEMES[name].update(keys)
     from FootballEngine.game import simulate_game
     out = []
     for a, b in pairs:
@@ -56,7 +61,9 @@ def measure(n_pairs=4, n_seeds=3, workers=1):
     names = pd.read_csv(os.path.join(ROOT, "Teams", "team_info.csv"), sep=";")["Team"].tolist()
     pairs = [(names[(7 * i) % 32], names[(7 * i + 11) % 32]) for i in range(n_pairs)]
     seeds = list(range(100, 100 + n_seeds))
-    jobs = [(o, d, pairs, seeds) for o, d in itertools.product(SCH.OFFENSE_SCHEMES, SCH.DEFENSE_SCHEMES)]
+    only = [x for x in os.environ.get("ONLY_DEF", "").split("|") if x]            # ONLY_DEF="Fangio (Cover 6)|Cover 3 (Seattle)" : ne rejouer que ces défenses
+    defs = [d for d in SCH.DEFENSE_SCHEMES if not only or d in only]
+    jobs = [(o, d, pairs, seeds) for o, d in itertools.product(SCH.OFFENSE_SCHEMES, defs)]
     if workers > 1:
         import multiprocessing as mp
         with mp.Pool(workers) as pool:
@@ -64,8 +71,8 @@ def measure(n_pairs=4, n_seeds=3, workers=1):
     else:
         res = [cell(j) for j in jobs]
     grid = {(o, d): v for o, d, v in res}
-    off = {o: st.mean(grid[(o, d)] for d in SCH.DEFENSE_SCHEMES) for o in SCH.OFFENSE_SCHEMES}
-    dfn = {d: st.mean(grid[(o, d)] for o in SCH.OFFENSE_SCHEMES) for d in SCH.DEFENSE_SCHEMES}
+    off = {o: st.mean(grid[(o, d)] for d in defs) for o in SCH.OFFENSE_SCHEMES}
+    dfn = {d: st.mean(grid[(o, d)] for o in SCH.OFFENSE_SCHEMES) for d in defs}
     return grid, off, dfn
 
 
