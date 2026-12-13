@@ -278,6 +278,17 @@ class CoachPlanTests(unittest.TestCase):
         self.assertEqual(S.keep_bonus(["KO", "KR"]), 2.0)
         self.assertEqual(S.keep_bonus(["KO"] * 9), S.KEEP_MAX)
 
+    def test_backups_get_a_head_start_only_while_nobody_has_trained_special_teams(self):
+        from FootballEngine import special_teams as S
+        t = self._team()
+        starter, backup = t.players["LB"][0], t.players["LB"][5]
+        for p in (starter, backup):
+            p.a.update(tackle=60.0, speed=60.0, awareness=60.0, strength=60.0)
+        self.assertTrue(S.untrained(sum(t.players.values(), [])))
+        self.assertGreater(S.fitness(backup, "KO", "cover", 5, True), S.fitness(starter, "KO", "cover", 0, True))
+        starter.mastery = {"st:KO": 70.0}
+        self.assertFalse(S.untrained(sum(t.players.values(), [])))
+
     def test_an_offensive_backup_who_tackles_gets_a_special_teams_role(self):
         from FootballEngine import special_teams as S
         t = self._team()

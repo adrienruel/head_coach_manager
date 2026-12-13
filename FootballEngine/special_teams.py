@@ -77,11 +77,20 @@ def star_cost(p, phase: str) -> float:
     return STAR_COST * max(0.0, (p.grade - STAR_FROM) / 10.0) * EXPOSURE.get(phase, 1.0) * 2.0
 
 
-def fitness(p, phase: str, role: str, rank_in_position: int = 99) -> float:
+INIT_RESERVE_BONUS = 3.0           # amorçage : tant que personne n'a travaillé les équipes spéciales (présaison d'une équipe neuve), le coach y met d'abord ses remplaçants ; ensuite la maîtrise décide
+
+
+def untrained(players) -> bool:
+    """Vrai si aucun joueur n'a encore de maîtrise d'équipes spéciales (aucune phase travaillée) : le coach n'a que l'aptitude pour choisir."""
+    return not any(k.startswith("st:") for p in players for k in (getattr(p, "mastery", None) or {}))
+
+
+def fitness(p, phase: str, role: str, rank_in_position: int = 99, init: bool = False) -> float:
     """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité - coût d'exposer une star."""
     starter = rank_in_position < STARTERS.get(p.position, 0)
     load = LOAD_PENALTY.get(p.position, 0.0) * NATURAL.get((p.position, phase), 1.0) if starter else 0.0
-    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0)
+    reserve = INIT_RESERVE_BONUS if (init and not starter and rank_in_position < 99) else 0.0
+    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0) + reserve
 
 
 _CACHE: dict = {}
@@ -132,6 +141,7 @@ def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None, busy: O
     chosen = chosen or {}
     busy = busy or {}
     pool = _everyone(team)
+    init = untrained(p for p, _ in pool)
     by_id = {p.id: p for p, _ in pool}
     used, out = set(), []
     for name, role in SLOTS[phase]:                                       # 1. spécialistes et choix du joueur
@@ -153,7 +163,7 @@ def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None, busy: O
         import numpy as np
         from scipy.optimize import linear_sum_assignment
         roles = [dict(SLOTS[phase])[out[i][0]] for i in open_slots]
-        cost = np.array([[-(fitness(q, phase, role, rank) - BUSY_COST * busy.get(q.id, 0)) for q, rank in cands] for role in roles])
+        cost = np.array([[-(fitness(q, phase, role, rank, init) - BUSY_COST * busy.get(q.id, 0)) for q, rank in cands] for role in roles])
         for r, c in zip(*linear_sum_assignment(cost)):
             out[open_slots[r]] = (out[open_slots[r]][0], cands[c][0])
     return [(n, p) for n, p in out if p is not None]
