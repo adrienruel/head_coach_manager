@@ -77,15 +77,11 @@ def star_cost(p, phase: str) -> float:
     return STAR_COST * max(0.0, (p.grade - STAR_FROM) / 10.0) * EXPOSURE.get(phase, 1.0) * 2.0
 
 
-RESERVE_BONUS = 3.0               # un remplaçant n'a que les équipes spéciales pour jouer (et se faire voir) : à valeur égale, le coach le préfère à un titulaire
-
-
 def fitness(p, phase: str, role: str, rank_in_position: int = 99) -> float:
-    """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité - coût d'exposer une star + bonus d'un remplaçant."""
+    """Note d'un joueur pour une case : aptitude + connaissance de la phase - fatigue d'un poste très sollicité - coût d'exposer une star."""
     starter = rank_in_position < STARTERS.get(p.position, 0)
     load = LOAD_PENALTY.get(p.position, 0.0) * NATURAL.get((p.position, phase), 1.0) if starter else 0.0
-    reserve = RESERVE_BONUS if (not starter and rank_in_position < 99) else 0.0
-    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0) + reserve
+    return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0)
 
 
 _CACHE: dict = {}
@@ -188,6 +184,13 @@ def plan(team, depth: Optional[Dict] = None) -> Dict[str, List[tuple]]:
 def unit(team, phase: str, depth: Optional[Dict] = None) -> List[tuple]:
     """Alignement de la phase pour une équipe (plan du coach, depth chart des équipes spéciales du joueur compris)."""
     return plan(team, depth)[phase]
+
+
+KEEP_PER_PHASE, KEEP_MAX = 1.0, 4.0     # points de note qu'un joueur aligné aux équipes spéciales ajoute à sa valeur de conservation (par unité, plafonné) : un peu, jamais un titulaire
+
+
+def keep_bonus(phases) -> float:
+    return min(KEEP_MAX, KEEP_PER_PHASE * len(phases))
 
 
 def ranks(team) -> Dict[str, int]:

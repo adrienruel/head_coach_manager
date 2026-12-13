@@ -147,6 +147,17 @@ def fill_roster(team):
     return
 
 
+def _special_teams_keep(team, players_df):
+    """{nom: points de conservation} des joueurs que le coach aligne aux équipes spéciales (voir FootballEngine/special_teams.keep_bonus) ; vide si l'effectif ne se charge pas."""
+    try:
+        from FootballEngine import roster as R
+        from FootballEngine import special_teams as ST
+        by_id = players_df.set_index("player_id")["name"]
+        return {by_id[pid]: ST.keep_bonus(e["phases"]) for pid, e in ST.profile(R.load_team(team), ST.load_depth().get(team, {})).items() if pid in by_id.index}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def roster_cuts(n_players, team):
     full_roster = pandas.read_csv("Rosters/full_roster.csv")
     team_roster = full_roster[full_roster['Team'] == team]
@@ -198,7 +209,8 @@ def roster_cuts(n_players, team):
             tmp_position_df = team_position_eval.head(n)
             potential_cuts = pandas.concat([potential_cuts, tmp_position_df])
 
-    potential_cuts = potential_cuts.sort_values('Grade')
+    potential_cuts["Keep"] = potential_cuts["Grade"].astype(float) + potential_cuts["Player"].map(_special_teams_keep(team, players_df)).fillna(0.0)
+    potential_cuts = potential_cuts.sort_values('Keep')          # un joueur qui sert aux équipes spéciales se garde un peu plus volontiers
     list_cuts = potential_cuts.head(team_roster.shape[0] - n_players)
     list_cuts = list(list_cuts.Player)
     players_to_remove = players_df.loc[players_df['name'].isin(list_cuts), 'player_id']

@@ -15,8 +15,6 @@ YOUNG_UNTIL, OLD_FROM = 25, 31
 SURPLUS_BONUS = 4.0            # points de « priorité de coupe » pour un joueur au-delà du maximum de son poste
 SAVING_WEIGHT = 0.6            # points de priorité par million de dollars économisé cette saison
 LONG_INJURY_WEEKS = 6
-ST_KEEP_PER_PHASE = 1.5        # points de conservation par unité d'équipes spéciales où le joueur est aligné (plafond ST_KEEP_MAX) : un remplaçant utile aux ST se garde
-ST_KEEP_MAX = 6.0
 
 
 def limit_for(save):
@@ -46,7 +44,7 @@ def advice(save):
             keep = float(r["value"]) + (0.35 * max(0.0, float(r["potential"] or r["value"]) - float(r["value"])) if age <= YOUNG_UNTIL else 0.0)
             keep -= 0.8 * max(0, age - OLD_FROM) + (3.0 if hurt >= LONG_INJURY_WEEKS else 0.0)
             phases = st_use.get(r["player_id"], [])
-            keep += min(ST_KEEP_MAX, ST_KEEP_PER_PHASE * len(phases))
+            keep += ST.keep_bonus(phases)
             salary, dead = float(r["salary"] or 0.0), float(r["dead_if_cut"] or 0.0)
             saving = max(0.0, salary - dead) / 1e6
             surplus = len(g) > int(lim["maximum"]) and rank >= int(lim["maximum"])

@@ -266,14 +266,17 @@ class CoachPlanTests(unittest.TestCase):
                     counts[p.id] = counts.get(p.id, 0) + 1
         self.assertLessEqual(max(counts.values()), 5)
 
-    def test_a_backup_is_preferred_to_an_equal_starter(self):
+    def test_knowledge_of_the_phase_decides_between_a_backup_and_a_starter(self):
         from FootballEngine import special_teams as S
         t = self._team()
-        for lst in t.players.values():
-            for p in lst:
-                p.a.update(tackle=60.0, speed=60.0, awareness=60.0, strength=60.0)
         starter, backup = t.players["LB"][0], t.players["LB"][5]
-        self.assertGreater(S.fitness(backup, "KO", "cover", 5), S.fitness(starter, "KO", "cover", 0))
+        for p in (starter, backup):
+            p.a.update(tackle=60.0, speed=60.0, awareness=60.0, strength=60.0)
+        starter.mastery = {"st:KO": 90.0}
+        backup.mastery = {"st:KO": 40.0}
+        self.assertGreater(S.fitness(starter, "KO", "cover", 5), S.fitness(backup, "KO", "cover", 5))       # même rang : la maîtrise tranche
+        self.assertEqual(S.keep_bonus(["KO", "KR"]), 2.0)
+        self.assertEqual(S.keep_bonus(["KO"] * 9), S.KEEP_MAX)
 
     def test_an_offensive_backup_who_tackles_gets_a_special_teams_role(self):
         from FootballEngine import special_teams as S
