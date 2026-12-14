@@ -430,6 +430,13 @@ def move_assets(save, player_moves, pick_moves):
         for key in pick_moves:
             DT.TRADE_STATS[f"round{int(str(key).split('-')[1])}_moved"] += 1
     if player_moves:
+        try:                                              # mesure (health check) : âge des joueurs échangés (les équipes win now achètent des vétérans)
+            ages = pd.read_csv("Players/all_players_ratings.csv", usecols=["player_id", "age"]).drop_duplicates("player_id").set_index("player_id")["age"]
+            moved_ages = [float(ages[p]) for p in player_moves if p in ages.index]
+            DT.TRADE_STATS["moved_players"] += len(moved_ages)
+            DT.TRADE_STATS["moved_age_sum"] += sum(moved_ages)
+        except (OSError, ValueError, KeyError):
+            pass
         rt = pd.read_csv("Rosters/roster_table.csv")
         ct = pd.read_csv("Rosters/contracts.csv")
         for pid, team in player_moves.items():

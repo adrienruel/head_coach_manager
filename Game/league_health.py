@@ -60,6 +60,9 @@ THRESHOLDS = {
     "starter_retention": (0.45, 0.78),
     # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent
     "rested_share": (0.01, 0.15),
+    "rested_win_pct": (0.20, 0.65),          # victoires des équipes la semaine où elles ménagent au moins 5 titulaires : elles perdent plus, mais ne s'effondrent pas
+    "sacks_per_team_game": (1.9, 3.1),       # NFL ~2,4
+    "sacks_top10": (9.0, 18.0),              # moyenne des 10 meilleurs sackers de la saison (NFL ~12-17)
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
@@ -104,6 +107,8 @@ def player_stat_metrics(per_game):
     for key, col in (("stat_max_sacks", "sacks"), ("stat_max_ints", "ints"), ("stat_max_tackles", "tackles")):
         if col in tot:
             out[key] = float(tot[col].max())
+    if "sacks" in tot:
+        out["sacks_top10"] = float(tot["sacks"].nlargest(10).mean())
     if "team" in per_game.columns and "targets" in per_game.columns:      # part des cibles de son équipe prise par un seul receveur
         team_of = per_game.drop_duplicates("player_id").set_index("player_id")["team"]
         team_targets = per_game.groupby("team")["targets"].sum()
@@ -112,6 +117,27 @@ def player_stat_metrics(per_game):
     total_pass = float(tot["pass_yds"].sum())
     out["stat_rec_vs_pass_yds"] = float(tot["rec_yds"].sum() / total_pass) if total_pass else None
     return out
+
+
+def rested_win_pct(year, results, min_rested=5):
+    """Part de victoires des équipes la semaine où elles ménagent au moins `min_rested` titulaires (None sans repos). Les semaines sont lues dans Games/{year}/rested.csv ;
+    results : season_results (une ligne par match, dans l'ordre des semaines)."""
+    path = f"Games/{year}/rested.csv"
+    sched_path = f"Games/{year}/schedule.csv"
+    if not os.path.exists(path) or not os.path.exists(sched_path) or not len(results):
+        return None
+    rested = pd.read_csv(path).groupby(["Week", "Team"]).size()
+    rested = rested[rested >= min_rested]
+    if not len(rested):
+        return None
+    sched = pd.read_csv(sched_path).sort_values(["Week", "GameId"]).reset_index(drop=True)
+    games = sched.iloc[:len(results)].assign(Home_Score=results["Home_Score"].values, Away_Score=results["Away_Score"].values)
+    outcome = {}
+    for g in games.itertuples():
+        outcome[(g.Week, g.Home)] = 1.0 if g.Home_Score > g.Away_Score else (0.5 if g.Home_Score == g.Away_Score else 0.0)
+        outcome[(g.Week, g.Away)] = 1.0 if g.Away_Score > g.Home_Score else (0.5 if g.Home_Score == g.Away_Score else 0.0)
+    vals = [outcome[k] for k in rested.index if k in outcome]
+    return float(np.mean(vals)) if vals else None
 
 
 def season_metrics(year, standings, champion, roster, contracts, capital, cap, points_per_team=None, top_qb_yards=None, player_stats=None):
@@ -298,6 +324,10 @@ def alerts(history):
     ac = win_autocorr(history)
     if ac is not None:
         check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
+    for key, label in (("rested_win_pct", "Win rate of teams resting starters"), ("sacks_per_team_game", "Sacks per team and game"),
+                       ("sacks_top10", "Average of the 10 best sackers")):
+        if key in history and history[key].notna().any():
+            check(key, float(history[key].dropna().tail(5).mean()), label + " (mean of the last 5 seasons)")
     if "rested_share" in history and history["rested_share"].notna().any():
         check("rested_share", float(history["rested_share"].dropna().tail(5).mean()), "Starters rested in the last 3 weeks (share, mean of the last 5 seasons)")
     check("starter_retention", starter_retention(history), "Starter retention (same team, next season)")
@@ -642,6 +672,9 @@ def collect(year):
         per_game = pd.read_csv(stats_path)
         qb_yards = float(per_game.groupby("player_id")["pass_yds"].sum().max())
     metrics = season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
+    if per_game is not None and "sacks" in per_game.columns and len(results):
+        metrics["sacks_per_team_game"] = float(per_game["sacks"].sum() / (2 * len(results)))
+    metrics["rested_win_pct"] = rested_win_pct(year, results)
     metrics.update(strength_metrics(standings, rt))
     metrics.update(coach_metrics())
     full = pd.read_csv("Players/all_players_ratings.csv")
@@ -758,6 +791,7 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
                          "trades_other": _tr.TRADE_STATS["other_trades"], "picks_moved_other": _tr.TRADE_STATS["other_picks"],
                          **{f"trades_{k}": _tr.TRADE_STATS[f"other_{k}"] for k in ("pick_player", "player_player", "pick_pick", "mixed")},
                          **{f"round{r}_moved": _tr.TRADE_STATS[f"round{r}_moved"] for r in range(1, 8)}})
+        rows[-1]["trades_player_age"] = (_tr.TRADE_STATS["moved_age_sum"] / _tr.TRADE_STATS["moved_players"]) if _tr.TRADE_STATS["moved_players"] else None
         _tr.TRADE_STATS.clear()
         write_report(pd.DataFrame(rows))
         if len(rows) % 5 == 0 or len(rows) == 1:                          # point d'étape : nombre de picks par équipe sur les 3 années à venir

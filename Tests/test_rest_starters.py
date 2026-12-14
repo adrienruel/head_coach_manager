@@ -88,3 +88,18 @@ def test_stat_records_are_kept_across_runs(tmp_path):
     rec = pd.read_csv(tmp_path / "stat_records.csv").set_index("stat")
     assert rec.loc["stat_max_rush_yds", "value"] == 1900.0 and rec.loc["stat_max_rush_yds", "run"] == "run_a"
     assert len(list((tmp_path / "history").glob("*.csv"))) == 2
+
+
+def test_sack_metrics_and_rested_win_pct(tmp_path, monkeypatch):
+    import os
+    from Game import league_health as lh
+    pg = pd.DataFrame({"player_id": [f"p{i}" for i in range(12)], "team": ["A"] * 12, "sacks": [20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 1, 0],
+                       "pass_yds": 0, "rec_yds": 0, "rush_yds": 0, "targets": 0, "rec": 0, "rec_td": 0, "rush_td": 0, "pass_td": 0})
+    assert lh.player_stat_metrics(pg)["sacks_top10"] == sum([20, 18, 16, 14, 12, 10, 9, 8, 7, 6]) / 10
+    monkeypatch.chdir(tmp_path)
+    os.makedirs("Games/2030")
+    pd.DataFrame({"GameId": [0, 1], "Week": [18, 18], "Home": ["A", "C"], "Away": ["B", "D"]}).to_csv("Games/2030/schedule.csv", index=False)
+    pd.DataFrame({"Home": ["A", "C"], "Away": ["B", "D"], "Home_Score": [10, 20], "Away_Score": [20, 10]}).to_csv("Games/2030/season_results.csv", index=False)
+    pd.DataFrame({"Week": [18] * 12, "Team": ["A"] * 6 + ["C"] * 6, "player_id": [f"x{i}" for i in range(12)], "Status": "bye"}).to_csv("Games/2030/rested.csv", index=False)
+    res = pd.read_csv("Games/2030/season_results.csv")
+    assert lh.rested_win_pct(2030, res) == 0.5
