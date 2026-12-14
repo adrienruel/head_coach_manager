@@ -16,13 +16,11 @@ EN COURS
    - déclin des RB avec l'âge : pas touché, à valider avec l'utilisateur ;
    - 2D : course un peu basse (104 yds, 4,28 par course contre 117 et 4,56 en abstrait) ; le health check ne joue que l'abstrait : ajouter un échantillon 2D à surveiller.
 2. Health check : métriques manquantes (10e sacker, sacks par équipe, effet du repos sur le classement, achats par mode en trade).
-3. Échanges IA : mix visé hors draft 60 % picks / joueur, 15 % joueur / joueur, reste picks / picks ; volume faible (~5 par an) ; relier le licenciement du GM aux picks accumulés.
-4. Équipes spéciales : entraînement ST des équipes IA selon l'effectif.
-5. Interface à tester à la main (aucun JS vérifié dans un navigateur) : mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct côté défense, licenciement),
+3. Interface à tester à la main (aucun JS vérifié dans un navigateur) : mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct côté défense, licenciement),
    licenciement des coachs, lettres des rookies, blessures dans l'écran d'échange, fiche UDFA, conseils ST, « Sim to », camps, colonne Loyalty, double team du coaches meeting.
-6. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
-7. Storylines IA (Game/news.py, news_series.py) : qualité des articles, séries manquantes (vestiaire, course aux playoffs, mi-saison), benchmark Ollama.
-8. Statistiques : maximums individuels en course et réception ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier.
+4. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
+5. Storylines IA (Game/news.py, news_series.py) : qualité des articles, séries manquantes (vestiaire, course aux playoffs, mi-saison), benchmark Ollama.
+6. Statistiques : leader à la course ~1 630 yds en moyenne (OK), leader à la réception ~1 490 (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier.
 
 DETTE / QUALITÉ
 ---------------
@@ -53,5 +51,5 @@ FAIT (résumé)
   modes GM / Coach / GM + Coach / Carrière (OC / DC), propriétaire, calendrier NFL, stats, records, Hall of Fame.
 - Match : moteur 2D et moteur de ligue réalignés (complétion, sacks, course) ; Game Week jour par jour ; vestiaire ; santé par zone, usure, séquelles ; repos des titulaires qualifiés (3 dernières semaines).
 - Équilibrage : poids des postes dans les moteurs (WR / CB / DL / QB relevés, RB baissé), salaires liés à l'importance et à la durabilité, RB plus fragiles ; effet des coachs compressé ;
-  rotation des coachs (tenures mesurées) ; re-signature décidée aussi par le joueur (loyauté, attentes, moral, production) ; picks : bug de transmission des propriétaires corrigé, garde-fous assouplis.
+  rotation des coachs (tenures mesurées) ; échanges IA validés (mix, volume) ; entraînement ST des équipes IA selon l'effectif ; re-signature décidée aussi par le joueur (loyauté, attentes, moral, production) ; picks : bug de transmission des propriétaires corrigé, garde-fous assouplis.
 - Playbook, draft et scouting, actualités par IA locale, outillage (health check, tests, cache CSV).
