@@ -61,6 +61,10 @@ THRESHOLDS = {
     # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent
     "rested_share": (0.01, 0.15),
     "rested_win_pct": (0.20, 0.65),          # victoires des équipes la semaine où elles ménagent au moins 5 titulaires : elles perdent plus, mais ne s'effondrent pas
+    "buyers_win_now_share": (0.30, 0.90),    # les équipes win now achètent des joueurs avec des picks (leur part des acheteurs ne doit être ni négligeable ni exclusive)
+    "sellers_rebuild_share": (0.25, 0.90),   # ... et les équipes en reconstruction vendent leurs vétérans
+    "age_rb_starters": (23.5, 27.5), "age_qb_starters": (25.0, 32.0),      # âge moyen des titulaires RB (NFL ~25,5) et QB (NFL ~29 ; borne basse large : première mesure, à resserrer)
+    "corr_wins_qb": (0.10, 0.80),            # le QB doit compter dans les victoires (corrélation note du QB / victoires, moyenne des 5 dernières saisons)
     "sacks_per_team_game": (1.9, 3.1),       # NFL ~2,4
     "sacks_top10": (9.0, 18.0),              # moyenne des 10 meilleurs sackers de la saison (NFL ~12-17)
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
@@ -162,7 +166,8 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
     return {
         "year": year, "rested_share": rested_share, "wins_std": float(wins.std(ddof=0)), "best_wins": int(wins.max()), "champion": champion,
         "payroll_ratio": float(payroll.mean() / cap), "teams_over_cap": int((payroll > cap * 1.0).sum()),
-        "starter_age": float(starters["age"].mean()), "share_33_plus": float((roster["age"] >= 33).mean()),
+        "starter_age": float(starters["age"].mean()),
+        "age_rb_starters": float(starters.loc[starters["position"] == "RB", "age"].mean()), "age_qb_starters": float(starters.loc[starters["position"] == "QB", "age"].mean()), "share_33_plus": float((roster["age"] >= 33).mean()),
         "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
         "pick_share_max": float(shares.max()) if len(shares) else 0.0, "pick_gini": gini(shares.values),
         "pick_top_team": str(shares.idxmax()) if len(shares) else "",
@@ -325,7 +330,10 @@ def alerts(history):
     if ac is not None:
         check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
     for key, label in (("rested_win_pct", "Win rate of teams resting starters"), ("sacks_per_team_game", "Sacks per team and game"),
-                       ("sacks_top10", "Average of the 10 best sackers")):
+                       ("sacks_top10", "Average of the 10 best sackers"),
+                       ("buyers_win_now_share", "Share of player purchases made by win-now teams"), ("sellers_rebuild_share", "Share of player sales made by rebuilding teams"),
+                       ("age_rb_starters", "Average age of RB starters"), ("age_qb_starters", "Average age of QB starters"),
+                       ("corr_wins_qb", "Correlation QB rating / wins")):
         if key in history and history[key].notna().any():
             check(key, float(history[key].dropna().tail(5).mean()), label + " (mean of the last 5 seasons)")
     if "rested_share" in history and history["rested_share"].notna().any():
@@ -675,6 +683,7 @@ def collect(year):
     if per_game is not None and "sacks" in per_game.columns and len(results):
         metrics["sacks_per_team_game"] = float(per_game["sacks"].sum() / (2 * len(results)))
     metrics["rested_win_pct"] = rested_win_pct(year, results)
+
     metrics.update(strength_metrics(standings, rt))
     metrics.update(coach_metrics())
     full = pd.read_csv("Players/all_players_ratings.csv")
@@ -791,6 +800,9 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
                          "trades_other": _tr.TRADE_STATS["other_trades"], "picks_moved_other": _tr.TRADE_STATS["other_picks"],
                          **{f"trades_{k}": _tr.TRADE_STATS[f"other_{k}"] for k in ("pick_player", "player_player", "pick_pick", "mixed")},
                          **{f"round{r}_moved": _tr.TRADE_STATS[f"round{r}_moved"] for r in range(1, 8)}})
+        buys, sells = sum(_tr.TRADE_STATS[f"buy_{m}"] for m in ("win_now", "balanced", "rebuild")), sum(_tr.TRADE_STATS[f"sell_{m}"] for m in ("win_now", "balanced", "rebuild"))
+        rows[-1]["buyers_win_now_share"] = _tr.TRADE_STATS["buy_win_now"] / buys if buys else None        # part des achats de joueurs faits par des équipes win now
+        rows[-1]["sellers_rebuild_share"] = _tr.TRADE_STATS["sell_rebuild"] / sells if sells else None
         rows[-1]["trades_player_age"] = (_tr.TRADE_STATS["moved_age_sum"] / _tr.TRADE_STATS["moved_players"]) if _tr.TRADE_STATS["moved_players"] else None
         _tr.TRADE_STATS.clear()
         write_report(pd.DataFrame(rows))

@@ -928,6 +928,12 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
         if entry is not None:
             _KIND_STATS[kind][0] += 1
             done.append(entry)
+            try:                                              # mesure (health check) : mode de l'acheteur (équipe qui reçoit le joueur) et du vendeur
+                modes = ctx.modes()
+                DT.TRADE_STATS[f"buy_{modes[entry['to']]['mode']}"] += 1
+                DT.TRADE_STATS[f"sell_{modes[entry['from']]['mode']}"] += 1
+            except (KeyError, TypeError):
+                pass
             ctx = TradeContext(save)                            # effectifs et picks ont changé
             ctx.ai_only = True
     if done:

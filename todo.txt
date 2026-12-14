@@ -7,7 +7,7 @@ EN COURS
   changement, est à archiver à la main à la fin : python -c "from Game import league_health as L; import pandas as pd; L.archive_run(pd.read_csv('Game/reports/league_health.csv'), 'Game/reports')").
 - Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé avec tout : repos des titulaires, win-now trades, sacks partagés, re-signature (morale / performance),
   2D réaligné. Rapport tous les 5 saisons ; ne jamais l'arrêter sans l'accord de l'utilisateur. À relire : wins_std (max 4,0 ; 4,06 au dernier cycle), persistance (max 0,42, seuil gardé),
-  sacks du meilleur (max 24), moyenne du top 10 des sackers (9 à 18), sacks par équipe et match (1,9 à 3,1), victoires des équipes qui se reposent (0,20 à 0,65), âge moyen des joueurs échangés (trades_player_age, sans seuil), rested_share (0,01 à 0,15), rétention des titulaires (0,45 à 0,78), Gini des picks (min 0,05).
+  sacks du meilleur (max 24), moyenne du top 10 des sackers (9 à 18), sacks par équipe et match (1,9 à 3,1), victoires des équipes qui se reposent (0,20 à 0,65), âge moyen des joueurs échangés (trades_player_age, sans seuil), part des achats win now (0,30 à 0,90) et des ventes rebuild (0,25 à 0,90), âge des titulaires RB (23,5 à 27,5) et QB (25 à 32), corrélation QB / victoires (0,10 à 0,80), rested_share (0,01 à 0,15), rétention des titulaires (0,45 à 0,78), Gini des picks (min 0,05).
   Ne PAS toucher à l'équilibre âge / expérience tant que l'utilisateur ne le dit pas.
 
 À FAIRE (par priorité)
@@ -16,7 +16,7 @@ EN COURS
    - wins_std qui monte de ~3,5 (saisons 1-2) à ~4,3 : facteur caché qui s'accumule (maîtrise du playbook, chimie, coachs) ; les 7 variantes de mesure sont à refaire (résultats perdus) ;
    - corrélation victoires / QB instable ; importance du QB mesurée ~2,6 mais ENGINE_IMPORTANCE (Game/economy.py) dit 1,93 : mettre à jour si on veut que le salaire suive ;
    - déclin des RB avec l'âge : pas touché, à valider avec l'utilisateur ;
-   - health check, métriques encore absentes : achats par mode en trade (seul l'âge moyen des joueurs échangés est mesuré), échantillon 2D (couvert par Tests/test_engine_2d_balance), déclin des RB par âge, seuil sur la corrélation QB / victoires ;
+   - health check : nouvelles métriques (achats win now, ventes rebuild, âge des titulaires RB / QB, corrélation QB / victoires) à caler sur leur première mesure : seuils estimés, pas encore vus en conditions réelles ; échantillon 2D couvert par Tests/test_engine_2d_balance ;
    - 2D : course un peu basse (104 yds, 4,28 par course contre 117 et 4,56 en abstrait) ; le health check ne joue que l'abstrait : ajouter un échantillon 2D à surveiller.
 2. Interface à tester à la main (aucun JS vérifié dans un navigateur) : mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct côté défense, licenciement),
    licenciement des coachs, lettres des rookies, blessures dans l'écran d'échange, fiche UDFA, conseils ST, « Sim to », camps, colonne Loyalty, double team du coaches meeting.
