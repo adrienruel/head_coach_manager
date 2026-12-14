@@ -14,7 +14,7 @@ import numpy as np
 WIN_NOW_THRESHOLD = 0.60
 REBUILD_THRESHOLD = 0.32
 PHILOSOPHY_SHIFT = {"Value_Now": 0.08, "Value_Future": -0.08}
-PICK_MULTIPLIER = {"win_now": 0.80, "rebuild": 1.25, "balanced": 1.0}
+PICK_MULTIPLIER = {"win_now": 0.75, "rebuild": 1.25, "balanced": 1.0}
 LABELS = {"win_now": "Win now", "rebuild": "Rebuild", "balanced": "Balanced"}
 
 
@@ -63,7 +63,7 @@ def classify(score):
 def age_multiplier(mode, age):
     """Multiplicateur de la valeur d'un joueur selon son âge et le mode de l'équipe qui l'évalue."""
     if mode == "win_now":
-        return 1.15 if age >= 28 else (0.90 if age <= 24 else 1.0)
+        return 1.22 if age >= 28 else (0.90 if age <= 24 else 1.0)
     if mode == "rebuild":
         if age >= 29:
             return 0.65

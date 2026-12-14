@@ -57,3 +57,23 @@ def test_rested_share_alert():
     from Game import league_health as lh
     assert any("rested" in a.lower() for a in lh.alerts(low))
     assert not any("rested" in a.lower() for a in lh.alerts(ok))
+
+
+def _locker(rested):
+    import numpy as np
+    from Game import chemistry as C
+    frame = pd.DataFrame({"player_id": ["p1"], "team_name": ["T"], "starter": [True], "position": ["WR"], "grade": [80.0], "age": [27], "name": ["X"]})
+    morale = pd.Series({"p1": 60.0})
+    save = {"year": 2030, "team": "T", "promises": {"p1": 5}, "requests": [], "request_cooldown": {}}
+    out, _ = C._locker_events(save, 6, frame, morale, {"T": 50.0}, {"T": 0.0}, pd.Series({"p1": 1.0}), {}, rested)
+    return float(out["p1"]), save["promises"]
+
+
+def test_rested_player_keeps_morale_and_promise():
+    m, promises = _locker({"p1"})
+    assert m == 60.0 and promises == {"p1": 6}
+
+
+def test_unrested_player_with_unkept_promise_still_loses_morale():
+    m, promises = _locker(set())
+    assert m < 60.0 and promises == {}
