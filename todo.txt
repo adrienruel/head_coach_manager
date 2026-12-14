@@ -5,37 +5,30 @@ TODO
 ----------------------
 0. Mode Carrière (OC / DC, Game/oc_career.py) : code terminé ; reste à l'essayer à la main dans un navigateur (création du coach, onglet Carrière, pré-saison, semaine de jeu,
    match en direct côté défense, licenciement). Choix assumé : pas de scénarios en mode Carrière.
-1. Équilibrage (health check) : cycle complet EN COURS (25 saisons avec picks, équipes spéciales, RB, Fangio, coachs) ; rapport tous les 5 saisons ; le rebase se fait à la fin.
-   Dernier cycle terminé (avant RB / Fangio / coachs) : plancher de picks tenu (minimum >= 15), champions variés, âge des titulaires stable (26,8), mais :
-   - persistance des victoires 0,56 (max 0,42) : forte au début (draft initiale), plus faible sur la fin ; ne PAS toucher à l'équilibre âge / expérience tant que l'utilisateur ne le dit pas ;
-   - Gini des picks 0,37 (max 0,30) : un ou deux clubs gardent 6 à 9 % du capital pendant 5 à 8 saisons (Dolphins, Panthers, Vikings) : ils n'ont pas de joueurs à acheter ;
-     piste : échanges picks contre picks pour les équipes riches (proposé, pas fait) ;
-   - corrélation victoires / QB négative sur les 5 dernières saisons : voir importance des postes (point 2) ;
-   - alertes à surveiller : écart de victoires (max 4,0), sacks du meilleur défenseur (< 24), cibles du receveur principal (< 220).
+1. Équilibrage (health check) : cycle complet EN COURS (25 saisons avec tous les derniers réglages) ; rapport tous les 5 saisons, rebase automatique à la fin. À valider ensuite :
+   - persistance des victoires (dernier cycle 0,56 pour un max de 0,42 ; forte au début à cause de la draft initiale) : ne PAS toucher à l'équilibre âge / expérience tant que l'utilisateur ne le dit pas ;
+   - Gini des picks (0,37 pour un max de 0,30) : un ou deux clubs gardent 6 à 9 % du capital pendant 5 à 8 saisons (Dolphins, Panthers, Vikings) car ils n'ont pas de joueurs à acheter ;
+     piste proposée, pas faite : échanges picks contre picks pour les équipes riches ;
+   - corrélation victoires / QB négative sur les 5 dernières saisons du dernier cycle (à relire avec le RB et les coachs réglés) ;
+   - alertes : écart de victoires (max 4,0), sacks du meilleur défenseur (< 24), cibles du receveur principal (< 220) ; Air Raid / Spread à -1,0 point par match (limite de la tolérance de 1,2).
    Ne jamais arrêter un health check en cours sans l'accord de l'utilisateur.
-2. Importance des postes (points par match pour +5 d'attributs sur le groupe ; par joueur = / nombre de titulaires) :
-   abstrait : QB 2,8 | RB 1,85 (après réglage, 2,9 avant) | WR 1,8 | TE 0,6 | OL 5,0 | DL 3,0 | LB 4,1 | S 1,9 | CB 1,0 ; 2D (bruité, 500 matchs) : QB 0,9-2,0 | RB 2,5 | OL 2,7 | LB 2,6 | CB 3,2 | S 1,85.
-   - À FAIRE : lier les courbes de salaire des joueurs (Game/economy.py SALARY_CURVE) à l'importance par joueur (entièrement ou à moitié : l'utilisateur n'a pas tranché ; recommandé : moitié) ;
-   - le QB doit rester légèrement au-dessus des autres postes à titulaire unique ; en 2D il pèse trop peu et le RB trop (à mesurer sur plus de matchs) ;
-   - LB par joueur (1,4) vaut environ 1,5 fois l'OL (1,0) : à surveiller ; CB (0,33 par joueur) très bas dans l'abstrait.
-3. Coachs : FAIT en match (+10 sur les notes : OC +1,7 / DC +2,0 / HC +3,0 dans l'abstrait ; 2D : 2,0 / 2,2 / 4,4) et salaires des coachs de poste indexés sur le groupe.
-   - À FAIRE : rotation des meilleurs coachs (contrats, départs, marché) pour casser la persistance ; vérifier que la progression des joueurs (Players/development.py) reste la valeur des coachs de poste.
-4. Systèmes (schémas) : Tests/scheme_balance.py (python -m Tests.scheme_balance 16 6) ; Tests/test_scheme_balance.py (le test long : SCHEME_BALANCE=1). Fangio corrigé (-0,5) ; Air Raid / Spread reste à -1,0 (limite de la tolérance de 1,2).
-5. Presets : le cycle complet refait le rebase du preset « base » à la fin (picks échangés et connaissance du playbook conservés). Refaire le cycle après chaque série de réglages.
-6. Échanges IA : mix visé hors draft 60 % picks / joueur, 15 % joueur / joueur, reste picks / picks ; volume faible (~5 par an hors draft) ; relier le licenciement du GM à l'accumulation de picks.
-   Plancher : 12 picks restants après la prochaine draft ; les acheteurs réessaient des lots plus petits ; vidange du capital proportionnelle (seuil 4,5 %).
-7. Équipes spéciales : conseils du staff (remplaçants utiles, attaquants qui plaquent, titulaires exposés, niveau d'entraînement conseillé) et coupes qui tiennent compte des joueurs ST (IA et conseil de coupe) : FAIT ;
-   bonus d'amorçage des remplaçants seulement tant que personne n'a travaillé les ST. À FAIRE : entraînement ST des équipes IA selon l'effectif (aujourd'hui : philosophie du head coach) ; interface non testée en navigateur.
-8. Interface à tester à la main (aucun JS vérifié dans un navigateur) : licenciement des coachs et offres d'un autre club, lettres des rookies non dévoilés, blessures et comportements
-   dans l'écran d'échange, fiche UDFA, palier de scouting de la saison ; ajouts récents : « Sim to », étapes Camps (minicamp, training camp attaque / défense), assignations du playbook,
+2. Importance des postes : lier les courbes de salaire des joueurs (Game/economy.py SALARY_CURVE) à l'importance par joueur (entièrement ou à moitié : l'utilisateur n'a pas tranché ; recommandé : moitié).
+   - le QB doit rester légèrement au-dessus des autres postes à titulaire unique ; en 2D il pèse trop peu et le RB trop : mesurer sur plus de matchs (la mesure de 500 matchs est à ±0,6) ;
+   - surveiller LB (1,4 par joueur, environ 1,5 fois l'OL) et CB (0,33 par joueur, très bas dans l'abstrait).
+3. Coachs : rotation des meilleurs coachs (contrats, départs, marché) pour casser la persistance ; vérifier que la progression des joueurs (Players/development.py) reste la valeur des coachs de poste.
+4. Échanges IA : mix visé hors draft 60 % picks / joueur, 15 % joueur / joueur, reste picks / picks ; volume faible (~5 par an hors draft : monter max_trades / attempts dans Game/trade_api.ai_trade_round) ;
+   relier le licenciement du GM à l'accumulation de picks et aux blockbusters.
+5. Équipes spéciales : entraînement ST des équipes IA selon l'effectif (aujourd'hui : philosophie du head coach seulement).
+6. Interface à tester à la main (aucun JS vérifié dans un navigateur) : licenciement des coachs et offres d'un autre club, lettres des rookies non dévoilés, blessures et comportements
+   dans l'écran d'échange, fiche UDFA, palier de scouting de la saison ; ajouts récents : conseils du staff des équipes spéciales (depth chart ST), « Sim to », étapes Camps (minicamp, training camp attaque / défense), assignations du playbook,
    colonne Loyalty du marché, cases de double team du coaches meeting.
-9. Audibles : avant le match, le coach définit des cas où le QB ou l'ILB change le jeu ; le joueur le fait seulement s'il a assez d'awareness. Exemple : face à un bear front alors
+7. Audibles : avant le match, le coach définit des cas où le QB ou l'ILB change le jeu ; le joueur le fait seulement s'il a assez d'awareness. Exemple : face à un bear front alors
    qu'une course est appelée => audible en passe courte. À concevoir : éditeur de règles (situation adverse -> jeu de remplacement), déclencheur lu au snap, réussite selon l'awareness
    (QB en attaque, ILB en défense), coût d'un jeu mal maîtrisé, effet dans le replay et le journal, comportement de l'IA selon l'OC / DC.
-10. Storylines IA (Game/news.py, news_series.py) : articles de meilleure qualité (ton, variété, moins de répétitions, cohérence avec l'historique et les rivalités, vérification des noms
+8. Storylines IA (Game/news.py, news_series.py) : articles de meilleure qualité (ton, variété, moins de répétitions, cohérence avec l'historique et les rivalités, vérification des noms
    et chiffres, repli à gabarit moins visible) ; séries manquantes (vestiaire, course aux playoffs, bilans de mi-saison) ; lire le benchmark Ollama.
 
-11. Statistiques : remonter les maximums individuels en course et en réception (très rares au-delà de 1 500 yards) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier sur le prochain cycle.
+9. Statistiques : remonter les maximums individuels en course et en réception (très rares au-delà de 1 500 yards) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier sur le prochain cycle.
 
 DETTE / QUALITÉ
 ---------------
@@ -62,7 +55,8 @@ COMMANDES
     python -m Game.league_health 25 --cycle      (cycle complet : draft initiale + 25 saisons + rebase du preset)
     python -m Game.league_health 12 --from-preset --report-dir=nom      (test depuis le preset)
   Options : --export-state-at=N, --inplace, --no-export, --cold-playbook / --warm-playbook.
-- Preset de base : python -m Game.make_base --start-year=2026 (un seul health à la fois)
+- Preset de base : python -m Game.make_base --start-year=2026 (un seul health à la fois) ; le cycle complet refait le rebase du preset « base » à la fin (picks échangés et connaissance du playbook conservés) : refaire le cycle après chaque série de réglages.
+- Équilibre des systèmes : python -m Tests.scheme_balance 16 6 (le test long : SCHEME_BALANCE=1 python -m unittest Tests.test_scheme_balance)
 - Sauvegarde à une semaine donnée : python -m Game.make_save 3 [équipe]
 - Équilibrage du moteur : python -m FootballEngine.balance 300 7
 - Tests : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##')   (à lancer dans une COPIE du projet : les tests du serveur et des sauvegardes écrivent dans les fichiers du jeu)
@@ -81,5 +75,11 @@ FAIT (résumé)
 - Équilibrage : parts de titulaires par expérience mesurées ; croissance des jeunes et déclin d'âge ; retraites par poste calées sur la NFL (sans équipe, blessures accumulées) ;
   contrats (loyauté, prime de vétéran neutre pour le plafond, choix des équipes selon risque et rapport qualité / prix) ; picks : seuil dur de 14 sur 3 saisons.
 - Moteur : l'attaque aide / protège au maximum contre un rusher dominant, la défense double le receveur sur-sollicité ; le joueur choisit les rushers et receveurs à doubler (2 au plus).
-- Équilibrage récent : RB (poids du porteur), Fangio, DC / HC, rotation des picks et plancher, équipes spéciales (conseils, coupes), tests des systèmes.
+- Équilibrage récent (mesuré dans les deux moteurs) :
+  * postes : RB ramené sous le QB (poids du porteur 0,28 dans l'abstrait, plafond de cassage de plaquage du RB dans le 2D, yards par course recentrés) ; points par match pour +5 d'attributs sur le groupe
+    (abstrait) QB 2,8 | RB 1,85 | WR 1,8 | TE 0,6 | OL 5,0 | DL 3,0 | LB 4,1 | S 1,9 | CB 1,0 ; (2D, bruité) QB 0,9-2,0 | RB 2,5 | OL 2,7 | LB 2,6 | CB 3,2 | S 1,85 ;
+  * coachs : effet en match de +10 sur les notes OC +1,7 / DC +2,0 / HC +3,0 (2D : 2,0 / 2,2 / 4,4) ; coachs de poste sans effet en match, salaires indexés sur le poids du groupe ;
+  * systèmes : tests d'équilibre des schémas (Tests/scheme_balance.py) ; Fangio ramené de -1,5 à -0,5 (couvertures aplaties) ;
+  * picks : plancher de 12 picks restants après la prochaine draft, les acheteurs réessaient des lots plus petits, vidange du capital proportionnelle (seuil 4,5 %), alerte de rotation (même équipe en tête ou en bas 3 saisons de suite) ; au dernier cycle le minimum reste >= 15 ;
+  * équipes spéciales : conseils du staff (remplaçants utiles, attaquants qui plaquent, titulaires exposés, niveau d'entraînement conseillé), coupes IA et conseil de coupe qui tiennent compte des joueurs ST, bonus d'amorçage des remplaçants seulement tant que personne n'a travaillé les ST.
 - Outillage : interface en modules, health check (parité, plafond, âge, picks, stats individuelles), cache CSV, saves compactes, tests du moteur indépendants des données.
