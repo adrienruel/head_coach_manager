@@ -57,6 +57,13 @@ def coach_points(quality: float) -> float:
     return Tuning.COACH_POINTS * (quality - 70.0) / 10.0
 
 
+DC_COACH_MULT = 1.4               # le coordinateur défensif pesait environ 2,6 fois moins que l'offensif (qui choisit aussi ses concepts contre la couverture attendue) : multiplicateur de son poids
+
+
+def dc_points(quality: float) -> float:
+    return DC_COACH_MULT * coach_points(quality)
+
+
 COVERAGE_WEIGHT, COVERAGE_REF = 1.5, 85.0     # poids de la qualité du défenseur sur l'ouverture d'un receveur, autour du niveau moyen de la ligue (CB et S pesaient trop peu : +5 de note = +1 point par match)
 READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
 READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
@@ -73,7 +80,7 @@ def read_skill(qb: Player, play: str) -> float:
 
 def read_probability(skill: float, dc_quality: float, oc_quality: float, read_bonus: float) -> float:
     """Chance que le QB lise correctement la défense : sa lecture du jeu, les coordinateurs (offensif qui prépare, défensif qui brouille), le coach des QB."""
-    return clip(0.50 + 0.011 * (skill - 70) - coach_points(dc_quality) * 0.02 + coach_points(oc_quality) * READ_OC_SLOPE + read_bonus, 0.25, 0.97)
+    return clip(0.50 + 0.011 * (skill - 70) - dc_points(dc_quality) * 0.02 + coach_points(oc_quality) * READ_OC_SLOPE + read_bonus, 0.25, 0.97)
 
 
 def star_rusher_plan(edge: float, oc_quality: float, rng) -> Optional[str]:
@@ -293,7 +300,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     if option is not None:
         fit += Tuning.OPTION_RIGHT if option["correct"] else Tuning.OPTION_WRONG
     edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + Tuning.RUNNER_WEIGHT * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
-            + coach_points(oc_quality) - coach_points(dc_quality)
+            + coach_points(oc_quality) - dc_points(dc_quality)
             - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit)
     worst = min(pair_edges)
     p_stuff = clip(Tuning.STUFF_BASE + Tuning.STUFF_SLOPE * edge + 0.004 * max(0.0, -worst - 8.0), 0.03, 0.4)     # un bloqueur battu : perte probable
@@ -428,7 +435,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     if blitz.extra_rushers:
         pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
         rushers += pool[:blitz.extra_rushers]
-    common = (cov.pressure + coach_points(dc_quality) - coach_points(oc_quality) + plan_pressure - Tuning.PRESS_CENTER
+    common = (cov.pressure + dc_points(dc_quality) - coach_points(oc_quality) + plan_pressure - Tuning.PRESS_CENTER
               + (FORMATIONS[formation]["pressure"] if formation else 0.0) + (1.5 if def_tags and def_tags[0] == "pass" and concept.id != "screen" else 0.0))
     if protect:
         common -= BLITZ_PROTECT_BONUS
@@ -537,7 +544,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
-             + plan_off - plan_def + coach_points(oc_quality) - coach_points(dc_quality) + pa_bonus
+             + plan_off - plan_def + coach_points(oc_quality) - dc_points(dc_quality) + pa_bonus
              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - (PRESS_DEPTH[depth] if pressed_man else 0.0)
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)

@@ -155,6 +155,15 @@ MAIN_WEIGHT, OTHER_WEIGHT = 0.55, 0.15
 PLAYED_PRO_RATE = 0.45             # part des coachs inventés qui ont été joueurs professionnels (les retraités le sont tous)
 ROLE_SALARY = {"HC": (2.0e6, 14.0e6), "OC": (0.8e6, 5.0e6), "DC": (0.8e6, 5.0e6), "ST": (0.4e6, 1.6e6), "SCOUT": (0.4e6, 1.8e6), "PHYSIO": (0.3e6, 1.4e6)}
 POSITION_SALARY = (0.35e6, 2.0e6)
+# Un coach de poste vaut ce qu'il apporte à la progression de son groupe, donc ce que pèse ce groupe : points par match pour +5 d'attributs sur tout le groupe, mesurés
+# dans le moteur (QB 2,8 ; RB 1,9 ; WR 1,8 ; TE 0,6 ; OL 5,0 ; DL 3,0 ; LB 4,1 ; DB 4,0, moyenne des deux moteurs). Le salaire suit la racine du rapport à la moyenne (2,8).
+POSITION_IMPORTANCE = {"QB": 2.8, "RB": 1.9, "WR": 1.8, "TE": 0.6, "OL": 5.0, "DL": 3.0, "LB": 4.1, "DB": 4.0}
+IMPORTANCE_MEAN = 2.8
+
+
+def position_salary_factor(role):
+    imp = POSITION_IMPORTANCE.get(role)
+    return 1.0 if imp is None else float(np.sqrt(imp / IMPORTANCE_MEAN))
 STAFF_BUDGET_2025 = 32.0e6
 CAP_GROWTH = 0.07
 PHILOSOPHY_DIMS = {"OFF": ["run_pass", "tempo", "pass_depth", "aggressiveness"], "DEF": ["blitz", "man_zone", "aggressiveness"],
@@ -177,6 +186,8 @@ def inflation(year):
 def ask_salary(rating, role, year):
     """Salaire annuel demandé pour un rôle d'après la note du coach (inflation comprise)."""
     lo, hi = ROLE_SALARY.get(role, POSITION_SALARY)
+    if role not in ROLE_SALARY:
+        lo, hi = lo * position_salary_factor(role), hi * position_salary_factor(role)
     x = float(np.clip((float(rating) - 45.0) / 50.0, 0.0, 1.0)) ** 1.5
     return float(round((lo + (hi - lo) * x) * inflation(year), -3))
 

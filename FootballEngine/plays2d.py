@@ -166,7 +166,7 @@ class T2:
 
 
 def _ctx_coach(oc_quality, dc_quality):
-    return R.coach_points(oc_quality) - R.coach_points(dc_quality)
+    return R.coach_points(oc_quality) - R.dc_points(dc_quality)
 
 
 def _rushers(dfn, blitz: Optional[Blitz]):
@@ -902,7 +902,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         rv_of = lambda p: p.mix(pass_rush_technique=.55, pass_rush_strength=.45)      # noqa: E731
         star_p = max(rushers, key=rv_of)
         ol_avg = sum(o.mix(pass_block_footwork=.5, pass_block_strenght=.5) for o in off.ol) / len(off.ol)
-        star_plan = R.star_rusher_plan(rv_of(star_p) - ol_avg + cov.pressure + R.coach_points(dc_quality) - R.coach_points(oc_quality)
+        star_plan = R.star_rusher_plan(rv_of(star_p) - ol_avg + cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality)
                                        + plan_pressure - R.Tuning.PRESS_CENTER + FORMATIONS[formation]["pressure"], oc_quality, rng)
         if star_plan == "max":
             protect = True
@@ -910,7 +910,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     qb = w.body(qbp)
     w.holder = qb
-    common = (cov.pressure + R.coach_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
+    common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
               + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0))
     ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
     if double_receivers:                                             # receveurs désignés par la défense : bracket (ouverture en moins), les autres un peu plus libres

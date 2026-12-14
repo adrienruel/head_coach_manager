@@ -81,6 +81,9 @@ class Coach:
     st_focus: float = 50.0            # philosophie du head coach : 0 = tout pour l'attaque et la défense (équipes spéciales négligées), 100 = les équipes spéciales d'abord
 
 
+HC_CHEM_SLOPE = 0.52            # points d'attributs de toute l'équipe pour +10 de cohésion du head coach
+
+
 @dataclass
 class TeamSheet:
     name: str
@@ -102,7 +105,7 @@ class TeamSheet:
 
     def fresh(self) -> "TeamSheet":
         """Copie pour UN match : joueurs neufs (énergie pleine), bonus des coachs de poste et de la cohésion appliqués."""
-        chem = 0.15 * (self.hc.team_chemistry - 70.0) / 10.0 + self.chem_pts
+        chem = HC_CHEM_SLOPE * (self.hc.team_chemistry - 70.0) / 10.0 + self.chem_pts
         coach_pos = {"CB": "DB", "S": "DB"}
         players = {}
         for pos, lst in self.players.items():
