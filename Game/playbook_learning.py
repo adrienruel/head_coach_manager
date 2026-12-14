@@ -672,10 +672,14 @@ def _train_special_teams(save, book):
             if len(_ST_UNITS) > 400:
                 _ST_UNITS.clear()
             _ST_UNITS[key] = units
+        seen = []
         for phase, ids in units.items():
             for pid in ids:
                 if pid in book._team and book._team[pid] == team:
+                    seen.append(book.get(pid, ST.mastery_key(phase)))
                     book.learn(pid, ST.mastery_key(phase), ST_WEEK_RATE * book.factor(pid) * teach * share / training.DEFAULT_ST)
+        if seen:
+            training.AI_ST_KNOWLEDGE[team] = float(sum(seen) / len(seen))
 
 
 def _learn_snaps(book, snaps):

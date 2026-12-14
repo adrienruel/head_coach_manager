@@ -41,6 +41,34 @@ SALARY_CURVE = {
 # Les courbes ci-dessus donnent, sur la ligue du jeu, une masse salariale moyenne ~6 % au-dessus du plafond ; ce facteur
 # la ramène à ~98 % du plafond (part du budget par poste proche de la NFL : QB ~12 %, OL ~19 %, DL ~19 %, WR ~13 %).
 CALIBRATION = 0.92
+
+# Importance de chaque poste dans le moteur (points par match pour +5 d'attributs, PAR JOUEUR : effet du groupe / nombre de titulaires ; mesuré dans le moteur de ligue) :
+# le salaire demandé doit refléter ce que le joueur apporte, pas seulement le marché NFL. ENGINE_BLEND = part de l'écart (en échelle géométrique) entre l'importance relative
+# du poste dans le moteur et son prix de marché que l'on corrige : 0 = marché NFL pur, 1 = salaires entièrement dictés par le moteur.
+ENGINE_IMPORTANCE = {"QB": 2.8, "RB": 1.85, "WR": 0.6, "TE": 0.64, "OL": 1.0, "DL": 0.76, "LB": 1.37, "CB": 0.33, "S": 0.95}
+ENGINE_BLEND = 0.5
+_POSITION_FACTOR = {}
+
+
+def _market_level(position):
+    """Niveau de salaire de marché d'un poste (moyenne géométrique des trois premiers points de la courbe)."""
+    return float(np.exp(np.mean(np.log(SALARY_CURVE[position][:3]))))
+
+
+def position_factor(position):
+    """
+    Multiplicateur de salaire d'un poste selon son importance dans le moteur : (importance relative / prix de marché relatif) ^ ENGINE_BLEND, ramené à une moyenne de 1 pondérée
+    par la masse salariale (la masse salariale de la ligue ne change pas : le facteur déplace l'argent d'un poste à l'autre). Postes non mesurés (K, P, LS) : 1.
+    """
+    key = (ENGINE_BLEND, tuple(sorted(ENGINE_IMPORTANCE.items())))
+    if _POSITION_FACTOR.get("key") != key:
+        ref = ENGINE_IMPORTANCE["OL"] / _market_level("OL")
+        raw = {p: (ENGINE_IMPORTANCE[p] / _market_level(p) / ref) ** ENGINE_BLEND for p in ENGINE_IMPORTANCE}
+        weight = {p: STARTERS[p] * float(np.mean(SALARY_CURVE[p][:4])) for p in raw}
+        norm = sum(weight[p] * raw[p] for p in raw) / sum(weight.values())
+        _POSITION_FACTOR.clear()
+        _POSITION_FACTOR.update({"key": key, **{p: raw[p] / norm for p in raw}})
+    return _POSITION_FACTOR.get(position, 1.0)
 STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
 # prix d'un rookie selon son numéro de pick (2025, $M par an)
@@ -74,7 +102,7 @@ def curve_value(position, q, year):
         v = float(np.exp(np.interp(q, Q_POINTS, np.log(points))))
     else:                                    # remplaçants : décroissance jusqu'au minimum
         v = points[-1] * (0.92 ** ((q - 1.0) * 40))
-    return max(min_salary(year), v * CALIBRATION * 1e6 * inflation(year))
+    return max(min_salary(year), v * position_factor(position) * CALIBRATION * 1e6 * inflation(year))
 
 
 def age_factor(age):

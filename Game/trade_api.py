@@ -717,11 +717,10 @@ PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de pi
 
 def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_count=0):
     """Vrai si `team` dépasserait `limit` du capital de picks de la ligue (en valeur) ou le plafond en nombre de picks en recevant `incoming_count` picks pour `incoming_value`."""
-    owned = ctx.owned_pick_values()
+    owned, counts = _pick_stats(ctx)
     total = sum(owned.get(t, 0.0) for t in ctx.teams)
     if total > 0 and (owned.get(team, 0.0) + incoming_value) / total > limit:
         return True
-    counts = {t: len(ctx.picks(t)) for t in ctx.teams}
     mean = sum(counts.values()) / max(1, len(counts))
     return mean > 0 and counts.get(team, 0) + incoming_count > PT_COUNT_LIMIT * mean
 

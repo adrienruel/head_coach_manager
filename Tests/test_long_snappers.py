@@ -304,6 +304,19 @@ class CoachPlanTests(unittest.TestCase):
         self.assertEqual(training.st_advice({}, {"KO": 50, "KR": 55})["level"], "intense")
         self.assertEqual(training.st_advice({}, {"KO": 66, "KR": 64})["level"], "normal")
 
+    def test_ai_team_adjusts_its_special_teams_practice_to_what_its_units_know(self):
+        from Game import training
+        base = training.ai_st_share("Nobody")
+        try:
+            training.AI_ST_KNOWLEDGE["Nobody"] = 80.0
+            self.assertEqual(training.ai_st_share("Nobody"), max(0, base - 10))
+            training.AI_ST_KNOWLEDGE["Nobody"] = 45.0
+            self.assertEqual(training.ai_st_share("Nobody"), min(20, base + 10))
+            training.AI_ST_KNOWLEDGE["Nobody"] = 64.0
+            self.assertEqual(training.ai_st_share("Nobody"), base)
+        finally:
+            training.AI_ST_KNOWLEDGE.pop("Nobody", None)
+
     def test_injured_snapper_is_replaced_in_the_unit_by_the_best_field_snapper(self):
         from FootballEngine import special_teams as S
         t = self._team(with_ls=False)

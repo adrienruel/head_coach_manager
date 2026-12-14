@@ -50,23 +50,34 @@ def st_share(save, team=None):
     return ai_st_share(team)
 
 
+AI_ST_KNOWLEDGE = {}                  # {équipe: maîtrise moyenne des joueurs de ses unités ST}
+ST_KNOWN_HIGH, ST_KNOWN_LOW = 70.0, 58.0       # au-dessus : les unités n'ont plus besoin de temps ; en dessous : elles en profitent le plus (voir st_advice)
+
+
 def ai_st_share(team) -> int:
     """
     Part du temps d'entraînement qu'une équipe IA donne aux équipes spéciales. Elle vient de la philosophie du head coach (`st_focus` : 0 = attaque et défense d'abord,
     100 = équipes spéciales d'abord) corrigée par la valeur du staff : un coordinateur offensif ou défensif bien meilleur que celui des ST pousse à négliger les ST (0 %),
     un coordinateur ST dominant les fait travailler davantage (20 %) ; sinon 10 %.
     """
+    level = DEFAULT_ST
     try:
         from FootballEngine import roster
         coaches = roster.coach_table().get(team) or {}
         hc, oc, dc, st = coaches.get("HC"), coaches.get("OC"), coaches.get("DC"), coaches.get("ST")
-        if not (hc and oc and dc and st):
-            return DEFAULT_ST
-        side = max((oc.play_calling + oc.gameplanning) / 2.0, (dc.play_calling + dc.gameplanning) / 2.0)
-        score = float(hc.st_focus) + 1.0 * (float(st.teaching) - side)        # philosophie du head coach, corrigée par ce que valent ses coordinateurs
+        if hc and oc and dc and st:
+            side = max((oc.play_calling + oc.gameplanning) / 2.0, (dc.play_calling + dc.gameplanning) / 2.0)
+            score = float(hc.st_focus) + 1.0 * (float(st.teaching) - side)        # philosophie du head coach, corrigée par ce que valent ses coordinateurs
+            level = 0 if score < 32.0 else 20 if score > 68.0 else DEFAULT_ST
     except Exception:  # noqa: BLE001 - sans staff connu : réglage par défaut
-        return DEFAULT_ST
-    return 0 if score < 32.0 else 20 if score > 68.0 else DEFAULT_ST
+        pass
+    known = AI_ST_KNOWLEDGE.get(team)                         # ce que savent déjà les joueurs alignés (mis à jour chaque semaine, Game/playbook_learning) : même règle que le conseil donné au joueur
+    if known is not None:
+        if known >= ST_KNOWN_HIGH:
+            level = max(0, level - DEFAULT_ST)
+        elif known < ST_KNOWN_LOW:
+            level = min(max(ST_LEVELS.values()), level + DEFAULT_ST)
+    return level
 
 
 def set_st_share(save, value):
@@ -141,9 +152,9 @@ def st_advice(save, knowledge):
     vals = [v for v in knowledge.values() if v]
     avg = sum(vals) / len(vals) if vals else 66.0
     weakest = min(knowledge, key=knowledge.get) if knowledge else None
-    if avg >= 74:
+    if avg >= ST_KNOWN_HIGH:
         level, why = "light", f"Your units already know their phases well (average {avg:.0f}) : the time is better spent on the playbook."
-    elif avg < 58:
+    elif avg < ST_KNOWN_LOW:
         level, why = "intense", f"Your units are behind (average {avg:.0f}, weakest phase : {weakest}) : intensive practice pays off most now."
     else:
         level, why = "normal", f"Average knowledge {avg:.0f} (league average 66) : keep the normal load."

@@ -54,9 +54,10 @@ class SalaryScale(unittest.TestCase):
 
     def test_top_of_market_close_to_nfl_2025(self):
         top = {pos: E.curve_value(pos, 0.0, 2025) / 1e6 for pos in E.SALARY_CURVE}
-        self.assertTrue(50 <= top["QB"] <= 62, top["QB"])                    # ~60 M$ chez les meilleurs QB
-        self.assertTrue(38 <= top["DL"] <= 48, top["DL"])
-        self.assertTrue(32 <= top["WR"] <= 42, top["WR"])
+        # marché NFL corrigé de moitié par l'importance du poste dans le moteur (Game/economy.ENGINE_BLEND) : le QB monte, le DL et le WR baissent
+        self.assertTrue(55 <= top["QB"] <= 72, top["QB"])                    # ~60 M$ chez les meilleurs QB en NFL
+        self.assertTrue(30 <= top["DL"] <= 48, top["DL"])
+        self.assertTrue(24 <= top["WR"] <= 42, top["WR"])
         self.assertTrue(5 <= top["K"] <= 7.5, top["K"])
         self.assertLess(top["P"], 5)
         self.assertGreater(top["QB"], top["WR"])
