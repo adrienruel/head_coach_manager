@@ -81,7 +81,8 @@ class Coach:
     st_focus: float = 50.0            # philosophie du head coach : 0 = tout pour l'attaque et la défense (équipes spéciales négligées), 100 = les équipes spéciales d'abord
 
 
-HC_CHEM_SLOPE = 0.52            # points d'attributs de toute l'équipe pour +10 de cohésion du head coach
+POSITION_COACH_TEACHING = 0.17          # points d'attributs du groupe pour +10 de teaching du coach de poste (0,35 : les coachs expliquaient un tiers de la variance de talent entre équipes)
+HC_CHEM_SLOPE = 0.28            # points d'attributs de toute l'équipe pour +10 de cohésion du head coach
 
 
 @dataclass
@@ -110,7 +111,7 @@ class TeamSheet:
         players = {}
         for pos, lst in self.players.items():
             c = self.position_coaches.get(coach_pos.get(pos, pos))
-            boost = chem + (0.35 * (c.teaching - 70.0) / 10.0 + 0.10 * (c.team_chemistry - 70.0) / 10.0 if c else 0.0)
+            boost = chem + (POSITION_COACH_TEACHING * (c.teaching - 70.0) / 10.0 + 0.10 * (c.team_chemistry - 70.0) / 10.0 if c else 0.0)
             players[pos] = []
             for p in lst:
                 q = p.copy()

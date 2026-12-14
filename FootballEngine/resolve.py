@@ -47,7 +47,7 @@ class Tuning:
     # --- option : le QB lit le défenseur de l'ailier ; bonne lecture / mauvaise lecture (points d'écart de la course)
     OPTION_RIGHT, OPTION_WRONG = 3.0, -5.0
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
-    COACH_POINTS = 0.6
+    COACH_POINTS = 0.42
 
 
 def clip(x, lo, hi):
@@ -58,7 +58,7 @@ def coach_points(quality: float) -> float:
     return Tuning.COACH_POINTS * (quality - 70.0) / 10.0
 
 
-DC_COACH_MULT = 1.4               # le coordinateur défensif pesait environ 2,6 fois moins que l'offensif (qui choisit aussi ses concepts contre la couverture attendue) : multiplicateur de son poids
+DC_COACH_MULT = 1.0               # le coordinateur défensif pesait environ 2,6 fois moins que l'offensif (qui choisit aussi ses concepts contre la couverture attendue) : multiplicateur de son poids
 
 
 def dc_points(quality: float) -> float:

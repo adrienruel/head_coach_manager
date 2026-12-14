@@ -272,3 +272,34 @@ def metrics_history(coach_rows):
     for year, (_, c) in enumerate(coach_rows.iterrows(), start=2030):
         rows.append(dict(base, year=year, **c.to_dict()))
     return pd.DataFrame(rows)
+
+
+class StarterRetention(unittest.TestCase):
+    @staticmethod
+    def history(keep):
+        """6 saisons, 2 équipes de 10 titulaires ; `keep` titulaires de chaque équipe restent d'une saison à l'autre."""
+        import json
+        rows = []
+        for y in range(6):
+            rows.append({"starters_json": json.dumps({"0": [f"a{i}-{y if i >= keep else 0}" for i in range(10)],
+                                                       "1": [f"b{i}-{y if i >= keep else 0}" for i in range(10)]})})
+        return pd.DataFrame(rows)
+
+    def test_retention_counts_starters_kept_by_the_same_team(self):
+        self.assertAlmostEqual(LH.starter_retention(self.history(6)), 0.6)
+        self.assertAlmostEqual(LH.starter_retention(self.history(10)), 1.0)
+
+    def test_a_league_that_never_changes_raises_an_alert(self):
+        text = " ".join(LH.alerts(metrics_history(self.history(10))))
+        self.assertIn("Starter retention (same team, next season) too high", text)
+
+    def test_a_normal_retention_raises_no_alert(self):
+        self.assertNotIn("Starter retention", " ".join(LH.alerts(metrics_history(self.history(6)))))
+
+    def test_a_player_who_changes_team_does_not_count_as_kept(self):
+        import json
+        h = pd.DataFrame([{"starters_json": json.dumps({"0": ["x"], "1": ["y"]})}, {"starters_json": json.dumps({"0": ["y"], "1": ["x"]})}])
+        self.assertEqual(LH.starter_retention(h), 0.0)
+
+    def test_missing_data_is_ignored(self):
+        self.assertIsNone(LH.starter_retention(pd.DataFrame({"year": [1]})))

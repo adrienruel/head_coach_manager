@@ -55,6 +55,8 @@ THRESHOLDS = {
     # ancienneté des titulaires en poste (saisons consécutives dans le même poste de la même équipe), mesurée à partir de la 10e saison (avant, l'historique est trop court) ;
     # NFL : un head coach en poste a en moyenne ~4,5 ans d'ancienneté (le plus ancien : 20 ans et plus), un coordinateur ~2,5 ans (rares à 10 ans et plus)
     "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "max_tenure": (None, 25),
+    # renouvellement du talent : part des titulaires d'une saison qui sont encore titulaires de la même équipe la saison suivante (NFL : environ 60 à 65 %)
+    "starter_retention": (0.45, 0.78),
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
@@ -133,6 +135,7 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         "pick_own_share": float((capital["Team"] == capital["Owner"]).mean()) if "Team" in capital.columns and len(capital) else None,
         "picks_min": int(counts.min()), "picks_min_team": str(counts.idxmin()), "picks_max": int(counts.max()), "picks_max_team": str(counts.idxmax()),
         "points_per_team": points_per_team, "top_qb_yards": top_qb_yards,
+        "starters_json": json.dumps({str(t): sorted(map(str, g["player_id"])) for t, g in starters.groupby("team")}),
         "team_wins": json.dumps({str(t): float(w) for t, w in zip(standings["Team"], wins)}),
         **player_stat_metrics(player_stats),
     }
@@ -235,6 +238,22 @@ def tenure_summary(history):
             max((max(v) for v in t.values() if v), default=None))
 
 
+def starter_retention(history, last=5):
+    """Part des titulaires de la saison t encore titulaires de la même équipe en t+1, moyenne des `last` dernières paires (None sans données)."""
+    if "starters_json" not in history:
+        return None
+    snaps = [json.loads(v) for v in history["starters_json"].dropna() if isinstance(v, str)]
+    vals = []
+    for a, b in zip(snaps[:-1], snaps[1:]):
+        kept = total = 0
+        for team, ids in a.items():
+            total += len(ids)
+            kept += len(set(ids) & set(b.get(team, ())))
+        if total:
+            vals.append(kept / total)
+    return float(np.mean(vals[-last:])) if vals else None
+
+
 def win_autocorr(history, last=5):
     """Corrélation des victoires d'une équipe entre deux saisons consécutives, moyenne des `last` dernières paires (None sans historique)."""
     if "team_wins" not in history:
@@ -271,6 +290,7 @@ def alerts(history):
     ac = win_autocorr(history)
     if ac is not None:
         check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
+    check("starter_retention", starter_retention(history), "Starter retention (same team, next season)")
     turnover, tenure, persistence, link = coach_rotation(history)
     check("coach_top_turnover", turnover, "Turnover of the 20 best head coaches / coordinators (mean of the last 5 seasons)")
     check("coach_tenure", tenure, "Average tenure of the 20 best head coaches / coordinators (seasons)")
@@ -332,6 +352,9 @@ def write_report(history, directory=None):
     fmt = lambda v: "n/a" if v is None else f"{v:.2f}"                  # noqa: E731
     coach_line = (f"Coaches: HC tenure {fmt(hc_t)} seasons, coordinator tenure {fmt(coord_t)}, longest {fmt(max_t)}; top-20 turnover {fmt(turnover)}, "
                   f"staff persistence {fmt(persistence)}, staff/wins correlation {fmt(link)}\n") if hc_t is not None else ""
+    retention = starter_retention(history)
+    if retention is not None:
+        coach_line = coach_line + f"Talent: starter retention {retention:.2f} (same team, next season)\n"
     _write_atomic(os.path.join(directory, "league_health.csv"), history.to_csv(index=False))
     _write_atomic(os.path.join(directory, "league_health.txt"),
                   f"Simulated seasons: {len(history)}\nALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n" + coach_line + "\n"

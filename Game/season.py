@@ -805,6 +805,7 @@ def evaluate_owner(save):
     sc_after = (save.get("scenario") or {}).get("done")
     result = sc_after if sc_before is None and sc_after in ("won", "lost") else None           # l'objectif vient d'être atteint ou manqué
     after, detail = career.season_patience(before, wins, expected, stage, modes.mode_of(save), money["profit"], cap, fin["popularity"], result)
+    after = scenarios.protected_patience(save, after)           # « Rebuild » : propriétaire à la patience maximale pendant 3 saisons
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),
              "popularity": round(fin["popularity"]), "profit": fin["profit"], "detail": detail, "scenario_result": result}

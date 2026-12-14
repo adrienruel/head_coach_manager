@@ -1,9 +1,10 @@
 """
 Scénarios : des départs de partie avec une situation et un objectif particuliers, au-dessus du preset de départ.
 
-  * rebuild    : l'équipe la plus faible de la ligue, propriétaire patient ; objectif : une qualification en playoffs en 3 saisons ;
+  * rebuild    : une équipe de 4 victoires ou moins la saison passée (aucun malus sur les joueurs), propriétaire à la patience maximale pendant 3 ans ;
+                 objectif : une qualification en playoffs en 3 saisons ;
   * qb_out     : une très bonne équipe dont le QB star se blesse pour la saison après la semaine 3, avec un remplaçant très faible ;
-  * three_peat : le dernier champion (ou la meilleure équipe), propriétaire exigeant ; objectif : 3 titres de suite ;
+  * three_peat : (affiché « Dynasty ») une équipe de 13 victoires ou plus la saison passée (aucun bonus sur les joueurs), propriétaire exigeant ; objectif : 3 Super Bowls en 5 saisons ;
   * cap_hell   : une équipe moyenne étranglée par de mauvais contrats (masse salariale au plafond) ; objectif : retrouver de la
                  marge sous le plafond ET se qualifier en playoffs en 3 saisons ;
   * playoff_race : mi-saison (8 matchs joués) avec une équipe du milieu de tableau ; objectif : se qualifier pour les playoffs ;
@@ -29,12 +30,12 @@ from Game.core import load_status, write_status
 QB_OUT_AFTER_WEEK = 3
 SCENARIOS = {
     "standard": {"label": "Free agency", "detail": "No particular constraints."},
-    "rebuild": {"label": "Rebuild", "detail": "Your team is in ruins (weak starters). The owner is patient: "
-                                                      "Goal: A playoff qualification within 3 seasons.", "seasons": 3, "warning": "Warning: the ratings of your best players are lowered at the start, so your team will be weaker than the real one."},
+    "rebuild": {"label": "Rebuild", "detail": "Your team won 4 games or fewer last season. The owner is patient: his patience stays at its maximum for 3 years. "
+                                                      "Goal: A playoff qualification within 3 seasons.", "seasons": 3},
     "qb_out": {"label": "Quarterback injured", "detail": "The season has started: 3 weeks played, and your star QB gets injured for "
                                                         "the rest of the year, with a very weak backup. Goal: still make the playoffs.", "seasons": 1, "start_week": QB_OUT_AFTER_WEEK, "warning": "Warning: your star QB gets injured and your backup QB's ratings are lowered, so your team will not match the real one."},
-    "three_peat": {"label": "Three-peat", "detail": "You inherit a championship roster, with a demanding owner. "
-                                                   "Goal: 3 consecutive titles.", "seasons": 3, "warning": "Warning: the ratings of your best players are raised at the start, so your team will be stronger than the real one."},
+    "three_peat": {"label": "Dynasty", "detail": "Your team won 13 games or more last season, and the owner is demanding. "
+                                                   "Goal: win 3 Super Bowls in 5 seasons.", "seasons": 5},
     "cap_hell": {"label": "Cap Hell", "detail": "An average team whose payroll is strangled by bad contracts. Goal: "
                                                 "Achieve at least 8% of the salary cap space AND make the playoffs in 3 seasons.", "seasons": 3, "warning": "Warning: several of your players' contracts are rewritten (salary and length); their ratings are unchanged."},
     "playoff_race": {"label": "Playoff race", "detail": "Mid-season: 8 games are played, your middle-of-the-pack team must "
@@ -48,8 +49,12 @@ YOUNG_QB_NOW, YOUNG_QB_CEILING = 75, 92           # note actuelle et potentiel d
 YOUNG_QB_DRIVE, YOUNG_QB_DURABILITY = 92, 90      # état d'esprit (trait caché : x2,2 de progression) et durabilité : un jeune QB sain et très investi
 RUIN_SHIFT, BOOST_SHIFT, AFFECTED = -9, 6, 22        # décalage des attributs et nombre de joueurs touchés (les mieux notés)
 BACKUP_QB_SHIFT = -14
-START_PATIENCE = {"rebuild": 90.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0, "playoff_race": 65.0}
+START_PATIENCE = {"rebuild": 100.0, "qb_out": 70.0, "three_peat": 45.0, "cap_hell": 60.0, "young_qb": 70.0, "playoff_race": 65.0}
 EXPECTED = {"three_peat": 13.5}
+DYNASTY_MIN_WINS, DYNASTY_TITLES = 13, 3          # « Dynasty » : équipes de 13 victoires ou plus la saison passée ; objectif de 3 titres (sur 5 saisons)
+REBUILD_MAX_WINS = 4                       # « Rebuild » : équipes de 4 victoires ou moins la saison passée
+MAX_PATIENCE = 100.0
+PROTECTED_SEASONS = {"rebuild": 3}         # propriétaire à la patience maximale pendant ces saisons
 
 
 ELIGIBLE_FILE = "Game/scenario_eligible.json"
@@ -82,17 +87,21 @@ def save_eligible(update):
         json.dump(data, f, ensure_ascii=False, indent=1)
 
 
-def eligible_teams(scenario, strengths, qbs=None, records=None, champion=None):
+def eligible_teams(scenario, strengths, qbs=None, records=None, champion=None, last_wins=None):
     """
     Équipes éligibles à un scénario. strengths {équipe: force} ; qbs {équipe: (note du QB titulaire, note du remplaçant)} ;
-    records {équipe: (victoires, défaites)} ; champion : dernier champion.
+    records {équipe: (victoires, défaites)} ; champion : dernier champion ; last_wins {équipe: victoires de la saison passée}.
     """
     ranked = sorted(strengths, key=strengths.get)            # de la plus faible à la plus forte
     n = len(ranked)
     if scenario == "rebuild":
-        return ranked[:max(3, n // 5)]
+        bad = [t for t in ranked if (last_wins or {}).get(t, 99) <= REBUILD_MAX_WINS]
+        return bad or ranked[:3]                             # sans bilan de la saison passée (ou aucune équipe à 4 victoires ou moins) : les 3 plus faibles
     if scenario == "three_peat":
-        return ([champion] if champion in strengths else []) + [t for t in ranked[-3:] if t != champion]
+        good = [t for t in reversed(ranked) if (last_wins or {}).get(t, 0) >= DYNASTY_MIN_WINS]
+        if good:
+            return sorted(good, key=lambda t: (t != champion, -(last_wins or {}).get(t, 0)))      # le dernier champion d'abord
+        return ([champion] if champion in strengths else []) + [t for t in ranked[-3:] if t != champion]       # sans bilan : champion + 3 plus fortes
     if scenario == "cap_hell":
         return ranked[n // 4: 3 * n // 4]
     if scenario == "young_qb":
@@ -162,14 +171,19 @@ def context(save, with_records=False):
     records = None
     if with_records:
         records = {r["Team"]: (int(r["Wins"]), int(r["Losses"])) for r in season.season_progress(save)["standings"]}
-    return {"strengths": strengths, "qbs": qbs, "records": records}
+    last_wins = None
+    path = f"Games/{int(save.get('year') or 0) - 1}/season_standings.csv"
+    if os.path.exists(path):
+        st = pd.read_csv(path)
+        last_wins = dict(zip(st["Team"], st["Wins"].astype(int)))
+    return {"strengths": strengths, "qbs": qbs, "records": records, "last_wins": last_wins}
 
 
 def compute_eligible(save, champion=None):
     """Équipes éligibles de chaque scénario dont l'étape est celle de `save` (intersaison ou semaine jouée)."""
     week = int(save.get("week") or 0) if save.get("phase") == "season" else 0
     ctx = context(save, with_records=bool(week))
-    return {k: eligible_teams(k, ctx["strengths"], ctx["qbs"], ctx["records"], champion) for k in SCENARIOS if k != "standard" and stage_of(k) == week}
+    return {k: eligible_teams(k, ctx["strengths"], ctx["qbs"], ctx["records"], champion, ctx["last_wins"]) for k in SCENARIOS if k != "standard" and stage_of(k) == week}
 
 
 def pick_team(scenario, strengths, champion=None):
@@ -297,7 +311,8 @@ def apply(save, scenario, progress=lambda m: None):
         return save
     if scenario not in SCENARIOS:
         raise ValueError(f"Unknown scenario: {scenario}")
-    save["scenario"] = {"id": scenario, "seasons_left": SCENARIOS[scenario]["seasons"], "titles": 0, "playoffs": 0, "done": None}
+    save["scenario"] = {"id": scenario, "seasons_left": SCENARIOS[scenario]["seasons"], "titles": 0, "playoffs": 0, "done": None,
+                        "protected": PROTECTED_SEASONS.get(scenario, 0)}
     save["patience"] = START_PATIENCE[scenario]
     from Players.players_progression import _weights_by_position, compute_grades
     ratings = pd.read_csv("Players/all_players_ratings.csv")
@@ -310,8 +325,8 @@ def apply(save, scenario, progress=lambda m: None):
     elif scenario == "young_qb":
         ratings, qb = _young_qb(save, ratings, attributes, wbp)
         save["scenario"]["qb_id"] = qb
-    if scenario in ("cap_hell", "young_qb", "playoff_race"):
-        pass
+    if scenario in ("cap_hell", "young_qb", "playoff_race", "rebuild", "three_peat"):
+        pass                                     # « Rebuild » et « Dynasty » : aucun malus ni bonus sur les joueurs (l'équipe est déjà ce qu'elle est)
     elif scenario == "qb_out":                   # un remplaçant très faible derrière la star
         qbs = mine[mine["position"] == "QB"].sort_values("grade", ascending=False)
         ratings = shift_players(ratings, set(qbs["player_id"].iloc[1:]), BACKUP_QB_SHIFT, attributes, compute_grades, wbp)
@@ -329,6 +344,15 @@ def apply(save, scenario, progress=lambda m: None):
     return save
 
 
+def protected_patience(save, patience):
+    """Patience en fin de saison : au maximum tant que le scénario protège le propriétaire (« Rebuild » : 3 saisons) ; sinon inchangée."""
+    sc = save.get("scenario") or {}
+    if int(sc.get("protected") or 0) > 0:
+        sc["protected"] = int(sc["protected"]) - 1
+        return MAX_PATIENCE
+    return patience
+
+
 def owner_expected(save, default):
     return float(EXPECTED.get(save.get("scenario", {}).get("id"), default))
 
@@ -341,10 +365,10 @@ def after_season(save, entry):
     stage = entry["stage"]
     made = stage != "Did not qualify"
     sc["playoffs"] += int(made)
-    sc["titles"] = sc["titles"] + 1 if stage == "Champion" else (sc["titles"] if sc["id"] != "three_peat" else 0)
+    sc["titles"] = sc["titles"] + 1 if stage == "Champion" else sc["titles"]
     sc["seasons_left"] -= 1
     if sc["id"] == "three_peat":
-        sc["done"] = "won" if sc["titles"] >= 3 else ("lost" if stage != "Champion" else None)
+        sc["done"] = "won" if sc["titles"] >= DYNASTY_TITLES else ("lost" if sc["titles"] + max(0, sc["seasons_left"]) < DYNASTY_TITLES else None)      # perdu dès que 3 titres ne sont plus atteignables
     elif sc["id"] in ("rebuild", "qb_out", "playoff_race"):
         sc["done"] = "won" if sc["playoffs"] >= 1 else ("lost" if sc["seasons_left"] <= 0 else None)
     elif sc["id"] == "cap_hell":

@@ -20,17 +20,47 @@ class Objectives(unittest.TestCase):
     def sc(self, id_):
         return {"scenario": {"id": id_, "seasons_left": scenarios.SCENARIOS[id_]["seasons"], "titles": 0, "playoffs": 0, "done": None}}
 
-    def test_three_peat_needs_three_titles_in_a_row(self):
+    def test_dynasty_needs_three_titles_in_five_seasons(self):
         save = self.sc("three_peat")
-        for _ in range(3):
-            scenarios.after_season(save, entry("Champion"))
+        for stage in ("Champion", "Eliminated in Divisional", "Champion", "Did not qualify", "Champion"):
+            scenarios.after_season(save, entry(stage))
         self.assertEqual(save["scenario"]["done"], "won")
+        self.assertEqual(scenarios.SCENARIOS["three_peat"]["seasons"], 5)
+        self.assertEqual(scenarios.SCENARIOS["three_peat"]["label"], "Dynasty")
 
-    def test_three_peat_is_lost_on_the_first_miss(self):
+    def test_dynasty_is_not_lost_after_one_miss(self):
         save = self.sc("three_peat")
         scenarios.after_season(save, entry("Champion"))
         scenarios.after_season(save, entry("Eliminated in Divisional"))
-        self.assertEqual(save["scenario"]["done"], "lost")
+        self.assertIsNone(save["scenario"]["done"])
+
+    def test_dynasty_is_lost_when_three_titles_are_out_of_reach(self):
+        save = self.sc("three_peat")
+        for stage in ("Did not qualify", "Did not qualify", "Eliminated in Divisional"):
+            scenarios.after_season(save, entry(stage))
+        self.assertEqual(save["scenario"]["done"], "lost")                   # 0 titre et 2 saisons restantes : 3 titres impossibles
+
+    def test_dynasty_takes_the_teams_with_thirteen_wins_or_more(self):
+        wins = {"A": 14, "B": 13, "C": 12, "D": 15}
+        strengths = {"A": 3.0, "B": 2.0, "C": 4.0, "D": 1.0}
+        out = scenarios.eligible_teams("three_peat", strengths, champion="B", last_wins=wins)
+        self.assertEqual(out[0], "B")
+        self.assertEqual(sorted(out), ["A", "B", "D"])
+
+    def test_rebuild_takes_the_teams_with_four_wins_or_fewer(self):
+        wins = {"A": 2, "B": 4, "C": 5, "D": 12}
+        strengths = {"A": 3.0, "B": 2.0, "C": 1.0, "D": 4.0}
+        self.assertEqual(sorted(scenarios.eligible_teams("rebuild", strengths, last_wins=wins)), ["A", "B"])
+        self.assertEqual(len(scenarios.eligible_teams("rebuild", strengths)), 3)          # sans bilan : les 3 plus faibles
+
+    def test_rebuild_owner_patience_stays_at_the_maximum_for_three_seasons(self):
+        save = {"scenario": {"id": "rebuild", "protected": scenarios.PROTECTED_SEASONS["rebuild"]}}
+        self.assertEqual([scenarios.protected_patience(save, 30.0) for _ in range(4)], [100.0, 100.0, 100.0, 30.0])
+        self.assertEqual(scenarios.protected_patience({"scenario": {"id": "three_peat"}}, 41.0), 41.0)
+        self.assertEqual(scenarios.START_PATIENCE["rebuild"], 100.0)
+
+    def test_rebuild_does_not_lower_players(self):
+        self.assertNotIn("warning", scenarios.SCENARIOS["rebuild"])
 
     def test_rebuild_is_won_by_one_playoff_run_and_lost_after_three_seasons(self):
         save = self.sc("rebuild")
@@ -129,7 +159,7 @@ class EligibleTeams(unittest.TestCase):
 
     def test_scenarios_that_rewrite_the_team_carry_a_warning(self):
         items = {x["id"]: x for x in scenarios.listing()}
-        for k in ("rebuild", "qb_out", "three_peat", "cap_hell", "young_qb"):
+        for k in ("qb_out", "cap_hell", "young_qb"):                  # « Rebuild » et « Dynasty » ne modifient plus les joueurs : pas d'avertissement
             self.assertTrue(items[k]["warning"].startswith("Warning:"), k)
         self.assertIsNone(items["playoff_race"]["warning"])               # rien n'est modifié dans l'effectif
 
