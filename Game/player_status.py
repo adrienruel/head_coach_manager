@@ -148,7 +148,7 @@ def touch_factor(position, touches):
     return max(lo, min(hi, 0.6 + 0.4 * float(touches) / normal))
 
 
-def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None, touches=None, st_snaps=None):
+def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None, touches=None, st_snaps=None, rested=None):
     """
     Met à jour forme et blessures après une semaine de matchs.
     players  : DataFrame (player_id, position, grade, durability, team, starter) des joueurs sous contrat ;
@@ -194,7 +194,7 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
             injured[i] -= 1
             wear[i] *= WEAR_BYE_RECOVERY
             continue
-        if team not in contexts:                           # semaine de repos
+        if team not in contexts or (rested and pid in rested):      # semaine de repos (bye) ou titulaire ménagé
             wear[i] *= WEAR_BYE_RECOVERY
             continue
         recovery = float(profiles.get(team, {}).get("recovery", 1.0) or 1.0)

@@ -47,7 +47,8 @@ def staff_profiles(team_coaches, coaches):
         if physio is not None:
             chem.append(_z(physio["team_chemistry"]) * 0.5)
         teach = [float(by[r]["teaching"]) for r in ("HC", "OC", "DC") if r in by and "teaching" in by[r].index and not pd.isna(by[r]["teaching"])]
-        out[team] = {"recovery": recovery, "injury_risk": risk, "chemistry": float(np.mean(chem)) if chem else 0.0,
+        aggr = float(hc["aggressiveness"]) if hc is not None and "aggressiveness" in hc.index and not pd.isna(hc["aggressiveness"]) else 50.0
+        out[team] = {"hc_aggressiveness": aggr, "recovery": recovery, "injury_risk": risk, "chemistry": float(np.mean(chem)) if chem else 0.0,
                      "teaching": float(np.mean(teach)) if teach else MEAN,
                      "oc": _z(oc["play_calling"]) if oc is not None else 0.0, "dc": _z(dc["play_calling"]) if dc is not None else 0.0,
                      "scheme_oc": oc["scheme"] if oc is not None else "Custom", "scheme_dc": dc["scheme"] if dc is not None else "Custom"}

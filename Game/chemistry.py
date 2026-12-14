@@ -165,7 +165,7 @@ def snap_shares(year, game_ids):
     return out
 
 
-def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=(), boost=None):
+def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=(), boost=None, rested=()):
     """
     Après une semaine de matchs. players : joueurs sous contrat (player_id, team_name, starter, grade, position) ; rows : résultats de la semaine
     (Home, Away, Home_Score, Away_Score) ; injuries : nouvelles blessures [{player_id, weeks}] ; building : votre équipe a fait du team building.
@@ -227,7 +227,7 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
         delta = delta + np.where(t_ser == save.get("team"), float(boost.get("morale", 0.0)), 0.0)
     delta = delta * sens                                                                  # sensibilité du joueur
     morale = (morale + delta + REVERT * (MORALE_START - morale)).clip(5.0, 98.0)
-    morale, locker_news = _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps)
+    morale, locker_news = _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps, rested)
     news.extend(locker_news)
     status.loc[morale.index, "morale"] = morale.round(1)
     news.extend(_morale_contracts(save, week, frame, morale, status))
@@ -265,7 +265,7 @@ PROMISE_BONUS, REFUSE_PENALTY, BROKEN_PENALTY, KEPT_BONUS = 10.0, 5.0, 15.0, 5.0
 REQUEST_COOLDOWN = 4
 
 
-def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=None):
+def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=None, rested=()):
     """Conflits entre joueurs, remplaçants frustrés et demandes de temps de jeu, promesses tenues ou rompues. Retourne (moral mis à jour, nouvelles de votre équipe)."""
     import zlib
     snaps = snaps or {}
@@ -322,6 +322,8 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
             morale[pid] = min(98.0, morale[pid] + KEPT_BONUS)
             news.append(f"Locker room: {fi.loc[pid, 'name']} received promised playing time.")
             promises.pop(pid)
+        elif pid in rested:
+            promises[pid] = due + 1
         elif week >= due:
             morale[pid] = max(5.0, morale[pid] - BROKEN_PENALTY)
             news.append(f"Locker room: {fi.loc[pid, 'name']} is furious, the promise of playing time was not kept.")

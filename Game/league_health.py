@@ -57,6 +57,8 @@ THRESHOLDS = {
     "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "max_tenure": (None, 25),
     # renouvellement du talent : part des titulaires d'une saison qui sont encore titulaires de la même équipe la saison suivante (NFL : environ 60 à 65 %)
     "starter_retention": (0.45, 0.78),
+    # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent
+    "rested_share": (0.01, 0.15),
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
@@ -125,8 +127,13 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
     counts = capital.groupby("Owner").size()
     if "Team" in capital.columns:
         counts = counts.reindex(sorted(capital["Team"].unique()), fill_value=0)       # nombre de picks par équipe (3 ans à venir)
+    rested_path = f"Games/{year}/rested.csv"
+    if os.path.exists(rested_path):
+        rested_share = len(pd.read_csv(rested_path)) / max(1, 3 * len(starters))
+    else:
+        rested_share = 0.0 if os.path.exists(f"Games/{year}/season_results.csv") else None      # saison simulée sans aucun repos, ou pas de données
     return {
-        "year": year, "wins_std": float(wins.std(ddof=0)), "best_wins": int(wins.max()), "champion": champion,
+        "year": year, "rested_share": rested_share, "wins_std": float(wins.std(ddof=0)), "best_wins": int(wins.max()), "champion": champion,
         "payroll_ratio": float(payroll.mean() / cap), "teams_over_cap": int((payroll > cap * 1.0).sum()),
         "starter_age": float(starters["age"].mean()), "share_33_plus": float((roster["age"] >= 33).mean()),
         "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
@@ -290,6 +297,8 @@ def alerts(history):
     ac = win_autocorr(history)
     if ac is not None:
         check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
+    if "rested_share" in history and history["rested_share"].notna().any():
+        check("rested_share", float(history["rested_share"].dropna().tail(5).mean()), "Starters rested in the last 3 weeks (share, mean of the last 5 seasons)")
     check("starter_retention", starter_retention(history), "Starter retention (same team, next season)")
     turnover, tenure, persistence, link = coach_rotation(history)
     check("coach_top_turnover", turnover, "Turnover of the 20 best head coaches / coordinators (mean of the last 5 seasons)")

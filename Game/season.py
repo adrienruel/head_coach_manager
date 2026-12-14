@@ -247,8 +247,8 @@ def _schedule(year):
     return pd.read_csv(f"Games/{year}/schedule.csv").sort_values(["Week", "GameId"]).reset_index(drop=True)
 
 
-def _write_game_roster():
-    """full_roster.csv pour la semaine : sans les joueurs blessés (sauf s'il n'y a pas de remplaçant au poste)."""
+def _write_game_roster(rested=()):
+    """full_roster.csv pour la semaine : sans les joueurs blessés ou ménagés (sauf s'il n'y a pas de remplaçant au poste)."""
     import Rosters.rosters_functions as rf
     rf.create_full_table()
     status = load_status()
@@ -256,7 +256,7 @@ def _write_game_roster():
         return
     full = pd.read_csv("Rosters/full_roster.csv")
     from Game import conduct
-    injured = set(status[status["injured_weeks"] > 0]["player_id"]) | {p for p, f in load_flags().items() if f in roster_flags.FLAGS} | set(conduct.suspended_weeks())
+    injured = set(status[status["injured_weeks"] > 0]["player_id"]) | {p for p, f in load_flags().items() if f in roster_flags.FLAGS} | set(conduct.suspended_weeks()) | set(rested)
     if not injured:
         return
     full["_out"] = full["player_id"].isin(injured)
@@ -320,7 +320,7 @@ def _match_injuries(year, game_ids):
     return hurt if found else None
 
 
-def _after_week(save, week, rows, game_ids=()):
+def _after_week(save, week, rows, game_ids=(), rested=()):
     """Statistiques, forme, blessures, prix de prolongation et prolongations des équipes IA après une semaine de matchs."""
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     players = _roster_players(save)
@@ -332,7 +332,7 @@ def _after_week(save, week, rows, game_ids=()):
     status = status.reset_index()
     week_stats = _collect_week_stats(save, week, game_ids)
     contexts = _week_contexts(rows)
-    starters = players[players["starter"] & players["team_name"].isin(contexts)]
+    starters = players[players["starter"] & players["team_name"].isin(contexts) & ~players["player_id"].isin(rested)]
     measured = game_stats.week_performances(week_stats, starters)     # forme mesurée sur les vraies statistiques du match
     from Game import coaching
     staff = None
@@ -362,7 +362,7 @@ def _after_week(save, week, rows, game_ids=()):
     if len(week_stats) and "st_snaps" in week_stats.columns:
         st_snaps = week_stats["st_snaps"].fillna(0).groupby(week_stats["player_id"]).sum().to_dict()      # actions d'équipes spéciales du match
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
-                                      game_injuries=match_injuries, touches=touches, st_snaps=st_snaps)
+                                      game_injuries=match_injuries, touches=touches, st_snaps=st_snaps, rested=set(rested))
     from Game import conduct as _conduct
     idle = (status["injured_weeks"].fillna(0) > 0) | status["player_id"].isin(_conduct.suspended_weeks())
     status["idle_weeks"] = (status["idle_weeks"].fillna(0.0) if "idle_weeks" in status.columns else 0.0) + idle.astype(float)   # rouille : lue par la progression
@@ -390,7 +390,7 @@ def _after_week(save, week, rows, game_ids=()):
         players = players[~players["player_id"].isin(cut)]            # un joueur coupé ne peut plus prolonger ni être débauché
     _ai_replace_cuts(save, events, rng)
     from Game import chemistry
-    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost):      # moral, cohésion d'équipe, capitaines
+    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost, rested):      # moral, cohésion d'équipe, capitaines
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": text})
     _ai_extensions(save, players, status, rng)
     _ai_poach(save, players, rng)
@@ -524,6 +524,34 @@ def _reset_user_depth(save, keep=None):
             depth[~mine | kept].to_csv(path, index=False)
 
 
+def _rest_plan(save, year, week, last_week, sched, results):
+    """Titulaires ménagés cette semaine par les équipes déjà qualifiées (saison régulière, dernières semaines). Journalisé dans Games/{year}/rested.csv."""
+    from Game import rest_starters
+    if last_week - week >= rest_starters.LAST_WEEKS:
+        return set()
+    info = teams_info()
+    statuses = rest_starters.clinch_status(results, sched, dict(zip(info["Team"], info["Conference"])), week)
+    players = _roster_players(save)
+    starters = players[players["starter"]]
+    status = load_status()
+    wear = dict(zip(status["player_id"], status["wear"].fillna(0.0))) if "wear" in status.columns else {}
+    mine = [save["team"]] if save.get("team") and modes.controls_coach(save) else []      # le joueur compose lui-même son équipe
+    aggressiveness = {}
+    try:
+        from Game import coach_hiring, coaching
+        merged, team_staffs = coach_hiring.load_all(int(year))
+        aggressiveness = {t: p.get("hc_aggressiveness", 50.0) / 100.0 for t, p in coaching.staff_profiles(team_staffs, merged).items()}
+    except (OSError, KeyError, ValueError):
+        pass                                                   # pas de staff : tous les coachs au même niveau
+    rested = rest_starters.plan(year, week, last_week, statuses, starters, wear, aggressiveness, skip_teams=mine)
+    if rested:
+        team_of = dict(zip(starters["player_id"], starters["team_name"]))
+        log = pd.DataFrame({"Week": week, "Team": [team_of[p] for p in rested], "player_id": list(rested), "Status": [statuses[team_of[p]] for p in rested]})
+        path = f"Games/{year}/rested.csv"
+        log.to_csv(path, mode="a", header=not os.path.exists(path), index=False)
+    return rested
+
+
 def sim_weeks(save, weeks, progress):
     """Simule `weeks` semaines (ou 'regular' = jusqu'à la fin de la saison régulière). Calcule classement et seeding à la fin."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -547,7 +575,8 @@ def sim_weeks(save, weeks, progress):
         for week in range(done_week + 1, target + 1):
             progress(f"Week {week}/{last_week}...")
             games = sched[sched["Week"] == week]
-            _write_game_roster()                      # les joueurs blessés ne jouent pas cette semaine
+            rested = _rest_plan(save, year, week, last_week, sched, results)
+            _write_game_roster(rested)                # les joueurs blessés ou ménagés ne jouent pas cette semaine
             out = {}
             futures = {pool.submit(ps._simulate_single_game, r["Home"], r["Away"], year, r["GameId"]): idx
                        for idx, r in games.iterrows()}
@@ -557,7 +586,7 @@ def sim_weeks(save, weeks, progress):
             results = pd.concat([results, rows], ignore_index=True)
             results.to_csv(f"Games/{year}/season_results.csv", index=False)
             save["week"] = week
-            _after_week(save, week, rows, games["GameId"].tolist())
+            _after_week(save, week, rows, games["GameId"].tolist(), rested)
             for hook in WEEK_HOOKS:
                 hook(save, week)
             write_save(save)

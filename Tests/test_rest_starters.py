@@ -1,0 +1,59 @@
+import pandas as pd
+from Game import rest_starters as rs
+
+
+def _league():
+    conf = {f"A{i}": "AFC" for i in range(8)} | {f"N{i}": "NFC" for i in range(8)}
+    return conf
+
+
+def _results(rows):
+    return pd.DataFrame(rows, columns=["Home", "Away", "Home_Score", "Away_Score"])
+
+
+def test_bye_clinched_when_nobody_can_catch_up():
+    conf = _league()
+    # A0 a 10 victoires ; les autres AFC en ont 0 et il reste 2 matchs : personne ne peut l'égaler
+    res = _results([("A0", f"N{i % 8}", 30, 10) for i in range(10)])
+    sched = pd.DataFrame({"Week": [17, 17, 18, 18], "Home": ["A1", "A2", "A3", "A4"], "Away": ["N0", "N1", "N2", "N3"]})
+    st = rs.clinch_status(res, sched, conf, 17)
+    assert st["A0"] == "bye"
+    assert st["A1"] is None
+
+
+def test_close_race_is_not_clinched():
+    conf = _league()
+    res = _results([("A0", "N0", 20, 10)] * 5 + [("A1", "N1", 20, 10)] * 5)
+    sched = pd.DataFrame({"Week": [18, 18], "Home": ["A0", "A1"], "Away": ["N0", "N1"]})
+    st = rs.clinch_status(res, sched, conf, 18)
+    assert st["A0"] != "bye" and st["A1"] != "bye"
+
+
+def test_no_rest_before_last_weeks_or_without_clinch():
+    assert rs.rest_probability("bye", 5) == 0.0
+    assert rs.rest_probability(None, 0) == 0.0
+    assert rs.rest_probability("bye", 0) > rs.rest_probability("playoff", 0) > 0
+    assert rs.rest_probability("playoff", 2) == 0.0
+
+
+def test_plan_spares_special_teams_and_skipped_teams():
+    starters = pd.DataFrame({"player_id": [f"p{i}" for i in range(400)], "team_name": ["A0"] * 200 + ["A1"] * 200,
+                             "position": (["QB", "K", "WR", "OL"] * 50) * 2})
+    out = rs.plan(2030, 18, 18, {"A0": "bye", "A1": "bye"}, starters, skip_teams=["A1"])
+    teams = {starters.set_index("player_id").loc[p, "team_name"] for p in out}
+    pos = {starters.set_index("player_id").loc[p, "position"] for p in out}
+    assert teams == {"A0"} and "K" not in pos and len(out) > 20
+    assert rs.plan(2030, 10, 18, {"A0": "bye"}, starters) == set()
+
+
+def test_aggressive_coach_rests_less():
+    assert rs.rest_probability("bye", 0, 0.9) < rs.rest_probability("bye", 0, 0.5) < rs.rest_probability("bye", 0, 0.1)
+
+
+def test_rested_share_alert():
+    from Tests.test_league_health import Alerts
+    base = Alerts().history()
+    low, ok = base.assign(rested_share=0.0), base.assign(rested_share=0.06)
+    from Game import league_health as lh
+    assert any("rested" in a.lower() for a in lh.alerts(low))
+    assert not any("rested" in a.lower() for a in lh.alerts(ok))

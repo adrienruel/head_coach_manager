@@ -77,8 +77,8 @@ def resign_adjustment(injury, market, price):
 RESIGN_LEAVE_BASE = 0.26          # chance de base de tester le marché (loyauté 50, salaire au prix du marché, production normale)
 RESIGN_LOYALTY_SLOPE = 0.22       # un joueur de loyauté 99 : 0,22 de moins ; de loyauté 5 : 0,22 de plus
 RESIGN_EXPECT_SLOPE = 0.25        # par 100 % d'écart entre son prix de marché et son salaire actuel
-RESIGN_PERF_SLOPE = 0.08          # production 100 : +0,08 ; production 0 : -0,08 (50 = attendu)
-RESIGN_MORALE_SLOPE = 0.15        # moral de l'an dernier (0-100, 60 = neutre) : un joueur à 100 : 0,15 de moins ; à 20 : 0,15 de plus
+RESIGN_PERF_SLOPE = 0.04          # production 100 : +0,04 ; production 0 : -0,04 (50 = attendu)
+RESIGN_MORALE_SLOPE = 0.30        # moral de l'an dernier (0-100, 60 = neutre) : un joueur à 100 : 0,30 de moins ; à 20 : 0,30 de plus
 RESIGN_PERF_GRADE_PTS = 1.5       # l'équipe aussi classe mieux un joueur en forme (points de note pour une production de 100)
 
 
