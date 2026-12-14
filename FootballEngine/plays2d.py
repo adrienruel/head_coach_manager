@@ -76,14 +76,14 @@ class T2:
     EVADE_R, EVADE = 6.5, 1.1                # le porteur s'écarte des défenseurs libres à moins de 6,5 yards devant lui
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
-    RUN_DRIVE = 2.05                         # course : yards de plus en poussant sur le plaqueur avant de tomber
+    RUN_DRIVE = 2.5                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
     RUSH_RATE, RUSH_SCALE = 0.16, 8.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = -0.6, 12.0        # calibré : ~2,5-2,7 sacks par équipe et par match (1,8 en donnait ~3,9 ; NFL ~2,4)
+    SACK_BIAS, SACK_SCALE = -0.6, 9.5        # recalé sur le moteur abstrait : ~2,3 sacks par équipe et par match (NFL ~2,4)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
     # --- lecture et lancer
@@ -95,10 +95,10 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.75, 0.81, 2.27          # imprécision du lancer (yards) par profondeur
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.60, 0.65, 1.80          # imprécision du lancer (yards) par profondeur
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.965, 0.004, 0.14
-    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.55, 1.3, 14.0
+    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.1, 1.3, 14.0
     INT_SHARE = 0.21
     INT_STRAY = 0.11                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur ~0,8 par équipe et par match
