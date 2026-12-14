@@ -25,6 +25,7 @@ Mesures par saison :
 """
 import os
 import sys
+import time
 
 import numpy as np
 import json
@@ -352,9 +353,31 @@ def _write_atomic(path, text):
     os.replace(tmp, path)
 
 
+RUN_ID = time.strftime("%Y%m%d_%H%M%S")            # identifie ce health check : son historique est archivé à part, il n'est plus écrasé par le suivant
+
+
+def archive_run(history, directory):
+    """Garde dans le temps : copie de l'historique du run dans history/ et records absolus de chaque statistique (stat_max_*, tous runs confondus) dans stat_records.csv."""
+    if not len(history):
+        return
+    os.makedirs(os.path.join(directory, "history"), exist_ok=True)
+    _write_atomic(os.path.join(directory, "history", f"league_health_{RUN_ID}.csv"), history.to_csv(index=False))
+    path = os.path.join(directory, "stat_records.csv")
+    records = pd.read_csv(path).set_index("stat") if os.path.exists(path) else pd.DataFrame(columns=["value", "year", "run"]).rename_axis("stat")
+    for col in [c for c in history.columns if c.startswith("stat_max_")]:
+        values = history[col].dropna()
+        if not len(values):
+            continue
+        best = float(values.max())
+        if col not in records.index or best > float(records.loc[col, "value"]):
+            records.loc[col] = [best, int(history.loc[values.idxmax(), "year"]), RUN_ID]
+    _write_atomic(path, records.reset_index().to_csv(index=False))
+
+
 def write_report(history, directory=None):
     directory = directory or REPORT_DIR
     os.makedirs(directory, exist_ok=True)
+    archive_run(history, directory)
     problems = alerts(history)
     hc_t, coord_t, max_t = tenure_summary(history)
     turnover, _, persistence, link = coach_rotation(history)

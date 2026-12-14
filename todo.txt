@@ -3,6 +3,8 @@ TODO
 
 EN COURS
 --------
+- Health check : chaque run archive son historique dans Game/reports/history/ et les records de chaque statistique dans Game/reports/stat_records.csv (le run en cours, lancé avant ce
+  changement, est à archiver à la main à la fin : python -c "from Game import league_health as L; import pandas as pd; L.archive_run(pd.read_csv('Game/reports/league_health.csv'), 'Game/reports')").
 - Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé avec tout : repos des titulaires, win-now trades, sacks partagés, re-signature (morale / performance),
   2D réaligné. Rapport tous les 5 saisons ; ne jamais l'arrêter sans l'accord de l'utilisateur. À relire : wins_std (max 4,0 ; 4,06 au dernier cycle), persistance (max 0,42, seuil gardé),
   sacks du meilleur (max 24), rested_share (0,01 à 0,15), rétention des titulaires (0,45 à 0,78), Gini des picks (min 0,05).
@@ -35,6 +37,7 @@ DETTE / QUALITÉ
 
 PLUS TARD
 ---------
+- Hall of Fame : à reprendre / étoffer (critères d'entrée, cérémonie, fiche des membres, lien avec les records conservés dans Game/reports/stat_records.csv).
 - Deepen Match Engine (todo_matchengine.txt) ; samedi (revue, conférence de presse, réunion) ; éditeur de jeux / playbook ; version « light » ; ligue personnalisée.
 
 COMMANDES

@@ -77,3 +77,14 @@ def test_rested_player_keeps_morale_and_promise():
 def test_unrested_player_with_unkept_promise_still_loses_morale():
     m, promises = _locker(set())
     assert m < 60.0 and promises == {}
+
+
+def test_stat_records_are_kept_across_runs(tmp_path):
+    from Game import league_health as lh
+    lh.RUN_ID = "run_a"
+    lh.archive_run(pd.DataFrame({"year": [2026, 2027], "stat_max_rush_yds": [1500.0, 1900.0]}), str(tmp_path))
+    lh.RUN_ID = "run_b"
+    lh.archive_run(pd.DataFrame({"year": [2026, 2027], "stat_max_rush_yds": [1600.0, 1700.0]}), str(tmp_path))
+    rec = pd.read_csv(tmp_path / "stat_records.csv").set_index("stat")
+    assert rec.loc["stat_max_rush_yds", "value"] == 1900.0 and rec.loc["stat_max_rush_yds", "run"] == "run_a"
+    assert len(list((tmp_path / "history").glob("*.csv"))) == 2
