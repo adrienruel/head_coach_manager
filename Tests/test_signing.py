@@ -75,3 +75,34 @@ class FreeAgency(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlayerResignDecision(unittest.TestCase):
+    """Re-signature par une équipe IA : le joueur décide aussi (loyauté, attentes croissantes, production)."""
+
+    def test_a_loyal_player_stays_more_often_than_a_disloyal_one(self):
+        self.assertLess(SG.resign_leave_probability(90, 10e6, 10e6, 50), SG.resign_leave_probability(10, 10e6, 10e6, 50))
+
+    def test_an_underpaid_player_is_tempted_by_the_market(self):
+        self.assertGreater(SG.resign_leave_probability(50, 15e6, 10e6, 50), SG.resign_leave_probability(50, 10e6, 10e6, 50))
+        self.assertLess(SG.resign_leave_probability(50, 7e6, 10e6, 50), SG.resign_leave_probability(50, 10e6, 10e6, 50))
+
+    def test_a_player_in_form_leaves_more_often(self):
+        self.assertGreater(SG.resign_leave_probability(50, 10e6, 10e6, 90), SG.resign_leave_probability(50, 10e6, 10e6, 30))
+
+    def test_an_unhappy_player_leaves_more_often(self):
+        self.assertGreater(SG.resign_leave_probability(50, 10e6, 10e6, 50, morale=20), SG.resign_leave_probability(50, 10e6, 10e6, 50, morale=60))
+        self.assertLess(SG.resign_leave_probability(50, 10e6, 10e6, 50, morale=95), SG.resign_leave_probability(50, 10e6, 10e6, 50, morale=60))
+        self.assertEqual(SG.resign_leave_probability(50, 10e6, 10e6, 50, morale=None), SG.resign_leave_probability(50, 10e6, 10e6, 50, morale=60))
+
+    def test_the_probability_is_bounded_and_handles_missing_data(self):
+        for loy in (5, 99):
+            for gap in (0.1, 5.0):
+                self.assertTrue(0.03 <= SG.resign_leave_probability(loy, 10e6 * gap, 10e6, 100) <= 0.85)
+        self.assertTrue(0.03 <= SG.resign_leave_probability(50, 10e6, 0, float("nan")) <= 0.85)
+
+    def test_the_team_ranks_a_player_in_form_higher(self):
+        self.assertGreater(SG.resign_performance_points(90), 0.0)
+        self.assertLess(SG.resign_performance_points(20), 0.0)
+        self.assertEqual(SG.resign_performance_points(None), 0.0)
+        self.assertEqual(SG.resign_performance_points(50.0), 0.0)

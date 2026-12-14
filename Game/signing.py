@@ -70,3 +70,29 @@ def resign_adjustment(injury, market, price):
     """Re-signature : points de note ajoutés (+) ou retirés (-) au classement d'un joueur à garder (risque de blessure et rapport qualité / prix de son prix de re-signature)."""
     vfm = float(np.clip(VFM_GRADE_PTS * (market / price - 1.0), -2.0, 2.0)) if price > 0 and market > 0 else 0.0
     return vfm - INJURY_GRADE_PTS * float(injury)
+
+
+# Re-signature par l'équipe IA : le JOUEUR décide aussi de rester ou de tester le marché. Sa décision dépend de sa loyauté, de ses attentes croissantes (son prix de marché
+# par rapport à son salaire actuel : un joueur sous-payé est tenté de partir) et de sa production de l'an passé (un joueur en forme sait ce qu'il vaut).
+RESIGN_LEAVE_BASE = 0.26          # chance de base de tester le marché (loyauté 50, salaire au prix du marché, production normale)
+RESIGN_LOYALTY_SLOPE = 0.22       # un joueur de loyauté 99 : 0,22 de moins ; de loyauté 5 : 0,22 de plus
+RESIGN_EXPECT_SLOPE = 0.25        # par 100 % d'écart entre son prix de marché et son salaire actuel
+RESIGN_PERF_SLOPE = 0.08          # production 100 : +0,08 ; production 0 : -0,08 (50 = attendu)
+RESIGN_MORALE_SLOPE = 0.15        # moral de l'an dernier (0-100, 60 = neutre) : un joueur à 100 : 0,15 de moins ; à 20 : 0,15 de plus
+RESIGN_PERF_GRADE_PTS = 1.5       # l'équipe aussi classe mieux un joueur en forme (points de note pour une production de 100)
+
+
+def resign_leave_probability(loyalty, market, salary, production, morale=None):
+    """Probabilité qu'un joueur en fin de contrat refuse de re-signer avec son équipe et parte sur le marché (0,03 à 0,85). `morale` : moral de la saison écoulée (60 = neutre)."""
+    mood = 60.0 if morale is None or (isinstance(morale, float) and np.isnan(morale)) else float(morale)
+    gap = float(np.clip(market / max(float(salary), 1.0) - 1.0, -0.5, 1.5)) if salary and market else 0.0
+    prod = 50.0 if production is None or (isinstance(production, float) and np.isnan(production)) else float(production)
+    p = (RESIGN_LEAVE_BASE + RESIGN_EXPECT_SLOPE * gap - RESIGN_LOYALTY_SLOPE * (float(loyalty) - 50.0) / 50.0
+         + RESIGN_PERF_SLOPE * (prod - 50.0) / 50.0 - RESIGN_MORALE_SLOPE * (mood - 60.0) / 40.0)
+    return float(np.clip(p, 0.03, 0.85))
+
+
+def resign_performance_points(production):
+    """Points de note ajoutés (+) ou retirés (-) au classement d'un joueur à garder selon sa production de l'an passé."""
+    prod = 50.0 if production is None or (isinstance(production, float) and np.isnan(production)) else float(production)
+    return RESIGN_PERF_GRADE_PTS * float(np.clip((prod - 50.0) / 50.0, -1.0, 1.0))

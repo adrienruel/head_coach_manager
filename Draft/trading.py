@@ -172,8 +172,8 @@ def _tolerance(base, skills, team):
 
 
 PICK_WINDOW = 3                  # années de picks échangeables : la draft en cours + 2 suivantes (en NFL : 3 drafts à la fois)
-PICK_COUNT_LIMIT = 1.4           # plafond dur en NOMBRE de picks : une équipe ne détient jamais plus de 1,6 x la moyenne de la ligue (~34 picks sur 3 ans pour une moyenne de 21)
-PICK_HOARD_LIMIT = 0.055         # une équipe IA qui vend son pick n'accepte plus de paquet qui la ferait dépasser 5,5 % du capital de picks de la ligue (moyenne : ~3 %)
+PICK_COUNT_LIMIT = 1.6           # plafond dur en NOMBRE de picks : une équipe ne détient jamais plus de 1,6 x la moyenne de la ligue (~34 picks sur 3 ans pour une moyenne de 21)
+PICK_HOARD_LIMIT = 0.08          # une équipe IA qui vend son pick n'accepte plus de paquet qui la ferait dépasser 8 % du capital de picks de la ligue (moyenne : ~3 %)
 
 
 CURRENT_YEAR_PREFERENCE = 0.5   # à valeur proche, le vendeur retient le lot payé en picks de la draft en cours (bonus de classement, pas de valeur)
@@ -256,7 +256,7 @@ def tier_multipliers(count_after, rnd):
     return (min(TIER_CAP, float(np.exp(TIER_RATE * max(0, lo - count_after)))), min(TIER_CAP, float(np.exp(TIER_RATE_ABOVE * max(0, count_after - hi)))))
 
 
-PICK_HOARD_COUNT_RATIO = 1.15    # au-delà de 1,15 x le nombre moyen de picks (~24 sur 3 saisons), une équipe IA devient réticente à en recevoir de nouveaux
+PICK_HOARD_COUNT_RATIO = 1.3     # au-delà de 1,15 x le nombre moyen de picks (~24 sur 3 saisons), une équipe IA devient réticente à en recevoir de nouveaux
 PICK_HOARD_COUNT_RATE = 4.0      # malus EXPONENTIEL : exp(4 x excès) ; x3 à 30 picks sur 3 saisons (10 par saison), x12 (plafond) vers 37
 PICK_HOARD_CAP = 12.0
 

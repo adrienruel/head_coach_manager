@@ -712,7 +712,7 @@ def accept_offer(save, team, player_id, pick_keys):
     return execute_player_trade(save, team, [player_id], [], [], list(pick_keys))
 
 
-PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de picks au-delà de 5,5 % du capital de picks de la ligue (moyenne : ~3 %)
+PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de picks au-delà de 8 % du capital de picks de la ligue (moyenne : ~3 %)
 
 
 def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_count=0):
@@ -725,7 +725,7 @@ def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_cou
     return mean > 0 and counts.get(team, 0) + incoming_count > PT_COUNT_LIMIT * mean
 
 
-WEALTH_RELIEF = 0.5              # une équipe IA au-dessus de PICK_DRAIN_FROM du capital de picks valorise ses propres picks de moins en moins (jusqu'à /1,5) : elle les dépense plus volontiers
+WEALTH_RELIEF = 0.0              # une équipe IA au-dessus de PICK_DRAIN_FROM du capital de picks valorise ses propres picks de moins en moins (jusqu'à /1,5) : elle les dépense plus volontiers
 RICH_GAIN_MIN, GAIN_MIN = 50.0, 100.0         # gain minimum (valeur) d'un joueur pour qu'une équipe lui offre des picks ; plus bas pour une équipe riche
 
 
@@ -741,8 +741,8 @@ def wealth_relief(ctx, team):
     return 1.0 / (1.0 + WEALTH_RELIEF * min(1.0, excess / PICK_DRAIN_FROM))
 
 
-PICK_DRAIN_FROM = 0.04           # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
-PICK_DRAIN_CHANCE = 0.85
+PICK_DRAIN_FROM = 0.055          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
+PICK_DRAIN_CHANCE = 0.5
 RICH_COUNT, POOR_COUNT = 1.25, 0.8      # au-delà de 1,25 x la moyenne de la ligue en NOMBRE de picks, une équipe est « riche » ; sous 0,8 x, « pauvre » : elle vend ses joueurs contre des picks en priorité
 
 

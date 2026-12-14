@@ -10,7 +10,7 @@ from Game import economy, team_mode
 from Game import signing as SG
 from Game import free_agency as FA
 from Game import gm, gm_requests, modes
-from Game.core import DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
+from Game.core import load_status, DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
 
 
 def resign_asks(save, ratings, ids=None):
@@ -191,6 +191,10 @@ def finish_resign(save):
     pos = ratings.set_index("player_id")["position"]
     rng = np.random.default_rng()
     new_rows, new_ct, kept_expiring = [], [], set()
+    status_now = load_status()
+    production = status_now.drop_duplicates("player_id").set_index("player_id")["production"] if len(status_now) else pd.Series(dtype=float)
+    salary_now = ct.drop_duplicates("Player").set_index("Player")["Offer"]
+    morale = status_now.drop_duplicates("player_id").set_index("player_id")["morale"] if len(status_now) and "morale" in status_now.columns else pd.Series(dtype=float)
 
     ai_for_user = not modes.controls_gm(save)                      # mode Coach : un GM IA re-signe vos joueurs
     from Game import conduct
@@ -212,9 +216,12 @@ def finish_resign(save):
             pen = char.penalty(team, pid)
             if pen >= conduct.RESIGN_REFUSAL and pid not in wanted["keep"]:
                 continue                                         # joueur à problèmes connu : l'équipe ne le re-signe pas
+            if pid not in wanted["keep"] and rng.random() < SG.resign_leave_probability(knowledge.loyalty(str(pid)), float(ask.get(pid, 0)), float(salary_now.get(pid, 0)),
+                                                                                       production.get(pid), morale.get(pid)):
+                continue                                         # le joueur préfère tester le marché (peu loyal, sous-payé, en forme) : il ne re-signe pas
             quote = float(ask.get(pid, 0)) * float(economy.loyalty_factor(knowledge.loyalty(str(pid))))
             adjust = SG.resign_adjustment(float(risks.get(pid, 0.0)), float(ask.get(pid, 0)), quote)       # risque de blessure et rapport qualité / prix de son prix de re-signature
-            scored.append(((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0) - pen + adjust, pid))
+            scored.append(((float(ev_t["Final Grade"].get(pid, 0)) if ev_t is not None else 0.0) - pen + adjust + SG.resign_performance_points(production.get(pid)), pid))
         if len(expiring) and rng.random() < 0.4:                     # franchise tag sur le joueur le plus cher à garder
             star = max(expiring["player"], key=lambda p: float(ask.get(p, 0)))
             price = economy.franchise_tag_price(tag_prices.get(pos.get(star), []), ask[star])
