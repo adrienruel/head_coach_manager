@@ -28,7 +28,8 @@ class Tuning:
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
-    SACK_BASE, SACK_SLOPE = 0.17, 0.006
+    SACK_BASE, SACK_SLOPE = 0.18, 0.006
+    SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
     STAR_HELP_EDGE, STAR_MAX_EDGE = 13.0, 19.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
@@ -505,10 +506,11 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     flags: List[str] = []
     if pressured:
         flags.append("pressure")
-        total = sum(wins)
+        shares = [w ** Tuning.SACKER_SPREAD for w in wins]
+        total = sum(shares)
         pick = rng.random() * total
         acc, winner_i = 0.0, 0
-        for i, w in enumerate(wins):
+        for i, w in enumerate(shares):
             acc += w
             if pick <= acc:
                 winner_i = i
