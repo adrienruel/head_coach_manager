@@ -236,7 +236,7 @@ class TradeContext:
         out = [by_id[i] for i in outgoing_ids]
         phil = self.philosophy.loc[team] if team in self.philosophy.index else {}
         pick_in = self.pick_values(pick_in_keys) * self.trading.acquire_multiplier(phil)
-        pick_out = self.pick_values(pick_out_keys)
+        pick_out = self.pick_values(pick_out_keys) * (wealth_relief(self, team) if getattr(self, "ai_only", False) and team != self.save["team"] else 1.0)      # entre équipes IA seulement (jamais contre vous) : une équipe très riche en capital cède ses picks à meilleur prix
         if team != self.save["team"]:                               # attachement à ses propres picks : récupérer le sien vaut plus, le céder coûte plus (malus doux)
             pick_in += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_in_keys, team)
             pick_out += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_out_keys, team)
@@ -712,7 +712,7 @@ def accept_offer(save, team, player_id, pick_keys):
     return execute_player_trade(save, team, [player_id], [], [], list(pick_keys))
 
 
-PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de picks au-delà de 8 % du capital de picks de la ligue (moyenne : ~3 %)
+PICK_HOARD_LIMIT = PT_HOARD_LIMIT          # une équipe IA n'accepte plus de picks au-delà de 5,5 % du capital de picks de la ligue (moyenne : ~3 %)
 
 
 def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_count=0):
@@ -725,7 +725,23 @@ def _would_hoard(ctx, team, incoming_value, limit=PICK_HOARD_LIMIT, incoming_cou
     return mean > 0 and counts.get(team, 0) + incoming_count > PT_COUNT_LIMIT * mean
 
 
-PICK_DRAIN_FROM = 0.045          # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
+WEALTH_RELIEF = 0.5              # une équipe IA au-dessus de PICK_DRAIN_FROM du capital de picks valorise ses propres picks de moins en moins (jusqu'à /1,5) : elle les dépense plus volontiers
+RICH_GAIN_MIN, GAIN_MIN = 50.0, 100.0         # gain minimum (valeur) d'un joueur pour qu'une équipe lui offre des picks ; plus bas pour une équipe riche
+
+
+def wealth_relief(ctx, team):
+    """Facteur (<= 1) appliqué à la valeur des picks que `team` cède, selon son excédent de capital par rapport à PICK_DRAIN_FROM."""
+    owned, _ = _pick_stats(ctx)
+    total = sum(owned.values())
+    if total <= 0:
+        return 1.0
+    excess = owned.get(team, 0.0) / total - PICK_DRAIN_FROM
+    if excess <= 0:
+        return 1.0
+    return 1.0 / (1.0 + WEALTH_RELIEF * min(1.0, excess / PICK_DRAIN_FROM))
+
+
+PICK_DRAIN_FROM = 0.04           # une équipe IA au-dessus de cette part du capital de picks est préférée comme acheteuse (elle paie en picks) : le capital se redistribue
 PICK_DRAIN_CHANCE = 0.85
 RICH_COUNT, POOR_COUNT = 1.25, 0.8      # au-delà de 1,25 x la moyenne de la ligue en NOMBRE de picks, une équipe est « riche » ; sous 0,8 x, « pauvre » : elle vend ses joueurs contre des picks en priorité
 
@@ -834,6 +850,7 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
     """
     rng = rng or np.random.default_rng()
     ctx = TradeContext(save)
+    ctx.ai_only = True
     teams = [t for t in ctx.teams if t != save.get("team")]
     done = []
     base = {"year": save["year"], "phase": save["phase"], "week": int(save.get("week", 0))}
@@ -880,9 +897,10 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
                 if sum(1 for q in roster_a if q["position"] == p["position"]) <= _position_minimum(p["position"]):
                     continue                                    # le vendeur garde le minimum de joueurs à ce poste (3 RB, etc.)
                 gain_b = ctx.side(b, [pid], [])["delta"]
-                if gain_b < 100:
+                relief = wealth_relief(ctx, b)
+                if gain_b < (RICH_GAIN_MIN if relief < 1.0 else GAIN_MIN):
                     continue
-                limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"]), ctx.trading_skill(b)) * 0.95
+                limit = PT.payable_limit(gain_b, team_mode.pick_multiplier(ctx.modes()[b]["mode"]), ctx.trading_skill(b)) * 0.95 / relief
                 accepted_a = accepted_b = False
                 for shrink in (1.0, 0.7, 0.5, 0.35, 0.22):         # le meilleur lot à la limite brute peut être refusé (prime de ses propres picks, fourchette de 1ers tours) : on essaie des lots plus petits
                     best = _best_picks(ctx, b, limit * shrink)
@@ -904,6 +922,7 @@ def ai_trade_round(save, rng=None, attempts=70, max_trades=3, kinds=None):
             _KIND_STATS[kind][0] += 1
             done.append(entry)
             ctx = TradeContext(save)                            # effectifs et picks ont changé
+            ctx.ai_only = True
     if done:
         save.setdefault("ai_trades", []).extend(done)
         save["ai_trades"] = save["ai_trades"][-60:]
