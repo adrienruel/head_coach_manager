@@ -39,6 +39,7 @@ WEAR_BYE_RECOVERY = 0.55           # semaine de repos ou blessé : l'usure fond
 WEAR_AGE_START, WEAR_AGE_SLOPE = 25, 0.10      # après 25 ans, +10 % de charge par an : les vieux s'usent vite et sont plus souvent out
 WEAR_OFFSEASON_KEEP = 0.15         # il en reste 15 % après l'intersaison
 WEAR_INJURY = 0.0045               # blessure d'usure par semaine pour un titulaire à 50 d'usure (croît au carré)
+WEAR_RISK = {"RB": 1.5, "TE": 1.15, "LB": 1.1, "DL": 1.1, "CB": 1.05, "QB": 0.6, "K": 0.2, "P": 0.2, "LS": 0.2}   # un RB encaisse plus de contacts : une blessure d'usure plus probable à usure égale (1,0 par défaut)
 WEAR_INJURY_AGE_SLOPE = 0.08      # après 26 ans, +8 % de risque de blessure d'usure par an
 WEAR_MAX = 100.0
 WEAR_ST_SNAP = 0.14               # usure ajoutée par action d'équipes spéciales (une vingtaine par match : un titulaire qui y joue s'use nettement plus)
@@ -229,7 +230,7 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
                 cause = "training" if weeks else "match"
         else:
             weeks = injury_weeks(pos, durability, bool(starter), rng, profile.get("injury_risk", 1.0))
-        if not weeks and starter and rng.random() < (WEAR_INJURY * ((wear[i] / 50.0) ** 2 + 6.0 * frag) * (1.6 - float(durability) / 100.0) * float(profile.get("injury_risk", 1.0))
+        if not weeks and starter and rng.random() < (WEAR_INJURY * ((wear[i] / 50.0) ** 2 + 6.0 * frag) * (1.6 - float(durability) / 100.0) * float(profile.get("injury_risk", 1.0)) * WEAR_RISK.get(pos, 1.0)
                                                   * (1.0 + WEAR_INJURY_AGE_SLOPE * max(0, int(age) - 26))):
             weeks, cause = min(injury_severity(rng), 8), "wear"           # blessure d'usure : un joueur épuisé se blesse plus facilement
         part, complication = None, False

@@ -490,6 +490,7 @@ def rollover_capital(draft_capital, year):
         return dc
     latest = dc[dc["Year"] == dc["Year"].max()].copy()
     latest["Year"] += 1
+    latest["Owner"] = latest["Team"]                     # une nouvelle année de picks appartient d'abord à chaque équipe (ne pas hériter des propriétaires de l'année précédente : un club qui accumulait les picks lointains en recevait autant l'année suivante, sans rien payer)
     return pd.concat([dc, latest], ignore_index=True)
 
 

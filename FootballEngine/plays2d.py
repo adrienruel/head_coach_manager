@@ -1005,7 +1005,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if job.kind == "man":
             r = w.body(job.target)
             rr = r.p.mix(route__running=.6, speed=.25, agility=.15) if r is not None else 70.0
-            ms = R.COVERAGE_REF + R.COVERAGE_WEIGHT * (d.p.mix(man_coverage=.6, speed=.2, awareness=.2) - R.COVERAGE_REF)         # même poids de la qualité du défenseur que le moteur abstrait
+            rr = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rr - R.COVERAGE_REF)
+            ms = R.coverage_value(d.p, d.p.mix(man_coverage=.6, speed=.2, awareness=.2))         # même poids de la qualité du défenseur que le moteur abstrait
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
             if press and d.group == "CB" and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
                 jam = d.p.mix(man_coverage=.5, strength=.3, speed=.2) - r.p.mix(route__running=.5, speed=.3, strength=.2)
@@ -1019,7 +1020,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["lag"] = max(0.05, min(0.95, lag))
         else:
             zs = d.p.mix(zone_coverage=.55, awareness=.25, speed=.2)
-            d.info["zreact"] = max(0.1, T2.ZONE_REACT - 0.006 * (zs - 75.0) - 0.006 * (R.COVERAGE_WEIGHT - 1.0) * (zs - R.COVERAGE_REF))
+            d.info["zreact"] = max(0.1, T2.ZONE_REACT - 0.006 * (zs - 75.0) - 0.006 * (R.coverage_value(d.p, zs) - zs))
         if pa and d.group in ("LB",) or (pa and d.group == "S" and d.x < los + 8.5):     # les linebackers mordent à la fausse course
             carrier = off.rbs[0] if off.rbs else None
             pa_pts = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + FORMATIONS[formation]["play_action"]
@@ -1463,8 +1464,8 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     p_c = R.clip(T2.CATCH_BASE + T2.CATCH_SKILL * (rp["catching"] - 85.0) - T2.CATCH_DIST * max(0.0, dr - 0.8), 0.05, 0.98)
     if contested:
         d_skill = best_d.p.mix(man_coverage=.35, zone_coverage=.25, catching=.2, size=.2)
-        d_skill = R.COVERAGE_REF + R.COVERAGE_WEIGHT * (d_skill - R.COVERAGE_REF)
-        r_skill = rp.mix(catching=.5, size=.3, route__running=.2)
+        d_skill = R.coverage_value(best_d.p, d_skill)
+        r_skill = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rp.mix(catching=.5, size=.3, route__running=.2) - R.COVERAGE_REF)
         z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx
         if rng.random() < logistic(z):
             p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75)

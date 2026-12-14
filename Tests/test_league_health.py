@@ -64,6 +64,8 @@ class Alerts(unittest.TestCase):
     def history(self, **kwargs):
         kwargs.setdefault("owner_weights", np.linspace(0.6, 1.6, 32))          # capital de picks réaliste : de 2 % à 5 % selon l'équipe (pas une égalité parfaite)
         df = pd.DataFrame([metrics(2030 + i, champion=c, **kwargs) for i, c in enumerate(["A", "B", "C", "D", "E", "F"])])
+        for col in ("pick_top_team", "picks_max_team", "picks_min_team"):
+            df[col] = [f"T{(i * 7) % 32:02d}" for i in range(len(df))]            # le club en tête change d'une saison à l'autre (sinon l'alerte de rotation se déclenche)
         df["picks_min"] = 16                                                   # la fixture ne compte qu'un pick par équipe : on impose le minimum NFL actuel (16 sur 3 saisons)
         return df
 
@@ -74,6 +76,11 @@ class Alerts(unittest.TestCase):
         h = self.history()
         h.loc[3, "picks_min"] = 12
         self.assertIn("Fewest picks held by a team", " | ".join(LH.alerts(h)))
+
+    def test_the_same_team_richest_in_picks_for_years_is_detected(self):
+        h = self.history()
+        h["pick_top_team"] = "T05"
+        self.assertIn("Pick rotation: T05 is the team with the richest pick capital", " | ".join(LH.alerts(h)))
 
     def test_a_dead_pick_market_and_a_pick_dynasty_are_detected(self):
         dead = " | ".join(LH.alerts(self.history(owner_weights=np.ones(32))))               # égalité parfaite : personne n'échange
@@ -155,3 +162,113 @@ class PlayerStats(unittest.TestCase):
         text = " ".join(LH.alerts(history))
         self.assertIn("Best receiver's receiving yards too high", text)
         self.assertNotIn("Best receiver's receiving yards", " ".join(LH.alerts(history.iloc[:1])))
+
+
+class CoachRotation(unittest.TestCase):
+    """Rotation des coachs : mesures (renouvellement des meilleurs, ancienneté, persistance du staff) et alertes."""
+
+    @staticmethod
+    def season(moves, wins_noise=0.0, shift=0):
+        """Historique : 40 coachs HC / OC / DC répartis sur 14 équipes, `moves` = part des 20 meilleurs qui changent d'équipe chaque saison."""
+        rng = np.random.default_rng(3)
+        teams = [f"T{i}" for i in range(14)]
+        coaches = {f"C{i}": (teams[i % 14], ("HC", "OC", "DC")[i % 3], 90.0 - i) for i in range(40)}
+        rows = []
+        for year in range(6):
+            snap = {}
+            for i, (cid, (team, role, rating)) in enumerate(coaches.items()):
+                t = team
+                if i < 20 and rng.random() < moves:
+                    t = teams[(teams.index(team) + year + 1) % 14]
+                snap[cid] = [t, role, rating]
+            rows.append({"staff_json": __import__("json").dumps(snap),
+                         "staff_team_json": __import__("json").dumps({t: 70.0 + rng.normal(0, 3) for t in teams}),
+                         "team_wins": __import__("json").dumps({t: 8.5 + rng.normal(0, 3) for t in teams})})
+        return pd.DataFrame(rows)
+
+    def test_frozen_staffs_have_no_turnover_and_long_tenure(self):
+        turnover, tenure, _, _ = LH.coach_rotation(self.season(0.0))
+        self.assertEqual(turnover, 0.0)
+        self.assertEqual(tenure, 6.0)
+
+    def test_moving_coaches_raise_turnover(self):
+        turnover, tenure, _, _ = LH.coach_rotation(self.season(0.6))
+        self.assertGreater(turnover, 0.3)
+        self.assertLess(tenure, 3.0)
+
+    def test_frozen_top_coaches_raise_alerts(self):
+        text = " ".join(LH.alerts(metrics_history(self.season(0.0))))
+        self.assertIn("Turnover of the 20 best", text)
+        self.assertIn("Average tenure of the 20 best", text)
+
+    def test_healthy_rotation_raises_no_coach_alert(self):
+        text = " ".join(LH.alerts(metrics_history(self.season(0.35))))
+        self.assertNotIn("Turnover of the 20 best", text)
+        self.assertNotIn("tenure", text)
+
+    @staticmethod
+    def tenure_history(years, hc_years):
+        """`years` saisons ; chaque HC reste `hc_years` saisons dans son poste puis est remplacé (les OC / DC changent chaque année)."""
+        import json
+        rows = []
+        for y in range(years):
+            snap = {}
+            for i in range(32):
+                snap[f"HC{i}-{y // hc_years}"] = [f"T{i}", "HC", 70.0]
+                snap[f"OC{i}-{y}"] = [f"T{i}", "OC", 70.0]
+                snap[f"DC{i}-{y}"] = [f"T{i}", "DC", 70.0]
+            rows.append({"staff_json": json.dumps(snap)})
+        return pd.DataFrame(rows)
+
+    def test_tenure_counts_consecutive_seasons_in_the_same_post(self):
+        t = LH.post_tenures(self.tenure_history(12, 4))
+        self.assertEqual(set(t["HC"]), {12 - 8})                 # le 3e HC de chaque équipe est en poste depuis 4 saisons : 12 = 3 x 4
+        hc, coord, longest = LH.tenure_summary(self.tenure_history(12, 4))
+        self.assertEqual(hc, 4.0)
+        self.assertEqual(coord, 1.0)
+        self.assertEqual(longest, 4)
+
+    def test_a_single_very_long_tenure_is_possible_without_alert(self):
+        import json
+        h = self.tenure_history(20, 4)
+        snaps = [json.loads(v) for v in h["staff_json"]]
+        for y, snap in enumerate(snaps):                          # un HC (Belichick) reste 20 ans à Tx
+            for k in [k for k, v in snap.items() if v[0] == "T0" and v[1] == "HC"]:
+                del snap[k]
+            snap["LEGEND"] = ["T0", "HC", 90.0]
+        h["staff_json"] = [json.dumps(s) for s in snaps]
+        hc, _, longest = LH.tenure_summary(h)
+        self.assertEqual(longest, 20)
+        self.assertLess(hc, 7.0)
+        self.assertNotIn("tenure of head coaches", " ".join(LH.alerts(metrics_history(h))))
+
+    def test_frozen_head_coaches_raise_an_alert(self):
+        text = " ".join(LH.alerts(metrics_history(self.tenure_history(12, 12))))
+        self.assertIn("Average tenure of head coaches in post", text)
+
+    def test_revolving_door_head_coaches_raise_an_alert(self):
+        text = " ".join(LH.alerts(metrics_history(self.tenure_history(12, 1))))
+        self.assertIn("Average tenure of head coaches in post (seasons) too low", text)
+
+    def test_tenure_is_not_judged_on_a_short_history(self):
+        self.assertNotIn("tenure of head coaches", " ".join(LH.alerts(metrics_history(self.tenure_history(6, 1)))))
+
+    def test_missing_staff_data_is_ignored(self):
+        self.assertEqual(LH.coach_rotation(pd.DataFrame({"year": [1, 2]})), (None, None, None, None))
+
+    def test_staff_ratings_use_the_three_head_roles(self):
+        coaches = pd.read_csv("Coaches/coaches.csv")
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        team, rows = LH.staff_ratings(coaches, tc)
+        self.assertTrue(all(role in LH.STAFF_ROLES for _, role, _ in rows.values()))
+        self.assertGreater(len(team), 20)
+        self.assertTrue(all(30 < v < 100 for v in team.values()))
+
+
+def metrics_history(coach_rows):
+    """Historique minimal (une ligne par saison) pour alerts() : mesures de ligue neutres + colonnes coachs."""
+    base = metrics()
+    rows = []
+    for year, (_, c) in enumerate(coach_rows.iterrows(), start=2030):
+        rows.append(dict(base, year=year, **c.to_dict()))
+    return pd.DataFrame(rows)

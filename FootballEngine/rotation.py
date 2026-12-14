@@ -17,7 +17,7 @@ REST_BELOW = {"RB": 70.0, "DL": 62.0, "WR": 48.0, "TE": 40.0, "LB": 35.0, "CB": 
 REST_MARGIN = 14.0
 TIRED_FROM, TIRED_SLOPE = 60.0, 0.16      # sous 60 d'énergie : -0,16 point d'attributs par point manquant
 INJURY_RATE = 0.00042                     # par joueur et par action (~1 blessure par équipe tous les 2 matchs)
-INJURY_FACTOR = {"RB": 1.5, "DL": 1.2, "LB": 1.2, "WR": 1.1, "CB": 1.1, "TE": 1.0, "OL": 0.8, "S": 1.0, "QB": 0.5, "K": 0.1, "P": 0.1}
+INJURY_FACTOR = {"RB": 1.9, "DL": 1.2, "LB": 1.2, "WR": 1.1, "CB": 1.1, "TE": 1.0, "OL": 0.8, "S": 1.0, "QB": 0.5, "K": 0.1, "P": 0.1}
 
 
 def carry(p: Optional[Player]) -> None:

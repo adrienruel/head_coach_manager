@@ -16,8 +16,8 @@ from FootballEngine.roster import Player, TeamSheet
 
 class Tuning:
     # --- course
-    RUN_CENTER = 0.25          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
-    RUNNER_WEIGHT = 0.28       # poids du porteur contre le tackling dans l'écart d'une course (0,4 : le RB valait autant que le QB, alors qu'il porte sans passer par la lecture)
+    RUN_CENTER = 1.0          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
+    RUNNER_WEIGHT = 0.20       # poids du porteur contre le tackling dans l'écart d'une course (0,4 : le RB valait autant que le QB, alors qu'il porte sans passer par la lecture)
     RUN_MEAN, RUN_SLOPE, RUN_SD = 5.0, 0.16, 2.6      # recalé : ~4,3 yards par course (NFL ~4,3)
     STUFF_BASE, STUFF_SLOPE = 0.14, -0.010
     EXPLOSIVE_BASE, EXPLOSIVE_SLOPE = 0.045, 0.003
@@ -36,7 +36,8 @@ class Tuning:
     SCRAMBLE_BASE = 0.07
     # --- passe
     COMP_BASE = {"short": 0.81, "intermediate": 0.67, "deep": 0.42}      # recalé : ~63 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.006, 0.10
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.009, 0.10
+    COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
     YAC = {"short": 3.3, "intermediate": 2.7, "deep": 1.6}
     INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.0, 0.004, 0.02      # recalé : ~0,8 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
@@ -64,7 +65,18 @@ def dc_points(quality: float) -> float:
     return DC_COACH_MULT * coach_points(quality)
 
 
+RECEIVER_WEIGHT = 2.0              # poids de la qualité du receveur sur l'ouverture (autour de COVERAGE_REF), comme COVERAGE_WEIGHT côté défenseur
 COVERAGE_WEIGHT, COVERAGE_REF = 1.5, 85.0     # poids de la qualité du défenseur sur l'ouverture d'un receveur, autour du niveau moyen de la ligue (CB et S pesaient trop peu : +5 de note = +1 point par match)
+DL_RUSH_WEIGHT, RUSH_REF = 2.5, 85.0       # poids de la qualité du rusher dans le duel contre son bloqueur (autour du niveau moyen d'un DL de la ligue : 85)
+CB_COVERAGE_MULT = 2.0            # le corner est le défenseur dont c'est le métier : sa qualité pèse plus que celle d'un safety ou d'un linebacker (multiplicateur de COVERAGE_WEIGHT)
+
+
+def coverage_value(defender, skill):
+    """Qualité de couverture d'un défenseur recentrée sur COVERAGE_REF et pondérée (COVERAGE_WEIGHT, x CB_COVERAGE_MULT pour un corner)."""
+    weight = COVERAGE_WEIGHT * (CB_COVERAGE_MULT if defender is not None and defender.position == "CB" else 1.0)
+    return COVERAGE_REF + weight * (skill - COVERAGE_REF)
+
+
 READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
 READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
 READ_OC_SLOPE = 0.02              # le coordinateur offensif prépare les lectures (comme le coordinateur défensif les brouille)
@@ -453,7 +465,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 b, bv = helpers_.pop(0), Tuning.PICKED_UP_VALUE
             else:
                 b, bv = None, Tuning.UNBLOCKED_VALUE
-            rv = r.mix(pass_rush_technique=.55, pass_rush_strength=.45)
+            rv = RUSH_REF + DL_RUSH_WEIGHT * (r.mix(pass_rush_technique=.55, pass_rush_strength=.45) - RUSH_REF)
             out.append((r, b, rv - bv + common_ - boosts.get(j, 0.0)))
         return out
 
@@ -534,13 +546,13 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     for i, t in enumerate(candidates):
         if cov.family == "man":
             d = _man_defender(dfn, t, off)
-            dskill = d.mix(man_coverage=.5, speed=.3, awareness=.2) if d else 60.0
+            dskill = coverage_value(d, d.mix(man_coverage=.5, speed=.3, awareness=.2)) if d else 60.0
         else:
             unit = _zone_unit(dfn, depth)
             d = _zone_defender(dfn, t, off, depth)
-            dskill = 0.5 * (d.mix(zone_coverage=.55, awareness=.2, speed=.25) if d else 60.0) + 0.5 * _avg(p.mix(zone_coverage=.55, awareness=.2, speed=.25) for p in unit)
-        dskill = COVERAGE_REF + COVERAGE_WEIGHT * (dskill - COVERAGE_REF)
-        o = (_receiver_skill(t, depth) - dskill - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
+            dskill = (0.5 * (coverage_value(d, d.mix(zone_coverage=.55, awareness=.2, speed=.25)) if d else 60.0)
+                      + 0.5 * _avg(coverage_value(p, p.mix(zone_coverage=.55, awareness=.2, speed=.25)) for p in unit))
+        o = (COVERAGE_REF + RECEIVER_WEIGHT * (_receiver_skill(t, depth) - COVERAGE_REF) - dskill - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
              + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
@@ -566,7 +578,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         flags.append("forced_throw")
     # 4. lancer
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
-    p_comp = clip(Tuning.COMP_BASE[depth] + Tuning.COMP_OPEN_SLOPE * chosen_o + Tuning.COMP_ACC_SLOPE * (acc - 85)
+    p_comp = clip(Tuning.COMP_BASE[depth] + Tuning.COMP_OPEN_SLOPE * chosen_o + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
                   - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85), 0.04, 0.95)
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]

@@ -228,6 +228,7 @@ def initial_hire_coaches():
     
 
 EXPIRED_PATH = "Coaches/expired.csv"
+STAFF_PURGE_AFTER_HC_FIRING = 0.35
 
 
 def staff_firings(year, user_team=None, rng=None):
@@ -315,6 +316,10 @@ def coaches_firings(year, user_team=None):
 
 
     team_coaches  = team_coaches[~((team_coaches['Team'].isin(list_fired['Team'].tolist())) & (team_coaches['Position'] == "HC"))]
+    # un nouveau head coach arrive avec ses idées : chaque coordinateur de l'équipe qui change de HC part avec STAFF_PURGE_AFTER_HC_FIRING de chances (retour sur le marché)
+    purge = (team_coaches['Team'].isin(list_fired['Team'].tolist())) & (team_coaches['Position'].isin(["OC", "DC"])) \
+        & (numpy.random.rand(len(team_coaches)) < STAFF_PURGE_AFTER_HC_FIRING) & (team_coaches['Coach'] != "COACH-USER")
+    team_coaches = team_coaches[~purge]
 
     team_coaches.to_csv("Coaches/team_coaches.csv", index = False)
     

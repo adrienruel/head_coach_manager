@@ -45,7 +45,7 @@ CALIBRATION = 0.92
 # Importance de chaque poste dans le moteur (points par match pour +5 d'attributs, PAR JOUEUR : effet du groupe / nombre de titulaires ; mesuré dans le moteur de ligue) :
 # le salaire demandé doit refléter ce que le joueur apporte, pas seulement le marché NFL. ENGINE_BLEND = part de l'écart (en échelle géométrique) entre l'importance relative
 # du poste dans le moteur et son prix de marché que l'on corrige : 0 = marché NFL pur, 1 = salaires entièrement dictés par le moteur.
-ENGINE_IMPORTANCE = {"QB": 2.8, "RB": 1.85, "WR": 0.6, "TE": 0.64, "OL": 1.0, "DL": 0.76, "LB": 1.37, "CB": 0.33, "S": 0.95}
+ENGINE_IMPORTANCE = {"QB": 1.93, "RB": 1.47, "WR": 1.41, "TE": 0.68, "OL": 0.85, "DL": 1.38, "LB": 1.41, "CB": 0.98, "S": 1.11}
 ENGINE_BLEND = 0.5
 _POSITION_FACTOR = {}
 
@@ -55,15 +55,39 @@ def _market_level(position):
     return float(np.exp(np.mean(np.log(SALARY_CURVE[position][:3]))))
 
 
+DURABILITY_BLEND = 0.5            # part de la durabilité (blessures, usure, déclin) dans le prix d'un poste : la valeur d'un joueur est ce qu'il apporte x ce qu'il est disponible et performant sur la durée
+
+
+def durability():
+    """
+    Durabilité relative de chaque poste (1 = poste moyen) tirée des règles du moteur : risque de blessure en match (INJURY_FACTOR), blessure d'usure
+    (WEAR_RISK), charge d'usure (WEAR_LOAD) et courbe de déclin (POSITION_DECLINE : début plus tôt et pente plus raide = carrière plus courte).
+    Un poste plus exposé et qui décline plus tôt (le RB) vaut moins qu'un poste durable à importance égale.
+    """
+    from FootballEngine.rotation import INJURY_FACTOR
+    from Game.player_status import WEAR_LOAD, WEAR_RISK
+    from Players.players_progression import POSITION_DECLINE
+    positions = list(ENGINE_IMPORTANCE)
+    risk = {p: INJURY_FACTOR.get(p, 1.0) * WEAR_RISK.get(p, 1.0) * WEAR_LOAD.get(p, 7.0) / 7.0 for p in positions}
+    mean_risk = float(np.mean(list(risk.values())))
+    out = {}
+    for p in positions:
+        shift, speed = POSITION_DECLINE.get(p, (0, 1.0))
+        career = float(np.clip((1.0 + 0.06 * shift) / speed, 0.6, 1.4))                 # RB : (1 - 0,12) / 1,2 = 0,73
+        out[p] = float(((mean_risk / risk[p]) ** 0.35 * career ** 0.5) ** DURABILITY_BLEND)
+    return out
+
+
 def position_factor(position):
     """
     Multiplicateur de salaire d'un poste selon son importance dans le moteur : (importance relative / prix de marché relatif) ^ ENGINE_BLEND, ramené à une moyenne de 1 pondérée
     par la masse salariale (la masse salariale de la ligue ne change pas : le facteur déplace l'argent d'un poste à l'autre). Postes non mesurés (K, P, LS) : 1.
     """
-    key = (ENGINE_BLEND, tuple(sorted(ENGINE_IMPORTANCE.items())))
+    key = (ENGINE_BLEND, DURABILITY_BLEND, tuple(sorted(ENGINE_IMPORTANCE.items())))
     if _POSITION_FACTOR.get("key") != key:
         ref = ENGINE_IMPORTANCE["OL"] / _market_level("OL")
-        raw = {p: (ENGINE_IMPORTANCE[p] / _market_level(p) / ref) ** ENGINE_BLEND for p in ENGINE_IMPORTANCE}
+        dur = durability()
+        raw = {p: (ENGINE_IMPORTANCE[p] / _market_level(p) / ref) ** ENGINE_BLEND * dur[p] for p in ENGINE_IMPORTANCE}
         weight = {p: STARTERS[p] * float(np.mean(SALARY_CURVE[p][:4])) for p in raw}
         norm = sum(weight[p] * raw[p] for p in raw) / sum(weight.values())
         _POSITION_FACTOR.clear()

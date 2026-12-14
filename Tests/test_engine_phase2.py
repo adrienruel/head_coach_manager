@@ -143,7 +143,7 @@ class Playbook(unittest.TestCase):
         self.assertLess(sum(air) / len(air), 3.0)
 
     def test_play_action_from_under_center_beats_shotgun(self):
-        self.assertGreater(self.pass_avg("pa_post", formation="under_center", n=8000)[0], self.pass_avg("pa_post", formation="shotgun", n=8000)[0])
+        self.assertGreater(self.pass_avg("pa_post", formation="under_center", n=30000)[0], self.pass_avg("pa_post", formation="shotgun", n=30000)[0])
 
     def test_press_helps_short_and_hurts_deep_against_man(self):
         self.assertLess(self.pass_avg("short", "cover_1", press=True, n=6000)[0], self.pass_avg("short", "cover_1", press=False, n=6000)[0])

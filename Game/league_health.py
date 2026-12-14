@@ -48,6 +48,13 @@ THRESHOLDS = {
     "pick_share_max": (0.04, 0.09), "pick_gini": (0.05, 0.30),
     "picks_min": (14, None),               # nombre de picks de l'équipe la moins dotée sur 3 saisons (NFL : le minimum actuel est 16 ; seuil dur du marché : 14)
     "points_per_team": (17.0, 29.0),
+    "coach_top_turnover": (0.15, None),     # part des 20 meilleurs head coachs / coordinateurs qui changent d'équipe (ou quittent) d'une saison à l'autre ; NFL : ~25 %
+    "coach_tenure": (None, 5.5),            # ancienneté moyenne des 20 meilleurs (saisons dans la même équipe) : trop haut = un staff figé
+    "staff_autocorr": (None, 0.80),         # corrélation de la note du staff (HC + OC + DC) d'une équipe d'une saison à la suivante
+    "coach_wins_corr": (None, 0.55),        # corrélation note du staff / victoires : trop haut = les coachs décident tout
+    # ancienneté des titulaires en poste (saisons consécutives dans le même poste de la même équipe), mesurée à partir de la 10e saison (avant, l'historique est trop court) ;
+    # NFL : un head coach en poste a en moyenne ~4,5 ans d'ancienneté (le plus ancien : 20 ans et plus), un coordinateur ~2,5 ans (rares à 10 ans et plus)
+    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "max_tenure": (None, 25),
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
     # statistiques individuelles (records NFL : 1 964 yds réception, 2 105 yds course, 149 réceptions, 5 477 yds passe, 55 TD passe, 22,5 sacks)
     "stat_max_rec_yds": (None, 2100), "stat_max_rec": (None, 150), "stat_max_targets": (None, 220), "stat_max_rush_yds": (None, 2300),
@@ -131,6 +138,103 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
     }
 
 
+STAFF_ROLES = ("HC", "OC", "DC")
+TOP_COACHES = 20
+
+
+def staff_ratings(coaches, tc):
+    """({équipe: note moyenne HC / OC / DC}, {coach_id: (équipe, rôle, note)} pour les rôles HC / OC / DC) à partir de coaches.csv et team_coaches.csv."""
+    from Coaches import coach_model as M
+    by_id = coaches.set_index("coach_id")
+    rows = {}
+    for _, r in tc[tc["Position"].isin(STAFF_ROLES)].iterrows():
+        if r["Coach"] not in by_id.index:
+            continue
+        c = by_id.loc[r["Coach"]]
+        sec = c["secondary position"] if isinstance(c["secondary position"], str) else ""
+        rows[r["Coach"]] = (r["Team"], r["Position"], float(M.fit_rating(c, r["Position"], c["position"], sec)))
+    team = {}
+    for team_name, _, rating in rows.values():
+        team.setdefault(team_name, []).append(rating)
+    return {t: float(np.mean(v)) for t, v in team.items()}, rows
+
+
+def coach_metrics():
+    """Mesures du marché des coachs (saison terminée) : instantané JSON des postes HC / OC / DC (coach_id: [équipe, rôle, note]) et note du staff par équipe."""
+    if not (os.path.exists("Coaches/coaches.csv") and os.path.exists("Coaches/team_coaches.csv")):
+        return {}
+    team, rows = staff_ratings(pd.read_csv("Coaches/coaches.csv"), pd.read_csv("Coaches/team_coaches.csv"))
+    return {"staff_json": json.dumps({k: [v[0], v[1], round(v[2], 1)] for k, v in rows.items()}),
+            "staff_team_json": json.dumps({t: round(v, 2) for t, v in team.items()})}
+
+
+def coach_rotation(history, last=5):
+    """
+    Rotation des coachs à partir de l'historique : (renouvellement des 20 meilleurs, ancienneté moyenne des 20 meilleurs en saisons,
+    persistance de la note du staff, corrélation note du staff / victoires). None quand les données manquent.
+    """
+    if "staff_json" not in history:
+        return None, None, None, None
+    snaps = [json.loads(v) for v in history["staff_json"].dropna() if isinstance(v, str)]
+    if len(snaps) < 2:
+        return None, None, None, None
+    turnover = []
+    for a, b in zip(snaps[:-1], snaps[1:]):
+        top = sorted(a, key=lambda k: -a[k][2])[:TOP_COACHES]
+        turnover.append(float(np.mean([not (k in b and b[k][0] == a[k][0]) for k in top])))
+    top = sorted(snaps[-1], key=lambda k: -snaps[-1][k][2])[:TOP_COACHES]
+    tenure = []
+    for k in top:
+        n, team = 0, snaps[-1][k][0]
+        for snap in reversed(snaps):
+            if k in snap and snap[k][0] == team:
+                n += 1
+            else:
+                break
+        tenure.append(n)
+    teams = [json.loads(v) for v in history["staff_team_json"].dropna() if isinstance(v, str)] if "staff_team_json" in history else []
+    wins = [json.loads(v) for v in history["team_wins"].dropna() if isinstance(v, str)] if "team_wins" in history else []
+    persistence = []
+    for a, b in zip(teams[:-1], teams[1:]):
+        common = sorted(set(a) & set(b))
+        if len(common) > 3:
+            persistence.append(float(np.corrcoef([a[t] for t in common], [b[t] for t in common])[0, 1]))
+    link = []
+    for t, w in zip(teams, wins):
+        common = sorted(set(t) & set(w))
+        if len(common) > 3:
+            link.append(float(np.corrcoef([t[x] for x in common], [w[x] for x in common])[0, 1]))
+    mean = lambda v: float(np.mean(v[-last:])) if v else None            # noqa: E731
+    return mean(turnover), float(np.mean(tenure)) if tenure else None, mean(persistence), mean(link)
+
+
+def post_tenures(history):
+    """{rôle: [ancienneté en saisons des titulaires actuels]} pour HC / OC / DC : saisons consécutives dans le même poste de la même équipe (jusqu'à la dernière saison de l'historique)."""
+    if "staff_json" not in history:
+        return {}
+    snaps = [json.loads(v) for v in history["staff_json"].dropna() if isinstance(v, str)]
+    if not snaps:
+        return {}
+    out = {}
+    for cid, (team, role, _) in snaps[-1].items():
+        n = 0
+        for snap in reversed(snaps):
+            if cid in snap and snap[cid][0] == team and snap[cid][1] == role:
+                n += 1
+            else:
+                break
+        out.setdefault(role, []).append(n)
+    return out
+
+
+def tenure_summary(history):
+    """(ancienneté moyenne des head coachs, des coordinateurs OC / DC, la plus longue) ; None sans données."""
+    t = post_tenures(history)
+    coords = t.get("OC", []) + t.get("DC", [])
+    return (float(np.mean(t["HC"])) if t.get("HC") else None, float(np.mean(coords)) if coords else None,
+            max((max(v) for v in t.values() if v), default=None))
+
+
 def win_autocorr(history, last=5):
     """Corrélation des victoires d'une équipe entre deux saisons consécutives, moyenne des `last` dernières paires (None sans historique)."""
     if "team_wins" not in history:
@@ -167,6 +271,16 @@ def alerts(history):
     ac = win_autocorr(history)
     if ac is not None:
         check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
+    turnover, tenure, persistence, link = coach_rotation(history)
+    check("coach_top_turnover", turnover, "Turnover of the 20 best head coaches / coordinators (mean of the last 5 seasons)")
+    check("coach_tenure", tenure, "Average tenure of the 20 best head coaches / coordinators (seasons)")
+    check("staff_autocorr", persistence, "Staff quality persistence (year-to-year autocorrelation)")
+    check("coach_wins_corr", link, "Staff rating / wins correlation")
+    if len(history) >= 10:
+        hc_t, coord_t, max_t = tenure_summary(history)
+        check("hc_tenure", hc_t, "Average tenure of head coaches in post (seasons)")
+        check("coord_tenure", coord_t, "Average tenure of coordinators in post (seasons)")
+        check("max_tenure", max_t, "Longest tenure in a post (seasons)")
     check("payroll_ratio", float(last["payroll_ratio"]), "Payroll / Salary Cap")
     check("teams_over_cap", int(last["teams_over_cap"]), "Teams over the cap")
     check("starter_age", float(last["starter_age"]), "Average Starter Age")
@@ -213,9 +327,14 @@ def write_report(history, directory=None):
     directory = directory or REPORT_DIR
     os.makedirs(directory, exist_ok=True)
     problems = alerts(history)
+    hc_t, coord_t, max_t = tenure_summary(history)
+    turnover, _, persistence, link = coach_rotation(history)
+    fmt = lambda v: "n/a" if v is None else f"{v:.2f}"                  # noqa: E731
+    coach_line = (f"Coaches: HC tenure {fmt(hc_t)} seasons, coordinator tenure {fmt(coord_t)}, longest {fmt(max_t)}; top-20 turnover {fmt(turnover)}, "
+                  f"staff persistence {fmt(persistence)}, staff/wins correlation {fmt(link)}\n") if hc_t is not None else ""
     _write_atomic(os.path.join(directory, "league_health.csv"), history.to_csv(index=False))
     _write_atomic(os.path.join(directory, "league_health.txt"),
-                  f"Simulated seasons: {len(history)}\nALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n\n"
+                  f"Simulated seasons: {len(history)}\nALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n" + coach_line + "\n"
                   + history.round(3).to_string(index=False))
     try:
         import matplotlib
@@ -469,6 +588,7 @@ def collect(year):
         qb_yards = float(per_game.groupby("player_id")["pass_yds"].sum().max())
     metrics = season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
     metrics.update(strength_metrics(standings, rt))
+    metrics.update(coach_metrics())
     full = pd.read_csv("Players/all_players_ratings.csv")
     signed = full[full["player_id"].isin(rt["player"])]
     metrics.update(rookie_outcomes(signed))
