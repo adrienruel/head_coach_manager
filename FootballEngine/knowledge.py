@@ -24,8 +24,8 @@ DEFENSE_POSITIONS = ("DL", "LB", "CB", "S")
 
 # --- maîtrise du playbook
 NEUTRAL = 66.0                # maîtrise « moyenne de la ligue » : aucun effet
-EXEC_SLOPE = 0.075            # points d'attributs par point de maîtrise
-EXEC_MIN, EXEC_MAX = -3.5, 2.5
+EXEC_SLOPE = 0.05             # points d'attributs par point de maîtrise
+EXEC_MIN, EXEC_MAX = -2.4, 1.7
 
 
 def default_mastery(exp: float, learning: float) -> float:
