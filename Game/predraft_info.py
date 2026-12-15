@@ -85,7 +85,7 @@ def interview(row, team, year):
 def medical(row, team, year):
     """Bilan médical du Combine : 'RAS' / 'À surveiller' / 'Drapeau rouge' d'après la durabilité (floue)."""
     v = _num(row, "durability", 70.0) + READ_SD["medical"] * _z("med", team, year, row["player_id"])
-    return "RAS" if v >= 62 else ("Monitor" if v >= 48 else "Red flag")
+    return "RAS" if v >= 72 else ("Monitor" if v >= 58 else "Red flag")
 
 
 def prospect_row(player_id):
