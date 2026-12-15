@@ -14,6 +14,8 @@ Chaque année, la somme pondérée de ces trois termes (`dev`) :
 import numpy as np
 import pandas as pd
 
+FIXED_TRAITS = ("size", "durability")          # jamais de progression ni de potentiel (voir Players/players_progression.FIXED_TRAITS)
+
 # --- pondérations des trois composantes (chacune ~ N(0,1) avant pondération)
 COACH_W = 0.50
 DRIVE_W = 0.10                # le drive pèse peu sur le plafond : son rôle principal est la vitesse de progression (DRIVE_SPEED)
@@ -131,7 +133,7 @@ def shift_potentials(ratings, potentials, attributes, scores):
         return potentials
     raw_base = POTENTIAL_SHIFT_SCALE * w * scores["dev"].values
     for attr, cat in zip(attributes["Attribute"], attributes["Category"]):
-        if attr not in ratings.columns or attr not in pot.columns:
+        if attr not in ratings.columns or attr not in pot.columns or attr in FIXED_TRAITS:
             continue
         applicable = active & (ratings[attr].values > 10) & pot[attr].notna().values
         if not applicable.any():

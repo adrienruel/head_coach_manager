@@ -27,7 +27,7 @@ def growth_factors(df, rng=None):
 
 POTENTIAL_FLOOR, POTENTIAL_TOP = 75.0, 97.0      # un potentiel sous ~75 n'a rien à faire en NFL : tout le monde est relevé dans [75 ; 95] (le classement de départ reste celui du potentiel tiré)
 POTENTIAL_MARGIN = 5.0                             # le potentiel dépasse toujours le niveau actuel d'au moins 5 points de note
-SIZE_CATS = ("durability", "size")
+SIZE_CATS = ("durability", "size")       # traits fixes : le potentiel est égal au niveau
 
 
 def lift_potentials(output_df, att_cat, weights_by_pos, floor=POTENTIAL_FLOOR, top=POTENTIAL_TOP, margin=POTENTIAL_MARGIN):

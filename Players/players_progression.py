@@ -15,6 +15,7 @@ def _stochastic_round(x):
     return int(base + (np.random.rand() < x - base))
 
 
+FIXED_TRAITS = ("size", "durability")          # gabarit et santé de base : ni progression, ni déclin, ni potentiel (la santé se perd par les blessures, Game/body)
 GROWTH_UNTIL = {"physical": 26, "technical": 28, "mental": 34}      # âge avant lequel le joueur progresse encore
 DECLINE_START = {"physical": 26, "technical": 28, "mental": 34}     # âge du premier déclin mesurable (avant : plateau)
 DECLINE_SCALE = {"physical": 1.0, "technical": 0.9, "mental": 0.4}
@@ -119,7 +120,7 @@ def player_progression(actual_row, potential_row, attributes, dev=0.0, drive_ter
         diff = potential_row[attr] - actual_value
 
         # règles d'amélioration selon catégorie et âge : croissance jusqu'à un âge, plateau, puis déclin qui s'accélère avec l'âge
-        if cat not in GROWTH_UNTIL:
+        if cat not in GROWTH_UNTIL or attr in FIXED_TRAITS:
             continue
         if age < GROWTH_UNTIL[cat]:
             improvement = np.random.randint(-1, 6)
