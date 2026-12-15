@@ -28,11 +28,12 @@ class Tuning:
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
-    SACK_BASE, SACK_SLOPE = 0.19, 0.006
+    SACK_BASE, SACK_SLOPE = 0.25, 0.006
+    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.03, 0.01, 0.015, 8.0, 0.5       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
-    STAR_HELP_EDGE, STAR_MAX_EDGE = 13.0, 19.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
+    STAR_HELP_EDGE, STAR_MAX_EDGE = 9.0, 15.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
@@ -521,6 +522,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 winner_i = i
                 break
         sacker, _, d_win = pairs[winner_i]
+        # un QB intelligent se débarrasse du ballon plutôt que d'encaisser le sack, d'autant plus qu'un rusher domine son bloqueur (il sent que la poche s'effondre)
+        p_away = clip(Tuning.AWAY_BASE + Tuning.AWAY_AWARE * (aware - 75.0) + Tuning.AWAY_DOMINANT * max(0.0, d_win - Tuning.AWAY_FROM), 0.0, Tuning.AWAY_MAX)
+        if rng.random() < p_away:
+            return PassResult("throwaway", 0, qb, flags=flags + ["throw_away", "pressure_throwaway"], matchups=matchups)
         mobility = qb.mix(agility=.5, speed=.2, awareness=.3)
         if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
             return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,

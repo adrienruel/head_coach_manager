@@ -83,8 +83,9 @@ class T2:
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = -0.6, 9.5        # recalé sur le moteur abstrait : ~2,3 sacks par équipe et par match (NFL ~2,4)
+    SACK_BIAS, SACK_SCALE = -0.6, 6.5        # recalé sur le moteur abstrait : ~2,3 sacks par équipe et par match (NFL ~2,4)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
+    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.03, 0.01, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
     SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
     # --- lecture et lancer
     READ_DT = 0.55
@@ -1141,6 +1142,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             threat.info["lunge"] = t + 0.6
             on_move = T2.SACK_BOOT if boot else T2.SACK_PA if pa else 0.0     # QB en mouvement (bootleg) / drop après la fausse remise
             if rng.random() < logistic(T2.SACK_BIAS + lunge + on_move + (hit - mob) / T2.SACK_SCALE):
+                away = R.clip(T2.AWAY_BASE + T2.AWAY_AWARE * (aware - 75.0) + T2.AWAY_DOMINANT * max(0.0, hit - mob - T2.AWAY_FROM), 0.0, 0.5)
+                if rng.random() < away:
+                    outcome = "throwaway"
+                    break
                 outcome, sacker = "sack", threat
                 break
             threat.stun = 0.9
