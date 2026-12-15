@@ -28,7 +28,8 @@ class Tuning:
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
-    SACK_BASE, SACK_SLOPE = 0.18, 0.006
+    SACK_BASE, SACK_SLOPE = 0.19, 0.006
+    BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
     STAR_HELP_EDGE, STAR_MAX_EDGE = 13.0, 19.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
@@ -446,7 +447,11 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
     rushers = list(dfn.dl)
     if blitz.extra_rushers:
-        pool = sorted(dfn.lb + dfn.s + dfn.cb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
+        groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
+        key = lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5)      # noqa: E731
+        pool = sorted([p for g in blitz.pool for p in groups[g]], key=key)          # seuls les postes de la blitz y vont (db / safety / corner blitz : des défensive backs)
+        if len(pool) < blitz.extra_rushers:                                         # pas assez de joueurs à ces postes : on complète (comme le moteur 2D)
+            pool += sorted([p for g in groups.values() for p in g if p not in pool], key=key)
         rushers += pool[:blitz.extra_rushers]
     common = (cov.pressure + dc_points(dc_quality) - coach_points(oc_quality) + plan_pressure - Tuning.PRESS_CENTER
               + (FORMATIONS[formation]["pressure"] if formation else 0.0) + (1.5 if def_tags and def_tags[0] == "pass" and concept.id != "screen" else 0.0))
@@ -506,7 +511,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     flags: List[str] = []
     if pressured:
         flags.append("pressure")
-        shares = [w ** Tuning.SACKER_SPREAD for w in wins]
+        shares = [(w ** Tuning.SACKER_SPREAD) * (Tuning.BLITZER_SHARE if i >= len(dfn.dl) else 1.0) for i, w in enumerate(wins)]
         total = sum(shares)
         pick = rng.random() * total
         acc, winner_i = 0.0, 0

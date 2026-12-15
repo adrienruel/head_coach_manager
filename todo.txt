@@ -14,7 +14,7 @@ EN COURS
 ----------------------
 1. Équilibrage restant :
    - wins_std qui monte de ~3,5 (saisons 1-2) à ~4,3 : facteur caché qui s'accumule (maîtrise du playbook, chimie, coachs) ; les 7 variantes de mesure sont à refaire (résultats perdus) ;
-   - corrélation victoires / QB instable ; importance du QB mesurée ~2,6 mais ENGINE_IMPORTANCE (Game/economy.py) dit 1,93 : mettre à jour si on veut que le salaire suive ;
+   - corrélation QB / victoires : la brute est ~0 (les équipes qui paient un QB ont un effectif moins bon, -0,3) ; la corrélation partielle est de ~0,17 (NFL : plus forte) : le QB compte moins que prévu par ses poids du moteur (~0,6 victoire par écart-type mesuré contre ~1,1 attendu) ; à creuser (QB titulaire réel, remplaçants, blessures) ; importance du QB mesurée ~2,6 mais ENGINE_IMPORTANCE (Game/economy.py) dit 1,93 : mettre à jour si on veut que le salaire suive ;
    - déclin des RB avec l'âge : pas touché, à valider avec l'utilisateur ;
    - health check : nouvelles métriques (achats win now, ventes rebuild, âge des titulaires RB / QB, corrélation QB / victoires) à caler sur leur première mesure : seuils estimés, pas encore vus en conditions réelles ; échantillon 2D couvert par Tests/test_engine_2d_balance ;
    - 2D : course un peu basse (104 yds, 4,28 par course contre 117 et 4,56 en abstrait) ; le health check ne joue que l'abstrait : ajouter un échantillon 2D à surveiller.

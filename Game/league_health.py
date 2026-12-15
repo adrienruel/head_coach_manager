@@ -65,7 +65,8 @@ THRESHOLDS = {
     "buyers_win_now_share": (0.30, 0.90),    # les équipes win now achètent des joueurs avec des picks (leur part des acheteurs ne doit être ni négligeable ni exclusive)
     "sellers_rebuild_share": (0.25, 0.90),   # ... et les équipes en reconstruction vendent leurs vétérans
     "age_rb_starters": (23.5, 27.5), "age_qb_starters": (25.0, 32.0),      # âge moyen des titulaires RB (NFL ~25,5) et QB (NFL ~29 ; borne basse large : première mesure, à resserrer)
-    "corr_wins_qb": (0.10, 0.80),            # le QB doit compter dans les victoires (corrélation note du QB / victoires, moyenne des 5 dernières saisons)
+    "partial_wins_qb": (0.08, 0.80),         # le QB doit compter dans les victoires, à effectif égal : corrélation partielle note du QB / victoires en retirant l'effet de la note des autres titulaires
+                                             # (la corrélation brute est faussée : les équipes qui paient un grand QB ont un effectif moins bon, -0,3 entre les deux, ce qui la ramène vers 0)
     "sacks_per_team_game": (1.9, 3.1),       # NFL ~2,4
     "sacks_top10": (9.0, 18.0),              # moyenne des 10 meilleurs sackers de la saison (NFL ~12-17)
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
@@ -334,7 +335,7 @@ def alerts(history):
                        ("sacks_top10", "Average of the 10 best sackers"),
                        ("buyers_win_now_share", "Share of player purchases made by win-now teams"), ("sellers_rebuild_share", "Share of player sales made by rebuilding teams"),
                        ("age_rb_starters", "Average age of RB starters"), ("age_qb_starters", "Average age of QB starters"),
-                       ("corr_wins_qb", "Correlation QB rating / wins")):
+                       ("partial_wins_qb", "Partial correlation QB rating / wins (other starters held constant)")):
         if key in history and history[key].notna().any():
             check(key, float(history[key].dropna().tail(5).mean()), label + " (mean of the last 5 seasons)")
     if "ai_building_per_team" in history and history["ai_building_per_team"].notna().any():
@@ -661,7 +662,11 @@ def strength_metrics(standings, roster):
     wins = standings.set_index("Team")["Wins"].astype(float)
     df = pd.DataFrame({"qb": qb, "rest": rest, "wins": wins}).dropna()
     c = lambda a, b: float(np.corrcoef(df[a], df[b])[0, 1]) if len(df) > 3 and df[a].std() > 0 else None  # noqa: E731
-    return {"corr_wins_qb": c("qb", "wins"), "corr_wins_starters": c("rest", "wins"),
+    partial = None
+    if len(df) > 5 and df["rest"].std() > 0 and df["qb"].std() > 0:
+        res = lambda y: df[y] - np.polyval(np.polyfit(df["rest"], df[y], 1), df["rest"])          # noqa: E731
+        partial = float(np.corrcoef(res("wins"), res("qb"))[0, 1])
+    return {"corr_wins_qb": c("qb", "wins"), "partial_wins_qb": partial, "corr_wins_starters": c("rest", "wins"),
             "team_strength": json.dumps({t: [round(float(r.qb), 2), round(float(r.rest), 2)] for t, r in df.iterrows()})}
 
 
