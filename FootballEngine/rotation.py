@@ -10,10 +10,11 @@ from FootballEngine.roster import Player, TeamSheet
 DRAIN = {"QB": 0.25, "RB": 1.7, "WR": 1.0, "TE": 1.1, "OL": 0.8, "DL": 1.7, "LB": 1.1, "CB": 1.1, "S": 0.9, "K": 0.0, "P": 0.0}
 # énergie perdue EN PLUS par un porteur de balle à chaque course (contacts, accélérations) : un coureur ne peut pas enchaîner 35 courses
 CARRY_STAMINA_CAP = 84.0
-CARRY_DRAIN = {"RB": 5.0, "QB": 0.8, "WR": 1.5, "TE": 1.5}
+CARRY_DRAIN = {"RB": 3.5, "QB": 0.8, "WR": 1.5, "TE": 1.5}
 RECOVER = 0.9                       # énergie regagnée par action jouée par l'équipe quand on est sur le banc
+# RB : 55 / 3,5 (était 70 / 5) : le meilleur coureur de la ligue plafonnait à ~1 300 yards (RB1 ~205 courses) ; maintenant ~1 700 et RB1 ~240 (NFL : 1 500-2 000, 220-250)
 # énergie sous laquelle un joueur laisse sa place (0 = ne tourne jamais) ; il revient une fois remonté de REST_MARGIN
-REST_BELOW = {"RB": 70.0, "DL": 62.0, "WR": 48.0, "TE": 40.0, "LB": 35.0, "CB": 30.0, "S": 25.0}
+REST_BELOW = {"RB": 55.0, "DL": 62.0, "WR": 48.0, "TE": 40.0, "LB": 35.0, "CB": 30.0, "S": 25.0}
 REST_MARGIN = 14.0
 TIRED_FROM, TIRED_SLOPE = 60.0, 0.16      # sous 60 d'énergie : -0,16 point d'attributs par point manquant
 INJURY_RATE = 0.00042                     # par joueur et par action (~1 blessure par équipe tous les 2 matchs)

@@ -194,7 +194,7 @@ class Tendencies:
 
 def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
     """Probabilité de passe d'après la situation seule (aucune information sur le jeu)."""
-    p = 0.57 + 0.0025 * (run_pass - 50)
+    p = 0.57 + 0.0016 * (run_pass - 50)
     if s.down == 1:
         p -= 0.05
     elif s.down == 2:
