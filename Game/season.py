@@ -243,6 +243,8 @@ def start_season(save, progress):
     write_save(save)
 
 
+MAX_WORKERS = max(2, min(12, (os.cpu_count() or 4) - 4))      # processus de match en parallèle : au-delà, la mémoire (fichier de pagination) peut saturer et faire échouer un match (MemoryError)
+
 def _schedule(year):
     return pd.read_csv(f"Games/{year}/schedule.csv").sort_values(["Week", "GameId"]).reset_index(drop=True)
 
@@ -571,7 +573,7 @@ def sim_weeks(save, weeks, progress):
         raise ValueError("The regular season is over: simulate the playoffs.")
     target, stopped = trade_windows.sim_target(done_week, weeks, last_week)
     results = pd.read_csv(f"Games/{year}/season_results.csv")
-    with ProcessPoolExecutor() as pool:           # un seul groupe de processus pour toutes les semaines : démarrer ~16 processus (import de pandas...) à chaque semaine coûtait cher
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:           # un seul groupe de processus pour toutes les semaines : démarrer ~16 processus (import de pandas...) à chaque semaine coûtait cher
         for week in range(done_week + 1, target + 1):
             progress(f"Week {week}/{last_week}...")
             games = sched[sched["Week"] == week]

@@ -28,6 +28,10 @@ OBSERVE_COST = prospect_scouting.PLAYER_COST
 POSITION_WEIGHT = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}     # même échelle que l'objectif du propriétaire (Game/season.py)
 MAX_OBSERVATIONS = 3             # par joueur et par pré-saison
 
+import os
+
+MAX_WORKERS = max(2, min(12, (os.cpu_count() or 4) - 4))      # processus de match en parallèle : au-delà, la mémoire (fichier de pagination) peut saturer et faire échouer un match (MemoryError)
+
 
 def _state(save):
     st = save.get("preseason")
@@ -208,7 +212,7 @@ def play_round(save, n, progress=None):
     if progress:
         progress(f"Preseason game {n}/3...")
     out = {}
-    with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
         futures = {pool.submit(ps._simulate_single_game, h, a, year, gid, False, n): i for i, ((h, a), gid) in enumerate(zip(pairs, ids))}
         for fut in as_completed(futures):
             out[futures[fut]] = fut.result()
