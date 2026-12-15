@@ -387,6 +387,9 @@ def apply_offer(save, offer_id, rng=None):
             st["level"], st["seasons_as_hc"] = "hc", 0
     st["offers"] = []
     st["seasons_in_level"] = 0
+    if st["level"] in ("hc", "hcgm"):
+        from Game import staff as staff_mod
+        staff_mod.open_window(save)                   # nouveau poste de HC / GM : on peut remanier le staff tout de suite
     st["history"].append({"year": year, "event": offer["label"]})
     write_save(save)
     return {"ok": True, "team": save["team"], "level": st["level"], "label": offer["label"]}

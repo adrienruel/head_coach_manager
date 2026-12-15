@@ -144,9 +144,40 @@ def ai_scouting(save):
     user_scouting.mark_public(espn.espn_scores(prospects, pot))
 
 
+def auto_assign(save):
+    """Vous n'avez rien assigné cette semaine : vos scouts choisissent comme le ferait une équipe IA (postes en besoin, puis meilleurs prospects de votre tableau)."""
+    team = save.get("team")
+    if not team or not os.path.exists("Teams/team_needs.csv"):
+        return False
+    if any(_pending(save)):
+        return False
+    needs_df = pd.read_csv("Teams/team_needs.csv", index_col=0)
+    if team not in needs_df.index:
+        return False
+    needs = {p: needs_df.loc[team, p] for p in needs_df.columns if p in POSITIONS}
+    rank = {"Heavy Need": 0, "Need": 1}
+    wanted = sorted((p for p, n in needs.items() if n in rank), key=lambda p: rank[needs[p]])[:user_scouting.AI_MAX_POSITIONS]
+    left, positions = budget(save), []
+    for p in wanted:
+        if left >= POSITION_COST:
+            positions.append(p)
+            left -= POSITION_COST
+    players = []
+    if os.path.exists("Draft/draftboards.csv") and wanted:
+        boards = pd.read_csv("Draft/draftboards.csv", index_col=0)
+        mine = boards[(boards["Team"] == team) & (boards["Position"].isin(wanted))].sort_values("Final Grade", ascending=False)
+        players = [str(pid) for pid in mine["player_id"].head(left // PLAYER_COST)]
+    if not positions and not players:
+        return False
+    user_scouting.set_pending(team, positions, players)
+    return True
+
+
 def week_hook(save, week):
     """Après chaque semaine NFL : les séances de la semaine deviennent définitives, les équipes IA scoutent et la saison universitaire avance."""
     prepare(save)
+    if week <= college_season.LAST_WEEK:
+        auto_assign(save)                                 # semaine simulée sans assignation : vos scouts choisissent à votre place
     user_scouting.commit(save.get("team"))
     college_season.advance_to(week)
     if week <= college_season.LAST_WEEK and os.path.exists("Teams/team_needs.csv"):

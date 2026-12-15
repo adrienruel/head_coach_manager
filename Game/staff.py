@@ -25,7 +25,15 @@ TEAM_COACHES, COACHES = "Coaches/team_coaches.csv", "Coaches/coaches.csv"
 SHOWN = ["team_chemistry", "play_calling", "gameplanning", "discipline", "teaching", "player_developpement"]
 
 
+def open_window(save):
+    """Nouvelle équipe ou nouveau poste (HC / GM) : le staff reste modifiable jusqu'à la fin de l'année en cours, même en saison."""
+    save["staff_window"] = {"team": save.get("team"), "year": save.get("year")}
+
+
 def staff_open(save):
+    w = save.get("staff_window") or {}
+    if w and w.get("team") == save.get("team") and w.get("year") == save.get("year") and save.get("phase") != "setup":
+        return True
     return save.get("phase") in OPEN_PHASES
 
 
@@ -179,7 +187,7 @@ def candidates(save, role, search=None, limit=40):
 
 def fire_coach(save, role):
     if not staff_open(save):
-        raise ValueError("The staff changes off the regular season.")
+        raise ValueError("The staff changes off the regular season (or right after taking a new team or job).")
     tc = pd.read_csv(TEAM_COACHES)
     mask = (tc["Team"] == save["team"]) & (tc["Position"] == role)
     if not mask.any():
@@ -198,7 +206,7 @@ def fire_coach(save, role):
 
 def hire_coach(save, role, coach_id, years):
     if not staff_open(save):
-        raise ValueError("The staff changes off the regular season.")
+        raise ValueError("The staff changes off the regular season (or right after taking a new team or job).")
     if save.get("phase") == "coach_hiring":
         raise ValueError("During the Coach phase, hiring goes through market offers.")
     years = int(years)

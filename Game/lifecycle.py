@@ -414,6 +414,8 @@ def start_scenario(scenario, progress, mode=None, team=None):
         scenarios.grant_top_pick(save)
     save["scenario_build"] = scenarios.BUILD_VERSION
     save["mode"] = mode if mode in modes.MODES else modes.DEFAULT
+    from Game import staff as staff_mod
+    staff_mod.open_window(save)                       # on prend une équipe : le staff est modifiable dès le départ
     write_save(save)
     if not modes.controls_gm(save) and save.get("phase") in ("coach_hiring", "resign"):
         auto_offseason(save, progress)
