@@ -22,8 +22,8 @@ def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_play
         away_score = ast.literal_eval(game_result.score)[away]
         return (home, away, home_score, away_score)
     except Exception as e:
-        print(f"❌ Erreur lors de la simulation {home} vs {away} (GameId: {game_id}): {e}")
-        return (home, away, 0, 0)
+        # Ne jamais transformer un match raté en 0-0 : en saison ce serait un nul fantôme, en playoffs une victoire du visiteur.
+        raise RuntimeError(f"Simulation impossible : {home} vs {away} (GameId: {game_id}) : {type(e).__name__}: {e}") from e
 
 
 # ========================================

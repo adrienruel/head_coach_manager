@@ -11,6 +11,7 @@ save.json et meta.json. Toutes les fonctions travaillent depuis la racine du pro
 """
 import json
 import os
+import re
 import shutil
 import stat
 import time
@@ -59,7 +60,14 @@ def _copy_file(src, dest):
     shutil.copy2(src, dest)
 
 
+_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+
+
 def _path(name, *parts):
+    """Chemin d'un fichier d'un preset. Le nom vient de l'API : seuls lettres, chiffres, « _ » et « - » sont acceptés
+    (sinon « ../.. » ou un chemin absolu permettraient de lire ou de supprimer n'importe quel dossier)."""
+    if not isinstance(name, str) or not _NAME_RE.match(name):
+        raise ValueError(f"Nom de preset invalide : {name!r}")
     return os.path.join(PRESET_DIR, name, *parts)
 
 

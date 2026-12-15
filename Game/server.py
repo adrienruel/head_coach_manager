@@ -17,6 +17,7 @@ import numpy as np
 
 from Game import engine
 
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
 UI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
 
@@ -233,15 +234,36 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": f"{type(e).__name__}: {e}"})
 
     def do_GET(self):
+        if not self._local_request():
+            return self._send(403, {"error": "Requête refusée (origine non locale)"})
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
             with open(os.path.join(UI_DIR, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html")
         self._dispatch(GET, None)
 
+    def _local_request(self):
+        """Refuse les requêtes venues d'une autre page web (CSRF) ou d'un nom d'hôte étranger (DNS rebinding)."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        if host not in LOCAL_HOSTS:
+            return False
+        origin = self.headers.get("Origin")
+        if origin and (urlparse(origin).hostname or "").lower() not in LOCAL_HOSTS:
+            return False
+        return True
+
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(length) or b"{}")
+        if not self._local_request():
+            return self._send(403, {"error": "Requête refusée (origine non locale)"})
+        if "application/json" not in (self.headers.get("Content-Type") or "").lower():
+            return self._send(415, {"error": "Content-Type application/json requis"})
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError("corps JSON : objet attendu")
+        except (ValueError, json.JSONDecodeError) as e:
+            return self._send(400, {"error": f"Corps de requête invalide : {e}"})
         self._dispatch(POST, body)
 
 
