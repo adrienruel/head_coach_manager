@@ -86,6 +86,7 @@ def apply_talent(df, attributes, sd=TALENT_SD, rng=None):
     return df
 
 
+UNSHIFTED = {"durability", "size"}          # traits de corps, pas de compétence : la nouvelle échelle des notes ne les touche pas
 ROOKIE_K, ROOKIE_C = 1.7, 71.5     # échelle des prospects : note = C + K × (note d'origine − 82) ; plus plate que celle de la ligue (K 2,2 / C 74) : une classe de rookies est moins étalée
 
 
@@ -138,11 +139,11 @@ def ratings_df():
     final_df["grade"] = compute_grades(final_df, wbp)
     final_df = select_class(final_df)                     # seuls les meilleurs candidats se déclarent : plancher naturel des rookies
     final_df["grade"] = compute_grades(final_df, wbp)
-    # la durabilité (trait caché de santé) n'est pas décalée : elle suit la même échelle que celle de la ligue
+    # gabarit et santé ne sont pas décalés par l'échelle des rookies : ils restent à l'échelle de la ligue
     # échelle de notes étalée (voir Players/spread.py) ; les potentiels sont dérivés de ces notes
     from Players import spread
     attributes = pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist()
-    final_df, _ = spread.stretch(final_df, [a for a in spread.attribute_columns(final_df, attributes) if a != "durability"], wbp, compute_grades, rookie_scale)
+    final_df, _ = spread.stretch(final_df, [a for a in spread.attribute_columns(final_df, attributes) if a not in UNSHIFTED], wbp, compute_grades, rookie_scale)
     # trait caché de mentalité, université d'origine et production universitaire
     final_df["drive"] = generate_drive(len(final_df))
     final_df = assign_college_and_production(final_df)
