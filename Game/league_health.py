@@ -67,6 +67,7 @@ THRESHOLDS = {
     "age_rb_starters": (23.5, 27.5), "age_qb_starters": (25.0, 32.0),      # âge moyen des titulaires RB (NFL ~25,5) et QB (NFL ~29 ; borne basse large : première mesure, à resserrer)
     "partial_wins_qb": (0.08, 0.80),         # le QB doit compter dans les victoires, à effectif égal : corrélation partielle note du QB / victoires en retirant l'effet de la note des autres titulaires
                                              # (la corrélation brute est faussée : les équipes qui paient un grand QB ont un effectif moins bon, -0,3 entre les deux, ce qui la ramène vers 0)
+    "ol_dl_gap": (-3.5, 1.0),               # rush des DL titulaires moins blocage des OL titulaires (points) : le taux de sacks y est très sensible (+1,7 -> +45 % de sacks) ; la ligne d'attaque ne doit pas décrocher
     "sacks_per_team_game": (1.9, 3.1),       # NFL ~2,4
     "sacks_top10": (9.0, 18.0),              # moyenne des 10 meilleurs sackers de la saison (NFL ~12-17)
     "win_autocorr": (None, 0.42),          # corrélation des victoires d'une saison à la suivante (NFL ~0,3-0,35) : trop haut = les mêmes équipes restent en haut
@@ -146,6 +147,21 @@ def rested_win_pct(year, results, min_rested=5):
     return float(np.mean(vals)) if vals else None
 
 
+def line_gap(starters, ratings_path="Players/all_players_ratings.csv"):
+    """Équilibre des lignes : rush moyen des DL titulaires (technique .55 / force .45) moins blocage moyen des OL titulaires (appui / force), en points. None si les notes manquent."""
+    if not os.path.exists(ratings_path):
+        return None
+    cols = ["player_id", "pass_rush_technique", "pass_rush_strength", "pass_block_footwork", "pass_block_strenght"]
+    r = pd.read_csv(ratings_path, usecols=lambda c: c in cols).drop_duplicates("player_id").set_index("player_id")
+    if not set(cols[1:]) <= set(r.columns):
+        return None
+    ids = lambda pos: starters.loc[starters["position"] == pos, "player_id"]           # noqa: E731
+    dl, ol = r.reindex(ids("DL")), r.reindex(ids("OL"))
+    rush = (0.55 * dl["pass_rush_technique"] + 0.45 * dl["pass_rush_strength"]).mean()
+    block = (0.5 * ol["pass_block_footwork"] + 0.5 * ol["pass_block_strenght"]).mean()
+    return None if pd.isna(rush) or pd.isna(block) else float(rush - block)
+
+
 def season_metrics(year, standings, champion, roster, contracts, capital, cap, points_per_team=None, top_qb_yards=None, player_stats=None):
     """
     Mesures d'une saison terminée.
@@ -170,7 +186,7 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         "payroll_ratio": float(payroll.mean() / cap), "teams_over_cap": int((payroll > cap * 1.0).sum()),
         "starter_age": float(starters["age"].mean()),
         "age_rb_starters": float(starters.loc[starters["position"] == "RB", "age"].mean()), "age_qb_starters": float(starters.loc[starters["position"] == "QB", "age"].mean()), "share_33_plus": float((roster["age"] >= 33).mean()),
-        "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
+        "ol_dl_gap": line_gap(starters), "grade_ol_starters": float(starters.loc[starters["position"] == "OL", "grade"].mean()), "grade_dl_starters": float(starters.loc[starters["position"] == "DL", "grade"].mean()), "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
         "pick_share_max": float(shares.max()) if len(shares) else 0.0, "pick_gini": gini(shares.values),
         "pick_top_team": str(shares.idxmax()) if len(shares) else "",
         "pick_own_share": float((capital["Team"] == capital["Owner"]).mean()) if "Team" in capital.columns and len(capital) else None,
@@ -332,7 +348,7 @@ def alerts(history):
     if ac is not None:
         check("win_autocorr", ac, "Win persistence (year-to-year autocorrelation, mean of the last 5 seasons)")
     for key, label in (("rested_win_pct", "Win rate of teams resting starters"), ("sacks_per_team_game", "Sacks per team and game"),
-                       ("sacks_top10", "Average of the 10 best sackers"),
+                       ("sacks_top10", "Average of the 10 best sackers"), ("ol_dl_gap", "DL rush minus OL pass block (starters)"),
                        ("buyers_win_now_share", "Share of player purchases made by win-now teams"), ("sellers_rebuild_share", "Share of player sales made by rebuilding teams"),
                        ("age_rb_starters", "Average age of RB starters"), ("age_qb_starters", "Average age of QB starters"),
                        ("partial_wins_qb", "Partial correlation QB rating / wins (other starters held constant)")):
