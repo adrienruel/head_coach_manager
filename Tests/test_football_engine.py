@@ -330,3 +330,15 @@ class ScoutingReport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QuarterbackCurve(unittest.TestCase):
+    def test_curve_is_neutral_on_average_flat_above_steep_below(self):
+        from FootballEngine import knowledge as KN
+        for attr, pivot in KN.QB_PIVOTS.items():
+            self.assertEqual(KN.qb_curve(attr, pivot), pivot)
+            self.assertAlmostEqual(KN.qb_curve(attr, pivot + 3.0), pivot + 3.0)              # un QB moyen n'est pas touché
+            self.assertLess(KN.qb_curve(attr, pivot + 12.0), pivot + 12.0)                    # un grand QB gagne moins qu'en ligne droite
+            self.assertGreater(KN.qb_curve(attr, pivot + 12.0), pivot + 4.0)                  # ... mais gagne toujours
+            self.assertLess(KN.qb_curve(attr, pivot - 20.0), pivot - 20.0)                    # un QB faible perd plus qu'en ligne droite
+        self.assertEqual(KN.qb_curve("speed", 70.0), 70.0)                                    # seuls awareness, accuracy et arm_talent sont courbés

@@ -229,3 +229,22 @@ def clutch_points(clutch: float) -> float:
 def is_clutch(quarter: int, overtime: bool, score_diff: int) -> bool:
     """Fin de match serrée : 4e quart-temps ou prolongation, écart d'une possession au plus."""
     return (quarter >= 4 or overtime) and abs(score_diff) <= 8
+
+
+# --- courbe du quarterback : un QB moyen peut gagner, un grand QB tire l'équipe vers le haut sans écraser la ligue, un QB faible est très pénalisant
+QB_PIVOTS = {"awareness": 84.0, "accuracy": 87.0, "arm_talent": 82.0}      # niveau moyen d'un QB titulaire
+QB_WEAK_FROM, QB_STRONG_FROM = -6.0, 4.0                                    # écart au pivot : en dessous, la pente est forte ; au-dessus, elle est réduite
+QB_WEAK_SLOPE, QB_STRONG_SLOPE = 1.6, 0.6
+
+
+def qb_curve(attr: str, value: float) -> float:
+    """Valeur d'attribut d'un QB une fois la courbe appliquée (pente 1 autour de la moyenne, QB_WEAK_SLOPE sous, QB_STRONG_SLOPE au-dessus)."""
+    pivot = QB_PIVOTS.get(attr)
+    if pivot is None:
+        return value
+    d = value - pivot
+    if d < QB_WEAK_FROM:
+        d = QB_WEAK_FROM + QB_WEAK_SLOPE * (d - QB_WEAK_FROM)
+    elif d > QB_STRONG_FROM:
+        d = QB_STRONG_FROM + QB_STRONG_SLOPE * (d - QB_STRONG_FROM)
+    return pivot + d
