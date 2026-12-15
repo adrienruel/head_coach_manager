@@ -153,8 +153,8 @@ def load_body(path: str = STATUS_PATH) -> Dict[str, Dict[str, float]]:
 # --- vestiaire : leadership, sensibilité du moral, moral (voir Game/chemistry.py)
 CHEMISTRY_PATH = "Teams/team_chemistry.csv"
 MORALE_NEUTRAL = 60.0
-MORALE_SLOPE = 1.0 / 40.0          # points d'attributs par point de moral (±1 pour 60 ± 40)
-CHEM_SLOPE = 1.0 / 40.0            # idem pour la cohésion de l'équipe (55 = neutre)
+MORALE_SLOPE = 1.0 / 65.0          # points d'attributs par point de moral (±0,6 pour 60 ± 40) ; compressé : le moral dépend des résultats, il amplifiait l'écart entre bonnes et mauvaises équipes
+CHEM_SLOPE = 1.0 / 65.0            # idem pour la cohésion de l'équipe (55 = neutre)
 CHEM_NEUTRAL = 55.0
 MOMENTUM_SCALE = 1.6               # points d'attributs pour un momentum de +1 (joueur de sensibilité 50)
 
