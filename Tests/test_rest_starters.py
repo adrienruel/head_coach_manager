@@ -103,3 +103,39 @@ def test_sack_metrics_and_rested_win_pct(tmp_path, monkeypatch):
     pd.DataFrame({"Week": [18] * 12, "Team": ["A"] * 6 + ["C"] * 6, "player_id": [f"x{i}" for i in range(12)], "Status": "bye"}).to_csv("Games/2030/rested.csv", index=False)
     res = pd.read_csv("Games/2030/season_results.csv")
     assert lh.rested_win_pct(2030, res) == 0.5
+
+
+def _bld_inputs(avg_morale, chem):
+    frame = pd.DataFrame({"player_id": [f"p{i}" for i in range(22)], "team_name": ["A"] * 22, "starter": True})
+    morale = pd.Series(avg_morale, index=frame["player_id"])
+    old = pd.DataFrame({"chemistry": [chem]}, index=pd.Index(["A"], name="Team"))
+    return frame, morale, old
+
+
+def test_ai_team_building_triggers_on_low_morale_not_on_good_morale(monkeypatch):
+    from Game import chemistry as C, modes
+    monkeypatch.setattr(modes, "controls_coach", lambda save: False)
+    hits = {"low": 0, "good": 0}
+    for week in range(1, 200):
+        for key, (m, c) in {"low": (35.0, 30.0), "good": (70.0, 70.0)}.items():
+            frame, morale, old = _bld_inputs(m, c)
+            save = {"year": 2030, "team": "A"}
+            hits[key] += 1 if "A" in C.building_scales(save, week, frame, morale, old, {"A": {"chemistry": 1.0}}, False) else 0
+    assert hits["good"] == 0 and hits["low"] > 40
+
+
+def test_ai_team_building_has_a_cooldown_and_costs_training(monkeypatch):
+    from Game import chemistry as C, modes
+    monkeypatch.setattr(modes, "controls_coach", lambda save: False)
+    frame, morale, old = _bld_inputs(30.0, 20.0)
+    save = {"year": 2030, "team": "A", "ai_building_last": {"A": 5}}
+    assert C.building_scales(save, 6, frame, morale, old, {"A": {"chemistry": 2.0}}, False) == {}        # trop tôt : session il y a 1 semaine
+    assert save["ai_building"] == []
+    assert C.AI_BUILDING_TEACH_COST < 1.0
+
+
+def test_users_own_team_building_still_works(monkeypatch):
+    from Game import chemistry as C, modes
+    monkeypatch.setattr(modes, "controls_coach", lambda save: True)
+    frame, morale, old = _bld_inputs(70.0, 70.0)
+    assert C.building_scales({"year": 2030, "team": "A"}, 3, frame, morale, old, None, True) == {"A": 1.0}

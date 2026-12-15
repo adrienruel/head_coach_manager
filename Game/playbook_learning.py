@@ -22,7 +22,7 @@ import pandas as pd
 
 from FootballEngine import adapter, assignments, knowledge
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
-from Game import modes, training
+from Game import chemistry, modes, training
 from Game.core import write_save
 
 BASE_PATH = "Teams/base_offense.csv"
@@ -703,6 +703,8 @@ def _train(save, players, book, base, calls):
             continue
         coord = _teaching(team)
         teach = coord * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)      # temps donné au playbook (coaches meeting)
+        if team in (save.get("ai_building") or ()):
+            teach *= chemistry.AI_BUILDING_TEACH_COST                  # team building organisé par le staff : une séance de moins
         dil = min(1.0, 6.0 / len(plays)) ** 0.7 / scheme_complexity(team)
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil
@@ -721,6 +723,8 @@ def _train_defense(save, dplayers, book, calls):
             continue
         coord = _teaching_def(team)
         teach = coord * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)
+        if team in (save.get("ai_building") or ()):
+            teach *= chemistry.AI_BUILDING_TEACH_COST
         dil = min(1.0, 6.0 / len(keys)) ** 0.7
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil

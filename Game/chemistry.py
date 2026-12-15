@@ -17,6 +17,7 @@ leadership des capitaines, moins l'effet des troublemakers et des pertes sur ble
 Capitaines : 3 au plus ; vous les choisissez (save["captains"]), sinon (et pour les équipes IA) ce sont les titulaires au meilleur leadership.
 """
 import os
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -34,6 +35,12 @@ KEY_INJURY_WEEKS = 4
 KEY_INJURY_SHOCK = 2.5
 BUILDING_MORALE = 3.0
 BUILDING_CHEM = 4.0
+# Équipes IA : un staff qui voit son vestiaire s'effondrer (moral des titulaires bas, cohésion basse) organise lui aussi un team building (comme vous : il prend une séance
+# d'entraînement). C'est le contrepoids de la boucle résultats -> moral -> niveau de jeu : une mauvaise équipe peut redresser son vestiaire, un bon staff le fait mieux.
+AI_BUILDING_MORALE_FLOOR, AI_BUILDING_CHEM_FLOOR = 55.0, 48.0        # sous ces niveaux (moral moyen des titulaires, cohésion), le besoin apparaît
+AI_BUILDING_MAX_P = 0.7                                               # probabilité maximale par semaine pour un besoin complet et un staff excellent
+AI_BUILDING_COOLDOWN = 2                                              # semaines minimum entre deux sessions
+AI_BUILDING_TEACH_COST = 0.75                                         # la session prend une séance : l'apprentissage du playbook de la semaine est réduit d'autant
 COLUMNS = ["Team", "chemistry", "lead", "results", "morale", "coaches", "leaders", "trouble", "injury_pen", "building"]
 
 
@@ -165,6 +172,43 @@ def snap_shares(year, game_ids):
     return out
 
 
+def building_scales(save, week, frame, morale, old, staff, user_building):
+    """
+    {équipe: intensité du team building de la semaine (0 à 1)}. Votre équipe : 1 si vous l'avez décidé. Équipes IA (et la vôtre si vous ne gérez pas le coaching) : le staff réagit au
+    moral des titulaires et à la cohésion de la semaine passée ; probabilité selon le besoin et la cohésion du head coach (+ physio), efficacité selon la même qualité.
+    Retient les équipes IA qui ont organisé une session dans save["ai_building"] (coût en apprentissage du playbook) et la dernière semaine dans save["ai_building_last"].
+    """
+    from Game import modes
+    me = save.get("team") if modes.controls_coach(save) else None
+    last = dict(save.get("ai_building_last") or {})
+    scales, held = {}, []
+    started = frame[frame["starter"]] if "starter" in frame.columns else frame
+    for team in sorted(frame["team_name"].dropna().unique()):
+        if team == me:
+            if user_building:
+                scales[team] = 1.0
+            continue
+        if week - last.get(team, -99) < AI_BUILDING_COOLDOWN:
+            continue
+        pids = [p for p in started[started["team_name"] == team]["player_id"] if p in morale.index]
+        m_avg = float(morale[pids].mean()) if pids else MORALE_START
+        chem = float(old["chemistry"].get(team, 55.0)) if len(old) and team in old.index else 55.0
+        need = max(0.0, AI_BUILDING_MORALE_FLOOR - m_avg) / 12.0 + max(0.0, AI_BUILDING_CHEM_FLOOR - chem) / 15.0
+        if need <= 0:
+            continue
+        skill = float(np.clip(0.6 + 0.25 * float((staff or {}).get(team, {}).get("chemistry", 0.0)), 0.25, 1.0))
+        rng = np.random.default_rng(zlib.crc32(f"ai-building-{save['year']}-{week}-{team}".encode()))
+        if rng.random() < min(1.0, need) * AI_BUILDING_MAX_P * skill:
+            scales[team] = skill
+            held.append(team)
+            last[team] = week
+    save["ai_building"], save["ai_building_last"] = held, last
+    if held and os.path.isdir(f"Games/{save['year']}"):             # journal (mesure du health check)
+        log = f"Games/{save['year']}/ai_building.csv"
+        pd.DataFrame({"Week": week, "Team": held}).to_csv(log, mode="a", header=not os.path.exists(log), index=False)
+    return scales
+
+
 def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=(), boost=None, rested=()):
     """
     Après une semaine de matchs. players : joueurs sous contrat (player_id, team_name, starter, grade, position) ; rows : résultats de la semaine
@@ -221,8 +265,8 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     damp = 1.0 - 0.5 * np.clip((lead_v - LEAD_NEUTRAL) / 25.0, 0.0, 1.0)
     delta = delta - np.clip(0.5 * t_ser.map(trouble_rel).fillna(0.0), -0.5, 2.0) * damp        # troublemakers dans l'effectif
     delta = delta - KEY_INJURY_SHOCK * t_ser.map(key_hit).fillna(0.0) * damp
-    if building:
-        delta = delta + np.where(t_ser == save.get("team"), BUILDING_MORALE, 0.0)
+    scales = building_scales(save, week, frame, morale, old, staff, building)
+    delta = delta + t_ser.map(scales).fillna(0.0) * BUILDING_MORALE
     if boost:                                                                             # Saturday: press conference and team meeting
         delta = delta + np.where(t_ser == save.get("team"), float(boost.get("morale", 0.0)), 0.0)
     delta = delta * sens                                                                  # sensibilité du joueur
@@ -245,7 +289,7 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
         prev_pen = float(old["injury_pen"].get(t, 0.0)) if len(old) and t in old.index else 0.0
         inj_pen = prev_pen * 0.7 + 6.0 * key_hit.get(t, 0)
         trouble_pen = float(np.clip(3.0 * trouble_rel.get(t, 0.0), -3.0, 12.0)) * (1.0 - 0.4 * float(np.clip((lead[t] - LEAD_NEUTRAL) / 25.0, 0.0, 1.0)))
-        bld = BUILDING_CHEM if (building and t == save.get("team")) else 0.0
+        bld = BUILDING_CHEM * scales.get(t, 0.0)
         if boost and t == save.get("team"):
             bld += float(boost.get("chem", 0.0))
         chem = 0.35 * m_avg + 0.20 * res + 0.20 * coach + 0.25 * float(np.clip(50.0 + (lead[t] - LEAD_NEUTRAL) * 1.2, 10.0, 95.0)) - trouble_pen - min(15.0, inj_pen) + bld

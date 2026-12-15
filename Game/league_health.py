@@ -60,6 +60,7 @@ THRESHOLDS = {
     "starter_retention": (0.45, 0.78),
     # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent
     "rested_share": (0.01, 0.15),
+    "ai_building_per_team": (0.3, 6.0),      # team buildings organisés par les staffs IA : par équipe et par saison (jamais = pas de contrepoids au moral ; trop = vestiaires toujours en crise)
     "rested_win_pct": (0.20, 0.65),          # victoires des équipes la semaine où elles ménagent au moins 5 titulaires : elles perdent plus, mais ne s'effondrent pas
     "buyers_win_now_share": (0.30, 0.90),    # les équipes win now achètent des joueurs avec des picks (leur part des acheteurs ne doit être ni négligeable ni exclusive)
     "sellers_rebuild_share": (0.25, 0.90),   # ... et les équipes en reconstruction vendent leurs vétérans
@@ -336,6 +337,8 @@ def alerts(history):
                        ("corr_wins_qb", "Correlation QB rating / wins")):
         if key in history and history[key].notna().any():
             check(key, float(history[key].dropna().tail(5).mean()), label + " (mean of the last 5 seasons)")
+    if "ai_building_per_team" in history and history["ai_building_per_team"].notna().any():
+        check("ai_building_per_team", float(history["ai_building_per_team"].dropna().tail(5).mean()), "AI team buildings per team and season (mean of the last 5 seasons)")
     if "rested_share" in history and history["rested_share"].notna().any():
         check("rested_share", float(history["rested_share"].dropna().tail(5).mean()), "Starters rested in the last 3 weeks (share, mean of the last 5 seasons)")
     check("starter_retention", starter_retention(history), "Starter retention (same team, next season)")
@@ -683,6 +686,8 @@ def collect(year):
     if per_game is not None and "sacks" in per_game.columns and len(results):
         metrics["sacks_per_team_game"] = float(per_game["sacks"].sum() / (2 * len(results)))
     metrics["rested_win_pct"] = rested_win_pct(year, results)
+    bpath = f"Games/{year}/ai_building.csv"
+    metrics["ai_building_per_team"] = (len(pd.read_csv(bpath)) / 32.0) if os.path.exists(bpath) else 0.0
 
     metrics.update(strength_metrics(standings, rt))
     metrics.update(coach_metrics())
