@@ -42,7 +42,7 @@ def lift_potentials(output_df, att_cat, weights_by_pos, floor=POTENTIAL_FLOOR, t
     rank = grades.rank(pct=True)
     target = floor + (rank ** 1.2) * (top - floor)
     target = numpy.maximum(target, current + margin)
-    applicable = {a: (output_df[a] > 10).values for a, c in zip(att_cat.Attribute, att_cat.Category) if c not in SIZE_CATS and a in output_df.columns}
+    applicable = {a: (output_df[a] > 10).values for a, c in zip(att_cat.Attribute, att_cat.Category) if a not in SIZE_CATS and a in output_df.columns}
     for _ in range(3):
         delta = (target - compute_grades(output_df, weights_by_pos)).values
         if numpy.nanmax(numpy.abs(delta)) < 0.3:
@@ -73,7 +73,7 @@ def deflate_current(ratings, att_cat, weights_by_pos, pivot=DEFLATE_PIVOT, rate=
         if numpy.nanmax(delta) < 0.3:
             break
         for a, c in zip(att_cat.Attribute, att_cat.Category):
-            if c in SIZE_CATS or a not in out.columns:
+            if a in SIZE_CATS or a not in out.columns:
                 continue
             values = out[a].values.astype(float)
             out[a] = numpy.where(values > 10, numpy.clip(values - numpy.maximum(delta, 0), 11, 99), values).round()
@@ -87,7 +87,7 @@ def boost_physical(ratings, att_cat, boost=PHYSICAL_BOOST):
     """Relève les attributs physiques applicables (> 10) des prospects ; la note globale est recalculée par l'appelant."""
     out = ratings.copy()
     for a in att_cat[att_cat.Category == "physical"].Attribute:
-        if a in out.columns:
+        if a in out.columns and a not in SIZE_CATS:
             out[a] = numpy.where(out[a] > 10, numpy.clip(out[a] + boost, 11, 99), out[a])
     return out
 
@@ -99,7 +99,7 @@ def boost_class(ratings, att_cat, boost=CLASS_BOOST):
     """Relève tous les attributs techniques et mentaux applicables (> 10) des prospects."""
     out = ratings.copy()
     for a, c in zip(att_cat.Attribute, att_cat.Category):
-        if c in ("technical", "mental") and a in out.columns:
+        if c in ("technical", "mental") and a in out.columns and a not in SIZE_CATS:
             out[a] = numpy.where(out[a] > 10, numpy.clip(out[a] + boost, 11, 99), out[a])
     return out
 
@@ -127,7 +127,7 @@ def main():
             
             if row[att] > 10:
                 cat = att_cat[att_cat['Attribute'] == att].Category
-                if cat.values[0] not in ["durability","size"]:
+                if att not in SIZE_CATS:
                     if cat.values[0] == 'physical':
                         potential_value = row[att] + round(random.randint(0,int(phy_modifier/exp)) * g)
                     if cat.values[0] == 'mental':
