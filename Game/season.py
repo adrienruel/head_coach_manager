@@ -736,9 +736,11 @@ def extension_list(save):
                      "production": round(float(st["production"]), 1), "games": int(st["games"]),
                      "injured_weeks": int(st["injured_weeks"]), "refuses": bool(st["refuses_extension"])})
     from Game.offseason import suggested_guarantees
+    from Game import resign_negotiation as RN
     sug = suggested_guarantees(save, ratings, [r["player_id"] for r in rows], asks)
     for r in rows:
         r["guarantee"] = sug.get(r["player_id"])
+        r.update({k: v for k, v in RN.view(save, "ext:" + str(r["player_id"])).items() if k in ("irritation", "mood", "walked")})
     rows.sort(key=lambda r: (r["years"], -r["ask"]))
     return {"open": True, "week": int(save.get("week", 0)), "players": rows}
 
@@ -761,9 +763,20 @@ def extend_player(save, player_id, salary, years, guarantee=None):
     from Game import gm as gm_mod
     from Game.offseason import _offer_guarantee
     g, credit = _offer_guarantee(save, ratings, player_id, guarantee, years)
-    ok, why = PS.extension_decision(ask * gm_mod.user_negotiation_factor(save), salary * credit, bool(st["refuses_extension"]))
+    from Game import resign_negotiation as RN
+    key = "ext:" + str(player_id)                                  # la patience d'une prolongation en saison est distincte de celle de la re-signature
+    if RN.walked(save, key):
+        return {"accepted": False, "ask": ask, "walked": True, **RN.view(save, key),
+                "reason": "He has had enough of the negotiation: no more talks about an extension this season."}
+    target = ask * gm_mod.user_negotiation_factor(save)
+    ok, why = PS.extension_decision(target, salary * credit, bool(st["refuses_extension"]))
     if not ok:
-        return {"accepted": False, "ask": ask, "reason": f"Player {why}."}
+        from FootballEngine import knowledge
+        needed = target * (PS.PERSUASION_PREMIUM if st["refuses_extension"] else 0.98)
+        irritation, gained, quit_ = RN.refuse(save, key, 1.0 - salary * credit / needed, knowledge.loyalty(str(player_id)))
+        write_save(save)
+        tail = " He walks away from the table: no more talks this season." if quit_ else f" His patience drops (+{gained:.0f}): {RN.mood(irritation).lower()}."
+        return {"accepted": False, "ask": ask, "reason": f"Player {why}.{tail}", "walked": quit_, "gain": gained, **RN.view(save, key)}
     old = float(ct[ct["Player"] == player_id]["Offer"].sum())
     payroll = float(ct[ct["Team"] == ti]["Offer"].sum())
     if payroll - old + salary > team_cap(save, ti):

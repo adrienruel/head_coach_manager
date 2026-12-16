@@ -72,5 +72,44 @@ class InOffer(Base):
         self.assertEqual(RN.view(self.save, "B")["irritation"], 0)
 
 
+class InExtension(Base):
+    def setUp(self):
+        super().setUp()
+        from Game import season as SE
+        self.SE = SE
+        mk = pd.Series({"A": 8_000_000.0, "B": 10_000_000.0, "C": 2_000_000.0, "F": 8_000_000.0})
+        status = pd.DataFrame({"player_id": ["A", "B", "C"], "refuses_extension": [False, False, False]})
+        self.patches = [mock.patch.object(SE, "extensions_open", lambda s: True), mock.patch.object(SE, "market", lambda s, r: mk),
+                        mock.patch.object(SE, "team_cap", lambda s, t: 500e6), mock.patch.object(SE, "write_save", lambda s: None),
+                        mock.patch.object(SE, "write_status", lambda s: None), mock.patch.object(SE, "load_status", lambda: status),
+                        mock.patch.object(SE.PS, "ensure", lambda st, r, ids: status),
+                        mock.patch.object(OFF, "market", lambda s, r: mk), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s: 1.0),
+                        mock.patch("FootballEngine.knowledge.loyalty", lambda pid: 50.0)]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_lowball_extension_irritates_then_closes_the_talks(self):
+        first = self.SE.extend_player(self.save, "B", 5_000_000, 3, 0.27)
+        self.assertFalse(first["accepted"])
+        self.assertGreater(first["irritation"], 0)
+        last = first
+        for _ in range(4):
+            last = self.SE.extend_player(self.save, "B", 5_000_000, 3, 0.27)
+        self.assertTrue(last["walked"])
+        after = self.SE.extend_player(self.save, "B", 15_000_000, 3, 0.5)
+        self.assertFalse(after["accepted"])
+        self.assertIn("no more talks", after["reason"])
+
+    def test_extension_patience_is_separate_from_the_resign_gauge(self):
+        self.SE.extend_player(self.save, "B", 5_000_000, 3, 0.27)
+        self.assertEqual(RN.get(self.save, "B")["irritation"], 0.0)
+        self.assertGreater(RN.get(self.save, "ext:B")["irritation"], 0)
+
+    def test_fair_extension_signs(self):
+        r = self.SE.extend_player(self.save, "B", 10_500_000, 3, 0.4)
+        self.assertTrue(r["accepted"])
+
+
 if __name__ == "__main__":
     unittest.main()

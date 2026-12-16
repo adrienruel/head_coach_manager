@@ -187,12 +187,13 @@ async function loadExtensions(standalone){
       {h:"Health",k:"injured_weeks",num:1,f:r=>r.injured_weeks>0?`<span class="bad">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
       {h:"Contract",k:"years",num:1,f:r=>`${r.years} an${r.years>1?"s":""} · ${money(r.salary)}${r.refuses&&r.years<=1?" 🚪":""}`},
       {h:"Price",k:"ask",num:1,f:r=>`${money(r.ask)} ${trend(r)}`},
+      {h:"Patience",k:"irritation",num:1,f:r=>`<span title="Negotiation patience: every refused offer irritates him, lowballs a lot; loyal players tolerate more. At 100% he stops talking until next season." class="${r.walked?"bad":r.irritation>=50?"warn":"muted"}"><span style="display:inline-block;width:54px;height:7px;background:#1f2937;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;width:${Math.min(100,r.irritation||0)}%;background:${r.irritation>=75?"#ef4444":r.irritation>=50?"#f59e0b":"#22c55e"};border-radius:4px"></span></span> ${r.walked?"Walked":esc(r.mood||"Patient")}</span>`},
       {h:"Offer (M$ / yr)",f:r=>`<input id="xs_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="xy_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('xg_'+r.player_id,r.guarantee)} <button class="btn primary" onclick="extend('${r.player_id}')">Extend</button>`}],d.players,"ext")}</div>`;
 }
 async function extend(id){
   const salary=Math.round(parseFloat($("#xs_"+id).value)*1e6), years=parseInt($("#xy_"+id).value);
   try{const r=await api("/api/extend",{player_id:id,salary,years,...guarInput("xg_"+id)});
-    if(r.accepted){toast("Extension signed!");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast("Extension signed!");cache={};await refreshOverview()}else{toast(r.reason,true);cache={};await refreshOverview()}}catch(e){toast(e.message,true)}
 }
 async function startSeason(){if(!confirm("Start season?"))return;startJob("/api/season_start",{})}
 async function simWeeks(w){startJob("/api/season_sim",{weeks:w})}
