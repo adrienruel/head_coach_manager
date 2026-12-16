@@ -332,6 +332,7 @@ POST = {
     "/api/team_building": lambda s, b: week_days.set_team_building(s, b.get("on")),
     "/api/dev_focus_set": lambda s, b: dev_focus.set_focus(s, b["player_id"], b.get("focus")),
     "/api/st_practice": lambda s, b: training.set_st_share(s, b.get("share")),
+    "/api/sit_practice": lambda s, b: training.set_sit_share(s, b.get("share")),
     "/api/live_decide": lambda s, b: live_match.decide(s, b),
     "/api/live_close": lambda s, b: live_match.close(s),
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),

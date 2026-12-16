@@ -21,6 +21,7 @@ from collections import Counter, defaultdict
 import pandas as pd
 
 from FootballEngine import adapter, assignments, knowledge
+from FootballEngine import situations as SIT
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 from Game import chemistry, modes, training
 from Game.core import write_save
@@ -604,6 +605,11 @@ def _called(year, game_ids):
             calls[e["situation"]["offense"]][play] += 1
             for pid in (e.get("on_field") or {}).get("offense", []):
                 snaps[str(pid)][play] += 1
+            sit = _situation_of(e.get("situation") or {})
+            if sit is not None:                                     # football de situation : chaque joueur sur le terrain apprend la situation jouée
+                for side in ("offense", "defense"):
+                    for pid in (e.get("on_field") or {}).get(side, []):
+                        snaps[str(pid)][SIT.key(sit)] += 1
             dcall = e.get("defense_call") or {}
             if dcall.get("coverage"):
                 keys = knowledge.def_keys(dcall.get("front"), dcall.get("coverage"), dcall.get("blitz"))
@@ -613,6 +619,35 @@ def _called(year, game_ids):
                     for k in keys:
                         snaps[str(pid)][k] += 1
     return calls, snaps
+
+
+def _situation_of(sit):
+    try:
+        return SIT.classify(int(sit["down"]), int(sit["distance"]), int(sit["yard_line"]), int(sit["quarter"]), int(sit["clock"]))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+SIT_WEEK_RATE = 0.04                          # apprentissage hebdomadaire d'une situation (3e essai, zone rouge...) à la part d'entraînement par défaut
+
+
+def _train_situations(save, book):
+    """
+    Football de situation : chaque semaine, les joueurs de chaque équipe travaillent les quatre situations (clés `sit:*`), au rythme de la part
+    d'entraînement donnée au football de situation (0 % : rien ; 20 % : le double) et du coordinateur de leur côté (teaching).
+    """
+    share = {}
+    for pid, team in book._team.items():
+        if not team or pid not in book.players.index:
+            continue
+        if team not in share:
+            share[team] = (training.sit_share(save, team) / training.DEFAULT_SIT, _teaching(team), _teaching_def(team))
+        f, t_off, t_def = share[team]
+        if f <= 0:
+            continue
+        teach = t_off if pid in book._offense else t_def
+        for s in SIT.SITUATIONS:
+            book.learn(pid, SIT.key(s), SIT_WEEK_RATE * book.factor(pid) * teach * f)
 
 
 def week_update(save, week, game_ids=()):
@@ -628,6 +663,7 @@ def week_update(save, week, game_ids=()):
     _train_defense(save, dplayers, book, calls)
     _learn_snaps(book, snaps)
     _train_special_teams(save, book)
+    _train_situations(save, book)
     book.save()
 
 
@@ -689,7 +725,8 @@ def _learn_snaps(book, snaps):
         offense = pid in book._offense
         f = book.factor(pid) / (scheme_complexity(book._team.get(pid)) if offense else 1.0)
         for play, n in per_play.items():
-            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * f) ** n)
+            g = book.factor(pid) if play.startswith("sit:") else f            # une situation ne dépend pas de la complexité du playbook
+            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * g) ** n)
 
 
 def _train(save, players, book, base, calls):

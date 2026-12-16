@@ -94,8 +94,127 @@ def set_st_share(save, value):
 
 
 def time_factor(save, team=None) -> float:
-    """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales servies (1 à la part par défaut)."""
-    return (100.0 - st_share(save, team)) / (100.0 - DEFAULT_ST)
+    """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales et le football de situation servis (1 aux parts par défaut)."""
+    return (100.0 - st_share(save, team) - sit_share(save, team)) / (100.0 - DEFAULT_ST - DEFAULT_SIT)
+
+
+# ----------------------------------------------------------------------------- football de situation
+# Une part du temps (save["sit_practice"] : 0 / 10 / 20 %, 10 % par défaut et pour les IA) est prise sur le playbook et l'entraînement personnel,
+# comme les équipes spéciales. Elle fait monter la préparation de l'équipe à chaque situation (3e essai, courte distance / ligne de but,
+# zone rouge, 2 minutes), en attaque et en défense (Teams/situational_readiness.csv), vers une cible qui dépend de la part et du coordinateur du côté
+# (gameplanning) ; la vitesse dépend de son teaching. Les joueurs apprennent aussi la situation (clés « sit:* » du playbook,
+# Game/playbook_learning._train_situations) et en jouant (snaps). Effet en match : FootballEngine/situations.py.
+SIT_LEVELS = {"light": 0, "normal": 10, "intense": 20}
+DEFAULT_SIT = 10
+SIT_START = 70.0
+SIT_RATE = 0.22
+
+
+def sit_share(save, team=None) -> int:
+    """Part du temps d'entraînement donnée au football de situation (en %) ; les équipes IA gardent la part par défaut."""
+    if team is None or team == save.get("team"):
+        return int(save.get("sit_practice", DEFAULT_SIT))
+    return DEFAULT_SIT
+
+
+def set_sit_share(save, value):
+    value = SIT_LEVELS.get(value, value)
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("Situational football share unknown.")
+    if value not in SIT_LEVELS.values():
+        raise ValueError("Situational football share: 0, 10, or 20%.")
+    save["sit_practice"] = value
+    write_save(save)
+    return {"sit_practice": value}
+
+
+def sit_target(share_pct: float, gameplanning: float = 70.0) -> float:
+    """Préparation vers laquelle tend une équipe : 75 à 10 % de temps et un coordinateur moyen ; +/- 5 selon le gameplanning du coordinateur."""
+    return max(0.0, min(100.0, 50.0 + 2.5 * share_pct + 5.0 * (gameplanning - 70.0) / 30.0))
+
+
+def load_sit_readiness() -> dict:
+    from FootballEngine import roster
+    return roster.load_sit_readiness()
+
+
+def write_sit_readiness(values: dict):
+    from FootballEngine import roster
+    rows = [(t, side, round(v, 2)) for t, sides in sorted(values.items()) for side, v in sorted(sides.items())]
+    pd.DataFrame(rows, columns=["Team", "side", "readiness"]).to_csv(roster.SIT_READY_PATH, index=False)
+
+
+def _coordinators():
+    """{équipe: {offense: (gameplanning, teaching) de l'OC, defense: (gameplanning, teaching) du DC}}."""
+    from FootballEngine import roster
+    out = {}
+    for t, c in roster.coach_table().items():
+        oc, dc = c.get("OC") or roster.Coach(), c.get("DC") or roster.Coach()
+        out[t] = {"offense": (oc.gameplanning, oc.teaching), "defense": (dc.gameplanning, dc.teaching)}
+    return out
+
+
+def sit_week(save, teams=None, coordinators=None):
+    """Après chaque semaine : la préparation de chaque équipe (attaque et défense) se rapproche de sa cible, d'autant plus vite que le coordinateur enseigne bien."""
+    teams = list(teams) if teams is not None else list(_teams())
+    coordinators = coordinators if coordinators is not None else _coordinators()
+    cur = load_sit_readiness()
+    out = {}
+    for t in teams:
+        out[t] = {}
+        for side in ("offense", "defense"):
+            gp, teach = (coordinators.get(t) or {}).get(side, (70.0, 70.0))
+            r = (cur.get(t) or {}).get(side, SIT_START)
+            rate = SIT_RATE * max(0.6, min(1.4, 1.0 + (teach - 70.0) / 50.0))
+            out[t][side] = r + rate * (sit_target(sit_share(save, t), gp) - r)
+    write_sit_readiness({**cur, **out})
+    if save.get("team") in out:
+        prev = save.get("sit_report") or {}
+        start = prev.get("start") if prev.get("year") == save.get("year") else {s: round((cur.get(save["team"]) or {}).get(s, SIT_START), 1) for s in ("offense", "defense")}
+        save["sit_report"] = {"year": save.get("year"), "readiness": {s: round(v, 1) for s, v in out[save["team"]].items()}, "start": start}
+    return out
+
+
+def sit_offseason():
+    """Intersaison : la préparation retombe vers la valeur de départ (nouveaux joueurs, coordinateurs qui changent)."""
+    cur = load_sit_readiness()
+    if cur:
+        write_sit_readiness({t: {s: SIT_START + 0.3 * (v - SIT_START) for s, v in sides.items()} for t, sides in cur.items()})
+
+
+def sit_view(save):
+    """Écran de la semaine : part du temps, préparation de votre attaque et de votre défense, rang dans la ligue, maîtrise de vos joueurs par situation."""
+    from FootballEngine import situations as SIT
+    me = save.get("team")
+    cur = load_sit_readiness()
+    mine = cur.get(me) or {}
+    out = {"share": sit_share(save), "options": SIT_LEVELS, "reference": SIT.READY_REF, "sides": {}}
+    for side in ("offense", "defense"):
+        league = sorted((v.get(side, SIT_START) for v in cur.values()), reverse=True)
+        r = mine.get(side, SIT_START)
+        out["sides"][side] = {"readiness": round(r, 1), "rank": 1 + sum(v > r for v in league) if league else None, "teams": len(league),
+                              "points": round(SIT.READY_SLOPE * (r - SIT.READY_REF) / 10.0, 2)}
+    out["mastery"] = _sit_mastery(me)
+    out["labels"] = SIT.LABELS
+    rep = save.get("sit_report") or {}
+    out["report"] = rep if rep.get("year") == save.get("year") else None
+    return out
+
+
+def _sit_mastery(team):
+    """Maîtrise moyenne de vos titulaires (attaque / défense) pour chaque situation (référence de la ligue : situations.MASTERY_REF)."""
+    from FootballEngine import roster, knowledge
+    from FootballEngine import situations as SIT
+    try:
+        sheet = roster.load_team(team)
+    except KeyError:
+        return {}
+    starters = {"offense": [p for pos, n in (("QB", 1), ("RB", 1), ("WR", 3), ("TE", 1), ("OL", 5)) for p in sheet.at(pos, n)],
+                "defense": [p for pos, n in (("DL", 4), ("LB", 3), ("CB", 3), ("S", 2)) for p in sheet.at(pos, n)]}
+    return {side: {s: round(sum(knowledge.own_mastery(p, SIT.key(s)) for p in ps) / max(1, len(ps)), 1) for s in SIT.SITUATIONS}
+            for side, ps in starters.items()}
 
 
 def st_target(st_pct: float, teaching: float = 70.0) -> float:

@@ -67,6 +67,7 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     playbook_learning.offseason_decay()                 # le playbook non entretenu s'oublie un peu
     from Game import training
     training.st_offseason()                             # préparation des équipes spéciales : retour vers la valeur de départ
+    training.sit_offseason()                            # préparation au football de situation : idem
     from Game import career_stats
     career_stats.archive()                              # historique compact des statistiques (repris dans les presets)
     from FootballEngine import adapter

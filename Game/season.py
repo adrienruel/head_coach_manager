@@ -403,6 +403,7 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
     from Game import training
     training.week_development(save, week)                             # entraînement personnel (l'autre part du temps d'entraînement)
     training.st_week(save)                                            # équipes spéciales : préparation de chaque équipe
+    training.sit_week(save)                                           # football de situation : préparation de chaque équipe (attaque et défense)
 
 
 def _ai_replace_cuts(save, events, rng):
