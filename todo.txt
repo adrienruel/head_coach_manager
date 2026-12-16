@@ -12,17 +12,19 @@ EN COURS
 
 À FAIRE (par priorité)
 ----------------------
-1. Équilibrage restant :
+1. Meilleures statistiques et module Hall of Fame :
+   - statistiques : leader à la réception ~1 490 yds (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier ; plus de stats avancées par joueur / équipe / saison ;
+   - Hall of Fame : critères d'entrée, cérémonie, fiche des membres, lien avec les records conservés (Game/reports/stat_records.csv) ; l'existant est à reprendre et étoffer.
+2. Amélioration des storylines IA (Game/news.py, news_series.py) : qualité des articles, séries manquantes (vestiaire, course aux playoffs, mi-saison), benchmark Ollama.
+3. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
+4. Équilibrage restant :
    - wins_std qui monte de ~3,5 (saisons 1-2) à ~4,3 : facteur caché qui s'accumule (maîtrise du playbook, chimie, coachs) ; les 7 variantes de mesure sont à refaire (résultats perdus) ;
    - corrélation QB / victoires : la brute est ~0 (les équipes qui paient un QB ont un effectif moins bon, -0,3) ; la corrélation partielle est de ~0,17 (NFL : plus forte) : le QB compte moins que prévu par ses poids du moteur (~0,6 victoire par écart-type mesuré contre ~1,1 attendu) ; à creuser (QB titulaire réel, remplaçants, blessures) ; importance du QB mesurée ~2,6 mais ENGINE_IMPORTANCE (Game/economy.py) dit 1,93 : mettre à jour si on veut que le salaire suive ;
    - déclin des RB avec l'âge : pas touché, à valider avec l'utilisateur ;
    - health check : nouvelles métriques (achats win now, ventes rebuild, âge des titulaires RB / QB, corrélation QB / victoires) à caler sur leur première mesure : seuils estimés, pas encore vus en conditions réelles ; échantillon 2D couvert par Tests/test_engine_2d_balance ;
    - 2D : course un peu basse (104 yds, 4,28 par course contre 117 et 4,56 en abstrait) ; le health check ne joue que l'abstrait : ajouter un échantillon 2D à surveiller.
-2. Interface à tester à la main (aucun JS vérifié dans un navigateur) : mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct côté défense, licenciement),
+5. Interface à tester à la main (aucun JS vérifié dans un navigateur) : mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct côté défense, licenciement),
    licenciement des coachs, lettres des rookies, blessures dans l'écran d'échange, fiche UDFA, conseils ST, « Sim to », camps, colonne Loyalty, double team du coaches meeting.
-3. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
-4. Storylines IA (Game/news.py, news_series.py) : qualité des articles, séries manquantes (vestiaire, course aux playoffs, mi-saison), benchmark Ollama.
-5. Statistiques : leader à la course ~1 630 yds en moyenne (OK), leader à la réception ~1 490 (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier.
 
 DETTE / QUALITÉ
 ---------------
@@ -37,7 +39,6 @@ DETTE / QUALITÉ
 
 PLUS TARD
 ---------
-- Hall of Fame : à reprendre / étoffer (critères d'entrée, cérémonie, fiche des membres, lien avec les records conservés dans Game/reports/stat_records.csv).
 - Deepen Match Engine (todo_matchengine.txt) ; samedi (revue, conférence de presse, réunion) ; éditeur de jeux / playbook ; version « light » ; ligue personnalisée.
 
 COMMANDES
@@ -56,3 +57,8 @@ FAIT (résumé)
 - Équilibrage : poids des postes dans les moteurs (WR / CB / DL / QB relevés, RB baissé), salaires liés à l'importance et à la durabilité, RB plus fragiles ; effet des coachs compressé ;
   rotation des coachs (tenures mesurées) ; échanges IA validés (mix, volume) ; entraînement ST des équipes IA selon l'effectif ; re-signature décidée aussi par le joueur (loyauté, attentes, moral, production) ; picks : bug de transmission des propriétaires corrigé, garde-fous assouplis.
 - Playbook, draft et scouting, actualités par IA locale, outillage (health check, tests, cache CSV).
+- Carrière / rôles : création du personnage pour tous les modes (réserve de points GM / coach), points de progression financés par le salaire (Game/career_points.py, pas encore d'écran de dépense),
+  marché de l'emploi (contrat durée / salaire, démission, chômage), GM adjoint, tableau de délégation (Game/delegation.py).
+- Propriétaires IA : patience du head coach et du GM de chaque équipe (Game/ai_owner.py), malus d'attente de playoffs ; durées de mandat à relire au health check en cours.
+- Contrats garantis : un % par contrat (Game/guarantees.py), négociation salaire / garantie / durée, philosophie du GM, risque de blessure, qualité du contrat dans les échanges ; à caler au health check
+  (masse salariale morte, durée des contrats, volume d'échanges) ; garanties année par année à faire plus tard.
