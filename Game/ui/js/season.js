@@ -66,9 +66,11 @@ async function loadAllPro(year){
   try{const d=await api("/api/all_pro"+(year?"?year="+year:""));
     if(!d.years.length){el.innerHTML="";return}
     const block=(rows)=>rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${g.players.map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ")}</td></tr>`).join("");
+    const who=(g,c)=>g.players.filter(p=>p.conference===c).map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ");
+    const bowl=(rows)=>`<tr><th></th><th>AFC</th><th>NFC</th></tr>`+rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${who(g,"AFC")}</td><td>${who(g,"NFC")}</td></tr>`).join("");
     el.innerHTML=`<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
       <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores">${block(d.all_pro)}</table>
-      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted" style="font-size:12px;font-weight:400">(best players at each position by end-of-season rating)</span></h3><table class="scores">${block(d.pro_bowl)}</table>`}catch(e){}
+      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted" style="font-size:12px;font-weight:400">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3><table class="scores">${bowl(d.pro_bowl)}</table>`}catch(e){}
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";

@@ -28,6 +28,10 @@ class HOF(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "Players"))
         os.chdir(self.tmp)
         self.addCleanup(lambda: (os.chdir(self.old), shutil.rmtree(self.tmp, ignore_errors=True)))
+        from unittest import mock
+        patcher = mock.patch.object(H, "conferences", lambda: {"T": "AFC", "A": "AFC", "B": "NFC", "C": "AFC", "D": "NFC", "Champs": "AFC"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def history(self, rows):
         pd.DataFrame(rows, columns=["player_id", "year", "team", "position", "grade", "rank", "starter"]).to_csv(H.GRADES, index=False)
@@ -114,19 +118,25 @@ class HOF(unittest.TestCase):
         self.assertIsNone(H.induction_year("P0"))
 
     def test_all_pro_and_pro_bowl_teams(self):
-        qbs = [["Q1", 2030, "A", "QB", 90.0, 1, True], ["Q2", 2030, "B", "QB", 85.0, 2, True], ["Q3", 2030, "C", "QB", 80.0, 3, True], ["Q4", 2030, "D", "QB", 75.0, 4, True]]
-        wrs = [[f"W{i}", 2030, "T", "WR", 90.0 - i, i, True] for i in range(1, 6)]
+        """All-Pro : 1re équipe de la ligue ; Pro Bowl : classement par conférence (3 QB, 4 WR, 8 OL...), pas 3,5 fois les places de la ligue."""
+        qbs = [["Q1", 2030, "A", "QB", 90.0, 1, True], ["Q2", 2030, "B", "QB", 85.0, 2, True], ["Q3", 2030, "C", "QB", 80.0, 3, True], ["Q4", 2030, "D", "QB", 75.0, 4, True],
+               ["Q5", 2030, "A", "QB", 70.0, 5, True], ["Q6", 2030, "C", "QB", 65.0, 6, True], ["Q7", 2030, "A", "QB", 60.0, 7, True]]
+        wrs = [[f"W{i}", 2030, "A" if i % 2 else "B", "WR", 90.0 - i, i, True] for i in range(1, 11)]
         self.history(qbs + wrs + [["Q1", 2031, "A", "QB", 91.0, 1, True]])
-        pd.DataFrame({"player_id": ["Q1", "Q2", "Q3", "Q4"] + [f"W{i}" for i in range(1, 6)], "name": [f"n{i}" for i in range(9)]}).to_csv("Players/all_players_ratings.csv", index=False)
+        ids = [r[0] for r in qbs + wrs]
+        pd.DataFrame({"player_id": ids, "name": [f"n{p}" for p in ids]}).to_csv("Players/all_players_ratings.csv", index=False)
         t = H.teams_of_year(2030)
         ap = {g["position"]: [p["player_id"] for p in g["players"]] for g in t["all_pro"]}
         pb = {g["position"]: [p["player_id"] for p in g["players"]] for g in t["pro_bowl"]}
         self.assertEqual(ap["QB"], ["Q1"])
         self.assertEqual(ap["WR"], ["W1", "W2"])
-        self.assertEqual(pb["QB"], ["Q1", "Q2", "Q3"])                              # 1 place All-Pro x 3,5 -> 3 au Pro Bowl
-        self.assertEqual(len(pb["WR"]), 5)                                          # 2 places All-Pro x 3,5 = 7 : tous les receveurs
+        self.assertEqual(sorted(pb["QB"]), ["Q1", "Q2", "Q3", "Q4", "Q5"])                   # 3 par conférence : AFC (Q1, Q3, Q5 ; Q6 et Q7 restent dehors) et NFC (Q2, Q4)
+        self.assertNotIn("Q6", pb["QB"])
+        afc = [p for g in t["pro_bowl"] if g["position"] == "WR" for p in g["players"] if p["conference"] == "AFC"]
+        self.assertEqual(len(afc), 4)                                                        # 4 receveurs par conférence
+        self.assertEqual(len(pb["WR"]), 8)
         self.assertEqual(H.honor_years("Q1"), ([2030, 2031], []))
-        self.assertEqual(H.honor_years("Q2"), ([], [2030]))
+        self.assertEqual(H.honor_years("Q2")[1], [2030])
         self.assertEqual(H.season_teams(2030)["years"], [2030, 2031])
         self.assertEqual(H.season_teams()["year"], 2031)
 

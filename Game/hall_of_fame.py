@@ -23,7 +23,9 @@ HONORS, CHAMPIONS, GRADES = "Players/season_honors.csv", "Players/champions.csv"
 MEMBERS, BALLOT = "Players/hall_of_fame.csv", "Players/hof_ballot.csv"
 
 ALLPRO_SLOTS = {"QB": 1, "RB": 1, "WR": 2, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "CB": 2, "S": 2, "K": 1, "P": 1, "LS": 1}      # 1re équipe de la saison
-PROBOWL_FACTOR = 2.5                                         # le Pro Bowl : 2,5 x plus de places que l'All-Pro
+# Pro Bowl : places PAR CONFÉRENCE (AFC et NFC ont chacune leur équipe), d'après les effectifs réels du Pro Bowl
+PRO_BOWL_SLOTS = {"QB": 3, "RB": 2, "WR": 4, "TE": 2, "OL": 8, "DL": 6, "LB": 5, "CB": 3, "S": 3, "K": 1, "P": 1, "LS": 1}
+PRO_BOWL_KEEP = 3                                           # on garde les joueurs jusqu'à ce rang (en multiple des places d'une conférence) pour pouvoir les classer par conférence
 POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0}
 PRODUCTION_MAX = 30.0
 # lignes (OL, DL) : jugées surtout sur les All-Pro / Pro Bowl et le niveau (note moyenne de leurs saisons de titulaire), peu sur les statistiques de comptage
@@ -65,7 +67,7 @@ def record_season(year, players, awards=None, champion=None, runner_up=None):
     if players is not None and len(players):
         p = players.copy()
         p["rank"] = p.groupby("position")["grade"].rank(ascending=False, method="first").astype(int)
-        keep = p[p["starter"] | (p["rank"] <= p["position"].map(ALLPRO_SLOTS).fillna(1) * (1 + PROBOWL_FACTOR))]
+        keep = p[p["starter"] | (p["rank"] <= p["position"].map(PRO_BOWL_SLOTS).fillna(1) * PRO_BOWL_KEEP * 2)]
         rows = [[r.player_id, year, r.team_name, r.position, round(float(r.grade), 1), int(r.rank), bool(r.starter)] for r in keep.itertuples()]
         _append(GRADES, ["player_id", "year", "team", "position", "grade", "rank", "starter"], rows, key_year=year)
 
@@ -85,6 +87,24 @@ def record_from_save(save, awards):
 
 
 # --- score d'un joueur
+def conferences():
+    """{équipe: conférence}."""
+    from Game.core import teams_info
+    t = teams_info()
+    return dict(zip(t["Team"], t["Conference"]))
+
+
+def pro_bowl_mask(g):
+    """Série booléenne : le joueur de cette ligne de l'historique est au Pro Bowl (classement PAR CONFÉRENCE et par poste, de la même saison)."""
+    if g.empty:
+        return pd.Series([], dtype=bool, index=g.index)
+    conf = g["team"].map(conferences())
+    order = g.assign(_conf=conf).sort_values("rank", kind="stable")
+    order["_cr"] = order.groupby(["year", "_conf", "position"]).cumcount() + 1
+    slots = order["position"].map(PRO_BOWL_SLOTS).fillna(1)
+    return ((order["_cr"] <= slots) & (order["rank"] <= slots * 4)).reindex(g.index).fillna(False)            # jamais plus bas que 4 x les places d'une conférence au classement de la ligue
+
+
 def _history():
     return _read(GRADES, ["player_id", "year", "team", "position", "grade", "rank", "starter"])
 
@@ -97,13 +117,14 @@ def score_players(career, grades=None, honors=None, champions=None):
     out = []
     ring_keys = set(zip(champions["year"], champions["champion"]))
     g = grades.groupby("player_id") if len(grades) else None
+    pb_mask = pro_bowl_mask(grades)
     h = honors.groupby("player_id") if len(honors) else None
     for r in career.itertuples():
         pos = r.position
         slots = ALLPRO_SLOTS.get(pos, 1)
         gr = g.get_group(r.player_id) if g is not None and r.player_id in g.groups else grades.iloc[0:0]
         allpro = int((gr["rank"] <= slots).sum())
-        probowl = int(((gr["rank"] > slots) & (gr["rank"] <= slots * (1 + PROBOWL_FACTOR))).sum())
+        probowl = int((pb_mask.reindex(gr.index, fill_value=False) & (gr["rank"] > slots)).sum()) if len(gr) else 0
         starter = int(gr["starter"].astype(bool).sum())
         rings = int(sum(1 for t in gr[gr["starter"].astype(bool)].itertuples() if (t.year, t.team) in ring_keys))
         titles = {}
@@ -251,13 +272,16 @@ def teams_of_year(year):
     if g.empty:
         return None
     names = _names(g["player_id"])
+    pb_mask = pro_bowl_mask(g)
+    conf = conferences()
     out = {"year": int(year), "all_pro": [], "pro_bowl": []}
     for pos in POSITION_ORDER:
         slots = ALLPRO_SLOTS[pos]
         d = g[g["position"] == pos].sort_values("rank")
-        row = lambda r, tag: {"player_id": r.player_id, "name": names.get(r.player_id, r.player_id), "team": r.team, "grade": float(r.grade), "rank": int(r.rank)}      # noqa: E731
+        row = lambda r, tag: {"player_id": r.player_id, "name": names.get(r.player_id, r.player_id), "team": r.team, "grade": float(r.grade), "rank": int(r.rank),      # noqa: E731
+                              "conference": conf.get(r.team)}
         first = d[d["rank"] <= slots]
-        bowl = d[d["rank"] <= int(slots * (1 + PROBOWL_FACTOR))]
+        bowl = d[pb_mask.reindex(d.index, fill_value=False)]
         if len(first):
             out["all_pro"].append({"position": pos, "players": [row(r, "ap") for r in first.itertuples()]})
         if len(bowl):
@@ -273,7 +297,9 @@ def honor_years(player_id):
         return [], []
     slots = g["position"].map(ALLPRO_SLOTS).fillna(1)
     allpro = g[g["rank"] <= slots]
-    bowl = g[(g["rank"] > slots) & (g["rank"] <= (slots * (1 + PROBOWL_FACTOR)).astype(int))]
+    allh = _history()
+    pb = pro_bowl_mask(allh[allh["year"].isin(set(g["year"]))])                    # le classement par conférence se fait sur toute la ligue de la saison
+    bowl = g[pb.reindex(g.index, fill_value=False) & (g["rank"] > slots)]
     return sorted(int(y) for y in allpro["year"]), sorted(int(y) for y in bowl["year"])
 
 
