@@ -123,7 +123,6 @@ def assign_weeks(games, teams, rng, attempts=400):
         bye = {t: BYE_WEEKS[i // 4] for i, t in enumerate(order)}          # 4 équipes au repos par semaine de 5 à 12
         remaining = list(range(len(games)))
         week_of = {}
-        division = {r.Team: r.Division for r in teams.itertuples()}
         last = {}
         ok = True
         for idx in _final_week(games, teams, rng):                         # dernière semaine : un match de division par équipe
@@ -137,7 +136,7 @@ def assign_weeks(games, teams, rng, attempts=400):
                 g.add_nodes_from(active)
                 for idx in remaining:
                     h, a, kind = games[idx]
-                    if h in active and a in active and last.get((h, a)) != week - 1 and last.get((a, h)) != week - 1:
+                    if h in active and a in active and last.get((h, a)) not in (week - 1, week + 1) and last.get((a, h)) not in (week - 1, week + 1):     # week + 1 : la dernière semaine est fixée d'avance
                         w = rng.random()
                         if g.has_edge(h, a):
                             if w > g[h][a]["weight"]:
