@@ -39,15 +39,15 @@ function progHtml(){
       {h:"Potential",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],rows,"prog")}</div>`;
 }
 async function useOption(id,price){
-  if(!confirm(`Raise the 5th year option: 1 year to ${money(price)} ?`))return;
+  if(!confirm(`Raise the 5th year option: 1 year to ${money(price)}?`))return;
   try{const r=await api("/api/resign_option",{player_id:id});if(r.accepted){toast("Option lifted");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function restructure(id,name){
-  if(!confirm(`Restructure the contract of ${name} ? Same total amount, spread over an extra year: lower annual salary now. Once per season.`))return;
+  if(!confirm(`Restructure the contract of ${name}? Same total amount, spread over an extra year: lower annual salary now. Once per season.`))return;
   try{const r=await api("/api/restructure",{player_id:id});toast(`Contract restructured: ${money(r.salary)} sur ${r.years} years (economy ${money(r.saved)})`);cache={};await refreshOverview()}catch(e){toast(e.message,true)}
 }
 async function tagPlayer(id,name,price){
-  if(!confirm(`Place the franchise tag on ${name} ? 1 year to ${money(price)}. One tag per offseason.`))return;
+  if(!confirm(`Place the franchise tag on ${name}? 1 year to ${money(price)}. One tag per offseason.`))return;
   try{const r=await api("/api/resign_tag",{player_id:id});if(r.accepted){toast("Franchise tag placed");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function offerResign(id){
@@ -239,7 +239,7 @@ async function shopPick(){try{const r=await api("/api/draft_shop",{});toast(r.of
 async function acceptShop(i){if(!confirm("Trade your pick for this package?"))return;try{await api("/api/draft_shop_accept",{index:i});toast("Trade done");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
 async function answerOffer(ok){try{await api("/api/draft_offer",{accept:ok});toast(ok?"Trade accepted":"Offer Declined");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
 async function answerProposal(ok){try{await api("/api/draft_proposal",{accept:ok});toast(ok?"Trade accepted: the pick is yours":"Offer rejected");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
-async function draftPick(id,name){if(!confirm(`Select ${name} ?`))return;try{await api("/api/draft_pick",{player_id:id});toast(name+" selected");await refreshOverview();}catch(e){toast(e.message,true)}}
+async function draftPick(id,name){if(!confirm(`Select ${name}?`))return;try{await api("/api/draft_pick",{player_id:id});toast(name+" selected");await refreshOverview();}catch(e){toast(e.message,true)}}
 async function draftAuto(){try{await api("/api/draft_auto",{});await refreshOverview()}catch(e){toast(e.message,true)}}
 async function simRest(){if(!confirm("Simulate the rest of the draft (staff will choose for you, offers are declined)?"))return;try{draftRunning=false;stopDraftTimer();await api("/api/draft_sim_rest",{});await refreshOverview()}catch(e){toast(e.message,true)}}
 async function finishDraft(){startJob("/api/draft_finish",{})}

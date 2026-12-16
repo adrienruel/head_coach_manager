@@ -290,16 +290,16 @@ def _team_colors(name):
 
 def _last_records():
     """Bilan de la dernière saison jouée par équipe (écran de choix d'équipe) ; {} si absent."""
-    path = f"Games/{last_played_season()}/season_standings.csv"
     try:
-        st = pd.read_csv(path)
+        season = last_played_season()
+        st = pd.read_csv(f"Games/{season}/season_standings.csv")
     except (OSError, ValueError):
         return {}
     out = {}
     for r in st.itertuples():
         rec = f"{int(r.Wins)}-{int(r.Losses)}" + (f"-{int(r.Ties)}" if int(getattr(r, "Ties", 0) or 0) else "")
         out[str(r.Team)] = rec
-    return {"season": last_played_season(), "records": out}
+    return {"season": season, "records": out}
 
 
 def overview(save):

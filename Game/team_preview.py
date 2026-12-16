@@ -27,7 +27,8 @@ def view(preset, team):
     pay = {}
     if salary is not None:
         pay = dict(zip(salary["Player"], salary["Offer"]))
-    players = [{"name": r["name"], "position": r["position"], "age": int(r["age"]), "grade": round(float(r["grade"]), 1), "salary": float(pay.get(r["player"], 0.0))}
+    players = [{"name": r["name"], "position": r["position"], "age": int(r["age"]), "grade": round(float(r["grade"]), 1), "salary": float(pay.get(r["player"], 0.0)),
+                "expiring": int(r.get("contract", 2) or 0) <= 1}
                for _, r in mine.sort_values("grade", ascending=False).iterrows()]
     players.sort(key=lambda p: (POS_ORDER.index(p["position"]) if p["position"] in POS_ORDER else 99, -p["grade"]))
     staff = []
@@ -45,4 +46,9 @@ def view(preset, team):
     if cap is not None:
         own = cap[cap["Owner"] == team].sort_values(["Year", "Round", "Pick"])
         picks = [{"year": int(r["Year"]), "round": int(r["Round"]), "from": r["Team"], "value": round(float(r["Value"]))} for _, r in own.iterrows()]
-    return {"team": team, "players": players, "staff": staff, "picks": picks, "payroll": sum(p["salary"] for p in players)}
+    save = presets._read_json(presets._path(preset, "save.json")) if preset and presets.exists(preset) else None
+    cap_value = float((save or {}).get("cap") or 0) or None
+    payroll = sum(p["salary"] for p in players)
+    # même logique que l'en-tête pendant les re-signatures : les contrats qui expirent ne comptent pas encore
+    committed = sum(p["salary"] for p in players if not p["expiring"])
+    return {"team": team, "players": players, "staff": staff, "picks": picks, "payroll": payroll, "committed": committed, "cap": cap_value}

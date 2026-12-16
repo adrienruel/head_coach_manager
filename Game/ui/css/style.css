@@ -343,3 +343,5 @@ body.live #offerAlert{display:none!important}
 .lastplay{margin:8px 0 4px;padding:6px 10px;border-left:3px solid var(--accent2);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:4px}
 .lastplay .muted{font-size:11px}
 .callside .lastplay{margin-top:4px}
+.grid2 td:first-child,.grid2 td:has(> a.pl){white-space:normal}
+.grid2>div:not(.card):has(> table){overflow-x:auto}

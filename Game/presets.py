@@ -92,7 +92,7 @@ def _path(name, *parts):
     """Chemin d'un fichier d'un preset. Le nom vient de l'API : seuls lettres, chiffres, « _ » et « - » sont acceptés
     (sinon « ../.. » ou un chemin absolu permettraient de lire ou de supprimer n'importe quel dossier)."""
     if not isinstance(name, str) or not _NAME_RE.match(name):
-        raise ValueError(f"Nom de preset invalide : {name!r}")
+        raise ValueError(f"Invalid preset name: {name!r}")
     return os.path.join(PRESET_DIR, name, *parts)
 
 

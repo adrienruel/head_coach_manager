@@ -52,7 +52,7 @@ async function cutAdviceCard(canCut){
       {h:"Why",f:r=>`<span class="muted" style="font-size:12px">${r.reasons.map(esc).join(" · ")}</span>`},
       {h:"",f:r=>canCut?`<button class="btn" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Cut</button>`:""}],a.suggestions,"cutadvice")}</div>`;
 }
-async function cut(id,name,dead){if(!confirm(dead?`Cut ${name} ? You will have ${money(dead)} of dead payroll (25% of salary per remaining contract year, 3 years max).`:`Cut ${name} ? No dead payroll (small contract).`))return;const r=await act("/api/release",{player_id:id},null);toast(name+" cut"+(r.claimed_by?` — claimed off waivers by the ${r.claimed_by}`:""));cache={};await refreshOverview();render2()}
+async function cut(id,name,dead){if(!confirm(dead?`Cut ${name}? You will have ${money(dead)} of dead payroll (25% of salary per remaining contract year, 3 years max).`:`Cut ${name} ? No dead payroll (small contract).`))return;const r=await act("/api/release",{player_id:id},null);toast(name+" cut"+(r.claimed_by?` — claimed off waivers by the ${r.claimed_by}`:""));cache={};await refreshOverview();render2()}
 async function setFlag(id,flag){
   const rows=cache.roster||[], me=rows.find(r=>r.player_id===id);
   if(me&&flag){                                           // un titulaire à l'équipe d'entraînement ou sur l'IR ne joue plus: on demande confirmation

@@ -95,7 +95,7 @@ function ownerCard(s){
     ${o.summary.seasons?`<p class="muted">Career: ${o.summary.seasons} season(s) · ${o.summary.titles} title(s) · ${o.summary.wins}-${o.summary.losses}${o.summary.best?` · best season: ${o.summary.best.wins} wins (${o.summary.best.year}, ${esc(o.summary.best.team)}, ${esc(o.summary.best.stage)})`:""}</p>
       <table class="scores">${h.slice().reverse().map(x=>`<tr><td>${x.year}</td><td>${esc(x.team)}</td><td class="num">${x.wins}-${x.losses}</td><td class="muted">objectif ${num(x.expected,1)}</td><td>${esc(x.stage)}</td><td class="muted">${x.patience_before}→${x.patience}</td></tr>`).join("")}</table>`:""}</div>`;
 }
-async function newJob(team){if(!confirm(`Join the ${team} ?`))return;try{await api("/api/new_job",{team});cache={};await refresh()}catch(e){toast(e.message,true)}}
+async function newJob(team){if(!confirm(`Join the ${team}?`))return;try{await api("/api/new_job",{team});cache={};await refresh()}catch(e){toast(e.message,true)}}
 function awardsCard(s){
   if(!s.awards||!Object.keys(s.awards).length)return "";
   return `<div class="card"><h2>Season trophies</h2><table class="scores">${Object.entries(s.awards).filter(([k,v])=>v).map(([title,p])=>`<tr><td><b>${esc(title)}</b></td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> ${posTag(p.position)}</td><td class="muted">${esc(p.team)}</td></tr>`).join("")}</table></div>`;

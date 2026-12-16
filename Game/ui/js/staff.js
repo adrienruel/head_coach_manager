@@ -112,7 +112,7 @@ async function loadCandidates(){
     <table class="scores">${rows}</table></div>`;
 }
 async function fireStaff(role,name){
-  if(!confirm(`Fire ${name} ?`))return;
+  if(!confirm(`Fire ${name}?`))return;
   try{await api("/api/staff_fire",{role});toast("Coach fired");cache={};ST.role=role;SUBS.staff='hire';vStaff()}catch(e){toast(e.message,true)}
 }
 async function hireStaff(id){

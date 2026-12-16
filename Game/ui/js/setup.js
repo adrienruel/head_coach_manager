@@ -78,7 +78,7 @@ async function renderPreview(){
     const years=[...new Set(d.picks.map(p=>p.year))];
     body=years.map(y=>`<h3>Draft ${y}</h3><div class="row" style="gap:6px;flex-wrap:wrap">${d.picks.filter(p=>p.year===y).map(p=>`<span class="chip ${p.from!==d.team?"good":""}" title="Value ${p.value}">T${p.round}${p.from!==d.team?" (via "+esc(p.from)+")":""}</span>`).join("")}</div>`).join("")||`<p class="muted">No pick.</p>`;
   }
-  el.innerHTML=`<div class="card" style="border-color:var(--accent)"><div class="row"><h2 style="margin:0">${esc(d.team)}</h2><span class="muted">${d.players.length} players · payroll ${money(d.payroll)} · ${d.picks.length} picks</span>
+  el.innerHTML=`<div class="card" style="border-color:var(--accent)"><div class="row"><h2 style="margin:0">${esc(d.team)}</h2><span class="muted" title="Payroll of all current contracts; contracts that expire this offseason are excluded from the committed amount until you re-sign them">${d.players.length} players · payroll ${money(d.payroll)}${d.committed!=null&&d.committed<d.payroll?` (${money(d.committed)} after expiring deals)`:""}${d.cap?` · cap ${money(d.cap)}`:""} · ${d.picks.length} picks</span>
     <button class="btn primary" style="margin-left:auto" onclick="${HOME.mode==="scenario"?`startScenario('${HOME.scenario}','${esc(d.team)}')`:`newGame('${esc(d.team)}')`}">Start with the ${esc(d.team)} →</button></div>
     <div class="subnav" style="margin-top:10px">${tab("players","👥 Roster")}${tab("staff","🧢 Staff")}${tab("picks","🎟️ Picks")}</div>${body}</div>`;
 }
@@ -127,14 +127,14 @@ function charCard(){
 const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{}});
 async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
-  if(!confirm(`Start with the ${team} ?`))return;
+  if(!confirm(`Start with the ${team}?`))return;
   startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:charPayload()});
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Scenarios are not available in Career Mode.",true);return}
   const wx=((HOME.scenarios||[]).find(y=>y.id===id)||{}).warning;
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
-  if(!confirm(`Run this scenario with the ${team} ? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
+  if(!confirm(`Run this scenario with the ${team}? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
   startJob("/api/scenario_start",{id,team,mode:MODE,character:charPayload()});
 }
 async function regenReady(){if(!confirm("Delete the ready offseason? The next part will recalculate the offseason from the starting league."))return;try{await api("/api/preset_regen",{});toast("Preset deleted");vSetup()}catch(e){toast(e.message,true)}}
