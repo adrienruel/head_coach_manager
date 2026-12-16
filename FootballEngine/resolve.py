@@ -431,10 +431,10 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
 STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
 DOUBLE_BRACKET, DOUBLE_SPILL = 6.0, 1.5     # receveur désigné par la défense : points d'ouverture en moins (x qualité du coordinateur) ; les autres en gagnent un peu (un défenseur est pris par le bracket)
 TARGET_COMFORT, TARGET_FATIGUE = 6, 6.0   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus) : 7 / 4,0 ramènent le receveur le plus ciblé de ~175 à ~160 cibles par saison (max ligue < 200)
-PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
-SPREAD_FROM, SPREAD_STEP, SPREAD_FLOOR = 5, 0.25, 0.2      # au-delà de SPREAD_FROM cibles dans le match, un receveur commence moins souvent la progression (part retirée par cible, plancher) : le ballon se répartit
-CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
-READ_SHUFFLE = 0.7           # part des passes où la défense / la lecture du QB fait commencer la progression ailleurs que sur la 1re option du concept
+# La progression suit le jeu appelé : première option du concept, puis les suivantes. READ_TAKEAWAY : part des passes où la défense ferme la 1re option et la progression
+# commence à la suivante ; au-delà de SPREAD_FROM cibles dans le match, elle la surveille davantage (SPREAD_STEP par cible, plafond TAKEAWAY_MAX).
+READ_TAKEAWAY, TAKEAWAY_MAX = 0.25, 0.85
+SPREAD_FROM, SPREAD_STEP = 4, 0.20
 
 
 def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> List[Player]:
@@ -448,16 +448,10 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> Lis
         for p in pool:
             if p not in out:
                 out.append(p)
-    if rng is not None and len(out) >= 3 and rng.random() < READ_SHUFFLE:        # ordre de la progression : tirage pondéré par rôle (et par les options de l'appel)
-        favored = set(id(p) for p in out[:2])
-        keyed = []
-        for p in out:
-            pos = "WR" if p in off.wrs else "TE" if p in off.tes else "RB"
-            rank = (off.wrs if pos == "WR" else off.tes if pos == "TE" else off.rbs).index(p)
-            w = PRIMARY_WEIGHTS.get((pos, rank), 0.04) * (CONCEPT_BONUS if id(p) in favored else 1.0)
-            w *= max(SPREAD_FLOOR, 1.0 - SPREAD_STEP * max(0, (workload or {}).get(p.id, 0) - SPREAD_FROM))
-            keyed.append((rng.random() ** (1.0 / w), p))                        # tirage pondéré sans remise (Efraimidis-Spirakis)
-        out = [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
+    if rng is not None and len(out) >= 2:
+        seen = (workload or {}).get(out[0].id, 0)
+        if rng.random() < min(TAKEAWAY_MAX, READ_TAKEAWAY + SPREAD_STEP * max(0, seen - SPREAD_FROM)):
+            out.append(out.pop(0))                           # la 1re option passe en fin de progression
     return out
 
 
