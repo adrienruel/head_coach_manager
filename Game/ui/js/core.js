@@ -113,7 +113,7 @@ function renderNav(){
   if(tabs.length<2){nav.innerHTML="";return}
   const cur=defaultTab(S.phase);
   nav.innerHTML=NAV_GROUPS.map(([g,ic,ts])=>`<div class="ng"><div class="ngt">${ic} ${g}</div>`+ts.filter(t=>tabs.includes(t)).map(t=>
-    `<button data-tab="${t}" class="${t===tab?"on":""}" onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Step in progress"></i>':""}</button>`).join("")+`</div>`).join("")+(S.phase==="setup"?"":`<div class="ng foot"><button onclick="goHome()" title="Return to main menu to start a new game"><span class="ni">⌂</span>Home</button><button onclick="showPresets()"><span class="ni">💾</span>Saves</button></div>`);
+    `<button data-tab="${t}" class="${t===tab?"on":""}" ${t===tab?'aria-current="page"':""} onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Step in progress"></i>':""}</button>`).join("")+`</div>`).join("")+(S.phase==="setup"?"":`<div class="ng foot"><button onclick="goHome()" title="Return to main menu to start a new game"><span class="ni">⌂</span>Home</button><button onclick="showPresets()"><span class="ni">💾</span>Saves</button></div>`);
 }
 const TABNAME={news:"News",preseason:"Preseason",career:"Career",setup:"Select team",roster:"Roster",depth:"Depth chart",locker:"Team Chemistry",resign:"Re-signings",fa:"Free Agents",draft:"Draft",trade:"Trades",staff:"Staff",season:"Season",scouting:"Scouting",stats:"Stats",teams:"Teams",playbook:"My playbook",schemes:"System previews",prospects:"Prospects"};
 
@@ -152,7 +152,7 @@ function render2(){
   if(S.job&&S.job.running)return;
   if(S.phase!=="setup")renderNeeds();
   if(tab!=="draft")stopDraftTimer();
-  $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  $("#nav").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===tab);if(b.dataset.tab){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
   main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Read-only — "+msg:"";
   ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,schemes:vSchemes,prospects:vProspects,career:vCareer,preseason:vPreseason,news:vNews}[tab])();
@@ -251,9 +251,9 @@ async function checkOffers(){
 }
 function showOfferAlert(n){
   let b=document.getElementById("offerAlert");
-  if(!b){b=document.createElement("div");b.id="offerAlert";document.body.appendChild(b)}
+  if(!b){b=document.createElement("div");b.id="offerAlert";b.setAttribute("role","alert");document.body.appendChild(b)}
   b.innerHTML=`<span class="oa-ico">📩</span><div><b>${n} trade offer${n>1?"s":""} received</b><br><small>Teams are offering you a trade</small></div>
-    <button class="btn primary" onclick="openOffers()">View</button><button class="btn" onclick="markOffersSeen()" title="Ignore">✕</button>`;
+    <button class="btn primary" onclick="openOffers()">View</button><button class="btn" onclick="markOffersSeen()" title="Ignore" aria-label="Ignore the trade offers">✕</button>`;
   b.style.display="flex";
   clearTimeout(b._t);b._t=setTimeout(hideOfferAlert,12000);      // l'alerte se replie sur le badge du menu « Trades »
 }

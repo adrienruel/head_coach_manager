@@ -353,7 +353,7 @@ function renderSheet(){
     const plays=a.kind==="run"?o.run:o.pass;
     const isOpen=(window._sheetOpen||{})[s.id]??list.length>0;
     return `<details ${isOpen?"open":""} ontoggle="(window._sheetOpen=window._sheetOpen||{})['${s.id}']=this.open" style="margin:4px 0"><summary><b>${esc(s.label)}</b> <span class="muted">(${list.length})</span></summary>
-      ${list.map((e,i)=>`<div class="row" style="margin:2px 0">${entry(e)} <button class="btn" onclick="sheetDel('${s.id}',${i})">✕</button></div>`).join("")}
+      ${list.map((e,i)=>`<div class="row" style="margin:2px 0">${entry(e)} <button class="btn" aria-label="Remove this play" title="Remove" onclick="sheetDel('${s.id}',${i})">✕</button></div>`).join("")}
       ${list.length<SHEET.max?`<div class="row"><select onchange="sheetField('${s.id}','kind',this.value)"><option value="pass" ${a.kind==="pass"?"selected":""}>Pass</option><option value="run" ${a.kind==="run"?"selected":""}>Run</option></select>
         <select onchange="sheetField('${s.id}','personnel',this.value,true)">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===a.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
         <select onchange="sheetField('${s.id}','play',this.value)"><option value="">Game...</option>${plays.map(x=>`<option value="${x.id}" ${x.id===a.play?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
