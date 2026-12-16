@@ -592,7 +592,7 @@ class Game:
                              record=self.keep_traces, press=dcall.press)
         else:
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
-                                ev.offense_call.get("formation"), dcall.blitz != "none")
+                                ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
         self._spatial(ev, res)
         yards = min(res.yards, 100 - self.yard)
         td = self.yard + yards >= 100
