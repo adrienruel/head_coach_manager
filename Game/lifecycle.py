@@ -300,16 +300,14 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None)
     save = {**tmpl, "phase": "resign", "team": team, "team_index": team_index(team), "year": year,
             "cap": salary_cap(year), "template": preset,
             "patience": 70.0, "career": [], "fired": False, "mode": mode if mode in modes.MODES else modes.DEFAULT}
-    from Game import gm as gm_mod
+    from Game import gm as gm_mod, profile
     save["user_gm"] = gm_mod.new_user_gm()
+    built = profile.build(save["mode"], character)                # fiches du personnage (un seul pool de points), validées avant toute écriture
+    profile.install(save, built, save["mode"])
     if save["mode"] == "career":                                  # mode Carrière : le coach créé devient l'OC de l'équipe
         from Game import oc_career
-        if not character:
-            raise ValueError("Career Mode: Create your coach (name, age, scheme).")
-        side = character.get("side") or "offense"
-        coach = oc_career.new_character(character.get("name"), character.get("age"), character.get("scheme"), character.get("boosts"), side=side)
-        oc_career.install(save, coach, side=side)
-        save["career_mode"] = oc_career.new_state(coach["name"], team, year, side)
+        oc_career.install(save, built["coach"], side=built["side"])
+        save["career_mode"] = oc_career.new_state(built["coach"]["name"], team, year, built["side"])
     write_save(save)
     if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges
         from Game import initial_league
@@ -383,7 +381,7 @@ def fast_forward_to_week(week, progress):
     season.sim_weeks(save, week, progress)
 
 
-def start_scenario(scenario, progress, mode=None, team=None):
+def start_scenario(scenario, progress, mode=None, team=None, character=None):
     """
     Démarre une partie de scénario avec une des équipes éligibles. Les scénarios en cours de saison restaurent un preset d'étape déjà joué
     (préparé par Game/make_base.py ; construit ici au premier lancement s'il manque) : aucune semaine n'est simulée.
@@ -414,6 +412,8 @@ def start_scenario(scenario, progress, mode=None, team=None):
         scenarios.grant_top_pick(save)
     save["scenario_build"] = scenarios.BUILD_VERSION
     save["mode"] = mode if mode in modes.MODES else modes.DEFAULT
+    from Game import profile
+    profile.install(save, profile.build(save["mode"], character), save["mode"])           # fiches du personnage créé
     from Game import staff as staff_mod
     staff_mod.open_window(save)                       # on prend une équipe : le staff est modifiable dès le départ
     write_save(save)

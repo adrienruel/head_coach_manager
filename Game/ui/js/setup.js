@@ -22,7 +22,7 @@ async function vSetup(){
     html=homeBack("menu","Home")+`<div class="card"><h2>Settings</h2>${startSettings(templates)}</div>${eng}`;
   }else if(step==="mode"){
     html=homeBack("menu","Home")+`<div class="card"><h2>New game · game mode</h2><div class="teams">${MODES.map(m=>`<button class="${m.id===MODE?"sel":""}" onclick="MODE='${m.id}';vSetup()"><b>${esc(m.label)}</b><div class="muted" style="font-size:12px;font-weight:400">${esc(m.detail||"")}</div></button>`).join("")}</div></div>
-      ${MODE==="career"?charCard():""}<div class="card"><h2>Starting type</h2><div class="teams">
+      ${charCard()}<div class="card"><h2>Starting type</h2><div class="teams">
         <button class="${START==="league"?"sel":""}" onclick="START='league';vSetup()"><b>🏟️ League established</b><div class="muted" style="font-size:12px;font-weight:400">The rosters exist (simulated league over 25 years): offseason, re-signings, 7-round draft.</div></button>
         <button class="${START==="initial"?"sel":""}" onclick="START='initial';vSetup()"><b>🧱 Initial Draft</b><div class="muted" style="font-size:12px;font-weight:400">All teams with 0 players: 53-round snake draft, no trades, all picks to their team.</div></button></div></div>
       <div class="card"><h2>Starting settings</h2>${startSettings(templates)}</div>
@@ -88,41 +88,54 @@ async function goHome(){
   if(!confirm("Return to the main menu and start a new game?\n\nThe current game is saved in \"Last Game (auto-save)\": you can load it from the main menu (or with the Presets button)."))return;
   try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Back to Home")}catch(e){toast(e.message,true)}
 }
-/* mode Carrière : création du coach (nom, âge, schéma, répartition de points) */
-const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{}};
+/* création du personnage : coach et / ou GM selon le mode, un seul pool de points */
+const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{},gm_boosts:{}};
 const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Zone Blitz (LeBeau)","Multiple (Hybrid)"];
 function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
-const CHAR_POINTS=24, CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
+const CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
+const charPool=()=>MODE==="gm_coach"?30:24;
+const charHasCoach=()=>["coach","gm_coach","career"].includes(MODE), charHasGm=()=>["gm","gm_coach"].includes(MODE);
 const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
 const CHAR_ATTRS={play_calling:"Play call",gameplanning:"Game plan",player_developpement:"Development",teaching:"Teaching",team_chemistry:"Cohesion",discipline:"Discipline"};
-const charLeft=()=>CHAR_POINTS-Object.values(CHAR.boosts).reduce((a,b)=>a+b,0);
-function charBoost(a,d){
-  const cur=CHAR.boosts[a]||0;
+const CHAR_GM_ATTRS={negotiation:"Negotiation (contracts)",trading:"Trading (trades)"};
+const sumVals=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const charLeft=()=>charPool()-(charHasCoach()?sumVals(CHAR.boosts):0)-(charHasGm()?sumVals(CHAR.gm_boosts):0);
+function charBoost(a,d,sheet){
+  const box=sheet==="gm"?CHAR.gm_boosts:CHAR.boosts, cur=box[a]||0;
   if(d>0)d=Math.min(d,charLeft());                                  // « +5 » avec moins de 5 points restants : on met ce qui reste
-  const v=Math.max(CHAR_MIN-CHAR_BASE,Math.min(CHAR_MAX-CHAR_BASE,cur+d));
-  CHAR.boosts[a]=v;vSetup();
+  box[a]=Math.max(CHAR_MIN-CHAR_BASE,Math.min(CHAR_MAX-CHAR_BASE,cur+d));vSetup();
+}
+function charTable(attrs,box,sheet){
+  return `<table class="scores">${Object.entries(attrs).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(box[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-5,'${sheet}')">−5</button> <button class="btn" onclick="charBoost('${a}',-1,'${sheet}')">−</button> <button class="btn" onclick="charBoost('${a}',1,'${sheet}')">+</button> <button class="btn" onclick="charBoost('${a}',5,'${sheet}')">+5</button></td></tr>`).join("")}</table>`;
 }
 function charCard(){
-  return `<div class="card"><h2>Your coach</h2><div class="row" style="gap:12px;flex-wrap:wrap">
+  const career=MODE==="career", coach=charHasCoach(), gm=charHasGm();
+  const title=MODE==="gm"?"Your GM":MODE==="gm_coach"?"Your GM + head coach":career?"Your coach":"Your head coach";
+  const sideLabel=career?"Position":"Coaching background";
+  const sideOpts=career?[["offense","Offensive coordinator"],["defense","Defensive coordinator"]]:[["offense","Offense"],["defense","Defense"]];
+  return `<div class="card"><h2>${title}</h2><div class="row" style="gap:12px;flex-wrap:wrap">
     <label>Name <input value="${esc(CHAR.name)}" oninput="CHAR.name=this.value" placeholder="Firstname LASTNAME"></label>
     <label>Age <input type="number" min="30" max="48" value="${CHAR.age}" style="width:70px" oninput="CHAR.age=+this.value"></label>
-    <label>Position <select onchange="charSide(this.value)"><option value="offense" ${CHAR.side==="offense"?"selected":""}>Offensive coordinator</option><option value="defense" ${CHAR.side==="defense"?"selected":""}>Defensive coordinator</option></select></label>
+    ${coach?`<label>${sideLabel} <select onchange="charSide(this.value)">${sideOpts.map(([v,n])=>`<option value="${v}" ${CHAR.side===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label>System ${CHAR.side==="offense"?"Offensive":"Defensive"} <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
-    <button class="btn" onclick="previewScheme()">🧠 Preview this system</button></div>
-    <p class="muted" style="margin:6px 0 0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>
-    <p class="muted">You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. Distribute ${CHAR_POINTS} points (${charLeft()} (remaining); lower an attribute down to ${CHAR_MIN} regain points; attributes then progress with seasons.</p>
-    <table class="scores">${Object.entries(CHAR_ATTRS).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(CHAR.boosts[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-5)">−5</button> <button class="btn" onclick="charBoost('${a}',-1)">−</button> <button class="btn" onclick="charBoost('${a}',1)">+</button> <button class="btn" onclick="charBoost('${a}',5)">+5</button></td></tr>`).join("")}</table></div>`;
+    <button class="btn" onclick="previewScheme()">🧠 Preview this system</button>`:""}</div>
+    ${coach?`<p class="muted" style="margin:6px 0 0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
+    <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>
+    ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(CHAR_ATTRS,CHAR.boosts,"coach")}`:""}
+    ${gm?`<h3 style="margin:8px 0 2px">GM</h3>${charTable(CHAR_GM_ATTRS,CHAR.gm_boosts,"gm")}`:""}</div>`;
 }
+const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{}});
 async function newGame(team){
-  if(MODE==="career"&&!CHAR.name.trim()){toast("Name your coach (previous step).",true);return}
+  if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   if(!confirm(`Start with the ${team} ?`))return;
-  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:MODE==="career"?{name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:CHAR.boosts}:undefined});
+  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:charPayload()});
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Scenarios are not available in Career Mode.",true);return}
   const wx=((HOME.scenarios||[]).find(y=>y.id===id)||{}).warning;
+  if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   if(!confirm(`Run this scenario with the ${team} ? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
-  startJob("/api/scenario_start",{id,team,mode:MODE});
+  startJob("/api/scenario_start",{id,team,mode:MODE,character:charPayload()});
 }
 async function regenReady(){if(!confirm("Delete the ready offseason? The next part will recalculate the offseason from the starting league."))return;try{await api("/api/preset_regen",{});toast("Preset deleted");vSetup()}catch(e){toast(e.message,true)}}
 function presetTable(list){

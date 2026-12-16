@@ -81,7 +81,7 @@ CHARACTER_AGE = (30, 48)
 
 
 # ---------------------------------------------------------------- création du personnage
-def new_character(name, age, scheme, boosts=None, rng=None, side="offense"):
+def new_character(name, age, scheme, boosts=None, rng=None, side="offense", points=None):
     """
     Dict d'un coach (colonnes de Coaches/coaches.csv). Attributs de départ modestes (CHARACTER_BASE) + `boosts` ({attribut: points}, CHARACTER_POINTS au total,
     chaque attribut plafonné à CHARACTER_MAX). Le schéma fixe les philosophies (run_pass, pass_depth...), sans écart personnel.
@@ -101,8 +101,8 @@ def new_character(name, age, scheme, boosts=None, rng=None, side="offense"):
     boosts = {a: int(v) for a, v in (boosts or {}).items() if int(v)}
     if any(a not in M.ATTRS or CHARACTER_BASE + v < CHARACTER_MIN or CHARACTER_BASE + v > CHARACTER_MAX for a, v in boosts.items()):
         raise ValueError("Invalid point distribution.")
-    if sum(boosts.values()) > CHARACTER_POINTS:
-        raise ValueError(f"You have {CHARACTER_POINTS} points at maximum.")
+    if sum(boosts.values()) > (CHARACTER_POINTS if points is None else points):
+        raise ValueError(f"You have {CHARACTER_POINTS if points is None else points} points at maximum.")
     attrs = {a: int(min(CHARACTER_MAX, max(CHARACTER_MIN, CHARACTER_BASE + boosts.get(a, 0)))) for a in M.ATTRS}
     coach = {"name": name, "age": age, "position": "QB" if side == "offense" else "LB", "secondary position": "", "scheme": scheme, **attrs}
     coach.update(M.potentials_for(coach, age, rng))
@@ -113,7 +113,7 @@ def new_character(name, age, scheme, boosts=None, rng=None, side="offense"):
     return coach
 
 
-def install(save, character, rng=None, side="offense"):
+def install(save, character, rng=None, side="offense", role=None):
     """
     Place le coach créé comme coordinateur offensif de l'équipe du joueur : il remplace l'OC en place (qui rejoint le vivier). Écrit Coaches/coaches.csv et
     Coaches/team_coaches.csv. Retourne le salaire.
@@ -126,7 +126,7 @@ def install(save, character, rng=None, side="offense"):
     coaches.to_csv(coach_hiring.COACHES, index=False)
     tc = pd.read_csv(coach_hiring.TEAM_COACHES)
     tc = tc[tc["Coach"] != USER_COACH_ID]
-    role = SIDES[side]["role"]
+    role = role or SIDES[side]["role"]
     rating = M.fit_rating(pd.Series(character), role, character["position"], "")
     salary = float(M.ask_salary(rating, role, year))
     tc = tc[~((tc["Team"] == team) & (tc["Position"] == role))]

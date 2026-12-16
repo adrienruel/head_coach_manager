@@ -870,8 +870,12 @@ def take_new_job(save, team):
     if save.get("career_mode"):                                   # mode Carrière : le coach prend le même poste dans le nouveau club
         from Game import oc_career
         return oc_career.take_job_after_firing(save, team)
+    from Game import profile
+    profile.move_head_coach(save, team)                           # votre head coach (s'il existe) suit au nouveau club
     save.update(team=team, team_index=teams_info()["Team"].tolist().index(team), patience=60.0, fired=False, job_offers=[],
                 resigned=[], tagged=[], tag_used=False, block=[])
+    from Game import staff as staff_mod
+    staff_mod.open_window(save)                                   # nouveau club : staff modifiable tout de suite
     write_save(save)
     return {"ok": True, "team": team}
 

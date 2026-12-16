@@ -233,7 +233,7 @@ def post_reset(s, b):
 
 POST = {
     "/api/new_game": post_new_game,
-    "/api/scenario_start": lambda s, b: _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"))),
+    "/api/scenario_start": lambda s, b: _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"), b.get("character"))),
     "/api/home": lambda s, b: engine.go_home(),
     "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
     "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
