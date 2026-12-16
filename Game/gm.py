@@ -137,13 +137,19 @@ def offseason(year, user_team=None):
     standings = f"Games/{year - 1}/season_standings.csv"
     wins = dict(zip(*(lambda s: (s["Team"], s["Wins"]))(pd.read_csv(standings)))) if os.path.exists(standings) else {}
     changes = []
+    from Game import ai_owner
+    try:
+        ai_owner.update_season(year - 1, user_team)               # patience des propriétaires IA (une seule mise à jour par saison)
+    except (OSError, KeyError, ValueError):
+        pass
     retired = df[(df["age"] > RETIRE_AGE) & (rng.random(len(df)) < 0.4)]["gm_id"]
     used = set(df["gm_id"])
     for team in df[df["Team"].fillna("") != ""]["Team"]:
         row = df[df["Team"] == team].iloc[0]
         leaves = row["gm_id"] in set(retired)
         if not leaves and team != user_team and team in wins:
-            leaves = rng.random() < G.firing_probability(wins[team])
+            p = ai_owner.probability(team, "gm")
+            leaves = rng.random() < (G.firing_probability(wins[team]) if p is None else p)
         if not leaves and row["years"] <= 1 and rng.random() < NON_RENEWAL:
             leaves = True                                       # fin de contrat non renouvelée
         if leaves:
@@ -155,6 +161,7 @@ def offseason(year, user_team=None):
             df.loc[df["gm_id"] == row["gm_id"], ["Team", "years"]] = ["", 0]
             df.loc[df["gm_id"] == new["gm_id"], ["Team", "years"]] = [team, int(rng.integers(2, 6))]
             changes.append({"team": team, "old": row["name"], "new": new["name"]})
+            ai_owner.reset([team], "gm")
         else:
             df.loc[df["gm_id"] == row["gm_id"], "years"] = max(0, int(row["years"]) - 1)
     df = df[~(df["gm_id"].isin(retired) & (df["Team"].fillna("") == ""))]

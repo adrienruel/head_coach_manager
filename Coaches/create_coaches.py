@@ -279,22 +279,17 @@ def increment_year_coaches():
     coaches.to_csv("Coaches/coaches.csv", index = False)
 
 
-def hc_record_adjust(year, standings, fire_prob):
-    """Corrige les probabilités de licenciement avec le parcours en playoffs et le contexte de l'équipe (voir Coaches/hc_record.py)."""
-    from Coaches import hc_record
-    tc = pandas.read_csv("Coaches/team_coaches.csv")
-    hc = {r.Team: r.Coach for r in tc[tc["Position"] == "HC"].itertuples()}
-    df = hc_record.record_season(year - 1, standings, hc, f"Games/{year-1}")
+def owner_adjust(year, standings, fire_prob, user_team=None):
+    """Probabilités de licenciement des head coachs : patience du propriétaire de chaque équipe IA (Game/ai_owner.py) ; à défaut, celle fondée sur les victoires."""
+    from Game import ai_owner
     try:
-        phil = pandas.read_csv("Teams/draft_philosophy.csv").set_index("Team")["Future_philosophy"].to_dict()
-    except (OSError, KeyError):
-        phil = {}
+        ai_owner.update_season(year - 1, user_team)
+    except (OSError, KeyError, ValueError):
+        return fire_prob
     out = []
     for team, base in zip(standings["Team"], fire_prob):
-        coach = hc.get(team)
-        rows = hc_record.tenure_rows(df, team, coach) if coach else None
-        wins_hist = df[df["Team"] == team].sort_values("Year", ascending=False)["Wins"].head(2).tolist()
-        out.append(hc_record.firing_prob(base, rows, hc_record.is_win_now(phil.get(team), wins_hist)))
+        p = ai_owner.probability(team, "hc")
+        out.append(base if p is None else p)
     return out
 
 
@@ -323,11 +318,16 @@ def coaches_firings(year, user_team=None):
             prob = numpy.random.uniform(0.002, 0.02)
         fire_prob.append(prob)
     
-    standings['fire_prob'] = hc_record_adjust(year, standings, fire_prob)
+    standings['fire_prob'] = owner_adjust(year, standings, fire_prob, user_team)
     random_vals = numpy.random.rand(len(standings))
     standings['HC_fired'] = random_vals <= standings['fire_prob']
     list_fired = standings[(standings['HC_fired'] == True) & (standings['Team'] != user_team)]
     list_retained = standings[~standings['Team'].isin(list_fired['Team'])]
+    try:
+        from Game import ai_owner
+        ai_owner.reset(list_fired['Team'].tolist(), 'hc')          # nouveau head coach : le propriétaire repart à zéro
+    except (OSError, KeyError, ValueError):
+        pass
 
     team_coaches = pandas.read_csv("Coaches/team_coaches.csv")
     team_coaches.loc[(team_coaches['Team'].isin(list_retained['Team'].tolist())) & (team_coaches['Position'] == "HC") & (team_coaches['contract'] == 1), "contract"] = random.randint(2,5)

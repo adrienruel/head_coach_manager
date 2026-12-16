@@ -26,6 +26,24 @@ def season_delta(wins, expected, stage):
     return 3.0 * (float(wins) - float(expected)) + STAGE_BONUS.get(stage, 0)
 
 
+EXPECTATION_STEP = 7.0
+
+
+def expected_stage_index(strength_percentile, win_now=False):
+    """Parcours de playoffs attendu (indice dans PLAYOFF_STAGES) : rien pour un effectif faible, une qualification, un match gagné, une finale de conférence pour les meilleurs."""
+    pct = float(strength_percentile)
+    idx = 0 if pct < 0.4 else 1 if pct < 0.7 else 2 if pct < 0.9 else 3
+    if win_now and pct >= 0.5:
+        idx += 1
+    return min(idx, 4)
+
+
+def playoff_expectation_delta(strength_percentile, stage, win_now=False):
+    """Malus (jamais de bonus : STAGE_BONUS récompense déjà le parcours) quand le parcours reste en dessous de ce qu'on attendait de l'équipe."""
+    gap = PLAYOFF_STAGES.index(stage) - expected_stage_index(strength_percentile, win_now)
+    return -EXPECTATION_STEP * max(0, -gap)
+
+
 def update_patience(patience, wins, expected, stage):
     """Nouvelle patience (0-100) : la patience excessive ou la colère retombent d'un cinquième vers 50 chaque saison."""
     value = float(patience) + season_delta(wins, expected, stage)
