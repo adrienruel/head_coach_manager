@@ -33,7 +33,7 @@ function progHtml(){
   const a=avg(rows);
   return `<div class="card"><h2>Roster evolution</h2><p class="muted">Re-evaluation of your scouts after the season (this is not the real progression, which remains hidden): current grade and potential, before → after.</p>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${btns}</div>
-    ${a!=null?`<p class="muted" style="margin:4px 0">${rows.length} player(s) · average grade change <b class="${a>=0.5?"good":a<=-0.5?"bad":""}">${a>0?"+":""}${num(a,1)}</b> · ${rows.filter(r=>r.delta_grade>=1).length} up · ${rows.filter(r=>r.delta_grade<=-1).length} down</p>`:""}
+    ${a!=null?`<p class="muted my4">${rows.length} player(s) · average grade change <b class="${a>=0.5?"good":a<=-0.5?"bad":""}">${a>0?"+":""}${num(a,1)}</b> · ${rows.filter(r=>r.delta_grade>=1).length} up · ${rows.filter(r=>r.delta_grade<=-1).length} down</p>`:""}
     ${table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
       {h:"Grade",k:"delta_grade",num:1,f:r=>`${gr(r.grade_before)} → <b>${gr(r.grade_after)}</b> ${arrow(r.delta_grade)}`},
       {h:"Potential",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],rows,"prog")}</div>`;
@@ -157,31 +157,31 @@ function renderDraft(d){
      </span></div>`;
   if(live&&d.current_pick){
     const cp=d.current_pick;
-    html+=`<div class="row" style="margin-top:10px"><div style="min-width:260px"><b>Pick #${cp.pick}</b> · round ${cp.round} · on the clock: <b class="${cp.mine?"good":""}">${esc(cp.team)}</b></div>
-      <div style="flex:1;min-width:200px"><div class="row" style="gap:8px"><b id="clockTxt" style="font-variant-numeric:tabular-nums;font-size:20px">--:--</b>
+    html+=`<div class="row mt10"><div style="min-width:260px"><b>Pick #${cp.pick}</b> · round ${cp.round} · on the clock: <b class="${cp.mine?"good":""}">${esc(cp.team)}</b></div>
+      <div style="flex:1;min-width:200px"><div class="row g8"><b id="clockTxt" style="font-variant-numeric:tabular-nums;font-size:20px">--:--</b>
        <div class="capbar" style="flex:1"><i id="clockBar" style="width:0%"></i></div></div></div>
       <button class="btn ${draftRunning?"":"primary"}" onclick="toggleClock()">${draftRunning?"⏸ Pause":"▶ Start clock"}</button>
       <label class="muted">Speed <select onchange="setSpeed(this.value)">${[[60,"Realistic (1 min = 1 min)"],[6,"Slow (1 min = 6 s)"],[3,"Normal (1 min = 3 s)"],[1,"Quick (1 min = 1 s)"],[0.4,"Very fast"]].map(([v,l])=>`<option value="${v}" ${Number(d.speed)===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
-      <p class="muted" style="margin:6px 0 0">Durations are NFL standard (10 min for Round 1). Between 2 and 5 min, teams can accept a trade. If your time expires, the staff will choose for you.</p>`;
+      <p class="muted mt6 mb0">Durations are NFL standard (10 min for Round 1). Between 2 and 5 min, teams can accept a trade. If your time expires, the staff will choose for you.</p>`;
   }
   if(d.current_pick&&!d.current_pick.mine&&live&&!d.no_trades) html+=`<p><button class="btn primary" onclick="tradeForClock('${esc(d.current_pick.team)}')">Offer a trade to ${esc(d.current_pick.team)} for pick #${d.current_pick.pick} (on the clock)</button></p>`;
   if(d.current_pick&&d.current_pick.mine&&live) html+=`<p><b class="good">Your turn to choose.</b> <button class="btn" onclick="draftAuto()">Let staff choose</button>
     ${!d.no_trades&&!d.offer?`<button class="btn" onclick="shopPick()" title="Tell the league you are open to offers for this pick: up to 3 teams answer right away">📣 Look for buyers</button>`:""}</p>`;
   html+=`</div>`;
   if(d.offer){
-    html+=`<div class="card" style="border-color:var(--accent)"><h2>Offer for your pick</h2>
+    html+=`<div class="card bd-accent"><h2>Offer for your pick</h2>
       <p>The <b>${esc(d.offer.buyer)}</b> offer, for your pick #${d.offer.selection} (value ${Math.round(d.offer.pick_value)}) :</p>
       <ul>${d.offer.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <p class="muted">Lot value: ${Math.round(d.offer.bundle_value)} (+${Math.round(d.offer.bundle_value-d.offer.pick_value)})</p>
       <button class="btn primary" onclick="answerOffer(true)">Accept</button> <button class="btn" onclick="answerOffer(false)">Decline</button></div>`;
   }
   if(d.shop){
-    html+=`<div class="card" style="border-color:var(--accent)"><h2>Buyers for your pick #${d.shop.selection}</h2>`+(d.shop.offers.length?
+    html+=`<div class="card bd-accent"><h2>Buyers for your pick #${d.shop.selection}</h2>`+(d.shop.offers.length?
       d.shop.offers.map((o,i)=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><p class="m0">The <b>${esc(o.buyer)}</b> would give:</p>
-        <ul style="margin:4px 0">${o.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+        <ul class="my4">${o.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
         <p class="muted" style="margin:2px 0">Lot value ${Math.round(o.bundle_value)} vs pick ${Math.round(o.pick_value)} (${o.bundle_value>=o.pick_value?"+":""}${Math.round(o.bundle_value-o.pick_value)})</p>
         <button class="btn primary" onclick="acceptShop(${i})">Accept the ${esc(o.buyer)} offer</button></div>`).join("")
-      :`<p class="muted">No team is willing to pay the price for this pick right now.</p>`)+`<p class="muted" style="margin:6px 0 0">Offers stay valid while your pick is on the clock. Ignoring them keeps the pick.</p></div>`;
+      :`<p class="muted">No team is willing to pay the price for this pick right now.</p>`)+`<p class="muted mt6 mb0">Offers stay valid while your pick is on the clock. Ignoring them keeps the pick.</p></div>`;
   }
   if(d.proposal){
     const p=d.proposal;
@@ -195,13 +195,13 @@ function renderDraft(d){
   let mockH="",boardH="",actH="";
   if(d.mock&&d.mock.length){
     const hits=d.mock.filter(m=>m.actual&&m.actual.hit).length, made=d.mock.filter(m=>m.actual).length;
-    mockH=`<div class="card"><h2>ESPN Mock Draft <span class="muted" style="font-weight:400;font-size:12px">(generated before the draft based on ESPN rankings and team needs; ${made?`${hits}/${made} already played picks valid`:"no picks played"})</span></h2>
+    mockH=`<div class="card"><h2>ESPN Mock Draft <span class="muted fs12 fw4">(generated before the draft based on ESPN rankings and team needs; ${made?`${hits}/${made} already played picks valid`:"no picks played"})</span></h2>
       <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Team</th><th>Mock ESPN</th><th>Pos</th><th>ESPN Rank</th><th>Real</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a></td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
         <td>${m.actual?(m.actual.hit?`<span class="good">✓ identical</span>`:`<span class="muted">${esc(m.actual.name)}${m.actual.team!==m.team?` (${esc(m.actual.team)})`:""}</span>`):""}</td></tr>`).join("")}</table></div></div>`;
   }
   if(d.board&&!d.offer){
     const shown=d.board.filter(r=>!fp||r.Position===fp);
-    boardH=`<div class="card"><div class="row"><h2 class="m0">Your draft board${myTurn?"":` <span class="muted" style="font-weight:400;font-size:12px">(consultation: you are not on the clock)</span>`}</h2>
+    boardH=`<div class="card"><div class="row"><h2 class="m0">Your draft board${myTurn?"":` <span class="muted fs12 fw4">(consultation: you are not on the clock)</span>`}</h2>
       <select onchange="cache.dpos=this.value;renderDraft(draftData)"><option value="">All positions</option>${POS.map(p=>`<option ${p===fp?"selected":""}>${p}</option>`).join("")}</select></div>
       <p class="muted">ESPN Rank: media consensus (immersion). Production takes into account the college context according to the quality of your scouts.</p>
       ${table([{h:"#",k:"rank",num:1},{h:"Player",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>`},
@@ -218,7 +218,7 @@ function renderDraft(d){
     <div class="card"><h2>Your selections</h2><table class="scores">${d.my_picks.map(p=>`<tr><td>#${p.pick}</td><td>${esc(p.name)}</td><td>${posTag(p.position)}</td></tr>`).join("")||`<tr><td class="muted">None for now</td></tr>`}</table></div></div>`;
   const com=d.commentary||[];
   const comLine=c=>`<div style="margin:7px 0">${c.tag?`<span class="chip">${esc(c.tag)}</span> `:""}${esc(c.body)}${c.source==="llm"?' <span class="muted fs11">· AI</span>':""}</div>`;
-  const comH=com.length?`<div class="card"><h2 style="margin:0 0 6px">🎙️ Live Commentary</h2>${com.map(comLine).join("")}</div>`:"";
+  const comH=com.length?`<div class="card"><h2 class="mb6 mt0">🎙️ Live Commentary</h2>${com.map(comLine).join("")}</div>`:"";
   if(com.length&&live)html+=`<div class="card" style="border-left:3px solid var(--accent)"><b>🎙️ Live</b> ${com.slice(0,2).map(comLine).join("")}<div class="muted fs12"><a onclick="setSub('draft','talk')" style="cursor:pointer">All comments</a> · setting in the News tab</div></div>`;
   const subs=[...(boardH?[["board","📋 Board"]]:[]),...(mockH?[["mock","📰 Mock ESPN"]]:[]),["log","🧾 Selections & Trades"],...(comH?[["talk","🎙️ Commentary"]]:[])];
   html+=subNav("draft",subs)+(comH?`<div class="sub" data-sub="talk">${comH}</div>`:"")+(boardH?`<div class="sub" data-sub="board">${boardH}</div>`:"")+(mockH?`<div class="sub" data-sub="mock">${mockH}</div>`:"")+`<div class="sub" data-sub="log">${actH}</div>`;

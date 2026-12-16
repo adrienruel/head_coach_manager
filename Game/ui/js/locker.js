@@ -7,7 +7,7 @@ async function vLocker(){
   const comp=c?`<div class="card"><div class="row"><h2 class="m0">Team chemistry</h2><b style="font-size:28px;color:${chemColor(c.chemistry)}">${Math.round(c.chemistry)}</b>${d.league.rank?`<span class="muted">${d.league.rank}ᵉ sur ${d.league.teams}</span>`:""}</div>
     <p class="muted fs12">It gives up to ±1 attribute points to all your players in the game. Individual morale and game momentum play an additional role: sensitive players react more strongly to outcomes, touchdowns, and turnovers.</p>
     ${Object.entries(CHEM_LABELS).map(([k,n])=>`<div class="bar"><span class="l" style="width:180px">${n}</span><div class="t"><i class="cur" style="width:${c[k]}%;background:${chemColor(c[k])}"></i></div><b style="width:32px;text-align:right">${Math.round(c[k])}</b></div>`).join("")}
-    ${c.trouble>0?`<p class="bad" style="margin:4px 0">Roster troublemakers: −${c.trouble}</p>`:""}${c.injury_pen>0.5?`<p class="bad" style="margin:4px 0">Loss of key players due to injury: −${c.injury_pen.toFixed(1)}</p>`:""}${c.building>0?`<p class="good" style="margin:4px 0">Team building this week: +${c.building}</p>`:""}</div>`
+    ${c.trouble>0?`<p class="bad my4">Roster troublemakers: −${c.trouble}</p>`:""}${c.injury_pen>0.5?`<p class="bad my4">Loss of key players due to injury: −${c.injury_pen.toFixed(1)}</p>`:""}${c.building>0?`<p class="good my4">Team building this week: +${c.building}</p>`:""}</div>`
     :`<div class="card muted">Cohesion will be calculated after the first game of the season.</div>`;
   const caps=new Set(d.captains);
   const rows=d.players.map(p=>`<tr><td><input type="checkbox" ${caps.has(p.player_id)?"checked":""} onchange="toggleCaptain('${p.player_id}',this.checked)" title="Captain"></td>

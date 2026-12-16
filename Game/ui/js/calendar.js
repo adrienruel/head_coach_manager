@@ -30,7 +30,7 @@ function udfaCard(){
   const rows=u.players.map(p=>`<tr><td><input type="checkbox" ${UD.sel.includes(p.player_id)?"checked":""} onchange="udfaToggle('${p.player_id}',this)"></td><td>${esc(p.name)}</td><td>${esc(p.position)}</td><td>${p.grade}</td><td>${p.potential}</td></tr>`).join("");
   return `<div class="card"><h2 class="m0">🆓 Undrafted free agents — round ${u.round+1}</h2>
     <p class="muted">Check up to ${u.batch} players then sign the lot (minimum contract ${money(u.salary)}, ${u.years} years): AI teams then take their turn. Roster ${u.roster_size}/${u.limit}. ${u.available} undrafted remain free. You can stop whenever you want.</p>
-    <div class="row" style="gap:8px"><button class="btn primary" onclick="udfaSign()" ${UD.sel.length?"":"disabled"}>Sign the deal (${UD.sel.length}/${u.batch})</button><button class="btn" onclick="udfaFinish()">Finish: AI teams finish ▶</button></div>
+    <div class="row g8"><button class="btn primary" onclick="udfaSign()" ${UD.sel.length?"":"disabled"}>Sign the deal (${UD.sel.length}/${u.batch})</button><button class="btn" onclick="udfaFinish()">Finish: AI teams finish ▶</button></div>
     <table><thead><tr><th></th><th>Player</th><th>Position</th><th>Grade</th><th>Pot.</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function udfaToggle(id,el){

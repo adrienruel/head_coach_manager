@@ -22,7 +22,7 @@ async function showCareer(pid){
       <p class="muted">${esc(d.position)} · ${d.seasons} season(s) · career record ${d.score}${d.retired?" · retired":""}</p>
       ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
       ${(d.all_pro_years&&d.all_pro_years.length)||(d.pro_bowl_years&&d.pro_bowl_years.length)?`<p>${(d.all_pro_years||[]).length?`<span class="chip good" title="${d.all_pro_years.join(", ")}">${d.all_pro_years.length}x All-Pro</span> `:""}${(d.pro_bowl_years||[]).length?`<span class="chip" title="${d.pro_bowl_years.join(", ")}">${d.pro_bowl_years.length}x Pro Bowl</span>`:""}</p>`:""}
-      <div style="overflow-x:auto"><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
+      <div class="ox"><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
       ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
       <tr class="fw7"><td colspan="2">Career</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
       ${careerCurves(d.curves)}`;
@@ -45,7 +45,7 @@ function lineChart(pts,key,peerKey,label){
 function careerCurves(c){
   if(!c||c.points.length<2)return "";
   const L=k=>COUNT_LABELS[k]||k;
-  return `<h3 style="margin:14px 0 4px">Season by season <span class="muted fs12 fw4">(dots: average of starters at position)</span></h3>
+  return `<h3 class="sech">Season by season <span class="muted fs12 fw4">(dots: average of starters at position)</span></h3>
     <div class="grid2">${lineChart(c.points,c.main,"peer_"+c.main,L(c.main))}${lineChart(c.points,c.second,null,L(c.second))}${lineChart(c.points,"perf","peer_perf","Performance grade (50 = expected)")}</div>`;
 }
 async function loadRecords(){
@@ -150,7 +150,7 @@ async function vSeasonBody(){
         `<button class="btn primary" onclick="simWeeks(1)">+1 week</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 weeks</button>`:""}
          <button class="btn" onclick="simWeeks('regular')">End of regular season</button>`}
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
-      ${(s.until||[]).length?`<p class="row" style="gap:8px"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
+      ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
       <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
@@ -213,9 +213,9 @@ async function jobCard(){
   const status=j.unemployed?`<p class="bad"><b>You have no job.</b> The AI runs the ${esc(j.team)}; you can simulate the season or follow the steps without taking part. New offers arrive at the end of every season.</p>`
     :c?`<p>Contract: <b>${esc(c.role)}</b> with the ${esc(c.team)} · <b>${c.years_left}</b> year(s) left · ${money(c.salary)} per year${c.years_left<=0?` <span class="warn">— expired: choose an extension or another club</span>`:""}</p>`:"";
   const rows=j.offers.map(o=>`<tr><td><b>${esc(o.label)}</b></td><td><select id="yrs_${o.id}">${o.options.map(x=>`<option value="${x.years}" ${x.years===3?"selected":""}>${x.years} yr · ${money(x.salary)}/yr</option>`).join("")}</select></td><td class="num"><button class="btn primary" onclick="jobAccept('${o.id}')">Accept</button></td></tr>`).join("");
-  return `<div class="card" style="border-color:var(--accent)"><h2>💼 Your job</h2>${status}
+  return `<div class="card bd-accent"><h2>💼 Your job</h2>${status}
     ${rows?`<p class="muted">A shorter contract pays more per year, a longer one is safer. You can take none.</p><table class="scores">${rows}</table>`:(j.unemployed?`<p class="muted">No offers right now.</p>`:"")}
-    ${j.can_quit?`<div class="row" style="margin-top:8px"><button class="btn danger" onclick="jobQuit()">Resign</button><span class="muted fs12">You leave your post; other clubs may contact you at the end of the season.</span></div>`:""}</div>`;
+    ${j.can_quit?`<div class="row mt8"><button class="btn danger" onclick="jobQuit()">Resign</button><span class="muted fs12">You leave your post; other clubs may contact you at the end of the season.</span></div>`:""}</div>`;
 }
 async function jobAccept(id){
   const years=+document.getElementById("yrs_"+id).value;

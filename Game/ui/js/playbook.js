@@ -93,7 +93,7 @@ function showDefKey(key){
   const d=cache.defPlaybook; if(!d)return;
   const x=[...d.fronts,...d.coverages,...d.blitzes].find(i=>i.key===key); if(!x)return;
   const dg=x.diagram, info=[["Package",dg.personnel],["Drawn against",dg.against],["Front",dg.front_name],["Coverage",dg.coverage_name],["Pressure",dg.blitz==="none"?"none":dg.blitz_name]].map(([k,v])=>`<tr><td class="muted">${k}</td><td>${esc(v)}</td></tr>`).join("");
-  $("#modalBox").innerHTML=`<div class="row jsb"><h2 style="margin:0;font-size:16px">${esc(x.name)}${x.base?` <span class="chip">base defense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+  $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0 fs16">${esc(x.name)}${x.base?` <span class="chip">base defense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(dg,true)}</div><div style="min-width:200px"><table><tbody>${info}<tr><td class="muted">Mastery</td><td class="${masteryClass(x.mastery)}"><b>${x.mastery}</b> / 100</td></tr></tbody></table>
     ${x.note?`<p style="margin:10px 0 0">${esc(x.note)}</p>`:""}
     <p class="muted" style="margin:10px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.DL}"></span>DL <span class="lg" style="background:${GRP_COLOR.LB}"></span>LB <span class="lg" style="background:${GRP_COLOR.CB}"></span>CB <span class="lg" style="background:${GRP_COLOR.S}"></span>S · red arrow = pass rush, dashed line = man coverage, circle = zone landmark. The offense (dimmed) is only there for context.</p></div></div>`;
@@ -152,8 +152,8 @@ function vPlaybookDraw(){
 function showPlay(id){
   const p=(cache.playbook||{plays:[]}).plays.find(x=>x.id===id); if(!p)return;
   const info=Object.entries(p.info||{}).map(([k,v])=>`<tr><td class="muted">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
-  const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row" style="gap:6px">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
-  $("#modalBox").innerHTML=`<div class="row jsb"><h2 style="margin:0;font-size:16px">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+  const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row g6">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
+  $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0 fs16">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
     <table><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)} <span class="muted">(${esc((p.diagram.snap_label||"").toLowerCase())})</span></td></tr><tr><td class="muted">Bat</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}${p.assignment?`<tr><td class="muted">Offensive line</td><td>${esc(p.assignment.label)} <span class="muted">· shared with other plays · team ${Math.round(p.assignment.mastery||0)}</span></td></tr>`:""}<tr><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
@@ -176,9 +176,9 @@ async function vSchemes(){
     const useBtn=S.phase==="setup"&&typeof CHAR!=="undefined"?`<button class="btn primary" onclick="useScheme()">Use this system for my coach</button>`:"";
     let body=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">${sideBtns}<span class="muted">|</span>${chips}</div></div>
       <div class="card"><div class="row"><h2 class="m0">${esc(d.name)}</h2><span class="muted">${esc(c.tagline)}</span><span class="ml-auto">${useBtn}</span></div>
-        <div class="grid2" style="margin-top:10px"><div><h3 style="margin:0 0 4px">Football culture</h3>
+        <div class="grid2 mt10"><div><h3 class="mb4 mt0">Football culture</h3>
           <p><b>Origin.</b> ${esc(c.origin)}</p><p><b>Philosophy.</b> ${esc(c.philosophy)}</p><p><b>Known for.</b> ${esc(c.known_for)}</p><p><b>Ideal personnel.</b> ${esc(c.ideal)}</p></div>
-        <div><h3 style="margin:0 0 4px">How it plays</h3>${d.philosophy.map(meter).join("")}
+        <div><h3 class="mb4 mt0">How it plays</h3>${d.philosophy.map(meter).join("")}
           <h3 style="margin:10px 0 0;font-size:13px" class="good">Strengths</h3>${ul(c.strengths)}<h3 style="margin:10px 0 0;font-size:13px" class="warn">Weaknesses</h3>${ul(c.weaknesses)}</div></div></div>`;
     cache.pbRender=vSchemes;
     if(side==="offense"){
@@ -191,7 +191,7 @@ async function vSchemes(){
       const k="scheme_"+side; let cur=(cache.pbTab||{})[k]; if(!tabs.some(t=>t[0]===cur))cur=tabs[0][0];
       body+=`<div class="card"><div class="pbtabs">${tabs.map(t=>`<button class="pbtab ${t[0]===cur?"on":""}" data-k="${k}" data-t="${esc(t[0])}" onclick="pbPickTab(this)">${t[0]} <span>${t[1]}</span></button>`).join("")}</div>${tabs.find(t=>t[0]===cur)[2]}</div>`;
     }else{
-      body+=`<div class="card"><h3 style="margin:0 0 6px">Coverages</h3>${d.coverages.length?d.coverages.map(x=>`<div class="bar"><span class="l" style="width:110px">${esc(x.label)}${d.signature.includes(x.id)?` <span class="chip fs10">SIG</span>`:""}</span><div class="t"><i style="width:${Math.min(100,x.weight*30)}%"></i></div><b style="width:40px;text-align:right">×${x.weight}</b></div>`).join(""):`<p class="muted">No preferred coverage: the plan is chosen against each opponent.</p>`}
+      body+=`<div class="card"><h3 class="mb6 mt0">Coverages</h3>${d.coverages.length?d.coverages.map(x=>`<div class="bar"><span class="l" style="width:110px">${esc(x.label)}${d.signature.includes(x.id)?` <span class="chip fs10">SIG</span>`:""}</span><div class="t"><i style="width:${Math.min(100,x.weight*30)}%"></i></div><b style="width:40px;text-align:right">×${x.weight}</b></div>`).join(""):`<p class="muted">No preferred coverage: the plan is chosen against each opponent.</p>`}
         <p class="muted" style="margin:8px 0 0">${d.blitz!=null?`Blitz rate ×${d.blitz} · Press ${Math.round((d.press||0)*100)} %`:""}${d.personnel.length?` · Favorite packages: ${d.personnel.map(p=>`<b>${esc(p.id)}</b>`).join(", ")}`:""}</p></div>`;
     }
     $("#main").innerHTML=body;
@@ -200,7 +200,7 @@ async function vSchemes(){
 function showSchemePlay(id){
   const all=[...(cache.schemePrev.signature||[]),...(cache.schemePrev.passes||[]),...(cache.schemePrev.runs||[])];
   const p=all.find(x=>x.id===id); if(!p)return;
-  $("#modalBox").innerHTML=`<div class="row jsb"><h2 style="margin:0;font-size:16px">${esc(p.label)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+  $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0 fs16">${esc(p.label)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
     <table><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)}</td></tr></tbody></table>${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}</div></div>`;
   $("#modal").style.display="flex";

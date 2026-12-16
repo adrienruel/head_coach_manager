@@ -78,9 +78,9 @@ async function renderPreview(){
     const years=[...new Set(d.picks.map(p=>p.year))];
     body=years.map(y=>`<h3>Draft ${y}</h3><div class="row" style="gap:6px;flex-wrap:wrap">${d.picks.filter(p=>p.year===y).map(p=>`<span class="chip ${p.from!==d.team?"good":""}" title="Value ${p.value}">T${p.round}${p.from!==d.team?" (via "+esc(p.from)+")":""}</span>`).join("")}</div>`).join("")||`<p class="muted">No pick.</p>`;
   }
-  el.innerHTML=`<div class="card" style="border-color:var(--accent)"><div class="row"><h2 class="m0">${esc(d.team)}</h2><span class="muted" title="Payroll of all current contracts; contracts that expire this offseason are excluded from the committed amount until you re-sign them">${d.players.length} players · payroll ${money(d.payroll)}${d.committed!=null&&d.committed<d.payroll?` (${money(d.committed)} after expiring deals)`:""}${d.cap?` · cap ${money(d.cap)}`:""} · ${d.picks.length} picks</span>
+  el.innerHTML=`<div class="card bd-accent"><div class="row"><h2 class="m0">${esc(d.team)}</h2><span class="muted" title="Payroll of all current contracts; contracts that expire this offseason are excluded from the committed amount until you re-sign them">${d.players.length} players · payroll ${money(d.payroll)}${d.committed!=null&&d.committed<d.payroll?` (${money(d.committed)} after expiring deals)`:""}${d.cap?` · cap ${money(d.cap)}`:""} · ${d.picks.length} picks</span>
     <button class="btn primary" style="margin-left:auto" onclick="${HOME.mode==="scenario"?`startScenario('${HOME.scenario}','${esc(d.team)}')`:`newGame('${esc(d.team)}')`}">Start with the ${esc(d.team)} →</button></div>
-    <div class="subnav" style="margin-top:10px">${tab("players","👥 Roster")}${tab("staff","🧢 Staff")}${tab("picks","🎟️ Picks")}</div>${body}</div>`;
+    <div class="subnav mt10">${tab("players","👥 Roster")}${tab("staff","🧢 Staff")}${tab("picks","🎟️ Picks")}</div>${body}</div>`;
 }
 let START='league';
 let TPL=null, MODE='gm_coach', MODES=[];
@@ -119,7 +119,7 @@ function charCard(){
     ${coach?`<label>${sideLabel} <select onchange="charSide(this.value)">${sideOpts.map(([v,n])=>`<option value="${v}" ${CHAR.side===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label>${CHAR.side==="offense"?"Offensive":"Defensive"} system <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <button class="btn" onclick="previewScheme()">🧠 Preview this system</button>`:""}</div>
-    ${coach?`<p class="muted" style="margin:6px 0 0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
+    ${coach?`<p class="muted mt6 mb0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
     <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>
     ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(CHAR_ATTRS,CHAR.boosts,"coach")}`:""}
     ${gm?`<h3 style="margin:8px 0 2px">GM</h3>${charTable(CHAR_GM_ATTRS,CHAR.gm_boosts,"gm")}`:""}</div>`;

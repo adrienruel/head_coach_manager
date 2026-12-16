@@ -20,10 +20,10 @@ async function vRoster(){
   const canCut=S.phase!=="season_done";
   const gmr=(modeOf()==="coach"||modeOf()==="career")?await gmRequestsCard():await cutAdviceCard(canCut);
   $("#main").innerHTML=`${gmr}
-   <div class="card"><div class="row"><h2 class="m0">Roster — ${check.size}/53 <span class="muted" style="font-weight:400;font-size:12px">IR ${check.ir||0} · Practice ${check.ps||0}/16</span></h2>
+   <div class="card"><div class="row"><h2 class="m0">Roster — ${check.size}/53 <span class="muted fs12 fw4">IR ${check.ir||0} · Practice ${check.ps||0}/16</span></h2>
      <select onchange="cache.fpos=this.value;vRoster()"><option value="">All positions</option>${POS.map(p=>`<option ${p===fpos?"selected":""}>${p}</option>`).join("")}</select>
      <span class="muted">${POS.map(p=>`<span class="${check.by_position[p]<check.minimum[p]?"bad":""}">${p} ${check.by_position[p]}</span>`).join(" · ")}</span></div>
-     ${S.phase==="preseason"?`<p class="muted" style="margin:6px 0"><b>Roster fill</b> : sign free agents, cut, trade, set your depth chart, then launch the season.</p><button class="btn" onclick="go('fa')">Free Agents</button> <button class="btn primary" onclick="go('season')">Proceed to simulation →</button>`:""}
+     ${S.phase==="preseason"?`<p class="muted my6"><b>Roster fill</b> : sign free agents, cut, trade, set your depth chart, then launch the season.</p><button class="btn" onclick="go('fa')">Free Agents</button> <button class="btn primary" onclick="go('season')">Proceed to simulation →</button>`:""}
      ${check.issues.length?`<p class="bad">${check.issues.map(esc).join("<br>")}</p><button class="btn" onclick="autoFix()">Auto-correct (free agents + cuts)</button>`:`<p class="good">Roster valid for the season.</p>`}
    </div>
    <div class="card">${table([
@@ -80,7 +80,7 @@ let ST_DEPTH=null;
 const ST_ROLE={kicker:"Kicker",punter:"Punter",snapper:"Long snapper",holder:"Holder",cover:"Coverage",gunner:"Gunner",block:"Blocker",protect:"Protection",rush:"Rush",returner:"Returner"};
 function drawStDepth(){
   if(!ST_DEPTH)return"";
-  return `<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Special teams</h2>
+  return `<div class="card" style="margin-top:12px"><h2 class="mb6 mt0">Special teams</h2>
     <p class="muted">Eleven players per phase. Any position can play special teams: a receiver who tackles well is worth a linebacker. <b>Knowledge</b> of the phase weighs a lot (a star who does not know the principle is poor here). Stars and starters are exposed: special teams tire and injure (kickoff &gt; punt &gt; field goal). A slot left on <i>Auto</i> is filled by the staff.</p></div>
     <div class="grid2">${Object.entries(ST_DEPTH).map(([ph,d])=>`<div class="card"><div class="row"><h2 class="m0">${d.label}</h2><span class="muted">${d.custom?"partly set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetStDepth('${ph}')">Reset</button>`:""}</div>
       <table class="scores">${d.slots.map(sl=>`<tr><td title="${ST_ROLE[sl.role]||sl.role}"><b>${sl.slot}</b></td>
@@ -94,7 +94,7 @@ async function resetStDepth(ph){try{await api("/api/st_depth_reset",{phase:ph});
 let DEPTH_YOUTH=null;
 async function setDepthYouth(v,auto){try{await api("/api/depth_youth",{youth:auto?null:+v});DEPTH_YOUTH=auto?null:+v;DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}}
 function drawDepth(){
-  $("#main").innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Depth chart</h2>
+  $("#main").innerHTML=`<div class="card"><h2 class="mb6 mt0">Depth chart</h2>
     <p class="muted">Set your starters for each position (the first on the list plays; an injured player is replaced by the next). A position without a setting is managed automatically: best players first.</p>
     <div class="row" style="gap:10px;align-items:center;margin:6px 0"><span class="muted">Automatic lineup preference (positions you have not set by hand; players of close grade):</span>
       <span>Veterans</span><input type="range" min="0" max="100" step="5" value="${DEPTH_YOUTH==null?50:DEPTH_YOUTH}" onchange="setDepthYouth(this.value,false)" ${DEPTH_YOUTH==null?'style="opacity:.55"':""}><span>Youth</span>

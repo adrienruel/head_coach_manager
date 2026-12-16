@@ -15,13 +15,13 @@ function predraftCard(){
   const cur=d.events.find(e=>e.status==="current");
   if(PD.ev!==(cur&&cur.id)){PD.ev=cur&&cur.id;PD.sel=cur?[...cur.picks]:[];PD.q=""}
   const calCur=calCurrent(), strip=calStrip().replace(/<button class="btn primary"[^>]*>[^<]*<\/button>/,"");
-  if(!cur)return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting</h2><p class="muted">Round complete: your scouts have seen everything. Time for the draft.</p></div>`;
-  if(!calCur||calCur.id!==cur.id)return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting: ${esc(cur.name)}</h2><p class="muted">${esc(cur.text)}</p>
+  if(!cur)return strip+`<div class="card"><h2 class="mb6 mt0">Scouting</h2><p class="muted">Round complete: your scouts have seen everything. Time for the draft.</p></div>`;
+  if(!calCur||calCur.id!==cur.id)return strip+`<div class="card"><h2 class="mb6 mt0">Scouting: ${esc(cur.name)}</h2><p class="muted">${esc(cur.text)}</p>
     <p class="muted">This event has not happened yet. Current calendar step: <b>${esc(calCur?calCur.label:"—")}</b>.</p>${calCur?`<button class="btn primary" onclick="calNext()">Complete: ${esc(calCur.label)} ▶</button>`:""}</div>`;
-  if(cur.kind==="auto")return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting: ${esc(cur.name)}</h2>
-    <p class="muted" style="margin:0 0 8px">${esc(cur.text)} ${cur.invited} visitors.</p><button class="btn primary" onclick="pdNext()">Next Step: ${esc(cur.name)} ▶</button></div>`;
-  return strip+`<div class="card"><h2 style="margin:0 0 6px">Scouting: ${esc(cur.name)}</h2>
-    <p class="muted" style="margin:0 0 8px">${esc(cur.text)} <span id="pdBudget">${pdBudget(cur)}</span></p>
+  if(cur.kind==="auto")return strip+`<div class="card"><h2 class="mb6 mt0">Scouting: ${esc(cur.name)}</h2>
+    <p class="muted mb8 mt0">${esc(cur.text)} ${cur.invited} visitors.</p><button class="btn primary" onclick="pdNext()">Next Step: ${esc(cur.name)} ▶</button></div>`;
+  return strip+`<div class="card"><h2 class="mb6 mt0">Scouting: ${esc(cur.name)}</h2>
+    <p class="muted mb8 mt0">${esc(cur.text)} <span id="pdBudget">${pdBudget(cur)}</span></p>
     <div class="row" style="gap:8px;margin-bottom:6px"><input placeholder="Filter" value="${esc(PD.q)}" oninput="pdFilter(this.value)" style="width:160px">
       <button class="btn" onclick="pdSave()">Save pick</button><button class="btn primary" onclick="pdNext()">Next Step: ${esc(cur.name)} ▶</button></div>
     <div id="pdOpts" style="max-height:200px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px">${pdOptions(cur)}</div></div>`;

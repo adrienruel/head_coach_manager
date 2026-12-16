@@ -22,7 +22,7 @@ function firingCard(m){
     <td class="num">${r.contract} yr${r.contract>1?"s":""} · ${money(r.salary||0)}</td><td class="num" title="Half of the remaining contract years">${r.severance?money(r.severance):"–"}</td>
     <td class="${r.advice==="fire"?"warn":"muted"}">${r.advice==="fire"?"⚠ "+r.reasons.map(esc).join(" ; "):"garder"}</td>
     <td><button class="btn danger" onclick="fireStaff('${r.role}','${esc(r.name).replace(/'/g,"")}')">Fire</button></td></tr>`).join("");
-  return `<div class="card" style="border-color:var(--accent)"><div class="row"><h2 class="m0">Firings — who leaves, who stays?</h2>
+  return `<div class="card bd-accent"><div class="row"><h2 class="m0">Firings — who leaves, who stays?</h2>
     <span class="ml-auto"><button class="btn primary" onclick="endFiring()">Finish firings → open the market</button></span></div>
     <p class="muted">Before the market, decide the fate of each member of your staff. A fired coach releases their position (indemnity: half of remaining contract years); a retained coach stays until the end of their contract. The staff council takes into account the season's record and the coach's level compared to the league.</p>
     <table class="scores"><tr><th>Position</th><th>Coach</th><th>Grade</th><th>Rank</th><th>Contract</th><th>Indemnity</th><th>Advice</th><th></th></tr>${rows}</table>${poachBlock(m)}</div>`;
@@ -34,7 +34,7 @@ async function marketPanel(){
     ${l.mine.map(x=>`<div class="${x.status==="Hired"?"good":"bad"}">${x.status==="Hired"?"✓":"✗"} ${esc(ROLE_NAMES[x.role]||x.role)} — ${esc(x.coach)}: ${x.status==="Hired"?(x.reason?esc(x.reason):"Hired"):esc(x.reason)}</div>`).join("")||`<div class="muted">No offers from you.</div>`}
     ${l.league.length?`<div class="muted fs12">In the league: ${l.league.map(h=>`${esc(h.team)} ${esc(h.role)} ← ${esc(h.coach)} (${money(h.salary)})`).join(" · ")}</div>`:""}</div>`).join("");
   const bids=Object.entries(m.bids).flatMap(([role,d])=>Object.entries(d).map(([cid,b])=>`<span class="chip">${esc(ROLE_NAMES[role]||role)} · ${money(b.salary)} · ${b.years} an${b.years>1?"s":""} <a onclick="cancelCoachBid('${role}','${cid}')">✕</a></span>`)).join(" ");
-  return `<div class="card" style="border-color:var(--accent)"><div class="row"><h2 class="m0">Coach Market — round ${Math.min(m.round,m.rounds)}/${m.rounds}</h2>
+  return `<div class="card bd-accent"><div class="row"><h2 class="m0">Coach Market — round ${Math.min(m.round,m.rounds)}/${m.rounds}</h2>
      <span class="muted">Round Positions: ${m.round_roles.map(r=>ROLE_NAMES[r]||r).join(", ")} · staff budget ${money(m.payroll)} / ${money(m.budget)}</span>
      <span class="row ml-auto"><button class="btn primary" onclick="coachRound()">Play round →</button><button class="btn" onclick="coachFinish()">Finish (vacant positions filled automatically)</button></span></div>
      <p class="muted">Round 1: Head coaches, Round 2: Coordinators, Round 3: Position coaches, Round 4: Any open position. Make up to 3 offers per position (salary and length): each coach keeps the offer they like best based on their motivation (money, winning team, philosophy close to your head coach, contract security). Your open staff positions are: ${m.vacant.length?m.vacant.map(r=>ROLE_NAMES[r]).join(", "):"none"}.</p>

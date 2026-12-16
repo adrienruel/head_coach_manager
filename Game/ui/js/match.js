@@ -42,7 +42,7 @@ function r2dJump(id){
 }
 function r2dCard(title,extra=""){
   return `<div class="card"><h3 class="mt0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
-    <p class="row" style="margin:6px 0"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Review</button>
+    <p class="row my6"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Review</button>
     <button class="btn" onclick="R2D.playing=!R2D.playing">⏯</button>
     <select onchange="R2D.speed=parseFloat(this.value)"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>${extra}</p>
     <div class="muted fs12" id="r2dtext"></div></div>`;
@@ -108,16 +108,16 @@ function renderLive(){
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
     <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
     <div class="muted">TO: ${esc(l.away)} ${dots(l.timeouts[l.away]||0)} · ${esc(l.home)} ${dots(l.timeouts[l.home]||0)}</div>${l.momentum?`<div class="muted" title="Momentum: touchdowns and turnovers boost morale, which then drops">Momentum: ${esc(l.away)} ${momTag(l.momentum[l.away])} · ${esc(l.home)} ${momTag(l.momentum[l.home])}</div>`:""}</div>
-    ${l.finished?"":lastPlayHtml(l,true)}${l.finished?"":`<p style="margin:6px 0"><b>${esc(l.offense)}</b> on ball: ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
+    ${l.finished?"":lastPlayHtml(l,true)}${l.finished?"":`<p class="my6"><b>${esc(l.offense)}</b> on ball: ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
     <div style="position:relative;height:18px;background:var(--chip);border-radius:9px;overflow:hidden">
       <div style="position:absolute;left:0;width:${pos}%;height:100%;background:var(--accent);opacity:.25"></div>
       <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1st down"></div>
       <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Ball"></div></div>
     <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>${esc(l.offense)} end zone</span><span>opponent end zone</span></div>
     ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)}: ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
-    ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
+    ${l.has_sheet?`<p class="row mt6 mb0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
       <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
-    <p class="row" style="margin:6px 0 0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
+    <p class="row mt6 mb0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
       <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Disable pre-snap":"Activate pre-snap"}</button></p>`}</div>`;
   const rt=LS.rtab||"log", rtabs=`<div class="pbtabs">${[["log","Game play"],["team","Team stats"],["players","Player stats"]].map(([k,t])=>`<button class="pbtab ${rt===k?"on":""}" onclick="LS.rtab='${k}';renderLive()">${t}</button>`).join("")}</div>`;
   const log=rt==="team"?`<div class="card">${rtabs}${teamStatsTable(l)}</div>`:rt==="players"?`<div class="card">${rtabs}${playerStatsTables(l)}</div>`:`<div class="card">${rtabs}<div style="max-height:520px;overflow:auto">${l.events.map(e=>
@@ -159,7 +159,7 @@ function playerStatsTables(l){
     defense:[["Defense",["tkl","sck","int"]],r=>r],kicking:[["Kicking",["fg"]],r=>({fg:r.fgm+"/"+r.fga})]};
   return [l.user,l.opponent].map(t=>{const c=(b.players||{})[t]||{};
     return `<h3 style="margin:10px 0 4px">${esc(t)}</h3>`+Object.keys(cols).filter(k=>(c[k]||[]).length).map(k=>{const [[title,hd],fn]=cols[k];
-      return `<table class="scores" style="margin-bottom:8px"><tr><th>${title}</th>${hd.map(x=>`<th class="num">${x}</th>`).join("")}</tr>${c[k].slice(0,6).map(r=>{const v=fn(r);
+      return `<table class="scores mb8"><tr><th>${title}</th>${hd.map(x=>`<th class="num">${x}</th>`).join("")}</tr>${c[k].slice(0,6).map(r=>{const v=fn(r);
         return `<tr><td>${esc(r.name.split(/\s+/).filter(Boolean).reverse().join(" "))} <span class="muted">${esc(r.pos)}</span></td>${hd.map(x=>`<td class="num">${v[x]}</td>`).join("")}</tr>`}).join("")}</table>`}).join("")}).join("");
 }
 /* lecture de l'alignement pré-snap : safeties profonds, joueurs dans la boîte, défenseurs collés aux receveurs */
@@ -201,7 +201,7 @@ function decisionPanel(l){
     const dgm=id=>{const d=book&&book.plays.find(x=>x.id===id);return fk?(fd?fd[id]:null):d?d.diagram:null};      // schéma dans la formation choisie
     const diag=id=>{const g=dgm(id);return g?playSvg(g,false):`<div class="tileph"></div>`};
     const tiles=shown.length?shown.map(x=>`<button class="ptile ${LS.play===x.id?"on":""}" onclick="pickPlay('${x.id}')" ondblclick="pickPlay('${x.id}');liveCall()" title="${esc(x.label)}">${diag(x.id)}<b>${esc(x.label)}</b>${q?`<span class="muted">${esc(x.concept_label||x.kind)}</span>`:""}</button>`).join(""):`<p class="muted" style="padding:14px">No play matches this search.</p>`;
-    const sh=l.sheet_now&&l.sheet_now.entries.length?`<div class="row" style="margin-bottom:8px"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</div>`:"";
+    const sh=l.sheet_now&&l.sheet_now.entries.length?`<div class="row mb8"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</div>`:"";
     const chosen=LS.play?all.find(x=>x.id===LS.play):null;
     const rules=o.formation_rules||{};
     const allowed=f=>{const r=(rules[f.id]||{})[LS.personnel];return r===undefined||(chosen?r.includes(chosen.kind):r.length>0)};
