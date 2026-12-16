@@ -804,7 +804,7 @@ def _season_ok(save):
 def week_recap_facts(save, ctx=None, previous=None):
     if not _season_ok(save):
         return None
-    from Game import gameweek, saturday
+    from Game import gameweek, saturday, news_context as NC
     rv = gameweek._last_game_review(save)
     if not rv or save.get("regular_done"):
         return None
@@ -813,23 +813,48 @@ def week_recap_facts(save, ctx=None, previous=None):
     table = sorted(rec, key=lambda t: -saturday._pct(rec[t]))
     hurt = saturday._injured(save, limit=3)
     streak = saturday._streak(save)
+    recent = NC.recent_results(save)
+    nxt = NC.next_opponent(save, rec)
     facts = {"week": int(rv["week"]), "team": team, "opponent": rv["opponent"], "at_home": bool(rv["at_home"]), "points_for": int(rv["for"]), "points_against": int(rv["against"]),
              "result": {"W": "win", "L": "loss", "T": "tie"}[rv["result"]], "record": saturday._fmt(rec.get(team, (0, 0, 0))),
+             "opponent_record": saturday._fmt(rec.get(rv["opponent"], (0, 0, 0))),
              "league_rank": table.index(team) + 1 if team in table else None, "streak": (f"{abs(streak)} {'wins' if streak > 0 else 'losses'} in a row" if abs(streak) >= 2 else None),
+             "last_games": [{"week": g["week"], "opponent": g["opponent"], "score": f"{g['for']}-{g['against']}", "result": g["result"], "home": g["at_home"]} for g in recent],
              "injured_starters": [{"name": surname_first(h["name"]), "position": h["position"], "weeks_out": h["weeks"]} for h in hurt]}
     d = rv.get("detail") or {}
-    if isinstance(d, dict) and d.get("turnovers") is not None:
-        facts["turnovers_in_game"] = len(d["turnovers"])
+    if isinstance(d, dict) and d.get("teams"):
+        facts["team_stats"] = {t: {k: v for k, v in d["teams"][t].items() if k in ("yards", "pass_yards", "rush_yards", "turnovers", "third_down", "sacks_taken", "first_downs", "explosive")}
+                               for t in d["teams"]}
+        facts["turnovers_in_game"] = len(d.get("turnovers") or [])
+        facts["scoring_plays"] = [f"Q{p['quarter']} {p['team']}: {p['text']}" for p in (d.get("scoring") or [])][:8]
         if d.get("big_plays"):
-            facts["longest_play"] = str(d["big_plays"][0]["text"])
+            facts["longest_plays"] = [str(p["text"]) for p in d["big_plays"][:2]]
+    facts["standouts"] = NC.performers(save["year"], rv.get("game_id"), team, rv["opponent"])
+    facts["season_leaders"] = NC.season_leaders(save["year"], team)
+    facts["next_game"] = nxt
+    facts["angles"] = NC.angles(rv, recent, streak, hurt, rec, team, nxt)
+    quote = NC.last_press_quote(save)
+    if quote:
+        facts["coach_said_before_the_game"] = quote
+    facts["earlier_coverage"] = NC.previous_coverage(save, "week_recap")
     facts["_cite"] = [rv["opponent"]] + [h["name"].split()[-1] for h in facts["injured_starters"][:1]]
     return facts
 
 
+WEEK_RECAP_BRIEF = (
+    "Write the weekly column about this team after its game: 380 to 480 words, in 4 or 5 paragraphs. First line: a title with a point of view (no hash, no quotes, not just the score). "
+    "The file lists `angles`, the stories the game suggests, strongest first: pick the ONE that carries the column and weave in one or two others, do not cover them all. "
+    "Open on a scene, a turning point or a verdict, not on the final score (the score can come in the second sentence). "
+    "Use `standouts` and `scoring_plays` to name who actually made the difference, and `team_stats` only when a number explains something (a lost turnover battle, a ground game that took over), never as a list. "
+    "Put the result in the arc of the season using `last_games`, `streak`, `league_rank` and `season_leaders`. "
+    "If `earlier_coverage` is present, these are YOUR previous columns on this team: continue the story (a promise kept or broken, a worry that grew) and do not repeat their openings or vocabulary. "
+    "If `coach_said_before_the_game` is present you may quote it word for word and judge it against what happened; invent no other quote. "
+    "Close on what the next game (`next_game`) will tell us, with a concrete question, not a platitude. Mention the opponent by name.")
+
+
 def week_recap_prompt(facts, previous):
     from Game import news
-    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nWrite the weekly column about this team after its game, about 220 words: a title on the first line (no hash or quotes), "
-            "what the result means for the season, the injuries if any, and what to watch next week. Mention the opponent by name.")
+    return "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n" + WEEK_RECAP_BRIEF
 
 
 def week_recap_template(facts, persona):
@@ -839,6 +864,11 @@ def week_recap_template(facts, persona):
         s += f" That puts them {facts['league_rank']} in the league standings."
     if facts.get("streak"):
         s += f" They are on {facts['streak']}."
+    for a in (facts.get("angles") or [])[:2]:
+        s += f" {a['why'][0].upper() + a['why'][1:]}."
+    stand = (facts.get("standouts") or {}).get(facts["team"]) or []
+    if stand:
+        s += " Standouts: " + "; ".join(f"{p['name']} ({p['line']})" for p in stand[:3]) + "."
     if facts["injured_starters"]:
         s += " Injury report: " + ", ".join(f"{h['name']} ({h['position']}, {h['weeks_out']} week(s))" for h in facts["injured_starters"]) + "."
     return f"Week {facts['week']}: {facts['team']} {facts['result']}", s
@@ -863,14 +893,36 @@ def race_facts(save, ctx=None, previous=None):
         for i, row in enumerate(conf["in"] + conf["bubble"]):
             if row["team"] == mine:
                 facts["your_team"] = {"team": mine, "record": row["record"], "status": "in the playoff picture" if row in conf["in"] else "on the bubble"}
+    from Game import news_context as NC
+    facts["last_games"] = [{"week": g["week"], "opponent": g["opponent"], "result": g["result"]} for g in NC.recent_results(save, 4)]
+    facts["remaining_for_your_team"] = _remaining(save, rec)
+    facts["earlier_coverage"] = NC.previous_coverage(save, "playoff_race")
     facts["_cite"] = [conf_out["AFC"]["in"][0]["team"], conf_out["NFC"]["in"][0]["team"]]
     return facts
 
 
+def _remaining(save, rec):
+    """Matchs restants de votre équipe avec le bilan de chaque adversaire (calendrier à venir)."""
+    from Game import gameweek, saturday
+    sched = gameweek._sched(save["year"])
+    if sched is None:
+        return []
+    mine = sched[(sched["Week"] > int(save.get("week", 0))) & ((sched["Home"] == save["team"]) | (sched["Away"] == save["team"]))]
+    return [{"week": int(r.Week), "opponent": (r.Away if r.Home == save["team"] else r.Home), "home": bool(r.Home == save["team"]),
+             "opponent_record": saturday._fmt(rec.get(r.Away if r.Home == save["team"] else r.Home, (0, 0, 0)))} for r in mine.itertuples()]
+
+
+RACE_BRIEF = (
+    "Write the playoff race column: 380 to 480 words, 4 or 5 paragraphs. First line: a title with a point of view (no hash, no quotes). "
+    "Do not recite the standings: tell the story of the race. Which conference is tighter and why, who is on a surge or sliding (use `last_games` only for the user's team), "
+    "which bubble team has the best or worst road left. If `your_team` is in the file, give it at least two paragraphs: where it stands, what `remaining_for_your_team` looks like game by game "
+    "(name the opponents that matter, the ones with good `opponent_record`), and what record it probably needs. Never claim a team is clinched or eliminated unless the file shows it. "
+    "If `earlier_coverage` is present, these are YOUR previous columns: say what changed since, do not repeat their wording. Close on one concrete date or game that will decide things.")
+
+
 def race_prompt(facts, previous):
     from Game import news
-    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\nWrite the playoff race column, about 250 words: a title on the first line (no hash or quotes), "
-            "the leaders of each conference, the teams on the bubble, and the user's team if it is in the file.")
+    return "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n" + RACE_BRIEF
 
 
 def race_template(facts, persona):
@@ -904,9 +956,11 @@ def _never(facts, save_team=None):
 
 
 SERIES.update({
-    "week_recap": {"label": "Week recap", "facts": week_recap_facts, "prompt": week_recap_prompt, "template": week_recap_template, "min_words": 80, "max_tokens": 700},
-    "playoff_race": {"label": "Playoff race", "facts": race_facts, "prompt": race_prompt, "template": race_template, "min_words": 100, "max_tokens": 900},
+    "week_recap": {"label": "Week recap", "facts": week_recap_facts, "prompt": week_recap_prompt, "template": week_recap_template, "min_words": 250, "max_tokens": 1500, "temperature": 0.85},
+    "playoff_race": {"label": "Playoff race", "facts": race_facts, "prompt": race_prompt, "template": race_template, "min_words": 250, "max_tokens": 1500, "temperature": 0.85},
     "press": {"label": "Press conference", "facts": press_facts, "prompt": lambda f, p: "", "template": press_template, "short": True, "min_words": 5, "max_tokens": 50,
               "llm_if": _never, "tag": press_tag},
 })
 PERSONAS.update({"week_recap": JOURNALISTS, "playoff_race": [MARKET_WRITER] + JOURNALISTS[:1], "press": [COMMENTATOR]})
+
+from Game import news_events  # noqa: E402,F401  (séries de moments forts : mi-saison, vestiaire, bilan, trophées, Hall of Fame)

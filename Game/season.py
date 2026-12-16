@@ -961,9 +961,15 @@ def compute_awards(save):
     with open(f"Games/{year}/awards.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
     from Game import hall_of_fame
+    inducted = []
     try:
-        hall_of_fame.record_from_save(save, result)                 # mémoire de la ligue (honneurs, champion, notes) et élection du Hall of Fame
+        inducted = hall_of_fame.record_from_save(save, result)      # mémoire de la ligue (honneurs, champion, notes) et élection du Hall of Fame
     except (OSError, KeyError, ValueError):
+        pass
+    try:
+        from Game import news
+        news.on_season_end(save, result, inducted)                  # actualités : bilan de saison, cérémonie des trophées, promotion du Hall of Fame
+    except Exception:  # noqa: BLE001 - une actualité ne doit jamais bloquer la fin de saison
         pass
     return result
 

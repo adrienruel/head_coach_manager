@@ -16,7 +16,7 @@ EN COURS
    - statistiques : leader à la réception ~1 490 yds (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier ; plus de stats avancées par joueur / équipe / saison ;
    - Hall of Fame : FAIT (Game/hall_of_fame.py : élection annuelle, score par poste, honneurs / bagues / notes mémorisés) ; à caler au health check (hof_per_year, hof_max_position_share, hof_positions, seuils provisoires) ;
      reste : cérémonie / bio des membres, fiche dédiée, statistiques OL et défenseurs de couverture (sacks concédés, passes défendues) pour affiner le score. All-Pro / Pro Bowl : faits (équipe de la saison dans l'onglet des records, badges sur la fiche).
-2. Amélioration des storylines IA (Game/news.py, news_series.py) : qualité des articles, séries manquantes (vestiaire, course aux playoffs, mi-saison), benchmark Ollama.
+2. Storylines IA : FAIT (bilan hebdo et course aux playoffs enrichis : acteurs du match, angles, fil narratif, citation de presse ; nouvelles séries Game/news_events.py : mi-saison, vestiaire, bilan de saison, cérémonie des trophées, classe du Hall of Fame). Reste : benchmark Ollama, articles FA / draft à enrichir sur le même modèle, angle coach / propriétaire (patience), tester avec le vrai LLM.
 3. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
 4. Équilibrage restant :
    - wins_std qui monte de ~3,5 (saisons 1-2) à ~4,3 : facteur caché qui s'accumule (maîtrise du playbook, chimie, coachs) ; les 7 variantes de mesure sont à refaire (résultats perdus) ;

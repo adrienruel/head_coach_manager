@@ -95,7 +95,12 @@ def system_prompt(persona, short=False):
             "No technical variable names, no formulas like \"according to the file\". Vary the vocabulary: do not repeat the same word from one paragraph to another. "
             "Never write a field name from the folder. American football vocabulary: free agency, free agents, signing, salary cap, draft, franchise, quarterback, cornerback... "
             "(no \"transfer,\" \"free agency,\" or European football terms).")
-    return base + (" Respond in a single paragraph, with no title." if short else "")
+    craft = (" CRAFT: you are a columnist, not a stats feed. Write like someone who watched the game and has a take: a clear point of view, concrete images, a human angle "
+             "(a player's night, a coach's gamble, a locker room mood that the facts support), sentences of varied length, transitions between paragraphs. "
+             "Never open two articles the same way; avoid stock phrases (\"in a thrilling clash\", \"all eyes on\", \"only time will tell\", \"at the end of the day\"). "
+             "Use a number only when it proves a point, and never more than two per sentence. When the file gives you `earlier_coverage`, you remember your own earlier columns and build on them. "
+             "Judge and interpret from the facts (why it happened, what it means) but never invent a fact, a quote, an injury, a play or a number that is not in the file.")
+    return base + (" Respond in a single paragraph, with no title." if short else craft)
 
 
 def split_title(text):
@@ -231,6 +236,18 @@ def on_week(save, week):
         enqueue(save, "week_recap", f"w{week}", week=week)
         if week >= 8 and week % 3 == 2:
             enqueue(save, "playoff_race", f"w{week}", week=week)
+        if week == 9:
+            enqueue(save, "midseason", f"w{week}", week=week)
+        if week in (5, 11, 16):
+            enqueue(save, "locker_room", f"w{week}", week=week)
+
+
+def on_season_end(save, awards, inducted=None):
+    """Fin des playoffs : bilan de la saison, cérémonie des trophées et, s'il y en a une, promotion du Hall of Fame."""
+    enqueue(save, "season_wrap", "final")
+    enqueue(save, "awards_night", "final", ctx={"awards": awards})
+    if inducted:
+        enqueue(save, "hof_class", "final", ctx={"inducted": inducted})
 
 
 def on_press(save, entry):
