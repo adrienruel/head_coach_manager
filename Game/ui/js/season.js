@@ -7,9 +7,9 @@ function planCard(s){
   if(!s.plan_options||s.regular_done||modeOf()==="gm")return "";
   S.planNow={...s.week_plan};
   const sel=(k,list,cur)=>`<select onchange="setPlan('${k}',this.value)">${list.map(o=>`<option value="${o.id}" ${o.id===cur?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`;
-  return `<div class="card"><h2>Game Week</h2><div class="row"><label>Game plan (Monday) ${sel("plan",s.plan_options.plan,s.week_plan.plan)}</label>
+  return `<div class="card"><h2>Standing week plan</h2><div class="row"><label>Game plan (Monday) ${sel("plan",s.plan_options.plan,s.week_plan.plan)}</label>
     <label>Practices (Tuesday–Friday) ${sel("practice",s.plan_options.practice,s.week_plan.practice)}</label></div>
-    <p class="muted">The game plan highlights well-graded players at the concerned positions; practice strengthens the offense or defense, or shortens injuries (recovery). Valid until the next selection.</p></div>`;
+    <p class="muted">Applies every week, simulated or played, on top of the day-by-day choices of the Week tab. The game plan highlights well-graded players at the concerned positions; practice strengthens the offense or defense, or shortens injuries (recovery). Valid until you change it.</p></div>`;
 }
 async function setPlan(kind,value){
   const cur=(S.planNow||{practice:"balanced",plan:"balanced"});cur[kind]=value;S.planNow=cur;
@@ -152,10 +152,10 @@ async function vSeasonBody(){
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
       ${(s.until||[]).length?`<p class="row" style="gap:8px"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted" style="font-size:12px">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
-      <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}${planCard(s)}</div>
+      <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
-      <div class="sub" data-sub="settings" id="engSlot"></div>`;
+      <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
     setSub("season",SUBS.season||"week");
     if(document.getElementById("sheetCard"))loadSheet();
     if(document.getElementById("collegeCard"))loadCollege();
