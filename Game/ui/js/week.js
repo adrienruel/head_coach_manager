@@ -198,6 +198,8 @@ function meetingCard(m,withActions=true,part){
   const title=m.playoffs?`Playoffs · ${esc(m.round||"")}`:`Week ${m.week}`;
   if(!g)return `<div class="card"><h2>${title} · Coaches meeting</h2><p class="muted">${m.playoffs?"Your team is not playing this round (unqualified, eliminated, or bye).":"Bye week: no game."}</p>${review}
     ${m.playoffs?`<button class="btn primary" onclick="simRound()">Simulate Round</button>`:""}</div>`;
+  if(modeOf()==="gm")return `<div class="card"><h2>${title}</h2><p>Next game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Your AI coach handles the game plan and practices.</p>
+    <h3>Last game review</h3>${review}${matchButtons(m)}</div>`;
   const sc=m.scouting, keys=(sc.report.keys||[]).slice(0,5);
   const planOf=side=>m.can_plan?m.can_plan[side]:m.can_coach;               // mode Carrière : un coordinateur offensif ne prépare que l'attaque
   const opt=(list,sel,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block"><input type="checkbox" ${sel.includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleFocus('${side}','${o.id}',this)"> ${esc(o.label)}</label>`).join("");

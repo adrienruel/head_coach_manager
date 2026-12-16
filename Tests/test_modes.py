@@ -112,5 +112,25 @@ class GmCharacterAndRequests(unittest.TestCase):
         self.assertEqual(list(out["Final Grade"]), [66.0, 60.0, 60.0])
         self.assertEqual(list(board["Final Grade"]), [60.0, 60.0, 60.0])             # l'original n'est pas modifié
 
+class GmModeCoachOnly(unittest.TestCase):
+    def test_gm_mode_cannot_touch_coach_actions_even_by_direct_call(self):
+        gm = {"phase": "season", "mode": "gm", "team": "X"}
+        both = {"phase": "season", "mode": "gm_coach", "team": "X"}
+        for path in ("/api/depth_set", "/api/depth_youth", "/api/st_depth_set", "/api/defense_camp_run", "/api/team_speech", "/api/press_answer", "/api/week_plan", "/api/training_camp_run"):
+            with self.assertRaises(ValueError, msg=path):
+                modes.check_route(gm, path)
+            modes.check_route(both, path)                        # GM + Coach : rien n'est bloqué
+
+    def test_coach_mode_cannot_touch_gm_actions(self):
+        coach = {"phase": "season", "mode": "coach", "team": "X"}
+        for path in ("/api/fa_sign", "/api/trade_execute", "/api/draft_pick", "/api/staff_fire", "/api/coach_finish", "/api/shop_player", "/api/prospect_watch", "/api/extend"):
+            with self.assertRaises(ValueError, msg=path):
+                modes.check_route(coach, path)
+        modes.check_route(coach, "/api/depth_set")
+
+    def test_gm_mode_keeps_its_own_actions(self):
+        modes.check_route({"phase": "season", "mode": "gm", "team": "X"}, "/api/fa_sign")
+
+
 if __name__ == "__main__":
     unittest.main()

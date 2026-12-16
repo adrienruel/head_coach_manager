@@ -79,6 +79,8 @@ function tabsFor(ph){
   if(ph==="setup")return["setup","schemes"];
   const all=["roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","season","scouting","news","stats","teams"];
   if(ph==="preseason")all.unshift("preseason");
+  if(modeOf()==="coach")return all.filter(t=>!["staff","resign","fa","prospects","draft","trade"].includes(t));      // mode Coach : le GM IA tient staff, re-signatures, free agency, draft et échanges (l'effectif reste consultable)
+  if(modeOf()==="gm")return all.filter(t=>!["depth","locker","playbook","scouting"].includes(t));      // mode GM : le coach IA tient composition, vestiaire, playbook et préparation des matchs
   return modeOf()==="career"?["career",...all]:all;
 }
 /* écrans en lecture seule : les parties que l'IA gère pour vous restent consultables mais sans actions */
@@ -99,7 +101,8 @@ function careerReadonly(t){
   return "";
 }
 const roMessage=t=>modeOf()==="career"?careerReadonly(t):(((READONLY[modeOf()]||{})[t])||"");
-function defaultTab(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"preseason",season:"season",season_done:"season"}[ph]||"roster"}
+function defaultTab(ph){const d=defaultTab0(ph);return tabsFor(ph).includes(d)?d:"roster"}
+function defaultTab0(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"preseason",season:"season",season_done:"season"}[ph]||"roster"}
 /* menu latéral : les 10 écrans regroupés en 4 rubriques ; la rubrique de la phase en cours est signalée */
 const NAV_GROUPS=[["Start","🆕",["setup"]],["Team","🏈",["career","roster","depth","locker","staff"]],["Market","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook","schemes"]],["Week","📅",["preseason","season","scouting"]],["League","🏆",["news","stats","teams"]]];
 const NAV_ICON={news:"📰",preseason:"🏕️",career:"🧭",roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",schemes:"🧠",setup:"🆕",prospects:"🔍"};

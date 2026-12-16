@@ -58,7 +58,7 @@ function bodyBlock(d){
     ${d.body.map(z=>`<div class="bar"><span class="l">${esc(z.label)}</span><div class="t"><i class="cur" style="width:${z.rating}%;background:${gradeColor(z.rating+(z.rating<70?0:0))}"></i></div><b style="width:28px;text-align:right">${z.rating}</b><span class="muted" style="width:60px;font-size:11px">${z.damage>0?"−"+z.damage:""}</span></div>`).join("")}</div>`;
 }
 function focusBlock(d,id){
-  const f=d.dev_focus; if(!f)return "";
+  const f=d.dev_focus; if(!f||modeOf()==="gm")return "";            // mode GM : le coach IA règle l'entraînement
   const cur=f.current||f.default;
   return `<div class="card" style="margin:10px 0"><b>Offseason focus</b> <span class="muted" style="font-size:12px">Auto: the staff chooses (modest effect). Physical / Skill / Mental: the targeted category progresses ×1.5 and declines less, the others ×0.75. Balanced: ×1.1 everywhere. Applied to end-of-season progression.</span>
     <div class="row" style="margin-top:6px;gap:6px">${Object.entries(f.options).map(([k,n])=>`<button class="btn ${cur===k?"primary":""}" onclick="setDevFocus('${id}','${k}')">${esc(n)}</button>`).join("")}</div></div>`;

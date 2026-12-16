@@ -97,6 +97,9 @@ COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", 
 
 
 CAREER_GM_ROUTES = {"/api/roster_flag"}
+# Mode GM seulement : tout ce qui touche à la préparation et à la composition reste au coach IA (rien n'est modifiable, même par appel direct à l'API)
+COACH_MODE_GM_ONLY = {"/api/shop_player", "/api/prospect_watch"}      # (les autres actions du GM sont déjà dans GM_ROUTES)
+GM_MODE_COACH_ONLY = {"/api/depth_youth", "/api/st_depth_set", "/api/st_depth_reset", "/api/defense_camp_run", "/api/team_speech", "/api/press_answer"}
 
 
 def check_route(save, path, body=None):
@@ -121,6 +124,10 @@ def check_route(save, path, body=None):
         if path in COACH_ROUTES and not controls_coach(save):
             raise ValueError("Career Mode: this action is not in your current responsibilities.")
         return
+    if mode_of(save) == "coach" and path in COACH_MODE_GM_ONLY:
+        raise ValueError("Mode Coach : this action is handled by your team's AI GM.")
+    if mode_of(save) == "gm" and path in GM_MODE_COACH_ONLY:
+        raise ValueError("Mode GM : this action is handled by your team's AI coach.")
     if path in GM_ROUTES and not controls_gm(save):
         raise ValueError(f"Mode {MODES[mode_of(save)]['label']} : this action is handled by your team's AI GM.")
     if path in COACH_ROUTES and not controls_coach(save):
