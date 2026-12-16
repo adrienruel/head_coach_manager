@@ -129,7 +129,7 @@ class HOF(unittest.TestCase):
         ap = {g["position"]: [p["player_id"] for p in g["players"]] for g in t["all_pro"]}
         pb = {g["position"]: [p["player_id"] for p in g["players"]] for g in t["pro_bowl"]}
         self.assertEqual(ap["QB"], ["Q1"])
-        self.assertEqual(ap["WR"], ["W1", "W2"])
+        self.assertEqual(ap["WR"], ["W1", "W2", "W3"])                                   # 3 WR dans l'équipe All-Pro
         self.assertEqual(sorted(pb["QB"]), ["Q1", "Q2", "Q3", "Q4", "Q5"])                   # 3 par conférence : AFC (Q1, Q3, Q5 ; Q6 et Q7 restent dehors) et NFC (Q2, Q4)
         self.assertNotIn("Q6", pb["QB"])
         afc = [p for g in t["pro_bowl"] if g["position"] == "WR" for p in g["players"] if p["conference"] == "AFC"]

@@ -22,9 +22,11 @@ import pandas as pd
 HONORS, CHAMPIONS, GRADES = "Players/season_honors.csv", "Players/champions.csv", "Players/grade_history.csv"
 MEMBERS, BALLOT = "Players/hall_of_fame.csv", "Players/hof_ballot.csv"
 
-ALLPRO_SLOTS = {"QB": 1, "RB": 1, "WR": 2, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "CB": 2, "S": 2, "K": 1, "P": 1, "LS": 1}      # 1re équipe de la saison
+# 1re équipe de la saison, d'après l'équipe All-Pro de l'AP 2024-2025 : 1 QB, 1 RB (+ FB), 3 WR, 1 TE, 5 OL (2 T, 2 G, C), 5 DL (3 edge + 2 intérieurs), 2 LB, 3 CB (dont le slot), 2 S, K, P, LS
+ALLPRO_SLOTS = {"QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 5, "LB": 2, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 # Pro Bowl : places PAR CONFÉRENCE (AFC et NFC ont chacune leur équipe), d'après les effectifs réels du Pro Bowl
-PRO_BOWL_SLOTS = {"QB": 3, "RB": 2, "WR": 4, "TE": 2, "OL": 8, "DL": 6, "LB": 5, "CB": 3, "S": 3, "K": 1, "P": 1, "LS": 1}
+# (rosters 2026 : 3 QB, 3 RB + 1 FB, 4 WR, 2 TE, 3 T + 3 G + 2 C, 3 edge + 3 intérieurs, 3 OLB + 2 ILB, 4 CB, 3 S, K, P, LS ; 44 joueurs par conférence avec le retourneur et le spécialiste des équipes spéciales)
+PRO_BOWL_SLOTS = {"QB": 3, "RB": 3, "WR": 4, "TE": 2, "OL": 8, "DL": 6, "LB": 5, "CB": 4, "S": 3, "K": 1, "P": 1, "LS": 1}
 PRO_BOWL_KEEP = 3                                           # on garde les joueurs jusqu'à ce rang (en multiple des places d'une conférence) pour pouvoir les classer par conférence
 POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0}
 PRODUCTION_MAX = 30.0
