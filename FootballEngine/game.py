@@ -25,6 +25,7 @@ STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
 PENALTY_RATE = 0.064
 KR_TD_RATE, PR_TD_RATE = 0.008, 0.010       # retours pour touchdown (moteur abstrait), par retour joué : ~1 pour 125 coups d'envoi, ~1 pour 100 punts retournés
+INT_TOUCHBACK = 20              # interception dans l'en-but sans retour au-delà : touchback, ballon au 20
 KICKOFF_CATCH = 5               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
@@ -102,8 +103,10 @@ class Game:
         self._kicking_team = self.other(self.first_receiver)
         self._ot_possessions = 0
         self._ot_first_td = False
+        self._ot_safety = False
         self._ot_mark = {home.name: 0, away.name: 0}
         self._two_minute = False
+        self._two_minute_hit = False
 
     # ------------------------------------------------------------------ utilitaires
     def other(self, name: str) -> str:
@@ -188,9 +191,11 @@ class Game:
     def _tick(self, seconds: int):
         before = self.clock
         self.clock = max(0, self.clock - seconds)
+        self._two_minute_hit = False
         if self.quarter in (2, 4) and before > 120 >= self.clock > 0 and seconds > 6:      # « two-minute warning » : l'horloge s'arrête à 2:00
             self.clock = 120
             self._two_minute = True
+            self._two_minute_hit = True                  # cette action s'est arrêtée sur l'avertissement (un temps mort ne rend pas de temps)
 
     # ------------------------------------------------------------------ changements de possession
     def _flip(self, new_yard: int):
@@ -310,7 +315,7 @@ class Game:
         rng = self.rng
         off_t, def_t = self.teams[self.offense], self.teams[self.other(self.offense)]
         s = self.state()
-        if s.quarter == 4 and s.diff > 0 and self.down <= 3 and 0 < self.clock <= (4 - self.down) * 40:
+        if s.quarter == 4 and s.diff > 0 and self.down <= 3 and 0 < self.clock <= self._kneel_window():
             return self._kneel()
         if self.down == 4:
             kicker = off_t.best("K")
@@ -462,6 +467,8 @@ class Game:
     def _consider_timeouts(self, ev, offense: str, defense: str):
         """Après une action qui a fait tourner l'horloge, la défense puis l'attaque peuvent appeler un temps mort (IA ou contrôleur)."""
         if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or ev.seconds < 27:
+            return
+        if self._two_minute_hit:                       # l'avertissement des 2 minutes vient d'arrêter l'horloge : un temps mort ne rendrait que du temps en trop
             return
         for team, on_offense in ((defense, False), (offense, True)):
             if self.timeouts.get(team, 0) <= 0:
@@ -651,6 +658,7 @@ class Game:
             self._bump(res.qb, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
             return self._advance(ev, yards, "scramble", self._out_of_bounds(res, 0.25, 0.25), off_t, kind="scramble")
         if k == "throwaway":
+            self._bump(res.qb, off_t.name, pass_att=1)                 # passe jetée dans le vide : une tentative incomplète (comme en NFL)
             ev.result, ev.yards, ev.seconds = "throwaway", 0, self._runoff("pass", True)
             self._tick(ev.seconds)
             return self._next_down(ev, off_t)
@@ -675,8 +683,10 @@ class Game:
             self._bump(res.defender, def_t.name, ints=1)
             ev.result, ev.turnover, ev.seconds = "interception", True, self._runoff("pass", False)
             self._tick(ev.seconds)
-            spot = int(R.clip(self.yard + res.air_yards if res.air_yards else self.yard + R.Tuning.AIR[concept.depth][0], 1, 99))
-            new_yard = 100 - spot + res.return_yards
+            raw = self.yard + (res.air_yards if res.air_yards else R.Tuning.AIR[concept.depth][0])
+            spot = int(R.clip(raw, 1, 99))
+            end_zone = raw >= 100                                                  # interception dans l'en-but
+            new_yard = INT_TOUCHBACK if end_zone and res.return_yards < INT_TOUCHBACK else 100 - spot + res.return_yards
             ev.yards = res.return_yards
             self.offense = self.other(self.offense)
             self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
@@ -780,6 +790,8 @@ class Game:
         ev.points = 2
         ev.flags.append("safety")
         self._pending_kick_by = off_t.name
+        if self.overtime:
+            self._ot_safety = True                             # prolongation : un safety termine le match
 
     def _field_goal(self, off_t, kicker, distance):
         snap_delta, bad_snap = self._snap(off_t.name)
@@ -885,13 +897,34 @@ class Game:
             self._conversion(td_team)
             self._kickoff_pending, self._kicking_team = True, td_team
 
+    KNEEL_RUNOFF, KNEEL_STOPPED = 40, 2      # secondes d'un genou à terre : horloge qui tourne jusqu'au snap suivant, ou arrêtée par un temps mort
+
+    def _kneel_window(self) -> int:
+        """Temps que l'attaque peut écouler à genoux d'ici la 4e tentative : chaque temps mort restant de la défense arrête l'horloge après un genou."""
+        kneels = 4 - self.down
+        stops = min(kneels, self.timeouts.get(self.other(self.offense), 0))
+        return self.KNEEL_RUNOFF * (kneels - stops) + self.KNEEL_STOPPED * stops
+
     def _kneel(self):
-        ev = self._new_event("kneel", 40, result="kneel", yards=-1)
-        self._tick(40)
+        defense = self.other(self.offense)
+        seconds = self.KNEEL_RUNOFF
+        use_timeout = False
+        if self.timeouts.get(defense, 0) > 0:                 # la défense menée arrête l'horloge (IA : toujours ; contrôleur : s'il le veut)
+            ctrl = self.controllers.get(defense)
+            wants = ctrl.timeout(self.state(), game=self) if ctrl and hasattr(ctrl, "timeout") else None
+            use_timeout = True if wants is None else bool(wants)
+        if use_timeout:
+            seconds = self.KNEEL_STOPPED
+        ev = self._new_event("kneel", seconds, result="kneel", yards=-1)
+        self._tick(seconds)
         self.yard = max(1, self.yard - 1)
         self.dist += 1
         self.down += 1
         self._emit(ev, ev.situation)
+        if use_timeout and self.clock > 0:
+            self.timeouts[defense] -= 1
+            t = self._new_event("timeout", 0, result=defense, flags=[f"left_{self.timeouts[defense]}"])
+            self._emit(t, t.situation)
 
     # ------------------------------------------------------------------ boucle
     def _preseason_rotation(self) -> None:
@@ -957,7 +990,7 @@ class Game:
                 if ended:
                     self._ot_possessions += 1
                 lead = self.score[self.home.name] - self.score[self.away.name]
-                if lead != 0 and ended and (self._ot_possessions >= 2 or any(self.score[t] - self._ot_mark[t] >= 6 for t in self.score)):
+                if lead != 0 and ended and (self._ot_possessions >= 2 or self._ot_safety or any(self.score[t] - self._ot_mark[t] >= 6 for t in self.score)):
                     break
                 self._ot_mark = dict(self.score) if ended else self._ot_mark
         return self.result()
