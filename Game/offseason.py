@@ -488,8 +488,8 @@ def roster_fill_round(save):
 def _player_terms(ratings, player_id, guarantee, years):
     """(âge, risque de blessure, taux de garantie, crédit du joueur) d'une offre de l'utilisateur ; sans taux, celui d'une équipe neutre."""
     r = ratings[ratings["player_id"] == player_id].iloc[0]
-    age, risk = int(r["age"]), float(SG.injury_risk(float(r.get("durability", 70) or 70), age))
-    return age, risk
+    age = int(r["age"])
+    return age, float(SG.injury_risk(float(r.get("durability", 70) or 70), age))
 
 
 def _offer_guarantee(save, ratings, player_id, guarantee, years):

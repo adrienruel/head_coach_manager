@@ -65,6 +65,17 @@ class Guarantees(unittest.TestCase):
         self.assertLess(guaranteed_old, guaranteed_young)
         self.assertLess(guaranteed_old, light)
 
+    def test_trade_delta_prefers_the_lightly_guaranteed_contract(self):
+        """Même joueur, même salaire : l'équipe qui reçoit le contrat très garanti d'un vétéran fragile y gagne moins."""
+        def player(guarantee):
+            return {"player_id": "X", "position": "QB", "grade": 80.0, "age": 32, "years": 3, "salary": 20e6, "ask": 20e6, "guarantee": guarantee, "risk": 0.6}
+        roster = [{"player_id": "Y", "position": "QB", "grade": 70.0, "age": 27, "years": 3, "salary": 5e6, "ask": 5e6}]
+        heavy = PT.trade_delta(roster, [player(0.7)], [], {"QB": 60.0})["delta"]
+        light = PT.trade_delta(roster, [player(0.05)], [], {"QB": 60.0})["delta"]
+        self.assertGreater(light, heavy + 20)
+        giving = lambda g: PT.trade_delta([player(g)] + roster, [], [player(g)], {"QB": 60.0})["delta"]      # noqa: E731
+        self.assertGreater(giving(0.7), giving(0.05))                                                           # se débarrasser d'un contrat lourd soulage
+
     def test_default_pct_scales_with_salary_and_age(self):
         self.assertEqual(G.default_pct(1.2e6, 25, 2025), 0.0)
         self.assertGreater(G.default_pct(30e6, 27, 2025), G.default_pct(5e6, 27, 2025))
