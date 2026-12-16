@@ -493,4 +493,12 @@ def _ensure_draft_capital(year):
         template["Owner"] = template["Team"]
         template["Pick"] = 1000 * template["Round"]
         dc = pd.concat([dc, template], ignore_index=True)
+    # avant la draft, aucun pick ne peut manquer : un instantané pris en pleine draft en a perdu (pick déjà utilisé),
+    # l'ordre de sélection avait alors un trou et la simulation de la draft plantait. Le pick manquant revient à son équipe.
+    teams, rounds = teams_info()["Team"].tolist(), sorted(dc["Round"].unique())
+    have = set(zip(dc["Year"], dc["Team"], dc["Round"]))
+    missing = [{"Team": t, "Round": int(r), "Year": int(y), "Owner": t, "Pick": 1000 * int(r), "Value": 0.0}
+               for y in range(year, year + 3) for t in teams for r in rounds if (y, t, r) not in have]
+    if missing:
+        dc = pd.concat([dc, pd.DataFrame(missing)[dc.columns]], ignore_index=True)
     dc.to_csv("Rosters/draft_capital.csv", index=False)
