@@ -1,9 +1,9 @@
 Position;Philosophy;awareness;accuracy;arm_talent;speed;learning;size;durability;trucking;agility;carrying;stamina;catching;route running;pass_block_footwork;pass_block_strenght;run_block_footwork;run_block_strength;vision;tackle;pass_rush_technique;pass_rush_strength;strength;block_shedding;man_coverage;zone_coverage;kick_accuracy;kick_power;long_snapping
-QB;Pocket;18;18;18;7;10;5;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
-QB;Strong Arm;18;18;18;7;10;5;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
-QB;Game Manager;18;18;18;7;10;5;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
-QB;Balanced;18;18;18;7;10;5;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
-QB;Scrambler;18;18;18;7;10;5;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
+QB;Pocket;21;23;15;6;7;4;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
+QB;Strong Arm;21;23;15;6;7;4;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
+QB;Game Manager;21;23;15;6;7;4;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
+QB;Balanced;21;23;15;6;7;4;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
+QB;Scrambler;21;23;15;6;7;4;5;1;1;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
 RB;Workhorse;5;0;0;10;5;3;5;7;3;10;8;3;3;1;1;1;1;8;0;0;0;0;0;0;0;0;0;0
 RB;Power;5;0;0;10;5;3;5;10;3;10;5;3;3;1;1;1;1;8;0;0;0;0;0;0;0;0;0;0
 RB;Elusive;5;0;0;13;5;3;5;3;10;10;5;3;3;1;1;1;1;8;0;0;0;0;0;0;0;0;0;0

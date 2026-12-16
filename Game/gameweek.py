@@ -211,7 +211,8 @@ def meeting(save):
     from Game import training
     rep = save.get("training_report") or {}
     out["training"] = {"share": training.share(save), "options": training.SHARES,
-                       "report": rep if rep.get("year") == save.get("year") else None, "special_teams": {**training.st_view(save), "suggestions": _st_suggestions(save)}}
+                       "report": rep if rep.get("year") == save.get("year") else None, "special_teams": {**training.st_view(save), "suggestions": _st_suggestions(save)},
+                       "situational": training.sit_view(save)}
     return out
 
 

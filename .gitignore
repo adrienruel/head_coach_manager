@@ -7,3 +7,6 @@ Game/presets/
 Game/backups/
 Game/save.json
 build_tmp/
+# Bytecode Python (régénéré à chaque lancement)
+__pycache__/
+*.pyc

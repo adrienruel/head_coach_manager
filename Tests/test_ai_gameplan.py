@@ -55,11 +55,17 @@ class Coherence(unittest.TestCase):
         run_heavy = team(oc={"run_pass": 15, "pass_depth": 35}, dc={"blitz": 20, "man_zone": 20})
         air_raid = team(oc={"run_pass": 90, "pass_depth": 85})
         blitzer = team(dc={"blitz": 90, "man_zone": 85})
-        self.assertIn("run_inside", GP.ai_plan(run_heavy).offense)
-        self.assertIn("pass_deep", GP.ai_plan(air_raid).offense)
-        self.assertIn("pass_rush", GP.ai_plan(blitzer).defense)
-        self.assertIn("press_man", GP.ai_plan(blitzer).defense)
-        self.assertIn("zone_discipline", GP.ai_plan(run_heavy).defense)
+        neutral = {k: 0.0 for k in GP.UNIT_LEAGUE}                   # effectif dans la moyenne : seule la philosophie parle (les forces de l'effectif ont leur propre test)
+        old = GP.unit_profile
+        GP.unit_profile = lambda t: dict(neutral)
+        try:
+            self.assertIn("run_inside", GP.ai_plan(run_heavy).offense)
+            self.assertIn("pass_deep", GP.ai_plan(air_raid).offense)
+            self.assertIn("pass_rush", GP.ai_plan(blitzer).defense)
+            self.assertIn("press_man", GP.ai_plan(blitzer).defense)
+            self.assertIn("zone_discipline", GP.ai_plan(run_heavy).defense)
+        finally:
+            GP.unit_profile = old
 
 
 class StrengthsAndWeaknesses(unittest.TestCase):

@@ -16,6 +16,7 @@ from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
+from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS, canonical_formation
 from FootballEngine.roster import Player, TeamSheet
@@ -586,13 +587,17 @@ class Game:
         pa += bonus
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
+        pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
+        sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
+        pa += sit_o
+        pd_ += sit_d
         if self.engine == "2d" and P2D.supports("run", play.id):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press)
         else:
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
-                                ev.offense_call.get("formation"), dcall.blitz != "none")
+                                ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
         self._spatial(ev, res)
         yards = min(res.yards, 100 - self.yard)
         td = self.yard + yards >= 100
@@ -618,6 +623,10 @@ class Game:
         pa += bonus
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
+        pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "pass", concept.depth)
+        sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
+        pa += sit_o
+        pd_ += sit_d
         pp += DEF_FRONTS[dcall.front or "base"].rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.025 * (qb_coach.teaching - 70.0) / 10.0 - 0.016 if qb_coach else 0.0          # le coach des QB prépare ses lectures (x2 : le QB dépend plus de son encadrement)
@@ -708,6 +717,14 @@ class Game:
             ev.flags.append("dpi")
             return
         self._next_down(ev, off_t)
+
+    def _situation_points(self, off_t, def_t, off, dfn):
+        """Football de situation (FootballEngine/situations.py) : points de préparation de l'attaque et de la défense dans la situation de l'action."""
+        sit = SIT.classify(self.down, self.dist, self.yard, self.quarter, self.clock)
+        if sit is None:
+            return 0.0, 0.0
+        return (SIT.points(off_t, "offense", sit, off.everyone(), off_t.oc.play_calling),
+                SIT.points(def_t, "defense", sit, dfn.everyone(), def_t.dc.gameplanning))
 
     def _run_threat(self, off_name, def_name):
         """Part de crédit que la défense donne à la course (1 = équipe normale : ~42 % de courses) d'après ce qu'elle a vu de cette attaque (match + scouting) : sans course, la fausse remise ne mord plus."""

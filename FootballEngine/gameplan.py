@@ -146,6 +146,24 @@ def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: st
     return a, d, p
 
 
+# --- Mentalité de 3e essai : sur 3e / 4e essai avec au moins THIRD_FROM yards à faire, la défense joue la passe et la ligne du 1er essai
+# (comme un focus de plan de match qui ne s'applique qu'à ces actions). Elle gagne des points sur les passes et en perd un peu sur les courses.
+THIRD_FROM = 3
+THIRD_PASS_POINTS = {"short": 10.0, "intermediate": 6.0, "deep": 3.0}     # par profondeur de la passe : la défense se place à hauteur de la ligne du 1er essai
+THIRD_RUN_COST = 1.5
+SHORT_RUN_POINTS, SHORT_PASS_COST = 3.0, 1.5       # 3e / 4e et court (moins de THIRD_FROM yards) : la défense se resserre contre la course
+
+
+def third_down_points(dc_quality: float, down: int, distance: int, kind: str, depth: str = "short") -> float:
+    """Points pour la défense (négatifs quand elle a joué l'autre option) selon la mentalité de 3e essai ; l'exécution dépend du coordinateur défensif."""
+    if down < 3:
+        return 0.0
+    q = quality(dc_quality)
+    if distance < THIRD_FROM:
+        return q * SHORT_RUN_POINTS if kind == "run" else -q * SHORT_PASS_COST
+    return q * THIRD_PASS_POINTS.get(depth, 0.0) if kind == "pass" else -q * THIRD_RUN_COST
+
+
 # --- Plan de l'IA : philosophie du staff + forces et faiblesses de l'équipe + adversaire ; la qualité de lecture dépend des coachs
 LEAGUE_MEAN, LEAGUE_SPREAD = 70.0, 12.0
 

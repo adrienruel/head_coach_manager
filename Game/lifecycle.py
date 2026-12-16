@@ -67,6 +67,7 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     playbook_learning.offseason_decay()                 # le playbook non entretenu s'oublie un peu
     from Game import training
     training.st_offseason()                             # préparation des équipes spéciales : retour vers la valeur de départ
+    training.sit_offseason()                            # préparation au football de situation : idem
     from Game import career_stats
     career_stats.archive()                              # historique compact des statistiques (repris dans les presets)
     from FootballEngine import adapter
@@ -137,6 +138,8 @@ def ensure_gms():
 def ensure_long_snappers():
     """Données d'avant le poste de long snapper (parties sauvegardées, presets anciens) : ajoute les LS, leur colonne, et le plaquage des RB / WR / TE. True si modifié."""
     from Players import add_long_snappers, st_attributes
+    if not os.path.exists(os.path.join("Players", "all_players_ratings.csv")):      # rien à migrer (données incomplètes, projet de test)
+        return False
     added = add_long_snappers.migrate(".")
     touched = st_attributes.migrate(".")
     return bool(added or touched)

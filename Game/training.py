@@ -94,8 +94,192 @@ def set_st_share(save, value):
 
 
 def time_factor(save, team=None) -> float:
-    """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales servies (1 à la part par défaut)."""
-    return (100.0 - st_share(save, team)) / (100.0 - DEFAULT_ST)
+    """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales et le football de situation servis (1 aux parts par défaut)."""
+    return (100.0 - st_share(save, team) - sit_share(save, team)) / (100.0 - DEFAULT_ST - DEFAULT_SIT)
+
+
+# ----------------------------------------------------------------------------- football de situation
+# Une part du temps (save["sit_practice"] : 0 / 10 / 20 %, 10 % par défaut et pour les IA) est prise sur le playbook et l'entraînement personnel,
+# comme les équipes spéciales. Elle fait monter la préparation de l'équipe à chaque situation (3e essai, courte distance / ligne de but,
+# zone rouge, 2 minutes), en attaque et en défense (Teams/situational_readiness.csv), vers une cible qui dépend de la part et du coordinateur du côté
+# (gameplanning) ; la vitesse dépend de son teaching. Les joueurs apprennent aussi la situation (clés « sit:* » du playbook,
+# Game/playbook_learning._train_situations) et en jouant (snaps). Effet en match : FootballEngine/situations.py.
+SIT_LEVELS = {"light": 0, "normal": 10, "intense": 20}
+DEFAULT_SIT = 10
+SIT_START = 70.0
+SIT_RATE = 0.22
+
+
+def sit_share(save, team=None) -> int:
+    """Part du temps d'entraînement donnée au football de situation (en %) ; les équipes IA gardent la part par défaut."""
+    if team is None or team == save.get("team"):
+        return int(save.get("sit_practice", DEFAULT_SIT))
+    return DEFAULT_SIT
+
+
+def set_sit_share(save, value):
+    value = SIT_LEVELS.get(value, value)
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("Situational football share unknown.")
+    if value not in SIT_LEVELS.values():
+        raise ValueError("Situational football share: 0, 10, or 20%.")
+    save["sit_practice"] = value
+    write_save(save)
+    return {"sit_practice": value}
+
+
+def load_sit_focus() -> dict:
+    from FootballEngine import roster
+    return roster.load_sit_focus()
+
+
+def write_sit_focus(values: dict):
+    from FootballEngine import roster
+    rows = [(t, f) for t, f in sorted(values.items()) if f]
+    pd.DataFrame(rows, columns=["Team", "situation"]).to_csv(roster.SIT_FOCUS_PATH, index=False)
+
+
+def sit_focus(save, team=None):
+    """Situation travaillée en priorité cette semaine (None : les quatre à parts égales). Les équipes IA choisissent la leur chaque semaine (ai_sit_focus)."""
+    if team is None or team == save.get("team"):
+        return save.get("sit_focus") or None
+    return load_sit_focus().get(team)
+
+
+def set_sit_focus(save, value):
+    from FootballEngine import situations as SIT
+    value = value or None
+    if value is not None and value not in SIT.SITUATIONS:
+        raise ValueError("Unknown situation.")
+    save["sit_focus"] = value
+    write_save(save)
+    if save.get("team"):
+        cur = load_sit_focus()
+        cur[save["team"]] = value
+        write_sit_focus(cur)
+    return {"sit_focus": value}
+
+
+def ai_sit_focus(team, league=None, week=0):
+    """
+    Priorité d'une équipe IA : la situation où ses titulaires (attaque et défense ensemble) sont le plus en retard sur la moyenne de la ligue
+    (`league` : {situation: maîtrise moyenne}). Sans retard net (début de saison : tout le monde au même niveau), elle fait tourner les situations.
+    """
+    import zlib
+    from FootballEngine import situations as SIT
+    m = _sit_mastery(team)
+    if m and league:
+        gap = {s: sum(m[side][s] for side in m) / len(m) - league.get(s, 0.0) for s in SIT.SITUATIONS}
+        worst = min(gap, key=gap.get)
+        if gap[worst] < -0.5:
+            return worst
+    return SIT.SITUATIONS[(zlib.crc32(str(team).encode()) + int(week or 0)) % len(SIT.SITUATIONS)]
+
+
+def _league_sit_mastery(teams):
+    """Maîtrise moyenne des titulaires de la ligue par situation (attaque et défense ensemble)."""
+    from FootballEngine import situations as SIT
+    vals = {s: [] for s in SIT.SITUATIONS}
+    for t in teams:
+        m = _sit_mastery(t)
+        for s in SIT.SITUATIONS:
+            if m:
+                vals[s].append(sum(m[side][s] for side in m) / len(m))
+    return {s: sum(v) / len(v) for s, v in vals.items() if v}
+
+
+def sit_target(share_pct: float, gameplanning: float = 70.0) -> float:
+    """Préparation vers laquelle tend une équipe : 75 à 10 % de temps et un coordinateur moyen ; +/- 5 selon le gameplanning du coordinateur."""
+    return max(0.0, min(100.0, 50.0 + 2.5 * share_pct + 5.0 * (gameplanning - 70.0) / 30.0))
+
+
+def load_sit_readiness() -> dict:
+    from FootballEngine import roster
+    return roster.load_sit_readiness()
+
+
+def write_sit_readiness(values: dict):
+    from FootballEngine import roster
+    rows = [(t, side, round(v, 2)) for t, sides in sorted(values.items()) for side, v in sorted(sides.items())]
+    pd.DataFrame(rows, columns=["Team", "side", "readiness"]).to_csv(roster.SIT_READY_PATH, index=False)
+
+
+def _coordinators():
+    """{équipe: {offense: (gameplanning, teaching) de l'OC, defense: (gameplanning, teaching) du DC}}."""
+    from FootballEngine import roster
+    out = {}
+    for t, c in roster.coach_table().items():
+        oc, dc = c.get("OC") or roster.Coach(), c.get("DC") or roster.Coach()
+        out[t] = {"offense": (oc.gameplanning, oc.teaching), "defense": (dc.gameplanning, dc.teaching)}
+    return out
+
+
+def sit_week(save, teams=None, coordinators=None, choose_focus=True):
+    """Après chaque semaine : la préparation de chaque équipe (attaque et défense) se rapproche de sa cible, d'autant plus vite que le coordinateur enseigne bien."""
+    teams = list(teams) if teams is not None else list(_teams())
+    coordinators = coordinators if coordinators is not None else _coordinators()
+    cur = load_sit_readiness()
+    out = {}
+    for t in teams:
+        out[t] = {}
+        for side in ("offense", "defense"):
+            gp, teach = (coordinators.get(t) or {}).get(side, (70.0, 70.0))
+            r = (cur.get(t) or {}).get(side, SIT_START)
+            rate = SIT_RATE * max(0.6, min(1.4, 1.0 + (teach - 70.0) / 50.0))
+            out[t][side] = r + rate * (sit_target(sit_share(save, t), gp) - r)
+    write_sit_readiness({**cur, **out})
+    if choose_focus:                                    # priorité de la semaine suivante : la vôtre (réglage) et celle de chaque équipe IA
+        league = _league_sit_mastery(teams)
+        write_sit_focus({t: (sit_focus(save) if t == save.get("team") else ai_sit_focus(t, league, save.get("week"))) for t in teams})
+    if save.get("team") in out:
+        prev = save.get("sit_report") or {}
+        start = prev.get("start") if prev.get("year") == save.get("year") else {s: round((cur.get(save["team"]) or {}).get(s, SIT_START), 1) for s in ("offense", "defense")}
+        save["sit_report"] = {"year": save.get("year"), "readiness": {s: round(v, 1) for s, v in out[save["team"]].items()}, "start": start}
+    return out
+
+
+def sit_offseason():
+    """Intersaison : la préparation retombe vers la valeur de départ (nouveaux joueurs, coordinateurs qui changent)."""
+    cur = load_sit_readiness()
+    if cur:
+        write_sit_readiness({t: {s: SIT_START + 0.3 * (v - SIT_START) for s, v in sides.items()} for t, sides in cur.items()})
+
+
+def sit_view(save):
+    """Écran de la semaine : part du temps, préparation de votre attaque et de votre défense, rang dans la ligue, maîtrise de vos joueurs par situation."""
+    from FootballEngine import situations as SIT
+    me = save.get("team")
+    cur = load_sit_readiness()
+    mine = cur.get(me) or {}
+    out = {"share": sit_share(save), "options": SIT_LEVELS, "reference": SIT.READY_REF, "sides": {}}
+    for side in ("offense", "defense"):
+        league = sorted((v.get(side, SIT_START) for v in cur.values()), reverse=True)
+        r = mine.get(side, SIT_START)
+        out["sides"][side] = {"readiness": round(r, 1), "rank": 1 + sum(v > r for v in league) if league and side in mine else None, "teams": len(league),
+                              "points": round(SIT.READY_SLOPE * (r - SIT.READY_REF) / 10.0, 2)}
+    out["mastery"] = _sit_mastery(me)
+    out["labels"] = SIT.LABELS
+    out["focus"] = sit_focus(save)
+    out["advice"] = sit_advice(save)
+    rep = save.get("sit_report") or {}
+    out["report"] = rep if rep.get("year") == save.get("year") else None
+    return out
+
+
+def _sit_mastery(team):
+    """Maîtrise moyenne de vos titulaires (attaque / défense) pour chaque situation (référence de la ligue : situations.MASTERY_REF)."""
+    from FootballEngine import roster, knowledge
+    from FootballEngine import situations as SIT
+    try:
+        sheet = roster.load_team(team)
+    except (KeyError, OSError, ValueError):
+        return {}
+    starters = {"offense": [p for pos, n in (("QB", 1), ("RB", 1), ("WR", 3), ("TE", 1), ("OL", 5)) for p in sheet.at(pos, n)],
+                "defense": [p for pos, n in (("DL", 4), ("LB", 3), ("CB", 3), ("S", 2)) for p in sheet.at(pos, n)]}
+    return {side: {s: round(sum(knowledge.own_mastery(p, SIT.key(s)) for p in ps) / max(1, len(ps)), 1) for s in SIT.SITUATIONS}
+            for side, ps in starters.items()}
 
 
 def st_target(st_pct: float, teaching: float = 70.0) -> float:
@@ -271,3 +455,89 @@ def week_development(save, week=None, rng=None):
                                "season": (int(prev.get("season", 0)) if prev.get("year") == save.get("year") else 0) + sum(gains[p] for p in mine),
                                "year": save.get("year")}
     return gains
+
+
+SIT_ADVICE_MIN = 8                 # actions minimum dans une situation (sur la saison) pour en juger
+SIT_ADVICE_GAP = 0.06              # écart de réussite à la ligue (par action) au-delà duquel le staff s'en inquiète
+
+
+def sit_season_record(year, team):
+    """
+    Votre saison dans chaque situation : {situation: {offense: (actions, réussites), defense: (actions, réussites adverses)}} d'après les
+    journaux des matchs joués (une réussite : 1er essai ou touchdown).
+    """
+    import json
+    import os
+    from FootballEngine import situations as SIT
+    out = {s: {"offense": [0, 0], "defense": [0, 0]} for s in SIT.SITUATIONS}
+    path = f"Games/{year}/schedule.csv"
+    if not os.path.exists(path):
+        return out
+    sched = pd.read_csv(path)
+    games = sched[(sched["Home"] == team) | (sched["Away"] == team)]["GameId"]
+    for gid in games:
+        log = f"Games/{year}/GameLogs/{gid}_events.json"
+        if not os.path.exists(log):
+            continue
+        with open(log, encoding="utf-8") as f:
+            events = json.load(f)
+        for e in events:
+            if e.get("type") not in ("run", "pass", "sack"):
+                continue
+            st = e.get("situation") or {}
+            try:
+                sit = SIT.classify(int(st["down"]), int(st["distance"]), int(st["yard_line"]), int(st["quarter"]), int(st["clock"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+            if sit is None:
+                continue
+            side = "offense" if st.get("offense") == team else "defense" if st.get("defense") == team else None
+            if side is None:
+                continue
+            out[sit][side][0] += 1
+            out[sit][side][1] += int(bool(e.get("first_down") or e.get("touchdown")))
+    return out
+
+
+def sit_advice(save, record=None):
+    """
+    Conseil du staff : où les situations coûtent cher cette saison (réussite par action contre la moyenne de la ligue, en attaque et en défense),
+    quelle situation travailler en priorité, et quelle part du temps y donner. Rien n'est fait à votre place.
+    """
+    from FootballEngine import situations as SIT
+    team = save.get("team")
+    record = record if record is not None else sit_season_record(save.get("year"), team)
+    issues = []
+    for s in SIT.SITUATIONS:
+        ref = SIT.LEAGUE_SUCCESS[s]
+        for side in ("offense", "defense"):
+            n, ok = record.get(s, {}).get(side, (0, 0))
+            if n < SIT_ADVICE_MIN:
+                continue
+            rate = ok / n
+            gap = (ref - rate) if side == "offense" else (rate - ref)          # > 0 : vous faites moins bien que la ligue
+            issues.append({"situation": s, "label": SIT.LABELS[s], "side": side, "plays": n, "rate": round(rate, 3), "league": ref,
+                           "gap": round(gap, 3), "cost": round(gap * n, 1)})
+    bad = sorted((i for i in issues if i["gap"] >= SIT_ADVICE_GAP), key=lambda i: -i["cost"])
+    ready = load_sit_readiness().get(team) or {}
+    low = [side for side in ("offense", "defense") if ready.get(side, SIT_START) < SIT.READY_REF - 5]
+    if not issues:
+        return {"focus": None, "share": sit_share(save), "level": None, "issues": [],
+                "why": "Not enough games yet to judge your situational football: keep the normal load."}
+    if len(bad) >= 2 or (bad and low):
+        level = "intense"
+    elif not bad and all(i["gap"] < 0 for i in issues) and not low:
+        level = "light"
+    else:
+        level = "normal"
+    focus = bad[0]["situation"] if bad else None
+    if bad:
+        b = bad[0]
+        verb = "convert" if b["side"] == "offense" else "allow"
+        why = (f"{b['label']} costs you the most: you {verb} {b['rate']:.0%} of plays ({b['plays']} plays) against {b['league']:.0%} for the league"
+               f" ({'offense' if b['side'] == 'offense' else 'defense'}). Make it this week's priority.")
+    else:
+        why = "Your situational football holds up against the league: no situation needs priority."
+    if low:
+        why += f" Your {' and '.join(low)} preparation is below an AI team's."
+    return {"focus": focus, "share": SIT_LEVELS[level], "level": level, "issues": bad[:4], "why": why}

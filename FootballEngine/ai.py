@@ -216,6 +216,9 @@ OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10"
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
 SPAM_FROM, SPAM_MIN_PLAYS = 0.50, 8      # un détail de jeu (profondeur, côté) au-delà de 50 % des jeux vus, après 8 jeux : la défense mise dessus avec ses tags
 DEPTH_ADAPT = 1.2                     # force de l'adaptation des couvertures aux profondeurs de passe observées (exp(DEPTH_ADAPT x confiance x gain en points))
+# 3e / 4e essai (au moins THIRD_FOCUS_FROM yards à faire) : la défense pense passe d'abord (part de l'incertitude retirée vers la passe :
+# plus de nickel / dime) ; son plan de 3e essai (gameplan.third_down_points) défend la ligne du 1er essai
+THIRD_FOCUS_FROM, THIRD_PASS_SHIFT = 3, 0.35
 PASS_LIKELIHOOD = {"10": 3.0, "11": 1.25, "20": 1.3, "12": 0.6, "13": 0.35, "21": 0.45, "22": 0.25}   # P(passe | personnel) relatif à la moyenne
 
 
@@ -450,6 +453,9 @@ class DefenseAI:
         rng = self.rng
         scheme = SCH.defense_scheme(self.dc.scheme)
         p_pass = self.estimate_pass(s, off_personnel, tend, opp_name, opp_oc)
+        third = s.down >= 3 and s.distance >= THIRD_FOCUS_FROM          # 3e / 4e essai à jouer : la défense se prépare d'abord à la passe
+        if third:
+            p_pass += THIRD_PASS_SHIFT * (1.0 - p_pass)
         # personnel
         if off_personnel in ("10", "20"):
             pers = "dime" if (p_pass > 0.75 and s.distance >= 6 and rng.random() < 0.6) else "nickel"

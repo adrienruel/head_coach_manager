@@ -59,6 +59,7 @@ class T2:
     # --- course : duels de blocage
     RUN_SHED, RUN_SCALE = 0.045, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
+    ST_CONTACT = 1.7                         # retours : distance à laquelle un bloqueur prend son homme en terrain ouvert (1,35 en ligne)
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
     NEAR_SHED = 1.6                          # un défenseur bloqué se dégage plus facilement quand le porteur passe à côté de lui
     RUN_CTX_W = 1.0                          # poids des points de contexte (coachs, tags, plans) dans chaque duel
@@ -85,7 +86,7 @@ class T2:
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
     SACK_BIAS, SACK_SCALE = -0.6, 6.5        # recalé sur le moteur abstrait : ~2,3 sacks par équipe et par match (NFL ~2,4)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
-    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.03, 0.01, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
+    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.005, 0.006, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
     SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
     # --- lecture et lancer
     READ_DT = 0.55
@@ -96,17 +97,17 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.60, 0.65, 1.80          # imprécision du lancer (yards) par profondeur
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.50, 0.55, 1.55          # imprécision du lancer (yards) par profondeur (0,60 / 0,65 / 1,80 : ~56 % de passes réussies)
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.965, 0.004, 0.14
-    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.1, 1.3, 14.0
+    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.5, 1.3, 14.0       # -1,1 : réussite du 2D ~5 points sous le moteur de ligue
     INT_SHARE = 0.21
     INT_STRAY = 0.11                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur ~0,8 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE = 0.30
-    THROWAWAY = 0.2
-    FORCE_MIN, SAFE_AWAY = -2.2, 0.30          # fin de progression sans pression : sous -2,2 yards de fenêtre, ballon jeté dehors (selon l'awareness)
+    THROWAWAY = 0.12
+    FORCE_MIN, SAFE_AWAY = -3.5, 0.10          # fin de progression sans pression : sous -3,5 yards de fenêtre, ballon jeté dehors (selon l'awareness ; -2,2 / 0,30 : ~10 % de passes jetées)
     OPTION_SCALE = 3.0                       # le moteur 2D réagit moins aux points de contexte : la lecture de l'option pèse plus
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
@@ -386,7 +387,8 @@ def _break_skill(c: Body) -> float:
         v = c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
     else:
         v = c.p.mix(trucking=.4, agility=.4, size=.2)
-    cap, slope = (BACK_BREAK_CAP, BACK_BREAK_SLOPE) if c.group == "RB" else (BREAK_CAP, BREAK_SLOPE)
+    back = c.group == "RB" and not c.info.get("returner")         # le retourneur est placé comme un RB, mais le plafond des running backs ne le concerne pas
+    cap, slope = (BACK_BREAK_CAP, BACK_BREAK_SLOPE) if back else (BREAK_CAP, BREAK_SLOPE)
     return v if v <= cap else cap + slope * (v - cap)
 
 
@@ -492,6 +494,11 @@ def _escort(w: World, o: Body, c: Body, skip=()):
         o.hold(0.6)
         return
     tgt = o.info.get("target") if w.st else None
+    if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.info.get("lane_block") and tgt.dist(c) < 30.0:
+        ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)              # kickoff dynamique : chaque bloqueur attaque l'homme de son couloir, sur sa route vers le porteur
+        lead = min(3.0, o.dist(tgt) / 3.0)
+        o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
+        return
     if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.dist(tgt) < 12.0 and tgt.dist(c) < 25.0:
         ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)              # retour : chaque bloqueur garde son homme et se place entre lui et le porteur
         o.steer(tgt.x + ux * 0.8, tgt.y + uy * 0.8, arrive=False)
@@ -542,7 +549,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
         cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1]
         beaten = o.info.get("beaten")
         for d in cands:
-            if d is None or d.state == "down" or d.dist(o) > 1.35 or d in skip:
+            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else 1.35) or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
                 continue
@@ -568,6 +575,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
            + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
            - defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
     ctx += T2.RUN_ADJ.get(play.id, 0.0)
+    ctx -= R.Tuning.RZ_RUN * R.red_zone_squeeze(100.0 - los)              # zone rouge : la défense se resserre (comme le moteur de ligue)
     option = R.option_decision(off, dfn, def_tags[0] if def_tags else None, blitz is not None and bool(blitz.extra_rushers), rng) if play.option else None
     if option is not None:                                   # le QB lit l'ailier : il garde (style « sneak » : le QB porte) ou il donne (le back porte)
         ctx += T2.OPTION_SCALE * (R.Tuning.OPTION_RIGHT if option["correct"] else R.Tuning.OPTION_WRONG)
@@ -842,8 +850,11 @@ def _project(r: Body, T: float, t_now: float) -> Tuple[float, float]:
     return g.x, g.y
 
 
+ARM_SPEED, ARM_SPEED_REF = 0.15, 84.0      # vitesse du ballon (yards/s) par point de bras autour d'un bras moyen de titulaire (0,11 : le bras pesait trois fois moins que la précision)
+
+
 def _ball_speed(qb, depth: str) -> float:
-    v = 17.0 + 0.11 * (qb["arm_talent"] - 70.0)
+    v = 17.0 + 0.11 * (ARM_SPEED_REF - 70.0) + ARM_SPEED * (qb["arm_talent"] - ARM_SPEED_REF)      # même vitesse qu'avant pour un bras moyen de titulaire
     return v * (1.05 if depth == "deep" else 1.0)
 
 
@@ -903,7 +914,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         rv_of = lambda p: p.mix(pass_rush_technique=.55, pass_rush_strength=.45)      # noqa: E731
         star_p = max(rushers, key=rv_of)
         ol_avg = sum(o.mix(pass_block_footwork=.5, pass_block_strenght=.5) for o in off.ol) / len(off.ol)
-        star_plan = R.star_rusher_plan(rv_of(star_p) - ol_avg + cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality)
+        star_rv = R.RUSH_REF + R.DL_RUSH_WEIGHT * (rv_of(star_p) - R.RUSH_REF)      # même échelle que le moteur de ligue (resolve.make_pairs)
+        star_plan = R.star_rusher_plan(star_rv - ol_avg + cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality)
                                        + plan_pressure - R.Tuning.PRESS_CENTER + FORMATIONS[formation]["pressure"], oc_quality, rng)
         if star_plan == "max":
             protect = True
@@ -914,6 +926,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
               + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0))
     ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
+    rz = R.Tuning.RZ_PASS * R.red_zone_squeeze(yards_to_goal)          # zone rouge : la défense se resserre (comme le moteur de ligue)
+    if rz:
+        ctx = {k: v - rz for k, v in ctx.items()}
     if double_receivers:                                             # receveurs désignés par la défense : bracket (ouverture en moins), les autres un peu plus libres
         qd = max(0.6, min(1.0, 0.6 + 0.4 * (dc_quality - 40.0) / 60.0))
         for t in off.wrs + off.tes + off.rbs:
@@ -1055,7 +1070,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "WR" and b is not screen_b and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
                 b.state, b.info["screen_from"] = "screen", 0.4
     vb = _ball_speed(qbp, depth)
-    acc_mix = qbp.mix(accuracy=.5, arm_talent=.4, awareness=.1) if depth == "deep" else qbp.mix(accuracy=.75, awareness=.1, arm_talent=.15)
+    acc_mix = R.throw_skill(qbp, depth)
     pressured = False
     reads: List[Dict] = []
     i_read, next_read = 0, None
@@ -1177,7 +1192,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 outcome = "scramble"
                 break
             if best is not None and not pressured and best[0] < T2.FORCE_MIN and \
-                    rng.random() < R.clip(T2.SAFE_AWAY + 0.01 * (aware - 75.0), 0.2, 0.9):
+                    rng.random() < R.clip(T2.SAFE_AWAY + 0.01 * (aware - 75.0), 0.05, 0.9):
                 outcome = "throwaway"                                           # poche propre, personne d'ouvert : il ne force pas
                 break
             if best is not None and (not imminent or best[0] > -2.5):

@@ -36,6 +36,10 @@ class ST:
     CTX = 0.0                     # points de contexte du retour de kickoff (duels, plaquages), en plus du coordinateur des équipes spéciales
     CTX_PUNT = 3.0                # ... et du retour de dégagement
     SAFETY_DEPTH = 14.0           # les safeties de la couverture visent 14 yards devant le point de réception
+    # kickoff « dynamique » (NFL depuis 2024) : la couverture s'aligne à la ligne des 40 de l'équipe qui reçoit, le mur de bloqueurs entre ses 30 et 35 ;
+    # personne ne bouge (sauf le kicker et le retourneur) avant que le ballon soit attrapé ou touche le sol
+    DYNAMIC = True
+    DYN_COVER_X, DYN_SETUP_X = 41.0, (30.0, 35.0)
     MAX_T = 14.0
 
 
@@ -138,6 +142,13 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
             off_slots.append(Slot(p, "J", _group(p), kick_x - 1.0, y))
         for i, p in enumerate(back):
             off_slots.append(Slot(p, "B", _group(p), land_x + 14.0, land_y + (i - 0.5) * 6.0))
+    elif ST.DYNAMIC:                                               # kickoff dynamique : 9 bloqueurs dans la zone d'alignement, les autres près du retourneur
+        for i, p in enumerate(blockers):
+            if i < 9:
+                x, y = rng.uniform(*ST.DYN_SETUP_X), 6.0 + i * (G.FIELD_W - 12.0) / 8
+            else:
+                x, y = land_x + 8.0, G.MID + (i - 9.5) * 8.0
+            off_slots.append(Slot(p, "B", _group(p), x, y))
     else:                                                          # front line, deuxième rideau, deux bloqueurs près du retourneur
         for i, p in enumerate(blockers):
             if i < 5:
@@ -155,6 +166,8 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
             x, y = kick_x + 0.5, 4.5 if i == 0 else G.FIELD_W - 4.5
         elif punt:
             x, y = kick_x + 1.0, G.MID + (i - 2 - (n - 3) / 2) * 2.2
+        elif ST.DYNAMIC:
+            x, y = ST.DYN_COVER_X, 4.0 + i * (G.FIELD_W - 8.0) / max(1, n - 1)
         else:
             x, y = kick_x + 1.0, 4.0 + i * (G.FIELD_W - 8.0) / max(1, n - 1)
         label = "G" if punt and i < 2 else "S" if i in safeties else "C"
@@ -164,6 +177,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     w = P.World(rng, kick_x, G.MID, off_slots, def_slots, {}, record)
     w.st = True
     c = w.off[0]
+    c.info["returner"] = True
     res = ReturnResult(kind, returner=ret, catch_x=land_x)
     for b in w.off[1:]:
         b.state = "block"
@@ -186,9 +200,22 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     cov = sorted((d for d in w.dfn if d.pair is None and d.label not in ("K", "P", "LS")), key=lambda d: d.y)
     for o, d in zip(blk, cov):
         o.info["target"] = d
+        if not punt and ST.DYNAMIC:
+            o.info["lane_block"] = True
     w.frame()
+    frozen = ST.DYNAMIC and not punt                               # kickoff dynamique : les deux équipes attendent la réception
     while w.t < t_land - 1e-9:
         w.t += DT
+        if frozen:
+            for b_ in w.bodies:
+                if b_ is c:
+                    c.steer(land_x, land_y)
+                elif b_.label == "K":
+                    b_.steer(land_x + 25.0, G.MID, factor=0.7)
+                else:
+                    b_.hold(0.0)
+            w.frame()
+            continue
         for d in w.dfn:
             if d.pair is not None:
                 continue

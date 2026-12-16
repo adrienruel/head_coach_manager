@@ -18,7 +18,7 @@ class Tuning:
     # --- course
     RUN_CENTER = 1.0          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
     RUNNER_WEIGHT = 0.20       # poids du porteur contre le tackling dans l'écart d'une course (0,4 : le RB valait autant que le QB, alors qu'il porte sans passer par la lecture)
-    RUN_MEAN, RUN_SLOPE, RUN_SD = 5.0, 0.16, 2.6      # recalé : ~4,3 yards par course (NFL ~4,3)
+    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.85, 0.16, 2.6     # recalé : ~4,3 yards par course (NFL ~4,3)
     STUFF_BASE, STUFF_SLOPE = 0.14, -0.010
     EXPLOSIVE_BASE, EXPLOSIVE_SLOPE = 0.045, 0.003
     FUMBLE_RATE = 0.008
@@ -29,20 +29,21 @@ class Tuning:
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
     SACK_BASE, SACK_SLOPE = 0.25, 0.006
-    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.03, 0.01, 0.015, 8.0, 0.5       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
+    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.008, 0.008, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
-    STAR_HELP_EDGE, STAR_MAX_EDGE = 9.0, 15.0     # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
+    STAR_HELP_EDGE, STAR_MAX_EDGE = 26.0, 35.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
+    NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
-    COMP_BASE = {"short": 0.81, "intermediate": 0.67, "deep": 0.42}      # recalé : ~63 % de passes complétées (NFL ~65 %)
+    COMP_BASE = {"short": 0.89, "intermediate": 0.77, "deep": 0.52}      # recalé : ~63 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.009, 0.10
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
-    YAC = {"short": 3.3, "intermediate": 2.7, "deep": 1.6}
+    YAC = {"short": 3.3, "intermediate": 2.9, "deep": 1.8}
     INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.0, 0.004, 0.02      # recalé : ~0,8 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
     INT_DEPTH = {"short": 0.6, "intermediate": 1.0, "deep": 1.8}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
@@ -51,6 +52,16 @@ class Tuning:
     OPTION_RIGHT, OPTION_WRONG = 3.0, -5.0
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
     COACH_POINTS = 0.42
+    # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
+    RZ_START = 20
+    RZ_PASS, RZ_RUN = 14.0, 10.0
+
+
+def red_zone_squeeze(yards_to_goal) -> float:
+    """0 hors de la zone rouge, 1 sur la ligne de but."""
+    if yards_to_goal is None:
+        return 0.0
+    return clip((Tuning.RZ_START - yards_to_goal) / Tuning.RZ_START, 0.0, 1.0)
 
 
 def clip(x, lo, hi):
@@ -281,7 +292,8 @@ def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], Li
 
 
 def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng,
-                plan_off: float = 0.0, plan_def: float = 0.0, formation: Optional[str] = None, blitz: bool = False) -> RunResult:
+                plan_off: float = 0.0, plan_def: float = 0.0, formation: Optional[str] = None, blitz: bool = False,
+                yards_to_goal: Optional[int] = None) -> RunResult:
     inside = play.gap == "inside"
     blockers, front = _run_groups(off, dfn, play.side)
     block_of = (lambda p: p.mix(run_block_strength=.55, run_block_footwork=.45)) if inside else (lambda p: p.mix(run_block_footwork=.6, run_block_strength=.4))
@@ -316,7 +328,8 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
         fit += Tuning.OPTION_RIGHT if option["correct"] else Tuning.OPTION_WRONG
     edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + Tuning.RUNNER_WEIGHT * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
             + coach_points(oc_quality) - dc_points(dc_quality)
-            - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit)
+            - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit
+            - Tuning.RZ_RUN * red_zone_squeeze(yards_to_goal))
     worst = min(pair_edges)
     p_stuff = clip(Tuning.STUFF_BASE + Tuning.STUFF_SLOPE * edge + 0.004 * max(0.0, -worst - 8.0), 0.03, 0.4)     # un bloqueur battu : perte probable
     flags: List[str] = []
@@ -365,6 +378,16 @@ class PassResult:
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
     trace: Optional[Dict] = None
     end_y: Optional[float] = None
+
+
+ARM_MIX = {"short": (0.75, 0.15, 0.10), "intermediate": (0.68, 0.22, 0.10), "deep": (0.50, 0.40, 0.10)}     # (précision, bras, lecture) du lancer par profondeur
+ARM_REF, ARM_AIR, ARM_INT = 84.0, 0.004, 0.0007    # bras : yards en l'air en plus par point au-dessus de ARM_REF (passes moyennes et profondes) ; interception de plus par point en dessous (profondes)
+
+
+def throw_skill(qb: Player, depth: str) -> float:
+    """Qualité du lancer : la précision d'abord, le bras compte de plus en plus avec la profondeur (le ballon arrive avant la fermeture de la fenêtre)."""
+    a, b, c = ARM_MIX[depth]
+    return qb.mix(accuracy=a, arm_talent=b, awareness=c)
 
 
 def _receiver_skill(p: Player, depth: str) -> float:
@@ -540,7 +563,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         flags.append("qb_misread")
     noise_sd = 3.0 if read_ok else 9.0
     max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
-    acc = qb.mix(accuracy=.5, arm_talent=.4, awareness=.1) if depth == "deep" else qb.mix(accuracy=.75, awareness=.1, arm_talent=.15)
+    acc = throw_skill(qb, depth)
     threshold = 2.0 - 0.08 * (qb["accuracy"] - 80)
     pa_bonus = 0.0
     if concept.play_action:                                   # la menace de la course fait mordre les linebackers
@@ -559,6 +582,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     qd = max(0.6, min(1.0, 0.6 + 0.4 * (dc_quality - 40.0) / 60.0))
     skills = {id(t): _receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     skill_mean = sum(skills.values()) / max(1, len(skills))
+    squeeze = red_zone_squeeze(yards_to_goal)
     for i, t in enumerate(candidates):
         if cov.family == "man":
             d = _man_defender(dfn, t, off)
@@ -577,6 +601,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
+             - Tuning.RZ_PASS * squeeze
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
@@ -587,7 +612,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             reads[-1]["thrown"] = True
             break
     if chosen is None:
-        if pressured and rng.random() < 0.35:
+        if pressured and rng.random() < Tuning.NO_TARGET_AWAY:
             return PassResult("throwaway", 0, qb, flags=flags + ["throw_away"], reads=reads, matchups=matchups)
         chosen, _, chosen_o, chosen_d, idx = best
         reads[idx]["thrown"] = reads[idx]["forced"] = True
@@ -599,6 +624,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]
     mu *= concept.air_scale
+    if depth != "short":                                       # un bras fort met le ballon plus loin dans la fenêtre
+        mu *= 1.0 + ARM_AIR * (qb["arm_talent"] - ARM_REF)
     if rng.random() < p_comp:
         short_screen = concept.air_scale < 1.0
         air = int(clip(rng.gauss(mu, sd * min(1.0, concept.air_scale + 0.4)), -3 if short_screen else lo, 6 if short_screen else hi))
@@ -612,7 +639,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         total = int(round(air + yac))
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
     if rng.random() < clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * chosen_o + (Tuning.INT_PRESSURE if pressured else 0.0))
-                           + 0.0015 * (80 - aware) - 0.0006 * (acc - 85), 0.004, 0.30):
+                           + 0.0015 * (80 - aware) - 0.0006 * (acc - 85)
+                           + (ARM_INT * max(0.0, ARM_REF - qb["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
         back = int(clip(rng.gauss(7, 9), 0, 45))
         return PassResult("interception", 0, qb, chosen, taker, flags, reads, matchups, return_yards=back)

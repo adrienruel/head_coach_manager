@@ -21,7 +21,7 @@ from datetime import datetime
 DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
 # état de partie et historique qui ne doivent pas entrer dans un preset de départ
 STATE_AND_RECORDS = ["Players/retired_players.csv", "Players/player_status.csv", "Rosters/roster_flags.csv", "Rosters/depth_chart.csv", "Rosters/st_depth.csv",
-                     "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv", "Teams/st_readiness.csv",
+                     "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv", "Teams/st_readiness.csv", "Teams/situational_readiness.csv", "Teams/situational_focus.csv",
                      "Players/suspensions.csv", "Players/conduct_log.csv", "Players/character_known.csv", "Teams/team_chemistry.csv", "Draft/user_scouting.csv", "Draft/college_class.csv", "Draft/college_games.csv", "Draft/college_standings.csv", "Draft/college_stats.csv",
                      "Players/hall_of_fame.csv", "Players/hof_ballot.csv", "Players/season_honors.csv", "Players/champions.csv", "Players/grade_history.csv"]      # + mémoire de la ligue (Hall of Fame, honneurs, champions) : un nouveau départ repart sans histoire
 PLAYBOOK_FILES = ["Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv"]      # connaissance des jeux : gardée par un rebase de cycle
