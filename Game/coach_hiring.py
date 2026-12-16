@@ -413,8 +413,8 @@ def state(save):
     staff = staffs_of(tc).get(team, {})
     review = None
     if m.get("firing") and market_open(save):
-        from Game import staff
-        review = staff.firing_review(save)
+        from Game import staff as staff_module            # (pas « staff » : le nom écraserait le dictionnaire du staff juste au-dessus)
+        review = staff_module.firing_review(save)
     return {"open": market_open(save), "firing": bool(m.get("firing")) and market_open(save), "review": review, "poach": m.get("poach", []), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
             "round_roles": _round_roles(save), "vacant": [r for r in CM.ALL_ROLES if r not in staff],
             "payroll": float(payrolls_of(tc).get(team, 0.0)), "budget": budget_of(save),

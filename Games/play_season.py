@@ -1,6 +1,7 @@
 import MatchEngine.match_engine as match_engine
 import ast
 import os
+import time
 
 import pandas
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -15,11 +16,11 @@ def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_play
     """
     Simule un seul match et retourne le résultat
     Fonction helper pour la parallélisation.
-    Un match qui plante est rejoué une fois ; s'il plante encore, l'erreur remonte (avant : 0-0 silencieux, compté comme un nul
+    Un match qui plante est rejoué (3 essais, courte pause : une panne de mémoire passagère n'est pas une erreur de jeu) ; s'il plante toujours, l'erreur remonte (avant : 0-0 silencieux, compté comme un nul
     en saison régulière et qualifiant l'équipe à l'extérieur en playoffs).
     """
     last_error = None
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             if attempt or not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):      # match joué en direct par l'utilisateur : déjà simulé
                 match_engine.main(home, away, year, game_id, is_playoff=is_playoff, preseason=preseason)
@@ -30,8 +31,10 @@ def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_play
             return (home, away, home_score, away_score)
         except Exception as e:
             last_error = e
-            print(f"❌ Simulation error {home} vs {away} (GameId: {game_id}, attempt {attempt + 1}): {e}")
-    raise RuntimeError(f"Simulation failed twice: {home} vs {away} (GameId: {game_id})") from last_error
+            msg = f"Simulation error {home} vs {away} (GameId: {game_id}, attempt {attempt + 1}): {e!r}"
+            print(msg.encode("ascii", "replace").decode("ascii"))          # console cp1252 des processus enfants : un caractère spécial ne doit pas transformer une erreur passagère en plantage
+            time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"Simulation failed 3 times: {home} vs {away} (GameId: {game_id})") from last_error
 
 
 # ========================================

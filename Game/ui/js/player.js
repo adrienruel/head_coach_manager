@@ -44,7 +44,7 @@ async function showPlayer(id){
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Current ${a.value} · potential ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
-    ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
+    ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
     $("#modal").style.display="flex";
   }catch(e){toast(e.message,true)}
 }
@@ -64,6 +64,19 @@ function focusBlock(d,id){
     <div class="row" style="margin-top:6px;gap:6px">${Object.entries(f.options).map(([k,n])=>`<button class="btn ${cur===k?"primary":""}" onclick="setDevFocus('${id}','${k}')">${esc(n)}</button>`).join("")}</div></div>`;
 }
 async function setDevFocus(id,k){try{await api("/api/dev_focus_set",{player_id:id,focus:k});showPlayer(id)}catch(e){toast(e.message,true)}}
+/* historique saison par saison (aide à décider d'une re-signature) : statistiques, forme comparée aux titulaires du poste, note en fin de saison, distinctions */
+function historyBlock(h){
+  if(!h||!h.rows||!h.rows.length)return "";
+  const L=typeof COUNT_LABELS!=="undefined"?COUNT_LABELS:{}, live=S.phase==="season";
+  const form=(r)=>{const d=r.peer_perf!=null?r.perf-r.peer_perf:null;return `<span class="${r.perf>=55?"good":r.perf<=45?"bad":""}">${num(r.perf,0)}</span>${d!=null?` <span class="muted" title="Average form of the position's regulars that season">(lg ${num(r.peer_perf,0)})</span>`:""}`};
+  const last=h.rows.slice(-2), trend=last.length===2?last[1].perf-last[0].perf:null;
+  return `<div class="card" style="margin:10px 0"><b>Season by season</b> <span class="muted" style="font-size:12px">· form 50 = as expected; "lg" = average of the position's regulars</span>
+    ${trend!=null&&Math.abs(trend)>=3?`<span class="chip ${trend>0?"good":"warn"}" style="margin-left:6px">${trend>0?"▲ improving":"▼ declining"} (${trend>0?"+":""}${num(trend,0)} form)</span>`:""}
+    <div style="overflow-x:auto"><table class="scores"><tr><th>Year</th><th>Team</th><th class="num">GP</th>${h.columns.map(c=>`<th class="num">${esc(L[c]||c)}</th>`).join("")}<th class="num">Form</th><th class="num">Grade</th><th>Honors</th></tr>
+    ${h.rows.slice().reverse().map(r=>`<tr><td>${r.year}${live&&r.year===S.year?' <span class="muted">(in progress)</span>':""}</td><td>${esc(r.team)}</td><td class="num">${r.games}</td>${h.columns.map(c=>`<td class="num">${r[c]??0}</td>`).join("")}
+      <td class="num">${form(r)}</td><td class="num">${r.grade!=null?num(r.grade,0):""}</td><td>${(r.honors||[]).map(x=>`<span class="chip good">${esc(x)}</span>`).join(" ")}</td></tr>`).join("")}
+    <tr style="font-weight:700"><td colspan="2">Total</td><td class="num">${h.totals.games}</td>${h.columns.map(c=>`<td class="num">${h.totals[c]}</td>`).join("")}<td></td><td></td><td></td></tr></table></div></div>`;
+}
 function statsBlock(st){
   if(!st)return "";
   const head=st.columns.map(c=>`<th class="num">${esc(c[1])}</th>`).join("");

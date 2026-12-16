@@ -86,6 +86,14 @@ def _clock_info(ds):
             "speed": ds.draft.get("speed", 3.0)}
 
 
+def _shop_view(save, ds):
+    """Offres trouvées par « Shop this pick », tant qu'elles concernent le pick en cours."""
+    shop = save["draft"].get("shop")
+    if not shop or ds.finished or int(ds.order.iloc[ds.current]["Pick"]) != int(shop["selection"]):
+        return None
+    return {"selection": shop["selection"], "offers": [{k: o[k] for k in ("buyer", "received", "bundle_value", "pick_value")} for o in shop["offers"]]}
+
+
 def draft_state(save, limit=600, tick_seconds=None):
     ds = DraftSession(save)
     if tick_seconds and not ds.finished and not save["draft"].get("finished"):
@@ -98,7 +106,7 @@ def draft_state(save, limit=600, tick_seconds=None):
     out = {"finished": ds.finished, "current_pick": None, "my_next_picks": mine_next[:10],
            "recent": ds.picks[-12:][::-1], "my_picks": [p for p in ds.picks if p["team"] == save["team"]],
            "total_picks": len(ds.order), "made": ds.current, "offer": save["draft"].get("offer"),
-           "proposal": prop, "trades": save["draft"].get("trades", [])[::-1][:15], "clock": _clock_info(ds),
+           "proposal": prop, "shop": _shop_view(save, ds), "trades": save["draft"].get("trades", [])[::-1][:15], "clock": _clock_info(ds),
            "speed": save["draft"].get("speed", 3.0), "initial": bool(save["draft"].get("initial")), "no_trades": bool(save["draft"].get("no_trades"))}
     from Game import news
     out["commentary"] = news.draft_feed(save)                # commentaires en direct (rédigés en tâche de fond)
@@ -160,6 +168,15 @@ def user_auto_pick(save):
 
 def respond_trade_offer(save, accept):
     DraftSession(save).respond_to_offer(bool(accept))
+
+
+def shop_pick(save):
+    """Cherche des acheteurs pour votre pick en cours (offres d'équipes IA, à accepter ou ignorer)."""
+    return {"offers": DraftSession(save).shop_pick()}
+
+
+def accept_shop(save, index):
+    DraftSession(save).accept_shop(index)
 
 
 def respond_trade_proposal(save, accept):

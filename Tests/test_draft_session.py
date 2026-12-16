@@ -213,5 +213,52 @@ class MockDraft(InTempLeague):
         self.assertFalse(any(m["player_id"] in taken for m in mock))
 
 
+class ShopPick(InTempLeague):
+    def make(self, pick_index=0):
+        order = pd.read_csv("Draft/draft_order.csv")
+        team = order.iloc[pick_index]["Teams"]
+        save = {"team": team, "year": START_YEAR, "draft": {"picks": [], "finished": False}}
+        return DraftSession(save), team, save
+
+    def test_buyers_are_distinct_teams_and_never_the_user(self):
+        s, team, _ = self.make(0)
+        offers = s.shop_pick()
+        self.assertTrue(0 < len(offers) <= DraftSession.SHOP_MAX_OFFERS)
+        buyers = [o["buyer"] for o in offers]
+        self.assertEqual(len(set(buyers)), len(buyers))
+        self.assertNotIn(team, buyers)
+        self.assertTrue(all(o["received"] for o in offers))
+        self.assertEqual(s.draft["shop"]["selection"], 1)
+
+    def test_accepting_an_offer_moves_the_pick_and_clears_the_shop(self):
+        s, team, save = self.make(0)
+        offers = s.shop_pick()
+        s.accept_shop(0)
+        self.assertEqual(s.order.iloc[0]["Teams"], offers[0]["buyer"])
+        self.assertIsNone(s.draft["shop"])
+        self.assertEqual(s.draft["trades"][-1]["buyer"], offers[0]["buyer"])
+
+    def test_not_on_the_clock_or_trades_disabled_or_unknown_offer(self):
+        s, team, save = self.make(0)
+        other = DraftSession({**save, "team": "Nobody", "draft": {"picks": [], "finished": False}})
+        with self.assertRaises(ValueError):
+            other.shop_pick()
+        s.allow_trades = False
+        with self.assertRaises(ValueError):
+            s.shop_pick()
+        s.allow_trades = True
+        s.shop_pick()
+        with self.assertRaises(ValueError):
+            s.accept_shop(99)
+
+    def test_making_the_pick_discards_the_offers(self):
+        s, team, _ = self.make(0)
+        s.shop_pick()
+        s.make_pick(s.team_board(team).iloc[0]["player_id"])
+        self.assertIsNone(s.draft["shop"])
+        with self.assertRaises(ValueError):
+            s.accept_shop(0)
+
+
 if __name__ == "__main__":
     unittest.main()

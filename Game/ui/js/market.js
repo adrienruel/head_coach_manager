@@ -6,10 +6,8 @@ async function vResign(){
   const rd=await api("/api/resign"), rows=rd.players;
   const pg=await api("/api/progression");
   const arrow=v=>v==null?"":(v>=1?`<span class="good">▲ ${num(v)}</span>`:v<=-1?`<span class="bad">▼ ${num(-v)}</span>`:`<span class="muted">≈</span>`);
-  const progCard=pg.available?`<div class="card"><h2>Roster evolution</h2><p class="muted">Re-evaluation of your scouts after the season (this is not the real progression, which remains hidden): current grade and potential, before → after.</p>
-    ${table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
-      {h:"Grade",k:"delta_grade",num:1,f:r=>`${gr(r.grade_before)} → <b>${gr(r.grade_after)}</b> ${arrow(r.delta_grade)}`},
-      {h:"Potential",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],pg.players.slice(0,25),"prog")}</div>`:"";
+  PROG.pg=pg;
+  const progCard=pg.available?`<div id="progCard">${progHtml()}</div>`:"";
   await calLoad();
   $("#main").innerHTML=calStrip()+progCard+`<div class="card"><div class="row"><h2 style="margin:0">Players with expiring contracts (${rows.length})</h2>
     <button class="btn primary" style="margin-left:auto" onclick="finishResign()">Finish re-signings →</button></div>
@@ -22,6 +20,23 @@ async function vResign(){
      {h:"Patience",k:"irritation",num:1,f:r=>r.resigned?`<span class="muted">—</span>`:`<span title="Negotiation patience: every refused offer irritates him, lowballs a lot; loyal players tolerate more. At 100% he refuses to re-sign." class="${r.walked?"bad":r.irritation>=50?"warn":"muted"}"><span style="display:inline-block;width:54px;height:7px;background:#1f2937;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;width:${Math.min(100,r.irritation)}%;background:${r.irritation>=75?"#ef4444":r.irritation>=50?"#f59e0b":"#22c55e"};border-radius:4px"></span></span> ${r.walked?"Walked":esc(r.mood)}</span>`},
      {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('g_'+r.player_id,r.guarantee)} yrs <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
     ],rows,"resign")}</div>`;
+}
+/* évolution de l'effectif : tous les joueurs, filtrables poste par poste, avec la moyenne du poste */
+const PROG={pg:null,pos:"ALL"};
+const PROG_POS=["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"];
+function progHtml(){
+  const pg=PROG.pg, all=pg.players, arrow=v=>v==null?"":(v>=1?`<span class="good">▲ ${num(v)}</span>`:v<=-1?`<span class="bad">▼ ${num(-v)}</span>`:`<span class="muted">≈</span>`);
+  const rows=PROG.pos==="ALL"?all:all.filter(r=>r.position===PROG.pos);
+  const avg=l=>l.length?l.reduce((a,r)=>a+(r.delta_grade||0),0)/l.length:null;
+  const btns=["ALL",...PROG_POS].map(p=>{const n=p==="ALL"?all.length:all.filter(r=>r.position===p).length,a=avg(p==="ALL"?all:all.filter(r=>r.position===p));
+    return n||p==="ALL"?`<button class="btn ${PROG.pos===p?"primary":""}" onclick="PROG.pos='${p}';document.getElementById('progCard').innerHTML=progHtml()" title="${n} player(s)${a!=null?" · average grade change "+(a>0?"+":"")+num(a,1):""}">${p==="ALL"?"All":p} <span class="muted">${n}</span></button>`:""}).join(" ");
+  const a=avg(rows);
+  return `<div class="card"><h2>Roster evolution</h2><p class="muted">Re-evaluation of your scouts after the season (this is not the real progression, which remains hidden): current grade and potential, before → after.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${btns}</div>
+    ${a!=null?`<p class="muted" style="margin:4px 0">${rows.length} player(s) · average grade change <b class="${a>=0.5?"good":a<=-0.5?"bad":""}">${a>0?"+":""}${num(a,1)}</b> · ${rows.filter(r=>r.delta_grade>=1).length} up · ${rows.filter(r=>r.delta_grade<=-1).length} down</p>`:""}
+    ${table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
+      {h:"Grade",k:"delta_grade",num:1,f:r=>`${gr(r.grade_before)} → <b>${gr(r.grade_after)}</b> ${arrow(r.delta_grade)}`},
+      {h:"Potential",k:"delta_potential",num:1,f:r=>`${gr(r.potential_before)} → <b>${gr(r.potential_after)}</b> ${arrow(r.delta_potential)}`}],rows,"prog")}</div>`;
 }
 async function useOption(id,price){
   if(!confirm(`Raise the 5th year option: 1 year to ${money(price)} ?`))return;
@@ -114,7 +129,7 @@ function startDraftTimer(){
     try{const d=await api("/api/draft?tick=1");applyDraft(d)}catch(e){stopDraftTimer();toast(e.message,true)}
   },1000);
 }
-const draftSignature=d=>JSON.stringify([d.made,d.my_next_picks&&d.my_next_picks[0],d.current_pick&&d.current_pick.team,!!d.offer,d.proposal&&d.proposal.selection,(d.trades||[]).length,d.finished,draftRunning,(d.commentary||[]).length&&d.commentary[0].id]);
+const draftSignature=d=>JSON.stringify([d.made,d.my_next_picks&&d.my_next_picks[0],d.current_pick&&d.current_pick.team,!!d.offer,d.proposal&&d.proposal.selection,d.shop?d.shop.offers.length:-1,(d.trades||[]).length,d.finished,draftRunning,(d.commentary||[]).length&&d.commentary[0].id]);
 function applyDraft(d){
   draftData=d;
   if(draftSignature(d)!==draftSig){draftSig=draftSignature(d);renderDraft(d)}
@@ -150,7 +165,8 @@ function renderDraft(d){
       <p class="muted" style="margin:6px 0 0">Durations are NFL standard (10 min for Round 1). Between 2 and 5 min, teams can accept a trade. If your time expires, the staff will choose for you.</p>`;
   }
   if(d.current_pick&&!d.current_pick.mine&&live&&!d.no_trades) html+=`<p><button class="btn primary" onclick="tradeForClock('${esc(d.current_pick.team)}')">Offer a trade to ${esc(d.current_pick.team)} for pick #${d.current_pick.pick} (on the clock)</button></p>`;
-  if(d.current_pick&&d.current_pick.mine&&live) html+=`<p><b class="good">Your turn to choose.</b> <button class="btn" onclick="draftAuto()">Let staff choose</button></p>`;
+  if(d.current_pick&&d.current_pick.mine&&live) html+=`<p><b class="good">Your turn to choose.</b> <button class="btn" onclick="draftAuto()">Let staff choose</button>
+    ${!d.no_trades&&!d.offer?`<button class="btn" onclick="shopPick()" title="Tell the league you are open to offers for this pick: up to 3 teams answer right away">📣 Look for buyers</button>`:""}</p>`;
   html+=`</div>`;
   if(d.offer){
     html+=`<div class="card" style="border-color:var(--accent)"><h2>Offer for your pick</h2>
@@ -158,6 +174,14 @@ function renderDraft(d){
       <ul>${d.offer.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <p class="muted">Lot value: ${Math.round(d.offer.bundle_value)} (+${Math.round(d.offer.bundle_value-d.offer.pick_value)})</p>
       <button class="btn primary" onclick="answerOffer(true)">Accept</button> <button class="btn" onclick="answerOffer(false)">Decline</button></div>`;
+  }
+  if(d.shop){
+    html+=`<div class="card" style="border-color:var(--accent)"><h2>Buyers for your pick #${d.shop.selection}</h2>`+(d.shop.offers.length?
+      d.shop.offers.map((o,i)=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><p style="margin:0">The <b>${esc(o.buyer)}</b> would give:</p>
+        <ul style="margin:4px 0">${o.received.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+        <p class="muted" style="margin:2px 0">Lot value ${Math.round(o.bundle_value)} vs pick ${Math.round(o.pick_value)} (${o.bundle_value>=o.pick_value?"+":""}${Math.round(o.bundle_value-o.pick_value)})</p>
+        <button class="btn primary" onclick="acceptShop(${i})">Accept the ${esc(o.buyer)} offer</button></div>`).join("")
+      :`<p class="muted">No team is willing to pay the price for this pick right now.</p>`)+`<p class="muted" style="margin:6px 0 0">Offers stay valid while your pick is on the clock. Ignoring them keeps the pick.</p></div>`;
   }
   if(d.proposal){
     const p=d.proposal;
@@ -211,6 +235,8 @@ async function draftSim(mode,pick){
 }
 function simToPick(){const v=parseInt($("#simPick").value);if(!v){toast("Enter a pick number",true);return}draftSim("to_pick",v)}
 async function skipToMine(){try{draftRunning=false;stopDraftTimer();await api("/api/draft_skip",{});await vDraft()}catch(e){toast(e.message,true)}}
+async function shopPick(){try{const r=await api("/api/draft_shop",{});toast(r.offers.length?`${r.offers.length} team(s) answered`:"No buyer found");await vDraft()}catch(e){toast(e.message,true)}}
+async function acceptShop(i){if(!confirm("Trade your pick for this package?"))return;try{await api("/api/draft_shop_accept",{index:i});toast("Trade done");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
 async function answerOffer(ok){try{await api("/api/draft_offer",{accept:ok});toast(ok?"Trade accepted":"Offer Declined");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
 async function answerProposal(ok){try{await api("/api/draft_proposal",{accept:ok});toast(ok?"Trade accepted: the pick is yours":"Offer rejected");await vDraft()}catch(e){toast(e.message,true);await vDraft()}}
 async function draftPick(id,name){if(!confirm(`Select ${name} ?`))return;try{await api("/api/draft_pick",{player_id:id});toast(name+" selected");await refreshOverview();}catch(e){toast(e.message,true)}}

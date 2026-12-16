@@ -120,6 +120,28 @@ def player_curves(table, player_id):
     return out
 
 
+def player_history(table, player_id, grades=None, honors=None):
+    """Historique saison par saison pour la fiche joueur (aide à décider d'une re-signature) : statistiques du poste, forme moyenne, comparaison avec les titulaires
+    du poste, note en fin de saison (si connue) et distinctions. Retourne None sans statistique."""
+    rows = table[table["player_id"] == str(player_id)].sort_values("year")
+    if rows.empty:
+        return None
+    pos = rows.iloc[-1]["position"]
+    cols = [c for c in game_stats.COUNTING if rows[c].sum() > 0 and c not in ("long_snaps", "bad_snaps", "st_snaps")]
+    grade = {} if grades is None or grades.empty else {int(r.year): float(r.grade) for r in grades[grades["player_id"].astype(str) == str(player_id)].itertuples()}
+    marks = honors or {}
+    out = []
+    for r in rows.itertuples():
+        peers = table[(table["year"] == r.year) & (table["position"] == r.position) & (table["games"] >= 8)]
+        row = {"year": int(r.year), "team": r.team, "games": int(r.games), "perf": round(float(r.perf), 1), "peer_perf": round(float(peers["perf"].mean()), 1) if len(peers) else None,
+               "grade": round(grade[int(r.year)], 1) if int(r.year) in grade else None, "honors": marks.get(int(r.year), [])}
+        row.update({c: int(getattr(r, c)) for c in cols})
+        out.append(row)
+    totals = {c: int(rows[c].sum()) for c in cols}
+    totals["games"] = int(rows["games"].sum())
+    return {"position": pos, "columns": cols, "rows": out, "totals": totals}
+
+
 def team_history(table, team):
     """Page historique d'une équipe : pour chaque saison, ses meneurs (passe, course, réception, plaquages, sacks, interceptions)."""
     t = table[table["team"] == team]

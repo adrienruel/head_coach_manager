@@ -83,6 +83,23 @@ def roster_view(save):
     return rookie_reveal.mask_rows(save, _fmt(mine))
 
 
+def _stats_history(player_id):
+    """Statistiques saison par saison du joueur (None sans historique) : voir career_stats.player_history ; jamais bloquant pour la fiche."""
+    try:
+        from Game import career_stats, hall_of_fame
+        table = career_stats.season_table()
+        honors = {}
+        allpro, bowl = hall_of_fame.honor_years(player_id)
+        for y in allpro:
+            honors.setdefault(int(y), []).append("All-Pro")
+        for y in bowl:
+            honors.setdefault(int(y), []).append("Pro Bowl")
+        hist = hall_of_fame._history()
+        return career_stats.player_history(table, player_id, hist, honors)
+    except (OSError, KeyError, ValueError):
+        return None
+
+
 def player_detail(save, player_id):
     """Fiche joueur vue par les scouts de l'équipe (erreur persistante, mêmes tirages que l'évaluation)."""
     from Teams.scouting import BASE_SD, CATEGORIES, MENTAL_MIN_FACTOR, perceived_drive, scout_scale, team_normals
@@ -173,6 +190,8 @@ def player_detail(save, player_id):
             for i in (save.get("injuries") or []) if i.get("player_id") == player_id]
     detail = {"injury_history": hurt, "info": info, "attributes": out, "key": key, "eval": ev, "contract": contract, "form": form, "season_line": line,
               "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
+    if not is_prospect:
+        detail["history"] = _stats_history(player_id)
     if is_prospect:
         from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs
         prospect_view.mask_detail(save, player_id, detail, durability=p.get("durability"))

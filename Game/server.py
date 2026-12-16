@@ -301,6 +301,8 @@ POST = {
     "/api/draft_pick": lambda s, b: engine.user_pick(s, b["player_id"]) or {"ok": True},
     "/api/draft_auto": lambda s, b: engine.user_auto_pick(s) or {"ok": True},
     "/api/draft_offer": lambda s, b: engine.respond_trade_offer(s, b["accept"]) or {"ok": True},
+    "/api/draft_shop": lambda s, b: engine.shop_pick(s),
+    "/api/draft_shop_accept": lambda s, b: engine.accept_shop(s, b["index"]) or {"ok": True},
     "/api/draft_proposal": lambda s, b: engine.respond_trade_proposal(s, b["accept"]) or {"ok": True},
     "/api/draft_sim": lambda s, b: engine.draft_sim(s, b["mode"], b.get("pick")),
     "/api/draft_skip": lambda s, b: engine.skip_to_my_pick(s) or {"ok": True},

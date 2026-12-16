@@ -201,6 +201,7 @@ class DraftSession:
             self._note_answer(False)                    # offre ignorée = refus : on se fait plus discret
         self.draft["offer"] = None
         self.draft["proposal"] = None
+        self.draft["shop"] = None
         self.draft["clock"] = None
         self._persist()
         if self.persist_save is not None and not self.initial:         # partie réelle (pas la simulation sans interface) : commentaire en direct
@@ -228,6 +229,46 @@ class DraftSession:
                                        self.philosophy, self._gaps(), self.trade_counts, self.year,
                                        excluded_buyers=(self.save["team"],), rng=self._rng("gate"), skills=self.skills)
 
+    SHOP_MAX_OFFERS = 3
+
+    def shop_pick(self):
+        """Vous cherchez des acheteurs pour votre pick (bouton « Shop this pick ») : jusqu'à SHOP_MAX_OFFERS offres d'équipes différentes, tout de suite,
+        sans attendre les rappels du chrono. Seul le pick en cours est concerné ; aucune offre n'est conclue sans votre accord."""
+        row = self.order.iloc[self.current]
+        if self.finished or row["Teams"] != self.save["team"]:
+            raise ValueError("Your pick must be on the clock to look for buyers.")
+        if not self.allow_trades:
+            raise ValueError("No team is trading picks in this draft.")
+        if self.draft.get("offer"):
+            raise ValueError("Respond to the pending trade offer first.")
+        sel, rnd = int(row["Pick"]), int(row["Round"])
+        excluded, offers = [self.save["team"]], []
+        for _ in range(self.SHOP_MAX_OFFERS):
+            offer = self.trading.find_trade(sel, rnd, row["Teams"], self.capital, self.philosophy, self._gaps(), self.trade_counts, self.year,
+                                            excluded_buyers=tuple(excluded), rng=None, skills=self.skills)
+            if offer is None:
+                break
+            offers.append({**offer, "selection": sel, "received": self._describe(offer["picks"])})
+            excluded.append(offer["buyer"])
+        self.draft["shop"] = {"selection": sel, "offers": offers}
+        self._persist()
+        return offers
+
+    def accept_shop(self, index):
+        """Accepte l'une des offres trouvées par shop_pick : même effet que d'accepter une offre reçue."""
+        shop = self.draft.get("shop")
+        row = self.order.iloc[self.current]
+        if not shop or int(shop["selection"]) != int(row["Pick"]) or row["Teams"] != self.save["team"]:
+            raise ValueError("These offers are no longer valid.")
+        try:
+            offer = shop["offers"][int(index)]
+        except (IndexError, ValueError, TypeError):
+            raise ValueError("Unknown offer.") from None
+        self.draft["offer"] = offer
+        if not self.draft.get("clock"):
+            self._ensure_clock()                                   # le chrono du pick existe en partie normale ; ici on le crée au besoin
+        self.respond_to_offer(True)
+
     def _execute(self, offer, seller):
         row = self.order.iloc[self.current]
         selection = int(row["Pick"])
@@ -240,6 +281,7 @@ class DraftSession:
         self.draft["trades"].append(record)
         self.draft["offer"] = None
         self.draft["proposal"] = None
+        self.draft["shop"] = None
         self._persist()
         return record
 
