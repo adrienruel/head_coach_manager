@@ -47,10 +47,10 @@ async function pdNext(){
 function drawProspects(){
   const d=PR.data, rows=d.prospects;
   const sel=`<select onchange="PR.position=this.value;vProspects()"><option value="">All positions</option>${d.positions.map(p=>`<option ${p===PR.position?"selected":""}>${p}</option>`).join("")}</select>`;
-  $("#main").innerHTML=predraftCard()+`<div class="card"><div class="row"><h2 style="margin:0">Draft Prospects ${d.draft_year}</h2>
+  $("#main").innerHTML=predraftCard()+`<div class="card"><div class="row"><h2 class="m0">Draft Prospects ${d.draft_year}</h2>
       <span class="muted">${d.total} prospects · ${d.watched} suivi${d.watched>1?"s":""}</span>
       <span class="row" style="gap:4px">${[1,2,3,4,5].map(t=>`<span class="chip" title="${esc(TIER_TXT[t])}">P${t} · ${d.by_tier[t]||0}</span>`).join("")}</span>
-      <span class="row" style="margin-left:auto">${sel}<input id="prq" placeholder="Name or college" value="${esc(PR.q)}" onkeydown="if(event.key==='Enter'){PR.q=this.value;vProspects()}" style="width:180px">
+      <span class="row ml-auto">${sel}<input id="prq" placeholder="Name or college" value="${esc(PR.q)}" onkeydown="if(event.key==='Enter'){PR.q=this.value;vProspects()}" style="width:180px">
       <button class="btn ${PR.watch?"primary":""}" onclick="PR.watch=!PR.watch;vProspects()">★ My Favorites</button></span></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Your knowledge of each prospect advances by <b>paliers</b> : <b>1</b> overall grade (letter) · <b>2</b> overall potential (letter) · <b>3</b> first estimation of all grades · <b>4</b> refined estimate · <b>5</b> hidden attributes (drive, learning, durability, consistency, clutch, character).
       Letters can be off by one or two notches. Each scouting session on a player (or, slower, on their position) raises their tier (<a class="pl" onclick="go('scouting')">Monday coaches meeting</a>). The best prospects, already known to the public, go higher. The rank is that of <i>votre</i> table as your scouts perceive it.</p></div>

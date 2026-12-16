@@ -4,8 +4,8 @@ function chemColor(v){return v>=70?"var(--good)":v>=50?"var(--warn)":"var(--bad)
 async function vLocker(){
   const d=await api("/api/locker_room"); cache.locker=d;
   const c=d.chemistry;
-  const comp=c?`<div class="card"><div class="row"><h2 style="margin:0">Team chemistry</h2><b style="font-size:28px;color:${chemColor(c.chemistry)}">${Math.round(c.chemistry)}</b>${d.league.rank?`<span class="muted">${d.league.rank}ᵉ sur ${d.league.teams}</span>`:""}</div>
-    <p class="muted" style="font-size:12px">It gives up to ±1 attribute points to all your players in the game. Individual morale and game momentum play an additional role: sensitive players react more strongly to outcomes, touchdowns, and turnovers.</p>
+  const comp=c?`<div class="card"><div class="row"><h2 class="m0">Team chemistry</h2><b style="font-size:28px;color:${chemColor(c.chemistry)}">${Math.round(c.chemistry)}</b>${d.league.rank?`<span class="muted">${d.league.rank}ᵉ sur ${d.league.teams}</span>`:""}</div>
+    <p class="muted fs12">It gives up to ±1 attribute points to all your players in the game. Individual morale and game momentum play an additional role: sensitive players react more strongly to outcomes, touchdowns, and turnovers.</p>
     ${Object.entries(CHEM_LABELS).map(([k,n])=>`<div class="bar"><span class="l" style="width:180px">${n}</span><div class="t"><i class="cur" style="width:${c[k]}%;background:${chemColor(c[k])}"></i></div><b style="width:32px;text-align:right">${Math.round(c[k])}</b></div>`).join("")}
     ${c.trouble>0?`<p class="bad" style="margin:4px 0">Roster troublemakers: −${c.trouble}</p>`:""}${c.injury_pen>0.5?`<p class="bad" style="margin:4px 0">Loss of key players due to injury: −${c.injury_pen.toFixed(1)}</p>`:""}${c.building>0?`<p class="good" style="margin:4px 0">Team building this week: +${c.building}</p>`:""}</div>`
     :`<div class="card muted">Cohesion will be calculated after the first game of the season.</div>`;
@@ -14,12 +14,12 @@ async function vLocker(){
     <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.age}</td><td class="num">${p.exp}</td>
     <td title="Leadership ~${p.leadership_value}">${p.leadership}</td><td>${p.sensitivity}</td>
     <td class="num"><b style="color:${chemColor(p.morale)}">${p.morale}</b></td><td>${p.trouble?charTag(p.trouble):""}</td></tr>`).join("");
-  const reqs=d.requests&&d.requests.length?`<div class="card"><h2 style="margin-top:0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">demands more playing time${r.share!=null?` (${r.share} % of plays)`:""}</span>
+  const reqs=d.requests&&d.requests.length?`<div class="card"><h2 class="mt0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">demands more playing time${r.share!=null?` (${r.share} % of plays)`:""}</span>
       <button class="btn primary" onclick="answerRequest('${r.player_id}','promise')" title="Morale +10; he must be a starter within 3 weeks, or he will be furious">Promise playing time</button>
       <button class="btn" onclick="answerRequest('${r.player_id}','refuse')" title="Morale -5; he won't ask for anything for 4 weeks">Decline</button></div>`).join("")}</div>`:"";
-  $("#main").innerHTML=comp+reqs+`<div class="card"><div class="row"><h2 style="margin:0">Captains</h2><span class="muted">${d.captains.length}/${d.max_captains} · ${d.custom?"chosen by you":"automatically selected (best starting leaders)"}</span>
+  $("#main").innerHTML=comp+reqs+`<div class="card"><div class="row"><h2 class="m0">Captains</h2><span class="muted">${d.captains.length}/${d.max_captains} · ${d.custom?"chosen by you":"automatically selected (best starting leaders)"}</span>
     ${d.custom?`<button class="btn" onclick="resetCaptains()">Revert to auto</button>`:""}</div>
-    <p class="muted" style="font-size:12px">A captain with strong leadership boosts team morale, mitigates the effect of troublemakers and bad streaks, and cushions adverse momentum in a game. Leadership comes from the player's personality and experience.</p>
+    <p class="muted fs12">A captain with strong leadership boosts team morale, mitigates the effect of troublemakers and bad streaks, and cushions adverse momentum in a game. Leadership comes from the player's personality and experience.</p>
     <div class="tablewrap"><table><thead><tr><th>C</th><th>Player</th><th>Pos</th><th>Age</th><th>Exp.</th><th>Leadership</th><th>Sensitivity</th><th>Morale</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 async function toggleCaptain(id,on){

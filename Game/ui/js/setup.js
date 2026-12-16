@@ -12,19 +12,19 @@ async function vSetup(){
   let html="";
   if(step==="menu"){
     html=`<div class="card"><h2>Draft GM</h2><p class="muted">At the start of every server, the game restarts from zero (the old one is kept in the 'autosave' preset).</p>
-      <div class="teams"><button onclick="goHomeStep('mode')"><b>🆕 New game</b><div class="muted" style="font-size:12px;font-weight:400">Game mode, then team or scenario.</div></button>
-      <button onclick="goHomeStep('load')"><b>📂 Load</b><div class="muted" style="font-size:12px;font-weight:400">${saves.length} Save(s).</div></button>
-      <button onclick="goHomeStep('settings')"><b>⚙️ Settings</b><div class="muted" style="font-size:12px;font-weight:400">Game engine, starting point.</div></button></div></div>`;
+      <div class="teams"><button onclick="goHomeStep('mode')"><b>🆕 New game</b><div class="muted fs12 fw4">Game mode, then team or scenario.</div></button>
+      <button onclick="goHomeStep('load')"><b>📂 Load</b><div class="muted fs12 fw4">${saves.length} Save(s).</div></button>
+      <button onclick="goHomeStep('settings')"><b>⚙️ Settings</b><div class="muted fs12 fw4">Game engine, starting point.</div></button></div></div>`;
   }else if(step==="load"){
     html=homeBack("menu","Home")+(saves.length?`<div class="card"><h2>Saved games</h2>${presetTable(saves)}</div>`:`<div class="card muted">No save game.</div>`);
   }else if(step==="settings"){
     let eng="";try{eng=await engineCard()}catch(e){eng=""}
     html=homeBack("menu","Home")+`<div class="card"><h2>Settings</h2>${startSettings(templates)}</div>${eng}`;
   }else if(step==="mode"){
-    html=homeBack("menu","Home")+`<div class="card"><h2>New game · game mode</h2><div class="teams">${MODES.map(m=>`<button class="${m.id===MODE?"sel":""}" onclick="MODE='${m.id}';vSetup()"><b>${esc(m.label)}</b><div class="muted" style="font-size:12px;font-weight:400">${esc(m.detail||"")}</div></button>`).join("")}</div></div>
+    html=homeBack("menu","Home")+`<div class="card"><h2>New game · game mode</h2><div class="teams">${MODES.map(m=>`<button class="${m.id===MODE?"sel":""}" onclick="MODE='${m.id}';vSetup()"><b>${esc(m.label)}</b><div class="muted fs12 fw4">${esc(m.detail||"")}</div></button>`).join("")}</div></div>
       ${charCard()}<div class="card"><h2>Starting type</h2><div class="teams">
-        <button class="${START==="league"?"sel":""}" onclick="START='league';vSetup()"><b>🏟️ League established</b><div class="muted" style="font-size:12px;font-weight:400">The rosters exist (simulated league over 25 years): offseason, re-signings, 7-round draft.</div></button>
-        <button class="${START==="initial"?"sel":""}" onclick="START='initial';vSetup()"><b>🧱 Initial Draft</b><div class="muted" style="font-size:12px;font-weight:400">All teams with 0 players: 53-round snake draft, no trades, all picks to their team.</div></button></div></div>
+        <button class="${START==="league"?"sel":""}" onclick="START='league';vSetup()"><b>🏟️ League established</b><div class="muted fs12 fw4">The rosters exist (simulated league over 25 years): offseason, re-signings, 7-round draft.</div></button>
+        <button class="${START==="initial"?"sel":""}" onclick="START='initial';vSetup()"><b>🧱 Initial Draft</b><div class="muted fs12 fw4">All teams with 0 players: 53-round snake draft, no trades, all picks to their team.</div></button></div></div>
       <div class="card"><h2>Starting settings</h2>${startSettings(templates)}</div>
       <p><button class="btn primary" onclick="goHomeStep('pick')">Continue: ${esc(modeLabel)} →</button></p>`;
   }else{
@@ -34,12 +34,12 @@ async function vSetup(){
     const sel=P.scenarios.find(x=>x.id===HOME.scenario);
     const teamBtns=(list,cur)=>`<div class="teams">${list.map(t=>`<button data-team="${esc(t)}" class="${cur===t?"sel":""}" onclick="previewTeam('${t}')"><b>${esc(t)}</b></button>`).join("")}</div>`;
     const body=scen?`<div class="card"><h2>Scenarios</h2>
-        <div class="teams">${P.scenarios.map(x=>`<button class="${x.id===HOME.scenario?"sel":""}" onclick="pickScenario('${x.id}')"><b>${esc(x.label)}</b>${x.start_week?` · week ${x.start_week}`:""}<div class="muted" style="font-size:12px;font-weight:400">${esc(x.detail)}</div>${x.warning?`<div style="font-size:12px;font-weight:400;color:#e0a030;margin-top:4px">${esc(x.warning)}</div>`:""}</button>`).join("")}</div></div>
+        <div class="teams">${P.scenarios.map(x=>`<button class="${x.id===HOME.scenario?"sel":""}" onclick="pickScenario('${x.id}')"><b>${esc(x.label)}</b>${x.start_week?` · week ${x.start_week}`:""}<div class="muted fs12 fw4">${esc(x.detail)}</div>${x.warning?`<div style="font-size:12px;font-weight:400;color:#e0a030;margin-top:4px">${esc(x.warning)}</div>`:""}</button>`).join("")}</div></div>
         ${sel?(sel.teams&&sel.teams.length?`<div class="card"><h2>${esc(sel.label)} · Eligible teams</h2><p class="muted">Click on a team to see its roster, staff, and picks.</p>${teamBtns(sel.teams,HOME.preview)}</div><div id="teamPreview"></div>`
           :`<div class="card muted">${sel.teams?"No eligible teams in this league.":"Scenario not prepared: run \"python -m Game.make_base --scenarios-only\"."}</div>`):""}`
       :`<p class="muted">Click on a team to see its roster, staff, and picks before starting.</p><div id="teamPreview"></div>
-        ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button data-team="${esc(t.Team)}" class="${HOME.preview===t.Team?"sel":""}" onclick="previewTeam('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b>${(S.overview.last_records||{}).records&&S.overview.last_records.records[t.Team]?`<div class="muted" style="font-size:12px;font-weight:400">${S.overview.last_records.season}: ${S.overview.last_records.records[t.Team]}</div>`:""}</button>`).join("")}</div></div>`).join("")}`;
-    html=homeBack("mode","Game Mode")+`<div class="card"><h2 style="margin:0">New game · ${esc(modeLabel)}${START==="initial"?" · Initial Draft":""}</h2>${tabs}</div>${body}`;
+        ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button data-team="${esc(t.Team)}" class="${HOME.preview===t.Team?"sel":""}" onclick="previewTeam('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b>${(S.overview.last_records||{}).records&&S.overview.last_records.records[t.Team]?`<div class="muted fs12 fw4">${S.overview.last_records.season}: ${S.overview.last_records.records[t.Team]}</div>`:""}</button>`).join("")}</div></div>`).join("")}`;
+    html=homeBack("mode","Game Mode")+`<div class="card"><h2 class="m0">New game · ${esc(modeLabel)}${START==="initial"?" · Initial Draft":""}</h2>${tabs}</div>${body}`;
   }
   $("#main").innerHTML=html;
   HOME.scenarios=P.scenarios;
@@ -78,14 +78,14 @@ async function renderPreview(){
     const years=[...new Set(d.picks.map(p=>p.year))];
     body=years.map(y=>`<h3>Draft ${y}</h3><div class="row" style="gap:6px;flex-wrap:wrap">${d.picks.filter(p=>p.year===y).map(p=>`<span class="chip ${p.from!==d.team?"good":""}" title="Value ${p.value}">T${p.round}${p.from!==d.team?" (via "+esc(p.from)+")":""}</span>`).join("")}</div>`).join("")||`<p class="muted">No pick.</p>`;
   }
-  el.innerHTML=`<div class="card" style="border-color:var(--accent)"><div class="row"><h2 style="margin:0">${esc(d.team)}</h2><span class="muted" title="Payroll of all current contracts; contracts that expire this offseason are excluded from the committed amount until you re-sign them">${d.players.length} players · payroll ${money(d.payroll)}${d.committed!=null&&d.committed<d.payroll?` (${money(d.committed)} after expiring deals)`:""}${d.cap?` · cap ${money(d.cap)}`:""} · ${d.picks.length} picks</span>
+  el.innerHTML=`<div class="card" style="border-color:var(--accent)"><div class="row"><h2 class="m0">${esc(d.team)}</h2><span class="muted" title="Payroll of all current contracts; contracts that expire this offseason are excluded from the committed amount until you re-sign them">${d.players.length} players · payroll ${money(d.payroll)}${d.committed!=null&&d.committed<d.payroll?` (${money(d.committed)} after expiring deals)`:""}${d.cap?` · cap ${money(d.cap)}`:""} · ${d.picks.length} picks</span>
     <button class="btn primary" style="margin-left:auto" onclick="${HOME.mode==="scenario"?`startScenario('${HOME.scenario}','${esc(d.team)}')`:`newGame('${esc(d.team)}')`}">Start with the ${esc(d.team)} →</button></div>
     <div class="subnav" style="margin-top:10px">${tab("players","👥 Roster")}${tab("staff","🧢 Staff")}${tab("picks","🎟️ Picks")}</div>${body}</div>`;
 }
 let START='league';
 let TPL=null, MODE='gm_coach', MODES=[];
 async function goHome(){
-  if(!confirm("Return to the main menu and start a new game?\n\nThe current game is saved in \"Last Game (auto-save)\": you can load it from the main menu (or with the Presets button)."))return;
+  if(!await uiConfirm("Return to the main menu and start a new game?\n\nThe current game is saved in \"Last Game (auto-save)\": you can load it from the main menu (or with the Presets button)."))return;
   try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Back to Home")}catch(e){toast(e.message,true)}
 }
 /* création du personnage : coach et / ou GM selon le mode, un seul pool de points */
@@ -127,31 +127,31 @@ function charCard(){
 const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{}});
 async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
-  if(!confirm(`Start with the ${team}?`))return;
+  if(!await uiConfirm(`Start with the ${team}?`))return;
   startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:charPayload()});
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Scenarios are not available in Career Mode.",true);return}
   const wx=((HOME.scenarios||[]).find(y=>y.id===id)||{}).warning;
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
-  if(!confirm(`Run this scenario with the ${team}? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
+  if(!await uiConfirm(`Run this scenario with the ${team}? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
   startJob("/api/scenario_start",{id,team,mode:MODE,character:charPayload()});
 }
-async function regenReady(){if(!confirm("Delete the ready offseason? The next part will recalculate the offseason from the starting league."))return;try{await api("/api/preset_regen",{});toast("Preset deleted");vSetup()}catch(e){toast(e.message,true)}}
+async function regenReady(){if(!await uiConfirm("Delete the ready offseason? The next part will recalculate the offseason from the starting league."))return;try{await api("/api/preset_regen",{});toast("Preset deleted");vSetup()}catch(e){toast(e.message,true)}}
 function presetTable(list){
-  return `<table class="scores">${list.map(p=>`<tr><td><b>${esc(p.label)}</b><div class="muted" style="font-size:12px">${esc(p.created)}${p.team?" · "+esc(p.team):""}${p.phase?" · "+esc(p.phase):""}</div></td>
+  return `<table class="scores">${list.map(p=>`<tr><td><b>${esc(p.label)}</b><div class="muted fs12">${esc(p.created)}${p.team?" · "+esc(p.team):""}${p.phase?" · "+esc(p.phase):""}</div></td>
    <td class="num"><button class="btn primary" onclick="loadPreset('${p.name}')">Charger</button> <button class="btn danger" onclick="deletePreset('${p.name}')">Delete</button></td></tr>`).join("")}</table>`;
 }
 async function showPresets(){
   const P=await api("/api/presets"); const saves=P.presets.filter(p=>p.kind==="save");
-  $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Presets</h2><button class="btn" onclick="closeModal()">Close</button></div>
+  $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">Presets</h2><button class="btn" onclick="closeModal()">Close</button></div>
    ${S.phase!=="setup"?`<p class="row"><input id="presetLabel" placeholder="Name (e.g. pre-draft)" style="flex:1"><button class="btn primary" onclick="savePreset()">Save current state</button></p>`:""}
    ${saves.length?presetTable(saves):`<p class="muted">No save.</p>`}`;
   $("#modal").style.display="flex";
 }
 async function savePreset(){try{await api("/api/preset_save",{label:$("#presetLabel").value});toast("State saved");showPresets()}catch(e){toast(e.message,true)}}
-async function loadPreset(name){if(!confirm("Load this save? The current game will be replaced (remember to save it first)."))return;try{await api("/api/preset_load",{name});closeModal();cache={};tab=null;await refresh()}catch(e){toast(e.message,true)}}
-async function deletePreset(name){if(!confirm("Delete this save?"))return;try{await api("/api/preset_delete",{name});S.phase==="setup"?vSetup():showPresets()}catch(e){toast(e.message,true)}}
+async function loadPreset(name){if(!await uiConfirm("Load this save? The current game will be replaced (remember to save it first)."))return;try{await api("/api/preset_load",{name});closeModal();cache={};tab=null;await refresh()}catch(e){toast(e.message,true)}}
+async function deletePreset(name){if(!await uiConfirm("Delete this save?"))return;try{await api("/api/preset_delete",{name});S.phase==="setup"?vSetup():showPresets()}catch(e){toast(e.message,true)}}
 
 
 function previewScheme(){cache.schemeSide=CHAR.side;cache.schemeName=CHAR.scheme;go("schemes")}

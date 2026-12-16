@@ -20,14 +20,14 @@ async function vRoster(){
   const canCut=S.phase!=="season_done";
   const gmr=(modeOf()==="coach"||modeOf()==="career")?await gmRequestsCard():await cutAdviceCard(canCut);
   $("#main").innerHTML=`${gmr}
-   <div class="card"><div class="row"><h2 style="margin:0">Roster — ${check.size}/53 <span class="muted" style="font-weight:400;font-size:12px">IR ${check.ir||0} · Practice ${check.ps||0}/16</span></h2>
+   <div class="card"><div class="row"><h2 class="m0">Roster — ${check.size}/53 <span class="muted" style="font-weight:400;font-size:12px">IR ${check.ir||0} · Practice ${check.ps||0}/16</span></h2>
      <select onchange="cache.fpos=this.value;vRoster()"><option value="">All positions</option>${POS.map(p=>`<option ${p===fpos?"selected":""}>${p}</option>`).join("")}</select>
      <span class="muted">${POS.map(p=>`<span class="${check.by_position[p]<check.minimum[p]?"bad":""}">${p} ${check.by_position[p]}</span>`).join(" · ")}</span></div>
      ${S.phase==="preseason"?`<p class="muted" style="margin:6px 0"><b>Roster fill</b> : sign free agents, cut, trade, set your depth chart, then launch the season.</p><button class="btn" onclick="go('fa')">Free Agents</button> <button class="btn primary" onclick="go('season')">Proceed to simulation →</button>`:""}
      ${check.issues.length?`<p class="bad">${check.issues.map(esc).join("<br>")}</p><button class="btn" onclick="autoFix()">Auto-correct (free agents + cuts)</button>`:`<p class="good">Roster valid for the season.</p>`}
    </div>
    <div class="card">${table([
-     {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)+(r.role&&r.role!==r.position?` <span class="muted" style="font-size:11px">${r.role}</span>`:"")},{h:"Age",k:"age",num:1},{h:"Grade",k:"character",f:r=>charTag(r.character)},
+     {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)+(r.role&&r.role!==r.position?` <span class="muted fs11">${r.role}</span>`:"")},{h:"Age",k:"age",num:1},{h:"Grade",k:"character",f:r=>charTag(r.character)},
      {h:"Grade",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Form",k:"production",num:1,f:r=>r.production==null?"–":`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
      {h:"Health",k:"injured_weeks",num:1,f:r=>r.suspended_weeks>0?`<span class="bad" title="Still suspended ${r.suspended_weeks} game(s)">⛔ ${r.suspended_weeks} m.</span>`:r.injured_weeks>0?`<span class="bad" title="Still Out ${r.injured_weeks} Week(s)">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
@@ -47,19 +47,19 @@ async function vRoster(){
 async function cutAdviceCard(canCut){
   let a;try{a=await api("/api/cut_advice")}catch(e){return""}
   if(!a.suggestions.length)return"";
-  return`<div class="card"><div class="row"><h2 style="margin:0">Staff cut advice</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} player${a.over>1?"s":""} too many</b> (${a.size}/${a.limit})`:`effectif ${a.size}/${a.limit}`} · never a starter, never a position below its minimum</span></div>
+  return`<div class="card"><div class="row"><h2 class="m0">Staff cut advice</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} player${a.over>1?"s":""} too many</b> (${a.size}/${a.limit})`:`effectif ${a.size}/${a.limit}`} · never a starter, never a position below its minimum</span></div>
     ${table([{h:"Player",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>`},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},{h:"Grade",k:"grade",num:1,f:r=>gr(r.grade)},
-      {h:"Why",f:r=>`<span class="muted" style="font-size:12px">${r.reasons.map(esc).join(" · ")}</span>`},
+      {h:"Why",f:r=>`<span class="muted fs12">${r.reasons.map(esc).join(" · ")}</span>`},
       {h:"",f:r=>canCut?`<button class="btn" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Cut</button>`:""}],a.suggestions,"cutadvice")}</div>`;
 }
-async function cut(id,name,dead){if(!confirm(dead?`Cut ${name}? You will have ${money(dead)} of dead payroll (25% of salary per remaining contract year, 3 years max).`:`Cut ${name} ? No dead payroll (small contract).`))return;const r=await act("/api/release",{player_id:id},null);toast(name+" cut"+(r.claimed_by?` — claimed off waivers by the ${r.claimed_by}`:""));cache={};await refreshOverview();render2()}
+async function cut(id,name,dead){if(!await uiConfirm(dead?`Cut ${name}? You will have ${money(dead)} of dead payroll (25% of salary per remaining contract year, 3 years max).`:`Cut ${name} ? No dead payroll (small contract).`))return;const r=await act("/api/release",{player_id:id},null);toast(name+" cut"+(r.claimed_by?` — claimed off waivers by the ${r.claimed_by}`:""));cache={};await refreshOverview();render2()}
 async function setFlag(id,flag){
   const rows=cache.roster||[], me=rows.find(r=>r.player_id===id);
   if(me&&flag){                                           // un titulaire à l'équipe d'entraînement ou sur l'IR ne joue plus: on demande confirmation
     const same=rows.filter(r=>r.position===me.position&&!r.flag).sort((x,y)=>y.grade-x.grade);
     const starters={QB:1,RB:2,WR:3,TE:2,OL:5,DL:4,LB:3,CB:3,S:2,K:1,P:1}[me.position]||1;
     if(same.findIndex(r=>r.player_id===id)>=0&&same.findIndex(r=>r.player_id===id)<starters&&
-       !confirm(`${me.name} is starter at (${me.position}). ${flag==="PS"?"To the practice squad":"On the injury list"} will not play. Continue?`))return;
+       !await uiConfirm(`${me.name} is starter at (${me.position}). ${flag==="PS"?"To the practice squad":"On the injury list"} will not play. Continue?`))return;
   }
   try{await api("/api/roster_flag",{player_id:id,flag});cache={};await refreshOverview();vRoster()}catch(e){toast(e.message,true)}}
 async function autoFix(){try{await act("/api/auto_fix_roster",{},"Adjusted Roster");cache={};await refreshOverview();render2()}catch(e){}}
@@ -82,7 +82,7 @@ function drawStDepth(){
   if(!ST_DEPTH)return"";
   return `<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Special teams</h2>
     <p class="muted">Eleven players per phase. Any position can play special teams: a receiver who tackles well is worth a linebacker. <b>Knowledge</b> of the phase weighs a lot (a star who does not know the principle is poor here). Stars and starters are exposed: special teams tire and injure (kickoff &gt; punt &gt; field goal). A slot left on <i>Auto</i> is filled by the staff.</p></div>
-    <div class="grid2">${Object.entries(ST_DEPTH).map(([ph,d])=>`<div class="card"><div class="row"><h2 style="margin:0">${d.label}</h2><span class="muted">${d.custom?"partly set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetStDepth('${ph}')">Reset</button>`:""}</div>
+    <div class="grid2">${Object.entries(ST_DEPTH).map(([ph,d])=>`<div class="card"><div class="row"><h2 class="m0">${d.label}</h2><span class="muted">${d.custom?"partly set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetStDepth('${ph}')">Reset</button>`:""}</div>
       <table class="scores">${d.slots.map(sl=>`<tr><td title="${ST_ROLE[sl.role]||sl.role}"><b>${sl.slot}</b></td>
         <td>${sl.specialist?`${sl.player?`<a class="pl" onclick="showPlayer('${sl.player.player_id}')">${esc(sl.player.name)}</a>`:'<span class="bad">missing</span>'}`:
           `<select onchange="setStSlot('${ph}','${sl.slot}',this.value)"><option value="">Auto${sl.fixed?"":sl.player?" — "+esc(sl.player.name):""}</option>${sl.candidates.map(c=>`<option value="${c.player_id}" ${sl.fixed&&sl.player&&sl.player.player_id===c.player_id?"selected":""}>${esc(c.name)} · ${c.position} · fit ${c.fit} · know ${c.knowledge}</option>`).join("")}</select>`}</td>
@@ -100,7 +100,7 @@ function drawDepth(){
       <span>Veterans</span><input type="range" min="0" max="100" step="5" value="${DEPTH_YOUTH==null?50:DEPTH_YOUTH}" onchange="setDepthYouth(this.value,false)" ${DEPTH_YOUTH==null?'style="opacity:.55"':""}><span>Youth</span>
       <button class="btn" ${DEPTH_YOUTH==null?"disabled":""} onclick="setDepthYouth(50,true)">Head coach's choice</button></div>
     <p class="muted">Placement: <b>OL</b> = LT, LG, C, RG, RT (OT = tackle, G = guard, C = center; your best blockers on the left help runs to the left); <b>DL</b> = LE, DT-L, DT-R, RE (DE / DT); <b>RB</b>: a running back then a fullback (FB) for two-back formations. A player out of position (in red) loses some attribute points.</p></div>
-    <div class="grid2">${Object.entries(DEPTH).map(([pos,d])=>`<div class="card"><div class="row"><h2 style="margin:0">${pos}</h2><span class="muted">${d.starters} starter${d.starters>1?"s":""} · ${d.custom?"set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetDepth('${pos}')">Reset</button>`:""}</div>
+    <div class="grid2">${Object.entries(DEPTH).map(([pos,d])=>`<div class="card"><div class="row"><h2 class="m0">${pos}</h2><span class="muted">${d.starters} starter${d.starters>1?"s":""} · ${d.custom?"set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetDepth('${pos}')">Reset</button>`:""}</div>
       <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td title="${SLOT_TIP[pos]||""}">${(d.slots||[])[i]&&i<d.starters?`<b>${SLOT_LABEL[d.slots[i]]||d.slots[i]}</b>`:i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.role?` <span class="chip" style="font-size:11px;${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"color:var(--bad,#c33)":""}" title="${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"Out of role: attribute penalty":"Role"}">${p.role}</span>`:""}${p.injured_weeks>0?` <span class="bad" title="Injured">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} yrs</td>
         <td class="arrows"><button class="btn" ${i===0?"disabled":""} onclick="moveDepth('${pos}',${i},-1)">↑</button> <button class="btn" ${i===d.players.length-1?"disabled":""} onclick="moveDepth('${pos}',${i},1)">↓</button></td></tr>`).join("")}</table></div>`).join("")}</div>${drawStDepth()}`;
 }

@@ -41,11 +41,11 @@ function r2dJump(id){
   if(i>=0){R2D.idx=i;r2dStep(0);document.getElementById("r2d").scrollIntoView({behavior:"smooth"})}
 }
 function r2dCard(title,extra=""){
-  return `<div class="card"><h3 style="margin-top:0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
+  return `<div class="card"><h3 class="mt0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
     <p class="row" style="margin:6px 0"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Review</button>
     <button class="btn" onclick="R2D.playing=!R2D.playing">⏯</button>
     <select onchange="R2D.speed=parseFloat(this.value)"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>${extra}</p>
-    <div class="muted" id="r2dtext" style="font-size:12px"></div></div>`;
+    <div class="muted fs12" id="r2dtext"></div></div>`;
 }
 async function openFullReplay(gameId){
   try{const data=await api("/api/replay"+(gameId?"?game_id="+encodeURIComponent(gameId):""));
@@ -59,7 +59,7 @@ async function openFullReplay(gameId){
         <label><input type="checkbox" id="r2dauto" checked> Chain</label>
         <button class="btn ${only?"primary":""}" onclick="R2D.onlyHl=${!only};openFullReplay(R2D.gameId)" ${hl.length?"":"disabled"}>Highlights (${hl.length})</button>
         <button class="btn" onclick="LIVE?renderLive():vSeason()">Return</button>`)+
-      (hl.length?`<div class="card"><h3 style="margin-top:0">Highlights</h3>${hl.map(p=>`<a class="pl" style="display:block;padding:2px 0" onclick="r2dJump(${p.id})"><b>${HL[p.hl]}</b> · Q${p.q} · ${esc(p.text.slice(0,120))}</a>`).join("")}</div>`:"");
+      (hl.length?`<div class="card"><h3 class="mt0">Highlights</h3>${hl.map(p=>`<a class="pl" style="display:block;padding:2px 0" onclick="r2dJump(${p.id})"><b>${HL[p.hl]}</b> · Q${p.q} · ${esc(p.text.slice(0,120))}</a>`).join("")}</div>`:"");
     R2D.shownId=null;r2dStep(0);
   }catch(e){toast(e.message,true)}
 }
@@ -82,13 +82,13 @@ function liveCall(){
   }
 }
 const liveAuto=()=>liveSend({action:"auto"});
-function liveAutoRest(){if(confirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"})}
+async function liveAutoRest(){if(await uiConfirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"})}
 async function liveFinish(){
   try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason;await api("/api/live_close",{});LIVE=null;document.body.classList.remove("live");cache={};
     if(pre)startJob("/api/preseason_advance",{});else startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
 }
 async function liveAbandon(){
-  if(!confirm("Quit: the AI staff finishes the game in your place. Continue?"))return;
+  if(!await uiConfirm("Quit: the AI staff finishes the game in your place. Continue?"))return;
   try{LIVE=await api("/api/live_decide",{action:"auto_rest"});renderLive()}catch(e){toast(e.message,true)}
 }
 const pickLS=(k,v)=>{LS[k]=v;renderLive()};
@@ -96,7 +96,7 @@ const fmtClock=c=>`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`;
 /* dernière action jouée, affichée en haut (tableau de score) et dans le panneau d'appel vide */
 function lastPlayHtml(l,compact){
   const e=(l.events||[])[0];if(!e)return "";
-  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` · ${esc(e.headline)}`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted" style="font-size:11px">${esc(e.detail)}</div>`:""}</div>`;
+  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` · ${esc(e.headline)}`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted fs11">${esc(e.detail)}</div>`:""}</div>`;
 }
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
@@ -121,10 +121,10 @@ function renderLive(){
       <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Disable pre-snap":"Activate pre-snap"}</button></p>`}</div>`;
   const rt=LS.rtab||"log", rtabs=`<div class="pbtabs">${[["log","Game play"],["team","Team stats"],["players","Player stats"]].map(([k,t])=>`<button class="pbtab ${rt===k?"on":""}" onclick="LS.rtab='${k}';renderLive()">${t}</button>`).join("")}</div>`;
   const log=rt==="team"?`<div class="card">${rtabs}${teamStatsTable(l)}</div>`:rt==="players"?`<div class="card">${rtabs}${playerStatsTables(l)}</div>`:`<div class="card">${rtabs}<div style="max-height:520px;overflow:auto">${l.events.map(e=>
-    `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted" style="font-size:11px">${esc(e.headline)}</div>
+    `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted fs11">${esc(e.headline)}</div>
      <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div>
-     ${e.detail?`<div class="muted" style="font-size:11px">${esc(e.detail)}</div>`:""}</div>`).join("")}</div></div>`;
-  const lp=l.last_play&&l.last_play.reads&&l.last_play.reads.length?`<p class="muted" style="font-size:12px">Last pass — QB reads: ${l.last_play.reads.map(r=>`${esc(r.name.split(" ").pop())} (${r.open>0?"+":""}${r.open})${r.thrown?" ✓":""}`).join(" → ")}</p>`:"";
+     ${e.detail?`<div class="muted fs11">${esc(e.detail)}</div>`:""}</div>`).join("")}</div></div>`;
+  const lp=l.last_play&&l.last_play.reads&&l.last_play.reads.length?`<p class="muted fs12">Last pass — QB reads: ${l.last_play.reads.map(r=>`${esc(r.name.split(" ").pop())} (${r.open>0?"+":""}${r.open})${r.thrown?" ✓":""}`).join(" → ")}</p>`:"";
   let panel="";
   if(l.error)panel=`<div class="card"><p class="bad">Engine error: ${esc(l.error)}</p></div>`;
   else if(l.finished){
@@ -132,11 +132,11 @@ function renderLive(){
     panel=`<div class="card"><h2>Game over: ${esc(me)} ${l.score[me]} - ${l.score[opp]} ${esc(opp)}</h2>
       ${t?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(opp)}</th></tr>${[["Yards","yards"],["Passing Yards","pass_yards"],["Rushing yards","rush_yards"],["1st downs","first_downs"],["3rd down","third_down"],["Fumbles lost","turnovers"]].map(([lab,k])=>`<tr><td class="num">${t[me][k]}</td><td class="muted" style="text-align:center">${lab}</td><td class="num">${t[opp][k]}</td></tr>`).join("")}</table>`:""}
       <p class="row"><button class="btn primary" onclick="liveFinish()">${l.playoff?"Finish round →":l.preseason?"End preseason game →":"End week →"}</button></p>
-      <p class="muted" style="font-size:12px">${l.preseason?"The other preseason games of the round are simulated (injuries and playbook learning included), then the results are recorded.":"The other games of the week (or round) are simulated, then the results are recorded."}</p></div>`;
+      <p class="muted fs12">${l.preseason?"The other preseason games of the round are simulated (injuries and playbook learning included), then the results are recorded.":"The other games of the week (or round) are simulated, then the results are recorded."}</p></div>`;
   }else if(l.pending){
     panel=decisionPanel(l)+lp;
   }else panel=`<div class="card muted">The game advances...</div>`;
-  const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Trends seen during this game</h3>
+  const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 class="mt0">Trends seen during this game</h3>
     ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" "+v+"%").join(", ")}</p>`:""}
     ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}): ${l.hints.offense.pass_pct}% pass / ${100-l.hints.offense.pass_pct}% run on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, rec=!look&&l.pending&&(l.recent||[]).length>1?l.recent:null, shown=look||(rec?rec[0]:l.replay);
@@ -211,8 +211,8 @@ function decisionPanel(l){
     if(LS.formation&&!forms.some(f=>f.id===LS.formation))LS.formation="";
     const fcol=`<button class="fbtn ${!LS.formation?"on":""}" onclick="LS.formation='';renderLive()"><b>Auto</b><span>best for the play</span></button>`+sets.map(g=>g.items.length===1?`<button class="fbtn ${LS.formation===g.items[0].id?"on":""}" onclick="LS.formation='${g.items[0].id}';renderLive()"><b>${esc(g.label)}</b><span>${esc(snapTxt[g.items[0].snap]||"")}</span></button>`
       :`<div class="fgrp"><b>${esc(g.label)}</b>${g.items.map(f=>`<button class="fbtn ${LS.formation===f.id?"on":""}" onclick="LS.formation='${f.id}';renderLive()"><span>${esc(snapTxt[f.snap]||f.snap)}</span></button>`).join("")}</div>`).join("");
-    const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted" style="font-size:12px">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:10px 4px">Pick a play (double-click to call it right away).</div>${lastPlayHtml(LIVE,false)}`;
-    return `<div class="card madden"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
+    const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted fs12">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:10px 4px">Pick a play (double-click to call it right away).</div>${lastPlayHtml(LIVE,false)}`;
+    return `<div class="card madden"><div class="row jsb"><h2 class="m0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
         <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
       ${sh}<div class="pbtabs">${tabs}</div>${subbar}
       <div class="madgrid"><div class="madform"><div class="muted madh">Formation</div>${fcol}</div>
@@ -221,15 +221,15 @@ function decisionPanel(l){
       <div class="row" style="margin-top:10px;gap:10px">
         <label class="muted">Personnel <select onchange="LS.personnel=this.value;renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         ${LS.kind==="pass"&&chosen?`<label class="muted" title="Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).">Anti-defense tag <select onchange="LS.tag=this.value"><option value="">none</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>`:""}
-        <span style="margin-left:auto" class="row"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${auto}</span></div></div>`;
+        <span class="row ml-auto"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${auto}</span></div></div>`;
   }
   if(p.kind==="defense"){
     const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
-    return `<div class="card"><h2 style="margin-top:0">Your defense · ${ord(p.down)} & ${p.distance}</h2>
+    return `<div class="card"><h2 class="mt0">Your defense · ${ord(p.down)} & ${p.distance}</h2>
       <p>Opponent offense is in <b>personnel ${esc(p.off_personnel)}</b> (you do not see the game called).</p>
       <p><span class="muted">Personnel</span> ${btnGrid(o.def_personnel,"d",LS.d_personnel,"d_personnel")}</p>
       <p><span class="muted">Cover</span> ${btnGrid(o.coverage,"d",LS.d_coverage,"d_coverage")}</p>
-      <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted" style="font-size:12px">(man: stunts the short, exposes the deep)</span></label>
+      <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted fs12">(man: stunts the short, exposes the deep)</span></label>
         <label>Blitz <select onchange="LS.d_blitz=this.value">${o.blitz.map(x=>`<option value="${x.id}" ${x.id===LS.d_blitz?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">none</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stop the run":"stop the pass"}</option>`).join("")}</select></label>
         ${LS.d_tag1?`<label>Tag 2 (riskier) <select onchange="LS.d_tag2=this.value"><option value="">none</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
@@ -238,9 +238,9 @@ function decisionPanel(l){
   if(p.kind==="presnap"){
     const c=p.call, lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play, kind=LS.aud_kind||"run";
     const list=(kind==="run"?o.run:o.pass).filter(x=>x.id!==c.play);
-    return `<div class="card"><h2 style="margin-top:0">At the line · ${ord(p.down)} & ${p.distance}</h2>
+    return `<div class="card"><h2 class="mt0">At the line · ${ord(p.down)} & ${p.distance}</h2>
       <p>Play called: <b>${esc(lab)}</b> <span class="muted">(staff ${esc(c.personnel)}${c.formation?", "+esc(c.formation.replace(/_/g," ")):""})</span></p>
-      <p class="muted" style="font-size:12px">${esc(lookReading(p.look))}</p>
+      <p class="muted fs12">${esc(lookReading(p.look))}</p>
       <p class="row"><button class="btn primary" onclick="liveSend({action:'call',keep:true})">Keep play (snap)</button></p>
       <p class="row"><span class="muted">Audible (same personnel, same formation):</span>
         <button class="btn ${kind==="run"?"primary":""}" onclick="LS.aud_kind='run';renderLive()">Runs</button>
@@ -248,14 +248,14 @@ function decisionPanel(l){
       <div>${list.map(x=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({kind,play:x.id})}})'>${esc(x.label)}</button>`).join(" ")}</div></div>`;
   }
   if(p.kind==="fourth"){
-    return `<div class="card"><h2 style="margin-top:0">4th down & ${p.distance}</h2>
+    return `<div class="card"><h2 class="mt0">4th down & ${p.distance}</h2>
       <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)} % success rate · staff advice: <b>${esc({go:"go for it",fg:"field goal",punt:"punt"}[p.suggested])}</b></p>
       <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Attempt 1st down</button>
         <button class="btn ${p.suggested==="fg"?"primary":""}" onclick="liveSend({action:'call',choice:'fg'})">Field goal</button>
         <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Punt</button></p></div>`;
   }
   if(p.kind==="onside"){
-    return `<div class="card"><h2 style="margin-top:0">Kickoff: onside kick?</h2>
+    return `<div class="card"><h2 class="mt0">Kickoff: onside kick?</h2>
       <p>You trail by ${-p.diff} point(s), Q${p.quarter} ${fmtClock(p.clock)}.
       ${p.expected?"The opponent expects it (hands team in place): about a one-in-ten chance of recovering the ball.":"The opponent doesn't expect it: a surprise onside succeeds almost one in two times, but a failure gives them the ball around the middle of the field."}
       Your special teams (practice preparation) weigh on the result.</p>
@@ -263,14 +263,14 @@ function decisionPanel(l){
       <button class="btn ${p.suggested?"":"primary"}" onclick="liveSend({action:'call',choice:false})">Normal kickoff</button></p></div>`;
   }
   if(p.kind==="halftime"){
-    return `<div class="card"><h2 style="margin-top:0">Halftime: your speech</h2>
+    return `<div class="card"><h2 class="mt0">Halftime: your speech</h2>
       <p>${p.diff===0?"Tie":p.diff>0?`Leading by ${p.diff} points`:`You trail by ${-p.diff} points`}. Your captains' leadership (${p.lead}) helps the message get across.</p>
       <p class="row"><button class="btn" onclick="liveSend({action:'call',choice:'calm'})">Calm <span class="muted">· erases momentum, good or bad</span></button>
       <button class="btn ${p.diff<0?"primary":""}" onclick="liveSend({action:'call',choice:'motivate'})">Motivating <span class="muted">· momentum up</span></button>
       <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Harsh <span class="muted">· big bet: big rise or fall</span></button></p></div>`;
   }
   if(p.kind==="timeout"){
-    return `<div class="card"><h2 style="margin-top:0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)}: stop the clock now (you have ${l.timeouts[l.user]}).</p>
+    return `<div class="card"><h2 class="mt0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)}: stop the clock now (you have ${l.timeouts[l.user]}).</p>
       <p class="row"><button class="btn primary" onclick="liveSend({action:'call',choice:true})">Call timeout</button>
       <button class="btn" onclick="liveSend({action:'call',choice:false})">No</button></p></div>`;
   }
@@ -286,7 +286,7 @@ async function vScouting(){
   const qs=[["team",sel],["year",cache.scoutYear],["down",F.down],["distance",F.distance],["personnel",F.personnel]].filter(x=>x[1]).map(x=>x[0]+"="+encodeURIComponent(x[1])).join("&");
   const d=await api("/api/scouting"+(qs?"?"+qs:""));
   const o=d.offense,f=d.defense,opp=d.next_opponent;
-  const head=`<div class="card"><div class="row"><h2 style="margin:0">Scouting report</h2>
+  const head=`<div class="card"><div class="row"><h2 class="m0">Scouting report</h2>
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <select title="Season analyzed" onchange="cache.scoutYear=this.options[this.selectedIndex].dataset.cur?null:+this.value;vScouting()">${[d.current_year,...d.years.filter(y=>y!==d.current_year)].map(y=>`<option value="${y}" ${y===d.current_year?"data-cur=1":""} ${y===d.year?"selected":""}>${y}${y===d.current_year?" (current)":""}</option>`).join("")}</select>
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>

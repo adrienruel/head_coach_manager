@@ -345,3 +345,9 @@ body.live #offerAlert{display:none!important}
 .callside .lastplay{margin-top:4px}
 .grid2 td:first-child,.grid2 td:has(> a.pl){white-space:normal}
 .grid2>div:not(.card):has(> table){overflow-x:auto}
+#confirmBox{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#confirmBox .box{width:min(460px,92vw);background:var(--panel2);border:1px solid var(--line2);border-left:4px solid var(--accent);border-radius:8px;padding:18px 20px;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+#confirmBox .cq{margin:0 0 4px;font-size:15px;line-height:1.45}
+/* utilitaires (remplacent les styles en ligne les plus fréquents) */
+.fs10{font-size:10px!important}.fs11{font-size:11px!important}.fs12{font-size:12px!important}.fw4{font-weight:400!important}.fw7{font-weight:700!important}
+.m0{margin:0!important}.mt0{margin-top:0!important}.ml-auto{margin-left:auto!important}.jsb{justify-content:space-between!important}

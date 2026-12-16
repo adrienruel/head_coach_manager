@@ -35,6 +35,22 @@ const letterTag=l=>l?`<span class="gr letter" style="background:${gradeColor(LET
 const COACH_LETTERS=[[90,"A+"],[85,"A"],[80,"A-"],[75,"B+"],[70,"B"],[65,"B-"],[60,"C+"],[55,"C"],[50,"C-"],[0,"D"]];
 const coachLetter=v=>(COACH_LETTERS.find(([m])=>v>=m)||[0,"D"])[1];
 const cl=(v,tip)=>`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[coachLetter(v)]||60)}" title="${tip!=null?esc(String(tip)):Math.round(v)}">${coachLetter(v)}</span>`;
+/* confirmation dans l'interface (remplace confirm() du navigateur) : Entrée valide, Échap annule */
+function uiConfirm(msg,{ok="Confirm",cancel="Cancel"}={}){
+  return new Promise(resolve=>{
+    let box=document.getElementById("confirmBox");
+    if(!box){box=document.createElement("div");box.id="confirmBox";box.setAttribute("role","alertdialog");box.setAttribute("aria-modal","true");document.body.appendChild(box)}
+    const parts=String(msg).split("\n\n");
+    box.innerHTML=`<div class="box"><p class="cq">${esc(parts[0])}</p>${parts.slice(1).map(p=>`<p class="muted">${esc(p)}</p>`).join("")}
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-a="0">${esc(cancel)}</button><button class="btn primary" data-a="1">${esc(ok)}</button></div></div>`;
+    box.style.display="flex";
+    const done=v=>{box.style.display="none";document.removeEventListener("keydown",key,true);resolve(v)};
+    const key=e=>{if(e.key==="Escape"){e.preventDefault();done(false)}else if(e.key==="Enter"){e.preventDefault();done(true)}};
+    document.addEventListener("keydown",key,true);
+    box.onclick=e=>{const a=e.target.closest("[data-a]");if(a)done(a.dataset.a==="1");else if(e.target===box)done(false)};
+    box.querySelector('[data-a="1"]').focus();
+  });
+}
 function toast(m,bad){const t=$("#toast");t.textContent=m;t.style.background=bad?"var(--bad)":"var(--ink)";t.style.color=bad?"#fff":"var(--bg)";t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3800)}
 
 async function api(path,body){
@@ -133,11 +149,11 @@ function render(){
   teamAccent(ph==="setup"?null:o.colors);
   document.title=ph==="setup"?"Draft GM":`${S.team} · Draft GM`;
   if(S.server&&/[?&]debug\b/.test(location.search))$("#srv").textContent=`Server started at ${S.server.started} · port ${S.server.port} · process ${S.server.pid} · ${S.server.folder}`;
-  $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choose a team to start</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
+  $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choose a team to start</span><button class="btn ml-auto" onclick="showPresets()">Presets</button>` :
    `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Season ${S.year}</span>${o.unemployed?`<span class="chip bad" title="You have no job: the AI runs this club. Take an offer to manage a team again.">Unemployed</span>`:""}</div>
     <span class="chip" title="${modeOf()!=="coach"&&o.user_gm?esc("Play mode. Your GM: negotiation lowers the salaries you pay ("+o.user_gm.negotiation+"), trades reduce the requirements of opposing teams ("+o.user_gm.trading+"). He improves every season."):"Game Mode"}">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
     <div class="stepper">${PHASES.map(([k,n])=>{const cur=ph==="preseason"&&o.camps_stage?"camps":ph;const i=PHASES.findIndex(p=>p[0]===cur),j=PHASES.findIndex(p=>p[0]===k);return `<span class="step ${k===cur?"on":j<i?"done":""}">${n}</span>`}).join("")}</div>
-    <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (incl. ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row" style="justify-content:space-between"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} players</span></div>
+    <div class="cap" title="${money(o.committed)} committed / cap ${money(o.cap)}${o.cap_carry>0?` (incl. ${money(o.cap_carry)} postponed)`:""}${ph==="resign"?" (excluding expiring contracts)":""}"><div class="row jsb"><span>Cap space <b class="${o.cap_space<0?"bad":""}">${money(o.cap_space)}</b></span><span class="muted">${o.roster_size} players</span></div>
     <div class="capbar"><i style="width:${Math.min(100,Math.max(0,o.committed/o.cap*100))}%"></i></div></div>
     <button class="btn" onclick="simToOpen()" title="Simulate up to a chosen moment (any phase); your AI GM decides in between">⏩ Sim to…</button>
     <button class="btn primary nextbtn" onclick="nextStep()" title="Proceed to the next game stage"><span class="nb1">NEXT ▶</span><small id="nextsub">${esc(nextSubLabel(ph))}</small></button>`;
@@ -187,7 +203,7 @@ const posTag=p=>`<span class="pos">${esc(p)}</span>${needDot(p)}`;
 /* écran pas encore ouvert dans la phase en cours : on dit quand il ouvre et on renvoie vers l'étape à jouer */
 function phaseWaitCard(title,text){
   const d=defaultTab(S.phase);
-  return `<div class="card"><h2 style="margin-top:0">${esc(title)}</h2><p class="muted">${esc(text)}</p>
+  return `<div class="card"><h2 class="mt0">${esc(title)}</h2><p class="muted">${esc(text)}</p>
     ${d&&d!==tab?`<p><button class="btn primary" onclick="go('${d}')">Go to the current step: ${esc(TABNAME[d]||d)} →</button></p>`:""}</div>`;
 }
 function nextSubLabel(ph){

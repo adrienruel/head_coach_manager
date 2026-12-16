@@ -25,7 +25,7 @@ function dlRender(){
       :`<span style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:${urgent?"#ff5d5d":"inherit"}">${dlFmt(left)}</span>
         <button class="btn" onclick="go('trade')">Trades</button><button class="btn" onclick="DL.open=!DL.open;dlRender()">Fil (${(d.feed||[]).length})</button>
         <button class="btn" onclick="dlFinish()" title="Advance to the end of the day: the last trades are happening now">Finish</button>`}
-  </div>${offers&&d.started&&!d.closed?`<div style="padding:0 14px 6px"><div class="muted" style="font-size:12px">📞 Offers received</div><table class="scores" style="width:100%;font-size:13px">${offers}</table></div>`:""}${DL.open&&feed?`<table class="scores" style="width:100%;font-size:13px;margin:0 0 6px">${feed}</table>`:""}`;
+  </div>${offers&&d.started&&!d.closed?`<div style="padding:0 14px 6px"><div class="muted fs12">📞 Offers received</div><table class="scores" style="width:100%;font-size:13px">${offers}</table></div>`:""}${DL.open&&feed?`<table class="scores" style="width:100%;font-size:13px;margin:0 0 6px">${feed}</table>`:""}`;
 }
 async function dlPoll(){
   if(!S||S.phase!=="season"){dlRender();return}

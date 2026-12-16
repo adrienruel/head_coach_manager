@@ -22,8 +22,8 @@ function firingCard(m){
     <td class="num">${r.contract} yr${r.contract>1?"s":""} · ${money(r.salary||0)}</td><td class="num" title="Half of the remaining contract years">${r.severance?money(r.severance):"–"}</td>
     <td class="${r.advice==="fire"?"warn":"muted"}">${r.advice==="fire"?"⚠ "+r.reasons.map(esc).join(" ; "):"garder"}</td>
     <td><button class="btn danger" onclick="fireStaff('${r.role}','${esc(r.name).replace(/'/g,"")}')">Fire</button></td></tr>`).join("");
-  return `<div class="card" style="border-color:var(--accent)"><div class="row"><h2 style="margin:0">Firings — who leaves, who stays?</h2>
-    <span style="margin-left:auto"><button class="btn primary" onclick="endFiring()">Finish firings → open the market</button></span></div>
+  return `<div class="card" style="border-color:var(--accent)"><div class="row"><h2 class="m0">Firings — who leaves, who stays?</h2>
+    <span class="ml-auto"><button class="btn primary" onclick="endFiring()">Finish firings → open the market</button></span></div>
     <p class="muted">Before the market, decide the fate of each member of your staff. A fired coach releases their position (indemnity: half of remaining contract years); a retained coach stays until the end of their contract. The staff council takes into account the season's record and the coach's level compared to the league.</p>
     <table class="scores"><tr><th>Position</th><th>Coach</th><th>Grade</th><th>Rank</th><th>Contract</th><th>Indemnity</th><th>Advice</th><th></th></tr>${rows}</table>${poachBlock(m)}</div>`;
 }
@@ -32,16 +32,16 @@ async function marketPanel(){
   if(m.firing)return firingCard(m);
   const logs=m.log.slice(-3).reverse().map(l=>`<div style="margin-bottom:6px"><b>${l.round==="auto"?"Automatically filled positions":"Round "+l.round}</b>
     ${l.mine.map(x=>`<div class="${x.status==="Hired"?"good":"bad"}">${x.status==="Hired"?"✓":"✗"} ${esc(ROLE_NAMES[x.role]||x.role)} — ${esc(x.coach)}: ${x.status==="Hired"?(x.reason?esc(x.reason):"Hired"):esc(x.reason)}</div>`).join("")||`<div class="muted">No offers from you.</div>`}
-    ${l.league.length?`<div class="muted" style="font-size:12px">In the league: ${l.league.map(h=>`${esc(h.team)} ${esc(h.role)} ← ${esc(h.coach)} (${money(h.salary)})`).join(" · ")}</div>`:""}</div>`).join("");
+    ${l.league.length?`<div class="muted fs12">In the league: ${l.league.map(h=>`${esc(h.team)} ${esc(h.role)} ← ${esc(h.coach)} (${money(h.salary)})`).join(" · ")}</div>`:""}</div>`).join("");
   const bids=Object.entries(m.bids).flatMap(([role,d])=>Object.entries(d).map(([cid,b])=>`<span class="chip">${esc(ROLE_NAMES[role]||role)} · ${money(b.salary)} · ${b.years} an${b.years>1?"s":""} <a onclick="cancelCoachBid('${role}','${cid}')">✕</a></span>`)).join(" ");
-  return `<div class="card" style="border-color:var(--accent)"><div class="row"><h2 style="margin:0">Coach Market — round ${Math.min(m.round,m.rounds)}/${m.rounds}</h2>
+  return `<div class="card" style="border-color:var(--accent)"><div class="row"><h2 class="m0">Coach Market — round ${Math.min(m.round,m.rounds)}/${m.rounds}</h2>
      <span class="muted">Round Positions: ${m.round_roles.map(r=>ROLE_NAMES[r]||r).join(", ")} · staff budget ${money(m.payroll)} / ${money(m.budget)}</span>
-     <span style="margin-left:auto" class="row"><button class="btn primary" onclick="coachRound()">Play round →</button><button class="btn" onclick="coachFinish()">Finish (vacant positions filled automatically)</button></span></div>
+     <span class="row ml-auto"><button class="btn primary" onclick="coachRound()">Play round →</button><button class="btn" onclick="coachFinish()">Finish (vacant positions filled automatically)</button></span></div>
      <p class="muted">Round 1: Head coaches, Round 2: Coordinators, Round 3: Position coaches, Round 4: Any open position. Make up to 3 offers per position (salary and length): each coach keeps the offer they like best based on their motivation (money, winning team, philosophy close to your head coach, contract security). Your open staff positions are: ${m.vacant.length?m.vacant.map(r=>ROLE_NAMES[r]).join(", "):"none"}.</p>
      ${bids?`<p>Your current offers: ${bids}</p>`:""}${logs}</div>`;
 }
 async function coachRound(){try{await api("/api/coach_round",{});cache={};await refreshOverview();if(S.phase==="coach_hiring")vStaff()}catch(e){toast(e.message,true)}}
-async function coachFinish(){if(!confirm("Finish the market? Remaining rounds are played and your vacant spots are filled automatically."))return;
+async function coachFinish(){if(!await uiConfirm("Finish the market? Remaining rounds are played and your vacant spots are filled automatically."))return;
   try{await api("/api/coach_finish",{});toast("Market closed: moving to re-signings");cache={};await refreshOverview()}catch(e){toast(e.message,true)}}
 async function cancelCoachBid(role,cid){try{await api("/api/coach_bid_cancel",{role,coach_id:cid});vStaff()}catch(e){toast(e.message,true)}}
 async function placeCoachBid(cid){
@@ -53,8 +53,8 @@ async function vStaff(){
   const mk=d.market?await marketPanel():"";
   const rows=d.roles.map(r=>{const c=r.coach;return c?
     `<tr><td><b>${esc(r.label)}</b></td><td><a>${esc(c.name)}</a>${c.former_player?` <span class="chip" title="Former league player">ex-player</span>`:""}${c.other_roles.length?` <span class="chip warn" title="Accumulates multiple positions: penalty on the lower position">+ ${c.other_roles.join(", ")}</span>`:""}
-      <div class="muted" style="font-size:12px">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div></td>
-      <td class="num">${cl(c.rating)}</td><td style="font-size:12px">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td class="num">${c.contract} yr${c.contract>1?"s":""}<div class="muted" style="font-size:12px">${money(c.salary)}</div></td>
+      <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div></td>
+      <td class="num">${cl(c.rating)}</td><td class="fs12">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td class="num">${c.contract} yr${c.contract>1?"s":""}<div class="muted fs12">${money(c.salary)}</div></td>
       <td>${d.open?`<button class="btn danger" onclick="fireStaff('${r.role}','${esc(c.name).replace(/'/g,"")}')">Fire</button>`:""}</td></tr>`:
     `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Open position</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';SUBS.staff='hire';vStaff()">${d.market?"Search":"Hire"}</button>`:""}</td></tr>`}).join("");
   const team=`<div class="card"><h2>Staff — ${esc(d.team)}</h2><p class="muted">Staff payroll: <b>${money(d.payroll)}</b> / budget ${money(d.budget)}</p>
@@ -77,7 +77,7 @@ async function delegate(key,on){try{await api("/api/delegation_set",{key,delegat
 async function assistantCard(){
   let a;try{a=await api("/api/assistant_gm")}catch(e){return ""}
   if(!a.assistant&&!a.can_hire)return "";
-  const eff=a.effective?`<span class="muted" style="font-size:12px">Your effective skills: negotiation <b>${Math.round(a.effective.negotiation)}</b> · trading <b>${Math.round(a.effective.trading)}</b></span>`:"";
+  const eff=a.effective?`<span class="muted fs12">Your effective skills: negotiation <b>${Math.round(a.effective.negotiation)}</b> · trading <b>${Math.round(a.effective.trading)}</b></span>`:"";
   const body=a.assistant?`<p><b>${esc(a.assistant.name)}</b> <span class="muted">${a.assistant.age} yrs · negotiation ${a.assistant.negotiation} · trading ${a.assistant.trading} · ${money(a.assistant.salary)}/yr · ${a.assistant.years_left} year(s) left</span>
       ${a.can_hire?`<button class="btn danger" onclick="assistantRelease()">Release</button>`:""}</p>`
     :`<table class="scores">${a.pool.map(g=>`<tr><td><b>${esc(g.name)}</b> <span class="muted">${g.age} yrs</span></td><td class="num">neg ${g.negotiation}</td><td class="num">trade ${g.trading}</td><td class="num">${money(g.salary)}/yr</td>
@@ -89,7 +89,7 @@ async function assistantHire(id){
   try{await api("/api/assistant_hire",{gm_id:id,years});toast("Assistant GM hired");cache={};vStaff()}catch(e){toast(e.message,true)}
 }
 async function assistantRelease(){
-  if(!confirm("Release your assistant GM? (indemnity: half of the remaining contract years)"))return;
+  if(!await uiConfirm("Release your assistant GM? (indemnity: half of the remaining contract years)"))return;
   try{await api("/api/assistant_release",{});toast("Assistant GM released");cache={};vStaff()}catch(e){toast(e.message,true)}
 }
 async function loadCandidates(){
@@ -99,20 +99,20 @@ async function loadCandidates(){
     const action=market?`<input id="sal_${c.coach_id}" type="number" step="0.1" min="0.1" value="${((c.bid?c.bid.salary:c.ask*1.05)/1e6).toFixed(2)}" title="Annual Salary (M$)" style="width:70px"> M$ <input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="${c.bid?c.bid.years:3}"> yrs
         <button class="btn ${c.bid?"":"primary"}" onclick="placeCoachBid('${c.coach_id}')">${c.bid?"Modify":"Offer"}</button>`:
       (c.willing?`<input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="hireStaff('${c.coach_id}')" title="Salary ${money(c.price)}">Hire (${money(c.price)})</button>`:`<span class="bad" title="${esc(c.reason)}">Refuse : ${esc(c.reason)}</span>`);
-    const hint=market?`<div class="muted" style="font-size:12px">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation)}</b> · ${c.margin>=0?`<span class="good">standard acceptable offer</span>`:`<span class="warn">standard offer insufficient</span>`}</div>`:
-      `<div class="muted" style="font-size:12px">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation||"")}</b></div>`;
+    const hint=market?`<div class="muted fs12">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation)}</b> · ${c.margin>=0?`<span class="good">standard acceptable offer</span>`:`<span class="warn">standard offer insufficient</span>`}</div>`:
+      `<div class="muted fs12">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation||"")}</b></div>`;
     return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="Played in pro">ex-player</span>`:""}${c.in_staff?` <span class="chip warn">in your staff</span>`:""}${c.former_staff?` <span class="chip good" title="His contract with your team just expired: offer him an extension">your former coach</span>`:""}
-      <div class="muted" style="font-size:12px">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
-      <td class="num">${cl(c.rating)}</td><td style="font-size:12px">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
-  $("#cands").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Candidates — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>
+      <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
+      <td class="num">${cl(c.rating)}</td><td class="fs12">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
+  $("#cands").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Candidates — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>
     <input placeholder="Search name" value="${esc(ST.q)}" onkeydown="if(event.key==='Enter'){ST.q=this.value;loadCandidates()}">
     <span class="muted">Your team's appeal: ${Math.round(d.appeal*100)} %</span>
-    <button class="btn" style="margin-left:auto" onclick="ST.role=null;vStaff()">Close</button></div>
+    <button class="btn ml-auto" onclick="ST.role=null;vStaff()">Close</button></div>
     ${ATTR_LEGEND}
     <table class="scores">${rows}</table></div>`;
 }
 async function fireStaff(role,name){
-  if(!confirm(`Fire ${name}?`))return;
+  if(!await uiConfirm(`Fire ${name}?`))return;
   try{await api("/api/staff_fire",{role});toast("Coach fired");cache={};ST.role=role;SUBS.staff='hire';vStaff()}catch(e){toast(e.message,true)}
 }
 async function hireStaff(id){
@@ -197,7 +197,7 @@ async function shopPlayer(pid){
       <td><button class="btn primary" onclick="closeModal();acceptOffer('${x.team}','${pid}','${x.picks.join("|")}')">Accept</button></td></tr>`).join("");
     const swaps=r.swaps.map(x=>`<tr><td>${esc(x.team)} <span class="muted">(${esc(x.mode)})</span> gives <b>${esc(x.get_name)}</b> ${posTag(x.get_position)} <span class="muted">${x.get_age} yrs · ${money(x.get_salary)}</span> ${flagTags(x.get_flags)}</td><td class="num">+${x.my_gain}</td>
       <td><button class="btn primary" onclick="closeModal();acceptSwap('${esc(x.team)}','${x.give}','${x.get}')">Accept</button></td></tr>`).join("");
-    $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Shop: ${esc(p.name)} ${posTag(p.position)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">Shop: ${esc(p.name)} ${posTag(p.position)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
       <p class="muted">${p.age} yrs · ${money(p.salary)} · value for you ${p.my_value}. ${r.teams_without_room} team(s) on ${r.teams_checked} ruled out(s): not enough cap space for their salary.</p>
       <h3>Pick offers</h3>${offers?`<table class="scores">${offers}</table>`:`<p class="muted">No offers on picks.</p>`}
       <h3>Player-for-player trade</h3>${swaps?`<table class="scores">${swaps}</table>`:`<p class="muted">No trades proposed.</p>`}`;
@@ -208,7 +208,7 @@ async function toggleBlock(pid,on){try{await api("/api/block",{player_id:pid,on}
 function drawTrade(){
   const d=TR.data, r=TR.result;
   const picks=(list,setName)=>list.length?list.map(p=>`<label style="display:inline-block;margin:2px 10px 2px 0;${p.current?"font-weight:600":""}"><input type="checkbox" ${sel(TR[setName],p.key)} onchange="toggleTrade('${setName}','${p.key}',this.checked)"> ${p.on_clock?"⏱ ":""}${esc(p.label)}${p.on_clock?" — on the clock":""} <span class="muted">(${p.value})</span></label>`).join(""):`<span class="muted">No tradeable picks</span>`;
-  const propose=`<div class="card"><div class="row"><h2 style="margin:0">Propose a trade</h2>
+  const propose=`<div class="card"><div class="row"><h2 class="m0">Propose a trade</h2>
     <select onchange="TR.team=this.value;vTrade()">${TR.teamsList.filter(t=>t!==S.team).map(t=>`<option ${t===TR.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <span class="muted">Payroll : you ${money(d.my_payroll)} · ${esc(d.team)} ${money(d.their_payroll)} / cap ${money(d.cap)}</span></div>
     <p><span class="chip ${d.their_mode.mode==="win_now"?"good":d.their_mode.mode==="rebuild"?"warn":""}">${esc(d.team)} : ${esc(d.their_mode.label)}</span> <span class="muted">${esc(d.their_mode.detail)}</span><br>

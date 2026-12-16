@@ -8,11 +8,11 @@ async function vHistory(){
     const hist=h.length?h.map(y=>`<tr><td><b>${y.year}</b></td>${["Pass","Run","Receptions","Tackles","Sacks","Interceptions"].map(k=>{const x=y.leaders[k];
       return `<td>${x?`<a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a> <span class="muted">${x.value}</span>`:"-"}</td>`}).join("")}</tr>`).join(""):`<tr><td class="muted">No season played.</td></tr>`;
     const lead=l.map(y=>`<tr><td><b>${y.year}</b></td><td>${y.rows.map((r,i)=>`${i+1}. <a class="pl" onclick="showCareer('${r.player_id}')">${esc(r.name)}</a> <span class="muted">${esc(r.team)}</span> ${r.value}`).join(" · ")}</td></tr>`).join("");
-    $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">History</h2><button class="btn" onclick="vStats()">← Stats</button></div>
+    $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">History</h2><button class="btn" onclick="vStats()">← Stats</button></div>
       <p class="muted">One line per season, kept in saves and presets (history starts from the first season played).</p></div>
-      <div class="card"><div class="row"><h3 style="margin:0">Team Leaders</h3><select onchange="cache.histTeam=this.value;vHistory()">${teams.map(t=>`<option ${t===team?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
+      <div class="card"><div class="row"><h3 class="m0">Team Leaders</h3><select onchange="cache.histTeam=this.value;vHistory()">${teams.map(t=>`<option ${t===team?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
       <div style="overflow-x:auto"><table class="scores"><tr><th>Season</th><th>Pass</th><th>Run</th><th>Receptions</th><th>Tackles</th><th>Sacks</th><th>INT</th></tr>${hist}</table></div></div>
-      <div class="card"><div class="row"><h3 style="margin:0">Leaders by Season</h3><select onchange="cache.histStat=this.value;vHistory()">${Object.entries(HIST_STATS).map(([k,v])=>`<option value="${k}" ${k===stat?"selected":""}>${v}</option>`).join("")}</select></div>
+      <div class="card"><div class="row"><h3 class="m0">Leaders by Season</h3><select onchange="cache.histStat=this.value;vHistory()">${Object.entries(HIST_STATS).map(([k,v])=>`<option value="${k}" ${k===stat?"selected":""}>${v}</option>`).join("")}</select></div>
       <table class="scores">${lead||`<tr><td class="muted">No season.</td></tr>`}</table></div>`;
   }catch(e){toast(e.message,true)}
 }
@@ -23,32 +23,32 @@ let CAMP=null;
 function minicampCard(c){
   const m=c.minicamp;
   if(m){
-    return `<div class="card"><h2 style="margin-top:0">Rookie minicamp</h2><p class="good">Done: ${m.count} rookies across the league worked their team's base${m.mine.length?` (${m.mine.length} on your team)`:""}.</p>
+    return `<div class="card"><h2 class="mt0">Rookie minicamp</h2><p class="good">Done: ${m.count} rookies across the league worked their team's base${m.mine.length?` (${m.mine.length} on your team)`:""}.</p>
       ${m.mine.length?`<table class="scores"><tr><th>Rookie</th><th>Position</th><th class="num">Learning</th><th class="num">Mastery before</th><th class="num">After</th></tr>${m.mine.map(r=>`<tr><td>${nameLink(r)}</td><td>${posTag(r.position)}</td><td class="num">${r.learning}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}</div>`;
   }
   const w=c.rookies_waiting||[];
-  return `<div class="card"><h2 style="margin-top:0">Rookie minicamp</h2><p class="muted">Takes place just before the training camp: the rookies work your base offense or defense, and the faster they learn (<b>learning</b>), the more they gain. Nothing to do.</p>
+  return `<div class="card"><h2 class="mt0">Rookie minicamp</h2><p class="muted">Takes place just before the training camp: the rookies work your base offense or defense, and the faster they learn (<b>learning</b>), the more they gain. Nothing to do.</p>
     ${w.length?`<p>${w.map(r=>`${posTag(r.position)} ${nameLink(r)} <span class="muted">(learning ${r.learning})</span>`).join(" · ")}</p>`:`<p class="muted">No rookies on your roster.</p>`}</div>`;
 }
 async function offenseCampCard(){
   const c=CAMP=await api("/api/training_camp");
   if(c.done){
-    return minicampCard(c)+`<div class="card"><h2 style="margin-top:0">Training camp</h2><p class="good">Offense worked (${c.selected.length} games).</p>
+    return minicampCard(c)+`<div class="card"><h2 class="mt0">Training camp</h2><p class="good">Offense worked (${c.selected.length} games).</p>
       ${c.result?`<table class="scores"><tr><th>Game</th><th class="num">Mastery before</th><th class="num">After</th></tr>${c.result.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}
       <p class="muted">During the season, your play calling sheet and your offensive focus from the coaches meeting improve every week, and a little with every snap in a game.</p></div>`;
   }
   window._camp={plays:new Set(c.selected),players:new Set(c.players_selected),onlyBook:true};
-  return minicampCard(c)+`<div class="card" id="campCardBox"><h2 style="margin-top:0">Training camp</h2>
+  return minicampCard(c)+`<div class="card" id="campCardBox"><h2 class="mt0">Training camp</h2>
     <p class="muted" style="margin:0 0 8px">Pick the <b>base offense</b> your team works on (${c.min} to ${c.max} plays) and who works on it. The fewer the plays and the players, the more each one learns;
       a player with a high <b>learning</b> learns faster. Without a choice, the staff picks the recommended base${c.scheme?` for your ${esc(c.scheme)} offense`:""}.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--card,#141a23);padding:6px 0;z-index:2">
       <span class="chip" id="campCount">${campCountText()}</span>
       <button class="btn" onclick="campRecommended()">★ Recommended base</button>
       <button class="btn" onclick="campClear()">Clear</button>
-      <label class="muted" style="font-size:12px"><input type="checkbox" id="campBook" checked onchange="campBookToggle(this.checked)"> Only my coordinator's playbook</label>
-      <button class="btn primary" style="margin-left:auto" onclick="runCamp()">Start training camp</button></div>
+      <label class="muted fs12"><input type="checkbox" id="campBook" checked onchange="campBookToggle(this.checked)"> Only my coordinator's playbook</label>
+      <button class="btn primary ml-auto" onclick="runCamp()">Start training camp</button></div>
     <div id="campPlays">${campPlaysHtml()}</div>
-    <h3 style="margin:14px 0 4px">Players <span class="muted" style="font-size:12px;font-weight:400">who works on the base · columns: learning, mastery of the selected plays</span></h3>
+    <h3 style="margin:14px 0 4px">Players <span class="muted fs12 fw4">who works on the base · columns: learning, mastery of the selected plays</span></h3>
     <div id="campPlayers">${campPlayersHtml()}</div></div>`;
 }
 function campChip(p){
@@ -61,7 +61,7 @@ function campPlaysHtml(){
   const cats=c.categories.map(k=>({k,items:shown.filter(p=>p.category===k.id)})).filter(x=>x.items.length);
   const hidden=c.plays.length-shown.length;
   return cats.map(x=>`<div style="margin:8px 0"><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">${esc(x.k.label)} <span style="opacity:.7">· ${x.items.filter(p=>st.plays.has(p.id)).length}/${x.items.length}</span></div>
-    <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(campChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted" style="font-size:12px">${hidden} plays outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
+    <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(campChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted fs12">${hidden} plays outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
 }
 function campPlayersHtml(){
   const c=CAMP, st=window._camp, order=["QB","RB","WR","TE","OL"];
@@ -91,21 +91,21 @@ async function campCard(){return (await offenseCampCard())+(await defenseCampCar
 async function defenseCampCard(){
   let c; try{c=DCAMP=await api("/api/defense_camp")}catch(e){return ""}
   if(c.done){
-    return `<div class="card"><h2 style="margin-top:0">Training camp — defense</h2><p class="good">Defense worked (${c.selected.length} elements).</p>
+    return `<div class="card"><h2 class="mt0">Training camp — defense</h2><p class="good">Defense worked (${c.selected.length} elements).</p>
       ${c.result?`<table class="scores"><tr><th>Element</th><th class="num">Mastery before</th><th class="num">After</th></tr>${c.result.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${num(r.before,1)}</td><td class="num"><b>${num(r.after,1)}</b></td></tr>`).join("")}</table>`:""}</div>`;
   }
   window._dcamp={keys:new Set(c.selected),players:new Set(c.players_selected),onlyBook:true};
-  return `<div class="card" id="dcampBox"><h2 style="margin-top:0">Training camp — defense</h2>
+  return `<div class="card" id="dcampBox"><h2 class="mt0">Training camp — defense</h2>
     <p class="muted" style="margin:0 0 8px">Pick the <b>base defense</b> your team works on (${c.min} to ${c.max} elements: fronts, coverages, blitzes) and the defenders who work on it. Same rules as the offense: the fewer the elements and the players, the more each one learns, and fast learners gain more.
       Without a choice, the staff picks the recommended base${c.scheme?` for your ${esc(c.scheme)} defense`:""}.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--card,#141a23);padding:6px 0;z-index:2">
       <span class="chip" id="dcampCount">${dcampCountText()}</span>
       <button class="btn" onclick="dcampRecommended()">★ Recommended base</button>
       <button class="btn" onclick="dcampClear()">Clear</button>
-      <label class="muted" style="font-size:12px"><input type="checkbox" checked onchange="dcampBookToggle(this.checked)"> Only my coordinator's playbook</label>
-      <button class="btn primary" style="margin-left:auto" onclick="runDefenseCamp()">Start defensive camp</button></div>
+      <label class="muted fs12"><input type="checkbox" checked onchange="dcampBookToggle(this.checked)"> Only my coordinator's playbook</label>
+      <button class="btn primary ml-auto" onclick="runDefenseCamp()">Start defensive camp</button></div>
     <div id="dcampKeys">${dcampKeysHtml()}</div>
-    <h3 style="margin:14px 0 4px">Players <span class="muted" style="font-size:12px;font-weight:400">who works on the base · columns: learning, mastery of the selected elements</span></h3>
+    <h3 style="margin:14px 0 4px">Players <span class="muted fs12 fw4">who works on the base · columns: learning, mastery of the selected elements</span></h3>
     <div id="dcampPlayers">${dcampPlayersHtml()}</div></div>`;
 }
 function dcampChip(k){
@@ -115,7 +115,7 @@ function dcampChip(k){
 function dcampKeysHtml(){
   const c=DCAMP, st=window._dcamp, shown=c.keys.filter(k=>!st.onlyBook||k.in_playbook||st.keys.has(k.id)), hidden=c.keys.length-shown.length;
   return c.categories.map(cat=>({cat,items:shown.filter(k=>k.category===cat.id)})).filter(x=>x.items.length).map(x=>`<div style="margin:8px 0"><div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">${esc(x.cat.label)} <span style="opacity:.7">· ${x.items.filter(k=>st.keys.has(k.id)).length}/${x.items.length}</span></div>
-    <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(dcampChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted" style="font-size:12px">${hidden} elements outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
+    <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(dcampChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted fs12">${hidden} elements outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
 }
 function dcampPlayersHtml(){
   const c=DCAMP, st=window._dcamp;
@@ -147,7 +147,7 @@ function trainingBlock(t){
     <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
     ${stBlock(t.special_teams)}
     ${sitBlock(t.situational)}
-    ${r?`<p class="muted" style="font-size:12px">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
+    ${r?`<p class="muted fs12">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
 }
 function stBlock(st){
   if(!st)return "";
@@ -157,7 +157,7 @@ function stBlock(st){
     of your special units week after week: longer kickoffs, safer field goals, longer returns, tighter coverage, better onside kicks.</p>
     <p class="row">${Object.entries(st.options).map(([k,v])=>`<button class="btn ${st.share===v?"primary":""}" onclick="setSt(${v})">${lab[k]}</button>`).join("")}</p>
     <div class="bar"><span class="l">Preparation</span><div class="t"><i class="cur" style="width:${st.readiness}%"></i></div><b style="width:34px;text-align:right">${Math.round(st.readiness)}</b></div>
-    <p class="muted" style="font-size:12px">${st.rank?`#${st.rank} of ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
+    <p class="muted fs12">${st.rank?`#${st.rank} of ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
       (a chunk ≈ +1.5 yards per turnover, +1% field goal success, longer returns) ; an AI team trains at 10% (prep ~75).</p>${stAdvice(st.suggestions)}`;
 }
 function stAdvice(sg){
@@ -184,7 +184,7 @@ function sitBlock(sf){
     <p class="row"><button class="btn ${!sf.focus?"primary":""}" onclick="setSitFocus('')">All equally</button>${sits.map(s=>`<button class="btn ${sf.focus===s?"primary":""}" onclick="setSitFocus('${s}')">${esc(sf.labels[s])}</button>`).join("")}</p>
     ${m.offense?`<p class="muted" style="font-size:12px;margin:2px 0">Starters' mastery — offense: ${row("offense")}</p>`:""}
     ${m.defense?`<p class="muted" style="font-size:12px;margin:2px 0">Starters' mastery — defense: ${row("defense")}</p>`:""}
-    <p class="muted" style="font-size:12px">An AI team trains at 10% (preparation ~${Math.round(sf.reference)}).</p>${sitAdvice(sf.advice,sf.labels)}`;
+    <p class="muted fs12">An AI team trains at 10% (preparation ~${Math.round(sf.reference)}).</p>${sitAdvice(sf.advice,sf.labels)}`;
 }
 function sitAdvice(a,labels){
   if(!a)return "";
@@ -201,8 +201,8 @@ function playbookBlock(pb){
   const skills=pb.filter(r=>r.skill).sort((a,b)=>b.mastery-a.mastery);
   const rows=pb.filter(r=>!r.skill).sort((a,b)=>(b.base-a.base)||(b.mastery-a.mastery));
   const bar=r=>`<div class="bar"><span class="l">${r.base?"★ ":""}${esc(r.label)}</span><div class="t"><i class="cur" style="width:${r.mastery}%"></i></div><b style="width:34px;text-align:right">${Math.round(r.mastery)}</b></div>`;
-  return `${skills.length?`<h3 style="margin:14px 0 4px">Assignments <span class="muted" style="font-size:12px;font-weight:400">what he can do in any play (blocks, protections, line tasks)</span></h3>${skills.map(bar).join("")}`:""}
-    <h3 style="margin:14px 0 4px">Playbook <span class="muted" style="font-size:12px;font-weight:400">mastery of every play (★ base offense; 66 = league average)</span></h3>
+  return `${skills.length?`<h3 style="margin:14px 0 4px">Assignments <span class="muted fs12 fw4">what he can do in any play (blocks, protections, line tasks)</span></h3>${skills.map(bar).join("")}`:""}
+    <h3 style="margin:14px 0 4px">Playbook <span class="muted fs12 fw4">mastery of every play (★ base offense; 66 = league average)</span></h3>
     ${rows.map(r=>`<div class="bar"><span class="l">${r.base?"★ ":""}${esc(r.label)}</span><div class="t"><i class="cur" style="width:${r.mastery}%"></i></div><b style="width:34px;text-align:right">${Math.round(r.mastery)}</b></div>`).join("")}`;
 }
 
@@ -220,8 +220,8 @@ function meetingCard(m,withActions=true,part){
         ${stat("Yards",ts.yards,os.yards)}${stat("Passing Yards",ts.pass_yards,os.pass_yards)}${stat("Rushing yards",ts.rush_yards,os.rush_yards)}
         ${stat("1st downs",ts.first_downs,os.first_downs)}${stat("3rd down",ts.third_down,os.third_down)}${stat("Sacks allowed",ts.sacks_taken,os.sacks_taken)}
         ${stat("Fumbles lost",ts.turnovers,os.turnovers)}${stat("Explosive plays",ts.explosive,os.explosive)}</table>
-        <details><summary class="muted">Key Plays (${d.scoring.length})</summary>${d.scoring.map(x=>`<div class="muted" style="font-size:12px">Q${x.quarter} ${x.clock} · ${esc(x.text)}</div>`).join("")}</details>`
-        :`<p class="muted" style="font-size:12px">Details unavailable (game played with the old engine).</p>`}`;
+        <details><summary class="muted">Key Plays (${d.scoring.length})</summary>${d.scoring.map(x=>`<div class="muted fs12">Q${x.quarter} ${x.clock} · ${esc(x.text)}</div>`).join("")}</details>`
+        :`<p class="muted fs12">Details unavailable (game played with the old engine).</p>`}`;
   }
   const title=m.playoffs?`Playoffs · ${esc(m.round||"")}`:`Week ${m.week}`;
   if(!g)return `<div class="card"><h2>${title} · Coaches meeting</h2><p class="muted">${m.playoffs?"Your team is not playing this round (unqualified, eliminated, or bye).":"Bye week: no game."}</p>${review}
@@ -235,22 +235,22 @@ function meetingCard(m,withActions=true,part){
   const dbl=f.double||{max:0,options:{rushers:[],receivers:[]},rushers:[],receivers:[]};
   window._focus={offense:[...f.offense],defense:[...f.defense],max:f.max,double:{rushers:[...dbl.rushers],receivers:[...dbl.receivers],max:dbl.max}};
   const dopt=(list,key,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block" title="${esc(o.name)}: rating ${num(o.value,0)}, grade ${num(o.grade,0)}"><input type="checkbox" ${dbl[key].includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleDouble('${key}','${o.id}',this)"> ${esc(o.name)} <span class="muted">${esc(o.position)} ${num(o.value,0)}</span></label>`).join("");
-  const dblBox=(key,side,title,help)=>dbl.max?`<div style="margin-top:8px"><b>${title}</b> <span class="muted" style="font-size:12px">(${dbl.max} at most) ${help}</span><div>${dopt(dbl.options[key],key,side)}</div></div>`:"";
+  const dblBox=(key,side,title,help)=>dbl.max?`<div style="margin-top:8px"><b>${title}</b> <span class="muted fs12">(${dbl.max} at most) ${help}</span><div>${dopt(dbl.options[key],key,side)}</div></div>`:"";
   const head=`<div class="card"><h2>${title} · Coaches meeting</h2>
     <p>Next Game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
     <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
-  const decisions=`<div class="card"><h3 style="margin-top:0">Decisions: focus of the week <span class="muted" style="font-size:12px">(${f.max} by side; +${f.points} execution pts × coordinator efficiency: offense ×${f.quality_offense}, defense ×${f.quality_defense})</span></h3>
+  const decisions=`<div class="card"><h3 class="mt0">Decisions: focus of the week <span class="muted fs12">(${f.max} by side; +${f.points} execution pts × coordinator efficiency: offense ×${f.quality_offense}, defense ×${f.quality_defense})</span></h3>
     ${m.can_coach?"":`<p class="muted">GM Mode: the AI staff chooses the game plan.</p>`}
-    <div class="grid2"><div><b>Offense</b>${planOf("offense")?"":` <span class="muted" style="font-size:12px">prepared by your offensive coordinator</span>`}<div>${opt(f.offense_options,f.offense,"offense")}</div>${dblBox("rushers","offense","Double team their pass rushers","One of your blockers (or your RB / TE if your line has none to spare) helps against each of them: fewer sacks, slightly less protection elsewhere.")}</div><div><b>Defense</b>${planOf("defense")?"":` <span class="muted" style="font-size:12px">prepared by your defensive coordinator</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div>${dblBox("receivers","defense","Double team their receivers","Bracket coverage on each of them: far fewer targets for him, a little more room for the others.")}</div></div>
+    <div class="grid2"><div><b>Offense</b>${planOf("offense")?"":` <span class="muted fs12">prepared by your offensive coordinator</span>`}<div>${opt(f.offense_options,f.offense,"offense")}</div>${dblBox("rushers","offense","Double team their pass rushers","One of your blockers (or your RB / TE if your line has none to spare) helps against each of them: fewer sacks, slightly less protection elsewhere.")}</div><div><b>Defense</b>${planOf("defense")?"":` <span class="muted fs12">prepared by your defensive coordinator</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div>${dblBox("receivers","defense","Double team their receivers","Bracket coverage on each of them: far fewer targets for him, a little more room for the others.")}</div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Scouting advice:</p><ul>${sug}</ul>`:""}
     ${m.training?trainingBlock(m.training):""}
     ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Plays worked this week (play calling sheet + offensive focus; average mastery of your offense):</p>
       <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;
   const staffBlock=staffCard(sc.staff,g.opponent)+lastSeasonBlock(sc.last_season,g.opponent);
-  return part==="review"?head+"</div>"+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 style="margin-top:0">','<h3>')+staffBlock;
+  return part==="review"?head+"</div>"+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 class="mt0">','<h3>')+staffBlock;
 }
 const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Play live game</button>`:""}
       <button class="btn ${m.can_coach?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simulate ${m.playoffs?"Round":"week"}</button></p>`;
@@ -258,11 +258,11 @@ const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary"
 /* ---------- Semaine de jeu jour par jour ---------- */
 function weekCard(m,wd){
   if(!m.available||!m.next_game||!wd||!wd.available||wd.bye||!wd.can_coach)return meetingCard(m)+(m.available&&m.next_game&&m.can_scout?collegeCard():"");
-  const stepper=`<div class="card"><div class="row" style="gap:6px">${wd.days.map(d=>`<span class="chip ${d.state==="current"?"good":""}" style="${d.state==="done"?"opacity:.55":""}${d.state==="current"?";font-weight:700":""}">${d.state==="done"?"✓ ":""}${d.label} <span class="muted" style="font-size:11px">${d.role}</span></span>`).join('<span class="muted">›</span>')}</div></div>`;
+  const stepper=`<div class="card"><div class="row" style="gap:6px">${wd.days.map(d=>`<span class="chip ${d.state==="current"?"good":""}" style="${d.state==="done"?"opacity:.55":""}${d.state==="current"?";font-weight:700":""}">${d.state==="done"?"✓ ":""}${d.label} <span class="muted fs11">${d.role}</span></span>`).join('<span class="muted">›</span>')}</div></div>`;
   const next=wd.day!=="sun"?`<p class="row"><button class="btn primary" onclick="weekAdvance()">${{mon:"Finish the coaches meeting → Wednesday",wed:"Next day → Thursday",thu:"Next day → Friday",fri:"Next day → Saturday",sat:"Finish Saturday → Sunday (game)"}[wd.day]}</button>
     ${wd.day==="mon"?`<button class="btn" onclick="weekSkip()">Skip to game</button>`:""}</p>`:"";
   let body="";
-  const bld=wd.day==="sun"?"":`<div class="card"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" ${wd.team_building?"checked":""} onchange="setTeamBuilding(this.checked)"> <b>Team building this week</b> <span class="muted" style="font-size:12px">morale +3 for everyone and team cohesion up, but Friday's session is skipped (today's focus lost).</span></label></div>`;
+  const bld=wd.day==="sun"?"":`<div class="card"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" ${wd.team_building?"checked":""} onchange="setTeamBuilding(this.checked)"> <b>Team building this week</b> <span class="muted fs12">morale +3 for everyone and team cohesion up, but Friday's session is skipped (today's focus lost).</span></label></div>`;
   if(wd.day==="mon"){
     const tabs=[["review","📋 Review & Scouting",meetingCard(m,false,"review")],["focus","🎯 Focus & Practices",meetingCard(m,false,"focus")],["sheet","📝 Play calling sheet",sheetCard()],
       ...(m.can_scout?[["college","🎓 College Scouting",collegeCard()]]:[]),["team","🤝 Team building",bld]];
@@ -310,13 +310,13 @@ function renderCollege(){
   const line=l=>Object.entries(l||{}).map(([k,x])=>`${x} ${k.replace("pass_","").replace("rush_","").replace("rec_","").replace("_"," ")}`).join(" · ")||"—";
   const as=v.assigned, left=v.budget-v.used;
   const prow=r=>`<tr><td><a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a> ${posTag(r.position)} <span class="muted">${esc(r.college)}</span></td>
-    <td class="muted" style="font-size:12px">${r.games?r.games+" m · ":""}${esc(line(r.line))}</td>
+    <td class="muted fs12">${r.games?r.games+" m · ":""}${esc(line(r.line))}</td>
     <td class="num">${r.estimate?(r.estimate.known?`${gr(r.estimate.grade)} <span class="muted">/</span> ${gr(r.estimate.potential)}`:`${letterTag(r.estimate.letter)} <span class="muted">/</span> ${r.estimate.pot_letter?letterTag(r.estimate.pot_letter):"–"}`):"–"}</td>
     <td class="num" title="The more accurate, the fewer mistakes your scouts make">×${r.precision}</td>
     <td>${r.scouted?`<button class="btn" onclick="collegeToggle('players','${r.player_id}')">Remove</button>`:`<button class="btn" ${left<v.costs.player?"disabled":""} onclick="collegeToggle('players','${r.player_id}')">Scout (${v.costs.player})</button>`}</td></tr>`;
   const head=`<thead><tr><th>Prospect</th><th>Season</th><th class="num" title="Grade / potential: letters (A+ to D) as long as the prospect is lightly scouted, numerical grades from tier 3">Eval.</th><th class="num">Accuracy</th><th></th></tr></thead>`;
   const rank=v.ranking.slice(0,10).map(r=>`<tr><td class="num">${r.rank}</td><td>${esc(r.college)}</td><td class="num">${r.wins}-${r.losses}</td></tr>`).join("");
-  const res=v.results.slice(0,6).map(g=>`<div class="muted" style="font-size:12px">${esc(g.away)} ${g.away_score} @ ${esc(g.home)} ${g.home_score}</div>`).join("");
+  const res=v.results.slice(0,6).map(g=>`<div class="muted fs12">${esc(g.away)} ${g.away_score} @ ${esc(g.home)} ${g.home_score}</div>`).join("");
   el.innerHTML=`<h2>College scouting <span class="muted" style="font-size:13px;font-weight:400">week ${v.college_week}/${v.last_week} · draft ${v.draft_year}</span></h2>
     <p class="muted">Your scout level: ${v.level} → <b>${v.budget} points</b> per week (full position:  ${v.costs.position}, specific player: ${v.costs.player}). A position slightly improves the reading of all prospects; a player is much better known. Sessions accumulate from week to week.
       Used: <b>${v.used}</b> / ${v.budget}.</p>
@@ -407,7 +407,7 @@ function satRecap(r){
   const last=rv?`<p><span class="chip ${rv.result==="W"?"good":rv.result==="L"?"bad":""}">${rv.result}</span> <b>${rv.for}-${rv.against}</b> ${rv.at_home?"vs":"at"} ${esc(rv.opponent)} <span class="muted">(week ${esc(String(rv.week))})</span></p>`:`<p class="muted">No game played yet.</p>`;
   const inj=r.injured.length?`<ul>${r.injured.map(i=>`<li>${nameLink(i)} ${posTag(i.position)} <span class="muted">out ${i.weeks} week(s)</span></li>`).join("")}</ul>`:`<p class="muted">No injured starter.</p>`;
   const clip=(r.clippings||[]).length?`<h3>Press clippings</h3>${r.clippings.map(c=>`<p class="muted">Week ${c.week}: <i>“${esc(c.quote)}”</i></p>`).join("")}`:"";
-  return `<div class="card"><h2 style="margin-top:0">Week recap</h2>${last}
+  return `<div class="card"><h2 class="mt0">Week recap</h2>${last}
     <p>Record <b>${esc(r.record)}</b>${r.rank?` · ${satOrd(r.rank)} of ${r.teams} in the league`:""}${st?` · <span class="${st>0?"good":"bad"}">${Math.abs(st)} ${st>0?"wins":"losses"} in a row</span>`:""}</p>
     <p>Next: <b>${r.next.at_home?"vs":"at"} ${esc(r.next.opponent)}</b>${r.next.record?` <span class="muted">(${esc(r.next.record)})</span>`:""}</p>
     <h3>Injuries</h3>${inj}
@@ -416,18 +416,18 @@ function satRecap(r){
 }
 function satPress(d){
   const act=d.can_act;
-  return `<div class="card"><h2 style="margin-top:0">Press conference</h2>
+  return `<div class="card"><h2 class="mt0">Press conference</h2>
     <p class="muted">Three questions. Every answer moves the locker room and the fans; a bold answer is a <b>promise</b> that Sunday's result will confirm or break.</p>
     ${d.press.questions.map(q=>`<div style="margin:12px 0;padding:8px;border-left:3px solid var(--accent,#4a90d9)"><p><b>“${esc(q.text)}”</b></p>
-      ${q.answers.map(a=>`<p style="margin:3px 0"><button class="btn ${q.chosen===a.id?"primary":""}" ${(q.chosen!==null&&q.chosen!==undefined)||!act?"disabled":""} onclick="pressAnswer(${q.index},${a.id})">${esc(a.text)}</button> <span class="muted" style="font-size:12px">${esc(a.hint)}</span></p>`).join("")}</div>`).join("")}
+      ${q.answers.map(a=>`<p style="margin:3px 0"><button class="btn ${q.chosen===a.id?"primary":""}" ${(q.chosen!==null&&q.chosen!==undefined)||!act?"disabled":""} onclick="pressAnswer(${q.index},${a.id})">${esc(a.text)}</button> <span class="muted fs12">${esc(a.hint)}</span></p>`).join("")}</div>`).join("")}
     ${d.press.done?`<p class="good">Press conference over.</p>`:""}</div>`;
 }
 function satMeeting(d){
   const m=d.meeting, act=d.can_act;
-  return `<div class="card"><h2 style="margin-top:0">Team meeting</h2>
+  return `<div class="card"><h2 class="mt0">Team meeting</h2>
     <p class="muted">One speech per week. Its effect depends on how the last game went.</p>
-    <div class="grid2">${m.options.map(o=>`<div class="card" style="margin:0"><b>${esc(o.label)}</b><p class="muted" style="font-size:12px">${esc(o.detail)}</p>
-      <p style="font-size:12px">Expected: morale ${o.effect.morale>=0?"+":""}${o.effect.morale} · cohesion ${o.effect.chem>=0?"+":""}${o.effect.chem}</p>
+    <div class="grid2">${m.options.map(o=>`<div class="card m0"><b>${esc(o.label)}</b><p class="muted fs12">${esc(o.detail)}</p>
+      <p class="fs12">Expected: morale ${o.effect.morale>=0?"+":""}${o.effect.morale} · cohesion ${o.effect.chem>=0?"+":""}${o.effect.chem}</p>
       <button class="btn ${m.chosen===o.id?"primary":""}" ${m.chosen||!act?"disabled":""} onclick="teamSpeech('${o.id}')">${m.chosen===o.id?"Given":"Give this speech"}</button></div>`).join("")}</div></div>`;
 }
 async function pressAnswer(index,choice){try{await api("/api/press_answer",{index,choice});vSeason()}catch(e){toast(e.message,true)}}
@@ -444,20 +444,20 @@ function staffSide(title,x){
 }
 function staffCard(st,team){
   if(!st||(!st.offense&&!st.defense))return "";
-  return `<div class="card"><h2 style="margin-top:0">${esc(team||st.team)}: coaching staff <span class="muted" style="font-size:12px;font-weight:400">public knowledge: scheme and philosophy${st.hc?" · head coach "+esc(st.hc.name):""}</span></h2>
+  return `<div class="card"><h2 class="mt0">${esc(team||st.team)}: coaching staff <span class="muted fs12 fw4">public knowledge: scheme and philosophy${st.hc?" · head coach "+esc(st.hc.name):""}</span></h2>
     <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div>${st.hc&&st.hc.st_style?`<p class="muted" style="margin:8px 0 0">Special teams: ${esc(st.hc.st_style)} (${st.hc.st_focus}/100).</p>`:""}${staffHistory(st)}</div>`;
 }
 
 function staffHistory(st){
   const h=(st&&st.history)||[];
-  if(!h.length)return `<p class="muted" style="font-size:12px">No record of this staff's previous seasons yet (history starts with the first season played).</p>`;
+  if(!h.length)return `<p class="muted fs12">No record of this staff's previous seasons yet (history starts with the first season played).</p>`;
   const line=(label,x)=>x?`${label} <b>${esc(x.name)}</b> (${esc(x.scheme||"?")})${x.same?"":` <span class="warn">changed</span>`}`:"";
   return `<p style="font-size:12px;margin:6px 0 0"><b>Previous seasons:</b> ${h.map(y=>`${y.year}: ${[line("OC",y.oc),line("DC",y.dc)].filter(Boolean).join(" · ")}`).join(" | ")}</p>`;
 }
 function lastSeasonBlock(ls,team){
   if(!ls)return "";
   const r=ls.record, o=ls.offense, d=ls.defense;
-  return `<div class="card"><h2 style="margin-top:0">${esc(team)} in ${ls.year} <span class="muted" style="font-size:12px;font-weight:400">last season's tendencies (their staff may have changed)</span></h2>
+  return `<div class="card"><h2 class="mt0">${esc(team)} in ${ls.year} <span class="muted fs12 fw4">last season's tendencies (their staff may have changed)</span></h2>
     <p>${r?`Record ${r.wins}-${r.losses} · ${r.points_for} points scored / ${r.points_against} allowed`:""}${o?` · offense ${o.pass_pct}% pass / ${o.run_pct}% run, ${o.yds_per_play} yds/play`:""}${d?` · defense ${d.man_pct}% man / ${d.zone_pct}% zone, blitz ${d.blitz_pct}%`:""}</p>
     ${ls.keys.length?`<ul>${ls.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:""}
     <button class="btn" onclick="cache.scoutTeam='${esc(team)}';cache.scoutYear=${ls.year};go('scouting')">Full ${ls.year} report</button></div>`;

@@ -9,7 +9,7 @@ async function vTeams(){
     {h:"My grade",k:"grade",num:1,f:r=>gr(r.grade)},{h:"Salary",k:"salary",num:1,f:r=>money(r.salary)},
     {h:"Yrs",k:"years",num:1,f:r=>r.years},{h:"Status",f:r=>flagTags(r)||`<span class="muted">–</span>`}];
   const picks=d.picks.map(p=>`<span class="chip">${esc(p.label)} <span class="muted">${p.value}</span></span>`).join(" ");
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">League teams</h2>
+  $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">League teams</h2>
       <select onchange="TM.team=this.value;vTeams()">${TM.list.map(t=>`<option ${t===TM.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
       ${d.is_me?"":`<button class="btn" onclick="TR.team='${esc(TM.team)}';go('trade')">Propose a trade</button>`}</div>
     <p class="muted">${esc(d.mode.detail||d.mode.label)} · Payroll ${money(d.payroll)} / cap ${money(d.cap)}${d.gm?` · GM ${esc(d.gm.name)} (negotiation ${d.gm.negotiation}, Trades ${d.gm.trading})`:""}</p>

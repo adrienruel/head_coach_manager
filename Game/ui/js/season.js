@@ -18,13 +18,13 @@ async function setPlan(kind,value){
 const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Pass yds",pass_td:"Passing TD",int_thrown:"INT",rush_att:"Runs",rush_yds:"Rush Yds",rush_td:"TD course",targets:"Targets",rec:"rec.",rec_yds:"Yds rec.",rec_td:"TDs",tackles:"Plaq.",tfl:"TFL",sacks:"Sacks",ints:"Int.",fga:"FG attempted",fgm:"FG made",punts:"Punts",punt_yds:"Yds punt",fumbles_lost:"Fumbles",long_snaps:"Long snaps",bad_snaps:"Bad snaps",st_snaps:"ST snaps",st_tackles:"ST tackles",kr_att:"Kick returns",kr_yds:"KR yds",kr_td:"KR TD",pr_att:"Punt returns",pr_yds:"PR yds",pr_td:"PR TD"};
 async function showCareer(pid){
   try{const d=await api("/api/player_career?id="+pid);
-    $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame${d.hall_of_fame_year?" "+d.hall_of_fame_year:""}</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame${d.hall_of_fame_year?" "+d.hall_of_fame_year:""}</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
       <p class="muted">${esc(d.position)} · ${d.seasons} season(s) · career record ${d.score}${d.retired?" · retired":""}</p>
       ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
       ${(d.all_pro_years&&d.all_pro_years.length)||(d.pro_bowl_years&&d.pro_bowl_years.length)?`<p>${(d.all_pro_years||[]).length?`<span class="chip good" title="${d.all_pro_years.join(", ")}">${d.all_pro_years.length}x All-Pro</span> `:""}${(d.pro_bowl_years||[]).length?`<span class="chip" title="${d.pro_bowl_years.join(", ")}">${d.pro_bowl_years.length}x Pro Bowl</span>`:""}</p>`:""}
       <div style="overflow-x:auto"><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
       ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
-      <tr style="font-weight:700"><td colspan="2">Career</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
+      <tr class="fw7"><td colspan="2">Career</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
       ${careerCurves(d.curves)}`;
     $("#modal").style.display="flex"}catch(e){toast(e.message,true)}
 }
@@ -45,7 +45,7 @@ function lineChart(pts,key,peerKey,label){
 function careerCurves(c){
   if(!c||c.points.length<2)return "";
   const L=k=>COUNT_LABELS[k]||k;
-  return `<h3 style="margin:14px 0 4px">Season by season <span class="muted" style="font-size:12px;font-weight:400">(dots: average of starters at position)</span></h3>
+  return `<h3 style="margin:14px 0 4px">Season by season <span class="muted fs12 fw4">(dots: average of starters at position)</span></h3>
     <div class="grid2">${lineChart(c.points,c.main,"peer_"+c.main,L(c.main))}${lineChart(c.points,c.second,null,L(c.second))}${lineChart(c.points,"perf","peer_perf","Performance grade (50 = expected)")}</div>`;
 }
 async function loadRecords(){
@@ -57,7 +57,7 @@ async function loadRecords(){
     const cands=(H.candidates||[]).map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a></td><td>${posTag(x.position)}</td><td class="muted">${esc(x.summary||"")}</td><td class="num ${x.eligible?"good":"muted"}" title="Elected if the score reaches ${H.threshold}">${Math.round(x.score)}</td><td class="num muted">${x.ballots?x.ballots+" ballot(s)":"new"}</td></tr>`).join("");
     el.innerHTML=`<div class="card"><h2>League records (${r.years[0]}–${r.years[r.years.length-1]})</h2><table class="scores">${recs}</table>
       <div id="allpro"></div>
-      <h2 style="margin-top:12px">Hall of Fame <span class="muted" style="font-size:12px;font-weight:400">${H.total} member(s) ${pos?"· "+pos:""}</span></h2>
+      <h2 style="margin-top:12px">Hall of Fame <span class="muted fs12 fw4">${H.total} member(s) ${pos?"· "+pos:""}</span></h2>
       ${classes||`<p class="muted">No members yet: players become eligible 5 seasons after their last game and are voted in each year (score ${H.threshold}+ : All-Pro seasons, awards, rings, career length and production for their position).</p>`}
       ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`;loadAllPro();}catch(e){}
 }
@@ -70,7 +70,7 @@ async function loadAllPro(year){
     const bowl=(rows)=>`<tr><th></th><th>AFC</th><th>NFC</th></tr>`+rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${who(g,"AFC")}</td><td>${who(g,"NFC")}</td></tr>`).join("");
     el.innerHTML=`<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
       <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores">${block(d.all_pro)}</table>
-      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted" style="font-size:12px;font-weight:400">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3><table class="scores">${bowl(d.pro_bowl)}</table>`}catch(e){}
+      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted fs12 fw4">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3><table class="scores">${bowl(d.pro_bowl)}</table>`}catch(e){}
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";
@@ -95,7 +95,7 @@ function ownerCard(s){
     ${o.summary.seasons?`<p class="muted">Career: ${o.summary.seasons} season(s) · ${o.summary.titles} title(s) · ${o.summary.wins}-${o.summary.losses}${o.summary.best?` · best season: ${o.summary.best.wins} wins (${o.summary.best.year}, ${esc(o.summary.best.team)}, ${esc(o.summary.best.stage)})`:""}</p>
       <table class="scores">${h.slice().reverse().map(x=>`<tr><td>${x.year}</td><td>${esc(x.team)}</td><td class="num">${x.wins}-${x.losses}</td><td class="muted">objectif ${num(x.expected,1)}</td><td>${esc(x.stage)}</td><td class="muted">${x.patience_before}→${x.patience}</td></tr>`).join("")}</table>`:""}</div>`;
 }
-async function newJob(team){if(!confirm(`Join the ${team}?`))return;try{await api("/api/new_job",{team});cache={};await refresh()}catch(e){toast(e.message,true)}}
+async function newJob(team){if(!await uiConfirm(`Join the ${team}?`))return;try{await api("/api/new_job",{team});cache={};await refresh()}catch(e){toast(e.message,true)}}
 function awardsCard(s){
   if(!s.awards||!Object.keys(s.awards).length)return "";
   return `<div class="card"><h2>Season trophies</h2><table class="scores">${Object.entries(s.awards).filter(([k,v])=>v).map(([title,p])=>`<tr><td><b>${esc(title)}</b></td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> ${posTag(p.position)}</td><td class="muted">${esc(p.team)}</td></tr>`).join("")}</table></div>`;
@@ -142,15 +142,15 @@ async function vSeasonBody(){
     window._sat=(wd&&wd.day==="sat"&&!wd.bye)?await api("/api/saturday"):null;
     const left=s.weeks-s.week;
     const win=S.overview.trade_window;
-    $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Season ${S.year} — ${s.week<s.weeks?`week ${s.week+1} of ${s.weeks}`:`regular season over (${s.weeks} weeks)`}</h2>
+    $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Season ${S.year} — ${s.week<s.weeks?`week ${s.week+1} of ${s.weeks}`:`regular season over (${s.weeks} weeks)`}</h2>
       <span class="chip ${win.open?"good":"muted"}">${esc(win.label)}</span>${win.open?`<button class="btn" onclick="go('trade')">Open Trades</button>`:""}
-      ${s.owner_expected?`<span class="muted" style="margin-left:auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
+      ${s.owner_expected?`<span class="muted ml-auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
       <p class="muted">${esc(win.detail)}. Multi-week simulations stop before the final trade week.</p>
       <p class="row">${s.regular_done?`<button class="btn primary" onclick="simPlayoffs()">Simulate playoffs</button>`:
         `<button class="btn primary" onclick="simWeeks(1)">+1 week</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 weeks</button>`:""}
          <button class="btn" onclick="simWeeks('regular')">End of regular season</button>`}
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
-      ${(s.until||[]).length?`<p class="row" style="gap:8px"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted" style="font-size:12px">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
+      ${(s.until||[]).length?`<p class="row" style="gap:8px"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
       <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
@@ -195,16 +195,16 @@ async function extend(id){
   try{const r=await api("/api/extend",{player_id:id,salary,years,...guarInput("xg_"+id)});
     if(r.accepted){toast("Extension signed!");cache={};await refreshOverview()}else{toast(r.reason,true);cache={};await refreshOverview()}}catch(e){toast(e.message,true)}
 }
-async function startSeason(){if(!confirm("Start season?"))return;startJob("/api/season_start",{})}
+async function startSeason(){if(!await uiConfirm("Start season?"))return;startJob("/api/season_start",{})}
 async function simWeeks(w){startJob("/api/season_sim",{weeks:w})}
 function simUntil(){const el=document.getElementById("simUntil");if(el&&el.value)startJob("/api/season_sim_until",{until:el.value})}
 async function simRound(){startJob("/api/playoff_round",{})}
 async function simPlayoffs(){startJob("/api/season_playoffs",{})}
-async function simSeason(){if(!confirm("Simulate the rest of the season, including playoffs?"))return;startJob("/api/sim_season",{})}
+async function simSeason(){if(!await uiConfirm("Simulate the rest of the season, including playoffs?"))return;startJob("/api/sim_season",{})}
 async function nextYear(){
   let extra="";
   try{const j=await api("/api/job_market");if(j.offers&&j.offers.length&&!j.unemployed)extra="\n\nYou have pending job offers: moving on without accepting one leaves you without a job (the AI runs your club) until next year's offers.";}catch(e){}
-  if(!confirm("Advance to the next offseason? (progression, retirements, scouting: 1 to 2 minutes)"+extra))return;startJob("/api/next_year",{})}
+  if(!await uiConfirm("Advance to the next offseason? (progression, retirements, scouting: 1 to 2 minutes)"+extra))return;startJob("/api/next_year",{})}
 /* ---------- marché de l'emploi : contrat, démission, offres (durée plus courte = salaire plus élevé), période sans poste (Game/job_market.py) ---------- */
 async function jobCard(){
   let j;try{j=await api("/api/job_market")}catch(e){return ""}
@@ -215,15 +215,15 @@ async function jobCard(){
   const rows=j.offers.map(o=>`<tr><td><b>${esc(o.label)}</b></td><td><select id="yrs_${o.id}">${o.options.map(x=>`<option value="${x.years}" ${x.years===3?"selected":""}>${x.years} yr · ${money(x.salary)}/yr</option>`).join("")}</select></td><td class="num"><button class="btn primary" onclick="jobAccept('${o.id}')">Accept</button></td></tr>`).join("");
   return `<div class="card" style="border-color:var(--accent)"><h2>💼 Your job</h2>${status}
     ${rows?`<p class="muted">A shorter contract pays more per year, a longer one is safer. You can take none.</p><table class="scores">${rows}</table>`:(j.unemployed?`<p class="muted">No offers right now.</p>`:"")}
-    ${j.can_quit?`<div class="row" style="margin-top:8px"><button class="btn danger" onclick="jobQuit()">Resign</button><span class="muted" style="font-size:12px">You leave your post; other clubs may contact you at the end of the season.</span></div>`:""}</div>`;
+    ${j.can_quit?`<div class="row" style="margin-top:8px"><button class="btn danger" onclick="jobQuit()">Resign</button><span class="muted fs12">You leave your post; other clubs may contact you at the end of the season.</span></div>`:""}</div>`;
 }
 async function jobAccept(id){
   const years=+document.getElementById("yrs_"+id).value;
-  if(!confirm(`Sign for ${years} year(s)?`))return;
+  if(!await uiConfirm(`Sign for ${years} year(s)?`))return;
   try{await api("/api/job_accept",{id,years});toast("Contract signed");cache={};await refresh()}catch(e){toast(e.message,true)}
 }
 async function jobQuit(){
-  if(!confirm("Resign from your post? The AI takes over the club and you will have no job until you accept an offer."))return;
+  if(!await uiConfirm("Resign from your post? The AI takes over the club and you will have no job until you accept an offer."))return;
   try{await api("/api/job_quit",{});toast("You resigned");cache={};await refresh()}catch(e){toast(e.message,true)}
 }
 

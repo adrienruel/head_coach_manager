@@ -11,7 +11,7 @@ function drawBoxScore(){
   const win=d.final[H]>d.final[A]?H:d.final[A]>d.final[H]?A:"";
   const qh=d.overtime?["1","2","3","4","OT"]:["1","2","3","4"];
   const cell=(team,q)=>d.quarters[team].slice(0,qh.length).map(v=>`<td class="num">${v}</td>`).join("")+`<td class="num"><b>${d.final[team]}</b></td>`;
-  const head=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(A)} @ ${esc(H)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+  const head=`<div class="row jsb"><h2 class="m0">${esc(A)} @ ${esc(H)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     <table class="scores" style="margin:8px 0"><tr><th></th>${qh.map(q=>`<th class="num">${q}</th>`).join("")}<th class="num">T</th></tr>
       <tr ${win===A?'style="font-weight:700"':""}><td>${esc(A)}</td>${cell(A)}</tr><tr ${win===H?'style="font-weight:700"':""}><td>${esc(H)}</td>${cell(H)}</tr></table>
     <div class="pbtabs" style="margin-bottom:8px">${tabs}</div>`;
@@ -38,7 +38,7 @@ function drawBoxScore(){
 async function scoreboardCard(week){
   const s=await api("/api/scoreboard"+(week?"?week="+week:""));
   if(!s.weeks.length)return "";
-  return `<div class="card" id="scoreboard"><div class="row"><h2 style="margin:0">League scores</h2><select onchange="reloadScoreboard(this.value)">${s.weeks.map(w=>`<option value="${w}" ${w===s.week?"selected":""}>Week ${w}</option>`).join("")}</select></div>
+  return `<div class="card" id="scoreboard"><div class="row"><h2 class="m0">League scores</h2><select onchange="reloadScoreboard(this.value)">${s.weeks.map(w=>`<option value="${w}" ${w===s.week?"selected":""}>Week ${w}</option>`).join("")}</select></div>
     <table class="scores">${s.games.map(g=>`<tr ${g.mine?'style="font-weight:700"':""}><td>${esc(g.away)}</td><td class="num">${g.away_score}</td><td class="muted">@</td><td>${esc(g.home)}</td><td class="num">${g.home_score}</td>
       <td>${g.has_box?`<button class="btn" onclick="showBoxScore('${g.game_id}')">Box score</button>`:""}</td></tr>`).join("")}</table></div>`;
 }
