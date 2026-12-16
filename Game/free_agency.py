@@ -9,6 +9,7 @@ plus il est confiant. Chaque semaine :
   * si personne n'atteint son prix minimum, il baisse ses prétentions pour la semaine suivante.
 Les vedettes trop confiantes restent donc sur le marché quelques semaines. La période dure FA_WEEKS semaines.
 """
+from Game import guarantees as GU
 from Game import signing as SG
 from Players.spread import K as SPREAD_K
 import numpy as np
@@ -118,10 +119,18 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
                 bid *= SG.bid_factor(p.get("inj_risk", 0.0), st.get("behavior", {}).get(pid, 0.0), p["market"], p["asking"])
             if bid is None or bid < MIN_SALARY or bid > st["cap_room"] - st.get("reserve", 0):
                 continue
-            offers.append({"team": team, "max": bid, "years": contract_years(p["age"], rng), "tiebreak": rng.random()})
+            risk = p.get("inj_risk", 0.0)
+            g = GU.offer_pct(p["age"], p["market"], MIN_SALARY, risk, st.get("gm"))                 # garantie et durée selon le GM et le risque de blessure
+            years = GU.offer_years(contract_years(p["age"], rng), p["age"], p["market"], MIN_SALARY, st.get("gm"), risk)
+            credit = GU.credit(g, years, p["age"], risk)
+            offers.append({"team": team, "real": bid, "max": bid * credit, "credit": credit, "years": years, "guarantee": g, "tiebreak": rng.random()})
         mine = user_bids.get(pid)
         if mine is not None:
-            offers.append({"team": user_team, "max": float(mine["max"]), "years": int(mine["years"]), "tiebreak": 2.0})
+            risk = p.get("inj_risk", 0.0)
+            g = mine.get("guarantee")
+            g = GU.offer_pct(p["age"], p["market"], MIN_SALARY, risk) if g is None else float(g)
+            credit = GU.credit(g, int(mine["years"]), p["age"], risk)
+            offers.append({"team": user_team, "real": float(mine["max"]), "max": float(mine["max"]) * credit, "credit": credit, "years": int(mine["years"]), "guarantee": g, "tiebreak": 2.0})
         valid = sorted((o for o in offers if o["max"] >= p["asking"]), key=lambda o: (-o["max"], -o["tiebreak"]))
         if not valid:
             new_asking[pid] = lowered_asking(p["asking"], p["market"], week, rng)
@@ -131,7 +140,8 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
         winner = valid[0]
         runner = valid[1]["max"] if len(valid) > 1 else 0.0
         price = max(p["asking"], runner * (1 + OUTBID_INCREMENT))
-        price = float(min(winner["max"], round(price, -3)))
+        price = float(min(winner["max"], round(price, -3)))                  # en valeur pour le joueur (garantie et durée comprises)
+        price = float(max(MIN_SALARY, round(price / winner["credit"], -3)))   # salaire annuel réel
         if winner["team"] != user_team:
             st = teams[winner["team"]]
             price = float(max(p["asking"] * 0.95, round(price * st.get("neg_factor", 1.0), -3)))   # un bon négociateur signe sous le prix
@@ -139,7 +149,7 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
             st["size"] += 1
             st["counts"][pos] = st["counts"].get(pos, 0) + 1
             signed_this_week[winner["team"]] += 1
-        signings.append({"player_id": pid, "team": winner["team"], "salary": price, "years": winner["years"],
+        signings.append({"player_id": pid, "team": winner["team"], "salary": price, "years": winner["years"], "guarantee": winner["guarantee"], "credit": winner["credit"],
                          "bids": len(valid), "runner_up": runner})
         if mine is not None:
             user_results[pid] = ({"won": True, "price": price, "bids": len(valid)} if winner["team"] == user_team else

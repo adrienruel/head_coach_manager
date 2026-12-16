@@ -149,11 +149,12 @@ class WeeklyAuction(unittest.TestCase):
         bids = {"X": {"max": 14e6, "years": 3}}
         res = FA.resolve_week([p], teams, bids, 1, np.random.default_rng(0), user_team="HUMAN")
         s = res["signings"][0]
-        self.assertGreaterEqual(s["salary"], 8e6)
+        eff = s["salary"] * s["credit"]                                                      # valeur pour le joueur : garantie et durée comprises
+        self.assertGreaterEqual(eff, 8e6 - 5000)
         self.assertLessEqual(s["salary"], 14e6 if s["team"] == "HUMAN" else s["salary"])
         if len(res["signings"]) and s["bids"] >= 2:
-            cap = 14e6 if s["team"] == "HUMAN" else float("inf")                                   # un gagnant IA est plafonné par sa propre enchère
-            self.assertAlmostEqual(s["salary"], min(s["runner_up"] * 1.02, cap) if s["runner_up"] * 1.02 > 8e6 else 8e6, delta=2000)
+            cap = 14e6 * s["credit"] if s["team"] == "HUMAN" else float("inf")                     # un gagnant IA est plafonné par sa propre enchère
+            self.assertAlmostEqual(eff, min(s["runner_up"] * 1.02, cap) if s["runner_up"] * 1.02 > 8e6 else 8e6, delta=5000)
 
     def test_user_bid_below_asking_cannot_win_but_a_higher_one_can(self):
         p = {"player_id": "X", "position": "QB", "age": 27, "market": 10e6, "asking": 12e6, "true_grade": 80.0}
@@ -164,7 +165,7 @@ class WeeklyAuction(unittest.TestCase):
         self.assertLess(low["asking"]["X"], 12e6)
         high = FA.resolve_week([dict(p)], empty, {"X": {"max": 13e6, "years": 3}}, 1, np.random.default_rng(0), "HUMAN")
         self.assertEqual(high["signings"][0]["team"], "HUMAN")
-        self.assertEqual(high["signings"][0]["salary"], 12e6)                                 # il paie le prix demandé, pas son max
+        self.assertAlmostEqual(high["signings"][0]["salary"] * high["signings"][0]["credit"], 12e6, delta=5000)       # il paie le prix demandé, pas son max
         self.assertTrue(high["user"]["X"]["won"])
 
     def test_user_loses_to_a_better_ai_offer(self):

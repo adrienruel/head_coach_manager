@@ -32,7 +32,7 @@ class TradeContext:
         self.rt = rt
         self.ct = ct
         ask = market(save, ratings)
-        df = rt.merge(ratings[["player_id", "name", "position", "age", "grade"]], left_on="player", right_on="player_id")
+        df = rt.merge(ratings[["player_id", "name", "position", "age", "grade", "durability"]], left_on="player", right_on="player_id")
         df = df.merge(ct.rename(columns={"Offer": "salary"})[["Player", "salary"]], left_on="player", right_on="Player", how="left")
         df["years"] = df["contract"]
         df["ask"] = df["player_id"].map(ask)
@@ -41,6 +41,8 @@ class TradeContext:
         self.free = ratings[~ratings["player_id"].isin(rt["player"])]
         self.eval = pd.read_csv("Teams/team_players_evaluation.csv")
         self.philosophy = pd.read_csv("Teams/draft_philosophy.csv").set_index("Team")
+        from Game import guarantees
+        self._guar = guarantees.stored()                           # garanties des contrats : leur qualité compte dans la valeur d'un joueur
         self.gms = gm.by_team()                                     # GM de chaque équipe IA (négociation, trading)
         dc = pd.read_csv("Rosters/draft_capital.csv")
         self.capital = trading.refresh_future_values(dc, save["year"], pd.read_csv("Draft/picks_value.csv"))
@@ -141,9 +143,13 @@ class TradeContext:
         grade = float(r["grade"] if pd.isna(g) else g)
         if team is not None and team != self.save.get("team"):
             grade -= self.char.penalty(team, r["player_id"])
-        return {"player_id": r["player_id"], "name": r["name"], "position": r["position"], "age": int(r["age"]),
-                "grade": grade, "years": int(r["years"]), "salary": float(r["salary"]),
-                "ask": float(r["ask"]),
+        from Game import guarantees, signing
+        age_i, salary_f = int(r["age"]), float(r["salary"])
+        pct = guarantees.pct_for(r["player_id"], salary_f, age_i, self.save["year"], self._guar)
+        risk = float(signing.injury_risk(float(r["durability"]) if not pd.isna(r.get("durability")) else 70.0, age_i, injured_weeks=float(self.injuries.get(r["player_id"], 0))))
+        return {"player_id": r["player_id"], "name": r["name"], "position": r["position"], "age": age_i,
+                "grade": grade, "years": int(r["years"]), "salary": salary_f,
+                "ask": float(r["ask"]), "guarantee": pct, "risk": risk,
                 # pendant les re-signatures, un joueur en fin de contrat ne peut pas être échangé
                 "locked": bool(self.save["phase"] == "resign" and int(r["years"]) <= 1),
                 "refuses": bool(self.refusals.get(r["player_id"], False) and int(r["years"]) <= 1),

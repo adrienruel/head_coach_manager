@@ -170,11 +170,11 @@ async function loadExtensions(standalone){
       {h:"Health",k:"injured_weeks",num:1,f:r=>r.injured_weeks>0?`<span class="bad">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
       {h:"Contract",k:"years",num:1,f:r=>`${r.years} an${r.years>1?"s":""} · ${money(r.salary)}${r.refuses&&r.years<=1?" 🚪":""}`},
       {h:"Price",k:"ask",num:1,f:r=>`${money(r.ask)} ${trend(r)}`},
-      {h:"Offer (M$ / yr)",f:r=>`<input id="xs_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="xy_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="extend('${r.player_id}')">Extend</button>`}],d.players,"ext")}</div>`;
+      {h:"Offer (M$ / yr)",f:r=>`<input id="xs_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="xy_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('xg_'+r.player_id,r.guarantee)} <button class="btn primary" onclick="extend('${r.player_id}')">Extend</button>`}],d.players,"ext")}</div>`;
 }
 async function extend(id){
   const salary=Math.round(parseFloat($("#xs_"+id).value)*1e6), years=parseInt($("#xy_"+id).value);
-  try{const r=await api("/api/extend",{player_id:id,salary,years});
+  try{const r=await api("/api/extend",{player_id:id,salary,years,...guarInput("xg_"+id)});
     if(r.accepted){toast("Extension signed!");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function startSeason(){if(!confirm("Start season?"))return;startJob("/api/season_start",{})}

@@ -735,11 +735,15 @@ def extension_list(save):
                      "salary": float(ct.get(pid, 0)), "ask": ask, "trend": None if pd.isna(prev) else float(ask - prev),
                      "production": round(float(st["production"]), 1), "games": int(st["games"]),
                      "injured_weeks": int(st["injured_weeks"]), "refuses": bool(st["refuses_extension"])})
+    from Game.offseason import suggested_guarantees
+    sug = suggested_guarantees(save, ratings, [r["player_id"] for r in rows], asks)
+    for r in rows:
+        r["guarantee"] = sug.get(r["player_id"])
     rows.sort(key=lambda r: (r["years"], -r["ask"]))
     return {"open": True, "week": int(save.get("week", 0)), "players": rows}
 
 
-def extend_player(save, player_id, salary, years):
+def extend_player(save, player_id, salary, years, guarantee=None):
     if not extensions_open(save):
         raise ValueError("Extensions are negotiated during the regular season.")
     ti = save["team_index"]
@@ -755,7 +759,9 @@ def extend_player(save, player_id, salary, years):
     st = status[status["player_id"] == player_id].iloc[0]
     ask = float(market(save, ratings)[player_id])
     from Game import gm as gm_mod
-    ok, why = PS.extension_decision(ask * gm_mod.user_negotiation_factor(save), salary, bool(st["refuses_extension"]))
+    from Game.offseason import _offer_guarantee
+    g, credit = _offer_guarantee(save, ratings, player_id, guarantee, years)
+    ok, why = PS.extension_decision(ask * gm_mod.user_negotiation_factor(save), salary * credit, bool(st["refuses_extension"]))
     if not ok:
         return {"accepted": False, "ask": ask, "reason": f"Player {why}."}
     old = float(ct[ct["Player"] == player_id]["Offer"].sum())
@@ -766,6 +772,8 @@ def extend_player(save, player_id, salary, years):
     ct.loc[ct["Player"] == player_id, "Offer"] = salary
     rt.to_csv("Rosters/roster_table.csv", index=False)
     ct.to_csv("Rosters/contracts.csv", index=False)
+    from Game import guarantees
+    guarantees.set_many({player_id: g})
     status.loc[status["player_id"] == player_id, "refuses_extension"] = False
     write_status(status)
     return {"accepted": True, "ask": ask}

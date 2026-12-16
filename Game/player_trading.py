@@ -24,6 +24,7 @@ BACKUP_WEIGHT = 0.25
 UNITS_PER_POINT = 10.0           # 1 point de force de poste (pondéré) = 10 unités de valeur (échelle des picks)
 SURPLUS_UNITS_PER_M = 12.0       # 1 M$ d'économie salariale par an = 12 unités
 MAX_HORIZON_YEARS = 4
+GUARANTEE_WEIGHT = 0.5           # part du risque de garantie comptée dans la qualité d'un contrat
 AI_MARGIN = 0.05                 # l'IA exige 5 % de plus que ce qu'elle cède...
 AI_MIN_GAIN = 25.0               # ...et au moins 25 unités (environ un pick de 5e tour)
 DEFAULT_REPLACEMENT = 60.0
@@ -47,9 +48,15 @@ def position_score(grades, position, replacement):
     return float(sum(w * g for w, g in zip(weights, top)))
 
 
-def surplus_units(ask, salary, years):
-    """Valeur de l'écart entre le prix du marché et le salaire (positif = joueur sous-payé)."""
-    return (ask - salary) / 1e6 * SURPLUS_UNITS_PER_M * max(1, min(3, years))
+def surplus_units(ask, salary, years, guarantee=0.0, risk=0.0, age=27):
+    """
+    Qualité du contrat : écart entre le prix du marché et le salaire (positif = joueur sous-payé), moins le risque lié aux garanties
+    (argent garanti x probabilité d'avoir à couper un joueur blessé ou sur le déclin : un contrat très garanti pèse sur celui qui le reprend).
+    """
+    from Game import guarantees
+    value = (ask - salary) / 1e6 * SURPLUS_UNITS_PER_M * max(1, min(3, years))
+    at_stake = float(salary) * float(guarantee) * max(1, min(guarantees.DEAD_MAX_YEARS, years))
+    return value - GUARANTEE_WEIGHT * at_stake * guarantees.exposure(risk, age) / 1e6 * SURPLUS_UNITS_PER_M
 
 
 def trade_delta(roster, incoming, outgoing, replacement, pick_in=0.0, pick_out=0.0, mode="balanced"):
@@ -86,8 +93,8 @@ def trade_delta(roster, incoming, outgoing, replacement, pick_in=0.0, pick_out=0
         lost_alone += (s_before - s_kept) * imp * (h_out or h_in) * leave_factor
     pm = team_mode.pick_multiplier(mode)
     pick_in, pick_out = pick_in * pm, pick_out * pm
-    surplus_in = sum(surplus_units(p["ask"], p["salary"], p["years"]) for p in incoming)
-    surplus_out = sum(surplus_units(p["ask"], p["salary"], p["years"]) for p in outgoing)
+    surplus_in = sum(surplus_units(p["ask"], p["salary"], p["years"], p.get("guarantee", 0.0), p.get("risk", 0.0), p.get("age", 27)) for p in incoming)
+    surplus_out = sum(surplus_units(p["ask"], p["salary"], p["years"], p.get("guarantee", 0.0), p.get("risk", 0.0), p.get("age", 27)) for p in outgoing)
     delta = delta_players + surplus_in - surplus_out + pick_in - pick_out
     given = max(0.0, lost_alone + surplus_out + pick_out)
     return {"delta": float(delta), "given": float(given), "received": float(delta + given)}

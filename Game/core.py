@@ -218,7 +218,15 @@ def release_contract(team_index, player_id, year):
         raise ValueError("This player is not on the roster.")
     years = int(rt.loc[mine, "contract"].iloc[0])
     salary = float(ct.loc[(ct["Team"] == team_index) & (ct["Player"] == player_id), "Offer"].sum())
-    dead = economy.dead_cap(salary, years, year)
+    from Game import guarantees
+    try:
+        age_row = pd.read_csv("Players/all_players_ratings.csv", usecols=["player_id", "age"])
+        age_row = age_row[age_row["player_id"] == player_id]
+        age = int(age_row["age"].iloc[0]) if len(age_row) else 27
+    except OSError:
+        age = 27
+    dead = guarantees.dead_cap(salary, years, guarantees.pct_for(player_id, salary, age, year), year)
+    guarantees.drop(player_id)
     rt[~mine].to_csv("Rosters/roster_table.csv", index=False)
     ct = ct[~((ct["Team"] == team_index) & (ct["Player"] == player_id))]
     if dead:
@@ -310,8 +318,13 @@ def _append_row(df, values):
     return pd.concat([df, pd.DataFrame([values], columns=df.columns)], ignore_index=True)
 
 
-def _commit(ti, player_id, salary, years):
-    """Inscrit un contrat : roster_table (+1 an car les contrats sont décrémentés au changement d'année) et salaire."""
+def _commit(ti, player_id, salary, years, guarantee=None):
+    """Inscrit un contrat : roster_table (+1 an car les contrats sont décrémentés au changement d'année) et salaire. `guarantee` : part garantie (Game/guarantees.py) ; sans valeur, un taux par défaut s'applique."""
+    from Game import guarantees
+    if guarantee is None:
+        guarantees.drop(player_id)
+    else:
+        guarantees.set_many({player_id: guarantee})
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     rt = rt[rt["player"] != player_id]

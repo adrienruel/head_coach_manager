@@ -64,11 +64,11 @@ class Contracts(unittest.TestCase):
         self.assertEqual((len(rt), len(ct)), (11, 11))
 
     def test_release_leaves_dead_cap_on_the_payroll(self):
-        """Couper un joueur retire son salaire mais laisse 25 % par année restante (3 ans max) dans la masse salariale."""
+        """Couper un joueur retire son salaire mais laisse sa part garantie par année restante (3 ans max) dans la masse salariale (taux par défaut : 27 % ici)."""
         rt, ct = self.tables()
         pid = "P4"                                                       # contrat de 4 ans, salaire 5 M$
         dead = core.release_contract(0, pid, 2025)
-        self.assertEqual(dead, int(round(5e6 * 0.25 * 3, -3)))
+        self.assertEqual(dead, int(round(5e6 * 0.27 * 3, -3)))
         rt2, ct2 = self.tables()
         self.assertNotIn(pid, set(rt2["player"]))
         self.assertIn(core.DEAD_PREFIX + pid, set(ct2["Player"]))

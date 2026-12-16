@@ -71,8 +71,11 @@ def roster_view(save):
     flags = load_flags()
     mine["flag"] = mine["player_id"].map(flags)
     mine["exp"] = mine["exp"].fillna(0)
-    mine["dead_if_cut"] = [economy.dead_cap(float(sal or 0), int(c), save["year"]) for sal, c in zip(mine["salary"], mine["contract"])]
-    keep += ["dead_if_cut", "flag"]
+    from Game import guarantees
+    table = guarantees.stored()
+    mine["guarantee"] = [round(guarantees.pct_for(pid, float(sal or 0), int(a), save["year"], table), 2) for pid, sal, a in zip(mine["player_id"], mine["salary"], mine["age"])]
+    mine["dead_if_cut"] = [guarantees.dead_cap(float(sal or 0), int(c), g, save["year"]) for sal, c, g in zip(mine["salary"], mine["contract"], mine["guarantee"])]
+    keep += ["guarantee", "dead_if_cut", "flag"]
     mine = mine[keep].round({"grade": 1, "potential": 1, "final": 1})
     order = {p: i for i, p in enumerate(POSITIONS)}
     mine = mine.sort_values(by=["position", "grade"], key=lambda s: s.map(order) if s.name == "position" else -s.fillna(0))

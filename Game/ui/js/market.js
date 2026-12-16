@@ -19,7 +19,7 @@ async function vResign(){
      {h:"Grade",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Current salary",k:"salary",num:1,f:r=>money(r.salary)},{h:"Demand",k:"ask",num:1,f:r=>`<span title="Market price ${money(r.market)}">${money(r.ask)}</span>`},
      {h:"Loyalty",k:"loyalty",num:1,f:r=>`<span class="${r.loyalty_pct<-0.5?"good":r.loyalty_pct>0.5?"warn":"muted"}" title="A loyal player asks less of his own team to re-sign (market price ${money(r.market)})">${Math.round(r.loyalty)} <small>(${r.loyalty_pct>0?"+":""}${r.loyalty_pct} %)</small></span>`},
-     {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
+     {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('g_'+r.player_id,r.guarantee)} yrs <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
     ],rows,"resign")}</div>`;
 }
 async function useOption(id,price){
@@ -36,7 +36,7 @@ async function tagPlayer(id,name,price){
 }
 async function offerResign(id){
   const salary=Math.round(parseFloat($("#s_"+id).value)*1e6), years=parseInt($("#y_"+id).value);
-  try{const r=await api("/api/resign_offer",{player_id:id,salary,years});
+  try{const r=await api("/api/resign_offer",{player_id:id,salary,years,...guarInput("g_"+id)});
     if(r.accepted){toast("Contract signed!");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function finishResign(){
@@ -76,12 +76,15 @@ async function vFA(){
 }
 function faActions(r,over){
   const sal=r.bid?r.bid/1e6:(r.asking/1e6);
-  const inputs=`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${sal.toFixed(2)}" title="Max offer (M$/year)"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="${r.bid_years||3}"> ans`;
+  const inputs=`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${sal.toFixed(2)}" title="Max offer (M$/year)"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="${r.bid_years||3}"> ans ${gInput("g_"+r.player_id,r.bid_guarantee)}`;
   if(over)return `${inputs} <button class="btn primary" onclick="signFA('${r.player_id}')">Sign</button>`;
   return `${inputs} <button class="btn ${r.bid?"":"primary"}" onclick="bidFA('${r.player_id}')">${r.bid?"Modify":"Bid"}</button>`
     +(r.bid?` <button class="btn danger" onclick="cancelBid('${r.player_id}')">Remove</button>`:"");
 }
-const faInputs=id=>({salary:Math.round(parseFloat($("#s_"+id).value)*1e6),years:parseInt($("#y_"+id).value)});
+const faInputs=id=>({salary:Math.round(parseFloat($("#s_"+id).value)*1e6),years:parseInt($("#y_"+id).value),...guarInput("g_"+id)});
+/* Salaire garanti (Game/guarantees.py) : % du contrat dû si le joueur est coupé ; vide = taux proposé par une équipe neutre */
+const gInput=(id,v)=>`<input id="${id}" class="small" type="number" min="0" max="90" step="5" placeholder="auto" value="${v==null?"":Math.round(v*100)}" title="Guaranteed % of the contract (due if you cut him). More guarantee or a longer deal lowers the annual salary he asks; fragile players want more guarantee, and GMs offer them less."> %g`;
+const guarInput=id=>{const el=$("#"+id);return el&&el.value!==""?{guarantee:parseFloat(el.value)/100}:{}};
 async function bidFA(id){
   try{const r=await api("/api/fa_bid",{player_id:id,...faInputs(id)});
     if(r.accepted){toast("Offer recorded");await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}

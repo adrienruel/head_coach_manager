@@ -38,6 +38,7 @@ async function vRoster(){
         (r.injured_weeks>=4?`<button class="btn" title="Injured list: no longer counts in the 53" onclick="setFlag('${r.player_id}','IR')">IR</button>`:"")+
         (r.exp<=2?` <button class="btn" title="Practice squad (16 spots): does not count toward the 53" onclick="setFlag('${r.player_id}','PS')">PS</button>`:"")},
      {h:"Salary",k:"salary",num:1,f:r=>money(r.salary)},{h:"Contract",k:"contract",num:1,f:r=>r.contract+" an"+(r.contract>1?"s":"")+(r.refuses&&r.contract<=1?` <span title="Refuses to extend: he will be a free agent" style="cursor:help">🚪</span>`:"")},
+     {h:"Guar.",k:"guarantee",num:1,f:r=>r.guarantee?`<span class="${r.guarantee>=0.4?"warn":"muted"}" title="Guaranteed share of the contract: due if he is cut">${Math.round(r.guarantee*100)}%</span>`:`<span class="muted">0%</span>`},
      {h:"If cut",k:"dead_if_cut",num:1,f:r=>r.dead_if_cut?`<span class="warn" title="Dead payroll left to your charge">${money(r.dead_if_cut)}</span>`:`<span class="muted">0</span>`},
      {h:"",f:r=>canCut?(r.contract>=2&&r.contract<=4?`<button class="btn" title="Extend the contract for one year: lower annual salary" onclick="restructure('${r.player_id}','${esc(r.name).replace(/'/g,"")}')">Re-sign</button> `:"")+`<button class="btn danger" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Cut</button>`:""}
    ],shown,"roster")}</div>`;
