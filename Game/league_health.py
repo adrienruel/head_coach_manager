@@ -950,6 +950,8 @@ if __name__ == "__main__":
             headless.play_offseason(first)
         if "--cold-playbook" in sys.argv or (cycle and "--warm-playbook" not in sys.argv):          # un cycle repart propre : la connaissance du preset est remise à 0
             print(f"Cold playbook: {cold_playbook()} rows set to 0.", flush=True)
+        from Game import hall_of_fame
+        print(f"Hall of Fame and league memory reset ({hall_of_fame.reset()} files).", flush=True)       # chaque run repart sans Hall of Fame ni honneurs hérités d'un run précédent
         export_dir = None if "--no-export" in sys.argv and not cycle else os.path.join(root, "Game", "reports", "etat_exporte")
         history = run(first, n, export_after=export_after, export_dir=export_dir)
         for line in alerts(history):

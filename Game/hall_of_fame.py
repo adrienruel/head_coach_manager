@@ -88,6 +88,16 @@ def record_from_save(save, awards):
     return elect(year)
 
 
+def reset():
+    """Efface la mémoire de la ligue (Hall of Fame, bulletin, honneurs, champions, notes par saison) : nouvelle ligue, nouveau health check. Retourne le nombre de fichiers supprimés."""
+    n = 0
+    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, GRADES):
+        if os.path.exists(path):
+            os.remove(path)
+            n += 1
+    return n
+
+
 # --- score d'un joueur
 def conferences():
     """{équipe: conférence}."""

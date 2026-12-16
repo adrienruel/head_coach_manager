@@ -187,7 +187,7 @@ function meetingCard(m,withActions=true,part){
   if(r){
     const d=r.detail, me=S.team, ts=d?d.teams[me]:null, os=d?d.teams[r.opponent]:null;
     review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Win":r.result==="L"?"Loss":"Tie"} ${r.for}-${r.against}</b> ${r.at_home?"contre":"à"} ${esc(r.opponent)} (week ${r.week})
-      ${r.replay?` <button class="btn" onclick="R2D.onlyHl=false;openFullReplay('${esc(r.game_id)}')">▶ View in 2D</button> <button class="btn" onclick="R2D.onlyHl=true;openFullReplay('${esc(r.game_id)}')">Highlights</button>`:""}</p>
+      ${r.game_id!=null?` <button class="btn" onclick="showBoxScore('${esc(r.game_id)}')">Box score</button>`:""}${r.replay?` <button class="btn" onclick="R2D.onlyHl=false;openFullReplay('${esc(r.game_id)}')">▶ View in 2D</button> <button class="btn" onclick="R2D.onlyHl=true;openFullReplay('${esc(r.game_id)}')">Highlights</button>`:""}</p>
       ${d?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(r.opponent)}</th></tr>
         ${stat("Yards",ts.yards,os.yards)}${stat("Passing Yards",ts.pass_yards,os.pass_yards)}${stat("Rushing yards",ts.rush_yards,os.rush_yards)}
         ${stat("1st downs",ts.first_downs,os.first_downs)}${stat("3rd down",ts.third_down,os.third_down)}${stat("Sacks allowed",ts.sacks_taken,os.sacks_taken)}

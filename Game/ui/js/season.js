@@ -104,7 +104,7 @@ function seasonCommon(s,me){
   const divs={};s.standings.forEach(r=>(divs[r.Division]??=[]).push(r));
   return `<div class="card"><h2>Standings</h2><div class="grid2">${Object.keys(divs).sort().map(d=>`<table class="scores"><tr><th colspan="3">${esc(d)}</th></tr>${divs[d].map(r=>`<tr ${r.Team===me?'style="font-weight:700"':""}><td>${esc(r.Team)}</td><td class="num">${r.Wins}-${r.Losses}${r.Ties?"-"+r.Ties:""}</td></tr>`).join("")}</table>`).join("")}</div></div>`;
 }
-const gameRow=(g,me)=>`<tr><td>S${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)}</td><td class="num">${g.result?g.Home_Score+"–"+g.Away_Score:""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"Upcoming"}</b></td></tr>`;
+const gameRow=(g,me)=>`<tr><td>S${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)}</td><td class="num">${g.result?g.Home_Score+"–"+g.Away_Score:""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"Upcoming"}</b></td><td>${g.result&&g.GameId!=null?`<button class="btn" onclick="showBoxScore('${g.GameId}')">Box</button>`:""}</td></tr>`;
 async function engineCard(){
   const m=await api("/api/match_engine"), e=m.engine, le=m.live_engine||"2d";
   return `<div class="card"><div class="row"><b>Game engine</b>
@@ -154,7 +154,7 @@ async function vSeasonBody(){
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
       <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}${planCard(s)}</div>
       <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
-      ${leadersCard(s)}</div>
+      ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings" id="engSlot"></div>`;
     setSub("season",SUBS.season||"week");
     if(document.getElementById("sheetCard"))loadSheet();

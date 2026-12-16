@@ -3,39 +3,45 @@ TODO
 
 EN COURS
 --------
-- Health check : chaque run archive son historique dans Game/reports/history/ et les records de chaque statistique dans Game/reports/stat_records.csv (le run en cours, lancé avant ce
-  changement, est à archiver à la main à la fin : python -c "from Game import league_health as L; import pandas as pd; L.archive_run(pd.read_csv('Game/reports/league_health.csv'), 'Game/reports')").
-- Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé avec tout : repos des titulaires, win-now trades, sacks partagés, re-signature (morale / performance),
-  2D réaligné. Rapport tous les 5 saisons ; ne jamais l'arrêter sans l'accord de l'utilisateur. À relire : wins_std (max 4,0 ; 4,06 au dernier cycle), persistance (max 0,42, seuil gardé),
-  sacks du meilleur (max 24), moyenne du top 10 des sackers (9 à 18), sacks par équipe et match (1,9 à 3,1), victoires des équipes qui se reposent (0,20 à 0,65), âge moyen des joueurs échangés (trades_player_age, sans seuil), part des achats win now (0,30 à 0,90) et des ventes rebuild (0,25 à 0,90), âge des titulaires RB (23,5 à 27,5) et QB (25 à 32), corrélation QB / victoires (0,10 à 0,80), rested_share (0,01 à 0,15), rétention des titulaires (0,45 à 0,78), Gini des picks (min 0,05).
+- Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé après la fusion de fix/review-bugs et avec : rôles OL corrigés, 40 yards selon le poids, saisons perdues (jeunes / QB), patience des coachs et GM IA,
+  garanties, Hall of Fame. ATTENTION : ce run est parti d'un preset de base qui contenait encore le Hall of Fame du run précédent (corrigé depuis : presets nettoyés, reset au lancement) ;
+  ses métriques hof_* ne sont pas fiables, à relancer. Ne jamais l'arrêter sans l'accord de l'utilisateur. Archiver à la fin : python -c "from Game import league_health as L; import pandas as pd; L.archive_run(pd.read_csv('Game/reports/league_health.csv'), 'Game/reports')".
+- À relire au rapport : persistance des victoires (0,48 au dernier rapport pour max 0,42), mandat le plus long (20 pour max 15), capital de picks (Gini 0,02 pour min 0,05), réceptions du meilleur (158 pour max 150) ;
+  renouvellement des head coachs (~25 % par an visé) et durée de mandat ; garanties (masse salariale morte, volume d'échanges, durée des contrats : ces métriques n'existent pas encore dans le rapport, à ajouter) ;
+  Hall of Fame (hof_per_year 0,5 à 4,0, part du premier poste <= 0,40, >= 8 postes ; seuil d'élection 45 à caler) ; répartition C / OT / G des OL.
   Ne PAS toucher à l'équilibre âge / expérience tant que l'utilisateur ne le dit pas.
 
 À FAIRE (par priorité)
 ----------------------
-1. Meilleures statistiques et module Hall of Fame :
-   - statistiques : leader à la réception ~1 490 yds (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier ; plus de stats avancées par joueur / équipe / saison ;
-   - Hall of Fame : FAIT (Game/hall_of_fame.py : élection annuelle, score par poste, honneurs / bagues / notes mémorisés) ; à caler au health check (hof_per_year, hof_max_position_share, hof_positions, seuils provisoires) ;
-     reste : cérémonie / bio des membres, fiche dédiée, statistiques OL et défenseurs de couverture (sacks concédés, passes défendues) pour affiner le score. All-Pro / Pro Bowl : faits (équipe de la saison dans l'onglet des records, badges sur la fiche).
-2. Storylines IA : FAIT (bilan hebdo et course aux playoffs enrichis : acteurs du match, angles, fil narratif, citation de presse ; nouvelles séries Game/news_events.py : mi-saison, vestiaire, bilan de saison, cérémonie des trophées, classe du Hall of Fame). Reste : benchmark Ollama, articles FA / draft à enrichir sur le même modèle, angle coach / propriétaire (patience), tester avec le vrai LLM.
+1. Statistiques : leader à la réception ~1 490 yds (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier ; stats OL et couverture (sacks concédés, passes défendues) pour affiner le score du Hall of Fame ;
+   plus de stats avancées par joueur / équipe / saison. Hall of Fame : reste cérémonie / bio des membres et fiche dédiée.
+2. Storylines IA (suite) : benchmark Ollama et essai avec le vrai LLM (rien n'a été testé avec Ollama) ; articles de free agency et de draft à enrichir sur le modèle du bilan hebdo (acteurs, angles, fil narratif) ;
+   angle coach / propriétaire (patience, siège éjectable) ; vérifier en jeu les nouvelles séries (mi-saison, vestiaire, bilan, trophées, Hall of Fame).
 3. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
 4. Équilibrage restant :
    - wins_std qui monte de ~3,5 (saisons 1-2) à ~4,3 : facteur caché qui s'accumule (maîtrise du playbook, chimie, coachs) ; les 7 variantes de mesure sont à refaire (résultats perdus) ;
-   - corrélation QB / victoires : la brute est ~0 (les équipes qui paient un QB ont un effectif moins bon, -0,3) ; la corrélation partielle est de ~0,17 (NFL : plus forte) : le QB compte moins que prévu par ses poids du moteur (~0,6 victoire par écart-type mesuré contre ~1,1 attendu) ; à creuser (QB titulaire réel, remplaçants, blessures) ; importance du QB mesurée ~2,6 mais ENGINE_IMPORTANCE (Game/economy.py) dit 1,93 : mettre à jour si on veut que le salaire suive ;
+   - corrélation QB / victoires : la brute est ~0, la partielle ~0,17 (NFL : plus forte) : le QB compte moins que prévu par ses poids du moteur ; à creuser (QB titulaire réel, remplaçants, blessures) ;
+     importance du QB mesurée ~2,6 mais ENGINE_IMPORTANCE (Game/economy.py) dit 1,93 : mettre à jour si on veut que le salaire suive ;
    - déclin des RB avec l'âge : pas touché, à valider avec l'utilisateur ;
-   - health check : nouvelles métriques (achats win now, ventes rebuild, âge des titulaires RB / QB, corrélation QB / victoires) à caler sur leur première mesure : seuils estimés, pas encore vus en conditions réelles ; échantillon 2D couvert par Tests/test_engine_2d_balance ;
-   - 2D : course un peu basse (104 yds, 4,28 par course contre 117 et 4,56 en abstrait) ; le health check ne joue que l'abstrait : ajouter un échantillon 2D à surveiller.
-5. Interface à tester à la main (aucun JS vérifié dans un navigateur) : mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct côté défense, licenciement),
-   licenciement des coachs, lettres des rookies, blessures dans l'écran d'échange, fiche UDFA, conseils ST, « Sim to », camps, colonne Loyalty, double team du coaches meeting.
+   - classe de draft : seulement ~10 % de centres chez les prospects (cible ~20 %), car le rôle C dépend de l'awareness / learning des rookies ; assouplir le seuil pour les moins de 23 ans si gênant ;
+   - 2D : course un peu basse (104 yds, 4,28 par course contre 117 et 4,56 en abstrait) ; le health check ne joue que l'abstrait : ajouter un échantillon 2D à surveiller ;
+   - saisons perdues (Game/dead_season.py) : mesurer l'effet sur la progression des jeunes QB au health check.
+5. Interface à tester à la main (aucun JS vérifié dans un navigateur) : séparation des modes GM / Coach (onglets masqués, semaine de jeu, présaison), mode Carrière (création du coach, pré-saison, semaine de jeu, match en direct
+   côté défense, licenciement), licenciement des coachs, lettres des rookies, blessures dans l'écran d'échange, fiche UDFA, conseils ST, « Sim to », camps, colonne Loyalty / patience de négociation, double team du coaches meeting,
+   onglet Actualités (nouvelles séries), records (All-Pro, Pro Bowl, Hall of Fame).
+6. Contrats garantis : garanties année par année (aujourd'hui un % unique par contrat) ; écran de dépense des points de carrière (Game/career_points.py, pas encore d'écran).
 
 DETTE / QUALITÉ
 ---------------
+- Tests/test_presets.py : 2 erreurs (FreshStart : FileNotFoundError sur Players/all_players_ratings.csv) vues lors d'un lancement dans le dossier de travail ; à recontrôler dans une copie, cause inconnue.
 - Draft/initial_draft.py et Rosters/rosters_functions.apply_offers_to_all_players : ancienne échelle de salaires et de notes, à migrer vers Game/economy.py et Players/spread.py.
 - Pas de test de bout en bout des onglets (seulement Tests/test_ui_smoke.py).
-- Presets de scénario (Game/presets/scenario_*) : à supprimer pour reconstruire si les données de départ changent.
+- Presets de scénario (Game/presets/scenario_*) : à reconstruire si les données de départ changent (leur mémoire du Hall of Fame a été retirée à la main).
+- Fichiers non suivis à décider : Tests/test_server_security.py, Tests/Datasets, Tests/Scripts, Tests/main.py ; Game/presets_backup_* et Game/presets_old (sauvegardes) à nettoyer.
 - Processus Python d'anciens tests parfois ouverts (Game.server, ports 8765 et 8791 à 8797).
 - Fonctions jamais appelées (FootballEngine/compare2d.tune / calibrate_concepts_games, fastcsv.uninstall) : garder ou supprimer.
-- Tests statistiques instables : test_a_faster_returner_gains_more (60 essais, écart trop faible), test_third_down_routes_and_reads_go_past_the_sticks,
-  test_kickoff_return_is_played_in_space, test_statistics_in_line_with_nfl, test_your_gm_improves. Tests/test_nfl_draft.py ne se charge pas (erreur à la collecte).
+- Tests statistiques instables : test_a_faster_returner_gains_more, test_third_down_routes_and_reads_go_past_the_sticks, test_kickoff_return_is_played_in_space, test_statistics_in_line_with_nfl,
+  test_your_gm_improves. Tests/test_nfl_draft.py ne se charge pas (erreur à la collecte). Suite complète jamais menée à son terme dans une copie isolée (délai dépassé) : verdict global inconnu.
 - Traduction anglaise : commentaires, docstrings et clés JSON des articles encore en français.
 
 PLUS TARD
@@ -44,22 +50,26 @@ PLUS TARD
 
 COMMANDES
 ---------
-- Health check : python -m Game.league_health 25 --cycle (draft initiale + 25 saisons + rebase du preset) ;
+- Health check : python -m Game.league_health 25 --cycle (draft initiale + 25 saisons + rebase du preset ; remet à zéro le Hall of Fame et la mémoire de la ligue) ;
   python -m Game.league_health 12 --from-preset --report-dir=nom. Options : --export-state-at=N, --inplace, --no-export, --cold-playbook / --warm-playbook.
 - Preset de base : python -m Game.make_base --start-year=2026 (un seul health à la fois).
 - Systèmes : python -m Tests.scheme_balance 16 6 ; sauvegarde à une semaine : python -m Game.make_save 3 [équipe] ; moteur : python -m FootballEngine.balance 300 7.
-- Tests : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##') dans une COPIE du projet (les tests serveur / sauvegarde écrivent dans les fichiers du jeu).
+- Tests : python -m unittest $(ls Tests/test_*.py | sed 's#/#.#;s#\.py$##') dans une COPIE du projet (les tests serveur / sauvegarde / presets écrivent dans les fichiers du jeu).
+- JS : vérifier la syntaxe de tous les fichiers avec ELECTRON_RUN_AS_NODE=1 "C:/Users/adrie/AppData/Local/Programs/Microsoft VS Code/Code.exe" chk.js Game/ui/js/*.js (chk.js : new vm.Script sur chaque fichier).
 
 FAIT (résumé)
 -------------
 - Jeu complet : re-signatures, tag, free agency, draft, échanges, saison, blessures, presets, scénarios (Rebuild : équipes <= 4 victoires, patience max 3 ans ; Dynasty : >= 13 victoires, 3 Super Bowls en 5 ans),
-  modes GM / Coach / GM + Coach / Carrière (OC / DC), propriétaire, calendrier NFL, stats, records, Hall of Fame.
-- Match : moteur 2D et moteur de ligue réalignés (complétion, sacks, course) ; Game Week jour par jour ; vestiaire ; santé par zone, usure, séquelles ; repos des titulaires qualifiés (3 dernières semaines).
-- Équilibrage : poids des postes dans les moteurs (WR / CB / DL / QB relevés, RB baissé), salaires liés à l'importance et à la durabilité, RB plus fragiles ; effet des coachs compressé ;
-  rotation des coachs (tenures mesurées) ; échanges IA validés (mix, volume) ; entraînement ST des équipes IA selon l'effectif ; re-signature décidée aussi par le joueur (loyauté, attentes, moral, production) ; picks : bug de transmission des propriétaires corrigé, garde-fous assouplis.
-- Playbook, draft et scouting, actualités par IA locale, outillage (health check, tests, cache CSV).
-- Carrière / rôles : création du personnage pour tous les modes (réserve de points GM / coach), points de progression financés par le salaire (Game/career_points.py, pas encore d'écran de dépense),
-  marché de l'emploi (contrat durée / salaire, démission, chômage), GM adjoint, tableau de délégation (Game/delegation.py).
-- Propriétaires IA : patience du head coach et du GM de chaque équipe (Game/ai_owner.py), malus d'attente de playoffs ; durées de mandat à relire au health check en cours.
-- Contrats garantis : un % par contrat (Game/guarantees.py), négociation salaire / garantie / durée, philosophie du GM, risque de blessure, qualité du contrat dans les échanges ; à caler au health check
-  (masse salariale morte, durée des contrats, volume d'échanges) ; garanties année par année à faire plus tard.
+  modes GM / Coach / GM + Coach / Carrière (OC / DC), propriétaire, calendrier NFL, stats, records.
+- Séparation des rôles : en mode GM rien du coach n'est visible ni modifiable (composition, vestiaire, playbook, scouting adverse, camp, plan de match, focus) ; en mode Coach rien du GM (staff, re-signatures, FA, draft, échanges), côté interface et serveur.
+- Match : moteur 2D et moteur de ligue réalignés ; Game Week jour par jour ; vestiaire ; santé par zone, usure, séquelles ; repos des titulaires qualifiés ; saisons perdues (équipes hors course : jeunes et QB jeune qui jouent, Game/dead_season.py) ;
+  fusion de fix/review-bugs (départage NFL, calendrier sans revanche en semaines 17-18, règles de fin de match, ciblage RB/TE, gameplan, feuille de match).
+- Équilibrage : poids des postes dans les moteurs, salaires liés à l'importance et à la durabilité, RB plus fragiles, effet des coachs compressé ; rotation des coachs ; échanges IA validés ;
+  rôles OL (C / OT / G à ~20 / 40 / 40 à tous les niveaux de note, plus de guards « restes ») ; 40 yards du Combine selon le poids.
+- Hall of Fame (Game/hall_of_fame.py) : éligibilité 5 ans, score par poste (OL / DL surtout All-Pro / Pro Bowl), élection annuelle, All-Pro et Pro Bowl par conférence aux effectifs réels ; remis à zéro à chaque health check.
+- Contrats garantis : un % par contrat (Game/guarantees.py), négociation salaire / garantie / durée, philosophie du GM, risque de blessure, qualité du contrat dans les échanges ; jauge de patience des négociations de re-signature et de prolongation (Game/resign_negotiation.py).
+- Propriétaires IA : patience du head coach et du GM de chaque équipe (Game/ai_owner.py), malus d'attente de playoffs.
+- Carrière / rôles : création du personnage pour tous les modes, points de progression (Game/career_points.py), marché de l'emploi, GM adjoint, tableau de délégation (Game/delegation.py).
+- Box score à la NFL (Game/boxscore.py, Game/ui/js/boxscore.js) : score par quart, résumé des points, stats d'équipe (1ers essais, 3e / 4e essai, yards, possession, pénalités...), stats de joueurs par catégorie ; ouvert depuis vos matchs, le bilan de la semaine et le tableau des scores de la ligue.
+- Storylines IA : bilan hebdo et course aux playoffs enrichis (acteurs du match, angles détectés, fil narratif, citation de presse) ; séries mi-saison, vestiaire, bilan de saison, cérémonie des trophées, classe du Hall of Fame (Game/news_events.py, news_context.py).
+- Playbook, draft et scouting, actualités par IA locale, outillage (health check avec archives, tests, cache CSV).
