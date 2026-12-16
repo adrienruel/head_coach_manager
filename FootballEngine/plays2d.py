@@ -1052,12 +1052,12 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
-    order = [t for t in R._targets(off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
+    order = [t for t in R._targets_2d(off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
     screen = concept.id == "screen"
     screen_b = None
     if screen:                                               # écran : un seul receveur (RB, sinon bulle d'un receveur), les OL lâchent leurs blocs
-        first = next((t for t in R._targets(off, concept, rng) if w.body(t) is not None), None) or (off.rbs or off.wrs)[0]
+        first = next((t for t in R._targets_2d(off, concept, rng) if w.body(t) is not None), None) or (off.rbs or off.wrs)[0]
         screen_b = w.body(first)
         side = screen_b.side or (1 if screen_b.y >= ball_y else -1)
         name = "rb_screen" if screen_b.group == "RB" else "bubble"

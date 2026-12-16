@@ -152,7 +152,7 @@ class InGame(unittest.TestCase):
     def test_a_better_prepared_offense_converts_more_third_downs(self):
         def rate(ready):
             ok = n = 0
-            for i in range(60):
+            for i in range(200):
                 a, b = roster.load_team("Patriots"), roster.load_team("Chiefs")
                 a.sit_ready = {"offense": ready, "defense": SIT.READY_REF}
                 b.sit_ready = {"offense": SIT.READY_REF, "defense": SIT.READY_REF}

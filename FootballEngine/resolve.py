@@ -33,7 +33,7 @@ class Tuning:
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
-    STAR_HELP_EDGE, STAR_MAX_EDGE = 15.0, 25.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
+    STAR_HELP_EDGE, STAR_MAX_EDGE = 15.0, 35.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
@@ -452,6 +452,26 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> Lis
         seen = (workload or {}).get(out[0].id, 0)
         if rng.random() < min(TAKEAWAY_MAX, READ_TAKEAWAY + SPREAD_STEP * max(0, seen - SPREAD_FROM)):
             out.append(out.pop(0))                           # la 1re option passe en fin de progression
+    return out
+
+
+# Moteur 2D : la route de la 1re option n'est souvent pas encore développée quand le QB la regarde (il n'y revient pas) : l'ordre de progression y est encore
+# tiré au sort selon le rôle, les deux premières options du jeu pesant davantage. À remplacer quand les lectures du 2D suivront le temps des routes.
+PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}
+CONCEPT_BONUS, READ_SHUFFLE_2D = 1.8, 0.7
+
+
+def _targets_2d(off: OffUnit, concept: PassConcept, rng) -> List[Player]:
+    out = _targets(off, concept)
+    if len(out) >= 3 and rng.random() < READ_SHUFFLE_2D:     # tirage pondéré sans remise (Efraimidis-Spirakis)
+        favored = set(id(p) for p in out[:2])
+        keyed = []
+        for p in out:
+            pos = "WR" if p in off.wrs else "TE" if p in off.tes else "RB"
+            rank = (off.wrs if pos == "WR" else off.tes if pos == "TE" else off.rbs).index(p)
+            w = PRIMARY_WEIGHTS.get((pos, rank), 0.04) * (CONCEPT_BONUS if id(p) in favored else 1.0)
+            keyed.append((rng.random() ** (1.0 / w), p))
+        out = [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
     return out
 
 
