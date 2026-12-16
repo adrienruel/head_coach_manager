@@ -28,6 +28,13 @@ class Classification(unittest.TestCase):
         self.assertTrue(0.05 < counts[("RB", "FB")] / counts["RB"].sum() < 0.20)
         self.assertTrue((self.df[~self.df["position"].isin(roles.ROLES)]["role"] == "").all())
 
+    def test_guards_are_not_the_leftovers(self):
+        ol = self.df[self.df["position"] == "OL"]
+        by_role = ol.groupby("role")["grade"].mean()
+        self.assertLess(by_role.max() - by_role.min(), 4.0)
+        stars = ol[ol["grade"] >= 80]["role"].value_counts(normalize=True)
+        self.assertGreater(stars.get("G", 0), 0.25)
+
     def test_roles_follow_the_attributes(self):
         ot = self.df[self.df["role"] == "OT"]["pass_block_footwork"].mean()
         guard = self.df[self.df["role"] == "G"]["pass_block_footwork"].mean()
