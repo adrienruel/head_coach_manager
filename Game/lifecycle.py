@@ -156,9 +156,36 @@ def ensure_coaches(year=None):
     return changed
 
 
+def ensure_prospects_out_of_league(year, phase):
+    """
+    Avant la draft, les prospects de la classe en cours ne sont pas encore dans la ligue. Un instantané pris après la préparation
+    de la draft les contient déjà dans Players/ (et parfois sous contrat) : la free agency les signait, puis la draft les ajoutait
+    une seconde fois (identifiants en double, plantage des échanges). Retire ces lignes. True si les données ont changé.
+    """
+    from Draft import college_season
+    info = college_season.class_info()
+    if not info or not os.path.exists(college_season.PROSPECTS_PATH) or year is None:
+        return False
+    if info["draft_year"] != int(year) or phase not in (None, "setup", "coach_hiring", "resign", "free_agency"):
+        return False
+    ids = set(pd.read_csv(college_season.PROSPECTS_PATH, usecols=["player_id"])["player_id"])
+    changed = False
+    for path, col in (("Players/all_players_ratings.csv", "player_id"), ("Players/all_players_potentials.csv", "player_id"),
+                      ("Rosters/roster_table.csv", "player"), ("Rosters/contracts.csv", "Player")):
+        if not os.path.exists(path):
+            continue
+        df = pd.read_csv(path)
+        keep = ~df[col].isin(ids)
+        if not keep.all():
+            df[keep].to_csv(path, index=False)
+            changed = True
+    return changed
+
+
 def _upgrade_template(name, tmpl, progress=lambda m: None):
     """Met à jour les données d'un template restauré (échelle de notes) et le réenregistre pour ne le faire qu'une fois."""
-    changed = ensure_spread(progress)
+    changed = ensure_prospects_out_of_league(tmpl.get("year"), "setup")
+    changed = ensure_spread(progress) or changed
     changed = ensure_coaches(tmpl.get("year")) or changed
     changed = ensure_gms() or changed
     changed = ensure_long_snappers() or changed
@@ -199,6 +226,7 @@ def preset_load(name):
     if meta["kind"] != "save":
         raise ValueError("This preset is a template: start a new game with a team.")
     save = presets.restore(name)
+    ensure_prospects_out_of_league(save.get("year"), save.get("phase"))
     ensure_spread()
     ensure_coaches(save.get("year"))
     ensure_gms()

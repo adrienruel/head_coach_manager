@@ -49,6 +49,9 @@ def main():
     for col in ["dev_coach_cum", "dev_drive_cum", "dev_luck_cum"]:
         prospects[col] = 0.0
 
+    # idempotent : un prospect déjà présent dans la ligue (données d'un ancien instantané, préparation relancée) est remplacé, pas doublé
+    all_players = all_players[~all_players["player_id"].isin(prospects["player_id"])]
+    all_players_potentials = all_players_potentials[~all_players_potentials["player_id"].isin(prospects["player_id"])]
     final_all_players = pandas.concat([all_players,prospects])
     final_all_potentials = pandas.concat([all_players_potentials, apply_hidden_potential(prospects, potential_prospects)])
     final_all_players = final_all_players.reset_index(drop = True)
