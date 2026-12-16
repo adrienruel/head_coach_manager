@@ -275,7 +275,7 @@ class Learning(unittest.TestCase):
     def test_player_sheet_lists_defensive_mastery(self):
         pid = self.players_of("Patriots", "DC")[0]
         rows = self.PL.player_mastery(pid)
-        self.assertEqual({r["play"].split(":")[0] for r in rows}, {"front", "cov", "blitz"})
+        self.assertEqual({r["play"].split(":")[0] for r in rows if not r.get("skill")}, {"front", "cov", "blitz"})     # hors assignations (skill:...)
 
 
 class DefenseView(unittest.TestCase):

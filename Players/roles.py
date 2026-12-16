@@ -22,7 +22,7 @@ REF = {
     "RB": {"size": (72.5, 14.1), "speed": (78.0, 10.2), "trucking": (60.6, 15.2), "agility": (65.9, 17.0), "run_block_strength": (45.9, 18.7), "run_block_footwork": (45.6, 19.8), "catching": (61.2, 16.0)},
 }
 SS_THRESHOLD = 0.07
-CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 0.127, 0.434, -0.02, 0.54, 3.24
+CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 0.127, 0.434, -0.02, 0.54, 3.75
 ROLE_TOLERANCE_SD = 0.7       # écarts-types de note (de l'effectif du poste) qu'on accepte de perdre pour mettre un joueur à son rôle
 ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "S": ("FS", "SS"), "RB": ("RB", "FB")}
 LABELS = {"OT": "Offensive tackle", "G": "Guard", "C": "Center", "DE": "Defensive end", "DT": "Defensive tackle", "ILB": "Inside Linebacker",

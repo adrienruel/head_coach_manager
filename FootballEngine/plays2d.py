@@ -97,10 +97,10 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.50, 0.55, 1.55          # imprécision du lancer (yards) par profondeur (0,60 / 0,65 / 1,80 : ~56 % de passes réussies)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.425, 0.47, 1.32          # imprécision du lancer (yards) par profondeur (0,50 / 0,55 / 1,55 : ~7 points de réussite sous le moteur de ligue)
     CATCH_R, PLAY_R = 1.35, 1.05
-    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.965, 0.004, 0.14
-    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.5, 1.3, 14.0       # -1,1 : réussite du 2D ~5 points sous le moteur de ligue
+    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.977, 0.004, 0.14
+    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
     INT_SHARE = 0.21
     INT_STRAY = 0.11                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur ~0,8 par équipe et par match

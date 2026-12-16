@@ -238,13 +238,14 @@ class PassSituation(unittest.TestCase):
     def test_third_down_routes_and_reads_go_past_the_sticks(self):
         def conv(down, to_go):
             n = ok = 0
-            for seed in range(150):
-                a, b, off, dfn = units(def_id="nickel", kind="pass")
-                r = plays2d.pass_2d(off, dfn, PB.PASS_CONCEPTS["short"], PB.COVERAGES["cover_3"], PB.BLITZES["none"], None, (None, None),
-                                    70, 70, random.Random(seed), 70, formation="shotgun", record=False, down=down, to_go=to_go)
-                if r.kind == "complete":
-                    n += 1
-                    ok += r.yards >= to_go
+            for cov in ("cover_1", "cover_2", "cover_3"):      # en cover 3 seule, le gain après réception suffit souvent : le réglage se voit sur l'ensemble
+                for seed in range(150):
+                    a, b, off, dfn = units(def_id="nickel", kind="pass")
+                    r = plays2d.pass_2d(off, dfn, PB.PASS_CONCEPTS["short"], PB.COVERAGES[cov], PB.BLITZES["none"], None, (None, None),
+                                        70, 70, random.Random(seed), 70, formation="shotgun", record=False, down=down, to_go=to_go)
+                    if r.kind == "complete":
+                        n += 1
+                        ok += r.yards >= to_go
             return ok / max(1, n)
         self.assertGreater(conv(3, 8), conv(1, 8) + 0.1)
 
