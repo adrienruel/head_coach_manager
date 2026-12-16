@@ -96,14 +96,14 @@ const fmtClock=c=>`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`;
 /* dernière action jouée, affichée en haut (tableau de score) et dans le panneau d'appel vide */
 function lastPlayHtml(l,compact){
   const e=(l.events||[])[0];if(!e)return "";
-  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` · ${esc(e.headline)}`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted fs11">${esc(e.detail)}</div>`:""}</div>`;
+  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` <span title="Situation before the snap">(${esc(e.headline)})</span>`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted fs11">${esc(e.detail)}</div>`:""}</div>`;
 }
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
   document.body.classList.toggle("live",!l.finished);
   const me=l.user, opp=l.opponent, ord=ordinal;
   const dots=n=>"●".repeat(n)+"○".repeat(Math.max(0,3-n));
-  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`On ${esc(l.offense)} ${pos}`:`On the opponent ${100-pos}`;
+  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`ball on their own ${pos}`:`ball on the opponent's ${100-pos}`;
   const board=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
     <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
