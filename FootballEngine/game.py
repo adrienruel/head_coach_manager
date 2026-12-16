@@ -586,6 +586,7 @@ class Game:
         pa += bonus
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
+        pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
         if self.engine == "2d" and P2D.supports("run", play.id):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
@@ -618,6 +619,7 @@ class Game:
         pa += bonus
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
+        pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "pass", concept.depth)
         pp += DEF_FRONTS[dcall.front or "base"].rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.025 * (qb_coach.teaching - 70.0) / 10.0 - 0.016 if qb_coach else 0.0          # le coach des QB prépare ses lectures (x2 : le QB dépend plus de son encadrement)
@@ -631,8 +633,7 @@ class Game:
         else:
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
-                                 workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
-                                 down=self.down, to_go=self.dist, **doubles)
+                                 workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)
         self._spatial(ev, res)
         ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
         ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}
