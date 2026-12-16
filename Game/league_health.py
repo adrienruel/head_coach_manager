@@ -55,7 +55,7 @@ THRESHOLDS = {
     "coach_wins_corr": (None, 0.55),        # corrélation note du staff / victoires : trop haut = les coachs décident tout
     # ancienneté des titulaires en poste (saisons consécutives dans le même poste de la même équipe), mesurée à partir de la 10e saison (avant, l'historique est trop court) ;
     # NFL : un head coach en poste a en moyenne ~4,5 ans d'ancienneté (le plus ancien : 20 ans et plus), un coordinateur ~2,5 ans (rares à 10 ans et plus)
-    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "max_tenure": (None, 25),
+    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "max_tenure": (None, 15),
     # renouvellement du talent : part des titulaires d'une saison qui sont encore titulaires de la même équipe la saison suivante (NFL : environ 60 à 65 %)
     "starter_retention": (0.45, 0.78),
     # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent

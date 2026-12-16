@@ -279,6 +279,25 @@ def increment_year_coaches():
     coaches.to_csv("Coaches/coaches.csv", index = False)
 
 
+def hc_record_adjust(year, standings, fire_prob):
+    """Corrige les probabilités de licenciement avec le parcours en playoffs et le contexte de l'équipe (voir Coaches/hc_record.py)."""
+    from Coaches import hc_record
+    tc = pandas.read_csv("Coaches/team_coaches.csv")
+    hc = {r.Team: r.Coach for r in tc[tc["Position"] == "HC"].itertuples()}
+    df = hc_record.record_season(year - 1, standings, hc, f"Games/{year-1}")
+    try:
+        phil = pandas.read_csv("Teams/draft_philosophy.csv").set_index("Team")["Future_philosophy"].to_dict()
+    except (OSError, KeyError):
+        phil = {}
+    out = []
+    for team, base in zip(standings["Team"], fire_prob):
+        coach = hc.get(team)
+        rows = hc_record.tenure_rows(df, team, coach) if coach else None
+        wins_hist = df[df["Team"] == team].sort_values("Year", ascending=False)["Wins"].head(2).tolist()
+        out.append(hc_record.firing_prob(base, rows, hc_record.is_win_now(phil.get(team), wins_hist)))
+    return out
+
+
 def coaches_firings(year, user_team=None):
     """Licenciements de head coachs selon le bilan ; votre équipe est épargnée : vous seul décidez de son staff."""
     standings = pandas.read_csv(f"Games/{year-1}/season_standings.csv")
@@ -304,7 +323,7 @@ def coaches_firings(year, user_team=None):
             prob = numpy.random.uniform(0.002, 0.02)
         fire_prob.append(prob)
     
-    standings['fire_prob'] = fire_prob
+    standings['fire_prob'] = hc_record_adjust(year, standings, fire_prob)
     random_vals = numpy.random.rand(len(standings))
     standings['HC_fired'] = random_vals <= standings['fire_prob']
     list_fired = standings[(standings['HC_fired'] == True) & (standings['Team'] != user_team)]
