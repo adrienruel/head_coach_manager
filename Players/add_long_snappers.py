@@ -102,6 +102,19 @@ def migrate(root=".", seed=2026):
     return n
 
 
+def _max_id(root, ratings):
+    """Plus grand numéro de joueur déjà attribué : ligue, classe de draft en cours et joueurs archivés (un identifiant ne sert qu'une fois)."""
+    ids = [ratings["player_id"]]
+    for folder, name in (("Draft", "all_prospects_ratings.csv"), ("Players", "archived_players.csv")):
+        path = os.path.join(root, folder, name)
+        if os.path.exists(path):
+            df = pd.read_csv(path)
+            if "player_id" in df.columns:
+                ids.append(df["player_id"])
+    nums = pd.concat(ids).dropna().astype(str).str.extract(r"(\d+)$")[0].dropna().astype(int)
+    return int(nums.max()) if len(nums) else 0
+
+
 def append_players(root, n, seed, ratings, pot, espn, weights):
     """Crée `n` long snappers libres et les écrit dans les trois fichiers de joueurs ; retourne leur table."""
     p = lambda *a: os.path.join(root, *a)  # noqa: E731
@@ -113,7 +126,7 @@ def append_players(root, n, seed, ratings, pot, espn, weights):
         if c in new.columns and c not in ("age", "exp", "grade"):
             new[c] = new[c].fillna(BASE)
     new["grade"] = [grade_of(r, weights) for _, r in new.iterrows()]
-    last = int(ratings["player_id"].str[3:].astype(int).max())
+    last = _max_id(root, ratings)
     new["player_id"] = [f"PLY{last + 1 + i:06d}" for i in range(n)]
     new["years_unsigned"] = 0.0
     new["drive"] = np.clip(np.random.default_rng(seed).normal(65, 12, n), 30, 99).round()

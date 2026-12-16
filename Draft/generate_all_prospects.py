@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import pandas as pd
 from Players.players_progression import compute_grades, _weights_by_position
@@ -151,6 +152,10 @@ def ratings_df():
     # --- Récupération des IDs déjà existants
     try:
         roster_table = pd.read_csv("Players/all_players_ratings.csv")
+        if os.path.exists("Players/archived_players.csv"):                # un identifiant de joueur retraité ne doit pas resservir
+            archived = pd.read_csv("Players/archived_players.csv")
+            if "player_id" in archived.columns:
+                roster_table = pd.concat([roster_table[["player_id"]], archived[["player_id"]]], ignore_index=True)
     except FileNotFoundError:
         roster_table = pd.DataFrame(columns=["team", "player", "contract"])
 
