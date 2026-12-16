@@ -27,6 +27,8 @@ def mode_of(save):
 
 
 def controls_gm(save):
+    if (save or {}).get("unemployed"):
+        return False                                       # sans poste : l'IA tient votre ancien club
     if mode_of(save) == "career":
         from Game import oc_career
         return oc_career.controls_gm(save)
@@ -34,6 +36,8 @@ def controls_gm(save):
 
 
 def controls_coach(save):
+    if (save or {}).get("unemployed"):
+        return False
     if mode_of(save) == "career":
         from Game import oc_career
         return oc_career.controls_coach(save)
@@ -41,6 +45,8 @@ def controls_coach(save):
 
 
 def runs_week(save):
+    if (save or {}).get("unemployed"):
+        return False
     """Dirige la semaine de jeu (plan, entraînements, play calling sheet, match en direct) : le coach, ou en mode Carrière un coordinateur qui a la main sur l'attaque."""
     if controls_coach(save):
         return True
@@ -51,6 +57,8 @@ def runs_week(save):
 
 
 def runs_offense(save):
+    if (save or {}).get("unemployed"):
+        return False
     """Fait les appels et le playbook d'attaque : le coach, ou un coordinateur offensif (un coordinateur défensif laisse l'attaque à l'IA)."""
     if controls_coach(save):
         return True
@@ -61,6 +69,8 @@ def runs_offense(save):
 
 
 def can_plan(save, side):
+    if (save or {}).get("unemployed"):
+        return False
     """Fixe le plan de match / l'entraînement d'un côté du ballon ("offense" ou "defense") : le coach des deux côtés ; un coordinateur offensif de l'attaque."""
     if controls_coach(save):
         return True
@@ -87,6 +97,8 @@ def check_route(save, path, body=None):
     """Refuse (ValueError) une action qui relève d'un rôle que l'IA tient pour vous dans le mode de jeu choisi."""
     if not save or save.get("phase") in (None, "setup"):
         return
+    if save.get("unemployed") and (path in GM_ROUTES or path in COACH_ROUTES):
+        raise ValueError("You have no job: take an offer to manage a team again (you can follow the league in the meantime).")
     if mode_of(save) == "career" and (path in GM_ROUTES or path in COACH_ROUTES):
         from Game import oc_career
         if path in GM_ROUTES and path not in oc_career.ROUTE_POWERS and path not in CAREER_GM_ROUTES and not controls_gm(save):

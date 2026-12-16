@@ -45,6 +45,8 @@ def gm_salary(save):
     g = save.get("user_gm")
     if not g or not modes.controls_gm(save):
         return 0.0
+    if g.get("salary") is not None:
+        return float(g["salary"])                          # salaire du contrat signé (Game/job_market)
     avg = sum(float(g[k]) for k in GM_SKILLS) / len(GM_SKILLS)
     return float(max(0.0, GM_SALARY_BASE + GM_SALARY_PER_POINT * (avg - 50.0)))
 

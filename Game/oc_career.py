@@ -356,7 +356,7 @@ def decline_offer(save, offer_id):
     return {"ok": True, "offers": len(st["offers"])}
 
 
-def apply_offer(save, offer_id, rng=None):
+def apply_offer(save, offer_id, rng=None, years=None):
     """
     Accepte une offre : l'équipe change (même partie). Le coach quitte son poste (qui est repourvu par le marché IA), prend celui de l'offre (l'occupant
     rejoint le vivier). HCGM : même équipe, nouveaux pouvoirs. Retourne un résumé.
@@ -369,6 +369,13 @@ def apply_offer(save, offer_id, rng=None):
         raise ValueError("This offer no longer exists.")
     year = int(save["year"])
     rng = rng or np.random.default_rng()
+    if years is not None:                                         # durée choisie : plus court = salaire plus élevé (Game/job_market.TERM_PREMIUM)
+        from Game import job_market
+        opt = next((o for o in job_market.options(offer["salary"]) if o["years"] == int(years)), None)
+        if opt is None:
+            raise ValueError("Choose a contract length between 1 and 5 years.")
+        offer = {**offer, "years": opt["years"], "salary": opt["salary"]}
+    save["unemployed"] = False
     if offer["kind"] == "HCGM":
         st["level"] = "hcgm"
     else:

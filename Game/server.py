@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
-from Game import career_points, deadline_day, engine, offseason_calendar, sim_to
+from Game import career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -106,6 +106,7 @@ GET = {
     "/api/coach_market_candidates": lambda s, q: engine.coach_hiring.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
     "/api/gm_requests": lambda s, q: engine.gm_requests.view(s),
     "/api/career_points": lambda s, q: career_points.view(s),
+    "/api/job_market": lambda s, q: job_market.view(s),
     "/api/staff": lambda s, q: engine.staff.staff_view(s),
     "/api/staff_candidates": lambda s, q: engine.staff.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
     "/api/league_block": lambda s, q: engine.league_block(s),
@@ -247,11 +248,13 @@ POST = {
     "/api/preseason_observe": lambda s, b: __import__("Game.preseason", fromlist=["observe"]).observe(s, b["player_id"]),
     "/api/preseason_advance": lambda s, b: live_match.guard() or _job("Preseason", lambda p: __import__("Game.preseason", fromlist=["advance"]).advance(engine.load_save(), progress=p)),
     "/api/career_offer_decline": lambda s, b: __import__("Game.oc_career", fromlist=["decline_offer"]).decline_offer(s, b["id"]),
-    "/api/career_offer": lambda s, b: __import__("Game.oc_career", fromlist=["apply_offer"]).apply_offer(s, b["id"]),
+    "/api/career_offer": lambda s, b: __import__("Game.oc_career", fromlist=["apply_offer"]).apply_offer(s, b["id"], years=b.get("years")),
     "/api/coach_firing_done": lambda s, b: engine.coach_hiring.end_firing(s),
     "/api/coach_round": lambda s, b: engine.coach_hiring.advance_round(s),
     "/api/coach_finish": lambda s, b: (engine.coach_hiring._require_market_step(s), engine.coach_hiring.finish_market(s))[1],
     "/api/staff_fire": lambda s, b: engine.staff.fire_coach(s, b["role"]),
+    "/api/job_quit": lambda s, b: job_market.quit_job(s),
+    "/api/job_accept": lambda s, b: job_market.accept(s, b["id"], b["years"]),
     "/api/career_points_spend": lambda s, b: career_points.spend(s, b["sheet"], b["attribute"], b.get("steps", 1)),
     "/api/staff_hire": lambda s, b: engine.staff.hire_coach(s, b["role"], b["coach_id"], b["years"]),
     "/api/gm_request": lambda s, b: engine.gm_requests.set_request(s, b["kind"], b["value"], b.get("on", True)),

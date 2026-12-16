@@ -424,8 +424,9 @@ def start_scenario(scenario, progress, mode=None, team=None, character=None):
 
 def next_year(progress):
     save = load_save()
-    if save.get("fired"):
-        raise ValueError("The owner fired you: choose a new team first.")
+    if save.get("fired"):                                         # licencié et aucune offre prise : sans poste, l'IA tient le club (de nouvelles offres arrivent l'an prochain)
+        from Game import job_market
+        job_market.become_unemployed(save, "Fired by " + str(save.get("team")))
     year = save["year"] + 1
     ct_end = pd.read_csv("Rosters/contracts.csv")                    # économies de plafond de la saison : reportées
     save["cap_carry"] = carry_over(save["cap"], ct_end.groupby("Team")["Offer"].sum().to_dict(), save.get("cap_carry") or {},

@@ -819,6 +819,19 @@ def evaluate_owner(save):
     if not team:
         return None
     standings = pd.read_csv(f"Games/{year}/season_standings.csv").set_index("Team")
+    if save.get("unemployed"):                                    # sans poste : pas de verdict, mais de nouvelles offres chaque année
+        from Game import job_market
+        rng = np.random.default_rng(zlib.crc32(f"jobs-{year}".encode()))
+        if save.get("career_mode"):                               # mode Carrière : la réputation s'érode sans poste ; offres de coordinateur ou de head coach selon votre rang
+            from Game import oc_career
+            st = save["career_mode"]
+            st["reputation"] = max(0.0, st["reputation"] - job_market.UNEMPLOYED_REP_LOSS)
+            st["offers"] = oc_career.make_offers(st, standings["Wins"].to_dict(), team, rng, year, _hc_vacancies(year, team))
+            for o in st["offers"]:
+                o["options"] = job_market.options(o["salary"])
+        else:
+            job_market.after_season(save, standings["Wins"].to_dict(), rng, _hc_vacancies(year, team))
+        return None
     wins, losses = int(standings.loc[team, "Wins"]), int(standings.loc[team, "Losses"])
     stage = _team_playoff_stage(year, team)
     expected = float(save.get("owner_expected", 8.0))
@@ -858,6 +871,10 @@ def evaluate_owner(save):
             st["history"].append({"year": year, "event": "Fired by " + team})
     elif save["fired"]:
         save["job_offers"] = career.job_offers(standings["Wins"].to_dict(), team, rng)
+    if not save.get("career_mode"):                               # contrat qui se décompte, offres (prolongation, autres clubs) avec choix de la durée
+        from Game import job_market
+        job_market.ensure_contract(save)
+        job_market.after_season(save, standings["Wins"].to_dict(), rng, _hc_vacancies(year, team), fired=bool(save["fired"]))
     return entry
 
 

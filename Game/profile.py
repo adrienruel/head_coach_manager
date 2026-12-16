@@ -55,6 +55,9 @@ def install(save, built, mode):
         save["user_gm"] = built["gm"]
     if built.get("coach") and mode != "career":
         oc_career.install(save, built["coach"], side=built["side"], role="HC")
+    if mode != "career" and (built.get("coach") or built.get("gm")):
+        from Game import job_market
+        job_market.ensure_contract(save)                       # contrat de départ : 3 ans
 
 
 def move_head_coach(save, new_team, rng=None):
