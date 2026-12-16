@@ -179,7 +179,7 @@ def main(year):
 
     # --- Sauvegarde
     schedule.to_csv(f"Games/{year}/schedule.csv", index=False)
-    print(f"Schedule {year} generated with {len(schedule)} matchs.")
+    print(f"Schedule {year} generated with {len(schedule)} games.")
     return schedule
 
 

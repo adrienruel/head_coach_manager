@@ -33,7 +33,7 @@ async function dlPoll(){
     const d=await api("/api/deadline_state");
     const known=DL.data?(DL.data.feed||[]).length:0;
     DL.data=d;DL.at=Date.now();
-    if(d.feed&&d.feed.length>known&&known>=0&&DL.seen>0){const t=d.feed[0];toast(`Trade : ${t.from} → ${t.to} (${t.player})`)}
+    if(d.feed&&d.feed.length>known&&known>=0&&DL.seen>0){const t=d.feed[0];toast(`Trade: ${t.from} → ${t.to} (${t.player})`)}
     DL.seen=1;
     if(d.closed&&d.feed&&known!==d.feed.length&&typeof refresh==="function")refresh();
   }catch(e){}

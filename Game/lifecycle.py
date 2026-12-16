@@ -284,7 +284,7 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None)
     meta = presets.get_meta(preset)
     if meta["kind"] != "template":
         raise ValueError("This preset is a save: load it instead of starting a game.")
-    progress(f"Loading preset « {meta['label']} »...")
+    progress(f"Loading preset \"{meta['label']}\"...")
     tmpl = presets.restore(preset)
     _upgrade_template(preset, tmpl, progress)
     year = int(tmpl["year"])

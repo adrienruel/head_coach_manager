@@ -43,67 +43,77 @@ def format_clock(seconds: int) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def spot(yard_line: int, offense: str) -> str:
-    return f"{offense[:3].upper()} {yard_line}" if yard_line <= 50 else f"adv. {100 - yard_line}"
+def spot(yard_line: int, offense: str, defense: str = "") -> str:
+    return f"{offense[:3].upper()} {yard_line}" if yard_line <= 50 else f"{(defense[:3].upper() or 'OPP')} {100 - yard_line}"
 
 
 def headline(ev) -> str:
     s = ev.situation
     downs = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
-    where = f"{s.offense} · {downs.get(s.down, s.down)} & {'Goal' if s.yard_line + s.distance >= 100 else s.distance} · {spot(s.yard_line, s.offense)}"
+    where = f"{s.offense} · {downs.get(s.down, s.down)} & {'Goal' if s.yard_line + s.distance >= 100 else s.distance} · {spot(s.yard_line, s.offense, getattr(s, 'defense', ''))}"
     return f"Q{s.quarter} {format_clock(s.clock)} · {where}"
 
 
-def describe(ev) -> str:
-    """Une phrase décrivant l'action."""
+def setup_text(ev) -> str:
+    """Détail tactique d'une action de jeu : personnel, formation, front, couverture, blitz, tags (vide pour les équipes spéciales)."""
+    if ev.type not in ("run", "pass", "sack"):
+        return ""
+    d = ev.defense_call
+    pers = ev.offense_call.get("personnel")
+    tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
+    dtags = [x for x in (d.get("tags") or []) if x]
+    form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
+    front = FRONT_NAMES.get(d.get("front"), "")
+    return (f"{pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {front + ' ' if front else ''}"
+            f"{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}"
+            + (f", defense expecting {'/'.join(dtags)}" if dtags else ""))
+
+
+def describe(ev, details: bool = False) -> str:
+    """Une phrase décrivant l'action (en anglais, comme l'interface). details : ajoute le détail tactique entre parenthèses."""
     t, y = ev.type, ev.yards
     if t == "kickoff" and "onside" in ev.flags:
-        who = f" par {_name(ev, 'recoverer')}" if (ev.players or {}).get("recoverer") else ""
+        who = f" by {_name(ev, 'recoverer')}" if (ev.players or {}).get("recoverer") else ""
         kind = "Onside kick surprise" if "surprise" in ev.flags else "Onside kick"
-        return f"{kind} : RECOVERED{who}, the team that kicked maintains possession!" if ev.result == "onside_recovered" \
-            else f"{kind} : the ball returns to the receiving team" + (f" ({_name(ev, 'recoverer')})." if who else ".")
+        return f"{kind}: RECOVERED{who}, the kicking team keeps the ball!" if ev.result == "onside_recovered" \
+            else f"{kind}: recovered by the receiving team" + (f" ({_name(ev, 'recoverer')})." if who else ".")
     if t == "kickoff":
         if ev.result == "touchback":
-            return "Kickoff: touchback, the ball is downed at the 30."
-        who = f" par {_name(ev, 'returner')}" if ev.players.get("returner") else ""
+            return "Kickoff: touchback, ball at the 30."
+        who = f" by {_name(ev, 'returner')}" if ev.players.get("returner") else ""
         if ev.touchdown:
-            return f"Kickoff returned{who} touchdown to the end zone: TOUCHDOWN (+6) !"
-        return f"Kickoff returned{who} up to {y}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
+            return f"Kickoff returned{who} all the way: TOUCHDOWN (+6)!"
+        return f"Kickoff returned{who} to the {y}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
     if t == "extra_point":
         return "Successful extra point (+1)." if ev.result == "good" else "Missed extra point."
     if t == "two_point":
         return "Successful two-point conversion (+2)." if ev.result == "good" else "Failed two-point conversion."
     if t == "punt":
-        base = f"Clearance of {_name(ev, 'punter')} ({y} yards)"
+        base = f"{_name(ev, 'punter')} punts {y} yards"
         if ev.result == "touchback":
             return base + ", touchback."
         if ev.result == "fair_catch":
-            return base + f", diving stop of {_name(ev, 'returner')}."
+            return base + f", fair catch by {_name(ev, 'returner')}."
         if ev.result == "return":
             ry = next((int(f.split("_")[1]) for f in ev.flags if f.startswith("return_")), 0)
             if ev.touchdown:
-                return base + f", returned by {_name(ev, 'returner')} touchdown to the end zone: TOUCHDOWN (+6) !"
-            return base + f", return of {ry} yards per {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
+                return base + f", returned by {_name(ev, 'returner')} all the way: TOUCHDOWN (+6)!"
+            return base + f", {ry}-yard return by {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
         return base + "."
     if t == "field_goal":
-        return f"Field goal of {y} yards per {_name(ev, 'kicker')} : {'RÉUSSI (+3)' if ev.result == 'good' else 'manqué'}."
+        return f"{y}-yard field goal by {_name(ev, 'kicker')}: {'GOOD (+3)' if ev.result == 'good' else 'no good'}."
     if t == "injury":
         return f"Injury: {_name(ev, 'player')} ({ev.result}) leaves the game."
     if t == "timeout":
         left = next((f.split("_")[1] for f in ev.flags if f.startswith("left_")), "?")
-        return f"Timeout of {ev.result} (remaining {left})."
+        return f"Timeout {ev.result} ({left} left)."
     if t == "kneel":
         return "The QB kneels to burn time."
     if t == "penalty":
-        return f"Penalty against'{'attaque' if ev.result == 'offense_penalty' else 'défense'} ({abs(y)} yards)" + (", 1st down automatic." if ev.first_down else ".")
+        return f"Penalty on the {'offense' if ev.result == 'offense_penalty' else 'defense'} ({abs(y)} yards)" + (", automatic 1st down." if ev.first_down else ".")
     play = PLAY_NAMES.get(ev.offense_call.get("play"), ev.offense_call.get("play"))
-    pers = ev.offense_call.get("personnel")
-    d = ev.defense_call
-    tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
-    dtags = [x for x in (d.get("tags") or []) if x]
-    form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
-    setup = f"({pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {FRONT_NAMES.get(d.get('front'), '') + ' ' if FRONT_NAMES.get(d.get('front')) else ''}{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}" \
-            + (f", defense tags {'/'.join(dtags)}" if dtags else "") + ")"
+    play = (play[:1].upper() + play[1:]) if play else ""
+    setup = f" ({setup_text(ev)})" if details else ""
     flags = ev.flags
     extra = []
     if "pressure" in flags and t != "sack":
@@ -115,37 +125,40 @@ def describe(ev) -> str:
     if "dpi" in flags:
         extra.append("penalty on receiver")
     if "rpo_throw" in flags or "rpo_give" in flags:
-        extra.append(("QB throws quick pass" if "rpo_throw" in flags else "QB hands off") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
+        extra.append(("QB pulls and throws" if "rpo_throw" in flags else "QB hands off") + (", wrong read" if "bad_read" in flags else ", right read"))
     if "option_keep" in flags or "option_give" in flags:
-        extra.append(("QB keeps" if "option_keep" in flags else "QB hands") + (", mauvaise lecture" if "bad_read" in flags else ", bonne lecture"))
+        extra.append(("QB keeps" if "option_keep" in flags else "QB pitches") + (", wrong read" if "bad_read" in flags else ", right read"))
     tail = f" ({', '.join(extra)})" if extra else ""
     if t == "run":
         who = _name(ev, "carrier") if ev.result != "scramble" else _name(ev, "qb")
-        verb = "escapes" if ev.result == "scramble" else "court"
+        verb = "scrambles" if ev.result == "scramble" else "runs"
+        yards = f"{y} yard{'s' if abs(y) != 1 else ''}"
         if ev.turnover and ev.result == "fumble":
-            text = f"{who} fumble after {y} yards : lost ball!"
+            text = f"{who} fumbles after {yards}: ball lost!"
         elif ev.touchdown:
-            text = f"{who} {verb} {y} yards : TOUCHDOWN !"
+            text = f"{who} {verb} {yards}: TOUCHDOWN!"
+        elif y < 0:
+            text = f"{who} is stopped for a loss of {-y}" + (", 1st down." if ev.first_down else ".")
         else:
-            text = f"{who} {verb} pour {y} yard(s)" + (", 1st down." if ev.first_down else ".")
-        return f"{play} {setup} : {text}{tail}"
+            text = f"{who} {verb} for {yards}" + (", 1st down." if ev.first_down else ".")
+        return f"{play}{setup}: {text}{tail}"
     if t == "sack":
         text = f"{_name(ev, 'qb')} sacked by {_name(ev, 'defender')} ({y} yards)." + (" Fumble lost!" if ev.turnover else "")
-        return f"{setup} : {text}{tail}"
+        return f"Sack{setup}: {text}{tail}"
     if t == "pass":
         qb, target = _name(ev, "qb"), _name(ev, "target")
         r = ev.result
         if r == "complete":
-            text = f"{qb} → {target} : {y} yards" + (", TOUCHDOWN !" if ev.touchdown else ", 1st down." if ev.first_down else ".")
+            text = f"{qb} to {target} for {y} yard{'s' if abs(y) != 1 else ''}" + (": TOUCHDOWN!" if ev.touchdown else ", 1st down." if ev.first_down else ".")
         elif r == "interception":
-            text = f"{qb} intercepted by {_name(ev, 'defender')} !" + (" Returned for a TOUCHDOWN!" if ev.touchdown else "")
+            text = f"{qb} intercepted by {_name(ev, 'defender')}!" + (" Returned for a TOUCHDOWN!" if ev.touchdown else "")
         elif r == "throwaway":
             text = f"{qb} throws the ball out of bounds."
         elif r == "dpi":
-            text = f"pass to {target} incomplete but due to defense: {y} yards and 1st down."
+            text = f"pass interference on the throw to {target}: {y} yards and a 1st down."
         else:
-            text = f"{qb} vers {target} : incomplete."
-        return f"{play} {setup} : {text}{tail}"
+            text = f"{qb} to {target}: incomplete."
+        return f"{play}{setup}: {text}{tail}"
     return f"{t} {ev.result}"
 
 
@@ -153,14 +166,14 @@ def transcript(result, details=False) -> str:
     lines = [f"{result.home} - {result.away}"]
     for ev in result.events:
         if ev.type in ("extra_point", "two_point", "kickoff", "timeout", "injury"):
-            lines.append(f"      {describe(ev)}" + (f"  Score : {ev.score_after}" if ev.points else ""))
+            lines.append(f"      {describe(ev)}" + (f"  Score: {ev.score_after}" if ev.points else ""))
             continue
-        lines.append(f"{headline(ev)}\n      {describe(ev)}")
+        lines.append(f"{headline(ev)}\n      {describe(ev, details=True)}")
         if ev.points or ev.type in ("extra_point", "two_point"):
-            lines.append(f"      Score : {ev.score_after}")
+            lines.append(f"      Score: {ev.score_after}")
         if details and ev.reads:
             lines.append("      reads: " + " → ".join(f"{r['name'].split()[-1]} ({r['open']:+.0f})" for r in ev.reads))
-    lines.append(f"FINAL : {result.score}" + (" (overtime)" if result.overtime else ""))
+    lines.append(f"FINAL: {result.score}" + (" (overtime)" if result.overtime else ""))
     return "\n".join(lines)
 
 

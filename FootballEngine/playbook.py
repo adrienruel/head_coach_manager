@@ -108,8 +108,8 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
 RUN_PLAYS.update({p.id: p for p in (
     RunPlay("zone_slice_left", "Inside zone slice left", "inside", "left", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
     RunPlay("zone_slice_right", "Inside zone slice right", "inside", "right", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
-    RunPlay("lead_stretch_left", "Stretch avec fullback left", "outside", "left", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2),
-    RunPlay("lead_stretch_right", "Stretch avec fullback right", "outside", "right", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2))})
+    RunPlay("lead_stretch_left", "Fullback stretch left", "outside", "left", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2),
+    RunPlay("lead_stretch_right", "Fullback stretch right", "outside", "right", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2))})
 
 RUN_PLAYS.update({p.id: p for p in (
     RunPlay("duo_left", "Duo left", "inside", "left", {"4-3": 0.7, "nickel": 0.9, "dime": 1.2, "3-4": 0.3, "blitz": -0.2}, bonus=0.2),
@@ -126,8 +126,8 @@ RUN_PLAYS.update({p.id: p for p in (
     RunPlay("gt_counter_right", "GT counter right", "inside", "right", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
     RunPlay("power_1b_left", "Power un back left", "inside", "left", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
     RunPlay("power_1b_right", "Power un back right", "inside", "right", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
-    RunPlay("counter_lead_left", "Counter avec fullback left", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
-    RunPlay("counter_lead_right", "Counter avec fullback right", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
+    RunPlay("counter_lead_left", "Fullback counter left", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
+    RunPlay("counter_lead_right", "Fullback counter right", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
 
 RUN_PLAYS.update({p.id: p for p in (
     RunPlay("inside_veer_left", "Inside veer left", "inside", "left", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
@@ -380,28 +380,28 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     PassConcept("pa_shot", "Play action shot", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 4, "man": 4, "cover_2": 3, "cover_3": -3, "cover_4": -3}, play_action=True),
     # West Coast (décembre 2026)
-    PassConcept("texas", "Texas (angle du back)", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
+    PassConcept("texas", "Texas (back angle route)", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
                 {"cover_1": 4, "man": 5, "cover_2": 1, "cover_3": 3, "cover_4": -1}),
-    PassConcept("y_option", "Y-option (route à option du TE)", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+    PassConcept("y_option", "Y-option (TE option route)", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 2, "man": 1, "cover_2": 4, "cover_3": 3, "cover_4": 2}),
-    PassConcept("hi_lo", "Hi-Lo (flat et curl)", "short", _R(("WR", 1), ("RB", 0), ("TE", 0), ("WR", 0)),
+    PassConcept("hi_lo", "Hi-Lo (flat and curl)", "short", _R(("WR", 1), ("RB", 0), ("TE", 0), ("WR", 0)),
                 {"cover_1": 1, "man": -1, "cover_2": 5, "cover_3": 4, "cover_4": 3}),
     PassConcept("sprint_out", "Sprint out", "short", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
                 {"cover_1": 1, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, fit_blitz=2.5),
-    PassConcept("waggle", "Waggle (bootleg avec fuite du TE)", "intermediate", _R(("TE", 0), ("WR", 1), ("RB", 0), ("WR", 0)),
+    PassConcept("waggle", "Waggle (bootleg with TE drag)", "intermediate", _R(("TE", 0), ("WR", 1), ("RB", 0), ("WR", 0)),
                 {"cover_1": 0, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=3.0),
     PassConcept("sail", "Sail (go, out, flat)", "intermediate", _R(("WR", 1), ("WR", 0), ("RB", 0), ("TE", 0)),
                 {"cover_1": 2, "man": 1, "cover_2": -1, "cover_3": 4, "cover_4": 2}),
-    PassConcept("bang8", "Bang 8 (post et dig)", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+    PassConcept("bang8", "Bang 8 (post and dig)", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 3, "cover_2": 5, "cover_3": 0, "cover_4": -3}),
     PassConcept("pa_texas", "Play action Texas", "short", _R(("RB", 0), ("TE", 0), ("WR", 1), ("WR", 0)),
                 {"cover_1": 3, "man": 3, "cover_2": 2, "cover_3": 3, "cover_4": 2}, play_action=True),
     # Wide Zone / Shanahan (décembre 2026)
-    PassConcept("yankee", "Yankee (deep cross et post)", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
+    PassConcept("yankee", "Yankee (deep cross and post)", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 3, "cover_2": 4, "cover_3": 2, "cover_4": -2}, play_action=True),
     PassConcept("deep_cross", "Deep cross", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 2, "cover_2": 3, "cover_3": 1, "cover_4": 1}),
-    PassConcept("pa_wheel", "Play action wheel du TE", "deep", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
+    PassConcept("pa_wheel", "Play action TE wheel", "deep", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 2, "man": 1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=2.5),
     PassConcept("all_curls", "All curls", "short", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
                 {"cover_1": -1, "man": -2, "cover_2": 4, "cover_3": 4, "cover_4": 3}),
@@ -410,7 +410,7 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     # Power Run (décembre 2026) : la passe sort des fausses remises de course puissante
     PassConcept("pa_power_cross", "Play action power cross", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 3, "cover_2": 2, "cover_3": 3, "cover_4": 1}, play_action=True),
-    PassConcept("pa_te_corner", "Play action corner du TE", "deep", _R(("TE", 0), ("WR", 0), ("WR", 1), ("RB", 0)),
+    PassConcept("pa_te_corner", "Play action TE corner", "deep", _R(("TE", 0), ("WR", 0), ("WR", 1), ("RB", 0)),
                 {"cover_1": 3, "man": 1, "cover_2": 5, "cover_3": 1, "cover_4": -2}, play_action=True),
     PassConcept("pa_sprint", "Play action sprint out", "short", _R(("WR", 1), ("TE", 0), ("RB", 0), ("WR", 0)),
                 {"cover_1": 1, "man": 0, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=2.5),

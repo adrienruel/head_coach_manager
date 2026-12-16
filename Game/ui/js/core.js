@@ -27,7 +27,7 @@ const sevTag=(kind,sev,title)=>sev>0?`<span class="ctag l${sev}" title="${esc(ti
 const STANCE_TXT={Trouble_Averse:"Trouble Averse",Neutral:"Neutral",Troublemaker_Risk_Taker:"Troublemaker Risk-Taker"};
 /* palier de connaissance d'un prospect (1 à 5) */
 const TIER_TXT=["","Overall Grade","Overall Potential","Initial estimate","Refined estimate","Hidden Attributes"];
-const tierDots=t=>`<span class="tier" title="Tier ${t}/5 : ${TIER_TXT[t]}">${[1,2,3,4,5].map(i=>`<i class="${i<=t?"on":""}"></i>`).join("")}</span>`;
+const tierDots=t=>`<span class="tier" title="Tier ${t}/5: ${TIER_TXT[t]}">${[1,2,3,4,5].map(i=>`<i class="${i<=t?"on":""}"></i>`).join("")}</span>`;
 /* lettre d'un prospect jamais scouté (A+ à D), même palette */
 const LETTER_VAL={"A+":93,"A":89,"A-":85,"B+":81,"B":77,"B-":73,"C+":70,"C":67,"C-":65,"D":61};
 const letterTag=l=>l?`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[l]||60)}" title="Overall evaluation, potentially inaccurate (scouting tier 1 or 2)">${esc(l)}</span>`:"–";
@@ -166,7 +166,7 @@ function renderNeeds(){
   if(!S.needs||S.phase==="setup"||!NEEDS_TABS.includes(tab)){box.hidden=true;return}
   box.hidden=false;
   box.innerHTML=`<span class="muted">Needs:</span>`+POS.map(p=>{const n=S.needs[p];
-    return `<span class="nd ${NEED_CLASS[n.need]}" title="${p} : ${NEED_FR[n.need]} — ${n.count} player(s) (min ${n.minimum}, max ${n.maximum})${n.best.length?" · starters: "+n.best.join(", "):""}"><b>${p}</b> ${NEED_FR[n.need]} <span class="muted">${n.count}</span></span>`}).join("");
+    return `<span class="nd ${NEED_CLASS[n.need]}" title="${p}: ${NEED_FR[n.need]} — ${n.count} player(s) (min ${n.minimum}, max ${n.maximum})${n.best.length?" · starters: "+n.best.join(", "):""}"><b>${p}</b> ${NEED_FR[n.need]} <span class="muted">${n.count}</span></span>`}).join("");
 }
 const needDot=p=>{const n=S.needs&&S.needs[p];return n&&(n.need==="Heavy Need"||n.need==="Need")?` <span class="${n.need==="Heavy Need"?"bad":"warn"}" title="${NEED_FR[n.need]} at this position" style="font-size:10px">●</span>`:""};
 
@@ -245,7 +245,7 @@ async function checkOffers(){
 function showOfferAlert(n){
   let b=document.getElementById("offerAlert");
   if(!b){b=document.createElement("div");b.id="offerAlert";document.body.appendChild(b)}
-  b.innerHTML=`<span class="oa-ico">📩</span><div><b>${n} offre${n>1?"s":""} trade received${n>1?"s":""}</b><br><small>Teams are offering you a trade</small></div>
+  b.innerHTML=`<span class="oa-ico">📩</span><div><b>${n} trade offer${n>1?"s":""} received</b><br><small>Teams are offering you a trade</small></div>
     <button class="btn primary" onclick="openOffers()">View</button><button class="btn" onclick="markOffersSeen()" title="Ignore">✕</button>`;
   b.style.display="flex";
 }

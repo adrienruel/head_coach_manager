@@ -117,7 +117,7 @@ function charCard(){
     <label>Name <input value="${esc(CHAR.name)}" oninput="CHAR.name=this.value" placeholder="Firstname LASTNAME"></label>
     <label>Age <input type="number" min="30" max="48" value="${CHAR.age}" style="width:70px" oninput="CHAR.age=+this.value"></label>
     ${coach?`<label>${sideLabel} <select onchange="charSide(this.value)">${sideOpts.map(([v,n])=>`<option value="${v}" ${CHAR.side===v?"selected":""}>${n}</option>`).join("")}</select></label>
-    <label>System ${CHAR.side==="offense"?"Offensive":"Defensive"} <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+    <label>${CHAR.side==="offense"?"Offensive":"Defensive"} system <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <button class="btn" onclick="previewScheme()">🧠 Preview this system</button>`:""}</div>
     ${coach?`<p class="muted" style="margin:6px 0 0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
     <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>

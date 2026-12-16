@@ -188,7 +188,7 @@ def prospects_prompt(facts, previous):
     update = bool(facts["prospects"]) and "mouvement" in facts["prospects"][0]
     p = "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n"
     if update and previous:
-        p += f"Your previous article was titled « {previous['title']} ». Write the CONTINUATION: recount what changed (moves, injuries, incidents) without repeating everything.\n"
+        p += f"Your previous article was titled \"{previous['title']}\". Write the CONTINUATION: recount what changed (moves, injuries, incidents) without repeating everything.\n"
     p += ("Write an article of about 450 words: a title on the first line (no hash or quotes), followed by a short introduction, and then a short paragraph per prospect "
           "In standings order (list each prospect by name; a different angle for each: strength, backup, age, college, mock draft, recent event), followed by a concluding sentence.")
     return p
@@ -376,7 +376,7 @@ def fa_wrap_prompt(facts, previous):
 
 def fa_wrap_template(facts, persona):
     lines = [f"Free agency {facts['annee']} is over: {facts['signatures_au_total']} signatures."]
-    lines.append("Largest contracts: " + " ; ".join(f"{e['nom']} ({e['poste']}, {e['equipe']}, {e['salaire_millions']} M$ over {e['annees']} an(s)" for e in facts["plus_gros_contrats"]) + ".")
+    lines.append("Largest contracts: " + " ; ".join(f"{e['nom']} ({e['poste']}, {e['equipe']}, {e['salaire_millions']} M$ over {e['annees']} year(s)" for e in facts["plus_gros_contrats"]) + ".")
     lines.append("Most active teams: " + ", ".join(f"{x['equipe']} ({x['depense_millions']} M$ {x['signatures']} signatures)" for x in facts["equipes_les_plus_depensieres"]) + ".")
     if facts["bonnes_affaires"]:
         lines.append("Good deals: " + ", ".join(f"{e['nom']} ({e['equipe']})" for e in facts["bonnes_affaires"]) + ".")
@@ -456,7 +456,7 @@ def stage_facts(save, ctx, previous=None):
 
 def stage_prompt(facts, previous):
     from Game import news
-    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + f"\n\nWrite a summary of the « {facts['etape']} » from the draft board, approx. 300 words: a title on the first line "
+    return ("File:\n" + json_dump(news.facts_for_prompt(facts)) + f"\n\nWrite a summary of the \"{facts['etape']}\" from the draft board, approx. 300 words: a title on the first line "
             "(no hash or quotes), then what stood out (names, positions, results), the surprises, and what this changes for the affected prospects. Times are in seconds, "
             "weights in pounds.")
 

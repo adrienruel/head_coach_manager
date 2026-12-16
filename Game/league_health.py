@@ -460,7 +460,7 @@ def write_report(history, directory=None):
         coach_line = coach_line + f"Talent: starter retention {retention:.2f} (same team, next season)\n"
     _write_atomic(os.path.join(directory, "league_health.csv"), history.to_csv(index=False))
     _write_atomic(os.path.join(directory, "league_health.txt"),
-                  f"Simulated seasons: {len(history)}\nALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  aucune") + "\n" + coach_line + "\n"
+                  f"Simulated seasons: {len(history)}\nALERTS:\n" + ("\n".join(f"  - {a}" for a in problems) if problems else "  none") + "\n" + coach_line + "\n"
                   + history.round(3).to_string(index=False))
     try:
         import matplotlib

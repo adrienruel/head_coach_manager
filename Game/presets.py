@@ -220,7 +220,7 @@ def restore(name):
 
 def delete(name):
     if name in (BASE,):
-        raise ValueError("Le preset de base ne peut pas être supprimé.")
+        raise ValueError("The base preset cannot be deleted.")
     _rmtree(_path(name))
 
 
@@ -241,7 +241,7 @@ def ensure_base(last_played_year):
         return get_meta(BASE)
     backup = oldest_backup()
     save = {"phase": "setup", "year": last_played_year + 1}
-    return snapshot(BASE, f"Ligue de départ (après la saison {last_played_year})", save, kind="template", data_root=backup)
+    return snapshot(BASE, f"Starting league (after the {last_played_year} season)", save, kind="template", data_root=backup)
 
 
 def compact(name=None):
@@ -265,4 +265,4 @@ if __name__ == "__main__":
     import sys
     if sys.argv[1:2] == ["compact"]:
         b, a = compact()
-        print(f"Presets compressés : {b / 1e6:.1f} Mo -> {a / 1e6:.1f} Mo")
+        print(f"Presets compressed: {b / 1e6:.1f} MB -> {a / 1e6:.1f} MB")

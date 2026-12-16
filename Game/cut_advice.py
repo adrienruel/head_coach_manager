@@ -53,9 +53,9 @@ def advice(save):
             if surplus:
                 reasons.append(f"beyond the position maximum ({int(lim['maximum'])})")
             if hurt >= LONG_INJURY_WEEKS:
-                reasons.append(f"still injured {hurt} semaines")
+                reasons.append(f"still injured for {hurt} weeks")
             if age >= OLD_FROM:
-                reasons.append(f"{age} ans")
+                reasons.append(f"age {age}")
             if phases:
                 reasons.append(f"plays special teams ({len(phases)} unit{'s' if len(phases) > 1 else ''}: {', '.join(phases)})")
             reasons.append(f"economy {saving:.1f} M$" + (f" (dead cap {dead / 1e6:.1f} M$)" if dead else ""))

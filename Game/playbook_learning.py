@@ -497,7 +497,7 @@ def run_camp(save, plays=None, player_ids=None):
     team = save["team"]
     plays = list(dict.fromkeys(plays or ai_base_offense(team)))
     if not CAMP_MIN <= len(plays) <= CAMP_MAX:
-        raise ValueError(f"Choose between {CAMP_MIN} et {CAMP_MAX} plays for the base offense.")
+        raise ValueError(f"Choose between {CAMP_MIN} and {CAMP_MAX} plays for the base offense.")
     unknown = [p for p in plays if p not in RUN_PLAYS and p not in PASS_CONCEPTS]
     if unknown:
         raise ValueError(f"Unknown play: {unknown[0]}")

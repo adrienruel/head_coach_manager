@@ -339,7 +339,7 @@ def st_advice(save, knowledge):
     if avg >= ST_KNOWN_HIGH:
         level, why = "light", f"Your units already know their phases well (average {avg:.0f}) : the time is better spent on the playbook."
     elif avg < ST_KNOWN_LOW:
-        level, why = "intense", f"Your units are behind (average {avg:.0f}, weakest phase : {weakest}) : intensive practice pays off most now."
+        level, why = "intense", f"Your units are behind (average {avg:.0f}, weakest phase: {weakest}): intensive practice pays off most now."
     else:
         level, why = "normal", f"Average knowledge {avg:.0f} (league average 66) : keep the normal load."
     return {"level": level, "share": ST_LEVELS[level], "average": round(avg, 1), "weakest": weakest, "why": why}

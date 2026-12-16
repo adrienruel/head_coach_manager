@@ -38,7 +38,7 @@ function lineChart(pts,key,peerKey,label){
     <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#3a4a5a"/>
     ${peerKey?`<path d="${path(peerKey)}" fill="none" stroke="#9fb3c8" stroke-dasharray="4 3" stroke-width="1.5"/>`:""}
     <path d="${path(key)}" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
-    ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[key])}" r="3.5" fill="#60a5fa"><title>${p.year} : ${p[key]}</title></circle>
+    ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[key])}" r="3.5" fill="#60a5fa"><title>${p.year}: ${p[key]}</title></circle>
       <text x="${X(i)}" y="${H-8}" font-size="10" fill="#9fb3c8" text-anchor="middle">${p.year}</text>`).join("")}
     <text x="${P}" y="12" font-size="10" fill="#9fb3c8">${hi}</text></svg></div>`;
 }
@@ -74,7 +74,7 @@ async function loadAllPro(year){
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";
-  return `<div class="card"><h2>Your team news</h2>${n.map(x=>`<p class="warn">Week ${x.week} : ${esc(x.text)}</p>`).join("")}</div>`;
+  return `<div class="card"><h2>Your team news</h2>${n.map(x=>`<p class="warn">Week ${x.week}: ${esc(x.text)}</p>`).join("")}</div>`;
 }
 function scenarioCard(s){
   const c=s.scenario; if(!c)return "";
@@ -85,8 +85,8 @@ function ownerCard(s){
   const o=s.owner; if(!o)return "";
   const h=o.history||[]; const last=h[h.length-1];
   return `<div class="card" style="border-color:${o.fired?"var(--bad)":"var(--line)"}"><h2>Owner</h2>
-    ${last?`<p>Objective: <b>${num(last.expected,1)} victoires</b> · result: <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
-    ${o.objective?`<p class="muted">What your owner judges (mode ${esc(MODE_LABEL[o.mode]||o.mode)}) : ${esc(o.objective)}</p>`:""}
+    ${last?`<p>Objective: <b>${num(last.expected,1)} wins</b> · result: <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
+    ${o.objective?`<p class="muted">What your owner judges (mode ${esc(MODE_LABEL[o.mode]||o.mode)}): ${esc(o.objective)}</p>`:""}
     ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
     <div class="row"><span>Owner confidence: <b>${o.patience}/100</b> — ${esc(o.verdict)}</span></div>
     ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularity: <b>${Math.round(o.finance.popularity)}/100</b> · Season: Revenue ${money(o.finance.revenue)} · expenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">profit ${money(o.finance.profit)}</span> (the owner also judges benefit and popularity; staff budget follows revenue)</p>`:""}
@@ -144,7 +144,7 @@ async function vSeasonBody(){
     const win=S.overview.trade_window;
     $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Season ${S.year} — week ${s.week}/${s.weeks}</h2>
       <span class="chip ${win.open?"good":"muted"}">${esc(win.label)}</span>${win.open?`<button class="btn" onclick="go('trade')">Open Trades</button>`:""}
-      ${s.owner_expected?`<span class="muted" style="margin-left:auto">Owner's goal: ${num(s.owner_expected,1)} victoires</span>`:""}</div>
+      ${s.owner_expected?`<span class="muted" style="margin-left:auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
       <p class="muted">${esc(win.detail)}. Multi-week simulations stop before the final trade week.</p>
       <p class="row">${s.regular_done?`<button class="btn primary" onclick="simPlayoffs()">Simulate playoffs</button>`:
         `<button class="btn primary" onclick="simWeeks(1)">+1 week</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 weeks</button>`:""}
@@ -167,7 +167,7 @@ async function vSeasonBody(){
   const me=S.team, myStand=s.standings.find(r=>r.Team===me);
   const rnd=(n,l)=>l.length?`<h2>${n}</h2><table class="scores">${l.map(g=>`<tr><td>${esc(g.Away)}</td><td class="num">${g.Away_Score}</td><td>@</td><td>${esc(g.Home)}</td><td class="num">${g.Home_Score}</td></tr>`).join("")}</table>`:"";
   $("#main").innerHTML=`<div class="card"><h2>Season ${S.year} ended</h2>
-    <p>Summary ${esc(me)} : <b>${myStand.Wins}-${myStand.Losses}${myStand.Ties?"-"+myStand.Ties:""}</b> · ${s.made_playoffs?"<b class='good'>playoff qualified</b>":"<span class='muted'>unqualified</span>"}</p>
+    <p>Summary ${esc(me)}: <b>${myStand.Wins}-${myStand.Losses}${myStand.Ties?"-"+myStand.Ties:""}</b> · ${s.made_playoffs?"<b class='good'>playoff qualified</b>":"<span class='muted'>unqualified</span>"}</p>
     <p>Champion: <b>${esc(s.champion)}</b>${s.champion===me?" 🏆":""}</p>
     <button class="btn primary" onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div>${await jobCard()}
    <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>
@@ -180,12 +180,12 @@ async function loadExtensions(standalone){
   if(!d.open){box.innerHTML=standalone?`<div class="card"><h2>Extensions</h2><p class="muted">Extensions happen during the regular season, week by week. None are possible now.</p></div>`:"";return}
   const trend=r=>r.trend==null?"":(r.trend>2000?`<span class="bad" title="His price has increased by ${money(r.trend)} since last week">↑ ${money(r.trend)}</span>`:r.trend<-2000?`<span class="good" title="His price has dropped">↓ ${money(-r.trend)}</span>`:`<span class="muted">=</span>`);
   box.innerHTML=`<div class="card"><h2>Extensions</h2>
-    <p class="muted">Every regular season week, you can extend a player. His price follows his <b>forme</b> (production) and his <b>Health</b> : he rises if he performs, drops if he is less good or injured. Some players in their final year <b>refuse to re-sign</b> (🚪) : they can be traded, or forced with an offer at 130% of their price. The new contract replaces the old immediately.</p>
+    <p class="muted">Every regular season week, you can extend a player. His price follows his <b>forme</b> (production) and his <b>Health</b> : he rises if he performs, drops if he is less good or injured. Some players in their final year <b>refuse to re-sign</b> (🚪): they can be traded, or forced with an offer at 130% of their price. The new contract replaces the old immediately.</p>
     ${table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
       {h:"Grade",k:"grade",num:1,f:r=>gr(r.grade)},
       {h:"Form",k:"production",num:1,f:r=>`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
       {h:"Health",k:"injured_weeks",num:1,f:r=>r.injured_weeks>0?`<span class="bad">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
-      {h:"Contract",k:"years",num:1,f:r=>`${r.years} an${r.years>1?"s":""} · ${money(r.salary)}${r.refuses&&r.years<=1?" 🚪":""}`},
+      {h:"Contract",k:"years",num:1,f:r=>`${r.years} yr${r.years>1?"s":""} · ${money(r.salary)}${r.refuses&&r.years<=1?" 🚪":""}`},
       {h:"Price",k:"ask",num:1,f:r=>`${money(r.ask)} ${trend(r)}`},
       {h:"Patience",k:"irritation",num:1,f:r=>`<span title="Negotiation patience: every refused offer irritates him, lowballs a lot; loyal players tolerate more. At 100% he stops talking until next season." class="${r.walked?"bad":r.irritation>=50?"warn":"muted"}"><span style="display:inline-block;width:54px;height:7px;background:#1f2937;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;width:${Math.min(100,r.irritation||0)}%;background:${r.irritation>=75?"#ef4444":r.irritation>=50?"#f59e0b":"#22c55e"};border-radius:4px"></span></span> ${r.walked?"Walked":esc(r.mood||"Patient")}</span>`},
       {h:"Offer (M$ / yr)",f:r=>`<input id="xs_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="xy_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('xg_'+r.player_id,r.guarantee)} <button class="btn primary" onclick="extend('${r.player_id}')">Extend</button>`}],d.players,"ext")}</div>`;

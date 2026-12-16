@@ -387,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self._local_request():
-            return self._send(403, {"error": "Requête refusée (origine non locale)"})
+            return self._send(403, {"error": "Request refused (non-local origin)"})
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
             with open(os.path.join(UI_DIR, "index.html"), "rb") as f:
@@ -413,7 +413,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._local_request():
-            return self._send(403, {"error": "Requête refusée (origine non locale)"})
+            return self._send(403, {"error": "Request refused (non-local origin)"})
         if "application/json" not in (self.headers.get("Content-Type") or "").lower():
             return self._send(415, {"error": "Content-Type application/json requis"})
         try:
@@ -422,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError("corps JSON : objet attendu")
         except (ValueError, json.JSONDecodeError) as e:
-            return self._send(400, {"error": f"Corps de requête invalide : {e}"})
+            return self._send(400, {"error": f"Invalid request body: {e}"})
         self._dispatch(POST, body)
 
 
@@ -451,7 +451,7 @@ def bind(start_port, handler, tries=20):
             return GameServer(("127.0.0.1", port), handler), port
         except OSError as e:
             last_error = e
-    raise OSError(f"No free agents between {start_port} et {start_port + tries - 1} : {last_error}")
+    raise OSError(f"No free port between {start_port} and {start_port + tries - 1}: {last_error}")
 
 
 def main():
@@ -465,7 +465,7 @@ def main():
     else:
         try:
             name = engine.fresh_start()
-            print(f"New game: data reset to the preset \" {name} » "
+            print(f"New game: data reset to the preset \"{name}\" "
                   f"(the previous game is in the 'autosave' preset). Use --resume to resume.")
         except Exception:  # noqa: BLE001 - un échec de remise à zéro ne doit pas empêcher d'ouvrir le jeu
             traceback.print_exc()

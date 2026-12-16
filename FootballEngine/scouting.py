@@ -229,7 +229,7 @@ def _keys(rep) -> List[str]:
     o, d = rep["offense"], rep["defense"]
     team = rep["team"]
     if o["plays"] >= 30:
-        keys.append(f"{team} passe {o['pass_pct']:.0f} % of time ({o['yds_per_att']:.1f} yds/pass, {o['ypc']:.1f} yds/run).")
+        keys.append(f"{team} passes {o['pass_pct']:.0f}% of the time ({o['yds_per_att']:.1f} yds/pass, {o['ypc']:.1f} yds/run).")
         third_long = next((s for s in o["by_situation"] if s["situation"] == "3rd & long (8+)"), None)
         if third_long and third_long["plays"] >= 6:
             keys.append(f"On 3rd & long, pass to {third_long['pass_pct']:.0f} % of times.")

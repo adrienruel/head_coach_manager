@@ -147,7 +147,7 @@ function trainingBlock(t){
     <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
     ${stBlock(t.special_teams)}
     ${sitBlock(t.situational)}
-    ${r?`<p class="muted" style="font-size:12px">Week ${r.week} : ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
+    ${r?`<p class="muted" style="font-size:12px">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
 }
 function stBlock(st){
   if(!st)return "";
@@ -157,7 +157,7 @@ function stBlock(st){
     of your special units week after week: longer kickoffs, safer field goals, longer returns, tighter coverage, better onside kicks.</p>
     <p class="row">${Object.entries(st.options).map(([k,v])=>`<button class="btn ${st.share===v?"primary":""}" onclick="setSt(${v})">${lab[k]}</button>`).join("")}</p>
     <div class="bar"><span class="l">Preparation</span><div class="t"><i class="cur" style="width:${st.readiness}%"></i></div><b style="width:34px;text-align:right">${Math.round(st.readiness)}</b></div>
-    <p class="muted" style="font-size:12px">${st.rank?`${st.rank}of the league on ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
+    <p class="muted" style="font-size:12px">${st.rank?`#${st.rank} of ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
       (a chunk ≈ +1.5 yards per turnover, +1% field goal success, longer returns) ; an AI team trains at 10% (prep ~75).</p>${stAdvice(st.suggestions)}`;
 }
 function stAdvice(sg){
@@ -214,7 +214,7 @@ function meetingCard(m,withActions=true,part){
   let review=`<p class="muted">No games played yet.</p>`;
   if(r){
     const d=r.detail, me=S.team, ts=d?d.teams[me]:null, os=d?d.teams[r.opponent]:null;
-    review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Win":r.result==="L"?"Loss":"Tie"} ${r.for}-${r.against}</b> ${r.at_home?"contre":"à"} ${esc(r.opponent)} (week ${r.week})
+    review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Win":r.result==="L"?"Loss":"Tie"} ${r.for}-${r.against}</b> ${r.at_home?"vs":"at"} ${esc(r.opponent)} (week ${r.week})
       ${r.game_id!=null?` <button class="btn" onclick="showBoxScore('${esc(r.game_id)}')">Box score</button>`:""}${r.replay?` <button class="btn" onclick="R2D.onlyHl=false;openFullReplay('${esc(r.game_id)}')">▶ View in 2D</button> <button class="btn" onclick="R2D.onlyHl=true;openFullReplay('${esc(r.game_id)}')">Highlights</button>`:""}</p>
       ${d?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(r.opponent)}</th></tr>
         ${stat("Yards",ts.yards,os.yards)}${stat("Passing Yards",ts.pass_yards,os.pass_yards)}${stat("Rushing yards",ts.rush_yards,os.rush_yards)}
@@ -237,7 +237,7 @@ function meetingCard(m,withActions=true,part){
   const dopt=(list,key,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block" title="${esc(o.name)}: rating ${num(o.value,0)}, grade ${num(o.grade,0)}"><input type="checkbox" ${dbl[key].includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleDouble('${key}','${o.id}',this)"> ${esc(o.name)} <span class="muted">${esc(o.position)} ${num(o.value,0)}</span></label>`).join("");
   const dblBox=(key,side,title,help)=>dbl.max?`<div style="margin-top:8px"><b>${title}</b> <span class="muted" style="font-size:12px">(${dbl.max} at most) ${help}</span><div>${dopt(dbl.options[key],key,side)}</div></div>`:"";
   const head=`<div class="card"><h2>${title} · Coaches meeting</h2>
-    <p>Next Game: <b>${g.at_home?"contre":"à"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"semaine "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
+    <p>Next Game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
     <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
@@ -317,7 +317,7 @@ function renderCollege(){
   const head=`<thead><tr><th>Prospect</th><th>Season</th><th class="num" title="Grade / potential: letters (A+ to D) as long as the prospect is lightly scouted, numerical grades from tier 3">Eval.</th><th class="num">Accuracy</th><th></th></tr></thead>`;
   const rank=v.ranking.slice(0,10).map(r=>`<tr><td class="num">${r.rank}</td><td>${esc(r.college)}</td><td class="num">${r.wins}-${r.losses}</td></tr>`).join("");
   const res=v.results.slice(0,6).map(g=>`<div class="muted" style="font-size:12px">${esc(g.away)} ${g.away_score} @ ${esc(g.home)} ${g.home_score}</div>`).join("");
-  el.innerHTML=`<h2>College scouting <span class="muted" style="font-size:13px;font-weight:400">semaine ${v.college_week}/${v.last_week} · draft ${v.draft_year}</span></h2>
+  el.innerHTML=`<h2>College scouting <span class="muted" style="font-size:13px;font-weight:400">week ${v.college_week}/${v.last_week} · draft ${v.draft_year}</span></h2>
     <p class="muted">Your scout level: ${v.level} → <b>${v.budget} points</b> per week (full position:  ${v.costs.position}, specific player: ${v.costs.player}). A position slightly improves the reading of all prospects; a player is much better known. Sessions accumulate from week to week.
       Used: <b>${v.used}</b> / ${v.budget}.</p>
     <div class="grid2"><div><h3>Standings</h3><table class="scores"><tbody>${rank||`<tr><td class="muted">Season not started</td></tr>`}</tbody></table></div>
@@ -346,7 +346,7 @@ function renderSheet(){
   const el=document.getElementById("sheetCard");if(!el||!SHEET)return;
   const o=SHEET.options,B=SHEET.sheet,A=window._sheetAdd||(window._sheetAdd={});
   const lab=(list,id)=>((list||[]).find(x=>x.id===id)||{}).label||id;
-  const entry=e=>`${esc(e.personnel)} · ${e.kind==="run"?"Run":"Pass"} : ${esc(lab(o[e.kind],e.play))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}${e.formation?" · "+esc(lab(o.formations,e.formation)):""}`;
+  const entry=e=>`${esc(e.personnel)} · ${e.kind==="run"?"Run":"Pass"}: ${esc(lab(o[e.kind],e.play))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}${e.formation?" · "+esc(lab(o.formations,e.formation)):""}`;
   el.innerHTML=`<h2>Play calling sheet</h2><p class="muted">Situation-based plays (up to ${SHEET.max}, randomly selected from them). In a game, the offense follows the play sheet; in non-play situations: the coordinator decides. Live, a button allows switching to script mode.</p>
   ${SHEET.situations.map(s=>{
     const list=B[s.id]||[],a=A[s.id]||(A[s.id]={kind:"pass",personnel:"11",play:"",tag:""});

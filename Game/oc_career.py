@@ -92,7 +92,7 @@ def new_character(name, age, scheme, boosts=None, rng=None, side="offense", poin
         raise ValueError("Name your coach.")
     age = int(age)
     if not CHARACTER_AGE[0] <= age <= CHARACTER_AGE[1]:
-        raise ValueError(f"Age must be between {CHARACTER_AGE[0]} et {CHARACTER_AGE[1]} ans.")
+        raise ValueError(f"Age must be between {CHARACTER_AGE[0]} and {CHARACTER_AGE[1]}.")
     if side not in SIDES:
         raise ValueError("Unknown side of the ball.")
     schemes = M.OFFENSE_SCHEMES if side == "offense" else M.DEFENSE_SCHEMES
@@ -238,7 +238,7 @@ def route_allowed(save, path, body=None):
     side = SIDES.get(side_of(save), SIDES["offense"])
     if path in ("/api/depth_set", "/api/depth_reset") and "coach_all" not in owned:
         if (body or {}).get("position") not in side["positions"]:
-            return False, f"As a {side['label'].lower()}, you only field {'l' + chr(39) + 'attaque' if side['role'] == 'OC' else 'la défense'}."
+            return False, f"As a {side['label'].lower()}, you only set the {'offense' if side['role'] == 'OC' else 'defense'}."
     if path in ("/api/staff_hire", "/api/staff_fire") and "staff_all" not in owned:
         if (body or {}).get("role") not in side["staff"]:
             return False, f"You only manage the staff {'offensif' if side['role'] == 'OC' else 'défensif'}."
@@ -272,10 +272,10 @@ def make_objectives(st, expected_wins, league_ppg=None):
     if st.get("side") == "defense":
         goal = max(10.0, float(last_ppg) - 1.0)
         return [{"id": "points_rank", "label": f"Top defense {target_rank} points allowed", "target": target_rank},
-                {"id": "wins", "label": f"At least {int(np.ceil(expected_wins))} victoires", "target": float(expected_wins)},
+                {"id": "wins", "label": f"At least {int(np.ceil(expected_wins))} wins", "target": float(expected_wins)},
                 {"id": "ppg_gain", "label": f"Take in at most {goal:.1f} points per game", "target": round(goal, 2)}]
     return [{"id": "points_rank", "label": f"Top offense {target_rank} points scored", "target": target_rank},
-            {"id": "wins", "label": f"At least {int(np.ceil(expected_wins))} victoires", "target": float(expected_wins)},
+            {"id": "wins", "label": f"At least {int(np.ceil(expected_wins))} wins", "target": float(expected_wins)},
             {"id": "ppg_gain", "label": f"Score at least {last_ppg + 1.0:.1f} points per game", "target": round(float(last_ppg) + 1.0, 2)}]
 
 
@@ -326,7 +326,7 @@ def make_offers(st, standings_wins, team, rng, year, vacancies=()):
     if coord in ("OC", "DC") and rep >= OFFER_MIN_REPUTATION["OC"]:
         better = [t for t, w in sorted(standings_wins.items(), key=lambda kv: -kv[1]) if t != team and w > mine]
         for t in rng.permutation(better)[:2] if len(better) else []:
-            offers.append({"kind": coord, "team": str(t), "role": coord, "label": f"{SIDES['offense' if coord == 'OC' else 'defense']['label']} des {t}"})
+            offers.append({"kind": coord, "team": str(t), "role": coord, "label": f"{SIDES['offense' if coord == 'OC' else 'defense']['label']}, {t}"})
     if coord in ("OC", "DC") and level in HC_OFFER_LEVELS and rep >= OFFER_MIN_REPUTATION["HC"]:
         weak = [t for t in vacancies if t != team] or [t for t, w in sorted(standings_wins.items(), key=lambda kv: kv[1]) if t != team][:10]
         n = 1 + int(rep >= 75) + int(rep >= 90)
@@ -410,7 +410,7 @@ def take_job_after_firing(save, team):
     role = LEVELS[LEVEL_INDEX[st["level"]]]["role"]
     year = int(save["year"])
     labels = {"OC": "Offensive coordinator", "DC": "Defensive coordinator", "HC": "Head coach"}
-    st["offers"] = [{"id": f"{year}-fired", "kind": role, "team": team, "role": role, "years": 2, "label": f"{labels[role]} des {team}",
+    st["offers"] = [{"id": f"{year}-fired", "kind": role, "team": team, "role": role, "years": 2, "label": f"{labels[role]}, {team}",
                      "salary": float(M.ask_salary(55 + 0.2 * (st["reputation"] - 40), role, year))}]
     return apply_offer(save, f"{year}-fired")
 

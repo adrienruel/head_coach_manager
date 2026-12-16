@@ -152,7 +152,7 @@ def week_update(save, week, players, rng):
     for e in (e for e in events if e["team"] == save.get("team")):         # nouvelles de votre équipe (le niveau reste caché sauf suspension)
         if e.get("cut"):
             continue                                                       # l'avis « votre GM a coupé » a déjà été ajouté
-        tail = f" : suspended {e['games']} match{'s' if e['games'] > 1 else ''}" if e["games"] else " : fine"
+        tail = f": suspended {e['games']} game{'s' if e['games'] > 1 else ''}" if e["games"] else ": fined"
         extra = f" His file is now public: profile {LEVELS[e['level']]['label']}." if e["games"] else ""
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": f"{e['name']} — {e['incident']}{tail}.{extra}"})
     tip_off(save, week, players, rng)

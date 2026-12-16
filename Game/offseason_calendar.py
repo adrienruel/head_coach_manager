@@ -86,7 +86,7 @@ def play_current(save):
     elif kind == "fa_week":
         offseason.advance_fa_week(save)
     else:
-        raise ValueError(f"« {label} » is played by its own button.")
+        raise ValueError(f"\"{label}\" is played by its own button.")
     return label
 
 

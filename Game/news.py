@@ -90,7 +90,7 @@ def facts_for_prompt(facts):
 
 
 def system_prompt(persona, short=False):
-    base = (f"You are {persona['name']}, {persona['role']} from the fictional media \" {persona['outlet']} ». Your style: {persona['style']}. "
+    base = (f"You are {persona['name']}, {persona['role']} from the fictional media \"{persona['outlet']}\". Your style: {persona['style']}. "
             "You write in English. You ONLY use the facts from the JSON file: no other names, no statistics, no invented numbers, "
             "No technical variable names, no formulas like \"according to the file\". Vary the vocabulary: do not repeat the same word from one paragraph to another. "
             "Never write a field name from the folder. American football vocabulary: free agency, free agents, signing, salary cap, draft, franchise, quarterback, cornerback... "

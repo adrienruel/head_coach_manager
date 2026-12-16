@@ -201,7 +201,7 @@ class TradeContext:
                 continue                                      # on ne cède pas son propre pick en train d'être joué
             origin = "" if r.Team == team else f" ({r.Team})"
             label = f"pick #{int(r.Pick)} (round {int(r.Round)}){origin}" if current \
-                else f"{int(r.Year)} tour {int(r.Round)}{origin}"
+                else f"{int(r.Year)} round {int(r.Round)}{origin}"
             out.append({"key": f"{int(r.Year)}-{int(r.Round)}-{r.Team}", "label": label, "value": round(float(r.Value)),
                         "current": bool(current), "on_clock": bool(on_clock)})
         self._picks_cache[key] = out
@@ -404,7 +404,7 @@ def evaluate_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     n_me = int((pl["team"] == mi).sum()) - len(give) + len(get)
     n_other = int((pl["team"] == oi).sum()) - len(get) + len(give)
     if max(n_me, n_other) > OFFSEASON_ROSTER_LIMIT:
-        issues.append(f"A roster would exceed {OFFSEASON_ROSTER_LIMIT} joueurs.")
+        issues.append(f"A roster would exceed {OFFSEASON_ROSTER_LIMIT} players.")
     if save["phase"] == "season":
         # en saison votre effectif doit rester jouable ; l'IA ajuste le sien (signatures/coupes) après l'échange
         issues += _season_roster_issues(ctx, mi, give, get)

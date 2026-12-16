@@ -217,7 +217,7 @@ class LiveMatch:
     def _event_view(self, e):
         if e.play_id not in self._texts:
             s = e.situation
-            self._texts[e.play_id] = {"id": e.play_id, "headline": render_text.headline(e), "text": render_text.describe(e), "quarter": s.quarter,
+            self._texts[e.play_id] = {"id": e.play_id, "headline": render_text.headline(e), "text": render_text.describe(e), "detail": render_text.setup_text(e), "quarter": s.quarter,
                                       "type": e.type, "points": e.points, "mine": s.offense == self.user, "flags": e.flags,
                                       "score": e.score_after if e.points else None, "touchdown": e.touchdown, "turnover": e.turnover}
         return self._texts[e.play_id]

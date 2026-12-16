@@ -18,10 +18,10 @@ async function vResign(){
      {h:"Current salary",k:"salary",num:1,f:r=>money(r.salary)},{h:"Demand",k:"ask",num:1,f:r=>`<span title="Market price ${money(r.market)}">${money(r.ask)}</span>`},
      {h:"Loyalty",k:"loyalty",num:1,f:r=>`<span class="${r.loyalty_pct<-0.5?"good":r.loyalty_pct>0.5?"warn":"muted"}" title="A loyal player asks less of his own team to re-sign (market price ${money(r.market)})">${Math.round(r.loyalty)} <small>(${r.loyalty_pct>0?"+":""}${r.loyalty_pct} %)</small></span>`},
      {h:"Patience",k:"irritation",num:1,f:r=>r.resigned?`<span class="muted">—</span>`:`<span title="Negotiation patience: every refused offer irritates him, lowballs a lot; loyal players tolerate more. At 100% he refuses to re-sign." class="${r.walked?"bad":r.irritation>=50?"warn":"muted"}"><span style="display:inline-block;width:54px;height:7px;background:#1f2937;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;width:${Math.min(100,r.irritation)}%;background:${r.irritation>=75?"#ef4444":r.irritation>=50?"#f59e0b":"#22c55e"};border-radius:4px"></span></span> ${r.walked?"Walked":esc(r.mood)}</span>`},
-     {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('g_'+r.player_id,r.guarantee)} yrs <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
+     {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('g_'+r.player_id,r.guarantee)} yrs <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag: 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
     ],rows,"resign")}</div>`;
 }
-/* évolution de l'effectif : tous les joueurs, filtrables poste par poste, avec la moyenne du poste */
+/* évolution de l'effectif: tous les joueurs, filtrables poste par poste, avec la moyenne du poste */
 const PROG={pg:null,pos:"ALL"};
 const PROG_POS=["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"];
 function progHtml(){
@@ -70,7 +70,7 @@ async function vFA(){
   const last=d.last;
   await calLoad();
   const calCur=!fill?calCurrent():null;
-  $("#main").innerHTML=(!fill?calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 style="margin:0">${inSeason?"Free agents (in season, roster limited to 53)":fill?"Roster fill — remaining free agents":`Free agency — ${d.over?"period ended":`semaine ${d.week}/${d.weeks}`}`}</h2>
+  $("#main").innerHTML=(!fill?calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 style="margin:0">${inSeason?"Free agents (in season, roster limited to 53)":fill?"Roster fill — remaining free agents":`Free agency — ${d.over?"period ended":`week ${d.week}/${d.weeks}`}`}</h2>
     <select onchange="cache.fapos=this.value;vFA()"><option value="">All positions</option>${POS.map(p=>`<option ${p===pos?"selected":""}>${p}</option>`).join("")}</select>
     <input placeholder="Search name" value="${esc(q)}" onkeydown="if(event.key==='Enter'){cache.faq=this.value;vFA()}">
     <span style="margin-left:auto" class="row">
@@ -79,10 +79,10 @@ async function vFA(){
     ${fill?`<p class="muted"><b>Roster fill.</b> The draft is over: build your roster however you want. Remaining free agents sign directly at their price (no bidding): with each of your signings, each AI team can also sign one. You need a maximum of 53 players at kickoff, at least the minimum at each position, and a payroll under the salary cap; the AI teams will complete theirs at the start of the season.</p>`:""}
     <p class="muted">Every player demands a minimum price, often above their value. Place a <b>max offer</b> : at the end of the week, he signs with the highest offer that meets his minimum, and the winner pays the minimum or the 2nd offer + 2% (never more than his maximum). No signing is immediate: you will know at the end of the week if the player signed with you or elsewhere. If no one meets his price, he lowers his asking price for the following week. "Sign" concludes immediately at the asking price.</p>
     <p class="muted">Pending offers: <b>${d.pending}</b> · maximum amount reserved: <b>${money(d.reserved)}</b></p></div>
-    ${last?`<div class="card"><h2>Week ${last.week} : results</h2>
+    ${last?`<div class="card"><h2>Week ${last.week}: results</h2>
       <p class="muted">${last.signings.length} signing(s) · ${last.lowered} Player(s) without offers have lowered their price · ${last.remaining} still up for grabs</p>
       ${last.user.length?last.user.map(u=>`<p class="${u.won?"good":"bad"}">${u.won?"✓":"✗"} ${esc(u.name)} — ${u.won?"signed for "+money(u.price):esc(u.reason)}</p>`).join(""):""}
-      <table class="scores">${last.signings.slice(0,14).map(x=>`<tr ${x.mine?'style="font-weight:700"':""}><td>${esc(x.name)}</td><td>${posTag(x.position)}</td><td>${esc(x.team)}</td><td class="num">${money(x.salary)}</td><td class="num">${x.years} an${x.years>1?"s":""}</td><td class="muted num">${x.bids} offre${x.bids>1?"s":""}</td></tr>`).join("")}</table></div>`:""}
+      <table class="scores">${last.signings.slice(0,14).map(x=>`<tr ${x.mine?'style="font-weight:700"':""}><td>${esc(x.name)}</td><td>${posTag(x.position)}</td><td>${esc(x.team)}</td><td class="num">${money(x.salary)}</td><td class="num">${x.years} yr${x.years>1?"s":""}</td><td class="muted num">${x.bids} offer${x.bids>1?"s":""}</td></tr>`).join("")}</table></div>`:""}
     <div class="card">${table([
      {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
      {h:"Grade",k:"my_grade",num:1,f:r=>grL(r,"my_grade")},{h:"Pot.",k:"my_potential",num:1,f:r=>grL(r,"my_potential")},
@@ -92,13 +92,13 @@ async function vFA(){
 }
 function faActions(r,over){
   const sal=r.bid?r.bid/1e6:(r.asking/1e6);
-  const inputs=`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${sal.toFixed(2)}" title="Max offer (M$/year)"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="${r.bid_years||3}"> ans ${gInput("g_"+r.player_id,r.bid_guarantee)}`;
+  const inputs=`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${sal.toFixed(2)}" title="Max offer (M$/year)"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="${r.bid_years||3}"> yrs ${gInput("g_"+r.player_id,r.bid_guarantee)}`;
   if(over)return `${inputs} <button class="btn primary" onclick="signFA('${r.player_id}')">Sign</button>`;
   return `${inputs} <button class="btn ${r.bid?"":"primary"}" onclick="bidFA('${r.player_id}')">${r.bid?"Modify":"Bid"}</button>`
     +(r.bid?` <button class="btn danger" onclick="cancelBid('${r.player_id}')">Remove</button>`:"");
 }
 const faInputs=id=>({salary:Math.round(parseFloat($("#s_"+id).value)*1e6),years:parseInt($("#y_"+id).value),...guarInput("g_"+id)});
-/* Salaire garanti (Game/guarantees.py) : % du contrat dû si le joueur est coupé ; vide = taux proposé par une équipe neutre */
+/* Salaire garanti (Game/guarantees.py): % du contrat dû si le joueur est coupé ; vide = taux proposé par une équipe neutre */
 const gInput=(id,v)=>`<input id="${id}" class="small" type="number" min="0" max="90" step="5" placeholder="auto" value="${v==null?"":Math.round(v*100)}" title="Guaranteed % of the contract (due if you cut him). More guarantee or a longer deal lowers the annual salary he asks; fragile players want more guarantee, and GMs offer them less."> %g`;
 const guarInput=id=>{const el=$("#"+id);return el&&el.value!==""?{guarantee:parseFloat(el.value)/100}:{}};
 async function bidFA(id){
@@ -151,7 +151,7 @@ function renderDraft(d){
   const fp=cache.dpos||"";
   const live=S.phase==="draft"&&!d.finished;
   let html=`<div class="card"><div class="row"><h2 style="margin:0">${d.initial?"Initial draft":"Draft"} ${S.year}</h2>${d.no_trades?` <span class="chip">without trades</span>`:""}
-     <span class="muted">${d.made}/${d.total_picks} Selections · your next picks: ${d.my_next_picks.join(", ")||"aucun"}</span>
+     <span class="muted">${d.made}/${d.total_picks} Selections · your next picks: ${d.my_next_picks.join(", ")||"none"}</span>
      <span style="margin-left:auto" class="row">
        ${S.phase!=="draft"?`<span class="good">Draft complete</span>`:d.finished?`<button class="btn primary" onclick="finishDraft()">Finish draft →</button>`:`<button class="btn" onclick="go('trade')">Trades</button><button class="btn" onclick="draftSim('one')">+1 pick</button><button class="btn" onclick="draftSim('next_round')">End of round</button><span class="row" style="gap:4px"><input id="simPick" class="small" type="number" min="1" placeholder="#"><button class="btn" onclick="simToPick()">Go to pick</button></span><button class="btn" onclick="draftSim('mine')">My next pick</button><button class="btn" onclick="simRest()">Simulate all</button>`}
      </span></div>`;

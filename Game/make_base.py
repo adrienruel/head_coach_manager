@@ -249,7 +249,7 @@ def build_scenarios(ids=None, progress=print):
         from Game import lifecycle
         all_eligible = {}
         for week in sorted({sc.stage_of(k) for k in wanted}):
-            progress(f"Step « {'intersaison' if not week else 'semaine ' + str(week)} »...")
+            progress(f"Step: {'offseason' if not week else 'week ' + str(week)}...")
             all_eligible.update(lifecycle.build_stage(week, progress))
             if week:
                 dest = os.path.join(root, "Game", "presets", sc.stage_preset(week))

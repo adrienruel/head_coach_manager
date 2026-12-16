@@ -334,7 +334,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
         for x in (a, b):
             morale[x] = max(5.0, morale[x] - hit * float(sens.get(x, 1.0)))
         if t == me:
-            news.append(f"Locker room: {fi.loc[a, 'name']} et {fi.loc[b, 'name']} held on" + (" — a captain calmed the game." if calmed else " : the atmosphere is suffering."))
+            news.append(f"Locker room: {fi.loc[a, 'name']} and {fi.loc[b, 'name']} clashed" + (" — a captain calmed things down." if calmed else ": the atmosphere is suffering."))
     # temps de jeu : part des actions jouées par rapport à ce qu'attend un joueur de ce niveau (titulaire ou remplaçant)
     reqs = [r for r in (save.get("requests") or []) if r["player_id"] in fi.index]
     promises = dict(save.get("promises") or {})

@@ -9,7 +9,7 @@ Les actions résolues par le moteur abstrait (jeux pas encore joués en 2D, coup
 import json
 import sys
 
-from FootballEngine.render_text import describe, headline
+from FootballEngine.render_text import describe, headline, setup_text
 
 GROUP_LETTER = {"QB": "Q", "RB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S"}
 
@@ -62,7 +62,7 @@ def highlight(ev) -> str:
 def play_view(ev) -> dict:
     """Une action telle que le replay la lit (texte, situation et trace compacte ; trace None si l'action a été résolue sans espace)."""
     s = ev.situation
-    item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev),
+    item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev), "detail": setup_text(ev),
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
             "score": ev.score_after, "q": s.quarter, "trace": None, "hl": highlight(ev)}
     if ev.trace:

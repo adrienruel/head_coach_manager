@@ -214,7 +214,7 @@ class DraftSession:
         for k in keys:
             y, r, t = k.split("-", 2)
             row = self.capital[(self.capital["Year"] == int(y)) & (self.capital["Round"] == int(r)) & (self.capital["Team"] == t)]
-            label = f"{y} tour {r} ({t})"
+            label = f"{y} round {r} ({t})"
             if not row.empty and int(row.iloc[0]["Year"]) == self.year:
                 label = f"pick #{int(row.iloc[0]['Pick'])} ({y}, round {r})"
             out.append(label)

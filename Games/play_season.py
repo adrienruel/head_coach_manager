@@ -72,7 +72,7 @@ def play_season(year, parallel=True, max_workers=None):
         
         for week in weeks:
             week_games = games[games['Week'] == week]
-            print(f"\n📆 Week {week} - {len(week_games)} matchs")
+            print(f"\n📆 Week {week} - {len(week_games)} games")
             
             # Simulation parallèle des matchs de la semaine
             with ProcessPoolExecutor(max_workers=max_workers) as executor:
@@ -241,7 +241,7 @@ def play_wildcard_round(year, parallel=True, max_workers=None):
             i = i + 1
     else:
         # Version parallélisée
-        print(f"\n🏈 Wild Card Round - {len(wildcard_matches)} matchs")
+        print(f"\n🏈 Wild Card Round - {len(wildcard_matches)} games")
         
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             futures = {
@@ -295,7 +295,7 @@ def play_divisional_round(year, parallel=True, max_workers=None):
             i = i + 1
     else:
         # Version parallélisée
-        print(f"🏈 Divisional Round - {len(all_matches)} matchs")
+        print(f"🏈 Divisional Round - {len(all_matches)} games")
         
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             futures = {

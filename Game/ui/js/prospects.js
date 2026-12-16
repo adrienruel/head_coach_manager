@@ -30,7 +30,7 @@ function predraftCard(){
 function pdCurrent(){return PD.data.events.find(e=>e.status==="current")}
 function pdBudget(cur){
   const used=PD.sel.length*cur.cost;
-  return`Budget <b class="${used>cur.budget?"bad":""}">${used} / ${cur.budget}</b> points (${cur.cost} par ${cur.kind==="position"?"poste":cur.kind==="college"?"college":"joueur"}, +${cur.reps} session${cur.reps>1?"s":""}).`;
+  return`Budget <b class="${used>cur.budget?"bad":""}">${used} / ${cur.budget}</b> points (${cur.cost} by ${cur.kind==="position"?"position":cur.kind==="college"?"college":"player"}, +${cur.reps} session${cur.reps>1?"s":""}).`;
 }
 function pdOptions(cur){
   const q=PD.q.toLowerCase(), opts=cur.options.filter(o=>!q||(o.name+" "+(o.college||"")+" "+(o.position||"")).toLowerCase().includes(q)||PD.sel.includes(String(o.id)));

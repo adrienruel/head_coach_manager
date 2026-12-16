@@ -12,9 +12,9 @@ async function showTip(id,anchor){
     const d=tipCache[S.phase+id]??=await api("/api/player?id="+id);
     if(tipId!==id)return;
     const i=d.info,ev=d.eval,c=d.contract;
-    $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)}${i.role?" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} an(s) exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
+    $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)}${i.role?" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} yr(s) exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
       ${ev?`<div style="margin:5px 0"><b>Grade ${gr(ev.grade)}</b> · pot. ${gr(ev.potential)} · total ${gr(ev.final)}</div>`:""}
-      ${c?`<div class="muted">${esc(c.team)} · ${c.salary?money(c.salary):"–"} · ${c.years} an${c.years>1?"s":""}</div>`:""}
+      ${c?`<div class="muted">${esc(c.team)} · ${c.salary?money(c.salary):"–"} · ${c.years} yr${c.years>1?"s":""}</div>`:""}
       ${i.production!=null&&!d.form?`<div class="muted">Univ. Production ${num(i.production,0)}</div>`:""}
       ${d.season_line?`<div style="margin-top:3px"><b>Season</b> : ${esc(d.season_line)}</div>`:""}
       ${(d.injury_history||[]).length?`<div class="muted">Injuries this season: ${d.injury_history.map(h=>`${h.weeks} week (${esc(h.part||"?")}${h.preseason?", preseason game "+h.preseason:""})${Object.keys(h.lost).length?` <span class="bad" title="Lingering effects">−${Object.entries(h.lost).map(([a,k])=>k+" "+esc(a)).join(", −")}</span>`:""}`).join(" · ")}</div>`:""}
@@ -32,7 +32,7 @@ function heroCard(d){
   const i=d.info, g=d.eval?d.eval.grade:(i.rating!=null?i.rating:null);
   const col=g!=null?gradeColor(g):"var(--muted)";
   return `<div class="hero" style="--gc:${col}"><div class="ovr"><b>${g!=null?Math.round(g):"?"}</b><span>NOTE</span></div>
-    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} yrs · ${i.exp} an(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div></div>`;
+    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} yrs · ${i.exp} yr(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div></div>`;
 }
 async function showPlayer(id){
   try{
@@ -96,7 +96,7 @@ async function vStats(){
     body=table([{h:"Team",k:"team"},...d.team_columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>r[c[0]]??0}))],d.teams,"statteams");
   }else{
     const t=d.players[cat];
-    body=table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Team",k:"team"},{h:"MJ",k:"games",num:1},
+    body=table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Team",k:"team"},{h:"GP",k:"games",num:1},
       ...t.columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>r[c[0]]??"-"}))],t.rows,"statp_"+cat);
   }
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Statistics</h2>
@@ -115,9 +115,9 @@ const ATT_LBL={drive:"Drive",learning:"Learning",consistency:"Consistency",clutc
 const LVL_COL=v=>({"High":"good","Elite":"good","Very good":"good","Good":"","Correct":"","Medium":"","Weak":"bad","Limited":"bad","RAS":"good","Red flag":"bad"}[v]||"");
 function predraftBlock(d){
   const p=d.predraft;if(!p)return"";
-  const chips=(arr)=>arr.map(a=>`<span class="chip ${LVL_COL(a.label)}" title="Reads the play, might be one level off">${esc(a.attribute.replaceAll("_"," "))} : ${esc(a.label)}</span>`).join(" ");
+  const chips=(arr)=>arr.map(a=>`<span class="chip ${LVL_COL(a.label)}" title="Reads the play, might be one level off">${esc(a.attribute.replaceAll("_"," "))}: ${esc(a.label)}</span>`).join(" ");
   let h="";
-  if(p.combine){const c=p.combine;h+=`<p style="margin:4px 0"><b>Combine</b> (public results) : 40 yards <b>${c.forty}s</b> · prone <b>${c.bench}</b> reps · jump <b>${c.vertical}"</b> · 3 cones <b>${c.cone}s</b> · weight <b>${c.weight} lb</b>${p.medical?` · medical <span class="chip ${LVL_COL(p.medical)}">${esc(p.medical)}</span>`:""}</p>`}
+  if(p.combine){const c=p.combine;h+=`<p style="margin:4px 0"><b>Combine</b> (public results): 40 yards <b>${c.forty}s</b> · prone <b>${c.bench}</b> reps · jump <b>${c.vertical}"</b> · 3 cones <b>${c.cone}s</b> · weight <b>${c.weight} lb</b>${p.medical?` · medical <span class="chip ${LVL_COL(p.medical)}">${esc(p.medical)}</span>`:""}</p>`}
   else if(p.medical)h+=`<p style="margin:4px 0"><b>Medical</b> <span class="chip ${LVL_COL(p.medical)}">${esc(p.medical)}</span></p>`;
   if(p.interview){const i=p.interview;h+=`<p style="margin:4px 0"><b>Interview</b> : ${["drive","learning","consistency","clutch"].map(k=>`${ATT_LBL[k]} <span class="chip ${LVL_COL(i[k])}">${esc(i[k])}</span>`).join(" ")} · personality ${i.character.level>0?charTag(i.character.level):`<span class="chip good">No story</span>`} <span class="muted" style="font-size:11px">(a good idea, not the exact value)</span></p>`}
   for(const [k,t] of [["workout","Private workout"],["pro_day","Pro Day"],["bowl","Senior / Shrine Bowl"]])if(p[k])h+=`<p style="margin:4px 0"><b>${t}</b> : ${chips(p[k])}</p>`;
@@ -128,7 +128,7 @@ function scoutingBlock(d){
   const sc=d.scouting; if(!sc)return "";
   const next=sc.rookie?(sc.tier<5?`Rookie: you learn to know him week after week (camp, then every week of the season).`:""):sc.tier<5?`Next tier: <b>${TIER_TXT[sc.tier+1]}</b> — schedule a scouting session on this player (coaches meeting on Monday, during the season). A session on his position also helps, but slower.`:"Everything is discovered.";
   const lets=sc.tier<3?`${letterTag(sc.letter)} overall grade${sc.pot_letter?` · ${letterTag(sc.pot_letter)} Overall Potential`:""} <span class="muted">(potentially false letters from one or two scouts)</span>`:"";
-  return `<div class="card" style="margin:10px 0"><div class="row">${tierDots(sc.tier)}<b>Tier ${sc.tier}/5 : ${esc(sc.tier_name)}</b></div>${lets?`<p style="margin:6px 0 0">${lets}</p>`:""}<p class="muted" style="margin:6px 0 0;font-size:12px">${next}</p></div>`;
+  return `<div class="card" style="margin:10px 0"><div class="row">${tierDots(sc.tier)}<b>Tier ${sc.tier}/5: ${esc(sc.tier_name)}</b></div>${lets?`<p style="margin:6px 0 0">${lets}</p>`:""}<p class="muted" style="margin:6px 0 0;font-size:12px">${next}</p></div>`;
 }
 function hiddenBlock(d){
   const h=d.hidden; if(!h)return "";
@@ -139,12 +139,12 @@ function hiddenBlock(d){
 }
 function collegeBlock(d){
   const c=d.college; if(!c)return "";
-  const ev=[...c.injuries.map(x=>({w:x.week,h:`${sevTag("inj",x.severity)} ${x.weeks} match${x.weeks>1?"s":""} missed${x.weeks>1?"s":""} (${esc(x.part)})`})),
+  const ev=[...c.injuries.map(x=>({w:x.week,h:`${sevTag("inj",x.severity)} ${x.weeks} game${x.weeks>1?"s":""} missed (${esc(x.part)})`})),
             ...c.incidents.map(x=>({w:x.week,h:`${sevTag("inc",x.severity)} ${esc(x.text)}`}))].sort((a,b)=>a.w-b.w);
   return `<h3 style="margin:14px 0 4px">College background</h3>${ev.length?`<table class="scores">${ev.map(e=>`<tr><td class="muted">Week ${e.w}</td><td>${e.h}</td></tr>`).join("")}</table>`:`<p class="muted">Nothing to report for now.</p>`}
     <p class="muted" style="font-size:12px">Every injury or incident receives a severity tag. An injury might just be bad luck, and a clean record guarantees nothing. League teams see it too: their penalty depends on their GM's philosophy.</p>`;
 }
 function conductBlock(d){
   const c=d.conduct; if(!c||!c.length)return "";
-  return `<h3 style="margin:14px 0 4px">Disciplinary record</h3><table class="scores">${c.map(x=>`<tr><td class="muted">${x.year} · S${x.week}</td><td>${esc(x.incident)}</td><td>${x.games?`<span class="bad">${x.games} match${x.games>1?"s":""}</span>`:`<span class="muted">amende</span>`}${x.cut?` <span class="chip bad" title="His team parted ways with him after this incident">cut</span>`:""}</td></tr>`).join("")}</table>`;
+  return `<h3 style="margin:14px 0 4px">Disciplinary record</h3><table class="scores">${c.map(x=>`<tr><td class="muted">${x.year} · S${x.week}</td><td>${esc(x.incident)}</td><td>${x.games?`<span class="bad">${x.games} game${x.games>1?"s":""}</span>`:`<span class="muted">amende</span>`}${x.cut?` <span class="chip bad" title="His team parted ways with him after this incident">cut</span>`:""}</td></tr>`).join("")}</table>`;
 }

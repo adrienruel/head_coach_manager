@@ -101,14 +101,14 @@ function renderLive(){
   const board=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
     <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
-    <div class="muted">TO : ${esc(l.away)} ${dots(l.timeouts[l.away]||0)} · ${esc(l.home)} ${dots(l.timeouts[l.home]||0)}</div>${l.momentum?`<div class="muted" title="Momentum: touchdowns and turnovers boost morale, which then drops">Momentum : ${esc(l.away)} ${momTag(l.momentum[l.away])} · ${esc(l.home)} ${momTag(l.momentum[l.home])}</div>`:""}</div>
+    <div class="muted">TO: ${esc(l.away)} ${dots(l.timeouts[l.away]||0)} · ${esc(l.home)} ${dots(l.timeouts[l.home]||0)}</div>${l.momentum?`<div class="muted" title="Momentum: touchdowns and turnovers boost morale, which then drops">Momentum: ${esc(l.away)} ${momTag(l.momentum[l.away])} · ${esc(l.home)} ${momTag(l.momentum[l.home])}</div>`:""}</div>
     ${l.finished?"":`<p style="margin:6px 0"><b>${esc(l.offense)}</b> on ball: ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
     <div style="position:relative;height:18px;background:var(--chip);border-radius:9px;overflow:hidden">
       <div style="position:absolute;left:0;width:${pos}%;height:100%;background:var(--accent);opacity:.25"></div>
       <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1st down"></div>
       <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Ball"></div></div>
     <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>${esc(l.offense)} end zone</span><span>opponent end zone</span></div>
-    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)} : ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
+    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)}: ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
     ${l.has_sheet?`<p class="row" style="margin:6px 0 0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
       <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
     <p class="row" style="margin:6px 0 0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
@@ -116,7 +116,8 @@ function renderLive(){
   const rt=LS.rtab||"log", rtabs=`<div class="pbtabs">${[["log","Game play"],["team","Team stats"],["players","Player stats"]].map(([k,t])=>`<button class="pbtab ${rt===k?"on":""}" onclick="LS.rtab='${k}';renderLive()">${t}</button>`).join("")}</div>`;
   const log=rt==="team"?`<div class="card">${rtabs}${teamStatsTable(l)}</div>`:rt==="players"?`<div class="card">${rtabs}${playerStatsTables(l)}</div>`:`<div class="card">${rtabs}<div style="max-height:520px;overflow:auto">${l.events.map(e=>
     `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted" style="font-size:11px">${esc(e.headline)}</div>
-     <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div></div>`).join("")}</div></div>`;
+     <div style="${e.mine?"font-weight:600":""}">${esc(e.text)}${e.score?` <b>— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</b>`:""}</div>
+     ${e.detail?`<div class="muted" style="font-size:11px">${esc(e.detail)}</div>`:""}</div>`).join("")}</div></div>`;
   const lp=l.last_play&&l.last_play.reads&&l.last_play.reads.length?`<p class="muted" style="font-size:12px">Last pass — QB reads: ${l.last_play.reads.map(r=>`${esc(r.name.split(" ").pop())} (${r.open>0?"+":""}${r.open})${r.thrown?" ✓":""}`).join(" → ")}</p>`:"";
   let panel="";
   if(l.error)panel=`<div class="card"><p class="bad">Engine error: ${esc(l.error)}</p></div>`;
@@ -131,7 +132,7 @@ function renderLive(){
   }else panel=`<div class="card muted">The game advances...</div>`;
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 style="margin-top:0">Trends seen during this game</h3>
     ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" "+v+"%").join(", ")}</p>`:""}
-    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}) : ${l.hints.offense.pass_pct}% pass / ${100-l.hints.offense.pass_pct}% run on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
+    ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}): ${l.hints.offense.pass_pct}% pass / ${100-l.hints.offense.pass_pct}% run on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, rec=!look&&l.pending&&(l.recent||[]).length>1?l.recent:null, shown=look||(rec?rec[0]:l.replay);
   const field=shown?r2dCard(look?"Pre-snap: the defense is set":rec?`Since your last call (${rec.length} plays)`:"Last play on the field",look?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
@@ -263,7 +264,7 @@ function decisionPanel(l){
       <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Harsh <span class="muted">· big bet: big rise or fall</span></button></p></div>`;
   }
   if(p.kind==="timeout"){
-    return `<div class="card"><h2 style="margin-top:0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)} : stop the clock now (you have ${l.timeouts[l.user]}).</p>
+    return `<div class="card"><h2 style="margin-top:0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)}: stop the clock now (you have ${l.timeouts[l.user]}).</p>
       <p class="row"><button class="btn primary" onclick="liveSend({action:'call',choice:true})">Call timeout</button>
       <button class="btn" onclick="liveSend({action:'call',choice:false})">No</button></p></div>`;
   }
@@ -292,11 +293,11 @@ async function vScouting(){
     <div class="grid2"><div><h3>Depending on situation</h3>${miniTable(["Situation","Actions","% passes"],o.by_situation.map(s=>[esc(s.situation),s.plays,s.pass_pct+"%"]))}</div>
     <div><h3>Personnel</h3>${miniTable(["Personnel","Usage","Yds/play","% passes"],o.personnel.map(p=>[esc(p.personnel),p.share+"%",p.yds_per_play,p.pass_pct+"%"]))}</div></div>
     <p><b>Run</b> : ${shareList(o.run_gaps)} — ${shareList(o.run_plays)}</p>
-    <p><b>Pass</b> (depth) : ${shareList(o.pass_depth)} — concepts: ${shareList(o.pass_concepts)}</p>
+    <p><b>Pass</b> (depth): ${shareList(o.pass_depth)} — concepts: ${shareList(o.pass_concepts)}</p>
     <p><b>Tags</b> : ${shareList(o.tags)}</p>
-    ${o.weak_blockers&&o.weak_blockers.length?`<p><b>Often beaten blockers</b> (passes under pressure) : ${o.weak_blockers.map(b=>esc(b.name)+" ×"+b.times).join(", ")}</p>`:""}
-    <p><b>Red zone</b> : ${o.red_zone.plays} actions, ${o.red_zone.pass_pct}% of passes · <b>4th down</b> (${o.fourth_down.situations}) : go ${o.fourth_down.go||0}% · FG ${o.fourth_down.fg||0}% · pass ${o.fourth_down.punt||0}%</p>
-    <p class="muted">Quarterback: ${esc(o.passer||"–")} · Runs: ${o.top_rushers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"} · Receptions : ${o.top_receivers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"}</p></div>`;
+    ${o.weak_blockers&&o.weak_blockers.length?`<p><b>Often beaten blockers</b> (passes under pressure): ${o.weak_blockers.map(b=>esc(b.name)+" ×"+b.times).join(", ")}</p>`:""}
+    <p><b>Red zone</b> : ${o.red_zone.plays} actions, ${o.red_zone.pass_pct}% of passes · <b>4th down</b> (${o.fourth_down.situations}): go ${o.fourth_down.go||0}% · FG ${o.fourth_down.fg||0}% · pass ${o.fourth_down.punt||0}%</p>
+    <p class="muted">Quarterback: ${esc(o.passer||"–")} · Runs: ${o.top_rushers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"} · Receptions: ${o.top_receivers.map(r=>esc(r.name)+" "+r.yards).join(", ")||"–"}</p></div>`;
   const defense=f?`<div class="card"><h2>Defense</h2>
     <p><b>${f.man_pct}% man</b> / ${f.zone_pct}% zone · blitz ${f.blitz_pct}% (${f.blitz_third_pct}% on 3rd · ${f.yds_per_play_allowed} yards/play allowed · ${f.ypc_allowed} yards/rush · pressure ${f.pressure_pct}% · sacks ${f.sack_pct}% · ${f.takeaways_per_game} receptions/game</p>
     <div class="grid2"><div><h3>Coverages</h3>${miniTable(["Cover","Usage","Yds/pass yards allowed"],f.coverages.map(c=>[esc(c.name),c.share+"%",c.yds_per_att_allowed]))}</div>
@@ -328,8 +329,8 @@ function scoutSituational(s,F){
     ${sel("personnel",[["","All staff"],...s.personnel_options.map(p=>[p,"Personnel "+p])])}</div>
     ${s.plays?`<p><b>${s.plays} actions</b> · <b>${s.pass_pct}% passes</b> / ${s.run_pct}% runs · ${s.yds_per_play} yds/action</p>
     <p><b>Run</b> : ${shareList(s.run_gaps)} · direction ${s.run_direction.map(x=>`${dir[x.name]||x.name} <b>${x.share}%</b>`).join(" · ")||"–"} — ${shareList(s.run_plays)}</p>
-    <p><b>Pass</b> (depth) : ${shareList(s.pass_depth)} — concepts: ${shareList(s.pass_concepts)}</p>`:`<p class="muted">No action in this situation.</p>`}
-    <p class="muted"><b>Defense</b> (${s.defense.plays} actions) : coverages ${shareList(s.defense.coverages)} · blitz ${s.defense.blitz_pct}%</p></div>`;
+    <p><b>Pass</b> (depth): ${shareList(s.pass_depth)} — concepts: ${shareList(s.pass_concepts)}</p>`:`<p class="muted">No action in this situation.</p>`}
+    <p class="muted"><b>Defense</b> (${s.defense.plays} actions): coverages ${shareList(s.defense.coverages)} · blitz ${s.defense.blitz_pct}%</p></div>`;
 }
 function closeModal(){$("#modal").style.display="none"}
 
