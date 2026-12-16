@@ -59,6 +59,7 @@ class T2:
     # --- course : duels de blocage
     RUN_SHED, RUN_SCALE = 0.045, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
+    ST_CONTACT = 1.7                         # retours : distance à laquelle un bloqueur prend son homme en terrain ouvert (1,35 en ligne)
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
     NEAR_SHED = 1.6                          # un défenseur bloqué se dégage plus facilement quand le porteur passe à côté de lui
     RUN_CTX_W = 1.0                          # poids des points de contexte (coachs, tags, plans) dans chaque duel
@@ -493,6 +494,11 @@ def _escort(w: World, o: Body, c: Body, skip=()):
         o.hold(0.6)
         return
     tgt = o.info.get("target") if w.st else None
+    if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.info.get("lane_block") and tgt.dist(c) < 30.0:
+        ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)              # kickoff dynamique : chaque bloqueur attaque l'homme de son couloir, sur sa route vers le porteur
+        lead = min(3.0, o.dist(tgt) / 3.0)
+        o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
+        return
     if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.dist(tgt) < 12.0 and tgt.dist(c) < 25.0:
         ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)              # retour : chaque bloqueur garde son homme et se place entre lui et le porteur
         o.steer(tgt.x + ux * 0.8, tgt.y + uy * 0.8, arrive=False)
@@ -543,7 +549,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
         cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1]
         beaten = o.info.get("beaten")
         for d in cands:
-            if d is None or d.state == "down" or d.dist(o) > 1.35 or d in skip:
+            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else 1.35) or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
                 continue
