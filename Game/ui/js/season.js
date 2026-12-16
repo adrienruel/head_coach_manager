@@ -74,7 +74,7 @@ function ownerCard(s){
     <div class="row"><span>Owner confidence: <b>${o.patience}/100</b> — ${esc(o.verdict)}</span></div>
     ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularity: <b>${Math.round(o.finance.popularity)}/100</b> · Season: Revenue ${money(o.finance.revenue)} · expenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">profit ${money(o.finance.profit)}</span> (the owner also judges benefit and popularity; staff budget follows revenue)</p>`:""}
     <div class="capbar" style="margin:6px 0 10px"><i style="width:${o.patience}%;background:${o.patience<35?"var(--bad)":o.patience<50?"var(--warn)":"var(--good)"}"></i></div>
-    ${o.fired?`<p class="bad"><b>You have been fired.</b> Teams are offering you a position:</p><div class="row">${o.job_offers.map(t=>`<button class="btn primary" onclick="newJob('${t}')">Join the ${esc(t)}</button>`).join("")}</div>`:""}
+    ${o.fired?(o.mode==="career"?`<p class="bad"><b>You have been fired.</b> Teams are offering you a position:</p><div class="row">${o.job_offers.map(t=>`<button class="btn primary" onclick="newJob('${t}')">Join the ${esc(t)}</button>`).join("")}</div>`:`<p class="bad"><b>You have been fired.</b> See your job offers below (you can also take none).</p>`):""}
     ${o.summary.seasons?`<p class="muted">Career: ${o.summary.seasons} season(s) · ${o.summary.titles} title(s) · ${o.summary.wins}-${o.summary.losses}${o.summary.best?` · best season: ${o.summary.best.wins} wins (${o.summary.best.year}, ${esc(o.summary.best.team)}, ${esc(o.summary.best.stage)})`:""}</p>
       <table class="scores">${h.slice().reverse().map(x=>`<tr><td>${x.year}</td><td>${esc(x.team)}</td><td class="num">${x.wins}-${x.losses}</td><td class="muted">objectif ${num(x.expected,1)}</td><td>${esc(x.stage)}</td><td class="muted">${x.patience_before}→${x.patience}</td></tr>`).join("")}</table>`:""}</div>`;
 }
@@ -152,7 +152,7 @@ async function vSeasonBody(){
   $("#main").innerHTML=`<div class="card"><h2>Season ${S.year} ended</h2>
     <p>Summary ${esc(me)} : <b>${myStand.Wins}-${myStand.Losses}${myStand.Ties?"-"+myStand.Ties:""}</b> · ${s.made_playoffs?"<b class='good'>playoff qualified</b>":"<span class='muted'>unqualified</span>"}</p>
     <p>Champion: <b>${esc(s.champion)}</b>${s.champion===me?" 🏆":""}</p>
-    <button class="btn primary" ${s.owner&&s.owner.fired?"disabled title='You are fired: choose a new team'":""} onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div>
+    <button class="btn primary" onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div>${await jobCard()}
    <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>
    <div class="card"><h2>Playoffs</h2>${rnd("Wild card",s.wildcard)}${rnd("Divisional",s.divisional)}${rnd("Conference Finals",s.conference)}${rnd("Super Bowl",[s.super_bowl])}</div></div>
    ${scenarioCard(s)}<div id="recs"></div>${ownerCard(s)}${awardsCard(s)}${leadersCard(s)}${seasonCommon(s,me)}`;
@@ -183,6 +183,30 @@ function simUntil(){const el=document.getElementById("simUntil");if(el&&el.value
 async function simRound(){startJob("/api/playoff_round",{})}
 async function simPlayoffs(){startJob("/api/season_playoffs",{})}
 async function simSeason(){if(!confirm("Simulate the rest of the season, including playoffs?"))return;startJob("/api/sim_season",{})}
-async function nextYear(){if(!confirm("Advance to the next offseason? (progression, retirements, scouting: 1 to 2 minutes)"))return;startJob("/api/next_year",{})}
+async function nextYear(){
+  let extra="";
+  try{const j=await api("/api/job_market");if(j.offers&&j.offers.length&&!j.unemployed)extra="\n\nYou have pending job offers: moving on without accepting one leaves you without a job (the AI runs your club) until next year's offers.";}catch(e){}
+  if(!confirm("Advance to the next offseason? (progression, retirements, scouting: 1 to 2 minutes)"+extra))return;startJob("/api/next_year",{})}
+/* ---------- marché de l'emploi : contrat, démission, offres (durée plus courte = salaire plus élevé), période sans poste (Game/job_market.py) ---------- */
+async function jobCard(){
+  let j;try{j=await api("/api/job_market")}catch(e){return ""}
+  if(!j.role&&!j.unemployed&&!j.offers.length)return "";
+  const c=j.contract;
+  const status=j.unemployed?`<p class="bad"><b>You have no job.</b> The AI runs the ${esc(j.team)}; you can simulate the season or follow the steps without taking part. New offers arrive at the end of every season.</p>`
+    :c?`<p>Contract: <b>${esc(c.role)}</b> with the ${esc(c.team)} · <b>${c.years_left}</b> year(s) left · ${money(c.salary)} per year${c.years_left<=0?` <span class="warn">— expired: choose an extension or another club</span>`:""}</p>`:"";
+  const rows=j.offers.map(o=>`<tr><td><b>${esc(o.label)}</b></td><td><select id="yrs_${o.id}">${o.options.map(x=>`<option value="${x.years}" ${x.years===3?"selected":""}>${x.years} yr · ${money(x.salary)}/yr</option>`).join("")}</select></td><td class="num"><button class="btn primary" onclick="jobAccept('${o.id}')">Accept</button></td></tr>`).join("");
+  return `<div class="card" style="border-color:var(--accent)"><h2>💼 Your job</h2>${status}
+    ${rows?`<p class="muted">A shorter contract pays more per year, a longer one is safer. You can take none.</p><table class="scores">${rows}</table>`:(j.unemployed?`<p class="muted">No offers right now.</p>`:"")}
+    ${j.can_quit?`<div class="row" style="margin-top:8px"><button class="btn danger" onclick="jobQuit()">Resign</button><span class="muted" style="font-size:12px">You leave your post; other clubs may contact you at the end of the season.</span></div>`:""}</div>`;
+}
+async function jobAccept(id){
+  const years=+document.getElementById("yrs_"+id).value;
+  if(!confirm(`Sign for ${years} year(s)?`))return;
+  try{await api("/api/job_accept",{id,years});toast("Contract signed");cache={};await refresh()}catch(e){toast(e.message,true)}
+}
+async function jobQuit(){
+  if(!confirm("Resign from your post? The AI takes over the club and you will have no job until you accept an offer."))return;
+  try{await api("/api/job_quit",{});toast("You resigned");cache={};await refresh()}catch(e){toast(e.message,true)}
+}
 
 refresh().catch(function(e){window.showFatal("Could not load the game: "+(e&&e.message?e.message:e)+". The server might be down or in error: check the terminal where it's running.")});

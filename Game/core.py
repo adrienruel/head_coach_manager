@@ -295,7 +295,7 @@ def overview(save):
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring["player"])]["Offer"].sum() \
         if save["phase"] == "resign" else pay.get(ti, 0)
     return {
-        "team": save["team"], "year": save["year"], "phase": save["phase"], "mode": save.get("mode") or "gm_coach", "user_gm": save.get("user_gm"), "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
+        "team": save["team"], "year": save["year"], "phase": save["phase"], "mode": save.get("mode") or "gm_coach", "unemployed": bool(save.get("unemployed")), "user_gm": save.get("user_gm"), "cap": cap, "cap_base": float(save["cap"]), "cap_carry": float(cap - save["cap"]),
         "payroll": float(pay.get(ti, 0)), "committed": float(committed),
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),
