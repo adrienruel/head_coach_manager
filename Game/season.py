@@ -554,6 +554,29 @@ def _rest_plan(save, year, week, last_week, sched, results):
     return rested
 
 
+def _dead_season_plan(save, year, week, sched, results):
+    """Équipes hors course : préférence « jeunes » pour leur composition et QB vétéran remplacé par le jeune (voir Game/dead_season.py)."""
+    from Game import dead_season
+    from FootballEngine import roster as R
+    info = teams_info()
+    dead = dead_season.dead_teams(results, sched, dict(zip(info["Team"], info["Conference"])), week)
+    mine = [save["team"]] if save.get("team") and modes.controls_coach(save) else []      # le joueur compose lui-même son équipe
+    dead = {t: k for t, k in dead.items() if t not in mine}
+    known = set(save.get("dead_teams") or [])
+    if set(dead) - known:                                       # nouvelles équipes mortes : leur préférence de composition passe aux jeunes
+        youth = R.team_youth()
+        youth.update({t: dead_season.DEAD_YOUTH for t in dead})
+        pd.DataFrame({"Team": list(youth), "youth": list(youth.values())}).to_csv(R.YOUTH_PATH, index=False)
+    save["dead_teams"] = sorted(known | set(dead))
+    dead = {t: dead.get(t, "dead") for t in save["dead_teams"]}   # définitif pour la saison
+    if not dead:
+        return set()
+    players = _roster_players(save)
+    status = load_status()
+    injured = set(status[status["injured_weeks"] > 0]["player_id"]) if len(status) else set()
+    return dead_season.plan(year, week, dead, players, injured)
+
+
 def sim_weeks(save, weeks, progress):
     """Simule `weeks` semaines (ou 'regular' = jusqu'à la fin de la saison régulière). Calcule classement et seeding à la fin."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -578,6 +601,7 @@ def sim_weeks(save, weeks, progress):
             progress(f"Week {week}/{last_week}...")
             games = sched[sched["Week"] == week]
             rested = _rest_plan(save, year, week, last_week, sched, results)
+            rested |= _dead_season_plan(save, year, week, sched, results)
             _write_game_roster(rested)                # les joueurs blessés ou ménagés ne jouent pas cette semaine
             out = {}
             futures = {pool.submit(ps._simulate_single_game, r["Home"], r["Away"], year, r["GameId"]): idx

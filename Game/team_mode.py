@@ -104,3 +104,4 @@ def write_lineup_preferences(save):
     if save.get("depth_youth") is not None:
         rows.append({"Team": save["team"], "youth": float(save["depth_youth"])})
     pd.DataFrame(rows, columns=["Team", "youth"]).to_csv(R.YOUTH_PATH, index=False)
+    save["dead_teams"] = []                                   # nouvelle saison : plus aucune équipe « hors course » (Game/dead_season.py)
