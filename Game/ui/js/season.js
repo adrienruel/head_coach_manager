@@ -21,6 +21,7 @@ async function showCareer(pid){
     $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame${d.hall_of_fame_year?" "+d.hall_of_fame_year:""}</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
       <p class="muted">${esc(d.position)} · ${d.seasons} season(s) · career record ${d.score}${d.retired?" · retired":""}</p>
       ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
+      ${(d.all_pro_years&&d.all_pro_years.length)||(d.pro_bowl_years&&d.pro_bowl_years.length)?`<p>${(d.all_pro_years||[]).length?`<span class="chip good" title="${d.all_pro_years.join(", ")}">${d.all_pro_years.length}x All-Pro</span> `:""}${(d.pro_bowl_years||[]).length?`<span class="chip" title="${d.pro_bowl_years.join(", ")}">${d.pro_bowl_years.length}x Pro Bowl</span>`:""}</p>`:""}
       <div style="overflow-x:auto"><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
       ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
       <tr style="font-weight:700"><td colspan="2">Career</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
@@ -55,9 +56,19 @@ async function loadRecords(){
     const classes=(H.classes||[]).map(c=>`<h3 style="margin:10px 0 4px">Class of ${c.year}</h3><table class="scores">${c.members.map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a> ${x.first_ballot?`<span class="chip good" title="Elected on the first ballot">1st ballot</span>`:""}</td><td>${posTag(x.position)}</td><td class="muted">${esc(x.summary||"")}</td><td class="num" title="Hall of Fame score">${Math.round(x.score)}</td></tr>`).join("")}</table>`).join("");
     const cands=(H.candidates||[]).map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a></td><td>${posTag(x.position)}</td><td class="muted">${esc(x.summary||"")}</td><td class="num ${x.eligible?"good":"muted"}" title="Elected if the score reaches ${H.threshold}">${Math.round(x.score)}</td><td class="num muted">${x.ballots?x.ballots+" ballot(s)":"new"}</td></tr>`).join("");
     el.innerHTML=`<div class="card"><h2>League records (${r.years[0]}–${r.years[r.years.length-1]})</h2><table class="scores">${recs}</table>
+      <div id="allpro"></div>
       <h2 style="margin-top:12px">Hall of Fame <span class="muted" style="font-size:12px;font-weight:400">${H.total} member(s) ${pos?"· "+pos:""}</span></h2>
       ${classes||`<p class="muted">No members yet: players become eligible 5 seasons after their last game and are voted in each year (score ${H.threshold}+ : All-Pro seasons, awards, rings, career length and production for their position).</p>`}
-      ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`}catch(e){}
+      ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`loadAllPro();}catch(e){}
+}
+async function loadAllPro(year){
+  const el=$("#allpro");if(!el)return;
+  try{const d=await api("/api/all_pro"+(year?"?year="+year:""));
+    if(!d.years.length){el.innerHTML="";return}
+    const block=(rows)=>rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${g.players.map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ")}</td></tr>`).join("");
+    el.innerHTML=`<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
+      <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores">${block(d.all_pro)}</table>
+      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted" style="font-size:12px;font-weight:400">(best players at each position by end-of-season rating)</span></h3><table class="scores">${block(d.pro_bowl)}</table>`}catch(e){}
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";

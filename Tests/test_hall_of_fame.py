@@ -113,6 +113,23 @@ class HOF(unittest.TestCase):
         self.assertEqual(H.induction_year("S"), 2040)
         self.assertIsNone(H.induction_year("P0"))
 
+    def test_all_pro_and_pro_bowl_teams(self):
+        qbs = [["Q1", 2030, "A", "QB", 90.0, 1, True], ["Q2", 2030, "B", "QB", 85.0, 2, True], ["Q3", 2030, "C", "QB", 80.0, 3, True], ["Q4", 2030, "D", "QB", 75.0, 4, True]]
+        wrs = [[f"W{i}", 2030, "T", "WR", 90.0 - i, i, True] for i in range(1, 6)]
+        self.history(qbs + wrs + [["Q1", 2031, "A", "QB", 91.0, 1, True]])
+        pd.DataFrame({"player_id": ["Q1", "Q2", "Q3", "Q4"] + [f"W{i}" for i in range(1, 6)], "name": [f"n{i}" for i in range(9)]}).to_csv("Players/all_players_ratings.csv", index=False)
+        t = H.teams_of_year(2030)
+        ap = {g["position"]: [p["player_id"] for p in g["players"]] for g in t["all_pro"]}
+        pb = {g["position"]: [p["player_id"] for p in g["players"]] for g in t["pro_bowl"]}
+        self.assertEqual(ap["QB"], ["Q1"])
+        self.assertEqual(ap["WR"], ["W1", "W2"])
+        self.assertEqual(pb["QB"], ["Q1", "Q2", "Q3"])                              # 1 place All-Pro x 3,5 -> 3 au Pro Bowl
+        self.assertEqual(len(pb["WR"]), 5)                                          # 2 places All-Pro x 3,5 = 7 : tous les receveurs
+        self.assertEqual(H.honor_years("Q1"), ([2030, 2031], []))
+        self.assertEqual(H.honor_years("Q2"), ([], [2030]))
+        self.assertEqual(H.season_teams(2030)["years"], [2030, 2031])
+        self.assertEqual(H.season_teams()["year"], 2031)
+
     def test_view_lists_classes_and_position_counts(self):
         cand = pd.DataFrame([{"player_id": "S", "name": "Superstar", "position": "WR", "seasons": 15, "total": 120.0, "allpro": 9, "probowl": 2, "rings": 3,
                               "titles": {}, "ballots": 0}])

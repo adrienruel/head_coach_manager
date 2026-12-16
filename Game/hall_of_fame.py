@@ -218,3 +218,74 @@ def induction_year(player_id):
     mem = members()
     row = mem[mem["player_id"].astype(str) == str(player_id)]
     return int(row.iloc[0]["year"]) if len(row) else None
+
+
+# --- All-Pro et Pro Bowl : tirés du rang au poste de chaque titulaire en fin de saison
+POSITION_ORDER = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
+
+
+def _names(ids):
+    """{player_id: nom} : archive de carrière, puis notes actuelles, puis retraités."""
+    ids = set(map(str, ids))
+    out = {}
+    try:
+        from Game import career_stats
+        t = career_stats.season_table()
+        t = t[t["player_id"].isin(ids)].drop_duplicates("player_id", keep="last")
+        out.update(dict(zip(t["player_id"], t["name"])))
+    except (OSError, KeyError, ValueError):
+        pass
+    for path in ("Players/all_players_ratings.csv", "Players/retired_players.csv"):
+        missing = ids - set(out)
+        if not missing or not os.path.exists(path):
+            continue
+        df = pd.read_csv(path, usecols=["player_id", "name"], dtype={"player_id": str})
+        out.update(dict(zip(df[df["player_id"].isin(missing)]["player_id"], df[df["player_id"].isin(missing)]["name"])))
+    return out
+
+
+def teams_of_year(year):
+    """Équipe All-Pro (1re équipe) et Pro Bowl de la saison `year` : {position: [joueurs]} dans l'ordre des postes ; None sans historique pour cette saison."""
+    g = _history()
+    g = g[g["year"] == int(year)]
+    if g.empty:
+        return None
+    names = _names(g["player_id"])
+    out = {"year": int(year), "all_pro": [], "pro_bowl": []}
+    for pos in POSITION_ORDER:
+        slots = ALLPRO_SLOTS[pos]
+        d = g[g["position"] == pos].sort_values("rank")
+        row = lambda r, tag: {"player_id": r.player_id, "name": names.get(r.player_id, r.player_id), "team": r.team, "grade": float(r.grade), "rank": int(r.rank)}      # noqa: E731
+        first = d[d["rank"] <= slots]
+        bowl = d[d["rank"] <= int(slots * (1 + PROBOWL_FACTOR))]
+        if len(first):
+            out["all_pro"].append({"position": pos, "players": [row(r, "ap") for r in first.itertuples()]})
+        if len(bowl):
+            out["pro_bowl"].append({"position": pos, "players": [row(r, "pb") for r in bowl.itertuples()]})
+    return out
+
+
+def honor_years(player_id):
+    """Saisons All-Pro et Pro Bowl d'un joueur : ({années All-Pro}, {années Pro Bowl hors All-Pro})."""
+    g = _history()
+    g = g[g["player_id"].astype(str) == str(player_id)]
+    if g.empty:
+        return [], []
+    slots = g["position"].map(ALLPRO_SLOTS).fillna(1)
+    allpro = g[g["rank"] <= slots]
+    bowl = g[(g["rank"] > slots) & (g["rank"] <= (slots * (1 + PROBOWL_FACTOR)).astype(int))]
+    return sorted(int(y) for y in allpro["year"]), sorted(int(y) for y in bowl["year"])
+
+
+def honor_years_list():
+    g = _history()
+    return sorted(int(y) for y in g["year"].unique()) if len(g) else []
+
+
+def season_teams(year=None):
+    """Pour l'interface : saisons disponibles et équipes All-Pro / Pro Bowl de `year` (la plus récente par défaut)."""
+    years = honor_years_list()
+    if not years:
+        return {"years": [], "year": None, "all_pro": [], "pro_bowl": []}
+    year = int(year) if year and int(year) in years else years[-1]
+    return {"years": years, **teams_of_year(year)}

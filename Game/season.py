@@ -1052,6 +1052,7 @@ def player_career_sheet(save, player_id):
     from Game import hall_of_fame
     inducted = hall_of_fame.induction_year(player_id)
     return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted is not None, "hall_of_fame_year": inducted,
+            "all_pro_years": hall_of_fame.honor_years(player_id)[0], "pro_bowl_years": hall_of_fame.honor_years(player_id)[1],
             "curves": career_stats.player_curves(table, player_id)}
 
 
