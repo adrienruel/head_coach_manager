@@ -850,8 +850,11 @@ def _project(r: Body, T: float, t_now: float) -> Tuple[float, float]:
     return g.x, g.y
 
 
+ARM_SPEED, ARM_SPEED_REF = 0.15, 84.0      # vitesse du ballon (yards/s) par point de bras autour d'un bras moyen de titulaire (0,11 : le bras pesait trois fois moins que la précision)
+
+
 def _ball_speed(qb, depth: str) -> float:
-    v = 17.0 + 0.11 * (qb["arm_talent"] - 70.0)
+    v = 17.0 + 0.11 * (ARM_SPEED_REF - 70.0) + ARM_SPEED * (qb["arm_talent"] - ARM_SPEED_REF)      # même vitesse qu'avant pour un bras moyen de titulaire
     return v * (1.05 if depth == "deep" else 1.0)
 
 
@@ -1067,7 +1070,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "WR" and b is not screen_b and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
                 b.state, b.info["screen_from"] = "screen", 0.4
     vb = _ball_speed(qbp, depth)
-    acc_mix = qbp.mix(accuracy=.5, arm_talent=.4, awareness=.1) if depth == "deep" else qbp.mix(accuracy=.75, awareness=.1, arm_talent=.15)
+    acc_mix = R.throw_skill(qbp, depth)
     pressured = False
     reads: List[Dict] = []
     i_read, next_read = 0, None

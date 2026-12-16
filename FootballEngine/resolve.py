@@ -380,6 +380,16 @@ class PassResult:
     end_y: Optional[float] = None
 
 
+ARM_MIX = {"short": (0.75, 0.15, 0.10), "intermediate": (0.68, 0.22, 0.10), "deep": (0.50, 0.40, 0.10)}     # (précision, bras, lecture) du lancer par profondeur
+ARM_REF, ARM_AIR, ARM_INT = 84.0, 0.004, 0.0007    # bras : yards en l'air en plus par point au-dessus de ARM_REF (passes moyennes et profondes) ; interception de plus par point en dessous (profondes)
+
+
+def throw_skill(qb: Player, depth: str) -> float:
+    """Qualité du lancer : la précision d'abord, le bras compte de plus en plus avec la profondeur (le ballon arrive avant la fermeture de la fenêtre)."""
+    a, b, c = ARM_MIX[depth]
+    return qb.mix(accuracy=a, arm_talent=b, awareness=c)
+
+
 def _receiver_skill(p: Player, depth: str) -> float:
     if depth == "short":
         return p.mix(route__running=.35, catching=.25, agility=.2, speed=.2)
@@ -553,7 +563,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         flags.append("qb_misread")
     noise_sd = 3.0 if read_ok else 9.0
     max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
-    acc = qb.mix(accuracy=.5, arm_talent=.4, awareness=.1) if depth == "deep" else qb.mix(accuracy=.75, awareness=.1, arm_talent=.15)
+    acc = throw_skill(qb, depth)
     threshold = 2.0 - 0.08 * (qb["accuracy"] - 80)
     pa_bonus = 0.0
     if concept.play_action:                                   # la menace de la course fait mordre les linebackers
@@ -614,6 +624,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]
     mu *= concept.air_scale
+    if depth != "short":                                       # un bras fort met le ballon plus loin dans la fenêtre
+        mu *= 1.0 + ARM_AIR * (qb["arm_talent"] - ARM_REF)
     if rng.random() < p_comp:
         short_screen = concept.air_scale < 1.0
         air = int(clip(rng.gauss(mu, sd * min(1.0, concept.air_scale + 0.4)), -3 if short_screen else lo, 6 if short_screen else hi))
@@ -627,7 +639,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         total = int(round(air + yac))
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
     if rng.random() < clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * chosen_o + (Tuning.INT_PRESSURE if pressured else 0.0))
-                           + 0.0015 * (80 - aware) - 0.0006 * (acc - 85), 0.004, 0.30):
+                           + 0.0015 * (80 - aware) - 0.0006 * (acc - 85)
+                           + (ARM_INT * max(0.0, ARM_REF - qb["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
         back = int(clip(rng.gauss(7, 9), 0, 45))
         return PassResult("interception", 0, qb, chosen, taker, flags, reads, matchups, return_yards=back)
