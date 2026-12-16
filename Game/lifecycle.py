@@ -433,6 +433,8 @@ def next_year(progress):
                                    teams_info()["Team"].tolist(), save.get("team"))
     from Game import gm as gm_mod
     gm_mod.progress_user_gm(save)                                    # votre GM prend de l'expérience
+    from Game import assistant_gm
+    assistant_gm.advance_year(save)                                  # contrat de votre GM adjoint
     save.update(year=year, cap=salary_cap(year), phase="setup", draft=None, resign_log=[], log=[], staff_severance=0.0)
     write_save(save)
     _offseason_prelude(year, progress, save.get("team"), defer_hiring=True)

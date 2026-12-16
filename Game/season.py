@@ -845,6 +845,8 @@ def evaluate_owner(save):
     if os.path.exists("Coaches/team_coaches.csv"):
         tcs = pd.read_csv("Coaches/team_coaches.csv")
         staff_pay = float(tcs[tcs["Team"] == team]["salary"].sum()) if "salary" in tcs.columns else 0.0
+    from Game import assistant_gm
+    staff_pay += assistant_gm.payroll(save)                       # GM adjoint
     money = career.season_finances(cap, fin["popularity"], stage, payroll, staff_pay)
     fin.update({k: round(v) for k, v in money.items()})
     from Game import modes, scenarios

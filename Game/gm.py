@@ -59,13 +59,19 @@ def user_negotiation_factor(save):
     """Multiplicateur de salaire que vous obtenez (0,92 à 1,08 selon votre négociation) ; 1,0 si un GM IA tient ce rôle."""
     from Game import modes
     g = save.get("user_gm")
-    return G.price_factor(g["negotiation"]) if g and modes.controls_gm(save) else 1.0
+    if not (g and modes.controls_gm(save)):
+        return 1.0
+    from Game import assistant_gm
+    return G.price_factor(assistant_gm.effective(save, "negotiation"))          # avec l'aide de votre GM adjoint
 
 
 def user_trading_skill(save):
     from Game import modes
     g = save.get("user_gm")
-    return float(g["trading"]) if g and modes.controls_gm(save) else 50.0
+    if not (g and modes.controls_gm(save)):
+        return 50.0
+    from Game import assistant_gm
+    return float(assistant_gm.effective(save, "trading"))
 
 
 def progress_user_gm(save, rng=None):

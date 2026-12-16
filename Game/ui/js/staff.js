@@ -58,11 +58,30 @@ async function vStaff(){
     `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Open position</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';SUBS.staff='hire';vStaff()">${d.market?"Search":"Hire"}</button>`:""}</td></tr>`}).join("");
   const team=`<div class="card"><h2>Staff — ${esc(d.team)}</h2><p class="muted">Staff payroll: <b>${money(d.payroll)}</b> / budget ${money(d.budget)}</p>
     <p class="muted">${d.open?"Fire a starter to free up his spot, then hire a free agent coach. The grade takes into account the coach's preferred position and role (head coach: everything except play calling and development; coordinator: play calling and gameplanning; position coach: development and teaching). A coach on your staff can hold a second role with a penalty.":esc(d.reason)}</p>
-    <table class="scores">${rows}</table></div>`;
+    <table class="scores">${rows}</table></div>${await assistantCard()}`;
   const hire=mk||(ST.role&&d.open);
   $("#main").innerHTML=hire?subNav("staff",[["team","👥 Your staff"],["hire","🔍 Scouting"]])+`<div class="sub" data-sub="team">${team}</div><div class="sub" data-sub="hire">${mk}<div id="cands"></div></div>`:team;
   if(hire)setSub("staff",SUBS.staff||(ST.role||mk?"hire":"team"));
   if(ST.role&&d.open)loadCandidates();
+}
+/* GM adjoint : complète votre fiche de GM (négociation, échanges) ; recruté parmi les GM libres (Game/assistant_gm.py) */
+async function assistantCard(){
+  let a;try{a=await api("/api/assistant_gm")}catch(e){return ""}
+  if(!a.assistant&&!a.can_hire)return "";
+  const eff=a.effective?`<span class="muted" style="font-size:12px">Your effective skills: negotiation <b>${Math.round(a.effective.negotiation)}</b> · trading <b>${Math.round(a.effective.trading)}</b></span>`:"";
+  const body=a.assistant?`<p><b>${esc(a.assistant.name)}</b> <span class="muted">${a.assistant.age} yrs · negotiation ${a.assistant.negotiation} · trading ${a.assistant.trading} · ${money(a.assistant.salary)}/yr · ${a.assistant.years_left} year(s) left</span>
+      ${a.can_hire?`<button class="btn danger" onclick="assistantRelease()">Release</button>`:""}</p>`
+    :`<table class="scores">${a.pool.map(g=>`<tr><td><b>${esc(g.name)}</b> <span class="muted">${g.age} yrs</span></td><td class="num">neg ${g.negotiation}</td><td class="num">trade ${g.trading}</td><td class="num">${money(g.salary)}/yr</td>
+      <td class="num"><select id="ag_${g.gm_id}">${[1,2,3,4].map(y=>`<option value="${y}" ${y===2?"selected":""}>${y} yr</option>`).join("")}</select> <button class="btn primary" onclick="assistantHire('${g.gm_id}')">Hire</button></td></tr>`).join("")||`<tr><td class="muted">No free GM.</td></tr>`}</table>`;
+  return `<div class="card"><h2>🧑‍💼 Assistant GM</h2><p class="muted">He covers your weak spots: where he beats your sheet, your negotiation and trading move 40% of the way toward his.</p>${eff}${body}</div>`;
+}
+async function assistantHire(id){
+  const years=+document.getElementById("ag_"+id).value;
+  try{await api("/api/assistant_hire",{gm_id:id,years});toast("Assistant GM hired");cache={};vStaff()}catch(e){toast(e.message,true)}
+}
+async function assistantRelease(){
+  if(!confirm("Release your assistant GM? (indemnity: half of the remaining contract years)"))return;
+  try{await api("/api/assistant_release",{});toast("Assistant GM released");cache={};vStaff()}catch(e){toast(e.message,true)}
 }
 async function loadCandidates(){
   const market=S.phase==="coach_hiring";
