@@ -138,6 +138,8 @@ def ensure_gms():
 def ensure_long_snappers():
     """Données d'avant le poste de long snapper (parties sauvegardées, presets anciens) : ajoute les LS, leur colonne, et le plaquage des RB / WR / TE. True si modifié."""
     from Players import add_long_snappers, st_attributes
+    if not os.path.exists(os.path.join("Players", "all_players_ratings.csv")):      # rien à migrer (données incomplètes, projet de test)
+        return False
     added = add_long_snappers.migrate(".")
     touched = st_attributes.migrate(".")
     return bool(added or touched)
