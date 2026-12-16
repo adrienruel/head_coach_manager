@@ -601,6 +601,8 @@ def sim_weeks(save, weeks, progress):
         ps.compute_standings(year)
         ps.compute_playoffs_seeding(year)
         save["regular_done"] = True
+        from Game import career_points
+        career_points.award(save, "regular")          # votre salaire se convertit en points de progression (palier : fin de saison régulière)
         write_save(save)
 
 
@@ -689,6 +691,8 @@ def sim_playoffs(save, progress, one_round=False):
     if ps.next_playoff_round(year) is None:
         compute_awards(save)
         evaluate_owner(save)
+        from Game import career_points
+        career_points.award(save, "playoffs")         # palier : fin des playoffs
         save["phase"] = "season_done"
         write_save(save)
 
