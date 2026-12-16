@@ -552,8 +552,10 @@ class DefenseAI:
 def fourth_down_choice(s: State, hc: Coach, fg_probability: float, fg_distance: int) -> str:
     """« go », « fg » ou « punt » selon la situation et l'agressivité du head coach."""
     agg = hc.aggressiveness
-    left = s.clock + (900 * (4 - s.quarter) if s.quarter == 4 else 0)
+    left = s.clock                                                       # temps restant dans le match (seul le 4e quart compte ici)
     desperate = s.quarter == 4 and s.diff < 0 and (left < 240 or (s.diff <= -9 and left < 420))
+    if s.quarter >= 5 and s.diff < 0:                                     # prolongation, menée : dégager revient à perdre
+        return "fg" if s.diff >= -3 and fg_probability >= 0.45 else "go"
     if desperate and s.diff <= -4:
         return "go" if s.distance <= 12 or fg_probability < 0.3 else "fg"
     if s.quarter == 4 and s.diff == -3 and left < 120 and fg_probability > 0.3:
@@ -567,6 +569,8 @@ def fourth_down_choice(s: State, hc: Coach, fg_probability: float, fg_distance: 
         return "go"
     if fg_distance <= 56 and fg_probability >= 0.5:
         return "fg"
+    if s.quarter == 4 and -3 <= s.diff < 0 and (left < 120 or (left < 240 and (s.distance <= 5 or s.yard_line >= 50))):
+        return "go"                                                       # menée d'un field goal en fin de match, hors de portée : on ne rend pas le ballon
     return "go" if (to_goal <= 3 and fg_probability < 0.5) else "punt"
 
 
