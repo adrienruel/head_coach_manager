@@ -231,6 +231,8 @@ class LiveMatch:
         rows = {t: {k: {} for k in ("passing", "rushing", "receiving", "defense", "kicking")} for t in teams}
 
         def row(team, cat, p, **init):
+            if p is None:                                        # joueur absent (ex. aucun kicker sur la feuille de match) : ligne ignorée
+                return {k: 0 for k in init}
             d = rows[team][cat].setdefault(p["id"], {"name": p["name"], "pos": p["position"], **{k: 0 for k in init}})
             return d
         for e in events:
