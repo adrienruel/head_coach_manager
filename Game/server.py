@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
-from Game import assistant_gm, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -108,6 +108,7 @@ GET = {
     "/api/career_points": lambda s, q: career_points.view(s),
     "/api/job_market": lambda s, q: job_market.view(s),
     "/api/assistant_gm": lambda s, q: assistant_gm.view(s),
+    "/api/delegation": lambda s, q: delegation.view(s),
     "/api/staff": lambda s, q: engine.staff.staff_view(s),
     "/api/staff_candidates": lambda s, q: engine.staff.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
     "/api/league_block": lambda s, q: engine.league_block(s),
@@ -257,6 +258,7 @@ POST = {
     "/api/job_quit": lambda s, b: job_market.quit_job(s),
     "/api/assistant_hire": lambda s, b: assistant_gm.hire(s, b["gm_id"], b.get("years", 2)),
     "/api/assistant_release": lambda s, b: assistant_gm.release(s),
+    "/api/delegation_set": lambda s, b: delegation.set_delegation(s, b["key"], b.get("delegated", True)),
     "/api/job_accept": lambda s, b: job_market.accept(s, b["id"], b["years"]),
     "/api/career_points_spend": lambda s, b: career_points.spend(s, b["sheet"], b["attribute"], b.get("steps", 1)),
     "/api/staff_hire": lambda s, b: engine.staff.hire_coach(s, b["role"], b["coach_id"], b["years"]),

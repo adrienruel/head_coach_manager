@@ -200,10 +200,12 @@ LIVE_DECISIONS = {"offense": {"offense_live", "coach_all"}, "presnap": {"offense
 
 def delegated_decisions(save):
     """Décisions du match en direct laissées à l'IA : toutes celles dont vous n'avez pas le pouvoir (mode Carrière) ; rien dans les autres modes."""
+    from Game import delegation
+    extra = delegation.delegated_live(save)                  # délégation du joueur (tous les modes)
     if not is_career(save):
-        return set()
+        return extra
     owned = powers_of(save)
-    return {kind for kind, needed in LIVE_DECISIONS.items() if not owned & needed}
+    return {kind for kind, needed in LIVE_DECISIONS.items() if not owned & needed} | extra
 
 
 def can_play_live(save):
