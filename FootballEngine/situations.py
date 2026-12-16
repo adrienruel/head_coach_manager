@@ -25,6 +25,10 @@ MASTERY_SLOPE = 1.0           # points par tranche de 10 points de maîtrise moy
 COACH_SLOPE = 0.5             # points par tranche de 10 points du coordinateur au-dessus de 70
 MAX_POINTS = 4.0
 WEIGHT = {"short_yardage": 1.0, "third_down": 1.0, "red_zone": 1.0, "two_minute": 0.8}
+# priorité de la semaine : la situation travaillée en premier (les autres un peu moins) ; effet sur ce match, et sur l'apprentissage des joueurs
+FOCUS_BONUS, FOCUS_COST = 1.5, 0.5
+# réussite d'une action (1er essai ou touchdown) dans chaque situation, moyenne de la ligue (moteur abstrait) : référence du conseil du staff
+LEAGUE_SUCCESS = {"short_yardage": 0.65, "third_down": 0.37, "red_zone": 0.335, "two_minute": 0.32}
 
 
 def classify(down: int, distance: int, yard_line: int, quarter: int, clock: int) -> Optional[str]:
@@ -61,5 +65,21 @@ def points(team, side: str, situation: Optional[str], players: Iterable, coordin
         return 0.0
     raw = (READY_SLOPE * (team_readiness(team, side) - READY_REF) / 10.0
            + MASTERY_SLOPE * (mastery_on_field(players, situation) - MASTERY_REF) / 10.0
-           + COACH_SLOPE * (coordinator - 70.0) / 10.0)
+           + COACH_SLOPE * (coordinator - 70.0) / 10.0
+           + focus_points(team, situation))
     return max(-MAX_POINTS, min(MAX_POINTS, WEIGHT.get(situation, 1.0) * raw))
+
+
+def focus_points(team, situation: str) -> float:
+    """Priorité de la semaine (TeamSheet.sit_focus) : bonus dans la situation travaillée, léger manque dans les autres ; rien sans priorité."""
+    focus = getattr(team, "sit_focus", None)
+    if not focus:
+        return 0.0
+    return FOCUS_BONUS if focus == situation else -FOCUS_COST
+
+
+def learning_weight(focus: Optional[str], situation: str) -> float:
+    """Part du temps de situation donnée à chaque situation à l'entraînement : x2 pour la priorité, x2/3 pour les trois autres (même total)."""
+    if not focus or focus not in SITUATIONS:
+        return 1.0
+    return 2.0 if focus == situation else 2.0 / 3.0

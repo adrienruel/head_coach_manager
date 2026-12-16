@@ -97,6 +97,7 @@ class TeamSheet:
     chem_pts: float = 0.0                            # points d'attributs de la cohésion d'équipe (Game/chemistry.py)
     lead: float = 50.0                               # leadership des capitaines : amortit le momentum adverse
     sit_ready: Dict[str, float] = field(default_factory=dict)      # préparation au football de situation par côté {offense, defense} (Game/training.py)
+    sit_focus: Optional[str] = None                  # situation travaillée en priorité cette semaine (FootballEngine/situations.py)
 
     def at(self, position: str, n: int) -> List[Player]:
         return self.players.get(position, [])[:n]
@@ -118,7 +119,7 @@ class TeamSheet:
                 q = p.copy()
                 q.boost = boost - knowledge.wear_penalty(p.wear) - p.body_pen + p.morale_pts
                 players[pos].append(q)
-        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead, dict(self.sit_ready))
+        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead, dict(self.sit_ready), self.sit_focus)
 
     def rating(self) -> float:
         """Note moyenne des titulaires (indicateur pour les tests d'équilibrage)."""
@@ -343,6 +344,14 @@ class _LazyTeams(dict):
 _LEAGUE = {"key": None, "teams": {}}
 ST_READY_PATH = "Teams/st_readiness.csv"         # écrit par Game/training.py (préparation des équipes spéciales)
 SIT_READY_PATH = "Teams/situational_readiness.csv"     # écrit par Game/training.py (préparation au football de situation, par côté)
+SIT_FOCUS_PATH = "Teams/situational_focus.csv"         # écrit par Game/training.py (situation travaillée en priorité cette semaine, par équipe)
+
+
+def load_sit_focus(path: str = SIT_FOCUS_PATH) -> Dict[str, str]:
+    if not os.path.exists(path):
+        return {}
+    df = pd.read_csv(path).dropna()
+    return dict(zip(df["Team"], df["situation"]))
 
 
 def load_sit_readiness(path: str = SIT_READY_PATH) -> Dict[str, Dict[str, float]]:
@@ -360,7 +369,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(SIT_READY_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(SIT_READY_PATH), mtime(SIT_FOCUS_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"))
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -375,6 +384,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         youth = team_youth()
         st_ready = dict(zip(*(lambda st: (st["Team"], st["readiness"]))(pd.read_csv(ST_READY_PATH)))) if os.path.exists(ST_READY_PATH) else {}
         sit_ready = load_sit_readiness()
+        sit_focus = load_sit_focus()
         chem_all = knowledge.load_team_chemistry()
         groups = dict(tuple(frame.groupby(team_col)))
 
@@ -384,6 +394,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
                 sheet.st_ready = float(st_ready[t])
             if t in sit_ready:
                 sheet.sit_ready = dict(sit_ready[t])
+            sheet.sit_focus = sit_focus.get(t)
             if t in chem_all:
                 chem, lead = chem_all[t]
                 sheet.chem_pts = max(-1.0, min(1.0, (chem - knowledge.CHEM_NEUTRAL) * knowledge.CHEM_SLOPE))

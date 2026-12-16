@@ -180,10 +180,19 @@ function sitBlock(sf){
     players also learn them by playing them. A better prepared side gains the edge when the situation comes.</p>
     <p class="row">${Object.entries(sf.options).map(([k,v])=>`<button class="btn ${sf.share===v?"primary":""}" onclick="setSit(${v})">${lab[k]}</button>`).join("")}</p>
     ${side("offense","Offense")}${side("defense","Defense")}
+    <p class="muted" style="font-size:12px;margin:6px 0 2px">This week's priority (twice the practice time for it, a little less for the others; an edge in that situation this week):</p>
+    <p class="row"><button class="btn ${!sf.focus?"primary":""}" onclick="setSitFocus('')">All equally</button>${sits.map(s=>`<button class="btn ${sf.focus===s?"primary":""}" onclick="setSitFocus('${s}')">${esc(sf.labels[s])}</button>`).join("")}</p>
     ${m.offense?`<p class="muted" style="font-size:12px;margin:2px 0">Starters' mastery — offense: ${row("offense")}</p>`:""}
     ${m.defense?`<p class="muted" style="font-size:12px;margin:2px 0">Starters' mastery — defense: ${row("defense")}</p>`:""}
-    <p class="muted" style="font-size:12px">An AI team trains at 10% (preparation ~${Math.round(sf.reference)}).</p>`;
+    <p class="muted" style="font-size:12px">An AI team trains at 10% (preparation ~${Math.round(sf.reference)}).</p>${sitAdvice(sf.advice,sf.labels)}`;
 }
+function sitAdvice(a,labels){
+  if(!a)return "";
+  const is=a.issues||[];
+  return `<p style="font-size:12px;margin:6px 0 2px"><b>Staff advice</b>${a.level?` — suggested practice: <b>${esc(a.level)}</b>`:""}${a.focus?`, priority: <b>${esc(labels[a.focus])}</b>`:""}. ${esc(a.why)}</p>
+    ${is.length?`<p class="muted" style="font-size:12px;margin:2px 0">${is.map(x=>`${esc(x.label)} (${x.side}): ${Math.round(x.rate*100)} % vs ${Math.round(x.league*100)} % on ${x.plays} plays`).join(" · ")}</p>`:""}`;
+}
+async function setSitFocus(v){try{await api("/api/sit_focus",{situation:v});toast(v?"Priority set for this week":"All situations equally");vSeason()}catch(e){toast(e.message,true)}}
 async function setSit(v){try{await api("/api/sit_practice",{share:v});toast(`Situational football: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
 async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Special Teams: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
 async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}

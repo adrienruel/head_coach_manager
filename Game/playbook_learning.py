@@ -641,13 +641,13 @@ def _train_situations(save, book):
         if not team or pid not in book.players.index:
             continue
         if team not in share:
-            share[team] = (training.sit_share(save, team) / training.DEFAULT_SIT, _teaching(team), _teaching_def(team))
-        f, t_off, t_def = share[team]
+            share[team] = (training.sit_share(save, team) / training.DEFAULT_SIT, _teaching(team), _teaching_def(team), training.sit_focus(save, team))
+        f, t_off, t_def, focus = share[team]
         if f <= 0:
             continue
         teach = t_off if pid in book._offense else t_def
-        for s in SIT.SITUATIONS:
-            book.learn(pid, SIT.key(s), SIT_WEEK_RATE * book.factor(pid) * teach * f)
+        for s in SIT.SITUATIONS:                            # la priorité de la semaine prend une plus grande part du temps (même total)
+            book.learn(pid, SIT.key(s), SIT_WEEK_RATE * book.factor(pid) * teach * f * SIT.learning_weight(focus, s))
 
 
 def week_update(save, week, game_ids=()):

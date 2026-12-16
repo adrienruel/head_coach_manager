@@ -85,6 +85,61 @@ class Practice(unittest.TestCase):
         self.assertLess(t.load_sit_readiness()["A"]["offense"], r["A"]["offense"])
 
 
+class Focus(unittest.TestCase):
+    def test_focus_points_and_learning_share(self):
+        team = roster.load_team("Patriots").fresh()
+        team.sit_focus = None
+        self.assertEqual(SIT.focus_points(team, "red_zone"), 0.0)
+        team.sit_focus = "red_zone"
+        self.assertEqual(SIT.focus_points(team, "red_zone"), SIT.FOCUS_BONUS)
+        self.assertEqual(SIT.focus_points(team, "third_down"), -SIT.FOCUS_COST)
+        self.assertEqual(SIT.learning_weight(None, "red_zone"), 1.0)
+        self.assertAlmostEqual(sum(SIT.learning_weight("red_zone", s) for s in SIT.SITUATIONS), len(SIT.SITUATIONS))
+        self.assertEqual(SIT.learning_weight("red_zone", "red_zone"), 2.0)
+
+
+class FocusAndAdvice(unittest.TestCase):
+    def setUp(self):
+        from Game import training
+        self.training = training
+        self.old_cwd, self.tmp = os.getcwd(), tempfile.mkdtemp()
+        os.chdir(self.tmp)
+        os.makedirs("Teams")
+        self.old_ws, training.write_save = training.write_save, (lambda s: None)
+
+    def tearDown(self):
+        self.training.write_save = self.old_ws
+        os.chdir(self.old_cwd)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_user_focus_is_saved_and_written_for_the_engine(self):
+        t = self.training
+        save = {"team": "A"}
+        t.set_sit_focus(save, "red_zone")
+        self.assertEqual(t.sit_focus(save), "red_zone")
+        self.assertEqual(roster.load_sit_focus()["A"], "red_zone")
+        t.set_sit_focus(save, "")
+        self.assertIsNone(t.sit_focus(save))
+        self.assertNotIn("A", roster.load_sit_focus())
+        with self.assertRaises(ValueError):
+            t.set_sit_focus(save, "hail_mary")
+
+    def test_advice_points_at_the_costliest_situation(self):
+        t = self.training
+        save = {"team": "A", "year": 2030, "sit_practice": 10}
+        record = {"third_down": {"offense": (60, 15), "defense": (60, 22)}, "red_zone": {"offense": (40, 14), "defense": (40, 13)},
+                  "short_yardage": {"offense": (20, 13), "defense": (20, 12)}, "two_minute": {"offense": (3, 0), "defense": (3, 3)}}
+        a = t.sit_advice(save, record)
+        self.assertEqual(a["focus"], "third_down")                       # 25 % contre 37 % sur 60 actions
+        self.assertEqual(a["issues"][0]["side"], "offense")
+        self.assertNotIn("two_minute", [i["situation"] for i in a["issues"]])          # trop peu d'actions pour juger
+        good = {s: {"offense": (40, int(40 * (SIT.LEAGUE_SUCCESS[s] + 0.1))), "defense": (40, int(40 * (SIT.LEAGUE_SUCCESS[s] - 0.1)))} for s in SIT.SITUATIONS}
+        b = t.sit_advice(save, good)
+        self.assertIsNone(b["focus"])
+        self.assertIn(b["level"], ("light", "normal"))
+        self.assertIsNone(t.sit_advice(save, {})["focus"])
+
+
 class Snaps(unittest.TestCase):
     def test_events_of_a_situation_teach_the_players_on_the_field(self):
         from Game import playbook_learning as PL
