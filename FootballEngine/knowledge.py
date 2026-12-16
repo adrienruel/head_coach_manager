@@ -156,7 +156,7 @@ MORALE_NEUTRAL = 60.0
 MORALE_SLOPE = 1.0 / 40.0          # points d'attributs par point de moral (±1 pour 60 ± 40)
 CHEM_SLOPE = 1.0 / 40.0            # idem pour la cohésion de l'équipe (55 = neutre)
 CHEM_NEUTRAL = 55.0
-MOMENTUM_SCALE = 1.6               # points d'attributs pour un momentum de +1 (joueur de sensibilité 50)
+MOMENTUM_SCALE = 0.6               # points d'attributs pour un momentum de +1 (joueur de sensibilité 50)
 
 
 def leadership(player_id: str, exp: float = 0.0) -> float:

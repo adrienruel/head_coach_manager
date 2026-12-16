@@ -95,3 +95,52 @@ class Clock(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LeagueBalance(unittest.TestCase):
+    """Garde-fous des réglages de la revue (moteur abstrait, 150 matchs à graine fixe)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import random
+        from collections import Counter
+        from FootballEngine import gameplan
+        from FootballEngine.game import simulate_game
+        roster.load_team("Patriots")
+        names = sorted(roster._LEAGUE["teams"])
+        teams = {n: roster.load_team(n) for n in names}
+        rng, c = random.Random(17), Counter()
+        for i in range(150):
+            h, a = rng.sample(names, 2)
+            plans = {h: gameplan.ai_plan(teams[h], opponent=teams[a]), a: gameplan.ai_plan(teams[a], opponent=teams[h])}
+            r = simulate_game(teams[h], teams[a], seed=500 + i, plans=plans, keep_traces=False)
+            drive, red = None, False
+            for e in r.events:
+                if e.type in ("pass", "sack"):
+                    c["dropbacks"] += 1
+                    c["max_protect"] += (e.matchups or {}).get("star_plan") == "max"
+                    c["throwaway"] += e.result == "throwaway"
+                if e.type in ("run", "pass", "sack") and e.situation.down == 3:
+                    c["third"] += 1
+                    c["third_ok"] += bool(e.first_down or e.touchdown)
+                if e.type in ("run", "pass", "sack", "field_goal", "punt", "kneel", "penalty"):
+                    if e.situation.offense != drive:
+                        drive, red = e.situation.offense, False
+                    if e.situation.yard_line >= 80 and not red:
+                        red = True
+                        c["red"] += 1
+                    if red and e.touchdown and e.type in ("run", "pass") and e.result not in ("interception", "fumble"):
+                        c["red_td"] += 1
+        cls.c = c
+
+    def test_max_protection_is_an_occasional_answer(self):
+        self.assertLess(self.c["max_protect"] / self.c["dropbacks"], 0.15)
+
+    def test_few_throwaways(self):
+        self.assertLess(self.c["throwaway"] / self.c["dropbacks"], 0.07)
+
+    def test_third_down_conversion_near_nfl(self):
+        self.assertTrue(0.35 <= self.c["third_ok"] / self.c["third"] <= 0.46, self.c["third_ok"] / self.c["third"])
+
+    def test_red_zone_is_not_automatic(self):
+        self.assertTrue(0.48 <= self.c["red_td"] / self.c["red"] <= 0.70, self.c["red_td"] / self.c["red"])

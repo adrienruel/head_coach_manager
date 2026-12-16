@@ -386,7 +386,8 @@ def _break_skill(c: Body) -> float:
         v = c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
     else:
         v = c.p.mix(trucking=.4, agility=.4, size=.2)
-    cap, slope = (BACK_BREAK_CAP, BACK_BREAK_SLOPE) if c.group == "RB" else (BREAK_CAP, BREAK_SLOPE)
+    back = c.group == "RB" and not c.info.get("returner")         # le retourneur est placé comme un RB, mais le plafond des running backs ne le concerne pas
+    cap, slope = (BACK_BREAK_CAP, BACK_BREAK_SLOPE) if back else (BREAK_CAP, BREAK_SLOPE)
     return v if v <= cap else cap + slope * (v - cap)
 
 

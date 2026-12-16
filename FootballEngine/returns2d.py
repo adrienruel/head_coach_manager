@@ -164,6 +164,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     w = P.World(rng, kick_x, G.MID, off_slots, def_slots, {}, record)
     w.st = True
     c = w.off[0]
+    c.info["returner"] = True
     res = ReturnResult(kind, returner=ret, catch_x=land_x)
     for b in w.off[1:]:
         b.state = "block"

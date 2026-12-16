@@ -37,6 +37,7 @@ class Tuning:
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
+    STICKS_YAC = 0.55           # 3e / 4e essai, réception avant la ligne du 1er essai : part des yards après la réception (la défense attend devant)
     NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
     COMP_BASE = {"short": 0.89, "intermediate": 0.77, "deep": 0.52}      # recalé : ~63 % de passes complétées (NFL ~65 %)
@@ -453,7 +454,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
                  formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None,
-                 double_rushers=(), double_receivers=(), run_threat: float = 1.0) -> PassResult:
+                 double_rushers=(), double_receivers=(), run_threat: float = 1.0, down: int = 1, to_go: Optional[int] = None) -> PassResult:
     qb = off.qb
     depth = concept.depth
     aware = read_skill(qb, concept.id)
@@ -620,6 +621,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         tackle = _avg(p.mix(tackle=.6, speed=.2, awareness=.2) for p in (dfn.lb + dfn.s + dfn.cb)[:5])
         shiftiness = chosen.mix(agility=.4, speed=.3, trucking=.3)
         yac_mean = (Tuning.YAC[depth] + concept.yac) * clip(1 + 0.025 * (shiftiness - tackle) + 0.05 * chosen_o / 10, 0.3, 2.2)
+        if to_go is not None and down >= 3 and air < to_go:      # 3e / 4e essai : la défense joue la ligne du 1er essai et plaque devant
+            yac_mean *= Tuning.STICKS_YAC
         yac = max(0.0, rng.gauss(yac_mean, 2.4))
         if rng.random() < clip(0.03 + 0.003 * (shiftiness - tackle), 0.005, 0.10):
             yac += 8 + rng.expovariate(1 / 12)
