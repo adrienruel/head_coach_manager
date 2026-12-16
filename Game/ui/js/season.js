@@ -59,7 +59,7 @@ async function loadRecords(){
       <div id="allpro"></div>
       <h2 style="margin-top:12px">Hall of Fame <span class="muted" style="font-size:12px;font-weight:400">${H.total} member(s) ${pos?"· "+pos:""}</span></h2>
       ${classes||`<p class="muted">No members yet: players become eligible 5 seasons after their last game and are voted in each year (score ${H.threshold}+ : All-Pro seasons, awards, rings, career length and production for their position).</p>`}
-      ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`loadAllPro();}catch(e){}
+      ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`;loadAllPro();}catch(e){}
 }
 async function loadAllPro(year){
   const el=$("#allpro");if(!el)return;
