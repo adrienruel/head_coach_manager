@@ -9,7 +9,7 @@ function calStrip(){
   const cur=calCurrent();
   return `<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><b>📅 Offseason Schedule</b></div>
     <div style="display:flex;flex-wrap:wrap;gap:4px 2px;margin:8px 0">${chips}</div>
-    ${cur?`<button class="btn primary" onclick="calNext()">Next: ${esc(cur.label)} ▶</button>`:""}</div>`;
+    ${cur?`<button class="btn primary" onclick="calNext()">Complete: ${esc(cur.label)} ▶</button>`:""}</div>`;
 }
 /* « Suivant » : joue l'étape en cours du calendrier */
 async function calNext(){

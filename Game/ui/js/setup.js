@@ -38,7 +38,7 @@ async function vSetup(){
         ${sel?(sel.teams&&sel.teams.length?`<div class="card"><h2>${esc(sel.label)} · Eligible teams</h2><p class="muted">Click on a team to see its roster, staff, and picks.</p>${teamBtns(sel.teams,HOME.preview)}</div><div id="teamPreview"></div>`
           :`<div class="card muted">${sel.teams?"No eligible teams in this league.":"Scenario not prepared: run \"python -m Game.make_base --scenarios-only\"."}</div>`):""}`
       :`<p class="muted">Click on a team to see its roster, staff, and picks before starting.</p><div id="teamPreview"></div>
-        ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button data-team="${esc(t.Team)}" class="${HOME.preview===t.Team?"sel":""}" onclick="previewTeam('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b></button>`).join("")}</div></div>`).join("")}`;
+        ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button data-team="${esc(t.Team)}" class="${HOME.preview===t.Team?"sel":""}" onclick="previewTeam('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b>${(S.overview.last_records||{}).records&&S.overview.last_records.records[t.Team]?`<div class="muted" style="font-size:12px;font-weight:400">${S.overview.last_records.season}: ${S.overview.last_records.records[t.Team]}</div>`:""}</button>`).join("")}</div></div>`).join("")}`;
     html=homeBack("mode","Game Mode")+`<div class="card"><h2 style="margin:0">New game · ${esc(modeLabel)}${START==="initial"?" · Initial Draft":""}</h2>${tabs}</div>${body}`;
   }
   $("#main").innerHTML=html;

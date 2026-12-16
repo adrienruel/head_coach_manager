@@ -288,8 +288,8 @@ const accumHtml=wd=>{
 };
 function setMeetTab(k){cache.meetTab=k;document.querySelectorAll('.mpanel').forEach(e=>e.style.display=e.dataset.mt===k?'block':'none');document.querySelectorAll('.subnav button.mt').forEach(b=>b.classList.toggle('on',b.dataset.mt===k))}
 async function setTeamBuilding(on){try{await api("/api/team_building",{on});toast(on?"Team building planned this week":"Team building canceled");vSeason()}catch(e){toast(e.message,true)}}
-async function weekAdvance(){try{await api("/api/week_advance",{});vSeason()}catch(e){toast(e.message,true)}}
-async function weekSkip(){try{await api("/api/week_skip",{});vSeason()}catch(e){toast(e.message,true)}}
+async function weekAdvance(){try{await api("/api/week_advance",{});await vSeason();updateNextSub()}catch(e){toast(e.message,true)}}
+async function weekSkip(){try{await api("/api/week_skip",{});await vSeason();updateNextSub()}catch(e){toast(e.message,true)}}
 window._train={};
 async function trainPick(day,side,value){
   const t=window._train[day]||(window._train[day]={});t[side]=value||null;

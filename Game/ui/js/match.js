@@ -84,7 +84,7 @@ function liveCall(){
 const liveAuto=()=>liveSend({action:"auto"});
 function liveAutoRest(){if(confirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"})}
 async function liveFinish(){
-  try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason;await api("/api/live_close",{});LIVE=null;cache={};
+  try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason;await api("/api/live_close",{});LIVE=null;document.body.classList.remove("live");cache={};
     if(pre)startJob("/api/preseason_advance",{});else startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
 }
 async function liveAbandon(){
@@ -93,8 +93,14 @@ async function liveAbandon(){
 }
 const pickLS=(k,v)=>{LS[k]=v;renderLive()};
 const fmtClock=c=>`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`;
+/* dernière action jouée, affichée en haut (tableau de score) et dans le panneau d'appel vide */
+function lastPlayHtml(l,compact){
+  const e=(l.events||[])[0];if(!e)return "";
+  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` · ${esc(e.headline)}`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted" style="font-size:11px">${esc(e.detail)}</div>`:""}</div>`;
+}
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
+  document.body.classList.toggle("live",!l.finished);
   const me=l.user, opp=l.opponent, ord=ordinal;
   const dots=n=>"●".repeat(n)+"○".repeat(Math.max(0,3-n));
   const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`On ${esc(l.offense)} ${pos}`:`On the opponent ${100-pos}`;
@@ -102,7 +108,7 @@ function renderLive(){
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
     <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
     <div class="muted">TO: ${esc(l.away)} ${dots(l.timeouts[l.away]||0)} · ${esc(l.home)} ${dots(l.timeouts[l.home]||0)}</div>${l.momentum?`<div class="muted" title="Momentum: touchdowns and turnovers boost morale, which then drops">Momentum: ${esc(l.away)} ${momTag(l.momentum[l.away])} · ${esc(l.home)} ${momTag(l.momentum[l.home])}</div>`:""}</div>
-    ${l.finished?"":`<p style="margin:6px 0"><b>${esc(l.offense)}</b> on ball: ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
+    ${l.finished?"":lastPlayHtml(l,true)}${l.finished?"":`<p style="margin:6px 0"><b>${esc(l.offense)}</b> on ball: ${ord(l.down)} & ${l.distance} · ${ownSide}</p>
     <div style="position:relative;height:18px;background:var(--chip);border-radius:9px;overflow:hidden">
       <div style="position:absolute;left:0;width:${pos}%;height:100%;background:var(--accent);opacity:.25"></div>
       <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1st down"></div>
@@ -205,7 +211,7 @@ function decisionPanel(l){
     if(LS.formation&&!forms.some(f=>f.id===LS.formation))LS.formation="";
     const fcol=`<button class="fbtn ${!LS.formation?"on":""}" onclick="LS.formation='';renderLive()"><b>Auto</b><span>best for the play</span></button>`+sets.map(g=>g.items.length===1?`<button class="fbtn ${LS.formation===g.items[0].id?"on":""}" onclick="LS.formation='${g.items[0].id}';renderLive()"><b>${esc(g.label)}</b><span>${esc(snapTxt[g.items[0].snap]||"")}</span></button>`
       :`<div class="fgrp"><b>${esc(g.label)}</b>${g.items.map(f=>`<button class="fbtn ${LS.formation===f.id?"on":""}" onclick="LS.formation='${f.id}';renderLive()"><span>${esc(snapTxt[f.snap]||f.snap)}</span></button>`).join("")}</div>`).join("");
-    const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted" style="font-size:12px">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:18px 4px">Pick a play (double-click to call it right away).</div>`;
+    const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted" style="font-size:12px">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:10px 4px">Pick a play (double-click to call it right away).</div>${lastPlayHtml(LIVE,false)}`;
     return `<div class="card madden"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
         <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
       ${sh}<div class="pbtabs">${tabs}</div>${subbar}

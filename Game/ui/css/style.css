@@ -328,3 +328,18 @@ main>*{animation:rise .22s cubic-bezier(.2,.7,.2,1)}
 .campchip:hover{border-color:var(--accent)}
 .campchip.on{background:color-mix(in srgb,var(--accent) 22%,var(--chip,#1b2330));border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 .campchip b{margin-left:4px;font-size:11px}
+
+/* revue UI : le pied du menu ne recouvre plus les derniers onglets, tableaux larges défilants, cartes qui ne débordent plus */
+.ng.foot{position:static;background:none}
+@media (max-height:860px){#nav{padding:10px 8px}#nav::before{padding-bottom:8px}.ng{margin-bottom:6px}#nav button{padding:5px 10px}.ngt{padding:4px 10px 2px}}
+.card,.grid2>*{min-width:0}
+.card:has(> table),.card:has(> .tw){overflow-x:auto}
+.tw{overflow-x:auto;max-width:100%}
+td.arrows{white-space:nowrap;width:1%}
+td.arrows .btn{padding:2px 8px;min-width:0}
+.legend{font-size:12px;color:var(--muted);margin:6px 0 0}
+.legend b{color:var(--ink);font-weight:600}
+body.live #offerAlert{display:none!important}
+.lastplay{margin:8px 0 4px;padding:6px 10px;border-left:3px solid var(--accent2);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:4px}
+.lastplay .muted{font-size:11px}
+.callside .lastplay{margin-top:4px}

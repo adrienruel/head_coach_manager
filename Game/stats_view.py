@@ -9,7 +9,7 @@ from Game import stats as game_stats
 
 # catégorie -> (colonnes affichées (clé, libellé), colonne de tri, filtre minimal)
 CATEGORIES = {
-    "Passes": ([("pass_cmp", "Cmp"), ("pass_att", "Att"), ("pass_yds", "Yds"), ("pass_td", "TD"), ("int_thrown", "INT"), ("passer_rating", "Grade")],
+    "Passes": ([("pass_cmp", "Cmp"), ("pass_att", "Att"), ("pass_yds", "Yds"), ("pass_td", "TD"), ("int_thrown", "INT"), ("passer_rating", "Rating")],
                "pass_yds", ("pass_att", 1)),
     "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
     "Receptions": ([("targets", "Targets"), ("rec", "rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),

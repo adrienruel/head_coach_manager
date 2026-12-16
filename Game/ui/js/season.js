@@ -142,7 +142,7 @@ async function vSeasonBody(){
     window._sat=(wd&&wd.day==="sat"&&!wd.bye)?await api("/api/saturday"):null;
     const left=s.weeks-s.week;
     const win=S.overview.trade_window;
-    $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Season ${S.year} — week ${s.week}/${s.weeks}</h2>
+    $("#main").innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Season ${S.year} — ${s.week<s.weeks?`week ${s.week+1} of ${s.weeks}`:`regular season over (${s.weeks} weeks)`}</h2>
       <span class="chip ${win.open?"good":"muted"}">${esc(win.label)}</span>${win.open?`<button class="btn" onclick="go('trade')">Open Trades</button>`:""}
       ${s.owner_expected?`<span class="muted" style="margin-left:auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
       <p class="muted">${esc(win.detail)}. Multi-week simulations stop before the final trade week.</p>
@@ -161,7 +161,7 @@ async function vSeasonBody(){
     if(document.getElementById("collegeCard"))loadCollege();
     return;
   }
-  if(S.phase!=="season_done"){$("#main").innerHTML=`<div class="card muted">The season will be played after the draft.</div>`;return}
+  if(S.phase!=="season_done"){$("#main").innerHTML=phaseWaitCard("The season",`The regular season (${S.year}) starts after the draft and the preseason. Until then, follow the current step of the offseason.`);return}
   const s=await api("/api/season");
   if(!s.played){$("#main").innerHTML=`<div class="card muted">Results unavailable.</div>`;return}
   const me=S.team, myStand=s.standings.find(r=>r.Team===me);

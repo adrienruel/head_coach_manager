@@ -31,7 +31,7 @@ def stat_line(totals_row):
     r = totals_row
     pos = r["position"]
     if pos == "QB" and r["pass_att"] > 0:
-        return f"{int(r['pass_cmp'])}/{int(r['pass_att'])} · {int(r['pass_yds'])} yds · {int(r['pass_td'])} TD · {int(r.get('int_thrown', 0))} INT · grade {r['passer_rating']:.0f}"
+        return f"{int(r['pass_cmp'])}/{int(r['pass_att'])} · {int(r['pass_yds'])} yds · {int(r['pass_td'])} TD · {int(r.get('int_thrown', 0))} INT · rating {r['passer_rating']:.0f}"
     if pos == "RB" and r["rush_att"] > 0:
         return f"{int(r['rush_att'])} runs · {int(r['rush_yds'])} yds · {int(r['rush_td'])} TD · {int(r['rec'])} rec."
     if pos in ("WR", "TE", "RB") and r["targets"] > 0:

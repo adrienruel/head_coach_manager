@@ -8,7 +8,7 @@ const money=v=>v==null?"–":(v/1e6).toFixed(2)+" M$";
 const num=(v,d=1)=>v==null?"–":Number(v).toFixed(d);
 /* notes en couleur : vert foncé au-dessus de 90, de moins en moins vert jusqu'au rouge vers 65 */
 function gradeColor(v){if(v>=90)return "hsl(142 80% 21%)";const t=Math.max(0,Math.min(1,(v-65)/25));return `hsl(${Math.round(t*118)} 68% ${38-Math.round(t*6)}%)`}
-const gr=(v,d=1)=>v==null||v===""?"–":`<span class="gr" style="background:${gradeColor(Number(v))}">${num(v,d)}</span>`;
+const gr=(v,d=1)=>v==null||v===""?"–":Number(v)>=99.95?`<span class="gr" title="${num(v,d)} (off the 0-99 scale)" style="background:${gradeColor(Number(v))}">99+</span>`:`<span class="gr" style="background:${gradeColor(Number(v))}">${num(v,d)}</span>`;   // une note au-delà de 99 s'affiche « 99+ » (valeur exacte au survol)
 /* tag « troublemaker » (3 niveaux, Game/conduct.py) */
 const CHAR_TXT={1:["Minor","Indisciplined: tardiness, locker room fights, speeding. Fines, rare suspension (1 game)."],
   2:["Moderate","Repeat offender: DUI, substances, off-field fights. Suspensions of 2 to 4 games."],
@@ -131,7 +131,8 @@ function teamAccent(colors){
 function render(){
   const o=S.overview, ph=S.phase;
   teamAccent(ph==="setup"?null:o.colors);
-  if(S.server)$("#srv").textContent=`Server started at ${S.server.started} · port ${S.server.port} · process ${S.server.pid} · ${S.server.folder}`;
+  document.title=ph==="setup"?"Draft GM":`${S.team} · Draft GM`;
+  if(S.server&&/[?&]debug\b/.test(location.search))$("#srv").textContent=`Server started at ${S.server.started} · port ${S.server.port} · process ${S.server.pid} · ${S.server.folder}`;
   $("#hdr").innerHTML= ph==="setup" ? `<h1>Draft GM</h1><span class="muted">Choose a team to start</span><button class="btn" style="margin-left:auto" onclick="showPresets()">Presets</button>` :
    `<h1>Draft GM</h1><div class="hl"><span class="team">${esc(S.team)}</span><span class="muted">Season ${S.year}</span>${o.unemployed?`<span class="chip bad" title="You have no job: the AI runs this club. Take an offer to manage a team again.">Unemployed</span>`:""}</div>
     <span class="chip" title="${modeOf()!=="coach"&&o.user_gm?esc("Play mode. Your GM: negotiation lowers the salaries you pay ("+o.user_gm.negotiation+"), trades reduce the requirements of opposing teams ("+o.user_gm.trading+"). He improves every season."):"Game Mode"}">${esc(MODE_LABEL[modeOf()])}</span><span class="chip ${o.trade_window&&o.trade_window.open?"good":"muted"}" title="${esc(o.trade_window?o.trade_window.detail:"")}">${esc(o.trade_window?o.trade_window.label:"")}</span>
@@ -183,6 +184,12 @@ const posTag=p=>`<span class="pos">${esc(p)}</span>${needDot(p)}`;
 
 
 /* ---------- bouton « Suivant » : fait avancer l'étape en cours (mêmes actions que les boutons de chaque écran) ---------- */
+/* écran pas encore ouvert dans la phase en cours : on dit quand il ouvre et on renvoie vers l'étape à jouer */
+function phaseWaitCard(title,text){
+  const d=defaultTab(S.phase);
+  return `<div class="card"><h2 style="margin-top:0">${esc(title)}</h2><p class="muted">${esc(text)}</p>
+    ${d&&d!==tab?`<p><button class="btn primary" onclick="go('${d}')">Go to the current step: ${esc(TABNAME[d]||d)} →</button></p>`:""}</div>`;
+}
 function nextSubLabel(ph){
   return {coach_hiring:"Re-signings",resign:"Free agency",free_agency:"Draft",draft:"Rookie minicamp",preseason:"Next preseason stage",
           season:"…",season_done:"Offseason "+(S.year+1)}[ph]||"";
@@ -194,7 +201,7 @@ async function updateNextSub(){
     const wd=await api("/api/week_days"), el=$("#nextsub"); if(!el||S.phase!=="season")return;
     if(wd.bye||!wd.game){el.textContent="Bye week / playoffs";return}
     const i=wd.days.findIndex(d=>d.state==="current"), nx=wd.days[i+1];
-    el.textContent=nx?(nx.id==="sun"?(wd.can_coach?"Sunday: live game":"Sunday: game"):nx.label+" : "+nx.role):(wd.can_coach?"Live game":"Simulate game");
+    el.textContent=nx?(nx.id==="sun"?(wd.can_coach?"Sunday: live game":"Sunday: game"):nx.label+": "+nx.role):(wd.can_coach?"Live game":"Simulate game");
   }catch(e){}
 }
 async function nextStep(){
@@ -248,6 +255,7 @@ function showOfferAlert(n){
   b.innerHTML=`<span class="oa-ico">📩</span><div><b>${n} trade offer${n>1?"s":""} received</b><br><small>Teams are offering you a trade</small></div>
     <button class="btn primary" onclick="openOffers()">View</button><button class="btn" onclick="markOffersSeen()" title="Ignore">✕</button>`;
   b.style.display="flex";
+  clearTimeout(b._t);b._t=setTimeout(hideOfferAlert,12000);      // l'alerte se replie sur le badge du menu « Trades »
 }
 function hideOfferAlert(){const b=document.getElementById("offerAlert");if(b)b.style.display="none"}
 function markOffersSeen(){offersSeenKey=offersWindowKey();NAV_BADGE.trade=0;hideOfferAlert();if(S&&S.phase!=="setup")renderNav()}
