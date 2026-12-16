@@ -45,11 +45,12 @@ def summarize(r, rating_home, rating_away):
                 if t == "sack":
                     m["sacks"] += 1
                     c["sacks"] += 1
-                elif e.result != "throwaway":
+                else:                                     # une passe jetée dans le vide compte comme une tentative incomplète (définition NFL)
+                    gained = e.yards if e.result == "complete" else 0   # les yards d'un retour d'interception ou d'une DPI ne sont pas des yards à la passe
                     m["att"] += 1
-                    m["pass_yds"] += e.yards
+                    m["pass_yds"] += gained
                     c["att"] += 1
-                    c["yds"] += e.yards
+                    c["yds"] += gained
                     if e.result in ("complete",):
                         m["cmp"] += 1
                         c["cmp"] += 1
