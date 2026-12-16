@@ -9,8 +9,8 @@ Mémoire de la ligue (fichiers de Players/, écrits à la fin de chaque saison p
   * hall_of_fame.csv   membres (année d'intronisation, score, résumé) ;  hof_ballot.csv  nombre de votes subis par chaque candidat.
 
 Le score d'un joueur se calcule POSTE PAR POSTE : saisons All-Pro (rang au poste dans la ligue), Pro Bowl, trophées, bagues, longévité de titulaire et production
-statistique rapportée au meilleur de son poste (un QB ne l'emporte pas sur un OL parce qu'il a plus de statistiques de comptage).
-Un joueur devient éligible WAIT_YEARS saisons après sa dernière saison, reste sur le bulletin BALLOT_YEARS élections, et chaque année les meilleurs candidats
+statistique rapportée au meilleur de son poste (un QB ne l'emporte pas sur un OL parce qu'il a plus de statistiques de comptage). Lignes OL / DL : surtout All-Pro, Pro Bowl et niveau.
+Un joueur devient éligible WAIT_YEARS (5) saisons après sa dernière saison, reste sur le bulletin BALLOT_YEARS élections, et chaque année les meilleurs candidats
 au-dessus de MIN_SCORE entrent (CLASS_MAX au plus, plus les premiers votes d'un score exceptionnel).
 """
 import json
@@ -26,8 +26,11 @@ ALLPRO_SLOTS = {"QB": 1, "RB": 1, "WR": 2, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "
 PROBOWL_FACTOR = 2.5                                         # le Pro Bowl : 2,5 x plus de places que l'All-Pro
 POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0}
 PRODUCTION_MAX = 30.0
+# lignes (OL, DL) : jugées surtout sur les All-Pro / Pro Bowl et le niveau (note moyenne de leurs saisons de titulaire), peu sur les statistiques de comptage
+LINE_POSITIONS = {"OL": {"honor_factor": 1.3, "production_max": 0.0, "level_max": 18.0}, "DL": {"honor_factor": 1.3, "production_max": 12.0, "level_max": 15.0}}
+LEVEL_MAX_DEFAULT, LEVEL_FLOOR, LEVEL_SPAN = 6.0, 72.0, 12.0     # niveau : (note moyenne - 72) / 12 de la part maximale
 PRODUCTION_REF = {"QB": 750, "RB": 400, "WR": 270, "TE": 265, "DL": 460, "LB": 360, "CB": 140, "S": 290, "K": 190}      # score de comptage d'une grande carrière à chaque poste
-WAIT_YEARS, BALLOT_YEARS = 2, 10
+WAIT_YEARS, BALLOT_YEARS = 5, 10                      # éligible 5 saisons après la dernière saison (comme le Hall of Fame de la NFL)
 MIN_SCORE, CLASS_MAX, FIRST_BALLOT_SCORE = 45.0, 4, 85.0
 HONOR_TITLES = tuple(k for k in POINTS if k not in ("allpro", "probowl", "starter", "ring"))
 
@@ -107,13 +110,18 @@ def score_players(career, grades=None, honors=None, champions=None):
         if h is not None and r.player_id in h.groups:
             for t in h.get_group(r.player_id)["title"]:
                 titles[t] = titles.get(t, 0) + 1
+        style = LINE_POSITIONS.get(pos, {})
+        honor_factor = style.get("honor_factor", 1.0)
         ref = PRODUCTION_REF.get(pos)
-        production = min(PRODUCTION_MAX, PRODUCTION_MAX * float(r.score) / ref) if ref else 0.0
+        cap = style.get("production_max", PRODUCTION_MAX)
+        production = min(cap, cap * float(r.score) / ref) if ref else 0.0
+        started = gr[gr["starter"].astype(bool)]
+        level = (style.get("level_max", LEVEL_MAX_DEFAULT) * float(np.clip((started["grade"].mean() - LEVEL_FLOOR) / LEVEL_SPAN, 0.0, 1.0))) if len(started) else 0.0
         starter_years = starter if len(gr) else int(r.seasons)           # joueurs d'avant l'historique des notes : leurs saisons jouées
-        total = (POINTS["allpro"] * allpro + POINTS["probowl"] * probowl + POINTS["starter"] * starter_years + POINTS["ring"] * rings
-                 + sum(POINTS.get(t, 0.0) * n for t, n in titles.items()) + production)
+        total = (honor_factor * (POINTS["allpro"] * allpro + POINTS["probowl"] * probowl) + POINTS["starter"] * starter_years + POINTS["ring"] * rings
+                 + sum(POINTS.get(t, 0.0) * n for t, n in titles.items()) + production + level)
         out.append({"player_id": r.player_id, "name": r.name, "position": pos, "seasons": int(r.seasons), "total": round(total, 1),
-                    "allpro": allpro, "probowl": probowl, "rings": rings, "titles": titles, "starter_years": starter_years, "production": round(production, 1)})
+                    "allpro": allpro, "probowl": probowl, "rings": rings, "titles": titles, "starter_years": starter_years, "production": round(production, 1), "level": round(level, 1)})
     return pd.DataFrame(out)
 
 

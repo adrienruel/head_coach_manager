@@ -41,6 +41,15 @@ class HOF(unittest.TestCase):
         self.assertGreater(top["total"], H.MIN_SCORE)
         self.assertLess(other["total"], H.MIN_SCORE)
 
+    def test_lines_are_judged_on_honors_and_level(self):
+        """OL / DL : les honneurs pèsent plus (x1,3) et le niveau compte ; un OL de haut niveau régulier mais sans All-Pro vaut moins qu'un All-Pro."""
+        self.history(grades("OLa", range(2030, 2040), rank=1) + grades("OLb", range(2030, 2040), rank=12) + grades("WRa", range(2030, 2040), rank=1, position="WR"))
+        sc = H.score_players(career([("OLa", "A", "OL", 10, 0), ("OLb", "B", "OL", 10, 0), ("WRa", "C", "WR", 10, 0)])).set_index("player_id")
+        self.assertGreater(sc.loc["OLa", "total"], sc.loc["WRa", "total"])                 # même profil All-Pro : l'OL gagne le bonus ligne et le niveau
+        self.assertGreater(sc.loc["OLa", "level"], sc.loc["OLb", "level"] - 0.01)
+        self.assertGreater(sc.loc["OLa", "level"], 0)
+        self.assertEqual(sc.loc["OLa", "production"], 0.0)
+
     def test_production_is_scaled_by_position(self):
         sc = H.score_players(career([("Q", "QB star", "QB", 15, 750), ("W", "WR star", "WR", 15, 270)])).set_index("player_id")
         self.assertAlmostEqual(sc.loc["Q", "production"], sc.loc["W", "production"], places=1)
@@ -76,11 +85,11 @@ class HOF(unittest.TestCase):
     def test_wait_period_and_ballot_limit(self):
         self.history(grades("G", range(2020, 2033), rank=1))
         rows = [("G", "Great", "OL", 2032)]
-        self.assertTrue(self.candidates_for(2033, rows, ["G"]).empty)                 # retiré depuis 1 saison seulement
-        self.assertEqual(len(self.candidates_for(2034, rows, ["G"])), 1)
-        self.assertTrue(self.candidates_for(2034, rows, []).empty)                    # toujours en activité
+        self.assertTrue(self.candidates_for(2036, rows, ["G"]).empty)                 # retiré depuis 4 saisons seulement
+        self.assertEqual(len(self.candidates_for(2037, rows, ["G"])), 1)             # 5 saisons : éligible
+        self.assertTrue(self.candidates_for(2037, rows, []).empty)                    # toujours en activité
         pd.DataFrame({"player_id": ["G"], "ballots": [H.BALLOT_YEARS]}).to_csv(H.BALLOT, index=False)
-        self.assertTrue(self.candidates_for(2034, rows, ["G"]).empty)                 # sorti du bulletin
+        self.assertTrue(self.candidates_for(2037, rows, ["G"]).empty)                 # sorti du bulletin
 
     def test_election_class_size_first_ballot_and_no_double_vote(self):
         rows = []

@@ -56,7 +56,7 @@ async function loadRecords(){
     const cands=(H.candidates||[]).map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a></td><td>${posTag(x.position)}</td><td class="muted">${esc(x.summary||"")}</td><td class="num ${x.eligible?"good":"muted"}" title="Elected if the score reaches ${H.threshold}">${Math.round(x.score)}</td><td class="num muted">${x.ballots?x.ballots+" ballot(s)":"new"}</td></tr>`).join("");
     el.innerHTML=`<div class="card"><h2>League records (${r.years[0]}–${r.years[r.years.length-1]})</h2><table class="scores">${recs}</table>
       <h2 style="margin-top:12px">Hall of Fame <span class="muted" style="font-size:12px;font-weight:400">${H.total} member(s) ${pos?"· "+pos:""}</span></h2>
-      ${classes||`<p class="muted">No members yet: players become eligible ${2} seasons after their last game and are voted in each year (score ${H.threshold}+ : All-Pro seasons, awards, rings, career length and production for their position).</p>`}
+      ${classes||`<p class="muted">No members yet: players become eligible 5 seasons after their last game and are voted in each year (score ${H.threshold}+ : All-Pro seasons, awards, rings, career length and production for their position).</p>`}
       ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`}catch(e){}
 }
 function noticeCard(s){
