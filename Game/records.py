@@ -2,7 +2,7 @@
 Records de la ligue et Hall of Fame (logique pure sur les statistiques de saison de chaque année).
 
   * records : meilleures saisons individuelles de l'histoire de la ligue et totaux de carrière ;
-  * Hall of Fame : un joueur retraité entre au Hall of Fame si le score de sa carrière dépasse HOF_THRESHOLD.
+  * Hall of Fame : ancien critère à seuil unique (conservé pour les anciens tests) ; le Hall of Fame du jeu est dans Game/hall_of_fame.py (élection annuelle, score par poste).
 """
 import pandas as pd
 

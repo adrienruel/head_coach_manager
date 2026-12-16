@@ -18,7 +18,7 @@ async function setPlan(kind,value){
 const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Pass yds",pass_td:"Passing TD",int_thrown:"INT",rush_att:"Runs",rush_yds:"Rush Yds",rush_td:"TD course",targets:"Targets",rec:"rec.",rec_yds:"Yds rec.",rec_td:"TDs",tackles:"Plaq.",tfl:"TFL",sacks:"Sacks",ints:"Int.",fga:"FG attempted",fgm:"FG made",punts:"Punts",punt_yds:"Yds punt",fumbles_lost:"Fumbles",long_snaps:"Long snaps",bad_snaps:"Bad snaps",st_snaps:"ST snaps",st_tackles:"ST tackles",kr_att:"Kick returns",kr_yds:"KR yds",kr_td:"KR TD",pr_att:"Punt returns",pr_yds:"PR yds",pr_td:"PR TD"};
 async function showCareer(pid){
   try{const d=await api("/api/player_career?id="+pid);
-    $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    $("#modalBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame${d.hall_of_fame_year?" "+d.hall_of_fame_year:""}</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
       <p class="muted">${esc(d.position)} · ${d.seasons} season(s) · career record ${d.score}${d.retired?" · retired":""}</p>
       ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
       <div style="overflow-x:auto"><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
@@ -51,9 +51,13 @@ async function loadRecords(){
   const el=$("#recs");if(!el)return;
   try{const r=await api("/api/records");
     const recs=Object.entries(r.records).map(([k,l])=>`<tr><td>${esc(k)}</td><td>${l.map(x=>`<a class="pl" onclick="showPlayer('${x.player_id}')">${esc(x.name)}</a> ${x.value} <span class="muted">(${esc(x.team)} ${x.year})</span>`).join(" · ")}</td></tr>`).join("");
-    const hof=r.hall_of_fame.map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a></td><td>${posTag(x.position)}</td><td class="num">${x.seasons} saisons</td><td class="num">${x.score}</td></tr>`).join("");
+    const H=r.hall_of_fame, pos=Object.entries(H.by_position||{}).map(([k,v])=>`${posTag(k)} ${v}`).join(" · ");
+    const classes=(H.classes||[]).map(c=>`<h3 style="margin:10px 0 4px">Class of ${c.year}</h3><table class="scores">${c.members.map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a> ${x.first_ballot?`<span class="chip good" title="Elected on the first ballot">1st ballot</span>`:""}</td><td>${posTag(x.position)}</td><td class="muted">${esc(x.summary||"")}</td><td class="num" title="Hall of Fame score">${Math.round(x.score)}</td></tr>`).join("")}</table>`).join("");
+    const cands=(H.candidates||[]).map(x=>`<tr><td><a class="pl" onclick="showCareer('${x.player_id}')">${esc(x.name)}</a></td><td>${posTag(x.position)}</td><td class="muted">${esc(x.summary||"")}</td><td class="num ${x.eligible?"good":"muted"}" title="Elected if the score reaches ${H.threshold}">${Math.round(x.score)}</td><td class="num muted">${x.ballots?x.ballots+" ballot(s)":"new"}</td></tr>`).join("");
     el.innerHTML=`<div class="card"><h2>League records (${r.years[0]}–${r.years[r.years.length-1]})</h2><table class="scores">${recs}</table>
-      <h2 style="margin-top:12px">Hall of Fame</h2>${hof?`<table class="scores">${hof}</table>`:`<p class="muted">No members yet: it requires a long career followed by retirement.</p>`}</div>`}catch(e){}
+      <h2 style="margin-top:12px">Hall of Fame <span class="muted" style="font-size:12px;font-weight:400">${H.total} member(s) ${pos?"· "+pos:""}</span></h2>
+      ${classes||`<p class="muted">No members yet: players become eligible ${2} seasons after their last game and are voted in each year (score ${H.threshold}+ : All-Pro seasons, awards, rings, career length and production for their position).</p>`}
+      ${cands?`<h3 style="margin:12px 0 4px">On the ballot</h3><table class="scores">${cands}</table>`:""}</div>`}catch(e){}
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";

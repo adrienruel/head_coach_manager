@@ -14,7 +14,8 @@ EN COURS
 ----------------------
 1. Meilleures statistiques et module Hall of Fame :
    - statistiques : leader à la réception ~1 490 yds (un peu bas, NFL ~1 650) ; retours (coup d'envoi ~22 yards, punt ~9) à revérifier ; plus de stats avancées par joueur / équipe / saison ;
-   - Hall of Fame : critères d'entrée, cérémonie, fiche des membres, lien avec les records conservés (Game/reports/stat_records.csv) ; l'existant est à reprendre et étoffer.
+   - Hall of Fame : FAIT (Game/hall_of_fame.py : élection annuelle, score par poste, honneurs / bagues / notes mémorisés) ; à caler au health check (hof_per_year, hof_max_position_share, hof_positions, seuils provisoires) ;
+     reste : cérémonie / bio des membres, fiche dédiée, statistiques OL et défenseurs de couverture (sacks concédés, passes défendues) pour affiner le score, All-Pro / Pro Bowl affichés.
 2. Amélioration des storylines IA (Game/news.py, news_series.py) : qualité des articles, séries manquantes (vestiaire, course aux playoffs, mi-saison), benchmark Ollama.
 3. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
 4. Équilibrage restant :

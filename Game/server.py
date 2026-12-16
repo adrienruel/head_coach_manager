@@ -114,6 +114,7 @@ GET = {
     "/api/league_block": lambda s, q: engine.league_block(s),
     "/api/player_career": lambda s, q: engine.player_career_sheet(s, q["id"][0]),
     "/api/records": lambda s, q: engine.league_records(s),
+    "/api/hall_of_fame": lambda s, q: __import__("Game.hall_of_fame", fromlist=["x"]).view((q.get("year") or [None])[0]),
     "/api/team_preview": lambda s, q: team_preview.view((q.get("preset") or [None])[0], q["team"][0]),
     "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets), "modes": engine.modes.listing()},
     "/api/preseason": lambda s, q: __import__("Game.preseason", fromlist=["view"]).view(s),

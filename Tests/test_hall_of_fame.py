@@ -1,0 +1,118 @@
+"""Hall of Fame : mémoire de la ligue, score par poste, élection annuelle (éligibilité, classe, bulletin, premier vote)."""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from Game import hall_of_fame as H  # noqa: E402
+
+
+def career(rows):
+    """rows : (player_id, name, position, seasons, score de comptage)."""
+    return pd.DataFrame([{"player_id": p, "name": n, "position": pos, "seasons": s, "score": sc, "team": "T"} for p, n, pos, s, sc in rows])
+
+
+def grades(player, years, rank, team="T", position="OL", starter=True):
+    return [[player, y, team, position, 80.0, rank, starter] for y in years]
+
+
+class HOF(unittest.TestCase):
+    def setUp(self):
+        self.old = os.getcwd()
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "Players"))
+        os.chdir(self.tmp)
+        self.addCleanup(lambda: (os.chdir(self.old), shutil.rmtree(self.tmp, ignore_errors=True)))
+
+    def history(self, rows):
+        pd.DataFrame(rows, columns=["player_id", "year", "team", "position", "grade", "rank", "starter"]).to_csv(H.GRADES, index=False)
+
+    def test_lineman_without_statistics_can_qualify(self):
+        """Un OL sans aucune statistique de comptage entre grâce à ses saisons All-Pro et à sa longévité."""
+        self.history(grades("OL1", range(2030, 2042), rank=2) + grades("OL2", range(2030, 2042), rank=40))
+        sc = H.score_players(career([("OL1", "Great Tackle", "OL", 12, 0), ("OL2", "Average Guard", "OL", 12, 0)]))
+        top, other = sc.set_index("player_id").loc["OL1"], sc.set_index("player_id").loc["OL2"]
+        self.assertEqual(top["allpro"], 12)
+        self.assertGreater(top["total"], H.MIN_SCORE)
+        self.assertLess(other["total"], H.MIN_SCORE)
+
+    def test_production_is_scaled_by_position(self):
+        sc = H.score_players(career([("Q", "QB star", "QB", 15, 750), ("W", "WR star", "WR", 15, 270)])).set_index("player_id")
+        self.assertAlmostEqual(sc.loc["Q", "production"], sc.loc["W", "production"], places=1)
+
+    def test_honors_and_rings_count(self):
+        self.history(grades("W", [2030, 2031], rank=1, team="Champs", position="WR"))
+        pd.DataFrame([[2030, "MVP", "W", "W", "Champs", "WR", 50]], columns=["year", "title", "player_id", "name", "team", "position", "score"]).to_csv(H.HONORS, index=False)
+        pd.DataFrame([[2030, "Champs", "Other"]], columns=["year", "champion", "runner_up"]).to_csv(H.CHAMPIONS, index=False)
+        row = H.score_players(career([("W", "WR", "WR", 2, 50)])).iloc[0]
+        self.assertEqual(row["rings"], 1)
+        self.assertEqual(row["titles"], {"MVP": 1})
+        self.assertIn("MVP", H.summary(row))
+
+    def test_record_season_is_idempotent_and_ranks_by_position(self):
+        players = pd.DataFrame({"player_id": ["A", "B", "C"], "team_name": ["T1", "T2", "T3"], "position": ["QB", "QB", "QB"], "grade": [90.0, 80.0, 70.0],
+                                "starter": [True, True, False]})
+        awards = {"MVP": {"player_id": "A", "name": "A", "team": "T1", "position": "QB", "score": 10.0}, "Rookie of the Year": None}
+        H.record_season(2030, players, awards, "T1", "T2")
+        H.record_season(2030, players, awards, "T1", "T2")
+        g = H._history()
+        self.assertEqual(len(g[g["year"] == 2030]), 3)                            # C est dans la zone Pro Bowl : conservé
+        self.assertEqual(int(g[g["player_id"] == "A"]["rank"].iloc[0]), 1)
+        self.assertEqual(len(pd.read_csv(H.HONORS)), 1)
+        self.assertEqual(len(pd.read_csv(H.CHAMPIONS)), 1)
+
+    def candidates_for(self, year, rows, retired):
+        from unittest import mock
+        table = pd.DataFrame([{"player_id": p, "year": y, "name": n, "team": "T", "position": pos} for p, n, pos, y in rows])
+        with mock.patch("Game.career_stats.season_table", return_value=table):
+            from Game import records
+            return H.candidates(year, career=career([(p, n, pos, 12, 0) for p, n, pos, _ in rows]), retired=set(retired))
+
+    def test_wait_period_and_ballot_limit(self):
+        self.history(grades("G", range(2020, 2033), rank=1))
+        rows = [("G", "Great", "OL", 2032)]
+        self.assertTrue(self.candidates_for(2033, rows, ["G"]).empty)                 # retiré depuis 1 saison seulement
+        self.assertEqual(len(self.candidates_for(2034, rows, ["G"])), 1)
+        self.assertTrue(self.candidates_for(2034, rows, []).empty)                    # toujours en activité
+        pd.DataFrame({"player_id": ["G"], "ballots": [H.BALLOT_YEARS]}).to_csv(H.BALLOT, index=False)
+        self.assertTrue(self.candidates_for(2034, rows, ["G"]).empty)                 # sorti du bulletin
+
+    def test_election_class_size_first_ballot_and_no_double_vote(self):
+        rows = []
+        cand = pd.DataFrame([{"player_id": f"P{i}", "name": f"N{i}", "position": "QB", "seasons": 14, "total": 60.0 + i, "allpro": 3, "probowl": 1, "rings": 0,
+                              "titles": {}, "ballots": 0} for i in range(7)] +
+                            [{"player_id": "S", "name": "Superstar", "position": "WR", "seasons": 15, "total": 120.0, "allpro": 9, "probowl": 2, "rings": 3,
+                              "titles": {"MVP": 2}, "ballots": 0},
+                             {"player_id": "W", "name": "Weak", "position": "WR", "seasons": 8, "total": 30.0, "allpro": 0, "probowl": 1, "rings": 0, "titles": {}, "ballots": 0}])
+        new = H.elect(2040, cand)
+        names = {m["player_id"] for m in new}
+        self.assertEqual(len(new), H.CLASS_MAX)                                    # la classe est limitée
+        self.assertIn("S", names)
+        self.assertNotIn("W", names)                                                # sous le seuil
+        self.assertTrue(next(m for m in new if m["player_id"] == "S")["first_ballot"])
+        again = H.elect(2040, cand)                                                 # une seule élection par année
+        self.assertEqual(len(H.members()), H.CLASS_MAX)
+        self.assertEqual({m["player_id"] for m in again}, names)
+        votes = H.ballot().set_index("player_id")["ballots"]
+        self.assertEqual(int(votes["P0"]), 1)                                       # recalé : un vote de plus
+        self.assertNotIn("W", votes.index)
+        self.assertEqual(H.induction_year("S"), 2040)
+        self.assertIsNone(H.induction_year("P0"))
+
+    def test_view_lists_classes_and_position_counts(self):
+        cand = pd.DataFrame([{"player_id": "S", "name": "Superstar", "position": "WR", "seasons": 15, "total": 120.0, "allpro": 9, "probowl": 2, "rings": 3,
+                              "titles": {}, "ballots": 0}])
+        H.elect(2040, cand)
+        v = H.view(2041)
+        self.assertEqual(v["total"], 1)
+        self.assertEqual(v["classes"][0]["year"], 2040)
+        self.assertEqual(v["by_position"], {"WR": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

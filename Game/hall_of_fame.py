@@ -1,0 +1,212 @@
+"""
+Hall of Fame : élection annuelle des anciens joueurs.
+
+Mémoire de la ligue (fichiers de Players/, écrits à la fin de chaque saison par `record_season`) :
+  * season_honors.csv  trophées de la saison (MVP, meilleur attaquant / défenseur, rookie) ;
+  * champions.csv      vainqueur et finaliste du Super Bowl ;
+  * grade_history.csv  note de chaque titulaire en fin de saison avec son rang au poste dans la ligue : permet de juger les postes sans statistiques
+                       (ligne offensive, défenseurs de couverture, spécialistes) ;
+  * hall_of_fame.csv   membres (année d'intronisation, score, résumé) ;  hof_ballot.csv  nombre de votes subis par chaque candidat.
+
+Le score d'un joueur se calcule POSTE PAR POSTE : saisons All-Pro (rang au poste dans la ligue), Pro Bowl, trophées, bagues, longévité de titulaire et production
+statistique rapportée au meilleur de son poste (un QB ne l'emporte pas sur un OL parce qu'il a plus de statistiques de comptage).
+Un joueur devient éligible WAIT_YEARS saisons après sa dernière saison, reste sur le bulletin BALLOT_YEARS élections, et chaque année les meilleurs candidats
+au-dessus de MIN_SCORE entrent (CLASS_MAX au plus, plus les premiers votes d'un score exceptionnel).
+"""
+import json
+import os
+
+import numpy as np
+import pandas as pd
+
+HONORS, CHAMPIONS, GRADES = "Players/season_honors.csv", "Players/champions.csv", "Players/grade_history.csv"
+MEMBERS, BALLOT = "Players/hall_of_fame.csv", "Players/hof_ballot.csv"
+
+ALLPRO_SLOTS = {"QB": 1, "RB": 1, "WR": 2, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "CB": 2, "S": 2, "K": 1, "P": 1, "LS": 1}      # 1re équipe de la saison
+PROBOWL_FACTOR = 2.5                                         # le Pro Bowl : 2,5 x plus de places que l'All-Pro
+POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0}
+PRODUCTION_MAX = 30.0
+PRODUCTION_REF = {"QB": 750, "RB": 400, "WR": 270, "TE": 265, "DL": 460, "LB": 360, "CB": 140, "S": 290, "K": 190}      # score de comptage d'une grande carrière à chaque poste
+WAIT_YEARS, BALLOT_YEARS = 2, 10
+MIN_SCORE, CLASS_MAX, FIRST_BALLOT_SCORE = 45.0, 4, 85.0
+HONOR_TITLES = tuple(k for k in POINTS if k not in ("allpro", "probowl", "starter", "ring"))
+
+
+def _read(path, cols):
+    if os.path.exists(path):
+        df = pd.read_csv(path, dtype={"player_id": str} if "player_id" in cols else None)
+        return df
+    return pd.DataFrame(columns=cols)
+
+
+def _append(path, cols, rows, key_year=None):
+    df = _read(path, cols)
+    if key_year is not None and len(df):
+        df = df[df["year"] != key_year]
+    add = pd.DataFrame(rows, columns=cols)
+    out = add if df.empty else pd.concat([df, add], ignore_index=True)
+    out.to_csv(path, index=False)
+    return out
+
+
+# --- mémoire de la saison
+def record_season(year, players, awards=None, champion=None, runner_up=None):
+    """Enregistre la saison `year` : honneurs, champion, notes des titulaires avec rang au poste. `players` : DataFrame (player_id, name, team_name, position, grade, starter)."""
+    rows = []
+    for title, w in (awards or {}).items():
+        if isinstance(w, dict) and w.get("player_id"):
+            rows.append([year, title, w["player_id"], w.get("name"), w.get("team"), w.get("position"), w.get("score")])
+    _append(HONORS, ["year", "title", "player_id", "name", "team", "position", "score"], rows, key_year=year)
+    if champion:
+        _append(CHAMPIONS, ["year", "champion", "runner_up"], [[year, champion, runner_up]], key_year=year)
+    if players is not None and len(players):
+        p = players.copy()
+        p["rank"] = p.groupby("position")["grade"].rank(ascending=False, method="first").astype(int)
+        keep = p[p["starter"] | (p["rank"] <= p["position"].map(ALLPRO_SLOTS).fillna(1) * (1 + PROBOWL_FACTOR))]
+        rows = [[r.player_id, year, r.team_name, r.position, round(float(r.grade), 1), int(r.rank), bool(r.starter)] for r in keep.itertuples()]
+        _append(GRADES, ["player_id", "year", "team", "position", "grade", "rank", "starter"], rows, key_year=year)
+
+
+def record_from_save(save, awards):
+    """Appelé à la fin de la saison de jeu : lit la ligue (effectif, résultat du Super Bowl) et enregistre."""
+    from Game import season
+    year = save["year"]
+    champion = runner = None
+    path = f"Games/{year}/super_bowl_result.csv"
+    if os.path.exists(path):
+        sb = pd.read_csv(path).iloc[0]
+        home_won = sb["Home_Score"] > sb["Away_Score"]
+        champion, runner = (sb["Home"], sb["Away"]) if home_won else (sb["Away"], sb["Home"])
+    record_season(year, season._roster_players(save), awards, champion, runner)
+    return elect(year)
+
+
+# --- score d'un joueur
+def _history():
+    return _read(GRADES, ["player_id", "year", "team", "position", "grade", "rank", "starter"])
+
+
+def score_players(career, grades=None, honors=None, champions=None):
+    """DataFrame (player_id, name, position, last_year, seasons, score, détail) pour tous les joueurs de `career` (table de carrière : voir Game/records.career_table)."""
+    grades = _history() if grades is None else grades
+    honors = _read(HONORS, ["year", "title", "player_id", "name", "team", "position", "score"]) if honors is None else honors
+    champions = _read(CHAMPIONS, ["year", "champion", "runner_up"]) if champions is None else champions
+    out = []
+    ring_keys = set(zip(champions["year"], champions["champion"]))
+    g = grades.groupby("player_id") if len(grades) else None
+    h = honors.groupby("player_id") if len(honors) else None
+    for r in career.itertuples():
+        pos = r.position
+        slots = ALLPRO_SLOTS.get(pos, 1)
+        gr = g.get_group(r.player_id) if g is not None and r.player_id in g.groups else grades.iloc[0:0]
+        allpro = int((gr["rank"] <= slots).sum())
+        probowl = int(((gr["rank"] > slots) & (gr["rank"] <= slots * (1 + PROBOWL_FACTOR))).sum())
+        starter = int(gr["starter"].astype(bool).sum())
+        rings = int(sum(1 for t in gr[gr["starter"].astype(bool)].itertuples() if (t.year, t.team) in ring_keys))
+        titles = {}
+        if h is not None and r.player_id in h.groups:
+            for t in h.get_group(r.player_id)["title"]:
+                titles[t] = titles.get(t, 0) + 1
+        ref = PRODUCTION_REF.get(pos)
+        production = min(PRODUCTION_MAX, PRODUCTION_MAX * float(r.score) / ref) if ref else 0.0
+        starter_years = starter if len(gr) else int(r.seasons)           # joueurs d'avant l'historique des notes : leurs saisons jouées
+        total = (POINTS["allpro"] * allpro + POINTS["probowl"] * probowl + POINTS["starter"] * starter_years + POINTS["ring"] * rings
+                 + sum(POINTS.get(t, 0.0) * n for t, n in titles.items()) + production)
+        out.append({"player_id": r.player_id, "name": r.name, "position": pos, "seasons": int(r.seasons), "total": round(total, 1),
+                    "allpro": allpro, "probowl": probowl, "rings": rings, "titles": titles, "starter_years": starter_years, "production": round(production, 1)})
+    return pd.DataFrame(out)
+
+
+def summary(row):
+    """Résumé d'une ligne de `score_players` : « 4x All-Pro, MVP, 2 bagues… »."""
+    bits = []
+    if row["allpro"]:
+        bits.append(f"{row['allpro']}x All-Pro")
+    if row["probowl"]:
+        bits.append(f"{row['probowl']}x Pro Bowl")
+    for t, n in sorted(row["titles"].items(), key=lambda x: -POINTS.get(x[0], 0)):
+        bits.append((f"{n}x " if n > 1 else "") + {"Best offensive player": "Offensive Player of the Year", "Best defensive player": "Defensive Player of the Year"}.get(t, t))
+    if row["rings"]:
+        bits.append(f"{row['rings']} Super Bowl ring{'s' if row['rings'] > 1 else ''}")
+    bits.append(f"{row['seasons']} seasons")
+    return ", ".join(bits)
+
+
+# --- élection
+def members():
+    return _read(MEMBERS, ["player_id", "name", "position", "year", "score", "ballots", "first_ballot", "summary"])
+
+
+def ballot():
+    return _read(BALLOT, ["player_id", "ballots"])
+
+
+def candidates(year, career=None, retired=None):
+    """Joueurs éligibles pour l'élection de `year` avec leur score : retraités depuis WAIT_YEARS saisons, non membres, encore sur le bulletin."""
+    from Game import career_stats, records
+    table = career_stats.season_table()
+    if career is None:
+        career = records.career_table(table)
+    if retired is None:
+        retired = set(pd.read_csv("Players/retired_players.csv")["player_id"].astype(str)) if os.path.exists("Players/retired_players.csv") else set()
+    if career is None or career.empty:
+        return pd.DataFrame()
+    last = table.groupby("player_id")["year"].max()
+    scored = score_players(career)
+    if scored.empty:
+        return scored
+    scored["last_year"] = scored["player_id"].map(last)
+    done = set(members()["player_id"].astype(str))
+    seen = ballot().set_index("player_id")["ballots"].to_dict()
+    ok = scored[scored["player_id"].isin(retired) & (scored["last_year"] <= year - WAIT_YEARS) & ~scored["player_id"].isin(done)].copy()
+    ok["ballots"] = ok["player_id"].map(seen).fillna(0).astype(int)
+    return ok[ok["ballots"] < BALLOT_YEARS]
+
+
+def elect(year, cand=None):
+    """Élection de `year` : retourne la liste des nouveaux membres. Idempotente (une seule élection par année)."""
+    mem = members()
+    if len(mem) and (mem["year"] == year).any():
+        return mem[mem["year"] == year].to_dict("records")
+    cand = candidates(year) if cand is None else cand
+    if cand is None or cand.empty:
+        return []
+    cand = cand[cand["total"] >= MIN_SCORE].sort_values("total", ascending=False)
+    first = cand[(cand["ballots"] == 0) & (cand["total"] >= FIRST_BALLOT_SCORE)]
+    chosen = list(cand.head(CLASS_MAX)["player_id"])
+    chosen += [p for p in first["player_id"] if p not in chosen]
+    new = []
+    for r in cand[cand["player_id"].isin(chosen)].itertuples():
+        new.append({"player_id": r.player_id, "name": r.name, "position": r.position, "year": year, "score": r.total, "ballots": int(r.ballots) + 1,
+                    "first_ballot": bool(r.ballots == 0), "summary": summary({"allpro": r.allpro, "probowl": r.probowl, "titles": r.titles, "rings": r.rings, "seasons": r.seasons})})
+    if new:
+        _append(MEMBERS, ["player_id", "name", "position", "year", "score", "ballots", "first_ballot", "summary"], [list(m.values()) for m in new])
+    seen = ballot().set_index("player_id")["ballots"].to_dict()
+    for r in cand.itertuples():                                            # chaque candidat sérieux compte un vote de plus
+        seen[r.player_id] = int(r.ballots) + 1
+    pd.DataFrame({"player_id": list(seen), "ballots": list(seen.values())}).to_csv(BALLOT, index=False)
+    return new
+
+
+def view(year=None, limit=15):
+    """Pour l'interface : membres par classe, candidats les mieux placés pour la prochaine élection."""
+    mem = members().sort_values(["year", "score"], ascending=[False, False])
+    classes = [{"year": int(y), "members": [{k: (None if pd.isna(v) else v) for k, v in m.items()} for m in g.to_dict("records")]} for y, g in mem.groupby("year", sort=False)]
+    by_pos = mem.groupby("position").size().to_dict()
+    nxt = []
+    try:
+        yr = int(year) if year else (int(mem["year"].max()) + 1 if len(mem) else None)
+        cand = candidates(yr) if yr else pd.DataFrame()
+        if len(cand):
+            for r in cand.sort_values("total", ascending=False).head(limit).itertuples():
+                nxt.append({"player_id": r.player_id, "name": r.name, "position": r.position, "score": r.total, "ballots": int(r.ballots), "eligible": bool(r.total >= MIN_SCORE),
+                            "summary": summary({"allpro": r.allpro, "probowl": r.probowl, "titles": r.titles, "rings": r.rings, "seasons": r.seasons})})
+    except (OSError, KeyError, ValueError):
+        pass
+    return {"classes": classes, "total": int(len(mem)), "by_position": by_pos, "candidates": nxt, "threshold": MIN_SCORE}
+
+
+def induction_year(player_id):
+    mem = members()
+    row = mem[mem["player_id"].astype(str) == str(player_id)]
+    return int(row.iloc[0]["year"]) if len(row) else None

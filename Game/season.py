@@ -923,6 +923,11 @@ def compute_awards(save):
     import json
     with open(f"Games/{year}/awards.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
+    from Game import hall_of_fame
+    try:
+        hall_of_fame.record_from_save(save, result)                 # mémoire de la ligue (honneurs, champion, notes) et élection du Hall of Fame
+    except (OSError, KeyError, ValueError):
+        pass
     return result
 
 
@@ -1044,9 +1049,9 @@ def player_career_sheet(save, player_id):
                     if isinstance(winner, dict) and winner.get("player_id") == player_id:
                         awards.append({"year": y, "title": title})
     retired = pd.read_csv("Players/retired_players.csv")["player_id"].tolist() if os.path.exists("Players/retired_players.csv") else []
-    career = records.career_table(table)
-    inducted = player_id in {p["player_id"] for p in records.hall_of_fame(career, retired)}
-    return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted,
+    from Game import hall_of_fame
+    inducted = hall_of_fame.induction_year(player_id)
+    return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted is not None, "hall_of_fame_year": inducted,
             "curves": career_stats.player_curves(table, player_id)}
 
 
@@ -1056,10 +1061,8 @@ def league_records(save):
     table = career_stats.season_table()
     years = sorted(table["year"].unique().tolist()) if len(table) else []
     career = records.career_table(table)
-    retired = []
-    if os.path.exists("Players/retired_players.csv"):
-        retired = pd.read_csv("Players/retired_players.csv")["player_id"].dropna().tolist()
-    return {"years": years, "records": records.season_records(table), "hall_of_fame": records.hall_of_fame(career, retired)[:30],
+    from Game import hall_of_fame
+    return {"years": years, "records": records.season_records(table), "hall_of_fame": hall_of_fame.view(),
             "careers": [{"player_id": r.player_id, "name": r.name, "position": r.position, "team": r.team, "seasons": int(r.seasons),
                          "score": round(float(r.score))} for r in career.nlargest(10, "score").itertuples()] if len(career) else []}
 

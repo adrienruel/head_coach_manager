@@ -64,6 +64,8 @@ THRESHOLDS = {
     "rested_win_pct": (0.20, 0.65),          # victoires des équipes la semaine où elles ménagent au moins 5 titulaires : elles perdent plus, mais ne s'effondrent pas
     "buyers_win_now_share": (0.30, 0.90),    # les équipes win now achètent des joueurs avec des picks (leur part des acheteurs ne doit être ni négligeable ni exclusive)
     "sellers_rebuild_share": (0.25, 0.90),   # ... et les équipes en reconstruction vendent leurs vétérans
+    # Hall of Fame (Game/hall_of_fame.py), mesuré à partir de la 15e saison : membres par saison écoulée (NFL : 5 à 8 par an ; ici une classe de 4 au plus), poids du poste le plus représenté, postes représentés
+    "hof_per_year": (0.5, 4.0), "hof_max_position_share": (None, 0.40), "hof_positions": (8, None),
     "age_rb_starters": (23.5, 27.5), "age_qb_starters": (25.0, 32.0),      # âge moyen des titulaires RB (NFL ~25,5) et QB (NFL ~29 ; borne basse large : première mesure, à resserrer)
     "partial_wins_qb": (0.08, 0.80),         # le QB doit compter dans les victoires, à effectif égal : corrélation partielle note du QB / victoires en retirant l'effet de la note des autres titulaires
                                              # (la corrélation brute est faussée : les équipes qui paient un grand QB ont un effectif moins bon, -0,3 entre les deux, ce qui la ramène vers 0)
@@ -268,6 +270,11 @@ def coach_rotation(history, last=5):
     return mean(turnover), float(np.mean(tenure)) if tenure else None, mean(persistence), mean(link)
 
 
+def hall_of_fame_wait():
+    from Game import hall_of_fame
+    return hall_of_fame.WAIT_YEARS
+
+
 def post_tenures(history):
     """{rôle: [ancienneté en saisons des titulaires actuels]} pour HC / OC / DC : saisons consécutives dans le même poste de la même équipe (jusqu'à la dernière saison de l'historique)."""
     if "staff_json" not in history:
@@ -369,6 +376,12 @@ def alerts(history):
         check("hc_tenure", hc_t, "Average tenure of head coaches in post (seasons)")
         check("coord_tenure", coord_t, "Average tenure of coordinators in post (seasons)")
         check("max_tenure", max_t, "Longest tenure in a post (seasons)")
+    if len(history) >= 15 and "hof_members" in history and history["hof_members"].notna().any():
+        last_hof = history.dropna(subset=["hof_members"]).iloc[-1]
+        check("hof_per_year", float(last_hof["hof_members"]) / max(1, len(history) - hall_of_fame_wait()), "Hall of Fame members per season elapsed since the first election")
+        if last_hof["hof_members"] >= 10:
+            check("hof_max_position_share", float(last_hof["hof_max_position_share"]), "Share of the most represented position among Hall of Fame members")
+            check("hof_positions", int(last_hof["hof_positions"]), "Positions represented in the Hall of Fame")
     check("payroll_ratio", float(last["payroll_ratio"]), "Payroll / Salary Cap")
     check("teams_over_cap", int(last["teams_over_cap"]), "Teams over the cap")
     check("starter_age", float(last["starter_age"]), "Average Starter Age")
@@ -831,6 +844,14 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
         rows[-1]["sellers_rebuild_share"] = _tr.TRADE_STATS["sell_rebuild"] / sells if sells else None
         rows[-1]["trades_player_age"] = (_tr.TRADE_STATS["moved_age_sum"] / _tr.TRADE_STATS["moved_players"]) if _tr.TRADE_STATS["moved_players"] else None
         _tr.TRADE_STATS.clear()
+        try:
+            from Game import hall_of_fame
+            mem = hall_of_fame.members()
+            rows[-1]["hof_members"] = int(len(mem))
+            rows[-1]["hof_max_position_share"] = float(mem["position"].value_counts(normalize=True).max()) if len(mem) else None
+            rows[-1]["hof_positions"] = int(mem["position"].nunique()) if len(mem) else 0
+        except (OSError, KeyError, ValueError):
+            pass
         write_report(pd.DataFrame(rows))
         if len(rows) % 5 == 0 or len(rows) == 1:                          # point d'étape : nombre de picks par équipe sur les 3 années à venir
             r = rows[-1]
