@@ -549,7 +549,11 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     pressed_man = press and cov.family == "man"
     # 3. progression des lectures
     reads, chosen, chosen_o = [], None, 0.0
-    candidates = _targets(off, concept, rng)[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
+    order = _targets(off, concept, rng)
+    if protect:                                                # protection renforcée : le RB et le TE restés bloquer ne sortent pas en route (comme le moteur 2D)
+        staying = {id(p) for p in off.rbs[:1] + off.tes[:1]}
+        order = [t for t in order if id(t) not in staying] or order
+    candidates = order[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
     best = None
     bracket_ids = set(double_receivers or ())                  # le joueur a désigné des receveurs à doubler : bracket (ouverture en moins), les autres un peu plus libres
     qd = max(0.6, min(1.0, 0.6 + 0.4 * (dc_quality - 40.0) / 60.0))
