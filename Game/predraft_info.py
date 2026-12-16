@@ -47,11 +47,11 @@ def measurables(row):
     pw = [v for v in (_num(row, c) for c in STRENGTH_COLS) if v is not None] or [60.0]
     strength = float(np.mean(pw))
     size = _num(row, "size", 60.0)
-    forty = 4.15 + (99 - speed) * 0.0125 + 0.04 * _z("forty", pid)
     bench = max(0, int(round(4 + strength * 0.30 + 1.8 * _z("bench", pid))))
     vertical = 24.5 + (0.6 * agility + 0.4 * speed) * 0.17 + 0.9 * _z("vert", pid)
     cone = 6.55 + (99 - agility) * 0.0105 + 0.06 * _z("cone", pid)
     weight = WEIGHT.get(row.get("position"), 220) * (0.88 + 0.0024 * size) + 5 * _z("wt", pid)
+    forty = 4.15 + (99 - speed) * 0.0125 + 0.0035 * (weight - 200) + 0.04 * _z("forty", pid)     # la masse ralentit : un DT de 300 lb ne court pas comme un CB
     return {"forty": round(forty, 2), "bench": bench, "vertical": round(vertical, 1), "cone": round(cone, 2), "weight": int(round(weight))}
 
 

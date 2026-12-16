@@ -20,6 +20,12 @@ class Measurables(unittest.TestCase):
         self.assertEqual(info.measurables(row("A")), info.measurables(row("A")))
         self.assertGreater(info.measurables(row("B", strength=95))["bench"], info.measurables(row("B", strength=30))["bench"])
 
+    def test_heavy_linemen_do_not_run_like_corners(self):
+        dt = info.measurables(row("D", position="DL", speed=75, size=90))
+        cb = info.measurables(row("D", position="CB", speed=75, size=50))
+        self.assertGreater(dt["forty"], cb["forty"] + 0.3)
+        self.assertGreater(dt["forty"], 4.6)
+
     def test_technical_reads_use_the_position_key_attributes_and_are_stable(self):
         reads = info.technical(row("A"), "workout", "T", 2026)
         self.assertEqual([r["attribute"] for r in reads], ["catching", "route running", "agility", "speed"])
