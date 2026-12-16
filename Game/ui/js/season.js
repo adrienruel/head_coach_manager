@@ -74,7 +74,7 @@ async function loadAllPro(year){
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";
-  return `<div class="card"><h2>Your team news</h2>${n.map(x=>`<p class="warn">Week ${x.week}: ${esc(x.text)}</p>`).join("")}</div>`;
+  return `<div class="card"><h2>Your team news</h2>${n.map(x=>`<p class="warn">${x.week?`Week ${x.week}`:"Preseason"}: ${esc(x.text)}</p>`).join("")}</div>`;
 }
 function scenarioCard(s){
   const c=s.scenario; if(!c)return "";
@@ -104,7 +104,15 @@ function seasonCommon(s,me){
   const divs={};s.standings.forEach(r=>(divs[r.Division]??=[]).push(r));
   return `<div class="card"><h2>Standings</h2><div class="grid2">${Object.keys(divs).sort().map(d=>`<table class="scores"><tr><th colspan="3">${esc(d)}</th></tr>${divs[d].map(r=>`<tr ${r.Team===me?'style="font-weight:700"':""}><td>${esc(r.Team)}</td><td class="num">${r.Wins}-${r.Losses}${r.Ties?"-"+r.Ties:""}</td></tr>`).join("")}</table>`).join("")}</div></div>`;
 }
-const gameRow=(g,me)=>`<tr><td>S${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)}</td><td class="num">${g.result?g.Home_Score+"–"+g.Away_Score:""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"Upcoming"}</b></td><td>${g.result&&g.GameId!=null?`<button class="btn" onclick="showBoxScore('${g.GameId}')">Box</button>`:""}</td></tr>`;
+const gameRow=(g,me)=>`<tr><td class="muted">Wk ${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)}</td><td class="num">${g.result?(g.Home===me?g.Home_Score+"–"+g.Away_Score:g.Away_Score+"–"+g.Home_Score):""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"Upcoming"}</b></td><td>${g.result&&g.GameId!=null?`<button class="btn" onclick="showBoxScore('${g.GameId}')">Box</button>`:""}</td></tr>`;
+/* semaines de saison régulière sans match de l'équipe : ligne « Bye » à sa place */
+function withByes(games){
+  const reg=games.filter(g=>Number.isFinite(+g.Week)), weeks=reg.map(g=>+g.Week);
+  if(!weeks.length)return games;
+  const max=Math.max(...weeks), out=[];
+  for(let w=1;w<=max;w++){const g=reg.filter(x=>+x.Week===w);if(g.length)out.push(...g);else out.push({bye:true,Week:w})}
+  return out.concat(games.filter(g=>!Number.isFinite(+g.Week)));
+}
 async function engineCard(){
   const m=await api("/api/match_engine"), e=m.engine, le=m.live_engine||"2d";
   return `<div class="card"><div class="row"><b>Game engine</b>
@@ -153,7 +161,7 @@ async function vSeasonBody(){
       ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
       <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
-      <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
+      <div class="sub" data-sub="league"><div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${withByes(s.my_games).map(g=>g.bye?`<tr class="muted"><td>Wk ${g.Week}</td><td colspan="4">Bye week</td></tr>`:gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
     setSub("season",SUBS.season||"week");
@@ -170,7 +178,7 @@ async function vSeasonBody(){
     <p>Summary ${esc(me)}: <b>${myStand.Wins}-${myStand.Losses}${myStand.Ties?"-"+myStand.Ties:""}</b> · ${s.made_playoffs?"<b class='good'>playoff qualified</b>":"<span class='muted'>unqualified</span>"}</p>
     <p>Champion: <b>${esc(s.champion)}</b>${s.champion===me?" 🏆":""}</p>
     <button class="btn primary" onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div>${await jobCard()}
-   <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>
+   <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${withByes(s.my_games).map(g=>g.bye?`<tr class="muted"><td>Wk ${g.Week}</td><td colspan="4">Bye week</td></tr>`:gameRow(g,me)).join("")}</table></div>
    <div class="card"><h2>Playoffs</h2>${rnd("Wild card",s.wildcard)}${rnd("Divisional",s.divisional)}${rnd("Conference Finals",s.conference)}${rnd("Super Bowl",[s.super_bowl])}</div></div>
    ${scenarioCard(s)}<div id="recs"></div>${ownerCard(s)}${awardsCard(s)}${leadersCard(s)}${seasonCommon(s,me)}`;
   loadRecords();

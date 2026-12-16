@@ -141,7 +141,7 @@ def firing_review(save):
         rank = float((scores < c["rating"]).mean())
         reasons = []
         if rank < WEAK_SHARE:
-            reasons.append(f"among the {round(WEAK_SHARE * 100)} % of the weakest in the league at this position")
+            reasons.append(f"among the {round(WEAK_SHARE * 100)}% of the weakest in the league at this position")
         if role == "HC" and wins is not None and wins <= 6:
             reasons.append(f"seulement {wins} last season's wins")
         if role == "OC" and team in bad_off:

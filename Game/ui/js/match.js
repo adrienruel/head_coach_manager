@@ -249,7 +249,7 @@ function decisionPanel(l){
   }
   if(p.kind==="fourth"){
     return `<div class="card"><h2 class="mt0">4th down & ${p.distance}</h2>
-      <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)} % success rate · staff advice: <b>${esc({go:"go for it",fg:"field goal",punt:"punt"}[p.suggested])}</b></p>
+      <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)}% success rate · staff advice: <b>${esc({go:"go for it",fg:"field goal",punt:"punt"}[p.suggested])}</b></p>
       <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Attempt 1st down</button>
         <button class="btn ${p.suggested==="fg"?"primary":""}" onclick="liveSend({action:'call',choice:'fg'})">Field goal</button>
         <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Punt</button></p></div>`;
@@ -290,8 +290,8 @@ async function vScouting(){
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <select title="Season analyzed" onchange="cache.scoutYear=this.options[this.selectedIndex].dataset.cur?null:+this.value;vScouting()">${[d.current_year,...d.years.filter(y=>y!==d.current_year)].map(y=>`<option value="${y}" ${y===d.current_year?"data-cur=1":""} ${y===d.year?"selected":""}>${y}${y===d.current_year?" (current)":""}</option>`).join("")}</select>
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>
-    <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
-    ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`S${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
+    <p class="muted">${d.games} game${d.games===1?"":"s"} analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
+    ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`Wk ${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
   if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
   const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
   const offense=`<div class="card"><h2>Offense</h2>

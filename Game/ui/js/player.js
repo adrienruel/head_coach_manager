@@ -93,11 +93,11 @@ async function vStats(){
   if(view==="teams"&&d.archived){
     body=`<p class="muted">Season archived: only individual statistics are kept.</p>`;
   }else if(view==="teams"){
-    body=table([{h:"Team",k:"team"},...d.team_columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>r[c[0]]??0}))],d.teams,"statteams");
+    body=table([{h:"Team",k:"team",f:r=>r.team===S.team?`<b>${esc(r.team)}</b>`:esc(r.team)},...d.team_columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>statCell(r[c[0]]??0,c[0])}))],d.teams,"statteams");
   }else{
     const t=d.players[cat];
     body=table([{h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Team",k:"team"},{h:"GP",k:"games",num:1},
-      ...t.columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>r[c[0]]??"-"}))],t.rows,"statp_"+cat);
+      ...t.columns.map(c=>({h:c[1],k:c[0],num:1,f:r=>statCell(r[c[0]],c[0])}))],t.rows.map(r=>({...r,_mine:r.team===S.team})),"statp_"+cat);
   }
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Statistics</h2>
     <select onchange="cache.statsYear=this.value;vStats()">${d.years.map(y=>`<option ${y===d.year?"selected":""}>${y}</option>`).join("")}</select>
@@ -146,5 +146,11 @@ function collegeBlock(d){
 }
 function conductBlock(d){
   const c=d.conduct; if(!c||!c.length)return "";
-  return `<h3 class="sech">Disciplinary record</h3><table class="scores">${c.map(x=>`<tr><td class="muted">${x.year} · S${x.week}</td><td>${esc(x.incident)}</td><td>${x.games?`<span class="bad">${x.games} game${x.games>1?"s":""}</span>`:`<span class="muted">amende</span>`}${x.cut?` <span class="chip bad" title="His team parted ways with him after this incident">cut</span>`:""}</td></tr>`).join("")}</table>`;
+  return `<h3 class="sech">Disciplinary record</h3><table class="scores">${c.map(x=>`<tr><td class="muted">${x.year} · Wk ${x.week}</td><td>${esc(x.incident)}</td><td>${x.games?`<span class="bad">${x.games} game${x.games>1?"s":""}</span>`:`<span class="muted">amende</span>`}${x.cut?` <span class="chip bad" title="His team parted ways with him after this incident">cut</span>`:""}</td></tr>`).join("")}</table>`;
+}
+/* cellule de statistique : même nombre de décimales dans une colonne (taux et moyennes à 1 décimale, totaux entiers) */
+function statCell(v,key){
+  if(v==null||v==="")return "-";
+  const x=Number(v);if(!Number.isFinite(x))return esc(String(v));
+  return /rating|pct|avg|per_|rate/.test(key)||!Number.isInteger(x)?x.toFixed(1):String(x);
 }

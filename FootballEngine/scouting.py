@@ -229,27 +229,27 @@ def _keys(rep) -> List[str]:
     o, d = rep["offense"], rep["defense"]
     team = rep["team"]
     if o["plays"] >= 30:
-        keys.append(f"{team} passes {o['pass_pct']:.0f}% of the time ({o['yds_per_att']:.1f} yds/pass, {o['ypc']:.1f} yds/run).")
+        keys.append(f"The {team} pass {o['pass_pct']:.0f}% of the time ({o['yds_per_att']:.1f} yds/pass, {o['ypc']:.1f} yds/run).")
         third_long = next((s for s in o["by_situation"] if s["situation"] == "3rd & long (8+)"), None)
         if third_long and third_long["plays"] >= 6:
-            keys.append(f"On 3rd & long, pass to {third_long['pass_pct']:.0f} % of times.")
+            keys.append(f"On 3rd & long, pass to {third_long['pass_pct']:.0f}% of times.")
         short = [s for s in o["by_situation"] if "court" in s["situation"] and s["plays"] >= 5]
         if short:
             avg = sum(s["pass_pct"] * s["plays"] for s in short) / sum(s["plays"] for s in short)
-            keys.append(f"Short situations: {100 - avg:.0f} % rushing.")
+            keys.append(f"Short situations: {100 - avg:.0f}% rushing.")
         if o["personnel"]:
             top = o["personnel"][0]
-            keys.append(f"Most used staff: {top['personnel']} ({top['share']:.0f} %, {top['pass_pct']:.0f} % passing).")
+            keys.append(f"Most used personnel: {top['personnel']} ({top['share']:.0f}%, {top['pass_pct']:.0f}% passing).")
         if o["pass_depth"]:
             deep = next((x for x in o["pass_depth"] if x["name"] == "deep"), None)
             if deep and deep["share"] >= 18:
-                keys.append(f"Play deep ({deep['share']:.0f} % of passes).")
+                keys.append(f"Play deep ({deep['share']:.0f}% of passes).")
         if o["sack_pct"] >= 8:
-            keys.append(f"Fragile protection: {o['sack_pct']:.1f} % of sacks.")
+            keys.append(f"Fragile protection: {o['sack_pct']:.1f}% of sacks.")
     if d and d["plays"] >= 30 and d["coverages"]:
         top = d["coverages"][0]
-        keys.append(f"Favorite coverage: {top['name']} ({top['share']:.0f} %) ; {d['man_pct']:.0f} % of man, {d['zone_pct']:.0f} % of zone.")
-        keys.append(f"Blitz {d['blitz_pct']:.0f} % of time ({d['blitz_third_pct']:.0f} % on 3rd down).")
+        keys.append(f"Favorite coverage: {top['name']} ({top['share']:.0f}%); {d['man_pct']:.0f}% of man, {d['zone_pct']:.0f}% of zone.")
+        keys.append(f"Blitz {d['blitz_pct']:.0f}% of time ({d['blitz_third_pct']:.0f}% on 3rd down).")
         weak = max((c for c in d["coverages"] if c["share"] >= 8), key=lambda c: c["yds_per_att_allowed"], default=None)
         if weak:
             keys.append(f"Most vulnerable at {weak['name']} ({weak['yds_per_att_allowed']:.1f} yds/pass yards allowed).")

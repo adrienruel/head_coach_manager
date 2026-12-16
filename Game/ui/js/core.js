@@ -192,7 +192,7 @@ function table(cols,rows,id){
   const k=sortKey[id];
   if(k){rows=[...rows].sort((a,b)=>{const x=a[k.c],y=b[k.c];const r=(x==null)-(y==null)||(typeof x==="string"?x.localeCompare(y):x-y);return k.d*r})}
   return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th class="${c.num?"num":""}" onclick="sortBy('${id}','${c.k||""}')">${c.h}${k&&k.c===c.k?(k.d>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead>
-  <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.num?"num":""}">${c.f?c.f(r):esc(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  <tbody>${rows.map(r=>`<tr${r&&r._mine?' class="mine"':""}>${cols.map(c=>`<td class="${c.num?"num":""}">${c.f?c.f(r):esc(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function sortBy(id,c){if(!c)return;const k=sortKey[id];sortKey[id]={c,d:k&&k.c===c?-k.d:-1};render2()}
 const nameLink=r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name||r.Player)}</a>`;

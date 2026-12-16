@@ -27,7 +27,7 @@ async function vRoster(){
      ${check.issues.length?`<p class="bad">${check.issues.map(esc).join("<br>")}</p><button class="btn" onclick="autoFix()">Auto-correct (free agents + cuts)</button>`:`<p class="good">Roster valid for the season.</p>`}
    </div>
    <div class="card">${table([
-     {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)+(r.role&&r.role!==r.position?` <span class="muted fs11">${r.role}</span>`:"")},{h:"Age",k:"age",num:1},{h:"Grade",k:"character",f:r=>charTag(r.character)},
+     {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)+(r.role&&r.role!==r.position?` <span class="muted fs11">${r.role}</span>`:"")},{h:"Age",k:"age",num:1},{h:"Conduct",k:"character",f:r=>charTag(r.character)},
      {h:"Grade",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Form",k:"production",num:1,f:r=>r.production==null?"–":`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
      {h:"Health",k:"injured_weeks",num:1,f:r=>r.suspended_weeks>0?`<span class="bad" title="Still suspended ${r.suspended_weeks} game(s)">⛔ ${r.suspended_weeks} m.</span>`:r.injured_weeks>0?`<span class="bad" title="Still Out ${r.injured_weeks} Week(s)">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
@@ -47,7 +47,7 @@ async function vRoster(){
 async function cutAdviceCard(canCut){
   let a;try{a=await api("/api/cut_advice")}catch(e){return""}
   if(!a.suggestions.length)return"";
-  return`<div class="card"><div class="row"><h2 class="m0">Staff cut advice</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} player${a.over>1?"s":""} too many</b> (${a.size}/${a.limit})`:`effectif ${a.size}/${a.limit}`} · never a starter, never a position below its minimum</span></div>
+  return`<div class="card"><div class="row"><h2 class="m0">Staff cut advice</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} player${a.over>1?"s":""} too many</b> (${a.size}/${a.limit})`:`roster ${a.size}/${a.limit}`} · never a starter, never a position below its minimum</span></div>
     ${table([{h:"Player",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>`},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},{h:"Grade",k:"grade",num:1,f:r=>gr(r.grade)},
       {h:"Why",f:r=>`<span class="muted fs12">${r.reasons.map(esc).join(" · ")}</span>`},
       {h:"",f:r=>canCut?`<button class="btn" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Cut</button>`:""}],a.suggestions,"cutadvice")}</div>`;

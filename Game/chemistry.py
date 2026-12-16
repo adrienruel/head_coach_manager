@@ -356,7 +356,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
             morale[pid] = max(5.0, morale[pid] - FRUSTRATION * deficit * float(sens.get(pid, 1.0)))
         if r["team_name"] == me and deficit > 0.3 and morale[pid] < REQUEST_BELOW and pid not in promises and cooldown.get(pid, -99) <= week                 and not any(q["player_id"] == pid for q in reqs):
             reqs.append({"player_id": pid, "name": r["name"], "position": r["position"], "week": int(week), "share": round(share * 100)})
-            news.append(f"Locker room: {r['name']} ({r['position']}) requests more playing time ({round(share * 100)} % of plays).")
+            news.append(f"Locker room: {r['name']} ({r['position']}) requests more playing time ({round(share * 100)}% of plays).")
     # promesses : tenues si le joueur a vraiment joué ce qu'il attendait, rompues à l'échéance sinon
     for pid, due in list(promises.items()):
         if pid not in fi.index or fi.loc[pid, "team_name"] != me:

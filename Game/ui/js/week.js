@@ -48,7 +48,7 @@ async function offenseCampCard(){
       <label class="muted fs12"><input type="checkbox" id="campBook" checked onchange="campBookToggle(this.checked)"> Only my coordinator's playbook</label>
       <button class="btn primary ml-auto" onclick="runCamp()">Start training camp</button></div>
     <div id="campPlays">${campPlaysHtml()}</div>
-    <h3 class="sech">Players <span class="muted fs12 fw4">who works on the base · columns: learning, mastery of the selected plays</span></h3>
+    <h3 class="sech">Players <span class="muted fs12 fw4">who work on the base · columns: learning, mastery of the selected plays</span></h3>
     <div id="campPlayers">${campPlayersHtml()}</div></div>`;
 }
 function campChip(p){
@@ -105,7 +105,7 @@ async function defenseCampCard(){
       <label class="muted fs12"><input type="checkbox" checked onchange="dcampBookToggle(this.checked)"> Only my coordinator's playbook</label>
       <button class="btn primary ml-auto" onclick="runDefenseCamp()">Start defensive camp</button></div>
     <div id="dcampKeys">${dcampKeysHtml()}</div>
-    <h3 class="sech">Players <span class="muted fs12 fw4">who works on the base · columns: learning, mastery of the selected elements</span></h3>
+    <h3 class="sech">Players <span class="muted fs12 fw4">who work on the base · columns: learning, mastery of the selected elements</span></h3>
     <div id="dcampPlayers">${dcampPlayersHtml()}</div></div>`;
 }
 function dcampChip(k){
@@ -147,7 +147,7 @@ function trainingBlock(t){
     <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
     ${stBlock(t.special_teams)}
     ${sitBlock(t.situational)}
-    ${r?`<p class="muted fs12">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
+    ${r?`<p class="muted fs12">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
 }
 function stBlock(st){
   if(!st)return "";
@@ -158,7 +158,7 @@ function stBlock(st){
     <p class="row">${Object.entries(st.options).map(([k,v])=>`<button class="btn ${st.share===v?"primary":""}" onclick="setSt(${v})">${lab[k]}</button>`).join("")}</p>
     <div class="bar"><span class="l">Preparation</span><div class="t"><i class="cur" style="width:${st.readiness}%"></i></div><b style="width:34px;text-align:right">${Math.round(st.readiness)}</b></div>
     <p class="muted fs12">${st.rank?`#${st.rank} of ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
-      (a chunk ≈ +1.5 yards per turnover, +1% field goal success, longer returns) ; an AI team trains at 10% (prep ~75).</p>${stAdvice(st.suggestions)}`;
+      (a chunk ≈ +1.5 yards per turnover, +1% field goal success, longer returns); an AI team trains at 10% (prep ~75).</p>${stAdvice(st.suggestions)}`;
 }
 function stAdvice(sg){
   if(!sg)return "";
@@ -190,12 +190,12 @@ function sitAdvice(a,labels){
   if(!a)return "";
   const is=a.issues||[];
   return `<p style="font-size:12px;margin:6px 0 2px"><b>Staff advice</b>${a.level?` — suggested practice: <b>${esc(a.level)}</b>`:""}${a.focus?`, priority: <b>${esc(labels[a.focus])}</b>`:""}. ${esc(a.why)}</p>
-    ${is.length?`<p class="muted fs12 my2">${is.map(x=>`${esc(x.label)} (${x.side}): ${Math.round(x.rate*100)} % vs ${Math.round(x.league*100)} % on ${x.plays} plays`).join(" · ")}</p>`:""}`;
+    ${is.length?`<p class="muted fs12 my2">${is.map(x=>`${esc(x.label)} (${x.side}): ${Math.round(x.rate*100)}% vs ${Math.round(x.league*100)}% on ${x.plays} plays`).join(" · ")}</p>`:""}`;
 }
 async function setSitFocus(v){try{await api("/api/sit_focus",{situation:v});toast(v?"Priority set for this week":"All situations equally");vSeason()}catch(e){toast(e.message,true)}}
-async function setSit(v){try{await api("/api/sit_practice",{share:v});toast(`Situational football: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
-async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Special Teams: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
-async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}
+async function setSit(v){try{await api("/api/sit_practice",{share:v});toast(`Situational football: ${v}% of time`);vSeason()}catch(e){toast(e.message,true)}}
+async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Special Teams: ${v}% of time`);vSeason()}catch(e){toast(e.message,true)}}
+async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v}% playbook`);vSeason()}catch(e){toast(e.message,true)}}
 function playbookBlock(pb){
   if(!pb)return "";
   const skills=pb.filter(r=>r.skill).sort((a,b)=>b.mastery-a.mastery);

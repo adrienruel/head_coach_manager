@@ -18,7 +18,7 @@ function poachBlock(m){
   return rows?`<h3>Offers received by your coaches</h3><p class="muted">Teams with an open position want to promote your coaches (position coach → coordinator, coordinator → head coach). Keep them by increasing their salary, or let them go: their position becomes vacant.</p><table class="scores">${rows}</table>`:"";
 }
 function firingCard(m){
-  const rows=(m.review||[]).map(r=>`<tr><td><b>${esc(r.label)}</b></td><td>${esc(r.name)}</td><td class="num">${cl(r.rating)}</td><td class="num muted" title="Rank among league coaches at this position">${r.percentile} %</td>
+  const rows=(m.review||[]).map(r=>`<tr><td><b>${esc(r.label)}</b></td><td>${esc(r.name)}</td><td class="num">${cl(r.rating)}</td><td class="num muted" title="Rank among league coaches at this position">${r.percentile}%</td>
     <td class="num">${r.contract} yr${r.contract>1?"s":""} · ${money(r.salary||0)}</td><td class="num" title="Half of the remaining contract years">${r.severance?money(r.severance):"–"}</td>
     <td class="${r.advice==="fire"?"warn":"muted"}">${r.advice==="fire"?"⚠ "+r.reasons.map(esc).join(" ; "):"garder"}</td>
     <td><button class="btn danger" onclick="fireStaff('${r.role}','${esc(r.name).replace(/'/g,"")}')">Fire</button></td></tr>`).join("");
@@ -106,7 +106,7 @@ async function loadCandidates(){
       <td class="num">${cl(c.rating)}</td><td class="fs12">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
   $("#cands").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Candidates — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>
     <input placeholder="Search name" value="${esc(ST.q)}" onkeydown="if(event.key==='Enter'){ST.q=this.value;loadCandidates()}">
-    <span class="muted">Your team's appeal: ${Math.round(d.appeal*100)} %</span>
+    <span class="muted">Your team's appeal: ${Math.round(d.appeal*100)}%</span>
     <button class="btn ml-auto" onclick="ST.role=null;vStaff()">Close</button></div>
     ${ATTR_LEGEND}
     <table class="scores">${rows}</table></div>`;
@@ -162,7 +162,7 @@ function offersPanel(){
   const o=TR.offers; if(!o)return "";
   const un=(o.unsolicited||[]).map(u=>offerRow(u,u.player_id,u.name,u.position,u.age,u.my_value)).join("");
   const sw=(o.swaps||[]).map(swapRow).join("");
-  const lg=(o.league||[]).map(t=>`<tr><td class="muted">${esc(t.phase==="season"?"S"+t.week:t.phase)}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.player)} ${posTag(t.position)}</td><td class="muted">${t.picks.map(esc).join(", ")}</td></tr>`).join("");
+  const lg=(o.league||[]).map(t=>`<tr><td class="muted">${esc(t.phase==="season"?"Wk "+t.week:t.phase)}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.player)} ${posTag(t.position)}</td><td class="muted">${t.picks.map(esc).join(", ")}</td></tr>`).join("");
   return `<div class="card"><h2>Pick offers for your players</h2>${un?`<p class="muted">Teams are calling you: these offers exceed the player's value for you (offer value vs your value for the player, in trade points).</p><table class="scores">${un}</table>`:`<p class="muted">No offers for now. They refresh every trade week.</p>`}</div>
     <div class="card"><h2>Player-for-player trades offered</h2>${sw?`<table class="scores">${sw}</table>`:`<p class="muted">No trades offered for now.</p>`}</div>
     ${lg?`<div class="card"><h2>In the league</h2><table class="scores">${lg}</table></div>`:""}`;

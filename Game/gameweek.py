@@ -128,22 +128,22 @@ def _suggestions(report):
     d, o = report.get("defense"), report["offense"]
     if d:
         if d["man_pct"] >= 45:
-            out.append({"focus": "beat_man", "side": "offense", "reason": f"They play {d['man_pct']:.0f} % of man."})
+            out.append({"focus": "beat_man", "side": "offense", "reason": f"They play {d['man_pct']:.0f}% of man."})
         elif d["zone_pct"] >= 62:
-            out.append({"focus": "beat_zone", "side": "offense", "reason": f"They play {d['zone_pct']:.0f} % of zone."})
+            out.append({"focus": "beat_zone", "side": "offense", "reason": f"They play {d['zone_pct']:.0f}% of zone."})
         if d["blitz_pct"] >= 33:
-            out.append({"focus": "protection", "side": "offense", "reason": f"Blitz {d['blitz_pct']:.0f} % of time."})
+            out.append({"focus": "protection", "side": "offense", "reason": f"Blitz {d['blitz_pct']:.0f}% of time."})
         if d["ypc_allowed"] >= 4.6:
             out.append({"focus": "run_inside", "side": "offense", "reason": f"They give up {d['ypc_allowed']:.1f} Yards per rush."})
     if o["pass_pct"] >= 62:
-        out.append({"focus": "cover_short", "side": "defense", "reason": f"They pass {o['pass_pct']:.0f} % of time."})
+        out.append({"focus": "cover_short", "side": "defense", "reason": f"They pass {o['pass_pct']:.0f}% of time."})
     elif o["run_pct"] >= 47:
-        out.append({"focus": "stop_inside", "side": "defense", "reason": f"They run {o['run_pct']:.0f} % of time."})
+        out.append({"focus": "stop_inside", "side": "defense", "reason": f"They run {o['run_pct']:.0f}% of time."})
     if o["sack_pct"] >= 8:
-        out.append({"focus": "pass_rush", "side": "defense", "reason": f"Their protection gives up {o['sack_pct']:.1f} % of sacks."})
+        out.append({"focus": "pass_rush", "side": "defense", "reason": f"Their protection gives up {o['sack_pct']:.1f}% of sacks."})
     deep = next((x for x in o["pass_depth"] if x["name"] == "deep"), None)
     if deep and deep["share"] >= 20:
-        out.append({"focus": "cover_deep", "side": "defense", "reason": f"{deep['share']:.0f} % of their passes are long."})
+        out.append({"focus": "cover_deep", "side": "defense", "reason": f"{deep['share']:.0f}% of their passes are long."})
     return out
 
 

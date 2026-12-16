@@ -123,7 +123,7 @@ def print_compare(res):
             cells = "  ".join(f"{e:>9}={v:8.3f}" if v is not None else f"{e:>9}=     n/a" for e, v in zip(engines, vals))
             delta = ""
             if len(vals) == 2 and None not in vals and k != "n" and abs(vals[0]) > 1e-9:
-                delta = f"   gap {100 * (vals[1] - vals[0]) / abs(vals[0]):+6.1f} %"
+                delta = f"   gap {100 * (vals[1] - vals[0]) / abs(vals[0]):+6.1f}%"
             print(f"  {k:>8}  {cells}{delta}")
     g = ms.get("2d", {}).get("game")
     if g:

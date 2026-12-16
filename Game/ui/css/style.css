@@ -354,3 +354,4 @@ body.live #offerAlert{display:none!important}
 .my2{margin-top:2px!important;margin-bottom:2px!important}.my4{margin-top:4px!important;margin-bottom:4px!important}.my6{margin-top:6px!important;margin-bottom:6px!important}.my8{margin-top:8px!important;margin-bottom:8px!important}.my10{margin-top:10px!important;margin-bottom:10px!important}
 .mt6{margin-top:6px!important}.mt8{margin-top:8px!important}.mt10{margin-top:10px!important}.mb0{margin-bottom:0!important}.mb4{margin-bottom:4px!important}.mb6{margin-bottom:6px!important}.mb8{margin-bottom:8px!important}
 .sech{margin:14px 0 4px!important}.fs16{font-size:16px!important}.g6{gap:6px!important}.g8{gap:8px!important}.ox{overflow-x:auto}.bd-accent{border-color:var(--accent)!important}
+tr.mine td{background:color-mix(in srgb,var(--accent) 12%,transparent)}

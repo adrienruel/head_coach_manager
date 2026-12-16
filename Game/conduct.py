@@ -282,7 +282,7 @@ def known_levels(player_ids):
 
 
 # ----------------------------------------------------------------------------- dossier universitaire d'un prospect
-BODY_PARTS = ["cheville", "genou", "ischio-jambier", "shoulder", "poignet", "odds", "pied", "mollet"]
+BODY_PARTS = ["ankle", "knee", "hamstring", "shoulder", "wrist", "ribs", "foot", "calf"]
 # (texte, gravité 1-3) : la gravité est celle du TAG visible ; le niveau caché du joueur influence ce qui arrive, pas ce qu'on voit
 COLLEGE_INCIDENTS = {0: [("Late for a team meeting (warning)", 1)],
                      1: [("Suspended 1 game by his university (internal rule)", 1), ("Locker room brawl", 1), ("Speeding ticket", 1)],
