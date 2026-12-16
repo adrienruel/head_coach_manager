@@ -157,7 +157,7 @@ def _z(players, attrs, n: int) -> float:
 
 
 # moyenne et dispersion (entre équipes) de chaque unité dans la ligue : une unité est « forte » ou « faible » par rapport aux autres équipes
-UNIT_LEAGUE = {"run_block": (1.17, 0.25), "pass_block": (1.05, 0.36), "rb": (1.78, 0.35), "qb": (1.41, 0.43), "qb_arm": (1.38, 0.65), "qb_acc": (1.42, 0.63),
+UNIT_LEAGUE = {"run_block": (1.17, 0.25), "pass_block": (1.12, 0.27), "rb": (1.78, 0.35), "qb": (1.41, 0.43), "qb_arm": (1.38, 0.65), "qb_acc": (1.42, 0.63),
                "route": (1.15, 0.46), "speed": (1.53, 0.36), "te": (0.75, 0.55), "dl_run": (1.36, 0.26), "rush": (1.0, 0.47), "lb": (1.23, 0.31),
                "man_cov": (1.35, 0.29), "zone_cov": (1.08, 0.26), "deep_cov": (1.56, 0.25)}
 
@@ -172,7 +172,7 @@ def _raw_profile(team) -> Dict[str, float]:
     g = lambda pos: team.players.get(pos, [])
     ol, dl, lb, cb, s_, wr = g("OL"), g("DL"), g("LB"), g("CB"), g("S"), g("WR")
     return {
-        "run_block": _z(ol, ("run_block_strength", "run_block_footwork"), 5), "pass_block": _z(ol, ("pass_block_strength", "pass_block_footwork"), 5),
+        "run_block": _z(ol, ("run_block_strength", "run_block_footwork"), 5), "pass_block": _z(ol, ("pass_block_strenght", "pass_block_footwork"), 5),
         "rb": _z(g("RB"), ("carrying", "vision", "speed"), 1), "qb": _z(g("QB"), ("accuracy", "arm_talent", "awareness"), 1),
         "qb_arm": _z(g("QB"), ("arm_talent",), 1), "qb_acc": _z(g("QB"), ("accuracy", "awareness"), 1),
         "route": _z(wr, ("route running", "catching"), 3), "speed": _z(wr, ("speed",), 3), "te": _z(g("TE"), ("catching", "route running", "run_block_strength"), 1),
