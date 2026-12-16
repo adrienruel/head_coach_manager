@@ -14,19 +14,24 @@ from typing import Tuple
 def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_playoff: bool = False, preseason: int = 0) -> Tuple[str, str, int, int]:
     """
     Simule un seul match et retourne le résultat
-    Fonction helper pour la parallélisation
+    Fonction helper pour la parallélisation.
+    Un match qui plante est rejoué une fois ; s'il plante encore, l'erreur remonte (avant : 0-0 silencieux, compté comme un nul
+    en saison régulière et qualifiant l'équipe à l'extérieur en playoffs).
     """
-    try:
-        if not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):      # match joué en direct par l'utilisateur : déjà simulé
-            match_engine.main(home, away, year, game_id, is_playoff=is_playoff, preseason=preseason)
-        play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')
-        game_result = play_log.loc[play_log.shape[0]-1]
-        home_score = ast.literal_eval(game_result.score)[home]
-        away_score = ast.literal_eval(game_result.score)[away]
-        return (home, away, home_score, away_score)
-    except Exception as e:
-        print(f"❌ Simulation error {home} vs {away} (GameId: {game_id}): {e}")
-        return (home, away, 0, 0)
+    last_error = None
+    for attempt in range(2):
+        try:
+            if attempt or not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):      # match joué en direct par l'utilisateur : déjà simulé
+                match_engine.main(home, away, year, game_id, is_playoff=is_playoff, preseason=preseason)
+            play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')
+            game_result = play_log.loc[play_log.shape[0]-1]
+            home_score = ast.literal_eval(game_result.score)[home]
+            away_score = ast.literal_eval(game_result.score)[away]
+            return (home, away, home_score, away_score)
+        except Exception as e:
+            last_error = e
+            print(f"❌ Simulation error {home} vs {away} (GameId: {game_id}, attempt {attempt + 1}): {e}")
+    raise RuntimeError(f"Simulation failed twice: {home} vs {away} (GameId: {game_id})") from last_error
 
 
 # ========================================
@@ -104,63 +109,104 @@ def play_season(year, parallel=True, max_workers=None):
 # STANDINGS
 # ========================================
 
+def _records(results, info):
+    """{équipe: bilan} : victoires / défaites / nuls, points marqués / encaissés, bilans en division et en conférence, résultats par adversaire."""
+    div, conf = info["Division"].to_dict(), info["Conference"].to_dict()
+    teams = sorted(set(results['Home']).union(set(results['Away'])))
+    rec = {t: {"W": 0, "L": 0, "T": 0, "PF": 0, "PA": 0, "div": [0, 0], "conf": [0, 0], "vs": {}} for t in teams}
+
+    def add(team, opp, pf, pa):
+        r = rec[team]
+        score = 1.0 if pf > pa else 0.5 if pf == pa else 0.0
+        r["W" if score == 1.0 else "T" if score == 0.5 else "L"] += 1
+        r["PF"] += pf
+        r["PA"] += pa
+        if div.get(team) is not None and div.get(team) == div.get(opp):
+            r["div"][0] += score
+            r["div"][1] += 1
+        if conf.get(team) is not None and conf.get(team) == conf.get(opp):
+            r["conf"][0] += score
+            r["conf"][1] += 1
+        v = r["vs"].setdefault(opp, [0.0, 0])
+        v[0] += score
+        v[1] += 1
+
+    for g in results.itertuples(index=False):
+        add(g.Home, g.Away, int(g.Home_Score), int(g.Away_Score))
+        add(g.Away, g.Home, int(g.Away_Score), int(g.Home_Score))
+    return rec
+
+
+def _pct(won, played):
+    return won / played if played else 0.5
+
+
+def _win_pct(r):
+    return _pct(r["W"] + 0.5 * r["T"], r["W"] + r["L"] + r["T"])
+
+
+def rank_teams(teams, rec, info):
+    """
+    Classe des équipes : pourcentage de victoires (un nul = une demi-victoire), puis, entre équipes à égalité, départage simplifié de la NFL :
+    confrontations directes entre elles, bilan en division (si elles sont toutes de la même division), bilan en conférence,
+    différence de points, points marqués, puis un tirage fixe (le même à chaque calcul).
+    """
+    import zlib
+    div = info["Division"].to_dict()
+    groups = {}
+    for t in teams:
+        groups.setdefault(round(_win_pct(rec[t]), 6), []).append(t)
+    out = []
+    for pct in sorted(groups, reverse=True):
+        tied = groups[pct]
+        same_div = len({div.get(t) for t in tied}) == 1
+
+        def key(t):
+            r = rec[t]
+            h2h = [r["vs"][o] for o in tied if o != t and o in r["vs"]]
+            h2h_pct = _pct(sum(x[0] for x in h2h), sum(x[1] for x in h2h))
+            return (h2h_pct, _pct(*r["div"]) if same_div else 0.0, _pct(*r["conf"]), r["PF"] - r["PA"], r["PF"], zlib.crc32(t.encode()))
+        out += sorted(tied, key=key, reverse=True)
+    return out
+
+
+def _team_info():
+    return pandas.read_csv("Teams/team_info.csv", sep=";").set_index("Team")
+
+
 def compute_standings(year):
     results = pandas.read_csv(f"Games/{year}/season_results.csv")
-    standings = pandas.DataFrame(columns=['Team', 'Wins', 'Losses', 'Ties'])
-    
-    for team in set(results['Home']).union(set(results['Away'])):
-        team_games = results[(results['Home'] == team) | (results['Away'] == team)]
-        wins = 0
-        losses = 0
-        ties = 0
-
-        ties_df = team_games[team_games['Home_Score'] == team_games['Away_Score']]
-        ties = ties_df.shape[0]
-
-        wins_df = team_games[((team_games['Home'] == team) & (team_games['Home_Score'] > team_games['Away_Score'])) |
-                             ((team_games['Away'] == team) & (team_games['Away_Score'] > team_games['Home_Score']))]
-        wins = wins_df.shape[0]
-
-        losses = team_games.shape[0] - wins - ties
-        standings.loc[standings.shape[0]] = [team, wins, losses, ties]
-        standings.to_csv(f"Games/{year}/season_standings.csv", index=False)
-        print("Team:", team, "Wins:", wins, "Losses:", losses, "Ties:", ties)
+    info = _team_info()
+    rec = _records(results, info)
+    order = rank_teams(list(rec), rec, info)
+    rows = [[t, rec[t]["W"], rec[t]["L"], rec[t]["T"], rec[t]["PF"], rec[t]["PA"]] for t in order]
+    standings = pandas.DataFrame(rows, columns=['Team', 'Wins', 'Losses', 'Ties', 'PF', 'PA'])
+    standings.to_csv(f"Games/{year}/season_standings.csv", index=False)
+    for t, w, l, ti, _, _ in rows:
+        print("Team:", t, "Wins:", w, "Losses:", l, "Ties:", ti)
+    return standings
 
 
 def compute_playoffs_seeding(year):
+    """Vainqueurs de division (têtes de série 1 à 4) puis trois wild cards (5 à 7) par conférence, avec le départage de rank_teams."""
     standings = pandas.read_csv(f"Games/{year}/season_standings.csv")
-    standings = standings.sort_values(by=['Wins', 'Ties'], ascending=False).reset_index(drop=True)
-    team_info = pandas.read_csv("Teams/team_info.csv", sep=";")
-    standings = standings.merge(team_info[['Team', 'Division', 'Conference']], left_on='Team', right_on='Team')
-    
-    divisions_winners = []
-    for division in team_info['Division'].unique():
-        division_teams = standings[standings['Division'] == division]
-        division_winner = division_teams.iloc[0]
-        divisions_winners.append(division_winner)
-    
-    afc_teams = standings[standings['Conference'] == 'AFC']
-    nfc_teams = standings[standings['Conference'] == 'NFC']
-    afc_teams = afc_teams.sort_values(by=['Wins', 'Ties'], ascending=False).reset_index(drop=True)
-    nfc_teams = nfc_teams.sort_values(by=['Wins', 'Ties'], ascending=False).reset_index(drop=True)
-
-    afc_teams_div_winners = afc_teams[afc_teams['Team'].isin([team['Team'] for team in divisions_winners if team['Conference'] == 'AFC'])]
-    afc_teams_div_winners['Seed'] = [1, 2, 3, 4]
-    nfc_teams_div_winners = nfc_teams[nfc_teams['Team'].isin([team['Team'] for team in divisions_winners if team['Conference'] == 'NFC'])]
-    nfc_teams_div_winners['Seed'] = [1, 2, 3, 4]
-
-    afc_wildcards = afc_teams[~afc_teams['Team'].isin(afc_teams_div_winners['Team'])]
-    afc_wildcards = afc_wildcards.sort_values(by=['Wins', 'Ties'], ascending=False).reset_index(drop=True)
-    afc_wildcards = afc_wildcards.head(3)
-    afc_wildcards['Seed'] = [5, 6, 7]
-    
-    nfc_wildcards = nfc_teams[~nfc_teams['Team'].isin(nfc_teams_div_winners['Team'])]
-    nfc_wildcards = nfc_wildcards.sort_values(by=['Wins', 'Ties'], ascending=False).reset_index(drop=True)
-    nfc_wildcards = nfc_wildcards.head(3)
-    nfc_wildcards['Seed'] = [5, 6, 7]
-    
-    standings = pandas.concat([afc_teams_div_winners, nfc_teams_div_winners, afc_wildcards, nfc_wildcards], ignore_index=True)
-    standings.to_csv(f"Games/{year}/playoffs_seeding.csv", index=False)
+    info = _team_info()
+    rec = _records(pandas.read_csv(f"Games/{year}/season_results.csv"), info)
+    standings = standings.merge(info[['Division', 'Conference']].reset_index(), on='Team')
+    out = []
+    for conf in ('AFC', 'NFC'):
+        teams = list(standings.loc[standings['Conference'] == conf, 'Team'])
+        winners = [rank_teams([t for t in teams if info.loc[t, 'Division'] == d], rec, info)[0]
+                   for d in sorted({info.loc[t, 'Division'] for t in teams})]
+        winners = rank_teams(winners, rec, info)
+        wildcards = rank_teams([t for t in teams if t not in winners], rec, info)[:3]
+        for seed, t in enumerate(winners + wildcards, start=1):
+            row = standings.loc[standings['Team'] == t].iloc[0].to_dict()
+            row['Seed'] = seed
+            out.append(row)
+    seeding = pandas.DataFrame(out)
+    seeding.to_csv(f"Games/{year}/playoffs_seeding.csv", index=False)
+    return seeding
 
 
 # ========================================
