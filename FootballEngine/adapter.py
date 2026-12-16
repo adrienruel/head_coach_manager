@@ -17,6 +17,11 @@ def format_time(seconds: int) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
+def _plain_score(score):
+    """Score en types Python simples : avec numpy 2, str() d'un np.str_ / np.int64 donne « np.str_('Bears') », illisible pour ast.literal_eval."""
+    return {str(k): int(v) for k, v in dict(score).items()}
+
+
 def play_log_rows(result):
     rows = []
     for ev in result.events:
@@ -26,13 +31,13 @@ def play_log_rows(result):
         rows.append({"play_id": ev.play_id, "quarter": s.quarter, "time": format_time(s.clock), "time_elapsed": ev.seconds,
                      "play_type": {"run": "run", "pass": "pass", "sack": "pass", "field_goal": "kick", "punt": "punt"}.get(ev.type, ev.type),
                      "result": ev.result, "offense": s.offense, "down": s.down, "distance": s.distance, "start_field_position": s.yard_line,
-                     "end_field_position": n.yard_line if n else s.yard_line, "score": ev.score_after, "yards_gained": ev.yards,
+                     "end_field_position": n.yard_line if n else s.yard_line, "score": _plain_score(ev.score_after), "yards_gained": ev.yards,
                      "personnel": ev.offense_call.get("personnel", "")})
     if not rows:
         rows.append({"play_id": 1, "quarter": 1, "time": "15:00", "time_elapsed": 0, "play_type": "none", "result": "", "offense": "",
-                     "down": 1, "distance": 10, "start_field_position": 25, "end_field_position": 25, "score": dict(result.score),
+                     "down": 1, "distance": 10, "start_field_position": 25, "end_field_position": 25, "score": _plain_score(result.score),
                      "yards_gained": 0, "personnel": ""})
-    rows[-1]["score"] = dict(result.score)                 # play_season lit le score final dans la dernière ligne
+    rows[-1]["score"] = _plain_score(result.score)                 # play_season lit le score final dans la dernière ligne
     return rows
 
 

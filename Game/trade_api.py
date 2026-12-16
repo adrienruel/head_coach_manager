@@ -453,9 +453,10 @@ def move_assets(save, player_moves, pick_moves):
         status = load_status()
         if len(status):                  # un joueur qui refusait de prolonger repart de zéro avec son nouvel employeur
             moved = status["player_id"].isin(list(player_moves))
-            rng = np.random.default_rng()
-            status.loc[moved, "refuses_extension"] = [bool(rng.random() < 0.10) for _ in range(int(moved.sum()))]
-            write_status(status)
+            if moved.any():                                  # pandas 3 refuse d'affecter une liste vide
+                rng = np.random.default_rng()
+                status.loc[moved, "refuses_extension"] = [bool(rng.random() < 0.10) for _ in range(int(moved.sum()))]
+                write_status(status)
     if pick_moves:
         from Draft import trading
         dc = pd.read_csv("Rosters/draft_capital.csv")

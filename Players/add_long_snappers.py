@@ -20,11 +20,19 @@ BASE = 10.0
 GRADE_LETTERS = [("A+", 89), ("A", 87), ("A-", 85), ("B+", 82), ("B", 79), ("B-", 76), ("C+", 73), ("C", 70), ("C-", 67), ("D+", 64), ("D", 60), ("D-", 55)]
 
 
+DEFAULT_WEIGHTS = {"long_snapping": 60, "awareness": 15, "tackle": 8, "run_block_strength": 5, "durability": 5, "speed": 4, "size": 3}    # poids d'un LS si le fichier n'en a pas
+
+
 def grade_of(row, weights):
-    w = weights[weights["Philosophy"] == row["type"]].iloc[0]
-    cols = [c for c in weights.columns if c not in ("Position", "Philosophy")]
-    num = sum(float(w[c]) * float(row.get(c, BASE)) for c in cols)
-    den = sum(float(w[c]) for c in cols)
+    match = weights[weights["Philosophy"] == row["type"]] if len(weights) else weights
+    if len(match):
+        w = match.iloc[0]
+        cols = [c for c in weights.columns if c not in ("Position", "Philosophy")]
+        pairs = [(float(w[c]), c) for c in cols]
+    else:                                                    # aucun poids de LS dans le fichier (preset ancien, fichier du jeu sans LS) : poids par défaut
+        pairs = [(float(v), c) for c, v in DEFAULT_WEIGHTS.items()]
+    num = sum(wt * float(row.get(c, BASE)) for wt, c in pairs)
+    den = sum(wt for wt, _ in pairs)
     return num / den
 
 
@@ -35,21 +43,36 @@ def letter(g):
     return "F"
 
 
+def _ensure_weights(root="."):
+    """Poids des notes : le poste LS et la colonne long_snapping doivent exister (preset ancien, ou fichier du jeu sans LS). Retourne les poids."""
+    weights_path = os.path.join(root, "Players", "Players_weights.csv")
+    weights = pd.read_csv(weights_path, sep=";")
+    changed = False
+    for c in DEFAULT_WEIGHTS:                                # colonne d'attribut ajoutée avec le poste (long_snapping) : 0 pour les autres postes
+        if c not in weights.columns:
+            weights[c] = 0.0
+            changed = True
+    if "LS" not in set(weights["Position"]):                 # aucune ligne LS : poids par défaut, un par type de LS
+        rows = [{"Position": "LS", "Philosophy": kind, **{c: float(DEFAULT_WEIGHTS.get(c, 0)) for c in weights.columns if c not in ("Position", "Philosophy")}}
+                for kind in ls_generation.TYPES]
+        weights = pd.concat([weights, pd.DataFrame(rows)], ignore_index=True)
+        changed = True
+    if changed:
+        weights.to_csv(weights_path, sep=";", index=False)
+    return weights
+
+
 def migrate(root=".", seed=2026):
     p = lambda *a: os.path.join(root, *a)
     ratings = pd.read_csv(p("Players", "all_players_ratings.csv"))
     _ensure_minimum(root)
     _ensure_archive_columns(root)
+    _ensure_weights(root)                                    # même si les LS existent déjà : un preset a pu être réenregistré sans leurs poids
     if (ratings["position"] == "LS").any():
         return 0
     pot = pd.read_csv(p("Players", "all_players_potentials.csv"))
     espn = pd.read_csv(p("Players", "all_players_espn.csv"))
-    weights_path = p("Players", "Players_weights.csv")
-    weights = pd.read_csv(weights_path, sep=";")
-    if "LS" not in set(weights["Position"]):                 # preset ancien : les poids du jeu (avec les LS) remplacent le fichier
-        repo = pd.read_csv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Players", "Players_weights.csv"), sep=";")
-        repo.to_csv(weights_path, sep=";", index=False)
-        weights = repo
+    weights = _ensure_weights(root)
     weights = weights[weights["Position"] == "LS"]
     teams = pd.read_csv(p("Teams", "team_info.csv"))
     n_teams = len(teams)

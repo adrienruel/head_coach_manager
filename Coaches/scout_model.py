@@ -62,10 +62,26 @@ def _gap(age, rng):
     return float(rng.uniform(0, 3))
 
 
+def complete_evals(scout):
+    """Scout d'avant un nouveau poste (ex. long snapper) : l'évaluation manquante vaut la moyenne de ses évaluations de poste existantes."""
+    out = dict(scout)
+    known = [float(out["eval_" + p]) for p in POSITIONS if "eval_" + p in out and out["eval_" + p] == out["eval_" + p]]
+    base = round(sum(known) / len(known)) if known else 50
+    for p in POSITIONS:
+        v = out.get("eval_" + p)
+        if v is None or v != v:
+            out["eval_" + p] = int(base)
+    return out
+
+
 def add_potentials(scout, rng):
     """Ajoute les potentiels (un par évaluation) et le poste favori (la meilleure évaluation) à un scout (dict)."""
-    out = dict(scout)
+    out = complete_evals(scout)
+    scout = out
     for col in ALL_EVAL:
+        old = out.get("pot_" + col)
+        if old is not None and old == old:                  # potentiel déjà connu : on le garde (seuls les nouveaux postes en reçoivent un)
+            continue
         out["pot_" + col] = int(min(ATTRIBUTE_CEILING, round(float(scout[col]) + _gap(int(scout["age"]), rng))))
     out["specialty"] = max(POSITIONS, key=lambda p: float(scout["eval_" + p]))
     return out
@@ -88,9 +104,9 @@ def generate_scout(rng, name, scout_id, motivations=("money", "winning", "fit", 
 
 def progress(scout, rng):
     """Évolution annuelle : chaque évaluation se rapproche de son potentiel (de plus en plus lentement près du plafond) ; recul après 62 ans."""
-    out = dict(scout)
+    out = complete_evals(scout)
     age = int(scout["age"])
-    if "pot_eval_potential" not in scout:
+    if any(("pot_" + c) not in out or out["pot_" + c] != out["pot_" + c] for c in ALL_EVAL):
         out = add_potentials(out, rng)
     for col in ALL_EVAL:
         cur, pot = float(out[col]), float(out["pot_" + col])
