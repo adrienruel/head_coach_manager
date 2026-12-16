@@ -15,9 +15,9 @@ from Game import career
 
 PATH = "Teams/owner_patience.csv"
 COLS = ["Team", "hc", "gm", "popularity", "year", "hc_years", "gm_years"]
-FIRE_FROM = {"hc": 60.0, "gm": 55.0}                 # sous ce niveau, le risque monte ; le GM est plus patient que pour un head coach
+FIRE_FROM = {"hc": 50.0, "gm": 42.0}                 # sous ce niveau, le risque monte ; le GM est plus patient que pour un head coach
 FIRE_SPAN, FIRE_BASE, FIRE_MAX = 40.0, 0.01, 0.90
-NEW_HIRE_PATIENCE = 60.0
+NEW_HIRE_PATIENCE = 70.0
 TENURE_FROM, TENURE_STEP = 8, 0.02                    # usure au-delà de 8 saisons dans le même poste (départ, retraite, promotion)
 
 

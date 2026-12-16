@@ -41,7 +41,7 @@ class AIOwner(unittest.TestCase):
 
     def test_fire_probability_monotone_and_gm_more_patient(self):
         self.assertLess(A.fire_probability(80, "hc"), A.fire_probability(40, "hc"))
-        self.assertLess(A.fire_probability(52, "gm"), A.fire_probability(52, "hc"))
+        self.assertLess(A.fire_probability(45, "gm"), A.fire_probability(45, "hc"))
         self.assertAlmostEqual(A.fire_probability(10, "hc"), A.FIRE_MAX)
 
     def test_reset_after_firing(self):
