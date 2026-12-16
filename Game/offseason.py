@@ -9,7 +9,7 @@ import pandas as pd
 from Game import economy, team_mode
 from Game import signing as SG
 from Game import free_agency as FA
-from Game import gm, gm_requests, guarantees, modes
+from Game import gm, gm_requests, guarantees, modes, resign_negotiation as RN
 from Game.core import load_status, DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
 
 
@@ -49,7 +49,10 @@ def resign_candidates(save):
     df["option_price"] = [CE.option_price(a) if CE.option_available(first, p, save["year"], c) else None
                           for p, a, c in zip(df["player_id"], df["market"], df["contract"])]
     df["guarantee"] = df["player_id"].map(suggested_guarantees(save, ratings, list(df["player_id"]), raw))
-    out = _fmt(df[["player_id", "name", "position", "age", "exp", "grade", "potential", "salary", "ask", "market", "loyalty", "loyalty_pct", "resigned", "tag_price", "option_price", "guarantee"]]
+    df["irritation"] = df["player_id"].map(lambda p: RN.view(save, p)["irritation"])
+    df["mood"] = df["player_id"].map(lambda p: RN.view(save, p)["mood"])
+    df["walked"] = df["player_id"].map(lambda p: RN.walked(save, p))
+    out = _fmt(df[["player_id", "name", "position", "age", "exp", "grade", "potential", "salary", "ask", "market", "loyalty", "loyalty_pct", "resigned", "tag_price", "option_price", "guarantee", "irritation", "mood", "walked"]]
                .sort_values("ask", ascending=False))
     return {"players": out, "tag_used": bool(save.get("tag_used"))}
 
@@ -155,9 +158,18 @@ def offer_resign(save, player_id, salary, years, guarantee=None):
     committed = ct[(ct["Team"] == ti) & ~ct["Player"].isin(expiring_ids)]["Offer"].sum()
     if committed + salary > team_cap(save, ti):
         return {"accepted": False, "reason": "You don't have enough room under the cap.", "ask": ask}
+    if RN.walked(save, player_id):
+        return {"accepted": False, "walked": True, "ask": ask, **RN.view(save, player_id),
+                "reason": "He has had enough of the negotiation: he will test free agency (only the franchise tag can keep him)."}
     g, credit = _offer_guarantee(save, ratings, player_id, guarantee, years)
-    if salary * credit < ask * 0.97 * gm.user_negotiation_factor(save):    # un bon négociateur obtient son joueur pour moins cher ; garantie et durée comptent pour lui
-        return {"accepted": False, "reason": f"Offer insufficient: player demands approx {ask / credit:,.0f} $ with this guarantee and length.".replace(",", " "), "ask": ask, "credit": credit}
+    needed = ask * 0.97 * gm.user_negotiation_factor(save)                 # un bon négociateur obtient son joueur pour moins cher ; garantie et durée comptent pour lui
+    if salary * credit < needed:
+        from FootballEngine import knowledge
+        irritation, gained, quit_ = RN.refuse(save, player_id, 1.0 - salary * credit / needed, knowledge.loyalty(str(player_id)))
+        write_save(save)
+        reason = f"Offer insufficient: player demands approx {ask / credit:,.0f} $ with this guarantee and length. ".replace(",", " ")
+        reason += "That was too much: he walks away from the table, he will test free agency." if quit_ else f"His patience drops (+{gained:.0f}): {RN.mood(irritation).lower()}."
+        return {"accepted": False, "reason": reason, "ask": ask, "credit": credit, "walked": quit_, "gain": gained, **RN.view(save, player_id)}
     _commit(ti, player_id, salary, years + 1, g)
     save.setdefault("resigned", []).append(player_id)
     write_save(save)

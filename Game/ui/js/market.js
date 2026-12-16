@@ -19,6 +19,7 @@ async function vResign(){
      {h:"Grade",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Current salary",k:"salary",num:1,f:r=>money(r.salary)},{h:"Demand",k:"ask",num:1,f:r=>`<span title="Market price ${money(r.market)}">${money(r.ask)}</span>`},
      {h:"Loyalty",k:"loyalty",num:1,f:r=>`<span class="${r.loyalty_pct<-0.5?"good":r.loyalty_pct>0.5?"warn":"muted"}" title="A loyal player asks less of his own team to re-sign (market price ${money(r.market)})">${Math.round(r.loyalty)} <small>(${r.loyalty_pct>0?"+":""}${r.loyalty_pct} %)</small></span>`},
+     {h:"Patience",k:"irritation",num:1,f:r=>r.resigned?`<span class="muted">—</span>`:`<span title="Negotiation patience: every refused offer irritates him, lowballs a lot; loyal players tolerate more. At 100% he refuses to re-sign." class="${r.walked?"bad":r.irritation>=50?"warn":"muted"}"><span style="display:inline-block;width:54px;height:7px;background:#1f2937;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;width:${Math.min(100,r.irritation)}%;background:${r.irritation>=75?"#ef4444":r.irritation>=50?"#f59e0b":"#22c55e"};border-radius:4px"></span></span> ${r.walked?"Walked":esc(r.mood)}</span>`},
      {h:"Offer (M$ / yr)",f:r=>r.resigned?`<span class="good">Re-signed ✓</span>`:`<input id="s_${r.player_id}" type="number" step="0.1" min="1" value="${(r.ask/1e6).toFixed(2)}"> <input id="y_${r.player_id}" class="small" type="number" min="1" max="5" value="3"> yrs ${gInput('g_'+r.player_id,r.guarantee)} yrs <button class="btn primary" onclick="offerResign('${r.player_id}')">Offer</button>${r.option_price?` <button class="btn" title="Fifth-year option (Round 1): 1 year at 90% of its price" onclick="useOption('${r.player_id}',${r.option_price})">Option ${money(r.option_price)}</button>`:""}${rd.tag_used?"":` <button class="btn" title="Franchise tag : 1 year to ${money(r.tag_price)} (average of the top 5 salaries for the position, at least 120% of its price). One per offseason." onclick="tagPlayer('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.tag_price})">Tag ${money(r.tag_price)}</button>`}`}
     ],rows,"resign")}</div>`;
 }
@@ -37,7 +38,7 @@ async function tagPlayer(id,name,price){
 async function offerResign(id){
   const salary=Math.round(parseFloat($("#s_"+id).value)*1e6), years=parseInt($("#y_"+id).value);
   try{const r=await api("/api/resign_offer",{player_id:id,salary,years,...guarInput("g_"+id)});
-    if(r.accepted){toast("Contract signed!");cache={};await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast("Contract signed!");cache={};await refreshOverview()}else{toast(r.reason,true);cache={};await refreshOverview()}}catch(e){toast(e.message,true)}
 }
 async function finishResign(){
   if(!confirm("Finalize re-signings? Unre-signed players hit the market."))return;
