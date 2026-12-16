@@ -33,7 +33,7 @@ class Tuning:
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
-    STAR_HELP_EDGE, STAR_MAX_EDGE = 26.0, 35.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
+    STAR_HELP_EDGE, STAR_MAX_EDGE = 15.0, 25.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
@@ -54,7 +54,7 @@ class Tuning:
     COACH_POINTS = 0.42
     # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
     RZ_START = 20
-    RZ_PASS, RZ_RUN = 14.0, 10.0
+    RZ_PASS, RZ_RUN = 30.0, 10.0
 
 
 def red_zone_squeeze(yards_to_goal) -> float:
@@ -430,13 +430,14 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
 
 STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
 DOUBLE_BRACKET, DOUBLE_SPILL = 6.0, 1.5     # receveur désigné par la défense : points d'ouverture en moins (x qualité du coordinateur) ; les autres en gagnent un peu (un défenseur est pris par le bracket)
-TARGET_COMFORT, TARGET_FATIGUE = 7, 4.0   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus) : 7 / 4,0 ramènent le receveur le plus ciblé de ~175 à ~160 cibles par saison (max ligue < 200)
+TARGET_COMFORT, TARGET_FATIGUE = 6, 6.0   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus) : 7 / 4,0 ramènent le receveur le plus ciblé de ~175 à ~160 cibles par saison (max ligue < 200)
 PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}      # part des débuts de progression par rôle (NFL : WR1 ~26 %, TE1 ~18 %)
+SPREAD_FROM, SPREAD_STEP, SPREAD_FLOOR = 5, 0.25, 0.2      # au-delà de SPREAD_FROM cibles dans le match, un receveur commence moins souvent la progression (part retirée par cible, plancher) : le ballon se répartit
 CONCEPT_BONUS = 1.8            # les deux premières options de l'appel pèsent davantage dans le tirage
 READ_SHUFFLE = 0.7           # part des passes où la défense / la lecture du QB fait commencer la progression ailleurs que sur la 1re option du concept
 
 
-def _targets(off: OffUnit, concept: PassConcept, rng=None) -> List[Player]:
+def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> List[Player]:
     pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
     out: List[Player] = []
     for pos, rank in concept.reads:
@@ -454,6 +455,7 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None) -> List[Player]:
             pos = "WR" if p in off.wrs else "TE" if p in off.tes else "RB"
             rank = (off.wrs if pos == "WR" else off.tes if pos == "TE" else off.rbs).index(p)
             w = PRIMARY_WEIGHTS.get((pos, rank), 0.04) * (CONCEPT_BONUS if id(p) in favored else 1.0)
+            w *= max(SPREAD_FLOOR, 1.0 - SPREAD_STEP * max(0, (workload or {}).get(p.id, 0) - SPREAD_FROM))
             keyed.append((rng.random() ** (1.0 / w), p))                        # tirage pondéré sans remise (Efraimidis-Spirakis)
         out = [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
     return out
@@ -572,7 +574,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     pressed_man = press and cov.family == "man"
     # 3. progression des lectures
     reads, chosen, chosen_o = [], None, 0.0
-    order = _targets(off, concept, rng)
+    order = _targets(off, concept, rng, workload)
     if protect:                                                # protection renforcée : le RB et le TE restés bloquer ne sortent pas en route (comme le moteur 2D)
         staying = {id(p) for p in off.rbs[:1] + off.tes[:1]}
         order = [t for t in order if id(t) not in staying] or order
