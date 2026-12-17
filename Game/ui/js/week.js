@@ -252,8 +252,8 @@ function meetingCard(m,withActions=true,part){
   const staffBlock=staffCard(sc.staff,g.opponent)+lastSeasonBlock(sc.last_season,g.opponent);
   return part==="review"?head+"</div>"+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 class="mt0">','<h3>')+staffBlock;
 }
-const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Play live game</button>`:""}
-      <button class="btn ${m.can_coach?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simulate ${m.playoffs?"Round":"week"}</button></p>`;
+const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Play live game</button>`:modeOf()==="gm"?`<button class="btn primary" onclick="startLive()">👁 Watch game</button>`:""}
+      <button class="btn ${m.can_coach||modeOf()==="gm"?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simulate ${m.playoffs?"Round":"week"}</button></p>`;
 
 /* ---------- Semaine de jeu jour par jour ---------- */
 function weekCard(m,wd){

@@ -1,5 +1,6 @@
 """
 Match en direct : votre équipe est pilotée appel par appel depuis l'interface, l'IA joue l'autre camp.
+En mode GM, le match se regarde seulement : le staff IA décide pour les deux équipes, l'interface avance action par action ou possession par possession.
 
 Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que le moteur a besoin d'une décision (attaque, défense,
 4e essai, temps mort) le fil s'arrête et expose la décision en attente. L'interface lit l'état (/api/live) et répond (/api/live_decide).
@@ -78,6 +79,17 @@ class LiveController:
         return False if ans is None else bool(ans["choice"])
 
 
+class SpectatorController:
+    """Mode GM : ne décide rien, marque seulement une pause avant chaque action (seule méthode définie, le reste reste à l'IA)."""
+
+    def __init__(self, live):
+        self.live = live
+
+    def offense_call(self, s, game):
+        self.live.watch(game.offense)
+        return None
+
+
 class LiveMatch:
     def __init__(self, save, game_row):
         self.year, self.week = save["year"], game_row["week"]
@@ -93,9 +105,11 @@ class LiveMatch:
         self.seq = 0
         self.auto = False
         self.finished = False
-        self.sheet = adapter.load_call_sheet(self.year, self.user)
+        self.spectate = modes.can_spectate(save)
+        self.skip = None                                     # (attaque, mi-temps) de la possession qu'on laisse filer
+        self.sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user)
         self.script = not self.sheet                         # sans feuille : tout se joue à la main
-        self.presnap = bool(save.get("live_presnap", False))   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
+        self.presnap = bool(save.get("live_presnap", False)) and not self.spectate   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
         self.sheet_calls = 0
         self.error = None
         self.result = None
@@ -104,7 +118,9 @@ class LiveMatch:
         plans = adapter.build_plans(home, away, self.year, self.game_id)
         self.playoff = bool(game_row.get("playoff"))
         self.engine = save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
-        self.game = Game(home, away, playoff=self.playoff, controllers={self.user: LiveController(self)}, plans=plans,
+        controllers = ({t.name: SpectatorController(self) for t in (home, away)} if self.spectate
+                       else {self.user: LiveController(self)})
+        self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason)
         self.kits = view2d.kit_colors(home.name, away.name)
         self._replay_cache = (None, None)
@@ -134,6 +150,14 @@ class LiveMatch:
                 self.pending = None
                 self.cond.notify_all()
 
+    def watch(self, offense):
+        """Spectateur : pause avant l'action, sauf tant que dure la possession qu'on a demandé de passer."""
+        possession = (offense, self.game.quarter > 2)
+        if self.skip == possession:
+            return
+        self.skip = None
+        self.ask("watch", {"offense": offense, "half": possession[1]})
+
     def ask(self, kind, info):
         """Appelé par le fil du match : publie la décision et attend la réponse. Retourne le dict de réponse, ou None (IA)."""
         if kind in self.delegated:
@@ -157,6 +181,8 @@ class LiveMatch:
         with self.cond:
             if self.finished:
                 return self.state()
+            if self.spectate and payload.get("action") not in ("next", "drive", "auto_rest"):
+                raise ValueError("Mode GM : you watch the game, the AI coach makes the calls.")
             if payload.get("action") in ("script", "sheet"):          # bouton : appeler à la main (script) / revenir à la feuille
                 if payload["action"] == "sheet" and not self.sheet:
                     raise ValueError("No play calling sheet: prepare it at the coaches meeting.")
@@ -174,7 +200,12 @@ class LiveMatch:
                 raise ValueError("No decisions pending.")
             if payload.get("id") not in (None, self.pending["id"]):
                 raise ValueError("This decision is no longer current.")
-            answer = {"auto": True} if payload.get("action") == "auto" else self._validate(self.pending["kind"], payload)
+            if self.pending["kind"] == "watch":
+                if payload["action"] == "drive":
+                    self.skip = (self.pending["offense"], self.pending["half"])
+                answer = {"next": True}
+            else:
+                answer = {"auto": True} if payload.get("action") == "auto" else self._validate(self.pending["kind"], payload)
             previous = self.pending["id"]
             self.answer = answer
             self.cond.notify_all()
@@ -310,7 +341,7 @@ class LiveMatch:
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
                 "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
-                "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
+                "spectate": self.spectate, "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
@@ -320,17 +351,18 @@ class LiveMatch:
                 "options": options()}
 
     def recent_plays(self, events):
-        """Actions jouées depuis ta dernière décision, y compris celles que tu n'as pas appelées (défense en tant que OC...) : l'interface les enchaîne."""
-        if not self.pending:
+        """Actions jouées depuis ta dernière décision, y compris celles que tu n'as pas appelées (coups de pied, défense en tant que OC...) :
+        l'interface les enchaîne. Une action sans trace 2D (punt, field goal, touchback...) s'affiche en texte sur le terrain."""
+        if not self.pending or self.engine != "2d":
             return []
         out = []
         for e in events[self.recent_from:self.mark]:
-            if not e.trace:
+            if e.type in ("timeout", "injury"):
                 continue
             if e.play_id not in self._view_cache:
                 self._view_cache[e.play_id] = view2d.play_view(e)
             out.append(self._view_cache[e.play_id])
-        return out[-12:]
+        return out[-30:]                                  # une possession entière peut avoir été passée (spectateur)
 
     def last_replay(self, events):
         """Dernière action jouée en 2D (trace compacte) : l'interface l'anime avant la décision suivante."""
@@ -374,8 +406,8 @@ def start(save):
     if save.get("phase") not in ("season", "preseason"):
         raise ValueError("No game to play.")
     from Game import oc_career
-    if not modes.controls_coach(save) and not (modes.mode_of(save) == "career" and oc_career.can_play_live(save)):
-        raise ValueError("GM Mode: the AI coach directs your games.")
+    if not (modes.controls_coach(save) or modes.can_spectate(save) or (modes.mode_of(save) == "career" and oc_career.can_play_live(save))):
+        raise ValueError("The AI coach directs your games.")
     if save.get("phase") == "preseason":
         from Game import preseason
         game = preseason.upcoming_game(save)
@@ -408,7 +440,7 @@ def state(save=None):
 def decide(save, payload):
     if CURRENT is None:
         raise ValueError("No live games.")
-    if payload.get("action") in ("presnap_on", "presnap_off"):          # préférence gardée pour les matchs suivants
+    if payload.get("action") in ("presnap_on", "presnap_off") and not CURRENT.spectate:   # préférence gardée pour les matchs suivants
         from Game import engine as game_engine
         sv = game_engine.load_save()
         sv["live_presnap"] = payload["action"] == "presnap_on"

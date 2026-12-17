@@ -97,9 +97,15 @@ COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", 
 
 
 CAREER_GM_ROUTES = {"/api/roster_flag"}
+SPECTATE_ROUTES = {"/api/live_start", "/api/live_decide"}            # mode GM : on peut regarder le match, sans rien y décider (live_match)
 # Mode GM seulement : tout ce qui touche à la préparation et à la composition reste au coach IA (rien n'est modifiable, même par appel direct à l'API)
 COACH_MODE_GM_ONLY = {"/api/shop_player", "/api/prospect_watch"}      # (les autres actions du GM sont déjà dans GM_ROUTES)
 GM_MODE_COACH_ONLY = {"/api/depth_youth", "/api/st_depth_set", "/api/st_depth_reset", "/api/defense_camp_run", "/api/team_speech", "/api/press_answer"}
+
+
+def can_spectate(save):
+    """Regarder le match de son équipe sans le diriger : le mode GM (un coach IA décide de tout)."""
+    return mode_of(save) == "gm" and not (save or {}).get("unemployed")
 
 
 def check_route(save, path, body=None):
@@ -123,6 +129,8 @@ def check_route(save, path, body=None):
             return
         if path in COACH_ROUTES and not controls_coach(save):
             raise ValueError("Career Mode: this action is not in your current responsibilities.")
+        return
+    if path in SPECTATE_ROUTES and can_spectate(save):
         return
     if mode_of(save) == "coach" and path in COACH_MODE_GM_ONLY:
         raise ValueError("Mode Coach : this action is handled by your team's AI GM.")

@@ -6,10 +6,13 @@ function r2dLoop(ts){
   R2D.raf=null;const cv=document.getElementById("r2d");if(!cv||!R2D.play)return;
   if(R2D.last===null)R2D.last=ts;const dt=(ts-R2D.last)/1000;R2D.last=ts;
   const tr=R2D.play.trace;
-  if(R2D.playing&&tr){R2D.t+=dt*R2D.speed;const dur=tr.frames.length*tr.dt;
+  if(R2D.playing){R2D.t+=dt*R2D.speed;const dur=r2dDuration(R2D.play);     // sans trace (punt, touchback...) : le texte reste le temps d'être lu
     if(R2D.t>dur+0.8){if(R2D.list&&R2D.idx<R2D.list.plays.length-1&&document.getElementById("r2dauto")?.checked){r2dStep(1)}else{R2D.t=dur;R2D.playing=false}}}
   r2dDraw(cv);R2D.raf=requestAnimationFrame(r2dLoop);
 }
+/* à enchaîner depuis le dernier appel : plusieurs actions, ou une seule sans trace (elle n'est pas dans la « dernière action » animée) */
+const r2dUnseen=l=>{const r=(l&&l.recent)||[];return r.length>1||(r.length===1&&!r[0].trace)?r:null};
+const r2dDuration=p=>p&&p.trace?p.trace.frames.length*p.trace.dt:2.5;
 function r2dDraw(cv){
   const cx=cv.getContext("2d"),p=R2D.play,tr=p.trace,W=53.333;
   const fr=tr?Math.min(tr.frames.length-1,Math.floor(R2D.t/tr.dt)):0;
@@ -37,7 +40,7 @@ function r2dDraw(cv){
 function r2dStep(d){if(!R2D.list)return;R2D.idx=Math.max(0,Math.min(R2D.list.plays.length-1,R2D.idx+d));r2dShow(R2D.list.plays[R2D.idx]);const t=document.getElementById("r2dtext");if(t)t.textContent=(R2D.play.head?R2D.play.head+" — ":"")+R2D.play.text}
 function r2dJump(id){
   if(!R2D.list)return;let i=R2D.list.plays.findIndex(p=>p.id===id);
-  if(i<0&&R2D.full){R2D.list={plays:R2D.full.plays.filter(p=>p.trace)};R2D.onlyHl=false;i=R2D.list.plays.findIndex(p=>p.id===id)}
+  if(i<0&&R2D.full){R2D.list={plays:R2D.full.plays};R2D.onlyHl=false;i=R2D.list.plays.findIndex(p=>p.id===id)}
   if(i>=0){R2D.idx=i;r2dStep(0);document.getElementById("r2d").scrollIntoView({behavior:"smooth"})}
 }
 function r2dCard(title,extra=""){
@@ -49,10 +52,10 @@ function r2dCard(title,extra=""){
 }
 async function openFullReplay(gameId){
   try{const data=await api("/api/replay"+(gameId?"?game_id="+encodeURIComponent(gameId):""));
-    const all=data.plays.filter(p=>p.trace),hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;
+    const all=data.plays,hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;
     const only=!!R2D.onlyHl&&hl.length>0;
     R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
-    if(!all.length){toast("No 2D action played in this game",true);return}
+    if(!all.some(p=>p.trace)){toast("No 2D action played in this game",true);return}
     const HL={td:"TD",turnover:"Fumble",sack:"Sack",big:"Big gain",onside:"Onside kick"};
     $("#main").innerHTML=r2dCard(`Replay 2D: ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
       ` <button class="btn" onclick="r2dStep(-1)">◀ Action</button><button class="btn" onclick="r2dStep(1)">Action ▶</button>
@@ -67,9 +70,10 @@ async function openFullReplay(gameId){
 /* ---------- Match en direct ---------- */
 let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_tag1:"",d_tag2:"",formation:"",press:false};
 async function startLive(){
-  try{LIVE=await api("/api/live_start",{});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
+  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
 }
 async function liveSend(payload){
+  clearTimeout(LS.timer);
   try{LIVE=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
 }
 function liveCall(){
@@ -82,7 +86,16 @@ function liveCall(){
   }
 }
 const liveAuto=()=>liveSend({action:"auto"});
-async function liveAutoRest(){if(await uiConfirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"})}
+async function liveAutoRest(){clearTimeout(LS.timer);if(await uiConfirm("Let the AI staff play out the rest of the game?"))liveSend({action:"auto_rest"});else renderLive()}
+/* spectateur (mode GM) : lecture automatique, l'action suivante part quand l'animation de la précédente est finie */
+function watchSchedule(){
+  clearTimeout(LS.timer);
+  if(!LS.watching||!LIVE||!LIVE.pending||LIVE.pending.kind!=="watch")return;
+  const plays=r2dUnseen(LIVE)||[LIVE.replay];
+  const secs=plays.reduce((t,p)=>t+(r2dDuration(p)+0.9)/R2D.speed,0.3);
+  LS.timer=setTimeout(()=>{if(LS.watching&&document.getElementById("watchAuto"))liveSend({action:"next"})},secs*1000);
+}
+const toggleAutoPlay=()=>{LS.watching=!LS.watching;if(LS.watching&&!R2D.playing)liveSend({action:"next"});else renderLive()};
 async function liveFinish(){
   try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason;await api("/api/live_close",{});LIVE=null;document.body.classList.remove("live");cache={};
     if(pre)startJob("/api/preseason_advance",{});else startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
@@ -117,8 +130,8 @@ function renderLive(){
     ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)}: ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
     ${l.has_sheet?`<p class="row mt6 mb0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
       <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
-    <p class="row mt6 mb0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
-      <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Disable pre-snap":"Activate pre-snap"}</button></p>`}</div>`;
+    ${l.spectate?`<p class="muted mt6 mb0">GM Mode: you watch, your AI coach makes the calls.</p>`:`<p class="row mt6 mb0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
+      <button class="btn" onclick="liveSend({action:'${l.presnap?"presnap_off":"presnap_on"}'})">${l.presnap?"Disable pre-snap":"Activate pre-snap"}</button></p>`}`}</div>`;
   const rt=LS.rtab||"log", rtabs=`<div class="pbtabs">${[["log","Game play"],["team","Team stats"],["players","Player stats"]].map(([k,t])=>`<button class="pbtab ${rt===k?"on":""}" onclick="LS.rtab='${k}';renderLive()">${t}</button>`).join("")}</div>`;
   const log=rt==="team"?`<div class="card">${rtabs}${teamStatsTable(l)}</div>`:rt==="players"?`<div class="card">${rtabs}${playerStatsTables(l)}</div>`:`<div class="card">${rtabs}<div style="max-height:520px;overflow:auto">${l.events.map(e=>
     `<div style="padding:4px 0;border-bottom:1px solid var(--line);${e.points||e.turnover?"background:rgba(120,160,255,.12);":""}"><div class="muted fs11">${esc(e.headline)}</div>
@@ -139,13 +152,16 @@ function renderLive(){
   const hints=l.hints&&(l.hints.defense||l.hints.offense)?`<div class="card"><h3 class="mt0">Trends seen during this game</h3>
     ${l.hints.defense?`<p>Opponent defense: ${l.hints.defense.man_pct}% of man · blitz ${l.hints.defense.blitz_pct}% · ${Object.entries(l.hints.defense.coverages).map(([k,v])=>k.replace("_"," ")+" "+v+"%").join(", ")}</p>`:""}
     ${l.hints.offense?`<p>Opponent offense (${esc(l.hints.offense.bucket)}): ${l.hints.offense.pass_pct}% pass / ${100-l.hints.offense.pass_pct}% run on ${l.hints.offense.plays} plays</p>`:""}</div>`:"";
-  const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null, rec=!look&&l.pending&&(l.recent||[]).length>1?l.recent:null, shown=look||(rec?rec[0]:l.replay);
-  const field=shown?r2dCard(look?"Pre-snap: the defense is set":rec?`Since your last call (${rec.length} plays)`:"Last play on the field",look?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
+  const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null;
+  const kicked=(l.recent||[]).some(p=>!p.trace||p.trace.players.length&&p.down===0);   // en pré-snap, on montre d'abord les coups de pied passés depuis le dernier appel
+  const rec=look?(kicked?[...l.recent,{...look,text:lookReading(look)}]:null):l.pending?r2dUnseen(l):null, shown=rec?rec[0]:look||l.replay;
+  const field=shown?r2dCard(look&&!rec?"Pre-snap: the defense is set":rec?`Since your last call (${look?rec.length-1:rec.length} plays)${look?", then the defense set":""}`:"Last play on the field",look&&!rec?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
-  $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">Let the staff finish the game</button></p>`}</div>${log}</div>`;
+  $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
   if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
-    const t=document.getElementById("r2dtext");if(t)t.textContent=look?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
+    const t=document.getElementById("r2dtext");if(t)t.textContent=look&&!rec?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
+  watchSchedule();
 }
 function teamStatsTable(l){
   const b=l.box;if(!b)return "";const A=l.away,H=l.home,a=b.teams[A]||{},h=b.teams[H]||{};
@@ -179,6 +195,12 @@ function pickPlay(id){const o=LIVE.options;LS.play=id;LS.kind=o.run.some(x=>x.id
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=ordinal;
   const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
+  if(p.kind==="watch"){
+    return `<div class="card"><h2 class="mt0">${esc(p.offense)} ball · ${ord(l.down)} & ${l.distance}</h2>
+      <p class="row"><button class="btn primary" onclick="LS.watching=false;liveSend({action:'next'})">Next play ▶</button>
+      <button class="btn" onclick="LS.watching=false;liveSend({action:'drive'})">Skip this drive ⏭</button>
+      <button class="btn" id="watchAuto" onclick="toggleAutoPlay()">${LS.watching?"⏸ Pause":"⏯ Auto play"}</button></p></div>`;
+  }
   if(p.kind==="offense"){
     const fsel=LS.formation?o.formations.find(f=>f.id===LS.formation):null, bk=cache.playbook;
     const inForm=id=>{if(!fsel||!bk)return true;const d=bk.plays.find(x=>x.id===id);return !d||(d.formations||[]).includes(fsel.set)&&((d.formation_snaps||{})[fsel.set]||[]).includes(fsel.snap)};
