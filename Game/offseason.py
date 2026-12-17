@@ -10,7 +10,8 @@ from Game import economy, team_mode
 from Game import signing as SG
 from Game import free_agency as FA
 from Game import gm, gm_requests, guarantees, modes, resign_negotiation as RN
-from Game.core import load_status, DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
+from Game import roster_flags
+from Game.core import load_flags, load_status, DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
 
 
 def resign_asks(save, ratings, ids=None):
@@ -418,7 +419,10 @@ def sign_free_agent(save, player_id, salary, years, guarantee=None):
     if payroll + reserved + salary > team_cap(save, ti):
         return {"accepted": False, "reason": "Not enough room under the salary cap (including pending offers).", "ask": asking}
     limit = ROSTER_LIMIT if save["phase"] == "season" else OFFSEASON_ROSTER_LIMIT
-    if (rt["team"] == ti).sum() >= limit:
+    size = int((rt["team"] == ti).sum())
+    if limit == ROSTER_LIMIT:                                   # en saison, l'IR et l'équipe d'entraînement ne comptent pas dans les 53
+        size = roster_flags.active_count(rt[rt["team"] == ti]["player"], load_flags())
+    if size >= limit:
         return {"accepted": False, "reason": f"Full Roster ({limit} max players" + ("" if limit == ROSTER_LIMIT else " during the offseason") + ")( : drop a player first.", "ask": asking}
     g, credit = _offer_guarantee(save, ratings, player_id, guarantee, years)
     if salary * credit < asking:

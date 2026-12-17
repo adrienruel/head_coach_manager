@@ -14,7 +14,8 @@ from Game import player_trading as PT
 from Draft import trading as DT
 from Draft.trading import PICK_HOARD_LIMIT as PT_HOARD_LIMIT, PICK_COUNT_LIMIT as PT_COUNT_LIMIT
 from Game import season, team_mode, trade_windows
-from Game.core import (team_cap, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_status, market, teams_info, write_save, write_status)
+from Game import roster_flags
+from Game.core import (team_cap, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, load_flags, load_status, market, teams_info, write_save, write_status)
 from Game.season import season_progress
 
 
@@ -342,10 +343,15 @@ def trade_overview(save, other):
             "my_picks": ctx.picks(me), "their_picks": ctx.picks(them)}
 
 
+def _inactive():
+    """Joueurs à l'IR ou à l'équipe d'entraînement : ils ne comptent pas dans les 53."""
+    return {p for p, f in load_flags().items() if f in roster_flags.FLAGS}
+
+
 def _season_roster_issues(ctx, team_idx, outgoing, incoming):
     """Effectif de `team_idx` après l'échange : au plus 53 joueurs et le minimum à chaque poste."""
     pl = ctx.players
-    mine = pl[(pl["team"] == team_idx) & ~pl["player_id"].isin(outgoing)]
+    mine = pl[(pl["team"] == team_idx) & ~pl["player_id"].isin(outgoing) & ~pl["player_id"].isin(_inactive())]
     positions = list(mine["position"]) + [pl.loc[i, "position"] for i in incoming]
     minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
     issues = []
@@ -498,7 +504,9 @@ def execute_player_trade(save, other, give, get, give_picks=(), get_picks=()):
     if save["phase"] == "season":
         import Rosters.rosters_functions as rf
         rf.fill_roster(other)
-        rf.roster_cuts(ROSTER_LIMIT, other)
+        theirs = pd.read_csv("Rosters/roster_table.csv")
+        flagged = len(_inactive() & set(theirs[theirs["team"] == teams_info()["Team"].tolist().index(other)]["player"]))
+        rf.roster_cuts(ROSTER_LIMIT + flagged, other)                 # comme pour vous : IR et équipe d'entraînement hors des 53
     return result
 
 
