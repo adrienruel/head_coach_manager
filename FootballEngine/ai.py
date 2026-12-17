@@ -193,7 +193,7 @@ class Tendencies:
 
 
 # part de passes : de base, et par point de philosophie « run_pass » du coordinateur (0,57 / 0,0016 : des équipes à 45 passes par match, meilleur QB à plus de 6 000 yards)
-PASS_BASE, RUN_PASS_SLOPE = 0.54, 0.0007
+PASS_BASE, RUN_PASS_SLOPE = 0.50, 0.0007
 
 
 def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:

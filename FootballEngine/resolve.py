@@ -39,7 +39,7 @@ class Tuning:
     SCRAMBLE_BASE = 0.07
     NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
-    COMP_BASE = {"short": 0.83, "intermediate": 0.71, "deep": 0.47}      # recalé : ~66 % de passes complétées (NFL ~65 %)
+    COMP_BASE = {"short": 0.82, "intermediate": 0.70, "deep": 0.46}      # recalé : ~66 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.004, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
@@ -50,13 +50,18 @@ class Tuning:
     INT_DEPTH = {"short": 0.6, "intermediate": 1.0, "deep": 1.8}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
+    # --- profil du receveur : la distance de la passe dépend de qui la reçoit (WR). Un sprinteur, surtout plus rapide que précis dans ses tracés, va chercher
+    # le ballon plus loin ; un technicien reste plus court et plus sûr. RB : après réception, ils gagnaient autant que des receveurs.
+    WR_AIR, WR_AIR_SPEED, WR_AIR_STYLE, WR_AIR_CATCH = 0.23, 0.016, 0.006, 0.08      # de base, par point de vitesse, par point de (vitesse - tracé), complétion perdue pour +100 %
+    WR_SPEED_REF, WR_STYLE_REF = 89.5, 12.0
+    RB_YAC = 0.45
     # --- option : le QB lit le défenseur de l'ailier ; bonne lecture / mauvaise lecture (points d'écart de la course)
     OPTION_RIGHT, OPTION_WRONG = 3.0, -5.0
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
     COACH_POINTS = 0.42
     # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
     RZ_START = 20
-    RZ_PASS, RZ_RUN = 26.0, 10.0
+    RZ_PASS, RZ_RUN = 22.0, 10.0
 
 
 def red_zone_squeeze(yards_to_goal) -> float:
@@ -386,6 +391,15 @@ ARM_MIX = {"short": (0.75, 0.15, 0.10), "intermediate": (0.68, 0.22, 0.10), "dee
 ARM_REF, ARM_AIR, ARM_INT = 84.0, 0.004, 0.0007    # bras : yards en l'air en plus par point au-dessus de ARM_REF (passes moyennes et profondes) ; interception de plus par point en dessous (profondes)
 
 
+def air_profile(receiver: Player) -> float:
+    """Multiplicateur de la distance en l'air selon le profil du receveur (1 pour les autres postes)."""
+    if receiver.position != "WR":
+        return 1.0
+    speed = receiver["speed"]
+    return clip(1.0 + Tuning.WR_AIR + Tuning.WR_AIR_SPEED * (speed - Tuning.WR_SPEED_REF)
+                + Tuning.WR_AIR_STYLE * (speed - receiver["route running"] - Tuning.WR_STYLE_REF), 0.80, 1.70)
+
+
 def throw_skill(qb: Player, depth: str) -> float:
     """Qualité du lancer : la précision d'abord, le bras compte de plus en plus avec la profondeur (le ballon arrive avant la fermeture de la fenêtre)."""
     a, b, c = ARM_MIX[depth]
@@ -639,9 +653,12 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
     p_comp = clip(Tuning.COMP_BASE[depth] + Tuning.COMP_OPEN_SLOPE * chosen_o + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
                   - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85), 0.04, 0.95)
+    profile = 1.0 if concept.air_scale < 1.0 else air_profile(chosen)                # un écran reste un écran, quel que soit le receveur
+    p_comp = clip(p_comp - Tuning.WR_AIR_CATCH * max(0.0, profile - 1.0), 0.04, 0.95)
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]
-    mu *= concept.air_scale
+    mu *= concept.air_scale * profile
+    hi = int(round(hi * max(1.0, profile)))
     if depth != "short":                                       # un bras fort met le ballon plus loin dans la fenêtre
         mu *= 1.0 + ARM_AIR * (qb["arm_talent"] - ARM_REF)
     if rng.random() < p_comp:
@@ -650,6 +667,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         tackle = _avg(p.mix(tackle=.6, speed=.2, awareness=.2) for p in (dfn.lb + dfn.s + dfn.cb)[:5])
         shiftiness = chosen.mix(agility=.4, speed=.3, trucking=.3)
         yac_mean = (Tuning.YAC[depth] + concept.yac) * clip(1 + 0.025 * (shiftiness - tackle) + 0.05 * chosen_o / 10, 0.3, 2.2)
+        if chosen.position == "RB":
+            yac_mean *= Tuning.RB_YAC
         yac = max(0.0, rng.gauss(yac_mean, 2.4))
         if rng.random() < clip(0.03 + 0.003 * (shiftiness - tackle), 0.005, 0.10):
             yac += 8 + rng.expovariate(1 / 12)
