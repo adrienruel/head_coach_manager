@@ -473,7 +473,7 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> Lis
 
 # Moteur 2D : la route de la 1re option n'est souvent pas encore développée quand le QB la regarde (il n'y revient pas) : l'ordre de progression y est encore
 # tiré au sort selon le rôle, les deux premières options du jeu pesant davantage. À remplacer quand les lectures du 2D suivront le temps des routes.
-PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 0.19, ("RB", 0): 0.12}
+PRIMARY_WEIGHTS = {("WR", 0): 0.26, ("WR", 1): 0.22, ("WR", 2): 0.17, ("TE", 0): 1.20, ("RB", 0): 0.17}
 CONCEPT_BONUS, READ_SHUFFLE_2D = 1.8, 0.7
 
 

@@ -54,6 +54,10 @@ def supports(kind: str, play: str) -> bool:
     return play in (RUN_PLAYS_2D if kind == "run" else PASS_CONCEPTS_2D)
 
 
+SCREEN_ROUTES = ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")
+RB_OUTLETS = ("checkdown", "flat", "angle")
+
+
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
@@ -84,10 +88,18 @@ class T2:
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = -0.6, 6.5        # recalé sur le moteur abstrait : ~2,3 sacks par équipe et par match (NFL ~2,4)
+    SACK_BIAS, SACK_SCALE = 1.3, 6.5        # recalé sur le moteur abstrait : ~2,2 sacks par équipe et par match
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.005, 0.006, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
     SACK_REACH, SACK_LUNGE = 1.5, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
+    # --- profondeur des routes (profil du receveur, sortie des backs)
+    WR_DEPTH = 0.75                          # profondeur moyenne des routes des WR (le profil du receveur s'y ajoute : resolve.air_profile)
+    RB_SHIFT = 9.0                           # yards ajoutés aux routes de sortie des backs (partis du backfield, ils finissaient derrière la ligne)
+    SCREEN_SHIFT = 3.0                       # idem pour l'écran du back (toujours derrière la ligne)
+    RB_SLOW = 1.0                            # part de sa vitesse qu'un back garde en attrapant (réception face au jeu, sans extension)
+    RB_REACT, RB_REACT_R = 0.4, 7.0          # secondes avant que les défenseurs à moins de RB_REACT_R yards réagissent à la passe de soupape
+    RB_YAC = 16.0                            # points de contexte en moins contre un back après la réception (face à des linebackers, en espace)
+    DEEP_FROM, THR_DEEP = 20.0, 1.0          # au-delà de DEEP_FROM yards, le QB exige THR_DEEP yards de fenêtre en plus
     # --- lecture et lancer
     READ_DT = 0.55
     THR_BASE, THR_ACC, THR_STEP = 1.92, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
@@ -97,13 +109,13 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.425, 0.47, 1.32          # imprécision du lancer (yards) par profondeur (0,50 / 0,55 / 1,55 : ~7 points de réussite sous le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.50, 0.55, 1.42          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     CATCH_R, PLAY_R = 1.35, 1.05
-    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.977, 0.004, 0.14
+    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.93, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
-    INT_SHARE = 0.21
-    INT_STRAY = 0.11                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
-    INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur ~0,8 par équipe et par match
+    INT_SHARE = 0.50
+    INT_STRAY = 0.22                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
+    INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE = 0.30
     THROWAWAY = 0.12
@@ -962,11 +974,16 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 need = los + sticks + T2.STICKS_DEPTH - pts[0][0]
                 if 0.0 < need <= 9.0:
                     pts = [(x + need, y) for x, y in pts]
+            if b.group == "WR" and name not in SCREEN_ROUTES:                  # profil : le menaceur vertical descend plus loin, le technicien coupe plus court
+                deep = T2.WR_DEPTH * R.air_profile(b.p) / (1.0 + R.Tuning.WR_AIR)
+                pts = [(b.x + (x - b.x) * deep, y) for x, y in pts]
+            elif b.group == "RB" and name in RB_OUTLETS:
+                pts = [(x + T2.RB_SHIFT, y) for x, y in pts]
             pts = [(min(x, 109.0), y) for x, y in pts]                         # zone rouge : les routes s'arrêtent au fond de l'en-but
             short, late = _unlearned(b.p, concept.id) if name != "block" else (1.0, 0.0)
             if short < 1.0:                                       # jeu mal su : route coupée trop court, départ hésitant
                 pts = [(b.x + (x - b.x) * short, y) for x, y in pts]
-            b.route, b.settle, b.wp = pts, settle, 0
+            b.route, b.settle, b.wp = pts, settle and b.group != "RB", 0      # le back ne s'arrête pas : il se présente en mouvement
             b.state = "block" if name == "block" else "route"
             b.info["route"] = name
             b.info["release"] = late
@@ -1062,6 +1079,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         side = screen_b.side or (1 if screen_b.y >= ball_y else -1)
         name = "rb_screen" if screen_b.group == "RB" else "bubble"
         screen_b.route, screen_b.settle = G.route_points(name, screen_b.x, screen_b.y, side)
+        if name == "rb_screen":
+            screen_b.route = [(x + T2.SCREEN_SHIFT, y) for x, y in screen_b.route]
         screen_b.wp, screen_b.state, screen_b.info["release"], screen_b.info["check"] = 0, "route", 0.35, False
         screen_b.info["route"] = name
         order = [first]
@@ -1173,6 +1192,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if sticks is not None and not screen:                               # 3e essai : derrière la ligne du 1er essai d'abord
                 perceived += T2.STICKS_READ if px - los >= sticks else -T2.STICKS_READ
             thr = T2.THR_BASE - T2.THR_ACC * (qbp["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
+            if px - los > T2.DEEP_FROM:                                        # le long ballon ne part que sur un receveur nettement détaché
+                thr += T2.THR_DEEP
             reads.append({"read": i_read + 1, "target": r.p.id, "name": r.p.name, "position": r.p.position, "open": round(perceived, 1)})
             if best is None or perceived > best[0]:
                 best = (perceived, r, win, px, py, T, d_near, i_read)
@@ -1281,7 +1302,7 @@ def _route_step(b: Body, t: float):
             bx_, by_ = _unit(nx - tx, ny - ty)
             cos_t = ax * bx_ + ay * by_
             v_end = b.vmax * max(0.25, min(1.0, 0.55 + 0.45 * cos_t + 0.004 * (rr - 75.0)))
-        b.steer(tx, ty, arrive=last and b.settle, acc_mult=1.0 + (rr - 75.0) / 100.0, v_end=v_end)
+        b.steer(tx, ty, factor=carry_speed_factor(b.vmax), arrive=last and b.settle, acc_mult=1.0 + (rr - 75.0) / 100.0, v_end=v_end)
     elif b.settle:
         b.hold(0.4)
     else:
@@ -1291,7 +1312,7 @@ def _route_step(b: Body, t: float):
         if ty < 1.5 or ty > G.FIELD_W - 1.5:                 # le long de la ligne de touche
             uy = 0.0
             ux = 1.0
-        b.steer(b.x + ux * 3.0, G.clamp(b.y + uy * 3.0, 1.0, G.FIELD_W - 1.0), arrive=False)
+        b.steer(b.x + ux * 3.0, G.clamp(b.y + uy * 3.0, 1.0, G.FIELD_W - 1.0), factor=carry_speed_factor(b.vmax), arrive=False)
 
 
 def _pass_block_move(w: World, o: Body, qb: Body, los: float):
@@ -1504,13 +1525,18 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     w.mark("catch", player=rp.id)
     r.x, r.y = bx + (r.x - bx) * 0.3, by + (r.y - by) * 0.3
     slow = {"short": T2.SLOW_SHORT, "intermediate": T2.SLOW_MID, "deep": T2.SLOW_DEEP}[depth]                               # la réception coûte de la vitesse (surtout en extension sur une passe longue)
+    if r.group == "RB":
+        slow = T2.RB_SLOW
+        for d in w.dfn:                                       # leur attention était sur les receveurs plus loin : un temps de retard
+            if d.dist(r) < T2.RB_REACT_R:
+                d.stun = max(d.stun, T2.RB_REACT)
     r.vx, r.vy = r.vx * slow, r.vy * slow
     w.holder = r
     r.state = "carrier"
     for d in w.dfn:
         if d.job is not None and d.job.kind == "rush" and d.pair is not None:
             w.release(d.pair, "o")
-    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0)
+    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0) - (T2.RB_YAC if r.group == "RB" else 0.0)
     tackler, how = _carry(w, r, yac_ctx, flags, w.t + 10.0)
     if how == "touchdown":
         yards = int(100 - los)
