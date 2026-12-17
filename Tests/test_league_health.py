@@ -82,9 +82,9 @@ class Alerts(unittest.TestCase):
         h["pick_top_team"] = "T05"
         self.assertIn("Pick rotation: T05 is the team with the richest pick capital", " | ".join(LH.alerts(h)))
 
-    def test_a_dead_pick_market_and_a_pick_dynasty_are_detected(self):
+    def test_even_picks_are_accepted_and_a_pick_dynasty_is_detected(self):
         dead = " | ".join(LH.alerts(self.history(owner_weights=np.ones(32))))               # égalité parfaite : personne n'échange
-        self.assertIn("too low", dead)
+        self.assertNotIn("Max pick capital", dead)                                          # picks à égalité : accepté, pas d'alerte
         rich = " | ".join(LH.alerts(self.history(owner_weights=np.r_[np.ones(31), 12.0])))  # une équipe à 28 % du capital
         self.assertIn("Max pick capital too high", rich)
 

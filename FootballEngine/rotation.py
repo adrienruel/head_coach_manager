@@ -7,7 +7,8 @@ from typing import Callable, Dict, List, Optional
 from FootballEngine.roster import Player, TeamSheet
 
 # énergie perdue par action jouée (avant l'effet de l'endurance du joueur)
-DRAIN = {"QB": 0.25, "RB": 1.7, "WR": 1.0, "TE": 1.1, "OL": 0.8, "DL": 1.7, "LB": 1.1, "CB": 1.1, "S": 0.9, "K": 0.0, "P": 0.0}
+# DL : 2,8 (était 1,7) : la ligne tourne davantage et les sacks se répartissent (joueurs à 10 sacks ou plus : 51 -> ~26 par saison, NFL 17 à 24)
+DRAIN = {"QB": 0.25, "RB": 1.7, "WR": 1.0, "TE": 1.1, "OL": 0.8, "DL": 2.8, "LB": 1.1, "CB": 1.1, "S": 0.9, "K": 0.0, "P": 0.0}
 # énergie perdue EN PLUS par un porteur de balle à chaque course (contacts, accélérations) : un coureur ne peut pas enchaîner 35 courses
 CARRY_STAMINA_CAP = 84.0
 CARRY_DRAIN = {"RB": 3.5, "QB": 0.8, "WR": 1.5, "TE": 1.5}

@@ -45,8 +45,8 @@ THRESHOLDS = {
     "starter_grade_drift": (-2.5, 2.5),    # variation de la note moyenne des titulaires par rapport à la 1re saison
     # capital de picks = valeur des picks des 3 prochaines drafts. Équilibre parfait : 3,1 % par équipe (1/32) ; en NFL, l'équipe la mieux dotée tourne autour de 5-6 %
     # (deux ou trois 1ers tours en plus), au-delà de 9 % c'est une dynastie de picks (le plafond d'acquisition des IA est 8 %, plus un peu d'appréciation des picks) ;
-    # sous 4 % le marché des picks est mort (personne n'échange). Gini : ~0,10-0,25 en NFL ; 0 = égalité parfaite.
-    "pick_share_max": (0.04, 0.09), "pick_gini": (0.05, 0.30),
+    # pas de plancher : des picks répartis presque à égalité conviennent. Gini : ~0,10-0,25 en NFL ; 0 = égalité parfaite.
+    "pick_share_max": (None, 0.09), "pick_gini": (None, 0.30),
     "picks_min": (14, None),               # nombre de picks de l'équipe la moins dotée sur 3 saisons (NFL : le minimum actuel est 16 ; seuil dur du marché : 14)
     "points_per_team": (17.0, 29.0),
     "coach_top_turnover": (0.15, None),     # part des 20 meilleurs head coachs / coordinateurs qui changent d'équipe (ou quittent) d'une saison à l'autre ; NFL : ~25 %
@@ -55,7 +55,7 @@ THRESHOLDS = {
     "coach_wins_corr": (None, 0.55),        # corrélation note du staff / victoires : trop haut = les coachs décident tout
     # ancienneté des titulaires en poste (saisons consécutives dans le même poste de la même équipe), mesurée à partir de la 10e saison (avant, l'historique est trop court) ;
     # NFL : un head coach en poste a en moyenne ~4,5 ans d'ancienneté (le plus ancien : 20 ans et plus), un coordinateur ~2,5 ans (rares à 10 ans et plus)
-    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "max_tenure": (None, 15),
+    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5),                # pas de plafond sur le plus long mandat (Belichick est resté plus de 20 ans)
     # renouvellement du talent : part des titulaires d'une saison qui sont encore titulaires de la même équipe la saison suivante (NFL : environ 60 à 65 %)
     "starter_retention": (0.45, 0.78),
     # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent
@@ -375,7 +375,6 @@ def alerts(history):
         hc_t, coord_t, max_t = tenure_summary(history)
         check("hc_tenure", hc_t, "Average tenure of head coaches in post (seasons)")
         check("coord_tenure", coord_t, "Average tenure of coordinators in post (seasons)")
-        check("max_tenure", max_t, "Longest tenure in a post (seasons)")
     if len(history) >= 15 and "hof_members" in history and history["hof_members"].notna().any():
         last_hof = history.dropna(subset=["hof_members"]).iloc[-1]
         check("hof_per_year", float(last_hof["hof_members"]) / max(1, len(history) - hall_of_fame_wait()), "Hall of Fame members per season elapsed since the first election")
