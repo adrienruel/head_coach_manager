@@ -28,7 +28,7 @@ class Tuning:
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
-    SACK_BASE, SACK_SLOPE = 0.21, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
+    SACK_BASE, SACK_SLOPE = 0.235, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.008, 0.002, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
@@ -39,12 +39,14 @@ class Tuning:
     SCRAMBLE_BASE = 0.07
     NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
-    COMP_BASE = {"short": 0.89, "intermediate": 0.77, "deep": 0.52}      # recalé : ~63 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.009, 0.10
+    COMP_BASE = {"short": 0.83, "intermediate": 0.71, "deep": 0.47}      # recalé : ~66 % de passes complétées (NFL ~65 %)
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.004, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
     YAC = {"short": 3.3, "intermediate": 2.9, "deep": 1.8}
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.0, 0.004, 0.02      # recalé : ~0,8 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.042, 0.004, 0.02    # recalé : ~0,73 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
+    INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
     INT_DEPTH = {"short": 0.6, "intermediate": 1.0, "deep": 1.8}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
@@ -54,7 +56,7 @@ class Tuning:
     COACH_POINTS = 0.42
     # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
     RZ_START = 20
-    RZ_PASS, RZ_RUN = 36.0, 10.0
+    RZ_PASS, RZ_RUN = 26.0, 10.0
 
 
 def red_zone_squeeze(yards_to_goal) -> float:
@@ -654,8 +656,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             flags.append("explosive")
         total = int(round(air + yac))
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
-    if rng.random() < clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * chosen_o + (Tuning.INT_PRESSURE if pressured else 0.0))
-                           + 0.0015 * (80 - aware) - 0.0006 * (acc - 85)
+    if rng.random() < clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
+                           + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
                            + (ARM_INT * max(0.0, ARM_REF - qb["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
         back = int(clip(rng.gauss(7, 9), 0, 45))

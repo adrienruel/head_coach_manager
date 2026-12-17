@@ -192,9 +192,13 @@ class Tendencies:
         return (man / (man + zone) if man + zone else 0.4), man + zone
 
 
+# part de passes : de base, et par point de philosophie « run_pass » du coordinateur (0,57 / 0,0016 : des équipes à 45 passes par match, meilleur QB à plus de 6 000 yards)
+PASS_BASE, RUN_PASS_SLOPE = 0.54, 0.0007
+
+
 def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
     """Probabilité de passe d'après la situation seule (aucune information sur le jeu)."""
-    p = 0.57 + 0.0016 * (run_pass - 50)
+    p = PASS_BASE + RUN_PASS_SLOPE * (run_pass - 50)
     if s.down == 1:
         p -= 0.05
     elif s.down == 2:
