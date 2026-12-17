@@ -636,7 +636,8 @@ class Game:
         if self.engine == "2d" and P2D.supports("pass", concept.id):
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
-                              down=self.down, to_go=self.dist, **doubles)
+                              down=self.down, to_go=self.dist,
+                              workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)
         else:
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
