@@ -349,13 +349,14 @@ def _inactive():
 
 
 def _season_roster_issues(ctx, team_idx, outgoing, incoming):
-    """Effectif de `team_idx` après l'échange : au plus 53 joueurs et le minimum à chaque poste."""
+    """Effectif de `team_idx` après l'échange : au plus 53 joueurs et le minimum à chaque poste.
+    Un échange joueur contre joueur (pas plus de reçus que de cédés) n'est jamais refusé pour effectif plein."""
     pl = ctx.players
     mine = pl[(pl["team"] == team_idx) & ~pl["player_id"].isin(outgoing) & ~pl["player_id"].isin(_inactive())]
     positions = list(mine["position"]) + [pl.loc[i, "position"] for i in incoming]
     minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
     issues = []
-    if len(positions) > ROSTER_LIMIT:
+    if len(positions) > ROSTER_LIMIT and len(incoming) > len(outgoing):
         issues.append(f"Your roster would {len(positions)} players (maximum {ROSTER_LIMIT}) : cut or release a player.")
     for p in POSITIONS:
         n = positions.count(p)

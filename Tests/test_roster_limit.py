@@ -29,6 +29,10 @@ class SeasonTradeRosterSize(unittest.TestCase):
         with mock.patch.object(trade_api, "load_flags", return_value={}):
             self.assertTrue(trade_api._season_roster_issues(self.ctx, 0, [], self.incoming))
 
+    def test_player_for_player_is_never_blocked_by_a_full_roster(self):
+        with mock.patch.object(trade_api, "load_flags", return_value={}):          # 62 joueurs actifs : déjà au-delà de 53
+            self.assertEqual(trade_api._season_roster_issues(self.ctx, 0, [61], self.incoming), [])
+
 
 if __name__ == "__main__":
     unittest.main()
