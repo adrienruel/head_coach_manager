@@ -94,6 +94,13 @@ def add_reps(team, reps):
     _save(df)
 
 
+def add_season(rows):
+    """Séances déjà faites ajoutées d'un bloc, sur des lignes qui n'existent pas encore : rows = [(équipe, « position » | « player », cible, séances)]."""
+    df = load()
+    new = pd.DataFrame([(t, k, str(x), int(n), 0) for t, k, x, n in rows], columns=COLUMNS)
+    _save(new if df.empty else pd.concat([df, new], ignore_index=True))
+
+
 def commit(team=None):
     """Fin de semaine : les séances en attente deviennent définitives."""
     df = load()

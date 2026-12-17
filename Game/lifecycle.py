@@ -343,6 +343,8 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None)
     if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges
         from Game import initial_league
         save = initial_league.convert(save, progress)
+    from Game import prospect_scouting
+    prospect_scouting.inherited_scouting(save, progress)          # la classe de la première draft a déjà été suivie la saison passée
     if not modes.controls_gm(save):
         auto_offseason(save, progress)
 

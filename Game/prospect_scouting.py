@@ -14,6 +14,9 @@ from Game.core import POSITIONS
 BASE_BUDGET, BUDGET_PER_LEVEL = 6, 3          # points par semaine = 6 + 3 x niveau moyen de vos scouts (1 à 6)
 POSITION_COST, PLAYER_COST = 8, 3
 SCOUT_POSITIONS = [p for p in POSITIONS]
+# Rapport laissé par la cellule de recrutement quand on prend une équipe (la classe de la première draft n'a sinon jamais été suivie)
+INHERITED_ALL, INHERITED_NEED = 3, 3          # séances sur chaque poste (palier 2 : lettres), plus autant sur les postes en besoin (palier 3 : premières notes)
+INHERITED_TOP, INHERITED_TOP_REPS = 40, 3     # séances sur les meilleurs prospects du tableau de l'équipe (palier 4 : notes affinées)
 
 
 def draft_year(save):
@@ -130,7 +133,6 @@ def assign(save, positions, players):
 
 def ai_scouting(save):
     """Les équipes IA scoutent selon leurs besoins, et les meilleurs prospects deviennent connus de tous (notoriété)."""
-    from Draft import espn
     teams = [t for t in pd.read_csv("Teams/team_info.csv", sep=";")["Team"] if t != save.get("team")]
     scouts = pd.read_csv("Teams/team_scouts.csv")
     cols = [c for c in scouts.columns if c.endswith(("_physical", "_technical", "_mental"))]
@@ -139,9 +141,43 @@ def ai_scouting(save):
     needs = {t: {p: needs_df.loc[t, p] for p in needs_df.columns if p in POSITIONS} for t in needs_df.index}
     boards = pd.read_csv("Draft/draftboards.csv", index_col=0) if os.path.exists("Draft/draftboards.csv") else None
     user_scouting.ai_round(teams, levels, needs, boards, lambda lvl: int(round(BASE_BUDGET + BUDGET_PER_LEVEL * lvl)), POSITION_COST, PLAYER_COST)
+    _mark_public()
+
+
+def _mark_public():
+    """Les meilleurs prospects d'après les médias sont connus de toutes les équipes."""
+    from Draft import espn
     prospects = pd.read_csv(college_season.PROSPECTS_PATH)
     pot = pd.read_csv("Draft/all_prospects_potentials.csv") if os.path.exists("Draft/all_prospects_potentials.csv") else None
     user_scouting.mark_public(espn.espn_scores(prospects, pot))
+
+
+def inherited_scouting(save, progress=lambda m: None):
+    """
+    Début de partie : chaque équipe (la vôtre comme les autres) dispose du travail de la saison passée sur la classe de la prochaine draft.
+    Ne fait rien si des séances existent déjà. Retourne True si le rapport a été créé.
+    """
+    import Draft.draftboard as draftboard
+    prepare(save, progress)
+    mine = user_scouting.load()
+    if ((mine["team"] != user_scouting.PUBLIC_TEAM) & (mine["reps"].fillna(0) > 0)).any():
+        return False
+    progress("Scouting reports left by your scouting department...")
+    if not os.path.exists("Draft/draftboards.csv"):
+        draftboard.main()
+    boards = pd.read_csv("Draft/draftboards.csv", index_col=0)
+    needs = pd.read_csv("Teams/team_needs.csv", index_col=0)
+    rows = []
+    for team in pd.read_csv("Teams/team_info.csv", sep=";")["Team"]:
+        for p in SCOUT_POSITIONS:
+            need = team in needs.index and p in needs.columns and needs.loc[team, p] in ("Heavy Need", "Need")
+            rows.append((team, "position", p, INHERITED_ALL + (INHERITED_NEED if need else 0)))
+        best = boards[boards["Team"] == team].drop_duplicates("player_id").nlargest(INHERITED_TOP, "Final Grade")
+        rows += [(team, "player", pid, INHERITED_TOP_REPS) for pid in best["player_id"]]
+    user_scouting.add_season(rows)
+    _mark_public()
+    draftboard.main()                                         # tableaux recalculés avec une erreur de scouting réduite
+    return True
 
 
 def auto_assign(save):
