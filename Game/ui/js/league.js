@@ -27,7 +27,7 @@ function laPage(o){LA.offset=Math.max(0,o);vLeagueAll()}
 async function vLeagueAll(){
   const d=await api(`/api/league_all?pos=${encodeURIComponent(TM.pos)}&q=${encodeURIComponent(TM.q.trim())}&sort=${LA.sort}&desc=${LA.desc===1?1:0}&offset=${LA.offset}`);
   const th=(h,k,num)=>`<th class="${num?"num":""}" onclick="laSort('${k}')">${h}${LA.sort===k?(LA.desc===1?" ▼":" ▲"):""}</th>`;
-  const body=d.players.map(r=>`<tr><td>${nameLink(r)}</td><td>${esc(r.team)}</td><td>${posTag(r.position)}</td><td class="num">${r.age}</td><td class="num">${gr(r.grade)}</td><td class="num">${money(r.salary)}</td><td class="num">${r.years}</td><td>${flagTags(r)||`<span class="muted">–</span>`}</td></tr>`).join("");
+  const body=d.players.map(r=>`<tr><td>${nameLink(r)}</td><td>${esc(r.team)}</td><td>${posTag(r.position)}</td><td class="num">${r.age}</td><td class="num">${gr(r.grade)}</td><td class="num">${gr(r.potential)}</td><td class="num">${gr(r.final)}</td><td class="num">${money(r.salary)}</td><td class="num">${r.years}</td><td>${flagTags(r)||`<span class="muted">–</span>`}</td></tr>`).join("");
   const last=Math.min(d.total,d.offset+d.players.length), many=d.total>d.limit;
   const nav=`<div class="row"><span class="muted">${d.total?d.offset+1:0}–${last} of ${d.total}</span>
     <button class="btn" ${d.offset?"":"disabled"} onclick="laPage(${d.offset-d.limit})">← Previous 50</button>
@@ -37,6 +37,6 @@ async function vLeagueAll(){
       <select onchange="TM.team=this.value;vTeams()"><option value="${ALL}" selected>All league</option>${TM.list.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
       <select onchange="TM.pos=this.value;LA.offset=0;vLeagueAll()"><option value="">All positions</option>${POS.map(p=>`<option ${p===TM.pos?"selected":""}>${p}</option>`).join("")}</select>
       <input id="tmq" placeholder="Name or team" value="${esc(TM.q)}" oninput="TM.q=this.value;LA.offset=0;clearTimeout(TM.t);TM.t=setTimeout(()=>{vLeagueAll().then(()=>{const e=$('#tmq');e.focus();e.setSelectionRange(e.value.length,e.value.length)})},300)"></div>
-    <p class="muted">My Grade is your evaluation (your scouts), not the actual grade: it can be wrong. Sorted by ${LA.sort==="grade"?"grade":LA.sort}; click a column to change.</p>${nav}</div>
-    <div class="card"><div class="tablewrap"><table><thead><tr>${th("Player","name")}${th("Team","team")}${th("Pos","position")}${th("Age","age",1)}${th("My grade","grade",1)}${th("Salary","salary",1)}${th("Yrs","years",1)}<th>Status</th></tr></thead><tbody>${body}</tbody></table></div>${many?nav:""}</div>`;
+    <p class="muted">Grade (current level), Pot. (potential) and Final (overall value) are your evaluation (your scouts), not the actual values: they can be wrong. Click a column to sort.</p>${nav}</div>
+    <div class="card"><div class="tablewrap"><table><thead><tr>${th("Player","name")}${th("Team","team")}${th("Pos","position")}${th("Age","age",1)}${th("Grade","grade",1)}${th("Pot.","potential",1)}${th("Final","final",1)}${th("Salary","salary",1)}${th("Yrs","years",1)}<th>Status</th></tr></thead><tbody>${body}</tbody></table></div>${many?nav:""}</div>`;
 }

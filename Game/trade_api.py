@@ -308,17 +308,25 @@ def league_all(save, pos="", q="", sort="grade", desc=True, offset=0, limit=50):
     mine = ctx.team_eval(me)
     df = ctx.players[ctx.players["team"].isin(range(len(ctx.teams)))].copy()
     df["team_name"] = df["team"].map(lambda i: ctx.teams[int(i)])
-    df["my_grade"] = df["player_id"].map(mine).fillna(df["grade"]).astype(float)
+    ev = ctx.eval[ctx.eval["Team"] == me]
+    if "player_id" not in ev.columns:
+        names = ctx.ratings.drop_duplicates("name").set_index("name")["player_id"]
+        ev = ev.assign(player_id=ev["Player"].map(names)).dropna(subset=["player_id"])
+    ev = ev.drop_duplicates("player_id").set_index("player_id")
+    df["my_final"] = df["player_id"].map(mine).fillna(df["grade"]).astype(float)
+    df["my_grade"] = df["player_id"].map(ev["Grade"]).fillna(df["my_final"]).astype(float)
+    df["my_potential"] = df["player_id"].map(ev["Potential Grade"]).fillna(df["my_grade"]).astype(float)
     if pos:
         df = df[df["position"] == pos]
     q = (q or "").strip().lower()
     if q:
         df = df[df["name"].str.lower().str.contains(q, regex=False) | df["team_name"].str.lower().str.contains(q, regex=False)]
-    key = {"grade": "my_grade", "team": "team_name"}.get(sort, sort if sort in ("name", "position", "age", "salary", "years") else "my_grade")
+    key = {"grade": "my_grade", "potential": "my_potential", "final": "my_final", "team": "team_name"}.get(sort, sort if sort in ("name", "position", "age", "salary", "years") else "my_grade")
     df = df.sort_values([key, "my_grade"], ascending=[not desc, False], kind="mergesort")
     total = len(df)
     page = df.iloc[max(0, int(offset)):max(0, int(offset)) + int(limit)]
-    rows = [{**ctx.entry(r, mine, me), "team": r["team_name"]} for _, r in page.iterrows()]
+    rows = [{**ctx.entry(r, mine, me), "team": r["team_name"], "grade": round(float(r["my_grade"]), 1), "potential": round(float(r["my_potential"]), 1),
+             "final": round(float(r["my_final"]), 1)} for _, r in page.iterrows()]
     return {"players": rows, "total": total, "offset": int(offset), "limit": int(limit), "me": me}
 
 
