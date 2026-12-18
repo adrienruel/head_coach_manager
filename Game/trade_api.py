@@ -301,6 +301,27 @@ def league_team(save, team):
             "picks": ctx.picks(team), "is_me": team == me}
 
 
+def league_all(save, pos="", q="", sort="grade", desc=True, offset=0, limit=50):
+    """Joueurs sous contrat de la ligue vus par VOUS (votre évaluation), filtrés, triés puis paginés : seule la page demandée est détaillée."""
+    ctx = TradeContext(save)
+    me = save["team"]
+    mine = ctx.team_eval(me)
+    df = ctx.players[ctx.players["team"].isin(range(len(ctx.teams)))].copy()
+    df["team_name"] = df["team"].map(lambda i: ctx.teams[int(i)])
+    df["my_grade"] = df["player_id"].map(mine).fillna(df["grade"]).astype(float)
+    if pos:
+        df = df[df["position"] == pos]
+    q = (q or "").strip().lower()
+    if q:
+        df = df[df["name"].str.lower().str.contains(q, regex=False) | df["team_name"].str.lower().str.contains(q, regex=False)]
+    key = {"grade": "my_grade", "team": "team_name"}.get(sort, sort if sort in ("name", "position", "age", "salary", "years") else "my_grade")
+    df = df.sort_values([key, "my_grade"], ascending=[not desc, False], kind="mergesort")
+    total = len(df)
+    page = df.iloc[max(0, int(offset)):max(0, int(offset)) + int(limit)]
+    rows = [{**ctx.entry(r, mine, me), "team": r["team_name"]} for _, r in page.iterrows()]
+    return {"players": rows, "total": total, "offset": int(offset), "limit": int(limit), "me": me}
+
+
 def trade_overview(save, other):
     ctx = TradeContext(save)
     me, them = save["team"], other

@@ -126,6 +126,7 @@ GET = {
     "/api/extensions": lambda s, q: engine.extension_list(s),
     "/api/offers": lambda s, q: engine.trade_offers(s),
     "/api/league_team": lambda s, q: engine.league_team(s, q["team"][0]),
+    "/api/league_all": lambda s, q: engine.league_all(s, (q.get("pos") or [""])[0], (q.get("q") or [""])[0], (q.get("sort") or ["grade"])[0], (q.get("desc") or ["1"])[0] == "1", int((q.get("offset") or ["0"])[0]), 50),
     "/api/deadline_state": lambda s, q: deadline_day.state(s),
     "/api/depth": lambda s, q: engine.depth_chart(s),
     "/api/st_depth": lambda s, q: engine.st_depth(s),
