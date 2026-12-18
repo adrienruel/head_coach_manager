@@ -206,6 +206,8 @@ def build_ready(progress=print):
         shutil.copytree(os.path.join(root, "utils"), os.path.join(tmp, "utils"), ignore=shutil.ignore_patterns("__pycache__"))
         for folder in DATA_FOLDERS:
             os.makedirs(os.path.join(tmp, folder), exist_ok=True)
+        shutil.copytree(os.path.join(root, "Draft", "generate_prospects"), os.path.join(tmp, "Draft", "generate_prospects"),
+                        ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc"), dirs_exist_ok=True)       # la nouvelle partie crée la classe de la prochaine draft (scouting hérité)
         os.chdir(tmp)
         sys.path.insert(0, root)
         from Game import lifecycle, presets

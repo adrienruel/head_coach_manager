@@ -83,6 +83,7 @@ class Coach:
 
 POSITION_COACH_TEACHING = 0.17          # points d'attributs du groupe pour +10 de teaching du coach de poste (0,35 : les coachs expliquaient un tiers de la variance de talent entre équipes)
 HC_CHEM_SLOPE = 0.28            # points d'attributs de toute l'équipe pour +10 de cohésion du head coach
+HIDDEN_BONUS_CAP = 1.0          # plafond du bonus caché d'un joueur (coach de poste + head coach + cohésion + moral), en + comme en - : au-delà, les écarts entre équipes et l'effet boule de neige deviennent énormes
 
 
 @dataclass
@@ -106,18 +107,21 @@ class TeamSheet:
         lst = self.players.get(position, [])
         return lst[0] if lst else None
 
+    def staff_bonus(self, position: str) -> float:
+        """Points d'attributs apportés par l'encadrement et la cohésion à un poste (avant moral et plafond)."""
+        chem = HC_CHEM_SLOPE * (self.hc.team_chemistry - 70.0) / 10.0 + self.chem_pts
+        c = self.position_coaches.get({"CB": "DB", "S": "DB"}.get(position, position))
+        return chem + (POSITION_COACH_TEACHING * (c.teaching - 70.0) / 10.0 + 0.10 * (c.team_chemistry - 70.0) / 10.0 if c else 0.0)
+
     def fresh(self) -> "TeamSheet":
         """Copie pour UN match : joueurs neufs (énergie pleine), bonus des coachs de poste et de la cohésion appliqués."""
-        chem = HC_CHEM_SLOPE * (self.hc.team_chemistry - 70.0) / 10.0 + self.chem_pts
-        coach_pos = {"CB": "DB", "S": "DB"}
         players = {}
         for pos, lst in self.players.items():
-            c = self.position_coaches.get(coach_pos.get(pos, pos))
-            boost = chem + (POSITION_COACH_TEACHING * (c.teaching - 70.0) / 10.0 + 0.10 * (c.team_chemistry - 70.0) / 10.0 if c else 0.0)
+            boost = self.staff_bonus(pos)
             players[pos] = []
             for p in lst:
                 q = p.copy()
-                q.boost = boost - knowledge.wear_penalty(p.wear) - p.body_pen + p.morale_pts
+                q.boost = max(-HIDDEN_BONUS_CAP, min(HIDDEN_BONUS_CAP, boost + p.morale_pts)) - knowledge.wear_penalty(p.wear) - p.body_pen      # usure et corps : physiques, hors plafond
                 players[pos].append(q)
         return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead, dict(self.sit_ready), self.sit_focus)
 

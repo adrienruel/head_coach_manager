@@ -88,7 +88,7 @@ class T2:
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 2.2, 40.0        # recalé sur le moteur abstrait : ~2,2 sacks par équipe et par match
+    SACK_BIAS, SACK_SCALE = 2.2, 40.0        # recalé sur le moteur abstrait (~2,45 sacks par équipe et par match sur l état 2050 ; 320 matchs : 1,4 -> 1,84, 2,05 -> 2,34)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.005, 0.006, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
     SACK_REACH, SACK_LUNGE = 1.72, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
@@ -122,6 +122,7 @@ class T2:
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.93, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
+    QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
     INT_SHARE = 0.45
     INT_STRAY = 0.22                         # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
@@ -931,7 +932,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     formation = formation or "shotgun"
     depth = concept.depth
     qbp = off.qb
-    aware = R.read_skill(qbp, concept.id)
+    q = R.QBView(qbp)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
+    aware = R.read_skill(q, concept.id)
     protect = off_tag == "blitz_beater"
     pa = concept.play_action
     boot = concept.id in BOOT_CONCEPTS
@@ -948,7 +950,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         rv_of = lambda p: p.mix(pass_rush_technique=.55, pass_rush_strength=.45)      # noqa: E731
         star_p = max(rushers, key=rv_of)
         ol_avg = sum(o.mix(pass_block_footwork=.5, pass_block_strenght=.5) for o in off.ol) / len(off.ol)
-        star_rv = R.RUSH_REF + R.DL_RUSH_WEIGHT * (rv_of(star_p) - R.RUSH_REF)      # même échelle que le moteur de ligue (resolve.make_pairs)
+        star_rv = R.rush_value(rv_of(star_p))      # même échelle que le moteur de ligue (resolve.make_pairs)
         star_plan = R.star_rusher_plan(star_rv - ol_avg + cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality)
                                        + plan_pressure - R.Tuning.PRESS_CENTER + FORMATIONS[formation]["pressure"], oc_quality, rng)
         if star_plan == "max":
@@ -960,6 +962,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
               + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0))
     ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
+    if T2.QB_CTX:                                                    # anticipation : un bon QB place le ballon avant que la fenêtre ne s'ouvre (et l'inverse)
+        lead = T2.QB_CTX * (0.6 * (q["accuracy"] - R.QB_REF["accuracy"]) + 0.4 * (aware - R.QB_REF["awareness"]))
+        ctx = {k: v + lead for k, v in ctx.items()}
     rz = R.Tuning.RZ_PASS * R.red_zone_squeeze(yards_to_goal)          # zone rouge : la défense se resserre (comme le moteur de ligue)
     if rz:
         ctx = {k: v - rz for k, v in ctx.items()}
@@ -1120,8 +1125,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         for b in w.off:
             if b.group == "WR" and b is not screen_b and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
                 b.state, b.info["screen_from"] = "screen", 0.4
-    vb = _ball_speed(qbp, depth)
-    acc_mix = R.throw_skill(qbp, depth)
+    vb = _ball_speed(q, depth)
+    acc_mix = R.throw_skill(q, depth)
     pressured = False
     reads: List[Dict] = []
     i_read, next_read = 0, None
@@ -1205,12 +1210,12 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 next_read = min(next_read, t + 0.2)
         reach = closest_approach(threat, qb) if threat is not None else 99.0
         if reach < T2.SACK_REACH and (reach < CONTACT or threat.info.get("lunge", 0.0) <= t):
-            mob = qbp.mix(agility=.6, speed=.4)
+            mob = q.mix(agility=.6, speed=.4)
             hit = threat.p.mix(tackle=.4, speed=.3, pass_rush_technique=.3)
             lunge = 0.0 if reach < CONTACT else T2.SACK_LUNGE                # bras tendu / plongeon : moins sûr
             threat.info["lunge"] = t + 0.6
             on_move = T2.SACK_BOOT if boot else T2.SACK_PA if pa else 0.0     # QB en mouvement (bootleg) / drop après la fausse remise
-            if rng.random() < logistic(T2.SACK_BIAS + lunge + on_move + (hit - mob) / T2.SACK_SCALE):
+            if rng.random() < logistic(T2.SACK_BIAS + lunge + on_move + (hit - mob) / T2.SACK_SCALE - T2.SACK_MOB * (mob - 65.0)):
                 away = R.clip(T2.AWAY_BASE + T2.AWAY_AWARE * (aware - 75.0) + T2.AWAY_DOMINANT * max(0.0, hit - mob - T2.AWAY_FROM), 0.0, 0.5)
                 if rng.random() < away:
                     outcome = "throwaway"
@@ -1228,7 +1233,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 perceived += T2.STICKS_READ if px - los >= sticks else -T2.STICKS_READ
             if px - los > T2.MAX_AIR:                                         # trop loin pour ce lancer : il attend ou regarde ailleurs
                 perceived -= T2.FAR_PENALTY
-            thr = T2.THR_BASE - T2.THR_ACC * (qbp["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
+            thr = T2.THR_BASE - T2.THR_ACC * (q["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
             if px - los > T2.DEEP_FROM:                                        # le long ballon ne part que sur un receveur nettement détaché
                 thr += T2.THR_DEEP
             reads.append({"read": i_read + 1, "target": r.p.id, "name": r.p.name, "position": r.p.position, "open": round(perceived, 1)})
@@ -1246,7 +1251,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 outcome = "throwaway"
                 break
             lane_free = not any(d.pair is None and d.x > qb.x - 1 and d.dist(qb) < 5.0 and d.job and d.job.kind == "rush" for d in w.dfn)
-            if pressured and lane_free and rng.random() < R.clip(T2.SCRAMBLE_BASE + 0.01 * (qbp["speed"] - 75), 0.05, 0.6):
+            if pressured and lane_free and rng.random() < R.clip(T2.SCRAMBLE_BASE + 0.01 * (q["speed"] - 75), 0.05, 0.6):
                 outcome = "scramble"
                 break
             if best is not None and not pressured and best[0] < T2.FORCE_MIN and \

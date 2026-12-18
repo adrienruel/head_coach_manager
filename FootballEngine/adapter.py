@@ -106,9 +106,11 @@ def build_controllers(home, away, year):
     return out
 
 
-def build_plans(home, away, year, game_id):
+def build_plans(home, away, year, game_id, history=None):
     """Plan de chaque équipe : celui du joueur s'il l'a défini, sinon celui que le staff IA choisit."""
     mine = load_user_plans(year, game_id)
+    if history is None:
+        history = season_tendencies.load(year)                  # le scouting d'un staff IA : ce que la saison a appris de l'adversaire
     out = {}
     for t, other in ((home, away), (away, home)):
         if t.name in mine:
@@ -116,7 +118,7 @@ def build_plans(home, away, year, game_id):
                                            weights=mine[t.name].get("weights"), double_rushers=mine[t.name].get("double_rushers"),
                                            double_receivers=mine[t.name].get("double_receivers"))
         else:
-            out[t.name] = gameplan.ai_plan(t, opponent=other)
+            out[t.name] = gameplan.ai_plan(t, opponent=other, history=history.get(other.name))
     return out
 
 
@@ -176,8 +178,10 @@ def load_replay(year, game_id):
 
 def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False, preseason=0):
     home, away = roster.load_team(team1_name), roster.load_team(team2_name)
-    result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id), history=season_tendencies.load(year),
-                           controllers=build_controllers(home, away, year), preseason=preseason)
+    history = season_tendencies.load(year)
+    result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id, history), history=history,
+                           controllers=build_controllers(home, away, year), preseason=preseason,
+                           neutral=str(game_id) == "SB")
     log, stats = write_game_files(result, year, game_id)
     return {"Home": result.score[team1_name], "Away": result.score[team2_name], "winner": result.winner, "overtime": result.overtime,
             "final_quarter": 5 if result.overtime else 4, "play_log": log, "player_stats": stats}

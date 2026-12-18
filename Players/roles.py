@@ -91,6 +91,10 @@ def classify(df: pd.DataFrame) -> pd.Series:
               - 1.2 * _z(d, "RB", "speed") - _z(d, "RB", "agility") - 0.5 * _z(d, "RB", "catching"))
         forced = d["type"].eq("Fullback") if "type" in d.columns else pd.Series(False, index=d.index)
         out[m] = ["FB" if (v >= FB_THRESHOLD or f) else "RB" for v, f in zip(fb, forced)]
+    if "role_forced" in df.columns:                        # conversion de poste (Game/position_change.py) : le rôle choisi l'emporte sur les attributs
+        forced = df["role_forced"].fillna("").astype(str)
+        keep = pd.Series([f in ROLES.get(p, ()) for f, p in zip(forced, pos)], index=df.index)
+        out[keep] = forced[keep]
     return out
 
 

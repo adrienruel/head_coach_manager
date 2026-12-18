@@ -24,11 +24,11 @@ class Tuning:
     FUMBLE_RATE = 0.008
     # --- protection / pression : chaque rusher affronte un bloqueur ; la pression arrive dès qu'un duel est perdu à temps
     PRESS_CENTER = 0.0
-    PAIR_BASE, PAIR_SLOPE = 0.10, 0.0035
+    PAIR_BASE, PAIR_SLOPE = 0.075, 0.0035
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
-    SACK_BASE, SACK_SLOPE = 0.235, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
+    SACK_BASE, SACK_SLOPE = 0.27, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.008, 0.002, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
@@ -37,6 +37,7 @@ class Tuning:
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
+    QB_LEVERAGE = 2.25
     NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
     COMP_BASE = {"short": 0.82, "intermediate": 0.70, "deep": 0.46}      # recalé : ~66 % de passes complétées (NFL ~65 %)
@@ -88,7 +89,14 @@ def dc_points(quality: float) -> float:
 
 RECEIVER_WEIGHT = 2.0              # poids de la qualité du receveur sur l'ouverture (autour de COVERAGE_REF), comme COVERAGE_WEIGHT côté défenseur
 COVERAGE_WEIGHT, COVERAGE_REF = 1.5, 85.0     # poids de la qualité du défenseur sur l'ouverture d'un receveur, autour du niveau moyen de la ligue (CB et S pesaient trop peu : +5 de note = +1 point par match)
-DL_RUSH_WEIGHT, RUSH_REF = 2.5, 85.0       # poids de la qualité du rusher dans le duel contre son bloqueur (autour du niveau moyen d'un DL de la ligue : 85)
+DL_RUSH_WEIGHT, RUSH_REF = 1.3, 85.0       # poids de la qualité du rusher dans le duel contre son bloqueur (autour du niveau moyen d'un DL de la ligue : 85)
+DL_ELITE_FROM, DL_ELITE_SLOPE = 86.0, 1.5               # au-dessus de ce niveau (le top 10 % des rushers) le poids remonte : les vedettes gardent leur impact, l'écart entre équipes ordinaires est réduit (sacks par équipe : écart-type 0,9 -> 0,65)
+
+
+def rush_value(x):
+    """Valeur de rush d'un défenseur dans son duel contre un bloqueur (partagée avec le moteur 2D)."""
+    return RUSH_REF + DL_RUSH_WEIGHT * (x - RUSH_REF) + DL_ELITE_SLOPE * max(0.0, x - DL_ELITE_FROM)
+
 CB_COVERAGE_MULT = 2.0            # le corner est le défenseur dont c'est le métier : sa qualité pèse plus que celle d'un safety ou d'un linebacker (multiplicateur de COVERAGE_WEIGHT)
 
 
@@ -101,6 +109,36 @@ def coverage_value(defender, skill):
 READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
 READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
 READ_OC_SLOPE = 0.02              # le coordinateur offensif prépare les lectures (comme le coordinateur défensif les brouille)
+
+
+# Le poids du QB : à la passe, son écart à un titulaire moyen est amplifié dans TOUT ce qu'il fait (lecture, précision, bras, interceptions, sacks évités,
+# scramble). Un QB moyen ne change rien : les moyennes de la ligue restent. Références : moyenne des QB titulaires de la ligue.
+QB_REF = {"accuracy": 89.0, "arm_talent": 84.5, "awareness": 83.0, "agility": 55.0, "speed": 75.0}
+
+
+QB_GAP = 10.0
+
+
+class QBView:
+    """Le QB tel qu'il pèse sur une passe : attributs de jeu éloignés de la référence d'un facteur Tuning.QB_LEVERAGE ; le reste est le joueur lui-même."""
+    __slots__ = ("player",)
+
+    def __init__(self, player):
+        self.player = player
+
+    def __getattr__(self, name):
+        return getattr(self.player, name)
+
+    def __getitem__(self, attr):
+        v, ref = self.player[attr], QB_REF.get(attr)
+        if ref is None:
+            return v
+        gap = v - ref
+        near = clip(gap, -QB_GAP, QB_GAP)                      # au-delà de QB_GAP points d'écart, plus d'amplification : un QB très faible reste jouable
+        return ref + Tuning.QB_LEVERAGE * near + (gap - near)
+
+    def mix(self, **weights):
+        return sum(self[k.replace("__", " ")] * w for k, w in weights.items()) / sum(weights.values())
 
 
 def read_skill(qb: Player, play: str) -> float:
@@ -497,8 +535,9 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                  formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None,
                  double_rushers=(), double_receivers=(), run_threat: float = 1.0) -> PassResult:
     qb = off.qb
+    q = QBView(qb)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
     depth = concept.depth
-    aware = read_skill(qb, concept.id)
+    aware = read_skill(q, concept.id)
     protect = off_tag == "blitz_beater"
     # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
     rushers = list(dfn.dl)
@@ -527,7 +566,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 b, bv = helpers_.pop(0), Tuning.PICKED_UP_VALUE
             else:
                 b, bv = None, Tuning.UNBLOCKED_VALUE
-            rv = RUSH_REF + DL_RUSH_WEIGHT * (r.mix(pass_rush_technique=.55, pass_rush_strength=.45) - RUSH_REF)
+            rv = rush_value(r.mix(pass_rush_technique=.55, pass_rush_strength=.45))
             out.append((r, b, rv - bv + common_ - boosts.get(j, 0.0)))
         return out
 
@@ -581,11 +620,11 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         p_away = clip(Tuning.AWAY_BASE + Tuning.AWAY_AWARE * (aware - 75.0) + Tuning.AWAY_DOMINANT * max(0.0, d_win - Tuning.AWAY_FROM), 0.0, Tuning.AWAY_MAX)
         if rng.random() < p_away:
             return PassResult("throwaway", 0, qb, flags=flags + ["throw_away", "pressure_throwaway"], matchups=matchups)
-        mobility = qb.mix(agility=.5, speed=.2, awareness=.3)
+        mobility = q.mix(agility=.5, speed=.2, awareness=.3)
         if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
             return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
                               fumble_lost=rng.random() < 0.10)
-        if rng.random() < clip(Tuning.SCRAMBLE_BASE + 0.004 * (qb["speed"] - 75), 0.0, 0.2):
+        if rng.random() < clip(Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75), 0.0, 0.2):
             flags.append("scramble")
             return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)
     # 2. lecture de la défense par le QB
@@ -595,8 +634,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         flags.append("qb_misread")
     noise_sd = 3.0 if read_ok else 9.0
     max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
-    acc = throw_skill(qb, depth)
-    threshold = 2.0 - 0.08 * (qb["accuracy"] - 80)
+    acc = throw_skill(q, depth)
+    threshold = 2.0 - 0.08 * (q["accuracy"] - 80)
     pa_bonus = 0.0
     if concept.play_action:                                   # la menace de la course fait mordre les linebackers
         carrier = off.rbs[0] if off.rbs else None
@@ -660,7 +699,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     mu *= concept.air_scale * profile
     hi = int(round(hi * max(1.0, profile)))
     if depth != "short":                                       # un bras fort met le ballon plus loin dans la fenêtre
-        mu *= 1.0 + ARM_AIR * (qb["arm_talent"] - ARM_REF)
+        mu *= 1.0 + ARM_AIR * (q["arm_talent"] - ARM_REF)
     if rng.random() < p_comp:
         short_screen = concept.air_scale < 1.0
         air = int(clip(rng.gauss(mu, sd * min(1.0, concept.air_scale + 0.4)), -3 if short_screen else lo, 6 if short_screen else hi))
@@ -677,7 +716,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
     if rng.random() < clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
-                           + (ARM_INT * max(0.0, ARM_REF - qb["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
+                           + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
         back = int(clip(rng.gauss(7, 9), 0, 45))
         return PassResult("interception", 0, qb, chosen, taker, flags, reads, matchups, return_yards=back)

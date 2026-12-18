@@ -143,7 +143,7 @@ class PassesIn2D(unittest.TestCase):
 
     def test_completion_rate_drops_with_depth(self):
         def rate(concept):
-            res = [pas(concept, s) for s in range(80)]
+            res = [pas(concept, s) for s in range(400)]
             att = [r for r in res if r.kind in ("complete", "incomplete", "interception")]
             return sum(r.kind == "complete" for r in att) / max(1, len(att))
         self.assertGreater(rate("short"), rate("deep"))

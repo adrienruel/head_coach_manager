@@ -412,7 +412,8 @@ def alerts(history):
     if len(history) >= 4:
         drift = float(history["starter_grade"].iloc[-1] - history["starter_grade"].iloc[0])
         check("starter_grade_drift", drift, "Starter grade drift since the 1st season")
-    return out
+    from Game import health_checks
+    return out + health_checks.extra_alerts(history)
 
 
 def _write_atomic(path, text):
@@ -698,6 +699,29 @@ def strength_metrics(standings, roster):
             "team_strength": json.dumps({t: [round(float(r.qb), 2), round(float(r.rest), 2)] for t, r in df.iterrows()})}
 
 
+BONUS_STARTERS = {"QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2}
+
+
+def hidden_bonus_metrics(champion):
+    """
+    Bonus caché de chaque équipe en fin de saison (coachs + cohésion + moral, en points d'attributs, moyenne des titulaires) :
+    « bonus_json » = {équipe: [avant plafond, réellement appliqué]}.
+    """
+    from FootballEngine import roster
+    out = {}
+    for team in pd.read_csv("Teams/team_info.csv", sep=";")["Team"]:
+        sheet = roster.load_team(team)
+        raw = [sheet.staff_bonus(pos) + p.morale_pts for pos, n in BONUS_STARTERS.items() for p in sheet.players.get(pos, [])[:n]]
+        if raw:
+            cap = roster.HIDDEN_BONUS_CAP
+            out[team] = [round(sum(raw) / len(raw), 2), round(sum(max(-cap, min(cap, v)) for v in raw) / len(raw), 2)]
+    if not out:
+        return {}
+    applied = [v[1] for v in out.values()]
+    return {"bonus_min": min(applied), "bonus_max": max(applied), "bonus_champion": out.get(champion, [None, None])[1],
+            "bonus_champion_uncapped": out.get(champion, [None, None])[0], "bonus_json": json.dumps(out)}
+
+
 def collect(year):
     """Mesure la saison `year` à partir des fichiers du projet (à appeler après les playoffs, avant l'intersaison)."""
     from Game import economy
@@ -724,6 +748,9 @@ def collect(year):
 
     metrics.update(strength_metrics(standings, rt))
     metrics.update(coach_metrics())
+    metrics.update(hidden_bonus_metrics(champion))
+    from Game import health_checks
+    metrics.update(health_checks.extra_metrics(year, champion))
     full = pd.read_csv("Players/all_players_ratings.csv")
     signed = full[full["player_id"].isin(rt["player"])]
     metrics.update(rookie_outcomes(signed))

@@ -11,10 +11,10 @@ Modes de jeu, à la OOTP.
 """
 DEFAULT = "gm_coach"
 MODES = {
-    "gm": {"label": "GM", "detail": "You manage the roster, contracts, draft, trades, and staff. An AI coach handles the depth chart, "
+    "gm": {"label": "GM", "detail": "You manage the roster, contracts, draft, trades, and staff (you recruit it). An AI coach handles the depth chart, "
                                     "the game plan and practices."},
     "coach": {"label": "Coach", "detail": "You manage the depth chart, game plan, and practices. An AI GM manages contracts, free agency, "
-                                          "draft, trades, and staff: the offseason runs by itself."},
+                                          "draft and trades, and runs the rest of the offseason by itself. You recruit your own staff."},
     "gm_coach": {"label": "GM + Coach", "detail": "You manage everything: roster, staff, depth chart, game plan."},
     "career": {"label": "Career", "detail": "You create a coach who starts as offensive coordinator: you manage the offense, gain responsibilities based on your results "
                                               "and receive offers from other teams (coordinator, then head coach, then GM)."},
@@ -33,6 +33,11 @@ def controls_gm(save):
         from Game import oc_career
         return oc_career.controls_gm(save)
     return mode_of(save) in ("gm", "gm_coach")
+
+
+def recruits_staff(save):
+    """Le recrutement du staff (marché des coachs, licenciements) est à vous en mode GM, Coach et GM + Coach ; en Carrière c'est le GM de l'équipe."""
+    return not (save or {}).get("unemployed") and mode_of(save) in ("gm", "coach", "gm_coach")
 
 
 def controls_coach(save):
@@ -99,6 +104,7 @@ COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", 
 CAREER_GM_ROUTES = {"/api/roster_flag"}
 SPECTATE_ROUTES = {"/api/live_start", "/api/live_decide"}            # mode GM : on peut regarder le match, sans rien y décider (live_match)
 # Mode GM seulement : tout ce qui touche à la préparation et à la composition reste au coach IA (rien n'est modifiable, même par appel direct à l'API)
+STAFF_ROUTES = {"/api/coach_bid", "/api/coach_bid_cancel", "/api/coach_round", "/api/coach_finish", "/api/staff_fire", "/api/staff_hire"}      # recrutement : aussi en mode Coach
 COACH_MODE_GM_ONLY = {"/api/shop_player", "/api/prospect_watch"}      # (les autres actions du GM sont déjà dans GM_ROUTES)
 GM_MODE_COACH_ONLY = {"/api/depth_youth", "/api/st_depth_set", "/api/st_depth_reset", "/api/defense_camp_run", "/api/team_speech", "/api/press_answer"}
 
@@ -118,6 +124,8 @@ def check_route(save, path, body=None):
         raise ValueError(blocked)
     if save.get("unemployed") and (path in GM_ROUTES or path in COACH_ROUTES):
         raise ValueError("You have no job: take an offer to manage a team again (you can follow the league in the meantime).")
+    if path in STAFF_ROUTES and mode_of(save) == "coach":
+        return                                              # le staff se recrute en mode Coach aussi (délégable : delegation.route_blocked)
     if mode_of(save) == "career" and (path in GM_ROUTES or path in COACH_ROUTES):
         from Game import oc_career
         if path in GM_ROUTES and path not in oc_career.ROUTE_POWERS and path not in CAREER_GM_ROUTES and not controls_gm(save):

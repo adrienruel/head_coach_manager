@@ -123,7 +123,7 @@ class GmModeCoachOnly(unittest.TestCase):
 
     def test_coach_mode_cannot_touch_gm_actions(self):
         coach = {"phase": "season", "mode": "coach", "team": "X"}
-        for path in ("/api/fa_sign", "/api/trade_execute", "/api/draft_pick", "/api/staff_fire", "/api/coach_finish", "/api/shop_player", "/api/prospect_watch", "/api/extend"):
+        for path in ("/api/fa_sign", "/api/trade_execute", "/api/draft_pick", "/api/shop_player", "/api/prospect_watch", "/api/extend"):
             with self.assertRaises(ValueError, msg=path):
                 modes.check_route(coach, path)
         modes.check_route(coach, "/api/depth_set")

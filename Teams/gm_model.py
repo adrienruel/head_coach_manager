@@ -13,13 +13,22 @@ Philosophie (0-100) : elle fixe la philosophie de l'équipe (Teams/draft_philoso
   pick_hoarding       0 = remonte au classement de la draft, 100 = accumule les picks (recule)
   potential_focus     0 = joueurs prêts, 100 = potentiel
 Trait (hors fichier de philosophie)
+  evaluation          0-100 : l'œil du GM pour ce que le moteur de match récompense. Tout GM juge les joueurs en partie sur ses préférences (les pondérations
+                      d'attributs de sa philosophie) et en partie sur ce qu'il croit que le moteur récompense (Players/engine_weights.csv, voir
+                      Teams/engine_fit.py) : un bon GM s'en fait une idée juste et s'y fie davantage, un GM faible se trompe (attributs surestimés ou oubliés,
+                      à sa façon). Absent des anciens fichiers : tiré de façon stable depuis l'identifiant du GM.
   character_tolerance 0 = Trouble_Averse, 100 = Troublemaker_Risk_Taker : malus des joueurs à problèmes à la draft (Game/conduct.py)
 """
+import zlib
+
 import numpy as np
 
 SKILLS = ["negotiation", "trading"]
 PHILOSOPHY = ["future_orientation", "need_focus", "trade_activity", "pick_hoarding", "potential_focus"]
-TRAITS = ["character_tolerance"]       # 0 = Trouble_Averse (fuit les joueurs à problèmes), 100 = Troublemaker_Risk_Taker (les accepte) : voir Game/conduct.py
+TRAITS = ["character_tolerance", "evaluation"]       # 0 = Trouble_Averse (fuit les joueurs à problèmes), 100 = Troublemaker_Risk_Taker (les accepte) : voir Game/conduct.py
+EVAL_MEAN, EVAL_SD = 55.0, 20.0
+FIT_MIN, FIT_MAX, FIT_FLOOR, FIT_CEIL = 0.30, 0.75, 25.0, 80.0          # part du jugement qui suit le moteur : tout GM le voit un peu, un bon GM davantage
+ERR_MAX, ERR_MIN = 0.70, 0.10                                         # erreur de lecture du moteur (écart-type du log de chaque poids) : forte pour un GM faible, légère pour un bon
 PRICE_EDGE = 0.08
 TRADE_EDGE = 0.5
 HIGH, LOW = 65, 35
@@ -32,7 +41,36 @@ def generate_gm(rng, name, gm_id):
         out[a] = int(np.clip(round(rng.normal(60, 15) + 0.1 * (age - 52)), 25, 95))
     for p in PHILOSOPHY + TRAITS:
         out[p] = int(np.clip(round(rng.normal(50, 22)), 0, 100))
+    out["evaluation"] = int(np.clip(round(rng.normal(EVAL_MEAN, EVAL_SD)), 10, 95))
     return out
+
+
+def evaluation(gm):
+    """L'œil d'un GM (0-100) ; pour un GM sans cette colonne (anciennes parties), une valeur stable tirée de son identifiant."""
+    try:
+        value = float(gm["evaluation"])
+        if value == value:
+            return value
+    except (KeyError, TypeError, ValueError):
+        pass
+    seed = zlib.crc32(str(gm.get("gm_id", "") if hasattr(gm, "get") else "").encode())
+    return float(np.clip(round(np.random.default_rng(seed).normal(EVAL_MEAN, EVAL_SD)), 10, 95))
+
+
+def eye_skill(gm):
+    """L'œil du GM ramené à 0-1 (0 : 25 et moins, 1 : 80 et plus)."""
+    return float(np.clip((evaluation(gm) - FIT_FLOOR) / (FIT_CEIL - FIT_FLOOR), 0.0, 1.0))
+
+
+def fit_share(gm):
+    """Part de l'évaluation d'un joueur qui suit le moteur de match (le reste suit les préférences de sa philosophie) : FIT_MIN pour un GM sans œil, FIT_MAX pour le meilleur."""
+    return FIT_MIN + (FIT_MAX - FIT_MIN) * eye_skill(gm)
+
+
+def eye_error(gm):
+    """Erreur de lecture du moteur : chaque GM se fait SA propre idée de ce qui compte (attributs surestimés ou négligés, stable tant qu'il est en poste) ;
+    écart-type, en logarithme, appliqué à chaque poids du moteur : ERR_MAX pour un GM sans œil, ERR_MIN pour le meilleur."""
+    return ERR_MAX - (ERR_MAX - ERR_MIN) * eye_skill(gm)
 
 
 def _z(value):

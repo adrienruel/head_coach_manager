@@ -32,6 +32,8 @@ class LiveController:
                 self.live.sheet_calls += 1
                 return call
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line})
+        if ans is not None and ans.get("spike"):
+            return OffCall("11", "spike", "spike", None, None)
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None)
 
     def defense_call(self, s, off_personnel, game):
@@ -67,6 +69,13 @@ class LiveController:
         """Discours de mi-temps : calme, motivant ou dur (vous choisissez)."""
         ans = self.live.ask("halftime", {"diff": diff, "lead": round(float(game.teams[team].lead)), "quarter": 2})
         return None if ans is None else ans["choice"]
+
+    def halftime_plan(self, game, team, report):
+        """Ajustements de la mi-temps : nouveaux focus et joueurs à doubler pour la 2e mi-temps (None = le staff s'en charge, {"keep": True} = on ne change rien)."""
+        from FootballEngine import gameplan
+        ans = self.live.ask("halftime_plan", {**report, "offense_focus": gameplan.OFFENSE_FOCUS, "defense_focus": gameplan.DEFENSE_FOCUS,
+                                              "max_focus": gameplan.MAX_FOCUS, "max_double": gameplan.MAX_DOUBLE})
+        return ans
 
     def fourth_down(self, s, options, game):
         ans = self.live.ask("fourth", dict(options))
@@ -121,7 +130,8 @@ class LiveMatch:
         controllers = ({t.name: SpectatorController(self) for t in (home, away)} if self.spectate
                        else {self.user: LiveController(self)})
         self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
-                         history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason)
+                         history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
+                         neutral=str(self.game_id) == "SB")
         self.kits = view2d.kit_colors(home.name, away.name)
         self._replay_cache = (None, None)
         self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
@@ -215,6 +225,8 @@ class LiveMatch:
     @staticmethod
     def _validate(kind, payload):
         if kind == "offense":
+            if payload.get("spike"):
+                return {"spike": True}
             c = payload.get("call") or {}
             call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
                     "formation": c.get("formation") or None}
@@ -237,6 +249,16 @@ class LiveMatch:
             if payload.get("choice") not in ("go", "fg", "punt"):
                 raise ValueError("Invalid selection.")
             return {"choice": payload["choice"]}
+        if kind == "halftime_plan":
+            if payload.get("keep"):
+                return {"keep": True}
+            from FootballEngine import gameplan
+            c = payload.get("plan") or {}
+            off, dfn = gameplan.validate(c.get("offense"), c.get("defense"))
+            dr, dv = [str(x) for x in c.get("double_rushers") or []], [str(x) for x in c.get("double_receivers") or []]
+            if len(dr) > gameplan.MAX_DOUBLE or len(dv) > gameplan.MAX_DOUBLE:
+                raise ValueError(f"At most {gameplan.MAX_DOUBLE} players to double team by side of ball.")
+            return {"offense": list(off), "defense": list(dfn), "double_rushers": dr, "double_receivers": dv}
         if kind == "halftime":
             if payload.get("choice") not in ("calm", "motivate", "harsh"):
                 raise ValueError("Unknown speech.")

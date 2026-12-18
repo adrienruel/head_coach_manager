@@ -134,6 +134,8 @@ def _prepare_season(save, progress):
     for t in teams:                                            # les coupes pour le plafond peuvent vider un poste (3 RB minimum, etc.) : on le recomplète
         if t != save["team"]:
             rf.fill_roster(t)
+    from Game import position_change
+    position_change.balance_ai(save)                        # conversions de poste des équipes IA (rôles manquants)
     rf.create_full_table()
     from Game import team_mode
     team_mode.write_lineup_preferences(save)                  # les équipes en reconstruction préfèrent leurs jeunes pour leurs titulaires
@@ -345,6 +347,9 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
     if save.get("team") and save.get("week_plan") and modes.runs_week(save):
         staff = dict(staff or {})
         staff[save["team"]] = coaching.with_week_plan(staff.get(save["team"]), save["week_plan"])      # plan de match et entraînements
+    if save.get("team") and modes.runs_week(save) and not save.get("week_days") and (staff or {}).get(save["team"]):
+        staff = dict(staff)
+        staff[save["team"]] = {**staff[save["team"]], "training_intensity": 1.0}      # sans entraînement choisi, pas de risque en plus
     if save.get("team") and save.get("week_days") and modes.runs_week(save):
         from Game import week_days
         staff = dict(staff or {})

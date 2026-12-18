@@ -28,6 +28,7 @@ class Plan:
     weights: Dict[str, float] = field(default_factory=dict)      # poids de chaque focus (entraînements accumulés) ; absent = 1,0
     double_rushers: Tuple[str, ...] = ()                         # attaque : rushers adverses (id) que l'on aide à bloquer (double team), MAX_DOUBLE au plus
     double_receivers: Tuple[str, ...] = ()                       # défense : receveurs adverses (id) que l'on double (bracket), MAX_DOUBLE au plus
+    auto: bool = False                                           # plan choisi par le staff IA : il peut le revoir à la mi-temps
 
     def to_dict(self):
         return {"offense": list(self.offense), "defense": list(self.defense), "weights": dict(self.weights),
@@ -208,6 +209,66 @@ def decision_quality(team, side: str) -> float:
     return max(0.0, min(1.0, (base - 40.0) / 50.0))
 
 
+def tendencies_from_history(h: Optional[dict]) -> Dict[str, float]:
+    """Habitudes d'une équipe d'après les compteurs de la saison (FootballEngine.season_tendencies) : le scouting dont dispose un staff IA en ligue."""
+    out: Dict[str, float] = {}
+    if not h:
+        return out
+    off, cov, blitz, misc = h.get("off") or {}, h.get("cov") or {}, h.get("blitz") or {}, h.get("misc") or {}
+    n_pass = sum(v for k, v in off.items() if k.endswith("|pass"))
+    n_run = sum(v for k, v in off.items() if k.endswith("|run"))
+    if n_pass + n_run >= 60:
+        out["pass_pct"] = 100.0 * n_pass / (n_pass + n_run)
+        depth = h.get("depth") or {}
+        if sum(depth.values()) >= 30:
+            out["deep_share"] = 100.0 * depth.get("deep", 0) / sum(depth.values())
+        gap = h.get("gap") or {}
+        if sum(gap.values()) >= 30:
+            out["outside_share"] = 100.0 * gap.get("outside", 0) / sum(gap.values())
+        if n_pass:
+            out["sack_pct"] = 100.0 * misc.get("sacks", 0) / n_pass
+        if misc.get("runs", 0) >= 30:
+            out["off_ypc"] = misc.get("run_yds", 0) / misc["runs"]
+    n_man, n_zone = cov.get("man", 0), cov.get("zone", 0)
+    if n_man + n_zone >= 60:
+        out["man_pct"] = 100.0 * n_man / (n_man + n_zone)
+        n_b = sum(v for k, v in blitz.items() if k.endswith("|1"))
+        n_all = sum(blitz.values())
+        out["blitz_pct"] = 100.0 * n_b / n_all if n_all else 25.0
+        if misc.get("runs_ag", 0) >= 30:
+            out["ypc_allowed"] = misc.get("run_yds_ag", 0) / misc["runs_ag"]
+    return out
+
+
+def tendencies_from_events(events, opp: str, min_plays: int = 20) -> Dict[str, float]:
+    """Ce que l'adversaire `opp` a fait dans le match en cours (PlayEvent) : mêmes clés que `_opp_tendencies`, pour la révision de la mi-temps."""
+    from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+    snaps = [e for e in events if e.type in ("run", "pass", "sack")]
+    off = [e for e in snaps if e.situation.offense == opp]
+    dfn = [e for e in snaps if e.situation.defense == opp and e.defense_call.get("coverage")]
+    out: Dict[str, float] = {}
+    if len(off) >= min_plays:
+        passes = [e for e in off if e.type in ("pass", "sack")]
+        out["pass_pct"] = 100.0 * len(passes) / len(off)
+        depths = [PASS_CONCEPTS[e.offense_call.get("play")].depth for e in off if e.type == "pass" and e.offense_call.get("play") in PASS_CONCEPTS]
+        if len(depths) >= 8:
+            out["deep_share"] = 100.0 * sum(1 for d in depths if d == "deep") / len(depths)
+        runs = [e for e in off if e.type == "run" and e.offense_call.get("play") in RUN_PLAYS]
+        if len(runs) >= 6:
+            out["outside_share"] = 100.0 * sum(1 for e in runs if RUN_PLAYS[e.offense_call["play"]].gap == "outside") / len(runs)
+            out["off_ypc"] = sum(e.yards for e in runs) / len(runs)
+        if passes:
+            out["sack_pct"] = 100.0 * sum(1 for e in passes if e.type == "sack") / len(passes)
+    if len(dfn) >= min_plays:
+        from FootballEngine.playbook import COVERAGES
+        out["man_pct"] = 100.0 * sum(1 for e in dfn if COVERAGES[e.defense_call["coverage"]].family == "man") / len(dfn)
+        out["blitz_pct"] = 100.0 * sum(1 for e in dfn if e.defense_call.get("blitz", "none") != "none") / len(dfn)
+        druns = [e for e in dfn if e.type == "run"]
+        if len(druns) >= 6:
+            out["ypc_allowed"] = sum(e.yards for e in druns) / len(druns)
+    return out
+
+
 def _opp_tendencies(report: Optional[dict]) -> Dict[str, float]:
     """Habitudes de l'adversaire d'après le scouting (vide si moins de 3 matchs observés ou rapport partiel)."""
     out: Dict[str, float] = {}
@@ -286,25 +347,114 @@ def _pick(scores: Dict[str, float], k: int = MAX_FOCUS) -> list:
     return chosen
 
 
-def ai_plan(team, opponent_report: Optional[dict] = None, opponent=None) -> Plan:
+# --- Semaine de l'IA : entraînements, double team / bracket, révision à la mi-temps
+def ai_training_days(q: float) -> int:
+    """Jours d'entraînement (sur 3) qu'un staff IA consacre à ses focus : un bon staff prépare toute la semaine, un faible presque pas."""
+    return int(q > 0.2) + int(q > 0.45) + int(q > 0.7)
+
+
+def plan_quality(oc_gameplanning: float, oc_play_calling: float, dc_gameplanning: float, hc_gameplanning: float) -> float:
+    """Qualité moyenne de lecture du staff (attaque et défense) : sert aussi, côté saison, à fixer les jours d'entraînement de chaque IA."""
+    off = (0.45 * oc_gameplanning + 0.30 * oc_play_calling + 0.25 * hc_gameplanning - 40.0) / 50.0
+    dfn = (0.75 * dc_gameplanning + 0.25 * hc_gameplanning - 40.0) / 50.0
+    return max(0.0, min(1.0, (off + dfn) / 2.0))
+
+
+def _training(chosen: Dict[str, list], q_off: float, q_def: float) -> List[Dict]:
+    """Un jour sur le 1er focus, un sur le 2e, un sur le 1er (mercredi, jeudi, vendredi), dans la limite des jours que le staff y consacre."""
+    days = []
+    n_off, n_def = ai_training_days(q_off), ai_training_days(q_def)
+    for i in range(3):
+        day = {}
+        for side, n in (("offense", n_off), ("defense", n_def)):
+            foci = chosen[side]
+            if i < n and foci:
+                day[side] = foci[(0, 1, 0)[i] if len(foci) > 1 else 0]
+        days.append(day)
+    return days
+
+
+def _rating(p, attrs) -> float:
+    vals = [p.a[a] for a in attrs if a in p.a]
+    return sum(vals) / len(vals) if vals else 0.0
+
+
+STAR_RECEIVER, STAR_RUSHER = 93.5, 91.5          # note à partir de laquelle un adversaire vaut un bracket / un double team (environ les 20 % meilleurs de la ligue)
+
+
+def _ai_doubles(team, opponent, q_off: float, q_def: float, me: Dict[str, float], opp: Dict[str, float]) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+    """Double team (attaque, contre un rusher adverse) et bracket (défense, sur un receveur adverse) choisis d'après l'effectif adverse."""
+    rushers: Tuple[str, ...] = ()
+    receivers: Tuple[str, ...] = ()
+    if opponent is None:
+        return rushers, receivers
+    need = opp.get("rush", 0.0) - 0.5 * me.get("pass_block", 0.0)               # un rush redoutable face à une ligne fragile
+    n = 0 if need < 0.5 or q_off < 0.3 else 1 if need < 1.6 or q_off < 0.6 else 2
+    if n:
+        dl = sorted(opponent.players.get("DL", [])[:5], key=lambda p: -_rating(p, ("pass_rush_technique", "pass_rush_strength")))
+        rushers = tuple(p.id for p in dl[:n] if _rating(p, ("pass_rush_technique", "pass_rush_strength")) >= STAR_RUSHER)
+    targets = sorted(opponent.players.get("WR", [])[:4] + opponent.players.get("TE", [])[:1],
+                     key=lambda p: -_rating(p, ("route running", "catching", "speed")))
+    stars = [p for p in targets if _rating(p, ("route running", "catching", "speed")) >= STAR_RECEIVER]
+    n = 0 if not stars or q_def < 0.3 else 1 if q_def < 0.65 else 2
+    receivers = tuple(p.id for p in stars[:n])
+    return rushers, receivers
+
+
+def _choose(team, opponent, tend: Dict[str, float], rng, bias: Optional[Dict[str, Dict[str, float]]] = None):
+    """Focus de chaque côté : (focus, qualité de lecture, profil de l'adversaire, profil de l'équipe)."""
+    opp_prof = unit_profile(opponent) if opponent is not None else None
+    chosen, quals = {}, {}
+    for side, scorer in (("offense", _offense_scores), ("defense", _defense_scores)):
+        q = decision_quality(team, side)
+        wopp = 0.3 + 0.9 * q                                  # un bon staff s'adapte à l'adversaire, un faible reste sur ses habitudes
+        scores = scorer(team, opp_prof, tend if q > 0.15 else {}, wopp)
+        for f, v in ((bias or {}).get(side) or {}).items():
+            scores[f] = scores.get(f, 0.0) + v * (0.4 + 0.6 * q)         # le contexte (score) pèse selon la lecture du staff
+        sd = 0.55 * (1.0 - q) ** 1.5                           # une mauvaise lecture peut faire passer à côté du bon focus
+        scores = {f: v + rng.gauss(0.0, sd) for f, v in scores.items()}
+        chosen[side], quals[side] = _pick(scores), q
+    return chosen, quals, opp_prof
+
+
+def ai_plan(team, opponent_report: Optional[dict] = None, opponent=None, history: Optional[dict] = None) -> Plan:
     """
-    Plan choisi par le staff IA, à partir de quatre choses : la philosophie des coordinateurs, les forces et faiblesses de leur propre équipe,
-    le scouting de l'adversaire (habitudes) et son effectif (unités faibles/fortes). Seuls des focus compatibles sont retenus.
-    La qualité des stats des coachs (gameplanning, play_calling, gameplanning du head coach) joue sur trois points : le poids donné à l'adversaire
-    (un mauvais staff reste sur ses habitudes), le bruit de la lecture (il peut se tromper de focus) et, comme avant, la puissance du plan (Plan.quality_*).
+    Plan choisi par le staff IA : philosophie des coordinateurs, forces et faiblesses de leur équipe, habitudes de l'adversaire et son effectif.
+    Les habitudes viennent du rapport de scouting (votre équipe) ou, en ligue, des tendances de la saison (`history` : compteurs de l'adversaire).
+    La semaine d'entraînement (mercredi à vendredi) renforce les focus selon la qualité du staff, et le staff désigne un rusher à doubler et un
+    receveur à border quand l'adversaire en a un. Seuls des focus compatibles sont retenus. La qualité des coachs joue sur le poids donné à
+    l'adversaire, le bruit de la lecture, la puissance du plan, les jours d'entraînement et le nombre de joueurs doublés.
     """
     import random
     import zlib
     seed = zlib.crc32(f"{team.name}|{getattr(opponent, 'name', '')}|{(opponent_report or {}).get('games', 0)}".encode())
     rng = random.Random(seed)
-    tend = _opp_tendencies(opponent_report)
-    opp_prof = unit_profile(opponent) if opponent is not None else None
-    out = {}
-    for side, scorer in (("offense", _offense_scores), ("defense", _defense_scores)):
-        q = decision_quality(team, side)
-        wopp = 0.3 + 0.9 * q                                  # un bon staff s'adapte à l'adversaire, un faible reste sur ses habitudes
-        scores = scorer(team, opp_prof, tend if q > 0.15 else {}, wopp)
-        sd = 0.55 * (1.0 - q) ** 1.5                           # une mauvaise lecture peut faire passer à côté du bon focus
-        scores = {f: v + rng.gauss(0.0, sd) for f, v in scores.items()}
-        out[side] = _pick(scores)
-    return make_plan(out["offense"], out["defense"], team.oc.play_calling, team.dc.gameplanning)
+    tend = _opp_tendencies(opponent_report) or tendencies_from_history(history)
+    chosen, quals, opp_prof = _choose(team, opponent, tend, rng)
+    off, dfn, weights = week_focus(chosen["offense"], chosen["defense"], _training(chosen, quals["offense"], quals["defense"]))
+    dr, dv = _ai_doubles(team, opponent, quals["offense"], quals["defense"], unit_profile(team), opp_prof or {})
+    plan = make_plan(off, dfn, team.oc.play_calling, team.dc.gameplanning, weights, dr, dv)
+    return Plan(plan.offense, plan.defense, plan.quality_off, plan.quality_def, plan.weights, plan.double_rushers, plan.double_receivers, True)
+
+
+def _score_bias(diff: int) -> Dict[str, Dict[str, float]]:
+    """Ce que le score impose au plan de la 2e mi-temps : mené, on lance et on met la pression ; devant, on court et on protège la profondeur."""
+    k = max(-1.0, min(1.0, diff / 14.0))                     # + : on mène
+    return {"offense": {"pass_deep": -0.5 * k, "pass_intermediate": -0.3 * k, "protection": -0.3 * k, "run_inside": 0.6 * k, "run_outside": 0.4 * k},
+            "defense": {"cover_deep": 0.5 * k, "cover_intermediate": 0.25 * k, "pass_rush": -0.4 * k, "stop_inside": -0.2 * k}}
+
+
+def ai_replan(team, opponent, old: Plan, live: Dict[str, float], diff: int, history: Optional[dict] = None) -> Plan:
+    """Plan de la 2e mi-temps d'un staff IA : ce que l'adversaire a montré (mêlé au scouting de la saison) et le score. Les entraînements de la semaine
+    ne comptent que pour les focus conservés ; les autres repartent à 1,0. `diff` : points de l'équipe moins ceux de l'adversaire."""
+    import random
+    import zlib
+    rng = random.Random(zlib.crc32(f"{team.name}|{getattr(opponent, 'name', '')}|half".encode()))
+    base = tendencies_from_history(history)
+    tend = {k: (0.5 * base[k] + 0.5 * v if k in base else v) for k, v in live.items()}
+    tend = {**base, **tend}
+    chosen, quals, opp_prof = _choose(team, opponent, tend, rng, _score_bias(diff))
+    off, dfn = tuple(chosen["offense"]), tuple(chosen["defense"])
+    weights = {f: old.weights.get(f, BASE_WEIGHT) for f in off + dfn}
+    plan = make_plan(off, dfn, team.oc.play_calling, team.dc.gameplanning, weights, old.double_rushers, old.double_receivers)
+    return Plan(plan.offense, plan.defense, plan.quality_off, plan.quality_def, plan.weights, plan.double_rushers, plan.double_receivers, True)

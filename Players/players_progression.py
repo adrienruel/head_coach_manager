@@ -351,8 +351,14 @@ def retire_players():
 
     # archivage des joueurs sans contrat depuis trop longtemps (conservés hors du vivier actif)
     if len(archived):
-        header = not os.path.exists(ARCHIVE_PATH)
-        archived.to_csv(ARCHIVE_PATH, mode='a', header=header, index=False)
+        if os.path.exists(ARCHIVE_PATH):                   # une colonne ajoutée depuis (conversion de poste...) : on aligne sur l'union des colonnes, sinon les lignes ne collent plus à l'en-tête
+            old = pd.read_csv(ARCHIVE_PATH)
+            if set(archived.columns) <= set(old.columns):
+                archived.reindex(columns=old.columns).to_csv(ARCHIVE_PATH, mode='a', header=False, index=False)
+            else:
+                pd.concat([old, archived], ignore_index=True).to_csv(ARCHIVE_PATH, index=False)
+        else:
+            archived.to_csv(ARCHIVE_PATH, index=False)
 
     all_players[~all_players['player_id'].isin(gone_ids)].to_csv("Players/all_players_ratings.csv", index=False)
     all_potential[~all_potential['player_id'].isin(gone_ids)].to_csv("Players/all_players_potentials.csv", index=False)

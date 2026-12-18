@@ -212,6 +212,8 @@ def player_detail(save, player_id):
                                 "captain": player_id in (save.get("captains") or [])}
             detail["wear"] = None if srow is None or "wear" not in srow.index else round(float(srow["wear"] or 0), 0)
             detail["dev_focus"] = {**dev_focus.view(save), "current": (save.get("dev_focus") or {}).get(player_id, dev_focus.DEFAULT)}      # focus d'intersaison
+            from Game import position_change
+            detail["conversion"] = position_change.view(save, player_id)
         from Game import rookie_reveal
         rookie_reveal.mask_detail(save, player_id, detail)                      # rookie de cette classe pas encore connu : palier de scouting
         k = conduct.known_character(player_id)                                  # le niveau reste caché tant que vous ne l'avez pas appris

@@ -27,7 +27,7 @@ class Situation:
 @dataclass
 class PlayEvent:
     play_id: int
-    type: str                                   # run, pass, sack, punt, field_goal, kickoff, kneel, penalty, extra_point, two_point
+    type: str                                   # run, pass, sack, punt, field_goal, kickoff, kneel, spike, penalty, extra_point, two_point
     situation: Situation                        # situation AVANT l'action
     offense_call: Dict[str, Any] = field(default_factory=dict)      # personnel, play, tag
     defense_call: Dict[str, Any] = field(default_factory=dict)      # personnel, coverage, blitz, tags

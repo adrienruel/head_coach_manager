@@ -24,7 +24,10 @@ from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
-PENALTY_RATE = 0.064
+PENALTY_RATE = 0.099           # chance de pénalité par action (~6,3 par équipe et par match ; NFL 2025 : 12,7 acceptées par match)
+HOME_EDGE = 0.09               # avantage à domicile : points d'attributs gagnés à domicile et perdus à l'extérieur (bruit, repères, voyage)
+CROWD_PENALTY = 0.07           # part de pénalités offensives en plus pour l'attaque qui joue à l'extérieur (faux départs dans le bruit)
+TOUCHBACK_BASE, TOUCHBACK_SPOT = 0.21, 35      # règle 2025 : touchback au 35, environ trois kickoffs sur quatre sont retournés
 KR_TD_RATE, PR_TD_RATE = 0.008, 0.010       # retours pour touchdown (moteur abstrait), par retour joué : ~1 pour 125 coups d'envoi, ~1 pour 100 punts retournés
 INT_TOUCHBACK = 20              # interception dans l'en-but sans retour au-delà : touchback, ballon au 20
 KICKOFF_CATCH = 5               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
@@ -52,7 +55,7 @@ PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB"
 
 class Game:
     def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
-                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0):
+                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False):
         # preseason : numéro du match de présaison (1 à 3) ; les titulaires ne jouent qu'une partie du match, puis la rotation fait jouer les remplaçants (voir PRESEASON_*)
         # engine : « abstract » (moteur de référence, simulation de la ligue) ou « 2d » (les jeux de FootballEngine.plays2d sont joués dans
         # l'espace, les autres restent abstraits) ; keep_traces : garder les positions de chaque action 2D (PlayEvent.trace) pour les rejouer
@@ -74,6 +77,12 @@ class Game:
             for lst in t.players.values():
                 for p in lst:
                     p.day_form = KN.day_form(p.consistency, form_rng)
+        self.neutral = bool(neutral)                                    # Super Bowl : pas d'avantage à domicile
+        if not self.neutral:
+            for sheet, edge in ((home, HOME_EDGE), (away, -HOME_EDGE)):
+                for lst in sheet.players.values():
+                    for p in lst:
+                        p.day_form += edge
         self.playoff = playoff
         self.preseason = int(preseason or 0)
         self._base_depth: Dict[str, Dict[str, List]] = {}
@@ -85,7 +94,8 @@ class Game:
         self.events: List[PlayEvent] = []
         self.stats: Dict[str, Dict] = {}
         self.tend = {t.name: ai_mod.Tendencies() for t in self.teams.values()}      # ce que CHAQUE équipe sait de l'autre
-        self._seed_scouting(history or {})
+        self._history = history or {}
+        self._seed_scouting(self._history)
         self.adjust = {t.name: {} for t in self.teams.values()}
         self.injuries: List[Dict] = []
         self._mom_applied = {home.name: False, away.name: False}
@@ -95,6 +105,9 @@ class Game:
         for _name, _ai in self.ai_off.items():
             _ai.plan = self.plans.get(_name)
         self.ai_def = {t.name: ai_mod.DefenseAI(t.dc, t.hc, self.rng) for t in self.teams.values()}
+        for _name, _t in self.teams.items():                          # le coordinateur appelle d'après ce que ses joueurs savent jouer
+            self.ai_off[_name].know = self._knowledge(_t, "offense")
+            self.ai_def[_name].know = self._knowledge(_t, "defense")
         self.overtime = False
         self._kickoff_pending = True
         self._units: Dict = {}
@@ -175,9 +188,11 @@ class Game:
         return PlayEvent(len(self.events) + 1, kind, self.situation(), seconds=seconds, **kw)
 
     # ------------------------------------------------------------------ temps
+    def _clock_mode(self):
+        return ai_mod.clock_mode(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)])
+
     def _hurry(self) -> bool:
-        diff = self.score[self.offense] - self.score[self.other(self.offense)]
-        return diff < 0 and ((self.quarter == 4 and self.clock < 300) or (self.quarter == 2 and self.clock < 120))
+        return self._clock_mode() == "hurry"                           # 2-minute drill (fin de mi-temps, ou fin de match en étant mené)
 
     def _runoff(self, kind: str, clock_stops: bool) -> int:
         rng = self.rng
@@ -185,6 +200,8 @@ class Game:
             return 40
         if self._hurry() or clock_stops:
             return int(rng.uniform(5, 9)) if clock_stops else int(rng.uniform(14, 24))
+        if kind != "penalty" and self._clock_mode() == "milk":                  # 5-minute offense : le snap part avec l'horloge de jeu presque écoulée
+            return int(R.clip(rng.gauss(42.5, 1.5), 38, 44))
         base = {"run": 41, "pass": 36, "sack": 39, "scramble": 36, "penalty": 8}.get(kind, 30)
         tempo = self.teams[self.offense].oc.tempo                      # une attaque rapide enchaîne plus vite, une attaque lente fait tourner l'horloge
         return max(6, int(rng.gauss(base - 0.06 * (tempo - 50), 4)))
@@ -211,17 +228,17 @@ class Game:
         if not from_safety and self._onside_choice(kicking):
             return self._onside(kicking, kicker)
         power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
-        touchback = rng.random() < R.clip(0.55 + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.3, 0.85)
+        touchback = rng.random() < R.clip(TOUCHBACK_BASE + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.05, 0.55)
         receiving = self.other(kicking)
         ret = None
         abs_td = False
         if touchback:
-            start = 30
+            start = TOUCHBACK_SPOT
         elif self.engine == "2d" and RT.ENABLED:        # retour joué dans l'espace (FootballEngine/returns2d.py)
             ret = RT.kickoff_return(self.teams[receiving], self.teams[kicking], kicker, rng, self._st_edge(receiving, kicking), self.keep_traces)
-            start = 30 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
+            start = TOUCHBACK_SPOT if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
         else:
-            start = int(R.clip(rng.gauss(27 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
+            start = int(R.clip(rng.gauss(29 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
             abs_td = rng.random() < max(0.0, KR_TD_RATE + 0.001 * self._st_edge(receiving, kicking))
             self._credit_return("kickoff", receiving, kicking, rng.randint(85, 99) if abs_td else max(0, start - KICKOFF_CATCH), abs_td)
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
@@ -293,7 +310,8 @@ class Game:
         hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
         if rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
             return None
-        on_offense = rng.random() < R.clip(0.5 + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
+        crowd = CROWD_PENALTY if not self.neutral and self.offense == self.away.name else -CROWD_PENALTY if not self.neutral else 0.0
+        on_offense = rng.random() < R.clip(0.5 + crowd + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
         ev = self._new_event("penalty", 0)
         if on_offense:
             yards = -rng.choice((5, 5, 5, 10, 10))
@@ -331,12 +349,16 @@ class Game:
                 return self._field_goal(off_t, kicker, fg_dist)
             if choice == "punt":
                 return self._punt(off_t)
+        if self._wants_spike(off_t):
+            return self._spike()
         pen = self._penalty_roll()
         if pen:
             return self._emit(pen, pen.situation)
         side_strength = self._side_strength(off_t)
         call = self._custom(off_t.name, "offense_call", s, validate=ai_mod.validate_off_call) or \
             self.ai_off[off_t.name].call(s, self.tend[off_t.name], def_t.name, def_t.dc, side_strength)
+        if call.kind == "spike":
+            return self._spike()
         dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
             self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
@@ -554,6 +576,85 @@ class Game:
         found = self.adjust.get(team, {}).get(side)
         return found[1] if found and found[0] == key else 0.0
 
+    @staticmethod
+    def _knowledge(sheet, side):
+        """Fonction clé -> maîtrise moyenne des titulaires concernés (attaque : QB, RB, 3 WR, TE, 5 OL ; défense : DL, LB, CB, S), mémorisée."""
+        groups = (("QB", 1), ("RB", 1), ("WR", 3), ("TE", 1), ("OL", 5)) if side == "offense" else (("DL", 4), ("LB", 3), ("CB", 3), ("S", 2))
+        cache = {}
+
+        def know(key):
+            if key not in cache:
+                ps = [p for pos, n in groups for p in sheet.players.get(pos, [])[:n]]
+                cache[key] = sum(KN.mastery_of(p, key) for p in ps) / len(ps) if ps else None
+            return cache[key]
+        return know
+
+    def _halftime_replan(self):
+        """Les staffs IA revoient leur plan de match : ce que l'adversaire a montré en 1re mi-temps et le score (votre plan, lui, ne change pas)."""
+        for name, sheet in self.teams.items():
+            plan = self.plans.get(name)
+            other = self.other(name)
+            diff = self.score[name] - self.score[other]
+            live = GP.tendencies_from_events(self.events, other)
+            ctrl = self.controllers.get(name)
+            if ctrl is not None and hasattr(ctrl, "halftime_plan"):             # votre équipe : l'écran d'ajustements de la mi-temps
+                suggested = GP.ai_replan(sheet, self.teams[other], plan or GP.Plan(), live, diff, self._history.get(other))
+                choice = ctrl.halftime_plan(self, name, self._halftime_report(name, plan, suggested, live))
+                if choice and not choice.get("keep"):
+                    self._set_plan(name, self._plan_from_choice(sheet, plan, choice))
+                    continue
+                if choice and choice.get("keep"):
+                    continue
+                self._set_plan(name, suggested)                                  # délégué ou laissé au staff : il propose et applique
+                continue
+            if not plan or not plan.auto:
+                continue
+            self._set_plan(name, GP.ai_replan(sheet, self.teams[other], plan, live, diff, self._history.get(other)))
+
+    def _replan_ai(self):
+        """Début du 4e quart : les staffs IA revoient leur plan d'après l'écart au score du moment (menés ils lancent, devant ils courent)."""
+        for name, sheet in self.teams.items():
+            plan = self.plans.get(name)
+            if not plan or not plan.auto or hasattr(self.controllers.get(name), "halftime_plan"):
+                continue
+            other = self.other(name)
+            live = GP.tendencies_from_events(self.events, other)
+            self._set_plan(name, GP.ai_replan(sheet, self.teams[other], plan, live, self.score[name] - self.score[other], self._history.get(other)))
+
+    def _set_plan(self, name, plan):
+        self.plans[name] = plan
+        self.ai_off[name].plan = plan
+
+    @staticmethod
+    def _plan_from_choice(sheet, old, choice):
+        """Plan de la 2e mi-temps choisi par le joueur : les focus conservés gardent le poids de l'entraînement, les nouveaux repartent à 1,0."""
+        off, dfn = GP.validate(choice.get("offense"), choice.get("defense"))
+        weights = {f: (old.weights.get(f, GP.BASE_WEIGHT) if old else GP.BASE_WEIGHT) for f in off + dfn}
+        return GP.make_plan(off, dfn, sheet.oc.play_calling, sheet.dc.gameplanning, weights, choice.get("double_rushers") or (), choice.get("double_receivers") or ())
+
+    def _halftime_report(self, name, plan, suggested, live):
+        """Tout ce que l'écran des ajustements de la mi-temps affiche : score, 1re mi-temps de chaque équipe, habitudes de l'adversaire, plan actuel et conseil du staff."""
+        other = self.other(name)
+        stats = {}
+        for t in (name, other):
+            snaps = [e for e in self.events if e.type in ("run", "pass", "sack") and e.situation.offense == t]
+            runs, passes = [e for e in snaps if e.type == "run"], [e for e in snaps if e.type == "pass"]
+            stats[t] = {"plays": len(snaps), "pass_pct": round(100.0 * (len(snaps) - len(runs)) / len(snaps), 1) if snaps else 0.0,
+                        "yards": sum(e.yards for e in snaps), "rush_yards": sum(e.yards for e in runs), "pass_yards": sum(e.yards for e in passes),
+                        "ypc": round(sum(e.yards for e in runs) / len(runs), 1) if runs else 0.0,
+                        "completions": sum(1 for e in passes if e.result == "complete"), "attempts": len(passes),
+                        "sacks": sum(1 for e in snaps if e.type == "sack"), "turnovers": sum(1 for e in self.events if e.turnover and e.situation.offense == t),
+                        "points": self.score[t]}
+        opp = self.teams[other]
+        rating = lambda p, attrs: round(sum(p.a.get(a, 0.0) for a in attrs) / len(attrs), 1)
+        rushers = sorted(opp.players.get("DL", [])[:5], key=lambda p: -rating(p, ("pass_rush_technique", "pass_rush_strength")))[:4]
+        receivers = sorted(opp.players.get("WR", [])[:4] + opp.players.get("TE", [])[:1], key=lambda p: -rating(p, ("route running", "catching", "speed")))[:4]
+        return {"diff": self.score[name] - self.score[other], "quarter": 2, "stats": stats, "opponent_habits": {k: round(v, 1) for k, v in live.items()},
+                "plan": plan.to_dict() if plan else {"offense": [], "defense": [], "weights": {}, "double_rushers": [], "double_receivers": []},
+                "suggested": suggested.to_dict(), "quality": {"offense": round(plan.quality_off, 2) if plan else 1.0, "defense": round(plan.quality_def, 2) if plan else 1.0},
+                "rushers": [{"id": p.id, "name": p.name, "rating": rating(p, ("pass_rush_technique", "pass_rush_strength"))} for p in rushers],
+                "receivers": [{"id": p.id, "name": p.name, "position": p.position, "rating": rating(p, ("route running", "catching", "speed"))} for p in receivers]}
+
     def _halftime_adjustments(self):
         """Chaque staff regarde la 1re mi-temps : la défense cible ce que l'attaque adverse a le plus fait, l'attaque cible la couverture la plus vue."""
         from collections import Counter
@@ -747,9 +848,10 @@ class Game:
         tirée au sort en plus en 2D (les courses du moteur 2D finissent encore trop rarement près de la touche : sans ce complément,
         l'horloge tournerait trop et il y aurait moins d'actions).
         """
+        milk = self._clock_mode() == "milk"                              # 5-minute offense : le porteur reste dans le terrain
         if getattr(res, "end_y", None) is not None:
-            return "out_of_bounds" in res.flags or self.rng.random() < spatial_floor
-        return self.rng.random() < (normal if not self._hurry() else hurry)
+            return ("out_of_bounds" in res.flags and not (milk and self.rng.random() < 0.6)) or self.rng.random() < spatial_floor * (0.3 if milk else 1.0)
+        return self.rng.random() < (hurry if self._hurry() else normal * (0.35 if milk else 1.0))
 
     # --- mise à jour après un jeu normal
     def _advance(self, ev, yards, result, out_of_bounds, off_t, kind="run"):
@@ -923,6 +1025,25 @@ class Game:
         stops = min(kneels, self.timeouts.get(self.other(self.offense), 0))
         return self.KNEEL_RUNOFF * (kneels - stops) + self.KNEEL_STOPPED * stops
 
+    def _wants_spike(self, off_t) -> bool:
+        """2-minute drill sans temps mort : après un jeu qui a laissé tourner l'horloge, on jette le ballon au sol pour l'arrêter (IA ; le joueur appelle ses jeux)."""
+        if self._clock_mode() != "hurry" or self.timeouts.get(self.offense, 0) or self.down > 2 or not 6 <= self.clock <= 50 or self.yard < 35:
+            return False
+        ctrl = self.controllers.get(self.offense)
+        if ctrl is not None and hasattr(ctrl, "halftime_plan"):
+            return False
+        last = self.events[-1] if self.events else None
+        if last is None or last.type not in ("run", "pass", "sack") or last.seconds < 13 or last.turnover or last.touchdown:
+            return False
+        return self.rng.random() < R.clip(0.45 + 0.5 * (off_t.oc.play_calling - 50.0) / 50.0, 0.2, 0.95)
+
+    def _spike(self):
+        seconds = int(self.rng.uniform(2, 4))
+        ev = self._new_event("spike", seconds, result="spike", yards=0)
+        self._tick(seconds)
+        self.down += 1
+        return self._emit(ev, ev.situation)
+
     def _kneel(self):
         defense = self.other(self.offense)
         seconds = self.KNEEL_RUNOFF
@@ -962,11 +1083,14 @@ class Game:
     def _end_period(self) -> bool:
         """Fin d'un quart (temps écoulé). Retourne True si le match est terminé."""
         if self.quarter in (1, 3):
+            if self.quarter == 3:
+                self._replan_ai()                                          # le score a pu changer : les staffs IA reprennent leur plan pour le 4e quart
             self.quarter, self.clock = self.quarter + 1, 900
             self._preseason_rotation()
             return False
         if self.quarter == 2:                                              # mi-temps : l'autre équipe reçoit
             self._halftime_adjustments()
+            self._halftime_replan()
             self._halftime_speech()
             self.quarter, self.clock = 3, 900
             self._preseason_rotation()
@@ -1020,5 +1144,5 @@ class Game:
 
 
 def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
-                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason).play()
+                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral).play()

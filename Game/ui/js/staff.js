@@ -13,9 +13,9 @@ async function endFiring(){try{await api("/api/coach_firing_done",{});toast("Fir
 async function answerPoach(cid,keep){try{const r=await api("/api/coach_poach_answer",{coach_id:cid,keep});if(r.accepted===false)toast(r.reason,true);else{toast(keep?"Retained coach":"Coach left");cache={};vStaff()}}catch(e){toast(e.message,true)}}
 function poachBlock(m){
   const rows=(m.poach||[]).map(o=>`<tr><td><b>${esc(o.name)}</b> <span class="muted">${esc(ROLE_NAMES[o.from_role]||o.from_role)} · ${cl(o.old_rating)}</span></td>
-    <td>${esc(o.team)} offers him: <b>${esc(ROLE_NAMES[o.to_role]||o.to_role)}</b> <span class="muted">(${cl(o.rating)} at this position · ${money(o.salary)} · ${o.years} yrs)</span></td>
+    <td>${o.college?`<b>${esc(o.team)}</b> (university) wants to hire him as a coach`:`${esc(o.team)} offers him: <b>${esc(ROLE_NAMES[o.to_role]||o.to_role)}</b>`} <span class="muted">(${o.college?"":cl(o.rating)+" at this position · "}${money(o.salary)} · ${o.years} yrs)</span></td>
     <td>${o.answer==="kept"?`<span class="good">Retain</span>`:o.answer==="left"?`<span class="muted">Game</span>`:`<button class="btn primary" title="Salary +25 % (${money(o.current_salary*1.25)}, contract of at least 2 years" onclick="answerPoach('${o.coach_id}',true)">Keep (+25 %)</button> <button class="btn" onclick="answerPoach('${o.coach_id}',false)">Let go</button>`}</td></tr>`).join("");
-  return rows?`<h3>Offers received by your coaches</h3><p class="muted">Teams with an open position want to promote your coaches (position coach → coordinator, coordinator → head coach). Keep them by increasing their salary, or let them go: their position becomes vacant.</p><table class="scores">${rows}</table>`:"";
+  return rows?`<h3>Offers received by your coaches</h3><p class="muted">Teams with an open position want to promote your coaches (position coach → coordinator, coordinator → head coach) and universities want to hire some of them (never your head coach). Keep them by increasing their salary, or let them go: their position becomes vacant.</p><table class="scores">${rows}</table>`:"";
 }
 function firingCard(m){
   const rows=(m.review||[]).map(r=>`<tr><td><b>${esc(r.label)}</b></td><td>${esc(r.name)}</td><td class="num">${cl(r.rating)}</td><td class="num muted" title="Rank among league coaches at this position">${r.percentile} %</td>
@@ -42,7 +42,7 @@ async function marketPanel(){
 }
 async function coachRound(){try{await api("/api/coach_round",{});cache={};await refreshOverview();if(S.phase==="coach_hiring")vStaff()}catch(e){toast(e.message,true)}}
 async function coachFinish(){if(!await uiConfirm("Finish the market? Remaining rounds are played and your vacant spots are filled automatically."))return;
-  try{await api("/api/coach_finish",{});toast("Market closed: moving to re-signings");cache={};await refreshOverview()}catch(e){toast(e.message,true)}}
+  try{await api("/api/coach_finish",{});toast(modeOf()==="coach"?"Market closed: your AI GM runs the rest of the offseason":"Market closed: moving to re-signings");cache={};await refreshOverview()}catch(e){toast(e.message,true)}}
 async function cancelCoachBid(role,cid){try{await api("/api/coach_bid_cancel",{role,coach_id:cid});vStaff()}catch(e){toast(e.message,true)}}
 async function placeCoachBid(cid){
   try{const r=await api("/api/coach_bid",{role:ST.role,coach_id:cid,salary:Math.round(parseFloat($("#sal_"+cid).value)*1e6),years:parseInt($("#yrs_"+cid).value)});
@@ -101,7 +101,7 @@ async function loadCandidates(){
       (c.willing?`<input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="hireStaff('${c.coach_id}')" title="Salary ${money(c.price)}">Hire (${money(c.price)})</button>`:`<span class="bad" title="${esc(c.reason)}">Refuse : ${esc(c.reason)}</span>`);
     const hint=market?`<div class="muted fs12">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation)}</b> · ${c.margin>=0?`<span class="good">standard acceptable offer</span>`:`<span class="warn">standard offer insufficient</span>`}</div>`:
       `<div class="muted fs12">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation||"")}</b></div>`;
-    return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="Played in pro">ex-player</span>`:""}${c.in_staff?` <span class="chip warn">in your staff</span>`:""}${c.former_staff?` <span class="chip good" title="His contract with your team just expired: offer him an extension">your former coach</span>`:""}
+    return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="Played in pro">ex-player</span>`:""}${c.in_staff?` <span class="chip warn">in your staff</span>`:""}${c.former_staff?` <span class="chip good" title="His contract with your team just expired: offer him an extension">your former coach</span>`:""}${c.university?` <span class="chip" title="Coach at a university: you can poach him (+10 % on his asking salary)">${esc(c.university)}</span>`:""}
       <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
       <td class="num">${cl(c.rating)}</td><td class="fs12">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
   $("#cands").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Candidates — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>

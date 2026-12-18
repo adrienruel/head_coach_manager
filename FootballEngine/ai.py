@@ -54,6 +54,8 @@ class DefCall:
 
 
 def validate_off_call(call: OffCall):
+    if call.kind == "spike":                               # on jette le ballon au sol pour arrêter l'horloge (rien d'autre à vérifier)
+        return
     from FootballEngine.playbook import OFF_PERSONNEL, OFFENSE_TAGS
     if call.personnel not in OFF_PERSONNEL:
         raise ValueError(f"Offensive staff unknown: {call.personnel}")
@@ -194,6 +196,20 @@ class Tendencies:
 
 # part de passes : de base, et par point de philosophie « run_pass » du coordinateur (0,57 / 0,0016 : des équipes à 45 passes par match, meilleur QB à plus de 6 000 yards)
 PASS_BASE, RUN_PASS_SLOPE = 0.50, 0.0007
+HURRY_Q2, HURRY_Q4, MILK_Q4 = 120, 300, 300          # secondes restantes : 2-minute drill de la mi-temps, urgence du 4e quart (mené), « 5-minute offense » (devant)
+
+
+def clock_mode(quarter: int, clock: int, diff: int) -> Optional[str]:
+    """Gestion de l'horloge de l'attaque (`diff` : son avance) : « hurry » = 2-minute drill (no-huddle, sorties de terrain, temps morts, spike),
+    « milk » = 5-minute offense (course, rester dans le terrain, écouler chaque seconde de l'horloge de jeu), None = jeu normal."""
+    if quarter == 2 and clock <= HURRY_Q2 and diff <= 3:
+        return "hurry"
+    if quarter == 4 and clock <= HURRY_Q4:
+        if diff < 0:
+            return "hurry"
+        if diff > 0:
+            return "milk"
+    return None
 
 
 def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
@@ -213,6 +229,10 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
         p += min(0.20, 0.012 * (-s.diff) + (0.12 if s.clock < 300 else 0.0))
     if s.quarter == 4 and s.diff > 0 and s.clock < 420:
         p -= min(0.30, 0.02 * s.diff + 0.12)
+    if clock_mode(s.quarter, s.clock, s.diff) == "milk":                  # 5-minute offense : on court pour garder le ballon
+        p -= 0.10
+    if s.quarter == 3 and s.diff:                                          # le scénario du match pèse dès le 3e quart : devant on court plus, derrière on lance plus
+        p += clip(-0.006 * s.diff, -0.08, 0.08)
     return clip(p, 0.08, 0.95)
 
 
@@ -276,11 +296,28 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
     return m
 
 
+MASTERY_LEAN = 0.7              # poids de ce que les joueurs savent dans les appels du coordinateur (0 = il ignore leur maîtrise)
+MASTERY_NEUTRAL = 66.0           # maîtrise « moyenne de la ligue » (FootballEngine.knowledge.NEUTRAL)
+
+
+def mastery_mult(coach_quality: float, mastery: Optional[float]) -> float:
+    """Poids d'un jeu selon ce que les joueurs en savent : un bon coordinateur s'appuie sur ce qu'ils maîtrisent et évite ce qu'ils ne connaissent pas."""
+    if mastery is None or MASTERY_LEAN <= 0:
+        return 1.0
+    q = clip((coach_quality - 40.0) / 50.0, 0.25, 1.0)
+    return math.exp(MASTERY_LEAN * q * clip((mastery - MASTERY_NEUTRAL) / 20.0, -2.0, 2.0))
+
+
 class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
+        self.know = None                       # play_id -> maîtrise moyenne des titulaires de l'attaque (posé par le match) ; None = ignorée
         self.scheme = SCH.offense_scheme(oc.scheme)
         self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
+
+    def _known(self, play_id: str) -> float:
+        """Poids du jeu d'après ce que les joueurs en savent."""
+        return mastery_mult(self.oc.play_calling, self.know(play_id)) if self.know else 1.0
 
     def _plan_mult(self, play_id: str) -> float:
         """Poids supplémentaire d'un jeu qui relève d'un focus du plan de match. L'adaptabilité vient du schéma (« plan_adapt » : l'Erhardt-Perkins
@@ -305,7 +342,7 @@ class OffenseAI:
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
-        if kind == "pass" and (s.distance >= 8 or (s.quarter == 4 and s.diff < 0 and s.clock < 300)):
+        if kind == "pass" and (s.distance >= 8 or clock_mode(s.quarter, s.clock, s.diff) == "hurry"):
             base["shotgun"] += 0.25
             base["trips"] += 0.05
         for f, m in self.scheme.get("formations", {}).items():
@@ -343,7 +380,10 @@ class OffenseAI:
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
         if kind == "run" and s.distance <= 2:
             table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02})
-        if kind == "pass" and (s.distance >= 8 or (s.quarter in (2, 4) and s.clock < 150 and s.diff < 0)):
+        mode = clock_mode(s.quarter, s.clock, s.diff)
+        if kind == "run" and mode == "milk":
+            table.update({"11": .24, "12": .27, "21": .27, "22": .12, "13": .05, "10": 0.0, "20": 0.01})
+        if kind == "pass" and (s.distance >= 8 or (mode == "hurry" and s.clock < 150)):
             table.update({"11": .50, "10": .34, "12": .06, "21": .02, "22": 0.0, "13": 0.0})
         for code, m in self.scheme.get("personnel", {}).items():          # le schéma a ses personnels favoris
             if code in table:
@@ -384,7 +424,7 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid)
+                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid) * self._known(pid)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
@@ -407,6 +447,10 @@ class OffenseAI:
             for d in weights:
                 if f"pass_{d}" in self.plan.offense:
                     weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
+        if self.know:                                                 # la profondeur suit aussi ce que l'attaque sait jouer (moyenne de ses concepts)
+            for d in weights:
+                ms = [self._known(c.id) for c in PASS_CONCEPTS.values() if c.depth == d]
+                weights[d] *= sum(ms) / len(ms) if ms else 1.0
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -418,11 +462,11 @@ class OffenseAI:
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
-                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id))
+                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
@@ -442,6 +486,10 @@ class OffenseAI:
 class DefenseAI:
     def __init__(self, dc: Coach, hc: Coach, rng):
         self.dc, self.hc, self.rng = dc, hc, rng
+        self.know = None                       # clé de maîtrise (« front:... », « cov:... », « blitz:... ») -> maîtrise moyenne des défenseurs concernés
+
+    def _known(self, key: str) -> float:
+        return mastery_mult(self.dc.play_calling, self.know(key)) if self.know else 1.0
 
     def estimate_pass(self, s: State, off_personnel: str, tend: Tendencies, opp_name: str, opp_oc: Coach) -> float:
         """Probabilité de passe estimée : situation + personnel vu + tendances adverses. Le jeu réel n'est jamais lu."""
@@ -491,6 +539,8 @@ class DefenseAI:
             table[cid] = man * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         for cid, w in zone.items():
             table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
+        for cid in table:
+            table[cid] *= self._known(f"cov:{cid}")
         depth_shares, n_seen = tend.depth_shares(opp_name)           # le coordinateur voit où l'attaque lance : il choisit les couvertures qui défendent ces profondeurs
         if n_seen:
             conf = n_seen / (n_seen + 12.0) * (0.4 + 0.6 * clip((self.dc.gameplanning - 40.0) / 60.0, 0.0, 1.0))
@@ -546,7 +596,7 @@ class DefenseAI:
             situ = math.exp(0.45 * ((1.0 - p_pass) * d.run + p_pass * d.rush))
             if f == "goal_line":
                 situ = 4.0 if (s.yard_line >= 95 and s.distance <= 3) else 0.05 if s.yard_line < 95 or s.distance > 3 else 1.0
-            table[f] = w * situ
+            table[f] = w * situ * self._known(f"front:{f}")
         return _weighted(self.rng, table) if table else "base"
 
     def _choose_blitz(self, front: str, coverage: str, scheme: dict) -> str:
@@ -555,7 +605,7 @@ class DefenseAI:
         man = COVERAGES[coverage].family == "man"
         base = {"lb": .22, "db": .06, "zone": .26, "dog": .12, "double_a": .06, "corner": .07, "safety": .06, "cross": .06, "all_out": .08 if coverage == "man" else 0.0}
         compat = {"zone": 0.25 if man else 1.6, "dog": 2.2 if man else 0.2, "corner": 1.6 if man else 0.5, "safety": 1.2 if man else 0.9}
-        table = {b: w * compat.get(b, 1.0) * SCH.blitz_fronts(b).get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0) for b, w in base.items()}
+        table = {b: w * compat.get(b, 1.0) * SCH.blitz_fronts(b).get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0) * self._known(f"blitz:{b}") for b, w in base.items()}
         return _weighted(self.rng, table)
 
 

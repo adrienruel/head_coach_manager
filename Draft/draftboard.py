@@ -4,6 +4,7 @@ import numpy as np
 import pandas
 
 from Draft import user_scouting
+from Teams import engine_fit
 from Draft.colleges import context_effect, load_colleges
 from Teams.scouting import _gain_noise, perceived_drive, perceived_values, ponderate_need, team_normals, team_weights
 
@@ -33,7 +34,7 @@ def production_bonus(position, prospects, colleges, scouts):
 
 
 def create_draftboard(team, data):
-    prospects, potential_df, scouts_df, needs_df, philo_df, player_philo_df, player_weights, attribute_cat, colleges = data
+    prospects, potential_df, scouts_df, needs_df, philo_df, player_philo_df, player_weights, attribute_cat, colleges, fits = data
 
     scouts = scouts_df[scouts_df["Team"] == team].iloc[0]
     needs = needs_df[needs_df["Team"] == team].iloc[0]
@@ -43,10 +44,11 @@ def create_draftboard(team, data):
     z_by_id = team_normals(team, prospects["player_id"], len(attribute_cat))
     pot_all = potential_df.drop_duplicates("player_id").set_index("player_id")
 
+    fit = fits.get(team, 0.0)                                                             # l'œil du GM de l'équipe pour ce que le moteur récompense (0 pour l'équipe du joueur GM)
     frames = []
     for pos in prospects["position"].unique():
         pos_df = prospects[prospects["position"] == pos]
-        weights = team_weights(pos, player_philo, player_weights, pos_df.columns)
+        weights = team_weights(pos, player_philo, player_weights, pos_df.columns, fit)
         pot = pot_all.reindex(pos_df["player_id"])
         sd_factor = user_scouting.factor(team, pos_df)                                     # séances de scouting en saison + notoriété
         grade, potential_gain = perceived_values(pos, pos_df, pot, weights, scouts, attribute_cat, z_by_id, sd_factor=sd_factor)
@@ -85,6 +87,7 @@ def load_data():
         pandas.read_csv("Players/Players_weights.csv", sep=";"),
         pandas.read_csv("Players/attribute_cat.csv", sep=";"),
         load_colleges(),
+        engine_fit.team_fits(exempt=engine_fit.user_team()),                              # l'équipe dont vous êtes le GM n'a pas d'œil de GM IA
     )
 
 

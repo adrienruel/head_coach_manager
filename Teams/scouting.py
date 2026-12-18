@@ -102,15 +102,21 @@ def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by
     return grade, potential_gain
 
 
-def team_weights(position, player_philo, player_weights, columns):
-    """Pondérations normalisées de l'équipe pour un poste (selon sa philosophie)."""
+def team_weights(position, player_philo, player_weights, columns, fit=0.0):
+    """Pondérations normalisées de l'équipe pour un poste (selon sa philosophie) ; `fit` : part du jugement qui suit le moteur de match (Teams/engine_fit.py)."""
     pos_philo = player_philo[position].values[0] if position in player_philo.columns else "Balanced"
     weights = (
         player_weights.query("Position == @position and Philosophy == @pos_philo")
         .drop(columns=["Position", "Philosophy"]).iloc[0]
     )
     weights = weights[(weights > 0) & weights.index.isin(columns)]
-    return weights / weights.sum()
+    weights = weights / weights.sum()
+    if fit > 0:
+        from Teams import engine_fit
+        weights = engine_fit.blend(weights, position, fit)
+        weights = weights[weights.index.isin(columns)]
+        weights = weights / weights.sum()
+    return weights
 
 
 def team_normals(team, player_ids, n_attr):

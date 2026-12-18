@@ -136,8 +136,9 @@ class WithGameData(unittest.TestCase):
         self.assertTrue(len(ai_rows) > 0 and set(ai_rows["kind"]) <= {"position", "player"})
         needs = pd.read_csv("Teams/team_needs.csv", index_col=0)
         for team, rows in ai_rows[ai_rows["kind"] == "position"].groupby("team"):
+            self.assertLessEqual(len(rows), user_scouting.AI_MAX_POSITIONS)      # un ou deux postes par semaine ; ceux déjà bien connus (rapport hérité) cèdent leur place
             for pos in rows["target"]:
-                self.assertIn(needs.loc[team, pos], ("Heavy Need", "Need"))   # elles scoutent leurs besoins
+                self.assertIn(pos, needs.columns)
         pub = df[df["team"] == user_scouting.PUBLIC_TEAM]
         self.assertEqual(len(pub), 32)
         self.assertEqual(int((pub["reps"] == 2).sum()), 10)

@@ -15,6 +15,23 @@ def bucket(down: int, distance: int) -> str:
     return f"{down}-{d}"
 
 
+def _habits(e, off, dfn):
+    """Habitudes plus fines (profondeur des passes, côté des courses, sacks, yards par course) : le scouting des plans de match IA."""
+    from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+    play = (e.get("offense_call") or {}).get("play")
+    om, dm = off.setdefault("misc", {}), dfn.setdefault("misc", {})
+    if e["type"] == "sack":
+        om["sacks"] = om.get("sacks", 0) + 1
+    elif e["type"] == "pass" and play in PASS_CONCEPTS:
+        d = off.setdefault("depth", {})
+        d[PASS_CONCEPTS[play].depth] = d.get(PASS_CONCEPTS[play].depth, 0) + 1
+    elif e["type"] == "run" and play in RUN_PLAYS:
+        g = off.setdefault("gap", {})
+        g[RUN_PLAYS[play].gap] = g.get(RUN_PLAYS[play].gap, 0) + 1
+        om["runs"], om["run_yds"] = om.get("runs", 0) + 1, om.get("run_yds", 0) + int(e.get("yards") or 0)
+        dm["runs_ag"], dm["run_yds_ag"] = dm.get("runs_ag", 0) + 1, dm.get("run_yds_ag", 0) + int(e.get("yards") or 0)
+
+
 def from_events(events, into=None):
     """Ajoute les compteurs des événements d'un match (dicts) à `into` {équipe: {off, cov, blitz}}."""
     out = into if into is not None else {}
@@ -23,6 +40,7 @@ def from_events(events, into=None):
             continue
         s = e["situation"]
         off, dfn = out.setdefault(s["offense"], {"off": {}, "cov": {}, "blitz": {}}), out.setdefault(s["defense"], {"off": {}, "cov": {}, "blitz": {}})
+        _habits(e, off, dfn)
         kind = "pass" if e["type"] in ("pass", "sack") or e.get("result") == "scramble" else "run"
         key = f"{bucket(s['down'], s['distance'])}|{kind}"
         off["off"][key] = off["off"].get(key, 0) + 1

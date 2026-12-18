@@ -124,7 +124,44 @@ def mark_public(scores):
     _save(pd.concat([df, pd.DataFrame(rows, columns=COLUMNS)], ignore_index=True))
 
 
-def ai_round(teams, levels, needs, boards, budget_of, position_cost, player_cost):
+NEED_WEIGHT = {"Heavy Need": 1.8, "Need": 1.4}      # poids d'un poste dans le choix du poste à scouter (un poste sans besoin vaut 0,8 : il passe dès que les besoins ont eu leur part)
+OTHER_WEIGHT = 0.9
+PLAN_DECAY = 0.65                                    # intérêt restant d'un poste après chaque séance (la rotation est plus rapide que le gain de connaissance)
+NEED_BOOST = {"Heavy Need": 1.25, "Need": 1.12}      # un prospect d'un poste en besoin vaut un peu plus à scouter
+BOARD_DEPTH = 150                                    # prospects du tableau de l'équipe regardés pour choisir les joueurs
+
+
+def plan_week(team, budget, needs, board, pos_reps, ply_reps, position_cost, player_cost, week_key=""):
+    """
+    Séances de la semaine d'une équipe qui scoute avec bon sens (équipes IA, et vos scouts quand vous n'assignez rien) : (postes, joueurs).
+    Les postes en besoin passent d'abord, mais chaque séance réduit l'intérêt du suivant (un poste déjà bien connu cède sa place) ; les joueurs sont les
+    meilleurs du tableau de l'équipe, pondérés par ce qu'on ignore encore d'eux (séances déjà faites, notoriété) : on tourne sur la classe au lieu de
+    scouter en boucle les mêmes joueurs.
+    needs : {poste: besoin} ; board : DataFrame (Position, Final Grade, player_id) de l'équipe ; pos_reps / ply_reps : voir reps_for.
+    """
+    import zlib
+    positions_all = sorted(set(needs) | (set(board["Position"]) if board is not None and len(board) else set()))
+    score = {p: NEED_WEIGHT.get(needs.get(p), 0.4 if p in ("K", "P") else OTHER_WEIGHT) * PLAN_DECAY ** pos_reps.get(p, 0) for p in positions_all}
+    positions = []
+    for p in sorted(score, key=lambda x: -score[x])[:AI_MAX_POSITIONS]:
+        if budget >= position_cost:
+            positions.append(p)
+            budget -= position_cost
+    players = []
+    if board is not None and len(board) and budget >= player_cost:
+        top = board.sort_values("Final Grade", ascending=False).drop_duplicates("player_id").head(BOARD_DEPTH)
+        reps_after = dict(pos_reps)
+        for p in positions:
+            reps_after[p] = reps_after.get(p, 0) + 1                       # les postes scoutés cette semaine éclairent déjà leurs prospects
+        value = []
+        for grade, pos, pid in zip(top["Final Grade"], top["Position"], top["player_id"]):
+            noise = 1.0 + 0.04 * ((zlib.crc32(f"{team}|{pid}|{week_key}".encode()) % 1000) / 1000.0 - 0.5)
+            value.append((float(grade) * NEED_BOOST.get(needs.get(pos), 1.0) * factor_of(pos, pid, reps_after, ply_reps) * noise, str(pid)))
+        players = [pid for _, pid in sorted(value, reverse=True)[:budget // player_cost]]
+    return positions, players
+
+
+def ai_round(teams, levels, needs, boards, budget_of, position_cost, player_cost, week_key=""):
     """
     Séances de scouting hebdomadaires des équipes IA, selon leurs besoins : les postes en plus grand besoin d'abord (au plus AI_MAX_POSITIONS),
     puis les meilleurs prospects de ces postes d'après leur propre tableau. Les séances sont définitives tout de suite.
@@ -134,17 +171,9 @@ def ai_round(teams, levels, needs, boards, budget_of, position_cost, player_cost
     rank = {"Heavy Need": 0, "Need": 1}
     for team in teams:
         budget = budget_of(levels.get(team, 3.0))
-        wanted = sorted((p for p, n in (needs.get(team) or {}).items() if n in rank), key=lambda p: rank[needs[team][p]])[:AI_MAX_POSITIONS]
-        positions = []
-        for p in wanted:
-            if budget >= position_cost:
-                positions.append(p)
-                budget -= position_cost
-        players = []
-        if boards is not None and wanted:
-            mine = boards[(boards["Team"] == team) & (boards["Position"].isin(wanted))].sort_values("Final Grade", ascending=False)
-            for pid in mine["player_id"].astype(str).head(budget // player_cost):
-                players.append(pid)
+        pos_reps, ply_reps = reps_for(team, df)
+        board = boards[boards["Team"] == team] if boards is not None else None
+        positions, players = plan_week(team, budget, needs.get(team) or {}, board, pos_reps, ply_reps, position_cost, player_cost, week_key)
         df = _add_rows(df, team, positions, players)
         hit = (df["team"] == team) & (df["pending"].fillna(0) > 0)
         df.loc[hit, "reps"] = df.loc[hit, "reps"].fillna(0).astype(int) + 1

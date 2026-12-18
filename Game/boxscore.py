@@ -96,7 +96,7 @@ def team_stats(events, team, opponent):
     punts = [e for e in events if e["type"] == "punt" and e["situation"]["offense"] == team]
     pass_yds, rush_yds = sum(e["yards"] for e in comp), sum(e["yards"] for e in runs)
     sack_yds = sum(e["yards"] for e in sacks)
-    possession = sum(e.get("seconds", 0) for e in events if e["situation"]["offense"] == team and e["type"] in ("run", "pass", "sack", "kneel"))
+    possession = sum(e.get("seconds", 0) for e in events if e["situation"]["offense"] == team and e["type"] in ("run", "pass", "sack", "kneel", "spike"))
     red = {}
     for e in off:                                                    # séries (approximation) : première action dans les 20 yards adverses
         if e["situation"]["yard_line"] >= 80:

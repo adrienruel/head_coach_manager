@@ -140,7 +140,7 @@ def ai_scouting(save):
     needs_df = pd.read_csv("Teams/team_needs.csv", index_col=0)
     needs = {t: {p: needs_df.loc[t, p] for p in needs_df.columns if p in POSITIONS} for t in needs_df.index}
     boards = pd.read_csv("Draft/draftboards.csv", index_col=0) if os.path.exists("Draft/draftboards.csv") else None
-    user_scouting.ai_round(teams, levels, needs, boards, lambda lvl: int(round(BASE_BUDGET + BUDGET_PER_LEVEL * lvl)), POSITION_COST, PLAYER_COST)
+    user_scouting.ai_round(teams, levels, needs, boards, lambda lvl: int(round(BASE_BUDGET + BUDGET_PER_LEVEL * lvl)), POSITION_COST, PLAYER_COST, str(save.get("week", "")))
     _mark_public()
 
 
@@ -191,18 +191,12 @@ def auto_assign(save):
     if team not in needs_df.index:
         return False
     needs = {p: needs_df.loc[team, p] for p in needs_df.columns if p in POSITIONS}
-    rank = {"Heavy Need": 0, "Need": 1}
-    wanted = sorted((p for p, n in needs.items() if n in rank), key=lambda p: rank[needs[p]])[:user_scouting.AI_MAX_POSITIONS]
-    left, positions = budget(save), []
-    for p in wanted:
-        if left >= POSITION_COST:
-            positions.append(p)
-            left -= POSITION_COST
-    players = []
-    if os.path.exists("Draft/draftboards.csv") and wanted:
+    board = None
+    if os.path.exists("Draft/draftboards.csv"):
         boards = pd.read_csv("Draft/draftboards.csv", index_col=0)
-        mine = boards[(boards["Team"] == team) & (boards["Position"].isin(wanted))].sort_values("Final Grade", ascending=False)
-        players = [str(pid) for pid in mine["player_id"].head(left // PLAYER_COST)]
+        board = boards[boards["Team"] == team]
+    pos_reps, ply_reps = user_scouting.reps_for(team)
+    positions, players = user_scouting.plan_week(team, budget(save), needs, board, pos_reps, ply_reps, POSITION_COST, PLAYER_COST, str(save.get("week", "")))
     if not positions and not players:
         return False
     user_scouting.set_pending(team, positions, players)

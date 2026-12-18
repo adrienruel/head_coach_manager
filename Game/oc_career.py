@@ -195,7 +195,7 @@ def controls_coach(save):
 
 # décisions du match en direct (types de Game/live_match.LiveMatch.ask) que l'IA prend à votre place, selon vos pouvoirs
 LIVE_DECISIONS = {"offense": {"offense_live", "coach_all"}, "presnap": {"offense_live", "coach_all"}, "defense": {"defense_live", "coach_all"}, "fourth": {"game_management", "coach_all"}, "timeout": {"game_management", "coach_all"},
-                  "halftime": {"game_management", "coach_all"}, "onside": {"game_management", "coach_all"}}
+                  "halftime": {"game_management", "coach_all"}, "halftime_plan": {"game_management", "coach_all"}, "onside": {"game_management", "coach_all"}}
 
 
 def delegated_decisions(save):

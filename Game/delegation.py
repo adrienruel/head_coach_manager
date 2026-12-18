@@ -14,13 +14,15 @@ RESPONSIBILITIES = {
     "offense_live": {"label": "Offensive play calling", "to": "OC", "side": "coach", "power": "offense_live", "decisions": {"offense", "presnap"}},
     "defense_live": {"label": "Defensive play calling", "to": "DC", "side": "coach", "power": "defense_live", "decisions": {"defense"}},
     "game_management": {"label": "Game management (4th downs, timeouts, halftime, onside)", "to": "HC", "side": "coach", "power": "game_management",
-                        "decisions": {"fourth", "timeout", "halftime", "onside"}},
+                        "decisions": {"fourth", "timeout", "halftime", "halftime_plan", "onside"}},
     "offense_plan": {"label": "Offensive game plan and weekly training", "to": "OC", "side": "coach", "power": "offense_plan", "decisions": set()},
     "defense_plan": {"label": "Defensive game plan and weekly training", "to": "DC", "side": "coach", "power": "defense_plan", "decisions": set()},
     "special_teams": {"label": "Special teams practice", "to": "ST", "side": "coach", "power": "coach_all", "decisions": set()},
+    "staff_recruiting": {"label": "Staff recruiting (coach market, firings)", "to": "AI GM", "side": "staff", "power": None, "decisions": set()},
     "scouting": {"label": "Weekly prospect scouting", "to": "Assistant GM", "side": "gm", "power": None, "decisions": set()},
 }
-ROUTE_KEY = {"/api/st_practice": "special_teams", "/api/prospect_scout": "scouting"}
+ROUTE_KEY = {"/api/st_practice": "special_teams", "/api/prospect_scout": "scouting", "/api/coach_bid": "staff_recruiting", "/api/coach_bid_cancel": "staff_recruiting",
+             "/api/coach_round": "staff_recruiting", "/api/staff_fire": "staff_recruiting", "/api/staff_hire": "staff_recruiting"}      # (coach_finish reste permis : il fait jouer l'IA)
 
 
 def _holds(save, key):
@@ -29,6 +31,8 @@ def _holds(save, key):
     r = RESPONSIBILITIES[key]
     if (save or {}).get("unemployed"):
         return False
+    if r["side"] == "staff":
+        return modes.recruits_staff(save)
     if r["side"] == "gm":
         return modes.controls_gm(save)
     if modes.mode_of(save) == "career":
@@ -71,7 +75,7 @@ def view(save):
         staffed = _staffed(save, k)
         rows.append({"key": k, "label": r["label"], "to": r["to"], "side": r["side"], "held": holds, "available": holds and staffed,
                      "delegated": bool(deleg.get(k)) and holds and staffed,
-                     "note": None if holds else "Already handled by your team's AI" if r["side"] == "coach" else "Not your role",
+                     "note": None if holds else "Already handled by your team's AI" if r["side"] in ("coach", "staff") else "Not your role",
                      })
         if holds and not staffed:
             rows[-1]["note"] = "Hire an assistant GM first"

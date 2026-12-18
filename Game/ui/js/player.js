@@ -44,7 +44,7 @@ async function showPlayer(id){
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Current ${a.value} · potential ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
-    ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
+    ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${positionBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
     $("#modal").style.display="flex";
   }catch(e){toast(e.message,true)}
 }
@@ -62,6 +62,16 @@ function focusBlock(d,id){
   const cur=f.current||f.default;
   return `<div class="card my10"><b>Offseason focus</b> <span class="muted fs12">Auto: the staff chooses (modest effect). Physical / Skill / Mental: the targeted category progresses ×1.5 and declines less, the others ×0.75. Balanced: ×1.1 everywhere. Applied to end-of-season progression.</span>
     <div class="row" style="margin-top:6px;gap:6px">${Object.entries(f.options).map(([k,n])=>`<button class="btn ${cur===k?"primary":""}" onclick="setDevFocus('${id}','${k}')">${esc(n)}</button>`).join("")}</div></div>`;
+}
+function positionBlock(d,id){
+  const c=d.conversion; if(!c)return "";
+  const body=c.done?`<div class="muted fs12">Already changed this offseason.</div>`
+    :`<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${c.options.map(o=>`<button class="btn" onclick="changePosition('${id}','${o.position}','${o.role}')">${esc(o.position)}${o.role&&o.role!==o.position?" · "+esc(o.label):""} <span class="muted">${o.grade_before} → ${o.grade_after}</span></button>`).join("")}</div>`;
+  return `<div class="card my10"><b>Change position</b> <span class="muted fs12">No more out-of-role penalty, but learning and technical skills drop (more after age 29 or for another position). Progression can win part of it back. Once per offseason.</span>${body}</div>`;
+}
+async function changePosition(id,position,role){
+  if(!confirm(`Convert this player to ${role||position}? Learning and technique will drop.`))return;
+  try{const r=await api("/api/position_change",{player_id:id,position,role});toast("New grade: "+r.grade);showPlayer(id)}catch(e){toast(e.message,true)}
 }
 async function setDevFocus(id,k){try{await api("/api/dev_focus_set",{player_id:id,focus:k});showPlayer(id)}catch(e){toast(e.message,true)}}
 /* historique saison par saison (aide à décider d'une re-signature) : statistiques, forme comparée aux titulaires du poste, note en fin de saison, distinctions */

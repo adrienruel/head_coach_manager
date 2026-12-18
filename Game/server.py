@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
+from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
 from Game import assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -145,8 +145,18 @@ def _job(name, fn):
     return {"started": True}
 
 
+def post_coach_finish(s, b):
+    """Clôt le marché des coachs ; en mode Coach (GM IA) l'intersaison se déroule ensuite d'elle-même."""
+    engine.coach_hiring._require_market_step(s)
+    result = engine.coach_hiring.finish_market(s)
+    if not engine.modes.controls_gm(s):
+        _job("Offseason", lambda p: engine.lifecycle.auto_offseason(engine.load_save(), p))
+        result["offseason_started"] = True
+    return result
+
+
 def post_new_game(s, b):
-    return _job("New Game", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character")))
+    return _job("New Game", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character"), staff_step=True))
 
 
 def set_match_engine(engine_name):
@@ -257,7 +267,7 @@ POST = {
     "/api/career_offer": lambda s, b: __import__("Game.oc_career", fromlist=["apply_offer"]).apply_offer(s, b["id"], years=b.get("years")),
     "/api/coach_firing_done": lambda s, b: engine.coach_hiring.end_firing(s),
     "/api/coach_round": lambda s, b: engine.coach_hiring.advance_round(s),
-    "/api/coach_finish": lambda s, b: (engine.coach_hiring._require_market_step(s), engine.coach_hiring.finish_market(s))[1],
+    "/api/coach_finish": lambda s, b: post_coach_finish(s, b),
     "/api/staff_fire": lambda s, b: engine.staff.fire_coach(s, b["role"]),
     "/api/job_quit": lambda s, b: job_market.quit_job(s),
     "/api/assistant_hire": lambda s, b: assistant_gm.hire(s, b["gm_id"], b.get("years", 2)),
@@ -335,6 +345,7 @@ POST = {
     "/api/captains_set": lambda s, b: chemistry.set_captains(s, b.get("ids") or []),
     "/api/team_building": lambda s, b: week_days.set_team_building(s, b.get("on")),
     "/api/dev_focus_set": lambda s, b: dev_focus.set_focus(s, b["player_id"], b.get("focus")),
+    "/api/position_change": lambda s, b: position_change.change(s, b["player_id"], b["position"], b.get("role")),
     "/api/st_practice": lambda s, b: training.set_st_share(s, b.get("share")),
     "/api/sit_practice": lambda s, b: training.set_sit_share(s, b.get("share")),
     "/api/sit_focus": lambda s, b: training.set_sit_focus(s, b.get("situation")),

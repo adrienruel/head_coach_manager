@@ -302,7 +302,7 @@ def auto_offseason(save, progress):
     return load_save()
 
 
-def new_game(team, progress, preset=None, mode=None, start=None, character=None):
+def new_game(team, progress, preset=None, mode=None, start=None, character=None, staff_step=False):
     """
     Démarre une partie avec `team` depuis un template. Avec « intersaison prête » c'est instantané ;
     depuis la ligue de départ, l'intersaison est calculée une fois (coachs, retraites, progression, scouting),
@@ -345,8 +345,21 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None)
         save = initial_league.convert(save, progress)
     from Game import prospect_scouting
     prospect_scouting.inherited_scouting(save, progress)          # la classe de la première draft a déjà été suivie la saison passée
-    if not modes.controls_gm(save):
+    if staff_step and modes.recruits_staff(save):         # GM, Coach ou GM + Coach : la partie commence par le recrutement du staff
+        _open_staff_step()
+    elif not modes.controls_gm(save):
         auto_offseason(save, progress)
+
+
+def _open_staff_step():
+    """Une partie lancée par le joueur (GM) commence par le recrutement de son staff : licenciements puis marché des coachs, avant la suite."""
+    from Game import coach_hiring
+    save = load_save()
+    following = save["phase"]
+    coach_hiring.start_market(save, poach=False)          # personne ne vient débaucher vos coachs avant même votre arrivée
+    save["coach_market"]["next_phase"] = following
+    save["phase"] = "coach_hiring"
+    write_save(save)
 
 
 STAGE_TEAM = "Patriots"          # équipe « porteuse » des presets d'étape ; l'équipe réellement jouée est choisie au lancement
@@ -450,7 +463,9 @@ def start_scenario(scenario, progress, mode=None, team=None, character=None):
     from Game import staff as staff_mod
     staff_mod.open_window(save)                       # on prend une équipe : le staff est modifiable dès le départ
     write_save(save)
-    if not modes.controls_gm(save) and save.get("phase") in ("coach_hiring", "resign"):
+    if modes.recruits_staff(save) and save.get("phase") == "coach_hiring":
+        _open_staff_step()                                # le staff se recrute avant tout (modes GM, Coach, GM + Coach)
+    elif not modes.controls_gm(save) and save.get("phase") in ("coach_hiring", "resign"):
         auto_offseason(save, progress)
     return {"ok": True, "team": team}
 
@@ -478,8 +493,16 @@ def next_year(progress):
     coach_hiring.start_market(save)                       # d'abord le marché des coachs, ensuite les re-signatures
     save["phase"] = "coach_hiring"
     write_save(save)
-    if not modes.controls_gm(save):
-        auto_offseason(save, progress)                    # mode Coach : le GM IA fait l'intersaison
+    from Game import delegation
+    if modes.recruits_staff(save):
+        if delegation.is_delegated(save, "staff_recruiting"):         # recrutement délégué : le GM IA tient le marché
+            if modes.controls_gm(save):
+                coach_hiring.auto_market(load_save())
+            else:
+                auto_offseason(save, progress)                # mode Coach : le GM IA fait aussi le reste de l'intersaison
+        # sinon : le marché attend, vous recrutez (mode Coach : l'intersaison reprend à la fin du marché)
+    elif not modes.controls_gm(save):
+        auto_offseason(save, progress)
 
 
 def _ensure_draft_capital(year):

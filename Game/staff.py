@@ -201,7 +201,17 @@ def fire_coach(save, role):
         write_save(save)
     if role == "SCOUT":
         coach_hiring.refresh_scouting(int(save["year"]), reevaluate=False)          # sans scout : niveau moyen
+    elif role in ("OC", "DC"):
+        _reevaluate()                                                               # la philosophie des évaluations suit le coordinateur
     return {"ok": True, "role": role, "severance": owed}
+
+
+def _reevaluate():
+    """Recalcule les évaluations des équipes (leur philosophie vient du playbook des OC / DC)."""
+    import os
+    if os.path.exists("Teams/team_players_evaluation.csv"):
+        import Teams.team_players_eval as team_players_eval
+        team_players_eval.main()
 
 
 def hire_coach(save, role, coach_id, years):
@@ -240,4 +250,6 @@ def hire_coach(save, role, coach_id, years):
     if role == "SCOUT":
         import os
         coach_hiring.refresh_scouting(int(save["year"]), reevaluate=os.path.exists("Teams/team_players_evaluation.csv"))
+    elif role in ("OC", "DC"):
+        _reevaluate()
     return {"accepted": True, "rating": row["rating"], "salary": float(round(price, -3))}

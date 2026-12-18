@@ -11,6 +11,7 @@ import pandas as pd
 from Coaches import coach_market as CM
 from Coaches import coach_model as M
 from Coaches import scout_model as SP
+from Game import college_staff
 from Game.core import teams_info, write_save
 
 COACHES, TEAM_COACHES, SCOUTS = "Coaches/coaches.csv", "Coaches/team_coaches.csv", "Coaches/scouts.csv"
@@ -126,6 +127,7 @@ def _apply(tc, hires):
     rows = [[h["team"], h["role"], h["coach_id"], h["years"], h["salary"]] for h in hires]
     if not rows:
         return tc
+    college_staff.hired([h["coach_id"] for h in hires])                      # un coach débauché d'une université la quitte
     added = pd.DataFrame(rows, columns=["Team", "Position", "Coach", "contract", "salary"])
     new = added if tc.empty else pd.concat([tc, added], ignore_index=True)
     new.to_csv(TEAM_COACHES, index=False)
@@ -140,7 +142,7 @@ def fill_vacancies(year, teams, rng, roles=None):
     coaches, tc = load_all(year)
     records = _records(coaches)
     staffs, payrolls = staffs_of(tc), payrolls_of(tc)
-    taken = set(tc["Coach"])
+    taken = set(tc["Coach"]) | college_staff.ids()                    # un coach à l'université n'est pas libre pour l'IA
     budget = M.staff_budget(year)
     hires = []
     for team in teams:
@@ -200,7 +202,7 @@ def run_round(year, round_no, ai_teams, user_offers=(), rng=None):
         coaches, tc = load_all(year)
         records = _records(coaches)
         staffs, payrolls = staffs_of(tc), payrolls_of(tc)
-        taken = set(tc["Coach"])
+        taken = set(tc["Coach"]) | college_staff.ids()
         pool = [c for cid, c in records.items() if cid not in taken]
         ap = appeals(year)
         budget = M.staff_budget(year)
@@ -280,6 +282,15 @@ def poaching(year, user_team=None, rng=None):
     return offers, moves
 
 
+def university_poaching(year, user_team=None, rng=None):
+    """Débauchages des universités (voir Game/college_staff.py) : les coachs des équipes IA partent tout de suite (postes vacants), votre staff reçoit des offres à traiter."""
+    coaches, tc = load_all(year)
+    offers, left, removed = college_staff.offseason(year, coaches, tc, user_team, rng)
+    if removed:
+        tc.drop(index=removed).to_csv(TEAM_COACHES, index=False)
+    return offers
+
+
 def answer_poach(save, coach_id, keep):
     """Votre réponse à une offre reçue par un de vos coachs : le retenir (salaire +25 %, contrat d'au moins 2 ans, dans la limite du budget) ou le laisser partir (poste vacant)."""
     m = _market(save)
@@ -299,7 +310,10 @@ def answer_poach(save, coach_id, keep):
         tc.loc[mask, ["salary", "contract"]] = [raised, max(int(row["contract"]), 2)]
         offer["answer"] = "kept"
     else:
-        if (tc["Team"] == offer["team"]).any() and ((tc["Team"] == offer["team"]) & (tc["Position"] == offer["to_role"])).any():
+        if offer.get("college"):
+            tc = tc[~mask]                                       # il part pour l'université : poste vacant, il n'est plus libre cette saison
+            college_staff.add([[coach_id, offer["team"], year]])
+        elif (tc["Team"] == offer["team"]).any() and ((tc["Team"] == offer["team"]) & (tc["Position"] == offer["to_role"])).any():
             tc = tc[~mask]                                       # le poste visé a été pourvu entre-temps : il part sans promotion
         else:
             tc.loc[mask, ["Team", "Position", "contract", "salary"]] = [offer["team"], offer["to_role"], offer["years"], offer["salary"]]
@@ -314,17 +328,19 @@ def run_ai_market(year, user_team=None):
     teams = [t for t in teams_info()["Team"].tolist() if t != user_team]
     rng = np.random.default_rng()
     poaching(year, user_team, rng)
+    university_poaching(year, user_team, rng)
     for round_no in range(1, CM.ROUNDS + 1):
         run_round(year, round_no, teams, (), rng)
     fill_vacancies(year, teams, rng)
 
 
 # ----------------------------------------------------------------------------------------------- partie interactive
-def start_market(save):
+def start_market(save, poach=True):
     # étape préalable « Licenciements » : vous décidez de qui part (avec indemnités) avant l'ouverture du marché (sans équipe humaine : pas d'étape)
     save["coach_market"] = {"round": 1, "rounds": CM.ROUNDS, "bids": {}, "log": [], "over": False, "firing": bool(save.get("team")), "poach": []}
-    if save.get("team"):
+    if save.get("team") and poach:
         save["coach_market"]["poach"], _ = poaching(int(save["year"]), save["team"])             # des équipes débauchent : vos coachs reçoivent des offres
+        save["coach_market"]["poach"] += university_poaching(int(save["year"]), save["team"])      # des universités aussi
 
 
 def firing_open(save):
@@ -370,6 +386,7 @@ def candidates(save, role, search=None, limit=40):
     records = _records(coaches)
     staffs = staffs_of(tc)
     taken = set(tc["Coach"])
+    college = college_staff.at_college()                                  # coachs à l'université : vous pouvez les débaucher (sauf ceux partis cette saison)
     hc = records.get(staffs.get(team, {}).get("HC"))
     ap = appeals(year).get(team, 0.5)
     m = _market(save)
@@ -380,7 +397,7 @@ def candidates(save, role, search=None, limit=40):
         former = set(ex[ex["Team"] == team]["Coach"])                    # vos coachs dont le contrat se termine : vous pouvez les retenir
     rows = []
     for cid, c in records.items():
-        if cid in taken:
+        if cid in taken or (cid in college and college[cid][1] >= year):
             continue
         if search and search.lower() not in str(c["name"]).lower():
             continue
@@ -388,12 +405,12 @@ def candidates(save, role, search=None, limit=40):
         if M.fit_multiplier(role, c["position"], sec) < 0:
             continue
         rating = M.fit_rating(c, role, c["position"], sec)
-        ask = M.ask_salary(rating, role, year)
+        ask = M.ask_salary(rating, role, year) * (college_staff.PREMIUM if cid in college else 1.0)
         u = M.utility(c["motivation"], ask * 1.05, ask, DEFAULT_YEARS, ap, M.alignment(c, hc, role))
         row = {"coach_id": cid, "name": c["name"], "age": int(c["age"]), "position": c["position"], "secondary": sec, "scheme": c["scheme"],
                "rating": round(rating, 1), "ask": ask, "motivation": M.MOTIVATION_LABELS[c["motivation"]],
                "former_player": bool(c.get("played_pro")), "margin": round(u - M.reservation(rating, m["round"]), 2), "bid": mine.get(cid),
-               "former_staff": cid in former}
+               "former_staff": cid in former, "university": college[cid][0] if cid in college else None}
         if role == "SCOUT":
             row.update(scout_fields(c))
         elif role == "PHYSIO":
@@ -436,6 +453,15 @@ def place_bid(save, role, coach_id, salary, years):
     salary, years = float(salary), int(years)
     if not 1 <= years <= 5 or salary <= 0:
         raise ValueError("Invalid offer (duration of 1 to 5 years, positive salary).")
+    college = college_staff.at_college().get(coach_id)
+    if college:
+        if college[1] >= int(save["year"]):
+            raise ValueError(f"{college[0]} has just hired him: he is not available this season.")
+        c = _records(coaches)[coach_id]
+        sec = c["secondary position"] if isinstance(c["secondary position"], str) else ""
+        floor = M.ask_salary(M.fit_rating(c, role, c["position"], sec), role, int(save["year"])) * college_staff.PREMIUM
+        if salary < floor * 0.999:
+            return {"accepted": False, "reason": f"A coach from a university asks at least {floor:,.0f} to leave."}
     bids = m["bids"].setdefault(role, {})
     if coach_id not in bids and len(bids) >= MAX_BIDS_PER_ROLE:
         raise ValueError(f"At most {MAX_BIDS_PER_ROLE} offers by position.")
@@ -511,6 +537,6 @@ def finish_market(save):
         names = coaches.drop_duplicates("coach_id").set_index("coach_id")["name"].to_dict()
         m["log"].append({"round": "auto", "mine": [{"role": h["role"], "coach": names.get(h["coach_id"]), "status": "Hired",
                                                      "reason": "vacant position filled automatically"} for h in mine], "league": []})
-    save["phase"] = "resign"
+    save["phase"] = m.get("next_phase") or "resign"           # nouvelle partie : on revient à l'étape où elle commençait (re-signatures ou draft initiale)
     write_save(save)
     return {"ok": True, "auto_hired": len(mine)}

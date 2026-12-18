@@ -3,17 +3,18 @@ import pandas as pd
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 
+from Teams import engine_fit
 from Teams.scouting import (OWN_PLAYER_SD_FACTOR, _gain_noise, perceived_values, ponderate_need,
                             team_normals, team_weights)
 
 
 def evaluate_position(position, df, potential_df, scouts, needs, philo, player_philo, player_weights,
-                      attribute_cat, team, z_by_id, own_ids):
+                      attribute_cat, team, z_by_id, own_ids, fit=0.0):
     pos_df = df[df["position"] == position]
     if pos_df.empty:
         return pd.DataFrame()
 
-    weights = team_weights(position, player_philo, player_weights, pos_df.columns)
+    weights = team_weights(position, player_philo, player_weights, pos_df.columns, fit)
     pot = potential_df.drop_duplicates("player_id").set_index("player_id").reindex(pos_df["player_id"])
     sd_factor = np.where(pos_df["player_id"].isin(own_ids), OWN_PLAYER_SD_FACTOR, 1.0)
     grade, potential_gain = perceived_values(position, pos_df, pot, weights, scouts, attribute_cat,
@@ -41,7 +42,7 @@ def evaluate_position(position, df, potential_df, scouts, needs, philo, player_p
 
 
 def create_draftboard(team, base_data):
-    df, potential_df, scouts_df, needs_df, philo_df, player_philo_df, player_weights, attribute_cat, own_by_team = base_data
+    df, potential_df, scouts_df, needs_df, philo_df, player_philo_df, player_weights, attribute_cat, own_by_team, fits = base_data
 
     scouts = scouts_df.query("Team == @team").iloc[0]
     needs = needs_df.query("Team == @team").iloc[0]
@@ -50,8 +51,9 @@ def create_draftboard(team, base_data):
     own_ids = own_by_team.get(team, set())
 
     z_by_id = team_normals(team, df["player_id"], len(attribute_cat))
+    fit = fits.get(team, 0.0)                                           # l'œil du GM de l'équipe pour ce que le moteur récompense (0 pour l'équipe du joueur GM)
     dfs = [evaluate_position(pos, df, potential_df, scouts, needs, philo, player_philo, player_weights,
-                             attribute_cat, team, z_by_id, own_ids)
+                             attribute_cat, team, z_by_id, own_ids, fit)
            for pos in df["position"].unique()]
     return pd.concat(dfs, ignore_index=True)
 
@@ -88,6 +90,7 @@ def main():
         pd.read_csv("Players/Players_weights.csv", sep=";"),
         pd.read_csv("Players/attribute_cat.csv", sep=";"),
         own_players_by_team(teams_info, pd.read_csv("Rosters/roster_table.csv")),
+        engine_fit.team_fits(exempt=engine_fit.user_team()),
     )
 
     teams = teams_info["Team"].tolist()

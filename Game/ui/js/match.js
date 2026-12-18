@@ -76,6 +76,10 @@ async function liveSend(payload){
   clearTimeout(LS.timer);
   try{LIVE=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
 }
+function halfToggle(side,k){const a=LS.h[side],i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);renderLive()}
+function halfDouble(key,id){const a=LS.h[key],i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);renderLive()}
+function halfSuggested(){const s=LIVE.pending.suggested;LS.h={id:LIVE.pending.id,off:[...s.offense],def:[...s.defense],dr:[...s.double_rushers],dv:[...s.double_receivers]};renderLive()}
+function halfApply(){const h=LS.h;liveSend({action:"call",plan:{offense:h.off,defense:h.def,double_rushers:h.dr,double_receivers:h.dv}})}
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
@@ -243,7 +247,7 @@ function decisionPanel(l){
       <div class="row" style="margin-top:10px;gap:10px">
         <label class="muted">Personnel <select onchange="LS.personnel=this.value;renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         ${LS.kind==="pass"&&chosen?`<label class="muted" title="Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).">Anti-defense tag <select onchange="LS.tag=this.value"><option value="">none</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>`:""}
-        <span class="row ml-auto"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${auto}</span></div></div>`;
+        <span class="row ml-auto"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${(l.quarter===2||l.quarter===4)&&l.clock<=120&&p.down<=3?`<button class="btn" onclick="liveSend({action:'call',spike:true})" title="Throw the ball away to stop the clock (uses a down)">Spike the ball</button>`:""}${auto}</span></div></div>`;
   }
   if(p.kind==="defense"){
     const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
@@ -283,6 +287,28 @@ function decisionPanel(l){
       Your special teams (practice preparation) weigh on the result.</p>
       <p class="row"><button class="btn ${p.suggested?"primary":""}" onclick="liveSend({action:'call',choice:true})">Onside kick</button>
       <button class="btn ${p.suggested?"":"primary"}" onclick="liveSend({action:'call',choice:false})">Normal kickoff</button></p></div>`;
+  }
+  if(p.kind==="halftime_plan"){
+    if(!LS.h||LS.h.id!==p.id)LS.h={id:p.id,off:[...p.plan.offense],def:[...p.plan.defense],dr:[...p.plan.double_rushers],dv:[...p.plan.double_receivers]};
+    const h=LS.h, me=l.user, opp=l.opponent, st=p.stats, fl=(m,sel,side,max)=>Object.keys(m).map(k=>`<label class="chip ${sel.includes(k)?"good":"muted"}" style="cursor:pointer"><input type="checkbox" ${sel.includes(k)?"checked":""} ${!sel.includes(k)&&sel.length>=max?"disabled":""} onchange="halfToggle('${side}','${k}')"> ${esc(m[k])}</label>`).join(" ");
+    const row=(label,f)=>`<tr><td>${label}</td><td class="num">${f(st[me])}</td><td class="num">${f(st[opp])}</td></tr>`;
+    const hab=p.opponent_habits||{}, labs={pass_pct:"passes",deep_share:"deep passes",outside_share:"outside runs",man_pct:"man coverage",blitz_pct:"blitz",sack_pct:"sacks",off_ypc:"yds/run",ypc_allowed:"yds/run allowed"};
+    const habits=Object.keys(hab).map(k=>`${labs[k]||k} <b>${hab[k]}${/pct|share/.test(k)?"%":""}</b>`).join(" · ")||"not enough plays to read them yet";
+    const names=l=>(l||[]).map(x=>esc(((p.offense_focus||{})[x])||((p.defense_focus||{})[x])||x)).join(", ")||"–";
+    const pickers=(list,sel,key)=>list.map(x=>`<label class="chip ${sel.includes(x.id)?"good":"muted"}" style="cursor:pointer"><input type="checkbox" ${sel.includes(x.id)?"checked":""} ${!sel.includes(x.id)&&sel.length>=p.max_double?"disabled":""} onchange="halfDouble('${key}','${x.id}')"> ${esc(x.name)} <span class="muted">${x.position?x.position+" ":""}${x.rating}</span></label>`).join(" ")||"<span class='muted'>–</span>";
+    return `<div class="card"><h2 class="mt0">Halftime adjustments</h2>
+      <p>${p.diff===0?"Tie":p.diff>0?`You lead by ${p.diff}`:`You trail by ${-p.diff}`} (${st[me].points}–${st[opp].points}).</p>
+      <table class="scores"><thead><tr><th>First half</th><th>${esc(me)}</th><th>${esc(opp)}</th></tr></thead><tbody>
+        ${row("Plays",s=>s.plays)}${row("Passes",s=>s.pass_pct+"%")}${row("Total yards",s=>s.yards)}${row("Rushing (yds/run)",s=>s.rush_yards+" ("+s.ypc+")")}${row("Passing",s=>s.completions+"/"+s.attempts+", "+s.pass_yards+" yds")}${row("Sacks taken",s=>s.sacks)}${row("Turnovers",s=>s.turnovers)}</tbody></table>
+      <p class="muted">What ${esc(opp)} showed: ${habits}.</p>
+      <p><b>Your staff suggests</b> — offense: ${names(p.suggested.offense)} · defense: ${names(p.suggested.defense)}
+        <button class="btn" onclick="halfSuggested()">Use it</button></p>
+      <h3>Offense (up to ${p.max_focus})</h3><p class="row">${fl(p.offense_focus||{},h.off,"off",p.max_focus)}</p>
+      <h3>Defense (up to ${p.max_focus})</h3><p class="row">${fl(p.defense_focus||{},h.def,"def",p.max_focus)}</p>
+      <h3>Help your protection against (double team)</h3><p class="row">${pickers(p.rushers,h.dr,"dr")}</p>
+      <h3>Bracket their receivers</h3><p class="row">${pickers(p.receivers,h.dv,"dv")}</p>
+      <p class="muted fs12">Plan quality depends on your coordinators (offense ${Math.round(p.quality.offense*100)}% · defense ${Math.round(p.quality.defense*100)}%). Kept focuses keep their practice weight; new ones start at the base weight.</p>
+      <p class="row"><button class="btn primary" onclick="halfApply()">Apply for the second half</button><button class="btn" onclick="liveSend({action:'call',keep:true})">Keep my plan</button>${auto}</p></div>`;
   }
   if(p.kind==="halftime"){
     return `<div class="card"><h2 class="mt0">Halftime: your speech</h2>

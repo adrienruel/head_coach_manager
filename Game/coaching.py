@@ -48,7 +48,11 @@ def staff_profiles(team_coaches, coaches):
             chem.append(_z(physio["team_chemistry"]) * 0.5)
         teach = [float(by[r]["teaching"]) for r in ("HC", "OC", "DC") if r in by and "teaching" in by[r].index and not pd.isna(by[r]["teaching"])]
         aggr = float(hc["aggressiveness"]) if hc is not None and "aggressiveness" in hc.index and not pd.isna(hc["aggressiveness"]) else 50.0
-        out[team] = {"hc_aggressiveness": aggr, "recovery": recovery, "injury_risk": risk, "chemistry": float(np.mean(chem)) if chem else 0.0,
+        gp = lambda c: float(c["gameplanning"]) if c is not None and "gameplanning" in c.index and not pd.isna(c["gameplanning"]) else MEAN
+        pc = lambda c: float(c["play_calling"]) if c is not None and "play_calling" in c.index and not pd.isna(c["play_calling"]) else MEAN
+        from FootballEngine import gameplan
+        days = gameplan.ai_training_days(gameplan.plan_quality(gp(oc), pc(oc), gp(dc), gp(hc)))       # la semaine d'entraînement du staff IA, avec son risque de blessure
+        out[team] = {"training_intensity": 1.0 + 0.15 * days, "hc_aggressiveness": aggr, "recovery": recovery, "injury_risk": risk, "chemistry": float(np.mean(chem)) if chem else 0.0,
                      "teaching": float(np.mean(teach)) if teach else MEAN,
                      "oc": _z(oc["play_calling"]) if oc is not None else 0.0, "dc": _z(dc["play_calling"]) if dc is not None else 0.0,
                      "scheme_oc": oc["scheme"] if oc is not None else "Custom", "scheme_dc": dc["scheme"] if dc is not None else "Custom"}
