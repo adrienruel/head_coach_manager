@@ -117,6 +117,7 @@ function lastPlayHtml(l,compact){
 }
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
+  if(typeof tutLiveArrive==="function")setTimeout(tutLiveArrive,400);   // tutoriel du match en direct, proposé la première fois
   document.body.classList.toggle("live",!l.finished);
   const me=l.user, opp=l.opponent, ord=ordinal;
   const dots=n=>"●".repeat(n)+"○".repeat(Math.max(0,3-n));

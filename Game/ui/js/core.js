@@ -170,7 +170,8 @@ function render2(){
   $("#nav").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===tab);if(b.dataset.tab){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
   main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Read-only — "+msg:"";
-  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,schemes:vSchemes,prospects:vProspects,career:vCareer,preseason:vPreseason,news:vNews}[tab])();
+  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,schemes:vSchemes,prospects:vProspects,career:vCareer,preseason:vPreseason,news:vNews}[tab])();
+  if(typeof tutArrive==="function")tutArrive(tab);            // tutoriel de l'écran, proposé à la première visite
 }
 
 /* ---------- besoins de l'équipe ---------- */
