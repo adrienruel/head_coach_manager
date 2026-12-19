@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
-from Game import assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -137,6 +137,8 @@ GET = {
     "/api/locker_room": lambda s, q: chemistry.view(s),
     "/api/roster_check": lambda s, q: engine.roster_issues(s),
     "/api/season": lambda s, q: engine.season_summary(s),
+    "/api/review_draft": lambda s, q: reviews.review_draft(s),
+    "/api/review_season": lambda s, q: reviews.season_review(s),
 }
 
 

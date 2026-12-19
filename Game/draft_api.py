@@ -243,6 +243,15 @@ def finish_draft(save, progress):
         raise ValueError("The draft is not finished.")
     if save["phase"] != "draft" or save["draft"].get("finished"):
         raise ValueError("The draft is already closed.")
+    if save.get("team") and not save["draft"].get("initial"):             # bilan de la draft (Game/reviews.py) : figé ici, quelle que soit la façon dont la draft s'est terminée
+        try:
+            from Game import reviews
+            snap = reviews.snapshot_from_session(save, ds)
+            if snap:
+                save["draft_review"] = snap
+        except Exception:
+            import traceback
+            traceback.print_exc()
     year = save["year"]
     progress("Draft: updating picks and needs...")
     from Draft import trading

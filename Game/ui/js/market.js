@@ -224,6 +224,7 @@ function renderDraft(d){
   html+=subNav("draft",subs)+(comH?`<div class="sub" data-sub="talk">${comH}</div>`:"")+(boardH?`<div class="sub" data-sub="board">${boardH}</div>`:"")+(mockH?`<div class="sub" data-sub="mock">${mockH}</div>`:"")+`<div class="sub" data-sub="log">${actH}</div>`;
   $("#main").innerHTML=html;
   setSub("draft",SUBS.draft||subs[0][0]);
+  if(d.finished||S.phase!=="draft"){const first=$("#main").firstElementChild;if(first){first.insertAdjacentHTML("afterend",`<div id="draftReview"></div>`);loadDraftReview()}}      // bilan de la draft (js/reviews.js)
 }
 function toggleClock(){draftRunning=!draftRunning;draftSig="";if(draftRunning)startDraftTimer();else stopDraftTimer();renderDraft(draftData);updateClock(draftData)}
 async function setSpeed(v){try{await api("/api/draft_speed",{seconds:parseFloat(v)});draftData.speed=parseFloat(v)}catch(e){toast(e.message,true)}}

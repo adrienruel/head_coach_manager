@@ -173,6 +173,7 @@ async function vSeasonBody(){
    <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>
    <div class="card"><h2>Playoffs</h2>${rnd("Wild card",s.wildcard)}${rnd("Divisional",s.divisional)}${rnd("Conference Finals",s.conference)}${rnd("Super Bowl",[s.super_bowl])}</div></div>
    ${scenarioCard(s)}<div id="recs"></div>${ownerCard(s)}${awardsCard(s)}${leadersCard(s)}${seasonCommon(s,me)}`;
+  const firstCard=$("#main").firstElementChild;if(firstCard){firstCard.insertAdjacentHTML("afterend",`<div id="seasonReview"></div>`);loadSeasonReview()}      // bilan de la saison (js/reviews.js)
   loadRecords();
 }
 async function loadExtensions(standalone){
