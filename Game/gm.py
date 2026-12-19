@@ -124,7 +124,7 @@ def ensure_gms():
 
 def offseason(year, user_team=None):
     """
-    Intersaison : les GM vieillissent, les plus âgés partent, les équipes aux mauvais résultats en renvoient (jamais le vôtre),
+    Intersaison : les GM vieillissent et progressent (ou reculent), les plus âgés partent, les équipes aux mauvais résultats en renvoient (jamais le vôtre),
     un GM libre (au hasard parmi les meilleurs) est embauché ; une petite classe de nouveaux GM entre dans le vivier.
     Retourne la liste des changements [{team, old, new}].
     """
@@ -133,6 +133,7 @@ def offseason(year, user_team=None):
         return []
     rng = np.random.default_rng()
     df["age"] = df["age"] + 1
+    df = G.progress_frame(df, rng)                              # négociation, échanges et œil progressent vers leur potentiel puis reculent avec l'âge (comme les coachs)
     df["years"] = df["years"].fillna(0).astype(int)
     standings = f"Games/{year - 1}/season_standings.csv"
     wins = dict(zip(*(lambda s: (s["Team"], s["Wins"]))(pd.read_csv(standings)))) if os.path.exists(standings) else {}

@@ -22,6 +22,7 @@ Trait (hors fichier de philosophie)
 import zlib
 
 import numpy as np
+import pandas as pd
 
 SKILLS = ["negotiation", "trading"]
 PHILOSOPHY = ["future_orientation", "need_focus", "trade_activity", "pick_hoarding", "potential_focus"]
@@ -34,6 +35,64 @@ TRADE_EDGE = 0.5
 HIGH, LOW = 65, 35
 
 
+PROGRESS_ATTRS = ("negotiation", "trading", "evaluation")    # les compétences d'un GM : elles progressent vers leur potentiel puis reculent avec l'âge (comme celles des coachs)
+GM_RATE = 0.15                                               # part de l'écart au potentiel comblée chaque année
+GM_DECLINE_AGE = 60                                          # à partir de cet âge, 0 à 2 points perdus par an et par compétence
+SKILL_FLOOR, SKILL_CEIL = 10, 95
+GM_TARGET_MEAN = {"negotiation": 60.0, "trading": 60.0, "evaluation": EVAL_MEAN}
+MAX_SHIFT = 1.0                                              # recalage annuel maximal de la moyenne de la ligue (les GM ne dérivent pas vers 95)
+
+
+def _gap(age, rng):
+    """Marge de progression d'un GM : réelle chez un jeune GM, presque nulle après 55 ans."""
+    if age <= 45:
+        return float(rng.uniform(4, 14))
+    if age <= 55:
+        return float(rng.uniform(1, 8))
+    return float(rng.uniform(0, 3))
+
+
+def add_potentials(gm, rng):
+    """Potentiel de chaque compétence (colonnes pot_*) pour un GM qui n'en a pas encore."""
+    out = dict(gm)
+    for a in PROGRESS_ATTRS:
+        cur = evaluation(out) if a == "evaluation" else float(out[a])
+        out[a] = int(round(cur))
+        pot = out.get("pot_" + a)
+        if pot is None or pot != pot:
+            out["pot_" + a] = int(min(SKILL_CEIL, round(cur + _gap(int(out["age"]), rng))))
+    return out
+
+
+def progress(gm, rng):
+    """Évolution annuelle d'un GM : chaque compétence se rapproche de son potentiel (plus lentement près du plafond), recul avec l'âge."""
+    out = add_potentials(gm, rng)
+    age = int(out["age"])
+    for a in PROGRESS_ATTRS:
+        cur, pot = float(out[a]), float(out["pot_" + a])
+        gain = max(0.0, pot - cur) * GM_RATE * float(rng.uniform(0.5, 1.5)) * float(np.clip((96 - cur) / 25.0, 0.15, 1.0))
+        value = cur + int(gain) + (1 if rng.random() < gain - int(gain) else 0)
+        if age >= GM_DECLINE_AGE:
+            value -= int(rng.integers(0, 3))
+        out[a] = int(np.clip(value, SKILL_FLOOR, max(pot, cur, SKILL_FLOOR)))
+    return out
+
+
+def progress_frame(df, rng):
+    """Progression annuelle de tous les GM (en poste ou libres), puis recalage de la moyenne de la ligue vers sa cible (au plus MAX_SHIFT par an)."""
+    rows = [progress(r, rng) for r in df.to_dict("records")]
+    out = pd.DataFrame(rows).reindex(columns=list(df.columns) + [c for c in list(PROGRESS_ATTRS) + ["pot_" + a for a in PROGRESS_ATTRS] if c not in df.columns])
+    for a in PROGRESS_ATTRS:
+        shift = float(np.clip(GM_TARGET_MEAN[a] - out[a].mean(), -MAX_SHIFT, MAX_SHIFT))
+        if abs(shift) < 0.05:
+            continue
+        base = np.floor(shift)
+        move = base + (rng.random(len(out)) < shift - base)
+        out[a] = np.clip(out[a] + move, SKILL_FLOOR, SKILL_CEIL).astype(int)
+        out["pot_" + a] = np.clip(np.maximum(out["pot_" + a] + move, out[a]), SKILL_FLOOR, SKILL_CEIL).astype(int)
+    return out
+
+
 def generate_gm(rng, name, gm_id):
     age = int(rng.integers(38, 70))
     out = {"gm_id": gm_id, "name": name, "age": age}
@@ -42,7 +101,7 @@ def generate_gm(rng, name, gm_id):
     for p in PHILOSOPHY + TRAITS:
         out[p] = int(np.clip(round(rng.normal(50, 22)), 0, 100))
     out["evaluation"] = int(np.clip(round(rng.normal(EVAL_MEAN, EVAL_SD)), 10, 95))
-    return out
+    return add_potentials(out, rng)
 
 
 def evaluation(gm):

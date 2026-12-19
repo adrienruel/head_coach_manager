@@ -114,5 +114,46 @@ class Files(unittest.TestCase):
         self.assertEqual(len(gm.by_team()), 3)
 
 
+class Progression(unittest.TestCase):
+    def test_new_gms_have_potentials_and_skills_move_toward_them(self):
+        rng = np.random.default_rng(5)
+        gm_row = G.generate_gm(rng, "X", "G1")
+        gm_row["age"] = 40
+        for a in G.PROGRESS_ATTRS:
+            self.assertGreaterEqual(gm_row["pot_" + a], gm_row[a])
+        moved = False
+        for _ in range(10):
+            before = {a: gm_row[a] for a in G.PROGRESS_ATTRS}
+            gm_row["age"] += 1
+            gm_row = G.progress(gm_row, rng)
+            moved |= any(gm_row[a] != before[a] for a in G.PROGRESS_ATTRS)
+            for a in G.PROGRESS_ATTRS:
+                self.assertLessEqual(gm_row[a], max(gm_row["pot_" + a], before[a]))
+        self.assertTrue(moved)
+
+    def test_old_gms_decline(self):
+        rng = np.random.default_rng(6)
+        rows = [G.add_potentials({k: v for k, v in G.generate_gm(rng, "X", f"G{i}").items() if not k.startswith("pot_")} | {"age": 66}, rng) for i in range(80)]
+        start = np.mean([r["evaluation"] for r in rows])
+        for _ in range(5):
+            rows = [G.progress({**r, "age": r["age"] + 1}, rng) for r in rows]
+        self.assertLess(np.mean([r["evaluation"] for r in rows]), start - 2)
+
+    def test_league_average_does_not_drift(self):
+        rng = np.random.default_rng(7)
+        df = pd.DataFrame([G.generate_gm(rng, "X", f"G{i}") for i in range(80)])
+        for _ in range(15):
+            df["age"] += 1
+            df = G.progress_frame(df, rng)
+        for a, target in G.GM_TARGET_MEAN.items():
+            self.assertAlmostEqual(df[a].mean(), target, delta=3.0)
+
+    def test_an_old_save_without_potentials_is_upgraded(self):
+        rng = np.random.default_rng(8)
+        old = pd.DataFrame([{"gm_id": "A", "name": "n", "age": 50, "negotiation": 60, "trading": 55}])
+        out = G.progress_frame(old, rng)
+        self.assertTrue(all(("pot_" + a) in out.columns and out["pot_" + a].notna().all() for a in G.PROGRESS_ATTRS))
+
+
 if __name__ == "__main__":
     unittest.main()
