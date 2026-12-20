@@ -101,6 +101,9 @@ class Game:
         self._mom_applied = {home.name: False, away.name: False}
         self.speeches: Dict[str, str] = {}
         self.momentum = {home.name: 0.0, away.name: 0.0}            # élan de chaque équipe (-1 à 1) : touchdowns, turnovers ; joue sur le moral des joueurs
+        self.fit = {n: GP.matchup_fit(t, self.teams[self.other(n)]) for n, t in self.teams.items()}     # ce que vaut chaque focus face à cet adversaire
+        _prof = {n: GP.unit_profile(t) for n, t in self.teams.items()}
+        self.scheme_pts = {n: {"off": SCH.scheme_fit(t.oc.scheme, _prof[n]), "def": SCH.scheme_fit(t.dc.scheme, _prof[n])} for n, t in self.teams.items()}     # le schéma ne vaut que par l'effectif qui le joue
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
         for _name, _ai in self.ai_off.items():
             _ai.plan = self.plans.get(_name)
@@ -684,10 +687,10 @@ class Game:
 
     # --- course
     def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, bonus: float = 0.0):
-        pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap)
-        pa += bonus
+        pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
+        pa += bonus + self.scheme_pts[off_t.name]["off"]
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
-        pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
+        pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
@@ -720,10 +723,10 @@ class Game:
 
     # --- passe
     def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t, bonus: float = 0.0):
-        pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family)
-        pa += bonus
+        pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family, self.fit.get(off_t.name), self.fit.get(def_t.name))
+        pa += bonus + self.scheme_pts[off_t.name]["off"]
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
-        pd_ += SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
+        pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "pass", concept.depth)
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o

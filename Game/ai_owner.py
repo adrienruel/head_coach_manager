@@ -18,7 +18,9 @@ COLS = ["Team", "hc", "gm", "popularity", "year", "hc_years", "gm_years"]
 FIRE_FROM = {"hc": 50.0, "gm": 42.0}                 # sous ce niveau, le risque monte ; le GM est plus patient que pour un head coach
 FIRE_SPAN, FIRE_BASE, FIRE_MAX = 40.0, 0.01, 0.90
 NEW_HIRE_PATIENCE = 70.0
-TENURE_FROM, TENURE_STEP = 8, 0.02                    # usure au-delà de 8 saisons dans le même poste (départ, retraite, promotion)
+TENURE_FROM = {"hc": 5, "gm": 8}                      # usure au-delà de ce nombre de saisons dans le même poste (départ, retraite, promotion)
+TENURE_STEP = {"hc": 0.03, "gm": 0.02}
+ATTRITION = {"hc": 0.06, "gm": 0.0}                   # départs sans rapport avec le bilan (retraite, fin de cycle, poste ailleurs) : un head coach reste 4 à 5 saisons en moyenne dans la NFL
 
 
 def fire_probability(patience, role):
@@ -88,8 +90,9 @@ def probability(team, role):
         return None
     p = fire_probability(row.iloc[0][role], role)
     tenure = int(row.iloc[0][role + "_years"])
-    if tenure > TENURE_FROM:
-        p += TENURE_STEP * (tenure - TENURE_FROM)
+    p += ATTRITION.get(role, 0.0)
+    if tenure > TENURE_FROM[role]:
+        p += TENURE_STEP[role] * (tenure - TENURE_FROM[role])
     return float(min(0.95, p))
 
 

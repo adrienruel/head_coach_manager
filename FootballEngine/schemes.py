@@ -597,3 +597,42 @@ def off_signature(coach, play_id) -> float:
 
 def def_signature(coach, coverage_id) -> float:
     return SIGNATURE_POINTS if coverage_id in defense_scheme(coach.scheme).get("signature", ()) else 0.0
+
+
+# ----------------------------------------------------------------------------- adéquation du schéma à l'effectif
+# Un schéma n'est pas bon dans l'absolu : il l'est pour l'effectif qui peut le jouer. Chaque schéma réclame certaines unités (mêmes unités et mêmes écarts à
+# la ligue que le staff IA : gameplan.unit_profile) ; la moyenne pondérée des écarts donne des points d'exécution sur CHAQUE jeu de l'équipe. Les poids de
+# chaque schéma somment à 1 ; `scale` < 1 pour un schéma passe-partout (il réclame peu, il rapporte peu).
+SCHEME_FIT_POINTS = 1.5
+SCHEME_FIT_CAP = 1.3
+# écart moyen de chaque unité à la table gameplan.UNIT_LEAGUE dans la ligue actuelle : on le retire pour que l'adéquation moyenne de la ligue soit nulle
+# (sinon le schéma ajouterait ou retirerait des points à tout le monde)
+UNIT_CENTER = {"run_block": 0.15, "pass_block": 0.17, "rb": -0.23, "qb": -0.48, "qb_arm": -0.02, "qb_acc": -0.44, "route": 0.23, "speed": 0.29, "te": 0.08,
+               "dl_run": 0.04, "rush": 0.26, "lb": 0.19, "man_cov": 0.42, "zone_cov": -0.29, "deep_cov": -0.26}
+SCHEME_NEEDS = {
+    "West Coast": {"needs": {"qb_acc": 0.35, "route": 0.30, "te": 0.15, "pass_block": 0.20}},
+    "Air Coryell": {"needs": {"qb_arm": 0.35, "speed": 0.30, "pass_block": 0.20, "route": 0.15}},
+    "Air Raid / Spread": {"needs": {"qb": 0.30, "route": 0.30, "pass_block": 0.25, "speed": 0.15}},
+    "Erhardt-Perkins": {"needs": {"qb": 0.30, "te": 0.20, "route": 0.20, "run_block": 0.15, "pass_block": 0.15}, "scale": 0.6},
+    "Wide Zone (Shanahan)": {"needs": {"run_block": 0.40, "rb": 0.25, "qb": 0.20, "te": 0.15}},
+    "Power Run": {"needs": {"run_block": 0.45, "rb": 0.30, "te": 0.25}},
+    "Option / RPO": {"needs": {"rb": 0.30, "qb": 0.30, "run_block": 0.25, "speed": 0.15}},
+    "4-3 Under": {"needs": {"dl_run": 0.35, "rush": 0.25, "lb": 0.25, "zone_cov": 0.15}},
+    "3-4 Base": {"needs": {"lb": 0.35, "dl_run": 0.25, "rush": 0.20, "zone_cov": 0.20}},
+    "Tampa 2": {"needs": {"zone_cov": 0.40, "lb": 0.25, "rush": 0.25, "deep_cov": 0.10}},
+    "Cover 3 (Seattle)": {"needs": {"deep_cov": 0.35, "zone_cov": 0.30, "lb": 0.20, "dl_run": 0.15}},
+    "Fangio (Cover 6)": {"needs": {"zone_cov": 0.35, "deep_cov": 0.25, "rush": 0.25, "man_cov": 0.15}},
+    "Press Man": {"needs": {"man_cov": 0.55, "rush": 0.30, "deep_cov": 0.15}},
+    "46 Pressure": {"needs": {"rush": 0.35, "man_cov": 0.30, "lb": 0.20, "dl_run": 0.15}},
+    "Zone Blitz (LeBeau)": {"needs": {"lb": 0.30, "rush": 0.20, "zone_cov": 0.30, "man_cov": 0.20}},
+    "Multiple (Hybrid)": {"needs": {"dl_run": 0.15, "rush": 0.15, "lb": 0.15, "man_cov": 0.15, "zone_cov": 0.20, "deep_cov": 0.20}, "scale": 0.5},
+}
+
+
+def scheme_fit(scheme_name, profile) -> float:
+    """Points d'exécution par jeu (négatifs si l'effectif ne peut pas jouer le schéma) : `profile` = gameplan.unit_profile(équipe). 0 sans schéma connu."""
+    spec = SCHEME_NEEDS.get(scheme_name or "")
+    if not spec or not profile:
+        return 0.0
+    z = sum(w * (profile.get(k, 0.0) - UNIT_CENTER.get(k, 0.0)) for k, w in spec["needs"].items())
+    return SCHEME_FIT_POINTS * spec.get("scale", 1.0) * max(-SCHEME_FIT_CAP, min(SCHEME_FIT_CAP, z))

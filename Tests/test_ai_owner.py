@@ -57,5 +57,36 @@ class AIOwner(unittest.TestCase):
         self.assertIsNone(A.probability("Z", "hc"))
 
 
+class Tenure(unittest.TestCase):
+    """Un head coach reste 4 à 5 saisons en moyenne dans la NFL : même un coach qui gagne finit par partir."""
+
+    def stationary(self, role, patience=70.0, horizon=40):
+        import pandas as pd
+        orig = A.load
+        surv, mass = 1.0, []
+        try:
+            for t in range(1, horizon + 1):
+                A.load = lambda t=t: pd.DataFrame([{"Team": "X", role: patience, role + "_years": t - 1}])
+                mass.append(surv)
+                surv *= 1.0 - A.probability("X", role)
+        finally:
+            A.load = orig
+        total = sum(mass)
+        return sum(t * m for t, m in zip(range(1, horizon + 1), mass)) / total, sum(1 for m in mass if m > 0) and mass
+
+    def test_a_winning_head_coach_does_not_stay_forever(self):
+        mean, mass = self.stationary("hc")
+        self.assertLess(mean, 6.5)
+        self.assertGreater(mean, 3.5)
+        self.assertLess(mass[14] / mass[0], 0.12)                    # 15 saisons de suite : rarissime
+        self.assertGreater(mass[1] / mass[0], 0.85)                  # mais une 1re saison réussie ne coûte presque rien
+
+    def test_the_general_manager_is_not_touched_by_the_head_coach_attrition(self):
+        self.assertEqual(A.ATTRITION["gm"], 0.0)
+        mean_gm, _ = self.stationary("gm")
+        mean_hc, _ = self.stationary("hc")
+        self.assertGreater(mean_gm, mean_hc)
+
+
 if __name__ == "__main__":
     unittest.main()
