@@ -55,7 +55,7 @@ THRESHOLDS = {
     "coach_wins_corr": (None, 0.55),        # corrélation note du staff / victoires : trop haut = les coachs décident tout
     # ancienneté des titulaires en poste (saisons consécutives dans le même poste de la même équipe), mesurée à partir de la 10e saison (avant, l'historique est trop court) ;
     # NFL : un head coach en poste a en moyenne ~4,5 ans d'ancienneté (le plus ancien : 20 ans et plus), un coordinateur ~2,5 ans (rares à 10 ans et plus)
-    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5),                # pas de plafond sur le plus long mandat (Belichick est resté plus de 20 ans)
+    "hc_tenure": (2.5, 7.0), "coord_tenure": (1.5, 4.5), "hc_tenure_median": (2.0, 5.0), "coord_tenure_median": (1.0, 3.5),                # pas de plafond sur le plus long mandat (Belichick est resté plus de 20 ans)
     # renouvellement du talent : part des titulaires d'une saison qui sont encore titulaires de la même équipe la saison suivante (NFL : environ 60 à 65 %)
     "starter_retention": (0.45, 0.78),
     # repos des titulaires (semaines 16-18) : part des titulaires ménagés par des équipes déjà qualifiées ; nul = la règle ne sert jamais, trop haut = les équipes se couchent
@@ -302,6 +302,13 @@ def tenure_summary(history):
             max((max(v) for v in t.values() if v), default=None))
 
 
+def tenure_medians(history):
+    """(médiane de l'ancienneté des head coachs, médiane de celle des coordinateurs OC / DC) ; None sans données. La moyenne est tirée par quelques mandats très longs."""
+    t = post_tenures(history)
+    coords = t.get("OC", []) + t.get("DC", [])
+    return (float(np.median(t["HC"])) if t.get("HC") else None, float(np.median(coords)) if coords else None)
+
+
 def starter_retention(history, last=5):
     """Part des titulaires de la saison t encore titulaires de la même équipe en t+1, moyenne des `last` dernières paires (None sans données)."""
     if "starters_json" not in history:
@@ -375,6 +382,9 @@ def alerts(history):
         hc_t, coord_t, max_t = tenure_summary(history)
         check("hc_tenure", hc_t, "Average tenure of head coaches in post (seasons)")
         check("coord_tenure", coord_t, "Average tenure of coordinators in post (seasons)")
+        hc_m, coord_m = tenure_medians(history)
+        check("hc_tenure_median", hc_m, "Median tenure of head coaches in post (seasons)")
+        check("coord_tenure_median", coord_m, "Median tenure of coordinators in post (seasons)")
     if len(history) >= 15 and "hof_members" in history and history["hof_members"].notna().any():
         last_hof = history.dropna(subset=["hof_members"]).iloc[-1]
         check("hof_per_year", float(last_hof["hof_members"]) / max(1, len(history) - hall_of_fame_wait()), "Hall of Fame members per season elapsed since the first election")
@@ -451,9 +461,10 @@ def write_report(history, directory=None):
     archive_run(history, directory)
     problems = alerts(history)
     hc_t, coord_t, max_t = tenure_summary(history)
+    hc_m, coord_m = tenure_medians(history)
     turnover, _, persistence, link = coach_rotation(history)
     fmt = lambda v: "n/a" if v is None else f"{v:.2f}"                  # noqa: E731
-    coach_line = (f"Coaches: HC tenure {fmt(hc_t)} seasons, coordinator tenure {fmt(coord_t)}, longest {fmt(max_t)}; top-20 turnover {fmt(turnover)}, "
+    coach_line = (f"Coaches: HC tenure {fmt(hc_t)} seasons (median {fmt(hc_m)}), coordinator tenure {fmt(coord_t)} (median {fmt(coord_m)}), longest {fmt(max_t)}; top-20 turnover {fmt(turnover)}, "
                   f"staff persistence {fmt(persistence)}, staff/wins correlation {fmt(link)}\n") if hc_t is not None else ""
     retention = starter_retention(history)
     if retention is not None:
