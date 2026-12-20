@@ -10,6 +10,28 @@ async function gmRequestsCard(){
     <p>Priority positions in the draft: ${d.positions.map(p=>`<button class="btn keep ${r.draft_positions.includes(p)?"primary":""}" onclick="gmRequest('draft_positions','${p}',${!r.draft_positions.includes(p)})">${p}</button>`).join(" ")}</p>
     ${rows?`<table class="scores"><tr><th>Players with expiring contracts</th><th>Price</th><th></th></tr>${rows}</table>`:`<p class="muted">No players with expiring contracts for now.</p>`}</div>`;
 }
+const HC_LEVEL={urgent:["bad","Urgent"],weak:["warn","Wanted"],ok:["muted","Fine"],good:["good","Strong"]};
+async function hcDemandsCard(){
+  let d;try{d=await api("/api/hc_demands")}catch(e){return ""}
+  if(!d.available||(!d.demands.length&&!d.satisfied.length))return "";
+  const nm=s=>esc(String(s||"").replace(/\s+/g," ").trim());
+  const rows=d.demands.map(x=>{const l=HC_LEVEL[x.level];return `<tr><td><span class="chip ${l[0]}">${l[1]}</span></td>
+    <td><b>${nm(x.label[0].toUpperCase()+x.label.slice(1))}</b> <span class="muted fs12">${x.positions.map(posTag).join(" ")}</span></td>
+    <td class="muted fs12">${nm(x.scheme)} (${x.side==="offense"?"OC":"DC"})</td>
+    <td class="num" title="League average = 0; the coach wants +0.6">${x.z>0?"+":""}${x.z.toFixed(1)}</td>
+    <td class="num good" title="Execution points per play you would gain if this unit reached what the coach wants">+${x.points.toFixed(1)}</td>
+    <td>${x.weakest?`weakest starter: <a class="pl" onclick="showPlayer('${x.weakest.player_id}')">${nm(x.weakest.name)}</a> ${posTag(x.weakest.position)}`:""}</td></tr>`}).join("");
+  const wrows=(d.wants||[]).map(w=>{const l=HC_LEVEL[w.level];return `<tr><td>${posTag(w.position)}</td><td><b>${esc(w.profile)}</b><div class="muted fs12">key: ${w.attrs.map(esc).join(" · ")}</div></td>
+    <td class="muted fs12">${nm(w.scheme)}</td><td>${w.starters.map(s=>`<a class="pl" onclick="showPlayer('${s.player_id}')">${nm(s.name)}</a> <span class="muted">${s.value.toFixed(0)}</span>`).join("<br>")}</td>
+    <td><span class="chip ${l[0]}" title="Your starters on the key attributes, against the other teams (${w.z>0?"+":""}${w.z.toFixed(1)})">${w.level==="urgent"?"Far below":w.level==="weak"?"Below":w.level==="ok"?"Fits":"Excellent"}</span></td></tr>`}).join("");
+  const wants=wrows?`<h3 class="mb4">The profile your coach wants, position by position</h3><p class="muted fs12 my4">Look for these players in free agency, the draft and trades: the numbers are your starters on the attributes that matter for the scheme.</p>
+    <table class="scores"><tr><th></th><th>Profile wanted</th><th>Scheme</th><th>Your starters (key attributes)</th><th>Fit</th></tr>${wrows}</table>`:"";
+  const ok=d.satisfied.length?`<p class="muted fs12 my4">Happy with: ${d.satisfied.map(x=>nm(x.label)).join(" · ")}.</p>`:"";
+  return `<div class="card"><div class="row"><h2 class="m0">Head coach demands</h2><span class="muted fs12">${nm(d.head_coach)} · offense ${nm(d.schemes.offense)} · defense ${nm(d.schemes.defense)}</span>
+    <span class="ml-auto muted fs12" title="What each scheme is worth today with this roster (execution points per play, league average 0)">Scheme fit: offense <b class="${d.fit.offense<0?"bad":"good"}">${d.fit.offense>0?"+":""}${d.fit.offense.toFixed(1)}</b> · defense <b class="${d.fit.defense<0?"bad":"good"}">${d.fit.defense>0?"+":""}${d.fit.defense.toFixed(1)}</b></span></div>
+    <p class="muted">A scheme is only worth what your roster can play. Your coaches ask you for the units their schemes rely on${d.demands.length?`: fixing all of them is worth up to <b class="good">+${d.potential.toFixed(1)}</b> execution points per play`:""}.</p>
+    ${rows?`<table class="scores"><tr><th></th><th>Request</th><th>Scheme</th><th class="num">Level</th><th class="num">Worth</th><th></th></tr>${rows}</table>`:`<p class="good">Nothing to ask: the roster fits both schemes.</p>`}${ok}${wants}</div>`;
+}
 async function gmRequest(kind,value,on){try{await api("/api/gm_request",{kind,value,on});vRoster()}catch(e){toast(e.message,true)}}
 async function vRoster(){
   $("#main").innerHTML=`<div class="card muted">Loading...</div>`;
@@ -18,7 +40,7 @@ async function vRoster(){
   const fpos=cache.fpos||"";
   const shown=rows.filter(r=>!fpos||r.position===fpos);
   const canCut=S.phase!=="season_done";
-  const gmr=(modeOf()==="coach"||modeOf()==="career")?await gmRequestsCard():await cutAdviceCard(canCut);
+  const gmr=(modeOf()==="coach"||modeOf()==="career")?await gmRequestsCard():await hcDemandsCard()+await cutAdviceCard(canCut);
   $("#main").innerHTML=`${gmr}
    <div class="card"><div class="row"><h2 class="m0">Roster — ${check.size}/53 <span class="muted fs12 fw4">IR ${check.ir||0} · Practice ${check.ps||0}/16</span></h2>
      <select onchange="cache.fpos=this.value;vRoster()"><option value="">All positions</option>${POS.map(p=>`<option ${p===fpos?"selected":""}>${p}</option>`).join("")}</select>

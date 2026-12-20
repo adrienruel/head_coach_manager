@@ -128,7 +128,30 @@ function assignmentsCard(a,side){
     <div class="row" style="gap:18px;font-size:12px;margin-bottom:6px"><span><span class="muted">${s.coordinator.role}</span> ${who(s.coordinator)}</span><span><span class="muted">${s.position_coach.role} coach</span> ${who(s.position_coach)}</span></div>
     ${kinds.map(([k,n])=>`<div class="muted" style="font-size:11px;margin:6px 0 2px;text-transform:uppercase;letter-spacing:.04em">${n}</div>${a.items.filter(i=>i.kind===k).sort((x,y)=>y.plays-x.plays).map(bar).join("")}`).join("")}</div>`;
 }
-function vPlaybookDraw(){
+const meterRow=m=>`<div class="bar"><span class="l" style="width:110px;font-size:12px">${esc(m.low)}</span><div class="t"><i style="width:${m.value}%"></i></div><span class="l" style="width:110px;font-size:12px;text-align:right">${esc(m.high)}</span></div>`;
+function hcIdentityCard(d){
+  if(!d||!d.available||!d.identity)return "";
+  const id=d.identity, nm=s=>esc(String(s||"").replace(/\s+/g," ").trim());
+  const ul=a=>`<ul style="margin:4px 0 0 18px">${(a||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const labels={};((cache.playbook&&cache.playbook.plays)||[]).forEach(p=>labels[p.id]=p.label);
+  const sig=(x)=>x.signature&&x.signature.length?`<p class="muted fs12 my4">Signature: ${x.signature.map(k=>`<span class="chip fs10">${esc(labels[k]||k.replace(/_/g," "))}</span>`).join(" ")}</p>`:"";
+  const side=(title,x)=>{const c=x.culture||{};return `<div class="card"><div class="row"><h2 class="m0">${title}</h2><span class="muted">${nm(x.coach)} · <b>${nm(x.scheme||"No scheme")}</b></span></div>
+    ${c.tagline?`<p><i>${esc(c.tagline)}</i></p>`:""}
+    <div class="grid2 mt10"><div><h3 class="mb4 mt0">Mentality</h3>${x.mentality.map(meterRow).join("")}${sig(x)}</div>
+      <div>${c.philosophy?`<p class="my4"><b>Philosophy.</b> ${esc(c.philosophy)}</p>`:""}${c.ideal?`<p class="my4"><b>Ideal personnel.</b> ${esc(c.ideal)}</p>`:""}${c.known_for?`<p class="my4"><b>Known for.</b> ${esc(c.known_for)}</p>`:""}</div></div>
+    ${c.strengths?`<div class="grid2"><div><h3 style="margin:8px 0 0;font-size:13px" class="good">Strengths</h3>${ul(c.strengths)}</div><div><h3 style="margin:8px 0 0;font-size:13px" class="warn">Weaknesses</h3>${ul(c.weaknesses)}</div></div>`:""}</div>`};
+  const hc=id.head_coach;
+  return `<div class="card bd-accent"><div class="row"><h2 class="m0">Your head coach's playbook</h2><span class="muted">${nm(hc.name)} · fourth downs and risk: ${hc.mentality.map(m=>`<b>${m.value<35?"conservative":m.value>65?"aggressive":"balanced"}</b>`).join("")}</span></div>
+    <p class="muted">You do not call the plays in GM mode: your coaches do. Here is what they want to run, and what that asks of the roster you build (see <a onclick="go('roster')">Roster</a> for the profile wanted at each position).</p></div>
+    ${side("Offense",id.offense)}${side("Defense",id.defense)}`;
+}
+async function vPlaybookDraw(){
+  vPlaybookBody();
+  if(modeOf()!=="gm")return;
+  try{cache.hcd=cache.hcd||await api("/api/hc_demands")}catch(e){return}
+  const h=hcIdentityCard(cache.hcd);if(h&&cache.pbRender===vPlaybookDraw)$("#main").insertAdjacentHTML("afterbegin",h);
+}
+function vPlaybookBody(){
   const side=cache.pbSide||"offense";
   const sideBtns=[["offense","Offense"],["defense","Defense"]].map(([k,n])=>`<button class="btn ${side===k?"primary":""}" onclick="cache.pbSide='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   if(side==="defense"){

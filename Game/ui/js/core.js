@@ -96,11 +96,11 @@ function tabsFor(ph){
   const all=["roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","season","scouting","news","stats","teams"];
   if(ph==="preseason")all.unshift("preseason");
   if(modeOf()==="coach")return all.filter(t=>!["resign","fa","prospects","draft","trade"].includes(t));      // mode Coach : vous recrutez votre staff ; le GM IA tient re-signatures, free agency, draft et échanges (l'effectif reste consultable)
-  if(modeOf()==="gm")return all.filter(t=>!["depth","locker","playbook","scouting"].includes(t));      // mode GM : le coach IA tient composition, vestiaire, playbook et préparation des matchs
+  if(modeOf()==="gm")return all.filter(t=>!["depth","locker","scouting"].includes(t));      // mode GM : le coach IA tient composition, vestiaire et préparation des matchs ; le playbook reste consultable (mentalité et schémas de votre staff)
   return modeOf()==="career"?["career",...all]:all;
 }
 /* écrans en lecture seule : les parties que l'IA gère pour vous restent consultables mais sans actions */
-const READONLY={gm:{depth:"Your team's AI coach will set the depth chart (GM mode)."},
+const READONLY={gm:{depth:"Your team's AI coach will set the depth chart (GM mode).",playbook:"Your AI coach runs the playbook (GM mode): this is his identity and what he asks of your roster."},
   coach:{roster:"The AI GM manages the roster (Coach mode): you can make requests below.",resign:"AI GM manages re-signings (Coach mode).",fa:"AI GM handles free agency (Coach mode).",draft:"AI GM manages draft (Coach mode).",
          trade:"AI GM handles trades (Coach mode)."}};
 /* mode Carrière : les écrans du GM restent en lecture seule tant que l'échelon ne donne pas ses pouvoirs */

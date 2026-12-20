@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
+from Game import hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
 
 from Game import reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -139,6 +139,8 @@ GET = {
     "/api/season": lambda s, q: engine.season_summary(s),
     "/api/review_draft": lambda s, q: reviews.review_draft(s),
     "/api/review_season": lambda s, q: reviews.season_review(s),
+    "/api/hc_demands": lambda s, q: hc_demands.for_save(s),
+    "/api/hc_fit": lambda s, q: hc_demands.fit_tags(s, ((q.get("ids") or [""])[0]).split(",")),
 }
 
 
