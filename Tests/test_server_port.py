@@ -40,7 +40,7 @@ class Bind(unittest.TestCase):
         try:
             with self.assertRaises(OSError) as ctx:
                 server.bind(port, BaseHTTPRequestHandler, tries=1)
-            self.assertIn("No free agents", str(ctx.exception))
+            self.assertIn("No free port", str(ctx.exception))
         finally:
             first.server_close()
 

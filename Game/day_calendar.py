@@ -1,0 +1,343 @@
+"""
+Calendrier jour par jour : couche de données et de navigation au-dessus de Game/day_plan.py (spec : Specs/spec_calendrier_jour_par_jour.md, étape 1).
+
+    save["day_plans"]     {date ISO: {"am": activité, "pm": activité}} : les choix du joueur (un jour sans choix = recommandation du staff)
+    save["calendar_day"]  {"year": année, "date": date ISO}            : le jour courant
+    save["day_log"]       jours déjà passés : {date, kind, am, pm, source ("player" | "staff"), year}
+
+Le calendrier de votre équipe vient du vrai calendrier des matchs (Games/<année>/schedule.csv) : jour de match (jeudi, dimanche ou lundi, tirage de
+Game/season_calendar.game_days), mardi de congé, bye, matchs de pré-saison, cutdown. Camp et saison régulière (semaines 1 à 18) ; les playoffs et l'intersaison
+gardent leur déroulé actuel.
+
+ÉTAPE 1 : ce module enregistre et fait avancer les plans, mais n'applique encore aucun effet au jeu (apprentissage, entraînement, usure) : l'entraînement reste
+hebdomadaire jusqu'à l'étape 2. Next ne franchit jamais un jour de match non joué : les matchs restent joués par le flux de la semaine.
+"""
+import datetime as dt
+from typing import Dict, List, Optional
+
+from Game import day_plan as DP, season_calendar as CAL
+from Game.core import write_save
+
+PHASE_CAMP, PHASE_PRESEASON, PHASE_SEASON = "camp", "preseason", "season"
+KIND_BYE = "bye"
+GAME_REGULAR, GAME_PRESEASON = "regular", "preseason"
+SKIP_EVENTS = ("next_game", "end_camp", "cutdown", "week1")
+LOG_MAX = 400                                  # jours gardés dans le journal
+
+
+# ----------------------------------------------------------------------------- dates
+def _iso(day) -> str:
+    return day.isoformat()
+
+
+def _date(text) -> dt.date:
+    try:
+        return dt.date.fromisoformat(str(text))
+    except (TypeError, ValueError):
+        raise ValueError("Unknown date.")
+
+
+def _shift(save) -> int:
+    return int(save.get("season_start_shift", 0) or 0)
+
+
+def week_thursday(save, week: int) -> dt.date:
+    """Jeudi de la semaine `week` de la saison régulière (semaine 1 : jeudi du match d'ouverture)."""
+    return CAL.week1(int(save["year"]), _shift(save)) + dt.timedelta(weeks=int(week) - 1)
+
+
+def _team_schedule(save):
+    """Matchs de votre équipe en saison régulière : liste de {week, opponent, at_home, game_id}."""
+    from Game import gameweek
+    sched = gameweek._sched(save["year"])
+    if sched is None:
+        return []
+    mine = sched[(sched["Home"] == save["team"]) | (sched["Away"] == save["team"])]
+    return [{"week": int(r["Week"]), "game_id": int(r["GameId"]), "opponent": r["Away"] if r["Home"] == save["team"] else r["Home"],
+             "at_home": bool(r["Home"] == save["team"])} for _, r in mine.iterrows()]
+
+
+def _all_games_by_week(save):
+    from Game import gameweek
+    sched = gameweek._sched(save["year"])
+    out: Dict[int, list] = {}
+    if sched is not None:
+        for _, r in sched.iterrows():
+            out.setdefault(int(r["Week"]), []).append((r["Home"], r["Away"]))
+    return out
+
+
+def regular_weeks(save) -> int:
+    from Game import gameweek
+    sched = gameweek._sched(save["year"])
+    return int(sched["Week"].max()) if sched is not None and len(sched) else 0
+
+
+def build_games(save, team_games: Optional[List[Dict]] = None, league_games: Optional[Dict[int, list]] = None) -> Dict[dt.date, Dict]:
+    """
+    Jours de match de votre équipe : {date: {type, label, week, opponent, at_home, played}}. Pré-saison : un match par semaine de pré-saison (opposition inconnue
+    avant le tirage : `opponent` vide) ; saison régulière : calendrier réel, jour tiré par `season_calendar.game_days` (jeudi, dimanche, lundi).
+    `team_games` / `league_games` : injection pour les tests.
+    """
+    year, shift = int(save["year"]), _shift(save)
+    out: Dict[dt.date, Dict] = {}
+    w1 = CAL.week1(year, shift)
+    pre_done = int((save.get("preseason") or {}).get("step", 0) or 0) if save.get("phase") == "preseason" else 99
+    for k, off in enumerate(CAL.PRESEASON_OFFSETS, start=1):
+        d = w1 + dt.timedelta(days=off)
+        out[d] = {"type": GAME_PRESEASON, "label": f"Preseason game {k}", "week": None, "opponent": "", "at_home": None, "played": pre_done > k}
+    team_games = _team_schedule(save) if team_games is None else team_games
+    league_games = _all_games_by_week(save) if league_games is None else league_games
+    done_week = int(save.get("week", 0) or 0) if save.get("phase") != "preseason" else 0
+    for g in team_games:
+        wk = g["week"]
+        code = CAL.game_days(year, wk, league_games.get(wk, [])).get(save["team"], CAL.SUNDAY)
+        d = week_thursday(save, wk) + dt.timedelta(days=code - CAL.THURSDAY)
+        out[d] = {"type": GAME_REGULAR, "label": f"Week {wk}", "week": wk, "opponent": g["opponent"], "at_home": g["at_home"], "played": done_week >= wk}
+    return out
+
+
+def bye_weeks(save, team_games: Optional[List[Dict]] = None) -> List[int]:
+    team_games = _team_schedule(save) if team_games is None else team_games
+    last = regular_weeks(save) or max((g["week"] for g in team_games), default=0)
+    played = {g["week"] for g in team_games}
+    return [w for w in range(1, last + 1) if w not in played]
+
+
+def bounds(save):
+    """(premier jour, dernier jour) du calendrier jour par jour : ouverture du camp à la fin de la semaine 18 (le lundi suivant le dernier match)."""
+    year = int(save["year"])
+    last_week = regular_weeks(save) or 18
+    return CAL.camp_open(year), week_thursday(save, last_week) + dt.timedelta(days=5)
+
+
+def phase_of(save, day: dt.date) -> str:
+    w1 = CAL.week1(int(save["year"]), _shift(save))
+    first_pre = w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
+    if day < first_pre:
+        return PHASE_CAMP
+    return PHASE_PRESEASON if day < w1 else PHASE_SEASON
+
+
+def cutdown_day(save) -> dt.date:
+    return CAL.week1(int(save["year"]), _shift(save)) + dt.timedelta(days=CAL.CUTDOWN_OFFSET)
+
+
+def _bye_days(save, byes: List[int]) -> set:
+    days = set()
+    for w in byes:
+        days.update(week_thursday(save, w) + dt.timedelta(days=i) for i in range(7))
+    return days
+
+
+def kind_of(save, day: dt.date, games: Dict[dt.date, Dict], byes: Optional[List[int]] = None) -> str:
+    """Nature du jour : match, mardi de congé, cutdown, bye (semaine sans match : jours libres, repos recommandé) ou jour libre."""
+    k = DP.day_kind(day, {d: g["label"] for d, g in games.items()}, cutdown=cutdown_day(save))
+    if k == DP.KIND_OPEN and byes and day in _bye_days(save, byes):
+        return KIND_BYE
+    return k
+
+
+# ----------------------------------------------------------------------------- jour courant
+def current_day(save, games: Optional[Dict[dt.date, Dict]] = None) -> dt.date:
+    """Jour courant : celui du save, sinon déduit de l'avancement du jeu (camp joué, pré-saison jouée, semaines jouées)."""
+    cd = save.get("calendar_day")
+    if cd and cd.get("year") == save.get("year"):
+        return _date(cd["date"])
+    year = int(save["year"])
+    if save.get("phase") == "preseason":
+        st = save.get("preseason") or {}
+        step, camp = int(st.get("step", 0) or 0), int(st.get("camp_week", 0) or 0)
+        w1 = CAL.week1(year, _shift(save))
+        if step >= 1:
+            return w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[min(step, len(CAL.PRESEASON_OFFSETS)) - 1] + 1)
+        first_pre = w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
+        return min(CAL.camp_open(year) + dt.timedelta(weeks=camp), first_pre)
+    if save.get("phase") == "season":
+        done = int(save.get("week", 0) or 0)
+        if done <= 0:
+            return CAL.week1(year, _shift(save))
+        return min(week_thursday(save, done) + dt.timedelta(days=CAL.SUNDAY - CAL.THURSDAY + 1), bounds(save)[1])
+    return bounds(save)[1]
+
+
+def _set_day(save, day: dt.date):
+    save["calendar_day"] = {"year": save["year"], "date": _iso(day)}
+
+
+# ----------------------------------------------------------------------------- plan du jour
+def _avg_wear(save) -> float:
+    try:
+        import pandas as pd
+        from Game.core import load_status
+        st = load_status()
+        rt = pd.read_csv("Rosters/contracts.csv", usecols=["Team", "Player"])
+        ids = set(rt.loc[rt["Team"] == int(save["team_index"]), "Player"])
+        if ids and "wear" in st.columns:
+            sub = st[st["player_id"].isin(ids)]
+            return float(sub["wear"].fillna(0.0).mean()) if len(sub) else 30.0
+    except Exception:  # noqa: BLE001 - l'usure moyenne n'est qu'un indice pour la recommandation
+        pass
+    return 30.0
+
+
+def _distance(day: dt.date, games: Dict[dt.date, Dict], after: bool) -> Optional[int]:
+    days = [(g - day).days for g in games if (g - day).days >= 0] if not after else [(day - g).days for g in games if (day - g).days > 0]
+    return min(days) if days else None
+
+
+def recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = None) -> Optional[Dict[str, str]]:
+    """Recommandation du staff pour ce jour (None si le jour est fixé par la NFL : match, mardi de congé, cutdown)."""
+    kind = kind_of(save, day, games, byes)
+    if kind in (DP.KIND_GAME, DP.KIND_OFF, DP.KIND_CUTDOWN):
+        return None
+    phase = phase_of(save, day)
+    to_game = _distance(day, games, after=False)
+    since = _distance(day, games, after=True)
+    if kind == KIND_BYE:                                              # semaine de bye : pas de match à préparer, on récupère et on garde le jeu en tête
+        wear = 30.0 if avg_wear is None else avg_wear
+        return {"am": "rest" if wear >= 45.0 else "workout", "pm": "package:pass_short"}
+    wear = _avg_wear(save) if avg_wear is None else avg_wear
+    return DP.recommend(DP.KIND_OPEN, to_game, since, avg_wear=wear, phase="camp" if phase == PHASE_CAMP else "season", weekday=(day - CAL.camp_open(day.year)).days)
+
+
+def plan_for(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = None) -> Dict:
+    """Plan appliqué à un jour : le choix du joueur s'il existe, sinon la recommandation du staff."""
+    kind = kind_of(save, day, games, byes)
+    chosen = (save.get("day_plans") or {}).get(_iso(day))
+    if kind in (DP.KIND_GAME, DP.KIND_OFF, DP.KIND_CUTDOWN):
+        return {"kind": kind, "am": None, "pm": None, "source": "nfl"}
+    rec = recommended(save, day, games, byes, avg_wear)
+    if chosen:
+        return {"kind": kind, "am": chosen["am"], "pm": chosen["pm"], "source": "player", "recommended": rec}
+    return {"kind": kind, "am": rec["am"], "pm": rec["pm"], "source": "staff", "recommended": rec}
+
+
+def set_plan(save, date, am: str, pm: str, games=None, byes=None):
+    """Le joueur choisit les deux demi-journées d'un jour libre à venir (jamais un jour déjà passé, jamais un jour fixé par la NFL)."""
+    from Game import modes
+    if not modes.controls_coach(save):
+        raise ValueError("The AI coach manages practices.")
+    day = _date(date)
+    first, last = bounds(save)
+    if not first <= day <= last:
+        raise ValueError("This day is outside the calendar.")
+    if day < current_day(save):
+        raise ValueError("This day is already played.")
+    games = build_games(save) if games is None else games
+    byes = bye_weeks(save) if byes is None else byes
+    kind = kind_of(save, day, games, byes)
+    to_game = _distance(day, games, after=False)
+    try:
+        plan = DP.validate_day(DP.KIND_OPEN if kind in (DP.KIND_OPEN, KIND_BYE) else kind, am, pm, days_to_game=to_game)
+    except DP.PlanError as e:
+        raise ValueError(str(e))
+    save.setdefault("day_plans", {})[_iso(day)] = {"am": plan["am"], "pm": plan["pm"]}
+    write_save(save)
+    return {"date": _iso(day), **plan}
+
+
+def clear_plan(save, date):
+    """Efface votre choix pour ce jour : le staff reprend la main."""
+    (save.get("day_plans") or {}).pop(_iso(_date(date)), None)
+    write_save(save)
+    return {"date": _iso(_date(date)), "cleared": True}
+
+
+# ----------------------------------------------------------------------------- navigation
+def _blocking_game(day, games) -> Optional[Dict]:
+    g = games.get(day)
+    return g if g and not g["played"] else None
+
+
+def _advance_one(save, games, byes) -> Dict:
+    """Passe le jour courant : l'enregistre dans le journal et avance d'un jour. Un jour de match non joué bloque (le match se joue dans le flux de la semaine)."""
+    day = current_day(save, games)
+    if day >= bounds(save)[1]:
+        raise ValueError("The day by day calendar ends with week 18.")
+    g = _blocking_game(day, games)
+    if g:
+        raise ValueError(f"{g['label']}: play the game before moving on.")
+    plan = plan_for(save, day, games, byes)
+    log = save.setdefault("day_log", [])
+    log.append({"year": save["year"], "date": _iso(day), "kind": plan["kind"], "am": plan["am"], "pm": plan["pm"], "source": plan["source"]})
+    del log[:-LOG_MAX]
+    save.get("day_plans", {}).pop(_iso(day), None)
+    _set_day(save, day + dt.timedelta(days=1))
+    return {"date": _iso(day), **{k: plan[k] for k in ("kind", "am", "pm", "source")}}
+
+
+def next_day(save, games=None, byes=None):
+    """Bouton Next : joue le jour courant avec son plan (le vôtre ou celui du staff) puis passe au lendemain."""
+    games = build_games(save) if games is None else games
+    byes = bye_weeks(save) if byes is None else byes
+    played = _advance_one(save, games, byes)
+    write_save(save)
+    return {"played": played, "calendar": view(save, games, byes)}
+
+
+def target_date(save, target: str, games) -> dt.date:
+    """Date d'un événement de `Skip to…` : prochain match, fin du camp, cutdown, semaine 1 ; ou une date ISO."""
+    today = current_day(save, games)
+    if target == "next_game":
+        later = sorted(d for d, g in games.items() if d >= today and not g["played"])
+        if not later:
+            raise ValueError("No more games in the calendar.")
+        return later[0]
+    if target == "end_camp":
+        return CAL.week1(int(save["year"]), _shift(save)) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
+    if target == "cutdown":
+        return cutdown_day(save)
+    if target == "week1":
+        return CAL.week1(int(save["year"]), _shift(save))
+    return _date(target)
+
+
+def skip_to(save, target: str, games=None, byes=None):
+    """Skip to… : joue chaque jour jusqu'à la date visée avec la recommandation du staff (ou votre plan s'il existe). S'arrête avant un jour de match non joué."""
+    games = build_games(save) if games is None else games
+    byes = bye_weeks(save) if byes is None else byes
+    goal = target_date(save, target, games)
+    if goal <= current_day(save, games):
+        raise ValueError("This date is not ahead of today.")
+    if goal > bounds(save)[1]:
+        raise ValueError("This date is outside the calendar.")
+    played, stopped = [], None
+    while current_day(save, games) < goal:
+        g = _blocking_game(current_day(save, games), games)
+        if g:
+            stopped = g["label"]
+            break
+        played.append(_advance_one(save, games, byes))
+    write_save(save)
+    return {"played": played, "days": len(played), "stopped_at_game": stopped, "calendar": view(save, games, byes)}
+
+
+# ----------------------------------------------------------------------------- vue
+def _day_view(save, day: dt.date, games, byes, today: dt.date, avg_wear) -> Dict:
+    plan = plan_for(save, day, games, byes, avg_wear)
+    g = games.get(day)
+    return {"date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
+            "am": plan["am"], "pm": plan["pm"], "source": plan["source"], "recommended": plan.get("recommended"),
+            "game": ({k: g[k] for k in ("type", "label", "week", "opponent", "at_home", "played")} if g else None)}
+
+
+def view(save, games=None, byes=None, days: int = 14):
+    """Vue de l'onglet Calendrier : le jour courant et les `days` jours suivants (plan, recommandation du staff, nature du jour), le journal récent, les dates clés."""
+    games = build_games(save) if games is None else games
+    byes = bye_weeks(save) if byes is None else byes
+    today = current_day(save, games)
+    first, last = bounds(save)
+    wear = _avg_wear(save)
+    shown = [_day_view(save, today + dt.timedelta(days=i), games, byes, today, wear) for i in range(days) if today + dt.timedelta(days=i) <= last]
+    year = int(save["year"])
+    return {"date": _iso(today), "first": _iso(first), "last": _iso(last), "phase": phase_of(save, today), "days": shown,
+            "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
+                          "week1": _iso(CAL.week1(year, _shift(save)))},
+            "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
+            "can_plan": _can_plan(save), "applies_effects": False}
+
+
+def _can_plan(save) -> bool:
+    from Game import modes
+    return bool(modes.controls_coach(save))

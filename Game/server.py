@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days
+from Game import hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
 from Game import reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -79,6 +79,7 @@ GET = {
     "/api/cut_advice": lambda s, q: cut_advice.advice(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
+    "/api/day_calendar": lambda s, q: day_calendar.view(s, days=int((q.get("days") or [14])[0])),
     "/api/saturday": lambda s, q: saturday.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
@@ -336,6 +337,10 @@ POST = {
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
     "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
     "/api/week_advance": lambda s, b: week_days.advance(s),
+    "/api/day_plan_set": lambda s, b: day_calendar.set_plan(s, b.get("date"), b.get("am"), b.get("pm")),
+    "/api/day_plan_clear": lambda s, b: day_calendar.clear_plan(s, b.get("date")),
+    "/api/day_next": lambda s, b: day_calendar.next_day(s),
+    "/api/day_skip_to": lambda s, b: day_calendar.skip_to(s, b.get("target")),
     "/api/press_answer": lambda s, b: saturday.answer(s, b["index"], b["choice"]),
     "/api/team_speech": lambda s, b: saturday.give_speech(s, b["speech"]),
     "/api/week_skip": lambda s, b: week_days.skip_to_game(s),

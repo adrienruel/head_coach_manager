@@ -56,8 +56,8 @@ class Powers(unittest.TestCase):
 
 class LiveDecisions(unittest.TestCase):
     def test_an_oc_only_calls_the_offense(self):
-        self.assertEqual(C.delegated_decisions(save_at("oc1")), {"defense", "fourth", "timeout", "halftime", "onside"})
-        self.assertEqual(C.delegated_decisions(save_at("oc2")), {"defense", "fourth", "timeout", "halftime", "onside"})
+        self.assertEqual(C.delegated_decisions(save_at("oc1")), {"defense", "fourth", "timeout", "halftime", "halftime_plan", "onside"})
+        self.assertEqual(C.delegated_decisions(save_at("oc2")), {"defense", "fourth", "timeout", "halftime", "halftime_plan", "onside"})
 
     def test_game_management_comes_with_the_star_coordinator_and_the_defense_with_the_head_coach(self):
         self.assertEqual(C.delegated_decisions(save_at("oc3")), {"defense"})

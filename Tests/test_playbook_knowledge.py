@@ -279,7 +279,7 @@ class SpecialTeamsTraining(unittest.TestCase):
         self.assertEqual(training.time_factor(save), 1.0)
         training.set_st_share(save, "intense")
         self.assertEqual(training.st_share(save), 20)
-        self.assertAlmostEqual(training.time_factor(save), 70 / 80)       # 20 % ST + 10 % football de situation (part par défaut), contre 10 + 10 par défaut
+        self.assertAlmostEqual(training.time_factor(save), (100 - 20 - 10 - training.DEFAULT_NH) / (100 - training.DEFAULT_ST - training.DEFAULT_SIT - training.DEFAULT_NH))       # 20 % ST + 10 % football de situation (part par défaut), contre 10 + 10 par défaut
         self.assertEqual(training.st_share(save, "B"), training.DEFAULT_ST)
         with self.assertRaises(ValueError):
             training.set_st_share(save, 35)

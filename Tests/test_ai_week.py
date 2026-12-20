@@ -203,7 +203,8 @@ class ClockManagement(unittest.TestCase):
     def test_clock_modes(self):
         from FootballEngine.ai import clock_mode
         self.assertEqual(clock_mode(4, 200, 3), "milk")                # devant dans les 5 dernières minutes : 5-minute offense
-        self.assertEqual(clock_mode(4, 200, -3), "hurry")
+        self.assertEqual(clock_mode(4, 170, -3), "hurry")              # menée de 3 points : 2:00 + 18 s par point (2:54)
+        self.assertIsNone(clock_mode(4, 200, -3))
         self.assertIsNone(clock_mode(4, 200, 0))
         self.assertIsNone(clock_mode(4, 400, 7))
         self.assertEqual(clock_mode(2, 100, 0), "hurry")               # 2-minute drill de la mi-temps, à égalité ou en tête de peu

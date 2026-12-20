@@ -64,7 +64,7 @@ class Practice(unittest.TestCase):
         self.assertEqual(t.time_factor(save), 1.0)
         t.set_sit_share(save, "intense")
         self.assertEqual(t.sit_share(save), 20)
-        self.assertAlmostEqual(t.time_factor(save), 70 / 80)
+        self.assertAlmostEqual(t.time_factor(save), (100 - t.DEFAULT_ST - 20 - t.DEFAULT_NH) / (100 - t.DEFAULT_ST - t.DEFAULT_SIT - t.DEFAULT_NH))
         self.assertEqual(t.sit_share(save, "B"), t.DEFAULT_SIT)
         with self.assertRaises(ValueError):
             t.set_sit_share(save, 15)

@@ -8,7 +8,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
-from FootballEngine import adapter, compare2d, geometry as G, playbook as PB, plays2d, resolve as R, roster, sim2d, view2d  # noqa: E402
+from unittest import mock  # noqa: E402
+from FootballEngine import audibles, adapter, compare2d, geometry as G, playbook as PB, plays2d, resolve as R, roster, sim2d, view2d  # noqa: E402
 from FootballEngine.game import simulate_game  # noqa: E402
 from Tests import synthetic_league  # noqa: E402
 
@@ -205,9 +206,10 @@ class GameIn2D(unittest.TestCase):
             def presnap(self, s, call, look, game):
                 seen.append(look)
                 return None
-        a = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=7, engine="2d", keep_traces=False)
-        b = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=7, engine="2d", keep_traces=False,
-                          controllers={"Patriots": Watcher()})
+        with mock.patch.object(audibles, "ENABLED", False):          # un contrôleur pré-snap reprend la main sur les audibles de l'attaque (voir Game._auto_audibles) : on les coupe pour isoler l'observation
+            a = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=7, engine="2d", keep_traces=False)
+            b = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=7, engine="2d", keep_traces=False,
+                              controllers={"Patriots": Watcher()})
         self.assertEqual(a.score, b.score)
         self.assertEqual([e.type for e in a.events], [e.type for e in b.events])
         self.assertTrue(seen)

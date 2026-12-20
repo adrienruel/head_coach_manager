@@ -300,7 +300,8 @@ class PhilosophyDrivesTheCalls(unittest.TestCase):
 
     def test_run_first_coaches_favor_the_power_game_pass_first_coaches_the_quick_game(self):
         power = lambda c: c.play.startswith("power")  # noqa: E731
-        quick = lambda c: c.play in ("stick", "smash", "slant", "hitch")  # noqa: E731
+        from Game.playbook_learning import FOCUS_PLAYS                    # le jeu rapide, tel que le moteur le définit (la liste a grandi avec les nouveaux schémas)
+        quick = lambda c: c.play in FOCUS_PLAYS["pass_short"]  # noqa: E731
         run_first, pass_first = calls("Erhardt-Perkins", run_pass=15), calls("Erhardt-Perkins", run_pass=85, tempo=80)
         self.assertGreater(share(run_first, power), share(pass_first, power) * 1.5)
         self.assertGreater(share(pass_first, quick), share(run_first, quick))

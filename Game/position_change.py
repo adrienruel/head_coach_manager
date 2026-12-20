@@ -39,7 +39,12 @@ def _converted(row, position, role, technical):
 
 def _grade(row):
     weights = _weights_by_position(pd.read_csv("Players/Players_weights.csv", sep=";"))
-    frame = pd.DataFrame([row]).apply(pd.to_numeric, errors="ignore")
+    frame = pd.DataFrame([row])
+    for col in frame.columns:                                                  # pandas 3 a retiré errors="ignore" : on convertit ce qui est numérique, le reste reste du texte
+        try:
+            frame[col] = pd.to_numeric(frame[col])
+        except (ValueError, TypeError):
+            pass
     return float(compute_grades(frame, weights).iloc[0])
 
 
