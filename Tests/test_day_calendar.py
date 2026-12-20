@@ -209,7 +209,7 @@ class Navigation(Env):
         self.assertEqual(len(v["days"]), 7)
         self.assertEqual(v["days"][0]["status"], "today")
         self.assertEqual(v["bye_weeks"], [6])
-        self.assertFalse(v["applies_effects"])
+        self.assertTrue(v["applies_effects"])
         self.assertTrue(all(d["am"] and d["pm"] for d in v["days"] if d["kind"] in (DP.KIND_OPEN, DC.KIND_BYE)))
 
 

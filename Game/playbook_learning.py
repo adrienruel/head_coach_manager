@@ -644,7 +644,7 @@ def _situation_of(sit):
 SIT_WEEK_RATE = 0.04                          # apprentissage hebdomadaire d'une situation (3e essai, zone rouge...) à la part d'entraînement par défaut
 
 
-def _train_situations(save, book):
+def _train_situations(save, book, skip_team=None):
     """
     Football de situation : chaque semaine, les joueurs de chaque équipe travaillent les quatre situations (clés `sit:*`), au rythme de la part
     d'entraînement donnée au football de situation (0 % : rien ; 20 % : le double) et du coordinateur de leur côté (teaching).
@@ -653,6 +653,8 @@ def _train_situations(save, book):
     for pid, team in book._team.items():
         if not team or pid not in book.players.index:
             continue
+        if skip_team and team == skip_team:
+            continue                                                  # votre équipe : situations travaillées au calendrier jour par jour
         if team not in share:
             share[team] = (training.sit_share(save, team) / training.DEFAULT_SIT, _teaching(team), _teaching_def(team), training.sit_focus(save, team))
         f, t_off, t_def, focus = share[team]
@@ -710,8 +712,14 @@ def _train_nohuddle(save, book):
             book.learn(pid, nohuddle.key(play), NH_WEEK_RATE * book.factor(pid) * teach * f)
 
 
-def week_update(save, week, game_ids=()):
-    """Après une semaine : entraînement (jeux du meeting / base offense) puis apprentissage par les snaps du match."""
+def week_update(save, week, game_ids=(), day_target=None):
+    """
+    Après une semaine : entraînement (jeux du meeting / base offense) puis apprentissage par les snaps du match.
+    Pour votre équipe, le calendrier jour par jour (Game/day_calendar) remplace l'entraînement hebdomadaire du playbook et des situations : les jours pas encore joués
+    jusqu'au match (ou jusqu'à `day_target`, fin exclue, pour le camp) sont rattrapés avec le plan du joueur ou la recommandation du staff. Hors calendrier (playoffs, sauvegarde
+    sans calendrier), le pas hebdomadaire reste en vigueur.
+    """
+    from Game import day_calendar
     players, dplayers = offense_players(), defense_players()
     if players.empty:
         return
@@ -719,14 +727,63 @@ def week_update(save, week, game_ids=()):
     _change_of_staff(book)
     base = load_base()
     calls, snaps = _called(save["year"], game_ids)
-    _train(save, players, book, base, calls)
+    until = day_target if day_target is not None else (day_calendar.week_target(save, week) if int(week) >= 1 else None)
+    start = day_calendar.week_start(save, week) if (until is not None and day_target is None) else None
+    daily = bool(save.get("team")) and until is not None and day_calendar.settle(save, until, start) > 0
+    if daily or day_calendar.driving(save):
+        pending = list((save.get("day_training") or {}).get("pending") or [])
+        apply_day_activities(save, book, pending)
+        st = save.setdefault("day_training", {})
+        st["acts_week"] = list(st.get("acts_week") or []) + pending
+        st["pending"] = []
+    skip = save.get("team") if (daily or day_calendar.driving(save)) else None
+    _train(save, players, book, base, calls, skip_team=skip)
     _train_defense(save, dplayers, book, calls)
     _learn_snaps(book, snaps)
     _train_special_teams(save, book)
-    _train_situations(save, book)
+    _train_situations(save, book, skip_team=skip)
     _train_motions(save, book)
     _train_nohuddle(save, book)
     book.save()
+
+
+def apply_day_activities(save, book, activities):
+    """Applique les gains d'apprentissage des demi-journées jouées (`activities`) aux joueurs de votre équipe : jeux travaillés (attaque) et situations (toutes les unités), avec
+    la facilité d'apprentissage du joueur, l'enseignement du coordinateur et la complexité du schéma, comme l'entraînement hebdomadaire."""
+    from Game import day_plan as DP
+    team = save.get("team")
+    if not team or not activities:
+        return 0
+    coord, coord_def, cx = _teaching(team), _teaching_def(team), scheme_complexity(team)
+    mine = [pid for pid, t in book._team.items() if t == team and pid in book.players.index]
+    n = 0
+    for act in activities:
+        eff = DP.effect(act)
+        if not (eff["learn"] or eff["sit"]):
+            continue
+        for pid in mine:
+            offense = pid in book._offense
+            f = book.factor(pid)
+            if offense and eff["learn"]:
+                mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+                for play, rate in eff["learn"].items():
+                    book.learn(pid, play, rate * f * coord / cx, mult)
+            for sit, rate in eff["sit"].items():
+                book.learn(pid, SIT.key(sit), rate * f * (coord if offense else coord_def))
+        n += 1
+    return n
+
+
+def flush_day_training(save, activities):
+    """Next / Skip to : applique tout de suite les jours joués (un chargement du playbook par appel), puis les garde pour l'entraînement personnel de la semaine."""
+    players, dplayers = offense_players(), defense_players()
+    st = save.setdefault("day_training", {})
+    if not players.empty:
+        book = Book(pd.concat([players, dplayers], ignore_index=True))
+        apply_day_activities(save, book, activities)
+        book.save()
+    st["acts_week"] = list(st.get("acts_week") or []) + list(activities)
+    st["pending"] = []
 
 
 def snap_update(save, game_ids=()):
@@ -791,8 +848,10 @@ def _learn_snaps(book, snaps):
             book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * g) ** n)
 
 
-def _train(save, players, book, base, calls):
+def _train(save, players, book, base, calls, skip_team=None):
     for team, g in players.groupby("team"):
+        if skip_team and team == skip_team:
+            continue                                                  # votre équipe : le calendrier jour par jour (apply_day_activities)
         if team == save.get("team") and modes.runs_offense(save):
             plays = user_week_plays(save)
         else:

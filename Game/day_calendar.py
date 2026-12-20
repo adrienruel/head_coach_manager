@@ -9,8 +9,12 @@ Le calendrier de votre équipe vient du vrai calendrier des matchs (Games/<anné
 Game/season_calendar.game_days), mardi de congé, bye, matchs de pré-saison, cutdown. Camp et saison régulière (semaines 1 à 18) ; les playoffs et l'intersaison
 gardent leur déroulé actuel.
 
-ÉTAPE 1 : ce module enregistre et fait avancer les plans, mais n'applique encore aucun effet au jeu (apprentissage, entraînement, usure) : l'entraînement reste
-hebdomadaire jusqu'à l'étape 2. Next ne franchit jamais un jour de match non joué : les matchs restent joués par le flux de la semaine.
+ÉTAPE 2 : pour VOTRE équipe, les demi-journées remplacent l'entraînement hebdomadaire. Chaque jour joué (Next, Skip to, ou rattrapé automatiquement par la semaine simulée avec la
+recommandation du staff) ajoute ses activités à `save["day_training"]["pending"]` ; elles sont appliquées au playbook (jeux, situations) par Game/playbook_learning.apply_day_activities
+et comptées pour l'entraînement personnel (séances « workout ») dans Game/training.week_development. Les équipes IA gardent le pas hebdomadaire. Pas de double comptage : tant que
+le calendrier pilote la semaine, `_train` et `_train_situations` sautent votre équipe. Hors calendrier (playoffs, sauvegarde sans calendrier), le pas hebdomadaire reste en vigueur.
+Reste hors du calendrier (étapes 3 et 4) : no huddle, équipes spéciales, préparation de l'équipe, vidéo et usure.
+Next ne franchit jamais un jour de match non joué : les matchs restent joués par le flux de la semaine.
 """
 import datetime as dt
 from typing import Dict, List, Optional
@@ -250,15 +254,20 @@ def _blocking_game(day, games) -> Optional[Dict]:
     return g if g and not g["played"] else None
 
 
-def _advance_one(save, games, byes) -> Dict:
-    """Passe le jour courant : l'enregistre dans le journal et avance d'un jour. Un jour de match non joué bloque (le match se joue dans le flux de la semaine)."""
+def _advance_one(save, games, byes, force: bool = False) -> Dict:
+    """Passe le jour courant : l'enregistre dans le journal, met ses activités en attente d'application et avance d'un jour. Un jour de match non joué bloque
+    (le match se joue dans le flux de la semaine) sauf `force` (rattrapage de la semaine simulée : le match vient d'être joué)."""
     day = current_day(save, games)
     if day >= bounds(save)[1]:
         raise ValueError("The day by day calendar ends with week 18.")
-    g = _blocking_game(day, games)
+    g = None if force else _blocking_game(day, games)
     if g:
         raise ValueError(f"{g['label']}: play the game before moving on.")
     plan = plan_for(save, day, games, byes)
+    st = save.setdefault("day_training", {})
+    st["driving"] = True                                           # le calendrier pilote l'entraînement de cette période : le pas hebdomadaire saute votre équipe
+    if plan["am"]:
+        st.setdefault("pending", []).extend([plan["am"], plan["pm"]])
     log = save.setdefault("day_log", [])
     log.append({"year": save["year"], "date": _iso(day), "kind": plan["kind"], "am": plan["am"], "pm": plan["pm"], "source": plan["source"]})
     del log[:-LOG_MAX]
@@ -272,6 +281,7 @@ def next_day(save, games=None, byes=None):
     games = build_games(save) if games is None else games
     byes = bye_weeks(save) if byes is None else byes
     played = _advance_one(save, games, byes)
+    flush(save)
     write_save(save)
     return {"played": played, "calendar": view(save, games, byes)}
 
@@ -309,6 +319,7 @@ def skip_to(save, target: str, games=None, byes=None):
             stopped = g["label"]
             break
         played.append(_advance_one(save, games, byes))
+    flush(save)
     write_save(save)
     return {"played": played, "days": len(played), "stopped_at_game": stopped, "calendar": view(save, games, byes)}
 
@@ -335,9 +346,85 @@ def view(save, games=None, byes=None, days: int = 14):
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
-            "can_plan": _can_plan(save), "applies_effects": False}
+            "can_plan": _can_plan(save), "applies_effects": True, "pending": len((save.get("day_training") or {}).get("pending") or [])}
 
 
 def _can_plan(save) -> bool:
     from Game import modes
     return bool(modes.controls_coach(save))
+
+
+# ----------------------------------------------------------------------------- application des jours joués (étape 2)
+def flush(save) -> int:
+    """Applique au playbook de votre équipe les activités des jours déjà joués (Next, Skip to) puis les garde pour l'entraînement personnel de la semaine. Retourne le nombre d'activités."""
+    st = save.get("day_training") or {}
+    acts = list(st.get("pending") or [])
+    if not acts:
+        return 0
+    from Game import playbook_learning as PL
+    PL.flush_day_training(save, acts)
+    return len(acts)
+
+
+def settle(save, until: dt.date, start: Optional[dt.date] = None) -> int:
+    """
+    Rattrape, avec le plan du joueur ou la recommandation du staff, tous les jours de `start` (le jour courant par défaut) jusqu'à `until` (exclu) : la semaine simulée
+    pour votre équipe, quand le joueur n'a pas passé les jours lui-même. Les activités sont mises en attente (voir `flush`). Retourne le nombre de jours joués (0 : le
+    calendrier ne pilote pas cette période et le pas hebdomadaire reste en vigueur).
+    """
+    try:
+        games, byes = build_games(save), bye_weeks(save)
+        if not regular_weeks(save):
+            return 0
+        if start is not None and (save.get("calendar_day") or {}).get("year") != save.get("year"):
+            _set_day(save, start)                                   # sauvegarde sans calendrier : on part du jour que le jeu indique
+    except (KeyError, ValueError, TypeError):
+        return 0
+    n = 0
+    while current_day(save, games) < min(until, bounds(save)[1]):
+        _advance_one(save, games, byes, force=True)
+        n += 1
+    return n
+
+
+def week_target(save, week: int) -> Optional[dt.date]:
+    """Fin (exclue) de la période d'entraînement de la semaine `week` : le lendemain du match de votre équipe (ou du dimanche d'un bye). None hors saison régulière."""
+    if not 1 <= int(week) <= (regular_weeks(save) or 0):
+        return None
+    for d, g in build_games(save).items():
+        if g["type"] == GAME_REGULAR and g["week"] == int(week):
+            return d + dt.timedelta(days=1)
+    return week_thursday(save, week) + dt.timedelta(days=4)
+
+
+def week_start(save, week: int) -> dt.date:
+    """Premier jour de la période de la semaine `week` : le lendemain du match précédent (ou le jour du match d'ouverture de la semaine 1 pour la première semaine)."""
+    games = build_games(save)
+    prev = [d for d, g in games.items() if g["type"] == GAME_REGULAR and g["week"] is not None and g["week"] < int(week)]
+    if prev:
+        return max(prev) + dt.timedelta(days=1)
+    return preseason_target(save, len(CAL.PRESEASON_OFFSETS))
+
+
+def camp_target(save, camp_week: int) -> dt.date:
+    """Fin (exclue) de la semaine de camp numéro `camp_week` (0 = la première) : sept jours, jamais au-delà du premier match de pré-saison."""
+    first_pre = CAL.week1(int(save["year"]), _shift(save)) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
+    return min(CAL.camp_open(int(save["year"])) + dt.timedelta(weeks=int(camp_week) + 1), first_pre)
+
+
+def preseason_target(save, game_number: int) -> dt.date:
+    """Fin (exclue) de la période d'un match de pré-saison : le lendemain du match."""
+    return CAL.week1(int(save["year"]), _shift(save)) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[int(game_number) - 1] + 1)
+
+
+def close_cycle(save):
+    """Fin d'un cycle d'entraînement (semaine de camp, de pré-saison ou de saison) : le calendrier ne pilote plus jusqu'au prochain rattrapage."""
+    st = save.get("day_training")
+    if st:
+        st["driving"] = False
+        st["acts_week"] = []
+        st["pending"] = []
+
+
+def driving(save) -> bool:
+    return bool((save.get("day_training") or {}).get("driving"))

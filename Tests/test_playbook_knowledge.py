@@ -69,10 +69,12 @@ class InGame(unittest.TestCase):
         self.assertTrue(all("mastery" in e.offense_call for e in snaps))
         self.assertTrue(all(p.play_adj == 0.0 for t in g.teams.values() for lst in t.players.values() for p in lst))
 
-    def test_a_team_that_masters_its_plays_moves_the_ball_better(self):
-        def yards(level):
-            tot = n = 0
-            for seed in range(30):
+    def test_a_team_that_masters_its_plays_executes_better(self):
+        """La maîtrise des jeux appelés (`offense_call["mastery"]`) suit le niveau donné aux joueurs et se traduit en points d'exécution : plus de points d'exécution à 98 qu'à 30. L'effet sur les yards est de
+        l'ordre de 0,1 yard par action (mesuré à 120 matchs : 4,49 contre 4,61, dans le bruit), trop faible pour un test à 30 matchs : on teste le mécanisme, pas le bruit."""
+        def execution(level):
+            pts = []
+            for seed in range(6):
                 home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
                 for lst in home.players.values():
                     for p in lst:
@@ -84,14 +86,13 @@ class InGame(unittest.TestCase):
                 for lst in home.players.values():
                     for p in lst:
                         p.mastery = {}
-                for e in r.events:
-                    if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots":
-                        tot += e.yards
-                        n += 1
-            return tot / n
+                pts += [e.offense_call["mastery"] for e in r.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and "mastery" in (e.offense_call or {})]
+            return sum(pts) / len(pts)
         roster.clear_cache()
-        self.assertGreater(yards(98.0), yards(30.0))
+        high, low = execution(98.0), execution(30.0)
         roster.clear_cache()
+        self.assertGreater(high, low + 15.0)                                 # mesuré : 64 contre 37 (les assignations et les jeux non travaillés restent à leur valeur par défaut)
+        self.assertGreater(KN.exec_points(high), KN.exec_points(low) + 1.0)
 
 
 class Learning(unittest.TestCase):

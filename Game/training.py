@@ -484,6 +484,10 @@ def week_development(save, week=None, rng=None):
     potentials.index = potentials.index.astype(str)
     rat = ratings.set_index("player_id")
     personal = {t: (1.0 - share(save, t) / 100.0) * time_factor(save, t) for t in set(team_of.values())}
+    from Game import day_calendar, day_plan
+    if day_calendar.driving(save) and save.get("team") in personal:        # votre équipe : l'entraînement personnel vient des séances de condition physique du calendrier
+        personal[save["team"]] = day_plan.PERSONAL_STD * min(1.5, day_plan.personal_share((save.get("day_training") or {}).get("acts_week") or []))
+        day_calendar.close_cycle(save)
     new, gains = develop(rat, potentials, team_of, personal, _teaching_table(), rng)
     if not gains:
         return {}

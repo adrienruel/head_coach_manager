@@ -233,8 +233,11 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
     work = "rest" if tired else "workout"
     sit = weak_situation if weak_situation in SITUATIONS else "third_down"
     if phase == "camp" and not (days_to_game is not None and days_to_game <= 1):
-        cycle = [{"am": work, "pm": "package:run_inside"}, {"am": "package:pass_short", "pm": f"situation:{sit}"},
-                 {"am": work, "pm": "package:pass_intermediate"}, {"am": "package:run_outside", "pm": "situation:red_zone"}]
+        sits = [sit] + [x for x in ("third_down", "red_zone", "short_yardage", "two_minute") if x != sit]          # les quatre situations tournent (la plus faible d'abord)
+        cycle = [{"am": work, "pm": "package:run_inside"}, {"am": "package:pass_short", "pm": f"situation:{sits[0]}"},
+                 {"am": work, "pm": "package:pass_intermediate"}, {"am": "package:run_outside", "pm": f"situation:{sits[1]}"},
+                 {"am": work, "pm": "package:pass_short"}, {"am": "package:run_inside", "pm": f"situation:{sits[2]}"},
+                 {"am": work, "pm": "package:pass_intermediate"}, {"am": "package:run_outside", "pm": f"situation:{sits[3]}"}]
         return dict(cycle[(weekday or 0) % len(cycle)])
     if days_to_game is not None and days_to_game <= 1:                       # veille de match
         return {"am": "package:pass_short", "pm": "video:opponent"}

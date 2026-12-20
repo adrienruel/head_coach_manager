@@ -28,6 +28,8 @@ class Points(unittest.TestCase):
     def setUp(self):
         self.team = roster.load_team("Patriots").fresh()
         self.players = self.team.at("QB", 1) + self.team.at("WR", 3) + self.team.at("OL", 5)
+        for p in self.players:                                              # indépendant de la maîtrise déjà apprise dans les fichiers du jeu (camp, saison)
+            p.mastery = {k: v for k, v in p.mastery.items() if not k.startswith("sit:")}
 
     def test_no_situation_no_points(self):
         self.assertEqual(SIT.points(self.team, "offense", None, self.players, 90), 0.0)
@@ -154,6 +156,10 @@ class InGame(unittest.TestCase):
             ok = n = 0
             for i in range(200):
                 a, b = roster.load_team("Patriots"), roster.load_team("Chiefs")
+                for t in (a, b):                                            # indépendant de la maîtrise déjà apprise dans les fichiers du jeu (camp, saison)
+                    for lst in t.players.values():
+                        for p in lst:
+                            p.mastery = {k: v for k, v in p.mastery.items() if not k.startswith("sit:")}
                 a.sit_ready = {"offense": ready, "defense": SIT.READY_REF}
                 b.sit_ready = {"offense": SIT.READY_REF, "defense": SIT.READY_REF}
                 r = Game(a, b, seed=900 + i).play()

@@ -349,7 +349,9 @@ def _camp_week(save):
         staff = None
     status = PS.camp_week(status, players.assign(team=players["team_name"]), staff)
     write_status(status)
-    playbook_learning.week_update(save, 0, [])
+    from Game import day_calendar
+    playbook_learning.week_update(save, 0, [], day_target=day_calendar.camp_target(save, int(_state(save).get("camp_week", 0))))      # votre équipe : les jours du camp (calendrier)
+    day_calendar.close_cycle(save)
     training.st_week(save)
     training.sit_week(save)
 
@@ -396,6 +398,11 @@ def advance(save, silent=False, progress=None):
     report = None
     if upcoming >= 1 and save.get("team") and play_games(save):
         report = play_round(save, upcoming, progress)
+    if upcoming >= 1 and save.get("team"):                          # les jours de la semaine du match de présaison se jouent avec le plan du joueur ou du staff
+        from Game import day_calendar
+        day_calendar.settle(save, day_calendar.preseason_target(save, upcoming))
+        day_calendar.flush(save)
+        day_calendar.close_cycle(save)
     st["step"] = upcoming + 1
     st["spent"] = 0
     after = {c["player_id"]: c for c in candidates(save)}
