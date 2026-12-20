@@ -129,6 +129,22 @@ def ensure_spread(progress=lambda m: None):
     return True
 
 
+def ensure_draftboards(progress=lambda m: None):
+    """
+    Les tableaux de draft des équipes doivent porter sur la classe de prospects actuelle. Un preset peut contenir des tableaux d'une autre classe (ils étaient
+    figés avant la création de la classe) : l'écran Prospects restait alors vide. Recalcule si les prospects du tableau ne sont pas ceux de la classe. True si recalculé.
+    """
+    if not os.path.exists("Draft/all_prospects_ratings.csv") or not os.path.exists("Teams/team_needs.csv"):
+        return False
+    ids = set(pd.read_csv("Draft/all_prospects_ratings.csv", usecols=["player_id"])["player_id"])
+    if os.path.exists("Draft/draftboards.csv") and set(pd.read_csv("Draft/draftboards.csv", usecols=["player_id"])["player_id"]) == ids:
+        return False
+    import Draft.draftboard as draftboard
+    progress("Draft boards for the current class...")
+    draftboard.main()
+    return True
+
+
 def ensure_gms():
     """Crée les GM des équipes IA (négociation, trading, philosophie) s'ils n'existent pas. True si modifié."""
     from Game import gm
@@ -186,6 +202,7 @@ def _upgrade_template(name, tmpl, progress=lambda m: None):
     """Met à jour les données d'un template restauré (échelle de notes) et le réenregistre pour ne le faire qu'une fois."""
     changed = ensure_prospects_out_of_league(tmpl.get("year"), "setup")
     changed = ensure_spread(progress) or changed
+    changed = ensure_draftboards(progress) or changed
     changed = ensure_coaches(tmpl.get("year")) or changed
     changed = ensure_gms() or changed
     changed = ensure_long_snappers() or changed
