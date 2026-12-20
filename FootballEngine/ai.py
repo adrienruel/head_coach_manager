@@ -40,6 +40,7 @@ class OffCall:
     play: str                 # id d'un RunPlay ou PassConcept
     tag: Optional[str] = None
     formation: Optional[str] = None      # under_center / shotgun / pistol / split_back / heavy / trips / bunch (None = l'IA choisit)
+    motion: Optional[str] = None         # identifiant d'une motion (FootballEngine/motions.py) : un joueur bouge avant le snap ; None = aucune
 
 
 @dataclass
@@ -66,6 +67,11 @@ def validate_off_call(call: OffCall):
         raise ValueError(f"Invalid offensive tag: {call.tag}")
     if call.formation and call.formation not in FORMATIONS:
         raise ValueError(f"Unknown formation: {call.formation}")
+    if call.motion:
+        from FootballEngine import motions
+        ok, why = motions.compatible(call.motion, call.formation, call.personnel, call.kind)
+        if not ok:
+            raise ValueError(why)
     if call.formation and not formation_allowed(call.formation, call.personnel, call.kind):
         raise ValueError(f"Formation {call.formation} is impossible with personnel {call.personnel} on a {call.kind}.")
 

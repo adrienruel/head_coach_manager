@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 from FootballEngine import ai as ai_mod
 from FootballEngine import gameplan as GP
 from FootballEngine import knowledge as KN
+from FootballEngine import motions as MO
 from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
 from FootballEngine import resolve as R
@@ -72,6 +73,7 @@ class Game:
         self.teams = {home.name: home, away.name: away}
         self.home, self.away = home, away
         self.rng = random.Random(seed)
+        self._seed = seed
         form_rng = random.Random(f"day-form-{seed}") if seed is not None else random.Random()     # à part : ne décale pas le tirage du match
         for t in (home, away):                                       # forme du jour : un joueur irrégulier (consistency basse) varie plus
             for lst in t.players.values():
@@ -372,6 +374,10 @@ class Game:
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
+        if call.motion:
+            pen = self._motion_penalty(call, off, off_t)
+            if pen:
+                return self._emit(pen, pen.situation)
         for viewer in self.tend.values():
             viewer.record_off(off_t.name, s.bucket(), call.kind)
             if call.kind == "pass" and call.play in PASS_CONCEPTS:
@@ -387,7 +393,9 @@ class Game:
                                      "front": dcall.front or "base"})
         if audible:
             ev.offense_call["audible"] = audible
-        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation)
+        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion)
+        if call.motion:
+            ev.offense_call["motion"] = call.motion
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
         ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
         rpo = None
@@ -554,7 +562,8 @@ class Game:
         if fn is None:
             return call, None
         from FootballEngine import plays2d
-        look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, BLITZES[dcall.blitz], dcall.press, self.yard, self.ball_y)
+        look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, BLITZES[dcall.blitz], dcall.press, self.yard, self.ball_y,
+                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning)
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
@@ -562,9 +571,35 @@ class Game:
         if not ai_mod.formation_allowed(form, call.personnel, new.kind):                   # trips / bunch / empty n'existent pas pour une course : on se replie sur un alignement de base
             form = next(f for f in ("shotgun", "under_center", "pistol") if ai_mod.formation_allowed(f, call.personnel, new.kind))
             form = canonical_formation(form, call.personnel)
-        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, form)
+        keep = call.motion if call.motion and MO.compatible(call.motion, form, call.personnel, new.kind)[0] else None            # la motion est déjà jouée : l'audible suit ce que la défense en a montré
+        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, form, keep)
         ai_mod.validate_off_call(new)
         return new, call.play
+
+    def _motion_key(self) -> str:
+        """Clé déterministe du jeu en cours (graine du match + numéro du jeu) : tirages de la motion (tromperie du DC, faux départ) sans toucher au hasard du match."""
+        return f"{self._seed}|{len(self.events) + 1}" if self._seed is not None else ""
+
+    def _motion_penalty(self, call, off, off_t) -> Optional[PlayEvent]:
+        """Faux départ / motion illégale : un joueur qui connaît mal la motion, un staff peu discipliné. Un shift (le joueur se fige) n'y est pas exposé. Moteur 2D seulement."""
+        m = MO.MOTIONS.get(call.motion)
+        if m is None or m.kind == "shift" or self.engine != "2d" or not P2D.supports(call.kind, call.play):
+            return None
+        pool = {"X": off.wrs, "Z": off.wrs, "SL": off.wrs, "SR": off.wrs, "SL2": off.wrs, "Y": off.tes, "Y2": off.tes, "H": off.tes, "RB": off.rbs, "FB": off.rbs}.get(m.movers[0], [])
+        if not pool:
+            return None
+        mastery = sum(KN.mastery_of(p, MO.mastery_key(m.id)) for p in pool) / len(pool)
+        if not MO.penalty_roll(self._motion_key(), MO.penalty_probability(mastery, off_t.hc.discipline)):
+            return None
+        ev = self._new_event("penalty", 0)
+        ev.result, ev.yards = "offense_penalty", -5
+        ev.flags = ["illegal_motion" if random.Random(f"{self._motion_key()}|kind").random() < 0.6 else "false_start"]
+        ev.offense_call = {"motion": m.id}
+        self.yard = max(1, self.yard - 5)
+        self.dist += 5
+        ev.seconds = self._runoff("penalty", False)
+        self._tick(ev.seconds)
+        return ev
 
     def _custom(self, team, method, state, *args, validate):
         ctrl = self.controllers.get(team)
@@ -698,7 +733,7 @@ class Game:
         if self.engine == "2d" and P2D.supports("run", play.id):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
-                             record=self.keep_traces, press=dcall.press)
+                             record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key())
         else:
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                                 ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
@@ -741,7 +776,8 @@ class Game:
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,
-                              workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)
+                              workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
+                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), **doubles)
         else:
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
@@ -842,6 +878,13 @@ class Game:
     def _spatial(self, ev, res):
         """Moteur 2D : trace de l'action et position du ballon en largeur pour l'action suivante."""
         ev.trace = getattr(res, "trace", None)
+        motion = getattr(res, "motion", None)
+        if motion:                                                       # ce que la motion a donné : qui bougeait, la défense a-t-elle suivi
+            if motion.get("applied"):
+                ev.offense_call["motion_player"] = str(motion["mover_id"]) if motion.get("mover_id") is not None else None
+                ev.offense_call["motion_info"] = {k: motion[k] for k in ("mover", "late", "clue", "man_prob", "disguised", "follow_ratio")}
+            else:
+                ev.offense_call["motion_info"] = {"applied": False, "reason": motion.get("reason")}
         end_y = getattr(res, "end_y", None)
         self.ball_y = GEO.snap_y(end_y) if end_y is not None else GEO.MID
 

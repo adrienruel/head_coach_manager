@@ -191,10 +191,13 @@ class Recorder:
     def export(self) -> Optional[dict]:
         if not self.on:
             return None
-        return {"dt": DT, "scale": SCALE_TRACE, "los": self.los, "ball_y": round(self.ball_y, 2),
+        out = {"dt": DT, "scale": SCALE_TRACE, "los": self.los, "ball_y": round(self.ball_y, 2),
                 "players": [{"id": b.p.id if b.p is not None else None, "name": b.p.name if b.p is not None else "", "team": b.team,
                              "label": b.label, "group": b.group} for b in self.bodies],
                 "frames": self.frames, "ball": self.ball, "marks": self.marks}
+        if getattr(self, "presnap", None):                      # motion : images avant le snap (0,3 s), sans effet sur la simulation
+            out["presnap"] = self.presnap
+        return out
 
 
 # ----------------------------------------------------------------------------- bac à sable

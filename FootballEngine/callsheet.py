@@ -32,9 +32,12 @@ def situation_key(down: int, distance: int, yard_line: int, available=None) -> L
 
 
 def validate_entry(entry: Dict) -> Dict:
-    call = OffCall(entry.get("personnel"), entry.get("kind"), entry.get("play"), entry.get("tag") or None, entry.get("formation") or None)
+    call = OffCall(entry.get("personnel"), entry.get("kind"), entry.get("play"), entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None)
     validate_off_call(call)
-    return {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag, "formation": call.formation}
+    out = {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag, "formation": call.formation}
+    if call.motion:
+        out["motion"] = call.motion
+    return out
 
 
 def validate_sheet(sheet: Optional[Dict]) -> Dict[str, List[Dict]]:
@@ -56,7 +59,7 @@ def pick(sheet: Optional[Dict], down: int, distance: int, yard_line: int, rng) -
         entries = (sheet or {}).get(key)
         if entries:
             e = rng.choice(entries)
-            return OffCall(e["personnel"], e["kind"], e["play"], e.get("tag") or None, e.get("formation") or None)
+            return OffCall(e["personnel"], e["kind"], e["play"], e.get("tag") or None, e.get("formation") or None, e.get("motion") or None)
     return None
 
 

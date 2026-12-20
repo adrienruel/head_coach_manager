@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
+from FootballEngine import presnap2d as PRE
 from FootballEngine import resolve as R
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
                                      defense_tag_points, formation_cover_points, offense_tag_points, run_bonus)
@@ -223,21 +224,29 @@ def _unlearned(p, play_id: str) -> Tuple[float, float]:
     return 1.0 - min(0.15, gap * T2.UNLEARNED_DEPTH), min(0.25, gap * T2.UNLEARNED_DELAY)
 
 
-def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID) -> dict:
+def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID,
+                 motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0) -> dict:
     """
     Alignement des deux équipes juste avant le snap (même géométrie que l'action jouée), au format d'une trace d'une seule frame : ce que
     l'attaque voit en arrivant sur la ligne (coquille à 1 ou 2 safeties, joueurs qui montent pour blitzer, press). Ne tire aucun nombre au
-    hasard : regarder l'alignement ne change jamais le résultat.
+    hasard : regarder l'alignement ne change jamais le résultat. Avec une motion, la trace compte plusieurs images (le mouvement) et `look["motion"]` décrit ce que
+    l'attaque en lit (suivi du défenseur, indice homme / zone) ; la même clé donne la même réponse que le jeu lui-même.
     """
     off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y)
-    def_slots, _ = G.defense_alignment(dfn, coverage_id, _rushers(dfn, blitz), off_slots, los, ball_y, press)
+    def_slots, jobs = G.defense_alignment(dfn, coverage_id, _rushers(dfn, blitz), off_slots, los, ball_y, press)
     sc = SCALE_TRACE
     slots = [(sl, "O") for sl in off_slots] + [(sl, "D") for sl in def_slots]
+    frames, info = [[v for sl, _ in slots for v in (int(round(sl.x * sc)), int(round(sl.y * sc)))]], None
+    if motion:
+        import random
+        w = World(random.Random(0), los, ball_y, off_slots, def_slots, jobs, False)
+        info = PRE.apply(w, motion, dc_quality, motion_key)
+        if info.get("applied"):
+            frames = w.rec.presnap
     return {"dt": DT, "scale": sc, "los": los, "ball_y": round(ball_y, 2),
             "players": [{"id": sl.player.id if sl.player is not None else None, "name": sl.player.name if sl.player is not None else "",
                          "team": t, "label": sl.label, "group": sl.group} for sl, t in slots],
-            "frames": [[v for sl, _ in slots for v in (int(round(sl.x * sc)), int(round(sl.y * sc)))]],
-            "ball": [[int(round(los * sc)), int(round(ball_y * sc)), 0]], "marks": []}
+            "frames": frames, "ball": [[int(round(los * sc)), int(round(ball_y * sc)), 0]] * len(frames), "marks": [], "motion": info}
 
 
 # ----------------------------------------------------------------------------- monde d'une action
@@ -590,7 +599,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
 # ----------------------------------------------------------------------------- COURSE
 def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng, plan_off: float = 0.0,
            plan_def: float = 0.0, formation: Optional[str] = None, blitz: Optional[Blitz] = None, los: float = 25.0,
-           ball_y: float = G.MID, record: bool = True, press: bool = False) -> R.RunResult:
+           ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "") -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
     ctx = (play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
@@ -612,6 +621,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     w.run_play = True
+    w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
     qb = w.body(off.qb)
     runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
     c = w.body(runner_p)
@@ -752,6 +762,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             flags.append("bad_read")
         meta["option"] = option
     res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta)
+    res.motion = w.motion
     res.trace = w.rec.export()
     res.end_y = c.y
     return res
@@ -922,7 +933,8 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
 def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_quality: float, dc_quality: float, rng,
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
-            to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None) -> R.PassResult:
+            to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
+            motion: Optional[str] = None, motion_key: str = "") -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -957,6 +969,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             protect = True
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
+    w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
     qb = w.body(qbp)
     w.holder = qb
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
@@ -1305,6 +1318,7 @@ def _finish(res, w: World, qb: Body, end_y: Optional[float] = None):
         for b in w.bodies:
             b.hold(0.5)
         w.frame()
+    res.motion = getattr(w, "motion", None)
     res.trace = w.rec.export()
     res.end_y = qb.y if end_y is None else end_y
     return res
@@ -1592,6 +1606,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     res.tackler = tackler.p if tackler is not None else None
     w.mark("end", how=how)
     w.frame()
+    res.motion = getattr(w, "motion", None)
     res.trace = w.rec.export()
     res.end_y = r.y
     return res

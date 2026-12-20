@@ -3,13 +3,13 @@ import pandas as pd
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 
-from Teams import engine_fit
+from Teams import engine_fit, scheme_need
 from Teams.scouting import (OWN_PLAYER_SD_FACTOR, _gain_noise, perceived_values, ponderate_need,
                             team_normals, team_weights)
 
 
 def evaluate_position(position, df, potential_df, scouts, needs, philo, player_philo, player_weights,
-                      attribute_cat, team, z_by_id, own_ids, fit=0.0):
+                      attribute_cat, team, z_by_id, own_ids, fit=0.0, scheme_shift=0.0):
     pos_df = df[df["position"] == position]
     if pos_df.empty:
         return pd.DataFrame()
@@ -23,8 +23,8 @@ def evaluate_position(position, df, potential_df, scouts, needs, philo, player_p
 
     results = []
     for k, (_, row) in enumerate(pos_df.iterrows()):
-        g = ponderate_need(grade[k], needs[position], philo["Need_or_value"])
-        pg = ponderate_need(potential_grade[k], needs[position], philo["Need_or_value"])
+        g = ponderate_need(grade[k], needs[position], philo["Need_or_value"]) + scheme_shift
+        pg = ponderate_need(potential_grade[k], needs[position], philo["Need_or_value"]) + scheme_shift
 
         if philo["Actual_or_potential"] == "News":
             final_grade = (2 * g + pg) / 3
@@ -42,7 +42,8 @@ def evaluate_position(position, df, potential_df, scouts, needs, philo, player_p
 
 
 def create_draftboard(team, base_data):
-    df, potential_df, scouts_df, needs_df, philo_df, player_philo_df, player_weights, attribute_cat, own_by_team, fits = base_data
+    df, potential_df, scouts_df, needs_df, philo_df, player_philo_df, player_weights, attribute_cat, own_by_team, fits, *extra = base_data
+    scheme_shift = (extra[0] if extra else {}).get(team, {})
 
     scouts = scouts_df.query("Team == @team").iloc[0]
     needs = needs_df.query("Team == @team").iloc[0]
@@ -52,8 +53,9 @@ def create_draftboard(team, base_data):
 
     z_by_id = team_normals(team, df["player_id"], len(attribute_cat))
     fit = fits.get(team, 0.0)                                           # l'œil du GM de l'équipe pour ce que le moteur récompense (0 pour l'équipe du joueur GM)
+    eye_scale = 0.5 + 0.5 * float(fit)                                   # the engine eye helps read what the scheme demands
     dfs = [evaluate_position(pos, df, potential_df, scouts, needs, philo, player_philo, player_weights,
-                             attribute_cat, team, z_by_id, own_ids, fit)
+                             attribute_cat, team, z_by_id, own_ids, fit, eye_scale * scheme_shift.get(pos, 0.0))
            for pos in df["position"].unique()]
     return pd.concat(dfs, ignore_index=True)
 
@@ -91,6 +93,7 @@ def main():
         pd.read_csv("Players/attribute_cat.csv", sep=";"),
         own_players_by_team(teams_info, pd.read_csv("Rosters/roster_table.csv")),
         engine_fit.team_fits(exempt=engine_fit.user_team()),
+        scheme_need.shifts(teams_info["Team"].tolist()),
     )
 
     teams = teams_info["Team"].tolist()

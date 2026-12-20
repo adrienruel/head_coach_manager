@@ -18,7 +18,9 @@ from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 PREFIX = "skill:"
 
 # poids de la partie « assignations » dans la maîtrise d'un jeu, par poste
-WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80}
+WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "WR": 0.50, "TE": 0.50, "RB": 0.50}      # WR / TE / RB : seulement le timing des motions (« motion:<id> »)
+MOTION_SKILL = PREFIX + "motion:timing"
+MOTION_POSITIONS = ("WR", "TE", "RB")
 
 RUN_BLOCKS = ("inside_zone", "outside_zone", "gap_power", "counter_pull", "gap_lead", "draw", "dive_sneak", "option_read", "rpo_zone", "reverse_crack")
 PASS_PROTECTIONS = ("dropback", "quick_game", "play_action", "moving_pocket", "screen")
@@ -30,7 +32,7 @@ SKILL_LABELS: Dict[str, str] = {
     "block:dive_sneak": "Dive / sneak blocking", "block:option_read": "Option blocking", "block:rpo_zone": "RPO blocking", "block:reverse_crack": "Reverse / crack blocking",
     "pro:dropback": "Dropback protection", "pro:quick_game": "Quick-game protection", "pro:play_action": "Play-action protection",
     "pro:moving_pocket": "Moving pocket protection", "pro:screen": "Screen blocking",
-    "dl:one_gap": "One-gap penetration", "dl:two_gap": "Two-gap (hold the point)", "dl:edge": "Edge rush / contain", "dl:stunt": "Stunts and twists",
+    "motion:timing": "Pre-snap motion timing", "dl:one_gap": "One-gap penetration", "dl:two_gap": "Two-gap (hold the point)", "dl:edge": "Edge rush / contain", "dl:stunt": "Stunts and twists",
 }
 
 _MOVING_POCKET = frozenset({"waggle", "pa_boot", "sprint_out", "pa_sprint", "pa_wheel", "pa_drive", "pa_leak"})
@@ -85,6 +87,8 @@ def skills_for(position: str, key: str) -> List[str]:
     """Clés d'assignation d'un joueur de ce poste pour un jeu (offense) ou un élément d'appel défensif (« front:x », « blitz:z »). [] si le poste n'en a pas."""
     if position not in WEIGHTS:
         return []
+    if position in MOTION_POSITIONS:
+        return [MOTION_SKILL] if key.startswith("motion:") else []
     if position == "OL":
         if key in RUN_PLAYS:
             return [f"{PREFIX}block:{run_block(key)}"]
@@ -108,6 +112,8 @@ def skills_of_keys(position: str, keys) -> set:
 
 def all_skills(position: str) -> List[str]:
     """Toutes les assignations qu'un poste peut apprendre."""
+    if position in MOTION_POSITIONS:
+        return [MOTION_SKILL]
     if position == "OL":
         return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS]
     if position == "DL":

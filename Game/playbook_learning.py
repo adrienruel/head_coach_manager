@@ -203,6 +203,8 @@ def _reset_for_coordinator(book, team, side, playbook):
             old = book.m.get((pid, k))
             book.m[(pid, k)] = KEEP_FAMILIAR * old if old is not None and k in playbook else 0.0
         kept = assignments.skills_of_keys(pos.get(pid), playbook)               # blocs, protections, tâches de ligne : on garde ce que le nouveau playbook utilise encore
+        if pos.get(pid) in assignments.MOTION_POSITIONS:
+            kept = kept | {assignments.MOTION_SKILL}                             # bouger au bon moment ne dépend pas du playbook du coordinateur
         for s in assignments.all_skills(pos.get(pid)):
             old = book.m.get((pid, s))
             book.m[(pid, s)] = KEEP_SKILL * old if old is not None and s in kept else 0.0
@@ -586,6 +588,11 @@ def user_week_plays(save):
     return plays or load_base().get(team, [])
 
 
+def knowledge_motion_key(motion_id):
+    from FootballEngine import motions
+    return motions.mastery_key(motion_id)
+
+
 def _called(year, game_ids):
     """Jeux appelés par chaque équipe dans les matchs de la semaine, et snaps de chaque joueur offensif par jeu. Les appels défensifs (clés front / couverture /
     blitz) et les snaps des défenseurs sont comptés dans les mêmes tables : calls[équipe défensive] et snaps[joueur défensif]."""
@@ -605,6 +612,9 @@ def _called(year, game_ids):
             calls[e["situation"]["offense"]][play] += 1
             for pid in (e.get("on_field") or {}).get("offense", []):
                 snaps[str(pid)][play] += 1
+            oc = e.get("offense_call") or {}
+            if oc.get("motion") and oc.get("motion_player"):                 # le joueur qui a bougé apprend la motion (et son timing)
+                snaps[str(oc["motion_player"])][knowledge_motion_key(oc["motion"])] += 1
             sit = _situation_of(e.get("situation") or {})
             if sit is not None:                                     # football de situation : chaque joueur sur le terrain apprend la situation jouée
                 for side in ("offense", "defense"):

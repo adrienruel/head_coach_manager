@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 MAX_FOCUS = 2                 # par côté du ballon
-FOCUS_POINTS = 3.5            # points de notes à qualité maximale, face à un adversaire moyen (voir matchup_fit)
+FOCUS_POINTS = 2.75           # points de notes à qualité maximale, face à un adversaire moyen (voir matchup_fit)
 
 OFFENSE_FOCUS: Dict[str, str] = {
     "run_inside": "Inside runs", "run_outside": "Outside runs", "pass_short": "Short passes", "pass_intermediate": "Intermediate passes",
@@ -122,7 +122,7 @@ def play_in_focus(focus: str, play_id: str) -> bool:
     return False
 
 
-FIT_SLOPE, FIT_MIN, FIT_MAX = 0.8, 0.15, 2.4      # un focus vaut FIT_MIN (adversaire fort là-dessus : effort perdu) à FIT_MAX fois sa valeur de base (adversaire faible là-dessus)
+FIT_SLOPE, FIT_MIN, FIT_MAX = 0.8, 0.3, 1.9      # un focus vaut FIT_MIN (adversaire fort là-dessus : effort perdu) à FIT_MAX fois sa valeur de base (adversaire faible là-dessus)
 
 
 def matchup_fit(team, opponent) -> Dict[str, float]:

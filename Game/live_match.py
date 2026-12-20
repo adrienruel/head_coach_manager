@@ -34,7 +34,7 @@ class LiveController:
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line})
         if ans is not None and ans.get("spike"):
             return OffCall("11", "spike", "spike", None, None)
-        return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None)
+        return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None)
 
     def defense_call(self, s, off_personnel, game):
         ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line})
@@ -230,7 +230,7 @@ class LiveMatch:
             c = payload.get("call") or {}
             call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
                     "formation": c.get("formation") or None}
-            validate_off_call(OffCall(call["personnel"], call["kind"], call["play"], call["tag"], call["formation"]))
+            validate_off_call(OffCall(call["personnel"], call["kind"], call["play"], call["tag"], call["formation"], call.get("motion") or None))
             return call
         if kind == "defense":
             c = payload.get("call") or {}
