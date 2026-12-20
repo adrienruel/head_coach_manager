@@ -38,6 +38,32 @@ def _problems(w, moved: Dict[object, tuple]):
     return G.alignment_problems(slots, w.los, w.ball_y)
 
 
+def applicable(off_slots, motion_id: str, los: float, ball_y: float):
+    """(ok, raison) : le joueur de la motion existe dans cet alignement (`G.offense_alignment`) et l'alignement reste légal une fois qu'il a bougé. Appelé avant le snap par le match."""
+    m = M.MOTIONS.get(motion_id)
+    if m is None:
+        return False, "unknown motion"
+
+    def find(labels):
+        for lab in labels:
+            for sl in off_slots:
+                if sl.label == lab and sl.group in ("WR", "TE", "RB"):
+                    return sl
+        return None
+    mover = find(m.movers)
+    partner = find(m.partner) if m.partner else None
+    if mover is None or (m.partner and (partner is None or partner is mover)):
+        return False, "no player available"
+    side = mover.side or (1 if mover.y >= ball_y else -1)
+    end = M.waypoints(m, mover.x, mover.y, los, ball_y, side, (partner.x, partner.y) if partner else None)[-1]
+    moved = {id(mover): end}
+    if partner:
+        moved[id(partner)] = (mover.x, mover.y)
+    final = [SimpleNamespace(x=moved.get(id(sl), (sl.x, sl.y))[0], y=moved.get(id(sl), (sl.x, sl.y))[1], group=sl.group) for sl in off_slots]
+    bad = G.alignment_problems(final, los, ball_y)
+    return (not bad), ("; ".join(bad) if bad else "")
+
+
 def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
     """Joue la motion sur `w` (monde déjà aligné, avant toute route) ; retourne la description de ce qui s'est passé (`applied` faux : rien n'a bougé)."""
     info = {"id": motion_id, "applied": False}

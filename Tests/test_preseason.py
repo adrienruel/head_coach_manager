@@ -34,16 +34,50 @@ class Preseason(unittest.TestCase):
         self.assertAlmostEqual(R.exposure(s), P.MINICAMP_EXPOSURE)        # le minicamp fait déjà monter la connaissance des rookies
         self.assertEqual(P.step(s), 0)                              # le minicamp est une sous-étape : le camp reste à faire
         self.assertEqual([x["state"] for x in P.view(s)["steps"]][:2], ["done", "current"])
+        weeks = P.camp_weeks(s)                                     # le camp dure plusieurs semaines (calendrier NFL : il ouvre à date fixe)
+        self.assertGreaterEqual(weeks, 2)
+        self.assertEqual([x["id"] for x in P.view(s)["steps"]][:1 + weeks], ["minicamp"] + [f"camp_{i + 1}" for i in range(weeks)])
+        for i in range(weeks - 1):
+            self.assertEqual(P.advance(s)["step"], f"Training camp — week {i + 1}")
+            self.assertEqual(P.step(s), 0)
+            self.assertAlmostEqual(R.exposure(s), P.MINICAMP_EXPOSURE)          # la connaissance des rookies monte à la fin du camp
         self.assertEqual(P.advance(s)["step"], "Training camp")
         self.assertAlmostEqual(R.exposure(s), P.MINICAMP_EXPOSURE + P.EXPOSURE_PER_STEP)          # puis le camp
         self.assertEqual(self.camps, [2026])                        # le camp de la ligue se joue à cette étape
         self.assertFalse(P.view(s)["camps_stage"])
         self.assertEqual(P.step(s), 1)
 
+    def test_the_coaches_meeting_runs_at_camp_and_in_preseason(self):
+        from Game import gameweek
+        s = _save()
+        s.update(team="Patriots", mode="coach")
+        m = gameweek.meeting(s)
+        self.assertTrue(m["available"])
+        self.assertEqual(m["week"], f"Training camp — week 1 of {P.camp_weeks(s)}")
+        self.assertIsNone(m["next_game"])
+        self.assertTrue(m["training"]["no_huddle"]["package"])                    # les mêmes réglages d'entraînement qu'en saison
+        P._state(s)["step"] = 1
+        m = gameweek.meeting(s)
+        self.assertEqual(m["week"], "Preseason game 1")
+        self.assertTrue(m["next_game"]["opponent"])
+        self.assertTrue(m["focus"] and m["scouting"])                             # focus de la semaine et préparation du match de pré-saison
+
+    def test_the_view_gives_the_camp_calendar(self):
+        s = _save()
+        P.advance(s)
+        v = P.view(s)
+        self.assertEqual(v["camp"]["weeks"], P.camp_weeks(s))
+        self.assertEqual([c["kind"] for c in v["camp"]["calendar"]], ["camp"] * P.camp_weeks(s) + ["preseason"] * 3)
+
+    def test_an_earlier_season_start_shortens_the_camp(self):
+        s = _save()
+        s["season_start_shift"] = -1
+        self.assertEqual(P.camp_weeks(s), P.camp_weeks(_save()) - 1)
+
     def test_each_step_reveals_more(self):
         s = _save()
         ks = []
-        for _ in range(len(P.STEPS) + 1):                           # + la sous-étape du minicamp
+        for _ in range(len(P.STEPS) + P.camp_weeks(s)):             # + la sous-étape du minicamp, moins une : la dernière semaine de camp est l'étape elle-même
             ks.append(R.exposure(s))
             P.advance(s)
         self.assertEqual(ks, sorted(ks))

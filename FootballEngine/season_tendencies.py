@@ -41,6 +41,12 @@ def from_events(events, into=None):
         s = e["situation"]
         off, dfn = out.setdefault(s["offense"], {"off": {}, "cov": {}, "blitz": {}}), out.setdefault(s["defense"], {"off": {}, "cov": {}, "blitz": {}})
         _habits(e, off, dfn)
+        mode = (e.get("offense_call") or {}).get("clock_mode")
+        if mode:                                                               # 2-minute offense (« hurry ») / 5-minute offense (« milk ») : scouting à part
+            sp = off.setdefault("special", {}).setdefault("two_minute" if mode == "hurry" else "five_minute", {})
+            play = (e.get("offense_call") or {}).get("play")
+            for k in (("pass" if e["type"] in ("pass", "sack") else "run"), f"play:{play}", f"pers:{(e.get('offense_call') or {}).get('personnel')}"):
+                sp[k] = sp.get(k, 0) + 1
         kind = "pass" if e["type"] in ("pass", "sack") or e.get("result") == "scramble" else "run"
         key = f"{bucket(s['down'], s['distance'])}|{kind}"
         off["off"][key] = off["off"].get(key, 0) + 1

@@ -68,7 +68,7 @@ async function openFullReplay(gameId){
 }
 
 /* ---------- Match en direct ---------- */
-let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_tag1:"",d_tag2:"",formation:"",press:false};
+let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_tag1:"",d_tag2:"",formation:"",motion:"",nh:null,press:false};
 async function startLive(){
   try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
 }
@@ -80,11 +80,13 @@ function halfToggle(side,k){const a=LS.h[side],i=a.indexOf(k);if(i>=0)a.splice(i
 function halfDouble(key,id){const a=LS.h[key],i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);renderLive()}
 function halfSuggested(){const s=LIVE.pending.suggested;LS.h={id:LIVE.pending.id,off:[...s.offense],def:[...s.defense],dr:[...s.double_rushers],dv:[...s.double_receivers]};renderLive()}
 function halfApply(){const h=LS.h;liveSend({action:"call",plan:{offense:h.off,defense:h.def,double_rushers:h.dr,double_receivers:h.dv}})}
+// No huddle : en 2-minute offense la case est cochée d'office, en 5-minute offense elle est grisée ; le choix du joueur reste actif d'un jeu à l'autre
+function nhOn(p){if(p.clock_mode==="milk")return false;return LS.nh===null?p.clock_mode==="hurry":LS.nh}
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
     if(!LS.play){toast("Choose a play",true);return}
-    liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation}});
+    liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",no_huddle:nhOn(p)}});
   }else if(p.kind==="defense"){
     liveSend({action:"call",call:{personnel:LS.d_personnel,coverage:LS.d_coverage,blitz:LS.d_blitz,tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press}});
   }
@@ -236,6 +238,8 @@ function decisionPanel(l){
     const sets=[];forms.forEach(f=>{let g=sets.find(x=>x.id===f.set);if(!g){g={id:f.set,label:f.set_label||f.label,items:[]};sets.push(g)}g.items.push(f)});
     const snapTxt={under_center:"Under center",shotgun:"Shotgun",pistol:"Pistol"};
     if(LS.formation&&!forms.some(f=>f.id===LS.formation))LS.formation="";
+    const motionOk=m=>m.kinds.includes(LS.kind)&&(!m.formations||!LS.formation||m.formations.includes(LS.formation));
+    if(LS.motion&&!(o.motions||[]).some(m=>m.id===LS.motion&&motionOk(m)))LS.motion="";
     const fcol=`<button class="fbtn ${!LS.formation?"on":""}" onclick="LS.formation='';renderLive()"><b>Auto</b><span>best for the play</span></button>`+sets.map(g=>g.items.length===1?`<button class="fbtn ${LS.formation===g.items[0].id?"on":""}" onclick="LS.formation='${g.items[0].id}';renderLive()"><b>${esc(g.label)}</b><span>${esc(snapTxt[g.items[0].snap]||"")}</span></button>`
       :`<div class="fgrp"><b>${esc(g.label)}</b>${g.items.map(f=>`<button class="fbtn ${LS.formation===f.id?"on":""}" onclick="LS.formation='${f.id}';renderLive()"><span>${esc(snapTxt[f.snap]||f.snap)}</span></button>`).join("")}</div>`).join("");
     const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted fs12">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:10px 4px">Pick a play (double-click to call it right away).</div>${lastPlayHtml(LIVE,false)}`;
@@ -248,6 +252,8 @@ function decisionPanel(l){
       <div class="row" style="margin-top:10px;gap:10px">
         <label class="muted">Personnel <select onchange="LS.personnel=this.value;renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         ${LS.kind==="pass"&&chosen?`<label class="muted" title="Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).">Anti-defense tag <select onchange="LS.tag=this.value"><option value="">none</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>`:""}
+        ${chosen&&(o.motions||[]).length?`<label class="muted" title="A player moves before the snap: it shows man or zone and helps the play when he knows the motion. A motion he does not know arrives late and can draw a flag.">Motion <select onchange="LS.motion=this.value"><option value="">none</option>${o.motions.filter(motionOk).map(m=>`<option value="${m.id}" ${m.id===LS.motion?"selected":""} title="${esc(m.text)}">${esc(m.label)}</option>`).join("")}</select></label>`:""}
+        <label class="muted" title="${p.clock_mode==="milk"?"5-minute offense: you are running the clock, no huddle is not allowed.":"Skip the huddle: faster snaps, your personnel stays on the field, the defense cannot change its call. Only plays from your no-huddle package are executed well."}"><input type="checkbox" ${nhOn(p)?"checked":""} ${p.clock_mode==="milk"?"disabled":""} onchange="LS.nh=this.checked;renderLive()"> No huddle${p.clock_mode==="hurry"?" (2-minute offense)":p.clock_mode==="milk"?" (5-minute offense)":""}${nhOn(p)&&chosen&&!(p.nh_package||[]).includes(chosen.id)?` <b style="color:var(--bad,#c0392b)">· not in your package</b>`:""}</label>
         <span class="row ml-auto"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${(l.quarter===2||l.quarter===4)&&l.clock<=120&&p.down<=3?`<button class="btn" onclick="liveSend({action:'call',spike:true})" title="Throw the ball away to stop the clock (uses a down)">Spike the ball</button>`:""}${auto}</span></div></div>`;
   }
   if(p.kind==="defense"){
@@ -364,9 +370,16 @@ async function vScouting(){
     <p><b>Tags</b> : 1st ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Defensive detail unavailable: games were played with the old engine (activate the new engine in the Season tab).</div>`;
   $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
-    `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit">${scoutSituational(d.situational,F)}</div>`+
+    `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit"><div class="card"><h2>2-minute / 5-minute offense</h2>${specialLines(d.special)||'<p class="muted">Not enough games yet.</p>'}<p class="muted fs12">Opposing defenses scout these snaps: a team that keeps calling the same plays gets read. Select your own team to see what the league knows about you.</p></div>${scoutSituational(d.situational,F)}</div>`+
     `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div>`;
   setSub("scout",SUBS.scout||"sum");
+}
+function specialLines(sp){
+  // 2-minute / 5-minute offense (names, not clock: a team trailing by 10 starts its 2-minute offense at 5:00; 5-minute offense = the team that leads)
+  if(!sp)return "";
+  const one=s=>!s||!s.plays?`<li><b>${esc(s?s.label:"")}</b>: <span class="muted">not seen yet</span></li>`:
+    `<li><b>${esc(s.label)}</b> (${s.plays} snaps): <b>${s.pass_pct}% passes</b> / ${s.run_pct}% runs · ${s.yds_per_play} yds/play${s.no_huddle_pct?` · no huddle ${s.no_huddle_pct}%`:""}${s.top_plays.length?` · most called: ${s.top_plays.slice(0,3).map(x=>`${esc(x.name)} ${x.share}%`).join(", ")}`:""}${s.predictable?` · <b style="color:var(--bad,#c0392b)">predictable</b>`:""}</li>`;
+  return `<ul>${one(sp.two_minute)}${one(sp.five_minute)}</ul>`;
 }
 function scoutPlayers(k){
   if(!k)return "";

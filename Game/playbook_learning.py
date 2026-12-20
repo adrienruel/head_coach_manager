@@ -615,6 +615,9 @@ def _called(year, game_ids):
             oc = e.get("offense_call") or {}
             if oc.get("motion") and oc.get("motion_player"):                 # le joueur qui a bougé apprend la motion (et son timing)
                 snaps[str(oc["motion_player"])][knowledge_motion_key(oc["motion"])] += 1
+            if oc.get("no_huddle"):                                         # un jeu joué sans huddle : les joueurs apprennent sa version no huddle
+                for pid in (e.get("on_field") or {}).get("offense", []):
+                    snaps[str(pid)][f"nh:{play}"] += 1
             sit = _situation_of(e.get("situation") or {})
             if sit is not None:                                     # football de situation : chaque joueur sur le terrain apprend la situation jouée
                 for side in ("offense", "defense"):
@@ -660,6 +663,53 @@ def _train_situations(save, book):
             book.learn(pid, SIT.key(s), SIT_WEEK_RATE * book.factor(pid) * teach * f * SIT.learning_weight(focus, s))
 
 
+MOTION_WEEK_RATE = 0.035                       # apprentissage hebdomadaire d'une motion du vocabulaire du schéma (receveurs, tight ends et backs)
+
+
+def _train_motions(save, book):
+    """
+    Motions : chaque semaine, les receveurs, tight ends et running backs de chaque équipe répètent les motions du vocabulaire de leur schéma offensif (clé « motion:<id> », plus
+    l'assignation partagée de timing). Rythme : apprentissage du joueur x enseignement du staff offensif ; un nouveau coordinateur change le vocabulaire (les motions d'avant
+    ne sont plus travaillées et s'oublient en intersaison).
+    """
+    from FootballEngine import motions, roster
+    teach, vocab = {}, {}
+    for pid, team in book._team.items():
+        if not team or pid not in book.players.index or book._pos.get(pid) not in assignments.MOTION_POSITIONS:
+            continue
+        if team not in vocab:
+            oc = (roster.coach_table().get(team) or {}).get("OC")
+            use = motions.SCHEME_USE.get(oc.scheme if oc else "")
+            vocab[team] = list(use["weights"]) if use else []
+            teach[team] = _teaching(team)
+        for mid in vocab[team]:
+            book.learn(pid, motions.mastery_key(mid), MOTION_WEEK_RATE * book.factor(pid) * teach[team])
+
+
+NH_WEEK_RATE = 0.04                            # apprentissage hebdomadaire d'un jeu du paquet no huddle à la part d'entraînement par défaut
+
+
+def _train_nohuddle(save, book):
+    """
+    No huddle : chaque semaine, les joueurs d'attaque répètent les jeux du paquet no huddle de leur OC (clé « nh:<jeu> »), au rythme de la part d'entraînement
+    donnée au no huddle (0 % : rien ; 20 % : le double) et de l'enseignement du staff offensif. Un nouveau paquet (autre OC) change les jeux travaillés.
+    """
+    from FootballEngine import nohuddle, roster
+    pack, rate = {}, {}
+    for pid, team in book._team.items():
+        if not team or pid not in book.players.index or pid not in book._offense:
+            continue
+        if team not in pack:
+            oc = (roster.coach_table().get(team) or {}).get("OC")
+            pack[team] = nohuddle.default_package(type("T", (), {"oc": oc, "nh_package": None})()) if oc else []
+            rate[team] = (training.nh_share(save, team) / training.DEFAULT_NH, _teaching(team))
+        f, teach = rate[team]
+        if f <= 0:
+            continue
+        for play in pack[team]:
+            book.learn(pid, nohuddle.key(play), NH_WEEK_RATE * book.factor(pid) * teach * f)
+
+
 def week_update(save, week, game_ids=()):
     """Après une semaine : entraînement (jeux du meeting / base offense) puis apprentissage par les snaps du match."""
     players, dplayers = offense_players(), defense_players()
@@ -674,6 +724,8 @@ def week_update(save, week, game_ids=()):
     _learn_snaps(book, snaps)
     _train_special_teams(save, book)
     _train_situations(save, book)
+    _train_motions(save, book)
+    _train_nohuddle(save, book)
     book.save()
 
 

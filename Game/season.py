@@ -368,8 +368,14 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
     st_snaps = None
     if len(week_stats) and "st_snaps" in week_stats.columns:
         st_snaps = week_stats["st_snaps"].fillna(0).groupby(week_stats["player_id"]).sum().to_dict()      # actions d'équipes spéciales du match
+    rest_days = None
+    try:                                                                # jeudi soir, lundi soir, bye : jours écoulés depuis le match précédent (récupération de l'usure)
+        from Game import season_calendar
+        rest_days = season_calendar.rest_days_for_week(int(save["year"]), int(week), _schedule(save["year"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        rest_days = None
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
-                                      game_injuries=match_injuries, touches=touches, st_snaps=st_snaps, rested=set(rested))
+                                      game_injuries=match_injuries, touches=touches, st_snaps=st_snaps, rested=set(rested), rest_days=rest_days)
     from Game import conduct as _conduct
     idle = (status["injured_weeks"].fillna(0) > 0) | status["player_id"].isin(_conduct.suspended_weeks())
     status["idle_weeks"] = (status["idle_weeks"].fillna(0.0) if "idle_weeks" in status.columns else 0.0) + idle.astype(float)   # rouille : lue par la progression

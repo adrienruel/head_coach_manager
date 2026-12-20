@@ -38,8 +38,9 @@ def build_report(team: str, games: Iterable[Dict]) -> Dict:
                             "points_for": sum(g["points_for"] for g in games), "points_against": sum(g["points_against"] for g in games)},
                  "results": [{"week": g["week"], "opponent": g["opponent"], "for": g["points_for"], "against": g["points_against"]} for g in games]}
     if not games:
-        rep.update(offense=None, defense=None, keys=[])
+        rep.update(offense=None, defense=None, keys=[], special=None)
         return rep
+    rep["special"] = special_report(team, games)
     rep["offense"] = _offense(team, off, games)
     if any(e["defense_call"].get("coverage") for e in dfn):
         rep["defense"] = _defense(team, dfn, games)
@@ -47,6 +48,34 @@ def build_report(team: str, games: Iterable[Dict]) -> Dict:
         rep["defense"], rep["detail"] = None, "basic"
     rep["keys"] = _keys(rep)
     return rep
+
+
+PLAY_LABEL = {**{k: v.name for k, v in PASS_CONCEPTS.items()}, **{k: v.name for k, v in RUN_PLAYBOOK.items()}, **RUN_LABEL}
+SPECIAL_MODES = {"two_minute": "hurry", "five_minute": "milk"}      # appellations : 2-minute offense (équipe qui cherche des points) / 5-minute offense (équipe qui mène)
+SPECIAL_LABEL = {"two_minute": "2-minute offense", "five_minute": "5-minute offense"}
+PREDICTABLE_FROM = 0.30                                              # part du jeu le plus appelé à partir de laquelle on parle d'attaque prévisible
+
+
+def special_report(team: str, games: Iterable[Dict]) -> Dict:
+    """
+    Ce que `team` fait en 2-minute offense et en 5-minute offense (jeux marqués `clock_mode` par le moteur) : passe / course, jeux les plus appelés,
+    personnel, sans huddle, et à quel point l'attaque est prévisible. C'est ce que l'adversaire voit et dont sa défense se sert.
+    """
+    events = [e for g in games for e in g["events"] if e["type"] in ("run", "pass", "sack") and e["situation"]["offense"] == team]
+    out = {}
+    for sit, mode in SPECIAL_MODES.items():
+        plays = [e for e in events if (e.get("offense_call") or {}).get("clock_mode") == mode]
+        n = len(plays)
+        passes = [e for e in plays if e["type"] in PASS_TYPES]
+        calls = Counter(e["offense_call"].get("play") for e in plays if e["offense_call"].get("play"))
+        top_share = calls.most_common(1)[0][1] / n if n and calls else 0.0
+        pers = Counter(e["offense_call"].get("personnel") for e in plays if e["offense_call"].get("personnel"))
+        out[sit] = {"label": SPECIAL_LABEL[sit], "plays": n, "pass_pct": _pct(len(passes), n), "run_pct": _pct(n - len(passes), n),
+                    "yds_per_play": round(sum(e["yards"] for e in plays) / n, 2) if n else 0.0,
+                    "top_plays": _top(calls, n, 4, PLAY_LABEL), "personnel": _top(pers, n, 2),
+                    "no_huddle_pct": _pct(sum(bool(e["offense_call"].get("no_huddle")) for e in plays), n),
+                    "predictability": round(top_share, 2), "predictable": bool(n >= 8 and top_share >= PREDICTABLE_FROM)}
+    return out
 
 
 def _offense(team, plays: List[Dict], games) -> Dict:
@@ -226,6 +255,11 @@ def key_players(rows: List[Dict]) -> Dict:
 def _keys(rep) -> List[str]:
     """Points clés en une phrase chacun, pour le plan de match."""
     keys: List[str] = []
+    for s in (rep.get("special") or {}).values():
+        if s["plays"] >= 8:
+            top = s["top_plays"][0] if s["top_plays"] else None
+            keys.append(f"{s['label']}: {rep['team']} passes {s['pass_pct']:.0f}% of the time"
+                        + (f" and calls {top['name']} on {top['share']:.0f}% of the snaps: predictable." if s["predictable"] and top else "."))
     o, d = rep["offense"], rep["defense"]
     team = rep["team"]
     if o["plays"] >= 30:

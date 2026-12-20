@@ -48,6 +48,9 @@ def next_playoff_game(save):
 
 def upcoming_game(save):
     """Prochain match à jouer : saison régulière, puis playoffs. None si votre équipe ne joue pas cette semaine / cette ronde."""
+    if save.get("phase") == "preseason":                       # camp et pré-saison : la semaine a la même réunion des coachs que la saison (un match à préparer à partir de la semaine 1)
+        from Game import preseason
+        return preseason.upcoming_game(save)
     if save.get("regular_done"):
         g = next_playoff_game(save)
         return None if g is None or g.get("none") else g
@@ -171,18 +174,37 @@ def double_options(opponent):
     return {"rushers": sorted(rush, key=lambda x: -x["value"])[:6], "receivers": sorted(rec, key=lambda x: -x["value"])[:6]}
 
 
+def training_panel(save):
+    """Réglages d'entraînement de la semaine (playbook / perso, équipes spéciales, football de situation, no huddle) : même panneau au camp, en pré-saison et en saison."""
+    from Game import training
+    rep = save.get("training_report") or {}
+    return {"share": training.share(save), "options": training.SHARES,
+            "report": rep if rep.get("year") == save.get("year") else None, "special_teams": {**training.st_view(save), "suggestions": _st_suggestions(save)},
+            "situational": training.sit_view(save), "no_huddle": training.nh_view(save)}
+
+
+def _week_label(save):
+    """Libellé de la semaine de camp ou de pré-saison en cours (« Training camp — week 2 of 3 », « Preseason game 1 »)."""
+    from Game import preseason
+    st = preseason._state(save)
+    if int(st["step"]) == 0:
+        return f"Training camp — week {int(st.get('camp_week', 0)) + 1} of {preseason.camp_weeks(save)}"
+    return f"Preseason game {min(int(st['step']), 3)}"
+
+
 def meeting(save):
     """Tout ce que le coaches meeting affiche : dernier match, adversaire, rapport de scouting, focus et leur efficacité."""
-    if save.get("phase") != "season":
-        return {"available": False, "reason": "The coaches meeting takes place during the season."}
+    if save.get("phase") not in ("season", "preseason"):
+        return {"available": False, "reason": "The coaches meeting takes place during the camp, the preseason and the season."}
+    pre = save.get("phase") == "preseason"
     game = upcoming_game(save)
-    review = _last_game_review(save)
-    playoffs = bool(save.get("regular_done"))
+    review = None if pre else _last_game_review(save)
+    playoffs = bool(save.get("regular_done")) and not pre
     nxt = next_playoff_game(save) if playoffs else None
-    out = {"available": True, "week": nxt["round"] if nxt else int(save.get("week", 0)) + 1, "playoffs": playoffs, "next_game": game, "review": review,
+    out = {"available": True, "preseason": pre, "week": _week_label(save) if pre else (nxt["round"] if nxt else int(save.get("week", 0)) + 1), "playoffs": playoffs, "next_game": game, "review": review,
            "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")}, "can_scout": modes.controls_gm(save), "regular_done": playoffs, "round": nxt["round"] if nxt else None}
-    if not game:
-        return {**out, "bye": not playoffs, "scouting": None, "focus": None}
+    if not game:                                                # semaine de bye, ou semaine de camp (pas d'adversaire) : seuls les entraînements se règlent
+        return {**out, "bye": not playoffs and not pre, "scouting": None, "focus": None, "training": training_panel(save) if (pre or modes.runs_week(save)) else None}
     report = scouting_api.scouting_report(save, game["opponent"])
     team = roster.load_team(save["team"])
     off, dfn = selected_focus(save, game)
@@ -196,7 +218,9 @@ def meeting(save):
         if not modes.can_plan(save, "defense"):
             dfn = list(auto.defense)
     staff = scouting_api.staff_profile(game["opponent"])
+    own = scouting_api.scouting_report(save, save["team"])
     out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")}, "staff": staff,
+                       "special": {"opponent": report.get("special"), "you": own.get("special")},     # 2-minute / 5-minute offense : ce qu'ils ont montré, et ce que les autres savent de vous
                        "last_season": scouting_api.last_season(save, game["opponent"]) if int(report.get("games") or 0) < 4 else None,
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
     out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
@@ -208,11 +232,7 @@ def meeting(save):
     sel_r, sel_v = selected_double(save, game)
     out["focus"]["double"] = {"max": gameplan.MAX_DOUBLE, "options": double_options(game["opponent"]), "rushers": sel_r, "receivers": sel_v}
     out["practice"] = _practice(save)
-    from Game import training
-    rep = save.get("training_report") or {}
-    out["training"] = {"share": training.share(save), "options": training.SHARES,
-                       "report": rep if rep.get("year") == save.get("year") else None, "special_teams": {**training.st_view(save), "suggestions": _st_suggestions(save)},
-                       "situational": training.sit_view(save)}
+    out["training"] = training_panel(save)
     return out
 
 

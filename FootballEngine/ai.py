@@ -24,6 +24,10 @@ class State:
     quarter: int
     clock: int                # secondes restantes dans le quart
     diff: int                 # score offense - défense
+    aggressiveness: float = 50.0   # du head coach de l'attaque : avance ou retarde le passage en 2-minute offense quand on est mené
+
+    def mode(self) -> Optional[str]:
+        return clock_mode(self.quarter, self.clock, self.diff, self.aggressiveness)
 
     def seconds_left_half(self) -> int:
         return self.clock + (900 if self.quarter in (1, 3) else 0)
@@ -41,6 +45,7 @@ class OffCall:
     tag: Optional[str] = None
     formation: Optional[str] = None      # under_center / shotgun / pistol / split_back / heavy / trips / bunch (None = l'IA choisit)
     motion: Optional[str] = None         # identifiant d'une motion (FootballEngine/motions.py) : un joueur bouge avant le snap ; None = aucune
+    no_huddle: Optional[bool] = None     # choix de l'attaque : True = sans huddle, False = au huddle, None = le moteur décide (IA). Jamais sans huddle en 5-minute offense
 
 
 @dataclass
@@ -130,6 +135,14 @@ def expected_coverage(tend: "Tendencies", opp_name: str, opp_dc: Coach, quality:
 COVERAGE_BEATER = {"cover_1": "cover_1_beater", "cover_2": "cover_2_beater", "cover_3": "cover_3_beater", "cover_4": "cover_4_beater"}
 
 
+SPECIAL_TOP_FREE = 0.20          # part du jeu le plus appelé en 2-minute / 5-minute offense au-delà de laquelle l'attaque devient prévisible
+SPECIAL_MIN_PLAYS = 6            # jeux vus avant que la défense s'y fie
+SPECIAL_PASS_WEIGHT = 0.9        # poids du scouting de la situation sur la probabilité de passe estimée (devant le scouting général)
+
+
+NH_OUT = 0.12                    # poids d'un jeu hors du paquet no huddle quand l'attaque joue sans huddle
+
+
 class Tendencies:
     """Ce que chaque équipe a montré pendant le match (les IA l'utilisent pour deviner)."""
 
@@ -139,6 +152,7 @@ class Tendencies:
         self.blitz = defaultdict(lambda: defaultdict(int))   # équipe en défense -> (down, blitz ou non) -> compte
         self.depth = defaultdict(lambda: defaultdict(int))   # équipe en attaque -> profondeur des passes (short / intermediate / deep) -> compte
         self.detail = defaultdict(lambda: defaultdict(int))  # idem, avec les courses (inside / outside) : ce que la défense peut parier avec ses tags
+        self.special = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # équipe en attaque -> 2-minute / 5-minute offense -> « kind », « play:<id> », « pers:<code> » -> compte
 
     def record_off(self, team, bucket, kind):
         self.off[team][(bucket, kind)] += 1
@@ -162,6 +176,36 @@ class Tendencies:
         for key, n in (blitz or {}).items():
             down, yes = key.split("|")
             self.blitz[team][(int(down), bool(int(yes)))] += int(round(min(n, cap) * scale))
+
+    def record_special(self, team, situation, kind, play, personnel):
+        """Un jeu appelé en 2-minute offense (`two_minute`) ou en 5-minute offense (`five_minute`) : ce que l'adversaire peut scouter de ces situations."""
+        c = self.special[team][situation]
+        c[kind] += 1
+        c[f"play:{play}"] += 1
+        c[f"pers:{personnel}"] += 1
+
+    def special_view(self, team, situation) -> Tuple[float, int, float]:
+        """(part de passes, nombre de jeux vus, prévisibilité 0..1) de `team` dans cette situation. Prévisibilité : part du jeu le plus appelé, normalisée."""
+        c = self.special[team][situation]
+        n = c["pass"] + c["run"]
+        if not n:
+            return 0.5, 0, 0.0
+        plays = [v for k, v in c.items() if k.startswith("play:")]
+        top = max(plays) / n if plays else 0.0
+        return c["pass"] / n, n, max(0.0, min(1.0, (top - SPECIAL_TOP_FREE) / (1.0 - SPECIAL_TOP_FREE)))
+
+    def special_top(self, team, situation):
+        c = self.special[team][situation]
+        plays = {k[5:]: v for k, v in c.items() if k.startswith("play:")}
+        return (max(plays, key=plays.get) if plays else None), sum(plays.values())
+
+    def seed_special(self, team, special, scale: float = 1.0, cap: int = 30):
+        """Scouting de la saison : {situation: {« pass », « run », « play:<id> », « pers:<code> » : n}}."""
+        for sit, counts in (special or {}).items():
+            tot = (counts.get("pass", 0) + counts.get("run", 0)) or 1
+            f = min(1.0, cap / tot) * scale
+            for k, v in counts.items():
+                self.special[team][sit][k] += int(round(v * f))
 
     def blitz_rate(self, team, down=None) -> Tuple[float, int]:
         counts = self.blitz[team]
@@ -205,16 +249,25 @@ PASS_BASE, RUN_PASS_SLOPE = 0.50, 0.0007
 HURRY_Q2, HURRY_Q4, MILK_Q4 = 120, 300, 300          # secondes restantes : 2-minute drill de la mi-temps, urgence du 4e quart (mené), « 5-minute offense » (devant)
 
 
-def clock_mode(quarter: int, clock: int, diff: int) -> Optional[str]:
+HURRY_BASE, HURRY_PER_POINT, HURRY_MAX = 120, 18, 600       # fenêtre de la 2-minute offense en 4e quart quand on est mené : 2:00 + 18 s par point de retard (10 points : 5:00)
+
+
+def hurry_window(deficit: int, aggressiveness: float = 50.0) -> int:
+    """Secondes restantes à partir desquelles une équipe menée de `deficit` points active sa 2-minute offense : plus le retard est grand, plus tôt ;
+    un head coach agressif s'y met plus tôt, un prudent plus tard (+-30 %)."""
+    w = (HURRY_BASE + HURRY_PER_POINT * max(0, deficit)) * (1.0 + 0.3 * (aggressiveness - 50.0) / 50.0)
+    return int(max(HURRY_BASE, min(HURRY_MAX, w)))
+
+
+def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0) -> Optional[str]:
     """Gestion de l'horloge de l'attaque (`diff` : son avance) : « hurry » = 2-minute drill (no-huddle, sorties de terrain, temps morts, spike),
     « milk » = 5-minute offense (course, rester dans le terrain, écouler chaque seconde de l'horloge de jeu), None = jeu normal."""
     if quarter == 2 and clock <= HURRY_Q2 and diff <= 3:
         return "hurry"
-    if quarter == 4 and clock <= HURRY_Q4:
-        if diff < 0:
-            return "hurry"
-        if diff > 0:
-            return "milk"
+    if quarter == 4 and diff < 0 and clock <= hurry_window(-diff, aggressiveness):          # 2-minute offense : une appellation, pas l'horloge ; menée de 10 points elle démarre à 5:00
+        return "hurry"
+    if quarter == 4 and clock <= MILK_Q4 and diff > 0:                                       # 5-minute offense : seulement l'équipe qui mène (à égalité, on ne cherche pas à user l'horloge)
+        return "milk"
     return None
 
 
@@ -235,7 +288,7 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
         p += min(0.20, 0.012 * (-s.diff) + (0.12 if s.clock < 300 else 0.0))
     if s.quarter == 4 and s.diff > 0 and s.clock < 420:
         p -= min(0.30, 0.02 * s.diff + 0.12)
-    if clock_mode(s.quarter, s.clock, s.diff) == "milk":                  # 5-minute offense : on court pour garder le ballon
+    if s.mode() == "milk":                  # 5-minute offense : on court pour garder le ballon
         p -= 0.10
     if s.quarter == 3 and s.diff:                                          # le scénario du match pèse dès le 3e quart : devant on court plus, derrière on lance plus
         p += clip(-0.006 * s.diff, -0.08, 0.08)
@@ -320,10 +373,16 @@ class OffenseAI:
         self.know = None                       # play_id -> maîtrise moyenne des titulaires de l'attaque (posé par le match) ; None = ignorée
         self.scheme = SCH.offense_scheme(oc.scheme)
         self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
+        self.nh_package = None                 # jeux du paquet no huddle quand le prochain snap se joue sans huddle (posé par le match) ; None = huddle
+        self.motion_rng = None                 # flux aléatoire à part pour les motions (posé par le match) : choisir une motion ne décale pas les autres tirages ; None = aucune motion
 
     def _known(self, play_id: str) -> float:
         """Poids du jeu d'après ce que les joueurs en savent."""
         return mastery_mult(self.oc.play_calling, self.know(play_id)) if self.know else 1.0
+
+    def _nh_mult(self, play_id: str) -> float:
+        """En no huddle, l'OC reste dans le paquet qu'il a travaillé : un jeu hors paquet est rarement appelé."""
+        return 1.0 if self.nh_package is None or play_id in self.nh_package else NH_OUT
 
     def _plan_mult(self, play_id: str) -> float:
         """Poids supplémentaire d'un jeu qui relève d'un focus du plan de match. L'adaptabilité vient du schéma (« plan_adapt » : l'Erhardt-Perkins
@@ -337,6 +396,28 @@ class OffenseAI:
                 m *= 1.0 + gain * self.plan.w(f)
         return m
 
+    def _motion(self, kind: str, personnel: str, formation: str, s: State, tend: Tendencies, opp_name: str, opp_dc: Coach) -> Optional[str]:
+        """Motion appelée avec le jeu (None = sans). Le schéma fixe le taux et le vocabulaire ; le coordinateur, d'autant mieux qu'il lit le jeu, prend la motion qui colle à la
+        couverture qu'il attend et à ce que ses joueurs savent faire."""
+        rng = self.motion_rng
+        from FootballEngine import motions as MO
+        if rng is None or s.yard_line >= MO.NO_MOTION_AFTER:
+            return None
+        use = MO.SCHEME_USE.get(self.oc.scheme or "")
+        if not use or rng.random() >= MO.choice_rate(self.oc.scheme, self.oc.trick_plays, self.oc.tempo):
+            return None
+        man_rate, n = tend.man_rate(opp_name)
+        man_expect = (man_rate * n + 0.30 + 0.45 * opp_dc.man_zone / 100 * 3) / (n + 3) if n else 0.30 + 0.45 * opp_dc.man_zone / 100
+        q = clip((self.oc.play_calling - 50.0) / 50.0, 0.0, 1.0)
+        weights = {}
+        for mid, w in use["weights"].items():
+            if not MO.compatible(mid, formation, personnel, kind)[0]:
+                continue
+            weights[mid] = w * max(0.1, 1.0 + q * MO.expected_gain(mid, kind, man_expect)) * self._known(MO.mastery_key(mid))
+        if not weights:
+            return None
+        return rng.choices(list(weights), list(weights.values()))[0]
+
     def _formation(self, kind: str, s: State, personnel: str) -> str:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
@@ -348,7 +429,7 @@ class OffenseAI:
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
-        if kind == "pass" and (s.distance >= 8 or clock_mode(s.quarter, s.clock, s.diff) == "hurry"):
+        if kind == "pass" and (s.distance >= 8 or s.mode() == "hurry"):
             base["shotgun"] += 0.25
             base["trips"] += 0.05
         for f, m in self.scheme.get("formations", {}).items():
@@ -386,7 +467,7 @@ class OffenseAI:
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
         if kind == "run" and s.distance <= 2:
             table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02})
-        mode = clock_mode(s.quarter, s.clock, s.diff)
+        mode = s.mode()
         if kind == "run" and mode == "milk":
             table.update({"11": .24, "12": .27, "21": .27, "22": .12, "13": .05, "10": 0.0, "20": 0.01})
         if kind == "pass" and (s.distance >= 8 or (mode == "hurry" and s.clock < 150)):
@@ -430,11 +511,12 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid) * self._known(pid)
+                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid) * self._known(pid) * self._nh_mult(pid)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
-            return OffCall(personnel, "run", play, None, canonical_formation(self._play_formation(play, personnel, "run", formation), personnel))
+            form = canonical_formation(self._play_formation(play, personnel, "run", formation), personnel)
+            return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
         weights = {"short": 0.52 - 0.25 * deep_bias, "intermediate": 0.32, "deep": 0.16 + 0.25 * deep_bias}
@@ -464,15 +546,17 @@ class OffenseAI:
         blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
         blitz_exp = (blitz_obs * nb + 0.2 + 0.3 * opp_dc.blitz / 100 * 3) / (nb + 3) if nb else 0.2 + 0.3 * opp_dc.blitz / 100
         concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
+        if self.nh_package is not None:                              # sans huddle : seulement le paquet (les passes génériques y sont toujours)
+            concepts = [c for c in concepts if c.id in self.nh_package] or concepts
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
-                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id))
+                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id) * self._nh_mult(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
             cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id) * self._nh_mult(c.id) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
@@ -486,7 +570,8 @@ class OffenseAI:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
             else:
                 tag = self._beater_tag(exp_cov, rng)
-        return OffCall(personnel, "pass", concept.id, tag, canonical_formation(formation, personnel))
+        form = canonical_formation(formation, personnel)
+        return OffCall(personnel, "pass", concept.id, tag, form, self._motion("pass", personnel, form, s, tend, opp_name, opp_dc))
 
 
 class DefenseAI:
@@ -504,6 +589,12 @@ class DefenseAI:
         p = odds / (1 + odds)
         obs, n = tend.pass_rate(opp_name, s.bucket())
         p = (p * 8 + obs * n) / (8 + n)
+        mode = s.mode()
+        if mode:                                                                   # 2-minute / 5-minute offense : ce que cette attaque y a déjà montré
+            sp, sn, _ = tend.special_view(opp_name, "two_minute" if mode == "hurry" else "five_minute")
+            if sn >= SPECIAL_MIN_PLAYS:
+                w = SPECIAL_PASS_WEIGHT * sn / (sn + 10.0) * (0.5 + 0.5 * clip((self.dc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
+                p = (1.0 - w) * p + w * sp
         sd = clip(0.20 - 0.0016 * (self.dc.gameplanning - 40), 0.04, 0.22)
         return clip(p + self.rng.gauss(0, sd), 0.03, 0.97)
 
@@ -565,6 +656,17 @@ class DefenseAI:
         # tags : plus un coordinateur est fort, plus il ose parier
         tags: Tuple[Optional[str], Optional[str]] = (None, None)
         habit, share, n_detail = self._habit(tend, opp_name)
+        mode = s.mode()
+        if mode:                                                                   # le jeu qu'elle appelle le plus dans cette situation devient son « habitude »
+            sit = "two_minute" if mode == "hurry" else "five_minute"
+            top, n_top = tend.special_top(opp_name, sit)
+            _, sn, pred = tend.special_view(opp_name, sit)
+            if top and sn >= SPECIAL_MIN_PLAYS and pred > 0:
+                spam_s = pred * sn / (sn + 6.0)
+                if spam_s > 0.0:
+                    d = PASS_CONCEPTS[top].depth if top in PASS_CONCEPTS else (RUN_PLAYS[top].gap if top in RUN_PLAYS else None)
+                    if d and spam_s > share * n_detail / (n_detail + 6.0):
+                        habit, share, n_detail = d, SPAM_FROM + (1.0 - SPAM_FROM) * spam_s, max(n_detail, sn)
         spam = clip((share - SPAM_FROM) / (1.0 - SPAM_FROM), 0.0, 1.0) * n_detail / (n_detail + 6.0) if habit else 0.0     # l'attaque répète le même type de jeu
         p_tag = clip(0.10 + 0.5 * (self.dc.gameplanning - 40) / 60, 0.0, 0.55)
         p_tag = max(p_tag, spam * (0.55 + 0.4 * clip((self.dc.gameplanning - 40) / 60, 0.0, 1.0)))     # elle finit par la lire : plus elle répète, plus la défense mise dessus

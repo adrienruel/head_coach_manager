@@ -74,8 +74,9 @@ def ensure(status, ratings, player_ids):
     return pd.concat([status, pd.DataFrame(rows)], ignore_index=True)
 
 
-def new_season(status):
-    """Nouvelle saison : la forme se regroupe vers la moyenne (moitié), les blessés guérissent, les refus sont effacés."""
+def new_season(status, wear_keep=None):
+    """Nouvelle saison : la forme se regroupe vers la moyenne (moitié), les blessés guérissent, les refus sont effacés. `wear_keep` : part de l'usure conservée
+    (Game/season_calendar.offseason_keep : une saison qui démarre plus tôt laisse moins de repos) ; None = la valeur de référence."""
     status = status.copy()
     status["production"] = 25.0 + 0.5 * status["production"]
     status["games"] = 0
@@ -84,7 +85,7 @@ def new_season(status):
     status["refuses_extension"] = False
     status["ask_prev"] = np.nan
     if "wear" in status.columns:
-        status["wear"] = status["wear"].fillna(0.0) * WEAR_OFFSEASON_KEEP
+        status["wear"] = status["wear"].fillna(0.0) * (WEAR_OFFSEASON_KEEP if wear_keep is None else wear_keep)
     from Game import body
     return body.offseason(status)
 
@@ -148,9 +149,11 @@ def touch_factor(position, touches):
     return max(lo, min(hi, 0.6 + 0.4 * float(touches) / normal))
 
 
-def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None, touches=None, st_snaps=None, rested=None):
+def week_update(status, players, contexts, rng, measured=None, staff=None, game_injuries=None, training_rate=None, touches=None, st_snaps=None, rested=None,
+                load_scale=1.0, rest_days=None):
     """
-    Met à jour forme et blessures après une semaine de matchs.
+    Met à jour forme et blessures après une semaine de matchs. `load_scale` : part de la charge d'un match complet (match de pré-saison : les titulaires jouent un ou deux quarts) ;
+    `rest_days` : {équipe: jours écoulés depuis son match précédent} (7 par défaut : une semaine courte, jeudi, laisse moins de temps à l'usure pour retomber).
     players  : DataFrame (player_id, position, grade, durability, team, starter) des joueurs sous contrat ;
     contexts : {équipe: (z attaque, z défense)} de la semaine ; équipes sans match (bye) absentes ;
     measured : {player_id: note de performance 0-100} tirée des vraies statistiques du match (voir Game/stats.py) : elle
@@ -201,9 +204,10 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
         dmg_row = {p: damage[p][i] for p in body.PARTS}
         frag = body.fragility_excess(body.ratings_of(pid, durability, dmg_row)) if any(v > 0 for v in dmg_row.values()) else 0.0
         load = (WEAR_LOAD.get(pos, 6.0) * (1.0 if starter else WEAR_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, int(age) - WEAR_AGE_START))
-                * touch_factor(pos, (touches or {}).get(pid, 0) if touches is not None else None)
+                * load_scale * touch_factor(pos, (touches or {}).get(pid, 0) if touches is not None else None)
                 + WEAR_ST_SNAP * float((st_snaps or {}).get(pid, 0)))
-        wear[i] = min(WEAR_MAX, wear[i] * WEAR_RECOVERY ** (1.0 / max(0.5, recovery)) + load)
+        days = float((rest_days or {}).get(team, 7.0))
+        wear[i] = min(WEAR_MAX, wear[i] * WEAR_RECOVERY ** (days / 7.0 / max(0.5, recovery)) + load)
         off_z, def_z = contexts[team]
         ctx = off_z if pos in OFFENSE else (def_z if pos in DEFENSE else 0.0)
         z = 0.0
@@ -251,6 +255,38 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
         status[c_] = damage[p_]
     status["injured_weeks"], status["injury_total"] = injured, injury_total
     return status.reset_index(), injuries
+
+
+CAMP_LOAD = 0.45                   # charge d'une semaine de training camp par rapport à un match de titulaire (séances, contacts : elle use moins qu'un match mais elle dure des semaines)
+CAMP_BENCH = 0.8                   # au camp, les remplaçants travaillent presque autant que les titulaires (ils jouent les matchs de pré-saison)
+
+
+def camp_week(status, players, staff=None, intensity=1.0):
+    """
+    Une semaine de training camp : l'usure retombe d'une semaine (comme entre deux matchs) puis la charge du camp s'ajoute, selon le poste, l'âge et le staff médical.
+    `intensity` : 1,0 = camp normal. Les blessés guérissent (leur usure fond) ; aucun blessé nouveau ici (les blessures de camp viennent de l'entraînement du match).
+    players : DataFrame (player_id, position, age, team, starter).
+    """
+    status = status.copy().set_index("player_id")
+    if "wear" not in status.columns:
+        status["wear"] = 0.0
+    wear = status["wear"].fillna(0.0).astype(float)
+    injured = status["injured_weeks"].fillna(0).astype(int) if "injured_weeks" in status.columns else None
+    profiles = staff or {}
+    ages = players["age"] if "age" in players.columns else None
+    for row in players.itertuples():
+        pid = row.player_id
+        if pid not in wear.index:
+            continue
+        recovery = float(profiles.get(row.team, {}).get("recovery", 1.0) or 1.0)
+        if injured is not None and injured.get(pid, 0) > 0:
+            wear[pid] *= WEAR_BYE_RECOVERY
+            continue
+        age = int(getattr(row, "age", 26) or 26) if ages is not None else 26
+        load = (WEAR_LOAD.get(row.position, 6.0) * CAMP_LOAD * (1.0 if row.starter else CAMP_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, age - WEAR_AGE_START)) * intensity)
+        wear[pid] = min(WEAR_MAX, wear[pid] * WEAR_RECOVERY ** (1.0 / max(0.5, recovery)) + load)
+    status["wear"] = wear
+    return status.reset_index()
 
 
 def extension_decision(ask, offer, refuses):

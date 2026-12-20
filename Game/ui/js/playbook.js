@@ -61,8 +61,60 @@ function pbTabs(key,groups){
 }
 function pbPickTab(b){(cache.pbTab=cache.pbTab||{})[b.dataset.k]=b.dataset.t;
   if(cache.pbRender)cache.pbRender(); else vPlaybook()}
-const PB_VIEWS=[["type","By type"],["formation","By formation"],["concept","By concept"],["defense","Against a beaten defense"]];
+const PB_VIEWS=[["type","By type"],["formation","By formation"],["concept","By concept"],["defense","Against a beaten defense"],["motion","Motions"],["audibles","Audibles"],["nohuddle","No huddle"]];
+function pbMotions(d){
+  const m=d.motions;if(!m||!m.items.length)return `<p class="muted">No motions in this playbook.</p>`;
+  const bar=v=>`<span class="muted" style="display:inline-block;width:80px;height:6px;background:rgba(128,128,128,.25);border-radius:3px;vertical-align:middle"><span style="display:block;height:6px;width:${Math.max(0,Math.min(100,v))}%;background:#4a90d9;border-radius:3px"></span></span> ${Math.round(v)}`;
+  const rows=m.items.map(x=>`<tr><td><b>${esc(x.label)}</b>${x.in_scheme?` <span class="muted" title="Part of the coordinator's vocabulary: the staff calls it and practices it every week.">★</span>`:""}<div class="muted" style="font-size:12px;max-width:420px">${esc(x.text)}</div></td>
+    <td>${esc(x.mover)}</td><td>${x.plays.map(esc).join(" · ")}</td><td>${bar(x.reveal*100)}</td><td>${bar(x.mastery)}</td></tr>`).join("");
+  return `<p class="muted" style="margin:0 0 8px;font-size:12px">${m.scheme?`${esc(m.scheme)} calls a motion on about ${Math.round(m.rate*100)}% of its plays. `:""}A motion shows man or zone before the snap (clarity below) and helps when the player knows it; the shared timing skill of your receivers, tight ends and backs is <b>${Math.round(m.timing)}</b>. A motion that is not known arrives late and can draw a flag (false start, illegal motion).</p>
+    <table><thead><tr><th>Motion</th><th>Player</th><th>On</th><th>Clarity of the read</th><th>Your mastery</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+const PB_TRIG={man:"Defense plays man",zone:"Defense plays zone",blitz:"Blitz seen",run:"Run look",pass:"Pass look"};
+async function pbSave(body,msg){try{Object.assign(cache.playbook,await api("/api/team_settings",body));toast(msg||"Saved");vPlaybookDraw()}catch(e){toast(e.message,true)}}
+function pbAudSheet(){const a=cache.playbook.audibles;return {offense:a.offense.map(r=>({trigger:r.trigger,kind:r.kind,play:r.play})),defense:a.defense.map(r=>({trigger:r.trigger,coverage:r.coverage}))}}
+function pbAudDel(side,i){const s=pbAudSheet();s[side].splice(i,1);pbSave({audible_sheet:s})}
+function pbAudAdd(side){
+  const a=cache.playbook.audibles,s=pbAudSheet(),g=id=>document.getElementById(id).value;
+  if(s[side].length>=a.max[side]){toast(`At most ${a.max[side]} audibles on this side`,true);return}
+  if(side==="offense"){const [kind,play]=g("aud_play").split(":");s.offense.push({trigger:g("aud_trig"),kind,play})}
+  else s.defense.push({trigger:g("aud_dtrig"),coverage:g("aud_cov")});
+  pbSave({audible_sheet:s})
+}
+function pbAudibles(d){
+  const a=d.audibles;if(!a)return `<p class="muted">Audibles unavailable.</p>`;
+  const who={coordinator:"Coordinator",hc:"Head coach",gm:"GM"};
+  const opts=a.callers.map(c=>`<option value="${c}" ${a.by===c?"selected":""}>${who[c]||c}</option>`).join("");
+  const off=a.offense.map((r,i)=>`<tr><td>${esc(a.triggers[r.trigger]||r.trigger)}</td><td>${esc(r.label)}</td><td>${Math.round(r.mastery)}</td><td><button class="btn" onclick="pbAudDel('offense',${i})">Remove</button></td></tr>`).join("")||`<tr><td colspan="4" class="muted">No offensive audible.</td></tr>`;
+  const dfn=a.defense.map((r,i)=>`<tr><td>${esc(a.triggers[r.trigger]||r.trigger)}</td><td>${esc(r.label)}</td><td><button class="btn" onclick="pbAudDel('defense',${i})">Remove</button></td></tr>`).join("")||`<tr><td colspan="3" class="muted">No defensive audible.</td></tr>`;
+  const plays=[...a.pass.map(p=>`<option value="pass:${p.id}">${esc(p.label)}</option>`),...a.run.map(p=>`<option value="run:${p.id}">${esc(p.label)}</option>`)].join("");
+  const trig=ks=>ks.map(k=>`<option value="${k}">${esc(a.triggers[k])}</option>`).join("");
+  return `<p class="muted" style="margin:0 0 8px;font-size:12px">The sheet is set before the game. At the line the QB reads the defense (his awareness), must remember the audible, then the players run the new play with their own mastery of it. ${a.qb?`Your QB: ${esc(a.qb.name)}, awareness ${a.qb.awareness}.`:""} Slots: ${a.slots.offense} offense / ${a.slots.defense} defense (limited by the caller's quality ${a.quality}). No defensive audibles in no huddle.</p>
+    <div class="row" style="gap:8px;margin-bottom:8px"><b>Called by</b><select onchange="pbSave({audible_by:this.value})">${opts}</select>
+      <span class="muted">${a.forced?"Sheet set by you":"Sheet built by the staff"}.</span>${a.forced||a.forced_by?`<button class="btn" onclick="pbSave({reset:['audible_sheet','audible_by']},'Back to the staff choice')">Back to the staff choice</button>`:""}</div>
+    <h3 style="margin:8px 0 4px;font-size:13px">Offense</h3><table><thead><tr><th>When</th><th>Switch to</th><th>Squad mastery</th><th></th></tr></thead><tbody>${off}</tbody></table>
+    <div class="row" style="gap:6px;margin:6px 0"><select id="aud_trig">${trig(["man","zone","blitz"])}</select><select id="aud_play">${plays}</select><button class="btn" onclick="pbAudAdd('offense')">Add</button></div>
+    <h3 style="margin:8px 0 4px;font-size:13px">Defense</h3><table><thead><tr><th>When</th><th>Switch to</th><th></th></tr></thead><tbody>${dfn}</tbody></table>
+    <div class="row" style="gap:6px;margin:6px 0"><select id="aud_dtrig">${trig(["run","pass"])}</select><select id="aud_cov">${a.coverages.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join("")}</select><button class="btn" onclick="pbAudAdd('defense')">Add</button></div>`;
+}
+function pbNhSet(ids){pbSave({nh_package:ids})}
+function pbNhRemove(id){pbNhSet(cache.playbook.no_huddle.package.filter(p=>p.id!==id).map(p=>p.id))}
+function pbNhAdd(){const v=document.getElementById("nh_add").value;if(!v)return;const nh=cache.playbook.no_huddle;
+  const ids=nh.package.map(p=>p.id);if(ids.includes(v))return;pbNhSet([...ids,v])}
+function pbNoHuddle(d){
+  const n=d.no_huddle;if(!n)return `<p class="muted">No huddle unavailable.</p>`;
+  const bar=v=>`<span style="display:inline-block;width:80px;height:6px;background:rgba(128,128,128,.25);border-radius:3px;vertical-align:middle"><span style="display:block;height:6px;width:${Math.max(0,Math.min(100,v))}%;background:#4a90d9;border-radius:3px"></span></span> ${Math.round(v)}`;
+  const rows=n.package.map(p=>`<tr><td><b>${esc(p.label)}</b> <span class="muted">${p.kind}${p.basic?" · basic":""}</span></td><td>${bar(p.nh)}</td><td>${bar(p.play)}</td><td>${p.basic?"":`<button class="btn" onclick="pbNhRemove('${p.id}')">Remove</button>`}</td></tr>`).join("");
+  const have=new Set(n.package.map(p=>p.id));
+  const cand=n.candidates.filter(c=>!have.has(c.id)).map(c=>`<option value="${c.id}">${esc(c.label)} (${c.kind})</option>`).join("");
+  return `<p class="muted" style="margin:0 0 8px;font-size:12px">In no huddle the offense calls only from a limited package (about ${n.size} plays beyond the basics, at most ${n.max}), practiced in the weekly no-huddle slot. Outside the package players run a play at a floor of ${n.floor} mastery. ${n.forced?"Package chosen by you.":"Package built by the offensive coordinator."}</p>
+    <table><thead><tr><th>Play</th><th>No-huddle mastery</th><th>Normal mastery</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="row" style="gap:6px;margin-top:6px"><select id="nh_add">${cand}</select><button class="btn" onclick="pbNhAdd()">Add</button>${n.forced?`<button class="btn" onclick="pbSave({reset:['nh_package']},'Back to the coordinator package')">Back to the coordinator package</button>`:""}</div>`;
+}
 function pbSections(d,view,keep){
+  if(view==="motion")return pbMotions(d);
+  if(view==="audibles")return pbAudibles(d);
+  if(view==="nohuddle")return pbNoHuddle(d);
   const byId=Object.fromEntries(d.plays.map(p=>[p.id,p]));
   const shown=ids=>ids.map(i=>byId[i]).filter(p=>p&&keep(p));
   if(view==="formation"){

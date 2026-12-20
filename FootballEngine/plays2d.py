@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
+from FootballEngine import motions as MOT
 from FootballEngine import presnap2d as PRE
 from FootballEngine import resolve as R
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
@@ -622,6 +623,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     w.run_play = True
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
+    if w.motion and w.motion.get("applied"):
+        ctx += MOT.points(w.motion["id"], cov.family, "run", w.motion["late"], True)
     qb = w.body(off.qb)
     runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
     c = w.body(runner_p)
@@ -975,6 +978,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
               + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0))
     ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
+    if w.motion and w.motion.get("applied"):                          # la motion : points d'attaque selon le timing, lecture de la couverture par le QB
+        mp = MOT.points(w.motion["id"], cov.family, "pass", w.motion["late"], True)
+        ctx = {k: v + mp for k, v in ctx.items()}
+        read_bonus += MOT.read_effect(w.motion["man_prob"], cov.family, aware)
     if T2.QB_CTX:                                                    # anticipation : un bon QB place le ballon avant que la fenêtre ne s'ouvre (et l'inverse)
         lead = T2.QB_CTX * (0.6 * (q["accuracy"] - R.QB_REF["accuracy"]) + 0.4 * (aware - R.QB_REF["awareness"]))
         ctx = {k: v + lead for k, v in ctx.items()}

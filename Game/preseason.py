@@ -13,7 +13,7 @@ que par vos observations : s'il n'est pas observé, il garde son palier. Lancer 
 """
 import pandas as pd
 
-from Game import modes, prospect_scouting, prospect_view as pv, rookie_reveal as RR
+from Game import modes, prospect_scouting, prospect_view as pv, rookie_reveal as RR, season_calendar as CAL
 from Game.core import write_save
 
 STEPS = [("camp", "Training camp"), ("g1", "Preseason Game 1"), ("g2", "Preseason Game 2"), ("g3", "Preseason Game 3")]
@@ -27,6 +27,7 @@ OBSERVE_GAIN = 1.0               # connaissance ajoutée par une observation
 OBSERVE_COST = prospect_scouting.PLAYER_COST
 POSITION_WEIGHT = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}     # même échelle que l'objectif du propriétaire (Game/season.py)
 MAX_OBSERVATIONS = 3             # par joueur et par pré-saison
+PRESEASON_LOAD = {1: 0.30, 2: 0.55, 3: 0.30}      # part de la charge d'un match complet pour l'usure des titulaires (un quart, deux quarts, un quart ; les remplaçants jouent le reste)
 
 import os
 
@@ -40,6 +41,7 @@ def _state(save):
         save["preseason"] = st
     st.setdefault("games", [])
     st.setdefault("played", {})
+    st.setdefault("camp_week", 0)                               # semaines de training camp déjà jouées (0 à camp_weeks)
     return st
 
 
@@ -48,6 +50,56 @@ def base_exposure(save):
     n = int(_state(save)["step"])
     mini = MINICAMP_EXPOSURE if (n >= 1 or save.get("rookie_minicamp") == save.get("year")) else 0.0
     return mini + min(n, 1) * EXPOSURE_PER_STEP + max(0, n - 1) * GAME_EXPOSURE
+
+
+def camp_weeks(save):
+    """Semaines de training camp de cette saison : l'ouverture du camp est fixe, la semaine 1 de la saison se décale (save['season_start_shift'], en semaines)."""
+    return CAL.camp_weeks(int(save.get("year")), int(save.get("season_start_shift", 0) or 0))
+
+
+def set_start_shift(save, shift):
+    """Date de la semaine 1 : décalage en semaines entières par rapport au jeudi après Labor Day (la référence NFL). Une saison plus tôt raccourcit le camp et le repos de l'intersaison."""
+    try:
+        shift = int(shift)
+    except (TypeError, ValueError):
+        raise ValueError("Season start unknown.")
+    if abs(shift) > CAL.MAX_SHIFT:
+        raise ValueError(f"The season can start at most {CAL.MAX_SHIFT} weeks earlier or later than the NFL date.")
+    if save.get("phase") != "preseason" or int(_state(save)["step"]) >= 1 or int(_state(save).get("camp_week", 0)) > 0:
+        raise ValueError("The start of the season is set before the first week of camp.")
+    save["season_start_shift"] = shift
+    write_save(save)
+    return {"season_start_shift": shift, "camp_weeks": camp_weeks(save), "calendar": calendar(save), "wear_effect": wear_effect(save)}
+
+
+def wear_effect(save):
+    """Effet du décalage sur l'usure de départ : points d'usure en plus (plus tôt) ou en moins (plus tard) pour un joueur qui finit la saison à 40 d'usure."""
+    from Game import player_status as PS
+    shift = int(save.get("season_start_shift", 0) or 0)
+    keep = CAL.offseason_keep(PS.WEAR_OFFSEASON_KEEP, int(save["year"]), shift)
+    return round(40.0 * (keep - PS.WEAR_OFFSEASON_KEEP), 2)
+
+
+def _apply_start_wear(save):
+    """Au lancement de la saison : l'usure d'intersaison (calculée sur la durée NFL de référence) est corrigée selon la date choisie pour la semaine 1."""
+    from Game import player_status as PS
+    from Game.core import load_status, write_status
+    st = _state(save)
+    shift = int(save.get("season_start_shift", 0) or 0)
+    if st.get("wear_shift_applied") or not shift:
+        return
+    ref = PS.WEAR_OFFSEASON_KEEP
+    ratio = CAL.offseason_keep(ref, int(save["year"]), shift) / ref
+    status = load_status()
+    if "wear" in status.columns:
+        status["wear"] = (status["wear"].fillna(0.0) * ratio).clip(0, PS.WEAR_MAX)
+        write_status(status)
+    st["wear_shift_applied"] = True
+
+
+def calendar(save):
+    """Semaines datées du camp à la semaine 1 (Game/season_calendar.plan) : le camp est découpé en autant de semaines."""
+    return CAL.plan(int(save.get("year")), int(save.get("season_start_shift", 0) or 0))
 
 
 def step(save):
@@ -97,7 +149,14 @@ def view(save):
     mini = save.get("rookie_minicamp") == save.get("year")
     camp_steps = [{"id": "minicamp", "label": "Rookie minicamp", "state": "done" if mini else "current"},
                   {"id": "camp", "label": "Training camp", "state": "done" if done >= 1 else "current" if mini else "todo"}]
-    return {"available": True, "camps_stage": done < 1, "steps": camp_steps + [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS) if i >= 1],
+    cw, n_camp = int(st.get("camp_week", 0)), camp_weeks(save)
+    if mini:                                                    # le camp se joue semaine par semaine
+        camp_steps = camp_steps[:1] + [{"id": f"camp_{i + 1}", "label": f"Training camp — week {i + 1}", "state": "done" if (done >= 1 or i < cw) else "current" if i == cw else "todo"}
+                                       for i in range(n_camp)]
+    return {"available": True, "camps_stage": done < 1, "camp": {"week": cw, "weeks": n_camp, "calendar": calendar(save), "shift": int(save.get("season_start_shift", 0) or 0),
+                                                              "week1": CAL.week1(int(save["year"]), int(save.get("season_start_shift", 0) or 0)).isoformat(), "max_shift": CAL.MAX_SHIFT,
+                                                              "wear_effect": wear_effect(save), "can_change": done < 1 and cw == 0},
+            "steps": camp_steps + [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS) if i >= 1],
             "step": done, "finished": done >= len(STEPS), "budget": budget(save), "spent": int(st["spent"]), "cost": OBSERVE_COST, "max_observations": MAX_OBSERVATIONS,
             "can_scout": modes.controls_gm(save), "players": candidates(save), "log": st["log"][-30:],
             "games": [g for g in st["games"] if save.get("team") in (g["home"], g["away"])], "league_games": st["games"][-16:] if st["games"] else [],
@@ -243,7 +302,8 @@ def _after_games(save, n, rows, game_ids):
         staff = None
     hurt = S._match_injuries(year, game_ids)
     rng = np.random.default_rng(zlib.crc32(f"preseason-{year}-{n}".encode()))
-    status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=None, staff=staff, game_injuries=hurt)
+    status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=None, staff=staff, game_injuries=hurt,
+                                      load_scale=PRESEASON_LOAD.get(n, 0.4))
     injury_loss.apply(injuries, rng)
     write_status(status)
     names = players.drop_duplicates("player_id").set_index("player_id")
@@ -269,6 +329,29 @@ def _after_games(save, n, rows, game_ids):
     st["injuries"] = st.get("injuries", {})
     st["injuries"][str(n)] = mine
     return {"injuries": mine, "games": len(game_ids)}
+
+
+def _camp_week(save):
+    """Une semaine de training camp de toute la ligue : apprentissage hebdomadaire des joueurs (jeux, situations, motions, no huddle), préparation des équipes spéciales et du football de
+    situation, et usure du camp (Game/player_status.camp_week). L'entraînement personnel (progression des attributs) ne tourne pas au camp : il reste réservé aux semaines de saison."""
+    from Game import playbook_learning, training, player_status as PS, season as S
+    from Game.core import load_status, write_status
+    year = save["year"]
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    players = S._roster_players(save)
+    status = PS.ensure(load_status(), ratings, list(players["player_id"]))
+    staff = None
+    try:
+        from Game import coach_hiring, coaching
+        merged, team_staffs = coach_hiring.load_all(int(year))
+        staff = coaching.staff_profiles(team_staffs, merged)
+    except Exception:  # noqa: BLE001 - sans staff, récupération par défaut
+        staff = None
+    status = PS.camp_week(status, players.assign(team=players["team_name"]), staff)
+    write_status(status)
+    playbook_learning.week_update(save, 0, [])
+    training.st_week(save)
+    training.sit_week(save)
 
 
 def my_game(save, n):
@@ -298,7 +381,18 @@ def advance(save, silent=False, progress=None):
         return {"step": "Rookie minicamp", "changes": []}
     if upcoming == 0:                                               # training camp de toute la ligue (le vôtre : base conseillée si vous ne l'avez pas fait vous-même, fiche « Training camp »)
         from Game import playbook_learning
-        playbook_learning.ai_camps(save)
+        if int(st.get("camp_week", 0)) == 0:
+            _apply_start_wear(save)                                 # la date choisie pour la semaine 1 règle l'usure avec laquelle le camp commence
+            playbook_learning.ai_camps(save)
+        _camp_week(save)                                            # une vraie semaine : entraînement, apprentissage, usure
+        st["camp_week"] = int(st.get("camp_week", 0)) + 1
+        if st["camp_week"] < camp_weeks(save):                      # encore des semaines de camp : l'étape suivante est la semaine suivante
+            label = f"Training camp — week {st['camp_week']}"
+            st["spent"] = 0
+            if not silent:
+                st["log"].append({"step": label, "changes": [], "game": None, "injuries": []})
+            write_save(save)
+            return {"step": label, "changes": []}
     report = None
     if upcoming >= 1 and save.get("team") and play_games(save):
         report = play_round(save, upcoming, progress)

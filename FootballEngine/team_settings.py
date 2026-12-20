@@ -1,0 +1,108 @@
+"""
+Réglages d'équipe que le joueur fixe hors match : qui appelle les audibles (« coordinator » | « hc » | « gm »), la feuille d'audibles, le paquet no huddle.
+Stockés dans Teams/team_settings.json (par équipe) : ils survivent aux sauvegardes et s'exportent avec le fichier ; une équipe sans réglage garde ceux de son staff.
+`apply(sheet)` pose ces réglages sur une équipe chargée (attributs lus par audibles.caller_of / build_sheet et nohuddle.default_package).
+"""
+import json
+import os
+from typing import Dict, List, Optional
+
+PATH = "Teams/team_settings.json"
+FIELDS = ("audible_by", "audible_sheet", "nh_package")
+_cache = {"mtime": None, "data": {}}
+
+
+def load() -> Dict[str, dict]:
+    if not os.path.exists(PATH):
+        return {}
+    m = os.path.getmtime(PATH)
+    if _cache["mtime"] != m:
+        with open(PATH, encoding="utf-8") as f:
+            _cache.update(mtime=m, data=json.load(f))
+    return _cache["data"]
+
+
+def get(team: str) -> dict:
+    return dict(load().get(team) or {})
+
+
+def _write(data: Dict[str, dict]):
+    os.makedirs(os.path.dirname(PATH), exist_ok=True)
+    tmp = PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, PATH)
+    _cache["mtime"] = None
+
+
+def validate(fields: dict) -> dict:
+    """Contrôle les champs reçus ; lève ValueError sur une valeur inconnue. Retourne les champs nettoyés."""
+    from FootballEngine import audibles as AU
+    from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
+    out = {}
+    if "audible_by" in fields:
+        if fields["audible_by"] is not None and fields["audible_by"] not in AU.CALLERS:
+            raise ValueError("Audibles can be called by the coordinator, the head coach or the GM.")
+        out["audible_by"] = fields["audible_by"]
+    if "audible_sheet" in fields:
+        sheet = fields["audible_sheet"]
+        if sheet is not None:
+            clean = {}
+            off = sheet.get("offense")
+            if off is not None:
+                for r in off:
+                    table = PASS_CONCEPTS if r.get("kind") == "pass" else RUN_PLAYS if r.get("kind") == "run" else None
+                    if r.get("trigger") not in ("man", "zone", "blitz") or table is None or r.get("play") not in table:
+                        raise ValueError(f"Invalid offensive audible: {r}")
+                if len(off) > 4:
+                    raise ValueError("A quarterback cannot remember more than 4 offensive audibles.")
+                clean["offense"] = [{"trigger": r["trigger"], "kind": r["kind"], "play": r["play"]} for r in off]
+            dfn = sheet.get("defense")
+            if dfn is not None:
+                for r in dfn:
+                    if r.get("trigger") not in ("run", "pass") or r.get("coverage") not in COVERAGES:
+                        raise ValueError(f"Invalid defensive audible: {r}")
+                if len(dfn) > 2:
+                    raise ValueError("At most 2 defensive audibles.")
+                clean["defense"] = [{"trigger": r["trigger"], "coverage": r["coverage"]} for r in dfn]
+            sheet = clean
+        out["audible_sheet"] = sheet
+    if "nh_package" in fields:
+        pk = fields["nh_package"]
+        if pk is not None:
+            from FootballEngine import nohuddle as NH
+            if any(p not in PASS_CONCEPTS and p not in RUN_PLAYS for p in pk):
+                raise ValueError("Unknown play in the no-huddle package.")
+            if len([p for p in pk if p not in NH.BASIC]) > NH.MAX_SIZE:
+                raise ValueError(f"The no-huddle package holds at most {NH.MAX_SIZE} plays.")
+            pk = list(dict.fromkeys(pk))
+        out["nh_package"] = pk
+    return out
+
+
+def update(team: str, fields: dict) -> dict:
+    """Enregistre des champs ; une valeur None efface le réglage (retour à ce que décide le staff)."""
+    clean = validate(fields)
+    data = {t: dict(v) for t, v in load().items()}
+    cur = data.setdefault(team, {})
+    for k, v in clean.items():
+        if v is None:
+            cur.pop(k, None)
+        else:
+            cur[k] = v
+    if not cur:
+        data.pop(team, None)
+    _write(data)
+    return get(team)
+
+
+def apply(sheet) -> None:
+    cfg = load().get(getattr(sheet, "name", None)) or {}
+    for k in FIELDS:
+        if k in cfg:
+            setattr(sheet, k, cfg[k])
+        elif hasattr(sheet, k):
+            try:
+                delattr(sheet, k)
+            except AttributeError:
+                pass

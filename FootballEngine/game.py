@@ -8,18 +8,22 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from FootballEngine import ai as ai_mod
+from FootballEngine import audibles as AU
+from FootballEngine import team_settings as TSET
 from FootballEngine import gameplan as GP
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MO
+from FootballEngine import nohuddle as NH
 from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
+from FootballEngine import presnap2d as PRE
 from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS, canonical_formation
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS, canonical_formation, front_allowed
 from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
@@ -74,6 +78,13 @@ class Game:
         self.home, self.away = home, away
         self.rng = random.Random(seed)
         self._seed = seed
+        for _sheet in (home, away):                    # audibles et paquet no huddle fixés par le joueur (Teams/team_settings.json)
+            TSET.apply(_sheet)
+        self.audibles = AU.ENABLED                  # audibles du staff (responsabilité du coordinateur par défaut) ; False : aucun
+        self._audible_info = {}
+        self._nh = False                      # le jeu en cours se joue en no huddle (personnel figé, pas d'audible défensif, horloge plus rapide)
+        self._last_snap = None                # dernier snap : (équipe en attaque, personnel offensif, personnel défensif, numéro de son événement)
+        self._nh_packages = {}
         form_rng = random.Random(f"day-form-{seed}") if seed is not None else random.Random()     # à part : ne décale pas le tirage du match
         for t in (home, away):                                       # forme du jour : un joueur irrégulier (consistency basse) varie plus
             for lst in t.players.values():
@@ -107,6 +118,8 @@ class Game:
         _prof = {n: GP.unit_profile(t) for n, t in self.teams.items()}
         self.scheme_pts = {n: {"off": SCH.scheme_fit(t.oc.scheme, _prof[n]), "def": SCH.scheme_fit(t.dc.scheme, _prof[n])} for n, t in self.teams.items()}     # le schéma ne vaut que par l'effectif qui le joue
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
+        for _t in self.teams.values():
+            self.ai_off[_t.name].motion_rng = random.Random(f"{seed}|motion-call|{_t.name}") if seed is not None else random.Random()
         for _name, _ai in self.ai_off.items():
             _ai.plan = self.plans.get(_name)
         self.ai_def = {t.name: ai_mod.DefenseAI(t.dc, t.hc, self.rng) for t in self.teams.values()}
@@ -135,7 +148,8 @@ class Game:
         return Situation(self.quarter, self.clock, self.down, self.dist, self.yard, self.offense, self.other(self.offense), dict(self.score))
 
     def state(self) -> ai_mod.State:
-        return ai_mod.State(self.down, self.dist, self.yard, self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)])
+        return ai_mod.State(self.down, self.dist, self.yard, self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)],
+                            self.teams[self.offense].hc.aggressiveness)
 
     def _seed_scouting(self, history):
         """Chaque équipe démarre avec ce que la saison lui a appris de l'adversaire ; un bon coordinateur s'en sert davantage."""
@@ -148,6 +162,7 @@ class Game:
             q_off = R.clip((viewer.oc.play_calling - 40.0) / 50.0, 0.2, 1.0)
             self.tend[viewer.name].seed(other.name, off=h.get("off"), scale=q_def)
             self.tend[viewer.name].seed(other.name, cov=h.get("cov"), blitz=h.get("blitz"), scale=q_off)
+            self.tend[viewer.name].seed_special(other.name, h.get("special"), scale=q_def)
 
     # ------------------------------------------------------------------ rotation, fatigue, blessures
     ST_SCALE = {"KO": 1.6, "KR": 1.6, "PUNT": 1.2, "PR": 1.2, "FG": 0.6, "FGB": 0.7}      # intensité des équipes spéciales (blessures, fatigue)
@@ -194,7 +209,7 @@ class Game:
 
     # ------------------------------------------------------------------ temps
     def _clock_mode(self):
-        return ai_mod.clock_mode(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)])
+        return ai_mod.clock_mode(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)], self.teams[self.offense].hc.aggressiveness)
 
     def _hurry(self) -> bool:
         return self._clock_mode() == "hurry"                           # 2-minute drill (fin de mi-temps, ou fin de match en étant mené)
@@ -208,6 +223,8 @@ class Game:
         if kind != "penalty" and self._clock_mode() == "milk":                  # 5-minute offense : le snap part avec l'horloge de jeu presque écoulée
             return int(R.clip(rng.gauss(42.5, 1.5), 38, 44))
         base = {"run": 41, "pass": 36, "sack": 39, "scramble": 36, "penalty": 8}.get(kind, 30)
+        if self._nh and kind != "penalty":                                   # pas de huddle : le snap part plus vite
+            base -= NH.RUNOFF_GAIN
         tempo = self.teams[self.offense].oc.tempo                      # une attaque rapide enchaîne plus vite, une attaque lente fait tourner l'horloge
         return max(6, int(rng.gauss(base - 0.06 * (tempo - 50), 4)))
 
@@ -337,6 +354,7 @@ class Game:
 
     def _play(self):
         rng = self.rng
+        self._nh = False
         off_t, def_t = self.teams[self.offense], self.teams[self.other(self.offense)]
         s = self.state()
         if s.quarter == 4 and s.diff > 0 and self.down <= 3 and 0 < self.clock <= self._kneel_window():
@@ -360,12 +378,20 @@ class Game:
         if pen:
             return self._emit(pen, pen.situation)
         side_strength = self._side_strength(off_t)
+        mode = self._clock_mode()
+        self._nh = NH.wants(self._motion_key() or f"noseed|{len(self.events) + 1}", off_t.oc.tempo, off_t.oc.scheme, mode, self.quarter)
+        self.ai_off[off_t.name].nh_package = set(self._nh_package(off_t)) if self._nh else None
         call = self._custom(off_t.name, "offense_call", s, validate=ai_mod.validate_off_call) or \
             self.ai_off[off_t.name].call(s, self.tend[off_t.name], def_t.name, def_t.dc, side_strength)
         if call.kind == "spike":
             return self._spike()
+        if call.no_huddle is not None:                                              # votre choix (case « No huddle ») ; la 5-minute offense n'y va jamais
+            self._nh = bool(call.no_huddle) and mode != "milk"
+            self.ai_off[off_t.name].nh_package = None
         dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
             self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
+        if self._nh:
+            call, dcall = self._freeze_personnel(off_t.name, call, dcall)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
         formation = canonical_formation(formation, call.personnel)
         if call.formation:
@@ -374,11 +400,18 @@ class Game:
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
+        if self.audibles:
+            call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name))
+        if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y), call.motion, self.yard, self.ball_y)[0]:
+            call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
         if call.motion:
             pen = self._motion_penalty(call, off, off_t)
             if pen:
                 return self._emit(pen, pen.situation)
+        self._last_snap = (off_t.name, call.personnel, dcall.personnel, len(self.events) + 1)
         for viewer in self.tend.values():
+            if mode:
+                viewer.record_special(off_t.name, NH.SIT_NAMES[mode], call.kind, call.play, call.personnel)
             viewer.record_off(off_t.name, s.bucket(), call.kind)
             if call.kind == "pass" and call.play in PASS_CONCEPTS:
                 viewer.record_depth(off_t.name, PASS_CONCEPTS[call.play].depth)
@@ -393,6 +426,14 @@ class Game:
                                      "front": dcall.front or "base"})
         if audible:
             ev.offense_call["audible"] = audible
+        if mode:
+            ev.offense_call["clock_mode"] = mode
+        if self._nh:
+            ev.offense_call["no_huddle"] = True
+            ev.offense_call["nh_package"] = call.play in self._nh_package(off_t)
+        if getattr(self, "_audible_info", None):
+            ev.offense_call["audible_info"] = self._audible_info
+            self._audible_info = {}
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion)
         if call.motion:
             ev.offense_call["motion"] = call.motion
@@ -485,7 +526,7 @@ class Game:
         total = 0.0
         players = off.everyone()
         for p in players:
-            m = KN.mastery_of(p, play)
+            m = NH.mastery(p, play, play in self._nh_package(self.teams[self.offense])) if self._nh else KN.mastery_of(p, play)
             total += m
             p.play_adj = KN.exec_points(m) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         defenders = dfn.everyone()
@@ -576,19 +617,116 @@ class Game:
         ai_mod.validate_off_call(new)
         return new, call.play
 
+    def _nh_package(self, team) -> List[str]:
+        """Paquet no huddle de l'attaque (mémorisé pour le match)."""
+        if team.name not in self._nh_packages:
+            self._nh_packages[team.name] = NH.default_package(team, self.ai_off[team.name].know)
+        return self._nh_packages[team.name]
+
+    def _freeze_personnel(self, team: str, call, dcall):
+        """No huddle : le personnel du snap précédent reste en place des deux côtés (si le jeu appelé reste jouable avec lui)."""
+        last = self._last_snap
+        if not last or last[0] != team or last[3] != len(self.events):
+            return call, dcall
+        _, off_p, def_p, _ = last
+        if off_p != call.personnel:
+            for motion in (call.motion, None):
+                form = call.formation if call.formation and ai_mod.formation_allowed(call.formation, off_p, call.kind) else None
+                new = ai_mod.OffCall(off_p, call.kind, call.play, call.tag, form, motion)
+                try:
+                    ai_mod.validate_off_call(new)
+                except ValueError:
+                    continue
+                pers = OFF_PERSONNEL[off_p]
+                if call.kind == "run" and (RUN_PLAYS[call.play].min_rb > pers.rb or (RUN_PLAYS[call.play].rpo and pers.wr < 2)):
+                    break
+                call = new
+                break
+        if def_p != dcall.personnel and def_p in DEF_PERSONNEL:
+            front = dcall.front if dcall.front and front_allowed(dcall.front, def_p) else None
+            dcall = ai_mod.DefCall(def_p, dcall.coverage, dcall.blitz, dcall.tags, dcall.press, dcall.pass_est, front)
+        return call, dcall
+
+    def _has_presnap(self, team) -> bool:
+        return getattr(self.controllers.get(team), "presnap", None) is not None
+
+    def _audible_sheet(self, team, side: str):
+        """Feuille d'audibles écrite avant le match (une fois par équipe et par côté) : voir audibles.build_sheet."""
+        sheets = self.__dict__.setdefault("_audible_sheets", {})
+        if (team.name, side) not in sheets:
+            know = self.ai_off[team.name].know if side == "offense" else self.ai_def[team.name].know
+            sheets[(team.name, side)] = AU.build_sheet(team, side, know, f"{self._seed}|{team.name}")
+        return sheets[(team.name, side)]
+
+    def _auto_audibles(self, off_t, def_t, off, call, dcall, audible, human: bool):
+        """
+        Audibles de la feuille du staff : le quarterback lit la défense (et doit s'en souvenir), puis la défense lit l'attaque (formation, motion).
+        Si votre équipe a la main au pré-snap (contrôleur presnap), l'attaque n'audible pas toute seule. Retourne (appel, appel défensif, audible).
+        """
+        key = self._motion_key() or f"noseed|{len(self.events) + 1}"
+        ev_info = {}
+        if not human and call.kind in ("run", "pass") and not audible:
+            by = AU.caller_of(off_t, "offense")[0]
+            new, info = AU.offense_audible(call, dcall, self._audible_sheet(off_t, "offense"), off.qb["awareness"], lambda pl: KN.mastery_of(off.qb, pl), key)
+            if info:
+                info["by"] = by
+                ev_info["offense"] = info
+                if info["result"] == "ok" and self._nh and new.play not in self._nh_package(off_t):
+                    info["result"] = "forgot"                                  # sans huddle on ne signale que ce qu'on a répété
+                elif info["result"] == "ok":
+                    audible = call.play
+                    call = new
+        if self._nh:                                                          # pas le temps de changer la défense
+            self._audible_info = ev_info
+            return call, dcall, audible
+        by, q = AU.caller_of(def_t, "defense")
+        know = self.ai_def[def_t.name].know
+        new, info = AU.defense_audible(dcall, call, self._audible_sheet(def_t, "defense"), q, (lambda f, c, b: self._def_mastery(know, f, c, b)) if know else None, key)
+        if info:
+            info["by"] = by
+            ev_info["defense"] = info
+            if info["result"] == "ok":
+                dcall = new
+        self._audible_info = ev_info
+        return call, dcall, audible
+
+    @staticmethod
+    def _def_mastery(know, front, coverage, blitz):
+        keys = KN.def_keys(front, coverage, blitz)
+        vals = [know(k) for k in keys]
+        vals = [v for v in vals if v is not None]
+        return sum(vals) / len(vals) if vals else None
+
     def _motion_key(self) -> str:
         """Clé déterministe du jeu en cours (graine du match + numéro du jeu) : tirages de la motion (tromperie du DC, faux départ) sans toucher au hasard du match."""
         return f"{self._seed}|{len(self.events) + 1}" if self._seed is not None else ""
 
+    @staticmethod
+    def _motion_mastery(m, off):
+        """Maîtrise moyenne de la motion par les joueurs qui peuvent la jouer (le poste du joueur qui bouge) ; None si personne ne peut la jouer."""
+        pool = {"X": off.wrs, "Z": off.wrs, "SL": off.wrs, "SR": off.wrs, "SL2": off.wrs, "Y": off.tes, "Y2": off.tes, "H": off.tes, "RB": off.rbs, "FB": off.rbs}.get(m.movers[0], [])
+        return sum(KN.mastery_of(p, MO.mastery_key(m.id)) for p in pool) / len(pool) if pool else None
+
+    def _motion_abstract(self, ev, off, def_t, cov, kind: str):
+        """Moteur abstrait (ou jeu que la 2D ne joue pas) : la motion apporte ses points d'attaque et la lecture de la couverture, sans corps ni terrain. Retourne (points, lecture du QB en plus)."""
+        motion = ev.offense_call.get("motion")
+        m = MO.MOTIONS.get(motion) if motion else None
+        mastery = self._motion_mastery(m, off) if m else None
+        if mastery is None:
+            return 0.0, 0.0
+        info = MO.abstract_info(motion, cov.family, mastery, def_t.dc.gameplanning, self._motion_key())
+        ev.offense_call["motion_info"] = {k: info[k] for k in ("late", "clue", "man_prob", "disguised")}
+        aware = off.qb["awareness"] if kind == "pass" else 70.0
+        return MO.points(motion, cov.family, kind, info["late"]), MO.read_effect(info["man_prob"], cov.family, aware)
+
     def _motion_penalty(self, call, off, off_t) -> Optional[PlayEvent]:
         """Faux départ / motion illégale : un joueur qui connaît mal la motion, un staff peu discipliné. Un shift (le joueur se fige) n'y est pas exposé. Moteur 2D seulement."""
         m = MO.MOTIONS.get(call.motion)
-        if m is None or m.kind == "shift" or self.engine != "2d" or not P2D.supports(call.kind, call.play):
+        if m is None or m.kind == "shift":
             return None
-        pool = {"X": off.wrs, "Z": off.wrs, "SL": off.wrs, "SR": off.wrs, "SL2": off.wrs, "Y": off.tes, "Y2": off.tes, "H": off.tes, "RB": off.rbs, "FB": off.rbs}.get(m.movers[0], [])
-        if not pool:
+        mastery = self._motion_mastery(m, off)
+        if mastery is None:
             return None
-        mastery = sum(KN.mastery_of(p, MO.mastery_key(m.id)) for p in pool) / len(pool)
         if not MO.penalty_roll(self._motion_key(), MO.penalty_probability(mastery, off_t.hc.discipline)):
             return None
         ev = self._new_event("penalty", 0)
@@ -735,6 +873,8 @@ class Game:
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key())
         else:
+            if ev.offense_call.get("motion"):
+                pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                                 ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
         self._spatial(ev, res)
@@ -779,6 +919,9 @@ class Game:
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
                               motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), **doubles)
         else:
+            if ev.offense_call.get("motion"):
+                mp, mr = self._motion_abstract(ev, off, def_t, cov, "pass")
+                pa, read_bonus = pa + mp, read_bonus + mr
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
                                  workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)

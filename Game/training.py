@@ -95,7 +95,7 @@ def set_st_share(save, value):
 
 def time_factor(save, team=None) -> float:
     """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales et le football de situation servis (1 aux parts par défaut)."""
-    return (100.0 - st_share(save, team) - sit_share(save, team)) / (100.0 - DEFAULT_ST - DEFAULT_SIT)
+    return (100.0 - st_share(save, team) - sit_share(save, team) - nh_share(save, team)) / (100.0 - DEFAULT_ST - DEFAULT_SIT - DEFAULT_NH)
 
 
 # ----------------------------------------------------------------------------- football de situation
@@ -128,6 +128,50 @@ def set_sit_share(save, value):
     save["sit_practice"] = value
     write_save(save)
     return {"sit_practice": value}
+
+
+NH_LEVELS = {"light": 0, "normal": 10, "intense": 20}
+DEFAULT_NH = 10
+
+
+def nh_share(save, team=None) -> int:
+    """Part du temps d'entraînement donnée au no huddle (en %) ; les équipes IA gardent la part par défaut."""
+    if team is None or team == save.get("team"):
+        return int(save.get("nh_practice", DEFAULT_NH))
+    return DEFAULT_NH
+
+
+def set_nh_share(save, value):
+    value = NH_LEVELS.get(value, value)
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("No-huddle share unknown.")
+    if value not in NH_LEVELS.values():
+        raise ValueError("No-huddle share: 0, 10, or 20%.")
+    save["nh_practice"] = value
+    write_save(save)
+    return {"nh_practice": value}
+
+
+def nh_view(save):
+    """Écran de la semaine : part du temps donnée au no huddle, jeux du paquet de votre OC et ce que vos titulaires en savent en no huddle (comparé au jeu normal)."""
+    from FootballEngine import knowledge, nohuddle, roster
+    from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+    out = {"share": nh_share(save), "options": NH_LEVELS, "reference": float(nohuddle.OFF_PACKAGE_FLOOR), "package": [], "mastery": None}
+    try:
+        sheet = roster.load_team(save.get("team"))
+    except (KeyError, OSError, ValueError, TypeError):
+        return out
+    starters = [p for pos, n in (("QB", 1), ("RB", 1), ("WR", 3), ("TE", 1), ("OL", 5)) for p in sheet.at(pos, n)]
+    for pid in nohuddle.default_package(sheet):
+        table = PASS_CONCEPTS.get(pid) or RUN_PLAYS.get(pid)
+        n = max(1, len(starters))
+        out["package"].append({"id": pid, "label": table.name if table else pid, "nh": round(sum(knowledge.own_mastery(p, nohuddle.key(pid)) for p in starters) / n, 1),
+                               "play": round(sum(knowledge.mastery_of(p, pid) for p in starters) / n, 1)})
+    if out["package"]:
+        out["mastery"] = round(sum(x["nh"] for x in out["package"]) / len(out["package"]), 1)
+    return out
 
 
 def load_sit_focus() -> dict:

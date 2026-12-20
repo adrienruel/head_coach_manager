@@ -196,7 +196,7 @@ class LiveMatchFlow(unittest.TestCase):
         self.assertEqual(seen, 3)
         lm.decide({"action": "auto_rest"})
         self.assertIsNone(lm.error)
-        aud = [e for e in lm.result.events if e.offense_call.get("audible")]
+        aud = [e for e in lm.result.events if e.offense_call.get("audible") and "offense" not in e.offense_call.get("audible_info", {})]          # les audibles du staff (feuille) ont leur propre trace
         self.assertTrue(aud)
         self.assertTrue(all(e.type == "run" and e.offense_call["play"] == "inside_left" and e.offense_call["personnel"] == "11" for e in aud))
 

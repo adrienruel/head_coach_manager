@@ -295,6 +295,66 @@ def knowledge_positions(side):
     return knowledge.OFFENSE_POSITIONS if side == "offense" else knowledge.DEFENSE_POSITIONS
 
 
+def motions_view(team, book, mine, scheme):
+    """Motions du playbook : ce que fait chacune, si le schéma de l'OC l'utilise, et ce que les receveurs, tight ends et backs de votre équipe en savent."""
+    from FootballEngine import assignments as AS
+    from FootballEngine import motions as MO
+    use = MO.SCHEME_USE.get(scheme or "") or {}
+    movers = mine[mine["position"].isin(AS.MOTION_POSITIONS)]["player_id"].tolist()
+    avg = lambda key: round(sum(book.get(p, key) for p in movers) / max(1, len(movers)), 1)
+    out = []
+    for m in MO.MOTIONS.values():
+        out.append({"id": m.id, "label": m.name, "text": m.text, "kind": m.kind, "plays": list(m.kinds), "mover": "/".join(m.movers), "reveal": m.reveal,
+                    "in_scheme": m.id in (use.get("weights") or {}), "weight": (use.get("weights") or {}).get(m.id, 0.0), "mastery": avg(MO.mastery_key(m.id)),
+                    "path": [[d, lat if isinstance(lat, (int, float)) else 0.0] for d, lat in m.path]})
+    return {"items": sorted(out, key=lambda i: (-i["weight"], i["label"])), "rate": round(MO.choice_rate(scheme), 2), "timing": avg(MO.TIMING_SKILL), "scheme": scheme}
+
+
+def settings_view(team, book, mine):
+    """Audibles (qui les appelle, feuille avant le match) et paquet no huddle de votre équipe : réglages du joueur ou, sans réglage, ce que décide le staff."""
+    from FootballEngine import audibles as AU, knowledge as KN, nohuddle as NH, roster, team_settings as TS
+    from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
+    sheet = roster.load_team(team).fresh()
+    TS.apply(sheet)
+    cfg = TS.get(team)
+    by, q = AU.caller_of(sheet, "offense")
+    key = f"view|{team}"
+    off = AU.build_sheet(sheet, "offense", None, key)
+    dfn = AU.build_sheet(sheet, "defense", None, key)
+    starters = [p for pos, n in (("QB", 1), ("RB", 1), ("WR", 3), ("TE", 1), ("OL", 5)) for p in sheet.at(pos, n)]
+    avg = lambda f: round(sum(f(p) for p in starters) / max(1, len(starters)), 1)
+    plays = lambda table, kind: [{"id": k, "label": PL.play_label(k), "kind": kind} for k in table]
+    package = []
+    for pid in NH.default_package(sheet):
+        package.append({"id": pid, "label": PL.play_label(pid), "kind": "run" if pid in RUN_PLAYS else "pass", "basic": pid in NH.BASIC,
+                        "nh": avg(lambda p: KN.own_mastery(p, NH.key(pid))), "play": avg(lambda p: KN.mastery_of(p, pid))})
+    qb = sheet.at("QB", 1)
+    return {"audibles": {"by": by, "quality": round(q, 1), "forced": "audible_sheet" in cfg, "forced_by": "audible_by" in cfg, "callers": list(AU.CALLERS),
+                         "offense": [{**r, "label": PL.play_label(r["play"]), "mastery": avg(lambda p: KN.mastery_of(p, r["play"]))} for r in off],
+                         "defense": [{**r, "label": COVERAGES[r["coverage"]].name} for r in dfn],
+                         "triggers": {"man": "Defense plays man", "zone": "Defense plays zone", "blitz": "Blitz seen", "run": "Run look", "pass": "Pass look"},
+                         "slots": {"offense": AU.slot_count(q, "offense"), "defense": AU.slot_count(q, "defense")}, "max": {"offense": 4, "defense": 2},
+                         "qb": {"name": qb[0].name, "awareness": round(float(qb[0].a.get("awareness", 70.0)), 1)} if qb else None,
+                         "pass": plays(PASS_CONCEPTS, "pass"), "run": plays([k for k, r in RUN_PLAYS.items() if r.carrier == "RB" and not r.trick], "run"),
+                         "coverages": [{"id": k, "label": c.name} for k, c in COVERAGES.items()]},
+            "no_huddle": {"package": package, "forced": "nh_package" in cfg, "size": NH.package_size(sheet.oc.play_calling, sheet.oc.scheme), "max": NH.MAX_SIZE,
+                          "floor": NH.OFF_PACKAGE_FLOOR, "candidates": plays(PASS_CONCEPTS, "pass") + plays(RUN_PLAYS, "run")}}
+
+
+def save_settings(save, body):
+    """Enregistre vos réglages d'audibles et de paquet no huddle (FootballEngine/team_settings). `reset` : liste de champs à effacer (retour au choix du staff)."""
+    from FootballEngine import team_settings as TS
+    fields = {k: body[k] for k in TS.FIELDS if k in body}
+    for k in body.get("reset") or []:
+        if k in TS.FIELDS:
+            fields[k] = None
+    if not fields:
+        raise ValueError("Nothing to save.")
+    TS.update(save["team"], fields)
+    from FootballEngine import roster
+    return settings_view(save["team"], None, None)
+
+
 def view(save):
     team = save.get("team")
     players = PL.offense_players()
@@ -345,7 +405,7 @@ def view(save):
                  any(p in PASS_CONCEPTS for p in c.plays) else "pass" if not any(p in RUN_PLAYS for p in c.plays) else "mixed"} for c in CPT.CONCEPTS.values()]
     defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
                 for k, (lab, grp) in CPT.DEFENSES.items()]
-    return {"assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+    return {"motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 

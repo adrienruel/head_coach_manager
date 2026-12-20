@@ -54,7 +54,7 @@ MOTIONS: Dict[str, Motion] = {m.id: m for m in (
     Motion("fly", "Fly motion", ("Z", "X", "SL", "SR"), ((-2.0, 0.0), (-2.5, -12.0)), speed=0.95, reveal=0.9,
            text="A receiver sprints across the whole formation: the clearest read on man or zone."),
     Motion("orbit", "Orbit motion", ("RB", "FB"), ((-8.2, -1.0), (-7.5, -8.0)), speed=0.7, reveal=0.6, formations=("under_center", "pistol", "shotgun", "split_back", "heavy",
-                                                                                                                    "ace", "offset_i", "i_form", "weak_i", "off_balanced", "wing", "trey", "twins", "doubles"),
+                                                                                                                    "ace", "offset_i", "i_form", "weak_i", "off_balanced", "wing", "trey", "twins", "doubles"), kinds=("pass",),
            text="The back swings behind the quarterback to the other side: the defense must decide who takes him."),
     Motion("short_in", "Short motion in", ("SL", "SR", "SL2"), ((-1.2, 4.0),), speed=0.5, reveal=0.35, text="A slot moves toward the ball: cheap look at how the defense adjusts."),
     Motion("short_out", "Short motion out", ("SL", "SR", "SL2"), ((-1.0, 12.5),), speed=0.5, reveal=0.35, text="A slot stretches the formation toward the sideline."),
@@ -66,7 +66,7 @@ MOTIONS: Dict[str, Motion] = {m.id: m for m in (
            text="Two receivers swap sides: the defender who follows his man reveals the coverage."),
     Motion("return", "Return motion", ("SL", "SR", "SL2"), ((-1.4, -4.0), (-1.2, "s")), speed=0.6, reveal=0.5,
            text="A receiver goes in motion and comes back: a pure read, nothing changes in the formation."),
-    Motion("rb_to_slot", "Back to the slot", ("RB",), ((-1.2, 9.0),), speed=0.7, reveal=0.6, formations=("under_center", "pistol", "shotgun", "split_back", "ace", "doubles", "twins", "trey"),
+    Motion("rb_to_slot", "Back to the slot", ("RB",), ((-1.2, 9.0),), speed=0.7, reveal=0.6, formations=("under_center", "pistol", "shotgun", "split_back", "ace", "doubles", "twins", "trey"), kinds=("pass",),
            text="The running back leaves the backfield and lines up in the slot: a linebacker follows or the defense is stretched."),
     Motion("te_to_wing", "Tight end to the wing", ("Y", "Y2"), ((-1.6, 9.5),), speed=0.5, reveal=0.3, kinds=("run", "pass"),
            text="The tight end walks out to the wing: a run-strength look."),
@@ -158,3 +158,85 @@ def penalty_roll(key: str, probability: float) -> bool:
     if not key:
         return False
     return random.Random(f"{key}|penalty").random() < probability
+
+
+# ----------------------------------------------------------------------------- effet sur le jeu (partagé par le moteur 2D et le moteur abstrait)
+# Points d'attaque (même échelle que les points de notes des concepts : ~1 point = ~0,1 yard par jeu) selon le type de jeu et la couverture que la motion rencontre.
+#   id : (course, passe, contre l'homme, contre la zone)
+GAINS: Dict[str, Tuple[float, float, float, float]] = {
+    "jet": (0.9, 0.4, 0.5, 0.0), "fly": (0.2, 0.4, 0.7, 0.0), "orbit": (0.7, 0.3, 0.3, 0.1), "short_in": (0.3, 0.2, 0.2, 0.1), "short_out": (0.3, 0.3, 0.2, 0.1),
+    "across": (0.7, 0.3, 0.4, 0.1), "bunch_shift": (0.4, 0.4, 0.0, 0.2), "trade": (0.2, 0.6, 0.9, 0.0), "return": (0.1, 0.1, 0.0, 0.0), "rb_to_slot": (0.1, 0.6, 0.7, 0.0),
+    "te_to_wing": (0.7, 0.2, 0.1, 0.1),
+}
+MOTION_SCALE = 2.0                  # recalage global (calibrage par matchs contrôlés)
+MOTION_READ = 0.04                  # probabilité de lecture du QB en plus pour une lecture parfaite et claire de la couverture
+MOTION_CAP = 4.0                    # points maximum par jeu
+BAD_READ = 0.5                      # une lecture trompée (le DC a bluffé) coûte la moitié de ce qu'une bonne lecture rapporte
+# recalage du moteur 2D (points) par type de jeu et famille de couverture : le mouvement lui-même déplace les défenseurs (un homme qui suit sort de la boîte : la course gagne ;
+# une zone qui se décale la gêne). Mesuré par matchs contrôlés avec et sans motion (même graine), moyenne sur les motions : cible +0,3 yard par jeu.
+MOTION_ADJ_2D: Dict[str, Dict[str, float]] = {"run": {"man": -2.0, "zone": 2.0}, "pass": {"man": 1.5, "zone": 0.0}}
+
+
+def timing_quality(late: float) -> float:
+    """0 à 1 : à quel point le joueur arrive à l'heure (un retard de 1,2 s annule l'avantage)."""
+    return max(0.0, 1.0 - late / LATE_MAX)
+
+
+def points(motion_id: str, family: str, kind: str, late: float, engine2d: bool = False) -> float:
+    """Points d'attaque d'un jeu avec motion (équipe entière) : gain de base du type de jeu, selon la couverture, pondéré par le timing du joueur."""
+    g = GAINS.get(motion_id)
+    if g is None:
+        return 0.0
+    base = g[0] if kind == "run" else g[1]
+    base += g[2] if family == "man" else g[3]
+    if engine2d:
+        base += MOTION_ADJ_2D.get(kind, {}).get("man" if family == "man" else "zone", 0.0)
+    return max(-MOTION_CAP, min(MOTION_CAP, MOTION_SCALE * base * timing_quality(late)))
+
+
+def read_effect(man_prob: float, family: str, qb_awareness: float = 70.0) -> float:
+    """Probabilité de lecture du QB en plus (ou en moins) : la motion révèle la couverture ; si le DC a bluffé, la lecture trompe et coûte."""
+    signed = (man_prob - 0.5) * 2.0                      # croyance de l'attaque : +1 homme, -1 zone
+    accuracy = signed * (1.0 if family == "man" else -1.0)
+    qbf = max(0.4, min(1.2, 0.6 + 0.4 * (qb_awareness - 60.0) / 40.0))
+    return MOTION_READ * qbf * (accuracy if accuracy >= 0 else BAD_READ * accuracy)
+
+
+def abstract_info(motion_id: str, family: str, mastery: float, dc_quality: float, key: str) -> dict:
+    """Ce que le moteur abstrait retient d'une motion (sans corps ni terrain) : retard du joueur, indice homme / zone déduit de la couverture, tromperie du DC."""
+    m = MOTIONS[motion_id]
+    dis = disguised(key, dc_quality)
+    clue = 0.85 if family == "man" else 0.08
+    if dis:
+        clue = 1.0 - clue
+    return {"id": motion_id, "applied": True, "late": round(late_start(mastery), 2), "mastery": round(mastery, 1), "clue": clue, "reveal": m.reveal,
+            "man_prob": round(0.5 + (clue - 0.5) * m.reveal, 3), "disguised": dis, "engine": "abstract"}
+
+
+# ----------------------------------------------------------------------------- usage par les coordinateurs (IA)
+# Taux de jeux avec motion et vocabulaire de chaque schéma offensif. Repères NFL : la motion est utilisée sur environ 4 jeux sur 10 en moyenne et jusqu'à 6 sur 10 dans les
+# attaques de type Shanahan (PFF 2025 : 64 % en moyenne sur la ligue, les formations hors mêlée comprises) ; ici seuls les mouvements réels comptent.
+SCHEME_USE: Dict[str, dict] = {
+    "Wide Zone (Shanahan)": {"rate": 0.55, "weights": {"orbit": 2.0, "jet": 1.8, "across": 1.6, "short_in": 1.2, "return": 1.0, "rb_to_slot": 1.0, "te_to_wing": 1.0, "fly": 0.8}},
+    "West Coast": {"rate": 0.40, "weights": {"short_in": 1.6, "return": 1.4, "across": 1.4, "rb_to_slot": 1.4, "short_out": 1.0, "jet": 0.8, "orbit": 0.8}},
+    "Air Coryell": {"rate": 0.30, "weights": {"fly": 1.8, "jet": 1.4, "return": 1.0, "short_out": 1.0, "across": 0.8}},
+    "Air Raid / Spread": {"rate": 0.40, "weights": {"trade": 1.8, "bunch_shift": 1.6, "jet": 1.4, "short_out": 1.2, "fly": 1.2, "rb_to_slot": 1.0, "return": 0.8}},
+    "Erhardt-Perkins": {"rate": 0.35, "weights": {"across": 1.6, "short_in": 1.4, "bunch_shift": 1.2, "return": 1.2, "te_to_wing": 1.0, "rb_to_slot": 0.8, "jet": 0.8}},
+    "Power Run": {"rate": 0.20, "weights": {"te_to_wing": 2.0, "across": 1.6, "orbit": 1.2, "short_in": 0.8}},
+    "Option / RPO": {"rate": 0.50, "weights": {"jet": 2.0, "orbit": 1.6, "short_in": 1.0, "across": 1.0, "fly": 0.8, "return": 0.8}},
+}
+NO_MOTION_AFTER = 96                  # pas de motion à moins de 4 yards de l'en-but (peu de place) 
+
+
+def choice_rate(scheme: str, trick_plays: float = 50.0, tempo: float = 50.0) -> float:
+    """Part des jeux appelés avec motion par un coordinateur : le schéma fixe le taux, l'appétit pour les jeux truqués et le tempo le déplacent."""
+    use = SCHEME_USE.get(scheme or "")
+    if not use:
+        return 0.0
+    return max(0.0, min(0.8, use["rate"] * (0.75 + 0.5 * (0.5 * trick_plays + 0.5 * tempo) / 100.0)))
+
+
+def expected_gain(motion_id: str, kind: str, man_expect: float) -> float:
+    """Gain d'un coup de motion vu par un coordinateur, d'après la part d'homme attendue : sert à choisir la motion qui colle à la couverture probable."""
+    g = GAINS[motion_id]
+    return (g[0] if kind == "run" else g[1]) + man_expect * g[2] + (1.0 - man_expect) * g[3]

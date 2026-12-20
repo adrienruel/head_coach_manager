@@ -147,6 +147,7 @@ function trainingBlock(t){
     <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
     ${stBlock(t.special_teams)}
     ${sitBlock(t.situational)}
+    ${nhBlock(t.no_huddle)}
     ${r?`<p class="muted fs12">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
 }
 function stBlock(st){
@@ -186,6 +187,18 @@ function sitBlock(sf){
     ${m.defense?`<p class="muted fs12 my2">Starters' mastery — defense: ${row("defense")}</p>`:""}
     <p class="muted fs12">An AI team trains at 10% (preparation ~${Math.round(sf.reference)}).</p>${sitAdvice(sf.advice,sf.labels)}`;
 }
+function nhBlock(nh){
+  if(!nh)return "";
+  const lab={light:"Minimum (0 %)",normal:"Normal (10 %)",intense:"Intensive (20 %)"};
+  const m=nh.mastery;
+  return `<p class="muted" style="margin:10px 0 2px">No huddle: time taken from the rest (playbook and personal training). Your offensive coordinator has a limited package of plays
+    that your players rehearse without a huddle; only those plays are executed well at that tempo (2-minute offense, fast tempo). Players also learn them by playing them.</p>
+    <p class="row">${Object.entries(nh.options).map(([k,v])=>`<button class="btn ${nh.share===v?"primary":""}" onclick="setNh(${v})">${lab[k]}</button>`).join("")}</p>
+    ${nh.package.length?`<p class="muted fs12 my2">Package (${nh.package.length} plays) — starters' no-huddle mastery${m!=null?` <b>${Math.round(m)}</b>`:""} (a play outside the package: ${Math.round(nh.reference)}):
+      ${nh.package.map(x=>`${esc(x.label)} <b>${Math.round(x.nh)}</b>${x.nh<x.play-8?` <span class="muted">(${Math.round(x.play)} in the huddle)</span>`:""}`).join(" · ")}</p>`:""}
+    <p class="muted fs12">An AI team trains at 10%.</p>`;
+}
+async function setNh(v){try{await api("/api/nh_practice",{share:v});toast(`No huddle: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
 function sitAdvice(a,labels){
   if(!a)return "";
   const is=a.issues||[];
@@ -223,7 +236,9 @@ function meetingCard(m,withActions=true,part){
         <details><summary class="muted">Key Plays (${d.scoring.length})</summary>${d.scoring.map(x=>`<div class="muted fs12">Q${x.quarter} ${x.clock} · ${esc(x.text)}</div>`).join("")}</details>`
         :`<p class="muted fs12">Details unavailable (game played with the old engine).</p>`}`;
   }
-  const title=m.playoffs?`Playoffs · ${esc(m.round||"")}`:`Week ${m.week}`;
+  const title=m.playoffs?`Playoffs · ${esc(m.round||"")}`:m.preseason?esc(m.week):`Week ${m.week}`;
+  if(!g&&m.preseason)return `<div class="card"><h2>${title} · Coaches meeting</h2><p class="muted">No opponent this week: the camp is about learning. Set how the practice time is shared (the weekly learning of every player runs at the end of the week, then the next step starts).</p>
+    ${m.training?trainingBlock(m.training):""}</div>`;
   if(!g)return `<div class="card"><h2>${title} · Coaches meeting</h2><p class="muted">${m.playoffs?"Your team is not playing this round (unqualified, eliminated, or bye).":"Bye week: no game."}</p>${review}
     ${m.playoffs?`<button class="btn primary" onclick="simRound()">Simulate Round</button>`:""}</div>`;
   if(modeOf()==="gm")return `<div class="card"><h2>${title}</h2><p>Next game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Your AI coach handles the game plan and practices.</p>
@@ -240,6 +255,7 @@ function meetingCard(m,withActions=true,part){
     <p>Next Game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
     <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
+      ${sc.special?`<h3>2-minute / 5-minute offense</h3>${specialLines(sc.special.opponent)}<h3>What they know about you</h3>${specialLines(sc.special.you)}`:""}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
   const decisions=`<div class="card"><h3 class="mt0">Decisions: focus of the week <span class="muted fs12">(${f.max} by side; +${f.points} execution pts × coordinator efficiency: offense ×${f.quality_offense}, defense ×${f.quality_defense})</span></h3>
     ${m.can_coach?"":`<p class="muted">GM Mode: the AI staff chooses the game plan.</p>`}

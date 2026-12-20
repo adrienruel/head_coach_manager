@@ -12,6 +12,7 @@ from typing import Optional
 from FootballEngine import adapter, callsheet, concepts, recap, render_text, roster, season_tendencies, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
+from FootballEngine.motions import MOTIONS
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
 from Game import gameweek, modes
 
@@ -31,10 +32,12 @@ class LiveController:
             if call is not None:
                 self.live.sheet_calls += 1
                 return call
-        ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line})
+        ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(),
+                                        "nh_package": game._nh_package(game.teams[game.offense])})
         if ans is not None and ans.get("spike"):
             return OffCall("11", "spike", "spike", None, None)
-        return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None)
+        return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None,
+                                      ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None)
 
     def defense_call(self, s, off_personnel, game):
         ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line})
@@ -229,7 +232,8 @@ class LiveMatch:
                 return {"spike": True}
             c = payload.get("call") or {}
             call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
-                    "formation": c.get("formation") or None}
+                    "formation": c.get("formation") or None, "motion": c.get("motion") or None,
+                    "no_huddle": c["no_huddle"] if isinstance(c.get("no_huddle"), bool) else None}
             validate_off_call(OffCall(call["personnel"], call["kind"], call["play"], call["tag"], call["formation"], call.get("motion") or None))
             return call
         if kind == "defense":
@@ -413,6 +417,7 @@ def options():
             "run": [{"id": k, "label": v.name, "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in RUN_PLAYS.items()],
             "pass": [{"id": k, "label": v.name, "depth": v.depth, "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in PASS_CONCEPTS.items()],
             "tags": [{"id": t, "label": t.replace("_", " ")} for t in OFFENSE_TAGS],
+            "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "formations": list(m.formations) if m.formations else None, "text": m.text} for m in MOTIONS.values()],
             "formations": [{"id": k, "label": v["label"], "set": v["set"], "set_label": v["set_label"], "snap": v["snap"]} for k, v in FORMATIONS.items()],
             "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
