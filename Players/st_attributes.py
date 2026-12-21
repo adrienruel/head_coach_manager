@@ -75,6 +75,8 @@ def migrate(root=".", seed=2027) -> int:
         if os.path.exists(p(f)):
             df = pd.read_csv(p(f))
             m = df["player_id"].isin(new.index)
+            if not m.any():                                   # pandas 3 : une série vide de texte ne s'écrit pas dans une colonne float
+                continue
             for c in cols:
                 if c in df.columns:
                     df.loc[m, c] = df.loc[m, "player_id"].map(new[c])

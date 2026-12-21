@@ -26,6 +26,13 @@ SAMPLE_NOISE = 1.6            # bruit du choix des cibles quand la feuille est �
 OPPORTUNITY = 0.55            # part des occasions où le quarterback va vraiment à la ligne regarder la défense
 DEF_OPPORTUNITY = 0.40
 DEF_WEIGHTS = {"short": 0.5, "intermediate": 0.3, "deep": 0.2}
+# Situation : les « points de fit » disent qui bat le blitz, pas combien de yards le jeu rapporte. Mesuré sur 3 saisons simulées : un audible vers un screen
+# (4 yards par action) remplaçait un drive ou une roue (8 à 10 yards), même à 3rd and 9 : l'audible coûtait 2,8 yards par action. Le choix pèse donc aussi les yards.
+EV_YARDS = {"short": 4.0, "intermediate": 7.5, "deep": 11.0}      # gain moyen d'un jeu de passe selon sa profondeur (mesuré)
+RUN_EV = 4.3
+YARD_WEIGHT = 2.0             # points de fit par yard d'espérance perdu (400 matchs : à 1,0 l'audible coûtait encore 1 yard par action, à 2,0 il en rapporte 0,6)
+STICK_WEIGHT = 0.6            # points par yard manquant pour le premier down (3e et 4e down) en plus
+SHEET_YARD_WEIGHT = 0.4       # la feuille préfère aussi, à fit égal, des jeux qui gagnent des yards
 
 
 def clip(x, lo, hi):
@@ -55,6 +62,30 @@ def caller_of(team, side: str) -> Tuple[str, float]:
 def read_accuracy(quality: float) -> float:
     """Probabilité de bien lire la famille de couverture / le blitz à la ligne."""
     return clip(0.55 + 0.4 * (quality - 50.0) / 50.0, 0.4, 0.97)
+
+
+def expected_yards(call) -> float:
+    """Gain moyen du jeu appelé (course : moyenne ; passe : selon la profondeur du concept ; les écrans ajoutent leurs yards après la réception)."""
+    if call.kind == "pass":
+        c = PASS_CONCEPTS[call.play]
+        return EV_YARDS.get(c.depth, 6.0)
+    return RUN_EV
+
+
+def situation_cost(here, alt, situation: Optional[dict]) -> float:
+    """
+    Ce que coûte (positif) ou rapporte (négatif) le changement de jeu en yards, compte tenu de la situation : down, distance, yards parcourus depuis son en-but.
+    Aux 3e et 4e downs, rester sous la distance à parcourir pèse en plus ; près de la ligne, les yards au-delà de l'en-but ne comptent pas.
+    """
+    if not situation:
+        return 0.0
+    room = 100 - float(situation.get("yard_line", 50))
+    need = min(float(situation.get("distance", 10)), room)
+    ev_here, ev_alt = min(expected_yards(here), room), min(expected_yards(alt), room)
+    cost = YARD_WEIGHT * clip(ev_here - ev_alt, -2.0, 8.0)
+    if int(situation.get("down", 1)) >= 3:
+        cost += STICK_WEIGHT * (max(0.0, need - ev_alt) - max(0.0, need - ev_here))
+    return cost
 
 
 def call_value(call, cov_id: str, blitz: bool) -> float:
@@ -105,7 +136,8 @@ def build_sheet(team, side: str, know, key: str) -> List[dict]:
             pool = [c for c in PASS_CONCEPTS.values() if not c.trick] if kind == "pass" else [r for r in RUN_PLAYS.values() if _run_ok(r, "11") and not r.rpo]
             def score(c):
                 m = know(c.id) if know else None
-                return call_value(ai_mod.OffCall("11", kind, c.id, None, None, None), cov, blitz) + (0.04 * (m - 66.0) if m is not None else 0.0) + rng.gauss(0, noise)
+                alt = ai_mod.OffCall("11", kind, c.id, None, None, None)
+                return call_value(alt, cov, blitz) + SHEET_YARD_WEIGHT * (expected_yards(alt) - 6.0) + (0.04 * (m - 66.0) if m is not None else 0.0) + rng.gauss(0, noise)
             best = max(pool, key=score)
             sheet.append({"trigger": trig, "kind": kind, "play": best.id})
     else:
@@ -121,7 +153,7 @@ def _recall(awareness: float, mastery: Optional[float]) -> float:
     return clip(0.40 + 0.50 * (m - 66.0) / 34.0 + 0.35 * (awareness - 70.0) / 30.0, 0.05, 0.97)
 
 
-def offense_audible(call, dcall, sheet: List[dict], qb_awareness: float, qb_know, key: str):
+def offense_audible(call, dcall, sheet: List[dict], qb_awareness: float, qb_know, key: str, situation: Optional[dict] = None):
     """
     Le quarterback lit la défense. Retourne (nouvel appel ou None, info) ; info décrit la lecture et l'issue (None : aucun audible de la feuille ne s'applique).
     qb_know : fonction jeu -> maîtrise du quarterback (ou None). Result : « ok » (appelé) ou « forgot » (il ne s'en est pas souvenu : le jeu appelé reste).
@@ -144,7 +176,7 @@ def offense_audible(call, dcall, sheet: List[dict], qb_awareness: float, qb_know
         alt = ai_mod.OffCall(call.personnel, call.kind, r["play"], None, call.formation, call.motion)
         if not _legal(alt) or (call.kind == "run" and not _run_ok(RUN_PLAYS[r["play"]], call.personnel)):
             continue
-        gain = call_value(alt, perceived, blitz_seen) - here
+        gain = call_value(alt, perceived, blitz_seen) - here - situation_cost(call, alt, situation)
         if gain >= best_gain:
             best, best_gain = alt, gain
     if best is None:

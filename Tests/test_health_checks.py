@@ -58,3 +58,54 @@ class Alerts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewFeatures(unittest.TestCase):
+    """Contrôles des situations, du no huddle, des audibles, de l'usure et des playoffs (journaux de match fabriqués)."""
+
+    @staticmethod
+    def _play(down=1, dist=10, yard=30, **call):
+        return {"type": "pass", "yards": 5, "first_down": False, "situation": {"down": down, "distance": dist, "yard_line": yard, "quarter": 2, "clock": 600, "offense": "A", "defense": "B"},
+                "offense_call": call, "on_field": {"offense": ["p1"], "defense": ["p2"]}}
+
+    def _run(self, files, status=None):
+        import json
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "Games", "2030", "GameLogs"))
+            for name, events in files.items():
+                with open(os.path.join(tmp, "Games", "2030", "GameLogs", f"{name}_events.json"), "w", encoding="utf-8") as f:
+                    json.dump(events, f)
+            try:
+                os.chdir(tmp)
+                return H._feature_metrics(2030)
+            finally:
+                os.chdir(old)
+
+    def test_situation_rates_no_huddle_and_audibles(self):
+        plays = [self._play(down=3, dist=12, no_huddle=(i % 4 == 0), audible=("check" if i % 2 else None),
+                            audible_info={"offense": {"result": "ok" if i % 2 else "forgot"}}) for i in range(400)]
+        for i, e in enumerate(plays):
+            e["first_down"] = i % 4 == 0
+            e["yards"] = 9 if e["offense_call"]["audible"] else 5
+        m = self._run({"1": plays})
+        self.assertAlmostEqual(m["sit_third_long_rate"], 0.25)
+        self.assertAlmostEqual(m["no_huddle_share"], 25.0)
+        self.assertAlmostEqual(m["audible_share"], 50.0)
+        self.assertAlmostEqual(m["audible_yards_gap"], 4.0)
+
+    def test_a_player_hurt_in_a_round_is_caught_if_he_plays_the_next(self):
+        hurt = {"type": "injury", "players": {"player": {"id": "p9"}}, "situation": {}, "offense_call": {}, "on_field": {}}
+        back = self._play()
+        back["on_field"] = {"offense": ["p9"], "defense": []}
+        m = self._run({"WC_1": [hurt], "DR_1": [back]})
+        self.assertEqual(m["playoff_injured_played"], 1)
+        self.assertEqual(self._run({"WC_1": [hurt], "DR_1": [self._play()]})["playoff_injured_played"], 0)
+
+    def test_the_situation_reference_alerts_when_the_engine_drifts(self):
+        self.assertTrue(any("3rd and long" in a for a in H.extra_alerts(history(sit_third_long_rate=[0.45] * 5))))
+        self.assertEqual(H.extra_alerts(history(sit_third_long_rate=[0.28] * 5)), [])
+
+    def test_new_thresholds_alert(self):
+        self.assertTrue(any("no huddle" in a for a in H.extra_alerts(history(no_huddle_share=[40.0] * 5))))
+        self.assertTrue(any("Wear of the teams" in a for a in H.extra_alerts(history(playoff_wear_gap=[-3.0] * 5))))

@@ -667,7 +667,8 @@ class Game:
         ev_info = {}
         if not human and call.kind in ("run", "pass") and not audible:
             by = AU.caller_of(off_t, "offense")[0]
-            new, info = AU.offense_audible(call, dcall, self._audible_sheet(off_t, "offense"), off.qb["awareness"], lambda pl: KN.mastery_of(off.qb, pl), key)
+            new, info = AU.offense_audible(call, dcall, self._audible_sheet(off_t, "offense"), off.qb["awareness"], lambda pl: KN.mastery_of(off.qb, pl), key,
+                                         {"down": self.down, "distance": self.dist, "yard_line": self.yard})
             if info:
                 info["by"] = by
                 ev_info["offense"] = info
