@@ -19,6 +19,12 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 ## Étape 3 : joueurs hors noyau (à faire)
 - Route choisie dans le catalogue, sans amener de défenseur dans la zone du noyau ; protection minimale ; noyau dans les deux premières lectures.
 
+## Étape 4 : banc de test (fait : FootballEngine/play_lab.py)
+- Les routes modifiées pèsent réellement : le moteur 2D les joue, sans bonus ajouté.
+- Alerte (sans blocage) si, face à la meilleure réponse défensive, le jeu modifié dépasse nettement l'origine ou le plafond des jeux existants.
+- Référence des jeux existants : Specs/play_lab_reference.txt.
+
 ## À trancher
-- Les routes modifiées changent-elles le résultat ? Proposition : bonus / malus faible, plafonné, avec contrepartie.
+- Le moteur abstrait (matchs simulés) ignore les routes : y reporter l'écart mesuré en 2D.
+- Jeux existants déjà très au-dessus des autres (deep, angle, curl, toss_right, stretch_right) : à rééquilibrer ?
 - Formations existantes avec un tight end couvert (ex. trey en 11, ace en 12) : le moteur peut-il lui envoyer le ballon ? À vérifier.
