@@ -31,7 +31,8 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
             "routes": [r for r in G.ROUTES if r not in plays2d.SCREEN_ROUTES],
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
-            "saved": TS.get(save["team"]).get("custom_plays") or []}
+            "saved": TS.get(save["team"]).get("custom_plays") or [],
+            "my_formations": TS.get(save["team"]).get("custom_formations") or []}
 
 
 def _parse(design: dict) -> CP.CustomPlay:
@@ -63,10 +64,11 @@ def preview(save, body: dict):
     design = dict(body.get("design") or {})
     cp = _parse(design)
     report = CF.validate(cp.spots, cp.personnel, cp.snap)
-    out = {"errors": list(report.errors), "covered": report.covered, "plays": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0}
+    out = {"errors": list(report.errors), "covered": report.covered, "plays": [], "concepts": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0}
     if not report.legal:
         return out
     eligibility = CE.eligibility(cp.spots, cp.personnel, cp.snap)
+    out["concepts"] = [{"label": c.label, "ok": eligibility[cid].eligible, "reason": eligibility[cid].reason} for cid, c in C.CONCEPTS.items()]
     rbs = OFF_PERSONNEL[cp.personnel].rb
     sides = {}
     for play in LAB.supported():
@@ -114,6 +116,23 @@ def delete_play(save, body: dict):
     plays = [p for p in TS.get(save["team"]).get("custom_plays") or [] if p["name"] != body.get("name")]
     TS.update(save["team"], {"custom_plays": plays or None})
     return {"saved": plays}
+
+
+def save_formation(save, body: dict):
+    d = body.get("design") or {}
+    try:
+        new = CP.clean_formation({"name": body.get("name") or "", **{k: d[k] for k in ("personnel", "snap", "spots")}})
+    except (KeyError, TypeError) as e:
+        raise ValueError(f"Invalid formation: {e}")
+    forms = [f for f in TS.get(save["team"]).get("custom_formations") or [] if f["name"] != new["name"]] + [new]
+    TS.update(save["team"], {"custom_formations": forms})
+    return {"my_formations": forms}
+
+
+def delete_formation(save, body: dict):
+    forms = [f for f in TS.get(save["team"]).get("custom_formations") or [] if f["name"] != body.get("name")]
+    TS.update(save["team"], {"custom_formations": forms or None})
+    return {"my_formations": forms}
 
 
 def saved_play(team: str, name: str) -> Optional[CP.CustomPlay]:

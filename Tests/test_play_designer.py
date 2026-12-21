@@ -47,6 +47,17 @@ class Designer(unittest.TestCase):
         d["spots"] = [[lab, g, 1.0, dy] for lab, g, dx, dy in d["spots"]]
         self.assertTrue(PD.preview(SAVE, {"design": d})["errors"])
 
+    def test_formation_save_and_delete(self):
+        design = self.design()
+        saved = PD.save_formation(SAVE, {"name": "Doubles", "design": design})["my_formations"]
+        self.assertEqual(PD.view(SAVE)["my_formations"], saved)
+        self.assertTrue(any(c["ok"] for c in PD.preview(SAVE, {"design": design})["concepts"]))
+        bad = {**design, "spots": design["spots"][:4]}
+        for body in ({"name": "", "design": design}, {"name": "Broken", "design": bad}):
+            with self.assertRaises(ValueError):
+                PD.save_formation(SAVE, body)
+        self.assertEqual(PD.delete_formation(SAVE, {"name": "Doubles"})["my_formations"], [])
+
     def test_save_call_and_delete(self):
         PD.save_play(SAVE, {"name": "My smash", "design": self.design()})
         self.assertIsNotNone(PD.saved_play("Patriots", "My smash"))

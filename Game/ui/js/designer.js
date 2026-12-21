@@ -4,8 +4,8 @@ async function vDesigner(){
   try{
     if(!DSG||DSG.team!==S.team){
       const m=await api("/api/designer");
-      DSG={team:S.team,meta:m,design:{...m.start,play:"smash",side:"left",choice:0,changes:{}},name:""};
-    }else DSG.meta.saved=(await api("/api/designer?personnel="+DSG.design.personnel)).saved;
+      DSG={team:S.team,meta:m,design:{...m.start,play:"smash",side:"left",choice:0,changes:{}},name:"",fname:""};
+    }else{const m=await api("/api/designer?personnel="+DSG.design.personnel);DSG.meta.saved=m.saved;DSG.meta.my_formations=m.my_formations}
     DSG.result=await api("/api/designer_result");
   }catch(e){toast(e.message,true);return}
   await dsgPreview();
@@ -25,6 +25,16 @@ async function dsgSave(){
 }
 async function dsgDelete(i){
   try{DSG.meta.saved=(await api("/api/designer_delete",{name:DSG.meta.saved[i].name})).saved;delete cache.playbook;dsgDraw()}catch(e){toast(e.message,true)}
+}
+async function dsgSaveFormation(){
+  try{DSG.meta.my_formations=(await api("/api/designer_formation_save",{name:DSG.fname,design:DSG.design})).my_formations;toast("Formation saved");dsgDraw()}catch(e){toast(e.message,true)}
+}
+async function dsgDeleteFormation(i){
+  try{DSG.meta.my_formations=(await api("/api/designer_formation_delete",{name:DSG.meta.my_formations[i].name})).my_formations;dsgDraw()}catch(e){toast(e.message,true)}
+}
+async function dsgOpenFormation(i){
+  const {name,...f}=JSON.parse(JSON.stringify(DSG.meta.my_formations[i]));
+  try{const m=await api("/api/designer?personnel="+f.personnel);DSG.meta=m;Object.assign(DSG.design,f,{changes:{}});DSG.fname=name;dsgPreview()}catch(e){toast(e.message,true)}
 }
 function dsgLoad(i){const {name,...d}=DSG.meta.saved[i];DSG.design=JSON.parse(JSON.stringify(d));DSG.name=name;dsgPreview()}
 
@@ -104,6 +114,11 @@ function dsgDraw(){
         <div class="row" style="margin-top:10px"><button class="btn" onclick="dsgTest()" ${p.routes.length?"":"disabled"}>Test this play</button>
           <input placeholder="Name your play" maxlength="40" value="${esc(DSG.name)}" oninput="DSG.name=this.value" style="width:170px">
           <button class="btn primary" onclick="dsgSave()" ${p.routes.length?"":"disabled"}>Save</button></div>
+        <h3 style="font-size:13px">My formations</h3>
+        <div class="row mb8"><input placeholder="Name your formation" maxlength="40" value="${esc(DSG.fname)}" oninput="DSG.fname=this.value" style="width:170px">
+          <button class="btn primary" onclick="dsgSaveFormation()" ${p.concepts.length?"":"disabled"}>Save formation</button></div>
+        ${(m.my_formations||[]).map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${esc(x.snap.replace("_"," "))}</span><span class="ml-auto"><button class="btn" onclick="dsgOpenFormation(${i})">Open</button> <button class="btn" onclick="dsgDeleteFormation(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No saved formation yet.</p>`}
+        ${p.concepts.length?`<details class="mb8"><summary>Concepts this formation allows: ${p.concepts.filter(c=>c.ok).length} / ${p.concepts.length}</summary>${p.concepts.map(c=>`<div class="fs12 ${c.ok?"good":"muted"}">${c.ok?"✓":"✗"} ${esc(c.label)}${c.ok?"":" — "+esc(c.reason)}</div>`).join("")}</details>`:""}
         <h3 style="font-size:13px">My plays</h3>${m.saved.length?m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.play.replace(/_/g," "))} · ${esc(x.personnel)}</span><span class="ml-auto"><button class="btn" onclick="dsgLoad(${i})">Open</button> <button class="btn" onclick="dsgDelete(${i})">Delete</button></span></div>`).join(""):`<p class="muted">No saved play yet.</p>`}
       </div></div></div>${dsgResult()}`;
   dsgDrag();

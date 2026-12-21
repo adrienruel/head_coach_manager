@@ -57,6 +57,18 @@ def from_dict(d: dict) -> CustomPlay:
     return cp
 
 
+def clean_formation(d: dict) -> dict:
+    """Formation nommée du joueur : refusée si elle n'est pas légale."""
+    name, personnel, snap = str(d["name"]).strip()[:40], str(d["personnel"]), str(d["snap"])
+    spots = tuple(CF.Spot(str(lab), str(group), float(dx), float(dy)) for lab, group, dx, dy in d["spots"])
+    errors = list(CF.validate(spots, personnel, snap).errors)
+    if not errors and {s.label: s.group for s in spots} != labels(personnel):
+        errors.append(f"player labels must be {labels(personnel)}")
+    if not name or errors:
+        raise ValueError("Illegal formation: " + ("; ".join(errors) or "it needs a name"))
+    return {"name": name, "personnel": personnel, "snap": snap, "spots": [[s.label, s.group, s.dx, s.dy] for s in spots]}
+
+
 def labels(personnel: str) -> Dict[str, str]:
     """Étiquette -> poste, pour ce personnel."""
     p = OFF_PERSONNEL[personnel]

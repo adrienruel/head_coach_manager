@@ -8,7 +8,7 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations")
 _cache = {"mtime": None, "data": {}}
 MAX_CUSTOM = 30
 
@@ -93,6 +93,14 @@ def validate(fields: dict) -> dict:
                 clean.append({"name": str(p["name"])[:40], **CP.to_dict(cp)})
             plays = clean
         out["custom_plays"] = plays
+    if "custom_formations" in fields:
+        forms = fields["custom_formations"]
+        if forms is not None:
+            from FootballEngine import custom_play as CP
+            if len(forms) > MAX_CUSTOM:
+                raise ValueError(f"A playbook holds at most {MAX_CUSTOM} custom formations.")
+            forms = [CP.clean_formation(f) for f in forms]
+        out["custom_formations"] = forms
     return out
 
 
