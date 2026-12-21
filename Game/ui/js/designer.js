@@ -149,7 +149,7 @@ function dsgResult(){
 }
 /* la conception dans la forme que le serveur renvoie avec le résultat (mêmes clés, même ordre) */
 const dsgStable=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
-function dsgKey(){const d=DSG.design;return {...(d.concept?{concept:d.concept}:{}),play:d.play,personnel:d.personnel,snap:d.snap,side:d.side,choice:d.choice,changes:d.changes,spots:d.spots}}
+function dsgKey(){const d=DSG.design;return {...(d.concept?{concept:d.concept}:{}),...(d.motion?{motion:d.motion}:{}),play:d.play,personnel:d.personnel,snap:d.snap,side:d.side,choice:d.choice,changes:d.changes,spots:d.spots}}
 function dsgRouteName(r){return r.startsWith("path:")||r.startsWith("abs:")?"drawn":r.replace(/_/g," ")}
 /* concept de course : trou, schéma de bloc, linemen qui tirent, porteur, tâches */
 function dsgRunEditor(c){
@@ -214,6 +214,7 @@ function dsgDraw(){
           <label class="muted"><input type="checkbox" ${DSG.drawing.settle?"checked":""} onchange="DSG.drawing.settle=this.checked;DSG.drawing.pts.length?dsgApplyDrawing():dsgDraw()"> stops at the end</label>
           <button class="btn primary" onclick="DSG.drawing=null;dsgDraw()">Done</button></div>`:""}<div class="row mb8"><label class="muted">Play <select onchange="dsgPlay(this.value)">${own?`<optgroup label="My concepts">${own}</optgroup>`:""}${d.concept?plays.replace(/ selected/g,""):plays}</select></label>
           ${sides.length>1?`<label class="muted">Side <select onchange="dsgSet('side',this.value)">${sides.map(x=>opt(x,x,d.side)).join("")}</select></label>`:""}
+          <label class="muted" title="Saved with the play. Formation + motion is one look: the defense remembers which plays come out of it.">Motion <select onchange="dsgSet('motion',this.value)">${opt("","none",d.motion||"")}${(m.motions||[]).filter(x=>!cur||x.kinds.includes(cur.kind||"pass")).map(x=>opt(x.id,x.label,d.motion||"")).join("")}</select></label>
           ${p.choices>1?`<label class="muted">Variant <select onchange="dsgSet('choice',+this.value)">${Array.from({length:p.choices},(_,i)=>opt(i,i+1,d.choice)).join("")}</select></label>`:""}</div>
         ${p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join("")}
         ${rows?`<table><thead><tr><th>Player</th><th>Route</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}

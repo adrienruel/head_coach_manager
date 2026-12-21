@@ -8,6 +8,7 @@ import json
 import re
 from typing import Dict, List, Optional
 
+from FootballEngine.motions import MOTIONS
 from FootballEngine import (concepts as C, custom_concept as CC, custom_coverage as CCV, custom_formation as CF, custom_front as CFR,
                             custom_play as CP, custom_pressure as CPR, custom_run as RUN, geometry as G, play_lab as LAB, team_settings as TS)
 from FootballEngine.playbook import DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
@@ -50,6 +51,7 @@ def context(save: Optional[dict] = None) -> str:
     deff = "\n".join(f"- `{k}`: {p.dl} DL, {p.lb} LB, {p.cb} CB, {p.s} S" for k, p in DEF_PERSONNEL.items())
     forms = "\n".join(f"- `{k}` ({f.get('set_label') or f.get('label') or k}, {f['snap']}): personnel "
                       + ", ".join(p for p in OFF_PERSONNEL if formation_allowed(k, p, 'pass') or formation_allowed(k, p, 'run')) for k, f in FORMATIONS.items())
+    motions = "\n".join(f"  - `{m.id}` ({', '.join(m.kinds)}): {m.text}" for m in MOTIONS.values())
     limits = ", ".join(f"{n} {section}" for section, (_f, _l, n) in SECTIONS.items())
     return f"""# Head Coach Manager: convert my playbook
 
@@ -83,11 +85,13 @@ Formations already in the game (usable by their id in a play):
 {forms}
 
 ### Plays: `plays`
-`{{"name", "formation", "play" or "concept", "side", "changes"}}`
+`{{"name", "formation", "play" or "concept", "side", "changes", "motion"}}`
 - `formation`: a name from your `formations`, or an id above (then add `"personnel"`).
 - `play`: an existing play below, when the playbook's play is the same idea. Otherwise `concept`: the name of one of your `concepts`.
 - `side` (optional): `left` or `right`, the side the concept is run to.
 - `changes` (optional, pass plays): `{{label: route}}` for players outside the concept's core, to match the drawing.
+- `motion` (optional): a player moving before the snap, only if the playbook draws it. One of:
+{motions}
 
 Pass plays:
 {passes}
@@ -191,6 +195,7 @@ def _play(d: dict, formations: dict, concepts: dict):
         design["play"] = str(d.get("play"))
         if design["play"] not in LAB.supported():
             raise ValueError(f"unknown play \"{design['play']}\"")
+    motion = str(d.get("motion") or "")
     wanted = str(d.get("side") or "")
     sides = [s for s in (wanted, "left", "right", "both") if s in ("left", "right", "both")]
     built = None
@@ -209,7 +214,13 @@ def _play(d: dict, formations: dict, concepts: dict):
             kept[str(lab)] = str(route)
         else:
             notes.append(f"{lab} keeps the play's assignment")
-    return {"name": name, **CP.to_dict(CP.from_dict({**design, "side": side, "changes": kept}))}, ", ".join(notes)
+    final = {**design, "side": side, "changes": kept}
+    if motion:
+        if CP.build(CP.from_dict({**final, "motion": motion})).legal:
+            final["motion"] = motion
+        else:
+            notes.append(f"motion {motion} is not possible here: saved without it")
+    return {"name": name, **CP.to_dict(CP.from_dict(final))}, ", ".join(notes)
 
 
 def plan(team: str, data: dict):

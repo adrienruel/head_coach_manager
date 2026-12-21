@@ -25,6 +25,7 @@ class CustomPlay:
     changes: Dict[str, str] = field(default_factory=dict)       # joueur libre -> route (passes seulement)
     choice: int = 0                             # plusieurs noyaux possibles du même côté (ex. stick : flat du #3 ou du back)
     concept: Optional[dict] = None              # concept créé par le joueur (custom_concept.clean) ; `play` est alors la passe générique de même profondeur
+    motion: Optional[str] = None                # motion enregistrée avec le jeu : avec la formation, c'est la procédure que la défense apprend
 
     @property
     def kind(self) -> str:
@@ -47,6 +48,8 @@ class Built:
 
 def to_dict(cp: CustomPlay) -> dict:
     extra = {"concept": cp.concept} if cp.concept else {}
+    if cp.motion:
+        extra["motion"] = cp.motion
     return {**extra, "play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
             "spots": [[s.label, s.group, s.dx, s.dy] for s in cp.spots]}
 
@@ -55,7 +58,8 @@ def from_dict(d: dict) -> CustomPlay:
     spots = tuple(CF.Spot(str(lab), str(group), float(dx), float(dy)) for lab, group, dx, dy in d["spots"])
     concept = CC.clean(d["concept"]) if d.get("concept") else None
     cp = CustomPlay(CC.base_play(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
-                    {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept)
+                    {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept,
+                    str(d["motion"]) if d.get("motion") else None)
     if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in OFF_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
     return cp
@@ -89,6 +93,20 @@ def from_formation(formation: str, personnel: str) -> Tuple[CF.Spot, ...]:
     unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
     slots = G.offense_alignment(unit, formation, 30.0, G.MID)
     return tuple(CF.Spot(s.label, s.group, round(s.x - 30.0, 2), round(s.y - G.MID, 2)) for s in slots if s.group not in ("OL", "QB"))
+
+
+def _motion_problem(cp: CustomPlay) -> str:
+    """Pourquoi la motion du jeu est impossible depuis cette formation ("" : elle est jouable)."""
+    from FootballEngine import motions as MO, presnap2d
+    ok, why = MO.compatible(cp.motion, None, cp.personnel, cp.kind)
+    if not ok:
+        return why
+    n = OFF_PERSONNEL[cp.personnel]
+    mk = lambda k: [SimpleNamespace() for _ in range(k)]  # noqa: E731
+    unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
+    slots = G.offense_alignment(unit, cp.snap, 30.0, G.MID, {s.label: (s.dx, s.dy) for s in cp.spots})
+    ok, why = presnap2d.applicable(slots, cp.motion, 30.0, G.MID)
+    return "" if ok else why
 
 
 def _fits(cp: CustomPlay, option: CE.Option) -> bool:
@@ -125,6 +143,11 @@ def build(cp: CustomPlay) -> Built:
     if cp.kind == "run" and not cp.concept and OFF_PERSONNEL[cp.personnel].rb < RUN_PLAYS[cp.play].min_rb:
         out.errors.append(f"{cp.play} needs {RUN_PLAYS[cp.play].min_rb} running backs")
         return out
+    if cp.motion:
+        problem = _motion_problem(cp)
+        if problem:
+            out.errors.append(f"motion not possible: {problem}")
+            return out
 
     if cp.concept:
         family = cp.concept["name"]

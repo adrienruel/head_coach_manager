@@ -41,6 +41,10 @@ def from_events(events, into=None):
         s = e["situation"]
         off, dfn = out.setdefault(s["offense"], {"off": {}, "cov": {}, "blitz": {}}), out.setdefault(s["defense"], {"off": {}, "cov": {}, "blitz": {}})
         _habits(e, off, dfn)
+        oc = e.get("offense_call") or {}
+        if oc.get("look") and oc.get("look_play"):                            # le carnet : procédure -> jeux vus
+            seen = off.setdefault("looks", {}).setdefault(oc["look"], {})
+            seen[oc["look_play"]] = seen.get(oc["look_play"], 0) + 1
         mode = (e.get("offense_call") or {}).get("clock_mode")
         if mode:                                                               # 2-minute offense (« hurry ») / 5-minute offense (« milk ») : scouting à part
             sp = off.setdefault("special", {}).setdefault("two_minute" if mode == "hurry" else "five_minute", {})
@@ -62,6 +66,20 @@ def from_events(events, into=None):
 
 
 def load(year):
+    """Tendances de la saison ; le carnet des procédures garde aussi la saison d'avant, à moitié poids."""
+    data = _read(year)
+    if isinstance(year, int):
+        for team, d in _read(year - 1).items():
+            for look, plays in (d.get("looks") or {}).items():
+                mine = data.setdefault(team, {"off": {}, "cov": {}, "blitz": {}})
+                seen = mine.setdefault("looks", {}).setdefault(look, {})
+                for entry, n in plays.items():
+                    if n // 2:
+                        seen[entry] = seen.get(entry, 0) + n // 2
+    return data
+
+
+def _read(year):
     p = path(year)
     if not os.path.exists(p):
         return {}
@@ -71,7 +89,7 @@ def load(year):
 
 def update(year, game_ids):
     """Ajoute les matchs `game_ids` (leurs fichiers d'événements) aux tendances de la saison. Retourne le nombre de matchs lus."""
-    data = load(year)
+    data = _read(year)
     n = 0
     for gid in game_ids:
         p = f"Games/{year}/GameLogs/{gid}_events.json"

@@ -6,6 +6,7 @@ appelables en match (live_match). Le test (play_lab) prend quelques dizaines de 
 from dataclasses import replace
 from typing import Dict, Optional
 
+from FootballEngine.motions import MOTIONS
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB
 from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
@@ -31,6 +32,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
     return {"personnel": [{"id": k, "label": k} for k in OFF_PERSONNEL], "formations": presets(personnel), "formation": formation,
             "start": {"personnel": personnel, "snap": FORMATIONS[formation]["snap"], "spots": spots},
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
+            "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "text": m.text} for m in MOTIONS.values()],
             "routes": CC.routes(),
             "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,

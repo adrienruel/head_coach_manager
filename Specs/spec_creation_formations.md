@@ -91,3 +91,11 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - Lecture ratée : selon la maîtrise de la couverture et la lucidité du défenseur, il applique un autre cas.
 - La Cover 4 du livre est une Quarters de lecture (et non plus quatre zones profondes).
 - Trips : un défenseur près de la ligne lit le #3 (table « #3 » du côté : #3, #2 ou zone courte) et le safety opposé peut « poach » (il prend le #3 s'il monte vertical, sinon il reste haut). Modèle « Trips » ; son test se joue contre une formation trips.
+
+## Le carnet de la défense (FootballEngine/looks.py)
+
+- Une procédure = formation + motion (« sans motion » compte). Une formation du joueur a la sienne ; un jeu perso aligné comme une formation du jeu compte comme elle.
+- La défense retient les jeux vus par procédure : match en cours, film de la saison, saison précédente à moitié poids.
+- Elle mise à la 3e fois (2 sur 2 vus), davantage ensuite, plus tôt si le coordinateur est bon ; sous 60 % pour le jeu le plus vu, la procédure ne dit rien.
+- Jeu attendu : points pour la défense et, chez une IA, tags ajustés. Autre jeu depuis la même procédure : l'attaque en profite.
+- Les jeux perso enregistrent leur motion ; l'import de playbook accepte « motion ».

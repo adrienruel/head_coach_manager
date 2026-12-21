@@ -13,6 +13,7 @@ from FootballEngine import team_settings as TSET
 from FootballEngine import gameplan as GP
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MO
+from FootballEngine import looks as LK
 from FootballEngine import nohuddle as NH
 from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
@@ -163,6 +164,7 @@ class Game:
             self.tend[viewer.name].seed(other.name, off=h.get("off"), scale=q_def)
             self.tend[viewer.name].seed(other.name, cov=h.get("cov"), blitz=h.get("blitz"), scale=q_off)
             self.tend[viewer.name].seed_special(other.name, h.get("special"), scale=q_def)
+            self.tend[viewer.name].seed_looks(other.name, h.get("looks"), scale=q_def)
 
     # ------------------------------------------------------------------ rotation, fatigue, blessures
     ST_SCALE = {"KO": 1.6, "KR": 1.6, "PUNT": 1.2, "PR": 1.2, "FG": 0.6, "FGB": 0.7}      # intensité des équipes spéciales (blessures, fatigue)
@@ -388,8 +390,9 @@ class Game:
         if call.no_huddle is not None:                                              # votre choix (case « No huddle ») ; la 5-minute offense n'y va jamais
             self._nh = bool(call.no_huddle) and mode != "milk"
             self.ai_off[off_t.name].nh_package = None
-        dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call) or \
-            self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
+        dcall = self._custom(def_t.name, "defense_call", s, call.personnel, validate=ai_mod.validate_def_call)
+        own_defense = dcall is not None                                             # vos tags sont les vôtres : le carnet ne les change pas
+        dcall = dcall or self.ai_def[def_t.name].call(s, call.personnel, self.tend[def_t.name], off_t.name, off_t.oc)
         if self._nh:
             call, dcall = self._freeze_personnel(off_t.name, call, dcall)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
@@ -400,15 +403,30 @@ class Game:
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
+        seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         if self.audibles:
             call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name))
-        if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y), call.motion, self.yard, self.ball_y)[0]:
+        built = None
+        if call.custom:
+            from FootballEngine import custom_play
+            built = custom_play.build(call.custom)
+        if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y, built.spots if built else None),
+                                              call.motion, self.yard, self.ball_y)[0]:
             call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
         if call.motion:
             pen = self._motion_penalty(call, off, off_t)
             if pen:
                 return self._emit(pen, pen.situation)
+        # la défense voit la procédure (formation + motion) et ouvre son carnet : elle peut miser sur le jeu qu'elle attend
+        look = LK.key(LK.formation_id(formation, seen_custom), call.motion)
+        found = LK.read(self.tend[def_t.name].looks[off_t.name].get(look), def_t.dc.gameplanning)
+        if found and not own_defense and LK.bets(found, self._motion_key() or f"noseed|{len(self.events) + 1}"):
+            dcall = ai_mod.DefCall(dcall.personnel, dcall.coverage, dcall.blitz, LK.tags(found), dcall.press, dcall.pass_est, dcall.front)
+        played = LK.entry(call.kind, call.play, built.concept if built else None)
+        self._look_points = LK.points(found, played)
+        for viewer in self.tend.values():
+            viewer.record_look(off_t.name, look, played)
         self._last_snap = (off_t.name, call.personnel, dcall.personnel, len(self.events) + 1)
         for viewer in self.tend.values():
             if mode:
@@ -437,9 +455,10 @@ class Game:
             self._audible_info = {}
         self._layout = {}                        # jeu personnalisé : positions et tracés de ce snap (un audible ou un changement de personnel l'annule)
         own_concept = None                       # concept créé par le joueur : joué à la place du jeu générique, avec sa propre maîtrise
+        ev.offense_call["look"], ev.offense_call["look_play"] = look, played
+        if found:
+            ev.defense_call["read"] = found
         if call.custom:
-            from FootballEngine import custom_play
-            built = custom_play.build(call.custom)
             self._layout = {"spots": built.spots, "routes": built.routes}
             ev.offense_call["custom"] = True
             own_concept = built.concept
@@ -903,6 +922,7 @@ class Game:
         pa += bonus + self.scheme_pts[off_t.name]["off"]
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + front_of(dcall.front).run
+        pd_ += self._look_points
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
@@ -942,6 +962,7 @@ class Game:
         pa += bonus + self.scheme_pts[off_t.name]["off"]
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
+        pd_ += self._look_points
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "pass", concept.depth)
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o

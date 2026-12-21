@@ -74,8 +74,8 @@ def validate_off_call(call: OffCall):
     if call.custom is not None:                            # la légalité de la formation du joueur remplace formation_allowed
         from FootballEngine import custom_play
         cp = call.custom
-        if (cp.play, cp.kind, cp.personnel, cp.snap) != (call.play, call.kind, call.personnel, call.formation) or call.motion:
-            raise ValueError("Custom play does not match the call (play, personnel, formation = snap, no motion)")
+        if (cp.play, cp.kind, cp.personnel, cp.snap, cp.motion) != (call.play, call.kind, call.personnel, call.formation, call.motion):
+            raise ValueError("Custom play does not match the call (play, personnel, formation = snap, motion)")
         built = custom_play.build(cp)
         if not built.legal:
             raise ValueError("Illegal custom play: " + "; ".join(built.errors))
@@ -167,6 +167,20 @@ class Tendencies:
         self.depth = defaultdict(lambda: defaultdict(int))   # équipe en attaque -> profondeur des passes (short / intermediate / deep) -> compte
         self.detail = defaultdict(lambda: defaultdict(int))  # idem, avec les courses (inside / outside) : ce que la défense peut parier avec ses tags
         self.special = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # équipe en attaque -> 2-minute / 5-minute offense -> « kind », « play:<id> », « pers:<code> » -> compte
+        self.looks = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))     # équipe en attaque -> procédure (formation+motion) -> jeu vu -> compte
+
+    def record_look(self, team, look, entry):
+        self.looks[team][look][entry] += 1
+
+    def seed_looks(self, team, looks, scale: float = 1.0):
+        """Film de la saison : {procédure: {jeu: n}} ; le poids d'une procédure est plafonné."""
+        from FootballEngine.looks import CAP
+        for look, plays in (looks or {}).items():
+            total = sum(plays.values()) or 1
+            f = min(1.0, CAP / total) * scale
+            for entry, n in plays.items():
+                if round(n * f):
+                    self.looks[team][look][entry] += int(round(n * f))
 
     def record_off(self, team, bucket, kind):
         self.off[team][(bucket, kind)] += 1

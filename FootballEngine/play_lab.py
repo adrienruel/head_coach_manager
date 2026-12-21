@@ -61,6 +61,7 @@ def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Opt
     cov, blitz = COVERAGES[call[0]], BLITZES[call[1]]
     kind = "run" if play in RUN_PLAYS else "pass"
     layout = {}
+    motion = custom.motion if custom is not None else None
     concept, key, run_play = PASS_CONCEPTS.get(play), play, RUN_PLAYS.get(play)
     if custom is None:
         form, code = _look(play)
@@ -88,11 +89,12 @@ def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Opt
             _drill(off, dfn, key, drill)
         if kind == "run":
             res = plays2d.run_2d(off, dfn, run_play, cov, tags, th.oc.play_calling, ta.dc.gameplanning, rng,
-                                 formation=form, blitz=blitz, los=los, record=False, press=press, **layout)
+                                 formation=form, blitz=blitz, los=los, record=False, press=press,
+                                 motion=motion, motion_key=str(i), **layout)
             lost = res.fumble_lost
         else:
             res = plays2d.pass_2d(off, dfn, concept, cov, blitz, None, tags, th.oc.play_calling, ta.dc.gameplanning, rng,
-                                  100 - los, formation=form, press=press, record=False, **layout)
+                                  100 - los, formation=form, press=press, record=False, motion=motion, motion_key=str(i), **layout)
             lost = res.kind == "interception"
         out.append(-TURNOVER if lost else min(res.yards, 100 - los))
     return out

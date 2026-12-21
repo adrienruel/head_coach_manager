@@ -13,6 +13,7 @@ from FootballEngine import adapter, callsheet, concepts, recap, render_text, ros
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
+from FootballEngine import looks as LK
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, modes
 
@@ -32,19 +33,25 @@ class LiveController:
             if call is not None:
                 self.live.sheet_calls += 1
                 return call
-        ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(),
+        me = game.offense
+        them = game.other(me)
+        burned = LK.labelled(LK.burned(game.tend[them].looks[me], game.teams[them].dc.gameplanning), me)      # ce que leur défense a lu chez vous
+        ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(), "burned": burned[:6],
                                         "nh_package": game._nh_package(game.teams[game.offense])})
         if ans is not None and ans.get("spike"):
             return OffCall("11", "spike", "spike", None, None)
         if ans is not None and ans.get("custom"):
             from Game import play_designer
             cp = play_designer.saved_play(self.live.user, ans["custom"])
-            return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, None, ans.get("no_huddle"), cp)
+            return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, ans.get("no_huddle"), cp)
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None,
                                       ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None)
 
     def defense_call(self, s, off_personnel, game):
-        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line})
+        them = game.offense
+        me = game.other(them)
+        burned = LK.labelled(LK.burned(game.tend[me].looks[them], game.teams[me].dc.gameplanning), them)      # votre carnet sur leur attaque
+        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6]})
         if ans is None:
             return None
         tags = ans.get("tags") or [None, None]
@@ -240,7 +247,7 @@ class LiveMatch:
                 cp = play_designer.saved_play(team, c["custom"])
                 if cp is None:
                     raise ValueError("Unknown custom play.")
-                validate_off_call(OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, custom=cp))
+                validate_off_call(OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, custom=cp))
                 return {"custom": c["custom"], "no_huddle": c["no_huddle"] if isinstance(c.get("no_huddle"), bool) else None}
             call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
                     "formation": c.get("formation") or None, "motion": c.get("motion") or None,

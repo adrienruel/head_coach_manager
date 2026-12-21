@@ -198,6 +198,9 @@ function lookReading(look){
   const shell=deep>=2?"shell with 2 deep safeties (Cover 2 / 4 / 6 probable)":deep===1?"1 deep safety (Cover 1 / 3 probable)":"no deep safety (Cover 0: likely blitz)";
   return `Read: ${shell} · ${box} defenders in the box${box>=8?" (loaded box: the race is difficult)":box<=6?" (light box: the race is favorable)":""}.`;
 }
+function lookList(rows,title,cls){
+  return rows&&rows.length?`<div class="row mb8" style="flex-wrap:wrap;gap:6px"><b class="${cls}">${title}</b>${rows.map(r=>`<span class="chip">${esc(r.formation_label)} + ${esc(r.motion_label)} → ${esc(r.play_label)} <span class="muted">${r.seen} of ${r.total}</span></span>`).join("")}</div>`:"";
+}
 function btnGrid(items,key,cur,onclickKey,extra=""){
   return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${esc(String(o.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'"))}')" ${extra}>${esc(o.label)}</button>`).join(" ");
 }
@@ -252,7 +255,7 @@ function decisionPanel(l){
     const myRow=mine.length?`<div class="row mb8"><b>My plays</b> ${mine.map((x,i)=>`<button class="btn" onclick="liveCustom(${i})">${esc(x.name)}</button>`).join(" ")}</div>`:"";
     return `<div class="card madden"><div class="row jsb"><h2 class="m0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
         <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
-      ${sh}${myRow}<div class="pbtabs">${tabs}</div>${subbar}
+      ${sh}${lookList(p.burned,"Their defense has read:","warn")}${myRow}<div class="pbtabs">${tabs}</div>${subbar}
       <div class="madgrid"><div class="madform"><div class="muted madh">Formation</div>${fcol}</div>
         <div class="madplays"><div class="ptiles">${tiles}</div></div>
         <div class="callside">${info}</div></div>
@@ -267,6 +270,7 @@ function decisionPanel(l){
     const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
     return `<div class="card"><h2 class="mt0">Your defense · ${ord(p.down)} & ${p.distance}</h2>
       <p>Opponent offense is in <b>personnel ${esc(p.off_personnel)}</b> (you do not see the game called).</p>
+      ${lookList(p.burned,"Your notebook on them:","good")}
       <p><span class="muted">Personnel</span> ${btnGrid(o.def_personnel,"d",LS.d_personnel,"d_personnel")}</p>
       <p><span class="muted">Cover</span> ${btnGrid(o.coverage.filter(x=>!x.personnel||x.personnel===LS.d_personnel),"d",coverFor(LS.d_personnel),"d_coverage")}</p>
       <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted fs12">(man: stunts the short, exposes the deep)</span></label>
