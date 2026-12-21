@@ -268,6 +268,9 @@ class PassConcept:
     play_action: bool = False                                # fausse remise : profite de la menace de la course
     fit_blitz: float = 0.0                                   # points pour l'attaque quand la défense blitze
     trick: bool = False                                      # jeu « truqué » : privilégié par les coachs qui aiment les trick plays
+    read_labels: Tuple[str, ...] = ()                        # concept du joueur (custom_concept) : progression par joueur, dans son ordre
+    rollout: bool = False                                    # concept du joueur : le QB sort de la poche
+    ctx_adj: float = 0.0                                     # concept du joueur : recalage 2D (les jeux du livre l'ont dans CONCEPT_ADJ)
 
 
 _R = lambda *r: tuple(r)  # noqa: E731

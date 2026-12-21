@@ -368,6 +368,8 @@ POST = {
     "/api/designer_delete": lambda s, b: play_designer.delete_play(s, b),
     "/api/designer_formation_save": lambda s, b: play_designer.save_formation(s, b),
     "/api/designer_formation_delete": lambda s, b: play_designer.delete_formation(s, b),
+    "/api/designer_concept_save": lambda s, b: play_designer.save_concept(s, b),
+    "/api/designer_concept_delete": lambda s, b: play_designer.delete_concept(s, b),
     "/api/season_start_shift": lambda s, b: __import__("Game.preseason", fromlist=["set_start_shift"]).set_start_shift(s, b.get("shift")),
     "/api/sit_focus": lambda s, b: training.set_sit_focus(s, b.get("situation")),
     "/api/live_decide": lambda s, b: live_match.decide(s, b),

@@ -9,9 +9,9 @@ Les étiquettes des joueurs sont celles du moteur (RB, FB, Y, Y2, H, X, Z, SL...
 """
 from dataclasses import dataclass, field
 from types import SimpleNamespace
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import concept_eligibility as CE, concepts as C, custom_formation as CF, geometry as G, plays2d
+from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, geometry as G, plays2d
 from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
 
@@ -24,6 +24,7 @@ class CustomPlay:
     side: str                                   # « left », « right » ou « both » : côté où le noyau du concept est monté
     changes: Dict[str, str] = field(default_factory=dict)       # joueur libre -> route (passes seulement)
     choice: int = 0                             # plusieurs noyaux possibles du même côté (ex. stick : flat du #3 ou du back)
+    concept: Optional[dict] = None              # concept créé par le joueur (custom_concept.clean) ; `play` est alors la passe générique de même profondeur
 
     @property
     def kind(self) -> str:
@@ -37,6 +38,7 @@ class Built:
     routes: Dict[str, str] = field(default_factory=dict)        # vide pour une course
     core: Dict[str, str] = field(default_factory=dict)
     free: List[str] = field(default_factory=list)               # tracés modifiables
+    concept: Optional[object] = None                            # PassConcept d'un concept du joueur (None : jeu du livre)
 
     @property
     def legal(self) -> bool:
@@ -44,14 +46,16 @@ class Built:
 
 
 def to_dict(cp: CustomPlay) -> dict:
-    return {"play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
+    extra = {"concept": cp.concept} if cp.concept else {}
+    return {**extra, "play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
             "spots": [[s.label, s.group, s.dx, s.dy] for s in cp.spots]}
 
 
 def from_dict(d: dict) -> CustomPlay:
     spots = tuple(CF.Spot(str(lab), str(group), float(dx), float(dy)) for lab, group, dx, dy in d["spots"])
-    cp = CustomPlay(str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
-                    {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0))
+    concept = CC.clean(d["concept"]) if d.get("concept") else None
+    cp = CustomPlay(CC.depth_of(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
+                    {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept)
     if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in OFF_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
     return cp
@@ -119,9 +123,14 @@ def build(cp: CustomPlay) -> Built:
         out.errors.append(f"{cp.play} needs {RUN_PLAYS[cp.play].min_rb} running backs")
         return out
 
-    family = C.PLAY_CONCEPT[cp.play]
-    found = CE.eligibility(cp.spots, cp.personnel, cp.snap)[family]
-    options = [o for o in found.options if _fits(cp, o)]
+    if cp.concept:
+        family = cp.concept["name"]
+        found = CC.eligibility(cp.concept, cp.spots, cp.personnel, cp.snap)
+        options = [o for o in found.options if o.side == cp.side]
+    else:
+        family = C.PLAY_CONCEPT[cp.play]
+        found = CE.eligibility(cp.spots, cp.personnel, cp.snap)[family]
+        options = [o for o in found.options if _fits(cp, o)]
     if not 0 <= cp.choice < len(options):
         out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or 'no matching option'}")
         return out
@@ -135,12 +144,21 @@ def build(cp: CustomPlay) -> Built:
             out.errors.append("routes cannot be changed on a run")
         elif lab not in out.free:
             out.errors.append(f"{lab} cannot be changed (core or covered player)")
-        elif route not in G.ROUTES or route in plays2d.SCREEN_ROUTES:
+        elif not CC.allowed(route):
             out.errors.append(f"route not allowed: {route}")
     if cp.kind == "pass" and not out.errors:
         default = G.CONCEPT_ROUTES.get(cp.play, G.CONCEPT_ROUTES["short"])
         out.routes = {s.label: default.get(s.label, "hitch") for s in cp.spots}
-        out.routes.update({lab: job for lab, job in option.core.items() if job in G.ROUTES})      # carry / lead / fake ne sont pas des routes
+        if cp.concept and cp.concept["others"] != "default":
+            out.routes.update({lab: cp.concept["others"] for lab in option.free})
+        out.routes.update({lab: job for lab, job in option.core.items() if CC.allowed(job)})      # carry / lead / fake ne sont pas des routes
         out.routes.update(cp.changes)
         out.routes.update({lab: "block" for lab in report.covered})          # un joueur couvert n'a pas le droit de recevoir
+        # un tracé dessiné se résout pour le joueur précis : « vers l'intérieur » d'un back dans l'axe = à l'opposé du côté du concept
+        inward = lambda lab: (-1 if out.spots[lab][1] > 0 else 1) if abs(out.spots[lab][1]) > 0.1 else (-1 if cp.side == "left" else 1)  # noqa: E731
+        out.routes = {lab: G.absolute_path(r, inward(lab)) for lab, r in out.routes.items()}
+        out.core = {lab: G.absolute_path(r, inward(lab)) for lab, r in out.core.items()}
+        if cp.concept:
+            reads = [lab for lab in option.core if out.routes[lab] != "block"] + [lab for lab in option.free if out.routes[lab] != "block"]
+            out.concept = CC.pass_concept(cp.concept, tuple(reads))
     return out

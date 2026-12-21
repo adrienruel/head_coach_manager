@@ -3,9 +3,10 @@
 teste et enregistre. Les règles sont celles de FootballEngine.custom_play ; les jeux enregistrés vont dans team_settings et sont
 appelables en match (live_match). Le test (play_lab) prend quelques dizaines de secondes : il tourne en tâche de fond.
 """
+from dataclasses import replace
 from typing import Dict, Optional
 
-from FootballEngine import concepts as C, concept_eligibility as CE, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, plays2d
+from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
 
@@ -29,10 +30,53 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
     return {"personnel": [{"id": k, "label": k} for k in OFF_PERSONNEL], "formations": presets(personnel), "formation": formation,
             "start": {"personnel": personnel, "snap": FORMATIONS[formation]["snap"], "spots": spots},
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
-            "routes": [r for r in G.ROUTES if r not in plays2d.SCREEN_ROUTES],
+            "routes": CC.routes(),
+            "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS},
+            "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
             "my_formations": TS.get(save["team"]).get("custom_formations") or []}
+
+
+def concepts_view(save):
+    """Concepts du joueur et maîtrise moyenne de son attaque (un concept neuf part bas)."""
+    from Game import playbook_learning as PL
+    mine = TS.get(save["team"]).get("custom_concepts") or []
+    if not mine:
+        return []
+    players = PL.offense_players()
+    ids = list(players.loc[players["team"] == save["team"], "player_id"]) if len(players) else []
+    book = PL.Book(players) if ids else None
+    return [{**c, "mastery": round(sum(book.get(p, CC.concept_id(c)) for p in ids) / len(ids), 1) if ids else None} for c in mine]
+
+
+def save_concept(save, body: dict):
+    """Enregistre (ou remplace) un concept ; les jeux enregistrés qui le portent suivent la nouvelle version, qui doit rester montable."""
+    new = CC.clean(body.get("concept"))
+    settings = TS.get(save["team"])
+    plays = settings.get("custom_plays") or []
+    for i, p in enumerate(plays):
+        if (p.get("concept") or {}).get("name") != new["name"] or p["concept"] == new:
+            continue
+        cp = _parse({**p, "concept": new, "changes": {}})
+        built = CP.build(cp)
+        if not built.legal:
+            raise ValueError(f"Your play \"{p['name']}\" cannot run this new version ({built.errors[0]}). Delete that play first.")
+        kept = {lab: r for lab, r in (p.get("changes") or {}).items() if lab in built.free}
+        plays[i] = {"name": p["name"], **CP.to_dict(_parse({**p, "concept": new, "changes": kept}))}
+    concepts = [c for c in settings.get("custom_concepts") or [] if c["name"] != new["name"]] + [new]
+    TS.update(save["team"], {"custom_concepts": concepts, "custom_plays": plays or None})
+    return {"my_concepts": concepts_view(save), "saved": plays}
+
+
+def delete_concept(save, body: dict):
+    name = body.get("name")
+    used = [p["name"] for p in TS.get(save["team"]).get("custom_plays") or [] if (p.get("concept") or {}).get("name") == name]
+    if used:
+        raise ValueError(f"Delete the plays using this concept first: {', '.join(used)}.")
+    concepts = [c for c in TS.get(save["team"]).get("custom_concepts") or [] if c["name"] != name]
+    TS.update(save["team"], {"custom_concepts": concepts or None})
+    return {"my_concepts": concepts_view(save)}
 
 
 def _parse(design: dict) -> CP.CustomPlay:
@@ -64,7 +108,8 @@ def preview(save, body: dict):
     design = dict(body.get("design") or {})
     cp = _parse(design)
     report = CF.validate(cp.spots, cp.personnel, cp.snap)
-    out = {"errors": list(report.errors), "covered": report.covered, "plays": [], "concepts": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0}
+    out = {"errors": list(report.errors), "covered": report.covered, "plays": [], "concepts": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0,
+           "mine": {}, "sides": [], "inward": {s.label: -1 if s.dy > 0.1 else 1 if s.dy < -0.1 else (-1 if cp.side == "left" else 1) for s in cp.spots}}
     if not report.legal:
         return out
     eligibility = CE.eligibility(cp.spots, cp.personnel, cp.snap)
@@ -85,17 +130,30 @@ def preview(save, body: dict):
         if found:
             sides[play] = found
             out["plays"].append({"id": play, "label": _label(play), "kind": "run" if run else "pass", "concept": C.CONCEPTS[family].label, "sides": found})
+    concept_side = cp.side if cp.side in CE.SIDES else "left"
+    out["who"] = CC.players(cp.spots, cp.personnel, cp.snap, concept_side)
+    for c in TS.get(save["team"]).get("custom_concepts") or []:
+        found = CC.eligibility(c, cp.spots, cp.personnel, cp.snap)
+        out["mine"][c["name"]] = {"ok": found.eligible, "reason": found.reason}
+    if cp.concept:                                          # concept du joueur : ses côtés possibles, pas la liste des jeux du livre
+        found = CC.eligibility(cp.concept, cp.spots, cp.personnel, cp.snap)
+        design["play"] = cp.play
+        sides[cp.play] = {o.side: 1 for o in found.options}
+        if not found.eligible:
+            out["errors"].append(f"{cp.concept['name']} is not possible from this formation: {found.reason}.")
+            return out
     if cp.play not in sides:
         out["errors"].append(f"{_label(cp.play)} is not possible from this formation: pick a play in the list.")
         return out
     side = cp.side if cp.side in sides[cp.play] else next(iter(sides[cp.play]))
     choice = cp.choice if 0 <= cp.choice < sides[cp.play][side] else 0
     # les retouches qui ne valent plus (joueur passé dans le noyau, autre jeu) sont retirées et signalées
-    free = CP.build(CP.CustomPlay(cp.play, cp.personnel, cp.snap, cp.spots, side, {}, choice)).free
+    free = CP.build(replace(cp, side=side, changes={}, choice=choice)).free
     kept = {lab: r for lab, r in cp.changes.items() if lab in free and cp.kind == "pass"}
     design.update(side=side, choice=choice, changes=kept)
     cp = _parse(design)
     built = CP.build(cp)
+    out["sides"] = list(sides[cp.play])
     out.update(errors=built.errors, design=design, core=built.core, free=built.free if cp.kind == "pass" else [], choices=sides[cp.play][side],
                routes=_routes(built, cp) if built.legal else [], assigned=built.routes, dropped=sorted(set(body.get("design", {}).get("changes") or {}) - set(kept)))
     return out
@@ -106,6 +164,8 @@ def save_play(save, body: dict):
     if not name:
         raise ValueError("Give your play a name.")
     cp = _parse(body.get("design") or {})
+    if cp.concept:                                          # le jeu d'un concept neuf enregistre aussi le concept : sinon il ne serait jamais travaillé
+        save_concept(save, {"concept": cp.concept})
     plays = [p for p in TS.get(save["team"]).get("custom_plays") or [] if p["name"] != name]
     plays.append({"name": name, **CP.to_dict(cp)})
     TS.update(save["team"], {"custom_plays": plays})

@@ -535,10 +535,45 @@ DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}
 BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)
 
 
+# tracés dessinés par le joueur : « path:profondeur,vers l'intérieur;... » (relatif au côté du receveur) ou « abs:profondeur,vers la gauche;... »
+# (résolu pour un joueur précis) ; un « ! » final = le receveur se pose au bout.
+MAX_WAYPOINTS = 4
+
+
+def _parse_path(name: str):
+    kind, _, body = name.partition(":")
+    if kind not in ("path", "abs") or not body:
+        return None
+    settle = body.endswith("!")
+    try:
+        pts = tuple(tuple(float(v) for v in p.split(",")) for p in body.rstrip("!").split(";"))
+    except ValueError:
+        return None
+    ok = 1 <= len(pts) <= MAX_WAYPOINTS and all(len(p) == 2 and -3.0 <= p[0] <= 40.0 and -30.0 <= p[1] <= 30.0 for p in pts)
+    return (pts, settle) if ok and pts[-1][0] >= 0.0 else None
+
+
+def valid_path(name: str) -> bool:
+    return name.startswith("path:") and _parse_path(name) is not None
+
+
+def route_shape(name: str):
+    """(waypoints relatifs, le receveur se pose) d'une route préréglée ou dessinée."""
+    return _parse_path(name) if ":" in name else ROUTES.get(name, ROUTES["hitch"])
+
+
+def absolute_path(name: str, inward: int) -> str:
+    """Route dessinée relative -> absolue pour un joueur dont « vers l'intérieur » vaut `inward` (+1 = vers la gauche)."""
+    if not name.startswith("path:"):
+        return name
+    pts, settle = _parse_path(name)
+    return "abs:" + ";".join(f"{dx:g},{d * inward:g}" for dx, d in pts) + ("!" if settle else "")
+
+
 def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple[float, float]], bool]:
     """Waypoints absolus d'une route pour un receveur parti de (x0, y0) ; side = côté du ballon où il est aligné."""
-    pts, settle = ROUTES.get(name, ROUTES["hitch"])
-    inward = -side if side else 1
+    pts, settle = route_shape(name)
+    inward = 1 if name.startswith("abs:") else -side if side else 1
     out = [(x0 + dx, clamp(y0 + d_in * inward, 1.0, FIELD_W - 1.0)) for dx, d_in in pts]
     return out, settle
 

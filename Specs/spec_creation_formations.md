@@ -36,3 +36,9 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 ## À trancher
 - Le moteur abstrait (matchs simulés) ignore les routes et n'est pas couvert par ce banc.
 - Jeux notés « mauvais » (bubble_screen, qb_sneak) : le sneak est un jeu de courte distance, ce barème ne lui convient pas.
+
+## Concepts créés par le joueur
+
+`custom_concept.py` : 1 à 5 rôles (désignés par position, dans l'ordre de lecture), tracé préréglé / dessiné (4 points) / bloc, exigence d'alignement, profondeur, play action, rollout, tracé des autres joueurs. Passes seulement.
+Le moteur 2D joue le concept ; la maîtrise repart de zéro à chaque refonte et s'acquiert en séance et aux snaps. Recalage 2D : médiane des jeux du livre de même profondeur.
+Alerte « trop fort » par play_lab, sans blocage. Limites : pas de courses ni d'écrans ; ni les matchs simulés ni l'IA ne les utilisent.

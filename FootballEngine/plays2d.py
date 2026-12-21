@@ -225,6 +225,17 @@ def _unlearned(p, play_id: str) -> Tuple[float, float]:
     return 1.0 - min(0.15, gap * T2.UNLEARNED_DEPTH), min(0.25, gap * T2.UNLEARNED_DELAY)
 
 
+def _progression(w, off, concept: PassConcept, rng):
+    """Ordre de lecture du QB. Concept du joueur : le sien (la défense lui enlève parfois la 1re option, comme pour les autres jeux)."""
+    if not concept.read_labels:
+        return R._targets_2d(off, concept, rng)
+    by_label = {b.label: b.p for b in w.off if b.group in ("WR", "TE", "RB")}
+    out = [by_label[lab] for lab in concept.read_labels if lab in by_label]
+    if len(out) >= 2 and rng.random() < R.READ_TAKEAWAY:
+        out.append(out.pop(0))
+    return out
+
+
 def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID,
                  motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0) -> dict:
     """
@@ -865,7 +876,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
     common = (concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov) - defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
               + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth] + formation_cover_points(formation, cov))
-    common += T2.CONCEPT_ADJ.get(concept.id, 0.0)                # recalage du concept sur le moteur abstrait (compare2d.calibrate_concepts)
+    common += T2.CONCEPT_ADJ.get(concept.id, concept.ctx_adj)                # recalage du concept sur le moteur abstrait (compare2d.calibrate_concepts)
     skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     mean = sum(skills.values()) / max(1, len(skills))
     out = {}
@@ -952,7 +963,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     aware = R.read_skill(q, concept.id)
     protect = off_tag == "blitz_beater"
     pa = concept.play_action
-    boot = concept.id in BOOT_CONCEPTS
+    boot = concept.id in BOOT_CONCEPTS or concept.rollout
     off_slots = G.offense_alignment(off, formation, los, ball_y, spots)
     rushers = _rushers(dfn, blitz)
     # rusher dominant : l'attaque l'aide (double team par un OL libre) ou protège au maximum (RB et TE restent bloquer), comme dans le moteur de ligue (resolve.star_rusher_plan)
@@ -1127,7 +1138,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
-    order = [t for t in R._targets_2d(off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
+    order = [t for t in _progression(w, off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
     screen = concept.id == "screen"
     screen_b = None

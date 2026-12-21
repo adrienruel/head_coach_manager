@@ -5,17 +5,72 @@ async function vDesigner(){
     if(!DSG||DSG.team!==S.team){
       const m=await api("/api/designer");
       DSG={team:S.team,meta:m,design:{...m.start,play:"smash",side:"left",choice:0,changes:{}},name:"",fname:""};
-    }else{const m=await api("/api/designer?personnel="+DSG.design.personnel);DSG.meta.saved=m.saved;DSG.meta.my_formations=m.my_formations}
+    }else{const m=await api("/api/designer?personnel="+DSG.design.personnel);DSG.meta.saved=m.saved;DSG.meta.my_formations=m.my_formations;DSG.meta.my_concepts=m.my_concepts}
     DSG.result=await api("/api/designer_result");
   }catch(e){toast(e.message,true);return}
   await dsgPreview();
 }
 async function dsgPreview(){
-  try{DSG.prev=await api("/api/designer_preview",{design:DSG.design});DSG.design=DSG.prev.design}catch(e){toast(e.message,true);return}
-  dsgDraw();
+  try{DSG.prev=await api("/api/designer_preview",{design:DSG.design});DSG.design=DSG.prev.design}catch(e){toast(e.message,true)}
+  if(DSG.prev)dsgDraw();
 }
-function dsgSet(k,v){DSG.design[k]=v;if(k==="play"){DSG.design.changes={};DSG.design.choice=0}if(k==="side")DSG.design.choice=0;dsgPreview()}
-function dsgRoute(label,route){if(route)DSG.design.changes[label]=route;else delete DSG.design.changes[label];dsgPreview()}
+function dsgSet(k,v){DSG.design[k]=v;if(k==="side")DSG.design.choice=0;dsgPreview()}
+const dsgCopy=x=>JSON.parse(JSON.stringify(x));
+function dsgPlay(v){
+  const d=DSG.design;d.changes={};d.choice=0;DSG.drawing=null;
+  if(v.startsWith("c:")){const {mastery,...c}=DSG.meta.my_concepts.find(x=>x.name===v.slice(2));d.concept=dsgCopy(c)}else{delete d.concept;d.play=v}
+  dsgPreview();
+}
+
+/* ---- concepts créés : la liste des rôles est l'ordre de lecture du QB ---- */
+function dsgNewConcept(){
+  let n=1;const used=(DSG.meta.my_concepts||[]).map(x=>x.name);while(used.includes(n>1?"New concept "+n:"New concept"))n++;
+  DSG.design.concept={name:n>1?"New concept "+n:"New concept",depth:"auto",play_action:false,rollout:false,others:"default",roles:[{who:"n1",route:"slant",need:"any"},{who:"n2",route:"flat",need:"any"}]};
+  DSG.design.changes={};DSG.drawing=null;dsgPreview();
+}
+function dsgConcept(k,v){DSG.design.concept[k]=v;DSG.drawing=null;dsgPreview()}
+function dsgRole(i,k,v){
+  if(k==="route"&&v==="draw"){DSG.drawing={role:i,pts:[],settle:false};dsgDraw();return}
+  DSG.design.concept.roles[i][k]=v;DSG.drawing=null;dsgPreview();
+}
+function dsgAddRole(){
+  const r=DSG.design.concept.roles,at=DSG.prev.who||{},taken=r.map(x=>at[x.who]);
+  const unused=Object.keys(DSG.meta.concept_options.who).filter(w=>!r.some(x=>x.who===w));
+  const who=unused.find(w=>at[w]&&!taken.includes(at[w]))||unused[0];             // d'abord un joueur que cette formation a vraiment
+  r.push({who,route:"hitch",need:"any"});DSG.drawing=null;dsgPreview();
+}
+function dsgDelRole(i){DSG.design.concept.roles.splice(i,1);DSG.drawing=null;dsgPreview()}
+function dsgMoveRole(i){const r=DSG.design.concept.roles;[r[i-1],r[i]]=[r[i],r[i-1]];DSG.drawing=null;dsgPreview()}
+async function dsgSaveConcept(){
+  try{const r=await api("/api/designer_concept_save",{concept:DSG.design.concept});DSG.meta.my_concepts=r.my_concepts;DSG.meta.saved=r.saved;delete cache.playbook;toast("Concept saved");dsgPreview()}catch(e){toast(e.message,true)}
+}
+async function dsgDeleteConcept(i){
+  try{DSG.meta.my_concepts=(await api("/api/designer_concept_delete",{name:DSG.meta.my_concepts[i].name})).my_concepts;dsgDraw()}catch(e){toast(e.message,true)}
+}
+function dsgOpenConcept(i){dsgPlay("c:"+DSG.meta.my_concepts[i].name)}
+
+/* ---- tracé dessiné : on clique les points sur le terrain, mesurés depuis le joueur du rôle ---- */
+function dsgDrawLabel(){
+  const w=DSG.drawing;if(!w)return null;
+  if(w.label)return w.label;
+  const labs=Object.keys(DSG.prev.core);return labs[w.role]||null;
+}
+function dsgApplyDrawing(){
+  const w=DSG.drawing;if(!w.pts.length)return;
+  const route="path:"+w.pts.map(p=>p.join(",")).join(";")+(w.settle?"!":"");
+  if(w.label)DSG.design.changes[w.label]=route;else DSG.design.concept.roles[w.role].route=route;
+  dsgPreview();
+}
+function dsgPoint(dx,dy){
+  const w=DSG.drawing,lab=dsgDrawLabel();
+  if(!lab){toast("This role has no player on this formation: change the role first",true);return}
+  if(w.pts.length>=DSG.meta.concept_options.max_waypoints){toast("4 points at most",true);return}
+  const s=DSG.design.spots.find(x=>x[0]===lab), half=v=>Math.round(v*2)/2, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  w.pts.push([cl(half(dx-s[2]),0,40),cl(half((dy-s[3])*DSG.prev.inward[lab]),-30,30)]);
+  dsgApplyDrawing();
+}
+function dsgDrawStart(label){DSG.drawing={label,pts:[],settle:false};dsgDraw()}
+function dsgRoute(label,route){if(route==="draw"){dsgDrawStart(label);return}DSG.drawing=null;if(route)DSG.design.changes[label]=route;else delete DSG.design.changes[label];dsgPreview()}
 async function dsgPreset(personnel,formation){
   try{const m=await api(`/api/designer?personnel=${personnel}&formation=${formation}`);DSG.meta=m;Object.assign(DSG.design,m.start,{changes:{}});dsgPreview()}catch(e){toast(e.message,true)}
 }
@@ -36,7 +91,7 @@ async function dsgOpenFormation(i){
   const {name,...f}=JSON.parse(JSON.stringify(DSG.meta.my_formations[i]));
   try{const m=await api("/api/designer?personnel="+f.personnel);DSG.meta=m;Object.assign(DSG.design,f,{changes:{}});DSG.fname=name;dsgPreview()}catch(e){toast(e.message,true)}
 }
-function dsgLoad(i){const {name,...d}=DSG.meta.saved[i];DSG.design=JSON.parse(JSON.stringify(d));DSG.name=name;dsgPreview()}
+function dsgLoad(i){DSG.drawing=null;const {name,...d}=DSG.meta.saved[i];DSG.design=JSON.parse(JSON.stringify(d));DSG.name=name;dsgPreview()}
 
 /* terrain : la gauche de l'attaque (dy > 0) est à gauche de l'écran, l'en-but adverse en haut */
 function dsgSvg(){
@@ -66,7 +121,9 @@ function dsgDrag(){
   const svg=$("#dsgfield");if(!svg)return;
   let g=null;
   const at=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-  svg.onpointerdown=e=>{g=e.target.closest("g[data-lab]");if(g){svg.setPointerCapture(e.pointerId);e.preventDefault()}};
+  svg.onpointerdown=e=>{
+    if(DSG.drawing){const q=at(e),v=DSG.view;e.preventDefault();dsgPoint(v.top-q.y,v.W-q.x-v.mid);return}
+    g=e.target.closest("g[data-lab]");if(g){svg.setPointerCapture(e.pointerId);e.preventDefault()}};
   svg.onpointermove=e=>{if(g){const q=at(e);g.setAttribute("transform",`translate(${q.x} ${q.y})`)}};
   svg.onpointerup=e=>{
     if(!g)return;
@@ -78,27 +135,52 @@ function dsgDrag(){
 }
 function dsgResult(){
   const r=DSG.result;if(!r||!r.custom)return "";
-  const same=JSON.stringify(r.design)===JSON.stringify(dsgKey());
+  const same=dsgStable(r.design)===dsgStable(dsgKey());
   const row=(n,x)=>`<tr><td>${n}</td><td>${x.unprepared.toFixed(1)}</td><td>${x.value.toFixed(1)}</td></tr>`;
   const word={too_strong:`<b class="bad">Too strong: it still gains against a defense that expects it.</b>`,bad:`<b class="warn">Weak: it gains little even against an unprepared defense.</b>`,ok:`<b class="good">Balanced.</b>`}[r.custom.verdict];
   return `<div class="card"><h2>Play test</h2>${same?"":`<p class="warn">You changed the play since this test.</p>`}<p>${word}</p>
-    <table><thead><tr><th>Yards per snap</th><th>Unprepared defense</th><th>Prepared defense</th></tr></thead><tbody>${row("Your play",r.custom)}${row("Original play",r.base)}</tbody></table>
+    <table><thead><tr><th>Yards per snap</th><th>Unprepared defense</th><th>Prepared defense</th></tr></thead><tbody>${row("Your play",r.custom)}${row(r.design.concept?"Book pass of the same depth":"Original play",r.base)}</tbody></table>
     <p class="muted fs12">An interception or lost fumble counts as -45 yards. The warning never blocks you.</p></div>`;
 }
 /* la conception dans la forme que le serveur renvoie avec le résultat (mêmes clés, même ordre) */
-function dsgKey(){const d=DSG.design;return {play:d.play,personnel:d.personnel,snap:d.snap,side:d.side,choice:d.choice,changes:d.changes,spots:d.spots}}
+const dsgStable=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+function dsgKey(){const d=DSG.design;return {...(d.concept?{concept:d.concept}:{}),play:d.play,personnel:d.personnel,snap:d.snap,side:d.side,choice:d.choice,changes:d.changes,spots:d.spots}}
+function dsgRouteName(r){return r.startsWith("path:")||r.startsWith("abs:")?"drawn":r.replace(/_/g," ")}
+function dsgEditor(){
+  const c=DSG.design.concept;if(!c)return "";
+  const m=DSG.meta,o=m.concept_options,p=DSG.prev;
+  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
+  const routes=cur=>(cur.startsWith("path:")?opt(cur,"drawn route",cur):"")+opt("draw","✏️ draw it…","")+m.routes.map(r=>opt(r,r.replace(/_/g," "),cur)).join("");
+  const rows=c.roles.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),r.who)).join("")}</select></td>
+    <td><select onchange="dsgRole(${i},'route',this.value)">${routes(r.route)}</select></td>
+    <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).map(([k,v])=>opt(k,v,r.need)).join("")}</select></td>
+    <td><button class="btn" ${i?"":"disabled"} onclick="dsgMoveRole(${i})">↑</button> <button class="btn" ${c.roles.length>1?"":"disabled"} onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
+  return `<div class="card"><h2>Concept editor</h2>
+    <p class="muted fs12">Roles are listed in the quarterback's read order. A new or redesigned concept starts unlearned: it gets practised with your offense every week.</p>
+    <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
+      <label class="muted">Depth <select onchange="dsgConcept('depth',this.value)">${["auto","short","intermediate","deep"].map(x=>opt(x,x,c.depth)).join("")}</select></label>
+      <label class="muted"><input type="checkbox" ${c.play_action?"checked":""} onchange="dsgConcept('play_action',this.checked)"> Play action</label>
+      <label class="muted"><input type="checkbox" ${c.rollout?"checked":""} onchange="dsgConcept('rollout',this.checked)"> QB rolls out (left)</label>
+      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${m.routes.map(r=>opt(r,r.replace(/_/g," "),c.others)).join("")}</select></label></div>
+    <table><thead><tr><th>Read</th><th>Player</th><th>Route</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a role</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
+}
 function dsgDraw(){
   const m=DSG.meta,d=DSG.design,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const concepts=[...new Set(p.plays.map(x=>x.concept))];
   const plays=(p.plays.some(x=>x.id===d.play)?"":opt(d.play,"— pick a play —",d.play))+concepts.map(c=>`<optgroup label="${esc(c)}">${p.plays.filter(x=>x.concept===c).map(x=>opt(x.id,x.label+(x.kind==="run"?" (run)":""),d.play)).join("")}</optgroup>`).join("");
-  const cur=p.plays.find(x=>x.id===d.play), sides=cur?Object.keys(cur.sides):[];
+  const cur=d.concept?{kind:"pass"}:p.plays.find(x=>x.id===d.play), sides=p.sides||[];
+  const mine=m.my_concepts||[];
+  const own=(d.concept&&!mine.some(x=>x.name===d.concept.name)?opt("c:"+d.concept.name,d.concept.name+" (not saved)","c:"+d.concept.name):"")
+    +mine.map(x=>opt("c:"+x.name,x.name+(p.mine&&p.mine[x.name]&&!p.mine[x.name].ok?" (not from this formation)":""),d.concept?"c:"+d.concept.name:"")).join("");
   const rows=p.routes.length?d.spots.map(([lab])=>{
     if(cur&&cur.kind==="run")return "";
     const route=(p.assigned||{})[lab]||"block";
-    const ctl=p.free.includes(lab)?`<select onchange="dsgRoute('${lab}',this.value)"><option value="">default</option>${m.routes.map(r=>opt(r,r.replace(/_/g," "),d.changes[lab])).join("")}</select>`
+    const ch=d.changes[lab]||"";
+    const ctl=p.free.includes(lab)?`<select onchange="dsgRoute('${lab}',this.value)"><option value="">default</option>${ch.startsWith("path:")?opt(ch,"drawn route",ch):""}${opt("draw","✏️ draw it…","")}${m.routes.map(r=>opt(r,r.replace(/_/g," "),ch)).join("")}</select>`
       :`<span class="muted">${p.covered.includes(lab)?"covered: must block":"required by the concept"}</span>`;
-    return `<tr><td><b>${lab}</b></td><td>${esc(route.replace(/_/g," "))}</td><td>${ctl}</td></tr>`}).join(""):"";
+    return `<tr><td><b>${lab}</b></td><td>${esc(dsgRouteName(route))}</td><td>${ctl}</td></tr>`}).join(""):"";
   $("#main").innerHTML=`<div class="card"><h2>Play designer</h2>
     <p class="muted fs12">Drag your five skill players, pick a play, adjust the free routes. 7 players must be on the line. Saved plays appear when you call plays in a live match; simulated games ignore them.</p>
     <div class="row mb8">
@@ -106,7 +188,9 @@ function dsgDraw(){
       <label class="muted">Start from <select onchange="dsgPreset(DSG.design.personnel,this.value)"><option value="">custom</option>${m.formations.map(x=>opt(x.id,x.label+" · "+x.snap.replace("_"," "),"")).join("")}</select></label>
       <label class="muted">Snap <select onchange="dsgSet('snap',this.value)">${m.snaps.map(x=>opt(x.id,x.label,d.snap)).join("")}</select></label></div>
     <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch.</p></div>
-      <div><div class="row mb8"><label class="muted">Play <select onchange="dsgSet('play',this.value)">${plays}</select></label>
+      <div>${DSG.drawing?`<div class="row mb8"><b class="warn">Drawing ${esc(dsgDrawLabel()||"?")}: click up to 4 points on the field.</b>
+          <label class="muted"><input type="checkbox" ${DSG.drawing.settle?"checked":""} onchange="DSG.drawing.settle=this.checked;DSG.drawing.pts.length?dsgApplyDrawing():dsgDraw()"> stops at the end</label>
+          <button class="btn primary" onclick="DSG.drawing=null;dsgDraw()">Done</button></div>`:""}<div class="row mb8"><label class="muted">Play <select onchange="dsgPlay(this.value)">${own?`<optgroup label="My concepts">${own}</optgroup>`:""}${d.concept?plays.replace(/ selected/g,""):plays}</select></label>
           ${sides.length>1?`<label class="muted">Side <select onchange="dsgSet('side',this.value)">${sides.map(x=>opt(x,x,d.side)).join("")}</select></label>`:""}
           ${p.choices>1?`<label class="muted">Variant <select onchange="dsgSet('choice',+this.value)">${Array.from({length:p.choices},(_,i)=>opt(i,i+1,d.choice)).join("")}</select></label>`:""}</div>
         ${p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join("")}
@@ -114,12 +198,15 @@ function dsgDraw(){
         <div class="row" style="margin-top:10px"><button class="btn" onclick="dsgTest()" ${p.routes.length?"":"disabled"}>Test this play</button>
           <input placeholder="Name your play" maxlength="40" value="${esc(DSG.name)}" oninput="DSG.name=this.value" style="width:170px">
           <button class="btn primary" onclick="dsgSave()" ${p.routes.length?"":"disabled"}>Save</button></div>
+        <h3 style="font-size:13px">My concepts</h3>
+        <div class="row mb8"><button class="btn primary" onclick="dsgNewConcept()">New concept</button></div>
+        ${mine.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="dsgOpenConcept(${i})">Open</button> <button class="btn" onclick="dsgDeleteConcept(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No concept of your own yet.</p>`}
         <h3 style="font-size:13px">My formations</h3>
         <div class="row mb8"><input placeholder="Name your formation" maxlength="40" value="${esc(DSG.fname)}" oninput="DSG.fname=this.value" style="width:170px">
           <button class="btn primary" onclick="dsgSaveFormation()" ${p.concepts.length?"":"disabled"}>Save formation</button></div>
         ${(m.my_formations||[]).map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${esc(x.snap.replace("_"," "))}</span><span class="ml-auto"><button class="btn" onclick="dsgOpenFormation(${i})">Open</button> <button class="btn" onclick="dsgDeleteFormation(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No saved formation yet.</p>`}
         ${p.concepts.length?`<details class="mb8"><summary>Concepts this formation allows: ${p.concepts.filter(c=>c.ok).length} / ${p.concepts.length}</summary>${p.concepts.map(c=>`<div class="fs12 ${c.ok?"good":"muted"}">${c.ok?"✓":"✗"} ${esc(c.label)}${c.ok?"":" — "+esc(c.reason)}</div>`).join("")}</details>`:""}
-        <h3 style="font-size:13px">My plays</h3>${m.saved.length?m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.play.replace(/_/g," "))} · ${esc(x.personnel)}</span><span class="ml-auto"><button class="btn" onclick="dsgLoad(${i})">Open</button> <button class="btn" onclick="dsgDelete(${i})">Delete</button></span></div>`).join(""):`<p class="muted">No saved play yet.</p>`}
-      </div></div></div>${dsgResult()}`;
+        <h3 style="font-size:13px">My plays</h3>${m.saved.length?m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.concept?x.concept.name:x.play.replace(/_/g," "))} · ${esc(x.personnel)}</span><span class="ml-auto"><button class="btn" onclick="dsgLoad(${i})">Open</button> <button class="btn" onclick="dsgDelete(${i})">Delete</button></span></div>`).join(""):`<p class="muted">No saved play yet.</p>`}
+      </div></div></div>${dsgEditor()}${dsgResult()}`;
   dsgDrag();
 }

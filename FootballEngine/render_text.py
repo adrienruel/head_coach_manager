@@ -61,6 +61,8 @@ def setup_text(ev) -> str:
     d = ev.defense_call
     pers = ev.offense_call.get("personnel")
     tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
+    if ev.offense_call.get("concept"):                                    # concept créé par le joueur
+        tag += f" \"{ev.offense_call['concept'].split(':')[1]}\""
     dtags = [x for x in (d.get("tags") or []) if x]
     form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
     front = FRONT_NAMES.get(d.get("front"), "")

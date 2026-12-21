@@ -436,16 +436,20 @@ class Game:
             ev.offense_call["audible_info"] = self._audible_info
             self._audible_info = {}
         self._layout = {}                        # jeu personnalisé : positions et tracés de ce snap (un audible ou un changement de personnel l'annule)
+        own_concept = None                       # concept créé par le joueur : joué à la place du jeu générique, avec sa propre maîtrise
         if call.custom:
             from FootballEngine import custom_play
             built = custom_play.build(call.custom)
             self._layout = {"spots": built.spots, "routes": built.routes}
             ev.offense_call["custom"] = True
+            own_concept = built.concept
+            if own_concept:
+                ev.offense_call["concept"] = own_concept.id
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion)
         if call.motion:
             ev.offense_call["motion"] = call.motion
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
-        ev.offense_call["mastery"] = self._play_adjust(off, dfn, call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
+        ev.offense_call["mastery"] = self._play_adjust(off, dfn, own_concept.id if own_concept else call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
         rpo = None
         if call.kind == "run" and RUN_PLAYS[call.play].rpo:                      # RPO : le QB lit le linebacker et lance ou donne
             rpo = R.rpo_decision(off, dfn, dcall.tags[0], dcall.blitz != "none", cov, self.rng)
@@ -457,7 +461,7 @@ class Game:
         elif call.kind == "run":
             self._run(ev, off, dfn, RUN_PLAYS[call.play], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
         else:
-            self._pass(ev, off, dfn, PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
+            self._pass(ev, off, dfn, own_concept or PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         if rpo:
             ev.flags += ["rpo_throw" if rpo["throw"] else "rpo_give"] + ([] if rpo["correct"] else ["bad_read"])
             ev.offense_call["rpo"] = "throw" if rpo["throw"] else "give"
@@ -920,7 +924,7 @@ class Game:
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
         doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else (),     # joueurs adverses désignés pour le double team
                    "run_threat": self._run_threat(off_t.name, def_t.name)}
-        if self.engine == "2d" and P2D.supports("pass", concept.id):
+        if self.engine == "2d" and (concept.read_labels or P2D.supports("pass", concept.id)):
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,

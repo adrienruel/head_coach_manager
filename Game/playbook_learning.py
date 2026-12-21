@@ -55,6 +55,9 @@ FOCUS_PLAYS = {                               # focus offensifs du coaches meeti
 
 
 def play_label(play):
+    if play.startswith("custom:"):
+        from FootballEngine import custom_concept
+        return custom_concept.label_of(play)
     return (RUN_PLAYS.get(play) or PASS_CONCEPTS.get(play)).name
 
 
@@ -585,7 +588,13 @@ def user_week_plays(save):
     for f in (save.get("gameplan") or {}).get("offense", []):
         plays += list(FOCUS_PLAYS.get(f, ()))
     plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
-    return plays or load_base().get(team, [])
+    return (plays or load_base().get(team, [])) + my_concepts(team)          # un concept créé se travaille chaque semaine
+
+
+def my_concepts(team):
+    """Clés de maîtrise des concepts créés par le joueur."""
+    from FootballEngine import custom_concept as CC, team_settings as TS
+    return [CC.concept_id(c) for c in TS.get(team).get("custom_concepts") or []] if team else []
 
 
 def knowledge_motion_key(motion_id):
@@ -611,7 +620,7 @@ def _called(year, game_ids):
                 continue
             calls[e["situation"]["offense"]][play] += 1
             for pid in (e.get("on_field") or {}).get("offense", []):
-                snaps[str(pid)][play] += 1
+                snaps[str(pid)][(e.get("offense_call") or {}).get("concept") or play] += 1
             oc = e.get("offense_call") or {}
             if oc.get("motion") and oc.get("motion_player"):                 # le joueur qui a bougé apprend la motion (et son timing)
                 snaps[str(oc["motion_player"])][knowledge_motion_key(oc["motion"])] += 1
@@ -763,6 +772,8 @@ def apply_day_activities(save, book, activities):
     mine = [pid for pid, t in book._team.items() if t == team and pid in book.players.index]
     base_def = load_base_defense().get(team, [])
     base_dil = min(1.0, 6.0 / len(base_def)) ** 0.7 if base_def else 0.0
+    concepts = my_concepts(team)
+    concept_dil = 1.0 / max(1, len(concepts)) ** 0.7                        # plus il y en a, moins chacun progresse
     n = 0
     for act in activities:
         eff = DP.effect(act)
@@ -783,6 +794,9 @@ def apply_day_activities(save, book, activities):
                     for play, rate in eff["learn"].items():
                         if ":" not in play:
                             book.learn(pid, play, rate * f * coord / cx, mult)
+                    rates = [r for k, r in eff["learn"].items() if ":" not in k]
+                    for key in concepts if rates else ():           # toute séance de jeux fait aussi répéter vos concepts
+                        book.learn(pid, key, sum(rates) / len(rates) * concept_dil * f * coord / cx, mult)
                 else:
                     mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
                     for key, rate in eff["learn"].items():

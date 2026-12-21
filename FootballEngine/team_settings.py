@@ -8,9 +8,10 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_concepts")
 _cache = {"mtime": None, "data": {}}
 MAX_CUSTOM = 30
+MAX_CONCEPTS = 10                  # chacun prend du temps d'entraînement
 
 
 def load() -> Dict[str, dict]:
@@ -78,6 +79,16 @@ def validate(fields: dict) -> dict:
                 raise ValueError(f"The no-huddle package holds at most {NH.MAX_SIZE} plays.")
             pk = list(dict.fromkeys(pk))
         out["nh_package"] = pk
+    if "custom_concepts" in fields:
+        concepts = fields["custom_concepts"]
+        if concepts is not None:
+            from FootballEngine import custom_concept as CC
+            concepts = [CC.clean(c) for c in concepts]
+            if len(concepts) > MAX_CONCEPTS:
+                raise ValueError(f"A playbook holds at most {MAX_CONCEPTS} custom concepts.")
+            if len({c["name"] for c in concepts}) != len(concepts):
+                raise ValueError("Two concepts have the same name.")
+        out["custom_concepts"] = concepts
     if "custom_plays" in fields:
         plays = fields["custom_plays"]
         if plays is not None:
