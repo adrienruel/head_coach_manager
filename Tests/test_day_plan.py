@@ -8,7 +8,7 @@ def std_week(avg_wear=30.0, playbook=None):
     acts = []
     for to_game, since in ((6, 1), (4, 3), (3, 4), (2, 5), (1, 6)):
         plan = D.recommend(D.KIND_OPEN, to_game, since, avg_wear)
-        acts += [plan["am"], plan["pm"]]
+        acts += [plan["am"], plan["pm"], plan["eve"]]
     return acts
 
 
@@ -24,10 +24,24 @@ class Activities(unittest.TestCase):
 
     def test_fixed_days_refuse_choices_and_workout_banned_before_a_game(self):
         with self.assertRaises(D.PlanError):
-            D.validate_day(D.KIND_GAME, "rest", "rest")
+            D.validate_day(D.KIND_GAME, "rest", "rest", "rest")
         with self.assertRaises(D.PlanError):
-            D.validate_day(D.KIND_OPEN, "workout", "rest", days_to_game=1)
-        self.assertEqual(D.validate_day(D.KIND_OPEN, "workout", "rest", days_to_game=3), {"am": "workout", "pm": "rest"})
+            D.validate_day(D.KIND_OPEN, "rest", "rest", "workout", days_to_game=1)
+        self.assertEqual(D.validate_day(D.KIND_OPEN, "rest", "package:run_inside", "workout", days_to_game=3), {"am": "rest", "pm": "package:run_inside", "eve": "workout"})
+
+    def test_each_slot_takes_its_own_kind_of_activity(self):
+        """Matin et après-midi : le terrain. Soir : vidéo, fitness ou repos."""
+        for field in ("workout", "video:opponent"):
+            for slot in (0, 1):
+                acts = ["rest", "rest", "rest"]
+                acts[slot] = field
+                with self.assertRaises(D.PlanError, msg=f"{field} in slot {slot}"):
+                    D.validate_day(D.KIND_OPEN, *acts, days_to_game=3)
+        for field in ("situation:red_zone", "package:run_inside", "plays:slant"):
+            with self.assertRaises(D.PlanError, msg=field):
+                D.validate_day(D.KIND_OPEN, "rest", "rest", field, days_to_game=3)
+        for evening in ("workout", "video:opponent", "video:red_zone", "rest"):
+            self.assertEqual(D.validate_day(D.KIND_OPEN, "rest", "rest", evening, days_to_game=3)["eve"], evening)
 
     def test_day_kinds_follow_the_nfl_week(self):
         sunday = dt.date(2026, 9, 13)
@@ -71,10 +85,12 @@ class WeekEquivalence(unittest.TestCase):
 
     def test_the_standard_week_has_the_reference_mix(self):
         acts = std_week()
-        self.assertEqual(len(acts), D.OPEN_SLOTS_PER_WEEK)
+        self.assertEqual(len(acts), D.OPEN_SLOTS_PER_WEEK + 5)               # 10 demi-journées de terrain et 5 soirs
         self.assertEqual(D.personal_share(acts), 1.0)
         self.assertEqual(D.playbook_share(acts), 1.0)
-        self.assertEqual(sum(1 for a in acts if a.startswith("situation")), D.STD_SIT_SLOTS)
+        self.assertEqual(sum(1 for a in acts if a.startswith("situation:") and a.partition(":")[2] not in ("no_huddle", "special_teams")), D.STD_SIT_SLOTS)
+        self.assertEqual(D.practice_shares(acts), {"st": 10.0, "nh": 10.0, "sit": 10.0})          # les parts de temps par défaut du pas hebdomadaire
+        self.assertEqual(sum(1 for a in acts if a.startswith("video")), 2)
 
     def test_playbook_learning_mass_matches_the_weekly_step(self):
         acts = [a for a in std_week() if a.startswith("package") or a.startswith("plays")]
@@ -103,8 +119,8 @@ class WeekEquivalence(unittest.TestCase):
                 if k == 2:                                             # mardi : congé
                     day = day * D.DAY_RECOVERY
                     continue
-                idx = {1: 0, 3: 2, 4: 4, 5: 6, 6: 8}[k]
-                for half in (acts[idx], acts[idx + 1]):
+                idx = {1: 0, 3: 3, 4: 6, 5: 9, 6: 12}[k]
+                for half in (acts[idx], acts[idx + 1], acts[idx + 2]):
                     day = D.wear_step(day, load, D.effect(half))
         self.assertAlmostEqual(day / weekly, 1.0, delta=0.12)
 
@@ -120,14 +136,14 @@ class StaffRecommendation(unittest.TestCase):
     def test_the_day_before_a_game_has_no_workout(self):
         plan = D.recommend(D.KIND_OPEN, 1, 6)
         self.assertNotIn("workout", plan.values())
-        D.validate_day(D.KIND_OPEN, plan["am"], plan["pm"], days_to_game=1)
+        D.validate_day(D.KIND_OPEN, plan["am"], plan["pm"], plan["eve"], days_to_game=1)
 
     def test_every_recommendation_is_valid(self):
         for to_game in (None, 6, 4, 3, 2, 1):
             for phase in ("season", "camp"):
                 for wd in range(7):
                     plan = D.recommend(D.KIND_OPEN, to_game, 3, 30.0, "red_zone", phase, wd)
-                    D.validate_day(D.KIND_OPEN, plan["am"], plan["pm"], days_to_game=to_game)
+                    D.validate_day(D.KIND_OPEN, plan["am"], plan["pm"], plan["eve"], days_to_game=to_game)
 
 
 if __name__ == "__main__":

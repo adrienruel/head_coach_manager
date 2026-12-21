@@ -90,7 +90,13 @@ def view(save):
             "accumulated": {"offense": [{"id": f, "label": gameplan.OFFENSE_FOCUS[f], "weight": weights[f]} for f in off],
                             "defense": [{"id": f, "label": gameplan.DEFENSE_FOCUS[f], "weight": weights[f]} for f in dfn]},
             "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
-            "sheet_ready": bool(adapter.load_call_sheet(save["year"], save["team"]))}
+            "sheet_ready": bool(adapter.load_call_sheet(save["year"], save["team"])), "film": _film(save, game)}
+
+
+def _film(save, game):
+    """Séances de vidéo sur l'adversaire du match à venir (créneau du soir du calendrier jour par jour) : 0 sans séance."""
+    film = save.get("film") or {}
+    return int(film.get("sessions", 0)) if film.get("year") == save.get("year") and film.get("opponent") == game.get("opponent") else 0
 
 
 def set_training(save, day, offense, defense):

@@ -1,7 +1,7 @@
 """
 Déroulé jour par jour (spec : Specs/spec_calendrier_jour_par_jour.md).
 
-Chaque jour a deux demi-journées (matin, après-midi). Le joueur choisit l'activité de chaque demi-journée libre ; les jours imposés par la NFL
+Chaque jour a trois créneaux : le matin et l'après-midi (terrain : repos, situation, package, jeux) et le soir (vidéo, fitness ou repos). Le joueur choisit l'activité de chaque créneau libre ; les jours imposés par la NFL
 (match, repos obligatoire du mardi, cutdown) sont fixes. Sans choix du joueur, c'est la recommandation du staff qui s'applique (Next comme Skip to).
 
 Ce module est le moteur : activités, effets d'une demi-journée, recommandation du staff, usure. Il ne lit pas le disque (sauf `apply_learning`, qui écrit les
@@ -9,24 +9,31 @@ maîtrises du playbook) : les effets sont calculés par des fonctions pures, tes
 libres donne les mêmes gains que le pas hebdomadaire de `playbook_learning.week_update`).
 
 Activités d'une demi-journée libre :
-    workout            condition physique : entraînement personnel (progression des notes), usure
+    workout            condition physique (salle de sport, créneau du soir) : entraînement personnel (progression des notes), usure
     rest               récupération de l'usure, aucun apprentissage
     situation:<s>      football de situation (3e essai, zone rouge, 2 minutes, courte distance, no huddle, équipes spéciales)
     package:<famille>  une famille de jeux (courses intérieures, passes courtes...) : tous les jeux de la famille présents dans le playbook
     plays:<a,b,...>    1 à 5 jeux précis : moins on en choisit, plus chacun progresse vite
-    video:<cible>      analyse vidéo : "opponent" (prochain adversaire) ou une situation ; fait monter le scouting et choisit le focus
+    video:<cible>      analyse vidéo (créneau du soir) : "opponent" (prochain adversaire) ou une situation ; fait monter le scouting et choisit le focus
+
+Créneaux : "am" et "pm" prennent rest, situation, package ou plays ; "eve" (le soir) prend workout, video ou rest.
 """
 import datetime as dt
 from typing import Dict, List, Optional, Tuple
 
-SLOTS = ("am", "pm")
-OPEN_SLOTS_PER_WEEK = 10             # demi-journées libres d'une semaine de match : lundi, mercredi, jeudi, vendredi, samedi (le mardi, l'équipe a congé ; le dimanche, match)
+SLOTS = ("am", "pm", "eve")
+FIELD_SLOTS = ("am", "pm")           # matin et après-midi : le terrain
+EVENING_KINDS = ("workout", "video", "rest")          # ce que le soir accepte
+FIELD_KINDS = ("rest", "situation", "package", "plays")     # ce que le matin et l'après-midi acceptent
+OPEN_SLOTS_PER_WEEK = 10             # demi-journées de terrain libres d'une semaine de match : lundi, mercredi, jeudi, vendredi, samedi (le mardi, l'équipe a congé ; le dimanche, match) ; autant de soirs libres
 MAX_PLAYS, MIN_PLAYS = 5, 1
 
 # ------------------------------------------------------------------ cadence : une semaine type reproduit le pas hebdomadaire
 STD_PLAY_SLOTS = 4                   # demi-journées de jeux d'une semaine type de la recommandation du staff
 STD_SIT_SLOTS = 2
-STD_WORKOUT_SLOTS = 2
+STD_WORKOUT_SLOTS = 2                # séances de fitness d'une semaine type (soirs)
+STD_ST_SLOTS = 1                     # séances d'équipes spéciales d'une semaine type (= la part d'entraînement ST par défaut, 10 %)
+STD_NH_SLOTS = 1                     # séances de no huddle d'une semaine type (= la part par défaut, 10 %)
 STD_PLAYS_PER_SLOT = 3               # jeux d'une séance « type » (la cadence de référence)
 PLAY_SLOT_SHARE = 0.5                # un jeu touché par une séance de 3 jeux gagne cette part de WEEK_RATE (6 jeux x 2 séances = les 12 jeux-séances d'une semaine type)
 MAX_PLAY_BOOST = 2.2                 # plafond du gain d'un jeu travaillé seul (par rapport à une séance de 3 jeux)
@@ -37,7 +44,7 @@ PERSONAL_STD = 0.5                   # part de l'entraînement personnel d'une s
 DAY_RECOVERY = 0.85 ** (1.0 / 7.0)   # part de l'usure gardée d'un jour à l'autre (0,85 par semaine, comme `WEAR_RECOVERY`)
 WORKOUT_LOAD = 0.05                  # charge d'une séance de condition physique, en part de la charge d'un match de titulaire
 SESSION_LOAD = 0.02                  # charge d'une séance de jeux ou de situation
-REST_KEEP = 0.985                    # une demi-journée de repos fait fondre l'usure de 1,5 % de plus
+REST_KEEP = 0.99                     # un créneau de repos (un tiers de jour) fait fondre l'usure de 1 % de plus
 GAME_DAY_LOAD = 1.0
 
 SITUATIONS = ("short_yardage", "third_down", "red_zone", "two_minute", "no_huddle", "special_teams")
@@ -105,13 +112,17 @@ def parse(activity: str) -> Tuple[str, List[str]]:
     raise PlanError("Unknown activity.")
 
 
-def validate_day(kind: str, am: Optional[str], pm: Optional[str], days_to_game: Optional[int] = None) -> Dict[str, str]:
-    """Contrôle les deux demi-journées d'un jour libre. La veille d'un match, la condition physique est interdite."""
+def validate_day(kind: str, am: Optional[str], pm: Optional[str], eve: Optional[str] = None, days_to_game: Optional[int] = None) -> Dict[str, str]:
+    """Contrôle les trois créneaux d'un jour libre : terrain le matin et l'après-midi, vidéo / fitness / repos le soir. La veille d'un match, la condition physique est interdite."""
     if kind != KIND_OPEN:
         raise PlanError("This day is fixed by the NFL calendar.")
     out = {}
-    for slot, act in (("am", am), ("pm", pm)):
+    for slot, act in (("am", am), ("pm", pm), ("eve", eve)):
         k, _ = parse(act)
+        if slot in FIELD_SLOTS and k not in FIELD_KINDS:
+            raise PlanError("Fitness and video are evening activities.")
+        if slot == "eve" and k not in EVENING_KINDS:
+            raise PlanError("The evening is for video, fitness or rest.")
         if k == "workout" and days_to_game is not None and days_to_game <= 1:
             raise PlanError("No workout the day before a game.")
         out[slot] = act
@@ -198,15 +209,24 @@ def personal_share(activities: List[str]) -> float:
     return sum(1 for a in activities if a == "workout") / float(STD_WORKOUT_SLOTS)
 
 
+def practice_shares(activities: List[str]) -> Dict[str, float]:
+    """Parts de temps de la semaine (en %, comme les réglages 0 / 10 / 20 %) : équipes spéciales, no huddle et football de situation, selon les séances du calendrier.
+    Une semaine type (1 séance ST, 1 no huddle, 2 situations) donne les parts par défaut, 10 % chacune ; plafonné à 20 %."""
+    st = sum(1 for a in activities if a == "situation:special_teams")
+    nh = sum(1 for a in activities if a == "situation:no_huddle")
+    sit = sum(1 for a in activities if a.partition(":")[0] == "situation" and a.partition(":")[2] in ("short_yardage", "third_down", "red_zone", "two_minute"))
+    return {"st": min(20.0, 10.0 * st / STD_ST_SLOTS), "nh": min(20.0, 10.0 * nh / STD_NH_SLOTS), "sit": min(20.0, 10.0 * sit / STD_SIT_SLOTS)}
+
+
 def playbook_share(activities: List[str]) -> float:
     """Part d'entraînement du playbook de la semaine (1 = semaine type : 4 séances de jeux)."""
     return sum(1 for a in activities if a.partition(":")[0] in ("package", "plays")) / float(STD_PLAY_SLOTS)
 
 
 # ------------------------------------------------------------------ usure
-def wear_step(wear: float, load_unit: float, act: Dict, slots_per_day: int = 2) -> float:
+def wear_step(wear: float, load_unit: float, act: Dict, slots_per_day: int = 3) -> float:
     """
-    Usure d'un joueur après une demi-journée : l'usure retombe d'un demi-jour (DAY_RECOVERY ** 0,5), la charge de l'activité s'ajoute (`load_unit` : charge d'un match pour
+    Usure d'un joueur après un créneau : l'usure retombe d'un tiers de jour (DAY_RECOVERY ** (1/3)), la charge de l'activité s'ajoute (`load_unit` : charge d'un match pour
     ce joueur), le repos fait fondre un peu plus. `act` : résultat de effect().
     """
     w = wear * DAY_RECOVERY ** (1.0 / slots_per_day)
@@ -220,12 +240,14 @@ def wear_step(wear: float, load_unit: float, act: Dict, slots_per_day: int = 2) 
 def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[int], avg_wear: float = 30.0, weak_situation: Optional[str] = None,
               phase: str = "season", weekday: Optional[int] = None) -> Optional[Dict[str, str]]:
     """
-    Plan du staff pour un jour libre (None si le jour est fixe). Semaine type (match le dimanche) :
-        lundi     vidéo du match / condition physique        mercredi  condition physique / jeux
-        jeudi     situation / jeux                           vendredi  situation (zone rouge) / jeux
-        samedi    jeux / vidéo de l'adversaire (veille : pas de condition physique)
-    soit 4 séances de jeux, 2 de situation, 2 de condition physique, 2 de vidéo. Un effectif très usé (usure moyenne >= 45) échange la condition physique contre du repos.
-    Camp : plus de condition physique et de jeux.
+    Plan du staff pour un jour libre (None si le jour est fixe) : {"am", "pm", "eve"}. Semaine type (match le dimanche) :
+        lundi     matin repos, après-midi équipes spéciales ; soir fitness
+        mercredi  matin no huddle, après-midi jeux ; soir vidéo de l'adversaire
+        jeudi     situation / jeux ; soir fitness
+        vendredi  situation (zone rouge) / jeux ; soir repos
+        samedi    jeux / repos (veille : pas de fitness) ; soir vidéo de l'adversaire
+    soit 4 séances de jeux, 2 de situation, 1 de no huddle, 1 d'équipes spéciales (les parts par défaut), 2 de fitness et 2 de vidéo. Un effectif très usé (usure moyenne >= 45) échange le fitness contre du repos.
+    Camp : plus de jeux et de fitness ; équipes spéciales et no huddle chacune une fois par cycle.
     """
     if kind != KIND_OPEN:
         return None
@@ -234,22 +256,23 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
     sit = weak_situation if weak_situation in SITUATIONS else "third_down"
     if phase == "camp" and not (days_to_game is not None and days_to_game <= 1):
         sits = [sit] + [x for x in ("third_down", "red_zone", "short_yardage", "two_minute") if x != sit]          # les quatre situations tournent (la plus faible d'abord)
-        cycle = [{"am": work, "pm": "package:run_inside"}, {"am": "package:pass_short", "pm": f"situation:{sits[0]}"},
-                 {"am": work, "pm": "package:pass_intermediate"}, {"am": "package:run_outside", "pm": f"situation:{sits[1]}"},
-                 {"am": work, "pm": "package:pass_short"}, {"am": "package:run_inside", "pm": f"situation:{sits[2]}"},
-                 {"am": work, "pm": "package:pass_intermediate"}, {"am": "package:run_outside", "pm": f"situation:{sits[3]}"}]
+        film = f"video:{sits[0]}"                                                                                   # pas d'adversaire connu : la vidéo porte sur la situation la plus faible
+        cycle = [{"am": "situation:special_teams", "pm": "package:run_inside", "eve": work}, {"am": "package:pass_short", "pm": f"situation:{sits[0]}", "eve": film},
+                 {"am": "situation:no_huddle", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[1]}", "eve": "rest"},
+                 {"am": "rest", "pm": "package:pass_short", "eve": work}, {"am": "package:run_inside", "pm": f"situation:{sits[2]}", "eve": film},
+                 {"am": "rest", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[3]}", "eve": "rest"}]
         return dict(cycle[(weekday or 0) % len(cycle)])
     if days_to_game is not None and days_to_game <= 1:                       # veille de match
-        return {"am": "package:pass_short", "pm": "video:opponent"}
+        return {"am": "package:pass_short", "pm": "rest", "eve": "video:opponent"}
     if days_since_game is not None and days_since_game <= 1:                 # lendemain de match
-        return {"am": "video:opponent", "pm": work}
+        return {"am": "rest", "pm": "situation:special_teams", "eve": work}
     if days_to_game == 4:
-        return {"am": work, "pm": "package:run_inside"}
+        return {"am": "situation:no_huddle", "pm": "package:run_inside", "eve": "video:opponent"}
     if days_to_game == 3:
-        return {"am": f"situation:{sit}", "pm": "package:pass_intermediate"}
+        return {"am": f"situation:{sit}", "pm": "package:pass_intermediate", "eve": work}
     if days_to_game == 2:
-        return {"am": "situation:red_zone", "pm": "package:run_outside"}
-    return {"am": work, "pm": "package:pass_short"}                          # semaine sans match (bye) ou jour hors schéma
+        return {"am": "situation:red_zone", "pm": "package:run_outside", "eve": "rest"}
+    return {"am": "rest", "pm": "package:pass_short", "eve": work}           # semaine sans match (bye) ou jour hors schéma
 
 
 # ------------------------------------------------------------------ application de l'apprentissage

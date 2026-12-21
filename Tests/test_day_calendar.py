@@ -92,52 +92,53 @@ class Plans(Env):
         day = DC.current_day(self.save)
         plan = DC.plan_for(self.save, day, games, DC.bye_weeks(self.save))
         self.assertEqual(plan["source"], "staff")
-        self.assertTrue(plan["am"] and plan["pm"])
-        DP.parse(plan["am"]), DP.parse(plan["pm"])
+        self.assertTrue(plan["am"] and plan["pm"] and plan["eve"])
+        DP.validate_day(DP.KIND_OPEN, plan["am"], plan["pm"], plan["eve"])
 
     def test_a_player_choice_is_stored_by_date_and_wins_over_the_staff(self):
         day = DC.current_day(self.save)
-        out = DC.set_plan(self.save, day.isoformat(), "rest", "plays:slant,curl")
-        self.assertEqual(out["am"], "rest")
+        out = DC.set_plan(self.save, day.isoformat(), "rest", "plays:slant,curl", "video:opponent")
+        self.assertEqual((out["am"], out["eve"]), ("rest", "video:opponent"))
         plan = DC.plan_for(self.save, day, self.games(), [6])
-        self.assertEqual((plan["source"], plan["am"], plan["pm"]), ("player", "rest", "plays:slant,curl"))
+        self.assertEqual((plan["source"], plan["am"], plan["pm"], plan["eve"]), ("player", "rest", "plays:slant,curl", "video:opponent"))
         self.assertIn(day.isoformat(), self.save["day_plans"])
         DC.clear_plan(self.save, day.isoformat())
         self.assertEqual(DC.plan_for(self.save, day, self.games(), [6])["source"], "staff")
 
     def test_invalid_choices_are_refused(self):
         day = DC.current_day(self.save).isoformat()
-        for am, pm in (("dance", "rest"), ("plays:a,b,c,d,e,f", "rest"), ("situation:nope", "rest")):
-            with self.assertRaises(ValueError):
-                DC.set_plan(self.save, day, am, pm)
+        for am, pm, eve in (("dance", "rest", "rest"), ("plays:a,b,c,d,e,f", "rest", "rest"), ("situation:nope", "rest", "rest"),
+                            ("workout", "rest", "rest"), ("rest", "video:opponent", "rest"), ("rest", "rest", "situation:red_zone")):
+            with self.assertRaises(ValueError, msg=(am, pm, eve)):
+                DC.set_plan(self.save, day, am, pm, eve)
         with self.assertRaises(ValueError):
-            DC.set_plan(self.save, "not a date", "rest", "rest")
+            DC.set_plan(self.save, "not a date", "rest", "rest", "rest")
 
     def test_no_workout_the_day_before_a_game_and_nfl_days_are_fixed(self):
         games = self.games()
         game_day = min(d for d, g in games.items() if g["type"] == DC.GAME_PRESEASON)
         with self.assertRaises(ValueError):
-            DC.set_plan(self.save, (game_day - dt.timedelta(days=1)).isoformat(), "workout", "rest")
+            DC.set_plan(self.save, (game_day - dt.timedelta(days=1)).isoformat(), "rest", "rest", "workout")
         with self.assertRaises(ValueError):
-            DC.set_plan(self.save, game_day.isoformat(), "rest", "rest")                       # jour de match : fixe
+            DC.set_plan(self.save, game_day.isoformat(), "rest", "rest", "rest")                       # jour de match : fixe
         with self.assertRaises(ValueError):
-            DC.set_plan(self.save, DC.cutdown_day(self.save).isoformat(), "rest", "rest")      # cutdown : fixe
+            DC.set_plan(self.save, DC.cutdown_day(self.save).isoformat(), "rest", "rest", "rest")      # cutdown : fixe
 
     def test_a_day_already_played_cannot_be_planned(self):
         self.save["preseason"]["camp_week"] = 1
         with self.assertRaises(ValueError):
-            DC.set_plan(self.save, CAL.camp_open(2026).isoformat(), "rest", "rest")
+            DC.set_plan(self.save, CAL.camp_open(2026).isoformat(), "rest", "rest", "rest")
 
     def test_the_ai_coach_plans_for_you_in_gm_mode(self):
         self.save["mode"] = "gm"
         with self.assertRaises(ValueError):
-            DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "rest")
+            DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "rest", "rest")
 
     def test_a_bye_week_recommends_recovery_when_tired(self):
         games, byes = self.games(), [6]
         day = DC.week_thursday(self.save, 6) + dt.timedelta(days=1)
-        self.assertEqual(DC.recommended(self.save, day, games, byes, avg_wear=60.0)["am"], "rest")
-        self.assertEqual(DC.recommended(self.save, day, games, byes, avg_wear=20.0)["am"], "workout")
+        self.assertEqual(DC.recommended(self.save, day, games, byes, avg_wear=60.0)["eve"], "rest")
+        self.assertEqual(DC.recommended(self.save, day, games, byes, avg_wear=20.0)["eve"], "workout")
 
     def test_the_staff_never_schedules_a_workout_before_a_game(self):
         games, byes = self.games(), [6]
@@ -151,7 +152,7 @@ class Plans(Env):
 class Navigation(Env):
     def test_next_plays_the_day_logs_it_and_moves_to_the_next_day(self):
         day = DC.current_day(self.save)
-        DC.set_plan(self.save, day.isoformat(), "rest", "video:opponent")
+        DC.set_plan(self.save, day.isoformat(), "rest", "package:pass_short", "video:opponent")
         out = DC.next_day(self.save)
         self.assertEqual(out["played"]["date"], day.isoformat())
         self.assertEqual(out["played"]["source"], "player")

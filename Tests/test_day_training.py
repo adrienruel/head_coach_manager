@@ -100,10 +100,10 @@ class DayDriven(Env):
         self.save.update(phase="preseason", week=0, preseason={"step": 0, "camp_week": 0})
         seen = []
         with mock.patch.object(PL, "flush_day_training", lambda s, acts: (seen.extend(acts), s["day_training"].update(pending=[], acts_week=list(s["day_training"].get("acts_week") or []) + list(acts)))):
-            DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "workout", "plays:slant,curl")
+            DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "plays:slant,curl", "workout")
             DC.next_day(self.save)
-        self.assertEqual(seen, ["workout", "plays:slant,curl"])
-        self.assertEqual(self.save["day_training"]["acts_week"], ["workout", "plays:slant,curl"])
+        self.assertEqual(seen, ["rest", "plays:slant,curl", "workout"])
+        self.assertEqual(self.save["day_training"]["acts_week"], ["rest", "plays:slant,curl", "workout"])
         self.assertEqual(self.save["day_training"]["pending"], [])
         self.assertTrue(DC.driving(self.save))
 
@@ -126,7 +126,7 @@ class DayDriven(Env):
         self.save["day_training"]["pending"] = []
         n = DC.settle(self.save, until, first)
         self.assertEqual(n + 2, (until - first).days)
-        self.assertEqual(len(self.save["day_training"]["pending"]) + done, 2 * ((until - first).days - self.count_nfl_days(first, until)))
+        self.assertEqual(len(self.save["day_training"]["pending"]) + done, 3 * ((until - first).days - self.count_nfl_days(first, until)))
 
     def count_nfl_days(self, first, until):
         games, byes = DC.build_games(self.save), DC.bye_weeks(self.save)
@@ -145,6 +145,85 @@ class DayDriven(Env):
         DC.close_cycle(self.save)
         self.assertFalse(DC.driving(self.save))
         self.assertEqual(self.save["day_training"]["pending"], [])
+
+
+class EveningAndPracticeShares(Env):
+    """Étape 3 : le soir (vidéo, fitness, repos) et les séances ST / no huddle / situation règlent les parts de temps de votre équipe."""
+    def test_a_standard_week_gives_the_default_shares(self):
+        from Game import training
+        DC.settle(self.save, DC.week_target(self.save, 2), DC.week_start(self.save, 2))
+        self.assertTrue(DC.driving(self.save))
+        shares = DC.week_shares(self.save)
+        self.assertEqual((training.st_share(self.save), training.nh_share(self.save), training.sit_share(self.save)),
+                         (training.DEFAULT_ST, training.DEFAULT_NH, training.DEFAULT_SIT))
+        self.assertEqual(shares, {"st": 10.0, "nh": 10.0, "sit": 10.0})
+
+    def test_more_special_teams_sessions_raise_your_share_up_to_the_cap_and_none_means_zero(self):
+        from Game import training
+        st = self.save.setdefault("day_training", {})
+        st.update(driving=True, acts_week=["situation:special_teams"] * 3, pending=[])
+        self.assertEqual(training.st_share(self.save), 20)                    # plafonné à 20 %
+        self.assertEqual(training.nh_share(self.save), 0)                     # pas de séance no huddle : plus de temps pris
+        st["acts_week"] = ["situation:special_teams", "situation:red_zone", "situation:third_down", "situation:no_huddle"]
+        self.assertEqual((training.st_share(self.save), training.nh_share(self.save), training.sit_share(self.save)), (10, 10, 10))
+
+    def test_the_other_teams_keep_the_default_share_and_the_defense_keeps_its_playbook_time(self):
+        from Game import training
+        self.save.setdefault("day_training", {}).update(driving=True, acts_week=[], pending=[])
+        self.assertEqual(training.st_share(self.save, "Chiefs"), training.DEFAULT_ST)
+        self.assertEqual(training.time_factor(self.save), 1.0)                # le réglage, pas le calendrier : la défense n'est pas pilotée par les jours
+
+    def test_the_shares_survive_the_close_of_the_cycle_for_the_readiness_step_and_then_expire(self):
+        from Game import training
+        st = self.save.setdefault("day_training", {})
+        st.update(driving=True, acts_week=["situation:no_huddle", "situation:no_huddle"], pending=[])
+        DC.close_cycle(self.save)                                              # week_development ferme le cycle avant st_week / sit_week
+        self.assertFalse(DC.driving(self.save))
+        self.assertEqual(training.nh_share(self.save), 20)
+        self.assertEqual(training.st_share(self.save), 0)
+        games, byes = DC.build_games(self.save), DC.bye_weeks(self.save)
+        DC._advance_one(self.save, games, byes, force=True)                      # un nouveau cycle commence
+        self.assertIsNone(self.save["day_training"]["closed_shares"])
+
+    def test_without_a_calendar_the_settings_rule(self):
+        from Game import training
+        self.save["st_practice"], self.save["nh_practice"], self.save["sit_practice"] = 20, 0, 10
+        self.assertEqual((training.st_share(self.save), training.nh_share(self.save), training.sit_share(self.save)), (20, 0, 10))
+
+    def test_video_on_the_opponent_is_counted_for_the_next_game_and_resets_for_a_new_opponent(self):
+        day = DC.week_start(self.save, 2)
+        games = DC.build_games(self.save)
+        DC.settle(self.save, day)                                              # la saison commence ici : le jour courant est celui du début de semaine
+        DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "rest", "video:opponent")
+        DC.next_day(self.save, games)
+        self.assertEqual(self.save["film"]["opponent"], "Chiefs")
+        self.assertGreaterEqual(self.save["film"]["sessions"], 1)
+        n = self.save["film"]["sessions"]
+        self.save["film"]["opponent"] = "Bills"                                # l'adversaire a changé : on repart de zéro
+        DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "rest", "video:opponent")
+        DC.next_day(self.save, games)
+        self.assertEqual((self.save["film"]["opponent"], self.save["film"]["sessions"]), ("Chiefs", 1), n)
+        self.assertEqual(DC.view(self.save, games)["film"]["opponent"], "Chiefs")
+
+    def test_a_video_on_a_situation_is_not_counted_as_film(self):
+        DC.settle(self.save, DC.week_start(self.save, 2) + dt.timedelta(days=1), DC.week_start(self.save, 2))
+        DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "rest", "video:red_zone")
+        before = (self.save.get("film") or {}).get("sessions", 0)
+        DC.next_day(self.save)
+        self.assertEqual((self.save.get("film") or {}).get("sessions", 0), before)
+
+    def test_a_plan_saved_before_the_evening_slot_keeps_working(self):
+        day = DC.week_start(self.save, 2)
+        DC.settle(self.save, day + dt.timedelta(days=1), day)
+        today = DC.current_day(self.save)
+        self.save["day_plans"] = {today.isoformat(): {"am": "rest", "pm": "package:pass_short"}}           # un save de l'étape 2 : deux créneaux
+        plan = DC.plan_for(self.save, today, DC.build_games(self.save), DC.bye_weeks(self.save))
+        self.assertEqual((plan["source"], plan["am"], plan["pm"]), ("player", "rest", "package:pass_short"))
+        self.assertEqual(plan["eve"], plan["recommended"]["eve"])               # le soir revient au staff
+
+    def test_the_evening_workout_feeds_the_personal_training_and_the_video_does_not(self):
+        self.assertEqual(DP.personal_share(["workout", "video:opponent", "rest"]), 0.5)
+        self.assertEqual(DP.personal_share(["workout", "workout"]), 1.0)
 
 
 class WeeklyStepIsSkipped(Env):

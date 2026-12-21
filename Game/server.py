@@ -337,7 +337,7 @@ POST = {
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
     "/api/week_training": lambda s, b: week_days.set_training(s, b["day"], b.get("offense"), b.get("defense")),
     "/api/week_advance": lambda s, b: week_days.advance(s),
-    "/api/day_plan_set": lambda s, b: day_calendar.set_plan(s, b.get("date"), b.get("am"), b.get("pm")),
+    "/api/day_plan_set": lambda s, b: day_calendar.set_plan(s, b.get("date"), b.get("am"), b.get("pm"), b.get("eve")),
     "/api/day_plan_clear": lambda s, b: day_calendar.clear_plan(s, b.get("date")),
     "/api/day_next": lambda s, b: day_calendar.next_day(s),
     "/api/day_skip_to": lambda s, b: day_calendar.skip_to(s, b.get("target")),

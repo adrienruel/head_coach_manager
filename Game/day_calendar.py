@@ -1,9 +1,10 @@
 """
 Calendrier jour par jour : couche de données et de navigation au-dessus de Game/day_plan.py (spec : Specs/spec_calendrier_jour_par_jour.md, étape 1).
 
-    save["day_plans"]     {date ISO: {"am": activité, "pm": activité}} : les choix du joueur (un jour sans choix = recommandation du staff)
+    save["day_plans"]     {date ISO: {"am": activité, "pm": activité, "eve": activité}} : les choix du joueur (un jour sans choix = recommandation du staff)
     save["calendar_day"]  {"year": année, "date": date ISO}            : le jour courant
-    save["day_log"]       jours déjà passés : {date, kind, am, pm, source ("player" | "staff"), year}
+    save["day_log"]       jours déjà passés : {date, kind, am, pm, eve, source ("player" | "staff"), year}
+    save["film"]          séances de vidéo sur l'adversaire à venir : {"year", "opponent", "sessions"}
 
 Le calendrier de votre équipe vient du vrai calendrier des matchs (Games/<année>/schedule.csv) : jour de match (jeudi, dimanche ou lundi, tirage de
 Game/season_calendar.game_days), mardi de congé, bye, matchs de pré-saison, cutdown. Camp et saison régulière (semaines 1 à 18) ; les playoffs et l'intersaison
@@ -13,7 +14,11 @@ gardent leur déroulé actuel.
 recommandation du staff) ajoute ses activités à `save["day_training"]["pending"]` ; elles sont appliquées au playbook (jeux, situations) par Game/playbook_learning.apply_day_activities
 et comptées pour l'entraînement personnel (séances « workout ») dans Game/training.week_development. Les équipes IA gardent le pas hebdomadaire. Pas de double comptage : tant que
 le calendrier pilote la semaine, `_train` et `_train_situations` sautent votre équipe. Hors calendrier (playoffs, sauvegarde sans calendrier), le pas hebdomadaire reste en vigueur.
-Reste hors du calendrier (étapes 3 et 4) : no huddle, équipes spéciales, préparation de l'équipe, vidéo et usure.
+ÉTAPE 3 : trois créneaux par jour. Le matin et l'après-midi sont sur le terrain (repos, situation, package, jeux) ; le soir est la vidéo, le fitness (salle de sport) ou le repos. Les séances
+« situation:no_huddle » et « situation:special_teams » règlent, pour votre équipe, la part de temps ST et no huddle (et la part du football de situation, par les quatre situations) :
+Game/training.st_share / nh_share / sit_share lisent les séances du calendrier tant qu'il pilote la semaine (une semaine type donne les parts par défaut, 10 %). Les séances « video:opponent »
+sont comptées pour l'adversaire à venir (`save["film"]`).
+Reste hors du calendrier (étape 4) : l'usure.
 Next ne franchit jamais un jour de match non joué : les matchs restent joués par le flux de la semaine.
 """
 import datetime as dt
@@ -200,7 +205,7 @@ def recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float] 
     since = _distance(day, games, after=True)
     if kind == KIND_BYE:                                              # semaine de bye : pas de match à préparer, on récupère et on garde le jeu en tête
         wear = 30.0 if avg_wear is None else avg_wear
-        return {"am": "rest" if wear >= 45.0 else "workout", "pm": "package:pass_short"}
+        return {"am": "rest", "pm": "package:pass_short", "eve": "rest" if wear >= 45.0 else "workout"}
     wear = _avg_wear(save) if avg_wear is None else avg_wear
     return DP.recommend(DP.KIND_OPEN, to_game, since, avg_wear=wear, phase="camp" if phase == PHASE_CAMP else "season", weekday=(day - CAL.camp_open(day.year)).days)
 
@@ -210,15 +215,15 @@ def plan_for(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = N
     kind = kind_of(save, day, games, byes)
     chosen = (save.get("day_plans") or {}).get(_iso(day))
     if kind in (DP.KIND_GAME, DP.KIND_OFF, DP.KIND_CUTDOWN):
-        return {"kind": kind, "am": None, "pm": None, "source": "nfl"}
+        return {"kind": kind, "am": None, "pm": None, "eve": None, "source": "nfl"}
     rec = recommended(save, day, games, byes, avg_wear)
     if chosen:
-        return {"kind": kind, "am": chosen["am"], "pm": chosen["pm"], "source": "player", "recommended": rec}
-    return {"kind": kind, "am": rec["am"], "pm": rec["pm"], "source": "staff", "recommended": rec}
+        return {"kind": kind, "am": chosen["am"], "pm": chosen["pm"], "eve": chosen.get("eve") or rec["eve"], "source": "player", "recommended": rec}
+    return {"kind": kind, "am": rec["am"], "pm": rec["pm"], "eve": rec["eve"], "source": "staff", "recommended": rec}
 
 
-def set_plan(save, date, am: str, pm: str, games=None, byes=None):
-    """Le joueur choisit les deux demi-journées d'un jour libre à venir (jamais un jour déjà passé, jamais un jour fixé par la NFL)."""
+def set_plan(save, date, am: str, pm: str, eve: Optional[str] = None, games=None, byes=None):
+    """Le joueur choisit les trois créneaux d'un jour libre à venir (jamais un jour déjà passé, jamais un jour fixé par la NFL). Sans `eve`, le soir reste celui du staff."""
     from Game import modes
     if not modes.controls_coach(save):
         raise ValueError("The AI coach manages practices.")
@@ -232,11 +237,13 @@ def set_plan(save, date, am: str, pm: str, games=None, byes=None):
     byes = bye_weeks(save) if byes is None else byes
     kind = kind_of(save, day, games, byes)
     to_game = _distance(day, games, after=False)
+    if eve is None and kind in (DP.KIND_OPEN, KIND_BYE):
+        eve = recommended(save, day, games, byes)["eve"]
     try:
-        plan = DP.validate_day(DP.KIND_OPEN if kind in (DP.KIND_OPEN, KIND_BYE) else kind, am, pm, days_to_game=to_game)
+        plan = DP.validate_day(DP.KIND_OPEN if kind in (DP.KIND_OPEN, KIND_BYE) else kind, am, pm, eve, days_to_game=to_game)
     except DP.PlanError as e:
         raise ValueError(str(e))
-    save.setdefault("day_plans", {})[_iso(day)] = {"am": plan["am"], "pm": plan["pm"]}
+    save.setdefault("day_plans", {})[_iso(day)] = {"am": plan["am"], "pm": plan["pm"], "eve": plan["eve"]}
     write_save(save)
     return {"date": _iso(day), **plan}
 
@@ -265,15 +272,34 @@ def _advance_one(save, games, byes, force: bool = False) -> Dict:
         raise ValueError(f"{g['label']}: play the game before moving on.")
     plan = plan_for(save, day, games, byes)
     st = save.setdefault("day_training", {})
+    if not st.get("driving"):
+        st["closed_shares"] = None                                 # nouveau cycle : les parts du cycle précédent ne comptent plus
     st["driving"] = True                                           # le calendrier pilote l'entraînement de cette période : le pas hebdomadaire saute votre équipe
     if plan["am"]:
-        st.setdefault("pending", []).extend([plan["am"], plan["pm"]])
+        st.setdefault("pending", []).extend([plan["am"], plan["pm"], plan["eve"]])
+        _count_film(save, day, games, [plan["am"], plan["pm"], plan["eve"]])
     log = save.setdefault("day_log", [])
-    log.append({"year": save["year"], "date": _iso(day), "kind": plan["kind"], "am": plan["am"], "pm": plan["pm"], "source": plan["source"]})
+    log.append({"year": save["year"], "date": _iso(day), "kind": plan["kind"], "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"]})
     del log[:-LOG_MAX]
     save.get("day_plans", {}).pop(_iso(day), None)
     _set_day(save, day + dt.timedelta(days=1))
-    return {"date": _iso(day), **{k: plan[k] for k in ("kind", "am", "pm", "source")}}
+    return {"date": _iso(day), **{k: plan[k] for k in ("kind", "am", "pm", "eve", "source")}}
+
+
+def _count_film(save, day: dt.date, games, acts: List[str]):
+    """Une séance de vidéo sur l'adversaire compte pour le prochain match connu (pré-saison : adversaire inconnu avant le tirage, rien n'est compté)."""
+    n = sum(1 for a in acts if a == "video:opponent")
+    if not n:
+        return
+    nxt = sorted(d for d, g in games.items() if d >= day and not g["played"] and g.get("opponent"))
+    if not nxt:
+        return
+    opp = games[nxt[0]]["opponent"]
+    film = save.get("film") or {}
+    if film.get("year") != save.get("year") or film.get("opponent") != opp:
+        film = {"year": save.get("year"), "opponent": opp, "sessions": 0}
+    film["sessions"] = int(film["sessions"]) + n
+    save["film"] = film
 
 
 def next_day(save, games=None, byes=None):
@@ -329,7 +355,7 @@ def _day_view(save, day: dt.date, games, byes, today: dt.date, avg_wear) -> Dict
     plan = plan_for(save, day, games, byes, avg_wear)
     g = games.get(day)
     return {"date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
-            "am": plan["am"], "pm": plan["pm"], "source": plan["source"], "recommended": plan.get("recommended"),
+            "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"], "recommended": plan.get("recommended"),
             "game": ({k: g[k] for k in ("type", "label", "week", "opponent", "at_home", "played")} if g else None)}
 
 
@@ -346,7 +372,7 @@ def view(save, games=None, byes=None, days: int = 14):
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
-            "can_plan": _can_plan(save), "applies_effects": True, "pending": len((save.get("day_training") or {}).get("pending") or [])}
+            "can_plan": _can_plan(save), "applies_effects": True, "slots": list(DP.SLOTS), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
 
 
 def _can_plan(save) -> bool:
@@ -421,6 +447,8 @@ def close_cycle(save):
     """Fin d'un cycle d'entraînement (semaine de camp, de pré-saison ou de saison) : le calendrier ne pilote plus jusqu'au prochain rattrapage."""
     st = save.get("day_training")
     if st:
+        if st.get("driving"):
+            st["closed_shares"] = DP.practice_shares(st.get("acts_week") or [])      # st_week / sit_week tournent juste après : ils lisent les parts de ce cycle
         st["driving"] = False
         st["acts_week"] = []
         st["pending"] = []
@@ -428,3 +456,11 @@ def close_cycle(save):
 
 def driving(save) -> bool:
     return bool((save.get("day_training") or {}).get("driving"))
+
+
+def week_shares(save) -> Optional[Dict[str, float]]:
+    """Parts de temps (%, ST / no huddle / situation) de votre équipe d'après les séances du calendrier : le cycle en cours, sinon celui qui vient de se terminer. None : le pas hebdomadaire."""
+    st = save.get("day_training") or {}
+    if st.get("driving"):
+        return DP.practice_shares(list(st.get("acts_week") or []) + list(st.get("pending") or []))
+    return st.get("closed_shares")

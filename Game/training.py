@@ -46,7 +46,7 @@ ST_RATE = 0.22               # part de l'écart à la cible comblée chaque sema
 def st_share(save, team=None):
     """Part du temps d'entraînement donnée aux équipes spéciales (en %)."""
     if team is None or team == save.get("team"):
-        return int(save.get("st_practice", DEFAULT_ST))
+        return _calendar_share(save, "st", int(save.get("st_practice", DEFAULT_ST)))
     return ai_st_share(team)
 
 
@@ -93,9 +93,21 @@ def set_st_share(save, value):
     return {"st_practice": value}
 
 
+def _calendar_share(save, key: str, setting: int) -> int:
+    """Votre équipe : tant que le calendrier jour par jour pilote l'entraînement, la part de temps vient de ses séances (Game/day_calendar.week_shares), plus du réglage."""
+    from Game import day_calendar
+    shares = day_calendar.week_shares(save)
+    return int(round(shares[key])) if shares else setting
+
+
 def time_factor(save, team=None) -> float:
     """Temps restant pour le playbook et l'entraînement personnel une fois les équipes spéciales et le football de situation servis (1 aux parts par défaut)."""
-    return (100.0 - st_share(save, team) - sit_share(save, team) - nh_share(save, team)) / (100.0 - DEFAULT_ST - DEFAULT_SIT - DEFAULT_NH)
+    mine = team is None or team == save.get("team")
+    if mine:                                                         # les réglages, pas le calendrier : celui-ci pilote l'attaque, la défense garde son temps de playbook
+        st, sit, nh = int(save.get("st_practice", DEFAULT_ST)), int(save.get("sit_practice", DEFAULT_SIT)), int(save.get("nh_practice", DEFAULT_NH))
+    else:
+        st, sit, nh = st_share(save, team), sit_share(save, team), nh_share(save, team)
+    return (100.0 - st - sit - nh) / (100.0 - DEFAULT_ST - DEFAULT_SIT - DEFAULT_NH)
 
 
 # ----------------------------------------------------------------------------- football de situation
@@ -113,7 +125,7 @@ SIT_RATE = 0.22
 def sit_share(save, team=None) -> int:
     """Part du temps d'entraînement donnée au football de situation (en %) ; les équipes IA gardent la part par défaut."""
     if team is None or team == save.get("team"):
-        return int(save.get("sit_practice", DEFAULT_SIT))
+        return _calendar_share(save, "sit", int(save.get("sit_practice", DEFAULT_SIT)))
     return DEFAULT_SIT
 
 
@@ -137,7 +149,7 @@ DEFAULT_NH = 10
 def nh_share(save, team=None) -> int:
     """Part du temps d'entraînement donnée au no huddle (en %) ; les équipes IA gardent la part par défaut."""
     if team is None or team == save.get("team"):
-        return int(save.get("nh_practice", DEFAULT_NH))
+        return _calendar_share(save, "nh", int(save.get("nh_practice", DEFAULT_NH)))
     return DEFAULT_NH
 
 

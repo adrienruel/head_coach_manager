@@ -8,6 +8,11 @@ Statut : brouillon à valider. Remplace le pas « semaine » du training camp et
 - Bouton **Skip to…** : saute jusqu'à une date ou un événement (prochain match, fin du camp, cutdown, semaine 1). Les jours sautés utilisent le **plan par défaut** (celui du staff, ou le dernier plan enregistré).
 - Les jours de match, de repos obligatoire et de cutdown sont fixés par le calendrier NFL (`season_calendar.py`) ; seuls les créneaux libres se choisissent.
 
+## Trois créneaux par jour (décision du 21/12)
+- **Matin et après-midi** : le terrain (repos, situation, package de jeux, 1 à 5 jeux). No huddle et équipes spéciales sont des situations.
+- **Soir** : analyse vidéo (adversaire ou situation), fitness (salle de sport, entraînement personnel) ou repos. Le fitness et la vidéo ne se font que le soir.
+- Veille de match : pas de fitness. Les parts de temps ST, no huddle et situation viennent du nombre de séances (une séance par semaine type = 10 %, plafond 20 %).
+
 ## Choix d'une demi-journée
 | Choix | Effet principal | Usure |
 |---|---|---|
