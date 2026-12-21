@@ -36,6 +36,10 @@ class LiveController:
                                         "nh_package": game._nh_package(game.teams[game.offense])})
         if ans is not None and ans.get("spike"):
             return OffCall("11", "spike", "spike", None, None)
+        if ans is not None and ans.get("custom"):
+            from Game import play_designer
+            cp = play_designer.saved_play(self.live.user, ans["custom"])
+            return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, None, ans.get("no_huddle"), cp)
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None,
                                       ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None)
 
@@ -218,7 +222,7 @@ class LiveMatch:
                     self.skip = (self.pending["offense"], self.pending["half"])
                 answer = {"next": True}
             else:
-                answer = {"auto": True} if payload.get("action") == "auto" else self._validate(self.pending["kind"], payload)
+                answer = {"auto": True} if payload.get("action") == "auto" else self._validate(self.pending["kind"], payload, self.user)
             previous = self.pending["id"]
             self.answer = answer
             self.cond.notify_all()
@@ -226,11 +230,18 @@ class LiveMatch:
             return self.state()
 
     @staticmethod
-    def _validate(kind, payload):
+    def _validate(kind, payload, team=None):
         if kind == "offense":
             if payload.get("spike"):
                 return {"spike": True}
             c = payload.get("call") or {}
+            if c.get("custom"):                                # jeu personnalisé enregistré (Play designer)
+                from Game import play_designer
+                cp = play_designer.saved_play(team, c["custom"])
+                if cp is None:
+                    raise ValueError("Unknown custom play.")
+                validate_off_call(OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, custom=cp))
+                return {"custom": c["custom"], "no_huddle": c["no_huddle"] if isinstance(c.get("no_huddle"), bool) else None}
             call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
                     "formation": c.get("formation") or None, "motion": c.get("motion") or None,
                     "no_huddle": c["no_huddle"] if isinstance(c.get("no_huddle"), bool) else None}

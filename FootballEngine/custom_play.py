@@ -43,6 +43,20 @@ class Built:
         return not self.errors
 
 
+def to_dict(cp: CustomPlay) -> dict:
+    return {"play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
+            "spots": [[s.label, s.group, s.dx, s.dy] for s in cp.spots]}
+
+
+def from_dict(d: dict) -> CustomPlay:
+    spots = tuple(CF.Spot(str(lab), str(group), float(dx), float(dy)) for lab, group, dx, dy in d["spots"])
+    cp = CustomPlay(str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
+                    {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0))
+    if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in OFF_PERSONNEL:
+        raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
+    return cp
+
+
 def labels(personnel: str) -> Dict[str, str]:
     """Étiquette -> poste, pour ce personnel."""
     p = OFF_PERSONNEL[personnel]

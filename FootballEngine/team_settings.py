@@ -8,8 +8,9 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays")
 _cache = {"mtime": None, "data": {}}
+MAX_CUSTOM = 30
 
 
 def load() -> Dict[str, dict]:
@@ -77,6 +78,21 @@ def validate(fields: dict) -> dict:
                 raise ValueError(f"The no-huddle package holds at most {NH.MAX_SIZE} plays.")
             pk = list(dict.fromkeys(pk))
         out["nh_package"] = pk
+    if "custom_plays" in fields:
+        plays = fields["custom_plays"]
+        if plays is not None:
+            from FootballEngine import custom_play as CP
+            if len(plays) > MAX_CUSTOM:
+                raise ValueError(f"A playbook holds at most {MAX_CUSTOM} custom plays.")
+            clean = []
+            for p in plays:
+                cp = CP.from_dict(p)
+                built = CP.build(cp)
+                if not built.legal:
+                    raise ValueError("Illegal custom play: " + "; ".join(built.errors))
+                clean.append({"name": str(p["name"])[:40], **CP.to_dict(cp)})
+            plays = clean
+        out["custom_plays"] = plays
     return out
 
 

@@ -82,6 +82,7 @@ function halfSuggested(){const s=LIVE.pending.suggested;LS.h={id:LIVE.pending.id
 function halfApply(){const h=LS.h;liveSend({action:"call",plan:{offense:h.off,defense:h.def,double_rushers:h.dr,double_receivers:h.dv}})}
 // No huddle : en 2-minute offense la case est cochée d'office, en 5-minute offense elle est grisée ; le choix du joueur reste actif d'un jeu à l'autre
 function nhOn(p){if(p.clock_mode==="milk")return false;return LS.nh===null?p.clock_mode==="hurry":LS.nh}
+function liveCustom(i){const x=cache.playbook.custom_plays[i],p=LIVE.pending;if(x&&p)liveSend({action:"call",call:{custom:x.name,no_huddle:nhOn(p)}})}
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
@@ -243,9 +244,11 @@ function decisionPanel(l){
     const fcol=`<button class="fbtn ${!LS.formation?"on":""}" onclick="LS.formation='';renderLive()"><b>Auto</b><span>best for the play</span></button>`+sets.map(g=>g.items.length===1?`<button class="fbtn ${LS.formation===g.items[0].id?"on":""}" onclick="LS.formation='${g.items[0].id}';renderLive()"><b>${esc(g.label)}</b><span>${esc(snapTxt[g.items[0].snap]||"")}</span></button>`
       :`<div class="fgrp"><b>${esc(g.label)}</b>${g.items.map(f=>`<button class="fbtn ${LS.formation===f.id?"on":""}" onclick="LS.formation='${f.id}';renderLive()"><span>${esc(snapTxt[f.snap]||f.snap)}</span></button>`).join("")}</div>`).join("");
     const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted fs12">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:10px 4px">Pick a play (double-click to call it right away).</div>${lastPlayHtml(LIVE,false)}`;
+    const mine=(book&&book.custom_plays)||[];
+    const myRow=mine.length?`<div class="row mb8"><b>My plays</b> ${mine.map((x,i)=>`<button class="btn" onclick="liveCustom(${i})">${esc(x.name)}</button>`).join(" ")}</div>`:"";
     return `<div class="card madden"><div class="row jsb"><h2 class="m0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
         <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
-      ${sh}<div class="pbtabs">${tabs}</div>${subbar}
+      ${sh}${myRow}<div class="pbtabs">${tabs}</div>${subbar}
       <div class="madgrid"><div class="madform"><div class="muted madh">Formation</div>${fcol}</div>
         <div class="madplays"><div class="ptiles">${tiles}</div></div>
         <div class="callside">${info}</div></div>

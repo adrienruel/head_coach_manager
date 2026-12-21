@@ -405,7 +405,8 @@ def view(save):
                  any(p in PASS_CONCEPTS for p in c.plays) else "pass" if not any(p in RUN_PLAYS for p in c.plays) else "mixed"} for c in CPT.CONCEPTS.values()]
     defenses = [{"id": k, "label": lab, "group": grp, "plays": sorted((p["id"] for p in plays if k in p["beats"]), key=lambda i: -next(q["fits"].get(k, 0) for q in plays if q["id"] == i))}
                 for k, (lab, grp) in CPT.DEFENSES.items()]
-    return {"motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+    from FootballEngine import team_settings as TS
+    return {"custom_plays": TS.get(team).get("custom_plays") or [], "motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 

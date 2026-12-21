@@ -29,7 +29,9 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 - CustomPlay = jeu de base + formation + côté du noyau + tracés des joueurs libres ; un joueur couvert bloque.
 - Jouable en match : OffCall.custom (moteur 2D ; le moteur abstrait joue le jeu de base). Un audible remplace le jeu perso.
 - Courses : seule la formation change. RPO non personnalisables. Note et alerte : play_lab.check(custom).
-- Reste : interface, sauvegarde des jeux, vue pré-snap avec la formation du joueur.
+- Écran « Play designer » (Game/play_designer.py, ui/js/designer.js) : glisser les joueurs, choisir le jeu, retoucher, tester, enregistrer
+  (team_settings.custom_plays) ; les jeux enregistrés s'appellent en match (« My plays »).
+- Reste : vue pré-snap avec la formation du joueur, jeux perso dans la call sheet et les matchs simulés.
 
 ## À trancher
 - Le moteur abstrait (matchs simulés) ignore les routes et n'est pas couvert par ce banc.
