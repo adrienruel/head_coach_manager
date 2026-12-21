@@ -1004,7 +1004,7 @@ class Game:
 
     def _situation_points(self, off_t, def_t, off, dfn):
         """Football de situation (FootballEngine/situations.py) : points de préparation de l'attaque et de la défense dans la situation de l'action."""
-        sit = SIT.classify(self.down, self.dist, self.yard, self.quarter, self.clock)
+        sit = SIT.classify(self.down, self.dist, self.yard, self.quarter, self.clock, self._clock_mode())
         if sit is None:
             return 0.0, 0.0
         return (SIT.points(off_t, "offense", sit, off.everyone(), off_t.oc.play_calling),

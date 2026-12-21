@@ -47,11 +47,15 @@ SESSION_LOAD = 0.02                  # charge d'une séance de jeux ou de situat
 REST_KEEP = 0.99                     # un créneau de repos (un tiers de jour) fait fondre l'usure de 1 % de plus
 GAME_DAY_LOAD = 1.0
 
-SITUATIONS = ("short_yardage", "third_down", "red_zone", "two_minute", "no_huddle", "special_teams")
-SITUATION_LABEL = {"short_yardage": "Short yardage", "third_down": "Third down", "red_zone": "Red zone", "two_minute": "Two-minute drill",
-                   "no_huddle": "No huddle", "special_teams": "Special teams"}
+from FootballEngine import situations as SIT          # noqa: E402 - les situations de jeu (goal line, 3rd and long, 2-minute, 5-minute...) viennent du moteur
+
+GAME_SITUATIONS = SIT.SITUATIONS
+SITUATIONS = GAME_SITUATIONS + ("no_huddle", "special_teams")
+SITUATION_LABEL = {**SIT.LABELS, "no_huddle": "No huddle", "special_teams": "Special teams"}
 FAMILY_LABEL = {"run_inside": "Inside runs", "run_outside": "Outside runs", "pass_short": "Short passes", "pass_intermediate": "Intermediate passes",
-                "pass_deep": "Deep passes", "protection": "Play action"}
+                "pass_deep": "Deep passes", "protection": "Play action",
+                "def_front": "Defensive fronts", "def_coverage": "Coverages", "def_blitz": "Blitzes"}
+DEFENSE_FAMILIES = {"def_front": "front", "def_coverage": "cov", "def_blitz": "blitz"}      # séances de défense : famille -> préfixe des clés de maîtrise défensives
 
 # jours imposés
 KIND_OPEN, KIND_GAME, KIND_OFF, KIND_CUTDOWN = "open", "game", "off", "cutdown"
@@ -91,7 +95,7 @@ def parse(activity: str) -> Tuple[str, List[str]]:
         return kind, [arg]
     if kind == "package":
         from Game.playbook_learning import FOCUS_PLAYS
-        if arg not in FOCUS_PLAYS:
+        if arg not in FOCUS_PLAYS and arg not in DEFENSE_FAMILIES:
             raise PlanError(f"Unknown package: {arg}.")
         return kind, [arg]
     if kind == "plays":
@@ -138,7 +142,11 @@ def play_boost(n: int) -> float:
 def package_plays(family: str, playbook) -> List[str]:
     """Les jeux d'une famille présents dans le playbook de l'équipe (`playbook` : jeux connus ; None = toute la famille)."""
     from Game.playbook_learning import FOCUS_PLAYS
-    plays = list(FOCUS_PLAYS[family])
+    if family in DEFENSE_FAMILIES:                                       # défense : fronts, couvertures ou blitzes (clés « front: », « cov: », « blitz: »)
+        from Game.playbook_learning import def_keys_all
+        plays = [k for k in def_keys_all() if k.startswith(DEFENSE_FAMILIES[family] + ":")]
+    else:
+        plays = list(FOCUS_PLAYS[family])
     if playbook is not None:
         known = set(playbook)
         plays = [p for p in plays if p in known]
@@ -166,8 +174,8 @@ def effect(activity: str, playbook=None, wear_scale: float = 1.0) -> Dict:
     elif kind == "situation":
         s = args[0]
         out["load"] = SESSION_LOAD * wear_scale
-        if s in ("short_yardage", "third_down", "red_zone", "two_minute"):
-            out["sit"][s] = PL.SIT_WEEK_RATE * 4.0 / STD_SIT_SLOTS                 # quatre situations à SIT_WEEK_RATE par semaine, réparties sur 2 séances
+        if s in GAME_SITUATIONS:
+            out["sit"][s] = PL.SIT_WEEK_RATE * len(GAME_SITUATIONS) / STD_SIT_SLOTS          # toutes les situations à SIT_WEEK_RATE par semaine : la masse d'une semaine sur 2 séances
         out["readiness"][s] = 1.0 / STD_SIT_SLOTS
     elif kind == "package":
         plays = package_plays(args[0], playbook)
@@ -183,8 +191,8 @@ def effect(activity: str, playbook=None, wear_scale: float = 1.0) -> Dict:
         out["load"] = SESSION_LOAD * wear_scale
     elif kind == "video":
         out["video"] = args[0]
-        if args[0] in ("short_yardage", "third_down", "red_zone", "two_minute"):
-            out["sit"][args[0]] = PL.SIT_WEEK_RATE * 4.0 / STD_SIT_SLOTS * 0.5      # voir la situation en vidéo aide, moins que la répéter
+        if args[0] in GAME_SITUATIONS:
+            out["sit"][args[0]] = PL.SIT_WEEK_RATE * len(GAME_SITUATIONS) / STD_SIT_SLOTS * 0.5      # voir la situation en vidéo aide, moins que la répéter
     return out
 
 
@@ -214,7 +222,7 @@ def practice_shares(activities: List[str]) -> Dict[str, float]:
     Une semaine type (1 séance ST, 1 no huddle, 2 situations) donne les parts par défaut, 10 % chacune ; plafonné à 20 %."""
     st = sum(1 for a in activities if a == "situation:special_teams")
     nh = sum(1 for a in activities if a == "situation:no_huddle")
-    sit = sum(1 for a in activities if a.partition(":")[0] == "situation" and a.partition(":")[2] in ("short_yardage", "third_down", "red_zone", "two_minute"))
+    sit = sum(1 for a in activities if a.partition(":")[0] == "situation" and a.partition(":")[2] in GAME_SITUATIONS)
     return {"st": min(20.0, 10.0 * st / STD_ST_SLOTS), "nh": min(20.0, 10.0 * nh / STD_NH_SLOTS), "sit": min(20.0, 10.0 * sit / STD_SIT_SLOTS)}
 
 
@@ -255,7 +263,9 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
     work = "rest" if tired else "workout"
     sit = weak_situation if weak_situation in SITUATIONS else "third_down"
     if phase == "camp" and not (days_to_game is not None and days_to_game <= 1):
-        sits = [sit] + [x for x in ("third_down", "red_zone", "short_yardage", "two_minute") if x != sit]          # les quatre situations tournent (la plus faible d'abord)
+        sits = [sit] + [x for x in ("third_down", "third_long", "red_zone", "goal_line", "short_yardage", "two_minute", "five_minute") if x != sit]        # les situations tournent (la plus faible d'abord)
+        off = ((weekday or 0) // 8 * 4) % len(sits)                                                                 # un nouveau cycle de 8 jours passe aux quatre suivantes
+        sits = sits[off:] + sits[:off]
         film = f"video:{sits[0]}"                                                                                   # pas d'adversaire connu : la vidéo porte sur la situation la plus faible
         cycle = [{"am": "situation:special_teams", "pm": "package:run_inside", "eve": work}, {"am": "package:pass_short", "pm": f"situation:{sits[0]}", "eve": film},
                  {"am": "situation:no_huddle", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[1]}", "eve": "rest"},

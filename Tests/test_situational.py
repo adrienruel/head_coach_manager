@@ -16,9 +16,14 @@ from FootballEngine.game import Game  # noqa: E402
 class Classify(unittest.TestCase):
     def test_each_situation_and_priorities(self):
         self.assertEqual(SIT.classify(3, 1, 50, 1, 600), "short_yardage")
-        self.assertEqual(SIT.classify(1, 1, 99, 1, 600), "short_yardage")          # ligne de but
-        self.assertEqual(SIT.classify(3, 7, 50, 1, 600), "third_down")
-        self.assertEqual(SIT.classify(3, 7, 85, 4, 60), "third_down")               # 3e essai avant zone rouge et 2 minutes
+        self.assertEqual(SIT.classify(1, 1, 99, 1, 600), "goal_line")
+        self.assertEqual(SIT.classify(3, 1, 99, 1, 600), "goal_line")               # la ligne de but passe avant la courte distance
+        self.assertEqual(SIT.classify(3, 7, 50, 1, 600), "third_long")
+        self.assertEqual(SIT.classify(3, 4, 50, 1, 600), "third_down")              # 3e essai moyen
+        self.assertEqual(SIT.classify(3, 7, 85, 4, 60), "third_long")               # 3e essai avant zone rouge
+        self.assertEqual(SIT.classify(1, 10, 40, 3, 600, "milk"), "five_minute")    # 5-minute offense : une appellation (équipe qui mène), pas l'horloge
+        self.assertEqual(SIT.classify(1, 10, 40, 2, 900, "hurry"), "two_minute")    # 2-minute offense activée tôt (mené de 10 à 5:00)
+        self.assertEqual(SIT.classify(1, 10, 40, 2, 100, "milk"), "five_minute")
         self.assertEqual(SIT.classify(1, 10, 85, 1, 600), "red_zone")
         self.assertEqual(SIT.classify(2, 6, 40, 2, 100), "two_minute")
         self.assertIsNone(SIT.classify(1, 10, 40, 3, 600))

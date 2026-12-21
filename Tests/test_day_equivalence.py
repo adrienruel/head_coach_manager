@@ -215,5 +215,131 @@ class Endurance(unittest.TestCase):
             starter.wear = 0.0
 
 
+class DefenseAndSituations(Env):
+    def test_defense_packages_train_your_defenders_only_and_not_the_offense(self):
+        book = StubBook()
+        PL.apply_day_activities(self.save, book, ["package:def_coverage"])
+        self.assertTrue(any(k[0] == "lb" and k[1].startswith("cov:") for k in book.gains))
+        self.assertFalse(any(k[0] == "qb" for k in book.gains))
+        self.assertFalse(any(k[0] == "other" for k in book.gains))
+
+    def test_an_offense_package_does_not_train_the_defense(self):
+        book = StubBook()
+        PL.apply_day_activities(self.save, book, ["package:pass_short"])
+        self.assertFalse(any(k[0] == "lb" for k in book.gains))
+
+    def test_defense_packages_are_valid_choices(self):
+        for fam in DP.DEFENSE_FAMILIES:
+            DP.parse(f"package:{fam}")
+        ids = {o["id"] for o in DC.options()["field"]}
+        self.assertTrue({f"package:{f}" for f in DP.DEFENSE_FAMILIES} <= ids)
+
+    def test_every_game_situation_can_be_practiced_and_filmed(self):
+        from FootballEngine import situations as SIT
+        for s in SIT.SITUATIONS:
+            self.assertIn(s, DP.SITUATIONS)
+            eff = DP.effect(f"situation:{s}")
+            self.assertIn(s, eff["sit"])
+            DP.parse(f"video:{s}")
+        for s in ("goal_line", "third_long", "five_minute"):
+            self.assertIn(f"situation:{s}", {o["id"] for o in DC.options()["field"]})
+
+    def test_one_situation_session_keeps_the_weekly_mass_per_situation(self):
+        two = sum(DP.effect("situation:red_zone")["sit"].values()) * DP.STD_SIT_SLOTS
+        self.assertAlmostEqual(two, PL.SIT_WEEK_RATE * len(DP.GAME_SITUATIONS))
+
+
+class CoordinatorMode(Env):
+    """Mode Carrière : le head coach décide des créneaux (repos, équipes spéciales, fitness, vidéo) ; le coordinateur règle le focus de son unité quand elle s'entraîne."""
+    def setUp(self):
+        super().setUp()
+        self.role = "oc"
+        patch = mock.patch.object(DC, "role_of", lambda s: self.role)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.start = DC.week_start(self.save, 3)
+        DC._set_day(self.save, self.start)
+        self.games, self.byes = DC.build_games(self.save), DC.bye_weeks(self.save)
+
+    def day_with(self, predicate):
+        for i in range(0, 9):
+            day = self.start + dt.timedelta(days=i)
+            if DC.kind_of(self.save, day, self.games, self.byes) == DP.KIND_OPEN:
+                rec = DC.recommended(self.save, day, self.games, self.byes, 30.0)
+                if predicate(rec):
+                    return day, rec
+        self.fail("no such day")
+
+    def test_the_slots_the_head_coach_gives_to_rest_or_special_teams_are_locked(self):
+        day, rec = self.day_with(lambda r: r["am"] == "rest")
+        DC.set_plan(self.save, day.isoformat(), "package:def_front" if self.role == "dc" else "package:pass_deep", "package:pass_deep", "workout")
+        plan = self.save["day_plans"][day.isoformat()]
+        self.assertEqual(plan["am"], "rest")                      # le head coach repose le groupe : pas le choix
+        self.assertEqual(plan["eve"], rec["eve"])                 # le soir (fitness, vidéo, repos) est aussi le sien
+
+    def test_when_the_unit_practices_the_coordinator_chooses_the_focus(self):
+        day, rec = self.day_with(lambda r: r["pm"].startswith("package:"))
+        DC.set_plan(self.save, day.isoformat(), rec["am"], "package:pass_deep", rec["eve"])
+        self.assertEqual(self.save["day_plans"][day.isoformat()]["pm"], "package:pass_deep")
+        view = [d for d in DC.view(self.save, days=9)["days"] if d["date"] == day.isoformat()][0]
+        self.assertFalse(view["locked"]["pm"])
+        self.assertTrue(view["locked"]["eve"])
+
+    def test_special_teams_slots_are_locked(self):
+        day, rec = self.day_with(lambda r: "situation:special_teams" in (r["am"], r["pm"]))
+        view = [d for d in DC.view(self.save, days=9)["days"] if d["date"] == day.isoformat()][0]
+        slot = "am" if rec["am"] == "situation:special_teams" else "pm"
+        self.assertTrue(view["locked"][slot])
+
+    def test_an_offensive_coordinator_cannot_choose_a_defensive_focus_and_the_reverse(self):
+        day, rec = self.day_with(lambda r: r["pm"].startswith("package:"))
+        with self.assertRaises(ValueError):
+            DC.set_plan(self.save, day.isoformat(), rec["am"], "package:def_coverage", rec["eve"])
+        self.role = "dc"
+        with self.assertRaises(ValueError):
+            DC.set_plan(self.save, day.isoformat(), rec["am"], "package:pass_deep", rec["eve"])
+        DC.set_plan(self.save, day.isoformat(), rec["am"], "package:def_coverage", rec["eve"])
+
+    def test_the_options_only_offer_the_focus_of_your_unit(self):
+        off = {o["id"] for o in DC.options("oc")["field"]}
+        dfn = {o["id"] for o in DC.options("dc")["field"]}
+        self.assertIn("package:pass_deep", off)
+        self.assertNotIn("package:def_coverage", off)
+        self.assertIn("package:def_coverage", dfn)
+        self.assertNotIn("package:pass_deep", dfn)
+        for opts in (off, dfn):
+            self.assertNotIn("rest", opts)
+            self.assertNotIn("situation:special_teams", opts)
+        self.assertIn("situation:no_huddle", off)
+        self.assertNotIn("situation:no_huddle", dfn)
+        self.assertEqual(DC.options("oc")["evening"], [])
+
+    def test_a_defensive_coordinator_keeps_the_offense_practicing_what_the_head_coach_planned(self):
+        self.role = "dc"
+        day, rec = self.day_with(lambda r: r["pm"].startswith("package:"))
+        DC.set_plan(self.save, day.isoformat(), rec["am"], "package:def_coverage", rec["eve"])
+        DC._set_day(self.save, day)
+        DC._advance_one(self.save, self.games, self.byes, force=True)
+        st = self.save["day_training"]
+        self.assertIn("package:def_coverage", st["pending"])
+        self.assertIn(rec["pm"], st["pending_learn"])               # l'attaque travaille la séance du head coach, sans compter dans l'usure
+        book = StubBook()
+        PL.apply_day_activities(self.save, book, st["pending"] + st["pending_learn"])
+        self.assertTrue(any(k[0] == "qb" for k in book.gains))
+        self.assertTrue(any(k[0] == "lb" for k in book.gains))
+
+    def test_the_head_coach_keeps_every_slot(self):
+        self.role = "coach"
+        day, rec = self.day_with(lambda r: r["am"] == "rest")
+        DC.set_plan(self.save, day.isoformat(), "package:pass_deep", "package:def_coverage", "workout")
+        self.assertEqual(self.save["day_plans"][day.isoformat()]["am"], "package:pass_deep")
+
+    def test_no_role_no_plan(self):
+        self.role = None
+        with self.assertRaises(ValueError):
+            DC.set_plan(self.save, (self.start + dt.timedelta(days=3)).isoformat(), "rest", "rest", "rest")
+        self.assertFalse(DC.view(self.save, days=3)["can_plan"])
+
+
 if __name__ == "__main__":
     unittest.main()

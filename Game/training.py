@@ -546,7 +546,7 @@ def sit_season_record(year, team):
                 continue
             st = e.get("situation") or {}
             try:
-                sit = SIT.classify(int(st["down"]), int(st["distance"]), int(st["yard_line"]), int(st["quarter"]), int(st["clock"]))
+                sit = SIT.classify(int(st["down"]), int(st["distance"]), int(st["yard_line"]), int(st["quarter"]), int(st["clock"]), (e.get("offense_call") or {}).get("clock_mode"))
             except (KeyError, TypeError, ValueError):
                 continue
             if sit is None:

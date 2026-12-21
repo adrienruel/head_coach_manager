@@ -21,8 +21,9 @@ function dcSelect(day,slot,kind,d){
   opts.forEach(o=>(groups[o.group]=groups[o.group]||[]).push(o));
   const extra=known?"":`<option value="${esc(cur)}" selected>${esc(dcActLabel(cur,d.options))}</option>`;
   const body=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(o=>`<option value="${esc(o.id)}" ${o.id===cur?"selected":""}>${esc(o.label)}${o.id===rec?" ★":""}</option>`).join("")}</optgroup>`).join("");
-  const off=!d.can_plan||day.status==="past";
-  return `<select data-date="${day.date}" data-slot="${slot}" onchange="dcChange('${day.date}')" ${off?"disabled":""} aria-label="${esc(slot)} ${esc(day.date)}">${extra}${body}</select>`;
+  const locked=!!(day.locked&&day.locked[slot]), off=!d.can_plan||day.status==="past"||locked;
+  const tip=locked&&d.role&&d.role!=="coach"?` title="${d.role==="oc"?"The head coach decides this slot (rest, special teams, fitness or film)":"The head coach decides this slot"}"`:"";
+  return `<select${tip} data-date="${day.date}" data-slot="${slot}" onchange="dcChange('${day.date}')" ${off?"disabled":""} aria-label="${esc(slot)} ${esc(day.date)}">${extra}${body}</select>`;
 }
 function dcRow(day,d){
   const fixed=DAYCAL_FIXED[day.kind], g=day.game;
@@ -46,6 +47,7 @@ async function vDayCal(){
   main.innerHTML=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 class="m0">📆 Training calendar</h2>
       <span class="chip">${esc(String(d.phase||"").replace("_"," "))}</span>${film}
       <span class="muted ml-auto">${esc(dcWeekday(d.date))}</span></div>
+    ${d.role==="oc"||d.role==="dc"?`<p class="muted">As ${d.role==="oc"?"offensive":"defensive"} coordinator you set the focus of your unit when the head coach has it practice. When he chooses rest, special teams, fitness or film, the slot is his (greyed out).</p>`:""}
     <p class="muted">Three slots a day: morning and afternoon on the field (rest, situations, play packages), evening for film, gym or rest. ★ is the staff pick, used by default and by Skip to… The standard staff week keeps your wear and training risk unchanged; more gym and fewer rests wear the squad more.</p>
     <div class="row g8" style="flex-wrap:wrap"><button class="btn primary" onclick="dcNext()" ${d.can_plan&&!gameToday?"":"disabled"}>Next day ▶</button>
       <select id="dcSkip" ${d.can_plan?"":"disabled"} aria-label="Skip to">${skips}</select><button class="btn" onclick="dcSkip()" ${d.can_plan&&!gameToday?"":"disabled"}>Skip to…</button>

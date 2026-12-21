@@ -101,7 +101,7 @@ class WeekEquivalence(unittest.TestCase):
 
     def test_situation_mass_matches_the_weekly_step(self):
         tot = D.week_totals([a for a in std_week()])
-        self.assertAlmostEqual(sum(tot["sit"].values()), 4 * PL.SIT_WEEK_RATE, delta=0.02)
+        self.assertAlmostEqual(sum(tot["sit"].values()), len(D.GAME_SITUATIONS) * PL.SIT_WEEK_RATE, delta=0.02)
 
     def test_wear_in_a_standard_week_matches_the_weekly_model(self):
         load = PS.WEAR_LOAD["WR"]

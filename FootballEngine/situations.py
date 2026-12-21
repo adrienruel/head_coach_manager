@@ -1,5 +1,5 @@
 """
-Football de situation : 3e essai, courte distance / ligne de but, zone rouge, 2 minutes.
+Football de situation : ligne de but, courte distance, 3e essai (long ou moyen), zone rouge, 2-minute offense, 5-minute offense.
 
 Chaque action est rangée dans une situation (au plus une, par priorité). Dans cette situation, chaque côté du ballon a une préparation :
     - la préparation de l'équipe (Teams/situational_readiness.csv, 0-100, par équipe et par côté), qui monte avec la part du temps
@@ -14,8 +14,12 @@ from typing import Iterable, Optional
 
 from FootballEngine import knowledge as KN
 
-SITUATIONS = ("short_yardage", "third_down", "red_zone", "two_minute")       # ordre de priorité quand une action relève de plusieurs situations
-LABELS = {"short_yardage": "Short yardage / goal line", "third_down": "Third down", "red_zone": "Red zone", "two_minute": "Two-minute"}
+SITUATIONS = ("goal_line", "short_yardage", "third_long", "third_down", "red_zone", "two_minute", "five_minute")       # ordre de priorité quand une action relève de plusieurs situations
+LABELS = {"goal_line": "Goal line", "short_yardage": "Short yardage", "third_long": "3rd and long", "third_down": "3rd and medium", "red_zone": "Red zone",
+          "two_minute": "2-minute offense", "five_minute": "5-minute offense"}
+GOAL_LINE_FROM = 97           # à 3 yards de l'en-but ou moins
+LONG_FROM = 7                 # 3e essai (ou plus) à 7 yards ou plus : « long »
+SHORT_TO = 2
 SIDES = ("offense", "defense")
 
 READY_REF = 75.0              # préparation d'une équipe IA qui donne 10 % de son temps (comme les équipes spéciales) : aucun effet
@@ -24,23 +28,34 @@ MASTERY_REF = 45.0            # maîtrise de référence des joueurs dans une si
 MASTERY_SLOPE = 1.0           # points par tranche de 10 points de maîtrise moyenne des joueurs sur le terrain
 COACH_SLOPE = 0.5             # points par tranche de 10 points du coordinateur au-dessus de 70
 MAX_POINTS = 4.0
-WEIGHT = {"short_yardage": 1.0, "third_down": 1.0, "red_zone": 1.0, "two_minute": 0.8}
+WEIGHT = {"goal_line": 1.0, "short_yardage": 1.0, "third_long": 1.0, "third_down": 1.0, "red_zone": 1.0, "two_minute": 0.8, "five_minute": 0.8}
 # priorité de la semaine : la situation travaillée en premier (les autres un peu moins) ; effet sur ce match, et sur l'apprentissage des joueurs
 FOCUS_BONUS, FOCUS_COST = 1.5, 0.5
 # réussite d'une action (1er essai ou touchdown) dans chaque situation, moyenne de la ligue (moteur abstrait) : référence du conseil du staff
-LEAGUE_SUCCESS = {"short_yardage": 0.65, "third_down": 0.37, "red_zone": 0.335, "two_minute": 0.32}
+# (goal_line, third_long et five_minute : estimations de départ à recalibrer sur un health check ; les autres viennent du moteur)
+LEAGUE_SUCCESS = {"goal_line": 0.58, "short_yardage": 0.65, "third_long": 0.28, "third_down": 0.42, "red_zone": 0.335, "two_minute": 0.32, "five_minute": 0.38}
 
 
-def classify(down: int, distance: int, yard_line: int, quarter: int, clock: int) -> Optional[str]:
-    """Situation d'une action (None : jeu courant). yard_line : yards parcourus depuis son en-but ; clock : secondes restantes dans le quart."""
-    if (down >= 3 and distance <= 2) or yard_line >= 98:
+def classify(down: int, distance: int, yard_line: int, quarter: int, clock: int, mode: Optional[str] = None) -> Optional[str]:
+    """
+    Situation d'une action (None : jeu courant). yard_line : yards parcourus depuis son en-but ; clock : secondes restantes dans le quart ; mode : mode d'horloge de
+    l'attaque (« hurry » = 2-minute offense, « milk » = 5-minute offense : des appellations, pas l'horloge ; voir ai.clock_mode). Sans mode, la 2-minute offense est
+    la fin de mi-temps (2 dernières minutes des 2e et 4e quarts).
+    """
+    if yard_line >= GOAL_LINE_FROM:
+        return "goal_line"
+    if down >= 3 and distance <= SHORT_TO:
         return "short_yardage"
+    if down >= 3 and distance >= LONG_FROM:
+        return "third_long"
     if down >= 3:
         return "third_down"
     if yard_line >= 80:
         return "red_zone"
-    if quarter in (2, 4) and clock <= 120:
+    if mode == "hurry" or (mode is None and quarter in (2, 4) and clock <= 120):
         return "two_minute"
+    if mode == "milk":
+        return "five_minute"
     return None
 
 
@@ -79,7 +94,8 @@ def focus_points(team, situation: str) -> float:
 
 
 def learning_weight(focus: Optional[str], situation: str) -> float:
-    """Part du temps de situation donnée à chaque situation à l'entraînement : x2 pour la priorité, x2/3 pour les trois autres (même total)."""
+    """Part du temps de situation donnée à chaque situation à l'entraînement : x2 pour la priorité, un peu moins pour les autres (même total)."""
     if not focus or focus not in SITUATIONS:
         return 1.0
-    return 2.0 if focus == situation else 2.0 / 3.0
+    n = len(SITUATIONS)
+    return 2.0 if focus == situation else (n - 2.0) / (n - 1.0)

@@ -99,7 +99,7 @@ class DayDriven(Env):
     def test_next_applies_the_day_right_away_and_keeps_it_for_the_personal_training(self):
         self.save.update(phase="preseason", week=0, preseason={"step": 0, "camp_week": 0})
         seen = []
-        with mock.patch.object(PL, "flush_day_training", lambda s, acts: (seen.extend(acts), s["day_training"].update(pending=[], acts_week=list(s["day_training"].get("acts_week") or []) + list(acts)))):
+        with mock.patch.object(PL, "flush_day_training", lambda s, acts, learn_only=(): (seen.extend(acts), s["day_training"].update(pending=[], acts_week=list(s["day_training"].get("acts_week") or []) + list(acts)))):
             DC.set_plan(self.save, DC.current_day(self.save).isoformat(), "rest", "plays:slant,curl", "workout")
             DC.next_day(self.save)
         self.assertEqual(seen, ["rest", "plays:slant,curl", "workout"])

@@ -618,7 +618,7 @@ def _called(year, game_ids):
             if oc.get("no_huddle"):                                         # un jeu joué sans huddle : les joueurs apprennent sa version no huddle
                 for pid in (e.get("on_field") or {}).get("offense", []):
                     snaps[str(pid)][f"nh:{play}"] += 1
-            sit = _situation_of(e.get("situation") or {})
+            sit = _situation_of(e.get("situation") or {}, oc.get("clock_mode"))
             if sit is not None:                                     # football de situation : chaque joueur sur le terrain apprend la situation jouée
                 for side in ("offense", "defense"):
                     for pid in (e.get("on_field") or {}).get(side, []):
@@ -634,14 +634,14 @@ def _called(year, game_ids):
     return calls, snaps
 
 
-def _situation_of(sit):
+def _situation_of(sit, mode=None):
     try:
-        return SIT.classify(int(sit["down"]), int(sit["distance"]), int(sit["yard_line"]), int(sit["quarter"]), int(sit["clock"]))
+        return SIT.classify(int(sit["down"]), int(sit["distance"]), int(sit["yard_line"]), int(sit["quarter"]), int(sit["clock"]), mode)
     except (KeyError, TypeError, ValueError):
         return None
 
 
-SIT_WEEK_RATE = 0.04                          # apprentissage hebdomadaire d'une situation (3e essai, zone rouge...) à la part d'entraînement par défaut
+SIT_WEEK_RATE = 0.04 * 4 / len(SIT.SITUATIONS)                         # apprentissage hebdomadaire d'une situation (3e essai, zone rouge...) à la part d'entraînement par défaut
 
 
 def _train_situations(save, book, skip_team=None):
@@ -732,10 +732,11 @@ def week_update(save, week, game_ids=(), day_target=None):
     daily = bool(save.get("team")) and until is not None and day_calendar.settle(save, until, start) > 0
     if daily or day_calendar.driving(save):
         pending = list((save.get("day_training") or {}).get("pending") or [])
-        apply_day_activities(save, book, pending)
+        apply_day_activities(save, book, pending + list((save.get("day_training") or {}).get("pending_learn") or []))
         st = save.setdefault("day_training", {})
         st["acts_week"] = list(st.get("acts_week") or []) + pending
         st["pending"] = []
+        st["pending_learn"] = []
     skip = save.get("team") if (daily or day_calendar.driving(save)) else None
     _train(save, players, book, base, calls, skip_team=skip)
     _train_defense(save, dplayers, book, calls)
@@ -764,26 +765,34 @@ def apply_day_activities(save, book, activities):
         for pid in mine:
             offense = pid in book._offense
             f = book.factor(pid)
-            if offense and eff["learn"]:
-                mult = _skill_mult(team, book._pos.get(pid, ""), coord)
-                for play, rate in eff["learn"].items():
-                    book.learn(pid, play, rate * f * coord / cx, mult)
+            if eff["learn"]:
+                if offense:                                                   # les jeux : l'attaque ; les clés « front: / cov: / blitz: » : la défense (séances de défense)
+                    mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+                    for play, rate in eff["learn"].items():
+                        if ":" not in play:
+                            book.learn(pid, play, rate * f * coord / cx, mult)
+                else:
+                    mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
+                    for key, rate in eff["learn"].items():
+                        if ":" in key:
+                            book.learn(pid, key, rate * f * coord_def, mult)
             for sit, rate in eff["sit"].items():
                 book.learn(pid, SIT.key(sit), rate * f * (coord if offense else coord_def))
         n += 1
     return n
 
 
-def flush_day_training(save, activities):
+def flush_day_training(save, activities, learn_only=()):
     """Next / Skip to : applique tout de suite les jours joués (un chargement du playbook par appel), puis les garde pour l'entraînement personnel de la semaine."""
     players, dplayers = offense_players(), defense_players()
     st = save.setdefault("day_training", {})
     if not players.empty:
         book = Book(pd.concat([players, dplayers], ignore_index=True))
-        apply_day_activities(save, book, activities)
+        apply_day_activities(save, book, list(activities) + list(learn_only))
         book.save()
     st["acts_week"] = list(st.get("acts_week") or []) + list(activities)
     st["pending"] = []
+    st["pending_learn"] = []                                        # séances que l'attaque fait en parallèle d'un coordinateur défensif : apprises, jamais comptées dans l'usure
 
 
 def snap_update(save, game_ids=()):

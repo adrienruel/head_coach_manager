@@ -224,8 +224,8 @@ def plan_for(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = N
 
 def set_plan(save, date, am: str, pm: str, eve: Optional[str] = None, games=None, byes=None):
     """Le joueur choisit les trois créneaux d'un jour libre à venir (jamais un jour déjà passé, jamais un jour fixé par la NFL). Sans `eve`, le soir reste celui du staff."""
-    from Game import modes
-    if not modes.controls_coach(save):
+    role = role_of(save)
+    if role is None:
         raise ValueError("The AI coach manages practices.")
     day = _date(date)
     first, last = bounds(save)
@@ -239,6 +239,9 @@ def set_plan(save, date, am: str, pm: str, eve: Optional[str] = None, games=None
     to_game = _distance(day, games, after=False)
     if eve is None and kind in (DP.KIND_OPEN, KIND_BYE):
         eve = recommended(save, day, games, byes)["eve"]
+    if role != "coach" and kind in (DP.KIND_OPEN, KIND_BYE):               # coordinateur : le head coach décide des créneaux ; vous réglez seulement le focus de votre unité
+        rec = recommended(save, day, games, byes)
+        am, pm, eve = (_coordinator_slot(role, rec[s], c) for s, c in (("am", am), ("pm", pm), ("eve", eve)))
     try:
         plan = DP.validate_day(DP.KIND_OPEN if kind in (DP.KIND_OPEN, KIND_BYE) else kind, am, pm, eve, days_to_game=to_game)
     except DP.PlanError as e:
@@ -271,6 +274,7 @@ def _advance_one(save, games, byes, force: bool = False) -> Dict:
     if g:
         raise ValueError(f"{g['label']}: play the game before moving on.")
     plan = plan_for(save, day, games, byes)
+    role = role_of(save)
     st = save.setdefault("day_training", {})
     if not st.get("driving"):
         st["closed_shares"] = None                                 # nouveau cycle : les parts du cycle précédent ne comptent plus
@@ -280,6 +284,9 @@ def _advance_one(save, games, byes, force: bool = False) -> Dict:
         rec = plan.get("recommended") or plan
         st.setdefault("std_acts", []).extend([rec["am"], rec["pm"], rec["eve"]])      # ce que le staff aurait mis les mêmes jours : la référence neutre de l'usure
         _count_film(save, day, games, [plan["am"], plan["pm"], plan["eve"]])
+        if role == "dc" and plan.get("recommended"):                  # coordinateur défensif : l'attaque fait en parallèle la séance prévue par le head coach (apprentissage seulement)
+            rec_ = plan["recommended"]
+            st.setdefault("pending_learn", []).extend([rec_[s] for s in ("am", "pm") if rec_[s] != plan[s] and unit_slot(rec_[s], "dc")])
         since = _distance(day, games, after=True)
         if since is not None and since <= DP.POST_GAME_DAYS:        # les jours qui suivent un match (de saison ou de pré-saison) : la récupération se compte à part
             st.setdefault("rec_acts", []).extend([plan["am"], plan["pm"], plan["eve"]])
@@ -362,10 +369,19 @@ def skip_to(save, target: str, games=None, byes=None):
 
 
 # ----------------------------------------------------------------------------- vue
+def _locks(save, plan) -> Dict[str, bool]:
+    """Créneaux que vous ne réglez pas : tous ceux d'un jour fixé par la NFL ; en tant que coordinateur, tout ce qui n'est pas une séance de votre unité (le head coach décide)."""
+    role = role_of(save)
+    rec = plan.get("recommended") or plan
+    if role in ("oc", "dc"):
+        return {s: not (plan["kind"] in (DP.KIND_OPEN, KIND_BYE) and unit_slot(rec.get(s), role) and s != "eve") for s in DP.SLOTS}
+    return {s: plan["kind"] not in (DP.KIND_OPEN, KIND_BYE) for s in DP.SLOTS}
+
+
 def _day_view(save, day: dt.date, games, byes, today: dt.date, avg_wear) -> Dict:
     plan = plan_for(save, day, games, byes, avg_wear)
     g = games.get(day)
-    return {"date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
+    return {"locked": _locks(save, plan), "date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
             "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"], "recommended": plan.get("recommended"),
             "recovery_window": plan["kind"] != DP.KIND_GAME and (_distance(day, games, after=True) or 99) <= DP.POST_GAME_DAYS,
             "game": ({k: g[k] for k in ("type", "label", "week", "opponent", "at_home", "played")} if g else None)}
@@ -375,15 +391,19 @@ def _label(act: str) -> str:
     return (act.partition(":")[2] if ":" in act else act).replace("_", " ").title()
 
 
-def options() -> Dict[str, List[Dict[str, str]]]:
+def options(role: Optional[str] = "coach") -> Dict[str, List[Dict[str, str]]]:
     """Choix proposés par l'onglet Calendrier : terrain (matin, après-midi) et soir. Les jeux précis (`plays:a,b`) restent possibles par l'API."""
     from Game.playbook_learning import FOCUS_PLAYS
     field = [{"id": "rest", "label": "Rest", "group": "Rest"}]
     field += [{"id": f"situation:{s}", "label": _label(s), "group": "Situations"} for s in DP.SITUATIONS]
     field += [{"id": f"package:{f}", "label": _label(f), "group": "Play packages"} for f in FOCUS_PLAYS]
+    field += [{"id": f"package:{f}", "label": DP.FAMILY_LABEL[f], "group": "Defense packages"} for f in DP.DEFENSE_FAMILIES]
     evening = [{"id": "workout", "label": "Fitness (gym)", "group": "Evening"}, {"id": "video:opponent", "label": "Film: next opponent", "group": "Evening"}]
     evening += [{"id": f"video:{s}", "label": f"Film: {_label(s)}", "group": "Evening"} for s in DP.SITUATIONS if s not in ("no_huddle", "special_teams")]
     evening += [{"id": "rest", "label": "Rest", "group": "Evening"}]
+    if role in ("oc", "dc"):                                          # coordinateur : seulement les focus de son unité (le reste est décidé par le head coach)
+        field = [o for o in field if o["id"] != "rest" and o["id"] != "situation:special_teams" and _unit_choice_ok(o["id"], role)]
+        evening = []
     return {"field": field, "evening": evening}
 
 
@@ -400,12 +420,56 @@ def view(save, games=None, byes=None, days: int = 14):
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
-            "can_plan": _can_plan(save), "applies_effects": True, "available": True, "options": options(), "slots": list(DP.SLOTS), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
+            "can_plan": _can_plan(save), "role": role_of(save), "applies_effects": True, "available": True, "options": options(role_of(save)), "slots": list(DP.SLOTS), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
 
 
 def _can_plan(save) -> bool:
+    return role_of(save) is not None
+
+
+def role_of(save) -> Optional[str]:
+    """Qui règle les entraînements : « coach » (head coach : tous les créneaux), « oc » / « dc » (mode Carrière, coordinateur : le focus de son unité quand le head coach la fait travailler),
+    None (l'IA)."""
     from Game import modes
-    return bool(modes.controls_coach(save))
+    if modes.controls_coach(save):
+        return "coach"
+    if modes.mode_of(save) == "career" and not save.get("unemployed"):
+        from Game import oc_career
+        side = oc_career.side_of(save)
+        if modes.can_plan(save, side):
+            return "oc" if side == "offense" else "dc"
+    return None
+
+
+def unit_slot(act: Optional[str], role: str) -> bool:
+    """Ce créneau du head coach est-il une séance de votre unité (le coordinateur en règle le focus) ? Repos, équipes spéciales, fitness et vidéo : décidés par le head coach."""
+    if not act or role not in ("oc", "dc"):
+        return False
+    kind, args = DP.parse(act)
+    if kind in ("package", "plays"):
+        return True
+    return kind == "situation" and args[0] != "special_teams" and (args[0] != "no_huddle" or role == "oc")      # le no huddle est l'attaque
+
+
+def _unit_choice_ok(act: str, role: str) -> bool:
+    kind, args = DP.parse(act)
+    if kind == "plays":
+        from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+        return role == "oc" and all(p in RUN_PLAYS or p in PASS_CONCEPTS for p in args)
+    if kind == "package":
+        return (args[0] in DP.DEFENSE_FAMILIES) == (role == "dc")
+    if kind == "situation":
+        return args[0] in DP.GAME_SITUATIONS or (args[0] == "no_huddle" and role == "oc")
+    return False
+
+
+def _coordinator_slot(role: str, rec_act: str, chosen: Optional[str]) -> str:
+    """Créneau d'un coordinateur : celui du head coach s'il se repose, s'il fait des équipes spéciales (ou fitness / vidéo) ; sinon votre choix de focus, de votre unité seulement."""
+    if not unit_slot(rec_act, role) or not chosen or chosen == rec_act:
+        return rec_act
+    if not _unit_choice_ok(chosen, role):
+        raise ValueError(f"As {'offensive' if role == 'oc' else 'defensive'} coordinator you set the focus of your own unit.")
+    return chosen
 
 
 # ----------------------------------------------------------------------------- application des jours joués (étape 2)
@@ -416,7 +480,7 @@ def flush(save) -> int:
     if not acts:
         return 0
     from Game import playbook_learning as PL
-    PL.flush_day_training(save, acts)
+    PL.flush_day_training(save, acts, learn_only=list(st.get("pending_learn") or []))
     return len(acts)
 
 
@@ -480,6 +544,7 @@ def close_cycle(save):
         st["driving"] = False
         st["acts_week"] = []
         st["pending"] = []
+        st["pending_learn"] = []
         st["std_acts"] = []
         st["rec_acts"] = []
         st["rec_std"] = []
