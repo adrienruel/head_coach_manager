@@ -32,9 +32,16 @@ MEN = {**{f"man_{side}_{n}": f"Man on #{n}, offense {side}" for side in ("left",
 # règles de lecture du #2 : pour chaque cas, ce que prennent le défenseur extérieur et l'intérieur (« 1 », « 2 » ou « help » : aide profonde sur le #1)
 READS = {f"read_{role}_{side}": f"Read #2, offense {side}: {name} defender" for side in ("left", "right") for role, name in (("out", "outside"), ("in", "inside"))}
 CASES = {"vertical": "#2 goes vertical", "out": "#2 goes out early", "in": "#2 goes inside or stays"}
+# trips : un troisième lecteur sur le #3 (table du côté), et le « poach » : le safety opposé prend le #3 s'il monte vertical
+READS.update({f"read_third_{side}": f"Read #3, offense {side}: underneath defender" for side in ("left", "right")})
+READS.update({f"poach_{side}": f"Poach: takes the offense {side} #3 if vertical" for side in ("left", "right")})
+CASES3 = {"vertical": "#3 goes vertical", "out": "#3 goes out early", "in": "#3 goes inside or stays"}
+TAKES3 = {"3": "takes #3", "2": "takes #2", "zone": "stays in the short zone"}
+THREE = {"vertical": "3", "out": "3", "in": "zone"}
 TAKES = {"1": "takes #1", "2": "takes #2", "help": "helps deep on #1"}
 QUARTERS = {"vertical": ["1", "2"], "out": ["1", "help"], "in": ["1", "help"]}
 PALMS = {"vertical": ["1", "2"], "out": ["2", "1"], "in": ["1", "help"]}
+TRIPS = {**QUARTERS, "three": {"vertical": "zone", "out": "3", "in": "zone"}}        # le vertical du #3 est au poach
 JOBS = {**{k: v[0] for k, v in ZONES.items()}, **MEN, **READS}
 ZONE_RULES = {"sit": "Stay in the zone", "match": "Match the first receiver in"}
 MAN_RULES = {"off": "With a cushion", "press": "Press at the line"}
@@ -49,11 +56,18 @@ def _clean_reads(reads, players) -> dict:
     reads = reads if isinstance(reads, dict) else {}
     out = {}
     for side in ("left", "right"):
-        if not any(r["job"] in READS and r["job"].endswith(side) for r in players):
+        jobs = {r["job"] for r in players}
+        pair, third = jobs & {f"read_out_{side}", f"read_in_{side}"}, f"read_third_{side}" in jobs
+        if not pair and not third:
             continue
         rule = reads.get(side) or QUARTERS
         out[side] = {}
-        for case in CASES:
+        if third:
+            three = {case: str((rule.get("three") or {}).get(case) or THREE[case]) for case in CASES3}
+            if any(x not in TAKES3 for x in three.values()):
+                raise ValueError(f"Invalid #3 rule: {three}")
+            out[side]["three"] = three
+        for case in CASES if pair else ():
             takes = [str(x) for x in (rule.get(case) or QUARTERS[case])]
             if len(takes) != 2 or any(x not in TAKES for x in takes):
                 raise ValueError(f"Invalid rule for {CASES[case]}: {takes}")
@@ -109,6 +123,16 @@ def _read_preset(personnel: str, style: str) -> list:
     return side_style(personnel, "left", style) + side_style(personnel, "right", style) + under
 
 
+def _trips_preset(personnel: str) -> list:
+    """Contre trips à gauche : lecture Quarters sur #1-#2, un linebacker lit le #3, le safety opposé « poach », homme sur le receveur isolé."""
+    lbs = sorted((f"lb{i + 1}" for i in range(DEF_PERSONNEL[personnel].lb)), key=lambda w: -{s[0]: s[3] for s in positions(personnel)}[w])
+    out = side_style(personnel, "left", "quarters")
+    have = set(slots(personnel))
+    wanted = [("cb2", "man_right_1", "off"), ("s2", "poach_left", "read")]
+    wanted += [(w, j, r) for w, (j, r) in zip(lbs, (("read_third_left", "read"), ("hook_middle", "sit"), ("hook_right", "sit")))]
+    return out + [{"who": w, "job": j, "rule": r} for w, j, r in wanted if w in have]
+
+
 def presets(personnel: str) -> dict:
     cb, s = ("cb", "s", "lb"), ("s", "cb", "lb")
     under = ("flat_left", "flat_right", "hook_left", "hook_right", "hook_middle")
@@ -118,6 +142,7 @@ def presets(personnel: str) -> dict:
         "Cover 2": _preset(personnel, (("deep_half_left", s), ("deep_half_right", s)), under),
         "Quarters": _read_preset(personnel, "quarters"),
         "Palms": _read_preset(personnel, "palms"),
+        "Trips": _trips_preset(personnel),
         "Man, one deep": _preset(personnel, (("deep_middle", s),), ("hook_middle",), man),
     }
 

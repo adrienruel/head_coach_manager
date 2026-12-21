@@ -90,3 +90,4 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - Règle de lecture : un défenseur extérieur et un intérieur lisent le #2 (vertical à 8 yards, sorti tôt, dedans ou resté) et prennent le #1, le #2 ou aident en profondeur sur le #1, selon la table du côté (modifiable). Le back compte comme #2 s'il n'y a qu'un receveur.
 - Lecture ratée : selon la maîtrise de la couverture et la lucidité du défenseur, il applique un autre cas.
 - La Cover 4 du livre est une Quarters de lecture (et non plus quatre zones profondes).
+- Trips : un défenseur près de la ligne lit le #3 (table « #3 » du côté : #3, #2 ou zone courte) et le safety opposé peut « poach » (il prend le #3 s'il monte vertical, sinon il reste haut). Modèle « Trips » ; son test se joue contre une formation trips.

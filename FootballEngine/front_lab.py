@@ -14,11 +14,13 @@ def _plays():
     return [p for p in LAB.supported() if p in RUNS or p in PASSES]
 
 
-def yards(play: str, front, personnel: str, n: int, pressure: str = "none", coverage: str = "cover_3") -> float:
+def yards(play: str, front, personnel: str, n: int, pressure: str = "none", coverage: str = "cover_3", look: str = None) -> float:
     """Moyenne concédée ; `front` : identifiant d'un front, None pour la base."""
     off_code, formation = ("11", "shotgun") if personnel in ("nickel", "dime") else ("21", "under_center")
     if play in PASS_CONCEPTS:
         off_code, formation = "11", "shotgun"
+    if look:                                                 # formation imposée au jeu testé
+        off_code, formation = "11", look
     roster.load_team("Patriots")
     teams = sorted(roster._LEAGUE["teams"])
     cov, blitz = COVERAGES[coverage], blitz_of(pressure)
@@ -57,14 +59,17 @@ def check_pressure(d: dict, n: int = 150) -> Dict:
 
 def check_coverage(d: dict, n: int = 150) -> Dict:
     """Couverture du joueur face à la Cover 3, sans blitz."""
-    return _compare(d["personnel"], (None, "none", CCV.coverage_id(d)), n)
+    trips = any(r["job"].startswith(("read_third_", "poach_")) for r in d["players"])        # règle de trips : testée contre trips
+    out = _compare(d["personnel"], (None, "none", CCV.coverage_id(d)), n, "trips" if trips else None)
+    out["look"] = "trips" if trips else "base"
+    return out
 
 
-def _compare(personnel: str, mine, n: int) -> Dict:
+def _compare(personnel: str, mine, n: int, look: str = None) -> Dict:
     """Run et passe, moyenne et meilleure réponse de l'attaque, contre ce front et contre la base ; verdict « too_strong », « bad » ou « ok »."""
     out: Dict = {}
     for who, (front, pressure, coverage) in (("custom", mine), ("base", (None, "none", "cover_3"))):
-        values = {p: yards(p, front, personnel, n, pressure, coverage) for p in _plays()}
+        values = {p: yards(p, front, personnel, n, pressure, coverage, look) for p in _plays()}
         runs = [v for p, v in values.items() if p in RUN_PLAYS]
         passes = [v for p, v in values.items() if p in PASS_CONCEPTS]
         out[who] = {"run": sum(runs) / len(runs), "pass": sum(passes) / len(passes), "best_run": max(runs), "best_pass": max(passes)}

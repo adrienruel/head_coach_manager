@@ -22,7 +22,7 @@ import itertools
 import math
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import custom_pressure as CPR
+from FootballEngine import custom_coverage as CC, custom_pressure as CPR
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
@@ -1515,9 +1515,15 @@ def _misread_odds(p, cov_id: str) -> float:
     return max(0.02, min(0.35, 0.04 + 0.22 * (1.0 - known / 100.0) - 0.002 * (p.mix(awareness=1.0) - 75.0)))
 
 
-def _backpedal(w: World, d: Body, role: int, one, r2, t: float):
-    """Avant de trancher, il recule au-dessus de son receveur (l'extérieur : le #1 ; l'intérieur : le #2) sans se laisser déposer."""
-    r = w.body(one) if role == 0 and one is not None else r2
+def _backpedal(w: World, d: Body, role: int, one, key, t: float):
+    """Avant de trancher : l'extérieur et l'intérieur reculent au-dessus du #1 et du #2 sans se laisser déposer ; le lecteur du #3 reste devant."""
+    if role == 2:
+        d.steer(d.x0, d.y0 if key is None else (d.y0 + key.y) / 2.0, factor=0.6)
+        return
+    if role == 3:                                            # poach : il reste haut, entre les deux côtés
+        d.steer(max(d.x0, (key.x if key is not None else d.x0) + 3.0), d.y0, factor=0.6)
+        return
+    r = w.body(one) if role == 0 and one is not None else key
     if r is None:
         d.steer(d.x0 + 3.0, d.y0, factor=0.45)
         return
@@ -1527,10 +1533,11 @@ def _backpedal(w: World, d: Body, role: int, one, r2, t: float):
 
 
 def _read_two(w: World, d: Body, t: float, los: float):
-    """Règle de lecture : le défenseur regarde le #2 (vertical, dehors, dedans) puis prend le #1, le #2, ou aide en profondeur sur le #1."""
+    """Règle de lecture : le défenseur regarde le #2 ou le #3 (vertical, dehors, dedans) puis prend un receveur, sa zone, ou aide en profondeur."""
     job = d.job
-    role, cases, one, two = job.read
-    r2 = w.body(two) if two is not None else None
+    role, cases, one, two, three = job.read
+    watched = two if role < 2 else three
+    r2 = w.body(watched) if watched is not None else None
     seen = d.info.get("case")
     if seen is None:
         if r2 is None:
@@ -1552,12 +1559,23 @@ def _read_two(w: World, d: Body, t: float, los: float):
         return
     if w.rng.random() < _misread_odds(d.p, w.cov_id):
         seen = w.rng.choice([c for c in ("vertical", "out", "in") if c != seen])
-    take = cases[seen][role]
-    rcv = one if take == "1" else two if take == "2" else None
+    if role == 2:
+        take = (cases.get("three") or CC.THREE)[seen]
+    elif role == 3:
+        take = "3" if seen == "vertical" else "help"
+    else:
+        take = cases[seen][role]
+    rcv = {"1": one, "2": two, "3": three}.get(take)
     if rcv is not None and w.body(rcv) is not None:
         d.job = G.Job("man", rcv)
         d.info["matched"] = True
         d.info["lag"] = max(0.05, min(0.95, T2.MAN_LAG + T2.MAN_SLOPE * (70.0 - d.p.mix(man_coverage=.6, speed=.2, awareness=.2))))
+        return
+    if role == 2:                                            # zone courte devant le ballon
+        d.job = G.Job("zone", x=job.x, y=job.y)
+        return
+    if role == 3:                                            # pas de vertical : il reste le dernier homme de son côté
+        d.job = G.Job("zone", x=job.x, y=job.y, deep=True)
         return
     r1 = w.body(one) if one is not None else None            # aide : au-dessus du #1, à l'intérieur
     y = job.y if r1 is None else r1.y + (-2.0 if r1.y > w.ball_y else 2.0)

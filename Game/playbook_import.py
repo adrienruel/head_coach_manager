@@ -132,6 +132,7 @@ DL `dx` {CFR.LIMITS["DL"][0]} to {CFR.LIMITS["DL"][1]} and `|dy| <= {CFR.LINE_WI
 Pattern-reading calls (Quarters, Palms / 2-read...) use the `read_*` jobs: an outside and an inside defender on the same side read #2. `reads` gives each side's rule:
 `{{"left": {{"vertical": [outside, inside], "out": [...], "in": [...]}}, "right": ...}}` with `"1"` (takes #1), `"2"` (takes #2) or `"help"` (helps deep on #1).
 Quarters: `{json.dumps(CCV.QUARTERS)}`. Palms: `{json.dumps(CCV.PALMS)}`. A side can be man, zone or a read rule independently of the other.
+Trips rules: `read_third_<side>` is an underneath defender reading #3, with `"three": {{"vertical", "out", "in"}}` in that side of `reads` (`"3"`, `"2"` or `"zone"`). `poach_<side>` is the opposite safety who takes that side's #3 if he goes vertical.
 
 `job`:
 {_table(CCV.JOBS)}

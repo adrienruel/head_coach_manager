@@ -209,7 +209,7 @@ class Job:
     deep: bool = False
     press: bool = False           # homme : press à la ligne (couverture du joueur)
     match: bool = False           # zone : le premier receveur qui entre est pris en individuelle (couverture du joueur)
-    read: Optional[tuple] = None  # règle de lecture : (rôle 0 extérieur / 1 intérieur, cas, #1, #2) ; la mission se décide après le snap
+    read: Optional[tuple] = None  # règle de lecture : (rôle 0 extérieur / 1 intérieur / 2 lecteur du #3 / 3 poach, cas, #1, #2, #3)
 
 
 def _receivers(off_slots: Sequence[Slot]) -> List[Slot]:
@@ -328,15 +328,22 @@ def _read_job(s: Slot, role: int, cases: dict, receivers: list, side: str, jobs,
     sign = 1.0 if side == "left" else -1.0
     one = receivers[0] if receivers else None
     two = receivers[1] if len(receivers) > 1 else None
+    three = receivers[2] if len(receivers) > 2 else None
+    deep = role != 2
     if not align:
         pass
+    elif role == 2:                                             # lecteur du #3 : près de la ligne, face à lui
+        s.y, s.x = (three.y if three else ball_y + sign * 3.0), los + 5.0
+    elif role == 3:                                             # poach : safety du côté opposé à celui qu'il surveille
+        s.y, s.x = ball_y - sign * 6.0, los + 11.0
     elif role == 0:
         s.y, s.x = (one.y if one else ball_y + sign * 14.0), los + 7.0
     else:
         wide = abs(two.y - ball_y) * 0.8 if two and two.group != "RB" else 7.0
         s.y = ball_y + sign * clamp(wide, 4.0, 9.0)             # pas plus large : il reste un défenseur contre la course
         s.x = los + 10.0
-    jobs[id(s.player)] = Job("zone", x=los + 14.0, y=s.y, deep=True, read=(role, cases, one.player if one else None, two.player if two else None))
+    jobs[id(s.player)] = Job("zone", x=los + (14.0 if deep else 8.0), y=s.y, deep=deep,
+                             read=(role, cases, one.player if one else None, two.player if two else None, three.player if three else None))
 
 
 def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
@@ -355,8 +362,9 @@ def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball
         r = plan.get(id(s.player))
         job = r["job"] if r else "hook_middle" if s.y == ball_y else "hook_left" if s.y > ball_y else "hook_right"
         if job in CC.READS:
-            _, role, side = job.split("_")
-            _read_job(s, 0 if role == "out" else 1, (mine.get("reads") or {}).get(side) or CC.QUARTERS, sides[side], side, jobs, los, ball_y)
+            parts = job.split("_")
+            role, side = {"out": 0, "in": 1, "third": 2}.get(parts[1], 3), parts[-1]
+            _read_job(s, role, (mine.get("reads") or {}).get(side) or CC.QUARTERS, sides[side], side, jobs, los, ball_y)
             continue
         if job in CC.MEN:
             if job == "man_back":

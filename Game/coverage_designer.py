@@ -13,7 +13,8 @@ def view(save, personnel: str = "4-3"):
     return {"personnel": list(DEF_PERSONNEL), "jobs": CCV.JOBS, "zones": {k: [v[1], v[2]] for k, v in CCV.ZONES.items()},
             "zone_rules": CCV.ZONE_RULES, "man_rules": CCV.MAN_RULES, "players": CP.positions(personnel), "presets": presets,
             "design": {"personnel": personnel, "players": presets["Cover 3"]},
-            "cases": CCV.CASES, "takes": CCV.TAKES, "read_rules": {"quarters": CCV.QUARTERS, "palms": CCV.PALMS},
+            "cases": CCV.CASES, "takes": CCV.TAKES, "read_rules": {"quarters": CCV.QUARTERS, "palms": CCV.PALMS, "trips": CCV.TRIPS},
+            "cases3": CCV.CASES3, "takes3": CCV.TAKES3, "three": CCV.THREE,
             "styles": {side: {st: CCV.side_style(personnel, side, st) for st in ("man", "zone", "palms", "quarters")} for side in ("left", "right")},
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)]},
             "saved": saved_view(save)}
