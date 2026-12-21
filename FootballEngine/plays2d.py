@@ -22,7 +22,8 @@ import itertools
 import math
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
+from FootballEngine import custom_pressure as CPR
+from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MOT
@@ -198,6 +199,15 @@ def _ctx_coach(oc_quality, dc_quality):
 
 
 def _rushers(dfn, blitz: Optional[Blitz]):
+    groups = {"dl": dfn.dl, "lb": dfn.lb, "cb": dfn.cb, "s": dfn.s}
+    mine = CUSTOM_PRESSURES.get(blitz.id) if blitz is not None else None
+    if mine:                                                    # pression du joueur : exactement ceux qu'il envoie, de 0 à 11
+        out = []
+        for r in mine["rushers"]:
+            group, i = r["who"].rstrip("0123456789"), int(r["who"].lstrip("dlbcs")) - 1
+            if i < len(groups[group]):
+                out.append(groups[group][i])
+        return out
     rushers = list(dfn.dl)
     if blitz is not None and blitz.extra_rushers:
         key = lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5)
@@ -210,6 +220,31 @@ def _rushers(dfn, blitz: Optional[Blitz]):
 
 
 STICK_ROUTES = frozenset({"hitch", "stick", "curl", "out", "quick_out", "quick_in", "dig"})
+
+
+def _send(w: "World", dfn, blitz: Optional[Blitz]):
+    """Pression du joueur : chemin (trou visé) et départ de chaque rusher."""
+    mine = CUSTOM_PRESSURES.get(blitz.id) if blitz is not None else None
+    if not mine:
+        return
+    for r, p in zip(mine["rushers"], _rushers(dfn, blitz)):
+        d = w.body(p)
+        if r["path"] != "free":
+            gap, side = r["path"].rsplit("_", 1)
+            d.info["gap_y"] = w.ball_y + CPR.GAPS[gap] * (1 if side == "left" else -1)
+        if r["timing"] == "delayed":
+            d.info["hold"] = CPR.DELAY
+
+
+def _rush_path(w: "World", d: "Body", t: float, los: float) -> bool:
+    """Vrai tant que le rusher attend son départ ou vise son trou ; ensuite il va sur sa cible comme les autres."""
+    if t < d.info.get("hold", 0.0):
+        d.hold(0.2)
+        return True
+    if "gap_y" in d.info and d.x > los - 0.5:
+        d.steer(los - 1.2, d.info["gap_y"], arrive=False)
+        return True
+    return False
 
 
 def _unlearned(p, play_id: str) -> Tuple[float, float]:
@@ -636,6 +671,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     w.run_play = True
+    _send(w, dfn, blitz)
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
     if w.motion and w.motion.get("applied"):
         ctx += MOT.points(w.motion["id"], cov.family, "run", w.motion["late"], True)
@@ -658,7 +694,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     jobs_of = play.jobs
     line = [b for b in w.off if (b.group == "OL" and b.label not in play.pullers) or (b.group == "TE" and b.label not in jobs_of)
             or (b is not c and jobs_of.get(b.label) == "block")]
-    box = [d for d in w.dfn if (d.job and d.job.kind == "rush") or d.group == "LB" or (d.group == "S" and d.x < los + 8.5)]
+    box = [d for d in w.dfn if (d.job and d.job.kind == "rush") or d.group in ("DL", "LB") or (d.group == "S" and d.x < los + 8.5)]
     taken = set()
     for d in sorted(box, key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
         reach = 3.4 if d.x < los + 2.5 else 5.0
@@ -868,6 +904,8 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
         return
     job = d.job
     if job is not None and job.kind == "rush":
+        if not has_ball and _rush_path(w, d, t, los):
+            return
         if d.state == "free" or t > 0.5:
             _pursue(w, d, c)
         else:
@@ -1008,6 +1046,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
+    _send(w, dfn, blitz)
     qb = w.body(qbp)
     w.holder = qb
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
@@ -1474,6 +1513,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         d.hold(0.5)
         return
     if job.kind == "rush":
+        if _rush_path(w, d, t, los):
+            return
         if t < d.info.get("bite", 0.0):                     # la ligne joue d'abord la fausse course
             d.steer(los + 0.3, d.y, factor=0.5)
             return

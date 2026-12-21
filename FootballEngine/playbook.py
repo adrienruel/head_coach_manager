@@ -488,6 +488,14 @@ BLITZES: Dict[str, Blitz] = {b.id: b for b in (
     Blitz("cross", "Cross blitz (linebacker exchange)", 2, 4.5, ("lb",)),
 )}
 
+CUSTOM_BLITZES: Dict[str, Blitz] = {}                   # pressions créées par le joueur (custom_pressure.pressure_id les inscrit)
+CUSTOM_PRESSURES: Dict[str, dict] = {}                  # id -> définition
+
+
+def blitz_of(blitz: str) -> Blitz:
+    return CUSTOM_BLITZES.get(blitz) or BLITZES[blitz]
+
+
 # ----------------------------------------------------------------------------- tags (anti-défense)
 OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 4.0, 3.0
 DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 5.0, 5.0

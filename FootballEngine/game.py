@@ -23,7 +23,7 @@ from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
+from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
 from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
@@ -419,7 +419,7 @@ class Game:
             elif call.kind == "run" and call.play in RUN_PLAYS and RUN_PLAYS[call.play].gap in ("inside", "outside"):
                 viewer.record_gap(off_t.name, RUN_PLAYS[call.play].gap)
             viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
-        cov, blitz = COVERAGES[dcall.coverage], BLITZES[dcall.blitz]
+        cov, blitz = COVERAGES[dcall.coverage], blitz_of(dcall.blitz)
         before = self.situation()
         ev = PlayEvent(len(self.events) + 1, call.kind, before,
                        offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
@@ -564,8 +564,12 @@ class Game:
             p.play_adj = KN.exec_points(m) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         defenders = dfn.everyone()
         dtotal = 0.0
+        # une pression du joueur ne s'exécute que pour ceux qu'elle envoie : les autres jouent la couverture
+        custom = next((k for k in def_keys or () if k.startswith("blitz:custom:")), None)
+        sent = {p.id for p in P2D._rushers(dfn, blitz_of(custom[6:]))} if custom else set()
         for p in defenders:
-            m = KN.call_mastery(p, def_keys) if def_keys else KN.NEUTRAL
+            keys = [k for k in def_keys if k != custom or p.id in sent] if custom else def_keys
+            m = KN.call_mastery(p, keys) if def_keys else KN.NEUTRAL
             dtotal += m
             p.play_adj = (KN.exec_points(m) if def_keys else 0.0) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         if ev is not None and def_keys:
@@ -636,7 +640,7 @@ class Game:
         if fn is None:
             return call, None
         from FootballEngine import plays2d
-        look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, BLITZES[dcall.blitz], dcall.press, self.yard, self.ball_y,
+        look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
                                     call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning)
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
@@ -677,7 +681,8 @@ class Game:
                 break
         if def_p != dcall.personnel and def_p in DEF_PERSONNEL:
             front = dcall.front if dcall.front and front_allowed(dcall.front, def_p) else None
-            dcall = ai_mod.DefCall(def_p, dcall.coverage, dcall.blitz, dcall.tags, dcall.press, dcall.pass_est, front)
+            blitz = "none" if dcall.blitz in CUSTOM_PRESSURES and CUSTOM_PRESSURES[dcall.blitz]["personnel"] != def_p else dcall.blitz
+            dcall = ai_mod.DefCall(def_p, dcall.coverage, blitz, dcall.tags, dcall.press, dcall.pass_est, front)
         return call, dcall
 
     def _has_presnap(self, team) -> bool:
@@ -903,7 +908,7 @@ class Game:
         pd_ += sit_d
         if self.engine == "2d" and (play.aim is not None or P2D.supports("run", play.id)):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
-                             ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
+                             ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(),
                              spots=self._layout.get("spots"))
         else:

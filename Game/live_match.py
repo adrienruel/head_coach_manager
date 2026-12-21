@@ -428,6 +428,13 @@ def _front_options(team=None):
     return mine + [{"id": f.id, "label": f.name, "personnel": list(f.personnel)} for f in DEF_FRONTS.values() if f.id != "base"]
 
 
+def _pressure_options(team=None):
+    """Pressions du joueur, inscrites ici pour que l'appel soit valide."""
+    from FootballEngine import custom_pressure as CPR, team_settings as TS
+    return [{"id": CPR.pressure_id(d), "label": f"{d['name']} (yours, {len(d['rushers'])})", "personnel": d["personnel"]}
+            for d in (TS.get(team).get("custom_pressures") or [] if team else [])]
+
+
 def options(team=None):
     """Vocabulaire proposé par l'interface (identifiants et libellés)."""
     return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
@@ -441,7 +448,7 @@ def options(team=None):
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
             "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
             "front": _front_options(team),
-            "blitz": [{"id": "none", "label": "None"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
+            "blitz": _pressure_options(team) + [{"id": "none", "label": "None"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
                       {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Everyone"}],
             "def_tags": {"first": ["run", "pass"], "second": {"run": ["inside", "outside"], "pass": ["short", "intermediate", "deep"]}}}
 

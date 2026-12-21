@@ -61,3 +61,11 @@ bornées, pas deux joueurs au même endroit, ligne équilibrée (autant de linem
 Aucun bonus : seul l'alignement joue. Le front part à 0 ; la ligne est portée par sa technique, les linebackers par le front de base.
 Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'ordre). Le banc `front_lab` avertit sans bloquer.
 Étapes suivantes : blitz (fonctionnement et nombre de joueurs), puis couvertures (nombre de joueurs et règles).
+
+## Système de pression du joueur (0 à 11 rushers)
+
+- Écran « Pressure designer » : on clique les défenseurs qui mettent la pression, chacun avec son chemin (droit sur le QB ou par un trou) et son départ (au snap ou retardé). Tous les autres jouent la couverture appelée.
+- Aucun nombre imposé et aucun bonus caché : le moteur 2D joue les joueurs où on les envoie. Un lineman qui ne rushe pas couvre et reste dans la boîte contre la course.
+- La pression part à 0 : technique de la ligne (un trou, ou stunt) et blitz du livre pour les autres, comme pour un front.
+- Test (alerte seulement) : courses, passes et screen contre la pression et contre aucun blitz, même personnel, Cover 3.
+- Utilisable dans les matchs suivis en direct, avec le personnel pour lequel elle a été créée.

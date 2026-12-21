@@ -45,6 +45,7 @@ DL_FRONT_TASK = {
     "odd_stack": "two_gap", "double_edge": "edge", "goal_line": "two_gap", "mug": "one_gap", "amoeba": "edge", "eagle": "two_gap", "quarter_fill": "one_gap",
 }
 STUNT_BLITZES = frozenset({"double_a", "cross", "zone", "all_out"})
+CUSTOM_DL_TASK: dict = {}                               # pressions du joueur : technique de la ligne
 
 
 def run_block(play_id: str) -> str:
@@ -154,6 +155,8 @@ def skills_for(position: str, key: str) -> List[str]:
     if position == "DL":
         if key.startswith("front:"):
             return [f"{PREFIX}dl:{DL_FRONT_TASK.get(key[6:], 'one_gap')}"]
+        if key.startswith("blitz:") and key[6:] in CUSTOM_DL_TASK:
+            return [f"{PREFIX}dl:{CUSTOM_DL_TASK[key[6:]]}"]
         if key.startswith("blitz:") and key[6:] in STUNT_BLITZES:
             return [f"{PREFIX}dl:stunt"]
         return []

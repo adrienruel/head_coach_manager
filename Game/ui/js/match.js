@@ -70,6 +70,7 @@ async function openFullReplay(gameId){
 /* ---------- Match en direct ---------- */
 /* le front choisi ne vaut que pour les packages qui le permettent */
 const frontFor=p=>((LIVE&&LIVE.options&&LIVE.options.front)||[]).some(x=>x.id===LS.d_front&&x.personnel.includes(p))?LS.d_front:null;
+const blitzFor=p=>((LIVE&&LIVE.options&&LIVE.options.blitz)||[]).some(x=>x.id===LS.d_blitz&&(!x.personnel||x.personnel===p))?LS.d_blitz:"none";
 let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",formation:"",motion:"",nh:null,press:false};
 async function startLive(){
   try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
@@ -91,7 +92,7 @@ function liveCall(){
     if(!LS.play){toast("Choose a play",true);return}
     liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",no_huddle:nhOn(p)}});
   }else if(p.kind==="defense"){
-    liveSend({action:"call",call:{personnel:LS.d_personnel,coverage:LS.d_coverage,blitz:LS.d_blitz,tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press,front:frontFor(LS.d_personnel)}});
+    liveSend({action:"call",call:{personnel:LS.d_personnel,coverage:LS.d_coverage,blitz:blitzFor(LS.d_personnel),tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press,front:frontFor(LS.d_personnel)}});
   }
 }
 const liveAuto=()=>liveSend({action:"auto"});
@@ -269,7 +270,7 @@ function decisionPanel(l){
       <p><span class="muted">Cover</span> ${btnGrid(o.coverage,"d",LS.d_coverage,"d_coverage")}</p>
       <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted fs12">(man: stunts the short, exposes the deep)</span></label>
         <label>Front <select onchange="LS.d_front=this.value"><option value="">Base</option>${(o.front||[]).filter(x=>x.personnel.includes(LS.d_personnel)).map(x=>`<option value="${esc(x.id)}" ${x.id===LS.d_front?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label>Blitz <select onchange="LS.d_blitz=this.value">${o.blitz.map(x=>`<option value="${x.id}" ${x.id===LS.d_blitz?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+        <label>Blitz <select onchange="LS.d_blitz=this.value">${o.blitz.filter(x=>!x.personnel||x.personnel===LS.d_personnel).map(x=>`<option value="${x.id}" ${x.id===LS.d_blitz?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
         <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">none</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stop the run":"stop the pass"}</option>`).join("")}</select></label>
         ${LS.d_tag1?`<label>Tag 2 (riskier) <select onchange="LS.d_tag2=this.value"><option value="">none</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
       <p class="row"><button class="btn primary" onclick="liveCall()">Call Defense</button>${auto}</p></div>`;

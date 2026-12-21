@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
+from Game import hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
 from Game import reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -90,6 +90,8 @@ GET = {
     "/api/designer_result": lambda s, q: play_designer.test_result(s),
     "/api/front": lambda s, q: front_designer.view(s, (q.get("personnel") or ["4-3"])[0], (q.get("front") or ["base"])[0]),
     "/api/front_result": lambda s, q: front_designer.test_result(s),
+    "/api/pressure": lambda s, q: pressure_designer.view(s, (q.get("personnel") or ["4-3"])[0]),
+    "/api/pressure_result": lambda s, q: pressure_designer.test_result(s),
     "/api/defense_playbook": lambda s, q: playbook_view.defense_team_view(s),
     "/api/play_diagrams": lambda s, q: playbook_view.diagrams((q.get("formation") or [""])[0], (q.get("personnel") or [""])[0]),
     "/api/schemes": lambda s, q: playbook_view.scheme_list(),
@@ -369,6 +371,9 @@ POST = {
     "/api/front_test": lambda s, b: front_designer.start_test(s, b),
     "/api/front_save": lambda s, b: front_designer.save_front(s, b),
     "/api/front_delete": lambda s, b: front_designer.delete_front(s, b),
+    "/api/pressure_test": lambda s, b: pressure_designer.start_test(s, b),
+    "/api/pressure_save": lambda s, b: pressure_designer.save_pressure(s, b),
+    "/api/pressure_delete": lambda s, b: pressure_designer.delete_pressure(s, b),
     "/api/designer_test": lambda s, b: play_designer.start_test(s, b),
     "/api/designer_save": lambda s, b: play_designer.save_play(s, b),
     "/api/designer_delete": lambda s, b: play_designer.delete_play(s, b),
