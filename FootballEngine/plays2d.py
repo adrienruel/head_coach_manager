@@ -1181,7 +1181,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             rr = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rr - R.COVERAGE_REF)
             ms = R.coverage_value(d.p, d.p.mix(man_coverage=.6, speed=.2, awareness=.2))         # même poids de la qualité du défenseur que le moteur abstrait
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
-            if press and d.group == "CB" and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
+            if (press and d.group == "CB" or job.press) and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
                 jam = d.p.mix(man_coverage=.5, strength=.3, speed=.2) - r.p.mix(route__running=.5, speed=.3, strength=.2)
                 if rng.random() < logistic(jam / 10.0):
                     r.info["release"] = max(r.info["release"], 0.45 + 0.1 * rng.random())
@@ -1528,6 +1528,11 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         return
     if job.kind == "man":
         r = w.body(job.target)
+        if r is not None and d.info.get("matched"):          # zone « match » : il suit le receveur qu'il a pris
+            lag = int(round(d.info.get("lag", 0.3) / DT))
+            hx, hy = r.hist[-1 - lag] if len(r.hist) > lag else (r.x, r.y)
+            d.steer(hx + d.info["matched"], hy, arrive=False, v_end=max(r.speed, 1.0))
+            return
         if r is None:
             d.hold(0.5)
             return
@@ -1562,6 +1567,9 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     if threat is None:
         d.steer(lx, ly, factor=0.8)
         return
+    if job.match:
+        d.job = G.Job("man", threat.p)
+        d.info["matched"], d.info["lag"] = (2.0 if job.deep else 0.3), T2.MAN_LAG
     if job.deep:                                             # reste au-dessus du receveur (coussin) et dans son couloir
         tx = max(lx - 1.0, threat.x + 2.5 + 0.35 * max(0.0, threat.vx))
         ty = G.clamp(threat.y, ly - radius, ly + radius)

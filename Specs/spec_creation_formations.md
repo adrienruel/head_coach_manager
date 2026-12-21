@@ -69,3 +69,11 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - La pression part à 0 : technique de la ligne (un trou, ou stunt) et blitz du livre pour les autres, comme pour un front.
 - Test (alerte seulement) : courses, passes et screen contre la pression et contre aucun blitz, même personnel, Cover 3.
 - Utilisable dans les matchs suivis en direct, avec le personnel pour lequel elle a été créée.
+
+## Couvertures du joueur (nombre de joueurs + règles)
+
+- Écran « Coverage designer » : pour chaque défenseur, « pas en couverture » ou une mission (zone profonde ou courte, flat, ou homme sur le n°1, 2, 3 d'un côté ou le back) et une règle (zone : rester ou « match » ; homme : avec coussin ou press). Modèles de départ : Cover 3, Cover 2, Quarters, homme avec un profond.
+- La pression décide qui rushe : un joueur envoyé laisse sa mission vide ; un joueur sans mission qui ne rushe pas se poste en zone courte. Pas de receveur à ce numéro : zone courte de ce côté.
+- Aucun bonus caché ; la couverture part à 0, compensée par la Cover 3 (zone) ou la Cover 1 (homme) des LB, CB et S.
+- Test (alerte seulement) : courses et passes contre la couverture et contre la Cover 3, sans blitz.
+- Utilisable dans les matchs suivis en direct, avec le personnel pour lequel elle a été créée.

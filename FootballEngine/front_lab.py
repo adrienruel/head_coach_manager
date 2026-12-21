@@ -2,7 +2,7 @@
 import random
 from typing import Dict
 
-from FootballEngine import custom_front as CF, custom_pressure as CPR, play_lab as LAB, plays2d, resolve as R, roster
+from FootballEngine import custom_front as CF, custom_pressure as CPR, custom_coverage as CCV, play_lab as LAB, plays2d, resolve as R, roster
 from FootballEngine.playbook import blitz_of, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
 RUNS = ("inside_left", "inside_right", "outside_left", "outside_right", "power_left", "counter_left", "draw")
@@ -14,14 +14,14 @@ def _plays():
     return [p for p in LAB.supported() if p in RUNS or p in PASSES]
 
 
-def yards(play: str, front, personnel: str, n: int, pressure: str = "none") -> float:
+def yards(play: str, front, personnel: str, n: int, pressure: str = "none", coverage: str = "cover_3") -> float:
     """Moyenne concédée ; `front` : identifiant d'un front, None pour la base."""
     off_code, formation = ("11", "shotgun") if personnel in ("nickel", "dime") else ("21", "under_center")
     if play in PASS_CONCEPTS:
         off_code, formation = "11", "shotgun"
     roster.load_team("Patriots")
     teams = sorted(roster._LEAGUE["teams"])
-    cov, blitz = COVERAGES["cover_3"], blitz_of(pressure)
+    cov, blitz = COVERAGES[coverage], blitz_of(pressure)
     total = 0.0
     for i in range(n):
         h, a = random.Random(i).sample(teams, 2)
@@ -47,19 +47,24 @@ def yards(play: str, front, personnel: str, n: int, pressure: str = "none") -> f
 
 def check(d: dict, n: int = 150) -> Dict:
     """Front du joueur face au front de base."""
-    return _compare(d["personnel"], (CF.front_id(d), "none"), n)
+    return _compare(d["personnel"], (CF.front_id(d), "none", "cover_3"), n)
 
 
 def check_pressure(d: dict, n: int = 150) -> Dict:
     """Pression du joueur face à aucun blitz."""
-    return _compare(d["personnel"], (None, CPR.pressure_id(d)), n)
+    return _compare(d["personnel"], (None, CPR.pressure_id(d), "cover_3"), n)
+
+
+def check_coverage(d: dict, n: int = 150) -> Dict:
+    """Couverture du joueur face à la Cover 3, sans blitz."""
+    return _compare(d["personnel"], (None, "none", CCV.coverage_id(d)), n)
 
 
 def _compare(personnel: str, mine, n: int) -> Dict:
     """Run et passe, moyenne et meilleure réponse de l'attaque, contre ce front et contre la base ; verdict « too_strong », « bad » ou « ok »."""
     out: Dict = {}
-    for who, (front, pressure) in (("custom", mine), ("base", (None, "none"))):
-        values = {p: yards(p, front, personnel, n, pressure) for p in _plays()}
+    for who, (front, pressure, coverage) in (("custom", mine), ("base", (None, "none", "cover_3"))):
+        values = {p: yards(p, front, personnel, n, pressure, coverage) for p in _plays()}
         runs = [v for p, v in values.items() if p in RUN_PLAYS]
         passes = [v for p, v in values.items() if p in PASS_CONCEPTS]
         out[who] = {"run": sum(runs) / len(runs), "pass": sum(passes) / len(passes), "best_run": max(runs), "best_pass": max(passes)}

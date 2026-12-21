@@ -606,6 +606,12 @@ def my_pressures(team):
     return [f"blitz:{CPR.pressure_id(d)}" for d in TS.get(team).get("custom_pressures") or []] if team else []
 
 
+def my_coverages(team):
+    """Clés de maîtrise des couvertures créées par le joueur."""
+    from FootballEngine import custom_coverage as CCV, team_settings as TS
+    return [f"cov:{CCV.coverage_id(d)}" for d in TS.get(team).get("custom_coverages") or []] if team else []
+
+
 def my_concepts(team):
     """Clés de maîtrise des concepts créés par le joueur."""
     from FootballEngine import custom_concept as CC, team_settings as TS
@@ -791,7 +797,7 @@ def apply_day_activities(save, book, activities):
     base_dil = min(1.0, 6.0 / len(base_def)) ** 0.7 if base_def else 0.0
     concepts = my_concepts(team)
     concept_dil = 1.0 / max(1, len(concepts)) ** 0.7                        # plus il y en a, moins chacun progresse
-    fronts = my_fronts(team) + my_pressures(team)
+    fronts = my_fronts(team) + my_pressures(team) + my_coverages(team)
     front_dil = 1.0 / max(1, len(fronts)) ** 0.7
     n = 0
     for act in activities:
@@ -937,7 +943,7 @@ def _train_defense(save, dplayers, book, calls, skip_team=None):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (séances d'attaque en équipe complète, séances de défense)
         top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
-        keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) + my_pressures(team) if team == save.get("team") else [])))
+        keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) + my_pressures(team) + my_coverages(team) if team == save.get("team") else [])))
         if not keys:
             continue
         coord = _teaching_def(team)

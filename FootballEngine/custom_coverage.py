@@ -1,0 +1,113 @@
+"""
+Couverture créée par le joueur : combien de défenseurs couvrent, et pour chacun sa mission (zone ou homme) et sa règle. La pression décide qui
+rushe ; la couverture décide ce que font les autres. Un joueur envoyé en pression laisse sa mission vide ; un joueur sans mission qui ne rushe
+pas se poste en zone courte devant le ballon.
+
+Zones : règle « sit » (il reste dans sa zone) ou « match » (le premier receveur qui y entre est pris en individuelle jusqu'au bout).
+Homme : règle « off » (avec coussin) ou « press ». Les receveurs se comptent de la ligne de touche vers l'intérieur, de chaque côté ; s'il n'y a
+personne à ce numéro, le défenseur joue la zone courte de ce côté.
+
+Aucun bonus caché (depth_strength à zéro) : la couverture vaut ce que les joueurs font sur le terrain. Elle part à 0 (knowledge.unworked).
+"""
+import hashlib
+import json
+
+from FootballEngine.custom_pressure import positions, slots
+from FootballEngine.playbook import CUSTOM_COVERAGE_DEFS, CUSTOM_COVERAGES, Coverage, DEF_PERSONNEL
+
+PREFIX = "custom:"
+MAX_COVERAGES = 10
+W = 53.3
+
+# mission : (libellé, profondeur après la ligne, position en largeur en fraction du terrain ; côté gauche de l'attaque = grande valeur ; None = devant le ballon)
+ZONES = {
+    "deep_left_third": ("Deep third, offense left", 15.0, 0.84), "deep_middle": ("Deep middle", 16.0, 0.5), "deep_right_third": ("Deep third, offense right", 15.0, 0.16),
+    "deep_half_left": ("Deep half, offense left", 17.0, 0.75), "deep_half_right": ("Deep half, offense right", 17.0, 0.25),
+    "quarter_left_out": ("Deep quarter, far left", 15.0, 0.86), "quarter_left_in": ("Deep quarter, inside left", 16.0, 0.62),
+    "quarter_right_in": ("Deep quarter, inside right", 16.0, 0.38), "quarter_right_out": ("Deep quarter, far right", 15.0, 0.14),
+    "flat_left": ("Flat, offense left", 4.0, 0.88), "flat_right": ("Flat, offense right", 4.0, 0.12),
+    "hook_left": ("Short zone, offense left", 8.0, 0.64), "hook_middle": ("Short zone, middle", 8.0, None), "hook_right": ("Short zone, offense right", 8.0, 0.36),
+}
+MEN = {**{f"man_{side}_{n}": f"Man on #{n}, offense {side}" for side in ("left", "right") for n in (1, 2, 3)}, "man_back": "Man on the running back"}
+JOBS = {**{k: v[0] for k, v in ZONES.items()}, **MEN}
+ZONE_RULES = {"sit": "Stay in the zone", "match": "Match the first receiver in"}
+MAN_RULES = {"off": "With a cushion", "press": "Press at the line"}
+
+
+def rules(job: str) -> dict:
+    return MAN_RULES if job in MEN else ZONE_RULES
+
+
+def _preset(personnel: str, deep, under=(), men=()):
+    """Modèle : les missions profondes vont aux DB, le reste aux autres."""
+    p = DEF_PERSONNEL[personnel]
+    cbs, ss, lbs = [f"cb{i + 1}" for i in range(p.cb)], [f"s{i + 1}" for i in range(p.s)], [f"lb{i + 1}" for i in range(p.lb)]
+    out = {}
+    for job, order in deep:
+        for group in order:
+            pool = {"cb": cbs, "s": ss, "lb": lbs}[group]
+            if pool:
+                out[pool.pop(0)] = job
+                break
+    free = cbs + lbs + ss
+    ys = {spot[0]: spot[3] for spot in positions(personnel)}
+    for job in list(men) + list(under):                       # le joueur libre le mieux placé en largeur (ordre CB, LB, S à égalité)
+        if not free:
+            break
+        if job in ZONES:
+            frac = ZONES[job][2]
+            aim = 0.0 if frac is None else W * frac - W / 2
+        else:
+            aim = 0.0 if job == "man_back" else (1 if "_left_" in job else -1) * (20.0 if job.endswith("_1") else 9.0)
+        who = min(free, key=lambda w: abs(ys[w] - aim))
+        free.remove(who)
+        out[who] = job
+    return [{"who": w, "job": j, "rule": next(iter(rules(j)))} for w, j in out.items()]
+
+
+def presets(personnel: str) -> dict:
+    cb, s = ("cb", "s", "lb"), ("s", "cb", "lb")
+    under = ("flat_left", "flat_right", "hook_left", "hook_right", "hook_middle")
+    man = ("man_left_1", "man_right_1", "man_left_2", "man_right_2", "man_back")
+    return {
+        "Cover 3": _preset(personnel, (("deep_left_third", cb), ("deep_right_third", cb), ("deep_middle", s)), under[:4]),
+        "Cover 2": _preset(personnel, (("deep_half_left", s), ("deep_half_right", s)), under),
+        "Quarters": _preset(personnel, (("quarter_left_out", cb), ("quarter_right_out", cb), ("quarter_left_in", s), ("quarter_right_in", s)), under[2:]),
+        "Man, one deep": _preset(personnel, (("deep_middle", s),), ("hook_middle",), man),
+    }
+
+
+def clean(d: dict) -> dict:
+    if not isinstance(d, dict):
+        raise ValueError("Invalid coverage.")
+    name = str(d.get("name") or "").strip()[:30]
+    if not name or ":" in name:
+        raise ValueError("Give your coverage a name (without ':').")
+    personnel = str(d.get("personnel"))
+    if personnel not in DEF_PERSONNEL:
+        raise ValueError(f"Unknown personnel: {personnel}")
+    order = slots(personnel)
+    players = []
+    for r in d.get("players") or []:
+        who, job = str(r.get("who")), str(r.get("job"))
+        if who not in order or job not in JOBS:
+            raise ValueError(f"Invalid assignment: {who} {job}")
+        rule = str(r.get("rule") or "")
+        players.append({"who": who, "job": job, "rule": rule if rule in rules(job) else next(iter(rules(job)))})
+    if len({r["who"] for r in players}) != len(players):
+        raise ValueError("A player can only have one assignment.")
+    return {"name": name, "personnel": personnel, "players": sorted(players, key=lambda r: order.index(r["who"]))}
+
+
+def family(d: dict) -> str:
+    men = sum(1 for r in d["players"] if r["job"] in MEN)
+    return "man" if men and men * 2 >= len(d["players"]) else "zone"
+
+
+def coverage_id(d: dict) -> str:
+    """Identifiant joué en match (clé « cov:<id> ») ; modifier la couverture en fait une neuve à apprendre."""
+    body = {k: v for k, v in d.items() if k != "name"}
+    key = f"{PREFIX}{d['name']}:{hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]}"
+    CUSTOM_COVERAGES[key] = Coverage(key, d["name"], family(d), {"short": 0, "intermediate": 0, "deep": 0}, 0.8)
+    CUSTOM_COVERAGE_DEFS[key] = d
+    return key

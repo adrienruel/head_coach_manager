@@ -1,0 +1,94 @@
+"""Couvertures créées par le joueur : missions et règles."""
+import os
+import tempfile
+import unittest
+
+from FootballEngine import ai, custom_coverage as CC, front_lab as LAB, game as GM, geometry as G, knowledge as KN, resolve as R, roster, team_settings as TS
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL
+from Game import coverage_designer as CD, live_match, playbook_learning as PL
+
+
+def coverage(players=None, preset="Cover 3", personnel="4-3"):
+    return CC.clean({"name": "Web", "personnel": personnel, "players": CC.presets(personnel)[preset] if players is None else players})
+
+
+class Coverage(unittest.TestCase):
+    def jobs(self, d):
+        roster.load_team("Patriots")
+        off = R.build_off_unit(roster.load_team("Patriots").fresh(), __import__("FootballEngine.playbook", fromlist=["x"]).OFF_PERSONNEL["11"])
+        dfn = R.build_def_unit(roster.load_team("Patriots").fresh(), DEF_PERSONNEL["4-3"])
+        slots = G.offense_alignment(off, "shotgun", 50.0, G.MID)
+        _, jobs = G.defense_alignment(dfn, CC.coverage_id(d), dfn.dl, slots, 50.0, G.MID)
+        return dfn, slots, jobs
+
+    def test_jobs_and_rules(self):
+        d = coverage([{"who": "cb1", "job": "man_left_1", "rule": "press"}, {"who": "s1", "job": "deep_middle", "rule": "match"},
+                      {"who": "lb1", "job": "man_left_3"}])
+        dfn, slots, jobs = self.jobs(d)
+        self.assertEqual(jobs[id(dfn.cb[0])].kind, "man")
+        self.assertTrue(jobs[id(dfn.cb[0])].press)
+        self.assertTrue(jobs[id(dfn.s[0])].match and jobs[id(dfn.s[0])].deep)
+        self.assertEqual(len(jobs), 11)
+
+    def test_family_and_presets(self):
+        self.assertEqual(COVERAGES[CC.coverage_id(coverage(preset="Man, one deep"))].family, "man")
+        for personnel in DEF_PERSONNEL:
+            for name in CC.presets(personnel):
+                coverage(preset=name, personnel=personnel)
+        for p in LAB._plays():
+            for d in (coverage([]), coverage(preset="Man, one deep"), coverage([{**r, "rule": "match"} for r in coverage()["players"]])):
+                LAB.yards(p, None, "4-3", 3, coverage=CC.coverage_id(d))
+
+    def test_bad_definitions(self):
+        for players in ([{"who": "cb9", "job": "deep_middle"}], [{"who": "cb1", "job": "moon"}], [{"who": "cb1", "job": "deep_middle"}] * 2):
+            with self.assertRaises(ValueError):
+                coverage(players)
+
+    def test_new_coverage_is_unlearned(self):
+        key = f"cov:{CC.coverage_id(coverage())}"
+        cb = R.build_def_unit(roster.load_team("Patriots").fresh(), DEF_PERSONNEL["4-3"]).cb[0]
+        cb.mastery = {"cov:cover_3": 80.0}
+        self.assertEqual(KN.own_mastery(cb, key), 0.0)
+        self.assertAlmostEqual(KN.mastery_of(cb, key), 56.0)
+
+    def test_called_in_a_match(self):
+        key = CC.coverage_id(coverage())
+
+        class Coach:
+            def defense_call(self, state, off_personnel, game):
+                return ai.DefCall("4-3", key, "none")
+
+        roster.load_team("Patriots")
+        home, away = sorted(roster._LEAGUE["teams"])[:2]
+        game = GM.Game(roster.load_team(home).fresh(), roster.load_team(away).fresh(), seed=3, engine="2d", controllers={home: Coach()})
+        game.play()
+        self.assertGreater(sum(1 for e in game.events if (e.defense_call or {}).get("coverage") == key), 10)
+
+
+class Saved(unittest.TestCase):
+    def setUp(self):
+        self.old, self.dir = TS.PATH, tempfile.TemporaryDirectory()
+        TS.PATH = os.path.join(self.dir.name, "team_settings.json")
+        TS._cache["mtime"] = None
+
+    def tearDown(self):
+        TS.PATH = self.old
+        TS._cache["mtime"] = None
+        self.dir.cleanup()
+
+    def test_save_call_and_practise(self):
+        save = {"team": "Patriots", "year": 2026}
+        CD.save_coverage(save, {"name": "Web", "design": {"personnel": "4-3", "players": CC.presets("4-3")["Cover 2"]}})
+        key = PL.my_coverages("Patriots")[0]
+        self.assertEqual(PL.def_key_label(key), "Web")
+        option = live_match.options("Patriots")["coverage"][0]
+        call = {"personnel": "4-3", "coverage": option["id"], "blitz": "none"}
+        self.assertEqual(live_match.LiveMatch._validate("defense", {"call": call}, "Patriots")["coverage"], option["id"])
+        with self.assertRaises(ValueError):
+            live_match.LiveMatch._validate("defense", {"call": {**call, "personnel": "nickel"}}, "Patriots")
+        CD.delete_coverage(save, {"name": "Web"})
+        self.assertEqual(PL.my_coverages("Patriots"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

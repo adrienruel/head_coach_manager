@@ -8,7 +8,7 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_concepts", "custom_fronts", "custom_pressures")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_concepts", "custom_fronts", "custom_pressures", "custom_coverages")
 _cache = {"mtime": None, "data": {}}
 MAX_CUSTOM = 30
 MAX_CONCEPTS = 10                  # chacun prend du temps d'entraînement
@@ -91,6 +91,12 @@ def validate(fields: dict) -> dict:
             from FootballEngine import custom_pressure as CPR
             pressures = [CPR.clean(p) for p in pressures]
         out["custom_pressures"] = pressures
+    if "custom_coverages" in fields:
+        coverages = fields["custom_coverages"]
+        if coverages:
+            from FootballEngine import custom_coverage as CCV
+            coverages = [CCV.clean(c) for c in coverages]
+        out["custom_coverages"] = coverages
     if "custom_concepts" in fields:
         concepts = fields["custom_concepts"]
         if concepts is not None:

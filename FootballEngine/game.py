@@ -23,7 +23,7 @@ from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation
-from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
+from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_COVERAGE_DEFS, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
 from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
@@ -682,7 +682,8 @@ class Game:
         if def_p != dcall.personnel and def_p in DEF_PERSONNEL:
             front = dcall.front if dcall.front and front_allowed(dcall.front, def_p) else None
             blitz = "none" if dcall.blitz in CUSTOM_PRESSURES and CUSTOM_PRESSURES[dcall.blitz]["personnel"] != def_p else dcall.blitz
-            dcall = ai_mod.DefCall(def_p, dcall.coverage, blitz, dcall.tags, dcall.press, dcall.pass_est, front)
+            coverage = "cover_3" if dcall.coverage in CUSTOM_COVERAGE_DEFS and CUSTOM_COVERAGE_DEFS[dcall.coverage]["personnel"] != def_p else dcall.coverage
+            dcall = ai_mod.DefCall(def_p, coverage, blitz, dcall.tags, dcall.press, dcall.pass_est, front)
         return call, dcall
 
     def _has_presnap(self, team) -> bool:

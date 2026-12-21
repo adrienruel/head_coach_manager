@@ -8,6 +8,8 @@ Les données sont des tables lisibles (décalages en yards par rapport au ballon
 Aucune dépendance graphique ni aléatoire : les mêmes entrées donnent toujours le même alignement.
 """
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
+from FootballEngine import custom_coverage as CC
+from FootballEngine.playbook import CUSTOM_COVERAGE_DEFS
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -205,6 +207,8 @@ class Job:
     x: float = 0.0                # landmark de zone (absolu)
     y: float = 0.0
     deep: bool = False
+    press: bool = False           # homme : press à la ligne (couverture du joueur)
+    match: bool = False           # zone : le premier receveur qui entre est pris en individuelle (couverture du joueur)
 
 
 def _receivers(off_slots: Sequence[Slot]) -> List[Slot]:
@@ -241,7 +245,8 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
                     slot.x, slot.y = los + dx, ball_y + dy
     recv = _receivers(off_slots)
     wrs = [s for s in recv if s.group == "WR"]
-    two_high = coverage in TWO_HIGH
+    mine = CUSTOM_COVERAGE_DEFS.get(coverage)
+    two_high = coverage in TWO_HIGH or bool(mine) and sum(1 for r in mine["players"] if r["who"][0] == "s" and CC.ZONES.get(r["job"], ("", 0))[1] >= 14) >= 2
     # corners : sur les receveurs extérieurs puis les slots
     for i, p in enumerate(dfn.cb):
         if i < len(wrs):
@@ -259,6 +264,9 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
             out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + (13.0 if i == 0 else 7.0), ball_y + (0.0 if i == 0 else -4.0), 0))
     jobs: Dict[int, Job] = {id(s.player): Job("rush") for s in out if id(s.player) in rush_ids}
     cover = [s for s in out if id(s.player) not in rush_ids]
+    if mine:
+        _custom_jobs(mine, dfn, cover, recv, jobs, los, ball_y)
+        return out, jobs
     family = "man" if coverage in ("cover_1", "man", "two_man") else "zone"
     if family == "man":
         _man_jobs(coverage, cover, recv, jobs, los, ball_y)
@@ -298,6 +306,46 @@ def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
                 break
     for s in pool:                                                # défenseur en trop : robber au milieu
         jobs[id(s.player)] = Job("zone", x=los + 8.0, y=ball_y, deep=False)
+
+
+def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
+    """Couverture du joueur : chaque place reçoit sa mission, et les défenseurs s'alignent en conséquence."""
+    groups = {"dl": dfn.dl, "lb": dfn.lb, "cb": dfn.cb, "s": dfn.s}
+    plan = {}
+    for r in mine["players"]:
+        group, i = r["who"].rstrip("0123456789"), int(r["who"].lstrip("dlbcs")) - 1
+        if i < len(groups[group]):
+            plan[id(groups[group][i])] = r
+    wide = {side: sorted((r for r in recv if r.group != "RB" and (r.y > ball_y) == (side == "left")), key=lambda r: -abs(r.y - ball_y))
+            for side in ("left", "right")}
+    backs = [r for r in recv if r.group == "RB"]
+    for s in cover:
+        r = plan.get(id(s.player))
+        job = r["job"] if r else "hook_middle" if s.y == ball_y else "hook_left" if s.y > ball_y else "hook_right"
+        if job in CC.MEN:
+            if job == "man_back":
+                side, target = None, backs[0] if backs else None
+            else:
+                _, side, n = job.split("_")
+                target = wide[side][int(n) - 1] if len(wide[side]) >= int(n) else None
+            if target is not None:
+                press = r["rule"] == "press"
+                jobs[id(s.player)] = Job("man", target.player, press=press)
+                if s.group != "DL":                              # le défenseur se place face à son homme
+                    s.y = target.y
+                    if press:
+                        s.x = los + 1.0
+                continue
+            job = f"hook_{side}" if side else "hook_middle"      # personne à ce numéro : zone courte
+        _, depth, frac = CC.ZONES[job]
+        y = ball_y if frac is None else FIELD_W * frac
+        deep = depth >= 14.0
+        jobs[id(s.player)] = Job("zone", x=los + depth, y=y, deep=deep, match=bool(r) and r["rule"] == "match")
+        if s.group == "CB":                                      # corner en zone : face au receveur le plus large de son côté
+            side = wide["left" if y > ball_y else "right"]
+            s.y = side[0].y if side else y
+        elif s.group == "S":
+            s.y = ball_y + (y - ball_y) * 0.5
 
 
 # landmarks profonds par couverture : (groupes préférés, profondeur, y absolu)

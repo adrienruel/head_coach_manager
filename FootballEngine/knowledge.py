@@ -50,7 +50,7 @@ def technique_talent(player_id: str, key: str) -> float:
 
 def unworked(exp: float, learning: float, position: str, key: str, player_id: str = "") -> float:
     """Maîtrise d'une clé sans ligne : 0 pour un jeu d'attaque (un poste qui a des techniques), le niveau de carrière pour une technique."""
-    if key.startswith(("front:custom:", "blitz:custom:")):    # front ou pression créés par le joueur
+    if key.startswith(("front:custom:", "blitz:custom:", "cov:custom:")):    # front, pression ou couverture créés par le joueur
         return 0.0
     if position in OFFENSE_POSITIONS:
         if AS.is_play(key):
@@ -77,6 +77,10 @@ def mastery_of(player, play: str) -> float:
     if play.startswith("front:custom:") and getattr(player, "position", "") == "LB":   # pas de technique de LB : le front de base en tient lieu
         return 0.7 * own_mastery(player, "front:base") + 0.3 * own
     proxy = {"LB": "blitz:lb", "CB": "blitz:corner", "S": "blitz:safety"}.get(getattr(player, "position", ""))
+    if play.startswith("cov:custom:") and getattr(player, "position", "") in ("LB", "CB", "S"):     # la base de sa famille sert de technique
+        from FootballEngine.playbook import COVERAGES
+        base = "cov:cover_1" if COVERAGES[play[4:]].family == "man" else "cov:cover_3"
+        return 0.7 * own_mastery(player, base) + 0.3 * own
     if play.startswith("blitz:custom:") and proxy:            # pas de technique pour eux : leur blitz du livre en tient lieu
         return 0.7 * own_mastery(player, proxy) + 0.3 * own
     job = getattr(player, "job", "")

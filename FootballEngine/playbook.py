@@ -458,7 +458,21 @@ class Coverage:
     pressure: float = 0.0            # bonus de pression (couvertures agressives)
 
 
-COVERAGES: Dict[str, Coverage] = {c.id: c for c in (
+CUSTOM_COVERAGES: Dict[str, Coverage] = {}              # couvertures créées par le joueur (custom_coverage.coverage_id les inscrit)
+CUSTOM_COVERAGE_DEFS: Dict[str, dict] = {}              # id -> définition
+
+
+class _Coverages(dict):
+    """Le livre, plus les couvertures du joueur à la lecture (elles n'apparaissent pas en itérant : les IA ne les appellent pas)."""
+
+    def __missing__(self, key):
+        if not str(key).startswith("custom:"):
+            raise KeyError(key)
+        # couverture supprimée ou non rechargée (vieux matchs enregistrés) : une zone neutre du même nom
+        return CUSTOM_COVERAGES.get(key) or Coverage(key, key.split(":")[1], "zone", {"short": 0, "intermediate": 0, "deep": 0}, 0.8)
+
+
+COVERAGES: Dict[str, Coverage] = _Coverages({c.id: c for c in (
     Coverage("cover_1", "Cover 1", "man", {"short": 0, "intermediate": 0, "deep": 4}, 0.9),
     Coverage("cover_2", "Cover 2", "zone", {"short": 3, "intermediate": -3, "deep": -1}, 0.7),
     Coverage("cover_3", "Cover 3", "zone", {"short": -3, "intermediate": 1, "deep": 4}, 0.85),
@@ -466,7 +480,7 @@ COVERAGES: Dict[str, Coverage] = {c.id: c for c in (
     Coverage("man", "Man (Cover 0)", "man", {"short": 1, "intermediate": 0, "deep": -7}, 1.0, pressure=1.0),
     Coverage("cover_6", "Cover 6", "zone", {"short": 0, "intermediate": 2, "deep": 5}, 0.75),
     Coverage("two_man", "2-Man", "man", {"short": 4, "intermediate": -1, "deep": 5}, 0.7),
-)}
+)})
 PRESS_DEPTH = {"short": 3.0, "intermediate": 1.0, "deep": -4.0}      # press coverage (man) : gêne les routes courtes, expose derrière
 
 

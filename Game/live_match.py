@@ -435,6 +435,13 @@ def _pressure_options(team=None):
             for d in (TS.get(team).get("custom_pressures") or [] if team else [])]
 
 
+def _coverage_options(team=None):
+    """Couvertures du joueur, inscrites ici pour que l'appel soit valide."""
+    from FootballEngine import custom_coverage as CCV, team_settings as TS
+    return [{"id": CCV.coverage_id(d), "label": f"{d['name']} (yours)", "personnel": d["personnel"]}
+            for d in (TS.get(team).get("custom_coverages") or [] if team else [])]
+
+
 def options(team=None):
     """Vocabulaire proposé par l'interface (identifiants et libellés)."""
     return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
@@ -446,7 +453,7 @@ def options(team=None):
             "formations": [{"id": k, "label": v["label"], "set": v["set"], "set_label": v["set_label"], "snap": v["snap"]} for k, v in FORMATIONS.items()],
             "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
-            "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
+            "coverage": _coverage_options(team) + [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
             "front": _front_options(team),
             "blitz": _pressure_options(team) + [{"id": "none", "label": "None"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
                       {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Everyone"}],
