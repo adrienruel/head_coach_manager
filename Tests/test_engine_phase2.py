@@ -137,8 +137,8 @@ class Playbook(unittest.TestCase):
         # le blitz coûte des yards à tous les concepts (mesuré à 8 000 essais : écran -0,76, intermédiaire -1,09 contre tous aux blitz ; -0,34 / -0,79 contre le blitz des linebackers) :
         # l'écran est la réponse du blitz, il en souffre nettement moins que le jeu intermédiaire
         for blitz in ("all_out", "lb"):
-            screen_drop = self.pass_avg("screen", blitz=blitz, n=4000)[0] - self.pass_avg("screen", n=4000)[0]
-            inter_drop = self.pass_avg("intermediate", blitz=blitz, n=4000)[0] - self.pass_avg("intermediate", n=4000)[0]
+            screen_drop = self.pass_avg("screen", blitz=blitz, n=40000)[0] - self.pass_avg("screen", n=40000)[0]
+            inter_drop = self.pass_avg("intermediate", blitz=blitz, n=40000)[0] - self.pass_avg("intermediate", n=40000)[0]
             self.assertGreater(screen_drop, inter_drop + 0.2, blitz)
         self.assertGreater(self.pass_avg("screen", blitz="lb")[0], self.pass_avg("intermediate", blitz="lb")[0] - 4.0)       # tolérance élargie (3,0 -> 4,0) quand la maîtrise du playbook a été compressée : écart mesuré à 20 000 essais 3,5 yards
 

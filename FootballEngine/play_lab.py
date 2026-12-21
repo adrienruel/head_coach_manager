@@ -61,7 +61,7 @@ def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Opt
     cov, blitz = COVERAGES[call[0]], BLITZES[call[1]]
     kind = "run" if play in RUN_PLAYS else "pass"
     layout = {}
-    concept, key = PASS_CONCEPTS.get(play), play
+    concept, key, run_play = PASS_CONCEPTS.get(play), play, RUN_PLAYS.get(play)
     if custom is None:
         form, code = _look(play)
     else:
@@ -71,7 +71,7 @@ def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Opt
         form, code = custom.snap, custom.personnel
         layout = {"spots": built.spots} if kind == "run" else {"spots": built.spots, "routes": built.routes}
         if built.concept:
-            concept, key = built.concept, built.concept.id
+            concept, run_play, key = built.concept, built.concept, built.concept.id
     roster.load_team("Patriots")
     teams = sorted(roster._LEAGUE["teams"])
     out = []
@@ -87,7 +87,7 @@ def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Opt
         if drill is not None:
             _drill(off, dfn, key, drill)
         if kind == "run":
-            res = plays2d.run_2d(off, dfn, RUN_PLAYS[play], cov, tags, th.oc.play_calling, ta.dc.gameplanning, rng,
+            res = plays2d.run_2d(off, dfn, run_play, cov, tags, th.oc.play_calling, ta.dc.gameplanning, rng,
                                  formation=form, blitz=blitz, los=los, record=False, press=press, **layout)
             lost = res.fumble_lost
         else:
@@ -121,7 +121,8 @@ def unprepared(play: str, n: int = 200, custom=None) -> float:
 def prepared(play: str, n: int = 200, held: int = 100_000, custom=None) -> Dict:
     """Jeu bien travaillé contre une défense qui l'attend : meilleure couverture et blitz, tags justes s'ils l'aident, maîtrise complète."""
     kind = "run" if play in RUN_PLAYS else "pass"
-    detail = RUN_PLAYS[play].gap if kind == "run" else CP.build(custom).concept.depth if custom is not None and custom.concept else PASS_CONCEPTS[play].depth
+    own = CP.build(custom).concept if custom is not None and custom.concept else None
+    detail = (own or RUN_PLAYS[play]).gap if kind == "run" else (own or PASS_CONCEPTS[play]).depth
     right = (kind, detail)
     # recherche en deux temps : avec peu de tirages par appel, la vraie meilleure réponse passe souvent inaperçue (vu sur dagger : 7 yards d'écart)
     rough = {c: _mean(sample(play, c, max(1, n // 6), tags=right, drill=WORKED, custom=custom)) for c in CALLS}

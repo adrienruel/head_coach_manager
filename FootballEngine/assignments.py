@@ -90,8 +90,9 @@ _CONCEPTS: Dict[str, tuple] = {}
 _POSITION_LABELS = {"WR": ("X", "Z", "SL", "SR", "SL2"), "TE": ("Y", "Y2", "H"), "RB": ("RB", "FB")}
 
 
-def register_concept(key: str, routes, play_action: bool):
-    _CONCEPTS[key] = (tuple(routes), bool(play_action))
+def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str = ""):
+    """`run` : schéma de bloc d'un concept de course ; `qb` : technique du QB sur ce concept."""
+    _CONCEPTS[key] = (tuple(routes), bool(play_action), run, qb)
 
 
 def is_play(key: str) -> bool:
@@ -126,8 +127,17 @@ def _play_routes(position: str, key: str) -> List[str]:
     return sorted({_route_skill(r) for r in routes})
 
 
-def _qb_skill(key: str) -> str:
+def _scheme(key: str) -> str:
+    """Schéma de bloc d'une course du livre ou d'un concept de course ; "" pour une passe."""
     if key in RUN_PLAYS:
+        return run_block(key)
+    return _CONCEPTS[key][2] if key in _CONCEPTS else ""
+
+
+def _qb_skill(key: str) -> str:
+    if key in _CONCEPTS and _CONCEPTS[key][3]:
+        kind = _CONCEPTS[key][3]
+    elif key in RUN_PLAYS:
         play = RUN_PLAYS[key]
         kind = "option" if play.option or play.rpo else "keep" if play.carrier == "QB" else "handoff"
     elif key in _CONCEPTS:
@@ -151,18 +161,18 @@ def skills_for(position: str, key: str) -> List[str]:
         return [MOTION_SKILL]
     if not is_play(key):
         return []
-    run = key in RUN_PLAYS
+    run = _scheme(key)
     if position == "QB":
         return [_qb_skill(key)]
     if position == "OL":
         if run:
-            return [f"{PREFIX}block:{run_block(key)}"]
-        kind = pass_protection(key) if key in PASS_CONCEPTS else "play_action" if _CONCEPTS.get(key, ((), False))[1] else "dropback"
+            return [f"{PREFIX}block:{run}"]
+        kind = pass_protection(key) if key in PASS_CONCEPTS else "play_action" if key in _CONCEPTS and _CONCEPTS[key][1] else "dropback"
         return [f"{PREFIX}pro:{kind}"]
     if run:
         if position == "RB":
-            return [f"{PREFIX}run:{run_block(key)}"]
-        return [f"{PREFIX}block:{run_block(key)}" if position == "TE" else f"{PREFIX}block:stalk"]
+            return [f"{PREFIX}run:{run}"]
+        return [f"{PREFIX}block:{run}" if position == "TE" else f"{PREFIX}block:stalk"]
     return _play_routes(position, key)
 
 

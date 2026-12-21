@@ -42,3 +42,14 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 `custom_concept.py` : 1 à 5 rôles (désignés par position, dans l'ordre de lecture), tracé préréglé / dessiné (4 points) / bloc, exigence d'alignement, profondeur, play action, rollout, tracé des autres joueurs. Passes seulement.
 Le moteur 2D joue le concept ; la maîtrise repart de zéro à chaque refonte et s'acquiert en séance et aux snaps. Recalage 2D : médiane des jeux du livre de même profondeur.
 Alerte « trop fort » par play_lab, sans blocage. Limites : pas de courses ni d'écrans ; ni les matchs simulés ni l'IA ne les utilisent.
+
+## Concepts de course créés par le joueur
+
+`FootballEngine/custom_run.py`. Le joueur choisit le trou (A, B, C, large), le schéma de bloc (la technique travaillée), les linemen qui tirent,
+l'action du champ arrière (directe, contre-pas, draw), le porteur (coureur ou QB) et jusqu'à cinq tâches (bloquer, mener, crack, bloquer le
+défenseur arrière, leurre). Comme tout jeu, le concept part à 0 et se travaille chaque semaine ; le banc de test avertit sans jamais bloquer.
+
+## Note par tracé
+
+En match, un receveur (WR, TE, RB) est noté sur la technique du tracé qu'il court sur ce snap, et n'apprend que celui-là. Chaque joueur a ses
+points forts et faibles par tracé (`knowledge.technique_talent`).

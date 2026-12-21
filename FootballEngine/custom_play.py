@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, geometry as G, plays2d
+from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
 from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
 
@@ -54,7 +54,7 @@ def to_dict(cp: CustomPlay) -> dict:
 def from_dict(d: dict) -> CustomPlay:
     spots = tuple(CF.Spot(str(lab), str(group), float(dx), float(dy)) for lab, group, dx, dy in d["spots"])
     concept = CC.clean(d["concept"]) if d.get("concept") else None
-    cp = CustomPlay(CC.depth_of(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
+    cp = CustomPlay(CC.base_play(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
                     {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept)
     if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in OFF_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
@@ -109,6 +109,9 @@ def build(cp: CustomPlay) -> Built:
     """Vérifie le jeu et calcule positions et tracés ; rien n'est corrigé en silence."""
     out = Built()
     table = RUN_PLAYS if cp.kind == "run" else PASS_CONCEPTS
+    if cp.concept and CC.is_run(cp.concept) != (cp.kind == "run"):
+        out.errors.append("the concept and its base play do not match")
+        return out
     if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo):
         out.errors.append(f"play cannot be customised: {cp.play}")
         return out
@@ -119,7 +122,7 @@ def build(cp: CustomPlay) -> Built:
     if {s.label: s.group for s in cp.spots} != labels(cp.personnel):
         out.errors.append(f"player labels must be {labels(cp.personnel)}")
         return out
-    if cp.kind == "run" and OFF_PERSONNEL[cp.personnel].rb < RUN_PLAYS[cp.play].min_rb:
+    if cp.kind == "run" and not cp.concept and OFF_PERSONNEL[cp.personnel].rb < RUN_PLAYS[cp.play].min_rb:
         out.errors.append(f"{cp.play} needs {RUN_PLAYS[cp.play].min_rb} running backs")
         return out
 
@@ -146,6 +149,10 @@ def build(cp: CustomPlay) -> Built:
             out.errors.append(f"{lab} cannot be changed (core or covered player)")
         elif not CC.allowed(route):
             out.errors.append(f"route not allowed: {route}")
+    if cp.kind == "run" and cp.concept and not out.errors:                 # tâches des cinq joueurs placés, dans le concept monté
+        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in cp.spots}, report, cp.snap))
+        out.free = [lab for lab in option.free if lab != carrier]
+        out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core)
     if cp.kind == "pass" and not out.errors:
         default = G.CONCEPT_ROUTES.get(cp.play, G.CONCEPT_ROUTES["short"])
         out.routes = {s.label: default.get(s.label, "hitch") for s in cp.spots}

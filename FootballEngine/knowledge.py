@@ -40,13 +40,21 @@ def technique_default(exp: float, learning: float) -> float:
     return max(15.0, min(85.0, TECH_BASE + TECH_PER_YEAR * min(max(exp, 0.0), 8.0) + 0.25 * (learning - 70.0)))
 
 
-def unworked(exp: float, learning: float, position: str, key: str) -> float:
+def technique_talent(player_id: str, key: str) -> float:
+    """Points forts et faibles propres au joueur sur chaque tracé (stables, tirés de son identifiant) : -14 à +14."""
+    if not player_id or not key.startswith(AS.PREFIX + "route:"):
+        return 0.0
+    h = int(hashlib.sha1(f"route-{player_id}-{key}".encode()).hexdigest()[:12], 16)
+    return max(-14.0, min(14.0, random.Random(h).gauss(0.0, 7.0)))
+
+
+def unworked(exp: float, learning: float, position: str, key: str, player_id: str = "") -> float:
     """Maîtrise d'une clé sans ligne : 0 pour un jeu d'attaque (un poste qui a des techniques), le niveau de carrière pour une technique."""
     if position in OFFENSE_POSITIONS:
         if AS.is_play(key):
             return 0.0
         if key.startswith(AS.PREFIX) and key != AS.MOTION_SKILL:
-            return technique_default(exp, learning)
+            return technique_default(exp, learning) + technique_talent(player_id, key)
     return default_mastery(exp, learning)
 
 
@@ -55,7 +63,7 @@ def own_mastery(player, key: str) -> float:
     m = getattr(player, "mastery", None) or {}
     if key in m:
         return m[key]
-    return unworked(getattr(player, "exp", 0.0), player.a.get("learning", 70.0), getattr(player, "position", ""), key)
+    return unworked(getattr(player, "exp", 0.0), player.a.get("learning", 70.0), getattr(player, "position", ""), key, str(getattr(player, "id", "")))
 
 
 def mastery_of(player, play: str) -> float:
@@ -64,7 +72,8 @@ def mastery_of(player, play: str) -> float:
     mélangent la moyenne de leurs assignations pour ce jeu et leur maîtrise propre du jeu ; les autres postes lisent seulement la maîtrise du jeu.
     """
     own = own_mastery(player, play)
-    skills = AS.skills_for(getattr(player, "position", ""), play)
+    job = getattr(player, "job", "")
+    skills = [job] if job and AS.is_play(play) else AS.skills_for(getattr(player, "position", ""), play)
     if not skills:
         return own
     w = AS.WEIGHTS[player.position]

@@ -229,7 +229,8 @@ class Controllers(unittest.TestCase):
         res = Game(team("Patriots"), team("Chiefs"), seed=3, controllers={"Patriots": Always()}).play()
         mine = [e for e in res.events if e.situation.offense == "Patriots" and e.type in ("run", "pass")]
         self.assertTrue(mine and all(e.offense_call["play"] == "inside_center" and e.offense_call["personnel"] == "12" for e in mine))
-        theirs = [e for e in res.events if e.situation.defense == "Patriots" and e.type in ("run", "pass", "sack")]
+        theirs = [e for e in res.events if e.situation.defense == "Patriots" and e.type in ("run", "pass", "sack")
+                  and "defense" not in (e.offense_call.get("audible_info") or {})]           # un audible du coordinateur peut changer l'appel
         self.assertTrue(all(e.defense_call["coverage"] == "cover_3" and e.defense_call["tags"] == ["run", "inside"] for e in theirs))
         self.assertGreater(seen["fourth"], 0)
         self.assertTrue(any(e.offense_call.get("play") != "inside_center" for e in res.events if e.situation.offense == "Chiefs" and e.type in ("run", "pass")))

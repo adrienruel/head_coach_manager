@@ -583,7 +583,7 @@ def st_shed_value(d: Body) -> float:
 def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True, states=None, skip=()):
     """Engagements : un bloqueur au contact de sa cible (ou d'un défenseur libre qui passe devant lui) commence un duel."""
     for o in w.off:
-        if o.pair is not None or o.group in ("QB",) or o is carrier or o.stun > 0 or o.state in ("route", "carrier"):
+        if o.pair is not None or o.group in ("QB",) or o is carrier or o.stun > 0 or o.state in ("route", "carrier") or o.info.get("runoff"):
             continue
         if states is not None and o.state not in states:
             continue
@@ -618,7 +618,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     ctx = (play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
            + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
            - defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
-    ctx += T2.RUN_ADJ.get(play.id, 0.0)
+    ctx += T2.RUN_ADJ.get(play.id, play.ctx_adj)
     ctx -= R.Tuning.RZ_RUN * R.red_zone_squeeze(100.0 - los)              # zone rouge : la défense se resserre (comme le moteur de ligue)
     option = R.option_decision(off, dfn, def_tags[0] if def_tags else None, blitz is not None and bool(blitz.extra_rushers), rng) if play.option else None
     if option is not None:                                   # le QB lit l'ailier : il garde (style « sneak » : le QB porte) ou il donne (le back porte)
@@ -640,7 +640,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     qb = w.body(off.qb)
     runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
     c = w.body(runner_p)
-    aim_y, width = G.run_aim(play.id, ball_y)
+    custom = play.aim is not None                                  # concept de course du joueur
+    aim_y, width = (ball_y + play.aim, play.width) if custom else G.run_aim(play.id, ball_y)
     shotgun = formation == "shotgun"
     t_hand = 0.45 if shotgun else 0.6
     mesh = (min(c.x0 + (1.2 if shotgun else 2.8), los - 2.6), qb.y0 + 0.3 * (aim_y - ball_y))
@@ -652,7 +653,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     stretch = (los - 1.2, aim_y) if not inside else None             # outside : le porteur prend la largeur avant de remonter
     # --- assignations de blocage : les défenseurs les plus proches du point d'attaque d'abord, chacun pris par le bloqueur libre le
     # plus proche en largeur (ligne, TE) ; les linebackers sont pris par un bloqueur qui monte au second rideau
-    line = [b for b in w.off if b.group in ("OL", "TE")]
+    jobs_of = play.jobs
+    line = [b for b in w.off if (b.group == "OL" and b.label not in play.pullers) or (b.group == "TE" and b.label not in jobs_of)
+            or (b is not c and jobs_of.get(b.label) == "block")]
     box = [d for d in w.dfn if (d.job and d.job.kind == "rush") or d.group == "LB" or (d.group == "S" and d.x < los + 8.5)]
     taken = set()
     for d in sorted(box, key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
@@ -665,16 +668,31 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         o.info["climb"] = d.x >= los + 2.5
         taken.add(id(d))
     fb = w.body(off.rbs[1]) if len(off.rbs) > 1 else None
+    if fb is not None and fb.label in jobs_of:
+        fb = None
     if fb is not None and style != "sneak":
         fb.info["lead"] = True
-    if style in ("counter", "power"):                        # le guard du côté opposé tire et ouvre la voie
+    for pull in (b for b in w.off if b.label in play.pullers):
+        pull.info["lead"], pull.info["climb"] = True, False
+    if style in ("counter", "power") and not custom:                        # le guard du côté opposé tire et ouvre la voie
         pull = next((b for b in w.off if b.label == ("RG" if aim_y >= ball_y else "LG")), None)
         if pull is not None:
             t_ = pull.info.pop("target", None)
             if t_ is not None:
                 taken.discard(id(t_))
             pull.info["lead"], pull.info["climb"] = True, False
-    for wr in (b for b in w.off if b.group == "WR"):
+    for b in (b for b in w.off if b is not c and b.label in jobs_of):
+        job = jobs_of[b.label]
+        if job == "lead":
+            b.info["lead"] = True
+        elif job == "runoff":
+            b.info["runoff"] = True
+        elif job == "crack":                                    # le défenseur de la boîte le plus proche, vers l'intérieur
+            inner = [d for d in box if id(d) not in taken and (d.y - b.y) * (ball_y - b.y) >= 0 and d.dist(b) < 12.0]
+            if inner:
+                b.info["target"] = min(inner, key=lambda d: d.dist(b))
+                taken.add(id(b.info["target"]))
+    for wr in (b for b in w.off if b is not c and ((b.group == "WR" and b.label not in jobs_of) or jobs_of.get(b.label) == "stalk")):
         cands = [d for d in w.dfn if d.group in ("CB", "S") and id(d) not in taken and d.dist(wr) < 10.0]
         if cands:
             d = min(cands, key=lambda d: d.dist(wr))
@@ -810,6 +828,9 @@ def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, l
 def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_y: float, los: float):
     if o.stun > 0:
         o.hold(0.6)
+        return
+    if o.info.get("runoff"):                                       # leurre : il emmène son défenseur vers le fond
+        o.steer(o.x + 8.0, o.y, arrive=False)
         return
     if o.info.get("lead") and o.group == "OL" and t <= 0.45:      # guard qui tire : longe la ligne derrière ses coéquipiers
         o.steer(los - 1.6, o.y + 0.6 * (aim_y - o.y), arrive=False)

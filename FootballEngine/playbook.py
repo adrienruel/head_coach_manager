@@ -50,6 +50,11 @@ class RunPlay:
     min_rb: int = 0      # nombre de running backs / fullbacks demandé (iso : un fullback de tête)
     option: bool = False  # le QB lit un défenseur et décide en cours de jeu : garder le ballon ou le donner (resolve.option_decision)
     rpo: str = ""         # RPO : identifiant de la passe rapide lancée si la lecture dit « lance » (resolve.rpo_decision), sinon remise du jeu de course
+    aim: Optional[float] = None       # concept du joueur (custom_run) : point visé par rapport au ballon (gauche > 0) ; None : geometry.run_aim
+    width: float = 1.5                # ... largeur du couloir
+    pullers: Tuple[str, ...] = ()     # ... linemen qui tirent (LT LG RG RT)
+    jobs: Dict[str, str] = field(default_factory=dict)       # ... étiquette -> tâche (block, lead, crack, stalk, runoff)
+    ctx_adj: float = 0.0              # ... recalage 2D
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (

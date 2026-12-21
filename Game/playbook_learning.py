@@ -312,18 +312,18 @@ class Book:
         self._offense = set(self.players.index[self.players["position"].isin(knowledge.OFFENSE_POSITIONS)]) if "position" in self.players.columns else set(self.players.index)
 
     def default(self, pid, key=""):
-        return knowledge.unworked(*self._career[pid], self._pos.get(pid, ""), key)
+        return knowledge.unworked(*self._career[pid], self._pos.get(pid, ""), key, str(pid))
 
     def get(self, pid, play):
         v = self.m.get((pid, play))
         return self.default(pid, play) if v is None else v
 
-    def learn(self, pid, play, rate, skill_mult=1.0):
+    def learn(self, pid, play, rate, skill_mult=1.0, skills=None):
         """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
         rate = max(0.0, min(0.6, rate))
         m = self.get(pid, play)
         self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
-        for s in assignments.skills_for(self._pos.get(pid, ""), play):          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
+        for s in assignments.skills_for(self._pos.get(pid, ""), play) if skills is None else skills:          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
             ms = self.get(pid, s)
             self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * min(0.6, rate * SKILL_RATE * skill_mult))
 
@@ -621,7 +621,9 @@ def _called(year, game_ids):
                 continue
             calls[e["situation"]["offense"]][play] += 1
             for pid in (e.get("on_field") or {}).get("offense", []):
-                snaps[str(pid)][(e.get("offense_call") or {}).get("concept") or play] += 1
+                key = (e.get("offense_call") or {}).get("concept") or play
+                job = ((e.get("offense_call") or {}).get("jobs") or {}).get(str(pid))          # en match on n'apprend que le tracé couru
+                snaps[str(pid)][f"{key}|{job}" if job else key] += 1
             oc = e.get("offense_call") or {}
             if oc.get("motion") and oc.get("motion_player"):                 # le joueur qui a bougé apprend la motion (et son timing)
                 snaps[str(oc["motion_player"])][knowledge_motion_key(oc["motion"])] += 1
@@ -879,9 +881,11 @@ def _learn_snaps(book, snaps):
             continue
         offense = pid in book._offense
         f = book.factor(pid) / (scheme_complexity(book._team.get(pid)) if offense else 1.0)
-        for play, n in per_play.items():
+        for key, n in per_play.items():
+            play, sep, job = key.partition("|skill:")          # "jeu|skill:route:x" : tracé couru sur ce snap
+            job = "skill:" + job if sep else ""
             g = book.factor(pid) if play.startswith("sit:") else f            # une situation ne dépend pas de la complexité du playbook
-            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * g) ** n)
+            book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * g) ** n, skills=[job] if job else None)
 
 
 def _train(save, players, book, base, calls, skip_team=None):
@@ -944,7 +948,7 @@ def offseason_decay():
     df = df[df["player_id"].isin(players.index)].copy()
     exp, learning = players["exp"].astype(float).to_dict(), players["learning"].astype(float).to_dict()
     position = players["position"].to_dict()
-    d = pd.Series([knowledge.unworked(exp[p], learning[p], position[p], k) for p, k in zip(df["player_id"], df["play"])], index=df.index)
+    d = pd.Series([knowledge.unworked(exp[p], learning[p], position[p], k, str(p)) for p, k in zip(df["player_id"], df["play"])], index=df.index)
     keep = df["player_id"].map(lambda p: decay_keep(learning[p]))
     df["mastery"] = d + (df["mastery"] - d) * keep
     _write(df)

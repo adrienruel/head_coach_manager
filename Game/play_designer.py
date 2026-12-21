@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import Dict, Optional
 
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB
+from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
 
@@ -32,6 +33,8 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
             "routes": CC.routes(),
             "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS},
+            "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
+                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -88,6 +91,8 @@ def _parse(design: dict) -> CP.CustomPlay:
 
 def _routes(built: CP.Built, cp: CP.CustomPlay):
     """Tracés à dessiner, en repère moteur relatif : (profondeur, latéral)."""
+    if cp.kind == "run" and cp.concept:
+        return _run_routes(built, cp)
     out = []
     for lab, (dx, dy) in built.spots.items():
         if cp.kind == "pass":
@@ -100,6 +105,27 @@ def _routes(built: CP.Built, cp: CP.CustomPlay):
         elif lab == "RB":
             aim_y = G.run_aim(cp.play, G.MID)[0] - G.MID
             out.append({"label": lab, "kind": "run", "pts": [[-1.0, aim_y], [5.0, aim_y]]})
+    return out
+
+
+def _run_routes(built: CP.Built, cp: CP.CustomPlay):
+    """Concept de course : le porteur vers son trou, les linemen qui tirent, la tâche de chaque joueur."""
+    play = built.concept
+    line = {lab: (-0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)}
+    carrier = "QB" if play.carrier == "QB" else next((lab for lab, (dx, _dy) in sorted(built.spots.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
+    out = []
+    if carrier:
+        start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.spots[carrier])
+        path = [[start[0] - 0.5, -2.0 * (1 if play.aim >= 0 else -1)]] if play.style == "counter" else []
+        out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, play.aim], [5.0, play.aim]]})
+    for lab in play.pullers:
+        out.append({"label": lab, "kind": "pull", "pts": [[-2.0, line[lab][1]], [-1.8, play.aim * 0.7], [1.0, play.aim]]})
+    for lab, job in play.jobs.items():
+        dx, dy = built.spots[lab]
+        inward = -1.0 if dy > 0 else 1.0
+        pts = {"lead": [[-1.0, play.aim], [3.0, play.aim]], "crack": [[dx + 2.0, dy + 3.0 * inward]], "stalk": [[dx + 5.0, dy]],
+               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]]}[job]
+        out.append({"label": lab, "kind": "route" if job in ("lead", "runoff") else "block", "pts": pts})
     return out
 
 

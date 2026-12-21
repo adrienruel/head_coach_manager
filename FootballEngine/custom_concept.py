@@ -13,7 +13,7 @@ import json
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, geometry as G, plays2d
+from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
 from FootballEngine.playbook import DEPTHS, PASS_CONCEPTS, PassConcept
 
 PREFIX = "custom:"
@@ -38,6 +38,8 @@ def clean(d: dict) -> dict:
     name = str(d.get("name") or "").strip()[:30]
     if not name or ":" in name:
         raise ValueError("Give your concept a name (without ':').")
+    if d.get("kind") == "run":
+        return RUN.clean(d, name, WHO, NEEDS)
     roles = [{"who": str(r.get("who")), "route": str(r.get("route")), "need": str(r.get("need") or "any")} for r in d.get("roles") or []]
     if not 1 <= len(roles) <= MAX_ROLES:
         raise ValueError(f"A concept has 1 to {MAX_ROLES} roles.")
@@ -56,11 +58,23 @@ def clean(d: dict) -> dict:
     return {"name": name, "depth": depth, "play_action": bool(d.get("play_action")), "rollout": bool(d.get("rollout")), "others": others, "roles": roles}
 
 
+def is_run(d: dict) -> bool:
+    return d.get("kind") == "run"
+
+
+def base_play(d: dict) -> str:
+    """Jeu du livre qui accompagne le concept (statistiques, comparaison) : passe générique de même profondeur ou course de même famille."""
+    return RUN.base_play(d) if is_run(d) else depth_of(d)
+
+
 def concept_id(d: dict) -> str:
     """Clé de maîtrise : le nom plus une empreinte du contenu, pour qu'un concept redessiné se réapprenne."""
     body = {k: v for k, v in d.items() if k != "name"}
     key = f"{PREFIX}{d['name']}:{hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]}"
-    AS.register_concept(key, [r["route"] for r in d["roles"]], d["play_action"])          # ses techniques : celles de ses tracés
+    if is_run(d):
+        RUN.register(key, d)
+    else:
+        AS.register_concept(key, [r["route"] for r in d["roles"]], d["play_action"])      # ses techniques : celles de ses tracés
     return key
 
 
@@ -107,14 +121,17 @@ def players(spots, personnel: str, snap: str, side: str) -> Dict[str, str]:
 def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]], str]:
     core: Dict[str, str] = {}
     first = None
+    carrier = RUN.carrier_of(d, look) if is_run(d) else None
     for r in d["roles"]:
         lab = _who(look, side, r["who"])
         title = WHO[r["who"]].lower()
         if lab is None:
             return None, f"no {title} on the {side} side"
+        if lab == carrier:
+            return None, f"{title} is the ball carrier"
         if lab in core:
             return None, f"{title} and another role are the same player ({lab})"
-        if lab in look.report.covered and r["route"] != "block":
+        if lab in look.report.covered and r.get("route", "block") != "block":
             return None, f"{lab} is covered and cannot run a route"
         if r["need"] == "wide" and look.width(lab) < CE.WIDE_SPLIT:
             return None, f"{lab} must be split wide"
@@ -123,7 +140,7 @@ def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]]
         if r["need"] == "near" and first and abs(look.spots[lab].dy - look.spots[first].dy) > CE.RUB_MAX_GAP:
             return None, f"{lab} is too far from {first}"
         first = first or lab
-        core[lab] = r["route"]
+        core[lab] = r["job"] if is_run(d) else r["route"]
     return core, ""
 
 
@@ -133,11 +150,15 @@ def eligibility(d: dict, spots, personnel: str, snap: str) -> CE.Eligibility:
     if not report.legal:
         return CE.Eligibility(reason="; ".join(report.errors))
     look = CE.Look({s.label: s for s in spots}, report, snap)
-    if d["play_action"] and not look.runners():
+    if is_run(d):
+        why = RUN.needs_of_snap(d, snap) or ("" if RUN.carrier_of(d, look) else "needs a running back in the backfield")
+        if why:
+            return CE.Eligibility(reason=why)
+    if d.get("play_action") and not look.runners():
         return CE.Eligibility(reason="play action needs a running back to fake to")
     out, reason = [], ""
     for side in CE.SIDES:
-        if d["rollout"] and side != ("left" if G.BOOT_SIDE > 0 else "right"):      # le moteur fait toujours sortir le QB du même côté
+        if d.get("rollout") and side != ("left" if G.BOOT_SIDE > 0 else "right"):      # le moteur fait toujours sortir le QB du même côté
             continue
         core, why = _assign(d, look, side)
         if core is None:

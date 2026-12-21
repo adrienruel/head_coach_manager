@@ -449,6 +449,9 @@ class Game:
         if call.motion:
             ev.offense_call["motion"] = call.motion
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
+        jobs = self._jobs(off, call, formation, own_concept)
+        if jobs:
+            ev.offense_call["jobs"] = jobs
         ev.offense_call["mastery"] = self._play_adjust(off, dfn, own_concept.id if own_concept else call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
         rpo = None
         if call.kind == "run" and RUN_PLAYS[call.play].rpo:                      # RPO : le QB lit le linebacker et lance ou donne
@@ -459,7 +462,7 @@ class Game:
             pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation)
             self._pass(ev, off, dfn, PASS_CONCEPTS[pcall.play], cov, blitz, pcall, dcall, off_t, def_t, bonus)
         elif call.kind == "run":
-            self._run(ev, off, dfn, RUN_PLAYS[call.play], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
+            self._run(ev, off, dfn, own_concept or RUN_PLAYS[call.play], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
         else:
             self._pass(ev, off, dfn, own_concept or PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         if rpo:
@@ -468,7 +471,7 @@ class Game:
         self._emit(ev, before)
         self._update_momentum(ev, off_t.name, def_t.name)
         for p in off.everyone() + dfn.everyone():
-            p.play_adj = 0.0
+            p.play_adj, p.job = 0.0, ""
         self._after_snap({off_t.name: off.everyone(), def_t.name: dfn.everyone()})
         self._consider_timeouts(ev, off_t.name, def_t.name)
         td_team, self._pending_td = self._pending_td, None
@@ -526,6 +529,25 @@ class Game:
             self.momentum[name] = max(-1.0, min(1.0, m))
             self.speeches[name] = choice
         self._apply_momentum()
+
+    def _jobs(self, off, call, formation, own_concept):
+        """Technique exacte de chaque receveur sur ce snap (son tracé) : {player_id: clé}, posée aussi sur le joueur jusqu'à la fin de l'action."""
+        from FootballEngine import assignments as AS, geometry as G
+        if call.kind == "pass":
+            routes = self._layout.get("routes") or G.CONCEPT_ROUTES.get(call.play, G.CONCEPT_ROUTES["short"])
+            default = "hitch"                                    # comme plays2d pour un receveur sans tracé écrit
+        else:
+            default = ""
+            routes = {lab: "go" for lab, job in (own_concept.jobs.items() if own_concept else ()) if job == "runoff"}
+        if not routes:
+            return {}
+        out = {}
+        for slot in G.offense_alignment(off, formation, 30.0, G.MID, self._layout.get("spots")):
+            route = routes.get(slot.label, default)
+            if slot.group in ("WR", "TE", "RB") and route:
+                slot.player.job = f"{AS.PREFIX}block:pass" if route == "block" else f"{AS.PREFIX}route:{AS.nearest_route(route)}"
+                out[str(slot.player.id)] = slot.player.job
+        return out
 
     def _play_adjust(self, off, dfn, play: str, s, def_keys=None, ev=None) -> float:
         """
@@ -879,7 +901,7 @@ class Game:
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
         pd_ += sit_d
-        if self.engine == "2d" and P2D.supports("run", play.id):
+        if self.engine == "2d" and (play.aim is not None or P2D.supports("run", play.id)):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(),
