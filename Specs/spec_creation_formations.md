@@ -21,10 +21,10 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 
 ## Étape 4 : banc de test (fait : FootballEngine/play_lab.py)
 - Les routes modifiées pèsent réellement : le moteur 2D les joue, sans bonus ajouté.
-- Alerte (sans blocage) si, face à la meilleure réponse défensive, le jeu modifié dépasse nettement l'origine ou le plafond des jeux existants.
-- Référence des jeux existants : Specs/play_lab_reference.txt.
+- Jeu bien travaillé par l'attaque. Mauvais : pas de succès contre une défense non préparée. Trop fort : encore fort contre une défense très préparée.
+- Alerte sans blocage. Notes des jeux existants : Specs/play_lab_reference.txt.
+- Corrigés (recalage 2D seulement) : rub_pick, angle, inside_veer_right.
 
 ## À trancher
-- Le moteur abstrait (matchs simulés) ignore les routes : y reporter l'écart mesuré en 2D.
-- Jeux existants déjà très au-dessus des autres (deep, angle, curl, toss_right, stretch_right) : à rééquilibrer ?
-- Formations existantes avec un tight end couvert (ex. trey en 11, ace en 12) : le moteur peut-il lui envoyer le ballon ? À vérifier.
+- Le moteur abstrait (matchs simulés) ignore les routes et n'est pas couvert par ce banc.
+- Jeux notés « mauvais » (bubble_screen, qb_sneak) : le sneak est un jeu de courte distance, ce barème ne lui convient pas.

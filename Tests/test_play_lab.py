@@ -27,6 +27,11 @@ class Lab(unittest.TestCase):
             self.assertNotEqual(L.sample("slant", ("cover_3", "none"), 40), base)
         self.assertEqual(G.CONCEPT_ROUTES["slant"], before)
 
+    def test_verdict(self):
+        self.assertEqual(L.verdict("pass", 8.0, 3.5), "too_strong")
+        self.assertEqual(L.verdict("run", 2.0, 0.5), "bad")
+        self.assertEqual(L.verdict("run", 6.0, 0.5), "ok")
+
     def test_variant_refuses_unknown_route(self):
         with self.assertRaises(ValueError):
             with L.variant("slant", {"Z": "teleport"}):

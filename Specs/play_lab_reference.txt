@@ -1,142 +1,142 @@
-# python -m FootballEngine.play_lab 60  (yards par action, interception / fumble = -45)
-pass deep                   answered   9.80   average   5.71   best answer cover_4 + none
-pass angle                  answered   9.43   average   7.78   best answer two_man + all_out
-pass curl                   answered   9.17   average   9.25   best answer two_man + all_out
-pass yankee                 answered   8.33   average   7.72   best answer cover_3 + lb
-run  toss_right             answered   8.03   average   6.62   best answer man + all_out
-run  stretch_right          answered   7.97   average   5.94   best answer cover_3 + all_out
-pass hi_lo                  answered   7.60   average   8.12   best answer man + all_out
-pass y_option               answered   7.17   average   9.00   best answer cover_6 + all_out
-run  read_option_right      answered   7.13   average   8.06   best answer man + none
-run  speed_option_right     answered   7.10   average   5.30   best answer cover_6 + all_out
-run  crack_toss_left        answered   6.43   average   6.65   best answer cover_6 + all_out
-pass glance                 answered   6.40   average   4.08   best answer cover_6 + none
-pass snag                   answered   6.40   average   5.12   best answer cover_2 + lb
-pass waggle                 answered   6.40   average   6.84   best answer cover_6 + lb
-run  read_option_left       answered   6.33   average   7.59   best answer two_man + all_out
-run  toss_left              answered   6.33   average   5.62   best answer two_man + all_out
-run  iso_right              answered   6.27   average   4.43   best answer man + all_out
-pass intermediate           answered   6.27   average   9.79   best answer cover_1 + all_out
-run  qb_power_left          answered   6.03   average   6.09   best answer cover_2 + none
-pass mills                  answered   5.83   average   3.99   best answer cover_3 + none
-pass dig                    answered   5.77   average   8.11   best answer man + all_out
-run  wham_right             answered   5.57   average   6.55   best answer two_man + none
-run  inside_veer_left       answered   5.53   average   5.36   best answer man + lb
-run  inside_veer_right      answered   5.40   average   6.83   best answer cover_2 + none
-run  duo_left               answered   5.37   average   5.51   best answer man + none
-run  pin_pull_left          answered   5.37   average   3.96   best answer cover_3 + none
-run  qb_draw                answered   5.10   average   7.49   best answer cover_3 + all_out
-pass middle_screen          answered   4.90   average   8.33   best answer cover_4 + lb
-run  trap_left              answered   4.80   average   5.15   best answer cover_1 + none
-run  qb_power_right         answered   4.77   average   5.81   best answer two_man + none
-pass spacing                answered   4.70   average   5.58   best answer cover_2 + lb
-pass stick                  answered   4.67   average   5.13   best answer two_man + none
-run  triple_option_right    answered   4.57   average   6.37   best answer cover_6 + lb
-pass pa_drive               answered   4.53   average   4.38   best answer cover_3 + none
-run  dive                   answered   4.43   average   3.05   best answer cover_1 + none
-pass swing                  answered   4.43   average   5.08   best answer man + none
-run  buck_right             answered   4.37   average   5.60   best answer cover_1 + lb
-run  draw                   answered   4.33   average   2.57   best answer man + all_out
-run  stretch_left           answered   4.30   average   4.90   best answer cover_1 + lb
-run  outside_right          answered   4.27   average   3.42   best answer two_man + all_out
-pass verticals              answered   4.23   average   7.48   best answer cover_4 + lb
-pass rb_delay               answered   4.20   average   4.72   best answer two_man + lb
-pass short                  answered   4.17   average   5.10   best answer cover_2 + lb
-run  pin_pull_right         answered   4.13   average   4.91   best answer man + all_out
-run  outside_left           answered   4.10   average   3.63   best answer man + all_out
-pass out                    answered   4.10   average   6.60   best answer cover_2 + all_out
-run  load_option_right      answered   4.07   average   5.17   best answer cover_2 + lb
-pass mesh_wheel             answered   4.07   average   5.53   best answer cover_1 + none
-pass deep_cross             answered   4.00   average  12.38   best answer cover_4 + all_out
-pass hitch                  answered   3.97   average   4.50   best answer cover_1 + all_out
-run  counter_left           answered   3.93   average   6.19   best answer cover_3 + all_out
-run  counter_right          answered   3.90   average   5.81   best answer cover_3 + all_out
-run  counter_read_left      answered   3.87   average   5.30   best answer cover_2 + none
-run  inside_right           answered   3.83   average   4.08   best answer man + all_out
-pass te_whip                answered   3.83   average   3.46   best answer cover_3 + all_out
-run  power_read_left        answered   3.80   average   2.96   best answer cover_3 + none
-pass sail                   answered   3.80   average   5.60   best answer cover_6 + none
-pass pa_sprint              answered   3.73   average   3.16   best answer two_man + lb
-run  speed_option_left      answered   3.70   average   5.69   best answer man + none
-pass rub_pick               answered   3.70   average   5.17   best answer cover_2 + none
-pass sprint_out             answered   3.63   average   3.98   best answer cover_6 + none
-run  buck_left              answered   3.60   average   4.95   best answer man + none
-run  rpo_stick_left         answered   3.60   average   3.03   best answer man + all_out
-run  rpo_stick_right        answered   3.57   average   4.77   best answer man + none
-pass pa_wheel               answered   3.57   average   5.31   best answer cover_3 + none
-pass drive                  answered   3.50   average   7.75   best answer cover_3 + all_out
-pass pa_te_corner           answered   3.50   average  13.06   best answer cover_6 + all_out
-run  lead_stretch_left      answered   3.43   average   4.44   best answer cover_2 + lb
-run  power_1b_right         answered   3.43   average   4.37   best answer cover_1 + all_out
-run  power_read_right       answered   3.43   average   3.34   best answer cover_3 + all_out
-run  trap_right             answered   3.43   average   5.37   best answer man + none
-pass mesh_dig               answered   3.37   average   5.49   best answer two_man + all_out
-run  gt_counter_left        answered   3.30   average   3.56   best answer cover_1 + all_out
-pass texas                  answered   3.30   average   4.38   best answer cover_4 + lb
-run  load_option_left       answered   3.27   average   3.74   best answer cover_4 + none
-run  power_right            answered   3.20   average   4.30   best answer cover_1 + all_out
-run  rpo_slant_right        answered   3.17   average   6.00   best answer cover_1 + all_out
-run  triple_option_left     answered   3.10   average   5.23   best answer man + none
-run  wham_left              answered   3.10   average   4.68   best answer man + lb
-pass all_curls              answered   3.10   average   5.01   best answer cover_1 + all_out
-run  inside_center          answered   3.07   average   3.14   best answer cover_3 + lb
-run  midline_right          answered   3.03   average   4.53   best answer man + none
-pass dagger                 answered   3.00   average   4.87   best answer cover_4 + all_out
-run  iso_left               answered   2.97   average   3.55   best answer cover_3 + all_out
-pass shallow                answered   2.97   average   3.91   best answer cover_2 + none
-run  duo_right              answered   2.93   average   5.23   best answer man + lb
-run  zone_slice_right       answered   2.90   average   4.16   best answer man + none
-pass screen                 answered   2.80   average   5.65   best answer two_man + none
-run  counter_lead_left      answered   2.77   average   2.84   best answer cover_3 + all_out
-pass twin_post              answered   2.70   average   2.35   best answer cover_3 + none
-pass choice                 answered   2.63   average   3.87   best answer two_man + none
-pass sluggo                 answered   2.60   average   8.50   best answer two_man + all_out
-run  qb_sneak               answered   2.57   average   2.49   best answer cover_2 + none
-pass corner                 answered   2.57   average  12.07   best answer cover_4 + all_out
-pass tunnel_screen          answered   2.47   average   4.15   best answer two_man + none
-run  rpo_bubble_right       answered   2.43   average   5.10   best answer cover_3 + all_out
-pass slip_screen            answered   2.43   average   6.87   best answer cover_3 + all_out
-run  crack_toss_right       answered   2.40   average   5.52   best answer man + lb
-run  power_1b_left          answered   2.27   average   2.97   best answer cover_4 + lb
-run  midline_left           answered   2.23   average   4.10   best answer cover_2 + lb
-run  rpo_bubble_left        answered   2.20   average   2.76   best answer cover_2 + lb
-run  zone_slice_left        answered   2.07   average   2.55   best answer man + all_out
-pass pa_texas               answered   2.03   average   4.17   best answer cover_2 + all_out
-run  rpo_glance_right       answered   1.97   average   5.90   best answer cover_1 + all_out
-run  rpo_pop_right          answered   1.97   average   5.90   best answer cover_1 + all_out
-pass slant                  answered   1.93   average   5.82   best answer cover_3 + all_out
-run  counter_lead_right     answered   1.87   average   4.69   best answer cover_2 + all_out
-pass fade_stop              answered   1.77   average   5.09   best answer cover_3 + all_out
-pass pa_power_cross         answered   1.70   average   7.28   best answer cover_1 + all_out
-pass pop_pass               answered   1.60   average   4.20   best answer cover_4 + all_out
-pass flood                  answered   1.40   average   4.62   best answer cover_3 + all_out
-pass pa_boot                answered   1.37   average   5.01   best answer cover_3 + all_out
-run  power_left             answered   1.23   average   3.44   best answer man + all_out
-pass dino                   answered   1.23   average   7.80   best answer cover_3 + all_out
-pass deep_out               answered   1.07   average   2.21   best answer cover_3 + lb
-pass smash                  answered   0.97   average   4.26   best answer two_man + all_out
-run  rpo_glance_left        answered   0.90   average   2.02   best answer cover_2 + all_out
-run  rpo_pop_left           answered   0.90   average   2.02   best answer cover_2 + all_out
-run  rpo_slant_left         answered   0.90   average   2.02   best answer cover_2 + all_out
-pass comeback               answered   0.60   average   4.21   best answer man + all_out
-pass wheel                  answered   0.57   average   3.75   best answer cover_3 + none
-pass double_move            answered   0.50   average   9.75   best answer cover_4 + all_out
-pass double_smash           answered   0.40   average   4.38   best answer cover_2 + all_out
-pass post                   answered   0.33   average   4.60   best answer cover_6 + all_out
-run  lead_stretch_right     answered   0.23   average   4.02   best answer man + all_out
-pass fade                   answered   0.10   average   8.07   best answer cover_4 + all_out
-pass pa_cross               answered   0.07   average   4.75   best answer cover_3 + lb
-run  counter_read_right     answered   0.03   average   1.70   best answer man + all_out
-pass stick_nod              answered   0.03   average   3.54   best answer two_man + all_out
-run  gt_counter_right       answered   0.00   average   3.02   best answer cover_1 + all_out
-pass pa_shot                answered  -0.03   average   5.77   best answer cover_3 + all_out
-pass levels                 answered  -0.10   average   3.19   best answer cover_3 + all_out
-pass pa_dig                 answered  -0.40   average   2.78   best answer cover_6 + lb
-pass pa_leak                answered  -0.63   average   1.93   best answer cover_1 + all_out
-pass mesh                   answered  -0.70   average   3.79   best answer cover_2 + all_out
-run  inside_left            answered  -1.10   average   2.10   best answer man + all_out
-pass bang8                  answered  -1.27   average  10.14   best answer cover_4 + lb
-pass pa_post                answered  -1.60   average   4.76   best answer cover_3 + all_out
-pass bubble_screen          answered  -1.80   average   3.73   best answer cover_2 + all_out
-pass switch                 answered  -3.20   average   6.37   best answer two_man + all_out
-pass y_cross                answered  -5.23   average   2.87   best answer cover_4 + all_out
+# python -m FootballEngine.play_lab 360  (yards par action, interception / fumble = -45)
+pass sprint_out             unprepared   7.79   prepared   2.38   ok
+pass pa_sprint              unprepared   5.19   prepared   2.21   ok
+pass texas                  unprepared   6.25   prepared   2.16   ok
+pass screen                 unprepared   6.01   prepared   2.10   ok
+pass waggle                 unprepared   7.59   prepared   2.08   ok
+pass angle                  unprepared   7.61   prepared   2.01   ok
+pass pa_boot                unprepared   6.19   prepared   1.73   ok
+pass rub_pick               unprepared   5.63   prepared   1.56   ok
+pass slip_screen            unprepared   7.04   prepared   1.55   ok
+pass flood                  unprepared   6.85   prepared   1.30   ok
+pass sail                   unprepared   9.14   prepared   1.29   ok
+pass pa_te_corner           unprepared  16.44   prepared   1.27   ok
+pass tunnel_screen          unprepared   5.57   prepared   1.11   ok
+pass y_option               unprepared  13.71   prepared   1.09   ok
+pass hi_lo                  unprepared   7.13   prepared   1.00   ok
+pass all_curls              unprepared   7.12   prepared   0.68   ok
+pass glance                 unprepared   8.10   prepared   0.65   ok
+pass middle_screen          unprepared   7.89   prepared   0.63   ok
+pass curl                   unprepared  13.63   prepared   0.61   ok
+pass pa_drive               unprepared   6.24   prepared   0.57   ok
+pass corner                 unprepared  15.95   prepared   0.56   ok
+pass smash                  unprepared   8.27   prepared   0.55   ok
+pass spacing                unprepared   6.20   prepared   0.45   ok
+pass pa_wheel               unprepared   6.46   prepared   0.32   ok
+pass bubble_screen          unprepared   3.44   prepared   0.31   bad
+pass bang8                  unprepared  12.49   prepared   0.28   ok
+pass intermediate           unprepared  12.00   prepared   0.24   ok
+pass pa_cross               unprepared   6.53   prepared   0.20   ok
+pass out                    unprepared   8.42   prepared   0.19   ok
+pass yankee                 unprepared  12.48   prepared   0.19   ok
+pass stick                  unprepared   5.77   prepared   0.18   ok
+pass choice                 unprepared   6.36   prepared   0.12   ok
+pass pa_post                unprepared   8.54   prepared   0.10   ok
+pass mills                  unprepared   8.64   prepared   0.06   ok
+pass pa_dig                 unprepared   7.70   prepared   0.06   ok
+pass double_smash           unprepared   7.47   prepared  -0.08   ok
+pass slant                  unprepared   8.02   prepared  -0.13   ok
+pass double_move            unprepared  13.64   prepared  -0.23   ok
+pass deep_cross             unprepared  13.86   prepared  -0.25   ok
+pass sluggo                 unprepared  14.73   prepared  -0.26   ok
+pass pa_shot                unprepared   8.74   prepared  -0.31   ok
+pass dig                    unprepared  12.62   prepared  -0.32   ok
+pass snag                   unprepared   6.74   prepared  -0.34   ok
+pass short                  unprepared   7.51   prepared  -0.34   ok
+pass comeback               unprepared   7.91   prepared  -0.35   ok
+pass pa_leak                unprepared   6.09   prepared  -0.40   ok
+pass rb_delay               unprepared   6.60   prepared  -0.40   ok
+pass wheel                  unprepared   5.61   prepared  -0.45   ok
+pass mesh_wheel             unprepared   6.62   prepared  -0.53   ok
+pass mesh_dig               unprepared  10.31   prepared  -0.61   ok
+pass stick_nod              unprepared  11.79   prepared  -0.68   ok
+pass drive                  unprepared  12.55   prepared  -0.82   ok
+pass hitch                  unprepared   6.42   prepared  -0.86   ok
+pass dino                   unprepared  15.67   prepared  -0.93   ok
+pass swing                  unprepared   6.32   prepared  -0.98   ok
+pass switch                 unprepared  11.09   prepared  -1.07   ok
+pass post                   unprepared   9.33   prepared  -1.08   ok
+pass te_whip                unprepared   7.31   prepared  -1.11   ok
+pass pop_pass               unprepared   6.66   prepared  -1.15   ok
+pass pa_texas               unprepared   5.10   prepared  -1.18   ok
+pass shallow                unprepared   4.69   prepared  -1.27   ok
+pass fade_stop              unprepared  10.93   prepared  -1.46   ok
+pass pa_power_cross         unprepared   9.78   prepared  -1.49   ok
+pass mesh                   unprepared   4.23   prepared  -1.74   ok
+pass fade                   unprepared  14.38   prepared  -1.92   ok
+pass deep                   unprepared   9.93   prepared  -2.21   ok
+pass verticals              unprepared  11.77   prepared  -2.32   ok
+pass levels                 unprepared   7.39   prepared  -2.34   ok
+pass deep_out               unprepared   4.76   prepared  -2.58   ok
+pass twin_post              unprepared   5.64   prepared  -2.63   ok
+pass y_cross                unprepared   8.51   prepared  -2.88   ok
+pass dagger                 unprepared   7.76   prepared  -3.08   ok
+run  buck_right             unprepared   7.53   prepared   2.06   ok
+run  qb_power_right         unprepared   7.71   prepared   1.98   ok
+run  qb_sneak               unprepared   2.49   prepared   1.95   bad
+run  toss_right             unprepared   7.01   prepared   1.66   ok
+run  read_option_right      unprepared   6.99   prepared   1.62   ok
+run  inside_veer_right      unprepared   5.71   prepared   1.61   ok
+run  stretch_left           unprepared   6.01   prepared   1.49   ok
+run  midline_right          unprepared   6.64   prepared   1.45   ok
+run  lead_stretch_left      unprepared   5.96   prepared   1.44   ok
+run  qb_power_left          unprepared   6.84   prepared   1.35   ok
+run  qb_draw                unprepared   7.55   prepared   1.34   ok
+run  rpo_bubble_right       unprepared   4.93   prepared   1.33   ok
+run  stretch_right          unprepared   6.81   prepared   1.26   ok
+run  crack_toss_left        unprepared   6.64   prepared   1.24   ok
+run  crack_toss_right       unprepared   6.29   prepared   1.17   ok
+run  toss_left              unprepared   7.11   prepared   1.15   ok
+run  midline_left           unprepared   5.80   prepared   1.12   ok
+run  counter_right          unprepared   5.66   prepared   1.10   ok
+run  counter_left           unprepared   5.64   prepared   1.10   ok
+run  wham_right             unprepared   6.22   prepared   1.09   ok
+run  rpo_slant_right        unprepared   6.64   prepared   1.09   ok
+run  speed_option_right     unprepared   8.03   prepared   1.04   ok
+run  outside_right          unprepared   4.22   prepared   1.04   ok
+run  trap_left              unprepared   5.44   prepared   1.01   ok
+run  trap_right             unprepared   5.08   prepared   1.00   ok
+run  counter_read_left      unprepared   6.05   prepared   0.96   ok
+run  rpo_glance_right       unprepared   6.45   prepared   0.93   ok
+run  rpo_pop_right          unprepared   6.45   prepared   0.93   ok
+run  triple_option_right    unprepared   7.50   prepared   0.90   ok
+run  pin_pull_left          unprepared   4.98   prepared   0.78   ok
+run  power_read_right       unprepared   6.04   prepared   0.73   ok
+run  triple_option_left     unprepared   6.13   prepared   0.72   ok
+run  read_option_left       unprepared   8.01   prepared   0.63   ok
+run  rpo_stick_right        unprepared   5.60   prepared   0.58   ok
+run  buck_left              unprepared   6.33   prepared   0.56   ok
+run  inside_veer_left       unprepared   6.65   prepared   0.54   ok
+run  duo_left               unprepared   6.94   prepared   0.53   ok
+run  lead_stretch_right     unprepared   5.71   prepared   0.52   ok
+run  load_option_right      unprepared   6.27   prepared   0.47   ok
+run  wham_left              unprepared   4.77   prepared   0.42   ok
+run  duo_right              unprepared   6.32   prepared   0.34   ok
+run  load_option_left       unprepared   6.25   prepared   0.34   ok
+run  power_1b_left          unprepared   5.10   prepared   0.32   ok
+run  power_right            unprepared   5.00   prepared   0.27   ok
+run  speed_option_left      unprepared   6.16   prepared   0.26   ok
+run  dive                   unprepared   4.81   prepared   0.26   ok
+run  rpo_bubble_left        unprepared   4.13   prepared   0.07   ok
+run  power_1b_right         unprepared   5.14   prepared   0.05   ok
+run  zone_slice_right       unprepared   4.22   prepared   0.04   ok
+run  inside_left            unprepared   3.38   prepared  -0.01   ok
+run  iso_right              unprepared   6.14   prepared  -0.08   ok
+run  pin_pull_right         unprepared   4.71   prepared  -0.09   ok
+run  power_left             unprepared   5.60   prepared  -0.09   ok
+run  inside_center          unprepared   4.94   prepared  -0.13   ok
+run  gt_counter_left        unprepared   4.88   prepared  -0.19   ok
+run  outside_left           unprepared   4.41   prepared  -0.22   ok
+run  iso_left               unprepared   6.51   prepared  -0.25   ok
+run  counter_lead_left      unprepared   3.83   prepared  -0.32   ok
+run  power_read_left        unprepared   5.28   prepared  -0.32   ok
+run  rpo_glance_left        unprepared   3.76   prepared  -0.39   ok
+run  rpo_pop_left           unprepared   3.76   prepared  -0.39   ok
+run  rpo_slant_left         unprepared   3.76   prepared  -0.39   ok
+run  rpo_stick_left         unprepared   4.28   prepared  -0.46   ok
+run  zone_slice_left        unprepared   4.72   prepared  -0.53   ok
+run  inside_right           unprepared   4.26   prepared  -0.70   ok
+run  counter_lead_right     unprepared   5.88   prepared  -0.71   ok
+run  gt_counter_right       unprepared   3.76   prepared  -1.37   ok
+run  counter_read_right     unprepared   3.31   prepared  -1.47   ok
+run  draw                   unprepared   6.34   prepared  -2.88   ok

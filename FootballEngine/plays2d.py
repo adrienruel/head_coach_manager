@@ -141,7 +141,7 @@ class T2:
                                      "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
                                      # deuxième série (décembre 2026) : moyenne des deux dernières itérations d'un recalage de 4 x 500 matchs
                                      "spacing": -5.3, "shallow": -29.2, "bubble_screen": -17.1, "swing": 0.3, "choice": -9.9, "levels": -1.9,
-                                     "dagger": -20.0, "angle": 22.7, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
+                                     "dagger": -20.0, "angle": 17.3, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
                                      "pa_dig": 2.1,
                                      # spread / Air Raid (décembre 2026) : recalés (compare2d / calib_new3, 2 itérations)
                                      "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
@@ -153,7 +153,7 @@ class T2:
                                      # Power Run (décembre 2026)
                                      "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7,
                                      # Erhardt-Perkins (décembre 2026)
-                                     "rub_pick": -5.9, "rb_delay": -9.1, "te_whip": -8.7,
+                                     "rub_pick": -7.5, "rb_delay": -9.1, "te_whip": -8.7,
                                      # Option / RPO, Air Coryell (décembre 2026)
                                      "glance": -8.6, "pop_pass": -23.5, "dino": 3.9, "twin_post": -6.0, "sluggo": -6.8}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
@@ -173,7 +173,7 @@ class T2:
                                  "wham_left": -0.4, "wham_right": 0.4, "gt_counter_left": -2.7, "gt_counter_right": 2.7, "power_1b_left": -3.5, "power_1b_right": -0.4,
                                  "counter_lead_left": -3.5, "counter_lead_right": 2.7,
                                  # Option / RPO (décembre 2026)
-                                 "inside_veer_left": -7.4, "inside_veer_right": -7.4, "midline_left": -2.7, "midline_right": -3.5, "load_option_left": -1.2, "load_option_right": 2.0, "rpo_glance_left": 4.3, "rpo_glance_right": 1.2, "rpo_pop_left": 4.3, "rpo_pop_right": 1.2}
+                                 "inside_veer_left": -7.4, "inside_veer_right": -12.8, "midline_left": -2.7, "midline_right": -3.5, "load_option_left": -1.2, "load_option_right": 2.0, "rpo_glance_left": 4.3, "rpo_glance_right": 1.2, "rpo_pop_left": 4.3, "rpo_pop_right": 1.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception

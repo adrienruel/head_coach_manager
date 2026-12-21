@@ -1,28 +1,32 @@
 """
-Banc de test d'un jeu : « même si la défense s'ajuste, est-il encore trop fort ? »
+Banc de test d'un jeu, joué bien travaillé par l'attaque (moteur 2D). Deux questions :
 
-Le jeu est joué en 2D contre chaque couple couverture x blitz, avec les mêmes tirages d'un appel à l'autre et d'un jeu à l'autre.
-La « meilleure réponse » est l'appel qui limite le plus le jeu : choisi sur une moitié des tirages, mesuré sur l'autre (choisir et mesurer sur les
-mêmes tirages ferait paraître la défense trop forte). Valeur = yards par action, une interception ou un fumble perdu comptant -45.
+    mauvais   : contre une défense qui ne l'a pas préparé (appel au hasard, aucun tag, maîtrise faible), il ne rapporte rien ;
+    trop fort : contre une défense qui l'attend (meilleure couverture et blitz, tags justes, maîtrise complète), il rapporte encore.
 
-    python -m FootballEngine.play_lab [tirages par appel]        # classe tous les jeux joués en 2D
+Valeur = yards par action, une interception ou un fumble perdu comptant -45. Les effectifs sont tirés au hasard dans la ligue : on juge le
+jeu, pas les joueurs de celui qui l'a dessiné. On prévient, rien n'est bloqué.
 
-Les effectifs sont tirés au hasard dans la ligue : on juge le jeu, pas les joueurs de celui qui l'a dessiné.
+    python -m FootballEngine.play_lab [tirages]        # note tous les jeux joués en 2D (environ 12 minutes sur 2 coeurs à 360)
 """
 import contextlib
-import math
 import random
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from typing import Dict, List, Optional
 
-from FootballEngine import geometry as G, plays2d, resolve as R, roster, schemes as SCH
+from FootballEngine import assignments as AS, geometry as G, knowledge as KN, plays2d, resolve as R, roster, schemes as SCH
 from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed)
 
 CALLS = [(c, b) for c in COVERAGES for b in ("none", "lb", "db", "all_out")]
 TURNOVER = 45.0
-MARGIN = 1.0                          # yards par action au-dessus du jeu d'origine avant d'alerter
-CEILING = {"pass": 6.4, "run": 6.3}   # 9e décile des jeux existants face à leur meilleure réponse (60 tirages par appel, décembre 2026)
+WORKED, UNWORKED = 100.0, 30.0        # maîtrise d'un jeu bien travaillé / jamais travaillé
+COV_MIX = {"cover_3": 0.3, "cover_1": 0.2, "cover_2": 0.15, "cover_4": 0.15, "man": 0.07, "cover_6": 0.08, "two_man": 0.05}
+BLITZ_MIX = {"none": 0.75, "lb": 0.14, "db": 0.08, "all_out": 0.03}
+# seuils (décembre 2026, 360 tirages) : mauvais = moins de la moitié du jeu médian contre une défense non préparée ;
+# trop fort = nettement au-dessus du 9e décile des jeux contre une défense qui les attend (passes 1,6 ; courses 1,5)
+BAD = {"pass": 3.9, "run": 2.9}
+TOO_STRONG = {"pass": 3.0, "run": 2.5}
 
 
 @contextlib.contextmanager
@@ -52,8 +56,21 @@ def _look(play: str):
     raise ValueError(f"no formation for {play}")
 
 
-def sample(play: str, call, n: int, seed: int = 0) -> List[float]:
-    """Valeur de `n` actions du jeu contre un appel défensif (couverture, blitz)."""
+def _drill(off, dfn, play: str, defense_mastery: float):
+    """Attaque qui maîtrise le jeu ; défense à la maîtrise donnée (mêmes points d'exécution qu'en match, Game._play_adjust)."""
+    for p in off.everyone():
+        keys = [play] + AS.skills_for(p.position, play)
+        p.mastery = {**p.mastery, **{k: WORKED for k in keys}}             # copie : le dictionnaire est partagé avec le cache de la ligue
+        p.play_adj = KN.exec_points(WORKED)
+    for p in dfn.everyone():
+        p.play_adj = KN.exec_points(defense_mastery)
+
+
+def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Optional[float] = None) -> List[float]:
+    """
+    Valeur de `n` actions du jeu contre un appel défensif (couverture, blitz) et ses tags (course / passe, précision).
+    `drill` : attaque qui maîtrise le jeu et maîtrise de la défense ; None : maîtrises telles que dans la ligue.
+    """
     cov, blitz = COVERAGES[call[0]], BLITZES[call[1]]
     form, code = _look(play)
     kind = "run" if play in RUN_PLAYS else "pass"
@@ -69,12 +86,14 @@ def sample(play: str, call, n: int, seed: int = 0) -> List[float]:
         press = cov.family == "man" and pick.random() < 0.4
         los = pick.randint(15, 75)
         rng = random.Random(i * 7919 + 1)
+        if drill is not None:
+            _drill(off, dfn, play, drill)
         if kind == "run":
-            res = plays2d.run_2d(off, dfn, RUN_PLAYS[play], cov, (None, None), th.oc.play_calling, ta.dc.gameplanning, rng,
+            res = plays2d.run_2d(off, dfn, RUN_PLAYS[play], cov, tags, th.oc.play_calling, ta.dc.gameplanning, rng,
                                  formation=form, blitz=blitz, los=los, record=False, press=press)
             lost = res.fumble_lost
         else:
-            res = plays2d.pass_2d(off, dfn, PASS_CONCEPTS[play], cov, blitz, None, (None, None), th.oc.play_calling, ta.dc.gameplanning, rng,
+            res = plays2d.pass_2d(off, dfn, PASS_CONCEPTS[play], cov, blitz, None, tags, th.oc.play_calling, ta.dc.gameplanning, rng,
                                   100 - los, formation=form, press=press, record=False)
             lost = res.kind == "interception"
         out.append(-TURNOVER if lost else min(res.yards, 100 - los))
@@ -85,48 +104,71 @@ def _mean(v):
     return sum(v) / len(v)
 
 
-def evaluate(play: str, n: int = 100) -> Dict:
-    """{"average": moyenne sur tous les appels, "best_call": la meilleure réponse, "answered": valeur du jeu contre elle, "values": ...}."""
-    half = max(1, n // 2)
-    picking = {c: _mean(sample(play, c, half, seed=0)) for c in CALLS}
-    best = min(picking, key=picking.get)
-    held = {c: sample(play, c, half, seed=100_000) for c in CALLS}
-    return {"play": play, "best_call": best, "answered": _mean(held[best]), "values": held[best],
-            "average": _mean([_mean(v) for v in held.values()]), "by_call": {c: _mean(v) for c, v in held.items()}}
-
-
-def compare(play: str, routes: Dict[str, str], n: int = 200) -> Dict:
-    """
-    Jeu modifié contre jeu d'origine, face à la meilleure réponse. `alert` : il gagne nettement plus que l'origine (au-delà du bruit de mesure),
-    ou la modification le fait passer au-dessus du plafond des jeux existants. On prévient, rien n'est bloqué.
-    """
-    base = evaluate(play, n)
-    with variant(play, routes):
-        new = evaluate(play, n)
-    gain = new["answered"] - base["answered"]
-    diffs = [a - b for a, b in zip(new["values"], base["values"])]
-    var = sum((d - _mean(diffs)) ** 2 for d in diffs) / max(1, len(diffs) - 1)
-    noise = 2.0 * math.sqrt(var / len(diffs))
-    return {"base": base, "new": new, "gain": gain, "noise": noise, "alert": gain - noise > MARGIN or (gain > noise and new["answered"] > CEILING["run" if play in RUN_PLAYS else "pass"]),
-            "by_call": {c: new["by_call"][c] - base["by_call"][c] for c in CALLS}}
-
-
 def supported() -> List[str]:
     return sorted(p for p in plays2d.RUN_PLAYS_2D if p in RUN_PLAYS) + sorted(p for p in plays2d.PASS_CONCEPTS_2D if p in PASS_CONCEPTS)
 
 
-def _row(args):
-    r = evaluate(*args)
-    return {k: r[k] for k in ("play", "best_call", "answered", "average")}
+# ----------------------------------------------------------------------------- barème : mauvais / trop fort
+def _random_call(i: int):
+    pick = random.Random(i * 31 + 7)
+    cov = pick.choices(list(COV_MIX), list(COV_MIX.values()))[0]
+    return cov, pick.choices(list(BLITZ_MIX), list(BLITZ_MIX.values()))[0]
 
 
-def rank(n: int = 100, plays: Optional[List[str]] = None) -> List[Dict]:
+def unprepared(play: str, n: int = 200) -> float:
+    """Jeu bien travaillé contre une défense qui ne l'a pas préparé : appel au hasard, aucun tag, maîtrise faible."""
+    return _mean([sample(play, _random_call(i), 1, seed=i, drill=UNWORKED)[0] for i in range(n)])
+
+
+def prepared(play: str, n: int = 200, held: int = 100_000) -> Dict:
+    """Jeu bien travaillé contre une défense qui l'attend : meilleure couverture et blitz, tags justes s'ils l'aident, maîtrise complète."""
+    kind = "run" if play in RUN_PLAYS else "pass"
+    detail = RUN_PLAYS[play].gap if kind == "run" else PASS_CONCEPTS[play].depth
+    right = (kind, detail)
+    # recherche en deux temps : avec peu de tirages par appel, la vraie meilleure réponse passe souvent inaperçue (vu sur dagger : 7 yards d'écart)
+    rough = {c: _mean(sample(play, c, max(1, n // 6), tags=right, drill=WORKED)) for c in CALLS}
+    finalists = sorted(rough, key=rough.get)[:5]
+    close = {c: _mean(sample(play, c, n, seed=40_000, tags=right, drill=WORKED)) for c in finalists}
+    call = min(close, key=close.get)
+    options = ((None, None), (kind, None), right)          # contre un écran, annoncer « passe » se paie : la défense choisit
+    tags = min(options, key=lambda t: _mean(sample(play, call, n, seed=60_000, tags=t, drill=WORKED)))
+    return {"value": _mean(sample(play, call, n, seed=held, tags=tags, drill=WORKED)), "call": call, "tags": tags}
+
+
+def verdict(kind: str, unprepared_value: float, prepared_value: float) -> str:
+    """« too_strong », « bad » ou « ok »."""
+    if prepared_value > TOO_STRONG[kind]:
+        return "too_strong"
+    return "bad" if unprepared_value < BAD[kind] else "ok"
+
+
+def grade(play: str, n: int = 360) -> Dict:
+    kind = "run" if play in RUN_PLAYS else "pass"
+    weak, ready = unprepared(play, n), prepared(play, n)
+    return {"play": play, "kind": kind, "unprepared": weak, **ready, "verdict": verdict(kind, weak, ready["value"])}
+
+
+def _grade(args):
+    return grade(*args)
+
+
+def grade_all(n: int = 360, plays: Optional[List[str]] = None) -> List[Dict]:
     with ProcessPoolExecutor() as pool:
-        rows = list(pool.map(_row, [(p, n) for p in plays or supported()]))
-    return sorted(rows, key=lambda r: -r["answered"])
+        return list(pool.map(_grade, [(p, n) for p in plays or supported()]))
+
+
+def compare(play: str, routes: Dict[str, str], n: int = 360) -> Dict:
+    """Jeu modifié contre jeu d'origine sur les deux mesures ; `alert` si la version modifiée est trop forte."""
+    base = grade(play, n)
+    with variant(play, routes):
+        new = grade(play, n)
+    return {"base": base, "new": new, "alert": new["verdict"] == "too_strong"}
+
+
+def table(rows: List[Dict]) -> str:
+    return "\n".join(f"{r['kind']:4} {r['play']:22} unprepared {r['unprepared']:6.2f}   prepared {r['value']:6.2f}   {r['verdict']}"
+                     for r in sorted(rows, key=lambda r: (r["kind"], -r["value"])))
 
 
 if __name__ == "__main__":
-    for row in rank(int(sys.argv[1]) if len(sys.argv) > 1 else 100):
-        kind = "run " if row["play"] in RUN_PLAYS else "pass"
-        print(f"{kind} {row['play']:22} answered {row['answered']:6.2f}   average {row['average']:6.2f}   best answer {row['best_call'][0]} + {row['best_call'][1]}")
+    print(table(grade_all(int(sys.argv[1]) if len(sys.argv) > 1 else 360)))
