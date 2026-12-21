@@ -25,9 +25,9 @@ WORKED, UNWORKED = 100.0, 30.0        # maîtrise d'un jeu bien travaillé / jam
 COV_MIX = {"cover_3": 0.3, "cover_1": 0.2, "cover_2": 0.15, "cover_4": 0.15, "man": 0.07, "cover_6": 0.08, "two_man": 0.05}
 BLITZ_MIX = {"none": 0.75, "lb": 0.14, "db": 0.08, "all_out": 0.03}
 # seuils (décembre 2026, 360 tirages) : mauvais = moins de la moitié du jeu médian contre une défense non préparée ;
-# trop fort = nettement au-dessus du 9e décile des jeux contre une défense qui les attend (passes 1,6 ; courses 1,5)
+# trop fort = nettement au-dessus du 9e décile des jeux contre une défense qui les attend (passes 1,6 sans tags ; courses 1,5)
 BAD = {"pass": 3.9, "run": 2.9}
-TOO_STRONG = {"pass": 3.0, "run": 2.5}
+TOO_STRONG = {"pass": 4.1, "run": 2.5}          # passes : 3,0 sans tags + 1,1 de gain moyen du tag juste (tags comptés depuis décembre 2026 : 9e décile 3,4, max 5,0 sur 72 jeux)
 # tags offensifs (décembre 2026, 72 jeux de passe x 7 appels, 100 tirages) : le tag juste rapporte 1,1 yard en moyenne (0,9 à 1,3 selon la
 # couverture, médiane 1,0), le tag à côté coûte 0,5. Un jeu dont le tag juste rapporte en moyenne plus du double est hors norme.
 TAG_GAIN_MAX = 2.2

@@ -3,7 +3,11 @@ TODO
 
 EN COURS
 --------
-- Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé après la fusion de fix/review-bugs et avec : rôles OL corrigés, 40 yards selon le poids, saisons perdues (jeunes / QB), patience des coachs et GM IA,
+- Cycle de 25 saisons relancé le 21/12 avec les correctifs audibles / salaires initiaux / rôles IA / tags de situation (log Game/reports/cycle25c.log) ; à comparer à l'ancien rapport : payroll_ratio 2026 ~0,86 (pas 0,23), guards manquants, écart de yards des audibles >= -0,5, taux des situations, parité.
+  Pistes d'accélération mesurées : un match abstrait = 0,11 s (30 s par saison), donc le temps vient de l'intersaison (coachs 16 s, évaluation des effectifs 15 s dont 13,7 s de scheme_need.shifts = 32 load_team non cachés, progression 15 s, marché des coachs IA 14 s) et des relectures de fichiers ;
+  à faire après le cycle : cache de load_team, vectoriser recalculate_grade / ai_offers, profil complet d'une saison (le premier a manqué de mémoire), parallélisme à résultats identiques à seed égal.
+  Nettoyage : 89 anciens dossiers league_health_* dans %TEMP% (4,9 Go) à supprimer si tu es d'accord.
+- (Ancien) Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé après la fusion de fix/review-bugs et avec : rôles OL corrigés, 40 yards selon le poids, saisons perdues (jeunes / QB), patience des coachs et GM IA,
   garanties, Hall of Fame. ATTENTION : ce run est parti d'un preset de base qui contenait encore le Hall of Fame du run précédent (corrigé depuis : presets nettoyés, reset au lancement) ;
   ses métriques hof_* ne sont pas fiables, à relancer. Ne jamais l'arrêter sans l'accord de l'utilisateur. Archiver à la fin : python -c "from Game import league_health as L; import pandas as pd; L.archive_run(pd.read_csv('Game/reports/league_health.csv'), 'Game/reports')".
 - À relire au rapport : persistance des victoires (0,48 au dernier rapport pour max 0,42), mandat le plus long (20 pour max 15), capital de picks (Gini 0,02 pour min 0,05), réceptions du meilleur (158 pour max 150) ;
@@ -17,7 +21,11 @@ EN COURS
    plus de stats avancées par joueur / équipe / saison. Hall of Fame : reste cérémonie / bio des membres et fiche dédiée.
 2. Storylines IA (suite) : benchmark Ollama et essai avec le vrai LLM (rien n'a été testé avec Ollama) ; articles de free agency et de draft à enrichir sur le modèle du bilan hebdo (acteurs, angles, fil narratif) ;
    angle coach / propriétaire (patience, siège éjectable) ; vérifier en jeu les nouvelles séries (mi-saison, vestiaire, bilan, trophées, Hall of Fame).
-3. Audibles : le coach définit des cas où le QB ou l'ILB change le jeu (ex. bear front contre course -> passe courte) ; réussite selon l'awareness ; à concevoir.
+3. Outil de création (Play designer, fronts, couvertures, pressions, import IA, fusionné dans develop le 21/12) :
+   - tags offensifs (« cover 2 beater »...) comptés dans le banc de test : tag juste +1,1 yard, à côté -0,5, alerte au-delà de 2,2 ; seuil « trop fort » des passes recalé à 4,1 (à revérifier avec 360 tirages) ;
+   - à tester dans un navigateur : écran de résultat du test (ligne des tags), jeu personnalisé appelé en match avec un tag, import IA ;
+   - banc de test des courses : pas de tag offensif (une course n'en porte pas) ; seuils des courses inchangés (2,5).
+   Audibles : faits (situation, yards attendus, maîtrise) ; reste la calibration des audibles défensifs (les couvertures du moteur abstrait se différencient peu, coverage_value promet trop) et la validation 2D.
 4. Équilibrage restant :
    - wins_std qui monte de ~3,5 (saisons 1-2) à ~4,3 : facteur caché qui s'accumule (maîtrise du playbook, chimie, coachs) ; les 7 variantes de mesure sont à refaire (résultats perdus) ;
    - corrélation QB / victoires : la brute est ~0, la partielle ~0,17 (NFL : plus forte) : le QB compte moins que prévu par ses poids du moteur ; à creuser (QB titulaire réel, remplaçants, blessures) ;

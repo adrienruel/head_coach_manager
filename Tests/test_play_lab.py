@@ -21,7 +21,8 @@ class Lab(unittest.TestCase):
             self.assertEqual(L.sample(play, ("cover_3", "none"), 8), L.sample(play, ("cover_3", "none"), 8))
 
     def test_verdict(self):
-        self.assertEqual(L.verdict("pass", 8.0, 3.5), "too_strong")
+        self.assertEqual(L.verdict("pass", 8.0, 4.5), "too_strong")
+        self.assertEqual(L.verdict("pass", 8.0, 3.5), "ok")
         self.assertEqual(L.verdict("run", 2.0, 0.5), "bad")
         self.assertEqual(L.verdict("run", 6.0, 0.5), "ok")
 
