@@ -77,3 +77,9 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - Aucun bonus caché ; la couverture part à 0, compensée par la Cover 3 (zone) ou la Cover 1 (homme) des LB, CB et S.
 - Test (alerte seulement) : courses et passes contre la couverture et contre la Cover 3, sans blitz.
 - Utilisable dans les matchs suivis en direct, avec le personnel pour lequel elle a été créée.
+
+## Import d'un playbook par IA
+
+- Écran « Import playbook » : le joueur télécharge un fichier de contexte (généré depuis le code : jeux, concepts, limites, format), le donne à l'IA de son choix avec son playbook (PDF, PowerPoint), puis dépose le fichier JSON rendu. Le jeu n'appelle aucune IA.
+- Formations, concepts, jeux, fronts, pressions et couvertures passent par les mêmes contrôles que dans les éditeurs. Rapport avant écriture : importé, ajusté (≈), refusé avec la raison (à renvoyer à l'IA). L'IA liste dans `not_imported` ce qu'elle n'a pas pu traduire.
+- Même nom = remplacement ; limites de chaque section respectées ; tout ce qui est importé part à 0 comme une création du joueur.
