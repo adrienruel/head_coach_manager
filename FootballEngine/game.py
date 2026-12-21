@@ -393,7 +393,8 @@ class Game:
         if self._nh:
             call, dcall = self._freeze_personnel(off_t.name, call, dcall)
         formation = call.formation or ai_mod.OffenseAI._formation(self.ai_off[off_t.name], call.kind, s, call.personnel)
-        formation = canonical_formation(formation, call.personnel)
+        if not call.custom:
+            formation = canonical_formation(formation, call.personnel)
         if call.formation:
             call.formation = formation
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
@@ -434,6 +435,12 @@ class Game:
         if getattr(self, "_audible_info", None):
             ev.offense_call["audible_info"] = self._audible_info
             self._audible_info = {}
+        self._layout = {}                        # jeu personnalisé : positions et tracés de ce snap (un audible ou un changement de personnel l'annule)
+        if call.custom:
+            from FootballEngine import custom_play
+            built = custom_play.build(call.custom)
+            self._layout = {"spots": built.spots, "routes": built.routes}
+            ev.offense_call["custom"] = True
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion)
         if call.motion:
             ev.offense_call["motion"] = call.motion
@@ -871,7 +878,8 @@ class Game:
         if self.engine == "2d" and P2D.supports("run", play.id):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), BLITZES[dcall.blitz], los=self.yard, ball_y=self.ball_y,
-                             record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key())
+                             record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(),
+                             spots=self._layout.get("spots"))
         else:
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
@@ -917,7 +925,7 @@ class Game:
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
-                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), **doubles)
+                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), **self._layout, **doubles)
         else:
             if ev.offense_call.get("motion"):
                 mp, mr = self._motion_abstract(ev, off, def_t, cov, "pass")

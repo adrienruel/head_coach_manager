@@ -1,0 +1,120 @@
+"""
+Jeu personnalisé par le joueur : un jeu existant, joué depuis sa propre formation, avec les tracés des joueurs hors noyau modifiés.
+
+Le noyau vient de concept_eligibility (par position réelle) et s'impose au jeu de base ; le joueur ne touche que les joueurs libres.
+Le jeu garde l'identifiant du jeu de base : même maîtrise, mêmes recalages. Seul le moteur 2D tient compte de la formation et des tracés ;
+le moteur abstrait joue le jeu de base.
+
+Les étiquettes des joueurs sont celles du moteur (RB, FB, Y, Y2, H, X, Z, SL...) : voir labels().
+"""
+from dataclasses import dataclass, field
+from types import SimpleNamespace
+from typing import Dict, List, Tuple
+
+from FootballEngine import concept_eligibility as CE, concepts as C, custom_formation as CF, geometry as G, plays2d
+from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+
+
+@dataclass(frozen=True)
+class CustomPlay:
+    play: str                                   # jeu de base (PASS_CONCEPTS ou RUN_PLAYS)
+    personnel: str
+    snap: str                                   # shotgun / pistol / under_center
+    spots: Tuple[CF.Spot, ...]
+    side: str                                   # « left », « right » ou « both » : côté où le noyau du concept est monté
+    changes: Dict[str, str] = field(default_factory=dict)       # joueur libre -> route (passes seulement)
+    choice: int = 0                             # plusieurs noyaux possibles du même côté (ex. stick : flat du #3 ou du back)
+
+    @property
+    def kind(self) -> str:
+        return "run" if self.play in RUN_PLAYS else "pass"
+
+
+@dataclass
+class Built:
+    errors: List[str] = field(default_factory=list)
+    spots: Dict[str, Tuple[float, float]] = field(default_factory=dict)
+    routes: Dict[str, str] = field(default_factory=dict)        # vide pour une course
+    core: Dict[str, str] = field(default_factory=dict)
+    free: List[str] = field(default_factory=list)               # tracés modifiables
+
+    @property
+    def legal(self) -> bool:
+        return not self.errors
+
+
+def labels(personnel: str) -> Dict[str, str]:
+    """Étiquette -> poste, pour ce personnel."""
+    p = OFF_PERSONNEL[personnel]
+    out = {lab: "RB" for lab in ("RB", "FB")[:p.rb]}
+    out.update({spot[2]: "TE" for spot in G.TE_SPOTS[:p.te]})
+    out.update({lab: "WR" for lab in ("X", "Z", "SL", "SR", "SL2")[:p.wr]})
+    return out
+
+
+def from_formation(formation: str, personnel: str) -> Tuple[CF.Spot, ...]:
+    """Positions d'une formation du jeu : point de départ que le joueur déplace ensuite."""
+    n = OFF_PERSONNEL[personnel]
+    mk = lambda k: [SimpleNamespace() for _ in range(k)]  # noqa: E731
+    unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
+    slots = G.offense_alignment(unit, formation, 30.0, G.MID)
+    return tuple(CF.Spot(s.label, s.group, round(s.x - 30.0, 2), round(s.y - G.MID, 2)) for s in slots if s.group not in ("OL", "QB"))
+
+
+def _fits(cp: CustomPlay, option: CE.Option) -> bool:
+    """L'option du concept correspond-elle à ce que le moteur sait faire avec ce jeu ?"""
+    if option.side != cp.side:
+        return False
+    if cp.kind == "run":
+        wrong_side = cp.play.endswith(("_left", "_right")) and option.side != "both" and not cp.play.endswith("_" + option.side)
+        return not wrong_side and all(lab == "RB" for lab, job in option.core.items() if job == "carry")     # le moteur donne au RB
+    if C.PLAY_CONCEPT[cp.play] == "screens":                  # l'écran du noyau doit être celui du jeu (au back, bulle, tunnel)
+        return bool(set(option.core.values()) & set(plays2d.SCREEN_ROUTES) & set(G.CONCEPT_ROUTES[cp.play].values()))
+    if cp.play in plays2d.BOOT_CONCEPTS and option.side != "both":      # le QB sort toujours du même côté (G.BOOT_SIDE)
+        return option.side == ("left" if G.BOOT_SIDE > 0 else "right")
+    return True
+
+
+def build(cp: CustomPlay) -> Built:
+    """Vérifie le jeu et calcule positions et tracés ; rien n'est corrigé en silence."""
+    out = Built()
+    table = RUN_PLAYS if cp.kind == "run" else PASS_CONCEPTS
+    if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo):
+        out.errors.append(f"play cannot be customised: {cp.play}")
+        return out
+    report = CF.validate(cp.spots, cp.personnel, cp.snap)
+    if not report.legal:
+        out.errors += report.errors
+        return out
+    if {s.label: s.group for s in cp.spots} != labels(cp.personnel):
+        out.errors.append(f"player labels must be {labels(cp.personnel)}")
+        return out
+    if cp.kind == "run" and OFF_PERSONNEL[cp.personnel].rb < RUN_PLAYS[cp.play].min_rb:
+        out.errors.append(f"{cp.play} needs {RUN_PLAYS[cp.play].min_rb} running backs")
+        return out
+
+    family = C.PLAY_CONCEPT[cp.play]
+    found = CE.eligibility(cp.spots, cp.personnel, cp.snap)[family]
+    options = [o for o in found.options if _fits(cp, o)]
+    if not 0 <= cp.choice < len(options):
+        out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or 'no matching option'}")
+        return out
+    option = options[cp.choice]
+    out.spots = {s.label: (s.dx, s.dy) for s in cp.spots}
+    out.core = dict(option.core)
+    out.free = [lab for lab in option.free if lab not in report.covered]
+
+    for lab, route in cp.changes.items():
+        if cp.kind == "run":
+            out.errors.append("routes cannot be changed on a run")
+        elif lab not in out.free:
+            out.errors.append(f"{lab} cannot be changed (core or covered player)")
+        elif route not in G.ROUTES or route in plays2d.SCREEN_ROUTES:
+            out.errors.append(f"route not allowed: {route}")
+    if cp.kind == "pass" and not out.errors:
+        default = G.CONCEPT_ROUTES.get(cp.play, G.CONCEPT_ROUTES["short"])
+        out.routes = {s.label: default.get(s.label, "hitch") for s in cp.spots}
+        out.routes.update({lab: job for lab, job in option.core.items() if job in G.ROUTES})      # carry / lead / fake ne sont pas des routes
+        out.routes.update(cp.changes)
+        out.routes.update({lab: "block" for lab in report.covered})          # un joueur couvert n'a pas le droit de recevoir
+    return out

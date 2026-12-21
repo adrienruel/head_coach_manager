@@ -137,8 +137,9 @@ def alignment_problems(slots: Sequence[Slot], los: float, ball_y: float = MID) -
     return bad
 
 
-def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Slot]:
-    """Onze joueurs de l'attaque (resolve.OffUnit) placés selon la formation ; OL d'après leurs emplacements LT LG C RG RT."""
+def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None) -> List[Slot]:
+    """Onze joueurs de l'attaque (resolve.OffUnit) placés selon la formation ; OL d'après leurs emplacements LT LG C RG RT.
+    spots : formation du joueur (étiquette -> (dx, dy)), déjà validée par custom_formation : prise telle quelle, sans _legalize."""
     formation = formation if formation in QB_SPOT else "shotgun"
     out: List[Slot] = []
     ol_y = OL_Y_FORMATION.get(formation, OL_Y)
@@ -155,7 +156,13 @@ def offense_alignment(off, formation: str, los: float, ball_y: float) -> List[Sl
         out.append(Slot(p, lab, "TE", los + dx, ball_y + dy, 1 if dy > 0 else -1))
     for p, (dx, dy, lab) in zip(off.wrs, _wr_spots(len(off.wrs), len(off.tes), ball_y, formation)):
         out.append(Slot(p, lab, "WR", los + dx, clamp(ball_y + dy, 2.0, FIELD_W - 2.0), 1 if dy > 0 else -1))
-    _legalize(out, los, ball_y)
+    if spots is None:
+        _legalize(out, los, ball_y)
+        return out
+    for s in out:
+        if s.label in spots:
+            dx, dy = spots[s.label]
+            s.x, s.y, s.side = los + dx, clamp(ball_y + dy, 2.0, FIELD_W - 2.0), 1 if dy > 0 else -1 if dy < 0 else 0
     return out
 
 

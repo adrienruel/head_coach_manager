@@ -600,7 +600,8 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
 # ----------------------------------------------------------------------------- COURSE
 def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng, plan_off: float = 0.0,
            plan_def: float = 0.0, formation: Optional[str] = None, blitz: Optional[Blitz] = None, los: float = 25.0,
-           ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "") -> R.RunResult:
+           ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "",
+           spots: Optional[dict] = None) -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
     ctx = (play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
@@ -617,7 +618,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
     if style == "draw":
         formation = "shotgun"
-    off_slots = G.offense_alignment(off, formation, los, ball_y)
+    off_slots = G.offense_alignment(off, formation, los, ball_y, spots)
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
@@ -937,7 +938,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
-            motion: Optional[str] = None, motion_key: str = "") -> R.PassResult:
+            motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, routes: Optional[dict] = None) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -952,7 +953,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     protect = off_tag == "blitz_beater"
     pa = concept.play_action
     boot = concept.id in BOOT_CONCEPTS
-    off_slots = G.offense_alignment(off, formation, los, ball_y)
+    off_slots = G.offense_alignment(off, formation, los, ball_y, spots)
     rushers = _rushers(dfn, blitz)
     # rusher dominant : l'attaque l'aide (double team par un OL libre) ou protège au maximum (RB et TE restent bloquer), comme dans le moteur de ligue (resolve.star_rusher_plan)
     star_plan, star_p = None, None
@@ -1009,7 +1010,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     elif boot:                                                          # sprint out : pas de fausse remise, le QB sort directement vers le côté du bootleg
         set_x, set_y = los - 5.5, ball_y + 7.0 * G.BOOT_SIDE
     # --- receveurs et protection
-    routes = G.CONCEPT_ROUTES.get(concept.id, G.CONCEPT_ROUTES["short"])
+    routes = routes or G.CONCEPT_ROUTES.get(concept.id, G.CONCEPT_ROUTES["short"])
     rb_main = w.body(off.rbs[0]) if off.rbs else None
     for b in w.off:
         if b.group in ("WR", "TE", "RB"):

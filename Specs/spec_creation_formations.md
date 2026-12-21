@@ -25,6 +25,12 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 - Alerte sans blocage. Notes des jeux existants : Specs/play_lab_reference.txt.
 - Corrigés (recalage 2D seulement) : rub_pick, angle, inside_veer_right.
 
+## Jeu personnalisé (fait : FootballEngine/custom_play.py)
+- CustomPlay = jeu de base + formation + côté du noyau + tracés des joueurs libres ; un joueur couvert bloque.
+- Jouable en match : OffCall.custom (moteur 2D ; le moteur abstrait joue le jeu de base). Un audible remplace le jeu perso.
+- Courses : seule la formation change. RPO non personnalisables. Note et alerte : play_lab.check(custom).
+- Reste : interface, sauvegarde des jeux, vue pré-snap avec la formation du joueur.
+
 ## À trancher
 - Le moteur abstrait (matchs simulés) ignore les routes et n'est pas couvert par ce banc.
 - Jeux notés « mauvais » (bubble_screen, qb_sneak) : le sneak est un jeu de courte distance, ce barème ne lui convient pas.
