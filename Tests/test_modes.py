@@ -134,3 +134,22 @@ class GmModeCoachOnly(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewWriteRoutes(unittest.TestCase):
+    """Les routes d'entraînement et de réglages ajoutées avec le calendrier jour par jour relèvent du coach comme les autres."""
+    ROUTES = ("/api/day_next", "/api/day_skip_to", "/api/sit_practice", "/api/nh_practice", "/api/team_settings", "/api/season_start_shift")
+
+    def test_the_ai_coach_keeps_them_in_gm_mode(self):
+        for path in self.ROUTES:
+            with self.assertRaises(ValueError, msg=path):
+                modes.check_route({"phase": "season", "mode": "gm", "team": "Patriots"}, path, {})
+
+    def test_the_coach_can_use_them(self):
+        for path in self.ROUTES:
+            modes.check_route({"phase": "season", "mode": "coach", "team": "Patriots"}, path, {})
+
+    def test_each_one_has_a_career_power(self):
+        from Game import oc_career
+        for path in self.ROUTES:
+            self.assertIn(path, oc_career.ROUTE_POWERS, path)

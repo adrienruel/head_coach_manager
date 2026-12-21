@@ -40,7 +40,15 @@ THRESHOLDS = {
     "n_10_sacks": (10.0, 30.0, "Players with 10+ sacks"),
     "penalties_per_team_game": (5.5, 7.2, "Penalties per team and game"),
     "kickoff_return_pct": (65.0, 85.0, "Share of kickoffs returned"),
+    "no_huddle_share": (1.0, 20.0, "Share of plays run in no huddle (%; NFL ~8-10)"),
+    "audible_share": (1.0, 30.0, "Share of plays with an audible (%)"),
+    "audible_yards_gap": (-0.5, 2.5, "Yards per play when the audible is called minus when the quarterback forgets it (same moment)"),
+    "playoff_wear_gap": (0.0, None, "Wear of the teams that played in the playoffs minus the others (they played more games)"),
+    "playoff_injured_played": (None, 2.0, "Players back on the field in the round after being hurt in a playoff game"),
+    "wear_over_55_share": (None, 35.0, "Rostered players past the wear level where endurance drops (%)"),
 }
+SITUATION_TOLERANCE = 0.08       # écart toléré entre la réussite mesurée de chaque situation et LEAGUE_SUCCESS (estimation du jeu, voir FootballEngine/situations.py)
+SITUATION_MIN_PLAYS = 300        # sous ce nombre d'actions sur la saison, la mesure n'est pas comparée
 # clé -> libellé : la moindre occurrence, sur la dernière saison, est une anomalie
 INTEGRITY = {
     "bad_duplicate_players": "Players on two rosters",
@@ -207,6 +215,96 @@ def _college_metrics():
     return {"college_coaches": int(len(df)), "college_new_this_season": int((df["since"] == df["since"].max()).sum()) if len(df) else 0}
 
 
+def _read_events(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _feature_metrics(year):
+    """
+    Nouvelles features de la semaine de jeu : 7 situations (réussite = premier down ou touchdown, comme le conseil du staff), no huddle, audibles du staff, usure
+    (l'endurance baisse au-delà de 55) et playoffs (les blessés d'une ronde ne rejouent pas la suivante, les équipes qui jouent plus sont plus usées).
+    """
+    from FootballEngine import situations as SIT
+    regular, playoff = [], {}
+    for name in glob.glob(f"Games/{year}/GameLogs/*_events.json"):
+        gid = os.path.basename(name)[:-len("_events.json")]          # « 12 » en saison régulière, « WC_1 », « DR_2 », « CCG_AFC », « SB » en playoffs
+        if gid.isdigit():
+            regular.append(name)
+        else:
+            playoff[gid] = name
+    out = {}
+    if regular:
+        count = {s: [0, 0] for s in SIT.SITUATIONS}
+        plays = nh = aud = 0
+        ay = [0.0, 0]                                           # audible appelé (« ok »)
+        oy = [0.0, 0]                                           # audible possible mais oublié (« forgot ») : même moment, seule la décision diffère
+        for name in regular:
+            for e in _read_events(name):
+                if e.get("type") not in ("run", "pass", "sack"):
+                    continue
+                st, call = e.get("situation") or {}, e.get("offense_call") or {}
+                plays += 1
+                nh += bool(call.get("no_huddle"))
+                aud += bool(call.get("audible"))
+                info = call.get("audible_info") or {}
+                if info.get("offense") and not info.get("defense"):      # l'attaque seule a pu changer de jeu (la défense n'a pas bougé)
+                    bucket = ay if info["offense"].get("result") == "ok" else oy
+                    bucket[0] += e.get("yards") or 0
+                    bucket[1] += 1
+                try:
+                    sit = SIT.classify(int(st["down"]), int(st["distance"]), int(st["yard_line"]), int(st["quarter"]), int(st["clock"]), call.get("clock_mode"))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if sit in count:
+                    count[sit][0] += 1
+                    count[sit][1] += int(bool(e.get("first_down") or e.get("touchdown")))
+        for sit, (n, ok) in count.items():
+            out[f"sit_{sit}_plays_per_game"] = n / (2.0 * len(regular))
+            out[f"sit_{sit}_rate"] = ok / n if n >= SITUATION_MIN_PLAYS else None
+        out["no_huddle_share"] = 100.0 * nh / plays if plays else None
+        out["audible_share"] = 100.0 * aud / plays if plays else None
+        out["audible_yards_gap"] = ay[0] / ay[1] - oy[0] / oy[1] if ay[1] >= 200 and oy[1] else None
+    if os.path.exists("Players/player_status.csv") and os.path.exists("Rosters/roster_table.csv"):
+        status = pd.read_csv("Players/player_status.csv")
+        roster = pd.read_csv("Rosters/roster_table.csv")
+        if "wear" in status.columns:
+            wear = roster.merge(status[["player_id", "wear"]], left_on="player", right_on="player_id")
+            out["wear_mean"] = float(wear["wear"].mean())
+            out["wear_over_55_share"] = float((wear["wear"] > 55).mean() * 100)
+            if playoff and os.path.exists("Teams/team_info.csv"):
+                names = list(pd.read_csv("Teams/team_info.csv", sep=";")["Team"])
+                teams_in = set()
+                for name in playoff.values():
+                    for e in _read_events(name):
+                        sit = e.get("situation") or {}
+                        teams_in.update(t for t in (sit.get("offense"), sit.get("defense")) if t)
+                wear["in"] = wear["team"].map(lambda i: names[int(i)] in teams_in if str(i).isdigit() and int(i) < len(names) else False)
+                if wear["in"].any() and (~wear["in"]).any():
+                    out["playoff_wear_gap"] = float(wear.loc[wear["in"], "wear"].mean() - wear.loc[~wear["in"], "wear"].mean())
+    if playoff:
+        order = {"WC": 0, "DR": 1, "CCG": 2, "SB": 3}
+        rounds = {}
+        for gid, name in playoff.items():
+            rounds.setdefault(order.get(gid.split("_")[0].upper(), 9), []).append(name)
+        hurt, back, injuries = set(), 0, 0            # hurt : blessés des rondes précédentes ; ils ne doivent pas être sur le terrain à la ronde suivante
+        for r in sorted(rounds):
+            seen, new = set(), set()
+            for name in rounds[r]:
+                for e in _read_events(name):
+                    for side in ("offense", "defense"):
+                        seen.update(str(p) for p in ((e.get("on_field") or {}).get(side) or []))
+                    who = ((e.get("players") or {}).get("player") or {}).get("id")
+                    if e.get("type") == "injury" and who:
+                        new.add(str(who))
+                        injuries += 1
+            back += len(hurt & seen)
+            hurt |= new
+        out["playoff_injured_played"] = back
+        out["playoff_injuries_per_game"] = injuries / len(playoff)
+    return out
+
+
 def _injury_metrics():
     if not os.path.exists("Players/player_status.csv"):
         return {}
@@ -219,7 +317,7 @@ def _injury_metrics():
 def extra_metrics(year, champion=None):
     out = {}
     for part in (lambda: _results_metrics(year), lambda: _stats_metrics(year), lambda: _event_metrics(year), lambda: _domination_metrics(year), _integrity_metrics,
-                 lambda: _slope_metrics(year), lambda: _engine_fit_metrics(year), _college_metrics, _injury_metrics):
+                 lambda: _slope_metrics(year), lambda: _engine_fit_metrics(year), _college_metrics, _injury_metrics, lambda: _feature_metrics(year)):
         try:
             out.update(part())
         except (OSError, KeyError, ValueError) as exc:                 # un contrôle qui échoue ne doit jamais tuer un run de 25 saisons
@@ -239,6 +337,16 @@ def extra_alerts(history):
             out.append(f"{label} too low: {value:.2f} (minimum {lo}, mean of the last {MEAN_SEASONS} seasons)")
         if hi is not None and value > hi:
             out.append(f"{label} too high: {value:.2f} (maximum {hi}, mean of the last {MEAN_SEASONS} seasons)")
+    try:
+        from FootballEngine import situations as SIT
+        for sit in SIT.SITUATIONS:
+            col = f"sit_{sit}_rate"
+            if col in history and history[col].notna().any():
+                value, ref = float(history[col].dropna().tail(MEAN_SEASONS).mean()), SIT.LEAGUE_SUCCESS[sit]
+                if abs(value - ref) > SITUATION_TOLERANCE:
+                    out.append(f"Situation {SIT.LABELS[sit]}: success rate {value:.2f} against the league reference {ref:.2f} (tolerance {SITUATION_TOLERANCE}, mean of the last {MEAN_SEASONS} seasons)")
+    except ImportError:
+        pass
     for key, label in (("dom_perfect", "Undefeated regular seasons"), ("dom_winless", "Winless regular seasons")):
         if key in history and history[key].fillna(0).sum() > 0:
             out.append(f"{label}: {int(history[key].fillna(0).sum())} over {len(history)} seasons")

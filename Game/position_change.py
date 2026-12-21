@@ -79,7 +79,8 @@ def convert(player_id, position, role, year, ratings=None, potentials=None, writ
         if col not in ratings.columns:
             ratings[col] = default
     ratings["role_forced"] = ratings["role_forced"].astype(object)
-    if int(pd.to_numeric(ratings.at[i, "converted_year"], errors="coerce") or 0) == int(year):
+    last = pd.to_numeric(ratings.at[i, "converted_year"], errors="coerce")             # NaN (joueur jamais converti, colonne ajoutée plus tard) : « NaN or 0 » resterait NaN et int() plantait, donc aucune conversion IA
+    if (0 if pd.isna(last) else int(last)) == int(year):
         raise ValueError("This player has already changed position this offseason.")
     new = _converted(ratings.loc[i], position, role, _technical())
     new["grade"] = _grade(new)

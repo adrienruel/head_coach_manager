@@ -252,3 +252,11 @@ class TrainingSlot(unittest.TestCase):
         self.assertTrue(v["package"])
         self.assertTrue(all({"id", "label", "nh", "play"} <= set(x) for x in v["package"]))
         self.assertIsNotNone(v["mastery"])
+
+
+class SchemeNames(unittest.TestCase):
+    def test_every_scheme_key_is_a_real_scheme(self):
+        from FootballEngine import schemes
+        names = list(schemes.OFFENSE_SCHEMES)
+        for key in NH.SCHEME_NH:
+            self.assertTrue(any(n.startswith(key) for n in names), key)

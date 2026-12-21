@@ -32,9 +32,16 @@ def team_shift(sheet):
 
 
 def shifts(teams):
-    """{équipe: {poste: points}} pour les équipes demandées ; {} si les effectifs ne se chargent pas (la note retombe sur l'ancien comportement)."""
+    """{équipe: {poste: points}} pour les équipes demandées ; une équipe dont l'effectif ne se charge pas est ignorée (son tableau garde l'ancien comportement) avec un avertissement, les autres gardent leur décalage."""
     try:
         from FootballEngine import roster
-        return {t: team_shift(roster.load_team(t)) for t in teams}
-    except Exception:
+    except ImportError as exc:
+        print(f"WARNING: scheme need ignored ({exc})", flush=True)
         return {}
+    out = {}
+    for t in teams:
+        try:
+            out[t] = team_shift(roster.load_team(t))
+        except Exception as exc:  # noqa: BLE001 - un effectif cassé ne doit pas éteindre la fonction pour toute la ligue
+            print(f"WARNING: scheme need ignored for {t} ({type(exc).__name__}: {str(exc)[:120]})", flush=True)
+    return out

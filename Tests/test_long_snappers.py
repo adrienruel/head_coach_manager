@@ -326,3 +326,18 @@ class CoachPlanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArchiveWithoutTheChangedPlayers(unittest.TestCase):
+    def test_an_archive_with_none_of_the_changed_players_does_not_break_pandas_3(self):
+        import tempfile
+        import pandas as pd
+        from Players import st_attributes
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(os.path.join(t, "Players"))
+            n = 40
+            pd.DataFrame({"player_id": [f"P{i}" for i in range(n)], "position": ["WR"] * n, "speed": 80.0, "size": 60.0, "awareness": 65.0,
+                          "tackle": 10.0, "strength": 10.0, "long_snapping": 10.0}).to_csv(os.path.join(t, "Players", "all_players_ratings.csv"), index=False)
+            pd.DataFrame({"player_id": ["OLD1", "OLD2"], "tackle": [1.0, 2.0], "strength": [1.0, 2.0], "long_snapping": [1.0, 2.0]}) \
+                .to_csv(os.path.join(t, "Players", "archived_players.csv"), index=False)
+            self.assertEqual(st_attributes.migrate(t), n)

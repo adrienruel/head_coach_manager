@@ -242,3 +242,22 @@ class UiOptions(Env):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DaysAndFallback(unittest.TestCase):
+    def test_days_are_clamped(self):
+        self.assertEqual(DC.clamp_days("abc"), 14)
+        self.assertEqual(DC.clamp_days(None), 14)
+        self.assertEqual(DC.clamp_days("1000000000"), 60)
+        self.assertEqual(DC.clamp_days(-4), 1)
+        self.assertEqual(DC.clamp_days("21"), 21)
+
+    def test_a_preseason_save_without_a_day_does_not_skip_the_game_to_play(self):
+        import datetime as dt
+        from Game import season_calendar as CAL
+        for step, expected in ((1, 0), (2, 0), (3, 1)):             # step = étapes jouées : 1 = camps finis (le match 1 reste à jouer), k + 1 = le match k est joué
+            save = {"year": 2030, "phase": "preseason", "preseason": {"step": step}, "team": "Patriots"}
+            day = DC.current_day(save)
+            w1 = CAL.week1(2030, DC._shift(save))
+            game = w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[expected])
+            self.assertEqual(day, game if step == 1 else game + dt.timedelta(days=1), step)

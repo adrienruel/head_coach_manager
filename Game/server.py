@@ -79,7 +79,7 @@ GET = {
     "/api/cut_advice": lambda s, q: cut_advice.advice(s),
     "/api/prospect_scouting": lambda s, q: prospect_scouting.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0]),
     "/api/week_days": lambda s, q: week_days.view(s),
-    "/api/day_calendar": lambda s, q: day_calendar.view(s, days=int((q.get("days") or [14])[0])) if s.get("team") and s.get("phase") in ("preseason", "season") else {"available": False, "reason": "The day by day calendar runs from training camp to the end of the regular season."},
+    "/api/day_calendar": lambda s, q: day_calendar.view(s, days=day_calendar.clamp_days((q.get("days") or [14])[0])) if s.get("team") and s.get("phase") in ("preseason", "season") else {"available": False, "reason": "The day by day calendar runs from training camp to the end of the regular season."},
     "/api/saturday": lambda s, q: saturday.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),

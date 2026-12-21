@@ -169,12 +169,14 @@ def set_nh_share(save, value):
 def nh_view(save):
     """Écran de la semaine : part du temps donnée au no huddle, jeux du paquet de votre OC et ce que vos titulaires en savent en no huddle (comparé au jeu normal)."""
     from FootballEngine import knowledge, nohuddle, roster
+    from FootballEngine import team_settings as TS
     from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
     out = {"share": nh_share(save), "options": NH_LEVELS, "reference": float(nohuddle.OFF_PACKAGE_FLOOR), "package": [], "mastery": None}
     try:
         sheet = roster.load_team(save.get("team"))
     except (KeyError, OSError, ValueError, TypeError):
         return out
+    TS.apply(sheet)                                                  # votre paquet no huddle, s'il y en a un
     starters = [p for pos, n in (("QB", 1), ("RB", 1), ("WR", 3), ("TE", 1), ("OL", 5)) for p in sheet.at(pos, n)]
     for pid in nohuddle.default_package(sheet):
         table = PASS_CONCEPTS.get(pid) or RUN_PLAYS.get(pid)

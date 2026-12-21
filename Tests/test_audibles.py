@@ -171,3 +171,33 @@ class InGame(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Situation(unittest.TestCase):
+    """L'audible tient compte de la situation : pas de screen à 3rd and 9 à la place d'un jeu profond (mesuré : -2,8 yards par action sans cela)."""
+
+    def test_a_short_play_costs_yards_against_a_deep_one(self):
+        deep, short = ocall("pass", "drive"), ocall("pass", "middle_screen")
+        self.assertGreater(AU.situation_cost(deep, short, {"down": 1, "distance": 10, "yard_line": 40}), 2.0)
+        self.assertLess(AU.situation_cost(short, deep, {"down": 1, "distance": 10, "yard_line": 40}), 0.0)
+
+    def test_falling_short_of_the_sticks_costs_more_on_third_down(self):
+        deep, short = ocall("pass", "drive"), ocall("pass", "middle_screen")
+        first = AU.situation_cost(deep, short, {"down": 1, "distance": 9, "yard_line": 40})
+        third = AU.situation_cost(deep, short, {"down": 3, "distance": 9, "yard_line": 40})
+        self.assertGreater(third, first)
+
+    def test_no_situation_no_cost(self):
+        self.assertEqual(AU.situation_cost(ocall("pass", "drive"), ocall("pass", "middle_screen"), None), 0.0)
+
+    def test_near_the_goal_line_yards_beyond_the_end_zone_do_not_count(self):
+        deep, short = ocall("pass", "drive"), ocall("pass", "middle_screen")
+        self.assertLess(AU.situation_cost(deep, short, {"down": 1, "distance": 3, "yard_line": 97}), 0.5)
+
+    def test_an_audible_from_a_deep_play_to_a_screen_is_not_called_at_third_and_nine(self):
+        sheet = [{"trigger": "blitz", "kind": "pass", "play": "middle_screen"}]
+        asked = 0
+        for k in range(60):
+            new, info = AU.offense_audible(ocall("pass", "drive"), dcall("cover_3", "all_out"), sheet, 99.0, None, f"k{k}", {"down": 3, "distance": 9, "yard_line": 40})
+            asked += bool(info)
+        self.assertLess(asked, 6)                                # le fit annonce un gros gain, mais la perte de yards l'annule presque toujours
