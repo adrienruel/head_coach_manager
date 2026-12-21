@@ -10,7 +10,6 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 from FootballEngine import concept_eligibility as CE, concepts as C, geometry as G  # noqa: E402
 from FootballEngine.custom_formation import Spot  # noqa: E402
-from FootballEngine.playbook import PASS_CONCEPTS  # noqa: E402
 
 
 def doubles():
@@ -32,10 +31,9 @@ class Concepts(unittest.TestCase):
         self.assertEqual([(o.side, o.core) for o in r["stick"].options], [("right", {"Y": "stick", "RB": "flat"})])
         self.assertEqual(r["verticals"].options[0].core, {"X": "go", "Z": "go", "Y": "seam", "SL": "seam"})
 
-    def test_every_pass_concept_has_a_rule_or_is_listed_as_later(self):
+    def test_every_concept_has_a_rule_or_is_listed_as_later(self):
         later = {"screens", "play_action", "rollout", "trick_pass", "basic_pass"}       # blocage / backfield à modéliser
-        passes = {c.id for c in C.CONCEPTS.values() if any(p in PASS_CONCEPTS for p in c.plays)}
-        self.assertEqual(passes - later, set(CE.RULES))
+        self.assertEqual(set(C.CONCEPTS) - later, set(CE.RULES))
 
     def test_one_receiver_on_a_side(self):
         r = CE.eligibility(i_form(), "21", "under_center")
@@ -44,11 +42,28 @@ class Concepts(unittest.TestCase):
         self.assertTrue(r["verticals"].reason)
         self.assertFalse(r["mesh"].eligible)                                   # à gauche, seul X, trop écarté
 
+    def test_runs(self):
+        r = CE.eligibility(i_form(), "21", "under_center")
+        self.assertEqual([o.core for o in r["inside_zone"].options], [{"RB": "carry", "FB": "lead"}] * 2)
+        self.assertEqual(r["power"].options[1].core, {"RB": "carry", "Y": "block", "FB": "lead"})
+        self.assertTrue(r["option"].eligible)                                  # sous le centre, mais deux backs
+        self.assertFalse(r["qb_run"].eligible)
+        single = CE.eligibility(doubles(), "11", "shotgun")
+        self.assertEqual([o.side for o in single["power"].options], ["right"])   # le TE est à droite
+        self.assertEqual([o.side for o in single["counter"].options], ["left"])  # il vient du côté opposé
+
+    def test_empty_backfield(self):
+        empty = doubles()[:4] + [Spot("RB", "RB", -1.2, -10.5)]
+        r = CE.eligibility(empty, "11", "shotgun")
+        for cid in ("inside_zone", "outside_zone", "power", "counter", "draw", "option", "backs", "texas"):
+            self.assertFalse(r[cid].eligible, cid)
+        self.assertTrue(r["qb_run"].eligible)
+
     def test_core_and_free_cover_the_five_players(self):
         for concept in CE.eligibility(doubles(), "11", "shotgun").values():
             for o in concept.options:
                 self.assertEqual(sorted([*o.core, *o.free]), sorted(s.label for s in doubles()))
-                self.assertTrue(set(o.core.values()) <= set(G.ROUTES))
+                self.assertTrue(set(o.core.values()) <= set(G.ROUTES) | set(CE.ASSIGNMENTS))
 
     def test_illegal_formation_allows_nothing(self):
         r = CE.eligibility(doubles()[:4], "11", "shotgun")

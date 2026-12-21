@@ -12,6 +12,9 @@ from FootballEngine import custom_formation as CF
 MESH_MAX_SPLIT = 12.0      # au-delà, un drag met trop de temps à atteindre le croisement
 WIDE_SPLIT = 10.0          # à partir d'ici, un receveur a la place de jouer vers la touche ou vers le poteau
 RUB_MAX_GAP = 7.0          # écart maximal entre deux receveurs pour qu'un croisement gêne la défense
+EDGE_MAX = 9.0             # un TE ou H-back jusqu'à cette largeur bloque le bord
+BACKFIELD_QB = ("shotgun", "pistol")
+ASSIGNMENTS = ("carry", "lead", "block")     # tâches du noyau d'une course (les passes utilisent les routes)
 SIDES = ("left", "right")
 
 
@@ -36,6 +39,17 @@ class Eligibility:
 class Look:
     spots: Dict[str, CF.Spot]
     report: CF.Report
+    snap: str = "shotgun"
+
+    def runners(self) -> List[str]:
+        """Les running backs dans le champ arrière, le plus profond d'abord (le porteur ; le suivant mène le bloc)."""
+        return sorted((b for b in self.report.backs if self.spots[b].group == "RB"), key=lambda b: self.spots[b].dx)
+
+    def edge(self, side: str) -> List[str]:
+        """TE ou H-back collé à la ligne de ce côté (un joueur couvert bloque aussi), hors backs."""
+        sign = 1 if side == "left" else -1
+        return [lab for lab, s in self.spots.items()
+                if s.group != "WR" and lab not in self.report.backs and CF.TACKLE_BOX <= sign * s.dy <= EDGE_MAX]
 
     def flats(self, side: str) -> List[str]:
         """Qui peut aller au flat de ce côté : le #3, sinon un back (un back dans l'axe sort des deux côtés, un back décalé seulement du sien)."""
@@ -166,10 +180,88 @@ def _backs(look):
     return out, "" if out else "needs a back in the backfield"
 
 
+# ----------------------------------------------------------------------------- courses
+# Les OL sont toujours dans le noyau (bloc de zone, guard qui tire...) : seuls les cinq joueurs placés apparaissent ici.
+NO_BACK = "needs a running back in the backfield"
+
+
+def _ground(look: Look, extra: Callable[[str], List[Dict[str, str]]], reason: str) -> Tuple[List[Option], str]:
+    """Une course d'un côté : le porteur, plus ce que `extra` demande (liste vide = impossible de ce côté)."""
+    backs = look.runners()
+    if not backs:
+        return [], NO_BACK
+    out = [look.option(side, {backs[0]: "carry", **more}) for side in SIDES for more in extra(side)]
+    return out, "" if out else reason
+
+
+def _lead_or_edge(look: Look, side: str) -> List[Dict[str, str]]:
+    """Un bloqueur en plus au point d'attaque : le fullback et / ou le TE de ce côté."""
+    more = {lab: "block" for lab in look.edge(side)[:1]}
+    more.update({lab: "lead" for lab in look.runners()[1:2]})
+    return [more] if more else []
+
+
+def _inside_zone(look):
+    return _ground(look, lambda side: [{lab: "lead" for lab in look.runners()[1:2]}], NO_BACK)
+
+
+def _outside_zone(look):
+    return _ground(look, lambda side: _lead_or_edge(look, side), "needs a tight end on that side or a fullback to seal the edge")
+
+
+def _power(look):
+    return _ground(look, lambda side: _lead_or_edge(look, side), "needs a tight end on that side or a fullback to kick out the end")
+
+
+def _counter(look):
+    # le bloqueur qui accompagne le guard vient du côté opposé (H-back / TE) ou du champ arrière
+    def extra(side):
+        other = "right" if side == "left" else "left"
+        helpers = look.runners()[1:2] or look.edge(other)[:1]
+        return [{helpers[0]: "lead"}] if helpers else []
+    return _ground(look, extra, "needs a fullback, or a tight end on the backside, to pull with the guard")
+
+
+def _draw(look):
+    backs = look.runners()
+    if not backs:
+        return [], NO_BACK
+    return [look.option("both", {backs[0]: "carry"})], ""
+
+
+def _sweep(look):
+    out, backs = [], look.runners()
+    for side in SIDES:
+        sign = 1 if side == "left" else -1
+        blockers = [lab for lab, s in look.spots.items() if sign * s.dy >= CF.TACKLE_BOX and lab not in backs]
+        if backs and blockers:                                              # toss : le joueur le plus proche de la ligne bloque
+            out.append(look.option(side, {backs[0]: "carry", min(blockers, key=look.width): "block"}))
+        other = "right" if side == "left" else "left"                       # jet / reverse : un WR du côté opposé traverse
+        out += [look.option(side, {lab: "carry"}) for lab in look.report.numbers[other] if look.spots[lab].group == "WR"]
+    return out, "" if out else "needs a back with a blocker outside, or a receiver to come across"
+
+
+def _option(look):
+    backs = look.runners()
+    if not backs:
+        return [], NO_BACK
+    if look.snap not in BACKFIELD_QB and len(backs) < 2:
+        return [], "under center the option needs two backs (pitch man)"
+    return [look.option(side, {backs[0]: "carry"}) for side in SIDES], ""
+
+
+def _qb_run(look):
+    if look.snap not in BACKFIELD_QB:
+        return [], "the quarterback must be in shotgun or pistol"
+    return [look.option(side, {}) for side in SIDES], ""
+
+
 RULES: Dict[str, Callable[[Look], Tuple[List[Option], str]]] = {
     "mesh": _mesh, "smash": _smash, "stick": _stick, "verticals": _verticals, "slant": _slant, "hitch_curl": _hitch_curl,
     "out_routes": _out_routes, "texas": _texas, "hi_lo": _hi_lo, "option_routes": _option_routes, "rub": _rub, "yankee": _yankee,
     "spacing": _spacing, "crossers": _crossers, "dig": _dig, "post": _post, "backs": _backs,
+    "inside_zone": _inside_zone, "outside_zone": _outside_zone, "power": _power, "counter": _counter, "draw": _draw,
+    "sweep": _sweep, "option": _option, "qb_run": _qb_run,
 }
 
 
@@ -178,5 +270,5 @@ def eligibility(spots: Sequence[CF.Spot], personnel: str, snap: str) -> Dict[str
     report = CF.validate(spots, personnel, snap)
     if not report.legal:
         return {cid: Eligibility(reason="illegal formation: " + "; ".join(report.errors)) for cid in RULES}
-    look = Look({s.label: s for s in spots}, report)
+    look = Look({s.label: s for s in spots}, report, snap)
     return {cid: Eligibility(*rule(look)) for cid, rule in RULES.items()}
