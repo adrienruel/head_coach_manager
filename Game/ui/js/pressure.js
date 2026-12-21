@@ -63,7 +63,7 @@ function prsDraw(){
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const rows=d.rushers.map((r,i)=>`<tr><td><b>${r.who.toUpperCase()}</b></td><td><select onchange="prsSet(${i},'path',this.value)">${Object.entries(m.paths).map(([k,v])=>opt(k,v,r.path)).join("")}</select></td>
     <td><select onchange="prsSet(${i},'timing',this.value)">${Object.entries(m.timings).map(([k,v])=>opt(k,v,r.timing)).join("")}</select></td><td><button class="btn" onclick="prsToggle('${r.who}')">✕</button></td></tr>`).join("");
-  $("#main").innerHTML=`<div class="card"><h2>Pressure designer</h2>
+  custMain().innerHTML=`<div class="card"><h2>Create a pressure</h2>
     <p class="muted fs12">Click a defender to make him rush (red) or drop (blue): from 0 to 11. Everyone else plays the coverage you call. A new or changed pressure starts unlearned. Saved pressures can be called in a live match.</p>
     <div class="row mb8"><label class="muted">Personnel <select onchange="prsPersonnel(this.value)">${m.personnel.map(x=>opt(x,x,d.personnel)).join("")}</select></label>
       <button class="btn" onclick="prsAll(false)">Nobody</button> <button class="btn" onclick="prsAll(true)">All 11</button> <b>${d.rushers.length} rusher${d.rushers.length>1?"s":""}</b></div>

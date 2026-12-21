@@ -59,7 +59,7 @@ class ConsoleController:
     def defense_call(self, s, off_personnel, game):
         self._header(s, game)
         print(f"Defense sees: offensive personnel {off_personnel}")
-        personnel = ask("Defensive personnel", ["4-3", "3-4", "nickel", "dime"])
+        personnel = ask("Defensive personnel", ["4-3", "3-4", "nickel", "dime", "3-3-5"])
         if personnel is None:
             return None
         coverage = ask("Cover", list(COVERAGES), "cover_3")

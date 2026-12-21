@@ -117,7 +117,7 @@ function cvgDraw(){
     const r=d.players.find(x=>x.who===who);
     return `<tr><td><b>${who.toUpperCase()}</b></td><td><select onchange="cvgJob('${who}',this.value)">${opt("","Not in coverage",r?r.job:"")}${Object.entries(m.jobs).map(([k,v])=>opt(k,v,r&&r.job)).join("")}</select></td>
       <td>${r&&cvgRead(r.job)?`<span class="muted">side rule</span>`:r?`<select onchange="cvgRule('${who}',this.value)">${Object.entries(r.job.startsWith("man_")?m.man_rules:m.zone_rules).map(([k,v])=>opt(k,v,r.rule)).join("")}</select>`:""}</td></tr>`}).join("");
-  $("#main").innerHTML=`<div class="card"><h2>Coverage designer</h2>
+  custMain().innerHTML=`<div class="card"><h2>Create a coverage</h2>
     <p class="muted fs12">Choose who covers and give each one a zone or a man, with a rule. The pressure you call decides who rushes: a rusher leaves his assignment empty, and a player with no assignment who does not rush sits in a short zone. Receivers are counted from the sideline in; if there is nobody at that number, the defender plays the short zone on that side. A new or changed coverage starts unlearned.</p>
     <div class="row mb8"><label class="muted">Personnel <select onchange="cvgPersonnel(this.value)">${m.personnel.map(x=>opt(x,x,d.personnel)).join("")}</select></label>
       <label class="muted">Start from <select onchange="if(this.value)cvgPreset(this.value)"><option value="">…</option>${Object.keys(m.presets).map(x=>opt(x,x,"")).join("")}</select></label>

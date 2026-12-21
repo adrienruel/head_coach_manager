@@ -20,7 +20,7 @@ PREFIX = "custom:"
 MAX_ROLES = 5
 WHO = {"n1": "#1 (outside)", "n2": "#2", "n3": "#3", "back": "Running back", "back2": "Second back", "te": "Tight end / H-back on the edge",
        "bs1": "Backside #1", "bs2": "Backside #2"}
-NEEDS = {"any": "anywhere", "wide": "split wide", "tight": "close to the formation", "near": "close to the first role"}
+NEEDS = {"any": "anywhere", "wide": "split wide", "tight": "close to the formation", "near": "next to the first role (within 7 yards)"}
 
 
 def routes() -> List[str]:

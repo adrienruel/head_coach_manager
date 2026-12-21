@@ -101,5 +101,40 @@ class Saved(unittest.TestCase):
         self.assertEqual(PL.my_fronts("Patriots"), [])
 
 
+class Stack335(unittest.TestCase):
+    """Package 3-3-5 (trois linemen, trois linebackers, cinq defensive backs) et front « 3-3 stack »."""
+
+    def test_package_exists_and_has_its_fronts(self):
+        p = DEF_PERSONNEL["3-3-5"]
+        self.assertEqual((p.dl, p.lb, p.cb, p.s), (3, 3, 3, 2))
+        for f in ("base", "stack_33"):
+            self.assertTrue(front_allowed(f, "3-3-5"), f)
+        self.assertFalse(front_allowed("stack_33", "4-3"))
+
+    def test_stack_puts_each_linebacker_behind_a_lineman(self):
+        spots = CF.start("3-3-5", "stack_33")
+        dl = sorted(s[3] for s in spots if s[1] == "DL")
+        lb = sorted(s[3] for s in spots if s[1] == "LB")
+        self.assertEqual(dl, lb)
+        CF.clean({"name": "Stack", "personnel": "3-3-5", "spots": spots})
+
+    def test_designer_offers_the_package(self):
+        self.assertIn("3-3-5", FD.view(SAVE, "3-3-5")["personnel"])
+        self.assertIn("stack_33", [f["id"] for f in FD.view(SAVE, "3-3-5")["fronts"]])
+
+    def test_a_match_with_the_package_runs_in_both_engines(self):
+        roster.load_team("Patriots")
+        home, away = sorted(roster._LEAGUE["teams"])[:2]
+
+        class Coach:
+            def defense_call(self, state, personnel, game):
+                return ai.DefCall("3-3-5", "cover_3", "none", (None, None), False, 0.5, "stack_33")
+
+        for engine in ("abstract", "2d"):
+            game = GM.Game(roster.load_team(home).fresh(), roster.load_team(away).fresh(), seed=4, engine=engine, controllers={away: Coach()})
+            game.play()
+            self.assertGreater(len([e for e in game.events if e.defense_call and e.defense_call.get("personnel") == "3-3-5"]), 10, engine)
+
+
 if __name__ == "__main__":
     unittest.main()

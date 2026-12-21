@@ -27,11 +27,13 @@ class DefPersonnel:
     lb: int
     cb: int
     s: int
+    fit_as: str = ""          # package dont on emprunte la colonne des tableaux « fit » des jeux de course (aucune ne connaît ce package)
 
 
 DEF_PERSONNEL: Dict[str, DefPersonnel] = {
     "4-3": DefPersonnel("4-3", 4, 3, 2, 2), "3-4": DefPersonnel("3-4", 3, 4, 2, 2),
     "nickel": DefPersonnel("nickel", 4, 2, 3, 2), "dime": DefPersonnel("dime", 4, 1, 4, 2),
+    "3-3-5": DefPersonnel("3-3-5", 3, 3, 3, 2, fit_as="nickel"),          # trois linemen, trois linebackers, cinq defensive backs (le « 3-3 stack »)
 }
 
 # ----------------------------------------------------------------------------- jeux de course
@@ -533,7 +535,7 @@ class DefFront:
 
 
 DEF_FRONTS: Dict[str, DefFront] = {f.id: f for f in (
-    DefFront("base", "Base front", ("4-3", "3-4", "nickel", "dime"), 0.0, 0.0, "standard personnel alignment"),
+    DefFront("base", "Base front", ("4-3", "3-4", "nickel", "dime", "3-3-5"), 0.0, 0.0, "standard personnel alignment"),
     DefFront("over", "Over", ("4-3", "nickel"), 0.8, 0.0, "the line slides to the strong side (TE): more solid against runs to that side"),
     DefFront("under", "Under", ("4-3", "nickel"), 0.8, 0.3, "the line slides to the weak side, the SAM attaches to the TE: plugs up the interior gaps"),
     DefFront("wide_9", "Wide 9", ("4-3", "nickel", "dime"), -1.5, 1.6, "very wide ends: elite pass rush but the interior run gives way"),
@@ -544,7 +546,8 @@ DEF_FRONTS: Dict[str, DefFront] = {f.id: f for f in (
     DefFront("odd_stack", "Odd stack", ("3-4",), 0.9, 0.2, "linebackers hidden behind the line: conceals the blitz and the coverage"),
     DefFront("double_edge", "Double edge", ("nickel", "dime", "4-3"), -0.4, 0.9, "two edge rushers, two interior linemen: pass rush"),
     DefFront("goal_line", "Goal line", ("4-3", "3-4"), 3.5, -1.5, "the whole line on the ball: the short-yardage wall, no coverage behind"),
-    DefFront("mug", "Mug", ("4-3", "nickel", "3-4"), 0.5, 0.6, "two linebackers in the A-gaps: hides the blitz or the coverage until the snap"),
+    DefFront("stack_33", "3-3 stack", ("3-3-5",), 0.3, 0.4, "each linebacker stacked right behind a lineman: hides who rushes and who drops, five defensive backs behind"),
+    DefFront("mug", "Mug", ("4-3", "nickel", "3-4", "3-3-5"), 0.5, 0.6, "two linebackers in the A-gaps: hides the blitz or the coverage until the snap"),
     DefFront("amoeba", "Amoeba", ("nickel", "dime", "3-4"), -0.3, 0.7, "standing players with no fixed stance who move around: scrambles protection calls"),
     DefFront("eagle", "Eagle (5-2)", ("3-4", "nickel"), 1.0, 0.4, "five men on the line with two linebackers: run first, pressure on the outside"),
     DefFront("quarter_fill", "Quarters fill", ("nickel", "dime"), -0.6, 0.0, "strong side linebacker replaced by a defensive back: light in run, more coverage"),

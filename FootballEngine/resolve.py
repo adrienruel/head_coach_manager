@@ -366,7 +366,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     for fb in (p for p in off.rbs[1:] if p.role == "FB"):                   # le fullback ouvre la voie : surtout sur les courses inside
         lead = fb.mix(run_block_strength=.5, run_block_footwork=.3, trucking=.2)
         personnel_bonus += clip(0.05 * (lead - 60.0), -0.5, 1.5) * (1.0 if inside else 0.5)
-    fit = play.fit.get(dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + run_bonus(play, len(off.rbs))
+    fit = play.fit.get(dfn.personnel.fit_as or dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + run_bonus(play, len(off.rbs))
     if formation:
         fit += FORMATIONS[formation]["run"].get("draw" if play.id == "draw" else play.gap, 0.0)
     if option is not None:

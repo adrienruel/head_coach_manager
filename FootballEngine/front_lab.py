@@ -16,7 +16,7 @@ def _plays():
 
 def yards(play: str, front, personnel: str, n: int, pressure: str = "none", coverage: str = "cover_3", look: str = None) -> float:
     """Moyenne concédée ; `front` : identifiant d'un front, None pour la base."""
-    off_code, formation = ("11", "shotgun") if personnel in ("nickel", "dime") else ("21", "under_center")
+    off_code, formation = ("11", "shotgun") if personnel in ("nickel", "dime", "3-3-5") else ("21", "under_center")
     if play in PASS_CONCEPTS:
         off_code, formation = "11", "shotgun"
     if look:                                                 # formation imposée au jeu testé

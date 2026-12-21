@@ -15,6 +15,18 @@ async function frtPreview(){
 async function frtStart(personnel,front){
   try{const m=await api(`/api/front?personnel=${encodeURIComponent(personnel)}&front=${front}`);FRT.meta=m;FRT.design=m.design;frtPreview()}catch(e){toast(e.message,true)}
 }
+/* stack : chaque linebacker derrière un lineman (le plus proche en largeur, un lineman par linebacker quand il y en a assez) */
+function frtStack(){
+  const sp=FRT.design.spots,dl=sp.filter(s=>s[1]==="DL").sort((a,b)=>a[3]-b[3]),lb=sp.filter(s=>s[1]==="LB").sort((a,b)=>a[3]-b[3]);
+  if(!dl.length||!lb.length)return;
+  const used=new Set();
+  lb.forEach((l,i)=>{
+    let k=lb.length>1?Math.round(i*(dl.length-1)/(lb.length-1)):Math.floor(dl.length/2);
+    if(dl.length>=lb.length&&used.has(k)){const free=dl.map((_,j)=>j).filter(j=>!used.has(j)).sort((x,y)=>Math.abs(dl[x][3]-l[3])-Math.abs(dl[y][3]-l[3]));k=free[0]}
+    used.add(k);l[3]=dl[k][3];l[2]=4.5;
+  });
+  frtPreview();
+}
 async function frtSave(){
   try{FRT.meta.saved=(await api("/api/front_save",{name:FRT.name,design:FRT.design})).saved;toast("Front saved");frtDraw()}catch(e){toast(e.message,true)}
 }
@@ -66,10 +78,10 @@ function frtDraw(){
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const names={one_gap:"one gap",two_gap:"two gap",edge:"edge rush"};
   const gaps=p.error?"":["left","right"].map(side=>`<tr><td>${side}</td>${p.gaps.filter(g=>g.side===side).map(g=>`<td class="${g.line+g.backers?"":"bad"}">${g.line+g.backers?[g.line?g.line+" DL":"",g.backers?g.backers+" LB":""].filter(Boolean).join(" + "):"open"}</td>`).join("")}</tr>`).join("");
-  $("#main").innerHTML=`<div class="card"><h2>Front designer</h2>
+  custMain().innerHTML=`<div class="card"><h2>Create a front</h2>
     <p class="muted fs12">Drag your linemen (yellow) and linebackers (green). Coverages still place the defensive backs. A new or moved front starts unlearned. Saved fronts can be called in a live match; simulated games ignore them.</p>
     <div class="row mb8"><label class="muted">Personnel <select onchange="frtStart(this.value,'base')">${m.personnel.map(x=>opt(x,x,d.personnel)).join("")}</select></label>
-      <label class="muted">Start from <select onchange="frtStart(FRT.design.personnel,this.value)"><option value="">custom</option>${m.fronts.map(x=>opt(x.id,x.label,"")).join("")}</select></label></div>
+      <label class="muted">Start from <select onchange="frtStart(FRT.design.personnel,this.value)"><option value="">custom</option>${m.fronts.map(x=>opt(x.id,x.label,"")).join("")}</select></label><button class="btn" title="Put each linebacker right behind a lineman (a 3-3 stack, an odd stack...)" onclick="frtStack()">Stack the linebackers</button></div>
     ${frtSvg()}
     ${p.error?`<p class="bad">${esc(p.error)}</p>`:`<table><thead><tr><th>Offense side</th><th>A gap</th><th>B gap</th><th>C gap</th><th>Wide</th></tr></thead><tbody>${gaps}</tbody></table><p class="muted fs12">Line technique practised: ${names[p.technique]}.</p>`}
     <div class="row" style="margin-top:10px"><button class="btn" onclick="frtTest()" ${p.error?"disabled":""}>Test this front</button>
