@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
+from FootballEngine import route_tree as RT
 from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
 from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
@@ -176,6 +177,12 @@ def build(cp: CustomPlay) -> Built:
         carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in cp.spots}, report, cp.snap))
         out.free = [lab for lab in option.free if lab != carrier]
         out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core)
+    group = {s.label: s.group for s in cp.spots}
+    for lab, route in cp.changes.items():
+        if RT.blocks_first(route) and group.get(lab) == "WR":
+            out.errors.append(f"{lab} is a wide receiver: only tight ends and backs can block then release")
+    if cp.concept and cp.concept.get("others", "default") != "default" and RT.blocks_first(cp.concept["others"]):
+        out.errors.append("block then release cannot be the route of all the other players")
     if cp.kind == "pass" and not out.errors:
         default = G.CONCEPT_ROUTES.get(cp.play, G.CONCEPT_ROUTES["short"])
         out.routes = {s.label: default.get(s.label, "hitch") for s in cp.spots}

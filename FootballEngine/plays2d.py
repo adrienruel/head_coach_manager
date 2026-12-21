@@ -22,6 +22,7 @@ import itertools
 import math
 from typing import Dict, List, Optional, Tuple
 
+from FootballEngine import route_tree as RT
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
@@ -59,6 +60,13 @@ def supports(kind: str, play: str) -> bool:
     return play in (RUN_PLAYS_2D if kind == "run" else PASS_CONCEPTS_2D)
 
 
+# options de tracé (FootballEngine/route_tree.py)
+SPEED_RADIUS, SPEED_KEEP = 2.2, 0.9          # speed cut : virage plus large, vitesse gardée
+HARD_RADIUS, HARD_BRAKE, HARD_FROM, HARD_DIV = 0.6, 1.0, 62.0, 70.0        # hard cut : plus sec, relance selon le route running (payant sur les tracés cassés : comeback)
+STUTTER_LATE, STUTTER_JAM = 0.3, 9.0
+CHIP_TIME, CHIP_REACH, CHIP_STUN = 0.7, 2.6, 0.5
+DELAY_TIME, CHECK_TIME = 1.3, 0.9            # secondes de protection avant de sortir
+LOOK_DELAY = 0.5                             # le temps qu'il se montre au QB
 SCREEN_ROUTES = ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")
 RB_OUTLETS = ("checkdown", "flat", "angle")
 
@@ -1099,14 +1107,15 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and not b.side:
                 side = -G.BOOT_SIDE if pa else (1 if rng.random() < 0.5 else -1)
             pts, settle = G.route_points(name, b.x, b.y, side)
-            if sticks is not None and name in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
+            base, mods = RT.split(name)
+            if sticks is not None and base in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
                 need = los + sticks + T2.STICKS_DEPTH - pts[0][0]
                 if 0.0 < need <= 9.0:
                     pts = [(x + need, y) for x, y in pts]
-            if b.group == "WR" and name not in SCREEN_ROUTES:                  # profil : le menaceur vertical descend plus loin, le technicien coupe plus court
+            if b.group == "WR" and base not in SCREEN_ROUTES:                  # profil : le menaceur vertical descend plus loin, le technicien coupe plus court
                 deep = T2.WR_DEPTH * R.air_profile(b.p) / (1.0 + R.Tuning.WR_AIR)
                 pts = [(b.x + (x - b.x) * deep, y) for x, y in pts]
-            elif b.group == "RB" and name in RB_OUTLETS:
+            elif b.group == "RB" and base in RB_OUTLETS:
                 pts = [(x + T2.RB_SHIFT, y) for x, y in pts]
             pts = [(min(x, 109.0), y) for x, y in pts]                         # zone rouge : les routes s'arrêtent au fond de l'en-but
             short, late = _unlearned(b.p, concept.id) if name != "block" else (1.0, 0.0)
@@ -1119,6 +1128,20 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and name != "block":
                 b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
+            b.info["brk"] = "speed" if "speed" in mods else "hard" if "hard" in mods else None
+            b.info.pop("go_at", None)
+            b.info.pop("home", None)
+            b.info.pop("ready", None)
+            b.info["chip"] = "chip" in mods and b.group in ("TE", "RB")
+            b.info["stutter"] = "stutter" in mods
+            if "stutter" in mods:
+                b.info["release"] += STUTTER_LATE
+            if b.info["chip"]:
+                b.info["release"] = max(b.info["release"], CHIP_TIME + late)
+                b.info["check"] = False
+            if ("delay" in mods or "check" in mods) and b.group in ("TE", "RB"):      # bloque d'abord, sort ensuite
+                b.state, b.info["go_at"], b.info["stay"] = "block", (DELAY_TIME if "delay" in mods else CHECK_TIME) + late, "check" in mods
+                b.info["release"], b.info["check"] = 0.0, False
     ol = [b for b in w.off if b.group == "OL"]
     rush_b = [d for d in w.dfn if d.job and d.job.kind == "rush"]
     for d in rush_b:
@@ -1188,6 +1211,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
             if (press and d.group == "CB" or job.press) and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
                 jam = d.p.mix(man_coverage=.5, strength=.3, speed=.2) - r.p.mix(route__running=.5, speed=.3, strength=.2)
+                jam -= STUTTER_JAM if r.info.get("stutter") else 0.0
                 if rng.random() < logistic(jam / 10.0):
                     r.info["release"] = max(r.info["release"], 0.45 + 0.1 * rng.random())
                     lag -= 0.10
@@ -1214,7 +1238,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
-    order = [t for t in _progression(w, off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
+    order = [t for t in _progression(w, off, concept, rng) if w.body(t) is not None and (w.body(t).state == "route" or "go_at" in w.body(t).info)]
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
     screen = concept.id == "screen"
     screen_b = None
@@ -1274,8 +1298,14 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             next_read = t
         # receveurs et bloqueurs
         for b in w.off:
+            if b is not qb and b.pair is not None and "go_at" in b.info and b.state == "block" and t >= b.info["go_at"]:
+                _leave_block(w, b, qb)                                  # engagé : il lâche son bloc (sauf check release)
             if b is qb or b.pair is not None:
                 continue
+            if "go_at" in b.info and b.state == "block" and t >= b.info["go_at"]:
+                _leave_block(w, b, qb)
+            if b.info.get("chip") and t <= CHIP_TIME:
+                _chip(w, b, rush_b)
             if b.state == "route":
                 if pa and b is rb_main and t < fake_until:
                     continue
@@ -1333,7 +1363,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             threat.stun = 0.9
             w.mark("escape", player=qbp.id)
         # lectures
-        if next_read is not None and t >= next_read and i_read < len(order):
+        if next_read is not None and t >= next_read and i_read < len(order):    # ceux qui bloquent encore passent après
+            order[i_read:] = sorted((x for x in order[i_read:] if not w.body(x).info.get("home")), key=lambda x: _held(w, w.body(x)))
+        if next_read is not None and t >= next_read and i_read < len(order) and not _held(w, w.body(order[i_read])):
             r = w.body(order[i_read])
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0))
             perceived = win + rng.gauss(0.0, noise_sd)
@@ -1437,9 +1469,12 @@ def _route_step(b: Body, t: float):
             b.hold(0.3)
         return
     rr = b.attr("route running")
+    brk = b.info.get("brk")
     if b.wp < len(b.route):
         tx, ty = b.route[b.wp]
         cut = 0.5 + max(0.0, 100.0 - rr) / 90.0
+        if brk:
+            cut *= SPEED_RADIUS if brk == "speed" else HARD_RADIUS
         last = b.wp == len(b.route) - 1
         if b.dist_to(tx, ty) < (0.35 if last and b.settle else cut):
             b.wp += 1
@@ -1453,7 +1488,12 @@ def _route_step(b: Body, t: float):
             bx_, by_ = _unit(nx - tx, ny - ty)
             cos_t = ax * bx_ + ay * by_
             v_end = b.vmax * max(0.25, min(1.0, 0.55 + 0.45 * cos_t + 0.004 * (rr - 75.0)))
-        b.steer(tx, ty, factor=carry_speed_factor(b.vmax), arrive=last and b.settle, acc_mult=1.0 + (rr - 75.0) / 100.0, v_end=v_end)
+            if brk == "speed":                                # arrondi : presque pas de freinage
+                v_end = max(v_end, b.vmax * SPEED_KEEP)
+            elif brk == "hard":
+                v_end *= HARD_BRAKE
+        burst = (rr - HARD_FROM) / HARD_DIV if brk == "hard" and b.wp else 0.0      # la relance après le plant : un gain seulement s'il sait le faire
+        b.steer(tx, ty, factor=carry_speed_factor(b.vmax), arrive=last and b.settle, acc_mult=1.0 + (rr - 75.0) / 100.0 + burst, v_end=v_end)
     elif b.settle:
         b.hold(0.4)
     else:
@@ -1464,6 +1504,34 @@ def _route_step(b: Body, t: float):
             uy = 0.0
             ux = 1.0
         b.steer(b.x + ux * 3.0, G.clamp(b.y + uy * 3.0, 1.0, G.FIELD_W - 1.0), factor=carry_speed_factor(b.vmax), arrive=False)
+
+
+def _held(w: World, b: Body) -> bool:
+    """Encore en protection, ou tout juste sorti : le QB ne le regarde pas encore."""
+    return (b.state == "block" and "go_at" in b.info) or w.t < b.info.get("ready", 0.0)
+
+
+def _leave_block(w: World, b: Body, qb: Body):
+    """Bloque puis sort. En « check release », il reste s'il a un rusher à lui."""
+    if b.info.get("stay") and (b.pair is not None or b.info.get("target") is not None):
+        del b.info["go_at"]
+        b.state, b.info["home"] = "block", True
+        return
+    if b.pair is not None:
+        w.release(b.pair, "d", (qb.x, qb.y))
+    b.state, b.stun = "route", 0.0
+    b.info.pop("go_at", None)
+    b.info["ready"] = w.t + LOOK_DELAY
+    b.info.pop("target", None)
+
+
+def _chip(w: World, b: Body, rush_b):
+    """Coup d'épaule au passage : le rusher proche est ralenti, une seule fois."""
+    for d in rush_b:
+        if d.pair is None and d.dist(b) < CHIP_REACH:
+            d.stun = max(d.stun, CHIP_STUN)
+            b.info["chip"] = False
+            return
 
 
 def _pass_block_move(w: World, o: Body, qb: Body, los: float):

@@ -99,3 +99,9 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - Elle mise à la 3e fois (2 sur 2 vus), davantage ensuite, plus tôt si le coordinateur est bon ; sous 60 % pour le jeu le plus vu, la procédure ne dit rien.
 - Jeu attendu : points pour la défense et, chez une IA, tags ajustés. Autre jeu depuis la même procédure : l'attaque en profite.
 - Les jeux perso enregistrent leur motion ; l'import de playbook accepte « motion ».
+
+## Arbre des tracés et options (FootballEngine/route_tree.py)
+
+- 59 tracés classés par famille (arbre 0-9, jeu rapide, intermédiaire, traversants, profonds, doubles mouvements, backs/TE). Chaque tracé a sa note de technique.
+- Options ajoutées à un tracé (`out+speed`) : break (speed : garde la vitesse ; hard : plant, payant pour un bon receveur), fin (sit / run), release (inside / outside / stutter).
+- TE et backs : chip (frappe le rusher puis part), delay (protège puis sort), check (reste si un rusher est pour lui). Interdit aux WR. Le QB ne regarde un bloqueur sorti qu'après 0,5 s.

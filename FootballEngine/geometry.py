@@ -7,6 +7,7 @@ Repère (décisions de cadrage 2D-0) :
 Les données sont des tables lisibles (décalages en yards par rapport au ballon) : ajouter une formation, une route ou une couverture = une entrée.
 Aucune dépendance graphique ni aléatoire : les mêmes entrées donnent toujours le même alignement.
 """
+from FootballEngine import route_tree as RT
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
 from FootballEngine import custom_coverage as CC
 from FootballEngine.playbook import CUSTOM_COVERAGE_DEFS
@@ -477,6 +478,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
     "y_opt": (((10.0, 0.0), (11.5, 4.5)), True),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
     "block": ((), True),                     # reste protéger le QB
+    **RT.EXTRA,
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
 CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
@@ -660,23 +662,30 @@ def valid_path(name: str) -> bool:
 
 
 def route_shape(name: str):
-    """(waypoints relatifs, le receveur se pose) d'une route préréglée ou dessinée."""
-    return _parse_path(name) if ":" in name else ROUTES.get(name, ROUTES["hitch"])
+    """(waypoints relatifs, le receveur se pose) d'une route préréglée ou dessinée, options de fin comprises."""
+    base, mods = RT.split(name)
+    pts, settle = _parse_path(base) if ":" in base else ROUTES.get(base, ROUTES["hitch"])
+    return pts, True if "sit" in mods else False if "run" in mods else settle
 
 
 def absolute_path(name: str, inward: int) -> str:
     """Route dessinée relative -> absolue pour un joueur dont « vers l'intérieur » vaut `inward` (+1 = vers la gauche)."""
     if not name.startswith("path:"):
         return name
-    pts, settle = _parse_path(name)
-    return "abs:" + ";".join(f"{dx:g},{d * inward:g}" for dx, d in pts) + ("!" if settle else "")
+    base, mods = RT.split(name)
+    pts, settle = _parse_path(base)
+    return "+".join(("abs:" + ";".join(f"{dx:g},{d * inward:g}" for dx, d in pts) + ("!" if settle else ""),) + mods)
 
 
 def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple[float, float]], bool]:
     """Waypoints absolus d'une route pour un receveur parti de (x0, y0) ; side = côté du ballon où il est aligné."""
     pts, settle = route_shape(name)
     inward = 1 if name.startswith("abs:") else -side if side else 1
-    out = [(x0 + dx, clamp(y0 + d_in * inward, 1.0, FIELD_W - 1.0)) for dx, d_in in pts]
+    mods = RT.split(name)[1]
+    stem = (-side if side else 1) * (1.6 if "inside" in mods else -1.6 if "outside" in mods else 0.0)
+    out = [(x0 + dx, clamp(y0 + d_in * inward + stem, 1.0, FIELD_W - 1.0)) for dx, d_in in pts]
+    if stem and out:                                                       # release : un premier pas de côté avant de monter
+        out = [(x0 + 1.5, clamp(y0 + stem, 1.0, FIELD_W - 1.0))] + out
     return out, settle
 
 

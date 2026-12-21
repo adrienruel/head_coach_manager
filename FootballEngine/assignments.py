@@ -103,13 +103,14 @@ def is_play(key: str) -> bool:
 
 def nearest_route(route: str) -> str:
     """Route préréglée la plus proche d'un tracé dessiné : c'est sa technique qui sert."""
-    from FootballEngine import geometry as G
+    from FootballEngine import geometry as G, route_tree as RT
+    route = RT.split(route)[0]                                             # les options (break, release...) gardent la note du tracé
     if route in G.ROUTES:
         return route
     pts = G.route_shape(route)[0]
     probe = lambda p: (p[min(1, len(p) - 1)], p[-1])                      # noqa: E731
     target = probe(pts)
-    return min((n for n in G.ROUTES if n != "block" and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
+    return min((n for n in G.ROUTES if n != "block" and n not in RT.EXTRA and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
                key=lambda n: sum((a - b) ** 2 for u, v in zip(probe(G.ROUTES[n][0]), target) for a, b in zip(u, v)))
 
 

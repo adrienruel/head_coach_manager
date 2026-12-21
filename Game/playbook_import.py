@@ -8,6 +8,7 @@ import json
 import re
 from typing import Dict, List, Optional
 
+from FootballEngine import route_tree as RT
 from FootballEngine.motions import MOTIONS
 from FootballEngine import (concepts as C, custom_concept as CC, custom_coverage as CCV, custom_formation as CF, custom_front as CFR,
                             custom_play as CP, custom_pressure as CPR, custom_run as RUN, geometry as G, play_lab as LAB, team_settings as TS)
@@ -100,6 +101,8 @@ Run plays:
 {runs}
 
 Routes (for `changes` and concept roles): {", ".join(f"`{r}`" for r in CC.routes())}, `block`.
+Route trees: {"; ".join(f"{f}: {', '.join(n)}" for f, n in RT.FAMILIES.items())}.
+Route options, appended with `+` (one per category at most), e.g. `out+speed` or `flat+chip`: {"; ".join(f"{c}: " + ", ".join(f"`{k}` ({v})" for k, v in o.items()) for c, o in RT.MODS.items())}. `chip`, `delay` and `check` only for tight ends and backs.
 
 ### Concepts: `concepts` (only for calls that no existing play covers)
 Roles say who does what; the game finds the player in each formation. `who`: {", ".join(f"`{k}` ({v})" for k, v in CC.WHO.items())}. Receivers are counted from the sideline in.

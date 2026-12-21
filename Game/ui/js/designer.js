@@ -152,7 +152,28 @@ function dsgResult(){
 /* la conception dans la forme que le serveur renvoie avec le résultat (mêmes clés, même ordre) */
 const dsgStable=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 function dsgKey(){const d=DSG.design;return {...(d.concept?{concept:d.concept}:{}),...(d.motion?{motion:d.motion}:{}),play:d.play,personnel:d.personnel,snap:d.snap,side:d.side,choice:d.choice,changes:d.changes,spots:d.spots}}
-function dsgRouteName(r){return r.startsWith("path:")||r.startsWith("abs:")?"drawn":r.replace(/_/g," ")}
+function dsgRouteName(r){const [b,...mods]=r.split("+");return [b.startsWith("path:")||b.startsWith("abs:")?"drawn":b.replace(/_/g," "),...mods].join(" · ")}
+/* arbre des tracés : les familles, puis les options du tracé choisi (break, fin, release, bloc) */
+function dsgFamilies(cur){
+  const base=cur.split("+")[0];
+  return DSG.meta.families.map(f=>`<optgroup label="${esc(f.label)}">${f.routes.map(r=>`<option value="${r.id}" ${r.id===base?"selected":""}>${esc(r.label)}</option>`).join("")}</optgroup>`).join("");
+}
+function dsgMods(route,group,call){
+  if(!route||route==="block")return "";
+  const mods=route.split("+").slice(1);
+  return `<div class="row" style="gap:4px;margin-top:3px">${DSG.meta.mods.filter(c=>c.id!=="block"||group!=="WR").map(c=>
+    `<select class="fs12" title="${c.label}" onchange="${call}'${c.id}',this.value)"><option value="">${c.label}: —</option>${c.options.map(o=>`<option value="${o.id}" ${mods.includes(o.id)?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`).join("")}</div>`;
+}
+function dsgWithMod(route,cat,value){
+  const [base,...mods]=route.split("+"),ids=DSG.meta.mods.find(c=>c.id===cat).options.map(o=>o.id);
+  return [base,...mods.filter(m=>!ids.includes(m)),...(value?[value]:[])].join("+");
+}
+function dsgRoleMod(i,cat,v){const r=DSG.design.concept.roles[i];r.route=dsgWithMod(r.route,cat,v);dsgPreview()}
+function dsgFreeRoute(label){                                  // la retouche, sinon le tracé par défaut du joueur
+  const ch=DSG.design.changes[label];if(ch)return ch;
+  const r=(DSG.prev.assigned||{})[label]||"";return r.startsWith("abs:")?"":r;
+}
+function dsgFreeMod(label,cat,v){const r=dsgFreeRoute(label);if(!r)return;DSG.design.changes[label]=dsgWithMod(r,cat,v);dsgPreview()}
 /* concept de course : trou, schéma de bloc, linemen qui tirent, porteur, tâches */
 function dsgRunEditor(c){
   const m=DSG.meta,o=m.concept_options,r=m.run_options,p=DSG.prev;
@@ -174,9 +195,10 @@ function dsgEditor(){
   if(c.kind==="run")return dsgRunEditor(c);
   const m=DSG.meta,o=m.concept_options,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
-  const routes=cur=>(cur.startsWith("path:")?opt(cur,"drawn route",cur):"")+opt("draw","✏️ draw it…","")+m.routes.map(r=>opt(r,r.replace(/_/g," "),cur)).join("");
+  const routes=cur=>(cur.startsWith("path:")?opt(cur.split("+")[0],"drawn route",cur.split("+")[0]):"")+opt("draw","✏️ draw it…","")+opt("block","block",cur)+dsgFamilies(cur);
+  const group=r=>{const s=DSG.design.spots.find(x=>x[0]===(p.who||{})[r.who]);return s?s[1]:""};
   const rows=c.roles.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),r.who)).join("")}</select></td>
-    <td><select onchange="dsgRole(${i},'route',this.value)">${routes(r.route)}</select></td>
+    <td><select onchange="dsgRole(${i},'route',this.value)">${routes(r.route)}</select>${dsgMods(r.route,group(r),`dsgRoleMod(${i},`)}</td>
     <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).map(([k,v])=>opt(k,v,r.need)).join("")}</select></td>
     <td><button class="btn" ${i?"":"disabled"} onclick="dsgMoveRole(${i})">↑</button> <button class="btn" ${c.roles.length>1?"":"disabled"} onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
   return `<div class="card"><h2>Concept editor</h2>
@@ -185,7 +207,7 @@ function dsgEditor(){
       <label class="muted">Depth <select onchange="dsgConcept('depth',this.value)">${["auto","short","intermediate","deep"].map(x=>opt(x,x,c.depth)).join("")}</select></label>
       <label class="muted"><input type="checkbox" ${c.play_action?"checked":""} onchange="dsgConcept('play_action',this.checked)"> Play action</label>
       <label class="muted"><input type="checkbox" ${c.rollout?"checked":""} onchange="dsgConcept('rollout',this.checked)"> QB rolls out (left)</label>
-      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${m.routes.map(r=>opt(r,r.replace(/_/g," "),c.others)).join("")}</select></label></div>
+      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${opt("block","block",c.others)}${dsgFamilies(c.others)}</select></label></div>
     <table><thead><tr><th>Read</th><th>Player</th><th>Route</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a role</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
@@ -201,8 +223,8 @@ function dsgDraw(){
   const rows=p.routes.length?d.spots.map(([lab])=>{
     if(cur&&cur.kind==="run")return "";
     const route=(p.assigned||{})[lab]||"block";
-    const ch=d.changes[lab]||"";
-    const ctl=p.free.includes(lab)?`<select onchange="dsgRoute('${lab}',this.value)"><option value="">default</option>${ch.startsWith("path:")?opt(ch,"drawn route",ch):""}${opt("draw","✏️ draw it…","")}${m.routes.map(r=>opt(r,r.replace(/_/g," "),ch)).join("")}</select>`
+    const ch=d.changes[lab]||"",base=ch.split("+")[0],group=(d.spots.find(x=>x[0]===lab)||[])[1];
+    const ctl=p.free.includes(lab)?`<select onchange="dsgRoute('${lab}',this.value)"><option value="">default</option>${base.startsWith("path:")?opt(base,"drawn route",base):""}${opt("draw","✏️ draw it…","")}${opt("block","block",ch)}${dsgFamilies(ch)}</select>${dsgMods(dsgFreeRoute(lab),group,`dsgFreeMod('${lab}',`)}`
       :`<span class="muted">${p.covered.includes(lab)?"covered: must block":"required by the concept"}</span>`;
     return `<tr><td><b>${lab}</b></td><td>${esc(dsgRouteName(route))}</td><td>${ctl}</td></tr>`}).join(""):"";
   const tool=["formation","concept","play"].includes(CUS.tool)?CUS.tool:"play";

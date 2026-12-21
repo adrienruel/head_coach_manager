@@ -13,7 +13,7 @@ import json
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
+from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, custom_run as RUN, geometry as G, plays2d, route_tree as RT
 from FootballEngine.playbook import DEPTHS, PASS_CONCEPTS, PassConcept
 
 PREFIX = "custom:"
@@ -28,7 +28,10 @@ def routes() -> List[str]:
 
 
 def allowed(route: str) -> bool:
-    return route in routes() or G.valid_path(route)
+    base, mods = RT.split(route)
+    if base == "block":
+        return not mods
+    return RT.mods_ok(mods) and (base in routes() or G.valid_path(base))
 
 
 def clean(d: dict) -> dict:
@@ -139,6 +142,8 @@ def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]]
             return None, f"{lab} must be close to the formation"
         if r["need"] == "near" and first and abs(look.spots[lab].dy - look.spots[first].dy) > CE.RUB_MAX_GAP:
             return None, f"{lab} is too far from {first}"
+        if not is_run(d) and RT.blocks_first(r["route"]) and look.spots[lab].group == "WR":
+            return None, f"{lab} is a wide receiver: only tight ends and backs can block then release"
         first = first or lab
         core[lab] = r["job"] if is_run(d) else r["route"]
     return core, ""
