@@ -1,9 +1,10 @@
 """Couvertures créées par le joueur : missions et règles."""
 import os
+import random
 import tempfile
 import unittest
 
-from FootballEngine import ai, custom_coverage as CC, front_lab as LAB, game as GM, geometry as G, knowledge as KN, resolve as R, roster, team_settings as TS
+from FootballEngine import ai, custom_coverage as CC, front_lab as LAB, game as GM, geometry as G, knowledge as KN, plays2d, resolve as R, roster, team_settings as TS
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL
 from Game import coverage_designer as CD, live_match, playbook_learning as PL
 
@@ -116,3 +117,25 @@ class Reads(unittest.TestCase):
     def test_bad_rule(self):
         with self.assertRaises(ValueError):
             CC.clean({"name": "x", "personnel": "4-3", "players": CC.side_style("4-3", "left", "palms"), "reads": {"left": {"out": ["3", "1"]}}})
+
+
+class Review(unittest.TestCase):
+    def test_reads_count_receivers_after_the_motion(self):
+        roster.load_team("Patriots")
+        off = R.build_off_unit(roster.load_team("Patriots").fresh(), __import__("FootballEngine.playbook", fromlist=["x"]).OFF_PERSONNEL["11"])
+        dfn = R.build_def_unit(roster.load_team("Patriots").fresh(), DEF_PERSONNEL["4-3"])
+        slots = G.offense_alignment(off, "shotgun", 50.0, G.MID)
+        defs, jobs = G.defense_alignment(dfn, "cover_4", dfn.dl, slots, 50.0, G.MID)
+        w = plays2d.World(random.Random(0), 50.0, G.MID, slots, defs, jobs, False)
+        mover = next(b for b in w.off if b.group == "WR" and b.y0 > G.MID)
+        mover.y0 = G.MID - 20.0                                                   # parti à droite en motion
+        left = plays2d._numbers(w, w.body(dfn.cb[0]), "left")
+        right = plays2d._numbers(w, w.body(dfn.cb[1]), "right")
+        self.assertNotIn(mover.p, left)
+        self.assertIs(right[0], mover.p)
+
+    def test_mirror_for_right_side_trips(self):
+        d = CC.mirror(coverage(preset="Trips"))
+        self.assertEqual(list(d["reads"]), ["right"])
+        self.assertIn("poach_right", [r["job"] for r in d["players"]])
+        self.assertEqual(CC.mirror(d)["players"], coverage(preset="Trips")["players"])

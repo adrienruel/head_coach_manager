@@ -59,8 +59,10 @@ def check_pressure(d: dict, n: int = 150) -> Dict:
 
 def check_coverage(d: dict, n: int = 150) -> Dict:
     """Couverture du joueur face à la Cover 3, sans blitz."""
-    trips = any(r["job"].startswith(("read_third_", "poach_")) for r in d["players"])        # règle de trips : testée contre trips
-    out = _compare(d["personnel"], (None, "none", CCV.coverage_id(d)), n, "trips" if trips else None)
+    sides = {r["job"].rsplit("_", 1)[1] for r in d["players"] if r["job"].startswith(("read_third_", "poach_"))}
+    trips = bool(sides)                                                             # règle de trips : testée contre trips
+    tested = CCV.mirror(d) if sides == {"right"} else d                             # la formation trips du jeu est à gauche
+    out = _compare(d["personnel"], (None, "none", CCV.coverage_id(tested)), n, "trips" if trips else None)
     out["look"] = "trips" if trips else "base"
     return out
 

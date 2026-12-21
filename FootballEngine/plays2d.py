@@ -1532,10 +1532,20 @@ def _backpedal(w: World, d: Body, role: int, one, key, t: float):
     d.steer(tx, r.y if role == 0 else d.y0, arrive=tx - d.x < 0.5, v_end=max(r.speed, 1.0))
 
 
+def _numbers(w: World, d: Body, side: str) -> list:
+    """#1, #2, #3 du côté tels qu'ils sont au snap, motion comprise (le plus large d'abord, le back en dernier) ; None s'il n'y a personne."""
+    if "numbers" not in d.info:
+        mine = sorted((r for r in w.off if r.group in ("WR", "TE", "RB") and (r.y0 > w.ball_y) == (side == "left")),
+                      key=lambda r: (r.group == "RB", -abs(r.y0 - w.ball_y)))
+        d.info["numbers"] = ([r.p for r in mine] + [None] * 3)[:3]
+    return d.info["numbers"]
+
+
 def _read_two(w: World, d: Body, t: float, los: float):
     """Règle de lecture : le défenseur regarde le #2 ou le #3 (vertical, dehors, dedans) puis prend un receveur, sa zone, ou aide en profondeur."""
     job = d.job
-    role, cases, one, two, three = job.read
+    role, cases, side = job.read
+    one, two, three = _numbers(w, d, side)
     watched = two if role < 2 else three
     r2 = w.body(watched) if watched is not None else None
     seen = d.info.get("case")

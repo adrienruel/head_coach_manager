@@ -173,6 +173,16 @@ def clean(d: dict) -> dict:
     return out
 
 
+def mirror(d: dict) -> dict:
+    """La même couverture en miroir (gauche <-> droite)."""
+    swap = lambda s: s.replace("left", "\0").replace("right", "left").replace("\0", "right")  # noqa: E731
+    who = {"cb1": "cb2", "cb2": "cb1", "s1": "s2", "s2": "s1"}
+    out = {**d, "players": [{**r, "who": who.get(r["who"], r["who"]), "job": swap(r["job"])} for r in d["players"]]}
+    if d.get("reads"):
+        out["reads"] = {swap(side): rule for side, rule in d["reads"].items()}
+    return clean(out)
+
+
 def family(d: dict) -> str:
     men = sum(1 for r in d["players"] if r["job"] in MEN)
     return "man" if men and men * 2 >= len(d["players"]) else "zone"

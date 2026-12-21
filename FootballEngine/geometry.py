@@ -343,7 +343,7 @@ def _read_job(s: Slot, role: int, cases: dict, receivers: list, side: str, jobs,
         s.y = ball_y + sign * clamp(wide, 4.0, 9.0)             # pas plus large : il reste un défenseur contre la course
         s.x = los + 10.0
     jobs[id(s.player)] = Job("zone", x=los + (14.0 if deep else 8.0), y=s.y, deep=deep,
-                             read=(role, cases, one.player if one else None, two.player if two else None, three.player if three else None))
+                             read=(role, cases, side))       # les numéros sont comptés au snap (après motion)
 
 
 def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
