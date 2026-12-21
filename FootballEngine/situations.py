@@ -15,7 +15,7 @@ from typing import Iterable, Optional
 from FootballEngine import knowledge as KN
 
 SITUATIONS = ("goal_line", "short_yardage", "third_long", "third_down", "red_zone", "two_minute", "five_minute")       # ordre de priorité quand une action relève de plusieurs situations
-LABELS = {"goal_line": "Goal line", "short_yardage": "Short yardage", "third_long": "3rd and long", "third_down": "3rd and medium", "red_zone": "Red zone",
+LABELS = {"goal_line": "Goal line", "short_yardage": "Short yardage", "third_long": "3rd/4th and long", "third_down": "3rd/4th and medium", "red_zone": "Red zone",
           "two_minute": "2-minute offense", "five_minute": "5-minute offense"}
 GOAL_LINE_FROM = 97           # à 3 yards de l'en-but ou moins
 LONG_FROM = 7                 # 3e essai (ou plus) à 7 yards ou plus : « long »
@@ -31,9 +31,12 @@ MAX_POINTS = 4.0
 WEIGHT = {"goal_line": 1.0, "short_yardage": 1.0, "third_long": 1.0, "third_down": 1.0, "red_zone": 1.0, "two_minute": 0.8, "five_minute": 0.8}
 # priorité de la semaine : la situation travaillée en premier (les autres un peu moins) ; effet sur ce match, et sur l'apprentissage des joueurs
 FOCUS_BONUS, FOCUS_COST = 1.5, 0.5
-# réussite d'une action (1er essai ou touchdown) dans chaque situation, moyenne de la ligue (moteur abstrait) : référence du conseil du staff
-# (goal_line, third_long et five_minute : estimations de départ à recalibrer sur un health check ; les autres viennent du moteur)
-LEAGUE_SUCCESS = {"goal_line": 0.58, "short_yardage": 0.65, "third_long": 0.28, "third_down": 0.42, "red_zone": 0.335, "two_minute": 0.32, "five_minute": 0.38}
+# réussite d'une action (1er essai ou touchdown) dans chaque situation, moyenne de la ligue (moteur abstrait) : référence du conseil du staff, mesurée sur 19 saisons
+# simulées par le health check (22/12) ; « third_long » et « third_down » comptent aussi les 4es essais tentés à 7 yards et plus / 3 à 6 yards, d'où un taux plus haut qu'un
+# 3e essai seul. Repère NFL (Football Perspective, passes au 3e essai, 1997-2017) : 36 % de premiers downs à 5-10 yards, 44 % à 4 yards, 40 % à 5 yards ; le moteur en passe donne
+# 48 % / 38 % / environ 34 % (300 matchs), et 40,4 % de 3es essais convertis au total (NFL 38-42 %) : le moteur est dans la fourchette, donc la moyenne de la ligue simulée sert de référence.
+# Sans source NFL pour goal_line, short_yardage, red_zone, two_minute et five_minute (le 5-minute offense cherche l'horloge, pas le premier down) : mesure du moteur seulement.
+LEAGUE_SUCCESS = {"goal_line": 0.55, "short_yardage": 0.68, "third_long": 0.22, "third_down": 0.51, "red_zone": 0.30, "two_minute": 0.29, "five_minute": 0.25}
 
 
 def classify(down: int, distance: int, yard_line: int, quarter: int, clock: int, mode: Optional[str] = None) -> Optional[str]:

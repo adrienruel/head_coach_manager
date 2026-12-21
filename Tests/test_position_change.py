@@ -35,3 +35,14 @@ class Conversion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NeverConverted(unittest.TestCase):
+    def test_a_player_without_conversion_year_can_be_converted(self):
+        """converted_year vide (joueur arrivé après la création de la colonne) : « NaN or 0 » restait NaN et int() plantait ; balance_ai abandonnait donc en silence (guards manquants)."""
+        ratings, potentials = pd.read_csv(C.RATINGS), pd.read_csv(C.POTENTIALS)
+        ol = ratings[ratings["position"] == "OL"]
+        pid = ol[roles.classify(ol) == "OT"].sort_values("grade", ascending=False).iloc[0]["player_id"]
+        ratings["converted_year"] = float("nan")
+        C.convert(pid, "OL", "G", 2030, ratings, potentials, write=False)
+        self.assertEqual(roles.classify(ratings[ratings["player_id"] == pid]).iloc[0], "G")

@@ -98,7 +98,7 @@ GM_ROUTES = {"/api/prospect_scout", "/api/predraft_pick", "/api/predraft_next", 
              "/api/trade_execute", "/api/block", "/api/swap_accept", "/api/offer_accept", "/api/roster_flag", "/api/extend",
              "/api/draft_pick", "/api/draft_shop", "/api/draft_shop_accept", "/api/draft_auto", "/api/draft_offer", "/api/draft_proposal", "/api/draft_sim", "/api/draft_skip",
              "/api/draft_sim_rest", "/api/draft_finish", "/api/udfa_sign", "/api/preseason_observe"}
-COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", "/api/training_focus", "/api/dev_focus_set", "/api/captains_set", "/api/locker_request", "/api/team_building", "/api/dev_focus_many", "/api/st_practice", "/api/week_plan", "/api/meeting_focus", "/api/week_training", "/api/call_sheet_set", "/api/live_start", "/api/live_decide", "/api/day_plan_set", "/api/day_plan_clear"}
+COACH_ROUTES = {"/api/depth_set", "/api/depth_reset", "/api/training_camp_run", "/api/training_focus", "/api/dev_focus_set", "/api/captains_set", "/api/locker_request", "/api/team_building", "/api/dev_focus_many", "/api/st_practice", "/api/week_plan", "/api/meeting_focus", "/api/week_training", "/api/call_sheet_set", "/api/live_start", "/api/live_decide", "/api/day_plan_set", "/api/day_plan_clear", "/api/day_next", "/api/day_skip_to", "/api/sit_practice", "/api/nh_practice", "/api/team_settings", "/api/season_start_shift"}
 
 
 CAREER_GM_ROUTES = {"/api/roster_flag"}

@@ -228,7 +228,7 @@ def _feature_metrics(year):
     from FootballEngine import situations as SIT
     regular, playoff = [], {}
     for name in glob.glob(f"Games/{year}/GameLogs/*_events.json"):
-        gid = os.path.basename(name).split("_")[0]
+        gid = os.path.basename(name)[:-len("_events.json")]          # « 12 » en saison régulière, « WC_1 », « DR_2 », « CCG_AFC », « SB » en playoffs
         if gid.isdigit():
             regular.append(name)
         else:

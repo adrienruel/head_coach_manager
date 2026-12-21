@@ -24,7 +24,7 @@ RUNOFF_GAIN = 9                    # secondes gagnées par jeu hors 2-minute dri
 BASE_RATE, TEMPO_SLOPE, MAX_RATE = 0.0, 0.0030, 0.30   # part des jeux en no huddle d'une attaque rapide (hors 2-minute drill)
 BASIC = ("short", "intermediate", "deep")      # les passes génériques (une profondeur, sans concept nommé) sont toujours dans le paquet
 BASE_RUNS = ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "stretch_left", "stretch_right", "counter_left", "counter_right")
-SCHEME_NH = {"Air Raid": 1.5, "West Coast": 1.2, "Option/RPO": 1.5, "Wide Zone": 1.0, "Air Coryell": 1.1, "Erhardt-Perkins": 1.0, "Power Run": 0.5}
+SCHEME_NH = {"Air Raid": 1.5, "West Coast": 1.2, "Option / RPO": 1.5, "Wide Zone": 1.0, "Air Coryell": 1.1, "Erhardt-Perkins": 1.0, "Power Run": 0.5}
 
 
 def key(play: str) -> str:

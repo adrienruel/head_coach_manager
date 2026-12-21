@@ -103,9 +103,27 @@ class NewFeatures(unittest.TestCase):
         self.assertEqual(self._run({"WC_1": [hurt], "DR_1": [self._play()]})["playoff_injured_played"], 0)
 
     def test_the_situation_reference_alerts_when_the_engine_drifts(self):
-        self.assertTrue(any("3rd and long" in a for a in H.extra_alerts(history(sit_third_long_rate=[0.45] * 5))))
+        self.assertTrue(any("and long" in a for a in H.extra_alerts(history(sit_third_long_rate=[0.45] * 5))))
         self.assertEqual(H.extra_alerts(history(sit_third_long_rate=[0.28] * 5)), [])
 
     def test_new_thresholds_alert(self):
         self.assertTrue(any("no huddle" in a for a in H.extra_alerts(history(no_huddle_share=[40.0] * 5))))
         self.assertTrue(any("Wear of the teams" in a for a in H.extra_alerts(history(playoff_wear_gap=[-3.0] * 5))))
+
+
+class PlayoffFiles(unittest.TestCase):
+    def test_every_playoff_game_is_counted_not_one_per_round(self):
+        import json
+        old = os.getcwd()
+        hurt = {"type": "injury", "players": {"player": {"id": "p9"}}, "situation": {}, "offense_call": {}, "on_field": {}}
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "Games", "2030", "GameLogs"))
+            for name in ("WC_1", "WC_2", "WC_3", "DR_1", "DR_2", "CCG_AFC", "CCG_NFC", "SB"):
+                with open(os.path.join(tmp, "Games", "2030", "GameLogs", f"{name}_events.json"), "w", encoding="utf-8") as f:
+                    json.dump([hurt], f)
+            try:
+                os.chdir(tmp)
+                m = H._feature_metrics(2030)
+            finally:
+                os.chdir(old)
+        self.assertAlmostEqual(m["playoff_injuries_per_game"], 1.0)              # 8 matchs, 1 blessure chacun (avant : 4 fichiers lus, 4 matchs comptés au lieu de 8)

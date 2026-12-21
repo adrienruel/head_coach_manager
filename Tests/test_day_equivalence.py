@@ -295,6 +295,22 @@ class DefenseWeek(Env):
         total = lambda b: sum(v for (p, k), v in b.gains.items() if p == "lb" and not k.startswith("sit:"))      # noqa: E731
         self.assertGreater(total(focus), total(passive) * 1.5)
 
+    def test_the_game_film_adds_the_most_called_elements_of_the_last_game(self):
+        from collections import Counter
+        book = StubBook()
+        dplayers = pd.DataFrame({"player_id": ["lb"], "team": [TEAM]})
+        calls = {TEAM: Counter({"cov:cover_4": 30, "blitz:cb_blitz": 20, "front:base": 50, "cov:cover_3": 10, "front:okie": 5, "cov:man": 2, "cov:cover_1": 1})}
+        PL._review_defense(self.save, dplayers, book, calls, TEAM)
+        learned = {k for (pid, k) in book.gains if pid == "lb"}
+        self.assertIn("cov:cover_4", learned)
+        self.assertNotIn("front:base", learned)                         # déjà dans la base : travaillée pendant les séances
+        self.assertEqual(len(learned), 2)                                # parmi les 4 plus appelés (front:base, cover_4, blitz:cb_blitz, cover_3), seuls cover_4 et cb_blitz sont hors base
+
+    def test_no_film_work_without_defensive_calls(self):
+        book = StubBook()
+        PL._review_defense(self.save, pd.DataFrame({"player_id": ["lb"], "team": [TEAM]}), book, {}, TEAM)
+        self.assertEqual(dict(book.gains), {})
+
     def test_the_weekly_step_skips_your_defense_while_the_calendar_drives(self):
         calls = {}
         with mock.patch.object(PL, "_train_defense", lambda *a, **k: calls.setdefault("skip", k.get("skip_team"))), \

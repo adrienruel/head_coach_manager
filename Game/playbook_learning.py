@@ -697,13 +697,14 @@ def _train_nohuddle(save, book):
     donnée au no huddle (0 % : rien ; 20 % : le double) et de l'enseignement du staff offensif. Un nouveau paquet (autre OC) change les jeux travaillés.
     """
     from FootballEngine import nohuddle, roster
+    from FootballEngine import team_settings as TS
     pack, rate = {}, {}
     for pid, team in book._team.items():
         if not team or pid not in book.players.index or pid not in book._offense:
             continue
         if team not in pack:
             oc = (roster.coach_table().get(team) or {}).get("OC")
-            pack[team] = nohuddle.default_package(type("T", (), {"oc": oc, "nh_package": None})()) if oc else []
+            pack[team] = nohuddle.default_package(type("T", (), {"oc": oc, "nh_package": TS.get(team).get("nh_package")})()) if oc else []      # le paquet que vous avez fixé (Teams/team_settings.json) est celui qui se répète
             rate[team] = (training.nh_share(save, team) / training.DEFAULT_NH, _teaching(team))
         f, teach = rate[team]
         if f <= 0:
@@ -744,6 +745,8 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
     skip = save.get("team") if (daily or day_calendar.driving(save)) else None
     _train(save, players, book, base, calls, skip_team=skip)
     _train_defense(save, dplayers, book, calls, skip_team=skip)
+    if skip:
+        _review_defense(save, dplayers, book, calls, skip)
     _learn_snaps(book, snaps)
     _train_special_teams(save, book)
     _train_situations(save, book, skip_team=skip)
@@ -912,6 +915,27 @@ def _train_defense(save, dplayers, book, calls, skip_team=None):
             mult = _skill_mult(team, book._pos.get(pid, ""), coord)
             for key in keys:
                 book.learn(pid, key, rate, mult)
+
+
+def _review_defense(save, dplayers, book, calls, team):
+    """
+    Votre défense, pendant que le calendrier jour par jour la conduit : la base se travaille pendant les séances (apply_day_activities), et les 4 éléments les plus appelés
+    au dernier match (le film du match, comme la défense IA) se travaillent ici, une fois par semaine, au rythme du pas hebdomadaire.
+    """
+    g = dplayers[dplayers["team"] == team]
+    if g.empty:
+        return
+    base = load_base_defense().get(team, [])
+    top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4) if k not in base]
+    if not top:
+        return
+    coord = _teaching_def(team)
+    dil = min(1.0, 6.0 / (len(base) + len(top))) ** 0.7
+    for pid in g["player_id"]:
+        rate = WEEK_RATE * book.factor(pid) * coord * dil
+        mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+        for key in top:
+            book.learn(pid, key, rate, mult)
 
 
 def decay_keep(learning):

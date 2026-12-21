@@ -219,6 +219,9 @@ ROUTE_POWERS = {
     "/api/call_sheet_set": {"offense_live", "coach_all"}, "/api/live_start": {"offense_live", "defense_live", "coach_all"}, "/api/live_decide": {"offense_live", "defense_live", "coach_all"},
     "/api/week_plan": {"offense_plan", "defense_plan", "coach_all"}, "/api/meeting_focus": {"offense_plan", "defense_plan", "coach_all"},
     "/api/day_plan_set": {"offense_plan", "defense_plan", "coach_all"}, "/api/day_plan_clear": {"offense_plan", "defense_plan", "coach_all"},
+    "/api/day_next": {"offense_plan", "defense_plan", "coach_all"}, "/api/day_skip_to": {"offense_plan", "defense_plan", "coach_all"},
+    "/api/sit_practice": {"offense_plan", "defense_plan", "coach_all"}, "/api/nh_practice": {"offense_plan", "coach_all"},
+    "/api/team_settings": {"offense_plan", "defense_plan", "coach_all"}, "/api/season_start_shift": {"coach_all"},
     "/api/week_training": {"offense_plan", "defense_plan", "coach_all"},                  # le côté que vous ne dirigez pas est ignoré (gameweek / week_days)
     "/api/training_camp_run": {"offense_plan", "coach_all"}, "/api/st_practice": {"coach_all"},
     "/api/training_focus": {"offense_dev", "coach_all"},

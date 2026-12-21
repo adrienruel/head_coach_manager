@@ -31,6 +31,19 @@ const TOURS={
     {find:()=>tutQ(".pbcard")||tutH("Playbook"),title:"Mastery",text:"Each play shows a mastery from 0 to 100: the average knowledge of the players involved. Low mastery means mistakes and weaker results in games, so a play with a low number is risky to call."},
     {find:()=>tutH("Assignments"),title:"Assignments",text:"Assignments are shared tasks (blocking schemes, pass protections, line tasks). A player learns them once and every play that uses them benefits. A play is learned with the coordinator's teaching, an assignment with the coordinator and the position coach."},
     {center:1,title:"How it grows",text:"Mastery builds up with practice during the week and in camp. The teaching rating of your coordinators and position coaches sets how fast, which is one more reason to look at the Staff screen."}]},
+  pbcalls:{tab:"playbook",name:"Motions, audibles and no huddle",steps:[
+    {find:()=>tutQ(".pbtabs"),title:"Extra views",text:"Besides the plays themselves, the playbook has views for Motions, Audibles and No huddle. Switch between them with the tabs at the top."},
+    {center:1,title:"Motions",text:"A motion is a player moving before the snap (a receiver crossing the formation, a back going out wide). It gives the defense something to read and helps against man coverage, but a poorly known motion (and an undisciplined staff) can draw an illegal motion or false start flag. Players learn a motion by running it in games and in practice."},
+    {center:1,title:"Audibles",text:"Before the game the staff writes an audible sheet: if the defense shows man, zone or a blitz, switch to this play. At the line your QB reads the defense, so his awareness matters, and he must remember the audible. If he forgets, the called play stands, with no penalty. Players then run the new play with their own mastery of it, and the choice looks at down, distance and field position, so a deep play is not swapped for a short screen when you need a first down."},
+    {center:1,title:"Who calls them",text:"By default the coordinator writes the sheet and the better he is, the more audibles it holds and the better they are chosen. The head coach or the GM can take the job instead, and you can write the sheet yourself: a sheet you set replaces the staff's. There are no defensive audibles in no huddle."},
+    {center:1,title:"No huddle",text:"In no huddle the offense skips the huddle: snaps come faster and the personnel is frozen on both sides, so the defense cannot substitute or audible. Your team calls only from a limited package of plays, practiced in the weekly no-huddle slot. A play outside the package is run with weaker execution. It is not allowed when you run the clock in the 5-minute offense."}]},
+  daycal:{tab:"daycal",name:"Training calendar",steps:[
+    {find:()=>tutH("Training calendar"),title:"Practice day by day",text:"From training camp to the Super Bowl, every day has three slots: morning and afternoon on the field, and an evening slot for film, the gym or rest. The week of a game is the days since the last game."},
+    {find:()=>tutQ("table"),title:"Plan or let the staff decide",text:"Pick what you want for any slot. The star marks the staff pick, used when you set nothing and by Skip to… Rest days follow the NFL rules, and the days after a game are recovery days: practicing hard there raises wear and injury risk."},
+    {find:()=>tutB("dcNext"),title:"Next day and Skip to…",text:"Next day plays one day with your plan (or the staff's). Skip to… plays several days and stops before a game. Players learn plays, situations and defensive elements as the days are played. Wear and training risk follow what you chose: more gym and fewer rests wear the squad more."},
+    {center:1,title:"What to practice",text:"Play packages (short passes, deep passes, runs...) rehearse your offense, and a full-team session also lets the defense work its base. A defense session works fronts, coverages or blitzes twice as hard. Situations drill goal line, short yardage, 3rd and long, red zone, the 2-minute offense and the 5-minute offense. The staff advice points at the situations that cost you the most."},
+    {center:1,title:"Film and focus",text:"A film session on the next opponent gives a small bonus on the focus you chose for the week: it does not replace practice. In coordinator mode, when the head coach chooses rest, special teams, fitness or film, the slot is his; when your unit practices, you choose its focus."},
+    {center:1,title:"Playoffs",text:"The calendar follows your playoff run too: a bye for the top seed, one game a round, and two weeks before the Super Bowl. It stops once you are eliminated or have played the final."}]},
   locker:{tab:"locker",name:"Team chemistry",steps:[
     {find:()=>tutH("Team chemistry")||tutQ(".card"),title:"Team chemistry",text:"A score from 0 to 100 that gives up to ±1 attribute point to all your players in games. Morale and momentum inside a game play an additional role."},
     {find:()=>tutQ(".bar"),title:"What drives it",text:"Four parts: recent results, the morale of your starters, your coaching staff, and the leadership of the locker room. The weakest bar is where you can gain the most."},
@@ -207,7 +220,11 @@ function tutLiveArrive(){                     // appelé par renderLive : propos
 function tutOpen(id){
   closeModal();const t=TOURS[id];
   if(t.manual){if(typeof LIVE!=="undefined"&&LIVE)tutStart(id);else toast("Open a live game to see this tour.");return}
-  go(t.tab);setTimeout(()=>tutStart(id),700);
+  go(t.tab);
+  let tries=0;const wait=setInterval(()=>{                         // l'écran se charge en asynchrone : on attend que la première étape à montrer existe (5 s au plus), sinon la visite perdrait ses premières étapes
+    tries++;const first=t.steps.find(s=>!s.center);
+    if(!first||tutValid(first)||tries>25){clearInterval(wait);tutStart(id)}
+  },200);
 }
 function tutMenu(){
   const list=Object.entries(TOURS).filter(([k,t])=>!S||S.phase==="setup"||tabsFor(S.phase).includes(t.tab));

@@ -202,6 +202,14 @@ def kind_of(save, day: dt.date, games: Dict[dt.date, Dict], byes: Optional[List[
 
 
 # ----------------------------------------------------------------------------- jour courant
+def clamp_days(value, default=14, lo=1, hi=60) -> int:
+    """Nombre de jours demandé à la vue du calendrier : un entier entre `lo` et `hi` (une valeur absurde ou illisible ne bloque pas le serveur)."""
+    try:
+        return max(lo, min(hi, int(value)))
+    except (TypeError, ValueError):
+        return default
+
+
 def current_day(save, games: Optional[Dict[dt.date, Dict]] = None) -> dt.date:
     """Jour courant : celui du save, sinon déduit de l'avancement du jeu (camp joué, pré-saison jouée, semaines jouées)."""
     cd = save.get("calendar_day")
@@ -212,9 +220,11 @@ def current_day(save, games: Optional[Dict[dt.date, Dict]] = None) -> dt.date:
         st = save.get("preseason") or {}
         step, camp = int(st.get("step", 0) or 0), int(st.get("camp_week", 0) or 0)
         w1 = CAL.week1(year, _shift(save))
-        if step >= 1:
-            return w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[min(step, len(CAL.PRESEASON_OFFSETS)) - 1] + 1)
         first_pre = w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
+        if step >= 2:                                                  # step = étapes jouées : 1 = camps finis, k + 1 = le match k est joué
+            return w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[min(step - 1, len(CAL.PRESEASON_OFFSETS)) - 1] + 1)
+        if step == 1:
+            return first_pre
         return min(CAL.camp_open(year) + dt.timedelta(weeks=camp), first_pre)
     if save.get("phase") == "season":
         done = int(save.get("week", 0) or 0)
