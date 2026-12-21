@@ -127,7 +127,13 @@ DL `dx` {CFR.LIMITS["DL"][0]} to {CFR.LIMITS["DL"][1]} and `|dy| <= {CFR.LINE_WI
 {_table(CPR.PATHS)}
 
 ### Coverages: `coverages`
-`{{"name", "personnel", "players": [{{"who", "job", "rule"}}]}}`: the players in coverage. `rule` for a zone: `sit` or `match`; for a man job: `off` or `press`. `job`:
+`{{"name", "personnel", "players": [{{"who", "job", "rule"}}], "reads"}}`: the players in coverage. `rule` for a zone: `sit` or `match`; for a man job: `off` or `press`; for a read job: `read`.
+
+Pattern-reading calls (Quarters, Palms / 2-read...) use the `read_*` jobs: an outside and an inside defender on the same side read #2. `reads` gives each side's rule:
+`{{"left": {{"vertical": [outside, inside], "out": [...], "in": [...]}}, "right": ...}}` with `"1"` (takes #1), `"2"` (takes #2) or `"help"` (helps deep on #1).
+Quarters: `{json.dumps(CCV.QUARTERS)}`. Palms: `{json.dumps(CCV.PALMS)}`. A side can be man, zone or a read rule independently of the other.
+
+`job`:
 {_table(CCV.JOBS)}
 
 A playbook call such as "Cover 3 buzz with a Will blitz" is one coverage plus one pressure.

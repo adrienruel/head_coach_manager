@@ -83,3 +83,10 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - Écran « Import playbook » : le joueur télécharge un fichier de contexte (généré depuis le code : jeux, concepts, limites, format), le donne à l'IA de son choix avec son playbook (PDF, PowerPoint), puis dépose le fichier JSON rendu. Le jeu n'appelle aucune IA.
 - Formations, concepts, jeux, fronts, pressions et couvertures passent par les mêmes contrôles que dans les éditeurs. Rapport avant écriture : importé, ajusté (≈), refusé avec la raison (à renvoyer à l'IA). L'IA liste dans `not_imported` ce qu'elle n'a pas pu traduire.
 - Même nom = remplacement ; limites de chaque section respectées ; tout ce qui est importé part à 0 comme une création du joueur.
+
+## Trois styles de couverture : man, zone, règles
+
+- Chaque côté se règle à part (Man, Zone, Palms, Quarters) et se mélange librement ; les joueurs du milieu gardent leur mission.
+- Règle de lecture : un défenseur extérieur et un intérieur lisent le #2 (vertical à 8 yards, sorti tôt, dedans ou resté) et prennent le #1, le #2 ou aident en profondeur sur le #1, selon la table du côté (modifiable). Le back compte comme #2 s'il n'y a qu'un receveur.
+- Lecture ratée : selon la maîtrise de la couverture et la lucidité du défenseur, il applique un autre cas.
+- La Cover 4 du livre est une Quarters de lecture (et non plus quatre zones profondes).

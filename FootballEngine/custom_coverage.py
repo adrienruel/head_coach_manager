@@ -29,13 +29,36 @@ ZONES = {
     "hook_left": ("Short zone, offense left", 8.0, 0.64), "hook_middle": ("Short zone, middle", 8.0, None), "hook_right": ("Short zone, offense right", 8.0, 0.36),
 }
 MEN = {**{f"man_{side}_{n}": f"Man on #{n}, offense {side}" for side in ("left", "right") for n in (1, 2, 3)}, "man_back": "Man on the running back"}
-JOBS = {**{k: v[0] for k, v in ZONES.items()}, **MEN}
+# règles de lecture du #2 : pour chaque cas, ce que prennent le défenseur extérieur et l'intérieur (« 1 », « 2 » ou « help » : aide profonde sur le #1)
+READS = {f"read_{role}_{side}": f"Read #2, offense {side}: {name} defender" for side in ("left", "right") for role, name in (("out", "outside"), ("in", "inside"))}
+CASES = {"vertical": "#2 goes vertical", "out": "#2 goes out early", "in": "#2 goes inside or stays"}
+TAKES = {"1": "takes #1", "2": "takes #2", "help": "helps deep on #1"}
+QUARTERS = {"vertical": ["1", "2"], "out": ["1", "help"], "in": ["1", "help"]}
+PALMS = {"vertical": ["1", "2"], "out": ["2", "1"], "in": ["1", "help"]}
+JOBS = {**{k: v[0] for k, v in ZONES.items()}, **MEN, **READS}
 ZONE_RULES = {"sit": "Stay in the zone", "match": "Match the first receiver in"}
 MAN_RULES = {"off": "With a cushion", "press": "Press at the line"}
 
 
 def rules(job: str) -> dict:
-    return MAN_RULES if job in MEN else ZONE_RULES
+    return MAN_RULES if job in MEN else {"read": "Follows the side's rule"} if job in READS else ZONE_RULES
+
+
+def _clean_reads(reads, players) -> dict:
+    """Règle de chaque côté qui a des lecteurs (Quarters par défaut)."""
+    reads = reads if isinstance(reads, dict) else {}
+    out = {}
+    for side in ("left", "right"):
+        if not any(r["job"] in READS and r["job"].endswith(side) for r in players):
+            continue
+        rule = reads.get(side) or QUARTERS
+        out[side] = {}
+        for case in CASES:
+            takes = [str(x) for x in (rule.get(case) or QUARTERS[case])]
+            if len(takes) != 2 or any(x not in TAKES for x in takes):
+                raise ValueError(f"Invalid rule for {CASES[case]}: {takes}")
+            out[side][case] = takes
+    return out
 
 
 def _preset(personnel: str, deep, under=(), men=()):
@@ -65,6 +88,27 @@ def _preset(personnel: str, deep, under=(), men=()):
     return [{"who": w, "job": j, "rule": next(iter(rules(j)))} for w, j in out.items()]
 
 
+def side_style(personnel: str, side: str, style: str) -> list:
+    """Missions du corner et du safety d'un côté pour un style (man, zone, palms, quarters)."""
+    i = 1 if side == "left" else 2
+    cb, s = f"cb{i}", f"s{i}"
+    if style == "man":
+        jobs = ((cb, f"man_{side}_1", "off"), (s, f"man_{side}_2", "off"))
+    elif style == "zone":
+        jobs = ((cb, f"flat_{side}", "sit"), (s, f"deep_half_{side}", "sit"))
+    else:
+        jobs = ((cb, f"read_out_{side}", "read"), (s, f"read_in_{side}", "read"))
+    have = set(slots(personnel))
+    return [{"who": w, "job": j, "rule": r} for w, j, r in jobs if w in have]
+
+
+def _read_preset(personnel: str, style: str) -> list:
+    lbs = [f"lb{i + 1}" for i in range(DEF_PERSONNEL[personnel].lb)]
+    ys = {spot[0]: spot[3] for spot in positions(personnel)}
+    under = [{"who": w, "job": j, "rule": "sit"} for w, j in zip(sorted(lbs, key=lambda w: -ys[w]), ("hook_left", "hook_middle", "hook_right"))]
+    return side_style(personnel, "left", style) + side_style(personnel, "right", style) + under
+
+
 def presets(personnel: str) -> dict:
     cb, s = ("cb", "s", "lb"), ("s", "cb", "lb")
     under = ("flat_left", "flat_right", "hook_left", "hook_right", "hook_middle")
@@ -72,7 +116,8 @@ def presets(personnel: str) -> dict:
     return {
         "Cover 3": _preset(personnel, (("deep_left_third", cb), ("deep_right_third", cb), ("deep_middle", s)), under[:4]),
         "Cover 2": _preset(personnel, (("deep_half_left", s), ("deep_half_right", s)), under),
-        "Quarters": _preset(personnel, (("quarter_left_out", cb), ("quarter_right_out", cb), ("quarter_left_in", s), ("quarter_right_in", s)), under[2:]),
+        "Quarters": _read_preset(personnel, "quarters"),
+        "Palms": _read_preset(personnel, "palms"),
         "Man, one deep": _preset(personnel, (("deep_middle", s),), ("hook_middle",), man),
     }
 
@@ -96,7 +141,11 @@ def clean(d: dict) -> dict:
         players.append({"who": who, "job": job, "rule": rule if rule in rules(job) else next(iter(rules(job)))})
     if len({r["who"] for r in players}) != len(players):
         raise ValueError("A player can only have one assignment.")
-    return {"name": name, "personnel": personnel, "players": sorted(players, key=lambda r: order.index(r["who"]))}
+    out = {"name": name, "personnel": personnel, "players": sorted(players, key=lambda r: order.index(r["who"]))}
+    reads = _clean_reads(d.get("reads"), players)
+    if reads:
+        out["reads"] = reads
+    return out
 
 
 def family(d: dict) -> str:

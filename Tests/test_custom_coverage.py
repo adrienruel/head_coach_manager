@@ -92,3 +92,27 @@ class Saved(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Reads(unittest.TestCase):
+    def test_book_cover_4_and_presets_read_number_two(self):
+        d = coverage(preset="Palms")
+        d = CC.clean({**d, "reads": {"left": CC.PALMS, "right": CC.QUARTERS}})
+        dfn, _, jobs = Coverage().jobs(d)
+        self.assertEqual(sum(1 for j in jobs.values() if j.read), 4)
+        self.assertEqual(d["reads"]["left"]["out"], ["2", "1"])
+        roster.load_team("Patriots")
+        off = R.build_off_unit(roster.load_team("Patriots").fresh(), __import__("FootballEngine.playbook", fromlist=["x"]).OFF_PERSONNEL["11"])
+        _, book = G.defense_alignment(dfn, "cover_4", dfn.dl, G.offense_alignment(off, "shotgun", 50.0, G.MID), 50.0, G.MID)
+        self.assertEqual(sum(1 for j in book.values() if j.read), 4)
+
+    def test_sides_can_be_mixed(self):
+        players = CC.side_style("4-3", "left", "palms") + CC.side_style("4-3", "right", "man")
+        d = CC.clean({"name": "Mix", "personnel": "4-3", "players": players, "reads": {"left": CC.PALMS}})
+        self.assertEqual(list(d["reads"]), ["left"])
+        for p in LAB._plays():
+            LAB.yards(p, None, "4-3", 3, coverage=CC.coverage_id(d))
+
+    def test_bad_rule(self):
+        with self.assertRaises(ValueError):
+            CC.clean({"name": "x", "personnel": "4-3", "players": CC.side_style("4-3", "left", "palms"), "reads": {"left": {"out": ["3", "1"]}}})

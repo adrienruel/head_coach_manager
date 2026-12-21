@@ -209,6 +209,7 @@ class Job:
     deep: bool = False
     press: bool = False           # homme : press à la ligne (couverture du joueur)
     match: bool = False           # zone : le premier receveur qui entre est pris en individuelle (couverture du joueur)
+    read: Optional[tuple] = None  # règle de lecture : (rôle 0 extérieur / 1 intérieur, cas, #1, #2) ; la mission se décide après le snap
 
 
 def _receivers(off_slots: Sequence[Slot]) -> List[Slot]:
@@ -246,7 +247,7 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
     recv = _receivers(off_slots)
     wrs = [s for s in recv if s.group == "WR"]
     mine = CUSTOM_COVERAGE_DEFS.get(coverage)
-    two_high = coverage in TWO_HIGH or bool(mine) and sum(1 for r in mine["players"] if r["who"][0] == "s" and CC.ZONES.get(r["job"], ("", 0))[1] >= 14) >= 2
+    two_high = coverage in TWO_HIGH or bool(mine) and sum(1 for r in mine["players"] if r["who"][0] == "s" and (r["job"].startswith("read_in") or CC.ZONES.get(r["job"], ("", 0))[1] >= 14)) >= 2
     # corners : sur les receveurs extérieurs puis les slots
     for i, p in enumerate(dfn.cb):
         if i < len(wrs):
@@ -279,6 +280,14 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
                         s.x, s.y = los + 1.0, t.y
     else:
         _zone_jobs(coverage, cover, jobs, los, ball_y)
+        if coverage == "cover_4":                               # vraie Quarters : les quatre « profonds » lisent le #2 de leur côté
+            sides = _by_side(recv, ball_y)
+            for s in cover:
+                j = jobs.get(id(s.player))
+                if j and j.deep:
+                    side = "left" if j.y > MID else "right"
+                    role = 0 if abs(j.y - MID) > FIELD_W * 0.25 else 1
+                    _read_job(s, role, CC.QUARTERS, sides[side], side, jobs, los, ball_y, align=False)   # places du livre (course inchangée)
     return out, jobs
 
 
@@ -308,6 +317,28 @@ def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
         jobs[id(s.player)] = Job("zone", x=los + 8.0, y=ball_y, deep=False)
 
 
+def _by_side(recv: List[Slot], ball_y: float) -> Dict[str, list]:
+    """Receveurs de chaque côté, #1 (le plus large) d'abord ; le back compte en dernier."""
+    return {side: sorted((r for r in recv if (r.y > ball_y) == (side == "left")), key=lambda r: (r.group == "RB", -abs(r.y - ball_y)))
+            for side in ("left", "right")}
+
+
+def _read_job(s: Slot, role: int, cases: dict, receivers: list, side: str, jobs, los, ball_y, align: bool = True):
+    """Défenseur d'une règle : aligné sur son receveur, il attend de voir ce que fait le #2."""
+    sign = 1.0 if side == "left" else -1.0
+    one = receivers[0] if receivers else None
+    two = receivers[1] if len(receivers) > 1 else None
+    if not align:
+        pass
+    elif role == 0:
+        s.y, s.x = (one.y if one else ball_y + sign * 14.0), los + 7.0
+    else:
+        wide = abs(two.y - ball_y) * 0.8 if two and two.group != "RB" else 7.0
+        s.y = ball_y + sign * clamp(wide, 4.0, 9.0)             # pas plus large : il reste un défenseur contre la course
+        s.x = los + 10.0
+    jobs[id(s.player)] = Job("zone", x=los + 14.0, y=s.y, deep=True, read=(role, cases, one.player if one else None, two.player if two else None))
+
+
 def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
     """Couverture du joueur : chaque place reçoit sa mission, et les défenseurs s'alignent en conséquence."""
     groups = {"dl": dfn.dl, "lb": dfn.lb, "cb": dfn.cb, "s": dfn.s}
@@ -319,9 +350,14 @@ def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball
     wide = {side: sorted((r for r in recv if r.group != "RB" and (r.y > ball_y) == (side == "left")), key=lambda r: -abs(r.y - ball_y))
             for side in ("left", "right")}
     backs = [r for r in recv if r.group == "RB"]
+    sides = _by_side(recv, ball_y)
     for s in cover:
         r = plan.get(id(s.player))
         job = r["job"] if r else "hook_middle" if s.y == ball_y else "hook_left" if s.y > ball_y else "hook_right"
+        if job in CC.READS:
+            _, role, side = job.split("_")
+            _read_job(s, 0 if role == "out" else 1, (mine.get("reads") or {}).get(side) or CC.QUARTERS, sides[side], side, jobs, los, ball_y)
+            continue
         if job in CC.MEN:
             if job == "man_back":
                 side, target = None, backs[0] if backs else None

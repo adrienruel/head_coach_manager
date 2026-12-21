@@ -222,6 +222,9 @@ def _rushers(dfn, blitz: Optional[Blitz]):
 STICK_ROUTES = frozenset({"hitch", "stick", "curl", "out", "quick_out", "quick_in", "dig"})
 
 
+READ_DEPTH = 8.0      # yards : au-delà, le #2 est « vertical »
+
+
 def _send(w: "World", dfn, blitz: Optional[Blitz]):
     """Pression du joueur : chemin (trou visé) et départ de chaque rusher."""
     mine = CUSTOM_PRESSURES.get(blitz.id) if blitz is not None else None
@@ -325,6 +328,7 @@ class World:
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
         self.flags_screen = False
+        self.cov_id = ""
         self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
         self.st = False                        # retour de coup de pied (FootballEngine/returns2d.py) : duels de blocage génériques
 
@@ -1047,6 +1051,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
     _send(w, dfn, blitz)
+    w.cov_id = cov.id
     qb = w.body(qbp)
     w.holder = qb
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
@@ -1504,6 +1509,61 @@ def _new_pass_blocks(w: World, common: float):
             break
 
 
+def _misread_odds(p, cov_id: str) -> float:
+    """Chance de se tromper de cas : une règle mal connue ou un défenseur peu lucide laisse un receveur seul."""
+    known = KN.mastery_of(p, f"cov:{cov_id}")
+    return max(0.02, min(0.35, 0.04 + 0.22 * (1.0 - known / 100.0) - 0.002 * (p.mix(awareness=1.0) - 75.0)))
+
+
+def _backpedal(w: World, d: Body, role: int, one, r2, t: float):
+    """Avant de trancher, il recule au-dessus de son receveur (l'extérieur : le #1 ; l'intérieur : le #2) sans se laisser déposer."""
+    r = w.body(one) if role == 0 and one is not None else r2
+    if r is None:
+        d.steer(d.x0 + 3.0, d.y0, factor=0.45)
+        return
+    cushion = max(2.5, (d.x0 - r.x0) - 1.5 * t)
+    tx = max(r.x + cushion + 0.35 * max(0.0, r.vx), d.x0)
+    d.steer(tx, r.y if role == 0 else d.y0, arrive=tx - d.x < 0.5, v_end=max(r.speed, 1.0))
+
+
+def _read_two(w: World, d: Body, t: float, los: float):
+    """Règle de lecture : le défenseur regarde le #2 (vertical, dehors, dedans) puis prend le #1, le #2, ou aide en profondeur sur le #1."""
+    job = d.job
+    role, cases, one, two = job.read
+    r2 = w.body(two) if two is not None else None
+    seen = d.info.get("case")
+    if seen is None:
+        if r2 is None:
+            seen = "in"
+        else:
+            out = (r2.y - r2.y0) * (1.0 if r2.y0 > w.ball_y else -1.0)
+            if r2.x - los >= READ_DEPTH:
+                seen = "vertical"
+            elif out > 2.0:
+                seen = "out"
+            elif out < -2.5 or t > 1.7:
+                seen = "in"
+        if seen is None:                                     # rien de clair : il garde son coussin en regardant
+            _backpedal(w, d, role, one, r2, t)
+            return
+        d.info["case"], d.info["decide"] = seen, t + d.info.get("zreact", 0.3)
+    if t < d.info["decide"]:
+        _backpedal(w, d, role, one, r2, t)
+        return
+    if w.rng.random() < _misread_odds(d.p, w.cov_id):
+        seen = w.rng.choice([c for c in ("vertical", "out", "in") if c != seen])
+    take = cases[seen][role]
+    rcv = one if take == "1" else two if take == "2" else None
+    if rcv is not None and w.body(rcv) is not None:
+        d.job = G.Job("man", rcv)
+        d.info["matched"] = True
+        d.info["lag"] = max(0.05, min(0.95, T2.MAN_LAG + T2.MAN_SLOPE * (70.0 - d.p.mix(man_coverage=.6, speed=.2, awareness=.2))))
+        return
+    r1 = w.body(one) if one is not None else None            # aide : au-dessus du #1, à l'intérieur
+    y = job.y if r1 is None else r1.y + (-2.0 if r1.y > w.ball_y else 2.0)
+    d.job = G.Job("zone", x=job.x, y=y, deep=True)
+
+
 def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     job = d.job
     if d.state == "down":
@@ -1528,10 +1588,11 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         return
     if job.kind == "man":
         r = w.body(job.target)
-        if r is not None and d.info.get("matched"):          # zone « match » : il suit le receveur qu'il a pris
+        if r is not None and d.info.get("matched"):          # zone « match » ou règle : il suit le receveur qu'il a pris
             lag = int(round(d.info.get("lag", 0.3) / DT))
             hx, hy = r.hist[-1 - lag] if len(r.hist) > lag else (r.x, r.y)
-            d.steer(hx + d.info["matched"], hy, arrive=False, v_end=max(r.speed, 1.0))
+            lead = 1.5 + 0.35 * max(0.0, r.vx) if hx - los > READ_DEPTH else 0.3
+            d.steer(hx + lead, hy, arrive=False, v_end=max(r.speed, 1.0))
             return
         if r is None:
             d.hold(0.5)
@@ -1544,6 +1605,9 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         d.steer(tx, hy, arrive=False, v_end=max(r.speed, 1.0))
         return
     # zone (et safety libre) : on recule vers le landmark, puis on se place sur le receveur le plus menaçant de la zone
+    if job.read:
+        _read_two(w, d, t, los)
+        return
     lx, ly = job.x, job.y
     if t < d.info.get("zreact", 0.3) + 0.4:
         d.steer(lx, ly, factor=0.85)
@@ -1569,7 +1633,7 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         return
     if job.match:
         d.job = G.Job("man", threat.p)
-        d.info["matched"], d.info["lag"] = (2.0 if job.deep else 0.3), T2.MAN_LAG
+        d.info["matched"], d.info["lag"] = True, T2.MAN_LAG
     if job.deep:                                             # reste au-dessus du receveur (coussin) et dans son couloir
         tx = max(lx - 1.0, threat.x + 2.5 + 0.35 * max(0.0, threat.vx))
         ty = G.clamp(threat.y, ly - radius, ly + radius)
