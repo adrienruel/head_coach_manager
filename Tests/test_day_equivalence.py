@@ -249,6 +249,66 @@ class DefenseAndSituations(Env):
         self.assertAlmostEqual(two, PL.SIT_WEEK_RATE * len(DP.GAME_SITUATIONS))
 
 
+BASE_DEFENSE = ["front:base", "front:nickel", "cov:cover_3", "cov:cover_2", "cov:man", "blitz:zone_blitz"]
+
+
+class DefenseWeek(Env):
+    """La défense de votre équipe suit le calendrier : les séances d'attaque se font en équipe complète (la défense travaille sa base en même temps) ; plus de pas hebdomadaire pour elle."""
+    def setUp(self):
+        super().setUp()
+        p = mock.patch.object(PL, "load_base_defense", lambda: {TEAM: list(BASE_DEFENSE), "Chiefs": list(BASE_DEFENSE)})
+        p.start()
+        self.addCleanup(p.stop)
+
+    def weekly(self):
+        book = StubBook()
+        dplayers = pd.DataFrame({"player_id": ["lb"], "team": [TEAM]})
+        with mock.patch.object(training, "time_factor", lambda s, t=None: 1.0):
+            PL._train_defense(self.save, dplayers, book, {})
+        return sum(v for (pid, key), v in book.gains.items() if pid == "lb")
+
+    def test_a_staff_week_teaches_the_defense_about_what_the_weekly_step_did(self):
+        DC.settle(self.save, DC.week_target(self.save, 5), DC.week_start(self.save, 5))        # semaine à 5 jours d'entraînement
+        book = StubBook()
+        PL.apply_day_activities(self.save, book, self.save["day_training"]["pending"])
+        daily = sum(v for (pid, key), v in book.gains.items() if pid == "lb" and not key.startswith("sit:"))
+        ratio = daily / self.weekly()
+        self.assertGreater(ratio, 0.85, ratio)
+        self.assertLess(ratio, 1.15, ratio)
+
+    def test_an_offense_session_trains_the_offense_and_the_defense_at_once(self):
+        book = StubBook()
+        PL.apply_day_activities(self.save, book, ["package:pass_short"])
+        self.assertTrue(any(k[0] == "qb" for k in book.gains))
+        self.assertTrue(any(k[0] == "lb" and k[1] in BASE_DEFENSE for k in book.gains))
+        self.assertFalse(any(k[0] == "other" for k in book.gains))
+
+    def test_rest_film_and_situation_sessions_do_not_work_the_base_defense(self):
+        book = StubBook()
+        PL.apply_day_activities(self.save, book, ["rest", "video:opponent", "situation:red_zone"])
+        self.assertFalse(any(k[0] == "lb" and k[1] in BASE_DEFENSE for k in book.gains))
+
+    def test_a_defense_session_trains_the_defenders_harder_than_the_passive_work(self):
+        passive, focus = StubBook(), StubBook()
+        PL.apply_day_activities(self.save, passive, ["package:pass_short"])
+        PL.apply_day_activities(self.save, focus, ["package:def_coverage"])
+        total = lambda b: sum(v for (p, k), v in b.gains.items() if p == "lb" and not k.startswith("sit:"))      # noqa: E731
+        self.assertGreater(total(focus), total(passive) * 1.5)
+
+    def test_the_weekly_step_skips_your_defense_while_the_calendar_drives(self):
+        calls = {}
+        with mock.patch.object(PL, "_train_defense", lambda *a, **k: calls.setdefault("skip", k.get("skip_team"))), \
+                mock.patch.object(PL, "offense_players", lambda: pd.DataFrame({"player_id": ["qb"], "team": [TEAM]})), \
+                mock.patch.object(PL, "defense_players", lambda: pd.DataFrame({"player_id": ["lb"], "team": [TEAM]})), \
+                mock.patch.object(PL, "Book", lambda frame: StubBook()), mock.patch.object(PL, "_change_of_staff", lambda b: None), \
+                mock.patch.object(PL, "load_base", lambda: {}), mock.patch.object(PL, "_called", lambda y, g: ({}, {})), \
+                mock.patch.object(PL, "_train", lambda *a, **k: None), mock.patch.object(PL, "_learn_snaps", lambda *a, **k: None), \
+                mock.patch.object(PL, "_train_special_teams", lambda *a, **k: None), mock.patch.object(PL, "_train_situations", lambda *a, **k: None), \
+                mock.patch.object(PL, "_train_motions", lambda *a, **k: None), mock.patch.object(PL, "_train_nohuddle", lambda *a, **k: None):
+            PL.week_update(self.save, 2, [])
+        self.assertEqual(calls["skip"], TEAM)
+
+
 class CoordinatorMode(Env):
     """Mode Carrière : le head coach décide des créneaux (repos, équipes spéciales, fitness, vidéo) ; le coordinateur règle le focus de son unité quand elle s'entraîne."""
     def setUp(self):

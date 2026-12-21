@@ -712,7 +712,7 @@ def _train_nohuddle(save, book):
             book.learn(pid, nohuddle.key(play), NH_WEEK_RATE * book.factor(pid) * teach * f)
 
 
-def week_update(save, week, game_ids=(), day_target=None):
+def week_update(save, week, game_ids=(), day_target=None, teams=None):
     """
     Après une semaine : entraînement (jeux du meeting / base offense) puis apprentissage par les snaps du match.
     Pour votre équipe, le calendrier jour par jour (Game/day_calendar) remplace l'entraînement hebdomadaire du playbook et des situations : les jours pas encore joués
@@ -723,6 +723,10 @@ def week_update(save, week, game_ids=(), day_target=None):
     players, dplayers = offense_players(), defense_players()
     if players.empty:
         return
+    if teams is not None:                                           # playoffs : seules les équipes qui jouent la ronde s'entraînent
+        players, dplayers = players[players["team"].isin(teams)], dplayers[dplayers["team"].isin(teams)]
+        if players.empty:
+            return
     book = Book(pd.concat([players, dplayers], ignore_index=True))
     _change_of_staff(book)
     base = load_base()
@@ -739,7 +743,7 @@ def week_update(save, week, game_ids=(), day_target=None):
         st["pending_learn"] = []
     skip = save.get("team") if (daily or day_calendar.driving(save)) else None
     _train(save, players, book, base, calls, skip_team=skip)
-    _train_defense(save, dplayers, book, calls)
+    _train_defense(save, dplayers, book, calls, skip_team=skip)
     _learn_snaps(book, snaps)
     _train_special_teams(save, book)
     _train_situations(save, book, skip_team=skip)
@@ -757,12 +761,20 @@ def apply_day_activities(save, book, activities):
         return 0
     coord, coord_def, cx = _teaching(team), _teaching_def(team), scheme_complexity(team)
     mine = [pid for pid, t in book._team.items() if t == team and pid in book.players.index]
+    base_def = load_base_defense().get(team, [])
+    base_dil = min(1.0, 6.0 / len(base_def)) ** 0.7 if base_def else 0.0
     n = 0
     for act in activities:
         eff = DP.effect(act)
         if not (eff["learn"] or eff["sit"]):
             continue
+        # séance d'attaque (jeux, packages) : la défense travaille sa base en même temps (équipes au complet) ; une semaine type de 4 séances = le pas hebdomadaire de la défense
+        passive = bool(eff["learn"]) and any(":" not in k for k in eff["learn"]) and base_def
         for pid in mine:
+            if passive and pid not in book._offense:
+                mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
+                for key in base_def:
+                    book.learn(pid, key, WEEK_RATE * book.factor(pid) * coord_def * base_dil / DP.STD_PLAY_SLOTS, mult)
             offense = pid in book._offense
             f = book.factor(pid)
             if eff["learn"]:
@@ -880,10 +892,12 @@ def _train(save, players, book, base, calls, skip_team=None):
                 book.learn(pid, play, rate, mult)
 
 
-def _train_defense(save, dplayers, book, calls):
+def _train_defense(save, dplayers, book, calls, skip_team=None):
     """Semaine : chaque défense travaille sa base (fronts, couvertures, blitzes) et les 4 éléments les plus appelés au dernier match."""
     base = load_base_defense()
     for team, g in dplayers.groupby("team"):
+        if skip_team and team == skip_team:
+            continue                                                  # votre équipe : le calendrier jour par jour (séances d'attaque en équipe complète, séances de défense)
         top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
         keys = list(dict.fromkeys(base.get(team, []) + top))
         if not keys:

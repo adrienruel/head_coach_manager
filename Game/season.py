@@ -294,8 +294,8 @@ def season_stats(year):
     return game_stats.load_season(year)
 
 
-def _collect_week_stats(save, week, game_ids):
-    """Lit les statistiques individuelles écrites par le moteur de match pour la semaine, les ajoute au fichier de saison."""
+def _collect_week_stats(save, week, game_ids, persist=True):
+    """Lit les statistiques individuelles écrites par le moteur de match pour la semaine, les ajoute au fichier de saison (`persist` False : playoffs, les statistiques de la saison régulière ne changent pas)."""
     year = save["year"]
     frames = []
     for gid in game_ids:
@@ -306,8 +306,9 @@ def _collect_week_stats(save, week, game_ids):
         return pd.DataFrame(columns=["game_id", "player_id", "team", "name", "position"] + game_stats.COUNTING)
     week_stats = pd.concat(frames, ignore_index=True)
     week_stats["week"] = week
-    existing = season_stats(year)
-    (pd.concat([existing, week_stats], ignore_index=True) if existing is not None else week_stats).to_csv(_stats_path(year), index=False)
+    if persist:
+        existing = season_stats(year)
+        (pd.concat([existing, week_stats], ignore_index=True) if existing is not None else week_stats).to_csv(_stats_path(year), index=False)
     return week_stats
 
 
@@ -324,8 +325,10 @@ def _match_injuries(year, game_ids):
     return hurt if found else None
 
 
-def _after_week(save, week, rows, game_ids=(), rested=()):
-    """Statistiques, forme, blessures, prix de prolongation et prolongations des équipes IA après une semaine de matchs."""
+def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
+    """Statistiques, forme, blessures, prix de prolongation et prolongations des équipes IA après une semaine de matchs.
+    `playoffs` : une ronde de playoffs (numéro de semaine après la saison régulière) : blessures, usure, guérison, moral et apprentissage des équipes qui jouent, mais ni progression
+    personnelle, ni équipes spéciales / situations, ni prolongations ou débauchages de l'IA (le calendrier de progression ne gagne pas de semaines de plus)."""
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     players = _roster_players(save)
     status = PS.ensure(load_status(), ratings, list(players["player_id"]))
@@ -334,7 +337,7 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
     status = status.set_index("player_id")
     status["ask_prev"] = asks.reindex(status.index).values                  # prix avant la mise à jour (pour la tendance)
     status = status.reset_index()
-    week_stats = _collect_week_stats(save, week, game_ids)
+    week_stats = _collect_week_stats(save, week, game_ids, persist=not playoffs)
     contexts = _week_contexts(rows)
     starters = players[players["starter"] & players["team_name"].isin(contexts) & ~players["player_id"].isin(rested)]
     measured = game_stats.week_performances(week_stats, starters)     # forme mesurée sur les vraies statistiques du match
@@ -377,6 +380,9 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
         rest_days = season_calendar.rest_days_for_week(int(save["year"]), int(week), _schedule(save["year"]))
     except (OSError, ValueError, KeyError, TypeError):
         rest_days = None
+    if playoffs:                                                        # une ronde par semaine (le Super Bowl, deux semaines après les finales de conférence)
+        from Game import day_calendar
+        rest_days = {t: (14.0 if week - day_calendar.regular_weeks(save) == day_calendar.PLAYOFF_OFFSETS["super_bowl"] else 7.0) for t in contexts}
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=measured, staff=staff,
                                       game_injuries=match_injuries, touches=touches, st_snaps=st_snaps, rested=set(rested), rest_days=rest_days)
     from Game import conduct as _conduct
@@ -386,7 +392,8 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
     injury_loss.apply(injuries, rng)                       # séquelles durables des blessures graves (genou : vitesse, agilité...)
     save.setdefault("injuries", []).extend({"week": week, **i} for i in injuries)
     from Game import news
-    news.on_week(save, week)                                # actualités : mise à jour du big board toutes les 4 semaines (fil séparé, sans bloquer)
+    if not playoffs:
+        news.on_week(save, week)                            # actualités : mise à jour du big board toutes les 4 semaines (fil séparé, sans bloquer)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
     hurt = status.set_index("player_id")["injured_weeks"].to_dict()
@@ -408,10 +415,15 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
     from Game import chemistry
     for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost, rested):      # moral, cohésion d'équipe, capitaines
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": text})
-    _ai_extensions(save, players, status, rng)
-    _ai_poach(save, players, rng)
+    if not playoffs:
+        _ai_extensions(save, players, status, rng)
+        _ai_poach(save, players, rng)
     from Game import playbook_learning
-    playbook_learning.week_update(save, week, game_ids)              # entraînement sur les jeux du meeting + snaps du match
+    playbook_learning.week_update(save, week, game_ids, teams=set(contexts) if playoffs else None)     # entraînement sur les jeux du meeting + snaps du match
+    if playoffs:
+        from Game import day_calendar
+        day_calendar.close_cycle(save)                                 # le cycle d'entraînement de cette ronde est fermé (pas de progression personnelle en playoffs)
+        return
     from Game import playing_time
     playing_time.on_week(save, week, game_ids)                        # temps de jeu (progression des jeunes) + paliers de croissance en saison
     from Game import training
@@ -718,13 +730,20 @@ def sim_playoffs(save, progress, one_round=False):
     year = save["year"]
     rounds = {"wildcard": ps.play_wildcard_round, "divisional": ps.play_divisional_round,
               "conference": ps.play_conference_championships, "super_bowl": ps.play_super_bowl}
+    results = {"wildcard": "wildcard_round_results", "divisional": "divisional_round_results", "conference": "conference_round_results", "super_bowl": "super_bowl_result"}
+    last_week = int(_schedule(year)["Week"].max())
+    from Game import day_calendar
     while True:
         nxt = ps.next_playoff_round(year)
         if nxt is None:
             break
-        key, label, _ = nxt
+        key, label, games = nxt
         progress(f"Playoffs: {label}...")
+        _write_game_roster(set())                        # les blessés et suspendus ne jouent pas (la liste ne bougeait plus depuis la fin de la saison régulière)
         rounds[key](year)
+        rows = pd.read_csv(f"Games/{year}/{results[key]}.csv")
+        _after_week(save, last_week + day_calendar.PLAYOFF_OFFSETS[key], rows, [gid for _, _, gid in games], (), playoffs=True)      # blessures, usure, moral : comme une semaine de saison
+        write_save(save)
         if one_round:
             break
     if ps.next_playoff_round(year) is None:

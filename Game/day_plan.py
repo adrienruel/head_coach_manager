@@ -55,6 +55,7 @@ SITUATION_LABEL = {**SIT.LABELS, "no_huddle": "No huddle", "special_teams": "Spe
 FAMILY_LABEL = {"run_inside": "Inside runs", "run_outside": "Outside runs", "pass_short": "Short passes", "pass_intermediate": "Intermediate passes",
                 "pass_deep": "Deep passes", "protection": "Play action",
                 "def_front": "Defensive fronts", "def_coverage": "Coverages", "def_blitz": "Blitzes"}
+DEFENSE_FOCUS = 2.0                  # une séance de défense travaille la famille à fond ; en séance d'attaque, la défense ne fait que sa base en passant (apprentissage « passif »)
 DEFENSE_FAMILIES = {"def_front": "front", "def_coverage": "cov", "def_blitz": "blitz"}      # séances de défense : famille -> préfixe des clés de maîtrise défensives
 
 # jours imposés
@@ -182,7 +183,7 @@ def effect(activity: str, playbook=None, wear_scale: float = 1.0) -> Dict:
         n = len(plays)
         if n:                                                                  # la séance a la « masse » de 5 jeux au plus, répartie sur toute la famille : large mais superficiel
             mass = min(n, MAX_PLAYS) * play_boost(min(n, MAX_PLAYS))
-            rate = PL.WEEK_RATE * PLAY_SLOT_SHARE * mass / n
+            rate = PL.WEEK_RATE * PLAY_SLOT_SHARE * mass / n * (DEFENSE_FOCUS if args[0] in DEFENSE_FAMILIES else 1.0)
             out["learn"] = {p: rate for p in plays}
         out["load"] = SESSION_LOAD * wear_scale
     elif kind == "plays":

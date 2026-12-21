@@ -29,7 +29,8 @@ from Game.core import write_save
 
 PHASE_CAMP, PHASE_PRESEASON, PHASE_SEASON = "camp", "preseason", "season"
 KIND_BYE = "bye"
-GAME_REGULAR, GAME_PRESEASON = "regular", "preseason"
+GAME_REGULAR, GAME_PRESEASON, GAME_PLAYOFF = "regular", "preseason", "playoff"
+PLAYOFF_OFFSETS = {"wildcard": 1, "divisional": 2, "conference": 3, "super_bowl": 5}      # semaines après la dernière semaine de saison régulière (le Super Bowl : deux semaines après les finales de conférence)
 SKIP_EVENTS = ("next_game", "end_camp", "cutdown", "week1")
 LOG_MAX = 400                                  # jours gardés dans le journal
 
@@ -103,6 +104,56 @@ def build_games(save, team_games: Optional[List[Dict]] = None, league_games: Opt
         code = CAL.game_days(year, wk, league_games.get(wk, [])).get(save["team"], CAL.SUNDAY)
         d = week_thursday(save, wk) + dt.timedelta(days=code - CAL.THURSDAY)
         out[d] = {"type": GAME_REGULAR, "label": f"Week {wk}", "week": wk, "opponent": g["opponent"], "at_home": g["at_home"], "played": done_week >= wk}
+    for r in playoff_run(save):                                           # playoffs : un match par ronde le dimanche (Super Bowl compris)
+        if not r["bye"]:
+            out[week_thursday(save, r["week"]) + dt.timedelta(days=CAL.SUNDAY - CAL.THURSDAY)] = {
+                "type": GAME_PLAYOFF, "label": r["label"], "week": r["week"], "opponent": r["opponent"], "at_home": r["at_home"], "played": r["played"]}
+    return out
+
+
+def playoff_run(save) -> List[Dict]:
+    """
+    Parcours de votre équipe en playoffs d'après les fichiers de résultats : une entrée par ronde connue {key, label, week (numéro de semaine après la saison régulière), bye, played, won,
+    opponent, at_home}. S'arrête à l'élimination ; la ronde suivante n'est connue qu'une fois la précédente jouée. [] : saison régulière en cours, équipe non qualifiée.
+    """
+    import os
+    if not save.get("regular_done") or not save.get("team"):
+        return []
+    import pandas as pd
+    import Games.play_season as ps
+    year, team = int(save["year"]), save["team"]
+    base = f"Games/{year}"
+    seeding = f"{base}/playoffs_seeding.csv"
+    if not os.path.exists(seeding) or team not in set(pd.read_csv(seeding)["Team"]):
+        return []
+    last = regular_weeks(save) or 18
+    out: List[Dict] = []
+    for key, label, result in ps.PLAYOFF_ROUNDS:
+        entry = {"key": key, "label": label, "week": last + PLAYOFF_OFFSETS[key], "bye": False, "played": False, "won": None, "opponent": "", "at_home": None}
+        path = f"{base}/{result}.csv"
+        if os.path.exists(path):
+            res = pd.read_csv(path)
+            mine = res[(res["Home"] == team) | (res["Away"] == team)]
+            if mine.empty:
+                if key == "wildcard":                                      # tête de série : repos au premier tour
+                    out.append({**entry, "bye": True, "played": True})
+                    continue
+                break                                                      # éliminé avant
+            r = mine.iloc[0]
+            home = r["Home"] == team
+            pf, pa = (r["Home_Score"], r["Away_Score"]) if home else (r["Away_Score"], r["Home_Score"])
+            out.append({**entry, "played": True, "won": bool(pf > pa), "opponent": r["Away"] if home else r["Home"], "at_home": bool(home)})
+            if pf <= pa:
+                break
+        else:
+            nxt = ps.next_playoff_round(year)
+            mine = [(h, a) for h, a, _ in (nxt[2] if nxt else []) if team in (h, a)]
+            if mine:
+                h, a = mine[0]
+                out.append({**entry, "opponent": a if h == team else h, "at_home": h == team})
+            elif key == "wildcard":
+                out.append({**entry, "bye": True})
+            break
     return out
 
 
@@ -110,13 +161,16 @@ def bye_weeks(save, team_games: Optional[List[Dict]] = None) -> List[int]:
     team_games = _team_schedule(save) if team_games is None else team_games
     last = regular_weeks(save) or max((g["week"] for g in team_games), default=0)
     played = {g["week"] for g in team_games}
-    return [w for w in range(1, last + 1) if w not in played]
+    return [w for w in range(1, last + 1) if w not in played] + [r["week"] for r in playoff_run(save) if r["bye"]]
 
 
 def bounds(save):
     """(premier jour, dernier jour) du calendrier jour par jour : ouverture du camp à la fin de la semaine 18 (le lundi suivant le dernier match)."""
     year = int(save["year"])
     last_week = regular_weeks(save) or 18
+    run = playoff_run(save)
+    if run:                                                               # playoffs : jusqu'au lendemain de la dernière ronde connue (jouée, repos ou à jouer)
+        last_week = max(last_week, run[-1]["week"])
     return CAL.camp_open(year), week_thursday(save, last_week) + dt.timedelta(days=5)
 
 
@@ -507,7 +561,13 @@ def settle(save, until: dt.date, start: Optional[dt.date] = None) -> int:
 
 def week_target(save, week: int) -> Optional[dt.date]:
     """Fin (exclue) de la période d'entraînement de la semaine `week` : le lendemain du match de votre équipe (ou du dimanche d'un bye). None hors saison régulière."""
-    if not 1 <= int(week) <= (regular_weeks(save) or 0):
+    last = regular_weeks(save) or 0
+    if int(week) > last:                                                  # playoffs : seulement les rondes de votre équipe (jouée, ou repos du premier tour)
+        run = {r["week"]: r for r in playoff_run(save)}
+        if int(week) not in run:
+            return None
+        return week_thursday(save, week) + dt.timedelta(days=4 if run[int(week)]["bye"] else CAL.SUNDAY - CAL.THURSDAY + 1)
+    if not 1 <= int(week) <= last:
         return None
     for d, g in build_games(save).items():
         if g["type"] == GAME_REGULAR and g["week"] == int(week):
@@ -518,7 +578,7 @@ def week_target(save, week: int) -> Optional[dt.date]:
 def week_start(save, week: int) -> dt.date:
     """Premier jour de la période de la semaine `week` : le lendemain du match précédent (ou le jour du match d'ouverture de la semaine 1 pour la première semaine)."""
     games = build_games(save)
-    prev = [d for d, g in games.items() if g["type"] == GAME_REGULAR and g["week"] is not None and g["week"] < int(week)]
+    prev = [d for d, g in games.items() if g["type"] in (GAME_REGULAR, GAME_PLAYOFF) and g["week"] is not None and g["week"] < int(week)]
     if prev:
         return max(prev) + dt.timedelta(days=1)
     return preseason_target(save, len(CAL.PRESEASON_OFFSETS))
