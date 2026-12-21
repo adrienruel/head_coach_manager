@@ -103,6 +103,15 @@ def load_wear(path: str = STATUS_PATH) -> Dict[str, float]:
     return {p: float(w) for p, w in zip(df["player_id"], df["wear"].fillna(0.0)) if w > 0}
 
 
+ENDURANCE_FROM = 55.0               # usure à partir de laquelle l'endurance baisse (un titulaire normal reste en dessous ; un effectif qui ne récupère pas, au-dessus)
+ENDURANCE_MAX = 8.0                 # énergie de départ perdue à 100 d'usure
+
+
+def endurance_loss(wear: float) -> float:
+    """Énergie perdue avant même le coup d'envoi : un joueur usé s'essouffle plus vite (rotation.py)."""
+    return max(0.0, min(1.0, (float(wear) - ENDURANCE_FROM) / (100.0 - ENDURANCE_FROM))) * ENDURANCE_MAX
+
+
 def wear_penalty(wear: float) -> float:
     """Points d'attributs perdus à cause de l'usure : rien sous 35, jusqu'à 2,5 à 100."""
     return max(0.0, min(1.0, (float(wear) - 35.0) / 65.0)) * 2.5

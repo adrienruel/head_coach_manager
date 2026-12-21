@@ -122,6 +122,7 @@ class TeamSheet:
             for p in lst:
                 q = p.copy()
                 q.boost = max(-HIDDEN_BONUS_CAP, min(HIDDEN_BONUS_CAP, boost + p.morale_pts)) - knowledge.wear_penalty(p.wear) - p.body_pen      # usure et corps : physiques, hors plafond
+                q.energy = 100.0 - knowledge.endurance_loss(p.wear)                                                                              # usé : moins d'endurance dès le coup d'envoi
                 players[pos].append(q)
         return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead, dict(self.sit_ready), self.sit_focus)
 

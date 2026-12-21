@@ -35,7 +35,7 @@ STD_WORKOUT_SLOTS = 2                # séances de fitness d'une semaine type (s
 STD_ST_SLOTS = 1                     # séances d'équipes spéciales d'une semaine type (= la part d'entraînement ST par défaut, 10 %)
 STD_NH_SLOTS = 1                     # séances de no huddle d'une semaine type (= la part par défaut, 10 %)
 STD_PLAYS_PER_SLOT = 3               # jeux d'une séance « type » (la cadence de référence)
-PLAY_SLOT_SHARE = 0.5                # un jeu touché par une séance de 3 jeux gagne cette part de WEEK_RATE (6 jeux x 2 séances = les 12 jeux-séances d'une semaine type)
+PLAY_SLOT_SHARE = 0.43               # un jeu touché par une séance de 3 jeux gagne cette part de WEEK_RATE (6 jeux x 2 séances = les 12 jeux-séances d'une semaine type)
 MAX_PLAY_BOOST = 2.2                 # plafond du gain d'un jeu travaillé seul (par rapport à une séance de 3 jeux)
 PLAY_EXPONENT = 0.7                  # même exposant que la dilution hebdomadaire (6 / n) ** 0,7
 PERSONAL_STD = 0.5                   # part de l'entraînement personnel d'une semaine type (« balanced » : la moitié du temps)
@@ -241,11 +241,11 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
               phase: str = "season", weekday: Optional[int] = None) -> Optional[Dict[str, str]]:
     """
     Plan du staff pour un jour libre (None si le jour est fixe) : {"am", "pm", "eve"}. Semaine type (match le dimanche) :
-        lundi     matin repos, après-midi équipes spéciales ; soir fitness
+        lundi     récupération complète (repos, repos, repos) ; mardi : congé NFL
         mercredi  matin no huddle, après-midi jeux ; soir vidéo de l'adversaire
         jeudi     situation / jeux ; soir fitness
-        vendredi  situation (zone rouge) / jeux ; soir repos
-        samedi    jeux / repos (veille : pas de fitness) ; soir vidéo de l'adversaire
+        vendredi  situation (zone rouge) / jeux ; soir fitness
+        samedi    jeux / équipes spéciales (veille : pas de fitness) ; soir vidéo de l'adversaire
     soit 4 séances de jeux, 2 de situation, 1 de no huddle, 1 d'équipes spéciales (les parts par défaut), 2 de fitness et 2 de vidéo. Un effectif très usé (usure moyenne >= 45) échange le fitness contre du repos.
     Camp : plus de jeux et de fitness ; équipes spéciales et no huddle chacune une fois par cycle.
     """
@@ -263,21 +263,41 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
                  {"am": "rest", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[3]}", "eve": "rest"}]
         return dict(cycle[(weekday or 0) % len(cycle)])
     if days_to_game is not None and days_to_game <= 1:                       # veille de match
-        return {"am": "package:pass_short", "pm": "rest", "eve": "video:opponent"}
-    if days_since_game is not None and days_since_game <= 1:                 # lendemain de match
-        return {"am": "rest", "pm": "situation:special_teams", "eve": work}
+        return {"am": "package:pass_short", "pm": "situation:special_teams", "eve": "video:opponent"}
+    if days_since_game is not None and days_since_game <= 1:                 # lendemain de match : journée de récupération complète
+        return {"am": "rest", "pm": "rest", "eve": "rest"}
     if days_to_game == 4:
         return {"am": "situation:no_huddle", "pm": "package:run_inside", "eve": "video:opponent"}
     if days_to_game == 3:
         return {"am": f"situation:{sit}", "pm": "package:pass_intermediate", "eve": work}
     if days_to_game == 2:
-        return {"am": "situation:red_zone", "pm": "package:run_outside", "eve": "rest"}
+        return {"am": "situation:red_zone", "pm": "package:run_outside", "eve": work}
     return {"am": "rest", "pm": "package:pass_short", "eve": work}           # semaine sans match (bye) ou jour hors schéma
 
 
 # ------------------------------------------------------------------ charge de la semaine et usure d'équipe (étape 4)
 INTENSITY_SLOPE = 0.5                # le risque de blessure à l'entraînement suit la charge de la semaine : +10 % de charge = +5 % de risque
 INTENSITY_RANGE = (0.8, 1.5)
+
+
+# Récupération après un match (match de saison ou de pré-saison) : les POST_GAME_DAYS jours qui suivent, le staff met le groupe au repos. Chaque créneau de terrain ou de fitness
+# que vous y mettez à la place use et expose : usure en plus (donc moins d'endurance au prochain match : voir knowledge.endurance_loss), risque de blessure à l'entraînement en hausse.
+POST_GAME_DAYS = 2
+RECOVERY_COST = {"situation": 1.0, "package": 1.0, "plays": 1.0, "workout": 2.5}      # coût d'un créneau dans la fenêtre (repos et vidéo : 0)
+RECOVERY_WEAR = 0.05                 # charge d'usure (en matchs de titulaire) par unité de récupération manquée : un backfield qui s'entraîne tout le lundi : +0,2 match de charge
+RECOVERY_RISK = 0.06                 # hausse du multiplicateur de blessure à l'entraînement par unité
+RECOVERY_BONUS_SHARE = 0.5           # se reposer plus que le staff rapporte moitié moins qu'un manque coûte
+RECOVERY_BONUS_MAX = 2.0
+
+
+def recovery_cost(activities: List[str]) -> float:
+    return sum(RECOVERY_COST.get(a.partition(":")[0], 0.0) for a in activities if a)
+
+
+def recovery_units(acts: List[str], std: List[str]) -> float:
+    """Récupération manquée (> 0) ou gagnée (< 0) dans les jours qui suivent un match, par rapport au plan du staff sur les mêmes créneaux."""
+    u = recovery_cost(acts) - recovery_cost(std)
+    return u if u >= 0 else max(u * RECOVERY_BONUS_SHARE, -RECOVERY_BONUS_MAX)
 
 
 def load_of(activities: List[str]) -> Dict[str, float]:
@@ -295,7 +315,7 @@ def standard_week() -> List[str]:
     return acts
 
 
-def week_wear(activities: List[str], standard: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+def week_wear(activities: List[str], standard: Optional[Dict[str, float]] = None, recovery: Optional[tuple] = None) -> Dict[str, float]:
     """
     Ce que les créneaux de la période changent à l'usure et au risque d'entraînement par rapport au plan du staff sur les mêmes jours (qui reste neutre) :
     `load` / `rests` : écart de charge et de repos (en unités de charge d'activité, à multiplier par la charge du joueur) ; `intensity` : multiplicateur du risque de blessure à l'entraînement.
@@ -309,7 +329,9 @@ def week_wear(activities: List[str], standard: Optional[Dict[str, float]] = None
     cur = load_of(activities)
     ratio = cur["load"] / std["load"] if std["load"] else 1.0
     lo, hi = INTENSITY_RANGE
-    return {"load": cur["load"] - std["load"], "rests": round(cur["rests"] - std["rests"], 3), "intensity": max(lo, min(hi, 1.0 + INTENSITY_SLOPE * (ratio - 1.0))), "ratio": ratio}
+    units = recovery_units(*recovery) if recovery else 0.0                       # jours qui suivent un match : le repos qu'on n'a pas pris
+    return {"load": cur["load"] - std["load"] + RECOVERY_WEAR * units, "rests": round(cur["rests"] - std["rests"], 3),
+            "intensity": max(lo, min(hi + (0.25 if recovery else 0.0), 1.0 + INTENSITY_SLOPE * (ratio - 1.0) + RECOVERY_RISK * units)), "ratio": ratio, "recovery_units": round(units, 3)}
 
 
 # ------------------------------------------------------------------ application de l'apprentissage

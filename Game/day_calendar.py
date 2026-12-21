@@ -280,6 +280,10 @@ def _advance_one(save, games, byes, force: bool = False) -> Dict:
         rec = plan.get("recommended") or plan
         st.setdefault("std_acts", []).extend([rec["am"], rec["pm"], rec["eve"]])      # ce que le staff aurait mis les mêmes jours : la référence neutre de l'usure
         _count_film(save, day, games, [plan["am"], plan["pm"], plan["eve"]])
+        since = _distance(day, games, after=True)
+        if since is not None and since <= DP.POST_GAME_DAYS:        # les jours qui suivent un match (de saison ou de pré-saison) : la récupération se compte à part
+            st.setdefault("rec_acts", []).extend([plan["am"], plan["pm"], plan["eve"]])
+            st.setdefault("rec_std", []).extend([rec["am"], rec["pm"], rec["eve"]])
     log = save.setdefault("day_log", [])
     log.append({"year": save["year"], "date": _iso(day), "kind": plan["kind"], "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"]})
     del log[:-LOG_MAX]
@@ -363,6 +367,7 @@ def _day_view(save, day: dt.date, games, byes, today: dt.date, avg_wear) -> Dict
     g = games.get(day)
     return {"date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
             "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"], "recommended": plan.get("recommended"),
+            "recovery_window": plan["kind"] != DP.KIND_GAME and (_distance(day, games, after=True) or 99) <= DP.POST_GAME_DAYS,
             "game": ({k: g[k] for k in ("type", "label", "week", "opponent", "at_home", "played")} if g else None)}
 
 
@@ -476,6 +481,8 @@ def close_cycle(save):
         st["acts_week"] = []
         st["pending"] = []
         st["std_acts"] = []
+        st["rec_acts"] = []
+        st["rec_std"] = []
 
 
 def driving(save) -> bool:
@@ -494,7 +501,24 @@ def week_wear(save, week: int) -> Optional[Dict[str, float]]:
     st = save.get("day_training") or {}
     if not st.get("driving"):
         return None
-    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])))
+    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])), _recovery(st))
+
+
+def _recovery(st):
+    """(créneaux joués, créneaux du staff) des jours qui suivent le match précédent, ou None s'il n'y en a pas."""
+    return (list(st.get("rec_acts") or []), list(st.get("rec_std") or [])) if st.get("rec_acts") else None
+
+
+def preseason_wear(save, game_number: int) -> Optional[Dict[str, float]]:
+    """Comme `week_wear` pour la période d'un match de pré-saison (le lendemain du match inclus) : charge, repos et récupération manquée de vos créneaux."""
+    target = preseason_target(save, game_number)
+    if not save.get("team"):
+        return None
+    settle(save, target)
+    st = save.get("day_training") or {}
+    if not st.get("driving"):
+        return None
+    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])), _recovery(st))
 
 
 def staff_with_wear(save, staff, dw: Optional[Dict[str, float]]):
@@ -518,7 +542,7 @@ def camp_wear(save, camp_week: int) -> Optional[Dict[str, float]]:
     st = save.get("day_training") or {}
     if not st.get("driving"):
         return None
-    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])))
+    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])), _recovery(st))
 
 
 def week_shares(save) -> Optional[Dict[str, float]]:

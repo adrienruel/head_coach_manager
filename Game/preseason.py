@@ -302,6 +302,9 @@ def _after_games(save, n, rows, game_ids):
         staff = None
     hurt = S._match_injuries(year, game_ids)
     rng = np.random.default_rng(zlib.crc32(f"preseason-{year}-{n}".encode()))
+    if save.get("team"):                                            # vos créneaux (dont la récupération des jours qui suivent le match précédent) règlent l'usure de votre équipe
+        from Game import day_calendar as _dc
+        staff = _dc.staff_with_wear(save, staff, _dc.preseason_wear(save, n))
     status, injuries = PS.week_update(status, players.assign(team=players["team_name"]), contexts, rng, measured=None, staff=staff, game_injuries=hurt,
                                       load_scale=PRESEASON_LOAD.get(n, 0.4))
     injury_loss.apply(injuries, rng)

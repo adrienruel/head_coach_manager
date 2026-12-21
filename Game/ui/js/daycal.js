@@ -31,7 +31,7 @@ function dcRow(day,d){
   const cells=fixed&&day.kind!=="bye"?`<td colspan="3" class="muted">${esc(fixed)}${g?"":" — set by the NFL calendar"}</td>`
     :DAYCAL_SLOTS.map(([slot,,kind])=>`<td>${dcSelect(day,slot,kind,d)}</td>`).join("");
   const src=fixed&&day.kind!=="bye"?"":`<span class="chip ${day.source==="player"?"good":""}" title="${day.source==="player"?"Your plan":"The staff plan (★ marks its pick)"}">${day.source==="player"?"You":"Staff"}</span>${day.source==="player"&&d.can_plan?` <button class="btn" onclick="dcClear('${day.date}')" title="Back to the staff plan">↺</button>`:""}`;
-  return `<tr style="${cls}"><td><b>${esc(dcWeekday(day.date))}</b>${day.status==="today"?` <span class="chip good">Today</span>`:""}</td><td class="muted">${what}</td>${cells}<td>${src}</td></tr>`;
+  return `<tr style="${cls}"><td><b>${esc(dcWeekday(day.date))}</b>${day.status==="today"?` <span class="chip good">Today</span>`:""}${day.recovery_window&&d.can_plan?` <span class="chip" title="The first two days after a game are for recovery. Training or a workout now adds wear, raises the injury risk and costs endurance for the next game. The staff plan rests the group.">Recovery</span>`:""}</td><td class="muted">${what}</td>${cells}<td>${src}</td></tr>`;
 }
 async function vDayCal(){
   const d=await dcLoad(), main=$("#main");

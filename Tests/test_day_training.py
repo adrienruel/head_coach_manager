@@ -170,7 +170,7 @@ class EveningAndPracticeShares(Env):
     def test_the_other_teams_keep_the_default_share_and_the_defense_keeps_its_playbook_time(self):
         from Game import training
         self.save.setdefault("day_training", {}).update(driving=True, acts_week=[], pending=[])
-        self.assertEqual(training.st_share(self.save, "Chiefs"), training.DEFAULT_ST)
+        self.assertEqual(training.st_share(self.save, "Chiefs"), training.ai_st_share("Chiefs"))        # l'IA garde son propre réglage (staff de la ligue), pas celui de vos jours
         self.assertEqual(training.time_factor(self.save), 1.0)                # le réglage, pas le calendrier : la défense n'est pas pilotée par les jours
 
     def test_the_shares_survive_the_close_of_the_cycle_for_the_readiness_step_and_then_expire(self):
