@@ -31,9 +31,8 @@ class Concepts(unittest.TestCase):
         self.assertEqual([(o.side, o.core) for o in r["stick"].options], [("right", {"Y": "stick", "RB": "flat"})])
         self.assertEqual(r["verticals"].options[0].core, {"X": "go", "Z": "go", "Y": "seam", "SL": "seam"})
 
-    def test_every_concept_has_a_rule_or_is_listed_as_later(self):
-        later = {"screens", "play_action", "rollout", "trick_pass", "basic_pass"}       # blocage / backfield à modéliser
-        self.assertEqual(set(C.CONCEPTS) - later, set(CE.RULES))
+    def test_every_concept_has_a_rule(self):
+        self.assertEqual(set(C.CONCEPTS), set(CE.RULES))
 
     def test_one_receiver_on_a_side(self):
         r = CE.eligibility(i_form(), "21", "under_center")
@@ -55,9 +54,10 @@ class Concepts(unittest.TestCase):
     def test_empty_backfield(self):
         empty = doubles()[:4] + [Spot("RB", "RB", -1.2, -10.5)]
         r = CE.eligibility(empty, "11", "shotgun")
-        for cid in ("inside_zone", "outside_zone", "power", "counter", "draw", "option", "backs", "texas"):
+        for cid in ("inside_zone", "outside_zone", "power", "counter", "draw", "option", "backs", "texas", "play_action", "trick_pass"):
             self.assertFalse(r[cid].eligible, cid)
         self.assertTrue(r["qb_run"].eligible)
+        self.assertTrue(r["screens"].eligible)                                 # bulle / tunnel sans back
 
     def test_core_and_free_cover_the_five_players(self):
         for concept in CE.eligibility(doubles(), "11", "shotgun").values():

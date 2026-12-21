@@ -14,7 +14,7 @@ WIDE_SPLIT = 10.0          # à partir d'ici, un receveur a la place de jouer ve
 RUB_MAX_GAP = 7.0          # écart maximal entre deux receveurs pour qu'un croisement gêne la défense
 EDGE_MAX = 9.0             # un TE ou H-back jusqu'à cette largeur bloque le bord
 BACKFIELD_QB = ("shotgun", "pistol")
-ASSIGNMENTS = ("carry", "lead", "block")     # tâches du noyau d'une course (les passes utilisent les routes)
+ASSIGNMENTS = ("carry", "lead", "block", "fake")     # tâches du noyau qui ne sont pas des routes
 SIDES = ("left", "right")
 
 
@@ -256,12 +256,52 @@ def _qb_run(look):
     return [look.option(side, {}) for side in SIDES], ""
 
 
+# ----------------------------------------------------------------------------- écrans, play action, rollout, trick, passes de base
+def _screens(look):
+    # écran au back (le back dans le champ arrière), ou bulle / tunnel à un receveur avec un bloqueur devant lui
+    out = [look.option("both", {back: "rb_screen"}) for back in look.runners()]
+    for side in SIDES:
+        n = look.report.numbers[side]
+        if len(n) >= 2:
+            out.append(look.option(side, {n[1]: "bubble", n[0]: "block"}))
+            out.append(look.option(side, {n[0]: "tunnel", n[1]: "block"}))
+    return out, "" if out else "needs a back, or two receivers on the same side"
+
+
+def _play_action(look):
+    backs = look.runners()
+    if not backs:
+        return [], "no running back to fake the handoff to"
+    return _per_side(look, lambda side, n: [{backs[0]: "fake", n[0]: "post"}] if n and look.width(n[0]) >= WIDE_SPLIT else [],
+                     "needs a receiver split wide for the deep route")
+
+
+def _rollout(look):
+    # le QB sort de la poche : une route haute et une route basse du côté où il court
+    return _per_side(look, lambda side, n: [{n[0]: "corner", f: "flat"} for f in (n[1:2] or look.flats(side))] if n else [],
+                     "needs two receiving threats to the rollout side")
+
+
+def _trick_pass(look):
+    # flea flicker : remise, pitch retour au QB, bombe
+    backs = look.runners()
+    if not backs:
+        return [], "no running back for the pitch back"
+    return _per_side(look, lambda side, n: [{backs[0]: "fake", n[0]: "go"}] if n and look.width(n[0]) >= WIDE_SPLIT else [],
+                     "needs a receiver split wide to throw deep to")
+
+
+def _basic_pass(look):
+    return [look.option("both", {})], ""                    # appel générique : le moteur choisit les routes
+
+
 RULES: Dict[str, Callable[[Look], Tuple[List[Option], str]]] = {
     "mesh": _mesh, "smash": _smash, "stick": _stick, "verticals": _verticals, "slant": _slant, "hitch_curl": _hitch_curl,
     "out_routes": _out_routes, "texas": _texas, "hi_lo": _hi_lo, "option_routes": _option_routes, "rub": _rub, "yankee": _yankee,
     "spacing": _spacing, "crossers": _crossers, "dig": _dig, "post": _post, "backs": _backs,
     "inside_zone": _inside_zone, "outside_zone": _outside_zone, "power": _power, "counter": _counter, "draw": _draw,
     "sweep": _sweep, "option": _option, "qb_run": _qb_run,
+    "screens": _screens, "play_action": _play_action, "rollout": _rollout, "trick_pass": _trick_pass, "basic_pass": _basic_pass,
 }
 
 
