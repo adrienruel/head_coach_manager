@@ -13,7 +13,7 @@ from FootballEngine import adapter, callsheet, concepts, recap, render_text, ros
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
+from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, modes
 
 CURRENT: Optional["LiveGame"] = None
@@ -385,7 +385,7 @@ class LiveMatch:
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final,
                 "engine": self.engine, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
-                "options": options()}
+                "options": options(self.user)}
 
     def recent_plays(self, events):
         """Actions jouées depuis ta dernière décision, y compris celles que tu n'as pas appelées (coups de pied, défense en tant que OC...) :
@@ -421,7 +421,14 @@ def _concept_label(pid):
     return c.label if c else ""
 
 
-def options():
+def _front_options(team=None):
+    """Fronts appelables : ceux du livre et ceux du joueur (inscrits ici pour que l'appel soit valide)."""
+    from FootballEngine import custom_front as CF, team_settings as TS
+    mine = [{"id": CF.front_id(d), "label": f"{d['name']} (yours)", "personnel": [d["personnel"]]} for d in (TS.get(team).get("custom_fronts") or [] if team else [])]
+    return mine + [{"id": f.id, "label": f.name, "personnel": list(f.personnel)} for f in DEF_FRONTS.values() if f.id != "base"]
+
+
+def options(team=None):
     """Vocabulaire proposé par l'interface (identifiants et libellés)."""
     return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
             "categories": [{"id": k, "label": n} for k, n in concepts.GRAND_TYPES],           # grands types : l'interface n'affiche qu'une catégorie à la fois
@@ -433,6 +440,7 @@ def options():
             "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
             "coverage": [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
+            "front": _front_options(team),
             "blitz": [{"id": "none", "label": "None"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
                       {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Everyone"}],
             "def_tags": {"first": ["run", "pass"], "second": {"run": ["inside", "outside"], "pass": ["short", "intermediate", "deep"]}}}

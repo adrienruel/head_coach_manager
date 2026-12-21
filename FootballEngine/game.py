@@ -23,7 +23,7 @@ from FootballEngine import rotation
 from FootballEngine import schemes as SCH
 from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, DEF_FRONTS, canonical_formation, front_allowed
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
 from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
@@ -896,7 +896,7 @@ class Game:
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
         pa += bonus + self.scheme_pts[off_t.name]["off"]
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
-        pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + DEF_FRONTS[dcall.front or "base"].run
+        pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + front_of(dcall.front).run
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
@@ -940,7 +940,7 @@ class Game:
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
         pd_ += sit_d
-        pp += DEF_FRONTS[dcall.front or "base"].rush
+        pp += front_of(dcall.front).rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.025 * (qb_coach.teaching - 70.0) / 10.0 - 0.016 if qb_coach else 0.0          # le coach des QB prépare ses lectures (x2 : le QB dépend plus de son encadrement)
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)

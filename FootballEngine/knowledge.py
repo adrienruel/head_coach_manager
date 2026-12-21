@@ -50,6 +50,8 @@ def technique_talent(player_id: str, key: str) -> float:
 
 def unworked(exp: float, learning: float, position: str, key: str, player_id: str = "") -> float:
     """Maîtrise d'une clé sans ligne : 0 pour un jeu d'attaque (un poste qui a des techniques), le niveau de carrière pour une technique."""
+    if key.startswith("front:custom:"):                       # front créé par le joueur
+        return 0.0
     if position in OFFENSE_POSITIONS:
         if AS.is_play(key):
             return 0.0
@@ -72,6 +74,8 @@ def mastery_of(player, play: str) -> float:
     mélangent la moyenne de leurs assignations pour ce jeu et leur maîtrise propre du jeu ; les autres postes lisent seulement la maîtrise du jeu.
     """
     own = own_mastery(player, play)
+    if play.startswith("front:custom:") and getattr(player, "position", "") == "LB":   # pas de technique de LB : le front de base en tient lieu
+        return 0.7 * own_mastery(player, "front:base") + 0.3 * own
     job = getattr(player, "job", "")
     skills = [job] if job and AS.is_play(play) else AS.skills_for(getattr(player, "position", ""), play)
     if not skills:
@@ -92,6 +96,8 @@ def call_mastery(player, keys) -> float:
     """Maîtrise moyenne d'un joueur sur les composantes d'un appel (défense : front + couverture + blitz)."""
     if getattr(player, "position", "") == "DL":            # la ligne défensive ne dépend pas de la couverture appelée
         keys = [k for k in keys if not k.startswith("cov:")] or keys
+    if getattr(player, "position", "") in ("CB", "S"):     # un front du joueur ne concerne pas les arrières
+        keys = [k for k in keys if not k.startswith("front:custom:")] or keys
     return sum(mastery_of(player, k) for k in keys) / max(1, len(keys))
 
 

@@ -7,6 +7,7 @@ Repère (décisions de cadrage 2D-0) :
 Les données sont des tables lisibles (décalages en yards par rapport au ballon) : ajouter une formation, une route ou une couverture = une entrée.
 Aucune dépendance graphique ni aléatoire : les mêmes entrées donnent toujours le même alignement.
 """
+from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -230,6 +231,14 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
         edge = nl == 4 and i in (0, 3)
         dx = FRONT_GEOM.get(getattr(dfn, "front", None), {}).get("lb_dx", 0.0)
         out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", max(los + 1.5, los + (2.0 if edge else 4.5) + dx), ball_y + ys[min(i, len(ys) - 1)], 0))
+    custom = CUSTOM_FRONT_SPOTS.get(getattr(dfn, "front", None))
+    if custom:                                                  # front du joueur : ses positions, telles quelles
+        for group in ("DL", "LB"):
+            mine = [s for s in out if s.group == group]
+            theirs = [(dx, dy) for g, dx, dy in custom if g == group]
+            if len(mine) == len(theirs):
+                for slot, (dx, dy) in zip(mine, theirs):
+                    slot.x, slot.y = los + dx, ball_y + dy
     recv = _receivers(off_slots)
     wrs = [s for s in recv if s.group == "WR"]
     two_high = coverage in TWO_HIGH

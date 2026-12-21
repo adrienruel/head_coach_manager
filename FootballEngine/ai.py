@@ -96,8 +96,8 @@ def validate_def_call(call: DefCall):
     if call.personnel not in DEF_PERSONNEL or call.coverage not in COVERAGES or call.blitz not in BLITZES:
         raise ValueError(f"Invalid defensive call: {call}")
     if call.front is not None:
-        from FootballEngine.playbook import DEF_FRONTS, front_allowed
-        if call.front not in DEF_FRONTS or not front_allowed(call.front, call.personnel):
+        from FootballEngine.playbook import front_allowed
+        if not front_allowed(call.front, call.personnel):
             raise ValueError(f"Front {call.front} Impossible with the personnel {call.personnel}")
     tag1, tag2 = call.tags or (None, None)
     if tag1 and tag1 not in DEFENSE_TAGS1:

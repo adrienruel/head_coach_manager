@@ -116,6 +116,8 @@ def def_keys_all():
 def def_key_label(key):
     from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
     kind, ident = key.split(":", 1)
+    if ident.startswith("custom:"):
+        return ident.split(":")[1]
     return {"front": lambda: DEF_FRONTS[ident].name, "cov": lambda: COVERAGES[ident].name, "blitz": lambda: BLITZES[ident].name}[kind]()
 
 
@@ -592,6 +594,12 @@ def user_week_plays(save):
     return (plays or load_base().get(team, [])) + my_concepts(team)          # un concept créé se travaille chaque semaine
 
 
+def my_fronts(team):
+    """Clés de maîtrise des fronts créés par le joueur."""
+    from FootballEngine import custom_front as CF, team_settings as TS
+    return [f"front:{CF.front_id(d)}" for d in TS.get(team).get("custom_fronts") or []] if team else []
+
+
 def my_concepts(team):
     """Clés de maîtrise des concepts créés par le joueur."""
     from FootballEngine import custom_concept as CC, team_settings as TS
@@ -777,6 +785,8 @@ def apply_day_activities(save, book, activities):
     base_dil = min(1.0, 6.0 / len(base_def)) ** 0.7 if base_def else 0.0
     concepts = my_concepts(team)
     concept_dil = 1.0 / max(1, len(concepts)) ** 0.7                        # plus il y en a, moins chacun progresse
+    fronts = my_fronts(team)
+    front_dil = 1.0 / max(1, len(fronts)) ** 0.7
     n = 0
     for act in activities:
         eff = DP.effect(act)
@@ -805,6 +815,9 @@ def apply_day_activities(save, book, activities):
                     for key, rate in eff["learn"].items():
                         if ":" in key:
                             book.learn(pid, key, rate * f * coord_def, mult)
+                    rates = [r for k, r in eff["learn"].items() if ":" in k]
+                    for key in fronts if rates else ():                  # toute séance de défense fait aussi répéter vos fronts
+                        book.learn(pid, key, sum(rates) / len(rates) * front_dil * f * coord_def, mult)
             for sit, rate in eff["sit"].items():
                 book.learn(pid, SIT.key(sit), rate * f * (coord if offense else coord_def))
         n += 1
@@ -918,7 +931,7 @@ def _train_defense(save, dplayers, book, calls, skip_team=None):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (séances d'attaque en équipe complète, séances de défense)
         top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
-        keys = list(dict.fromkeys(base.get(team, []) + top))
+        keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) if team == save.get("team") else [])))
         if not keys:
             continue
         coord = _teaching_def(team)

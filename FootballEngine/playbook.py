@@ -529,8 +529,16 @@ DEF_FRONTS: Dict[str, DefFront] = {f.id: f for f in (
 )}
 
 
+CUSTOM_FRONTS: Dict[str, DefFront] = {}                 # fronts créés par le joueur (custom_front.front_id les inscrit)
+CUSTOM_FRONT_SPOTS: Dict[str, list] = {}                # id -> [(groupe, dx, dy)]
+
+
+def front_of(front: Optional[str]) -> DefFront:
+    return CUSTOM_FRONTS.get(front) or DEF_FRONTS[front or "base"]
+
+
 def front_allowed(front: str, personnel: str) -> bool:
-    f = DEF_FRONTS.get(front)
+    f = CUSTOM_FRONTS.get(front) or DEF_FRONTS.get(front)
     return f is not None and personnel in f.personnel
 
 

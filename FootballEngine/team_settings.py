@@ -8,7 +8,7 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_concepts")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_concepts", "custom_fronts")
 _cache = {"mtime": None, "data": {}}
 MAX_CUSTOM = 30
 MAX_CONCEPTS = 10                  # chacun prend du temps d'entraînement
@@ -79,6 +79,12 @@ def validate(fields: dict) -> dict:
                 raise ValueError(f"The no-huddle package holds at most {NH.MAX_SIZE} plays.")
             pk = list(dict.fromkeys(pk))
         out["nh_package"] = pk
+    if "custom_fronts" in fields:
+        fronts = fields["custom_fronts"]
+        if fronts:
+            from FootballEngine import custom_front as CFR
+            fronts = [CFR.clean(f) for f in fronts]
+        out["custom_fronts"] = fronts
     if "custom_concepts" in fields:
         concepts = fields["custom_concepts"]
         if concepts is not None:

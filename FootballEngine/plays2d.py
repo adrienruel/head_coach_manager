@@ -18,9 +18,11 @@ Ce qui vient du moteur abstrait (pour garder les mêmes équilibres) :
 Ce que l'espace décide : qui bloque qui et quand un duel est perdu, le couloir choisi par le porteur, qui arrive au contact et quand,
 la séparation réelle du receveur au moment de la lecture, la balle en vol et la zone de contestation, les yards après la réception.
 """
+import itertools
 import math
 from typing import Dict, List, Optional, Tuple
 
+from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MOT
@@ -1083,7 +1085,16 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         for d, v in zip(rush_b, values):
             d.info["rv"] = v
     taken = set()
-    for d in sorted(rush_b, key=lambda d: (d.group != "DL", abs(d.y - ball_y))):
+    slid = []
+    if dfn.front in CUSTOM_FRONT_SPOTS:                     # front du joueur : la ligne coulisse, chacun prend son rusher dans l'ordre (pas de croisement)
+        line = sorted((d for d in rush_b if d.group == "DL"), key=lambda d: d.y)[:len(ol)]
+        if line:
+            picks = min(itertools.combinations(sorted(ol, key=lambda o: o.y), len(line)), key=lambda c: sum(abs(o.y - d.y) for o, d in zip(c, line)))
+            for o, d in zip(picks, line):
+                o.info["target"] = d
+                taken.add(id(d))
+            slid = line
+    for d in sorted((d for d in rush_b if d not in slid), key=lambda d: (d.group != "DL", abs(d.y - ball_y))):
         free = [o for o in ol if o.info.get("target") is None]
         if not free:
             break

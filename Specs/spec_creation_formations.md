@@ -53,3 +53,11 @@ défenseur arrière, leurre). Comme tout jeu, le concept part à 0 et se travail
 
 En match, un receveur (WR, TE, RB) est noté sur la technique du tracé qu'il court sur ce snap, et n'apprend que celui-là. Chaque joueur a ses
 points forts et faibles par tracé (`knowledge.technique_talent`).
+
+## Fronts défensifs créés par le joueur
+
+`FootballEngine/custom_front.py`. Le joueur place sa ligne et ses linebackers (les couvertures placent les arrières). Règles : profondeur et largeur
+bornées, pas deux joueurs au même endroit, ligne équilibrée (autant de linemen de chaque côté, un seul par côté hors de la zone des tackles).
+Aucun bonus : seul l'alignement joue. Le front part à 0 ; la ligne est portée par sa technique, les linebackers par le front de base.
+Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'ordre). Le banc `front_lab` avertit sans bloquer.
+Étapes suivantes : blitz (fonctionnement et nombre de joueurs), puis couvertures (nombre de joueurs et règles).
