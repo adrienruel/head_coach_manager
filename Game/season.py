@@ -355,6 +355,9 @@ def _after_week(save, week, rows, game_ids=(), rested=()):
         staff = dict(staff or {})
         staff[save["team"]] = {**(staff.get(save["team"]) or {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"}),
                                "training_intensity": week_days.training_intensity(save)}   # entraînements chargés
+    if save.get("team"):                                  # calendrier jour par jour : la charge et le repos des créneaux règlent l'usure et le risque d'entraînement de votre équipe
+        from Game import day_calendar
+        staff = day_calendar.staff_with_wear(save, staff, day_calendar.week_wear(save, int(week)))
     building = bool((save.get("week_days") or {}).get("team_building")) and modes.controls_coach(save)      # décision d'entraînement : team building
     from Game import saturday
     boost = saturday.settle(save, rows) if modes.runs_week(save) else None      # samedi : conférence de presse et réunion d'équipe

@@ -34,6 +34,41 @@ class DeclineCurve(unittest.TestCase):
         self.assertGreater(gain["physical"], gain["none"] * 1.2)
 
 
+class DayWear(unittest.TestCase):
+    """Calendrier jour par jour : l'usure de votre équipe bouge avec l'écart de charge et de repos des créneaux ; sans écart, rien ne change."""
+    def _week(self, day_wear, camp=None, team="T"):
+        status = PS.ensure(PS.empty_status(), pd.DataFrame({"player_id": ["a", "b"]}), ["a", "b"])
+        players = pd.DataFrame({"player_id": ["a", "b"], "position": ["RB", "RB"], "grade": [80.0, 80.0], "durability": [90, 90], "team": ["T", "U"], "starter": [True, True], "age": [28, 28]})
+        staff = {"T": {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom", "day_wear": day_wear}} if day_wear is not None else None
+        for _ in range(3):
+            status, _inj = PS.week_update(status, players, {"T": (0.0, 0.0), "U": (0.0, 0.0)}, np.random.default_rng(0), staff=staff, game_injuries=set())
+        return status.set_index("player_id")["wear"]
+
+    def test_a_neutral_week_changes_nothing_and_only_your_team_moves(self):
+        base = self._week(None)
+        neutral = self._week({"load": 0.0, "rests": 0})
+        self.assertAlmostEqual(base["a"], neutral["a"], places=6)
+        hard = self._week({"load": 0.3, "rests": 0})
+        self.assertGreater(hard["a"], base["a"])
+        self.assertAlmostEqual(hard["b"], base["b"], places=6)               # l'autre équipe ne change pas
+
+    def test_rest_melts_the_wear_and_it_stays_between_zero_and_the_cap(self):
+        base = self._week(None)
+        rested = self._week({"load": 0.0, "rests": 3})
+        self.assertLess(rested["a"], base["a"])
+        self.assertLess(rested["a"], base["a"] * 0.99 ** 2.5 + 1e-9)
+        self.assertGreaterEqual(self._week({"load": -50.0, "rests": 0})["a"], 0.0)
+        self.assertLessEqual(self._week({"load": 500.0, "rests": 0})["a"], PS.WEAR_MAX)
+
+    def test_a_camp_week_scales_with_the_team_intensity_only_for_that_team(self):
+        status = PS.ensure(PS.empty_status(), pd.DataFrame({"player_id": ["a", "b"]}), ["a", "b"])
+        players = pd.DataFrame({"player_id": ["a", "b"], "position": ["RB", "RB"], "team": ["T", "U"], "starter": [True, True], "age": [28, 28]})
+        base = PS.camp_week(status, players).set_index("player_id")["wear"]
+        hard = PS.camp_week(status, players, team_intensity={"T": 1.5}).set_index("player_id")["wear"]
+        self.assertAlmostEqual(hard["a"], base["a"] * 1.5, places=6)
+        self.assertAlmostEqual(hard["b"], base["b"], places=6)
+
+
 class Wear(unittest.TestCase):
     def _run(self, weeks, bye=False, recovery=1.0, touches=None):
         status = PS.ensure(PS.empty_status(), pd.DataFrame({"player_id": ["a"]}), ["a"])

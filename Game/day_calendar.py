@@ -277,6 +277,8 @@ def _advance_one(save, games, byes, force: bool = False) -> Dict:
     st["driving"] = True                                           # le calendrier pilote l'entraînement de cette période : le pas hebdomadaire saute votre équipe
     if plan["am"]:
         st.setdefault("pending", []).extend([plan["am"], plan["pm"], plan["eve"]])
+        rec = plan.get("recommended") or plan
+        st.setdefault("std_acts", []).extend([rec["am"], rec["pm"], rec["eve"]])      # ce que le staff aurait mis les mêmes jours : la référence neutre de l'usure
         _count_film(save, day, games, [plan["am"], plan["pm"], plan["eve"]])
     log = save.setdefault("day_log", [])
     log.append({"year": save["year"], "date": _iso(day), "kind": plan["kind"], "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"]})
@@ -300,6 +302,11 @@ def _count_film(save, day: dt.date, games, acts: List[str]):
         film = {"year": save.get("year"), "opponent": opp, "sessions": 0}
     film["sessions"] = int(film["sessions"]) + n
     save["film"] = film
+    try:
+        from Game import week_days
+        week_days.refresh_film(save)                                          # le bonus de focus suit les séances
+    except (KeyError, ValueError, TypeError, OSError):
+        pass
 
 
 def next_day(save, games=None, byes=None):
@@ -452,10 +459,50 @@ def close_cycle(save):
         st["driving"] = False
         st["acts_week"] = []
         st["pending"] = []
+        st["std_acts"] = []
 
 
 def driving(save) -> bool:
     return bool((save.get("day_training") or {}).get("driving"))
+
+
+def week_wear(save, week: int) -> Optional[Dict[str, float]]:
+    """
+    Usure et risque d'entraînement de votre équipe pour la semaine `week` d'après les créneaux du calendrier (voir day_plan.week_wear), les jours restants jusqu'au match étant rattrapés avec le
+    plan du joueur ou du staff. None : le calendrier ne pilote pas cette semaine (playoffs, pas de calendrier) ; l'usure suit alors le pas hebdomadaire.
+    """
+    target = week_target(save, week)
+    if target is None or not save.get("team"):
+        return None
+    settle(save, target, week_start(save, week))
+    st = save.get("day_training") or {}
+    if not st.get("driving"):
+        return None
+    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])))
+
+
+def staff_with_wear(save, staff, dw: Optional[Dict[str, float]]):
+    """Profils du staff où votre équipe porte l'usure et le risque d'entraînement du calendrier (`dw` de week_wear) ; `staff` inchangé sans calendrier."""
+    if not dw or not save.get("team"):
+        return staff
+    staff = dict(staff or {})
+    mine = dict(staff.get(save["team"]) or {"recovery": 1.0, "oc": 0.0, "dc": 0.0, "scheme_oc": "Custom", "scheme_dc": "Custom"})
+    mine["training_intensity"] = float(mine.get("training_intensity", 1.0) or 1.0) * dw["intensity"]
+    mine["day_wear"] = {"load": dw["load"], "rests": dw["rests"]}
+    staff[save["team"]] = mine
+    return staff
+
+
+def camp_wear(save, camp_week: int) -> Optional[Dict[str, float]]:
+    """Comme `week_wear` pour une semaine de camp : la charge des créneaux comparée à une semaine de camp du staff."""
+    target = camp_target(save, camp_week)
+    if target is None or not save.get("team"):
+        return None
+    settle(save, target)
+    st = save.get("day_training") or {}
+    if not st.get("driving"):
+        return None
+    return DP.week_wear(list(st.get("acts_week") or []) + list(st.get("pending") or []), DP.load_of(list(st.get("std_acts") or [])))
 
 
 def week_shares(save) -> Optional[Dict[str, float]]:

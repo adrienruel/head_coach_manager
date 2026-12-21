@@ -58,9 +58,10 @@ def on_focus_set(save, game, offense, defense, double=None):
 def _write_plan(save, game, st):
     """Recalcule et enregistre le plan du match : focus du lundi + entraînements accumulés."""
     m_off, m_def = st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", [])
-    off, dfn, weights = gameplan.week_focus(m_off, m_def, _training_list(st))
+    film = _film(save, game)
+    off, dfn, weights = gameplan.week_focus(m_off, m_def, _training_list(st), film)
     dbl = st.get("double") or {}
-    adapter.save_user_plan(save["year"], game["game_id"], save["team"], off, dfn, weights if st["training"] else None,
+    adapter.save_user_plan(save["year"], game["game_id"], save["team"], off, dfn, weights if (st["training"] or film) else None,
                            double_rushers=dbl.get("rushers", ()), double_receivers=dbl.get("receivers", ()))
     save["gameplan"] = {"game_id": game["game_id"], "offense": list(off), "defense": list(dfn), "weights": weights}
 
@@ -85,12 +86,22 @@ def view(save):
              "choice": st["training"].get(d)} for i, d in enumerate(DAYS)]
     opts = {"offense": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
             "defense": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()]}
-    off, dfn, weights = gameplan.week_focus(st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", []), _training_list(st))
+    off, dfn, weights = gameplan.week_focus(st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", []), _training_list(st), _film(save, game))
     return {"available": True, "game": game, "bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")},
             "accumulated": {"offense": [{"id": f, "label": gameplan.OFFENSE_FOCUS[f], "weight": weights[f]} for f in off],
                             "defense": [{"id": f, "label": gameplan.DEFENSE_FOCUS[f], "weight": weights[f]} for f in dfn]},
             "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
             "sheet_ready": bool(adapter.load_call_sheet(save["year"], save["team"])), "film": _film(save, game)}
+
+
+def refresh_film(save):
+    """Une séance de vidéo vient d'être comptée : le plan du match reprend le bonus, si le focus du lundi est déjà choisi."""
+    if save.get("phase") != "season":
+        return
+    game = gameweek.upcoming_game(save)
+    st = save.get("week_days")
+    if game and st and st.get("game_id") == game["game_id"] and st.get("year") == save["year"] and st.get("monday"):
+        _write_plan(save, game, st)
 
 
 def _film(save, game):

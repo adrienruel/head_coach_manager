@@ -48,6 +48,14 @@ TOUCH_FACTOR_RANGE = (0.6, 1.9)                                      # une charg
 
 
 
+DAY_REST_KEEP = 0.99               # un créneau de repos en plus (ou en moins) que la semaine type : l'usure fond (ou reste) de 1 %
+
+
+def _day_unit(pos, starter, age) -> float:
+    """Charge d'un match pour ce joueur (poste, titulaire ou non, âge) : l'unité de l'usure des créneaux d'entraînement."""
+    return WEAR_LOAD.get(pos, 6.0) * (1.0 if starter else WEAR_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, int(age) - WEAR_AGE_START))
+
+
 def empty_status():
     return pd.DataFrame({"player_id": pd.Series(dtype=str), "production": pd.Series(dtype=float), "games": pd.Series(dtype=int),
                          "injured_weeks": pd.Series(dtype=int), "injury_total": pd.Series(dtype=int),
@@ -208,6 +216,9 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
                 + WEAR_ST_SNAP * float((st_snaps or {}).get(pid, 0)))
         days = float((rest_days or {}).get(team, 7.0))
         wear[i] = min(WEAR_MAX, wear[i] * WEAR_RECOVERY ** (days / 7.0 / max(0.5, recovery)) + load)
+        dw = profiles.get(team, {}).get("day_wear")
+        if dw:                                             # calendrier jour par jour : la charge et le repos de la semaine par rapport à la semaine type (neutre)
+            wear[i] = float(np.clip((wear[i] + _day_unit(pos, starter, age) * dw["load"]) * DAY_REST_KEEP ** dw["rests"], 0.0, WEAR_MAX))
         off_z, def_z = contexts[team]
         ctx = off_z if pos in OFFENSE else (def_z if pos in DEFENSE else 0.0)
         z = 0.0
@@ -261,10 +272,10 @@ CAMP_LOAD = 0.45                   # charge d'une semaine de training camp par r
 CAMP_BENCH = 0.8                   # au camp, les remplaçants travaillent presque autant que les titulaires (ils jouent les matchs de pré-saison)
 
 
-def camp_week(status, players, staff=None, intensity=1.0):
+def camp_week(status, players, staff=None, intensity=1.0, team_intensity=None):
     """
     Une semaine de training camp : l'usure retombe d'une semaine (comme entre deux matchs) puis la charge du camp s'ajoute, selon le poste, l'âge et le staff médical.
-    `intensity` : 1,0 = camp normal. Les blessés guérissent (leur usure fond) ; aucun blessé nouveau ici (les blessures de camp viennent de l'entraînement du match).
+    `intensity` : 1,0 = camp normal ; `team_intensity` : {équipe: multiplicateur} (les créneaux du calendrier de votre équipe). Les blessés guérissent (leur usure fond) ; aucun blessé nouveau ici (les blessures de camp viennent de l'entraînement du match).
     players : DataFrame (player_id, position, age, team, starter).
     """
     status = status.copy().set_index("player_id")
@@ -283,7 +294,7 @@ def camp_week(status, players, staff=None, intensity=1.0):
             wear[pid] *= WEAR_BYE_RECOVERY
             continue
         age = int(getattr(row, "age", 26) or 26) if ages is not None else 26
-        load = (WEAR_LOAD.get(row.position, 6.0) * CAMP_LOAD * (1.0 if row.starter else CAMP_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, age - WEAR_AGE_START)) * intensity)
+        load = (WEAR_LOAD.get(row.position, 6.0) * CAMP_LOAD * (1.0 if row.starter else CAMP_BENCH) * (1.0 + WEAR_AGE_SLOPE * max(0, age - WEAR_AGE_START)) * intensity * float((team_intensity or {}).get(row.team, 1.0)))
         wear[pid] = min(WEAR_MAX, wear[pid] * WEAR_RECOVERY ** (1.0 / max(0.5, recovery)) + load)
     status["wear"] = wear
     return status.reset_index()

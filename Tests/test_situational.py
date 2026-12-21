@@ -162,6 +162,7 @@ class InGame(unittest.TestCase):
                             p.mastery = {k: v for k, v in p.mastery.items() if not k.startswith("sit:")}
                 a.sit_ready = {"offense": ready, "defense": SIT.READY_REF}
                 b.sit_ready = {"offense": SIT.READY_REF, "defense": SIT.READY_REF}
+                a.sit_focus = b.sit_focus = None                           # la priorité de la semaine (Teams/situational_focus.csv, écrite par d'autres tests) ne doit pas fausser la mesure
                 r = Game(a, b, seed=900 + i).play()
                 for e in r.events:
                     if e.type in ("run", "pass", "sack") and e.situation.down == 3 and e.situation.distance >= 3 and e.situation.offense == "Patriots":

@@ -347,7 +347,9 @@ def _camp_week(save):
         staff = coaching.staff_profiles(team_staffs, merged)
     except Exception:  # noqa: BLE001 - sans staff, récupération par défaut
         staff = None
-    status = PS.camp_week(status, players.assign(team=players["team_name"]), staff)
+    from Game import day_calendar as _dc
+    cw = _dc.camp_wear(save, int(_state(save).get("camp_week", 0))) if save.get("team") else None        # les créneaux du camp de votre équipe règlent son usure
+    status = PS.camp_week(status, players.assign(team=players["team_name"]), staff, team_intensity={save["team"]: cw["ratio"]} if cw else None)
     write_status(status)
     from Game import day_calendar
     playbook_learning.week_update(save, 0, [], day_target=day_calendar.camp_target(save, int(_state(save).get("camp_week", 0))))      # votre équipe : les jours du camp (calendrier)

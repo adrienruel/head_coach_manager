@@ -15,6 +15,18 @@ from Game import player_status as PS  # noqa: E402
 
 
 class AccumulatedFocus(unittest.TestCase):
+    def test_film_on_the_opponent_adds_a_small_capped_bonus_to_the_chosen_focus_only(self):
+        _, _, base = gameplan.week_focus(["run_inside"], ["pass_rush"], [])
+        _, _, two = gameplan.week_focus(["run_inside"], ["pass_rush"], [], 2)
+        _, _, many = gameplan.week_focus(["run_inside"], ["pass_rush"], [], 9)
+        self.assertEqual(base, {"run_inside": 1.0, "pass_rush": 1.0})
+        self.assertEqual(two, {"run_inside": 1.1, "pass_rush": 1.1})
+        self.assertEqual(many, {"run_inside": 1.15, "pass_rush": 1.15})          # plafonné à 3 séances
+        self.assertLess(gameplan.FILM_WEIGHT * gameplan.FILM_MAX_SESSIONS, gameplan.DAY_WEIGHT)    # moins qu'un jour d'entraînement
+        _, _, capped = gameplan.week_focus(["run_inside"], [], [{"offense": "run_inside"}] * 3, 3)
+        self.assertEqual(capped["run_inside"], gameplan.MAX_WEIGHT)            # le plafond général tient
+        self.assertEqual(gameplan.week_focus([], [], [], 3)[2], {})            # sans focus choisi, rien à renforcer
+
     def test_days_add_up_and_cap(self):
         off, dfn, w = gameplan.week_focus(["run_inside"], ["pass_rush"], [{"offense": "run_inside", "defense": "cover_deep"}] * 3)
         self.assertEqual(off, ("run_inside",))

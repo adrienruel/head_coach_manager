@@ -80,13 +80,16 @@ def make_plan(offense, defense, oc_quality: float, dc_quality: float, weights: O
 BASE_WEIGHT = 1.0             # un focus choisi (au meeting ou à l'entraînement) vaut un focus plein : multiplicateur x1,0
 DAY_WEIGHT = 0.35             # chaque jour d'entraînement sur ce focus ajoute +0,35 au multiplicateur (1 jour : x1,35)
 MAX_WEIGHT = 1.6
+FILM_WEIGHT = 0.05            # chaque séance de vidéo sur l'adversaire (créneau du soir) ajoute +0,05 à tous les focus choisis : une séance vaut un septième de jour d'entraînement
+FILM_MAX_SESSIONS = 3         # au-delà de 3 séances par semaine, la vidéo n'ajoute plus rien (+0,15 au plus, moins d'une demi-journée d'entraînement)
 TRAINING_DAYS = ("wed", "thu", "fri")
 
 
-def week_focus(monday_off, monday_def, training: List[Dict]) -> Tuple[Tuple[str, ...], Tuple[str, ...], Dict[str, float]]:
+def week_focus(monday_off, monday_def, training: List[Dict], film_sessions: int = 0) -> Tuple[Tuple[str, ...], Tuple[str, ...], Dict[str, float]]:
     """
     Combine le plan du lundi et les entraînements [{offense: focus|None, defense: focus|None}, ...] :
     renvoie (focus offensifs, focus défensifs, poids de chaque focus). Les jours répétés sur le même focus s'accumulent (plafonné).
+    `film_sessions` : séances de vidéo sur l'adversaire de la semaine ; petit bonus à chaque focus choisi.
     """
     weights: Dict[str, float] = {f: BASE_WEIGHT for f in list(monday_off or ()) + list(monday_def or ())}
     off, dfn = list(monday_off or ()), list(monday_def or ())
@@ -100,7 +103,8 @@ def week_focus(monday_off, monday_def, training: List[Dict]) -> Tuple[Tuple[str,
             weights[f] = weights.get(f, BASE_WEIGHT) + DAY_WEIGHT          # le premier jour donne x1,35 (base 1,0 + 0,35)
             if f not in bucket:
                 bucket.append(f)
-    return tuple(off), tuple(dfn), {k: round(min(MAX_WEIGHT, v), 2) for k, v in weights.items()}
+    bonus = FILM_WEIGHT * max(0, min(int(film_sessions or 0), FILM_MAX_SESSIONS))
+    return tuple(off), tuple(dfn), {k: round(min(MAX_WEIGHT, v + bonus), 2) for k, v in weights.items()}
 
 
 def play_in_focus(focus: str, play_id: str) -> bool:

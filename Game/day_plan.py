@@ -275,6 +275,43 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
     return {"am": "rest", "pm": "package:pass_short", "eve": work}           # semaine sans match (bye) ou jour hors schéma
 
 
+# ------------------------------------------------------------------ charge de la semaine et usure d'équipe (étape 4)
+INTENSITY_SLOPE = 0.5                # le risque de blessure à l'entraînement suit la charge de la semaine : +10 % de charge = +5 % de risque
+INTENSITY_RANGE = (0.8, 1.5)
+
+
+def load_of(activities: List[str]) -> Dict[str, float]:
+    """Charge d'entraînement d'une liste de créneaux : somme des charges (effect) et nombre de repos."""
+    tot = week_totals(activities)
+    return {"load": float(tot["load"]), "rests": int(tot["rest"])}
+
+
+def standard_week() -> List[str]:
+    """Les 15 créneaux d'une semaine de match type du staff (match le dimanche, usure moyenne)."""
+    acts: List[str] = []
+    for to_game, since in ((6, 1), (4, 3), (3, 4), (2, 5), (1, 6)):
+        plan = recommend(KIND_OPEN, to_game, since, 30.0)
+        acts += [plan["am"], plan["pm"], plan["eve"]]
+    return acts
+
+
+def week_wear(activities: List[str], standard: Optional[Dict[str, float]] = None) -> Dict[str, float]:
+    """
+    Ce que les créneaux de la période changent à l'usure et au risque d'entraînement par rapport au plan du staff sur les mêmes jours (qui reste neutre) :
+    `load` / `rests` : écart de charge et de repos (en unités de charge d'activité, à multiplier par la charge du joueur) ; `intensity` : multiplicateur du risque de blessure à l'entraînement.
+    `standard` : charge du plan du staff sur ces jours (load_of) ; à défaut, la semaine type ramenée à la durée de la période.
+    """
+    std = standard
+    if std is None:
+        base = load_of(standard_week())
+        k = len(activities) / 15.0 if activities else 1.0
+        std = {"load": base["load"] * k, "rests": base["rests"] * k}
+    cur = load_of(activities)
+    ratio = cur["load"] / std["load"] if std["load"] else 1.0
+    lo, hi = INTENSITY_RANGE
+    return {"load": cur["load"] - std["load"], "rests": round(cur["rests"] - std["rests"], 3), "intensity": max(lo, min(hi, 1.0 + INTENSITY_SLOPE * (ratio - 1.0))), "ratio": ratio}
+
+
 # ------------------------------------------------------------------ application de l'apprentissage
 def apply_learning(book, team: str, eff: Dict, teaching_off: float, teaching_def: float = 1.0, defense_plays=()) -> int:
     """Applique les gains de jeux d'une demi-journée aux joueurs de `team` (offense : jeux de `learn` ; clés « sit:* » pour toutes les unités). Retourne le nombre de joueurs touchés."""

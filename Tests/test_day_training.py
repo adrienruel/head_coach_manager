@@ -226,6 +226,46 @@ class EveningAndPracticeShares(Env):
         self.assertEqual(DP.personal_share(["workout", "workout"]), 1.0)
 
 
+class WearFromTheCalendar(Env):
+    """Étape 4 : l'usure et le risque d'entraînement de votre équipe viennent de l'écart entre vos créneaux et le plan du staff sur les mêmes jours."""
+    def test_the_staff_plan_is_neutral_for_any_period_length_and_the_player_plan_moves_it(self):
+        neutral = DC.week_wear(self.save, 2)
+        self.assertAlmostEqual(neutral["load"], 0.0)
+        self.assertAlmostEqual(neutral["rests"], 0.0)
+        self.assertAlmostEqual(neutral["intensity"], 1.0)
+        save = make_save_for_wear()
+        start = DC.week_start(save, 2)
+        DC.settle(save, start + dt.timedelta(days=1), start)
+        end = DC.week_target(save, 2)
+        day = DC.current_day(save)
+        while day < end:
+            try:
+                DC.set_plan(save, day.isoformat(), "rest", "rest", "rest")
+            except ValueError:
+                pass
+            day += dt.timedelta(days=1)
+        easy = DC.week_wear(save, 2)
+        self.assertLess(easy["load"], 0.0)
+        self.assertGreater(easy["rests"], 0)
+        self.assertLess(easy["intensity"], 1.0)
+
+    def test_no_calendar_no_wear_change(self):
+        with mock.patch.object(DC, "regular_weeks", lambda s: 0):
+            self.assertIsNone(DC.week_wear(self.save, 2))
+        self.assertIsNone(DC.week_wear(self.save, 19))                         # playoffs : le pas hebdomadaire
+
+    def test_only_your_staff_profile_carries_the_day_wear(self):
+        staff = DC.staff_with_wear(self.save, {"Chiefs": {"recovery": 1.1}}, {"load": 0.2, "rests": 1, "intensity": 1.2})
+        self.assertNotIn("day_wear", staff["Chiefs"])
+        self.assertEqual(staff[TEAM]["day_wear"], {"load": 0.2, "rests": 1})
+        self.assertAlmostEqual(staff[TEAM]["training_intensity"], 1.2)
+        self.assertIsNone(DC.staff_with_wear(self.save, None, None))
+
+
+def make_save_for_wear():
+    return {"year": 2026, "team": TEAM, "team_index": 0, "mode": "gm_coach", "phase": "season", "week": 0}
+
+
 class WeeklyStepIsSkipped(Env):
     """Pas de double comptage : tant que le calendrier pilote, `_train` et `_train_situations` sautent votre équipe, jamais les autres."""
     def run_week(self, save, until=None):

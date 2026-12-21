@@ -146,5 +146,29 @@ class StaffRecommendation(unittest.TestCase):
                     D.validate_day(D.KIND_OPEN, plan["am"], plan["pm"], plan["eve"], days_to_game=to_game)
 
 
+class TeamWear(unittest.TestCase):
+    """Étape 4 : la charge et le repos des créneaux de la semaine, comparés à la semaine type du staff (qui reste neutre)."""
+    def test_the_staff_standard_week_changes_nothing(self):
+        w = D.week_wear(D.standard_week())
+        self.assertAlmostEqual(w["load"], 0.0)
+        self.assertEqual(w["rests"], 0)
+        self.assertAlmostEqual(w["intensity"], 1.0)
+
+    def test_more_fitness_and_less_rest_wear_the_team_and_raise_the_risk_and_the_opposite_helps(self):
+        std = D.standard_week()
+        hard = ["workout" if a in ("rest", "video:opponent") and i % 3 == 2 else a for i, a in enumerate(std)]
+        easy = ["rest" if a in ("workout", "package:run_inside", "package:run_outside") else a for a in std]
+        wh, we = D.week_wear(hard), D.week_wear(easy)
+        self.assertGreater(wh["load"], 0.0)
+        self.assertGreater(wh["intensity"], 1.0)
+        self.assertLess(we["load"], 0.0)
+        self.assertGreater(we["rests"], 0)
+        self.assertLess(we["intensity"], 1.0)
+
+    def test_the_risk_multiplier_stays_inside_its_range(self):
+        self.assertEqual(D.week_wear(["workout"] * 15)["intensity"], D.INTENSITY_RANGE[1])
+        self.assertEqual(D.week_wear(["rest"] * 15)["intensity"], D.INTENSITY_RANGE[0])
+
+
 if __name__ == "__main__":
     unittest.main()
