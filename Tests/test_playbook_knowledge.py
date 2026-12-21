@@ -12,6 +12,7 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 import pandas as pd  # noqa: E402
 
+from FootballEngine import assignments as AS  # noqa: E402
 from FootballEngine import knowledge as KN, roster  # noqa: E402
 from FootballEngine.game import Game, simulate_game  # noqa: E402
 
@@ -78,10 +79,10 @@ class InGame(unittest.TestCase):
                 home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
                 for lst in home.players.values():
                     for p in lst:
-                        p.mastery = {k: level for k in ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "short",
+                        p.mastery = {**{s: level for s in AS.all_skills(p.position)}, **{k: level for k in ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "short",
                                                         "intermediate", "deep", "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post",
                                                         "verticals", "corner", "pa_post", "pa_boot", "draw", "counter_left", "counter_right",
-                                                        "screen", "qb_sneak")}
+                                                        "screen", "qb_sneak")}}
                 r = simulate_game(home, away, seed=seed)
                 for lst in home.players.values():
                     for p in lst:
@@ -175,7 +176,7 @@ class Learning(unittest.TestCase):
         self.PL.run_camp(self.save, ["inside_center", "outside_left", "short", "slant"])
         players = self.PL.offense_players()
         pid = str(players.loc[players["team"] == "Patriots", "player_id"].iloc[0])
-        trained, d = self.mastery(pid, "slant"), self.PL.Book(players).default(pid)
+        trained, d = self.mastery(pid, "slant"), self.PL.Book(players).default(pid, "slant")          # un jeu : 0
         self.PL.offseason_decay()
         after = self.mastery(pid, "slant")
         learning = float(players.loc[players["player_id"] == pid, "learning"].iloc[0])

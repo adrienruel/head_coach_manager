@@ -1,15 +1,14 @@
 """
-Assignations partagées : ce qu'un joueur sait faire quel que soit le jeu appelé.
+Techniques : ce qu'un joueur sait faire quel que soit le jeu appelé.
 
-Un linemen offensif n'apprend pas 145 jeux : il apprend une dizaine de schémas de bloc (zone intérieure, zone extérieure, gap/power, counter...) et cinq
-types de protection (dropback, jeu rapide, play-action, poche mobile, écran) qui reviennent dans des dizaines de jeux. De même un lineman défensif
-apprend sa tâche de ligne (une gap, deux gaps, contain, stunt), pas chaque front. La maîtrise d'un joueur sur un jeu se compose donc de deux parties :
+Personne n'apprend 145 jeux un par un. Un receveur apprend ses tracés (slant, out, post...), un lineman ses blocs (reach, zone, gap...) et ses
+protections, un back sa façon de courir chaque schéma, un quarterback ses drops et ses remises, un lineman défensif sa tâche de ligne. Un jeu
+jamais travaillé part de 0 ; ce que le joueur en sait se compose de deux parties :
 
-    maîtrise du jeu = poids du poste x moyenne de ses assignations  +  (1 - poids) x maîtrise propre au jeu
+    maîtrise du jeu = poids du poste x moyenne des techniques du jeu  +  (1 - poids) x connaissance propre du jeu
 
-Les assignations se stockent dans Players/playbook_mastery.csv avec les autres maîtrises, sous la clé « skill:<nom> ». Aucune ligne = maîtrise par défaut,
-donc sans données le comportement est celui d'avant. Le moteur de match ne change pas : il lit toujours une maîtrise par jeu (knowledge.mastery_of).
-Étendre à d'autres postes = ajouter une entrée dans WEIGHTS (et leurs assignations dans skills_for).
+Les techniques se stockent dans Players/playbook_mastery.csv avec les autres maîtrises, sous la clé « skill:<nom> ». Aucune ligne = niveau d'un
+joueur de son expérience (knowledge.technique_default). Étendre à d'autres postes = une entrée dans WEIGHTS et dans skills_for.
 """
 from typing import Dict, List
 
@@ -18,7 +17,7 @@ from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 PREFIX = "skill:"
 
 # poids de la partie « assignations » dans la maîtrise d'un jeu, par poste
-WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "WR": 0.50, "TE": 0.50, "RB": 0.50}      # WR / TE / RB : seulement le timing des motions (« motion:<id> »)
+WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "QB": 0.65, "WR": 0.75, "TE": 0.75, "RB": 0.75}
 MOTION_SKILL = PREFIX + "motion:timing"
 MOTION_POSITIONS = ("WR", "TE", "RB")
 
@@ -27,11 +26,14 @@ PASS_PROTECTIONS = ("dropback", "quick_game", "play_action", "moving_pocket", "s
 DL_TASKS = ("one_gap", "two_gap", "edge", "stunt")
 
 SKILL_LABELS: Dict[str, str] = {
-    "block:inside_zone": "Inside zone blocking", "block:outside_zone": "Outside zone blocking", "block:gap_power": "Gap / power blocking",
+    "block:inside_zone": "Inside zone blocking", "block:outside_zone": "Outside zone (reach) blocking", "block:gap_power": "Gap / power blocking",
     "block:counter_pull": "Counter (pulling guard)", "block:gap_lead": "Lead blocking (fullback)", "block:draw": "Draw blocking",
     "block:dive_sneak": "Dive / sneak blocking", "block:option_read": "Option blocking", "block:rpo_zone": "RPO blocking", "block:reverse_crack": "Reverse / crack blocking",
     "pro:dropback": "Dropback protection", "pro:quick_game": "Quick-game protection", "pro:play_action": "Play-action protection",
     "pro:moving_pocket": "Moving pocket protection", "pro:screen": "Screen blocking",
+    "block:stalk": "Stalk blocking", "block:pass": "Pass blocking",
+    "qb:quick_game": "Quick-game drop", "qb:dropback": "Dropback", "qb:play_action": "Play-action fake", "qb:moving_pocket": "Throwing on the move",
+    "qb:screen": "Screen timing", "qb:handoff": "Handoff", "qb:option": "Option reads", "qb:keep": "Quarterback runs",
     "motion:timing": "Pre-snap motion timing", "dl:one_gap": "One-gap penetration", "dl:two_gap": "Two-gap (hold the point)", "dl:edge": "Edge rush / contain", "dl:stunt": "Stunts and twists",
 }
 
@@ -83,23 +85,85 @@ def pass_protection(concept_id: str) -> str:
     return "quick_game" if c.depth == "short" else "dropback"
 
 
+# concepts créés par le joueur : clé de maîtrise -> (tracés, play action). Rempli par custom_concept.concept_id.
+_CONCEPTS: Dict[str, tuple] = {}
+_POSITION_LABELS = {"WR": ("X", "Z", "SL", "SR", "SL2"), "TE": ("Y", "Y2", "H"), "RB": ("RB", "FB")}
+
+
+def register_concept(key: str, routes, play_action: bool):
+    _CONCEPTS[key] = (tuple(routes), bool(play_action))
+
+
+def is_play(key: str) -> bool:
+    """Un jeu d'attaque (course, passe ou concept créé) : sa connaissance propre part de 0."""
+    return key in RUN_PLAYS or key in PASS_CONCEPTS or key.startswith("custom:")
+
+
+def nearest_route(route: str) -> str:
+    """Route préréglée la plus proche d'un tracé dessiné : c'est sa technique qui sert."""
+    from FootballEngine import geometry as G
+    if route in G.ROUTES:
+        return route
+    pts = G.route_shape(route)[0]
+    probe = lambda p: (p[min(1, len(p) - 1)], p[-1])                      # noqa: E731
+    target = probe(pts)
+    return min((n for n in G.ROUTES if n != "block" and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
+               key=lambda n: sum((a - b) ** 2 for u, v in zip(probe(G.ROUTES[n][0]), target) for a, b in zip(u, v)))
+
+
+def _route_skill(route: str) -> str:
+    return f"{PREFIX}block:pass" if route == "block" else f"{PREFIX}route:{nearest_route(route)}"
+
+
+def _play_routes(position: str, key: str) -> List[str]:
+    """Techniques d'un receveur sur une passe : les tracés que son poste y court."""
+    if key in _CONCEPTS:
+        routes = _CONCEPTS[key][0]
+    else:
+        from FootballEngine import geometry as G
+        table = G.CONCEPT_ROUTES.get(key, G.CONCEPT_ROUTES["short"])
+        routes = [table[lab] for lab in _POSITION_LABELS[position] if lab in table]
+    return sorted({_route_skill(r) for r in routes})
+
+
+def _qb_skill(key: str) -> str:
+    if key in RUN_PLAYS:
+        play = RUN_PLAYS[key]
+        kind = "option" if play.option or play.rpo else "keep" if play.carrier == "QB" else "handoff"
+    elif key in _CONCEPTS:
+        kind = "play_action" if _CONCEPTS[key][1] else "dropback"
+    else:
+        kind = pass_protection(key)
+    return f"{PREFIX}qb:{kind}"
+
+
 def skills_for(position: str, key: str) -> List[str]:
-    """Clés d'assignation d'un joueur de ce poste pour un jeu (offense) ou un élément d'appel défensif (« front:x », « blitz:z »). [] si le poste n'en a pas."""
+    """Clés de technique d'un joueur de ce poste pour un jeu (offense) ou un élément d'appel défensif (« front:x », « blitz:z »). [] si aucune."""
     if position not in WEIGHTS:
         return []
-    if position in MOTION_POSITIONS:
-        return [MOTION_SKILL] if key.startswith("motion:") else []
-    if position == "OL":
-        if key in RUN_PLAYS:
-            return [f"{PREFIX}block:{run_block(key)}"]
-        if key in PASS_CONCEPTS:
-            return [f"{PREFIX}pro:{pass_protection(key)}"]
-    elif position == "DL":
+    if position == "DL":
         if key.startswith("front:"):
             return [f"{PREFIX}dl:{DL_FRONT_TASK.get(key[6:], 'one_gap')}"]
         if key.startswith("blitz:") and key[6:] in STUNT_BLITZES:
             return [f"{PREFIX}dl:stunt"]
-    return []
+        return []
+    if position in MOTION_POSITIONS and key.startswith("motion:"):
+        return [MOTION_SKILL]
+    if not is_play(key):
+        return []
+    run = key in RUN_PLAYS
+    if position == "QB":
+        return [_qb_skill(key)]
+    if position == "OL":
+        if run:
+            return [f"{PREFIX}block:{run_block(key)}"]
+        kind = pass_protection(key) if key in PASS_CONCEPTS else "play_action" if _CONCEPTS.get(key, ((), False))[1] else "dropback"
+        return [f"{PREFIX}pro:{kind}"]
+    if run:
+        if position == "RB":
+            return [f"{PREFIX}run:{run_block(key)}"]
+        return [f"{PREFIX}block:{run_block(key)}" if position == "TE" else f"{PREFIX}block:stalk"]
+    return _play_routes(position, key)
 
 
 def skills_of_keys(position: str, keys) -> set:
@@ -111,15 +175,26 @@ def skills_of_keys(position: str, keys) -> set:
 
 
 def all_skills(position: str) -> List[str]:
-    """Toutes les assignations qu'un poste peut apprendre."""
-    if position in MOTION_POSITIONS:
-        return [MOTION_SKILL]
+    """Toutes les techniques qu'un poste peut apprendre."""
     if position == "OL":
         return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS]
     if position == "DL":
         return [f"{PREFIX}dl:{t}" for t in DL_TASKS]
-    return []
+    if position == "QB":
+        return [f"{PREFIX}qb:{k}" for k in PASS_PROTECTIONS + ("handoff", "option", "keep")]
+    if position not in MOTION_POSITIONS:
+        return []
+    routes = sorted({s for k in PASS_CONCEPTS for s in _play_routes(position, k) if ":route:" in s})
+    if position == "WR":
+        return routes + [f"{PREFIX}block:stalk", f"{PREFIX}block:pass", MOTION_SKILL]
+    kind = "run" if position == "RB" else "block"
+    return routes + [f"{PREFIX}{kind}:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}block:pass", MOTION_SKILL]
 
 
 def label(key: str) -> str:
-    return SKILL_LABELS.get(key[len(PREFIX):] if key.startswith(PREFIX) else key, key)
+    name = key[len(PREFIX):] if key.startswith(PREFIX) else key
+    if name.startswith("route:"):
+        return name[6:].replace("_", " ").capitalize() + " route"
+    if name.startswith("run:"):
+        return name[4:].replace("_", " ").capitalize() + " running"
+    return SKILL_LABELS.get(name, name)

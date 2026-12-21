@@ -13,7 +13,7 @@ import json
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import concept_eligibility as CE, custom_formation as CF, geometry as G, plays2d
+from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, geometry as G, plays2d
 from FootballEngine.playbook import DEPTHS, PASS_CONCEPTS, PassConcept
 
 PREFIX = "custom:"
@@ -59,7 +59,9 @@ def clean(d: dict) -> dict:
 def concept_id(d: dict) -> str:
     """Clé de maîtrise : le nom plus une empreinte du contenu, pour qu'un concept redessiné se réapprenne."""
     body = {k: v for k, v in d.items() if k != "name"}
-    return f"{PREFIX}{d['name']}:{hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]}"
+    key = f"{PREFIX}{d['name']}:{hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]}"
+    AS.register_concept(key, [r["route"] for r in d["roles"]], d["play_action"])          # ses techniques : celles de ses tracés
+    return key
 
 
 def label_of(key: str) -> str:

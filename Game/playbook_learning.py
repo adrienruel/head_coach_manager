@@ -205,9 +205,9 @@ def _reset_for_coordinator(book, team, side, playbook):
         for k in keys:
             old = book.m.get((pid, k))
             book.m[(pid, k)] = KEEP_FAMILIAR * old if old is not None and k in playbook else 0.0
-        kept = assignments.skills_of_keys(pos.get(pid), playbook)               # blocs, protections, tâches de ligne : on garde ce que le nouveau playbook utilise encore
-        if pos.get(pid) in assignments.MOTION_POSITIONS:
-            kept = kept | {assignments.MOTION_SKILL}                             # bouger au bon moment ne dépend pas du playbook du coordinateur
+        if side == "OC":
+            continue                                                             # tracés, blocs, drops : les techniques appartiennent au joueur
+        kept = assignments.skills_of_keys(pos.get(pid), playbook)               # tâches de ligne : on garde ce que le nouveau playbook utilise encore
         for s in assignments.all_skills(pos.get(pid)):
             old = book.m.get((pid, s))
             book.m[(pid, s)] = KEEP_SKILL * old if old is not None and s in kept else 0.0
@@ -305,17 +305,18 @@ class Book:
         self.team_of = {p: t for p, t in zip(df["player_id"], df["team"])} if len(df) else {}
         self.players = players.set_index("player_id")
         learning = self.players["learning"].astype(float)
-        self._default = {p: knowledge.default_mastery(float(e), float(l)) for p, e, l in zip(self.players.index, self.players["exp"], learning)}
+        self._career = {p: (float(e), float(l)) for p, e, l in zip(self.players.index, self.players["exp"], learning)}
         self._factor = {p: knowledge.learn_factor(float(l)) for p, l in zip(self.players.index, learning)}
         self._team = self.players["team"].to_dict()
         self._pos = self.players["position"].to_dict() if "position" in self.players.columns else {}
         self._offense = set(self.players.index[self.players["position"].isin(knowledge.OFFENSE_POSITIONS)]) if "position" in self.players.columns else set(self.players.index)
 
-    def default(self, pid):
-        return self._default[pid]
+    def default(self, pid, key=""):
+        return knowledge.unworked(*self._career[pid], self._pos.get(pid, ""), key)
 
     def get(self, pid, play):
-        return self.m.get((pid, play), self.default(pid))
+        v = self.m.get((pid, play))
+        return self.default(pid, play) if v is None else v
 
     def learn(self, pid, play, rate, skill_mult=1.0):
         """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
@@ -350,7 +351,7 @@ def _change_of_team(book):
     moved = {p for p, t in book.team_of.items() if p in book._team and book._team[p] != t}
     for (p, j), v in list(book.m.items()):
         if p in moved:
-            d = book.default(p)
+            d = book.default(p, j)
             book.m[(p, j)] = d + (v - d) * DECAY_NEW_TEAM
     return moved
 
@@ -942,7 +943,8 @@ def offseason_decay():
     players = all_players().set_index("player_id")
     df = df[df["player_id"].isin(players.index)].copy()
     exp, learning = players["exp"].astype(float).to_dict(), players["learning"].astype(float).to_dict()
-    d = df["player_id"].map(lambda p: knowledge.default_mastery(exp[p], learning[p]))
+    position = players["position"].to_dict()
+    d = pd.Series([knowledge.unworked(exp[p], learning[p], position[p], k) for p, k in zip(df["player_id"], df["play"])], index=df.index)
     keep = df["player_id"].map(lambda p: decay_keep(learning[p]))
     df["mastery"] = d + (df["mastery"] - d) * keep
     _write(df)

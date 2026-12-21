@@ -277,11 +277,12 @@ class UnlearnedPlays(unittest.TestCase):
     def test_a_badly_known_play_shows_on_the_field(self):
         a, b, off, dfn = units(def_id="nickel", kind="pass")
         wr = off.wrs[0]
-        wr.mastery = dict(wr.mastery or {}, dig=30.0)
+        skills = plays2d.KN.AS.skills_for("WR", "dig")
+        wr.mastery = dict(wr.mastery or {}, dig=0.0, **{s: 30.0 for s in skills})
         short, late = plays2d._unlearned(wr, "dig")
         self.assertLess(short, 1.0)
         self.assertGreater(late, 0.1)
-        wr.mastery["dig"] = 90.0
+        wr.mastery.update({"dig": 90.0, **{s: 90.0 for s in skills}})
         self.assertEqual(plays2d._unlearned(wr, "dig"), (1.0, 0.0))
 
     def test_the_receiver_is_late_in_the_trace(self):

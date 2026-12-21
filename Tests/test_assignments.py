@@ -32,9 +32,19 @@ class Mapping(unittest.TestCase):
         self.assertNotEqual(A.skills_for("OL", "power_left"), A.skills_for("OL", "stretch_left"))
         self.assertEqual(A.skills_for("OL", "verticals"), A.skills_for("OL", "post"))
 
+    def test_every_offensive_position_has_techniques(self):
+        self.assertEqual(A.skills_for("QB", "power_left"), ["skill:qb:handoff"])
+        self.assertIn("skill:route:slant", A.skills_for("WR", "slant"))
+        self.assertEqual(A.skills_for("RB", "stretch_left"), ["skill:run:outside_zone"])
+        for pos in ("QB", "RB", "WR", "TE", "OL"):
+            for play in list(RUN_PLAYS) + list(PASS_CONCEPTS):
+                self.assertTrue(A.skills_for(pos, play), (pos, play))
+                self.assertTrue(set(A.skills_for(pos, play)) <= set(A.all_skills(pos)), (pos, play))
+
+    def test_a_drawn_route_uses_the_closest_technique(self):
+        self.assertEqual(A.nearest_route("path:2,0;12,11"), "slant")
+
     def test_other_positions_have_none(self):
-        self.assertEqual(A.skills_for("QB", "power_left"), [])
-        self.assertEqual(A.skills_for("WR", "slant"), [])
         self.assertEqual(A.skills_for("LB", "front:base"), [])
 
     def test_line_tasks_follow_the_front_and_the_blitz(self):
@@ -54,7 +64,7 @@ class Mastery(unittest.TestCase):
         ol = player("OL", {"skill:block:gap_power": 95.0})
         qb = player("QB", {"skill:block:gap_power": 95.0})
         self.assertGreater(K.mastery_of(ol, "trap_left"), 80.0)           # jamais travaillé, mais le schéma est connu
-        self.assertEqual(K.mastery_of(qb, "trap_left"), K.default_mastery(3, 70))     # un autre poste ne s'en sert pas
+        self.assertLess(K.mastery_of(qb, "trap_left"), 40.0)              # la technique d'un autre poste ne lui sert pas
 
     def test_the_play_itself_still_counts(self):
         a = player("OL", {"skill:block:gap_power": 90.0, "power_left": 90.0})
@@ -62,8 +72,9 @@ class Mastery(unittest.TestCase):
         self.assertGreater(K.mastery_of(a, "power_left"), K.mastery_of(b, "power_left"))
         self.assertLess(K.mastery_of(a, "power_left") - K.mastery_of(b, "power_left"), 0.2 * 70 + 0.1)   # poids du jeu propre : 15 %
 
-    def test_without_data_nothing_changes(self):
-        self.assertEqual(K.mastery_of(player("OL"), "power_left"), K.default_mastery(3, 70))
+    def test_a_play_starts_at_zero_and_techniques_carry_it(self):
+        self.assertEqual(K.own_mastery(player("WR"), "slant"), 0.0)
+        self.assertAlmostEqual(K.mastery_of(player("OL"), "power_left"), A.WEIGHTS["OL"] * K.technique_default(3, 70))
 
     def test_defensive_line_ignores_the_coverage(self):
         dl = player("DL", {"skill:dl:one_gap": 90.0, "front:base": 90.0, "cov:cover_3": 0.0})
@@ -84,17 +95,17 @@ class Learning(unittest.TestCase):
         base = b.get("a", "skill:block:gap_power")
         b.learn("a", "power_left", 0.3)
         self.assertGreater(b.get("a", "skill:block:gap_power"), base)
-        self.assertGreater(b.effective("a", "trap_left"), K.default_mastery(4, 75))      # profite d'un autre jeu du même schéma
+        self.assertGreater(b.effective("a", "trap_left"), A.WEIGHTS["OL"] * K.technique_default(4, 75))   # profite d'un autre jeu du même schéma
         b.learn("b", "power_left", 0.3)
-        self.assertEqual(b.get("b", "skill:block:gap_power"), b.default("b"))             # le QB n'a pas d'assignation
+        self.assertNotIn(("b", "skill:block:gap_power"), b.m)                             # le QB n'apprend pas un bloc
 
-    def test_new_coordinator_keeps_the_shared_skills_he_still_uses(self):
+    def test_new_offensive_coordinator_does_not_erase_techniques(self):
         b = self.book()
         b.m[("a", "skill:block:gap_power")] = 90.0
         b.m[("a", "skill:block:outside_zone")] = 90.0
         PL._reset_for_coordinator(b, "X", "OC", {"power_left"})
-        self.assertAlmostEqual(b.m[("a", "skill:block:gap_power")], 90.0 * PL.KEEP_SKILL)
-        self.assertEqual(b.m[("a", "skill:block:outside_zone")], 0.0)
+        self.assertEqual(b.m[("a", "skill:block:gap_power")], 90.0)
+        self.assertEqual(b.m[("a", "skill:block:outside_zone")], 90.0)
 
 
 class Staff(unittest.TestCase):

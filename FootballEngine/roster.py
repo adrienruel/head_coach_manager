@@ -5,6 +5,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
+from types import SimpleNamespace
 
 from FootballEngine import knowledge
 from Players import roles
@@ -223,8 +224,10 @@ def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
             exp = max(0.0, float(age) - 22.0)
         learn = 70.0 if learn is None or pd.isna(learn) else float(learn)
         known = mastery.get(pid, {})
+        pos = str(r.get("position") or "")
+        player = SimpleNamespace(mastery=known, exp=exp, a={"learning": learn}, position=pos)
         default = knowledge.default_mastery(exp, learn)
-        vals = [known.get(pl, default) for pl in plays] if plays else (list(known.values()) or [default])
+        vals = [knowledge.mastery_of(player, pl) for pl in plays] if plays else (list(known.values()) or [default])
         out.append(float(r["grade"]) + PLAYBOOK_SELECTION * knowledge.exec_points(sum(vals) / len(vals)))
     return pd.Series(out, index=g.index)
 

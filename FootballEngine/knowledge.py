@@ -26,6 +26,7 @@ DEFENSE_POSITIONS = ("DL", "LB", "CB", "S")
 NEUTRAL = 66.0                # maîtrise « moyenne de la ligue » : aucun effet
 EXEC_SLOPE = 0.05             # points d'attributs par point de maîtrise
 EXEC_MIN, EXEC_MAX = -2.4, 1.7
+TECH_BASE, TECH_PER_YEAR = 28.0, 4.0      # techniques offensives (technique_default)
 
 
 def default_mastery(exp: float, learning: float) -> float:
@@ -34,12 +35,27 @@ def default_mastery(exp: float, learning: float) -> float:
     return max(15.0, min(50.0, 30.0 + 1.5 * min(max(exp, 0.0), 8.0) + 0.2 * (learning - 70.0)))
 
 
+def technique_default(exp: float, learning: float) -> float:
+    """Niveau d'une technique offensive jamais travaillée ici : ce que la carrière a appris (rookie 28, vétéran de 8 ans 60, learning aide un peu)."""
+    return max(15.0, min(85.0, TECH_BASE + TECH_PER_YEAR * min(max(exp, 0.0), 8.0) + 0.25 * (learning - 70.0)))
+
+
+def unworked(exp: float, learning: float, position: str, key: str) -> float:
+    """Maîtrise d'une clé sans ligne : 0 pour un jeu d'attaque (un poste qui a des techniques), le niveau de carrière pour une technique."""
+    if position in OFFENSE_POSITIONS:
+        if AS.is_play(key):
+            return 0.0
+        if key.startswith(AS.PREFIX) and key != AS.MOTION_SKILL:
+            return technique_default(exp, learning)
+    return default_mastery(exp, learning)
+
+
 def own_mastery(player, key: str) -> float:
-    """Maîtrise propre à un jeu ou à un élément d'appel (sans les assignations partagées)."""
+    """Maîtrise propre à un jeu, une technique ou un élément d'appel."""
     m = getattr(player, "mastery", None) or {}
     if key in m:
         return m[key]
-    return default_mastery(getattr(player, "exp", 0.0), player.a.get("learning", 70.0))
+    return unworked(getattr(player, "exp", 0.0), player.a.get("learning", 70.0), getattr(player, "position", ""), key)
 
 
 def mastery_of(player, play: str) -> float:

@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from FootballEngine import roster
+from FootballEngine import assignments as AS, roster
 
 
 def _row(pid, grade, age, learning=70):
@@ -15,7 +15,8 @@ class PlaybookSelection(unittest.TestCase):
 
     def test_veteran_who_masters_playbook_can_start_over_slightly_better_rookie(self):
         rows = [_row("rookie", 80.0, 21), _row("vet", 78.0, 30)]
-        mastery = {"vet": {"slant": 95.0, "post": 95.0}, "rookie": {"slant": 40.0, "post": 40.0}}
+        known = lambda v: {k: v for play in ("slant", "post") for k in [play] + AS.skills_for("WR", play)}  # noqa: E731
+        mastery = {"vet": known(95.0), "rookie": known(40.0)}
         team = self.build(rows, mastery)
         self.assertEqual([p.id for p in team.players["WR"]], ["vet", "rookie"])
         self.assertEqual(team.players["WR"][1].grade, 80.0)          # la vraie note n'est pas modifiée

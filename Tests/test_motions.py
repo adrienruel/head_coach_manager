@@ -173,7 +173,7 @@ class Mastery(unittest.TestCase):
         self.assertEqual(AS.skills_for("WR", "motion:jet"), [AS.MOTION_SKILL])
         self.assertEqual(AS.skills_for("RB", "motion:orbit"), [AS.MOTION_SKILL])
         self.assertEqual(AS.skills_for("OL", "motion:jet"), [])
-        self.assertEqual(AS.skills_for("WR", "slant"), [])
+        self.assertNotIn(AS.MOTION_SKILL, AS.skills_for("WR", "slant"))
         self.assertIn(AS.MOTION_SKILL, AS.all_skills("TE"))
         self.assertEqual(AS.MOTION_SKILL, M.TIMING_SKILL)
 
@@ -185,7 +185,9 @@ class Mastery(unittest.TestCase):
             base = KN.mastery_of(p, "motion:jet")
             p.mastery = {AS.MOTION_SKILL: 100.0}
             self.assertGreater(KN.mastery_of(p, "motion:jet"), base)
-            self.assertEqual(KN.mastery_of(p, "slant"), KN.own_mastery(p, "slant"))
+            slant = KN.mastery_of(p, "slant")
+            p.mastery = {}
+            self.assertEqual(KN.mastery_of(p, "slant"), slant)          # le timing des motions ne change rien à un jeu
 
 
 class Effect(unittest.TestCase):
