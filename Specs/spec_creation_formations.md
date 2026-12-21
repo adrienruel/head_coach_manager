@@ -10,7 +10,7 @@ Le joueur crée ses formations et personnalise les joueurs hors noyau. Créer se
 - Un joueur sur la ligne qui n'est pas à l'extrémité est « couvert » : légal, mais ne peut pas recevoir.
 - Numérotation #1, #2, #3 depuis la touche, de chaque côté ; les backs à part.
 
-## Étape 2 : concepts éligibles (à faire)
+## Étape 2 : concepts éligibles (passes faites : FootballEngine/concept_eligibility.py ; courses, écrans, play action, rollout, trick à faire)
 - Noyau décrit par position réelle (côté, numéro, back), pas par étiquette (X, Z, SL) comme geometry.CONCEPT_ROUTES.
 - Exemples : mesh = deux drags venant de côtés opposés ; smash = #1 hitch + #2 corner d'un même côté ; verticals = quatre routes profondes ;
   power = guard qui tire et assez de bloqueurs au point d'attaque.

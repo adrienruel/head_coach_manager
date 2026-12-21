@@ -8,8 +8,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
-from FootballEngine import concept_eligibility as CE, geometry as G  # noqa: E402
+from FootballEngine import concept_eligibility as CE, concepts as C, geometry as G  # noqa: E402
 from FootballEngine.custom_formation import Spot  # noqa: E402
+from FootballEngine.playbook import PASS_CONCEPTS  # noqa: E402
 
 
 def doubles():
@@ -30,6 +31,11 @@ class Concepts(unittest.TestCase):
         self.assertEqual(r["smash"].options[0].core, {"X": "hitch", "SL": "corner"})
         self.assertEqual([(o.side, o.core) for o in r["stick"].options], [("right", {"Y": "stick", "RB": "flat"})])
         self.assertEqual(r["verticals"].options[0].core, {"X": "go", "Z": "go", "Y": "seam", "SL": "seam"})
+
+    def test_every_pass_concept_has_a_rule_or_is_listed_as_later(self):
+        later = {"screens", "play_action", "rollout", "trick_pass", "basic_pass"}       # blocage / backfield à modéliser
+        passes = {c.id for c in C.CONCEPTS.values() if any(p in PASS_CONCEPTS for p in c.plays)}
+        self.assertEqual(passes - later, set(CE.RULES))
 
     def test_one_receiver_on_a_side(self):
         r = CE.eligibility(i_form(), "21", "under_center")
