@@ -214,5 +214,31 @@ class Navigation(Env):
         self.assertTrue(all(d["am"] and d["pm"] for d in v["days"] if d["kind"] in (DP.KIND_OPEN, DC.KIND_BYE)))
 
 
+class UiOptions(Env):
+    def test_the_view_lists_every_choice_the_ui_can_offer(self):
+        v = DC.view(self.save, days=3)
+        self.assertTrue(v["available"])
+        field = {o["id"] for o in v["options"]["field"]}
+        evening = {o["id"] for o in v["options"]["evening"]}
+        self.assertIn("rest", field)
+        self.assertTrue({"situation:" + k for k in DP.SITUATIONS} <= field)
+        self.assertTrue(any(i.startswith("package:") for i in field))
+        self.assertTrue({"workout", "video:opponent", "rest"} <= evening)
+        self.assertFalse(any(i.startswith("package:") for i in evening))
+
+    def test_every_offered_choice_is_accepted_by_the_validator(self):
+        v = DC.view(self.save, days=1)
+        for o in v["options"]["field"]:
+            DP.validate_day(DP.KIND_OPEN, o["id"], "rest", "rest", days_to_game=5)
+        for o in v["options"]["evening"]:
+            DP.validate_day(DP.KIND_OPEN, "rest", "rest", o["id"], days_to_game=5)
+
+    def test_every_option_has_a_readable_label_without_underscores(self):
+        v = DC.view(self.save, days=1)
+        for o in v["options"]["field"] + v["options"]["evening"]:
+            self.assertTrue(o["label"])
+            self.assertNotIn("_", o["label"])
+
+
 if __name__ == "__main__":
     unittest.main()

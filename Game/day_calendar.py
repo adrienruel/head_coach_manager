@@ -366,6 +366,22 @@ def _day_view(save, day: dt.date, games, byes, today: dt.date, avg_wear) -> Dict
             "game": ({k: g[k] for k in ("type", "label", "week", "opponent", "at_home", "played")} if g else None)}
 
 
+def _label(act: str) -> str:
+    return (act.partition(":")[2] if ":" in act else act).replace("_", " ").title()
+
+
+def options() -> Dict[str, List[Dict[str, str]]]:
+    """Choix proposés par l'onglet Calendrier : terrain (matin, après-midi) et soir. Les jeux précis (`plays:a,b`) restent possibles par l'API."""
+    from Game.playbook_learning import FOCUS_PLAYS
+    field = [{"id": "rest", "label": "Rest", "group": "Rest"}]
+    field += [{"id": f"situation:{s}", "label": _label(s), "group": "Situations"} for s in DP.SITUATIONS]
+    field += [{"id": f"package:{f}", "label": _label(f), "group": "Play packages"} for f in FOCUS_PLAYS]
+    evening = [{"id": "workout", "label": "Fitness (gym)", "group": "Evening"}, {"id": "video:opponent", "label": "Film: next opponent", "group": "Evening"}]
+    evening += [{"id": f"video:{s}", "label": f"Film: {_label(s)}", "group": "Evening"} for s in DP.SITUATIONS if s not in ("no_huddle", "special_teams")]
+    evening += [{"id": "rest", "label": "Rest", "group": "Evening"}]
+    return {"field": field, "evening": evening}
+
+
 def view(save, games=None, byes=None, days: int = 14):
     """Vue de l'onglet Calendrier : le jour courant et les `days` jours suivants (plan, recommandation du staff, nature du jour), le journal récent, les dates clés."""
     games = build_games(save) if games is None else games
@@ -379,7 +395,7 @@ def view(save, games=None, byes=None, days: int = 14):
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
-            "can_plan": _can_plan(save), "applies_effects": True, "slots": list(DP.SLOTS), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
+            "can_plan": _can_plan(save), "applies_effects": True, "available": True, "options": options(), "slots": list(DP.SLOTS), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
 
 
 def _can_plan(save) -> bool:
