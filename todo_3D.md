@@ -49,3 +49,9 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - [ ] Bibliothèque d'animations et correspondance état -> animation.
 - [ ] Caméras (derrière l'attaque, diffusion, rejeu), puis pré-snap et équipes spéciales.
 - [ ] Taille des rejeux (compression), performance du rendu.
+
+## Étape 1 — corrections appliquées (2D)
+- Tous les écrans (bulle, tunnel, slip, milieu) se jouent comme un écran : un seul receveur visé (les autres routes sont des leurres), blocage des receveurs du côté, décalage du back ; si le personnel n'a pas le receveur prévu, le receveur disponible prend la route d'écran. 20+ sur passes courtes 7,2 % → 3,6 % ; yds/att de match 7,46 → 6,97 (cible 6,9). CONCEPT_ADJ des écrans bulle/tunnel/milieu remis à 0 (ils compensaient la queue explosive).
+- Imprécision du lancer croissante avec la distance réelle (T2.ERR_DIST). Complétion des vrais longs ballons (air ≥ 20) ≈ 41-46 %.
+- Cible `penalties` 4,5 → 6,3 (NFL : ~12,7 acceptées par match ; l'ancienne cible était périmée).
+- Restant : écrans du back un peu faibles (2-4 y/dropback), texas/pa_te_corner/bang8/dino trop explosifs, pa_boot −26 %, points 20,9 (cible 22), 4 jeux absents du 2D, pénalités spatiales, special teams, refactor pass_2d/run_2d, tests 2D instables (test_2d_exploits non revérifié).

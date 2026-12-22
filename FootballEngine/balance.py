@@ -18,7 +18,7 @@ from FootballEngine.game import simulate_game
 TARGETS = {   # moyenne NFL récente, par équipe et par match
     "points": (22.0, 1.5), "plays": (63.0, 4.0), "run_share": (0.42, 0.04), "ypc": (4.3, 0.3), "comp_pct": (0.645, 0.03),
     "yds_per_att": (6.9, 0.5), "int_rate": (0.023, 0.007), "sack_rate": (0.065, 0.015), "punts": (4.3, 0.8), "fga": (1.9, 0.5),
-    "turnovers": (1.3, 0.35), "touchdowns": (2.5, 0.4), "penalties": (4.5, 1.5), "overtime": (0.06, 0.03),
+    "turnovers": (1.3, 0.35), "touchdowns": (2.5, 0.4), "penalties": (6.3, 1.5), "overtime": (0.06, 0.03),
 }
 
 

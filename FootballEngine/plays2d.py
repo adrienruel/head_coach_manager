@@ -124,6 +124,7 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
+    ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
     ERR_SHORT, ERR_MID, ERR_DEEP = 0.47, 0.52, 1.42          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.93, 0.004, 0.14
@@ -144,12 +145,12 @@ class T2:
                                      # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
                                      "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
                                      # deuxième série (décembre 2026) : moyenne des deux dernières itérations d'un recalage de 4 x 500 matchs
-                                     "spacing": -5.3, "shallow": -29.2, "bubble_screen": -17.1, "swing": 0.3, "choice": -9.9, "levels": -1.9,
+                                     "spacing": -5.3, "shallow": -29.2, "bubble_screen": 0.0, "swing": 0.3, "choice": -9.9, "levels": -1.9,
                                      "dagger": -20.0, "angle": 17.3, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
                                      "pa_dig": 2.1,
                                      # spread / Air Raid (décembre 2026) : recalés (compare2d / calib_new3, 2 itérations)
                                      "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
-                                     "tunnel_screen": -9.5, "slip_screen": 0.3, "middle_screen": -3.7, "pa_shot": 1.3,
+                                     "tunnel_screen": 0.0, "slip_screen": 0.3, "middle_screen": 0.0, "pa_shot": 1.3,
                                      # West Coast (décembre 2026) : recalés (4 itérations ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas)
                                      "texas": -9.7, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": -32.0,
                                      # Wide Zone (décembre 2026)
@@ -1311,9 +1312,28 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         max_reads = min(max_reads, 2)
     order = [t for t in _progression(w, off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
-    screen = concept.id == "screen"
+    screen_own = [bd for bd in w.off if bd.info.get("route") in SCREEN_ROUTES and bd.state == "route"]
+    screen_name = next((n for n in routes.values() if n in SCREEN_ROUTES), None)
+    if screen_name and not screen_own and concept.id != "screen":     # personnel sans le receveur prévu (pas de slot) : le receveur disponible prend la route d'écran
+        cand = next((w.body(t) for t in R._targets_2d(off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"), None)
+        if cand is not None:
+            side = cand.side or (1 if cand.y >= ball_y else -1)
+            cand.route, cand.settle = G.route_points(screen_name, cand.x, cand.y, side)
+            cand.wp, cand.info["route"], cand.info["release"], cand.info["check"] = 0, screen_name, 0.35, False
+            screen_own = [cand]
+    screen = concept.id == "screen" or bool(screen_own)     # tout écran (bulle, tunnel, slip, milieu) se joue comme un écran : un seul receveur visé
     screen_b = None
-    if screen:                                               # écran : un seul receveur (RB, sinon bulle d'un receveur), les OL lâchent leurs blocs
+    if screen_own and concept.id != "screen":                # la géométrie du concept donne déjà la route d'écran : les autres routes sont des leurres
+        tg = [t for t in R._targets_2d(off, concept, rng) if w.body(t) in screen_own]
+        screen_b = w.body(tg[0]) if tg else screen_own[0]
+        order = [screen_b.p]
+        drop_time = 1.15
+        if screen_b.group == "RB":          # même décalage que l'écran du back : il part du backfield, il ne doit pas recevoir en plein dans la poche
+            screen_b.route = [(x + T2.SCREEN_SHIFT, y) for x, y in screen_b.route]
+        for b in w.off:
+            if b.group == "WR" and b is not screen_b and b not in screen_own and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
+                b.state, b.info["screen_from"] = "screen", 0.4
+    elif screen:                                               # écran : un seul receveur (RB, sinon bulle d'un receveur), les OL lâchent leurs blocs
         first = next((t for t in R._targets_2d(off, concept, rng) if w.body(t) is not None), None) or (off.rbs or off.wrs)[0]
         screen_b = w.body(first)
         side = screen_b.side or (1 if screen_b.y >= ball_y else -1)
@@ -1836,7 +1856,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
-    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.0 if boot else 1.0)
+    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.0 if boot else 1.0) * (1.0 + T2.ERR_DIST * max(0.0, px - qb.x - T2.ERR_DIST_FROM) / 10.0)
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
