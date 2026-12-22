@@ -390,6 +390,7 @@ class World:
         self.flags_screen = False
         self.cov_id = ""
         self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
+        self.contact = None                    # plaquage réussi : (x du porteur au contact, plaqueur) ; les yards poussés ensuite sont montrés par _show_fall
         self.st = False                        # retour de coup de pied (FootballEngine/returns2d.py) : duels de blocage génériques
 
     def body(self, p) -> Optional[Body]:
@@ -571,6 +572,7 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
                 fall = rng.gauss(T2.FALL_FRONT + drive + T2.DRIVE_TRUCK * (c.attr("trucking") - tk) + 0.08 * sp, 0.8 + 0.4 * drive)
             else:
                 fall = rng.gauss(T2.FALL_SIDE + 0.5 * drive + 0.08 * sp, 0.7)
+            w.contact = (c.x, d)
             c.x += max(-1.0, min(3.5 + 1.5 * drive, fall))
             return d
         d.stun = T2.MISS_STUN
@@ -580,6 +582,35 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
             flags.append("broken_tackle")
         w.mark("missed_tackle", player=d.p.id)
     return None
+
+
+def _show_fall(w: World, c: Body):
+    """
+    Trace seulement : les yards gagnés en poussant sur le plaqueur sont ajoutés d'un coup par _tackles ; on les montre image par image (le plaqueur
+    accroché au porteur) au lieu de laisser le porteur sauter de plusieurs yards. Aucun tirage, position finale inchangée.
+    """
+    if not w.rec.on or w.contact is None:
+        return
+    x0, d = w.contact
+    w.contact = None
+    w.mark("contact", player=d.p.id if d.p is not None else None)
+    x1 = c.x
+    steps = min(12, int(math.ceil(abs(x1 - x0) / 0.42)))
+    if steps < 2:
+        return
+    ux, uy = _unit(d.x - x0, d.y - c.y)
+    dx, dy = d.x - x0, d.y - c.y
+    for i in range(1, steps + 1):
+        w.t += DT
+        s = i / steps
+        for b in w.bodies:
+            if b is not c and b is not d:
+                b.hold(0.6)
+        c.x = x0 + (x1 - x0) * s * (1.6 - 0.6 * s)               # il ralentit en poussant
+        k = min(1.0, 2.0 * s)
+        d.place(c.x + dx + (0.8 * ux - dx) * k, c.y + dy + (0.8 * uy - dy) * k)
+        w.frame()
+    c.x = x1
 
 
 def _pursue(w: World, d: Body, c: Body, factor: float = 1.0):
@@ -896,6 +927,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             break
     if how == "past_los":
         tackler, how = _carry(w, c, ctx, flags, T2.MAX_T)
+    _show_fall(w, c)
     w.mark("end", how=how)
     w.frame()                                                # position finale (après la chute en avant du porteur)
     end_x = min(c.x, 100.0)
@@ -1619,6 +1651,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
 
 
 def _finish(res, w: World, qb: Body, end_y: Optional[float] = None):
+    _show_fall(w, qb)
     w.mark("end")
     for _ in range(4):
         w.t += DT
@@ -2063,6 +2096,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         flags.append("out_of_bounds")
     res = R.PassResult("complete", min(yards, int(100 - los)), qbp, rp, defender, flags, reads, matchups, air_yards=air)
     res.tackler = tackler.p if tackler is not None else None
+    _show_fall(w, r)
     w.mark("end", how=how)
     w.frame()
     res.motion = getattr(w, "motion", None)

@@ -284,6 +284,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     res.touchdown = how == "touchdown"
     res.out_of_bounds = how == "out_of_bounds"
     res.yards = int(round(min(100.0, c.x) - land_x))
+    P._show_fall(w, c)
     w.mark("tackle" if tackler is not None else how)
     res.trace = w.rec.export()
     return res

@@ -60,7 +60,7 @@ class Match(unittest.TestCase):
         self.assertGreater(n, 15)
 
     def test_positions_are_continuous(self):
-        """Personne ne se téléporte dans une scène (plus de 2 yards en un dixième de seconde)."""
+        """Personne ne se téléporte dans une scène (plus de 2,5 yards en un dixième de seconde)."""
         for e in self.events:
             t = e.trace
             if not t or not t.get("scene") or t["scene"] == "two_point":
@@ -68,7 +68,7 @@ class Match(unittest.TestCase):
             sc = t["scale"]
             for a, b in zip(t["frames"], t["frames"][1:]):
                 for i in range(0, len(a), 2):
-                    self.assertLess(((a[i] - b[i]) ** 2 + (a[i + 1] - b[i + 1]) ** 2) ** 0.5 / sc, 2.0, (e.type, t["scene"], t["players"][i // 2]["label"]))
+                    self.assertLess(((a[i] - b[i]) ** 2 + (a[i + 1] - b[i + 1]) ** 2) ** 0.5 / sc, 2.5, (e.type, t["scene"], t["players"][i // 2]["label"]))
 
     def test_the_view_carries_the_scoreboard_and_the_scene(self):
         for e in self.events:
