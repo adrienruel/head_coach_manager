@@ -64,6 +64,20 @@ def jersey_numbers(players) -> dict:
     return out
 
 
+def starting_units(teams: dict) -> dict:
+    """{équipe: {"O": [...], "D": [...]}} : les onze titulaires de chaque côté (identifiant et groupe), pour le huddle du match en 3D."""
+    from FootballEngine import resolve as R, scenes2d
+    from FootballEngine.playbook import DEF_PERSONNEL, OFF_PERSONNEL
+    out = {}
+    with scenes2d._Untouched(*teams.values()):
+        for name, t in teams.items():
+            off, dfn = R.build_off_unit(t, OFF_PERSONNEL["11"]), R.build_def_unit(t, DEF_PERSONNEL["nickel"])
+            out[name] = {side: [{"i": p.id, "g": g} for g, lst in rows for p in lst] for side, rows in (
+                ("O", (("O", off.ol), ("Q", [off.qb]), ("R", off.rbs), ("T", off.tes), ("W", off.wrs))),
+                ("D", (("D", dfn.dl), ("L", dfn.lb), ("C", dfn.cb), ("S", dfn.s))))}
+    return out
+
+
 def with_numbers(kits: dict) -> dict:
     """Ajoute les numéros de maillot (`num`) aux maillots de `kit_colors`, d'après l'effectif actuel ; rien pour une équipe inconnue."""
     from FootballEngine import roster

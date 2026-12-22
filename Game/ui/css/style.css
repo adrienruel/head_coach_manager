@@ -379,3 +379,26 @@ body.live #offerAlert{display:none!important}
 .r3ban.on{opacity:1;transform:none}
 @media (max-width:640px){.r3hud{height:26px;font-size:11px;line-height:26px;top:6px}.r3hud b{font-size:14px;padding:0 6px}.r3hud .tm,.r3hud .md{padding:0 6px}.r3hud .tm em{max-width:56px}}
 @media (prefers-reduced-motion:reduce){.r3ban{transition:none;transform:none}}
+.r3hud u{text-decoration:none;font-size:8px;letter-spacing:1px;opacity:.85}
+.r3hud .pc{padding:0 12px;background:#fff;color:#0e1630;font-size:20px;font-variant-numeric:tabular-nums}
+.r3hud .pc.hot{background:#e2263c;color:#fff}
+/* Game day : le match en 3D plein écran */
+body.gdon{overflow:hidden}
+.gd{position:fixed;inset:0;z-index:55;background:#0b1024;display:flex;flex-direction:column}
+.gdview{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.gdbar{position:absolute;right:10px;top:54px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:92%}
+.gdbar .btn{background:rgba(14,22,48,.82);color:#fff;border-color:rgba(255,255,255,.22);padding:6px 10px;font-size:12px}
+.gdbar .btn[aria-pressed=true]{border-color:#fff}
+.gdpanel{display:none;flex:0 0 auto;max-height:46vh;overflow:auto;background:var(--bg);border-top:1px solid var(--line)}
+.gd.ask .gdpanel{display:block}
+.gdpanel .card{margin:0;border-radius:0;border:0}
+.gdpanel .ptiles,.gdpanel .madform{max-height:27vh;overflow:auto}
+.gdline .gdscroll{max-height:16vh;overflow:auto;margin-top:8px}
+.gdchoose{position:fixed;inset:0;z-index:58;background:rgba(4,8,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.gdchoose .box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:680px;width:100%;max-height:92vh;overflow:auto}
+.gdcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.gdcards button{display:block;text-align:left;padding:16px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;cursor:pointer}
+.gdcards button:hover,.gdcards button:focus-visible{border-color:var(--accent2)}
+.gdcards b{display:block;font-size:17px;margin-bottom:6px}.gdcards span{font-size:13px;opacity:.8;line-height:1.45}
+@media (max-width:640px){.gdbar{top:38px;right:6px}.gdbar .btn{padding:5px 8px;font-size:11px}.gdpanel{max-height:56vh}.gdpanel .ptiles,.gdpanel .madform{max-height:none}.r3hud u{display:none}.r3hud .pc{font-size:14px;padding:0 7px}}
+.gdon #toast{z-index:70}

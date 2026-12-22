@@ -159,6 +159,7 @@ class LiveMatch:
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
                          neutral=str(self.game_id) == "SB", real_clock=self.real)
         self.kits = view2d.with_numbers(view2d.kit_colors(home.name, away.name))
+        self.units = view2d.starting_units(self.game.teams) if self.real else None       # qui se regroupe avant que le premier alignement soit connu
         self._replay_cache = (None, None)
         self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
         self.recent_from = 0
@@ -195,7 +196,7 @@ class LiveMatch:
         """Horloges au début de cette décision : play clock à écouler, horloge de jeu qui tourne ou non, et l'instant où l'IA snappera."""
         p = self.game.pre
         return {"pc": p["pc"], "run": p["run"], "hold": p["hold"], "snap_in": p["snap_in"], "clock": self.game.clock, "quarter": self.game.quarter,
-                "user_offense": self.game.offense == self.user and not self.spectate}
+                "ball_y": round(self.game.ball_y, 2), "user_offense": self.game.offense == self.user and not self.spectate}
 
     def watch(self, offense):
         """Spectateur : pause avant l'action, sauf tant que dure la possession qu'on a demandé de passer."""
@@ -438,7 +439,7 @@ class LiveMatch:
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final,
-                "engine": self.engine, "real": self.real, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
+                "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.user)}
 
     def recent_plays(self, events):

@@ -1,11 +1,11 @@
 /* ---------- Replay 2D (traces du moteur 2D : FootballEngine.view2d.play_view) ---------- */
 const R2D={canvas:null,play:null,kits:{},t:0,playing:false,raf:null,last:null,speed:1,list:null,idx:0,shownId:null,mode:(()=>{try{return localStorage.getItem("replayMode")||"3d"}catch(e){return "3d"}})()};
 /* 3D (replay3d.js) ou 2D : même trace, mêmes commandes ; sans WebGL on reste en 2D */
-const r2dIs3D=()=>R2D.mode==="3d"&&R3D.ok!==false;
+const r2dIs3D=()=>!R2D.flat&&R2D.mode==="3d"&&R3D.ok!==false;             // flat : match en 2D, toujours vu de dessus
 const r2dLead=p=>r2dIs3D()&&p&&p.trace&&p.id!=="presnap"?R3D.lead(p):0, r2dTail=p=>r2dIs3D()&&p&&p.trace?R3D.tail(p):0.8;
 function r2dMode(m){R2D.mode=m;try{localStorage.setItem("replayMode",m)}catch(e){}R2D.t=-r2dLead(R2D.play);R2D.playing=true;R2D.last=null;r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
 function r2dReview(){R2D.t=-r2dLead(R2D.play);R2D.playing=true;if(r2dIs3D())R3D.restart()}
-function r2dTools(){const e=document.getElementById("r2dtools");if(!e)return;const on=r2dIs3D(),b=(k,l,cur,f)=>`<button class="btn ${cur===k?"primary":""}" aria-pressed="${cur===k}" onclick="${f}('${k}')">${l}</button>`;
+function r2dTools(){const e=document.getElementById("r2dtools");if(!e)return;if(R2D.flat){e.innerHTML="";return}const on=r2dIs3D(),b=(k,l,cur,f)=>`<button class="btn ${cur===k?"primary":""}" aria-pressed="${cur===k}" onclick="${f}('${k}')">${l}</button>`;
   e.innerHTML=b("3d","3D",on?"3d":"2d","r2dMode")+b("2d","2D",on?"3d":"2d","r2dMode")+(on?`<span class="muted fs12">Camera</span>`+[["back","Behind"],["tv","TV"],["ground","Field level"]].map(([k,l])=>b(k,l,R3D.cam,"r2dCam")).join("")+`<button class="btn" aria-pressed="${RSND.on()}" title="Stadium sound" onclick="RSND.toggle();r2dTools()">${RSND.on()?"🔊":"🔇"}</button>`:"")+(R2D.mode==="3d"&&R3D.ok===false?`<span class="muted fs12">3D is not available in this browser.</span>`:"")}
 function r2dCam(k){R3D.view(k);r2dTools()}
 const r2dKit=t=>R2D.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"};
@@ -65,7 +65,7 @@ function r2dCard(title,extra=""){
 }
 async function openFullReplay(gameId){
   try{const data=await api("/api/replay"+(gameId?"?game_id="+encodeURIComponent(gameId):""));
-    const all=data.plays,hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;
+    const all=data.plays,hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;R2D.flat=false;
     const only=!!R2D.onlyHl&&hl.length>0;
     R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
     if(!all.some(p=>p.trace)){toast("No 2D action played in this game",true);return}
@@ -86,10 +86,14 @@ const frontFor=p=>((LIVE&&LIVE.options&&LIVE.options.front)||[]).some(x=>x.id===
 const blitzFor=p=>((LIVE&&LIVE.options&&LIVE.options.blitz)||[]).some(x=>x.id===LS.d_blitz&&(!x.personnel||x.personnel===p))?LS.d_blitz:"none";
 const coverFor=p=>{const x=((LIVE&&LIVE.options&&LIVE.options.coverage)||[]).find(x=>x.id===LS.d_coverage);return x&&x.personnel&&x.personnel!==p?"cover_3":LS.d_coverage};
 let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",formation:"",motion:"",nh:null,press:false,show:false};
+/* deux façons de jouer : 2D action par action (cet écran), ou 3D en temps réel (gameday.js) */
 async function startLive(){
-  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
+  const mode=await GD.choose();if(!mode)return;
+  if(mode==="3d"&&R3D.ok!==true&&!await R3D.load()){toast("3D is not available in this browser: play in 2D instead.",true);return}
+  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{mode});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
 }
 async function liveSend(payload){
+  if(GD.on)return GD.send(payload);
   clearTimeout(LS.timer);
   try{LIVE=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
 }
@@ -137,6 +141,8 @@ function lastPlayHtml(l,compact){
 }
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
+  if(GD.on){GD.draw();return}
+  if(l.real&&!l.finished){(R3D.ok===true?Promise.resolve(true):R3D.load()).then(ok=>{if(ok){document.body.classList.add("live");GD.open(l)}else toast("3D is not available in this browser: let the staff finish this game, then play in 2D.",true)});if(R3D.ok!==false){$("#main").innerHTML=`<div class="card muted">Entering the stadium…</div>`;return}}
   if(typeof tutLiveArrive==="function")setTimeout(tutLiveArrive,400);   // tutoriel du match en direct, proposé la première fois
   document.body.classList.toggle("live",!l.finished);
   const me=l.user, opp=l.opponent, ord=ordinal;
@@ -183,7 +189,7 @@ function renderLive(){
   const field=shown?r2dCard(look&&!rec?"Pre-snap: the defense is set":rec?`Since your last call (${look?rec.length-1:rec.length} plays)${look?", then the defense set":""}`:"Last play on the field",look&&!rec?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
   $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
-  if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
+  R2D.flat=true;if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look&&!rec?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
   watchSchedule();
