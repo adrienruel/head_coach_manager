@@ -64,19 +64,19 @@ def play_view(ev) -> dict:
     s = ev.situation
     item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev), "detail": setup_text(ev),
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
-            "score": ev.score_after, "q": s.quarter, "trace": None, "hl": highlight(ev)}
+            "score": ev.score_after, "q": s.quarter, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
     if ev.trace:
         t = ev.trace
         if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite
             item["offense"], item["defense"], item["down"] = t["teams"]["O"], t["teams"]["D"], 0
         item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
-                         "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
+                         "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id")} for p in t["players"]]}
     return item
 
 
 def compact_trace(t: dict) -> dict:
     return {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
-            "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"]} for p in t["players"]]}
+            "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id")} for p in t["players"]]}
 
 
 def look_view(look: dict, offense: str, defense: str, down: int, dist: int, yard: int) -> dict:

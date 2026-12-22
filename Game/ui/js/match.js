@@ -1,21 +1,33 @@
 /* ---------- Replay 2D (traces du moteur 2D : FootballEngine.view2d.play_view) ---------- */
-const R2D={canvas:null,play:null,kits:{},t:0,playing:false,raf:null,last:null,speed:1,list:null,idx:0,shownId:null};
+const R2D={canvas:null,play:null,kits:{},t:0,playing:false,raf:null,last:null,speed:1,list:null,idx:0,shownId:null,mode:(()=>{try{return localStorage.getItem("replayMode")||"3d"}catch(e){return "3d"}})()};
+/* 3D (replay3d.js) ou 2D : même trace, mêmes commandes ; sans WebGL on reste en 2D */
+const r2dIs3D=()=>R2D.mode==="3d"&&R3D.ok!==false;
+const r2dLead=p=>r2dIs3D()&&p&&p.trace&&p.id!=="presnap"?R3D.PRE:0, r2dTail=p=>r2dIs3D()&&p&&p.trace?R3D.POST:0.8;
+function r2dMode(m){R2D.mode=m;try{localStorage.setItem("replayMode",m)}catch(e){}R2D.t=-r2dLead(R2D.play);R2D.playing=true;R2D.last=null;r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+function r2dReview(){R2D.t=-r2dLead(R2D.play);R2D.playing=true;if(r2dIs3D())R3D.restart()}
+function r2dTools(){const e=document.getElementById("r2dtools");if(!e)return;const on=r2dIs3D(),b=(k,l,cur,f)=>`<button class="btn ${cur===k?"primary":""}" aria-pressed="${cur===k}" onclick="${f}('${k}')">${l}</button>`;
+  e.innerHTML=b("3d","3D",on?"3d":"2d","r2dMode")+b("2d","2D",on?"3d":"2d","r2dMode")+(on?`<span class="muted fs12">Camera</span>`+[["back","Behind"],["tv","TV"],["ground","Field level"]].map(([k,l])=>b(k,l,R3D.cam,"r2dCam")).join(""):"")+(R2D.mode==="3d"&&R3D.ok===false?`<span class="muted fs12">3D is not available in this browser.</span>`:"")}
+function r2dCam(k){R3D.view(k);r2dTools()}
 const r2dKit=t=>R2D.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"};
-function r2dShow(play,kits){R2D.play=play;R2D.kits=kits||R2D.kits;R2D.t=0;R2D.playing=true;R2D.last=null;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+function r2dShow(play,kits){r2dTools();R2D.play=play;R2D.kits=kits||R2D.kits;R2D.t=-r2dLead(play);R2D.playing=true;R2D.last=null;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
 function r2dLoop(ts){
   R2D.raf=null;const cv=document.getElementById("r2d");if(!cv||!R2D.play)return;
-  if(R2D.last===null)R2D.last=ts;const dt=(ts-R2D.last)/1000;R2D.last=ts;
-  const tr=R2D.play.trace;
+  if(R2D.last===null)R2D.last=ts;const dt=Math.min(.1,(ts-R2D.last)/1000);R2D.last=ts;const was=R2D.t;
   if(R2D.playing){R2D.t+=dt*R2D.speed;const dur=r2dDuration(R2D.play);     // sans trace (punt, touchback...) : le texte reste le temps d'être lu
-    if(R2D.t>dur+0.8){if(R2D.list&&R2D.idx<R2D.list.plays.length-1&&document.getElementById("r2dauto")?.checked){r2dStep(1)}else{R2D.t=dur;R2D.playing=false}}}
-  r2dDraw(cv);R2D.raf=requestAnimationFrame(r2dLoop);
+    if(R2D.t>dur+r2dTail(R2D.play)){if(R2D.list&&R2D.idx<R2D.list.plays.length-1&&document.getElementById("r2dauto")?.checked){r2dStep(1)}else{R2D.t=r2dIs3D()?R2D.t:dur;R2D.playing=false}}}
+  const box=document.getElementById("r3d");
+  if(r2dIs3D()&&R3D.ok===null&&!R2D.wait){R2D.wait=true;R3D.load().then(()=>r2dTools())}                 // premier affichage : le 2D tient la place pendant le chargement
+  const on=r2dIs3D()&&R3D.ok===true;box.style.display=on?"block":"none";cv.style.display=on?"none":"block";
+  if(on)try{R3D.draw(box,R2D.play,r2dKit(R2D.play.offense),r2dKit(R2D.play.defense),R2D.t,R2D.playing?dt*R2D.speed:dt,e=>was<e&&R2D.t>=e)}catch(e){console.error(e);R3D.ok=false;r2dTools()}
+  else r2dDraw(cv);
+  R2D.raf=requestAnimationFrame(r2dLoop);
 }
 /* à enchaîner depuis le dernier appel : plusieurs actions, ou une seule sans trace (elle n'est pas dans la « dernière action » animée) */
 const r2dUnseen=l=>{const r=(l&&l.recent)||[];return r.length>1||(r.length===1&&!r[0].trace)?r:null};
 const r2dDuration=p=>p&&p.trace?p.trace.frames.length*p.trace.dt:2.5;
 function r2dDraw(cv){
   const cx=cv.getContext("2d"),p=R2D.play,tr=p.trace,W=53.333;
-  const fr=tr?Math.min(tr.frames.length-1,Math.floor(R2D.t/tr.dt)):0;
+  const fr=tr?Math.max(0,Math.min(tr.frames.length-1,Math.floor(R2D.t/tr.dt))):0;
   let x0=-10,span=120;
   if(tr){const bx=tr.ball[fr][0]/tr.scale;span=46;x0=Math.min(Math.max(bx-span*0.4,-10),110-span)}
   const sx=cv.width/span,sy=cv.height/W,X=x=>(x-x0)*sx,Y=y=>cv.height-y*sy;
@@ -41,13 +53,14 @@ function r2dStep(d){if(!R2D.list)return;R2D.idx=Math.max(0,Math.min(R2D.list.pla
 function r2dJump(id){
   if(!R2D.list)return;let i=R2D.list.plays.findIndex(p=>p.id===id);
   if(i<0&&R2D.full){R2D.list={plays:R2D.full.plays};R2D.onlyHl=false;i=R2D.list.plays.findIndex(p=>p.id===id)}
-  if(i>=0){R2D.idx=i;r2dStep(0);document.getElementById("r2d").scrollIntoView({behavior:"smooth"})}
+  if(i>=0){R2D.idx=i;r2dStep(0);document.getElementById("r2dbox").scrollIntoView({behavior:"smooth"})}
 }
 function r2dCard(title,extra=""){
-  return `<div class="card"><h3 class="mt0">${title}</h3><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas>
-    <p class="row my6"><button class="btn" onclick="R2D.t=0;R2D.playing=true">↺ Review</button>
+  return `<div class="card"><h3 class="mt0">${title}</h3><div id="r2dbox"><canvas id="r2d" width="880" height="400" style="width:100%;border-radius:8px;display:block"></canvas><div id="r3d" style="display:none;position:relative;aspect-ratio:16/9;max-height:62vh;width:100%;border-radius:8px;overflow:hidden;background:#59b8f2"></div></div>
+    <p class="row my6" id="r2dtools"></p>
+    <p class="row my6"><button class="btn" onclick="r2dReview()">↺ Review</button>
     <button class="btn" onclick="R2D.playing=!R2D.playing">⏯</button>
-    <select onchange="R2D.speed=parseFloat(this.value)"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>${extra}</p>
+    <select onchange="R2D.speed=parseFloat(this.value)">${[.25,.5,1,2].map(s=>`<option value="${s}" ${R2D.speed===s?"selected":""}>×${s}</option>`).join("")}</select>${extra}</p>
     <div class="muted fs12" id="r2dtext"></div></div>`;
 }
 async function openFullReplay(gameId){
@@ -57,7 +70,7 @@ async function openFullReplay(gameId){
     R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
     if(!all.some(p=>p.trace)){toast("No 2D action played in this game",true);return}
     const HL={td:"TD",turnover:"Fumble",sack:"Sack",big:"Big gain",onside:"Onside kick"};
-    $("#main").innerHTML=r2dCard(`Replay 2D: ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
+    $("#main").innerHTML=r2dCard(`Replay: ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
       ` <button class="btn" onclick="r2dStep(-1)">◀ Action</button><button class="btn" onclick="r2dStep(1)">Action ▶</button>
         <label><input type="checkbox" id="r2dauto" checked> Chain</label>
         <button class="btn ${only?"primary":""}" onclick="R2D.onlyHl=${!only};openFullReplay(R2D.gameId)" ${hl.length?"":"disabled"}>Highlights (${hl.length})</button>
@@ -103,7 +116,7 @@ function watchSchedule(){
   clearTimeout(LS.timer);
   if(!LS.watching||!LIVE||!LIVE.pending||LIVE.pending.kind!=="watch")return;
   const plays=r2dUnseen(LIVE)||[LIVE.replay];
-  const secs=plays.reduce((t,p)=>t+(r2dDuration(p)+0.9)/R2D.speed,0.3);
+  const secs=plays.reduce((t,p)=>t+(r2dLead(p)+r2dDuration(p)+r2dTail(p)+0.1)/R2D.speed,0.3);
   LS.timer=setTimeout(()=>{if(LS.watching&&document.getElementById("watchAuto"))liveSend({action:"next"})},secs*1000);
 }
 const toggleAutoPlay=()=>{LS.watching=!LS.watching;if(LS.watching&&!R2D.playing)liveSend({action:"next"});else renderLive()};
@@ -167,11 +180,11 @@ function renderLive(){
   const look=l.pending&&l.pending.kind==="presnap"?l.pending.look:null;
   const kicked=(l.recent||[]).some(p=>!p.trace||p.trace.players.length&&p.down===0);   // en pré-snap, on montre d'abord les coups de pied passés depuis le dernier appel
   const rec=look?(kicked?[...l.recent,{...look,text:lookReading(look)}]:null):l.pending?r2dUnseen(l):null, shown=rec?rec[0]:look||l.replay;
-  const field=shown?r2dCard(look&&!rec?"Pre-snap: the defense is set":rec?`Since your last call (${look?rec.length-1:rec.length} plays)${look?", then the defense set":""}`:"Last play on the field",look&&!rec?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game in 2D</button>`):"";
+  const field=shown?r2dCard(look&&!rec?"Pre-snap: the defense is set":rec?`Since your last call (${look?rec.length-1:rec.length} plays)${look?", then the defense set":""}`:"Last play on the field",look&&!rec?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
   $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
   if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
-    if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+    if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look&&!rec?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
   watchSchedule();
 }

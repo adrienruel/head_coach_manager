@@ -64,3 +64,7 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - L'abstrait n'est plus aligné : complétion 58 % contre 64 % en 2D (test_both_engines_agree) -> étape 2.
 - Proto 3D (Three.js) : relit la trace telle quelle, styles réaliste et bobblehead. Constats pour la trace v2 : yards de poussée ajoutés d'un coup au plaquage (plaqueur à 3 yards du porteur), pas d'orientation, de contact typé ni de hauteur de ballon exploitable.
 - DÉCISION (22/12/2026) : style arcade / bobblehead. Le réaliste est abandonné pour le moment.
+
+## 22/12/2026 (soir) — replay 3D dans le jeu (branche moteur-3d)
+- `Game/ui/js/replay3d.js` : bobblehead, branché sur tous les replays (match en direct, spectateur, pré-snap, match revu). Bascule 3D / 2D, 3 caméras. Three.js en local, chargé à la première action. Sans WebGL : 2D.
+- Reste : kickoffs manqués, field goals, extra points et touchbacks sans trace (texte seulement) ; motion pré-snap pas animée ; numéros de maillot inventés (le jeu n'en a pas) ; sons ; arbitres et banc.
