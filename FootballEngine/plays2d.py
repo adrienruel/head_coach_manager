@@ -49,7 +49,7 @@ PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_bo
                               "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
                               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive",
                               "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip",
-                              "glance", "pop_pass", "dino", "twin_post", "sluggo"})     # flea flicker : moteur abstrait
+                              "glance", "pop_pass", "dino", "twin_post", "sluggo", "flea_flicker"})
 
 
 BOOT_CONCEPTS = frozenset({"pa_boot", "waggle", "sprint_out", "pa_wheel", "pa_drive", "pa_sprint"})      # le QB sort de la poche
@@ -1245,7 +1245,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     set_y = ball_y
     fake_until = 0.0
     if pa:
-        fake_until = 0.65
+        fake_until = 1.05 if concept.id == "flea_flicker" else 0.65          # flea flicker : la remise au back, puis le ballon revient au QB
         drop_time = max(drop_time, fake_until + 1.0) + T2.PA_EXTRA       # le drop se fait pendant la fausse remise
         set_x = los - 7.0
         if boot:
