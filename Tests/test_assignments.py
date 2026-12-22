@@ -44,8 +44,19 @@ class Mapping(unittest.TestCase):
     def test_a_drawn_route_uses_the_closest_technique(self):
         self.assertEqual(A.nearest_route("path:2,0;12,11"), "slant")
 
-    def test_other_positions_have_none(self):
-        self.assertEqual(A.skills_for("LB", "front:base"), [])
+    def test_kickers_have_none(self):
+        self.assertEqual(A.skills_for("K", "front:base"), [])
+        self.assertEqual(A.skills_for("LB", "slant"), [])
+
+    def test_back_seven_techniques_follow_the_call(self):
+        self.assertEqual(A.skills_for("LB", "front:base"), ["skill:lb:run_fit"])
+        self.assertEqual(A.skills_for("CB", "cov:cover_1"), ["skill:cb:man"])
+        self.assertEqual(A.skills_for("CB", "cov:cover_3"), ["skill:cb:zone"])
+        self.assertEqual(A.skills_for("S", "cov:cover_2"), ["skill:s:deep"])
+        self.assertEqual(A.skills_for("S", "blitz:safety"), ["skill:s:blitz"])
+        self.assertEqual(A.skills_for("CB", "front:base"), [])
+        for pos in ("LB", "CB", "S"):
+            self.assertLess(len(A.all_skills(pos)), 5)
 
     def test_line_tasks_follow_the_front_and_the_blitz(self):
         self.assertEqual(A.skills_for("DL", "front:tite"), ["skill:dl:two_gap"])
