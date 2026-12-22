@@ -55,6 +55,8 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - Imprécision du lancer croissante avec la distance réelle (T2.ERR_DIST). Complétion des vrais longs ballons (air ≥ 20) ≈ 41-46 %.
 - Cible `penalties` 4,5 → 6,3 (NFL : ~12,7 acceptées par match ; l'ancienne cible était périmée).
 - Restant : écrans du back un peu faibles (2-4 y/dropback), texas/pa_te_corner/bang8/dino trop explosifs, pa_boot −26 %, points 20,9 (cible 22), 4 jeux absents du 2D, pénalités spatiales, special teams, refactor pass_2d/run_2d, tests 2D instables (test_2d_exploits non revérifié).
+- Recalage des concepts (compare2d.calibrate_concepts, 500 dropbacks, abstrait = cible) après les corrections des écrans et de l'imprécision : pa_te_corner +18,7 → +3,0 ; bang8 +11,2 → +0,7 ; dino +3,9 → −3,5 (les compensations disparaissent : la géométrie suffit). Texas : trois seams et un TE en seam (ballon de 26 yards ouvert) → slots en hitch, TE en stick (pa_texas : TE en stick) ; compensation texas butée à −29,8 → −11,0, pa_texas −32,0 → −15,2. waggle +20,7 → +18,5 ; slant −8,3 → −17,6 (à revoir : la géométrie du slant est encore trop généreuse).
+- play_lab : à n=60 le banc est trop bruité (slant 8,3 → 4,3 à n=240) ; les vrais écarts à n=240 : waggle 7,2, pa_te_corner 5,2, slant 4,3. Seuil « trop fort » des passes inchangé (4,1) en attendant la fin du recalage.
 
 ## 22/12/2026 (après-midi) — show blitz, moteur 2D recalé sur la NFL, proto 3D
 - Montrer le blitz (`FootballEngine/show_blitz.py`) : vrai blitz parti de la ligne, ou bluff avec retard ; l'attaque s'ajuste (back + route chaude) selon la réputation du show et la lecture du QB.

@@ -37,6 +37,8 @@ DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équ
 MINICAMP_RATE = 0.15                          # rookie minicamp : taux de base (x facteur d'apprentissage du joueur, 0,7 à 1,5) sur la base offensive ou défensive de son équipe
 KEEP_FAMILIAR = 0.5                           # nouveau coordinateur : part gardée de la maîtrise d'un jeu de son playbook que le joueur connaissait déjà (le reste : 0)
 SKILL_RATE = 0.6                              # une assignation partagée progresse à ce taux à chaque jeu qui la contient (elle revient dans plusieurs jeux : elle monte plus vite qu'un jeu isolé)
+ROUTE_SPEED = 1.15                             # un tracé se travaille plus vite qu'un autre bloc : les receveurs en ont beaucoup (28) et chaque répétition compte pour la famille
+ROUTE_TRANSFER = 0.2                          # part du gain d'un tracé qui profite aux tracés de sa famille (assignments.ROUTE_FAMILIES)
 KEEP_SKILL = 0.8                              # nouveau coordinateur : part gardée d'une assignation (bloc, protection, tâche de ligne) que son playbook utilise encore
 BASE_DEF_PATH = "Teams/base_defense.csv"      # (team, key) : base défensive de chaque équipe
 STAFF_PATH = "Teams/playbook_staff.csv"       # (team, side, coach) : coordinateurs au dernier apprentissage, pour détecter un changement
@@ -253,6 +255,19 @@ def rookies_of(players):
     return set(mine["player_id"].astype(str))
 
 
+def seed_college_knowledge(book, rookies):
+    """Les rookies arrivent en connaissant les jeux de la philosophie de leur université (Game/college_playbook.py) : ils ne partent plus de 0."""
+    from Game import college_playbook
+    if not os.path.exists("Players/all_players_ratings.csv"):
+        return 0
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    if "college" not in ratings.columns:
+        return 0
+    college_of = dict(zip(ratings["player_id"].astype(str), ratings["college"]))
+    coaching_of = dict(zip(*(pd.read_csv("Draft/colleges.csv")[["college", "coaching"]].T.values))) if os.path.exists("Draft/colleges.csv") else {}
+    return college_playbook.seed_rookies(book, [p for p in rookies if p in book.players.index], college_of, coaching_of)
+
+
 def rookie_minicamp(save, book, offense, defense):
     """
     Rookie minicamp (avant le training camp, une fois par saison) : les rookies travaillent la base offensive ou défensive de leur équipe ; le gain dépend
@@ -263,6 +278,7 @@ def rookie_minicamp(save, book, offense, defense):
         return 0
     base, base_def = load_base(), load_base_defense()
     rookies, count, mine = rookies_of(pd.concat([offense, defense], ignore_index=True)), 0, []
+    seed_college_knowledge(book, rookies)
     for df, side in ((offense, "off"), (defense, "def")):
         for team, g in df.groupby("team"):
             keys = (base.get(team) or ai_base_offense(team)) if side == "off" else (base_def.get(team) or ai_base_defense(team))
@@ -327,7 +343,13 @@ class Book:
         self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
         for s in assignments.skills_for(self._pos.get(pid, ""), play) if skills is None else skills:          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
             ms = self.get(pid, s)
-            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * min(0.6, rate * SKILL_RATE * skill_mult))
+            is_route = s.startswith(assignments.PREFIX + "route:")
+            gain = min(0.6, rate * SKILL_RATE * skill_mult * (ROUTE_SPEED if is_route else 1.0))
+            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * gain)
+            if is_route:                                                                                       # le tracé travaillé fait progresser sa famille
+                for mate in assignments.route_mates(s):
+                    mm = self.get(pid, mate)
+                    self.m[(pid, mate)] = min(100.0, mm + (100.0 - mm) * gain * ROUTE_TRANSFER)
 
     def effective(self, pid, play):
         """Maîtrise d'un jeu telle que le moteur la lit (knowledge.mastery_of) : assignations partagées + maîtrise propre."""
