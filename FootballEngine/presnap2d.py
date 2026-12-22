@@ -24,18 +24,26 @@ FOLLOW_LAG_STEPS = 3          # le défenseur réagit 0,3 s après
 FRAME_EVERY = 3               # une image pré-snap tous les 0,3 s
 
 
-def _find(w, labels, groups=("WR", "TE", "RB")):
-    for lab in labels:
-        for b in w.off:
-            if b.label == lab and b.group in groups:
-                return b
-    return None
-
-
-def _problems(w, moved: Dict[object, tuple]):
-    """Infractions d'alignement une fois les joueurs déplacés à leur position finale (joueur en motion compté en retrait)."""
-    slots = [SimpleNamespace(x=moved.get(b, (b.x, b.y))[0], y=moved.get(b, (b.x, b.y))[1], group=b.group) for b in w.off]
-    return G.alignment_problems(slots, w.los, w.ball_y)
+def _cast(bodies, m, los: float, ball_y: float):
+    """
+    Qui joue la motion dans cet alignement : (joueur, partenaire, raison si personne). Le premier joueur de la liste dont la motion laisse une formation légale ;
+    en formation miroir les étiquettes de gauche et de droite sont échangées (geometry.formation_flip), donc on essaie aussi les étiquettes miroir.
+    """
+    by = {b.label: b for b in reversed(bodies) if b.group in ("WR", "TE", "RB")}
+    mirror = lambda labels: tuple(G._MIRROR_LABELS.get(x, x) for x in labels)          # noqa: E731
+    why = "no player available"
+    for movers, partners in ((m.movers, m.partner), (mirror(m.movers), mirror(m.partner))):
+        for mover in (by[x] for x in movers if x in by):
+            for partner in ([by[x] for x in partners if x in by and by[x] is not mover] if m.partner else [None]):
+                side = mover.side or (1 if mover.y >= ball_y else -1)
+                moved = {id(mover): M.waypoints(m, mover.x, mover.y, los, ball_y, side, (partner.x, partner.y) if partner else None)[-1]}
+                if partner:
+                    moved[id(partner)] = (mover.x, mover.y)
+                final = [SimpleNamespace(x=moved.get(id(b), (b.x, b.y))[0], y=moved.get(id(b), (b.x, b.y))[1], group=b.group) for b in bodies]
+                if not G.alignment_problems(final, los, ball_y):
+                    return mover, partner, ""
+                why = "illegal formation after the motion"
+    return None, None, why
 
 
 def applicable(off_slots, motion_id: str, los: float, ball_y: float):
@@ -43,25 +51,8 @@ def applicable(off_slots, motion_id: str, los: float, ball_y: float):
     m = M.MOTIONS.get(motion_id)
     if m is None:
         return False, "unknown motion"
-
-    def find(labels):
-        for lab in labels:
-            for sl in off_slots:
-                if sl.label == lab and sl.group in ("WR", "TE", "RB"):
-                    return sl
-        return None
-    mover = find(m.movers)
-    partner = find(m.partner) if m.partner else None
-    if mover is None or (m.partner and (partner is None or partner is mover)):
-        return False, "no player available"
-    side = mover.side or (1 if mover.y >= ball_y else -1)
-    end = M.waypoints(m, mover.x, mover.y, los, ball_y, side, (partner.x, partner.y) if partner else None)[-1]
-    moved = {id(mover): end}
-    if partner:
-        moved[id(partner)] = (mover.x, mover.y)
-    final = [SimpleNamespace(x=moved.get(id(sl), (sl.x, sl.y))[0], y=moved.get(id(sl), (sl.x, sl.y))[1], group=sl.group) for sl in off_slots]
-    bad = G.alignment_problems(final, los, ball_y)
-    return (not bad), ("; ".join(bad) if bad else "")
+    mover, _, why = _cast(list(off_slots), m, los, ball_y)
+    return mover is not None, why
 
 
 def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
@@ -71,21 +62,14 @@ def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
     if m is None:
         info["reason"] = "unknown motion"
         return info
-    mover = _find(w, m.movers)
-    partner = _find(w, m.partner) if m.partner else None
-    if mover is None or (m.partner and (partner is None or partner is mover)):
-        info["reason"] = "no player available"
+    mover, partner, why = _cast(w.off, m, w.los, w.ball_y)
+    if mover is None:
+        info["reason"] = why
         return info
     side = mover.side or (1 if mover.y >= w.ball_y else -1)
     pts = M.waypoints(m, mover.x0, mover.y0, w.los, w.ball_y, side, (partner.x0, partner.y0) if partner else None)
     ppts = [(mover.x0, mover.y0)] if partner else []
     end = pts[-1]
-    moved = {mover: end}
-    if partner:
-        moved[partner] = ppts[-1]
-    if _problems(w, moved):
-        info["reason"] = "illegal formation after the motion"
-        return info
 
     length = M.path_length(pts, mover.x0, mover.y0)
     total = M.duration(m, length)
