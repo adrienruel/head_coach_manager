@@ -66,7 +66,7 @@ class CallSheet(unittest.TestCase):
         with self.assertRaises(ValueError):
             callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "zzz"}]})
         with self.assertRaises(ValueError):
-            callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}] * 7})
+            callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}] * (callsheet.MAX["1st"] + 1)})
 
     def test_most_precise_situation_wins(self):
         sheet = {"red_zone": [{"personnel": "11", "kind": "pass", "play": "slant"}], "3rd_long": [{"personnel": "11", "kind": "pass", "play": "deep"}]}
@@ -101,6 +101,53 @@ class CallSheet(unittest.TestCase):
             res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, controllers={"Patriots": callsheet.SheetController(sheet, "Patriots")})
         firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1]
         self.assertGreater(sum(e.offense_call.get("play") == "slant" for e in firsts) / len(firsts), 0.8)
+
+
+class CoordinatorCallsFromTheSheet(unittest.TestCase):
+    """Le coordinateur choisit dans la feuille selon la situation, au lieu de tirer au sort."""
+
+    @classmethod
+    def setUpClass(cls):
+        from FootballEngine import suggest
+        from FootballEngine.game import Game
+        cls.game = Game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5)
+        cls.sheet, cls.defense = suggest.sheet(cls.game, "Patriots"), suggest.sheet(cls.game, "Patriots", "defense")
+
+    def state(self, **kw):
+        import dataclasses
+        return dataclasses.replace(self.game.state(), **{**dict(quarter=1, clock=900, diff=0, down=1, distance=10, yard_line=40), **kw})
+
+    def pass_share(self, **kw):
+        from FootballEngine import sheet_caller
+        calls = [callsheet.to_call(e) for e in self.sheet["1st"]]
+        w = sheet_caller.offense_weights(self.game, "Patriots", self.state(**kw), calls)
+        return sum(x for x, c in zip(w, calls) if c.kind == "pass") / sum(w)
+
+    def test_staff_sheet_is_deep_where_it_is_used_most(self):
+        for side, sheet in (("offense", self.sheet), ("defense", self.defense)):
+            self.assertEqual({k: len(v) for k, v in sheet.items()}, callsheet.DEFAULT[side])
+        self.assertGreaterEqual(len({e["play"] for e in self.sheet["1st"]}), 15)
+        self.assertTrue(all(callsheet.DEFAULT[side][k] <= callsheet.MAX[k] for side in callsheet.DEFAULT for k in callsheet.MAX))
+
+    def test_score_and_clock_decide(self):
+        behind, normal, ahead = self.pass_share(quarter=4, clock=80, diff=-7), self.pass_share(), self.pass_share(quarter=4, clock=200, diff=7)
+        self.assertGreater(behind, normal + 0.15)
+        self.assertLess(ahead, normal - 0.1)
+
+    def test_a_box_that_does_not_fit_leaves_the_call_to_the_coordinator(self):
+        runs = {"3rd_long": [{"personnel": "11", "kind": "run", "play": "inside_left"}]}
+        s = self.state(quarter=4, clock=60, diff=-7, down=3, distance=12)
+        self.assertIsNone(callsheet.coordinator_pick(runs, s, self.game, "Patriots"))
+        self.assertFalse(callsheet.ranked_box(runs, s, self.game, "Patriots")["fits"])
+        self.assertIsNotNone(callsheet.coordinator_pick(runs, self.state(down=3, distance=12), self.game, "Patriots"))
+
+    def test_ranking_is_only_a_view(self):
+        before = self.game.rng.getstate()
+        s = self.state()
+        box = callsheet.ranked_box(self.sheet, s, self.game, "Patriots")
+        self.assertEqual(sorted(map(str, box["entries"])), sorted(map(str, self.sheet["1st"])))
+        callsheet.ranked_box(self.defense, s, self.game, "Patriots", "22")
+        self.assertEqual(self.game.rng.getstate(), before)
 
 
 NICKEL = {"personnel": "nickel", "coverage": "cover_4", "blitz": "lb", "front": "over"}
@@ -219,12 +266,14 @@ class WeekFlow(unittest.TestCase):
         with self.assertRaises(ValueError):
             week_days.set_sheet(self.save, {"3rd_long": [{"personnel": "11", "kind": "pass", "play": "nope"}]})
 
-    def test_coordinator_fills_only_the_empty_boxes(self):
+    def test_coordinator_completes_the_sheet_and_keeps_your_plays(self):
         from Game import week_days
         mine = {"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}]}
         week_days.set_sheet(self.save, mine)
         out = week_days.fill_sheet(self.save)["sheet"]
-        self.assertEqual([e["play"] for e in out["1st"]], ["inside_left"])                 # vos jeux ne bougent pas
+        self.assertEqual(out["1st"][0]["play"], "inside_left")                             # vos jeux ne bougent pas
+        self.assertEqual({k: len(v) for k, v in out.items()}, callsheet.DEFAULT["offense"])
+        self.assertEqual(len({e["play"] for e in out["1st"]}), len(out["1st"]))
         self.assertEqual(set(out), set(callsheet.SITUATIONS))
         self.assertEqual(week_days.fill_sheet(self.save)["sheet"], out)                    # plus rien à remplir
 

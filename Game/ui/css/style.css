@@ -420,7 +420,11 @@ body.gdon{overflow:hidden}
 .cssides button[aria-pressed=true]{background:var(--team-ink,#fff);color:var(--team,#1b2430);font-weight:700}
 .cssides button:hover{text-decoration:underline}
 .csbody{padding:10px 12px}
-.csgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}
+.csgrid{columns:5;column-gap:8px}.csgrid>.csbox{display:inline-block;width:100%;margin:0 0 8px;vertical-align:top}
+.csgrid.def{columns:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}
+.csheet .csbox h4{font-size:12px;font-weight:400;color:var(--muted);padding:3px 7px 1px;border-top:1px solid #dfe3e8;background:#f3f5f7}
+.csheet .csbox h3 small{float:right;font-weight:400;font-size:12px;opacity:.85}
+.csrest{columns:4 200px;column-gap:8px;padding:0 8px 7px}.csrest .csr{border:1px solid #cfd5dc;background:#fff;break-inside:avoid;margin-bottom:3px}
 .csbox{border:1px solid var(--tone,#59626e);background:#fff;min-width:0;break-inside:avoid;margin-bottom:0}
 .csheet .csbox h3{background:var(--tone,#e4e8ec);color:var(--tone-ink,#14171c);font-size:14px;font-weight:700;padding:3px 7px}
 .d1{--tone:#1c7a45;--tone-ink:#fff}.d2{--tone:#1a57a5;--tone-ink:#fff}.d3{--tone:#f2b600;--tone-ink:#14171c}.d4{--tone:#cf4f12;--tone-ink:#fff}.rz{--tone:#b81f2a;--tone-ink:#fff}.gl{--tone:#14171c;--tone-ink:#fff}
@@ -484,7 +488,7 @@ body.gdon{overflow:hidden}
 .gdpanel .csheet{margin:0;border-radius:0}.gdpanel{overflow-x:hidden}
 .gd:not(.small) .gdpanel{max-height:52vh}
 .gdline .csheet{border-radius:3px;padding:8px;margin:0}
-@media (max-width:1100px){.csgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-@media (max-width:640px){.csbody{padding:8px}.csgrid{grid-template-columns:1fr}.csgrid.def{grid-template-columns:1fr 1fr}.csplay{scroll-margin-top:50px}.csl{padding-top:9px;padding-bottom:9px;font-size:15px}.cscards{grid-template-columns:1fr 1fr;padding:6px}.cscard svg,.csblank{height:58px}
+@media (max-width:1100px){.csgrid{columns:210px}.csgrid.def{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@media (max-width:640px){.csbody{padding:8px}.csgrid{columns:1}.csrest{columns:1}.csgrid.def{grid-template-columns:1fr 1fr}.csplay{scroll-margin-top:50px}.csl{padding-top:9px;padding-bottom:9px;font-size:15px}.cscards{grid-template-columns:1fr 1fr;padding:6px}.cscard svg,.csblank{height:58px}
   .csback{grid-template-columns:minmax(0,1fr)}.csplay{order:-1;position:static}.csplay svg{max-height:150px}.cscols{columns:auto}.cstabs{flex-wrap:nowrap;overflow-x:auto}.cstabs>*{flex:none}.cstabs input{margin-left:0;order:-1}.csalso .csr{max-width:100%;flex:1 1 100%}.csfoot .btn{padding:8px 10px}
   .gd:not(.small) .gdpanel{max-height:58vh}}

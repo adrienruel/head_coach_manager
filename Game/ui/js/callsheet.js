@@ -21,10 +21,18 @@ const head=(c,title,sub,extra="")=>{const s=live(c)?LS:wk;return `<div class="cs
 const sides=(c,cur)=>`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["all","All plays"]].map(([k,t])=>`<button aria-pressed="${cur===k}" onclick="CS.side('${c}','${k}')">${t}</button>`).join("")}</div>`;
 
 /* ---------- match : attaque ---------- */
-function nowPlays(l,p){const sh=l.call_sheet||{now:[],mine:{},staff:{}},key=sh.now.find(k=>(sh.mine[k]||[]).length);
-  if(key)return{key,from:"mine",list:sh.mine[key].filter(e=>!e.custom||!cache.playbook||mineOf(cache.playbook,e)),also:p.suggest||[]};
-  return p.suggest&&p.suggest.length?{key:sh.now[0],from:"suggest",list:p.suggest,also:[]}:{key:sh.now[0],from:"staff",list:sh.staff[sh.now[0]]||[],also:[]}}
-function entry(from,key,i){const sh=LIVE.call_sheet;return from==="suggest"?LIVE.pending.suggest[i]:from==="now"?nowPlays(LIVE,LIVE.pending).list[i]:sh[from][key][i]}
+/* la case du moment arrive du serveur dans l'ordre où le coordinateur la jouerait ; `also` : ses idées hors de votre feuille quand elle est courte */
+function nowBox(p,same){const n=p.sheet||{entries:[],from:"staff",situation:LIVE.call_sheet.now[0]},list=n.entries;
+  return{key:n.situation,from:n.from,list,fits:n.fits!==false,also:n.from==="mine"&&list.length<6?(p.suggest||[]).filter(x=>!list.some(e=>same(e,x))).slice(0,3):[]}}
+const nowPlays=p=>nowBox(p,(a,b)=>a.play===b.play),nowDef=p=>nowBox(p,(a,b)=>a.coverage===b.coverage&&(a.blitz||"none")===(b.blitz||"none"));
+const TOP=6;                                                    // les premiers en cartes avec schéma, le reste en lignes
+const nowNote=n=>(n.from==="mine"?"your sheet":"your coordinator's sheet")+(n.fits?", in the order he would call it now":", nothing here fits this situation");
+const nowHtml=(n,label,card,line,also)=>`<section class="csnow ${TONE[n.key]}"><h3>${esc(label)}<small>${nowNote(n)}</small></h3><div class="cscards">${n.list.slice(0,TOP).map(card).join("")||`<p class="muted">Nothing planned here. Turn the sheet over to call something else.</p>`}</div>
+  ${n.list.length>TOP?`<div class="csrest">${n.list.slice(TOP).map((e,i)=>line(e,i+TOP)).join("")}</div>`:""}${n.also.length?`<div class="csalso"><em>Not on your sheet, he would also call</em>${n.also.map(also).join("")}</div>`:""}</section>`;
+/* lignes d'une case : courses puis passes quand elle est longue (l'indice reste celui de la feuille) */
+const split=(list,run,line,names)=>{const r=list.map((e,i)=>({e,i}));if(list.length<7)return r.map(x=>line(x.e,x.i)).join("");const A=r.filter(x=>run(x.e)),B=r.filter(x=>!run(x.e));
+  return [[names[0],A],[names[1],B]].filter(g=>g[1].length).map(([t,g])=>`<h4>${t}</h4>${g.map(x=>line(x.e,x.i)).join("")}`).join("")};
+function entry(from,key,i){const sh=LIVE.call_sheet;return from==="suggest"?LIVE.pending.suggest[i]:from==="now"?nowPlays(LIVE.pending).list[i]:sh[from][key][i]}
 function call(from,key,i){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="offense")return;const e=entry(from,key,i);if(!e)return;
   const {label,detail:_,...c}=e;liveSend({action:"call",call:{...c,no_huddle:nhOn(p)}})}
 function offense(l){
@@ -35,13 +43,12 @@ function offense(l){
   let body;
   if(side==="all")body=allPlays("m","");
   else{
-    const n=nowPlays(l,p),empty=!Object.keys(sh.mine).length;
-    const cards=n.list.map((e,i)=>`<button class="cscard${n.from==="mine"?"":" pen"}" onclick="CS.call('now','${n.key}',${i})">${draw(b,e)}<b><kbd>${i+1}</kbd>${esc(nameOf(o,e))}</b><span>${esc([persOf(b,e),detail(o,e)].filter(Boolean).join(", "))}${tally(((sh.called||{})[e.play]||[])[0])}</span></button>`).join("");
-    body=`<section class="csnow ${TONE[n.key]}"><h3>${esc(label(n.key))}<small>${n.from==="mine"?"from your sheet":"your coordinator's picks"}</small></h3><div class="cscards">${cards||`<p class="muted">Nothing planned here. Turn the sheet over to see all your plays.</p>`}</div>
-      ${n.also.length?`<div class="csalso"><em>Your coordinator would call</em>${n.also.map((e,i)=>row(o,b,e,{click:`CS.call('suggest','${n.key}',${i})`,called:sh.called})).join("")}</div>`:""}</section>
+    const n=nowPlays(p),empty=!Object.keys(sh.mine).length,find=e=>row(o,b,e.x,{click:e.c,called:sh.called});
+    body=nowHtml(n,label(n.key),(e,i)=>`<button class="cscard${n.from==="mine"?"":" pen"}" onclick="CS.call('now','',${i})">${draw(b,e)}<b><kbd>${i+1}</kbd>${esc(nameOf(o,e))}</b><span>${esc([persOf(b,e),detail(o,e)].filter(Boolean).join(", "))}${tally(((sh.called||{})[e.play]||[])[0])}</span></button>`,
+      (e,i)=>find({x:e,c:`CS.call('now','',${i})`}),e=>find({x:e,c:`CS.call('suggest','',${p.suggest.indexOf(e)})`}))+`
       ${lookList(p.burned,"Their defense has read:","warn")}
       <div class="csgrid">${sh.situations.map(s=>{const mine=(sh.mine[s.id]||[]).length,from=mine?"mine":"staff",list=sh[from][s.id]||[];
-        return `<section class="csbox ${TONE[s.id]}${mine?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${list.map((e,i)=>e.custom&&b&&!mineOf(b,e)?"":row(o,b,e,{click:`CS.call('${from}','${s.id}',${i})`,called:sh.called})).join("")}</section>`}).join("")}</div>
+        return `<section class="csbox ${TONE[s.id]}${mine?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${split(list,e=>kindOf(o,b,e)==="run",(e,i)=>e.custom&&b&&!mineOf(b,e)?"":row(o,b,e,{click:`CS.call('${from}','${s.id}',${i})`,called:sh.called}),["Runs","Passes"])}</section>`}).join("")}</div>
       <p class="cskey">${empty?"You wrote no sheet for this game, so your coordinator filled it in (blue ink). Write yours at the Monday coaches meeting.":"Black ink: your plays. Blue ink: added by your coordinator."} Gray number: run. Tally marks: calls in this game.</p>`}
   return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m",`Your offense`,`${ordinal(p.down)} & ${p.distance}`,sides("m",side))}<div class="csbody">${body}</div>${foot}</div>`}
 
@@ -88,10 +95,7 @@ function drow(o,e,x={}){const d=ddetail(o,e),n=x.called&&x.called[e.coverage+"|"
 function ddraw(c,list){const g=cache.ddiag=cache.ddiag||{},miss=[...new Set(list.map(dkey))].filter(k=>!(k in g));if(!miss.length)return;
   miss.forEach(k=>g[k]=null);api("/api/defense_calls?calls="+encodeURIComponent("["+miss.join(",")+"]")).then(r=>{miss.forEach((k,i)=>g[k]=r.diagrams[i]);redraw(c)}).catch(()=>{})}
 const dsvg=(e,big)=>{const g=(cache.ddiag||{})[dkey(e)];return g?playSvg(g,big):`<div class="csblank"></div>`};
-function nowDef(l,p){const sh=l.call_sheet,k=sh.now[0];
-  if(p.sheet&&p.sheet.entries.length)return{key:p.sheet.situation,from:"mine",list:p.sheet.entries,also:p.suggest||[]};
-  return p.suggest&&p.suggest.length?{key:k,from:"suggest",list:p.suggest,also:[]}:{key:k,from:"staff",list:sh.defense.staff[k]||[],also:[]}}
-function callD(from,key,i){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="defense")return;const e=from==="suggest"?p.suggest[i]:from==="now"?nowDef(LIVE,p).list[i]:LIVE.call_sheet.defense[from][key][i];if(!e)return;
+function callD(from,key,i){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="defense")return;const e=from==="suggest"?p.suggest[i]:from==="now"?nowDef(p).list[i]:LIVE.call_sheet.defense[from][key][i];if(!e)return;
   const {label,detail:_,adjusted,...c}=e;liveSend({action:"call",call:c})}
 /* composer un appel : personnel, front, couverture, pression, réglages */
 function dfix(s,o){const has=(list,id)=>list.some(x=>x.id===id&&dfit(s,x));if(s.d_front&&!has(o.front||[],s.d_front))s.d_front="";if(!has(o.coverage,s.d_coverage))s.d_coverage="cover_3";if(!has(o.blitz,s.d_blitz))s.d_blitz="none"}
@@ -111,10 +115,10 @@ function defense(l){
   const toggle=`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["build","Build a call"]].map(([k,t])=>`<button aria-pressed="${side===k}" onclick="CS.dside('${k}')">${t}</button>`).join("")}</div>`;
   let body;
   if(side==="build")body=build("m","");
-  else{const n=nowDef(l,p),empty=!Object.keys(D.mine).length;ddraw("m",n.list);
-    body=`<section class="csnow ${TONE[n.key]}"><h3>${esc(label(n.key))}<small>${n.from==="mine"?"from your sheet":"your coordinator's picks"}</small></h3><div class="cscards">${n.list.map((e,i)=>`<button class="cscard${n.from==="mine"?"":" pen"}" onclick="CS.callD('now','',${i})">${dsvg(e)}<b><kbd>${i+1}</kbd>${esc(dlab(o.coverage,e.coverage))}</b><span>${esc([e.personnel,ddetail(o,e)].filter(Boolean).join(", "))}${tally(((D.called||{})[e.coverage+"|"+(e.blitz||"none")]||[])[0])}</span></button>`).join("")}</div>
-      ${n.also.length?`<div class="csalso"><em>Your coordinator would call</em>${n.also.map((e,i)=>drow(o,e,{click:`CS.callD('suggest','',${i})`,called:D.called})).join("")}</div>`:""}</section>${lookList(p.burned,"Your notebook on them:","good")}
-      <div class="csgrid">${sh.situations.map(s=>{const from=(D.mine[s.id]||[]).length?"mine":"staff";return `<section class="csbox ${TONE[s.id]}${from==="mine"?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${(D[from][s.id]||[]).map((e,i)=>drow(o,e,{click:`CS.callD('${from}','${s.id}',${i})`,called:D.called})).join("")}</section>`}).join("")}</div>
+  else{const n=nowDef(p),empty=!Object.keys(D.mine).length;ddraw("m",n.list.slice(0,TOP));
+    body=nowHtml(n,label(n.key),(e,i)=>`<button class="cscard${n.from==="mine"?"":" pen"}" onclick="CS.callD('now','',${i})">${dsvg(e)}<b><kbd>${i+1}</kbd>${esc(dlab(o.coverage,e.coverage))}</b><span>${esc([e.personnel,ddetail(o,e)].filter(Boolean).join(", "))}${tally(((D.called||{})[e.coverage+"|"+(e.blitz||"none")]||[])[0])}</span></button>`,
+      (e,i)=>drow(o,e,{click:`CS.callD('now','',${i})`,called:D.called}),e=>drow(o,e,{click:`CS.callD('suggest','',${p.suggest.indexOf(e)})`,called:D.called}))+`${lookList(p.burned,"Your notebook on them:","good")}
+      <div class="csgrid">${sh.situations.map(s=>{const from=(D.mine[s.id]||[]).length?"mine":"staff";return `<section class="csbox ${TONE[s.id]}${from==="mine"?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${split(D[from][s.id]||[],e=>(e.blitz||"none")==="none",(e,i)=>drow(o,e,{click:`CS.callD('${from}','${s.id}',${i})`,called:D.called}),["Coverage","Pressure"])}</section>`}).join("")}</div>
       <p class="cskey">${empty?"You wrote no defensive sheet for this game, so your coordinator filled it in (blue ink). Write yours at the Monday coaches meeting.":"Black ink: your calls. Blue ink: added by your coordinator."} Gray box: blitz. Tally marks: calls in this game.</p>`}
   return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m","Your defense",`${ordinal(p.down)} & ${p.distance}, they send personnel ${esc(p.off_personnel)}`,toggle)}<div class="csbody">${body}</div>
     <div class="row csfoot"><span class="row ml-auto">${side==="build"?`<button class="btn primary" onclick="liveCall()">Call Defense</button>`:""}<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button></span></div></div>`}
@@ -129,21 +133,21 @@ function week(){
   wk.s=wk.s||{kind:"pass",personnel:"11",play:null,custom:null,formation:"",motion:"",tag:"",q:"",cat:"run"};wk.d=wk.d||{...D0};
   if(!can[wk.unit||"offense"])wk.unit=can.offense?"offense":"defense";
   const def=isD(),all=data(),word=def?"call":"play",nm=e=>def?dlab(o.coverage,e.coverage):nameOf(o,e);
-  const box=(s,edit)=>{const list=all[s.id]||[];return `<section class="csbox ${TONE[s.id]}${wk.sit===s.id?" now":""}"><h3>${esc(s.label)}</h3>${list.map((e,i)=>{const x={click:`CS.show('${s.id}',${i})`,after:`<button class="csx" aria-label="Remove ${esc(nm(e))}" title="Remove" onclick="CS.del('${s.id}',${i})">✕</button>`};return def?drow(o,e,x):row(o,b,e,x)}).join("")}
-    ${edit&&list.length<sheet.max?`<div class="csr"><button class="csl add" onclick="CS.open('${s.id}')"><b>Add a ${word}</b></button></div>`:""}</section>`};
-  const empty=sheet.situations.filter(s=>!(all[s.id]||[]).length).length,sit=wk.sit&&sheet.situations.find(s=>s.id===wk.sit),full=sit&&(all[sit.id]||[]).length>=sheet.max;
-  const action=sit&&(full?`<p class="muted">This box is full (${sheet.max} ${word}s). Remove one to add another.</p>`:`<button class="btn primary" onclick="CS.add()">Add to ${esc(sit.label)}</button>`);
+  const box=(s,edit)=>{const list=all[s.id]||[];return `<section class="csbox ${TONE[s.id]}${wk.sit===s.id?" now":""}"><h3>${esc(s.label)}<small>${list.length} of ${sheet.max[s.id]}</small></h3>${split(list,e=>def?(e.blitz||"none")==="none":kindOf(o,b,e)==="run",(e,i)=>{const x={click:`CS.show('${s.id}',${i})`,after:`<button class="csx" aria-label="Remove ${esc(nm(e))}" title="Remove" onclick="CS.del('${s.id}',${i})">✕</button>`};return def?drow(o,e,x):row(o,b,e,x)},def?["Coverage","Pressure"]:["Runs","Passes"])}
+    ${edit&&list.length<sheet.max[s.id]?`<div class="csr"><button class="csl add" onclick="CS.open('${s.id}')"><b>Add a ${word}</b></button></div>`:""}</section>`};
+  const want=(sheet.default||{})[def?"defense":"offense"]||{},short=sheet.situations.some(s=>(all[s.id]||[]).length<(want[s.id]||1)),blank=!sheet.situations.some(s=>(all[s.id]||[]).length),sit=wk.sit&&sheet.situations.find(s=>s.id===wk.sit),full=sit&&(all[sit.id]||[]).length>=sheet.max[sit.id];
+  const action=sit&&(full?`<p class="muted">This box is full (${sheet.max[sit.id]} ${word}s). Remove one to add another.</p>`:`<button class="btn primary" onclick="CS.add()">Add to ${esc(sit.label)}</button>`);
   const units=can.offense&&can.defense?`<div class="cssides" role="group" aria-label="Side of the ball">${[["offense","Offense"],["defense","Defense"]].map(([k,t])=>`<button aria-pressed="${(wk.unit||"offense")===k}" onclick="CS.unit('${k}')">${t}</button>`).join("")}</div>`:"";
   el.className="csheet csweek";
   el.innerHTML=sit?head("w","Play calling sheet",`${def?"defense":"offense"}, adding to ${esc(sit.label)}`,`<div class="cssides"><button onclick="CS.open(null)">Back to the sheet</button></div>`)+`<div class="csbody"><div class="cstarget">${box(sit,false)}</div>${def?build("w",action):allPlays("w",action)}</div>`
-    :head("w","Play calling sheet",units?"":def?"defense":"offense",units+(empty?`<div class="cssides fill"><button onclick="CS.fill()">Let the coordinator fill the ${empty===sheet.situations.length?"sheet":`${empty} empty box${empty>1?"es":""}`}</button></div>`:""))+`<div class="csbody"><p class="cskey">Up to ${sheet.max} ${word}s for each situation. On Sunday this is the sheet you call from. In a simulated game your ${def?"defense":"offense"} draws its ${word}s from it, and your coordinator decides wherever a box is empty.
+    :head("w","Play calling sheet",units?"":def?"defense":"offense",units+(short?`<div class="cssides fill"><button onclick="CS.fill()" title="He adds ${word}s where a box is short of what a game needs. Yours stay.">Let the coordinator ${blank?"write":"complete"} the sheet</button></div>`:""))+`<div class="csbody"><p class="cskey">The more often a situation comes up, the more room it has: about 25 snaps a game on 1st down, 5 on 3rd & long. On Sunday this is the sheet you call from. In a simulated game your coordinator calls from it, picking by score, clock and what the other side shows. He uses his own ${word}s wherever a box is empty.
       ${def?"If the offense sends heavier or lighter personnel than you planned for, he keeps the call and changes the players. ":""}Part of every ${def?"defensive ":""}practice goes to these ${word}s: a short sheet gives each one more reps.</p>
       <div class="csgrid">${sheet.situations.map(s=>box(s,true)).join("")}</div></div>`}
 async function save(next){try{sheet=await api("/api/call_sheet_set",{sheet:next,side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}
 const top0=()=>{const e=document.querySelector(".gdpanel");if(e)e.scrollTop=0};
 const focusFind=()=>{const e=document.getElementById("csq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
 return{offense,defense,audibles,call,callD,lab:nameOf,
-  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;callD("now","",n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;const w=nowPlays(LIVE,p);if(w.list[n-1])call('now',w.key,n-1);return true},
+  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;if(n<=TOP)callD("now","",n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;if(n<=TOP&&nowPlays(p).list[n-1])call('now','',n-1);return true},
   side(c,k){LS.side=k;redraw(c);top0()},cat(c,k){const s=S(c);s.cat=k;s.q="";redraw(c)},find(c,v){S(c).q=v;redraw(c);focusFind()},set(c,k,v){S(c)[k]=v;redraw(c)},
   pick(c,id){const s=S(c),o=opts(c),again=s.play===id;s.play=id;s.custom=null;if(s.only)s.formation=s.only;s.kind=o.run.some(x=>x.id===id)?"run":"pass";if(s.kind==="run")s.tag="";if(again&&live(c))liveCall();else{redraw(c);const a=document.querySelector(".csplay");if(a&&matchMedia("(max-width:640px)").matches)a.scrollIntoView({block:live(c)?"start":"center"})}},
   pickMine(c,i){const s=S(c);s.custom=cache.playbook.custom_plays[i].name;s.play=null;redraw(c)},

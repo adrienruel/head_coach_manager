@@ -33,6 +33,16 @@ def _ranked(calls, ident):
     return [first[k] for k in sorted(first, key=lambda k: (-count[k], order.index(k)))]
 
 
+def _off_dict(c) -> dict:
+    return {"personnel": c.personnel, "kind": c.kind, "play": c.play, "tag": c.tag or "", "formation": c.formation or "", "motion": c.motion or "",
+            "label": (RUN_PLAYS if c.kind == "run" else PASS_CONCEPTS)[c.play].name}
+
+
+def _def_dict(c) -> dict:
+    return {"personnel": c.personnel, "coverage": c.coverage, "blitz": c.blitz, "tags": list(c.tags), "press": bool(c.press), "front": c.front if c.front != "base" else None, "show": bool(c.show),
+            "label": COVERAGES[c.coverage].name, "detail": c.personnel + (f" · {BLITZES[c.blitz].name}" if c.blitz in BLITZES and c.blitz != "none" else "")}
+
+
 def offense(game, s, n: int = 4, me: str = None) -> List[dict]:
     """`n` jeux différents, avec au moins une course et une passe, et jamais deux fois le même concept (droite et gauche comptent pour un)."""
     me = me or game.offense
@@ -55,8 +65,7 @@ def offense(game, s, n: int = 4, me: str = None) -> List[dict]:
             take(call)
     for call in ranked:
         take(call)
-    return [{"personnel": c.personnel, "kind": c.kind, "play": c.play, "tag": c.tag or "", "formation": c.formation or "", "motion": c.motion or "",
-             "label": (RUN_PLAYS if c.kind == "run" else PASS_CONCEPTS)[c.play].name} for c in out]
+    return [_off_dict(c) for c in out]
 
 
 def defense(game, s, off_personnel: str, n: int = 3, me: str = None) -> List[dict]:
@@ -69,19 +78,55 @@ def defense(game, s, off_personnel: str, n: int = 3, me: str = None) -> List[dic
     for c in ranked:
         if len(out) < n and all(c.coverage != o.coverage for o in out):
             out.append(c)
-    return [{"personnel": c.personnel, "coverage": c.coverage, "blitz": c.blitz, "tags": list(c.tags), "press": bool(c.press), "front": c.front if c.front != "base" else None, "show": bool(c.show),
-             "label": COVERAGES[c.coverage].name, "detail": c.personnel + (f" · {BLITZES[c.blitz].name}" if c.blitz in BLITZES and c.blitz != "none" else "")} for c in out]
+    return [_def_dict(c) for c in out]
 
 
 def _strip(calls):
     return [{k: v for k, v in e.items() if k not in ("label", "detail")} for e in calls]
 
 
-def sheet(game, me: str, n: int = 4, side: str = "offense") -> dict:
-    """La play calling sheet que votre coordinateur écrirait pour ce match : {situation: [jeux]}. En défense, face au personnel le plus courant de la situation."""
+def _fill(ranked, n, *keys):
+    """`n` appels parmi `ranked` : d'abord un par famille (keys[0]), puis on accepte des variantes de plus en plus proches."""
+    out = []
+    for key in keys:
+        for c in ranked:
+            if len(out) < n and c not in out and key(c) not in {key(o) for o in out}:
+                out.append(c)
+    return out
+
+
+def _offense_box(game, s, n: int, me: str) -> List[dict]:
+    """Case d'attaque : le mélange course / passe du coordinateur dans cette situation, des concepts tous différents, puis des variantes (l'autre côté, l'autre tracé)."""
+    them = game.teams[game.other(me)]
+    oc, side = _copy(game.ai_off[me], me, "sheet", s.down, s.distance, s.yard_line), game._side_strength(game.teams[me])
+    calls = [oc.call(s, game.tend[me], them.name, them.dc, side) for _ in range(DRAWS + 14 * n)]
+    share = min(0.7, max(0.2, sum(c.kind == "run" for c in calls) / len(calls)))
+    concept, runs = lambda c: concepts.PLAY_CONCEPT.get(c.play, c.play), max(1, round(share * n))
+    out = []
+    for kind, k in (("run", runs), ("pass", n - runs)):
+        out += _fill(_ranked([c for c in calls if c.kind == kind], lambda c: c.play), k, concept, lambda c: c.play)
+    order = {id(c): i for i, c in enumerate(_ranked(calls, lambda c: c.play))}
+    return [_off_dict(c) for c in sorted(out, key=lambda c: order.get(id(c), 999))]
+
+
+def _defense_box(game, s, off_personnel: str, n: int, me: str) -> List[dict]:
+    them = game.other(me)
+    dc = _copy(game.ai_def[me], me, "sheet", s.down, s.distance, s.yard_line)
+    calls = [dc.call(s, off_personnel, game.tend[me], them, game.teams[them].oc) for _ in range(DRAWS + 14 * n)]
+    ranked = _ranked(calls, lambda c: (c.personnel, c.coverage, c.blitz, c.front))
+    blitzes = _fill([c for c in ranked if c.blitz != "none"], max(1, round(0.3 * n)), lambda c: c.blitz)          # une vraie part de pression, même chez un coordinateur prudent
+    base = _fill([c for c in ranked if c.blitz == "none"], n - len(blitzes), lambda c: c.coverage, lambda c: (c.coverage, c.personnel), lambda c: (c.coverage, c.personnel, c.front))
+    return [_def_dict(c) for c in sorted(base + blitzes, key=ranked.index)]
+
+
+def sheet(game, me: str, side: str = "offense") -> dict:
+    """
+    La play calling sheet que votre coordinateur écrirait pour ce match : {situation: [jeux]}, assez fournie pour tenir tout le match (callsheet.DEFAULT).
+    En défense, face au personnel le plus courant de la situation.
+    """
     from FootballEngine import callsheet
     out = {}
     for key, (down, distance, yard) in callsheet.TYPICAL.items():
-        s = dataclasses.replace(game.state(), quarter=1, clock=900, diff=0, down=down, distance=distance, yard_line=yard)
-        out[key] = _strip(offense(game, s, n, me) if side == "offense" else defense(game, s, {"2nd_short": "12", "3rd_short": "12", "goal_line": "22"}.get(key, "11"), n, me))
+        s, n = dataclasses.replace(game.state(), quarter=1, clock=900, diff=0, down=down, distance=distance, yard_line=yard), callsheet.DEFAULT[side][key]
+        out[key] = _strip(_offense_box(game, s, n, me) if side == "offense" else _defense_box(game, s, {"2nd_short": "12", "3rd_short": "12", "goal_line": "22"}.get(key, "11"), n, me))
     return out

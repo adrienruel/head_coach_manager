@@ -14,7 +14,10 @@ SITUATIONS: Dict[str, str] = {
     "4th": "4th down",
     "red_zone": "Red zone (last 20 yards)", "goal_line": "Goal line (last 3 yards)",
 }
-MAX_PER_SITUATION = 6
+# Places par case. Un match compte environ 25 snaps de 1st down par équipe, 10 de 2nd & long, 8 en zone rouge, 5 de 3rd & long, 1 de 4th down : la feuille suit cette fréquence.
+MAX = {"1st": 20, "2nd_short": 8, "2nd_medium": 12, "2nd_long": 15, "3rd_short": 8, "3rd_medium": 10, "3rd_long": 10, "4th": 6, "red_zone": 15, "goal_line": 8}
+DEFAULT = {"offense": {"1st": 15, "2nd_short": 5, "2nd_medium": 8, "2nd_long": 10, "3rd_short": 5, "3rd_medium": 6, "3rd_long": 5, "4th": 4, "red_zone": 10, "goal_line": 5},
+           "defense": {"1st": 10, "2nd_short": 5, "2nd_medium": 6, "2nd_long": 7, "3rd_short": 5, "3rd_medium": 5, "3rd_long": 6, "4th": 4, "red_zone": 7, "goal_line": 4}}     # ce que le staff écrit
 TYPICAL = {"1st": (1, 10, 35), "2nd_short": (2, 2, 43), "2nd_medium": (2, 6, 39), "2nd_long": (2, 10, 35), "3rd_short": (3, 2, 43), "3rd_medium": (3, 6, 39),
            "3rd_long": (3, 10, 35), "4th": (4, 2, 62), "red_zone": (1, 10, 86), "goal_line": (2, 2, 98)}      # down, distance, yard_line : la situation type que le staff prépare
 RED_ZONE_LINE, GOAL_LINE = 80, 97          # yard_line = distance parcourue depuis son propre but
@@ -132,12 +135,13 @@ def def_box(sheet: Optional[Dict], key: str, off_personnel: Optional[str], team:
     return [e for e in (match_personnel(e, off_personnel, base) for e in fresh) if e]
 
 
-def pick_def(sheet: Optional[Dict], down: int, distance: int, yard_line: int, off_personnel: str, rng, team: Optional[str] = None) -> Optional[DefCall]:
-    """Appel défensif tiré dans la situation la plus précise ; ceux écrits pour ce personnel passent avant ceux qu'il faut adapter. None : le staff décide."""
+def pick_def(sheet: Optional[Dict], down: int, distance: int, yard_line: int, off_personnel: str, rng, team: Optional[str] = None, weigh=None) -> Optional[DefCall]:
+    """Appel défensif tiré dans la situation la plus précise, avec les poids du coordinateur ; ceux écrits pour ce personnel passent avant ceux qu'il faut adapter. None : le staff décide."""
     for key in situation_key(down, distance, yard_line):
         box = def_box(sheet, key, off_personnel, team)
         if box:
-            return _def_call(rng.choice([e for e in box if "adjusted" not in e] or box))
+            calls = [_def_call(e) for e in [e for e in box if "adjusted" not in e] or box]
+            return rng.choices(calls, weigh(calls) if weigh else None)[0]
     return None
 
 
@@ -158,6 +162,13 @@ def validate_def_sheet(sheet: Optional[Dict], team: Optional[str] = None) -> Dic
 
 
 # ----------------------------------------------------------------------------- les deux feuilles
+def ident(entry: Dict, side: str = "offense"):
+    """Ce qui fait qu'un appel est le même qu'un autre dans une case : le jeu ; en défense, la couverture, le blitz, le package et le front."""
+    if side == "offense":
+        return entry.get("custom") or entry.get("play")
+    return entry.get("personnel"), entry.get("coverage"), entry.get("blitz") or "none", entry.get("front") or "base"
+
+
 def validate_sheet(sheet: Optional[Dict]) -> Dict[str, List[Dict]]:
     return _validate(sheet, validate_entry)
 
@@ -167,20 +178,47 @@ def _validate(sheet: Optional[Dict], entry) -> Dict[str, List[Dict]]:
     for key, entries in (sheet or {}).items():
         if key not in SITUATIONS:
             raise ValueError(f"Unknown situation: {key}")
-        if len(entries or []) > MAX_PER_SITUATION:
-            raise ValueError(f"At most {MAX_PER_SITUATION} plays by situation.")
+        if len(entries or []) > MAX[key]:
+            raise ValueError(f"At most {MAX[key]} calls for this situation: {SITUATIONS[key]}.")
         clean = [x for x in (entry(e) for e in entries or []) if x]
         if clean:
             out[key] = clean
     return out
 
 
-def pick(sheet: Optional[Dict], down: int, distance: int, yard_line: int, rng, team: Optional[str] = None) -> Optional[OffCall]:
-    """Jeu tiré (au hasard parmi ceux de la situation la plus précise qui en contient) ou None si la feuille est muette."""
+def pick(sheet: Optional[Dict], down: int, distance: int, yard_line: int, rng, team: Optional[str] = None, weigh=None) -> Optional[OffCall]:
+    """
+    Jeu tiré parmi ceux de la situation la plus précise qui en contient, ou None si la feuille est muette. `weigh(appels)` donne les poids du coordinateur
+    (sheet_caller) ; s'il rend None, la case n'a rien pour cette situation et il appelle lui-même. Sans `weigh` : au hasard.
+    """
     for key in situation_key(down, distance, yard_line):
         entries = [e for e in (sheet or {}).get(key) or [] if not e.get("custom") or custom_play(team, e["custom"]) is not None]
         if entries:
-            return to_call(rng.choice(entries), team)
+            calls = [to_call(e, team) for e in entries]
+            w = weigh(calls) if weigh else [1.0] * len(calls)
+            return rng.choices(calls, w)[0] if w else None
+    return None
+
+
+def coordinator_pick(sheet, s, game, team) -> Optional[OffCall]:
+    """L'attaque de `team` suit sa feuille : le coordinateur y choisit selon le score, le chrono et ce que montre la défense."""
+    from FootballEngine import sheet_caller
+    return pick(sheet, s.down, s.distance, s.yard_line, game.rng, team, lambda calls: sheet_caller.offense_weights(game, team, s, calls))
+
+
+def ranked_box(sheet, s, game, team, off_personnel=None) -> Optional[Dict]:
+    """La case du moment, dans l'ordre où le coordinateur la jouerait (affichage : aucun effet sur le match). `off_personnel` : feuille de défense. None : feuille muette."""
+    from FootballEngine import sheet_caller as SC
+    for key in situation_key(s.down, s.distance, s.yard_line):
+        if off_personnel is None:
+            entries = [e for e in (sheet or {}).get(key) or [] if not e.get("custom") or custom_play(team, e["custom"]) is not None]
+            w = SC.offense_weights(game, team, s, [to_call(e, team) for e in entries]) if entries else None
+        else:
+            entries = def_box(sheet, key, off_personnel, team)
+            w = SC.defense_weights(game, team, s, off_personnel, [_def_call(e) for e in entries], SC.screen_rng(game, "defense")) if entries else None
+            w = w and [x * (0.35 if "adjusted" in e else 1.0) for x, e in zip(w, entries)]
+        if entries:
+            return {"situation": key, "entries": [entries[i] for i in SC.ranked(w)] if w else entries, "fits": bool(w)}
     return None
 
 
@@ -191,7 +229,9 @@ class SheetController:
         self.sheet, self.team, self.defense = sheet, team, defense
 
     def offense_call(self, s, game):
-        return pick(self.sheet, s.down, s.distance, s.yard_line, game.rng, self.team)
+        return coordinator_pick(self.sheet, s, game, self.team or game.offense)
 
     def defense_call(self, s, off_personnel, game):
-        return pick_def(self.defense, s.down, s.distance, s.yard_line, off_personnel, game.rng, self.team)
+        from FootballEngine import sheet_caller
+        return pick_def(self.defense, s.down, s.distance, s.yard_line, off_personnel, game.rng, self.team,
+                        lambda calls: sheet_caller.defense_weights(game, self.team or game.other(game.offense), s, off_personnel, calls))

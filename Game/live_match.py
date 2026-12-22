@@ -30,7 +30,7 @@ class LiveController:
 
     def offense_call(self, s, game):
         if not self.live.script:                              # de base, l'attaque suit la play calling sheet (situations vides : on demande)
-            call = callsheet.pick(self.live.sheet, s.down, s.distance, s.yard_line, game.rng, self.live.user)
+            call = callsheet.coordinator_pick(self.live.sheet, s, game, self.live.user)
             if call is not None:
                 self.live.sheet_calls += 1
                 return call
@@ -38,7 +38,7 @@ class LiveController:
         them = game.other(me)
         burned = LK.labelled(LK.burned(game.tend[them].looks[me], game.teams[them].dc.gameplanning), me)      # ce que leur défense a lu chez vous
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(), "burned": burned[:6],
-                                        "nh_package": game._nh_package(game.teams[game.offense]),
+                                        "nh_package": game._nh_package(game.teams[game.offense]), "sheet": self._box(game, s, self.live.sheet, self.live.staff_sheet),
                                         "suggest": suggest.offense(game, s) if self.live.real and "offense" not in self.live.delegated else None})
         if ans is not None and ans.get("delay"):
             return OffCall("11", "delay", "delay", None, None)
@@ -55,19 +55,19 @@ class LiveController:
         them = game.offense
         me = game.other(them)
         burned = LK.labelled(LK.burned(game.tend[me].looks[them], game.teams[me].dc.gameplanning), them)      # votre carnet sur leur attaque
-        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6], "sheet": self._sheet_defense(s, off_personnel),
+        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6], "sheet": self._box(game, s, self.live.def_sheet, self.live.staff_def, off_personnel),
                                         "suggest": suggest.defense(game, s, off_personnel) if self.live.real and "defense" not in self.live.delegated else None})
         if ans is None:
             return None
         tags = ans.get("tags") or [None, None]
         return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None, show=bool(ans.get("show")))
 
-    def _sheet_defense(self, s, off_personnel):
-        """Votre feuille pour cette situation (la case la plus précise qui contient quelque chose), avec les bons joueurs face au personnel qu'ils envoient."""
-        for key in callsheet.situation_key(s.down, s.distance, s.yard_line):
-            box = callsheet.def_box(self.live.def_sheet, key, off_personnel, self.live.user)
+    def _box(self, game, s, mine, staff, off_personnel=None):
+        """La case du moment (la vôtre, sinon celle du staff), dans l'ordre où votre coordinateur la jouerait maintenant ; en défense, avec les bons joueurs face au personnel adverse."""
+        for source, sheet in (("mine", mine), ("staff", staff)):
+            box = callsheet.ranked_box(sheet, s, game, self.live.user, off_personnel)
             if box:
-                return {"situation": key, "entries": box}
+                return {**box, "from": source}
         return None
 
     def presnap(self, s, call, look, game):

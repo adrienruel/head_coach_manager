@@ -170,7 +170,7 @@ def sheet_view(save):
     options = live_match.options(team)                              # inscrit aussi vos fronts, pressions et couvertures
     mine = callsheet.def_register(team)
     defense = {k: [x for x in (callsheet.def_refresh(e, mine) for e in entries) if x] for k, entries in (adapter.load_call_sheet(year, team, "defense") or {}).items()}
-    return {"options": options, "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX_PER_SITUATION,
+    return {"options": options, "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX, "default": callsheet.DEFAULT,
             "sheet": adapter.load_call_sheet(year, team), "defense": defense, "can": {side: modes.runs_side(save, side) for side in ("offense", "defense")}}
 
 
@@ -190,7 +190,10 @@ def set_sheet(save, sheet, side="offense"):
 
 
 def fill_sheet(save, only=None, side="offense"):
-    """Le coordinateur complète les cases vides de la feuille (ou la seule case `only`) pour le prochain adversaire ; vos jeux ne bougent pas."""
+    """
+    Le coordinateur complète la feuille (ou la seule case `only`) pour le prochain adversaire, jusqu'à ce qu'il faut pour tenir un match (callsheet.DEFAULT).
+    Vos jeux ne bougent pas : il ajoute seulement des appels que la case n'a pas encore.
+    """
     _may_write(save, side)
     from FootballEngine import roster, suggest
     from FootballEngine.game import Game
@@ -200,7 +203,12 @@ def fill_sheet(save, only=None, side="offense"):
     sheet = dict(adapter.load_call_sheet(save["year"], save["team"], side))
     staff = suggest.sheet(Game(roster.load_team(game["home"]), roster.load_team(game["away"]), seed=int(game["week"])), save["team"], side=side)
     for key, entries in staff.items():
-        if not sheet.get(key) and only in (None, key):
-            sheet[key] = entries
+        if only not in (None, key):
+            continue
+        mine = list(sheet.get(key) or [])
+        for e in entries:
+            if len(mine) < callsheet.DEFAULT[side][key] and all(callsheet.ident(e, side) != callsheet.ident(x, side) for x in mine):
+                mine.append(e)
+        sheet[key] = mine
     adapter.save_call_sheet(save["year"], save["team"], sheet, side)
     return sheet_view(save)
