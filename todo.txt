@@ -39,6 +39,9 @@ EN COURS
    onglet Actualités (nouvelles séries), records (All-Pro, Pro Bowl, Hall of Fame).
 6. Contrats garantis : garanties année par année (aujourd'hui un % unique par contrat) ; écran de dépense des points de carrière (Game/career_points.py, pas encore d'écran).
 
+7. Playbook des rookies (22/12/2026) : philosophie des universités (Game/college_playbook.py : schémas offensif et défensif de 64 programmes, maîtrise d'arrivée plafonnée à 38) et techniques partagées (tracés plus rapides + transfert par famille ; LB / CB / S ont maintenant leurs techniques). Reste la phase d'équilibrage sur une saison complète : écart rookie / vétéran, plafond COLLEGE_CAP, ROUTE_SPEED / ROUTE_TRANSFER, poids des techniques des LB / CB / S (0,5) ; écran du playbook à vérifier dans un navigateur (nouveaux postes).
+8. Moteur 2D (todo_3D.md, étape 1) : pénalités spatiales (holding quand un bloqueur est battu, tirées après l'action ; aujourd'hui avant), jeux spéciaux (coup de pied), flea flicker en 2D, découpage de pass_2d / run_2d en étapes nommées, 2D trop haut avec les données locales (8,2-8,4 yards par passe) à recaler, écrans du back un peu faibles.
+
 DETTE / QUALITÉ
 ---------------
 - Tests/test_presets.py : 2 erreurs (FreshStart : FileNotFoundError sur Players/all_players_ratings.csv) vues lors d'un lancement dans le dossier de travail ; à recontrôler dans une copie, cause inconnue.
