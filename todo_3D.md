@@ -15,7 +15,14 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - Trace actuelle : positions x, y en décimètres par pas de 0,1 s, sans hauteur du ballon, orientation, état d'animation ni événements de contact typés.
 
 ## Étape 1 — Finaliser le 2D
-- [ ] Mesure complète de l'écart 2D / abstrait par famille de jeu et par situation (1 000 matchs, mêmes graines) ; classer les corrections par poids.
+- [x] Mesure 2D / abstrait par famille (1 000 matchs, `python -m FootballEngine.compare2d 1000 5`, 22/12/2026). Reste : les mesures par situation (3e essai, zone rouge).
+      Points par équipe : abstrait 23,9, 2D 22,2 (cible NFL 22,0 : le 2D est plus proche) ; actions 62,7 / 62,3. Par famille (abstrait / 2D) :
+      passes courtes y/dropback 3,73 / 5,17, 20+ yards 0,5 % / 7,2 % ; intermédiaires 8,03 / 6,59 (cmp 71,5 / 68,1 %) ; profondes cmp 40,6 / 54,2 %, 20+ 34,5 / 25,7 % ;
+      pa_boot 8,03 / 5,39 ; pa_post cmp 37 / 56 % ; pression +16 à +23 % en 2D partout ; courses : ypc identique (3,92 / 3,99 ; 4,87 / 4,86), gains de 10+ yards 6,4 / 10,7 % (intérieur), 8,6 / 12,6 % (extérieur), 20+ plus rares en 2D.
+      Le 2D doit désormais être jugé contre la NFL, pas contre l'abstrait : passes de 15 yards et plus complétées à ~45 % dans la NFL (ESPN), meilleur titulaire à 47,6 % sur 20 yards et plus (PFF) ; le 2D complète 54 % de ses passes profondes (trop), l'abstrait 41 %.
+      Passes courtes explosives (20+ yards, 2D) : pa_texas 24 %, bubble_screen 21 %, middle_screen 19 %, texas 19 %, smash 18 %, tunnel_screen 15 %, pa_leak 15 % ; abstrait < 1 %.
+      Diagnostic : T2.YAC_SHORT n'est pas le levier (6 -> -4 : 20+ passe de 7,9 % à 7,5 %). Les grosses courses après la prise arrivent quand 7 défenseurs libres ou plus sont derrière le receveur (coverage perdue, rushers lâchés sur les écrans) ; YAC moyen texas 7,9, middle_screen 8,7 yards.
+      CONCEPT_ADJ va de -29 à +21 points (mesh -28,6, shallow -29,2, verticals -26,0, pa_leak -22,5, waggle +20,7, screen +18,2) : la géométrie de ces concepts est à corriger, pas à compenser.
 - [ ] Corriger la géométrie à l'origine des écarts (mesh, verticals, passes courtes explosives, écrans, courses 10+), puis retirer les compensations CONCEPT_ADJ / RUN_ADJ.
 - [ ] Jouer en 2D : jet sweeps, reverse, flea flicker.
 - [ ] Équipes spéciales spatiales : dégagements (distance), field goals, touchbacks.
