@@ -50,7 +50,7 @@ class Files(unittest.TestCase):
     def test_the_library_is_local_and_the_module_is_loaded_before_the_match_screen(self):
         self.assertGreater(os.path.getsize("Game/ui/js/vendor/three.min.js"), 100_000)
         page = open("Game/ui/index.html", encoding="utf-8").read()
-        order = [page.index(f"js/{f}.js") for f in ("replay_extras", "replay3d_stage", "replay3d", "match")]
+        order = [page.index(f"js/{f}.js") for f in ("replay_extras", "replay3d_stage", "replay3d", "match", "gameday")]
         self.assertEqual(order, sorted(order))
         for f in ("replay_extras", "replay3d_stage", "replay3d"):
             self.assertNotIn("http", open(f"Game/ui/js/{f}.js", encoding="utf-8").read())

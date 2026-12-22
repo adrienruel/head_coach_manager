@@ -88,7 +88,8 @@ function decide(){const c=st.ctx,k=st.pend.kind,clk=st.pend.clk;c.kind=k;c.decid
 const elapsed=c=>Math.round(Math.min(c.pc,c.el)*10)/10;
 async function send(payload){const c=st.ctx,k=st.pend&&st.pend.kind;if(!st.pend||st.busy)return;
   if(payload.action==="auto_rest"){st.q=[];await post(payload);st.q=[];st.ctx=null;st.over=false;st.quarter=LIVE.quarter;return next()}
-  if(k==="offense"){c.hurry=!!(payload.call&&payload.call.no_huddle)||!!payload.spike;const spike=payload.spike;if(await post({...payload,elapsed:spike?Math.min(c.pc,c.el+4):elapsed(c)}))after(c,true);return}
+  if(!c||!c.decide)return;                                       // l'écran montre encore une action précédente
+  if(k==="offense"){st.late=0;c.hurry=!!(payload.call&&payload.call.no_huddle)||!!payload.spike;const spike=payload.spike;if(await post({...payload,elapsed:spike?Math.min(c.pc,c.el+4):elapsed(c)}))after(c,true);return}
   if(k==="presnap"){if(payload.keep){c.adjust=payload.adjust;c.now=true;c.held=false;draw();return}c.held=false;c.set=null;if(await post({...payload,elapsed:elapsed(c)+1.2})){c.el+=1.2;after(c,true)}return}
   if(k==="defense"){if(await post(payload))after(c,false);return}
   if(k==="fourth"){const go=payload.choice==="go"||payload.action==="auto";if(await post({...payload,elapsed:go?elapsed(c):Math.min(c.pc,c.el+lead(c)+1)}))after(c,false);return}
@@ -136,7 +137,8 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(c.decide&&c.run&&gc<=0&&["offense","fourth","presnap"].includes(c.kind)){post({action:"auto",expired:true,elapsed:Math.min(c.pc,c.clock+c.hold+1)}).then(y=>{if(y)after(c,true)});return}
   if(c.go){if(c.phase==="line"&&c.el>=c.snap&&(ok||c.el>c.snap+3||left<=.2)){const p=c.go;c.go=null;play(p)}return}
   if(!c.decide)return;
-  if(c.kind==="offense"&&left<=0){post({action:"delay",elapsed:c.pc}).then(y=>{if(y)after(c,true)});return}
+  if(c.kind==="offense"&&st.late>=2&&left<=10){st.late=0;toast("No call from you: your coordinator takes this one.");send({action:"auto"});return}     // absent : pas de pénalités à l'infini
+  if(c.kind==="offense"&&left<=0){st.late=(st.late||0)+1;post({action:"delay",elapsed:c.pc}).then(y=>{if(y)after(c,true)});return}
   if(c.kind==="fourth"&&left<=4){send({action:"auto"});return}
   if(c.kind==="defense"&&c.snap-c.el<=lead(c)+.5){send({action:"auto"});return}
   if(c.kind==="presnap"){if(ok&&c.setAt==null){c.setAt=c.el;tick()}

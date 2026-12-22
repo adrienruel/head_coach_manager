@@ -242,7 +242,7 @@ function deadBall(c,dt){
   ball.visible=true;const s=1-Math.exp(-dt*3);ball.position.lerp(V(dead.bx,.14,z0-(q?.1:0)),s);ball.rotation.set(PI/2,0,0);
   return dead.ready=ready&&!!q}
 function camDead(c,dt){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
-  if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*3.4,1.75,o.z+1.5);l=V(o.x,1.42,o.z);fov=34}
+  if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*4.0,1.8,o.z+1.7);l=V(o.x,1.72,o.z);fov=36}
   else if(c.shot==="huddle"){const a=Math.sin(performance.now()/9000)*.5;p=V(bx*.6+Math.sin(a)*8.5,3.5,z0+8.6+Math.cos(a)*7.2);l=V(bx*.6,.9,z0+7);fov=40}
   else if(api.cam==="tv"){p=V(31,14,z0+1.5);l=V(bx*.6,.4,z0-2);fov=27}
   else if(api.cam==="ground"){p=V(bx+2.6,1.55,z0+10.3);l=V(bx-.3,1.15,z0-4);fov=50}
@@ -281,12 +281,13 @@ api.draw=(box,p,kitO,kitD,t,dt,bump)=>{api.mount(box);const w=box.clientWidth,h=
   const first=!look;if(Q){if(bump(Q.contact?Q.contact.t:Q.end)&&Q.final>=0)shake=.22;if(Q.still)t=Q.pre?Math.min(0,performance.now()/1000%(Q.pT+1.8)-Q.pT-.4)-1e-3:-.5;rigs.forEach((r,i)=>pose(r,Q,i,t,dt));placeBall(Q,t)}
   sideline(Q,t,dt,first);St.tick(performance.now()/1000,Q&&Q.cheer?sm(Q.end,Q.end+.4,t):0);
   cam(Q,t,dt);if(Q){fx(Q,t);rigs.forEach(r=>r.root.visible=r.root.position.distanceTo(camera.position)>3.4)}                 // une tête collée à l'objectif cacherait l'action
-  const f=Q?ball.position:ct;sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);R.render(scene,camera)};
+  const f=Q?ball.position:ct;sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind)R.render(scene,camera)};
 /* une image entre deux actions ; retourne true quand les 22 joueurs sont en place */
 api.dead=(box,c,dt)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return false;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
   RSND.live(c.quiet?.05:.10);const first=!look,ok=deadBall(c,dt);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);St.tick(performance.now()/1000,0);camDead(c,dt);
+  if(c.shot==="coach")crew.forEach(o=>o.root.visible=false);
   for(const a of dead.ag)a.r.root.visible=a.r.root.position.distanceTo(camera.position)>1.6;
-  const f=c.shot==="coach"?ct:V(dead.bx||0,0,-c.p.yard);sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);R.render(scene,camera);return ok};
+  const f=c.shot==="coach"?ct:V(dead.bx||0,0,-c.p.yard);sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind)R.render(scene,camera);return ok};
 api.reset=()=>{if(dead){dead.ag.forEach(a=>scene.remove(a.r.root));dead=null}rigs.forEach(r=>scene.remove(r.root));rigs=[];cur=Q=null;look=false};
 api.endOf=p=>{const n=p.trace?p.trace.frames.length*p.trace.dt:0;return cur===p&&Q?Q.end:n};
 api.stats=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures,Q});

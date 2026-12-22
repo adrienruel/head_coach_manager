@@ -402,3 +402,5 @@ body.gdon{overflow:hidden}
 .gdcards b{display:block;font-size:17px;margin-bottom:6px}.gdcards span{font-size:13px;opacity:.8;line-height:1.45}
 @media (max-width:640px){.gdbar{top:38px;right:6px}.gdbar .btn{padding:5px 8px;font-size:11px}.gdpanel{max-height:56vh}.gdpanel .ptiles,.gdpanel .madform{max-height:none}.r3hud u{display:none}.r3hud .pc{font-size:14px;padding:0 7px}}
 .gdon #toast{z-index:70}
+.gdpanel .card>.row:last-child{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-bottom:0;z-index:2}
+@media (max-width:640px){.gdpanel .pbtabs,.gdpanel .subchips,.gdpanel .madform{display:flex;flex-wrap:nowrap;overflow-x:auto}.gdpanel .pbtabs>*,.gdpanel .subchips>*,.gdpanel .madform>*{flex:none}.gdpanel .callside .lastplay,.gdpanel .madh{display:none}}

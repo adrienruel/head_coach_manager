@@ -104,6 +104,8 @@ def describe(ev, details: bool = False) -> str:
             return base + ", touchback."
         if ev.result == "fair_catch":
             return base + f", fair catch by {_name(ev, 'returner')}."
+        if ev.result == "return" and not ev.players.get("returner"):          # tombé près de l'en-but : retour non détaillé
+            return base + "."
         if ev.result == "return":
             ry = next((int(f.split("_")[1]) for f in ev.flags if f.startswith("return_")), 0)
             if ev.touchdown:

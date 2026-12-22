@@ -95,7 +95,7 @@ class Coached(unittest.TestCase):
         self.assertTrue(flags)
         for e, nxt in flags:
             self.assertEqual(e.timing["used"], e.timing["pc"])
-            if nxt.type in ("run", "pass", "sack") and e.situation.yard_line > 5:
+            if nxt.type in ("run", "pass", "sack") and e.situation.yard_line > 10:
                 self.assertEqual((nxt.situation.down, nxt.situation.yard_line), (e.situation.down, e.situation.yard_line - 5))
 
     def test_a_timeout_stops_the_clock(self):

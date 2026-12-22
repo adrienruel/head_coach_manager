@@ -112,7 +112,7 @@ class RealClock:
         from FootballEngine import scenes2d as SCN
         if not self._go_snap(self.pre["pc"]):
             return None
-        ev = self._new_event("penalty", 0, result="offense_penalty", yards=-min(5, max(0, self.yard - 1)), flags=["delay_of_game"])
+        ev = self._new_event("penalty", 0, result="offense_penalty", yards=-(5 if self.yard > 10 else self.yard // 2), flags=["delay_of_game"])
         self._scene(ev, SCN.penalty, self.teams[self.offense], self.teams[self.other(self.offense)], float(self.yard), self.ball_y, True, 0, self._scene_seed(ev))
         self.yard += ev.yards
         self.dist -= ev.yards
