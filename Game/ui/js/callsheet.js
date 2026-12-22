@@ -26,9 +26,9 @@ function nowBox(p,same){const n=p.sheet||{entries:[],from:"staff",situation:LIVE
   return{key:n.situation,from:n.from,list,fits:n.fits!==false,also:n.from==="mine"&&list.length<6?(p.suggest||[]).filter(x=>!list.some(e=>same(e,x))).slice(0,3):[]}}
 const nowPlays=p=>nowBox(p,(a,b)=>a.play===b.play),nowDef=p=>nowBox(p,(a,b)=>a.coverage===b.coverage&&(a.blitz||"none")===(b.blitz||"none"));
 const TOP=6;                                                    // les premiers en cartes avec schéma, le reste en lignes
-const nowNote=n=>(n.from==="mine"?"your sheet":"your coordinator's sheet")+(n.fits?", in the order he would call it now":", nothing here fits this situation");
+const nowNote=n=>(n.from==="mine"?"your sheet":"your coordinator's sheet")+(n.fits?", best call right now first":", nothing here fits this situation");
 const nowHtml=(n,label,card,line,also)=>`<section class="csnow ${TONE[n.key]}"><h3>${esc(label)}<small>${nowNote(n)}</small></h3><div class="cscards">${n.list.slice(0,TOP).map(card).join("")||`<p class="muted">Nothing planned here. Turn the sheet over to call something else.</p>`}</div>
-  ${n.list.length>TOP?`<div class="csrest">${n.list.slice(TOP).map((e,i)=>line(e,i+TOP)).join("")}</div>`:""}${n.also.length?`<div class="csalso"><em>Not on your sheet, he would also call</em>${n.also.map(also).join("")}</div>`:""}</section>`;
+  ${n.list.length>TOP?`<div class="csrest">${n.list.slice(TOP).map((e,i)=>line(e,i+TOP)).join("")}</div>`:""}${n.also.length?`<div class="csalso"><em>Not on your sheet, your coordinator likes</em>${n.also.map(also).join("")}</div>`:""}</section>`;
 /* lignes d'une case : courses puis passes quand elle est longue (l'indice reste celui de la feuille) */
 const split=(list,run,line,names)=>{const r=list.map((e,i)=>({e,i}));if(list.length<7)return r.map(x=>line(x.e,x.i)).join("");const A=r.filter(x=>run(x.e)),B=r.filter(x=>!run(x.e));
   return [[names[0],A],[names[1],B]].filter(g=>g[1].length).map(([t,g])=>`<h4>${t}</h4>${g.map(x=>line(x.e,x.i)).join("")}`).join("")};
