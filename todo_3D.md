@@ -74,4 +74,11 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 
 ## 22/12/2026 (soir) — replay 3D dans le jeu (branche moteur-3d)
 - `Game/ui/js/replay3d.js` : bobblehead, branché sur tous les replays (match en direct, spectateur, pré-snap, match revu). Bascule 3D / 2D, 3 caméras. Three.js en local, chargé à la première action. Sans WebGL : 2D.
-- Reste : kickoffs manqués, field goals, extra points et touchbacks sans trace (texte seulement) ; motion pré-snap pas animée ; numéros de maillot inventés (le jeu n'en a pas) ; sons ; arbitres et banc.
+- Fait ensuite (même soir) :
+  - [x] Toutes les actions ont une scène (`FootballEngine/scenes2d.py`) : field goals, extra points, touchbacks, dégagements morts ou bloqués, deux points, genou, spike, pénalités. Le résultat est tiré avant, la scène le raconte avec son propre hasard : match identique avec ou sans (testé).
+  - [x] Trace v2 (`view2d.TRACE_VERSION`) : `scene`, motion d'avant-snap (`pre`), marques typées kick / hold / kneel / block / flag / contact. Les yards poussés après le contact sont montrés image par image (fini le saut de 2 à 7 yards au plaquage).
+  - [x] Motions : elles étaient annulées sans rien dire en formation miroir (fly : 11 cas sur 40 au lieu de 32) ; le joueur est cherché avec les étiquettes miroir et la première motion légale est jouée.
+  - [x] Numéros de maillot stables, uniques dans l'équipe, dans la plage du poste (tirés de l'identifiant).
+  - [x] Direction artistique : stade du soir, figurines, arbitres, coachs, bancs (`replay3d_stage.js`) ; bandeau de score, annonces et sons fabriqués sur place (`replay_extras.js`). Écussons et bandeaux maison, aucun logo réel.
+  - [x] Replays enregistrés en écarts de position (anciens replays toujours lisibles).
+- Reste pour la 3D : fluidité à mesurer sur une vraie carte graphique et sur téléphone ; plus d'animations (plongeon, main tendue, célébrations variées) ; motion non montrée en vue 2D ; portrait en figurine sur la fiche joueur (planche de référence).

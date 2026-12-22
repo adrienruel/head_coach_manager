@@ -201,7 +201,7 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   if(api.cam==="tv"){p=V(31,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
   else if(api.cam==="ground"&&q){const h=q.holder(Math.max(t,0)),i=t<0&&q.qb>=0?q.qb:h>=0?h:q.reach.length?q.reach[0]:q.last>=0?q.last:0,o=rigs[i].root.position;p=V(o.x+2.6,1.55,o.z+5.3);l=V(o.x-.3,1.15,o.z-4);fov=50}
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}
-  else{p=V(bx*.7,5.6,z0+13.5+Math.min(0,(b.z-z0)*.72));l=V(bx,.9,Math.min(z0-5.5,b.z-5))}
+  else{p=V(bx*.7,6.2,z0+15+Math.min(0,(b.z-z0)*.72));l=V(bx,.9,Math.min(z0-5.5,b.z-5))}
   if(q&&q.place&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
   else if(q&&q.how==="touchdown"&&t>q.end+.75&&q.last>=0){const o=rigs[q.last].root.position,a=tdAngle(q)+(t-q.end)*.18;p=V(o.x+Math.sin(a)*4.8,1.7,o.z+Math.cos(a)*4.8);l=V(o.x,1.25,o.z);fov=44}                      // touchdown : gros plan sur le marqueur
   if(asp<1.05)fov*=1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
