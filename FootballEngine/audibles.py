@@ -242,6 +242,6 @@ def defense_audible(dcall, off_call, sheet: List[dict], quality: float, know_def
             "recall": round(_recall(quality, m), 2)}
     if rng.random() < info["recall"]:
         info["result"] = "ok"
-        return ai_mod.DefCall(dcall.personnel, best, dcall.blitz, dcall.tags, dcall.press and COVERAGES[best].family == "man", dcall.pass_est, dcall.front), info
+        return ai_mod.DefCall(dcall.personnel, best, dcall.blitz, dcall.tags, dcall.press and COVERAGES[best].family == "man", dcall.pass_est, dcall.front, dcall.show), info
     info["result"] = "forgot"
     return None, info

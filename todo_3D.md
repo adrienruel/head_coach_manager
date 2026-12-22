@@ -61,3 +61,10 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - Jet sweep (gauche, droite) et reverse jouent maintenant en 2D (porteur receveur en motion de l'autre côté du jeu, lancé à la remise ; reverse avec fausse remise plus tardive) : 4,4-5,0 yards (abstrait 3,9-4,2), reverse 3,6.
 - Écrans du back : le back ne subit plus la pénalité RB_YAC sur un écran (ses blocs sont devant lui). waggle remis à 0 (cmp 65 %, 7,1 yards par dropback, réaliste), slant remis à −8 (cmp 70 %).
 - Tests : test_both_engines_agree (ypa) élargi à 0,9 : le 2D est à 6,9 (NFL), c'est l'abstrait qui est haut (7,6) ; à resserrer à l'étape 2.
+
+## 22/12/2026 (après-midi) — show blitz, moteur 2D recalé sur la NFL, proto 3D
+- Montrer le blitz (`FootballEngine/show_blitz.py`) : vrai blitz parti de la ligne, ou bluff avec retard ; l'attaque s'ajuste (back + route chaude) selon la réputation du show et la lecture du QB.
+- 2D : routes jouées à leur vraie profondeur (T2.WR_DEPTH 0,75 -> 1,0), sorties du QB (~5,6 %), yards après réception, dégagements bloqués, ballons perdus sur sack. ~22 points et ~7 yards par passe.
+- L'abstrait n'est plus aligné : complétion 58 % contre 64 % en 2D (test_both_engines_agree) -> étape 2.
+- Proto 3D (Three.js) : relit la trace telle quelle, styles réaliste et bobblehead. Constats pour la trace v2 : yards de poussée ajoutés d'un coup au plaquage (plaqueur à 3 yards du porteur), pas d'orientation, de contact typé ni de hauteur de ballon exploitable.
+- DÉCISION (22/12/2026) : style arcade / bobblehead. Le réaliste est abandonné pour le moment.
