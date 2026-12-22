@@ -150,7 +150,7 @@ class LiveMatch:
         self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
                          neutral=str(self.game_id) == "SB")
-        self.kits = view2d.kit_colors(home.name, away.name)
+        self.kits = view2d.with_numbers(view2d.kit_colors(home.name, away.name))
         self._replay_cache = (None, None)
         self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
         self.recent_from = 0

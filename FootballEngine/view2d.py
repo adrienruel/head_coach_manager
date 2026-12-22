@@ -8,10 +8,11 @@ Les actions résolues par le moteur abstrait (jeux pas encore joués en 2D, coup
 """
 import json
 import sys
+import zlib
 
 from FootballEngine.render_text import describe, headline, setup_text
 
-GROUP_LETTER = {"QB": "Q", "RB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S"}
+GROUP_LETTER = {"QB": "Q", "RB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S", "K": "K", "P": "K", "LS": "O"}
 
 
 def _rgb(h):
@@ -42,6 +43,38 @@ def kit_colors(home: str, away: str, colors=None) -> dict:
     return out
 
 
+NUMBERS = {"QB": ((1, 19),), "K": ((1, 19),), "P": ((1, 19),), "RB": ((20, 39), (1, 9)), "FB": ((30, 49),), "WR": ((80, 89), (10, 19), (1, 9)), "TE": ((80, 89), (40, 49)),
+           "OL": ((60, 79), (50, 59)), "LS": ((40, 59),), "DL": ((90, 99), (70, 79)), "LB": ((50, 59), (40, 49), (1, 9)), "CB": ((20, 39), (1, 9)), "S": ((20, 49),)}
+
+
+def jersey_numbers(players) -> dict:
+    """
+    Numéro de maillot de chaque joueur d'un effectif [(id, poste)] -> {id: numéro}. Le jeu n'en stocke pas : il est tiré de l'identifiant, dans la plage du
+    poste, unique dans l'équipe ; un joueur garde donc le sien d'une action, d'un match et d'une saison à l'autre (sauf si un nouveau venu a le même tirage).
+    """
+    out, used = {}, set()
+    for pid, pos in sorted(players, key=lambda x: str(x[0])):
+        pool = [n for a, b in NUMBERS.get(pos, ()) for n in range(a, b + 1)] or list(range(1, 100))
+        k = zlib.crc32(str(pid).encode()) % len(pool)
+        order = pool[k:] + pool[:k] + [n for n in range(1, 100) if n not in pool]
+        n = next((x for x in order if x not in used), 0)
+        used.add(n)
+        out[pid] = n
+    return out
+
+
+def with_numbers(kits: dict) -> dict:
+    """Ajoute les numéros de maillot (`num`) aux maillots de `kit_colors`, d'après l'effectif actuel ; rien pour une équipe inconnue."""
+    from FootballEngine import roster
+    for team, k in kits.items():
+        try:
+            sheet = roster.load_team(team)
+        except (KeyError, ValueError, OSError):
+            continue
+        k["num"] = jersey_numbers([(p.id, p.position) for lst in sheet.players.values() for p in lst])
+    return kits
+
+
 def highlight(ev) -> str:
     """Temps fort du replay : touchdown, perte de balle, sack ou gain de 20 yards et plus ("" sinon)."""
     if ev.type == "kickoff" and "onside" in ev.flags:
@@ -64,18 +97,23 @@ def play_view(ev) -> dict:
     s = ev.situation
     item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev), "detail": setup_text(ev),
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
-            "score": ev.score_after, "q": s.quarter, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
+            "score": ev.score_after, "before": s.score, "clock": s.clock, "type": ev.type, "result": ev.result, "yards": ev.yards, "first": ev.first_down, "q": s.quarter, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
     if ev.trace:
         t = ev.trace
         if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite
             item["offense"], item["defense"], item["down"] = t["teams"]["O"], t["teams"]["D"], 0
-        item["trace"] = {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
-                         "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id")} for p in t["players"]]}
+        item["trace"] = compact_trace(t)
     return item
 
 
+TRACE_VERSION = 2       # 2 : scènes des actions tirées au sort (`scene`), motion d'avant-snap (`pre`, une image tous les `pre_dt`), marques kick / hold / kneel / block / flag
+
+
 def compact_trace(t: dict) -> dict:
-    return {"scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
+    more = {"scene": t["scene"]} if t.get("scene") else {}
+    if t.get("presnap") and len(t["presnap"]) > 1:
+        more.update(pre=t["presnap"], pre_dt=0.3)
+    return {"v": TRACE_VERSION, **more, "scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
             "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id")} for p in t["players"]]}
 
 
@@ -88,7 +126,7 @@ def look_view(look: dict, offense: str, defense: str, down: int, dist: int, yard
 def payload(result, colors=None) -> dict:
     """Tout le match pour le replay : actions (hors temps morts et blessures), score final, maillots des deux équipes."""
     plays = [play_view(ev) for ev in result.events if ev.type not in ("timeout", "injury")]
-    return {"home": result.home, "away": result.away, "final": result.score, "plays": plays, "kits": kit_colors(result.home, result.away, colors)}
+    return {"home": result.home, "away": result.away, "final": result.score, "plays": plays, "kits": with_numbers(kit_colors(result.home, result.away, colors))}
 
 
 PAGE = r"""<!DOCTYPE html>

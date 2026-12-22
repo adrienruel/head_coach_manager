@@ -338,7 +338,7 @@ class SpecialTeams(unittest.TestCase):
 
     def test_games_in_2d_play_the_returns(self):
         res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3, engine="2d")
-        st = [e for e in res.events if e.type in ("kickoff", "punt") and e.result in ("return", "fair_catch") and e.trace]          # un punt qui tombe près de l'en-but reste tiré au sort (pas de trace)
+        st = [e for e in res.events if e.type in ("kickoff", "punt") and e.result in ("return", "fair_catch") and e.trace and not e.trace.get("scene")]     # un punt qui tombe près de l'en-but reste tiré au sort (scène d'affichage)
         self.assertTrue(st)
         self.assertTrue(all(e.trace and e.trace["teams"]["O"] == e.next_situation.offense for e in st if not e.touchdown))
         self.assertTrue(all(e.players.get("returner") for e in st))

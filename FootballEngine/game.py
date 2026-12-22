@@ -21,6 +21,7 @@ from FootballEngine import presnap2d as PRE
 from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
 from FootballEngine import rotation
+from FootballEngine import scenes2d as SCN
 from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
 from FootballEngine import situations as SIT
@@ -211,6 +212,17 @@ class Game:
     def _new_event(self, kind: str, seconds: int, **kw) -> PlayEvent:
         return PlayEvent(len(self.events) + 1, kind, self.situation(), seconds=seconds, **kw)
 
+    def _scene(self, ev, build, *args, teams=None):
+        """Trace d'affichage d'une action résolue sans espace (FootballEngine/scenes2d.py) : après coup, avec son propre hasard, donc sans effet sur le match."""
+        if self.engine != "2d" or not self.keep_traces:
+            return
+        ev.trace = build(*args)
+        if ev.trace is not None and teams:
+            ev.trace["teams"] = {"O": teams[0], "D": teams[1]}
+
+    def _scene_seed(self, ev):
+        return (self.home.name, self.away.name, ev.play_id, ev.situation.quarter, ev.situation.clock)
+
     # ------------------------------------------------------------------ temps
     def _clock_mode(self):
         return ai_mod.clock_mode(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)], self.teams[self.offense].hc.aggressiveness)
@@ -276,6 +288,8 @@ class Game:
         elif abs_td:
             ev.touchdown = True
             self._score_touchdown(ev, receiving)
+        if touchback:
+            self._scene(ev, SCN.kickoff_touchback, self.teams[receiving], self.teams[kicking], kicker, self._scene_seed(ev), teams=(receiving, kicking))
         self._emit(ev, ev.situation)
         self._st_snap((kicking, "KO"), (receiving, "KR"))
         self._after_return_td()
@@ -339,6 +353,7 @@ class Game:
         crowd = CROWD_PENALTY if not self.neutral and self.offense == self.away.name else -CROWD_PENALTY if not self.neutral else 0.0
         on_offense = rng.random() < R.clip(0.5 + crowd + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
         ev = self._new_event("penalty", 0)
+        yard = float(self.yard)
         if on_offense:
             yards = -rng.choice((5, 5, 5, 10, 10))
             ev.result, ev.yards = "offense_penalty", yards
@@ -353,6 +368,7 @@ class Game:
             if self.dist <= 0:
                 self.down, self.dist, ev.first_down = 1, min(10, 100 - self.yard), True
         ev.seconds = self._runoff("penalty", False)
+        self._scene(ev, SCN.penalty, self.teams[ev.situation.offense], self.teams[ev.situation.defense], yard, self.ball_y, on_offense, ev.yards, self._scene_seed(ev))
         self._tick(ev.seconds)
         return ev
 
@@ -812,6 +828,7 @@ class Game:
         ev.result, ev.yards = "offense_penalty", -5
         ev.flags = ["illegal_motion" if random.Random(f"{self._motion_key()}|kind").random() < 0.6 else "false_start"]
         ev.offense_call = {"motion": m.id}
+        self._scene(ev, SCN.penalty, off_t, self.teams[self.other(off_t.name)], float(self.yard), self.ball_y, True, -5, self._scene_seed(ev))
         self.yard = max(1, self.yard - 5)
         self.dist += 5
         ev.seconds = self._runoff("penalty", False)
@@ -1167,12 +1184,14 @@ class Game:
             ev = self._new_event("two_point", 0, result="good" if ok else "failed", points=2 if ok else 0)
             ev.situation.yard_line = 98
             self.score[team] += 2 if ok else 0
+            self._scene(ev, SCN.two_point, self.teams[team], self.teams[self.other(team)], ok, self._scene_seed(ev))
         elif not self.overtime:
             skill = kicker.mix(kick_accuracy=.7, kick_power=.3) if kicker else 75
             ok = self.rng.random() < R.clip(0.945 + 0.004 * (skill - 80), 0.8, 0.995)
             ev = self._new_event("extra_point", 0, result="good" if ok else "missed", points=1 if ok else 0)
             ev.situation.yard_line = 85
             self.score[team] += 1 if ok else 0
+            self._scene(ev, SCN.place_kick, self.teams[team], self.teams[self.other(team)], 85.0, GEO.MID, ok, False, self._scene_seed(ev))
         else:
             return
         self._emit(ev, ev.situation)
@@ -1194,6 +1213,7 @@ class Game:
         ok = not bad_snap and self.rng.random() < R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta)
         ev = self._new_event("field_goal", 5, result="good" if ok else "missed", yards=distance, points=3 if ok else 0)
         ev.players = {"kicker": self._who(kicker)}
+        self._scene(ev, SCN.place_kick, off_t, self.teams[self.other(off_t.name)], float(self.yard), self.ball_y, ok, bad_snap, self._scene_seed(ev))
         self._tick(5)
         self._bump(kicker, off_t.name, fga=1, fgm=int(ok))
         if ok:
@@ -1237,6 +1257,11 @@ class Game:
                 self._credit_return("punt", receiving, off_t.name, roll, abs_td)
         ev = self._new_event("punt", 10, result=result, yards=gross)
         ev.players = {"punter": self._who(punter)}
+        if bad_snap:
+            self._scene(ev, SCN.blocked_punt, off_t, self.teams[receiving], float(self.yard), self.ball_y, self._scene_seed(ev))
+        elif ret is None:
+            self._scene(ev, SCN.dead_punt, self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, "touchdown" if abs_td else result, net_spot, self._scene_seed(ev),
+                        teams=(receiving, off_t.name))
         self._tick(10)
         self._bump(punter, off_t.name, punts=1, punt_yds=gross)
         if result == "return":                               # le long snapper court dans la couverture : il plaque parfois
@@ -1319,6 +1344,7 @@ class Game:
     def _spike(self):
         seconds = int(self.rng.uniform(2, 4))
         ev = self._new_event("spike", seconds, result="spike", yards=0)
+        self._scene(ev, SCN.spike, self.teams[self.offense], self.teams[self.other(self.offense)], float(self.yard), self.ball_y)
         self._tick(seconds)
         self.down += 1
         return self._emit(ev, ev.situation)
@@ -1334,6 +1360,7 @@ class Game:
         if use_timeout:
             seconds = self.KNEEL_STOPPED
         ev = self._new_event("kneel", seconds, result="kneel", yards=-1)
+        self._scene(ev, SCN.kneel, self.teams[self.offense], self.teams[defense], float(self.yard), self.ball_y)
         self._tick(seconds)
         self.yard = max(1, self.yard - 1)
         self.dist += 1

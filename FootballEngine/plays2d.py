@@ -354,7 +354,7 @@ def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Bli
         info = PRE.apply(w, motion, dc_quality, motion_key)
         if info.get("applied"):
             frames = w.rec.presnap
-    return {"dt": DT, "scale": sc, "los": los, "ball_y": round(ball_y, 2),
+    return {"dt": DT if len(frames) == 1 else round(PRE.FRAME_EVERY * DT, 2), "scale": sc, "los": los, "ball_y": round(ball_y, 2),
             "players": [{"id": sl.player.id if sl.player is not None else None, "name": sl.player.name if sl.player is not None else "",
                          "team": t, "label": sl.label, "group": sl.group} for sl, t in slots],
             "frames": frames, "ball": [[int(round(los * sc)), int(round(ball_y * sc)), 0]] * len(frames), "marks": [], "motion": info, "shown": [p.id for p in shown]}

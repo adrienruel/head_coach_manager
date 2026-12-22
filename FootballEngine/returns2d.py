@@ -96,8 +96,9 @@ def _group(p) -> str:
 
 # ----------------------------------------------------------------------------- un retour
 def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx: float = 0.0,
-              record: bool = True, kicker=None) -> ReturnResult:
+              record: bool = True, kicker=None, shown=None) -> ReturnResult:
     """
+    shown : (fin, point) quand le résultat est déjà connu et qu'on ne fait que le montrer (FootballEngine/scenes2d.py).
     Choisit les 11 joueurs de chaque camp d'après le depth chart des équipes spéciales (FootballEngine/special_teams.py : KR / PR pour le retour,
     KO / PUNT pour la couverture) ; la connaissance de la phase donne ou retire des points d'attributs pendant tout le retour.
     """
@@ -115,7 +116,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
         if p is not None:
             p.play_adj = ST_.exec_points(ST_.st_mastery(p, phases[id(p)]))
     try:
-        return _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover)
+        return _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown)
     finally:
         for p in blockers + cover + [ret]:
             if p is not None:
@@ -123,7 +124,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
 
 
 def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx, record, kicker,
-               ret, blockers, cover) -> ReturnResult:
+               ret, blockers, cover, shown=None) -> ReturnResult:
     """
     kick_x : ligne de départ de la couverture (kickoff : x = 65, la ligne des 35 adverse ; punt : la ligne de mêlée), land_x / land_y :
     point de réception, hang : temps de vol du ballon. ctx > 0 favorise le retour (coordinateurs des équipes spéciales).
@@ -202,10 +203,14 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
         o.info["target"] = d
         if not punt and ST.DYNAMIC:
             o.info["lane_block"] = True
+    if not punt:
+        w.mark("kick", player=kicker.id if kicker is not None else None)
     w.frame()
     frozen = ST.DYNAMIC and not punt                               # kickoff dynamique : les deux équipes attendent la réception
     while w.t < t_land - 1e-9:
         w.t += DT
+        if punt and abs(w.t - t_kick) < DT / 2 + 1e-9:
+            w.mark("kick", player=kicker.id if kicker is not None else None)
         if frozen:
             for b_ in w.bodies:
                 if b_ is c:
@@ -256,6 +261,8 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
         P._new_blocks(w, None, "run", ctx)
         w.frame()
     w.flight = None
+    if shown is not None:
+        return _shown_end(w, c, res, land_x, land_y, *shown)
     # --- réception : arrêt de volée si un couvreur est déjà là (dégagement), sinon retour
     c.place(land_x, land_y)
     near = min((d.dist(c) for d in w.dfn if d.pair is None and d.state != "down"), default=99.0)
@@ -278,6 +285,57 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     res.out_of_bounds = how == "out_of_bounds"
     res.yards = int(round(min(100.0, c.x) - land_x))
     w.mark("tackle" if tackler is not None else how)
+    res.trace = w.rec.export()
+    return res
+
+
+def _shown_end(w, c, res, land_x: float, land_y: float, how: str, spot: float) -> ReturnResult:
+    """Fin d'un coup de pied dont le résultat est connu : ballon qui traverse l'en-but, genou, ballon mort, ou retour jusqu'à `spot`."""
+    if how in ("through", "touchback") and res.kind == "punt" or how == "through":      # le ballon roule au fond, personne ne le touche
+        w.rest = (land_x, land_y)
+        for i in range(14):
+            w.t += DT
+            w.rest = (w.rest[0] - (0.55 if res.kind == "punt" else 0.25) * (1 - i / 14), land_y)
+            for b in w.bodies:
+                b.hold(0.5)
+            w.frame()
+        w.mark("touchback")
+    elif how in ("touchback", "fair_catch"):
+        c.place(land_x, land_y)
+        w.holder = c
+        w.mark("fair_catch" if how == "fair_catch" else "catch", player=c.p.id if c.p is not None else None)
+        for i in range(10):
+            w.t += DT
+            for b in w.bodies:
+                b.hold(0.5)
+            if i == 2 and how == "touchback":
+                w.mark("kneel", player=c.p.id if c.p is not None else None)
+            w.frame()
+        if how == "touchback":
+            w.mark("touchback")
+    else:                                                              # retour raconté : le porteur va au point connu, la couverture converge
+        c.place(land_x, land_y)
+        w.holder, c.state = c, "carrier"
+        w.mark("catch", player=c.p.id if c.p is not None else None)
+        goal = 101.0 if how == "touchdown" else spot
+        for _ in range(150):
+            w.t += DT
+            left = goal - c.x
+            c.steer(goal, land_y + (6.0 if land_y < G.MID else -6.0), arrive=how != "touchdown" and left < 1.0)
+            for d in w.dfn:
+                d.steer(c.x + (1.0 if how != "touchdown" else -4.0), c.y + (d.y0 - G.MID) * (0.0 if left < 6.0 else 0.15), factor=1.0 if how != "touchdown" else 0.8, arrive=False)
+            for o in w.off[1:]:
+                o.steer(c.x + 4.0, c.y + (o.y0 - G.MID) * 0.3, factor=0.8)
+            w.frame()
+            near = min((d.dist(c) for d in w.dfn), default=0.0)
+            if how == "touchdown" and c.x >= 100.0 or how != "touchdown" and abs(left) < 0.6 and near < 1.6:
+                break
+        if how == "touchdown":
+            w.mark("touchdown")
+        else:
+            d = min(w.dfn, key=lambda d: d.dist(c), default=None)
+            res.tackler = d.p if d is not None else None
+            w.mark("tackle", player=res.tackler.id if res.tackler is not None else None)
     res.trace = w.rec.export()
     return res
 
