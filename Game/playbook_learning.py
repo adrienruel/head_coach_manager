@@ -253,6 +253,19 @@ def rookies_of(players):
     return set(mine["player_id"].astype(str))
 
 
+def seed_college_knowledge(book, rookies):
+    """Les rookies arrivent en connaissant les jeux de la philosophie de leur université (Game/college_playbook.py) : ils ne partent plus de 0."""
+    from Game import college_playbook
+    if not os.path.exists("Players/all_players_ratings.csv"):
+        return 0
+    ratings = pd.read_csv("Players/all_players_ratings.csv")
+    if "college" not in ratings.columns:
+        return 0
+    college_of = dict(zip(ratings["player_id"].astype(str), ratings["college"]))
+    coaching_of = dict(zip(*(pd.read_csv("Draft/colleges.csv")[["college", "coaching"]].T.values))) if os.path.exists("Draft/colleges.csv") else {}
+    return college_playbook.seed_rookies(book, [p for p in rookies if p in book.players.index], college_of, coaching_of)
+
+
 def rookie_minicamp(save, book, offense, defense):
     """
     Rookie minicamp (avant le training camp, une fois par saison) : les rookies travaillent la base offensive ou défensive de leur équipe ; le gain dépend
@@ -263,6 +276,7 @@ def rookie_minicamp(save, book, offense, defense):
         return 0
     base, base_def = load_base(), load_base_defense()
     rookies, count, mine = rookies_of(pd.concat([offense, defense], ignore_index=True)), 0, []
+    seed_college_knowledge(book, rookies)
     for df, side in ((offense, "off"), (defense, "def")):
         for team, g in df.groupby("team"):
             keys = (base.get(team) or ai_base_offense(team)) if side == "off" else (base_def.get(team) or ai_base_defense(team))
