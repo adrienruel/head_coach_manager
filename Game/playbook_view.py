@@ -489,7 +489,7 @@ def defense_view():
             "blitzes": {b: {"name": x.name, "extra_rushers": x.extra_rushers, "coverage_penalty": x.coverage_penalty, "pool": list(x.pool)} for b, x in BLITZES.items()}}
 
 
-DEF_VS_OFFENSE = {"4-3": ("21", "under_center"), "3-4": ("21", "under_center"), "nickel": ("11", "shotgun"), "dime": ("10", "shotgun")}      # offensive look each package is drawn against
+DEF_VS_OFFENSE = {"4-3": ("21", "under_center"), "3-4": ("21", "under_center"), "nickel": ("11", "shotgun"), "dime": ("10", "shotgun"), "3-3-5": ("11", "shotgun")}      # offensive look each package is drawn against
 
 
 def defense_diagram(front="base", coverage="cover_3", blitz="none", personnel=None):

@@ -154,6 +154,12 @@ class Learning(unittest.TestCase):
         PL._change_of_staff(self.book())
         pid = self.players_of("Patriots", "DC")[0]
         opid = self.players_of("Patriots", "OC")[0]
+        coaches, tc = pd.read_csv("Coaches/coaches.csv"), pd.read_csv("Coaches/team_coaches.csv")
+        new = tc[(tc["Team"] == "Chiefs") & (tc["Position"] == "DC")]["Coach"].iloc[0]
+        col = next(c for c in coaches.columns if c.lower() == "defensive_scheme" or c.lower() == "scheme")
+        name = next(c for c in coaches.columns if (coaches[c].astype(str) == str(new)).any())
+        coaches.loc[coaches[name].astype(str) == str(new), col] = "3-4 Base"           # the Multiple scheme plays everything: nothing would be unknown
+        coaches.to_csv("Coaches/coaches.csv", index=False)
         self.swap_coordinator("DC")
         playbook = PL.defense_playbook(roster.coach_table()["Patriots"]["DC"])
         familiar = sorted(playbook)[0]

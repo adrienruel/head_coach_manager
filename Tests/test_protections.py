@@ -142,7 +142,7 @@ class Custom(unittest.TestCase):
             cp = CP.from_dict({"play": "short", "personnel": "11", "snap": "shotgun", "side": "left", "concept": c, "changes": {},
                                "spots": [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation("shotgun", "11")]})
             self.assertEqual(CP.build(cp).errors, [])
-            return mean(LAB.sample(cp.play, ("cover_2", "none"), 150, custom=cp))
+            return mean(LAB.sample(cp.play, ("cover_2", "none"), 1500, custom=cp))         # 150 : le bruit (~0,7 yard) dépassait l'écart mesuré (0,6)
         both, back_only, none, auto = game("stay", "stay"), game("stay", "release"), game("release", "release"), game("auto", "auto")
         self.assertLess(both, none - 1.5)                  # deux receveurs de moins : moins de yards
         self.assertLess(both, back_only)                   # chaque joueur qui reste bloquer enlève un receveur
