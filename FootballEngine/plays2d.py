@@ -140,7 +140,7 @@ class T2:
     OPTION_SCALE = 3.0                       # le moteur 2D réagit moins aux points de contexte : la lecture de l'option pèse plus
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
-    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -28.6, "hitch": -7.6,
+    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -17.6, "mesh": -28.6, "hitch": -7.6,
                                      "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2,
                                      # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
                                      "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
@@ -152,15 +152,15 @@ class T2:
                                      "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
                                      "tunnel_screen": 0.0, "slip_screen": 0.3, "middle_screen": 0.0, "pa_shot": 1.3,
                                      # West Coast (décembre 2026) : recalés (4 itérations ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas)
-                                     "texas": -9.7, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": -32.0,
+                                     "texas": -11.0, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 18.5, "sail": 3.5, "bang8": 0.7, "pa_texas": -15.2,
                                      # Wide Zone (décembre 2026)
                                      "yankee": 14.2, "deep_cross": 11.2, "pa_wheel": 1.5, "all_curls": -17.0, "pa_drive": 2.0,
                                      # Power Run (décembre 2026)
-                                     "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7,
+                                     "pa_power_cross": 0.3, "pa_te_corner": 3.0, "pa_sprint": 2.7,
                                      # Erhardt-Perkins (décembre 2026)
                                      "rub_pick": -7.5, "rb_delay": -9.1, "te_whip": -8.7,
                                      # Option / RPO, Air Coryell (décembre 2026)
-                                     "glance": -8.6, "pop_pass": -23.5, "dino": 3.9, "twin_post": -6.0, "sluggo": -6.8}
+                                     "glance": -8.6, "pop_pass": -23.5, "dino": -3.5, "twin_post": -6.0, "sluggo": -6.8}
     RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
                                  "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": -2.0, "read_option_right": -0.4,

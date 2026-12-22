@@ -591,7 +591,7 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "pa_dig": {"X": "dig", "Z": "go", "SL": "dig", "SR": "post", "SL2": "dig", "Y": "drag", "Y2": "flat", "H": "flat",
                "RB": "flat", "FB": "block"},
     # West Coast
-    "texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
+    "texas": {"X": "curl", "Z": "hitch", "SL": "hitch", "SR": "hitch", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
               "RB": "angle", "FB": "angle"},
     "y_option": {"X": "dig", "Z": "curl", "SL": "out", "SR": "curl", "SL2": "dig", "Y": "y_opt", "Y2": "flat", "H": "flat",
                  "RB": "checkdown", "FB": "flat"},
@@ -633,7 +633,7 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "dino": {"X": "post", "Z": "curl", "SL": "dig", "SR": "out", "SL2": "flat", "Y": "post", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
     "twin_post": {"X": "post", "Z": "post", "SL": "post", "SR": "dig", "SL2": "flat", "Y": "drag", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
     "sluggo": {"X": "stick_go", "Z": "stick_go", "SL": "slant", "SR": "go", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
-    "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "seam", "Y2": "flat", "H": "flat",
+    "pa_texas": {"X": "curl", "Z": "hitch", "SL": "seam", "SR": "seam", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                  "RB": "angle", "FB": "angle"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
