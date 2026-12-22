@@ -7,7 +7,7 @@ et la tâche de chaque joueur placé. Pas d'option ni de RPO.
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, plays2d
+from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, plays2d, run_blocks as BLK
 from FootballEngine.playbook import RUN_PLAYS, RunPlay
 
 HOLES = {"a": ("A gap (next to the center)", "inside", 1.3, 1.2), "b": ("B gap (guard / tackle)", "inside", 3.2, 1.6),
@@ -20,7 +20,7 @@ PULLERS = {"none": "Nobody", "backside_guard": "Backside guard", "playside_guard
            "guard_tackle": "Backside guard and tackle"}
 ACTIONS = {"straight": "Straight", "counter": "Counter step", "draw": "Draw (late handoff)"}
 CARRIERS = {"back": "Running back", "qb": "Quarterback"}
-JOBS = {"block": "Block the box", "lead": "Lead through the hole", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+JOBS = {k: v[0] for k, v in BLK.TASKS.items()}
 MAX_ROLES = 5
 
 
@@ -42,6 +42,12 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
     if out["action"] == "draw" and out["carrier"] == "qb":
         raise ValueError("A draw is handed to a running back.")
     out["roles"] = roles
+    line = {str(k): str(v) for k, v in (d.get("line") or {}).items() if v and v != "block"}
+    for spot, job in line.items():
+        if spot not in BLK.LINE_SPOTS or not BLK.can(job, "OL"):
+            raise ValueError(f"Invalid line assignment: {spot} {job}")
+    if line:
+        out["line"] = line
     return out
 
 
@@ -54,7 +60,8 @@ def base_play(d: dict) -> str:
 
 def register(key: str, d: dict):
     AS.register_concept(key, ["go"] if any(r["job"] == "runoff" for r in d["roles"]) else [], False,
-                        run=d["scheme"], qb="keep" if d["carrier"] == "qb" else "handoff")
+                        run=d["scheme"], qb="keep" if d["carrier"] == "qb" else "handoff",
+                        line=sorted(set(d.get("line", {}).values())), jobs=sorted({r["job"] for r in d["roles"]}))
 
 
 def context_points(d: dict) -> float:
@@ -90,5 +97,11 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
     style = "sneak" if d["carrier"] == "qb" else {"straight": "base", "counter": "counter", "draw": "draw"}[d["action"]]
     draw = RUN_PLAYS["draw"]                 # la surprise d'un draw dépend du personnel adverse : mêmes points que celui du livre
     fit, adj = (dict(draw.fit), plays2d.T2.RUN_ADJ.get("draw", 0.0)) if d["scheme"] == "draw" else ({}, context_points(d))
+    jobs = dict(jobs)
+    for spot, job in d.get("line", {}).items():
+        label = BLK.label_of(spot, side)
+        jobs[label] = job
+        pullers = tuple(x for x in pullers if x != label) + ((label,) if job in BLK.PULLS else ())
+    pullers = tuple(x for x in pullers if jobs.get(x, "pull").startswith("pull"))      # assigné à autre chose qu un pull : il reste en ligne
     return RunPlay(key, d["name"], gap, side, fit, carrier="QB" if d["carrier"] == "qb" else "RB", style=style,
-                   aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj)
+                   aim=sign * offset, width=width, pullers=pullers, jobs=jobs, ctx_adj=adj)

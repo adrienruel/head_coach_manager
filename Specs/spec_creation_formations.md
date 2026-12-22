@@ -105,3 +105,9 @@ Face à ces fronts, la protection coulisse (chaque OL prend son rusher dans l'or
 - 59 tracés classés par famille (arbre 0-9, jeu rapide, intermédiaire, traversants, profonds, doubles mouvements, backs/TE). Chaque tracé a sa note de technique.
 - Options ajoutées à un tracé (`out+speed`) : break (speed : garde la vitesse ; hard : plant, payant pour un bon receveur), fin (sit / run), release (inside / outside / stutter).
 - TE et backs : chip (frappe le rusher puis part), delay (protège puis sort), check (reste si un rusher est pour lui). Interdit aux WR. Le QB ne regarde un bloqueur sorti qu'après 0,5 s.
+
+## Assignations de bloc des courses (FootballEngine/run_blocks.py)
+
+- Concept de course : une assignation par lineman, nommée par rapport au côté du jeu (auto par défaut), et pour TE, backs et WR.
+- Drive, down, reach, scoop, combo (double puis montée au linebacker), double, climb, hinge, cut, pulls (kick out, lead, trap) ; TE/backs : kick out, wham, slice, arc, insert, lead ; WR/TE : crack, stalk, run off.
+- Chacune change la cible, le trajet ou l'angle du bloc, et a sa propre note de technique. Un kick out, trap ou wham laisse sa cible monter libre un instant.

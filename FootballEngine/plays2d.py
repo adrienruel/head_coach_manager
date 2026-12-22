@@ -22,7 +22,7 @@ import itertools
 import math
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import route_tree as RT
+from FootballEngine import route_tree as RT, run_blocks as BLK
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
@@ -82,6 +82,9 @@ class T2:
     RUN_CTX_W = 1.0                          # poids des points de contexte (coachs, tags, plans) dans chaque duel
     LB_FILL = 3.5                            # profondeur (yards au-delà de la ligne) où le linebacker attend le porteur
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
+    # assignations de bloc des courses du joueur (FootballEngine/run_blocks.py) : points d'angle
+    ANGLE_DOWN, ANGLE_REACH, REACH_FAR, ANGLE_KICK, ANGLE_TRAP, ANGLE_HINGE = 4.0, 2.0, 2.5, 3.0, 4.0, 2.0
+    COMBO_TIME, CUT_BASE, CUT_STUN, INVITE = 0.7, 0.45, 0.9, 1.1
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
     TACKLE_BIAS, TACKLE_SCALE = 1.5, 16.0
@@ -647,14 +650,95 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
                 continue
             if beaten is not None and beaten[0] is d and w.t < beaten[1]:
                 continue
+            if o.info.get("path") and d is not tgt:             # il n'est pas arrivé : il ne s'arrête pas sur le premier venu
+                continue
+            if kind == "run" and o.info.get("cut") and d is tgt:
+                _cut(w, o, d)
+                break
             if kind == "run" and w.st:                          # équipes spéciales : n'importe quel poste bloque et se dégage
                 edge = st_block_value(o) - st_shed_value(d) + T2.RUN_CTX_W * ctx
             elif kind == "run":
-                edge = _block_value_run(o, inside) - _shed_value(d, inside) + T2.RUN_CTX_W * ctx
+                edge = _block_value_run(o, o.info.get("inside", inside)) - _shed_value(d, inside) + T2.RUN_CTX_W * ctx
+                if d is tgt:
+                    edge += o.info.get("angle", 0.0)
             else:
                 edge = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) - d.p.mix(pass_rush_technique=.55, pass_rush_strength=.45) - ctx
             w.engage(o, d, edge, kind)
             break
+
+
+def _assign_tasks(w: World, tasked, jobs_of: dict, box, line, taken: set, ps: int, aim_y: float, los: float):
+    """Les assignations choisies passent avant l'automatique : chacune vise son défenseur, avec son angle et son trajet."""
+    order = {j: i for i, j in enumerate(("pull_kick", "kickout", "pull_trap", "wham", "combo", "double", "drive", "cut", "down", "reach", "scoop",
+                                          "hinge", "slice", "climb", "insert", "arc", "pull_lead"))}
+    for o in sorted(tasked, key=lambda o: order.get(jobs_of[o.label], 99)):
+        job = jobs_of[o.label]
+        o.info["lead"] = job == "pull_lead"
+        if job == "pull_lead":
+            o.info["climb"] = False
+            continue
+        if job in ("combo", "double") and o.info.get("combo"):          # déjà pris comme partenaire
+            continue
+        d = BLK.target(job, o, box, taken, ps, aim_y, w.ball_y, los)
+        if d is None:
+            continue
+        o.info["target"], o.info["climb"] = d, False
+        taken.add(id(d))
+        out = (d.y - o.y) * ps
+        if job in ("pull_kick", "kickout", "pull_trap", "wham"):
+            d.info["invite"] = T2.INVITE
+        if job == "down":
+            o.info["angle"] = T2.ANGLE_DOWN
+        elif job == "reach":
+            o.info["angle"], o.info["inside"] = T2.ANGLE_REACH - T2.REACH_FAR * max(0.0, out - 1.0), False
+        elif job == "scoop":
+            o.info["inside"] = False
+        elif job in ("pull_kick", "kickout"):
+            o.info["angle"], o.info["path"] = T2.ANGLE_KICK, [(los - 1.6, d.y - ps * 1.2)]
+        elif job in ("pull_trap", "wham"):
+            o.info["angle"], o.info["path"] = T2.ANGLE_TRAP, [(los - 1.3, d.y - ps * 1.2 * (1 if (d.y - o.y) * ps > 0 else -1))]
+        elif job == "hinge":
+            o.info["angle"] = T2.ANGLE_HINGE
+        elif job == "slice":
+            o.info["angle"], o.info["path"] = T2.ANGLE_TRAP, [(los - 1.8, d.y + ps * 1.5)]
+        elif job == "arc":
+            o.info["path"] = [(los - 0.5, o.y + ps * 3.0), (los + 2.0, o.y + ps * 4.0)]
+        elif job == "cut":
+            o.info["cut"] = True
+        if job in ("combo", "double"):
+            mates = [m for m in w.off if m is not o and m.group in ("OL", "TE") and abs(m.y - o.y) <= 3.2
+                     and (jobs_of.get(m.label) == job or (m in line and m.info.get("target") is None))]
+            if mates:
+                m = min(mates, key=lambda m: (jobs_of.get(m.label) != job, abs(m.y - d.y)))
+                for x in (o, m):
+                    x.info["combo"], x.info["target"], x.info["climb"] = job, d, False
+
+
+def _cut(w: World, o: Body, d: Body):
+    """Bloc aux genoux : le défenseur trébuche, ou le bloqueur le rate complètement. Dans les deux cas le bloqueur est au sol."""
+    chance = R.clip(T2.CUT_BASE + 0.012 * (_block_value_run(o, False) - _shed_value(d, False)), 0.15, 0.8)
+    if w.rng.random() < chance:
+        d.stun = max(d.stun, T2.CUT_STUN)
+    o.stun, o.info["target"], o.info["cut"] = 2.0, None, False
+
+
+def _combo_climb(w: World, box, aim_y: float):
+    """Combo : après le double-team, celui qui aide monte sur le linebacker le plus proche du point d'attaque."""
+    for o in w.off:
+        if o.state != "help" or o.info.get("combo") != "combo" or o.pair is None:
+            continue
+        o.info.setdefault("joined", w.t)
+        if w.t - o.info["joined"] < T2.COMBO_TIME:
+            continue
+        aimed = {id(x.info.get("target")) for x in w.off if x.info.get("target") is not None}
+        lbs = [d for d in box if d.pair is None and id(d) not in aimed and (d.group == "LB" or d.x > w.los + 2.5) and d.dist(o) < 9.0]
+        if not lbs:
+            continue
+        pair = o.pair
+        pair.edge -= T2.DOUBLE_TEAM / pair.help
+        pair.help -= 1
+        o.pair, o.state, o.info["combo"] = None, "block", None
+        o.info["target"] = min(lbs, key=lambda d: abs(d.y - aim_y) + 0.5 * d.dist(o))
 
 
 # ----------------------------------------------------------------------------- COURSE
@@ -704,13 +788,16 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     # --- assignations de blocage : les défenseurs les plus proches du point d'attaque d'abord, chacun pris par le bloqueur libre le
     # plus proche en largeur (ligne, TE) ; les linebackers sont pris par un bloqueur qui monte au second rideau
     jobs_of = play.jobs
-    line = [b for b in w.off if (b.group == "OL" and b.label not in play.pullers) or (b.group == "TE" and b.label not in jobs_of)
-            or (b is not c and jobs_of.get(b.label) == "block")]
+    line = [b for b in w.off if b is not c and b.label not in play.pullers
+            and (jobs_of.get(b.label) == "block" or (b.group in ("OL", "TE") and b.label not in jobs_of))]
     box = [d for d in w.dfn if (d.job and d.job.kind == "rush") or d.group in ("DL", "LB") or (d.group == "S" and d.x < los + 8.5)]
     taken = set()
-    for d in sorted(box, key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
+    ps = 1 if aim_y >= ball_y else -1
+    tasked = [b for b in w.off if b is not c and b.label in jobs_of and jobs_of[b.label] not in ("block", "lead", "crack", "stalk", "runoff")]
+    _assign_tasks(w, tasked, jobs_of, box, line, taken, ps, aim_y, los)
+    for d in sorted((d for d in box if id(d) not in taken), key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
         reach = 3.4 if d.x < los + 2.5 else 5.0
-        free = [o for o in line if o.info.get("target") is None and abs(o.y - d.y) <= reach]
+        free = [o for o in line if o.info.get("target") is None and not o.info.get("combo") and abs(o.y - d.y) <= reach]
         if not free:
             continue
         o = min(free, key=lambda o: abs(o.y - d.y) + (0.5 if (o.y - d.y) * (aim_y - d.y) < 0 else 0.0))
@@ -720,7 +807,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     fb = w.body(off.rbs[1]) if len(off.rbs) > 1 else None
     if fb is not None and fb.label in jobs_of:
         fb = None
-    if fb is not None and style != "sneak":
+    if fb is not None and style != "sneak" and fb.label not in jobs_of:
         fb.info["lead"] = True
     for pull in (b for b in w.off if b.label in play.pullers):
         pull.info["lead"], pull.info["climb"] = True, False
@@ -805,6 +892,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 continue
             _run_defender(w, d, c, t, los, aim_y, has_ball)
         _update_pairs(w, (los - 2.0, aim_y), c if has_ball else None, aim_y)
+        _combo_climb(w, box, aim_y)
         _new_blocks(w, c, "run", ctx, inside)
         w.frame()
         if c.y <= 0.0 or c.y >= G.FIELD_W:
@@ -892,11 +980,19 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         else:
             o.steer(los + 1.0, aim_y, arrive=False)
             return
+    path = o.info.get("path")
+    if path:                                                      # trajet imposé (pull, slice, arc) avant d'aller sur sa cible
+        px, py = path[0]
+        if math.hypot(o.x - px, o.y - py) < 0.9 or t > 1.6:
+            path.pop(0)
+        else:
+            o.steer(px, py, arrive=False)
+            return
     tgt = o.info.get("target")
     if tgt is None or tgt.state == "down":
         _escort(w, o, c)
         return
-    if tgt.pair is not None and tgt.pair.b is not o:
+    if tgt.pair is not None and tgt.pair.b is not o and not o.info.get("combo"):
         o.info["target"] = None
         _escort(w, o, c)
         return
@@ -915,6 +1011,9 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
         d.hold(0.3)
         return
     job = d.job
+    if t < d.info.get("invite", 0.0):                        # laissé libre pour un kick out / trap : il monte sans voir venir le bloc
+        d.steer(los - 1.2, d.y0, factor=0.7)
+        return
     if job is not None and job.kind == "rush":
         if not has_ball and _rush_path(w, d, t, los):
             return

@@ -551,18 +551,23 @@ class Game:
 
     def _jobs(self, off, call, formation, own_concept):
         """Technique exacte de chaque receveur sur ce snap (son tracé) : {player_id: clé}, posée aussi sur le joueur jusqu'à la fin de l'action."""
-        from FootballEngine import assignments as AS, geometry as G
+        from FootballEngine import assignments as AS, geometry as G, run_blocks as BLK
         if call.kind == "pass":
             routes = self._layout.get("routes") or G.CONCEPT_ROUTES.get(call.play, G.CONCEPT_ROUTES["short"])
             default = "hitch"                                    # comme plays2d pour un receveur sans tracé écrit
         else:
             default = ""
             routes = {lab: "go" for lab, job in (own_concept.jobs.items() if own_concept else ()) if job == "runoff"}
-        if not routes:
+        tasks = {lab: job for lab, job in (own_concept.jobs.items() if call.kind != "pass" and own_concept else ()) if job in BLK.TECHNIQUES}
+        if not routes and not tasks:
             return {}
         out = {}
         for slot in G.offense_alignment(off, formation, 30.0, G.MID, self._layout.get("spots")):
             route = routes.get(slot.label, default)
+            if slot.label in tasks:                                     # bloc assigné : c'est sa technique qui sert
+                slot.player.job = f"{AS.PREFIX}block:{tasks[slot.label]}"
+                out[str(slot.player.id)] = slot.player.job
+                continue
             if slot.group in ("WR", "TE", "RB") and route:
                 slot.player.job = f"{AS.PREFIX}block:pass" if route == "block" else f"{AS.PREFIX}route:{AS.nearest_route(route)}"
                 out[str(slot.player.id)] = slot.player.job

@@ -10,6 +10,7 @@ from FootballEngine import route_tree as RT
 from FootballEngine.motions import MOTIONS
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB
 from FootballEngine import custom_run as RUN
+from FootballEngine import run_blocks as BLK
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
 
@@ -40,7 +41,9 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "routes": CC.routes(),
             "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS},
+                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "line": BLK.LINE_SPOTS,
+                            "can": {g: [j for j in BLK.TASKS if BLK.can(j, g)] for g in ("OL", "TE", "RB", "WR")},
+                            "help": {j: v[2] for j, v in BLK.TASKS.items()}},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -124,15 +127,33 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
         start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.spots[carrier])
         path = [[start[0] - 0.5, -2.0 * (1 if play.aim >= 0 else -1)]] if play.style == "counter" else []
         out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, play.aim], [5.0, play.aim]]})
-    for lab in play.pullers:
+    ps = 1 if play.aim >= 0 else -1
+    for lab in (x for x in play.pullers if x not in play.jobs):
         out.append({"label": lab, "kind": "pull", "pts": [[-2.0, line[lab][1]], [-1.8, play.aim * 0.7], [1.0, play.aim]]})
     for lab, job in play.jobs.items():
+        if lab in line:
+            out.append({"label": lab, "kind": "pull" if job in BLK.PULLS else "block", "pts": _task_pts(job, line[lab][0], line[lab][1], ps, play.aim)})
+            continue
         dx, dy = built.spots[lab]
         inward = -1.0 if dy > 0 else 1.0
         pts = {"lead": [[-1.0, play.aim], [3.0, play.aim]], "crack": [[dx + 2.0, dy + 3.0 * inward]], "stalk": [[dx + 5.0, dy]],
-               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]]}[job]
+               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]]}.get(job) or _task_pts(job, dx, dy, ps, play.aim)
         out.append({"label": lab, "kind": "route" if job in ("lead", "runoff") else "block", "pts": pts})
     return out
+
+
+def _task_pts(job: str, x: float, y: float, ps: int, aim: float):
+    """Schéma d'une assignation de bloc (positions relatives : profondeur, latéral ; `ps` vers le côté du jeu)."""
+    paths = {
+        "drive": [[x + 2.4, y]], "double": [[x + 2.0, y + 0.9 * ps]], "combo": [[x + 1.4, y + 0.9 * ps], [x + 4.0, y + 1.4 * ps]],
+        "down": [[x + 1.6, y - 1.8 * ps]], "reach": [[x + 0.6, y + 1.8 * ps], [x + 1.8, y + 2.0 * ps]], "scoop": [[x + 1.2, y + 1.4 * ps], [x + 3.2, y + 2.0 * ps]],
+        "climb": [[x + 1.5, y], [x + 5.0, y + 1.0 * ps]], "hinge": [[x - 1.0, y], [x - 0.4, y - 1.4 * ps]], "cut": [[x + 1.2, y]],
+        "pull_kick": [[x - 1.3, y], [-1.6, y + 4.0 * ps], [0.8, y + 6.0 * ps]], "pull_lead": [[x - 1.3, y], [-1.6, aim * 0.8], [3.0, aim]],
+        "pull_trap": [[x - 1.3, y], [-1.4, y + 2.6 * ps], [0.6, y + 3.6 * ps]], "kickout": [[-1.5, aim + 2.0 * ps], [0.6, aim + 3.5 * ps]],
+        "wham": [[-0.8, y * 0.4], [0.8, 0.0]], "slice": [[-1.8, 0.0], [0.4, -7.0 * ps]], "arc": [[x + 0.5, y + 2.5 * ps], [x + 6.0, y + 3.5 * ps]],
+        "insert": [[-1.0, aim], [4.0, aim]],
+    }
+    return paths.get(job, [[x + 1.5, y]])
 
 
 def preview(save, body: dict):

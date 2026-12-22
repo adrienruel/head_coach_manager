@@ -12,6 +12,7 @@ joueur de son expérience (knowledge.technique_default). Étendre à d'autres po
 """
 from typing import Dict, List
 
+from FootballEngine import run_blocks as BLK
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 
 PREFIX = "skill:"
@@ -36,6 +37,8 @@ SKILL_LABELS: Dict[str, str] = {
     "qb:screen": "Screen timing", "qb:handoff": "Handoff", "qb:option": "Option reads", "qb:keep": "Quarterback runs",
     "motion:timing": "Pre-snap motion timing", "dl:one_gap": "One-gap penetration", "dl:two_gap": "Two-gap (hold the point)", "dl:edge": "Edge rush / contain", "dl:stunt": "Stunts and twists",
 }
+
+SKILL_LABELS.update({f"block:{j}": BLK.TASKS[j][0] for j in BLK.TECHNIQUES})
 
 _MOVING_POCKET = frozenset({"waggle", "pa_boot", "sprint_out", "pa_sprint", "pa_wheel", "pa_drive", "pa_leak"})
 _SCREENS = frozenset({"screen", "bubble_screen", "swing", "tunnel_screen", "slip_screen", "middle_screen", "rb_delay"})
@@ -88,12 +91,20 @@ def pass_protection(concept_id: str) -> str:
 
 # concepts créés par le joueur : clé de maîtrise -> (tracés, play action). Rempli par custom_concept.concept_id.
 _CONCEPTS: Dict[str, tuple] = {}
+_TASKS: Dict[str, tuple] = {}
 _POSITION_LABELS = {"WR": ("X", "Z", "SL", "SR", "SL2"), "TE": ("Y", "Y2", "H"), "RB": ("RB", "FB")}
 
 
-def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str = ""):
-    """`run` : schéma de bloc d'un concept de course ; `qb` : technique du QB sur ce concept."""
+def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str = "", line=(), jobs=()):
+    """`run` : schéma de bloc d'un concept de course ; `qb` : technique du QB ; `line` / `jobs` : assignations de la ligne et des autres."""
     _CONCEPTS[key] = (tuple(routes), bool(play_action), run, qb)
+    _TASKS[key] = (tuple(line), tuple(jobs))
+
+
+def block_skills(position: str, key: str) -> List[str]:
+    """Techniques des assignations de bloc de ce poste sur un concept de course."""
+    line, jobs = _TASKS.get(key, ((), ()))
+    return [f"{PREFIX}block:{j}" for j in (line if position == "OL" else jobs) if j in BLK.TECHNIQUES and BLK.can(j, position)]
 
 
 def is_play(key: str) -> bool:
@@ -170,13 +181,13 @@ def skills_for(position: str, key: str) -> List[str]:
         return [_qb_skill(key)]
     if position == "OL":
         if run:
-            return [f"{PREFIX}block:{run}"]
+            return [f"{PREFIX}block:{run}"] + block_skills(position, key)
         kind = pass_protection(key) if key in PASS_CONCEPTS else "play_action" if key in _CONCEPTS and _CONCEPTS[key][1] else "dropback"
         return [f"{PREFIX}pro:{kind}"]
     if run:
         if position == "RB":
-            return [f"{PREFIX}run:{run}"]
-        return [f"{PREFIX}block:{run}" if position == "TE" else f"{PREFIX}block:stalk"]
+            return [f"{PREFIX}run:{run}"] + block_skills(position, key)
+        return [f"{PREFIX}block:{run}" if position == "TE" else f"{PREFIX}block:stalk"] + block_skills(position, key)
     return _play_routes(position, key)
 
 
@@ -188,10 +199,14 @@ def skills_of_keys(position: str, keys) -> set:
     return out
 
 
+def _task_skills(position: str) -> List[str]:
+    return [f"{PREFIX}block:{j}" for j in BLK.TECHNIQUES if BLK.can(j, position)]
+
+
 def all_skills(position: str) -> List[str]:
     """Toutes les techniques qu'un poste peut apprendre."""
     if position == "OL":
-        return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS]
+        return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + _task_skills("OL") + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS]
     if position == "DL":
         return [f"{PREFIX}dl:{t}" for t in DL_TASKS]
     if position == "QB":
@@ -200,9 +215,9 @@ def all_skills(position: str) -> List[str]:
         return []
     routes = sorted({s for k in PASS_CONCEPTS for s in _play_routes(position, k) if ":route:" in s})
     if position == "WR":
-        return routes + [f"{PREFIX}block:stalk", f"{PREFIX}block:pass", MOTION_SKILL]
+        return routes + [f"{PREFIX}block:stalk"] + _task_skills("WR") + [f"{PREFIX}block:pass", MOTION_SKILL]
     kind = "run" if position == "RB" else "block"
-    return routes + [f"{PREFIX}{kind}:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}block:pass", MOTION_SKILL]
+    return routes + [f"{PREFIX}{kind}:{b}" for b in RUN_BLOCKS] + _task_skills(position) + [f"{PREFIX}block:pass", MOTION_SKILL]
 
 
 def label(key: str) -> str:

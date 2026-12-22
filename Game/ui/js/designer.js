@@ -33,6 +33,7 @@ function dsgNewRunConcept(){
   DSG.design.concept={kind:"run",name:n>1?"New run "+n:"New run",hole:"b",scheme:"inside_zone",pullers:"none",action:"straight",carrier:"back",roles:[]};
   DSG.design.changes={};DSG.drawing=null;dsgPreview();
 }
+function dsgLine(spot,v){const c=DSG.design.concept;c.line={...(c.line||{})};if(v==="block")delete c.line[spot];else c.line[spot]=v;DSG.drawing=null;dsgPreview()}
 function dsgConcept(k,v){DSG.design.concept[k]=v;DSG.drawing=null;dsgPreview()}
 function dsgRole(i,k,v){
   if(k==="route"&&v==="draw"){DSG.drawing={role:i,pts:[],settle:false};dsgDraw();return}
@@ -99,22 +100,22 @@ async function dsgOpenFormation(i){
 function dsgLoad(i){DSG.drawing=null;const {name,...d}=DSG.meta.saved[i];DSG.design=JSON.parse(JSON.stringify(d));DSG.name=name;dsgPreview()}
 
 /* terrain : la gauche de l'attaque (dy > 0) est à gauche de l'écran, l'en-but adverse en haut */
-function dsgSvg(){
+function dsgSvg(close){                              // close : gros plan sur la ligne (concepts de course)
   const f=DSG.meta.field,d=DSG.design,p=DSG.prev,W=f.width,bot=14;
   const top=Math.max(14,...p.routes.flatMap(r=>r.pts.map(q=>q[0])))+3;
-  DSG.view={top,W,mid:f.mid};
+  if(!close)DSG.view={top,W,mid:f.mid};
   const X=dy=>W-(f.mid+dy), Y=dx=>top-dx;
-  let o=`<svg id="dsgfield" viewBox="0 0 ${W} ${top+bot}" style="width:100%;max-width:640px;touch-action:none;user-select:none;border-radius:8px"><rect width="${W}" height="${top+bot}" fill="#0f2a1c"/>`;
+  let o=`<svg ${close?"":'id="dsgfield"'} viewBox="${close?`${W-f.mid-13} ${top-8} 26 16`:`0 0 ${W} ${top+bot}`}" style="width:100%;max-width:640px;touch-action:none;user-select:none;border-radius:8px"><rect width="${W}" height="${top+bot}" fill="#0f2a1c"/>`;
   for(let k=-10;k<=top;k+=5)o+=`<line x1="0" x2="${W}" y1="${Y(k)}" y2="${Y(k)}" stroke="${k?"#fff":"#2f81ff"}" stroke-opacity="${k?.08:.8}" stroke-width="${k?.2:.35}"/>`;
   const spot=Object.fromEntries([...d.spots,...f.ol.map(([lab,dx,dy])=>[lab,"OL",dx,dy]),["QB","QB",f.qb[d.snap],0]].map(s=>[s[0],s]));
   for(const r of p.routes){
     const s=spot[r.label], pts=[[s[2],s[3]],...r.pts], core=r.label in p.core;
     const col=r.kind==="run"?"#3ddc97":r.kind==="pull"?"#c58bff":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
-    o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"?'stroke-dasharray="1.4 .8"':""}/>`;
+    o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width="${close?.18:.4}" ${r.kind==="run"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
-    o+=r.kind==="block"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
+    o+=r.kind==="block"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width="${close?.25:.6}"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
-  for(const [lab,dx,dy] of f.ol)o+=`<circle cx="${X(dy)}" cy="${Y(dx)}" r="1.05" fill="${GRP_COLOR.OL}"/>`;
+  for(const [lab,dx,dy] of f.ol)o+=`<circle cx="${X(dy)}" cy="${Y(dx)}" r="1.05" fill="${GRP_COLOR.OL}"/>`+(close?`<text x="${X(dy)}" y="${Y(dx)+.35}" font-size=".9" font-weight="700" text-anchor="middle" fill="#0a0e14">${lab}</text>`:"");
   o+=`<circle cx="${X(0)}" cy="${Y(f.qb[d.snap])}" r="1.05" fill="${GRP_COLOR.QB}"/>`;
   for(const [lab,g,dx,dy] of d.spots){
     const covered=p.covered.includes(lab);
@@ -180,14 +181,19 @@ function dsgRunEditor(c){
   const m=DSG.meta,o=m.concept_options,r=m.run_options,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const pick=(k,title)=>`<label class="muted">${title} <select onchange="dsgConcept('${k}',this.value)">${Object.entries(r[k]).map(([v,l])=>opt(v,l,c[k])).join("")}</select></label>`;
+  const jobs=(group,cur)=>Object.entries(r.jobs).filter(([k])=>k===cur||!group||r.can[group].includes(k)).map(([k,v])=>`<option value="${k}" title="${esc(r.help[k])}" ${k===cur?"selected":""}>${esc(v)}</option>`).join("");
+  const group=x=>{const s=DSG.design.spots.find(y=>y[0]===(p.who||{})[x.who]);return s?s[1]:""};
+  const hint=j=>`<div class="muted fs12">${esc(r.help[j])}</div>`;
+  const line=Object.entries(r.line).map(([k,v])=>{const j=(c.line||{})[k]||"block";return `<tr><td>${esc(v)}</td><td><select onchange="dsgLine('${k}',this.value)">${jobs("OL",j)}</select>${hint(j)}</td></tr>`}).join("");
   const rows=c.roles.map((x,i)=>`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
-    <td><select onchange="dsgRole(${i},'job',this.value)">${Object.entries(r.jobs).map(([k,v])=>opt(k,v,x.job)).join("")}</select></td>
+    <td><select onchange="dsgRole(${i},'job',this.value)">${jobs(group(x),x.job)}</select>${hint(x.job)}</td>
     <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).map(([k,v])=>opt(k,v,x.need)).join("")}</select></td>
     <td><button class="btn" onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
   return `<div class="card"><h2>Run concept editor</h2>
     <p class="muted fs12">A new or redesigned concept starts unlearned: it gets practised with your offense every week. Players without a task block as usual.</p>
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
       ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}${pick("carrier","Ball carrier")}</div>
+    <table class="mb8"><thead><tr><th>Lineman</th><th>Assignment</th></tr></thead><tbody>${line}</tbody></table>
     ${rows?`<table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a task</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
@@ -261,7 +267,7 @@ function dsgDraw(){
       <label class="muted">Personnel <select onchange="dsgPreset(this.value,DSG.meta.formation)">${m.personnel.map(x=>opt(x.id,x.label,d.personnel)).join("")}</select></label>
       <label class="muted">Start from <select onchange="dsgPreset(DSG.design.personnel,this.value)"><option value="">custom</option>${m.formations.map(x=>opt(x.id,x.label+" · "+x.snap.replace("_"," "),"")).join("")}</select></label>
       <label class="muted">Snap <select onchange="dsgSet('snap',this.value)">${m.snaps.map(x=>opt(x.id,x.label,d.snap)).join("")}</select></label></div>
-    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Grey: blocks.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
+    <div class="grid2"><div>${dsgSvg()}${d.concept&&d.concept.kind==="run"?`<p class="muted fs12" style="margin-top:8px">Blocking close-up</p>${dsgSvg(true)}`:""}<p class="muted fs12">${d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Grey: blocks.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
       <div>${adjust}${conceptHint}${playBlock}
         ${conceptBlock}
         ${formationBlock}

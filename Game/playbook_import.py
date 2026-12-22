@@ -8,7 +8,7 @@ import json
 import re
 from typing import Dict, List, Optional
 
-from FootballEngine import route_tree as RT
+from FootballEngine import route_tree as RT, run_blocks as BLK
 from FootballEngine.motions import MOTIONS
 from FootballEngine import (concepts as C, custom_concept as CC, custom_coverage as CCV, custom_formation as CF, custom_front as CFR,
                             custom_play as CP, custom_pressure as CPR, custom_run as RUN, geometry as G, play_lab as LAB, team_settings as TS)
@@ -108,13 +108,13 @@ Route options, appended with `+` (one per category at most), e.g. `out+speed` or
 Roles say who does what; the game finds the player in each formation. `who`: {", ".join(f"`{k}` ({v})" for k, v in CC.WHO.items())}. Receivers are counted from the sideline in.
 `need`: {", ".join(f"`{k}` ({v})" for k, v in CC.NEEDS.items())}.
 Pass concept: `{{"name", "roles": [{{"who", "route", "need"}}] (1 to {CC.MAX_ROLES}), "depth": "auto"|"short"|"intermediate"|"deep", "play_action": false, "rollout": false, "others": "default" or a route}}`
-Run concept: `{{"kind": "run", "name", "hole", "scheme", "pullers", "action", "carrier", "roles": [{{"who", "job", "need"}}] (0 to {RUN.MAX_ROLES})}}`
+Run concept: `{{"kind": "run", "name", "hole", "scheme", "pullers", "action", "carrier", "line": {{"pst"|"psg"|"c"|"bsg"|"bst": job}} (optional, linemen relative to the play side; omitted = automatic block), "roles": [{{"who", "job", "need"}}] (0 to {RUN.MAX_ROLES})}}`
 - `hole`: {", ".join(f"`{k}` ({v[0]})" for k, v in RUN.HOLES.items())}
 - `scheme`: {", ".join(f"`{k}` ({v})" for k, v in RUN.SCHEMES.items())}
 - `pullers`: {", ".join(f"`{k}` ({v})" for k, v in RUN.PULLERS.items())}
 - `action`: {", ".join(f"`{k}` ({v})" for k, v in RUN.ACTIONS.items())}
 - `carrier`: {", ".join(f"`{k}` ({v})" for k, v in RUN.CARRIERS.items())}
-- `job`: {", ".join(f"`{k}` ({v})" for k, v in RUN.JOBS.items())}
+- `job`: {"; ".join(f"`{k}` ({v[0]}: {v[2]}; {'/'.join(sorted(v[1]))} only)" for k, v in BLK.TASKS.items())}
 
 ## Defense
 
