@@ -2,11 +2,11 @@
 const R2D={canvas:null,play:null,kits:{},t:0,playing:false,raf:null,last:null,speed:1,list:null,idx:0,shownId:null,mode:(()=>{try{return localStorage.getItem("replayMode")||"3d"}catch(e){return "3d"}})()};
 /* 3D (replay3d.js) ou 2D : même trace, mêmes commandes ; sans WebGL on reste en 2D */
 const r2dIs3D=()=>R2D.mode==="3d"&&R3D.ok!==false;
-const r2dLead=p=>r2dIs3D()&&p&&p.trace&&p.id!=="presnap"?R3D.PRE:0, r2dTail=p=>r2dIs3D()&&p&&p.trace?R3D.POST:0.8;
+const r2dLead=p=>r2dIs3D()&&p&&p.trace&&p.id!=="presnap"?R3D.lead(p):0, r2dTail=p=>r2dIs3D()&&p&&p.trace?R3D.tail(p):0.8;
 function r2dMode(m){R2D.mode=m;try{localStorage.setItem("replayMode",m)}catch(e){}R2D.t=-r2dLead(R2D.play);R2D.playing=true;R2D.last=null;r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
 function r2dReview(){R2D.t=-r2dLead(R2D.play);R2D.playing=true;if(r2dIs3D())R3D.restart()}
 function r2dTools(){const e=document.getElementById("r2dtools");if(!e)return;const on=r2dIs3D(),b=(k,l,cur,f)=>`<button class="btn ${cur===k?"primary":""}" aria-pressed="${cur===k}" onclick="${f}('${k}')">${l}</button>`;
-  e.innerHTML=b("3d","3D",on?"3d":"2d","r2dMode")+b("2d","2D",on?"3d":"2d","r2dMode")+(on?`<span class="muted fs12">Camera</span>`+[["back","Behind"],["tv","TV"],["ground","Field level"]].map(([k,l])=>b(k,l,R3D.cam,"r2dCam")).join(""):"")+(R2D.mode==="3d"&&R3D.ok===false?`<span class="muted fs12">3D is not available in this browser.</span>`:"")}
+  e.innerHTML=b("3d","3D",on?"3d":"2d","r2dMode")+b("2d","2D",on?"3d":"2d","r2dMode")+(on?`<span class="muted fs12">Camera</span>`+[["back","Behind"],["tv","TV"],["ground","Field level"]].map(([k,l])=>b(k,l,R3D.cam,"r2dCam")).join("")+`<button class="btn" aria-pressed="${RSND.on()}" title="Stadium sound" onclick="RSND.toggle();r2dTools()">${RSND.on()?"🔊":"🔇"}</button>`:"")+(R2D.mode==="3d"&&R3D.ok===false?`<span class="muted fs12">3D is not available in this browser.</span>`:"")}
 function r2dCam(k){R3D.view(k);r2dTools()}
 const r2dKit=t=>R2D.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"};
 function r2dShow(play,kits){r2dTools();R2D.play=play;R2D.kits=kits||R2D.kits;R2D.t=-r2dLead(play);R2D.playing=true;R2D.last=null;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
@@ -18,7 +18,7 @@ function r2dLoop(ts){
   const box=document.getElementById("r3d");
   if(r2dIs3D()&&R3D.ok===null&&!R2D.wait){R2D.wait=true;R3D.load().then(()=>r2dTools())}                 // premier affichage : le 2D tient la place pendant le chargement
   const on=r2dIs3D()&&R3D.ok===true;box.style.display=on?"block":"none";cv.style.display=on?"none":"block";
-  if(on)try{R3D.draw(box,R2D.play,r2dKit(R2D.play.offense),r2dKit(R2D.play.defense),R2D.t,R2D.playing?dt*R2D.speed:dt,e=>was<e&&R2D.t>=e)}catch(e){console.error(e);R3D.ok=false;r2dTools()}
+  if(on)try{const[home,away]=Object.keys(R2D.kits);Object.assign(R3D,{home,away,kits:R2D.kits});R3D.draw(box,R2D.play,r2dKit(R2D.play.offense),r2dKit(R2D.play.defense),R2D.t,R2D.playing?dt*R2D.speed:dt,e=>was<e&&R2D.t>=e)}catch(e){console.error(e);R3D.ok=false;r2dTools()}
   else r2dDraw(cv);
   R2D.raf=requestAnimationFrame(r2dLoop);
 }

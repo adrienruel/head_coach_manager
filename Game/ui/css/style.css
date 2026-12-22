@@ -367,3 +367,15 @@ body.live #offerAlert{display:none!important}
 #tutBanner{position:fixed;right:16px;bottom:56px;z-index:35;max-width:340px;background:var(--panel);border:1px solid var(--line2,var(--line));border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 #tutBanner .row{margin-top:8px;gap:6px;flex-wrap:wrap}
 #tutBtn{position:fixed;right:16px;bottom:14px;z-index:34;width:34px;height:34px;border-radius:50%;padding:0;font-weight:700}
+/* replay 3D : bandeau de score et annonce */
+.r3hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:stretch;height:34px;max-width:96%;font:700 15px/34px "Arial Narrow",system-ui,sans-serif;color:#fff;background:rgba(14,22,48,.92);border-radius:6px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none}
+.r3hud .tm{display:flex;align-items:center;gap:6px;padding:0 12px;text-transform:uppercase;min-width:0;border:0 solid}
+.r3hud .tm.l{border-left-width:4px}.r3hud .tm.r{border-right-width:4px}
+.r3hud .tm em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.r3hud .tm i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.r3hud b{padding:0 11px;font-size:20px;background:rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.r3hud .md{padding:0 11px;border-left:1px solid rgba(255,255,255,.16);font-weight:600;font-variant-numeric:tabular-nums}
+.r3ban{position:absolute;left:0;right:0;top:17%;padding:8px 0;text-align:center;font:800 clamp(22px,5vw,46px)/1.1 "Arial Narrow",Impact,system-ui,sans-serif;letter-spacing:.03em;opacity:0;transform:translateY(-14px) scale(.96);transition:opacity .18s,transform .25s;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.r3ban.on{opacity:1;transform:none}
+@media (max-width:640px){.r3hud{height:26px;font-size:11px;line-height:26px;top:6px}.r3hud b{font-size:14px;padding:0 6px}.r3hud .tm,.r3hud .md{padding:0 6px}.r3hud .tm em{max-width:56px}}
+@media (prefers-reduced-motion:reduce){.r3ban{transition:none;transform:none}}
