@@ -1,7 +1,7 @@
 """Écran « Pressure designer » : qui met la pression, par où et quand (FootballEngine/custom_pressure) ; test et enregistrement."""
 from typing import Dict
 
-from FootballEngine import custom_pressure as CP, front_lab as LAB, geometry as G, team_settings as TS
+from FootballEngine import custom_pressure as CP, front_lab as LAB, geometry as G, run_fit as RF, team_settings as TS
 from FootballEngine.playbook import DEF_PERSONNEL
 
 RESULT: Dict = {}
@@ -9,8 +9,11 @@ RESULT: Dict = {}
 
 def view(save, personnel: str = "4-3"):
     personnel = personnel if personnel in DEF_PERSONNEL else "4-3"
-    return {"personnel": list(DEF_PERSONNEL), "paths": CP.PATHS, "timings": CP.TIMINGS, "players": CP.positions(personnel),
-            "design": {"personnel": personnel, "rushers": CP.default_rushers(personnel)},
+    spots = CP.positions(personnel)
+    return {"personnel": list(DEF_PERSONNEL), "paths": CP.PATHS, "timings": CP.TIMINGS, "players": spots,
+            "run_gaps": RF.GAPS, "run_techniques": RF.TECHNIQUES, "two_gap_techniques": list(RF.TWO_GAPS), "run_presets": RF.PRESETS,
+            "run_preset_values": {name: RF.clean(RF.preset(name, spots), personnel) for name in RF.PRESETS},
+            "design": {"personnel": personnel, "rushers": CP.default_rushers(personnel), "run": {}},
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)]},
             "saved": saved_view(save)}
 
@@ -62,7 +65,7 @@ def start_test(save, body: dict):
     def job(progress):
         progress("Testing your pressure against runs and passes...")
         RESULT.clear()
-        RESULT.update(team=team, personnel=d["personnel"], rushers=d["rushers"], **LAB.check_pressure(d))
+        RESULT.update(team=team, personnel=d["personnel"], rushers=d["rushers"], run=d.get("run") or {}, **LAB.check_pressure(d))
 
     engine.run_job("Pressure test", job)
     return {"started": True}

@@ -89,5 +89,51 @@ class RouteGrade(unittest.TestCase):
         self.assertNotEqual(KN.unworked(3, 70, "WR", "skill:route:go", "p1"), KN.unworked(3, 70, "WR", "skill:route:go", "p2"))
 
 
+class ReadConcept(unittest.TestCase):
+    """Un concept de course avec un joueur lu : l'option du joueur."""
+
+    def test_definition(self):
+        a = concept(roles=[])
+        self.assertNotIn("read", a)                                                            # sans lecture : l'ancien concept garde sa maîtrise
+        self.assertEqual(CC.concept_id(a), CC.concept_id(concept(roles=[], read="none")))
+        b = concept(roles=[], read="end")
+        self.assertEqual(b["read"], "end")
+        self.assertNotEqual(CC.concept_id(a), CC.concept_id(b))
+        for kw in ({"read": "teleport"}, {"read": "end", "carrier": "qb"}, {"read": "end", "action": "draw"}):
+            with self.assertRaises(ValueError, msg=kw):
+                concept(roles=[], **kw)
+
+    def test_needs_the_quarterback_behind_the_line(self):
+        c = concept(roles=[], read="tackle", hole="b", scheme="inside_zone", pullers="none")
+        self.assertTrue(CP.build(play(c)).legal)
+        self.assertFalse(CP.build(play(c, "21", "under_center")).legal)
+        self.assertIn("shotgun or pistol", CC.eligibility(c, CP.from_formation("under_center", "21"), "21", "under_center").reason)
+
+    def test_the_run_is_an_option_that_reads_the_chosen_defender(self):
+        c = concept(roles=[], read="force")
+        run = CP.build(play(c)).concept
+        self.assertTrue(run.option)
+        self.assertEqual(run.read, "force")
+        self.assertEqual(AS.skills_for("QB", run.id), [AS.PREFIX + "qb:option"])
+        self.assertEqual(AS.skills_for("OL", run.id), [AS.PREFIX + "block:option_read"])
+
+    def test_plays_in_2d_and_the_read_matters(self):
+        c = concept(roles=[], read="end", hole="c", scheme="gap_power", pullers="backside_guard")
+        cp = play(c)
+        ys = LAB.sample(cp.play, ("cover_3", "none"), 40, custom=cp)
+        self.assertEqual(len(ys), 40)
+
+
+class BookReads(unittest.TestCase):
+    def test_every_book_option_names_a_read_that_exists(self):
+        from FootballEngine import resolve as R
+        from FootballEngine.playbook import RUN_PLAYS
+        for pid, r in RUN_PLAYS.items():
+            if r.read:
+                self.assertIn(r.read, R.READS, pid)
+        self.assertEqual(RUN_PLAYS["inside_veer_left"].read, "tackle")
+        self.assertEqual(RUN_PLAYS["rpo_bubble_left"].read, "nickel")
+
+
 if __name__ == "__main__":
     unittest.main()

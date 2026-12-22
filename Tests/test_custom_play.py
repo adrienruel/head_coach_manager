@@ -46,6 +46,15 @@ class Build(unittest.TestCase):
         self.assertFalse(CP.build(dataclasses.replace(run, side="right")).legal)
 
 
+class Sniffer(unittest.TestCase):
+    def test_off_ball_tight_end_leads_like_a_fullback(self):
+        spots = tuple(dataclasses.replace(s, dx=-4.0, dy=-1.0) if s.group == "TE" else dataclasses.replace(s, dx=-0.4) if s.label == "Z" else s
+                      for s in CP.from_formation("under_center", "11"))
+        cp = CP.CustomPlay("iso_left", "11", "under_center", spots, "left")
+        self.assertEqual(CP.build(cp).core, {"RB": "carry", "Y": "lead"})
+        self.assertGreater(len(L.sample("iso_left", ("cover_3", "none"), 20, custom=cp)), 0)
+
+
 class Engine(unittest.TestCase):
     def test_changes_reach_the_2d_engine(self):
         free = CP.build(smash()).free[:2]

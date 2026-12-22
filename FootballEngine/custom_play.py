@@ -115,6 +115,8 @@ def _fits(cp: CustomPlay, option: CE.Option) -> bool:
         return False
     if cp.kind == "run":
         wrong_side = cp.play.endswith(("_left", "_right")) and option.side != "both" and not cp.play.endswith("_" + option.side)
+        if option.plays and cp.play not in option.plays:       # le noyau d'une autre course de la famille
+            return False
         return not wrong_side and all(lab == "RB" for lab, job in option.core.items() if job == "carry")     # le moteur donne au RB
     if C.PLAY_CONCEPT[cp.play] == "screens":                  # l'écran du noyau doit être celui du jeu (au back, bulle, tunnel)
         return bool(set(option.core.values()) & set(plays2d.SCREEN_ROUTES) & set(G.CONCEPT_ROUTES[cp.play].values()))
@@ -139,9 +141,6 @@ def build(cp: CustomPlay) -> Built:
         return out
     if {s.label: s.group for s in cp.spots} != labels(cp.personnel):
         out.errors.append(f"player labels must be {labels(cp.personnel)}")
-        return out
-    if cp.kind == "run" and not cp.concept and OFF_PERSONNEL[cp.personnel].rb < RUN_PLAYS[cp.play].min_rb:
-        out.errors.append(f"{cp.play} needs {RUN_PLAYS[cp.play].min_rb} running backs")
         return out
     if cp.motion:
         problem = _motion_problem(cp)

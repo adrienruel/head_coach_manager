@@ -2,12 +2,13 @@
 Concept de course créé par le joueur (même cycle de vie que custom_concept : montage sur une formation, maîtrise partant de 0).
 
 Le joueur choisit le trou visé, le schéma de bloc (la technique travaillée), les linemen qui tirent, l'action du champ arrière, le porteur,
-et la tâche de chaque joueur placé. Pas d'option ni de RPO.
+et la tâche de chaque joueur placé. Il peut aussi nommer le joueur lu : le concept devient une option, le QB lit ce défenseur (laissé sans bloqueur)
+et garde le ballon ou le donne au back. Pas de RPO.
 """
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, plays2d
+from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, plays2d, resolve as R
 from FootballEngine.playbook import RUN_PLAYS, RunPlay
 
 HOLES = {"a": ("A gap (next to the center)", "inside", 1.3, 1.2), "b": ("B gap (guard / tackle)", "inside", 3.2, 1.6),
@@ -21,6 +22,7 @@ PULLERS = {"none": "Nobody", "backside_guard": "Backside guard", "playside_guard
 ACTIONS = {"straight": "Straight", "counter": "Counter step", "draw": "Draw (late handoff)"}
 CARRIERS = {"back": "Running back", "qb": "Quarterback"}
 JOBS = {"block": "Block the box", "lead": "Lead through the hole", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+READS = {"none": "No read (handed to the back)", **{k: v[0] for k, v in R.READS.items()}}
 MAX_ROLES = 5
 
 
@@ -31,6 +33,13 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
         out[key] = str(d.get(key) or default)
         if out[key] not in table:
             raise ValueError(f"Unknown {key}: {out[key]}")
+    read = str(d.get("read") or "none")
+    if read not in READS:
+        raise ValueError(f"Unknown read: {read}")
+    if read != "none":                                                    # absent quand il n'y a pas de lecture : les concepts déjà créés gardent leur maîtrise
+        if out["carrier"] != "back" or out["action"] == "draw":
+            raise ValueError("A read play is run by the back (the quarterback keeps it if the read says so), and a draw has nothing to read.")
+        out["read"] = read
     roles = [{"who": str(r.get("who")), "job": str(r.get("job")), "need": str(r.get("need") or "any")} for r in d.get("roles") or []]
     if len(roles) > MAX_ROLES:
         raise ValueError(f"A concept has at most {MAX_ROLES} roles.")
@@ -46,6 +55,8 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
 
 
 def base_play(d: dict) -> str:
+    if d.get("read"):
+        return "inside_veer_left" if HOLES[d["hole"]][1] == "inside" else "speed_option_left"
     family = BASE_PLAY[d["scheme"]]
     if family == "draw":
         return "draw"
@@ -54,7 +65,7 @@ def base_play(d: dict) -> str:
 
 def register(key: str, d: dict):
     AS.register_concept(key, ["go"] if any(r["job"] == "runoff" for r in d["roles"]) else [], False,
-                        run=d["scheme"], qb="keep" if d["carrier"] == "qb" else "handoff")
+                        run="option_read" if d.get("read") else d["scheme"], qb="option" if d.get("read") else "keep" if d["carrier"] == "qb" else "handoff")
 
 
 def context_points(d: dict) -> float:
@@ -72,6 +83,8 @@ def carrier_of(d: dict, look: CE.Look) -> Optional[str]:
 
 
 def needs_of_snap(d: dict, snap: str) -> str:
+    if d.get("read") and snap not in CE.BACKFIELD_QB:
+        return "the quarterback must be in shotgun or pistol to read a defender"
     if d["carrier"] == "qb" and snap not in CE.BACKFIELD_QB:
         return "the quarterback must be in shotgun or pistol"
     if d["action"] == "draw" and snap != "shotgun":
@@ -90,5 +103,12 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
     style = "sneak" if d["carrier"] == "qb" else {"straight": "base", "counter": "counter", "draw": "draw"}[d["action"]]
     draw = RUN_PLAYS["draw"]                 # la surprise d'un draw dépend du personnel adverse : mêmes points que celui du livre
     fit, adj = (dict(draw.fit), plays2d.T2.RUN_ADJ.get("draw", 0.0)) if d["scheme"] == "draw" else ({}, context_points(d))
+    read = d.get("read", "")
+    if read:                                                     # option : le QB lit, le style se règle sur sa décision (il garde : il porte)
+        book = [p for p in RUN_PLAYS.values() if p.option and p.gap == gap and p.carrier == "QB" and not p.style]
+        fit = dict(book[0].fit) if book else {}
+        style = "counter" if d["action"] == "counter" else ""
+        return RunPlay(key, d["name"], gap, side, fit, carrier="RB", style=style, bonus=float(median(p.bonus for p in book)) if book else 0.0, option=True,
+                       aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj, read=read)
     return RunPlay(key, d["name"], gap, side, fit, carrier="QB" if d["carrier"] == "qb" else "RB", style=style,
                    aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj)

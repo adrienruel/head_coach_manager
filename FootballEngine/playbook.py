@@ -2,7 +2,7 @@
 Vocabulaire tactique. Tout est dans des registres (dicts) : ajouter un concept de passe, une couverture ou un blitz = ajouter une entrée.
 Les valeurs d'adéquation sont en « points de notes » : elles s'ajoutent aux écarts de niveau entre joueurs (échelle ~0-100).
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, Optional, Tuple
 
 # ----------------------------------------------------------------------------- personnels
@@ -57,6 +57,7 @@ class RunPlay:
     pullers: Tuple[str, ...] = ()     # ... linemen qui tirent (LT LG RG RT)
     jobs: Dict[str, str] = field(default_factory=dict)       # ... étiquette -> tâche (block, lead, crack, stalk, runoff)
     ctx_adj: float = 0.0              # ... recalage 2D
+    read: str = ""                    # le joueur lu (resolve.READS) : option ou RPO ; vide : l'ailier défensif (option) ou le linebacker (RPO)
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
@@ -147,6 +148,14 @@ RUN_PLAYS.update({p.id: p for p in (
     RunPlay("rpo_glance_right", "RPO inside zone + glance right", "inside", "right", {}, bonus=0.5, rpo="glance"),
     RunPlay("rpo_pop_left", "RPO inside zone + pop pass left", "inside", "left", {}, bonus=0.5, rpo="pop_pass"),
     RunPlay("rpo_pop_right", "RPO inside zone + pop pass right", "inside", "right", {}, bonus=0.5, rpo="pop_pass"))})
+
+# le joueur lu de chaque option / RPO du livre (les autres : l'ailier défensif pour une option, le linebacker pour un RPO)
+BOOK_READS = {"inside_veer": "tackle", "midline": "tackle", "triple_option": "tackle", "load_option": "force", "speed_option": "force",
+              "rpo_bubble": "nickel", "rpo_pop": "overhang"}
+for _pid, _p in list(RUN_PLAYS.items()):
+    _base = _pid.replace("_left", "").replace("_right", "")
+    if _base in BOOK_READS and not _p.read:
+        RUN_PLAYS[_pid] = replace(_p, read=BOOK_READS[_base])
 
 # formation de l'attaque : ajustement des courses selon le jeu / le gap, et de la pression sur les passes
 FORMATIONS: Dict[str, Dict] = {
@@ -278,6 +287,7 @@ class PassConcept:
     read_labels: Tuple[str, ...] = ()                        # concept du joueur (custom_concept) : progression par joueur, dans son ordre
     rollout: bool = False                                    # concept du joueur : le QB sort de la poche
     ctx_adj: float = 0.0                                     # concept du joueur : recalage 2D (les jeux du livre l'ont dans CONCEPT_ADJ)
+    protection: str = ""                                     # concept du joueur : protection (protections.SCHEMES) ; vide : protection par défaut du moteur
 
 
 _R = lambda *r: tuple(r)  # noqa: E731

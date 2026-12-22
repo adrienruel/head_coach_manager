@@ -7,7 +7,7 @@ from dataclasses import replace
 from typing import Dict, Optional
 
 from FootballEngine.motions import MOTIONS
-from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB
+from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
 from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
@@ -34,9 +34,13 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
             "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "text": m.text} for m in MOTIONS.values()],
             "routes": CC.routes(),
-            "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS},
+            "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS,
+                                "protections": {"auto": {"label": "Automatic", "note": "The protection the engine gives the concept's depth.", "rollout": False, "fake": False},
+                                                **{k: {"label": v[0], "note": v[1], "rollout": v[2], "fake": v[3]} for k, v in PROT.SCHEMES.items()},
+                                                PROT.CUSTOM: {"label": "Custom…", "note": "Build your own: how the line protects, what the back and the tight end do.", "rollout": False, "fake": False}},
+                                "custom_protection": {"line": {k: v[1] for k, v in PROT.LINES.items()}, "back": PROT.STAYS, "te": PROT.STAYS, "default": PROT.custom("slide_left")}},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS},
+                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "read": RUN.READS},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -146,7 +150,7 @@ def preview(save, body: dict):
     sides = {}
     for play in LAB.supported():
         run = play in RUN_PLAYS
-        if run and (RUN_PLAYS[play].rpo or rbs < RUN_PLAYS[play].min_rb):
+        if run and RUN_PLAYS[play].rpo:
             continue
         family = C.PLAY_CONCEPT[play]
         found = {}

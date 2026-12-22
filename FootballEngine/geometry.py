@@ -473,6 +473,9 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "tunnel": (((-1.0, 1.0), (-0.5, 3.0)), True),                             # tunnel screen : le slot reçoit derrière la ligne, les receveurs extérieurs bloquent
     "slip": (((0.5, -1.5), (1.5, -6.0)), True),                               # le back bloque d'abord puis se glisse dans le flat (slip screen)
     "rb_mid": (((-0.6, 2.5), (-0.4, 1.0)), True),                             # écran du back au centre : s'écarte puis revient derrière les OL
+    "option": (((5.5, 0.0),), False),                                          # route à lecture : après 5,5 yards il lit son défenseur (voir OPTION_ROUTES)
+    "seam_option": (((10.0, 0.0),), False),
+    "fade_option": (((10.0, 0.0),), False),                                    # fade ou comeback : 10 yards sur la ligne, puis il lit le corner (coussin : comeback ; collé : fade)                                    # seam à lecture : reste dans la couture, ou s'assoit dans le trou s'il y a un safety au-dessus
     "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
     "y_opt": (((10.0, 0.0), (11.5, 4.5)), True),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
@@ -657,6 +660,10 @@ def _parse_path(name: str):
 
 def valid_path(name: str) -> bool:
     return name.startswith("path:") and _parse_path(name) is not None
+
+
+# routes dont la fin n'est pas écrite : le receveur la choisit au bout de sa première partie, selon le défenseur qu'il lit
+OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion"}
 
 
 def route_shape(name: str):

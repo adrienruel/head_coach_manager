@@ -293,7 +293,27 @@ class RunResult:
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
 
 
-def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng) -> Dict:
+# Le joueur lu : l'idée centrale d'une option ou d'un RPO. id -> (nom, qui il est, ce que sa lecture a de particulier)
+READS: Dict[str, Tuple[str, str]] = {
+    "end": ("Defensive end", "The backside end: stays home or crashes on the back."),
+    "tackle": ("Defensive tackle", "The first interior defender past the center: he takes the dive or he doesn't."),
+    "force": ("Force defender", "The outside linebacker or edge: he takes the quarterback or the pitch."),
+    "linebacker": ("Box linebacker", "The linebacker in the box: he steps up on the run or drops into coverage."),
+    "overhang": ("Overhang linebacker", "The outside linebacker off the line: he runs with the slot or fills the run."),
+    "nickel": ("Nickel / slot defender", "The slot defender: he widens with the receiver or comes down on the run."),
+    "safety": ("Safety", "The safety: he is either in the box or deep."),
+}
+
+
+def read_defender(dfn: DefUnit, key: str) -> Optional[Player]:
+    """Le défenseur lu sur ce front (None : personne n'est dans ce rôle, la lecture se fait sur le joueur le plus proche)."""
+    dl, lb, cb, s = dfn.dl, dfn.lb, dfn.cb, dfn.s
+    pick = {"end": dl[-1:] , "tackle": dl[len(dl) // 2:len(dl) // 2 + 1] if len(dl) > 1 else dl[-1:], "force": lb[-1:] or dl[-1:],
+            "linebacker": lb[:1] or s[-1:], "overhang": lb[-1:] or dl[-1:], "nickel": cb[-1:] or lb[-1:], "safety": s[-1:] or lb[:1]}.get(key, dl[-1:])
+    return pick[0] if pick else None
+
+
+def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng, read: str = "end") -> Dict:
     """
     Option : le QB lit le défenseur de l'ailier. Si celui-ci plonge sur le running back, la bonne lecture est de garder le ballon ; s'il reste
     sur le QB, de le donner (ou de pitcher). La qualité de la lecture mêle la conscience du jeu (awareness) et le maniement du ballon (carrying),
@@ -301,7 +321,7 @@ def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng) -> Dict:
     """
     qb = off.qb
     quality = 0.5 * qb["awareness"] + 0.5 * qb["carrying"]
-    edge = dfn.dl[-1] if dfn.dl else None
+    edge = read_defender(dfn, read or "end")
     discipline = edge["awareness"] if edge is not None else 70.0
     p_crash = clip(0.5 + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0), 0.3, 0.7)
     crash = rng.random() < p_crash
@@ -310,7 +330,7 @@ def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng) -> Dict:
     return {"keep": crash if correct else not crash, "correct": correct, "crash": crash, "quality": round(quality, 1)}
 
 
-def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng) -> Dict:
+def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng, read: str = "linebacker") -> Dict:
     """
     RPO : le QB lit un défenseur (le linebacker de la boîte). S'il monte sur la course, la bonne lecture est de lancer la passe rapide (la boîte est
     allégée) ; s'il recule en couverture, de donner le ballon. La qualité de la lecture mêle awareness et précision, moins la discipline du défenseur.
@@ -318,7 +338,7 @@ def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng) -> Dic
     """
     qb = off.qb
     quality = 0.6 * qb["awareness"] + 0.4 * qb["accuracy"]
-    reader = dfn.lb[0] if dfn.lb else (dfn.s[-1] if dfn.s else None)
+    reader = read_defender(dfn, read or "linebacker")
     discipline = reader["awareness"] if reader is not None else 70.0
     p_commit = clip(0.5 + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0) + (-0.05 if cov.family == "man" else 0.03), 0.3, 0.7)
     commit = rng.random() < p_commit
@@ -350,7 +370,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     lb = _avg(p.mix(tackle=.4, block_shedding=.25, awareness=.2, speed=.15) if inside else p.mix(speed=.3, tackle=.3, awareness=.2, block_shedding=.2)
               for p in dfn.lb) if dfn.lb else _avg(shed_of(d) for d in front)
     back = off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
-    option = option_decision(off, dfn, def_tags[0] if def_tags else None, bool(blitz), rng) if play.option else None
+    option = option_decision(off, dfn, def_tags[0] if def_tags else None, bool(blitz), rng, play.read or "end") if play.option else None
     if option is not None:
         carrier = off.qb if option["keep"] else back
     else:

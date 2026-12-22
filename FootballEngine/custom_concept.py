@@ -13,7 +13,7 @@ import json
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
+from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, custom_run as RUN, geometry as G, plays2d, protections as PROT
 from FootballEngine.playbook import DEPTHS, PASS_CONCEPTS, PassConcept
 
 PREFIX = "custom:"
@@ -59,7 +59,23 @@ def clean(d: dict) -> dict:
         raise ValueError(f"Unknown depth: {depth}")
     if others != "default" and not allowed(others):
         raise ValueError(f"Route not allowed: {others}")
-    return {"name": name, "depth": depth, "play_action": bool(d.get("play_action")), "rollout": bool(d.get("rollout")), "others": others, "roles": roles}
+    out = {"name": name, "depth": depth, "play_action": bool(d.get("play_action")), "rollout": bool(d.get("rollout")), "others": others, "roles": roles}
+    protection = str(d.get("protection") or "auto")
+    if protection != "auto":                                       # absente quand elle est automatique : les concepts déjà créés gardent leur maîtrise
+        spec = PROT.parse(protection)                              # ValueError si elle n'existe pas
+        if not spec.custom:
+            _label, _note, needs_rollout, needs_fake = PROT.SCHEMES[protection]
+            if needs_rollout and not out["rollout"]:
+                raise ValueError(f"{PROT.SCHEMES[protection][0]} protects a quarterback who leaves the pocket: turn on the rollout.")
+            if needs_fake and not out["play_action"]:
+                raise ValueError(f"{PROT.SCHEMES[protection][0]} relies on the play fake: turn on play action.")
+        else:
+            used = {r["who"] for r in roles}
+            for who, job, key in (("back", spec.back, "back"), ("te", spec.te, "tight end")):
+                if job == "stay" and who in used:
+                    raise ValueError(f"The {key} is told to stay in and block: he cannot also run a route in this concept.")
+        out["protection"] = protection
+    return out
 
 
 def is_run(d: dict) -> bool:
@@ -78,7 +94,7 @@ def concept_id(d: dict) -> str:
     if is_run(d):
         RUN.register(key, d)
     else:
-        AS.register_concept(key, [r["route"] for r in d["roles"]], d["play_action"])      # ses techniques : celles de ses tracés
+        AS.register_concept(key, [r["route"] for r in d["roles"]], d["play_action"], protection=d.get("protection", ""))      # ses techniques : celles de ses tracés
     return key
 
 
@@ -176,4 +192,5 @@ def pass_concept(d: dict, read_labels: Tuple[str, ...]) -> PassConcept:
     """Le concept tel que le moteur le joue."""
     depth = depth_of(d)
     return PassConcept(concept_id(d), d["name"], depth, PASS_CONCEPTS[depth].reads, {}, play_action=d["play_action"],
-                       read_labels=read_labels, rollout=d["rollout"], ctx_adj=context_points(depth, d["play_action"]))
+                       read_labels=read_labels, rollout=d["rollout"], ctx_adj=context_points(depth, d["play_action"]),
+                       protection=d.get("protection", ""))

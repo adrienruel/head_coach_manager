@@ -474,7 +474,7 @@ class Game:
         ev.offense_call["mastery"] = self._play_adjust(off, dfn, own_concept.id if own_concept else call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
         rpo = None
         if call.kind == "run" and RUN_PLAYS[call.play].rpo:                      # RPO : le QB lit le linebacker et lance ou donne
-            rpo = R.rpo_decision(off, dfn, dcall.tags[0], dcall.blitz != "none", cov, self.rng)
+            rpo = R.rpo_decision(off, dfn, dcall.tags[0], dcall.blitz != "none", cov, self.rng, RUN_PLAYS[call.play].read or "linebacker")
             bonus = R.Tuning.OPTION_RIGHT if rpo["correct"] else R.Tuning.OPTION_WRONG
         if rpo and rpo["throw"]:
             ev.type = "pass"

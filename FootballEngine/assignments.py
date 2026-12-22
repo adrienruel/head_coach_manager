@@ -23,6 +23,7 @@ MOTION_POSITIONS = ("WR", "TE", "RB")
 
 RUN_BLOCKS = ("inside_zone", "outside_zone", "gap_power", "counter_pull", "gap_lead", "draw", "dive_sneak", "option_read", "rpo_zone", "reverse_crack")
 PASS_PROTECTIONS = ("dropback", "quick_game", "play_action", "moving_pocket", "screen")
+SCHEME_PROTECTIONS = ("slide", "half_slide", "man", "max", "boot")     # protections choisies par le joueur (protections.SCHEMES) ; le naked boot se bloque comme une course de zone
 DL_TASKS = ("one_gap", "two_gap", "edge", "stunt")
 
 SKILL_LABELS: Dict[str, str] = {
@@ -31,6 +32,8 @@ SKILL_LABELS: Dict[str, str] = {
     "block:dive_sneak": "Dive / sneak blocking", "block:option_read": "Option blocking", "block:rpo_zone": "RPO blocking", "block:reverse_crack": "Reverse / crack blocking",
     "pro:dropback": "Dropback protection", "pro:quick_game": "Quick-game protection", "pro:play_action": "Play-action protection",
     "pro:moving_pocket": "Moving pocket protection", "pro:screen": "Screen blocking",
+    "pro:slide": "Slide protection", "pro:half_slide": "Half-slide protection", "pro:man": "Man protection (big on big)", "pro:max": "Max protection",
+    "pro:boot": "Boot protection (pulling guard)",
     "block:stalk": "Stalk blocking", "block:pass": "Pass blocking",
     "qb:quick_game": "Quick-game drop", "qb:dropback": "Dropback", "qb:play_action": "Play-action fake", "qb:moving_pocket": "Throwing on the move",
     "qb:screen": "Screen timing", "qb:handoff": "Handoff", "qb:option": "Option reads", "qb:keep": "Quarterback runs",
@@ -91,9 +94,11 @@ _CONCEPTS: Dict[str, tuple] = {}
 _POSITION_LABELS = {"WR": ("X", "Z", "SL", "SR", "SL2"), "TE": ("Y", "Y2", "H"), "RB": ("RB", "FB")}
 
 
-def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str = ""):
-    """`run` : schéma de bloc d'un concept de course ; `qb` : technique du QB sur ce concept."""
-    _CONCEPTS[key] = (tuple(routes), bool(play_action), run, qb)
+def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str = "", protection: str = ""):
+    """`run` : schéma de bloc d'un concept de course ; `qb` : technique du QB sur ce concept ; `protection` : protection choisie (protections.SCHEMES)."""
+    from FootballEngine import protections as PROT
+    spec = PROT.parse(protection)                                         # personnalisée : les linemen apprennent le schéma de sa ligne
+    _CONCEPTS[key] = (tuple(routes), bool(play_action), run, qb, spec.base if spec else "")
 
 
 def is_play(key: str) -> bool:
@@ -170,6 +175,10 @@ def skills_for(position: str, key: str) -> List[str]:
     if position == "OL":
         if run:
             return [f"{PREFIX}block:{run}"]
+        if key in _CONCEPTS and _CONCEPTS[key][4] == "naked":              # la ligne bloque comme sur une course de zone : c'est ce qui vend la fausse course
+            return [f"{PREFIX}block:outside_zone"]
+        if key in _CONCEPTS and _CONCEPTS[key][4]:
+            return [f"{PREFIX}pro:{_CONCEPTS[key][4]}"]
         kind = pass_protection(key) if key in PASS_CONCEPTS else "play_action" if key in _CONCEPTS and _CONCEPTS[key][1] else "dropback"
         return [f"{PREFIX}pro:{kind}"]
     if run:
@@ -190,7 +199,7 @@ def skills_of_keys(position: str, keys) -> set:
 def all_skills(position: str) -> List[str]:
     """Toutes les techniques qu'un poste peut apprendre."""
     if position == "OL":
-        return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS]
+        return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS + SCHEME_PROTECTIONS]
     if position == "DL":
         return [f"{PREFIX}dl:{t}" for t in DL_TASKS]
     if position == "QB":

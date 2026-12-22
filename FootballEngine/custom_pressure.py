@@ -2,6 +2,9 @@
 Système de pression créé par le joueur : de 0 à 11 rushers, pris n'importe où dans son personnel. Chacun a un chemin (droit sur le QB ou par un
 trou, des chemins croisés font un stunt) et un départ (au snap ou retardé). Tous les autres jouent la couverture appelée, linemen compris.
 
+La pression porte aussi le run fit (FootballEngine/run_fit) : contre la course, chaque joueur qui ne rushe pas par un trou a un ou deux trous (fort ou
+faible), une technique (penetrate, control, scrape...) ou « roam » ; un rusher tient le trou de son chemin.
+
 Aucun bonus ni malus : le moteur 2D joue les hommes là où on les envoie. La pression part à 0 (knowledge.unworked), compensée pour la ligne par sa
 technique (un trou, ou stunt si elle change de trou) et pour les autres rushers par leur blitz du livre (LB, corner, safety).
 """
@@ -9,7 +12,7 @@ import hashlib
 import json
 from typing import List
 
-from FootballEngine import assignments as AS, custom_front as CF
+from FootballEngine import assignments as AS, custom_front as CF, run_fit as RF
 from FootballEngine.playbook import Blitz, CUSTOM_BLITZES, CUSTOM_PRESSURES, DEF_PERSONNEL
 
 PREFIX = "custom:"
@@ -56,7 +59,11 @@ def clean(d: dict) -> dict:
             raise ValueError(f"Invalid rusher: {r['who']} {r['path']} {r['timing']}")
     if len({r["who"] for r in rushers}) != len(rushers):
         raise ValueError("A player can only rush once.")
-    return {"name": name, "personnel": personnel, "rushers": sorted(rushers, key=lambda r: order.index(r["who"]))}
+    out = {"name": name, "personnel": personnel, "rushers": sorted(rushers, key=lambda r: order.index(r["who"]))}
+    run = RF.clean(d.get("run"), personnel, rushing={r["who"] for r in rushers if r["path"] != "free"})
+    if run:
+        out["run"] = run
+    return out
 
 
 def stunts(d: dict) -> bool:
@@ -77,5 +84,5 @@ def pressure_id(d: dict) -> str:
     extra = sum(1 for r in d["rushers"] if not r["who"].startswith("dl"))
     CUSTOM_BLITZES[key] = Blitz(key, d["name"], extra, 0.0, ())
     CUSTOM_PRESSURES[key] = d
-    AS.CUSTOM_DL_TASK[key] = "stunt" if stunts(d) else "one_gap"
+    AS.CUSTOM_DL_TASK[key] = "stunt" if stunts(d) else (RF.line_task(d.get("run") or {}) or "one_gap")
     return key

@@ -25,15 +25,20 @@ function dsgPlay(v){
 /* ---- concepts créés : la liste des rôles est l'ordre de lecture du QB ---- */
 function dsgNewConcept(){
   let n=1;const used=(DSG.meta.my_concepts||[]).map(x=>x.name);while(used.includes(n>1?"New concept "+n:"New concept"))n++;
-  DSG.design.concept={name:n>1?"New concept "+n:"New concept",depth:"auto",play_action:false,rollout:false,others:"default",roles:[{who:"n1",route:"slant",need:"any"},{who:"n2",route:"flat",need:"any"}]};
+  DSG.design.concept={name:n>1?"New concept "+n:"New concept",depth:"auto",play_action:false,rollout:false,protection:"auto",others:"default",roles:[{who:"n1",route:"slant",need:"any"},{who:"n2",route:"flat",need:"any"}]};
   DSG.design.changes={};DSG.drawing=null;dsgPreview();
 }
 function dsgNewRunConcept(){
   let n=1;const used=(DSG.meta.my_concepts||[]).map(x=>x.name);while(used.includes(n>1?"New run "+n:"New run"))n++;
-  DSG.design.concept={kind:"run",name:n>1?"New run "+n:"New run",hole:"b",scheme:"inside_zone",pullers:"none",action:"straight",carrier:"back",roles:[]};
+  DSG.design.concept={kind:"run",name:n>1?"New run "+n:"New run",hole:"b",scheme:"inside_zone",pullers:"none",action:"straight",carrier:"back",read:"none",roles:[]};
   DSG.design.changes={};DSG.drawing=null;dsgPreview();
 }
 function dsgConcept(k,v){DSG.design.concept[k]=v;DSG.drawing=null;dsgPreview()}
+/* une protection de bootleg a besoin du rollout (et la naked, de la fausse remise) : on les coche avec elle */
+/* protection personnalisée : « custom:ligne:back:te » */
+function dsgCustomPro(c){const p=(c.protection||"").split(":");return p[0]==="custom"?{line:p[1],back:p[2],te:p[3]}:null}
+function dsgCustomSet(k,v){const c=DSG.design.concept,p=dsgCustomPro(c);if(!p)return;p[k]=v;c.protection=`custom:${p.line}:${p.back}:${p.te}`;DSG.drawing=null;dsgPreview()}
+function dsgProtection(v){const c=DSG.design.concept,o=DSG.meta.concept_options.protections[v]||{};c.protection=v==="custom"?DSG.meta.concept_options.custom_protection.default:v;if(o.rollout)c.rollout=true;if(o.fake)c.play_action=true;DSG.drawing=null;dsgPreview()}
 function dsgRole(i,k,v){
   if(k==="route"&&v==="draw"){DSG.drawing={role:i,pts:[],settle:false};dsgDraw();return}
   DSG.design.concept.roles[i][k]=v;DSG.drawing=null;dsgPreview();
@@ -167,7 +172,8 @@ function dsgRunEditor(c){
   return `<div class="card"><h2>Run concept editor</h2>
     <p class="muted fs12">A new or redesigned concept starts unlearned: it gets practised with your offense every week. Players without a task block as usual.</p>
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
-      ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}${pick("carrier","Ball carrier")}</div>
+      ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}${pick("carrier","Ball carrier")}${pick("read","Read")}</div>
+    ${c.read&&c.read!=="none"?`<p class="muted fs12">The quarterback reads this defender, who gets no blocker: he gives the ball to the back or keeps it. Needs shotgun or pistol.</p>`:""}
     ${rows?`<table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a task</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
@@ -187,6 +193,8 @@ function dsgEditor(){
       <label class="muted">Depth <select onchange="dsgConcept('depth',this.value)">${["auto","short","intermediate","deep"].map(x=>opt(x,x,c.depth)).join("")}</select></label>
       <label class="muted"><input type="checkbox" ${c.play_action?"checked":""} onchange="dsgConcept('play_action',this.checked)"> Play action</label>
       <label class="muted"><input type="checkbox" ${c.rollout?"checked":""} onchange="dsgConcept('rollout',this.checked)"> QB rolls out (left)</label>
+      <label class="muted" title="${esc((o.protections[c.protection||"auto"]||{}).note||"")}">Protection <select onchange="dsgProtection(this.value)">${Object.entries(o.protections).map(([k,v])=>opt(k,v.label,dsgCustomPro(c)?"custom":c.protection||"auto")).join("")}</select></label>
+      ${(()=>{const p=dsgCustomPro(c),cp=o.custom_protection;if(!p)return"";const sel=(k,t)=>`<label class="muted">${t} <select onchange="dsgCustomSet('${k}',this.value)">${Object.entries(cp[k]).map(([v,l])=>opt(v,l,p[k])).join("")}</select></label>`;return sel("line","Line")+sel("back","Back")+sel("te","Tight end")})()}
       <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${m.routes.map(r=>opt(r,r.replace(/_/g," "),c.others)).join("")}</select></label></div>
     <table><thead><tr><th>Read</th><th>Player</th><th>Route</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a role</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
