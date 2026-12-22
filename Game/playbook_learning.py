@@ -37,6 +37,8 @@ DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équ
 MINICAMP_RATE = 0.15                          # rookie minicamp : taux de base (x facteur d'apprentissage du joueur, 0,7 à 1,5) sur la base offensive ou défensive de son équipe
 KEEP_FAMILIAR = 0.5                           # nouveau coordinateur : part gardée de la maîtrise d'un jeu de son playbook que le joueur connaissait déjà (le reste : 0)
 SKILL_RATE = 0.6                              # une assignation partagée progresse à ce taux à chaque jeu qui la contient (elle revient dans plusieurs jeux : elle monte plus vite qu'un jeu isolé)
+ROUTE_SPEED = 1.15                             # un tracé se travaille plus vite qu'un autre bloc : les receveurs en ont beaucoup (28) et chaque répétition compte pour la famille
+ROUTE_TRANSFER = 0.2                          # part du gain d'un tracé qui profite aux tracés de sa famille (assignments.ROUTE_FAMILIES)
 KEEP_SKILL = 0.8                              # nouveau coordinateur : part gardée d'une assignation (bloc, protection, tâche de ligne) que son playbook utilise encore
 BASE_DEF_PATH = "Teams/base_defense.csv"      # (team, key) : base défensive de chaque équipe
 STAFF_PATH = "Teams/playbook_staff.csv"       # (team, side, coach) : coordinateurs au dernier apprentissage, pour détecter un changement
@@ -341,7 +343,13 @@ class Book:
         self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
         for s in assignments.skills_for(self._pos.get(pid, ""), play) if skills is None else skills:          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
             ms = self.get(pid, s)
-            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * min(0.6, rate * SKILL_RATE * skill_mult))
+            is_route = s.startswith(assignments.PREFIX + "route:")
+            gain = min(0.6, rate * SKILL_RATE * skill_mult * (ROUTE_SPEED if is_route else 1.0))
+            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * gain)
+            if is_route:                                                                                       # le tracé travaillé fait progresser sa famille
+                for mate in assignments.route_mates(s):
+                    mm = self.get(pid, mate)
+                    self.m[(pid, mate)] = min(100.0, mm + (100.0 - mm) * gain * ROUTE_TRANSFER)
 
     def effective(self, pid, play):
         """Maîtrise d'un jeu telle que le moteur la lit (knowledge.mastery_of) : assignations partagées + maîtrise propre."""

@@ -45,7 +45,7 @@ _SCREENS = frozenset({"screen", "bubble_screen", "swing", "tunnel_screen", "slip
 
 DL_FRONT_TASK = {
     "base": "one_gap", "over": "one_gap", "under": "one_gap", "wide_9": "edge", "bear": "two_gap", "stack_46": "one_gap", "tite": "two_gap", "okie": "two_gap",
-    "odd_stack": "two_gap", "double_edge": "edge", "goal_line": "two_gap", "mug": "one_gap", "amoeba": "edge", "eagle": "two_gap", "quarter_fill": "one_gap",
+    "odd_stack": "two_gap", "double_edge": "edge", "goal_line": "two_gap", "mug": "one_gap", "amoeba": "edge", "eagle": "two_gap", "quarter_fill": "one_gap", "stack_33": "two_gap",
 }
 STUNT_BLITZES = frozenset({"double_a", "cross", "zone", "all_out"})
 CUSTOM_DL_TASK: dict = {}                               # pressions du joueur : technique de la ligne
@@ -116,6 +116,23 @@ def nearest_route(route: str) -> str:
     target = probe(pts)
     return min((n for n in G.ROUTES if n != "block" and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
                key=lambda n: sum((a - b) ** 2 for u, v in zip(probe(G.ROUTES[n][0]), target) for a, b in zip(u, v)))
+
+
+# Familles de tracés : travailler un tracé fait progresser ceux de sa famille (même pied d'appui, même lecture du défenseur) ; Game/playbook_learning.py : ROUTE_TRANSFER
+ROUTE_FAMILIES = (
+    ("slant", "quick_in", "quick_out", "hitch", "flat", "spot", "stick", "bubble", "tunnel", "drag"),                    # jeu rapide
+    ("out", "curl", "comeback", "dig", "deep_out", "deep_cross", "choice", "fade_stop"),                                # intermédiaire : cassures
+    ("go", "post", "corner", "fade", "seam", "double_move", "stick_go"),                                                # vertical
+)
+
+
+def route_mates(skill: str) -> List[str]:
+    """Techniques de tracé de la même famille que `skill` (clé « skill:route:x ») ; [] si ce n'en est pas une."""
+    name = skill[len(PREFIX) + 6:] if skill.startswith(PREFIX + "route:") else ""
+    for fam in ROUTE_FAMILIES:
+        if name in fam:
+            return [f"{PREFIX}route:{r}" for r in fam if r != name]
+    return []
 
 
 def _route_skill(route: str) -> str:

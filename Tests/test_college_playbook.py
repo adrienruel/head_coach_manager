@@ -43,3 +43,32 @@ class CollegePlaybook(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RouteLearning(unittest.TestCase):
+    def test_route_families_are_disjoint_and_known(self):
+        from FootballEngine import geometry as G
+        seen = set()
+        for fam in assignments.ROUTE_FAMILIES:
+            for r in fam:
+                self.assertIn(r, G.ROUTES, r)
+                self.assertNotIn(r, seen, r)
+                seen.add(r)
+
+    def test_route_mates_stay_in_family(self):
+        mates = assignments.route_mates("skill:route:slant")
+        self.assertIn("skill:route:hitch", mates)
+        self.assertNotIn("skill:route:post", mates)
+        self.assertEqual(assignments.route_mates("skill:block:stalk"), [])
+
+    def test_working_a_route_lifts_its_family_less_than_itself(self):
+        import pandas as pd
+        from Game import playbook_learning as PL
+        players = pd.DataFrame([{"player_id": "W1", "exp": 0, "learning": 75, "team": "X", "position": "WR"}])
+        book = PL.Book(players)
+        before = {k: book.get("W1", k) for k in ("skill:route:slant", "skill:route:hitch", "skill:route:post")}
+        book.learn("W1", "slant", 0.3, skills=["skill:route:slant"])
+        gain = {k: book.get("W1", k) - v for k, v in before.items()}
+        self.assertGreater(gain["skill:route:slant"], gain["skill:route:hitch"])
+        self.assertGreater(gain["skill:route:hitch"], 0.0)
+        self.assertAlmostEqual(gain["skill:route:post"], 0.0)
