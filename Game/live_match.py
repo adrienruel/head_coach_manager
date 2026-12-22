@@ -38,6 +38,8 @@ class LiveController:
         burned = LK.labelled(LK.burned(game.tend[them].looks[me], game.teams[them].dc.gameplanning), me)      # ce que leur défense a lu chez vous
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(), "burned": burned[:6],
                                         "nh_package": game._nh_package(game.teams[game.offense])})
+        if ans is not None and ans.get("delay"):
+            return OffCall("11", "delay", "delay", None, None)
         if ans is not None and ans.get("spike"):
             return OffCall("11", "spike", "spike", None, None)
         if ans is not None and ans.get("custom"):
@@ -59,7 +61,7 @@ class LiveController:
 
     def presnap(self, s, call, look, game):
         """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
-        if not self.live.presnap:
+        if not self.live.presnap or self.live.expired or (self.live.real and "offense" in self.live.delegated):
             return None
         me = self.live.user
         view = view2d.look_view(look, me, game.other(me), s.down, s.distance, s.yard_line)
@@ -73,6 +75,10 @@ class LiveController:
         if ans is None or ans.get("keep"):
             return None
         return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
+
+    def snap_elapsed(self):
+        """Horloge réelle : secondes de play clock que vous avez laissé passer avant le snap (None : le rythme habituel du staff)."""
+        return self.live.take_elapsed()
 
     def onside(self, game, kicking):
         """Coup d'envoi de votre équipe : en 2e mi-temps quand vous êtes mené, on vous propose l'onside kick (sinon coup d'envoi normal)."""
@@ -118,7 +124,9 @@ class SpectatorController:
 
 
 class LiveMatch:
-    def __init__(self, save, game_row):
+    def __init__(self, save, game_row, real=False):
+        self.real = bool(real)                               # mode 3D « Game day » : horloge et play clock réelles
+        self.elapsed, self.expired = None, False
         self.year, self.week = save["year"], game_row["week"]
         self.preseason = int(game_row.get("preseason") or 0)             # 1 à 3 : match de présaison (rotation des titulaires, hors classement)
         self.game_id = game_row["game_id"]
@@ -135,8 +143,8 @@ class LiveMatch:
         self.spectate = modes.can_spectate(save)
         self.skip = None                                     # (attaque, mi-temps) de la possession qu'on laisse filer
         self.sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user)
-        self.script = not self.sheet                         # sans feuille : tout se joue à la main
-        self.presnap = bool(save.get("live_presnap", False)) and not self.spectate   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
+        self.script = not self.sheet or self.real                         # sans feuille : tout se joue à la main
+        self.presnap = (self.real or bool(save.get("live_presnap", False))) and not self.spectate   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
         self.sheet_calls = 0
         self.error = None
         self.result = None
@@ -144,12 +152,12 @@ class LiveMatch:
         self._texts = {}
         plans = adapter.build_plans(home, away, self.year, self.game_id)
         self.playoff = bool(game_row.get("playoff"))
-        self.engine = save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
+        self.engine = "2d" if self.real else save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
         controllers = ({t.name: SpectatorController(self) for t in (home, away)} if self.spectate
                        else {self.user: LiveController(self)})
         self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
-                         neutral=str(self.game_id) == "SB")
+                         neutral=str(self.game_id) == "SB", real_clock=self.real)
         self.kits = view2d.with_numbers(view2d.kit_colors(home.name, away.name))
         self._replay_cache = (None, None)
         self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
@@ -176,7 +184,18 @@ class LiveMatch:
             with self.cond:
                 self.finished = True
                 self.pending = None
+                self.recent_from, self.mark = self.mark, len(self.game.events)
                 self.cond.notify_all()
+
+    def take_elapsed(self):
+        e, self.elapsed, self.expired = self.elapsed, None, False
+        return e
+
+    def _clocks(self):
+        """Horloges au début de cette décision : play clock à écouler, horloge de jeu qui tourne ou non, et l'instant où l'IA snappera."""
+        p = self.game.pre
+        return {"pc": p["pc"], "run": p["run"], "hold": p["hold"], "snap_in": p["snap_in"], "clock": self.game.clock, "quarter": self.game.quarter,
+                "user_offense": self.game.offense == self.user and not self.spectate}
 
     def watch(self, offense):
         """Spectateur : pause avant l'action, sauf tant que dure la possession qu'on a demandé de passer."""
@@ -196,6 +215,8 @@ class LiveMatch:
             self.seq += 1
             self.recent_from, self.mark = self.mark, len(self.game.events)
             self.pending = {"id": self.seq, "kind": kind, **info}
+            if self.real:
+                self.pending["clk"] = self._clocks()
             self.answer = None
             self.cond.notify_all()
             while self.answer is None and not self.auto:
@@ -228,6 +249,12 @@ class LiveMatch:
                 raise ValueError("No decisions pending.")
             if payload.get("id") not in (None, self.pending["id"]):
                 raise ValueError("This decision is no longer current.")
+            if self.real:
+                e = payload.get("elapsed")
+                self.elapsed = max(0.0, min(float(e), 40.0)) if isinstance(e, (int, float)) and not isinstance(e, bool) else None
+                self.expired = bool(payload.get("expired"))
+                if payload.get("action") == "timeout":
+                    return self._timeout()
             if self.pending["kind"] == "watch":
                 if payload["action"] == "drive":
                     self.skip = (self.pending["offense"], self.pending["half"])
@@ -240,9 +267,24 @@ class LiveMatch:
             self.cond.wait_for(lambda: self.finished or (self.pending is not None and self.pending["id"] != previous), timeout=WAIT_SECONDS)
             return self.state()
 
+    def _timeout(self):
+        """Temps mort demandé pendant l'avant-snap (horloge réelle) : la décision en cours reste ouverte, la play clock repart à 25."""
+        g = self.game
+        if self.pending["kind"] not in ("offense", "defense", "fourth"):
+            raise ValueError("You can't call a timeout now.")
+        if g.timeouts.get(self.user, 0) <= 0:
+            raise ValueError("No timeouts left.")
+        g._real_timeout(self.user, self.take_elapsed() or 0.0)
+        g._plan_snap()
+        self.pending["clk"] = self._clocks()
+        self.mark = len(g.events)                            # ce temps mort est déjà à l'écran : il ne fait pas partie des actions à montrer ensuite
+        return self.state()
+
     @staticmethod
     def _validate(kind, payload, team=None):
         if kind == "offense":
+            if payload.get("action") == "delay":
+                return {"delay": True}
             if payload.get("spike"):
                 return {"spike": True}
             c = payload.get("call") or {}
@@ -396,17 +438,17 @@ class LiveMatch:
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final,
-                "engine": self.engine, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
+                "engine": self.engine, "real": self.real, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.user)}
 
     def recent_plays(self, events):
         """Actions jouées depuis ta dernière décision, y compris celles que tu n'as pas appelées (coups de pied, défense en tant que OC...) :
         l'interface les enchaîne. Une action sans trace 2D (punt, field goal, touchback...) s'affiche en texte sur le terrain."""
-        if not self.pending or self.engine != "2d":
+        if self.engine != "2d" or not (self.pending or (self.real and self.finished)):
             return []
         out = []
         for e in events[self.recent_from:self.mark]:
-            if e.type in ("timeout", "injury"):
+            if e.type == "injury" or (e.type == "timeout" and not self.real):
                 continue
             if e.play_id not in self._view_cache:
                 self._view_cache[e.play_id] = view2d.play_view(e)
@@ -473,7 +515,8 @@ def options(team=None):
 
 
 # ---------------------------------------------------------------- API
-def start(save):
+def start(save, mode=None):
+    """mode : « 3d » (Game day : horloge et play clock réelles, tout en 3D) ou « 2d » (action par action, rapide)."""
     global CURRENT
     if save.get("phase") not in ("season", "preseason"):
         raise ValueError("No game to play.")
@@ -498,7 +541,7 @@ def start(save):
     from Game import season
     season._write_game_roster()                       # les blessés ne jouent pas
     roster.clear_cache()
-    CURRENT = LiveMatch(save, game)
+    CURRENT = LiveMatch(save, game, real=mode == "3d")
     CURRENT.cond.acquire()
     CURRENT.cond.wait_for(lambda: CURRENT.pending is not None or CURRENT.finished, timeout=WAIT_SECONDS)
     CURRENT.cond.release()

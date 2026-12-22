@@ -121,6 +121,8 @@ def describe(ev, details: bool = False) -> str:
         return "The QB kneels to burn time."
     if t == "spike":
         return "The QB spikes the ball to stop the clock."
+    if t == "penalty" and "delay_of_game" in ev.flags:
+        return f"Delay of game: the play clock ran out ({abs(y)} yards)."
     if t == "penalty":
         return f"Penalty on the {'offense' if ev.result == 'offense_penalty' else 'defense'} ({abs(y)} yards)" + (", automatic 1st down." if ev.first_down else ".")
     play = PLAY_NAMES.get(ev.offense_call.get("play"), ev.offense_call.get("play"))

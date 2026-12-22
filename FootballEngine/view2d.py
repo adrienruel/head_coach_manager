@@ -98,7 +98,7 @@ def play_view(ev) -> dict:
     s = ev.situation
     item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev), "detail": setup_text(ev),
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
-            "score": ev.score_after, "before": s.score, "clock": s.clock, "type": ev.type, "result": ev.result, "yards": ev.yards, "first": ev.first_down, "q": s.quarter, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
+            "score": ev.score_after, "before": s.score, "clock": s.clock, "type": ev.type, "result": ev.result, "yards": ev.yards, "first": ev.first_down, "q": s.quarter, "tm": ev.timing, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
     if ev.trace:
         t = ev.trace
         if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite

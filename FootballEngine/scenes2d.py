@@ -329,14 +329,16 @@ def penalty(off_t, def_t, los: float, ball_y: float, on_offense: bool, yards: in
     s = _snap_scene(off_t, def_t, los, ball_y, "shotgun", "penalty")
     team = [b for b in (s.w.off if on_offense else s.w.dfn) if b.group in ("OL", "DL")]
     guilty = rng.choice(team) if team else None
-    early = abs(yards) <= 5
+    early = 0 < abs(yards) <= 5
+    if not yards:                                                      # retard de jeu : personne n'a bougé
+        guilty = None
     s.frame()
     while s.w.t < 1.7 - 1e-9:
         s.step()
         t = s.w.t
         for b in s.w.bodies:
             b.hold(0.4)
-        if not early:
+        if not early and yards:
             _stand(s)
         if guilty is not None and 0.2 < t < 0.8:
             guilty.steer(guilty.x0 + (1.0 if on_offense else -2.0), guilty.y0 + 0.4, factor=0.6)

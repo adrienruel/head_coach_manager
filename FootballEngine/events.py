@@ -46,6 +46,7 @@ class PlayEvent:
     score_after: Dict[str, int] = field(default_factory=dict)
     next_situation: Optional[Situation] = None
     trace: Optional[Dict[str, Any]] = None      # moteur 2D : positions par pas de 0,1 s (FootballEngine.sim2d.Recorder) ; None sinon
+    timing: Optional[Dict[str, Any]] = None     # horloge réelle (FootballEngine.gameclock) : horloges avant l'avant-snap, au snap et à la fin ; None sinon
 
     def to_dict(self):
         return asdict(self)

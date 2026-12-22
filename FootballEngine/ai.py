@@ -63,7 +63,7 @@ class DefCall:
 
 
 def validate_off_call(call: OffCall):
-    if call.kind == "spike":                               # on jette le ballon au sol pour arrêter l'horloge (rien d'autre à vérifier)
+    if call.kind in ("spike", "delay"):                    # ballon jeté au sol pour arrêter l'horloge, ou play clock tombée à zéro (rien d'autre à vérifier)
         return
     from FootballEngine.playbook import OFF_PERSONNEL, OFFENSE_TAGS
     if call.personnel not in OFF_PERSONNEL:

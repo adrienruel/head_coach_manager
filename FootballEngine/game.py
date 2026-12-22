@@ -11,6 +11,7 @@ from FootballEngine import ai as ai_mod
 from FootballEngine import audibles as AU
 from FootballEngine import team_settings as TSET
 from FootballEngine import gameplan as GP
+from FootballEngine import gameclock
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MO
 from FootballEngine import looks as LK
@@ -62,15 +63,17 @@ PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les tit
 PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
 
-class Game:
+class Game(gameclock.RealClock):
     def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
-                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False):
+                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False):
+        # real_clock : play clock et horloge réelles (FootballEngine/gameclock.py), pour le match en 3D
         # preseason : numéro du match de présaison (1 à 3) ; les titulaires ne jouent qu'une partie du match, puis la rotation fait jouer les remplaçants (voir PRESEASON_*)
         # engine : « abstract » (moteur de référence, simulation de la ligue) ou « 2d » (les jeux de FootballEngine.plays2d sont joués dans
         # l'espace, les autres restent abstraits) ; keep_traces : garder les positions de chaque action 2D (PlayEvent.trace) pour les rejouer
         if engine not in ENGINES:
             raise ValueError(f"Unknown engine: {engine}")
         self.engine, self.keep_traces = engine, keep_traces
+        self._clock_init(real_clock)
         self.ball_y = GEO.MID                    # position du ballon en largeur (moteur 2D : replacé entre les hash marks)
         # history : tendances observées pendant la saison {équipe: {off, cov, blitz}} (FootballEngine.season_tendencies) : scouting préalable
         self.plans = plans or {}                 # {équipe: gameplan.Plan} : focus de la semaine (aucun = pas de bonus)
@@ -206,6 +209,8 @@ class Game:
     def _emit(self, ev: PlayEvent, before: Situation):
         ev.score_after = dict(self.score)
         ev.next_situation = self.situation()
+        if self.real:
+            self._stamp(ev)
         self.events.append(ev)
         return ev
 
@@ -231,6 +236,11 @@ class Game:
         return self._clock_mode() == "hurry"                           # 2-minute drill (fin de mi-temps, ou fin de match en étant mené)
 
     def _runoff(self, kind: str, clock_stops: bool) -> int:
+        total = self._runoff_total(kind, clock_stops)
+        return self._split(kind, clock_stops, total) if self.real else total
+
+    def _runoff_total(self, kind: str, clock_stops: bool) -> int:
+        """Secondes entre le snap de cette action et le snap suivant."""
         rng = self.rng
         if kind in ("kneel",):
             return 40
@@ -248,6 +258,11 @@ class Game:
         before = self.clock
         self.clock = max(0, self.clock - seconds)
         self._two_minute_hit = False
+        if self.real:                                       # l'action va à son terme, l'arrêt vient après
+            if self.quarter in (2, 4) and before > 120 >= self.clock > 0:
+                self._two_minute = self._two_minute_hit = True
+                self._dead()
+            return
         if self.quarter in (2, 4) and before > 120 >= self.clock > 0 and seconds > 6:      # « two-minute warning » : l'horloge s'arrête à 2:00
             self.clock = 120
             self._two_minute = True
@@ -256,6 +271,7 @@ class Game:
     # ------------------------------------------------------------------ changements de possession
     def _flip(self, new_yard: int):
         self.offense = self.other(self.offense)
+        self._dead()
         self.ball_y = GEO.MID
         self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
         self.dist = min(10, 100 - self.yard)
@@ -281,6 +297,9 @@ class Game:
             self._credit_return("kickoff", receiving, kicking, rng.randint(85, 99) if abs_td else max(0, start - KICKOFF_CATCH), abs_td)
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
         ev.players = {"kicker": self._who(kicker)}
+        if self.real and not touchback:
+            ev.seconds = min(self.clock, gameclock.KICK_RETURN)
+            self._tick(ev.seconds)
         self.offense = kicking
         self._flip(start)
         if ret is not None:
@@ -350,6 +369,8 @@ class Game:
         hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
         if rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
             return None
+        if not self._go_snap():
+            return None
         crowd = CROWD_PENALTY if not self.neutral and self.offense == self.away.name else -CROWD_PENALTY if not self.neutral else 0.0
         on_offense = rng.random() < R.clip(0.5 + crowd + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
         ev = self._new_event("penalty", 0)
@@ -376,6 +397,9 @@ class Game:
         rng = self.rng
         self._nh = False
         off_t, def_t = self.teams[self.offense], self.teams[self.other(self.offense)]
+        if self.real and not self._plan_snap():
+            return None                                      # le quart s'est terminé avant le snap
+        late = self.real and self._human(off_t.name)         # horloge réelle : votre pénalité d'avant-snap tombe au snap, pas avant votre appel
         s = self.state()
         if s.quarter == 4 and s.diff > 0 and self.down <= 3 and 0 < self.clock <= self._kneel_window():
             return self._kneel()
@@ -394,7 +418,7 @@ class Game:
                 return self._punt(off_t)
         if self._wants_spike(off_t):
             return self._spike()
-        pen = self._penalty_roll()
+        pen = None if late else self._penalty_roll()
         if pen:
             return self._emit(pen, pen.situation)
         side_strength = self._side_strength(off_t)
@@ -405,6 +429,8 @@ class Game:
             self.ai_off[off_t.name].call(s, self.tend[off_t.name], def_t.name, def_t.dc, side_strength)
         if call.kind == "spike":
             return self._spike()
+        if call.kind == "delay":
+            return self._delay_of_game()
         if call.no_huddle is not None:                                              # votre choix (case « No huddle ») ; la 5-minute offense n'y va jamais
             self._nh = bool(call.no_huddle) and mode != "milk"
             self.ai_off[off_t.name].nh_package = None
@@ -437,6 +463,12 @@ class Game:
             pen = self._motion_penalty(call, off, off_t)
             if pen:
                 return self._emit(pen, pen.situation)
+        if late:
+            pen = self._penalty_roll()
+            if pen:
+                return self._emit(pen, pen.situation)
+        if self.real and self._timing is None and not self._go_snap():
+            return None
         # la défense voit la procédure (formation + motion) et ouvre son carnet : elle peut miser sur le jeu qu'elle attend
         look = LK.key(LK.formation_id(formation, seen_custom), call.motion)
         found = LK.read(self.tend[def_t.name].looks[off_t.name].get(look), def_t.dc.gameplanning)
@@ -620,7 +652,8 @@ class Game:
 
     def _consider_timeouts(self, ev, offense: str, defense: str):
         """Après une action qui a fait tourner l'horloge, la défense puis l'attaque peuvent appeler un temps mort (IA ou contrôleur)."""
-        if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or ev.seconds < 27:
+        runoff = ev.seconds + (self.pre["owed"] or 0.0 if self.pre["run"] else 0.0) if self.real else ev.seconds
+        if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or runoff < 27:
             return
         if self._two_minute_hit:                       # l'avertissement des 2 minutes vient d'arrêter l'horloge : un temps mort ne rendrait que du temps en trop
             return
@@ -629,11 +662,16 @@ class Game:
                 continue
             s = self.state()
             diff = self.score[team] - self.score[self.other(team)]
+            if self.real and self._human(team):                     # horloge réelle : vous arrêtez l'horloge quand vous voulez (bouton)
+                continue
             ctrl = self.controllers.get(team)
             wants = ctrl.timeout(s, game=self) if ctrl and hasattr(ctrl, "timeout") else None
             if wants is None:
                 wants = ai_mod.timeout_choice(self.quarter, self.clock, diff, on_offense, self.yard if on_offense else 100 - self.yard,
-                                              self.timeouts[team], ev.seconds, self.teams[team].hc.aggressiveness, self.rng)
+                                              self.timeouts[team], runoff, self.teams[team].hc.aggressiveness, self.rng)
+            if wants and self.real:
+                self._real_timeout(team, 4.0)
+                return
             if wants:
                 self.timeouts[team] -= 1
                 refund = max(0, ev.seconds - 6)                  # le temps qui aurait coulé avant le snap suivant est conservé
@@ -823,6 +861,8 @@ class Game:
         if mastery is None:
             return None
         if not MO.penalty_roll(self._motion_key(), MO.penalty_probability(mastery, off_t.hc.discipline)):
+            return None
+        if not self._go_snap():
             return None
         ev = self._new_event("penalty", 0)
         ev.result, ev.yards = "offense_penalty", -5
@@ -1123,6 +1163,8 @@ class Game:
     def _spatial(self, ev, res):
         """Moteur 2D : trace de l'action et position du ballon en largeur pour l'action suivante."""
         ev.trace = getattr(res, "trace", None)
+        if ev.trace:
+            self._play_len = len(ev.trace["frames"]) * ev.trace["dt"] - 0.4
         motion = getattr(res, "motion", None)
         if motion:                                                       # ce que la motion a donné : qui bougeait, la défense a-t-elle suivi
             if motion.get("applied"):
@@ -1147,6 +1189,7 @@ class Game:
     # --- mise à jour après un jeu normal
     def _advance(self, ev, yards, result, out_of_bounds, off_t, kind="run"):
         ev.result = ev.result or result
+        self._oob = bool(out_of_bounds)
         ev.seconds = self._runoff(kind, bool(out_of_bounds))
         self._tick(ev.seconds)
         ev.yards = yards
@@ -1171,6 +1214,7 @@ class Game:
     # --- points
     def _score_touchdown(self, ev, team):
         ev.points = 6
+        self._dead()
         self.score[team] += 6
         ev.flags.append("touchdown")
         self._pending_td = team
@@ -1207,6 +1251,8 @@ class Game:
             self._ot_safety = True                             # prolongation : un safety termine le match
 
     def _field_goal(self, off_t, kicker, distance):
+        if not self._go_snap():
+            return None
         snap_delta, bad_snap = self._snap(off_t.name)
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:   # le holder sauve le snap, le coup de pied part mal
             bad_snap, snap_delta = False, snap_delta - 12.0
@@ -1226,6 +1272,8 @@ class Game:
         self._st_snap((off_t.name, "FG"), (self.other(off_t.name), "FGB"))
 
     def _punt(self, off_t):
+        if not self._go_snap():
+            return None
         punter = off_t.best("P")
         snap_delta, bad_snap = self._snap(off_t.name)
         gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta)
@@ -1337,19 +1385,26 @@ class Game:
         if ctrl is not None and hasattr(ctrl, "halftime_plan"):
             return False
         last = self.events[-1] if self.events else None
-        if last is None or last.type not in ("run", "pass", "sack") or last.seconds < 13 or last.turnover or last.touchdown:
+        if last is None or last.type not in ("run", "pass", "sack") or (not self.pre["run"] if self.real else last.seconds < 13) or last.turnover or last.touchdown:
             return False
         return self.rng.random() < R.clip(0.45 + 0.5 * (off_t.oc.play_calling - 50.0) / 50.0, 0.2, 0.95)
 
     def _spike(self):
+        if self.real and self.pre["snap_in"] is not None:
+            self.pre["snap_in"] = min(self.pre["snap_in"], 11.0)
+        if not self._go_snap():
+            return None
         seconds = int(self.rng.uniform(2, 4))
         ev = self._new_event("spike", seconds, result="spike", yards=0)
         self._scene(ev, SCN.spike, self.teams[self.offense], self.teams[self.other(self.offense)], float(self.yard), self.ball_y)
+        self._dead(gameclock.PLAY_CLOCK)
         self._tick(seconds)
         self.down += 1
         return self._emit(ev, ev.situation)
 
     def _kneel(self):
+        if not self._go_snap():
+            return None
         defense = self.other(self.offense)
         seconds = self.KNEEL_RUNOFF
         use_timeout = False
@@ -1357,8 +1412,10 @@ class Game:
             ctrl = self.controllers.get(defense)
             wants = ctrl.timeout(self.state(), game=self) if ctrl and hasattr(ctrl, "timeout") else None
             use_timeout = True if wants is None else bool(wants)
-        if use_timeout:
+        if use_timeout or self.real:
             seconds = self.KNEEL_STOPPED
+        if self.real:
+            self.pre = {"pc": gameclock.PLAY_CLOCK, "run": True, "owed": float(self.KNEEL_RUNOFF - self.KNEEL_STOPPED), "snap_in": None, "hold": 0.0}
         ev = self._new_event("kneel", seconds, result="kneel", yards=-1)
         self._scene(ev, SCN.kneel, self.teams[self.offense], self.teams[defense], float(self.yard), self.ball_y)
         self._tick(seconds)
@@ -1366,7 +1423,9 @@ class Game:
         self.dist += 1
         self.down += 1
         self._emit(ev, ev.situation)
-        if use_timeout and self.clock > 0:
+        if use_timeout and self.clock > 0 and self.real:
+            self._real_timeout(defense, 1.0)
+        elif use_timeout and self.clock > 0:
             self.timeouts[defense] -= 1
             t = self._new_event("timeout", 0, result=defense, flags=[f"left_{self.timeouts[defense]}"])
             self._emit(t, t.situation)
@@ -1388,6 +1447,7 @@ class Game:
 
     def _end_period(self) -> bool:
         """Fin d'un quart (temps écoulé). Retourne True si le match est terminé."""
+        self._dead()
         if self.quarter in (1, 3):
             if self.quarter == 3:
                 self._replan_ai()                                          # le score a pu changer : les staffs IA reprennent leur plan pour le 4e quart
@@ -1450,5 +1510,5 @@ class Game:
 
 
 def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
-                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral).play()
+                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock).play()
