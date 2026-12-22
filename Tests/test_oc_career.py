@@ -249,6 +249,7 @@ class DefensiveCoordinator(unittest.TestCase):
         self.assertTrue(C.route_allowed(s, "/api/depth_set", {"position": "LB"})[0])
         self.assertFalse(C.route_allowed(s, "/api/depth_set", {"position": "QB"})[0])
         self.assertFalse(C.route_allowed(s, "/api/call_sheet_set", {})[0])
+        self.assertTrue(C.route_allowed(s, "/api/call_sheet_set", {"side": "defense"})[0])
         self.assertFalse(C.route_allowed(self.dc_save(), "/api/staff_hire", {"role": "DL"})[0])      # staff défensif seulement dès dc2
         self.assertTrue(C.route_allowed(self.dc_save("dc2", 50), "/api/staff_hire", {"role": "DL"})[0])
         self.assertFalse(C.route_allowed(self.dc_save("dc2", 50), "/api/staff_hire", {"role": "QB"})[0])

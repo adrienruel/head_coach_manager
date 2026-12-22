@@ -1,6 +1,6 @@
 /* Play calling sheet : une feuille plastifiée, la même le lundi (on la remplit) et en match (on appelle dessus).
    Recto « Game plan » : une case par situation. Verso « All plays » : tout le playbook, rangé par concept.
-   Repères de lecture : surligné = la situation du moment ; encre bleue = noté par le coordinateur ; pastille grise = course ; bâtons = déjà appelé dans ce match. */
+   Repères de lecture : surligné = la situation du moment ; encre bleue = noté par le coordinateur ; pastille grise = course (en défense : blitz) ; bâtons = déjà appelé dans ce match. */
 const CS=(()=>{
 let sheet=null,wk={side:"plan",sit:null,s:null};                       // lundi : la feuille du serveur, et la case qu'on remplit
 const TONE={"1st":"d1","2nd_short":"d2","2nd_medium":"d2","2nd_long":"d2","3rd_short":"d3","3rd_medium":"d3","3rd_long":"d3","4th":"d4",red_zone:"rz",goal_line:"gl"};
@@ -77,48 +77,83 @@ function chosen(c,all,action){
   const sel=(k,t,list,none)=>`<label>${t}<select onchange="CS.set('${c}','${k}',this.value)">${none?`<option value="">${none}</option>`:""}${list.map(y=>`<option value="${esc(y.id)}" ${y.id===s[k]?"selected":""} ${y.text?`title="${esc(y.text)}"`:""}>${esc(y.label)}</option>`).join("")}</select></label>`;
   return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${x.kind==="pass"?sel("tag","Built to beat",o.tags,"No tag"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
 
-/* ---------- match : défense ---------- */
+/* ---------- défense (match et lundi) ---------- */
+const PK={"4-3":"4-3","3-4":"3-4",nickel:"Nic",dime:"Dim","3-3-5":"335"},D0={d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",press:false,show:false};
+const DS=c=>live(c)?LS:wk.d,plain=t=>String(t||"").replace(/ \(yours.*$/,""),dlab=(list,id)=>plain((list.find(x=>x.id===id)||{}).label||String(id).replace(/^custom:/,"").replace(/:[^:]*$/,""));
+const dkey=e=>JSON.stringify([e.personnel,e.front||"base",e.coverage,e.blitz||"none"]);
+function ddetail(o,e){const t=(e.tags||[]).filter(Boolean);return [e.adjusted?PK[e.adjusted]+" on your sheet":"",e.front&&e.front!=="base"?dlab(o.front,e.front):"",e.blitz&&e.blitz!=="none"?dlab(o.blitz,e.blitz):"",e.press?"press":"",e.show?"show blitz":"",t.length?(t[1]?"sell out "+t[1]:"stop the "+t[0]):""].filter(Boolean).join(", ")}
+function drow(o,e,x={}){const d=ddetail(o,e),n=x.called&&x.called[e.coverage+"|"+(e.blitz||"none")];
+  return `<div class="csr"><button class="csl" onclick="${x.click}" title="${esc(e.personnel+" "+dlab(o.coverage,e.coverage)+(d?" ("+d+")":""))}"><i class="${e.blitz&&e.blitz!=="none"?"run":""}">${esc(PK[e.personnel]||e.personnel)}</i><b>${esc(dlab(o.coverage,e.coverage))}</b>${d?`<span>${esc(d)}</span>`:""}${tally(n&&n[0])}</button>${x.after||""}</div>`}
+/* schémas demandés au serveur par lots, puis gardés */
+function ddraw(c,list){const g=cache.ddiag=cache.ddiag||{},miss=[...new Set(list.map(dkey))].filter(k=>!(k in g));if(!miss.length)return;
+  miss.forEach(k=>g[k]=null);api("/api/defense_calls?calls="+encodeURIComponent("["+miss.join(",")+"]")).then(r=>{miss.forEach((k,i)=>g[k]=r.diagrams[i]);redraw(c)}).catch(()=>{})}
+const dsvg=(e,big)=>{const g=(cache.ddiag||{})[dkey(e)];return g?playSvg(g,big):`<div class="csblank"></div>`};
+function nowDef(l,p){const sh=l.call_sheet,k=sh.now[0];
+  if(p.sheet&&p.sheet.entries.length)return{key:p.sheet.situation,from:"mine",list:p.sheet.entries,also:p.suggest||[]};
+  return p.suggest&&p.suggest.length?{key:k,from:"suggest",list:p.suggest,also:[]}:{key:k,from:"staff",list:sh.defense.staff[k]||[],also:[]}}
+function callD(from,key,i){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="defense")return;const e=from==="suggest"?p.suggest[i]:from==="now"?nowDef(LIVE,p).list[i]:LIVE.call_sheet.defense[from][key][i];if(!e)return;
+  const {label,detail:_,adjusted,...c}=e;liveSend({action:"call",call:c})}
+/* composer un appel : personnel, front, couverture, pression, réglages */
+function dfix(s,o){const has=(list,id)=>list.some(x=>x.id===id&&dfit(s,x));if(s.d_front&&!has(o.front||[],s.d_front))s.d_front="";if(!has(o.coverage,s.d_coverage))s.d_coverage="cover_3";if(!has(o.blitz,s.d_blitz))s.d_blitz="none"}
+const dfit=(s,x)=>!x.personnel||(Array.isArray(x.personnel)?x.personnel.includes(s.d_personnel):x.personnel===s.d_personnel);
+const dcall=s=>({personnel:s.d_personnel,coverage:s.d_coverage,blitz:s.d_blitz,tags:[s.d_tag1||null,s.d_tag1&&s.d_tag2||null],press:!!s.press,show:!!s.show,front:s.d_front||null});
+function build(c,action){
+  const s=DS(c),o=opts(c);dfix(s,o);const e=dcall(s);ddraw(c,[e]);
+  const box=(t,rows)=>`<section class="csbox"><h3>${t}</h3>${rows}</section>`,opt=(on,k,v,t,sub)=>`<div class="csr"><button class="csl${on?" on":""}" aria-pressed="${!!on}" onclick="CS.dset('${c}','${k}',${q(v)})"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</button></div>`;
+  const list=(k,items)=>items.map(x=>opt(s[k]===x.id,k,x.id,x.label)).join("");
+  return `<div class="csback"><div class="csgrid def">${box("Personnel",list("d_personnel",o.def_personnel))}${box("Coverage",list("d_coverage",o.coverage.filter(x=>dfit(s,x))))}
+      ${box("Front",list("d_front",[{id:"",label:"Base"},...(o.front||[]).filter(x=>dfit(s,x))]))}${box("Pressure",list("d_blitz",o.blitz.filter(x=>dfit(s,x))))}
+      ${box("Adjustments",opt(s.press,"press",!s.press,"Press coverage","man: jams the short, exposes the deep")+opt(s.show,"show",!s.show,"Show blitz",s.d_blitz==="none"?"bluff, they drop late":"they come from the line")
+        +o.def_tags.first.map(t=>opt(s.d_tag1===t,"d_tag1",s.d_tag1===t?"":t,t==="run"?"Stop the run":"Stop the pass")).join("")+(s.d_tag1?o.def_tags.second[s.d_tag1].map(t=>opt(s.d_tag2===t,"d_tag2",s.d_tag2===t?"":t,"Sell out "+t,"riskier")).join(""):""))}</div>
+    <aside class="csplay"><h4>${esc(dlab(o.coverage,e.coverage))}</h4>${dsvg(e,true)}<p class="muted">${esc([e.personnel,ddetail(o,e)].filter(Boolean).join(", "))}</p>${action}</aside></div>`}
 function defense(l){
-  const p=l.pending,o=l.options,b=null,kit=(l.kits||{})[l.user]||{},dp=LS.d_personnel,fit=x=>!x.personnel||(Array.isArray(x.personnel)?x.personnel.includes(dp):x.personnel===dp);
-  const box=(t,rows)=>`<section class="csbox"><h3>${t}</h3>${rows}</section>`,opt=(on,js,t,sub)=>`<div class="csr"><button class="csl${on?" on":""}" aria-pressed="${!!on}" onclick="${js}"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</button></div>`;
-  const list=(k,cur,items)=>items.map(x=>opt(cur===x.id,`pickLS('${k}',${q(x.id)})`,x.label)).join("");
-  const pick=(p.suggest||[]).map((x,i)=>`<button class="cscard pen" onclick="CS.callD(${i})"><b><kbd>${i+1}</kbd>${esc(x.label)}</b><span>${esc(x.detail)}</span></button>`).join("");
-  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m","Your defense",`${ordinal(p.down)} & ${p.distance}, they send personnel ${esc(p.off_personnel)}`)}<div class="csbody">
-    ${pick?`<section class="csnow def"><h3>Your coordinator's picks</h3><div class="cscards">${pick}</div></section>`:""}${lookList(p.burned,"Your notebook on them:","good")}
-    <div class="csgrid def">${box("Personnel",list("d_personnel",dp,o.def_personnel))}${box("Coverage",list("d_coverage",coverFor(dp),o.coverage.filter(fit)))}
-      ${box("Front",list("d_front",frontFor(dp)||"",[{id:"",label:"Base"},...(o.front||[]).filter(fit)]))}${box("Pressure",list("d_blitz",blitzFor(dp),o.blitz.filter(fit)))}
-      ${box("Adjustments",opt(LS.press,"pickLS('press',!LS.press)","Press coverage","man: jams the short, exposes the deep")+opt(LS.show,"pickLS('show',!LS.show)","Show blitz",blitzFor(dp)==="none"?"bluff, they drop late":"they come from the line")
-        +o.def_tags.first.map(t=>opt(LS.d_tag1===t,`CS.tag1('${t}')`,t==="run"?"Stop the run":"Stop the pass")).join("")+(LS.d_tag1?o.def_tags.second[LS.d_tag1].map(t=>opt(LS.d_tag2===t,`pickLS('d_tag2',LS.d_tag2==='${t}'?'':'${t}')`,"Sell out "+t,"riskier")).join(""):""))}</div></div>
-    <div class="row csfoot"><span class="row ml-auto"><button class="btn primary" onclick="liveCall()">Call Defense</button><button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button></span></div></div>`}
-function callD(i){const x=LIVE&&LIVE.pending&&LIVE.pending.suggest&&LIVE.pending.suggest[i];if(!x)return;const {label,detail:_,...c}=x;liveSend({action:"call",call:c})}
+  const p=l.pending,o=l.options,kit=(l.kits||{})[l.user]||{},sh=l.call_sheet,D=sh.defense,side=LS.dside||"plan",label=k=>(sh.situations.find(s=>s.id===k)||{}).label||"";
+  const toggle=`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["build","Build a call"]].map(([k,t])=>`<button aria-pressed="${side===k}" onclick="CS.dside('${k}')">${t}</button>`).join("")}</div>`;
+  let body;
+  if(side==="build")body=build("m","");
+  else{const n=nowDef(l,p),empty=!Object.keys(D.mine).length;ddraw("m",n.list);
+    body=`<section class="csnow ${TONE[n.key]}"><h3>${esc(label(n.key))}<small>${n.from==="mine"?"from your sheet":"your coordinator's picks"}</small></h3><div class="cscards">${n.list.map((e,i)=>`<button class="cscard${n.from==="mine"?"":" pen"}" onclick="CS.callD('now','',${i})">${dsvg(e)}<b><kbd>${i+1}</kbd>${esc(dlab(o.coverage,e.coverage))}</b><span>${esc([e.personnel,ddetail(o,e)].filter(Boolean).join(", "))}${tally(((D.called||{})[e.coverage+"|"+(e.blitz||"none")]||[])[0])}</span></button>`).join("")}</div>
+      ${n.also.length?`<div class="csalso"><em>Your coordinator would call</em>${n.also.map((e,i)=>drow(o,e,{click:`CS.callD('suggest','',${i})`,called:D.called})).join("")}</div>`:""}</section>${lookList(p.burned,"Your notebook on them:","good")}
+      <div class="csgrid">${sh.situations.map(s=>{const from=(D.mine[s.id]||[]).length?"mine":"staff";return `<section class="csbox ${TONE[s.id]}${from==="mine"?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${(D[from][s.id]||[]).map((e,i)=>drow(o,e,{click:`CS.callD('${from}','${s.id}',${i})`,called:D.called})).join("")}</section>`}).join("")}</div>
+      <p class="cskey">${empty?"You wrote no defensive sheet for this game, so your coordinator filled it in (blue ink). Write yours at the Monday coaches meeting.":"Black ink: your calls. Blue ink: added by your coordinator."} Gray box: blitz. Tally marks: calls in this game.</p>`}
+  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m","Your defense",`${ordinal(p.down)} & ${p.distance}, they send personnel ${esc(p.off_personnel)}`,toggle)}<div class="csbody">${body}</div>
+    <div class="row csfoot"><span class="row ml-auto">${side==="build"?`<button class="btn primary" onclick="liveCall()">Call Defense</button>`:""}<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button></span></div></div>`}
 /* changement de jeu à la ligne */
 function audibles(o,list,kind){const groups=[];list.forEach(x=>{const k=x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
   return `<div class="csheet"><div class="cscols">${groups.map(g=>`<section class="csbox"><h3>${esc(g.k)}</h3>${g.list.map(x=>`<div class="csr"><button class="csl" onclick="liveSend({action:'call',call:${q({kind,play:x.id})}})"><b>${esc(x.label)}</b></button></div>`).join("")}</section>`).join("")}</div></div>`}
 
 /* ---------- lundi : on écrit la feuille ---------- */
+const isD=()=>wk.unit==="defense",data=()=>isD()?sheet.defense:sheet.sheet;
 function week(){
-  const el=document.getElementById("sheetCard");if(!el||!sheet)return;const o=sheet.options,b=book("w"),lab=k=>sheet.situations.find(s=>s.id===k).label;
-  wk.s=wk.s||{kind:"pass",personnel:"11",play:null,custom:null,formation:"",motion:"",tag:"",q:"",cat:"run"};
-  const box=(s,edit)=>{const list=sheet.sheet[s.id]||[];return `<section class="csbox ${TONE[s.id]}${wk.sit===s.id?" now":""}"><h3>${esc(s.label)}</h3>${list.map((e,i)=>row(o,b,e,{click:`CS.show('${s.id}',${i})`,after:`<button class="csx" aria-label="Remove ${esc(nameOf(o,e))}" title="Remove" onclick="CS.del('${s.id}',${i})">✕</button>`})).join("")}
-    ${edit&&list.length<sheet.max?`<div class="csr"><button class="csl add" onclick="CS.open('${s.id}')"><b>Add a play</b></button></div>`:""}</section>`};
-  const empty=sheet.situations.filter(s=>!(sheet.sheet[s.id]||[]).length).length,sit=wk.sit&&sheet.situations.find(s=>s.id===wk.sit),full=sit&&(sheet.sheet[sit.id]||[]).length>=sheet.max;
+  const el=document.getElementById("sheetCard");if(!el||!sheet)return;const o=sheet.options,b=book("w"),can=sheet.can||{offense:true,defense:true};
+  wk.s=wk.s||{kind:"pass",personnel:"11",play:null,custom:null,formation:"",motion:"",tag:"",q:"",cat:"run"};wk.d=wk.d||{...D0};
+  if(!can[wk.unit||"offense"])wk.unit=can.offense?"offense":"defense";
+  const def=isD(),all=data(),word=def?"call":"play",nm=e=>def?dlab(o.coverage,e.coverage):nameOf(o,e);
+  const box=(s,edit)=>{const list=all[s.id]||[];return `<section class="csbox ${TONE[s.id]}${wk.sit===s.id?" now":""}"><h3>${esc(s.label)}</h3>${list.map((e,i)=>{const x={click:`CS.show('${s.id}',${i})`,after:`<button class="csx" aria-label="Remove ${esc(nm(e))}" title="Remove" onclick="CS.del('${s.id}',${i})">✕</button>`};return def?drow(o,e,x):row(o,b,e,x)}).join("")}
+    ${edit&&list.length<sheet.max?`<div class="csr"><button class="csl add" onclick="CS.open('${s.id}')"><b>Add a ${word}</b></button></div>`:""}</section>`};
+  const empty=sheet.situations.filter(s=>!(all[s.id]||[]).length).length,sit=wk.sit&&sheet.situations.find(s=>s.id===wk.sit),full=sit&&(all[sit.id]||[]).length>=sheet.max;
+  const action=sit&&(full?`<p class="muted">This box is full (${sheet.max} ${word}s). Remove one to add another.</p>`:`<button class="btn primary" onclick="CS.add()">Add to ${esc(sit.label)}</button>`);
+  const units=can.offense&&can.defense?`<div class="cssides" role="group" aria-label="Side of the ball">${[["offense","Offense"],["defense","Defense"]].map(([k,t])=>`<button aria-pressed="${(wk.unit||"offense")===k}" onclick="CS.unit('${k}')">${t}</button>`).join("")}</div>`:"";
   el.className="csheet csweek";
-  el.innerHTML=sit?head("w","Play calling sheet",`adding to ${esc(sit.label)}`,`<div class="cssides"><button onclick="CS.open(null)">Back to the sheet</button></div>`)+`<div class="csbody"><div class="cstarget">${box(sit,false)}</div>${allPlays("w",full?`<p class="muted">This box is full (${sheet.max} plays). Remove one to add another.</p>`:`<button class="btn primary" onclick="CS.add()">Add to ${esc(sit.label)}</button>`)}</div>`
-    :head("w","Play calling sheet","",empty?`<div class="cssides"><button onclick="CS.fill()">Let the coordinator fill the ${empty===sheet.situations.length?"sheet":`${empty} empty box${empty>1?"es":""}`}</button></div>`:"")+`<div class="csbody"><p class="cskey">Up to ${sheet.max} plays for each situation. Your team rehearses them all week. On Sunday this is the sheet you call from; in a simulated game your offense draws its plays from it, and your coordinator decides wherever a box is empty.</p>
+  el.innerHTML=sit?head("w","Play calling sheet",`${def?"defense":"offense"}, adding to ${esc(sit.label)}`,`<div class="cssides"><button onclick="CS.open(null)">Back to the sheet</button></div>`)+`<div class="csbody"><div class="cstarget">${box(sit,false)}</div>${def?build("w",action):allPlays("w",action)}</div>`
+    :head("w","Play calling sheet",units?"":def?"defense":"offense",units+(empty?`<div class="cssides fill"><button onclick="CS.fill()">Let the coordinator fill the ${empty===sheet.situations.length?"sheet":`${empty} empty box${empty>1?"es":""}`}</button></div>`:""))+`<div class="csbody"><p class="cskey">Up to ${sheet.max} ${word}s for each situation. On Sunday this is the sheet you call from. In a simulated game your ${def?"defense":"offense"} draws its ${word}s from it, and your coordinator decides wherever a box is empty.
+      ${def?"If the offense sends heavier or lighter personnel than you planned for, he keeps the call and changes the players. ":""}Part of every ${def?"defensive ":""}practice goes to these ${word}s: a short sheet gives each one more reps.</p>
       <div class="csgrid">${sheet.situations.map(s=>box(s,true)).join("")}</div></div>`}
-async function save(next){try{sheet=await api("/api/call_sheet_set",{sheet:next});week()}catch(e){toast(e.message,true)}}
+async function save(next){try{sheet=await api("/api/call_sheet_set",{sheet:next,side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}
+const top0=()=>{const e=document.querySelector(".gdpanel");if(e)e.scrollTop=0};
 const focusFind=()=>{const e=document.getElementById("csq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
 return{offense,defense,audibles,call,callD,lab:nameOf,
-  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){callD(n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;const w=nowPlays(LIVE,p);if(w.list[n-1])call('now',w.key,n-1);return true},
-  side(c,k){LS.side=k;redraw(c)},cat(c,k){const s=S(c);s.cat=k;s.q="";redraw(c)},find(c,v){S(c).q=v;redraw(c);focusFind()},set(c,k,v){S(c)[k]=v;redraw(c)},
+  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;callD("now","",n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;const w=nowPlays(LIVE,p);if(w.list[n-1])call('now',w.key,n-1);return true},
+  side(c,k){LS.side=k;redraw(c);top0()},cat(c,k){const s=S(c);s.cat=k;s.q="";redraw(c)},find(c,v){S(c).q=v;redraw(c);focusFind()},set(c,k,v){S(c)[k]=v;redraw(c)},
   pick(c,id){const s=S(c),o=opts(c),again=s.play===id;s.play=id;s.custom=null;if(s.only)s.formation=s.only;s.kind=o.run.some(x=>x.id===id)?"run":"pass";if(s.kind==="run")s.tag="";if(again&&live(c))liveCall();else{redraw(c);const a=document.querySelector(".csplay");if(a&&matchMedia("(max-width:640px)").matches)a.scrollIntoView({block:live(c)?"start":"center"})}},
   pickMine(c,i){const s=S(c);s.custom=cache.playbook.custom_plays[i].name;s.play=null;redraw(c)},
-  tag1(t){LS.d_tag1=LS.d_tag1===t?"":t;LS.d_tag2="";renderLive()},
+  dset(c,k,v){const s=DS(c);s[k]=v;if(k==="d_tag1")s.d_tag2="";redraw(c)},dside(k){LS.dside=k;renderLive();top0()},unit(k){wk.unit=k;wk.sit=null;week()},
   async load(){sheet=await api("/api/call_sheet");wk.sit=null;week()},
   open(k){wk.sit=k;if(wk.s){wk.s.play=wk.s.custom=null;wk.s.q=""}week();const e=document.getElementById("sheetCard");if(e)e.scrollIntoView({block:"start"})},
-  add(){const s=wk.s;if(!s.play&&!s.custom){toast("Pick a play first",true);return}
-    const e=s.custom?{custom:s.custom}:{personnel:s.personnel,kind:s.kind,play:s.play,tag:s.kind==="pass"?s.tag:"",formation:s.formation,motion:s.motion},list=sheet.sheet[wk.sit]||[];
-    if(list.some(x=>same(x,e))){toast("This play is already in the box",true);return}save({...sheet.sheet,[wk.sit]:[...list,e]})},
-  del(k,i){save({...sheet.sheet,[k]:sheet.sheet[k].filter((_,j)=>j!==i)})},
-  show(k,i){const e=sheet.sheet[k][i];if(!e.custom&&typeof showPlay==="function")showPlay(e.play)},
-  async fill(){try{toast("Your coordinator is writing…");sheet=await api("/api/call_sheet_fill",{});week()}catch(e){toast(e.message,true)}}}})();
+  add(){const s=wk.s,list=data()[wk.sit]||[],put=(e,eq)=>{if(list.some(x=>eq(x,e))){toast(`This ${isD()?"call":"play"} is already in the box`,true);return}save({...data(),[wk.sit]:[...list,e]})};
+    if(isD())return put(dcall(wk.d),(a,b)=>dkey(a)===dkey(b)&&!!a.press===!!b.press&&!!a.show===!!b.show&&String((a.tags||[]).filter(Boolean))===String(b.tags.filter(Boolean)));
+    if(!s.play&&!s.custom){toast("Pick a play first",true);return}
+    put(s.custom?{custom:s.custom}:{personnel:s.personnel,kind:s.kind,play:s.play,tag:s.kind==="pass"?s.tag:"",formation:s.formation,motion:s.motion},same)},
+  del(k,i){save({...data(),[k]:data()[k].filter((_,j)=>j!==i)})},
+  show(k,i){const e=data()[k][i];if(isD()){wk.d={d_personnel:e.personnel,d_coverage:e.coverage,d_blitz:e.blitz||"none",d_front:e.front||"",d_tag1:(e.tags||[])[0]||"",d_tag2:(e.tags||[])[1]||"",press:e.press,show:e.show};CS.open(k)}else if(!e.custom&&typeof showPlay==="function")showPlay(e.play)},
+  async fill(){try{toast("Your coordinator is writing…");sheet=await api("/api/call_sheet_fill",{side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}}})();

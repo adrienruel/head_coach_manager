@@ -499,8 +499,10 @@ def defense_diagram(front="base", coverage="cover_3", blitz="none", personnel=No
     (FootballEngine/geometry.defense_alignment: front geometry + coverage), and each defender's assignment:
     rush (arrow to the QB), man (line to his receiver), zone (circle on his landmark). `personnel` defaults to the front's first allowed package.
     """
-    from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS, DEF_PERSONNEL
-    d = DEF_FRONTS[front]
+    from FootballEngine import playbook as PB
+    from FootballEngine.playbook import DEF_PERSONNEL
+    BLITZES, COVERAGES = {**PB.CUSTOM_BLITZES, **PB.BLITZES}, {**PB.CUSTOM_COVERAGES, **PB.COVERAGES}      # vos créations se dessinent comme les autres
+    d = {**PB.CUSTOM_FRONTS, **PB.DEF_FRONTS}[front]
     code = personnel if personnel in DEF_PERSONNEL else next((p for p in d.personnel if p in DEF_PERSONNEL), "nickel")
     dp = DEF_PERSONNEL[code]
     off_code, snap = DEF_VS_OFFENSE[code]
@@ -515,6 +517,10 @@ def defense_diagram(front="base", coverage="cover_3", blitz="none", personnel=No
     pool = [p for g in b.pool for p in groups[g]] if b.extra_rushers else []
     pool += [p for g in groups.values() for p in g if p not in pool] if len(pool) < b.extra_rushers else []
     rushers = list(dfn.dl) + pool[:b.extra_rushers]
+    mine = PB.CUSTOM_PRESSURES.get(blitz)
+    if mine:                                                                      # votre pression : exactement ceux que vous envoyez (« dl1 », « lb2 », « cb1 »...)
+        sent = {r["who"] for r in mine["rushers"]}
+        rushers = [p for g, ps in (("dl", dfn.dl), ("lb", dfn.lb), ("cb", dfn.cb), ("s", dfn.s)) for i, p in enumerate(ps, 1) if f"{g}{i}" in sent]
     slots, jobs = G.defense_alignment(dfn, coverage, rushers, off_slots, los, by)
     flip = lambda y: round(G.FIELD_W - y, 1)                                      # noqa: E731
     pos = lambda s: [flip(s.y), round(s.x - los, 1)]                              # noqa: E731
@@ -538,6 +544,21 @@ def defense_diagram(front="base", coverage="cover_3", blitz="none", personnel=No
             routes.append({"label": s.label, "kind": "zone", "deep": bool(job.deep), "pts": [[flip(job.y), round(job.x - los, 1)]], "settle": True, "start": start})
     return {"front": front, "front_name": d.name, "coverage": coverage, "coverage_name": COVERAGES[coverage].name, "blitz": blitz, "blitz_name": b.name,
             "personnel": code, "against": FORMATIONS[form]["set_label"], "players": players, "routes": routes}
+
+
+def defense_calls(save, calls: str):
+    """Schémas de plusieurs appels défensifs (play calling sheet). `calls` : liste JSON de [personnel, front, couverture, blitz] ; None pour un appel qui n'existe plus."""
+    import json
+    from FootballEngine import callsheet
+    callsheet.def_register(save.get("team"))
+    out = []
+    for personnel, front, coverage, blitz in json.loads(calls or "[]")[:40]:
+        try:
+            d = defense_diagram(front or "base", coverage, blitz or "none", personnel)
+            out.append({"players": d["players"], "routes": d["routes"], "front": d["front"]})
+        except KeyError:
+            out.append(None)
+    return {"diagrams": out}
 
 
 def defense_team_view(save):

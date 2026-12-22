@@ -103,6 +103,48 @@ class CallSheet(unittest.TestCase):
         self.assertGreater(sum(e.offense_call.get("play") == "slant" for e in firsts) / len(firsts), 0.8)
 
 
+NICKEL = {"personnel": "nickel", "coverage": "cover_4", "blitz": "lb", "front": "over"}
+
+
+class DefenseSheet(unittest.TestCase):
+    def test_validation_and_stale_creations(self):
+        out = callsheet.validate_def_sheet({"1st": [NICKEL, {**NICKEL, "front": "custom:Gone:12345678"}]}, "Patriots")
+        self.assertEqual(len(out["1st"]), 1)                                              # un front supprimé du playbook quitte la feuille
+        with self.assertRaises(ValueError):
+            callsheet.validate_def_sheet({"1st": [{**NICKEL, "coverage": "zzz"}]})
+
+    def test_same_call_with_the_right_players(self):
+        self.assertEqual(callsheet.match_personnel(NICKEL, "11"), NICKEL)
+        heavy = callsheet.match_personnel(NICKEL, "22")
+        self.assertEqual((heavy["personnel"], heavy["coverage"], heavy["blitz"], heavy["adjusted"]), ("4-3", "cover_4", "lb", "nickel"))
+        self.assertEqual(callsheet.match_personnel({**NICKEL, "personnel": "3-4", "front": None}, "10")["personnel"], "nickel")
+        self.assertIsNone(callsheet.match_personnel({**NICKEL, "coverage": "custom:Mine:12345678"}, "22"))
+        sheet = {"1st": [NICKEL, {"personnel": "3-4", "coverage": "cover_2"}]}
+        for seed in range(6):                                                             # l'appel écrit pour ce personnel passe avant celui qu'il faut adapter
+            self.assertEqual(callsheet.pick_def(sheet, 1, 10, 40, "12", random.Random(seed)).coverage, "cover_2")
+        self.assertIsNone(callsheet.pick_def(sheet, 3, 9, 40, "11", random.Random(1)))
+
+    def test_engine_follows_the_defensive_sheet(self):
+        sheet = callsheet.validate_def_sheet({"1st": [NICKEL]})
+        res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, controllers={"Patriots": callsheet.SheetController({}, "Patriots", sheet)})
+        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.defense == "Patriots" and e.situation.down == 1 and e.situation.yard_line < 80]
+        self.assertGreater(len(firsts), 8)
+        self.assertGreater(sum(e.defense_call["coverage"] == "cover_4" for e in firsts) / len(firsts), 0.9)
+        for e in firsts:
+            if e.offense_call["personnel"] in ("12", "13", "21", "22") and "no_huddle" not in e.offense_call:
+                self.assertIn(e.defense_call["personnel"], ("4-3", "3-4"))
+
+    def test_practice_gives_a_share_of_its_reps_to_the_sheet(self):
+        from Game import playbook_learning as PL
+        learn = {"slant": 0.02, "curl": 0.02}
+        self.assertEqual(PL.with_sheet(learn, []), learn)
+        for n in (1, 5, 30):
+            out = PL.with_sheet(learn, [f"p{i}" for i in range(n)])
+            self.assertAlmostEqual(sum(out.values()), 0.04)                               # rien de gratuit : le total des répétitions ne bouge pas
+            self.assertAlmostEqual(out["p0"], 0.04 * PL.SHEET_SHARE / n)
+        self.assertEqual(set(callsheet.def_keys({"1st": [NICKEL]}, "Patriots")), {"front:over", "cov:cover_4", "blitz:lb"})
+
+
 class TrainingInjuries(unittest.TestCase):
     def test_rate_scales_with_intensity_and_is_lower_than_certain(self):
         rng = np.random.default_rng(3)
@@ -185,6 +227,17 @@ class WeekFlow(unittest.TestCase):
         self.assertEqual([e["play"] for e in out["1st"]], ["inside_left"])                 # vos jeux ne bougent pas
         self.assertEqual(set(out), set(callsheet.SITUATIONS))
         self.assertEqual(week_days.fill_sheet(self.save)["sheet"], out)                    # plus rien à remplir
+
+    def test_both_sheets_live_side_by_side(self):
+        from Game import playbook_learning as PL
+        from Game import week_days
+        week_days.set_sheet(self.save, {"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}]})
+        out = week_days.set_sheet(self.save, {"3rd_long": [NICKEL]}, "defense")
+        self.assertEqual((list(out["sheet"]), list(out["defense"])), (["1st"], ["3rd_long"]))
+        self.assertEqual((PL.sheet_plays(self.save), PL.sheet_defense(self.save)), (["inside_left"], ["front:over", "cov:cover_4", "blitz:lb"]))
+        out = week_days.fill_sheet(self.save, side="defense")
+        self.assertEqual((set(out["defense"]), list(out["sheet"])), (set(callsheet.SITUATIONS), ["1st"]))
+        self.assertEqual(out["defense"]["3rd_long"][0]["coverage"], "cover_4")
 
 
 if __name__ == "__main__":

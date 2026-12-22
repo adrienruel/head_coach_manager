@@ -31,6 +31,7 @@ OFF_PLAYS = list(RUN_PLAYS) + list(PASS_CONCEPTS)
 CAMP_MIN, CAMP_MAX = 4, 12                    # jeux de la base offense
 CAMP_RATE = 0.32                              # taux du training camp pour un joueur moyen, staff moyen, 8 jeux
 WEEK_RATE = 0.05                              # taux d'une semaine d'entraînement sur un jeu (6 jeux travaillés)
+SHEET_SHARE = 0.25                            # part de chaque séance donnée aux jeux de votre play calling sheet
 SNAP_RATE = 0.006                             # taux d'un snap en match
 DECAY_OFFSEASON = 0.65                        # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
@@ -608,13 +609,40 @@ def ai_camps(save):
 def user_week_plays(save):
     """Jeux travaillés cette semaine par votre équipe : play calling sheet + focus offensifs du meeting (à défaut : la base offense)."""
     team = save.get("team")
-    sheet = adapter.load_call_sheet(save["year"], team) if team else {}
-    mine = [callsheet.to_call(e, team) for entries in (sheet or {}).values() for e in entries]
-    plays = [c.play for c in mine if c is not None]
+    plays = sheet_plays(save)
     for f in (save.get("gameplan") or {}).get("offense", []):
         plays += list(FOCUS_PLAYS.get(f, ()))
     plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
     return (plays or load_base().get(team, [])) + my_concepts(team)          # un concept créé se travaille chaque semaine
+
+
+def sheet_plays(save):
+    """Jeux écrits sur votre play calling sheet d'attaque (sans doublon)."""
+    team = save.get("team")
+    if not team or not save.get("year"):
+        return []
+    calls = [callsheet.to_call(e, team) for entries in (adapter.load_call_sheet(save["year"], team) or {}).values() for e in entries]
+    return [p for p in dict.fromkeys(c.play for c in calls if c is not None) if p in RUN_PLAYS or p in PASS_CONCEPTS]
+
+
+def sheet_defense(save):
+    """Clés défensives de votre play calling sheet (fronts, couvertures, blitzes)."""
+    team = save.get("team")
+    return callsheet.def_keys(adapter.load_call_sheet(save["year"], team, "defense"), team) if team and save.get("year") else []
+
+
+def with_sheet(learn, sheet):
+    """
+    Une séance donne une part de ses répétitions (SHEET_SHARE) aux jeux de la feuille : le total ne bouge pas, une feuille courte se travaille à fond, une feuille longue
+    en surface. Sans feuille, la séance reste telle quelle.
+    """
+    if not sheet or not learn:
+        return learn
+    out = {k: r * (1.0 - SHEET_SHARE) for k, r in learn.items()}
+    each = SHEET_SHARE * sum(learn.values()) / len(sheet)
+    for k in sheet:
+        out[k] = out.get(k, 0.0) + each
+    return out
 
 
 def my_fronts(team):
@@ -825,34 +853,36 @@ def apply_day_activities(save, book, activities):
     concept_dil = 1.0 / max(1, len(concepts)) ** 0.7                        # plus il y en a, moins chacun progresse
     fronts = my_fronts(team) + my_pressures(team) + my_coverages(team)
     front_dil = 1.0 / max(1, len(fronts)) ** 0.7
+    on_sheet, on_sheet_def = sheet_plays(save), sheet_defense(save)
+    passive_learn = with_sheet({k: WEEK_RATE * base_dil / DP.STD_PLAY_SLOTS for k in base_def}, on_sheet_def)
     n = 0
     for act in activities:
         eff = DP.effect(act)
         if not (eff["learn"] or eff["sit"]):
             continue
+        learn_off = with_sheet({k: r for k, r in eff["learn"].items() if ":" not in k}, on_sheet)
+        learn_def = with_sheet({k: r for k, r in eff["learn"].items() if ":" in k}, on_sheet_def)
         # séance d'attaque (jeux, packages) : la défense travaille sa base en même temps (équipes au complet) ; une semaine type de 4 séances = le pas hebdomadaire de la défense
         passive = bool(eff["learn"]) and any(":" not in k for k in eff["learn"]) and base_def
         for pid in mine:
             if passive and pid not in book._offense:
                 mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
-                for key in base_def:
-                    book.learn(pid, key, WEEK_RATE * book.factor(pid) * coord_def * base_dil / DP.STD_PLAY_SLOTS, mult)
+                for key, rate in passive_learn.items():
+                    book.learn(pid, key, rate * book.factor(pid) * coord_def, mult)
             offense = pid in book._offense
             f = book.factor(pid)
             if eff["learn"]:
                 if offense:                                                   # les jeux : l'attaque ; les clés « front: / cov: / blitz: » : la défense (séances de défense)
                     mult = _skill_mult(team, book._pos.get(pid, ""), coord)
-                    for play, rate in eff["learn"].items():
-                        if ":" not in play:
-                            book.learn(pid, play, rate * f * coord / cx, mult)
+                    for play, rate in learn_off.items():
+                        book.learn(pid, play, rate * f * coord / cx, mult)
                     rates = [r for k, r in eff["learn"].items() if ":" not in k]
                     for key in concepts if rates else ():           # toute séance de jeux fait aussi répéter vos concepts
                         book.learn(pid, key, sum(rates) / len(rates) * concept_dil * f * coord / cx, mult)
                 else:
                     mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
-                    for key, rate in eff["learn"].items():
-                        if ":" in key:
-                            book.learn(pid, key, rate * f * coord_def, mult)
+                    for key, rate in learn_def.items():
+                        book.learn(pid, key, rate * f * coord_def, mult)
                     rates = [r for k, r in eff["learn"].items() if ":" in k]
                     for key in fronts if rates else ():                  # toute séance de défense fait aussi répéter vos fronts
                         book.learn(pid, key, sum(rates) / len(rates) * front_dil * f * coord_def, mult)
@@ -969,7 +999,7 @@ def _train_defense(save, dplayers, book, calls, skip_team=None):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (séances d'attaque en équipe complète, séances de défense)
         top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
-        keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) + my_pressures(team) + my_coverages(team) if team == save.get("team") else [])))
+        keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) + my_pressures(team) + my_coverages(team) + sheet_defense(save) if team == save.get("team") else [])))
         if not keys:
             continue
         coord = _teaching_def(team)

@@ -463,6 +463,10 @@ body.gdon{overflow:hidden}
 .csheet .pdiag path{stroke:#14171c}.csheet .pdiag path[stroke-dasharray]{stroke:#c4262e}
 .csheet .pdiag marker path{stroke:none}
 .csheet .pdiag circle{fill:#fff;stroke:#14171c;fill-opacity:1}
+.csheet .pdiag circle[fill-opacity="0.35"]{stroke:#aab2bc}
+.csheet .cscard .pdiag :is(circle[fill="#ff5c5c"],circle[fill="#ff9f43"],circle[fill="#18c5d9"],circle[fill="#e8e8ff"]){fill:#14171c}
+.csheet .pdiag path[stroke="#ff5c5c"]{stroke:#c4262e}.csheet .pdiag line[stroke="#18c5d9"]{stroke:#5b6470}
+.csheet .pdiag ellipse{stroke:#1d46b5;fill:#1d46b5;fill-opacity:.07;stroke-opacity:.6}.csheet .pdiag line[stroke="#e8e8ff"]{stroke:#1d46b5;stroke-opacity:.45}
 /* verso */
 .cstabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px;align-items:center}
 .cstabs button{background:#fff;border:1px solid #8a939e;color:inherit;font-size:14px;padding:4px 9px;cursor:pointer}
@@ -475,7 +479,7 @@ body.gdon{overflow:hidden}
 .csheet .csplay h4{font-size:18px;margin-bottom:5px}.csplay svg{width:100%;height:auto;max-height:220px}.csplay>.btn{width:100%;margin-top:8px}.csplay p{font-size:13px;margin:6px 0 0}
 .csset{display:grid;gap:5px;margin-top:6px}.csset label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;font-size:13px}.csheet .csset select{padding:3px 5px;border-radius:0;border-color:#8a939e;font-size:13px;min-width:0}
 .csweek{scroll-margin-top:120px;overflow:visible}.csweek .cshd{border-radius:6px 6px 0 0}.csweek .csplay{top:120px}
-.csheet .csgrid.def .csl{padding-left:8px}
+.csheet .csgrid.def .csl{padding-left:8px}.cssides.fill{margin-left:0}
 .cstarget{max-width:340px;margin-bottom:10px}
 .gdpanel .csheet{margin:0;border-radius:0}.gdpanel{overflow-x:hidden}
 .gd:not(.small) .gdpanel{max-height:52vh}

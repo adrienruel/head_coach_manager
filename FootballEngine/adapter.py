@@ -67,14 +67,14 @@ def save_user_plan(year, game_id, team, offense, defense, weights=None, double_r
         json.dump(data, f, ensure_ascii=False)
 
 
-def callsheets_path(year):
-    return f"Games/{year}/callsheets.json"
+def callsheets_path(year, side="offense"):
+    return f"Games/{year}/callsheets{'' if side == 'offense' else '_' + side}.json"
 
 
-def load_call_sheet(year, team):
+def load_call_sheet(year, team, side="offense"):
     """Play calling sheet de l'équipe pour cette saison (à défaut, celle des saisons précédentes : la feuille se reporte d'année en année)."""
     for y in range(int(year), int(year) - 4, -1):
-        path = callsheets_path(y)
+        path = callsheets_path(y, side)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 sheet = json.load(f).get(team)
@@ -83,13 +83,13 @@ def load_call_sheet(year, team):
     return {}
 
 
-def save_call_sheet(year, team, sheet):
-    path = callsheets_path(year)
+def save_call_sheet(year, team, sheet, side="offense"):
+    path = callsheets_path(year, side)
     data = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-    data[team] = callsheet.validate_sheet(sheet)
+    data[team] = callsheet.validate_sheet(sheet) if side == "offense" else callsheet.validate_def_sheet(sheet, team)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
@@ -100,9 +100,9 @@ def build_controllers(home, away, year):
     """Contrôleurs des équipes qui ont une play calling sheet (la vôtre) : l'attaque suit la feuille quand le match est simulé."""
     out = {}
     for t in (home, away):
-        sheet = load_call_sheet(year, t.name)
-        if sheet:
-            out[t.name] = callsheet.SheetController(sheet, t.name)
+        sheet, defense = load_call_sheet(year, t.name), load_call_sheet(year, t.name, "defense")
+        if sheet or defense:
+            out[t.name] = callsheet.SheetController(sheet, t.name, defense)
     return out
 
 

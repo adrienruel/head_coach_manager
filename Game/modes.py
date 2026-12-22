@@ -61,6 +61,17 @@ def runs_week(save):
     return False
 
 
+def runs_side(save, side):
+    """Fait les appels de ce côté du ballon (« offense » / « defense ») : le coach, ou le coordinateur qui en a le pouvoir, sauf si c'est délégué au staff."""
+    from Game import delegation
+    if not runs_week(save) or delegation.is_delegated(save, side + "_live"):
+        return False
+    if controls_coach(save):
+        return True
+    from Game import oc_career
+    return bool(oc_career.powers_of(save) & {side + "_live", "coach_all"})
+
+
 def runs_offense(save):
     if (save or {}).get("unemployed"):
         return False

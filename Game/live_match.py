@@ -15,7 +15,7 @@ from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
 from FootballEngine import suggest
 from FootballEngine import looks as LK
-from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, modes
 
 CURRENT: Optional["LiveGame"] = None
@@ -55,12 +55,20 @@ class LiveController:
         them = game.offense
         me = game.other(them)
         burned = LK.labelled(LK.burned(game.tend[me].looks[them], game.teams[me].dc.gameplanning), them)      # votre carnet sur leur attaque
-        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6],
+        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6], "sheet": self._sheet_defense(s, off_personnel),
                                         "suggest": suggest.defense(game, s, off_personnel) if self.live.real and "defense" not in self.live.delegated else None})
         if ans is None:
             return None
         tags = ans.get("tags") or [None, None]
         return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None, show=bool(ans.get("show")))
+
+    def _sheet_defense(self, s, off_personnel):
+        """Votre feuille pour cette situation (la case la plus précise qui contient quelque chose), avec les bons joueurs face au personnel qu'ils envoient."""
+        for key in callsheet.situation_key(s.down, s.distance, s.yard_line):
+            box = callsheet.def_box(self.live.def_sheet, key, off_personnel, self.live.user)
+            if box:
+                return {"situation": key, "entries": box}
+        return None
 
     def presnap(self, s, call, look, game):
         """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
@@ -146,6 +154,7 @@ class LiveMatch:
         self.spectate = modes.can_spectate(save)
         self.skip = None                                     # (attaque, mi-temps) de la possession qu'on laisse filer
         self.sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user)
+        self.def_sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user, "defense")
         self.script = not self.sheet or self.real                         # sans feuille : tout se joue à la main
         self.presnap = (self.real or bool(save.get("live_presnap", False))) and not self.spectate   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
         self.sheet_calls = 0
@@ -161,6 +170,7 @@ class LiveMatch:
         self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
                          neutral=str(self.game_id) == "SB", real_clock=self.real)
+        self.staff_def = {} if self.spectate else suggest.sheet(self.game, self.user, side="defense")
         self.staff_sheet = {} if self.spectate else suggest.sheet(self.game, self.user)      # ce que le coordinateur note là où votre feuille est vide
         self.kits = view2d.with_numbers(view2d.kit_colors(home.name, away.name))
         self.units = view2d.starting_units(self.game.teams) if self.real else None       # qui se regroupe avant que le premier alignement soit connu
@@ -429,15 +439,25 @@ class LiveMatch:
                 return {"situation": key, "label": callsheet.SITUATIONS[key], "entries": self.sheet[key]}
         return None
 
+    def _fresh_def(self):
+        mine = callsheet.def_register(self.user)
+        return {k: [x for x in (callsheet.def_refresh(e, mine) for e in entries) if x] for k, entries in (self.def_sheet or {}).items()}
+
     def call_sheet(self, sit, events):
         """La feuille affichée en match : vos jeux par situation, ceux du staff là où elle est vide, les cases qui s'appliquent maintenant, et ce qui a déjà été appelé."""
-        called = {}
+        called, called_def = {}, {}
         for e in events:
+            d = e.defense_call
+            if e.situation.offense != self.user and e.type in ("run", "pass", "sack") and d.get("coverage"):
+                c = called_def.setdefault(f"{d['coverage']}|{d.get('blitz') or 'none'}", [0, 0])
+                c[0] += 1
+                c[1] += e.yards
             if e.situation.offense == self.user and e.type in ("run", "pass", "sack") and e.offense_call.get("play"):
                 c = called.setdefault(e.offense_call["play"], [0, 0])
                 c[0] += 1
                 c[1] += e.yards
         return {"situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "mine": self.sheet or {}, "staff": self.staff_sheet,
+                "defense": {"mine": self._fresh_def(), "staff": self.staff_def, "called": called_def},
                 "now": callsheet.situation_key(sit.down, sit.distance, sit.yard_line), "called": called}
 
     def state(self):
@@ -526,8 +546,7 @@ def options(team=None):
             "def_personnel": [{"id": k, "label": k} for k in DEF_PERSONNEL],
             "coverage": _coverage_options(team) + [{"id": k, "label": v.name} for k, v in COVERAGES.items()],
             "front": _front_options(team),
-            "blitz": _pressure_options(team) + [{"id": "none", "label": "None"}, {"id": "lb", "label": "Blitz LB"}, {"id": "db", "label": "Blitz DB"},
-                      {"id": "zone", "label": "Zone blitz"}, {"id": "all_out", "label": "Everyone"}],
+            "blitz": _pressure_options(team) + [{"id": k, "label": {"none": "None", "db": "DB blitz"}.get(k) or b.name.split(" (")[0]} for k, b in BLITZES.items()],
             "def_tags": {"first": ["run", "pass"], "second": {"run": ["inside", "outside"], "pass": ["short", "intermediate", "deep"]}}}
 
 

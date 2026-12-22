@@ -164,32 +164,43 @@ def skip_to_game(save):
 
 # ----------------------------------------------------------------------------- play calling sheet
 def sheet_view(save):
+    """Les deux feuilles (attaque et défense) ; `can` : les côtés que vous dirigez."""
     from Game import live_match
-    return {"options": live_match.options(save["team"]), "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX_PER_SITUATION,
-            "sheet": adapter.load_call_sheet(save["year"], save["team"])}
+    year, team = save["year"], save["team"]
+    options = live_match.options(team)                              # inscrit aussi vos fronts, pressions et couvertures
+    mine = callsheet.def_register(team)
+    defense = {k: [x for x in (callsheet.def_refresh(e, mine) for e in entries) if x] for k, entries in (adapter.load_call_sheet(year, team, "defense") or {}).items()}
+    return {"options": options, "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX_PER_SITUATION,
+            "sheet": adapter.load_call_sheet(year, team), "defense": defense, "can": {side: modes.runs_side(save, side) for side in ("offense", "defense")}}
 
 
-def set_sheet(save, sheet):
+def _may_write(save, side):
+    if side not in ("offense", "defense"):
+        raise ValueError("Unknown side of the ball.")
     if not modes.runs_week(save):
         raise ValueError("The AI coach manages the play calling sheet.")
-    adapter.save_call_sheet(save["year"], save["team"], sheet)
+    if not modes.runs_side(save, side):
+        raise ValueError(f"Your staff calls the {side}: this sheet is theirs.")
+
+
+def set_sheet(save, sheet, side="offense"):
+    _may_write(save, side)
+    adapter.save_call_sheet(save["year"], save["team"], sheet, side)
     return sheet_view(save)
 
 
-def fill_sheet(save, only=None):
+def fill_sheet(save, only=None, side="offense"):
     """Le coordinateur complète les cases vides de la feuille (ou la seule case `only`) pour le prochain adversaire ; vos jeux ne bougent pas."""
-    if not modes.runs_week(save):
-        raise ValueError("The AI coach manages the play calling sheet.")
+    _may_write(save, side)
     from FootballEngine import roster, suggest
     from FootballEngine.game import Game
     game = gameweek.upcoming_game(save)
     if not game:
         raise ValueError("No game to prepare this week.")
-    sheet = dict(adapter.load_call_sheet(save["year"], save["team"]))
-    home, away = roster.load_team(game["home"]), roster.load_team(game["away"])
-    staff = suggest.sheet(Game(home, away, seed=int(game["week"])), save["team"])
+    sheet = dict(adapter.load_call_sheet(save["year"], save["team"], side))
+    staff = suggest.sheet(Game(roster.load_team(game["home"]), roster.load_team(game["away"]), seed=int(game["week"])), save["team"], side=side)
     for key, entries in staff.items():
         if not sheet.get(key) and only in (None, key):
             sheet[key] = entries
-    adapter.save_call_sheet(save["year"], save["team"], sheet)
+    adapter.save_call_sheet(save["year"], save["team"], sheet, side)
     return sheet_view(save)

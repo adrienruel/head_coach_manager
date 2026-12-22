@@ -59,11 +59,11 @@ def offense(game, s, n: int = 4, me: str = None) -> List[dict]:
              "label": (RUN_PLAYS if c.kind == "run" else PASS_CONCEPTS)[c.play].name} for c in out]
 
 
-def defense(game, s, off_personnel: str, n: int = 3) -> List[dict]:
+def defense(game, s, off_personnel: str, n: int = 3, me: str = None) -> List[dict]:
     """`n` appels défensifs de couvertures différentes."""
-    them = game.offense
-    me = game.other(them)
-    dc = _copy(game.ai_def[me], me, len(game.events), game.clock)
+    me = me or game.other(game.offense)
+    them = game.other(me)
+    dc = _copy(game.ai_def[me], me, len(game.events), game.clock, s.down, s.distance, s.yard_line)
     ranked = _ranked([dc.call(s, off_personnel, game.tend[me], them, game.teams[them].oc) for _ in range(DRAWS)], lambda c: (c.personnel, c.coverage, c.blitz))
     out = []
     for c in ranked:
@@ -73,11 +73,15 @@ def defense(game, s, off_personnel: str, n: int = 3) -> List[dict]:
              "label": COVERAGES[c.coverage].name, "detail": c.personnel + (f" · {BLITZES[c.blitz].name}" if c.blitz in BLITZES and c.blitz != "none" else "")} for c in out]
 
 
-def sheet(game, me: str, n: int = 4) -> dict:
-    """La play calling sheet que votre coordinateur écrirait pour ce match : {situation: [jeux]}."""
+def _strip(calls):
+    return [{k: v for k, v in e.items() if k not in ("label", "detail")} for e in calls]
+
+
+def sheet(game, me: str, n: int = 4, side: str = "offense") -> dict:
+    """La play calling sheet que votre coordinateur écrirait pour ce match : {situation: [jeux]}. En défense, face au personnel le plus courant de la situation."""
     from FootballEngine import callsheet
     out = {}
     for key, (down, distance, yard) in callsheet.TYPICAL.items():
         s = dataclasses.replace(game.state(), quarter=1, clock=900, diff=0, down=down, distance=distance, yard_line=yard)
-        out[key] = [{k: v for k, v in e.items() if k != "label"} for e in offense(game, s, n, me)]
+        out[key] = _strip(offense(game, s, n, me) if side == "offense" else defense(game, s, {"2nd_short": "12", "3rd_short": "12", "goal_line": "22"}.get(key, "11"), n, me))
     return out
