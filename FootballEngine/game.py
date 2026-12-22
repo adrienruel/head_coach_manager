@@ -22,6 +22,7 @@ from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
 from FootballEngine import rotation
 from FootballEngine import schemes as SCH
+from FootballEngine import show_blitz as SHOW
 from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation
 from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_COVERAGE_DEFS, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
@@ -37,6 +38,7 @@ TOUCHBACK_BASE, TOUCHBACK_SPOT = 0.21, 35      # règle 2025 : touchback au 35, 
 KR_TD_RATE, PR_TD_RATE = 0.008, 0.010       # retours pour touchdown (moteur abstrait), par retour joué : ~1 pour 125 coups d'envoi, ~1 pour 100 punts retournés
 INT_TOUCHBACK = 20              # interception dans l'en-but sans retour au-delà : touchback, ballon au 20
 KICKOFF_CATCH = 5               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
+BAD_SNAP_BLOCK = 0.3                       # part des mauvais snaps qui finissent en coup de pied bloqué (les autres sont récupérés)
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
 
@@ -404,6 +406,7 @@ class Game:
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
+        self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         if self.audibles:
             call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name))
@@ -422,7 +425,7 @@ class Game:
         look = LK.key(LK.formation_id(formation, seen_custom), call.motion)
         found = LK.read(self.tend[def_t.name].looks[off_t.name].get(look), def_t.dc.gameplanning)
         if found and not own_defense and LK.bets(found, self._motion_key() or f"noseed|{len(self.events) + 1}"):
-            dcall = ai_mod.DefCall(dcall.personnel, dcall.coverage, dcall.blitz, LK.tags(found), dcall.press, dcall.pass_est, dcall.front)
+            dcall = ai_mod.DefCall(dcall.personnel, dcall.coverage, dcall.blitz, LK.tags(found), dcall.press, dcall.pass_est, dcall.front, dcall.show)
         played = LK.entry(call.kind, call.play, built.concept if built else None)
         self._look_points = LK.points(found, played)
         for viewer in self.tend.values():
@@ -443,6 +446,10 @@ class Game:
                        offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
                        defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press,
                                      "front": dcall.front or "base"})
+        self._show = self._read_show(off_t, def_t, off, dfn, call, dcall)
+        if self._show["show"]:
+            ev.defense_call["show"] = True
+            ev.offense_call["show_adjust"] = self._show["adjust"]
         if audible:
             ev.offense_call["audible"] = audible
         if mode:
@@ -660,7 +667,7 @@ class Game:
             return call, None
         from FootballEngine import plays2d
         look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
-                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning)
+                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front))
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
@@ -702,8 +709,21 @@ class Game:
             front = dcall.front if dcall.front and front_allowed(dcall.front, def_p) else None
             blitz = "none" if dcall.blitz in CUSTOM_PRESSURES and CUSTOM_PRESSURES[dcall.blitz]["personnel"] != def_p else dcall.blitz
             coverage = "cover_3" if dcall.coverage in CUSTOM_COVERAGE_DEFS and CUSTOM_COVERAGE_DEFS[dcall.coverage]["personnel"] != def_p else dcall.coverage
-            dcall = ai_mod.DefCall(def_p, coverage, blitz, dcall.tags, dcall.press, dcall.pass_est, front)
+            dcall = ai_mod.DefCall(def_p, coverage, blitz, dcall.tags, dcall.press, dcall.pass_est, front, dcall.show)
         return call, dcall
+
+    def _read_show(self, off_t, def_t, off, dfn, call, dcall) -> dict:
+        """Blitz montré : le QB y croit-il (et s'ajuste-t-il) ? L'attaque retient ensuite si c'était vrai. Voir show_blitz."""
+        if not SHOW.is_show(dcall.show, dcall.front):
+            return {"show": False, "adjust": False}
+        real = any(p not in dfn.dl for p in P2D._rushers(dfn, blitz_of(dcall.blitz)))
+        book = self.tend[off_t.name]
+        adjust = self.show_choice
+        if adjust is None:
+            adjust = SHOW.adjusts(real, book.shows[def_t.name], off.qb["awareness"], def_t.dc.gameplanning, self._motion_key() or f"noseed|{len(self.events) + 1}")
+        book.record_show(def_t.name, real)
+        self.tend[def_t.name].record_show("own", real)                      # la défense connaît sa propre réputation
+        return {"show": True, "adjust": bool(adjust and call.kind == "pass"), "real": real}
 
     def _has_presnap(self, team) -> bool:
         return getattr(self.controllers.get(team), "presnap", None) is not None
@@ -931,7 +951,7 @@ class Game:
         if self.engine == "2d" and (play.aim is not None or P2D.supports("run", play.id)):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
-                             record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(),
+                             record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"],
                              spots=self._layout.get("spots"))
         else:
             if ev.offense_call.get("motion"):
@@ -979,11 +999,14 @@ class Game:
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
-                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), **self._layout, **doubles)
+                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"],
+                              **self._layout, **doubles)
         else:
             if ev.offense_call.get("motion"):
                 mp, mr = self._motion_abstract(ev, off, def_t, cov, "pass")
                 pa, read_bonus = pa + mp, read_bonus + mr
+            sd, sp = SHOW.abstract_pass(self._show)
+            pd_, pp = pd_ + sd, pp + sp
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
                                  workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)
@@ -1166,6 +1189,8 @@ class Game:
 
     def _field_goal(self, off_t, kicker, distance):
         snap_delta, bad_snap = self._snap(off_t.name)
+        if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:   # le holder sauve le snap, le coup de pied part mal
+            bad_snap, snap_delta = False, snap_delta - 12.0
         ok = not bad_snap and self.rng.random() < R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta)
         ev = self._new_event("field_goal", 5, result="good" if ok else "missed", yards=distance, points=3 if ok else 0)
         ev.players = {"kicker": self._who(kicker)}
@@ -1188,6 +1213,9 @@ class Game:
         ret = None
         abs_td = False
         receiving = self.other(off_t.name)
+        if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:  # snap raté mais récupéré : le punter dégage en catastrophe, plus court
+            bad_snap, gross = False, max(15, gross - 14)
+            landing = self.yard + gross
         if bad_snap:                                         # snap raté : punt bloqué ou ramassé derrière la ligne
             gross, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
         elif landing >= 100:

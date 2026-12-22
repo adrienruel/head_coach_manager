@@ -10,6 +10,7 @@ from typing import Dict, Optional, Tuple
 
 from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
+from FootballEngine import show_blitz as SHOW
 from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
@@ -58,6 +59,7 @@ class DefCall:
     press: bool = False                  # press coverage (couvertures individuelles)
     pass_est: float = 0.5                # probabilité de passe estimée par la défense (sert à la rotation de la ligne)
     front: Optional[str] = None          # front défensif (playbook.DEF_FRONTS) ; None = le front de base du package
+    show: bool = False                   # montre le blitz avant le snap (show_blitz) : vrai blitz si `blitz`, bluff sinon
 
 
 def validate_off_call(call: OffCall):
@@ -167,6 +169,7 @@ class Tendencies:
         self.depth = defaultdict(lambda: defaultdict(int))   # équipe en attaque -> profondeur des passes (short / intermediate / deep) -> compte
         self.detail = defaultdict(lambda: defaultdict(int))  # idem, avec les courses (inside / outside) : ce que la défense peut parier avec ses tags
         self.special = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # équipe en attaque -> 2-minute / 5-minute offense -> « kind », « play:<id> », « pers:<code> » -> compte
+        self.shows = defaultdict(lambda: [0, 0])             # équipe en défense -> [vrais blitz, total] parmi les blitz montrés
         self.looks = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))     # équipe en attaque -> procédure (formation+motion) -> jeu vu -> compte
 
     def record_look(self, team, look, entry):
@@ -181,6 +184,10 @@ class Tendencies:
             for entry, n in plays.items():
                 if round(n * f):
                     self.looks[team][look][entry] += int(round(n * f))
+
+    def record_show(self, team, real: bool):
+        self.shows[team][0] += int(real)
+        self.shows[team][1] += 1
 
     def record_off(self, team, bucket, kind):
         self.off[team][(bucket, kind)] += 1
@@ -713,7 +720,8 @@ class DefenseAI:
                 else:
                     tag2 = "deep" if s.distance >= 12 else "short" if s.distance <= 4 else "intermediate"
             tags = (tag1, tag2)
-        return DefCall(pers, cov, blitz, tags, press, p_pass, front)
+        show = rng.random() < SHOW.call_rate(blitz != "none", self.dc, scheme, p_pass, tend.shows["own"])
+        return DefCall(pers, cov, blitz, tags, press, p_pass, front, show)
 
     @staticmethod
     def _habit(tend: "Tendencies", opp_name: str):

@@ -55,3 +55,10 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - Imprécision du lancer croissante avec la distance réelle (T2.ERR_DIST). Complétion des vrais longs ballons (air ≥ 20) ≈ 41-46 %.
 - Cible `penalties` 4,5 → 6,3 (NFL : ~12,7 acceptées par match ; l'ancienne cible était périmée).
 - Restant : écrans du back un peu faibles (2-4 y/dropback), texas/pa_te_corner/bang8/dino trop explosifs, pa_boot −26 %, points 20,9 (cible 22), 4 jeux absents du 2D, pénalités spatiales, special teams, refactor pass_2d/run_2d, tests 2D instables (test_2d_exploits non revérifié).
+
+## 22/12/2026 (après-midi) — show blitz, moteur 2D recalé sur la NFL, proto 3D
+- Montrer le blitz (`FootballEngine/show_blitz.py`) : vrai blitz parti de la ligne, ou bluff avec retard ; l'attaque s'ajuste (back + route chaude) selon la réputation du show et la lecture du QB.
+- 2D : routes jouées à leur vraie profondeur (T2.WR_DEPTH 0,75 -> 1,0), sorties du QB (~5,6 %), yards après réception, dégagements bloqués, ballons perdus sur sack. ~22 points et ~7 yards par passe.
+- L'abstrait n'est plus aligné : complétion 58 % contre 64 % en 2D (test_both_engines_agree) -> étape 2.
+- Proto 3D (Three.js) : relit la trace telle quelle, styles réaliste et bobblehead. Constats pour la trace v2 : yards de poussée ajoutés d'un coup au plaquage (plaqueur à 3 yards du porteur), pas d'orientation, de contact typé ni de hauteur de ballon exploitable.
+- DÉCISION (22/12/2026) : style arcade / bobblehead. Le réaliste est abandonné pour le moment.

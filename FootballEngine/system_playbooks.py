@@ -161,7 +161,7 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(lb=1.3, dog=1.2, safety=1.2, cross=0.7, db=0.5, zone=0.6, corner=0.5, double_a=0.4, all_out=0.3),
         "fronts": {"under": 2.4, "over": 1.5, "base": 1.2, "bear": 0.8, "goal_line": 1.0, "wide_9": 0.7},
         "personnel": {"4-3": 1.5, "nickel": 0.9, "3-4": 0.1, "dime": 0.6},
-        "blitz": 0.9, "press": 0.15, "signature": ["cover_3"],
+        "blitz": 0.9, "show": 0.7, "press": 0.15, "signature": ["cover_3"],
     },
     # --- 3-4 Base : trois linemen, quatre linebackers dont deux rushers de bord, fronts impairs, Cover 3 / Cover 1 et zone blitz (Parcells, Belichick, Capers).
     "3-4 Base": {
@@ -169,7 +169,7 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(zone=1.8, cross=1.4, lb=1.4, dog=1.1, double_a=0.5, all_out=0.4, db=0.5, corner=0.4, safety=0.7),
         "fronts": {"okie": 2.4, "odd_stack": 1.8, "tite": 1.4, "eagle": 0.9, "base": 1.0, "goal_line": 1.0},
         "personnel": {"3-4": 2.5, "4-3": 0.2, "nickel": 0.8, "dime": 0.4},
-        "blitz": 1.3, "press": 0.2, "signature": ["cover_1", "cover_3"],
+        "blitz": 1.3, "show": 1.1, "press": 0.2, "signature": ["cover_1", "cover_3"],
     },
     # --- Tampa 2 : quatre rapides qui rushent seuls, Cover 2 avec le MIKE en couloir profond, presque pas de blitz (Dungy, Kiffin).
     "Tampa 2": {
@@ -177,7 +177,7 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(lb=0.9, zone=0.4, dog=0.3, corner=0.2, safety=0.3, cross=0.3, double_a=0.2, all_out=0.1, db=0.2),
         "fronts": {"wide_9": 2.4, "base": 1.8, "over": 1.4, "under": 1.2, "goal_line": 0.9},
         "personnel": {"4-3": 1.6, "nickel": 0.8, "3-4": 0.05, "dime": 0.3},
-        "blitz": 0.4, "press": 0.0, "signature": ["cover_2"],
+        "blitz": 0.4, "show": 0.3, "press": 0.0, "signature": ["cover_2"],
     },
     # --- Cover 3 (Seattle) : un safety au centre, deux corners et le SS en tiers, cornerbacks physiques ; under et over, blitz rare (Carroll, Quinn).
     "Cover 3 (Seattle)": {
@@ -185,15 +185,15 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(safety=1.2, lb=0.9, dog=0.7, zone=0.6, cross=0.4, corner=0.4, db=0.5, double_a=0.2, all_out=0.2),
         "fronts": {"under": 2.6, "over": 1.6, "base": 1.0, "wide_9": 1.0, "goal_line": 1.0},
         "personnel": {"4-3": 1.3, "nickel": 1.1, "3-4": 0.1, "dime": 0.5},
-        "blitz": 0.6, "press": 0.3, "signature": ["cover_3"],
+        "blitz": 0.6, "show": 0.4, "press": 0.3, "signature": ["cover_3"],
     },
     # --- Fangio (Cover 6) : coquilles à deux safeties, quarts et cover 6 qui s'ajustent selon la formation, boîte légère, nickel et dime, pressions simulées de la zone.
     "Fangio (Cover 6)": {
-        "coverage": _cov(cover_6=2.4, cover_4=2.0, cover_2=1.1, cover_3=0.9, cover_1=0.6, man=0.3, two_man=0.8),
+        "coverage": _cov(cover_6=3.0, cover_4=2.0, cover_2=1.1, cover_3=0.9, cover_1=0.6, man=0.3, two_man=0.8),
         "blitz_types": _blz(zone=1.8, safety=1.5, db=1.4, corner=1.3, lb=0.5, cross=0.6, dog=0.3, double_a=0.2, all_out=0.1),
         "fronts": {"double_edge": 2.2, "quarter_fill": 2.0, "amoeba": 1.8, "mug": 1.0, "eagle": 1.0, "odd_stack": 0.9, "wide_9": 1.0, "base": 0.8, "goal_line": 0.8},
         "personnel": {"nickel": 1.8, "dime": 1.5, "4-3": 0.7, "3-4": 0.4},
-        "blitz": 0.8, "press": 0.05, "signature": ["cover_6", "cover_4"],
+        "blitz": 0.8, "show": 1.3, "press": 0.05, "signature": ["cover_6", "cover_4"],
     },
     # --- Press Man : corners au contact, Cover 1 et deux-hommes derrière, blitz de corner et dog (Rex Ryan, Del Rio, Phillips) ; nickel de base.
     "Press Man": {
@@ -201,7 +201,7 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(dog=2.0, corner=1.8, lb=1.2, safety=1.2, cross=0.9, double_a=0.8, all_out=0.8, db=1.0, zone=0.3),
         "fronts": {"bear": 1.6, "stack_46": 1.2, "double_edge": 1.2, "base": 1.4, "mug": 1.4, "goal_line": 1.0, "wide_9": 1.0, "under": 0.8},
         "personnel": {"nickel": 1.4, "4-3": 1.0, "dime": 0.6, "3-4": 0.3},
-        "blitz": 1.3, "press": 0.8, "signature": ["cover_1", "two_man"],
+        "blitz": 1.3, "show": 1.0, "press": 0.8, "signature": ["cover_1", "two_man"],
     },
     # --- 46 Pressure : huit dans la boîte, safety en avant, double A-gap, blitz dans tous les sens, man et Cover 1 derrière (Buddy Ryan, Rex Ryan).
     "46 Pressure": {
@@ -209,7 +209,7 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(double_a=2.2, cross=1.8, all_out=1.8, dog=1.5, lb=1.4, safety=0.8, corner=0.8, db=0.6, zone=0.3),
         "fronts": {"stack_46": 3.5, "bear": 2.8, "mug": 1.6, "eagle": 1.2, "goal_line": 1.0, "base": 0.7, "over": 0.7},
         "personnel": {"4-3": 1.8, "3-4": 0.6, "nickel": 0.8, "dime": 0.2},
-        "blitz": 2.4, "press": 0.5, "signature": ["man", "cover_1"],
+        "blitz": 2.4, "show": 1.6, "press": 0.5, "signature": ["man", "cover_1"],
     },
     # --- Zone Blitz (LeBeau) : fronts impairs, un lineman retombe en zone et un linebacker ou un défensif arrière rush ; fire zone en Cover 3 (LeBeau, Capers).
     "Zone Blitz (LeBeau)": {
@@ -217,7 +217,7 @@ DEFENSE: Dict[str, dict] = {
         "blitz_types": _blz(zone=3.2, cross=1.8, safety=1.2, db=1.2, corner=1.0, lb=0.8, dog=0.3, double_a=0.3, all_out=0.2),
         "fronts": {"odd_stack": 2.2, "okie": 2.0, "amoeba": 1.8, "mug": 1.2, "eagle": 1.4, "double_edge": 1.0, "tite": 0.8, "goal_line": 0.8, "base": 0.7, "stack_33": 0.8},
         "personnel": {"3-4": 2.4, "nickel": 1.4, "4-3": 0.2, "dime": 0.6},
-        "blitz": 1.9, "press": 0.05, "signature": ["cover_3"],
+        "blitz": 1.9, "show": 1.6, "press": 0.05, "signature": ["cover_3"],
     },
     # --- Multiple (Hybrid) : tous les fronts, toutes les couvertures, on change selon l'adversaire (Belichick) : le plus large livre, sans identité fixe.
     "Multiple (Hybrid)": {
@@ -226,7 +226,7 @@ DEFENSE: Dict[str, dict] = {
         "fronts": {"base": 1.2, "over": 1.4, "under": 1.4, "bear": 1.2, "okie": 1.3, "tite": 1.2, "odd_stack": 1.2, "double_edge": 1.3, "wide_9": 1.0, "stack_46": 1.0,
                    "quarter_fill": 1.2, "mug": 1.3, "amoeba": 1.3, "eagle": 1.2, "goal_line": 1.2, "stack_33": 1.0},
         "personnel": {"3-4": 1.4, "4-3": 1.4, "nickel": 1.2, "dime": 1.0},
-        "blitz": 1.0, "press": 0.3, "signature": ["cover_1", "two_man"],
+        "blitz": 1.0, "show": 1.2, "press": 0.3, "signature": ["cover_1", "two_man"],
     },
 }
 
@@ -280,6 +280,7 @@ def apply(offense: dict, defense: dict) -> None:
             d[key] = dict(spec[key])
         d["fronts"] = {f: w for f, w in spec["fronts"].items() if f in PB.DEF_FRONTS}
         d["blitz"], d["press"], d["signature"] = spec["blitz"], spec["press"], list(spec["signature"])
+        d["show"] = spec["show"]
 
 
 def play_type(pid: str) -> str:

@@ -55,7 +55,7 @@ class LiveController:
         if ans is None:
             return None
         tags = ans.get("tags") or [None, None]
-        return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None)
+        return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None, show=bool(ans.get("show")))
 
     def presnap(self, s, call, look, game):
         """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
@@ -63,9 +63,13 @@ class LiveController:
             return None
         me = self.live.user
         view = view2d.look_view(look, me, game.other(me), s.down, s.distance, s.yard_line)
+        seen = game.tend[me].shows[game.other(me)]                       # ce que cette défense a fait de ses blitz montrés
         ans = self.live.ask("presnap", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "look": view,
+                                        "show": {"count": len(look.get("shown") or []), "real": seen[0], "total": seen[1]},
                                         "call": {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag,
                                                  "formation": call.formation}})
+        if ans is not None and isinstance(ans.get("adjust"), bool):      # blitz montré : vous décidez d'y croire ou non
+            game.show_choice = ans["adjust"]
         if ans is None or ans.get("keep"):
             return None
         return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
@@ -257,12 +261,13 @@ class LiveMatch:
         if kind == "defense":
             c = payload.get("call") or {}
             call = {"personnel": c.get("personnel"), "coverage": c.get("coverage"), "blitz": c.get("blitz") or "none",
-                    "tags": [(c.get("tags") or [None, None])[0] or None, (c.get("tags") or [None, None, None])[1] or None], "press": bool(c.get("press")), "front": c.get("front") or None}
+                    "tags": [(c.get("tags") or [None, None])[0] or None, (c.get("tags") or [None, None, None])[1] or None], "press": bool(c.get("press")), "front": c.get("front") or None, "show": bool(c.get("show"))}
             validate_def_call(DefCall(call["personnel"], call["coverage"], call["blitz"], tuple(call["tags"]), call["press"], front=call["front"]))
             return call
         if kind == "presnap":
+            adjust = {"adjust": payload["adjust"]} if isinstance(payload.get("adjust"), bool) else {}
             if payload.get("keep"):
-                return {"keep": True}
+                return {"keep": True, **adjust}
             c = payload.get("call") or {}
             call = {"kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None}
             validate_off_call(OffCall("11", call["kind"], call["play"], call["tag"], None))

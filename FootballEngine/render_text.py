@@ -54,6 +54,14 @@ def headline(ev) -> str:
     return f"Q{s.quarter} {format_clock(s.clock)} · {where}"
 
 
+def _show_text(ev) -> str:
+    """Blitz montré avant le snap : vrai ou bluff, et la réponse de l'attaque."""
+    if not ev.defense_call.get("show"):
+        return ""
+    real = "blitz shown" if ev.defense_call.get("blitz", "none") != "none" else "blitz shown, then dropped"
+    return f" ({real}{', offense adjusted' if ev.offense_call.get('show_adjust') else ''})"
+
+
 def setup_text(ev) -> str:
     """Détail tactique d'une action de jeu : personnel, formation, front, couverture, blitz, tags (vide pour les équipes spéciales)."""
     if ev.type not in ("run", "pass", "sack"):
@@ -67,7 +75,7 @@ def setup_text(ev) -> str:
     form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
     front = FRONT_NAMES.get(d.get("front"), "")
     return (f"{pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {front + ' ' if front else ''}"
-            f"{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}"
+            f"{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}{_show_text(ev)}"
             + (f", defense expecting {'/'.join(dtags)}" if dtags else ""))
 
 
