@@ -161,13 +161,14 @@ function dsgFamilies(cur){
 function dsgMods(route,group,call){
   if(!route||route==="block")return "";
   const mods=route.split("+").slice(1);
-  return `<div class="row" style="gap:4px;margin-top:3px">${DSG.meta.mods.filter(c=>c.id!=="block"||group!=="WR").map(c=>
+  return `<div class="row" style="gap:4px;margin-top:3px">${DSG.meta.mods.filter(c=>c.id!=="block"||group!=="WR"||mods.some(m=>c.options.some(o=>o.id===m))).map(c=>
     `<select class="fs12" title="${c.label}" onchange="${call}'${c.id}',this.value)"><option value="">${c.label}: —</option>${c.options.map(o=>`<option value="${o.id}" ${mods.includes(o.id)?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`).join("")}</div>`;
 }
 function dsgWithMod(route,cat,value){
   const [base,...mods]=route.split("+"),ids=DSG.meta.mods.find(c=>c.id===cat).options.map(o=>o.id);
   return [base,...mods.filter(m=>!ids.includes(m)),...(value?[value]:[])].join("+");
 }
+function dsgOthersMod(cat,v){dsgConcept("others",dsgWithMod(DSG.design.concept.others,cat,v))}
 function dsgRoleMod(i,cat,v){const r=DSG.design.concept.roles[i];r.route=dsgWithMod(r.route,cat,v);dsgPreview()}
 function dsgFreeRoute(label){                                  // la retouche, sinon le tracé par défaut du joueur
   const ch=DSG.design.changes[label];if(ch)return ch;
@@ -207,7 +208,7 @@ function dsgEditor(){
       <label class="muted">Depth <select onchange="dsgConcept('depth',this.value)">${["auto","short","intermediate","deep"].map(x=>opt(x,x,c.depth)).join("")}</select></label>
       <label class="muted"><input type="checkbox" ${c.play_action?"checked":""} onchange="dsgConcept('play_action',this.checked)"> Play action</label>
       <label class="muted"><input type="checkbox" ${c.rollout?"checked":""} onchange="dsgConcept('rollout',this.checked)"> QB rolls out (left)</label>
-      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${opt("block","block",c.others)}${dsgFamilies(c.others)}</select></label></div>
+      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${opt("block","block",c.others)}${dsgFamilies(c.others)}</select></label>${c.others==="default"?"":dsgMods(c.others,"WR","dsgOthersMod(")}</div>
     <table><thead><tr><th>Read</th><th>Player</th><th>Route</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a role</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
