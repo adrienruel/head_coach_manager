@@ -89,7 +89,7 @@ def describe(ev, details: bool = False) -> str:
             else f"{kind}: recovered by the receiving team" + (f" ({_name(ev, 'recoverer')})." if who else ".")
     if t == "kickoff":
         if ev.result == "touchback":
-            return "Kickoff: touchback, ball at the 30."
+            return f"Kickoff: touchback, ball at the {y}."
         who = f" by {_name(ev, 'returner')}" if ev.players.get("returner") else ""
         if ev.touchdown:
             return f"Kickoff returned{who} all the way: TOUCHDOWN (+6)!"

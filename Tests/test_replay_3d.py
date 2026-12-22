@@ -1,4 +1,6 @@
 """Replay 3D (Game/ui/js/replay3d.js) : données dont il a besoin dans chaque action, fichiers servis en local (jeu hors ligne)."""
+import gzip
+import json
 import os
 import sys
 import unittest
@@ -34,12 +36,24 @@ class Payload(unittest.TestCase):
         self.assertTrue(air and all(z > 10 for z in air))
 
 
+class Storage(unittest.TestCase):
+    def test_a_stored_replay_comes_back_identical_and_much_smaller(self):
+        r = simulate_game(roster.load_team("Bears"), roster.load_team("Chiefs"), seed=2, engine="2d", keep_traces=True)
+        data = json.loads(json.dumps(view2d.payload(r)))
+        raw, packed = json.dumps(data).encode(), json.dumps(view2d.pack(data)).encode()
+        self.assertEqual(view2d.unpack(json.loads(packed)), data)
+        self.assertEqual(view2d.unpack(json.loads(raw)), data)                    # ancien format
+        self.assertLess(len(gzip.compress(packed)), 0.6 * len(gzip.compress(raw)))
+
+
 class Files(unittest.TestCase):
     def test_the_library_is_local_and_the_module_is_loaded_before_the_match_screen(self):
         self.assertGreater(os.path.getsize("Game/ui/js/vendor/three.min.js"), 100_000)
         page = open("Game/ui/index.html", encoding="utf-8").read()
-        self.assertLess(page.index("js/replay3d.js"), page.index("js/match.js"))
-        self.assertNotIn("http", open("Game/ui/js/replay3d.js", encoding="utf-8").read())
+        order = [page.index(f"js/{f}.js") for f in ("replay_extras", "replay3d_stage", "replay3d", "match")]
+        self.assertEqual(order, sorted(order))
+        for f in ("replay_extras", "replay3d_stage", "replay3d"):
+            self.assertNotIn("http", open(f"Game/ui/js/{f}.js", encoding="utf-8").read())
 
 
 if __name__ == "__main__":

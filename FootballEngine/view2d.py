@@ -9,6 +9,7 @@ Les actions résolues par le moteur abstrait (jeux pas encore joués en 2D, coup
 import json
 import sys
 import zlib
+from itertools import accumulate
 
 from FootballEngine.render_text import describe, headline, setup_text
 
@@ -115,6 +116,34 @@ def compact_trace(t: dict) -> dict:
         more.update(pre=t["presnap"], pre_dt=0.3)
     return {"v": TRACE_VERSION, **more, "scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
             "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id")} for p in t["players"]]}
+
+
+def _deltas(rows):
+    """Lignes de positions -> colonnes d'écarts d'une image à l'autre : presque que des petits nombres, bien plus faciles à compresser."""
+    return [[c[0]] + [b - a for a, b in zip(c, c[1:])] for c in zip(*rows)]
+
+
+def _undeltas(cols):
+    return [list(r) for r in zip(*(list(accumulate(c)) for c in cols))]
+
+
+def pack(data: dict) -> dict:
+    """Replay complet prêt à être enregistré (positions en écarts) ; `unpack` rend exactement l'original."""
+    def one(p):
+        t = p.get("trace")
+        return p if not t else {**p, "trace": {**t, "packed": 1, **{k: _deltas(t[k]) for k in ("frames", "ball", "pre") if t.get(k)}}}
+    return {**data, "plays": [one(p) for p in data["plays"]]}
+
+
+def unpack(data: dict) -> dict:
+    """Replay relu du disque ; un replay enregistré avant cette compression est rendu tel quel."""
+    for p in data.get("plays", ()):
+        t = p.get("trace")
+        if t and t.pop("packed", None):
+            for k in ("frames", "ball", "pre"):
+                if t.get(k):
+                    t[k] = _undeltas(t[k])
+    return data
 
 
 def look_view(look: dict, offense: str, defense: str, down: int, dist: int, yard: int) -> dict:

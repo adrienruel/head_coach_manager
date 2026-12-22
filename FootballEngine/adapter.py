@@ -151,7 +151,7 @@ def replay_path(year, game_id):
 def write_replay(result, year, game_id):
     from FootballEngine import view2d
     with gzip.open(replay_path(year, game_id), "wt", encoding="utf-8") as f:
-        json.dump(view2d.payload(result), f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(view2d.pack(view2d.payload(result)), f, ensure_ascii=False, separators=(",", ":"))
 
 
 def purge_replays(keep_from):
@@ -172,8 +172,9 @@ def load_replay(year, game_id):
     path = replay_path(year, game_id)
     if not os.path.exists(path):
         return None
+    from FootballEngine import view2d
     with gzip.open(path, "rt", encoding="utf-8") as f:
-        return json.load(f)
+        return view2d.unpack(json.load(f))
 
 
 def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False, preseason=0):
