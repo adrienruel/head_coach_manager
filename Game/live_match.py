@@ -13,6 +13,7 @@ from FootballEngine import adapter, callsheet, concepts, recap, render_text, ros
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
+from FootballEngine import suggest
 from FootballEngine import looks as LK
 from FootballEngine.playbook import COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, modes
@@ -37,7 +38,8 @@ class LiveController:
         them = game.other(me)
         burned = LK.labelled(LK.burned(game.tend[them].looks[me], game.teams[them].dc.gameplanning), me)      # ce que leur défense a lu chez vous
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(), "burned": burned[:6],
-                                        "nh_package": game._nh_package(game.teams[game.offense])})
+                                        "nh_package": game._nh_package(game.teams[game.offense]),
+                                        "suggest": suggest.offense(game, s) if self.live.real and "offense" not in self.live.delegated else None})
         if ans is not None and ans.get("delay"):
             return OffCall("11", "delay", "delay", None, None)
         if ans is not None and ans.get("spike"):
@@ -53,7 +55,8 @@ class LiveController:
         them = game.offense
         me = game.other(them)
         burned = LK.labelled(LK.burned(game.tend[me].looks[them], game.teams[me].dc.gameplanning), them)      # votre carnet sur leur attaque
-        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6]})
+        ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6],
+                                        "suggest": suggest.defense(game, s, off_personnel) if self.live.real and "defense" not in self.live.delegated else None})
         if ans is None:
             return None
         tags = ans.get("tags") or [None, None]

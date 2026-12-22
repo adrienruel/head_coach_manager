@@ -87,5 +87,6 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - Au lancement d'un match, deux modes séparés : **2D play by play** (action par action, rapide, sans horloge) et **3D Game day** (`Game/ui/js/gameday.js`).
 - Horloge réelle (`FootballEngine/gameclock.py`, `Game(real_clock=True)`) : play clock 40 / 25 s, horloge de jeu qui tourne ou non, sorties en touche, deux minutes, temps morts à la demande, retard de jeu. Même volume d'actions que le moteur normal (~125 contre ~124) ; moteur normal inchangé (testé).
 - Déroulé : fin d'action, joueurs qui se relèvent, huddle, appel du jeu, mise en place, lecture de la défense et audible, snap (automatique, ou « Run the clock down »). Changements de personnel depuis la touche. En défense, l'IA snappe à son rythme ; sans appel, le coordinateur s'en charge.
-- Un match dure environ 85 à 90 minutes en temps réel ; « Skip » (espace) et « Auto skip » passent les attentes.
-- [ ] Reste : suggestions de jeux du staff dans le panneau (choisir vite), mi-temps mise en scène, chaînes et ballon posé par l'arbitre, commentaires, tutoriel du mode 3D, fluidité à mesurer sur une vraie carte graphique.
+- « Fast clock » (activé par défaut) : après l'appel, les deux horloges défilent jusqu'à :14 pendant que l'équipe se place, sauf en fin de mi-temps, sans huddle ou mené en fin de match. Un match prend alors environ 50 à 55 minutes (85 à 90 sans).
+- Suggestions du coordinateur (`FootballEngine/suggest.py`) : 4 jeux ou 3 couvertures en un clic, sans effet sur le match.
+- [ ] Reste : mi-temps mise en scène, chaînes et ballon posé par l'arbitre, commentaires, tutoriel du mode 3D, fluidité à mesurer sur une vraie carte graphique.

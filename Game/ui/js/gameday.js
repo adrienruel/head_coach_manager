@@ -3,6 +3,7 @@
    play clock de 40 ou 25 secondes, horloge de jeu qui tourne ou non, huddle, appel du jeu, mise en place, snap, action, puis on recommence.
    Deux états : « dead » (entre deux actions) et « play » (action rejouée par replay3d.js). Les panneaux d'appel sont ceux de match.js. */
 const GD=(()=>{
+const RUN_TO=14,RUN_RATE=16;                              // horloge accélérée : après votre appel, la play clock descend vite jusqu'à :14
 const SET_TIME=5.6,SET_NH=3.8,HOLD=3.2;                         // secondes : du huddle à la ligne, sans huddle, puis avant le snap automatique
 let el=null,view,panelEl,barEl,raf=null,last=0,box=null;
 const st={on:false};
@@ -17,7 +18,7 @@ const ORD=["","1st","2nd","3rd","4th"];
 /* ---------- choix du mode au lancement ---------- */
 function choose(){return new Promise(done=>{const d=document.createElement("div");d.className="gdchoose";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
   d.innerHTML=`<div class="box"><h2 class="m0">How do you want to play this game?</h2><div class="gdcards">
-    <button data-m="3d"><b>🏟 3D · Game day</b><span>The full game experience. Real game clock, 40 or 25 seconds to call your play, huddles, timeouts, crowd. A game is long: skip the waits whenever you want.</span></button>
+    <button data-m="3d"><b>🏟 3D · Game day</b><span>The full game experience. Real game clock, 40 or 25 seconds to call your play, huddles, timeouts, crowd. Once your play is called, the clocks run down fast. About an hour.</span></button>
     <button data-m="2d"><b>⚡ 2D · Play by play</b><span>No clock pressure. You call a play, you see it from above, you call the next one. Much faster.</span></button></div>
     <p class="row" style="justify-content:flex-end;margin:12px 0 0"><button class="btn" data-m="">Cancel</button></p></div>`;
   const end=m=>{document.removeEventListener("keydown",key,true);d.remove();done(m)},key=e=>{if(e.key==="Escape"){e.preventDefault();end("")}};document.addEventListener("keydown",key,true);
@@ -25,7 +26,7 @@ function choose(){return new Promise(done=>{const d=document.createElement("div"
 
 /* ---------- écran ---------- */
 function open(l){
-  if(st.on)return;Object.assign(st,{on:true,mode:"dead",q:[],seen:0,ctx:null,busy:false,tail:0,skip:false,auto:pref("skip",false),milk:false,quarter:l.quarter,units:{},over:false,err:0});
+  if(st.on)return;Object.assign(st,{on:true,mode:"dead",q:[],seen:0,ctx:null,busy:false,tail:0,skip:false,auto:pref("fast",true),milk:false,quarter:l.quarter,units:{},over:false,err:0});
   if(R2D.raf){cancelAnimationFrame(R2D.raf);R2D.raf=null}R2D.play=null;
   el=document.createElement("div");el.className="gd";el.innerHTML=`<div class="gdview"></div><div class="gdbar"></div><div class="gdpanel" aria-live="off"></div>`;document.body.append(el);document.body.classList.add("gdon");
   [view,barEl,panelEl]=el.children;R3D.reset&&R3D.ok&&R3D.reset();R3D.view("back");Object.assign(R3D,{home:l.home,away:l.away,kits:l.kits});
@@ -89,18 +90,23 @@ const elapsed=c=>Math.round(Math.min(c.pc,c.el)*10)/10;
 async function send(payload){const c=st.ctx,k=st.pend&&st.pend.kind;if(!st.pend||st.busy)return;
   if(payload.action==="auto_rest"){st.q=[];await post(payload);st.q=[];st.ctx=null;st.over=false;st.quarter=LIVE.quarter;return next()}
   if(!c||!c.decide)return;                                       // l'écran montre encore une action précédente
+  if(k==="offense"&&!payload.spike)c.fast=st.auto&&fastOk(c,payload);
   if(k==="offense"){st.late=0;c.hurry=!!(payload.call&&payload.call.no_huddle)||!!payload.spike;const spike=payload.spike;if(await post({...payload,elapsed:spike?Math.min(c.pc,c.el+4):elapsed(c)}))after(c,true);return}
-  if(k==="presnap"){if(payload.keep){c.adjust=payload.adjust;c.now=true;c.held=false;draw();return}c.held=false;c.set=null;if(await post({...payload,elapsed:elapsed(c)+1.2})){c.el+=1.2;after(c,true)}return}
+  if(k==="presnap"){if(payload.keep){c.adjust=payload.adjust;c.now=true;c.held=false;draw();return}c.held=false;c.set=null;if(await post({...payload,elapsed:Math.min(c.pc,elapsed(c)+1.2)})){c.el+=1.2;after(c,true)}return}
   if(k==="defense"){if(await post(payload))after(c,false);return}
   if(k==="fourth"){const go=payload.choice==="go"||payload.action==="auto";if(await post({...payload,elapsed:go?elapsed(c):Math.min(c.pc,c.el+lead(c)+1)}))after(c,false);return}
   if(await post(payload)){st.ctx=null;next()}}
+/* L'horloge accélérée ne vous vole jamais du temps utile : pas en fin de mi-temps, ni sans huddle, ni quand vous êtes mené en fin de match */
+function fastOk(c,payload){const p=st.pend,l=LIVE,q=c.quarter,gc=gameClock(c),behind=l.score[l.user]<l.score[l.opponent];
+  if(!c.run||c.hurry||payload.call&&payload.call.no_huddle||p.clock_mode==="hurry")return false;
+  return!(gc<=40||q===2&&gc<=150||q>=4&&(gc<=150||behind&&gc<=420))}
 /* suite d'une réponse : soit une nouvelle décision du même avant-snap, soit l'action est connue et on se met en place */
 function after(c,mine){
   if(st.q.length&&st.q[0].trace&&SCRIM.includes(st.q[0].type)&&st.q[0].q===st.quarter){const p=st.q.shift(),was=c.kind;c.decide=false;c.go=p;c.look=false;c.kind="ready";
     if(mine&&was==="presnap"&&!cutTo(p)&&(c.setAt!=null||c.pc-c.el<1.2))return play(p);
     c.snap=Math.max(c.el,p.tm?p.tm.used:0);if(cutTo(p)||c.snap-c.el>lead(c)+.4){c.phase="huddle";c.target=null}else{c.phase="line";c.target=p;c.eta=Math.max(1.6,c.snap-c.el-.6)}
     st.skip=st.auto;draw();return}
-  if(!st.q.length&&st.pend&&["offense","presnap","fourth"].includes(st.pend.kind)){if(st.pend.kind==="presnap"){c.phase="line";c.eta=Math.min(lead(c),Math.max(1.2,c.pc-c.el-1));c.setAt=null;RSND.play("clap")}decide();return}
+  if(!st.q.length&&st.pend&&["offense","presnap","fourth"].includes(st.pend.kind)){if(st.pend.kind==="presnap"){c.phase="line";c.eta=Math.min(lead(c),Math.max(1.2,c.pc-c.el-1));c.setAt=null;c.setFor=0;RSND.play("clap")}decide();return}
   st.ctx=null;next()}
 const snapNow=async c=>{if(st.busy||c.sent)return;c.sent=true;const e=elapsed(c);if(await post({action:"call",keep:true,...(typeof c.adjust==="boolean"?{adjust:c.adjust}:{}),elapsed:e}))after(c,true);else c.sent=false};
 async function timeout(){const c=st.ctx,k=st.pend&&st.pend.kind;if(!c||!c.decide||st.busy||!["offense","defense","fourth"].includes(k)||!(LIVE.timeouts[LIVE.user]>0))return;
@@ -121,7 +127,10 @@ function stepPlay(dt){const p=st.play,tm=p.tm||{snap:p.clock,end:p.clock},was=st
 function hud(gc,pc){const L=RHUD.live;if(!L)return;L.clock=fmtClock(Math.ceil(gc-1e-6));L.pc=pc==null?null:`:${String(Math.max(0,Math.ceil(pc-1e-6))).padStart(2,"0")}`;L.hot=pc!=null&&pc<=5}
 function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(st.skip&&c.go&&c.snap!=null){k=c.phase==="huddle"?9:2.2}else if(st.skip&&c.wait)k=5;
-  const inc=dt*k;c.el+=inc;
+  let inc=dt*k;
+  if(c.fast&&c.kind==="presnap"&&c.pc-c.el>RUN_TO)inc=Math.min(dt*RUN_RATE,c.pc-c.el-RUN_TO);              // les deux horloges défilent pendant que l'équipe se place
+  else if(st.milk&&c.kind==="presnap"&&c.setAt!=null&&!c.held&&c.pc-c.el>1.2)inc=Math.min(dt*RUN_RATE,c.pc-c.el-1.1);
+  if(c.setAt!=null&&!(st.milk&&!c.held))c.setFor=(c.setFor||0)+dt;c.el+=inc;
   if(c.shotFor){c.shotFor-=inc;if(c.shotFor<=0){c.shotFor=0;c.shot=null}}
   const gc=gameClock(c),left=c.pc-c.el,clocked=!c.noclock&&!c.wait;
   hud(gc,clocked?left:null);
@@ -142,7 +151,7 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(c.kind==="fourth"&&left<=4){send({action:"auto"});return}
   if(c.kind==="defense"&&c.snap-c.el<=lead(c)+.5){send({action:"auto"});return}
   if(c.kind==="presnap"){if(ok&&c.setAt==null){c.setAt=c.el;tick()}
-    if(c.setAt!=null&&(c.now||!c.held&&!st.milk&&c.el-c.setAt>=HOLD)||left<=1.05)snapNow(c)}
+    if(c.setAt!=null&&(c.now||!c.held&&!st.milk&&c.setFor>=HOLD)||left<=1.05)snapNow(c)}
   if(Math.floor(c.el*2)!==c.tk){c.tk=Math.floor(c.el*2);tick()}}
 
 /* ---------- panneaux ---------- */
@@ -168,10 +177,10 @@ function over(l){const me=l.user,opp=l.opponent,t=l.final?l.final.teams:null;ret
   <p class="row mb0"><button class="btn primary" onclick="GD.leave()">Stats and next step →</button></p></div>`}
 function bar(){const l=LIVE,c=st.ctx,k=st.pend&&st.pend.kind,can=c&&c.decide&&["offense","defense","fourth"].includes(k)&&l.timeouts[l.user]>0&&!l.spectate,wait=c&&(c.go||c.wait)||st.mode==="play";
   barEl.innerHTML=`${can?`<button class="btn" onclick="GD.timeout()" title="Shortcut: T">Timeout (${l.timeouts[l.user]})</button>`:""}${wait&&!st.over?`<button class="btn" onclick="GD.advance()" title="Shortcut: space">Skip ⏩</button>`:""}
-    <button class="btn" aria-pressed="${st.auto}" onclick="GD.autoSkip()" title="Skip the wait before each snap once you have made your call">Auto skip ${st.auto?"on":"off"}</button>
+    <button class="btn" aria-pressed="${st.auto}" onclick="GD.autoSkip()" title="Once you have made your call, the clocks run down fast to :14, except in a two-minute drill or without a huddle">Fast clock ${st.auto?"on":"off"}</button>
     <button class="btn" onclick="GD.camera()" title="Change camera">📷</button><button class="btn" onclick="RSND.toggle();GD.draw()" aria-label="Sound">${RSND.on()?"🔊":"🔇"}</button>
     ${st.over?"":`<button class="btn" onclick="liveAutoRest()" title="Your staff finishes the game">Finish for me</button>`}`}
-function tick(){const s=document.getElementById("gdset"),c=st.ctx;if(s&&c)s.textContent=c.setAt==null?"Getting set…":c.now||st.milk||c.held?"Set":`Set · snap in ${Math.max(0,Math.ceil(HOLD-(c.el-c.setAt)))}`}
+function tick(){const s=document.getElementById("gdset"),c=st.ctx;if(s&&c)s.textContent=c.setAt==null?"Getting set…":c.now||st.milk||c.held?"Set":`Set · snap in ${Math.max(0,Math.ceil(HOLD-(c.setFor||0)))}`}
 return{get on(){return st.on},choose,open,close,send,draw,timeout,advance,audible,st,step,
-  milk(v){st.milk=v;tick()},autoSkip(){st.auto=!st.auto;keep("skip",st.auto);if(st.auto&&st.ctx&&st.ctx.go)st.skip=true;bar()},
+  milk(v){st.milk=v;tick()},autoSkip(){st.auto=!st.auto;keep("fast",st.auto);if(st.auto&&st.ctx&&st.ctx.go)st.skip=true;bar()},
   camera(){const o=["back","tv","ground"];R3D.view(o[(o.indexOf(R3D.cam)+1)%3])},leave(){close();renderLive()}}})();

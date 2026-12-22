@@ -226,6 +226,13 @@ function btnGrid(items,key,cur,onclickKey,extra=""){
 const sheetLabel=(o,e)=>((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 const ordinal=n=>n+({1:"st",2:"nd",3:"rd"}[n]||"th");
 function pickPlay(id){const o=LIVE.options;LS.play=id;LS.kind=o.run.some(x=>x.id===id)?"run":"pass";renderLive()}
+/* choix du coordinateur, appelés en un clic (match en 3D : la play clock tourne) */
+function suggestRow(p){
+  const s=p.suggest;if(!s||!s.length)return "";const off=p.kind==="offense",book=cache.playbook,o=LIVE.options;
+  const card=(x,i)=>{const d=off&&book&&book.plays.find(y=>y.id===x.play),f=off&&o.formations.find(y=>y.id===x.formation);
+    return `<button class="sgcard" onclick="liveSuggest(${i})">${off?(d?playSvg(d.diagram,false):`<div class="tileph"></div>`):""}<b>${esc(x.label)}</b><span>${off?`${x.kind==="run"?"Run":"Pass"} · ${esc(f?f.label:x.personnel)}`:esc(x.detail)}</span></button>`};
+  return `<div class="sgrow"><span class="muted">Your coordinator suggests</span><div class="sgcards">${s.map(card).join("")}</div></div>`}
+function liveSuggest(i){const p=LIVE&&LIVE.pending,x=p&&p.suggest&&p.suggest[i];if(!x)return;const {label,detail,...call}=x;if(p.kind==="offense")call.no_huddle=nhOn(p);liveSend({action:"call",call})}
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=ordinal;
   const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
@@ -274,7 +281,7 @@ function decisionPanel(l){
     const myRow=mine.length?`<div class="row mb8"><b>My plays</b> ${mine.map((x,i)=>`<button class="btn" onclick="liveCustom(${i})">${esc(x.name)}</button>`).join(" ")}</div>`:"";
     return `<div class="card madden"><div class="row jsb"><h2 class="m0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
         <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
-      ${sh}${lookList(p.burned,"Their defense has read:","warn")}${myRow}<div class="pbtabs">${tabs}</div>${subbar}
+      ${suggestRow(p)}${sh}${lookList(p.burned,"Their defense has read:","warn")}${myRow}<div class="pbtabs">${tabs}</div>${subbar}
       <div class="madgrid"><div class="madform"><div class="muted madh">Formation</div>${fcol}</div>
         <div class="madplays"><div class="ptiles">${tiles}</div></div>
         <div class="callside">${info}</div></div>
@@ -289,7 +296,7 @@ function decisionPanel(l){
     const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
     return `<div class="card"><h2 class="mt0">Your defense · ${ord(p.down)} & ${p.distance}</h2>
       <p>Opponent offense is in <b>personnel ${esc(p.off_personnel)}</b> (you do not see the game called).</p>
-      ${lookList(p.burned,"Your notebook on them:","good")}
+      ${suggestRow(p)}${lookList(p.burned,"Your notebook on them:","good")}
       <p><span class="muted">Personnel</span> ${btnGrid(o.def_personnel,"d",LS.d_personnel,"d_personnel")}</p>
       <p><span class="muted">Cover</span> ${btnGrid(o.coverage.filter(x=>!x.personnel||x.personnel===LS.d_personnel),"d",coverFor(LS.d_personnel),"d_coverage")}</p>
       <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted fs12">(man: stunts the short, exposes the deep)</span></label>
