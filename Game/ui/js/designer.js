@@ -44,8 +44,10 @@ function dsgAddRole(){
   const who=unused.find(w=>at[w]&&!taken.includes(at[w]))||unused[0];             // d'abord un joueur que cette formation a vraiment
   r.push(DSG.design.concept.kind==="run"?{who,job:"block",need:"any"}:{who,route:"hitch",need:"any"});DSG.drawing=null;dsgPreview();
 }
-function dsgDelRole(i){DSG.design.concept.roles.splice(i,1);DSG.drawing=null;dsgPreview()}
-function dsgMoveRole(i){const r=DSG.design.concept.roles;[r[i-1],r[i]]=[r[i],r[i-1]];DSG.drawing=null;dsgPreview()}
+function dsgDelRole(i){DSG.design.concept.roles.splice(i,1);dsgFirstNeed();DSG.drawing=null;dsgPreview()}
+/* le premier rôle n'a personne à côté de qui se placer : « next to the first role » lui est retiré */
+const dsgFirstNeed=()=>{const r=DSG.design.concept.roles;if(r.length&&r[0].need==="near")r[0].need="any"};
+function dsgMoveRole(i){const r=DSG.design.concept.roles;[r[i-1],r[i]]=[r[i],r[i-1]];dsgFirstNeed();DSG.drawing=null;dsgPreview()}
 async function dsgSaveConcept(){
   try{const r=await api("/api/designer_concept_save",{concept:DSG.design.concept});DSG.meta.my_concepts=r.my_concepts;DSG.meta.saved=r.saved;delete cache.playbook;toast("Concept saved");dsgPreview()}catch(e){toast(e.message,true)}
 }
@@ -160,7 +162,7 @@ function dsgRunEditor(c){
   const pick=(k,title)=>`<label class="muted">${title} <select onchange="dsgConcept('${k}',this.value)">${Object.entries(r[k]).map(([v,l])=>opt(v,l,c[k])).join("")}</select></label>`;
   const rows=c.roles.map((x,i)=>`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'job',this.value)">${Object.entries(r.jobs).map(([k,v])=>opt(k,v,x.job)).join("")}</select></td>
-    <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).map(([k,v])=>opt(k,v,x.need)).join("")}</select></td>
+    <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([k])=>i||k!=="near").map(([k,v])=>opt(k,v,x.need)).join("")}</select></td>
     <td><button class="btn" onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
   return `<div class="card"><h2>Run concept editor</h2>
     <p class="muted fs12">A new or redesigned concept starts unlearned: it gets practised with your offense every week. Players without a task block as usual.</p>
@@ -177,7 +179,7 @@ function dsgEditor(){
   const routes=cur=>(cur.startsWith("path:")?opt(cur,"drawn route",cur):"")+opt("draw","✏️ draw it…","")+m.routes.map(r=>opt(r,r.replace(/_/g," "),cur)).join("");
   const rows=c.roles.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),r.who)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'route',this.value)">${routes(r.route)}</select></td>
-    <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).map(([k,v])=>opt(k,v,r.need)).join("")}</select></td>
+    <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([k])=>i||k!=="near").map(([k,v])=>opt(k,v,r.need)).join("")}</select></td>
     <td><button class="btn" ${i?"":"disabled"} onclick="dsgMoveRole(${i})">↑</button> <button class="btn" ${c.roles.length>1?"":"disabled"} onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
   return `<div class="card"><h2>Concept editor</h2>
     <p class="muted fs12">Roles are listed in the quarterback's read order. A new or redesigned concept starts unlearned: it gets practised with your offense every week.</p>

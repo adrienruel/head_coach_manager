@@ -53,6 +53,14 @@ class Concept(unittest.TestCase):
         built = CP.build(play(c))
         self.assertIn("close to the formation", built.errors[0])
 
+    def test_first_role_cannot_be_next_to_itself(self):
+        roles = [{"who": "n1", "route": "go", "need": "near"}, {"who": "n2", "route": "flat", "need": "near"}]
+        c = CC.clean(concept(roles=roles))
+        self.assertEqual([r["need"] for r in c["roles"]], ["any", "near"])
+        run = CC.clean({"kind": "run", "name": "Wall", "hole": "b", "scheme": "inside_zone", "pullers": "none", "action": "straight", "carrier": "back",
+                        "roles": [{"who": "te", "job": "block", "need": "near"}]})
+        self.assertEqual(run["roles"][0]["need"], "any")
+
     def test_redesign_is_a_new_thing_to_learn(self):
         a, b = CC.clean(concept()), CC.clean(concept(depth="deep"))
         self.assertNotEqual(CC.concept_id(a), CC.concept_id(b))

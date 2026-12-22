@@ -38,6 +38,10 @@ def clean(d: dict) -> dict:
     name = str(d.get("name") or "").strip()[:30]
     if not name or ":" in name:
         raise ValueError("Give your concept a name (without ':').")
+    roles_in = [dict(r) for r in d.get("roles") or [] if isinstance(r, dict)]
+    if roles_in and roles_in[0].get("need") == "near":            # le premier rôle n'a personne à côté de qui se placer : sans effet, on le remet à « partout »
+        roles_in[0]["need"] = "any"
+    d = {**d, "roles": roles_in}
     if d.get("kind") == "run":
         return RUN.clean(d, name, WHO, NEEDS)
     roles = [{"who": str(r.get("who")), "route": str(r.get("route")), "need": str(r.get("need") or "any")} for r in d.get("roles") or []]
