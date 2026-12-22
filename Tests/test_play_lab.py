@@ -65,8 +65,8 @@ class Tags(unittest.TestCase):
     def test_custom_play_takes_a_tag(self):
         from Tests.test_custom_play import smash
         call = ("cover_3", "none")
-        plain = L.sample("smash", call, 40, custom=smash(), drill=L.WORKED)
-        tagged = L.sample("smash", call, 40, custom=smash(), drill=L.WORKED, off_tag="cover_3_beater")
+        plain = L.sample("smash", call, 160, custom=smash(), drill=L.WORKED)
+        tagged = L.sample("smash", call, 160, custom=smash(), drill=L.WORKED, off_tag="cover_3_beater")
         self.assertNotEqual(plain, tagged)
         self.assertGreater(sum(tagged), sum(plain))
 

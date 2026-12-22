@@ -140,9 +140,26 @@ def alignment_problems(slots: Sequence[Slot], los: float, ball_y: float = MID) -
     return bad
 
 
-def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None) -> List[Slot]:
+_MIRROR_LABELS = {"LT": "RT", "RT": "LT", "LG": "RG", "RG": "LG", "X": "Z", "Z": "X", "SL": "SR", "SR": "SL"}
+
+
+def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None, flip: bool = False) -> List[Slot]:
     """Onze joueurs de l'attaque (resolve.OffUnit) placés selon la formation ; OL d'après leurs emplacements LT LG C RG RT.
-    spots : formation du joueur (étiquette -> (dx, dy)), déjà validée par custom_formation : prise telle quelle, sans _legalize."""
+    spots : formation du joueur (étiquette -> (dx, dy)), déjà validée par custom_formation : prise telle quelle, sans _legalize.
+    flip : formation en miroir (force du côté gauche) : le côté fort d'une formation change d'un jeu à l'autre, un jeu « à gauche » n'est pas toujours côté faible."""
+    out = _offense_alignment(off, formation, los, ball_y, spots)
+    if flip:
+        for s in out:
+            s.y, s.side, s.label = 2.0 * ball_y - s.y, -s.side, _MIRROR_LABELS.get(s.label, s.label)
+    return out
+
+
+def formation_flip(los: float, ball_y: float) -> bool:
+    """Formation en miroir sur ce snap ? Déterministe (position du ballon) : l'aperçu d'avant-snap et l'action jouée voient le même alignement, sans tirer de hasard."""
+    return (int(round(los * 10.0)) + int(round(ball_y * 10.0))) % 2 == 1
+
+
+def _offense_alignment(off, formation: str, los: float, ball_y: float, spots=None) -> List[Slot]:
     formation = formation if formation in QB_SPOT else "shotgun"
     out: List[Slot] = []
     ol_y = OL_Y_FORMATION.get(formation, OL_Y)
@@ -700,7 +717,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "buck_left": (ball_y + 12.5, 2.5), "buck_right": (ball_y - 12.5, 2.5),
             "triple_option_left": (ball_y + 13.0, 2.6), "triple_option_right": (ball_y - 13.0, 2.6),
             "qb_power_left": (ball_y + 3.0, 1.5), "qb_power_right": (ball_y - 3.0, 1.5),
-            "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8),
+            "reverse": (ball_y - 12.5, 2.6), "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8),
             "speed_option_left": (ball_y + 12.5, 2.5), "speed_option_right": (ball_y - 12.5, 2.5),
             "counter_read_left": (ball_y + 4.0, 1.8), "counter_read_right": (ball_y - 4.0, 1.8),
             "power_read_left": (ball_y + 3.4, 1.6), "power_read_right": (ball_y - 3.4, 1.6), "qb_draw": (ball_y, 1.4),

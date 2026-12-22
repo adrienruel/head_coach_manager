@@ -37,10 +37,9 @@ from FootballEngine.sim2d import CONTACT, DT, SCALE_TRACE, Body, Recorder, close
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
                           "counter_right", "qb_sneak", "power_left", "power_right", "toss_left", "toss_right", "read_option_left",
-                          "read_option_right", "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right",
+                          "read_option_right", "reverse", "jet_sweep_left", "jet_sweep_right", "dive", "trap_left", "trap_right", "iso_left", "iso_right", "stretch_left", "stretch_right",
                           "buck_left", "buck_right", "triple_option_left", "triple_option_right", "qb_power_left", "qb_power_right",
                           "speed_option_left", "speed_option_right", "counter_read_left", "counter_read_right", "power_read_left", "power_read_right", "rpo_bubble_left", "rpo_bubble_right", "rpo_slant_left", "rpo_slant_right", "rpo_stick_left", "rpo_stick_right", "zone_slice_left", "zone_slice_right", "lead_stretch_left", "lead_stretch_right", "duo_left", "duo_right", "crack_toss_left", "crack_toss_right", "pin_pull_left", "pin_pull_right", "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right", "inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right", "rpo_glance_left", "rpo_glance_right", "rpo_pop_left", "rpo_pop_right", "qb_draw"})
-# reverse, jet sweep : porteur receveur, moteur abstrait
 PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_boot", "screen",
                               "slant", "mesh", "hitch", "curl", "dig", "out", "flood", "post", "verticals", "corner",
                               "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak",
@@ -50,7 +49,7 @@ PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_bo
                               "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
                               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive",
                               "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip",
-                              "glance", "pop_pass", "dino", "twin_post", "sluggo"})     # flea flicker : moteur abstrait
+                              "glance", "pop_pass", "dino", "twin_post", "sluggo", "flea_flicker"})
 
 
 BOOT_CONCEPTS = frozenset({"pa_boot", "waggle", "sprint_out", "pa_wheel", "pa_drive", "pa_sprint"})      # le QB sort de la poche
@@ -149,7 +148,7 @@ class T2:
     OPTION_SCALE = 3.0                       # le moteur 2D réagit moins aux points de contexte : la lecture de l'option pèse plus
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
-    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -17.6, "mesh": -21.1, "hitch": -7.6,
+    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -21.1, "hitch": -7.6,
                                      "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2,
                                      # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
                                      "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
@@ -161,33 +160,33 @@ class T2:
                                      "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
                                      "tunnel_screen": 0.0, "slip_screen": 0.3, "middle_screen": 0.0, "pa_shot": 1.3,
                                      # West Coast (décembre 2026) : recalés (4 itérations ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas)
-                                     "texas": 0.0, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 18.5, "sail": 3.5, "bang8": 0.7, "pa_texas": 0.0,
+                                     "texas": 0.0, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": 0.0,
                                      # Wide Zone (décembre 2026)
                                      "yankee": 14.2, "deep_cross": 11.2, "pa_wheel": 1.5, "all_curls": -17.0, "pa_drive": 2.0,
                                      # Power Run (décembre 2026)
-                                     "pa_power_cross": 0.3, "pa_te_corner": 3.0, "pa_sprint": 2.7,
+                                     "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7,
                                      # Erhardt-Perkins (décembre 2026)
                                      "rub_pick": -7.5, "rb_delay": -9.1, "te_whip": -8.7,
                                      # Option / RPO, Air Coryell (décembre 2026)
-                                     "glance": -8.6, "pop_pass": -23.5, "dino": -3.5, "twin_post": -6.0, "sluggo": -6.8}
-    RUN_ADJ: Dict[str, float] = {"inside_left": 2.8, "inside_center": -4.7, "inside_right": -2.8, "outside_left": -0.8, "outside_right": -0.8, "draw": 3.7, "counter_left": 0.0, "counter_right": -1.0, "qb_sneak": 29.2,
+                                     "glance": -8.6, "pop_pass": -23.5, "dino": 3.9, "twin_post": -6.0, "sluggo": -6.8}
+    RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 7.2, "outside_right": 4.1, "draw": 5.3, "counter_left": -7.8, "counter_right": -9.1, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
-                                 "power_left": -2.9, "power_right": -1.4, "toss_left": 9.6, "toss_right": 11.1, "read_option_left": -2.0, "read_option_right": -0.4,
+                                 "power_left": -3.4, "power_right": -1.6, "toss_left": 7.8, "toss_right": 7.2, "read_option_left": 4.1, "read_option_right": 0.9,
                                  # deuxième série (décembre 2026), 700 courses par jeu
-                                 "dive": -3.5, "trap_left": 0.4, "trap_right": -1.2, "iso_left": -2.1, "iso_right": 1.0, "stretch_left": 5.9,
-                                 "stretch_right": 8.2, "buck_left": 8.2, "buck_right": 9.8, "triple_option_left": 1.2, "triple_option_right": 6.6,
-                                 "qb_power_left": -1.2, "qb_power_right": -0.4,
+                                 "dive": -4.1, "trap_left": -4.1, "trap_right": 0.3, "iso_left": -3.4, "iso_right": -3.4, "stretch_left": 5.3,
+                                 "stretch_right": 5.3, "buck_left": 9.1, "buck_right": 4.7, "triple_option_left": 7.2, "triple_option_right": 4.7,
+                                 "qb_power_left": 7.8, "qb_power_right": 9.1,
                                  # spread (décembre 2026) : recalés (calib_runs3)
-                                 "speed_option_left": 0.4, "speed_option_right": 3.5, "counter_read_left": -15.2, "counter_read_right": -9.0, "power_read_left": -15.2, "power_read_right": -12.9, "rpo_bubble_left": 4.3, "rpo_bubble_right": 4.3, "rpo_slant_left": 4.3, "rpo_slant_right": 4.3, "rpo_stick_left": 4.3, "rpo_stick_right": 4.3, "qb_draw": 4.3,
+                                 "speed_option_left": 6.6, "speed_option_right": 3.4, "counter_read_left": -8.4, "counter_read_right": -14.1, "power_read_left": -11.6, "power_read_right": -10.3, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 11.6,
                                  # West Coast (décembre 2026) : recalés (calib_runs3)
-                                 "zone_slice_left": -4.3, "zone_slice_right": -0.4, "lead_stretch_left": 5.1, "lead_stretch_right": 7.4,
+                                 "zone_slice_left": -3.4, "zone_slice_right": -2.2, "lead_stretch_left": 5.9, "lead_stretch_right": 5.3,
                                  # Wide Zone (décembre 2026) : recalés (calib_runs3)
-                                 "duo_left": 2.7, "duo_right": 1.2, "crack_toss_left": 9.0, "crack_toss_right": 8.2, "pin_pull_left": 5.9, "pin_pull_right": 7.4,
+                                 "duo_left": -4.7, "duo_right": 3.4, "crack_toss_left": 8.4, "crack_toss_right": 4.7, "pin_pull_left": 9.1, "pin_pull_right": 4.1,
                                  # Power Run (décembre 2026)
-                                 "wham_left": -0.4, "wham_right": 0.4, "gt_counter_left": -2.7, "gt_counter_right": 2.7, "power_1b_left": -3.5, "power_1b_right": -0.4,
-                                 "counter_lead_left": -3.5, "counter_lead_right": 2.7,
+                                 "wham_left": -4.7, "wham_right": 1.6, "gt_counter_left": -0.3, "gt_counter_right": -0.3, "power_1b_left": -2.8, "power_1b_right": -0.9,
+                                 "counter_lead_left": 0.9, "counter_lead_right": -3.4,
                                  # Option / RPO (décembre 2026)
-                                 "inside_veer_left": -7.4, "inside_veer_right": -12.8, "midline_left": -2.7, "midline_right": -3.5, "load_option_left": -1.2, "load_option_right": 2.0, "rpo_glance_left": 4.3, "rpo_glance_right": 1.2, "rpo_pop_left": 4.3, "rpo_pop_right": 1.2}
+                                 "inside_veer_left": -2.2, "inside_veer_right": -2.8, "midline_left": -2.2, "midline_right": 3.4, "load_option_left": 6.6, "load_option_right": 1.6, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = 0.0                            # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
@@ -342,7 +341,7 @@ def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Bli
     hasard : regarder l'alignement ne change jamais le résultat. Avec une motion, la trace compte plusieurs images (le mouvement) et `look["motion"]` décrit ce que
     l'attaque en lit (suivi du défenseur, indice homme / zone) ; la même clé donne la même réponse que le jeu lui-même.
     """
-    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y)
+    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y, flip=G.formation_flip(los, ball_y))
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, coverage_id, rushers, off_slots, los, ball_y, press)
     shown = _show(dfn, rushers, def_slots, los, ball_y) if show else []
@@ -731,7 +730,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
     if style == "draw":
         formation = "shotgun"
-    off_slots = G.offense_alignment(off, formation, los, ball_y, spots)
+    off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y))
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     shown = _show(dfn, rushers, def_slots, los, ball_y) if show else []
@@ -743,12 +742,24 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if w.motion and w.motion.get("applied"):
         ctx += MOT.points(w.motion["id"], cov.family, "run", w.motion["late"], True)
     qb = w.body(off.qb)
-    runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
-    c = w.body(runner_p)
     custom = play.aim is not None                                  # concept de course du joueur
     aim_y, width = (ball_y + play.aim, play.width) if custom else G.run_aim(play.id, ball_y)
+    wr_carry = play.carrier == "WR" and style != "sneak" and bool(off.wrs)
+    if wr_carry:                                                   # jet sweep : le receveur du côté du jeu en motion ; reverse : le receveur de l'autre côté
+        side = -1.0 if aim_y >= ball_y else 1.0               # le receveur vient de l'autre côté du jeu, en motion derrière le QB
+        runner_p = max(off.wrs, key=lambda p: side * (w.body(p).y - ball_y))
+    else:
+        runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
+    c = w.body(runner_p)
     shotgun = formation == "shotgun"
     t_hand = 0.45 if shotgun else 0.6
+    if wr_carry:                                             # le receveur arrive en motion juste derrière le QB (jet) ou après une fausse remise au back (reverse)
+        sd = 1.0 if aim_y >= ball_y else -1.0
+        c.x = c.x0 = los - 1.8
+        c.y = c.y0 = ball_y - sd * 7.0
+        c.vy = sd * 6.0                                      # déjà lancé vers le côté du jeu à la remise
+        t_hand = 0.95 if play.id == "reverse" else 0.5
+        react_shift += 0.3 if play.id == "reverse" else 0.1
     mesh = (min(c.x0 + (1.2 if shotgun else 2.8), los - 2.6), qb.y0 + 0.3 * (aim_y - ball_y))
     if style == "draw":                                      # le QB montre la passe, le RB attend : remise tardive
         t_hand, mesh = 1.15, (los - 5.6, ball_y)
@@ -1173,7 +1184,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     protect = off_tag == "blitz_beater" or concept.protection == "max"
     pa = concept.play_action
     boot = concept.id in BOOT_CONCEPTS or concept.rollout
-    off_slots = G.offense_alignment(off, formation, los, ball_y, spots)
+    off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y))
     rushers = _rushers(dfn, blitz)
     # rusher dominant : l'attaque l'aide (double team par un OL libre) ou protège au maximum (RB et TE restent bloquer), comme dans le moteur de ligue (resolve.star_rusher_plan)
     star_plan, star_p = None, None
@@ -1234,7 +1245,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     set_y = ball_y
     fake_until = 0.0
     if pa:
-        fake_until = 0.65
+        fake_until = 1.05 if concept.id == "flea_flicker" else 0.65          # flea flicker : la remise au back, puis le ballon revient au QB
         drop_time = max(drop_time, fake_until + 1.0) + T2.PA_EXTRA       # le drop se fait pendant la fausse remise
         set_x = los - 7.0
         if boot:
@@ -2039,7 +2050,8 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     for d in w.dfn:
         if d.job is not None and d.job.kind == "rush" and d.pair is not None:
             w.release(d.pair, "o")
-    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0) - (T2.RB_YAC if r.group == "RB" else 0.0)
+    screen_catch = r.info.get("route") in SCREEN_ROUTES                      # sur un écran le back n'est pas seul face aux linebackers : ses blocs sont devant lui
+    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0) - (T2.RB_YAC if r.group == "RB" and not screen_catch else 0.0)
     tackler, how = _carry(w, r, yac_ctx, flags, w.t + 10.0)
     if how == "touchdown":
         yards = int(100 - los)

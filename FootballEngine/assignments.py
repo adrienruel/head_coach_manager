@@ -17,7 +17,7 @@ from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 PREFIX = "skill:"
 
 # poids de la partie « assignations » dans la maîtrise d'un jeu, par poste
-WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "QB": 0.65, "WR": 0.75, "TE": 0.75, "RB": 0.75}
+WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "QB": 0.65, "WR": 0.75, "TE": 0.75, "RB": 0.75, "LB": 0.5, "CB": 0.5, "S": 0.5}
 MOTION_SKILL = PREFIX + "motion:timing"
 MOTION_POSITIONS = ("WR", "TE", "RB")
 
@@ -25,6 +25,23 @@ RUN_BLOCKS = ("inside_zone", "outside_zone", "gap_power", "counter_pull", "gap_l
 PASS_PROTECTIONS = ("dropback", "quick_game", "play_action", "moving_pocket", "screen")
 SCHEME_PROTECTIONS = ("slide", "half_slide", "man", "max", "boot")     # protections choisies par le joueur (protections.SCHEMES) ; le naked boot se bloque comme une course de zone
 DL_TASKS = ("one_gap", "two_gap", "edge", "stunt")
+# techniques des défenseurs de deuxième et troisième ligne : peu nombreuses (3 ou 4 par poste), donc maîtrisées vite par rapport aux 28 tracés d'un receveur
+DB_SKILLS = {"LB": ("run_fit", "zone", "man", "blitz"), "CB": ("man", "zone", "blitz"), "S": ("deep", "man", "box", "blitz")}
+MAN_COVERAGES = frozenset({"man", "two_man", "cover_1"})
+
+
+def _def_skills(position: str, key: str) -> List[str]:
+    """Technique d'un LB / CB / S pour un élément d'appel défensif : couverture homme ou zone, rôle contre la course (front), blitz."""
+    if key.startswith("front:"):
+        return [f"{PREFIX}lb:run_fit"] if position == "LB" else [f"{PREFIX}s:box"] if position == "S" else []
+    if key.startswith("blitz:"):
+        return [f"{PREFIX}{position.lower()}:blitz"]
+    if key.startswith("cov:"):
+        man = key[4:] in MAN_COVERAGES
+        if position == "S":
+            return [f"{PREFIX}s:man" if man else f"{PREFIX}s:deep"]
+        return [f"{PREFIX}{position.lower()}:{'man' if man else 'zone'}"]
+    return []
 
 SKILL_LABELS: Dict[str, str] = {
     "block:inside_zone": "Inside zone blocking", "block:outside_zone": "Outside zone (reach) blocking", "block:gap_power": "Gap / power blocking",
@@ -37,7 +54,9 @@ SKILL_LABELS: Dict[str, str] = {
     "block:stalk": "Stalk blocking", "block:pass": "Pass blocking",
     "qb:quick_game": "Quick-game drop", "qb:dropback": "Dropback", "qb:play_action": "Play-action fake", "qb:moving_pocket": "Throwing on the move",
     "qb:screen": "Screen timing", "qb:handoff": "Handoff", "qb:option": "Option reads", "qb:keep": "Quarterback runs",
-    "motion:timing": "Pre-snap motion timing", "dl:one_gap": "One-gap penetration", "dl:two_gap": "Two-gap (hold the point)", "dl:edge": "Edge rush / contain", "dl:stunt": "Stunts and twists",
+    "motion:timing": "Pre-snap motion timing", "lb:run_fit": "Run fits (linebacker)", "lb:zone": "Zone drops (linebacker)", "lb:man": "Man coverage (linebacker)", "lb:blitz": "Blitz timing (linebacker)",
+    "cb:man": "Man coverage (corner)", "cb:zone": "Zone technique (corner)", "cb:blitz": "Corner blitz", "s:deep": "Deep zone (safety)", "s:man": "Man coverage (safety)",
+    "s:box": "Run support (safety)", "s:blitz": "Safety blitz", "dl:one_gap": "One-gap penetration", "dl:two_gap": "Two-gap (hold the point)", "dl:edge": "Edge rush / contain", "dl:stunt": "Stunts and twists",
 }
 
 _MOVING_POCKET = frozenset({"waggle", "pa_boot", "sprint_out", "pa_sprint", "pa_wheel", "pa_drive", "pa_leak"})
@@ -182,6 +201,8 @@ def skills_for(position: str, key: str) -> List[str]:
         if key.startswith("blitz:") and key[6:] in STUNT_BLITZES:
             return [f"{PREFIX}dl:stunt"]
         return []
+    if position in DB_SKILLS:
+        return _def_skills(position, key)
     if position in MOTION_POSITIONS and key.startswith("motion:"):
         return [MOTION_SKILL]
     if not is_play(key):
@@ -219,6 +240,8 @@ def all_skills(position: str) -> List[str]:
         return [f"{PREFIX}block:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}pro:{p}" for p in PASS_PROTECTIONS + SCHEME_PROTECTIONS]
     if position == "DL":
         return [f"{PREFIX}dl:{t}" for t in DL_TASKS]
+    if position in DB_SKILLS:
+        return [f"{PREFIX}{position.lower()}:{k}" for k in DB_SKILLS[position]]
     if position == "QB":
         return [f"{PREFIX}qb:{k}" for k in PASS_PROTECTIONS + ("handoff", "option", "keep")]
     if position not in MOTION_POSITIONS:
