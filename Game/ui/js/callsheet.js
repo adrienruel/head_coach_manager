@@ -16,7 +16,7 @@ const same=(a,b)=>["custom","personnel","kind","play","formation","motion","tag"
 /* une ligne de la feuille */
 function row(o,b,e,x={}){const d=detail(o,e),n=x.called&&e.play&&x.called[e.play];
   return `<div class="csr"><button class="csl${x.on?" on":""}" onclick="${x.click}" title="${esc(nameOf(o,e)+(d?" ("+d+")":""))}"><i class="${kindOf(o,b,e)==="run"?"run":""}">${esc(persOf(b,e))}</i><b>${esc(nameOf(o,e))}</b>${d?`<span>${esc(d)}</span>`:""}${tally(n&&n[0])}</button>${x.after||""}</div>`}
-const draw=(b,e)=>{const d=b&&!e.custom&&b.plays.find(y=>y.id===e.play);return d?playSvg(d.diagram,false):`<div class="csblank"></div>`};
+const draw=(b,e)=>{const d=e.custom?mineOf(b,e):b&&b.plays.find(y=>y.id===e.play);return d&&d.diagram?playSvg(d.diagram,false):`<div class="csblank"></div>`};
 const head=(c,title,sub,extra="")=>{const s=live(c)?LS:wk;return `<div class="cshd"><h2>${title}</h2>${sub?`<span>${sub}</span>`:""}${extra}</div>`};
 const sides=(c,cur)=>`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["all","All plays"]].map(([k,t])=>`<button aria-pressed="${cur===k}" onclick="CS.side('${c}','${k}')">${t}</button>`).join("")}</div>`;
 
@@ -65,7 +65,7 @@ function allPlays(c,action){
 /* le jeu choisi : schéma et réglages */
 function chosen(c,all,action){
   const s=S(c),o=opts(c),b=book(c);
-  if(s.custom){const m=mineOf(b,{custom:s.custom})||{};return `<h4>${esc(s.custom)}</h4><p class="muted">Your own play, run as you drew it (personnel ${esc(m.personnel||"")}).</p>${action}`}
+  if(s.custom){const m=mineOf(b,{custom:s.custom})||{};return `<h4>${esc(s.custom)}</h4>${m.diagram?playSvg(m.diagram,true):""}<p class="muted">Your own play, run as you drew it (personnel ${esc(m.personnel||"")}).</p>${action}`}
   const x=s.play&&all.find(y=>y.id===s.play);if(!x)return `<p class="muted">Pick a play to see it drawn and to set its formation.</p>`;
   const rules=o.formation_rules||{},forms=o.formations.filter(f=>{const r=(rules[f.id]||{})[s.personnel];return r===undefined||r.includes(x.kind)}),d=b&&b.plays.find(y=>y.id===x.id);
   const fits=forms.filter(f=>!d||(d.formations||[]).includes(f.set)&&((d.formation_snaps||{})[f.set]||[]).includes(f.snap));

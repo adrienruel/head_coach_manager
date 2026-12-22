@@ -234,6 +234,23 @@ def saved_play(team: str, name: str) -> Optional[CP.CustomPlay]:
     return None
 
 
+def diagram(d: dict) -> Optional[dict]:
+    """Schéma d'un jeu enregistré, au format des schémas du playbook (play calling sheet) ; None si le jeu ne se monte plus."""
+    try:
+        cp = CP.from_dict(d)
+        built = CP.build(cp)
+        if not built.legal:
+            return None
+        spots = [(s.label, s.group, s.dx, s.dy) for s in cp.spots]
+        spots += [(lab, "OL", -0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)] + [("QB", "QB", G.QB_SPOT[cp.snap], 0.0)]
+        at = {lab: [round(G.FIELD_W - (G.MID + dy), 1), dx] for lab, _, dx, dy in spots}
+        routes = [{"label": r["label"], "kind": "run" if r["kind"] == "run" else "block" if r["kind"] == "block" else "route", "settle": bool(r.get("settle")), "start": at[r["label"]],
+                   "pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in r["pts"]]} for r in _routes(built, cp) if r["label"] in at and r["pts"]]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return {"players": [{"label": lab, "group": g, "x": at[lab][0], "y": dx} for lab, g, dx, _ in spots], "routes": routes}
+
+
 def start_test(save, body: dict):
     from Game import engine
     cp = _parse(body.get("design") or {})

@@ -88,6 +88,10 @@ class CallSheet(unittest.TestCase):
         from FootballEngine import custom_play as CP
         cp = CP.CustomPlay("slant", "11", "shotgun", CP.from_formation("shotgun", "11"), "left")
         saved = {"custom_plays": [{"name": "My slant", **CP.to_dict(cp)}]}
+        from Game import play_designer
+        drawn = play_designer.diagram(saved["custom_plays"][0])
+        self.assertEqual(len(drawn["players"]), 11)
+        self.assertTrue(drawn["routes"])
         sheet = callsheet.validate_sheet({"1st": [{"custom": "My slant"}, {"custom": "Deleted"}], "2nd_long": [{"custom": "Deleted"}]})
         with mock.patch("FootballEngine.team_settings.get", side_effect=lambda team: saved if team == "Patriots" else {}):
             for seed in range(6):                                                          # un jeu supprimé du playbook n'est jamais tiré
