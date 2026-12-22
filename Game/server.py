@@ -354,6 +354,7 @@ POST = {
     "/api/team_speech": lambda s, b: saturday.give_speech(s, b["speech"]),
     "/api/week_skip": lambda s, b: week_days.skip_to_game(s),
     "/api/call_sheet_set": lambda s, b: week_days.set_sheet(s, b.get("sheet") or {}),
+    "/api/call_sheet_fill": lambda s, b: week_days.fill_sheet(s, b.get("only")),
     "/api/meeting_focus": lambda s, b: gameweek.set_focus(s, b.get("offense", []), b.get("defense", []), b.get("double")),
     "/api/live_start": lambda s, b: live_match.start(s, b.get("mode")),
     "/api/training_camp_run": lambda s, b: playbook_learning.run_camp(s, b.get("plays"), b.get("players")),

@@ -15,6 +15,8 @@ SITUATIONS: Dict[str, str] = {
     "red_zone": "Red zone (last 20 yards)", "goal_line": "Goal line (last 3 yards)",
 }
 MAX_PER_SITUATION = 6
+TYPICAL = {"1st": (1, 10, 35), "2nd_short": (2, 2, 43), "2nd_medium": (2, 6, 39), "2nd_long": (2, 10, 35), "3rd_short": (3, 2, 43), "3rd_medium": (3, 6, 39),
+           "3rd_long": (3, 10, 35), "4th": (4, 2, 62), "red_zone": (1, 10, 86), "goal_line": (2, 2, 98)}      # down, distance, yard_line : la situation type que le staff prépare
 RED_ZONE_LINE, GOAL_LINE = 80, 97          # yard_line = distance parcourue depuis son propre but
 
 
@@ -31,7 +33,23 @@ def situation_key(down: int, distance: int, yard_line: int, available=None) -> L
     return keys
 
 
+def custom_play(team: Optional[str], name: str):
+    """Jeu créé par le joueur, retrouvé par son nom (None s'il a été renommé ou supprimé depuis)."""
+    from FootballEngine import custom_play as CP, team_settings as TS
+    d = next((p for p in TS.get(team).get("custom_plays") or [] if p["name"] == name), None) if team else None
+    return CP.from_dict(d) if d else None
+
+
+def to_call(entry: Dict, team: Optional[str] = None) -> Optional[OffCall]:
+    if entry.get("custom"):
+        cp = custom_play(team, entry["custom"])
+        return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, None, cp)
+    return OffCall(entry["personnel"], entry["kind"], entry["play"], entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None)
+
+
 def validate_entry(entry: Dict) -> Dict:
+    if entry.get("custom"):                                  # jeu créé par le joueur : seul le nom est noté, le dessin reste celui du playbook
+        return {"custom": str(entry["custom"])[:80]}
     call = OffCall(entry.get("personnel"), entry.get("kind"), entry.get("play"), entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None)
     validate_off_call(call)
     out = {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag, "formation": call.formation}
@@ -53,24 +71,23 @@ def validate_sheet(sheet: Optional[Dict]) -> Dict[str, List[Dict]]:
     return out
 
 
-def pick(sheet: Optional[Dict], down: int, distance: int, yard_line: int, rng) -> Optional[OffCall]:
+def pick(sheet: Optional[Dict], down: int, distance: int, yard_line: int, rng, team: Optional[str] = None) -> Optional[OffCall]:
     """Jeu tiré (au hasard parmi ceux de la situation la plus précise qui en contient) ou None si la feuille est muette."""
     for key in situation_key(down, distance, yard_line):
-        entries = (sheet or {}).get(key)
+        entries = [e for e in (sheet or {}).get(key) or [] if not e.get("custom") or custom_play(team, e["custom"]) is not None]
         if entries:
-            e = rng.choice(entries)
-            return OffCall(e["personnel"], e["kind"], e["play"], e.get("tag") or None, e.get("formation") or None, e.get("motion") or None)
+            return to_call(rng.choice(entries), team)
     return None
 
 
 class SheetController:
     """Contrôleur du moteur : l'attaque suit la feuille ; tout le reste est laissé à l'IA."""
 
-    def __init__(self, sheet: Dict):
-        self.sheet = sheet
+    def __init__(self, sheet: Dict, team: Optional[str] = None):
+        self.sheet, self.team = sheet, team
 
     def offense_call(self, s, game):
-        return pick(self.sheet, s.down, s.distance, s.yard_line, game.rng)
+        return pick(self.sheet, s.down, s.distance, s.yard_line, game.rng, self.team)
 
     def defense_call(self, s, off_personnel, game):
         return None

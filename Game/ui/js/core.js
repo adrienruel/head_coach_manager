@@ -142,6 +142,7 @@ function teamAccent(colors){
   if(!c){root.removeProperty("--accent");return}
   while(lum(c)<0.38)c=c.map(v=>Math.round(v+(255-v)*0.18));                  // trop sombre sur le fond : on l'éclaircit
   const hex=`rgb(${c.join(",")})`;
+  const t=/^#[0-9a-f]{6}$/i.test(colors.primary||"")?colors.primary:"#1b2430";root.setProperty("--team",t);root.setProperty("--team-ink",lum(rgb(t))>0.6?"#0a0e14":"#fff");      // en-tête de la play calling sheet
   root.setProperty("--accent",hex);root.setProperty("--accent-ink",lum(c)>0.6?"#0a0e14":"#fff");root.setProperty("--glow",`0 0 0 1px rgba(${c.join(",")},.35),0 6px 24px rgba(${c.join(",")},.12)`);
 }
 function render(){

@@ -32,13 +32,13 @@ function open(l){
   [view,barEl,panelEl]=el.children;R3D.reset&&R3D.ok&&R3D.reset();R3D.view("back");Object.assign(R3D,{home:l.home,away:l.away,kits:l.kits});
   RHUD.live={clock:fmtClock(l.clock),pc:null,to:l.timeouts};document.addEventListener("keydown",keys);take(l);last=performance.now();raf=requestAnimationFrame(loop)}
 function close(){if(!st.on)return;st.on=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",keys);RHUD.live=null;RHUD.hide();if(R3D.ok)R3D.reset();el.remove();el=null;document.body.classList.remove("gdon");R2D.shownId=null}
-function keys(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector("#confirmBox[style*='flex']"))return;if(e.code==="Space"){e.preventDefault();if(e.target.blur)e.target.blur();advance()}else if(e.key==="t"||e.key==="T")timeout()}
+function keys(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector("#confirmBox[style*='flex']"))return;if(e.code==="Space"){e.preventDefault();if(e.target.blur)e.target.blur();advance()}else if(e.key==="t"||e.key==="T")timeout();else if(/^[1-9]$/.test(e.key)&&st.ctx&&st.ctx.decide&&!st.busy)CS.key(+e.key)}
 
 /* réponse du serveur : nouvelles actions à montrer, puis la décision suivante */
 function take(l){LIVE=l;for(const p of l.recent||[])if(p.id>st.seen){st.q.push(p);st.seen=p.id}
   if(l.units)st.units0=l.units;st.pend=l.pending;st.shownPend=null}
 /* une seule requête à la fois ; une demande arrivée pendant ce temps est ignorée (le panneau reste affiché) */
-async function post(payload){if(st.busy)return false;st.busy=true;try{const l=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});if(!st.on)return false;LS.play=null;LS.aud_kind=null;take(l);return true}catch(e){toast(e.message,true);return false}finally{st.busy=false;draw()}}
+async function post(payload){if(st.busy)return false;st.busy=true;try{const l=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});if(!st.on)return false;LS.play=LS.custom=null;LS.aud_kind=null;take(l);return true}catch(e){toast(e.message,true);return false}finally{st.busy=false;draw()}}
 
 /* ---------- contexte d'un avant-snap ---------- */
 const by=p=>p.trace&&p.trace.ball[0]?-(p.trace.ball[0][1]/p.trace.scale-160/6):0;
@@ -159,9 +159,9 @@ function draw(){if(!st.on||!el)return;const c=st.ctx,l=LIVE,p=st.pend;let html="
   const ask=st.mode==="dead"&&c&&c.decide&&p&&!st.busy;
   if(st.over)html=over(l);
   else if(ask)html=p.kind==="presnap"?line(l,p):decisionPanel(l);
-  const scr=[...panelEl.querySelectorAll(".ptiles,.madform,.madplays,.gdscroll")].map(x=>x.scrollTop),top=panelEl.scrollTop,same=panelEl.dataset.k===(p?p.kind:"");
-  panelEl.innerHTML=html;panelEl.dataset.k=p?p.kind:"";if(same){[...panelEl.querySelectorAll(".ptiles,.madform,.madplays,.gdscroll")].forEach((x,i)=>x.scrollTop=scr[i]||0);panelEl.scrollTop=top}
-  el.classList.toggle("ask",!!html&&st.open);el.classList.toggle("small",ask&&p.kind==="presnap"||st.over);bar()}
+  const scr=[...panelEl.querySelectorAll(".cscols,.cscards,.gdscroll")].map(x=>x.scrollTop),top=panelEl.scrollTop,same=panelEl.dataset.k===(p?p.kind:"");
+  panelEl.innerHTML=html;panelEl.dataset.k=p?p.kind:"";if(same){[...panelEl.querySelectorAll(".cscols,.cscards,.gdscroll")].forEach((x,i)=>x.scrollTop=scr[i]||0);panelEl.scrollTop=top}
+  el.classList.toggle("ask",!!html);el.classList.toggle("small",ask&&p.kind==="presnap"||st.over);bar()}
 /* à la ligne : on lit la défense, on garde ou on change */
 function line(l,p){const o=l.options,c=p.call,lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play,sw=p.show,kind=LS.aud_kind,ctx=st.ctx,js=x=>esc(JSON.stringify(x));
   const list=kind?(kind==="run"?o.run:o.pass).filter(x=>x.id!==c.play):[];
@@ -170,7 +170,7 @@ function line(l,p){const o=l.options,c=p.call,lab=((o[c.kind]||[]).find(x=>x.id=
     <div class="row">${sw&&sw.count&&c.kind==="pass"?`<button class="btn primary" onclick="liveSend({keep:true,adjust:true})">Keep the back in, throw hot</button><button class="btn" onclick="liveSend({keep:true,adjust:false})">Don't buy it</button>`:`<button class="btn primary" onclick="liveSend({keep:true})">Snap it</button>`}
       <button class="btn" aria-pressed="${kind==="run"}" onclick="GD.audible('run')">Audible: run</button><button class="btn" aria-pressed="${kind==="pass"}" onclick="GD.audible('pass')">Audible: pass</button>
       <label class="muted"><input type="checkbox" ${st.milk?"checked":""} onchange="GD.milk(this.checked)"> Run the clock down</label></div>
-    ${list.length?`<div class="gdscroll">${list.map(x=>`<button class="btn" onclick="liveSend({action:'call',call:${js({kind,play:x.id})}})">${esc(x.label)}</button>`).join(" ")}</div>`:""}</div>`}
+    ${list.length?`<div class="gdscroll">${CS.audibles(o,list,kind)}</div>`:""}</div>`}
 function audible(k){const c=st.ctx;LS.aud_kind=LS.aud_kind===k?null:k;if(c)c.held=!!LS.aud_kind;draw()}
 function over(l){const me=l.user,opp=l.opponent,t=l.final?l.final.teams:null;return `<div class="card"><h2 class="mt0">Final: ${esc(me)} ${l.score[me]} – ${l.score[opp]} ${esc(opp)}</h2>
   ${l.error?`<p class="bad">Engine error: ${esc(l.error)}</p>`:t?`<p class="muted">Yards ${t[me].yards} – ${t[opp].yards} · 1st downs ${t[me].first_downs} – ${t[opp].first_downs} · Turnovers ${t[me].turnovers} – ${t[opp].turnovers}</p>`:""}

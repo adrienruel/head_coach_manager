@@ -30,7 +30,7 @@ class LiveController:
 
     def offense_call(self, s, game):
         if not self.live.script:                              # de base, l'attaque suit la play calling sheet (situations vides : on demande)
-            call = callsheet.pick(self.live.sheet, s.down, s.distance, s.yard_line, game.rng)
+            call = callsheet.pick(self.live.sheet, s.down, s.distance, s.yard_line, game.rng, self.live.user)
             if call is not None:
                 self.live.sheet_calls += 1
                 return call
@@ -161,6 +161,7 @@ class LiveMatch:
         self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
                          neutral=str(self.game_id) == "SB", real_clock=self.real)
+        self.staff_sheet = {} if self.spectate else suggest.sheet(self.game, self.user)      # ce que le coordinateur note là où votre feuille est vide
         self.kits = view2d.with_numbers(view2d.kit_colors(home.name, away.name))
         self.units = view2d.starting_units(self.game.teams) if self.real else None       # qui se regroupe avant que le premier alignement soit connu
         self._replay_cache = (None, None)
@@ -428,6 +429,17 @@ class LiveMatch:
                 return {"situation": key, "label": callsheet.SITUATIONS[key], "entries": self.sheet[key]}
         return None
 
+    def call_sheet(self, sit, events):
+        """La feuille affichée en match : vos jeux par situation, ceux du staff là où elle est vide, les cases qui s'appliquent maintenant, et ce qui a déjà été appelé."""
+        called = {}
+        for e in events:
+            if e.situation.offense == self.user and e.type in ("run", "pass", "sack") and e.offense_call.get("play"):
+                c = called.setdefault(e.offense_call["play"], [0, 0])
+                c[0] += 1
+                c[1] += e.yards
+        return {"situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "mine": self.sheet or {}, "staff": self.staff_sheet,
+                "now": callsheet.situation_key(sit.down, sit.distance, sit.yard_line), "called": called}
+
     def state(self):
         g = self.game
         sit = g.situation()
@@ -437,6 +449,7 @@ class LiveMatch:
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
                 "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
                 "spectate": self.spectate, "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
+                "call_sheet": None if self.spectate else self.call_sheet(sit, events),
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],

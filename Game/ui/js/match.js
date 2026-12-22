@@ -90,12 +90,12 @@ let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nick
 async function startLive(){
   const mode=await GD.choose();if(!mode)return;
   if(mode==="3d"&&R3D.ok!==true&&!await R3D.load()){toast("3D is not available in this browser: play in 2D instead.",true);return}
-  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{mode});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
+  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{mode});LS.play=LS.custom=null;renderLive()}catch(e){toast(e.message,true)}
 }
 async function liveSend(payload){
   if(GD.on)return GD.send(payload);
   clearTimeout(LS.timer);
-  try{LIVE=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});LS.play=null;renderLive()}catch(e){toast(e.message,true)}
+  try{LIVE=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});LS.play=LS.custom=null;renderLive()}catch(e){toast(e.message,true)}
 }
 function halfToggle(side,k){const a=LS.h[side],i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);renderLive()}
 function halfDouble(key,id){const a=LS.h[key],i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);renderLive()}
@@ -103,10 +103,10 @@ function halfSuggested(){const s=LIVE.pending.suggested;LS.h={id:LIVE.pending.id
 function halfApply(){const h=LS.h;liveSend({action:"call",plan:{offense:h.off,defense:h.def,double_rushers:h.dr,double_receivers:h.dv}})}
 // No huddle : en 2-minute offense la case est cochée d'office, en 5-minute offense elle est grisée ; le choix du joueur reste actif d'un jeu à l'autre
 function nhOn(p){if(p.clock_mode==="milk")return false;return LS.nh===null?p.clock_mode==="hurry":LS.nh}
-function liveCustom(i){const x=cache.playbook.custom_plays[i],p=LIVE.pending;if(x&&p)liveSend({action:"call",call:{custom:x.name,no_huddle:nhOn(p)}})}
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
+    if(LS.custom){liveSend({action:"call",call:{custom:LS.custom,no_huddle:nhOn(p)}});return}
     if(!LS.play){toast("Choose a play",true);return}
     liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",no_huddle:nhOn(p)}});
   }else if(p.kind==="defense"){
@@ -158,7 +158,7 @@ function renderLive(){
       <div style="position:absolute;left:${fd}%;top:0;width:3px;height:100%;background:#e6b800" title="1st down"></div>
       <div style="position:absolute;left:calc(${pos}% - 6px);top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent)" title="Ball"></div></div>
     <div class="muted" style="display:flex;justify-content:space-between;font-size:11px"><span>${esc(l.offense)} end zone</span><span>opponent end zone</span></div>
-    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)}: ${l.sheet_now.entries.map(e=>esc(e.personnel)+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
+    ${l.has_sheet?`<div class="muted" style="font-size:12px;margin-top:6px">Sheet — ${l.sheet_now?`${esc(l.sheet_now.label)}: ${l.sheet_now.entries.map(e=>esc(e.personnel||"")+" "+esc(sheetLabel(l.options,e))).join(" · ")}`:"no game scheduled in this situation (coordinator decides)"}</div>`:""}
     ${l.has_sheet?`<p class="row mt6 mb0"><span class="muted">${l.script?"Script mode: you call every play.":`Play calling sheet active (${l.sheet_calls} plays called).`}</span>
       <button class="btn" onclick="liveSend({action:'${l.script?"sheet":"script"}'})">${l.script?"Back to sheet":"Switch to script mode"}</button></p>`:""}
     ${l.spectate?`<p class="muted mt6 mb0">GM Mode: you watch, your AI coach makes the calls.</p>`:`<p class="row mt6 mb0"><span class="muted">${l.presnap?"Pre-snap mode: you see the defense set before each snap of your offense and can change plays.":"Pre-snap mode disabled."}</span>
@@ -187,7 +187,7 @@ function renderLive(){
   const kicked=(l.recent||[]).some(p=>!p.trace||p.trace.players.length&&p.down===0);   // en pré-snap, on montre d'abord les coups de pied passés depuis le dernier appel
   const rec=look?(kicked?[...l.recent,{...look,text:lookReading(look)}]:null):l.pending?r2dUnseen(l):null, shown=rec?rec[0]:look||l.replay;
   const field=shown?r2dCard(look&&!rec?"Pre-snap: the defense is set":rec?`Since your last call (${look?rec.length-1:rec.length} plays)${look?", then the defense set":""}`:"Last play on the field",look&&!rec?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game</button>`):"";
-  const wide=!!(l.pending&&!l.finished&&!l.error&&l.pending.kind==="offense");       // play calling Madden : panneau pleine largeur
+  const wide=!!(l.pending&&!l.finished&&!l.error&&["offense","defense"].includes(l.pending.kind));       // play calling Madden : panneau pleine largeur
   $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row"><button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
   R2D.flat=true;if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
@@ -220,19 +220,8 @@ function lookReading(look){
 function lookList(rows,title,cls){
   return rows&&rows.length?`<div class="row mb8" style="flex-wrap:wrap;gap:6px"><b class="${cls}">${title}</b>${rows.map(r=>`<span class="chip">${esc(r.formation_label)} + ${esc(r.motion_label)} → ${esc(r.play_label)} <span class="muted">${r.seen} of ${r.total}</span></span>`).join("")}</div>`:"";
 }
-function btnGrid(items,key,cur,onclickKey,extra=""){
-  return items.map(o=>`<button class="btn ${cur===o.id?"primary":""}" onclick="pickLS('${onclickKey}','${esc(String(o.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'"))}')" ${extra}>${esc(o.label)}</button>`).join(" ");
-}
-const sheetLabel=(o,e)=>((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
+const sheetLabel=(o,e)=>e.custom||((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 const ordinal=n=>n+({1:"st",2:"nd",3:"rd"}[n]||"th");
-function pickPlay(id){const o=LIVE.options;LS.play=id;LS.kind=o.run.some(x=>x.id===id)?"run":"pass";renderLive()}
-/* choix du coordinateur, appelés en un clic (match en 3D : la play clock tourne) */
-function suggestRow(p){
-  const s=p.suggest;if(!s||!s.length)return "";const off=p.kind==="offense",book=cache.playbook,o=LIVE.options;
-  const card=(x,i)=>{const d=off&&book&&book.plays.find(y=>y.id===x.play),f=off&&o.formations.find(y=>y.id===x.formation);
-    return `<button class="sgcard" onclick="liveSuggest(${i})">${off?(d?playSvg(d.diagram,false):`<div class="tileph"></div>`):""}<b>${esc(x.label)}</b><span>${off?`${x.kind==="run"?"Run":"Pass"} · ${esc(f?f.label:x.personnel)}`:esc(x.detail)}</span></button>`};
-  return `<div class="sgrow"><span class="muted">Your coordinator suggests</span><div class="sgcards">${s.map(card).join("")}</div></div>`}
-function liveSuggest(i){const p=LIVE&&LIVE.pending,x=p&&p.suggest&&p.suggest[i];if(!x)return;const {label,detail,...call}=x;if(p.kind==="offense")call.no_huddle=nhOn(p);liveSend({action:"call",call})}
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=ordinal;
   const auto=`<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button>`;
@@ -242,71 +231,8 @@ function decisionPanel(l){
       <button class="btn" onclick="LS.watching=false;liveSend({action:'drive'})">Skip this drive ⏭</button>
       <button class="btn" id="watchAuto" onclick="toggleAutoPlay()">${LS.watching?"⏸ Pause":"⏯ Auto play"}</button></p></div>`;
   }
-  if(p.kind==="offense"){
-    const fsel=LS.formation?o.formations.find(f=>f.id===LS.formation):null, bk=cache.playbook;
-    const inForm=id=>{if(!fsel||!bk)return true;const d=bk.plays.find(x=>x.id===id);return !d||(d.formations||[]).includes(fsel.set)&&((d.formation_snaps||{})[fsel.set]||[]).includes(fsel.snap)};
-    const all=[...o.run.map(x=>({...x,kind:"run"})),...o.pass.map(x=>({...x,kind:"pass"}))].filter(x=>inForm(x.id));
-    if(LS.play&&!all.some(x=>x.id===LS.play))LS.play=null;
-    const cats=(o.categories||[]).map(c=>({...c,n:all.filter(x=>x.category===c.id).length})).filter(c=>c.n);
-    const q=(LS.q||"").trim().toLowerCase();
-    if(!cats.some(c=>c.id===LS.cat))LS.cat=(cats.find(c=>c.id==="run")||cats[0]||{}).id;
-    const inCat=all.filter(x=>x.category===LS.cat);
-    const subs=[];inCat.forEach(x=>{if(x.concept_label&&!subs.some(s=>s.id===x.concept))subs.push({id:x.concept,label:x.concept_label})});
-    if(LS.sub&&!subs.some(s=>s.id===LS.sub))LS.sub="";
-    const shown=q?all.filter(x=>x.label.toLowerCase().includes(q)||(x.concept_label||"").toLowerCase().includes(q)):inCat.filter(x=>!LS.sub||x.concept===LS.sub);
-    const tabs=cats.map(c=>`<button class="pbtab ${!q&&c.id===LS.cat?"on":""}" onclick="LS.cat='${c.id}';LS.sub='';LS.q='';renderLive()">${esc(c.label)} <span>${c.n}</span></button>`).join("");
-    const subbar=!q&&subs.length>1?`<div class="subchips"><button class="chip ${!LS.sub?"on":""}" onclick="LS.sub='';renderLive()">All <span>${inCat.length}</span></button>${subs.map(s=>`<button class="chip ${LS.sub===s.id?"on":""}" onclick="LS.sub='${s.id}';renderLive()">${esc(s.label)} <span>${inCat.filter(x=>x.concept===s.id).length}</span></button>`).join("")}</div>`:"";
-    const book=cache.playbook;
-    if(!book)playPreview("",renderLive);
-    const fk=LS.formation?LS.formation+"|"+LS.personnel:"", fd=(cache.fdiag||{})[fk];
-    if(fk&&!fd&&!(cache.fdiagLoading||{})[fk]){(cache.fdiagLoading=cache.fdiagLoading||{})[fk]=true;
-      api("/api/play_diagrams?formation="+encodeURIComponent(LS.formation)+"&personnel="+encodeURIComponent(LS.personnel)).then(r=>{(cache.fdiag=cache.fdiag||{})[fk]=r;renderLive()}).catch(()=>{}).finally(()=>{cache.fdiagLoading[fk]=false})}
-    const dgm=id=>{const d=book&&book.plays.find(x=>x.id===id);return fk?(fd?fd[id]:null):d?d.diagram:null};      // schéma dans la formation choisie
-    const diag=id=>{const g=dgm(id);return g?playSvg(g,false):`<div class="tileph"></div>`};
-    const tiles=shown.length?shown.map(x=>`<button class="ptile ${LS.play===x.id?"on":""}" onclick="pickPlay('${x.id}')" ondblclick="pickPlay('${x.id}');liveCall()" title="${esc(x.label)}">${diag(x.id)}<b>${esc(x.label)}</b>${q?`<span class="muted">${esc(x.concept_label||x.kind)}</span>`:""}</button>`).join(""):`<p class="muted" style="padding:14px">No play matches this search.</p>`;
-    const sh=l.sheet_now&&l.sheet_now.entries.length?`<div class="row mb8"><b>Sheet (${esc(l.sheet_now.label)})</b> ${l.sheet_now.entries.map(e=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({personnel:e.personnel,kind:e.kind,play:e.play,tag:e.tag||"",formation:e.formation||""})}})'>${esc(e.personnel)} · ${esc(sheetLabel(o,e))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}</button>`).join(" ")}</div>`:"";
-    const chosen=LS.play?all.find(x=>x.id===LS.play):null;
-    const rules=o.formation_rules||{};
-    const allowed=f=>{const r=(rules[f.id]||{})[LS.personnel];return r===undefined||(chosen?r.includes(chosen.kind):r.length>0)};
-    const forms=o.formations.filter(allowed);
-    const sets=[];forms.forEach(f=>{let g=sets.find(x=>x.id===f.set);if(!g){g={id:f.set,label:f.set_label||f.label,items:[]};sets.push(g)}g.items.push(f)});
-    const snapTxt={under_center:"Under center",shotgun:"Shotgun",pistol:"Pistol"};
-    if(LS.formation&&!forms.some(f=>f.id===LS.formation))LS.formation="";
-    const motionOk=m=>m.kinds.includes(LS.kind)&&(!m.formations||!LS.formation||m.formations.includes(LS.formation));
-    if(LS.motion&&!(o.motions||[]).some(m=>m.id===LS.motion&&motionOk(m)))LS.motion="";
-    const fcol=`<button class="fbtn ${!LS.formation?"on":""}" onclick="LS.formation='';renderLive()"><b>Auto</b><span>best for the play</span></button>`+sets.map(g=>g.items.length===1?`<button class="fbtn ${LS.formation===g.items[0].id?"on":""}" onclick="LS.formation='${g.items[0].id}';renderLive()"><b>${esc(g.label)}</b><span>${esc(snapTxt[g.items[0].snap]||"")}</span></button>`
-      :`<div class="fgrp"><b>${esc(g.label)}</b>${g.items.map(f=>`<button class="fbtn ${LS.formation===f.id?"on":""}" onclick="LS.formation='${f.id}';renderLive()"><span>${esc(snapTxt[f.snap]||f.snap)}</span></button>`).join("")}</div>`).join("");
-    const info=chosen?(()=>{const d=book&&book.plays.find(x=>x.id===chosen.id);return `<div class="madname">${esc(chosen.label)}</div><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(chosen.concept_label||"")} · ${chosen.kind==="run"?"Run":"Pass"}${chosen.depth?" · "+esc(chosen.depth):""}</div>${d&&dgm(d.id)?`<div class="pvw">${playSvg(dgm(d.id),true)}</div>${d.note?`<p class="muted" style="font-size:12px;margin:6px 0">${esc(d.note)}</p>`:""}${d.beats&&d.beats.length?`<div class="muted fs12">Beats: ${d.beats.slice(0,4).map(b=>esc(String(b).replace(/_/g," "))).join(", ")}</div>`:""}`:""}`})():`<div class="muted" style="padding:10px 4px">Pick a play (double-click to call it right away).</div>${lastPlayHtml(LIVE,false)}`;
-    const mine=(book&&book.custom_plays)||[];
-    const myRow=mine.length?`<div class="row mb8"><b>My plays</b> ${mine.map((x,i)=>`<button class="btn" onclick="liveCustom(${i})">${esc(x.name)}</button>`).join(" ")}</div>`:"";
-    return `<div class="card madden"><div class="row jsb"><h2 class="m0">Your offense · ${ordinal(p.down)} & ${p.distance}</h2>
-        <input type="search" placeholder="Search a play…" value="${esc(LS.q||"")}" oninput="LS.q=this.value;renderLive();const e=document.getElementById('pq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" id="pq" style="width:180px"></div>
-      ${suggestRow(p)}${sh}${lookList(p.burned,"Their defense has read:","warn")}${myRow}<div class="pbtabs">${tabs}</div>${subbar}
-      <div class="madgrid"><div class="madform"><div class="muted madh">Formation</div>${fcol}</div>
-        <div class="madplays"><div class="ptiles">${tiles}</div></div>
-        <div class="callside">${info}</div></div>
-      <div class="row" style="margin-top:10px;gap:10px">
-        <label class="muted">Personnel <select onchange="LS.personnel=this.value;renderLive()">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===LS.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        ${LS.kind==="pass"&&chosen?`<label class="muted" title="Bonus if the defense plays what you aim for, penalty otherwise. 'Blitz beater' = enhanced protection (max 2 reads).">Anti-defense tag <select onchange="LS.tag=this.value"><option value="">none</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===LS.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>`:""}
-        ${chosen&&(o.motions||[]).length?`<label class="muted" title="A player moves before the snap: it shows man or zone and helps the play when he knows the motion. A motion he does not know arrives late and can draw a flag.">Motion <select onchange="LS.motion=this.value"><option value="">none</option>${o.motions.filter(motionOk).map(m=>`<option value="${m.id}" ${m.id===LS.motion?"selected":""} title="${esc(m.text)}">${esc(m.label)}</option>`).join("")}</select></label>`:""}
-        <label class="muted" title="${p.clock_mode==="milk"?"5-minute offense: you are running the clock, no huddle is not allowed.":"Skip the huddle: faster snaps, your personnel stays on the field, the defense cannot change its call. Only plays from your no-huddle package are executed well."}"><input type="checkbox" ${nhOn(p)?"checked":""} ${p.clock_mode==="milk"?"disabled":""} onchange="LS.nh=this.checked;renderLive()"> No huddle${p.clock_mode==="hurry"?" (2-minute offense)":p.clock_mode==="milk"?" (5-minute offense)":""}${nhOn(p)&&chosen&&!(p.nh_package||[]).includes(chosen.id)?` <b style="color:var(--bad,#c0392b)">· not in your package</b>`:""}</label>
-        <span class="row ml-auto"><button class="btn primary" onclick="liveCall()" ${chosen?"":"disabled"}>Call play</button>${(l.quarter===2||l.quarter===4)&&l.clock<=120&&p.down<=3?`<button class="btn" onclick="liveSend({action:'call',spike:true})" title="Throw the ball away to stop the clock (uses a down)">Spike the ball</button>`:""}${auto}</span></div></div>`;
-  }
-  if(p.kind==="defense"){
-    const second=LS.d_tag1?o.def_tags.second[LS.d_tag1]:[];
-    return `<div class="card"><h2 class="mt0">Your defense · ${ord(p.down)} & ${p.distance}</h2>
-      <p>Opponent offense is in <b>personnel ${esc(p.off_personnel)}</b> (you do not see the game called).</p>
-      ${suggestRow(p)}${lookList(p.burned,"Your notebook on them:","good")}
-      <p><span class="muted">Personnel</span> ${btnGrid(o.def_personnel,"d",LS.d_personnel,"d_personnel")}</p>
-      <p><span class="muted">Cover</span> ${btnGrid(o.coverage.filter(x=>!x.personnel||x.personnel===LS.d_personnel),"d",coverFor(LS.d_personnel),"d_coverage")}</p>
-      <p class="row"><label><input type="checkbox" ${LS.press?"checked":""} onchange="LS.press=this.checked"> Press coverage <span class="muted fs12">(man: stunts the short, exposes the deep)</span></label>
-        <label title="Two defenders walk up to the line before the snap. If they come, they reach the quarterback sooner. If they drop, they are late. The offense sees them and may keep the back in and throw hot. It remembers how often your show was real."><input type="checkbox" ${LS.show?"checked":""} onchange="LS.show=this.checked"> Show blitz <span class="muted fs12">(${blitzFor(LS.d_personnel)==="none"?"bluff: they drop late":"they come from the line"})</span></label>
-        <label>Front <select onchange="LS.d_front=this.value"><option value="">Base</option>${(o.front||[]).filter(x=>x.personnel.includes(LS.d_personnel)).map(x=>`<option value="${esc(x.id)}" ${x.id===LS.d_front?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label>Blitz <select onchange="LS.d_blitz=this.value;renderLive()">${o.blitz.filter(x=>!x.personnel||x.personnel===LS.d_personnel).map(x=>`<option value="${esc(x.id)}" ${x.id===LS.d_blitz?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
-        <label>Tag 1 <select onchange="LS.d_tag1=this.value;LS.d_tag2='';renderLive()"><option value="">none</option>${o.def_tags.first.map(x=>`<option ${x===LS.d_tag1?"selected":""} value="${x}">${x==="run"?"stop the run":"stop the pass"}</option>`).join("")}</select></label>
-        ${LS.d_tag1?`<label>Tag 2 (riskier) <select onchange="LS.d_tag2=this.value"><option value="">none</option>${second.map(x=>`<option ${x===LS.d_tag2?"selected":""} value="${x}">${x}</option>`).join("")}</select></label>`:""}</p>
-      <p class="row"><button class="btn primary" onclick="liveCall()">Call Defense</button>${auto}</p></div>`;
-  }
+  if(p.kind==="offense")return CS.offense(l);
+  if(p.kind==="defense")return CS.defense(l);
   if(p.kind==="presnap"){
     const sw=p.show, c=p.call, lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play, kind=LS.aud_kind||"run";
     const list=(kind==="run"?o.run:o.pass).filter(x=>x.id!==c.play);

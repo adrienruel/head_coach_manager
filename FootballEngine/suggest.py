@@ -4,6 +4,7 @@ Suggestions du staff : ce que votre coordinateur appellerait dans cette situatio
 On interroge une copie du coordinateur, avec son propre hasard : regarder les suggestions ne change jamais la suite du match.
 """
 import copy
+import dataclasses
 import random
 from typing import List
 
@@ -32,11 +33,11 @@ def _ranked(calls, ident):
     return [first[k] for k in sorted(first, key=lambda k: (-count[k], order.index(k)))]
 
 
-def offense(game, s, n: int = 4) -> List[dict]:
+def offense(game, s, n: int = 4, me: str = None) -> List[dict]:
     """`n` jeux différents, avec au moins une course et une passe, et jamais deux fois le même concept (droite et gauche comptent pour un)."""
-    me = game.offense
+    me = me or game.offense
     them = game.teams[game.other(me)]
-    oc = _copy(game.ai_off[me], me, len(game.events), game.clock)
+    oc = _copy(game.ai_off[me], me, len(game.events), game.clock, s.down, s.distance, s.yard_line)
     side = game._side_strength(game.teams[me])
     ranked = _ranked([oc.call(s, game.tend[me], them.name, them.dc, side) for _ in range(DRAWS)], lambda c: c.play)
     out, seen = [], set()
@@ -70,3 +71,13 @@ def defense(game, s, off_personnel: str, n: int = 3) -> List[dict]:
             out.append(c)
     return [{"personnel": c.personnel, "coverage": c.coverage, "blitz": c.blitz, "tags": list(c.tags), "press": bool(c.press), "front": c.front if c.front != "base" else None, "show": bool(c.show),
              "label": COVERAGES[c.coverage].name, "detail": c.personnel + (f" · {BLITZES[c.blitz].name}" if c.blitz in BLITZES and c.blitz != "none" else "")} for c in out]
+
+
+def sheet(game, me: str, n: int = 4) -> dict:
+    """La play calling sheet que votre coordinateur écrirait pour ce match : {situation: [jeux]}."""
+    from FootballEngine import callsheet
+    out = {}
+    for key, (down, distance, yard) in callsheet.TYPICAL.items():
+        s = dataclasses.replace(game.state(), quarter=1, clock=900, diff=0, down=down, distance=distance, yard_line=yard)
+        out[key] = [{k: v for k, v in e.items() if k != "label"} for e in offense(game, s, n, me)]
+    return out

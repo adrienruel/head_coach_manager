@@ -353,37 +353,8 @@ async function collegeToggle(kind,id){
 }
 
 /* ---------- Play calling sheet ---------- */
-let SHEET=null;
 function sheetCard(){return `<div class="card" id="sheetCard"><h2>Play calling sheet</h2><p class="muted">Loading...</p></div>`}
-async function loadSheet(){
-  SHEET=await api("/api/call_sheet");renderSheet();
-}
-function renderSheet(){
-  const el=document.getElementById("sheetCard");if(!el||!SHEET)return;
-  const o=SHEET.options,B=SHEET.sheet,A=window._sheetAdd||(window._sheetAdd={});
-  const lab=(list,id)=>((list||[]).find(x=>x.id===id)||{}).label||id;
-  const entry=e=>`${esc(e.personnel)} · ${e.kind==="run"?"Run":"Pass"}: ${esc(lab(o[e.kind],e.play))}${e.tag?" ["+esc(e.tag.replace(/_/g," "))+"]":""}${e.formation?" · "+esc(lab(o.formations,e.formation)):""}`;
-  el.innerHTML=`<h2>Play calling sheet</h2><p class="muted">Situation-based plays (up to ${SHEET.max}, randomly selected from them). In a game, the offense follows the play sheet; in non-play situations: the coordinator decides. Live, a button allows switching to script mode.</p>
-  ${SHEET.situations.map(s=>{
-    const list=B[s.id]||[],a=A[s.id]||(A[s.id]={kind:"pass",personnel:"11",play:"",tag:""});
-    const plays=a.kind==="run"?o.run:o.pass;
-    const isOpen=(window._sheetOpen||{})[s.id]??list.length>0;
-    return `<details ${isOpen?"open":""} ontoggle="(window._sheetOpen=window._sheetOpen||{})['${s.id}']=this.open" style="margin:4px 0"><summary><b>${esc(s.label)}</b> <span class="muted">(${list.length})</span></summary>
-      ${list.map((e,i)=>`<div class="row" style="margin:2px 0">${entry(e)} <button class="btn" aria-label="Remove this play" title="Remove" onclick="sheetDel('${s.id}',${i})">✕</button></div>`).join("")}
-      ${list.length<SHEET.max?`<div class="row"><select onchange="sheetField('${s.id}','kind',this.value)"><option value="pass" ${a.kind==="pass"?"selected":""}>Pass</option><option value="run" ${a.kind==="run"?"selected":""}>Run</option></select>
-        <select onchange="sheetField('${s.id}','personnel',this.value,true)">${o.personnel.map(x=>`<option value="${x.id}" ${x.id===a.personnel?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
-        <select onchange="sheetField('${s.id}','play',this.value)"><option value="">Game...</option>${plays.map(x=>`<option value="${x.id}" ${x.id===a.play?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
-        ${a.kind==="pass"?`<select onchange="sheetField('${s.id}','tag',this.value,true)"><option value="">no tag</option>${o.tags.map(x=>`<option value="${x.id}" ${x.id===a.tag?"selected":""}>${esc(x.label)}</option>`).join("")}</select>`:""}
-        <button class="btn" onclick="sheetAdd('${s.id}')">Add</button></div>${a.play?playPreview(a.play,renderSheet):""}`:""}</details>`;}).join("")}`;
-}
-function sheetField(sid,key,value,quiet){window._sheetAdd[sid][key]=value;if(key==="kind")window._sheetAdd[sid].play="";if(!quiet)renderSheet()}
-async function sheetSave(sheet){try{SHEET=await api("/api/call_sheet_set",{sheet});renderSheet()}catch(e){toast(e.message,true)}}
-function sheetAdd(sid){
-  const a=window._sheetAdd[sid];if(!a.play){toast("Choose game",true);return}
-  const sheet={...SHEET.sheet};sheet[sid]=[...(sheet[sid]||[]),{personnel:a.personnel,kind:a.kind,play:a.play,tag:a.kind==="pass"?a.tag:"",formation:""}];
-  a.play="";sheetSave(sheet);
-}
-function sheetDel(sid,i){const sheet={...SHEET.sheet};sheet[sid]=sheet[sid].filter((_,k)=>k!==i);sheetSave(sheet)}
+const loadSheet=()=>CS.load();              // la feuille elle-même : callsheet.js
 async function saveFocus(){
   try{const d=window._focus.double;await api("/api/meeting_focus",{offense:window._focus.offense,defense:window._focus.defense,double:d?{rushers:d.rushers,receivers:d.receivers}:undefined});toast("Saved game plan")}catch(e){toast(e.message,true);vSeason()}
 }

@@ -102,7 +102,7 @@ def build_controllers(home, away, year):
     for t in (home, away):
         sheet = load_call_sheet(year, t.name)
         if sheet:
-            out[t.name] = callsheet.SheetController(sheet)
+            out[t.name] = callsheet.SheetController(sheet, t.name)
     return out
 
 

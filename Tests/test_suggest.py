@@ -52,6 +52,17 @@ class Suggestions(unittest.TestCase):
         both = sum({c["kind"] for c in calls} == {"run", "pass"} for _, calls in self.coach.off)
         self.assertGreater(both / len(self.coach.off), 0.95)
 
+    def test_staff_sheet_covers_every_situation(self):
+        from FootballEngine import callsheet
+        g = Game(roster.load_team("Bears"), roster.load_team("Chiefs"), seed=4)
+        state = g.rng.getstate()
+        out = suggest.sheet(g, "Bears")
+        self.assertEqual(g.rng.getstate(), state)
+        self.assertEqual(set(out), set(callsheet.SITUATIONS))
+        self.assertEqual(callsheet.validate_sheet(out).keys(), out.keys())
+        for calls in out.values():
+            self.assertGreaterEqual(len({c["play"] for c in calls}), 3)
+
     def test_defense_gets_different_coverages(self):
         for calls in self.coach.dfn:
             self.assertEqual(len({c["coverage"] for c in calls}), len(calls))

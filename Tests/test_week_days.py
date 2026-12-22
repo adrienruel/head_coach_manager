@@ -83,6 +83,22 @@ class CallSheet(unittest.TestCase):
         self.assertGreater(sum(e.offense_call.get("play") == "inside_center" for e in (x for x in firsts)) / len(firsts), 0.9)
 
 
+    def test_your_own_plays_can_be_on_the_sheet(self):
+        from unittest import mock
+        from FootballEngine import custom_play as CP
+        cp = CP.CustomPlay("slant", "11", "shotgun", CP.from_formation("shotgun", "11"), "left")
+        saved = {"custom_plays": [{"name": "My slant", **CP.to_dict(cp)}]}
+        sheet = callsheet.validate_sheet({"1st": [{"custom": "My slant"}, {"custom": "Deleted"}], "2nd_long": [{"custom": "Deleted"}]})
+        with mock.patch("FootballEngine.team_settings.get", side_effect=lambda team: saved if team == "Patriots" else {}):
+            for seed in range(6):                                                          # un jeu supprimé du playbook n'est jamais tiré
+                call = callsheet.pick(sheet, 1, 10, 40, random.Random(seed), "Patriots")
+                self.assertEqual((call.play, call.custom.personnel), ("slant", "11"))
+            self.assertIsNone(callsheet.pick(sheet, 2, 9, 40, random.Random(1), "Patriots"))
+            res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, controllers={"Patriots": callsheet.SheetController(sheet, "Patriots")})
+        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1]
+        self.assertGreater(sum(e.offense_call.get("play") == "slant" for e in firsts) / len(firsts), 0.8)
+
+
 class TrainingInjuries(unittest.TestCase):
     def test_rate_scales_with_intensity_and_is_lower_than_certain(self):
         rng = np.random.default_rng(3)
@@ -156,6 +172,15 @@ class WeekFlow(unittest.TestCase):
         self.assertEqual(adapter.load_call_sheet(self.YEAR + 1, "Patriots")["3rd_long"][0]["tag"], "man_beater")        # reportée à la saison suivante
         with self.assertRaises(ValueError):
             week_days.set_sheet(self.save, {"3rd_long": [{"personnel": "11", "kind": "pass", "play": "nope"}]})
+
+    def test_coordinator_fills_only_the_empty_boxes(self):
+        from Game import week_days
+        mine = {"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}]}
+        week_days.set_sheet(self.save, mine)
+        out = week_days.fill_sheet(self.save)["sheet"]
+        self.assertEqual([e["play"] for e in out["1st"]], ["inside_left"])                 # vos jeux ne bougent pas
+        self.assertEqual(set(out), set(callsheet.SITUATIONS))
+        self.assertEqual(week_days.fill_sheet(self.save)["sheet"], out)                    # plus rien à remplir
 
 
 if __name__ == "__main__":

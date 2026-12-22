@@ -165,12 +165,31 @@ def skip_to_game(save):
 # ----------------------------------------------------------------------------- play calling sheet
 def sheet_view(save):
     from Game import live_match
-    return {"options": live_match.options(), "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX_PER_SITUATION,
+    return {"options": live_match.options(save["team"]), "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX_PER_SITUATION,
             "sheet": adapter.load_call_sheet(save["year"], save["team"])}
 
 
 def set_sheet(save, sheet):
     if not modes.runs_week(save):
         raise ValueError("The AI coach manages the play calling sheet.")
+    adapter.save_call_sheet(save["year"], save["team"], sheet)
+    return sheet_view(save)
+
+
+def fill_sheet(save, only=None):
+    """Le coordinateur complète les cases vides de la feuille (ou la seule case `only`) pour le prochain adversaire ; vos jeux ne bougent pas."""
+    if not modes.runs_week(save):
+        raise ValueError("The AI coach manages the play calling sheet.")
+    from FootballEngine import roster, suggest
+    from FootballEngine.game import Game
+    game = gameweek.upcoming_game(save)
+    if not game:
+        raise ValueError("No game to prepare this week.")
+    sheet = dict(adapter.load_call_sheet(save["year"], save["team"]))
+    home, away = roster.load_team(game["home"]), roster.load_team(game["away"])
+    staff = suggest.sheet(Game(home, away, seed=int(game["week"])), save["team"])
+    for key, entries in staff.items():
+        if not sheet.get(key) and only in (None, key):
+            sheet[key] = entries
     adapter.save_call_sheet(save["year"], save["team"], sheet)
     return sheet_view(save)

@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
-from FootballEngine import adapter, assignments, knowledge
+from FootballEngine import adapter, assignments, callsheet, knowledge
 from FootballEngine import situations as SIT
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 from Game import chemistry, modes, training
@@ -609,7 +609,8 @@ def user_week_plays(save):
     """Jeux travaillés cette semaine par votre équipe : play calling sheet + focus offensifs du meeting (à défaut : la base offense)."""
     team = save.get("team")
     sheet = adapter.load_call_sheet(save["year"], team) if team else {}
-    plays = [e.get("play") for entries in (sheet or {}).values() for e in entries if e.get("play")]
+    mine = [callsheet.to_call(e, team) for entries in (sheet or {}).values() for e in entries]
+    plays = [c.play for c in mine if c is not None]
     for f in (save.get("gameplan") or {}).get("offense", []):
         plays += list(FOCUS_PLAYS.get(f, ()))
     plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
