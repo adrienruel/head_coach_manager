@@ -395,6 +395,9 @@ def mastery_mult(coach_quality: float, mastery: Optional[float]) -> float:
     return math.exp(MASTERY_LEAN * q * clip((mastery - MASTERY_NEUTRAL) / 20.0, -2.0, 2.0))
 
 
+FORMATION_TASTE = 0.75        # exposant du goût du playbook pour une formation quand on la tire dans la table d'un jeu (0,5 : trop dilué pour un système tranché)
+
+
 class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
@@ -460,16 +463,16 @@ class OffenseAI:
         if kind == "pass" and (s.distance >= 8 or s.mode() == "hurry"):
             base["shotgun"] += 0.25
             base["trips"] += 0.05
-        for f, m in self.scheme.get("formations", {}).items():
-            if f in base:
-                base[f] *= m
+        listed, other = self.scheme.get("formations", {}), self.scheme.get("formation_other", 1.0)      # une formation absente du playbook : `formation_other` (1,0 sans table)
+        for f in base:
+            base[f] *= listed.get(f, other) if listed else 1.0
         table = {f: w for f, w in base.items() if formation_allowed(f, personnel, kind)}
         return _weighted(self.rng, table)
 
     def _play_formation(self, play: str, personnel: str, kind: str, default: str) -> str:
         """Formation d'un jeu : le plus souvent tirée dans sa table (plusieurs alignements possibles, pondérés par le goût du playbook), sinon celle
         choisie d'après la situation. L'attaque n'a donc pas un seul visuel par jeu."""
-        table = {f: w * self.scheme.get("formations", {}).get(f, 0.7) ** 0.5 for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
+        table = {f: w * self.scheme.get("formations", {}).get(f, self.scheme.get("formation_other", 0.7)) ** FORMATION_TASTE for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
         if not table or self.rng.random() > self.scheme.get("formation_variety", 0.75):
             return default
         return _weighted(self.rng, table)

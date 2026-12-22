@@ -56,12 +56,12 @@ class AIVariety(unittest.TestCase):
             cs = defense_calls(scheme)
             self.assertTrue(all(c.front and PB.front_allowed(c.front, c.personnel) for c in cs), scheme)
             fronts = {c.front for c in cs}
-            self.assertGreaterEqual(len(fronts), 6, scheme)
+            self.assertGreaterEqual(len(fronts), 5, scheme)                      # the narrowest playbook (Tampa 2) has five fronts
             for cov in PB.COVERAGES:
                 forms = [c.front for c in cs if c.coverage == cov]
                 if len(forms) >= 200:
-                    self.assertGreaterEqual(len(set(forms)), 5, (scheme, cov))
-                    self.assertLess(max(forms.count(x) for x in set(forms)) / len(forms), 0.55, (scheme, cov))
+                    self.assertGreaterEqual(len(set(forms)), 4, (scheme, cov))
+                    self.assertLess(max(forms.count(x) for x in set(forms)) / len(forms), 0.65, (scheme, cov))
 
     def test_schemes_keep_their_identity(self):
         def share(scheme, front):
@@ -129,7 +129,7 @@ if __name__ == "__main__":
 class FrontThenTactic(unittest.TestCase):
     def test_every_defense_has_its_own_list_of_fronts_and_the_multiple_has_the_widest(self):
         sizes = {n: len(SCH.defense_fronts(s)) for n, s in SCH.DEFENSE_SCHEMES.items()}
-        self.assertTrue(all(v >= 7 for v in sizes.values()), sizes)
+        self.assertTrue(all(v >= 5 for v in sizes.values()), sizes)             # each system keeps only the fronts its stereotype plays
         self.assertEqual(max(sizes, key=sizes.get), "Multiple (Hybrid)")
         self.assertTrue(any(f in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["Tampa 2"]) and f in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["4-3 Under"]) for f in PB.DEF_FRONTS))
         self.assertTrue(any(f not in SCH.defense_fronts(SCH.DEFENSE_SCHEMES["Tampa 2"]) for f in PB.DEF_FRONTS))

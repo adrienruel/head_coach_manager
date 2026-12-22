@@ -636,3 +636,8 @@ def scheme_fit(scheme_name, profile) -> float:
         return 0.0
     z = sum(w * (profile.get(k, 0.0) - UNIT_CENTER.get(k, 0.0)) for k, w in spec["needs"].items())
     return SCHEME_FIT_POINTS * spec.get("scale", 1.0) * max(-SCHEME_FIT_CAP, min(SCHEME_FIT_CAP, z))
+
+
+# Playbooks des systèmes (décembre 2026) : tables complètes fidèles aux stéréotypes, appliquées en dernier (voir system_playbooks.py)
+from FootballEngine import system_playbooks as _SP  # noqa: E402
+_SP.apply(OFFENSE_SCHEMES, DEFENSE_SCHEMES)
