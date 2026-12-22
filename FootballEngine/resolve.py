@@ -754,7 +754,8 @@ def field_goal_probability(distance: int, kicker: Optional[Player], coach_bonus:
     else:
         base = next(a[1] + (b[1] - a[1]) * (distance - a[0]) / (b[0] - a[0]) for a, b in zip(pts, pts[1:]) if a[0] <= distance <= b[0])
     skill = kicker.mix(kick_accuracy=.6, kick_power=.4) if kicker else 70.0
-    return clip(base + 0.006 * (skill - 82) * (1.4 if distance > 45 else 0.6) + coach_bonus, 0.01, 0.995)
+    p = clip(base + 0.006 * (skill - 82) * (1.4 if distance > 45 else 0.6) + coach_bonus, 0.01, 0.995)
+    return p if distance <= 66 else max(0.0, p * (74 - distance) / 8.0)      # au-delà de 66 yards la jambe ne suit plus, même la meilleure (sans quoi un très bon kicker garde 15 % à 97 yards)
 
 
 def punt_distance(punter: Optional[Player], rng, coach_bonus: float = 0.0) -> int:

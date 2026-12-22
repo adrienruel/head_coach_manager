@@ -3,10 +3,11 @@
 const RHUD=(()=>{
   let el=null,cur=null,ban,shown="";
   const kit=(k,t)=>k[t]||{fill:"#555",trim:"#fff",text:"#fff"},clock=c=>c==null?"":`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`;
+  const spot=p=>p.yard===50?"50":p.yard<50?`${p.offense.slice(0,3).toUpperCase()} ${p.yard}`:`${p.defense.slice(0,3).toUpperCase()} ${100-p.yard}`;       // où est posé le ballon
   /* annonce : [texte, équipe dont on prend les couleurs] */
   function call(p){
     const o=p.offense,d=p.defense,y=Math.abs(p.yards||0),m=k=>p.trace&&p.trace.marks.some(x=>x.type===k);
-    if(p.id==="presnap"||!p.type)return null;
+    if(p.id==="presnap"||!p.type||p.replay)return null;
     if(p.hl==="td")return["TOUCHDOWN!",o];
     if(p.type==="field_goal"||p.type==="extra_point")return p.result==="good"?["IT'S GOOD!",o]:[m("block")?"BLOCKED!":"NO GOOD",d];
     if(p.type==="two_point")return p.result==="good"?["TWO-POINT CONVERSION!",o]:["NO GOOD",d];
@@ -28,14 +29,14 @@ const RHUD=(()=>{
     mount(box);const live=RHUD.live,after=t>=end+.35,key=[p.id,after,home,live?[live.clock,live.pc,live.hot,...Object.values(live.to||{})].join():""].join("|");
     if(live&&cur!==p)ban.dataset.on="";
     if(cur!==p||shown!==key){const fresh=cur!==p||!live;cur=p;shown=key;const sc=(after||!p.before?p.score:p.before)||{},tm=(n,side)=>{const k=kit(kits,n);return `<span class="tm ${side}" style="background:${k.fill};color:${k.text};border-color:${k.trim}">${n===p.offense?"<i></i>":""}<em>${esc(n)}</em>${live&&live.to?`<u title="Timeouts left">${"●".repeat(live.to[n]||0)}${"○".repeat(Math.max(0,3-(live.to[n]||0)))}</u>`:""}</span>${p.score?`<b>${sc[n]??0}</b>`:""}`};
-      const mid=[p.q?(p.q>4?"OT":["1st","2nd","3rd","4th"][p.q-1]):"",live?live.clock:clock(p.clock),p.down&&p.dist&&!["extra_point","two_point","kickoff"].includes(p.type)?`${["1st","2nd","3rd","4th"][p.down-1]||""} & ${p.dist>=100-p.yard?"Goal":p.dist}`:p.type==="extra_point"?"Extra point":p.type==="two_point"?"2-pt try":p.type==="kickoff"?"Kickoff":p.type==="punt"?"Punt":""].filter(Boolean);
-      el.innerHTML=away?tm(away,"l")+mid.map(x=>`<span class="md">${x}</span>`).join("")+(p.score?`<b>${sc[home]??0}</b>`:"")+tm(home,"r").replace(/<b>.*<\/b>/,"")+(live&&live.pc!=null?`<span class="pc ${live.hot?"hot":""}" title="Play clock">${live.pc}</span>`:""):"";
+      const mid=[p.q?(p.q>4?"OT":["1st","2nd","3rd","4th"][p.q-1]):"",live?live.clock:clock(p.clock),p.down&&p.dist&&!["extra_point","two_point","kickoff"].includes(p.type)?`${["1st","2nd","3rd","4th"][p.down-1]||""} & ${p.dist>=100-p.yard?"Goal":p.dist}`:p.type==="extra_point"?"Extra point":p.type==="two_point"?"2-pt try":p.type==="kickoff"?"Kickoff":p.type==="punt"?"Punt":"",live&&p.down&&p.dist&&p.yard!=null&&!["extra_point","two_point","kickoff"].includes(p.type)?"@"+spot(p):""].filter(Boolean);
+      el.innerHTML=away?tm(away,"l")+mid.map(x=>x[0]==="@"?`<span class="md sp" title="Ball on">${x.slice(1)}</span>`:`<span class="md">${x}</span>`).join("")+(p.score?`<b>${sc[home]??0}</b>`:"")+tm(home,"r").replace(/<b>.*<\/b>/,"")+(live&&live.pc!=null?`<span class="pc ${live.hot?"hot":""}" title="Play clock">${live.pc}</span>`:""):"";
       if(fresh||after){const c=call(p);ban.dataset.on=c?"1":"";if(c){const k=kit(kits,c[1]);ban.textContent=c[0];ban.style.background=`linear-gradient(90deg,transparent,${k.fill} 14%,${k.fill} 86%,transparent)`;ban.style.color=k.text}}}
     const on=say.until>performance.now()||ban.dataset.on&&t>end+.3&&t<end+2.9;ban.classList.toggle("on",!!on)}
   /* annonce libre (temps mort, fin de quart, deux minutes) */
   const say={until:0};function announce(text,color,ink,secs=2.6){if(!ban)return;ban.textContent=text;ban.style.background=`linear-gradient(90deg,transparent,${color} 14%,${color} 86%,transparent)`;ban.style.color=ink;say.until=performance.now()+secs*1000}
   const hide=()=>{if(el){el.remove();ban.remove();shown=""}};
-  return{draw,hide,call,announce,live:null}})();
+  return{draw,hide,call,announce,spot,live:null}})();
 
 const RSND=(()=>{
   let ac=null,out,noise,bed,on=(()=>{try{return localStorage.getItem("replaySound")!=="0"}catch(e){return true}})();

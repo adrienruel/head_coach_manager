@@ -20,6 +20,7 @@ const draw=(b,e)=>{const d=e.custom?mineOf(b,e):b&&b.plays.find(y=>y.id===e.play
 const head=(c,title,sub,extra="")=>{const s=live(c)?LS:wk;return `<div class="cshd"><h2>${title}</h2>${sub?`<span>${sub}</span>`:""}${extra}</div>`};
 const sides=(c,cur)=>`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["all","All plays"]].map(([k,t])=>`<button aria-pressed="${cur===k}" onclick="CS.side('${c}','${k}')">${t}</button>`).join("")}</div>`;
 
+const ballOn=(l,p)=>RHUD.spot({offense:l.offense,defense:l.offense===l.home?l.away:l.home,yard:p.yard_line});
 /* ---------- match : attaque ---------- */
 /* la case du moment arrive du serveur dans l'ordre où le coordinateur la jouerait ; `also` : ses idées hors de votre feuille quand elle est courte */
 function nowBox(p,same){const n=p.sheet||{entries:[],from:"staff",situation:LIVE.call_sheet.now[0]},list=n.entries;
@@ -50,7 +51,7 @@ function offense(l){
       <div class="csgrid">${sh.situations.map(s=>{const mine=(sh.mine[s.id]||[]).length,from=mine?"mine":"staff",list=sh[from][s.id]||[];
         return `<section class="csbox ${TONE[s.id]}${mine?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${split(list,e=>kindOf(o,b,e)==="run",(e,i)=>e.custom&&b&&!mineOf(b,e)?"":row(o,b,e,{click:`CS.call('${from}','${s.id}',${i})`,called:sh.called}),["Runs","Passes"])}</section>`}).join("")}</div>
       <p class="cskey">${empty?"You wrote no sheet for this game, so your coordinator filled it in (blue ink). Write yours at the Monday coaches meeting.":"Black ink: your plays. Blue ink: added by your coordinator."} Gray number: run. Tally marks: calls in this game.</p>`}
-  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m",`Your offense`,`${ordinal(p.down)} & ${p.distance}`,sides("m",side))}<div class="csbody">${body}</div>${foot}</div>`}
+  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m",`Your offense`,`${ordinal(p.down)} & ${p.distance>=100-p.yard_line?"goal":p.distance} at ${ballOn(l,p)}`,sides("m",side))}<div class="csbody">${body}</div>${foot}</div>`}
 
 /* ---------- verso : tout le playbook (match et lundi) ---------- */
 function allPlays(c,action){
@@ -120,8 +121,24 @@ function defense(l){
       (e,i)=>drow(o,e,{click:`CS.callD('now','',${i})`,called:D.called}),e=>drow(o,e,{click:`CS.callD('suggest','',${p.suggest.indexOf(e)})`,called:D.called}))+`${lookList(p.burned,"Your notebook on them:","good")}
       <div class="csgrid">${sh.situations.map(s=>{const from=(D.mine[s.id]||[]).length?"mine":"staff";return `<section class="csbox ${TONE[s.id]}${from==="mine"?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${split(D[from][s.id]||[],e=>(e.blitz||"none")==="none",(e,i)=>drow(o,e,{click:`CS.callD('${from}','${s.id}',${i})`,called:D.called}),["Coverage","Pressure"])}</section>`}).join("")}</div>
       <p class="cskey">${empty?"You wrote no defensive sheet for this game, so your coordinator filled it in (blue ink). Write yours at the Monday coaches meeting.":"Black ink: your calls. Blue ink: added by your coordinator."} Gray box: blitz. Tally marks: calls in this game.</p>`}
-  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m","Your defense",`${ordinal(p.down)} & ${p.distance}, they send personnel ${esc(p.off_personnel)}`,toggle)}<div class="csbody">${body}</div>
+  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m","Your defense",`${ordinal(p.down)} & ${p.distance>=100-p.yard_line?"goal":p.distance} at ${ballOn(l,p)}, they send personnel ${esc(p.off_personnel)}`,toggle)}<div class="csbody">${body}</div>
     <div class="row csfoot"><span class="row ml-auto">${side==="build"?`<button class="btn primary" onclick="liveCall()">Call Defense</button>`:""}<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button></span></div></div>`}
+/* ---------- match : les grandes décisions (4e essai, onside kick, temps mort, discours), même papier que la feuille ---------- */
+function options4(l,p){const spot=ballOn(l,p),fg=Math.min(99,Math.round(p.fg_probability*100));
+  const out=[["go","Go for it",`${p.distance>=100-p.yard_line?"Score or lose the ball":`You need ${p.distance} yard${p.distance>1?"s":""}. Miss and they start at ${spot}`}`]];
+  if(p.fg_probability>=.05||p.suggested==="fg")out.push(["fg","Field goal",`${p.fg_distance} yards, ${fg}% to make it`]);
+  out.push(["punt","Punt",p.yard_line>=60?"Pin them deep":"Give the ball back, far away"]);return out.map(x=>[...x,x[0]===p.suggested])}
+function choices(l,p){
+  if(p.kind==="fourth")return{title:`4th & ${p.distance>=100-p.yard_line?"goal":p.distance}`,sub:p.diff===0?"Tied":p.diff>0?`You lead by ${p.diff}`:`You trail by ${-p.diff}`,tone:"d4",list:options4(l,p)};
+  if(p.kind==="onside")return{title:"Kickoff",sub:`You trail by ${-p.diff}`,tone:"rz",list:[[true,"Onside kick",p.expected?"They expect it: about 1 in 10":"They don't expect it: almost 1 in 2, but a miss gives them midfield",!!p.suggested],[false,"Normal kickoff","Kick it deep and defend",!p.suggested]]};
+  if(p.kind==="timeout")return{title:"Timeout?",sub:`${fmtClock(p.clock)} left`,tone:"d3",list:[[true,"Call timeout",`Stops the clock. You have ${l.timeouts[l.user]} left`,true],[false,"Let it run","Keep your timeouts",false]]};
+  return{title:"Halftime speech",sub:p.diff===0?"Tied":p.diff>0?`You lead by ${p.diff}`:`You trail by ${-p.diff}`,tone:"d1",list:[["calm","Calm","Wipes out the momentum, good or bad",p.diff>0],["motivate","Motivating","Momentum goes up",p.diff<=0],["harsh","Harsh","A big bet: big rise or big fall",false]],note:`Your captains' leadership (${p.lead}) helps the message get across.`}}
+function decision(l){const p=l.pending,c=choices(l,p),kit=(l.kits||{})[l.user]||{};
+  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m",c.title,c.sub)}<div class="csbody"><section class="csnow ${c.tone}"><h3>Your decision</h3><div class="cscards big">${c.list.map((x,i)=>`<button class="cscard" onclick="CS.decide(${i})"><b><kbd>${i+1}</kbd>${esc(x[1])}</b><span>${esc(x[2])}</span>${x[3]?`<em>${p.kind==="halftime"?"Fits the score":"Your staff's advice"}</em>`:""}</button>`).join("")}</div></section>${c.note?`<p class="cskey">${esc(c.note)}</p>`:""}</div>
+    <div class="row csfoot"><span class="row ml-auto"><button class="btn" onclick="liveAuto()">Let the staff decide</button></span></div></div>`}
+function decide(i){const p=LIVE&&LIVE.pending;if(!p)return;const x=choices(LIVE,p).list[i];if(x)liveSend({action:"call",choice:x[0]})}
+/* ce qu'on vient d'appeler en défense, en quelques mots (rappel à l'écran jusqu'au snap) */
+const calledD=c=>dlab(LIVE.options.coverage,c.coverage)+", "+[c.personnel,ddetail(LIVE.options,c)].filter(Boolean).join(", ");
 /* changement de jeu à la ligne */
 function audibles(o,list,kind){const groups=[];list.forEach(x=>{const k=x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
   return `<div class="csheet"><div class="cscols">${groups.map(g=>`<section class="csbox"><h3>${esc(g.k)}</h3>${g.list.map(x=>`<div class="csr"><button class="csl" onclick="liveSend({action:'call',call:${q({kind,play:x.id})}})"><b>${esc(x.label)}</b></button></div>`).join("")}</section>`).join("")}</div></div>`}
@@ -146,8 +163,8 @@ function week(){
 async function save(next){try{sheet=await api("/api/call_sheet_set",{sheet:next,side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}
 const top0=()=>{const e=document.querySelector(".gdpanel");if(e)e.scrollTop=0};
 const focusFind=()=>{const e=document.getElementById("csq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
-return{offense,defense,audibles,call,callD,lab:nameOf,
-  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;if(n<=TOP)callD("now","",n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;if(n<=TOP&&nowPlays(p).list[n-1])call('now','',n-1);return true},
+return{offense,defense,decision,decide,calledD,audibles,call,callD,lab:nameOf,
+  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;if(n<=TOP)callD("now","",n-1);return true}if(["fourth","onside","timeout","halftime"].includes(p.kind)){decide(n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;if(n<=TOP&&nowPlays(p).list[n-1])call('now','',n-1);return true},
   side(c,k){LS.side=k;redraw(c);top0()},cat(c,k){const s=S(c);s.cat=k;s.q="";redraw(c)},find(c,v){S(c).q=v;redraw(c);focusFind()},set(c,k,v){S(c)[k]=v;redraw(c)},
   pick(c,id){const s=S(c),o=opts(c),again=s.play===id;s.play=id;s.custom=null;if(s.only)s.formation=s.only;s.kind=o.run.some(x=>x.id===id)?"run":"pass";if(s.kind==="run")s.tag="";if(again&&live(c))liveCall();else{redraw(c);const a=document.querySelector(".csplay");if(a&&matchMedia("(max-width:640px)").matches)a.scrollIntoView({block:live(c)?"start":"center"})}},
   pickMine(c,i){const s=S(c);s.custom=cache.playbook.custom_plays[i].name;s.play=null;redraw(c)},

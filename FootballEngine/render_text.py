@@ -25,13 +25,31 @@ PLAY_NAMES = {"inside_veer_left": "inside veer left", "inside_veer_right": "insi
               "rpo_slant_left": "RPO inside zone + slant (left)", "rpo_slant_right": "RPO inside zone + slant (right)",
               "rpo_stick_left": "RPO inside zone + stick (left)", "rpo_stick_right": "RPO inside zone + stick (right)"}
 FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9", "bear": "bear", "stack_46": "46", "tite": "tite", "okie": "okie",
-               "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill"}
+               "odd_stack": "odd stack", "double_edge": "double edge", "quarter_fill": "quarters fill",
+               "goal_line": "goal line", "stack_33": "3-3 stack", "mug": "mug", "amoeba": "amoeba", "eagle": "eagle"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
 FORMATION_NAMES = {"under_center": "singleback under center", "shotgun": "singleback shotgun", "pistol": "singleback pistol", "i_form": "I-formation",
                    "weak_i": "weak I", "twins": "twins", "split_back": "pro set", "heavy": "heavy", "trips": "trips",
                    "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "strong I",
                    "wing": "wing", "trey": "trey"}
-BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz"}
+BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz", "dog": " + linebacker dog", "double_a": " + double A-gap blitz",
+               "corner": " + corner blitz", "safety": " + safety blitz", "cross": " + cross blitz"}
+
+
+def play_name(pid) -> str:
+    """Nom lisible d'un jeu : le libellé court d'ici, sinon celui du playbook sans sa parenthèse (jamais l'identifiant)."""
+    from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+    if not pid or pid in PLAY_NAMES:
+        return PLAY_NAMES.get(pid) or ""
+    p = RUN_PLAYS.get(pid) or PASS_CONCEPTS.get(pid)
+    return p.name.split(" (")[0] if p else str(pid).replace("_", " ")
+
+
+def _label(table, key) -> str:
+    """Libellé d'un front ou d'une couverture ; une création du joueur porte son nom."""
+    if str(key or "").startswith("custom:"):
+        return key.split(":")[1]
+    return table.get(key, str(key or "").replace("_", " "))
 
 
 def _name(ev, role):
@@ -68,14 +86,15 @@ def setup_text(ev) -> str:
         return ""
     d = ev.defense_call
     pers = ev.offense_call.get("personnel")
-    tag = f" [{ev.offense_call['tag']}]" if ev.offense_call.get("tag") else ""
+    tag = f" [{ev.offense_call['tag'].replace('_', ' ')}]" if ev.offense_call.get("tag") else ""
     if ev.offense_call.get("concept"):                                    # concept créé par le joueur
         tag += f" \"{ev.offense_call['concept'].split(':')[1]}\""
     dtags = [x for x in (d.get("tags") or []) if x]
     form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
-    front = FRONT_NAMES.get(d.get("front"), "")
+    front = _label(FRONT_NAMES, d.get("front"))
+    blitz = d.get("blitz") or "none"
     return (f"{pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {front + ' ' if front else ''}"
-            f"{COVERAGE_NAMES.get(d.get('coverage'), d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(d.get('blitz'), '')}{_show_text(ev)}"
+            f"{_label(COVERAGE_NAMES, d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(blitz) if blitz in BLITZ_NAMES else ' + ' + _label({}, blitz)}{_show_text(ev)}"
             + (f", defense expecting {'/'.join(dtags)}" if dtags else ""))
 
 
@@ -127,7 +146,7 @@ def describe(ev, details: bool = False) -> str:
         return f"Delay of game: the play clock ran out ({abs(y)} yards)."
     if t == "penalty":
         return f"Penalty on the {'offense' if ev.result == 'offense_penalty' else 'defense'} ({abs(y)} yards)" + (", automatic 1st down." if ev.first_down else ".")
-    play = PLAY_NAMES.get(ev.offense_call.get("play"), ev.offense_call.get("play"))
+    play = play_name(ev.offense_call.get("play"))
     play = (play[:1].upper() + play[1:]) if play else ""
     setup = f" ({setup_text(ev)})" if details else ""
     flags = ev.flags

@@ -258,7 +258,7 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   if(api.cam==="tv"){p=V(31,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
   else if(api.cam==="ground"&&q){const h=q.holder(Math.max(t,0)),i=t<0&&q.qb>=0?q.qb:h>=0?h:q.reach.length?q.reach[0]:q.last>=0?q.last:0,o=rigs[i].root.position;p=V(o.x+2.6,1.55,o.z+5.3);l=V(o.x-.3,1.15,o.z-4);fov=50}
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}
-  else{p=V(bx*.7,6.2,z0+15+Math.min(0,(b.z-z0)*.72));l=V(bx,.9,Math.min(z0-5.5,b.z-5))}
+  else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.2-Math.min(1,d*.05),b.z<z0?b.z+15+lag:z0+15);l=V(bx,.9,Math.min(z0-5.5,b.z-5))}               // plus l'action s'éloigne, plus la caméra la rattrape
   if(q&&q.place&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
   else if(q&&q.how==="touchdown"&&t>q.end+.75&&q.last>=0){const o=rigs[q.last].root.position,a=tdAngle(q)+(t-q.end)*.18;p=V(o.x+Math.sin(a)*4.8,1.7,o.z+Math.cos(a)*4.8);l=V(o.x,1.25,o.z);fov=44}                      // touchdown : gros plan sur le marqueur
   if(asp<1.05)fov*=1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
@@ -268,23 +268,32 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
 /* ---------- interface avec match.js ---------- */
 api.load=()=>loading||(loading=new Promise(done=>{const s=document.createElement("script");s.src="/static/js/vendor/three.min.js";s.onerror=()=>{api.ok=false;done(false)};
   s.onload=()=>{try{T=window.THREE;build();note=document.createElement("div");note.style.cssText="position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:rgba(0,0,0,.6);color:#fff;font-size:15px;text-align:center;display:none";api.ok=true}catch(e){console.warn("3D replay unavailable",e);api.ok=false}done(api.ok)};document.head.appendChild(s)}));
+/* nom du porteur (ou de celui qui finit au sol), posé au-dessus de sa tête */
+let tag=null,tagKey="";
+const surname=n=>{const w=String(n||"").split(/\s+/),c=w.filter(x=>x.length>1&&x===x.toUpperCase());return(c.length?c:w.slice(-1)).join(" ")};
+function nameTag(box,q,t){if(!tag){tag=document.createElement("div");tag.className="r3tag"}if(tag.parentNode!==box)box.append(tag);
+  let i=-1;if(q&&!q.still&&t>.6)i=t>q.end+.05?(t<q.end+2.2?(q.final>=0?q.final:q.how==="touchdown"?q.last:-1):-1):q.holder(t);
+  if(i===undefined||i<0||i===q.qb&&t<q.end&&!q.scr||!rigs[i]||!q.pl[i].n){if(tagKey){tag.style.display="none";tagKey=""}return}
+  const o=rigs[i].root.position,v=V(o.x,t>q.end?1.45:2.55,o.z).project(camera);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1){tag.style.display="none";tagKey="";return}
+  const x=q.pl[i],k=api.kits[x.t==="O"?cur.offense:cur.defense]||{fill:"#223",text:"#fff"},key=cur.id+"|"+i;if(key!==tagKey){tagKey=key;tag.textContent=(q.num[i]?q.num[i]+" ":"")+surname(x.n);tag.style.background=k.fill;tag.style.color=k.text;tag.style.display="block"}
+  tag.style.transform=`translate(-50%,-100%) translate(${((v.x+1)/2*W).toFixed(1)}px,${((1-v.y)/2*H).toFixed(1)}px)`}
 /* un seul canvas (et un seul contexte WebGL) pour toute la partie : on le remet dans la carte à chaque nouvel affichage */
 api.mount=box=>{if(canvas.parentNode!==box){box.append(canvas,note);W=0}};
 api.view=k=>{api.cam=k;api.yaw=api.pitch=0;api.zoom=1;look=false};
 api.restart=()=>{look=false};
 api.draw=(box,p,kitO,kitD,t,dt,bump)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
   if(cur!==p)load(p,kitO,kitD);note.style.display=Q?"none":"block";if(!Q&&note.textContent!==p.text)note.textContent=p.text;
-  if(Q){const e=Q.end,put=(m,k)=>{if(m&&bump(m.t))RSND.play(k)};RSND.live(Q.still?.05:t<0?.09:t>e&&Q.cheer?.22:.13);
+  if(Q){const e=Q.end,put=(m,k)=>{if(m&&bump(m.t))RSND.play(k)};RSND.live(Q.still?.05:t<0?api.loud||.09:t>e&&Q.cheer?.22:.13);
     if(!Q.still){if(!Q.ret&&Q.scene!=="penalty"&&bump(0))RSND.play("snap");put(Q.kick,"kick");put(Q.blk,"hit");put(Q.got,"catch");put(Q.flag,"flag");if(Q.final>=0)put(Q.contact||{t:e},"hit");if(!Q.flag&&bump(e+.22))RSND.play("whistle");
       const good=Q.good&&Q.good.type==="good";if(bump(e+.12)&&(Q.cheer||Q.good)){const h=(Q.cheer?Q.cheer==="O":good)?p.offense:p.defense;RSND.play(!api.home||h===api.home?"cheer":"groan")}}}
   RHUD.draw(box,p,api.home,api.away,api.kits,Q?t:0,Q?Q.end:1e9);
   const first=!look;if(Q){if(bump(Q.contact?Q.contact.t:Q.end)&&Q.final>=0)shake=.22;if(Q.still)t=Q.pre?Math.min(0,performance.now()/1000%(Q.pT+1.8)-Q.pT-.4)-1e-3:-.5;rigs.forEach((r,i)=>pose(r,Q,i,t,dt));placeBall(Q,t)}
   sideline(Q,t,dt,first);St.tick(performance.now()/1000,Q&&Q.cheer?sm(Q.end,Q.end+.4,t):0);
   cam(Q,t,dt);if(Q){fx(Q,t);rigs.forEach(r=>r.root.visible=r.root.position.distanceTo(camera.position)>3.4)}                 // une tête collée à l'objectif cacherait l'action
-  const f=Q?ball.position:ct;sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind)R.render(scene,camera)};
+  const f=Q?ball.position:ct;sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);nameTag(box,Q,t);if(!api.blind)R.render(scene,camera)};
 /* une image entre deux actions ; retourne true quand les 22 joueurs sont en place */
 api.dead=(box,c,dt)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return false;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
-  RSND.live(c.quiet?.05:.10);const first=!look,ok=deadBall(c,dt);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);St.tick(performance.now()/1000,0);camDead(c,dt);
+  RSND.live(c.quiet?.05:c.loud||.10);if(tagKey)nameTag(box,null,0);const first=!look,ok=deadBall(c,dt);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);St.tick(performance.now()/1000,0);camDead(c,dt);
   if(c.shot==="coach")crew.forEach(o=>o.root.visible=false);
   for(const a of dead.ag)a.r.root.visible=a.r.root.position.distanceTo(camera.position)>1.6;
   const f=c.shot==="coach"?ct:V(dead.bx||0,0,-c.p.yard);sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind)R.render(scene,camera);return ok};

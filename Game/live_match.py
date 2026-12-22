@@ -113,7 +113,7 @@ class LiveController:
         return ans
 
     def fourth_down(self, s, options, game):
-        ans = self.live.ask("fourth", dict(options))
+        ans = self.live.ask("fourth", {**options, "distance": s.distance, "yard_line": s.yard_line, "diff": s.diff})
         return None if ans is None else ans["choice"]
 
     def timeout(self, s, game):

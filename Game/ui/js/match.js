@@ -248,21 +248,7 @@ function decisionPanel(l){
         <button class="btn ${kind==="pass"?"primary":""}" onclick="LS.aud_kind='pass';renderLive()">Passes</button></p>
       <div>${list.map(x=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({kind,play:x.id})}})'>${esc(x.label)}</button>`).join(" ")}</div></div>`;
   }
-  if(p.kind==="fourth"){
-    return `<div class="card"><h2 class="mt0">4th down & ${p.distance}</h2>
-      <p>Field goal of ${p.fg_distance} yards: ${(p.fg_probability*100).toFixed(0)} % success rate · staff advice: <b>${esc({go:"go for it",fg:"field goal",punt:"punt"}[p.suggested])}</b></p>
-      <p class="row"><button class="btn ${p.suggested==="go"?"primary":""}" onclick="liveSend({action:'call',choice:'go'})">Attempt 1st down</button>
-        <button class="btn ${p.suggested==="fg"?"primary":""}" onclick="liveSend({action:'call',choice:'fg'})">Field goal</button>
-        <button class="btn ${p.suggested==="punt"?"primary":""}" onclick="liveSend({action:'call',choice:'punt'})">Punt</button></p></div>`;
-  }
-  if(p.kind==="onside"){
-    return `<div class="card"><h2 class="mt0">Kickoff: onside kick?</h2>
-      <p>You trail by ${-p.diff} point(s), Q${p.quarter} ${fmtClock(p.clock)}.
-      ${p.expected?"The opponent expects it (hands team in place): about a one-in-ten chance of recovering the ball.":"The opponent doesn't expect it: a surprise onside succeeds almost one in two times, but a failure gives them the ball around the middle of the field."}
-      Your special teams (practice preparation) weigh on the result.</p>
-      <p class="row"><button class="btn ${p.suggested?"primary":""}" onclick="liveSend({action:'call',choice:true})">Onside kick</button>
-      <button class="btn ${p.suggested?"":"primary"}" onclick="liveSend({action:'call',choice:false})">Normal kickoff</button></p></div>`;
-  }
+  if(["fourth","onside","timeout","halftime"].includes(p.kind))return CS.decision(l);
   if(p.kind==="halftime_plan"){
     if(!LS.h||LS.h.id!==p.id)LS.h={id:p.id,off:[...p.plan.offense],def:[...p.plan.defense],dr:[...p.plan.double_rushers],dv:[...p.plan.double_receivers]};
     const h=LS.h, me=l.user, opp=l.opponent, st=p.stats, fl=(m,sel,side,max)=>Object.keys(m).map(k=>`<label class="chip ${sel.includes(k)?"good":"muted"}" style="cursor:pointer"><input type="checkbox" ${sel.includes(k)?"checked":""} ${!sel.includes(k)&&sel.length>=max?"disabled":""} onchange="halfToggle('${side}','${k}')"> ${esc(m[k])}</label>`).join(" ");
@@ -284,18 +270,6 @@ function decisionPanel(l){
       <h3>Bracket their receivers</h3><p class="row">${pickers(p.receivers,h.dv,"dv")}</p>
       <p class="muted fs12">Plan quality depends on your coordinators (offense ${Math.round(p.quality.offense*100)}% · defense ${Math.round(p.quality.defense*100)}%). Kept focuses keep their practice weight; new ones start at the base weight.</p>
       <p class="row"><button class="btn primary" onclick="halfApply()">Apply for the second half</button><button class="btn" onclick="liveSend({action:'call',keep:true})">Keep my plan</button>${auto}</p></div>`;
-  }
-  if(p.kind==="halftime"){
-    return `<div class="card"><h2 class="mt0">Halftime: your speech</h2>
-      <p>${p.diff===0?"Tie":p.diff>0?`Leading by ${p.diff} points`:`You trail by ${-p.diff} points`}. Your captains' leadership (${p.lead}) helps the message get across.</p>
-      <p class="row"><button class="btn" onclick="liveSend({action:'call',choice:'calm'})">Calm <span class="muted">· erases momentum, good or bad</span></button>
-      <button class="btn ${p.diff<0?"primary":""}" onclick="liveSend({action:'call',choice:'motivate'})">Motivating <span class="muted">· momentum up</span></button>
-      <button class="btn" onclick="liveSend({action:'call',choice:'harsh'})">Harsh <span class="muted">· big bet: big rise or fall</span></button></p></div>`;
-  }
-  if(p.kind==="timeout"){
-    return `<div class="card"><h2 class="mt0">Timeout?</h2><p>Remaining ${fmtClock(p.clock)}: stop the clock now (you have ${l.timeouts[l.user]}).</p>
-      <p class="row"><button class="btn primary" onclick="liveSend({action:'call',choice:true})">Call timeout</button>
-      <button class="btn" onclick="liveSend({action:'call',choice:false})">No</button></p></div>`;
   }
   return "";
 }

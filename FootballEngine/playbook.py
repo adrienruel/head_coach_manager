@@ -369,7 +369,7 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 5, "man": 3, "cover_2": 4, "cover_3": -1, "cover_4": 0}),
     PassConcept("fade", "Fade", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 4, "cover_2": 2, "cover_3": 1, "cover_4": -1}),
-    PassConcept("deep_out", "Out profond", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
+    PassConcept("deep_out", "Deep out", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 3, "cover_2": -3, "cover_3": 3, "cover_4": 2}),
     # --- play action : le TE ou un receveur croise derrière les linebackers qui mordent à la course
     PassConcept("pa_cross", "Play action cross", "deep", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
