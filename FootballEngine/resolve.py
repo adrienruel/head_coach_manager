@@ -27,7 +27,7 @@ class Tuning:
     PAIR_BASE, PAIR_SLOPE = 0.075, 0.0035
     UNBLOCKED_VALUE = 74.0             # valeur de blocage face à un rusher que personne ne prend (blitz)
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
-    DEPTH_TIME = {"short": 0.8, "intermediate": 1.0, "deep": 1.2}
+    DEPTH_TIME = {"short": 0.7, "intermediate": 1.38, "deep": 1.65}
     SACK_BASE, SACK_SLOPE = 0.27, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.008, 0.002, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
@@ -38,17 +38,18 @@ class Tuning:
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.07
     QB_LEVERAGE = 2.25
+    SAFE_MIN, SAFE_AWAY = -3.5, 0.10
     NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
-    COMP_BASE = {"short": 0.82, "intermediate": 0.70, "deep": 0.46}      # recalé : ~66 % de passes complétées (NFL ~65 %)
+    COMP_BASE = {"short": 0.91, "intermediate": 0.77, "deep": 0.62}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.004, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
-    AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (24.5, 7.0, 13, 50)}
-    YAC = {"short": 3.3, "intermediate": 2.9, "deep": 1.8}
+    AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
+    YAC = {"short": 5.8, "intermediate": 3.0, "deep": 1.8}
     INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.042, 0.004, 0.02    # recalé : ~0,73 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
-    INT_DEPTH = {"short": 0.6, "intermediate": 1.0, "deep": 1.8}     # une passe profonde ratée est plus souvent interceptée
+    INT_DEPTH = {"short": 0.35, "intermediate": 1.1, "deep": 1.15}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
     # --- profil du receveur : la distance de la passe dépend de qui la reçoit (WR). Un sprinteur, surtout plus rapide que précis dans ses tracés, va chercher
@@ -703,7 +704,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             reads[-1]["thrown"] = True
             break
     if chosen is None:
-        if pressured and rng.random() < Tuning.NO_TARGET_AWAY:
+        if (pressured and rng.random() < Tuning.NO_TARGET_AWAY) or (not pressured and best is not None and best[1] < Tuning.SAFE_MIN and rng.random() < clip(Tuning.SAFE_AWAY + 0.01 * (aware - 75.0), 0.05, 0.9)):
             return PassResult("throwaway", 0, qb, flags=flags + ["throw_away"], reads=reads, matchups=matchups)
         chosen, _, chosen_o, chosen_d, idx = best
         reads[idx]["thrown"] = reads[idx]["forced"] = True
