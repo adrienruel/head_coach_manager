@@ -177,7 +177,7 @@ class T2:
                                  "stretch_right": 5.3, "buck_left": 9.1, "buck_right": 4.7, "triple_option_left": 7.2, "triple_option_right": 4.7,
                                  "qb_power_left": 7.8, "qb_power_right": 9.1,
                                  # spread (décembre 2026) : recalés (calib_runs3)
-                                 "speed_option_left": 6.6, "speed_option_right": 3.4, "counter_read_left": -8.4, "counter_read_right": -14.1, "power_read_left": -11.6, "power_read_right": -10.3, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 11.6,
+                                 "speed_option_left": 6.6, "speed_option_right": 3.4, "counter_read_left": -7.0, "counter_read_right": -7.0, "power_read_left": -4.5, "power_read_right": -4.0, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 11.6,
                                  # West Coast (décembre 2026) : recalés (calib_runs3)
                                  "zone_slice_left": -3.4, "zone_slice_right": -2.2, "lead_stretch_left": 5.9, "lead_stretch_right": 5.3,
                                  # Wide Zone (décembre 2026) : recalés (calib_runs3)
@@ -768,7 +768,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if option is not None:                                   # le QB lit l'ailier : il garde (style « sneak » : le QB porte) ou il donne (le back porte)
         ctx += T2.OPTION_SCALE * (R.Tuning.OPTION_RIGHT if option["correct"] else R.Tuning.OPTION_WRONG)
     keeps = option["keep"] if option is not None else play.carrier == "QB"
-    style = play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if keeps else "base")
+    style = "sneak" if keeps and option is not None else play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if keeps else "base")
     tag1 = def_tags[0] if def_tags else None
     react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
     if style == "draw":
@@ -883,6 +883,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     next_lane_t = t_hand
     vision = runner_p["vision"] if runner_p is not off.qb else 60.0
     tackler, how = None, "timeout"
+    decoy = w.body(off.rbs[0]) if style == "sneak" and not play.max_yards and off.rbs and (option is not None or play.id == "qb_draw") else None      # le QB garde : le back joue quand même la course
+    decoy_side = -1 if aim_y >= ball_y else 1
     # --- avant que le porteur ne passe la ligne
     while w.t < 3.5:
         w.t += DT
@@ -906,12 +908,19 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             if t >= next_lane_t:
                 lane = _choose_lane(w, c, aim_y, width, vision, los)
                 next_lane_t = t + 0.3
+            ride = 0.4 if decoy is not None and t < RIDE_QB else 1.0
             if not inside and c.x < los - 0.8 and abs(c.y - aim_y) > 1.5:
-                c.steer(los - 0.6, lane, factor=carry_speed_factor(c.vmax), arrive=False)
+                c.steer(los - 0.6, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
             else:
-                c.steer(los + 1.5, lane, factor=carry_speed_factor(c.vmax), arrive=False)
+                c.steer(los + 1.5, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
         for o in w.off:
             if o is c or o is qb or o.pair is not None:
+                continue
+            if o is decoy and t < DECOY_TIME:
+                if not o.info.get("faked") and (t >= 0.5 or t >= 0.2 and _passing(o, c)):
+                    o.info["faked"] = True
+                    w.mark("fake", player=o.p.id)
+                o.steer(los - 0.5, ball_y + 1.2 * decoy_side, factor=0.85, arrive=False)
                 continue
             _blocker_move(w, o, c, t, fb, aim_y, los)
         # défense
@@ -992,6 +1001,10 @@ def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, l
         if s > best_s:
             best, best_s = ly, s
     return best
+
+
+RIDE_QB = 0.3              # ... et temps que le QB passe à suivre le back avant de partir avec le ballon
+DECOY_TIME = 0.95         # option gardée par le QB : temps pendant lequel le back court dans la ligne sans le ballon
 
 
 def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_y: float, los: float):
@@ -1230,12 +1243,22 @@ def _boot_side(slots, routes: dict, ball_y: float):
     return side, routes
 
 
+RIDE_ON, RIDE_LAST = 0.45, 1.15        # fausse remise : temps pendant lequel le back court encore vers la ligne sans le ballon, et moment où elle est faite au plus tard
+
+
+def _passing(rb: Body, qb: Body) -> bool:
+    """Le back est-il au contact du QB, ou en train de s'en éloigner ? (l'instant de la fausse remise)"""
+    d, last = rb.dist(qb), rb.info.get("ride_gap", 99.0)
+    rb.info["ride_gap"] = d
+    return d < 1.25 or (d > last and d < 2.6)
+
+
 def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_quality: float, dc_quality: float, rng,
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
             motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, routes: Optional[dict] = None,
-            show: bool = False, hot: bool = False) -> R.PassResult:
+            show: bool = False, hot: bool = False, rpo: bool = False) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -1526,6 +1549,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if d.group != "DL":
             d.info["bite"] = max(d.info.get("bite", 0.0), T2.SHOW_DELAY if d.info.get("shown") else T2.BLITZ_DELAY)        # un blitzeur part de plus loin : il déclenche après le snap
     # ------------------------------------------------------------------ boucle avant le lancer
+    rides = rb_main is not None and (pa and concept.id != "flea_flicker" or rpo)      # le back fait vraiment la course : il passe au contact du QB, puis continue vers la ligne comme s'il avait le ballon
+    ride_side = -boot_side if pa else (1 if rb_main is not None and rb_main.y <= ball_y else -1)
     first_read, hot_done = drop_time - (0.25 if formation != "under_center" and not pa else 0.0), False
     faked = False
     while w.t < 7.0:
@@ -1534,7 +1559,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         # QB
         if pa and t < fake_until:
             qb.steer(los - 3.0, ball_y - 0.8 * boot_side, factor=0.6)
-            if rb_main is not None:
+            if rb_main is not None and not rides:
                 rb_main.steer(los - 1.5, ball_y - 2.0 * boot_side, factor=0.8, arrive=False)
                 if t >= fake_until - 0.2 and not faked:                  # trace : l'instant de la fausse remise (animation)
                     faked = True
@@ -1546,6 +1571,17 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 qb.steer(min(qb.x + ux * 2.0, los - 1.5), G.clamp(qb.y + uy * 2.0, 2.0, G.FIELD_W - 2.0), factor=0.55)
             else:
                 qb.steer(set_x, set_y, factor=0.9 if not boot else 1.0)
+        if rides and rb_main.pair is None:
+            if not faked and (t >= RIDE_LAST or t >= 0.35 and _passing(rb_main, qb)):
+                faked = True
+                w.mark("fake", player=rb_main.p.id)
+                rb_main.info["ride_until"] = t + RIDE_ON
+            if not faked or t < rb_main.info["ride_until"]:
+                near = max(0.0, min(1.0, (los - 1.5 - rb_main.x) / 4.0))                     # avant le QB : sur lui ; après : dans le trou
+                aim = (los - 1.0, ball_y + 1.6 * ride_side) if faked else (min(los - 1.5, max(rb_main.x + 1.5, qb.x + 0.6)), qb.y + 0.75 * ride_side)
+                rb_main.steer(*aim, factor=0.75 + 0.1 * near, arrive=False)
+            else:
+                rides = False
         if next_read is None and t >= drop_time - (0.25 if formation != "under_center" and not pa else 0.0):
             next_read = t
         if hot_b is not None and not hot_done and t >= T2.HOT_TIME:     # route chaude : un coup d'oeil rapide, puis retour à la progression
@@ -1555,7 +1591,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b is qb or b.pair is not None:
                 continue
             if b.state == "route":
-                if pa and b is rb_main and t < fake_until:
+                if b is rb_main and (rides or pa and t < fake_until):
                     continue
                 _option_read(w, b); _route_step(b, t)
             elif b.state == "screen":
@@ -1563,7 +1599,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                     _escort(w, b, screen_b, skip=rush_b)              # les rushers sont laissés passer : on bloque devant l'écran
                 else:
                     b.hold(0.5)
-            elif b.group == "OL" or b.state == "block":
+            elif b.group == "OL" or b.state == "block" and not (b is rb_main and rides):
                 _pass_block_move(w, b, qb, los)
         if screen and t >= T2.SCREEN_RELEASE and not w.flags_screen:      # les OL laissent passer les rushers et sortent bloquer devant
             w.flags_screen = True

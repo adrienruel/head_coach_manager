@@ -51,7 +51,7 @@ function prep(p){
   q.h=q.b.map((b,k)=>{const t=k*dt;if(t>=t0-1e-6&&t<t1-1e-6)return -1;let w=-1,d=.45;for(let i=0;i<N;i++){const c=q.pos[i][k],x=Math.hypot(c[0]-b[0],c[1]-b[1]);if(x<d){d=x;w=i}}return b[2]<.6?-1:w});
   for(let k=1;k<n;k++)if(q.h[k]<0&&q.h[k-1]>=0&&!(q.th&&k*dt>=q.th.t-1e-6)&&q.b[k][2]>.6)q.h[k]=q.h[k-1];
   q.holder=t=>q.h[clamp(Math.floor(t/dt+1e-6),0,n-1)];
-  q.qb=tr.players.findIndex(x=>x.g==="Q");q.ce=tr.players.findIndex(x=>x.g==="O"&&x.l==="C");
+  q.qb=tr.players.findIndex(x=>x.g==="Q");q.ce=tr.players.findIndex(x=>x.g==="O"&&x.l==="C");q.ls=tr.players.findIndex(x=>x.l==="LS");
   q.passer=q.th?q.h[Math.max(0,Math.round(q.th.t/dt)-1)]:-1;if(q.th&&q.passer<0)q.passer=q.qb;
   q.last=q.holder(q.T);
   q.final=q.how==="tackled"||q.how==="slide"?(q.last>=0?q.last:q.sk?q.qb:-1):-1;
@@ -201,6 +201,7 @@ function pose(r,q,i,t,dt){
       lean=mix(lean,mix(.20,-.16,f)+.30*sm(.2,.5,d),on);yaw=mix(yaw,(r1?1:-1)*mix(-.45,.35,f),on);hx=mix(hx,mix(.32,-.12,sm(.05,.4,d)),on);lift=(punt?.16:.07)*Math.max(0,Math.sin(clamp((d-.04)/.4,0,1)*PI))}
     if(punt){const c=(t<0?.55:1)*(1-sm(-.18,-.08,d));to(aL,[-1.12,-.62],c);to(aR,[-1.12,-.62],c);oL=mix(oL,-.06,c);oR=mix(oR,-.06,c);hx=mix(hx,.15,c*sm(.4,.7,t))}                 // il attend le snap, puis tend le ballon devant lui
     else if(q.kt==="ko"){const c=sm(-1.75,-1.6,d)*(1-sm(-1.3,-1.1,d));to(aR,[-3.0,-.05],c)}}                                                                                         // bras levé : prêt
+  if(i===q.ls){const c=1-sm(.12,.45,t),v=sm(-.04,.12,t);if(c>0){lean=mix(lean,1.12,c);hx=mix(hx,-.35,c);to(L,[-.95,1.45],c);to(G,[-.95,1.45],c);to(aL,[mix(-1.25,-.2,v),-.05],c);to(aR,[mix(-1.25,-.2,v),-.05],c);oL=mix(oL,-.08,c);oR=mix(oR,-.08,c)}}          // long snapper : plié en deux, les bras passent entre les jambes
   const kneel=c=>{to(L,[-1.42,1.42],c);to(G,[.02,1.55],c);lean=mix(lean,.22,c)};
   if(i===q.hold){const d=q.blk?1:t<q.kick.t+.5?1:1-sm(q.kick.t+.5,q.kick.t+1,t);kneel(d);to(aL,[-1.15,-.35],d);to(aR,[-1.3,-.15],d);hx=mix(hx,.35,d)}
   if(i===q.knee)kneel(sm(q.kn.t-.12,q.kn.t+.18,t));
@@ -213,7 +214,7 @@ function pose(r,q,i,t,dt){
     if(g>0){r.root.rotation.y=angMix(r.root.rotation.y,Math.atan2(o[0]-px,o[1]-pz),.85*g);to(aL,[-1.12,-.42],g);to(aR,[-1.12,-.42],g);oL=mix(oL,-.12,g);oR=mix(oR,-.12,g);lean=mix(lean,.36,g);yaw*=1-g;hx=mix(hx,.12,g)}
     if(h>0){to(aR,[.5,-1.35],h);to(aL,[-.55,-1.7],h);lean=mix(lean,.24,h);hx=mix(hx,-.1,h)}}
   if(ms&&i===ms.rb&&md>-.6&&md<1.4){                                           // back : la poche s'ouvre (coude proche du QB en haut, autre bras en bas), puis se referme sur le ballon ou sur rien
-    const g=sm(-.52,-.2,md)*(1-sm(.0,.16,md)),f=sm(.0,.16,md)*(1-(ms.real?sm(.35,.6,md):sm(.75,1.15,md))),l=ms.side>0,hi=l?aL:aR,lo=l?aR:aL;
+    const g=sm(-.52,-.2,md)*(1-sm(.0,.16,md)),f=sm(.0,.16,md)*(1-(ms.real?sm(.35,.6,md):sm(.95,1.35,md))),l=ms.side>0,hi=l?aL:aR,lo=l?aR:aL;
     if(g>0){to(hi,[-1.25,-1.75],g);to(lo,[-.42,-1.75],g);if(l)oL=mix(oL,.75,g);else oR=mix(oR,.75,g);lean=mix(lean,.26,g)}
     if(f>0){to(aL,[-.62,-1.95],f);to(aR,[-.80,-1.9],f);oL=mix(oL,-.05,f);oR=mix(oR,-.05,f);lean=mix(lean,.44,f)}}
   let air=0;if(q.hop&&(q.reach.includes(i)||i===q.swat)){const d=(t-q.landT)/.34;if(Math.abs(d)<1){air=q.hop*(1-d*d);to(L,[-.35,.9],1-d*d);to(G,[.15,.55],1-d*d)}}

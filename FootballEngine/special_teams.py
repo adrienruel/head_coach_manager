@@ -124,13 +124,21 @@ BUSY_COST = 3.0                                   # points de note par phase dé
 PLAN_ORDER = ("KO", "PUNT", "KR", "PR", "FG", "FGB")        # les phases où l'on a le plus de monde à placer d'abord : elles prennent leurs meilleurs avant d'être déshabillées
 
 
+SNAPPER_ORDER = {"OL": 3, "TE": 2, "LB": 1, "DL": 1}        # à note de snap égale, on demande d'abord à un joueur de ligne
+
+
+def snapper(team):
+    """Celui qui snappe sur les coups de pied (Game._snap compris) : le LS, sinon le meilleur remplaçant."""
+    return _snapper(team, _everyone(team))
+
+
 def _snapper(team, pool):
-    """Le LS ; sans lui (blessé), le joueur de champ qui snappe le mieux (le même que celui de Game._snap)."""
+    """Le LS ; sans lui (blessé, ou aucun dans l'effectif), le joueur de champ qui snappe le mieux, un remplaçant de la ligne en cas d'égalité."""
     ls = team.best("LS")
     if ls is not None:
         return ls
-    field = [p for p, _ in pool if p.position not in SPECIALIST]
-    return max(field, key=lambda p: p["long_snapping"], default=None)
+    field = [(p, i) for p, i in pool if p.position not in SPECIALIST]
+    return max(field, key=lambda x: (x[0].a.get("long_snapping", 40.0), SNAPPER_ORDER.get(x[0].position, 0), x[1]), default=(None, 0))[0]
 
 
 def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None, busy: Optional[Dict[str, int]] = None) -> List[tuple]:

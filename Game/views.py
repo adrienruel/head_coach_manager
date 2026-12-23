@@ -346,15 +346,19 @@ def st_depth(save):
     les autres sont remplies automatiquement. Pour chaque case : le joueur retenu, sa connaissance de la phase et son aptitude, et les candidats classés par aptitude.
     """
     from FootballEngine import roster as R
-    from FootballEngine import special_teams as ST
-    team = R.load_team(save["team"])
-    chosen = ST.load_depth().get(save["team"], {})
     inactive = {p for p, f in load_flags().items() if f in ("IR", "PS")}
-    everyone = [p for lst in team.players.values() for p in lst if p.id not in inactive]
+    return st_view(R.load_team(save["team"]), inactive)
+
+
+def st_view(team, inactive=(), plan=None):
+    """Les six phases d'une équipe chargée (`plan` : alignements déjà calculés, en plein match). Les joueurs blessés pendant le match ne sont plus proposés."""
+    from FootballEngine import special_teams as ST
+    chosen = ST.load_depth().get(team.name, {})
+    everyone = [p for lst in team.players.values() for p in lst if p.id not in inactive and not getattr(p, "out", False)]
     rk = ST.ranks(team)
     out = {}
     for phase in ST.PHASES:
-        auto = dict(ST.auto_unit(team, phase, chosen.get(phase)))
+        auto = dict(plan[phase] if plan else ST.auto_unit(team, phase, chosen.get(phase)))
         slots = []
         for name, role in ST.SLOTS[phase]:
             p = auto.get(name)

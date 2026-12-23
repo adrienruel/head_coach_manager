@@ -414,7 +414,7 @@ class Game(gameclock.RealClock):
         off_t, def_t = self.teams[self.offense], self.teams[self.other(self.offense)]
         if self.real and not self._plan_snap():
             return None                                      # le quart s'est terminé avant le snap
-        late = self.real and self._human(off_t.name)         # horloge réelle : votre pénalité d'avant-snap tombe au snap, pas avant votre appel
+        late = self.real and (self._human(off_t.name) or self._human(def_t.name))         # horloge réelle : la pénalité d'avant-snap tombe au snap, jamais avant votre appel (attaque ou défense)
         s = self.state()
         if s.quarter == 4 and s.diff > 0 and self.down <= 3 and 0 < self.clock <= self._kneel_window():
             return self._kneel()
@@ -712,8 +712,7 @@ class Game(gameclock.RealClock):
         t = self.teams[team]
         ls = t.best("LS")
         if ls is None:
-            field = [p for lst in t.players.values() for p in lst]
-            ls = max(field, key=lambda p: p["long_snapping"], default=None)
+            ls = ST_.snapper(t)
         skill = ls.mix(long_snapping=.8, awareness=.2) if ls else 10.0
         delta = (skill - 75.0) / 10.0
         rate = 0.010 - 0.004 * delta if delta >= 0 else 0.010 + 0.010 * -delta + 0.004 * delta * delta
@@ -1083,7 +1082,7 @@ class Game(gameclock.RealClock):
                               down=self.down, to_go=self.dist,
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
                               motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"],
-                              **self._layout, **doubles)
+                              rpo=call.kind == "pass" and ev.offense_call.get("play") in RUN_PLAYS, **self._layout, **doubles)
         else:
             if ev.offense_call.get("motion"):
                 mp, mr = self._motion_abstract(ev, off, def_t, cov, "pass")

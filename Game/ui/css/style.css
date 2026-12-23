@@ -528,7 +528,7 @@ body.gdon{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gdcom{transition:none}}
 /* compositions et packages */
 .lutab td{padding:4px 8px}.lutab .luen{width:90px}.lutab .luen .bar{margin:0}.lutab .lubt{white-space:nowrap;text-align:right}.lutab .lubt .btn{padding:4px 9px}
-.luspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;margin:10px 0}.luspots label{display:flex;align-items:center;gap:8px}.luspots label>span{flex:0 0 92px;font-size:13px}.luspots select{flex:1;min-width:0}.luspots label.on>span{font-weight:700}
+.luspots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;margin:10px 0}.luspots label{display:flex;align-items:center;gap:8px}.luspots label>span{flex:0 0 92px;font-size:13px}.luspots select{flex:1;min-width:0}.lufix{font-weight:400}.luspots label.on>span{font-weight:700}
 @media (max-width:640px){.lutab .luen{width:46px}.lutab .lubt .btn{padding:4px 7px}.lutab td{padding:4px}}
 /* « Skip to » : menu et résumé de ce qui s'est passé */
 .gdskip{position:absolute;right:10px;top:92px;z-index:4;display:none;flex-direction:column;min-width:220px;padding:8px;background:rgba(10,16,36,.96);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:6px}

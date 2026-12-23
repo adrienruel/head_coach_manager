@@ -122,6 +122,14 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - [x] **Substitutions par formation** hors match (onglet Depth chart) : les formations dessinées par le joueur y sont aussi (clé `my:...`).
 - [ ] L'IA ne tente pas encore de field goal avant la 4e tentative quand la mi-temps ou le match se termine.
 
+## 23/12/2026 (après-midi) — retours sur le moteur 3D
+
+- [x] **Punt** : le long snapper est au milieu de la ligne, plié sur le ballon, et un protecteur personnel reste devant le punter (`returns2d`). Sans LS dans l'effectif (c'est le cas des 32 équipes du dépôt), un joueur de ligne snappe au lieu d'un joueur pris au hasard (`special_teams.snapper`).
+- [x] **Faux départ** : le drapeau ne tombe plus avant votre appel en défense ; il arrive au snap.
+- [x] **Feintes de course** : sur play-action, le back passe au contact du QB puis continue vers la ligne ; même chose quand le QB lance sur un RPO ou garde sur une option.
+- [x] Sur `counter_read` et `power_read`, quand le QB gardait, c'est le back qui portait le ballon en 2D : corrigé, rendement recalé.
+- [x] **Équipes spéciales** : les six phases se règlent en plein match (Lineup, « Special teams »), gardées pour les matchs suivants.
+
 ## Étape 2 — abstrait aligné sur le 2D (23/12/2026), premier passage
 Mesure sur 600 matchs, données committées (checkout propre). Réglages du moteur abstrait (resolve.Tuning) : complétion par profondeur 0,91 / 0,77 / 0,62 (base), yards après réception court 5,8, passes profondes à 18,5 yards en moyenne (24,5 avant), interceptions par profondeur 0,35 / 1,1 / 1,15 (0,6 / 1,0 / 1,8), temps de pression 0,7 / 1,38 / 1,65 (0,8 / 1,0 / 1,2), balle jetée hors pression quand la meilleure fenêtre est sous −3,5 (SAFE_AWAY, comme le 2D).
 - Par famille, abstrait contre 2D : court cmp 79,9 / 78,7 %, 5,46 / 5,41 yards par passe ; intermédiaire 67,4 / 66,7 %, 8,79 / 8,86 ; profond 44,3 / 45,9 %, 9,54 / 9,50 ; interceptions 0,6 / 0,8 %, 2,7 / 3,2 %, 5,8 / 5,3 % ; par dropback 4,48 / 4,59, 6,61 / 6,64, 6,72 / 6,29.

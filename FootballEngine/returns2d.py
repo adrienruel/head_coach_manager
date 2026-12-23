@@ -128,6 +128,11 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
     ret = returners[0] if returners else returner_of(ret_team, kind)
     blockers = [p for p in ret_unit if p is not ret and p not in returners[1:2]][:10]
     cover = (cov_unit + [p for p in _pool(cov_team) if p not in cov_unit])[:10]
+    if kind == "punt":                                              # le long snapper est au milieu de la ligne : il prend la place du dernier couvreur
+        snapper = next((p for n, p in ST_.unit(cov_team, "PUNT") if n == "LS"), None)
+        if snapper is not None:
+            others = [p for p in cover if p is not snapper][:9]
+            cover = others[:5] + [snapper] + others[5:]
     blockers = blockers + [p for p in _pool(ret_team, (ret,)) if p not in blockers][:max(0, 10 - len(blockers))]
     phases = {id(p): ret_phase for p in blockers + [ret]}
     phases.update({id(p): cov_phase for p in cover})
@@ -188,12 +193,14 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
         if punt and i < 2:                                          # gunners, alignés large
             x, y = kick_x + 0.5, 4.5 if i == 0 else G.FIELD_W - 4.5
         elif punt:
-            x, y = kick_x + 1.0, G.MID + (i - 2 - (n - 3) / 2) * 2.2
+            x, y = kick_x + 1.0, G.MID + (i - 5) * 1.9                 # de 2 à 8, le snapper (5) devant le ballon ; le dernier protège le punter, derrière la ligne
+            if i == n - 1:
+                x, y = kick_x + 6.0, G.MID + 1.7
         elif ST.DYNAMIC:
             x, y = ST.DYN_COVER_X, 4.0 + i * (G.FIELD_W - 8.0) / max(1, n - 1)
         else:
             x, y = kick_x + 1.0, 4.0 + i * (G.FIELD_W - 8.0) / max(1, n - 1)
-        label = "G" if punt and i < 2 else "S" if i in safeties else "C"
+        label = "LS" if punt and i == 5 else "G" if punt and i < 2 else "S" if i in safeties else "C"
         def_slots.append(Slot(p, label, _group(p), x, y))
     if kicker is not None:                                          # kicker / punter : dernier rempart
         def_slots.append(Slot(kicker, "K" if not punt else "P", "K", kick_x + (5.0 if not punt else 14.0), G.MID))
@@ -220,7 +227,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     wall_x = land_x + rng.uniform(*ST.WALL_DEPTH)
     # chaque bloqueur prend un couvreur (couloir contre couloir) : il recule jusqu'au mur puis l'attaque quand il arrive
     blk = sorted((o for o in w.off[1:] if o.pair is None), key=lambda o: o.y)
-    cov = sorted((d for d in w.dfn if d.pair is None and d.label not in ("K", "P", "LS")), key=lambda d: d.y)
+    cov = sorted((d for d in w.dfn if d.pair is None and d.label not in ("K", "P")), key=lambda d: d.y)
     for o, d in zip(blk, cov):
         o.info["target"] = d
         if not punt and ST.DYNAMIC:
@@ -246,10 +253,10 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
         for d in w.dfn:
             if d.pair is not None:
                 continue
-            if punt and d.label not in ("G", "P") and w.t < 0.8:     # la ligne protège d'abord le punter
+            if punt and d.label not in ("G", "P") and w.t < (1.0 if d.label == "LS" else 0.8):     # la ligne protège d'abord le punter
                 d.hold(0.4)
                 continue
-            if d.label in ("K", "P", "LS"):
+            if d.label in ("K", "P"):
                 d.steer(land_x + 25.0, G.MID, factor=0.7)
                 continue
             if d.label == "S":                                      # safety de la couverture : descend moins vite, reste derrière la vague

@@ -290,7 +290,7 @@ class LiveMatch:
             if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
                 self.presnap = payload["action"] == "presnap_on"
                 return self.state()
-            if payload.get("action") in ("lineup", "depth", "package"):          # composition en plein match : prise en compte au snap suivant
+            if payload.get("action") in ("lineup", "depth", "package", "st"):          # composition en plein match : prise en compte au snap suivant
                 self._lineup(payload)
                 return {**self.state(), "lineup": self.lineup()}
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
@@ -376,13 +376,29 @@ class LiveMatch:
         return [] if self.spectate else [s for s in ("offense", "defense") if s not in self.delegated]
 
     def lineup(self):
-        return substitutions.view(self.game.teams[self.user], self._open_sides(), (self.kits.get(self.user) or {}).get("num"))
+        team = self.game.teams[self.user]
+        out = substitutions.view(team, self._open_sides(), (self.kits.get(self.user) or {}).get("num"))
+        if len(self._open_sides()) == 2:                      # les équipes spéciales mélangent les deux côtés : au head coach et au GM seulement
+            from FootballEngine import special_teams
+            from Game import views
+            out["special"] = views.st_view(team, plan=special_teams.plan(team))
+        return out
 
     def _lineup(self, payload):
         """Change l'ordre d'un poste pour ce match, ou une place d'un package (gardé aussi pour les matchs suivants)."""
         from Game import packages
         kind, team = payload["action"], self.game.teams[self.user]
         if kind == "lineup":
+            return
+        if kind == "st":                                      # équipes spéciales : gardé aussi pour les matchs suivants, pris en compte au prochain coup de pied
+            if len(self._open_sides()) != 2:
+                raise ValueError("Your staff picks these players.")
+            from Game import engine
+            save = engine.load_save() if payload.get("slot") else {"team": self.user}
+            if payload.get("slot"):
+                engine.set_st_depth(save, payload.get("phase"), payload["slot"], payload.get("player_id"))
+            else:
+                engine.reset_st_depth(save, payload.get("phase"))
             return
         side = payload.get("side")
         if kind == "depth":
