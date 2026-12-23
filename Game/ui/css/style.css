@@ -560,3 +560,9 @@ body.gdon{overflow:hidden}
 /* fiche joueur : ses souvenirs */
 .mems .mem{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}.mems .mem.good,.mems .mem.bad{color:inherit}.mems .mem.good{border-color:var(--good,#2e9e5b)}.mems .mem.bad{border-color:var(--bad,#d0453c)}
 .mems .mem>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.mems .mem p{margin:2px 0 0;font-size:14px}
+/* focus du prochain jeu, au-dessus de la feuille */
+.csfocus{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 12px;background:#e9edf3;color:#1b2430;border-bottom:1px solid var(--line);font-size:14px}
+.csfocus span{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.csfocus em{font-style:normal;color:#55607a;margin-right:2px}
+.csfocus button{padding:5px 10px;border:1px solid #b8c1cf;border-radius:4px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+.csfocus button:hover{border-color:#1b2430}.csfocus button[aria-pressed=true]{background:var(--team,#1b2430);border-color:var(--team,#1b2430);color:var(--team-ink,#fff);font-weight:700}
+@media (max-width:640px){.csfocus{padding:6px 8px;gap:5px 8px;font-size:13px;flex-wrap:nowrap;overflow-x:auto}.csfocus>*,.csfocus span{flex:none;flex-wrap:nowrap}}

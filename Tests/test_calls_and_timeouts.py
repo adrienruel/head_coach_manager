@@ -90,6 +90,8 @@ class TestKickOnAnyDown(LiveCase):
     def test_timeout_before_the_kick_gives_the_choice_back(self):
         self.until("offense", ok=lambda p: p["down"] == 1)
         self.m.decide({"action": "call", "special": "punt", "elapsed": 5})
+        self.assertEqual((self.m.pending["kind"], self.m.pending["side"]), ("punt_call", "punt"))
+        self.m.decide({"action": "call", "choice": "max_protect", "elapsed": 6})
         self.m.decide({"action": "timeout", "elapsed": 7})
         self.assertEqual(self.m.pending["kind"], "offense")
 

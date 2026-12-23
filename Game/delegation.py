@@ -14,7 +14,7 @@ RESPONSIBILITIES = {
     "offense_live": {"label": "Offensive play calling", "to": "OC", "side": "coach", "power": "offense_live", "decisions": {"offense", "presnap"}},
     "defense_live": {"label": "Defensive play calling", "to": "DC", "side": "coach", "power": "defense_live", "decisions": {"defense"}},
     "game_management": {"label": "Game management (4th downs, timeouts, halftime, onside)", "to": "HC", "side": "coach", "power": "game_management",
-                        "decisions": {"fourth", "timeout", "halftime", "halftime_plan", "onside"}},
+                        "decisions": {"fourth", "punt_call", "timeout", "halftime", "halftime_plan", "onside"}},
     "offense_plan": {"label": "Offensive game plan and weekly training", "to": "OC", "side": "coach", "power": "offense_plan", "decisions": set()},
     "defense_plan": {"label": "Defensive game plan and weekly training", "to": "DC", "side": "coach", "power": "defense_plan", "decisions": set()},
     "special_teams": {"label": "Special teams practice", "to": "ST", "side": "coach", "power": "coach_all", "decisions": set()},

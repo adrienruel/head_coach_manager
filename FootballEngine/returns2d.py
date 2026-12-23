@@ -16,6 +16,7 @@ from typing import List, Optional
 
 from FootballEngine import geometry as G
 from FootballEngine import plays2d as P
+from FootballEngine import punt_calls as PC
 from FootballEngine import special_teams as ST_
 from FootballEngine.geometry import Slot
 from FootballEngine.sim2d import DT
@@ -115,8 +116,9 @@ def _stand_in(trace, team, kick_x: float, kind: str):
 
 
 def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx: float = 0.0,
-              record: bool = True, kicker=None, shown=None) -> ReturnResult:
+              record: bool = True, kicker=None, shown=None, calls=("balanced", "balanced")) -> ReturnResult:
     """
+    calls : appels d'un punt (équipe qui dégage, équipe qui reçoit), voir FootballEngine/punt_calls.py.
     shown : (fin, point) quand le résultat est déjà connu et qu'on ne fait que le montrer (FootballEngine/scenes2d.py).
     Choisit les 11 joueurs de chaque camp d'après le depth chart des équipes spéciales (FootballEngine/special_teams.py : KR / PR pour le retour,
     KO / PUNT pour la couverture) ; la connaissance de la phase donne ou retire des points d'attributs pendant tout le retour.
@@ -143,7 +145,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
         if p is not None:
             p.play_adj = ST_.exec_points(ST_.st_mastery(p, phases[id(p)]))
     try:
-        res = _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown)
+        res = _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown, calls)
         if kicker is None and res.trace:
             _stand_in(res.trace, cov_team, kick_x, kind)
         return res
@@ -154,22 +156,21 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
 
 
 def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx, record, kicker,
-               ret, blockers, cover, shown=None) -> ReturnResult:
+               ret, blockers, cover, shown=None, calls=("balanced", "balanced")) -> ReturnResult:
     """
     kick_x : ligne de départ de la couverture (kickoff : x = 65, la ligne des 35 adverse ; punt : la ligne de mêlée), land_x / land_y :
     point de réception, hang : temps de vol du ballon. ctx > 0 favorise le retour (coordinateurs des équipes spéciales).
     """
-    ctx = ctx + (ST.CTX_PUNT if kind == "punt" else ST.CTX)
+    ctx = ctx + (ST.CTX_PUNT + PC.CTX[calls[1]] if kind == "punt" else ST.CTX)
     punt = kind == "punt"
     # --- alignements
     off_slots = [Slot(ret, "KR" if not punt else "PR", "RB", land_x - (3.0 if not punt else 0.0), land_y)]
     if punt:                                                       # ligne qui gêne la frappe, deux « jammers » sur les gunners
-        front = blockers[:6]
-        jam = blockers[6:8]
-        back = blockers[8:]
+        n_front, n_jam = PC.UNITS[calls[1]]
+        front, jam, back = blockers[:n_front], blockers[n_front:n_front + n_jam], blockers[n_front + n_jam:]
         for i, p in enumerate(front):
-            off_slots.append(Slot(p, "L", _group(p), kick_x - 1.0, G.MID + (i - 2.5) * 2.2))
-        for p, y in zip(jam, (4.5, G.FIELD_W - 4.5)):
+            off_slots.append(Slot(p, "L", _group(p), kick_x - 1.0, G.MID + (i - (len(front) - 1) / 2) * (2.2 if n_front <= 6 else 1.9)))
+        for p, y in zip(jam, (4.5, G.FIELD_W - 4.5, 6.4, G.FIELD_W - 6.4)):
             off_slots.append(Slot(p, "J", _group(p), kick_x - 1.0, y))
         for i, p in enumerate(back):
             off_slots.append(Slot(p, "B", _group(p), land_x + 14.0, land_y + (i - 0.5) * 6.0))
@@ -227,6 +228,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
             if o.label == "J":                                      # les jammers retiennent les gunners au départ
                 g = min((d for d in w.dfn if d.label == "G"), key=lambda d: d.dist(o))
                 w.engage(o, g, P.st_block_value(o) - P.st_shed_value(g), "run")
+    release, rushing = PC.RELEASE[calls[0]], punt and calls[1] == "block"
     wall_x = land_x + rng.uniform(*ST.WALL_DEPTH)
     # chaque bloqueur prend un couvreur (couloir contre couloir) : il recule jusqu'au mur puis l'attaque quand il arrive
     blk = sorted((o for o in w.off[1:] if o.pair is None and o.label != "R2"), key=lambda o: o.y)
@@ -264,7 +266,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
         for d in w.dfn:
             if d.pair is not None:
                 continue
-            if punt and d.label not in ("G", "P") and w.t < (1.0 if d.label == "LS" else 0.8):     # la ligne protège d'abord le punter
+            if punt and d.label not in ("G", "P") and w.t < release + (0.2 if d.label == "LS" else 0.0):     # la ligne protège d'abord le punter
                 d.hold(0.4)
                 continue
             if d.label in ("K", "P"):
@@ -281,6 +283,9 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
                 c.steer(land_x, land_y)
                 continue
             if o.pair is not None:
+                continue
+            if rushing and o.label == "L" and w.t < t_kick + 0.35:         # punt block : tout le monde vers le punter, puis on se retourne trop tard
+                o.steer(kick_x + 10.5, G.MID + (o.y0 - G.MID) * 0.25, factor=0.9, arrive=False)
                 continue
             if punt and o.label == "L" and w.t < 0.9:
                 o.hold(0.4)
@@ -391,12 +396,12 @@ def kickoff_return(ret_team, cov_team, kicker, rng, ctx: float = 0.0, record: bo
     return return_2d(ret_team, cov_team, "kickoff", 65.0, land_x, land_y, hang, rng, ctx, record, kicker)
 
 
-def punt_return(ret_team, cov_team, punter, los_x: float, gross: int, rng, ctx: float = 0.0, record: bool = True) -> ReturnResult:
+def punt_return(ret_team, cov_team, punter, los_x: float, gross: int, rng, ctx: float = 0.0, record: bool = True, calls=("balanced", "balanced")) -> ReturnResult:
     """Dégagement de `gross` yards depuis la ligne de mêlée los_x (repère de l'équipe qui reçoit) : arrêt de volée ou retour."""
     land_x = los_x - gross
     land_y = G.MID + max(-16.0, min(16.0, rng.gauss(0.0, 7.0)))
     hang = ST.PUNT_HANG + 0.045 * (gross - 40)
-    return return_2d(ret_team, cov_team, "punt", los_x, land_x, land_y, hang, rng, ctx, record, punter)
+    return return_2d(ret_team, cov_team, "punt", los_x, land_x, land_y, hang, rng, ctx, record, punter, calls=calls)
 
 
 # ----------------------------------------------------------------------------- onside kick

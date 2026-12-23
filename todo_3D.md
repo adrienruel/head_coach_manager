@@ -174,3 +174,11 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Par famille (passes, courses) et pour les cinq effectifs, tout est dans la tolérance ; `Tests/test_engine_agreement.py` n'a plus de `expectedFailure`.
 - Match complet (250 à 300 matchs), abstrait / 2D : 23,0 / 21,1 points, 4,71 / 4,64 yards par course, 7,59 / 7,46 yards par passe, 65 / 68 % de complétion, 0,73 / 0,64 interception.
 - [ ] Jeu par jeu, 12 mesures sur 50 dépassent encore la tolérance (700 essais par mesure, bruit d'environ 0,5 yard) : surtout deep contre une défense +10, curl à l'effectif de départ, pa_post avec une attaque -10.
+
+### Retours, punts, lancer, catchs et focus (23/12/2026)
+
+- Kick return : le deuxième retourneur choisit l'homme libre le plus dangereux et va à sa rencontre (`plays2d._lead_block`). Contact dans 67 % des retours au lieu de 12 % (600 retours) ; retour moyen 19,3 yards au lieu de 17,7.
+- Punt : max protect, balanced, max cover. Retour : punt block, balanced, max return (`FootballEngine/punt_calls.py`), dans les deux moteurs, choisis par vous ou par le coach IA.
+- Le holder regarde le ballon, attrape le snap et le pose ; le lancer a un armé, un pas, un fouetté et un suivi ; quelques catchs par match sortent de l'ordinaire (plongeon, une main, au-dessus du défenseur, orteils sur la ligne), avec annonce et ralenti.
+- Focus du prochain jeu au-dessus de la feuille d'appels : stop run / pass, press, joueurs doublés ; en attaque, ce que la passe vise à battre.
+- [ ] Punt block : le punt bloqué n'est jamais ramené pour un touchdown, et il n'y a pas de faute sur le punter.

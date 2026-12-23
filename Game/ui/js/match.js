@@ -109,11 +109,11 @@ function nhOn(p){if(p.clock_mode==="milk")return false;return LS.nh===null?p.clo
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
-    if(LS.custom){liveSend({action:"call",call:{custom:LS.custom,no_huddle:nhOn(p)}});return}
+    if(LS.custom){liveSend({action:"call",call:{custom:LS.custom,no_huddle:nhOn(p)},...CS.took()});return}
     if(!LS.play){toast("Choose a play",true);return}
-    liveSend({action:"call",call:{personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",no_huddle:nhOn(p)}});
+    liveSend({action:"call",call:CS.focused({personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",no_huddle:nhOn(p)}),...CS.took()});
   }else if(p.kind==="defense"){
-    liveSend({action:"call",call:{personnel:LS.d_personnel,coverage:coverFor(LS.d_personnel),blitz:blitzFor(LS.d_personnel),tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press,show:LS.show,front:frontFor(LS.d_personnel)}});
+    liveSend({action:"call",call:CS.focused({personnel:LS.d_personnel,coverage:coverFor(LS.d_personnel),blitz:blitzFor(LS.d_personnel),tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press,show:LS.show,front:frontFor(LS.d_personnel)}),...CS.took()});
   }
 }
 const liveAuto=()=>liveSend({action:"auto"});
@@ -247,7 +247,7 @@ function decisionPanel(l){
         :`<button class="btn primary" onclick="liveSend({action:'call',keep:true})">Keep play (snap)</button>`}</p>
       <p class="row"><span class="muted">Audible (same personnel, same formation):</span></p>${CS.audibles(p.audibles||[])}</div>`;
   }
-  if(["fourth","onside","timeout","halftime"].includes(p.kind))return CS.decision(l);
+  if(["fourth","punt_call","onside","timeout","halftime"].includes(p.kind))return CS.decision(l);
   if(p.kind==="halftime_plan"){
     if(!LS.h||LS.h.id!==p.id)LS.h={id:p.id,off:[...p.plan.offense],def:[...p.plan.defense],dr:[...p.plan.double_rushers],dv:[...p.plan.double_receivers]};
     const h=LS.h, me=l.user, opp=l.opponent, st=p.stats, fl=(m,sel,side,max)=>Object.keys(m).map(k=>`<label class="chip ${sel.includes(k)?"good":"muted"}" style="cursor:pointer"><input type="checkbox" ${sel.includes(k)?"checked":""} ${!sel.includes(k)&&sel.length>=max?"disabled":""} onchange="halfToggle('${side}','${k}')"> ${esc(m[k])}</label>`).join(" ");

@@ -2,6 +2,7 @@
 Déroulement d'un match : possessions, downs, temps, score, prolongations. Produit une liste de PlayEvent (aucun affichage).
 Pas de temps morts ni de retours de coups de pied dans ce MVP (phases 2 et 3 du plan).
 """
+import dataclasses
 import math
 import random
 from dataclasses import dataclass, field
@@ -21,6 +22,7 @@ from FootballEngine import nohuddle as NH
 from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
 from FootballEngine import presnap2d as PRE
+from FootballEngine import punt_calls as PC
 from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
 from FootballEngine import rotation
@@ -969,6 +971,20 @@ class Game(gameclock.RealClock):
         weights = {f: (old.weights.get(f, GP.BASE_WEIGHT) if old else GP.BASE_WEIGHT) for f in off + dfn}
         return GP.make_plan(off, dfn, sheet.oc.play_calling, sheet.dc.gameplanning, weights, choice.get("double_rushers") or (), choice.get("double_receivers") or ())
 
+    def double_targets(self, name):
+        """Adversaires que `name` peut choisir de doubler : (rushers pour son attaque, receveurs pour sa défense), les plus dangereux d'abord."""
+        opp = self.teams[self.other(name)]
+        rating = lambda p, attrs: sum(p.a.get(a, 0.0) for a in attrs)      # noqa: E731
+        return (sorted(opp.players.get("DL", [])[:5], key=lambda p: -rating(p, ("pass_rush_technique", "pass_rush_strength")))[:4],
+                sorted(opp.players.get("WR", [])[:4] + opp.players.get("TE", [])[:1], key=lambda p: -rating(p, ("route running", "catching", "speed")))[:4])
+
+    def set_doubles(self, name, rushers=None, receivers=None):
+        """Change les joueurs doublés avant un jeu (None : inchangé) ; le reste du plan de la semaine ne bouge pas."""
+        sheet = self.teams[name]
+        plan = self.plans.get(name) or GP.make_plan((), (), sheet.oc.play_calling, sheet.dc.gameplanning)
+        new = {k: tuple(v)[:GP.MAX_DOUBLE] for k, v in (("double_rushers", rushers), ("double_receivers", receivers)) if v is not None}
+        self._set_plan(name, dataclasses.replace(plan, **new))
+
     def _halftime_report(self, name, plan, suggested, live):
         """Tout ce que l'écran des ajustements de la mi-temps affiche : score, 1re mi-temps de chaque équipe, habitudes de l'adversaire, plan actuel et conseil du staff."""
         other = self.other(name)
@@ -982,10 +998,8 @@ class Game(gameclock.RealClock):
                         "completions": sum(1 for e in passes if e.result == "complete"), "attempts": len(passes),
                         "sacks": sum(1 for e in snaps if e.type == "sack"), "turnovers": sum(1 for e in self.events if e.turnover and e.situation.offense == t),
                         "points": self.score[t]}
-        opp = self.teams[other]
+        rushers, receivers = self.double_targets(name)
         rating = lambda p, attrs: round(sum(p.a.get(a, 0.0) for a in attrs) / len(attrs), 1)
-        rushers = sorted(opp.players.get("DL", [])[:5], key=lambda p: -rating(p, ("pass_rush_technique", "pass_rush_strength")))[:4]
-        receivers = sorted(opp.players.get("WR", [])[:4] + opp.players.get("TE", [])[:1], key=lambda p: -rating(p, ("route running", "catching", "speed")))[:4]
         return {"diff": self.score[name] - self.score[other], "quarter": 2, "stats": stats, "opponent_habits": {k: round(v, 1) for k, v in live.items()},
                 "plan": plan.to_dict() if plan else {"offense": [], "defense": [], "weights": {}, "double_rushers": [], "double_receivers": []},
                 "suggested": suggested.to_dict(), "quality": {"offense": round(plan.quality_off, 2) if plan else 1.0, "defense": round(plan.quality_def, 2) if plan else 1.0},
@@ -1282,11 +1296,25 @@ class Game(gameclock.RealClock):
 
     def _special(self, off_t, kind: str):
         """Field goal ou punt, à n'importe quelle tentative. En horloge réelle, un temps mort reste possible jusqu'au coup de pied."""
+        calls = self._punt_calls(off_t.name) if kind == "punt" else None
         if self.real and not all(self._hold(t, kind) for t in self.teams if self._human(t)):
             return None
         if kind == "punt":
-            return self._punt(off_t)
+            return self._punt(off_t, calls)
         return self._field_goal(off_t, off_t.best("K"), 100 - self.yard + 17)
+
+    def _punt_calls(self, punting: str):
+        """Appels des deux camps sur un punt (FootballEngine/punt_calls.py) : le vôtre, sinon celui du coach IA. L'adversaire ne connaît pas votre choix."""
+        ret = self.other(punting)
+        diff = self.score[ret] - self.score[punting]
+
+        def ask(team, side, advice):
+            fn = getattr(self.controllers.get(team), "punt_call", None)
+            picked = fn(side, advice, self) if fn else None
+            return picked if picked in (PC.PUNT if side == "punt" else PC.RETURN) else None
+        mine = PC.ai_punt(self.yard, self.rng)
+        theirs = PC.ai_return(self.yard, diff, self.quarter, self.clock, self.teams[ret].hc.aggressiveness, self.rng)
+        return (ask(punting, "punt", PC.advise_punt(self.yard)) or mine, ask(ret, "return", PC.advise_return(self.yard, diff, self.quarter, self.clock)) or theirs)
 
     def _look_of(self, off_t, def_t, call, formation, off, dfn, dcall) -> dict:
         from FootballEngine import plays2d
@@ -1327,12 +1355,13 @@ class Game(gameclock.RealClock):
         self._emit(ev, ev.situation)
         self._st_snap((off_t.name, "FG"), (self.other(off_t.name), "FGB"))
 
-    def _punt(self, off_t):
+    def _punt(self, off_t, calls=None):
         if not self._go_snap():
             return None
+        calls = calls or ("balanced", "balanced")
         punter = off_t.best("P")
         snap_delta, bad_snap = self._snap(off_t.name)
-        gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta)
+        gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta + PC.GROSS[calls[1]])
         landing = self.yard + gross
         ret = None
         abs_td = False
@@ -1340,17 +1369,18 @@ class Game(gameclock.RealClock):
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:  # snap raté mais récupéré : le punter dégage en catastrophe, plus court
             bad_snap, gross = False, max(15, gross - 14)
             landing = self.yard + gross
-        if bad_snap:                                         # snap raté : punt bloqué ou ramassé derrière la ligne
+        blocked = bad_snap or self.rng.random() < PC.block_chance(*calls, self._st_edge(receiving, off_t.name))
+        if blocked:                                          # snap raté ou rush gagnant : punt bloqué ou ramassé derrière la ligne
             gross, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
         elif landing >= 100:
             net_spot, result = 20, "touchback"
         elif self.engine == "2d" and RT.ENABLED and 100 - landing >= RT.ST.LET_BOUNCE:     # retour joué dans l'espace : arrêt de volée ou retour
             ret = RT.punt_return(self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, self.rng,
-                                 self._st_edge(receiving, off_t.name), self.keep_traces)
+                                 self._st_edge(receiving, off_t.name), self.keep_traces, calls)
             net_spot = 20 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
             result = "fair_catch" if ret.fair_catch else "return"
         else:
-            roll = max(0, int(self.rng.gauss(8 + 0.5 * self._st_edge(receiving, off_t.name), 5)))
+            roll = max(0, int(self.rng.gauss(8 + 0.5 * self._st_edge(receiving, off_t.name) + PC.ABSTRACT_ROLL[calls[0]] + PC.ABSTRACT_ROLL[calls[1]], 5)))
             returned = self.rng.random() > 0.2
             abs_td = returned and self.rng.random() < max(0.0, PR_TD_RATE + 0.001 * self._st_edge(receiving, off_t.name))
             if abs_td:
@@ -1361,11 +1391,12 @@ class Game(gameclock.RealClock):
                 self._credit_return("punt", receiving, off_t.name, roll, abs_td)
         ev = self._new_event("punt", 10, result=result, yards=gross)
         ev.players = {"punter": self._who(punter)}
-        if bad_snap:
+        ev.flags += [f"punt_{calls[0]}", f"pr_{calls[1]}"]
+        if blocked:
             self._scene(ev, SCN.blocked_punt, off_t, self.teams[receiving], float(self.yard), self.ball_y, self._scene_seed(ev))
         elif ret is None:
             self._scene(ev, SCN.dead_punt, self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, "touchdown" if abs_td else result, net_spot, self._scene_seed(ev),
-                        teams=(receiving, off_t.name))
+                        calls, teams=(receiving, off_t.name))
         self._tick(10)
         self._bump(punter, off_t.name, punts=1, punt_yds=gross)
         if result == "return":                               # le long snapper court dans la couverture : il plaque parfois

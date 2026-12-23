@@ -25,6 +25,7 @@ Donner au jeu un univers dont on se souvient : des personnages reconnaissables, 
 | 4 | Compétences spéciales et scènes avec les joueurs | 8 |
 | 5 | Presse, prime time, Hall of Fame | 9, 10, 11 |
 | 6 | Rivalités, conférences de presse, figures et rituels | 12, 13, 14 |
+| 7 | Weekly Report : l'émission du mardi | 18 |
 | 3D | Présentation pendant le match en 3D : indépendant des autres lots, enrichi par chacun | 17 |
 
 Après le lot 1, jouer une saison entière avant de poursuivre : c'est le test de l'immersion.
@@ -343,3 +344,23 @@ Le match doit ressembler à une retransmission. Rien ne touche au moteur de matc
 | Super Bowl | Confettis, remise du trophée | À faire |
 
 Rareté : 40 secondes au moins entre deux bandeaux, sauf touchdown et perte de balle. Faits : `Game/show.py`. Affichage : `Game/ui/js/broadcast.js`.
+
+## 18. Weekly Report
+
+Une émission disponible chaque mardi de la saison, présentée par une personne. Elle raconte la semaine de toute la ligue ; votre équipe y passe quand elle le mérite, comme les autres.
+
+| Ordre | Séquence | Contenu | Source |
+| --- | --- | --- | --- |
+| 1 | Résultats | Tous les scores de la semaine, surprises en avant | `season_results.csv` |
+| 2 | Game of the week | Résumé du meilleur match, avec ses temps forts | Journal du match, replay 3D |
+| 3 | Players of the week | Un joueur offensif et un joueur défensif, avec leurs actions | Statistiques de la semaine |
+| 4 | Play of the week | La plus belle action de la ligue | Journaux des matchs |
+| 5 | Injury report | Blessés importants et durée d'absence | Blessures de la semaine |
+| 6 | À venir | Les matchs de la semaine suivante et leurs enjeux | Calendrier, classement |
+
+- **Présentation** : un ou une journaliste fixe, en figurine, avec sa façon de parler. La même personne toute la carrière.
+- **Lecture** : on passe d'une séquence à l'autre, ou on ferme l'émission à tout moment. Rien n'est obligatoire.
+- **Choix du meilleur match et de la plus belle action** : calculés par le code (écart, retournements, enjeu, fin de match ; distance, difficulté, moment). Le LLM ne fait que les raconter.
+- **Point technique** : seuls les matchs joués en 2D ou en 3D ont une trace. Pour montrer l'action d'un match simulé, on rejoue cette action dans le moteur 2D jusqu'à retrouver le même résultat, comme pour les conversions à deux points.
+- **Lien avec les souvenirs** : l'émission puise dans le journal (section 4) sans créer de souvenir elle-même.
+- **Semaine de playoffs** : même émission, centrée sur la ronde jouée. Après le Super Bowl, une édition spéciale.

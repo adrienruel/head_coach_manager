@@ -92,11 +92,12 @@ function decide(){const c=st.ctx,k=st.pend.kind,clk=st.pend.clk;c.kind=k;c.decid
   else if(k==="defense"){c.snap=clk?clk.snap_in:30;c.hurry=c.snap<13}
   else if(k==="presnap"){c.target=st.pend.look;c.look=true;c.cut=c.pc-c.el<=HEADSET}
   else if(k==="fourth"){c.snap=null}
+  else if(k==="punt_call"){c.snap=st.pend.side==="punt"||!clk?null:Math.max(clk.snap_in,c.el+7)}
   else if(k==="set"){const p=st.pend,mine=clk&&clk.user_offense;c.look=false;c.kick=p.what!=="defense";c.snap=mine?Math.min(c.pc-.6,c.el+lead(c)+1):Math.max(c.el+.2,clk?clk.snap_in:c.el+5);
     if(p.look&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=p.look;c.eta=Math.max(1.6,c.snap-c.el-.6)}else{c.phase="huddle";c.target=null}
     c.sent=false;c.noclock=false;c.shot=null;st.skip=st.auto;draw();return ask4()}
   else{c.noclock=true;c.shot=k.startsWith("halftime")?"show":"coach";c.coach=LIVE.user;if(c.shot==="show"&&c.p.down)c.p={...c.p,down:0,dist:0}}
-  if(k==="offense"||k==="defense"||k==="fourth"||k==="presnap"){c.noclock=false;c.shot=null}
+  if(k==="offense"||k==="defense"||k==="fourth"||k==="presnap"||k==="punt_call"){c.noclock=false;c.shot=null}
   if(k==="timeout"&&st.wantTO){st.wantTO=false;post({action:"call",choice:true}).then(y=>{if(y){st.ctx=null;next()}});return}
   draw();ask4()}
 /* temps mort demandé pendant une action : il part dès que le ballon est mort, sauf si l'horloge est déjà arrêtée */
@@ -114,6 +115,7 @@ async function send(payload){const c=st.ctx,k=st.pend&&st.pend.kind;if(!st.pend|
   if(k==="presnap"){if(!payload.keep&&c.cut){toast("The headset is off: your quarterback has the call.");return}if(payload.keep){if(!c.cut)c.adjust=payload.adjust;c.rush=true;c.now=true;c.held=false;draw();return}c.held=false;c.set=null;if(await post({...payload,elapsed:Math.min(c.pc,elapsed(c)+1.2)})){c.el+=1.2;after(c,true)}return}
   if(k==="defense"){st.called=payload.call?["Your call",CS.calledD(payload.call)]:["Your coordinator's call","you will see it after the play"];if(await post(payload))after(c,false);return}
   if(k==="fourth"){const go=payload.choice==="go"||payload.action==="auto";if(await post({...payload,elapsed:go?elapsed(c):Math.min(c.pc,c.el+lead(c)+1)}))after(c,false);return}
+  if(k==="punt_call"){if(await post({...payload,elapsed:elapsed(c)}))after(c,false);return}
   if(await post(payload)){st.ctx=null;next()}}
 /* L'horloge accélérée ne vous vole jamais du temps utile : pas en fin de mi-temps, ni sans huddle, ni quand vous êtes mené en fin de match */
 function fastOk(c,payload){const p=st.pend,l=LIVE,q=c.quarter,gc=gameClock(c),behind=l.score[l.user]<l.score[l.opponent];
@@ -126,12 +128,12 @@ function after(c,mine){
     c.snap=Math.max(c.el,p.tm?p.tm.used:0);if(cutTo(p)||c.snap-c.el>lead(c)+.4){c.phase="huddle";c.target=null}else{c.phase="line";c.target=p;c.eta=Math.max(1.6,c.snap-c.el-.6)}
     st.skip=st.auto;draw();return}
   const nq=st.pend&&st.pend.clk&&st.pend.clk.quarter!==st.quarter;                            // le quart s'est terminé avant le snap : nouvel avant-snap, nouvel appel
-  if(!nq&&!st.q.length&&st.pend&&["offense","presnap","fourth","set"].includes(st.pend.kind)){if(st.pend.kind==="presnap"){c.phase="line";c.eta=Math.min(lead(c),Math.max(1.2,c.pc-c.el-1));c.setAt=null;c.setFor=0;RSND.play("clap")}decide();return}
+  if(!nq&&!st.q.length&&st.pend&&["offense","presnap","fourth","punt_call","set"].includes(st.pend.kind)){if(st.pend.kind==="presnap"){c.phase="line";c.eta=Math.min(lead(c),Math.max(1.2,c.pc-c.el-1));c.setAt=null;c.setFor=0;RSND.play("clap")}decide();return}
   st.ctx=null;next()}
 /* les appels sont faits et rien ne les a annulés : le ballon part */
 const commit=async c=>{if(st.busy||c.sent)return;c.sent=true;if(await post({action:"call",keep:true,elapsed:elapsed(c)}))after(c,!c.kick);else c.sent=false};
 const snapNow=async c=>{if(st.busy||c.sent)return;c.sent=true;const e=elapsed(c);if(await post({action:"call",keep:true,...(typeof c.adjust==="boolean"?{adjust:c.adjust}:{}),elapsed:e}))after(c,true);else c.sent=false};
-const TO_KINDS=["offense","defense","fourth","presnap","set"],hasTO=()=>!LIVE.spectate&&!st.over&&!st.rp&&LIVE.timeouts[LIVE.user]>0;
+const TO_KINDS=["offense","defense","fourth","punt_call","presnap","set"],hasTO=()=>!LIVE.spectate&&!st.over&&!st.rp&&LIVE.timeouts[LIVE.user]>0;
 async function timeout(){const c=st.ctx,k=st.pend&&st.pend.kind;if(!hasTO())return;
   if(!c||!c.decide||st.busy||st.mode!=="dead"||!TO_KINDS.includes(k)){if(st.mode==="play"||c&&(c.go||c.wait)||st.busy){st.wantTO=!st.wantTO;bar()}return}
   const again=k==="presnap"||k==="set";if(again){c.sent=true;c.held=false;LS.aud_kind=null}
@@ -161,29 +163,29 @@ function step(dt){if(skipEl.classList.contains("on")&&(st.busy||st.over))skipMen
 function stepPlay(dt){const p=st.play,tm=p.tm||{snap:p.clock,end:p.clock},was=st.t,k=st.skip&&st.t>st.dur?4:1;st.t+=dt*k;
   const T=Math.max(.5,R3D.endOf(p)),f=Math.max(0,Math.min(1,st.t/T)),gc=tm.snap-(tm.snap-tm.end)*f;hud(gc,null);if(!st.res)st.msg=null;board(p,!!st.res);
   const bump=e=>was<e&&st.t>=e;R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),st.t,dt*k,bump);COMM.during(p,bump);
-  const big=p.hl==="td"||p.type==="field_goal"||p.type==="extra_point"||p.hl==="turnover",tail=p.hl==="td"?5:p.hl==="turnover"||p.hl==="sack"?3.2:big?2.6:p.trace.scene?1.7:2.1;
-  if(!st.res&&st.t>T+.35){result(p);COMM.after(p);BCAST.note(p);const c=RHUD.call(p);if(c&&!/FIRST DOWN|TOUCHBACK|FAIR|FLAG|YARDS/.test(c[0])||p.hl==='big'&&c)st.msg=c}
-  if(st.t>T+tail){st.mode="dead";st.tail=tail;st.ctx=null;if(p.trace&&!p.trace.scene)st.last=p;if((p.hl==="td"||p.hl==="turnover"||p.trace&&p.trace.scene==="foul")&&!st.skip&&pref("replays",true)&&p.trace)startReplay(p,next);else next()}}
+  const big=p.hl==="td"||p.type==="field_goal"||p.type==="extra_point"||p.hl==="turnover",tail=p.hl==="td"?5:p.hl==="turnover"||p.hl==="sack"||p.spec?3.2:big?2.6:p.trace.scene?1.7:2.1;
+  if(!st.res&&st.t>T+.35){result(p);COMM.after(p);BCAST.note(p);const c=RHUD.call(p);if(c&&!/FIRST DOWN|TOUCHBACK|FAIR|FLAG|YARDS/.test(c[0])||(p.hl==='big'||p.spec)&&c)st.msg=c}
+  if(st.t>T+tail){st.mode="dead";st.tail=tail;st.ctx=null;if(p.trace&&!p.trace.scene)st.last=p;if((p.hl==="td"||p.hl==="turnover"||p.trace&&p.trace.scene==="foul"||p.spec&&p.spec!=="toe")&&!st.skip&&pref("replays",true)&&p.trace)startReplay(p,next);else next()}}
 /* ---------- ralenti ---------- : l'action rejouée d'un autre angle, horloges arrêtées ; espace pour passer */
 function startReplay(p,done){BCAST.hide();st.rp={p:{...p,id:p.id+"r",replay:true,before:p.score},t:null,cam:R3D.cam,done};R3D.view(R3D.cam==="tv"?"ground":"tv");R3D.foul=!!(p.trace&&p.trace.scene==="foul");slowEl.classList.add("on");resEl.classList.remove("on");st.skip=false;draw()}
-function replay(){if(st.rp){st.skip=true;return}const c=st.ctx;if(!st.last||st.mode!=="dead"||!c||!c.decide||st.busy||!["offense","defense","fourth"].includes(c.kind))return;startReplay(st.last,()=>{c.t0=0;draw()})}
+function replay(){if(st.rp){st.skip=true;return}const c=st.ctx;if(!st.last||st.mode!=="dead"||!c||!c.decide||st.busy||!["offense","defense","fourth","punt_call"].includes(c.kind))return;startReplay(st.last,()=>{c.t0=0;draw()})}
 function stepReplay(dt){const r=st.rp,p=r.p;if(r.t===null){R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),0,0,()=>false);r.end=R3D.endOf(p);r.t=Math.max(-.3,r.end-6.5);const f=R3D.foul&&R3D.stats().Q.fl;if(f){r.end=f.t+.7;r.t=Math.max(0,f.t-1.1)}}
   const n=r.end-r.t;r.t+=dt*(n<1.3&&n>-.25?.38:.8);R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),r.t,dt,()=>false);
   if(r.t>r.end+(p.hl==="td"?2.4:1)||st.skip){st.rp=null;st.skip=false;R3D.foul=false;slowEl.classList.remove("on");R3D.view(r.cam);r.done();showRes()}}
 /* ---------- résultat de l'action : gain, qui, contre quoi, et la situation qui suit ---------- */
 function result(p){const l=LIVE,n=st.q[0],own=["run","pass","scramble","sack"].includes(p.type),y=p.yards||0,to=n?{offense:n.offense,defense:n.defense,yard:n.yard,down:n.down,dist:n.dist,type:n.type}:l.finished?null:{...ctxPlay(l,"r"),type:""};
   const tk=own&&p.type!=="sack"&&p.hl!=="td"&&p.tk&&p.trace&&p.trace.players.find(x=>x.i===p.tk),kit=kitOf(p.offense),then=!to||p.hl==="td"?"":to.type==="extra_point"?"Extra point":to.type==="two_point"?"Two-point try":to.type==="kickoff"||!to.down?"Kickoff":`${ORD[to.down]} & ${to.dist>=100-to.yard?"goal":to.dist}<small>${esc(to.offense!==p.offense?to.offense+" ball, ":"")}${RHUD.spot(to)}</small>`;
-  st.res=`<b style="background:${kit.fill};color:${kit.text}">${own?p.result==="incomplete"?"0":y>0?"+"+y:y:({kickoff:"KO",punt:y||"",field_goal:p.result==="good"?"+3":"✕",extra_point:p.result==="good"?"+1":"✕",two_point:p.result==="good"?"+2":"✕",penalty:"⚑"})[p.type]??""}</b><div>${esc(p.text)}${tk?` <span>Tackle: ${esc(tk.n.split(/\s+/).filter(w=>w.length>1&&w===w.toUpperCase()).join(" ")||tk.n)}.</span>`:""}${p.detail&&own?`<small>${esc(p.detail)}</small>`:""}</div>${then?`<span>${then}</span>`:""}`;showRes()}
+  st.res=`<b style="background:${kit.fill};color:${kit.text}">${own?p.result==="incomplete"?"0":y>0?"+"+y:y:({kickoff:"KO",punt:y||"",field_goal:p.result==="good"?"+3":"✕",extra_point:p.result==="good"?"+1":"✕",two_point:p.result==="good"?"+2":"✕",penalty:"⚑"})[p.type]??""}</b><div>${esc(p.text)}${tk?` <span>Tackle: ${esc(tk.n.split(/\s+/).filter(w=>w.length>1&&w===w.toUpperCase()).join(" ")||tk.n)}.</span>`:""}${p.detail&&(own||p.type==="punt")?`<small>${esc(p.detail)}</small>`:""}</div>${then?`<span>${then}</span>`:""}`;showRes()}
 function showRes(){if(!resEl)return;const c=st.ctx,chip=st.mode==="dead"&&c&&c.go&&st.called&&c.go.defense===LIVE.user;
   if(chip)resEl.innerHTML=`<div><small style="margin:0">${esc(st.called[0])}</small>${esc(st.called[1])}</div>`;else if(st.res)resEl.innerHTML=st.res;
-  resEl.classList.toggle("called",!!chip);resEl.classList.toggle("on",!st.rp&&!st.over&&!!(chip||st.res&&(st.mode==="play"||c&&(c.decide?["offense","defense","fourth"].includes(c.kind):!c.go&&!c.wait))))}
+  resEl.classList.toggle("called",!!chip);resEl.classList.toggle("on",!st.rp&&!st.over&&!!(chip||st.res&&(st.mode==="play"||c&&(c.decide?["offense","defense","fourth","punt_call"].includes(c.kind):!c.go&&!c.wait))))}
 /* ---------- pause ---------- : tout s'arrête, on lit les statistiques ou le fil du match */
 function pause(v){if(!st.on||st.over||tourId)return;st.paused=v===undefined?!st.paused:v;if(st.paused){RSND.live(0);COMM.hush()}last=performance.now();drawPause()}
 function drawPause(){pauseEl.classList.toggle("on",!!st.paused);if(!st.paused){pauseEl.innerHTML="";return}const l=LIVE,t=st.tab,tabs=[["lineup","Lineup"],["team","Team stats"],["players","Player stats"],["log","Play by play"],["keys","Controls"]];
   const box=t==="lineup"?`<div id="gdlu" class="my10"><p class="muted">Loading…</p></div>`:t==="team"?teamStatsTable(l):t==="players"?playerStatsTables(l):t==="log"?`<div class="log">${l.events.map(e=>`<div><span class="muted fs12">${esc(e.headline)}</span><br><b>${esc(e.text)}</b>${e.detail?`<br><span class="muted fs12">${esc(e.detail)}</span>`:""}</div>`).join("")||`<p class="muted">Nothing yet.</p>`}</div>`
     :`<div class="keys">${[["Space","Snap the ball, or skip the wait"],["1 to 6","Call one of the plays with a diagram"],["R","Replay the last play"],["T","Timeout"],["L","Lineup, substitutions, special teams"],["S","Skip to the end of the drive, the quarter..."],["P or Esc","Pause"],["Drag, wheel","Turn the camera, zoom"]].map(([k,d])=>`<div><kbd>${k}</kbd>${d}</div>`).join("")}</div>
       <p><label><input type="checkbox" ${st.auto?"checked":""} onchange="GD.autoSkip()"> Fast clock: once your play is called, the clocks run down while your team lines up (never in a two-minute drill)</label></p>
-      <p><label><input type="checkbox" ${pref("replays",true)?"checked":""} onchange="GD.setReplays(this.checked)"> Replay touchdowns, turnovers and fouls</label></p>
+      <p><label><input type="checkbox" ${pref("replays",true)?"checked":""} onchange="GD.setReplays(this.checked)"> Replay touchdowns, turnovers, fouls and great catches</label></p>
       <p><label><input type="checkbox" ${BCAST.on?"checked":""} onchange="BCAST.set(this.checked)"> TV presentation: pregame show, player cards, memories, player of the game</label></p>
       <p class="row"><b>Commentary</b>${[["off","Off"],["text","Text"],["voice","Text and voice"]].map(([k,n])=>`<button class="btn ${COMM.mode===k?"primary":""}" aria-pressed="${COMM.mode===k}" onclick="COMM.set('${k}');GD.tab('keys')">${n}</button>`).join("")}</p>
       <p class="row"><b>Graphics</b><button class="btn ${R3D.quality.auto?"primary":""}" aria-pressed="${R3D.quality.auto}" onclick="R3D.quality.set('auto');GD.tab('keys')">Automatic${R3D.quality.auto?` (${R3D.quality.names[R3D.quality.level].toLowerCase()})`:""}</button>${R3D.quality.names.map((n,i)=>`<button class="btn ${!R3D.quality.auto&&R3D.quality.level===i?"primary":""}" aria-pressed="${!R3D.quality.auto&&R3D.quality.level===i}" onclick="R3D.quality.set(${i});GD.tab('keys')">${n}</button>`).join("")}
@@ -231,7 +233,7 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(c.kind==="set"){if(c.kick?c.el>=c.snap-1.5:c.el>=c.snap&&(ok||c.el>c.snap+3||left<=.2))commit(c);return}
   if(c.kind==="offense"&&st.late>=2&&left<=10){st.late=0;toast("No call from you: your coordinator takes this one.");send({action:"auto"});return}     // absent : pas de pénalités à l'infini
   if(c.kind==="offense"&&left<=0){st.late=(st.late||0)+1;post({action:"delay",elapsed:c.pc}).then(y=>{if(y)after(c,true)});return}
-  if(c.kind==="fourth"&&left<=4){send({action:"auto"});return}
+  if((c.kind==="fourth"||c.kind==="punt_call")&&(left<=4||c.kind==="punt_call"&&c.snap!=null&&c.snap-c.el<=lead(c)+.5)){send({action:"auto"});return}
   if(c.kind==="defense"&&c.snap-c.el<=lead(c)+.5){send({action:"auto"});return}
   if(c.kind==="presnap"){if(ok&&c.setAt==null){c.setAt=c.el;tick()}
     if(c.setAt!=null&&(c.now||!c.held&&!st.milk&&c.setFor>=HOLD&&(!c.fast||left<=SNAP_AT+.05))||left<=1.05)snapNow(c)}
@@ -272,7 +274,7 @@ function over(l){const me=l.user,opp=l.opponent,t=l.final?l.final.teams:null,sn=
   ${l.error?`<p class="bad">Engine error: ${esc(l.error)}</p>`:t?`<p class="muted">Yards ${t[me].yards} – ${t[opp].yards} · 1st downs ${t[me].first_downs} – ${t[opp].first_downs} · Turnovers ${t[me].turnovers} – ${t[opp].turnovers}</p><div class="gdfin">${best(me)}${best(opp)}</div>`:""}
   <p class="row mb0"><button class="btn primary" onclick="GD.leave()">Stats and next step</button></p></div>`}
 function bar(){const l=LIVE,c=st.ctx,k=st.pend&&st.pend.kind,can=hasTO()&&(c&&c.decide&&TO_KINDS.includes(k)||c&&(c.go||c.wait)&&c.kind!=="intro"||st.mode==="play"),wait=c&&(c.go||c.wait||c.kind==="set")||st.mode==="play";
-  const again=st.last&&c&&c.decide&&st.mode==="dead"&&["offense","defense","fourth"].includes(k)&&!st.rp;
+  const again=st.last&&c&&c.decide&&st.mode==="dead"&&["offense","defense","fourth","punt_call"].includes(k)&&!st.rp;
   barEl.innerHTML=st.over?`<button class="btn" onclick="RSND.toggle();GD.draw()" aria-label="Sound">${RSND.on()?"🔊":"🔇"}</button>`:st.rp?`<button class="btn" onclick="GD.advance()" title="Shortcut: space">Skip the replay</button>`:`${can?`<button class="btn" onclick="GD.timeout()" aria-pressed="${!!st.wantTO}" title="${st.wantTO?"Called as soon as the play is over. Press again to cancel":"Shortcut: T"}">${st.wantTO?"Timeout after the play":`Timeout (${l.timeouts[l.user]})`}</button>`:""}${wait?`<button class="btn" onclick="GD.advance()" title="Shortcut: space">Skip</button>`:""}${again?`<button class="btn" onclick="GD.replay()" title="Shortcut: R">Replay</button>`:""}
     ${l.spectate?"":`<button class="btn" onclick="GD.lineup()" title="Depth chart and substitutions. Shortcut: L">Lineup</button>`}
     <button class="btn" onclick="GD.skipMenu()" title="End of the drive, red zone, quarter, game. Shortcut: S">Skip to</button><button class="btn" onclick="GD.pause()" title="Statistics, play by play and settings. Shortcut: P">Pause</button>

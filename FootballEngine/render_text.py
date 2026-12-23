@@ -86,8 +86,14 @@ def _by(ev, key) -> str:
     return f" by {n}" if n and n != "?" else ""
 
 
+from FootballEngine.punt_calls import LABELS as PUNT_NAMES  # noqa: E402
+
+
 def setup_text(ev) -> str:
     """Détail tactique d'une action de jeu : personnel, formation, front, couverture, blitz, tags (vide pour les équipes spéciales)."""
+    if ev.type == "punt":
+        mine, theirs = (next((f[len(k):] for f in ev.flags if f.startswith(k)), "balanced") for k in ("punt_", "pr_"))
+        return "" if mine == theirs == "balanced" else f"{PUNT_NAMES[mine]} vs {PUNT_NAMES[theirs].lower()}"
     if ev.type not in ("run", "pass", "sack"):
         return ""
     d = ev.defense_call
@@ -124,7 +130,9 @@ def describe(ev, details: bool = False) -> str:
     if t == "two_point":
         return "Successful two-point conversion (+2)." if ev.result == "good" else "Failed two-point conversion."
     if t == "punt":
-        base = f"{_name(ev, 'punter')} punts {y} yards"
+        if ev.result == "blocked":
+            return f"Punt by {_name(ev, 'punter')}: BLOCKED!"
+        base = f"{_name(ev, 'punter') if ev.players.get('punter') else 'The emergency punter'} punts {y} yards"
         if ev.result == "touchback":
             return base + ", touchback."
         if ev.result == "fair_catch":

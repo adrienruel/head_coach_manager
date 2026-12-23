@@ -9,7 +9,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, callsheet, concepts, gameclock, recap, render_text, roster, season_tendencies, substitutions, team_settings, view2d
+from FootballEngine import adapter, callsheet, concepts, gameclock, punt_calls, recap, render_text, roster, season_tendencies, substitutions, team_settings, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
@@ -45,7 +45,9 @@ class LiveController:
         burned = LK.labelled(LK.burned(game.tend[them].looks[me], game.teams[them].dc.gameplanning), me)      # ce que leur défense a lu chez vous
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(), "burned": burned[:6],
                                         "nh_package": game._nh_package(game.teams[game.offense]), "nh_calls": suggest.no_huddle(game, s, me), "fg": game.field_goal_odds(me), "sheet": self._box(game, s, self.live.sheet, self.live.staff_sheet),
+                                        "focus": self._focus(game, me, 0),
                                         "suggest": suggest.offense(game, s) if self.live.real and "offense" not in self.live.delegated else None})
+        self._double(game, me, ans, "rushers")
         if ans is not None and ans.get("delay"):
             return OffCall("11", "delay", "delay", None, None)
         if ans is not None and ans.get("spike"):
@@ -64,11 +66,26 @@ class LiveController:
         me = game.other(them)
         burned = LK.labelled(LK.burned(game.tend[me].looks[them], game.teams[me].dc.gameplanning), them)      # votre carnet sur leur attaque
         ans = self.live.ask("defense", {"off_personnel": off_personnel, "down": s.down, "distance": s.distance, "yard_line": s.yard_line, "burned": burned[:6], "sheet": self._box(game, s, self.live.def_sheet, self.live.staff_def, off_personnel),
-                                        "suggest": suggest.defense(game, s, off_personnel) if self.live.real and "defense" not in self.live.delegated else None})
+                                        "focus": self._focus(game, me, 1), "suggest": suggest.defense(game, s, off_personnel) if self.live.real and "defense" not in self.live.delegated else None})
         if ans is None:
             return None
+        self._double(game, me, ans, "receivers")
         tags = ans.get("tags") or [None, None]
         return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None, show=bool(ans.get("show")))
+
+    @staticmethod
+    def _focus(game, me, side):
+        """Focus d'un jeu : les adversaires que l'on peut doubler (0 : rushers, 1 : receveurs) et ceux qui le sont déjà."""
+        plan = game.plans.get(me)
+        now = () if plan is None else plan.double_receivers if side else plan.double_rushers
+        return {"targets": [{"id": p.id, "name": p.name, "position": p.position} for p in game.double_targets(me)[side]], "double": list(now), "max": 2}
+
+    @staticmethod
+    def _double(game, me, ans, what):
+        """Joueurs doublés choisis avec l'appel : ils le restent jusqu'à nouvel ordre."""
+        if ans is not None and ans.get("doubles") is not None:
+            allowed = {p.id for group in game.double_targets(me) for p in group}
+            game.set_doubles(me, **{what: [i for i in ans["doubles"] if i in allowed]})
 
     def _box(self, game, s, mine, staff, off_personnel=None):
         """La case du moment (la vôtre, sinon celle du staff), dans l'ordre où votre coordinateur la jouerait maintenant ; en défense, avec les bons joueurs face au personnel adverse."""
@@ -143,6 +160,15 @@ class LiveController:
 
     def fourth_down(self, s, options, game):
         ans = self.live.ask("fourth", {**options, "distance": s.distance, "yard_line": s.yard_line, "diff": s.diff})
+        return None if ans is None else ans["choice"]
+
+    def punt_call(self, side, advice, game):
+        """Punt : votre appel (dégager, ou recevoir). Rien à choisir quand la feuille joue toute seule."""
+        if not (self.live.real or self.live.script):
+            return None
+        s = game.state()
+        ans = self.live.ask("punt_call", {"side": side, "suggested": advice, "down": s.down, "distance": s.distance, "yard_line": s.yard_line,
+                                          "options": [{"id": k, "label": punt_calls.LABELS[k], "text": punt_calls.TEXT[side][k]} for k in (punt_calls.PUNT if side == "punt" else punt_calls.RETURN)]})
         return None if ans is None else ans["choice"]
 
     def timeout(self, s, game):
@@ -426,7 +452,7 @@ class LiveMatch:
         """
         g = self.game
         called = self.pending["kind"] in ("presnap", "set")
-        if not called and self.pending["kind"] not in ("offense", "defense", "fourth"):
+        if not called and self.pending["kind"] not in ("offense", "defense", "fourth", "punt_call"):
             raise ValueError("You can't call a timeout now.")
         if g.timeouts.get(self.user, 0) <= 0:
             raise ValueError("No timeouts left.")
@@ -444,6 +470,15 @@ class LiveMatch:
 
     @staticmethod
     def _validate(kind, payload, team=None):
+        out = LiveMatch._checked(kind, payload, team)
+        if kind in ("offense", "defense") and isinstance(payload.get("doubles"), list):
+            if len(payload["doubles"]) > 2:
+                raise ValueError("At most 2 players to double team.")
+            out = {**out, "doubles": [str(x) for x in payload["doubles"]]}
+        return out
+
+    @staticmethod
+    def _checked(kind, payload, team=None):
         if kind == "offense":
             if payload.get("action") == "delay":
                 return {"delay": True}
@@ -484,6 +519,10 @@ class LiveMatch:
             return {"keep": True}
         if kind == "fourth":
             if payload.get("choice") not in ("go", "fg", "punt"):
+                raise ValueError("Invalid selection.")
+            return {"choice": payload["choice"]}
+        if kind == "punt_call":
+            if payload.get("choice") not in punt_calls.PUNT + punt_calls.RETURN:
                 raise ValueError("Invalid selection.")
             return {"choice": payload["choice"]}
         if kind == "halftime_plan":

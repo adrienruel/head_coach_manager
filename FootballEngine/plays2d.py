@@ -482,6 +482,12 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
         nby = b.y + uy * v * DT + lat * DT
         b.place(nbx, nby)
         d.place(nbx - ux * 0.95, nby - uy * 0.95)        # le défenseur reste devant son bloqueur (côté opposé au ballon)
+        if w.st and p.help:                                       # retours : celui qui double accompagne le duel au lieu de rester planté
+            for o in w.off:
+                if o.pair is p and o is not b:
+                    sd = 1.0 if (o.x - d.x) * -uy + (o.y - d.y) * ux >= 0 else -1.0
+                    tx, ty = d.x + ux * 0.45 - uy * sd * 0.9, d.y + uy * 0.45 + ux * sd * 0.9
+                    o.steer(tx, ty)
 
 
 def _summarize_duels(w: World, kind: str):
@@ -683,15 +689,7 @@ def _escort(w: World, o: Body, c: Body, skip=()):
         o.hold(0.6)
         return
     if o.info.get("escort"):                                  # deuxième retourneur : il court devant le porteur et prend le premier homme libre qui se présente
-        free = [d for d in w.dfn if d.pair is None and d.state != "down" and d.label != "K" and d.x > c.x - 1.0 and d.dist(c) < 16.0]
-        if free:
-            d = min(free, key=lambda d: d.dist(c) + 0.5 * o.dist(d))
-            ux, uy = _unit(c.x - d.x, c.y - d.y)
-            o.info["target"] = d
-            o.steer(d.x + ux * 0.8, d.y + uy * 0.8, arrive=False)
-        else:
-            o.info["target"] = None
-            o.steer(c.x + 6.0, c.y + (o.y - c.y) * 0.3, arrive=False)
+        _lead_block(w, o, c)
         return
     tgt = o.info.get("target") if w.st else None
     if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.info.get("lane_block") and tgt.dist(c) < 30.0:
@@ -716,6 +714,30 @@ def _escort(w: World, o: Body, c: Body, skip=()):
     ux, uy = _unit(c.x - threat.x, c.y - threat.y)
     o.steer(threat.x + ux * 0.8, threat.y + uy * 0.8, arrive=False)
     o.info["target"] = threat
+
+
+def _lead_block(w: World, o: Body, c: Body):
+    """
+    Deuxième retourneur : il ouvre la route. Il choisit l'homme libre qui menace le plus le porteur, va à sa rencontre et s'y tient ; si tous sont déjà pris, il double le
+    bloqueur le plus proche de la route au lieu de courir pour rien.
+    """
+    def ok(d):
+        return d.state != "down" and d.label not in ("K", "P") and d.x > c.x - 0.5 and (d.pair is None or d.pair.help < 1)
+    tgt = o.info.get("target")
+    if tgt is None or not ok(tgt) or tgt.pair is not None or tgt.dist(c) + 1.5 < o.dist(tgt):          # pris par un autre, ou passé : on change d'homme
+        free = [d for d in w.dfn if ok(d) and d.pair is None and d.dist(c) < 34.0]
+        if free:
+            tgt = min(free, key=lambda d: d.dist(c) + 0.7 * abs(d.y - c.y) + 0.8 * max(0.0, o.dist(d) - d.dist(c)))
+        else:
+            held = [d for d in w.dfn if ok(d) and d.pair is not None and d.dist(c) < 14.0]
+            tgt = min(held, key=lambda d: d.dist(c) + 0.6 * o.dist(d), default=None)
+        o.info["target"] = tgt
+    if tgt is None:
+        o.steer(c.x + 6.0, c.y + (o.y - c.y) * 0.3, arrive=False)
+        return
+    ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)
+    lead = min(6.0, 0.45 * o.dist(tgt))                                    # point de rencontre sur sa course vers le porteur, pas là où il est
+    o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
 
 
 def _block_value_run(b: Body, inside: bool) -> float:

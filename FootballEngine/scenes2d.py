@@ -111,7 +111,7 @@ def _kick_units(off_t, def_t, phase: str, los: float, ball_y: float, spot: float
     for p, y in zip(wide, (4.5, G.FIELD_W - 4.5)):
         off.append(Slot(p, "G", _grp(p), los - 0.8, y))
     if holder is not None:
-        off.append(Slot(holder, "H", "K", spot + 0.1, ball_y - 0.55))
+        off.append(Slot(holder, "H", "K", spot + 0.1, ball_y - 0.72))
     off.append(Slot(kicker, "P" if punt else "K", "K", spot - (0.0 if punt else 2.6), ball_y + (0.0 if punt else 1.9)))                # droitier : il arrive par la gauche, le holder est à droite du ballon
     rush = [p for _, p in ST_.unit(def_t, "FGB")][:11]
     n = len(rush)
@@ -232,18 +232,18 @@ def kickoff_touchback(ret_team, cov_team, kicker, seed) -> dict:
     return _return(ret_team, cov_team, "kickoff", 65.0, land_x, land_y, RT.ST.KO_HANG + 0.25, rng, kicker, "through" if through else "touchback", 0.0)
 
 
-def dead_punt(ret_team, cov_team, punter, los_x: float, gross: float, how: str, spot: float, seed) -> dict:
+def dead_punt(ret_team, cov_team, punter, los_x: float, gross: float, how: str, spot: float, seed, calls=("balanced", "balanced")) -> dict:
     """
     Dégagement joué sans espace par le moteur. how : `touchback`, `fair_catch`, `return` (jusqu'à `spot`) ou `touchdown` ; repère de l'équipe qui reçoit.
     """
     rng = _rng("punt", *seed)
     land_x = max(1.0, los_x - gross) if how != "touchback" else rng.uniform(1.0, 5.0)
     hang = RT.ST.PUNT_HANG + 0.045 * (min(gross, los_x) - 40)
-    return _return(ret_team, cov_team, "punt", los_x, land_x, G.MID + max(-14.0, min(14.0, rng.gauss(0.0, 7.0))), max(2.6, hang), rng, punter, how, spot)
+    return _return(ret_team, cov_team, "punt", los_x, land_x, G.MID + max(-14.0, min(14.0, rng.gauss(0.0, 7.0))), max(2.6, hang), rng, punter, how, spot, calls)
 
 
-def _return(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, kicker, how, spot) -> dict:
-    t = RT.return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, 0.0, True, kicker, shown=(how, spot)).trace
+def _return(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, kicker, how, spot, calls=("balanced", "balanced")) -> dict:
+    t = RT.return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, 0.0, True, kicker, shown=(how, spot), calls=calls).trace
     t["scene"] = how
     return t
 

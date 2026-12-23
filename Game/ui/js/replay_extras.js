@@ -19,6 +19,7 @@ const RHUD=(()=>{
     if(p.result==="touchback")return["TOUCHBACK",o];
     if(p.result==="fair_catch")return["FAIR CATCH",o];
     if(p.hl==="onside")return["ONSIDE KICK",p.result==="onside_recovered"?d:o];
+    if(p.spec&&p.type==="pass")return["WHAT A CATCH!",o];
     if(p.hl==="big"&&(p.type==="run"||p.type==="pass"||p.type==="scramble"))return[`BIG PLAY · ${y} YARDS`,o];
     if(p.first&&(p.type==="run"||p.type==="pass"||p.type==="scramble"))return["FIRST DOWN",o];
     if(p.score&&["run","pass","sack","scramble"].includes(p.type)&&p.down===4)return["TURNOVER ON DOWNS",d];
