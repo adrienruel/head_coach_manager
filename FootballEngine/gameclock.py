@@ -10,6 +10,7 @@ from typing import Optional
 
 PLAY_CLOCK, ADMIN_CLOCK = 40, 25          # après une action normale / après un arrêt (score, changement de possession, pénalité, temps mort, 2 minutes, quart)
 DEFAULT_PLAY = 6.0                        # durée d'une action sans trace
+HEADSET_CUT = 15                          # à ce temps de play clock le casque du QB est coupé : le banc ne peut plus changer le jeu, le QB décide seul
 SPOT_TIME = 9.0                           # sortie en touche hors fin de mi-temps : l'horloge repart quand l'arbitre a reposé le ballon
 KICK_RETURN = 5                           # secondes consommées par un kickoff retourné
 HURRY_FLOOR = 7.0                         # le plus vite qu'une équipe puisse se replacer et snapper

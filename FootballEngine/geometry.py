@@ -654,7 +654,7 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                  "RB": "angle", "FB": "angle"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
-BOOT_SIDE = 1                                  # le bootleg part à gauche (la fausse course va à droite, côté TE)
+BOOT_SIDE = 1                                  # jeux du joueur : le bootleg part à gauche ; ceux du playbook suivent leurs routes (plays2d._boot_side)
 
 
 # tracés dessinés par le joueur : « path:profondeur,vers l'intérieur;... » (relatif au côté du receveur) ou « abs:profondeur,vers la gauche;... »

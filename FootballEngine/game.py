@@ -451,7 +451,7 @@ class Game(gameclock.RealClock):
         self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         if self.audibles:
-            call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name))
+            call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name) and not self._qb_decides(off_t.name))
         built = None
         if call.custom:
             from FootballEngine import custom_play
@@ -778,6 +778,11 @@ class Game(gameclock.RealClock):
         book.record_show(def_t.name, real)
         self.tend[def_t.name].record_show("own", real)                      # la défense connaît sa propre réputation
         return {"show": True, "adjust": bool(adjust and call.kind == "pass"), "real": real}
+
+    def _qb_decides(self, team) -> bool:
+        """Casque coupé (horloge réelle, gameclock.HEADSET_CUT) : votre QB peut changer le jeu lui-même, avec la feuille d'audibles du staff."""
+        fn = getattr(self.controllers.get(team), "headset_off", None)
+        return bool(fn and fn())
 
     def _has_presnap(self, team) -> bool:
         return getattr(self.controllers.get(team), "presnap", None) is not None

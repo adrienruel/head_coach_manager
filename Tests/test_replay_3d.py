@@ -31,6 +31,25 @@ class Payload(unittest.TestCase):
         self.assertGreater(len(named), 30)
         self.assertGreater(sum(p["tk"] in {x["i"] for x in p["trace"]["players"]} for p in named) / len(named), 0.95)
 
+    def test_the_ball_carrier_never_jumps(self):
+        """Yards après contact et sortie en touche : montrés pas à pas, plus de glissade de plusieurs yards en une image."""
+        for p in self.plays:
+            if p["type"] not in ("run", "pass", "scramble"):
+                continue
+            t = p["trace"]
+            f, b, step = t["frames"], t["ball"], t["scale"] * t["dt"]
+            i = min(range(len(t["players"])), key=lambda i: (f[-1][2 * i] - b[-1][0]) ** 2 + (f[-1][2 * i + 1] - b[-1][1]) ** 2)
+            top = max(((r[2 * i] - q[2 * i]) ** 2 + (r[2 * i + 1] - q[2 * i + 1]) ** 2) ** 0.5 / step for q, r in zip(f, f[1:]))
+            self.assertLess(top, 25, (p["text"], top))
+
+    def test_the_figure_of_a_player_wears_his_number_and_his_colors(self):
+        kits = view2d.with_numbers(view2d.kit_colors("Bears", "Chiefs"))
+        pid, number = next(iter(kits["Bears"]["num"].items()))
+        fig = view2d.figure("Bears", pid, "QB")
+        self.assertEqual((fig["number"], fig["kit"]["fill"], fig["group"]), (number, kits["Bears"]["fill"], "Q"))
+        self.assertIsNotNone(view2d.figure("Bears", "NOT_ON_THE_SHEET", "WR")["number"])
+        self.assertIsNone(view2d.figure("No such team", pid, "QB"))
+
     def test_a_pass_really_leaves_the_ground(self):
         air = [max(b[2] for b in p["trace"]["ball"]) for p in self.plays if any(m["type"] == "throw" for m in p["trace"]["marks"])]
         self.assertTrue(air and all(z > 10 for z in air))
@@ -50,9 +69,9 @@ class Files(unittest.TestCase):
     def test_the_library_is_local_and_the_module_is_loaded_before_the_match_screen(self):
         self.assertGreater(os.path.getsize("Game/ui/js/vendor/three.min.js"), 100_000)
         page = open("Game/ui/index.html", encoding="utf-8").read()
-        order = [page.index(f"js/{f}.js") for f in ("replay_extras", "replay3d_stage", "replay3d", "match", "gameday")]
+        order = [page.index(f"js/{f}.js") for f in ("replay_extras", "replay3d_stage", "replay3d", "match", "commentary", "gameday")]
         self.assertEqual(order, sorted(order))
-        for f in ("replay_extras", "replay3d_stage", "replay3d"):
+        for f in ("replay_extras", "replay3d_stage", "replay3d", "commentary"):
             self.assertNotIn("http", open(f"Game/ui/js/{f}.js", encoding="utf-8").read())
 
 

@@ -9,7 +9,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, callsheet, concepts, recap, render_text, roster, season_tendencies, view2d
+from FootballEngine import adapter, callsheet, concepts, gameclock, recap, render_text, roster, season_tendencies, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
@@ -20,6 +20,7 @@ from Game import gameweek, modes
 
 CURRENT: Optional["LiveGame"] = None
 WAIT_SECONDS = 20
+HEADSET_SLACK = 2.0        # secondes de tolérance : un changement demandé juste avant la coupure du casque arrive un peu après
 
 
 class LiveController:
@@ -72,6 +73,7 @@ class LiveController:
 
     def presnap(self, s, call, look, game):
         """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
+        self.live.headset_off = False
         if not self.live.presnap or self.live.expired or (self.live.real and "offense" in self.live.delegated):
             return None
         me = self.live.user
@@ -81,11 +83,16 @@ class LiveController:
                                         "show": {"count": len(look.get("shown") or []), "real": seen[0], "total": seen[1]},
                                         "call": {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag,
                                                  "formation": call.formation}})
+        if self.live.headset_off:                                        # trop tard pour parler au QB : il lit la défense et choisit seul
+            return None
         if ans is not None and isinstance(ans.get("adjust"), bool):      # blitz montré : vous décidez d'y croire ou non
             game.show_choice = ans["adjust"]
         if ans is None or ans.get("keep"):
             return None
         return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
+
+    def headset_off(self):
+        return self.live.headset_off
 
     def snap_elapsed(self):
         """Horloge réelle : secondes de play clock que vous avez laissé passer avant le snap (None : le rythme habituel du staff)."""
@@ -138,6 +145,7 @@ class LiveMatch:
     def __init__(self, save, game_row, real=False):
         self.real = bool(real)                               # mode 3D « Game day » : horloge et play clock réelles
         self.elapsed, self.expired = None, False
+        self.headset_off = False                             # vrai si le snap part casque coupé (moins de 15 secondes de play clock)
         self.year, self.week = save["year"], game_row["week"]
         self.preseason = int(game_row.get("preseason") or 0)             # 1 à 3 : match de présaison (rotation des titulaires, hors classement)
         self.game_id = game_row["game_id"]
@@ -268,6 +276,12 @@ class LiveMatch:
                 e = payload.get("elapsed")
                 self.elapsed = max(0.0, min(float(e), 40.0)) if isinstance(e, (int, float)) and not isinstance(e, bool) else None
                 self.expired = bool(payload.get("expired"))
+                if self.pending["kind"] == "presnap" and self.elapsed is not None:
+                    left = self.pending["clk"]["pc"] - self.elapsed
+                    if payload.get("keep") or payload.get("action") == "auto":
+                        self.headset_off = left <= gameclock.HEADSET_CUT
+                    elif left < gameclock.HEADSET_CUT - HEADSET_SLACK:
+                        raise ValueError("The headset is off: your quarterback has the call.")
                 if payload.get("action") == "timeout":
                     return self._timeout()
             if self.pending["kind"] == "watch":

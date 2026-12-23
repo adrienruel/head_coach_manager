@@ -192,6 +192,9 @@ def player_detail(save, player_id):
               "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
     if not is_prospect:
         detail["history"] = _stats_history(player_id)
+    if contract:
+        from FootballEngine import view2d
+        detail["figure"] = view2d.figure(contract["team"], player_id, p["position"])      # portrait : la figurine du match en 3D
     if is_prospect:
         from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs
         prospect_view.mask_detail(save, player_id, detail, durability=p.get("durability"))

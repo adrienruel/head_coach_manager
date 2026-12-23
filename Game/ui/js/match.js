@@ -2,7 +2,8 @@
 const R2D={canvas:null,play:null,kits:{},t:0,playing:false,raf:null,last:null,speed:1,list:null,idx:0,shownId:null,mode:(()=>{try{return localStorage.getItem("replayMode")||"3d"}catch(e){return "3d"}})()};
 /* 3D (replay3d.js) ou 2D : même trace, mêmes commandes ; sans WebGL on reste en 2D */
 const r2dIs3D=()=>!R2D.flat&&R2D.mode==="3d"&&R3D.ok!==false;             // flat : match en 2D, toujours vu de dessus
-const r2dLead=p=>r2dIs3D()&&p&&p.trace&&p.id!=="presnap"?R3D.lead(p):0, r2dTail=p=>r2dIs3D()&&p&&p.trace?R3D.tail(p):0.8;
+const r2dLead=p=>!p||!p.trace||p.id==="presnap"?0:r2dIs3D()?R3D.lead(p):R3D.pre(p)?R3D.pre(p)+.3:0,               // en 2D aussi, la motion d'avant-snap est montrée
+  r2dTail=p=>r2dIs3D()&&p&&p.trace?R3D.tail(p):0.8;
 function r2dMode(m){R2D.mode=m;try{localStorage.setItem("replayMode",m)}catch(e){}R2D.t=-r2dLead(R2D.play);R2D.playing=true;R2D.last=null;r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
 function r2dReview(){R2D.t=-r2dLead(R2D.play);R2D.playing=true;if(r2dIs3D())R3D.restart()}
 function r2dTools(){const e=document.getElementById("r2dtools");if(!e)return;if(R2D.flat){e.innerHTML="";return}const on=r2dIs3D(),b=(k,l,cur,f)=>`<button class="btn ${cur===k?"primary":""}" aria-pressed="${cur===k}" onclick="${f}('${k}')">${l}</button>`;
@@ -42,12 +43,14 @@ function r2dDraw(cv){
   cx.strokeStyle="#60a5fa";cx.lineWidth=3;cx.beginPath();cx.moveTo(X(los),0);cx.lineTo(X(los),cv.height);cx.stroke();
   if(p.dist&&p.down){const f=Math.min(100,los+p.dist);cx.strokeStyle="#facc15";cx.beginPath();cx.moveTo(X(f),0);cx.lineTo(X(f),cv.height);cx.stroke()}
   if(!tr){cx.fillStyle="rgba(0,0,0,.55)";cx.fillRect(0,cv.height/2-24,cv.width,48);cx.fillStyle="#fff";cx.font="15px system-ui";cx.fillText(p.text.slice(0,110),cv.width/2,cv.height/2+5);return}
-  const sc=tr.scale,row=tr.frames[fr],r=Math.max(5,Math.min(14,0.5*sx));
+  /* positions entre deux images ; avant t = 0 : la motion (une image tous les pre_dt) */
+  const pre=R2D.t<0&&tr.pre,src=pre||tr.frames,ft=Math.max(0,Math.min(src.length-1,pre?(R2D.t+R3D.pre(p))/(tr.pre_dt||.3):R2D.t/tr.dt)),f0=Math.floor(ft),A=src[f0],B=src[Math.min(src.length-1,f0+1)],u=ft-f0;
+  const sc=tr.scale,row=A.map((v,i)=>v+(B[i]-v)*u),r=Math.max(5,Math.min(14,0.5*sx));
   tr.players.forEach((pl,k)=>{const x=row[2*k]/sc,y=row[2*k+1]/sc,kt=r2dKit(pl.t==="O"?p.offense:p.defense);
     cx.beginPath();cx.arc(X(x),Y(y),r,0,2*Math.PI);cx.fillStyle=kt.fill;cx.fill();cx.strokeStyle=kt.trim;cx.lineWidth=2;cx.stroke();
     cx.fillStyle=kt.text;cx.font=`bold ${Math.max(9,r*1.1)}px system-ui`;cx.fillText(pl.g,X(x),Y(y)+r*0.38)});
   const b=tr.ball[fr],bz=b[2]/sc;cx.beginPath();cx.ellipse(X(b[0]/sc),Y(b[1]/sc),r*0.55+bz*0.6,r*0.38+bz*0.4,0,0,2*Math.PI);cx.fillStyle="#f59e0b";cx.fill();
-  cx.textAlign="left";cx.fillStyle="rgba(0,0,0,.5)";cx.fillRect(6,6,62,20);cx.fillStyle="#fff";cx.font="12px system-ui";cx.fillText(`${(fr*tr.dt).toFixed(1)} s`,12,20);
+  cx.textAlign="left";cx.fillStyle="rgba(0,0,0,.5)";cx.fillRect(6,6,62,20);cx.fillStyle="#fff";cx.font="12px system-ui";cx.fillText(pre?"Motion":`${(fr*tr.dt).toFixed(1)} s`,12,20);
 }
 function r2dStep(d){if(!R2D.list)return;R2D.idx=Math.max(0,Math.min(R2D.list.plays.length-1,R2D.idx+d));r2dShow(R2D.list.plays[R2D.idx]);const t=document.getElementById("r2dtext");if(t)t.textContent=(R2D.play.head?R2D.play.head+" — ":"")+R2D.play.text}
 function r2dJump(id){

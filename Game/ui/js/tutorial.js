@@ -12,6 +12,7 @@ const tutQ=c=>document.querySelector("#main "+c);
 const tutP=t=>{const p=[...document.querySelectorAll("#main p,#main h3")].find(x=>x.textContent.includes(t));return p||null};
 const tutB=fn=>document.querySelector(`#main button[onclick^="${fn}"]`);
 
+const gdQ=c=>typeof GD!=="undefined"&&GD.on?document.querySelector(".gd "+c):null;                    // écran du match en 3D
 const TOURS={
   roster:{tab:"roster",name:"Roster",steps:[
     {center:1,title:"Your roster",text:"This is your squad: every player under contract. A one-minute tour of what you can read and do here."},
@@ -106,6 +107,17 @@ const TOURS={
     {find:()=>tutB("liveAuto("),title:"Let the coordinator decide",text:"Not sure what to call, or want a breather? Your coordinator picks this play for you, and you keep control for the next one."},
     {center:1,title:"Big decisions",text:"At key moments the game asks you: go for it on 4th down, kick a field goal or punt, onside kick, timeout, and a halftime plan. The suggested option is highlighted, and you can always choose another."},
     {find:()=>tutB("liveAutoRest"),title:"Skip ahead",text:"Skip to the final score lets the staff play the rest of the game. Quitting a game is not possible without it."}]},
+  gd_offense:{tab:"season",name:"3D game day: calling a play",manual:true,gd:true,steps:[
+    {find:()=>gdQ(".r3hud"),title:"The clock is running",text:"Score, quarter, game clock, down and distance, and where the ball is. The white box is the play clock: you have 40 or 25 seconds to snap the ball. The dots are the timeouts left. Time is stopped while you read this."},
+    {find:()=>gdQ(".gdpanel .csnow")||gdQ(".gdpanel .csheet")||gdQ(".gdpanel .card"),title:"Your play calling sheet",text:"The plays you prepared for this situation come first, with your coordinator's suggestions. One click, or a key from 1 to 6, calls the play and the team breaks the huddle. The other side of the sheet has your whole playbook."},
+    {find:()=>gdQ(".gdbar"),title:"Timeout, replay, pause",text:"Take a timeout (T), watch the last play again (R), pause for the statistics and the settings (P), change the camera, or turn the sound off."},
+    {center:1,title:"Look around",text:"Drag on the field to turn the camera, and pinch or use Shift and the wheel to zoom. If you let the play clock run out it is a delay of game, five yards. After two of those your coordinator calls the plays you miss."}]},
+  gd_line:{tab:"season",name:"3D game day: at the line",manual:true,gd:true,steps:[
+    {find:()=>gdQ(".gdline p"),title:"Read the defense",text:"Your team is set. This line tells you what the defense shows: number of deep safeties, men in the box, and who might blitz. They can be bluffing."},
+    {find:()=>gdQ(".gdline .row:last-of-type")||gdQ(".gdline"),title:"Snap it or change it",text:"The ball is snapped by itself after three seconds, or at once with Space. An audible changes the play without a huddle, and stops the countdown while you choose. But the headset goes off at 15 seconds on the play clock: after that your quarterback decides alone, with the audible sheet of your staff. Run the clock down waits until the last second."}]},
+  gd_defense:{tab:"season",name:"3D game day: on defense",manual:true,gd:true,steps:[
+    {find:()=>gdQ(".gdpanel .csnow")||gdQ(".gdpanel .csheet")||gdQ(".gdpanel .card"),title:"Your defensive call",text:"Same sheet, other side of the ball. Pick a coverage and a pressure before they snap. Your staff matches the personnel to theirs and keeps your call."},
+    {find:()=>gdQ(".r3hud"),title:"They decide when to snap",text:"The offense snaps at its own pace, so call early. If you do not call anything, your coordinator does it and the game goes on."}]},
   preseason:{tab:"preseason",name:"Preseason",steps:[
     {find:()=>tutH("Preseason "),title:"The preseason",text:"Three preseason games are really played across the league, injuries included. Starters play only part of each game, then the backups and rookies get snaps, and that playing time helps them learn the playbook."},
     {find:()=>tutP("Scouting budget"),title:"Scouting budget",text:"You have a number of points to spend on observing players. Each observation tells you more about a player you do not know well yet, such as a rookie or a free agent."},
@@ -219,6 +231,7 @@ function tutLiveArrive(){                     // appelé par renderLive : propos
 /* bouton « ? » : visite de l'écran courant + liste de toutes les visites */
 function tutOpen(id){
   closeModal();const t=TOURS[id];
+  if(t.gd){if(GD.on)return GD.tour(true);toast("Open a 3D game to see this tour.");return}
   if(t.manual){if(typeof LIVE!=="undefined"&&LIVE)tutStart(id);else toast("Open a live game to see this tour.");return}
   go(t.tab);
   let tries=0;const wait=setInterval(()=>{                         // l'écran se charge en asynchrone : on attend que la première étape à montrer existe (5 s au plus), sinon la visite perdrait ses premières étapes
