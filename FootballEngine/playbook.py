@@ -302,9 +302,9 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     PassConcept("deep", "Deep pass", "deep", _R(("WR", 0), ("WR", 1), ("WR", 2), ("TE", 0), ("RB", 0))),
     # concepts nommés
     PassConcept("slant", "Slant", "short", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
-                {"cover_1": 4, "man": 6, "cover_2": -3, "cover_3": 1, "cover_4": 2}),
+                {"cover_1": 4, "man": 6, "cover_2": -3, "cover_3": 1, "cover_4": 2}, yac=3.0, air_mult=1.3, comp_adj=-0.09),
     PassConcept("mesh", "Mesh", "short", _R(("TE", 0), ("WR", 1), ("WR", 2), ("RB", 0)),
-                {"cover_1": 5, "man": 7, "cover_2": -2, "cover_3": -4, "cover_4": -3}),
+                {"cover_1": 5, "man": 7, "cover_2": -2, "cover_3": -4, "cover_4": -3}, comp_adj=-0.22, yac=1.3),
     PassConcept("curl", "Curl", "intermediate", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": -1, "man": -3, "cover_2": 1, "cover_3": 5, "cover_4": 0}, air_mult=1.3, time_mult=0.7, scramble_mult=0.45),
     PassConcept("dig", "Dig", "intermediate", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
