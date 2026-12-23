@@ -24,13 +24,15 @@ TURNOVER = 45.0
 WORKED, UNWORKED = 100.0, 30.0        # maîtrise d'un jeu bien travaillé / jamais travaillé
 COV_MIX = {"cover_3": 0.3, "cover_1": 0.2, "cover_2": 0.15, "cover_4": 0.15, "man": 0.07, "cover_6": 0.08, "two_man": 0.05}
 BLITZ_MIX = {"none": 0.75, "lb": 0.14, "db": 0.08, "all_out": 0.03}
-# seuils (décembre 2026, 360 tirages) : mauvais = moins de la moitié du jeu médian contre une défense non préparée ;
-# trop fort = nettement au-dessus du 9e décile des jeux contre une défense qui les attend (passes 1,6 sans tags ; courses 1,5)
-BAD = {"pass": 3.9, "run": 2.9}
-TOO_STRONG = {"pass": 4.1, "run": 2.5}          # passes : 3,0 sans tags + 1,1 de gain moyen du tag juste (tags comptés depuis décembre 2026 : 9e décile 3,4, max 5,0 sur 72 jeux)
-# tags offensifs (décembre 2026, 72 jeux de passe x 7 appels, 100 tirages) : le tag juste rapporte 1,1 yard en moyenne (0,9 à 1,3 selon la
-# couverture, médiane 1,0), le tag à côté coûte 0,5. Un jeu dont le tag juste rapporte en moyenne plus du double est hors norme.
-TAG_GAIN_MAX = 2.2
+# seuils (recalés le 23 décembre 2026 sur les jeux du livre, données propres, 180 tirages, après les calibrations du moteur 2D) :
+# mauvais = moins de la moitié du jeu médian contre une défense non préparée (passes : médiane 8,6 ; courses 5,5) ;
+# trop fort = nettement (20 %) au-dessus du 9e décile des jeux contre une défense qui les attend, tags compris (passes : médiane 2,8, 9e décile 6,2, max 7,6 ;
+# courses : médiane 0,5, 9e décile 2,05, max 4,1). Refaire la mesure quand le moteur bouge : python -m FootballEngine.play_lab 180
+BAD = {"pass": 4.3, "run": 2.8}
+TOO_STRONG = {"pass": 7.5, "run": 2.5}
+# tags offensifs (23 décembre 2026, 73 jeux de passe x 4 appels, 120 tirages, données propres) : le tag juste rapporte 1,3 yard en moyenne
+# (9e décile 2,7, max 4,2), le tag à côté coûte 0,6. Un jeu dont le tag juste rapporte plus du double est hors norme.
+TAG_GAIN_MAX = 2.7
 TAG_CALLS = (("cover_2", "none"), ("cover_3", "none"), ("man", "none"), ("cover_3", "lb"))
 
 
