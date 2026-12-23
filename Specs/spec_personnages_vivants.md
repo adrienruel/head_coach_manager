@@ -215,7 +215,7 @@ Aujourd'hui les retraites sont traitées en début d'intersaison (`Game/lifecycl
 | Joueur marquant de votre équipe | Carte d'adieu dans la liste |
 | Les autres | Simple liste |
 
-- Le plein écran reste rare : 0 à 2 par intersaison.
+- Le plein écran reste rare : 0 à 3 par intersaison.
 - Il annonce ce qui suit : éligibilité au Hall of Fame dans 5 saisons, ou reconversion comme coach.
 - Si le joueur devient coach, vous pouvez lui proposer un poste depuis cet écran.
 - Les coachs marquants, et les rivaux, ont aussi droit à leur départ.
