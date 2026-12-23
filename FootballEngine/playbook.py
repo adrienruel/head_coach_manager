@@ -281,6 +281,8 @@ class PassConcept:
     fit: Dict[str, float] = field(default_factory=dict)      # couverture -> points pour l'attaque (positif = favorable)
     yac: float = 0.0                                         # yards après la réception en plus (écrans)
     air_scale: float = 1.0                                   # part des yards en l'air (écran : très court)
+    air_mult: float = 1.0                                    # recalage sur le 2D : profondeur moyenne des passes (sans être un écran)
+    comp_adj: float = 0.0                                    # recalage sur le 2D : probabilité de complétion
     play_action: bool = False                                # fausse remise : profite de la menace de la course
     fit_blitz: float = 0.0                                   # points pour l'attaque quand la défense blitze
     trick: bool = False                                      # jeu « truqué » : privilégié par les coachs qui aiment les trick plays
@@ -320,9 +322,9 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     PassConcept("corner", "Corner", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0)),
                 {"cover_1": 2, "man": 3, "cover_2": 6, "cover_3": 1, "cover_4": -5}),
     PassConcept("pa_post", "Play action post", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
-                {"cover_1": 3, "man": 4, "cover_2": 4, "cover_3": -1, "cover_4": -3}, play_action=True),
+                {"cover_1": 3, "man": 4, "cover_2": 4, "cover_3": -1, "cover_4": -3}, play_action=True, air_mult=0.7),
     PassConcept("pa_boot", "Play action boot", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
-                {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 3, "cover_4": 1}, play_action=True),
+                {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 3, "cover_4": 1}, play_action=True, comp_adj=-0.15, air_mult=0.95),
     # --- jeu rapide (West Coast / Air Raid) : timing, ballon sorti vite
     PassConcept("stick", "Stick", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 1, "man": -1, "cover_2": 2, "cover_3": 4, "cover_4": 2}),

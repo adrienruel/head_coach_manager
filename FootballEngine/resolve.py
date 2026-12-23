@@ -713,12 +713,12 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     # 4. lancer
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
     p_comp = clip(Tuning.COMP_BASE[depth] + Tuning.COMP_OPEN_SLOPE * chosen_o + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
-                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85), 0.04, 0.95)
+                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj, 0.04, 0.95)
     profile = 1.0 if concept.air_scale < 1.0 else air_profile(chosen)                # un écran reste un écran, quel que soit le receveur
     p_comp = clip(p_comp - Tuning.WR_AIR_CATCH * max(0.0, profile - 1.0), 0.04, 0.95)
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]
-    mu *= concept.air_scale * profile
+    mu *= concept.air_scale * profile * concept.air_mult
     hi = int(round(hi * max(1.0, profile)))
     if depth != "short":                                       # un bras fort met le ballon plus loin dans la fenêtre
         mu *= 1.0 + ARM_AIR * (q["arm_talent"] - ARM_REF)

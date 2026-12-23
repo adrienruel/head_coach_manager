@@ -99,3 +99,10 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Match (120 matchs) : 7,20 / 7,11 yards par passe, cmp 65 / 65 %, interceptions 0,58 / 0,60, sacks 2,62 / 2,52, ypc 4,23 / 4,30, points 21,9 / 20,7.
 - Reste : la queue explosive du court (20+ à 0,6 % en abstrait contre 3,5 % en 2D : demande une distribution de yards après réception à queue lourde), pa_boot et pa_post (abstrait 8,7 et 10,6 yards par passe contre 7,2 et 7,2), points +1,3, scrambles (abstrait 1-2 % contre 4-7 % en 2D), coup de pied, pénalités. Tolérances du test d'accord resserrées (ypa 0,5, cmp 0,03).
 - Deuxième passage (23/12) : yards après réception en loi gamma (forme 0,75 : médiane bien sous la moyenne, longue queue, comme le 2D) au lieu d'une gaussienne + gros gain artificiel ; moyennes court 6,3 / intermédiaire 3,9 ; échappées du QB (SCRAMBLE_BASE 0,27) ; balle jetée en poche propre ramenée à 0,04. Résultat : 20+ du court 3,4 % (2D 3,5 %), échappées 3,1 / 5,7 / 6,9 % (2D 3,7 / 5,4 / 6,8 %), balles jetées 6,0 / 7,8 / 10,2 % (2D 4,3 / 5,6 / 9,9 %), par dropback 4,51 / 6,64 / 6,85 (2D 4,59 / 6,64 / 6,29). Match (120) : points 21,1 / 20,7, yards par passe 7,06 / 7,11, sacks 2,50 / 2,52, ypc 4,38 / 4,30, interceptions 0,58 / 0,60. Reste : 20+ de l'intermédiaire (6 % contre 9 %), pa_boot / pa_post, balles jetées courtes un peu hautes.
+
+### Étape 2, passe 3 : pa_boot et pa_post (abstrait aligné sur le 2D)
+- `PassConcept` gagne `air_mult` (profondeur moyenne, sans le comportement « écran » de `air_scale`) et `comp_adj` (complétion), recalages sur le 2D.
+- pa_post : `air_mult=0.7` → y/att 14.3 → 10.7 (2D 10.5), y/cmp 22.9 → 17.1 (2D 17.6), 20+ 45 % → 20 % (2D 19 %).
+- pa_boot : `comp_adj=-0.15`, `air_mult=0.95` → cmp 87 → 73 % (2D 73,5 %), y/att 12.3 → 10.1 (2D 9.3).
+- Reste : waggle et curl sont plus hauts en 2D (16.1 et 15.0 y/att contre 12.1 et 11.7 en abstrait), scrambles des boots (abstrait 7,5 % contre 0–2 % en 2D), sprint_out (sacks 5,6 % contre 2,1 %).
+- Mesuré sur données propres (worktree) : 79 tests moteur passent ; en local `test_both_engines_agree` échoue sur `pass_td` à cause des données locales qui gonflent le 2D.
