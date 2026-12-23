@@ -34,6 +34,23 @@ def allowed(slot: str):
     return ALLOWED["OL" if slot in OL else slot if slot in ("QB", "RB", "RB2") else slot[:-1]]
 
 
+def own_formations(team_name: str) -> Dict[str, dict]:
+    """Les formations dessinées par le joueur (enregistrées, ou d'un jeu perso) : {clé « my:... »: {"label", "personnel"}}. Alignées comme une formation du jeu, elles en gardent la clé."""
+    from FootballEngine import custom_play as CP, looks as LK, team_settings as TS
+    cfg, out = TS.get(team_name), {}
+    for p in (cfg.get("custom_formations") or []) + (cfg.get("custom_plays") or []):
+        try:
+            spots = LK._spots(CP.CF.Spot(str(a), str(b), float(c), float(d)) for a, b, c, d in p["spots"])
+            out.setdefault(LK.own_id(p["snap"], spots), {"label": p["name"], "personnel": p["personnel"]})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def _own_key(key: str) -> bool:
+    return key.startswith("my:") and len(key) == 11 and key[3:].isalnum()
+
+
 def keys(side: str) -> Dict[str, str]:
     """Packages réglables d'un côté du ballon : {clé: libellé}."""
     if side == "defense":
@@ -50,6 +67,8 @@ def slots(side: str, key: str) -> List[str]:
         p = DEF_PERSONNEL[key[2:]]
         n = {"DL": p.dl, "LB": p.lb, "CB": p.cb, "S": p.s}
         return [s for s in DEFENSE if int(s[-1]) <= n[s[:-1]]]
+    if _own_key(key):                                       # le personnel d'une formation du joueur est connu de l'écran, pas de la clé
+        return list(OFFENSE)
     if key.startswith("p:"):
         p = OFF_PERSONNEL[key[2:]]
         n = {"RB": 1 if p.rb else 0, "RB2": 2 if p.rb > 1 else 0, "WR": p.wr, "TE": p.te}
@@ -64,11 +83,11 @@ def clean(packages: Optional[dict]) -> Optional[dict]:
     out = {}
     for side in ("offense", "defense"):
         for key, row in ((packages or {}).get(side) or {}).items():
-            if key not in keys(side):
+            if key not in keys(side) and not (side == "offense" and _own_key(key)):
                 raise ValueError(f"Unknown package: {key}")
             for slot, pid in (row or {}).items():
                 if slot not in slots(side, key):
-                    raise ValueError(f"This spot does not exist in {keys(side)[key]}: {slot}")
+                    raise ValueError(f"This spot does not exist in {keys(side).get(key, "this formation")}: {slot}")
                 if pid:
                     if pid in out.get(side, {}).get(key, {}).values():
                         raise ValueError("The same player cannot fill two spots.")
@@ -106,13 +125,16 @@ def _swap(team, unit, row: Dict[str, str]) -> List[str]:
     return done
 
 
-def apply(team, unit, side: str, personnel: str, formation: Optional[str] = None) -> List[str]:
+def apply(team, unit, side: str, personnel: str, formation: Optional[str] = None, custom=None) -> List[str]:
     """Pose les substitutions de l'équipe sur l'unité déjà composée. Retourne les places changées ([] sans réglage)."""
     table = (getattr(team, "packages", None) or {}).get(side)
     if not table:
         return []
     row = dict(table.get(f"p:{personnel}") or {})
-    special = table.get((FORMATIONS.get(formation) or {}).get("set")) if formation else None
+    if custom is not None:                                  # jeu dessiné : c'est l'alignement qui compte, pas le snap
+        from FootballEngine import looks as LK
+        formation = LK.formation_id(formation, custom)
+    special = table.get(FORMATIONS[formation]["set"] if formation in FORMATIONS else formation) if formation else None
     if special:
         row = {s: v for s, v in row.items() if v not in special.values()}
         row.update(special)
@@ -135,6 +157,8 @@ def view(team, side_open=("offense", "defense"), numbers=None) -> dict:
     pos_of = {"offense": ("QB", "RB", "WR", "TE", "OL"), "defense": ("DL", "LB", "CB", "S")}
     names = lambda p: {"id": p.id, "name": p.name, "pos": p.position, "role": p.role or "", "num": numbers.get(p.id), "grade": round(p.grade), "energy": round(getattr(p, "energy", 100.0)),       # noqa: E731
                        "resting": bool(getattr(p, "resting", False)), "out": bool(getattr(p, "out", False))}
+    own = own_formations(team.name) if "offense" in side_open else {}
+    mine = [{"key": k, "label": f["label"], "own": True, "slots": [{"slot": s, "from": list(allowed(s))} for s in slots("offense", f"p:{f['personnel']}")]} for k, f in own.items()]
     return {"sides": {side: {"positions": {pos: [names(p) for p in team.players.get(pos, [])] for pos in pos_of[side]},
-                             "packages": [{"key": k, "label": lab, "slots": [{"slot": s, "from": list(allowed(s))} for s in slots(side, k)]} for k, lab in keys(side).items()],
+                             "packages": [{"key": k, "label": lab, "slots": [{"slot": s, "from": list(allowed(s))} for s in slots(side, k)]} for k, lab in keys(side).items()] + (mine if side == "offense" else []),
                              "set": (getattr(team, "packages", None) or {}).get(side) or {}} for side in side_open}}

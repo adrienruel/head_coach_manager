@@ -44,12 +44,14 @@ class LiveController:
         them = game.other(me)
         burned = LK.labelled(LK.burned(game.tend[them].looks[me], game.teams[them].dc.gameplanning), me)      # ce que leur défense a lu chez vous
         ans = self.live.ask("offense", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "clock_mode": game._clock_mode(), "burned": burned[:6],
-                                        "nh_package": game._nh_package(game.teams[game.offense]), "sheet": self._box(game, s, self.live.sheet, self.live.staff_sheet),
+                                        "nh_package": game._nh_package(game.teams[game.offense]), "nh_calls": suggest.no_huddle(game, s, me), "fg": game.field_goal_odds(me), "sheet": self._box(game, s, self.live.sheet, self.live.staff_sheet),
                                         "suggest": suggest.offense(game, s) if self.live.real and "offense" not in self.live.delegated else None})
         if ans is not None and ans.get("delay"):
             return OffCall("11", "delay", "delay", None, None)
         if ans is not None and ans.get("spike"):
             return OffCall("11", "spike", "spike", None, None)
+        if ans is not None and ans.get("special"):                # field goal ou punt sans attendre la 4e tentative
+            return OffCall("11", ans["special"], ans["special"], None, None)
         if ans is not None and ans.get("custom"):
             from Game import play_designer
             cp = play_designer.saved_play(self.live.user, ans["custom"])
@@ -87,7 +89,8 @@ class LiveController:
         ans = self.live.ask("presnap", {"down": s.down, "distance": s.distance, "yard_line": s.yard_line, "look": view,
                                         "show": {"count": len(look.get("shown") or []), "real": seen[0], "total": seen[1]},
                                         "call": {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag,
-                                                 "formation": call.formation}})
+                                                 "formation": call.formation},
+                                        "audibles": suggest.audibles(game, call, me)})
         if self.live.headset_off:                                        # trop tard pour parler au QB : il lit la défense et choisit seul
             return None
         if ans is not None and isinstance(ans.get("adjust"), bool):      # blitz montré : vous décidez d'y croire ou non
@@ -95,6 +98,20 @@ class LiveController:
         if ans is None or ans.get("keep"):
             return None
         return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
+
+    def hold(self, what, look, game):
+        """Les appels sont faits, le ballon n'est pas parti (horloge réelle) : l'écran met les équipes en place et le bouton Timeout reste ouvert."""
+        lv = self.live
+        if not lv.real or "timeout" in lv.delegated or what == "defense" and "defense" in lv.delegated:
+            return
+        them = game.other(lv.user) if what == "defense" else None
+        s = game.state()
+        lv.ask("set", {"what": what, "offense": game.offense, "down": s.down, "distance": s.distance, "yard_line": s.yard_line,
+                       "look": view2d.look_view(look(), them, lv.user, s.down, s.distance, s.yard_line) if look and not (lv.auto or lv.skip_to) else None})
+
+    def take_recall(self):
+        r, self.live.recall = self.live.recall, False
+        return r
 
     def headset_off(self):
         return self.live.headset_off
@@ -150,6 +167,7 @@ class LiveMatch:
     def __init__(self, save, game_row, real=False):
         self.real = bool(real)                               # mode 3D « Game day » : horloge et play clock réelles
         self.elapsed, self.expired = None, False
+        self.recall = False                                  # temps mort pris après les appels : l'avant-snap recommence
         self.headset_off = False                             # vrai si le snap part casque coupé (moins de 15 secondes de play clock)
         self.year, self.week = save["year"], game_row["week"]
         self.preseason = int(game_row.get("preseason") or 0)             # 1 à 3 : match de présaison (rotation des titulaires, hors classement)
@@ -294,7 +312,7 @@ class LiveMatch:
                 e = payload.get("elapsed")
                 self.elapsed = max(0.0, min(float(e), 40.0)) if isinstance(e, (int, float)) and not isinstance(e, bool) else None
                 self.expired = bool(payload.get("expired"))
-                if self.pending["kind"] == "presnap" and self.elapsed is not None:
+                if self.pending["kind"] == "presnap" and self.elapsed is not None and payload.get("action") != "timeout":
                     left = self.pending["clk"]["pc"] - self.elapsed
                     if payload.get("keep") or payload.get("action") == "auto":
                         self.headset_off = left <= gameclock.HEADSET_CUT
@@ -386,13 +404,23 @@ class LiveMatch:
         team_settings.update(self.user, {"packages": team.packages})
 
     def _timeout(self):
-        """Temps mort demandé pendant l'avant-snap (horloge réelle) : la décision en cours reste ouverte, la play clock repart à 25."""
+        """
+        Temps mort demandé à n'importe quel moment de l'avant-snap (horloge réelle) ; la play clock repart à 25. Avant l'appel, la décision en cours reste ouverte.
+        Une fois le jeu appelé (à la ligne, ou en défense pendant qu'ils se placent), les appels sont annulés : on revient au banc et on rappelle.
+        """
         g = self.game
-        if self.pending["kind"] not in ("offense", "defense", "fourth"):
+        called = self.pending["kind"] in ("presnap", "set")
+        if not called and self.pending["kind"] not in ("offense", "defense", "fourth"):
             raise ValueError("You can't call a timeout now.")
         if g.timeouts.get(self.user, 0) <= 0:
             raise ValueError("No timeouts left.")
         g._real_timeout(self.user, self.take_elapsed() or 0.0)
+        if called:
+            self.mark = len(g.events)
+            previous, self.recall, self.answer = self.pending["id"], True, {"keep": True}
+            self.cond.notify_all()
+            self.cond.wait_for(lambda: self.finished or (self.pending is not None and self.pending["id"] != previous), timeout=WAIT_SECONDS)
+            return self.state()
         g._plan_snap()
         self.pending["clk"] = self._clocks()
         self.mark = len(g.events)                            # ce temps mort est déjà à l'écran : il ne fait pas partie des actions à montrer ensuite
@@ -405,6 +433,10 @@ class LiveMatch:
                 return {"delay": True}
             if payload.get("spike"):
                 return {"spike": True}
+            if payload.get("special"):
+                if payload["special"] not in ("fg", "punt"):
+                    raise ValueError("Unknown special teams play.")
+                return {"special": payload["special"]}
             c = payload.get("call") or {}
             if c.get("custom"):                                # jeu personnalisé enregistré (Play designer)
                 from Game import play_designer
@@ -432,6 +464,8 @@ class LiveMatch:
             call = {"kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None}
             validate_off_call(OffCall("11", call["kind"], call["play"], call["tag"], None))
             return call
+        if kind == "set":
+            return {"keep": True}
         if kind == "fourth":
             if payload.get("choice") not in ("go", "fg", "punt"):
                 raise ValueError("Invalid selection.")

@@ -8,8 +8,8 @@ import dataclasses
 import random
 from typing import List
 
-from FootballEngine import ai as ai_mod, concepts
-from FootballEngine.playbook import BLITZES, COVERAGES, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine import ai as ai_mod, audibles as AU, concepts
+from FootballEngine.playbook import BLITZES, COVERAGES, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
 DRAWS = 24                        # appels tirés avant de choisir les plus représentatifs
 
@@ -130,3 +130,75 @@ def sheet(game, me: str, side: str = "offense") -> dict:
         s, n = dataclasses.replace(game.state(), quarter=1, clock=900, diff=0, down=down, distance=distance, yard_line=yard), callsheet.DEFAULT[side][key]
         out[key] = _strip(_offense_box(game, s, n, me) if side == "offense" else _defense_box(game, s, {"2nd_short": "12", "3rd_short": "12", "goal_line": "22"}.get(key, "11"), n, me))
     return out
+
+
+NH_CALLS, AUDIBLES = 8, 6             # sans huddle et à la ligne, on ne crie pas tout le playbook : quelques jeux répétés
+_DEPTHS = {"short": 0, "intermediate": 1, "deep": 2}
+
+
+def _depth_gap(play: str, distance: int) -> int:
+    """Écart entre la profondeur du concept et ce qu'il faut gagner (0 : pile dans la zone utile)."""
+    want = 0 if distance <= 4 else 1 if distance <= 12 else 2
+    return abs(_DEPTHS.get(PASS_CONCEPTS[play].depth, 1) - want)
+
+
+def no_huddle(game, s, me: str) -> List[dict]:
+    """
+    Les jeux qu'on peut appeler sans huddle : le paquet no huddle, avec le personnel déjà sur le terrain, les plus utiles à cette distance d'abord.
+    Un paquet écrit par le joueur est montré en entier ; celui du staff est réduit à NH_CALLS jeux : 3 courses au plus, et toujours une passe courte, une moyenne et une longue.
+    """
+    from FootballEngine.nohuddle import BASIC
+    pack = game._nh_package(game.teams[me])
+    forced = bool(getattr(game.teams[me], "nh_package", None))
+    last = game._last_snap
+    onfield = last[1] if last and last[0] == me else "11"
+    runs = [p for p in pack if p in RUN_PLAYS]
+    passes = sorted((p for p in pack if p in PASS_CONCEPTS and (forced or p not in BASIC)), key=lambda p: _depth_gap(p, s.distance))       # tri stable : l'ordre du staff départage
+    if not forced:
+        runs = runs[:2 if s.down >= 3 and s.distance >= 7 else 3]
+        rank = {d: [p for p in passes if PASS_CONCEPTS[p].depth == d] for d in _DEPTHS}                  # deux jeux par profondeur d'abord : un court, un moyen et un long restent possibles
+        passes = sorted(passes, key=lambda p: rank[PASS_CONCEPTS[p].depth].index(p) >= 2)[:NH_CALLS - len(runs)]
+        missing = [p for p in BASIC if p in pack and all(PASS_CONCEPTS[x].depth != PASS_CONCEPTS[p].depth for x in passes)]       # une passe générique pour chaque profondeur absente
+        passes = passes[:NH_CALLS - len(runs) - len(missing)] + missing
+    out = []
+    for kind, plays in (("pass", passes), ("run", runs)):
+        for play in plays:
+            for pers in dict.fromkeys((onfield, "11")):
+                call = ai_mod.OffCall(pers, kind, play, None, None, None)
+                try:
+                    ai_mod.validate_off_call(call)
+                except ValueError:
+                    continue
+                if kind == "run" and not (AU._run_ok(RUN_PLAYS[play], pers) or forced and OFF_PERSONNEL[pers].rb >= RUN_PLAYS[play].min_rb):
+                    continue
+                out.append(_off_dict(call))
+                break
+    return out
+
+
+def audibles(game, call, me: str) -> List[dict]:
+    """
+    Les jeux que le quarterback peut crier à la ligne : la feuille d'audibles (la vôtre, sinon celle du staff), complétée par le paquet no huddle,
+    seulement ceux qui se jouent avec ce personnel et cette formation. AUDIBLES au plus, avec des courses et des passes.
+    """
+    from FootballEngine.nohuddle import BASIC
+    team = game.teams[me]
+    rows = [(r["kind"], r["play"]) for r in game._audible_sheet(team, "offense")]
+    rows += [("run" if p in RUN_PLAYS else "pass", p) for p in game._nh_package(team) if p not in BASIC]
+    rows += [("pass", p) for p in BASIC] + [("run", p) for p in ("inside_center", "outside_left", "outside_right", "draw")]
+    out = {"run": [], "pass": []}
+    for kind, play in dict.fromkeys(rows):
+        if play == call.play or play not in (RUN_PLAYS if kind == "run" else PASS_CONCEPTS) or kind == "run" and not AU._run_ok(RUN_PLAYS[play], call.personnel):
+            continue
+        try:
+            ai_mod.validate_off_call(ai_mod.OffCall(call.personnel, kind, play, None, None, None))
+        except ValueError:
+            continue
+        if kind == call.kind and call.formation and not ai_mod.formation_allowed(call.formation, call.personnel, kind):
+            continue
+        if concepts.PLAY_CONCEPT.get(play, play) in {concepts.PLAY_CONCEPT.get(x, x) for x in out[kind]} and len(out[kind]) >= 2:
+            continue
+        out[kind].append(play)
+    n_run = min(len(out["run"]), max(2, AUDIBLES - len(out["pass"])))
+    picked = [("run", p) for p in out["run"][:n_run]] + [("pass", p) for p in out["pass"][:AUDIBLES - n_run]]
+    return [{"kind": k, "play": p, "label": (RUN_PLAYS if k == "run" else PASS_CONCEPTS)[p].name} for k, p in picked]

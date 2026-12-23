@@ -33,16 +33,26 @@ const nowHtml=(n,label,card,line,also)=>`<section class="csnow ${TONE[n.key]}"><
 /* lignes d'une case : courses puis passes quand elle est longue (l'indice reste celui de la feuille) */
 const split=(list,run,line,names)=>{const r=list.map((e,i)=>({e,i}));if(list.length<7)return r.map(x=>line(x.e,x.i)).join("");const A=r.filter(x=>run(x.e)),B=r.filter(x=>!run(x.e));
   return [[names[0],A],[names[1],B]].filter(g=>g[1].length).map(([t,g])=>`<h4>${t}</h4>${g.map(x=>line(x.e,x.i)).join("")}`).join("")};
-function entry(from,key,i){const sh=LIVE.call_sheet;return from==="suggest"?LIVE.pending.suggest[i]:from==="now"?nowPlays(LIVE.pending).list[i]:sh[from][key][i]}
+function entry(from,key,i){const sh=LIVE.call_sheet;return from==="suggest"?LIVE.pending.suggest[i]:from==="now"?nowPlays(LIVE.pending).list[i]:from==="nh"?LIVE.pending.nh_calls[i]:sh[from][key][i]}
 function call(from,key,i){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="offense")return;const e=entry(from,key,i);if(!e)return;
   const {label,detail:_,...c}=e;liveSend({action:"call",call:{...c,no_huddle:nhOn(p)}})}
+/* sans huddle, on ne crie que quelques jeux répétés (suggest.no_huddle) : le reste de la feuille est rangé */
+const nhNote="same players on the field, only what you have rehearsed. Change it in the Playbook tab";
+const nhOnly=p=>nhOn(p)&&p.nh_calls&&p.nh_calls.length?p.nh_calls:null;
+/* field goal ou punt sans attendre la 4e tentative ; mis en avant quand la mi-temps ou le match se joue là-dessus */
+function kicks(l,p){const f=p.fg,pc=f?Math.min(99,Math.round(f.probability*100)):0,late=(l.quarter===2||l.quarter>=4)&&l.clock<=40;
+  return(f&&f.probability>=.05?`<button class="btn${late?" primary":""}" onclick="CS.kick('fg')" title="Kick it now, without waiting for 4th down">Field goal (${f.distance} yds, ${pc}%)</button>`:"")+`<button class="btn" onclick="CS.kick('punt')" title="Punt now, without waiting for 4th down">Punt</button>`}
+async function kick(k){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="offense")return;const late=(LIVE.quarter===2||LIVE.quarter>=4)&&LIVE.clock<=120;
+  if(k==="punt"&&p.down<4&&!await uiConfirm(`Punt on ${ordinal(p.down)} down? You give the ball back.`))return;if(k==="fg"&&p.down<4&&!late&&!await uiConfirm(`Kick on ${ordinal(p.down)} down? You give up the remaining downs.`))return;
+  if(LIVE.pending&&LIVE.pending.id===p.id)liveSend({action:"call",special:k})}
 function offense(l){
   const p=l.pending,o=l.options,b=book("m"),sh=l.call_sheet,side=LS.side||"plan",label=k=>(sh.situations.find(s=>s.id===k)||{}).label||"",kit=(l.kits||{})[l.user]||{};
   const foot=`<div class="row csfoot">
     <label title="${p.clock_mode==="milk"?"5-minute offense: you are running the clock, no huddle is not allowed.":"Skip the huddle: faster snaps, your personnel stays on the field, the defense cannot change its call. Only plays from your no-huddle package are executed well."}"><input type="checkbox" ${nhOn(p)?"checked":""} ${p.clock_mode==="milk"?"disabled":""} onchange="LS.nh=this.checked;renderLive()"> No huddle${p.clock_mode==="hurry"?" (2-minute offense)":p.clock_mode==="milk"?" (5-minute offense)":""}${nhOn(p)&&LS.play&&!(p.nh_package||[]).includes(LS.play)?` <b class="bad">not in your package</b>`:""}</label>
-    <span class="row ml-auto">${side==="all"?`<button class="btn primary" onclick="liveCall()" ${LS.play||LS.custom?"":"disabled"}>Call play</button>`:""}${(l.quarter===2||l.quarter===4)&&l.clock<=120&&p.down<=3?`<button class="btn" onclick="liveSend({action:'call',spike:true})" title="Throw the ball away to stop the clock (uses a down)">Spike the ball</button>`:""}<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button></span></div>`;
-  let body;
-  if(side==="all")body=allPlays("m","");
+    <span class="row ml-auto">${kicks(l,p)}${side==="all"&&!nhOnly(p)?`<button class="btn primary" onclick="liveCall()" ${LS.play||LS.custom?"":"disabled"}>Call play</button>`:""}${(l.quarter===2||l.quarter===4)&&l.clock<=120&&p.down<=3?`<button class="btn" onclick="liveSend({action:'call',spike:true})" title="Throw the ball away to stop the clock (uses a down)">Spike the ball</button>`:""}<button class="btn" onclick="liveAuto()" title="The coordinator calls this play">Let the coordinator decide</button></span></div>`;
+  let body;const nh=nhOnly(p);
+  if(nh)body=`<section class="csnow d1"><h3>No huddle<small>${esc(nhNote)}</small></h3><div class="cscards">${nh.map((e,i)=>`<button class="cscard" onclick="CS.call('nh','',${i})">${draw(b,e)}<b><kbd>${i+1}</kbd>${esc(nameOf(o,e))}</b><span>${esc(e.kind==="run"?"run":"pass")}${tally(((sh.called||{})[e.play]||[])[0])}</span></button>`).join("")}</div></section>`;
+  else if(side==="all")body=allPlays("m","");
   else{
     const n=nowPlays(p),empty=!Object.keys(sh.mine).length,find=e=>row(o,b,e.x,{click:e.c,called:sh.called});
     body=nowHtml(n,label(n.key),(e,i)=>`<button class="cscard${n.from==="mine"?"":" pen"}" onclick="CS.call('now','',${i})">${draw(b,e)}<b><kbd>${i+1}</kbd>${esc(nameOf(o,e))}</b><span>${esc([persOf(b,e),detail(o,e)].filter(Boolean).join(", "))}${tally(((sh.called||{})[e.play]||[])[0])}</span></button>`,
@@ -51,7 +61,7 @@ function offense(l){
       <div class="csgrid">${sh.situations.map(s=>{const mine=(sh.mine[s.id]||[]).length,from=mine?"mine":"staff",list=sh[from][s.id]||[];
         return `<section class="csbox ${TONE[s.id]}${mine?"":" pen"}${sh.now.includes(s.id)?" now":""}"><h3>${esc(s.label)}</h3>${split(list,e=>kindOf(o,b,e)==="run",(e,i)=>e.custom&&b&&!mineOf(b,e)?"":row(o,b,e,{click:`CS.call('${from}','${s.id}',${i})`,called:sh.called}),["Runs","Passes"])}</section>`}).join("")}</div>
       <p class="cskey">${empty?"You wrote no sheet for this game, so your coordinator filled it in (blue ink). Write yours at the Monday coaches meeting.":"Black ink: your plays. Blue ink: added by your coordinator."} Gray number: run. Tally marks: calls in this game.</p>`}
-  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m",`Your offense`,`${ordinal(p.down)} & ${p.distance>=100-p.yard_line?"goal":p.distance} at ${ballOn(l,p)}`,sides("m",side))}<div class="csbody">${body}</div>${foot}</div>`}
+  return `<div class="csheet" style="--team:${esc(kit.fill||"#1b2430")};--team-ink:${esc(kit.text||"#fff")}">${head("m",`Your offense`,`${ordinal(p.down)} & ${p.distance>=100-p.yard_line?"goal":p.distance} at ${ballOn(l,p)}`,nh?"":sides("m",side))}<div class="csbody">${body}</div>${foot}</div>`}
 
 /* ---------- verso : tout le playbook (match et lundi) ---------- */
 function allPlays(c,action){
@@ -139,9 +149,8 @@ function decision(l){const p=l.pending,c=choices(l,p),kit=(l.kits||{})[l.user]||
 function decide(i){const p=LIVE&&LIVE.pending;if(!p)return;const x=choices(LIVE,p).list[i];if(x)liveSend({action:"call",choice:x[0]})}
 /* ce qu'on vient d'appeler en défense, en quelques mots (rappel à l'écran jusqu'au snap) */
 const calledD=c=>dlab(LIVE.options.coverage,c.coverage)+", "+[c.personnel,ddetail(LIVE.options,c)].filter(Boolean).join(", ");
-/* changement de jeu à la ligne */
-function audibles(o,list,kind){const groups=[];list.forEach(x=>{const k=x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
-  return `<div class="csheet"><div class="cscols">${groups.map(g=>`<section class="csbox"><h3>${esc(g.k)}</h3>${g.list.map(x=>`<div class="csr"><button class="csl" onclick="liveSend({action:'call',call:${q({kind,play:x.id})}})"><b>${esc(x.label)}</b></button></div>`).join("")}</section>`).join("")}</div></div>`}
+/* changement de jeu à la ligne : les quelques jeux que le QB peut crier (suggest.audibles) */
+const audibles=list=>`<div class="csaud">${list.map(x=>`<button class="btn" onclick="liveSend({action:'call',call:${q({kind:x.kind,play:x.play})}})"><span class="muted">${x.kind==="run"?"Run":"Pass"}</span> <b>${esc(x.label)}</b></button>`).join("")}</div>`;
 
 /* ---------- lundi : on écrit la feuille ---------- */
 const isD=()=>wk.unit==="defense",data=()=>isD()?sheet.defense:sheet.sheet;
@@ -163,8 +172,8 @@ function week(){
 async function save(next){try{sheet=await api("/api/call_sheet_set",{sheet:next,side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}
 const top0=()=>{const e=document.querySelector(".gdpanel");if(e)e.scrollTop=0};
 const focusFind=()=>{const e=document.getElementById("csq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
-return{offense,defense,decision,decide,calledD,audibles,call,callD,lab:nameOf,
-  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;if(n<=TOP)callD("now","",n-1);return true}if(["fourth","onside","timeout","halftime"].includes(p.kind)){decide(n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;if(n<=TOP&&nowPlays(p).list[n-1])call('now','',n-1);return true},
+return{offense,kick,defense,decision,decide,calledD,audibles,call,callD,lab:nameOf,
+  key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;if(n<=TOP)callD("now","",n-1);return true}if(["fourth","onside","timeout","halftime"].includes(p.kind)){decide(n-1);return true}if(p.kind==="offense"&&nhOnly(p)){if(p.nh_calls[n-1])call("nh","",n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;if(n<=TOP&&nowPlays(p).list[n-1])call('now','',n-1);return true},
   side(c,k){LS.side=k;redraw(c);top0()},cat(c,k){const s=S(c);s.cat=k;s.q="";redraw(c)},find(c,v){S(c).q=v;redraw(c);focusFind()},set(c,k,v){S(c)[k]=v;redraw(c)},
   pick(c,id){const s=S(c),o=opts(c),again=s.play===id;s.play=id;s.custom=null;if(s.only)s.formation=s.only;s.kind=o.run.some(x=>x.id===id)?"run":"pass";if(s.kind==="run")s.tag="";if(again&&live(c))liveCall();else{redraw(c);const a=document.querySelector(".csplay");if(a&&matchMedia("(max-width:640px)").matches)a.scrollIntoView({block:live(c)?"start":"center"})}},
   pickMine(c,i){const s=S(c);s.custom=cache.playbook.custom_plays[i].name;s.play=null;redraw(c)},
