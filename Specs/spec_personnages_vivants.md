@@ -203,7 +203,24 @@ La date de la semaine 1 est déjà calée (`Game/season_calendar.py`). Il reste 
 - Semaine courte après le lundi et avant le jeudi : effet sur la forme, les blessures et le programme d'entraînement.
 - Règles de flex : [NFL.com, procédures 2026](https://www.nfl.com/legal/flexible-scheduling-procedures).
 
-## 11. Cérémonie du Hall of Fame
+## 11. Retraites et Hall of Fame
+
+### 11.1 Écran de départ à la retraite
+
+Aujourd'hui les retraites sont traitées en début d'intersaison (`Game/lifecycle.py`) sans écran dédié. On en ajoute un, après ce traitement.
+
+| Qui part | Traitement |
+| --- | --- |
+| Légende de votre franchise, ou star de la ligue | Plein écran : carrière, surnom, plus forts souvenirs, mot d'adieu |
+| Joueur marquant de votre équipe | Carte d'adieu dans la liste |
+| Les autres | Simple liste |
+
+- Le plein écran reste rare : 0 à 2 par intersaison.
+- Il annonce ce qui suit : éligibilité au Hall of Fame dans 5 saisons, ou reconversion comme coach.
+- Si le joueur devient coach, vous pouvez lui proposer un poste depuis cet écran.
+- Les coachs marquants, et les rivaux, ont aussi droit à leur départ.
+
+### 11.2 Cérémonie du Hall of Fame
 
 L'élection et un article existent (`Game/hall_of_fame.py`, `Game/news_events.py`). On ajoute un écran par intronisé (carrière, surnom, souvenirs) et un discours qui cite les coachs et coéquipiers marquants.
 
@@ -243,7 +260,7 @@ Une rivalité naît de faits, reste rare et dure plusieurs saisons.
 
 - **Propriétaire** : une lubie (stars, jeunes, économies, spectacle) qui colore ses attentes.
 - **Scènes avec les joueurs** : les demandes existantes (`Game/chemistry.py`) deviennent des dialogues selon le caractère.
-- **Rituels** : arrivée des rookies, vote des capitaines, adieux d'un vétéran.
+- **Rituels** : arrivée des rookies, vote des capitaines, adieux d'un vétéran (voir 11.1).
 
 ## 15. Avec ou sans LLM local
 
