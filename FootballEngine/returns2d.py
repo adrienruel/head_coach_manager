@@ -95,6 +95,25 @@ def _group(p) -> str:
 
 
 # ----------------------------------------------------------------------------- un retour
+def _stand_in(trace, team, kick_x: float, kind: str):
+    """
+    Trace seulement : une équipe sans kicker (ou sans punter) dans l'effectif botte quand même ; on montre un remplaçant à la frappe au lieu d'un ballon qui part
+    tout seul. Il n'a pas joué l'action (la simulation l'ignore) : il botte, avance un peu et s'arrête.
+    """
+    on = {p["id"] for p in trace["players"]}
+    order = (("P",) if kind != "punt" else ("K",)) + ("QB", "S", "WR", "CB")
+    p = next((x for pos in order for x in reversed(team.players.get(pos, [])) if x.id not in on and not getattr(x, "out", False)), None)
+    if p is None:
+        return
+    trace["players"].append({"id": p.id, "name": p.name, "team": "D", "label": "P" if kind == "punt" else "K", "group": "K"})
+    x0 = kick_x + (14.0 if kind == "punt" else 5.0)
+    for i, f in enumerate(trace["frames"]):
+        f.extend((int(round((x0 - min(11.0, 4.5 * i * trace["dt"])) * trace["scale"])), int(round(G.MID * trace["scale"]))))
+    for m in trace["marks"]:
+        if m["type"] == "kick":
+            m["player"] = p.id
+
+
 def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx: float = 0.0,
               record: bool = True, kicker=None, shown=None) -> ReturnResult:
     """
@@ -116,7 +135,10 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
         if p is not None:
             p.play_adj = ST_.exec_points(ST_.st_mastery(p, phases[id(p)]))
     try:
-        return _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown)
+        res = _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown)
+        if kicker is None and res.trace:
+            _stand_in(res.trace, cov_team, kick_x, kind)
+        return res
     finally:
         for p in blockers + cover + [ret]:
             if p is not None:
@@ -209,7 +231,7 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     frozen = ST.DYNAMIC and not punt                               # kickoff dynamique : les deux équipes attendent la réception
     while w.t < t_land - 1e-9:
         w.t += DT
-        if punt and abs(w.t - t_kick) < DT / 2 + 1e-9:
+        if punt and w.t - DT / 2 - 1e-9 <= t_kick < w.t + DT / 2 - 1e-9:
             w.mark("kick", player=kicker.id if kicker is not None else None)
         if frozen:
             for b_ in w.bodies:
@@ -413,6 +435,7 @@ def onside_2d(ret_team, kick_team, kicker, rng, expected: bool = True, ctx: floa
     t_roll = ONSIDE.T_ROLL * dist / 12.0
     w.flight = (kick_x, G.MID, bx, by, 0.0, t_roll)
     react = ONSIDE.REACT if expected else ONSIDE.REACT_SURPRISE      # l'équipe qui reçoit attend de lire le rebond (surprise : bien plus tard)
+    w.mark("kick", player=kicker.id if kicker is not None else None)
     w.frame()
     res = None
     loose_at = t_roll
@@ -456,4 +479,6 @@ def onside_2d(ret_team, kick_team, kicker, rng, expected: bool = True, ctx: floa
         res = OnsideResult(False, bx, None, expected)
     res.spot_x = bx
     res.trace = w.rec.export()
+    if kicker is None and res.trace:
+        _stand_in(res.trace, kick_team, kick_x, "onside")
     return res

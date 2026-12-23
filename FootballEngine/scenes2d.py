@@ -111,8 +111,8 @@ def _kick_units(off_t, def_t, phase: str, los: float, ball_y: float, spot: float
     for p, y in zip(wide, (4.5, G.FIELD_W - 4.5)):
         off.append(Slot(p, "G", _grp(p), los - 0.8, y))
     if holder is not None:
-        off.append(Slot(holder, "H", "K", spot + 0.1, ball_y + 0.55))
-    off.append(Slot(kicker, "P" if punt else "K", "K", spot - (0.0 if punt else 2.6), ball_y - (0.0 if punt else 1.9)))
+        off.append(Slot(holder, "H", "K", spot + 0.1, ball_y - 0.55))
+    off.append(Slot(kicker, "P" if punt else "K", "K", spot - (0.0 if punt else 2.6), ball_y + (0.0 if punt else 1.9)))                # droitier : il arrive par la gauche, le holder est à droite du ballon
     rush = [p for _, p in ST_.unit(def_t, "FGB")][:11]
     n = len(rush)
     dfn = [Slot(p, f"R{i + 1}", _grp(p), los + (0.9 if i < 9 else 4.5), ball_y + ((i - 4) * 1.25 if i < 9 else (-3.0 if i == 9 else 3.0))) for i, p in enumerate(rush[:n])]
@@ -156,7 +156,7 @@ def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: boo
                 b.hold(0.5)
         if k is not None:
             if 0.8 <= t <= t_kick + 0.2:
-                k.steer(spot - 0.35, ball_y - 0.25, factor=0.85)
+                k.steer(spot - 0.35, ball_y + 0.25, factor=0.85)
             else:
                 k.hold(0.5)
         if h is not None:

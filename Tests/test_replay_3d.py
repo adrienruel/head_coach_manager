@@ -42,6 +42,16 @@ class Payload(unittest.TestCase):
             top = max(((r[2 * i] - q[2 * i]) ** 2 + (r[2 * i + 1] - q[2 * i + 1]) ** 2) ** 0.5 / step for q, r in zip(f, f[1:]))
             self.assertLess(top, 25, (p["text"], top))
 
+    def test_every_kick_has_a_kicker_even_without_one_on_the_roster(self):
+        """Une équipe sans kicker (Chiefs dans les effectifs fournis) : un remplaçant botte à l'écran, jamais un ballon qui part tout seul."""
+        kicks = [p for p in self.plays if p["type"] in ("kickoff", "punt", "field_goal", "extra_point")]
+        self.assertGreater(len(kicks), 10)
+        for p in kicks:
+            marks = [m for m in p["trace"]["marks"] if m["type"] == "kick"]
+            self.assertEqual(len(marks), 1, p["text"])
+            self.assertIn(marks[0]["player"], {x["i"] for x in p["trace"]["players"]}, p["text"])
+            self.assertTrue(all(len(f) == 2 * len(p["trace"]["players"]) for f in p["trace"]["frames"]), p["text"])
+
     def test_the_figure_of_a_player_wears_his_number_and_his_colors(self):
         kits = view2d.with_numbers(view2d.kit_colors("Bears", "Chiefs"))
         pid, number = next(iter(kits["Bears"]["num"].items()))
