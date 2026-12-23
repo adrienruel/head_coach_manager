@@ -206,7 +206,8 @@ def check(custom: CP.CustomPlay, n: int = 360) -> Dict:
     """Jeu personnalisé contre son jeu de base ; `alert` si la version du joueur est trop forte (on prévient, rien n'est bloqué)."""
     new = grade(custom.play, n, custom)
     tags = tags_check(custom.play, n, custom)
-    return {"base": grade(custom.play, n), "custom": new, "tags": tags, "alert": new["verdict"] == "too_strong" or tags["too_strong"]}
+    return {"base": grade(custom.play, n), "custom": new, "tags": tags, "profile": profile(custom.play, n, custom),
+            "alert": new["verdict"] == "too_strong" or tags["too_strong"]}
 
 
 def tags_check(play: str, n: int = 360, custom=None) -> Dict:
@@ -216,6 +217,43 @@ def tags_check(play: str, n: int = 360, custom=None) -> Dict:
     rows = [tag_swing(play, c, max(20, n // 3), custom) for c in TAG_CALLS]
     gain, cost = _mean([r["gain"] for r in rows]), _mean([r["cost"] for r in rows])
     return {"gain": gain, "cost": cost, "too_strong": gain > TAG_GAIN_MAX}
+
+
+# ----------------------------------------------------------------------------- étiquettes : contre quoi le jeu est bon
+TAG_MIN_GAIN = 1.0              # yards par action au-dessus de la moyenne du jeu : seuil d'une étiquette (en plus de 2 écarts-types du tirage)
+TAG_MAX_EACH = 2                # au plus 2 « beater » et 2 « faible contre » par jeu : un jeu étiqueté partout ne dit plus rien
+BLITZ_CALLS = ("lb", "db", "all_out")
+
+
+def _sd(v):
+    m = _mean(v)
+    return (sum((x - m) ** 2 for x in v) / max(1, len(v) - 1)) ** 0.5
+
+
+def profile(play: str, n: int = 360, custom=None) -> Dict:
+    """
+    Contre quoi le jeu est bon : valeur du jeu bien travaillé, sans tag, contre chaque couverture (sans blitz) et chaque famille de blitz.
+    Une cible est étiquetée « beater » si le jeu y rapporte nettement plus que sa moyenne (au moins `TAG_MIN_GAIN` yards et deux écarts-types),
+    « faible » si nettement moins. Une course n'est jugée que contre le blitz : la couverture change peu son tracé.
+    Les étiquettes reprennent celles des tags offensifs (cover 2 beater, man beater, blitz beater...).
+    """
+    kind = "run" if play in RUN_PLAYS else "pass"
+    each = max(30, n // 2)
+    run = lambda call: sample(play, call, each, seed=70_000, drill=WORKED, custom=custom)
+    by_cov = {c: run((c, "none")) for c in COVERAGES} if kind == "pass" else {"cover_3": run(("cover_3", "none"))}
+    ref_mean = _mean([_mean(v) for v in by_cov.values()])
+    targets = [(beater_tags((c, "none"))[1], c, v) for c, v in by_cov.items()] if kind == "pass" else []
+    pooled = [x for b in BLITZ_CALLS for x in run(("cover_3", b))]
+    targets.append(("blitz_beater", "blitz", pooled))
+    found = {}
+    for tag, against, v in targets:
+        gap = _mean(v) - ref_mean
+        se = (_sd(v) ** 2 / len(v) + _sd([x for w in by_cov.values() for x in w]) ** 2 / (len(by_cov) * each)) ** 0.5
+        if abs(gap) >= max(TAG_MIN_GAIN, 2 * se) and tag not in found:
+            found[tag] = {"tag": tag, "against": against, "gain": gap, "kind": "beater" if gap > 0 else "weak"}
+    rows = sorted(found.values(), key=lambda r: -abs(r["gain"]))
+    return {"play": play, "mean": ref_mean, "values": {c: _mean(v) for c, v in by_cov.items()} | {"blitz": _mean(pooled)},
+            "tags": [r for r in rows if r["kind"] == "beater"][:TAG_MAX_EACH] + [r for r in rows if r["kind"] == "weak"][:TAG_MAX_EACH]}
 
 
 def table(rows: List[Dict]) -> str:
