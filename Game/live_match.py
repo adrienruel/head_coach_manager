@@ -16,7 +16,7 @@ from FootballEngine.motions import MOTIONS
 from FootballEngine import suggest
 from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
-from Game import gameweek, modes
+from Game import gameweek, memories, modes
 
 CURRENT: Optional["LiveGame"] = None
 WAIT_SECONDS = 20
@@ -523,7 +523,7 @@ class LiveMatch:
         def row(team, cat, p, **init):
             if p is None:                                        # joueur absent (ex. aucun kicker sur la feuille de match) : ligne ignorée
                 return {k: 0 for k in init}
-            d = rows[team][cat].setdefault(p["id"], {"name": p["name"], "pos": p["position"], **{k: 0 for k in init}})
+            d = rows[team][cat].setdefault(p["id"], {"id": p["id"], "name": p["name"], "pos": p["position"], **{k: 0 for k in init}})
             return d
         for e in events:
             off = e.situation.offense
@@ -641,9 +641,39 @@ class LiveMatch:
             if e.type == "injury" or (e.type == "timeout" and not self.real):
                 continue
             if e.play_id not in self._view_cache:
-                self._view_cache[e.play_id] = view2d.play_view(e)
+                self._view_cache[e.play_id] = {**view2d.play_view(e), **({"star": memories.safe(self.star, e, events)} if self.real else {})}
             out.append(self._view_cache[e.play_id])
         return out[-30:]                                  # une possession entière peut avoir été passée (spectateur)
+
+    def star(self, e, events):
+        """Bandeau de diffusion : le joueur à montrer après cette action (touchdown, interception, 2e sack, long gain, botte qui compte) et ses chiffres jusque-là. None le plus souvent."""
+        P, s = e.players, e.situation
+        me = P.get("target") if e.type == "pass" else P.get("carrier") or P.get("qb")
+        title = ""
+        if e.type == "field_goal" and e.result == "good" and (e.yards >= 50 or s.quarter >= 4 and abs(s.score[self.game.home.name] - s.score[self.game.away.name]) <= 3):
+            me, title = P.get("kicker"), f"Good from {e.yards} yards"
+        elif e.result == "interception":
+            me, title = P.get("defender"), "Pick six" if e.touchdown else "Interception"
+        elif e.result == "fumble":
+            me, title = P.get("tackler") or P.get("defender"), "Forced fumble"
+        elif e.touchdown and e.type in ("run", "pass"):
+            title = "Touchdown"
+        elif e.type in ("run", "pass") and e.yards >= 30:
+            title = f"{e.yards}-yard play"
+        elif e.type == "sack":
+            me = P.get("defender")
+        if not me or not title and e.type != "sack":
+            return None
+        i = next((k for k, x in enumerate(events) if x is e), len(events) - 1)
+        rows = self.box_score(events[:i + 1])["players"]
+        mine = {t: {c: [r for r in lst if r["id"] == me["id"]] for c, lst in cats.items()} for t, cats in rows.items()}
+        sacks = sum(r["sck"] for cats in mine.values() for r in cats.get("defense", []))
+        if e.type == "sack" and not title:
+            if sacks < 2:
+                return None
+            title = f"Sack number {sacks}"
+        team = next((t for t, cats in mine.items() if any(cats.values())), s.offense)
+        return {"id": me["id"], "name": me["name"], "pos": me["position"], "team": team, "title": title, "box": {"players": mine}}
 
     def last_replay(self, events):
         """Dernière action jouée en 2D (trace compacte) : l'interface l'anime avant la décision suivante."""

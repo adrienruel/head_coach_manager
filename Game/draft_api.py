@@ -262,6 +262,8 @@ def finish_draft(save, progress):
     team_needs_generate.main()
     save.setdefault("first_round", {}).update({p["player_id"]: year for p in ds.picks if p["round"] == 1})
     save["draft"]["finished"] = True
+    from Game import memories
+    memories.safe(memories.on_draft, save)                  # la classe sera jugée avec le recul (steals, flops)
     if not save["draft"].get("initial"):
         from Game import rookie_reveal
         rookie_reveal.snapshot(save)                       # votre niveau de connaissance des rookies (draftés ou non) : il se précise semaine après semaine

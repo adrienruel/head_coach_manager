@@ -69,7 +69,7 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d")},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True))},
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
     "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
@@ -83,6 +83,7 @@ GET = {
     "/api/saturday": lambda s, q: saturday.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
+    "/api/live_show": lambda s, q: __import__("Game.show", fromlist=["view"]).view(s, live_match.CURRENT),
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
     "/api/defense_camp": lambda s, q: playbook_learning.defense_camp_view(s),
     "/api/playbook": lambda s, q: playbook_view.view(s),
@@ -184,6 +185,14 @@ def set_match_engine(engine_name):
     engine.write_save(save)
     os.environ["FOOTBALL_ENGINE"] = engine_name
     return {"engine": engine_name}
+
+
+def set_memories(on):
+    """Journal des souvenirs (Game/memories.py) : activé ou non pour cette partie. Ce qui est déjà écrit reste dans la sauvegarde."""
+    save = engine.load_save()
+    save["memories"] = bool(on)
+    engine.write_save(save)
+    return {"memories": save["memories"]}
 
 
 def set_live_engine(engine_name):
@@ -399,6 +408,7 @@ POST = {
     "/api/live_close": lambda s, b: live_match.close(s),
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
+    "/api/memories": lambda s, b: set_memories(b.get("on")),
     "/api/season_sim": post_season_sim,
     "/api/season_sim_until": post_season_sim_until,
     "/api/sim_to": post_sim_to,

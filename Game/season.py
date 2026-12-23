@@ -143,6 +143,8 @@ def _prepare_season(save, progress):
     generate_schedule.main(year)
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     pd.DataFrame(columns=["Home", "Away", "Home_Score", "Away_Score"]).to_csv(f"Games/{year}/season_results.csv", index=False)
+    from Game import memories
+    memories.safe(memories.scan_contracts, save)              # nouveaux contrats du haut du marché : jugés dans leurs premières saisons
 
 
 def _ai_practice_squad(team_index, before_ids):
@@ -390,7 +392,7 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     status["idle_weeks"] = (status["idle_weeks"].fillna(0.0) if "idle_weeks" in status.columns else 0.0) + idle.astype(float)   # rouille : lue par la progression
     from Game import injury_loss
     injury_loss.apply(injuries, rng)                       # séquelles durables des blessures graves (genou : vitesse, agilité...)
-    save.setdefault("injuries", []).extend({"week": week, **i} for i in injuries)
+    save.setdefault("injuries", []).extend({"week": week, "year": int(save["year"]), **i} for i in injuries)
     from Game import news
     if not playoffs:
         news.on_week(save, week)                            # actualités : mise à jour du big board toutes les 4 semaines (fil séparé, sans bloquer)
@@ -418,6 +420,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     if not playoffs:
         _ai_extensions(save, players, status, rng)
         _ai_poach(save, players, rng)
+    from Game import memories
+    memories.safe(memories.on_games, save, week, rows, game_ids, playoffs)            # les rares moments dont on se souviendra
     from Game import playbook_learning
     playbook_learning.week_update(save, week, game_ids, teams=set(contexts) if playoffs else None)     # entraînement sur les jeux du meeting + snaps du match
     if playoffs:
@@ -1000,6 +1004,8 @@ def compute_awards(save):
         inducted = hall_of_fame.record_from_save(save, result)      # mémoire de la ligue (honneurs, champion, notes) et élection du Hall of Fame
     except (OSError, KeyError, ValueError):
         pass
+    from Game import memories
+    memories.safe(memories.on_season_end, save)                      # avec le recul : contrats, steals et flops, bilan des échanges, records
     try:
         from Game import news
         news.on_season_end(save, result, inducted)                  # actualités : bilan de saison, cérémonie des trophées, promotion du Hall of Fame

@@ -537,3 +537,26 @@ body.gdon{overflow:hidden}
 .gdskip button{padding:9px 10px;text-align:left;font:inherit;font-size:14px;color:inherit;background:none;border:0;border-radius:4px;cursor:pointer}.gdskip button:hover,.gdskip button:focus-visible{background:rgba(255,255,255,.14)}
 .gdcap{width:420px}.gdcap ul{margin:0;padding:8px 12px 10px;list-style:none;font-size:15px;line-height:1.35;border-top:1px solid rgba(255,255,255,.14)}.gdcap li+li{margin-top:5px}
 @media (max-width:640px){.gdskip{top:70px;right:6px}.gdcap{width:calc(100% - 16px)}.gdcap ul{font-size:13px}}
+
+/* habillage de diffusion du match en 3D (broadcast.js) : bandeau joueur ou équipe à gauche, grands cartons au centre avant le match */
+.bc{position:absolute;left:14px;top:calc(17% + 68px);display:none;width:320px;max-width:calc(100% - 28px);background:rgba(10,16,36,.93);color:#fff;border-radius:6px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4);font:16px/1.35 "Arial Narrow","Avenir Next Condensed","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif;pointer-events:none}
+.gd.ask .bc{top:54px}.bc.on{display:block;animation:bcin .28s ease-out}@keyframes bcin{from{opacity:0;transform:translateX(-18px)}}
+.bc p{margin:0;padding:6px 12px;border-top:1px solid rgba(255,255,255,.14)}
+.bc small{display:inline-block;min-width:54px;margin-right:6px;font-size:13px;color:#b9c4d8}
+.bc .bh{display:flex;align-items:flex-end;gap:10px;min-height:58px;padding:0 12px}.bc .bh>div{padding:7px 0;min-width:0}
+.bc .bh i{display:block;font-style:normal;font-size:13px;opacity:.9}.bc .bh b{display:block;font-size:22px;line-height:1.1}.bc .bh span{display:block;font-size:14px;opacity:.9}
+.bc .bh img{width:64px;height:64px;flex:none;object-fit:cover;object-position:50% 20%;align-self:flex-end}
+.bc .bm{background:#ffd21f;color:#14182a;font-weight:600;border:0}.bc .bm b{margin-right:4px}
+.bc table{width:100%;border-collapse:collapse}.bc td,.bc th{padding:4px 12px;border:0;border-top:1px solid rgba(255,255,255,.14);background:none;color:inherit}.bc th{font-weight:400;color:#b9c4d8;text-align:center}.bc td{width:64px;font-weight:700;font-variant-numeric:tabular-nums}.bc td:last-child{text-align:right}
+.bc .bv{display:flex;align-items:stretch}.bc .bv>div{flex:1;min-width:0;padding:12px 16px}.bc .bv .r{text-align:right}.bc .bv b{display:block;font-size:38px;line-height:1.05;text-transform:uppercase}.bc .bv strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}.bc .bv span{font-size:16px;opacity:.92}
+.bc .bv i{align-self:center;padding:0 12px;font-style:normal;font-size:18px;color:#b9c4d8}.bc .bv.s b{font-size:18px}.bc .bv.s>div{padding:8px 12px}.bc .bv.s i{font-size:14px;white-space:nowrap}
+.bc.wide,.gd.ask .bc.wide{left:50%;top:auto;bottom:28px;width:min(820px,94%);max-width:none;transform:translateX(-50%)}.bc.wide.on{animation:bcup .32s ease-out}@keyframes bcup{from{opacity:0;transform:translate(-50%,20px)}}
+.bc .bt{padding:8px 16px;font-size:20px;font-weight:700}.bc .bt span{margin-left:8px;font-weight:400;color:#ffd21f}
+.bc .bw{display:grid;grid-template-columns:repeat(4,1fr)}.bc .bw>div{padding:0 12px 10px;min-width:0}.bc .bp{height:104px;margin:0 -12px 8px;border-bottom:4px solid}.bc .bw img{display:block;width:104px;height:104px;margin:0 auto;object-fit:cover}.bc .bw b{display:block;font-size:19px;line-height:1.15}.bc .bw span,.bc .bw em{display:block;font-size:14px;color:#b9c4d8;font-style:normal}.bc .bw em{color:#ffd21f}.bc .bw p{padding:3px 0;border:0;font-size:15px}
+.bc [hidden]{display:none}
+@media (min-width:641px){.gd.ask .bc.mvp{top:auto;bottom:14px}}
+@media (max-width:640px){.gd.ask .bc{top:74px}.bc{left:8px;top:calc(17% + 48px);width:250px;font-size:14px}.bc .bh{min-height:44px;gap:8px}.bc .bh b{font-size:17px}.bc .bh img{width:46px;height:46px}.gd.ask .bc .bh img{display:none}.bc.wide{bottom:12px;width:96%}.bc .bv>div{padding:8px 10px}.bc .bv b{font-size:22px}.bc .bv strong{font-size:19px}.bc .bv span{font-size:13px}.bc .bw{grid-template-columns:1fr 1fr}.bc .bw img{width:66px;height:66px}.bc .bp{height:66px}}
+@media (prefers-reduced-motion:reduce){.bc.on,.bc.wide.on{animation:none}}
+/* fiche joueur : ses souvenirs */
+.mems .mem{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}.mems .mem.good,.mems .mem.bad{color:inherit}.mems .mem.good{border-color:var(--good,#2e9e5b)}.mems .mem.bad{border-color:var(--bad,#d0453c)}
+.mems .mem>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.mems .mem p{margin:2px 0 0;font-size:14px}

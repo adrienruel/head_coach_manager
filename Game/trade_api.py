@@ -458,6 +458,8 @@ def move_assets(save, player_moves, pick_moves):
     Met à jour effectifs, contrats, capital de picks, ordre de la draft en cours, forme (refus de prolonger remis à zéro).
     """
     teams = teams_info()["Team"].tolist()
+    from Game import memories
+    memories.safe(memories.on_trade, save, player_moves, pick_moves)      # échange géant : la ligue s'en souviendra
     if pick_moves or player_moves:
         DT.TRADE_STATS["other_trades"] += 1
         DT.TRADE_STATS["other_picks"] += len(pick_moves)

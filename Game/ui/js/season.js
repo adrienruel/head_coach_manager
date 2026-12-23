@@ -114,8 +114,13 @@ async function engineCard(){
     <div class="row" style="margin-top:6px"><b>Live game</b>
     <button class="btn ${le==="2d"?"primary":""}" onclick="setLiveEngine('2d')">2D Engine (each play replayed on the field)</button>
     <button class="btn ${le==="abstract"?"primary":""}" onclick="setLiveEngine('abstract')">Text only</button>
-    <span class="muted">League simulation remains on the fast engine.</span></div></div>`;
+    <span class="muted">League simulation remains on the fast engine.</span></div>
+    <div class="row" style="margin-top:6px"><b>Memories</b>
+    <button class="btn ${m.memories?"primary":""}" aria-pressed="${m.memories}" onclick="setMemories(true)">On</button>
+    <button class="btn ${m.memories?"":"primary"}" aria-pressed="${!m.memories}" onclick="setMemories(false)">Off</button>
+    <span class="muted">The league remembers its rare moments: playoff thrillers, blockbuster trades, draft steals. They show on the player page and during 3D games.</span></div></div>`;
 }
+async function setMemories(on){try{await api("/api/memories",{on});toast(on?"The league will remember":"Nothing new will be remembered");vSeason()}catch(err){toast(err.message,true)}}
 async function setLiveEngine(e){try{await api("/api/live_engine",{engine:e});toast("Live game: "+(e==="2d"?"2D engine":"texte"));vSeason()}catch(err){toast(err.message,true)}}
 async function setEngine(e){try{await api("/api/match_engine",{engine:e});toast("Engine: "+(e==="new"?"nouveau":"ancien"));vSeason()}catch(err){toast(err.message,true)}}
 async function vSeason(){

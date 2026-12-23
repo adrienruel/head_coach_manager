@@ -30,16 +30,17 @@ function open(l){
   if(st.on)return;Object.assign(st,{on:true,mode:"dead",q:[],seen:0,ctx:null,busy:false,tail:0,skip:false,auto:pref("fast",true),wantTO:false,milk:false,quarter:l.quarter,units:{},over:false,err:0,paused:false,rp:null,last:null,called:null,res:null,tab:"team"});
   if(R2D.raf){cancelAnimationFrame(R2D.raf);R2D.raf=null}R2D.play=null;
   el=document.createElement("div");el.className="gd";el.innerHTML=`<div class="gdview"></div><div class="gdbar"></div><div class="gdpanel" aria-live="off"></div><div class="gdpause" role="dialog" aria-modal="true" aria-label="Game paused"></div>`;document.body.append(el);document.body.classList.add("gdon");
-  [view,barEl,panelEl,pauseEl]=el.children;resEl=document.createElement("div");resEl.className="gdres";resEl.setAttribute("role","status");slowEl=document.createElement("div");slowEl.className="gdslow";slowEl.textContent="Replay";halfEl=document.createElement("div");halfEl.className="gdhalf";capEl=document.createElement("div");capEl.className="gdhalf gdcap";capEl.setAttribute("role","status");skipEl=document.createElement("div");skipEl.className="gdskip";view.append(resEl,slowEl,halfEl,capEl,skipEl);COMM.mount(view);R3D.reset&&R3D.ok&&R3D.reset();R3D.view("back");Object.assign(R3D,{home:l.home,away:l.away,kits:l.kits});
-  RHUD.live={clock:fmtClock(l.clock),pc:null,to:l.timeouts};document.addEventListener("keydown",keys);take(l);if(l.pending&&!l.events.length||st.q.length&&st.q[0].id<=1)st.intro=true;last=performance.now();raf=requestAnimationFrame(loop);if(pref("keys",true)&&(Tut.off||Tut.done.gd_offense)){keep("keys",false);toast(matchMedia("(hover:hover)").matches?"Space: skip or snap · 1 to 6: call · R: replay · T: timeout · P: pause":"Tap a play to call it. Pause has the stats and the settings.")}}
-function close(){if(!st.on)return;st.on=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",keys);RHUD.live=null;RHUD.hide();COMM.hush();if(GD.touring())tutEnd();if(R3D.ok)R3D.reset();el.remove();el=null;document.body.classList.remove("gdon");R2D.shownId=null}
+  [view,barEl,panelEl,pauseEl]=el.children;resEl=document.createElement("div");resEl.className="gdres";resEl.setAttribute("role","status");slowEl=document.createElement("div");slowEl.className="gdslow";slowEl.textContent="Replay";halfEl=document.createElement("div");halfEl.className="gdhalf";capEl=document.createElement("div");capEl.className="gdhalf gdcap";capEl.setAttribute("role","status");skipEl=document.createElement("div");skipEl.className="gdskip";view.append(resEl,slowEl,halfEl,capEl,skipEl);COMM.mount(view);st.shown=null;BCAST.open(view).then(()=>st.shown=true);R3D.reset&&R3D.ok&&R3D.reset();R3D.view("back");Object.assign(R3D,{home:l.home,away:l.away,kits:l.kits});
+  RHUD.live={clock:fmtClock(l.clock),pc:null,to:l.timeouts};document.addEventListener("keydown",keys);take(l);if(l.pending&&!l.events.length||st.q.length&&st.q[0].id<=1)st.intro=[];last=performance.now();raf=requestAnimationFrame(loop);if(pref("keys",true)&&(Tut.off||Tut.done.gd_offense)){keep("keys",false);st.hint=()=>toast(matchMedia("(hover:hover)").matches?"Space: skip or snap · 1 to 6: call · R: replay · T: timeout · P: pause":"Tap a play to call it. Pause has the stats and the settings.")}}
+function close(){if(!st.on)return;st.on=false;st.intro=null;cancelAnimationFrame(raf);document.removeEventListener("keydown",keys);RHUD.live=null;RHUD.hide();COMM.hush();if(GD.touring())tutEnd();if(R3D.ok)R3D.reset();el.remove();el=null;document.body.classList.remove("gdon");R2D.shownId=null}
 function keys(e){if(Tut.cur)return;if(document.querySelector("#confirmBox[style*='flex']"))return;if(e.key==="Escape"&&skipEl.classList.contains("on")){skipMenu(false);return}if(e.key==="Escape"||/^p$/i.test(e.key)&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();pause();return}if(st.paused||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(/^r$/i.test(e.key))replay();else if(/^l$/i.test(e.key)&&!LIVE.spectate)lineup();else if(/^s$/i.test(e.key))skipMenu();else if(e.code==="Space"){e.preventDefault();if(e.target.blur)e.target.blur();advance()}else if(e.key==="t"||e.key==="T")timeout();else if(/^[1-9]$/.test(e.key)&&st.ctx&&st.ctx.decide&&!st.busy)CS.key(+e.key)}
 
 /* réponse du serveur : nouvelles actions à montrer, puis la décision suivante */
-function take(l){LIVE=l;for(const p of l.recent||[])if(p.id>st.seen){st.q.push(p);st.seen=p.id}
+function take(l){const old=LIVE;LIVE=l;const n=st.q.length;for(const p of l.recent||[])if(p.id>st.seen){st.q.push(p);st.seen=p.id}
+  if(old!==l)BCAST.take(old,l,st.q.length-n)
   if(l.units)st.units0=l.units;st.pend=l.pending;st.shownPend=null}
 /* une seule requête à la fois ; une demande arrivée pendant ce temps est ignorée (le panneau reste affiché) */
-async function post(payload){if(st.rp)return false;if(st.busy)return false;st.busy=true;try{const l=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});if(!st.on)return false;LS.play=LS.custom=null;LS.aud_kind=null;take(l);return true}catch(e){toast(e.message,true);return false}finally{st.busy=false;draw()}}
+async function post(payload){if(st.rp)return false;if(st.busy)return false;st.busy=true;try{const l=await api("/api/live_decide",{id:LIVE.pending?LIVE.pending.id:null,...payload});if(!st.on)return false;LS.play=LS.custom=null;LS.aud_kind=null;take(l);return true}catch(e){toast(e.message,true);if(/no longer current/.test(e.message)&&st.on)try{const l=await api("/api/live");if(st.on&&l.active){take(l);st.ctx=null}}catch(x){}return false}finally{st.busy=false;draw()}}
 
 /* ---------- contexte d'un avant-snap ---------- */
 const by=p=>p.trace&&p.trace.ball[0]?-(p.trace.ball[0][1]/p.trace.scale-160/6):0;
@@ -55,7 +56,13 @@ const lead=c=>c.hurry?SET_NH:SET_TIME;
 /* ---------- que se passe-t-il maintenant ? ---------- */
 function next(){
   const tail=st.tail;st.tail=0;st.skip=false;
-  if(st.intro){st.intro=false;idle(LIVE);const c=st.ctx,l=LIVE,z={[l.home]:0,[l.away]:0};c.p={...c.p,down:0,dist:0,yard:50,q:1,score:z,before:z};c.clock=900;c.quarter=1;c.wait=4.2;c.kind="intro";c.shot="coach";c.coach=l.home;say(`${l.away} at ${l.home}`.toUpperCase(),l.home,3.8);RSND.play("cheer");return}
+  BCAST.hide(true);
+  if(st.intro){const l=LIVE,z={[l.home]:0,[l.away]:0},first=!st.intro.length&&!st.introOn;
+    if(first&&!st.shown&&(st.introT=(st.introT||0)+1)<9){introShot(l,z,.35,"fly");return}                       // les faits de l'avant-match arrivent
+    if(first){st.introOn=true;st.intro=BCAST.beats(l);RSND.play("cheer");if(!st.intro.length){st.intro=null;introShot(l,z,4.2,"coach",l.home);say(`${l.away} at ${l.home}`.toUpperCase(),l.home,3.8);return}}
+    const b=st.intro.shift();if(b){introShot(l,z,b.secs,b.shot,b.coach);BCAST.beat(b);return}
+    st.intro=null;st.introOn=false}
+  if(st.hint){st.hint();st.hint=null}
   if(st.q.length){const p=st.q[0],tm=p.tm||{b:p.clock,snap:p.clock,end:p.clock,run:false,used:0,pc:25};
     if(p.q!==st.quarter){period(p.q);return}
     if(p.type==="timeout"){st.q.shift();st.mode="dead";const c=st.ctx=context({...p,type:undefined},{pc:25,run:false,clock:tm.snap,quarter:p.q},0);c.wait=2.8;c.shot="coach";c.coach=p.result;c.kind="timeout";say(`TIMEOUT ${String(p.result).toUpperCase()}`,p.result);RSND.play("whistle");timeouts(p);return}
@@ -70,10 +77,12 @@ function next(){
     const same=st.ctx&&st.ctx.decide&&st.mode==="dead"&&st.ctx.p.yard===l.yard_line&&st.ctx.p.down===l.down;
     if(!same){st.mode="dead";const c=st.ctx=context(ctxPlay(l,st.pend.id),k||{pc:40,run:false,clock:l.clock,quarter:l.quarter},Math.min(tail,6));c.decide=true;c.ballX=k&&k.ball_y!=null?160/6-k.ball_y:0;c.t0=performance.now()}
     decide();return}
-  if(LIVE.finished&&!st.over){st.over=true;st.mode="dead";const l=LIVE,w=l.score[l.home]===l.score[l.away]?null:l.score[l.home]>l.score[l.away]?l.home:l.away;idle(l);st.ctx.shot="coach";st.ctx.coach=w||l.home;say(w?`${w.toUpperCase()} WIN!`:"TIE GAME",w,6);RSND.play(w===l.home?"cheer":"groan");draw();return}
+  if(LIVE.finished&&!st.over){st.over=true;st.mode="dead";const l=LIVE,w=l.score[l.home]===l.score[l.away]?null:l.score[l.home]>l.score[l.away]?l.home:l.away;idle(l);st.ctx.shot="coach";st.ctx.coach=w||l.home;BCAST.mvp();say(w?`${w.toUpperCase()} WIN!`:"TIE GAME",w,6);RSND.play(w===l.home?"cheer":"groan");draw();return}
   if(!st.ctx)idle(LIVE)}
+/* un plan de l'avant-match : la caméra survole le stade ou cadre un coach */
+function introShot(l,z,secs,shot,coach){idle(l);const c=st.ctx;c.p={...c.p,id:"intro",down:0,dist:0,yard:50,q:1,score:z,before:z};c.clock=900;c.quarter=1;c.wait=secs;c.kind="intro";c.shot=shot;c.coach=coach}
 function idle(l){st.mode="dead";const c=st.ctx=context(ctxPlay(l,"idle"+st.seen),{pc:40,run:false,clock:l.clock,quarter:l.quarter},0);c.kind="idle";c.noclock=true}
-function period(q){const from=st.quarter;st.quarter=q;const l=LIVE,p=st.ctx?st.ctx.p:ctxPlay(l,"q");st.mode="dead";const c=st.ctx=context({...p,id:"q"+q,q:from},{pc:25,run:false,clock:0,quarter:from},0);c.wait=3.4;c.kind="period";c.noclock=true;c.shot="coach";c.coach=q%2?l.home:l.away;if(from===2){c.shot="show";c.wait=12;c.p.down=c.p.dist=0;COMM.half(l)}
+function period(q){const from=st.quarter;st.quarter=q;const l=LIVE,p=st.ctx?st.ctx.p:ctxPlay(l,"q");st.mode="dead";const c=st.ctx=context({...p,id:"q"+q,q:from},{pc:25,run:false,clock:0,quarter:from},0);c.wait=3.4;c.kind="period";c.noclock=true;c.shot="coach";c.coach=q%2?l.home:l.away;if(from===2){c.shot="show";c.wait=12;c.p.down=c.p.dist=0;COMM.half(l)}else if(from<4&&BCAST.quarter(ORD[from],st.q.length)){c.shot="fly";c.wait=7}
   say(from===2?"HALFTIME":from>=4?"OVERTIME":`END OF THE ${ORD[from]} QUARTER`.toUpperCase(),null,3.2);RSND.play("whistle")}
 function timeouts(p){const f=(p.text.match(/\((\d)/)||[])[1];if(f!=null&&RHUD.live)RHUD.live.to={...RHUD.live.to,[p.result]:+f}}
 
@@ -135,28 +144,28 @@ function skipMenu(v){const on=v===undefined?!skipEl.classList.contains("on"):v;s
 async function skipTo(to){skipMenu(false);if(st.busy||st.over||!st.pend)return;if(to==="end"&&!await uiConfirm("Let the AI staff play out the rest of the game?"))return;
   const was={...LIVE.score},seen=Math.max(0,...(LIVE.events||[]).map(e=>e.id||0));if(st.rp){R3D.view(st.rp.cam);R3D.foul=false;st.rp=null;slowEl.classList.remove("on")}
   st.busy=true;draw();let l;try{l=await api("/api/live_decide",{action:"skip_to",to,...(st.pend.clk?{elapsed:null}:{})})}catch(e){toast(e.message,true);st.busy=false;draw();return}
-  st.busy=false;if(!st.on)return;LS.play=LS.custom=null;take(l);st.q=[];st.last=st.res=st.called=null;st.over=false;st.skip=false;COMM.skipped();const half=l.pending&&l.pending.kind.startsWith("halftime");st.quarter=half?2:l.quarter;st.mode="dead";st.ctx=null;RHUD.live.to=l.timeouts;
+  st.busy=false;if(!st.on)return;LS.play=LS.custom=null;take(l);st.q=[];st.last=st.res=st.called=null;st.over=false;st.skip=false;COMM.skipped();BCAST.skipped();const half=l.pending&&l.pending.kind.startsWith("halftime");st.quarter=half?2:l.quarter;st.mode="dead";st.ctx=null;RHUD.live.to=l.timeouts;
   recap(l,was,seen);next();draw()}
 function recap(l,was,seen){const big=(l.events||[]).filter(e=>(e.id||0)>seen&&(e.touchdown||e.turnover||e.points>1&&e.type!=="two_point")).slice(0,6).reverse(),d=n=>l.score[n]-was[n];if(l.finished)return;
   capEl.innerHTML=`<div class="hs"><b style="background:${kitOf(l.away).fill};color:${kitOf(l.away).text}">${esc(l.away)}</b><strong>${l.score[l.away]}</strong><i>${d(l.away)||d(l.home)?"Since you left":"No score"}</i><strong>${l.score[l.home]}</strong><b style="background:${kitOf(l.home).fill};color:${kitOf(l.home).text}">${esc(l.home)}</b></div>${big.length?`<ul>${big.map(e=>`<li>${esc(e.text)}</li>`).join("")}</ul>`:""}`;
   capEl.classList.add("on");clearTimeout(st.capT);st.capT=setTimeout(()=>capEl.classList.remove("on"),5000+big.length*1400)}
 /* espace : snap si l'équipe est en place, sinon on passe l'attente */
-function advance(){const c=st.ctx;if(st.rp){st.skip=true;return}if(st.mode==="play"){st.skip=true;return}if(!c)return;if(c.kind==="presnap"){c.now=true;draw()}else if(c.go||c.wait||c.kind==="ready"||c.kind==="set"){st.skip=true}}
+function advance(){const c=st.ctx;if(st.rp){st.skip=true;return}if(st.mode==="play"){st.skip=true;return}if(!c)return;if(c.kind==="intro"){c.wait=Math.min(c.wait,.01);return}if(c.kind==="presnap"){c.now=true;draw()}else if(c.go||c.wait||c.kind==="ready"||c.kind==="set"){st.skip=true}}
 
 /* ---------- boucle ---------- */
-function play(p,before=0){st.mode="play";st.play=p;st.res=st.called=null;st.t=-Math.max(before,R3D.pre(p));st.skip=false;learn(p.trace,p);const e=R3D.endOf(p);st.dur=e;draw()}
+function play(p,before=0){BCAST.hide();st.mode="play";st.play=p;st.res=st.called=null;st.t=-Math.max(before,R3D.pre(p));st.skip=false;learn(p.trace,p);const e=R3D.endOf(p);st.dur=e;draw()}
 function loop(ts){if(!st.on)return;raf=requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000);last=ts;
   try{tourTick();if(view.clientWidth)step(dt)}catch(e){console.error(e);st.err=(st.err||0)+1;if(st.err>30){close();toast("The 3D view stopped: the game goes on in 2D.",true);renderLive()}}}
 function step(dt){if(skipEl.classList.contains("on")&&(st.busy||st.over))skipMenu(false);COMM.frame(st.paused);if(st.paused)return;const c0=st.ctx,p0=st.mode==="play"?st.play:c0&&c0.p;R3D.loud=p0&&p0.defense===LIVE.home&&p0.down>=3?.19:0;if(c0)c0.loud=R3D.loud;                  // le public pousse sa défense sur 3e et 4e essai
   if(st.rp)return stepReplay(dt);if(st.mode==="play")stepPlay(dt);else{if(!st.ctx)next();if(st.mode==="play")stepPlay(dt);else stepDead(dt)}}
 function stepPlay(dt){const p=st.play,tm=p.tm||{snap:p.clock,end:p.clock},was=st.t,k=st.skip&&st.t>st.dur?4:1;st.t+=dt*k;
-  const T=Math.max(.5,R3D.endOf(p)),f=Math.max(0,Math.min(1,st.t/T)),gc=tm.snap-(tm.snap-tm.end)*f;hud(gc,null);
+  const T=Math.max(.5,R3D.endOf(p)),f=Math.max(0,Math.min(1,st.t/T)),gc=tm.snap-(tm.snap-tm.end)*f;hud(gc,null);if(!st.res)st.msg=null;board(p,!!st.res);
   const bump=e=>was<e&&st.t>=e;R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),st.t,dt*k,bump);COMM.during(p,bump);
   const big=p.hl==="td"||p.type==="field_goal"||p.type==="extra_point"||p.hl==="turnover",tail=p.hl==="td"?5:p.hl==="turnover"||p.hl==="sack"?3.2:big?2.6:p.trace.scene?1.7:2.1;
-  if(!st.res&&st.t>T+.35){result(p);COMM.after(p)}
+  if(!st.res&&st.t>T+.35){result(p);COMM.after(p);BCAST.note(p);const c=RHUD.call(p);if(c&&!/FIRST DOWN|TOUCHBACK|FAIR|FLAG|YARDS/.test(c[0])||p.hl==='big'&&c)st.msg=c}
   if(st.t>T+tail){st.mode="dead";st.tail=tail;st.ctx=null;if(p.trace&&!p.trace.scene)st.last=p;if((p.hl==="td"||p.hl==="turnover"||p.trace&&p.trace.scene==="foul")&&!st.skip&&pref("replays",true)&&p.trace)startReplay(p,next);else next()}}
 /* ---------- ralenti ---------- : l'action rejouée d'un autre angle, horloges arrêtées ; espace pour passer */
-function startReplay(p,done){st.rp={p:{...p,id:p.id+"r",replay:true,before:p.score},t:null,cam:R3D.cam,done};R3D.view(R3D.cam==="tv"?"ground":"tv");R3D.foul=!!(p.trace&&p.trace.scene==="foul");slowEl.classList.add("on");resEl.classList.remove("on");st.skip=false;draw()}
+function startReplay(p,done){BCAST.hide();st.rp={p:{...p,id:p.id+"r",replay:true,before:p.score},t:null,cam:R3D.cam,done};R3D.view(R3D.cam==="tv"?"ground":"tv");R3D.foul=!!(p.trace&&p.trace.scene==="foul");slowEl.classList.add("on");resEl.classList.remove("on");st.skip=false;draw()}
 function replay(){if(st.rp){st.skip=true;return}const c=st.ctx;if(!st.last||st.mode!=="dead"||!c||!c.decide||st.busy||!["offense","defense","fourth"].includes(c.kind))return;startReplay(st.last,()=>{c.t0=0;draw()})}
 function stepReplay(dt){const r=st.rp,p=r.p;if(r.t===null){R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),0,0,()=>false);r.end=R3D.endOf(p);r.t=Math.max(-.3,r.end-6.5);const f=R3D.foul&&R3D.stats().Q.fl;if(f){r.end=f.t+.7;r.t=Math.max(0,f.t-1.1)}}
   const n=r.end-r.t;r.t+=dt*(n<1.3&&n>-.25?.38:.8);R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),r.t,dt,()=>false);
@@ -175,6 +184,7 @@ function drawPause(){pauseEl.classList.toggle("on",!!st.paused);if(!st.paused){p
     :`<div class="keys">${[["Space","Snap the ball, or skip the wait"],["1 to 6","Call one of the plays with a diagram"],["R","Replay the last play"],["T","Timeout"],["L","Lineup, substitutions, special teams"],["S","Skip to the end of the drive, the quarter..."],["P or Esc","Pause"],["Drag, wheel","Turn the camera, zoom"]].map(([k,d])=>`<div><kbd>${k}</kbd>${d}</div>`).join("")}</div>
       <p><label><input type="checkbox" ${st.auto?"checked":""} onchange="GD.autoSkip()"> Fast clock: once your play is called, the clocks run down while your team lines up (never in a two-minute drill)</label></p>
       <p><label><input type="checkbox" ${pref("replays",true)?"checked":""} onchange="GD.setReplays(this.checked)"> Replay touchdowns, turnovers and fouls</label></p>
+      <p><label><input type="checkbox" ${BCAST.on?"checked":""} onchange="BCAST.set(this.checked)"> TV presentation: pregame show, player cards, memories, player of the game</label></p>
       <p class="row"><b>Commentary</b>${[["off","Off"],["text","Text"],["voice","Text and voice"]].map(([k,n])=>`<button class="btn ${COMM.mode===k?"primary":""}" aria-pressed="${COMM.mode===k}" onclick="COMM.set('${k}');GD.tab('keys')">${n}</button>`).join("")}</p>
       <p class="row"><b>Graphics</b><button class="btn ${R3D.quality.auto?"primary":""}" aria-pressed="${R3D.quality.auto}" onclick="R3D.quality.set('auto');GD.tab('keys')">Automatic${R3D.quality.auto?` (${R3D.quality.names[R3D.quality.level].toLowerCase()})`:""}</button>${R3D.quality.names.map((n,i)=>`<button class="btn ${!R3D.quality.auto&&R3D.quality.level===i?"primary":""}" aria-pressed="${!R3D.quality.auto&&R3D.quality.level===i}" onclick="R3D.quality.set(${i});GD.tab('keys')">${n}</button>`).join("")}
         <span class="muted">${R3D.quality.fps?`${R3D.quality.fps} images per second just before the pause.`:""} Automatic lowers the detail by itself when the game is not smooth.</span></p>
@@ -189,6 +199,9 @@ function halfCard(){const c=st.ctx,on=st.mode==="dead"&&!!c&&c.shot==="show"&&!s
   const l=LIVE,t=(l.box||{}).teams||{},P=(l.box||{}).players||{},[a,b]=[l.away,l.home],A=t[a]||{},B=t[b]||{},k=n=>{const x=kitOf(n);return`background:${x.fill};color:${x.text}`},row=(n,f)=>f in A?`<tr><td>${A[f]}</td><th>${n}</th><td>${B[f]}</td></tr>`:"";
   const top=n=>{const p=P[n]||{},x=(p.passing||[])[0],r=(p.rushing||[])[0],w=(p.receiving||[])[0];return[x&&`${COMM.surname(x.name)} ${x.cmp}/${x.att}, ${x.yds} yds`,r&&`${COMM.surname(r.name)} ${r.yds} rush yds`,w&&`${COMM.surname(w.name)} ${w.yds} rec yds`].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")};
   halfEl.innerHTML=`<div class="hs"><b style="${k(a)}">${esc(a)}</b><strong>${l.score[a]}</strong><i>Half</i><strong>${l.score[b]}</strong><b style="${k(b)}">${esc(b)}</b></div><table>${row("Yards","yards")}${row("First downs","first_downs")}${row("Turnovers","turnovers")}</table><div class="ht"><div>${top(a)}</div><div>${top(b)}</div></div>`}
+/* écran géant du stade : le score, et ce qui vient de se passer ou le joueur mis en avant */
+function board(p,after){if(!R3D.board||!p)return;const l=LIVE,s=(after||!p.before?p.score:p.before)||l.score,k=t=>({name:t,score:s[t]??0,...kitOf(t)}),f=BCAST.face;
+  R3D.board({away:k(l.away),home:k(l.home),q:p.q>4?"OT":ORD[p.q]||"",msg:st.msg?[st.msg[0],kitOf(st.msg[1])]:null,line:p.down&&p.dist?`${ORD[p.down]} & ${p.dist>=100-p.yard?"goal":p.dist}`:"",face:f&&!st.msg?{name:f.name,group:f.pos,team:f.team,id:f.id}:null})}
 function hud(gc,pc){const L=RHUD.live;if(!L)return;L.clock=fmtClock(Math.ceil(gc-1e-6));L.pc=pc==null?null:`:${String(Math.max(0,Math.ceil(pc-1e-6))).padStart(2,"0")}`;L.hot=pc!=null&&pc<=5}
 function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(st.skip&&(c.go||c.kind==="set")&&c.snap!=null){k=c.phase==="huddle"?9:2.2}else if(st.skip&&c.wait)k=5;
@@ -200,7 +213,7 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(c.shotFor){c.shotFor-=inc;if(c.shotFor<=0){c.shotFor=0;c.shot=null}}
   const gc=gameClock(c),left=c.pc-c.el,clocked=!c.noclock&&!c.wait;
   if(c.kind==="presnap"&&!c.cut&&left<=HEADSET){c.cut=true;c.held=false;LS.aud_kind=null;if(inc<=dt*1.01&&!c.now)RSND.play("beep");draw()}
-  hud(gc,clocked?left:null);halfCard();
+  hud(gc,clocked?left:null);halfCard();BCAST.tick(dt,c,st.q.length+(c.go?1:0),st.busy||!!st.rp||capEl.classList.contains("on")||!!view.querySelector(".r3ban.on"));board(c.p);
   if((c.kind==="presnap"||c.kind==="set"&&c.phase==="line"||c.go&&c.phase==="line"&&!cutTo(c.go))&&!c.told){c.told=true;if(c.go&&c.go.aud==="qb"&&c.go.offense===LIVE.user){say("AUDIBLE",c.go.offense,2);COMM.say("The quarterback changes the play at the line.")}else COMM.before(c.p)}
   if(clocked&&left<=5&&left>0&&k===1){const b=Math.ceil(left);if(b<c.beep){c.beep=b;RSND.play("beep")}}
   /* mise en place : à temps pour le snap prévu */

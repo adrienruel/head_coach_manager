@@ -196,6 +196,9 @@ class DraftSession:
         self._penalize(team, info["position"], rnd)
         years = 1 + zlib.crc32(str(player_id).encode()) % 4 if self.initial else economy.ROOKIE_YEARS
         self._new_contracts.append((ti, player_id, years, self._initial_ask().get(player_id, economy.rookie_salary(pick, self.year)) if self.initial else economy.rookie_salary(pick, self.year)))
+        own = self.capital[(self.capital["Year"] == self.year) & (self.capital["Pick"] == pick)]                 # pick d'origine : les souvenirs jugent les échanges avec le recul
+        if len(own):
+            self.draft.setdefault("origins", {})[player_id] = self.trading.pick_key(own.iloc[0])
         self.capital = self.trading.consume_pick(self.capital, pick, self.year)
         if self.draft.get("offer") or self.draft.get("proposal"):
             self._note_answer(False)                    # offre ignorée = refus : on se fait plus discret

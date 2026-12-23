@@ -421,15 +421,16 @@ function deadBall(c,dt){
   return dead.ready=ready&&!!q}
 /* mi-temps : la fanfare de l'équipe à domicile, au centre du terrain */
 let bandT=0;function showBand(dt){const k={...(api.kits[api.home]||{fill:"#888",trim:"#fff",text:"#fff"}),name:api.home},key=[k.name,k.fill,k.trim].join("|");if(!band||bandKey!==key){if(band)band.dispose();band=S.band(scene,k);bandKey=key;bandT=0}bandT+=dt;band.show(bandT,true)}
-function camDead(c,dt){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
+let flyT=0;function camDead(c,dt){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
   if(c.show){const a=Math.sin(bandT*.11)*.85,h=10.5+Math.sin(bandT*.17)*4,d=25;p=V(Math.sin(a)*d,h,-50+Math.cos(a)*d);l=V(0,.6,-50);fov=40}else
-  if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*4.0,1.8,o.z+1.7);l=V(o.x,1.72,o.z);fov=36}
+  if(c.shot==="fly"){const a=flyT*.085-.5;flyT+=dt;p=V(Math.sin(a)*46,27-5*Math.sin(flyT*.09),-50+Math.cos(a)*66);l=V(0,6,-50-Math.cos(a)*16);fov=46}                      // survol du stade : avant-match, fins de quart
+  else if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*4.0,1.8,o.z+1.7);l=V(o.x,1.72,o.z);fov=36}
   else if(c.shot==="huddle"){const a=Math.sin(performance.now()/9000)*.5;p=V(bx*.6+Math.sin(a)*8.5,3.5,z0+8.6+Math.cos(a)*7.2);l=V(bx*.6,.9,z0+7);fov=40}
   else if(api.cam==="tv"){p=V(31,14,z0+1.5);l=V(bx*.6,.4,z0-2);fov=27}
   else if(api.cam==="ground"){p=V(bx+2.6,1.55,z0+10.3);l=V(bx-.3,1.15,z0-4);fov=50}
   else{p=V(bx*.4,6.9,z0+16.6);l=V(bx*.55,.9,z0-5.5)}
   if(W/H<1.05)fov*=1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
-  if(!look||dead.shot!==c.shot&&["coach","show"].some(k=>k===c.shot||k===dead.shot)){look=true;cp=cp||V();ct=ct||V();cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*2.6);cp.lerp(o,k);ct.lerp(l,k)}dead.shot=c.shot;
+  if(!look||dead.shot!==c.shot&&["coach","show","fly"].some(k=>k===c.shot||k===dead.shot)||c.shot==="coach"&&dead.who!==c.coach){look=true;cp=cp||V();ct=ct||V();cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*2.6);cp.lerp(o,k);ct.lerp(l,k)}dead.shot=c.shot;dead.who=c.coach;
   camera.position.copy(cp);camera.fov=fov;camera.aspect=W/H;camera.updateProjectionMatrix();camera.lookAt(ct)}
 
 /* ---------- caméra ---------- */
@@ -454,6 +455,8 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
 let libP=null;const lib=()=>libP||(libP=new Promise(done=>{const s=document.createElement("script");s.src="/static/js/vendor/three.min.js";s.onerror=()=>done(false);s.onload=()=>{T=window.THREE;if(T.ColorManagement){T.ColorManagement.enabled=true;T.ColorManagement.legacyMode=false}S=r3dStage(T);done(true)};document.head.appendChild(s)}));
 /* portrait en figurine (fiche joueur) : la même tête et le même maillot que sur le terrain, sans charger le stade. Rend une image, ou null sans WebGL */
 let studio=null;const shots=new Map();
+/* écran géant : le visage est dessiné une fois, l'écran le montre dès qu'il est prêt */
+const mug={};api.board=d=>{if(!St||!St.board)return;let img=null;if(d.face){const f=d.face,k=f.team+f.id;if(mug[k]===undefined){mug[k]=null;const kit=api.kits[f.team]||{};api.portrait({QB:"Q",RB:"R",WR:"W",TE:"T",OL:"O",DL:"D",LB:"L",CB:"C",S:"S"}[f.group]||"K",(kit.num||{})[f.id]||0,kit,200).then(u=>{if(u){const i=new Image();i.onload=()=>mug[k]=i;i.src=u}})}img=mug[k]}St.board(d,img)};
 api.portrait=async(g,num,kit,px=264)=>{const key=[g,num,kit.fill,kit.trim,kit.text].join("|");if(shots.has(key))return shots.get(key);if(!await lib())return null;
   try{if(!studio){const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;const sc=new T.Scene(),key=new T.DirectionalLight(0xfff4e0,.95),rim=new T.DirectionalLight(0xa9b8ff,.7);key.position.set(-2,3,4);rim.position.set(3,2,-3);sc.add(new T.HemisphereLight(0xe2e6ff,0x8a8f7a,.62),key,rim);studio={r,sc,cam:new T.PerspectiveCamera(26,1,.1,20)}}
     const o=S.rig({g},num,kit,num,"bare");o.root.rotation.y=-.42;o.torso.rotation.x=.03;o.head.rotation.y=.2;o.aL.u.rotation.set(-.15,0,.32);o.aR.u.rotation.set(-.15,0,-.32);o.aL.f.rotation.x=o.aR.f.rotation.x=-.5;o.hips.position.y=.64;studio.sc.add(o.root);

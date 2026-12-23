@@ -1,0 +1,67 @@
+/* ---------- habillage de diffusion du match en 3D ----------
+   L'avant-match (affiche, coachs, joueurs à suivre), les bandeaux pendant les temps morts (joueur, série, équipes), les souvenirs rappelés au bon moment, l'homme du match.
+   Les faits viennent de Game/show.py (lus une fois) et des statistiques du match ; rien n'annonce une action qui n'a pas encore été montrée. Un seul bandeau à la fois, jamais
+   pendant une action, et rarement : GAP secondes au moins entre deux. Se coupe dans Pause > Controls. */
+const BCAST=(()=>{
+  const GAP=40,HOLD=6.5,G={QB:"Q",RB:"R",FB:"R",WR:"W",TE:"T",OL:"O",DL:"D",LB:"L",CB:"C",S:"S",K:"K",P:"K",LS:"O"};
+  let el=null,show=null,on=true,left=0,quiet=0,cand=[],seen=new Set(),told=new Set(),drive=null,batch={n:0,box:null},face=null,sticky=false,seq=0;
+  const kit=t=>(LIVE&&LIVE.kits&&LIVE.kits[t])||{fill:"#223",trim:"#fff",text:"#fff"},ink=t=>`background:${kit(t).fill};color:${kit(t).text}`;
+  const num=(t,id)=>(kit(t).num||{})[id]||"",P=id=>(show&&show.players||{})[id];
+  const last=n=>String(n||"").split(" ").slice(-1)[0];
+  async function open(view){el=document.createElement("div");el.className="bc";el.setAttribute("role","status");view.append(el);show=null;left=0;quiet=0;cand=[];seen=new Set();told=new Set();drive=null;batch={n:0,box:null};face=null;sticky=false;
+    if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null}catch(e){show=null}}
+  function put(html,cls,secs,stay){if(!el)return;seq++;el.className="bc on "+(cls||"");el.innerHTML=html;left=secs;sticky=!!stay}
+  const hide=only=>{if(only&&!sticky)return;if(el&&el.classList.contains("on")){el.classList.remove("on");left=0;sticky=false;face=null}};
+  /* le visage du joueur, dessiné par le moteur 3D : ajouté quand il est prêt */
+  function portrait(id,pos,team,img){if(typeof R3D==="undefined"||!R3D.portrait)return;R3D.portrait(G[pos]||"L",+num(team,id)||0,kit(team),200).then(u=>{if(u&&img&&img.isConnected){img.src=u;img.hidden=false}}).catch(()=>{})}
+  const faces=()=>el.querySelectorAll("img[data-id]").forEach(i=>portrait(i.dataset.id,i.dataset.pos,i.dataset.team,i));
+  const pic=(id,pos,team)=>`<img data-id="${esc(id)}" data-pos="${esc(pos)}" data-team="${esc(team)}" alt="" hidden>`;
+  const memo=m=>m?`<p class="bm"><b>${esc(m.when)}</b> ${esc(m.headline)}</p>`:"";
+
+  /* ---------- avant-match ---------- : une suite de plans, espace pour passer au suivant */
+  function beats(l){if(!on||!show)return[];const T=show.teams,a=l.away,h=l.home,out=[];
+    const side=(t,c)=>`<div class="${c}" style="${ink(t)}"><b>${esc(t)}</b>${T[t].record?`<strong>${T[t].record}</strong>`:""}<span>${esc([T[t].standing,T[t].streak].filter(Boolean).join(" · "))}</span></div>`;
+    out.push({secs:6.5,shot:"fly",cls:"wide",html:`<div class="bt">${esc(show.title||"Kickoff")}${show.stakes?` <span>${esc(show.stakes)}</span>`:""}</div><div class="bv">${side(a,"l")}<i>at</i>${side(h,"r")}</div>${show.shared?memo(show.shared):show.last?`<p class="bm"><b>Last meeting</b> ${esc(show.last)}</p>`:""}`});
+    for(const t of[a,h]){const c=T[t].coach,s=T[t];if(c&&c.name&&(c.memory||s.scored!=null))out.push({secs:3.8,shot:"coach",coach:t,html:`<div class="bh" style="${ink(t)}"><div><b>${esc(c.name)}</b><span>${esc(t)} head coach</span></div></div>${s.scored!=null?`<p>${s.scored} points scored per game, ${s.allowed} allowed</p>`:""}${memo(c.memory)}`})}
+    const w=[a,h].flatMap(t=>(T[t].watch||[]).map(id=>[t,id])).filter(([,id])=>P(id));
+    if(w.length>1)out.push({secs:7,shot:"fly",cls:"wide",html:`<div class="bt">Players to watch</div><div class="bw">${w.map(([t,id])=>{const p=P(id);return`<div><div class="bp" style="background:${kit(t).fill};border-color:${kit(t).trim}">${pic(id,p.pos,t)}</div><b>${esc(p.name)}</b><span>${esc(t)} ${esc(p.pos)}${num(t,id)?" · "+num(t,id):""}</span>${p.line?`<p>${esc(p.line)}${show.stat_year!==show.year?` in ${show.stat_year}`:""}</p>`:""}${p.honor?`<em>${esc(p.honor)}</em>`:""}</div>`}).join("")}</div>`});
+    return out}
+  const beat=b=>{put(b.html,b.cls,99,true);faces()};
+
+  /* ---------- pendant le match ---------- */
+  /* la réponse du serveur contient des actions pas encore montrées : on garde les statistiques d'avant pour ne rien annoncer */
+  const take=(old,l,n)=>{batch={n,box:old&&old.box||null}};
+  const box=wait=>wait===0?LIVE.box:wait===batch.n?batch.box:null;
+  function line(b,id){const r=b&&b.players;if(!r)return"";const out=[];for(const t in r)for(const[k,rows]of Object.entries(r[t])){const x=rows.find(x=>x.id===id);if(!x)continue;
+      if(k==="passing"&&x.att)out.push(`${x.cmp} of ${x.att}, ${x.yds} yards`,x.td&&`${x.td} TD`,x.int&&`${x.int} INT`);else if(k==="rushing"&&x.att)out.push(`${x.att} carr${x.att>1?"ies":"y"}, ${x.yds} yards`,x.td&&`${x.td} TD`);else if(k==="receiving"&&x.rec)out.push(`${x.rec} catch${x.rec>1?"es":""}, ${x.yds} yards`,x.td&&`${x.td} TD`);
+      else if(k==="defense")out.push(x.tkl&&`${x.tkl} tackle${x.tkl>1?"s":""}`,x.sck&&`${x.sck} sack${x.sck>1?"s":""}`,x.int&&`${x.int} INT`);else if(k==="kicking"&&x.fga)out.push(`${x.fgm} of ${x.fga} field goals`)}return out.filter(Boolean).join(", ")}
+  const ask=(key,prio,make)=>{if(on&&!seen.has(key)&&!cand.some(c=>c.key===key))cand.push({key,prio,make,age:0})};
+  function player(id,team,name,pos,title,b){const p=P(id)||{},today=line(b,id),m=told.has(id)?null:p.memory;if(!today&&!p.line&&!m)return null;
+    return{id,team,pos:p.pos||pos,name:p.name||name,mem:m,html:`<div class="bh" style="${ink(team)}">${pic(id,p.pos||pos,team)}<div><i>${esc(title)}</i><b>${esc(p.name||name)}</b><span>${esc(p.pos||pos)}${num(team,id)?" · "+num(team,id):""}${p.honor?" · "+esc(p.honor):""}</span></div></div>
+      ${today?`<p><small>Today</small>${esc(today)}</p>`:""}${p.line?`<p><small>${show.stat_year===show.year?"Season":show.stat_year}</small>${esc(p.line)}</p>`:""}${memo(m)}`}}
+  const nice=n=>{const w=String(n||"").split(/\s+/);return w.length>1?w.slice(1).join(" ")+" "+COMM.surname(w[0]):n};
+  const present=(k,secs)=>{put(k.html,"",secs);faces();quiet=GAP;if(!k.id)return;face={...k};if(k.mem){told.add(k.id);COMM.say(`${last(k.name)}, ${k.mem.when}: ${k.mem.headline[0].toLowerCase()+k.mem.headline.slice(1)}. People still talk about it.`,4.5)}};
+  /* une action vient de finir : le serveur désigne le joueur à montrer (LiveMatch.star), avec ses chiffres à cet instant ; les longues séries se remarquent aussi */
+  function note(p){if(!on||!show||p.replay)return;
+    if(["run","pass","sack","scramble"].includes(p.type)&&p.down){if(!drive||drive.o!==p.offense)drive={o:p.offense,n:0,y:0};drive.n++;drive.y+=p.yards||0;if(drive.n===8&&!p.hl)ask(`d${p.id}`,1,()=>drive&&drive.o===p.offense?{html:`<div class="bh" style="${ink(p.offense)}"><div><i>This drive</i><b>${esc(p.offense)}</b></div></div><p>${drive.n} plays, ${drive.y} yards</p>`}:null)}else drive=null;
+    const x=p.star,k=x&&(quiet<=0||p.hl==="td"||p.hl==="turnover")&&player(x.id,x.team,nice(x.name),x.pos,x.title,x.box);if(k)present(k,HOLD)}
+  /* moments de la partie : cap des 100 yards, fin de match serrée, botte importante */
+  function moments(l,c,b){const s=l.score,close=Math.abs(s[l.home]-s[l.away])<=8,q=c.quarter;
+    for(const t in b.players)for(const[k,min,txt]of[["rushing",100,"100 yards on the ground"],["receiving",100,"100-yard day"],["passing",300,"300 yards through the air"]]){const x=((b.players[t]||{})[k]||[])[0];if(x&&x.yds>=min&&x.id)ask(`m${k}${x.id}`,3,b=>player(x.id,t,nice(x.name),x.pos,txt,b))}
+    if(q>=4&&close&&(q>4||c.clock<=300)){const t=c.p.offense,x=((b.players[t]||{}).passing||[])[0];if(x)ask(`late${t}`,5,b=>player(x.id,t,nice(x.name),"QB","Game on the line",b))}
+    if(c.kind==="fourth"&&(q===2||q>=4)&&100-c.p.yard<=42){const t=l.user,k=Object.entries(show.players).find(([id,p])=>p.team===t&&p.pos==="K");if(k&&s[t]-s[l.opponent]<=3)ask(`k${q}`,5,b=>player(k[0],t,k[1].name,"K",`From ${117-c.p.yard} yards`,b))}}
+  function tick(dt,c,waiting,blocked){if(!el)return;if(left>0&&!sticky){left-=dt;if(left<=0)hide()}quiet=Math.max(0,quiet-dt);
+    if(!on||!show||sticky||left>0||blocked||!c||!c.decide||!["offense","defense","fourth"].includes(c.kind)||c.el<.7||waiting)return;const b=box(waiting);if(!b)return;
+    if(c.bc!==1){c.bc=1;moments(LIVE,c,b);for(const x of cand)x.age++;cand=cand.filter(x=>x.age<=3)}
+    cand.sort((x,y)=>y.prio-x.prio);const top=cand[0];if(!top||quiet>0&&top.prio<4)return;cand.shift();const k=top.make(b);if(!k)return;seen.add(top.key);present(k,HOLD)}
+  /* fin d'un quart : les deux équipes en chiffres */
+  function quarter(q,waiting){const l=LIVE,b=on&&show&&box(waiting),t=b&&b.teams;if(!t)return false;const A=t[l.away],B=t[l.home],row=(n,f)=>f in A?`<tr><td>${A[f]}</td><th>${n}</th><td>${B[f]}</td></tr>`:"";
+    put(`<div class="bv s"><div class="l" style="${ink(l.away)}"><b>${esc(l.away)}</b></div><i>After ${q}</i><div class="r" style="${ink(l.home)}"><b>${esc(l.home)}</b></div></div><table>${row("Yards","yards")}${row("First downs","first_downs")}${row("Third downs","third_down")}${row("Turnovers","turnovers")}</table>`,"",99,true);return true}
+  /* homme du match : la meilleure ligne du vainqueur */
+  function mvp(){const l=LIVE,b=l.box;if(!on||!show||!b)return;const w=l.score[l.home]===l.score[l.away]?null:l.score[l.home]>l.score[l.away]?l.home:l.away;if(!w)return;const S={},add=(x,v)=>{if(x.id){(S[x.id]=S[x.id]||{x,v:0}).v+=v}},r=b.players[w]||{};
+    for(const x of r.passing||[])add(x,.045*x.yds+5*x.td-5*x.int-x.sacked);for(const x of r.rushing||[])add(x,.11*x.yds+6*x.td);for(const x of r.receiving||[])add(x,.11*x.yds+6*x.td);for(const x of r.defense||[])add(x,.7*x.tkl+4.5*x.sck+7*x.int);for(const x of r.kicking||[])add(x,3.2*x.fgm);
+    const m=Object.values(S).sort((a,b)=>b.v-a.v)[0];if(!m)return;const k=player(m.x.id,w,nice(m.x.name),m.x.pos,"Player of the game",b);if(k){put(k.html,"mvp",99,true);faces();face={...k}}}
+  return{open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide()},get face(){return face},get title(){return show?show.title:""},get on(){return on},
+    set(v){on=v;try{localStorage.setItem("gd_bcast",v?"1":"0")}catch(e){}if(!v)hide();else if(LIVE&&!show&&el)api("/api/live_show").then(s=>{show=s&&s.teams?s:null}).catch(()=>{})},
+    init(){try{on=localStorage.getItem("gd_bcast")!=="0"}catch(e){}}}})();
+BCAST.init();

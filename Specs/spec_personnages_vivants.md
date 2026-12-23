@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : proposition, rien n'est codé. Base lue : branche `develop`, commit `fa9fc477`.
+Statut : lot 1 (souvenirs) et présentation du match en 3D codés le 23/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -25,6 +25,7 @@ Donner au jeu un univers dont on se souvient : des personnages reconnaissables, 
 | 4 | Compétences spéciales et scènes avec les joueurs | 8 |
 | 5 | Presse, prime time, Hall of Fame | 9, 10, 11 |
 | 6 | Rivalités, conférences de presse, figures et rituels | 12, 13, 14 |
+| 3D | Présentation pendant le match en 3D : indépendant des autres lots, enrichi par chacun | 17 |
 
 Après le lot 1, jouer une saison entière avant de poursuivre : c'est le test de l'immersion.
 
@@ -49,6 +50,19 @@ Budget de rareté (valeurs de départ, à calibrer) :
 - Un joueur garde ses 5 souvenirs les plus forts. La plupart des joueurs n'en ont aucun ou un seul.
 - La franchise garde toute sa chronique.
 - 2 à 3 événements au plus sont mis en avant par semaine.
+
+Choix faits au lot 1 (`Game/memories.py`) :
+
+- **Match clé** : playoffs, match de division, ou semaine 13 et plus entre deux équipes encore en vie. Les rivaux s'ajouteront avec le lot 6.
+- **Monday Night** : attend le lot 5.
+- **Échange géant** : une star change d'équipe, ou plusieurs 1ers tours contre un titulaire. Un simple échange de picks ne compte pas.
+- **Gros contrat** : les 2 plus gros salaires du poste (4 pour les QB), jugés pendant 3 saisons. Au premier passage, les contrats déjà signés sont seulement notés.
+- **Steal** : All-Pro ou Pro Bowler choisi au 4e tour ou après, dans ses 4 premières saisons. **Flop** : top 10 qui n'est toujours pas titulaire après 3 saisons.
+- **Record** : seulement après 5 saisons d'histoire. Un record de franchise doit aussi entrer dans le top 3 de la ligue.
+- **Exploit d'un match** : seuils très hauts, et meilleur total de la saison à ce moment-là.
+- Textes en anglais, comme l'interface. Réglage : Season > Settings > Memories (`MEMORIES=off` pour une simulation sans).
+
+Mesuré sur 6 saisons sans équipe humaine : 10 à 19 souvenirs par saison dans toute la ligue, soit environ un pour deux équipes. En 6 ans, 67 joueurs ont un souvenir, 17 en ont deux, un seul en a trois.
 
 ## 5. Prospects emblématiques
 
@@ -294,7 +308,7 @@ On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si 
 - [ ] Sur de nombreuses carrières, un même personnage réussit parfois et échoue parfois.
 - [ ] Les taux de gems et de busts restent stables (`python -m Game.league_health`).
 - [ ] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
-- [ ] Une sauvegarde existante se charge avec une mémoire vide.
+- [x] Une sauvegarde existante se charge avec une mémoire vide.
 - [ ] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
 - [ ] Hall of Famers par tour de draft (ci-dessous).
 
@@ -307,3 +321,25 @@ On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si 
 | Tours 4 à 7 et non draftés | 8 à 30 % |
 
 Seuls les joueurs draftés en cours de partie comptent. Il faut au moins 40 membres, quitte à cumuler plusieurs ligues. Suivre à part emblématiques et joueurs générés.
+
+## 17. Présentation pendant le match en 3D
+
+Le match doit ressembler à une retransmission. Rien ne touche au moteur de match, et rien n'annonce une action pas encore montrée. Tout se coupe dans Pause > Controls.
+
+| Moment | À l'écran | État |
+| --- | --- | --- |
+| Avant le match | Survol du stade et affiche : bilans, classement, série en cours, enjeu, dernier match ou souvenir commun | Fait |
+| Avant le match | Les deux coachs sur leur ligne de touche, avec leur souvenir le plus fort | Fait |
+| Avant le match | 4 joueurs à suivre : visage, statistiques, honneur | Fait |
+| Après une action forte | Bandeau du joueur : chiffres du jour, de la saison, souvenir (une fois par match) | Fait |
+| Temps morts | Longue série, 100 yards, QB en fin de match serrée, kicker avant une botte qui compte | Fait |
+| Fin des 1er et 3e quarts | Survol et chiffres des deux équipes | Fait |
+| Fin du match | Joueur du match | Fait |
+| Dans le stade | Deux écrans géants : score, situation, annonces, visage du joueur mis en avant | Fait |
+| Entrée des joueurs | Sortie du tunnel, présentation des titulaires | À faire |
+| Autres matchs | Scores du jour en bas de l'écran | À faire |
+| Prime time | Habillage à part, soirée, générique (lot 5) | À faire |
+| Surnoms, rivalités | Affichés dans les bandeaux et l'affiche (lots 3 et 6) | À faire |
+| Super Bowl | Confettis, remise du trophée | À faire |
+
+Rareté : 40 secondes au moins entre deux bandeaux, sauf touchdown et perte de balle. Faits : `Game/show.py`. Affichage : `Game/ui/js/broadcast.js`.

@@ -223,6 +223,9 @@ def player_detail(save, player_id):
             from Game import hidden_read
             ex_ = 0.0 if pd.isna(p.get("exp")) else float(p.get("exp"))
             detail["hidden_est"] = hidden_read.estimate(save["team"], player_id, scouts.get(f"{p['position']}_mental", 5), ex_ if ex_ > 0 else max(0.0, float(p.get("age", 22)) - 22.0), own, seen)
+        from Game import memories
+        if memories.enabled(save):
+            detail["memories"] = memories.safe(memories.of_person, player_id) or []      # ses souvenirs les plus forts (rien si rien de marquant)
         k = conduct.known_character(player_id)                                  # le niveau reste caché tant que vous ne l'avez pas appris
         if k:
             detail["character"] = {**conduct.level_info(k["level"]), "source": k["source"]}

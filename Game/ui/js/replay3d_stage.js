@@ -57,6 +57,15 @@ function world(scene){
   /* lumières : projecteurs blancs, ciel bleu-violet, contre-jour chaud */
   const sun=o.sun=new T.DirectionalLight(0xfff4e0,.86);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:120});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;
   const rim=new T.DirectionalLight(0xa9b8ff,.42);rim.position.set(30,24,-140);scene.add(new T.HemisphereLight(0xd8dcff,0x6d8a55,.56),sun,sun.target,rim);
+  /* écrans géants, un derrière chaque en-but : redessinés seulement quand leur contenu change */
+  const bc=document.createElement("canvas");bc.width=1024;bc.height=480;const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;bt.anisotropy=4;const bm=new T.MeshBasicMaterial({map:bt,toneMapped:false,fog:false});
+  for(const s of[1,-1]){const m=new T.Mesh(new T.PlaneGeometry(32,15),bm),b=new T.Mesh(new T.BoxGeometry(33.4,16.4,.8),dark);m.position.set(0,26.4,CZ-s*96);b.position.set(0,26.4,CZ-s*96.6);if(s<0)m.rotation.y=PI;scene.add(b,m)}
+  let bkey="";o.board=(d,img)=>{const key=JSON.stringify(d)+!!img;if(key===bkey)return;bkey=key;const g=bc.getContext("2d"),W=1024,H=480,fit=(t,x,y,px,w)=>{g.font=`800 ${px}px ${FONT}`;g.fillText(t,x,y,w)};g.fillStyle="#0a1024";g.fillRect(0,0,W,H);g.textAlign="center";g.textBaseline="middle";
+    [[d.away,0],[d.home,W-300]].forEach(([t,x])=>{g.fillStyle=t.fill;g.fillRect(x,0,300,300);g.fillStyle=t.trim;g.fillRect(x,292,300,8);g.fillStyle=t.text;fit(t.name.toUpperCase(),x+150,52,56,270);fit(t.score,x+150,180,190,270)});
+    g.fillStyle="#fff";
+    if(d.face&&img){g.drawImage(img,W/2-140,8,280,280)}else{fit(d.q,W/2,110,110,380);g.fillStyle="#ffd21f";fit(d.line,W/2,226,74,390)}
+    if(d.msg){g.fillStyle=d.msg[1].fill;g.fillRect(0,300,W,180);g.fillStyle=d.msg[1].text;fit(d.msg[0],W/2,394,130,W-60)}else{g.fillStyle="#141c38";g.fillRect(0,300,W,180);g.fillStyle="#fff";fit(d.face?d.face.name.toUpperCase():`${d.away.name} at ${d.home.name}`.toUpperCase(),W/2,394,84,W-60)}
+    bt.needsUpdate=true};
   /* habillage aux couleurs de l'équipe à domicile */
   o.dress=(home,kit,away,akit)=>{for(const m of[o.crest.material,crowd,led,wall])if(m.map)m.map.dispose();
     o.crest.material.map=canvasTex(1024,1024,(g,w,h)=>crest(g,w,h,home,kit));o.crest.material.needsUpdate=true;crowd.map=crowdTex(kit);crowd.needsUpdate=true;

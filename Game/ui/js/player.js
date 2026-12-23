@@ -44,7 +44,7 @@ async function showPlayer(id){
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Current ${a.value} · potential ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
-    ${lockerBlock(d)}${hiddenEstBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${positionBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
+    ${memoriesBlock(d)}${lockerBlock(d)}${hiddenEstBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${positionBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
     $("#modal").style.display="flex";figure(d.figure);
   }catch(e){toast(e.message,true)}
 }
@@ -52,6 +52,11 @@ async function showPlayer(id){
 async function figure(f){
   if(!f||typeof R3D==="undefined")return;const im=document.getElementById("pfig"),u=await R3D.portrait(f.group,f.number,f.kit);
   if(u&&im&&im.isConnected){im.src=u;im.hidden=false}
+}
+/* les moments dont on se souvient (Game/memories.py) : rien si la carrière n'en a pas */
+function memoriesBlock(d){
+  const m=d.memories; if(!m||!m.length)return "";
+  return `<div class="card my10 mems"><b>What people remember</b>${m.map(x=>`<div class="mem ${x.side}"><div><b>${esc(x.headline)}</b><span class="muted fs12">${esc(x.when)}${x.team?" · "+esc(x.team):""}</span></div><p>${esc(x.detail)}</p></div>`).join("")}</div>`;
 }
 function lockerBlock(d){
   const l=d.locker; if(!l)return "";
