@@ -44,7 +44,7 @@ async function showPlayer(id){
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Current ${a.value} · potential ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
-    ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${positionBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
+    ${lockerBlock(d)}${hiddenEstBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${positionBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
     $("#modal").style.display="flex";figure(d.figure);
   }catch(e){toast(e.message,true)}
 }
@@ -144,6 +144,14 @@ function scoutingBlock(d){
   const next=sc.rookie?(sc.tier<5?`Rookie: you learn to know him week after week (camp, then every week of the season).`:""):sc.tier<5?`Next tier: <b>${TIER_TXT[sc.tier+1]}</b> — schedule a scouting session on this player (coaches meeting on Monday, during the season). A session on his position also helps, but slower.`:"Everything is discovered.";
   const lets=sc.tier<3?`${letterTag(sc.letter)} overall grade${sc.pot_letter?` · ${letterTag(sc.pot_letter)} Overall Potential`:""} <span class="muted">(potentially false letters from one or two scouts)</span>`:"";
   return `<div class="card my10"><div class="row">${tierDots(sc.tier)}<b>Tier ${sc.tier}/5: ${esc(sc.tier_name)}</b></div>${lets?`<p class="mt6 mb0">${lets}</p>`:""}<p class="muted" style="margin:6px 0 0;font-size:12px">${next}</p></div>`;
+}
+function hiddenEstBlock(d){                        /* traits cachés lus par vos scouts : la marge dépend de leur note mentale */
+  const h=d.hidden_est; if(!h)return "";
+  const col={Exceptional:"good",High:"good",Medium:"",Weak:"bad"};
+  const row=(k,n,tip)=>`<span title="${esc(tip)}">${n} <span class="chip ${col[h[k].label]||""}">${esc(h[k].label)}</span> <span class="muted">~${h[k].value} ±${h[k].margin}</span></span>`;
+  const drive=d.info.drive_estimate;
+  return `<p class="my6"><b>Hidden traits</b> <span class="muted fs12">(scout estimate: the better your scouts' mental rating, the smaller the margin)</span><br>
+    ${drive!=null?`Drive <span class="muted">~${drive}</span> · `:""}${row("consistency","Consistency","How steady his level is from game to game")} · ${row("clutch","Clutch","Performance in big moments (4th quarter, close games)")} · ${row("leadership","Leadership","Weight in the locker room")} · ${row("sensitivity","Sensitivity","How easily his morale moves")}</p>`;
 }
 function hiddenBlock(d){
   const h=d.hidden; if(!h)return "";

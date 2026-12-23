@@ -291,3 +291,51 @@ class WeekFlow(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TeamBuilding(unittest.TestCase):
+    """Team building : le focus du lundi survit, et la séance du vendredi est vraiment remplacée."""
+
+    def setUp(self):
+        from FootballEngine import adapter
+        from Game import gameweek, modes, week_days
+        self.WD = week_days
+        self.saved = (modes.controls_coach, modes.runs_week, gameweek.upcoming_game, adapter.save_user_plan, week_days.write_save, week_days._film)
+        modes.controls_coach = modes.runs_week = lambda s: True
+        gameweek.upcoming_game = lambda s: {"game_id": "G1", "opponent": "Jets"}
+        self.plans = []
+        adapter.save_user_plan = lambda year, gid, team, off, dfn, *a, **k: self.plans.append((off, dfn))
+        week_days.write_save = lambda s: None
+        week_days._film = lambda s, g: 0
+        self.save = {"year": 2026, "team": "Patriots", "phase": "season", "gameplan": {"game_id": "G1", "offense": ["run_inside"], "defense": ["pass_rush"], "weights": {}}}
+
+    def tearDown(self):
+        from FootballEngine import adapter
+        from Game import gameweek, modes, week_days
+        modes.controls_coach, modes.runs_week, gameweek.upcoming_game, adapter.save_user_plan, week_days.write_save, week_days._film = self.saved
+
+    def test_ticking_it_on_monday_keeps_the_coaches_meeting_focus(self):
+        self.WD.set_team_building(self.save, True)
+        self.assertEqual(self.save["gameplan"]["offense"], ["run_inside"])
+        self.assertEqual(self.plans[-1], (("run_inside",), ("pass_rush",)))
+        self.WD.advance(self.save)
+        self.assertEqual(self.save["week_days"]["monday"], {"offense": ["run_inside"], "defense": ["pass_rush"]})
+
+    def test_the_last_practice_is_replaced_and_costs_no_injury_risk(self):
+        last = gameplan.TRAINING_DAYS[-1]
+        self.WD.set_training(self.save, last, "run_inside", None)
+        self.assertGreater(self.WD.training_intensity(self.save), 1.0)
+        self.WD.set_team_building(self.save, True)
+        self.assertEqual(self.WD.training_intensity(self.save), 1.0)
+        day = next(d for d in self.WD.view(self.save)["days"] if d["id"] == last)
+        self.assertTrue(day["team_building"])
+        self.assertIsNone(day["choice"])
+        with self.assertRaises(ValueError):
+            self.WD.set_training(self.save, last, "run_inside", None)
+        self.WD.set_team_building(self.save, False)
+        self.WD.set_training(self.save, last, "run_inside", None)
+
+    def test_too_late_after_the_last_practice(self):
+        self.WD._state(self.save, {"game_id": "G1"})["day"] = "sat"
+        with self.assertRaises(ValueError):
+            self.WD.set_team_building(self.save, True)

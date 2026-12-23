@@ -237,6 +237,20 @@ def _receivers(off_slots: Sequence[Slot]) -> List[Slot]:
 
 def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence[Slot], los: float, ball_y: float,
                       press: bool = False) -> Tuple[List[Slot], Dict[int, Job]]:
+    """Alignement et missions de la couverture ; un front du joueur qui place ses corners et ses safeties impose leurs cases (la mission, elle, reste celle de la couverture)."""
+    out, jobs = _defense_alignment(dfn, coverage, rushers, off_slots, los, ball_y, press)
+    custom = CUSTOM_FRONT_SPOTS.get(getattr(dfn, "front", None))
+    for group in ("CB", "S"):
+        theirs = sorted(((dx, dy) for g, dx, dy in custom or () if g == group), key=lambda p: -p[1])
+        mine = sorted((s for s in out if s.group == group), key=lambda s: -s.y)
+        if theirs and len(mine) == len(theirs):                 # du côté gauche au côté droit : le défenseur le plus proche de chaque case la prend
+            for slot, (dx, dy) in zip(mine, theirs):
+                slot.x, slot.y = los + dx, ball_y + dy
+    return out, jobs
+
+
+def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence[Slot], los: float, ball_y: float,
+                       press: bool = False) -> Tuple[List[Slot], Dict[int, Job]]:
     """
     Alignement de la défense (resolve.DefUnit) et mission de chaque joueur (dict id(player) -> Job) : rush pour la ligne et les blitzeurs,
     homme suivi pour les couvertures individuelles, landmark pour les zones. Les blitzeurs gardent leur alignement (pas de déguisement).

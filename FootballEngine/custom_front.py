@@ -1,7 +1,8 @@
 """
 Front défensif créé par le joueur : il place sa ligne et ses linebackers. Le moteur 2D le joue tel quel, sans aucun bonus : seul l'alignement compte.
 
-Les couvertures placent toujours les corners et les safeties. Le front part avec une maîtrise de 0 (knowledge.unworked), compensée pour la ligne par
+Les defensive backs (corners et safeties) sont facultatifs : sans eux, la couverture les place ; avec eux (groupes "CB" et "S"), ils partent de la case choisie
+(safety dans la boîte, profondeur des corners...) et gardent la mission de la couverture appelée. Le front part avec une maîtrise de 0 (knowledge.unworked), compensée pour la ligne par
 sa technique (un trou, deux trous ou bord, lue sur l'alignement) et pour les linebackers par leur connaissance du front de base.
 """
 import hashlib
@@ -14,15 +15,18 @@ from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_FRONTS, DEF_PERSO
 
 PREFIX = "custom:"
 MAX_FRONTS = 10
-LIMITS = {"DL": (0.5, 2.0), "LB": (1.0, 8.0)}            # profondeur permise derrière la ligne de scrimmage
+LIMITS = {"DL": (0.5, 2.0), "LB": (1.0, 8.0), "CB": (0.5, 15.0), "S": (1.0, 25.0)}            # profondeur permise derrière la ligne de scrimmage
 MAX_WIDTH, MIN_GAP = 14.0, 0.9
+MAX_WIDTH_DB = 24.0
+BACKS = ("CB", "S")
+BOX_DEPTH = 6.5                                           # un défenseur « dans la boîte » : à moins de 6,5 yards de la ligne et entre les ailiers des tackles
 LINE_WIDTH = 8.0                                          # un lineman ne s'aligne pas plus large (le wide 9 est à 8)
 HEAD_UP, EDGE_WIDTH = 0.4, 6.5
 EDGE_SPOT = 5.0
 
 
-def start(personnel: str, front: str = "base") -> List[list]:
-    """Spots d'un front du livre, comme le moteur l'aligne : [[étiquette, groupe, dx, dy]]."""
+def start(personnel: str, front: str = "base", backs: bool = False) -> List[list]:
+    """Spots d'un front du livre, comme le moteur l'aligne : [[étiquette, groupe, dx, dy]] ; backs=True ajoute les corners et les safeties (places usuelles de la couverture 3)."""
     p = DEF_PERSONNEL[personnel]
     out = []
     ys = sorted(G.front_ys(front, "dl_y", p.dl, G.DL_Y.get(p.dl, G.DL_Y[4])))
@@ -32,6 +36,11 @@ def start(personnel: str, front: str = "base") -> List[list]:
     for i, y in enumerate(lys[:p.lb]):
         edge = p.lb == 4 and i in (0, 3)
         out.append([f"LB{i + 1}", "LB", max(2.0, (2.0 if edge else 4.5) + depth), y])
+    if backs:
+        cb_y = [11.0, -11.0, 5.0, -5.0, 8.0, -8.0]
+        out += [[f"CB{i + 1}", "CB", 6.5, sorted(cb_y[:p.cb], reverse=True)[i]] for i in range(p.cb)]
+        s_spots = [(13.0, 0.0), (7.0, -4.0), (12.0, 9.0), (12.0, -9.0)]
+        out += [[f"S{i + 1}", "S", s_spots[i][0], s_spots[i][1]] for i in range(p.s)]
     return out
 
 
@@ -46,7 +55,7 @@ def clean(d: dict) -> dict:
     if personnel not in DEF_PERSONNEL:
         raise ValueError(f"Unknown personnel: {personnel}")
     need = {"DL": DEF_PERSONNEL[personnel].dl, "LB": DEF_PERSONNEL[personnel].lb}
-    found: Dict[str, List[Tuple[float, float]]] = {"DL": [], "LB": []}
+    found: Dict[str, List[Tuple[float, float]]] = {"DL": [], "LB": [], "CB": [], "S": []}
     for s in d.get("spots") or []:
         group, dx, dy = str(s[1]), float(s[2]), float(s[3])
         if group not in found or not (math.isfinite(dx) and math.isfinite(dy)):
@@ -54,14 +63,20 @@ def clean(d: dict) -> dict:
         low, high = LIMITS[group]
         if not low <= dx <= high:
             raise ValueError(f"A {group} must be {low} to {high} yards off the ball.")
-        if abs(dy) > (LINE_WIDTH if group == "DL" else MAX_WIDTH):
+        if abs(dy) > (LINE_WIDTH if group == "DL" else MAX_WIDTH_DB if group in BACKS else MAX_WIDTH):
             raise ValueError("A player is too wide.")
         found[group].append((round(dx, 1), round(dy, 1)))
     spots = []
+    need.update(CB=DEF_PERSONNEL[personnel].cb, S=DEF_PERSONNEL[personnel].s)
     for group in ("DL", "LB"):
         if len(found[group]) != need[group]:
             raise ValueError(f"{personnel} needs {need[group]} {group}.")
         spots += [[f"{group}{i + 1}", group, dx, dy] for i, (dx, dy) in enumerate(sorted(found[group], key=lambda p: (p[1], p[0])))]
+    if found["CB"] or found["S"]:                              # defensive backs : tous ou aucun (sans eux, la couverture les place)
+        for group in BACKS:
+            if len(found[group]) != need[group]:
+                raise ValueError(f"{personnel} needs {need[group]} {group} (or none: the coverage places them).")
+            spots += [[f"{group}{i + 1}", group, dx, dy] for i, (dx, dy) in enumerate(sorted(found[group], key=lambda p: (p[1], p[0])))]
     line = [s[3] for s in spots if s[1] == "DL"]
     for side in (1, -1):                                      # ligne équilibrée : sinon la protection ne peut pas suivre
         here = [y * side for y in line if y * side >= 0]
@@ -92,6 +107,17 @@ def front_id(d: dict) -> str:
     CUSTOM_FRONT_SPOTS[key] = [(s[1], s[2], s[3]) for s in d["spots"]]
     AS.DL_FRONT_TASK[key] = technique(d)
     return key
+
+
+def has_backs(d: dict) -> bool:
+    return any(s[1] in BACKS for s in d["spots"])
+
+
+def box(d: dict) -> dict:
+    """Combien de défenseurs dans la boîte (près de la ligne, entre les ailiers des tackles), dont les safeties ; 8 ou plus : boîte chargée. Sans defensive backs placés : les safeties viennent de la couverture."""
+    wide = max(G.OL_Y) + 1.0
+    inside = [s for s in d["spots"] if s[2] <= BOX_DEPTH and abs(s[3]) <= wide]
+    return {"total": len(inside), "safeties": sum(1 for s in inside if s[1] == "S"), "placed": has_backs(d)}
 
 
 def gaps(d: dict) -> List[dict]:

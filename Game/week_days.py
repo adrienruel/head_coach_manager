@@ -27,8 +27,21 @@ def _state(save, game):
     return st
 
 
+def _ensure_monday(save, game, st):
+    """Le focus du lundi (coaches meeting) est celui du plan enregistré : on le fixe avant tout recalcul du plan, sinon il serait écrasé par un plan vide."""
+    if "monday" not in st:
+        plan = save.get("gameplan") or {}
+        same = plan.get("game_id") == game["game_id"]
+        st["monday"] = {"offense": list(plan.get("offense", [])) if same else [], "defense": list(plan.get("defense", [])) if same else []}
+
+
+def _dropped_day(st):
+    """Le jour d'entraînement pris par le team building (None sans team building)."""
+    return gameplan.TRAINING_DAYS[-1] if st.get("team_building") else None
+
+
 def _training_list(st):
-    days = [d for d in gameplan.TRAINING_DAYS if not (st.get("team_building") and d == gameplan.TRAINING_DAYS[-1])]      # le team building prend la dernière séance
+    days = [d for d in gameplan.TRAINING_DAYS if d != _dropped_day(st)]      # le team building prend la dernière séance
     return [st["training"].get(d, {}) for d in days]
 
 
@@ -40,6 +53,9 @@ def set_team_building(save, on):
     if not game:
         raise ValueError("No games this week.")
     st = _state(save, game)
+    if DAYS.index(st["day"]) > DAYS.index(gameplan.TRAINING_DAYS[-1]):
+        raise ValueError("Too late: the last practice of the week has passed.")
+    _ensure_monday(save, game, st)
     st["team_building"] = bool(on)
     _write_plan(save, game, st)
     write_save(save)
@@ -69,7 +85,7 @@ def _write_plan(save, game, st):
 def training_intensity(save):
     """Multiplicateur du risque de blessure à l'entraînement pour votre équipe (1,0 sans entraînement chargé)."""
     st = save.get("week_days") or {}
-    days = sum(1 for d in st.get("training", {}).values() if d.get("offense") or d.get("defense"))
+    days = sum(1 for k, d in st.get("training", {}).items() if k != _dropped_day(st) and (d.get("offense") or d.get("defense")))      # une séance remplacée par le team building ne charge personne
     from Game import saturday
     return (1.0 + TRAINING_RISK_PER_DAY * days) * saturday.rest_factor(save)
 
@@ -83,7 +99,7 @@ def view(save):
     st = _state(save, game)
     cur = DAYS.index(st["day"])
     days = [{"id": d, "label": LABELS[d], "role": ROLES[d], "state": "done" if i < cur else "current" if i == cur else "todo",
-             "choice": st["training"].get(d)} for i, d in enumerate(DAYS)]
+             "choice": None if d == _dropped_day(st) else st["training"].get(d), "team_building": d == _dropped_day(st)} for i, d in enumerate(DAYS)]
     opts = {"offense": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
             "defense": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()]}
     off, dfn, weights = gameplan.week_focus(st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", []), _training_list(st), _film(save, game))
@@ -124,6 +140,8 @@ def set_training(save, day, offense, defense):
     if day not in gameplan.TRAINING_DAYS:
         raise ValueError("No practice that day.")
     st = _state(save, game)
+    if day == _dropped_day(st):
+        raise ValueError("That practice is replaced by the team building session.")
     if DAYS.index(day) < DAYS.index(st["day"]):
         raise ValueError("This day has passed.")
     if offense and offense not in gameplan.OFFENSE_FOCUS:
@@ -142,10 +160,8 @@ def advance(save):
     if not game:
         raise ValueError("No games this week.")
     st = _state(save, game)
-    if st["day"] == "mon" and "monday" not in st:
-        plan = save.get("gameplan") or {}
-        same = plan.get("game_id") == game["game_id"]
-        st["monday"] = {"offense": plan.get("offense", []) if same else [], "defense": plan.get("defense", []) if same else []}
+    if st["day"] == "mon":
+        _ensure_monday(save, game, st)
     i = DAYS.index(st["day"])
     if i + 1 < len(DAYS):
         st["day"] = DAYS[i + 1]
