@@ -146,3 +146,10 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Résultat actuel (n=1000, abstrait / 2D) : base passes 5.5 / 5.8 (-5 %), courses 4.4 / 4.9 (-10 %) ; attaque -10 : passes -0.2 / -0.2, courses 2.5 / 2.8 ; attaque +10 : passes 10.8 / 15.8 (-31 %), courses 6.3 / 6.4 ; défense -10 : passes 10.5 / 15.4 (-32 %), courses 6.5 / 9.0 (-28 %) ; défense +10 : passes 1.3 / 1.4, courses 3.0 / 2.9. Le 2D réagit environ 1,5 fois plus que l'abstrait quand l'attaque domine.
 - Sensibilité par groupe (+10 points, yards par jeu, abstrait / 2D) : QB +1.05 / +2.53, WR+TE +3.34 / +4.39, OL passe +0.34 / +1.28, DL passe -2.02 / -0.20, CB+S -2.42 / -2.84, OL course +1.31 / +0.34, RB +0.40 / +0.55, DL+LB course -1.21 / -1.19. Pistes : QB et OL passe trop faibles en abstrait, DL passe trop forte (et trop faible en 2D ?), OL course trop forte en abstrait.
 - Tous les tests du fichier sont `expectedFailure` en attendant la correction.
+
+### Équilibrage abstrait / 2D (23/12/2026) : 10 % ou 1 yard
+
+- Référence : le 2D, inchangé. Réglages généraux dans `resolve.Tuning`, réglages par jeu dans `FootballEngine/abstract_fit.json`, écrits par `python -m FootballEngine.fit_abstract` (à relancer après un changement du 2D ou des concepts).
+- Par famille (passes, courses) et pour les cinq effectifs, tout est dans la tolérance ; `Tests/test_engine_agreement.py` n'a plus de `expectedFailure`.
+- Match complet (250 à 300 matchs), abstrait / 2D : 23,0 / 21,1 points, 4,71 / 4,64 yards par course, 7,59 / 7,46 yards par passe, 65 / 68 % de complétion, 0,73 / 0,64 interception.
+- [ ] Jeu par jeu, 12 mesures sur 50 dépassent encore la tolérance (700 essais par mesure, bruit d'environ 0,5 yard) : surtout deep contre une défense +10, curl à l'effectif de départ, pa_post avec une attaque -10.

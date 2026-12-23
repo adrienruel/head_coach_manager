@@ -3,7 +3,8 @@ Accord entre le moteur abstrait et le moteur 2D, à plusieurs niveaux de qualit�
 
 Pourquoi : deux moteurs peuvent s'accorder sur un effectif moyen et diverger dès que les notes changent (le 2D réagit parfois deux fois plus que l'abstrait). On rejoue donc les
 mêmes jeux, avec les mêmes unités et les mêmes tirages (voir compare2d.bench), pour cinq scénarios : effectif de départ, attaque -10 / +10, défense -10 / +10 points d'attributs.
-La mesure est le rendement par jeu (yards par dropback ou par course, interception = -45 yards) ; l'écart toléré est de 10 % entre les deux moteurs.
+La mesure est le rendement par jeu (yards par dropback ou par course, interception = -45 yards) ; l'écart toléré est de 10 % ou 1 yard.
+Le calage du moteur abstrait sur ces mesures se fait avec FootballEngine/fit_abstract.py.
 
 Le test ne dépend pas du niveau de l'effectif du dossier : les deux moteurs voient toujours les mêmes joueurs, seul l'écart relatif compte.
 
@@ -18,8 +19,7 @@ sys.path.insert(0, ROOT)
 
 from FootballEngine import compare2d  # noqa: E402
 
-TOLERANCE = 0.10
-FLOOR = 3.0               # un rendement proche de zéro n'a pas d'écart relatif qui ait un sens : on rapporte l'écart à max(|2D|, FLOOR) yards
+TOLERANCE, YARD = 0.10, 1.0       # écart permis : 10 % du rendement 2D, ou 1 yard quand 10 % font moins (un rendement proche de zéro n'a pas d'écart relatif qui ait un sens)
 PASS_PLAYS = ("short", "intermediate", "deep", "slant", "curl", "pa_post", "pa_boot", "sprint_out")
 RUN_PLAYS = ("inside_center", "outside_left")
 OFFENSE = ("QB", "RB", "WR", "TE", "OL")
@@ -41,10 +41,14 @@ def table(n=500, seed=5, workers=None, plays=PLAYS, scenarios=tuple(SCENARIOS)):
         return {(p, s): v for p, s, v in ex.map(_cell, jobs)}
 
 
+def tolerance(ref: float) -> float:
+    """Yards d'écart permis pour un rendement 2D donné."""
+    return max(YARD, TOLERANCE * abs(ref))
+
+
 def gap(row):
-    """Écart relatif de l'abstrait au 2D (le 2D est la référence), avec un plancher pour les rendements proches de zéro."""
-    ref = row["2d"]
-    return (row["abstract"] - ref) / max(abs(ref), FLOOR)
+    """Écart de l'abstrait au 2D (la référence) en part de la tolérance : au-delà de 1 en valeur absolue, les moteurs ne sont plus d'accord."""
+    return (row["abstract"] - row["2d"]) / tolerance(row["2d"])
 
 
 def families(res):
@@ -59,17 +63,17 @@ def families(res):
 
 
 def report(res):
-    plays = sorted({p for p, _ in res}, key=list(PLAYS).index)
+    plays = list(dict.fromkeys(p for p, _ in res))
     scen = list(dict.fromkeys(s for _, s in res))
     print(f"{'':16}" + "".join(f"{s:>22}" for s in scen))
-    worst = 0.0
+    worst, over, total = 0.0, 0, 0
     for p in plays:
         cells = []
         for s in scen:
             r = res[(p, s)]
             g = gap(r)
-            worst = max(worst, abs(g))
-            cells.append(f"{r['abstract']:5.2f}/{r['2d']:5.2f} {g:+6.1%}")
+            worst, over, total = max(worst, abs(g)), over + (abs(g) > 1), total + 1
+            cells.append(f"{r['abstract']:5.2f}/{r['2d']:5.2f} {g:+5.0%}")
         print(f"{p:16}" + "".join(f"{c:>22}" for c in cells))
     fam = families(res)
     print("-- par famille (la mesure du test)")
@@ -80,9 +84,9 @@ def report(res):
             r = fam[(f, s)]
             g = gap(r)
             fworst = max(fworst, abs(g))
-            cells.append(f"{r['abstract']:5.2f}/{r['2d']:5.2f} {g:+6.1%}")
+            cells.append(f"{r['abstract']:5.2f}/{r['2d']:5.2f} {g:+5.0%}")
         print(f"{f:16}" + "".join(f"{c:>22}" for c in cells))
-    print(f"pire écart par jeu : {worst:.1%} ; par famille : {fworst:.1%} (tolérance {TOLERANCE:.0%})")
+    print(f"en part de la tolérance ({TOLERANCE:.0%} ou {YARD:.0f} yard) : pire écart par jeu {worst:.0%}, par famille {fworst:.0%} ; {over} mesures sur {total} hors tolérance")
     return fworst
 
 

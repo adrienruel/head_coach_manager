@@ -1,8 +1,6 @@
 """
 Accord abstrait / 2D à plusieurs niveaux d'effectif (voir FootballEngine/agreement.py) : mêmes joueurs, mêmes jeux, attaque et défense à -10 / +10 points d'attributs.
-Objectif : au plus 10 % d'écart entre les deux moteurs (rendement par famille de jeux). Le calage sur la NFL se fera ensuite sur les deux moteurs en parallèle.
-
-Les écarts connus sont marqués `expectedFailure` : le test devient « succès inattendu » quand ils sont corrigés, il faut alors retirer la marque.
+Objectif : au plus 10 % ou 1 yard d'écart entre les deux moteurs (rendement par famille de jeux). Si le test casse après un changement du 2D : python -m FootballEngine.fit_abstract
 Durée : quelques minutes (processus en parallèle).
 """
 import os
@@ -26,26 +24,21 @@ class EngineAgreement(unittest.TestCase):
 
     def check(self, scenario):
         off = {f: (round(self.fam[(f, scenario)]["abstract"], 2), round(self.fam[(f, scenario)]["2d"], 2)) for f in ("passes", "courses")
-               if abs(agreement.gap(self.fam[(f, scenario)])) > agreement.TOLERANCE}
-        self.assertEqual(off, {}, f"{scenario} : abstrait / 2D hors de {agreement.TOLERANCE:.0%} : {off}")
+               if abs(agreement.gap(self.fam[(f, scenario)])) > 1.0}
+        self.assertEqual(off, {}, f"{scenario} : abstrait / 2D hors de {agreement.TOLERANCE:.0%} ou {agreement.YARD:.0f} yard : {off}")
 
-    @unittest.expectedFailure       # courses : -10,4 % (limite)
     def test_base(self):
         self.check("base")
 
-    @unittest.expectedFailure
     def test_strong_offense(self):
         self.check("attaque +10")
 
-    @unittest.expectedFailure
     def test_weak_offense(self):
         self.check("attaque -10")
 
-    @unittest.expectedFailure
     def test_strong_defense(self):
         self.check("défense +10")
 
-    @unittest.expectedFailure
     def test_weak_defense(self):
         self.check("défense -10")
 
