@@ -241,6 +241,8 @@ def _load_taken():
                 for col in ("name", "Name", "coach_name", "gm_name"):
                     if col in df.columns:
                         _TAKEN["names"].update(df[col].dropna().astype(str))
+        from Draft import legends
+        _TAKEN["names"].update(legends.names())                                    # réservés aux personnages emblématiques
     except Exception:  # noqa: BLE001 - sans fichiers lisibles, on garantit seulement l'unicité au sein du processus
         pass
     return _TAKEN["names"]

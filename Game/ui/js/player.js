@@ -38,7 +38,7 @@ async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    ${heroCard(d)}
+    ${heroCard(d)}${storyBlock(d)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
@@ -52,6 +52,13 @@ async function showPlayer(id){
 async function figure(f){
   if(!f||typeof R3D==="undefined")return;const im=document.getElementById("pfig"),u=await R3D.portrait(f.group,f.number,f.kit);
   if(u&&im&&im.isConnected){im.src=u;im.hidden=false}
+}
+/* personnage emblématique (Draft/legends.py) : ce que tout le monde raconte sur lui, rien pour un joueur ordinaire */
+const storyChip=s=>s?` <span class="chip story" title="${esc(s.hook)}">${s.nickname?"“"+esc(s.nickname)+"”":"Story"}</span>`:"";
+function storyBlock(d){
+  const s=d.story; if(!s)return "";
+  const l=s.link, who=l&&(l.player_id?`<a class="pl" onclick="showPlayer('${l.player_id}')">${esc(l.name)}</a>`:`<b>${esc(l.name)}</b>`);
+  return `<div class="card my10 story">${s.nickname?`<b class="nick">“${esc(s.nickname)}”</b>`:""}<p>${esc(s.hook)}</p>${l?`<p class="muted fs12">${esc(l.kind)}: ${who} · ${esc(l.position)}, ${esc(l.college)}</p>`:""}</div>`;
 }
 /* les moments dont on se souvient (Game/memories.py) : rien si la carrière n'en a pas */
 function memoriesBlock(d){

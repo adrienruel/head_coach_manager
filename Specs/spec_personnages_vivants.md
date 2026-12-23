@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lot 1 (souvenirs) et présentation du match en 3D codés le 23/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lot 1 (souvenirs), lot 2 (prospects emblématiques) et présentation du match en 3D codés le 23/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -116,6 +116,17 @@ L'écart de potentiel caché (écart-type 6,5), le drive, le coaching, la chance
 2. `Draft/generate_prospects_potential.main` : appliquer le potentiel plancher.
 3. Traits cachés : ils dérivent du `player_id`. Écrire les valeurs tirées dans les fourchettes, comme surcharges.
 4. `Draft/legends_seen.csv` : apparitions, incluses dans les sauvegardes et presets.
+
+### 5.5 Choix faits au lot 2 (`Draft/legends.py`)
+
+- **Fiches** : `Draft/legends.csv` se modifie à la main ; `python -m Draft.legends` contrôle le résultat (doublons, université, lien réciproque, fourchettes). Un preset ne l'enregistre pas et ne l'écrase pas.
+- **`legend_id`** : gardé dans `legends_seen.csv` avec le `player_id`, pas dans les fichiers de joueurs. Un identifiant de prospect jamais signé peut resservir : ses vieilles traces sont alors effacées.
+- **Remplacement** : parmi les 5 meilleurs du poste (3 pour K et P), celui dont la note est la plus proche.
+- **Traits cachés** : `Players/hidden_traits.csv` (régularité, sang-froid, loyauté, leadership, caractère), lu par `FootballEngine/knowledge.fixed_trait`. Le drive reste une colonne du joueur.
+- **Potentiel plancher** : 92 en moyenne, 96 pour 8 fiches seulement.
+- **Ce que tout le monde voit** : surnom, accroche et lien, sur la page des prospects, le tableau de draft, la mock draft, la fiche du joueur, le big board et le commentaire du pick. La qualité signature et la faille ne sont jamais affichées.
+- **Réglage** : Season > Settings > Star prospects, ou `LEGENDS=off`. `Game/league_health.py` les coupe par défaut, car l'état qu'il exporte peut devenir la ligue de départ (`LEGENDS=on` pour les mesurer).
+- **Mesures** : sur 12 classes avec et 12 sans, note moyenne 67,4 contre 67,3 et top 32 à 75,3 dans les deux cas. Sur 148 personnages suivis quatre fois pendant cinq ans (progression seule, coachs et temps de jeu inégaux), 51 % atteignent 85, 33 % restent sous 83 et 16 % sous 80 ; le même personnage varie de 6 points en moyenne d'une carrière à l'autre.
 
 ## 6. Tags, rachat et rechute
 
@@ -304,13 +315,13 @@ On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si 
 
 ## 16. Tests
 
-- [ ] Aucun `legend_id` ne sort deux fois dans une carrière.
-- [ ] La taille de chaque classe est inchangée.
-- [ ] Sur de nombreuses carrières, un même personnage réussit parfois et échoue parfois.
+- [x] Aucun `legend_id` ne sort deux fois dans une carrière.
+- [x] La taille de chaque classe est inchangée.
+- [x] Sur de nombreuses carrières, un même personnage réussit parfois et échoue parfois.
 - [ ] Les taux de gems et de busts restent stables (`python -m Game.league_health`).
 - [ ] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
 - [x] Une sauvegarde existante se charge avec une mémoire vide.
-- [ ] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
+- [x] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
 - [ ] Hall of Famers par tour de draft (ci-dessous).
 
 `Game/league_health.py` compte déjà les titulaires par tour ; ajouter la même ventilation pour le Hall of Fame. Les fourchettes sont des propositions, à caler sur les chiffres NFL.

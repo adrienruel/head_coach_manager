@@ -195,6 +195,8 @@ def player_detail(save, player_id):
     if contract:
         from FootballEngine import view2d
         detail["figure"] = view2d.figure(contract["team"], player_id, p["position"])      # portrait : la figurine du match en 3D
+    from Draft import legends
+    detail["story"] = legends.public(player_id)                                  # personnage emblématique : surnom, accroche, lien (faits publics)
     if is_prospect:
         from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs
         prospect_view.mask_detail(save, player_id, detail, durability=p.get("durability"))

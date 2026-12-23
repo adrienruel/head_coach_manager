@@ -558,6 +558,7 @@ body.gdon{overflow:hidden}
 @media (max-width:640px){.gd.ask .bc{top:74px}.bc{left:8px;top:calc(17% + 48px);width:250px;font-size:14px}.bc .bh{min-height:44px;gap:8px}.bc .bh b{font-size:17px}.bc .bh img{width:46px;height:46px}.gd.ask .bc .bh img{display:none}.bc.wide{bottom:12px;width:96%}.bc .bv>div{padding:8px 10px}.bc .bv b{font-size:22px}.bc .bv strong{font-size:19px}.bc .bv span{font-size:13px}.bc .bw{grid-template-columns:1fr 1fr}.bc .bw img{width:66px;height:66px}.bc .bp{height:66px}}
 @media (prefers-reduced-motion:reduce){.bc.on,.bc.wide.on{animation:none}}
 /* fiche joueur : ses souvenirs */
+.card.story{border-left:3px solid var(--accent)}.card.story .nick{font-size:18px}.card.story p{margin:4px 0 0}.chip.story{cursor:help}
 .mems .mem{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}.mems .mem.good,.mems .mem.bad{color:inherit}.mems .mem.good{border-color:var(--good,#2e9e5b)}.mems .mem.bad{border-color:var(--bad,#d0453c)}
 .mems .mem>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.mems .mem p{margin:2px 0 0;font-size:14px}
 /* focus du prochain jeu, au-dessus de la feuille */

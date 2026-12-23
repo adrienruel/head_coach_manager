@@ -26,7 +26,8 @@ def draft_year(save):
 
 def prepare(save, progress=lambda m: None):
     """Classe de prospects + saison universitaire prêtes pour la saison ; tableaux de draft calculés quand la classe vient d'être créée."""
-    created = college_season.ensure_class(draft_year(save), progress)
+    from Draft import legends
+    created = college_season.ensure_class(draft_year(save), progress, legends.enabled(save))
     if created:
         user_scouting.reset()
         if save.get("team"):

@@ -856,6 +856,7 @@ def rebase_after_cycle(export_dir, first_year, seasons):
 DEFAULT_SEASONS = 25
 
 
+os.environ.setdefault("LEGENDS", "off")            # l'état exporté peut devenir la ligue de départ : aucun personnage emblématique dedans (LEGENDS=on pour les mesurer)
 os.environ.setdefault("NEWS_MODE", "off")          # pas d'actualités ni d'appel à un LLM pendant les simulations de santé de la ligue
 
 

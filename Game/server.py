@@ -69,7 +69,7 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True))},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True))},
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
     "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
@@ -185,6 +185,14 @@ def set_match_engine(engine_name):
     engine.write_save(save)
     os.environ["FOOTBALL_ENGINE"] = engine_name
     return {"engine": engine_name}
+
+
+def set_legends(on):
+    """Prospects emblématiques (Draft/legends.py) : la prochaine classe de draft en reçoit ou non. Ceux déjà arrivés restent."""
+    save = engine.load_save()
+    save["legends"] = bool(on)
+    engine.write_save(save)
+    return {"legends": save["legends"]}
 
 
 def set_memories(on):
@@ -408,6 +416,7 @@ POST = {
     "/api/live_close": lambda s, b: live_match.close(s),
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
+    "/api/legends": lambda s, b: set_legends(b.get("on")),
     "/api/memories": lambda s, b: set_memories(b.get("on")),
     "/api/season_sim": post_season_sim,
     "/api/season_sim_until": post_season_sim_until,

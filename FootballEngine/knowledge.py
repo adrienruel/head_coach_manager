@@ -209,7 +209,8 @@ MOMENTUM_SCALE = 0.6               # points d'attributs pour un momentum de +1 (
 def leadership(player_id: str, exp: float = 0.0) -> float:
     """Leadership (caché, 5-99) : un trait stable + l'expérience (un vétéran porte plus facilement le vestiaire)."""
     h = int(hashlib.sha1(f"leader-{player_id}".encode()).hexdigest()[:12], 16)
-    return round(max(5.0, min(99.0, random.Random(h).gauss(46.0, 16.0) + 1.8 * min(max(exp, 0.0), 10.0))), 1)
+    fixed = fixed_trait(player_id, "leadership")
+    return round(max(5.0, min(99.0, (random.Random(h).gauss(46.0, 16.0) if fixed is None else fixed) + 1.8 * min(max(exp, 0.0), 10.0))), 1)
 
 
 def sensitivity(player_id: str) -> float:
@@ -240,8 +241,28 @@ CLUTCH_SLOPE = 0.06           # points par point de clutch au-dessus / en dessou
 FORM_SD_MIN, FORM_SD_SPAN = 0.5, 5.0       # écart type de la forme du jour : 0,5 (consistency 100) à 5,5 (consistency 0)
 
 
+_FIXED = {"key": None, "rows": {}}
+
+
+def fixed_trait(player_id, trait: str) -> Optional[float]:
+    """Trait caché imposé à ce joueur (personnages emblématiques, Draft/legends.py : Players/hidden_traits.csv), ou None : il découle alors de son identifiant."""
+    try:
+        key = os.stat(TRAITS_PATH).st_mtime_ns
+    except OSError:
+        return None
+    key = (os.getcwd(), key)
+    if _FIXED["key"] != key:
+        df = pd.read_csv(TRAITS_PATH, dtype={"player_id": str})
+        _FIXED.update(key=key, rows={r["player_id"]: r for r in df.to_dict("records")})
+    v = _FIXED["rows"].get(str(player_id), {}).get(trait)
+    return None if v is None or pd.isna(v) else float(v)
+
+
 def loyalty(player_id: str) -> float:
     """Loyauté (5-99, stable, propre au joueur) : un joueur loyal demande moins cher à son équipe pour re-signer (voir Game/economy.loyalty_factor). 50 = moyenne."""
+    fixed = fixed_trait(player_id, "loyalty")
+    if fixed is not None:
+        return fixed
     h = int(hashlib.sha1(f"loyal-{player_id}".encode()).hexdigest()[:12], 16)
     return round(max(5.0, min(99.0, random.Random(h).gauss(50.0, 18.0))), 1)
 
@@ -250,6 +271,9 @@ def hidden_traits(player_id: str, overrides: Optional[Dict[str, Tuple[float, flo
     """(consistency, clutch) du joueur : stables d'une saison à l'autre, jamais affichés."""
     if overrides and player_id in overrides:
         return overrides[player_id]
+    fixed = (fixed_trait(player_id, "consistency"), fixed_trait(player_id, "clutch")) if overrides is None else (None, None)
+    if None not in fixed:
+        return fixed
     h = int(hashlib.sha1(f"hidden-{player_id}".encode()).hexdigest()[:12], 16)
     r = random.Random(h)
     consistency = max(20.0, min(99.0, r.gauss(68.0, 13.0)))

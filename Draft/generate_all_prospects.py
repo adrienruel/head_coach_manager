@@ -110,7 +110,7 @@ def select_class(df, rng=None):
     return df.loc[sorted(keep)].reset_index(drop=True)
 
 
-def ratings_df():
+def ratings_df(draft_year=None, legends=False):
     # --- Chargement des fichiers individuels
     qb_df = pd.read_csv("Draft/generate_prospects/qb_real.csv")
     rb_df = pd.read_csv("Draft/generate_prospects/rb_real.csv")
@@ -147,7 +147,13 @@ def ratings_df():
     final_df, _ = spread.stretch(final_df, [a for a in spread.attribute_columns(final_df, attributes) if a not in UNSHIFTED], wbp, compute_grades, rookie_scale)
     # trait caché de mentalité, université d'origine et production universitaire
     final_df["drive"] = generate_drive(len(final_df))
+    # personnages emblématiques : 2 à 5 fiches écrites à l'avance prennent la place d'un des meilleurs prospects de leur poste (Draft/legends.py)
+    from Draft import legends as LG
+    before, rows = final_df["name"], {}
+    if legends and LG.enabled():
+        final_df, rows = LG.insert(final_df, LG.draw(), attributes)
     final_df = assign_college_and_production(final_df)
+    final_df = LG.set_colleges(final_df, rows)
 
     # --- Récupération des IDs déjà existants
     try:
@@ -209,11 +215,14 @@ def ratings_df():
         new_ids = list(range(start, start + n_new))
 
     final_df['player_id'] = new_ids
+    if draft_year is not None:
+        LG.register(final_df, rows, draft_year)
 
     # --- Sauvegarde
     final_df.to_csv("Draft/all_prospects_ratings.csv", index=False)
     try:                                                       # la fiche ESPN ne garde que la classe retenue
         espn = pd.read_csv("Draft/all_prospects_espn.csv", index_col=0)
+        espn["name"] = espn["name"].replace({before[row]: final_df.loc[row, "name"] for row in rows})
         espn[espn["name"].isin(set(final_df["name"]))].reset_index(drop=True).to_csv("Draft/all_prospects_espn.csv")
     except (FileNotFoundError, KeyError):
         pass
@@ -222,8 +231,9 @@ def ratings_df():
 
 
 
-def main():
+def main(draft_year=None, legends=False):
+    """`legends` : laisse entrer les personnages emblématiques (il faut l'année de la draft, pour ne jamais les revoir)."""
     update_colleges()   # les programmes universitaires évoluent chaque année
     write_csvs()
     big_df()
-    ratings_df()
+    ratings_df(draft_year, legends and draft_year is not None)

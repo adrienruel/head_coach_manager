@@ -56,7 +56,7 @@ function drawProspects(){
       Letters can be off by one or two notches. Each scouting session on a player (or, slower, on their position) raises their tier (<a class="pl" onclick="go('scouting')">Monday coaches meeting</a>). The best prospects, already known to the public, go higher. The rank is that of <i>votre</i> table as your scouts perceive it.</p></div>
     <div class="card">${rows.length?table([
       {h:"★",f:r=>`<a class="star ${r.watch?"on":""}" title="${r.watch?"Stop following":"Follow Prospect"}" onclick="toggleWatch('${r.player_id}',${!r.watch})">${r.watch?"★":"☆"}</a>`},
-      {h:"#",k:"rank",num:1},{h:"Player",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>`},
+      {h:"#",k:"rank",num:1},{h:"Player",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>${storyChip(r.story)}`},
       {h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"College",k:"college"},{h:"Age",k:"age",num:1},{h:"Prod.",k:"production",num:1,f:r=>num(r.production,0)},
       {h:"Tier",k:"tier",f:r=>tierDots(r.tier)},
       {h:"Grade",k:"grade",num:1,f:r=>r.known?gr(r.grade):letterTag(r.letter)},{h:"Pot.",k:"potential",num:1,f:r=>r.known?gr(r.potential):(r.pot_letter?letterTag(r.pot_letter):"")},

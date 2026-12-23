@@ -24,8 +24,8 @@ def prepare_draft(save, progress):
     warnings.filterwarnings("ignore")
     year = save["year"]
     progress("Draft: prospect class...")
-    from Draft import college_season
-    college_season.ensure_class(year, progress)          # déjà générée au début de la saison : on la garde (et sa saison universitaire)
+    from Draft import college_season, legends
+    college_season.ensure_class(year, progress, legends.enabled(save))          # déjà générée au début de la saison : on la garde (et sa saison universitaire)
     college_season.finish_season()
     progress("Draft: team needs...")
     team_needs_generate.main()
@@ -115,6 +115,8 @@ def draft_state(save, limit=600, tick_seconds=None):
                                                                          "team": done[m["pick"]]["team"], "hit": done[m["pick"]]["player_id"] == m["player_id"]}
                                                                         if m["pick"] in done else None)}
                    for m in save["draft"].get("mock", [])]
+    from Draft import legends
+    out["stories"] = legends.public_class(ds.prospects["player_id"])                       # personnages emblématiques de la classe
     if ds.finished:
         return out
     cur = ds.order.iloc[ds.current]

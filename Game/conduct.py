@@ -26,6 +26,8 @@ import random
 
 import pandas as pd
 
+from FootballEngine import knowledge
+
 SUSPENSIONS_PATH = "Players/suspensions.csv"
 LOG_PATH = "Players/conduct_log.csv"
 KNOWN_PATH = "Players/character_known.csv"
@@ -59,6 +61,9 @@ SUSPENSION_SHARE = {1: 0.60, 2: 0.80, 3: 0.95}     # part des incidents « à ma
 # ----------------------------------------------------------------------------- niveau (trait caché)
 def character_level(player_id) -> int:
     """0 (sans histoire) à 3 (Major) ; stable pour un identifiant."""
+    fixed = knowledge.fixed_trait(player_id, "character")                       # personnage emblématique : caractère écrit sur sa fiche
+    if fixed is not None:
+        return int(fixed)
     h = int(hashlib.sha1(f"character-{player_id}".encode()).hexdigest()[:12], 16)
     r = random.Random(h).random()
     return next(level for limit, level in LEVEL_SHARE if r < limit)

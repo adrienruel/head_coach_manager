@@ -51,10 +51,10 @@ def _write_info(draft_year, week):
     pd.DataFrame([{"draft_year": int(draft_year), "week": int(week)}]).to_csv(CLASS_PATH, index=False)
 
 
-def ensure_class(draft_year, progress=lambda m: None) -> bool:
+def ensure_class(draft_year, progress=lambda m: None, legends=True) -> bool:
     """
     S'assure que la classe de la draft `draft_year` existe (prospects, potentiels) et que sa saison universitaire est prête.
-    Retourne True si elle vient d'être générée. Les générateurs sont ceux de la draft : prepare_draft ne la régénère pas.
+    `legends` : laisse entrer 2 à 5 personnages emblématiques (Draft/legends.py). Retourne True si elle vient d'être générée. Les générateurs sont ceux de la draft : prepare_draft ne la régénère pas.
     """
     info = class_info()
     if info and info["draft_year"] == int(draft_year) and os.path.exists(PROSPECTS_PATH):
@@ -70,7 +70,7 @@ def ensure_class(draft_year, progress=lambda m: None) -> bool:
     import Draft.generate_all_prospects as generate_all_prospects
     import Draft.generate_prospects_potential as generate_prospects_potential
     progress("Prospect class (college season)...")
-    generate_all_prospects.main()
+    generate_all_prospects.main(draft_year, legends)
     generate_prospects_potential.main()
     reset_season(draft_year)
     return True

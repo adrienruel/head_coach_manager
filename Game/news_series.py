@@ -41,11 +41,25 @@ def persona(kind, n):
 # ---------------------------------------------------------------- utilitaires
 def surname_first(name):
     parts = str(name).split()
-    return " ".join(parts[1:] + [parts[0].capitalize()]) if len(parts) > 1 else str(name)
+    return " ".join(parts[1:] + [surname(name)]) if len(parts) > 1 else str(name)
 
 
 def surname(name):
-    return str(name).split()[0].capitalize()
+    return "-".join(x.capitalize() for x in str(name).split()[0].split("-"))              # noms composés : Boyd-Lane
+
+
+def _story(pid):
+    """Histoire publique d'un personnage emblématique (Draft/legends.py), {} pour un prospect ordinaire."""
+    from Draft import legends
+    pub = legends.public(pid)
+    if not pub:
+        return {}
+    out = {"histoire": pub["hook"]}
+    if pub["nickname"]:
+        out["surnom"] = pub["nickname"]
+    if pub["link"]:
+        out["lien"] = f"{pub['link']['kind']}: {pub['link']['name']} ({pub['link']['position']}, {pub['link']['college']})"
+    return out
 
 
 def _ordinal(n, feminine=False):
@@ -162,6 +176,7 @@ def prospect_facts(save, ctx=None, previous=None, top=TOP_N):
             e["statistiques"] = "discrete stat line"
         if _program_label(talent.get(p.get("college"))):
             e["programme"] = _program_label(talent.get(p.get("college")))
+        e.update(_story(pid))
         meas = predraft_info.measurables(row)
         e["poids_annonce_lb"] = meas["weight"]
         if pid in tested:
@@ -179,8 +194,19 @@ def prospect_facts(save, ctx=None, previous=None, top=TOP_N):
     if prev_ranks:
         names = pros["name"].to_dict()
         dropped = [surname_first(names[pid]) for pid in prev_ranks if pid in names and pid not in set(ordered)][:5]
+    from Draft import legends
+    here = legends.public_class(ranks.index)
+    others = [{"rang": int(ranks[pid]), "nom": surname_first(pros.loc[pid, "name"]), "poste": pros.loc[pid, "position"], "universite": pros.loc[pid, "college"], **_story(pid)}
+              for pid in sorted((p for p in ranks.index if str(p) in here and p not in set(ordered)), key=lambda p: ranks[p])]
     return {"annee_draft": int(info["draft_year"]), "semaine_universitaire": week, "prospects": entries, "sortis_du_top": dropped,
+            **({"personnages_a_suivre_hors_du_top": others} if others else {}),
             "_ranks": {pid: int(ranks[pid]) for pid in ordered}, "_cite": [e["nom"].split()[-1] for e in entries]}
+
+
+def _with_nickname(e):
+    """Prénom « Surnom » Nom."""
+    first, _, last = e["nom"].partition(" ")
+    return f'{first} "{e["surnom"]}" {last}' if e.get("surnom") else e["nom"]
 
 
 def prospects_prompt(facts, previous):
@@ -191,6 +217,9 @@ def prospects_prompt(facts, previous):
         p += f"Your previous article was titled \"{previous['title']}\". Write the CONTINUATION: recount what changed (moves, injuries, incidents) without repeating everything.\n"
     p += ("Write an article of about 450 words: a title on the first line (no hash or quotes), followed by a short introduction, and then a short paragraph per prospect "
           "In standings order (list each prospect by name; a different angle for each: strength, backup, age, college, mock draft, recent event), followed by a concluding sentence.")
+    if any(e.get("histoire") for e in facts["prospects"]) or facts.get("personnages_a_suivre_hors_du_top"):
+        p += (" When a prospect has a \"histoire\", a \"surnom\" (nickname) or a \"lien\" (rival, brother, teammate), make it his angle, once, without adding to it."
+              " Give one closing paragraph to \"personnages_a_suivre_hors_du_top\" if the file has it: names worth remembering outside the top.")
     return p
 
 
@@ -211,11 +240,15 @@ def prospects_template(facts, persona):
             s += f" ; {e['mock_draft_medias']}"
         if e.get("mouvement") and e["mouvement"] != "stable":
             s += f" ; {e['mouvement']}"
+        if e.get("histoire"):
+            s = s.replace(e["nom"], _with_nickname(e), 1)
         if e["blessures"]:
             s += f" ; injury: {e['blessures'][-1]}"
         if e["incidents"]:
             s += f" ; to watch: {e['incidents'][-1]}"
-        lines.append(s + ".")
+        lines.append(s + "." + (f" {e['histoire']}" if e.get("histoire") else "") + (f" {e['lien']}." if e.get("lien") else ""))
+    for e in facts.get("personnages_a_suivre_hors_du_top") or []:
+        lines.append(f"One to remember, at #{e['rang']}: {_with_nickname(e)} ({e['poste']}, {e['universite']}). {e['histoire']}" + (f" {e['lien']}." if e.get("lien") else ""))
     if facts.get("sortis_du_top"):
         lines.append("Dropping from the top: " + ", ".join(facts["sortis_du_top"]) + ".")
     return title, "\n\n".join(lines)
@@ -554,6 +587,8 @@ LIVE_ANGLES = ("fit", "value", "run", "profile", "team", "board")
 
 def _live_angle(facts):
     """The angle the commentator develops: chosen from what is really interesting about THIS pick, rotated so that comments differ."""
+    if facts.get("histoire"):
+        return "story"                                              # personnage emblématique : on raconte qui il est
     ranked = []
     if abs(facts["ecart_avec_le_consensus"]) >= 10:
         ranked.append("value")
@@ -613,6 +648,7 @@ def live_facts(save, ctx, previous=None):
              "lecture": "a consensus steal" if gap <= -10 else "a bet above consensus" if gap >= 10 else "consensus pick",
              "besoin_de_l_equipe_au_poste": need_txt, "choix_de_votre_equipe": bool(team == save.get("team")),
              "_cite": [name.split()[-1]], "_round": int(pick["round"]), "_team": team}
+    facts.update(_story(pid))
     inc = _incumbent(team, pick["position"])
     if inc:
         facts["titulaire_actuel"] = inc
@@ -680,6 +716,7 @@ ANGLE_GUIDE = {"fit": "how the player fits THIS team: need, the current starter 
                "run": "the position trend of the draft (run on the position, first of the position, how that shapes the next picks)",
                "profile": "the player himself: strengths, college program, stat line, injury or incident history",
                "team": "what this pick says about the team's draft so far (its previous picks, strategy)",
+               "story": "who this young man is: his public story (histoire), nickname (surnom) and rival, brother or teammate (lien) if the file has them, without adding to it",
                "board": "the best players still on the board and what this pick means for those who are next"}
 
 
@@ -701,6 +738,9 @@ def live_template(facts, persona):
     if angle == "value":
         body = (f"The consensus had him at #{facts['rang_consensus']}: {'he slides ' + str(-gap) + ' spots, good value' if gap < 0 else 'a reach of ' + str(gap) + ' spots over the board'}."
                 + (f" Still on the board: {facts['meilleurs_joueurs_encore_la'][0]}." if facts.get("meilleurs_joueurs_encore_la") else ""))
+    elif angle == "story":
+        body = facts["histoire"] + (f" {facts['lien']}." if facts.get("lien") else "")
+        head = f"#{n}: {t} take {_with_nickname({**facts, 'nom': j})} ({pos}, {facts['universite']})."
     elif angle == "run":
         body = f"{facts['tendance_au_poste'].capitalize()}: the position market is moving."
     elif angle == "fit":

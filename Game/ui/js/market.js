@@ -196,7 +196,7 @@ function renderDraft(d){
   if(d.mock&&d.mock.length){
     const hits=d.mock.filter(m=>m.actual&&m.actual.hit).length, made=d.mock.filter(m=>m.actual).length;
     mockH=`<div class="card"><h2>ESPN Mock Draft <span class="muted fs12 fw4">(generated before the draft based on ESPN rankings and team needs; ${made?`${hits}/${made} already played picks valid`:"no picks played"})</span></h2>
-      <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Team</th><th>Mock ESPN</th><th>Pos</th><th>ESPN Rank</th><th>Real</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a></td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
+      <div style="max-height:360px;overflow:auto"><table class="scores"><tr><th>Pick</th><th>Team</th><th>Mock ESPN</th><th>Pos</th><th>ESPN Rank</th><th>Real</th></tr>${d.mock.map(m=>`<tr ${m.mine?'style="font-weight:700"':""}><td class="num">#${m.pick}</td><td>${esc(m.team)}</td><td><a class="pl" onclick="showPlayer('${m.player_id}')">${esc(m.name)}</a>${storyChip((d.stories||{})[m.player_id])}</td><td>${posTag(m.position)}</td><td class="num muted">${m.espn_rank}</td>
         <td>${m.actual?(m.actual.hit?`<span class="good">✓ identical</span>`:`<span class="muted">${esc(m.actual.name)}${m.actual.team!==m.team?` (${esc(m.actual.team)})`:""}</span>`):""}</td></tr>`).join("")}</table></div></div>`;
   }
   if(d.board&&!d.offer){
@@ -204,7 +204,7 @@ function renderDraft(d){
     boardH=`<div class="card"><div class="row"><h2 class="m0">Your draft board${myTurn?"":` <span class="muted fs12 fw4">(consultation: you are not on the clock)</span>`}</h2>
       <select onchange="cache.dpos=this.value;renderDraft(draftData)"><option value="">All positions</option>${POS.map(p=>`<option ${p===fp?"selected":""}>${p}</option>`).join("")}</select></div>
       <p class="muted">ESPN Rank: media consensus (immersion). Production takes into account the college context according to the quality of your scouts.</p>
-      ${table([{h:"#",k:"rank",num:1},{h:"Player",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>`},
+      ${table([{h:"#",k:"rank",num:1},{h:"Player",k:"Player",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.Player)}</a>${storyChip((d.stories||{})[r.player_id])}`},
         {h:"Pos",k:"Position",f:r=>posTag(r.Position)},{h:"Age",k:"age",num:1},{h:"College",k:"college"},
         {h:"Prod.",k:"production",num:1,f:r=>num(r.production,0)},{h:"ESPN",k:"espn_rank",num:1,f:r=>num(r.espn_rank,0)},
         {h:"Tier",k:"tier",f:r=>tierDots(r.tier||5)},

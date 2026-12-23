@@ -30,6 +30,22 @@ POTENTIAL_MARGIN = 5.0                             # le potentiel dépasse toujo
 SIZE_CATS = ("durability", "size")       # traits fixes : le potentiel est égal au niveau
 
 
+def apply_legend_floors(output_df, att_cat, weights_by_pos, floors):
+    """
+    Potentiel plancher des personnages emblématiques (Draft/legends.py), avant l'écart caché (Draft/draft_preparation.apply_hidden_potential) :
+    ils visent haut, sans garantie. `floors` : un plancher par ligne, 0 = prospect ordinaire.
+    """
+    applicable = {a: (output_df[a] > 10).values for a, c in zip(att_cat.Attribute, att_cat.Category) if a not in SIZE_CATS and a in output_df.columns}
+    for _ in range(8):
+        delta = numpy.maximum(floors - compute_grades(output_df, weights_by_pos).values, 0.0)
+        if delta.max(initial=0.0) < 0.3:
+            break
+        for a, mask in applicable.items():
+            values = output_df[a].values.astype(float)
+            output_df[a] = numpy.where(mask & (delta >= 0.3), numpy.clip(values + numpy.ceil(delta), None, 99), values)
+    return output_df
+
+
 def lift_potentials(output_df, att_cat, weights_by_pos, floor=POTENTIAL_FLOOR, top=POTENTIAL_TOP, margin=POTENTIAL_MARGIN):
     """
     Relève les potentiels de toute la classe : note de potentiel remappée sur [floor ; top] selon son rang dans la classe (ordre conservé, quelques très hauts potentiels), au moins `margin` au-dessus de la note actuelle.
@@ -139,6 +155,8 @@ def main():
                     output_df.loc[index,att] = potential_value
     weights_df = pandas.read_csv("Players/Players_weights.csv", sep=";")
     output_df = lift_potentials(output_df, att_cat, _weights_by_position(weights_df))
+    from Draft import legends
+    output_df = apply_legend_floors(output_df, att_cat, _weights_by_position(weights_df), legends.potential_floors(output_df["player_id"]))
     output_df["potential_grade"] = compute_grades(output_df, _weights_by_position(weights_df))
 
     output_df.to_csv("Draft/all_prospects_potentials.csv")
