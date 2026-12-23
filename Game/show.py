@@ -8,7 +8,7 @@ import os
 
 import pandas as pd
 
-from Game import memories
+from Game import memories, personas
 
 ROUNDS = {"WC": "Wild card", "DR": "Divisional round", "CC": "Conference championship", "SB": "The Super Bowl"}
 ORD = {1: "1st", 2: "2nd", 3: "3rd"}
@@ -171,14 +171,17 @@ def build(save, live):
             rank[pid] = i + 1
     ids = {p.id for t in (live.game.home, live.game.away) for grp in t.players.values() for p in grp}
     honors = _honors(ids)
+    told = personas.enabled(save)
+    known, nicks = (personas.load(), personas.nicknames_of(ids)) if told else ({}, {})
+    who = lambda pid: {"nick": nicks.get(str(pid)), "rep": next((t["label"] for t in personas.tags_of(pid, 1, known)), "")}      # réputation publique      # noqa: E731
     for t in (live.game.home, live.game.away):
         name = t.name
         for grp in t.players.values():
             for p in grp:
                 line = season_line({**by_id[p.id], "position": p.position}) if p.id in by_id else ""
                 mem = memories.of_person(p.id, log, keep=1)
-                if line or mem or p.id in honors:
-                    players[p.id] = {"name": memories.nice(p.name), "pos": p.position, "team": name, "line": line, "honor": honors.get(p.id, ""), "memory": mem[0] if mem else None}
+                if line or mem or p.id in honors or p.id in nicks:
+                    players[p.id] = {"name": memories.nice(p.name), "pos": p.position, "team": name, "line": line, "honor": honors.get(p.id, ""), "memory": mem[0] if mem else None, **who(p.id)}
         hc = (people.get(name) or {}).get("HC")
         mem = memories.of_person(hc["id"], log, keep=1) if hc else []
         games = [(hs, as_) if h == name else (as_, hs) for h, a, hs, as_ in played if name in (h, a)]
@@ -189,7 +192,7 @@ def build(save, live):
         teams[name] = {"record": _fmt(rec[name]) if name in rec else "", "standing": _standing(name, rec, info) if name in rec else "",
                        "streak": f"{'Won' if n > 0 else 'Lost'} {abs(n)} straight" if abs(n) >= 2 and not live.playoff else "",
                        "scored": round(sum(g[0] for g in games) / len(games), 1) if games else None, "allowed": round(sum(g[1] for g in games) / len(games), 1) if games else None,
-                       "coach": {"name": memories.nice(hc["name"]) if hc else "", "memory": mem[0] if mem else None},
+                       "coach": {"name": personas.quoted(memories.nice(hc["name"]), (known.get(str(hc["id"])) or {}).get("nick")) if hc else "", "memory": mem[0] if mem else None},
                        "watch": [p.id for p in (qb + stars if qb and rank.get(qb[0].id, 99) <= QB_WATCH else stars)[:2] if p.id in players]}
     both = sorted((m for m in log if {m["team"], m["opponent"]} == {home, away}), key=lambda m: -m["intensity"])
     title = "Preseason" if pre else next((v for k, v in ROUNDS.items() if gid.startswith(k)), None) if live.playoff else f"Week {week}" if week else ""

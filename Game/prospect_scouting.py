@@ -30,6 +30,8 @@ def prepare(save, progress=lambda m: None):
     created = college_season.ensure_class(draft_year(save), progress, legends.enabled(save))
     if created:
         user_scouting.reset()
+        from Game import memories, personas
+        memories.safe(personas.on_class, save)                 # surnoms d'arrivée
         if save.get("team"):
             import Draft.draftboard as draftboard
             progress("Draft boards for the new class...")

@@ -25,7 +25,9 @@ def prepare_draft(save, progress):
     year = save["year"]
     progress("Draft: prospect class...")
     from Draft import college_season, legends
-    college_season.ensure_class(year, progress, legends.enabled(save))          # déjà générée au début de la saison : on la garde (et sa saison universitaire)
+    if college_season.ensure_class(year, progress, legends.enabled(save)):          # déjà générée au début de la saison : on la garde (et sa saison universitaire)
+        from Game import memories, personas
+        memories.safe(personas.on_class, save)
     college_season.finish_season()
     progress("Draft: team needs...")
     team_needs_generate.main()

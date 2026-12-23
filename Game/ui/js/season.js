@@ -119,11 +119,16 @@ async function engineCard(){
     <button class="btn ${m.memories?"primary":""}" aria-pressed="${m.memories}" onclick="setMemories(true)">On</button>
     <button class="btn ${m.memories?"":"primary"}" aria-pressed="${!m.memories}" onclick="setMemories(false)">Off</button>
     <span class="muted">The league remembers its rare moments: playoff thrillers, blockbuster trades, draft steals. They show on the player page and during 3D games.</span></div>
+    <div class="row" style="margin-top:6px"><b>Reputations</b>
+    <button class="btn ${m.personas?"primary":""}" aria-pressed="${m.personas}" onclick="setPersonas(true)">On</button>
+    <button class="btn ${m.personas?"":"primary"}" aria-pressed="${!m.personas}" onclick="setPersonas(false)">Off</button>
+    <span class="muted">Players earn tags and nicknames from what they do. Troubled players can turn the page, or fall back.</span></div>
     <div class="row" style="margin-top:6px"><b>Star prospects</b>
     <button class="btn ${m.legends?"primary":""}" aria-pressed="${m.legends}" onclick="setLegends(true)">On</button>
     <button class="btn ${m.legends?"":"primary"}" aria-pressed="${!m.legends}" onclick="setLegends(false)">Off</button>
     <span class="muted">Two to five young men with a story join each draft class. Big promise, no guarantee. Applies to the next class.</span></div></div>`;
 }
+async function setPersonas(on){try{await api("/api/personas",{on});toast(on?"Reputations are back":"Reputations are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setLegends(on){try{await api("/api/legends",{on});toast(on?"The next class will have its characters":"The next class will be ordinary");vSeason()}catch(err){toast(err.message,true)}}
 async function setMemories(on){try{await api("/api/memories",{on});toast(on?"The league will remember":"Nothing new will be remembered");vSeason()}catch(err){toast(err.message,true)}}
 async function setLiveEngine(e){try{await api("/api/live_engine",{engine:e});toast("Live game: "+(e==="2d"?"2D engine":"texte"));vSeason()}catch(err){toast(err.message,true)}}

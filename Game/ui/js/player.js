@@ -37,8 +37,8 @@ function heroCard(d){
 async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);const i=d.info;
-    $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    ${heroCard(d)}${storyBlock(d)}
+    $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    ${heroCard(d)}${repBlock(d)}${storyBlock(d)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
@@ -53,12 +53,19 @@ async function figure(f){
   if(!f||typeof R3D==="undefined")return;const im=document.getElementById("pfig"),u=await R3D.portrait(f.group,f.number,f.kit);
   if(u&&im&&im.isConnected){im.src=u;im.hidden=false}
 }
+/* surnom et réputation (Game/personas.py). Le surnom d'un joueur de votre équipe se change ici */
+const nickBlock=(d,id)=>{const p=d.persona;if(!p)return"";const n=p.nickname;return`${n?` <span class="nick" title="${esc(p.origin||"")}">“${esc(n)}”</span>`:""}${p.mine?` <button class="btn mini" title="${n?"Change his nickname":"Give him a nickname"}" aria-label="${n?"Change his nickname":"Give him a nickname"}" onclick="editNick('${id}',this)" data-n="${esc(n||"")}">✎</button>`:""}`};
+function editNick(id,b){const f=document.createElement("form");f.className="row nickf";f.innerHTML=`<input maxlength="24" value="${esc(b.dataset.n)}" placeholder="Nickname" aria-label="Nickname" style="width:170px"><button class="btn primary">Save</button><span class="muted fs12">Leave empty for none.</span>`;
+  f.onsubmit=async e=>{e.preventDefault();try{const r=await api("/api/nickname",{player_id:id,nickname:f.querySelector("input").value});toast(r.nickname?`From now on, “${r.nickname}”`:"No more nickname");showPlayer(id)}catch(x){toast(x.message,true)}};
+  b.closest(".row").after(f);b.disabled=true;f.querySelector("input").focus()}
+function repBlock(d){const p=d.persona;if(!p||!(p.tags.length||p.hint))return"";
+  return`<div class="reps">${p.tags.map(t=>`<div>${repChip(t)} <span class="muted fs12">${esc(t.why)}${t.year?` (${t.year})`:""}</span></div>`).join("")}${p.hint?`<div><span class="rep ${p.hint.tone}">${esc(p.hint.label)}?</span> <span class="muted fs12">${esc(p.hint.text)} Scouts can be wrong.</span></div>`:""}</div>`}
 /* personnage emblématique (Draft/legends.py) : ce que tout le monde raconte sur lui, rien pour un joueur ordinaire */
 const storyChip=s=>s?` <span class="chip story" title="${esc(s.hook)}">${s.nickname?"“"+esc(s.nickname)+"”":"Story"}</span>`:"";
 function storyBlock(d){
   const s=d.story; if(!s)return "";
   const l=s.link, who=l&&(l.player_id?`<a class="pl" onclick="showPlayer('${l.player_id}')">${esc(l.name)}</a>`:`<b>${esc(l.name)}</b>`);
-  return `<div class="card my10 story">${s.nickname?`<b class="nick">“${esc(s.nickname)}”</b>`:""}<p>${esc(s.hook)}</p>${l?`<p class="muted fs12">${esc(l.kind)}: ${who} · ${esc(l.position)}, ${esc(l.college)}</p>`:""}</div>`;
+  return `<div class="card my10 story">${s.nickname&&!d.persona?`<b class="nick">“${esc(s.nickname)}”</b>`:""}<p>${esc(s.hook)}</p>${l?`<p class="muted fs12">${esc(l.kind)}: ${who} · ${esc(l.position)}, ${esc(l.college)}</p>`:""}</div>`;
 }
 /* les moments dont on se souvient (Game/memories.py) : rien si la carrière n'en a pas */
 function memoriesBlock(d){

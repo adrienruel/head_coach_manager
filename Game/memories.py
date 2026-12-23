@@ -9,6 +9,7 @@ La franchise garde toute sa chronique ; un joueur ne montre que ses KEEP souveni
 Fichiers (repris dans les sauvegardes et les presets) : Players/memories.csv, et Players/memory_watch.csv pour ce qui sera jugé plus tard.
 Se désactive : save["memories"] = False (Season > Settings), ou MEMORIES=off pour une simulation sans mémoire.
 """
+import functools
 import json
 import os
 
@@ -77,6 +78,8 @@ def record(save, found, limit=None):
     for m in new:
         if save.get("team") and save["team"] in (m["team"], m["opponent"]):
             save.setdefault("notices", []).append({"year": m["year"], "week": m["week"], "text": f"One for the history books. {m['headline']}: {m['detail']}"})
+    from Game import personas
+    safe(personas.on_memories, save, new)                                  # le héros du jour y gagne parfois un surnom
     return new
 
 
@@ -273,6 +276,18 @@ def _season_highs(year, week):
     return {c: float(t[c].max()) for c in t.columns if c != "week"} if len(t) else {}
 
 
+@functools.lru_cache(maxsize=20)
+def _read_events(path, _stamp):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def game_events(year, gid):
+    """Journal d'un match, ou None (la semaine en cours reste en mémoire : souvenirs et réputations lisent les mêmes fichiers)."""
+    path = f"Games/{year}/GameLogs/{gid}_events.json"
+    return _read_events(os.path.abspath(path), os.path.getmtime(path)) if os.path.exists(path) else None
+
+
 def on_games(save, week, rows, game_ids, playoffs=False):
     """Après une semaine ou une ronde de playoffs : lit les journaux des matchs et garde les moments les plus forts (WEEK_MAX au plus)."""
     if not enabled(save) or not len(game_ids):
@@ -284,11 +299,9 @@ def on_games(save, week, rows, game_ids, playoffs=False):
         kinds = dict(zip(sched["GameId"], sched["Type"])) if "Type" in sched.columns else {}
     people, found, high = staff(save), [], _season_highs(year, week)
     for gid, r in zip(game_ids, rows.itertuples()):
-        path = f"Games/{year}/GameLogs/{gid}_events.json"
-        if not os.path.exists(path):
+        events = game_events(year, gid)
+        if events is None:
             continue
-        with open(path, encoding="utf-8") as f:
-            events = json.load(f)
         score = {r.Home: int(r.Home_Score), r.Away: int(r.Away_Score)}
         if playoffs:
             found.append(playoff_game(save, week, gid, r.Home, r.Away, score, events, people))

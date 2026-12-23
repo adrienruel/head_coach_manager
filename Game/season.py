@@ -144,6 +144,8 @@ def _prepare_season(save, progress):
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     pd.DataFrame(columns=["Home", "Away", "Home_Score", "Away_Score"]).to_csv(f"Games/{year}/season_results.csv", index=False)
     from Game import memories
+    from Game import personas
+    memories.safe(personas.on_contracts, save)                # fidèles et mercenaires
     memories.safe(memories.scan_contracts, save)              # nouveaux contrats du haut du marché : jugés dans leurs premières saisons
 
 
@@ -422,6 +424,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
         _ai_poach(save, players, rng)
     from Game import memories
     memories.safe(memories.on_games, save, week, rows, game_ids, playoffs)            # les rares moments dont on se souviendra
+    from Game import personas
+    memories.safe(personas.on_week, save, week, players, injuries, events, [e for e in (memories.game_events(int(save["year"]), g) for g in game_ids) if e])     # réputations : les preuves de la semaine
     from Game import playbook_learning
     playbook_learning.week_update(save, week, game_ids, teams=set(contexts) if playoffs else None)     # entraînement sur les jeux du meeting + snaps du match
     if playoffs:
@@ -1005,6 +1009,8 @@ def compute_awards(save):
     except (OSError, KeyError, ValueError):
         pass
     from Game import memories
+    from Game import personas
+    memories.safe(personas.on_season_end, save)                      # réputations de la saison, rachats
     memories.safe(memories.on_season_end, save)                      # avec le recul : contrats, steals et flops, bilan des échanges, records
     try:
         from Game import news

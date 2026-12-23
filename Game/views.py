@@ -79,8 +79,13 @@ def roster_view(save):
     mine = mine[keep].round({"grade": 1, "potential": 1, "final": 1})
     order = {p: i for i, p in enumerate(POSITIONS)}
     mine = mine.sort_values(by=["position", "grade"], key=lambda s: s.map(order) if s.name == "position" else -s.fillna(0))
-    from Game import rookie_reveal
-    return rookie_reveal.mask_rows(save, _fmt(mine))
+    from Game import personas, rookie_reveal
+    rows = rookie_reveal.mask_rows(save, _fmt(mine))
+    if personas.enabled(save):
+        known, nicks = personas.load(), personas.nicknames_of([r["player_id"] for r in rows])
+        for r in rows:                                                                                            # surnom et tag le plus parlant
+            r["nick"], r["rep"] = nicks.get(str(r["player_id"])), next(iter(personas.tags_of(r["player_id"], 1, known)), None)
+    return rows
 
 
 def _stats_history(player_id):
@@ -200,6 +205,10 @@ def player_detail(save, player_id):
     if is_prospect:
         from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs
         prospect_view.mask_detail(save, player_id, detail, durability=p.get("durability"))
+        from Game import personas
+        if personas.enabled(save):
+            detail["persona"] = {"tags": [], "nickname": personas.nickname(player_id), "origin": "", "mine": False,
+                                 "hint": personas.hint(player_id, save["team"], save["year"], p.get("drive", 60) or 60) if (detail.get("scouting") or {}).get("tier", 0) >= 4 else None}
     else:
         from Game import conduct
         detail["conduct"] = conduct.player_history(player_id)                 # dossier public : incidents depuis son arrivée dans la ligue
@@ -225,7 +234,9 @@ def player_detail(save, player_id):
             from Game import hidden_read
             ex_ = 0.0 if pd.isna(p.get("exp")) else float(p.get("exp"))
             detail["hidden_est"] = hidden_read.estimate(save["team"], player_id, scouts.get(f"{p['position']}_mental", 5), ex_ if ex_ > 0 else max(0.0, float(p.get("age", 22)) - 22.0), own, seen)
-        from Game import memories
+        from Game import memories, personas
+        if personas.enabled(save):
+            detail["persona"] = {**personas.view(player_id), "mine": bool(own)}              # réputation : tags observés, surnom
         if memories.enabled(save):
             detail["memories"] = memories.safe(memories.of_person, player_id) or []      # ses souvenirs les plus forts (rien si rien de marquant)
         k = conduct.known_character(player_id)                                  # le niveau reste caché tant que vous ne l'avez pas appris

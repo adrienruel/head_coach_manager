@@ -7,6 +7,8 @@ const BCAST=(()=>{
   let el=null,show=null,on=true,left=0,quiet=0,cand=[],seen=new Set(),told=new Set(),drive=null,batch={n:0,box:null},face=null,sticky=false,seq=0;
   const kit=t=>(LIVE&&LIVE.kits&&LIVE.kits[t])||{fill:"#223",trim:"#fff",text:"#fff"},ink=t=>`background:${kit(t).fill};color:${kit(t).text}`;
   const num=(t,id)=>(kit(t).num||{})[id]||"",P=id=>(show&&show.players||{})[id];
+  /* Prénom “Surnom” Nom */
+  const named=(p,name)=>{const n=p.name||name||"",i=n.indexOf(" ");return p.nick&&i>0?`${n.slice(0,i)} “${p.nick}”${n.slice(i)}`:n};
   const last=n=>String(n||"").split(" ").slice(-1)[0];
   async function open(view){el=document.createElement("div");el.className="bc";el.setAttribute("role","status");view.append(el);show=null;left=0;quiet=0;cand=[];seen=new Set();told=new Set();drive=null;batch={n:0,box:null};face=null;sticky=false;
     if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null}catch(e){show=null}}
@@ -37,7 +39,7 @@ const BCAST=(()=>{
       else if(k==="defense")out.push(x.tkl&&`${x.tkl} tackle${x.tkl>1?"s":""}`,x.sck&&`${x.sck} sack${x.sck>1?"s":""}`,x.int&&`${x.int} INT`);else if(k==="kicking"&&x.fga)out.push(`${x.fgm} of ${x.fga} field goals`)}return out.filter(Boolean).join(", ")}
   const ask=(key,prio,make)=>{if(on&&!seen.has(key)&&!cand.some(c=>c.key===key))cand.push({key,prio,make,age:0})};
   function player(id,team,name,pos,title,b){const p=P(id)||{},today=line(b,id),m=told.has(id)?null:p.memory;if(!today&&!p.line&&!m)return null;
-    return{id,team,pos:p.pos||pos,name:p.name||name,mem:m,html:`<div class="bh" style="${ink(team)}">${pic(id,p.pos||pos,team)}<div><i>${esc(title)}</i><b>${esc(p.name||name)}</b><span>${esc(p.pos||pos)}${num(team,id)?" · "+num(team,id):""}${p.honor?" · "+esc(p.honor):""}</span></div></div>
+    return{id,team,pos:p.pos||pos,name:p.name||name,mem:m,html:`<div class="bh" style="${ink(team)}">${pic(id,p.pos||pos,team)}<div><i>${esc(title)}</i><b>${esc(named(p,name))}</b><span>${esc(p.pos||pos)}${num(team,id)?" · "+num(team,id):""}${p.honor?" · "+esc(p.honor):""}${p.rep?" · "+esc(p.rep):""}</span></div></div>
       ${today?`<p><small>Today</small>${esc(today)}</p>`:""}${p.line?`<p><small>${show.stat_year===show.year?"Season":show.stat_year}</small>${esc(p.line)}</p>`:""}${memo(m)}`}}
   const nice=n=>{const w=String(n||"").split(/\s+/);return w.length>1?w.slice(1).join(" ")+" "+COMM.surname(w[0]):n};
   const present=(k,secs)=>{put(k.html,"",secs);faces();quiet=GAP;if(!k.id)return;face={...k};if(k.mem){told.add(k.id);COMM.say(`${last(k.name)}, ${k.mem.when}: ${k.mem.headline[0].toLowerCase()+k.mem.headline.slice(1)}. People still talk about it.`,4.5)}};
@@ -61,7 +63,7 @@ const BCAST=(()=>{
   function mvp(){const l=LIVE,b=l.box;if(!on||!show||!b)return;const w=l.score[l.home]===l.score[l.away]?null:l.score[l.home]>l.score[l.away]?l.home:l.away;if(!w)return;const S={},add=(x,v)=>{if(x.id){(S[x.id]=S[x.id]||{x,v:0}).v+=v}},r=b.players[w]||{};
     for(const x of r.passing||[])add(x,.045*x.yds+5*x.td-5*x.int-x.sacked);for(const x of r.rushing||[])add(x,.11*x.yds+6*x.td);for(const x of r.receiving||[])add(x,.11*x.yds+6*x.td);for(const x of r.defense||[])add(x,.7*x.tkl+4.5*x.sck+7*x.int);for(const x of r.kicking||[])add(x,3.2*x.fgm);
     const m=Object.values(S).sort((a,b)=>b.v-a.v)[0];if(!m)return;const k=player(m.x.id,w,nice(m.x.name),m.x.pos,"Player of the game",b);if(k){put(k.html,"mvp",99,true);faces();face={...k}}}
-  return{open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide()},get face(){return face},get title(){return show?show.title:""},get on(){return on},
+  return{nick:id=>on&&(P(id)||{}).nick||"",open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide()},get face(){return face},get title(){return show?show.title:""},get on(){return on},
     set(v){on=v;try{localStorage.setItem("gd_bcast",v?"1":"0")}catch(e){}if(!v)hide();else if(LIVE&&!show&&el)api("/api/live_show").then(s=>{show=s&&s.teams?s:null}).catch(()=>{})},
     init(){try{on=localStorage.getItem("gd_bcast")!=="0"}catch(e){}}}})();
 BCAST.init();

@@ -24,12 +24,16 @@ def _num(v):
         return 0
 
 
-def performers(year, game_id, team, opponent):
+def performers(year, game_id, team, opponent, reputations=True):
     """Acteurs du match : {team: [{name, position, line}]} (passeur, coureur, receveur, défenseur marquant), lignes lisibles construites sur les statistiques."""
     path = f"Games/{year}/GameLogs/{game_id}_player_stats.csv"
     if not os.path.exists(path):
         return {}
     df = pd.read_csv(path)
+    from Game import personas
+    reputations = reputations and personas.enabled()
+    known = personas.load() if reputations else {}
+    note = lambda pid: personas.press_note(pid, known) if reputations else {}      # surnom et réputation, quand il en a      # noqa: E731
     out = {}
     for t in (team, opponent):
         g = df[df["team"] == t]
@@ -37,15 +41,15 @@ def performers(year, game_id, team, opponent):
         qb = g[g["pass_att"] > 0].sort_values("pass_yds", ascending=False).head(1)
         for r in qb.itertuples():
             line = f"{_num(r.pass_cmp)}/{_num(r.pass_att)}, {_num(r.pass_yds)} yds, {_num(r.pass_td)} TD, {_num(r.int_thrown)} INT"
-            rows.append({"name": _surname_first(r.name), "position": r.position, "line": line})
+            rows.append({"name": _surname_first(r.name), "position": r.position, **note(r.player_id), "line": line})
         for r in g[g["rush_att"] >= 5].sort_values("rush_yds", ascending=False).head(1).itertuples():
-            rows.append({"name": _surname_first(r.name), "position": r.position, "line": f"{_num(r.rush_att)} carries, {_num(r.rush_yds)} yds, {_num(r.rush_td)} TD"})
+            rows.append({"name": _surname_first(r.name), "position": r.position, **note(r.player_id), "line": f"{_num(r.rush_att)} carries, {_num(r.rush_yds)} yds, {_num(r.rush_td)} TD"})
         for r in g[g["rec"] >= 3].sort_values("rec_yds", ascending=False).head(TOP).itertuples():
-            rows.append({"name": _surname_first(r.name), "position": r.position, "line": f"{_num(r.rec)} catches, {_num(r.rec_yds)} yds, {_num(r.rec_td)} TD"})
+            rows.append({"name": _surname_first(r.name), "position": r.position, **note(r.player_id), "line": f"{_num(r.rec)} catches, {_num(r.rec_yds)} yds, {_num(r.rec_td)} TD"})
         d = g.assign(_impact=g["sacks"] * 3 + g["ints"] * 4 + g["tackles"] * 0.3 + g["tfl"]).sort_values("_impact", ascending=False)
         for r in d[d["_impact"] >= 3].head(TOP).itertuples():
             parts = [f"{_num(r.tackles)} tackles"] + ([f"{_num(r.sacks)} sacks"] if r.sacks else []) + ([f"{_num(r.ints)} INT"] if r.ints else [])
-            rows.append({"name": _surname_first(r.name), "position": r.position, "line": ", ".join(parts)})
+            rows.append({"name": _surname_first(r.name), "position": r.position, **note(r.player_id), "line": ", ".join(parts)})
         out[t] = rows
     return out
 

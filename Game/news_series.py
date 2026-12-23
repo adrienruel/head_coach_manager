@@ -869,7 +869,7 @@ def week_recap_facts(save, ctx=None, previous=None):
         facts["scoring_plays"] = [f"Q{p['quarter']} {p['team']}: {p['text']}" for p in (d.get("scoring") or [])][:8]
         if d.get("big_plays"):
             facts["longest_plays"] = [str(p["text"]) for p in d["big_plays"][:2]]
-    facts["standouts"] = NC.performers(save["year"], rv.get("game_id"), team, rv["opponent"])
+    facts["standouts"] = NC.performers(save["year"], rv.get("game_id"), team, rv["opponent"], bool(save.get("personas", True)))
     facts["season_leaders"] = NC.season_leaders(save["year"], team)
     facts["next_game"] = nxt
     facts["angles"] = NC.angles(rv, recent, streak, hurt, rec, team, nxt)
@@ -888,6 +888,7 @@ WEEK_RECAP_BRIEF = (
     "Use `standouts` and `scoring_plays` to name who actually made the difference, and `team_stats` only when a number explains something (a lost turnover battle, a ground game that took over), never as a list. "
     "Put the result in the arc of the season using `last_games`, `streak`, `league_rank` and `season_leaders`. "
     "If `earlier_coverage` is present, these are YOUR previous columns on this team: continue the story (a promise kept or broken, a worry that grew) and do not repeat their openings or vocabulary. "
+    "A standout may carry a `nickname` or a `reputation`: use it once at most, when the game confirms it or contradicts it. "
     "If `coach_said_before_the_game` is present you may quote it word for word and judge it against what happened; invent no other quote. "
     "Close on what the next game (`next_game`) will tell us, with a concrete question, not a platitude. Mention the opponent by name.")
 
@@ -908,7 +909,10 @@ def week_recap_template(facts, persona):
         s += f" {a['why'][0].upper() + a['why'][1:]}."
     stand = (facts.get("standouts") or {}).get(facts["team"]) or []
     if stand:
-        s += " Standouts: " + "; ".join(f"{p['name']} ({p['line']})" for p in stand[:3]) + "."
+        s += " Standouts: " + "; ".join(f"{_with_nickname({'nom': p['name'], 'surnom': p.get('nickname')})} ({p['line']})" for p in stand[:3]) + "."
+        told = next((p for p in stand[:3] if p.get("reputation")), None)
+        if told:
+            s += f" {told['name'].split()[-1]} {told['reputation']}, they say. This game goes into the file."
     if facts["injured_starters"]:
         s += " Injury report: " + ", ".join(f"{h['name']} ({h['position']}, {h['weeks_out']} week(s))" for h in facts["injured_starters"]) + "."
     return f"Week {facts['week']}: {facts['team']} {facts['result']}", s
@@ -991,6 +995,73 @@ def press_tag(facts):
     return f"Press · {facts['team']}"
 
 
+# ---------------------------------------------------------------- 8. rachat et rechute (Game/personas.py)
+def portrait_facts(save, ctx=None, previous=None):
+    c = ctx or {}
+    if not c.get("name"):
+        return None
+    year, last = int(save["year"]), int(c.get("last") or save["year"])
+    out = {"player": c["name"], "team": c.get("team") or "no team", "change": c["state"], "what_he_did": c.get("why"), "year_of_the_incident": last, "_cite": [c["name"].split()[-1]],
+           "_pick": sum(map(ord, c["name"])) + year}
+    if c["state"] != "relapsed":
+        out["seasons_without_incident"] = year - last
+    if c.get("falls"):
+        out["times_he_fell_back"] = int(c["falls"])
+    from Game import personas
+    nick = personas.nickname(c["player_id"])
+    if nick:
+        out["nickname"] = nick
+    try:
+        from Game import memories, stats as game_stats
+        row = game_stats.season_totals(game_stats.load_season(year)).set_index("player_id").loc[c["player_id"]]
+        from Game.show import season_line
+        line = season_line(row)
+        if line:
+            out["season"] = line
+        best = memories.of_person(c["player_id"], keep=1) if memories.enabled(save) else []
+        if best:
+            out["remembered_for"] = best[0]["headline"]
+    except Exception:  # noqa: BLE001 - un article ne dépend jamais d'une statistique
+        pass
+    return out
+
+
+PORTRAIT_BRIEF = {
+    "reformed": "Write a portrait of about 220 words of a player who seems to have turned the page. Say what he did and how long he has been clean, without excusing it. End on an open question: will it last?",
+    "relapsed": "Write an article of about 180 words on a player who fell back after everyone believed he had changed. Recall his clean stretch, stay factual and sober, no moralizing, no joke.",
+    "settled": "Write a feature of about 220 words on a player nobody worries about anymore. The past is in one sentence, the man he became takes the rest."}
+
+
+def portrait_prompt(facts, previous):
+    from Game import news
+    return "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n" + PORTRAIT_BRIEF[facts["change"]] + " First line: a title (no hash, no quotes). Invent no quote, no family detail, no fact that is not in the file."
+
+
+def portrait_template(facts, persona):
+    n, t, last = facts["player"], facts["team"], facts["year_of_the_incident"]
+    did = str(facts.get("what_he_did") or "his suspension")
+    did = did if did.isupper() else did[0].lower() + did[1:]
+    who = f'{n}, "{facts["nickname"]}",' if facts.get("nickname") else n
+    clean = facts.get("seasons_without_incident") or 0
+    span = f"{clean} season{'s' if clean > 1 else ''}"
+    tail = (f" On the field: {facts['season']}." if facts.get("season") else "") + (f" People still remember him for this: {facts['remembered_for']}." if facts.get("remembered_for") else "")
+    k = facts["_pick"]
+    if facts["change"] == "relapsed":
+        title = [f"{n}: the promise did not hold", f"Back to square one for {n}", f"{n} falls again"][k % 3]
+        text = [f"The {t} thought this chapter was closed. {who} had stayed out of trouble long enough for people to believe him. This week the file was opened again: {did}.",
+                f"{who} had asked for time, and he had been given some. It ended this week with a new entry on his record: {did}."][k % 2]
+        return title, text + " Those who vouched for him will have to do it all over again, and next time it will be harder." + tail
+    if facts["change"] == "settled":
+        title = [f"{n}, the quiet years", f"Nobody asks {n} about it anymore", f"{n} closed the file himself"][k % 3]
+        text = [f"There was a time when every question to {who} was about {did}. That was in {last}. Since then, {span}, and not a single line to add.",
+                f"The last incident goes back to {last}: {did}. Young players on the {t} roster have to be told about it. {who} does not hide it, he simply has nothing to add to it."][k % 2]
+        return title, text + tail
+    title = [f"{n} says he has changed", f"The other side of {n}", f"{n}, one clean season later"][k % 3]
+    text = [f"In {last}, the news about {who} was {did}. The {t} have not had a call about him since: {span} without an incident.",
+            f"{who} knows what comes up when people type his name: {did}, in {last}. He also knows what does not: anything since. That is {span} now."][k % 2]
+    return title, text + tail + " One clean stretch is not a guarantee, and he would be the first to say so. Will it last?"
+
+
 def _never(facts, save_team=None):
     return False
 
@@ -998,9 +1069,10 @@ def _never(facts, save_team=None):
 SERIES.update({
     "week_recap": {"label": "Week recap", "facts": week_recap_facts, "prompt": week_recap_prompt, "template": week_recap_template, "min_words": 250, "max_tokens": 1500, "temperature": 0.85},
     "playoff_race": {"label": "Playoff race", "facts": race_facts, "prompt": race_prompt, "template": race_template, "min_words": 250, "max_tokens": 1500, "temperature": 0.85},
+    "portrait": {"label": "Portraits", "facts": portrait_facts, "prompt": portrait_prompt, "template": portrait_template, "min_words": 90, "max_tokens": 800, "temperature": 0.8},
     "press": {"label": "Press conference", "facts": press_facts, "prompt": lambda f, p: "", "template": press_template, "short": True, "min_words": 5, "max_tokens": 50,
               "llm_if": _never, "tag": press_tag},
 })
-PERSONAS.update({"week_recap": JOURNALISTS, "playoff_race": [MARKET_WRITER] + JOURNALISTS[:1], "press": [COMMENTATOR]})
+PERSONAS.update({"portrait": JOURNALISTS, "week_recap": JOURNALISTS, "playoff_race": [MARKET_WRITER] + JOURNALISTS[:1], "press": [COMMENTATOR]})
 
 from Game import news_events  # noqa: E402,F401  (séries de moments forts : mi-saison, vestiaire, bilan, trophées, Hall of Fame)

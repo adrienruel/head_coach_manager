@@ -197,7 +197,9 @@ function table(cols,rows,id){
   <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.num?"num":""}">${c.f?c.f(r):esc(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function sortBy(id,c){if(!c)return;const k=sortKey[id];sortKey[id]={c,d:k&&k.c===c?-k.d:-1};render2()}
-const nameLink=r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name||r.Player)}</a>`;
+const nameLink=r=>`<a class="pl" ${r.nick?`title="“${esc(r.nick)}”" `:""}onclick="showPlayer('${r.player_id}')">${esc(r.name||r.Player)}</a>${r.rep?" "+repChip(r.rep):""}`;
+/* réputation d'un joueur (Game/personas.py) : ce qu'on a observé de lui, jamais un trait caché */
+const repChip=t=>`<span class="rep ${t.tone}" title="${esc(t.why+(t.year?` (${t.year})`:""))}">${esc(t.label)}</span>`;
 const posTag=p=>`<span class="pos">${esc(p)}</span>${needDot(p)}`;
 
 

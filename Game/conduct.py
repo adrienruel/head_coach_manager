@@ -133,9 +133,11 @@ def week_update(save, week, players, rng):
         sus = sus[sus["weeks"] > 0]
     served = set(sus["player_id"]) if len(sus) else set()
     new_rows, events = [], []
+    from Game import personas
+    risk = personas.risks(save)                                            # rachat et rechute : le risque d'un repenti n'est plus celui de son niveau
     for pid, name, team in zip(players["player_id"].astype(str), players["name"], players["team_name"]):
         level = character_level(pid)
-        if not level or pid in served or rng.random() >= WEEKLY_INCIDENT[level]:
+        if not level or pid in served or rng.random() >= WEEKLY_INCIDENT[level] * risk.get(pid, 1.0):
             continue
         text, games, fine = draw_incident(level, rng)
         event = {"year": int(save["year"]), "week": int(week), "player_id": pid, "name": name, "team": team, "level": level, "incident": text,
