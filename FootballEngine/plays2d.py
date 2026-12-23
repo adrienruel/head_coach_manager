@@ -150,16 +150,16 @@ class T2:
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
     CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 0.0, "slant": -8.3, "mesh": -21.1, "hitch": -7.6,
-                                     "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2,
+                                     "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 4.0,
                                      # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
                                      "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
                                      # deuxième série (décembre 2026) : moyenne des deux dernières itérations d'un recalage de 4 x 500 matchs
-                                     "spacing": -5.3, "shallow": -21.1, "bubble_screen": 0.0, "swing": 0.3, "choice": -9.9, "levels": -1.9,
+                                     "spacing": -5.3, "shallow": -21.1, "bubble_screen": 13.0, "swing": 0.3, "choice": -9.9, "levels": -1.9,
                                      "dagger": -20.0, "angle": 17.3, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
                                      "pa_dig": 2.1,
                                      # spread / Air Raid (décembre 2026) : recalés (compare2d / calib_new3, 2 itérations)
                                      "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
-                                     "tunnel_screen": 0.0, "slip_screen": 0.3, "middle_screen": 0.0, "pa_shot": 1.3,
+                                     "tunnel_screen": 6.0, "slip_screen": -11.0, "middle_screen": -18.0, "pa_shot": 1.3,
                                      # West Coast (décembre 2026) : recalés (4 itérations ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas)
                                      "texas": 0.0, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": 0.0,
                                      # Wide Zone (décembre 2026)
@@ -192,6 +192,13 @@ class T2:
     YAC_CTX = 0.0                            # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
     PA_EXTRA = 0.05
+    BACKWARD, BACKWARD_PENALTY = 0.8, 200.0  # un receveur à moins de 0,8 yard devant le QB n'est pas une cible : il attend qu'il avance, ou lit le suivant
+    SCREEN_AHEAD, SCREEN_WAIT = 2.5, 2.6     # écran : le receveur est au moins 2,5 yards devant le QB et presque arrivé ; au-delà de 2,6 s, le QB n'attend plus
+    SCREEN_CONVOY, SCREEN_READ = 3, 0.35     # OL qui sortent ; temps moyen avant que la défense lise l'écran
+    SCREEN_YAC = {"rb_mid": 26.0, "slip": 16.0}       # au milieu, on plaque de tous les côtés : casser un plaquage y est plus rare
+    SCREEN_TOUCH = 0.82                      # vitesse d'une passe d'écran
+    SCREEN_DROP = 2.0                        # écran du back : le QB recule plus loin pour attirer les rushers
+    SCREEN_RELEASE_BACK = 1.15               # ... et la ligne tient ses blocs un peu plus longtemps avant de sortir
     SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
     UNLEARNED_FROM = 58.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue 66, rookie 48-56)
     UNLEARNED_DEPTH = 0.005                  # ... profondeur perdue par point de maîtrise manquant
@@ -665,7 +672,10 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
             _pursue(w, d, c)
         for o in w.off:
             if o is not c and o.pair is None:
-                _escort(w, o, c)
+                if o.state == "screen" and c.x < w.los + 9.0:
+                    _screen_lead(w, o, c, skip=[d for d in w.dfn if d.x < c.x - 1.0])
+                else:
+                    _escort(w, o, c)
         _update_pairs(w, (c.x, c.y), c, c.y)
         _new_blocks(w, c, "run", 0.0)
         w.frame()
@@ -718,6 +728,40 @@ def _escort(w: World, o: Body, c: Body, skip=()):
     ux, uy = _unit(c.x - threat.x, c.y - threat.y)
     o.steer(threat.x + ux * 0.8, threat.y + uy * 0.8, arrive=False)
     o.info["target"] = threat
+
+
+def _screen_help(ctx, b: Body) -> float:
+    """Points de contexte de l'action (plan, préparation, réglage du concept) : plus l'attaque a l'avantage, plus la défense lit tard."""
+    return -max(-20.0, min(20.0, ctx.get(id(b.p), 0.0)))
+
+
+def _screen_lead(w: World, o: Body, c: Body, skip=()):
+    """
+    Bloqueur d'un écran : il sort devant le receveur et prend un homme du deuxième rideau, chacun le sien. Personne à prendre : il court vers sa place dans le
+    convoi (étagé devant le receveur) au lieu de l'attendre.
+    """
+    if o.stun > 0:
+        o.hold(0.6)
+        return
+    mates = [b for b in w.off if b.state == "screen" and b is not o]
+    claimed = {id(b.info.get("screen_on")) for b in mates if b.pair is None}
+    spot = c.route[-1] if c.state == "route" and c.route else (c.x, c.y)
+    best, who = 99.0, None
+    for d in w.dfn:
+        if d.pair is not None or d.state == "down" or d in skip or id(d) in claimed or d.x < min(o.x, w.los) - 1.0:
+            continue
+        reach, danger = o.dist(d), d.dist_to(*spot)
+        if reach < 9.0 and danger < 11.0 and danger + 0.8 * reach < best:
+            best, who = danger + 0.8 * reach, d
+    o.info["screen_on"] = who
+    if who is None:
+        rank = sorted(mates + [o], key=lambda b: abs(b.y - spot[1])).index(o)
+        o.steer(max(spot[0], w.los) + 2.5 + 1.2 * rank, spot[1] + (o.y - spot[1]) * 0.35, factor=0.95, arrive=False)
+        return
+    ux, uy = _unit(spot[0] - who.x, spot[1] - who.y)              # entre l'homme et le receveur
+    lead = min(1.6, 0.25 * o.dist(who))
+    o.info["target"] = who
+    o.steer(who.x + ux * lead, who.y + uy * lead, arrive=False)
 
 
 def _lead_block(w: World, o: Body, c: Body):
@@ -1243,6 +1287,31 @@ def _ball_speed(qb, depth: str) -> float:
     return v * (1.05 if depth == "deep" else 1.0)
 
 
+# écran du back : (instant du lancer, départ après la fausse protection, points de passage depuis la ligne et le ballon ; le deuxième est l'endroit où il se retourne)
+BACK_SCREENS = {"rb_screen": (1.45, 0.45, ((-3.6, 4.0), (-1.4, 8.0))), "slip": (1.45, 0.50, ((-3.4, 2.6), (-1.0, 5.6))), "rb_mid": (1.40, 0.45, ((-3.6, 1.8), (-1.2, 1.0)))}
+
+
+def _back_screen(b: Body, name: str, los: float, ball_y: float, set_x: float, rng) -> Tuple[float, float]:
+    """
+    Écran du back : il fait semblant de protéger, se glisse derrière sa ligne et se retourne face au QB un yard derrière la ligne, où qu'il soit parti (les points ne
+    dépendent plus de sa place au snap : en I ou en pistol, il recevait à côté ou derrière le QB). Retourne (instant du lancer, recul du QB).
+    """
+    when, release, pts = BACK_SCREENS.get(name, BACK_SCREENS["rb_screen"])
+    if abs(b.y - ball_y) > 7.0 or b.x > los - 2.5:                      # back écarté (empty) : il reçoit de sa place, comme un receveur sur une bulle
+        side = 1.0 if b.y >= ball_y else -1.0
+        b.route = [(los - 1.4, b.y - side * 1.5), (los - 1.0, b.y - side * 3.0)]
+        b.wp, b.settle, b.info["release"], b.info["check"] = 0, True, 0.2, False
+        return 1.15, set_x
+    if b.x < los - 6.0:                                                  # parti de loin derrière (I, pistol) : il sort plus tôt
+        release = max(0.1, release - 0.35)
+        if name == "rb_mid":                                             # il arrive lancé, plein axe : on l'arrête plus tôt, sinon il dépasse ses bloqueurs
+            pts = tuple((dx - 1.6, dy) for dx, dy in pts)
+    side = 1.0 if b.y > ball_y + 0.4 else -1.0 if b.y < ball_y - 0.4 else 1.0 if rng.random() < 0.5 else -1.0
+    b.route = [(los + dx, G.clamp(ball_y + side * dy, 2.0, G.FIELD_W - 2.0)) for dx, dy in pts]
+    b.wp, b.settle, b.info["release"], b.info["check"] = 0, True, release, True
+    return when, set_x - T2.SCREEN_DROP
+
+
 def _aim(w: World, qb: Body, r: Body, vb: float) -> Tuple[float, float, float]:
     T = r.dist(qb) / vb + 0.15
     px, py = r.x, r.y
@@ -1550,9 +1619,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         tg = [t for t in R._targets_2d(off, concept, rng) if w.body(t) in screen_own]
         screen_b = w.body(tg[0]) if tg else screen_own[0]
         order = [screen_b.p]
-        drop_time = 1.15
-        if screen_b.group == "RB":          # même décalage que l'écran du back : il part du backfield, il ne doit pas recevoir en plein dans la poche
-            screen_b.route = [(x + T2.SCREEN_SHIFT, y) for x, y in screen_b.route]
+        drop_time = 0.95
+        if screen_b.group == "RB":
+            drop_time, set_x = _back_screen(screen_b, screen_name, los, ball_y, set_x, rng)
         for b in w.off:
             if b.group == "WR" and b is not screen_b and b not in screen_own and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
                 b.state, b.info["screen_from"] = "screen", 0.4
@@ -1562,16 +1631,19 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         side = screen_b.side or (1 if screen_b.y >= ball_y else -1)
         name = "rb_screen" if screen_b.group == "RB" else "bubble"
         screen_b.route, screen_b.settle = G.route_points(name, screen_b.x, screen_b.y, side)
-        if name == "rb_screen":
-            screen_b.route = [(x + T2.SCREEN_SHIFT, y) for x, y in screen_b.route]
         screen_b.wp, screen_b.state, screen_b.info["release"], screen_b.info["check"] = 0, "route", 0.35, False
         screen_b.info["route"] = name
         order = [first]
         drop_time = 1.15
+        if name == "rb_screen":
+            drop_time, set_x = _back_screen(screen_b, name, los, ball_y, set_x, rng)
         for b in w.off:
             if b.group == "WR" and b is not screen_b and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
                 b.state, b.info["screen_from"] = "screen", 0.4
     vb = _ball_speed(q, depth)
+    if screen:
+        vb *= T2.SCREEN_TOUCH                                   # une balle posée, pas une flèche : le receveur l'attend déjà
+    release_at = T2.SCREEN_RELEASE_BACK if screen and screen_b.group == "RB" else T2.SCREEN_RELEASE
     acc_mix = R.throw_skill(q, depth)
     pressured = False
     reads: List[Dict] = []
@@ -1644,21 +1716,33 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 _option_read(w, b); _route_step(b, t)
             elif b.state == "screen":
                 if t >= b.info.get("screen_from", 0.0):
-                    _escort(w, b, screen_b, skip=rush_b)              # les rushers sont laissés passer : on bloque devant l'écran
+                    _screen_lead(w, b, screen_b, skip=rush_b)              # les rushers sont laissés passer : on bloque devant l'écran
                 else:
                     b.hold(0.5)
             elif b.group == "OL" or b.state == "block" and not (b is rb_main and rides):
                 _pass_block_move(w, b, qb, los)
-        if screen and t >= T2.SCREEN_RELEASE and not w.flags_screen:      # les OL laissent passer les rushers et sortent bloquer devant
+        if screen and t >= release_at and not w.flags_screen:      # trois OL laissent passer les rushers et sortent bloquer devant ; les autres tiennent encore
             w.flags_screen = True
-            for o in ol:
-                if o.pair is not None:
+            spot = screen_b.route[-1]
+            inner = screen_b.info.get("route") in ("slip", "rb_mid")      # écran court, au milieu des linebackers : un bloqueur de moins, et ils le voient plus vite
+            for o in sorted(ol, key=lambda o: abs(o.y - spot[1]))[:T2.SCREEN_CONVOY - inner]:
+                if o.pair is not None and o.pair.b is o:
                     w.release(o.pair, "d", (qb.x, qb.y))
+                elif o.pair is not None:
+                    o.pair.help = max(0, o.pair.help - 1)
+                    o.pair = None
                 o.state, o.stun, o.info["screen_from"] = "screen", 0.0, t + 0.2
                 o.info.pop("beaten", None)
+                o.info.pop("help", None)
+            for d in w.dfn:                                       # la défense lit la ligne qui sort : ceux qui étaient en couverture près de là y courent
+                if d.job is not None and d.job.kind != "rush" and d.dist_to(*spot) < 13.0 and d.group in ("LB", "S", "CB"):
+                    d.info["screen_read"] = t + max(0.1, T2.SCREEN_READ - 0.2 * inner - 0.012 * (d.attr("awareness") - 75.0) - 0.012 * _screen_help(ctx, screen_b) + rng.gauss(0.0, 0.12))
         # défense
         for d in w.dfn:
             if d.pair is not None:
+                continue
+            if t >= d.info.get("screen_read", 99.0):
+                d.steer(screen_b.route[-1][0] + 1.0, screen_b.route[-1][1], factor=0.85, arrive=False)
                 continue
             _cover_step(w, d, qb, t, los)
         _update_pairs(w, (qb.x, qb.y), None, ball_y)
@@ -1698,9 +1782,15 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if next_read is not None and t >= next_read and i_read < len(order):
             r = w.body(order[i_read])
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0))
+            chased = threat is not None and qb.dist(threat) < 3.2
+            if screen and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
+                next_read = t + DT
+        if next_read is not None and t >= next_read and i_read < len(order):
             perceived = win + rng.gauss(0.0, noise_sd)
             if sticks is not None and not screen:                               # 3e essai : derrière la ligne du 1er essai d'abord
                 perceived += T2.STICKS_READ if px - los >= sticks else -T2.STICKS_READ
+            if px < qb.x + T2.BACKWARD:                                       # le receveur est à côté ou derrière lui : on ne lance pas vers l'arrière
+                perceived -= T2.BACKWARD_PENALTY
             if px - los > T2.MAX_AIR:                                         # trop loin pour ce lancer : il attend ou regarde ailleurs
                 perceived -= T2.FAR_PENALTY
             thr = T2.THR_BASE - T2.THR_ACC * (q["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
@@ -2126,6 +2216,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
     r.state = "ball"
+    passed = [d for d in w.dfn if d.job is not None and d.job.kind == "rush"] if r.info.get("route") in SCREEN_ROUTES else None      # rushers laissés passer
     react_extra = T2.CTX_LAG * cx
     for d in w.dfn:
         d.info["ball_t"] = w.t + max(0.05, d.react + react_extra)
@@ -2141,8 +2232,12 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
                 continue
             if b.state == "route":
                 _option_read(w, b); _route_step(b, w.t)
+            elif b.state == "screen":                                       # le convoi continue d'avancer pendant que le ballon vole
+                _screen_lead(w, b, r, skip=passed)
             else:
                 b.hold(0.6)
+        if passed is not None:
+            _new_blocks(w, r, "run", 0.0, False, states=("screen",), skip=passed)
         qb.hold(0.5)
         for d in w.dfn:
             if d.pair is not None:
@@ -2206,8 +2301,8 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     slow = {"short": T2.SLOW_SHORT, "intermediate": T2.SLOW_MID, "deep": T2.SLOW_DEEP}[depth]                               # la réception coûte de la vitesse (surtout en extension sur une passe longue)
     if r.group == "RB":
         slow = T2.RB_SLOW
-        for d in w.dfn:                                       # leur attention était sur les receveurs plus loin : un temps de retard
-            if d.dist(r) < T2.RB_REACT_R:
+        for d in w.dfn:                                       # leur attention était sur les receveurs plus loin : un temps de retard (sauf ceux qui ont lu l'écran)
+            if d.dist(r) < T2.RB_REACT_R and "screen_read" not in d.info:
                 d.stun = max(d.stun, T2.RB_REACT)
     r.vx, r.vy = r.vx * slow, r.vy * slow
     w.holder = r
@@ -2216,7 +2311,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         if d.job is not None and d.job.kind == "rush" and d.pair is not None:
             w.release(d.pair, "o")
     screen_catch = r.info.get("route") in SCREEN_ROUTES                      # sur un écran le back n'est pas seul face aux linebackers : ses blocs sont devant lui
-    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0) - (T2.RB_YAC if r.group == "RB" and not screen_catch else 0.0)
+    yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0) - (T2.RB_YAC if r.group == "RB" and not screen_catch else 0.0) - T2.SCREEN_YAC.get(r.info.get("route"), 0.0)
     tackler, how = _carry(w, r, yac_ctx, flags, w.t + 10.0)
     if how == "touchdown":
         yards = int(100 - los)

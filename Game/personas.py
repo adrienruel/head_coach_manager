@@ -42,7 +42,7 @@ CONDUCT = ("troubled", "reformed", "relapsed", "settled")
 # seuils des traits cachés et preuves demandées (calés sur des saisons simulées : quelques tags par équipe, pas plus)
 CLUTCH, SHRINKS, LATE_GOOD, LATE_BAD = 70.0, 32.0, 6, 5          # points de fins de match serrées : voir late_plays
 LEADER, LEADER_EXP = 84.0, 4
-METRONOME, STREAKY = 87.0, 49.0
+METRONOME, STREAKY = 91.0, 45.0
 WORKER, WORKER_GAIN, COASTER, COASTER_GAIN = 86.0, 1.5, 38.0, 0.3
 LOYAL, MERCENARY = 78.0, 22.0
 THIN, THIN_STEP, THIN_SWINGS = 76.0, 12.0, 4                       # un mouvement de moral de THIN_STEP points = une saute d'humeur

@@ -190,3 +190,10 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - 3D : bras du plaqueur sur le ballon, rebonds de travers, plongeons, mise en boule ou ramassage en courant ; la caméra descend sur le ballon, annonce FUMBLE!, puis l'équipe qui l'a.
 - Stats : forced_fum, fum_rec, def_td (interceptions ramenées comprises).
 - [ ] Pas encore de ballon perdu après une réception ni sur un retour de coup de pied, ni récupéré par l'attaque.
+
+### Screens (23/12/2026)
+
+- Avant : en under center et en pistol, le slip et le middle screen partaient à côté du QB ou derrière lui (jusqu'à toutes les fois). Le parcours du back dépend maintenant de la ligne de mêlée et du ballon, plus de sa place au snap ; le QB recule de deux yards de plus, attend que le back soit devant lui, et ne lance plus jamais vers l'arrière.
+- Trois OL laissent passer les rushers et sortent bloquer, chacun son homme (deux au milieu et sur le slip) ; la défense met un temps à lire l'écran selon son awareness.
+- Yards par jeu, 2D / abstrait (500 essais) : screen 5,9 / 6,1, slip 5,3 / 5,4, middle 5,7 / 6,0, bubble 4,9 / 5,2, tunnel 4,6 / 5,0. Dans l'abstrait, seuls ces cinq jeux et le swing ont été recalés.
+- Tests : `Tests/test_screens.py`.
