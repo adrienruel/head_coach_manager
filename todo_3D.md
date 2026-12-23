@@ -113,6 +113,15 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - [x] Changement de quart avant le snap : l'écran gardait l'horloge à 0:00 et répondait « auto » à votre place ; nouvel avant-snap et nouvel appel.
 - [ ] Reste : lire ces images par seconde sur une vraie carte graphique et sur un téléphone ; voix à écouter sur un vrai poste ; mesure du premier essai avec les chaînes ; cérémonie d'avant-match (pile ou face).
 
+## 23/12/2026 (midi) — Game day : appels courts, temps mort à tout moment, coups de pied sur n'importe quelle tentative
+
+- [x] **No huddle** : la feuille ne montre plus que 8 jeux au plus, tirés du paquet no huddle (`suggest.no_huddle` : 3 courses au plus, toujours une passe courte, une moyenne et une longue). Un paquet écrit par le joueur (onglet Playbook) est montré en entier.
+- [x] **Audibles** : 6 jeux au plus à la ligne (`suggest.audibles` : votre feuille d'audibles d'abord, puis le paquet no huddle, compatibles avec le personnel et la formation).
+- [x] **Temps mort** à la ligne, casque coupé compris, et en défense après l'appel jusqu'au snap (décision `set`) : les appels sont annulés, on rappelle un jeu. Demandé pendant une action, il part dès que le ballon est mort (sauf horloge déjà arrêtée).
+- [x] **Field goal et punt** sur n'importe quelle tentative (boutons de la feuille d'attaque, `special` dans l'appel).
+- [x] **Substitutions par formation** hors match (onglet Depth chart) : les formations dessinées par le joueur y sont aussi (clé `my:...`).
+- [ ] L'IA ne tente pas encore de field goal avant la 4e tentative quand la mi-temps ou le match se termine.
+
 ## Étape 2 — abstrait aligné sur le 2D (23/12/2026), premier passage
 Mesure sur 600 matchs, données committées (checkout propre). Réglages du moteur abstrait (resolve.Tuning) : complétion par profondeur 0,91 / 0,77 / 0,62 (base), yards après réception court 5,8, passes profondes à 18,5 yards en moyenne (24,5 avant), interceptions par profondeur 0,35 / 1,1 / 1,15 (0,6 / 1,0 / 1,8), temps de pression 0,7 / 1,38 / 1,65 (0,8 / 1,0 / 1,2), balle jetée hors pression quand la meilleure fenêtre est sous −3,5 (SAFE_AWAY, comme le 2D).
 - Par famille, abstrait contre 2D : court cmp 79,9 / 78,7 %, 5,46 / 5,41 yards par passe ; intermédiaire 67,4 / 66,7 %, 8,79 / 8,86 ; profond 44,3 / 45,9 %, 9,54 / 9,50 ; interceptions 0,6 / 0,8 %, 2,7 / 3,2 %, 5,8 / 5,3 % ; par dropback 4,48 / 4,59, 6,61 / 6,64, 6,72 / 6,29.

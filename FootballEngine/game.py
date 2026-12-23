@@ -427,10 +427,8 @@ class Game(gameclock.RealClock):
             picked = ctrl.fourth_down(s, {"fg_distance": fg_dist, "fg_probability": p_fg, "suggested": choice}, self) if ctrl and hasattr(ctrl, "fourth_down") else None
             if picked in ("go", "fg", "punt"):
                 choice = picked
-            if choice == "fg":
-                return self._field_goal(off_t, kicker, fg_dist)
-            if choice == "punt":
-                return self._punt(off_t)
+            if choice in ("fg", "punt"):
+                return self._special(off_t, choice)
         if self._wants_spike(off_t):
             return self._spike()
         pen = None if late else self._penalty_roll()
@@ -446,6 +444,8 @@ class Game(gameclock.RealClock):
             return self._spike()
         if call.kind == "delay":
             return self._delay_of_game()
+        if call.kind in ("fg", "punt"):                                             # field goal ou punt appelé avant la 4e tentative (coup de pied de la victoire, quick kick)
+            return self._special(off_t, call.kind)
         if call.no_huddle is not None:                                              # votre choix (case « No huddle ») ; la 5-minute offense n'y va jamais
             self._nh = bool(call.no_huddle) and mode != "milk"
             self.ai_off[off_t.name].nh_package = None
@@ -462,13 +462,17 @@ class Game(gameclock.RealClock):
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
-        SUBS.apply(off_t, off, "offense", call.personnel, formation)                    # vos packages de substitution (rien pour une équipe sans réglage)
+        SUBS.apply(off_t, off, "offense", call.personnel, formation, call.custom)                    # vos packages de substitution (rien pour une équipe sans réglage)
         SUBS.apply(def_t, dfn, "defense", dcall.personnel)
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
         self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
+        if self._recalled(off_t.name):
+            return None                                         # temps mort à la ligne : tout le monde revient au banc, on rappelle un jeu
         if self.audibles:
             call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name) and not self._qb_decides(off_t.name))
+        if self.real and self._human(def_t.name) and not self._hold(def_t.name, "defense", lambda: self._look_of(off_t, def_t, call, formation, off, dfn, dcall)):
+            return None
         built = None
         if call.custom:
             from FootballEngine import custom_play
@@ -1271,6 +1275,37 @@ class Game(gameclock.RealClock):
         self._pending_kick_by = off_t.name
         if self.overtime:
             self._ot_safety = True                             # prolongation : un safety termine le match
+
+    def field_goal_odds(self, team: str) -> dict:
+        """Le field goal d'ici : distance et chances de réussite du kicker de `team`."""
+        dist = 100 - self.yard + 17
+        return {"distance": dist, "probability": round(R.field_goal_probability(dist, self.teams[team].best("K"), self._st_bonus(team, 0.01)), 3)}
+
+    def _special(self, off_t, kind: str):
+        """Field goal ou punt, à n'importe quelle tentative. En horloge réelle, un temps mort reste possible jusqu'au coup de pied."""
+        if self.real and not all(self._hold(t, kind) for t in self.teams if self._human(t)):
+            return None
+        if kind == "punt":
+            return self._punt(off_t)
+        return self._field_goal(off_t, off_t.best("K"), 100 - self.yard + 17)
+
+    def _look_of(self, off_t, def_t, call, formation, off, dfn, dcall) -> dict:
+        from FootballEngine import plays2d
+        return plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y, call.motion, self._motion_key(),
+                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front))
+
+    def _recalled(self, team: str) -> bool:
+        """Le contrôleur vient-il de prendre un temps mort alors que les appels étaient faits ? (lu une seule fois)"""
+        fn = getattr(self.controllers.get(team), "take_recall", None)
+        return bool(fn and fn())
+
+    def _hold(self, team: str, what: str, look=None) -> bool:
+        """Horloge réelle : les appels sont faits, `team` peut encore arrêter le jeu avant le snap. False : temps mort pris, l'avant-snap recommence."""
+        fn = getattr(self.controllers.get(team), "hold", None)
+        if fn is None:
+            return True
+        fn(what, look, self)
+        return not self._recalled(team)
 
     def _field_goal(self, off_t, kicker, distance):
         if not self._go_snap():

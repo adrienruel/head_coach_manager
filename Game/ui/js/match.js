@@ -237,8 +237,7 @@ function decisionPanel(l){
   if(p.kind==="offense")return CS.offense(l);
   if(p.kind==="defense")return CS.defense(l);
   if(p.kind==="presnap"){
-    const sw=p.show, c=p.call, lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play, kind=LS.aud_kind||"run";
-    const list=(kind==="run"?o.run:o.pass).filter(x=>x.id!==c.play);
+    const sw=p.show, c=p.call, lab=((o[c.kind]||[]).find(x=>x.id===c.play)||{}).label||c.play;
     return `<div class="card"><h2 class="mt0">At the line · ${ord(p.down)} & ${p.distance}</h2>
       <p>Play called: <b>${esc(lab)}</b> <span class="muted">(staff ${esc(c.personnel)}${c.formation?", "+esc(c.formation.replace(/_/g," ")):""})</span></p>
       <p class="muted fs12">${esc(lookReading(p.look))}</p>
@@ -246,10 +245,7 @@ function decisionPanel(l){
       <p class="row">${sw&&sw.count&&c.kind==="pass"?`<button class="btn primary" onclick="liveSend({action:'call',keep:true,adjust:true})" title="The back stays in to block and one receiver runs a hot route. Good against a real blitz, short gain into the coverage if they drop.">Adjust: keep the back in, throw hot</button>
         <button class="btn" onclick="liveSend({action:'call',keep:true,adjust:false})" title="You bet they drop: every route stays on. A real blitz reaches the quarterback fast.">Don't buy it (snap)</button>`
         :`<button class="btn primary" onclick="liveSend({action:'call',keep:true})">Keep play (snap)</button>`}</p>
-      <p class="row"><span class="muted">Audible (same personnel, same formation):</span>
-        <button class="btn ${kind==="run"?"primary":""}" onclick="LS.aud_kind='run';renderLive()">Runs</button>
-        <button class="btn ${kind==="pass"?"primary":""}" onclick="LS.aud_kind='pass';renderLive()">Passes</button></p>
-      <div>${list.map(x=>`<button class="btn" onclick='liveSend({action:"call",call:${JSON.stringify({kind,play:x.id})}})'>${esc(x.label)}</button>`).join(" ")}</div></div>`;
+      <p class="row"><span class="muted">Audible (same personnel, same formation):</span></p>${CS.audibles(p.audibles||[])}</div>`;
   }
   if(["fourth","onside","timeout","halftime"].includes(p.kind))return CS.decision(l);
   if(p.kind==="halftime_plan"){
