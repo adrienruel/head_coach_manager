@@ -208,7 +208,7 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   else if(c.go&&c.phase==="huddle"&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=c.go;c.eta=Math.max(1,c.snap-c.el-.8);RSND.play("clap")}
   else if(c.kind==="set"&&!c.go&&!c.kick&&c.phase==="huddle"&&st.pend&&st.pend.look&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=st.pend.look;c.eta=Math.max(1,c.snap-c.el-.8);RSND.play("clap")}
   const shot=c.shot||(c.phase==="huddle"&&!c.hurry&&c.el>3.2&&c.kind!=="defense"&&!c.target?"huddle":"line");
-  const ok=R3D.dead(view,{p:c.p,target:c.target,eta:c.eta,units:c.units,hurry:c.hurry,ballX:c.ballX,shot,show:shot==="show",coach:c.coach},dt*Math.min(k,4));
+  const ok=R3D.dead(view,{p:c.p,target:c.target,eta:c.eta,units:c.units,hurry:c.hurry,ballX:c.ballX,shot,show:shot==="show",coach:c.coach,real:dt},dt*Math.min(k,c.phase==="huddle"?1.7:2.2));            // l'horloge peut défiler, les joueurs gardent une allure d'homme
   if(c.wait){c.wait-=inc;if(c.wait<=0){st.ctx=null;st.skip=false;next()}return}
   if(st.busy)return;
   /* le quart se termine avant le snap de votre attaque */

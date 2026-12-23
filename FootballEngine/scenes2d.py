@@ -262,6 +262,19 @@ def two_point(off_t, def_t, good: bool, seed) -> Optional[dict]:
     return None
 
 
+def _called_scene(los: float, ball_y: float, ctx, kind: str):
+    """L'alignement du jeu qui allait partir : mêmes joueurs, mêmes places que ce que l'écran montre déjà sur la ligne."""
+    from FootballEngine.playbook import blitz_of
+    call, formation, off, dfn, dcall = ctx
+    spots = None
+    if call.custom:
+        from FootballEngine import custom_play
+        spots = custom_play.build(call.custom).spots
+    o = G.offense_alignment(off, formation or "shotgun", los, ball_y, spots, flip=G.formation_flip(los, ball_y))
+    d, _ = G.defense_alignment(dfn, dcall.coverage, P._rushers(dfn, blitz_of(dcall.blitz)), o, los, ball_y, dcall.press)
+    return _Scene(los, ball_y, o, d, kind)
+
+
 def _snap_scene(off_t, def_t, los: float, ball_y: float, formation: str, kind: str):
     with _Untouched(off_t, def_t):
         off, dfn = R.build_off_unit(off_t, OFF_PERSONNEL["12" if kind == "kneel" else "11"], None), R.build_def_unit(def_t, DEF_PERSONNEL["nickel"])
@@ -323,10 +336,10 @@ def spike(off_t, def_t, los: float, ball_y: float) -> dict:
     return s.export()
 
 
-def penalty(off_t, def_t, los: float, ball_y: float, on_offense: bool, yards: int, seed) -> dict:
+def penalty(off_t, def_t, los: float, ball_y: float, on_offense: bool, yards: int, seed, ctx=None) -> dict:
     """Mouchoir : un faux départ ou un hors-jeu quand c'est 5 yards, sinon l'action est arrêtée au contact."""
     rng = _rng("flag", *seed)
-    s = _snap_scene(off_t, def_t, los, ball_y, "shotgun", "penalty")
+    s = _called_scene(los, ball_y, ctx, "penalty") if ctx is not None else _snap_scene(off_t, def_t, los, ball_y, "shotgun", "penalty")
     team = [b for b in (s.w.off if on_offense else s.w.dfn) if b.group in ("OL", "DL")]
     guilty = rng.choice(team) if team else None
     early = 0 < abs(yards) <= 5

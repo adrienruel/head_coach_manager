@@ -136,11 +136,12 @@ class PassesIn2D(unittest.TestCase):
                     self.assertLess(res.yards, 0)
         self.assertIn("complete", kinds)
 
-    def test_ball_starts_in_the_qb_hands(self):
+    def test_ball_goes_from_the_ground_to_the_qb_hands(self):
         res = pas("intermediate", 2)
         tr = res.trace
         qb = next(k for k, p in enumerate(tr["players"]) if p["label"] == "QB")
-        self.assertEqual(tr["ball"][0][:2], tr["frames"][0][2 * qb:2 * qb + 2])
+        self.assertEqual(tr["ball"][0][2], 0)                                       # image 0 : le snap, ballon au sol sous le centre
+        self.assertEqual(tr["ball"][1][:2], tr["frames"][1][2 * qb:2 * qb + 2])
 
     def test_completion_rate_drops_with_depth(self):
         def rate(concept):

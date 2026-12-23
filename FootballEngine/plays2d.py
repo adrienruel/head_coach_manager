@@ -437,6 +437,8 @@ class World:
 
     def frame(self):
         if self.rec.on:
+            if not self.rec.frames and self.t > 1e-9:           # la première image est celle du snap : sans elle, tous les moments clés auraient un pas de retard sur les positions
+                self.rec.first()
             bx, by, bz = self.ball()
             self.rec.frame(bx, by, bz)
 
@@ -680,6 +682,17 @@ def _escort(w: World, o: Body, c: Body, skip=()):
     if o.group in ("QB",) or o.stun > 0:
         o.hold(0.6)
         return
+    if o.info.get("escort"):                                  # deuxième retourneur : il court devant le porteur et prend le premier homme libre qui se présente
+        free = [d for d in w.dfn if d.pair is None and d.state != "down" and d.label != "K" and d.x > c.x - 1.0 and d.dist(c) < 16.0]
+        if free:
+            d = min(free, key=lambda d: d.dist(c) + 0.5 * o.dist(d))
+            ux, uy = _unit(c.x - d.x, c.y - d.y)
+            o.info["target"] = d
+            o.steer(d.x + ux * 0.8, d.y + uy * 0.8, arrive=False)
+        else:
+            o.info["target"] = None
+            o.steer(c.x + 6.0, c.y + (o.y - c.y) * 0.3, arrive=False)
+        return
     tgt = o.info.get("target") if w.st else None
     if tgt is not None and tgt.pair is None and tgt.state != "down" and tgt not in skip and o.info.get("lane_block") and tgt.dist(c) < 30.0:
         ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)              # kickoff dynamique : chaque bloqueur attaque l'homme de son couloir, sur sa route vers le porteur
@@ -798,11 +811,14 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     t_hand = 0.45 if shotgun else 0.6
     if wr_carry:                                             # le receveur arrive en motion juste derrière le QB (jet) ou après une fausse remise au back (reverse)
         sd = 1.0 if aim_y >= ball_y else -1.0
+        lined = (c.x0, c.y0)
         c.x = c.x0 = los - 1.8
         c.y = c.y0 = ball_y - sd * 7.0
         c.vy = sd * 6.0                                      # déjà lancé vers le côté du jeu à la remise
         t_hand = 0.95 if play.id == "reverse" else 0.5
         react_shift += 0.3 if play.id == "reverse" else 0.1
+        if record:                                           # trace : sa course d'avant-snap, depuis sa place dans l'alignement (sinon il apparaîtrait d'un coup derrière le QB)
+            w.rec.presnap = w.rec.run_up(c, lined, PRE.FRAME_EVERY * DT, 6.0)
     mesh = (min(c.x0 + (1.2 if shotgun else 2.8), los - 2.6), qb.y0 + 0.3 * (aim_y - ball_y))
     if style == "draw":                                      # le QB montre la passe, le RB attend : remise tardive
         t_hand, mesh = 1.15, (los - 5.6, ball_y)

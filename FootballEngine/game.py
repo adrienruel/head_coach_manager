@@ -406,7 +406,7 @@ class Game(gameclock.RealClock):
         if foul in FOUL.LIVE:
             self._scene(ev, FOUL.play, off_t, def_t, yard, self.ball_y, foul, kind, ctx, seed)
         if ev.trace is None:
-            self._scene(ev, SCN.penalty, off_t, def_t, yard, self.ball_y, on_offense, ev.yards, seed)
+            self._scene(ev, SCN.penalty, off_t, def_t, yard, self.ball_y, on_offense, ev.yards, seed, ctx)
 
     def _play(self):
         rng = self.rng

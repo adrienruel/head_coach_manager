@@ -51,8 +51,8 @@ function world(scene){
   const lampM=new T.MeshBasicMaterial({map:bulbs,side:T.DoubleSide,fog:false,toneMapped:false}),haloM=new T.SpriteMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false});
   for(const[x,z]of[[-86,-125],[86,-125],[-92,-75],[92,-75],[-92,-25],[92,-25],[-86,30],[86,30]]){const p=new T.Mesh(new T.BoxGeometry(1.1,22,1.1),dark);p.position.set(x,46,z);const l=new T.Mesh(new T.PlaneGeometry(13,6.5),lampM);l.position.set(x,58,z);l.lookAt(0,6,CZ);const s=new T.Sprite(haloM);s.position.copy(l.position);s.scale.set(34,34,1);scene.add(p,l,s)}
   /* poteaux, pylônes */
-  const pm=new T.MeshPhongMaterial({color:0xffcf1f,shininess:70}),tube=(l,r,x,y,z,rx=0,rz=0)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,l,10),pm);m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;scene.add(m)};
-  for(const[z,s]of[[10,1],[-110,-1]]){tube(2.6,.13,0,1.3,z+s*2);tube(2.13,.12,0,2.97,z+s,s*-1.22);tube(6.16,.1,0,3.33,z,0,PI/2);for(const x of[-3.08,3.08])tube(9,.07,x,7.83,z)}
+  const pm=new T.MeshPhongMaterial({color:0xffcf1f,shininess:70}),tube=(l,r,x,y,z,rx=0,rz=0)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,l,10),pm);m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;pg.add(m)};let pg;o.posts=[];
+  for(const[z,s]of[[10,1],[-110,-1]]){pg=new T.Group();scene.add(pg);o.posts.push(pg);tube(2.6,.13,0,1.3,z+s*2);tube(2.13,.12,0,2.97,z+s,s*-1.22);tube(6.16,.1,0,3.33,z,0,PI/2);for(const x of[-3.08,3.08])tube(9,.07,x,7.83,z)}
   for(const x of[-FW/2,FW/2])for(const z of[0,10,-100,-110]){const m=new T.Mesh(new T.BoxGeometry(.16,.5,.16),new T.MeshLambertMaterial({color:0xff7a1a}));m.position.set(x,.25,z);scene.add(m)}
   /* lumières : projecteurs blancs, ciel bleu-violet, contre-jour chaud */
   const sun=o.sun=new T.DirectionalLight(0xfff4e0,.86);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:120});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;

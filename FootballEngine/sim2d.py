@@ -184,6 +184,28 @@ class Recorder:
         self.frames.append(row)
         self.ball.append([int(round(bx * SCALE_TRACE)), int(round(by * SCALE_TRACE)), int(round(bz * SCALE_TRACE))])
 
+    def first(self):
+        """Image du snap : chacun à sa place, le ballon au centre."""
+        self.frames.append([int(round(v * SCALE_TRACE)) for b in self.bodies for v in (b.x0, b.y0)])
+        self.ball.append([int(round(self.los * SCALE_TRACE)), int(round(self.ball_y * SCALE_TRACE)), 0])
+
+    def run_up(self, body, start, step: float, speed: float) -> List[List[int]]:
+        """Images d'avant-snap d'un seul joueur qui court de `start` à sa place au snap : il démarre, passe derrière la ligne, et arrive lancé."""
+        dist = math.hypot(body.x0 - start[0], body.y0 - start[1])
+        n = max(3, int(math.ceil(dist / speed / step)) + 1)
+        base = getattr(self, "presnap", None) or []            # une motion d'un autre joueur est déjà enregistrée : les deux courses finissent ensemble, au snap
+        still = [int(round(v * SCALE_TRACE)) for b in self.bodies for v in (b.x0, b.y0)]
+        rows = [list(r) for r in ([base[0]] * max(0, n + 1 - len(base)) + base if base else [still] * (n + 1))]
+        i = next(k for k, b in enumerate(self.bodies) if b is body)
+        for r in rows[:len(rows) - n - 1]:
+            r[2 * i], r[2 * i + 1] = int(round(start[0] * SCALE_TRACE)), int(round(start[1] * SCALE_TRACE))
+        for k, r in enumerate(rows[len(rows) - n - 1:]):
+            u = (k / n) ** 1.35                                   # départ arrêté, vitesse de croisière à la fin
+            dip = 1.6 * math.sin(math.pi * u) * (1.0 if dist > 8.0 else 0.4)
+            r[2 * i] = int(round((start[0] + (body.x0 - start[0]) * u - dip) * SCALE_TRACE))
+            r[2 * i + 1] = int(round((start[1] + (body.y0 - start[1]) * u) * SCALE_TRACE))
+        return rows
+
     def mark(self, kind: str, t: float, **kw):
         if self.on:
             self.marks.append({"t": round(t, 1), "type": kind, **kw})

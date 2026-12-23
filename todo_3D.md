@@ -130,6 +130,19 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - [x] Sur `counter_read` et `power_read`, quand le QB gardait, c'est le back qui portait le ballon en 2D : corrigé, rendement recalé.
 - [x] **Équipes spéciales** : les six phases se règlent en plein match (Lineup, « Special teams »), gardées pour les matchs suivants.
 
+## 23/12/2026 (fin d'après-midi) — grand ménage des animations 3D
+
+- [x] **Contrôle automatique** : `Tests/animation_audit.js` rejoue des actions image par image et relève sauts, pivots instantanés, joueurs mal tournés, ballon qui saute ou loin des mains, corps imbriqués. Joué par `Tests/test_animations_3d.py` (Chrome ou Edge avec WebGL, sauté sinon).
+- [x] **Trace** : la première image est celle du snap. Avant, elle manquait et tous les gestes (remise, lancer, réception) avaient un dixième de seconde de décalage.
+- [x] **Ballon** : un point d'accroche par situation (`anchor`), l'écart est rattrapé en douceur. Sur play action il ne quitte plus les mains du QB, qui s'écarte pour laisser passer le back.
+- [x] **Orientation** : tout le monde fait face à l'adversaire avant le snap ; un joueur ne pivote et ne glisse plus d'un coup ; les receveurs se tournent vers la passe ; chacun suit le ballon des yeux.
+- [x] **Entre deux actions** : l'horloge peut défiler, les joueurs gardent une allure normale ; fondu quand la caméra change de place ; un faux départ garde l'alignement déjà affiché.
+- [x] Reverse et jet sweep : le receveur court jusqu'à sa place avant le snap au lieu d'y apparaître.
+- [x] **Kick return** : le deuxième retourneur est sur le terrain (il n'y était pas) et ouvre la voie.
+- [x] Anneau au sol où le ballon va tomber ; poteaux cachés quand ils barrent l'écran ; caméra plus haute et plus loin.
+- [x] Abstrait : la complétion en match rejoint le 2D (66 contre 68 %), `Tuning.COMP_CONTEXT`.
+- [ ] Reste : quelques corps qui se touchent dans la mêlée (environ 2 % des actions).
+
 ## Étape 2 — abstrait aligné sur le 2D (23/12/2026), premier passage
 Mesure sur 600 matchs, données committées (checkout propre). Réglages du moteur abstrait (resolve.Tuning) : complétion par profondeur 0,91 / 0,77 / 0,62 (base), yards après réception court 5,8, passes profondes à 18,5 yards en moyenne (24,5 avant), interceptions par profondeur 0,35 / 1,1 / 1,15 (0,6 / 1,0 / 1,8), temps de pression 0,7 / 1,38 / 1,65 (0,8 / 1,0 / 1,2), balle jetée hors pression quand la meilleure fenêtre est sous −3,5 (SAFE_AWAY, comme le 2D).
 - Par famille, abstrait contre 2D : court cmp 79,9 / 78,7 %, 5,46 / 5,41 yards par passe ; intermédiaire 67,4 / 66,7 %, 8,79 / 8,86 ; profond 44,3 / 45,9 %, 9,54 / 9,50 ; interceptions 0,6 / 0,8 %, 2,7 / 3,2 %, 5,8 / 5,3 % ; par dropback 4,48 / 4,59, 6,61 / 6,64, 6,72 / 6,29.

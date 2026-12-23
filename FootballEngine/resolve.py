@@ -50,6 +50,7 @@ class Tuning:
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.5, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
     INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.0325, 0.0090, 0.02    # recalé : ~0,73 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    COMP_CONTEXT = 0.5          # part des points de contexte qui compte pour la complétion
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
@@ -741,7 +742,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         flags.append("forced_throw")
     # 4. lancer
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
-    open_c = chosen_o if chosen_o < 0 else Tuning.COMP_OPEN_HIGH * chosen_o
+    # le contexte (plan de jeu, préparation, tags, zone rouge) ferme les fenêtres, mais moins qu'un corner supérieur : ni les ballons manqués ni les interceptions n'en dépendent autant
+    context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_PASS * squeeze
+    seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
+    open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
                   - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj, 0.04, 0.95)
     profile = 1.0 if concept.air_scale < 1.0 else air_profile(chosen)                # un écran reste un écran, quel que soit le receveur
@@ -765,8 +769,6 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             flags.append("explosive")
         total = int(round(air + yac))
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
-    # le contexte (plan de jeu, préparation, tags, zone rouge) ferme les fenêtres sans envoyer le ballon au défenseur comme le fait un corner supérieur
-    context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_PASS * squeeze
     if rng.random() < fit_int * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
                            + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):

@@ -133,7 +133,10 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
         if snapper is not None:
             others = [p for p in cover if p is not snapper][:9]
             cover = others[:5] + [snapper] + others[5:]
-    blockers = blockers + [p for p in _pool(ret_team, (ret,)) if p not in blockers][:max(0, 10 - len(blockers))]
+    second = returners[1] if kind == "kickoff" and len(returners) > 1 else None      # le deuxième retourneur : au fond avec le premier, il devient son premier bloqueur
+    if second is not None:
+        blockers = [p for p in blockers if p is not second][:9]
+    blockers = blockers + [p for p in _pool(ret_team, (ret, second)) if p not in blockers][:max(0, (9 if second is not None else 10) - len(blockers))] + ([second] if second is not None else [])
     phases = {id(p): ret_phase for p in blockers + [ret]}
     phases.update({id(p): cov_phase for p in cover})
     for p in blockers + cover + [ret]:
@@ -175,8 +178,8 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
             if i < 9:
                 x, y = rng.uniform(*ST.DYN_SETUP_X), 6.0 + i * (G.FIELD_W - 12.0) / 8
             else:
-                x, y = land_x + 8.0, G.MID + (i - 9.5) * 8.0
-            off_slots.append(Slot(p, "B", _group(p), x, y))
+                x, y = land_x + 1.0, land_y + (-13.0 if land_y > G.MID else 13.0)
+            off_slots.append(Slot(p, "B" if i < 9 else "R2", _group(p), x, y))
     else:                                                          # front line, deuxième rideau, deux bloqueurs près du retourneur
         for i, p in enumerate(blockers):
             if i < 5:
@@ -226,7 +229,10 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
                 w.engage(o, g, P.st_block_value(o) - P.st_shed_value(g), "run")
     wall_x = land_x + rng.uniform(*ST.WALL_DEPTH)
     # chaque bloqueur prend un couvreur (couloir contre couloir) : il recule jusqu'au mur puis l'attaque quand il arrive
-    blk = sorted((o for o in w.off[1:] if o.pair is None), key=lambda o: o.y)
+    blk = sorted((o for o in w.off[1:] if o.pair is None and o.label != "R2"), key=lambda o: o.y)
+    lead = next((o for o in w.off[1:] if o.label == "R2"), None)
+    if lead is not None:
+        lead.info["escort"] = True
     cov = sorted((d for d in w.dfn if d.pair is None and d.label not in ("K", "P")), key=lambda d: d.y)
     for o, d in zip(blk, cov):
         o.info["target"] = d
@@ -244,6 +250,11 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
             for b_ in w.bodies:
                 if b_ is c:
                     c.steer(land_x, land_y)
+                elif b_ is lead:                                        # le ballon est pour l'autre : il vient se placer devant lui
+                    if w.t < 0.9:
+                        b_.hold(0.2)
+                    else:
+                        b_.steer(land_x + 8.0, land_y + (2.0 if land_y < G.MID else -2.0))
                 elif b_.label == "K":
                     b_.steer(land_x + 25.0, G.MID, factor=0.7)
                 else:
