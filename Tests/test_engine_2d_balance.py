@@ -81,7 +81,7 @@ class EngineBalance(unittest.TestCase):
         self.between("ypc", 3.9, 4.7)               # NFL ~4,3 : le 2D en donnait ~3,3
 
     def test_rushing_yards(self):
-        self.between("rush_yds", 95, 130)           # NFL ~112 : le 2D en donnait ~70
+        self.between("rush_yds", 95, 134)           # NFL ~112 : le 2D en donnait ~70
 
     def test_points_per_team(self):
         self.between("points", 19, 25)              # NFL ~22

@@ -11,6 +11,7 @@ Le moteur abstrait garde ses tirages ; seule une partie jouée avec engine="2d" 
 from __future__ import annotations
 
 import math
+import random
 from dataclasses import dataclass, field
 from typing import List, Optional
 
@@ -30,8 +31,7 @@ class ST:
     KO_LAND = (9.5, 4.0)          # point de réception d'un kickoff retourné (moyenne, écart-type ; yards depuis l'en-but)
     PUNT_HANG = 3.9               # temps de vol d'un dégagement de 40 yards (s), +0,045 s par yard en plus
     PUNT_OP = 1.25                # snap + frappe du punter (s) : la couverture part avant que le ballon vole
-    LET_BOUNCE = 10.0             # dégagement qui tombe dans les 10 derniers yards : le retourneur le laisse rouler (moteur abstrait)
-    FAIR_CATCH_R = 6.0            # un couvreur à moins de 6 yards à la réception : arrêt de volée
+    FAIR_CATCH_R = 4.0            # un couvreur à moins de 4 yards à la réception : arrêt de volée
     COVER_LANE = 0.38             # les couvreurs gardent leur couloir (part de l'écart latéral conservée) jusqu'à 12 yards du ballon
     WALL_DEPTH = (18.0, 26.0)     # profondeur du mur de bloqueurs devant le retourneur (yards)
     CTX = 0.0                     # points de contexte du retour de kickoff (duels, plaquages), en plus du coordinateur des équipes spéciales
@@ -116,9 +116,10 @@ def _stand_in(trace, team, kick_x: float, kind: str):
 
 
 def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx: float = 0.0,
-              record: bool = True, kicker=None, shown=None, calls=("balanced", "balanced")) -> ReturnResult:
+              record: bool = True, kicker=None, shown=None, calls=("balanced", "balanced"), away: bool = False) -> ReturnResult:
     """
     calls : appels d'un punt (équipe qui dégage, équipe qui reçoit), voir FootballEngine/punt_calls.py.
+    away : le retourneur laisse filer le ballon (punt près de son en-but) : il attend plus haut et s'en écarte.
     shown : (fin, point) quand le résultat est déjà connu et qu'on ne fait que le montrer (FootballEngine/scenes2d.py).
     Choisit les 11 joueurs de chaque camp d'après le depth chart des équipes spéciales (FootballEngine/special_teams.py : KR / PR pour le retour,
     KO / PUNT pour la couverture) ; la connaissance de la phase donne ou retire des points d'attributs pendant tout le retour.
@@ -145,7 +146,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
         if p is not None:
             p.play_adj = ST_.exec_points(ST_.st_mastery(p, phases[id(p)]))
     try:
-        res = _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown, calls)
+        res = _return_2d(ret_team, cov_team, kind, kick_x, land_x, land_y, hang, rng, ctx, record, kicker, ret, blockers, cover, shown, calls, away)
         if kicker is None and res.trace:
             _stand_in(res.trace, cov_team, kick_x, kind)
         return res
@@ -156,7 +157,7 @@ def return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_
 
 
 def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land_y: float, hang: float, rng, ctx, record, kicker,
-               ret, blockers, cover, shown=None, calls=("balanced", "balanced")) -> ReturnResult:
+               ret, blockers, cover, shown=None, calls=("balanced", "balanced"), away: bool = False) -> ReturnResult:
     """
     kick_x : ligne de départ de la couverture (kickoff : x = 65, la ligne des 35 adverse ; punt : la ligne de mêlée), land_x / land_y :
     point de réception, hang : temps de vol du ballon. ctx > 0 favorise le retour (coordinateurs des équipes spéciales).
@@ -164,7 +165,8 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     ctx = ctx + (ST.CTX_PUNT + PC.CTX[calls[1]] if kind == "punt" else ST.CTX)
     punt = kind == "punt"
     # --- alignements
-    off_slots = [Slot(ret, "KR" if not punt else "PR", "RB", land_x - (3.0 if not punt else 0.0), land_y)]
+    off_slots = [Slot(ret, "KR" if not punt else "PR", "RB", land_x - (3.0 if not punt else 0.0) if not away else max(10.0, land_x + 1.0), G.clamp(land_y, 4.0, G.FIELD_W - 4.0))]
+    inside = 1.0 if land_y < G.MID else -1.0                         # du ballon vers le milieu du terrain
     if punt:                                                       # ligne qui gêne la frappe, deux « jammers » sur les gunners
         n_front, n_jam = PC.UNITS[calls[1]]
         front, jam, back = blockers[:n_front], blockers[n_front:n_front + n_jam], blockers[n_front + n_jam:]
@@ -280,7 +282,12 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
             d.steer(land_x, ty, arrive=False)
         for o in w.off:
             if o is c:
-                c.steer(land_x, land_y)
+                if not away:
+                    c.steer(land_x, land_y)
+                elif w.t < t_land - 1.3:                             # il suit le ballon des yeux, puis s'en écarte et fait signe à ses coéquipiers
+                    c.steer(max(9.0, land_x + 2.0), G.clamp(land_y + inside * 1.5, 4.0, G.FIELD_W - 4.0), factor=0.5)
+                else:
+                    c.steer(land_x + 6.0, G.clamp(land_y + inside * 7.0, 4.0, G.FIELD_W - 4.0), factor=0.6)
                 continue
             if o.pair is not None:
                 continue
@@ -335,13 +342,72 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     return res
 
 
+def _bounces(w, c, land_x: float, land_y: float, how: str, spot: float):
+    """Punt que personne n'attrape (image seulement) : il rebondit jusque dans l'en-but, sort en touche, ou un couvreur l'arrête à `spot`."""
+    rnd = random.Random(int(land_x * 1000) * 7919 + int(land_y * 1000))
+    if how == "out_of_bounds":
+        x1, y1 = land_x - rnd.uniform(0.5, 2.0), land_y + (3.0 if land_y > G.MID else -3.0)
+    else:
+        x1 = float(spot) if how == "downed" else min(-3.5, land_x - 2.5) - rnd.uniform(0.0, 2.5)
+        y1 = G.clamp(land_y + rnd.uniform(-2.5, 2.5), 2.0, G.FIELD_W - 2.0)
+    x1 = max(-9.5, x1)
+    hops, t = [], 0.0
+    for part, dur, top in ((0.0, 0.72, 1.5), (0.52, 0.5, 0.75), (0.80, 0.34, 0.28), (0.94, 0.3, 0.05), (1.0, 0.0, 0.0)):     # [instant, x, y, sommet de l'arc qui commence là]
+        k = 0.0 if part in (0.0, 1.0) else 0.35
+        hops.append([round(t, 2), land_x + (x1 - land_x) * part + k * rnd.uniform(-1, 1), land_y + (y1 - land_y) * part + k * rnd.uniform(-1, 1), top])
+        t += dur
+    if how == "downed" and min(h[1] for h in hops) < 0.6:              # il ne touche jamais la ligne avant d'être arrêté
+        for h in hops:
+            h[1] = max(0.6, h[1])
+    t0 = w.t
+    w.mark("bounce", hops=[[round(t0 + h, 2), round(x, 2), round(y, 2), z] for h, x, y, z in hops])
+    free = [d for d in w.dfn if d.label not in ("K", "P") and d.p is not None and d.state != "down"]
+    hand = min(free, key=lambda d: d.dist_to(x1, y1) / max(4.0, d.vmax), default=None) if how != "out_of_bounds" else None
+    if hand is not None and hand.pair is not None:
+        w.release(hand.pair, "d", (x1, y1))
+    side = 1.0 if land_y < G.MID else -1.0
+    end = hops[-1][0]
+    while True:
+        w.t += DT
+        now = w.t - t0
+        w.loose = P._hop_at(hops, now, 0.0)
+        for b in w.bodies:
+            if b is hand and how == "downed":                          # il se place entre le ballon et la ligne, et pose la main dessus
+                if b.dist_to(x1, y1) > 0.7:
+                    b.steer(x1 - 0.45, y1, factor=1.0)
+                else:
+                    b.hold(0.2)
+            elif b is hand:                                              # il court après, trop tard
+                if b.x > 1.0 and now < end:
+                    b.steer(x1, y1, factor=0.95, arrive=False)
+                else:
+                    b.hold(0.5)
+            elif b is c:
+                b.steer(land_x + 6.0, G.clamp(land_y + side * 7.0, 4.0, G.FIELD_W - 4.0), factor=0.35)
+            else:
+                P._gather(w, b, x1, G.clamp(y1, 2.0, G.FIELD_W - 2.0), 0.5)
+        P._apart(w, {id(hand)} if hand is not None else set())
+        w.frame()
+        if now >= end and (how != "downed" or hand is None or hand.dist_to(x1, y1) <= 0.9) or now > end + 3.0:
+            break
+    w.loose, w.rest = None, (hops[-1][1], hops[-1][2])
+    w.mark(how if how != "through" else "touchback", player=hand.p.id if how == "downed" and hand is not None else None)
+    for _ in range(6):
+        w.t += DT
+        for b in w.bodies:
+            b.hold(0.4)
+        w.frame()
+
+
 def _shown_end(w, c, res, land_x: float, land_y: float, how: str, spot: float) -> ReturnResult:
     """Fin d'un coup de pied dont le résultat est connu : ballon qui traverse l'en-but, genou, ballon mort, ou retour jusqu'à `spot`."""
-    if how in ("through", "touchback") and res.kind == "punt" or how == "through":      # le ballon roule au fond, personne ne le touche
+    if res.kind == "punt" and how in ("through", "touchback", "downed", "out_of_bounds"):
+        _bounces(w, c, land_x, land_y, how, spot)
+    elif how == "through":                                             # le ballon roule au fond, personne ne le touche
         w.rest = (land_x, land_y)
         for i in range(14):
             w.t += DT
-            w.rest = (w.rest[0] - (0.55 if res.kind == "punt" else 0.25) * (1 - i / 14), land_y)
+            w.rest = (w.rest[0] - 0.25 * (1 - i / 14), land_y)
             for b in w.bodies:
                 b.hold(0.5)
             w.frame()
@@ -396,11 +462,12 @@ def kickoff_return(ret_team, cov_team, kicker, rng, ctx: float = 0.0, record: bo
     return return_2d(ret_team, cov_team, "kickoff", 65.0, land_x, land_y, hang, rng, ctx, record, kicker)
 
 
-def punt_return(ret_team, cov_team, punter, los_x: float, gross: int, rng, ctx: float = 0.0, record: bool = True, calls=("balanced", "balanced")) -> ReturnResult:
-    """Dégagement de `gross` yards depuis la ligne de mêlée los_x (repère de l'équipe qui reçoit) : arrêt de volée ou retour."""
+def punt_return(ret_team, cov_team, punter, los_x: float, gross: int, rng, ctx: float = 0.0, record: bool = True, calls=("balanced", "balanced"),
+                land_y: Optional[float] = None, more_hang: float = 0.0) -> ReturnResult:
+    """Dégagement de `gross` yards depuis la ligne de mêlée los_x (repère de l'équipe qui reçoit) : arrêt de volée ou retour. `land_y`, `more_hang` : voir punts.Punt."""
     land_x = los_x - gross
-    land_y = G.MID + max(-16.0, min(16.0, rng.gauss(0.0, 7.0)))
-    hang = ST.PUNT_HANG + 0.045 * (gross - 40)
+    land_y = G.MID + max(-16.0, min(16.0, rng.gauss(0.0, 7.0))) if land_y is None else land_y
+    hang = ST.PUNT_HANG + 0.045 * (gross - 40) + more_hang
     return return_2d(ret_team, cov_team, "punt", los_x, land_x, land_y, hang, rng, ctx, record, punter, calls=calls)
 
 

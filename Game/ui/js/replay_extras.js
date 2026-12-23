@@ -17,6 +17,7 @@ const RHUD=(()=>{
     if(p.type==="penalty")return[p.foul?`${p.foul.name.toUpperCase()} · ${Math.abs(p.yards||0)} YARDS`:"FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
     if(p.result==="blocked")return["BLOCKED!",d];
     if(p.result==="touchback")return["TOUCHBACK",o];
+    if(p.type==="punt"&&(p.result==="downed"||p.result==="out_of_bounds"))return[p.spot<=10?`PINNED AT THE ${p.spot}!`:p.result==="downed"?`DOWNED AT THE ${p.spot}`:`OUT OF BOUNDS AT THE ${p.spot}`,d];
     if(p.result==="fair_catch")return["FAIR CATCH",o];
     if(p.hl==="onside")return["ONSIDE KICK",p.result==="onside_recovered"?d:o];
     if(p.spec&&p.type==="pass")return["WHAT A CATCH!",o];

@@ -821,6 +821,7 @@ def field_goal_probability(distance: int, kicker: Optional[Player], coach_bonus:
     return p if distance <= 66 else max(0.0, p * (74 - distance) / 8.0)      # au-delà de 66 yards la jambe ne suit plus, même la meilleure (sans quoi un très bon kicker garde 15 % à 97 yards)
 
 
-def punt_distance(punter: Optional[Player], rng, coach_bonus: float = 0.0) -> int:
+def punt_leg(punter: Optional[Player], coach_bonus: float = 0.0) -> float:
+    """Distance moyenne d'un punt tapé à fond ; le point de chute se joue dans FootballEngine/punts.py."""
     power = punter.mix(kick_power=.6, kick_accuracy=.4) if punter else 70.0
-    return int(clip(rng.gauss(46 + 0.35 * (power - 80) + coach_bonus, 5.5), 25, 75))
+    return 46 + 0.35 * (power - 80) + coach_bonus

@@ -22,6 +22,7 @@ GROSS = {"balanced": 0.0, "block": -1.5, "max_return": 1.0}      # frappe préci
 RELEASE = {"balanced": 0.8, "max_protect": 1.35, "max_cover": 0.4}      # 2D : secondes avant que la ligne parte couvrir
 UNITS = {"balanced": (6, 2), "block": (8, 2), "max_return": (4, 4)}      # 2D : joueurs sur la ligne, joueurs sur les gunners (le reste devant le retourneur)
 CTX = {"balanced": 0.0, "block": 0.0, "max_return": 11.0}         # 2D : points donnés aux bloqueurs qui n'ont que ça à faire
+DOWNING = {"balanced": 0.0, "max_protect": -0.12, "max_cover": 0.10}      # ballon laissé par le retourneur : chance en plus de l'arrêter avant l'en-but
 ABSTRACT_ROLL = {"balanced": 0.0, "max_protect": 0.8, "max_cover": -1.2, "block": -2.0, "max_return": 3.0}      # moteur abstrait : yards de retour en plus ou en moins
 
 

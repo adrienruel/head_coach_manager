@@ -23,6 +23,7 @@ from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
 from FootballEngine import presnap2d as PRE
 from FootballEngine import punt_calls as PC
+from FootballEngine import punts as PU
 from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
 from FootballEngine import rotation
@@ -36,7 +37,7 @@ from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
                "forced_fum", "fum_rec", "def_td"]
 PENALTY_RATE = 0.099           # chance de pénalité par action (~6,3 par équipe et par match ; NFL 2025 : 12,7 acceptées par match)
 HOME_EDGE = 0.09               # avantage à domicile : points d'attributs gagnés à domicile et perdus à l'extérieur (bruit, repères, voyage)
@@ -1373,44 +1374,56 @@ class Game(gameclock.RealClock):
         calls = calls or ("balanced", "balanced")
         punter = off_t.best("P")
         snap_delta, bad_snap = self._snap(off_t.name)
-        gross = R.punt_distance(punter, self.rng, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta + PC.GROSS[calls[1]])
-        landing = self.yard + gross
-        ret = None
-        abs_td = False
+        room = 100.0 - self.yard
+        kick = PU.kick(punter, room, R.punt_leg(punter, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta + PC.GROSS[calls[1]]), self.rng)
+        ret, let, abs_td = None, False, False
         receiving = self.other(off_t.name)
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:  # snap raté mais récupéré : le punter dégage en catastrophe, plus court
-            bad_snap, gross = False, max(15, gross - 14)
-            landing = self.yard + gross
+            bad_snap, kick = False, PU.Punt(max(15, kick.gross - 14))
+        land = room - kick.gross                             # point de chute, en yards depuis l'en-but de l'équipe qui reçoit
+        returner = next((p for n, p in ST_.unit(self.teams[receiving], "PR") if n.startswith("R")), None)
         blocked = bad_snap or self.rng.random() < PC.block_chance(*calls, self._st_edge(receiving, off_t.name))
+        yards = kick.gross
         if blocked:                                          # snap raté ou rush gagnant : punt bloqué ou ramassé derrière la ligne
-            gross, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
-        elif landing >= 100:
-            net_spot, result = 20, "touchback"
-        elif self.engine == "2d" and RT.ENABLED and 100 - landing >= RT.ST.LET_BOUNCE:     # retour joué dans l'espace : arrêt de volée ou retour
-            ret = RT.punt_return(self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, self.rng,
-                                 self._st_edge(receiving, off_t.name), self.keep_traces, calls)
+            yards, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
+        elif land <= 0:
+            net_spot, result, yards = 20, "touchback", int(room)
+        elif kick.out:                                       # sorti en touche là où il a franchi la ligne
+            net_spot, result = max(1, int(land)), "out_of_bounds"
+        elif PU.lets_go(returner, land, self.rng):           # trop près de sa ligne : le retourneur s'écarte
+            let = True
+            gunners = [p for n, p in ST_.unit(off_t, "PUNT") if n.startswith("G")]
+            result, net_spot = PU.bounce(punter, max(gunners, key=lambda p: p["speed"], default=None), land, self.rng, PC.DOWNING[calls[0]])
+            yards = int(room) - (net_spot if result == "downed" else 0)
+        elif self.engine == "2d" and RT.ENABLED:             # retour joué dans l'espace : arrêt de volée ou retour
+            ret = RT.punt_return(self.teams[receiving], off_t, punter, room, kick.gross, self.rng,
+                                 self._st_edge(receiving, off_t.name), self.keep_traces, calls, kick.y, kick.hang)
             net_spot = 20 if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
             result = "fair_catch" if ret.fair_catch else "return"
         else:
             roll = max(0, int(self.rng.gauss(8 + 0.5 * self._st_edge(receiving, off_t.name) + PC.ABSTRACT_ROLL[calls[0]] + PC.ABSTRACT_ROLL[calls[1]], 5)))
-            returned = self.rng.random() > 0.2
+            returned = self.rng.random() > (0.55 if kick.pin else 0.2)                  # ballon haut quand le punter vise : la couverture est déjà là
             abs_td = returned and self.rng.random() < max(0.0, PR_TD_RATE + 0.001 * self._st_edge(receiving, off_t.name))
             if abs_td:
-                roll = landing                                  # tout le terrain depuis la réception jusqu'à l'en-but adverse
-            net_spot = max(1, 100 - (landing - roll if returned else landing))
+                roll = 100 - land                               # tout le terrain depuis la réception jusqu'à l'en-but adverse
+            net_spot = int(max(1, min(99, land + roll if returned else land)))
             result = "return" if returned else "fair_catch"
             if returned:
-                self._credit_return("punt", receiving, off_t.name, roll, abs_td)
-        ev = self._new_event("punt", 10, result=result, yards=gross)
+                self._credit_return("punt", receiving, off_t.name, int(roll), abs_td)
+        ev = self._new_event("punt", 10, result=result, yards=yards)
         ev.players = {"punter": self._who(punter)}
-        ev.flags += [f"punt_{calls[0]}", f"pr_{calls[1]}"]
+        ev.flags += [f"punt_{calls[0]}", f"pr_{calls[1]}"] + ["pin"] * kick.pin + ["let_go"] * let
+        if not blocked and ret is None and (let or result == "fair_catch") and returner is not None:
+            ev.players["returner"] = self._who(returner)
+        if not blocked and result != "touchback" and not abs_td:
+            ev.flags.append(f"spot_{net_spot}")
         if blocked:
             self._scene(ev, SCN.blocked_punt, off_t, self.teams[receiving], float(self.yard), self.ball_y, self._scene_seed(ev))
         elif ret is None:
-            self._scene(ev, SCN.dead_punt, self.teams[receiving], off_t, punter, 100.0 - self.yard, gross, "touchdown" if abs_td else result, net_spot, self._scene_seed(ev),
-                        calls, teams=(receiving, off_t.name))
+            self._scene(ev, SCN.dead_punt, self.teams[receiving], off_t, punter, room, kick.gross, "touchdown" if abs_td else result, net_spot, self._scene_seed(ev),
+                        calls, kick.y, let, kick.hang, teams=(receiving, off_t.name))
         self._tick(10)
-        self._bump(punter, off_t.name, punts=1, punt_yds=gross)
+        self._bump(punter, off_t.name, punts=1, punt_yds=yards, punt_in20=int(not blocked and result != "touchback" and net_spot <= 20 and not abs_td), punt_tb=int(result == "touchback"))
         if result == "return":                               # le long snapper court dans la couverture : il plaque parfois
             ls = off_t.best("LS")
             if ls and self.rng.random() < 0.02 + 0.1 * ls["tackle"] / 100.0:

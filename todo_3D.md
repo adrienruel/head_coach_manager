@@ -198,3 +198,10 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Trois OL laissent passer les rushers et sortent bloquer, chacun son homme (deux au milieu et sur le slip) ; la défense met un temps à lire l'écran selon son awareness.
 - Yards par jeu, 2D / abstrait (500 essais) : screen 5,9 / 6,1, slip 5,3 / 5,4, middle 5,7 / 6,0, bubble 4,9 / 5,2, tunnel 4,6 / 5,0. Dans l'abstrait, seuls ces cinq jeux et le swing ont été recalés.
 - Tests : `Tests/test_screens.py`.
+
+### Punts près de l'en-but (23/12/2026)
+
+- `FootballEngine/punts.py`, les deux moteurs : quand sa jambe l'enverrait dans l'en-but, le punter vise au lieu de taper à fond (point de chute entre les 6 et les 11 yards, ou la touche) ; `kick_accuracy` règle la cible, l'écart, la réussite vers la touche et le rebond en arrière.
+- Le retourneur laisse filer un ballon qui tombe près de sa ligne (presque toujours à moins de 4 yards, deux fois sur trois vers les 9) : touchback, ou la couverture l'arrête avant (« downed »). Nouveaux résultats : `downed`, `out_of_bounds` ; drapeaux `pin`, `let_go`, `spot_N`.
+- Mesuré (90 matchs 2D) : 38 % des punts dans les 20 derniers yards, 5 à 6 % de touchbacks, 15 % arrêtés par la couverture, 5 % en touche. Quand il vise : la moitié dans les 10 derniers yards, 13 % de touchbacks. Points par match : 22,0 au lieu de 22,5.
+- 3D : rebonds, retourneur qui s'écarte en faisant signe, couvreur qui pose la main sur le ballon, bandeau PINNED AT THE N. Stats : `punt_in20`, `punt_tb`.

@@ -142,10 +142,16 @@ def describe(ev, details: bool = False) -> str:
         if ev.result == "blocked":
             return f"Punt by {_name(ev, 'punter')}: BLOCKED!"
         base = f"{_name(ev, 'punter') if ev.players.get('punter') else 'The emergency punter'} punts {y} yards"
+        at = next((int(f[5:]) for f in ev.flags if f.startswith("spot_")), None)
+        let = f"{_name(ev, 'returner')} lets it go" if "let_go" in ev.flags and ev.players.get("returner") else ""
         if ev.result == "touchback":
-            return base + ", touchback."
+            return base + (f", {let}, touchback." if let else ", touchback.")
+        if ev.result == "downed":
+            return base + (f", {let}" if let else "") + f", downed at the {at}."
+        if ev.result == "out_of_bounds":
+            return base + f", out of bounds at the {at}."
         if ev.result == "fair_catch":
-            return base + f", fair catch by {_name(ev, 'returner')}."
+            return base + (f", fair catch by {_name(ev, 'returner')}" if ev.players.get("returner") else ", fair catch") + (f" at the {at}." if at is not None and at <= 20 else ".")
         if ev.result == "return" and not ev.players.get("returner"):          # tombé près de l'en-but : retour non détaillé
             return base + "."
         if ev.result == "return":

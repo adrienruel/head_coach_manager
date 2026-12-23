@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 COUNTING = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds",
-            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
+            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
             "forced_fum", "fum_rec", "def_td"]
 
 
@@ -44,7 +44,7 @@ def stat_line(totals_row):
     if pos == "LS":
         return f"{int(r.get('long_snaps', 0))} snaps · {int(r.get('bad_snaps', 0))} bad · {int(r.get('tackles', 0))} tackles"
     if pos == "P":
-        return f"{int(r['punts'])} sacks · {r['punt_yds'] / max(1, r['punts']):.0f} Avg yds"
+        return f"{int(r['punts'])} punts · {r['punt_yds'] / max(1, r['punts']):.0f} yds avg · {int(r.get('punt_in20', 0) or 0)} inside the 20"
     return ""
 
 

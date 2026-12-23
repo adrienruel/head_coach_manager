@@ -344,7 +344,7 @@ class SpecialTeams(unittest.TestCase):
         self.assertTrue(all(e.trace and e.trace["teams"]["O"] == e.next_situation.offense for e in st if not e.touchdown))
         self.assertTrue(all(e.players.get("returner") for e in st))
         abstract = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3)
-        self.assertFalse(any(e.players.get("returner") for e in abstract.events))
+        self.assertFalse(any(e.players.get("returner") for e in abstract.events if e.result == "return"))
 
 
 class TeamColors(unittest.TestCase):

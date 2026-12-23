@@ -138,6 +138,8 @@ def play_view(ev) -> dict:
         t = ev.trace
         if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite
             item["offense"], item["defense"], item["down"] = t["teams"]["O"], t["teams"]["D"], 0
+        item["spot"] = next((int(f[5:]) for f in ev.flags or () if f.startswith("spot_")), None)      # punt : où il s'arrête
+        item["let"] = "let_go" in (ev.flags or ())
         item["trace"] = compact_trace(t)
     return item
 

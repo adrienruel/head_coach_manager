@@ -62,6 +62,8 @@ function prep(p){
   if(q.kick&&q.kk>=0){const k=clamp(Math.round(q.kick.t/dt),0,n-1),a=q.pos[q.kk],F=q.kF=q.ret?1:-1,R=-F;q.kt=q.place?"place":q.kick.t<.05?"ko":"punt";
     const b=q.kt==="ko"?[q.b[0][0],-q.los]:q.kt==="place"?q.b[k]:a[k];q.leg=q.kt==="place"&&(a[0][0]-b[0])*R>0?-1:1;
     q.plant=q.kt==="punt"?[b[0],b[1]]:[b[0]-R*q.leg*.13,b[1]-F*.24];q.strike=q.kt==="ko"?[b[0],.27,b[1]]:q.kt==="punt"?[b[0]+R*.11,.50,b[1]+F*.52]:null}
+  /* punt que personne n'attrape : il rebondit (hops), un couvreur l'arrête parfois devant l'en-but */
+  const bn=mk("bounce"),dw=mk("downed");q.bnc=bn?{t:bn.t,hops:bn.hops.map(h=>[h[0],-(h[2]-FW/2),-h[1],h[3]]),by:who(dw),at:dw?dw.t:1e9}:null;
   if(q.place||q.scene==="punt"){q.end=q.good?q.good.t:q.blk?q.blk.t:q.T}
   /* porteur du ballon à chaque image : celui qui est sur le ballon, sauf pendant une passe ou un coup de pied */
   const t0=q.th?q.th.t:q.ret?-1:q.place?-1:q.scene==="punt"?q.kick.t:1e9,t1=q.got&&!q.place?q.got.t:1e9;
@@ -80,7 +82,7 @@ function prep(p){
   /* mains levées : celui qui attrape, ou les deux qui se disputent un ballon perdu */
   q.reach=[];const land=q.got||q.dead;
   if(land){const k=clamp(Math.round(land.t/dt),0,n-1),w=q.got?who(q.got):-1;if(w>=0)q.reach.push(w);else if(q.dead)for(const t of["O","D"]){let b=-1,d=2.3;for(let i=0;i<N;i++)if(q.pl[i].t===t){const x=Math.hypot(q.pos[i][k][0]-q.b[k][0],q.pos[i][k][1]-q.b[k][1]);if(x<d){d=x;b=i}}if(b>=0)q.reach.push(b)}}
-  q.landT=land?land.t:q.good?q.T:0;
+  q.landT=land?land.t:q.bnc?q.bnc.t:q.good?q.T:0;
   q.six=p.hl==="td"&&(p.result==="interception"||p.result==="fumble");q.cheer=q.six?"D":p.hl==="td"||p.hl==="big"?"O":p.hl==="sack"||p.hl==="turnover"?"D":"";
   acting(q,tr,who,mk,land);
   if(q.pre)q.pre.forEach((a,i)=>{const e=a[a.length-1],b=q.pos[i][0];if(Math.hypot(e[0]-b[0],e[1]-b[1])<2.5)a[a.length-1]=[b[0],b[1]]});                     // la motion finit exactement là où l'action commence
@@ -294,6 +296,9 @@ function pose(r,q,i,t,dt){
     const dv=hp?-1:fb.div.indexOf(i);if(dv>=0){const s=fb.rec-.26+dv*.07,c=sm(s,s+.36,t)*(1-sm(fb.rec+1.0,fb.rec+1.5,t));if(c>0){face(B.x,B.z,Math.min(1,c*2));fall(c,1,.30*Math.sin(clamp((t-s)/.42,0,1)*PI)+(fb.pile?.16*(dv+1)*c:0));to(aL,[-2.85,-.12],c);to(aR,[-2.85,-.12],c);oL=mix(oL,.10,c);oR=mix(oR,.10,c);to(L,[.05,.35],c);to(G,[-.2,.6],c);hx=mix(hx,-.5,c)}}
     if(i===fb.rb){if(fb.pile){const c=sm(fb.rec-.34,fb.rec+.04,t)*gone,k=sm(fb.rec-.02,fb.rec+.26,t);if(c>0){face(B.x,B.z,Math.min(1,c*2)*(1-k));fall(c,1,.26*Math.sin(clamp((t-fb.rec+.34)/.4,0,1)*PI));to(aL,[mix(-2.8,-1.05,k),mix(-.1,-1.95,k)],c);to(aR,[mix(-2.8,-1.15,k),mix(-.1,-1.95,k)],c);oL=mix(oL,.02,c);oR=mix(oR,.02,c);to(L,[mix(.1,-1.25,k),mix(.3,1.7,k)],c);to(G,[mix(-.1,-.95,k),mix(.4,1.5,k)],c);hx=mix(hx,mix(-.5,.45,k),c)}}       // il plonge, puis se met en boule autour du ballon
       else{const c=sm(fb.rec-.32,fb.rec-.03,t)*(1-sm(fb.rec+.05,fb.rec+.42,t));if(c>0){lean=mix(lean,1.18,c);to(aL,[-1.15,-.12],c);to(aR,[-1.15,-.12],c);oL=mix(oL,-.05,c);oR=mix(oR,-.05,c);to(L,[-1.15,1.25],c);to(G,[-.35,1.05],c);hx=mix(hx,-.35,c)}}}}                                                                       // il se baisse sans s'arrêter, les deux mains au ras du sol
+  const bc=q.bnc;if(bc){
+    if(i===bc.by){const c=sm(bc.at-.5,bc.at-.05,t)*(1-sm(bc.at+.75,bc.at+1.2,t));if(c>0){const B=loosePos(q,Math.min(t,bc.at),V(),bc,0);r.root.rotation.y=angMix(r.root.rotation.y,Math.atan2(B.x-px,B.z-pz),c);lean=mix(lean,1.2,c);to(aR,[-1.25,-.1],c);to(aL,[-.5,-.5],c);to(L,[-1.2,1.3],c);to(G,[-.45,1.1],c);hx=mix(hx,-.4,c)}}                         // il pose la main dessus, devant l'en-but
+    else if(q.pl[i].l==="PR"){const c=sm(bc.t-1.4,bc.t-1.1,t)*(1-sm(bc.t+.5,bc.t+.9,t)),w=Math.sin(t*10)*.45;if(c>0){to(aL,[-.75,.15-w],c);to(aR,[-.75,.15-w],c);oL=mix(oL,.5+w*.8,c);oR=mix(oR,.5+w*.8,c)}}}                              // « peter » : n'y touchez pas
   if(q.how==="out_of_bounds"&&q.p.first&&i===q.last){const c=sm(e+.35,e+.6,t);to(aL,[-1.55,-.02],c);lean=mix(lean,.12,c)}                         // sorti après la marque : il montre « first down »
   /* fautes pendant l'action */
   const fl=q.fl;if(fl&&(i===fl.p||i===fl.on)){const d=t-fl.t,me=i===fl.p,o=posAt(q.pos[me?fl.on:fl.p]||a,tt,q.dt),face=Math.atan2(o[0]-px,o[1]-pz);
@@ -333,9 +338,9 @@ function pose(r,q,i,t,dt){
   r.ly=mix(r.ly||0,ly,1-Math.exp(-d*9));r.head.rotation.set(clamp(hx+w[0]+yank*.35,-.9,.9),yank*.95+r.ly,clamp(w[2]+yank*.35,-.6,.6))}
 function flight(q,t,out){const[k,u]=at(q.n,t,q.dt),a=q.b[k],b=q.b[k+1];return out.set(mix(a[0],b[0],u),Math.max(.14,mix(a[2],b[2],u)),mix(a[1],b[1],u))}
 /* ballon perdu : où il est entre deux rebonds (même calcul que FootballEngine/plays2d._hop_at) */
-function loosePos(q,t,out){const H=q.fum.hops;for(let k=0;k<H.length-1;k++){const a=H[k],b=H[k+1];if(t<b[0]){const u=clamp((t-a[0])/(b[0]-a[0]),0,1);return out.set(mix(a[1],b[1],u),Math.max(.14,(k?0:1.1*(1-u))+4*a[3]*u*(1-u)),mix(a[2],b[2],u))}}const z=H[H.length-1];return out.set(z[1],.14,z[2])}
+function loosePos(q,t,out,b=q.fum,z0=1.1){const H=b.hops;for(let k=0;k<H.length-1;k++){const a=H[k],b=H[k+1];if(t<b[0]){const u=clamp((t-a[0])/(b[0]-a[0]),0,1);return out.set(mix(a[1],b[1],u),Math.max(.14,(k?0:z0*(1-u))+4*a[3]*u*(1-u)),mix(a[2],b[2],u))}}const z=H[H.length-1];return out.set(z[1],.14,z[2])}
 /* ballon en vol après un coup de pied : la trace part à hauteur de poitrine et de l'endroit du snap ; ici il part du pied, puis rejoint sa trajectoire en une demi-seconde */
-function flown(q,t,out){flight(q,t,out);if(q.strike&&t>=q.kick.t){const w=1-sm(0,.55,t-q.kick.t);if(w>0){const s=q.s0||(q.s0=V(...q.strike).sub(flight(q,q.kick.t,V())));out.addScaledVector(s,w);out.y=Math.max(.14,out.y)}}return out}
+function flown(q,t,out){flight(q,t,out);if(q.strike&&t>=q.kick.t){const w=1-sm(0,.55,t-q.kick.t);if(w>0){const s=q.s0||(q.s0=V(...q.strike).sub(flight(q,q.kick.t,V())));out.addScaledVector(s,w);out.y=Math.max(.14,out.y)}}if(q.bnc)out.y=Math.max(.14,out.y-1.7*sm(q.bnc.t-.9,q.bnc.t,t));return out}
 /* Où est le ballon : un point d'accroche par situation (sol, snap, deux mains du QB, ventre du back, bras du porteur, vol). Quand l'accroche change, l'écart est
    rattrapé en un dixième de seconde : le ballon passe d'une main à l'autre, il ne saute jamais. */
 const bs={q:null,t:0,key:"",last:null,off:null,rot:null};
@@ -365,7 +370,7 @@ function anchor(q,t){const o=ball.position,hand=i=>{const r=rigs[i];r.root.updat
     const u=sm(.40,.60,t);o.lerpVectors(H,spot,u);ball.rotation.set(mix(PI/2,.12,u),0,0);return"pose"}
   if(q.star>=0&&q.party===0&&!q.sk&&h===q.star){const k=t-q.end-(q.duck?1.25:.55)-.52;if(k>0){hand(h);const r=rigs[h].root,a=r.rotation.y+.5,u=Math.min(1,k/.11),v=k-.11;if(v<0){o.set(mix(o.x,r.position.x+Math.sin(a)*.8,u),mix(2.1,.14,u),mix(o.z,r.position.z+Math.cos(a)*.8,u));return"spike"}
     const y=v<.9?2.4*4*(v/.9)*(1-v/.9):v<1.35?.7*4*((v-.9)/.45)*(1-(v-.9)/.45):0,d=.8+Math.min(v,1.6)*1.5;o.set(r.position.x+Math.sin(a)*d,.14+y,r.position.z+Math.cos(a)*d);ball.rotation.set(Math.min(v,1.6)*15,.4,Math.min(v,1.6)*6);return"spike"}}
-  if(q.loose(t)){loosePos(q,t,o);const H=q.fum.hops,d=t-q.fum.t,E=H[H.length-1][0]-q.fum.t,s=Math.min(d,E),w=s-.35*s*s/Math.max(E,.1);let k=0;while(k<H.length-2&&t>=H[k+1][0])k++;ball.rotation.set(PI/2+w*15,.8+k*1.1+w*2,w*(k%2?-9:7));return"libre"}                              // il tourne sur lui-même et repart de travers à chaque rebond
+  const lb=q.loose(t)?q.fum:q.bnc&&t>=q.bnc.t?q.bnc:null;if(lb){loosePos(q,t,o,lb,lb===q.fum?1.1:0);const H=lb.hops,d=t-lb.t,E=H[H.length-1][0]-lb.t,s=Math.min(d,E),w=s-.35*s*s/Math.max(E,.1);let k=0;while(k<H.length-2&&t>=H[k+1][0])k++;ball.rotation.set(PI/2+w*15,.8+k*1.1+w*2,w*(k%2?-9:7));return"libre"}                              // il tourne sur lui-même et repart de travers à chaque rebond
   if(q.fum&&h===q.fum.rb&&t<q.fum.rec+.28){two(h);return"ramasse"}
   if(h>=0){const qbHold=h===q.qb&&!(q.scr&&t>=q.scr.t)&&!(q.how!=="tackled"&&!q.th&&t>q.end);
     if(qbHold){if(q.th&&t>q.th.t-.40){hand(h);ball.rotation.set(1.2,rigs[h].root.rotation.y,0);return"bras"}two(h);return"deux"}
@@ -379,7 +384,7 @@ function fx(q,t){
   /* où le ballon va retomber : un anneau qui se resserre pendant le vol */
   const a0=q.th?q.th.t:q.ret&&q.kick?q.kick.t:1e9,on=!q.still&&!api.foul&&t>a0+.08&&t<q.landT&&q.landT-a0>.55;ring.visible=on;if(on){const b=q.b[clamp(Math.round(q.landT/q.dt),0,q.n-1)],u=(t-a0)/(q.landT-a0);ring.position.set(b[0],.035,b[1]);ring.scale.setScalar(mix(2.1,.9,u));ring.material.opacity=.75*sm(0,.15,u)*(1-sm(.93,1,u))}
 const fz=q.fum&&t>q.fum.t&&t<q.fum.t+.75,k=(t-(fz?q.fum.t:q.end))/.75;pop.visible=!api.foul&&(fz||q.final>=0&&q.how==="tackled")&&k>0&&k<1;
-  if(q.loose(t)&&!q.still){const u=t-q.fum.t;ring.visible=true;ring.position.set(ball.position.x,.035,ball.position.z);ring.scale.setScalar(1.05+.18*Math.sin(u*14));ring.material.opacity=.8*sm(.05,.25,u)}
+  if((q.loose(t)||q.bnc&&t>=q.bnc.t&&t<q.T)&&!q.still){const u=t-(q.fum||q.bnc).t;ring.visible=true;ring.position.set(ball.position.x,.035,ball.position.z);ring.scale.setScalar(1.05+.18*Math.sin(u*14));ring.material.opacity=.8*sm(.05,.25,u)}
   if(pop.visible){const c=rigs[fz?q.fum.who:q.final].root.position;pop.children.forEach((m,i)=>{const a=i/12*2*PI,r=.5+2.2*(1-(1-k)**2);m.position.set(c.x+Math.cos(a)*r,1.1+Math.sin(a*2+1)*.5+k*.7,c.z+Math.sin(a)*r);m.quaternion.copy(camera.quaternion);m.rotateZ(k*5+i);m.scale.setScalar(1.3*(1-k*k));m.material.opacity=1-k*k})}
   const from=q.th?q.th.t:q.kick?q.kick.t:q.ret?0:1e9,stop=q.landT||q.T;trail.visible=t>from&&t<stop;
   if(trail.visible){const p=trail.geometry.attributes.position,o=V();for(let i=0;i<26;i++){flown(q,clamp(t-i*.016,q.kick?from:from+q.dt,stop),o);const w=.13*(1-i/26);p.setXYZ(2*i,o.x,o.y+w,o.z);p.setXYZ(2*i+1,o.x,o.y-w,o.z)}p.needsUpdate=true}}

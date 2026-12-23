@@ -2513,12 +2513,12 @@ def _gather(w: World, b: Body, x: float, y: float, factor: float):
         b.hold(0.6)
 
 
-def _hop_at(hops, t: float) -> Tuple[float, float, float]:
-    """Position du ballon qui rebondit, `t` secondes après avoir jailli (même calcul que Game/ui/js/replay3d.js)."""
+def _hop_at(hops, t: float, height: float = 1.1) -> Tuple[float, float, float]:
+    """Position du ballon qui rebondit, `t` secondes après avoir jailli de `height` yards (même calcul que Game/ui/js/replay3d.js)."""
     for a, b in zip(hops, hops[1:]):
         if t < b[0]:
             u = (t - a[0]) / (b[0] - a[0])
-            base = 1.1 * (1 - u) if a is hops[0] else 0.0
+            base = height * (1 - u) if a is hops[0] else 0.0
             return a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, base + 4 * a[3] * u * (1 - u)
     return hops[-1][1], hops[-1][2], 0.0
 

@@ -17,7 +17,7 @@ CATEGORIES = {
     "Returns": ([("kr_att", "KR"), ("kr_yds", "KR yds"), ("kr_avg", "KR avg."), ("kr_td", "KR TD"), ("pr_att", "PR"), ("pr_yds", "PR yds"), ("pr_avg", "PR avg."), ("pr_td", "PR TD")],
                 "ret_yds", ("ret_att", 1)),
     "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles")], "st_tackles", ("st_tackles", 1)),
-    "Kickers": ([("fgm", "FG"), ("fga", "FG attempted"), ("fg_pct", "%"), ("punts", "Sacks"), ("punt_avg", "Avg. score.")], "fgm", None),
+    "Kickers": ([("fgm", "FG"), ("fga", "FG attempted"), ("fg_pct", "%"), ("punts", "Punts"), ("punt_avg", "Avg."), ("punt_in20", "In 20"), ("punt_tb", "TB")], "fgm", None),
 }
 TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Pass yds"), ("rush_yds", "Rush Yds"),
                 ("yds_allowed", "Yds allowed"), ("sacks", "Sacks"), ("takeaways", "Receptions"), ("giveaways", "Fumbles lost")]
@@ -139,9 +139,9 @@ def player_log(player_id, year):
     keys = {"QB": ["pass_cmp", "pass_att", "pass_yds", "pass_td", "int_thrown", "rush_att", "rush_yds", "rush_td"],
             "RB": ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "fumbles_lost"],
             "WR": ["targets", "rec", "rec_yds", "rec_td", "rush_att", "rush_yds"], "TE": ["targets", "rec", "rec_yds", "rec_td"],
-            "K": ["fgm", "fga"], "P": ["punts", "punt_yds"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", "ints", "forced_fum", "fum_rec", "def_td"] if pos in ("DL", "LB", "CB", "S") else [])
+            "K": ["fgm", "fga"], "P": ["punts", "punt_yds", "punt_in20", "punt_tb"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", "ints", "forced_fum", "fum_rec", "def_td"] if pos in ("DL", "LB", "CB", "S") else [])
     labels = {k: l for cols, _, _ in CATEGORIES.values() for k, l in cols}
-    labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "fumbles_lost": "Fum.", "long_snaps": "Snaps", "bad_snaps": "Bad snaps"})
+    labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "punts": "Punts", "punt_in20": "In 20", "punt_tb": "TB", "fumbles_lost": "Fum.", "long_snaps": "Snaps", "bad_snaps": "Bad snaps"})
     cols = [(k, labels.get(k, k)) for k in keys]
     for k, _ in cols:
         if k not in mine.columns:
