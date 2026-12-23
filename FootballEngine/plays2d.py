@@ -2312,19 +2312,82 @@ def _show_fumble(w: World, c: Body, hitter: Optional[Body], f):
     for b in divers:
         w.mark("loose_dive", player=b.p.id)
         down[id(b)] = w.t + GROUNDED * 0.8
-    if f.back <= 0:                                                    # il se couche dessus, les autres tombent autour
-        for i in range(9):
-            w.t += DT
-            for b in w.bodies:
-                if b is d or id(b) in down:
-                    b.hold(0.4)
-                else:
-                    _gather(w, b, x1, y1, 0.45)
-            _apart(w, {id(d)} | set(down))
-            w.frame()
-        w.mark("pile", player=d.p.id)
+    if f.back <= 0:                                                    # il se couche dessus, tout le monde s'entasse autour : le tas
+        _pile_up(w, d, c, hitter, divers, x1, y1)
         return
     _show_return(w, d, f.x, f.back, down)
+
+
+PILE_MEMBERS = 9               # joueurs dans le tas (celui qui a le ballon compris) : les plus proches, des deux équipes
+PILE_RADIUS = 1.25             # yards entre le ballon et ceux qui s'entassent autour
+PILE_SPEED = 9.0               # yards par seconde au plus pour rejoindre le tas
+PILE_HOLD = 2.4                # secondes de suspense : le tas reste au sol, l'arbitre cherche qui a le ballon ; puis il le désigne
+
+
+def _pile_up(w: World, d: Body, c: Body, hitter: Optional[Body], divers, x1: float, y1: float):
+    """
+    Trace seulement : le ballon est sous `d` ; les plus proches, des deux équipes, se jettent par-dessus en cercle (le porteur et le plaqueur déjà au sol en font partie), le tas
+    reste immobile `PILE_HOLD` secondes, puis la marque « pile » (fin de l'action) dit qui a le ballon. `pile_up` donne les membres et l'instant où chacun arrive.
+    """
+    rnd = random.Random(int(x1 * 1000) * 104729 + int(y1 * 1000))
+    near = sorted((b for b in w.bodies if b is not d and b.p is not None and b.state != "down"), key=lambda b: b.dist_to(x1, y1))
+    members = [b for b in [c, hitter, *divers] if b is not None and b is not d]
+    for b in near:
+        if len(members) >= PILE_MEMBERS - 1:
+            break
+        if b not in members and b.dist_to(x1, y1) < 13.0:
+            members.append(b)
+    members = members[:PILE_MEMBERS - 1]
+    # cases en cercle, attribuées dans l'ordre des angles pour que personne ne se croise
+    base = rnd.uniform(0.0, 2 * math.pi)
+    slots = [base + 2 * math.pi * k / len(members) for k in range(len(members))]
+    members.sort(key=lambda b: math.atan2(b.y - y1, b.x - x1) % (2 * math.pi))
+    start = {id(b): (b.x, b.y) for b in members}
+    angle = {id(b): slots[k] for k, b in enumerate(members)}
+    aim = {id(b): (x1 + math.cos(angle[id(b)]) * (PILE_RADIUS + 0.1 * rnd.random()), y1 + math.sin(angle[id(b)]) * (PILE_RADIUS + 0.1 * rnd.random())) for b in members}
+    arrive = {id(b): 0.45 + math.hypot(b.x - aim[id(b)][0], b.y - aim[id(b)][1]) / 6.5 + 0.12 * k for k, b in enumerate(members)}
+    t0 = w.t
+    w.mark("pile_up", player=d.p.id, players=[b.p.id for b in members], at=[round(t0 + arrive[id(b)], 2) for b in members])
+    fixed = {id(d)} | set(aim)
+    last = max(arrive.values())
+    steps = int(math.ceil((last + PILE_HOLD) / DT))
+    for i in range(1, steps + 1):
+        w.t += DT
+        now = w.t - t0
+        want = {}
+        for b in members:
+            u = min(1.0, now / arrive[id(b)])
+            u = u * u * (3 - 2 * u)
+            (sx, sy), (ax, ay) = start[id(b)], aim[id(b)]
+            want[id(b)] = [sx + (ax - sx) * u, sy + (ay - sy) * u]
+        for _ in range(3):                                         # en route, deux corps ne passent pas l'un à travers l'autre (le tas, lui, a déjà ses cases à distance)
+            for n, a in enumerate(members):
+                pa = want[id(a)]
+                for o in members[n + 1:]:
+                    po = want[id(o)]
+                    gap = math.hypot(po[0] - pa[0], po[1] - pa[1])
+                    if gap < 0.62:
+                        ux, uy = _unit(po[0] - pa[0], po[1] - pa[1]) if gap > 0.02 else (0.0, 1.0)
+                        push = (0.62 - gap) / 2
+                        pa[0], pa[1], po[0], po[1] = pa[0] - ux * push, pa[1] - uy * push, po[0] + ux * push, po[1] + uy * push
+                gap = math.hypot(pa[0] - d.x, pa[1] - d.y)
+                if gap < 0.7:
+                    ux, uy = _unit(pa[0] - d.x, pa[1] - d.y) if gap > 0.02 else (1.0, 0.0)
+                    pa[0], pa[1] = d.x + ux * 0.7, d.y + uy * 0.7
+        for b in w.bodies:
+            if id(b) in aim:
+                wx, wy = want[id(b)]
+                step = math.hypot(wx - b.x, wy - b.y)
+                if step > PILE_SPEED * DT:                         # les poussées ne font jamais téléporter quelqu'un
+                    wx, wy = b.x + (wx - b.x) * PILE_SPEED * DT / step, b.y + (wy - b.y) * PILE_SPEED * DT / step
+                b.place(wx, wy)
+            elif b is d:
+                b.hold(0.4)
+            else:
+                _gather(w, b, x1, y1, 0.45)
+        _apart(w, fixed)
+        w.frame()
+    w.mark("pile", player=d.p.id, players=[b.p.id for b in members])
 
 
 def _apart(w: World, fixed):

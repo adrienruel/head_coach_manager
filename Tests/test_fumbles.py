@@ -105,6 +105,25 @@ class Fumbles(unittest.TestCase):
             self.assertEqual(view2d.highlight(e), "td" if e.touchdown else "turnover")
         self.assertGreater(seen, 15)
 
+    def test_a_ball_under_a_player_becomes_a_pile(self):
+        """Le ballon est resté sous le défenseur : les plus proches des deux équipes s'entassent, le tas attend (suspense), puis l'action finit."""
+        seen = 0
+        for g, _, e in self.lost:
+            t = e.trace
+            m = {x["type"]: x for x in (t or {}).get("marks", [])}
+            if "pile" not in m:
+                continue
+            seen += 1
+            up, ids = m["pile_up"], [p["id"] for p in t["players"]]
+            self.assertGreaterEqual(len(up["players"]), 6)
+            self.assertEqual({t["players"][ids.index(i)]["team"] for i in up["players"]}, {"O", "D"})          # les deux équipes sont dans le tas
+            self.assertGreaterEqual(m["pile"]["t"] - max(up["at"]), P.PILE_HOLD - 0.2)                          # suspense : le tas reste au sol
+            k = round(m["pile"]["t"] / t["dt"]) - 1
+            at = lambda i: (t["frames"][k][2 * i] / t["scale"], t["frames"][k][2 * i + 1] / t["scale"])
+            near = [ids.index(i) for i in up["players"]]
+            self.assertGreater(min(math.dist(at(a), at(b)) for n, a in enumerate(near) for b in near[n + 1:]), 0.7)
+        self.assertGreater(seen, 3)
+
 
 if __name__ == "__main__":
     unittest.main()
