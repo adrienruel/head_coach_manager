@@ -282,6 +282,8 @@ class PassConcept:
     yac: float = 0.0                                         # yards après la réception en plus (écrans)
     air_scale: float = 1.0                                   # part des yards en l'air (écran : très court)
     air_mult: float = 1.0                                    # recalage sur le 2D : profondeur moyenne des passes (sans être un écran)
+    time_mult: float = 1.0                                   # recalage sur le 2D : temps de pression (sortie de poche = moins de pression)
+    scramble_mult: float = 1.0                               # recalage sur le 2D : le QB sorti de la poche court moins
     comp_adj: float = 0.0                                    # recalage sur le 2D : probabilité de complétion
     play_action: bool = False                                # fausse remise : profite de la menace de la course
     fit_blitz: float = 0.0                                   # points pour l'attaque quand la défense blitze
@@ -304,7 +306,7 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     PassConcept("mesh", "Mesh", "short", _R(("TE", 0), ("WR", 1), ("WR", 2), ("RB", 0)),
                 {"cover_1": 5, "man": 7, "cover_2": -2, "cover_3": -4, "cover_4": -3}),
     PassConcept("curl", "Curl", "intermediate", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
-                {"cover_1": -1, "man": -3, "cover_2": 1, "cover_3": 5, "cover_4": 0}),
+                {"cover_1": -1, "man": -3, "cover_2": 1, "cover_3": 5, "cover_4": 0}, air_mult=1.3, time_mult=0.7, scramble_mult=0.45),
     PassConcept("dig", "Dig", "intermediate", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
                 {"cover_1": 2, "man": 1, "cover_2": 5, "cover_3": 1, "cover_4": -3}),
     PassConcept("post", "Post", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
@@ -324,7 +326,7 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     PassConcept("pa_post", "Play action post", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 4, "cover_2": 4, "cover_3": -1, "cover_4": -3}, play_action=True, air_mult=0.7),
     PassConcept("pa_boot", "Play action boot", "intermediate", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
-                {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 3, "cover_4": 1}, play_action=True, comp_adj=-0.15, air_mult=0.95),
+                {"cover_1": 0, "man": -1, "cover_2": 2, "cover_3": 3, "cover_4": 1}, play_action=True, comp_adj=-0.15, air_mult=0.95, scramble_mult=0.25),
     # --- jeu rapide (West Coast / Air Raid) : timing, ballon sorti vite
     PassConcept("stick", "Stick", "short", _R(("TE", 0), ("WR", 1), ("WR", 0), ("RB", 0)),
                 {"cover_1": 1, "man": -1, "cover_2": 2, "cover_3": 4, "cover_4": 2}),
@@ -409,9 +411,9 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
     PassConcept("hi_lo", "Hi-Lo (flat and curl)", "short", _R(("WR", 1), ("RB", 0), ("TE", 0), ("WR", 0)),
                 {"cover_1": 1, "man": -1, "cover_2": 5, "cover_3": 4, "cover_4": 3}),
     PassConcept("sprint_out", "Sprint out", "short", _R(("WR", 1), ("TE", 0), ("WR", 0), ("RB", 0)),
-                {"cover_1": 1, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, fit_blitz=2.5),
+                {"cover_1": 1, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, fit_blitz=2.5, time_mult=0.7, scramble_mult=0.35),
     PassConcept("waggle", "Waggle (bootleg with TE drag)", "intermediate", _R(("TE", 0), ("WR", 1), ("RB", 0), ("WR", 0)),
-                {"cover_1": 0, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=3.0),
+                {"cover_1": 0, "man": -1, "cover_2": 3, "cover_3": 4, "cover_4": 2}, play_action=True, fit_blitz=3.0, time_mult=0.95, scramble_mult=0.05, air_mult=1.35),
     PassConcept("sail", "Sail (go, out, flat)", "intermediate", _R(("WR", 1), ("WR", 0), ("RB", 0), ("TE", 0)),
                 {"cover_1": 2, "man": 1, "cover_2": -1, "cover_3": 4, "cover_4": 2}),
     PassConcept("bang8", "Bang 8 (post and dig)", "deep", _R(("WR", 0), ("WR", 1), ("TE", 0), ("RB", 0)),

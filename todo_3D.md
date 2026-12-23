@@ -106,3 +106,5 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - pa_boot : `comp_adj=-0.15`, `air_mult=0.95` → cmp 87 → 73 % (2D 73,5 %), y/att 12.3 → 10.1 (2D 9.3).
 - Reste : waggle et curl sont plus hauts en 2D (16.1 et 15.0 y/att contre 12.1 et 11.7 en abstrait), scrambles des boots (abstrait 7,5 % contre 0–2 % en 2D), sprint_out (sacks 5,6 % contre 2,1 %).
 - Mesuré sur données propres (worktree) : 79 tests moteur passent ; en local `test_both_engines_agree` échoue sur `pass_td` à cause des données locales qui gonflent le 2D.
+- Passe 3 bis : `PassConcept.time_mult` (temps de pression) et `scramble_mult` (le QB sorti de la poche court moins), plus `air_mult` pour waggle (1.35) et curl (1.3). Résultats abstrait / 2D : waggle 15.5 / 16.1 y/att (20+ 27 % / 28 %, scrambles 0.4 % / 0.3 %) ; curl 14.7 / 15.0 ; sprint_out 6.7 / 6.9 (sacks 3.7 % / 2.1 %, pression 16.5 % / 16.6 %) ; pa_boot scrambles 1.6 % / 1.8 %.
+- Écarts restants : slant (2D 9.2 y/att contre 6.7), mesh (cmp 91 % contre 74 %), curl 20+ (31 % contre 21 %).

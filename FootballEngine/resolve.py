@@ -612,7 +612,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 common -= BLITZ_PROTECT_BONUS
                 helpers = off.rbs[:1] + off.tes[:1]
             pairs = make_pairs(common, helpers, {star_i: Tuning.STAR_MAX_BONUS if star_plan == "max" else Tuning.STAR_HELP_BONUS})
-    time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0)
+    time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0) * concept.time_mult
     wins = [clip((Tuning.PAIR_BASE + Tuning.PAIR_SLOPE * d) * time_factor, 0.005, 0.5) for _, _, d in pairs]
     p_press = 1.0
     for w in wins:
@@ -646,7 +646,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
             return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
                               fumble_lost=rng.random() < 0.10)
-        if rng.random() < clip(Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75), 0.0, 0.4):
+        if rng.random() < clip((Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75)) * concept.scramble_mult, 0.0, 0.4):
             flags.append("scramble")
             return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)
     # 2. lecture de la défense par le QB
