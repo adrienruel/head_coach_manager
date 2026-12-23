@@ -13,7 +13,7 @@ Donner au jeu un univers dont on se souvient : des personnages reconnaissables, 
 3. **Les traits cachés se devinent** par les comportements, jamais par une jauge.
 4. **Chaque nouveauté se désactive**, pour comparer les simulations avec et sans.
 5. **Les parties en cours reçoivent les nouveautés**, avec une mémoire qui démarre vide.
-6. **Tout est jouable sans LLM** (section 12).
+6. **Tout est jouable sans LLM** (section 15).
 
 ## 3. Découpage en lots
 
@@ -24,6 +24,7 @@ Donner au jeu un univers dont on se souvient : des personnages reconnaissables, 
 | 3 | Tags, surnoms, rachat et rechute | 6, 7 |
 | 4 | Compétences spéciales et scènes avec les joueurs | 8 |
 | 5 | Presse, prime time, Hall of Fame | 9, 10, 11 |
+| 6 | Rivalités, conférences de presse, figures et rituels | 12, 13, 14 |
 
 Après le lot 1, jouer une saison entière avant de poursuivre : c'est le test de l'immersion.
 
@@ -206,7 +207,45 @@ La date de la semaine 1 est déjà calée (`Game/season_calendar.py`). Il reste 
 
 L'élection et un article existent (`Game/hall_of_fame.py`, `Game/news_events.py`). On ajoute un écran par intronisé (carrière, surnom, souvenirs) et un discours qui cite les coachs et coéquipiers marquants.
 
-## 12. Avec ou sans LLM local
+## 12. Rivalité entre coachs
+
+Une rivalité naît de faits, reste rare et dure plusieurs saisons.
+
+| Origine | Exemple |
+| --- | --- |
+| Ancien adjoint | Votre coordinateur parti diriger une autre équipe |
+| Playoffs | Élimination de justesse, ou deux éliminations par le même coach |
+| Division | Série de matchs serrés pour le titre |
+| Contentieux | Joueur ou assistant débauché, pique en conférence de presse |
+
+- Trois niveaux : tension, rivalité, ennemi juré. Sans nouvel épisode, elle retombe.
+- Effets : affiche candidate au prime time, pression du propriétaire, questions de la presse, moral plus sensible au résultat. Aucun bonus direct sur le terrain.
+- Un head coach en a rarement plus d'une ou deux. Les coachs de l'IA ont aussi les leurs.
+- Fiche de rivalité : bilan des confrontations et souvenirs communs.
+
+## 13. Conférences de presse
+
+`Game/saturday.py` propose déjà la conférence d'avant-match : trois questions tirées du contexte, un ton par réponse, des effets sur le moral et la popularité, des promesses jugées le dimanche. On l'enrichit.
+
+| Moment | Questions sur |
+| --- | --- |
+| Avant le match (existant) | Adversaire, rival, joueur en difficulté, souvenir commun |
+| Après un match marquant (nouveau) | Le trick play, la défaite de justesse, la soirée d'un joueur |
+| Événement (nouveau) | Blockbuster trade, incident d'un joueur, draft, limogeage |
+
+- Des journalistes récurrents, avec chacun un style et une mémoire : ils rappellent vos promesses et vos anciennes réponses.
+- Une pique contre un rival fait monter la rivalité ; un hommage l'apaise.
+- Défendre ou recadrer un joueur pèse sur son moral et reste dans sa mémoire.
+- Une conférence d'après-match ou d'événement reste exceptionnelle. On peut la déléguer à un adjoint.
+- Questions et réponses sont écrites par gabarits ; le LLM ne fait que varier la formulation.
+
+## 14. Autres figures et rituels
+
+- **Propriétaire** : une lubie (stars, jeunes, économies, spectacle) qui colore ses attentes.
+- **Scènes avec les joueurs** : les demandes existantes (`Game/chemistry.py`) deviennent des dialogues selon le caractère.
+- **Rituels** : arrivée des rookies, vote des capitaines, adieux d'un vétéran.
+
+## 15. Avec ou sans LLM local
 
 Le LLM change le style des textes, jamais les règles, les choix ni les informations.
 
@@ -219,7 +258,7 @@ Le LLM change le style des textes, jamais les règles, les choix ni les informat
 
 On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si Ollama ne répond pas. Les choix sont des boutons, jamais du texte libre. Chaque lot est testé sans LLM d'abord.
 
-## 13. Tests
+## 16. Tests
 
 - [ ] Aucun `legend_id` ne sort deux fois dans une carrière.
 - [ ] La taille de chaque classe est inchangée.
