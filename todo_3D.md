@@ -205,3 +205,10 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Le retourneur laisse filer un ballon qui tombe près de sa ligne (presque toujours à moins de 4 yards, deux fois sur trois vers les 9) : touchback, ou la couverture l'arrête avant (« downed »). Nouveaux résultats : `downed`, `out_of_bounds` ; drapeaux `pin`, `let_go`, `spot_N`.
 - Mesuré (90 matchs 2D) : 38 % des punts dans les 20 derniers yards, 5 à 6 % de touchbacks, 15 % arrêtés par la couverture, 5 % en touche. Quand il vise : la moitié dans les 10 derniers yards, 13 % de touchbacks. Points par match : 22,0 au lieu de 22,5.
 - 3D : rebonds, retourneur qui s'écarte en faisant signe, couvreur qui pose la main sur le ballon, bandeau PINNED AT THE N. Stats : `punt_in20`, `punt_tb`.
+
+### Plaquages et yards après contact (23/12/2026)
+
+- Trace (`plays2d._show_fall`, sans effet sur le match) : la marque « contact » dit comment le porteur est pris (`hit` stoppé net, `wrap` de face, `side`, `legs` plongeon dans les jambes, `back` rattrapé), les yards poussés, les défenseurs proches qui viennent finir (trois au plus) et le coéquipier qui pousse derrière. La poussée est plus lente (3 à 5 yards par seconde au lieu de 4 à 7).
+- 3D : le porteur baisse les épaules et pousse sur ses jambes, saute sur un pied quand l'autre est pris, traîne celui qui est pendu à son dos ; il tombe en avant s'il a poussé, à la renverse s'il est stoppé net. Plaquage manqué : bras tendu, tour sur lui-même, épaule qui renverse le défenseur (truck) ou saut par-dessus (hurdle).
+- Commentaires : yards gagnés après contact, gros coup, défenseur renversé.
+- Tests : `Tests/test_tackles_shown.py`.

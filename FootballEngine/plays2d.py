@@ -616,31 +616,82 @@ def _step_out(w: World, c: Body, y1: float):
         w.frame()
 
 
+DRIVE_STEP = 0.34             # yards poussés par image (0,1 s) : le porteur avance encore, mais il porte quelqu'un
+WRESTLE = 3                   # images de lutte au moins, même quand personne n'avance
+HELP_R, HELP_N = 5.0, 3       # ceux qui viennent finir le plaquage : à moins de 5 yards, trois au plus
+
+
+def _tackle_kind(c: Body, d: Body, push: float) -> str:
+    """Comment il l'a eu, d'après l'angle, la vitesse et les yards poussés : hit (stoppé net), wrap (de face), side, legs (plongeon dans les jambes), back (rattrapé)."""
+    sp = math.hypot(c.vx, c.vy)
+    hx, hy = (c.vx / sp, c.vy / sp) if sp > 0.5 else (1.0, 0.0)
+    ux, uy = _unit(d.x - c.x, d.y - c.y)
+    front = hx * ux + hy * uy
+    closing = (c.vx - d.vx) * ux + (c.vy - d.vy) * uy
+    if front < -0.25:
+        return "legs" if d.dist(c) > 1.25 and push < 3.0 else "back"
+    if front > 0.45:
+        return "hit" if push < 0.9 and closing > 8.0 else "wrap"
+    return "legs" if d.dist(c) > 1.25 and push < 3.0 else "side"
+
+
 def _show_fall(w: World, c: Body):
     """
-    Trace seulement : les yards gagnés en poussant sur le plaqueur sont ajoutés d'un coup par _tackles ; on les montre image par image (le plaqueur
-    accroché au porteur) au lieu de laisser le porteur sauter de plusieurs yards. Aucun tirage, position finale inchangée.
+    Trace seulement : les yards gagnés en poussant sur le plaqueur sont ajoutés d'un coup par _tackles ; on les montre image par image (le plaqueur accroché au
+    porteur, les défenseurs proches qui arrivent finir le travail, un coéquipier qui pousse derrière) au lieu de laisser le porteur sauter de plusieurs yards.
+    Aucun tirage, position finale du porteur inchangée. La marque « contact » dit comment il a été pris (_tackle_kind), les yards poussés et qui vient aider.
     """
     if not w.rec.on or w.contact is None:
         return
     x0, d = w.contact
     w.contact = None
-    w.mark("contact", player=d.p.id if d.p is not None else None)
-    x1 = c.x
-    steps = min(12, int(math.ceil(abs(x1 - x0) / 0.42)))
-    if steps < 2:
-        return
-    ux, uy = _unit(d.x - x0, d.y - c.y)
-    dx, dy = d.x - x0, d.y - c.y
+    x1, y0 = c.x, c.y
+    c.x = x0
+    kind = _tackle_kind(c, d, x1 - x0)
+    steps = max(WRESTLE, min(16, int(math.ceil(abs(x1 - x0) / DRIVE_STEP))))
+    reach = 0.95 + 0.62 * steps                                       # ceux qui ont le temps d'arriver
+    near = sorted((b for b in w.dfn if b is not d and b.p is not None and b.pair is None and b.stun <= 0 and b.state != "down" and b.dist_to(x1, y0) < min(HELP_R, reach)),
+                  key=lambda b: b.dist_to(x1, y0))[:HELP_N]
+    pusher = min((b for b in w.off if b is not c and b.p is not None and b.pair is None and b.state != "down" and b.x < x0 and b.dist_to(x0, y0) < 2.6), key=lambda b: b.dist(c), default=None) \
+        if x1 - x0 > 1.2 and kind in ("wrap", "side") else None
+    w.mark("contact", player=d.p.id if d.p is not None else None, how=kind, push=round(x1 - x0, 1), help=[b.p.id for b in near], pusher=pusher.p.id if pusher is not None else None)
+    ux, uy = _unit(d.x - x0, d.y - y0)
+    dx, dy = d.x - x0, d.y - y0
+    hold = 1.15 if kind == "legs" else 0.8
+    base, slots = math.atan2(uy, ux), {}                              # places autour du porteur, chacun de son côté, loin de celles déjà prises
+    taken = [base] + ([math.pi] if pusher is not None else [])
+    for b in near:
+        a0 = math.atan2(b.y - y0, b.x - x1)
+        gap = lambda v: min(abs(math.remainder(v - o, 2 * math.pi)) for o in taken)      # noqa: E731
+        a = min((a0 + k * 0.2 * s for k in range(16) for s in (1, -1)), key=lambda v: (gap(v) < 1.0, abs(v - a0)))
+        taken.append(a)
+        slots[id(b)] = (math.cos(a), math.sin(a))
+    if pusher is not None:
+        slots[id(pusher)] = (-1.0, 0.0)
     for i in range(1, steps + 1):
         w.t += DT
         s = i / steps
-        for b in w.bodies:
-            if b is not c and b is not d:
-                b.hold(0.6)
-        c.x = x0 + (x1 - x0) * s * (1.6 - 0.6 * s)               # il ralentit en poussant
+        was = {id(b): (b.x, b.y) for b in w.bodies}
+        c.x = x0 + (x1 - x0) * s * (1.5 - 0.5 * s)                    # il ralentit en poussant
         k = min(1.0, 2.0 * s)
-        d.place(c.x + dx + (0.8 * ux - dx) * k, c.y + dy + (0.8 * uy - dy) * k)
+        d.place(c.x + dx + (hold * ux - dx) * k, y0 + dy + (hold * uy - dy) * k)
+        for b in w.bodies:
+            if b is c or b is d:
+                continue
+            if id(b) in slots:
+                sx, sy = slots[id(b)]
+                tx, ty = c.x + sx * 1.0, y0 + sy * 1.0
+                far, most = b.dist_to(tx, ty), 0.78
+                u = 1.0 if far <= most else most / far
+                b.place(b.x + (tx - b.x) * u, b.y + (ty - b.y) * u)
+            else:
+                b.hold(0.6)
+        _apart(w, {id(c), id(d)} | set(slots))                       # les autres s'écartent du tas
+        for b in w.bodies:                                              # ... sans jamais bouger plus vite qu'un vrai sprint
+            bx, by = was[id(b)]
+            far = math.hypot(b.x - bx, b.y - by)
+            if far > 0.95 and b is not c:
+                b.x, b.y = bx + (b.x - bx) * 0.95 / far, by + (b.y - by) * 0.95 / far
         w.frame()
     c.x = x1
 
@@ -2487,6 +2538,7 @@ def _pile_up(w: World, d: Body, c: Body, hitter: Optional[Body], divers, x1: flo
 
 def _apart(w: World, fixed):
     """Trace seulement : deux joueurs debout ne se marchent pas dessus (`fixed` : identités de ceux dont la place est imposée)."""
+    was = [(b.x, b.y) for b in w.bodies]
     for i, a in enumerate(w.bodies):
         for b in w.bodies[i + 1:]:
             dx, dy = b.x - a.x, b.y - a.y
@@ -2498,6 +2550,10 @@ def _apart(w: World, fixed):
             ka = 0.0 if id(a) in fixed else 1.0 if id(b) in fixed else 0.5
             a.x, a.y = a.x - ux * push * ka, a.y - uy * push * ka
             b.x, b.y = b.x + ux * push * (1 - ka), b.y + uy * push * (1 - ka)
+    for b, (x, y) in zip(w.bodies, was):                       # bousculé par plusieurs à la fois : pas plus de 0,18 yard par image
+        far = math.hypot(b.x - x, b.y - y)
+        if far > 0.18:
+            b.x, b.y = x + (b.x - x) * 0.18 / far, y + (b.y - y) * 0.18 / far
 
 
 def _gather(w: World, b: Body, x: float, y: float, factor: float):
