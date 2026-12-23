@@ -1,0 +1,309 @@
+# Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
+
+Statut : proposition, rien n'est codé. Base lue : branche `develop`, commit `fa9fc477`.
+
+## 1. Objectif
+
+Donner au jeu un univers dont on se souvient : des personnages reconnaissables, une histoire commune et des moments rares. La direction artistique est hors périmètre.
+
+## 2. Règles communes
+
+1. **Rare avant tout.** Un souvenir est exceptionnel. Si tout est marquant, rien ne l'est.
+2. **Le code calcule les faits.** Le LLM ne fait que les raconter, et un gabarit prend le relais.
+3. **Les traits cachés se devinent** par les comportements, jamais par une jauge.
+4. **Chaque nouveauté se désactive**, pour comparer les simulations avec et sans.
+5. **Les parties en cours reçoivent les nouveautés**, avec une mémoire qui démarre vide.
+6. **Tout est jouable sans LLM** (section 15).
+
+## 3. Découpage en lots
+
+| Lot | Contenu | Sections |
+| --- | --- | --- |
+| 1 | Journal des souvenirs, affiché sur la fiche du joueur. Rien d'autre | 4 |
+| 2 | Vivier emblématique | 5 |
+| 3 | Tags, surnoms, rachat et rechute | 6, 7 |
+| 4 | Compétences spéciales et scènes avec les joueurs | 8 |
+| 5 | Presse, prime time, Hall of Fame | 9, 10, 11 |
+| 6 | Rivalités, conférences de presse, figures et rituels | 12, 13, 14 |
+
+Après le lot 1, jouer une saison entière avant de poursuivre : c'est le test de l'immersion.
+
+## 4. Souvenirs
+
+La mémoire couvre les joueurs, le head coach, le GM et la franchise.
+
+| Événement | Seuil pour être retenu | Ressort plus tard |
+| --- | --- | --- |
+| Victoire ou défaite de justesse en playoffs | Écart d'un score ou moins, action décisive en fin de match | Retrouvailles, héros ou fautif |
+| Trick play sur 4e tentative | Match clé (playoffs, rival, course à la qualification), issue du match en jeu | Audace du coach, réussie ou ratée |
+| Soirée magistrale au Monday Night Football | Performance parmi les meilleures de la saison à ce poste (demande le lot 5) | Réputation nationale |
+| Blockbuster trade | Star ou 1er tour échangé | Bilan à 1 et 3 ans |
+| Gros contrat qui tourne mal | Contrat du haut du marché, longue blessure ou net échec | Masse salariale, critiques du propriétaire |
+| Gros contrat réussi | Contrat du haut du marché et saison All-Pro ou titre | Crédit du GM |
+| Steal ou flop de draft | Écart extrême avec l'attendu | Réputation de drafteur |
+| Exploit ou record | Record de la franchise ou de la ligue | Articles anniversaires |
+
+Budget de rareté (valeurs de départ, à calibrer) :
+
+- Chaque souvenir a une date, des participants et une intensité calculée par le code. Sous le seuil, il n'est pas enregistré.
+- Un joueur garde ses 5 souvenirs les plus forts. La plupart des joueurs n'en ont aucun ou un seul.
+- La franchise garde toute sa chronique.
+- 2 à 3 événements au plus sont mis en avant par semaine.
+
+## 5. Prospects emblématiques
+
+### 5.1 Vivier
+
+200 fiches générées une seule fois, relues, puis figées dans `Draft/legends.csv`. Elles restent modifiables à la main.
+
+| Champ | Contenu |
+| --- | --- |
+| `legend_id` | Identifiant stable, distinct du `player_id` |
+| Identité | Nom, surnom facultatif, poste, âge, université |
+| Attributs de départ | À l'échelle rookie, avant les boosts de classe |
+| Potentiel plancher | 90 à 97 |
+| Qualité signature | Un attribut ou trait nettement au-dessus |
+| Faille | Fragilité, drive irrégulier, caractère ou lacune technique |
+| Traits cachés | Fourchettes : drive, régularité, sang-froid, loyauté, caractère |
+| Lien | Rival, frère ou coéquipier de fac (facultatif) |
+| Accroche | Une phrase, faite de faits publics |
+
+- Postes répartis en proportion de la taille des positions dans une classe.
+- Noms : mélange d'origines issues de `utils/name_pools.py`, associations sonores composées à la main et réservées.
+- Aucun vétéran emblématique dans la ligue initiale.
+- Un emblématique retiré peut devenir coach.
+
+Exemples de ton :
+
+| Nom | Poste | Signature | Faille |
+| --- | --- | --- | --- |
+| Dario « Canon » Vance | QB | Bras hors norme | Lit mal les couvertures |
+| Tre Holloway | WR | Vitesse pure | Fragile |
+| Gus Brannigan | OL | Mur en protection | Lent au bloc de course |
+| Malik Sorrel | DL | Pass rush explosif | Caractère difficile |
+| Eli Navarro | LB | Capitaine né | Athlète moyen en couverture |
+| Jonah Kitt | CB | Couverture homme | Trop sûr de lui, régularité faible |
+
+### 5.2 Arrivée dans les drafts
+
+- 2 à 5 par draft, 3 en moyenne. Une seule apparition par carrière.
+- Chacun remplace un des meilleurs prospects générés au même poste : la classe garde sa taille et à peu près sa force.
+- Deux personnages liés arrivent souvent dans la même draft.
+- La presse les met en avant, mais potentiel réel et traits cachés restent secrets.
+
+### 5.3 Bust et gems : mécanique inchangée
+
+L'écart de potentiel caché (écart-type 6,5), le drive, le coaching, la chance et le retrait du niveau à l'arrivée s'appliquent comme aux autres. Seul ajout : un potentiel plancher propre, appliqué après `lift_potentials` et **avant** l'écart caché. Un emblématique peut donc échouer.
+
+### 5.4 Branchement
+
+1. `Draft/generate_all_prospects.ratings_df` : insérer les emblématiques avant l'attribution des `player_id`, en gardant `legend_id`.
+2. `Draft/generate_prospects_potential.main` : appliquer le potentiel plancher.
+3. Traits cachés : ils dérivent du `player_id`. Écrire les valeurs tirées dans les fourchettes, comme surcharges.
+4. `Draft/legends_seen.csv` : apparitions, incluses dans les sauvegardes et presets.
+
+## 6. Tags, rachat et rechute
+
+### 6.1 Archétypes
+
+Un tag résume ce qu'on a **observé**. Il n'apparaît qu'une fois les preuves réunies.
+
+| Tag | Source cachée ou historique | Se révèle quand |
+| --- | --- | --- |
+| Patron du vestiaire | Leadership ≥ 70 | Capitaine, ou une saison dans l'équipe |
+| Sang-froid | Clutch ≥ 70 | Plusieurs fins de match serrées réussies |
+| Se cache | Clutch ≤ 30 | Plusieurs fins de match serrées ratées |
+| Métronome | Régularité ≥ 85 | Une saison pleine |
+| Intermittent | Régularité ≤ 50 | Une saison pleine |
+| Bourreau de travail | Drive ≥ 80 | Progression et échos du staff |
+| Dilettante | Drive ≤ 40 | Stagnation et échos du staff |
+| Fidèle | Loyauté ≥ 75 | Une prolongation négociée |
+| Mercenaire | Loyauté ≤ 25 | Une négociation ou un départ |
+| À fleur de peau | Sensibilité ≥ 75 | Variations de moral répétées |
+| Homme de verre | Blessures répétées | 3 blessures en 3 saisons |
+| Revenant | Longue blessure puis retour au niveau | Saison du retour |
+| Sulfureux | Niveau de conduite 2 ou 3 | Suspension ou alerte connue |
+| Repenti | Ancien incident | Article sur son changement |
+
+- Seuils à calibrer pour qu'un tag reste rare. 2 tags affichés au plus.
+- Le scouting avancé d'un prospect peut donner un indice, parfois faux.
+- Les tags choisissent le ton des scènes et des articles, sans bonus.
+
+### 6.2 Rachat et rechute
+
+| État | On y entre quand | Risque d'incident | Ce qu'on lit |
+| --- | --- | --- | --- |
+| Sulfureux | Suspension ou alerte connue | Celui de son niveau | L'article sur l'incident |
+| Repenti | Au moins une saison sans incident, puis un tirage favorisé par l'âge, les capitaines et le head coach | Réduit de moitié | Un portrait |
+| Rechute | Nouvel incident d'un Repenti | Plus élevé qu'avant, avec un plafond | Un article qui rappelle ses promesses |
+| Rangé | 3 saisons de suite en Repenti | Très faible | Un article de fond, rare |
+
+- La sincérité d'un Repenti est cachée et pèse sur le risque de rechute.
+- Après une rechute, un second rachat est possible, mais plus difficile.
+- Chaque changement d'état arrive en notification et sur la fiche, même actualités désactivées.
+
+## 7. Surnoms
+
+| Type | Quand | Exemple |
+| --- | --- | --- |
+| D'arrivée | Environ 1 prospect sur 10 | « Le Tracteur » |
+| Trick play décisif | Souvenir enregistré | « Le Magicien » |
+| Soirée du lundi | Souvenir enregistré | « Monsieur Lundi Soir » |
+| Action gagnante en playoffs | Souvenir enregistré | « Janvier » |
+| Retour après une longue blessure | Tag Revenant | « Lazare » |
+
+- Un surnom gagné vient d'un fait réel et remplace celui d'arrivée. Il reste rare : quelques-uns par saison dans toute la ligue.
+- Unique parmi les joueurs actifs, un seul par personne. Les head coachs peuvent en gagner.
+- Choisi dans des listes par poste et déclencheur ; le LLM peut en proposer, après validation.
+- Vous pouvez renommer un joueur de votre équipe.
+
+## 8. Compétences spéciales du head coach et du GM
+
+| Compétence | Rôle | Effet | Limite ou risque |
+| --- | --- | --- | --- |
+| Grand frère | HC | Inciter un Sulfureux à se ranger | Il peut se braquer |
+| Meneur d'hommes | HC | Relancer un vestiaire au plus bas | Une fois par saison |
+| Pédagogue | HC | Accélérer l'apprentissage du playbook d'un rookie | Prend une séance |
+| Main de fer | HC | Moins d'incidents dans l'effectif | Les sensibles perdent du moral |
+| Beau parleur | GM | Convaincre un Mercenaire à offre égale | Une promesse à tenir |
+| Enquêteur | GM | Sonder la sincérité ou le caractère | Réponse parfois fausse, usage limité |
+| Requin | GM | De meilleurs termes en échange | Les autres GM se méfient |
+
+**Grand frère** : on choisit une approche (écouter, recadrer, responsabiliser). La réussite **augmente les chances du tirage de rachat** ; elle ne rend pas Repenti sur-le-champ, et la saison sans incident reste exigée. Un échec coûte du moral et peut fuiter dans la presse. Une tentative par joueur et par saison. Le jeu affiche une estimation (faible, incertaine, bonne).
+
+Acquisition : une compétence à la création (`Game/profile.py`), d'autres par la carrière, 3 au plus. Les HC et GM de l'IA en ont aussi. Un ancien Repenti devenu coach a de bonnes chances d'être Grand frère.
+
+## 9. Presse : les meilleurs prospects
+
+Environ 8 prospects par draft, emblématiques ou générés, choisis sur le public (consensus, production, mesures).
+
+| Rubrique | Moment |
+| --- | --- |
+| La cuvée | Début de saison |
+| Le phénomène (portrait) | Toutes les 4 semaines |
+| Le duel | Deux rivaux ou même poste |
+| Combine et Pro Days | Pré-draft |
+| La nuit de la draft | Au pick |
+| Verdict | Après la 1re puis la 3e saison |
+
+La hype peut se tromper, et la presse s'en souvient. Elle pèse un peu sur les attentes du propriétaire et la popularité. Nouvelles séries dans `Game/news_series.py`.
+
+## 10. Matchs en prime time
+
+La date de la semaine 1 est déjà calée (`Game/season_calendar.py`). Il reste à donner un jour et un créneau à chaque match.
+
+| Créneau | Heure (ET) | Déplacement d'affiche (flex) |
+| --- | --- | --- |
+| Thursday Night | 20 h 00 | 2 fois au plus, semaines 13 à 17 |
+| Sunday Night | 20 h 20 | 2 fois au plus en semaines 5 à 10, libre de 11 à 17 |
+| Monday Night | 20 h 15 | Semaines 12 à 17 |
+
+- Thursday Night dès l'ouverture, trois matchs à Thanksgiving, des matchs le samedi en fin de saison, ni jeudi ni lundi en semaine 18.
+- Prime time pour les grosses affiches : rivalités, champion en titre, stars.
+- Semaine courte après le lundi et avant le jeudi : effet sur la forme, les blessures et le programme d'entraînement.
+- Règles de flex : [NFL.com, procédures 2026](https://www.nfl.com/legal/flexible-scheduling-procedures).
+
+## 11. Retraites et Hall of Fame
+
+### 11.1 Écran de départ à la retraite
+
+Aujourd'hui les retraites sont traitées en début d'intersaison (`Game/lifecycle.py`) sans écran dédié. On en ajoute un, après ce traitement.
+
+| Qui part | Traitement |
+| --- | --- |
+| Légende de votre franchise, ou star de la ligue | Plein écran : carrière, surnom, plus forts souvenirs, mot d'adieu |
+| Joueur marquant de votre équipe | Carte d'adieu dans la liste |
+| Les autres | Simple liste |
+
+- Le plein écran reste rare : 0 à 3 par intersaison.
+- Il annonce ce qui suit : éligibilité au Hall of Fame dans 5 saisons, ou reconversion comme coach.
+- Si le joueur devient coach, vous pouvez lui proposer un poste depuis cet écran.
+- Les coachs marquants, et les rivaux, ont aussi droit à leur départ.
+
+### 11.2 Cérémonie du Hall of Fame
+
+L'élection et un article existent (`Game/hall_of_fame.py`, `Game/news_events.py`). On ajoute un écran par intronisé (carrière, surnom, souvenirs) et un discours qui cite les coachs et coéquipiers marquants.
+
+### 11.3 Hall of Fame de la franchise
+
+Chaque franchise a son propre panthéon, à côté du Hall of Fame de la ligue. **Un seul intronisé par an**, choisi par le vote des fans et le vôtre.
+
+- **Éligibles** : anciens joueurs et coachs retirés qui ont marqué la franchise (longévité, titres, souvenirs).
+- **Scrutin** : 3 ou 4 finalistes. Les fans votent selon la popularité, les statistiques et les souvenirs ; vous choisissez votre préféré.
+- **Résultat** (proposition) : les fans et vous comptez à parts égales ; en cas d'égalité, vous tranchez.
+- **Effets** : suivre les fans soigne la popularité. Honorer un mal-aimé peut faire réagir la presse.
+- **Cérémonie** : à la mi-temps d'un match à domicile, nom affiché au stade.
+- Pas de candidat à la hauteur : pas d'intronisation cette année-là.
+- Les équipes de l'IA tiennent aussi le leur.
+
+## 12. Rivalité entre coachs
+
+Une rivalité naît de faits, reste rare et dure plusieurs saisons.
+
+| Origine | Exemple |
+| --- | --- |
+| Ancien adjoint | Votre coordinateur parti diriger une autre équipe |
+| Playoffs | Élimination de justesse, ou deux éliminations par le même coach |
+| Division | Série de matchs serrés pour le titre |
+| Contentieux | Joueur ou assistant débauché, pique en conférence de presse |
+
+- Trois niveaux : tension, rivalité, ennemi juré. Sans nouvel épisode, elle retombe.
+- Effets : affiche candidate au prime time, pression du propriétaire, questions de la presse, moral plus sensible au résultat. Aucun bonus direct sur le terrain.
+- Un head coach en a rarement plus d'une ou deux. Les coachs de l'IA ont aussi les leurs.
+- Fiche de rivalité : bilan des confrontations et souvenirs communs.
+
+## 13. Conférences de presse
+
+`Game/saturday.py` propose déjà la conférence d'avant-match : trois questions tirées du contexte, un ton par réponse, des effets sur le moral et la popularité, des promesses jugées le dimanche. On l'enrichit.
+
+| Moment | Questions sur |
+| --- | --- |
+| Avant le match (existant) | Adversaire, rival, joueur en difficulté, souvenir commun |
+| Après un match marquant (nouveau) | Le trick play, la défaite de justesse, la soirée d'un joueur |
+| Événement (nouveau) | Blockbuster trade, incident d'un joueur, draft, limogeage |
+
+- Des journalistes récurrents, avec chacun un style et une mémoire : ils rappellent vos promesses et vos anciennes réponses.
+- Une pique contre un rival fait monter la rivalité ; un hommage l'apaise.
+- Défendre ou recadrer un joueur pèse sur son moral et reste dans sa mémoire.
+- Une conférence d'après-match ou d'événement reste exceptionnelle. On peut la déléguer à un adjoint.
+- Questions et réponses sont écrites par gabarits ; le LLM ne fait que varier la formulation.
+
+## 14. Autres figures et rituels
+
+- **Propriétaire** : une lubie (stars, jeunes, économies, spectacle) qui colore ses attentes.
+- **Scènes avec les joueurs** : les demandes existantes (`Game/chemistry.py`) deviennent des dialogues selon le caractère.
+- **Rituels** : arrivée des rookies, vote des capitaines, adieux d'un vétéran (voir 11.1).
+
+## 15. Avec ou sans LLM local
+
+Le LLM change le style des textes, jamais les règles, les choix ni les informations.
+
+| Élément | Avec LLM | Sans LLM |
+| --- | --- | --- |
+| Articles et discours | Rédigés par le modèle | Gabarits à plusieurs variantes |
+| Scènes avec un joueur | Répliques formulées | Répliques écrites par archétype et situation |
+| Surnoms | Propositions en plus | Listes |
+| Fiches emblématiques | Aucun besoin en jeu | Livrées avec le jeu |
+
+On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si Ollama ne répond pas. Les choix sont des boutons, jamais du texte libre. Chaque lot est testé sans LLM d'abord.
+
+## 16. Tests
+
+- [ ] Aucun `legend_id` ne sort deux fois dans une carrière.
+- [ ] La taille de chaque classe est inchangée.
+- [ ] Sur de nombreuses carrières, un même personnage réussit parfois et échoue parfois.
+- [ ] Les taux de gems et de busts restent stables (`python -m Game.league_health`).
+- [ ] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
+- [ ] Une sauvegarde existante se charge avec une mémoire vide.
+- [ ] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
+- [ ] Hall of Famers par tour de draft (ci-dessous).
+
+`Game/league_health.py` compte déjà les titulaires par tour ; ajouter la même ventilation pour le Hall of Fame. Les fourchettes sont des propositions, à caler sur les chiffres NFL.
+
+| Tranche | Part visée |
+| --- | --- |
+| 1er tour | 35 à 60 % |
+| Tours 1 à 3 | Au moins 65 % |
+| Tours 4 à 7 et non draftés | 8 à 30 % |
+
+Seuls les joueurs draftés en cours de partie comptent. Il faut au moins 40 membres, quitte à cumuler plusieurs ligues. Suivre à part emblématiques et joueurs générés.
