@@ -17,10 +17,10 @@ const cutTo=p=>p.down===0||!SCRIM.includes(p.type);
 const ORD=["","1st","2nd","3rd","4th"];
 
 /* ---------- choix du mode au lancement ---------- */
-function choose(){return new Promise(done=>{const d=document.createElement("div");d.className="gdchoose";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
-  d.innerHTML=`<div class="box"><h2 class="m0">How do you want to play this game?</h2><div class="gdcards">
-    <button data-m="3d"><b>🏟 3D · Game day</b><span>The full game experience. Real game clock, 40 or 25 seconds to call your play, huddles, timeouts, crowd. Once your play is called, the clocks run down fast. About an hour.</span></button>
-    <button data-m="2d"><b>⚡ 2D · Play by play</b><span>No clock pressure. You call a play, you see it from above, you call the next one. Much faster.</span></button></div>
+function choose(watch){return new Promise(done=>{const d=document.createElement("div");d.className="gdchoose";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="box"><h2 class="m0">How do you want to ${watch?"watch":"play"} this game?</h2><div class="gdcards">
+    <button data-m="3d"><b>🏟 3D · Game day</b><span>${watch?"The stadium experience. Real game clock, huddles, replays, crowd and broadcast. Your AI coach calls the plays; you can skip to a drive, the half or the end.":"The full game experience. Real game clock, 40 or 25 seconds to call your play, huddles, timeouts, crowd. Once your play is called, the clocks run down fast. About an hour."}</span></button>
+    <button data-m="2d"><b>⚡ 2D · Play by play</b><span>${watch?"No clock. You see each play from above and move on when you want. Much faster.":"No clock pressure. You call a play, you see it from above, you call the next one. Much faster."}</span></button></div>
     <p class="row" style="justify-content:flex-end;margin:12px 0 0"><button class="btn" data-m="">Cancel</button></p></div>`;
   const end=m=>{document.removeEventListener("keydown",key,true);d.remove();done(m)},key=e=>{if(e.key==="Escape"){e.preventDefault();end("")}};document.addEventListener("keydown",key,true);
   d.onclick=e=>{const b=e.target.closest("[data-m]");if(b)end(b.dataset.m);else if(e.target===d)end("")};document.body.append(d);d.querySelector("[data-m='3d']").focus()})}
