@@ -14,7 +14,7 @@ const RHUD=(()=>{
     if(p.result==="safety")return["SAFETY!",d];
     if(p.hl==="turnover")return[m("interception")?"INTERCEPTION!":p.result==="fumble"?"FUMBLE!":"TURNOVER!",d];
     if(p.hl==="sack")return["SACK!",d];
-    if(p.type==="penalty")return["FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
+    if(p.type==="penalty")return[p.foul?`${p.foul.name.toUpperCase()} · ${Math.abs(p.yards||0)} YARDS`:"FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
     if(p.result==="blocked")return["BLOCKED!",d];
     if(p.result==="touchback")return["TOUCHBACK",o];
     if(p.result==="fair_catch")return["FAIR CATCH",o];

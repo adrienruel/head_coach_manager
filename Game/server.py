@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from Game import hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
+from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
 from Game import reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -140,6 +140,7 @@ GET = {
     "/api/league_all": lambda s, q: engine.league_all(s, (q.get("pos") or [""])[0], (q.get("q") or [""])[0], (q.get("sort") or ["grade"])[0], (q.get("desc") or ["1"])[0] == "1", int((q.get("offset") or ["0"])[0]), 50),
     "/api/deadline_state": lambda s, q: deadline_day.state(s),
     "/api/depth": lambda s, q: engine.depth_chart(s),
+    "/api/packages": lambda s, q: packages.view(s),
     "/api/st_depth": lambda s, q: engine.st_depth(s),
     "/api/st_suggestions": lambda s, q: engine.st_suggestions(s),
     "/api/depth_pref": lambda s, q: {"youth": s.get("depth_youth")},
@@ -317,6 +318,7 @@ POST = {
     "/api/swap_accept": lambda s, b: engine.accept_swap(s, b["team"], b["give"], b["get"]),
     "/api/offer_accept": lambda s, b: engine.accept_offer(s, b["team"], b["player_id"], b["picks"]),
     "/api/depth_set": lambda s, b: engine.set_depth(s, b["position"], b["order"]),
+    "/api/packages_set": lambda s, b: packages.set_slot(s, b),
     "/api/depth_reset": lambda s, b: engine.reset_depth(s, b["position"]),
     "/api/st_depth_set": lambda s, b: engine.set_st_depth(s, b["phase"], b["slot"], b.get("player_id")),
     "/api/st_depth_reset": lambda s, b: engine.reset_st_depth(s, b.get("phase")),

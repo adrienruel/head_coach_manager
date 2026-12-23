@@ -10,6 +10,8 @@ from typing import Dict, List, Optional
 from FootballEngine import ai as ai_mod
 from FootballEngine import audibles as AU
 from FootballEngine import team_settings as TSET
+from FootballEngine import fouls2d as FOUL
+from FootballEngine import substitutions as SUBS
 from FootballEngine import gameplan as GP
 from FootballEngine import gameclock
 from FootballEngine import knowledge as KN
@@ -364,7 +366,8 @@ class Game(gameclock.RealClock):
         self._emit(ev, ev.situation)
 
     # ------------------------------------------------------------------ une action
-    def _penalty_roll(self) -> Optional[PlayEvent]:
+    def _penalty_roll(self, ctx=None) -> Optional[PlayEvent]:
+        """ctx : (appel, formation, unités, appel défensif) quand le jeu est déjà choisi : la faute est alors montrée sur ce jeu (fouls2d)."""
         rng = self.rng
         hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
         if rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
@@ -376,12 +379,12 @@ class Game(gameclock.RealClock):
         ev = self._new_event("penalty", 0)
         yard = float(self.yard)
         if on_offense:
-            yards = -rng.choice((5, 5, 5, 10, 10))
+            yards = drawn = -rng.choice((5, 5, 5, 10, 10))
             ev.result, ev.yards = "offense_penalty", yards
             self.yard = max(1, self.yard + yards)
             self.dist += -yards
         else:
-            yards = rng.choice((5, 5, 5, 10, 15))
+            yards = drawn = rng.choice((5, 5, 5, 10, 15))
             yards = min(yards, 100 - self.yard - 1) if self.yard < 99 else 0
             ev.result, ev.yards = "defense_penalty", yards
             self.yard += yards
@@ -389,9 +392,21 @@ class Game(gameclock.RealClock):
             if self.dist <= 0:
                 self.down, self.dist, ev.first_down = 1, min(10, 100 - self.yard), True
         ev.seconds = self._runoff("penalty", False)
-        self._scene(ev, SCN.penalty, self.teams[ev.situation.offense], self.teams[ev.situation.defense], yard, self.ball_y, on_offense, ev.yards, self._scene_seed(ev))
+        self._foul(ev, ctx, yard, on_offense, drawn)
         self._tick(ev.seconds)
         return ev
+
+    def _foul(self, ev, ctx, yard: float, on_offense: bool, drawn: int):
+        """Nom et scène de la pénalité (moteur 2D) : après coup, avec leur propre hasard, donc sans effet sur le match."""
+        if self.engine != "2d":
+            return
+        off_t, def_t, seed = self.teams[ev.situation.offense], self.teams[ev.situation.defense], self._scene_seed(ev)
+        foul, kind = FOUL.pick(on_offense, drawn, ctx[0].kind if ctx else None, seed)
+        ev.flags.append(f"foul_{foul}")
+        if foul in FOUL.LIVE:
+            self._scene(ev, FOUL.play, off_t, def_t, yard, self.ball_y, foul, kind, ctx, seed)
+        if ev.trace is None:
+            self._scene(ev, SCN.penalty, off_t, def_t, yard, self.ball_y, on_offense, ev.yards, seed)
 
     def _play(self):
         rng = self.rng
@@ -447,6 +462,8 @@ class Game(gameclock.RealClock):
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
+        SUBS.apply(off_t, off, "offense", call.personnel, formation)                    # vos packages de substitution (rien pour une équipe sans réglage)
+        SUBS.apply(def_t, dfn, "defense", dcall.personnel)
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
         self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
@@ -464,7 +481,7 @@ class Game(gameclock.RealClock):
             if pen:
                 return self._emit(pen, pen.situation)
         if late:
-            pen = self._penalty_roll()
+            pen = self._penalty_roll((call, formation, off, dfn, dcall))
             if pen:
                 return self._emit(pen, pen.situation)
         if self.real and self._timing is None and not self._go_snap():

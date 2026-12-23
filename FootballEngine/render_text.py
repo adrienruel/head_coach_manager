@@ -80,6 +80,12 @@ def _show_text(ev) -> str:
     return f" ({real}{', offense adjusted' if ev.offense_call.get('show_adjust') else ''})"
 
 
+def _by(ev, key) -> str:
+    """« by NOM », ou rien quand le joueur manque (équipe sans kicker dans l'effectif)."""
+    n = _name(ev, key)
+    return f" by {n}" if n and n != "?" else ""
+
+
 def setup_text(ev) -> str:
     """Détail tactique d'une action de jeu : personnel, formation, front, couverture, blitz, tags (vide pour les équipes spéciales)."""
     if ev.type not in ("run", "pass", "sack"):
@@ -132,7 +138,7 @@ def describe(ev, details: bool = False) -> str:
             return base + f", {ry}-yard return by {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
         return base + "."
     if t == "field_goal":
-        return f"{y}-yard field goal by {_name(ev, 'kicker')}: {'GOOD (+3)' if ev.result == 'good' else 'no good'}."
+        return f"{y}-yard field goal{_by(ev, 'kicker')}: {'GOOD (+3)' if ev.result == 'good' else 'no good'}."
     if t == "injury":
         return f"Injury: {_name(ev, 'player')} ({ev.result}) leaves the game."
     if t == "timeout":
@@ -145,6 +151,10 @@ def describe(ev, details: bool = False) -> str:
     if t == "penalty" and "delay_of_game" in ev.flags:
         return f"Delay of game: the play clock ran out ({abs(y)} yards)."
     if t == "penalty":
+        from FootballEngine import fouls2d
+        named = fouls2d.text(ev)
+        if named:
+            return named
         return f"Penalty on the {'offense' if ev.result == 'offense_penalty' else 'defense'} ({abs(y)} yards)" + (", automatic 1st down." if ev.first_down else ".")
     play = play_name(ev.offense_call.get("play"))
     play = (play[:1].upper() + play[1:]) if play else ""
