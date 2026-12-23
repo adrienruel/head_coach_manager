@@ -511,7 +511,9 @@ def _redemption(save, S, year, ratings, now, rng):
         name, team = _nice(ratings.loc[pid, "name"]), teams.get(pid, "")
         rank = float(now.loc[pid, "rank"]) if pid in now.index else None
         if d["state"] in ("troubled", "relapsed"):
-            if rng.random() < reform_chance(int(ratings.loc[pid, "age"]), lead.get(team, 50.0), disc.get(team, 50.0), d.get("falls", 0)):
+            from Game import special_skills
+            help_ = special_skills.talk_bonus(save, d, team, year)                        # le grand frère : une conversation qui a porté
+            if rng.random() < reform_chance(int(ratings.loc[pid, "age"]), lead.get(team, 50.0), disc.get(team, 50.0), d.get("falls", 0)) + help_:
                 d.update(state="reformed", since=year, sincere=round(rng.random(), 2))
                 _tell(save, team, f"{name} says he has turned the page: no incident since {d['last']}.")
                 _portrait(save, pid, team, "reformed", d, name, rank)

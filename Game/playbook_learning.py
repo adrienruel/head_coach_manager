@@ -320,6 +320,7 @@ class Book:
 
     def __init__(self, players):
         df = load()
+        self.tutored = {}
         self.m = {(p, j): float(v) for p, j, v in zip(df["player_id"], df["play"], df["mastery"])}
         self.team_of = {p: t for p, t in zip(df["player_id"], df["team"])} if len(df) else {}
         self.players = players.set_index("player_id")
@@ -339,7 +340,7 @@ class Book:
 
     def learn(self, pid, play, rate, skill_mult=1.0, skills=None):
         """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
-        rate = max(0.0, min(0.6, rate))
+        rate = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0)))                    # rookies d'un head coach pédagogue (Game/special_skills.py)
         m = self.get(pid, play)
         self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
         for s in assignments.skills_for(self._pos.get(pid, ""), play) if skills is None else skills:          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
@@ -813,6 +814,8 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
             return
     book = Book(pd.concat([players, dplayers], ignore_index=True))
     _change_of_staff(book)
+    from Game import special_skills
+    book.tutored = special_skills.tutored(save, players)
     base = load_base()
     calls, snaps = _called(save["year"], game_ids)
     until = day_target if day_target is not None else (day_calendar.week_target(save, week) if int(week) >= 1 else None)
@@ -859,6 +862,8 @@ def apply_day_activities(save, book, activities):
     for act in activities:
         eff = DP.effect(act)
         if not (eff["learn"] or eff["sit"]):
+            continue
+        if eff["learn"] and save.pop("lesson_debt", None):               # le head coach a passé cette séance avec un rookie (compétence Teacher)
             continue
         learn_off = with_sheet({k: r for k, r in eff["learn"].items() if ":" not in k}, on_sheet)
         learn_def = with_sheet({k: r for k, r in eff["learn"].items() if ":" in k}, on_sheet_def)

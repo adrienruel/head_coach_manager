@@ -1029,6 +1029,7 @@ def portrait_facts(save, ctx=None, previous=None):
 PORTRAIT_BRIEF = {
     "reformed": "Write a portrait of about 220 words of a player who seems to have turned the page. Say what he did and how long he has been clean, without excusing it. End on an open question: will it last?",
     "relapsed": "Write an article of about 180 words on a player who fell back after everyone believed he had changed. Recall his clean stretch, stay factual and sober, no moralizing, no joke.",
+    "leak": "Write a short article of about 130 words: a private talk between a troubled player and his head coach went badly, and someone in the building told the press. Stay factual, name no source, take no side.",
     "settled": "Write a feature of about 220 words on a player nobody worries about anymore. The past is in one sentence, the man he became takes the rest."}
 
 
@@ -1051,6 +1052,11 @@ def portrait_template(facts, persona):
         text = [f"The {t} thought this chapter was closed. {who} had stayed out of trouble long enough for people to believe him. This week the file was opened again: {did}.",
                 f"{who} had asked for time, and he had been given some. It ended this week with a new entry on his record: {did}."][k % 2]
         return title, text + " Those who vouched for him will have to do it all over again, and next time it will be harder." + tail
+    if facts["change"] == "leak":
+        title = [f"A talk that did not stay in the room", f"{n} and his coach: the door was not closed", f"{n}: the meeting that went wrong"][k % 3]
+        text = [f"It was meant to stay between two people. {who} and his head coach sat down this week to talk about his past, {did} in {last}, and about what comes next. It did not go well, and by the evening the {t} building knew.",
+                f"The {t} wanted to help {who}. The talk about {did}, in {last}, ended early, with a door closing louder than it should. Someone was close enough to hear it."][k % 2]
+        return title, text + " Neither side wants to comment. They still have a season to finish together."
     if facts["change"] == "settled":
         title = [f"{n}, the quiet years", f"Nobody asks {n} about it anymore", f"{n} closed the file himself"][k % 3]
         text = [f"There was a time when every question to {who} was about {did}. That was in {last}. Since then, {span}, and not a single line to add.",

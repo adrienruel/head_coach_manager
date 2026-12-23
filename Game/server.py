@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
-from Game import reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import special_skills, reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -69,7 +69,8 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True))},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True))},
+    "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
     "/api/prospects": lambda s, q: prospect_view.view(s, (q.get("position") or [None])[0], (q.get("q") or [None])[0], (q.get("watch") or ["0"])[0] == "1"),
@@ -193,6 +194,14 @@ def set_personas(on):
     save["personas"] = bool(on)
     engine.write_save(save)
     return {"personas": save["personas"]}
+
+
+def set_special_skills(on):
+    """Compétences spéciales (Game/special_skills.py). Coupées, plus aucun effet, chez vous comme chez l'IA ; elles sont gardées pour le retour."""
+    save = engine.load_save()
+    save["special_skills"] = bool(on)
+    engine.write_save(save)
+    return {"special_skills": save["special_skills"]}
 
 
 def rename_player(save, player_id, text):
@@ -430,6 +439,9 @@ POST = {
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/personas": lambda s, b: set_personas(b.get("on")),
+    "/api/special_skills": lambda s, b: set_special_skills(b.get("on")),
+    "/api/skill_learn": lambda s, b: special_skills.choose(s, b.get("role"), b.get("skill")),
+    "/api/skill_use": lambda s, b: special_skills.use(s, b.get("skill"), b.get("player_id"), b.get("choice")),
     "/api/nickname": lambda s, b: rename_player(s, b.get("player_id"), b.get("nickname")),
     "/api/legends": lambda s, b: set_legends(b.get("on")),
     "/api/memories": lambda s, b: set_memories(b.get("on")),

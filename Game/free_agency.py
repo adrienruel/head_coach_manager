@@ -129,7 +129,7 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
             risk = p.get("inj_risk", 0.0)
             g = mine.get("guarantee")
             g = GU.offer_pct(p["age"], p["market"], MIN_SALARY, risk) if g is None else float(g)
-            credit = GU.credit(g, int(mine["years"]), p["age"], risk)
+            credit = GU.credit(g, int(mine["years"]), p["age"], risk) * float(mine.get("charm", 1.0))
             offers.append({"team": user_team, "real": float(mine["max"]), "max": float(mine["max"]) * credit, "credit": credit, "years": int(mine["years"]), "guarantee": g, "tiebreak": 2.0})
         valid = sorted((o for o in offers if o["max"] >= p["asking"]), key=lambda o: (-o["max"], -o["tiebreak"]))
         if not valid:

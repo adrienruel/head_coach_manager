@@ -59,7 +59,7 @@ class Negotiation(Base):
         ratings = pd.read_csv("Players/all_players_ratings.csv")
         mk = pd.Series({"A": 8_000_000.0, "B": 10_000_000.0, "C": 2_000_000.0, "F": 8_000_000.0})
         stack = [mock.patch.object(OFF, "market", lambda s, r: mk), mock.patch.object(OFF, "team_cap", lambda s, t: 500e6),
-                 mock.patch.object(OFF, "write_save", lambda s: None), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s: 1.0),
+                 mock.patch.object(OFF, "write_save", lambda s: None), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s, *_: 1.0),
                  mock.patch.object(OFF, "resign_asks", lambda s, r, ids=None: (mk, mk))]
         for p in stack:
             p.start()

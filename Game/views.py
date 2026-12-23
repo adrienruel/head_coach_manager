@@ -209,6 +209,8 @@ def player_detail(save, player_id):
         if personas.enabled(save):
             detail["persona"] = {"tags": [], "nickname": personas.nickname(player_id), "origin": "", "mine": False,
                                  "hint": personas.hint(player_id, save["team"], save["year"], p.get("drive", 60) or 60) if (detail.get("scouting") or {}).get("tier", 0) >= 4 else None}
+        from Game import memories, special_skills
+        detail["scenes"] = memories.safe(special_skills.scenes, save, player_id)
     else:
         from Game import conduct
         detail["conduct"] = conduct.player_history(player_id)                 # dossier public : incidents depuis son arrivée dans la ligue
@@ -237,6 +239,8 @@ def player_detail(save, player_id):
         from Game import memories, personas
         if personas.enabled(save):
             detail["persona"] = {**personas.view(player_id), "mine": bool(own)}              # réputation : tags observés, surnom
+        from Game import special_skills
+        detail["scenes"] = memories.safe(special_skills.scenes, save, player_id)          # ce que vos compétences permettent avec lui
         if memories.enabled(save):
             detail["memories"] = memories.safe(memories.of_person, player_id) or []      # ses souvenirs les plus forts (rien si rien de marquant)
         k = conduct.known_character(player_id)                                  # le niveau reste caché tant que vous ne l'avez pas appris

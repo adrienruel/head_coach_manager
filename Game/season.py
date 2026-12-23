@@ -425,6 +425,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     from Game import memories
     memories.safe(memories.on_games, save, week, rows, game_ids, playoffs)            # les rares moments dont on se souviendra
     from Game import personas
+    from Game import special_skills
+    memories.safe(special_skills.on_week, save, week, players)                       # main de fer, meneurs d'hommes
     memories.safe(personas.on_week, save, week, players, injuries, events, [e for e in (memories.game_events(int(save["year"]), g) for g in game_ids) if e])     # réputations : les preuves de la semaine
     from Game import playbook_learning
     playbook_learning.week_update(save, week, game_ids, teams=set(contexts) if playoffs else None)     # entraînement sur les jeux du meeting + snaps du match
@@ -834,7 +836,7 @@ def extend_player(save, player_id, salary, years, guarantee=None):
     if RN.walked(save, key):
         return {"accepted": False, "ask": ask, "walked": True, **RN.view(save, key),
                 "reason": "He has had enough of the negotiation: no more talks about an extension this season."}
-    target = ask * gm_mod.user_negotiation_factor(save)
+    target = ask * gm_mod.user_negotiation_factor(save, player_id)
     ok, why = PS.extension_decision(target, salary * credit, bool(st["refuses_extension"]))
     if not ok:
         from FootballEngine import knowledge
@@ -1011,6 +1013,10 @@ def compute_awards(save):
     from Game import memories
     from Game import personas
     memories.safe(personas.on_season_end, save)                      # réputations de la saison, rachats
+    from Game import special_skills
+    champs = f"{hall_of_fame.CHAMPIONS}"
+    won = pd.read_csv(champs) if os.path.exists(champs) else pd.DataFrame(columns=["year", "champion"])
+    memories.safe(special_skills.on_season_end, save, int(wins.get(save.get("team"), 0)), bool(((won["year"] == year) & (won["champion"] == save.get("team"))).any()))     # promesses, expérience
     memories.safe(memories.on_season_end, save)                      # avec le recul : contrats, steals et flops, bilan des échanges, records
     try:
         from Game import news

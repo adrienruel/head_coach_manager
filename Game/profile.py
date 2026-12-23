@@ -41,7 +41,9 @@ def build(mode, character, rng=None):
     if sum(coach_boosts.values()) + sum(gm_boosts.values()) > pool(mode):
         raise ValueError(f"You have {pool(mode)} points at maximum.")
     side = character.get("side") or "offense"
-    out = {"coach": None, "gm": None, "side": side}
+    from Game import special_skills
+    out = {"coach": None, "gm": None, "side": side,
+           "skills": special_skills.at_creation({r for r, ok in (("hc", mode in HAS_COACH), ("gm", mode in HAS_GM)) if ok}, character.get("skills"))}
     if mode in HAS_COACH:
         out["coach"] = oc_career.new_character(name, character.get("age"), character.get("scheme"), coach_boosts, rng=rng, side=side, points=pool(mode))
     if mode in HAS_GM:
@@ -51,6 +53,8 @@ def build(mode, character, rng=None):
 
 def install(save, built, mode):
     """Place le personnage dans la sauvegarde : fiche GM, et coach installé comme head coach de l'équipe (mode Carrière : coordinateur, voir oc_career)."""
+    if built.get("skills"):
+        save["skills"] = dict(built["skills"])                              # compétences spéciales (Game/special_skills.py)
     if built.get("gm"):
         save["user_gm"] = built["gm"]
     if built.get("coach") and mode != "career":

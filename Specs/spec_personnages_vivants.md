@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lot 1 (souvenirs), lot 2 (prospects emblématiques) et présentation du match en 3D codés le 23/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -183,6 +183,12 @@ Un tag résume ce qu'on a **observé**. Il n'apparaît qu'une fois les preuves r
 - Choisi dans des listes par poste et déclencheur ; le LLM peut en proposer, après validation.
 - Vous pouvez renommer un joueur de votre équipe.
 
+### 7.1 Choix faits au lot 3 (`Game/personas.py`, `Game/nicknames.py`)
+
+- Un tag demande un trait marqué et des preuves accumulées ; deux tags affichés au plus. Seul le rachat a un effet, sur le risque d'incident.
+- **Mesuré** sur cinq saisons simulées : 305 joueurs sous contrat sur 2163 ont une réputation, soit environ 9 par équipe ; 21 surnoms gagnés en tout ; entre 5 et 15 souvenirs par saison.
+- **Réglage** : Season > Settings > Reputations, ou `PERSONAS=off`.
+
 ## 8. Compétences spéciales du head coach et du GM
 
 | Compétence | Rôle | Effet | Limite ou risque |
@@ -198,6 +204,21 @@ Un tag résume ce qu'on a **observé**. Il n'apparaît qu'une fois les preuves r
 **Grand frère** : on choisit une approche (écouter, recadrer, responsabiliser). La réussite **augmente les chances du tirage de rachat** ; elle ne rend pas Repenti sur-le-champ, et la saison sans incident reste exigée. Un échec coûte du moral et peut fuiter dans la presse. Une tentative par joueur et par saison. Le jeu affiche une estimation (faible, incertaine, bonne).
 
 Acquisition : une compétence à la création (`Game/profile.py`), d'autres par la carrière, 3 au plus. Les HC et GM de l'IA en ont aussi. Un ancien Repenti devenu coach a de bonnes chances d'être Grand frère.
+
+### 8.1 Choix faits au lot 4 (`Game/special_skills.py`)
+
+- **Noms en jeu** : Big Brother, Leader of Men, Teacher, Iron Fist (coach) ; Smooth Talker, Investigator, Shark (GM).
+- **Acquisition** : une par rôle à la création, la 2e après 3 saisons, la 3e après 7 ; un titre compte pour deux saisons de plus. Une partie en cours choisit sa première compétence sur la page Staff.
+- **IA** : tirées de l'identifiant et des attributs du coach ou du GM, deux au plus, rien à stocker. Leurs effets sont automatiques. Un ancien Repenti devenu coach est Big Brother 8 fois sur 10 environ. L'Investigator de l'IA n'a pas encore d'effet.
+- **Big Brother** : écouter porte sur les sensibles, recadrer sur les autres, responsabiliser sur ceux qui ont l'étoffe d'un cadre ; aucune approche ne domine (48 % de réussite chacune en moyenne, 60 % en choisissant la bonne). Réussi : 20 points de plus au tirage de rachat. Raté : moral en baisse, fuite dans la presse une fois sur trois (article). L'estimation affichée a une marge d'erreur.
+- **Leader of Men** : possible sous 50 de moral moyen des titulaires, trois tons, 5 à 12 points gagnés selon le groupe.
+- **Teacher** : une séance fait gagner environ 10 % du chemin restant sur les jeux de la feuille d'appels ; l'équipe perd sa séance de jeux suivante. Une fois par semaine.
+- **Iron Fist** : 30 % d'incidents en moins, les plus sensibles perdent un peu de moral chaque semaine.
+- **Smooth Talker** : 3 fois par saison, prix 10 % plus bas et préférence à offre égale, avec une promesse (être titulaire, ou 10 victoires) jugée en fin de saison. Une promesse rompue coûte 20 points de moral et rend les suivantes moins crédibles.
+- **Investigator** : 3 enquêtes par saison (caractère, sincérité d'un Repenti), justes 4 fois sur 5.
+- **Shark** : 12 points d'échange en plus, 4 de moins à chaque échange conclu, jusqu'à la saison suivante.
+- **Scènes** : boutons sur la fiche du joueur, répliques écrites dans le code. [ ] Les faire formuler par le LLM reste à faire.
+- **Réglage** : Season > Settings > Special skills, ou `SKILLS=off`.
 
 ## 9. Presse : les meilleurs prospects
 
@@ -319,7 +340,7 @@ On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si 
 - [x] La taille de chaque classe est inchangée.
 - [x] Sur de nombreuses carrières, un même personnage réussit parfois et échoue parfois.
 - [ ] Les taux de gems et de busts restent stables (`python -m Game.league_health`).
-- [ ] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
+- [x] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
 - [x] Une sauvegarde existante se charge avec une mémoire vide.
 - [x] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
 - [ ] Hall of Famers par tour de draft (ci-dessous).

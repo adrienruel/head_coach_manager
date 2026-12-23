@@ -89,7 +89,7 @@ async function goHome(){
   try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Back to Home")}catch(e){toast(e.message,true)}
 }
 /* création du personnage : coach et / ou GM selon le mode, un seul pool de points */
-const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{},gm_boosts:{}};
+const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{},gm_boosts:{},skills:{hc:"big_brother",gm:"smooth_talker"}};
 const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Zone Blitz (LeBeau)","Multiple (Hybrid)"];
 function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
 const CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
@@ -121,10 +121,10 @@ function charCard(){
     <button class="btn" onclick="previewScheme()">🧠 Preview this system</button>`:""}</div>
     ${coach?`<p class="muted mt6 mb0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
     <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>
-    ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(CHAR_ATTRS,CHAR.boosts,"coach")}`:""}
-    ${gm?`<h3 style="margin:8px 0 2px">GM</h3>${charTable(CHAR_GM_ATTRS,CHAR.gm_boosts,"gm")}`:""}</div>`;
+    ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(CHAR_ATTRS,CHAR.boosts,"coach")}${skillPick("hc")}`:""}
+    ${gm?`<h3 style="margin:8px 0 2px">GM</h3>${charTable(CHAR_GM_ATTRS,CHAR.gm_boosts,"gm")}${skillPick("gm")}`:""}</div>`;
 }
-const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{}});
+const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{},skills:{hc:charHasCoach()?CHAR.skills.hc:null,gm:charHasGm()?CHAR.skills.gm:null}});
 async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   if(!await uiConfirm(`Start with the ${team}?`))return;

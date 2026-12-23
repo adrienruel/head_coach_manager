@@ -44,7 +44,7 @@ class InOffer(Base):
         super().setUp()
         mk = pd.Series({"A": 8_000_000.0, "B": 10_000_000.0, "C": 2_000_000.0, "F": 8_000_000.0})
         self.patches = [mock.patch.object(OFF, "market", lambda s, r: mk), mock.patch.object(OFF, "team_cap", lambda s, t: 500e6),
-                        mock.patch.object(OFF, "write_save", lambda s: None), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s: 1.0),
+                        mock.patch.object(OFF, "write_save", lambda s: None), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s, *_: 1.0),
                         mock.patch.object(OFF, "resign_asks", lambda s, r, ids=None: (mk, mk)),
                         mock.patch("FootballEngine.knowledge.loyalty", lambda pid: 50.0)]
         for p in self.patches:
@@ -83,7 +83,7 @@ class InExtension(Base):
                         mock.patch.object(SE, "team_cap", lambda s, t: 500e6), mock.patch.object(SE, "write_save", lambda s: None),
                         mock.patch.object(SE, "write_status", lambda s: None), mock.patch.object(SE, "load_status", lambda: status),
                         mock.patch.object(SE.PS, "ensure", lambda st, r, ids: status),
-                        mock.patch.object(OFF, "market", lambda s, r: mk), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s: 1.0),
+                        mock.patch.object(OFF, "market", lambda s, r: mk), mock.patch.object(OFF.gm, "user_negotiation_factor", lambda s, *_: 1.0),
                         mock.patch("FootballEngine.knowledge.loyalty", lambda pid: 50.0)]
         for p in self.patches:
             p.start()

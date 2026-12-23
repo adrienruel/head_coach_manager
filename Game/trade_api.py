@@ -179,7 +179,8 @@ class TradeContext:
     def trading_skill(self, team):
         """Talent de son GM en échanges (50 sans GM : équipe moyenne)."""
         g = self.gms.get(team)
-        return float(g["trading"]) if g else 50.0
+        from Game import special_skills
+        return float(g["trading"]) + (special_skills.AI_SHARK if special_skills.ai_has(self.save, team, "shark") else 0.0) if g else 50.0
 
     def picks(self, team):
         """
@@ -533,6 +534,8 @@ def execute_player_trade(save, other, give, get, give_picks=(), get_picks=()):
                 {**{k: other for k in give_picks}, **{k: me for k in get_picks}})
     if clock_keys & set(get_picks):
         _take_over_clock(save)
+    from Game import special_skills
+    special_skills.on_trade(save)                                             # requin : les autres GM se méfient un peu plus
     if save["phase"] == "season":
         import Rosters.rosters_functions as rf
         rf.fill_roster(other)

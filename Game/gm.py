@@ -55,14 +55,14 @@ def new_user_gm(name="You"):
     return {"name": name, "negotiation": USER_START_SKILL, "trading": USER_START_SKILL, "seasons": 0}
 
 
-def user_negotiation_factor(save):
-    """Multiplicateur de salaire que vous obtenez (0,92 à 1,08 selon votre négociation) ; 1,0 si un GM IA tient ce rôle."""
+def user_negotiation_factor(save, player_id=None):
+    """Multiplicateur de salaire que vous obtenez (0,92 à 1,08 selon votre négociation) ; 1,0 si un GM IA tient ce rôle. Moins pour un joueur que votre beau parleur a convaincu."""
     from Game import modes
     g = save.get("user_gm")
     if not (g and modes.controls_gm(save)):
         return 1.0
-    from Game import assistant_gm
-    return G.price_factor(assistant_gm.effective(save, "negotiation"))          # avec l'aide de votre GM adjoint
+    from Game import assistant_gm, special_skills
+    return special_skills.ask_factor(save, player_id) * G.price_factor(assistant_gm.effective(save, "negotiation"))          # avec l'aide de votre GM adjoint
 
 
 def user_trading_skill(save):
@@ -70,8 +70,8 @@ def user_trading_skill(save):
     g = save.get("user_gm")
     if not (g and modes.controls_gm(save)):
         return 50.0
-    from Game import assistant_gm
-    return float(assistant_gm.effective(save, "trading"))
+    from Game import assistant_gm, special_skills
+    return float(assistant_gm.effective(save, "trading")) + special_skills.shark_edge(save)
 
 
 def progress_user_gm(save, rng=None):
@@ -91,7 +91,8 @@ def trading_skills():
 
 
 def negotiation_factors():
-    return {t: G.price_factor(g["negotiation"]) for t, g in by_team().items()}
+    from Game import special_skills
+    return {t: G.price_factor(g["negotiation"]) * (special_skills.AI_CHARM if special_skills.ai_has(None, t, "smooth_talker") else 1.0) for t, g in by_team().items()}
 
 
 def _write_philosophy(df):

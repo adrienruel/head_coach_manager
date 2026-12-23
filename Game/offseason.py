@@ -163,7 +163,7 @@ def offer_resign(save, player_id, salary, years, guarantee=None):
         return {"accepted": False, "walked": True, "ask": ask, **RN.view(save, player_id),
                 "reason": "He has had enough of the negotiation: he will test free agency (only the franchise tag can keep him)."}
     g, credit = _offer_guarantee(save, ratings, player_id, guarantee, years)
-    needed = ask * 0.97 * gm.user_negotiation_factor(save)                 # un bon négociateur obtient son joueur pour moins cher ; garantie et durée comptent pour lui
+    needed = ask * 0.97 * gm.user_negotiation_factor(save, player_id)                 # un bon négociateur obtient son joueur pour moins cher ; garantie et durée comptent pour lui
     if salary * credit < needed:
         from FootballEngine import knowledge
         irritation, gained, quit_ = RN.refuse(save, player_id, 1.0 - salary * credit / needed, knowledge.loyalty(str(player_id)))
@@ -413,7 +413,7 @@ def sign_free_agent(save, player_id, salary, years, guarantee=None):
     salary, years = int(salary), int(years)
     if not 1 <= years <= 5:
         raise ValueError("Duration between 1 and 5 years.")
-    asking = float(fa["asking"].get(player_id, market(save, ratings)[player_id] * 0.9)) * gm.user_negotiation_factor(save)
+    asking = float(fa["asking"].get(player_id, market(save, ratings)[player_id] * 0.9)) * gm.user_negotiation_factor(save, player_id)
     reserved = sum(b["max"] for pid, b in fa["bids"].items() if pid != player_id)
     payroll = ct[ct["Team"] == ti]["Offer"].sum()
     if payroll + reserved + salary > team_cap(save, ti):
@@ -616,7 +616,9 @@ def advance_fa_week(save):
     states = _fa_team_states(save, ratings, rt, ct, ev, [p["player_id"] for p in players])
     rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}-{week}".encode()))
     ai_for_user = not modes.controls_gm(save)
-    res = FA.resolve_week(players, states, {} if ai_for_user else fa["bids"], week, rng, user_team=None if ai_for_user else save["team"])
+    from Game import special_skills
+    mine = {p: {**b, "charm": special_skills.bid_credit(save, p)} for p, b in fa["bids"].items()}              # un joueur que vous avez convaincu vous préfère à offre égale
+    res = FA.resolve_week(players, states, {} if ai_for_user else mine, week, rng, user_team=None if ai_for_user else save["team"])
 
     teams = teams_info()["Team"].tolist()
     new_rt, new_ct, log = [], [], []
