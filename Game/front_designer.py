@@ -1,4 +1,4 @@
-"""Écran « Front designer » : le joueur place sa ligne et ses linebackers (FootballEngine/custom_front), teste et enregistre ; appelable en match."""
+"""Écran « Front designer » : le joueur place sa ligne, ses linebackers et, s'il le veut, ses corners et ses safeties (FootballEngine/custom_front), teste et enregistre ; appelable en match."""
 from typing import Dict
 
 from FootballEngine import custom_front as CF, front_lab as LAB, geometry as G, team_settings as TS
@@ -12,6 +12,7 @@ def view(save, personnel: str = "4-3", front: str = "base"):
     front = front if front_allowed(front, personnel) and front in DEF_FRONTS else "base"
     return {"personnel": list(DEF_PERSONNEL), "fronts": [{"id": k, "label": f.name} for k, f in DEF_FRONTS.items() if personnel in f.personnel],
             "design": {"personnel": personnel, "spots": CF.start(personnel, front)},
+            "backs": [s for s in CF.start(personnel, front, backs=True) if s[1] in CF.BACKS],
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)]},
             "saved": saved_view(save)}
 
@@ -24,7 +25,7 @@ def saved_view(save):
     if not mine:
         return []
     players = PL.defense_players()
-    rows = players[(players["team"] == save["team"]) & players["position"].isin(["DL", "LB"])] if len(players) else players
+    rows = players[(players["team"] == save["team"]) & players["position"].isin(["DL", "LB"])] if len(players) else players        # la maîtrise du front : ligne et linebackers
     book = PL.Book(players) if len(rows) else None
     out = []
     for d in mine:
@@ -39,7 +40,7 @@ def preview(save, body: dict):
         d = CF.clean({**(body.get("design") or {}), "name": "preview"})
     except (TypeError, ValueError, IndexError) as e:
         return {"error": str(e)}
-    return {"error": "", "design": {"personnel": d["personnel"], "spots": d["spots"]}, "gaps": CF.gaps(d), "technique": CF.technique(d)}
+    return {"error": "", "design": {"personnel": d["personnel"], "spots": d["spots"]}, "gaps": CF.gaps(d), "technique": CF.technique(d), "box": CF.box(d)}
 
 
 def save_front(save, body: dict):

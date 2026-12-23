@@ -138,3 +138,53 @@ class Stack335(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FrontBacks(unittest.TestCase):
+    """Corners et safeties placés par le joueur (facultatif)."""
+
+    def test_backs_are_optional_all_or_none(self):
+        front()
+        d = front(spots=CF.start("4-3", backs=True))
+        self.assertEqual(sorted({s[1] for s in d["spots"]}), ["CB", "DL", "LB", "S"])
+        with self.assertRaises(ValueError):
+            front(spots=CF.start("4-3", backs=True)[:-1])
+
+    def test_ids_differ_with_backs(self):
+        self.assertNotEqual(CF.front_id(front()), CF.front_id(front(spots=CF.start("4-3", backs=True))))
+
+    def test_box_counts_safeties(self):
+        spots = CF.start("4-3", backs=True)
+        for s in spots:
+            if s[0] == "S1":
+                s[2], s[3] = 5.5, 2.5
+        d = front(spots=spots)
+        before = CF.box(front(spots=CF.start("4-3", backs=True)))
+        self.assertEqual(CF.box(d)["safeties"], before["safeties"] + 1)
+        self.assertEqual(CF.box(d)["total"], before["total"] + 1)
+
+    def test_engine_lines_up_the_backs_there_and_keeps_their_job(self):
+        spots = CF.start("4-3", backs=True)
+        for s in spots:
+            if s[0] == "S1":
+                s[2], s[3] = 4.0, 3.0
+            if s[1] == "CB":
+                s[2] = 1.0
+        d = front(spots=spots)
+        from FootballEngine.playbook import OFF_PERSONNEL
+        th = roster.load_team("Patriots").fresh()
+        off = R.build_off_unit(th, OFF_PERSONNEL["11"], "pass")
+        dfn = R.build_def_unit(roster.load_team("Patriots").fresh(), DEF_PERSONNEL["4-3"])
+        dfn.front = CF.front_id(d)
+        slots = G.offense_alignment(off, "shotgun", 30.0, G.MID)
+        out, jobs = G.defense_alignment(dfn, "cover_3", dfn.dl, slots, 30.0, G.MID)
+        got = sorted((round(s.x - 30.0, 2), round(s.y - G.MID, 2)) for s in out if s.group in ("CB", "S"))
+        self.assertEqual(got, sorted((s[2], s[3]) for s in d["spots"] if s[1] in ("CB", "S")))
+        self.assertTrue(all(id(s.player) in jobs for s in out if s.group in ("CB", "S")))
+
+    def test_designer_preview_reports_box(self):
+        out = FD.preview(SAVE, {"design": {"personnel": "4-3", "spots": CF.start("4-3", backs=True)}})
+        self.assertEqual(out["error"], "")
+        self.assertTrue(out["box"]["placed"])
+        self.assertTrue(all(s[1] in ("DL", "LB", "CB", "S") for s in out["design"]["spots"]))
+        self.assertEqual(len(FD.view(SAVE, "nickel")["backs"]), 5)

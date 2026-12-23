@@ -121,6 +121,7 @@ Run concept: `{{"kind": "run", "name", "hole", "scheme", "pullers", "action", "c
 ### Fronts: `fronts`
 `{{"name", "personnel", "spots": [[label, "DL" or "LB", dx, dy], ...]}}`: every DL and LB of the personnel.
 DL `dx` {CFR.LIMITS["DL"][0]} to {CFR.LIMITS["DL"][1]} and `|dy| <= {CFR.LINE_WIDTH}`; LB `dx` {CFR.LIMITS["LB"][0]} to {CFR.LIMITS["LB"][1]}. At least half of the linemen on each side of the center, at most one per side with `|dy| > {CFR.EDGE_SPOT}`, players at least {CFR.MIN_GAP} yard apart.
+Optionally also every `"CB"` (`dx` {CFR.LIMITS["CB"][0]} to {CFR.LIMITS["CB"][1]}) and every `"S"` (`dx` {CFR.LIMITS["S"][0]} to {CFR.LIMITS["S"][1]}), `|dy| <= {CFR.MAX_WIDTH_DB}`: all of them or none (a safety in the box, press or off corners); without them the coverage places the backs, which keep the job of the coverage.
 
 ### Player ids for pressures and coverages
 `dl1..`, `lb1..`, `cb1..`, `s1..`, up to the personnel's counts. `dl1` and `lb1` are the closest to the offense's right, the highest number the offense's left. `cb1` takes the first receiver, `s1` is the safety to the offense's left.
