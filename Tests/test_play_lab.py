@@ -76,6 +76,23 @@ class Tags(unittest.TestCase):
         self.assertIn(g["verdict"], ("ok", "bad", "too_strong"))
         self.assertIn("off_tag", g)
 
+    def test_profile_tags_what_a_play_beats(self):
+        r = L.profile("pa_post", 60)
+        self.assertLessEqual(len([t for t in r["tags"] if t["kind"] == "beater"]), L.TAG_MAX_EACH)
+        for t in r["tags"]:
+            self.assertGreaterEqual(abs(t["gain"]), L.TAG_MIN_GAIN)
+            self.assertIn(t["tag"], L.OFFENSE_TAGS)
+        self.assertEqual(set(r["values"]), set(L.COVERAGES) | {"blitz"})
+
+    def test_profile_of_a_run_only_looks_at_the_blitz(self):
+        r = L.profile("inside_center", 30)
+        self.assertEqual(set(r["values"]), {"cover_3", "blitz"})
+        self.assertTrue(all(t["tag"] == "blitz_beater" for t in r["tags"]))
+
+    def test_check_carries_the_profile(self):
+        from Tests.test_custom_play import smash
+        self.assertIn("tags", L.check(smash(), 12)["profile"])
+
 
 if __name__ == "__main__":
     unittest.main()

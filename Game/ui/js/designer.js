@@ -152,9 +152,17 @@ function dsgResult(){
   const word={too_strong:`<b class="bad">Too strong: it still gains against a defense that expects it.</b>`,bad:`<b class="warn">Weak: it gains little even against an unprepared defense.</b>`,ok:`<b class="good">Balanced.</b>`}[r.custom.verdict];
   const tg=r.tags&&r.custom.kind==="pass"?(r.tags.too_strong?`<p><b class="bad">Tags too strong: a correct "beater" tag adds ${r.tags.gain.toFixed(1)} yards per snap (normal: about 1).</b></p>`
     :`<p class="muted fs12">Offense tags (cover 2 beater, man beater...): the right tag adds ${r.tags.gain.toFixed(1)} yards, a wrong one costs ${r.tags.cost.toFixed(1)}.</p>`):"";
-  return `<div class="card"><h2>Play test</h2>${same?"":`<p class="warn">You changed the play since this test.</p>`}<p>${word}</p>${tg}
+  const pf=r.profile&&r.profile.tags?dsgProfile(r.profile):"";
+  return `<div class="card"><h2>Play test</h2>${same?"":`<p class="warn">You changed the play since this test.</p>`}<p>${word}</p>${tg}${pf}
     <table><thead><tr><th>Yards per snap</th><th>Unprepared defense</th><th>Prepared defense</th></tr></thead><tbody>${row("Your play",r.custom)}${row(r.design.concept?(r.design.concept.kind==="run"?"Book run of the same family":"Book pass of the same depth"):"Original play",r.base)}</tbody></table>
     <p class="muted fs12">An interception or lost fumble counts as -45 yards. The warning never blocks you.</p></div>`;
+}
+/* contre quoi le jeu est bon : « cover 2 beater » si il rapporte nettement plus contre cette couverture que sa moyenne, « weak vs » si nettement moins */
+function dsgProfile(p){
+  const name=t=>t.replace(/_beater$/,"").replace(/_/g," "), who=r=>r.tag==="blitz_beater"?"the blitz":name(r.tag);
+  const chips=p.tags.map(r=>r.kind==="beater"?`<span class="chip good" title="+${r.gain.toFixed(1)} yards per snap above its average">${esc(name(r.tag)==="blitz"?"blitz beater":name(r.tag)+" beater")} <span class="muted">+${r.gain.toFixed(1)}</span></span>`
+    :`<span class="chip bad" title="${r.gain.toFixed(1)} yards per snap below its average">weak vs ${esc(who(r))} <span class="muted">${r.gain.toFixed(1)}</span></span>`).join(" ");
+  return `<p><b>What it beats</b> ${chips||`<span class="muted">nothing stands out: it works about the same against every coverage.</span>`}</p>`;
 }
 /* la conception dans la forme que le serveur renvoie avec le résultat (mêmes clés, même ordre) */
 const dsgStable=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);

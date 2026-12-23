@@ -87,7 +87,7 @@ def clean(packages: Optional[dict]) -> Optional[dict]:
                 raise ValueError(f"Unknown package: {key}")
             for slot, pid in (row or {}).items():
                 if slot not in slots(side, key):
-                    raise ValueError(f"This spot does not exist in {keys(side).get(key, "this formation")}: {slot}")
+                    raise ValueError(f"This spot does not exist in {keys(side).get(key, 'this formation')}: {slot}")
                 if pid:
                     if pid in out.get(side, {}).get(key, {}).values():
                         raise ValueError("The same player cannot fill two spots.")
