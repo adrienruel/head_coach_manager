@@ -289,7 +289,9 @@ function weekCard(m,wd){
   else if(wd.day==="sat")body=saturdayCard()+`<div class="card mt8">${next}</div>`;
   else if(wd.day==="sun")body=`<div class="card"><h2>Sunday · Game Day</h2>${accumHtml(wd)}${matchButtons(m)}</div>`;
   else{
-    const cur=wd.days.find(d=>d.id===wd.day).choice||{offense:null,defense:null};
+    const curDay=wd.days.find(d=>d.id===wd.day);
+    if(curDay.team_building)return stepper+`<div class="card"><h2>${curDay.label} · Team building</h2><p class="muted">Today's practice is replaced by a team building session: morale +3 for everyone and team cohesion up. Untick it below to practice instead.</p>${accumHtml(wd)}${next}</div>`+bld;
+    const cur=curDay.choice||{offense:null,defense:null};
     const sel=(side,list,v)=>`<select onchange="trainPick('${wd.day}','${side}',this.value)"><option value="">Light session (no focus)</option>${list.map(o=>`<option value="${o.id}" ${o.id===v?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`;
     body=`<div class="card"><h2>${wd.days.find(d=>d.id===wd.day).label} · Practice</h2>
       <p class="muted">An offensive focus (you improve this play family) and a defensive one (you reduce their offense's performance on this family). Repeated days on the same focus accumulate; each loaded session increases the risk of practice injury (currently ×${wd.injury_risk}).</p>
