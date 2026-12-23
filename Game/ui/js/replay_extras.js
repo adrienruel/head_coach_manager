@@ -8,7 +8,7 @@ const RHUD=(()=>{
   function call(p){
     const o=p.offense,d=p.defense,y=Math.abs(p.yards||0),m=k=>p.trace&&p.trace.marks.some(x=>x.type===k);
     if(p.id==="presnap"||!p.type||p.replay)return null;
-    if(p.hl==="td")return["TOUCHDOWN!",o];
+    if(p.hl==="td")return["TOUCHDOWN!",p.result==="interception"?d:o];
     if(p.type==="field_goal"||p.type==="extra_point")return p.result==="good"?["IT'S GOOD!",o]:[m("block")?"BLOCKED!":"NO GOOD",d];
     if(p.type==="two_point")return p.result==="good"?["TWO-POINT CONVERSION!",o]:["NO GOOD",d];
     if(p.result==="safety")return["SAFETY!",d];

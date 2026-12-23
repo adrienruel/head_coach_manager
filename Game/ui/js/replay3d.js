@@ -62,7 +62,7 @@ function prep(p){
   q.reach=[];const land=q.got||q.dead;
   if(land){const k=clamp(Math.round(land.t/dt),0,n-1),w=q.got?who(q.got):-1;if(w>=0)q.reach.push(w);else if(q.dead)for(const t of["O","D"]){let b=-1,d=2.3;for(let i=0;i<N;i++)if(q.pl[i].t===t){const x=Math.hypot(q.pos[i][k][0]-q.b[k][0],q.pos[i][k][1]-q.b[k][1]);if(x<d){d=x;b=i}}if(b>=0)q.reach.push(b)}}
   q.landT=land?land.t:q.good?q.T:0;
-  q.cheer=p.hl==="td"||p.hl==="big"?"O":p.hl==="sack"||p.hl==="turnover"?"D":"";
+  q.six=p.hl==="td"&&p.result==="interception";q.cheer=q.six?"D":p.hl==="td"||p.hl==="big"?"O":p.hl==="sack"||p.hl==="turnover"?"D":"";
   acting(q,tr,who,mk,land);
   q.vel=q.pos.map(a=>a.map((_,k)=>{const u=Math.max(0,k-1),v=Math.min(n-1,k+1),d=(v-u)*dt||1;return[(a[v][0]-a[u][0])/d,(a[v][1]-a[u][1])/d]}));
   q.dist=q.pos.map(a=>{let s=0;return a.map((c,k)=>{if(k)s+=Math.hypot(c[0]-a[k-1][0],c[1]-a[k-1][1]);return s})});
@@ -102,7 +102,7 @@ function acting(q,tr,who,mk,land){
   if(q.how==="touchdown"&&q.last>=0&&!q.ret){let d=9;for(let i=0;i<N;i++)if(q.pl[i].t!==q.pl[q.last].t)d=Math.min(d,gap(i,q.last,n-1));q.duck=d<2.4?1:0}
   q.stretch=q.final>=0&&!q.sk&&q.how==="tackled"&&p.down>0&&p.dist>0&&Math.abs((p.yards||0)-p.dist)<=1;
   /* la fête : un homme au centre, son geste, et ceux qui courent vers lui */
-  q.star=p.hl==="td"?q.last:p.hl==="sack"?q.tk:p.hl==="turnover"&&q.got&&q.got.type==="interception"?q.last:-1;
+  q.star=p.hl==="td"?(q.last>=0?q.last:q.h.reduce((a,x)=>x>=0?x:a,-1)):p.hl==="sack"?q.tk:p.hl==="turnover"&&q.got&&q.got.type==="interception"?q.last:-1;
   if(q.star>=0){q.party=hash(q.pl[q.star].i||q.pl[q.star].n)%6;q.mob=q.pl.map((x,i)=>({i,d:gap(i,q.star,n-1)})).filter(x=>x.i!==q.star&&q.pl[x.i].t===q.pl[q.star].t&&x.d<26).sort((a,b)=>a.d-b.d).slice(0,6).map((x,j,l)=>({i:x.i,a:PI+(l.length>1?j/(l.length-1)-.5:0)*3.5,d:x.d}))}}
 const at=(len,t,dt)=>{const f=clamp(t/dt,0,len-1),k=Math.max(0,Math.min(len-2,Math.floor(f)));return[k,f-k]};
 function posAt(a,t,dt){const[k,u]=at(a.length,t,dt),g=i=>a[clamp(i,0,a.length-1)],p0=g(k-1),p1=g(k),p2=g(k+1),p3=g(k+2);
@@ -384,7 +384,8 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   if(api.cam==="tv"){p=V(31,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
   else if(api.cam==="ground"&&q){const h=q.holder(Math.max(t,0)),i=api.focus!==undefined?api.focus:t<0&&q.qb>=0?q.qb:h>=0?h:q.reach.length?q.reach[0]:q.last>=0?q.last:0,o=rigs[i].root.position;p=V(o.x+2.6,1.55,o.z+5.3);l=V(o.x-.3,1.15,o.z-4);fov=50;if(api.focus!==undefined){p=V(o.x+3.9,2.3,o.z+2.4);l=V(o.x,.95,o.z);fov=34}}
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}
-  else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.2-Math.min(1,d*.05),b.z<z0?b.z+15+lag:z0+15);l=V(bx,.9,Math.min(z0-5.5,b.z-5))}               // plus l'action s'éloigne, plus la caméra la rattrape
+  else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.2-Math.min(1,d*.05),b.z<z0?b.z+15+lag:z0+15);l=V(bx,.9,Math.min(z0-5.5,b.z-5));
+    if(q&&q.got&&q.got.type==="interception"&&t>q.got.t){const u=sm(0,1.1,t-q.got.t);p.z=mix(p.z,Math.min(20.5,b.z+15),u);l.z=mix(l.z,b.z-3,u)}}               // plus l'action s'éloigne, plus la caméra la rattrape
   if(q&&q.place&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
   else if(q&&q.how==="touchdown"&&t>q.end+.75&&q.last>=0){const o=rigs[q.last].root.position,a=tdAngle(q)+(t-q.end)*.18;p=V(o.x+Math.sin(a)*4.8,1.7,o.z+Math.cos(a)*4.8);l=V(o.x,1.25,o.z);fov=44}                      // touchdown : gros plan sur le marqueur
   if(asp<1.05)fov*=api.cam==="tv"?1.7:1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}

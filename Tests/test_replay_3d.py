@@ -65,6 +65,22 @@ class Payload(unittest.TestCase):
         self.assertTrue(air and all(z > 10 for z in air))
 
 
+class InterceptionReturns(unittest.TestCase):
+    def test_the_return_is_shown_up_to_the_spot_where_the_next_play_starts(self):
+        seen = 0
+        for seed in range(8):
+            r = simulate_game(roster.load_team("Bears"), roster.load_team("Chiefs"), seed=seed, engine="2d", keep_traces=True)
+            for a, b in zip(r.events, r.events[1:]):
+                if a.result != "interception" or a.touchdown or b.situation.quarter != a.situation.quarter or b.situation.yard_line == 20:
+                    continue
+                t = a.trace
+                m = next(x for x in t["marks"] if x["type"] == "interception")
+                i = [p["id"] for p in t["players"]].index(m["player"])
+                self.assertAlmostEqual(100 - t["frames"][-1][2 * i] / t["scale"], b.situation.yard_line, delta=1.1)
+                seen += 1
+        self.assertGreater(seen, 3)
+
+
 class Storage(unittest.TestCase):
     def test_a_stored_replay_comes_back_identical_and_much_smaller(self):
         r = simulate_game(roster.load_team("Bears"), roster.load_team("Chiefs"), seed=2, engine="2d", keep_traces=True)

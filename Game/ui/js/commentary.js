@@ -47,12 +47,13 @@ const COMM=(()=>{
     if(w&&run&&p.result!=="fumble"){const a=T(w);a.car++;a.ry+=y;if(p.hl==="td")a.td++;if(a.ry>=50&&a.ry-y<50)extra=`${w} is over 50 yards on the ground.`;else if(a.ry>=100&&a.ry-y<100)extra=`That is a 100-yard day for ${w}!`;else if(a.car>=10&&a.car%5===0)extra=`${a.car} carries for ${w}, ${a.ry} yards.`}
     if(w&&pass&&p.result!=="incomplete"&&!mark(p,"interception")){const a=T(w);a.rec++;a.cy+=y;if(p.hl==="td")a.td++;if(a.cy>=100&&a.cy-y<100)extra=`${w} goes over 100 receiving yards!`;else if(a.rec>=4)extra=pick("rec",[`His ${count(a.rec)} catch today.`,`${a.rec} catches now for ${w}.`])}
     const long=drive.n>=9&&p.hl==="td"?` ${drive.n} plays on that drive.`:"";let text="";
-    if(p.hl==="td"){big=true;text=pick("td",[`Touchdown, ${p.offense}!`,`${w||p.offense} in for the touchdown!`,`He's in! Touchdown ${p.offense}!`])+(w&&tally[w]&&tally[w].td>1?` His ${count(tally[w].td)} of the day.`:long)+s}
+    if(p.hl==="td"&&p.result==="interception"){big=true;const k=name(p,mark(p,"interception"));text=pick("six",[`Pick six! ${k||p.defense} takes it all the way!`,`Intercepted and returned for a touchdown by ${k||p.defense}!`])+(sc?` ${p.defense} ${sc[p.defense]}, ${p.offense} ${sc[p.offense]}.`:"")}
+    else if(p.hl==="td"){big=true;text=pick("td",[`Touchdown, ${p.offense}!`,`${w||p.offense} in for the touchdown!`,`He's in! Touchdown ${p.offense}!`])+(w&&tally[w]&&tally[w].td>1?` His ${count(tally[w].td)} of the day.`:long)+s}
     else if(p.type==="field_goal")text=p.result==="good"?pick("fgg",["It's good.","Right down the middle."])+s:pick("fgn",["No good! That is a big miss.","He pushed it! No good."]);
     else if(p.type==="extra_point")text=p.result==="good"?"Extra point is good."+s:"He missed the extra point!";
     else if(p.type==="two_point")text=p.result==="good"?"They get the two points!"+s:"The two-point try fails.";
     else if(p.result==="safety")text="Safety! Two points for the defense."+s;
-    else if(p.hl==="turnover"){big=true;text=mark(p,"interception")?pick("tint",[`A turnover, and ${p.defense} take over.`,`${qb||"The quarterback"} would love to have that one back.`]):pick("tfum",[`The ball is out! ${p.defense} have it!`,`Fumble, recovered by ${p.defense}!`])}
+    else if(p.hl==="turnover"){big=true;text=mark(p,"interception")?pick("tint",[y>=12?`${yds(y)} on the return, and ${p.defense} take over.`:`A turnover, and ${p.defense} take over.`,`${qb||"The quarterback"} would love to have that one back.`]):pick("tfum",[`The ball is out! ${p.defense} have it!`,`Fumble, recovered by ${p.defense}!`])}
     else if(p.type==="sack"){big=true;const k=name(p,mark(p,"sack"));if(k){const a=T(k);a.sk++;extra=a.sk>1?`That is sack number ${a.sk} for ${k}.`:""}text=pick("sk",[`${k||"The rush"} gets home! Loss of ${Math.abs(y)}.`,`${qb||"The quarterback"} goes down, sacked${k?" by "+k:""}.`,`No time at all for ${qb||"the quarterback"}!`])}
     else if(p.down===4&&(run||pass)&&!p.first)text=`Stopped! Turnover on downs, ${p.defense} ball.`;
     else if(p.type==="penalty")text=pick("pen",["There is a flag on the play.","Flag down, and it will cost them."]);

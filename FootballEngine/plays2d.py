@@ -2152,9 +2152,70 @@ def _int_pos(d: Body) -> float:
     return T2.INT_CB if d.group == "CB" else T2.INT_S if d.group == "S" else 1.0
 
 
+INT_TOUCHBACK = 20            # même règle que game.INT_TOUCHBACK : dans l'en-but, un retour plus court reste un touchback
+
+
+def _show_return(w: World, d: Body, spot: float, back: int):
+    """
+    Trace seulement : le retour d'une interception. Sa longueur est déjà tirée (`back`) ; on montre le défenseur courir jusqu'à ce point (vers x = 0), ses
+    coéquipiers bloquer et l'attaque le poursuivre. Aucun tirage : le résultat du match ne change pas. Dans l'en-but sans vrai retour : genou, touchback.
+    """
+    if spot >= 100 and back < INT_TOUCHBACK:
+        for _ in range(6):
+            w.t += DT
+            for b in w.bodies:
+                b.hold(0.55)
+            w.frame()
+        w.mark("kneel", player=d.p.id)
+        return
+    x1 = R.clip(spot, 1.0, 99.0) - back
+    td = x1 <= 0.0
+    if td:
+        x1 = -3.0
+    x0, y0 = d.x, d.y
+    run = max(0.0, x0 - x1)
+    chase = [o for o in w.off if o.p is not None]
+    crowd = sum(o.y for o in chase if o.x < x0 + 2.0) / max(1, sum(1 for o in chase if o.x < x0 + 2.0)) if any(o.x < x0 + 2.0 for o in chase) else G.MID
+    y1 = G.clamp(y0 + (1.0 if y0 >= crowd else -1.0) * min(9.0, 0.4 * run), 3.0, G.FIELD_W - 3.0)       # il s'écarte de la foule, sans sortir
+    tackler = None if td else min(chase, key=lambda o: math.hypot(o.x - x1, o.y - y1) / max(4.0, o.vmax), default=None)
+    need = math.hypot(tackler.x - x1, tackler.y - y1) / 7.6 if tackler is not None else 0.0
+    total = max(0.5, 0.45 + run / 7.6, need)
+    steps = max(3, int(round(total / DT)))
+    ease = lambda u: (1.25 * u * u if u < 0.4 else 0.2 + (u - 0.4) * 4.0 / 3.0)              # noqa: E731   il s'arrête, puis accélère
+    if tackler is not None:
+        tx0, ty0 = tackler.x, tackler.y
+        side = 1.0 if ty0 >= y1 else -1.0
+    for b in w.bodies:
+        b.stun = 0.0
+    for i in range(1, steps + 1):
+        w.t += DT
+        u = ease(i / steps)
+        d.place(x0 + (x1 - x0) * u, y0 + (y1 - y0) * (u * u * (3.0 - 2.0 * u)))
+        for o in w.off:
+            if o is tackler:
+                v = i / steps
+                o.place(tx0 + (x1 - 0.55 - tx0) * v, ty0 + (y1 + 0.45 * side - ty0) * v)
+            else:
+                o.steer(d.x - 1.5, d.y, factor=0.55 if o.pair is not None and i < 8 else 0.82, arrive=False)
+                gap = o.dist(d)
+                if gap < 1.6:                                          # seul le plaqueur arrive au contact
+                    ux, uy = _unit(o.x - d.x, o.y - d.y)
+                    o.x, o.y = d.x + ux * 1.6, d.y + uy * 1.6
+        for e in w.dfn:
+            if e is d:
+                continue
+            foe = min(w.off, key=lambda o: o.dist(e))                   # il bloque l'adversaire le plus proche, du côté du porteur
+            ux, uy = _unit(d.x - foe.x, d.y - foe.y)
+            e.steer(foe.x + ux * 0.95, foe.y + uy * 0.95, factor=0.85)
+        w.frame()
+    w.mark("tackle", player=tackler.p.id) if tackler is not None else w.mark("return_td", player=d.p.id)
+
+
 def _interception(w: World, qb: Body, rp, d: Body, flags, reads, matchups, air, bx, by, los):
     w.mark("interception", player=d.p.id)
     w.holder = d
     back = int(R.clip(w.rng.gauss(7, 9), 0, 45))
     res = R.PassResult("interception", 0, qb.p, rp, d.p, flags, reads, matchups, return_yards=back, air_yards=air)
+    if w.rec.on:
+        _show_return(w, d, los + (air if air else bx - los), back)
     return _finish(res, w, qb, by)

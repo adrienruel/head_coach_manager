@@ -186,7 +186,7 @@ def describe(ev, details: bool = False) -> str:
         if r == "complete":
             text = f"{qb} to {target} for {y} yard{'s' if abs(y) != 1 else ''}" + (": TOUCHDOWN!" if ev.touchdown else ", 1st down." if ev.first_down else ".")
         elif r == "interception":
-            text = f"{qb} intercepted by {_name(ev, 'defender')}!" + (" Returned for a TOUCHDOWN!" if ev.touchdown else "")
+            text = f"{qb} intercepted by {_name(ev, 'defender')}!" + (" Returned for a TOUCHDOWN!" if ev.touchdown else f" Returned {y} yards." if y >= 2 else "")
         elif r == "throwaway":
             text = f"{qb} throws the ball out of bounds."
         elif r == "dpi":
