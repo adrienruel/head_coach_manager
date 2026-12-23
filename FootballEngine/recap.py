@@ -18,7 +18,7 @@ def team_stats(events, team):
         "pass_yards": sum(e["yards"] for e in off if e["type"] in ("pass", "sack")), "rush_yards": sum(e["yards"] for e in off if e["type"] == "run"),
         "first_downs": sum(bool(e["first_down"]) for e in off), "sacks_taken": sum(e["type"] == "sack" for e in off),
         "turnovers": sum(bool(e["turnover"]) and "turnover_on_downs" not in e["flags"] for e in off),
-        "third_down": f"{sum(bool(e['first_down'] or e['touchdown']) for e in third)}/{len(third)}",
+        "third_down": f"{sum(bool(e['first_down'] or e['touchdown'] and not e['turnover']) for e in third)}/{len(third)}",
         "penalties": sum(e["type"] == "penalty" and e["result"] == "offense_penalty" and e["situation"]["offense"] == team for e in events),
         "explosive": sum("explosive" in e["flags"] for e in off),
     }

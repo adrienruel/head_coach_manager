@@ -596,7 +596,7 @@ class LiveMatch:
                 r = row(off, "rushing", P.get("carrier") or P["qb"], att=0, yds=0, td=0)
                 r["att"] += 1
                 r["yds"] += e.yards
-                r["td"] += e.touchdown
+                r["td"] += e.touchdown and not e.turnover           # ballon perdu ramené par la défense : pas un touchdown du porteur
             tk = P.get("tackler") or (P.get("defender") if e.type == "run" else None)
             if tk and e.type in ("run", "pass", "sack"):
                 row(de, "defense", tk, tkl=0, sck=0, int=0)["tkl"] += 1
@@ -694,7 +694,10 @@ class LiveMatch:
         elif e.result == "interception":
             me, title = P.get("defender"), "Pick six" if e.touchdown else "Interception"
         elif e.result == "fumble":
+            back = ((e.matchups or {}).get("fumble") or {}).get("return", 0)
             me, title = P.get("tackler") or P.get("defender"), "Forced fumble"
+            if P.get("recoverer") and (e.touchdown or back >= 15 or not me):              # le retour est le vrai exploit
+                me, title = P["recoverer"], "Scoop and score" if e.touchdown else f"{back}-yard fumble return" if back >= 15 else "Fumble recovery"
         elif e.touchdown and e.type in ("run", "pass"):
             title = "Touchdown"
         elif e.type in ("run", "pass") and e.yards >= 30:

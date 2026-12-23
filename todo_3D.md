@@ -182,3 +182,11 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Le holder regarde le ballon, attrape le snap et le pose ; le lancer a un armé, un pas, un fouetté et un suivi ; quelques catchs par match sortent de l'ordinaire (plongeon, une main, au-dessus du défenseur, orteils sur la ligne), avec annonce et ralenti.
 - Focus du prochain jeu au-dessus de la feuille d'appels : stop run / pass, press, joueurs doublés ; en attaque, ce que la passe vise à battre.
 - [ ] Punt block : le punt bloqué n'est jamais ramené pour un touchdown, et il n'y a pas de faute sur le punter.
+
+### Ballons perdus (23/12/2026)
+
+- `resolve.lost_fumble` (les deux moteurs) : une fois sur deux environ, le défenseur se couche dessus ; sinon il le ramène, 9 yards en moyenne, parfois tout le terrain. La défense repart de la fin du retour ; environ 8 % des ballons perdus finissent en touchdown. Fréquence inchangée : 0,34 par équipe et par match en 2D, 0,36 en abstrait.
+- Trace : `plays2d._show_fumble` (marques fumble avec les rebonds, loose_dive, fumble_recovery, pile), puis le retour des interceptions. Jamais relue par la simulation.
+- 3D : bras du plaqueur sur le ballon, rebonds de travers, plongeons, mise en boule ou ramassage en courant ; la caméra descend sur le ballon, annonce FUMBLE!, puis l'équipe qui l'a.
+- Stats : forced_fum, fum_rec, def_td (interceptions ramenées comprises).
+- [ ] Pas encore de ballon perdu après une réception ni sur un retour de coup de pied, ni récupéré par l'attaque.

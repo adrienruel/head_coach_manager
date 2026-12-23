@@ -308,6 +308,28 @@ def _duel(off_p: Optional[Player], def_p: Optional[Player], edge: float) -> Dict
 
 
 # ----------------------------------------------------------------------------- course
+# --- ballon perdu : où il est ramassé, par qui, et le retour (NFL : une fois sur deux environ, le défenseur se couche dessus)
+FUMBLE_FALL_ON = 0.52                 # part des ballons perdus sur lesquels la défense se couche : pas de retour
+FUMBLE_BACK_MEAN = 9.0                # retour moyen quand il est ramassé en course
+FUMBLE_OPEN_FIELD = 0.17              # ... et part de ces retours où personne n'est devant : 20 à 100 yards
+
+
+@dataclass
+class Fumble:
+    by: Player                        # le défenseur qui le récupère
+    x: int                            # yard du ramassage (repère de l'attaque : 0 = son en-but)
+    back: int                         # yards de retour ; back >= x : touchdown de la défense
+
+
+def lost_fumble(rng, by: Player, spot: float) -> Fumble:
+    """Le ballon roule un peu, `by` le récupère, et le ramène ou non."""
+    x = int(round(clip(spot + rng.gauss(-0.5, 2.0), 1, 99)))
+    if rng.random() < FUMBLE_FALL_ON:
+        return Fumble(by, x, 0)
+    back = rng.uniform(20, 100) if rng.random() < FUMBLE_OPEN_FIELD else rng.expovariate(1.0 / FUMBLE_BACK_MEAN)
+    return Fumble(by, x, int(min(round(back), x)))
+
+
 @dataclass
 class RunResult:
     yards: int
@@ -318,6 +340,7 @@ class RunResult:
     matchups: Dict = field(default_factory=dict)
     trace: Optional[Dict] = None          # moteur 2D : positions par pas (jamais relues par la simulation)
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
+    fumble: Optional[Fumble] = None       # ballon perdu : ramassage et retour
 
 
 # Le joueur lu : l'idée centrale d'une option ou d'un RPO. id -> (nom, qui il est, ce que sa lecture a de particulier)
@@ -450,7 +473,8 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
         flags.append("option_keep" if option["keep"] else "option_give")
         if not option["correct"]:
             flags.append("bad_read")
-    return RunResult(yards, carrier, tackler, lost, flags, {"edge": round(edge, 2), "block": round(block, 1), "front": round(front_edge, 1),
+    dropped = lost_fumble(rng, rng.choice([p for p in tackler_pool if p is not tackler] or tackler_pool), 100 - (yards_to_goal or 60) + yards) if lost and tackler_pool else None
+    return RunResult(yards, carrier, tackler, lost, flags, fumble=dropped, matchups={"edge": round(edge, 2), "block": round(block, 1), "front": round(front_edge, 1),
                                                           "runner": round(runner, 1), "duels": duels, **({"option": option} if option else {})})
 
 
@@ -469,6 +493,7 @@ class PassResult:
     dpi: bool = False
     air_yards: int = 0
     return_yards: int = 0
+    fumble: Optional[Fumble] = None       # ballon perdu sur un sack : ramassage et retour
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
     trace: Optional[Dict] = None
     end_y: Optional[float] = None
@@ -674,8 +699,11 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             return PassResult("throwaway", 0, qb, flags=flags + ["throw_away", "pressure_throwaway"], matchups=matchups)
         mobility = q.mix(agility=.5, speed=.2, awareness=.3)
         if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
-            return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
-                              fumble_lost=rng.random() < 0.10)
+            res = PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
+                             fumble_lost=rng.random() < 0.10)
+            if res.fumble_lost:
+                res.fumble = lost_fumble(rng, rng.choice([p for p in dfn.dl + dfn.lb if p is not sacker] or [sacker]), 100 - yards_to_goal + res.yards)
+            return res
         if rng.random() < clip((Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75)) * concept.scramble_mult, 0.0, 0.4):
             flags.append("scramble")
             return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)

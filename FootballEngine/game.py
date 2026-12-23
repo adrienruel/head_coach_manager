@@ -36,7 +36,8 @@ from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td"]
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
+               "forced_fum", "fum_rec", "def_td"]
 PENALTY_RATE = 0.099           # chance de pénalité par action (~6,3 par équipe et par match ; NFL 2025 : 12,7 acceptées par match)
 HOME_EDGE = 0.09               # avantage à domicile : points d'attributs gagnés à domicile et perdus à l'extérieur (bruit, repères, voyage)
 CROWD_PENALTY = 0.07           # part de pénalités offensives en plus pour l'attaque qui joue à l'extérieur (faux départs dans le bruit)
@@ -583,6 +584,8 @@ class Game(gameclock.RealClock):
     def _update_momentum(self, ev, off: str, dfn: str):
         """Momentum : un touchdown ou un turnover fait basculer l'élan, qui retombe action après action. Il modifie le moral (attributs) des joueurs
         selon leur sensibilité ; le leadership des capitaines amortit l'élan adverse."""
+        if ev.touchdown and ev.turnover:                            # la défense a marqué : l'élan passe de son côté
+            off, dfn = dfn, off
         delta = self.MOMENTUM_TD if ev.touchdown else (-self.MOMENTUM_TURNOVER if ev.turnover else 0.0)
         for t in self.momentum:
             self.momentum[t] *= self.MOMENTUM_DECAY
@@ -1063,15 +1066,28 @@ class Game(gameclock.RealClock):
         self._bump(res.carrier, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
         rotation.carry(res.carrier)
         if res.fumble_lost and not td:
-            ev.flags.append("fumble")
-            ev.result, ev.turnover, ev.seconds = "fumble", True, self._runoff("run", False)
-            self._bump(res.carrier, off_t.name, fumbles_lost=1)
-            self._tick(ev.seconds)
-            self._flip(100 - (self.yard + yards))
-            return
+            return self._fumble(ev, res, "run", res.carrier, res.tackler, off_t, def_t)
         if res.tackler and not td:
             self._bump(res.tackler, def_t.name, tackles=1, tfl=int(yards < 0))
         self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35, spatial_floor=0.09), off_t)
+
+    def _fumble(self, ev, res, kind, loser, forced, off_t, def_t):
+        """Ballon perdu : la défense repart de l'endroit où elle l'a ramassé, plus le retour ; jusqu'à l'en-but, c'est un touchdown."""
+        f = res.fumble
+        ev.flags.append("fumble")
+        ev.result, ev.turnover, ev.seconds = "fumble", True, self._runoff(kind, False)
+        ev.players["recoverer"] = self._who(f.by)
+        ev.matchups["fumble"] = {"return": f.back}
+        self._bump(loser, off_t.name, fumbles_lost=1)
+        if forced is not None:
+            self._bump(forced, def_t.name, forced_fum=1)
+        self._bump(f.by, def_t.name, fum_rec=1)
+        self._tick(ev.seconds)
+        self._flip(100 - f.x + f.back)
+        if f.back >= f.x:
+            ev.touchdown = True
+            self._bump(f.by, def_t.name, def_td=1)
+            self._score_touchdown(ev, self.offense)
 
     # --- passe
     def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t, bonus: float = 0.0):
@@ -1118,12 +1134,7 @@ class Game(gameclock.RealClock):
             if self.yard + yards <= 0:
                 return self._safety(ev, off_t, def_t)
             if res.fumble_lost:
-                ev.flags.append("fumble")
-                ev.result, ev.turnover, ev.seconds = "fumble", True, self._runoff("sack", False)
-                self._bump(res.qb, off_t.name, fumbles_lost=1)
-                self._tick(ev.seconds)
-                self._flip(100 - (self.yard + yards))
-                return
+                return self._fumble(ev, res, "sack", res.qb, res.defender, off_t, def_t)
             return self._advance(ev, yards, "sack", False, off_t, kind="sack")
         if k == "scramble":
             yards = min(res.yards, 100 - self.yard)
@@ -1166,6 +1177,7 @@ class Game(gameclock.RealClock):
             self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
             if new_yard >= 100:                                                    # retour pour un touchdown
                 ev.touchdown = True
+                self._bump(res.defender, def_t.name, def_td=1)
                 self._score_touchdown(ev, self.offense)
             return
         # incomplete (ou DPI)

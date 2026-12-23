@@ -1,0 +1,110 @@
+"""
+Ballons perdus : ramassés, ramenés, parfois jusqu'au touchdown ; stats, textes et trace 2D/3D d'accord entre eux.
+    python -m unittest Tests.test_fumbles -v
+"""
+import math
+import os
+import random
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+from FootballEngine import plays2d as P, resolve as R, render_text, roster, view2d  # noqa: E402
+from FootballEngine.game import simulate_game  # noqa: E402
+from Game import boxscore  # noqa: E402
+
+A, B = "Bears", "Chiefs"
+
+
+def game(seed, engine="2d", traces=True):
+    """Un match où l'on perd le ballon bien plus souvent que dans la réalité."""
+    with mock.patch.object(R.Tuning, "FUMBLE_RATE", 0.2), mock.patch.object(P.T2, "SACK_FUMBLE", 0.5):
+        return simulate_game(roster.load_team(A).fresh(), roster.load_team(B).fresh(), seed=seed, engine=engine, keep_traces=traces)
+
+
+def after(events, i):
+    return next((e for e in events[i + 1:] if e.type not in ("injury", "timeout")), None)
+
+
+class Fumbles(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.games = [game(s) for s in range(3)] + [game(s, "abstract") for s in range(12)]
+        cls.lost = [(g, i, e) for g in cls.games for i, e in enumerate(g.events) if e.result == "fumble"]
+
+    def test_about_half_come_back_and_few_score(self):
+        rng, by = random.Random(4), object()
+        f = [R.lost_fumble(rng, by, rng.uniform(5, 95)) for _ in range(6000)]
+        self.assertAlmostEqual(sum(x.back > 0 for x in f) / len(f), 0.46, delta=0.05)
+        self.assertTrue(0.05 < sum(x.back >= x.x for x in f) / len(f) < 0.14)
+        self.assertTrue(all(0 <= x.back <= x.x <= 99 for x in f))
+
+    def test_the_defense_starts_where_the_return_ends(self):
+        for g, i, e in self.lost:
+            n = after(g.events, i)
+            if e.touchdown:
+                self.assertEqual((e.points, e.score_after[e.situation.defense] - e.situation.score[e.situation.defense]), (6, 6))
+            elif n is not None and n.type in ("run", "pass", "sack") and n.situation.quarter == e.situation.quarter:
+                self.assertEqual(n.situation.offense, e.situation.defense)
+
+    def test_the_stats_follow(self):
+        for g in self.games:
+            lost = [e for e in g.events if e.result == "fumble"]
+            total = lambda k: sum(s.get(k, 0) for s in g.stats.values())      # noqa: E731
+            self.assertEqual(total("fumbles_lost"), len(lost))
+            self.assertEqual(total("fum_rec"), len(lost))
+            self.assertEqual(total("def_td"), sum(e.touchdown for e in g.events if e.turnover and e.result in ("fumble", "interception")))
+            self.assertEqual(total("rush_td"), sum(e.touchdown for e in g.events if e.type == "run" and not e.turnover))
+
+    def test_the_text_names_who_has_the_ball(self):
+        for _, _, e in self.lost:
+            text = render_text.describe(e)
+            self.assertIn("recovered by", text)
+            self.assertEqual("TOUCHDOWN" in text, e.touchdown)
+            if e.touchdown:
+                self.assertIn("fumble return", boxscore._score_text(e.to_dict()))
+        e = self.lost[0][2]
+        with mock.patch.dict(e.players, clear=False):
+            del e.players["recoverer"]                                        # match joué avant cette règle
+            self.assertIn("ball lost", render_text.describe(e).lower())
+
+    def test_showing_the_play_never_changes_its_result(self):
+        from FootballEngine import playbook as PB
+        a, b = roster.load_team(A).fresh(), roster.load_team(B).fresh()
+        off, dfn = R.build_off_unit(a, PB.OFF_PERSONNEL["11"], "run"), R.build_def_unit(b, PB.DEF_PERSONNEL["nickel"])
+        found = 0
+        with mock.patch.object(R.Tuning, "FUMBLE_RATE", 0.8):
+            for seed in range(30):
+                r = [P.run_2d(off, dfn, PB.RUN_PLAYS["inside_center"], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(seed), formation="shotgun", record=k) for k in (True, False)]
+                self.assertEqual(*[(x.yards, x.fumble_lost, round(x.end_y, 6), x.fumble and (x.fumble.by.id, x.fumble.x, x.fumble.back)) for x in r])
+                found += r[0].fumble_lost
+        self.assertGreater(found, 15)
+
+    def test_the_trace_tells_the_same_story(self):
+        seen = 0
+        for g, _, e in self.lost:
+            if not e.trace:
+                continue
+            seen += 1
+            t = e.trace
+            m = {x["type"]: x for x in t["marks"]}
+            self.assertEqual(m["fumble_recovery"]["player"], e.players["recoverer"]["id"])
+            self.assertEqual("pile" in m, e.matchups["fumble"]["return"] == 0)
+            self.assertEqual("return_td" in m, e.touchdown)
+            step, sc = t["dt"], t["scale"]
+            k0 = round(m["fumble"]["t"] / step)
+            for i in range(len(t["players"])):
+                for a, b in zip(t["frames"][k0:], t["frames"][k0 + 1:]):
+                    self.assertLess(math.dist(a[2 * i:2 * i + 2], b[2 * i:2 * i + 2]) / sc / step, 13.0)            # personne ne se téléporte
+            hops = m["fumble"]["hops"]
+            self.assertTrue(all(a[0] < b[0] for a, b in zip(hops, hops[1:])))
+            self.assertLess(hops[-1][0], m["fumble_recovery"]["t"] + 0.31)
+            self.assertEqual(view2d.highlight(e), "td" if e.touchdown else "turnover")
+        self.assertGreater(seen, 15)
+
+
+if __name__ == "__main__":
+    unittest.main()

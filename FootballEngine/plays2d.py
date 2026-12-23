@@ -20,6 +20,7 @@ la séparation réelle du receveur au moment de la lecture, la balle en vol et l
 """
 import itertools
 import math
+import random
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
@@ -384,6 +385,7 @@ class World:
         self.pairs: List[Pair] = []
         self.holder: Optional[Body] = None
         self.flight = None                     # (x0, y0, x1, y1, t0, t1)
+        self.loose = None                      # ballon perdu : (x, y, hauteur), trace seulement
         self.rest = (los, ball_y)              # où le ballon est posé quand personne ne le tient (après une passe incomplète)
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
@@ -432,6 +434,8 @@ class World:
             s = 1.0 if t1 <= t0 else min(1.0, max(0.0, (self.t - t0) / (t1 - t0)))
             peak = 1.0 + 2.2 * (t1 - t0)
             return x0 + (x1 - x0) * s, y0 + (y1 - y0) * s, 1.8 + 4 * peak * s * (1 - s)
+        if self.loose is not None:
+            return self.loose
         h = self.holder
         return (h.x, h.y, 1.0) if h is not None else (self.rest[0], self.rest[1], 0.0)
 
@@ -986,10 +990,17 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             break
     if how == "past_los":
         tackler, how = _carry(w, c, ctx, flags, T2.MAX_T)
+    spot = los + play.max_yards if play.max_yards and c.x - los > play.max_yards else c.x
+    lost = how != "touchdown" and rng.random() < R.Tuning.FUMBLE_RATE * (1 + (80 - runner_p["carrying"]) / 200)
+    lost = lost and how != "out_of_bounds" and round(spot) < 100
+    dropped = _lost_ball(w, c, tackler, spot) if lost else None
     _show_fall(w, c)
+    fin = (c.x, c.y)                                         # le reste n'est que de l'image : le porteur se relève et bouge encore pendant un retour
+    if dropped is not None and w.rec.on:
+        _show_fumble(w, c, tackler, dropped)
     w.mark("end", how=how)
     w.frame()                                                # position finale (après la chute en avant du porteur)
-    end_x = min(c.x, 100.0)
+    end_x = min(fin[0], 100.0)
     yards = int(round(end_x - los))
     if how == "touchdown":
         yards = int(100 - los)
@@ -1001,7 +1012,6 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         flags.append("blocker_beaten")
     if how == "out_of_bounds":
         flags.append("out_of_bounds")
-    lost = how != "touchdown" and rng.random() < R.Tuning.FUMBLE_RATE * (1 + (80 - runner_p["carrying"]) / 200)
     duels = sorted(_summarize_duels(w, "run"), key=lambda x: -x["edge"])
     duels = [duels[0], duels[-1]] if len(duels) >= 2 else (duels * 2 if duels else [{"offense": None, "defense": None, "edge": 0.0}] * 2)
     meta = {"engine": "2d", "edge": round(ctx, 2), "duels": duels, "end": how, "lane": round(lane - ball_y, 1)}
@@ -1010,10 +1020,10 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         if not option["correct"]:
             flags.append("bad_read")
         meta["option"] = option
-    res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta)
+    res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta, fumble=dropped)
     res.motion = w.motion
     res.trace = w.rec.export()
-    res.end_y = c.y
+    res.end_y = fin[1]
     return res
 
 
@@ -1746,7 +1756,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         yards = int(round(min(qb.x, los) - los)) or -1
         res = R.PassResult("sack", min(-1, yards), qbp, defender=sacker.p, flags=flags, matchups=matchups, reads=reads,
                            fumble_lost=rng.random() < T2.SACK_FUMBLE)
-        return _finish(res, w, qb)
+        end_y = qb.y
+        if res.fumble_lost:
+            res.fumble = _lost_ball(w, qb, sacker, los + res.yards)
+            if w.rec.on and los + res.yards > 0:
+                _show_fall(w, qb)
+                _show_fumble(w, qb, sacker, res.fumble)
+        return _finish(res, w, qb, end_y)
     if outcome == "throwaway":
         w.mark("throwaway", player=qbp.id)
         side = 1 if qb.y > G.MID else -1
@@ -2226,14 +2242,138 @@ def _int_pos(d: Body) -> float:
     return T2.INT_CB if d.group == "CB" else T2.INT_S if d.group == "S" else 1.0
 
 
+def _lost_ball(w: World, c: Body, hitter: Optional[Body], spot: float) -> "R.Fumble":
+    """Ballon perdu : le défenseur libre qui y arrive le premier le récupère (pas celui qui vient de plaquer)."""
+    near = [d for d in w.dfn if d is not hitter and d.p is not None] or [d for d in w.dfn if d.p is not None]
+    d = min(near, key=lambda d: d.dist(c) / max(4.0, d.vmax) + d.stun + (0.5 if d.pair is not None else 0.0) + (3.0 if d.state == "down" else 0.0))
+    return R.lost_fumble(w.rng, d.p, spot)
+
+
+GROUNDED = 1.5                # temps passé au sol par le porteur, le plaqueur et ceux qui plongent sur le ballon
+
+
+def _show_fumble(w: World, c: Body, hitter: Optional[Body], f):
+    """
+    Trace seulement : le ballon jaillit, rebondit de travers et roule ; ceux qui sont autour se jettent dessus ; `f.by` se couche dessus, ou le ramasse et repart
+    (retour déjà tiré, montré par _show_return). Aucun tirage du match : les rebonds viennent d'un tirage à part, propre à l'action.
+    """
+    rnd = random.Random(int(c.x * 1000) * 7919 + int(c.y * 1000))
+    d = w.body(f.by)
+    x0, y0, t0 = c.x, c.y, w.t
+    x1 = float(f.x)
+    spots = [G.clamp(y0 + s * k, 2.0, G.FIELD_W - 2.0) for s in (1.0, -1.0) for k in (rnd.uniform(2.2, 3.4), rnd.uniform(3.4, 5.2))]     # il file du côté où il y a de la place
+    y1 = min(spots, key=lambda y: sum(max(0.0, 3.5 - b.dist_to(x1, y)) for b in w.bodies if b not in (c, hitter, d)) + 0.12 * d.dist_to(x1, y))
+    # rebonds : [instant, x, y, hauteur du sommet de l'arc qui commence là]
+    hops, t = [], 0.0
+    for part, dur, top in ((0.0, 0.52, 1.0), (0.46, 0.38, 0.85), (0.74, 0.27, 0.38), (0.91, 0.18, 0.14), (1.0, 0.0, 0.0)):
+        k = 0.0 if part in (0.0, 1.0) else 0.55
+        hops.append([round(t, 2), x0 + (x1 - x0) * part + k * rnd.uniform(-1, 1), y0 + (y1 - y0) * part + k * rnd.uniform(-1, 1), top])
+        t += dur
+    reach = max(hops[-1][0] - 0.25, 0.35 + math.hypot(d.x - x1, d.y - y1) / 6.6)               # il arrive en courant, sans se téléporter
+    crowd = sorted((b for b in w.bodies if b not in (c, hitter, d) and b.p is not None), key=lambda b: b.dist_to(x1, y1) / max(4.0, b.vmax) - (0.35 if b.team == "O" else 0.0))
+    divers = [b for b in crowd[:3] if 0.3 + b.dist_to(x1, y1) / 6.6 < reach + 0.35]
+    for b in w.bodies:
+        b.stun = 0.0
+    w.pairs.clear()
+    for b in w.bodies:
+        b.pair = None
+    down = {id(b): t0 + GROUNDED for b in (c, hitter) if b is not None}
+    w.mark("fumble", player=c.p.id, by=hitter.p.id if hitter is not None else None,
+           hops=[[round(t0 + h, 2), round(x, 2), round(y, 2), z] for h, x, y, z in hops])
+    w.holder = None
+    start = {id(b): (b.x, b.y) for b in [d] + divers}
+    aim = {}
+    angles = [math.atan2(d.y - y1, d.x - x1)]
+    aim[id(d)] = (x1 + math.cos(angles[0]) * 0.35, y1 + math.sin(angles[0]) * 0.35)
+    for b in divers:                                                   # les autres plongent aussi, chacun de son côté du ballon : au moins 75 degrés entre deux corps
+        a0 = math.atan2(b.y - y1, b.x - x1)
+        gap = lambda v: min(abs(math.remainder(v - o, 2 * math.pi)) for o in angles)      # noqa: E731
+        a = min((a0 + k * 0.2 * s for k in range(16) for s in (1, -1)), key=lambda v: (gap(v) < 1.3, abs(v - a0)))
+        angles.append(a)
+        aim[id(b)] = (x1 + math.cos(a) * 1.05, y1 + math.sin(a) * 1.05)
+    steps = max(4, int(math.ceil(reach / DT)))
+    for i in range(1, steps + 1):
+        w.t += DT
+        s, now = i / steps, w.t - t0
+        w.loose = _hop_at(hops, now)
+        for b in w.bodies:
+            if id(b) in aim:
+                (sx, sy), (ax, ay) = start[id(b)], aim[id(b)]
+                u = s * s * (3 - 2 * s) * 0.5 + s * 0.5
+                b.place(sx + (ax - sx) * u, sy + (ay - sy) * u)
+            elif id(b) in down:
+                b.hold(0.35)
+            else:
+                _gather(w, b, x1, y1, 0.7)
+        _apart(w, set(aim) | set(down))
+        w.frame()
+    w.loose, w.holder = None, d
+    w.mark("fumble_recovery", player=d.p.id)
+    for b in divers:
+        w.mark("loose_dive", player=b.p.id)
+        down[id(b)] = w.t + GROUNDED * 0.8
+    if f.back <= 0:                                                    # il se couche dessus, les autres tombent autour
+        for i in range(9):
+            w.t += DT
+            for b in w.bodies:
+                if b is d or id(b) in down:
+                    b.hold(0.4)
+                else:
+                    _gather(w, b, x1, y1, 0.45)
+            _apart(w, {id(d)} | set(down))
+            w.frame()
+        w.mark("pile", player=d.p.id)
+        return
+    _show_return(w, d, f.x, f.back, down)
+
+
+def _apart(w: World, fixed):
+    """Trace seulement : deux joueurs debout ne se marchent pas dessus (`fixed` : identités de ceux dont la place est imposée)."""
+    for i, a in enumerate(w.bodies):
+        for b in w.bodies[i + 1:]:
+            dx, dy = b.x - a.x, b.y - a.y
+            gap = math.hypot(dx, dy)
+            if gap >= 0.95 or id(a) in fixed and id(b) in fixed:
+                continue
+            ux, uy = _unit(dx, dy) if gap > 0.02 else (0.0, 1.0)
+            push = min(0.22, 0.95 - gap)
+            ka = 0.0 if id(a) in fixed else 1.0 if id(b) in fixed else 0.5
+            a.x, a.y = a.x - ux * push * ka, a.y - uy * push * ka
+            b.x, b.y = b.x + ux * push * (1 - ka), b.y + uy * push * (1 - ka)
+
+
+def _gather(w: World, b: Body, x: float, y: float, factor: float):
+    """Ceux qui n'arriveront pas à temps accourent et s'arrêtent en cercle, plus loin du côté de la caméra (derrière l'attaque) pour laisser voir le ballon."""
+    ux, uy = _unit(b.x - x, b.y - y)
+    ring = 3.4 + 2.6 * max(0.0, -ux)
+    far = b.dist_to(x, y)
+    if far > ring + 0.4:
+        b.steer(x + ux * ring, y + uy * ring, factor=factor)
+    elif far < ring - 0.6:
+        b.steer(x + ux * ring, y + uy * ring, factor=0.35)
+    else:
+        b.hold(0.6)
+
+
+def _hop_at(hops, t: float) -> Tuple[float, float, float]:
+    """Position du ballon qui rebondit, `t` secondes après avoir jailli (même calcul que Game/ui/js/replay3d.js)."""
+    for a, b in zip(hops, hops[1:]):
+        if t < b[0]:
+            u = (t - a[0]) / (b[0] - a[0])
+            base = 1.1 * (1 - u) if a is hops[0] else 0.0
+            return a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, base + 4 * a[3] * u * (1 - u)
+    return hops[-1][1], hops[-1][2], 0.0
+
+
 INT_TOUCHBACK = 20            # même règle que game.INT_TOUCHBACK : dans l'en-but, un retour plus court reste un touchback
 
 
-def _show_return(w: World, d: Body, spot: float, back: int):
+def _show_return(w: World, d: Body, spot: float, back: int, down: Optional[Dict[int, float]] = None):
     """
     Trace seulement : le retour d'une interception. Sa longueur est déjà tirée (`back`) ; on montre le défenseur courir jusqu'à ce point (vers x = 0), ses
-    coéquipiers bloquer et l'attaque le poursuivre. Aucun tirage : le résultat du match ne change pas. Dans l'en-but sans vrai retour : genou, touchback.
+    coéquipiers bloquer et l'attaque le poursuivre. `down` : ceux qui sont au sol (id -> instant où ils se relèvent). Aucun tirage : le résultat du match ne change pas. Dans l'en-but sans vrai retour : genou, touchback.
     """
+    down = down or {}
     if spot >= 100 and back < INT_TOUCHBACK:
         for _ in range(6):
             w.t += DT
@@ -2248,7 +2388,7 @@ def _show_return(w: World, d: Body, spot: float, back: int):
         x1 = -3.0
     x0, y0 = d.x, d.y
     run = max(0.0, x0 - x1)
-    chase = [o for o in w.off if o.p is not None]
+    chase = [o for o in w.off if o.p is not None and id(o) not in down] or [o for o in w.off if o.p is not None]
     crowd = sum(o.y for o in chase if o.x < x0 + 2.0) / max(1, sum(1 for o in chase if o.x < x0 + 2.0)) if any(o.x < x0 + 2.0 for o in chase) else G.MID
     y1 = G.clamp(y0 + (1.0 if y0 >= crowd else -1.0) * min(9.0, 0.4 * run), 3.0, G.FIELD_W - 3.0)       # il s'écarte de la foule, sans sortir
     tackler = None if td else min(chase, key=lambda o: math.hypot(o.x - x1, o.y - y1) / max(4.0, o.vmax), default=None)
@@ -2266,7 +2406,9 @@ def _show_return(w: World, d: Body, spot: float, back: int):
         u = ease(i / steps)
         d.place(x0 + (x1 - x0) * u, y0 + (y1 - y0) * (u * u * (3.0 - 2.0 * u)))
         for o in w.off:
-            if o is tackler:
+            if o is not tackler and w.t < down.get(id(o), 0.0):
+                o.hold(0.3)
+            elif o is tackler:
                 v = i / steps
                 o.place(tx0 + (x1 - 0.55 - tx0) * v, ty0 + (y1 + 0.45 * side - ty0) * v)
             else:
@@ -2278,9 +2420,13 @@ def _show_return(w: World, d: Body, spot: float, back: int):
         for e in w.dfn:
             if e is d:
                 continue
+            if w.t < down.get(id(e), 0.0):
+                e.hold(0.3)
+                continue
             foe = min(w.off, key=lambda o: o.dist(e))                   # il bloque l'adversaire le plus proche, du côté du porteur
             ux, uy = _unit(d.x - foe.x, d.y - foe.y)
             e.steer(foe.x + ux * 0.95, foe.y + uy * 0.95, factor=0.85)
+        _apart(w, {id(d), id(tackler)} | {k for k, v in down.items() if w.t < v})
         w.frame()
     w.mark("tackle", player=tackler.p.id) if tackler is not None else w.mark("return_td", player=d.p.id)
 

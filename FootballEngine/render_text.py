@@ -65,6 +65,15 @@ def spot(yard_line: int, offense: str, defense: str = "") -> str:
     return f"{offense[:3].upper()} {yard_line}" if yard_line <= 50 else f"{(defense[:3].upper() or 'OPP')} {100 - yard_line}"
 
 
+def _recovery(ev) -> str:
+    """Suite d'un ballon perdu : qui l'a ramassé et le retour (actions d'avant cette règle : ballon perdu, sans plus)."""
+    who = (ev.players or {}).get("recoverer")
+    if not who:
+        return ": ball lost!"
+    back = ((ev.matchups or {}).get("fumble") or {}).get("return", 0)
+    return f", recovered by {_name(ev, 'recoverer')}" + (" and returned for a TOUCHDOWN!" if ev.touchdown else f" and returned {back} yards!" if back >= 2 else "!")
+
+
 def headline(ev) -> str:
     s = ev.situation
     downs = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
@@ -187,7 +196,7 @@ def describe(ev, details: bool = False) -> str:
         verb = "scrambles" if ev.result == "scramble" else "runs"
         yards = f"{y} yard{'s' if abs(y) != 1 else ''}"
         if ev.turnover and ev.result == "fumble":
-            text = f"{who} fumbles after {yards}: ball lost!"
+            text = f"{who} fumbles after {yards}{_recovery(ev)}"
         elif ev.touchdown:
             text = f"{who} {verb} {yards}: TOUCHDOWN!"
         elif y < 0:
@@ -196,7 +205,7 @@ def describe(ev, details: bool = False) -> str:
             text = f"{who} {verb} for {yards}" + (", 1st down." if ev.first_down else ".")
         return f"{play}{setup}: {text}{tail}"
     if t == "sack":
-        text = f"{_name(ev, 'qb')} sacked by {_name(ev, 'defender')} ({y} yards)." + (" Fumble lost!" if ev.turnover else "")
+        text = f"{_name(ev, 'qb')} sacked by {_name(ev, 'defender')} ({y} yards)." + (f" Fumble{_recovery(ev)}" if ev.turnover else "")
         return f"Sack{setup}: {text}{tail}"
     if t == "pass":
         qb, target = _name(ev, "qb"), _name(ev, "target")

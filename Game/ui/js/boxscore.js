@@ -26,7 +26,7 @@ function drawBoxScore(){
     body=`<table class="scores"><tr><th class="num">${esc(A)}</th><th></th><th class="num">${esc(H)}</th></tr>${d.team_rows.map(([n,k])=>`<tr><td class="num">${a[k]}</td><td style="text-align:center;${n.startsWith("  ")?"padding-left:18px;":""}" class="muted">${esc(n.trim())}</td><td class="num">${h[k]}</td></tr>`).join("")}</table>`;
   }else{
     const cats={passing:["Passing",[["cmp_att","C/ATT"],["yds","YDS"],["td","TD"],["int","INT"],["rating","RTG"]]],rushing:["Rushing",[["att","CAR"],["yds","YDS"],["avg","AVG"],["td","TD"]]],
-      receiving:["Receiving",[["rec","REC"],["tgt","TGT"],["yds","YDS"],["avg","AVG"],["td","TD"]]],defense:["Defense",[["tkl","TKL"],["tfl","TFL"],["sck","SCK"],["int","INT"]]],
+      receiving:["Receiving",[["rec","REC"],["tgt","TGT"],["yds","YDS"],["avg","AVG"],["td","TD"]]],defense:["Defense",[["tkl","TKL"],["tfl","TFL"],["sck","SCK"],["int","INT"],["ff","FF"],["fr","FR"]]],
       kicking:["Kicking / punting",[["line",""]]],returns:["Returns",[["kr","KR"],["pr","PR"],["td","TD"]]]};
     body=[A,H].map(tm=>{const p=d.players[tm]||{};
       return `<h3 style="margin:12px 0 4px">${esc(tm)}</h3>`+Object.keys(cats).filter(c=>(p[c]||[]).length).map(c=>{const [title,cols]=cats[c];

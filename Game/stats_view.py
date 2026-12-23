@@ -13,7 +13,7 @@ CATEGORIES = {
                "pass_yds", ("pass_att", 1)),
     "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
     "Receptions": ([("targets", "Targets"), ("rec", "rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
-    "Defense": ([("tackles", "Plaq."), ("tfl", "Losses"), ("sacks", "Sacks"), ("ints", "INT")], "tackles", None),
+    "Defense": ([("tackles", "Plaq."), ("tfl", "Losses"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
     "Returns": ([("kr_att", "KR"), ("kr_yds", "KR yds"), ("kr_avg", "KR avg."), ("kr_td", "KR TD"), ("pr_att", "PR"), ("pr_yds", "PR yds"), ("pr_avg", "PR avg."), ("pr_td", "PR TD")],
                 "ret_yds", ("ret_att", 1)),
     "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles")], "st_tackles", ("st_tackles", 1)),
@@ -139,7 +139,7 @@ def player_log(player_id, year):
     keys = {"QB": ["pass_cmp", "pass_att", "pass_yds", "pass_td", "int_thrown", "rush_att", "rush_yds", "rush_td"],
             "RB": ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "fumbles_lost"],
             "WR": ["targets", "rec", "rec_yds", "rec_td", "rush_att", "rush_yds"], "TE": ["targets", "rec", "rec_yds", "rec_td"],
-            "K": ["fgm", "fga"], "P": ["punts", "punt_yds"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", "ints"] if pos in ("DL", "LB", "CB", "S") else [])
+            "K": ["fgm", "fga"], "P": ["punts", "punt_yds"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", "ints", "forced_fum", "fum_rec", "def_td"] if pos in ("DL", "LB", "CB", "S") else [])
     labels = {k: l for cols, _, _ in CATEGORIES.values() for k, l in cols}
     labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "fumbles_lost": "Fum.", "long_snaps": "Snaps", "bad_snaps": "Bad snaps"})
     cols = [(k, labels.get(k, k)) for k in keys]

@@ -56,6 +56,9 @@ def _score_text(e):
     """Description courte d'un score : « J. Doe 12-yd run », « A. Kicker 41-yd field goal »..."""
     P, y = e.get("players") or {}, abs(int(e.get("yards") or 0))
     nm = lambda role: short_name((P.get(role) or {}).get("name"))      # noqa: E731
+    if e.get("touchdown") and e.get("turnover") and e.get("result") in ("fumble", "interception"):          # marqué par la défense
+        back = ((e.get("matchups") or {}).get("fumble") or {}).get("return", 0) if e["result"] == "fumble" else y
+        return f"{nm('recoverer' if e['result'] == 'fumble' else 'defender')} {back}-yd {e['result']} return"
     if e["type"] == "run" and e.get("touchdown"):
         return f"{nm('carrier') or nm('qb')} {y}-yd run"
     if e["type"] == "pass" and e.get("touchdown"):
@@ -91,7 +94,7 @@ def team_stats(events, team, opponent):
     comp = [e for e in passes if e["result"] == "complete"]
     third = [e for e in off if e["situation"]["down"] == 3]
     fourth = [e for e in off if e["situation"]["down"] == 4]
-    conv = lambda l: sum(bool(e["first_down"] or e["touchdown"]) for e in l)      # noqa: E731
+    conv = lambda l: sum(bool(e["first_down"] or e["touchdown"] and not e["turnover"]) for e in l)      # noqa: E731
     pen = [e for e in events if e["type"] == "penalty" and ((e["result"] == "offense_penalty" and e["situation"]["offense"] == team) or (e["result"] == "defense_penalty" and e["situation"]["defense"] == team))]
     punts = [e for e in events if e["type"] == "punt" and e["situation"]["offense"] == team]
     pass_yds, rush_yds = sum(e["yards"] for e in comp), sum(e["yards"] for e in runs)
@@ -141,9 +144,10 @@ def player_tables(df, team):
     c = g[(g["targets"] > 0) | (g["rec"] > 0)].sort_values("rec_yds", ascending=False)
     if len(c):
         out["receiving"] = [{"name": short(r.name), "pos": r.position, "rec": _i(r.rec), "tgt": _i(r.targets), "yds": _i(r.rec_yds), "avg": round(r.rec_yds / max(1, r.rec), 1), "td": _i(r.rec_td)} for r in c.itertuples()]
-    d = g[(g["tackles"] > 0) | (g["sacks"] > 0) | (g["ints"] > 0) | (g["tfl"] > 0)].assign(_k=lambda x: x["tackles"] + 3 * x["sacks"] + 4 * x["ints"] + x["tfl"]).sort_values("_k", ascending=False)
+    g = g.assign(**{c: 0 for c in ("forced_fum", "fum_rec") if c not in g.columns})            # matchs joués avant ces colonnes
+    d = g[(g["fum_rec"] > 0) | (g["forced_fum"] > 0) | (g["tackles"] > 0) | (g["sacks"] > 0) | (g["ints"] > 0) | (g["tfl"] > 0)].assign(_k=lambda x: x["tackles"] + 3 * x["sacks"] + 4 * x["ints"] + x["tfl"]).sort_values("_k", ascending=False)
     if len(d):
-        out["defense"] = [{"name": short(r.name), "pos": r.position, "tkl": _i(r.tackles), "tfl": _i(r.tfl), "sck": _i(r.sacks), "int": _i(r.ints)} for r in d.itertuples()]
+        out["defense"] = [{"name": short(r.name), "pos": r.position, "tkl": _i(r.tackles), "tfl": _i(r.tfl), "sck": _i(r.sacks), "int": _i(r.ints), "ff": _i(r.forced_fum), "fr": _i(r.fum_rec)} for r in d.itertuples()]
     k = g[g["fga"] > 0]
     pu = g[g["punts"] > 0]
     if len(k) or len(pu):
