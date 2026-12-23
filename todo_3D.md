@@ -189,6 +189,7 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Trace : `plays2d._show_fumble` (marques fumble avec les rebonds, loose_dive, fumble_recovery, pile), puis le retour des interceptions. Jamais relue par la simulation.
 - 3D : bras du plaqueur sur le ballon, rebonds de travers, plongeons, mise en boule ou ramassage en courant ; la caméra descend sur le ballon, annonce FUMBLE!, puis l'équipe qui l'a.
 - Stats : forced_fum, fum_rec, def_td (interceptions ramenées comprises).
+- Le tas (23/12/2026) : quand le défenseur se couche sur le ballon, les 8 plus proches des deux équipes (porteur et plaqueur compris) se jettent en cercle par-dessus lui (`plays2d._pile_up`, marques `pile_up` puis `pile`), le tas reste au sol 2,4 secondes (suspense), l'arbitre vient au bord, se penche, puis désigne l'équipe qui a le ballon (geste déjà là) pendant qu'on se relève. Possession décidée avant, comme toujours : seule la mise en scène change.
 - [ ] Pas encore de ballon perdu après une réception ni sur un retour de coup de pied, ni récupéré par l'attaque.
 
 ### Screens (23/12/2026)
