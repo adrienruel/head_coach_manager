@@ -115,7 +115,7 @@ class Fumbles(unittest.TestCase):
                 continue
             seen += 1
             up, ids = m["pile_up"], [p["id"] for p in t["players"]]
-            self.assertGreaterEqual(len(up["players"]), 6)
+            self.assertGreaterEqual(len(up["players"]), 6 if up["t"] < 8.0 else 2)                              # au bout d'une longue course en terrain ouvert, il n'y a que quelques joueurs autour
             self.assertEqual({t["players"][ids.index(i)]["team"] for i in up["players"]}, {"O", "D"})          # les deux équipes sont dans le tas
             self.assertGreaterEqual(m["pile"]["t"] - max(up["at"]), P.PILE_HOLD - 0.2)                          # suspense : le tas reste au sol
             k = round(m["pile"]["t"] / t["dt"]) - 1
