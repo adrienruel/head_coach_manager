@@ -1,0 +1,140 @@
+"""
+Substitutions par package, choisies par l'utilisateur : sur telle formation (ou tel personnel), tel joueur prend telle place.
+`team.packages` = {"offense": {clé: {place: identifiant}}, "defense": {...}} ; clé : une formation (FORMATIONS[...]["set"], ex. "trips"), ou un personnel
+("p:12", "p:nickel"). La formation l'emporte sur le personnel. Une équipe sans réglage (toutes les équipes de l'IA) n'est jamais touchée.
+
+Le joueur choisi entre s'il n'est ni blessé ni à bout de forces (sinon le staff garde son homme). S'il est déjà sur le terrain, les deux échangent leur place.
+Hors de son poste il joue avec ses propres attributs ; sur la ligne et dans le front, hors de son rôle il perd des points comme d'habitude.
+"""
+from typing import Dict, List, Optional
+
+from FootballEngine.playbook import DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL
+
+OL = ("LT", "LG", "C", "RG", "RT")
+OFFENSE = ("QB", "RB", "RB2", "WR1", "WR2", "WR3", "WR4", "TE1", "TE2", "TE3") + OL
+DEFENSE = tuple(f"DL{i}" for i in range(1, 5)) + tuple(f"LB{i}" for i in range(1, 5)) + tuple(f"CB{i}" for i in range(1, 5)) + ("S1", "S2")
+# postes qui peuvent prendre chaque place : on ne met pas un punter au tackle
+ALLOWED = {"QB": ("QB", "WR", "RB", "TE"), "RB": ("RB", "WR", "TE"), "RB2": ("RB", "TE", "OL", "DL", "LB", "WR"), "WR": ("WR", "TE", "RB", "CB"), "TE": ("TE", "OL", "WR", "DL", "RB", "LB"),
+           "OL": ("OL", "TE", "DL"), "DL": ("DL", "LB", "OL"), "LB": ("LB", "S", "DL"), "CB": ("CB", "S", "WR"), "S": ("S", "CB", "LB")}
+
+
+def _slot(slot: str):
+    """Place -> (liste de l'unité, rang)."""
+    if slot in OL:
+        return "ol", OL.index(slot)
+    if slot == "QB":
+        return "qb", 0
+    if slot in ("RB", "RB2"):
+        return "rbs", 0 if slot == "RB" else 1
+    name, i = slot[:-1], int(slot[-1]) - 1
+    return {"WR": "wrs", "TE": "tes", "DL": "dl", "LB": "lb", "CB": "cb", "S": "s"}[name], i
+
+
+def allowed(slot: str):
+    return ALLOWED["OL" if slot in OL else slot if slot in ("QB", "RB", "RB2") else slot[:-1]]
+
+
+def keys(side: str) -> Dict[str, str]:
+    """Packages réglables d'un côté du ballon : {clé: libellé}."""
+    if side == "defense":
+        return {f"p:{k}": k for k in DEF_PERSONNEL}
+    out = {f"p:{k}": f"{k} personnel ({p.rb} RB, {p.te} TE, {p.wr} WR)" for k, p in OFF_PERSONNEL.items()}
+    for f in FORMATIONS.values():
+        out.setdefault(f["set"], f["set_label"])
+    return out
+
+
+def slots(side: str, key: str) -> List[str]:
+    """Places qui existent dans ce package (toutes celles possibles pour une formation, dont le personnel varie)."""
+    if side == "defense":
+        p = DEF_PERSONNEL[key[2:]]
+        n = {"DL": p.dl, "LB": p.lb, "CB": p.cb, "S": p.s}
+        return [s for s in DEFENSE if int(s[-1]) <= n[s[:-1]]]
+    if key.startswith("p:"):
+        p = OFF_PERSONNEL[key[2:]]
+        n = {"RB": 1 if p.rb else 0, "RB2": 2 if p.rb > 1 else 0, "WR": p.wr, "TE": p.te}
+        return [s for s in OFFENSE if s in OL or s == "QB" or (s in ("RB", "RB2") and n[s]) or (s[:2] in ("WR", "TE") and int(s[-1]) <= n[s[:2]])]
+    f = [x for x in FORMATIONS.values() if x["set"] == key]
+    rb = max(x.get("max_rb", 2) for x in f)
+    return [s for s in OFFENSE if (s != "RB2" or rb > 1) and (key != "empty" or s != "RB2")]
+
+
+def clean(packages: Optional[dict]) -> Optional[dict]:
+    """Contrôle un réglage reçu ; ValueError sur une clé ou une place inconnue. Vide -> None."""
+    out = {}
+    for side in ("offense", "defense"):
+        for key, row in ((packages or {}).get(side) or {}).items():
+            if key not in keys(side):
+                raise ValueError(f"Unknown package: {key}")
+            for slot, pid in (row or {}).items():
+                if slot not in slots(side, key):
+                    raise ValueError(f"This spot does not exist in {keys(side)[key]}: {slot}")
+                if pid:
+                    if pid in out.get(side, {}).get(key, {}).values():
+                        raise ValueError("The same player cannot fill two spots.")
+                    out.setdefault(side, {}).setdefault(key, {})[slot] = str(pid)
+    return out or None
+
+
+def _ready(p) -> bool:
+    return not p.out and not p.resting
+
+
+def _swap(team, unit, row: Dict[str, str]) -> List[str]:
+    everyone = {p.id: p for lst in team.players.values() for p in lst}
+    done = []
+    for slot, pid in row.items():
+        attr, i = _slot(slot)
+        p = everyone.get(pid)
+        if p is None or not _ready(p) or p.position not in allowed(slot):
+            continue
+        cur = [unit.qb] if attr == "qb" else getattr(unit, attr)
+        if i >= len(cur) or cur[i] is p:
+            continue
+        old = cur[i]
+        for a in ("qb", "ol", "rbs", "tes", "wrs", "dl", "lb", "cb", "s"):           # déjà sur le terrain : ils échangent
+            lst = getattr(unit, a, None)
+            if lst is p:
+                setattr(unit, a, old)
+            elif isinstance(lst, list) and any(x is p for x in lst):
+                lst[next(j for j, x in enumerate(lst) if x is p)] = old
+        if attr == "qb":
+            unit.qb = p
+        else:
+            cur[i] = p
+        done.append(slot)
+    return done
+
+
+def apply(team, unit, side: str, personnel: str, formation: Optional[str] = None) -> List[str]:
+    """Pose les substitutions de l'équipe sur l'unité déjà composée. Retourne les places changées ([] sans réglage)."""
+    table = (getattr(team, "packages", None) or {}).get(side)
+    if not table:
+        return []
+    row = dict(table.get(f"p:{personnel}") or {})
+    special = table.get((FORMATIONS.get(formation) or {}).get("set")) if formation else None
+    if special:
+        row = {s: v for s, v in row.items() if v not in special.values()}
+        row.update(special)
+    if not row:
+        return []
+    done = _swap(team, unit, row)
+    if done:
+        from FootballEngine import resolve as R
+        if side == "offense":
+            R._place(unit.ol, "OL")
+        else:
+            for lst, pos in ((unit.dl, "DL"), (unit.lb, "LB"), (unit.s, "S")):
+                R._place(lst, pos)
+    return done
+
+
+def view(team, side_open=("offense", "defense"), numbers=None) -> dict:
+    """Ce que l'écran des compositions montre : l'ordre de chaque poste (énergie, blessure) et les packages réglables."""
+    numbers = numbers or {}
+    pos_of = {"offense": ("QB", "RB", "WR", "TE", "OL"), "defense": ("DL", "LB", "CB", "S")}
+    names = lambda p: {"id": p.id, "name": p.name, "pos": p.position, "role": p.role or "", "num": numbers.get(p.id), "grade": round(p.grade), "energy": round(getattr(p, "energy", 100.0)),       # noqa: E731
+                       "resting": bool(getattr(p, "resting", False)), "out": bool(getattr(p, "out", False))}
+    return {"sides": {side: {"positions": {pos: [names(p) for p in team.players.get(pos, [])] for pos in pos_of[side]},
+                             "packages": [{"key": k, "label": lab, "slots": [{"slot": s, "from": list(allowed(s))} for s in slots(side, k)]} for k, lab in keys(side).items()],
+                             "set": (getattr(team, "packages", None) or {}).get(side) or {}} for side in side_open}}

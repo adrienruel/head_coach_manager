@@ -32,7 +32,7 @@ function heroCard(d){
   const i=d.info, g=d.eval?d.eval.grade:(i.rating!=null?i.rating:null);
   const col=g!=null?gradeColor(g):"var(--muted)";
   return `<div class="hero" style="--gc:${col}"><div class="ovr"><b>${g!=null?Math.round(g):"?"}</b><span>NOTE</span></div>
-    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} yrs · ${i.exp} yr(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div></div>`;
+    <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} yrs · ${i.exp} yr(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div>${d.figure?`<img class="pfig" id="pfig" alt="" hidden>`:""}</div>`;
 }
 async function showPlayer(id){
   try{
@@ -45,8 +45,13 @@ async function showPlayer(id){
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
     ${d.attributes.map(a=>`<div class="bar" title="Current ${a.value} · potential ${a.potential}"><span class="l">${esc(a.attribute.replaceAll("_"," "))} <i style="opacity:.6">${a.category[0]}</i></span><div class="t"><i class="pot" style="width:${a.potential}%"></i><i class="cur" style="width:${a.value}%"></i></div><b style="width:28px;text-align:right">${a.value}</b><span class="muted" style="width:44px;font-size:11px">${a.potential>a.value?"→ "+a.potential:""}</span></div>`).join("")}
     ${lockerBlock(d)}${bodyBlock(d)}${focusBlock(d,id)}${positionBlock(d,id)}${hiddenBlock(d)}${collegeBlock(d)}${conductBlock(d)}${historyBlock(d.history)}${statsBlock(d.stats)}${playbookBlock(d.playbook)}`;
-    $("#modal").style.display="flex";
+    $("#modal").style.display="flex";figure(d.figure);
   }catch(e){toast(e.message,true)}
+}
+/* portrait en figurine, la même que dans le replay 3D ; sans WebGL la fiche reste comme avant */
+async function figure(f){
+  if(!f||typeof R3D==="undefined")return;const im=document.getElementById("pfig"),u=await R3D.portrait(f.group,f.number,f.kit);
+  if(u&&im&&im.isConnected){im.src=u;im.hidden=false}
 }
 function lockerBlock(d){
   const l=d.locker; if(!l)return "";

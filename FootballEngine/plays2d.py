@@ -148,7 +148,7 @@ class T2:
     OPTION_SCALE = 3.0                       # le moteur 2D réagit moins aux points de contexte : la lecture de l'option pèse plus
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
-    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 6.0, "slant": -8.3, "mesh": -21.1, "hitch": -7.6,
+    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 0.0, "slant": -8.3, "mesh": -21.1, "hitch": -7.6,
                                      "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 18.2,
                                      # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
                                      "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
@@ -584,6 +584,19 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
     return None
 
 
+def _step_out(w: World, c: Body, y1: float):
+    """Le porteur sort du terrain à cette hauteur. Trace : ses derniers pas vers la touche sont montrés image par image (il sautait 3 à 4 yards d'un coup)."""
+    y0, steps = c.y, max(1, int(math.ceil(abs(y1 - c.y) / 0.75))) if w.rec.on else 1
+    for i in range(1, steps + 1):
+        if i > 1:
+            w.t += DT
+            for b in w.bodies:
+                if b is not c:
+                    b.hold(0.85)
+        c.y = y0 + (y1 - y0) * i / steps
+        w.frame()
+
+
 def _show_fall(w: World, c: Body):
     """
     Trace seulement : les yards gagnés en poussant sur le plaqueur sont ajoutés d'un coup par _tackles ; on les montre image par image (le plaqueur
@@ -652,8 +665,7 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
             return None, "slide"
         edge = min(c.y, G.FIELD_W - c.y)
         if edge < T2.SIDELINE and c.x < 95.0 and any(d.pair is None and d.stun <= 0 and c.dist(d) < 3.0 for d in w.dfn):
-            c.y = -0.5 if c.y < G.MID else G.FIELD_W + 0.5          # près de la touche et rattrapé : il sort du terrain plutôt que d'être plaqué
-            w.frame()
+            _step_out(w, c, -0.5 if c.y < G.MID else G.FIELD_W + 0.5)          # près de la touche et rattrapé : il sort du terrain plutôt que d'être plaqué
             return None, "out_of_bounds"
         t = _tackles(w, c, ctx, flags)
         if t is not None:
@@ -1196,6 +1208,28 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
     return best + T2.CTX_WIN * ctx, px, py, T, who
 
 
+def _boot_side(slots, routes: dict, ball_y: float):
+    """
+    Côté où le QB sort sur un bootleg ou un sprint out (+1 : vers les y positifs) : celui où finissent le plus de routes de receveurs et de TE ; à égalité,
+    à l'opposé du TE (la fausse course va vers lui). Le TE qui part de l'autre côté traverse derrière la ligne vers le QB, celui qui est déjà du bon côté sort
+    vers le flat. Vaut aussi en formation miroir. Retourne (côté, routes).
+    """
+    vote, te = 0, next((s for s in slots if s.label == "Y"), None)
+    for s in slots:
+        if s.group in ("WR", "TE") and s.label != "Y":
+            pts, _ = G.route_points(routes.get(s.label, "hitch"), s.x, s.y, s.side or (1 if s.y >= ball_y else -1))
+            if pts and abs(pts[-1][1] - ball_y) > 3.0:
+                vote += 1 if pts[-1][1] > ball_y else -1
+    te_side = 0 if te is None else 1 if te.y >= ball_y else -1
+    side = (1 if vote > 0 else -1) if vote else -te_side or G.BOOT_SIDE
+    if te is not None and routes.get("Y") in ("drag", "leak"):
+        routes = {**routes, "Y": "leak" if te_side == side else "drag"}
+    for s in slots:                                            # le slot resté à l'arrière traverse vers le QB au lieu de s'éloigner de lui
+        if s.label in ("SL", "SR", "SL2") and routes.get(s.label) in ("out", "flat") and (1 if s.y >= ball_y else -1) != side:
+            routes = {**routes, s.label: "drag"}
+    return side, routes
+
+
 def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_quality: float, dc_quality: float, rng,
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
@@ -1271,6 +1305,11 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         qd = max(0.6, min(1.0, 0.6 + 0.4 * (dc_quality - 40.0) / 60.0))
         for t in off.wrs + off.tes + off.rbs:
             ctx[id(t)] = ctx.get(id(t), 0.0) - (R.DOUBLE_BRACKET * qd if t.id in set(double_receivers) else -R.DOUBLE_SPILL * qd)
+    given = routes is not None
+    routes = routes or G.CONCEPT_ROUTES.get(concept.id, G.CONCEPT_ROUTES["short"])
+    boot_side = G.BOOT_SIDE
+    if boot and not given and spots is None and not concept.rollout:          # jeu du playbook : le QB sort du côté où vont les routes (un jeu du joueur est dessiné pour G.BOOT_SIDE)
+        boot_side, routes = _boot_side(off_slots, routes, ball_y)
     # --- QB : drop, fausse remise, bootleg
     drop_depth, drop_time = G.DROP[depth]
     set_x = los + (drop_depth if formation == "under_center" else min(drop_depth + 0.5, -5.8 - (0.0 if depth == "short" else 1.0)))
@@ -1281,11 +1320,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         drop_time = max(drop_time, fake_until + 1.0) + T2.PA_EXTRA       # le drop se fait pendant la fausse remise
         set_x = los - 7.0
         if boot:
-            set_x, set_y = los - 6.0, ball_y + 7.5 * G.BOOT_SIDE
+            set_x, set_y = los - 6.0, ball_y + 7.5 * boot_side
     elif boot:                                                          # sprint out : pas de fausse remise, le QB sort directement vers le côté du bootleg
-        set_x, set_y = los - 5.5, ball_y + 7.0 * G.BOOT_SIDE
+        set_x, set_y = los - 5.5, ball_y + 7.0 * boot_side
     # --- receveurs et protection
-    routes = routes or G.CONCEPT_ROUTES.get(concept.id, G.CONCEPT_ROUTES["short"])
     rb_main = w.body(off.rbs[0]) if off.rbs else None
     hot_b = _hot_route(w, routes, lambda b: next((k for k, t in enumerate(off.wrs + off.tes) if t is b.p), 9)) if hot else None
     for b in w.off:
@@ -1297,7 +1335,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 name = "block"
             side = b.side or (1 if b.y >= ball_y else -1)
             if b.group == "RB" and not b.side:
-                side = -G.BOOT_SIDE if pa else (1 if rng.random() < 0.5 else -1)
+                side = -boot_side if pa else boot_side if boot else (1 if rng.random() < 0.5 else -1)
             pts, settle = G.route_points(name, b.x, b.y, side)
             if sticks is not None and name in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
                 need = los + sticks + T2.STICKS_DEPTH - pts[0][0]
@@ -1330,7 +1368,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["rv"] = v
     taken = set()
     slid = []
-    plan = PROT.assign(spec.base, ol, rush_b, ball_y, G.BOOT_SIDE, spec.side) if spec else None
+    plan = PROT.assign(spec.base, ol, rush_b, ball_y, boot_side, spec.side) if spec else None
     if plan is not None:                                    # protection choisie : chaque lineman a son rusher, les autres restent libres (back, TE ou personne)
         for o, d in plan.targets:
             o.info["target"] = d
@@ -1489,14 +1527,18 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["bite"] = max(d.info.get("bite", 0.0), T2.SHOW_DELAY if d.info.get("shown") else T2.BLITZ_DELAY)        # un blitzeur part de plus loin : il déclenche après le snap
     # ------------------------------------------------------------------ boucle avant le lancer
     first_read, hot_done = drop_time - (0.25 if formation != "under_center" and not pa else 0.0), False
+    faked = False
     while w.t < 7.0:
         w.t += DT
         t = w.t
         # QB
         if pa and t < fake_until:
-            qb.steer(los - 3.0, ball_y - 0.8 * G.BOOT_SIDE, factor=0.6)
+            qb.steer(los - 3.0, ball_y - 0.8 * boot_side, factor=0.6)
             if rb_main is not None:
-                rb_main.steer(los - 1.5, ball_y - 2.0 * G.BOOT_SIDE, factor=0.8, arrive=False)
+                rb_main.steer(los - 1.5, ball_y - 2.0 * boot_side, factor=0.8, arrive=False)
+                if t >= fake_until - 0.2 and not faked:                  # trace : l'instant de la fausse remise (animation)
+                    faked = True
+                    w.mark("fake", player=rb_main.p.id)
         else:
             threat = _nearest_free_rusher(w, qb)
             if threat is not None and qb.dist(threat) < 4.0 and next_read is not None:
@@ -2110,9 +2152,70 @@ def _int_pos(d: Body) -> float:
     return T2.INT_CB if d.group == "CB" else T2.INT_S if d.group == "S" else 1.0
 
 
+INT_TOUCHBACK = 20            # même règle que game.INT_TOUCHBACK : dans l'en-but, un retour plus court reste un touchback
+
+
+def _show_return(w: World, d: Body, spot: float, back: int):
+    """
+    Trace seulement : le retour d'une interception. Sa longueur est déjà tirée (`back`) ; on montre le défenseur courir jusqu'à ce point (vers x = 0), ses
+    coéquipiers bloquer et l'attaque le poursuivre. Aucun tirage : le résultat du match ne change pas. Dans l'en-but sans vrai retour : genou, touchback.
+    """
+    if spot >= 100 and back < INT_TOUCHBACK:
+        for _ in range(6):
+            w.t += DT
+            for b in w.bodies:
+                b.hold(0.55)
+            w.frame()
+        w.mark("kneel", player=d.p.id)
+        return
+    x1 = R.clip(spot, 1.0, 99.0) - back
+    td = x1 <= 0.0
+    if td:
+        x1 = -3.0
+    x0, y0 = d.x, d.y
+    run = max(0.0, x0 - x1)
+    chase = [o for o in w.off if o.p is not None]
+    crowd = sum(o.y for o in chase if o.x < x0 + 2.0) / max(1, sum(1 for o in chase if o.x < x0 + 2.0)) if any(o.x < x0 + 2.0 for o in chase) else G.MID
+    y1 = G.clamp(y0 + (1.0 if y0 >= crowd else -1.0) * min(9.0, 0.4 * run), 3.0, G.FIELD_W - 3.0)       # il s'écarte de la foule, sans sortir
+    tackler = None if td else min(chase, key=lambda o: math.hypot(o.x - x1, o.y - y1) / max(4.0, o.vmax), default=None)
+    need = math.hypot(tackler.x - x1, tackler.y - y1) / 7.6 if tackler is not None else 0.0
+    total = max(0.5, 0.45 + run / 7.6, need)
+    steps = max(3, int(round(total / DT)))
+    ease = lambda u: (1.25 * u * u if u < 0.4 else 0.2 + (u - 0.4) * 4.0 / 3.0)              # noqa: E731   il s'arrête, puis accélère
+    if tackler is not None:
+        tx0, ty0 = tackler.x, tackler.y
+        side = 1.0 if ty0 >= y1 else -1.0
+    for b in w.bodies:
+        b.stun = 0.0
+    for i in range(1, steps + 1):
+        w.t += DT
+        u = ease(i / steps)
+        d.place(x0 + (x1 - x0) * u, y0 + (y1 - y0) * (u * u * (3.0 - 2.0 * u)))
+        for o in w.off:
+            if o is tackler:
+                v = i / steps
+                o.place(tx0 + (x1 - 0.55 - tx0) * v, ty0 + (y1 + 0.45 * side - ty0) * v)
+            else:
+                o.steer(d.x - 1.5, d.y, factor=0.55 if o.pair is not None and i < 8 else 0.82, arrive=False)
+                gap = o.dist(d)
+                if gap < 1.6:                                          # seul le plaqueur arrive au contact
+                    ux, uy = _unit(o.x - d.x, o.y - d.y)
+                    o.x, o.y = d.x + ux * 1.6, d.y + uy * 1.6
+        for e in w.dfn:
+            if e is d:
+                continue
+            foe = min(w.off, key=lambda o: o.dist(e))                   # il bloque l'adversaire le plus proche, du côté du porteur
+            ux, uy = _unit(d.x - foe.x, d.y - foe.y)
+            e.steer(foe.x + ux * 0.95, foe.y + uy * 0.95, factor=0.85)
+        w.frame()
+    w.mark("tackle", player=tackler.p.id) if tackler is not None else w.mark("return_td", player=d.p.id)
+
+
 def _interception(w: World, qb: Body, rp, d: Body, flags, reads, matchups, air, bx, by, los):
     w.mark("interception", player=d.p.id)
     w.holder = d
     back = int(R.clip(w.rng.gauss(7, 9), 0, 45))
     res = R.PassResult("interception", 0, qb.p, rp, d.p, flags, reads, matchups, return_yards=back, air_yards=air)
+    if w.rec.on:
+        _show_return(w, d, los + (air if air else bx - los), back)
     return _finish(res, w, qb, by)

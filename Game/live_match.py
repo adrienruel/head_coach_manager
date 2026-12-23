@@ -9,7 +9,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, callsheet, concepts, recap, render_text, roster, season_tendencies, view2d
+from FootballEngine import adapter, callsheet, concepts, gameclock, recap, render_text, roster, season_tendencies, substitutions, team_settings, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.motions import MOTIONS
@@ -20,6 +20,12 @@ from Game import gameweek, modes
 
 CURRENT: Optional["LiveGame"] = None
 WAIT_SECONDS = 20
+HEADSET_SLACK = 2.0        # secondes de tolérance : un changement demandé juste avant la coupure du casque arrive un peu après
+
+
+# « Skip to » : le staff dirige jusqu'à ce moment, puis vous reprenez la main
+SKIPS = {"drive": "End of this drive", "my_ball": "My next possession", "red_zone": "Next red zone trip", "quarter": "End of the quarter", "half": "Halftime",
+         "two_minute": "Two-minute warning", "fourth_quarter": "Start of the 4th quarter", "end": "End of the game"}
 
 
 class LiveController:
@@ -72,6 +78,7 @@ class LiveController:
 
     def presnap(self, s, call, look, game):
         """Mode pré-snap : l'alignement de la défense est montré avant le snap ; on garde le jeu ou on change à la ligne (même personnel)."""
+        self.live.headset_off = False
         if not self.live.presnap or self.live.expired or (self.live.real and "offense" in self.live.delegated):
             return None
         me = self.live.user
@@ -81,11 +88,16 @@ class LiveController:
                                         "show": {"count": len(look.get("shown") or []), "real": seen[0], "total": seen[1]},
                                         "call": {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag,
                                                  "formation": call.formation}})
+        if self.live.headset_off:                                        # trop tard pour parler au QB : il lit la défense et choisit seul
+            return None
         if ans is not None and isinstance(ans.get("adjust"), bool):      # blitz montré : vous décidez d'y croire ou non
             game.show_choice = ans["adjust"]
         if ans is None or ans.get("keep"):
             return None
         return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
+
+    def headset_off(self):
+        return self.live.headset_off
 
     def snap_elapsed(self):
         """Horloge réelle : secondes de play clock que vous avez laissé passer avant le snap (None : le rythme habituel du staff)."""
@@ -138,6 +150,7 @@ class LiveMatch:
     def __init__(self, save, game_row, real=False):
         self.real = bool(real)                               # mode 3D « Game day » : horloge et play clock réelles
         self.elapsed, self.expired = None, False
+        self.headset_off = False                             # vrai si le snap part casque coupé (moins de 15 secondes de play clock)
         self.year, self.week = save["year"], game_row["week"]
         self.preseason = int(game_row.get("preseason") or 0)             # 1 à 3 : match de présaison (rotation des titulaires, hors classement)
         self.game_id = game_row["game_id"]
@@ -152,6 +165,7 @@ class LiveMatch:
         self.auto = False
         self.finished = False
         self.spectate = modes.can_spectate(save)
+        self.skip_to = None                                  # « Skip to » en cours : {"kind", et la situation au départ}
         self.skip = None                                     # (attaque, mi-temps) de la possession qu'on laisse filer
         self.sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user)
         self.def_sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user, "defense")
@@ -227,6 +241,9 @@ class LiveMatch:
         with self.cond:
             if self.auto:
                 return None
+            if self.skip_to and not self._skip_reached(kind):
+                return None                                  # le staff décide pendant qu'on avance
+            self.skip_to = None
             self.seq += 1
             self.recent_from, self.mark = self.mark, len(self.game.events)
             self.pending = {"id": self.seq, "kind": kind, **info}
@@ -245,7 +262,7 @@ class LiveMatch:
         with self.cond:
             if self.finished:
                 return self.state()
-            if self.spectate and payload.get("action") not in ("next", "drive", "auto_rest"):
+            if self.spectate and payload.get("action") not in ("next", "drive", "auto_rest", "skip_to"):
                 raise ValueError("Mode GM : you watch the game, the AI coach makes the calls.")
             if payload.get("action") in ("script", "sheet"):          # bouton : appeler à la main (script) / revenir à la feuille
                 if payload["action"] == "sheet" and not self.sheet:
@@ -255,7 +272,16 @@ class LiveMatch:
             if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
                 self.presnap = payload["action"] == "presnap_on"
                 return self.state()
+            if payload.get("action") in ("lineup", "depth", "package"):          # composition en plein match : prise en compte au snap suivant
+                self._lineup(payload)
+                return {**self.state(), "lineup": self.lineup()}
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
+                self.auto = True
+                self.cond.notify_all()
+                self.cond.wait_for(lambda: self.finished, timeout=WAIT_SECONDS)
+                return self.state()
+            if payload.get("action") == "skip_to" and payload.get("to") == "end":
+                payload = {"action": "auto_rest"}
                 self.auto = True
                 self.cond.notify_all()
                 self.cond.wait_for(lambda: self.finished, timeout=WAIT_SECONDS)
@@ -268,9 +294,20 @@ class LiveMatch:
                 e = payload.get("elapsed")
                 self.elapsed = max(0.0, min(float(e), 40.0)) if isinstance(e, (int, float)) and not isinstance(e, bool) else None
                 self.expired = bool(payload.get("expired"))
+                if self.pending["kind"] == "presnap" and self.elapsed is not None:
+                    left = self.pending["clk"]["pc"] - self.elapsed
+                    if payload.get("keep") or payload.get("action") == "auto":
+                        self.headset_off = left <= gameclock.HEADSET_CUT
+                    elif left < gameclock.HEADSET_CUT - HEADSET_SLACK:
+                        raise ValueError("The headset is off: your quarterback has the call.")
                 if payload.get("action") == "timeout":
                     return self._timeout()
-            if self.pending["kind"] == "watch":
+            if payload.get("action") == "skip_to":
+                if payload.get("to") not in {s["id"] for s in self.skips()}:
+                    raise ValueError("You can't skip to this moment.")
+                self.skip_to = {"kind": payload["to"], "events": len(self.game.events), "quarter": self.game.quarter, "yard": self.game.yard}
+                answer = {"auto": True}
+            elif self.pending["kind"] == "watch":
                 if payload["action"] == "drive":
                     self.skip = (self.pending["offense"], self.pending["half"])
                 answer = {"next": True}
@@ -281,6 +318,72 @@ class LiveMatch:
             self.cond.notify_all()
             self.cond.wait_for(lambda: self.finished or (self.pending is not None and self.pending["id"] != previous), timeout=WAIT_SECONDS)
             return self.state()
+
+    def _skip_reached(self, kind) -> bool:
+        """Sommes-nous arrivés au moment demandé ? Regardé à chaque décision du match."""
+        g, k, start = self.game, self.skip_to["kind"], self.skip_to
+        over = any(e.type in ("kickoff", "punt") or e.turnover or e.points or e.type == "field_goal" for e in g.events[start["events"]:])      # la possession de départ est finie
+        if k == "drive":
+            return over
+        if k == "my_ball":
+            return over and g.offense == self.user
+        if k == "red_zone":
+            return g.yard >= 80 and (over or start["yard"] < 80)
+        if k == "quarter":
+            return g.quarter != start["quarter"] or kind.startswith("halftime")
+        if k == "half":
+            return g.quarter > 2 or kind.startswith("halftime")
+        if k == "two_minute":
+            return g.quarter > start["quarter"] + (0 if start["quarter"] in (2, 4) else 1) or g.quarter in (2, 4) and g.clock <= 120
+        return k == "fourth_quarter" and g.quarter >= 4
+
+    def skips(self):
+        """Moments encore à venir, dans l'ordre d'affichage : [{id, label}]."""
+        g = self.game
+        out = {"drive", "my_ball", "red_zone", "quarter", "end"}
+        if g.quarter <= 2:
+            out.add("half")
+        if g.quarter < 4:
+            out.add("fourth_quarter")
+        if g.quarter < 4 or g.quarter == 4 and g.clock > 120:
+            out.add("two_minute")
+        if g.quarter >= 4:
+            out.discard("quarter")
+        if self.spectate:
+            out.discard("my_ball")
+        return [{"id": k, "label": v} for k, v in SKIPS.items() if k in out]
+
+    def _open_sides(self):
+        """Côtés du ballon dont vous choisissez les joueurs (carrière : seulement le vôtre)."""
+        return [] if self.spectate else [s for s in ("offense", "defense") if s not in self.delegated]
+
+    def lineup(self):
+        return substitutions.view(self.game.teams[self.user], self._open_sides(), (self.kits.get(self.user) or {}).get("num"))
+
+    def _lineup(self, payload):
+        """Change l'ordre d'un poste pour ce match, ou une place d'un package (gardé aussi pour les matchs suivants)."""
+        from Game import packages
+        kind, team = payload["action"], self.game.teams[self.user]
+        if kind == "lineup":
+            return
+        side = payload.get("side")
+        if kind == "depth":
+            pos, order = payload.get("position"), payload.get("order") or []
+            side = "offense" if pos in ("QB", "RB", "WR", "TE", "OL") else "defense" if pos in ("DL", "LB", "CB", "S") else None
+        if side not in self._open_sides():
+            raise ValueError("Your staff picks these players.")
+        if kind == "depth":
+            lst = team.players.get(pos, [])
+            if sorted(order) != sorted(p.id for p in lst):
+                raise ValueError("This list does not match your players at this position.")
+            by = {p.id: p for p in lst}
+            team.players[pos] = [by[i] for i in order]
+            base = self.game._base_depth.get(team.name)                   # présaison : la rotation repart de cet ordre
+            if base:
+                base[pos] = list(team.players[pos])
+            return
+        team.packages = packages.change(getattr(team, "packages", None), side, payload.get("key"), payload.get("slot"), payload.get("player_id"))
+        team_settings.update(self.user, {"packages": team.packages})
 
     def _timeout(self):
         """Temps mort demandé pendant l'avant-snap (horloge réelle) : la décision en cours reste ouverte, la play clock repart à 25."""
@@ -472,7 +575,7 @@ class LiveMatch:
                 "call_sheet": None if self.spectate else self.call_sheet(sit, events),
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
-                "pending": self.pending, "events": [self._event_view(e) for e in events[-60:]][::-1],
+                "pending": self.pending, "skips": [] if self.finished else self.skips(), "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final,
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),

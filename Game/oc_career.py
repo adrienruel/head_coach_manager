@@ -215,6 +215,7 @@ def can_play_live(save):
 
 # routes réservées par pouvoir (mode carrière) : une route de COACH_ROUTES / GM_ROUTES est permise si l'un de ces pouvoirs est tenu
 ROUTE_POWERS = {
+    "/api/packages_set": {"offense_lineup", "defense_lineup", "coach_all"},
     "/api/depth_set": {"offense_lineup", "defense_lineup", "coach_all"}, "/api/depth_reset": {"offense_lineup", "defense_lineup", "coach_all"},
     "/api/call_sheet_set": {"offense_live", "defense_live", "coach_all"}, "/api/call_sheet_fill": {"offense_live", "defense_live", "coach_all"}, "/api/live_start": {"offense_live", "defense_live", "coach_all"}, "/api/live_decide": {"offense_live", "defense_live", "coach_all"},
     "/api/week_plan": {"offense_plan", "defense_plan", "coach_all"}, "/api/meeting_focus": {"offense_plan", "defense_plan", "coach_all"},
@@ -245,6 +246,8 @@ def route_allowed(save, path, body=None):
     if path in ("/api/depth_set", "/api/depth_reset") and "coach_all" not in owned:
         if (body or {}).get("position") not in side["positions"]:
             return False, f"As a {side['label'].lower()}, you only set the {'offense' if side['role'] == 'OC' else 'defense'}."
+    if path == "/api/packages_set" and "coach_all" not in owned and (body or {}).get("side") != ("offense" if side["role"] == "OC" else "defense"):
+        return False, f"As a {side['label'].lower()}, you only set the {'offense' if side['role'] == 'OC' else 'defense'}."
     if path in ("/api/staff_hire", "/api/staff_fire") and "staff_all" not in owned:
         if (body or {}).get("role") not in side["staff"]:
             return False, f"You only manage the staff {'offensif' if side['role'] == 'OC' else 'défensif'}."

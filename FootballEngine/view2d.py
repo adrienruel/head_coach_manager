@@ -90,6 +90,20 @@ def with_numbers(kits: dict) -> dict:
     return kits
 
 
+def figure(team, player_id, position) -> dict:
+    """De quoi dessiner la figurine d'un joueur sur sa fiche : lettre du poste, numéro et maillot à domicile, les mêmes qu'en match. None sans équipe."""
+    from FootballEngine import roster
+    colors = roster.team_colors().get(team)
+    if not colors:
+        return None
+    r, g, b = _rgb(colors["primary"])
+    kit = {"fill": colors["primary"], "trim": colors["secondary"], "text": "#111111" if 0.299 * r + 0.587 * g + 0.114 * b > 150 else "#ffffff"}
+    number = with_numbers({team: {}})[team].get("num", {}).get(player_id)
+    if number is None:                                         # pas sur la feuille de match (blessé, équipe d'entraînement)
+        number = jersey_numbers([(player_id, position)])[player_id]
+    return {"group": GROUP_LETTER.get(position, "S"), "number": number, "kit": kit}
+
+
 def highlight(ev) -> str:
     """Temps fort du replay : touchdown, perte de balle, sack ou gain de 20 yards et plus ("" sinon)."""
     if ev.type == "kickoff" and "onside" in ev.flags:
@@ -113,6 +127,13 @@ def play_view(ev) -> dict:
     item = {"id": ev.play_id, "head": headline(ev) if ev.type not in ("kickoff", "extra_point", "two_point") else "", "text": describe(ev), "detail": setup_text(ev),
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
             "score": ev.score_after, "before": s.score, "clock": s.clock, "type": ev.type, "result": ev.result, "yards": ev.yards, "first": ev.first_down, "q": s.quarter, "tm": ev.timing, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
+    foul = next((f[5:] for f in ev.flags or () if f.startswith("foul_")), "delay_of_game" if "delay_of_game" in (ev.flags or ()) else next((f for f in ev.flags or () if f in ("illegal_motion", "false_start")), None))
+    if ev.type == "penalty" and foul:
+        from FootballEngine import fouls2d
+        item["foul"] = {"id": foul, "name": fouls2d.NAMES.get(foul, "Delay of game")}
+    if (ev.offense_call or {}).get("audible"):              # jeu changé à la ligne : par le QB (feuille d'audibles) ou par le banc
+        info = (ev.offense_call.get("audible_info") or {}).get("offense") or {}
+        item["aud"] = "qb" if info.get("result") == "ok" else "coach"
     if ev.trace:
         t = ev.trace
         if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite

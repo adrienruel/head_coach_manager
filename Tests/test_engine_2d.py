@@ -311,7 +311,7 @@ class SpecialTeams(unittest.TestCase):
         r = RT.kickoff_return(a, b, b.best("K"), random.Random(2))
         self.assertIsNotNone(r.returner)
         self.assertGreater(r.end_x, r.catch_x)
-        self.assertEqual(len(r.trace["players"]), 22 if b.best("K") is not None else 21)      # l'effectif de test peut être sans kicker (données entre deux phases)
+        self.assertEqual(len(r.trace["players"]), 22)      # sans kicker dans l'effectif, un remplaçant botte à l'écran
         self.assertTrue(any(m["type"] == "catch" for m in r.trace["marks"]))
 
     def test_a_short_hang_time_leaves_no_time_to_cover(self):

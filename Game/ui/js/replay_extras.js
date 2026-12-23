@@ -8,13 +8,13 @@ const RHUD=(()=>{
   function call(p){
     const o=p.offense,d=p.defense,y=Math.abs(p.yards||0),m=k=>p.trace&&p.trace.marks.some(x=>x.type===k);
     if(p.id==="presnap"||!p.type||p.replay)return null;
-    if(p.hl==="td")return["TOUCHDOWN!",o];
+    if(p.hl==="td")return["TOUCHDOWN!",p.result==="interception"?d:o];
     if(p.type==="field_goal"||p.type==="extra_point")return p.result==="good"?["IT'S GOOD!",o]:[m("block")?"BLOCKED!":"NO GOOD",d];
     if(p.type==="two_point")return p.result==="good"?["TWO-POINT CONVERSION!",o]:["NO GOOD",d];
     if(p.result==="safety")return["SAFETY!",d];
     if(p.hl==="turnover")return[m("interception")?"INTERCEPTION!":p.result==="fumble"?"FUMBLE!":"TURNOVER!",d];
     if(p.hl==="sack")return["SACK!",d];
-    if(p.type==="penalty")return["FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
+    if(p.type==="penalty")return[p.foul?`${p.foul.name.toUpperCase()} · ${Math.abs(p.yards||0)} YARDS`:"FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
     if(p.result==="blocked")return["BLOCKED!",d];
     if(p.result==="touchback")return["TOUCHBACK",o];
     if(p.result==="fair_catch")return["FAIR CATCH",o];
@@ -49,8 +49,12 @@ const RSND=(()=>{
   const FX={snap:()=>puff("bandpass",1500,1.2,.004,.25,.06),kick:()=>{tone("sine",150,48,.004,.9,.16);puff("lowpass",900,.7,.003,.5,.08)},hit:()=>{tone("sine",110,42,.004,.8,.18);puff("lowpass",1300,.8,.003,.7,.13)},
     catch:()=>puff("bandpass",900,1.4,.003,.35,.07),whistle:()=>{tone("square",2350,2300,.015,.05,.34,38);tone("sine",2820,2780,.015,.09,.34,38)},flag:()=>{tone("square",2350,2300,.015,.05,.16,38)},
     cheer:()=>{puff("bandpass",850,.55,.45,1.5,2.6);puff("bandpass",1700,.8,.6,.5,2.0)},beep:()=>tone("sine",980,980,.004,.12,.08),clap:()=>{puff("bandpass",1900,1.6,.002,.7,.06)},groan:()=>puff("bandpass",380,.9,.3,1.0,1.3)};
+  /* cadence de fanfare (mi-temps) : boucle de 16 pas écrite pour le jeu, calée sur le pas des musiciens (t : secondes depuis le début du spectacle) */
+  const BASS=[1,0,0,0,1,0,0,1,1,0,0,0,1,0,1,0],SNARE=[0,1,1,0,1,0,1,1,0,1,1,0,1,1,1,1],TUNE=[[262,330,392],0,0,[262,330,392],0,0,[294,349,440],0,[330,392,494],0,0,[294,349,440],0,0,[262,330,392],0];let bstep=-1;
+  function band(t){if(!on||!ac||ac.state!=="running")return;const k=Math.floor(t*1.97*4);if(k===bstep)return;bstep=k;const i=k%16,bar=Math.floor(k/16)%4;if(BASS[i])tone("sine",96,52,.004,.42,.16);if(SNARE[i])puff("bandpass",2100,.9,.002,i%4===0?.26:.13,.05);
+    if(bar&&TUNE[i])for(const f of TUNE[i]){const m=bar===2?1.335:bar===3?1.498:1;tone("sawtooth",f*m,f*m,.02,.035,.2)}}
   function play(k){if(!on||!ac||ac.state!=="running"||!FX[k])return;FX[k]()}
   /* ambiance : entretenue par le replay à chaque image, elle retombe toute seule quand l'écran n'est plus là */
   let last=0;function live(level){last=performance.now();if(!on||!init())return;if(ac.state==="suspended"){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;ac.resume()}bed.gain.setTargetAtTime(level,ac.currentTime,.4)}
   setInterval(()=>{if(ac&&bed&&(performance.now()-last>400||document.hidden))bed.gain.setTargetAtTime(0,ac.currentTime,.2)},500);
-  return{play,live,on:()=>on,toggle(){on=!on;try{localStorage.setItem("replaySound",on?"1":"0")}catch(e){}if(!on&&bed)bed.gain.setTargetAtTime(0,ac.currentTime,.05);return on}}})();
+  return{play,live,band,on:()=>on,toggle(){on=!on;try{localStorage.setItem("replaySound",on?"1":"0")}catch(e){}if(!on&&bed)bed.gain.setTargetAtTime(0,ac.currentTime,.05);return on}}})();
