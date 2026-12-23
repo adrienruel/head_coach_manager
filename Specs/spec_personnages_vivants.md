@@ -224,6 +224,18 @@ Aujourd'hui les retraites sont traitées en début d'intersaison (`Game/lifecycl
 
 L'élection et un article existent (`Game/hall_of_fame.py`, `Game/news_events.py`). On ajoute un écran par intronisé (carrière, surnom, souvenirs) et un discours qui cite les coachs et coéquipiers marquants.
 
+### 11.3 Hall of Fame de la franchise
+
+Chaque franchise a son propre panthéon, à côté du Hall of Fame de la ligue. **Un seul intronisé par an**, choisi par le vote des fans et le vôtre.
+
+- **Éligibles** : anciens joueurs et coachs retirés qui ont marqué la franchise (longévité, titres, souvenirs).
+- **Scrutin** : 3 ou 4 finalistes. Les fans votent selon la popularité, les statistiques et les souvenirs ; vous choisissez votre préféré.
+- **Résultat** (proposition) : les fans et vous comptez à parts égales ; en cas d'égalité, vous tranchez.
+- **Effets** : suivre les fans soigne la popularité. Honorer un mal-aimé peut faire réagir la presse.
+- **Cérémonie** : à la mi-temps d'un match à domicile, nom affiché au stade.
+- Pas de candidat à la hauteur : pas d'intronisation cette année-là.
+- Les équipes de l'IA tiennent aussi le leur.
+
 ## 12. Rivalité entre coachs
 
 Une rivalité naît de faits, reste rare et dure plusieurs saisons.
