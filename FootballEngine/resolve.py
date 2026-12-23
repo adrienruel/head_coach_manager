@@ -49,7 +49,7 @@ class Tuning:
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.5, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.0325, 0.0090, 0.02    # recalé : ~0,73 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.055, 0.0090, 0.02    # recalé (23 déc., health check : 0,49 interception par équipe et par match sur les 5 dernières saisons, NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
     COMP_CONTEXT = 0.5          # part des points de contexte qui compte pour la complétion
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
