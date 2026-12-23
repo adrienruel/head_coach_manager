@@ -36,16 +36,16 @@ class Tuning:
     STAR_HELP_EDGE, STAR_MAX_EDGE = 15.0, 35.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
-    SCRAMBLE_BASE = 0.07
+    SCRAMBLE_BASE = 0.27       # le QB sort de la poche quand la pression arrive et que le sack ne se fait pas : ~5 % des dropbacks (le 2D : 4 à 7 %)
     QB_LEVERAGE = 2.25
-    SAFE_MIN, SAFE_AWAY = -3.5, 0.10
+    SAFE_MIN, SAFE_AWAY = -3.5, 0.04
     NO_TARGET_AWAY = 0.20       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
     # --- passe
     COMP_BASE = {"short": 0.91, "intermediate": 0.77, "deep": 0.62}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.011, 0.004, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
-    YAC = {"short": 5.8, "intermediate": 3.0, "deep": 1.8}
+    YAC = {"short": 6.3, "intermediate": 3.9, "deep": 1.8}
     INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.042, 0.004, 0.02    # recalé : ~0,73 interception par équipe et par match (NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
@@ -56,6 +56,7 @@ class Tuning:
     # le ballon plus loin ; un technicien reste plus court et plus sûr. RB : après réception, ils gagnaient autant que des receveurs.
     WR_AIR, WR_AIR_SPEED, WR_AIR_STYLE, WR_AIR_CATCH = 0.23, 0.016, 0.006, 0.08      # de base, par point de vitesse, par point de (vitesse - tracé), complétion perdue pour +100 %
     WR_SPEED_REF, WR_STYLE_REF = 89.5, 12.0
+    YAC_SHAPE = 0.75           # forme de la loi gamma des yards après réception (1 : exponentielle ; plus petit : plus de petits gains et une queue plus lourde)
     RB_YAC = 0.45
     # --- option : le QB lit le défenseur de l'ailier ; bonne lecture / mauvaise lecture (points d'écart de la course)
     OPTION_RIGHT, OPTION_WRONG = 3.0, -5.0
@@ -645,7 +646,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
             return PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
                               fumble_lost=rng.random() < 0.10)
-        if rng.random() < clip(Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75), 0.0, 0.2):
+        if rng.random() < clip(Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75), 0.0, 0.4):
             flags.append("scramble")
             return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)
     # 2. lecture de la défense par le QB
@@ -729,9 +730,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         yac_mean = (Tuning.YAC[depth] + concept.yac) * clip(1 + 0.025 * (shiftiness - tackle) + 0.05 * chosen_o / 10, 0.3, 2.2)
         if chosen.position == "RB":
             yac_mean *= Tuning.RB_YAC
-        yac = max(0.0, rng.gauss(yac_mean, 2.4))
-        if rng.random() < clip(0.03 + 0.003 * (shiftiness - tackle), 0.005, 0.10):
-            yac += 8 + rng.expovariate(1 / 12)
+        yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)
+        if yac >= 12.0:
             flags.append("explosive")
         total = int(round(air + yac))
         return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
