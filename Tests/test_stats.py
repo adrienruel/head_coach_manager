@@ -106,8 +106,20 @@ class Awards(unittest.TestCase):
             row(player_id="D", name="D", team="Win", position="LB", tackles=140, tfl=15)))
         a = ST.awards(t, {"Win": 14, "Lose": 3}, rookies={"R"})
         self.assertEqual(a["MVP"]["player_id"], "A")
-        self.assertEqual(a["Rookie of the Year"]["player_id"], "R")
+        self.assertEqual(a["Offensive Rookie of the Year"]["player_id"], "R")
+        self.assertIsNone(a["Defensive Rookie of the Year"])
+        self.assertIsNone(a["Coach of the Year"])
         self.assertEqual(a["Best defensive player"]["player_id"], "D")
+
+    def test_offensive_player_is_judged_against_his_position(self):
+        qbs = [row(player_id=f"Q{i}", name=f"Q{i}", team="T", pass_att=500, pass_cmp=350, pass_yds=4500 - 20 * i, pass_td=35) for i in range(10)]
+        backs = [row(player_id=f"R{i}", name=f"R{i}", team="T", position="RB", rush_att=300, rush_yds=1900 if i == 0 else 1100, rush_td=14 if i == 0 else 8) for i in range(10)]
+        a = ST.awards(ST.season_totals(frame(*qbs, *backs)))
+        self.assertEqual((a["MVP"]["position"], a["Best offensive player"]["player_id"]), ("QB", "R0"))
+
+    def test_sacks_and_interceptions_count_for_the_defender(self):
+        a = ST.awards(ST.season_totals(frame(row(player_id="T", name="T", team="X", position="LB", tackles=110), row(player_id="S", name="S", team="X", position="DL", tackles=60, sacks=16))))
+        self.assertEqual(a["Best defensive player"]["player_id"], "S")
 
     def test_empty_season(self):
         self.assertEqual(ST.awards(ST.season_totals(None)), {})

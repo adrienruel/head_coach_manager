@@ -1,7 +1,8 @@
 """
 The Weekly Report, l'émission du mardi (Specs/spec_personnages_vivants.md, section 18) : la semaine de toute la ligue, présentée par June Calloway.
 
-Séquences : résultats (les surprises d'abord), match de la semaine, joueurs de la semaine, action de la semaine, blessés, matchs à venir. En playoffs : la ronde jouée ; après le
+Séquences : résultats (les surprises d'abord), match de la semaine, joueurs de la semaine, action de la semaine, blessés, matchs à venir ; à partir de la semaine 10, la course aux
+playoffs et la course aux trophées (Game/races.py). En playoffs : la ronde jouée ; après le
 Super Bowl : une édition spéciale (le match, les trophées, la saison en souvenirs).
 Tout est calculé à la lecture, depuis les fichiers des matchs : rien ne ralentit la simulation, rien n'est à sauvegarder, et une partie en cours a l'émission tout de suite.
 Votre équipe y passe quand elle le mérite, comme les autres. Aucun LLM : le code choisit, des gabarits racontent. Se désactive : save["weekly_report"] = False.
@@ -499,8 +500,8 @@ def _play(save, year, games, title="Play of the week"):
 PARTS = {"knees": "Knee", "knee": "Knee", "legs": "Leg", "leg": "Leg", "arms": "Arm", "arm": "Arm", "head": "Head", "torso": "Torso", "back": "Back"}
 
 
-def _hurt(save, year, week, last):
-    """Les blessures de la semaine qui comptent : un titulaire, trois semaines ou plus."""
+def _hurt(save, year, week, last, alive=None):
+    """Les blessures de la semaine qui comptent : un titulaire, trois semaines ou plus. `alive` : en playoffs, les équipes encore en course."""
     from Game.season import _roster_players
     rows = {}
     for i in save.get("injuries") or []:
@@ -512,7 +513,7 @@ def _hurt(save, year, week, last):
         p = _roster_players(save)
         p = p.assign(slot=p.groupby(["team_name", "position"])["grade"].rank(ascending=False, method="first"))
         for r in p[p["player_id"].isin(rows)].itertuples():
-            if r.slot > SLOTS.get(r.position, 0):
+            if r.slot > SLOTS.get(r.position, 0) or alive is not None and r.team_name not in alive:
                 continue
             i, w = rows[r.player_id], int(rows[r.player_id]["weeks"])
             out.append({"id": r.player_id, "name": nice(r.name), "pos": r.position, "team": r.team_name, "weeks": w, "out": "His season is over" if w > last + 5 - week else "Out until the playoffs" if w > last - week >= HURT_WEEKS else f"Out {w} weeks", "part": PARTS.get(i.get("part"), ""),
@@ -526,6 +527,50 @@ def _hurt(save, year, week, last):
     else:
         line = _pick([f"I never like reading this list. {out[0]['name']} is the name that changes the most for his team.", f"The {out[0]['team']} will have to do without {out[0]['name']}. It is not the same team without him."], year, week, out[0]["id"])
     return {"id": "injuries", "title": "Injury report", "line": line, "players": out}
+
+
+def _alive(year, what, games):
+    """En playoffs, les équipes encore en course après cette ronde (celles qui étaient exemptées comprises) ; None en saison régulière."""
+    if isinstance(what, int):
+        return None
+    import Games.play_season as ps
+    nxt = ps.next_playoff_round(year)
+    return {t for h, a, _ in nxt[2] for t in (h, a)} if nxt else {_winner(g)[0] for g in games}
+
+
+# ---------------------------------------------------------------- les courses (à partir de la semaine 10)
+def _picture(save, week):
+    from Game import races
+    p = races.picture(save, week)
+    the = lambda l: " and ".join(f"the {t}" for t in l)      # noqa: E731
+    if p["final"]:
+        line = f"The bracket is set. The {p['byes'][0]} and the {p['byes'][1]} get a week off. Everybody else gets a plane ticket."
+    elif 1 <= len(p["new"]) <= 2 and p["gone"]:
+        a, b = the(p["new"]), the(p["gone"])
+        line = f"{a[0].upper()}{a[1:]} are in, {b} are out. Ask me again next Tuesday."
+    elif any(t["state"] for c in p["confs"] for t in c["seeds"]):
+        t = next(t for c in p["confs"] for t in c["seeds"] if t["state"])
+        line = f"The {t['team']} can already print the tickets. For the others, {_word(p['left']).lower()} {'week' if p['left'] == 1 else 'weeks'} of arithmetic."
+    else:
+        line = _pick(["Nobody is in yet. Plenty of people act like they are.", f"{_word(p['left'])} weeks to go. I made the spreadsheet myself, be kind.", "If the season ended tonight, which it does not, it would look like this."], save["year"], week)
+    return {"id": "picture", "title": "The playoff bracket" if p["final"] else "Playoff picture", "line": line, **p}
+
+
+def _races(save, week):
+    from Game import races
+    r = races.awards(save, week)
+    if not r:
+        return None
+    mvp, last = r[0]["leaders"], week >= int(pd.read_csv(f"Games/{save['year']}/schedule.csv")["Week"].max())
+    if last:
+        line = "The votes are in. The envelopes open after the Super Bowl, and I am not allowed near them."
+    elif mvp[0]["move"]:
+        line = f"New name on top: {mvp[0]['name']}. Last week he was {['', 'second', 'third'][mvp[0]['move']] if mvp[0]['move'] <= 2 else 'nowhere near it'}."
+    elif len(mvp) > 1 and mvp[1]["share"] >= 0.97:
+        line = f"{mvp[0]['name']} and {mvp[1]['name']}. You could not slide a sheet of paper between those two."
+    else:
+        line = _pick([f"{mvp[0]['name']} is still in front. Six races, and once again no Kicker of the Year. I check every week.", f"It is {mvp[0]['name']}'s to lose. I have seen people lose easier things."], save["year"], week)
+    return {"id": "races", "title": "Awards watch", "line": line, "races": r, "last": last}
 
 
 def _next(save, year, what):
@@ -570,13 +615,14 @@ def _trophies(save, year):
     from FootballEngine import view2d
     with open(path, encoding="utf-8") as f:
         awards = json.load(f)
-    out = [{"side": k, "id": str(a["player_id"]), "name": nice(a["name"]), "pos": a["position"], "team": a["team"], "line": "", "game": "", "nick": memories.safe(_nick, str(a["player_id"])) or "", "plays": [],
-            "figure": memories.safe(view2d.figure, a["team"], str(a["player_id"]), a["position"]) if k == "MVP" else None} for k, a in awards.items() if isinstance(a, dict) and a.get("name")]
+    from Game.stats import AWARDS
+    out = [{"side": AWARDS.get(k, k), "coach": bool(a.get("coach_id")), "id": str(a.get("coach_id") or a["player_id"]), "name": a["name"] if a.get("coach_id") else nice(a["name"]), "pos": a["position"], "team": a["team"], "line": "", "game": "", "nick": memories.safe(_nick, str(a["player_id"])) or "" if a.get("player_id") else "", "plays": [],
+            "figure": memories.safe(view2d.figure, a["team"], str(a.get("coach_id") or a["player_id"]), "S" if a.get("coach_id") else a["position"])} for k, a in awards.items() if isinstance(a, dict) and a.get("name")]
     from Game.show import _totals, season_line
     totals, y = _totals(save)
     by = {str(r["player_id"]): r for r in totals.to_dict("records")} if len(totals) and y == year else {}
     for a in out:
-        a["line"] = season_line({**by[a["id"]], "position": a["pos"]}) if a["id"] in by else ""
+        a["line"] = (awards.get(a["side"]) or {}).get("line", "") if a["coach"] else season_line({**by[a["id"]], "position": a["pos"]}) if a["id"] in by else ""
     return {"id": "awards", "title": "The trophies", "line": "They do not give one to the kicker. I have written letters.", "players": out} if out else None
 
 
@@ -623,11 +669,15 @@ def edition(save):
     last = int(pd.read_csv(f"Games/{year}/schedule.csv")["Week"].max())
     from Game import day_calendar
     week = what if isinstance(what, int) else last + day_calendar.PLAYOFF_OFFSETS[what[0]]
+    from Game import races
+    late = isinstance(what, int) and what >= races.FIRST_WEEK
     segs = [None if final else memories.safe(_results, save, year, what, games, rec, best and best[1]),
             memories.safe(_game_segment, save, year, best, "The Super Bowl" if final else "Game of the week" if isinstance(what, int) else "Game of the round") if best else None,
             memories.safe(_players, save, year, what, games, "Stars of the game" if final else "Players of the week" if isinstance(what, int) else "Players of the round"),
             memories.safe(_play, save, year, games, "Play of the game" if final else "Play of the week" if isinstance(what, int) else "Play of the round"),
-            memories.safe(_trophies, save, year) if final else memories.safe(_hurt, save, year, week, last),
+            memories.safe(_trophies, save, year) if final else memories.safe(_hurt, save, year, week, last, _alive(year, what, games)),
+            None if final or not late else memories.safe(_picture, save, what),
+            None if final or not late else memories.safe(_races, save, what),
             memories.safe(_season_story, year) if final else memories.safe(_next, save, year, what)]
     segs = [s for s in segs if s]
     data = {"key": key, "title": title, "special": final, "year": year, "host": HOST, "open": _open(title, what, segs), "close": SIGN_OFF, "segments": segs}

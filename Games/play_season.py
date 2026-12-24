@@ -190,6 +190,17 @@ def compute_standings(year):
     return standings
 
 
+def conference_order(rec, info):
+    """{conférence: [équipes]} : vainqueurs de division (têtes de série 1 à 4), puis les autres dans l'ordre (5 à 7 : wild cards). Vaut à tout moment de la saison."""
+    out = {}
+    for conf in ('AFC', 'NFC'):
+        teams = [t for t in rec if info.loc[t, 'Conference'] == conf]
+        winners = [rank_teams([t for t in teams if info.loc[t, 'Division'] == d], rec, info)[0]
+                   for d in sorted({info.loc[t, 'Division'] for t in teams})]
+        out[conf] = rank_teams(winners, rec, info) + rank_teams([t for t in teams if t not in winners], rec, info)
+    return out
+
+
 def compute_playoffs_seeding(year):
     """Vainqueurs de division (têtes de série 1 à 4) puis trois wild cards (5 à 7) par conférence, avec le départage de rank_teams."""
     standings = pandas.read_csv(f"Games/{year}/season_standings.csv")
@@ -197,13 +208,8 @@ def compute_playoffs_seeding(year):
     rec = _records(pandas.read_csv(f"Games/{year}/season_results.csv"), info)
     standings = standings.merge(info[['Division', 'Conference']].reset_index(), on='Team')
     out = []
-    for conf in ('AFC', 'NFC'):
-        teams = list(standings.loc[standings['Conference'] == conf, 'Team'])
-        winners = [rank_teams([t for t in teams if info.loc[t, 'Division'] == d], rec, info)[0]
-                   for d in sorted({info.loc[t, 'Division'] for t in teams})]
-        winners = rank_teams(winners, rec, info)
-        wildcards = rank_teams([t for t in teams if t not in winners], rec, info)[:3]
-        for seed, t in enumerate(winners + wildcards, start=1):
+    for teams in conference_order(rec, info).values():
+        for seed, t in enumerate(teams[:7], start=1):
             row = standings.loc[standings['Team'] == t].iloc[0].to_dict()
             row['Seed'] = seed
             out.append(row)

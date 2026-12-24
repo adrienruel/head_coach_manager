@@ -28,7 +28,7 @@ ALLPRO_SLOTS = {"QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 5, "LB": 2, "
 # (rosters 2026 : 3 QB, 3 RB + 1 FB, 4 WR, 2 TE, 3 T + 3 G + 2 C, 3 edge + 3 intérieurs, 3 OLB + 2 ILB, 4 CB, 3 S, K, P, LS ; 44 joueurs par conférence avec le retourneur et le spécialiste des équipes spéciales)
 PRO_BOWL_SLOTS = {"QB": 3, "RB": 3, "WR": 4, "TE": 2, "OL": 8, "DL": 6, "LB": 5, "CB": 4, "S": 3, "K": 1, "P": 1, "LS": 1}
 PRO_BOWL_KEEP = 3                                           # on garde les joueurs jusqu'à ce rang (en multiple des places d'une conférence) pour pouvoir les classer par conférence
-POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0}
+POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0, "Offensive Rookie of the Year": 2.0, "Defensive Rookie of the Year": 2.0}      # « Rookie of the Year » : saisons d'avant les deux trophées
 PRODUCTION_MAX = 30.0
 # lignes (OL, DL) : jugées surtout sur les All-Pro / Pro Bowl et le niveau (note moyenne de leurs saisons de titulaire), peu sur les statistiques de comptage
 LINE_POSITIONS = {"OL": {"honor_factor": 1.3, "production_max": 0.0, "level_max": 18.0}, "DL": {"honor_factor": 1.3, "production_max": 12.0, "level_max": 15.0}}

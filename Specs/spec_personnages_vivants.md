@@ -466,7 +466,9 @@ Une émission disponible chaque mardi de la saison, présentée par une personne
 | 3 | Players of the week | Un joueur offensif et un joueur défensif, avec leurs actions | Statistiques de la semaine |
 | 4 | Play of the week | La plus belle action de la ligue | Journaux des matchs |
 | 5 | Injury report | Blessés importants et durée d'absence | Blessures de la semaine |
-| 6 | À venir | Les matchs de la semaine suivante et leurs enjeux | Calendrier, classement |
+| 6 | Course aux playoffs (dès la semaine 10) | Têtes de série du moment, équipes en chasse, chances de chacun | Classement, calendrier |
+| 7 | Course aux trophées (dès la semaine 10) | MVP, OPOY, DPOY, COTY, OROY et DROY : trois candidats chacun | Statistiques, bilans |
+| 8 | À venir | Les matchs de la semaine suivante et leurs enjeux | Calendrier, classement |
 
 - **Présentation** : un ou une journaliste fixe, en figurine, avec sa façon de parler. La même personne toute la carrière.
 - **Lecture** : on passe d'une séquence à l'autre, ou on ferme l'émission à tout moment. Rien n'est obligatoire.
@@ -484,7 +486,14 @@ Une émission disponible chaque mardi de la saison, présentée par une personne
 - **Match de la semaine** : écart final, action décisive à la fin, prolongation, changements de leader, remontée, points, bilans des deux équipes. L'écran montre la courbe du score et cinq moments.
 - **Joueurs de la semaine** : comparés aux autres matchs de la saison à leur poste, pour qu'un QB ne gagne pas à chaque fois.
 - **Action de la semaine** : distance, difficulté (couverture serrée, pression, plaquage cassé, trick play, 4e tentative), moment. Un exploit dans un match déjà joué compte moins.
-- **Blessés** : titulaires absents trois semaines ou plus, six au maximum.
+- **Blessés** : titulaires absents trois semaines ou plus, six au maximum. En playoffs, seulement les équipes encore en course.
+- **Course aux playoffs** (`Game/races.py`) : même ordre que les vraies têtes de série. Les chances viennent de 3 000 fins de saison tirées au sort d'après les bilans. « Clinched » et « Out » ne s'affichent que si c'est mathématiquement joué. Votre équipe est toujours sur le tableau. Après la dernière semaine : le tableau final.
+- **Course aux trophées** : les mêmes calculs que les trophées remis en fin de saison, avec le mouvement depuis la semaine passée.
+- **Trophées de fin de saison revus**, pour que la course ait une arrivée :
+  - coach de l'année : ses victoires contre ce qu'on attendait de son effectif et contre la saison passée ; il peut être vous ;
+  - deux rookies de l'année, un par côté du ballon, au lieu d'un seul ;
+  - attaquant de l'année jugé contre les meilleurs de son poste, sinon un QB gagnait les deux trophées chaque saison ;
+  - défenseur de l'année : les sacks, interceptions et fumbles provoqués comptent enfin, plus seulement les plaquages.
 - **Édition spéciale** : le Super Bowl, ses joueurs, son action, les trophées, et cinq souvenirs de la saison.
 - **Revoir une action** (`FootballEngine/rerun.py`) : un match joué en 2D ou en 3D montre sa vraie trace. Sinon, l'action est rejouée dans le moteur 2D avec les mêmes joueurs et les mêmes appels jusqu'à retrouver le même résultat (au plus trois yards d'écart, jamais sur un touchdown). Les touchdowns sortent en moins d'une seconde. Une action très rare peut rester introuvable : le texte reste seul.
 - **Réglage** : Season > Settings, « The Weekly Report ».

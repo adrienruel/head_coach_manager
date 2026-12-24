@@ -216,12 +216,17 @@ def _init_season_status(save):
     chemistry.new_season()                                # moral : retour à moitié vers la normale (après l'écriture de l'état)
 
 
-def _set_owner_objective(save):
-    """Objectif du propriétaire pour la saison : victoires attendues d'après la force de votre effectif dans la ligue."""
+def roster_strength(save):
+    """{indice d'équipe: rang de l'effectif titulaire dans la ligue, de 0 (le plus faible) à 1}."""
     players = _roster_players(save)
     starters = players[players["starter"]]
     imp = starters["position"].map({"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}).fillna(1.0)
-    strength = (starters.assign(w=starters["grade"] * imp).groupby("team")["w"].sum() / imp.groupby(starters["team"]).sum()).rank(pct=True)
+    return (starters.assign(w=starters["grade"] * imp).groupby("team")["w"].sum() / imp.groupby(starters["team"]).sum()).rank(pct=True)
+
+
+def _set_owner_objective(save):
+    """Objectif du propriétaire pour la saison : victoires attendues d'après la force de votre effectif dans la ligue."""
+    strength = roster_strength(save)
     pct = float(strength.get(save.get("team_index"), 0.5)) if save.get("team_index") is not None else 0.5
     from Game import scenarios
     from Game import hype, memories
@@ -1020,15 +1025,21 @@ def season_leaders(year, n=5):
     return game_stats.leaders(game_stats.season_totals(season_stats(year)), n)
 
 
+def rookie_ids(ratings):
+    return ratings[ratings["entry_age"] == ratings["age"]]["player_id"] if "entry_age" in ratings.columns else []
+
+
 def compute_awards(save):
-    """Trophées de la saison (MVP, meilleur attaquant, meilleur défenseur, rookie de l'année), enregistrés dans awards.json."""
+    """Trophées de la saison (MVP, attaquant, défenseur, coach et rookies de l'année), enregistrés dans awards.json."""
     year = save["year"]
     totals = game_stats.season_totals(season_stats(year))
     ratings = pd.read_csv("Players/all_players_ratings.csv")
-    rookies = ratings[ratings["entry_age"] == ratings["age"]]["player_id"] if "entry_age" in ratings.columns else []
+    rookies = rookie_ids(ratings)
     standings = pd.read_csv(f"Games/{year}/season_standings.csv")
     wins = dict(zip(standings["Team"], standings["Wins"]))
-    result = game_stats.awards(totals, wins, set(rookies))
+    from Game import memories, races
+    coach = memories.safe(races.coach_of_the_year, save)
+    result = game_stats.awards(totals, wins, set(rookies), coach)
     import json
     with open(f"Games/{year}/awards.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
@@ -1038,7 +1049,6 @@ def compute_awards(save):
         inducted = hall_of_fame.record_from_save(save, result)      # mémoire de la ligue (honneurs, champion, notes) et élection du Hall of Fame
     except (OSError, KeyError, ValueError):
         pass
-    from Game import memories
     from Game import personas
     memories.safe(personas.on_season_end, save)                      # réputations de la saison, rachats
     from Game import special_skills

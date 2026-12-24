@@ -259,9 +259,9 @@ def awards_facts(save, ctx=None, previous=None):
     mine = save["team"]
     winners = []
     for title, w in awards.items():
-        if not isinstance(w, dict) or not w.get("player_id"):
+        if not isinstance(w, dict) or not (w.get("player_id") or w.get("coach_id")):
             continue
-        line = _line(by_id.loc[w["player_id"]].to_dict() | {"position": w["position"]}) if by_id is not None and w["player_id"] in by_id.index else None
+        line = w.get("line") if w.get("coach_id") else _line(by_id.loc[w["player_id"]].to_dict() | {"position": w["position"]}) if by_id is not None and w["player_id"] in by_id.index else None
         team = w["team"]
         winners.append({"award": {"Best offensive player": "Offensive Player of the Year", "Best defensive player": "Defensive Player of the Year"}.get(title, title),
                         "name": surname_first(w["name"]), "position": w["position"], "team": team,

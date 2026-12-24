@@ -5,7 +5,7 @@ Le moteur de match (MatchEngine) écrit une ligne de statistiques par joueur et 
   * des totaux de saison et des classements ;
   * une note de performance par match (50 = performance attendue) qui alimente la forme de chaque joueur
     (Game/player_status.py) pour les postes qui ont des statistiques (QB, RB, WR, TE, défenseurs, K) ;
-  * les trophées de fin de saison (MVP, meilleur attaquant, meilleur défenseur, rookie de l'année).
+  * les trophées de fin de saison (MVP, attaquant, défenseur, coach et rookies de l'année).
 """
 import os
 
@@ -147,31 +147,49 @@ def week_performances(game_stats, starters):
     return dict(zip(merged["player_id"], perf))
 
 
-def awards(totals, wins=None, rookies=()):
+COACH_AWARD = "Coach of the Year"
+AWARDS = {"MVP": "Most Valuable Player", "Best offensive player": "Offensive Player of the Year", "Best defensive player": "Defensive Player of the Year", COACH_AWARD: COACH_AWARD,
+          "Offensive Rookie of the Year": "Offensive Rookie of the Year", "Defensive Rookie of the Year": "Defensive Rookie of the Year"}      # clé enregistrée -> nom affiché
+TE_FLOOR = 230.0                    # une saison de référence de tight end : en dessous, un bon TE gagnerait le trophée offensif trop facilement
+
+
+def award_tables(totals, wins=None, rookies=()):
     """
-    Trophées de la saison. `wins` : {équipe: victoires} (le MVP vient d'une équipe qui gagne) ;
-    `rookies` : identifiants des joueurs de première année.
+    Classement de chaque trophée de joueur : {trophée: DataFrame triée, colonne `_v`}. `wins` : {équipe: victoires} (le MVP vient d'une équipe qui gagne) ; `rookies` : identifiants des
+    joueurs de première année. L'attaquant de l'année est jugé contre les meilleurs de son poste (sinon un QB gagnerait les deux trophées chaque saison) ; le défenseur, sur ses
+    plaquages mais aussi ses sacks, ses interceptions et les ballons qu'il fait perdre.
     """
     if len(totals) == 0:
         return {}
     t = totals.copy()
-    t["offense"] = (0.04 * t["pass_yds"] + 4 * t["pass_td"] + 0.1 * t["rush_yds"] + 6 * t["rush_td"] + 0.1 * t["rec_yds"]
-                    + 6 * t["rec_td"] + 0.5 * t["rec"])
-    t["defense"] = t["tackles"] + 2 * t["tfl"]
+    num = lambda c: t[c].fillna(0) if c in t.columns else 0.0      # noqa: E731
+    offense = (0.04 * t["pass_yds"] + 4 * t["pass_td"] + 0.1 * t["rush_yds"] + 6 * t["rush_td"] + 0.1 * t["rec_yds"] + 6 * t["rec_td"] + 0.5 * t["rec"])
+    defense = (t["tackles"] + 2 * t["tfl"] + 5 * num("sacks") + 6 * num("ints") + 4 * num("forced_fum") + 3 * num("fum_rec") + 6 * num("def_td"))
+    defense = defense.where(t["position"].isin(["DL", "LB", "CB", "S"]), 0.0)
+    ref = offense.groupby(t["position"]).apply(lambda s: s.nlargest(10).mean())
+    if "TE" in ref.index and "WR" in ref.index:
+        ref["TE"] = max(ref["TE"], min(TE_FLOOR, 0.75 * ref["WR"]))
+    against = (offense / t["position"].map(ref).replace(0, np.nan)).fillna(0.0).where(t["position"].isin(["QB", "RB", "FB", "WR", "TE"]), 0.0)
+    if "FB" in ref.index and "RB" in ref.index:
+        against = against.where(t["position"] != "FB", offense / max(1.0, ref["RB"]))
     if wins:
         median_wins = float(np.median(list(wins.values())))
-        t["mvp_score"] = t["offense"] * (1 + 0.04 * (t["team"].map(wins).fillna(median_wins) - median_wins))
+        mvp = offense * (1 + 0.04 * (t["team"].map(wins).fillna(median_wins) - median_wins))
     else:
-        t["mvp_score"] = t["offense"]
+        mvp = offense
+    first = t["player_id"].isin(set(rookies))
+    tables = {"MVP": mvp, "Best offensive player": 100 * against, "Best defensive player": defense, "Offensive Rookie of the Year": mvp.where(first, 0.0), "Defensive Rookie of the Year": defense.where(first, 0.0)}
+    return {k: t.assign(_v=v)[v > 0].sort_values("_v", ascending=False, kind="stable") for k, v in tables.items()}
 
-    def best(frame, col):
-        frame = frame[frame[col] > 0]
-        if frame.empty:
-            return None
-        r = frame.sort_values(col, ascending=False).iloc[0]
-        return {"player_id": r["player_id"], "name": r["name"], "team": r["team"], "position": r["position"], "score": round(float(r[col]), 1)}
 
-    rookie_rows = t[t["player_id"].isin(set(rookies))]
-    return {"MVP": best(t, "mvp_score"), "Best offensive player": best(t, "offense"),
-            "Best defensive player": best(t[t["position"].isin(["DL", "LB", "CB", "S"])], "defense"),
-            "Rookie of the Year": best(rookie_rows, "mvp_score")}
+def awards(totals, wins=None, rookies=(), coach=None):
+    """Trophées de la saison : {trophée: {player_id, name, team, position, score} ou None}. `coach` : le coach de l'année, déjà choisi (Game/races.py)."""
+    out = {}
+    tables = award_tables(totals, wins, rookies)
+    for title in AWARDS if tables else ():
+        if title == COACH_AWARD:
+            out[title] = coach
+            continue
+        r = tables[title].iloc[0] if len(tables[title]) else None
+        out[title] = None if r is None else {"player_id": r["player_id"], "name": r["name"], "team": r["team"], "position": r["position"], "score": round(float(r["_v"]), 1)}
+    return out

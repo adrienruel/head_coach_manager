@@ -101,7 +101,7 @@ function ownerCard(s){
 async function newJob(team){if(!await uiConfirm(`Join the ${team}?`))return;try{await api("/api/new_job",{team});cache={};await refresh()}catch(e){toast(e.message,true)}}
 function awardsCard(s){
   if(!s.awards||!Object.keys(s.awards).length)return "";
-  return `<div class="card"><h2>Season trophies</h2><table class="scores">${Object.entries(s.awards).filter(([k,v])=>v).map(([title,p])=>`<tr><td><b>${esc(title)}</b></td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> ${posTag(p.position)}</td><td class="muted">${esc(p.team)}</td></tr>`).join("")}</table></div>`;
+  return `<div class="card"><h2>Season trophies</h2><table class="scores">${Object.entries(s.awards).filter(([k,v])=>v).map(([title,p])=>`<tr><td><b>${esc(({"Best offensive player":"Offensive Player of the Year","Best defensive player":"Defensive Player of the Year"})[title]||title)}</b></td><td>${p.player_id?`<a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>`:esc(p.name)} ${posTag(p.position)}</td><td class="muted">${esc(p.team)}</td></tr>`).join("")}</table></div>`;
 }
 function seasonCommon(s,me){
   const divs={};s.standings.forEach(r=>(divs[r.Division]??=[]).push(r));
