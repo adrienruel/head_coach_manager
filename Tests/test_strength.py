@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 from FootballEngine import ai, callsheet, geometry as G, resolve as R, roster  # noqa: E402
+from FootballEngine.game import Game  # noqa: E402
 from FootballEngine.playbook import DEF_PERSONNEL, OFF_PERSONNEL  # noqa: E402
 
 FORMATIONS = [("shotgun", "11"), ("trips", "11"), ("under_center", "12"), ("split_back", "21"), ("wing", "12"), ("trey", "12"), ("doubles", "11"), ("off_balanced", "12")]
@@ -22,7 +23,7 @@ _UNITS = {}
 
 
 def align(formation, personnel, strength=None, flip=False):
-    off = _UNITS.setdefault(personnel, unit(personnel))              # les m�mes joueurs d'un appel � l'autre : on compare les places
+    off = _UNITS.setdefault(personnel, unit(personnel))              # les mêmes joueurs d'un appel à l'autre : on compare les places
     return G.offense_alignment(off, formation, 40.0, G.MID, flip=flip, strength=strength)
 
 
@@ -69,6 +70,75 @@ class Strength(unittest.TestCase):
         self.assertEqual(entry["strength"], "right")
         self.assertEqual(callsheet.to_call(entry).strength, "right")
         self.assertNotIn("strength", callsheet.validate_entry({"personnel": "11", "kind": "pass", "play": "smash", "formation": "shotgun"}))
+
+
+class DefenseAdjusts(unittest.TestCase):
+    def setUp(self):
+        roster.load_team("Patriots")
+        self.team = roster.load_team(sorted(roster._LEAGUE["teams"])[1]).fresh()
+
+    def defense(self, personnel, coverage, strength, formation="trips", off_personnel="11"):
+        off = _UNITS.setdefault(off_personnel, unit(off_personnel))
+        o = G.offense_alignment(off, formation, 40.0, G.MID, strength=strength)
+        dfn = R.build_def_unit(self.team, DEF_PERSONNEL[personnel])
+        d, _ = G.defense_alignment(dfn, coverage, [], o, 40.0, G.MID)
+        return d
+
+    def test_backers_and_backs_switch_but_not_the_line(self):
+        for coverage in ("cover_3", "cover_2", "cover_1", "man"):
+            for personnel in ("4-3", "nickel"):
+                left, right = self.defense(personnel, coverage, "left"), self.defense(personnel, coverage, "right")
+                line = lambda slots: [(s.label, round(s.y, 2)) for s in slots if s.group == "DL"]       # noqa: E731
+                self.assertEqual(line(left), line(right), (coverage, personnel))
+                for group in ("LB", "S"):
+                    a = sorted(round(s.y - G.MID, 1) for s in left if s.group == group)
+                    b = sorted(round(G.MID - s.y, 1) for s in right if s.group == group)
+                    self.assertEqual(a, b, (coverage, personnel, group))
+
+    def test_the_strong_safety_and_backer_go_to_the_strength(self):
+        for strength, sign in (("left", 1), ("right", -1)):
+            d = self.defense("4-3", "cover_3", strength)
+            slb = next(s for s in d if s.label == "SLB")
+            ss = next(s for s in d if s.label == "SS")
+            self.assertGreater(sign * (slb.y - G.MID), 0, strength)
+            self.assertGreater(sign * (ss.y - G.MID), 0, strength)
+
+
+class StaffChoosesTheStrength(unittest.TestCase):
+    """Quand l'appel n'impose rien, le staff décide : côté ouvert pour une passe, côté du jeu pour une course, duel de ligne pour un jeu au centre."""
+
+    def setUp(self):
+        roster.load_team("Patriots")
+        a, b = sorted(roster._LEAGUE["teams"])[:2]
+        self.g = Game(roster.load_team(a), roster.load_team(b), seed=3)
+        self.off = R.build_off_unit(self.g.teams[a], OFF_PERSONNEL["11"], "run")
+        self.dfn = R.build_def_unit(self.g.teams[b], DEF_PERSONNEL["nickel"])
+
+    def pick(self, kind, play, ball_y):
+        self.g.ball_y = ball_y
+        return self.g._strength_for(ai.OffCall("11", kind, play), self.off, self.dfn)
+
+    def test_a_pass_goes_to_the_open_side(self):
+        self.assertEqual(self.pick("pass", "smash", G.MID + 8.0), "right")        # le ballon est du côté gauche du terrain : le côté large est à droite
+        self.assertEqual(self.pick("pass", "smash", G.MID - 8.0), "left")
+        self.assertIsNone(self.pick("pass", "smash", G.MID))
+
+    def test_a_run_goes_with_its_side_and_a_counter_against_it(self):
+        self.assertEqual(self.pick("run", "inside_left", G.MID), "left")
+        self.assertEqual(self.pick("run", "outside_right", G.MID), "right")
+        self.assertEqual(self.pick("run", "counter_left", G.MID), "right")
+        self.assertEqual(self.pick("run", "counter_right", G.MID), "left")
+
+    def test_a_run_up_the_middle_goes_where_the_line_wins_its_duels(self):
+        for strong, blockers in (("left", self.off.ol[0:2]), ("right", self.off.ol[3:5])):
+            saved = [(p, dict(p.a)) for p in self.off.ol]
+            for p in self.off.ol:
+                p.a = {**p.a, "run_block_strength": 40.0, "run_block_footwork": 40.0}
+            for p in blockers:
+                p.a = {**p.a, "run_block_strength": 99.0, "run_block_footwork": 99.0}
+            self.assertEqual(self.pick("run", "inside_center", G.MID), strong)
+            for p, a in saved:
+                p.a = a
 
 
 if __name__ == "__main__":

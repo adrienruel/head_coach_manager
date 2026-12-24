@@ -70,6 +70,8 @@ class LiveController:
         if ans is None:
             return None
         self._double(game, me, ans, "receivers")
+        if ans.get("matchups") is not None:                                # qui couvre qui en man to man : reste jusqu'à nouvel ordre
+            game.set_matchups(me, [(m["defender"], m["receiver"]) for m in ans["matchups"]])
         tags = ans.get("tags") or [None, None]
         return DefCall(ans["personnel"], ans["coverage"], ans.get("blitz") or "none", (tags[0] or None, tags[1] or None), bool(ans.get("press")), front=ans.get("front") or None, show=bool(ans.get("show")))
 
@@ -78,7 +80,12 @@ class LiveController:
         """Focus d'un jeu : les adversaires que l'on peut doubler (0 : rushers, 1 : receveurs) et ceux qui le sont déjà."""
         plan = game.plans.get(me)
         now = () if plan is None else plan.double_receivers if side else plan.double_rushers
-        return {"targets": [{"id": p.id, "name": p.name, "position": p.position} for p in game.double_targets(me)[side]], "double": list(now), "max": 2}
+        out = {"targets": [{"id": p.id, "name": p.name, "position": p.position} for p in game.double_targets(me)[side]], "double": list(now), "max": 2}
+        if side:                                                           # défense : les corners que l'on peut accrocher à un receveur (man to man), et ce qui est déjà choisi
+            out["defenders"] = [{"id": p.id, "name": p.name, "position": p.position} for p in game.matchup_choices(me)[0]]
+            out["matchups"] = [{"defender": d, "receiver": r} for d, r in (plan.matchups if plan else ())]
+            out["max_matchups"] = 3
+        return out
 
     @staticmethod
     def _double(game, me, ans, what):
@@ -478,6 +485,12 @@ class LiveMatch:
             if len(payload["doubles"]) > 2:
                 raise ValueError("At most 2 players to double team.")
             out = {**out, "doubles": [str(x) for x in payload["doubles"]]}
+        if kind == "defense" and isinstance(payload.get("matchups"), list):
+            from FootballEngine import gameplan
+            rows = [m for m in payload["matchups"] if isinstance(m, dict) and m.get("defender") and m.get("receiver")]
+            if len(rows) > gameplan.MAX_MATCHUPS:
+                raise ValueError(f"At most {gameplan.MAX_MATCHUPS} cornerbacks can be matched to a receiver.")
+            out = {**out, "matchups": [{"defender": str(m["defender"]), "receiver": str(m["receiver"])} for m in rows]}
         return out
 
     @staticmethod
