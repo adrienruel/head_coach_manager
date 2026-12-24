@@ -114,6 +114,8 @@ def state(save):
     if not st:
         return {"active": False}
     if st["started"] is None:
+        if not is_deadline(save):                       # fenêtre passée sans lancer le chrono : plus de bandeau
+            return {"active": False}
         return {"active": True, "started": False, "closed": False, "remaining": st["duration"], "duration": st["duration"], "feed": [], "planned": len(st["at"])}
     elapsed = time.time() - st["started"]
     changed = False

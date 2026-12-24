@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lot 5 (presse, prime time, retraites et Hall of Fame) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -14,6 +14,7 @@ Donner au jeu un univers dont on se souvient : des personnages reconnaissables, 
 4. **Chaque nouveauté se désactive**, pour comparer les simulations avec et sans.
 5. **Les parties en cours reçoivent les nouveautés**, avec une mémoire qui démarre vide.
 6. **Tout est jouable sans LLM** (section 15).
+7. **Un choix est un arbitrage.** Aucune réponse n'est la bonne à tous les coups : ce qu'elle gagne d'un côté, elle le coûte de l'autre, et on le voit avant de choisir.
 
 ## 3. Découpage en lots
 
@@ -146,6 +147,7 @@ Dix fiches de coachs, sur le même principe que les prospects : écrites une foi
 - Chacun prend la place d'un coach généré : la classe garde sa taille.
 - N'importe quelle équipe peut le recruter, la vôtre aussi. Il peut échouer et être renvoyé comme un autre.
 - On voit son histoire et son surnom. Sa faille se découvre à l'usage.
+- Code : `Coaches/coach_legends.py`. 45 % de chances d'une arrivée par an, et une arrivée sûre après trois ans d'attente. `python -m Coaches.coach_legends` contrôle les fiches après une modification. Même réglage que les prospects emblématiques.
 
 ## 6. Tags, rachat et rechute
 
@@ -311,7 +313,7 @@ Chaque franchise a son propre panthéon, à côté du Hall of Fame de la ligue. 
 - **Vote de la franchise** (`Game/franchise_hof.py`) : les fans donnent 3, 2, 1 et 0 points, vous en donnez 3 à votre préféré. À égalité, vous tranchez. Un favori qui dépasse la moitié des voix gagne un point de plus : votre choix perd s'il était leur dernier. Éligible deux saisons après le dernier match, avec trois saisons dans l'équipe (quatre pour un head coach).
 - **Cérémonie de la franchise** : premier match à domicile à partir de la semaine 4.
 - **Réglages** : Season > Settings, « Prime time » et « Farewells and honors ». La presse suit le réglage des actualités.
-- [ ] Les rivalités entre coachs entreront dans le choix des affiches au lot 6.
+- [x] Les rivalités entre coachs comptent dans le choix des affiches (lot 6).
 
 ## 12. Rivalité entre coachs
 
@@ -329,6 +331,15 @@ Une rivalité naît de faits, reste rare et dure plusieurs saisons.
 - Un head coach en a rarement plus d'une ou deux. Les coachs de l'IA ont aussi les leurs.
 - Fiche de rivalité : bilan des confrontations et souvenirs communs.
 
+### 12.1 Choix faits au lot 6 (`Game/rivalries.py`)
+
+- La rivalité suit les hommes, pas les équipes. La vôtre vous suit dans un autre club, et s'arrête si l'un des deux prend sa retraite.
+- Le tempérament des deux coachs règle la vitesse. Par coach : un ennemi juré, deux rivalités et trois tensions au plus.
+- Sur huit saisons rejouées avec trois tirages différents : une à cinq vraies rivalités dans la ligue à un moment donné, environ une tension par coach.
+- Effets : prime time, moral (jusqu'à 45 % plus sensible au résultat), patience du propriétaire (5 points au plus par saison), questions de la presse, affiche d'avant-match en 3D.
+- Un coach de l'IA au sang chaud lâche parfois une phrase avant le match ; on vous demande d'y répondre le samedi.
+- Écrans : carte « Rivals » de la page Staff, rappel dans la semaine de match.
+
 ## 13. Conférences de presse
 
 `Game/saturday.py` propose déjà la conférence d'avant-match : trois questions tirées du contexte, un ton par réponse, des effets sur le moral et la popularité, des promesses jugées le dimanche. On l'enrichit.
@@ -345,11 +356,45 @@ Une rivalité naît de faits, reste rare et dure plusieurs saisons.
 - Une conférence d'après-match ou d'événement reste exceptionnelle. On peut la déléguer à un adjoint.
 - Questions et réponses sont écrites par gabarits ; le LLM ne fait que varier la formulation.
 
+### 13.1 Arbitrage (`Game/tradeoffs.py`)
+
+Chaque réponse déplace plusieurs axes : vestiaire, fans, propriétaire, adversaire du dimanche, un joueur précis, rivalité, confiance de la presse.
+
+| Ton | Ce qu'il gagne | Ce qu'il coûte |
+| --- | --- | --- |
+| Confiant | Vestiaire et fans | Réveille l'adversaire, promesse à tenir |
+| Il prend sur lui | Vestiaire et presse | Le propriétaire en prend note |
+| Il accuse | Fans et propriétaire | Le vestiaire |
+| Mesuré | Propriétaire, calme l'adversaire | Ni les fans ni les joueurs ne vibrent |
+| Il esquive | Protège le vestiaire | La confiance de la presse, qui pèse sur la suite |
+
+- Trois règles, vérifiées par `Tests/test_tradeoffs.py` pour toutes les questions : toute réponse coûte quelque chose, aucune n'en bat une autre partout, et leurs valeurs totales restent proches.
+- Le même ton répété rapporte de moins en moins ; son coût reste entier.
+- **Discours du samedi** : même règle, avec l'apprentissage du playbook comme troisième axe. Une séance vidéo apprend beaucoup et pèse sur le moral, un jour de repos fait l'inverse. Le résultat du dernier match change la donne, et le même discours deux semaines de suite vaut moitié moins.
+- Les gains et les coûts sont affichés sous chaque réponse.
+
+### 13.2 Choix faits au lot 6 (`Game/pressroom.py`)
+
+- **Quatre journalistes** : Nora Quist (vos promesses), Eddie Barlow (les histoires), Priya Raman (les chiffres), Gus Hartigan (les questions qui fâchent). Leur humeur amplifie ou étouffe l'écho de vos réponses.
+- **Après un match** : quatre conférences au plus par saison, deux semaines d'écart au moins, deux questions au plus.
+- **Événements** : gros échange, titulaire suspendu au moins deux matchs, premier tour de draft, limogeage d'un head coach ou d'un coordinateur.
+- **Mémoire** : une promesse revient une fois, tenue ou non. Un joueur défendu demande 3 % de moins en négociation pendant deux ans, un joueur accablé 5 % de plus. Un coach humilié à son départ garde le journal.
+- **Adjoint** : il répond de façon mesurée, avec 40 % des effets ; la presse note votre absence. Sans réponse avant le match suivant, l'occasion est passée.
+- [ ] Le LLM ne reformule pas encore ces répliques.
+
 ## 14. Autres figures et rituels
 
 - **Propriétaire** : une lubie (stars, jeunes, économies, spectacle) qui colore ses attentes.
 - **Scènes avec les joueurs** : les demandes existantes (`Game/chemistry.py`) deviennent des dialogues selon le caractère.
 - **Rituels** : arrivée des rookies, vote des capitaines, adieux d'un vétéran (voir 11.1).
+
+### 14.1 Choix faits au lot 6
+
+- **Propriétaire** (`Game/owner.py`) : une lubie par équipe, différente d'une partie à l'autre. Il compare votre équipe aux 31 autres ; jusqu'à 3 points de patience en plus ou en moins en fin de saison. En mode Coach, jamais sur la masse salariale ni les stars.
+- **Demandes de temps de jeu** (`Game/player_scenes.py`) : chacun parle selon sa réputation publique. Une troisième réponse, « gagne ta place », plaît aux travailleurs et blesse les écorchés vifs.
+- **Rituels** (`Game/rituals.py`) : un choix par rituel, avec son prix. Le dernier tour de piste ne concerne qu'un vétéran de 33 ans ou plus (37 pour un QB), avec trois saisons dans l'équipe, et une seule fois dans sa carrière.
+- **File des moments** (`Game/moments.py`) : conférences et rituels s'ouvrent une fois tout seuls, puis attendent sur la page Saison.
+- **Réglages** : Season > Settings, « Press room », « Team rituals », « The owner's obsession » et « Coach rivalries ».
 
 ## 15. Avec ou sans LLM local
 
@@ -403,7 +448,8 @@ Le match doit ressembler à une retransmission. Rien ne touche au moteur de matc
 | Autres matchs | Scores du jour en bas de l'écran | À faire |
 | Prime time | Plan d'ouverture à part, date et heure, stade de nuit (jour, crépuscule ou nuit selon l'horaire) | Fait |
 | Mi-temps | Cérémonie du Hall of Fame de la franchise ; les noms des derniers intronisés restent au bord du terrain | Fait |
-| Surnoms, rivalités | Affichés dans les bandeaux et l'affiche (lots 3 et 6) | À faire |
+| Rivalités | Un plan à part avant le match : les deux coachs, leur bilan, la dernière étincelle | Fait |
+| Surnoms | Affichés dans les bandeaux et l'affiche | Fait |
 | Super Bowl | Confettis, remise du trophée | À faire |
 
 Rareté : 40 secondes au moins entre deux bandeaux, sauf touchdown et perte de balle. Faits : `Game/show.py`. Affichage : `Game/ui/js/broadcast.js`.

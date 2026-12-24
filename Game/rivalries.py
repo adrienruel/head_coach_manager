@@ -78,6 +78,12 @@ def meetings():
     return HOF._read(MEETINGS, MEETING_COLS)
 
 
+def human(name):
+    """« BELLANDI  Rocco » ou « DOE Sam » -> prénom puis nom ; un nom déjà lisible reste tel quel."""
+    first = str(name).split()[0] if str(name).split() else ""
+    return memories.nice(name) if len(first) > 1 and first.isupper() else str(name)
+
+
 def history(a, b, games=None):
     """Tous les matchs entre ces deux hommes, du plus récent au plus ancien, quelles que soient leurs équipes. `won` : l'identifiant du vainqueur, ou None."""
     m = meetings() if games is None else games
@@ -122,7 +128,7 @@ def heat_up(save, rows, a, b, points, text, kind, week=0, new=True):
         if not new or points <= 0:
             return 0
         x, y = sorted((a, b), key=lambda c: str(c["id"]))
-        r = {"a": str(x["id"]), "b": str(y["id"]), "name_a": memories.nice(x["name"]) if "  " in str(x["name"]) else str(x["name"]), "name_b": memories.nice(y["name"]) if "  " in str(y["name"]) else str(y["name"]),
+        r = {"a": str(x["id"]), "b": str(y["id"]), "name_a": human(x["name"]), "name_b": human(y["name"]),
              "heat": 0.0, "peak": 0, "since": year, "last": year, "episodes": []}
         rows.append(r)
     before = level(r["heat"])
@@ -386,7 +392,7 @@ def card(r, me=None, people=None, log=None):
     people = people or coaches()
     team_of = {str(p["id"]): t for t, p in people.items()}
     a, b = (r["b"], r["a"]) if str(me) == r["b"] else (r["a"], r["b"])
-    names = {r["a"]: r["name_a"], r["b"]: r["name_b"]}
+    names = {r["a"]: human(r["name_a"]), r["b"]: human(r["name_b"])}
     games, lv = history(a, b), level(r["heat"])
     log = memories.load() if log is None else log
     shared = sorted((m for m in log if {a, b} <= {str(p["id"]) for p in m["people"]}), key=lambda m: -m["intensity"])[:3]

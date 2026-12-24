@@ -12,6 +12,7 @@ Se désactive : save["memories"] = False (Season > Settings), ou MEMORIES=off po
 import functools
 import json
 import os
+import re
 
 import pandas as pd
 
@@ -96,7 +97,8 @@ def _memory(save, week, kind, key, intensity, team, opponent, headline, detail, 
 def nice(name):
     """« HUBBARD  Jeffrey » -> « Jeffrey Hubbard »."""
     parts = str(name).split()
-    return " ".join(parts[1:] + [parts[0].capitalize()]) if len(parts) > 1 else str(name)
+    last = re.sub(r"[^\W\d_]+", lambda m: m.group().capitalize(), parts[0]) if parts else ""      # noms composés : Nakoa-Reyes, O'Neil
+    return " ".join(parts[1:] + [last]) if len(parts) > 1 else str(name)
 
 
 def _player(p, team, side, text=""):

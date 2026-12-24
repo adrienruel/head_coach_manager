@@ -4,6 +4,7 @@ Articles sur les prospects que la presse suit (Game/hype.py) et sur le Hall of F
 from Game import hype, memories
 from Game.news_series import JOURNALISTS, PERSONAS, SERIES, WIRE, _ordinal, _pick, _prompt, _story
 
+
 def _who(r):
     out = {"player": memories.nice(r["name"]), "position": r["position"], "college": r["college"], "consensus_rank": int(r["rank"])}
     s = _story(r["player_id"])

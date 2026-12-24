@@ -118,7 +118,7 @@ def _close(save, m):
 def view_one(save, m):
     from Game import pressroom
     s = m["steps"][m["i"]]
-    return {"id": m["id"], "kind": m["kind"], "title": m["title"], "place": m["place"], "step": m["i"] + 1, "steps": len(m["steps"]), "delegate": pressroom.assistant(save) if m["delegate"] else None,
+    return {"id": m["id"], "kind": m["kind"], "title": s.get("title") or m["title"], "place": m["place"], "step": m["i"] + 1, "steps": len(m["steps"]), "delegate": pressroom.assistant(save) if m["delegate"] else None,
             "speaker": s.get("speaker", ""), "outlet": s.get("outlet", ""), "mood": pressroom.mood(save, s["by"]) if s.get("by") else "", "text": s["text"],
             "options": [{"id": i, "text": o["text"], "hints": pressroom.hints(save, o) if m["kind"] == "press" else o.get("hints", [])} for i, o in enumerate(s["options"])]}
 

@@ -38,11 +38,11 @@ SATURDAY = {
                     "a": [("jab", "I read it. I also read the standings.", {"morale": 0.9, "pop": 0.8, "opp": 1.5, "rival": "jab"}),
                           ("respect", "He is trying to win a game. I would do the same with worse jokes.", {"morale": -0.4, "pop": 0.3, "opp": -0.8, "rival": "respect"}),
                           ("deflect", "I was watching film.", {"morale": 0.6})]},
-    "broken": {"q": ["In week {week} you told us: \"{quote}\" You lost to {opp}. What should we do with your next promise?"],
+    "broken": {"q": ["In week {week} you told us: \"{quote}\" You lost to the {opp}. What should we do with your next promise?"],
                "a": [("own", "Print it again. I earned that one.", {"morale": 0.4, "pop": 0.6, "owner": -0.8}),
-                     ("confident", "Here is the next one: we beat {next} on Sunday.", {"morale": 1.0, "pop": 0.8, "opp": 1.0, "promise": "win"}),
+                     ("confident", "Here is the next one: we beat the {next} on Sunday.", {"morale": 1.0, "pop": 0.8, "opp": 1.0, "promise": "win"}),
                      ("deflect", "You wrote it down, I moved on.", {"morale": 0.7, "pop": -0.2})]},
-    "kept": {"q": ["In week {week} you told us: \"{quote}\" You were right about {opp}. How did you know?"],
+    "kept": {"q": ["In week {week} you told us: \"{quote}\" You were right about the {opp}. How did you know?"],
              "a": [("praise", "I knew who was going to play the game. That is the easy part of my job.", {"morale": 0.8, "pop": -0.1, "owner": -0.3}),
                    ("confident", "I will know again on Sunday. We win.", {"morale": 0.9, "pop": 1.1, "opp": 1.4, "promise": "win"}),
                    ("measured", "I did not. I hoped, very loudly.", {"morale": -0.2, "pop": 0.6})]},
@@ -50,7 +50,7 @@ SATURDAY = {
                    "a": [("defend", "He is my starter. If you want to blame somebody, I am standing right here.", {"morale": 0.5, "pop": -0.7, "owner": -0.3, "player": 6.0}),
                          ("measured", "He knows where he is, and so do I. We are working on it.", {"morale": 0.2, "owner": 0.3, "player": -1.5}),
                          ("callout", "I need more from him. He has heard it from me before you did.", {"morale": -0.5, "pop": 1.0, "owner": 0.7, "player": -7.0})]},
-    "shared": {"q": ["The last time it mattered against {opp}: \"{headline}\". Do you still think about it?"],
+    "shared": {"q": ["The last time it mattered against the {opp}: \"{headline}\". Do you still think about it?"],
                "a": [("own", "Every time I see that jersey.", {"morale": 0.6, "pop": 0.6, "opp": 1.2}),
                      ("measured", "Half of these players were not here. I will not hand them my ghosts.", {"morale": 0.4, "pop": -0.3, "owner": 0.3}),
                      ("deflect", "I forget everything after 24 hours. It is in my contract.", {"morale": 0.2, "pop": 0.5})]},
@@ -86,11 +86,11 @@ SCENES = {
                    "a": [("own", "Badly. Then I get up and look for the play I should have called.", {"morale": 0.9, "pop": 0.2, "owner": -0.7}, "The light in your office is on until three."),
                          ("measured", "The same way as after the others. There is a game next week.", {"morale": 0.1, "pop": -0.2, "owner": 0.6}, "Not much of a quote, but they write it down."),
                          ("blame", "Ask the officials how they sleep.", {"morale": 0.8, "pop": 0.4, "owner": -1.0}, "The league office will send you a letter.")]},
-    "rival_win": {"title": "{team} again", "q": ["You beat {coach}. How does it feel?"],
+    "rival_win": {"title": "The {team} again", "q": ["You beat {coach}. How does it feel?"],
                   "a": [("jab", "Quiet. He is usually louder than that.", {"morale": 0.4, "pop": 0.6, "rival": "jab"}, "It is on his desk before he has taken his coat off."),
                         ("respect", "Like it always does against him. I need to sit down.", {"morale": -0.1, "pop": 0.4, "owner": 0.2, "rival": "respect"}, "He sends you a message that evening. Two words."),
                         ("deflect", "Like a win. We collect those.", {"morale": 0.8}, "They were hoping for more.")]},
-    "rival_loss": {"title": "{team} again", "q": ["{coach} is still smiling out there. Anything to say to him?"],
+    "rival_loss": {"title": "The {team} again", "q": ["{coach} is still smiling out there. Anything to say to him?"],
                    "a": [("jab", "Enjoy it. We play again.", {"morale": 0.6, "pop": 0.3, "rival": "jab"}, "He laughs when they read it to him. A little too long."),
                          ("respect", "Yes. He was better than me today.", {"morale": -0.5, "pop": 0.6, "owner": 0.3, "rival": "respect"}, "It cost you something to say it, and everybody saw."),
                          ("deflect", "No.", {"morale": 0.7, "pop": -0.1}, "Next question.")]},
@@ -299,7 +299,7 @@ def _step(save, topic, facts, taken, seed):
         if fx.get("burn"):
             eff["burn"] = facts["coach_id"]
         options.append({"tone": tone, "text": fill(text), "fx": eff, "line": fill(line), "raw": {k: v for k, v in fx.items() if k != "burn"}, "who": str(facts.get("name") or "him").split()[-1]})
-    return {"by": jid, "speaker": JOURNALISTS[jid]["name"], "outlet": JOURNALISTS[jid]["outlet"], "topic": topic, "text": fill(spec["q"][int(_u("ask", topic, save["year"], seed) * len(spec["q"])) % len(spec["q"])]), "options": options}
+    return {"by": jid, "speaker": JOURNALISTS[jid]["name"], "outlet": JOURNALISTS[jid]["outlet"], "topic": topic, "title": fill(spec["title"]), "text": fill(spec["q"][int(_u("ask", topic, save["year"], seed) * len(spec["q"])) % len(spec["q"])]), "options": options}
 
 
 def call(save, topics, seed, place, until="week", post=False):
