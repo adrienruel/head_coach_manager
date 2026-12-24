@@ -101,18 +101,19 @@ const numGeo=()=>geo("num",()=>{const a=[0,PI].map(s=>[lathe(2,7,s-.78,1.56,1.02
 function face(a,sk,hy,r,i,look){                                              // yeux, sourcils, nez, bouche : le regard décidé de la planche
   const dk="#17130f",hair=HAIR[(i*5+2)%6];
   for(const x of[-1,1]){a(dot(),"#fbfbf7",[x*r*.30,hy+r*.03,r*.80],[r*.165,r*.19,r*.10]);a(dot(),["#5a3a20","#3a5f7a","#40633a","#3a2616"][i%4],[x*r*.28,hy+r*.01,r*.885],[r*.09,r*.115,r*.04]);a(dot(),dk,[x*r*.275,hy+r*.01,r*.915],[r*.05,r*.07,r*.025]);a(dot(),"#ffffff",[x*r*.25,hy+r*.06,r*.935],[r*.022,r*.026,r*.012]);
-    a(dot(),look==="ref"?dk:hair,[x*r*.31,hy+r*.27,r*.80],[r*.21,r*.048,r*.075],[0,x*.28,x*.24])}
-  a(dot(),sk,[0,hy-r*.14,r*.87],[r*.085,r*.10,r*.09]);a(dot(),"#7c3f35",[0,hy-r*.40,r*.765],[r*.19,r*.028,r*.05])}
+    const kind=look==="host"||look==="hosttalk";a(dot(),look==="ref"?dk:hair,[x*r*.31,hy+r*(kind?.31:.27),r*(kind?.785:.80)],[r*(kind?.17:.21),r*(kind?.032:.048),r*.075],[0,x*.28,x*(kind?-.16:.24)])}
+  a(dot(),sk,[0,hy-r*.14,r*.87],[r*.085,r*.10,r*.09]);if(look==="host")a(geo("smile",()=>new T.TorusGeometry(1,.17,6,18,PI*.62)),"#a8323a",[0,hy-r*.24,r*.81],[r*.21,r*.17,r*.12],[.10,0,PI*1.19]);else{const talk=look==="hosttalk";a(dot(),talk?"#5a1a18":"#7c3f35",[0,hy-r*.40,r*.765],[r*(talk?.14:.19),r*(talk?.085:.028),r*.05])}}
 /* type : player (casque), bare (joueur du banc, tête nue), ref, coach, chain (chaîneur : tenue de coach sans micro-casque) */
 function rig(pl,num,kit,i,type="player"){
-  const ref=type==="ref",coach=type==="coach"||type==="chain",[hs,bs]=ref||coach?[1.02,1.02]:BULK[pl.g]||[1,1],sk=SKIN[(num*7+i)%6],wh="#f2f2ee",dk="#1a1c20";
-  const J=ref?"#f4f4f4":kit.fill,tr=kit.trim,P=ref?dk:coach?"#b99b6b":sat(tr)>.45||lum(tr)>.8?wh:tr,band=Math.abs(lum(tr)-lum(J))<.12?(lum(J)>.5?dk:wh):tr;
+  const ref=type==="ref",host=type==="host"||type==="hosttalk",coach=host||type==="coach"||type==="chain",[hs,bs]=ref||coach?[1.02,1.02]:BULK[pl.g]||[1,1],sk=SKIN[(num*7+i)%6],wh="#f2f2ee",dk="#1a1c20";
+  const J=ref?"#f4f4f4":kit.fill,tr=kit.trim,P=ref?dk:host?"#23262e":coach?"#b99b6b":sat(tr)>.45||lum(tr)>.8?wh:tr,band=Math.abs(lum(tr)-lum(J))<.12?(lum(J)>.5?dk:wh):tr;
   const sock=ref?dk:coach?P:J,shoe=coach||i%3===0?"#e9e9ea":i%3===1?dk:wh,glove=ref||coach?sk:i%4===0?band:i%4===1?dk:wh,sleeve=ref?(v=>dk):null,under=!ref&&!coach&&i%5===2?dk:!ref&&!coach&&i%5===4?wh:sk;
   const K=[type,J,tr,bs,sk,i%60].join("|"),r=D.hr,hy=r*.92,root=new T.Group(),body=new T.Group();root.add(body);
   const hips=bone("h"+[type,P,J,bs].join("|"),a=>{a(sph(),P,[0,.02,0],[D.w*.82*bs,.15,D.w*.68*bs]);a(cyl(.2,.2,.05),ref||coach?dk:band,[0,.13,0],[bs*.99,1,bs*.80])});body.add(hips);
   const torso=bone("t"+[type,J,band,sk,bs].join("|"),a=>{const st=v=>Math.sin(Math.atan2(v.x,v.z)*13)>0?"#f7f7f7":"#15161a";a(ref?geo("lat2",()=>new T.LatheGeometry(TORSO.map(p=>new T.Vector2(...p)),104)):geo("lat",()=>lathe(0,99)),ref?st:J,[0,0,0],[bs,1,bs*.80]);
     a(cyl(.105,.12,.09),sk,[0,.54,0],[bs,1,bs]);if(!ref&&!coach){for(const s of[1,-1])a(sph(),J,[s*.235*bs,.375,0],[.135*bs,.10,.155*bs],[0,0,s*-.35]);a(geo("collar",()=>new T.TorusGeometry(.115,.022,6,20)),band,[0,.468,.01],[bs,bs,1],[PI/2,0,0])}
-    if(coach){a(geo("collar",()=>new T.TorusGeometry(.115,.022,6,20)),band,[0,.468,.01],[1.05,1.05,1.4],[PI/2,0,0]);a(sph(),band,[.1,.33,.195],[.04,.04,.012])}});hips.add(torso);torso.position.y=.13;
+    if(host){a(sph(),tr,[0,.40,.135],[.075,.115,.085]);for(const s of[1,-1])a(sph(),J,[s*.075,.36,.185],[.05,.15,.035],[0,0,s*.38]);a(sph(),"#1a1c20",[.115,.31,.215],[.016,.026,.014])}
+    else if(coach){a(geo("collar",()=>new T.TorusGeometry(.115,.022,6,20)),band,[0,.468,.01],[1.05,1.05,1.4],[PI/2,0,0]);a(sph(),band,[.1,.33,.195],[.04,.04,.012])}});hips.add(torso);torso.position.y=.13;
   if(type!=="ref"&&!coach){const m=new T.Mesh(numGeo(),numMat(num,kit.text));m.scale.set(bs,1,bs*.80);torso.add(m)}
   const head=bone("d"+K,a=>{
     a(big(),sk,[0,hy-r*.06,0],[r*.84,r*.92,r*.86]);face(a,sk,hy,r,i,type);
@@ -123,7 +124,8 @@ function rig(pl,num,kit,i,type="player"){
       const bar=geo("bar",()=>new T.TorusGeometry(1,.042,5,14,PI*.96));for(const y of[-.20,-.44,-.66])a(bar,mask,[0,hy+r*y,r*.30],[r*.86,r*(y===-.20?.98:.94),r],[PI/2,0,.06],true);
       for(const x of[-.2,.2])a(geo("vb",()=>new T.CylinderGeometry(.04,.04,.5,6)),mask,[x*r,hy-r*.43,r*1.215],[r,r,r],[0,0,0],true)}
     else{const hair=HAIR[(i*5+2)%6];for(const x of[-1,1])a(sph(),sk,[x*r*.85,hy-r*.06,0],[r*.12,r*.19,r*.13]);
-      if(ref||coach){const c=ref?"#17181c":kit.fill;a(geo("cap",()=>new T.SphereGeometry(1,26,10,0,PI*2,0,PI*.5)),c,[0,hy+r*.18,0],[r*.92,r*.84,r*.94]);a(cyl(1,1,.09),c,[0,hy+r*.27,r*.80],[r*.62,r,r*.62],[.14,0,0]);a(sph(),coach?band:"#ffffff",[0,hy+r*.56,r*.80],[r*.22,r*.17,r*.05],[-.5,0,0]);
+      if(host){a(geo("hair",()=>new T.SphereGeometry(1,26,14,0,PI*2,0,PI*.5)),hair,[0,hy+r*.10,-r*.06],[r*.95,r*.92,r*.96],[-.20,0,0]);a(sph(),hair,[0,hy-r*.16,-r*.30],[r*.92,r*.92,r*.66]);for(const x of[-1,1]){a(sph(),hair,[x*r*.80,hy-r*.22,r*.06],[r*.22,r*.72,r*.40],[0,0,x*.06]);a(sph(),"#f0cd6a",[x*r*.86,hy-r*.40,r*.38],[r*.05,r*.08,r*.05],[0,0,0],true)}a(sph(),hair,[r*.30,hy+r*.60,r*.56],[r*.52,r*.20,r*.30],[.35,0,-.30]);a(sph(),hair,[-r*.42,hy+r*.62,r*.48],[r*.34,r*.18,r*.30],[.35,0,.45])}
+      else if(ref||coach){const c=ref?"#17181c":kit.fill;a(geo("cap",()=>new T.SphereGeometry(1,26,10,0,PI*2,0,PI*.5)),c,[0,hy+r*.18,0],[r*.92,r*.84,r*.94]);a(cyl(1,1,.09),c,[0,hy+r*.27,r*.80],[r*.62,r,r*.62],[.14,0,0]);a(sph(),coach?band:"#ffffff",[0,hy+r*.56,r*.80],[r*.22,r*.17,r*.05],[-.5,0,0]);
         a(sph(),hair,[0,hy-r*.05,-r*.22],[r*.84,r*.72,r*.72]);
         if(type==="coach"){a(geo("hs",()=>new T.TorusGeometry(1,.05,6,22,PI)),"#17181c",[0,hy,0],[r*1.02,r*1.12,r]);for(const x of[-1,1])a(sph(),"#17181c",[x*r*.95,hy-r*.06,r*.02],[r*.15,r*.27,r*.25]);a(cyl(.035,.035,.8),"#17181c",[-r*.90,hy-r*.18,r*.12],[r,r,r],[-1.15,.35,0]);a(sph(),"#17181c",[-r*.36,hy-r*.44,r*.90],[r*.13,r*.08,r*.08])}}
       else{a(geo("hair",()=>new T.SphereGeometry(1,26,14,0,PI*2,0,PI*.5)),hair,[0,hy+r*.10,-r*.06],[r*.90,r*(.86+(i%3)*.06),r*.90],[-.22,0,0]);if(i%3!==1)for(let k=0;k<5;k++)a(sph(),hair,[(k-2)*r*.27,hy+r*(.62+.08*(k%2)),r*.52],[r*.22,r*.16,r*.24]);

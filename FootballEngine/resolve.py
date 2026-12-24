@@ -324,6 +324,9 @@ class Fumble:
 def lost_fumble(rng, by: Player, spot: float) -> Fumble:
     """Le ballon roule un peu, `by` le récupère, et le ramène ou non."""
     x = int(round(clip(spot + rng.gauss(-0.5, 2.0), 1, 99)))
+    script = getattr(rng, "script", None)                 # action remontrée (FootballEngine/rerun.py) : la suite est déjà écrite
+    if script is not None:
+        return Fumble(by, x, x if script["td"] else min(script["back"], x - 1))
     if rng.random() < FUMBLE_FALL_ON:
         return Fumble(by, x, 0)
     back = rng.uniform(20, 100) if rng.random() < FUMBLE_OPEN_FIELD else rng.expovariate(1.0 / FUMBLE_BACK_MEAN)

@@ -139,7 +139,7 @@ def _stakes(save, gid, home, away, week, kind, rec, info, playoff):
         best = max(_pct(rec.get(t, (0, 0, 0))) for t in div[div == div[home]].index)
         if week >= 4 and _pct(rec.get(home, (0, 0, 0))) == best and _pct(rec.get(away, (0, 0, 0))) == best:
             return f"First place in the {div[home]} on the line"
-        return f"A {div[home]} game"
+        return f"An {div[home]} game"
     if week >= memories.RACE_WEEK and not {home, away} & dead:
         return "Both teams are in the playoff race"
     if week >= memories.RACE_WEEK and len({home, away} & dead) == 1:

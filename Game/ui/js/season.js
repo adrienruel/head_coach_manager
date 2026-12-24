@@ -137,7 +137,7 @@ async function engineCard(){
     <button class="btn ${m.prime_time?"primary":""}" aria-pressed="${m.prime_time}" onclick="setPrime(true)">On</button>
     <button class="btn ${m.prime_time?"":"primary"}" aria-pressed="${!m.prime_time}" onclick="setPrime(false)">Off</button>
     <span class="muted">Big games move to Thursday, Sunday and Monday night, and some weeks are shorter. Applies to the next season.</span></div>
-    ${[["pressroom","Press room","The same four journalists follow you for your whole career. They remember your promises, and sometimes they wait for you after a game."],["rituals","Team rituals","Rookie day, the captains\' vote, and a last walk for a veteran."],["owner_whim","The owner\'s obsession","Stars, young players, savings or a show: he wants more than wins."]].map(([k,n,t])=>`<div class="row" style="margin-top:6px"><b>${n}</b>
+    ${[["pressroom","Press room","The same four journalists follow you for your whole career. They remember your promises, and sometimes they wait for you after a game."],["rituals","Team rituals","Rookie day, the captains\' vote, and a last walk for a veteran."],["weekly_report","The Weekly Report","June Calloway sums up the week around the league, every Tuesday. You can skip it."],["owner_whim","The owner\'s obsession","Stars, young players, savings or a show: he wants more than wins."]].map(([k,n,t])=>`<div class="row" style="margin-top:6px"><b>${n}</b>
     <button class="btn ${m[k]?"primary":""}" aria-pressed="${m[k]}" onclick="setLife('${k}',true)">On</button>
     <button class="btn ${m[k]?"":"primary"}" aria-pressed="${!m[k]}" onclick="setLife('${k}',false)">Off</button>
     <span class="muted">${t}</span></div>`).join("")}
@@ -198,7 +198,7 @@ async function vSeasonBody(){
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
       ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
-      <div class="sub" data-sub="week"><div id="momentsSlot">${momentsCard()}</div>${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
+      <div class="sub" data-sub="week"><div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league">${primeCard(s,me)}<div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
@@ -215,7 +215,7 @@ async function vSeasonBody(){
   $("#main").innerHTML=`<div class="card"><h2>Season ${S.year} ended</h2>
     <p>Summary ${esc(me)}: <b>${myStand.Wins}-${myStand.Losses}${myStand.Ties?"-"+myStand.Ties:""}</b> · ${s.made_playoffs?"<b class='good'>playoff qualified</b>":"<span class='muted'>unqualified</span>"}</p>
     <p>Champion: <b>${esc(s.champion)}</b>${s.champion===me?" 🏆":""}</p>
-    <button class="btn primary" onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div>${await jobCard()}
+    <button class="btn primary" onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div><div id="reportSlot">${await reportCard()}</div>${await jobCard()}
    <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>
    <div class="card"><h2>Playoffs</h2>${rnd("Wild card",s.wildcard)}${rnd("Divisional",s.divisional)}${rnd("Conference Finals",s.conference)}${rnd("Super Bowl",[s.super_bowl])}</div></div>
    ${scenarioCard(s)}<div id="recs"></div>${ownerCard(s)}${awardsCard(s)}${leadersCard(s)}${seasonCommon(s,me)}`;

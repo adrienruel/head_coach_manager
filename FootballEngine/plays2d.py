@@ -2390,7 +2390,8 @@ def _int_pos(d: Body) -> float:
 
 def _lost_ball(w: World, c: Body, hitter: Optional[Body], spot: float) -> "R.Fumble":
     """Ballon perdu : le défenseur libre qui y arrive le premier le récupère (pas celui qui vient de plaquer)."""
-    near = [d for d in w.dfn if d is not hitter and d.p is not None] or [d for d in w.dfn if d.p is not None]
+    script = getattr(w.rng, "script", None)                  # action remontrée (rerun.py) : on sait qui le ramasse
+    near = [d for d in w.dfn if script and d.p is not None and str(d.p.id) == script["by"]] or [d for d in w.dfn if d is not hitter and d.p is not None] or [d for d in w.dfn if d.p is not None]
     d = min(near, key=lambda d: d.dist(c) / max(4.0, d.vmax) + d.stun + (0.5 if d.pair is not None else 0.0) + (3.0 if d.state == "down" else 0.0))
     return R.lost_fumble(w.rng, d.p, spot)
 
@@ -2649,6 +2650,9 @@ def _interception(w: World, qb: Body, rp, d: Body, flags, reads, matchups, air, 
     w.mark("interception", player=d.p.id)
     w.holder = d
     back = int(R.clip(w.rng.gauss(7, 9), 0, 45))
+    script = getattr(w.rng, "script", None)                  # action remontrée (rerun.py) : le retour est déjà écrit
+    if script is not None:
+        back = int(R.clip(los + air, 1, 99)) if script["td"] else script["back"]
     res = R.PassResult("interception", 0, qb.p, rp, d.p, flags, reads, matchups, return_yards=back, air_yards=air)
     if w.rec.on:
         _show_return(w, d, los + (air if air else bx - los), back)
