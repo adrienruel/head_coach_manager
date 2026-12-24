@@ -88,7 +88,7 @@ async function openFullReplay(gameId){
 const frontFor=p=>((LIVE&&LIVE.options&&LIVE.options.front)||[]).some(x=>x.id===LS.d_front&&x.personnel.includes(p))?LS.d_front:null;
 const blitzFor=p=>((LIVE&&LIVE.options&&LIVE.options.blitz)||[]).some(x=>x.id===LS.d_blitz&&(!x.personnel||x.personnel===p))?LS.d_blitz:"none";
 const coverFor=p=>{const x=((LIVE&&LIVE.options&&LIVE.options.coverage)||[]).find(x=>x.id===LS.d_coverage);return x&&x.personnel&&x.personnel!==p?"cover_3":LS.d_coverage};
-let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",formation:"",motion:"",nh:null,press:false,show:false};
+let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",formation:"",motion:"",strength:"",nh:null,press:false,show:false};
 /* deux façons de jouer : 2D action par action (cet écran), ou 3D en temps réel (gameday.js) */
 /* le bouton NEXT un jour de match : jouer, ou laisser le staff */
 async function playOrSim(){return startLive(true)}
@@ -114,7 +114,7 @@ function liveCall(){
   if(p.kind==="offense"){
     if(LS.custom){liveSend({action:"call",call:{custom:LS.custom,no_huddle:nhOn(p)},...CS.took()});return}
     if(!LS.play){toast("Choose a play",true);return}
-    liveSend({action:"call",call:CS.focused({personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",no_huddle:nhOn(p)}),...CS.took()});
+    liveSend({action:"call",call:CS.focused({personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",strength:LS.strength||"",no_huddle:nhOn(p)}),...CS.took()});
   }else if(p.kind==="defense"){
     liveSend({action:"call",call:CS.focused({personnel:LS.d_personnel,coverage:coverFor(LS.d_personnel),blitz:blitzFor(LS.d_personnel),tags:[LS.d_tag1,LS.d_tag1?LS.d_tag2:""],press:LS.press,show:LS.show,front:frontFor(LS.d_personnel)}),...CS.took()});
   }

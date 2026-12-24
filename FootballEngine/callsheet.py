@@ -47,17 +47,21 @@ def to_call(entry: Dict, team: Optional[str] = None) -> Optional[OffCall]:
     if entry.get("custom"):
         cp = custom_play(team, entry["custom"])
         return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, None, cp)
-    return OffCall(entry["personnel"], entry["kind"], entry["play"], entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None)
+    return OffCall(entry["personnel"], entry["kind"], entry["play"], entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None,
+                   strength=entry.get("strength") or None)
 
 
 def validate_entry(entry: Dict) -> Dict:
     if entry.get("custom"):                                  # jeu créé par le joueur : seul le nom est noté, le dessin reste celui du playbook
         return {"custom": str(entry["custom"])[:80]}
-    call = OffCall(entry.get("personnel"), entry.get("kind"), entry.get("play"), entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None)
+    call = OffCall(entry.get("personnel"), entry.get("kind"), entry.get("play"), entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None,
+                   strength=entry.get("strength") or None)
     validate_off_call(call)
     out = {"personnel": call.personnel, "kind": call.kind, "play": call.play, "tag": call.tag, "formation": call.formation}
     if call.motion:
         out["motion"] = call.motion
+    if call.strength:
+        out["strength"] = call.strength
     return out
 
 

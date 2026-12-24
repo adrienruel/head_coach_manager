@@ -343,14 +343,14 @@ def _progression(w, off, concept: PassConcept, rng):
 
 
 def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID,
-                 motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0, show: bool = False) -> dict:
+                 motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0, show: bool = False, strength: Optional[str] = None) -> dict:
     """
     Alignement des deux équipes juste avant le snap (même géométrie que l'action jouée), au format d'une trace d'une seule frame : ce que
     l'attaque voit en arrivant sur la ligne (coquille à 1 ou 2 safeties, joueurs qui montent pour blitzer, press). Ne tire aucun nombre au
     hasard : regarder l'alignement ne change jamais le résultat. Avec une motion, la trace compte plusieurs images (le mouvement) et `look["motion"]` décrit ce que
     l'attaque en lit (suivi du défenseur, indice homme / zone) ; la même clé donne la même réponse que le jeu lui-même.
     """
-    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y, flip=G.formation_flip(los, ball_y))
+    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y, flip=G.formation_flip(los, ball_y), strength=strength)
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, coverage_id, rushers, off_slots, los, ball_y, press)
     shown = _show(dfn, rushers, def_slots, los, ball_y) if show else []
@@ -891,7 +891,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
 def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng, plan_off: float = 0.0,
            plan_def: float = 0.0, formation: Optional[str] = None, blitz: Optional[Blitz] = None, los: float = 25.0,
            ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "",
-           spots: Optional[dict] = None, show: bool = False) -> R.RunResult:
+           spots: Optional[dict] = None, show: bool = False, strength: Optional[str] = None) -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
     ctx = (play.fit.get(dfn.personnel.fit_as or dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
@@ -908,7 +908,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
     if style == "draw":
         formation = "shotgun"
-    off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y))
+    off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, cov.id, rushers, off_slots, los, ball_y, press)
     shown = _show(dfn, rushers, def_slots, los, ball_y) if show else []
@@ -1427,7 +1427,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
             motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, routes: Optional[dict] = None,
-            show: bool = False, hot: bool = False, rpo: bool = False) -> R.PassResult:
+            show: bool = False, hot: bool = False, rpo: bool = False, strength: Optional[str] = None) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -1442,7 +1442,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     protect = off_tag == "blitz_beater" or concept.protection == "max"
     pa = concept.play_action
     boot = concept.id in BOOT_CONCEPTS or concept.rollout
-    off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y))
+    off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
     rushers = _rushers(dfn, blitz)
     # rusher dominant : l'attaque l'aide (double team par un OL libre) ou protège au maximum (RB et TE restent bloquer), comme dans le moteur de ligue (resolve.star_rusher_plan)
     star_plan, star_p = None, None

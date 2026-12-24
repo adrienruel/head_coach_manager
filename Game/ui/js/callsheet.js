@@ -10,9 +10,9 @@ const nameOf=(o,e)=>e.custom||((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label
 const mineOf=(b,e)=>e.custom&&b?(b.custom_plays||[]).find(x=>x.name===e.custom):null;
 const kindOf=(o,b,e)=>{if(!e.custom)return e.kind;const m=mineOf(b,e);return m&&!m.concept&&o.run.some(x=>x.id===m.play)?"run":"pass"}, persOf=(b,e)=>e.custom?(mineOf(b,e)||{}).personnel||"–":e.personnel;
 function detail(o,e){if(e.custom)return "your play";const f=o.formations.find(x=>x.id===e.formation),m=(o.motions||[]).find(x=>x.id===e.motion);
-  return [f?f.label:"",m?m.label:"",e.tag?e.tag.replace(/_/g," "):""].filter(Boolean).join(", ")}
+  return [f?f.label:"",m?m.label:"",e.strength?"strong "+e.strength:"",e.tag?e.tag.replace(/_/g," "):""].filter(Boolean).join(", ")}
 const tally=n=>n?`<u title="Called ${n} time${n>1?"s":""} in this game">${"<s>||||</s> ".repeat(Math.floor(n/5))}${"|".repeat(n%5)}</u>`:"";
-const same=(a,b)=>["custom","personnel","kind","play","formation","motion","tag"].every(k=>(a[k]||"")===(b[k]||""));
+const same=(a,b)=>["custom","personnel","kind","play","formation","motion","tag","strength"].every(k=>(a[k]||"")===(b[k]||""));
 /* une ligne de la feuille */
 function row(o,b,e,x={}){const d=detail(o,e),n=x.called&&e.play&&x.called[e.play];
   return `<div class="csr"><button class="csl${x.on?" on":""}" onclick="${x.click}" title="${esc(nameOf(o,e)+(d?" ("+d+")":""))}"><i class="${kindOf(o,b,e)==="run"?"run":""}">${esc(persOf(b,e))}</i><b>${esc(nameOf(o,e))}</b>${d?`<span>${esc(d)}</span>`:""}${tally(n&&n[0])}</button>${x.after||""}</div>`}
@@ -104,7 +104,7 @@ function chosen(c,all,action){
   if(s.formation){const k=s.formation+"|"+s.personnel,fd=(cache.fdiag||{})[k];g=fd?fd[x.id]||g:g;
     if(!fd&&!(cache.fdiagLoading||{})[k]){(cache.fdiagLoading=cache.fdiagLoading||{})[k]=true;api("/api/play_diagrams?formation="+encodeURIComponent(s.formation)+"&personnel="+encodeURIComponent(s.personnel)).then(r=>{(cache.fdiag=cache.fdiag||{})[k]=r;redraw(c)}).catch(()=>{}).finally(()=>{cache.fdiagLoading[k]=false})}}
   const sel=(k,t,list,none)=>`<label>${t}<select onchange="CS.set('${c}','${k}',this.value)">${none?`<option value="">${none}</option>`:""}${list.map(y=>`<option value="${esc(y.id)}" ${y.id===s[k]?"selected":""} ${y.text?`title="${esc(y.text)}"`:""}>${esc(y.label)}</option>`).join("")}</select></label>`;
-  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${x.kind==="pass"?sel("tag","Built to beat",o.tags,"No tag"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
+  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Usual side")}${x.kind==="pass"?sel("tag","Built to beat",o.tags,"No tag"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
 
 /* ---------- défense (match et lundi) ---------- */
 const PK={"4-3":"4-3","3-4":"3-4",nickel:"Nic",dime:"Dim","3-3-5":"335"},D0={d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",press:false,show:false};
@@ -195,7 +195,7 @@ return{fx:setFx,dbl:setDbl,took,focused:c=>{const f=fx();if(f.t1)c.tags=[f.t1,f.
   add(){const s=wk.s,list=data()[wk.sit]||[],put=(e,eq)=>{if(list.some(x=>eq(x,e))){toast(`This ${isD()?"call":"play"} is already in the box`,true);return}save({...data(),[wk.sit]:[...list,e]})};
     if(isD())return put(dcall(wk.d),(a,b)=>dkey(a)===dkey(b)&&!!a.press===!!b.press&&!!a.show===!!b.show&&String((a.tags||[]).filter(Boolean))===String(b.tags.filter(Boolean)));
     if(!s.play&&!s.custom){toast("Pick a play first",true);return}
-    put(s.custom?{custom:s.custom}:{personnel:s.personnel,kind:s.kind,play:s.play,tag:s.kind==="pass"?s.tag:"",formation:s.formation,motion:s.motion},same)},
+    put(s.custom?{custom:s.custom}:{personnel:s.personnel,kind:s.kind,play:s.play,tag:s.kind==="pass"?s.tag:"",formation:s.formation,motion:s.motion,strength:s.strength||""},same)},
   del(k,i){save({...data(),[k]:data()[k].filter((_,j)=>j!==i)})},
   show(k,i){const e=data()[k][i];if(isD()){wk.d={d_personnel:e.personnel,d_coverage:e.coverage,d_blitz:e.blitz||"none",d_front:e.front||"",d_tag1:(e.tags||[])[0]||"",d_tag2:(e.tags||[])[1]||"",press:e.press,show:e.show};CS.open(k)}else if(!e.custom&&typeof showPlay==="function")showPlay(e.play)},
   async fill(){try{toast("Your coordinator is writing…");sheet=await api("/api/call_sheet_fill",{side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}}})();

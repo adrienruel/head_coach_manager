@@ -483,9 +483,9 @@ class Game(gameclock.RealClock):
         if call.custom:
             from FootballEngine import custom_play
             built = custom_play.build(call.custom)
-        if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y, built.spots if built else None),
+        if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y, built.spots if built else None, strength=call.strength),
                                               call.motion, self.yard, self.ball_y)[0]:
-            call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
+            call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None, strength=call.strength)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
         if call.motion:
             pen = self._motion_penalty(call, off, off_t)
             if pen:
@@ -538,6 +538,8 @@ class Game(gameclock.RealClock):
         self._layout = {}                        # jeu personnalisé : positions et tracés de ce snap (un audible ou un changement de personnel l'annule)
         own_concept = None                       # concept créé par le joueur : joué à la place du jeu générique, avec sa propre maîtrise
         ev.offense_call["look"], ev.offense_call["look_play"] = look, played
+        if call.strength:
+            ev.offense_call["strength"] = call.strength
         if found:
             ev.defense_call["read"] = found
         if call.custom:
@@ -546,7 +548,7 @@ class Game(gameclock.RealClock):
             own_concept = built.concept
             if own_concept:
                 ev.offense_call["concept"] = own_concept.id
-        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion)
+        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion, strength=call.strength)
         if call.motion:
             ev.offense_call["motion"] = call.motion
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
@@ -560,7 +562,7 @@ class Game(gameclock.RealClock):
             bonus = R.Tuning.OPTION_RIGHT if rpo["correct"] else R.Tuning.OPTION_WRONG
         if rpo and rpo["throw"]:
             ev.type = "pass"
-            pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation)
+            pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation, strength=call.strength)
             self._pass(ev, off, dfn, PASS_CONCEPTS[pcall.play], cov, blitz, pcall, dcall, off_t, def_t, bonus)
         elif call.kind == "run":
             self._run(ev, off, dfn, own_concept or RUN_PLAYS[call.play], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
@@ -749,8 +751,8 @@ class Game(gameclock.RealClock):
             return call, None
         from FootballEngine import plays2d
         look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
-                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front))
-        new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation), look, self)
+                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength)
+        new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, strength=call.strength), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
         form = formation                                                                  # même personnel, même formation : seul le jeu change
@@ -758,7 +760,7 @@ class Game(gameclock.RealClock):
             form = next(f for f in ("shotgun", "under_center", "pistol") if ai_mod.formation_allowed(f, call.personnel, new.kind))
             form = canonical_formation(form, call.personnel)
         keep = call.motion if call.motion and MO.compatible(call.motion, form, call.personnel, new.kind)[0] else None            # la motion est déjà jouée : l'audible suit ce que la défense en a montré
-        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, form, keep)
+        new = ai_mod.OffCall(call.personnel, new.kind, new.play, new.tag, form, keep, strength=call.strength)
         ai_mod.validate_off_call(new)
         return new, call.play
 
@@ -777,7 +779,7 @@ class Game(gameclock.RealClock):
         if off_p != call.personnel:
             for motion in (call.motion, None):
                 form = call.formation if call.formation and ai_mod.formation_allowed(call.formation, off_p, call.kind) else None
-                new = ai_mod.OffCall(off_p, call.kind, call.play, call.tag, form, motion)
+                new = ai_mod.OffCall(off_p, call.kind, call.play, call.tag, form, motion, strength=call.strength)
                 try:
                     ai_mod.validate_off_call(new)
                 except ValueError:
@@ -1054,7 +1056,7 @@ class Game(gameclock.RealClock):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"],
-                             spots=self._layout.get("spots"))
+                             spots=self._layout.get("spots"), strength=ev.offense_call.get("strength"))
         else:
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
@@ -1114,7 +1116,7 @@ class Game(gameclock.RealClock):
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
-                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"],
+                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"], strength=ev.offense_call.get("strength"),
                               rpo=call.kind == "pass" and ev.offense_call.get("play") in RUN_PLAYS, **self._layout, **doubles)
         else:
             if ev.offense_call.get("motion"):
@@ -1363,7 +1365,7 @@ class Game(gameclock.RealClock):
     def _look_of(self, off_t, def_t, call, formation, off, dfn, dcall) -> dict:
         from FootballEngine import plays2d
         return plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y, call.motion, self._motion_key(),
-                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front))
+                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength)
 
     def _recalled(self, team: str) -> bool:
         """Le contrôleur vient-il de prendre un temps mort alors que les appels étaient faits ? (lu une seule fois)"""

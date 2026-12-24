@@ -173,7 +173,7 @@ def offense_audible(call, dcall, sheet: List[dict], qb_awareness: float, qb_know
             continue
         if not ((r["trigger"] == "blitz" and blitz_seen) or (r["trigger"] == "man" and saw_man) or (r["trigger"] == "zone" and not saw_man)):
             continue
-        alt = ai_mod.OffCall(call.personnel, call.kind, r["play"], None, call.formation, call.motion)
+        alt = ai_mod.OffCall(call.personnel, call.kind, r["play"], None, call.formation, call.motion, strength=call.strength)
         if not _legal(alt) or (call.kind == "run" and not _run_ok(RUN_PLAYS[r["play"]], call.personnel)):
             continue
         gain = call_value(alt, perceived, blitz_seen) - here - situation_cost(call, alt, situation)

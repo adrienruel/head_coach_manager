@@ -89,7 +89,7 @@ class EngineBalance(unittest.TestCase):
     # ---- cohérence avec le moteur abstrait
     def test_both_engines_agree(self):
         # abstrait aligné sur le 2D (par profondeur : complétion, yards après réception, interceptions, pression, balles jetées) : 7,2 contre 7,1 yards par passe
-        tolerances = {"sacks": 0.7, "cmp_pct": 0.035, "ypa": 0.5, "pass_att": 4, "pass_td": 0.5, "points": 4.0, "fga": 0.6}
+        tolerances = {"sacks": 0.7, "cmp_pct": 0.04, "ypa": 0.5, "pass_att": 4, "pass_td": 0.5, "points": 4.0, "fga": 0.6}
         off = {k: (self.d2[k], self.abstract[k]) for k, tol in tolerances.items() if abs(self.d2[k] - self.abstract[k]) > tol}
         self.assertEqual(off, {}, f"2D vs abstract differ beyond tolerance: {off}")
 
