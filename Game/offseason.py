@@ -676,19 +676,22 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     wealth = _pick_wealth()
     least = {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS}
     rated = {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS}
+    signed, sizes = {}, rt_pos["team"].value_counts().to_dict()                  # {équipe: {poste: joueurs}}
+    for t, p, pid in zip(rt_pos["team"], rt_pos["position"], rt_pos["player"]):
+        signed.setdefault(t, {}).setdefault(p, []).append(pid)
     for ti, team in enumerate(teams):
         if (team == save["team"] and not ai_for_user) or team not in ev_idx:
             continue
         grades = ev_idx[team]
         known = grades.to_dict()
         penalty = {pid: char.penalty(team, pid) for pid in fa_ids if pid in known}
-        mine = rt_pos[rt_pos["team"] == ti]
-        size = len(mine)
+        mine = signed.get(ti, {})
+        size = sizes.get(ti, 0)
         counts, thresholds = {}, {}
         for p in POSITIONS:
-            ids = mine[mine["position"] == p]["player"]
+            ids = mine.get(p, ())
             counts[p] = len(ids)
-            g = sorted(grades.reindex(ids).dropna().tolist(), reverse=True)
+            g = sorted((v for v in map(known.get, ids) if v is not None and v == v), reverse=True)
             k = rated[p]
             thresholds[p] = g[k - 1] if len(g) >= k else -1e9
         states[team] = {"cap_room": caps[team] - float(payroll.get(ti, 0.0)), "size": size, "counts": counts,

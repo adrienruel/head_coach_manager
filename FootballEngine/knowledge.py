@@ -186,7 +186,7 @@ def learn_factor(learning: float) -> float:
     return (max(learning, 30.0) / 75.0) ** 1.5
 
 
-_MASTERY = {"key": None, "levels": {}, "teams": {}}          # dernier fichier des maîtrises lu ou écrit par ce processus (100 000 à 200 000 lignes, relues plusieurs fois par semaine)
+_MASTERY = {"key": None, "levels": {}, "teams": {}, "written": None}          # dernier fichier des maîtrises lu ou écrit par ce processus (100 000 à 200 000 lignes, relues plusieurs fois par semaine)
 _MASTERY_FRESH_NS = 20_000_000                               # un fichier écrit à l'instant est relu : la date ne suffit pas encore à distinguer deux écritures
 
 
@@ -226,7 +226,53 @@ def write_mastery(levels, team_of, path: str = MASTERY_PATH):
         lines.append(f"{a}{plays[j]}{v!r}{b}")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("".join(lines))
-    _MASTERY.update(key=_mastery_key(path), levels=dict(zip(pairs, values)), teams=teams)
+    key = _mastery_key(path)
+    _MASTERY.update(key=key, levels=dict(zip(pairs, values)), teams=teams, written=key)
+
+
+def written_mastery(path: str = MASTERY_PATH):
+    """Empreinte du fichier des maîtrises si c'est bien `write_mastery` qui l'a écrit (donc trié), à transmettre aux processus de match (`trust_mastery`) ; None sinon."""
+    return _MASTERY["written"] if _MASTERY["written"] and os.path.exists(path) and _mastery_key(path) == _MASTERY["written"] else None
+
+
+_TRUSTED = {"key": None}
+
+
+def trust_mastery(key):
+    """Processus de match : ce fichier est trié, on peut n'y lire que les joueurs du match au lieu de ses 100 000 à 200 000 lignes."""
+    _TRUSTED["key"] = tuple(key) if key else None
+
+
+class _SortedFile(dict):
+    """{joueur: {jeu: maîtrise}} lu à la demande dans le fichier trié : chaque joueur y est retrouvé par dichotomie."""
+
+    def __init__(self, data: bytes):
+        super().__init__()
+        self._data, self._start = data, data.index(b"\n") + 1
+
+    def __bool__(self):
+        return True
+
+    def get(self, pid, default=None):
+        if pid not in self:
+            self[pid] = self._read(pid.encode("utf-8"))
+        return super().get(pid) or default
+
+    def _read(self, pid):
+        data, lo, hi = self._data, self._start, len(self._data)
+        while lo < hi:                                        # première ligne dont le joueur n'est pas avant celui-ci
+            begin = data.rfind(b"\n", lo, (lo + hi) // 2) + 1 or lo
+            if data[begin:data.index(b",", begin)] < pid:
+                lo = data.index(b"\n", begin) + 1
+            else:
+                hi = begin
+        out, head = {}, pid + b","
+        while data.startswith(head, lo):
+            end = data.index(b"\n", lo)
+            _, play, level, _ = data[lo:end].decode("utf-8").split(",")
+            out[play] = float(level)
+            lo = end + 1
+        return out
 
 
 def _csv_text(value):
@@ -238,6 +284,11 @@ def _csv_text(value):
 def load_mastery(path: str = MASTERY_PATH) -> Dict[str, Dict[str, float]]:
     if not module_on(PLAYBOOK):
         return _EveryoneKnows()
+    if _TRUSTED["key"] and os.path.exists(path) and _mastery_key(path) == _TRUSTED["key"] != _MASTERY["key"]:
+        with open(path, "rb") as f:
+            data = f.read()
+        if b'"' not in data:
+            return _SortedFile(data)
     out: Dict[str, Dict[str, float]] = {}
     last, mine = None, None
     for (pid, play), m in mastery_rows(path)[0].items():
@@ -331,11 +382,16 @@ LEAD_AVERAGE = 83.0                 # leadership moyen des capitaines de la ligu
 MOMENTUM_SCALE = 0.6               # points d'attributs pour un momentum de +1 (joueur de sensibilité 50)
 
 
+@lru_cache(maxsize=50_000)
+def _drawn_leadership(player_id: str) -> float:
+    h = int(hashlib.sha1(f"leader-{player_id}".encode()).hexdigest()[:12], 16)
+    return random.Random(h).gauss(46.0, 16.0)
+
+
 def leadership(player_id: str, exp: float = 0.0) -> float:
     """Leadership (caché, 5-99) : un trait stable + l'expérience (un vétéran porte plus facilement le vestiaire)."""
-    h = int(hashlib.sha1(f"leader-{player_id}".encode()).hexdigest()[:12], 16)
     fixed = fixed_trait(player_id, "leadership")
-    return round(max(5.0, min(99.0, (random.Random(h).gauss(46.0, 16.0) if fixed is None else fixed) + 1.8 * min(max(exp, 0.0), 10.0))), 1)
+    return round(max(5.0, min(99.0, (_drawn_leadership(player_id) if fixed is None else fixed) + 1.8 * min(max(exp, 0.0), 10.0))), 1)
 
 
 @lru_cache(maxsize=50_000)

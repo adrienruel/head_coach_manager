@@ -49,6 +49,15 @@ def _grade(row):
     return float(compute_grades(frame, weights).iloc[0])
 
 
+def _targets(found):
+    """[(poste, rôle)] vers lesquels ce joueur (une ligne de notes) peut être converti."""
+    position, current = found.iloc[0]["position"], roles.classify(found).iloc[0]
+    targets = [(position, r) for r in roles.ROLES.get(position, ()) if r != current]
+    for other in NEIGHBOURS.get(position, ()):
+        targets += [(other, r) for r in roles.ROLES.get(other, ("",))]
+    return targets
+
+
 def options(player_id, ratings=None):
     """Conversions possibles d'un joueur, avec la note qu'il aurait juste après."""
     ratings = pd.read_csv(RATINGS) if ratings is None else ratings
@@ -56,13 +65,10 @@ def options(player_id, ratings=None):
     if not len(found):
         return []
     row = found.iloc[0]
-    position, current = row["position"], roles.classify(found).iloc[0]
+    position = row["position"]
     technical = _technical()
-    targets = [(position, r) for r in roles.ROLES.get(position, ()) if r != current]
-    for other in NEIGHBOURS.get(position, ()):
-        targets += [(other, r) for r in roles.ROLES.get(other, ("",))]
     out = []
-    for pos, role in targets:
+    for pos, role in _targets(found):
         new = _converted(row, pos, role, technical)
         out.append({"position": pos, "role": role, "label": roles.LABELS.get(role, pos), "same_position": pos == position,
                     "grade_before": round(float(row["grade"]), 1), "grade_after": round(_grade(new), 1)})
@@ -73,7 +79,8 @@ def convert(player_id, position, role, year, ratings=None, potentials=None, writ
     """Applique la conversion aux fichiers de notes et de potentiels ; retourne la nouvelle note."""
     ratings = pd.read_csv(RATINGS) if ratings is None else ratings
     potentials = pd.read_csv(POTENTIALS) if potentials is None else potentials
-    if not any(o["position"] == position and o["role"] == (role or "") for o in options(player_id, ratings)):
+    found = ratings[ratings["player_id"] == player_id]
+    if not len(found) or (position, role or "") not in _targets(found):
         raise ValueError("This conversion is not possible for this player.")
     i = ratings.index[ratings["player_id"] == player_id][0]
     for col, default in (("role_forced", ""), ("converted_year", 0)):

@@ -189,7 +189,7 @@ def _special_teams_keep(team, players_df):
         from FootballEngine import roster as R
         from FootballEngine import special_teams as ST
         by_id = players_df.set_index("player_id")["name"]
-        return {by_id[pid]: ST.keep_bonus(e["phases"]) for pid, e in ST.profile(R.load_team(team, frame=_HELD["frame"]), ST.load_depth().get(team, {})).items() if pid in by_id.index}
+        return {by_id[pid]: ST.keep_bonus(e["phases"]) for pid, e in ST.profile(R.load_team(team, frame=_HELD["frame"], alone=True), ST.load_depth().get(team, {})).items() if pid in by_id.index}
     except Exception:  # noqa: BLE001
         return {}
 

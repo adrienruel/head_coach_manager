@@ -670,6 +670,7 @@ def sim_weeks(save, weeks, progress):
     """Simule `weeks` semaines (ou 'regular' = jusqu'à la fin de la saison régulière). Calcule classement et seeding à la fin."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
     import Games.play_season as ps
+    from FootballEngine import knowledge
     if save.get("phase") != "season":
         raise ValueError("The season has not started.")
     year = save["year"]
@@ -694,8 +695,8 @@ def sim_weeks(save, weeks, progress):
             from Game import record_watch
             rested |= record_watch.held_out(save, week)               # votre joueur ménagé au dernier match
             _write_game_roster(rested)                # les joueurs blessés ou ménagés ne jouent pas cette semaine
-            out = {}
-            futures = {pool.submit(ps._simulate_single_game, r["Home"], r["Away"], year, r["GameId"]): idx
+            out, known = {}, knowledge.written_mastery()
+            futures = {pool.submit(ps._simulate_single_game, r["Home"], r["Away"], year, r["GameId"], known=known): idx
                        for idx, r in games.iterrows()}
             for fut in as_completed(futures):
                 out[futures[fut]] = fut.result()

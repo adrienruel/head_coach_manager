@@ -8,6 +8,21 @@ OVERSAMPLE = 2.2                  # candidats générés / places dans la classe
 SELECT_NOISE = 1.0                # écart-type du bruit de scouting ajouté à la note avant la sélection (points de l'échelle d'origine)
 
 
+LETTERS = ("F", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+")
+ESPN = ((89, "A+"), (87, "A"), (85, "A-"), (83, "B+"), (81, "B"), (79, "B-"), (78, "C+"), (77, "C"), (76, "C-"), (75, "D+"), (74, "D"), (73, "D-"))     # note minimale de chaque lettre
+
+
+def letters(values):
+    """Attributs (50 à 99) en lettres, comme les médias les donnent."""
+    step = (99 - 50) / 12
+    return [LETTERS[int((v - 50) / step)] for v in values]
+
+
+def espn_grade(values):
+    """Note générale en lettre."""
+    return [next((letter for least, letter in ESPN if v >= least), "F") for v in values]
+
+
 def n(base):
     """Nombre de candidats à générer pour une classe de `base` joueurs."""
     return int(round(base * OVERSAMPLE))

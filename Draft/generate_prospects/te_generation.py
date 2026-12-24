@@ -7,8 +7,7 @@ import random
 
 
 def main():
-    df= pandas.DataFrame(columns = ["name","awareness","speed","trucking","agility","carrying","size","durability","learning","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","grade",'type','age',"exp"])
-    list_grade = ["F","D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+"]
+    rows = []
     types = ["Playmaker","Balanced","Blocker"]
     for j in range(0, pool.n(25)):
 
@@ -82,48 +81,13 @@ def main():
             grade = grade + var[i] * (weights[i] )
 
         list_app = [name,awareness,speed, trucking, agility,carrying,size,durability,learning,stamina,catching,route_running,pbf,pbs,rbf,rbs,grade,type,age,exp]
-        df.loc[len(df)] = list_app
+        rows.append(list_app)
+    df = pandas.DataFrame(rows, columns = ["name","awareness","speed","trucking","agility","carrying","size","durability","learning","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","grade",'type','age',"exp"], dtype=object)
     df['position'] = "TE"
     df.to_csv("Draft/generate_prospects/te_real.csv")
     list_cols = ["awareness","speed","trucking","agility","carrying","size","durability","stamina","catching","route running", "pass_block_footwork","pass_block_strenght","run_block_footwork","run_block_strength","learning"]
     for col in list_cols:
-        df[col] = df[col].astype(object)          # pandas 3 : la colonne passe de notes à lettres
-        ma = df[col].max()
-        mi = df[col].min()
-        spread = 99 - 50
-        spread = spread/12
-        total = 0
-        for i in range(0, df.shape[0]):
-            val = int((df.loc[i,col] - 50) / spread)
-            df.loc[i,col] = list_grade[val]
-            total =  val + total
-    for i in range(0, df.shape[0]):
-        if df.loc[i,"grade"] >= 89:
-
-            df.loc[i,"espn_grade"] = "A+"
-        elif (df.loc[i,"grade"] < 89) &  (df.loc[i,"grade"] >= 87):
-            df.loc[i,"espn_grade"] = "A"
-        elif (df.loc[i,"grade"] < 87) &  (df.loc[i,"grade"] >= 85):
-            df.loc[i,"espn_grade"] = "A-"
-        elif (df.loc[i,"grade"] < 85) &  (df.loc[i,"grade"] >= 83):
-            df.loc[i,"espn_grade"] = "B+"
-        elif (df.loc[i,"grade"] < 83) &  (df.loc[i,"grade"] >= 81):
-            df.loc[i,"espn_grade"] = "B"
-        elif (df.loc[i,"grade"] < 81) &  (df.loc[i,"grade"] >= 79):
-            df.loc[i,"espn_grade"] = "B-"
-        elif (df.loc[i,"grade"] < 79) &  (df.loc[i,"grade"] >= 78):
-            df.loc[i,"espn_grade"] = "C+"
-        elif (df.loc[i,"grade"] < 78) &  (df.loc[i,"grade"] >= 77):
-            df.loc[i,"espn_grade"] = "C"
-        elif (df.loc[i,"grade"] < 77) &  (df.loc[i,"grade"] >= 76):
-            df.loc[i,"espn_grade"] = "C-"
-        elif (df.loc[i,"grade"] < 76) &  (df.loc[i,"grade"] >= 75):
-            df.loc[i,"espn_grade"] = "D+"
-        elif (df.loc[i,"grade"] < 75) &  (df.loc[i,"grade"] >= 74):
-            df.loc[i,"espn_grade"] = "D"
-        elif (df.loc[i,"grade"] < 74) &  (df.loc[i,"grade"] >= 73):
-            df.loc[i,"espn_grade"] = "D-"
-        else:
-            df.loc[i,"espn_grade"] = "F"
+        df[col] = pandas.Series(pool.letters(df[col]), index=df.index, dtype=object)          # les notes deviennent des lettres
+    df["espn_grade"] = pool.espn_grade(df["grade"])
     df['position'] = "TE"
     df.to_csv("Draft/generate_prospects/TE.csv")

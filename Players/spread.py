@@ -136,9 +136,9 @@ def migrate_league(progress=lambda m: None):
     return changed
 
 
-def engine_frame(df):
-    """Remet les attributs à l'échelle d'origine pour le moteur de match (si les notes sont à la nouvelle échelle)."""
-    if "grade" not in df.columns or not is_wide(df["grade"]):
+def engine_frame(df, wide=None):
+    """Remet les attributs à l'échelle d'origine pour le moteur de match (si les notes sont à la nouvelle échelle ; `wide` : déjà vérifié sur toute la ligue)."""
+    if "grade" not in df.columns or not (is_wide(df["grade"]) if wide is None else wide):
         return df
     df = df.copy()
     legacy = to_legacy(df["grade"].values)

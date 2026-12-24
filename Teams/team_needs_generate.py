@@ -11,18 +11,20 @@ def position_need(pos, position_roster, team_evaluations, minmax):
     (colonnes Position, Grade) ; minmax : roster_minimum.csv.
     """
     row = minmax[minmax['position'] == pos].iloc[0]
-    position_min, position_max, nb_eval = row.minimum, row.maximum, row.for_ratings
-    if position_roster.shape[0] < position_min:
-        return "Heavy Need"
-    if position_roster.shape[0] >= position_max:
-        return "No Room"
     pos_evals = team_evaluations[team_evaluations['Position'] == pos].Grade
-    position_avg = numpy.mean(pos_evals)
-    position_best = pos_evals.max()
-    if position_roster.shape[0] > nb_eval:
-        position_roster = position_roster.sort_values('grade', ascending = False).head(nb_eval)
+    return _need(pos, position_roster['grade'].tolist(), numpy.mean(pos_evals), pos_evals.max(), row.minimum, row.maximum, row.for_ratings)
+
+
+def _need(pos, grades, position_avg, position_best, position_min, position_max, nb_eval):
+    """`position_need` à partir des notes des joueurs de l'équipe, de la moyenne et de la meilleure évaluation du poste, et des effectifs attendus."""
+    if len(grades) < position_min:
+        return "Heavy Need"
+    if len(grades) >= position_max:
+        return "No Room"
+    if len(grades) > nb_eval:
+        grades = sorted((g for g in grades if g == g), reverse=True)[:nb_eval]
     amplitude = (position_best - position_avg) / 3
-    grades, total = position_roster['grade'].tolist(), 0
+    total = 0
     for i, grade in enumerate(grades):
         total = total + grade * (len(grades) - i)
     team_position_avg = total / sum(range(1, len(grades) + 1))
@@ -55,9 +57,10 @@ def main(initial_draft = False):
     teams = list(teams_df.Team)
 
     df = pandas.DataFrame(columns = ['Team'] + POSITIONS, index = teams)
-    by_team, rosters = dict(tuple(evaluations.groupby('Team'))), dict(tuple(roster.groupby('Team')))
+    evals = {k: (g.mean(), g.max()) for k, g in evaluations.groupby(['Team', 'Position'])['Grade']}
+    grades = {k: g.tolist() for k, g in roster.groupby(['Team', 'position'])['grade']}
+    limits = {r.position: (r.minimum, r.maximum, r.for_ratings) for r in minmax.itertuples()}
     for team in teams:
-        team_evaluations, team_roster = by_team.get(team, evaluations.iloc[:0]), rosters.get(team, roster.iloc[:0])
-        df.loc[team, POSITIONS] = [position_need(pos, team_roster[team_roster['position'] == pos], team_evaluations, minmax) for pos in POSITIONS]
+        df.loc[team, POSITIONS] = [_need(pos, grades.get((team, pos), []), *evals.get((team, pos), (numpy.nan, numpy.nan)), *limits[pos]) for pos in POSITIONS]
     df['Team'] = df.index
     df.to_csv("Teams/team_needs.csv")
