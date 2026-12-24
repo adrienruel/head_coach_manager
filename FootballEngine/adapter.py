@@ -136,9 +136,9 @@ def write_game_files(result, year, game_id):
     stats.insert(0, "game_id", game_id)
     stats.to_csv(f"Games/{year}/GameLogs/{game_id}_player_stats.csv", index=False)
     with open(f"Games/{year}/GameLogs/{game_id}_events.json", "w", encoding="utf-8") as f:
-        json.dump([_event_dict(e) for e in result.events], f, ensure_ascii=False)      # traces 2D : stockées à part (voir 2D-D)
+        f.write(json.dumps([_event_dict(e) for e in result.events], ensure_ascii=False))      # traces 2D : stockées à part (voir 2D-D)
     with open(f"Games/{year}/GameLogs/{game_id}_injuries.json", "w", encoding="utf-8") as f:     # blessures en match (lues par Game/season)
-        json.dump(result.injuries, f, ensure_ascii=False)
+        f.write(json.dumps(result.injuries, ensure_ascii=False))
     if any(e.trace for e in result.events):                       # match joué en 2D : replay compressé (jamais dans les presets)
         write_replay(result, year, game_id)
     return log, stats
@@ -151,7 +151,7 @@ def replay_path(year, game_id):
 def write_replay(result, year, game_id):
     from FootballEngine import view2d
     with gzip.open(replay_path(year, game_id), "wt", encoding="utf-8") as f:
-        json.dump(view2d.pack(view2d.payload(result)), f, ensure_ascii=False, separators=(",", ":"))
+        f.write(json.dumps(view2d.pack(view2d.payload(result)), ensure_ascii=False, separators=(",", ":")))
 
 
 def purge_replays(keep_from):

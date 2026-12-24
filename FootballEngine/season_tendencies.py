@@ -89,19 +89,20 @@ def _read(year):
 
 def update(year, game_ids):
     """Ajoute les matchs `game_ids` (leurs fichiers d'événements) aux tendances de la saison. Retourne le nombre de matchs lus."""
+    from FootballEngine import gamelog
     data = _read(year)
     n = 0
     for gid in game_ids:
         p = f"Games/{year}/GameLogs/{gid}_events.json"
-        if not os.path.exists(p):
+        events = gamelog.events(p)
+        if events is None:
             continue
-        with open(p, encoding="utf-8") as f:
-            from_events(json.load(f), data)
+        from_events(events, data)
         n += 1
     if n:
         os.makedirs(os.path.dirname(path(year)), exist_ok=True)
         tmp = path(year) + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+            f.write(json.dumps(data))
         os.replace(tmp, path(year))
     return n

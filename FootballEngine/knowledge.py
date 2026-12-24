@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import random
+from functools import lru_cache
 from typing import Dict, Optional, Tuple
 
 import pandas as pd
@@ -99,6 +100,7 @@ def technique_default(exp: float, learning: float) -> float:
     return max(15.0, min(85.0, TECH_BASE + TECH_PER_YEAR * min(max(exp, 0.0), 8.0) + 0.25 * (learning - 70.0)))
 
 
+@lru_cache(maxsize=200_000)
 def technique_talent(player_id: str, key: str) -> float:
     """Points forts et faibles propres au joueur sur chaque tracé (stables, tirés de son identifiant) : -14 à +14."""
     if not player_id or not key.startswith(AS.PREFIX + "route:"):
@@ -121,11 +123,13 @@ def unworked(exp: float, learning: float, position: str, key: str, player_id: st
 
 def own_mastery(player, key: str) -> float:
     """Maîtrise propre à un jeu, une technique ou un élément d'appel."""
-    m = getattr(player, "mastery", None) or {}
-    if isinstance(m, Known):
-        return m.level(key, getattr(player, "position", ""))
-    if key in m:
-        return m[key]
+    m = getattr(player, "mastery", None)
+    if m:
+        if type(m) is Known:
+            return m.level(key, getattr(player, "position", ""))
+        v = m.get(key)
+        if v is not None:
+            return v
     return unworked(getattr(player, "exp", 0.0), player.a.get("learning", 70.0), getattr(player, "position", ""), key, str(getattr(player, "id", "")))
 
 
@@ -135,21 +139,22 @@ def mastery_of(player, play: str) -> float:
     mélangent la moyenne de leurs assignations pour ce jeu et leur maîtrise propre du jeu ; les autres postes lisent seulement la maîtrise du jeu.
     """
     own = own_mastery(player, play)
-    if play.startswith("front:custom:") and getattr(player, "position", "") == "LB":   # pas de technique de LB : le front de base en tient lieu
-        return 0.7 * own_mastery(player, "front:base") + 0.3 * own
-    proxy = {"LB": "blitz:lb", "CB": "blitz:corner", "S": "blitz:safety"}.get(getattr(player, "position", ""))
-    if play.startswith("cov:custom:") and getattr(player, "position", "") in ("LB", "CB", "S"):     # la base de sa famille sert de technique
-        from FootballEngine.playbook import COVERAGES
-        base = "cov:cover_1" if COVERAGES[play[4:]].family == "man" else "cov:cover_3"
-        return 0.7 * own_mastery(player, base) + 0.3 * own
-    if play.startswith("blitz:custom:") and proxy:            # pas de technique pour eux : leur blitz du livre en tient lieu
-        return 0.7 * own_mastery(player, proxy) + 0.3 * own
+    if ":custom:" in play:                                    # front, couverture ou pression créés par le joueur
+        if play.startswith("front:custom:") and getattr(player, "position", "") == "LB":   # pas de technique de LB : le front de base en tient lieu
+            return 0.7 * own_mastery(player, "front:base") + 0.3 * own
+        proxy = {"LB": "blitz:lb", "CB": "blitz:corner", "S": "blitz:safety"}.get(getattr(player, "position", ""))
+        if play.startswith("cov:custom:") and getattr(player, "position", "") in ("LB", "CB", "S"):     # la base de sa famille sert de technique
+            from FootballEngine.playbook import COVERAGES
+            base = "cov:cover_1" if COVERAGES[play[4:]].family == "man" else "cov:cover_3"
+            return 0.7 * own_mastery(player, base) + 0.3 * own
+        if play.startswith("blitz:custom:") and proxy:            # pas de technique pour eux : leur blitz du livre en tient lieu
+            return 0.7 * own_mastery(player, proxy) + 0.3 * own
     job = getattr(player, "job", "")
-    skills = [job] if job and AS.is_play(play) else AS.skills_for(getattr(player, "position", ""), play)
+    skills = [job] if job and AS.is_play(play) else AS.known_skills(getattr(player, "position", ""), play)
     if not skills:
         return own
     w = AS.WEIGHTS[player.position]
-    return w * sum(own_mastery(player, s) for s in skills) / len(skills) + (1.0 - w) * own
+    return w * sum([own_mastery(player, s) for s in skills]) / len(skills) + (1.0 - w) * own
 
 
 def def_keys(front, coverage, blitz) -> list:
@@ -166,7 +171,7 @@ def call_mastery(player, keys) -> float:
         keys = [k for k in keys if not k.startswith("cov:")] or keys
     if getattr(player, "position", "") in ("CB", "S"):     # un front du joueur ne concerne pas les arrières
         keys = [k for k in keys if not k.startswith("front:custom:")] or keys
-    return sum(mastery_of(player, k) for k in keys) / max(1, len(keys))
+    return sum([mastery_of(player, k) for k in keys]) / max(1, len(keys))
 
 
 def exec_points(mastery: float) -> float:
@@ -225,8 +230,13 @@ BODY_COLUMNS = {part: f"bd_{part}" for part in BODY_PARTS}
 
 def body_baseline(player_id: str, durability: float, part: str) -> float:
     """Solidité d'origine d'une zone du corps (stable, propre au joueur) : autour de sa durabilité, avec des zones plus fragiles que d'autres."""
+    return max(35.0, min(99.0, float(durability) + _body_part_luck(player_id, part)))
+
+
+@lru_cache(maxsize=200_000)
+def _body_part_luck(player_id: str, part: str) -> float:
     h = int(hashlib.sha1(f"body-{player_id}-{part}".encode()).hexdigest()[:12], 16)
-    return max(35.0, min(99.0, float(durability) + random.Random(h).gauss(0.0, 9.0)))
+    return random.Random(h).gauss(0.0, 9.0)
 
 
 def body_ratings(player_id: str, durability: float, damage: Optional[Dict[str, float]] = None) -> Dict[str, float]:
@@ -277,6 +287,7 @@ def leadership(player_id: str, exp: float = 0.0) -> float:
     return round(max(5.0, min(99.0, (random.Random(h).gauss(46.0, 16.0) if fixed is None else fixed) + 1.8 * min(max(exp, 0.0), 10.0))), 1)
 
 
+@lru_cache(maxsize=50_000)
 def sensitivity(player_id: str) -> float:
     """Sensibilité du moral (caché, 10-95) : propension du moral à bouger (résultats, momentum, ambiance). 50 = moyenne."""
     h = int(hashlib.sha1(f"sens-{player_id}".encode()).hexdigest()[:12], 16)
@@ -338,6 +349,11 @@ def hidden_traits(player_id: str, overrides: Optional[Dict[str, Tuple[float, flo
     fixed = (fixed_trait(player_id, "consistency"), fixed_trait(player_id, "clutch")) if overrides is None else (None, None)
     if None not in fixed:
         return fixed
+    return _own_traits(player_id)
+
+
+@lru_cache(maxsize=50_000)
+def _own_traits(player_id: str) -> Tuple[float, float]:
     h = int(hashlib.sha1(f"hidden-{player_id}".encode()).hexdigest()[:12], 16)
     r = random.Random(h)
     consistency = max(20.0, min(99.0, r.gauss(68.0, 13.0)))

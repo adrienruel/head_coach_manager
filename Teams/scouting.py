@@ -102,13 +102,22 @@ def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by
     return grade, potential_gain
 
 
+_WEIGHTS = {"table": None, "rows": {}}
+
+
 def team_weights(position, player_philo, player_weights, columns, fit=0.0):
     """Pondérations normalisées de l'équipe pour un poste (selon sa philosophie) ; `fit` : part du jugement qui suit le moteur de match (Teams/engine_fit.py)."""
     pos_philo = player_philo[position].values[0] if position in player_philo.columns else "Balanced"
-    weights = (
-        player_weights.query("Position == @position and Philosophy == @pos_philo")
-        .drop(columns=["Position", "Philosophy"]).iloc[0]
-    )
+    if _WEIGHTS["table"] is not player_weights:
+        _WEIGHTS.update(table=player_weights, rows={})
+    key = (position, pos_philo, float(fit), getattr(fit, "sigma", 0.0), getattr(fit, "key", ""), tuple(columns))          # chaque GM a ses propres erreurs de lecture (engine_fit.Eye)
+    if key not in _WEIGHTS["rows"]:
+        _WEIGHTS["rows"][key] = _team_weights(position, pos_philo, player_weights, columns, fit)
+    return _WEIGHTS["rows"][key]
+
+
+def _team_weights(position, pos_philo, player_weights, columns, fit):
+    weights = player_weights[(player_weights["Position"] == position) & (player_weights["Philosophy"] == pos_philo)].drop(columns=["Position", "Philosophy"]).iloc[0]
     weights = weights[(weights > 0) & weights.index.isin(columns)]
     weights = weights / weights.sum()
     if fit > 0:
@@ -119,10 +128,36 @@ def team_weights(position, player_philo, player_weights, columns, fit=0.0):
     return weights
 
 
+_NORMALS = {}                      # {équipe: (n_attr, {joueur: ligne}, tableau)} de la dernière évaluation : ces valeurs ne changent jamais, seuls les nouveaux joueurs se calculent
+
+
 def team_normals(team, player_ids, n_attr):
-    ids = list(player_ids)
-    z = pd.DataFrame(_persistent_normals(team, ids, n_attr), index=ids)
-    return z[~z.index.duplicated()]
+    ids = list(dict.fromkeys(player_ids))
+    kept = _NORMALS.get(team)
+    row_of, old = (kept[1], kept[2]) if kept and kept[0] == n_attr else ({}, np.empty((0, 2 * (3 + n_attr))))
+    z = np.empty((len(ids), 2 * (3 + n_attr)))
+    known = np.array([row_of.get(p, -1) for p in ids], dtype=int)
+    z[known >= 0] = old[known[known >= 0]]
+    fresh = np.flatnonzero(known < 0)
+    z[fresh] = _persistent_normals(team, [ids[i] for i in fresh], n_attr)
+    if len(ids) > 1000:                                          # la ligue entière, pas une classe de draft
+        _NORMALS[team] = (n_attr, {p: i for i, p in enumerate(ids)}, z)
+    return pd.DataFrame(z, index=ids)
+
+
+_SPLIT = {"of": (None, None), "parts": {}}
+
+
+def by_position(players, potentials):
+    """{poste: (joueurs, leurs potentiels alignés)} : le même découpage pour les 32 équipes, fait une fois."""
+    if _SPLIT["of"][0] is not players or _SPLIT["of"][1] is not potentials:
+        pot = potentials.drop_duplicates("player_id").set_index("player_id")
+        parts = {}
+        for pos in players["position"].unique():
+            rows = players[players["position"] == pos]
+            parts[pos] = (rows, pot.reindex(rows["player_id"]))
+        _SPLIT.update(of=(players, potentials), parts=parts)
+    return _SPLIT["parts"]
 
 
 def _gain_noise(n, rng=np.random.default_rng()):

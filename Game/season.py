@@ -297,10 +297,9 @@ def _write_game_roster(rested=()):
         return
     full["_out"] = full["player_id"].isin(injured)
     healthy = full[~full["_out"]].groupby(["Team", "position"]).size()
-    keep = []
-    for _, r in full.iterrows():
-        # on ne vide jamais un poste : un blessé reste dans l'effectif s'il est le dernier à son poste
-        keep.append(not r["_out"] or healthy.get((r["Team"], r["position"]), 0) == 0)
+    healthy = healthy.to_dict()
+    # on ne vide jamais un poste : un blessé reste dans l'effectif s'il est le dernier à son poste
+    keep = [not out or healthy.get((t, p), 0) == 0 for out, t, p in zip(full["_out"], full["Team"], full["position"])]
     full[keep].drop(columns="_out").to_csv("Rosters/full_roster.csv", index=False)
 
 
@@ -434,7 +433,7 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
     hurt = status.set_index("player_id")["injured_weeks"].to_dict()
     ai_hurt = [{"player_id": p["player_id"], "team": p["team_name"], "injured_weeks": hurt.get(p["player_id"], 0), "grade": p["grade"]}
-               for _, p in (players if modes.controls_gm(save) and not modes.handles(save, "roster") else players[players["team_name"] != save["team"]]).iterrows() if hurt.get(p["player_id"], 0) >= roster_flags.IR_MIN_WEEKS]
+               for p in (players if modes.controls_gm(save) and not modes.handles(save, "roster") else players[players["team_name"] != save["team"]]).to_dict("records") if hurt.get(p["player_id"], 0) >= roster_flags.IR_MIN_WEEKS]
     new_ir = roster_flags.ai_ir_candidates(ai_hurt, flags)
     if new_ir:
         flags.update({p: "IR" for p in new_ir})              # les équipes IA utilisent aussi la liste des blessés

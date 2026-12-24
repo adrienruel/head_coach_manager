@@ -2,6 +2,7 @@
 Vocabulaire tactique. Tout est dans des registres (dicts) : ajouter un concept de passe, une couverture ou un blitz = ajouter une entrée.
 Les valeurs d'adéquation sont en « points de notes » : elles s'ajoutent aux écarts de niveau entre joueurs (échelle ~0-100).
 """
+from functools import lru_cache
 from dataclasses import dataclass, field, replace
 from typing import Dict, Optional, Tuple
 
@@ -232,6 +233,7 @@ def canonical_formation(formation: Optional[str], personnel: str) -> Optional[st
     return formation
 
 
+@lru_cache(maxsize=None)
 def formation_allowed(formation: Optional[str], personnel: str, kind: str) -> bool:
     """La formation est-elle jouable avec ce personnel offensif et ce type de jeu (course / passe) ?"""
     f = FORMATIONS.get(formation or "")

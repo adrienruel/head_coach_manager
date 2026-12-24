@@ -93,6 +93,16 @@ def fitness(p, phase: str, role: str, rank_in_position: int = 99, init: bool = F
     return skill(p, role) + exec_points(st_mastery(p, phase)) - load - star_cost(p, phase) * NATURAL.get((p.position, phase), 1.0) + reserve
 
 
+def _fitness_by_role(cands, phase: str, roles, init: bool, busy) -> Dict[str, List[float]]:
+    """{rôle: coût (note négative) de chaque candidat} : le même calcul que `fitness`, moins la charge déjà portée, en ne calculant qu'une fois ce qui ne dépend pas du rôle."""
+    key, rest = mastery_key(phase), []
+    for p, rank in cands:
+        starter, natural = rank < STARTERS.get(p.position, 0), NATURAL.get((p.position, phase), 1.0)
+        rest.append((p, exec_points(knowledge.own_mastery(p, key)), LOAD_PENALTY.get(p.position, 0.0) * natural if starter else 0.0, star_cost(p, phase) * natural,
+                     INIT_RESERVE_BONUS if (init and not starter and rank < 99) else 0.0, BUSY_COST * busy.get(p.id, 0)))
+    return {role: [-(skill(p, role) + known - load - star + reserve - tired) for p, known, load, star, reserve, tired in rest] for role in roles}
+
+
 _CACHE: dict = {}
 
 
@@ -171,7 +181,8 @@ def auto_unit(team, phase: str, chosen: Optional[Dict[str, str]] = None, busy: O
         import numpy as np
         from scipy.optimize import linear_sum_assignment
         roles = [dict(SLOTS[phase])[out[i][0]] for i in open_slots]
-        cost = np.array([[-(fitness(q, phase, role, rank, init) - BUSY_COST * busy.get(q.id, 0)) for q, rank in cands] for role in roles])
+        by_role = _fitness_by_role(cands, phase, set(roles), init, busy)          # plusieurs cases ont le même rôle : une note par rôle suffit
+        cost = np.array([by_role[role] for role in roles])
         for r, c in zip(*linear_sum_assignment(cost)):
             out[open_slots[r]] = (out[open_slots[r]][0], cands[c][0])
     return [(n, p) for n, p in out if p is not None]

@@ -189,6 +189,19 @@ def _qb_skill(key: str) -> str:
     return f"{PREFIX}qb:{kind}"
 
 
+_KNOWN_SKILLS: Dict[tuple, tuple] = {}
+
+
+def known_skills(position: str, key: str) -> tuple:
+    """`skills_for`, gardé en mémoire pour les jeux et appels du livre (demandé des milliers de fois par match) ; ceux créés par le joueur sont relus à chaque fois."""
+    if "custom" in key:
+        return tuple(skills_for(position, key))
+    hit = _KNOWN_SKILLS.get((position, key))
+    if hit is None:
+        hit = _KNOWN_SKILLS[(position, key)] = tuple(skills_for(position, key))
+    return hit
+
+
 def skills_for(position: str, key: str) -> List[str]:
     """Clés de technique d'un joueur de ce poste pour un jeu (offense) ou un élément d'appel défensif (« front:x », « blitz:z »). [] si aucune."""
     if position not in WEIGHTS:

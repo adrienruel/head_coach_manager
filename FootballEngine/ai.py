@@ -415,8 +415,29 @@ class OffenseAI:
         self.motion_rng = None                 # flux aléatoire à part pour les motions (posé par le match) : choisir une motion ne décale pas les autres tirages ; None = aucune motion
 
     def _known(self, play_id: str) -> float:
-        """Poids du jeu d'après ce que les joueurs en savent."""
-        return mastery_mult(self.oc.play_calling, self.know(play_id)) if self.know else 1.0
+        """Poids du jeu d'après ce que les joueurs en savent (gardé pour le match : `know` ne change pas)."""
+        if not self.know:
+            return 1.0
+        memo = self._memo("known", self.know, self.oc.play_calling)
+        v = memo.get(play_id)
+        if v is None:
+            v = memo[play_id] = mastery_mult(self.oc.play_calling, self.know(play_id))
+        return v
+
+    def _memo(self, name, *depends) -> dict:
+        """Petit dictionnaire de résultats, vidé dès que ce dont ils dépendent est remplacé."""
+        kept = self.__dict__.setdefault("_kept", {}).get(name)
+        if kept is None or any(a is not b and a != b for a, b in zip(kept[0], depends)):
+            kept = self._kept[name] = (depends, {})
+        return kept[1]
+
+    def _taste(self, table: str, play_id: str) -> float:
+        """Place du jeu dans le playbook du schéma x goût du coordinateur."""
+        memo = self._memo("taste", self.oc, self.scheme)
+        v = memo.get((table, play_id))
+        if v is None:
+            v = memo[(table, play_id)] = SCH.play_weight(self.scheme, table, play_id) * self._style(play_id)
+        return v
 
     def _nh_mult(self, play_id: str) -> float:
         """En no huddle, l'OC reste dans le paquet qu'il a travaillé : un jeu hors paquet est rarement appelé."""
@@ -500,6 +521,9 @@ class OffenseAI:
 
     def call(self, s: State, tend: Tendencies, opp_name: str, opp_dc: Coach, side_strength: Dict[str, float]) -> OffCall:
         rng = self.rng
+        known, taste = self._memo("known", self.know, self.oc.play_calling), self._memo("taste", self.oc, self.scheme)
+        know_of = lambda pid: known[pid] if pid in known else self._known(pid)      # noqa: E731
+        taste_of = lambda table, pid: taste[(table, pid)] if (table, pid) in taste else self._taste(table, pid)      # noqa: E731
         p_pass = situation_pass_prob(s, self.oc.run_pass)
         kind = "pass" if rng.random() < p_pass else "run"
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
@@ -549,7 +573,7 @@ class OffenseAI:
                         weights[pid] *= 1.5 if RUN_PLAYS[pid].gap == "inside" else 0.5
                 weights["draw"] *= 0.3
             for pid in weights:
-                weights[pid] *= SCH.play_weight(self.scheme, "runs", pid) * self._style(pid) * situation_mult("run", pid, s) * self._plan_mult(pid) * self._known(pid) * self._nh_mult(pid)
+                weights[pid] *= taste_of("runs", pid) * situation_mult("run", pid, s) * self._plan_mult(pid) * know_of(pid) * self._nh_mult(pid)
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
@@ -575,8 +599,11 @@ class OffenseAI:
                     weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
         if self.know:                                                 # la profondeur suit aussi ce que l'attaque sait jouer (moyenne de ses concepts)
             for d in weights:
-                ms = [self._known(c.id) for c in PASS_CONCEPTS.values() if c.depth == d]
-                weights[d] *= sum(ms) / len(ms) if ms else 1.0
+                memo = self._memo("depth", self.know, self.oc.play_calling, len(PASS_CONCEPTS))
+                if d not in memo:
+                    ms = [know_of(c.id) for c in PASS_CONCEPTS.values() if c.depth == d]
+                    memo[d] = sum(ms) / len(ms) if ms else 1.0
+                weights[d] *= memo[d]
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -589,12 +616,12 @@ class OffenseAI:
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
                 fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
-                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.2 if c.trick else 1.0)
-                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id) * self._nh_mult(c.id))
+                return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(taste_of("concepts", c.id) * (0.2 if c.trick else 1.0)
+                                                                    * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
-            cw = [SCH.play_weight(self.scheme, "concepts", c.id) * self._style(c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
-                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * self._known(c.id) * self._nh_mult(c.id) for c in concepts]
+            cw = [taste_of("concepts", c.id) * (0.35 if c.play_action else 1.0) * (0.5 if c.id == "screen" else 1.0)
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"

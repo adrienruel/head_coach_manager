@@ -650,6 +650,15 @@ class Game(gameclock.RealClock):
                 out[str(slot.player.id)] = slot.player.job
         return out
 
+    def _mastery(self, p, what) -> float:
+        """Maîtrise d'un jeu (texte) ou d'un appel défensif (clés) par ce joueur : elle ne bouge pas pendant un match, donc calculée une fois par joueur, tracé et jeu."""
+        memo = self.__dict__.setdefault("_known_plays", {})
+        key = (id(p), p.job, what)
+        v = memo.get(key)
+        if v is None:
+            v = memo[key] = KN.mastery_of(p, what) if type(what) is str else KN.call_mastery(p, list(what))
+        return v
+
     def _play_adjust(self, off, dfn, play: str, s, def_keys=None, ev=None) -> float:
         """
         Points de l'action pour chaque joueur sur le terrain : maîtrise du jeu appelé (attaque) ou de l'appel défensif (front + couverture + blitz),
@@ -660,7 +669,7 @@ class Game(gameclock.RealClock):
         total = 0.0
         players = off.everyone()
         for p in players:
-            m = NH.mastery(p, play, play in self._nh_package(self.teams[self.offense])) if self._nh else KN.mastery_of(p, play)
+            m = NH.mastery(p, play, play in self._nh_package(self.teams[self.offense])) if self._nh else self._mastery(p, play)
             total += m
             p.play_adj = KN.exec_points(m) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         defenders = dfn.everyone()
@@ -670,7 +679,7 @@ class Game(gameclock.RealClock):
         sent = {p.id for p in P2D._rushers(dfn, blitz_of(custom[6:]))} if custom else set()
         for p in defenders:
             keys = [k for k in def_keys if k != custom or p.id in sent] if custom else def_keys
-            m = KN.call_mastery(p, keys) if def_keys else KN.NEUTRAL
+            m = self._mastery(p, tuple(keys)) if def_keys else KN.NEUTRAL
             dtotal += m
             p.play_adj = (KN.exec_points(m) if def_keys else 0.0) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         if ev is not None and def_keys:

@@ -155,7 +155,7 @@ class DraftSession:
         return out
 
     def _gaps(self):
-        return {t: self.trading.board_gap(g) for t, g in self.board.groupby("Team")}
+        return self.trading.board_gaps(self.board)
 
     def _flush(self):
         """Écrit contrats de rookies en attente, ordre de sélection, capital de picks et (si présente) la sauvegarde."""

@@ -16,6 +16,7 @@ import re
 
 import pandas as pd
 
+from FootballEngine import gamelog
 from Game import hall_of_fame as HOF
 
 PATH, WATCH = "Players/memories.csv", "Players/memory_watch.csv"
@@ -94,6 +95,7 @@ def _memory(save, week, kind, key, intensity, team, opponent, headline, detail, 
 
 
 # ---------------------------------------------------------------- personnes
+@functools.lru_cache(maxsize=50_000)
 def nice(name):
     """« HUBBARD  Jeffrey » -> « Jeffrey Hubbard »."""
     parts = str(name).split()
@@ -317,16 +319,10 @@ def _season_highs(year, week):
     return {c: float(t[c].max()) for c in t.columns if c != "week"} if len(t) else {}
 
 
-@functools.lru_cache(maxsize=20)
-def _read_events(path, _stamp):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
-
-
 def game_events(year, gid):
     """Journal d'un match, ou None (la semaine en cours reste en mémoire : souvenirs et réputations lisent les mêmes fichiers)."""
     path = f"Games/{year}/GameLogs/{gid}_events.json"
-    return _read_events(os.path.abspath(path), os.path.getmtime(path)) if os.path.exists(path) else None
+    return gamelog.events(path)
 
 
 def on_games(save, week, rows, game_ids, playoffs=False):

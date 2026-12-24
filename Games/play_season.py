@@ -23,7 +23,9 @@ def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_play
     for attempt in range(3):
         try:
             if attempt or not os.path.exists(f'Games/{year}/GameLogs/{game_id}_live.flag'):      # match joué en direct par l'utilisateur : déjà simulé
-                match_engine.main(home, away, year, game_id, is_playoff=is_playoff, preseason=preseason)
+                res = match_engine.main(home, away, year, game_id, is_playoff=is_playoff, preseason=preseason)
+                if isinstance(res, dict) and "Home" in res and "Away" in res:                      # le score est déjà là : inutile de relire le journal
+                    return (home, away, res["Home"], res["Away"])
             play_log = pandas.read_csv(f'Games/{year}/GameLogs/{game_id}_play_log.csv')
             game_result = play_log.loc[play_log.shape[0]-1]
             home_score = ast.literal_eval(game_result.score)[home]

@@ -5,7 +5,6 @@ Plus un jeune joue, plus il progresse (Players/players_progression.play_multipli
 match après match ; la croissance annuelle se répartit entre deux paliers en saison (semaines MID_WEEKS, IN_SEASON_SHARE au total) et l'intersaison (le reste).
 Un coach qui fait jouer ses jeunes les fait donc progresser plus vite : c'est l'intérêt de la préférence « jeunes » du staff (voir FootballEngine/roster.YOUTH_SELECTION).
 """
-import json
 import os
 
 import pandas as pd
@@ -24,14 +23,11 @@ def _read():
 
 def week_snaps(year, game_ids):
     """{player_id: snaps de la semaine} d'après le flux d'événements des matchs (attaque et défense)."""
+    from FootballEngine import gamelog
     out = {}
     for gid in game_ids:
         path = f"Games/{year}/GameLogs/{gid}_events.json"
-        if not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            events = json.load(f)
-        for e in events:
+        for e in gamelog.events(path) or ():
             if e.get("type") not in ("run", "pass", "sack"):
                 continue
             field = e.get("on_field") or {}

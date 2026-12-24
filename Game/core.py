@@ -91,8 +91,9 @@ def write_save(save):
     _sync_modules(save)
     os.makedirs(os.path.dirname(SAVE_PATH), exist_ok=True)
     tmp = SAVE_PATH + ".tmp"
+    text = json.dumps(save, ensure_ascii=False)               # d'un bloc et sans mise en page : dix fois plus rapide, et la partie est écrite des centaines de fois par saison
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(save, f, ensure_ascii=False, indent=1)
+        f.write(text)
     for attempt in range(60):                 # Windows refuse le remplacement tant qu'un lecteur a le fichier ouvert : on réessaie
         try:
             os.replace(tmp, SAVE_PATH)
@@ -100,7 +101,7 @@ def write_save(save):
         except PermissionError:
             time.sleep(0.02)
     with open(SAVE_PATH, "w", encoding="utf-8") as f:     # dernier recours : écriture directe
-        json.dump(save, f, ensure_ascii=False, indent=1)
+        f.write(text)
 
 
 def salary_cap(year):
