@@ -67,6 +67,8 @@ THRESHOLDS = {
     # Hall of Fame (Game/hall_of_fame.py), mesuré à partir de la 15e saison : membres par saison écoulée (NFL : 5 à 8 par an ; ici une classe de 4 au plus), poids du poste le plus représenté, postes représentés
     "hof_per_year": (0.5, 4.0), "hof_max_position_share": (None, 0.40), "hof_positions": (8, None),
     # Hall of Famers par tour de draft, en % des membres entrés par une draft de la partie, à partir de 40 membres (propositions, à caler sur la NFL)
+    # records de la ligue tombés par saison (saison, carrière, match), et paliers dont toute la ligue parle, en moyenne à partir de la 11e saison (Game/record_watch.py)
+    "records_league": (0.3, 3.0), "records_marks": (1.0, 12.0),
     "hof_r1": (35.0, 60.0), "hof_r1_3": (65.0, None), "hof_late": (8.0, 30.0),
     "age_rb_starters": (23.5, 27.5), "age_qb_starters": (25.0, 32.0),      # âge moyen des titulaires RB (NFL ~25,5) et QB (NFL ~29 ; borne basse large : première mesure, à resserrer)
     "partial_wins_qb": (0.08, 0.80),         # le QB doit compter dans les victoires, à effectif égal : corrélation partielle note du QB / victoires en retirant l'effet de la note des autres titulaires
@@ -397,6 +399,9 @@ def alerts(history):
         by_round = history.dropna(subset=["hof_drafted"]).iloc[-1]
         for key, label in (("hof_r1", "Hall of Famers drafted in round 1 (%)"), ("hof_r1_3", "Hall of Famers drafted in rounds 1 to 3 (%)"), ("hof_late", "Hall of Famers from rounds 4 to 7 or undrafted (%)")):
             check(key, float(by_round[key]), label)
+    if len(history) > RECORDS_FROM and "records_league" in history:
+        for key, label in (("records_league", "League records broken per season, after ten seasons"), ("records_marks", "Major milestones reached per season, after ten seasons")):
+            check(key, float(history[key].iloc[RECORDS_FROM:].mean()), label)
     check("payroll_ratio", float(last["payroll_ratio"]), "Payroll / Salary Cap")
     check("teams_over_cap", int(last["teams_over_cap"]), "Teams over the cap")
     check("starter_age", float(last["starter_age"]), "Average Starter Age")
@@ -887,6 +892,15 @@ os.environ.setdefault("LEGENDS", "off")            # l'état exporté peut deven
 os.environ.setdefault("NEWS_MODE", "off")          # pas d'actualités ni d'appel à un LLM pendant les simulations de santé de la ligue
 
 
+RECORDS_FROM = 10                        # avant, la ligue n'a pas assez d'histoire : les records tombent tout seuls
+
+
+def record_counts(save, year):
+    """Records de la ligue et grands paliers tombés cette saison (journal de Game/record_watch.py)."""
+    log = [e for e in (save or {}).get("record_log") or [] if e["year"] == int(year) and not e.get("missed")]
+    return {"records_league": sum(e["scope"] == "league" for e in log), "records_marks": sum(e["scope"] == "mark" and e["big"] for e in log)}
+
+
 def run(first_year, seasons, progress=print, export_after=None, export_dir=None):
     """
     Simule `seasons` saisons (sans interface) et mesure chacune ; retourne l'historique.
@@ -896,9 +910,10 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
     from Game import headless
     rows = []
     for year in range(first_year, first_year + seasons):
-        headless.play_season(year, progress)
+        played = headless.play_season(year, progress)
         record_draft_rounds(year)
         rows.append(collect(year))
+        rows[-1].update(record_counts(played, year))
         from Draft import trading as _tr
         rows[-1].update({"trades_draft": _tr.TRADE_STATS["draft_trades"], "picks_moved_draft": _tr.TRADE_STATS["draft_picks"],
                          "trades_other": _tr.TRADE_STATS["other_trades"], "picks_moved_other": _tr.TRADE_STATS["other_picks"],

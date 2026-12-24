@@ -645,3 +645,26 @@ body.gdon{overflow:hidden}
 .rp-rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px 28px}.rp-rc article{border-top:3px solid #ffd21f;padding-top:8px}.rp-rc h3{margin:0 0 8px;font-size:16px}.rp-rc .ld{display:flex;gap:12px;align-items:center}.rp-rc .ld img{width:96px;height:96px;border-radius:8px;background:#16233c}.rp-rc .ld img[hidden]{display:none}.rp-rc .ld p{margin:3px 0}.rp-rc .nm{font-size:20px;font-weight:700;line-height:1.15}.rp-rc .ln{font-size:13.5px}
 .rp-rc ol{margin:10px 0 0;padding:0;list-style:none}.rp-rc li{padding:7px 0;border-top:1px solid #26334a}.rp-rc li span{display:block;font-size:12.5px;color:#9fb0c8}.rp-rc .br{display:block;height:4px;border-radius:2px;background:#1c2943;margin-top:5px}.rp-rc .br u{display:block;height:100%;border-radius:2px;background:#2f6fd0}
 @media(max-width:900px){.rp-cfs{grid-template-columns:1fr}.rp-cf .ps{display:none}}
+
+/* Record Watch (js/records.js, et js/broadcast.js pendant le match en 3D) */
+.rw{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 26px}.rw li{padding:9px 0;border-top:1px solid var(--line)}.rw .rw-n{font-size:15px}.rw .rw-b{display:block;height:5px;margin:6px 0 4px;border-radius:3px;background:var(--chip);overflow:hidden}.rw .rw-b u{display:block;height:100%;background:var(--accent)}.rw .league .rw-b u{background:var(--warn)}.rw .mine .rw-n::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--good)}
+.rw-f{list-style:none;margin:0 0 10px;padding:0}.rw-f li{padding:8px 12px;margin-bottom:6px;border-radius:4px;background:#ffd21f;color:#14182a;font-weight:600}.rw-f li.missed{background:var(--chip);color:inherit;font-weight:400}
+#report .rw li{border-color:#26334a}#report .rw .rw-b{background:#1c2943}#report .rw .rw-n{font-size:18px}#report .rw .mine .rw-n::before{display:none}
+.bcn{position:absolute;right:14px;top:98px;z-index:3;display:none;align-items:center;gap:10px;padding-right:12px;background:rgba(10,16,36,.93);color:#fff;border-radius:6px;overflow:hidden;font:15px/1.15 "Arial Narrow","Avenir Next Condensed","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.bcn.on{display:flex}.bcn.off{opacity:.55}.bcn b{align-self:stretch;display:flex;align-items:center;padding:8px 12px;font-size:17px}.bcn strong{font-size:27px;color:#ffd21f;font-variant-numeric:tabular-nums}.bcn small{display:block;font-size:12.5px;color:#b9c4d8}
+.bc.wide.gold,.gd.ask .bc.wide.gold{bottom:96px;width:min(700px,94%)}.bc.gold{background:linear-gradient(100deg,#b8860b,#ffd95a 45%,#e0a92a);color:#1a1405}.bc.gold .bt{color:#3b2a00}.bc.gold .bg{display:flex;align-items:flex-end;gap:16px;padding:0 18px}.bc.gold img{width:112px;height:112px;object-fit:cover;flex:none}.bc.gold .bg>div{padding:4px 0 16px}.bc.gold b{display:block;font-size:34px;line-height:1.05}.bc.gold strong{display:block;font-size:24px;line-height:1.2;margin-top:4px}.bc.gold span{display:block;font-size:15px;margin-top:4px;color:#3b2a00}
+.bc.gold.sm b{font-size:25px}.bc.gold.sm strong{font-size:18px}.bc.gold.sm img{width:84px;height:84px}.bc .bw em.ch{color:#14182a;background:#ffd21f;padding:2px 7px;border-radius:3px;font-weight:700;margin-top:4px}
+.gdrec{list-style:none;margin:6px 0 12px;padding:0}.gdrec li{padding:6px 10px;margin-bottom:4px;border-radius:4px;background:var(--chip)}.gdrec li.done{background:#ffd21f;color:#14182a}.gdrec li.done .muted{color:#4a3c08}
+@media(max-width:640px){.bc.wide.gold,.gd.ask .bc.wide.gold{bottom:66px}.bcn{right:6px;top:106px;font-size:12.5px;gap:7px;padding-right:8px}.bcn b{font-size:13px;padding:5px 8px}.bcn strong{font-size:20px}.bcn small{font-size:11px}.bc.gold b{font-size:21px}.bc.gold strong{font-size:16px}.bc.gold img{width:72px;height:72px}}
+/* surenchères de la free agency (Game/ui/js/fa_calls.js) */
+.fac{border-color:var(--accent)}
+.faccase{border-top:1px solid var(--line);padding:10px 0 6px}
+.faccase.out,.faccase.lost{opacity:.65}
+.facline{gap:6px;flex-wrap:wrap}
+.facline input{width:84px}.facline input.small{width:58px}
+/* objectifs de la saison et page My Profile (Game/ui/js/profile.js) */
+.goals{list-style:none;margin:6px 0 0;padding:0}.goals li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.goals li>span:nth-child(2){flex:1}.goals b{display:block}.goals .fs12{display:block}
+.goals .gnow{text-align:right;white-space:nowrap}.goals li.lost b{color:var(--muted)}
+.profhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}.profhead .big{display:block;font-size:26px;line-height:1.15}.profhead .muted{font-size:13px}
+.prof td .fs12{display:block}.prof .capbar{width:110px}
+@media(max-width:640px){.prof .capbar{display:none}}

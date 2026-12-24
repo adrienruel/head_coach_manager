@@ -593,10 +593,11 @@ def _judge_records(save):
             if not league and not (len(mine) and v > mine.max() and (past[col] >= v).sum() < FRANCHISE_TOP):
                 continue
             old = past[col].max() if league else mine.max()
+            held = past.loc[(past if league else past[past["team"] == r["team"]])[col].idxmax()]                 # celui qui le détenait
             power = (72 if league else 51) + 40 * (v - old) / max(1, old)
             what = label.lower().replace("passing", "passing").strip()
             m = _memory(save, 99, "record", f"{col}-{r['player_id']}", power, r["team"], "", f"{'League' if league else 'Franchise'} record: {int(v)} {what}",
-                        f"{nice(r['name'])} sets the {'league' if league else r['team']} season record for {what}: {int(v)}, the old mark was {int(old)}.",
+                        f"{nice(r['name'])} sets the {'league' if league else r['team']} season record for {what}: {int(v)}, " + (f"past his own mark of {int(old)}." if held["player_id"] == r["player_id"] else f"the old mark was {int(old)}, by {nice(held['name'])} in {int(held['year'])}."),
                         [_player({"id": r["player_id"], "name": r["name"], "position": r["position"]}, r["team"], "good", f"{'League' if league else 'Franchise'} season record: {int(v)} {what}")])
             if r["player_id"] not in out or out[r["player_id"]]["intensity"] < power:        # un seul record par joueur et par saison : le plus fort
                 out[r["player_id"]] = m

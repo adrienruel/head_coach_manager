@@ -7,6 +7,7 @@ import zlib
 import numpy as np
 import pandas as pd
 from Game import economy, team_mode
+from Game import bidding_war as BW
 from Game import signing as SG
 from Game import free_agency as FA
 from Game import gm, gm_requests, guarantees, modes, resign_negotiation as RN
@@ -347,7 +348,7 @@ def free_agents(save, position=None, search=None, limit=300):
     pool["bid_guarantee"] = pool["player_id"].map(lambda p: bids[p].get("guarantee") if p in bids else sug.get(p))
     cols = ["player_id", "name", "position", "age", "exp", "my_grade", "my_potential", "market", "asking", "initial", "auction", "bid", "bid_years", "bid_guarantee"]
     return {"week": fa["week"], "weeks": fa["weeks"], "over": _fa_over(save, fa), "last": fa["last"],
-            "reserved": float(sum(b["max"] for b in bids.values())), "pending": len(bids),
+            "reserved": float(sum(b["max"] for b in bids.values())), "pending": len(bids), "calls": None if _fa_over(save, fa) else fa_calls_view(save, fa, ratings, ev),
             "players": __import__("Game.rookie_reveal", fromlist=["x"]).mask_rows(save, _fmt(pool[cols]), ("my_grade", "my_potential"))}
 
 
@@ -356,6 +357,7 @@ def place_fa_bid(save, player_id, max_salary, years, guarantee=None):
     fa = _fa(save)
     if _fa_over(save, fa):
         raise ValueError("The bidding period is over: sign the player directly at their price.")
+    _no_war(save, fa)
     rt = pd.read_csv("Rosters/roster_table.csv")
     if (rt["player"] == player_id).any():
         raise ValueError("This player is already under contract.")
@@ -365,20 +367,119 @@ def place_fa_bid(save, player_id, max_salary, years, guarantee=None):
     asking = _asking_for(save, fa, player_id)
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     g, credit = _offer_guarantee(save, ratings, player_id, guarantee, years)
-    if max_salary * credit < asking:
-        return {"accepted": False, "reason": f"Below his minimum price ({asking / credit:,.0f} $ with this guarantee and length): he would refuse. He will lower his asking price if he remains without an offer.".replace(",", " ")}
-    others = sum(b["max"] for pid, b in fa["bids"].items() if pid != player_id)
+    low = max_salary * credit < asking
+    if low and (not BW.enabled(save) or max_salary * credit < BW.LOWBALL * asking):
+        tail = f"His agent listens from {BW.LOWBALL * asking / credit:,.0f} $." if BW.enabled(save) else "He will lower his asking price if he remains without an offer."
+        return {"accepted": False, "reason": f"Below his minimum price ({asking / credit:,.0f} $ with this guarantee and length): he would refuse. {tail}".replace(",", " ")}
+    reason = _offer_blocked(save, fa, rt, player_id, max_salary)
+    if reason:
+        return {"accepted": False, "reason": reason}
+    fa["bids"][player_id] = {"max": max_salary, "years": years, "guarantee": g}
+    write_save(save)
+    return {"accepted": True, "asking": asking, "low": low}
+
+
+def _offer_blocked(save, fa, rt, player_id, max_salary):
+    """Raison pour laquelle cette offre ne tient pas (plafond, taille d'effectif), avec les autres offres encore en jeu ; None si elle tient."""
+    cases = (_war(fa) or {}).get("cases", {})
+    others = {p: b for p, b in fa["bids"].items() if p != player_id and cases.get(p, {}).get("status") != "lost"}
     ti = save["team_index"]
     ct = pd.read_csv("Rosters/contracts.csv")
     payroll = float(ct[ct["Team"] == ti]["Offer"].sum())
-    if payroll + others + max_salary > team_cap(save, ti):
-        return {"accepted": False, "reason": "Your pending offers (maximum reserved amounts) would exceed the salary cap."}
-    n_pending = len([p for p in fa["bids"] if p != player_id]) + 1
-    if int((rt["team"] == ti).sum()) + n_pending > OFFSEASON_ROSTER_LIMIT:
-        return {"accepted": False, "reason": "Too many offers for the size of your roster."}
-    fa["bids"][player_id] = {"max": max_salary, "years": years, "guarantee": g}
+    if payroll + sum(b["max"] for b in others.values()) + max_salary > team_cap(save, ti):
+        return "Your pending offers (maximum reserved amounts) would exceed the salary cap."
+    if int((rt["team"] == ti).sum()) + len(others) + 1 > OFFSEASON_ROSTER_LIMIT:
+        return "Too many offers for the size of your roster."
+    return None
+
+
+# --- surenchères : les agents rappellent avant la fin de la semaine (Game/bidding_war.py)
+def _war(fa):
+    war = fa.get("war")
+    return war if war and war.get("week") == fa["week"] else None
+
+
+def _no_war(save, fa):
+    if _war(fa):
+        raise ValueError("The agents are on the phone: answer them, then finish the week.")
+
+
+def _fa_credit(save, p, bid):
+    """Crédit de votre offre aux yeux du joueur : garantie, durée et ce que vous lui avez promis (même calcul que free_agency.resolve_week)."""
+    from Game import special_skills
+    return guarantees.credit(float(bid["guarantee"]), int(bid["years"]), p["age"], p["inj_risk"]) * float(special_skills.bid_credit(save, p["player_id"]))
+
+
+def _open_war(save, fa, players, states):
+    """Ouvre les appels pour vos offres de la semaine, du joueur le plus cher au moins cher ; une rivale en tête quelque part a déjà engagé cet argent."""
+    week, cases, signed = fa["week"], {}, {}
+    for p in sorted((p for p in players if p["player_id"] in fa["bids"]), key=lambda x: -x["market"]):
+        pid, bid = p["player_id"], fa["bids"][p["player_id"]]
+        rng = BW.rng_for(save, week, pid)
+        case = BW.open_case(p, bid, _fa_credit(save, p, bid), FA.team_offers(p, states, week, rng, save["team"], signed), week, rng)
+        case["terms"] = BW.credit_terms(p["age"], p["inj_risk"], _fa_credit(save, p, bid) / guarantees.credit(float(bid["guarantee"]), int(bid["years"]), p["age"], p["inj_risk"]))
+        case["age"], case["inj_risk"], case["bids"] = p["age"], p["inj_risk"], len(case["rivals"]) + 1
+        if case["standing"]:
+            top = next(o for o in case["rivals"] if o["team"] == case["standing"]["team"])
+            st = states[top["team"]]
+            st["cap_room"] -= top["real"]
+            st["size"] += 1
+            signed[top["team"]] = signed.get(top["team"], 0) + 1
+        cases[pid] = case
+    fa["war"] = {"week": week, "cases": cases}
+
+
+def answer_fa_call(save, player_id, action, salary=None, years=None, guarantee=None):
+    """Votre réponse à l'agent d'un joueur : « raise » (surenchère ou contre-proposition acceptée) ou « walk » (vous laissez filer)."""
+    fa = _fa(save)
+    case = (_war(fa) or {}).get("cases", {}).get(player_id)
+    if not case or case["status"] != "open":
+        raise ValueError("His agent is not waiting for an answer.")
+    if action == "walk":
+        BW.walk_away(case)
+        fa["bids"].pop(player_id, None)
+        write_save(save)
+        return {"accepted": True, "status": case["status"]}
+    if action != "raise":
+        raise ValueError("Unknown answer.")
+    salary, years = int(salary), int(years)
+    if not 1 <= years <= 5:
+        raise ValueError("Duration between 1 and 5 years.")
+    if guarantee is None:
+        guarantee = fa["bids"][player_id]["guarantee"]
+    bid = {"max": salary, "years": years, "guarantee": float(np.clip(float(guarantee), 0.0, guarantees.MAX_PCT)), "firm": True}
+    credit = _fa_credit(save, {"player_id": player_id, "age": case["age"], "inj_risk": case["inj_risk"]}, bid)
+    if salary * credit < BW.needed(case) - 1000:                      # au millier près : l'interface arrondit
+        return {"accepted": False, "reason": f"Not enough: his agent wants at least {BW.needed(case) / credit:,.0f} $ with this guarantee and length.".replace(",", " ")}
+    reason = _offer_blocked(save, fa, pd.read_csv("Rosters/roster_table.csv"), player_id, salary)
+    if reason:
+        return {"accepted": False, "reason": reason}
+    BW.raise_offer(case, salary * credit, BW.rng_for(save, fa["week"], player_id, f"raise{case['left']}"))
+    fa["bids"][player_id] = bid
     write_save(save)
-    return {"accepted": True, "asking": asking}
+    return {"accepted": True, "status": case["status"], "text": case["log"][-1]}
+
+
+def fa_calls_view(save, fa, ratings, ev):
+    """Les appels en cours pour l'interface ; les limites des rivales n'en sortent jamais."""
+    war = _war(fa)
+    if not war:
+        return None
+    by = ratings.drop_duplicates("player_id").set_index("player_id")
+    rows = []
+    for pid, c in war["cases"].items():
+        bid, st = fa["bids"].get(pid), c["standing"]
+        row = {"player_id": pid, "name": by.loc[pid, "name"], "position": by.loc[pid, "position"], "age": c["age"], "my_grade": round(float(ev["Grade"].get(pid, 0) or 0), 1),
+               "status": c["status"], "kind": c["kind"], "left": c["left"], "asking": c["asking"], "firm": c["firm"], "log": c["log"], "terms": c["terms"],
+               "bid": bid and {"salary": bid["max"], "years": bid["years"], "guarantee": bid["guarantee"]}, "rival": None, "needed": None, "read": c["read"], "others": 0}
+        if st:
+            top = next(o for o in c["rivals"] if o["team"] == st["team"])
+            row["rival"] = {"team": st["team"], "salary": round(st["value"] / top["credit"], -3), "years": top["years"], "guarantee": round(top["guarantee"], 2)}
+            row["others"] = sum(1 for o in c["rivals"] if o["team"] != st["team"] and o["max"] > c["value"])
+        if c["status"] == "open":
+            row["needed"] = BW.needed(c)
+        rows.append(row)
+    return {"open": len(BW.pending(war)), "raises": BW.RAISES, "cases": __import__("Game.rookie_reveal", fromlist=["x"]).mask_rows(save, rows, ("my_grade",))}
 
 
 def _asking_for(save, fa, player_id):
@@ -391,6 +492,7 @@ def _asking_for(save, fa, player_id):
 
 def cancel_fa_bid(save, player_id):
     fa = _fa(save)
+    _no_war(save, fa)
     fa["bids"].pop(player_id, None)
     write_save(save)
     return {"ok": True}
@@ -591,8 +693,11 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     return states
 
 
-def advance_fa_week(save):
-    """Résout la semaine d'enchères en cours : signatures IA et vôtres, baisse des prétentions des invendus."""
+def advance_fa_week(save, calls=False):
+    """
+    Résout la semaine d'enchères en cours : signatures IA et vôtres, baisse des prétentions des invendus.
+    calls=True (vous jouez la semaine vous-même) : si une de vos offres n'est pas en tête, les agents vous rappellent d'abord et la semaine reste ouverte ({"calls": n}).
+    """
     fa = _fa(save)
     if fa["over"]:
         raise ValueError("Free agency is over.")
@@ -616,6 +721,18 @@ def advance_fa_week(save):
     states = _fa_team_states(save, ratings, rt, ct, ev, [p["player_id"] for p in players])
     rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}-{week}".encode()))
     ai_for_user = not modes.controls_gm(save)
+    if calls and not ai_for_user and fa["bids"] and not _war(fa) and BW.enabled(save):
+        _open_war(save, fa, players, {t: dict(st) for t, st in states.items()})
+        write_save(save)
+    war = None if ai_for_user else _war(fa)
+    if calls and BW.pending(war):
+        return {"calls": len(BW.pending(war))}
+    for p in players if war else []:
+        c = war["cases"].get(p["player_id"])
+        if c:
+            p.update(rivals=c["rivals"], standing=c["standing"], war_bids=c["bids"])
+            if c["agreed"]:                                                                  # personne à son prix : il a accepté le vôtre
+                p["asking"] = min(p["asking"], c["value"] * 0.999)
     from Game import special_skills
     mine = {p: {**b, "charm": special_skills.bid_credit(save, p)} for p, b in fa["bids"].items()}              # un joueur que vous avez convaincu vous préfère à offre égale
     res = FA.resolve_week(players, states, {} if ai_for_user else mine, week, rng, user_team=None if ai_for_user else save["team"])
@@ -643,10 +760,16 @@ def advance_fa_week(save):
     user_log = []
     for pid, r in res["user"].items():
         user_log.append({"player_id": pid, "name": rating_by.loc[pid, "name"], **r})
+    for pid, c in (war or {}).get("cases", {}).items():                                      # ceux que vous avez laissé filer
+        if c["status"] == "out" and pid in rating_by.index:
+            s = next((x for x in log if x["player_id"] == pid), None)
+            user_log.append({"player_id": pid, "name": rating_by.loc[pid, "name"], "won": False, "walked": True,
+                             "reason": f"You let him go: he signs with the {s['team']}." if s else "You let him go: he is still on the market."})
     log.sort(key=lambda x: -x["market"])
     fa["last"] = {"week": week, "signings": log, "user": user_log, "lowered": lowered,
                   "remaining": len([p for p in fa["auction"] if p not in signed and p not in {s["player_id"] for s in res["signings"]}])}
     fa["bids"] = {}
+    fa.pop("war", None)
     fa["week"] = week + 1
     fa["over"] = fa["week"] > fa["weeks"]
     from Game import news

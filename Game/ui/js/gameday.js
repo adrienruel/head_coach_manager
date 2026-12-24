@@ -187,6 +187,7 @@ function drawPause(){pauseEl.classList.toggle("on",!!st.paused);if(!st.paused){p
       <p><label><input type="checkbox" ${st.auto?"checked":""} onchange="GD.autoSkip()"> Fast clock: once your play is called, the clocks run down while your team lines up (never in a two-minute drill)</label></p>
       <p><label><input type="checkbox" ${pref("replays",true)?"checked":""} onchange="GD.setReplays(this.checked)"> Replay touchdowns, turnovers, fouls and great catches</label></p>
       <p><label><input type="checkbox" ${BCAST.on?"checked":""} onchange="BCAST.set(this.checked)"> TV presentation: pregame show, player cards, memories, player of the game</label></p>
+      <p><label><input type="checkbox" ${BCAST.rec?"checked":""} onchange="BCAST.setRec(this.checked)"> Record watch: what can fall on this drive, and the moment it does</label></p>
       <p class="row"><b>Commentary</b>${[["off","Off"],["text","Text"],["voice","Text and voice"]].map(([k,n])=>`<button class="btn ${COMM.mode===k?"primary":""}" aria-pressed="${COMM.mode===k}" onclick="COMM.set('${k}');GD.tab('keys')">${n}</button>`).join("")}</p>
       <p class="row"><b>Graphics</b><button class="btn ${R3D.quality.auto?"primary":""}" aria-pressed="${R3D.quality.auto}" onclick="R3D.quality.set('auto');GD.tab('keys')">Automatic${R3D.quality.auto?` (${R3D.quality.names[R3D.quality.level].toLowerCase()})`:""}</button>${R3D.quality.names.map((n,i)=>`<button class="btn ${!R3D.quality.auto&&R3D.quality.level===i?"primary":""}" aria-pressed="${!R3D.quality.auto&&R3D.quality.level===i}" onclick="R3D.quality.set(${i});GD.tab('keys')">${n}</button>`).join("")}
         <span class="muted">${R3D.quality.fps?`${R3D.quality.fps} images per second just before the pause.`:""} Automatic lowers the detail by itself when the game is not smooth.</span></p>
@@ -215,7 +216,7 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(c.shotFor){c.shotFor-=inc;if(c.shotFor<=0){c.shotFor=0;c.shot=null}}
   const gc=gameClock(c),left=c.pc-c.el,clocked=!c.noclock&&!c.wait;
   if(c.kind==="presnap"&&!c.cut&&left<=HEADSET){c.cut=true;c.held=false;LS.aud_kind=null;if(inc<=dt*1.01&&!c.now)RSND.play("beep");draw()}
-  hud(gc,clocked?left:null);halfCard();BCAST.tick(dt,c,st.q.length+(c.go?1:0),st.busy||!!st.rp||capEl.classList.contains("on")||!!view.querySelector(".r3ban.on"));board(c.p);
+  hud(gc,clocked?left:null);halfCard();BCAST.quietCounter(!c.decide&&!c.go);BCAST.tick(dt,c,st.q.length+(c.go?1:0),st.busy||!!st.rp||capEl.classList.contains("on")||!!view.querySelector(".r3ban.on"));board(c.p);
   if((c.kind==="presnap"||c.kind==="set"&&c.phase==="line"||c.go&&c.phase==="line"&&!cutTo(c.go))&&!c.told){c.told=true;if(c.go&&c.go.aud==="qb"&&c.go.offense===LIVE.user){say("AUDIBLE",c.go.offense,2);COMM.say("The quarterback changes the play at the line.")}else COMM.before(c.p)}
   if(clocked&&left<=5&&left>0&&k===1){const b=Math.ceil(left);if(b<c.beep){c.beep=b;RSND.play("beep")}}
   /* mise en place : à temps pour le snap prévu */
@@ -272,6 +273,7 @@ function over(l){const me=l.user,opp=l.opponent,t=l.final?l.final.teams:null,sn=
     return `<div><h3>${esc(n)}</h3>${[q&&`${sn(q.name)} ${q.cmp}/${q.att}, ${q.yds} yards, ${q.td} TD${q.int?`, ${q.int} INT`:""}`,r&&`${sn(r.name)} ${r.att} runs, ${r.yds} yards${r.td?`, ${r.td} TD`:""}`,c&&`${sn(c.name)} ${c.rec} catches, ${c.yds} yards${c.td?`, ${c.td} TD`:""}`,d&&`${sn(d.name)} ${d.tkl} tackles${d.sck?`, ${d.sck} sack${d.sck>1?"s":""}`:""}${d.int?`, ${d.int} INT`:""}`].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("")}</div>`};
   return `<div class="card"><h2 class="mt0">Final: ${esc(me)} ${l.score[me]} – ${l.score[opp]} ${esc(opp)}</h2>
   ${l.error?`<p class="bad">Engine error: ${esc(l.error)}</p>`:t?`<p class="muted">Yards ${t[me].yards} – ${t[opp].yards} · 1st downs ${t[me].first_downs} – ${t[opp].first_downs} · Turnovers ${t[me].turnovers} – ${t[opp].turnovers}</p><div class="gdfin">${best(me)}${best(opp)}</div>`:""}
+  ${BCAST.rec&&l.records&&(l.records.recap||[]).length?`<h3>Record watch</h3><ul class="gdrec">${l.records.recap.map(r=>`<li class="${r.done?"done":""}"><b>${esc(r.name)}</b> <span class="muted">${esc(r.team)}</span> ${r.done?"":"finishes "}${esc(r.text)}</li>`).join("")}</ul>`:""}
   <p class="row mb0"><button class="btn primary" onclick="GD.leave()">Stats and next step</button></p></div>`}
 function bar(){const l=LIVE,c=st.ctx,k=st.pend&&st.pend.kind,can=hasTO()&&(c&&c.decide&&TO_KINDS.includes(k)||c&&(c.go||c.wait)&&c.kind!=="intro"||st.mode==="play"),wait=c&&(c.go||c.wait||c.kind==="set")||st.mode==="play";
   const again=st.last&&c&&c.decide&&st.mode==="dead"&&["offense","defense","fourth","punt_call"].includes(k)&&!st.rp;

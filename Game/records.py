@@ -9,7 +9,7 @@ import pandas as pd
 from Game.stats import COUNTING, season_totals
 
 RECORD_STATS = {"Passing Yards": "pass_yds", "Passing touchdowns": "pass_td", "Rushing yards": "rush_yds",
-                "Rushing touchdowns": "rush_td", "Receiving yards": "rec_yds", "Receptions": "rec", "Tackles": "tackles",
+                "Rushing touchdowns": "rush_td", "Receiving yards": "rec_yds", "Receiving touchdowns": "rec_td", "Receptions": "rec", "Tackles": "tackles",
                 "Sacks": "sacks", "Interceptions": "ints", "Field goals made": "fgm"}
 SCORE_WEIGHTS = {"pass_yds": 1 / 250, "pass_td": 1.5, "rush_yds": 1 / 100, "rush_td": 2.0, "rec_yds": 1 / 100, "rec_td": 2.0,
                  "tackles": 0.1, "sacks": 3.0, "ints": 3.0, "fgm": 0.5, "int_thrown": -1.0}

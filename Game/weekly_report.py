@@ -573,6 +573,24 @@ def _races(save, week):
     return {"id": "races", "title": "Awards watch", "line": line, "races": r, "last": last}
 
 
+def _records_watch(save, week):
+    from Game import record_watch
+    r = record_watch.report(save, week)
+    if not r:
+        return None
+    hot = next((e for e in r["fallen"] if e["scope"] == "league" and not e.get("missed")), None)
+    if hot:
+        last = hot["name"].split()[-1]
+        line = _pick([f"Get an eraser. {hot['name']} just made somebody rewrite a page.", f"There is a new line in the book, and the name on it is {hot['name']}. My father kept that book in pencil, for this reason.", f"I looked it up twice. {last} is alone now."], save["year"], week, hot["id"])
+    elif r["fallen"]:
+        e = r["fallen"][0]
+        line = f"Somebody should have given {e['name']} one more play." if e.get("missed") else f"A round number for {e['name']}. I like round numbers. Kickers live by them."
+    else:
+        a = r["rows"][0]
+        line = f"{a['name']} says he is not counting. I am. " + (f"{a['need'][0].upper()}{a['need'][1:]}." if a["need"] else f"{a['have'][0].upper()}{a['have'][1:]}.")
+    return {"id": "records", "title": "Record watch", "line": line, **r}
+
+
 def _next(save, year, what):
     from Game import modes, prime_time, rivalries, show
     from Game.core import teams_info
@@ -678,6 +696,7 @@ def edition(save):
             memories.safe(_trophies, save, year) if final else memories.safe(_hurt, save, year, week, last, _alive(year, what, games)),
             None if final or not late else memories.safe(_picture, save, what),
             None if final or not late else memories.safe(_races, save, what),
+            memories.safe(_records_watch, save, what) if isinstance(what, int) else None,
             memories.safe(_season_story, year) if final else memories.safe(_next, save, year, what)]
     segs = [s for s in segs if s]
     data = {"key": key, "title": title, "special": final, "year": year, "host": HOST, "open": _open(title, what, segs), "close": SIGN_OFF, "segments": segs}

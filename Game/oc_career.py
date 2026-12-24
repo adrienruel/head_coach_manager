@@ -9,6 +9,7 @@ Mode carrière : vous incarnez un coach que vous avez créé (nom, âge, schéma
   hcgm Head coach + GM         tout (comme le mode GM + Coach)
 
 Le coordinateur défensif (dc1 à dc3) suit le même parcours : plan de match, composition, appels en match et développement de la défense, staff défensif, etc.
+Au coup d'envoi, le head coach fixe trois objectifs à son coordinateur d'après la force de son unité (Game/goals.py) ; un head coach répond de ceux du propriétaire.
 On monte d'un échelon quand la réputation atteint le seuil ET que 2 objectifs de la saison sur 3 sont remplis. Les offres d'autres clubs (coordinateur
 dans une meilleure équipe, puis head coach) arrivent à la fin de la saison selon la réputation ; accepter vous fait changer d'équipe dans la même partie.
 La réputation évolue avec les résultats de l'attaque (rang aux points marqués), les victoires par rapport à l'objectif, les playoffs et les objectifs.
@@ -272,7 +273,7 @@ def offense_stats(year, team, side="offense"):
 
 
 def make_objectives(st, expected_wins, league_ppg=None):
-    """3 objectifs de la saison : rang d'attaque (ou de défense), victoires, progression des points marqués (ou baisse des points encaissés)."""
+    """Objectifs de secours, quand l'effectif n'est pas lisible (Game/goals.py fait foi). 3 objectifs de la saison : rang d'attaque (ou de défense), victoires, progression des points marqués (ou baisse des points encaissés)."""
     if LEVELS[LEVEL_INDEX[st.get("level", "oc1")]]["role"] in ("OC", "DC"):
         expected_wins = min(float(expected_wins), COORDINATOR_MAX_WINS)         # un coordinateur ne répond pas de tout le bilan de l'équipe
     last_rank = st.get("last_rank")
@@ -288,9 +289,19 @@ def make_objectives(st, expected_wins, league_ppg=None):
             {"id": "ppg_gain", "label": f"Score at least {last_ppg + 1.0:.1f} points per game", "target": round(float(last_ppg) + 1.0, 2)}]
 
 
-def check_objectives(objectives, ppg, rank, wins, side="offense"):
+def check_objectives(objectives, ppg, rank, wins, side="offense", ranks=None):
+    """`ranks` : {objectif du head coach: rang de l'équipe} (goals.rank_values). Un objectif déjà jugé (propriétaire) est gardé tel quel."""
     out = []
     for o in objectives:
+        if "met" in o:
+            out.append(o)
+            continue
+        if ranks and o["id"] in ranks:
+            out.append({**o, "value": ranks[o["id"]], "met": bool(ranks[o["id"]] <= o["target"])})
+            continue
+        if o["id"] not in ("points_rank", "wins", "ppg_gain"):
+            out.append({**o, "value": None, "met": False})
+            continue
         value = {"points_rank": rank, "wins": wins, "ppg_gain": ppg}[o["id"]]
         lower_is_better = o["id"] == "points_rank" or (o["id"] == "ppg_gain" and side == "defense")
         met = value <= o["target"] if lower_is_better else value >= o["target"]
@@ -433,7 +444,16 @@ def start_season(save, expected_wins, league_ppg=None):
     if st.get("offers"):                                      # les offres non acceptées expirent au début de la saison
         st["history"].append({"year": int(save["year"]), "event": f"{len(st['offers'])} Expired offer(s)"})
         st["offers"] = []
-    st["objectives"] = make_objectives(st, expected_wins, league_ppg)
+    from Game import goals, memories
+    st.pop("hc_says", None)
+    if level_of(save)["role"] == "HC":                        # head coach : il répond des objectifs du propriétaire
+        st["objectives"] = [dict(g) for g in goals.owner_goals(expected_wins)]
+        return st["objectives"]
+    got = memories.safe(goals.for_coordinator, save, side_of(save))
+    if got:
+        st["objectives"], st["hc_says"], st["hc_name"] = got
+    else:
+        st["objectives"] = make_objectives(st, expected_wins, league_ppg)
     return st["objectives"]
 
 
@@ -448,7 +468,12 @@ def after_season(save, year, wins, expected, stage, standings_wins, rng, vacanci
     team = save["team"]
     side = st.get("side", "offense")
     ppg, rank, league_ppg = offense_stats(year, team, side)
-    checked = check_objectives(st.get("objectives") or make_objectives(st, expected, league_ppg), ppg, rank, wins, side)
+    from Game import goals, memories
+    todo = st.get("objectives") or make_objectives(st, expected, league_ppg)
+    if any(o["id"] in ("path", "division") for o in todo):
+        todo = memories.safe(lambda: goals.check_owner(todo, goals.standing(year, team), stage)) or todo
+    checked = check_objectives(todo, ppg, rank, wins, side, memories.safe(goals.rank_values, year, team) if any(o["id"] in goals.STATS for o in todo) else None)
+    st["objectives"] = checked
     met = sum(1 for o in checked if o["met"])
     delta = reputation_delta(rank, wins, expected, stage, met, len(checked) - met)
     st["reputation"] = update_reputation(st["reputation"], delta)

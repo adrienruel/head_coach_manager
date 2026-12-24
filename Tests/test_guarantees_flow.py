@@ -95,9 +95,11 @@ class Negotiation(Base):
         fa = {"over": False, "week": 1, "bids": {}, "asking": {"F": 8_000_000.0}}
         with mock.patch.object(OFF, "_fa", lambda s: fa):
             below = OFF.place_fa_bid(self.save, "F", 7_600_000, 3, guarantee=0.0)
-            self.assertFalse(below["accepted"])
+            self.assertTrue(below["low"])                                      # un peu sous son prix : notée, son agent rappellera (Game/bidding_war.py)
+            self.assertFalse(OFF.place_fa_bid(self.save, "F", 5_000_000, 3, guarantee=0.0)["accepted"])
             ok = OFF.place_fa_bid(self.save, "F", 7_600_000, 4, guarantee=0.7)
             self.assertTrue(ok["accepted"])
+            self.assertFalse(ok["low"])
         self.assertEqual(fa["bids"]["F"]["guarantee"], 0.7)
 
 

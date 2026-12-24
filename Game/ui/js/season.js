@@ -89,7 +89,7 @@ function ownerCard(s){
   return `<div class="card" style="border-color:${o.fired?"var(--bad)":"var(--line)"}"><h2>Owner</h2>
     ${last?`<p>Objective: <b>${num(last.expected,1)} wins</b> · result: <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
     ${o.objective?`<p class="muted">What your owner judges (mode ${esc(MODE_LABEL[o.mode]||o.mode)}): ${esc(o.objective)}</p>`:""}
-    ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.whim?` · his obsession ${last.detail.whim>0?"+":""}${last.detail.whim}`:""}${last.detail.rivals?` · games against a rival ${last.detail.rivals>0?"+":""}${last.detail.rivals}`:""}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
+    ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.goals?` · his goals ${last.detail.goals>0?"+":""}${last.detail.goals}`:""}${last.detail.whim?` · his obsession ${last.detail.whim>0?"+":""}${last.detail.whim}`:""}${last.detail.rivals?` · games against a rival ${last.detail.rivals>0?"+":""}${last.detail.rivals}`:""}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
     ${whimLine(o.whim)}
     <div class="row"><span>Owner confidence: <b>${o.patience}/100</b> — ${esc(o.verdict)}</span></div>
     ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularity: <b>${Math.round(o.finance.popularity)}/100</b> · Season: Revenue ${money(o.finance.revenue)} · expenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">profit ${money(o.finance.profit)}</span> (the owner also judges benefit and popularity; staff budget follows revenue)</p>`:""}
@@ -137,7 +137,7 @@ async function engineCard(){
     <button class="btn ${m.prime_time?"primary":""}" aria-pressed="${m.prime_time}" onclick="setPrime(true)">On</button>
     <button class="btn ${m.prime_time?"":"primary"}" aria-pressed="${!m.prime_time}" onclick="setPrime(false)">Off</button>
     <span class="muted">Big games move to Thursday, Sunday and Monday night, and some weeks are shorter. Applies to the next season.</span></div>
-    ${[["pressroom","Press room","The same four journalists follow you for your whole career. They remember your promises, and sometimes they wait for you after a game."],["rituals","Team rituals","Rookie day, the captains\' vote, and a last walk for a veteran."],["weekly_report","The Weekly Report","June Calloway sums up the week around the league, every Tuesday. You can skip it."],["owner_whim","The owner\'s obsession","Stars, young players, savings or a show: he wants more than wins."]].map(([k,n,t])=>`<div class="row" style="margin-top:6px"><b>${n}</b>
+    ${[["pressroom","Press room","The same four journalists follow you for your whole career. They remember your promises, and sometimes they wait for you after a game."],["rituals","Team rituals","Rookie day, the captains\' vote, and a last walk for a veteran."],["record_watch","Record watch","Players who get close to a record or a milestone, during the season and during 3D games."],["weekly_report","The Weekly Report","June Calloway sums up the week around the league, every Tuesday. You can skip it."],["season_goals","Owner\'s goals","Three goals a season, based on the strength of your roster. They move his confidence and earn you progress points."],["bidding_calls","Bidding wars","In free agency, agents call you back before the week ends: raise your offer or let the player go."],["owner_whim","The owner\'s obsession","Stars, young players, savings or a show: he wants more than wins."]].map(([k,n,t])=>`<div class="row" style="margin-top:6px"><b>${n}</b>
     <button class="btn ${m[k]?"primary":""}" aria-pressed="${m[k]}" onclick="setLife('${k}',true)">On</button>
     <button class="btn ${m[k]?"":"primary"}" aria-pressed="${!m[k]}" onclick="setLife('${k}',false)">Off</button>
     <span class="muted">${t}</span></div>`).join("")}
@@ -186,11 +186,11 @@ async function vSeasonBody(){
     const s=await api("/api/season"), me=S.team;
     const meet=await api("/api/meeting"), wd=await api("/api/week_days");
     window._sat=(wd&&wd.day==="sat"&&!wd.bye)?await api("/api/saturday"):null;
-    const left=s.weeks-s.week;
+    const left=s.weeks-s.week, goals=await goalsCard();
     const win=S.overview.trade_window;
     $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Season ${S.year} — ${s.week<s.weeks?`week ${s.week+1} of ${s.weeks}`:`regular season over (${s.weeks} weeks)`}</h2>
       <span class="chip ${win.open?"good":"muted"}">${esc(win.label)}</span>${win.open?`<button class="btn" onclick="go('trade')">Open Trades</button>`:""}
-      ${s.owner_expected?`<span class="muted ml-auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
+      ${s.owner_expected&&!goals?`<span class="muted ml-auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
       <p class="muted">${esc(win.detail)}. Multi-week simulations stop before the final trade week.</p>
       <p class="row">${s.regular_done?`<button class="btn primary" onclick="simPlayoffs()">Simulate playoffs</button>`:
         `<button class="btn primary" onclick="simWeeks(1)">+1 week</button>${left>=4?`<button class="btn" onclick="simWeeks(4)">+4 weeks</button>`:""}
@@ -198,7 +198,7 @@ async function vSeasonBody(){
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
       ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
-      <div class="sub" data-sub="week"><div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
+      <div class="sub" data-sub="week">${goals}<div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${await recordCard()}${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league">${primeCard(s,me)}<div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
@@ -218,7 +218,7 @@ async function vSeasonBody(){
     <button class="btn primary" onclick="nextYear()">Advance to offseason ${S.year+1} →</button></div><div id="reportSlot">${await reportCard()}</div>${await jobCard()}
    <div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>
    <div class="card"><h2>Playoffs</h2>${rnd("Wild card",s.wildcard)}${rnd("Divisional",s.divisional)}${rnd("Conference Finals",s.conference)}${rnd("Super Bowl",[s.super_bowl])}</div></div>
-   ${scenarioCard(s)}<div id="recs"></div>${ownerCard(s)}${awardsCard(s)}${leadersCard(s)}${seasonCommon(s,me)}`;
+   ${scenarioCard(s)}<div id="recs"></div>${await goalsCard()}${ownerCard(s)}${awardsCard(s)}${leadersCard(s)}${seasonCommon(s,me)}`;
   const firstCard=$("#main").firstElementChild;if(firstCard){firstCard.insertAdjacentHTML("afterend",`<div id="seasonReview"></div>`);loadSeasonReview()}      // bilan de la saison (js/reviews.js)
   loadRecords();
 }
